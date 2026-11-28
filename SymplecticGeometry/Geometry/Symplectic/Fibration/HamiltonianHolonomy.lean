@@ -83,12 +83,13 @@ curvature of [McDuffSalamon2017] is its negative.
   by `TauCeti.IsEhresmannConnection.transportedCylinder_add_one`.
 * `TauCeti.IsEhresmannConnection.integral_mpullback_mextDeriv_transportedCylinder_eq_neg`: at
   fixed `s` and `t`, the integral over `θ ∈ [0, 1]` of `dτ(∂ₛC, ∂ₜC, ∂_θC)` is minus that of
-  `τ(Ω(∂ₛΔ, ∂ₜΔ), ∂_θC)`.
+  `τ(Ω(∂ₛΔ, ∂ₜΔ), ∂_θC)`. This integrand, here and below, is
+  `TauCeti.IsEhresmannConnection.cylinderCurvatureIntegrand` of `Holonomy.lean` on `∂ₛΔ, ∂ₜΔ`.
 * `period_interior_velocity_holonomyDiffeotopy_eq_integral_curvatureTensor`, in the namespace
   `TauCeti.IsEhresmannConnection`:
   the variation of holonomy through the curvature, the period of `ι(X_s)σ` along `c` as the
   integral of `τ(Ω(∂ₛΔ, ∂ₜΔ), ∂_θC)` over `[0, 1]²`.
-* `TauCeti.IsEhresmannConnection.integral_val_curvatureTensor_transportedCylinder_eq_zero`: for
+* `TauCeti.IsEhresmannConnection.integral_cylinderCurvatureIntegrand_eq_zero`: for
   Hamiltonian curvature, the integral over `θ ∈ [0, 1]` of `τ(Ω(∂ₛΔ, ∂ₜΔ), ∂_θC)` is zero.
 * `HasHamiltonianDiscHolonomy.isHamiltonian_holonomyDiffeotopy`, in the namespace
   `TauCeti.IsEhresmannConnection`: when the holonomy around discs on a proper map is Hamiltonian
@@ -114,9 +115,9 @@ curvature of [McDuffSalamon2017] is its negative.
   `G(r) = ∫₀¹ (1 - cos 2πt) ∫₀¹ τ(Ω(W₁, W₂), ∂_θC_r) dθ dt`, whose inner integrand is
   `chartDiscCurvatureIntegrand`. So `G` vanishes for small `r ≠ 0`;
   it is continuous at `0` by the continuity of its integrand
-  (`exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDisc` and Tau Ceti's
+  (`exists_pos_continuousOn_chartDiscCurvatureIntegrand` and Tau Ceti's
   `TauCeti.continuousOn_parametric_intervalIntegral_of_continuousOn`), so `G(0) = 0`, and `G(0)`
-  is the period of `ι_X σ` (`integral_val_curvatureTensor_transportedCylinder_chartDisc_zero`),
+  is the period of `ι_X σ` (`integral_chartDiscCurvatureIntegrand_zero`),
   since `1 - cos 2πt` has integral `1`.
 
 ## References
@@ -192,16 +193,8 @@ theorem mextDeriv_mfderiv_transportedCylinder_eq {τ : SmoothTwoForm IM M}
       hD.mfderiv_proj_transportedCylinder hf hfp he_symm hΔ hc hs (1, 0, 0)]
     exact h₁.symm.trans (congrArg (fun b ↦ (v₁ b : EB)) hx).symm
   -- `dτ` vanishes on two vertical vectors, here in the first and the last slot.
-  have hV : mextDeriv τ.val x ![S - hD.horizontalLiftField v₁ x, T, Θ] = 0 := by
-    have h0 := SmoothTwoForm.isVerticallyClosed_iff.1 hτ x _ hS _ hΘ T
-    have hsw := (mextDeriv τ.val x).toAlternatingMap.map_swap
-      ![S - hD.horizontalLiftField v₁ x, Θ, T] (i := 1) (j := 2) (by decide)
-    have hv : ![S - hD.horizontalLiftField v₁ x, Θ, T] ∘ Equiv.swap 1 2 =
-        ![S - hD.horizontalLiftField v₁ x, T, Θ] := by
-      ext i
-      fin_cases i <;> rfl
-    rw [hv] at hsw
-    exact hsw.trans (neg_eq_zero.2 h0)
+  have hV : mextDeriv τ.val x ![S - hD.horizontalLiftField v₁ x, T, Θ] = 0 :=
+    hτ.mextDeriv_apply_eq_zero₀₂ hS hΘ T
   rw [← add_sub_cancel (hD.horizontalLiftField v₁ x) S, ContinuousAlternatingMap.vecCons_add, hV,
     add_zero, show T = _ from
       hD.mfderiv_transportedCylinder_eq_horizontalLiftField hf hfp he_symm hΔ hc hs h₂]
@@ -324,10 +317,8 @@ theorem integral_mpullback_mextDeriv_transportedCylinder_eq_neg {τ : SmoothTwoF
     {s t : ℝ} (hs : Δ (s, 0) ∈ e.baseSet) :
     ∫ θ in 0..1, mpullback 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e Δ c) (mextDeriv τ.val)
         (s, t, θ) ![(1, 0, 0), (0, 1, 0), (0, 0, 1)] =
-      -∫ θ in 0..1, τ.val (hD.transportedCylinder e Δ c (s, t, θ))
-        ![hD.curvatureTensor (by simp) ((hf _).of_le (by simp))
-            (mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ (s, t) (1, 0)) (mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ (s, t) (0, 1)),
-          mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e Δ c) (s, t, θ) (0, 0, 1)] := by
+      -∫ θ in 0..1, hD.cylinderCurvatureIntegrand τ hf e Δ c s t θ
+        (mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ (s, t) (1, 0)) (mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ (s, t) (0, 1)) := by
   set C := hD.transportedCylinder e Δ c
   set u₁ := mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ (s, t) (1, 0)
   set u₂ := mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ (s, t) (0, 1)
@@ -341,12 +332,11 @@ theorem integral_mpullback_mextDeriv_transportedCylinder_eq_neg {τ : SmoothTwoF
   have hg : ContDiff ℝ ∞ g :=
     contDiff_val_horizontalLiftField_transportedCylinder τ hf hfp he_symm hΔ hc hv₁ hv₂ hs
   -- The pointwise identity, with the curvature tensor.
-  have hpt (θ : ℝ) : τ.val (C (s, t, θ))
-      ![hD.curvatureTensor (by simp) ((hf _).of_le (by simp)) u₁ u₂,
-        mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM C (s, t, θ) (0, 0, 1)] =
+  have hpt (θ : ℝ) : hD.cylinderCurvatureIntegrand τ hf e Δ c s t θ u₁ u₂ =
       deriv g θ - mpullback 𝓘(ℝ, ℝ × ℝ × ℝ) IM C (mextDeriv τ.val) (s, t, θ)
         ![(1, 0, 0), (0, 1, 0), (0, 0, 1)] := by
-    rw [← hD.curvature_contMDiffExtend (by simp) ((hf _).of_le (by simp))
+    rw [cylinderCurvatureIntegrand_def,
+      ← hD.curvature_contMDiffExtend (by simp) ((hf _).of_le (by simp))
         (hD.proj_transportedCylinder (by simp) (hf.of_le (by simp)) hfp (hΔ.of_le (by simp)) hs
           t θ) u₁ u₂,
       mpullback_mextDeriv_transportedCylinder_eq_deriv_sub (hD := hD) hτD hτ hf hfp
@@ -421,12 +411,10 @@ theorem period_interior_velocity_holonomyDiffeotopy_eq_integral_curvatureTensor
     pathIntegral (σ.interiorₗ ((hD.holonomyDiffeotopy hA.contMDiff_proj hfp
         (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) hΔ hx).smoothVelocity s)).val
         c 0 1 =
-      ∫ t in 0..1, ∫ θ in 0..1, τ.val (hD.transportedCylinder (A.trivAt b) Δ c ((s : ℝ), t, θ))
-        ![hD.curvatureTensor (by simp) ((hA.contMDiff_proj _).of_le (by simp))
-            (mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ ((s : ℝ), t) (1, 0))
-            (mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ ((s : ℝ), t) (0, 1)),
-          mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder (A.trivAt b) Δ c) ((s : ℝ), t, θ)
-            (0, 0, 1)] := by
+      ∫ t in 0..1, ∫ θ in 0..1,
+        hD.cylinderCurvatureIntegrand τ hA.contMDiff_proj (A.trivAt b) Δ c s t θ
+          (mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ ((s : ℝ), t) (1, 0))
+          (mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ ((s : ℝ), t) (0, 1)) := by
   rw [period_interior_velocity_holonomyDiffeotopy hτD hτ hσ hfp hA hΔ hx hΦ hc hcp s,
     ← intervalIntegral.integral_neg]
   refine intervalIntegral.integral_congr fun t _ ↦ ?_
@@ -444,16 +432,14 @@ transported cylinder. If `Δ (s, 0)` is in the base set of `e`, the integral ove
 of `D` at `C (s, t, θ)`: in a chart `e'` at `Δ (s, t)`, the integrand is the derivative in `θ`
 of `f ((e' (C (s, t, θ))).2)`, for a Hamiltonian `f` of the curvature read in `e'`. No relation
 between `τ` and `D` is needed. -/
-theorem integral_val_curvatureTensor_transportedCylinder_eq_zero {σ : SmoothTwoForm IF F}
+theorem integral_cylinderCurvatureIntegrand_eq_zero {σ : SmoothTwoForm IF F}
     {τ : SmoothTwoForm IM M} (hτ : A.RestrictsTo σ τ) (hA : A.IsContMDiff ∞ IB IF IM)
     (hH : hD.HasHamiltonianCurvature A σ) (hfp : IsProperMap proj) {e : Trivialization F proj}
     (he_symm : ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target)
     (hΔ : ContMDiff 𝓘(ℝ, ℝ × ℝ) IB ∞ Δ) (hc : ContMDiff 𝓘(ℝ, ℝ) IF ∞ c) (hcp : Periodic c 1)
     {s t : ℝ} (hs : Δ (s, 0) ∈ e.baseSet) :
-    ∫ θ in 0..1, τ.val (hD.transportedCylinder e Δ c (s, t, θ))
-        ![hD.curvatureTensor (by simp) ((hA.contMDiff_proj _).of_le (by simp))
-            (mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ (s, t) (1, 0)) (mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ (s, t) (0, 1)),
-          mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e Δ c) (s, t, θ) (0, 0, 1)] =
+    ∫ θ in 0..1, hD.cylinderCurvatureIntegrand τ hA.contMDiff_proj e Δ c s t θ
+        (mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ (s, t) (1, 0)) (mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ (s, t) (0, 1)) =
       0 := by
   have hf : ContMDiff IM IB ∞ proj := hA.contMDiff_proj
   set C := hD.transportedCylinder e Δ c
@@ -480,16 +466,15 @@ theorem integral_val_curvatureTensor_transportedCylinder_eq_zero {σ : SmoothTwo
   have hg : ContDiff ℝ ∞ fun θ ↦ f (e' (C (s, t, θ))).2 :=
     contMDiff_iff_contDiff.1 (hΦ.comp_contMDiff hℓ hsrc)
   -- The integrand is the derivative in `θ` of `f ((e' (C (s, t, θ))).2)`.
-  have hpt (θ : ℝ) : τ.val (C (s, t, θ))
-      ![hD.curvatureTensor (by simp) ((hf _).of_le (by simp)) u₁ u₂,
-        mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM C (s, t, θ) (0, 0, 1)] =
+  have hpt (θ : ℝ) : hD.cylinderCurvatureIntegrand τ hf e Δ c s t θ u₁ u₂ =
       deriv (fun θ' ↦ f (e' (C (s, t, θ'))).2) θ := by
     have hsnd : MDifferentiableAt IM IF (fun y ↦ (e' y).2) (C (s, t, θ)) :=
       ((hA.contMDiffOn_snd_trivAt _).contMDiffAt
         (e'.open_source.mem_nhds (hsrc θ))).mdifferentiableAt (by simp)
     have hfd : MDifferentiableAt IM 𝓘(ℝ) (fun y ↦ f (e' y).2) (C (s, t, θ)) :=
       ((hfs _).mdifferentiableAt (by simp)).comp _ hsnd
-    rw [← hD.curvature_contMDiffExtend (by simp) ((hf _).of_le (by simp)) (hp θ) u₁ u₂,
+    rw [cylinderCurvatureIntegrand_def,
+      ← hD.curvature_contMDiffExtend (by simp) ((hf _).of_le (by simp)) (hp θ) u₁ u₂,
       hD.apply_curvature_eq_mvfderiv_of_isHamiltonianVectorField (by simp) hA hτ hy
         ((hv₁ _).of_le (by simp)) ((hv₂ _).of_le (by simp)) hX (hp θ)
         (hD.mfderiv_transportedCylinder_apply_mem_ker (by simp) (hf.of_le (by simp)) hfp
@@ -563,7 +548,7 @@ theorem hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature [PreconnectedSpace
         have hs : Δ ((s : ℝ), 0) ∈ (A.trivAt b).baseSet := (hΔ.apply_seam s).symm ▸ hb
         rw [period_interior_velocity_holonomyDiffeotopy_eq_integral_curvatureTensor hτD hτ
           hσ.isClosed hτv hfp hA hΔ hb hΦ hc hcp s]
-        simp only [integral_val_curvatureTensor_transportedCylinder_eq_zero hτ hA hH hfp
+        simp only [integral_cylinderCurvatureIntegrand_eq_zero hτ hA hH hfp
           (hA.contMDiffOn_trivAt_symm b) hΔ.contMDiff hc hcp hs, intervalIntegral.integral_zero]
   -- Its end is the holonomy of `t ↦ Δ (1, t)`, which agrees with `γ` on `[0, 1]`.
   have hend := SmoothForm.final_mem_hamiltonianGroup hHam
@@ -607,7 +592,7 @@ small radius `r ≠ 0`: with `W₁ W₂` the images of `w₁ w₂` under the der
 chart at the disc, the integral over `t` of `1 - cos (2πt)` times the period of
 `τ(Ω(W₁, W₂), ∂_θC_r)` at `(s, t, θ)` vanishes, being a nonzero multiple of the period of the
 holonomy velocity of the disc of radius `r`. -/
-private theorem HasHamiltonianDiscHolonomy.exists_pos_integral_curvatureTensor_chartDisc_eq_zero
+private theorem HasHamiltonianDiscHolonomy.exists_pos_integral_chartDiscCurvatureIntegrand_eq_zero
     {σ : SmoothTwoForm IF F} {τ : SmoothTwoForm IM M}
     (hτD : SmoothTwoForm.horizontalDistribution IB proj τ = D) (hτ : A.RestrictsTo σ τ)
     (hσ : σ.IsClosed) (hτv : SmoothTwoForm.IsVerticallyClosed IB proj τ) (hfp : IsProperMap proj)
@@ -643,7 +628,7 @@ private theorem HasHamiltonianDiscHolonomy.exists_pos_integral_curvatureTensor_c
   refine intervalIntegral.integral_congr fun t _ ↦ ?_
   rw [← mul_assoc, ← intervalIntegral.integral_const_mul]
   refine intervalIntegral.integral_congr fun θ _ ↦ ?_
-  rw [chartDiscCurvatureIntegrand_def,
+  rw [chartDiscCurvatureIntegrand_apply, cylinderCurvatureIntegrand_def,
     curvatureTensor_mfderiv_chartDisc hD (by simp) _ (hcoord r hr.2 _).1,
     ContinuousAlternatingMap.vecCons_smul, smul_eq_mul]
 
@@ -676,9 +661,9 @@ theorem HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero
   -- The curvature integrand of the small discs through `V₁ b` and `V₂ b`.
   set g := hD.chartDiscCurvatureIntegrand τ hA.contMDiff_proj (A.trivAt b) c b (V₁ b) (V₂ b)
   obtain ⟨ε₁, hε₁, hg⟩ :=
-    exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDisc (hD := hD) τ
+    exists_pos_continuousOn_chartDiscCurvatureIntegrand (hD := hD) τ
       hA.contMDiff_proj hfp (hA.contMDiffOn_trivAt_symm b) hc hb (V₁ b) (V₂ b) s₀
-  obtain ⟨ε, hε, hGr⟩ := hH.exists_pos_integral_curvatureTensor_chartDisc_eq_zero hτD hτ
+  obtain ⟨ε, hε, hGr⟩ := hH.exists_pos_integral_chartDiscCurvatureIntegrand_eq_zero hτD hτ
     hσ.isClosed hτv hfp hA hS hc hcp b (V₁ b) (V₂ b) s₀ hsc
   set G : ℝ → ℝ := fun r ↦ ∫ t in 0..1, (1 - cos (2 * π * t)) * ∫ θ in 0..1, g r s₀ t θ
     with hG_def
@@ -707,7 +692,7 @@ theorem HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero
   -- weight `1 - cos (2πt)` has integral `1`.
   have hint0 (t : ℝ) : ∫ θ in 0..1, g 0 s₀ t θ =
       pathIntegral (RoughForm.interior (hD.curvatureIn IF (A.trivAt b) b V₁ V₂) σ.val) c 0 1 :=
-    integral_val_curvatureTensor_transportedCylinder_chartDisc_zero hτ hA hV₁ hV₂ rfl rfl
+    integral_chartDiscCurvatureIntegrand_zero hτ hA hV₁ hV₂ rfl rfl
       (hc.mdifferentiable (by simp)) s₀ t
   have hcos : ∫ t in (0 : ℝ)..1, (1 - cos (2 * π * t)) = 1 := by
     rw [intervalIntegral.integral_sub intervalIntegrable_const

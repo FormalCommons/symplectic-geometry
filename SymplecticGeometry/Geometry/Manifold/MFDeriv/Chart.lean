@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+public import Mathlib.Topology.Algebra.Module.Determinant
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
@@ -67,6 +68,9 @@ and `TangentBundle.mem_chart_source_iff`.
 * `MDifferentiableAt.isInvertible_fderivWithin_extChartAt_iff`: on a boundaryless source, the
   derivative of a map read in any pair of extended charts is invertible at a point exactly when
   its manifold derivative is invertible there.
+* `MDifferentiableAt.injective_mfderiv_of_det_fderiv_ne_zero`: between manifolds modelled on the
+  same finite-dimensional space, a map whose reading in the charts at `x` and at its image has a
+  derivative of nonzero determinant has injective differential at `x`.
 
 ## References
 
@@ -265,5 +269,26 @@ theorem MDifferentiableAt.isInvertible_fderivWithin_extChartAt_iff {g : M → M'
     ContinuousLinearMap.isInvertible_comp_equiv]
 
 end InvertibleDerivative
+
+section Determinant
+
+variable [FiniteDimensional 𝕜 E] {X Y : Type*} [TopologicalSpace X] [ChartedSpace E X]
+  [TopologicalSpace Y] [ChartedSpace E Y]
+
+/-- Let `X` and `Y` be manifolds modelled on the same finite-dimensional space `E`, and let
+`g : X → Y` be differentiable at `x`. If the derivative of `g` read in the charts at `x` and at
+`g x` has nonzero determinant at the chart image of `x`, then the differential of `g` at `x` is
+injective. -/
+theorem MDifferentiableAt.injective_mfderiv_of_det_fderiv_ne_zero {g : X → Y} {x : X}
+    (hg : MDifferentiableAt 𝓘(𝕜, E) 𝓘(𝕜, E) g x)
+    (hdet : (fderiv 𝕜 (chartAt E (g x) ∘ g ∘ (chartAt E x).symm) (chartAt E x x)).det ≠ 0) :
+    Function.Injective (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) g x) := by
+  rw [hg.mfderiv_abuse]
+  simp only [writtenInExtChartAt, extChartAt, OpenPartialHomeomorph.extend,
+    modelWithCornersSelf_coe, Set.range_id, fderivWithin_univ]
+  exact ((Module.End.isUnit_iff _).1
+    ((LinearMap.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdet))).1
+
+end Determinant
 
 end
