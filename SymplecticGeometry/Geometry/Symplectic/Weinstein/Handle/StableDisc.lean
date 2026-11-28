@@ -761,6 +761,27 @@ theorem contMDiffOn_π :
   rw [π_def]
   exact D.Q.contDiff.contMDiff.comp_contMDiffOn (contMDiffOn_centeredExtChartAt _ p)
 
+/-- The left inverse `π` of a local stable disc is smooth at each point of the source of the
+centred chart at `p`. -/
+theorem contMDiffAt_π {x : M} (hx : x ∈ (centeredExtChartAt 𝓘(ℝ, E) p).source) :
+    ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, A.stableSubspace) (⊤ : ℕ∞) D.π x :=
+  D.contMDiffOn_π.contMDiffAt ((centeredExtChartAt 𝓘(ℝ, E) p).open_source.mem_nhds hx)
+
+/-- The left inverse `π` of a local stable disc is differentiable at each point of the source
+of the centred chart at `p`. -/
+theorem mdifferentiableAt_π {x : M} (hx : x ∈ (centeredExtChartAt 𝓘(ℝ, E) p).source) :
+    MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, A.stableSubspace) D.π x :=
+  (D.contMDiffAt_π hx).mdifferentiableAt (by simp)
+
+/-- The image under `ι` of the ball of radius `ρ` of a local stable disc of `p` lies in the
+source of the centred chart at `p`. -/
+theorem image_ball_subset_source :
+    D.ι '' ball 0 D.ρ ⊆ (centeredExtChartAt 𝓘(ℝ, E) p).source := by
+  rintro _ ⟨w, hw, rfl⟩
+  obtain ⟨C, hC⟩ := D.exists_forall_flow_mem_source_and_norm_fderiv_le w hw
+  rw [centeredExtChartAt_source_eq_extChartAt_source]
+  simpa using (hC 0 le_rfl).1
+
 /-- **A first-order bound at the centre.** Read in the centred chart `c` at `p`, a local stable
 disc `ι` of `p` satisfies `‖c (ι z)‖ ≤ C * ‖z‖` near `0`, for some constant `C`. -/
 theorem exists_norm_centeredExtChartAt_ι_le :
@@ -788,8 +809,7 @@ theorem exists_forall_π_flow_mem_ball_and_ι_eq
   -- orbits that start near `p`, with `f` close to `f p`, stay in `V`.
   have hV : O ∩ D.π ⁻¹' ball 0 ρ₁ ∈ 𝓝 p :=
     inter_mem (hO.mem_nhds hpO)
-      ((D.contMDiffOn_π.contMDiffAt ((centeredExtChartAt _ p).open_source.mem_nhds
-        (mem_centeredExtChartAt_source _ p))).continuousAt.preimage_mem_nhds
+      ((D.contMDiffAt_π (mem_centeredExtChartAt_source _ p)).continuousAt.preimage_mem_nhds
         (by rw [D.π_self]; exact ball_mem_nhds _ hρ₁))
   obtain ⟨r₀, hr₀, -, hconf⟩ := hW.exists_forall_flow_mem_source_and_norm_centeredExtChartAt_le hp
   obtain ⟨r₁, hr₁, -, hr₁V⟩ := exists_chartBall_subset (I := 𝓘(ℝ, E)) hV
@@ -933,32 +953,12 @@ theorem exists_forall_flow_strictAntiOn
     rw [hd.deriv]
     exact hd0
 
-/-- The image under `ι` of the ball of radius `ρ` of a local stable disc of `p` lies in the
-source of the centred chart at `p`. -/
-theorem image_ball_subset_source :
-    D.ι '' ball 0 D.ρ ⊆ (centeredExtChartAt 𝓘(ℝ, E) p).source := by
-  rintro _ ⟨w, hw, rfl⟩
-  obtain ⟨C, hC⟩ := D.exists_forall_flow_mem_source_and_norm_fderiv_le w hw
-  rw [centeredExtChartAt_source_eq_extChartAt_source]
-  simpa using (hC 0 le_rfl).1
-
 end LocalStableDisc
 
 section Bounded
 
 variable {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
-
-variable {hW} in
-/-- Let `π` be the left inverse of a local stable disc `ι` of `p` with radius `ρ`, and
-`g : N → M` differentiable at `y`, with `g y` in the image under `ι` of the ball of radius `ρ`.
-Then `π ∘ g` is differentiable at `y`. -/
-theorem LocalStableDisc.mdifferentiableAt_π_comp {p : M} {A : E →L[ℝ] E}
-    (D : hW.LocalStableDisc p A) {g : N → M} {y : N} (hg : MDifferentiableAt I' 𝓘(ℝ, E) g y)
-    (hy : g y ∈ D.ι '' ball 0 D.ρ) :
-    MDifferentiableAt I' 𝓘(ℝ, A.stableSubspace) (D.π ∘ g) y :=
-  ((D.contMDiffOn_π.contMDiffAt ((centeredExtChartAt 𝓘(ℝ, E) p).open_source.mem_nhds
-    (D.image_ball_subset_source hy))).mdifferentiableAt (by simp)).comp y hg
 
 /-- **A forward derivative bound makes `ι_X ω` vanish.** Let `(ω, X, f)` be a Weinstein
 structure with flow `φ`, `e` the extended chart at `p`, and `γ : N → M` differentiable at `y`,
@@ -1027,7 +1027,7 @@ theorem exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet {p : M}
   -- Near `y`, `φ_T ∘ γ` is `ι ∘ h` with `h = π ∘ φ_T ∘ γ` differentiable at `y`.
   obtain ⟨C, hC⟩ :=
     D.exists_forall_flow_mem_source_and_norm_fderiv_le _ (hιπ y hnear.self_of_nhds).1
-  have hh := D.mdifferentiableAt_π_comp hγT hnear.self_of_nhds
+  have hh := (D.mdifferentiableAt_π (D.image_ball_subset_source hnear.self_of_nhds)).comp y hγT
   refine ⟨C * ‖mvfderiv I' (D.π ∘ fun z ↦ hW.flow T (γ z)) y v‖, ?_⟩
   filter_upwards [eventually_ge_atTop T] with t ht
   obtain ⟨-, hd, hn⟩ := hC (t - T) (sub_nonneg.2 ht)
@@ -1079,7 +1079,7 @@ theorem LocalStableDisc.mfderiv_apply_eq_mfderiv_ι_apply {p : M} {A : E →L[�
     (h : ∀ᶠ z in 𝓝 y, g z ∈ D.ι '' ball 0 D.ρ) (v : TangentSpace I' y) :
     mfderiv I' 𝓘(ℝ, E) g y v = mfderiv 𝓘(ℝ, A.stableSubspace) 𝓘(ℝ, E) D.ι (D.π (g y))
       (mfderiv I' 𝓘(ℝ, A.stableSubspace) (D.π ∘ g) y v) := by
-  have hπg := D.mdifferentiableAt_π_comp hg h.self_of_nhds
+  have hπg := (D.mdifferentiableAt_π (D.image_ball_subset_source h.self_of_nhds)).comp y hg
   obtain ⟨w, hw, hwy⟩ := h.self_of_nhds
   have heq : g =ᶠ[𝓝 y] D.ι ∘ (D.π ∘ g) := by
     filter_upwards [h] with z ⟨u, hu, huz⟩
