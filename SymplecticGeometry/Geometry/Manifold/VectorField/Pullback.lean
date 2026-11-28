@@ -28,6 +28,9 @@ pullback is the restriction of a vector field to `U`.
   `f`-related to `V` there. This covers maps that are not local diffeomorphisms, such as the
   inclusion of a regular sublevel at its boundary. `IsLocalDiffeomorphAt.mfderiv_apply_mpullback`
   is the case of a local diffeomorphism.
+* `VectorField.mpullback_apply_eq_iff` and `VectorField.mpullback_apply_eq_zero_iff`: at such a
+  point, the value of the pullback is the unique vector that the differential sends to `V (f x)`;
+  in particular, the pullback vanishes at `x` exactly when `V` vanishes at `f x`.
 * `VectorField.mvfderiv_comp_apply_mpullback`: by the chain rule, the derivative of `g ∘ f`
   along the pulled-back field is the derivative of `g` along `V`.
 * `VectorField.mpullback_apply_eq_self_of_eventuallyEq_id`: a map that is the identity near `x`
@@ -49,7 +52,9 @@ pullback is the restriction of a vector field to `U`.
 
 The first item has the proof of Tau Ceti's `Diffeomorph.mfderiv_apply_mpullback` and
 `TauCeti.IsLocalRiemannianIsometry.mfderiv_apply_mpullback`, which state it for a global
-diffeomorphism and for a local Riemannian isometry. `IsLocalDiffeomorph.contMDiffOn_mpullback`
+diffeomorphism and for a local Riemannian isometry, and `VectorField.mpullback_apply_eq_iff`
+has the proof of Tau Ceti's `TauCeti.IsLocalRiemannianIsometry.mpullback_apply_eq_iff`.
+`IsLocalDiffeomorph.contMDiffOn_mpullback`
 follows Mathlib's `ContMDiffOn.mpullback_vectorField_preimage`, with the invertibility of the
 differential given by `IsLocalDiffeomorph.isInvertible_mfderiv`. The last is Mathlib's
 `IsMIntegralCurveOn.map_of_mfderiv_eq` in one direction and Tau Ceti's
@@ -81,6 +86,20 @@ theorem mfderiv_apply_mpullback {x : M} (hf : (mfderiv I J f x).IsInvertible)
     (V : Π y : N, TangentSpace J y) :
     mfderiv I J f x (VectorField.mpullback I J f V x) = V (f x) :=
   hf.self_apply_inverse _
+
+/-- At a point `x` where the differential of `f` is invertible, the pullback of a vector field `V`
+takes the value `v` at `x` exactly when the differential of `f` sends `v` to `V (f x)`. -/
+theorem mpullback_apply_eq_iff {x : M} (hf : (mfderiv I J f x).IsInvertible)
+    (V : Π y : N, TangentSpace J y) (v : TangentSpace I x) :
+    VectorField.mpullback I J f V x = v ↔ mfderiv I J f x v = V (f x) := by
+  rw [← mfderiv_apply_mpullback hf V, hf.injective.eq_iff, eq_comm]
+
+/-- At a point `x` where the differential of `f` is invertible, the pullback of a vector field `V`
+vanishes at `x` exactly when `V` vanishes at `f x`. -/
+theorem mpullback_apply_eq_zero_iff {x : M} (hf : (mfderiv I J f x).IsInvertible)
+    (V : Π y : N, TangentSpace J y) :
+    VectorField.mpullback I J f V x = 0 ↔ V (f x) = 0 := by
+  rw [mpullback_apply_eq_iff hf, map_zero, eq_comm]
 
 /-- **Chain rule along a pulled-back field.** If the differential of `f` at `x` is invertible
 and `g` is differentiable at `f x`, then the derivative of `g ∘ f` at `x` along the
