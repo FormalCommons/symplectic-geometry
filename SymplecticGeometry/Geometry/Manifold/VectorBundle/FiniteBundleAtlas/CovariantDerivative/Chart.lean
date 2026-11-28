@@ -230,9 +230,7 @@ theorem contDiffOn_chartZeroOrder {u : Set M} (hcov : IsCovariantDerivativeOn F 
   · exact ((hω.contDiffOn_comp_symm_of_mem_maximalAtlas
       (IsManifold.chart_mem_maximalAtlas _)).congr fun y _ ↦ (A.tangentHom.coord_def i _ y)).mono
         fun y hy ↦ ⟨hy.1, (A.chart i).map_target hy.1, hy.2⟩
-  · intro x hx
-    simp only [hom_trivializationAt_baseSet, TangentBundle.trivializationAt_baseSet]
-    exact ⟨hx.1, hx.2.1⟩
+  · exact fun x hx ↦ A.mem_tangentHom_triv_baseSet_iff.2 ⟨hx.1, hx.2.1⟩
 
 /-- **Boundedness of the zeroth-order term.** The zeroth-order term in chart `i` of a covariant
 derivative on `M` which is `C^n` is bounded on the closure of the image of chart `i`. -/
