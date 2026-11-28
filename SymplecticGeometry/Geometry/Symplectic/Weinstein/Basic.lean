@@ -228,7 +228,8 @@ theorem of_eqOn_compl [T2Space M] (hW : IsWeinsteinStructure ω X f) {g : M → 
       IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) g x ∨ Nonempty (BirthDeathChart E g x)) :
     IsWeinsteinStructure ω X g := by
   refine ⟨hW.isSymplectic, hW.contMDiff_field, hW.isLiouvilleVectorField,
-    hW.isCompleteVectorField, ?_, ?_, isGeneralizedMorse_iff.2 ⟨hg, fun x hx ↦ ?_⟩, hgX⟩
+    hW.isCompleteVectorField, ?_, ?_,
+    hW.isGeneralizedMorse.of_eqOn_compl hK.isClosed hg hfg hcrit, hgX⟩
   · exact hW.isProperMap.congr_cocompact hg.continuous
       (Filter.eventuallyEq_of_mem hK.compl_mem_cocompact hfg)
   · -- `g` is bounded below on `K` by continuity, and off `K` as `f` is.
@@ -237,15 +238,6 @@ theorem of_eqOn_compl [T2Space M] (hW : IsWeinsteinStructure ω X f) {g : M → 
     by_cases hxK : x ∈ K
     · exact .inl ⟨x, hxK, rfl⟩
     · exact .inr ⟨x, (hfg hxK).symm⟩
-  · by_cases hxK : x ∈ K
-    · exact hcrit x hxK hx
-    · -- Off the closed set `K`, the function `g` agrees with `f` near `x`.
-      have hgf : g =ᶠ[nhds x] f :=
-        Filter.eventuallyEq_of_mem (hK.isClosed.isOpen_compl.mem_nhds hxK) hfg
-      rcases hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty
-        (hgf.mem_criticalPoints_iff.1 hx) with hnd | hφ
-      · exact .inl (hnd.congr_of_eventuallyEq hgf.symm)
-      · exact .inr (hφ.some.nonempty_of_eventuallyEq hgf.symm)
 
 /-- **Weinstein structures pull back along diffeomorphisms.** If `(ω, X, f)` is a Weinstein
 structure on `M` and `Φ : M' → M` is a diffeomorphism, then the pulled-back form `Φ^* ω`, the
