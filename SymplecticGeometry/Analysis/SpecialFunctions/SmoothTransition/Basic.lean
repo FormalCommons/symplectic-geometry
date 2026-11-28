@@ -56,8 +56,8 @@ has positive derivative on `(p, q)` (`Real.exists_contDiff_monotone_eqOn_zero_Ii
 
 For Tau Ceti's concave truncation `TauCeti.concaveTruncation a b`, the primitive of
 `x ↦ 1 - τ((x - a) / (b - a))` that is the identity up to `a`, it computes the second derivative,
-`-τ'((x - a) / (b - a)) / (b - a)` (`TauCeti.hasDerivAt_deriv_concaveTruncation`), which is at
-least `-2 / (b - a)` for `a < b` (`TauCeti.neg_two_div_le_deriv_deriv_concaveTruncation`), by
+`-τ'((x - a) / (b - a)) / (b - a)` (`TauCeti.deriv_deriv_concaveTruncation`), which is at
+least `-2 / (b - a)` for `a ≤ b` (`TauCeti.neg_two_div_le_deriv_deriv_concaveTruncation`), by
 `τ' ≤ 2`. For `a < b` the truncation is at most `b` (`TauCeti.concaveTruncation_le_right`) and at
 least `x - (x - a) ^ 2 / (b - a)` (`TauCeti.sub_sq_div_le_concaveTruncation`), by `τ y ≤ 2 y` for
 `y ≥ 0`. So for `0 ≤ s` the function `x ↦ s (x - concaveTruncation a b x)` is a smooth ramp: it
@@ -283,11 +283,18 @@ theorem hasDerivAt_deriv_concaveTruncation (a b s : ℝ) :
   convert h using 1
   ring
 
-/-- For `a < b`, the second derivative of the concave truncation is at least `-2 / (b - a)`. -/
-theorem neg_two_div_le_deriv_deriv_concaveTruncation {a b : ℝ} (hab : a < b) (s : ℝ) :
+/-- The second derivative of the concave truncation is `-τ' ((s - a) / (b - a)) / (b - a)`. -/
+@[simp]
+theorem deriv_deriv_concaveTruncation (a b s : ℝ) :
+    deriv (deriv (concaveTruncation a b)) s =
+      -(deriv Real.smoothTransition ((s - a) / (b - a)) / (b - a)) :=
+  (hasDerivAt_deriv_concaveTruncation a b s).deriv
+
+/-- For `a ≤ b`, the second derivative of the concave truncation is at least `-2 / (b - a)`. -/
+theorem neg_two_div_le_deriv_deriv_concaveTruncation {a b : ℝ} (hab : a ≤ b) (s : ℝ) :
     -(2 / (b - a)) ≤ deriv (deriv (concaveTruncation a b)) s := by
-  rw [(hasDerivAt_deriv_concaveTruncation a b s).deriv, neg_le_neg_iff]
-  exact div_le_div_of_nonneg_right (Real.smoothTransition.deriv_le_two _) (sub_pos.2 hab).le
+  rw [deriv_deriv_concaveTruncation, neg_le_neg_iff]
+  exact div_le_div_of_nonneg_right (Real.smoothTransition.deriv_le_two _) (sub_nonneg.2 hab)
 
 /-- For `a < b`, the concave truncation is at most `b`. -/
 theorem concaveTruncation_le_right {a b : ℝ} (hab : a < b) (s : ℝ) :
@@ -445,8 +452,8 @@ theorem exists_contDiff_eqOn_zero_Iic_deriv_deriv_le {a b s : ℝ} (hab : a < b)
         fun y ↦ s * (1 - deriv (concaveTruncation a b) y) := by
       simp [hD]
     have h := ((hasDerivAt_deriv_concaveTruncation a b x).const_sub 1).const_mul s
-    have h₂ := neg_two_div_le_deriv_deriv_concaveTruncation hab x
-    rw [(hasDerivAt_deriv_concaveTruncation a b x).deriv] at h₂
+    have h₂ := neg_two_div_le_deriv_deriv_concaveTruncation hab.le x
+    rw [deriv_deriv_concaveTruncation] at h₂
     rw [e, h.deriv, mul_comm 2 s, mul_div_assoc]
     exact mul_le_mul_of_nonneg_left (by linarith) hs
   · exact mul_nonneg hs (sub_nonneg.2 (concaveTruncation_le_self hab.le x))
