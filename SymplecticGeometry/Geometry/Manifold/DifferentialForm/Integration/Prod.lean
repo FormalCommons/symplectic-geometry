@@ -16,22 +16,23 @@ import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.LinearAlgebra.Basis.Fin
 
 /-!
-# The integral of a product of top forms supported in charts
+# The integral of a product of top forms
 
 Let `B` and `F` be oriented boundaryless manifolds of dimensions `m` and `n`, and let `β` and `γ`
-be continuous compactly supported top forms on `B` and on `F`. This file proves the chart-wise case
-of the splitting
+be continuous compactly supported top forms on `B` and on `F`. This file proves the splitting
 
 `∫_{B × F} pr₁^* β ∧ pr₂^* γ = (∫_B β) (∫_F γ)`
 
 for the product orientation `TauCeti.Manifold.Orientation.prod` of `B × F`, in which the tangent
-directions of `B` come first: when `β` is supported in the source of one chart of `B` and `γ` in
-the source of one chart of `F`
-(`TauCeti.integralTopForm_wedge_mpullback_fst_snd_of_tsupport_subset_chart`). The forms are rough
-forms of class `C⁰` rather than smooth forms, so that the pieces `ρ • β` of a form cut by a smooth
-partition of unity can be fed to it.
+directions of `B` come first, first when `β` is supported in the source of one chart of `B` and `γ`
+in the source of one chart of `F`
+(`TauCeti.integralTopForm_wedge_mpullback_fst_snd_of_tsupport_subset_chart`), then, for Hausdorff
+`B` and `F`, in general (`TauCeti.integralTopForm_wedge_mpullback_fst_snd`). The forms are rough
+forms of class `C⁰` rather than smooth forms, so that the pieces `ρ • β` of a form cut by a
+partition of unity are forms of the same kind.
 
-The proof works in the product of the two charts, whose target is the product of their targets.
+The chart-wise proof works in the product of the two charts, whose target is the product of
+their targets.
 On the block basis `(b₁, 0), …, (b_m, 0), (0, b'₁), …, (0, b'_n)` of `E × E'` the chart coefficient
 of `pr₁^* β ∧ pr₂^* γ` is the product of the chart coefficients of `β` on `b` and of `γ` on `b'`
 (`TauCeti.mpullback_extChartAt_prod_symm_wedge_mpullback_fst_snd_apply`, which follows from the
@@ -44,6 +45,14 @@ proof of Tau Ceti's
 a form on `M × ℂ` that need not be a wedge of pullbacks, to a product of two arbitrary
 factors.
 
+The general case cuts `β` and `γ` into finitely many chart-supported pieces with a continuous
+partition of unity (`TauCeti.IsSmoothForm.exists_eq_sum_tsupport_subset`, whose proof is that of
+Tau Ceti's `TauCeti.IntegrableTopForm.exists_eq_sum_tsupport_subset` for continuous forms in place
+of integrable ones), expands the wedge of pullbacks as a double sum, and integrates term by term
+with `TauCeti.integralTopForm_sum`, as in the proof of Tau Ceti's
+`TauCeti.integralTopForm_mextDeriv_eq_zero_of_disjoint_boundary`. No factor need be connected,
+compact or nonempty.
+
 ## Main results
 
 * `TauCeti.mpullback_extChartAt_prod_symm_wedge_mpullback_fst_snd_apply`: in the product chart,
@@ -51,6 +60,11 @@ factors.
   `β` and of `γ`.
 * `TauCeti.integralTopForm_wedge_mpullback_fst_snd_of_tsupport_subset_chart`: the splitting
   `∫ pr₁^* β ∧ pr₂^* γ = (∫ β) (∫ γ)` for `β` and `γ` supported in one chart each.
+* `TauCeti.IsSmoothForm.exists_eq_sum_tsupport_subset`: a continuous compactly supported form on a
+  Hausdorff manifold is a finite sum of continuous compactly supported forms, each supported in a
+  given neighbourhood of a point.
+* `TauCeti.integralTopForm_wedge_mpullback_fst_snd`: the splitting for all continuous compactly
+  supported `β` and `γ` on Hausdorff manifolds.
 
 ## References
 
@@ -62,7 +76,7 @@ public section
 
 noncomputable section
 
-open MeasureTheory Set
+open MeasureTheory Set Topology
 open scoped Manifold ContDiff
 
 namespace TauCeti
@@ -173,5 +187,84 @@ theorem integralTopForm_wedge_mpullback_fst_snd_of_tsupport_subset_chart {m n : 
       (by simpa only [extChartAt_source] using (extChartAt J y₀).map_target hc)]
   push_cast
   ring
+
+
+section Global
+
+variable [T2Space B] [T2Space F]
+
+omit [I.Boundaryless] in
+/-- **A partition of unity localizes a compactly supported continuous form.** If every point `x`
+of a Hausdorff manifold has a neighbourhood `V x`, then a continuous compactly supported form `φ`
+is a finite sum of continuous compactly supported forms, indexed by the points `x` of a finite
+set, each supported in `V x`. -/
+theorem IsSmoothForm.exists_eq_sum_tsupport_subset {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace ℝ G] {k : ℕ} {n : WithTop ℕ∞} {φ : RoughForm I B G k} (hφ : IsSmoothForm I n φ)
+    (hc : IsCompact (_root_.tsupport (α := E [⋀^Fin k]→L[ℝ] G) φ)) (V : B → Set B)
+    (hV : ∀ x, V x ∈ 𝓝 x) :
+    ∃ (t : Finset B) (φ' : t → RoughForm I B G k), (∀ i, IsSmoothForm I 0 (φ' i)) ∧
+      (∀ i, IsCompact (_root_.tsupport (α := E [⋀^Fin k]→L[ℝ] G) (φ' i))) ∧
+      (∀ i, _root_.tsupport (α := E [⋀^Fin k]→L[ℝ] G) (φ' i) ⊆ V i) ∧ φ = ∑ i, φ' i := by
+  classical
+  have : LocallyCompactSpace H := I.locallyCompactSpace
+  have : LocallyCompactSpace B := ChartedSpace.locallyCompactSpace H B
+  obtain ⟨t, ht⟩ := hc.elim_finite_subcover (fun x ↦ interior (V x)) (fun _ ↦ isOpen_interior)
+    fun x _ ↦ mem_iUnion.mpr ⟨x, mem_interior_iff_mem_nhds.mpr (hV x)⟩
+  obtain ⟨ρ, hρ, -⟩ := PartitionOfUnity.exists_isSubordinate_of_locallyFinite_t2space
+    hc (fun x : t ↦ interior (V x)) (fun _ ↦ isOpen_interior) (locallyFinite_of_finite _)
+    fun x hx ↦ by
+      obtain ⟨i, hi, hxi⟩ := mem_iUnion₂.mp (ht hx)
+      exact mem_iUnion.mpr ⟨⟨i, hi⟩, hxi⟩
+  refine ⟨t, fun i x ↦ ρ i x • φ x, fun i ↦ hφ.fun_smul_of_continuous (ρ i).continuous,
+    fun i ↦ hc.of_isClosed_subset (isClosed_tsupport _) (tsupport_smul_subset_right _ _),
+    fun i ↦ (tsupport_smul_subset_left _ _).trans ((hρ i).trans interior_subset), ?_⟩
+  exact (φ.eq_sum_fun_smul (fun i : t ↦ ρ i) fun x hx ↦ by
+    rw [← finsum_eq_sum_of_fintype]; exact ρ.sum_eq_one hx).trans (Finset.sum_fn _ _).symm
+
+/-- **The integral of a product of top forms.** Let `β` and `γ` be continuous compactly supported
+top forms on oriented Hausdorff boundaryless manifolds `B` and `F`. Then
+`∫_{B × F} pr₁^* β ∧ pr₂^* γ = (∫_B β) (∫_F γ)` for the product orientation. -/
+theorem integralTopForm_wedge_mpullback_fst_snd {m n : ℕ}
+    (o : Manifold.Orientation I B (Fin m)) (o' : Manifold.Orientation J F (Fin n))
+    {β : RoughForm I B ℝ m} {γ : RoughForm J F ℝ n} (hβ : IsSmoothForm I 0 β)
+    (hγ : IsSmoothForm J 0 γ) (hβc : IsCompact (_root_.tsupport (α := E [⋀^Fin m]→L[ℝ] ℝ) β))
+    (hγc : IsCompact (_root_.tsupport (α := E' [⋀^Fin n]→L[ℝ] ℝ) γ)) :
+    integralTopForm (o.prod o')
+        (RoughForm.wedge (mpullback (I.prod J) I Prod.fst β) (mpullback (I.prod J) J Prod.snd γ)) =
+      integralTopForm o β * integralTopForm o' γ := by
+  let b := Module.finBasisOfFinrankEq ℝ E (by simpa using o.card_eq.symm)
+  let b' := Module.finBasisOfFinrankEq ℝ E' (by simpa using o'.card_eq.symm)
+  let P := (b.prod b').reindex finSumFinEquiv
+  obtain ⟨s, β', hβ', hβ'c, hβ's, rfl⟩ := hβ.exists_eq_sum_tsupport_subset hβc _
+    fun x ↦ chart_source_mem_nhds H x
+  obtain ⟨t, γ', hγ', hγ'c, hγ't, rfl⟩ := hγ.exists_eq_sum_tsupport_subset hγc _
+    fun y ↦ chart_source_mem_nhds H' y
+  -- The wedge of pullbacks is additive in each factor.
+  have hsum : RoughForm.wedge (mpullback (I.prod J) I Prod.fst (∑ i, β' i))
+      (mpullback (I.prod J) J Prod.snd (∑ j, γ' j)) = ∑ i, ∑ j,
+        RoughForm.wedge (mpullback (I.prod J) I Prod.fst (β' i))
+          (mpullback (I.prod J) J Prod.snd (γ' j)) := by
+    simp only [mpullback_sum]
+    let L : RoughForm (I.prod J) (B × F) ℝ m →+ RoughForm (I.prod J) (B × F) ℝ (m + n) :=
+      AddMonoidHom.mk' (fun ψ ↦ ψ.wedge (∑ j, mpullback (I.prod J) J Prod.snd (γ' j)))
+        fun ψ ψ' ↦ RoughForm.wedge_add_left ψ ψ' _
+    let R (ψ : RoughForm (I.prod J) (B × F) ℝ m) :
+        RoughForm (I.prod J) (B × F) ℝ n →+ RoughForm (I.prod J) (B × F) ℝ (m + n) :=
+      AddMonoidHom.mk' (fun χ ↦ ψ.wedge χ) fun χ χ' ↦ RoughForm.wedge_add_right ψ χ χ'
+    exact (map_sum L _ _).trans (Finset.sum_congr rfl fun i _ ↦ map_sum (R _) _ _)
+  have hint : ∀ i j, IntegrableTopForm (RoughForm.wedge (mpullback (I.prod J) I Prod.fst (β' i))
+      (mpullback (I.prod J) J Prod.snd (γ' j))) := fun i j ↦
+    (((hβ' i).mpullback contMDiff_fst).wedge ((hγ' j).mpullback contMDiff_snd)).integrableTopForm
+      (RoughForm.isCompact_tsupport_wedge_mpullback_fst_snd (hβ'c i) (hγ'c j)) P
+  rw [hsum, integralTopForm_sum _ _ _ fun i _ ↦ IntegrableTopForm.sum P _ _ fun j _ ↦ hint i j,
+    integralTopForm_sum _ _ _ fun i _ ↦ (hβ' i).integrableTopForm (hβ'c i) b,
+    integralTopForm_sum _ _ _ fun j _ ↦ (hγ' j).integrableTopForm (hγ'c j) b', Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [integralTopForm_sum _ _ _ fun j _ ↦ hint i j, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun j _ ↦
+    integralTopForm_wedge_mpullback_fst_snd_of_tsupport_subset_chart o o' (hβ' i) (hγ' j)
+      (hβ'c i) (hγ'c j) (hβ's i) (hγ't j)
+
+end Global
 
 end TauCeti
