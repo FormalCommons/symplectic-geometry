@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
@@ -41,9 +40,9 @@ the coordinate field through the derivative of `e`;
 `VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv` is its form at a point of the chart's
 target, with `mvfderiv`.
 
-At a zero `x` of `V`, applying a smooth field `A` of endomorphisms of the tangent spaces
-composes the linearization with `A x`:
-`TauCeti.sectionLinearization_contMDiffSection_apply_of_eq_zero` says that the linearization of
+At a zero `x` of `V`, applying a field `A` of endomorphisms of the tangent spaces, continuous at
+`x`, composes the linearization with `A x`:
+`TauCeti.sectionLinearization_clm_apply_of_eq_zero` says that the linearization of
 `y ↦ A y (V y)` at `x` is `A x ∘ L`, with `L` that of `V`, over any model with corners. In the
 trivialization of the tangent bundle at `x` this is the product rule at a zero, Tau Ceti's
 `TauCeti.mvfderiv_eq_comp_of_eventuallyEq_clm_apply`.
@@ -77,11 +76,14 @@ theorem VectorField.mpullback_extChartAt_symm_self (V : (x : M) → TangentSpace
   simpa [I.range_eq_univ, mpullbackWithin_univ] using mpullbackWithin_extChartAt_symm_self V x
 
 omit [I.Boundaryless] in
-/-- Let `A` be a smooth section of the endomorphism bundle of the tangent bundle, and `V` a vector
-field, differentiable at a zero `x`. Then the linearization at `x` of the vector field
-`y ↦ A y (V y)` is `A x` composed with the linearization of `V` at `x`. -/
-theorem TauCeti.sectionLinearization_contMDiffSection_apply_of_eq_zero [IsManifold I ∞ M]
-    (A : ContMDiffSection I (E →L[𝕜] E) ∞ fun x : M ↦ TangentSpace I x →L[𝕜] TangentSpace I x)
+/-- Let `A` be a field of endomorphisms of the tangent spaces that is continuous at `x` as a
+section of the endomorphism bundle of the tangent bundle, and `V` a vector field, differentiable
+at a zero `x`. Then the linearization at `x` of the vector field `y ↦ A y (V y)` is `A x`
+composed with the linearization of `V` at `x`. -/
+theorem TauCeti.sectionLinearization_clm_apply_of_eq_zero [IsManifold I 1 M]
+    {A : (x : M) → TangentSpace I x →L[𝕜] TangentSpace I x}
+    (hA : ContinuousAt (fun y ↦ TotalSpace.mk' (E →L[𝕜] E)
+      (E := fun y : M ↦ TangentSpace I y →L[𝕜] TangentSpace I y) y (A y)) x)
     (hV : MDifferentiableAt I I.tangent (fun y ↦ (⟨y, V y⟩ : TangentBundle I M)) x)
     (hV0 : V x = 0) :
     TauCeti.sectionLinearization (F := E) I id (fun y ↦ A y (V y)) x =
@@ -92,7 +94,7 @@ theorem TauCeti.sectionLinearization_contMDiffSection_apply_of_eq_zero [IsManifo
   -- continuous at `x`, applied to `V` in coordinates, which vanishes at `x`.
   have hc : ContinuousAt (fun y ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E
       (TangentSpace I) x y x y (A y)) x :=
-    ((contMDiffAt_hom_bundle _).1 (A.contMDiff x)).2.continuousAt
+    ((continuousAt_hom_bundle (RingHom.id 𝕜) _).1 hA).2
   have hu0 : (trivializationAt E (TangentSpace I) x ⟨x, V x⟩).2 = 0 := by
     rw [hV0]
     exact congrArg Prod.snd ((trivializationAt E (TangentSpace I) x).zeroSection 𝕜 hx)

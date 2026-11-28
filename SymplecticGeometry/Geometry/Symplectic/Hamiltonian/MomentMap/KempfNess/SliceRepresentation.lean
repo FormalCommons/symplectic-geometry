@@ -53,7 +53,7 @@ zero `x` (`TauCeti.sectionLinearization_eq_fderiv_mpullback_extChartAt_symm`). T
 holds because `C.lieMap ξ` and `ξ` have the same fundamental vector field. For the second, the
 field of `C.cplx (C.lieMap η)` is `J X_η`, and since `X_η` vanishes at `x` its linearization
 there is `J x` composed with that of `X_η`
-(`TauCeti.sectionLinearization_contMDiffSection_apply_of_eq_zero`).
+(`TauCeti.sectionLinearization_clm_apply_of_eq_zero`).
 
 ## Main results
 
@@ -259,7 +259,8 @@ theorem IsComplexifiedAction.isotropyLinearization_of_coe_eq_cplx_lieMap
     VectorField.mpullbackWithin_univ, VectorField.mpullbackWithin_univ,
     ← sectionLinearization_eq_fderiv_mpullback_extChartAt_symm,
     ← sectionLinearization_eq_fderiv_mpullback_extChartAt_symm, hX]
-  exact sectionLinearization_contMDiffSection_apply_of_eq_zero J.toEndomorphism hd hη
+  exact sectionLinearization_clm_apply_of_eq_zero (J.toEndomorphism.contMDiff x).continuousAt
+    hd hη
 
 omit [T2Space M] [RiemannianBundle fun x : M ↦ TangentSpace I' x] in
 /-- **The linearized isotropy action of `Gc` on the image of the isotropy algebra of `G`.** For a
