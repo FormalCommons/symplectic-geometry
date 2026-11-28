@@ -44,6 +44,8 @@ vector field `(t, x) ↦ dL_x (ξ t)`.
   `SymplecticGeometry.HasLeftTrivializedDerivOn.mfderiv_inv_mul_curveVelocity`: at a time of which
   `s` is a neighbourhood, the curve is differentiable, and its velocity translated to the identity
   is `ξ t`.
+* `SymplecticGeometry.HasLeftTrivializedDerivOn.hasMFDerivWithinAt_inv_mul`: the translate
+  `u ↦ (g t)⁻¹ * g u` of the curve passes through `1` at `t` with derivative `ξ t`.
 * `SymplecticGeometry.hasLeftTrivializedDerivOn_mulInvariantExp_smul`: the one-parameter subgroup
   `t ↦ exp (t • v)` has constant left-trivialized derivative `v`.
 * `SymplecticGeometry.HasLeftTrivializedDerivOn.const_mul`: left translates `t ↦ a * g t` of
@@ -83,8 +85,8 @@ The gluing lemma `piecewise` adapts the proof of Mathlib's `isMIntegralCurveOn_p
 intervals to open sets, with `eqOn` in place of the uniqueness of integral curves.
 
 The proof of `const_mul` follows that of Tau Ceti's `IsMIntegralCurveOn.map_of_mfderiv_eq`, with
-Tau Ceti's `mfderiv_mul_left_mulInvariantVectorField` for the vector fields; so does the private
-step that translates a curve to pass through `1`.
+Tau Ceti's `mfderiv_mul_left_mulInvariantVectorField` for the vector fields; so does that of
+`hasMFDerivWithinAt_inv_mul`, which translates a curve to pass through `1`.
 
 For uniqueness, at a time `t` both curves are first translated to pass through `1`, as
 `φ u = (g t)⁻¹ * g u` and `ψ u = (h t)⁻¹ * h u`; both then have derivative `ξ t` at `t`. So
@@ -229,9 +231,9 @@ theorem hasLeftTrivializedDerivOn_mulInvariantExp_smul [CompleteSpace E]
   hasLeftTrivializedDerivOn_iff.2 fun t _ ↦
     (hasMFDerivAt_mulInvariantExp_smul v t).hasMFDerivWithinAt
 
-/-- Translated to pass through `1` at `t`, a curve with left-trivialized derivative `ξ` has
-derivative `ξ t` there. -/
-private theorem HasLeftTrivializedDerivOn.hasMFDerivWithinAt_inv_mul [ContMDiffMul I 1 G]
+/-- If `g` has left-trivialized derivative `ξ` on `s` and `t ∈ s`, then the translate
+`u ↦ (g t)⁻¹ * g u`, which passes through `1` at `t`, has derivative `ξ t` within `s` there. -/
+theorem HasLeftTrivializedDerivOn.hasMFDerivWithinAt_inv_mul [ContMDiffMul I 1 G]
     (hg : HasLeftTrivializedDerivOn g ξ s) {t : ℝ} (ht : t ∈ s) :
     HasMFDerivWithinAt 𝓘(ℝ) I (fun u ↦ (g t)⁻¹ * g u) s t
       ((1 : ℝ →L[ℝ] ℝ).smulRight (ξ t)) := by
