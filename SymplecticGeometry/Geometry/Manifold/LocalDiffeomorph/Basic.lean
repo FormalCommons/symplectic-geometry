@@ -39,6 +39,9 @@ target of `Λ`, not only at `x`.
 * `MDifferentiableAt.of_comp_isLocalDiffeomorph`: a map continuous at a point is differentiable
   there when its composite with a local diffeomorphism at the image point is. It is the
   differentiable counterpart of Tau Ceti's `ContMDiffWithinAt.of_comp_isLocalDiffeomorph`.
+* `IsLocalDiffeomorphAt.exists_tendsto_eventually_eq_comp`: a map that tends to `f x` along a
+  filter and is eventually differentiable, such as a curve, lifts through a local diffeomorphism
+  `f` at `x` to a map that tends to `x` and is eventually differentiable.
 * `IsLocalDiffeomorphAt.exists_contMDiffAt_transition`: two maps that agree wherever two local
   diffeomorphisms into a common manifold do are related, near a point, by a map smooth there, as
   the transition maps of a gluing must be.
@@ -115,6 +118,27 @@ theorem _root_.MDifferentiableAt.of_comp_isLocalDiffeomorph {F' : Type*}
     MDifferentiableAt K I g y :=
   ((hf.mdifferentiableAt_localInverse hn).comp y hfg).congr_of_eventuallyEq
     (hf.localInverse_eventuallyEq_left.comp_tendsto hg).symm
+
+open Filter Topology in
+/-- **Lifting through a local diffeomorphism.** Let `f` be a `C^n` local diffeomorphism at `x`,
+with `n ≠ 0`, and let `γ : P → N` tend to `f x` along a filter `l` and be differentiable at the
+points of some member of `l`. Then some `c : P → M` tends to `x` along `l` and, at the points of
+some member of `l`, is differentiable and has `γ = f ∘ c`: the local inverse of `f` composed
+with `γ`. -/
+theorem exists_tendsto_eventually_eq_comp (hf : IsLocalDiffeomorphAt I J n f x) (hn : n ≠ 0)
+    {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F'] {G' : Type*} [TopologicalSpace G']
+    {K : ModelWithCorners 𝕜 F' G'} {P : Type*} [TopologicalSpace P] [ChartedSpace G' P]
+    {l : Filter P} {γ : P → N} (hγ : Tendsto γ l (𝓝 (f x)))
+    (hγd : ∀ᶠ t in l, MDifferentiableAt K J γ t) :
+    ∃ c : P → M, Tendsto c l (𝓝 x) ∧ ∀ᶠ t in l, MDifferentiableAt K I c t ∧ γ t = f (c t) := by
+  refine ⟨hf.localInverse ∘ γ, ?_, ?_⟩
+  · simpa [hf.localInverse_left_inv hf.localInverse_mem_target] using
+      hf.continuousAt_localInverse.tendsto.comp hγ
+  · filter_upwards [hγd, hγ.eventually (hf.localInverse_open_source.mem_nhds
+      hf.localInverse_mem_source)] with t hdt hst
+    exact ⟨((hf.contMDiffOn_localInverse.contMDiffAt
+      (hf.localInverse_open_source.mem_nhds hst)).mdifferentiableAt hn).comp t hdt,
+      (hf.localInverse_right_inv hst).symm⟩
 
 open Topology in
 /-- **Transition maps through local diffeomorphisms.** Let `f : M → N` and `g : M' → N` be `C^n`

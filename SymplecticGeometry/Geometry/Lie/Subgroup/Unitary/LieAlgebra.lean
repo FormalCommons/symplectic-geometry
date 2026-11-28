@@ -195,7 +195,7 @@ theorem coe_matrixUnitaryLieAlgebraEquiv_apply
       (fun k ↦ ((𝔡[n].subtypeVal k : GL n ℂ) : Matrix n n ℂ)) =
         fun k : unitarySubgroup (GL n ℂ) ↦ ((k : GL n ℂ) : Matrix n n ℂ))
   dsimp only at hf
-  rw [← hf, 𝔡[n].subtypeVal.mfderiv_coe_apply_one,
+  rw [← hf, 𝔡[n].subtypeVal.mfderiv_val_apply_one,
     coe_matrixUnitaryLieAlgebraEquiv_apply_eq_groupLieAlgebraLieHom]
   -- `groupLieAlgebraEquivModelVectorSpace` is `LinearEquiv.refl`, but `rw` cannot use
   -- `LinearEquiv.refl_apply`: the Lie algebra of `GL n ℂ` is `Matrix n n ℂ` only by definition.
