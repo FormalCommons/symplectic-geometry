@@ -79,7 +79,9 @@ each other only near a point, such as maps defined on a coordinate patch. So lif
 * `TauCeti.IsEhresmannConnection.contMDiff_horizontalLiftField` and
   `TauCeti.IsEhresmannConnection.contMDiff_horizontalLiftField_family`: the horizontal
   lift of a smooth vector field, or of a smooth family of them indexed by a manifold, such as a
-  time-dependent field, jointly in the parameter and the point, is smooth.
+  time-dependent field, jointly in the parameter and the point, is smooth;
+  `TauCeti.IsEhresmannConnection.contMDiff_horizontalLiftField_of_le` gives the lift of a `C^k`
+  field as `C^k` for a `C^n` connection with `k ≤ n`.
 * `TauCeti.IsEhresmannConnection.isDistributionFrameOn_horizontalLiftField`: the lifts of a local
   frame of the tangent bundle of the base form a local frame of the connection.
 * `TauCeti.IsEhresmannConnection.contMDiffAt_one_horizontalLiftField` and
@@ -419,6 +421,16 @@ theorem contMDiff_horizontalLiftField {V : Π b : B, TangentSpace J b}
     (hf : ContMDiff I J (n + 1) f) (hV : ContMDiff J J.tangent n (T% V)) :
     ContMDiff I I.tangent n (T% (hD.horizontalLiftField V)) :=
   fun x ↦ hD.contMDiffAt_horizontalLiftField (hf x) (hV (f x))
+
+/-- The horizontal lift of a `C^k` vector field on `B`, for a `C^n` Ehresmann connection with
+`k ≤ n` on a `C^(k+1)` map `f`, is `C^k`. -/
+theorem contMDiff_horizontalLiftField_of_le {k : ℕ∞ω} (hk : k ≤ n)
+    {V : Π b : B, TangentSpace J b} (hf : ContMDiff I J (k + 1) f)
+    (hV : ContMDiff J J.tangent k (T% V)) :
+    ContMDiff I I.tangent k (T% (hD.horizontalLiftField V)) := by
+  -- The lift is that of `D` seen as a `C^k` connection.
+  rw [← hD.horizontalLiftField_of_le V hk]
+  exact (hD.of_le hk).contMDiff_horizontalLiftField hf hV
 
 /-- **Lifts of a frame of the base form a frame of the connection.** For a `C^n` Ehresmann
 connection on a `C^(n+1)` map `f`, the horizontal lifts of a `C^n` local frame `v` of the tangent
