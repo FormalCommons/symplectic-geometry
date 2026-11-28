@@ -723,7 +723,7 @@ theorem exists_isOpen_stableSet_inter_subset_image_ball :
   rintro x ⟨hx, hxU, hxf⟩
   exact hcov ⟨⟨hx, interior_subset hxU⟩, hxf⟩
 
-/-- **Flowing a stable family onto a local stable disc.** Let `γ : Y → M` be continuous at `y`,
+/-- **Flowing a stable family into a local stable disc.** Let `γ : Y → M` be continuous at `y`,
 with `γ z` in the stable set of `p` for every `z` near `y`. Then for every large enough time `T`,
 the time-`T` flow maps `γ z`, for every `z` near `y`, into the image under `ι` of the ball of
 radius `ρ`. -/
