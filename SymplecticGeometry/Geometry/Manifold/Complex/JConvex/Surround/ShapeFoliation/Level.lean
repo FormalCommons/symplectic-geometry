@@ -209,8 +209,8 @@ private theorem contDiffAt_invFunOn_leafPoint
   have hcΦ : ContDiffAt ℝ ∞ (leafPoint χ) x := by
     rw [leafPoint_eq]
     exact (hχx.pow 2).prodMk (contDiffAt_snd.pow 2)
-  obtain ⟨hc, hd⟩ := hcΦ.invFunOn_of_injOn hΦ (by simp) hD
-    (injOn_leafPoint (hχ.of_le (by simp)) hpos hmono) hx
+  obtain ⟨hc, hd⟩ := hcΦ.invFunOn_of_injOn hΦ (by simp) (hD.mem_nhds hx)
+    (injOn_leafPoint (hχ.of_le (by simp)) hpos hmono)
   refine ⟨(contDiffAt_fst.comp _ hc).neg, fun a b ↦ ?_⟩
   rw [hd.fst.fun_neg.fderiv, neg_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.coe_fst', ContinuousLinearEquiv.coe_coe, he]
@@ -486,7 +486,7 @@ theorem exists_contDiff_shapeLevel_overS
   have hcΦ : ContDiffAt ℝ ∞ (graphPoint T) (u, s) := by
     rw [graphPoint_eq]
     exact contDiffAt_snd.prodMk hTx
-  obtain ⟨hci, hdi⟩ := hcΦ.invFunOn_of_injOn hΦ (by simp) hD hinj hx
+  obtain ⟨hci, hdi⟩ := hcΦ.invFunOn_of_injOn hΦ (by simp) (hD.mem_nhds hx) hinj
   rw [graphPoint_mk] at hci hdi
   have hc : ContDiffAt ℝ ∞ φ (s, T u s) := (contDiffAt_fst.comp _ hci).neg
   have hdφ (x y : ℝ) : fderiv ℝ φ (s, T u s) (x, y) =

@@ -19,9 +19,10 @@ import TauCeti.Topology.Algebra.Module.FiniteDimension
 * `ContDiffAt.of_local_left_inverse_of_finrank_eq`: the same conclusion when `G` is
   finite-dimensional, `F` has the same dimension, and `g` is differentiable at `a`; the
   derivative of `f` is then invertible, and need not be assumed so.
-* `ContDiffAt.invFunOn_of_injOn`: with `E` complete, if `f : E → F` is injective on an open set
-  `D` and `C^n` at `x ∈ D`, `n ≠ 0`, with derivative there a continuous linear equivalence `f'`,
-  then `Function.invFunOn f D` is `C^n` at `f x`, with derivative `f'⁻¹` there.
+* `ContDiffAt.invFunOn_of_injOn`: with `E` complete, if `f : E → F` is injective on a
+  neighbourhood `D` of `x` and `C^n` at `x`, `n ≠ 0`, with derivative there a continuous linear
+  equivalence `f'`, then `Function.invFunOn f D` is `C^n` at `f x`, with derivative `f'⁻¹`
+  there.
 
 For the first, Mathlib's `ContDiffAt.to_localInverse` makes the local inverse of `f` at `g a`
 a `C^n` map at `f (g a) = a`, and `Filter.eventuallyEq_of_left_inv_of_right_inv` shows that it
@@ -33,9 +34,10 @@ In the second statement, differentiability of `g` at `a` cannot be weakened to c
 real cube root is a continuous right inverse of the smooth map `x ↦ x ^ 3` that is not
 differentiable at `0`.
 
-For the third, near `f x` the map `Function.invFunOn f D` agrees with the local inverse of `f`
-that `HasStrictFDerivAt.localInverse` gives, since that local inverse takes values in `D` near
-`f x` and `Set.InjOn.leftInvOn_invFunOn` holds on `D`.
+For the third, `Set.InjOn.leftInvOn_invFunOn` makes `Function.invFunOn f D` a left inverse of
+`f` near `x`. Mathlib's `HasStrictFDerivAt.localInverse_unique` then shows that it agrees near
+`f x` with the local inverse of `f`, which gives the `C^n` claim, and
+`HasStrictFDerivAt.to_local_left_inverse` gives its derivative.
 -/
 
 public section
@@ -82,24 +84,21 @@ theorem of_local_left_inverse_of_finrank_eq [FiniteDimensional 𝕂 G] {f : G �
   rw [← hL] at hf'
   exact of_local_left_inverse hf hf' hg.continuousAt hfg hn
 
-/-- **The inverse on an open set of an injective `C^n` map is `C^n`.** Let `E` be complete, let
-`f : E → F` be injective on an open set `D`, and `C^n` at `x ∈ D`, `n ≠ 0`, with derivative
-there a continuous linear equivalence `f'`. Then `Function.invFunOn f D` is `C^n` at `f x`, with
-derivative `f'⁻¹` there. -/
+/-- **The inverse on a neighbourhood of an injective `C^n` map is `C^n`.** Let `E` be complete,
+let `f : E → F` be injective on a neighbourhood `D` of `x`, and `C^n` at `x`, `n ≠ 0`, with
+derivative there a continuous linear equivalence `f'`. Then `Function.invFunOn f D` is `C^n` at
+`f x`, with derivative `f'⁻¹` there. -/
 theorem invFunOn_of_injOn {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕂 E] [CompleteSpace E]
-    [Nonempty E] {f : E → F} {D : Set E} {x : E} {n : WithTop ℕ∞} {f' : E ≃L[𝕂] F}
+    {f : E → F} {D : Set E} {x : E} {n : WithTop ℕ∞} {f' : E ≃L[𝕂] F}
     (hf : ContDiffAt 𝕂 n f x) (hf' : HasFDerivAt f (f' : E →L[𝕂] F) x) (hn : n ≠ 0)
-    (hD : IsOpen D) (hinj : InjOn f D) (hx : x ∈ D) :
+    (hD : D ∈ 𝓝 x) (hinj : InjOn f D) :
     ContDiffAt 𝕂 n (Function.invFunOn f D) (f x) ∧
       HasFDerivAt (Function.invFunOn f D) (f'.symm : F →L[𝕂] E) (f x) := by
   have hs := hf.hasStrictFDerivAt hf' hn
-  have heq : Function.invFunOn f D =ᶠ[𝓝 (f x)] hs.localInverse f f' x := by
-    filter_upwards [hs.eventually_right_inverse, hs.localInverse_tendsto (hD.mem_nhds hx)]
-      with y hy₁ hy₂
-    have h := hinj.leftInvOn_invFunOn hy₂
-    rwa [hy₁] at h
-  exact ⟨(hf.to_localInverse hf' hn).congr_of_eventuallyEq heq,
-    hs.to_localInverse.hasFDerivAt.congr_of_eventuallyEq heq⟩
+  have hg : ∀ᶠ y in 𝓝 x, Function.invFunOn f D (f y) = y :=
+    eventually_of_mem hD fun _ hy ↦ hinj.leftInvOn_invFunOn hy
+  exact ⟨(hf.to_localInverse hf' hn).congr_of_eventuallyEq (hs.localInverse_unique hg),
+    (hs.to_local_left_inverse hg).hasFDerivAt⟩
 
 end ContDiffAt
 
