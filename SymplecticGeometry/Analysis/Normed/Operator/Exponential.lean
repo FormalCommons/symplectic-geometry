@@ -6,12 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Algebra.Exponential
-public import Mathlib.Analysis.Normed.Operator.Mul
 
 /-!
 # The exponential of an operator preserving a closed subspace
 
-If a continuous linear operator `T` on a normed space maps a closed subspace `S` into itself,
+If a continuous linear operator `T` on a seminormed space maps a closed subspace `S` into itself,
 then so does its exponential `NormedSpace.exp T`
 (`ContinuousLinearMap.exp_apply_mem_of_forall_mem`). The operators preserving `S` form a closed
 subalgebra, which contains every term of the exponential series of `T`, and so its sum. The proof
@@ -22,7 +21,8 @@ public section
 
 namespace ContinuousLinearMap
 
-variable {𝕜 : Type*} [RCLike 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CharZero 𝕜]
+  {E : Type*} [SeminormedAddCommGroup E] [NormedSpace 𝕜 E]
 
 /-- **The exponential preserves invariant closed subspaces.** If a continuous linear operator `T`
 maps a closed subspace `S` into itself, then so does `NormedSpace.exp T`. -/
