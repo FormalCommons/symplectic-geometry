@@ -118,6 +118,12 @@ Tau Ceti's inverse function theorem on manifolds, `TauCeti.isLocalDiffeomorphAt_
 This is the inverse function step in Step 3 of the proof of Theorem 12.5 of
 [GeorgoulasRobbinSalamon2021].
 
+Composing with a smooth local inverse, a curve that tends to `x` and is differentiable for large
+times is eventually `C.expI (α t) * C.toHom (exp (β t)) • e.symm (v t)`, with `α`, `β` and `v`
+differentiable and tending to `0`
+(`SymplecticGeometry.exists_eventually_eq_expI_mul_smul_chart_symm`); this is how Step 3 of the
+source reads the gradient flow near `x`.
+
 ## Main definitions
 
 * `SymplecticGeometry.complexOrbitTangent I G J x`: the subspace `W + J x W` of `T_x M`.
@@ -156,6 +162,9 @@ This is the inverse function step in Step 3 of the proof of Theorem 12.5 of
   `SymplecticGeometry.complexOrbitSliceEquiv` as its strict derivative at `0`.
 * `SymplecticGeometry.isLocalDiffeomorphAt_complexSliceMap`: at a zero of the moment
   map, the slice map is a local diffeomorphism at `0`.
+* `SymplecticGeometry.exists_eventually_eq_expI_mul_smul_chart_symm`: at a zero of the moment
+  map, a curve that tends to `x` is eventually of the form
+  `C.expI (α t) * C.toHom (exp (β t)) • e.symm (v t)` with `α`, `β`, `v` differentiable.
 
 ## References
 
@@ -1028,6 +1037,56 @@ theorem isLocalDiffeomorphAt_complexSliceMap {C : LieComplexification I G IC Gc}
   isLocalDiffeomorphAt_of_mfderiv_eq (contMDiffOn_complexSliceMap C J e K)
     (isOpen_setOf_mem_chart_target J e K) e.zero_mem_target BoundarylessManifold.isInteriorPoint
     (by simp) (hasMFDerivAt_complexSliceMap_complexOrbitSliceEquiv h hμ hg hx e hK).mfderiv.symm
+
+/-- **A curve tending to `x`, in slice coordinates.** Let `Gc` act as a complexified action, let
+`-μ` be an equivariant moment map for `σ`, let the metric be `g(u, w) = σ(u, J w)`, let `μ x = 0`,
+let `e` be a linearizing chart at `x`, and let `K` be a complement of the isotropy algebra of `x`.
+If a curve `γ : ℝ → M` tends to `x` as `t → ∞` and is differentiable at every large enough `t`,
+then there are curves `α, β : ℝ → K` and `v : ℝ → S`, where `S` is the complex orbit normal space
+at `x`, all tending to `0`, such that for every large enough `t` they are differentiable at `t`
+and `γ t = C.expI (α t) * C.toHom (exp (β t)) • e.symm (v t)`. -/
+theorem exists_eventually_eq_expI_mul_smul_chart_symm {C : LieComplexification I G IC Gc}
+    {σ : SmoothTwoForm I' M} {J : SmoothAlmostComplexStructure I' M}
+    {μ : M → Module.Dual ℝ (GroupLieAlgebra I G)} (h : IsComplexifiedAction C J)
+    (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
+    (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) {x : M} (hx : μ x = 0)
+    (e : LinearizingChart G I' x) {K : Submodule ℝ E}
+    (hK : IsCompl ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule K)
+    {γ : ℝ → M} (hγ : Filter.Tendsto γ Filter.atTop (𝓝 x))
+    (hγd : ∀ᶠ t in Filter.atTop, MDifferentiableAt 𝓘(ℝ) I' γ t) :
+    ∃ (α β : ℝ → K) (v : ℝ → complexOrbitNormal I G J x),
+      Filter.Tendsto α Filter.atTop (𝓝 0) ∧ Filter.Tendsto β Filter.atTop (𝓝 0) ∧
+      Filter.Tendsto v Filter.atTop (𝓝 0) ∧
+      ∀ᶠ t in Filter.atTop, DifferentiableAt ℝ α t ∧ DifferentiableAt ℝ β t ∧
+        DifferentiableAt ℝ v t ∧
+        γ t = (C.expI ((α t : E) : GroupLieAlgebra I G) *
+          C.toHom (mulInvariantExp (I := I) ((β t : E) : GroupLieAlgebra I G))) •
+            e.chart.symm (v t : TangentSpace I' x) := by
+  have hf := isLocalDiffeomorphAt_complexSliceMap h hμ hg hx e hK
+  set Φ := hf.localInverse
+  have h0 : complexSliceMap C J e K 0 = x := complexSliceMap_zero C J e K
+  have hxs : x ∈ Φ.source := by
+    have := hf.localInverse_mem_source
+    rwa [h0] at this
+  have hΦx : Φ x = 0 := by
+    have := hf.localInverse_left_inv hf.localInverse_mem_target
+    rwa [h0] at this
+  have hΦc : ContinuousAt Φ x := by
+    have := hf.continuousAt_localInverse
+    rwa [h0] at this
+  have hp : Filter.Tendsto (fun t ↦ Φ (γ t)) Filter.atTop (𝓝 0) :=
+    hΦx ▸ hΦc.tendsto.comp hγ
+  refine ⟨fun t ↦ (Φ (γ t)).1, fun t ↦ (Φ (γ t)).2.1, fun t ↦ (Φ (γ t)).2.2,
+    (continuous_fst.tendsto 0).comp hp, ((continuous_fst.comp continuous_snd).tendsto 0).comp hp,
+    ((continuous_snd.comp continuous_snd).tendsto 0).comp hp, ?_⟩
+  filter_upwards [hγd, hγ.eventually (Φ.open_source.mem_nhds hxs)] with t hdt hst
+  have hd : DifferentiableAt ℝ (fun t ↦ Φ (γ t)) t :=
+    mdifferentiableAt_iff_differentiableAt.1 <|
+      ((hf.contMDiffOn_localInverse.contMDiffAt (Φ.open_source.mem_nhds hst)).mdifferentiableAt
+        (by simp)).comp t hdt
+  refine ⟨hd.fst, hd.snd.fst, hd.snd.snd, ?_⟩
+  rw [← complexSliceMap_def]
+  exact (hf.localInverse_right_inv hst).symm
 
 end SliceMap
 
