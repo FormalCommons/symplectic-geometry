@@ -46,15 +46,15 @@ So `Gc₀` acts on `S` by `g ↦ dg_x`, `J x`-linearly: this is Tau Ceti's
 group structure of `Gc₀` as a closed subgroup it is smooth, by
 `TauCeti.contMDiff_tangentRepresentation_restrict_inclusion`.
 
-The linearized isotropy action `A^{Gc}` of `Gc` at `x` is known on the image of the isotropy
-algebra `𝔥` of `x` in `G`, for every complexified action and with no chart: for `ξ, η ∈ 𝔥`,
-`A^{Gc} (C.lieMap ξ + C.cplx (C.lieMap η)) = A_ξ + J x ∘ A_η`. Each `A` is the derivative at
-`x` of a fundamental vector field read in the chart at `x`, that is, its linearization at the
-zero `x` (`TauCeti.sectionLinearization_eq_fderiv_mpullback_extChartAt_symm`). The first term
-holds because `C.lieMap ξ` and `ξ` have the same fundamental vector field. For the second, the
-field of `C.cplx (C.lieMap η)` is `J X_η`, and since `X_η` vanishes at `x` its linearization
-there is `J x` composed with that of `X_η`
-(`TauCeti.sectionLinearization_clm_apply_of_eq_zero`).
+The linearized isotropy action `A^{Gc}` of `Gc` at `x` turns `C.cplx` into `J x`, for every
+complexified action and with no chart: `A^{Gc} (C.cplx ζ) = J x ∘ A^{Gc} ζ` for `ζ` in the
+isotropy algebra of `x` in `Gc`. Each `A` is the derivative at `x` of a fundamental vector field
+read in the chart at `x`, that is, its linearization at the zero `x`
+(`TauCeti.sectionLinearization_eq_fderiv_mpullback_extChartAt_symm`). The field of `C.cplx ζ` is
+`J X_ζ`, and since `X_ζ` vanishes at `x` its linearization there is `J x` composed with that of
+`X_ζ` (`TauCeti.sectionLinearization_clm_apply_of_eq_zero`). On the image of the isotropy algebra
+`𝔥` of `x` in `G` this gives `A^{Gc} (C.lieMap ξ + C.cplx (C.lieMap η)) = A_ξ + J x ∘ A_η` for
+`ξ, η ∈ 𝔥`, as `C.lieMap ξ` and `ξ` have the same fundamental vector field.
 
 ## Main results
 
@@ -64,6 +64,8 @@ there is `J x` composed with that of `X_η`
   complex orbit normal space at `x` into itself.
 * `SymplecticGeometry.IsComplexifiedAction.commute_mfderiv_smul_toEndomorphism`: it commutes with
   `J x`.
+* `SymplecticGeometry.IsComplexifiedAction.isotropyLinearization_of_coe_eq_cplx`: the linearized
+  isotropy action of `Gc` at `x` on `C.cplx ζ` is `J x ∘ A_ζ`.
 * `SymplecticGeometry.IsComplexifiedAction.isotropyLinearization_of_coe_eq_lieMap_add_cplx_lieMap`
   says that the linearized isotropy action of `Gc` at `x` on `C.lieMap ξ + C.cplx (C.lieMap η)` is
   `A_ξ + J x ∘ A_η`, from its values on `C.lieMap ξ`
@@ -238,6 +240,35 @@ theorem IsComplexifiedAction.isotropyLinearization_of_coe_eq_lieMap
   rw [isotropyLinearization_apply, isotropyLinearization_apply, hζ,
     h.fundamentalVectorField_lieMap]
 
+omit [T2Space M] [RiemannianBundle fun x : M ↦ TangentSpace I' x] [ContMDiffSMul I I' ∞ G M] in
+/-- **The linearized isotropy action of `Gc` on `C.cplx ζ`.** For a complexified action and `ζ` in
+the isotropy algebra of `x` for the action of `Gc`, with linearized isotropy action `A_ζ`, the
+linearized isotropy action of an element `ζ'` of that isotropy algebra with `ζ' = C.cplx ζ` is
+`J x ∘ A_ζ`. -/
+theorem IsComplexifiedAction.isotropyLinearization_of_coe_eq_cplx
+    (h : IsComplexifiedAction C J) {x : M}
+    {ζ ζ' : (InfinitesimalAction.fundamental IC Gc I' M).isotropy x}
+    (hζ' : (ζ' : GroupLieAlgebra IC Gc) = C.cplx ζ) :
+    isotropyLinearization I' x ζ' =
+      (J.toEndomorphism x ∘L isotropyLinearization I' x ζ : E' →L[ℝ] E') := by
+  -- Both sides are linearizations at `x` of vector fields, and the field of `ζ'` is `J X_ζ`, with
+  -- `X_ζ` the field of `ζ`, which vanishes at `x`.
+  have hX : fundamentalVectorField I' (ζ' : GroupLieAlgebra IC Gc) =
+      fun y ↦ J.toEndomorphism y (fundamentalVectorField I' (ζ : GroupLieAlgebra IC Gc) y) := by
+    ext1 y
+    rw [hζ', h.fundamentalVectorField_cplx_apply]
+  have hζ : fundamentalVectorField I' (ζ : GroupLieAlgebra IC Gc) x = 0 := by
+    rw [← InfinitesimalAction.fundamental_apply]
+    exact (InfinitesimalAction.mem_isotropy_iff _ x).1 ζ.property
+  have hd := (contMDiff_fundamentalVectorField (I' := I') (m := 1) (n := ∞) (by simp)
+    (ζ : GroupLieAlgebra IC Gc) x).mdifferentiableAt one_ne_zero
+  rw [isotropyLinearization_apply, isotropyLinearization_apply, I'.range_eq_univ,
+    VectorField.mpullbackWithin_univ, VectorField.mpullbackWithin_univ,
+    ← sectionLinearization_eq_fderiv_mpullback_extChartAt_symm,
+    ← sectionLinearization_eq_fderiv_mpullback_extChartAt_symm, hX]
+  exact sectionLinearization_clm_apply_of_eq_zero (J.toEndomorphism.contMDiff x).continuousAt
+    hd hζ
+
 omit [T2Space M] [RiemannianBundle fun x : M ↦ TangentSpace I' x] in
 /-- **The linearized isotropy action of `Gc` on `C.cplx (C.lieMap η)`.** For a complexified action
 and `η` in the isotropy algebra of `x` for the action of `G`, with linearized isotropy action
@@ -250,23 +281,8 @@ theorem IsComplexifiedAction.isotropyLinearization_of_coe_eq_cplx_lieMap
     (hζ : (ζ : GroupLieAlgebra IC Gc) = C.cplx (C.lieMap η)) :
     isotropyLinearization I' x ζ =
       (J.toEndomorphism x ∘L isotropyLinearization I' x η : E' →L[ℝ] E') := by
-  -- Both sides are linearizations at `x` of vector fields, and the field of `ζ` is `J X_η`, with
-  -- `X_η` the field of `η`, which vanishes at `x`.
-  have hX : fundamentalVectorField I' (ζ : GroupLieAlgebra IC Gc) =
-      fun y ↦ J.toEndomorphism y (fundamentalVectorField I' (η : GroupLieAlgebra I G) y) := by
-    ext1 y
-    rw [hζ, h.fundamentalVectorField_cplx_lieMap]
-  have hη : fundamentalVectorField I' (η : GroupLieAlgebra I G) x = 0 := by
-    rw [← InfinitesimalAction.fundamental_apply]
-    exact (InfinitesimalAction.mem_isotropy_iff _ x).1 η.property
-  have hd := (contMDiff_fundamentalVectorField (I' := I') (m := 1) (n := ∞) (by simp)
-    (η : GroupLieAlgebra I G) x).mdifferentiableAt one_ne_zero
-  rw [isotropyLinearization_apply, isotropyLinearization_apply, I'.range_eq_univ,
-    VectorField.mpullbackWithin_univ, VectorField.mpullbackWithin_univ,
-    ← sectionLinearization_eq_fderiv_mpullback_extChartAt_symm,
-    ← sectionLinearization_eq_fderiv_mpullback_extChartAt_symm, hX]
-  exact sectionLinearization_clm_apply_of_eq_zero (J.toEndomorphism.contMDiff x).continuousAt
-    hd hη
+  rw [h.isotropyLinearization_of_coe_eq_cplx (ζ := ⟨_, h.lieMap_mem_isotropy η⟩) hζ,
+    h.isotropyLinearization_of_coe_eq_lieMap rfl]
 
 omit [T2Space M] [RiemannianBundle fun x : M ↦ TangentSpace I' x] in
 /-- **The linearized isotropy action of `Gc` on the image of the isotropy algebra of `G`.** For a
