@@ -82,9 +82,9 @@ These paths, between consecutive members `M i` and `M (i + 1)` of the chain of s
   `SymplecticGeometry.abs_iteratedDeriv_two_smoothedMax_sub_le` and its analogues). On a mesh
   `a + i h` of `[a, b]` with `h ≤ ε`, the last two bounds give lower bounds for the member at
   `ℓ ∈ [a, b]` in terms of a family `χ` whose members at the mesh points the `A i` follow within
-  `θ`: in value, by `χ ℓ' - θ - ε₀` for `ℓ' ≤ ℓ - ε` where `χ` varies by less than `ε₀` over a
+  `θ`: in value, by `χ ℓ' - θ - ε₀` for `ℓ' ≤ ℓ - h` where `χ` varies by less than `ε₀` over a
   step (`SymplecticGeometry.sub_le_shapeChain_of_mem_Icc_sub`), and in slope, by that of some
-  `χ ℓ'`, `ℓ' ≤ ℓ + ε`, less `θ` (`SymplecticGeometry.exists_sub_le_deriv_shapeChain`).
+  `χ ℓ'`, `ℓ' ≤ ℓ + h`, less `θ` (`SymplecticGeometry.exists_sub_le_deriv_shapeChain`).
 
 The members `A i` of such a chain are smooth stand-ins for members `χ ℓ` of a family that is only
 `C²` away from an open set where it is smooth:
@@ -710,21 +710,25 @@ theorem abs_iteratedDeriv_shapeChain_sub_lt_of_mem_band {A : ℕ → ℝ → ℝ
     linarith [max_lt a₁ a₂]
 
 /-- **A lower bound in value for the chain of paths.** For `δ, h > 0` and `η ≥ 0`, let
-`t i = a + i h`, `i ≤ N`, be a mesh of `[a, b]`, `a + N h = b`, with `0 < N` and `h ≤ ε`, and let
-the joints match at `r`: `A (i + 1) r - η + δ ≤ M i r` for `i < N`, with
-`M = smoothedMaxChain δ A`. Let each `A i r` be at least `χ (t i) r - θ`, and let `χ · r` vary by
-less than `ε₀` over steps of at most `h` in `[a, b]`. Then for `ℓ ∈ [a, b]` and `ℓ' ∈ [a, ℓ - ε]`,
-the member at `ℓ` of the chain of paths between smoothed maxima is at least `χ ℓ' r - (θ + ε₀)`
-at `r`. -/
+`t i = a + i h`, `i ≤ N`, be a mesh of `[a, b]`, `a + N h = b`, and let the joints match
+at `r`: `A (i + 1) r - η + δ ≤ M i r` for `i < N`, with `M = smoothedMaxChain δ A`. Let each
+`A i r` be at least `χ (t i) r - θ`, and let `χ · r` vary by less than `ε₀` over steps of at
+most `h` in `[a, b]`. Then for `ℓ ∈ [a, b]` and `ℓ' ∈ [a, ℓ - h]`, the member at `ℓ` of the
+chain of paths between smoothed maxima is at least `χ ℓ' r - (θ + ε₀)` at `r`. -/
 theorem sub_le_shapeChain_of_mem_Icc_sub {A : ℕ → ℝ → ℝ} {t : ℕ → ℝ} {N : ℕ}
-    {a b δ η h θ ε ε₀ ℓ ℓ' r : ℝ} (hδ : 0 < δ) (hh : 0 < h) (hη : 0 ≤ η) (hN : 0 < N)
-    (hNh : a + N * h = b) (ht : ∀ i ≤ N, t i = a + i * h) (hhε : h ≤ ε)
+    {a b δ η h θ ε₀ ℓ ℓ' r : ℝ} (hδ : 0 < δ) (hh : 0 < h) (hη : 0 ≤ η)
+    (hNh : a + N * h = b) (ht : ∀ i ≤ N, t i = a + i * h)
     (hJ : ∀ i < N, A (i + 1) r - η + δ ≤ smoothedMaxChain δ A i r)
     (hAθ : ∀ i ≤ N, χ (t i) r - θ ≤ A i r)
     (hu : ∀ ℓ ∈ Icc a b, ∀ ℓ' ∈ Icc a b, |ℓ' - ℓ| ≤ h → |χ ℓ' r - χ ℓ r| < ε₀)
-    (hℓ : ℓ ∈ Icc a b) (hℓ' : ℓ' ∈ Icc a (ℓ - ε)) :
+    (hℓ : ℓ ∈ Icc a b) (hℓ' : ℓ' ∈ Icc a (ℓ - h)) :
     χ ℓ' r - (θ + ε₀) ≤ shapeChain δ η a h A N ℓ r := by
   subst hNh
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · -- With `N = 0`, `ℓ = a`, so no `ℓ' ≤ ℓ - h` is at least `a`.
+    have := hℓ.2
+    simp only [Nat.cast_zero, zero_mul, add_zero] at this
+    linarith [hℓ'.1, hℓ'.2]
   obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hh hN hℓ
   have hℓ'b : ℓ' ∈ Icc a (a + N * h) := ⟨hℓ'.1, by linarith [hℓ'.2, hℓ.2]⟩
   obtain ⟨i, hi, hℓ'i⟩ := exists_lt_mem_Icc_add_mul hh hN hℓ'b
@@ -742,18 +746,18 @@ theorem sub_le_shapeChain_of_mem_Icc_sub {A : ℕ → ℝ → ℝ} {t : ℕ → 
     smoothedMaxChain_le_shapeChain hδ hh hη hJ hj.le hℓj.1]
 
 /-- **A lower bound in slope for the chain of paths.** For `δ, h > 0`, let `t i = a + i h`,
-`i ≤ N`, be a mesh of `[a, b]`, `a + N h = b`, with `0 < N` and `h ≤ ε`, let the `A i`, `i ≤ N`,
+`i ≤ N`, be a mesh of `[a, b]`, `a + N h = b`, with `0 < N`, let the `A i`, `i ≤ N`,
 be differentiable at `r`, and let the joints match near `r`: `A (i + 1) - η + δ ≤ M i` for
 `i < N`, with `M = smoothedMaxChain δ A`. If the slope of each `A i` at `r` is at least that of
 `χ (t i)` less `θ`, then for `ℓ ∈ [a, b]` the slope at `r` of the member at `ℓ` of the chain of
-paths between smoothed maxima is at least that of some `χ ℓ'`, `ℓ' ∈ [a, min b (ℓ + ε)]`, less
+paths between smoothed maxima is at least that of some `χ ℓ'`, `ℓ' ∈ [a, min b (ℓ + h)]`, less
 `θ`. -/
 theorem exists_sub_le_deriv_shapeChain {A : ℕ → ℝ → ℝ} {t : ℕ → ℝ} {N : ℕ}
-    {a b δ η h θ ε ℓ r : ℝ} (hδ : 0 < δ) (hh : 0 < h) (hN : 0 < N) (hNh : a + N * h = b)
-    (ht : ∀ i ≤ N, t i = a + i * h) (hhε : h ≤ ε) (hA : ∀ i ≤ N, DifferentiableAt ℝ (A i) r)
+    {a b δ η h θ ℓ r : ℝ} (hδ : 0 < δ) (hh : 0 < h) (hN : 0 < N) (hNh : a + N * h = b)
+    (ht : ∀ i ≤ N, t i = a + i * h) (hA : ∀ i ≤ N, DifferentiableAt ℝ (A i) r)
     (hJ : ∀ᶠ r' in 𝓝 r, ∀ i < N, A (i + 1) r' - η + δ ≤ smoothedMaxChain δ A i r')
     (hAθ : ∀ i ≤ N, deriv (χ (t i)) r - θ ≤ deriv (A i) r) (hℓ : ℓ ∈ Icc a b) :
-    ∃ ℓ' ∈ Icc a (min b (ℓ + ε)), deriv (χ ℓ') r - θ ≤ deriv (shapeChain δ η a h A N ℓ) r := by
+    ∃ ℓ' ∈ Icc a (min b (ℓ + h)), deriv (χ ℓ') r - θ ≤ deriv (shapeChain δ η a h A N ℓ) r := by
   subst hNh
   obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hh hN hℓ
   obtain ⟨i, hi, hd⟩ := exists_deriv_le_deriv_shapeChain hδ hh
@@ -869,12 +873,13 @@ theorem exists_shapeChain_of_mesh {P : (ℝ → ℝ) → ℝ → Prop} {t : ℕ 
     exact abs_iteratedDeriv_shapeChain_sub_lt_of_mem_band hδ hh hη.le hN hNh ht
       (fun i ↦ (hAs i).of_le (by norm_cast)) hAb (hJ x.2 (hsub hx.2)) hrate hδm hL hQ hQδ hQL
       (fun k hk r hr ↦ hu k hk r (hsub hr)) hθτ hητ hδτ hx.1 hx.2 hk
-  · linarith [sub_le_shapeChain_of_mem_Icc_sub (θ := θ) hδ hh hη.le hN hNh ht hhε (hJr r hr)
-      (fun i _ ↦ by linarith [(abs_lt.1 (hA0 i r hr)).1]) (hu0 r hr) hℓ hℓ']
-  · obtain ⟨ℓ', hℓ', hd⟩ := exists_sub_le_deriv_shapeChain (θ := θ) hδ hh hN hNh ht hhε
+  · linarith [sub_le_shapeChain_of_mem_Icc_sub (θ := θ) hδ hh hη.le hNh ht (hJr r hr)
+      (fun i _ ↦ by linarith [(abs_lt.1 (hA0 i r hr)).1]) (hu0 r hr) hℓ
+      ⟨hℓ'.1, by linarith [hℓ'.2]⟩]
+  · obtain ⟨ℓ', hℓ', hd⟩ := exists_sub_le_deriv_shapeChain (θ := θ) hδ hh hN hNh ht
       (fun i _ ↦ ((hAs i).differentiable (by simp)).differentiableAt) (hJ r hr)
       (fun i _ ↦ by linarith [(abs_lt.1 (hA1 i r hr)).1]) hℓ
-    exact ⟨ℓ', hℓ', by linarith⟩
+    exact ⟨ℓ', ⟨hℓ'.1, hℓ'.2.trans (min_le_min_left b (by linarith))⟩, by linarith⟩
 
 /-- **The chain of smooth stand-ins of a family increasing in `ℓ`.** Let `χ ℓ`, `ℓ ∈ [a, b]`, be
 `C²` on `[r₁, r₂]`, `r₁ > 0`, with value and first two derivatives continuous in `(ℓ, r)`, and
