@@ -388,7 +388,7 @@ About 450 lines; the issue may split the openness lemma off.
   `hasStructureGroup_productAtlas` (every coordinate change is `1`).
 - `OnePoint.circleAction`: the action of `Circle` on `OnePoint ℂ` by
   Möbius rotations, jointly smooth, by elements of `mobiusSubgroup`, and
-  fixing `0` and `∞`; `rotationLoop n : AddCircle (2 * π) → diffPlus`.
+  fixing `0` and `∞`; `rotationLoop n : AddCircle 1 → diffPlus`.
 - Gluing, in `SphereBundle/Gluing.lean`: for smooth trivializations over
   an open `U` and over disjoint open discs, whose coordinate changes on the
   collars are maps into a subgroup `K` of `TauCeti.Diff` (here `diffPlus`),
