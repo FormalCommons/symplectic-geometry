@@ -106,7 +106,9 @@ base does. This gives Thurston's forms `τ + K proj^* β`.
   The glued form is one, which gives `TauCeti.MapFiber.Atlas.restrictsTo_glueForm`.
 * `TauCeti.MapFiber.Atlas.restrictsTo_add_iff`, `TauCeti.MapFiber.Atlas.RestrictsTo.add_mpullback`
   and `TauCeti.MapFiber.Atlas.convex_setOfPred_restrictsTo`: the affine structure of the forms that
-  restrict to `σ`.
+  restrict to `σ`. In degree two, `TauCeti.MapFiber.Atlas.RestrictsTo.of_apply_eq`: a form that
+  agrees with one that restricts to `σ` on every pair whose second vector is vertical restricts
+  to `σ` too.
 
 ## Implementation notes
 
@@ -603,6 +605,19 @@ theorem restrictsTo_add_iff (hτ : A.RestrictsTo σ τ) (β : SmoothForm IM M �
       TauCeti.mpullback IF IM ((A.trivAt b).fiberInclusionMap hb') β.val = 0 := by
   refine forall₃_congr fun b b' hb' ↦ ?_
   rw [Submodule.coe_add, TauCeti.mpullback_add, hτ b b' hb', add_eq_left]
+
+/-- A two-form that agrees with `τ₂` on every pair whose second vector is vertical restricts to
+`σ` along `A` when `τ₂` does: the two differ by a semibasic form, which vanishes on the
+fibres. -/
+theorem RestrictsTo.of_apply_eq {σ : SmoothForm IF F ℝ 2} {τ₁ τ₂ : SmoothForm IM M ℝ 2}
+    (hτ₂ : A.RestrictsTo σ τ₂)
+    (h : ∀ (x : M) (u v : TangentSpace IM x), mfderiv IM IB proj x v = 0 →
+      τ₁.val x ![u, v] = τ₂.val x ![u, v]) :
+    A.RestrictsTo σ τ₁ := by
+  rw [← add_sub_cancel τ₂ τ₁]
+  exact (restrictsTo_add_iff hτ₂ _).2 fun b _ hb' ↦
+    (A.trivAt b).mpullback_fiberInclusionMap_eq_zero_of_isSemibasic hb'
+      (SmoothForm.isSemibasic_sub_of_apply_eq h)
 
 /-- **Thurston's forms.** If `τ` restricts to `σ`, `k ≠ 0` and `proj` is smooth, then
 `τ + K proj^* β` restricts to `σ` for every form `β` of degree `k` on the base and every real

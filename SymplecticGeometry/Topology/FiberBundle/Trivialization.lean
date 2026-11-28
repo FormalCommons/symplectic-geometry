@@ -11,6 +11,7 @@ public import TauCeti.Topology.FiberBundle.MapFiber
 public import SymplecticGeometry.Topology.Homeomorph.Prod
 import SymplecticGeometry.Logic.Equiv.Prod
 import TauCeti.Topology.FiberBundle.Trivialization
+import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
 # Trivializations read through homeomorphisms
@@ -52,6 +53,10 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
   (`Bundle.Trivialization.coordChange_compHomeomorphOver_right`, `_left`). Its construction is
   adapted from Tau Ceti's `Bundle.Trivialization.compTotalSpaceHomeomorph`, which does the same
   over the identity of the base.
+* `Bundle.Trivialization.range_symm_comp_prodMap`: for `φ : U → B` with range in the base set,
+  the map `(u, y) ↦ e⁻¹ (φ u, y)` from `U × F` has range `proj ⁻¹' range φ`.
+* `Bundle.Trivialization.isOpenEmbedding_symm_comp_prodMap`: that map is an open embedding when
+  `φ` is; the proof is Tau Ceti's `OpenPartialHomeomorph.isOpenEmbedding_comp`.
 -/
 
 public section
@@ -408,6 +413,35 @@ theorem coordChange_compHomeomorphOver_left (e' : Trivialization F proj') (b : B
   rw [coordChange, compHomeomorphOver_symm_apply]
 
 end compHomeomorphOver
+
+section symmCompProdMap
+
+open Function Set Topology
+
+variable {B F M U : Type*} [TopologicalSpace B] [TopologicalSpace F] [TopologicalSpace M]
+  [TopologicalSpace U] {proj : M → B} (e : Trivialization F proj) {φ : U → B}
+
+omit [TopologicalSpace U] in
+/-- If the range of `φ : U → B` lies in the base set of a trivialization `e` of `proj`, the map
+`(u, y) ↦ e⁻¹ (φ u, y)` from `U × F` to `M` has range `proj ⁻¹' range φ`. -/
+theorem range_symm_comp_prodMap (hφe : range φ ⊆ e.baseSet) :
+    range (fun p : U × F ↦ e.toOpenPartialHomeomorph.symm (φ p.1, p.2)) = proj ⁻¹' range φ := by
+  -- Write the map as a composite, so that `range_comp` and `range_prodMap` apply.
+  rw [show (fun p : U × F ↦ e.toOpenPartialHomeomorph.symm (φ p.1, p.2)) =
+      e.toOpenPartialHomeomorph.symm ∘ Prod.map φ id from rfl, range_comp, range_prodMap,
+    range_id, ← e.image_preimage_eq_prod_univ hφe]
+  exact e.toOpenPartialHomeomorph.symm_image_image_of_subset_source
+    (e.preimage_subset_source hφe)
+
+/-- If `φ : U → B` is an open embedding whose range lies in the base set of a trivialization `e`
+of `proj`, the map `(u, y) ↦ e⁻¹ (φ u, y)` from `U × F` to `M` is an open embedding. -/
+theorem isOpenEmbedding_symm_comp_prodMap (hφ : IsOpenEmbedding φ) (hφe : range φ ⊆ e.baseSet) :
+    IsOpenEmbedding fun p : U × F ↦ e.toOpenPartialHomeomorph.symm (φ p.1, p.2) := by
+  refine e.toOpenPartialHomeomorph.symm.isOpenEmbedding_comp (hφ.prodMap .id) ?_
+  rintro _ ⟨⟨u, y⟩, rfl⟩
+  exact e.mem_target.2 (hφe ⟨u, rfl⟩)
+
+end symmCompProdMap
 
 end Bundle.Trivialization
 
