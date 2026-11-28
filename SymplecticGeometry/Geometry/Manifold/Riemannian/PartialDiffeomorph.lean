@@ -13,13 +13,13 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Topology.Order.Compact
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.VectorField.Regularity
-import TauCeti.Topology.PartialHomeomorph.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 
 /-!
@@ -306,15 +306,11 @@ theorem exists_norm_mfderiv_indicator_comp_le [T2Space M] [FiniteDimensional ℝ
           C * ‖fderiv ℝ β y‖ * ‖v‖ := by
   obtain ⟨C, hC⟩ := ψ.exists_norm_mvfderiv_le_mul_norm hn hT hTψ
   refine ⟨max C 0, le_max_right _ _, fun β hβ hβT ↦ ⟨fun x hx ↦ ?_, fun y hy v ↦ ?_⟩⟩
-  · -- Off the closed set `ψ.symm '' T`, the function vanishes near `x`.
-    have hcl : IsClosed (ψ.symm '' T) :=
-      ψ.toOpenPartialHomeomorph.toPartialHomeomorph.isClosed_image_symm_of_isCompact hT hTψ
-    have h0 : ψ.source.indicator (β ∘ ψ) =ᶠ[𝓝 x] fun _ ↦ 0 := by
-      filter_upwards [hcl.isOpen_compl.mem_nhds hx] with x' hx'
-      refine indicator_apply_eq_zero.2 fun hs ↦ ?_
-      by_contra hne
-      exact hx' ⟨ψ x', hβT (subset_tsupport _ hne), ψ.left_inv hs⟩
-    exact ((hasMFDerivAt_const (0 : ℝ) x).congr_of_eventuallyEq h0).mfderiv
+  · -- The support of the function lies in `ψ.symm '' T`.
+    have h := ψ.symm.tsupport_indicator_comp_symm_subset
+      (hT.of_isClosed_subset (isClosed_tsupport β) hβT) (hβT.trans hTψ)
+    exact ((hasMFDerivAt_const (0 : ℝ) x).congr_of_eventuallyEq
+      (notMem_tsupport_iff_eventuallyEq.1 fun hx' ↦ hx (image_mono hβT (h hx')))).mfderiv
   · have hx : ψ.symm y ∈ ψ.source := ψ.map_target (hTψ hy)
     have h1 : ψ.source.indicator (β ∘ ψ) =ᶠ[𝓝 (ψ.symm y)] β ∘ ψ := by
       filter_upwards [ψ.open_source.mem_nhds hx] with x' hx' using indicator_of_mem hx' _

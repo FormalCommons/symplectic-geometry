@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Geometry.Manifold.Riemannian.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
@@ -14,12 +12,12 @@ public import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Geometry.Manifold.Algebra.Structures
 import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import Mathlib.Topology.Separation.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
 import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 
 /-!
@@ -57,9 +55,6 @@ norm (`PartialDiffeomorph.exists_norm_mfderiv_indicator_comp_le`, which rests on
 * `IsCompact.exists_cutoff_of_forall_subset_chart_source`: if every compact subset of `K` inside
   the source of a chart has cut-offs whose differential is as small as wanted against `h`, so has
   `K`.
-* `PartialDiffeomorph.contDiffOn_comp_symm` and `PartialDiffeomorph.fderiv_comp_symm_eq_zero_iff`:
-  a function read in a partial diffeomorphism keeps its smoothness, and its derivative vanishes
-  exactly where its differential does.
 * `SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`: the Euclidean
   estimate `|f| * ‖db‖ ≤ 9 A δ` for `|f| ≤ A d²` and a cut-off `b` of the `δ`-thickening.
 * `IsCompact.exists_cutoff_of_subset_chart_source`: the cut-off for a compact set inside the
@@ -193,35 +188,6 @@ theorem IsCompact.exists_cutoff_of_forall_subset_chart_source {h : M → ℝ} {K
   gcongr
   rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
   nlinarith
-
-/-! ### Functions read in a chart -/
-
-namespace PartialDiffeomorph
-
-omit [RiemannianBundle fun x : M ↦ TangentSpace I x] [T2Space M]
-
-variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {n : WithTop ℕ∞}
-  (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E n)
-
-/-- A function that is `C^k` on `U`, read in a `C^n` partial diffeomorphism `ψ` with `k ≤ n`, is
-`C^k` on the points of `ψ.target` that `ψ.symm` sends into `U`. -/
-theorem contDiffOn_comp_symm {k : WithTop ℕ∞} (hk : k ≤ n) {h : M → F} {U : Set M}
-    (hh : ContMDiffOn I 𝓘(ℝ, F) k h U) :
-    ContDiffOn ℝ k (h ∘ ψ.symm) (ψ.target ∩ ψ.symm ⁻¹' U) :=
-  contMDiffOn_iff_contDiffOn.1
-    (hh.comp ((ψ.symm.contMDiffOn.mono inter_subset_left).of_le hk) fun _ hz ↦ hz.2)
-
-/-- Read in a partial diffeomorphism `ψ` of class `C^n`, `n ≠ 0`, a real function `h` has zero
-derivative at `ψ x`, for `x ∈ ψ.source`, exactly when its differential at `x` is zero. -/
-theorem fderiv_comp_symm_eq_zero_iff (hn : n ≠ 0) {h : M → ℝ} {x : M} (hx : x ∈ ψ.source) :
-    fderiv ℝ (h ∘ ψ.symm) (ψ x) = 0 ↔ mfderiv I 𝓘(ℝ) h x = 0 := by
-  rw [← TauCeti.mem_criticalPoints_iff_fderiv_eq_zero,
-    (ψ.symm.isLocalDiffeomorphAt _ _ _ (ψ.map_source hx)).mem_criticalPoints_comp_iff
-      (ENat.one_le_iff_ne_zero_withTop.2 hn),
-    TauCeti.mem_criticalPoints_iff_mfderiv_eq_zero]
-  exact iff_of_eq (congrArg (fun z ↦ mfderiv I 𝓘(ℝ) h z = 0) (ψ.left_inv hx))
-
-end PartialDiffeomorph
 
 /-! ### The Euclidean estimate -/
 

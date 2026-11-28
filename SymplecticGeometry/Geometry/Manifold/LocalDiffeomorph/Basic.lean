@@ -73,6 +73,9 @@ target of `Λ`, not only at `x`.
   an open subset of a normed space, a map `g` is `C^m` at a point of the source of `Φ` when
   `g ∘ Φ.symm` is `C^m` at its image, for `m ≤ n`. It applies Tau Ceti's
   `IsLocalDiffeomorphAt.contMDiffAt_comp_iff` to `Φ.symm`.
+* `PartialDiffeomorph.contDiffOn_comp_symm`: in the other direction, a map that is `C^k` on a set
+  `U`, `k ≤ n`, read in such a partial diffeomorphism `Φ`, is `C^k` on the points of the target of
+  `Φ` that `Φ.symm` sends into `U`.
 * `PartialDiffeomorph.isCompact_image_of_subset_source`: a partial diffeomorphism sends compact
   subsets of its source to compact sets; it is
   `OpenPartialHomeomorph.isCompact_image_of_subset_source` applied to `Φ.toOpenPartialHomeomorph`.
@@ -279,6 +282,17 @@ theorem PartialDiffeomorph.contMDiffAt_of_contDiffAt_comp_symm {G : Type*} [Norm
     ContMDiffAt I 𝓘(𝕜, F) m g x :=
   Φ.left_inv hx ▸ ((Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hx)).contMDiffAt_comp_iff
     hm).1 hg.contMDiffAt
+
+/-- If `Φ` is a `C^n` partial diffeomorphism from `M` onto an open subset of a normed space `G`
+and `k ≤ n`, a map `g` that is `C^k` on `U` gives a map `g ∘ Φ.symm` that is `C^k` on the points
+of the target of `Φ` that `Φ.symm` sends into `U`. -/
+theorem PartialDiffeomorph.contDiffOn_comp_symm {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace 𝕜 G] {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {k : WithTop ℕ∞}
+    {g : M → F} {U : Set M} (Φ : PartialDiffeomorph I 𝓘(𝕜, G) M G n) (hk : k ≤ n)
+    (hg : ContMDiffOn I 𝓘(𝕜, F) k g U) :
+    ContDiffOn 𝕜 k (g ∘ Φ.symm) (Φ.target ∩ Φ.symm ⁻¹' U) :=
+  contMDiffOn_iff_contDiffOn.1
+    (hg.comp ((Φ.symm.contMDiffOn.mono inter_subset_left).of_le hk) fun _ hz ↦ hz.2)
 
 /-- The image of a compact subset of the source of a partial diffeomorphism is compact. -/
 theorem PartialDiffeomorph.isCompact_image_of_subset_source (Φ : PartialDiffeomorph I J M N n)
