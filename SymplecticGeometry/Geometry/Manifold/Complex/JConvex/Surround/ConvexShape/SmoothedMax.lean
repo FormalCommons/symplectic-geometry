@@ -425,7 +425,7 @@ theorem exists_isConvexShapeAt_eq_max {χ₁ χ₂ : ℝ → ℝ} {r₁ r₂ : �
   set δ := min δ₀ β
   have hδ : 0 < δ := lt_min hδ₀ hβ
   refine ⟨fun r ↦ smoothedMax δ (χ₁ r) (χ₂ r), fun n hn₁ hn₂ ↦
-    (contDiff_smoothedMax δ).comp (hn₁.prodMk hn₂), fun r hr ↦
+    hn₁.smoothedMax hn₂ δ, fun r hr ↦
     h δ ⟨hδ, min_le_left _ _⟩ () (Set.mem_univ _) r hr,
     fun r hr ↦ smoothedMax_eq_max hδ ((min_le_right _ _).trans (hβD r hr)),
     fun r ↦ iteratedDeriv_two_smoothedMax_nonneg h₁.contDiffAt h₂.contDiffAt hδ.le⟩
@@ -902,7 +902,7 @@ theorem exists_isConvexShapeOverRAt_eq_min {ρ₁ ρ₂ : ℝ → ℝ} {R₁ R�
   set δ := min δ₀ β
   have hδ : 0 < δ := lt_min hδ₀ hβ
   refine ⟨fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R), fun n hn₁ hn₂ ↦
-    ((contDiff_smoothedMax δ).comp (hn₁.neg.prodMk hn₂.neg)).neg,
+    (hn₁.neg.smoothedMax hn₂.neg δ).neg,
     fun R hR ↦ h δ ⟨hδ, min_le_left _ _⟩ () (Set.mem_univ _) R hR, fun R hR ↦ ?_⟩
   have h : δ ≤ |-ρ₁ R - -ρ₂ R| := by
     rw [neg_sub_neg, abs_sub_comm]

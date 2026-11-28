@@ -41,6 +41,11 @@ is the vanishing of the first chart jet `ContMDiffMap.chartIteratedFDeriv g a 1`
 (`TauCeti.extChartAt_symm_mem_criticalPoints_iff`), by Tau Ceti's
 `TauCeti.mvfderiv_eq_zero_iff_fderiv_comp_extend_symm_eq_zero`. This is how the open conditions on
 critical points of `PositiveDirection.lean` and `ComplexNegativity.lean` are read on jets.
+
+Read in a partial diffeomorphism `ψ` onto an open subset of a normed space, a real function has
+zero derivative at `ψ x` exactly when `x` is one of its critical points
+(`PartialDiffeomorph.fderiv_comp_symm_eq_zero_iff`), by Tau Ceti's
+`IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff` applied to `ψ.symm`.
 -/
 
 public section
@@ -100,5 +105,18 @@ theorem extChartAt_symm_mem_criticalPoints_iff (hn : ((1 : ℕ) : WithTop ℕ∞
 end Chart
 
 end TauCeti
+
+/-- Read in a partial diffeomorphism `ψ` of class `C^n`, `n ≠ 0`, a real function `h` has zero
+derivative at `ψ x`, for `x ∈ ψ.source`, exactly when its differential at `x` is zero. -/
+theorem PartialDiffeomorph.fderiv_comp_symm_eq_zero_iff {E H M : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
+    [ChartedSpace H M] {n : WithTop ℕ∞} (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E n) (hn : n ≠ 0)
+    {h : M → ℝ} {x : M} (hx : x ∈ ψ.source) :
+    fderiv ℝ (h ∘ ψ.symm) (ψ x) = 0 ↔ mfderiv I 𝓘(ℝ) h x = 0 := by
+  rw [← TauCeti.mem_criticalPoints_iff_fderiv_eq_zero,
+    (ψ.symm.isLocalDiffeomorphAt _ _ _ (ψ.map_source hx)).mem_criticalPoints_comp_iff
+      (ENat.one_le_iff_ne_zero_withTop.2 hn),
+    TauCeti.mem_criticalPoints_iff_mfderiv_eq_zero]
+  exact iff_of_eq (congrArg (fun z ↦ mfderiv I 𝓘(ℝ) h z = 0) (ψ.left_inv hx))
 
 end

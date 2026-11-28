@@ -10,7 +10,6 @@ public import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.SmoothZero
 public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex.Degree
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.ComplexStructure
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.TransverseZeroCount
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
@@ -39,14 +38,10 @@ of zeros of a section of `L`, counted with signs.
   where it does not.
 
 At a zero `z`, the local index is that of `s` seen as a section `x ↦ (J.fiberEquiv x).symm (s x)`
-of the oriented real bundle `J.Fiber`, so the library's
-`TauCeti.VectorBundleOrientation.sectionIndex_toHomologicalOrientation_eq_ite_of_boundaryless`
-gives it as the orientation sign of the linearization of that section. The trivialization of
-`J.Fiber` is that of `V` followed by a family of linear maps that is only continuous; since the
-section vanishes at `z`, it is still differentiable at `z`
-(`TauCeti.Bundle.ContinuousComplexStructure.mdifferentiableAt_trivializationAt_fiberEquiv_symm`),
-and its linearization at `z` is that of `s` followed by `(J.fiberEquiv z).symm`
-(`TauCeti.Bundle.ContinuousComplexStructure.sectionLinearization_fiberEquiv_symm`).
+of the oriented real bundle `J.Fiber`, and the library's
+`sectionIndex_toHomologicalOrientation_fiberEquiv_symm_eq_ite`, in the namespace
+`TauCeti.Bundle.ContinuousComplexStructure` and the file `Section/TransverseZeroCount.lean`, gives
+it as the orientation sign of the linearization of `s` followed by `(J.fiberEquiv z).symm`.
 
 ## Implementation notes
 
@@ -128,47 +123,6 @@ variable {M : Type} [TopologicalSpace M] [T2Space M] [CompactSpace M]
 
 open scoped VectorBundle.ComplexToReal
 
-omit [CompactSpace M] [ContMDiffVectorBundle 1 F V 𝓘(ℝ, EM)] in
-open scoped Classical in
-/-- **The local index at a transverse zero.** At a zero `z` of a `C¹` section `s` where the
-linearization of `s` is onto, the local index of `s` for the complex orientation of `J.Fiber`
-is `1` or `-1` according as the linearization carries the orientation of the tangent plane to
-the complex orientation of the fibre or not. -/
-private theorem sectionIndex_eq_ite {s : ∀ x, V x}
-    (hs : ContMDiff 𝓘(ℝ, EM) (𝓘(ℝ, EM).prod 𝓘(ℝ, F)) 1 fun x ↦ TotalSpace.mk' F x (s x))
-    (hs' : Continuous fun x ↦ TotalSpace.mk' ℂ x ((J.fiberEquiv x).symm (s x))) {z : M}
-    (hz : s z = 0)
-    (hsurj : Function.Surjective (sectionLinearization (F := F) 𝓘(ℝ, EM) id s z)) :
-    (VectorBundleOrientation.reindex (finCongr Complex.two_mul_finrank_self)
-        (VectorBundleOrientation.complex ℂ J.Fiber)).sectionIndex (n := 1)
-        Complex.finrank_real_complex (o.toHomologicalOrientation hn) hs' z =
-      if ∃ e : TangentSpace 𝓘(ℝ, EM) z ≃L[ℝ] J.Fiber z,
-          (e : TangentSpace 𝓘(ℝ, EM) z →L[ℝ] J.Fiber z) =
-            ((J.fiberEquiv z).symm : V z →L[ℝ] J.Fiber z).comp
-              (sectionLinearization (F := F) 𝓘(ℝ, EM) id s z) ∧
-          (o.orientationAt z).map (Fin 2) e.toLinearEquiv =
-            VectorBundleOrientation.reindex (finCongr Complex.two_mul_finrank_self)
-              (VectorBundleOrientation.complex ℂ J.Fiber) z
-      then 1 else -1 := by
-  have hhd : MDifferentiableAt 𝓘(ℝ, EM) 𝓘(ℝ, F) (fun x ↦ (trivializationAt F V z ⟨x, s x⟩).2) z :=
-    ((contMDiffAt_totalSpace_iff.mp (hs z)).2).mdifferentiableAt one_ne_zero
-  -- Seen as a section of `J.Fiber`, `s` is differentiable at `z`, with linearization that of `s`
-  -- followed by `(J.fiberEquiv z).symm`.
-  have hlin : sectionLinearization (F := ℂ) 𝓘(ℝ, EM) id (fun x ↦ (J.fiberEquiv x).symm (s x)) z =
-      ((J.fiberEquiv z).symm : V z →L[ℝ] J.Fiber z).comp
-        (sectionLinearization (F := F) 𝓘(ℝ, EM) id s z) :=
-    J.sectionLinearization_fiberEquiv_symm ℂ (b := id) continuousAt_id hhd hz
-  have hsd : MDifferentiableAt 𝓘(ℝ, EM) (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ))
-      (fun x ↦ TotalSpace.mk' ℂ x ((J.fiberEquiv x).symm (s x))) z :=
-    (mdifferentiableAt_totalSpace _ _).2 ⟨mdifferentiableAt_id,
-      J.mdifferentiableAt_trivializationAt_fiberEquiv_symm ℂ (b := id) continuousAt_id hhd hz⟩
-  have hreg : Function.Surjective (sectionLinearization (F := ℂ) 𝓘(ℝ, EM) id
-      (fun x ↦ (J.fiberEquiv x).symm (s x)) z) := by
-    rw [hlin]
-    exact (J.fiberEquiv z).symm.surjective.comp hsurj
-  rw [VectorBundleOrientation.sectionIndex_toHomologicalOrientation_eq_ite_of_boundaryless hn _
-    Complex.finrank_real_complex o hs' (by rw [hz, map_zero]) hsd hreg, hlin]
-
 open scoped Classical in
 /-- **The first Chern number counts the zeros of a transverse section.** Let `M` be a closed `C¹`
 surface with an orientation `o`, `V` a real `C¹` vector bundle of rank two over `M` with a
@@ -211,7 +165,10 @@ theorem chernNumber_eq_sum_sign_of_transverse {s : ∀ x, V x}
     finsum_mem_eq_finite_toFinset_sum _ hZ]
   refine Finset.sum_congr (by simp) fun z hz ↦ ?_
   have hz' : s z = 0 := hZ.mem_toFinset.1 (by simpa [hset] using hz)
-  exact sectionIndex_eq_ite hn o J hs hs' hz' (htr z hz')
+  have hhd : MDifferentiableAt 𝓘(ℝ, EM) 𝓘(ℝ, F) (fun x ↦ (trivializationAt F V z ⟨x, s x⟩).2) z :=
+    ((contMDiffAt_totalSpace_iff.mp (hs z)).2).mdifferentiableAt one_ne_zero
+  exact J.sectionIndex_toHomologicalOrientation_fiberEquiv_symm_eq_ite hn _
+    Complex.finrank_real_complex o hs' hz' hhd (htr z hz')
 
 end Smooth
 
