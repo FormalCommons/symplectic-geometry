@@ -123,6 +123,13 @@ The regularity of the family, which the gluing of `exists_convexShapeFamily_surr
   this holds from `(t₁ + 2 δ) / 6` on (`SymplecticGeometry.bridgeFamily_eq_sqrt_of_le`).
 * `SymplecticGeometry.bridgeFamily_le_or_eq`: on `[δ, (t₁ + 2 δ) / 6)` each leaf is at most
   `2 t₁ + 9 (2 ℓ₀)`, or, in the last stage, equal to `F ℓ`.
+* Slopes: the leaves `ℓ ∈ [7 δ, 2 ℓ₀]` have at least the Struwe slope on `(δ, 3 δ]`, and
+  those with `ℓ ≤ ℓ₀` have slope at least `2 / 3` on `(δ, ∞)`, as the slope of a smoothed
+  maximum is at least the smaller slope of its pieces
+  (`SymplecticGeometry.one_div_sqrt_log_le_deriv_bridgeFamily`,
+  `SymplecticGeometry.two_div_three_le_deriv_bridgeFamily`, from
+  `SymplecticGeometry.two_div_three_le_deriv_struweLineShape`); the leaves `ℓ ∈ [ℓ₀, 2 ℓ₀]`
+  exceed `ℓ₀` at `δ` (`SymplecticGeometry.lt_bridgeFamily_self`).
 * `SymplecticGeometry.bridgeFamily_le_sqrt_or_eq`: from `(t₁ + 2 δ) / 6` on, every leaf is at most
   the standard leaf `√(64 r² + ℓ²)`, or, in the last stage, equal to `F ℓ`.
 
@@ -186,9 +193,7 @@ private theorem struweShape_four_zero_le (hδ : 0 < δ) {r : ℝ} (hr : 4 * δ �
 private theorem deriv_struweShape_four_zero_le (hδ : 0 < δ) {r : ℝ} (hr : 2 * δ ≤ r) :
     deriv (struweShape δ 4 0) r ≤ 3 / 2 := by
   rw [deriv_struweShape hδ (by norm_num) 0 (by linarith)]
-  have hs := two_div_three_le_sqrt_log_div hδ hr
-  calc 1 / √(log (r / δ)) ≤ 1 / (2 / 3) := one_div_le_one_div_of_le (by norm_num) hs
-    _ = 3 / 2 := by norm_num
+  exact one_div_sqrt_log_div_le_three_div_two hδ hr
 
 /-- For `δ > 0`, Struwe's shape based at `4 δ` exceeds the line `2 r - 8 δ` by at least `δ / 4`
 on `[δ, 7 δ / 2]`: the difference is concave, and at least `δ / 4` at both ends. -/
@@ -308,6 +313,31 @@ theorem deriv_struweLineShape_of_lt (hδ : 0 < δ) {r : ℝ} (hr : δ < r) (hr�
   filter_upwards [Ioo_mem_nhds hr hr₇] with x hx
   exact struweLineShape_eq_struweShape hδ ⟨hx.1.le, hx.2.le⟩
 
+/-- For `δ > 0`, the Struwe/line shape lies above the line `2 r - 8 δ`. -/
+theorem two_mul_sub_le_struweLineShape (hδ : 0 < δ) (r : ℝ) :
+    2 * r - 8 * δ ≤ struweLineShape δ r := by
+  rw [struweLineShape_def]
+  exact (le_max_right _ _).trans (max_le_smoothedMax (by positivity) _ _)
+
+/-- For `δ > 0`, the slope of the Struwe/line shape is at least `2 / 3` at every `r > δ`: up to
+`9 δ / 2` its two pieces have slopes at least `2 / 3`, and beyond it is the line. -/
+theorem two_div_three_le_deriv_struweLineShape (hδ : 0 < δ) {r : ℝ} (hr : δ < r) :
+    2 / 3 ≤ deriv (struweLineShape δ) r := by
+  have hl : HasDerivAt (fun x ↦ 2 * x - 8 * δ) 2 r := by
+    simpa using ((hasDerivAt_id r).const_mul 2).sub_const (8 * δ)
+  rcases lt_or_ge (9 * δ / 2) r with hr₉ | hr₉
+  · have e : struweLineShape δ =ᶠ[𝓝 r] fun x ↦ 2 * x - 8 * δ := by
+      filter_upwards [Ioi_mem_nhds hr₉] with x hx using struweLineShape_eq_linear hδ hx.le
+    exact le_of_le_of_eq (by norm_num) (e.deriv_eq.trans hl.deriv).symm
+  have hS := hasDerivAt_struweShape hδ (by norm_num : (1 : ℝ) ≤ 4) 0 hr
+  have h := min_deriv_le_deriv_smoothedMax (δ := δ / 4) hS.differentiableAt hl.differentiableAt
+  rw [hS.deriv, hl.deriv] at h
+  rw [show struweLineShape δ = _ from funext (struweLineShape_def δ)]
+  refine le_trans (le_min ?_ (by norm_num)) h
+  have hs := sqrt_log_div_le_thirteen_div_ten hδ (hδ.trans hr) hr₉
+  rw [le_div_iff₀ (sqrt_pos.2 (log_pos ((one_lt_div hδ).2 hr)))]
+  linarith
+
 /-- **The raised Struwe/line shape is an `i`-convex shape.** Let `δ > 0`, `r > δ` and `t` be such
 that, with `L = log (r / δ)`, `struweLineShape δ r + t` exceeds `r √L + 2 δ` and
 `2 r √L³ + 2 δ` if `r ≤ 9 δ / 2`, and `r < 8 (t - 8 δ)` if `7 δ / 2 ≤ r`. Then
@@ -426,6 +456,36 @@ theorem bridgeLeaf_eq_right {η : ℝ} (hη : 0 < η) {G : ℝ → ℝ} {t r : �
   rw [bridgeLeaf_def]
   exact smoothedMax_eq_right hη h
 
+/-- For `η > 0`, the bridge leaf lies above `G`. -/
+theorem le_bridgeLeaf_left {η : ℝ} (hη : 0 < η) (G : ℝ → ℝ) (t r : ℝ) :
+    G r ≤ bridgeLeaf δ η G t r := by
+  rw [bridgeLeaf_def]
+  exact (le_max_left _ _).trans (max_le_smoothedMax hη _ _)
+
+/-- For `δ < r` and `G` differentiable at `r`, the slope of the bridge leaf at `r` is at least the
+smaller of the slopes of `G` and of the Struwe/line shape there, whatever the width `η`. -/
+theorem min_deriv_le_deriv_bridgeLeaf (hδ : 0 < δ) (η : ℝ) {G : ℝ → ℝ} (t : ℝ) {r : ℝ}
+    (hr : δ < r) (hG : DifferentiableAt ℝ G r) :
+    min (deriv G r) (deriv (struweLineShape δ) r) ≤ deriv (bridgeLeaf δ η G t) r := by
+  have hP : DifferentiableAt ℝ (fun x ↦ struweLineShape δ x + t) r :=
+    (((contDiffOn_struweLineShape (n := 1) hδ).contDiffAt (Ioi_mem_nhds hr)).differentiableAt
+      one_ne_zero).add_const t
+  have h := min_deriv_le_deriv_smoothedMax (δ := η) hG hP
+  rw [deriv_add_const] at h
+  rwa [show bridgeLeaf δ η G t = _ from funext (bridgeLeaf_def δ η G t)]
+
+/-- For `δ < r` and `η > 0`, if `G` is continuous at `r` and lies more than `η` below the raised
+Struwe/line shape there, then the bridge leaf has at `r` the slope of the Struwe/line shape. -/
+theorem deriv_bridgeLeaf_of_lt (hδ : 0 < δ) {η : ℝ} (hη : 0 < η) {G : ℝ → ℝ} {t r : ℝ}
+    (hr : δ < r) (hG : ContinuousAt G r) (h : G r + η < struweLineShape δ r + t) :
+    deriv (bridgeLeaf δ η G t) r = deriv (struweLineShape δ) r := by
+  have hP : ContinuousAt (fun x ↦ struweLineShape δ x + t) r :=
+    ((contDiffOn_struweLineShape (n := 0) hδ).continuousOn.continuousAt
+      (Ioi_mem_nhds hr)).add continuousAt_const
+  rw [show bridgeLeaf δ η G t = _ from funext (bridgeLeaf_def δ η G t)]
+  exact (smoothedMax_eventuallyEq_right_of_continuousAt hη hG hP h).deriv_eq.trans
+    (deriv_add_const t)
+
 /-- For `η > 0`, the bridge leaf at `r` is `G r`, or at most `3 η / 2` above the raised
 Struwe/line shape: unless `G` lies `η` above that shape, both arguments of the smoothed maximum
 are below the shape plus `η`. -/
@@ -486,10 +546,7 @@ theorem isConvexShapeAt_bridgeLeaf_sqrtAddLeaf {L ℓ t r : ℝ}
         2 * r * √(log (r / δ)) ^ 3 + 2 * δ < struweLineShape δ r + t := fun hr₉ ↦ by
       rcases le_total r (2 * δ) with h2 | h2
       · -- Up to `2 δ`, `√(log (r / δ)) ≤ 1` and the leaf is at least `δ / 8 + ℓ ≥ 7 δ`.
-        have hs : √(log (r / δ)) ≤ 1 := by
-          refine sqrt_le_one.2 ((log_le_sub_one_of_pos (div_pos hr₀ hδ)).trans ?_)
-          rw [sub_le_iff_le_add, div_le_iff₀ hδ]
-          linarith
+        have hs : √(log (r / δ)) ≤ 1 := sqrt_log_div_le_one hδ hr₀ h2
         have h3 : √(log (r / δ)) ^ 3 ≤ 1 := pow_le_one₀ hs₀ hs
         have e₁ : r * √(log (r / δ)) ≤ r := mul_le_of_le_one_right hr₀.le hs
         have e₂ : 2 * r * √(log (r / δ)) ^ 3 ≤ 2 * r :=
@@ -1306,6 +1363,128 @@ theorem bridgeFamily_le_sqrt_or_eq {L ℓ₀ M ℓ r : ℝ} (hL : 0 < L) (hδ : 
     have ht : t ≤ bridgeHeight L δ ℓ₀ := by nlinarith
     refine (bridgeLeaf_le_add_or_eq hη₀ (F ℓ) t r).imp (fun h ↦ ?_) (⟨h0, ·⟩)
     linarith [struweLineShape_le_two_mul_add hδ hrδ, eight_mul_le_sqrt_sixtyFour_mul_sq_add ℓ r]
+
+/-! ### Lower bounds on the slopes of the glued bridge family -/
+
+/-- For `δ > 0` and `M ≥ 0`, the widths of the second stage of the bridge family lie in
+`(0, δ / 200]`. -/
+theorem sub_mul_smoothTransition_mem_Ioc (hδ : 0 < δ) {M : ℝ} (hM : 0 ≤ M) (x : ℝ) :
+    δ / 200 - (δ / 200 - bridgeWidth δ M) * smoothTransition x ∈ Ioc 0 (δ / 200) := by
+  constructor <;> nlinarith [bridgeWidth_pos hδ hM, bridgeWidth_le δ M,
+    smoothTransition.nonneg x, smoothTransition.le_one x]
+
+/-- For `δ > 0`, `ℓ ≥ 0`, `0 < η ≤ δ`, `ℓ + 35 δ ≤ t` and `r ∈ (δ, 7 δ / 2)`, the bridge leaf
+of width `η` of the standard leaf has at `r` the Struwe slope `1 / √(log (r / δ))`: the standard
+leaf, at most `8 r + ℓ`, lies more than `η` below the raised shape, at least `2 r - 8 δ + t`. -/
+theorem deriv_bridgeLeaf_sqrt_of_lt (hδ : 0 < δ) {ℓ η t r : ℝ} (hℓ : 0 ≤ ℓ)
+    (hη : η ∈ Ioc 0 δ) (ht : ℓ + 35 * δ ≤ t) (hr : δ < r) (hr₇ : r < 7 * δ / 2) :
+    deriv (bridgeLeaf δ η (fun x ↦ √(64 * x ^ 2 + ℓ ^ 2)) t) r = 1 / √(log (r / δ)) := by
+  have hs : √(64 * r ^ 2 + ℓ ^ 2) ≤ 8 * r + ℓ := (sqrt_le_left (by linarith)).2 (by nlinarith)
+  rw [deriv_bridgeLeaf_of_lt hδ hη.1 hr (by fun_prop) ?_, deriv_struweLineShape_of_lt hδ hr hr₇]
+  linarith [two_mul_sub_le_struweLineShape hδ r, hη.2]
+
+/-- For `δ > 0`, `ℓ ≥ 0`, `0 < η ≤ δ` and `6 ℓ + 9 δ ≤ t`, the slope of the bridge leaf of width
+`η` of the standard leaf is at least `2 / 3` at every `r > δ`: where the standard leaf is not `η`
+below the raised shape, `6 r ≥ 5 ℓ` and its slope `64 r / √(64 r² + ℓ²)` is at least `2 / 3`. -/
+theorem two_div_three_le_deriv_bridgeLeaf_sqrt (hδ : 0 < δ) {ℓ η t r : ℝ} (hℓ : 0 ≤ ℓ)
+    (hη : η ∈ Ioc 0 δ) (ht : 6 * ℓ + 9 * δ ≤ t) (hr : δ < r) :
+    2 / 3 ≤ deriv (bridgeLeaf δ η (fun x ↦ √(64 * x ^ 2 + ℓ ^ 2)) t) r := by
+  have hP := two_div_three_le_deriv_struweLineShape hδ hr
+  rcases lt_or_ge (√(64 * r ^ 2 + ℓ ^ 2) + η) (struweLineShape δ r + t) with h | h
+  · rwa [deriv_bridgeLeaf_of_lt hδ hη.1 hr (by fun_prop) h]
+  have hpos : 0 < 64 * r ^ 2 + ℓ ^ 2 := by nlinarith
+  have hd := hasDerivAt_sqrt_sub (a := 64) (c := -ℓ ^ 2) (r := r)
+    (by rw [sub_neg_eq_add]; exact hpos.ne')
+  simp only [sub_neg_eq_add] at hd
+  refine le_trans (le_min ?_ hP) (min_deriv_le_deriv_bridgeLeaf hδ η t hr hd.differentiableAt)
+  have hs : √(64 * r ^ 2 + ℓ ^ 2) ≤ 8 * r + ℓ := (sqrt_le_left (by nlinarith)).2 (by nlinarith)
+  rw [hd.deriv, le_div_iff₀ (sqrt_pos.2 hpos)]
+  linarith [two_mul_sub_le_struweLineShape hδ r, hη.2]
+
+/-- **The slope of the bridge family near the cylinder.** Let `L` be a cutoff scale, `δ > 0`,
+`15 δ / 2 < ℓ₀` and `M ≥ 0`, and let every `F ℓ`, `ℓ ∈ [ℓ₀, 2 ℓ₀]`, be a constant plus
+`struweShape δ 4 0` on `(δ, 9 δ / 2]`. Then for `ℓ ∈ [7 δ, 2 ℓ₀]` and `r ∈ (δ, 3 δ]` the slope
+of the leaf `ℓ` of the bridge family at `r` is at least the Struwe slope `1 / √(log (r / δ))`. -/
+theorem one_div_sqrt_log_le_deriv_bridgeFamily {L ℓ₀ M ℓ r : ℝ} (hL : IsCutoffScale L)
+    (hδ : 0 < δ) (hℓ₀ : 15 * δ / 2 < ℓ₀) (hM : 0 ≤ M) {F : ℝ → ℝ → ℝ}
+    (hFS : ∀ ℓ ∈ Icc ℓ₀ (2 * ℓ₀), ∃ c, ∀ r ∈ Ioc δ (9 * δ / 2), F ℓ r = c + struweShape δ 4 0 r)
+    (hℓ : ℓ ∈ Icc (7 * δ) (2 * ℓ₀)) (hr : r ∈ Ioc δ (3 * δ)) :
+    1 / √(log (r / δ)) ≤ deriv (bridgeFamily L δ ℓ₀ M F ℓ) r := by
+  obtain ⟨⟨hℓ₇, hℓ₁⟩, hr₁, hr₃⟩ := And.intro hℓ hr
+  have hP := deriv_struweLineShape_of_lt hδ hr₁ (by linarith)
+  rcases le_or_gt ℓ (15 * δ / 2) with h15 | h15
+  · -- The first stage: both pieces have at least the Struwe slope.
+    rw [bridgeFamily_of_le h15]
+    refine le_trans (le_min ?_ hP.ge) (min_deriv_le_deriv_bridgeLeaf hδ _ _ hr₁ ?_)
+    · exact one_div_sqrt_log_le_deriv_sqrtAddLeaf hL hδ ⟨by linarith, h15⟩ hr₁
+    · exact ((contDiffOn_sqrtAddLeaf (n := 1) L hδ.le ℓ).contDiffAt
+        (Ioi_mem_nhds hr₁)).differentiableAt one_ne_zero
+  rcases le_or_gt ℓ ℓ₀ with h0 | h0
+  · -- The second stage: near `r` the leaf is the raised Struwe/line shape.
+    rw [bridgeFamily_of_lt_of_le h15 h0]
+    have hη := sub_mul_smoothTransition_mem_Ioc hδ hM ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
+    rw [deriv_bridgeLeaf_sqrt_of_lt hδ (by linarith) ⟨hη.1, by linarith [hη.2]⟩
+      (by nlinarith [add_le_bridgeHeight L hδ ℓ₀, mul_nonneg (zero_le_one.trans hL.one_le) hδ.le])
+      hr₁ (by linarith)]
+  · -- The last stage: up to `9 δ / 2` both pieces are Struwe's shape plus constants.
+    rw [bridgeFamily_of_lt (by linarith) h0]
+    obtain ⟨c, hc⟩ := hFS ℓ ⟨h0.le, hℓ₁⟩
+    have hF : F ℓ =ᶠ[𝓝 r] fun x ↦ c + struweShape δ 4 0 x := by
+      filter_upwards [Ioo_mem_nhds hr₁ (by linarith : r < 9 * δ / 2)] with x hx
+      exact hc x ⟨hx.1, hx.2.le⟩
+    have hd := ((hasDerivAt_struweShape hδ (by norm_num : (1 : ℝ) ≤ 4) 0 hr₁).const_add
+      c).congr_of_eventuallyEq hF
+    exact le_trans (le_min hd.deriv.ge hP.ge)
+      (min_deriv_le_deriv_bridgeLeaf hδ _ _ hr₁ hd.differentiableAt)
+
+/-- **The slope of the first two stages of the bridge family.** Let `L` be a cutoff scale,
+`δ > 0` and `M ≥ 0`. Then for `ℓ ∈ [7 δ, ℓ₀]` the slope of the leaf `ℓ` of the bridge family is
+at least `2 / 3` at every `r > δ`. -/
+theorem two_div_three_le_deriv_bridgeFamily {L ℓ₀ M ℓ r : ℝ} (hL : IsCutoffScale L)
+    (hδ : 0 < δ) (hM : 0 ≤ M) (F : ℝ → ℝ → ℝ) (hℓ : ℓ ∈ Icc (7 * δ) ℓ₀) (hr : δ < r) :
+    2 / 3 ≤ deriv (bridgeFamily L δ ℓ₀ M F ℓ) r := by
+  obtain ⟨hℓ₇, h0⟩ := hℓ
+  have hP := two_div_three_le_deriv_struweLineShape hδ hr
+  rcases le_or_gt ℓ (15 * δ / 2) with h15 | h15
+  · -- The first stage: the slopes of its pieces are at least `7` and `2 / 3`.
+    rw [bridgeFamily_of_le h15]
+    refine le_trans (le_min ?_ hP) (min_deriv_le_deriv_bridgeLeaf hδ _ _ hr ?_)
+    · linarith [seven_le_deriv_sqrtAddLeaf hL hδ ⟨by linarith, h15⟩ hr]
+    · exact ((contDiffOn_sqrtAddLeaf (n := 1) L hδ.le ℓ).contDiffAt
+        (Ioi_mem_nhds hr)).differentiableAt one_ne_zero
+  · -- The second stage, raised to `t₁ ≥ 6 ℓ₀ + 24 δ`.
+    rw [bridgeFamily_of_lt_of_le h15 h0]
+    have hη := sub_mul_smoothTransition_mem_Ioc hδ hM ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
+    exact two_div_three_le_deriv_bridgeLeaf_sqrt hδ (by linarith) ⟨hη.1, by linarith [hη.2]⟩
+      (by nlinarith [add_le_bridgeHeight L hδ ℓ₀, mul_nonneg (zero_le_one.trans hL.one_le) hδ.le])
+      hr
+
+/-- **The corners of the last stage of the bridge family are high.** Let `δ > 0`,
+`15 δ / 2 < ℓ₀` and `M ≥ 0`, and let every `F ℓ`, `ℓ ∈ [ℓ₀, 2 ℓ₀]`, be a constant plus
+`struweShape δ 4 0` on `[δ, 9 δ / 2]` and at least `ℓ` on `(δ, ∞)`. Then for `ℓ ∈ [ℓ₀, 2 ℓ₀]`
+the leaf `ℓ` of the bridge family is above `ℓ₀` at `δ`: the leaf `ℓ₀` is at least
+`√(64 δ² + ℓ₀²)` there, and a later leaf at least `F ℓ δ ≥ ℓ`. -/
+theorem lt_bridgeFamily_self {L ℓ₀ M ℓ : ℝ} (hδ : 0 < δ) (hℓ₀ : 15 * δ / 2 < ℓ₀) (hM : 0 ≤ M)
+    {F : ℝ → ℝ → ℝ}
+    (hFS : ∀ ℓ ∈ Icc ℓ₀ (2 * ℓ₀), ∃ c, ∀ r ∈ Icc δ (9 * δ / 2), F ℓ r = c + struweShape δ 4 0 r)
+    (hFℓ : ∀ ℓ ∈ Icc ℓ₀ (2 * ℓ₀), ∀ r, δ < r → ℓ ≤ F ℓ r) (hℓ : ℓ ∈ Icc ℓ₀ (2 * ℓ₀)) :
+    ℓ₀ < bridgeFamily L δ ℓ₀ M F ℓ δ := by
+  rcases hℓ.1.lt_or_eq with h0 | rfl
+  · rw [bridgeFamily_of_lt hℓ₀ h0]
+    obtain ⟨c, hc⟩ := hFS ℓ ⟨h0.le, hℓ.2⟩
+    -- `F ℓ` is continuous on `[δ, 9 δ / 2]`, so `F ℓ δ ≥ ℓ` too.
+    have hF : ℓ ≤ F ℓ δ := by
+      rw [hc δ ⟨le_rfl, by linarith⟩]
+      refine ge_of_tendsto (((continuousOn_struweShape hδ (by norm_num) 0 δ self_mem_Ici).mono
+        Ioi_subset_Ici_self).tendsto.const_add c) ?_
+      filter_upwards [Ioo_mem_nhdsGT (by linarith : δ < 9 * δ / 2)] with x hx
+      rw [← hc x ⟨hx.1.le, hx.2.le⟩]
+      exact hFℓ ℓ ⟨h0.le, hℓ.2⟩ x hx.1
+    exact h0.trans_le (hF.trans (le_bridgeLeaf_left (bridgeWidth_pos hδ hM) _ _ _))
+  · rw [bridgeFamily_of_lt_of_le hℓ₀ le_rfl]
+    exact (lt_sqrt_of_sq_lt (by nlinarith : ℓ₀ ^ 2 < 64 * δ ^ 2 + ℓ₀ ^ 2)).trans_le
+      (le_bridgeLeaf_left (sub_mul_smoothTransition_mem_Ioc hδ hM _).1
+        (fun r ↦ √(64 * r ^ 2 + ℓ₀ ^ 2)) _ δ)
 
 end SymplecticGeometry
 
