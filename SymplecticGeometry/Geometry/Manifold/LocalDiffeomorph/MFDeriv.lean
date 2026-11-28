@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
@@ -175,11 +176,8 @@ theorem _root_.OpenPartialHomeomorph.eventuallyEq_of_eventually_mfderiv_apply_eq
     V =ᶠ[𝓝 p] W := by
   filter_upwards [e.open_source.mem_nhds hp, (e.continuousAt hp).tendsto.eventually h]
     with x hxs hx
-  have hx' := congrArg (mfderiv I I e.symm (e x)) hx
-  rw [e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he (e.map_source hxs),
-    e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he (e.map_source hxs),
-    e.left_inv hxs] at hx'
-  exact hx'
+  rw [e.left_inv hxs] at hx
+  exact (TauCeti.mdifferentiable_of_mem_maximalAtlas he).mfderiv_injective hxs hx
 
 end ChartInverse
 
