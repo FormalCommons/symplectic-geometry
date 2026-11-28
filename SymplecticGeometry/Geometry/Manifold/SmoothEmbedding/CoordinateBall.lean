@@ -23,7 +23,14 @@ The map is the inverse of the chart at `p` after Tau Ceti's radial contraction
 `TauCeti.radialContraction`, which maps `E` diffeomorphically onto a small Euclidean ball about
 the chart image `c` of `p` with derivative the identity at `c`, precomposed with the translation
 by `c`. It is an injective local diffeomorphism, hence a smooth embedding by
-`IsLocalDiffeomorph.isSmoothEmbedding`. Tau Ceti's
+`IsLocalDiffeomorph.isSmoothEmbedding`.
+
+The construction is adapted from the proof of Tau Ceti's
+`TauCeti.exists_diffeomorph_modelSpace_of_isInteriorPoint`, which takes the same steps: a radius
+from `Euclidean.nhds_basis_ball` in the chart target, the translation `Diffeomorph.smulAdd`, the
+radial contraction of parameter `r⁻¹ ^ 2`, and the inverse chart. It differs in what it records:
+here the result is an open smooth embedding `E → M`, together with the derivative of its chart
+reading at `0`, which Tau Ceti's statement does not give. Tau Ceti's
 `TauCeti.exists_isOpenEmbedding_isLocalDiffeomorph` gives coordinate balls on manifolds modelled
 on an inner product space, through `univBall`.
 
