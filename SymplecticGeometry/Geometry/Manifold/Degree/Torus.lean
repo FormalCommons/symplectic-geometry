@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.DeRham.Circle
 public import TauCeti.Geometry.Manifold.DeRham.PrescribedPeriods
 import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 import TauCeti.Geometry.Manifold.DeRham.AddCircle
+import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.TensorUnit
 
 /-!
 # Maps to the torus and the integral angular class of the circle
@@ -36,10 +37,10 @@ Tau Ceti's `TauCeti.SmoothMappingTorus.singularCohomologyMap_proj_angularClass`,
 a pulled-back angular class with the integral class of a form in the same way.
 
 The homology `((singularChains ℤ).obj (.of M)).homology 1` on which `TauCeti.circlePeriodHom` is
-defined is the singular homology `H₁(M; 𝟙_ (ModuleCat ℤ))` that the Kronecker pairing uses, by
-definition (`TauCeti.singularHomologyFunctor_obj_obj`), and the maps induced by continuous maps
-agree (`ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_map`); so classes of the one
-are paired directly with classes of the other.
+defined is the singular homology `H₁(M; 𝟙_ (ModuleCat ℤ))` that the Kronecker pairing uses
+(`TauCeti.singularHomologyFunctor_obj_tensorUnit_obj`), and the maps induced by continuous maps
+agree (`ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_tensorUnit_map`); so classes
+of the one are paired directly with classes of the other.
 
 ## Main definitions and results
 
@@ -133,8 +134,9 @@ theorem singularKronecker_singularCohomologyMap_angularClass (u : C^∞⟮I, M; 
   refine Int.cast_injective (α := ℝ) ?_
   rw [Circle.angularClass_def, TopCat.singularKronecker_naturality,
     TopCat.singularKronecker_naturality]
-  -- The pairing of `θ` with the image of `c` is the right side of `h` by definition
-  -- (`ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_map`).
+  simp only [ModuleCat.hom_comp]
+  rw [ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_tensorUnit_map,
+    ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_tensorUnit_map] at h
   refine h.symm.trans ?_
   rw [smul_eq_mul]
   field_simp
@@ -148,14 +150,14 @@ theorem exists_singularCohomologyMap_angularClass_eq [SigmaCompactSpace M] [Path
       TopCat.singularCohomologyMap (TopCat.ofHom ⟨u, u.contMDiff.continuous⟩) 1
         Circle.angularClass = a := by
   -- The pairing with `a`, read on the homology `((singularChains ℤ).obj (.of M)).homology 1` of
-  -- `circlePeriodHom`, which is `H₁(M; 𝟙_ (ModuleCat ℤ))` by definition.
+  -- `circlePeriodHom`, which is `H₁(M; 𝟙_ (ModuleCat ℤ))`
+  -- (`TauCeti.singularHomologyFunctor_obj_tensorUnit_obj`).
   let g : ((singularChains ℤ).obj (.of M)).homology 1 →+ ℤ :=
     ((TopCat.of M).singularKronecker ℤ 1 a).hom.toAddMonoidHom
   obtain ⟨u, hu⟩ := circlePeriodHom_surjective (I := I) (M := M) (Multiplicative.ofAdd g)
   refine ⟨u, TopCat.singularCohomology_one_ext _ fun c ↦ ?_⟩
   refine (singularKronecker_singularCohomologyMap_angularClass u c).trans ?_
   rw [hu, toAdd_ofAdd]
-  -- `g` is the pairing with `a` by its definition.
-  rfl
+  exact congrFun (LinearMap.toAddMonoidHom_coe _) c
 
 end ContMDiffMap
