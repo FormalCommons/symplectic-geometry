@@ -9,6 +9,7 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
 import SymplecticGeometry.Analysis.Complex.Avoidance
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import TauCeti.Analysis.Normed.Lp.PiLp.Basic
@@ -217,8 +218,8 @@ theorem norm_transversalityMap_sub_le {f : EuclideanSpace ℂ σ → ℂ}
       -- A complex-linear form is determined by its values on the coordinate vectors.
       have hB (B : EuclideanSpace ℂ σ →L[ℂ] ℂ) (x : EuclideanSpace ℂ σ) :
           B x = ∑ j, x j * B (EuclideanSpace.single j 1) := by
-        conv_lhs => rw [← (EuclideanSpace.basisFun σ ℂ).sum_repr x]
-        simp [map_sum]
+        conv_lhs => rw [← EuclideanSpace.sum_apply_single_smul_proj B]
+        simp [mul_comm]
       rw [transversalityMap_none, hA, sub_apply, ← hB, hL]
       ring
     rw [this]

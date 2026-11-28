@@ -28,9 +28,9 @@ form of `SymplecticGeometry.exists_norm_le_max_ge_of_dbar_le`.
 
 * `SymplecticGeometry.exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le`: the
   estimate, with an exponent `p` depending only on `n` and all `δ` small enough.
-* `ContinuousLinearMap.norm_proj_comp_sub_smul_proj_comp_mul_le`: the linear algebra. If
-  `‖B† y‖` is small for a nonzero `y ∈ ℂ²`, then one row of `B : E → ℂ²` is close to a multiple
-  `λ`, with `|λ| ≤ 1`, of the other.
+* `ContinuousLinearMap.norm_proj_comp_sub_smul_proj_comp_mul_le`: the linear algebra. For a
+  nonzero `y ∈ ℂ²` with `|y a| ≤ |y b|`, row `b` of `B : E → ℂ²` is within `2 ‖B† y‖ / ‖y‖` of
+  `-conj (y a) / conj (y b)` times row `a`.
 
 ## Implementation notes
 
