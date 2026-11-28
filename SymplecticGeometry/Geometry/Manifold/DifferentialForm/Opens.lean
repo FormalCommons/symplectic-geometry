@@ -315,6 +315,30 @@ theorem SmoothForm.blend_apply {W : Opens M} (f : M → ℝ) (hf : ContMDiff I �
     (SmoothForm.blend f hf hfW μ hμ ν).val x = f x • μ x + (1 - f x) • ν.val x :=
   (rfl)
 
+/-- As a form, the blend of `μ` and `ν` by `f` is `f • μ + (1 - f) • ν`. -/
+theorem SmoothForm.coe_blend {W : Opens M} (f : M → ℝ) (hf : ContMDiff I 𝓘(ℝ) ∞ f)
+    (hfW : tsupport f ⊆ W) (μ : RoughForm I M F k)
+    (hμ : IsSmoothForm I ∞ (TauCeti.mpullback I I (Subtype.val : W → M) μ))
+    (ν : SmoothForm I M F k) :
+    (SmoothForm.blend f hf hfW μ hμ ν : RoughForm I M F k) = f • μ + (1 - f) • ν.val :=
+  (rfl)
+
+/-- At a point where the cut-off is `1`, the blend of `μ` and `ν` is `μ`. -/
+theorem SmoothForm.blend_apply_of_eq_one {W : Opens M} {f : M → ℝ}
+    (hf : ContMDiff I 𝓘(ℝ) ∞ f) (hfW : tsupport f ⊆ W) {μ : RoughForm I M F k}
+    (hμ : IsSmoothForm I ∞ (TauCeti.mpullback I I (Subtype.val : W → M) μ))
+    (ν : SmoothForm I M F k) {x : M} (hx : f x = 1) :
+    (SmoothForm.blend f hf hfW μ hμ ν).val x = μ x := by
+  simp [hx]
+
+/-- At a point where the cut-off is `0`, the blend of `μ` and `ν` is `ν`. -/
+theorem SmoothForm.blend_apply_of_eq_zero {W : Opens M} {f : M → ℝ}
+    (hf : ContMDiff I 𝓘(ℝ) ∞ f) (hfW : tsupport f ⊆ W) {μ : RoughForm I M F k}
+    (hμ : IsSmoothForm I ∞ (TauCeti.mpullback I I (Subtype.val : W → M) μ))
+    (ν : SmoothForm I M F k) {x : M} (hx : f x = 0) :
+    (SmoothForm.blend f hf hfW μ hμ ν).val x = ν.val x := by
+  simp [hx]
+
 /-- Let `ξ` be a `C^n` form on an open subset `U` of `M` and `f` a `C^n` function on `M` whose
 topological support lies in `U`. Then the product of `f` with the extension by zero of `ξ` to `M`
 is a `C^n` form on `M`. -/

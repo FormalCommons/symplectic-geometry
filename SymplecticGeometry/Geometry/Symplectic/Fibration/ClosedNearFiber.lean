@@ -159,23 +159,21 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber [T2Space B]
   have hgW : tsupport (fun p ↦ ρ (proj p)) ⊆ W :=
     (tsupport_comp_subset_preimage ρ hproj.continuous).trans (preimage_mono hρS)
   let τ₁ : SmoothTwoForm IM M := SmoothForm.blend _ hg hgW μ hμ τ
-  have hτ₁ (p : M) : τ₁.val p = ρ (proj p) • μ p + (1 - ρ (proj p)) • τ.val p :=
-    SmoothForm.blend_apply _ _ _ _ _ _ p
   have hρ1 {c : B} (hc : c ∈ V) : ρ c = 1 := hVρ c hc
   have hVS {c : B} (hc : c ∈ V) : c ∈ S :=
     hρS (subset_tsupport _ (by rw [Function.mem_support, hρ1 hc]; exact one_ne_zero))
   refine ⟨V, hV, hb₀V, τ₁, fun p hp ↦ ?_, fun p u v hv ↦ ?_⟩
   · -- Over `V`, `τ₁` is `Φ^* η`, whose exterior derivative is `Φ^* dη = 0`.
     have hev : ∀ᶠ q in 𝓝 p, τ₁.val q = μ q :=
-      Filter.eventually_of_mem ((hV.preimage hproj.continuous).mem_nhds hp) fun q hq ↦ by
-        rw [hτ₁, hρ1 hq, one_smul, sub_self, zero_smul, add_zero]
+      Filter.eventually_of_mem ((hV.preimage hproj.continuous).mem_nhds hp) fun q hq ↦
+        SmoothForm.blend_apply_of_eq_one hg hgW hμ τ (hρ1 hq)
     rw [mextDeriv_congr_of_eventuallyEq hev,
       ← mpullback_mextDeriv_at ((hΦc (hVS hp)).of_le (by simp))
         ((hηAt (hVS hp)).of_le (by simp)),
       mpullback_apply_eq_zero (hηd _ (hΦU (hVS hp)))]
   · -- On a pair with a vertical second vector, both terms take the value of `τ`.
     by_cases hρ : ρ (proj p) = 0
-    · rw [hτ₁, hρ, zero_smul, zero_add, sub_zero, one_smul]
+    · rw [SmoothForm.blend_apply_of_eq_zero hg hgW hμ τ hρ]
     have hpS : proj p ∈ S := hρS (subset_tsupport _ hρ)
     have hpe : p ∈ e.source := e.mem_source.2 (hSb hpS).1
     -- `dΦ v` has no component along `EB`.
@@ -190,8 +188,9 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber [T2Space B]
       exact hηv _ _ _
     have hτ'p := (hτ'τ (proj p) (hSb hpS) hpS.2.1 (e p).2).self_of_nhds
     rw [e.symm_apply_mk_proj hpe] at hτ'p
-    rw [hτ₁, ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.smul_apply,
-      ContinuousAlternatingMap.smul_apply, hμτ', hτ'p, ← add_smul, add_sub_cancel, one_smul]
+    rw [SmoothForm.blend_apply, ContinuousAlternatingMap.add_apply,
+      ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.smul_apply, hμτ', hτ'p,
+      ← add_smul, add_sub_cancel, one_smul]
 
 end IsEhresmannConnection
 
