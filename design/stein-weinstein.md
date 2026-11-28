@@ -718,7 +718,8 @@ containing `ι '' closedBall 0 1`:
   `0 < γ`, the leaves `ℓ ≥ 0` from the cone `√a * r` at `ℓ = 0`, linear,
   `ℓ + d * r`, for `r ≤ ℓ * β` and `√(ℓ ^ 2 + a * r ^ 2)` for
   `ℓ * γ ≤ r`), `exists_convexShapeFamily_struweShape` (the leaves
-  `ℓ ≥ ℓ₁`, below), and `exists_convexShapeFamily_surround`
+  `ℓ ≥ ℓ₁`, below), and, in `Surround/SurroundFamily.lean`,
+  `exists_convexShapeFamily_surround`
   (Proposition 4.27): for `0 < γ`, every `N : ℝ` (the slope clause
   below) and all small enough `δ ∈ Ioo 0 γ`, a
   family `χ : ℝ → ℝ → ℝ`, `ℓ ∈ Icc (-8 * δ) 1`, continuous in
@@ -830,7 +831,7 @@ containing `ι '' closedBall 0 1`:
     `r ∈ Ioc δ (3 * δ)`), `two_div_three_le_deriv_bridgeFamily`
     (`ℓ ∈ Icc (7 * δ) ℓ₀`, `δ < r`) and `lt_bridgeFamily_self`
     (`ℓ₀ < bridgeFamily L δ ℓ₀ M F ℓ δ` for `ℓ ∈ Icc ℓ₀ ℓ₁`); in
-    `Surround/ShapeFamily.lean`, the same three for `surroundFamily`,
+    `Surround/SurroundFamily.lean`, the same three for `surroundFamily`,
     from which the clause follows. A form over `R` is left to issue
     14d7, which inverts the leaves anyway: these bounds are about
     `deriv (χ ℓ)`, which every piece above gives directly.
