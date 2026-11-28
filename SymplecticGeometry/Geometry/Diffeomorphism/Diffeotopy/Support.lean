@@ -20,7 +20,8 @@ by a diffeomorphism `f`, whose value at `(t, y)` is `f (Ψ (t, f⁻¹ y))`:
 * fixed points: a point fixed at time `t` by `Φ` and by `Ψ` is fixed by `Ψ * Φ`, and
   `Ψ.transDiffeomorph f` fixes `y` at time `t` exactly when `Ψ` fixes `f⁻¹ y`; hence a set
   fixed at every time by `Φ` and by `Ψ` is fixed by `Ψ * Φ`, and the image `f '' W` of a set `W`
-  fixed by `Ψ` is fixed by `Ψ.transDiffeomorph f`;
+  fixed by `Ψ` is fixed by `Ψ.transDiffeomorph f`; on an open set fixed at every time, each time
+  slice of `Φ` agrees with the identity near each point of the set;
 * finite products: at a time `t` at which each `Φ i` fixes every point outside `W i`, the sets
   `W i` being pairwise disjoint, the product of the `Φ i` over a list acts on each `W i` as
   `Φ i` and fixes every point outside the union of the `W i`. Tau Ceti's
@@ -44,6 +45,8 @@ every time.
   `TauCeti.Diffeotopy.transDiffeomorph_apply_eq_self_iff`: fixed points at one time.
 * `TauCeti.Diffeotopy.mul_apply_eq_self_of_mem`,
   `TauCeti.Diffeotopy.transDiffeomorph_apply_eq_self_of_mem_image`: fixed sets.
+* `TauCeti.Diffeotopy.timeSlice_eventuallyEq_id`: on an open set fixed at every time, each time
+  slice is the identity near each point of the set.
 * `TauCeti.Diffeotopy.list_prod_map_apply_of_mem`,
   `TauCeti.Diffeotopy.list_prod_map_apply_eq_self_of_notMem_biUnion`: a product of diffeotopies
   with pairwise disjoint supports, at a time at which each factor fixes the complement of its
@@ -110,6 +113,14 @@ theorem transDiffeomorph_apply_eq_self_of_mem_image {Ψ : Diffeotopy J n M}
   rintro t _ ⟨x, hx, rfl⟩
   rw [transDiffeomorph_apply_eq_self_iff, Diffeomorph.symm_apply_apply]
   exact hΨ t x hx
+
+/-- If `Φ` fixes every point of an open set `U` at every time, then each time slice of `Φ` is
+the identity near every point of `U`. -/
+theorem timeSlice_eventuallyEq_id {Φ : Diffeotopy J n M} {U : Set M} (hU : IsOpen U)
+    (hΦ : ∀ t, ∀ x ∈ U, Φ (t, x) = x) (t : I) {x : M} (hx : x ∈ U) :
+    (Φ.timeSlice t : M → M) =ᶠ[nhds x] id :=
+  Set.EqOn.eventuallyEq_of_mem (fun y hy ↦ (Φ.timeSlice_apply t y).trans (hΦ t y hy))
+    (hU.mem_nhds hx)
 
 /-- If `Φ` fixes every point outside `C₁` and `Ψ` every point outside `C₂`, at every time, then
 the product `Ψ.transDiffeomorph f * Φ` of `Φ` with the conjugate of `Ψ` by a diffeomorphism `f`

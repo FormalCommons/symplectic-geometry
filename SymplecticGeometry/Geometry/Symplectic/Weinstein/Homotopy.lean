@@ -8,9 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
-import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 
@@ -51,10 +49,14 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   at the seam.
 * `SymplecticGeometry.IsWeinsteinHomotopy.pullback`: the pull-back of a Weinstein homotopy along a
   diffeomorphism.
-* `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_diffeotopy`: the pull-backs of a
-  Weinstein structure along the time slices of a diffeotopy form a Weinstein homotopy; by
-  `SymplecticGeometry.diffeotopy_pullback_apply_eq_self`, it is unchanged where the diffeotopy
-  fixes an open set.
+* `SymplecticGeometry.IsWeinsteinHomotopy.pullback_diffeotopy`: the pull-back of a Weinstein
+  homotopy along the time slices of a diffeotopy, and its case
+  `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_diffeotopy` for a single Weinstein
+  structure. On an open set that the diffeotopy fixes at every time, each time slice is the
+  identity near each point (`TauCeti.Diffeotopy.timeSlice_eventuallyEq_id`), so there the
+  pulled-back form and field agree with the original ones by
+  `SmoothForm.mpullback_apply_eq_self_of_eventuallyEq_id` and
+  `VectorField.mpullback_apply_eq_self_of_eventuallyEq_id`.
 * `SymplecticGeometry.IsWeinsteinHomotopy.of_isCompact`: on a compact manifold, every smooth
   family of Weinstein structures is a Weinstein homotopy.
 * `SymplecticGeometry.AreWeinsteinHomotopic`: two Weinstein structures joined by a Weinstein
@@ -82,7 +84,7 @@ generalized Morse function has finitely many critical values in each compact int
 outside their ranges, so they are regular values (`TauCeti.isRegularValue_of_notMem_range`). The
 field pulled back along a diffeomorphism `Φ` is the image of `X t` under the tangent map of `Φ⁻¹`
 (`Diffeomorph.tangentMap_symm_mk`), so it stays jointly smooth. Along a diffeotopy `Φ`, the
-field at time `t` is the image of `X` under the tangent map of the time slice of the inverse
+field at time `t` is the image of `X t` under the tangent map of the time slice of the inverse
 diffeotopy, and these tangent maps are jointly smooth in `t` by Tau Ceti's
 `ContMDiff.contMDiff_tangentMap_family`.
 
@@ -312,67 +314,59 @@ theorem pullback (h : IsWeinsteinHomotopy ω X f) {M' : Type*} [TopologicalSpace
   rw [hfield]
   exact (Φ.symm.contMDiff.contMDiff_tangentMap le_rfl).comp (h.contMDiff_field.comp hΦ)
 
-end IsWeinsteinHomotopy
-
-namespace IsWeinsteinStructure
-
-variable {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
-
-/-- **Pulling a Weinstein structure back along a diffeotopy.** If `(ω, X, f)` is a Weinstein
-structure on `M` and `Φ` is a smooth diffeotopy of `M`, with time slices `Φ_t`, then the family
-`t ↦ (Φ_t^* ω, Φ_t^* X, f ∘ Φ_t)` is a Weinstein homotopy. A regular barrier of the constant family
-`fun _ ↦ f` is one of `t ↦ f ∘ Φ_t` by `SymplecticGeometry.IsRegularBarrier.comp_diffeomorph`. -/
-theorem isWeinsteinHomotopy_diffeotopy (hW : IsWeinsteinStructure ω X f)
+/-- **Weinstein homotopies pull back along diffeotopies.** If `t ↦ (ω t, X t, f t)` is a
+Weinstein homotopy on `M` and `Φ` is a smooth diffeotopy of `M`, with time slices `Φ_t`, then
+`t ↦ (Φ_t^* ω t, Φ_t^* X t, f t ∘ Φ_t)` is a Weinstein homotopy. A regular barrier of `f` is one
+of `t ↦ f t ∘ Φ_t` by `SymplecticGeometry.IsRegularBarrier.comp_diffeomorph`. -/
+theorem pullback_diffeotopy (h : IsWeinsteinHomotopy ω X f)
     (Φ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M) :
     IsWeinsteinHomotopy
-      (fun t ↦ SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff ω)
-      (fun t ↦ VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice t) X)
-      (fun t ↦ f ∘ Φ.timeSlice t) := by
-  obtain ⟨c, hc⟩ := (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier
-  -- The forms: pull the constant family back along the jointly smooth map `Φ`.
+      (fun t ↦ SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff (ω t))
+      (fun t ↦ VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice t) (X t))
+      (fun t ↦ f t ∘ Φ.timeSlice t) := by
+  obtain ⟨c, hc⟩ := h.exists_isRegularBarrier
+  have hΦ : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) ((𝓡∂ 1).prod 𝓘(ℝ, E)) (⊤ : ℕ∞)
+      fun p : unitInterval × M ↦ (p.1, Φ p) :=
+    contMDiff_fst.prodMk Φ.contMDiff
+  -- The forms: pull the family back along the jointly smooth map `Φ`.
   have hω : IsSmoothFamily (𝓡∂ 1)
-      fun t ↦ SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff ω := by
-    convert (isSmoothFamily_const (J := 𝓡∂ 1) (N := unitInterval) ω).mpullback_family
-      Φ.contMDiff using 2 with t
-    exact SmoothForm.mpullback_congr _ _ (funext (Φ.timeSlice_apply t)) ω
-  -- The field at time `t` is the image of `X` under the tangent map of `Φ_t⁻¹`, a slice of the
+      fun t ↦ SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff (ω t) := by
+    convert h.isSmoothFamily.mpullback_family Φ.contMDiff using 2 with t
+    exact SmoothForm.mpullback_congr _ _ (funext (Φ.timeSlice_apply t)) (ω t)
+  -- The field at time `t` is the image of `X t` under the tangent map of `Φ_t⁻¹`, a slice of the
   -- jointly smooth inverse diffeotopy.
   have hfield : (fun p : unitInterval × M ↦ (⟨p.2, VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E)
-      (Φ.timeSlice p.1) X p.2⟩ : TangentBundle 𝓘(ℝ, E) M)) =
+      (Φ.timeSlice p.1) (X p.1) p.2⟩ : TangentBundle 𝓘(ℝ, E) M)) =
       (fun q : unitInterval × TangentBundle 𝓘(ℝ, E) M ↦
         tangentMap 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.symm.timeSlice q.1) q.2) ∘
-        fun p : unitInterval × M ↦ (p.1, (⟨Φ p, X (Φ p)⟩ : TangentBundle 𝓘(ℝ, E) M)) :=
+        fun p : unitInterval × M ↦ (p.1, (⟨Φ p, X p.1 (Φ p)⟩ : TangentBundle 𝓘(ℝ, E) M)) :=
     funext fun p ↦ by
       rw [Function.comp_apply, Φ.timeSlice_symm, ← Φ.timeSlice_apply,
         (Φ.timeSlice p.1).tangentMap_symm_mk (by simp), VectorField.mpullback_apply]
-  refine ⟨hω, ?_, (hW.isGeneralizedMorse.contMDiff.comp Φ.contMDiff).congr fun p ↦ by simp,
-    fun t ↦ hW.pullback (Φ.timeSlice t), ⟨c, hc.comp_diffeomorph Φ.timeSlice (by simp)⟩⟩
+  refine ⟨hω, ?_, (h.contMDiff_function.comp hΦ).congr fun p ↦ by simp,
+    fun t ↦ (h.isWeinsteinStructure t).pullback (Φ.timeSlice t),
+    ⟨c, hc.comp_diffeomorph Φ.timeSlice (by simp)⟩⟩
   rw [hfield]
   have hsymm : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) (⊤ : ℕ∞)
       (Function.uncurry fun t ↦ Φ.symm.timeSlice t) :=
     Φ.symm.contMDiff.congr fun p ↦ Φ.symm.timeSlice_apply p.1 p.2
   exact (hsymm.contMDiff_tangentMap_family (by simp)).comp
-    (contMDiff_fst.prodMk (hW.contMDiff_field.comp Φ.contMDiff))
+    (contMDiff_fst.prodMk (h.contMDiff_field.comp hΦ))
 
-end IsWeinsteinStructure
+end IsWeinsteinHomotopy
 
-omit [FiniteDimensional ℝ E] in
-/-- Where a diffeotopy `Φ` fixes every point of an open set `U` at all times, the pulled-back
-structures `(Φ_t^* ω, Φ_t^* X, f ∘ Φ_t)` of
-`SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_diffeotopy` agree with `(ω, X, f)`
-at every point of `U`. -/
-theorem diffeotopy_pullback_apply_eq_self {ω : SmoothTwoForm 𝓘(ℝ, E) M}
-    {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ} (Φ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M)
-    {U : Set M} (hU : IsOpen U) (hΦ : ∀ t, ∀ x ∈ U, Φ (t, x) = x) (t : unitInterval) {x : M}
-    (hx : x ∈ U) :
-    (SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff ω).val x = ω.val x ∧
-      VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice t) X x = X x ∧
-      (f ∘ Φ.timeSlice t) x = f x := by
-  have h : (Φ.timeSlice t : M → M) =ᶠ[nhds x] id :=
-    eventually_of_mem (hU.mem_nhds hx) fun y hy ↦ (Φ.timeSlice_apply t y).trans (hΦ t y hy)
-  exact ⟨SmoothForm.mpullback_apply_eq_self_of_eventuallyEq_id _ h ω,
-    VectorField.mpullback_apply_eq_self_of_eventuallyEq_id h X,
-    congrArg f h.eq_of_nhds⟩
+/-- **Pulling a Weinstein structure back along a diffeotopy.** If `(ω, X, f)` is a Weinstein
+structure on `M` and `Φ` is a smooth diffeotopy of `M`, with time slices `Φ_t`, then the family
+`t ↦ (Φ_t^* ω, Φ_t^* X, f ∘ Φ_t)` is a Weinstein homotopy: the case of the constant homotopy in
+`SymplecticGeometry.IsWeinsteinHomotopy.pullback_diffeotopy`. -/
+theorem IsWeinsteinStructure.isWeinsteinHomotopy_diffeotopy {ω : SmoothTwoForm 𝓘(ℝ, E) M}
+    {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ} (hW : IsWeinsteinStructure ω X f)
+    (Φ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M) :
+    IsWeinsteinHomotopy
+      (fun t ↦ SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff ω)
+      (fun t ↦ VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice t) X)
+      (fun t ↦ f ∘ Φ.timeSlice t) :=
+  (IsWeinsteinHomotopy.refl hW).pullback_diffeotopy Φ
 
 namespace IsWeinsteinHomotopy
 
