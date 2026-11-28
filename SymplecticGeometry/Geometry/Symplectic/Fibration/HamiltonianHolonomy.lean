@@ -106,7 +106,7 @@ curvature of [McDuffSalamon2017] is its negative.
   (`HasHamiltonianDiscHolonomy.pathIntegral_interiorₗ_velocity_holonomyDiffeotopy_eq_zero`).
 * `TauCeti.IsEhresmannConnection.hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature`: a
   symplectic connection with Hamiltonian curvature, on a proper map with a symplectic atlas and a
-  connected fibre, has Hamiltonian holonomy around discs. For a vertically closed connection
+  preconnected fibre, has Hamiltonian holonomy around discs. For a vertically closed connection
   two-form, the period formula above and the vanishing of its inner integral kill every period of
   `ι(X_s)σ` on a smooth periodic loop. Since `ι(X_s)σ` is closed, it is exact
   (`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero`), so the holonomy
@@ -533,11 +533,11 @@ theorem HasHamiltonianDiscHolonomy.pathIntegral_interiorₗ_velocity_holonomyDif
 
 /-- **Hamiltonian curvature gives Hamiltonian holonomy around discs.** Let `D` be a smooth
 Ehresmann connection on a proper map `proj` with a smooth atlas `A` whose coordinate changes
-preserve a symplectic form `σ` on the connected model fibre `F`. If `D` is symplectic for `A` and
-`σ` and has Hamiltonian curvature, then its holonomy around every loop that bounds a smooth disc,
-read in any chart of `A` at the base point of the loop, is a Hamiltonian diffeomorphism of
+preserve a symplectic form `σ` on the preconnected model fibre `F`. If `D` is symplectic for `A`
+and `σ` and has Hamiltonian curvature, then its holonomy around every loop that bounds a smooth
+disc, read in any chart of `A` at the base point of the loop, is a Hamiltonian diffeomorphism of
 `σ`. -/
-theorem hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature [ConnectedSpace F]
+theorem hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature [PreconnectedSpace F]
     {σ : SmoothTwoForm IF F} (hσ : σ.IsSymplectic) (hfp : IsProperMap proj)
     (hA : A.IsContMDiff ∞ IB IF IM)
     (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hS : hD.IsSymplectic A σ)
@@ -564,9 +564,9 @@ theorem hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature [ConnectedSpace F]
     rw [uIcc_of_le zero_le_one] at ht
     simpa using hΔ.apply_one ⟨t, ht⟩
   convert hend using 1
-  refine DFunLike.coe_injective (funext fun v ↦ ?_)
-  simp only [coe_parallelTransportInDiffeomorph, parallelTransportIn_def,
-    hD.parallelTransport_congr hγΔ, hγΔ left_mem_uIcc]
+  refine DFunLike.coe_injective ?_
+  rw [coe_parallelTransportInDiffeomorph, coe_parallelTransportInDiffeomorph,
+    hD.parallelTransportIn_congr hγΔ]
 
 end IsEhresmannConnection
 
