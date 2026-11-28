@@ -28,6 +28,10 @@ applied to the derivative of `X`.
   `(g * exp (t • X))⁻¹`, that velocity is `X`.
 * `hasMFDerivAt_mulInvariantExp_modelSpace_zero`: read on the model space, the exponential has
   derivative the identity at `0`.
+* `hasMFDerivAt_mulInvariantExp_comp_zero`: for a continuous linear map `L` into `E`, the map
+  `p ↦ exp (L p)` has derivative `L` at `0`; and
+  `hasMFDerivAt_mulInvariantExp_mul_mulInvariantExp_comp_zero`: for two such maps `A` and `B`,
+  `p ↦ exp (A p) * exp (B p)` has derivative `A + B` at `0`.
 * `hasMFDerivAt_mulInvariantExp_modelSpace`: read on the model space, the exponential has at `X`
   the derivative `dL_{exp X} ∘ oneSubExpNegDivSelf ℝ (ad X)`.
 * `mfderiv_inv_mul_mfderiv_mulInvariantExp_comp`: for `X : M → E` differentiable at `z`, the
@@ -40,14 +44,16 @@ left translation by `g`, which preserves left-invariant fields
 `TauCeti.mfderiv_inv_mul_mulInvariantVectorField`.
 
 The third is Tau Ceti's `hasFDerivAt_extChartAt_mulInvariantExp_zero`, the same statement in the
-identity chart of `G`, read as a manifold derivative.
+identity chart of `G`, read as a manifold derivative. The fourth composes it with `L` by the chain
+rule, and with Tau Ceti's derivative of multiplication at `(1, 1)`, `mfderiv_mul_apply_one`, for
+the product.
 
-The fourth is Tau Ceti's `LeftInvariantDerivation.hasMFDerivAt_lieExp`, the same formula on
+The fifth is Tau Ceti's `LeftInvariantDerivation.hasMFDerivAt_lieExp`, the same formula on
 `LeftInvariantDerivation I G`, carried to `E` by `lieExp_eq_mulInvariantExp` and the isometric
 identification `leftInvariantDerivationLinearIsometryEquivModelVectorSpace`, which conjugates
 `ad` on derivations to `ad` on `GroupLieAlgebra I G`
 (`conjContinuousAlgEquiv_leftInvariantDerivationLinearIsometryEquivModelVectorSpace_ad`) and so,
-by `map_oneSubExpNegDivSelf`, the two series. The fifth is the chain rule, with
+by `map_oneSubExpNegDivSelf`, the two series. The sixth is the chain rule, with
 `TauCeti.mfderiv_inv_mul_mulInvariantVectorField` for the translation back.
 
 ## References
@@ -104,6 +110,38 @@ theorem hasMFDerivAt_mulInvariantExp_modelSpace_zero [FiniteDimensional ℝ E] :
   simp only [hasFDerivWithinAt_univ, ModelWithCorners.range_eq_univ]
   -- The casts between the tangent spaces and the model spaces are identities.
   exact hasFDerivAt_extChartAt_mulInvariantExp_zero (I := I) (G := G)
+
+/-- For a continuous linear map `L : F →L[ℝ] E` into the model space of `G`, the map
+`p ↦ exp (L p)` has derivative `L` at `0`. -/
+theorem hasMFDerivAt_mulInvariantExp_comp_zero [FiniteDimensional ℝ E]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (L : F →L[ℝ] E) :
+    HasMFDerivAt 𝓘(ℝ, F) I
+      (fun p : F ↦ mulInvariantExp (I := I) (G := G) (L p : GroupLieAlgebra I G)) 0 L := by
+  have h := hasMFDerivAt_mulInvariantExp_modelSpace_zero (I := I) (G := G)
+  rw [← map_zero L] at h
+  exact (h.comp 0 L.hasMFDerivAt).congr_mfderiv (ContinuousLinearMap.id_comp _)
+
+/-- For continuous linear maps `A B : F →L[ℝ] E` into the model space of `G`, the map
+`p ↦ exp (A p) * exp (B p)` has derivative `A + B` at `0`. -/
+theorem hasMFDerivAt_mulInvariantExp_mul_mulInvariantExp_comp_zero [FiniteDimensional ℝ E]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (A B : F →L[ℝ] E) :
+    HasMFDerivAt 𝓘(ℝ, F) I
+      (fun p : F ↦ mulInvariantExp (I := I) (G := G) (A p : GroupLieAlgebra I G) *
+        mulInvariantExp (I := I) (G := G) (B p : GroupLieAlgebra I G)) 0 (A + B) := by
+  have h₀ (L : F →L[ℝ] E) :
+      mulInvariantExp (I := I) (G := G) (L 0 : GroupLieAlgebra I G) = 1 := by
+    rw [map_zero]
+    exact mulInvariantExp_zero
+  have hmul : HasMFDerivAt (I.prod I) I (fun q : G × G ↦ q.1 * q.2)
+      (mulInvariantExp (I := I) (G := G) (A 0 : GroupLieAlgebra I G),
+        mulInvariantExp (I := I) (G := G) (B 0 : GroupLieAlgebra I G))
+      (mfderiv (I.prod I) I (fun q : G × G ↦ q.1 * q.2) (1, 1)) := by
+    rw [h₀ A, h₀ B]
+    exact ((contMDiff_mul I 1).mdifferentiableAt (by simp)).hasMFDerivAt
+  refine (hmul.comp (0 : F) ((hasMFDerivAt_mulInvariantExp_comp_zero A).prodMk
+    (hasMFDerivAt_mulInvariantExp_comp_zero B))).congr_mfderiv
+    (ContinuousLinearMap.ext fun p ↦ ?_)
+  exact mfderiv_mul_apply_one (A p : GroupLieAlgebra I G) (B p)
 
 section Formula
 

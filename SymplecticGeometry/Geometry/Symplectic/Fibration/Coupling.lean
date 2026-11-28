@@ -93,10 +93,16 @@ The argument:
   (`TauCeti.RoughForm.IsSemibasicAt.apply_eq_of_mfderiv_eq`).
 * Hence it is enough to compare its values on horizontal lifts `w₁♯, w₂♯` of fields `w₁ w₂` on
   `B` that are smooth at a point `b`, at two points over `b`. The functions `τ(w₁♯, w₂♯)` and
-  `τ'(w₁♯, w₂♯)` have the same derivative along vertical vectors
-  (`TauCeti.IsEhresmannConnection.mvfderiv_val_horizontalLiftField_eq_of_isClosed`), so their
-  difference is constant along the fibre over `b`, which is preconnected
+  `τ'(w₁♯, w₂♯)` have the same derivative along vertical vectors at every point where both
+  forms are closed
+  (`TauCeti.IsEhresmannConnection.mvfderiv_val_horizontalLiftField_eq_of_mextDeriv_eq_zero`), so
+  their difference is constant along the fibre over `b`, which is preconnected
   (`TauCeti.MapFiber.Atlas.apply_eq_of_mfderiv_eq_zero_of_proj_eq`).
+
+The argument only uses closedness along the fibre over `b`: for forms that are closed at every
+point of that fibre, the value of `τ' - τ` on two pairs of vectors over `b` with the same images
+under the derivative of `proj` is the same
+(`TauCeti.MapFiber.Atlas.apply_sub_eq_of_horizontalDistribution_eq`).
 
 When `F` is connected, hence nonempty, `proj` is a surjective smooth submersion
 (`TauCeti.MapFiber.Atlas.IsContMDiff.isSubmersion`), so the basic form `τ' - τ` descends to a
@@ -125,6 +131,15 @@ two-forms `τ` and `τ'` of one connection, for `A` and `σ`, are equal
 the symplectic volume `V` of `F` is positive
 (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`). Hence `β = 0`.
 
+The same pointwise argument, run over a set `V` of points of `B` only, compares two forms that
+restrict to `σ`, have `D` as their horizontal distribution, are closed at every point over `V`,
+and whose `fiberMean` vanishes at every point of `V`
+(`TauCeti.IsEhresmannConnection.val_eq_of_fiberMean_eq_zero`). Over a point `b` of `V`, their
+difference takes the same value `c` on the horizontal lifts of `w₁` and `w₂` at every point of the
+fibre (`TauCeti.MapFiber.Atlas.apply_sub_eq_of_horizontalDistribution_eq`), so its `fiberMean`
+is `c` times the symplectic volume of `F`, which is positive; hence `c = 0`, and the two forms
+agree at every point over `V`.
+
 ## Main definitions
 
 * `TauCeti.IsEhresmannConnection.fiberMean`: the fibre integral of `τ(w₁♯, w₂♯) σᵏ / k!`.
@@ -145,6 +160,9 @@ the symplectic volume `V` of `F` is positive
   `fiberMean τ` does.
 * `TauCeti.MapFiber.Atlas.isSemibasic_sub_of_horizontalDistribution_eq`: the difference of two
   forms with the same restriction to the fibres and the same connection is semibasic.
+* `TauCeti.MapFiber.Atlas.apply_sub_eq_of_horizontalDistribution_eq`: for two such forms that
+  are closed along a fibre, the difference takes the same value on vectors over that fibre with
+  the same images under the derivative of `proj`.
 * `TauCeti.MapFiber.Atlas.isBasic_sub_of_horizontalDistribution_eq`: the difference of two closed
   forms with the same restriction to the fibres and the same connection is basic.
 * `TauCeti.MapFiber.Atlas.eq_add_mpullback_of_isClosed`: two such closed forms differ by the
@@ -154,6 +172,9 @@ the symplectic volume `V` of `F` is positive
 * `TauCeti.IsEhresmannConnection.IsCouplingTwoForm.unique`: for a fixed atlas `A` and fibre form
   `σ`, where `A` is smooth with connected model fibre and its coordinate changes preserve the
   symplectic orientation of a nondegenerate `σ`, a connection has at most one coupling two-form.
+* `TauCeti.IsEhresmannConnection.val_eq_of_fiberMean_eq_zero`: two forms with the same
+  restriction to the fibres and the same connection, closed over a set of points of the base and
+  with vanishing `fiberMean` there, agree over that set.
 
 ## References
 
@@ -428,17 +449,23 @@ theorem isSemibasic_sub_of_horizontalDistribution_eq (hA : A.IsContMDiff ∞ IB 
   simp only [SmoothForm.bilinFormAt_apply, LinearMap.zero_apply, SmoothBundleForm.eval₂_apply,
     Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply, h, sub_self]
 
-/-- **Closed forms with the same fibres and connection differ by a basic form.** Let `A` be a
-smooth atlas of `proj : M → B` with preconnected model fibre `F`, and let `τ` and `τ'` be closed
-two-forms on `M` that restrict to the same nondegenerate form `σ` on `F` and have the same
-horizontal spaces. Then `τ' - τ` is basic for `proj`: `(τ' - τ)_x(v) = (τ' - τ)_y(w)` whenever
-`proj x = proj y` and the derivatives of `proj` send `v` and `w` to the same vectors. -/
-theorem isBasic_sub_of_horizontalDistribution_eq [PreconnectedSpace F]
-    (hA : A.IsContMDiff ∞ IB IF IM) (hσ : σ.IsNondegenerate) (hτc : τ.IsClosed)
-    (hτ'c : τ'.IsClosed) (hτ : A.RestrictsTo σ τ) (hτ' : A.RestrictsTo σ τ')
+/-- **Forms closed along a fibre, with the same fibres and connection.** Let `A` be a smooth
+atlas of `proj : M → B` with preconnected model fibre `F`, and let `τ` and `τ'` be two-forms on
+`M` that restrict to the same nondegenerate form `σ` on `F` and have the same horizontal spaces.
+Let `x` and `y` be points with `proj x = proj y`, such that the exterior derivatives of `τ` and
+`τ'` vanish at every point of the fibre over `proj x`. Then `(τ' - τ)_x(v) = (τ' - τ)_y(w)`
+whenever the derivatives of `proj` send `v` and `w` to the same vectors. -/
+theorem apply_sub_eq_of_horizontalDistribution_eq [PreconnectedSpace F]
+    (hA : A.IsContMDiff ∞ IB IF IM) (hσ : σ.IsNondegenerate) (hτ : A.RestrictsTo σ τ)
+    (hτ' : A.RestrictsTo σ τ')
     (hD : SmoothTwoForm.horizontalDistribution IB proj τ =
-      SmoothTwoForm.horizontalDistribution IB proj τ') :
-    RoughForm.IsBasic IB proj (τ' - τ).val := by
+      SmoothTwoForm.horizontalDistribution IB proj τ')
+    {x y : M} (hxy : proj x = proj y) (hτc : ∀ z, proj z = proj x → mextDeriv τ.val z = 0)
+    (hτ'c : ∀ z, proj z = proj x → mextDeriv τ'.val z = 0) (v : Fin 2 → TangentSpace IM x)
+    (w : Fin 2 → TangentSpace IM y)
+    (hvw : ∀ i, mfderiv IM IB proj x (v i) =
+      tangentSpaceCast IB (proj y) (proj x) (mfderiv IM IB proj y (w i))) :
+    (τ' - τ).val x v = (τ' - τ).val y w := by
   have hE := (hτ.isVerticallyNondegenerate hA hσ).isEhresmannConnection
     (hA.isSubmersion ENat.LEInfty.out)
   have hproj : ContMDiff IM IB 2 proj := (hA.isSubmersion ENat.LEInfty.out).contMDiff.of_le
@@ -451,7 +478,6 @@ theorem isBasic_sub_of_horizontalDistribution_eq [PreconnectedSpace F]
     simp only [SmoothForm.bilinFormAt_apply, LinearMap.zero_apply, SmoothBundleForm.eval₂_apply,
       Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply, sub_eq_zero] at h ⊢
     exact h.symm
-  refine RoughForm.isBasic_iff.2 fun x y hxy v w hvw ↦ ?_
   -- Extend the images of the arguments to fields on `B`, smooth at `proj x`.
   let U₁ := FiberBundle.extend EB (mfderiv IM IB proj x (v 0))
   let U₂ := FiberBundle.extend EB (mfderiv IM IB proj x (v 1))
@@ -491,12 +517,26 @@ theorem isBasic_sub_of_horizontalDistribution_eq [PreconnectedSpace F]
       (fun z hz ↦ (hdiff z hz τ').sub (hdiff z hz τ)) fun z hz η hη ↦ ?_
     rw [← mvfderiv_apply_eq_mfderiv_apply, mvfderiv_sub (hdiff _ hz τ') (hdiff _ hz τ), sub_apply]
     refine sub_eq_zero.2 ?_
-    exact TauCeti.IsEhresmannConnection.mvfderiv_val_horizontalLiftField_eq_of_isClosed hE
-      (by simp) hproj hτc hτ'c hmix (by rwa [hz]) (by rwa [hz]) hη
+    exact TauCeti.IsEhresmannConnection.mvfderiv_val_horizontalLiftField_eq_of_mextDeriv_eq_zero
+      hE (by simp) hproj hmix (hτc z hz) (hτ'c z hz) (by rwa [hz]) (by rwa [hz]) hη
   refine (hlift x rfl v fun _ ↦ rfl).trans (hconst.trans (hlift y hxy.symm w fun i ↦ ?_).symm)
   -- The images of `w` and `v` agree, read over `proj y = proj x`.
   exact eq_of_heq ((heq_tangentSpaceCast hxy.symm _).symm.trans (heq_of_eq (hvw i).symm))
 
+/-- **Closed forms with the same fibres and connection differ by a basic form.** Let `A` be a
+smooth atlas of `proj : M → B` with preconnected model fibre `F`, and let `τ` and `τ'` be closed
+two-forms on `M` that restrict to the same nondegenerate form `σ` on `F` and have the same
+horizontal spaces. Then `τ' - τ` is basic for `proj`: `(τ' - τ)_x(v) = (τ' - τ)_y(w)` whenever
+`proj x = proj y` and the derivatives of `proj` send `v` and `w` to the same vectors. -/
+theorem isBasic_sub_of_horizontalDistribution_eq [PreconnectedSpace F]
+    (hA : A.IsContMDiff ∞ IB IF IM) (hσ : σ.IsNondegenerate) (hτc : τ.IsClosed)
+    (hτ'c : τ'.IsClosed) (hτ : A.RestrictsTo σ τ) (hτ' : A.RestrictsTo σ τ')
+    (hD : SmoothTwoForm.horizontalDistribution IB proj τ =
+      SmoothTwoForm.horizontalDistribution IB proj τ') :
+    RoughForm.IsBasic IB proj (τ' - τ).val :=
+  RoughForm.isBasic_iff.2 fun _ _ hxy ↦ apply_sub_eq_of_horizontalDistribution_eq hA hσ hτ hτ' hD
+    hxy (fun z _ ↦ congrFun ((SmoothForm.isClosed_def τ).1 hτc) z)
+    (fun z _ ↦ congrFun ((SmoothForm.isClosed_def τ').1 hτ'c) z)
 
 /-- **Closed forms with the same fibres and connection differ by a closed form on the base.** Let
 `A` be a smooth atlas of `proj : M → B` with connected model fibre `F`, and let `τ` and `τ'` be
@@ -610,5 +650,75 @@ theorem IsCouplingTwoForm.unique [FiniteDimensional ℝ EM] [IM.Boundaryless] [C
       (mul_eq_zero.1 hb).resolve_left hV.ne', SmoothBundleForm.zero_apply,
       ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
   rw [hβ, hβ₀, map_zero, add_zero]
+
+variable (hD) in
+omit [BoundarylessManifold IB B] [T2Space F] in
+/-- **Normalized forms closed over a set agree there.** Let `A` be a smooth atlas with connected,
+compact model fibre `F`, let `σ` be a nondegenerate two-form on `F` of dimension `2 * k`, and let
+`V` be a set of points of `B`. Let `τ₁` and `τ₂` be two-forms on `M` that restrict to `σ` along
+`A`, both have the distribution `D` of the Ehresmann connection `hD` as their horizontal
+distribution, have vanishing exterior derivative at every point over `V`, and satisfy
+`fiberMean τᵢ b w₁ w₂ = 0` for every `b ∈ V` and all tangent vectors `w₁ w₂` at `b`. Then `τ₁`
+and `τ₂` agree at every point over `V`. -/
+theorem val_eq_of_fiberMean_eq_zero [FiniteDimensional ℝ EM] [IM.Boundaryless]
+    [ConnectedSpace F] (hA : A.IsContMDiff ∞ IB IF IM) (hσ : σ.IsNondegenerate)
+    (hk : finrank ℝ EF = 2 * k) {V : Set B} {τ₁ τ₂ : SmoothTwoForm IM M}
+    (hτ₁ : A.RestrictsTo σ τ₁) (hτ₂ : A.RestrictsTo σ τ₂)
+    (hτ₁D : SmoothTwoForm.horizontalDistribution IB proj τ₁ = D)
+    (hτ₂D : SmoothTwoForm.horizontalDistribution IB proj τ₂ = D)
+    (hτ₁c : ∀ p ∈ proj ⁻¹' V, mextDeriv τ₁.val p = 0)
+    (hτ₂c : ∀ p ∈ proj ⁻¹' V, mextDeriv τ₂.val p = 0)
+    (hτ₁V : ∀ b ∈ V, ∀ w₁ w₂, hD.fiberMean A hσ hk τ₁ b w₁ w₂ = 0)
+    (hτ₂V : ∀ b ∈ V, ∀ w₁ w₂, hD.fiberMean A hσ hk τ₂ b w₁ w₂ = 0) :
+    ∀ p ∈ proj ⁻¹' V, τ₁.val p = τ₂.val p := by
+  intro p hp
+  -- Over `proj p`, the value of `τ₂ - τ₁` depends only on the images of its arguments.
+  have hbasic {x y : M} (hx : proj x = proj p) (hxy : proj x = proj y)
+      (v : Fin 2 → TangentSpace IM x) (w : Fin 2 → TangentSpace IM y)
+      (hvw : ∀ i, mfderiv IM IB proj x (v i) =
+        tangentSpaceCast IB (proj y) (proj x) (mfderiv IM IB proj y (w i))) :
+      (τ₂ - τ₁).val x v = (τ₂ - τ₁).val y w :=
+    MapFiber.Atlas.apply_sub_eq_of_horizontalDistribution_eq hA hσ hτ₁ hτ₂
+      (hτ₁D.trans hτ₂D.symm) hxy (fun z hz ↦ hτ₁c z (by rwa [Set.mem_preimage, hz, hx]))
+      (fun z hz ↦ hτ₂c z (by rwa [Set.mem_preimage, hz, hx])) v w hvw
+  -- On horizontal lifts at `p`, `τ₂ - τ₁` vanishes: its value there is the same at every point of
+  -- the fibre, so its fibre integral is that value times the positive symplectic volume of `F`.
+  have hc (w₁ w₂ : TangentSpace IB (proj p)) :
+      (τ₂ - τ₁).val p ![(hD.horizontalLift p w₁).val, (hD.horizontalLift p w₂).val] = 0 := by
+    -- The point over `proj p` with fibre coordinate `y` in the chart `A.trivAt (proj p)`.
+    let pt (y : F) : M := (A.trivAt (proj p)).toOpenPartialHomeomorph.symm (proj p, y)
+    have hy (y : F) :
+        (τ₂ - τ₁).val (pt y)
+            ![(hD.horizontalLift (pt y) w₁).val, (hD.horizontalLift (pt y) w₂).val] =
+          (τ₂ - τ₁).val p ![(hD.horizontalLift p w₁).val, (hD.horizontalLift p w₂).val] := by
+      have hpr := (A.trivAt (proj p)).proj_symm_apply' (A.mem_baseSet_trivAt (proj p)) (x := y)
+      refine hbasic hpr hpr _ _ fun i ↦ ?_
+      fin_cases i <;>
+      · simp only [Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one]
+        rw [hD.mfderiv_horizontalLift p]
+        exact (hD.mfderiv_horizontalLift _ _).trans <|
+          eq_of_heq (heq_tangentSpaceCast (I := IB) hpr.symm _).symm
+    have h := fiberMean_add hD (hA.contMDiff_proj.of_le (by simp)) A hσ hk τ₁ (τ₂ - τ₁) (proj p)
+      w₁ w₂
+    rw [add_sub_cancel, hτ₂V _ hp, hτ₁V _ hp, zero_add, fiberMean_def] at h
+    have hfun : (fun y ↦ (τ₂ - τ₁).val (pt y)
+          ![(hD.horizontalLift (pt y) w₁).val, (hD.horizontalLift (pt y) w₂).val] •
+        (σ.volumeForm k).val y) =
+        (τ₂ - τ₁).val p ![(hD.horizontalLift p w₁).val, (hD.horizontalLift p w₂).val] •
+          (σ.volumeForm k).val := by
+      funext y
+      rw [hy, Pi.smul_apply]
+    rw [hfun, integralTopForm_smul] at h
+    exact (mul_eq_zero.1 h.symm).resolve_right
+      (hσ.integralTopForm_volumeForm_pos (M := F) hk).ne'
+  -- Every pair of vectors at `p` has the same value as the pair of horizontal lifts of its images.
+  refine ContinuousAlternatingMap.ext fun u ↦ ?_
+  have h := hbasic rfl rfl u
+    ![(hD.horizontalLift p (mfderiv IM IB proj p (u 0))).val,
+      (hD.horizontalLift p (mfderiv IM IB proj p (u 1))).val]
+    fun i ↦ by fin_cases i <;> simp [hD.mfderiv_horizontalLift]
+  rw [hc] at h
+  simp only [Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply, sub_eq_zero] at h
+  exact h.symm
 
 end TauCeti.IsEhresmannConnection
