@@ -375,8 +375,9 @@ turn.
   and in (base, base, base) the cyclic sum of $\partial_kf_{ij}$ has zero
   derivative along `F`, so it is constant on the connected `F`, and it
   vanishes at $y_0$.
-- `exists_isCouplingTwoForm_of_hasHamiltonianCurvature`: for a symplectic
-  connection with Hamiltonian curvature, `[CompactSpace M]` and
+- `exists_isCouplingTwoForm_of_hasHamiltonianCurvature` (in
+  `Fibration/HamiltonianCoupling.lean`): for a symplectic
+  connection with Hamiltonian curvature, `[CompactSpace F]` and
   `[ConnectedSpace F]`, a coupling two-form exists. Local closed forms
   from `exists_isClosed_local` and `hasHamiltonianCurvature_iff_local`,
   transported to `M` by the charts, are normalized by subtracting the
@@ -488,7 +489,7 @@ lines, and waits only for what it names.
    *Integration over the fibre* (`FiberIntegral/Basic.lean`) and
    *Symplectic fibrations* (`HorizontalDistribution.lean`).
 5. **Existence of the coupling form.** In `Fibration/LocalClosedForm.lean`:
-   `exists_isClosed_local`, and in `Fibration/Coupling.lean`:
+   `exists_isClosed_local`, and in `Fibration/HamiltonianCoupling.lean`:
    `exists_isCouplingTwoForm_of_hasHamiltonianCurvature`. Waits for 1 and 4.
 6. **The coupling form theorem.** The milestone in
    `Fibration/Coupling.lean`. Waits for 3 and 5.
