@@ -197,6 +197,46 @@ theorem isLocalDiffeomorph_prodMk_ballLift_family
 
 /-! ### Smooth families of forms on the blowup -/
 
+/-- For continuous `c` with `c t < r`, the points `(t, y)` of `unitInterval × openNbhd n r` with
+`y ∈ closedNbhd n (c t)` form a compact set. -/
+theorem isCompact_setOf_mem_closedNbhd {c : unitInterval → ℝ} (hc : Continuous c)
+    (hcr : ∀ t, c t < r) :
+    IsCompact {q : unitInterval × openNbhdOpens n r |
+      (q.2 : BlowupModel n) ∈ closedNbhd n (c q.1)} := by
+  rw [(IsEmbedding.id.prodMap IsEmbedding.subtypeVal).isCompact_iff]
+  convert isCompact_setOfPred_mem_closedNbhd (n := n) hc using 1
+  refine Subset.antisymm ?_ fun q hq ↦ ?_
+  · rintro _ ⟨q, hq, rfl⟩
+    exact hq
+  · exact ⟨(q.1, ⟨q.2, mem_openNbhdOpens_iff.2 (closedNbhd_subset_openNbhd (hcr q.1) hq)⟩),
+      hq, rfl⟩
+
+/-- If the lift `ψ̃` of a normalized ball embedding pulls a form `β` on the blowup back to a form
+`P` of the model at every point of `openNbhd n r`, then `ψ̃`, read on `openNbhdOpens n r`, pulls
+`β` back to the restriction of `P`. -/
+theorem mpullback_ballLift_eq {ψ : StdSpace (Fin (n + 1)) → M} {r l ε : ℝ}
+    (hψ : IsNormalizedBallEmbedding hN ψ r l ε) {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {k : ℕ}
+    {β : SmoothForm 𝓘(ℝ, Fin (n + 1) → ℂ) (Blowup hN.blowupChart) F k}
+    {P : SmoothForm 𝓘(ℝ, Fin (n + 1) → ℂ) (BlowupModel n) F k}
+    (h : ∀ y ∈ openNbhd n r, TauCeti.mpullback 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ)
+      hψ.ballLiftPartialDiffeomorph β.val y = P.val y) :
+    SmoothForm.mpullback (fun y : openNbhdOpens n r ↦
+        hψ.ballLift ⟨y, mem_openNbhdOpens_iff.1 y.property⟩) hψ.contMDiff_ballLift β =
+      SmoothForm.mpullback (Subtype.val : openNbhdOpens n r → BlowupModel n)
+        contMDiff_subtypeVal P := by
+  refine Subtype.ext (funext fun y ↦ ?_)
+  have hy := mem_openNbhdOpens_iff.1 y.property
+  have hfun :
+      (fun x : openNbhdOpens n r ↦ hψ.ballLift ⟨x, mem_openNbhdOpens_iff.1 x.property⟩) =
+      hψ.ballLiftPartialDiffeomorph ∘ Subtype.val :=
+    funext fun x ↦ (hψ.ballLiftPartialDiffeomorph_apply _).symm
+  have hΦ := hψ.ballLiftPartialDiffeomorph.mdifferentiableAt (by simp)
+    (show (y : BlowupModel n) ∈ hψ.ballLiftPartialDiffeomorph.source by simpa using hy)
+  simp only [SmoothForm.coe_mpullback]
+  rw [hfun, mpullback_comp_at mdifferentiableAt_subtypeVal hΦ,
+    mpullback_subtype_val_apply, mpullback_subtype_val_apply, h y hy]
+
 /-- **Gluing a smooth family of forms on the blowup.** Let `M` be Hausdorff, and `ψ` a smooth
 family of symplectic ball embeddings of radius `r` whose slices are normalized ball embeddings
 of weight `l t` and width `ε t`, with `ε` continuous, and `P` a smooth family of two-forms on
@@ -222,35 +262,17 @@ theorem isSmoothFamily_of_eq_on_ballLift [T2Space M]
   have hmem {t : unitInterval} {y : BlowupModel n} (hy : y ∈ closedNbhd n (c t)) :
       y ∈ openNbhd n r :=
     closedNbhd_subset_openNbhd (hcr t) hy
-  -- The points `(t, y)` with `y ∈ closedNbhd n (c t)` form a compact set.
-  have hS : IsCompact {q : unitInterval × openNbhdOpens n r |
-      (q.2 : BlowupModel n) ∈ closedNbhd n (c q.1)} := by
-    rw [(IsEmbedding.id.prodMap IsEmbedding.subtypeVal).isCompact_iff]
-    convert isCompact_setOfPred_mem_closedNbhd (n := n) hc using 1
-    refine Subset.antisymm ?_ fun q hq ↦ ?_
-    · rintro _ ⟨q, hq, rfl⟩
-      exact hq
-    · exact ⟨(q.1, ⟨q.2, mem_openNbhdOpens_iff.2 (hmem hq)⟩), hq, rfl⟩
   -- The family `β t - blowdown^* σ` is pushed forward from the model along the lifts.
   have hsub : IsSmoothFamily (𝓡∂ 1) fun t ↦ β t - c₀ := by
     refine IsSmoothFamily.of_mpullback_family_of_eq_zero he
-      (isLocalDiffeomorph_prodMk_ballLift_family hψ hψf hε) ?_ hS fun t x hx ↦ ?_
+      (isLocalDiffeomorph_prodMk_ballLift_family hψ hψf hε) ?_
+      (isCompact_setOf_mem_closedNbhd hc hcr) fun t x hx ↦ ?_
     · convert (hP.mpullback (Subtype.val : openNbhdOpens n r → BlowupModel n)
         contMDiff_subtypeVal).sub ((isSmoothFamily_const c₀).mpullback_family he) using 2 with t
       rw [map_sub]
       congr 1
       -- The lifts pull the `β t` back to the restrictions of the `P t` to `openNbhd n r`.
-      refine Subtype.ext (funext fun y ↦ ?_)
-      have hy := mem_openNbhdOpens_iff.1 y.property
-      have hfun :
-          (fun x : openNbhdOpens n r ↦ (hψ t).ballLift ⟨x, mem_openNbhdOpens_iff.1 x.property⟩) =
-          (hψ t).ballLiftPartialDiffeomorph ∘ Subtype.val :=
-        funext fun x ↦ ((hψ t).ballLiftPartialDiffeomorph_apply _).symm
-      have hΦ := (hψ t).ballLiftPartialDiffeomorph.mdifferentiableAt (by simp)
-        (show (y : BlowupModel n) ∈ (hψ t).ballLiftPartialDiffeomorph.source by simpa using hy)
-      simp only [SmoothForm.coe_mpullback]
-      rw [hfun, mpullback_comp_at mdifferentiableAt_subtypeVal hΦ,
-        mpullback_subtype_val_apply, mpullback_subtype_val_apply, hβP t y hy]
+      exact (hψ t).mpullback_ballLift_eq fun y hy ↦ hβP t y hy
     · rw [Submodule.coe_sub, Pi.sub_apply, hβσ t x ?_, sub_self]
       rintro ⟨y, hy, rfl⟩
       exact hx ⟨⟨y, mem_openNbhdOpens_iff.2 (hmem hy)⟩, hy,
