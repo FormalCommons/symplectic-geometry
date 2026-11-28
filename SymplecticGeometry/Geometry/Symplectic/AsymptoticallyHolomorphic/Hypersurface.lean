@@ -30,15 +30,37 @@ The argument avoids cup products. A smooth section with no zero makes `k F_α` e
 exact, which a nondegenerate two-form on a closed manifold of positive dimension is not
 (`TauCeti.SmoothTwoForm.IsNondegenerate.notMem_exactForms`).
 
+The file then gathers what a single asymptotically holomorphic, uniformly transverse sequence
+`s` gives for its zero sets `Z_k = {s k = 0}` on a closed connected manifold of dimension at
+least four (`SymplecticGeometry.IsUniformlyTransverse.eventually_zeroSet`). For `k` large, `s k`
+is smooth (`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff`) and its
+derivative is dominated by its complex-linear part at the zeros
+(`IsUniformlyTransverse.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart`), so the
+zero set criterion `dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt` makes `Z_k` a
+symplectic submanifold Poincaré dual to the Euler class of `PowerBundle P k`. The set `Z_k` is
+nonempty by `zeroSet_nonempty`, its inclusion is `(dim M / 2 - 1)`-connected
+(`IsUniformlyTransverse.isNConnected_zeroSet_inclusion`), and hence `Z_k` is path connected
+(`ContinuousMap.IsNConnected.pathConnectedSpace_iff`). The connectivity result asks for smooth
+sections for every `k`; the finitely many sections that are not smooth are replaced by zero,
+which changes neither asymptotic holomorphy nor uniform transversality
+(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.congr`, `IsUniformlyTransverse.congr`). The
+metric of the hypotheses is that of the compatible pair
+(`TauCeti.SmoothTwoForm.Compatible.eq_riemannianBundle`), which the criterion uses.
+
 ## Main results
 
 * `SymplecticGeometry.zeroSet_nonempty`: every smooth section of `PowerBundle P k`, `k ≠ 0`,
   vanishes somewhere.
+* `SymplecticGeometry.IsUniformlyTransverse.eventually_zeroSet`: for `k` large, the zero set of
+  `s k` is a nonempty, path connected symplectic submanifold with `(dim M / 2 - 1)`-connected
+  inclusion, whose fundamental class is the cap product of the Euler class of `PowerBundle P k`
+  with `[M]`.
 
 ## References
 
 * [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996].
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.4.
+* [D. Auroux, *Asymptotically holomorphic families of symplectic submanifolds*][Auroux1997].
 -/
 
 public section
@@ -85,50 +107,6 @@ section Assembly
 open CategoryTheory MonoidalCategory
 
 attribute [local instance] MonoidalPreadditive.monoidalLinearInt
-
-/-- Asymptotic holomorphy only depends on the sections for `k` large: a sequence that agrees
-with an asymptotically holomorphic one for all large `k` is asymptotically holomorphic. -/
-theorem RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.congr {E H M : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-    [I.Boundaryless] [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-    {ι : Type*} [Fintype ι]
-    {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-    [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
-    [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
-    {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
-    {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
-    {D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀} {s t : ∀ k : ℕ, Π y, PowerBundle P k y}
-    (hs : D.IsAsymptoticallyHolomorphic s) (hst : ∀ᶠ k in Filter.atTop, s k = t k) :
-    D.IsAsymptoticallyHolomorphic t := by
-  rw [RescaledUnitaryCharts.isAsymptoticallyHolomorphic_def] at hs ⊢
-  refine ⟨(hs.1.and hst).mono fun k ⟨hk, he⟩ ↦ he ▸ hk, fun r ↦ ?_⟩
-  obtain ⟨C, hC⟩ := hs.2 r
-  exact ⟨C, (hC.and hst).mono fun k ⟨hk, he⟩ ↦ he ▸ hk⟩
-
-omit [FiniteDimensional ℝ E] [I.Boundaryless] in
-/-- Uniform transversality only depends on the sections for `k` large. -/
-theorem IsUniformlyTransverse.congr [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    {J : SmoothAlmostComplexStructure I M}
-    {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {η : ℝ}
-    {s t : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : IsUniformlyTransverse J α η s)
-    (hst : ∀ᶠ k in Filter.atTop, s k = t k) : IsUniformlyTransverse J α η t := by
-  rw [isUniformlyTransverse_def] at hs ⊢
-  exact (hs.and hst).mono fun k ⟨hk, he⟩ ↦ he ▸ hk
-
-/-- A Riemannian metric on `TM` whose inner product is `σ(u, J w)` is the metric
-`TauCeti.SmoothTwoForm.Compatible.riemannianBundle` of the compatible pair `(σ, J)`. -/
-theorem _root_.TauCeti.SmoothTwoForm.Compatible.eq_riemannianBundle {E H M : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [TopologicalSpace H]
-    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-    {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
-    [g : RiemannianBundle (fun x : M ↦ TangentSpace I x)] (hc : σ.Compatible J)
-    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) :
-    g = hc.riemannianBundle := by
-  obtain ⟨g⟩ := g
-  rw [hc.riemannianBundle_def]
-  congr 1
-  ext y v w
-  exact (hg y v w).trans (hc.metric_inner y v w).symm
 
 
 variable {E H M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -223,7 +201,8 @@ theorem IsUniformlyTransverse.eventually_zeroSet
                 (PowerModel.finrank_eq_one k)) (powerConnection α k) hsm hdom
               (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
                 PowerModel.finrank_eq_one, hn, hE']; ring)
-              ).isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation (n := 2 * j + 1) (by omega)).mapFundamentalClass
+              ).isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation
+              (n := 2 * j + 1) (by omega)).mapFundamentalClass
             (by omega) ⟨Subtype.val, continuous_subtypeVal⟩) := by
   classical
   obtain rfl := hc.eq_riemannianBundle hg
