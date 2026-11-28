@@ -56,6 +56,8 @@ whose coordinate along `circleLieGenerator` is `α` (the coordinate along `ξ₁
 * `SymplecticGeometry.PowerModel.fundamentalVectorField_circlePeriodOneGenerator`,
   `SymplecticGeometry.PowerModel.fundamentalVectorField_apply`: the fundamental
   vector field of `ξ₁` at `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`.
+* `SymplecticGeometry.PowerModel.fundamentalVectorField_zero`: the fundamental vector fields
+  vanish at the origin.
 * `SymplecticGeometry.PowerModel.linearActionMomentMap_eq_neg_momentMap`: `-μ` is Tau Ceti's
   quadratic moment map of the action.
 * `SymplecticGeometry.PowerModel.isMomentMap_neg_momentMap`,
@@ -180,6 +182,15 @@ theorem fundamentalVectorField_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) (z :
   rw [map_smul, fundamentalVectorField_circlePeriodOneGenerator, ← Complex.coe_smul, smul_smul]
   congr 1
   ring
+
+variable (k) in
+/-- The fundamental vector fields of the action of weight `k` vanish at the origin, a fixed point
+of the action. -/
+@[simp]
+theorem fundamentalVectorField_zero (ξ : GroupLieAlgebra (𝓡 1) Circle) :
+    fundamentalVectorField (I := 𝓡 1) (G := Circle) 𝓘(ℝ, PowerModel k) ξ (0 : PowerModel k) =
+      0 :=
+  fundamentalVectorField_eq_zero_of_forall_smul_eq (fun g ↦ smul_zero g) ξ
 
 /-! ### The moment map -/
 

@@ -42,6 +42,9 @@ of a principal bundle given by a local section.
   submersion.
 * `TauCeti.ManifoldTotalSpace.projContMDiffMap_comp_homeomorph_mk`: a section is a right inverse
   of the projection.
+* `TauCeti.ManifoldTotalSpace.zeroSection`: the zero section of a vector bundle, as a map into
+  the charted total space, with `TauCeti.ManifoldTotalSpace.contMDiff_zeroSection` and
+  `TauCeti.ManifoldTotalSpace.projContMDiffMap_comp_zeroSection`: it is a `C^n` section.
 * `TauCeti.ManifoldTotalSpace.exists_contMDiffOn_section`: over a neighbourhood of every point of
   the base there is a `C^n` local section, the inverse of a trivialization at a constant fibre
   coordinate.
@@ -164,6 +167,43 @@ theorem exists_contMDiffOn_section [ContMDiffFiberBundle n F E IB IF] [Nonempty 
     exact e.proj_symm_apply' hy
 
 end AnyField
+
+/-! ### The zero section of a vector bundle -/
+
+section ZeroSection
+
+variable {B : Type*} (F : Type*) (E : B → Type*) [TopologicalSpace (TotalSpace F E)]
+
+/-- The zero section `b ↦ 0_b` of a bundle whose fibres have a zero, as a map into the charted
+total space. -/
+def zeroSection [∀ b, Zero (E b)] (b : B) : ManifoldTotalSpace F E :=
+  homeomorph F E (Bundle.zeroSection F E b)
+
+theorem zeroSection_def [∀ b, Zero (E b)] (b : B) :
+    zeroSection F E b = homeomorph F E (Bundle.zeroSection F E b) :=
+  (rfl)
+
+variable {n : ℕ∞ω} {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*} [TopologicalSpace HB]
+  {IB : ModelWithCorners 𝕜 EB HB} [TopologicalSpace B] [ChartedSpace HB B]
+  [∀ b, TopologicalSpace (E b)] [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiberBundle F E]
+
+variable {F E} in
+/-- The zero section is a section: its composite with the projection is the identity. -/
+theorem projContMDiffMap_comp_zeroSection [∀ b, Zero (E b)] :
+    projContMDiffMap n F E IB 𝓘(𝕜, F) ∘ zeroSection F E = id :=
+  funext fun b ↦ by simp [zeroSection_def]
+
+variable (𝕜 IB) in
+/-- The zero section of a `C^n` vector bundle is `C^n` as a map into the charted total space. -/
+theorem contMDiff_zeroSection [∀ b, AddCommMonoid (E b)] [∀ b, Module 𝕜 (E b)]
+    [VectorBundle 𝕜 F E] [ContMDiffVectorBundle n F E IB] :
+    ContMDiff IB (IB.prod 𝓘(𝕜, F)) n (zeroSection F E) := by
+  rw [show zeroSection F E = homeomorph F E ∘ Bundle.zeroSection F E from
+    funext (zeroSection_def F E)]
+  exact (contMDiff_homeomorph n F E IB).comp (Bundle.contMDiff_zeroSection 𝕜 E)
+
+end ZeroSection
 
 /-! ### Forms semibasic for the projection -/
 
