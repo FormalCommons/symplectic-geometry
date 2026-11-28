@@ -25,12 +25,19 @@ space `E` in place of the Riemannian metric:
 `e p`. This is the form in which the local estimates of Cieliebak–Eliashberg's Proposition 9.23,
 in a Morse or a birth–death chart, use the gradient-like condition. Conversely, on a σ-compact
 Hausdorff manifold, such an inequality on a ball around `e p` makes `X` gradient-like for `f`
-near `p`.
+near `p`. So a function for which `X` is gradient-like may be changed on a closed set inside the
+image of a ball under `e.symm`, without losing the property, once the inequality holds there
+for the new function.
 
 ## Main results
 
 * `TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`: the inequality in a chart.
+* `TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂`: the inequalities of two
+  gradient-like pairs in one chart, on one ball and with one constant.
 * `TauCeti.isGradientLikeAt_of_mul_le_fderiv_comp_symm`: its converse.
+* `TauCeti.IsGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm`: a gradient-like function
+  changed on a closed set inside a chart, where the chart inequality holds for the new function,
+  keeps the field gradient-like.
 * `TauCeti.IsGradientLikeAt.exists_pos_eventually_mul_le`: on a normed space, the case of the
   identity chart, with the norm of the space near the point.
 
@@ -183,6 +190,32 @@ theorem IsGradientLikeAt.exists_mul_le_fderiv_comp_symm {f : M → ℝ}
   · rw [mvfderiv_apply_eq_mfderiv_apply]
     exact e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he₁ hzt v
 
+/-- **The gradient-like inequalities of two pairs in a chart.** Let `X` be gradient-like for `f`
+near `p` and `Y` gradient-like for `g` near `p`, and let `e` be a chart of the maximal atlas whose
+source contains `p`. Then one radius `r₀ > 0` and one constant `c > 0` serve both pairs: the ball
+of radius `r₀` around `e p` lies in the target of `e`, and at each `z` in it the inequality of
+`TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm` holds with the constant `c` both for
+`f ∘ e.symm` and the push-forward of `X`, and for `g ∘ e.symm` and the push-forward of `Y`. -/
+theorem IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂ {f g : M → ℝ}
+    {X Y : (x : M) → TangentSpace 𝓘(ℝ, E) x} {p : M} (hX : IsGradientLikeAt f X p)
+    (hY : IsGradientLikeAt g Y p) {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) (hp : p ∈ e.source) :
+    ∃ r₀ > 0, ∃ c > 0, ball (e p) r₀ ⊆ e.target ∧ ∀ z ∈ ball (e p) r₀,
+      c * (‖mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z))‖ ^ 2 +
+          ‖fderiv ℝ (f ∘ e.symm) z‖ ^ 2) ≤
+        fderiv ℝ (f ∘ e.symm) z (mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z))) ∧
+      c * (‖mvfderiv 𝓘(ℝ, E) e (e.symm z) (Y (e.symm z))‖ ^ 2 +
+          ‖fderiv ℝ (g ∘ e.symm) z‖ ^ 2) ≤
+        fderiv ℝ (g ∘ e.symm) z (mvfderiv 𝓘(ℝ, E) e (e.symm z) (Y (e.symm z))) := by
+  obtain ⟨r₁, hr₁, c₁, hc₁, ht, h₁⟩ := hX.exists_mul_le_fderiv_comp_symm he hp
+  obtain ⟨r₂, hr₂, c₂, hc₂, -, h₂⟩ := hY.exists_mul_le_fderiv_comp_symm he hp
+  have hs₁ : ball (e p) (min r₁ r₂) ⊆ ball (e p) r₁ := ball_subset_ball (min_le_left _ _)
+  have hs₂ : ball (e p) (min r₁ r₂) ⊆ ball (e p) r₂ := ball_subset_ball (min_le_right _ _)
+  -- Shrinking the constant keeps each inequality, whose left side is a nonnegative multiple.
+  refine ⟨min r₁ r₂, lt_min hr₁ hr₂, min c₁ c₂, lt_min hc₁ hc₂, hs₁.trans ht, fun z hz ↦
+    ⟨(mul_le_mul_of_nonneg_right (min_le_left _ _) (by positivity)).trans (h₁ z (hs₁ hz)),
+      (mul_le_mul_of_nonneg_right (min_le_right _ _) (by positivity)).trans (h₂ z (hs₂ hz))⟩⟩
+
 /-- **The gradient-like inequality in a chart gives the local condition.** On a σ-compact
 Hausdorff manifold, let `e` be a chart of the maximal atlas whose source contains `x`, and write
 `f̃ = f ∘ e.symm` and `X̃ z = de_{e.symm z} (X (e.symm z))`. If, for some `r > 0` and `c > 0`,
@@ -232,6 +265,35 @@ theorem isGradientLikeAt_of_mul_le_fderiv_comp_symm [T2Space M] [SigmaCompactSpa
   rw [← g.norm_sq, ← inner_mgradient]
   exact mul_le_inner_of_forall_mul_norm_le ha hc (fun v ↦ (hAg y hy v).1)
     (fun v ↦ (hAg y hy v).2) hD hy'
+
+/-- **Changing a gradient-like function inside a chart.** On a σ-compact Hausdorff manifold, let
+`X` be gradient-like for `f`, and let `e` be a chart of the maximal atlas whose target contains the
+ball `B(z₀, r)`. Let `g` agree with `f` off a closed set `K ⊆ e.symm '' B(z₀, r)`, and suppose that
+`c * (‖X̃ z‖ ^ 2 + ‖dg̃_z‖ ^ 2) ≤ dg̃_z (X̃ z)` for some `c > 0` and every `z` in that ball, where
+`g̃ = g ∘ e.symm` and `X̃ z = de_{e.symm z} (X (e.symm z))`. Then `X` is gradient-like for `g`. -/
+theorem IsGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm [T2Space M] [SigmaCompactSpace M]
+    {f g : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hX : IsGradientLike f X)
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) {z₀ : E}
+    {r c : ℝ} (hr : ball z₀ r ⊆ e.target) (hc : 0 < c) {K : Set M} (hK : IsClosed K)
+    (hKe : K ⊆ e.symm '' ball z₀ r) (hfg : EqOn g f Kᶜ)
+    (h : ∀ z ∈ ball z₀ r,
+      c * (‖mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z))‖ ^ 2 +
+          ‖fderiv ℝ (g ∘ e.symm) z‖ ^ 2) ≤
+        fderiv ℝ (g ∘ e.symm) z (mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z)))) :
+    IsGradientLike g X := by
+  refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
+  by_cases hx : x ∈ K
+  · -- Near a point of `K`, the chart inequality holds on a ball around `e x`.
+    obtain ⟨z, hz, rfl⟩ := hKe hx
+    have hzt := hr hz
+    rw [mem_ball] at hz
+    refine isGradientLikeAt_of_mul_le_fderiv_comp_symm he (e.map_target hzt)
+      (r := r - dist z z₀) (by linarith) hc fun y hy ↦ h y (ball_subset_ball' ?_ hy)
+    rw [e.right_inv hzt]
+    linarith
+  · -- Off `K`, `g` agrees with `f` near the point.
+    exact (hX.isGradientLikeAt x).congr_of_eventuallyEq
+      (Filter.eventuallyEq_of_mem (hK.isOpen_compl.mem_nhds hx) hfg)
 
 /-- **The gradient-like inequality on a normed space.** If `X` is gradient-like for `f` near `x`
 on a finite-dimensional real normed space `E`, then `c * (‖X y‖ ^ 2 + ‖df_y‖ ^ 2) ≤ df_y (X y)`

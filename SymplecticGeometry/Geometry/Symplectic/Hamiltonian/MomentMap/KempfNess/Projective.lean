@@ -13,9 +13,13 @@ import SymplecticGeometry.Geometry.Lie.Exponential.Units
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 import SymplecticGeometry.Geometry.Manifold.GroupAction.LogNorm
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Pseudoholomorphic
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stability
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import TauCeti.Analysis.Matrix.EuclideanLin
+import TauCeti.Geometry.Lie.Adjoint.InvariantForm
 import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Restrict
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.CompatibleMetric
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Unitary
 
 /-!
 # Complexified linear actions on complex projective space
@@ -85,13 +89,21 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
   `Matrix.re_inner_toEuclideanCLM_self_eq_zero_of_conjTranspose_eq_neg`), so only `Im ⟪w, B w⟫`
   is left, which `SymplecticGeometry.projectivizationMoment_mk_apply` reads as the moment of
   `[w]` along `C.im Z`.
+* `SymplecticGeometry.not_isSemistable_projectivization_mk`: for `G` compact, if `0` lies in the
+  closure of the `Gc`-orbit of `v ≠ 0` in `ℂⁿ⁺¹`, then `[v]` is not semistable. By
+  `SymplecticGeometry.isSemistable_iff_bddBelow_kempfNessFunction`, for the Fubini–Study form,
+  the metric of the compatible pair and an `Ad`-invariant inner product on the Lie algebra of `G`
+  (Tau Ceti's `TauCeti.Lie.exists_isSymm_posDef_continuousBilinearMap_adjoint_invariant`), it is
+  enough that the Kempf–Ness function is unbounded below, and by
+  `SymplecticGeometry.kempfNessFunction_projectivization_mk` its value at `g⁻¹` is
+  `(log ‖g • v‖² - log ‖v‖²) / 4`, which is as negative as we like for `g • v` near `0`.
 
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   §5.7.
 * [V. Georgoulas, J. W. Robbin, D. A. Salamon, *The moment-weight inequality and the
-  Hilbert–Mumford criterion*][GeorgoulasRobbinSalamon2021], Theorem 12.4.
+  Hilbert–Mumford criterion*][GeorgoulasRobbinSalamon2021], Theorem 8.5 and Theorem 12.4.
 * [A. Cannas da Silva, *Lectures on Symplectic Geometry*][CannasdaSilva2001Lectures], Section 27.1
   (the unitary action on complex projective space and its moment map).
 -/
@@ -403,6 +415,56 @@ theorem kempfNessFunction_projectivization_mk {C : LieComplexification I G IC Gc
       hre]
     field_simp
     ring
+
+open scoped _root_.Bundle in
+/-- **Points whose orbit closure in `ℂⁿ⁺¹` contains `0` are not semistable.** In the setting of
+`kempfNessFunction_projectivization_mk`, with `G` compact, let `v ≠ 0` be such that `0` lies in
+the closure of the orbit of `v` under `Gc` in `ℂⁿ⁺¹`. Then `[v]` is not semistable for the moment
+map `projectivizationMoment I φ`. -/
+theorem not_isSemistable_projectivization_mk [I.Boundaryless] [IC.Boundaryless] [CompactSpace G]
+    {C : LieComplexification I G IC Gc}
+    (h : IsComplexifiedAction C (ofComplexManifold (Fin (n + 1) → ℂ) (Fin (n + 1) → ℂ)))
+    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
+    (hφ : MDifferentiableAt I 𝓘(ℝ, 𝔨[Fin (n + 1)]) (⇑φ) 1)
+    (hsmul : ∀ (g : G) (v : Fin (n + 1) → ℂ), g • v = φ g • v)
+    {v : Fin (n + 1) → ℂ} (hv : v ≠ 0)
+    (h0 : (0 : Fin (n + 1) → ℂ) ∈ closure (MulAction.orbit Gc v)) :
+    ¬ IsSemistable C (projectivizationMoment I φ) (mk ℂ v hv) := by
+  have := h.contMDiffSMul
+  have : T2Space G := I.t2Space_of_lieGroup ∞
+  let := (compatible_fubiniStudyForm (n := n)).riemannianBundle
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, Fin n → ℂ) 1 (Fin n → ℂ)
+      (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ TangentSpace 𝓘(ℝ, Fin n → ℂ) x) :=
+    have := (compatible_fubiniStudyForm (n := n)).isContMDiffRiemannianBundle
+    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+  obtain ⟨b, hbs, hbp, hbG⟩ :=
+    Lie.exists_isSymm_posDef_continuousBilinearMap_adjoint_invariant (I := I) (G := G)
+  rw [isSemistable_iff_bddBelow_kempfNessFunction (isComplexifiedAction_projectivization h)
+    (isSymplectic_fubiniStudyForm n).isClosed (isSymplectic_fubiniStudyForm n).isNondegenerate
+    (fun g ↦ ?_) (isEquivariantMomentMap_neg_projectivizationMoment φ hφ hsmul)
+    compatible_fubiniStudyForm.inner_riemannianBundle (B := b.toBilinForm)
+    ⟨fun x y ↦ by simpa using hbs x y⟩ (fun x hx ↦ by simpa using hbp x hx)
+    (Representation.isInvariantForm_iff.2 fun g x y ↦ by
+      simpa only [ContinuousLinearMap.toBilinForm_apply, adjointRepresentation_apply] using
+        hbG g x y)]
+  · rintro ⟨c, hc⟩
+    -- Some `g • v` has `‖g • v‖² < exp (4 c + log ‖v‖²)`, so `Φ (g⁻¹) < c`.
+    have hU : IsOpen {w : Fin (n + 1) → ℂ |
+        ‖WithLp.toLp 2 w‖ ^ 2 < Real.exp (4 * c + Real.log (‖WithLp.toLp 2 v‖ ^ 2))} :=
+      isOpen_lt (by fun_prop) continuous_const
+    obtain ⟨_, hw, g, rfl⟩ := mem_closure_iff.1 h0 _ hU (by simpa using Real.exp_pos _)
+    have hpos : 0 < ‖WithLp.toLp 2 (g • v)‖ ^ 2 :=
+      pow_pos (norm_pos_iff.2 (by
+        rw [Ne, WithLp.toLp_eq_zero]; exact (smul_ne_zero_iff_ne g).2 hv)) 2
+    have hlt := Real.log_lt_log hpos hw
+    have hk := hc ⟨g⁻¹, rfl⟩
+    rw [Real.log_exp] at hlt
+    rw [kempfNessFunction_projectivization_mk h φ hφ hsmul hv, inv_inv] at hk
+    linarith
+  · exact mpullback_smul_fubiniStudyForm g
+      ⟨((φ g : GL (Fin (n + 1)) ℂ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ),
+        mem_unitarySubgroup_GL_iff_mem_unitaryGroup.1 (φ g).property⟩ fun w ↦ by
+        simp [hsmul, Subgroup.smul_def, Units.smul_def, Matrix.smul_eq_mulVec]
 
 end KempfNessFunction
 
