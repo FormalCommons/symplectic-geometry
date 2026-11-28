@@ -23,7 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.Pseudoholomorphic
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stability
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import TauCeti.Analysis.Matrix.EuclideanLin
-import TauCeti.Geometry.Lie.Adjoint.InvariantForm
+import SymplecticGeometry.Geometry.Lie.Adjoint.InvariantForm
 import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Restrict
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.CompatibleMetric
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Unitary
@@ -78,7 +78,8 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
   `GL(n + 1, ℂ)` at `dρ` (`ContMDiffMonoidMorphism.coe_map_mulInvariantExp`), the identity
   `dρ (C.cplx Z) = i • dρ Z` takes out the factor `i`, and `dρ (C.lieMap ξ) = X` by the chain
   rule (`SymplecticGeometry.mfderiv_coe_apply_lieMap`), since `φ` is smooth into the unitary
-  group (`TauCeti.Lie.contMDiff_unitarySubgroup_iff`), with derivative read as a matrix by
+  group (`SymplecticGeometry.contMDiff_unitarySubgroup_of_coe_eq`, by
+  `TauCeti.Lie.contMDiff_unitarySubgroup_iff`), with derivative read as a matrix by
   `TauCeti.Lie.mfderiv_coe_eq_matrixUnitaryLieAlgebraEquiv`.
 * `SymplecticGeometry.projectivizationMoment_mk_apply_eq_rayleighQuotient`: the same component is
   `-1/2` times the Rayleigh quotient at `v` of the Hermitian matrix `i • X`.
@@ -117,7 +118,7 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
   closure of the `Gc`-orbit of `v ≠ 0` in `ℂⁿ⁺¹`, then `[v]` is not semistable. By
   `SymplecticGeometry.isSemistable_iff_bddBelow_kempfNessFunction`, for the Fubini–Study form,
   the metric of the compatible pair and an `Ad`-invariant inner product on the Lie algebra of `G`
-  (Tau Ceti's `TauCeti.Lie.exists_isSymm_posDef_continuousBilinearMap_adjoint_invariant`), it is
+  (`TauCeti.Lie.exists_isSymm_posDef_isInvariantForm_adjointRepresentation`), it is
   enough that the Kempf–Ness function is unbounded below, and by
   `SymplecticGeometry.kempfNessFunction_projectivization_mk` its value at `g⁻¹` is
   `(log ‖g • v‖² - log ‖v‖²) / 4`, which is as negative as we like for `g • v` near `0`.
@@ -127,7 +128,8 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
   By the previous item `[v]` is not semistable, so
   `SymplecticGeometry.exists_momentWeight_pos_of_not_isSemistable` gives a period of positive
   moment weight, and `tendsto_smul_zero_of_momentWeight_pos` concludes. The differentiability
-  of `φ` and the action of `G` through `φ` follow from the hypotheses on `ρ`.
+  of `φ` (`SymplecticGeometry.contMDiff_unitarySubgroup_of_coe_eq`) and the action of `G` through
+  `φ` follow from the hypotheses on `ρ`.
 
 ## References
 
@@ -264,6 +266,18 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
   {Gc : Type*} [TopologicalSpace Gc] [ChartedSpace HC Gc] [Group Gc] [LieGroup IC ∞ Gc]
   [T2Space Gc] [BoundarylessManifold IC Gc]
 
+/-- **The restriction of a smooth representation to the compact form is smooth.** Let
+`ρ : Gc → GL(n + 1, ℂ)` be a smooth homomorphism whose restriction to `G` along `C.toHom` is
+`φ : G →* U(n + 1)`. Then `φ` is smooth into the unitary group. -/
+theorem contMDiff_unitarySubgroup_of_coe_eq (C : LieComplexification I G IC Gc)
+    (ρ : ContMDiffMonoidMorphism IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) ∞ Gc
+      (GL (Fin (n + 1)) ℂ))
+    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
+    (hφ : ∀ g, (φ g : GL (Fin (n + 1)) ℂ) = ρ (C.toHom g)) :
+    ContMDiff I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ∞ φ :=
+  contMDiff_unitarySubgroup_iff.2 <| (ρ.contMDiff_toFun.comp C.toHom.contMDiff_toFun).congr
+    fun g ↦ by simp [hφ]
+
 /-- **The derivative of a representation on the compact directions.** Let
 `ρ : Gc → GL(n + 1, ℂ)` be a smooth homomorphism whose restriction to `G` along `C.toHom` is
 `φ : G →* U(n + 1)`. For `ξ` in the Lie algebra of `G`, the derivative at `1` of
@@ -279,8 +293,7 @@ theorem mfderiv_coe_apply_lieMap (C : LieComplexification I G IC Gc)
       (matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ξ) :
         Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) := by
   have hφd : MDifferentiableAt I 𝓘(ℝ, 𝔨[Fin (n + 1)]) φ 1 :=
-    (contMDiff_unitarySubgroup_iff.2 <| (ρ.contMDiff_toFun.comp C.toHom.contMDiff_toFun).congr
-      fun g ↦ by simp [hφ]).mdifferentiableAt (by simp)
+    (contMDiff_unitarySubgroup_of_coe_eq C ρ φ hφ).mdifferentiableAt (by simp)
   have htoHom : MDifferentiableAt I IC C.toHom 1 :=
     C.toHom.contMDiff_toFun.mdifferentiableAt (by simp)
   have hcomp : (fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) ∘ C.toHom =
@@ -597,16 +610,12 @@ theorem not_isSemistable_projectivization_mk [I.Boundaryless] [IC.Boundaryless] 
       (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ TangentSpace 𝓘(ℝ, Fin n → ℂ) x) :=
     have := (compatible_fubiniStudyForm (n := n)).isContMDiffRiemannianBundle
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
-  obtain ⟨b, hbs, hbp, hbG⟩ :=
-    Lie.exists_isSymm_posDef_continuousBilinearMap_adjoint_invariant (I := I) (G := G)
+  obtain ⟨B, hBs, hBp, hBG⟩ :=
+    Lie.exists_isSymm_posDef_isInvariantForm_adjointRepresentation (I := I) (G := G)
   rw [isSemistable_iff_bddBelow_kempfNessFunction (isComplexifiedAction_projectivization h)
     (isSymplectic_fubiniStudyForm n).isClosed (isSymplectic_fubiniStudyForm n).isNondegenerate
     (fun g ↦ ?_) (isEquivariantMomentMap_neg_projectivizationMoment φ hφ hsmul)
-    compatible_fubiniStudyForm.inner_riemannianBundle (B := b.toBilinForm)
-    ⟨fun x y ↦ by simpa using hbs x y⟩ (fun x hx ↦ by simpa using hbp x hx)
-    (Representation.isInvariantForm_iff.2 fun g x y ↦ by
-      simpa only [ContinuousLinearMap.toBilinForm_apply, adjointRepresentation_apply] using
-        hbG g x y)]
+    compatible_fubiniStudyForm.inner_riemannianBundle hBs hBp hBG]
   · rintro ⟨c, hc⟩
     -- Some `g • v` has `‖g • v‖² < exp (4 c + log ‖v‖²)`, so `Φ (g⁻¹) < c`.
     have hU : IsOpen {w : Fin (n + 1) → ℂ |
@@ -658,8 +667,7 @@ theorem exists_mem_nonzeroPeriods_tendsto_smul_zero [I.Boundaryless] [IC.Boundar
         atTop (𝓝 0) := by
   have := h.contMDiffSMul
   have hφd : MDifferentiableAt I 𝓘(ℝ, 𝔨[Fin (n + 1)]) φ 1 :=
-    (contMDiff_unitarySubgroup_iff.2 <| (ρ.contMDiff_toFun.comp C.toHom.contMDiff_toFun).congr
-      fun g ↦ by simp [hφ]).mdifferentiableAt (by simp)
+    (contMDiff_unitarySubgroup_of_coe_eq C ρ φ hφ).mdifferentiableAt (by simp)
   have hsmulG (g : G) (w : Fin (n + 1) → ℂ) : g • w = φ g • w := by
     rw [← h.toHom_smul, hsmul, ← hφ, Subgroup.smul_def, Units.smul_def, Matrix.smul_eq_mulVec]
   let := (compatible_fubiniStudyForm (n := n)).riemannianBundle
@@ -667,16 +675,12 @@ theorem exists_mem_nonzeroPeriods_tendsto_smul_zero [I.Boundaryless] [IC.Boundar
       (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ TangentSpace 𝓘(ℝ, Fin n → ℂ) x) :=
     have := (compatible_fubiniStudyForm (n := n)).isContMDiffRiemannianBundle
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
-  obtain ⟨b, hbs, hbp, hbG⟩ :=
-    Lie.exists_isSymm_posDef_continuousBilinearMap_adjoint_invariant (I := I) (G := G)
+  obtain ⟨B, hBs, hBp, hBG⟩ :=
+    Lie.exists_isSymm_posDef_isInvariantForm_adjointRepresentation (I := I) (G := G)
   obtain ⟨l, hl, hpos⟩ := exists_momentWeight_pos_of_not_isSemistable
     (isComplexifiedAction_projectivization h)
     (isEquivariantMomentMap_neg_projectivizationMoment φ hφd hsmulG)
-    compatible_fubiniStudyForm.inner_riemannianBundle (B := b.toBilinForm)
-    ⟨fun x y ↦ by simpa using hbs x y⟩ (fun x hx ↦ by simpa using hbp x hx)
-    (Representation.isInvariantForm_iff.2 fun g x y ↦ by
-      simpa only [ContinuousLinearMap.toBilinForm_apply, adjointRepresentation_apply] using
-        hbG g x y)
+    compatible_fubiniStudyForm.inner_riemannianBundle hBs hBp hBG
     (not_isSemistable_projectivization_mk h φ hφd hsmulG hv h0)
   exact ⟨l, hl, (tendsto_smul_zero_of_momentWeight_pos C ρ φ hφ hρ hsmul l hv hpos).2⟩
 

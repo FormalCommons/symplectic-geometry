@@ -54,6 +54,10 @@ results that need it take.
 * `SymplecticGeometry.IsWeinsteinStructure.comp`: `(ω, X, h ∘ f)` is a Weinstein structure for a
   smooth `h` with `h' > 0` on the values of `f`, as long as `h ∘ f` stays proper and bounded
   below.
+* `SymplecticGeometry.IsWeinsteinStructure.of_eqOn_compl`: `(ω, X, g)` is a Weinstein structure
+  for a smooth `g` that equals `f` off a compact set, for which `X` is gradient-like, and whose
+  critical points in that set are nondegenerate or birth–death; properness off the compact set is
+  `IsProperMap.congr_cocompact`.
 * `SymplecticGeometry.IsWeinsteinStructure.pullback`: a diffeomorphism `Φ : M' → M` pulls a
   Weinstein structure `(ω, X, f)` back to `(Φ^* ω, Φ^* X, f ∘ Φ)`.
 * `SymplecticGeometry.isWeinsteinStructure_constSmooth_norm_sq`: a linear symplectic form on a real
@@ -212,6 +216,36 @@ theorem comp (hW : IsWeinsteinStructure ω X f) {h : ℝ → ℝ} (hh : ContDiff
   isGeneralizedMorse := hW.isGeneralizedMorse.comp hh hpos
   isGradientLike := hW.isGradientLike.comp (hW.isGeneralizedMorse.contMDiff.mdifferentiable
     (by simp)) (hh.of_le (by simp)) hpos
+
+/-- **Changing the function of a Weinstein structure on a compact set.** Let `(ω, X, f)` be a
+Weinstein structure on a Hausdorff manifold, and let `g` be a smooth function, equal to `f` off a
+compact set `K`, for which `X` is gradient-like, and whose critical points in `K` are
+nondegenerate or centres of birth–death charts. Then `(ω, X, g)` is a Weinstein structure. -/
+theorem of_eqOn_compl [T2Space M] (hW : IsWeinsteinStructure ω X f) {g : M → ℝ} {K : Set M}
+    (hK : IsCompact K) (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) g) (hgX : IsGradientLike g X)
+    (hfg : EqOn g f Kᶜ)
+    (hcrit : ∀ x ∈ K, x ∈ criticalPoints 𝓘(ℝ, E) g →
+      IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) g x ∨ Nonempty (BirthDeathChart E g x)) :
+    IsWeinsteinStructure ω X g := by
+  refine ⟨hW.isSymplectic, hW.contMDiff_field, hW.isLiouvilleVectorField,
+    hW.isCompleteVectorField, ?_, ?_, isGeneralizedMorse_iff.2 ⟨hg, fun x hx ↦ ?_⟩, hgX⟩
+  · exact hW.isProperMap.congr_cocompact hg.continuous
+      (Filter.eventuallyEq_of_mem hK.compl_mem_cocompact hfg)
+  · -- `g` is bounded below on `K` by continuity, and off `K` as `f` is.
+    refine ((hK.bddBelow_image hg.continuous.continuousOn).union hW.bddBelow).mono ?_
+    rintro _ ⟨x, rfl⟩
+    by_cases hxK : x ∈ K
+    · exact .inl ⟨x, hxK, rfl⟩
+    · exact .inr ⟨x, (hfg hxK).symm⟩
+  · by_cases hxK : x ∈ K
+    · exact hcrit x hxK hx
+    · -- Off the closed set `K`, the function `g` agrees with `f` near `x`.
+      have hgf : g =ᶠ[nhds x] f :=
+        Filter.eventuallyEq_of_mem (hK.isClosed.isOpen_compl.mem_nhds hxK) hfg
+      rcases hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty
+        (hgf.mem_criticalPoints_iff.1 hx) with hnd | hφ
+      · exact .inl (hnd.congr_of_eventuallyEq hgf.symm)
+      · exact .inr (hφ.some.nonempty_of_eventuallyEq hgf.symm)
 
 /-- **Weinstein structures pull back along diffeomorphisms.** If `(ω, X, f)` is a Weinstein
 structure on `M` and `Φ : M' → M` is a diffeomorphism, then the pulled-back form `Φ^* ω`, the
