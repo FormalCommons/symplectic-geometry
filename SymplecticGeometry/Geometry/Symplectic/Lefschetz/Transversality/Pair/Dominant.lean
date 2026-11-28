@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Linearization
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import TauCeti.Geometry.Manifold.VectorBundle.Prod
 
 /-!
@@ -26,9 +25,8 @@ This is the domination hypothesis under which the zeros of a section of a comple
 are isolated and positive.
 
 At a zero `x` the linearization of `s k` is the pair of the covariant derivatives
-`powerConnection α k sⁱ_k x` (`CovariantDerivative.apply_eq_sectionLinearization` for each
-component, and `TauCeti.sectionLinearization_prod`). Its complex-linear part is the
-`(1,0)`-part `SymplecticGeometry.pairOneZeroPart J α k (s k) x`
+`powerConnection α k sⁱ_k x` (`CovariantDerivative.sectionLinearization_prod_eq`). Its
+complex-linear part is the `(1,0)`-part `SymplecticGeometry.pairOneZeroPart J α k (s k) x`
 (`SymplecticGeometry.pairOneZeroPart_eq_complexLinearPart_sectionLinearization`), and its
 complex-antilinear part is the pair of the `(0,1)`-parts of the components
 (`SymplecticGeometry.complexAntilinearPart_sectionLinearization_pair`). At a zero the norm of
@@ -67,25 +65,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k : ℕ}
   {s : Π y, PowerBundle P k y × PowerBundle P k y} {x : M}
-
-/-- At a zero `x` of a pair `s` whose components are differentiable at `x`, the linearization of
-`s` as a section of `PowerBundle P k ×ᵇ PowerBundle P k` is the pair of the covariant derivatives
-`powerConnection α k` of its components. -/
-theorem sectionLinearization_pair_eq_prod
-    (h₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).1) x)
-    (h₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).2) x) (hx : s x = 0) :
-    sectionLinearization (F := PowerModel k × PowerModel k)
-        (E := PowerBundle P k ×ᵇ PowerBundle P k) I id s x =
-      (powerConnection α k (fun y ↦ (s y).1) x).prod
-        (powerConnection α k (fun y ↦ (s y).2) x) := by
-  rw [sectionLinearization_prod (b := id) ((mdifferentiableAt_section _ _).1 h₁)
-      ((mdifferentiableAt_section _ _).1 h₂),
-    (powerConnection α k).apply_eq_sectionLinearization h₁ (by rw [hx, Prod.fst_zero]),
-    (powerConnection α k).apply_eq_sectionLinearization h₂ (by rw [hx, Prod.snd_zero])]
-
-variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
 /-- At a zero `x` of a pair `s` whose components are differentiable at `x`, the `(1,0)`-part
 `SymplecticGeometry.pairOneZeroPart J α k s x` is the complex-linear part of the linearization of
@@ -101,7 +81,7 @@ theorem pairOneZeroPart_eq_complexLinearPart_sectionLinearization
           PowerBundle P k x × PowerBundle P k x →L[ℝ] PowerBundle P k x × PowerBundle P k x)
         (sectionLinearization (F := PowerModel k × PowerModel k)
           (E := PowerBundle P k ×ᵇ PowerBundle P k) I id s x) := by
-  rw [sectionLinearization_pair_eq_prod (α := α) h₁ h₂ hx,
+  rw [(powerConnection α k).sectionLinearization_prod_eq (powerConnection α k) h₁ h₂ hx,
     ← J.oneZeroPart_eq_complexLinearPartContinuousLinearMap
       (W := fun y ↦ PowerBundle P k y × PowerBundle P k y), J.oneZeroPart_prod,
     pairOneZeroPart_def]
@@ -122,7 +102,7 @@ theorem complexAntilinearPart_sectionLinearization_pair
           (E := PowerBundle P k ×ᵇ PowerBundle P k) I id s x) =
       (J.zeroOnePart (powerConnection α k (fun y ↦ (s y).1) x)).prod
         (J.zeroOnePart (powerConnection α k (fun y ↦ (s y).2) x)) := by
-  rw [sectionLinearization_pair_eq_prod (α := α) h₁ h₂ hx,
+  rw [(powerConnection α k).sectionLinearization_prod_eq (powerConnection α k) h₁ h₂ hx,
     ← J.zeroOnePart_eq_complexAntilinearPartContinuousLinearMap
       (W := fun y ↦ PowerBundle P k y × PowerBundle P k y), J.zeroOnePart_prod]
 
