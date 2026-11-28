@@ -1243,7 +1243,7 @@ it into issues; the overview fixes its folders and its dependencies.
   finite dimensions is recovered from its bilinear form; the skew part of a
   continuous bilinear map; carrying a form along an equivalence; the adjoint
   `ContinuousLinearMap.bilinAdjoint` of a map for two forms) and
-  `LinearAlgebra/SesquilinearForm.lean` (an alternating form minus its
+  `LinearAlgebra/SesquilinearForm/Basic.lean` (an alternating form minus its
   transpose is twice the form),
   `Geometry/Symplectic/Darboux/EuclideanBasis.lean` (the coordinates of a
   basis adapted to $J$ are complex linear),
@@ -3031,12 +3031,15 @@ Shared with `atlas/symplectic-fibrations.md`, whose parts extend it.
   action, free on the band, with $H$ of image $[a,b]$ there, is of this
   form; the band is a manifold with boundary $H^{-1}(a)\cup H^{-1}(b)$);
   `Geometry/Symplectic/Moser/Equivariant.lean` (a Moser isotopy built from
-  invariant primitives of a family of invariant forms is equivariant);
+  invariant primitives of a family of invariant forms is equivariant, and
+  the equivariant relative Moser theorem, which makes its primitive
+  invariant by averaging it over the group);
   and `Geometry/Manifold/FiberBundle/Principal/RealChernClass.lean` (the real
   first Chern class $-(2\pi)^{-1}[F_\alpha]$ of a circle bundle). The
   principal bundle of a free action of a compact Lie group over the quotient
   manifold is Tau Ceti's (`FiberBundle/Principal/Quotient.lean`).
-- **Builds on:** *Lie group actions* (only `Circle.lean`); the merged circle
+- **Builds on:** *Lie group actions* (only `Circle.lean` and
+  `InvariantPrimitive.lean`); the merged circle
   connection forms of *First Chern number*
   (`Geometry/Manifold/FiberBundle/Principal/CircleConnection.lean`,
   `SymplecticGeometry.IsCircleConnectionForm` with its curvature, which is
@@ -4055,7 +4058,7 @@ behind.
 | 1 | *Energy of pseudoholomorphic curves* | *Almost complex manifolds* (only `Metric.lean`) |
 | 1 | *Hodge theory* | *Nijenhuis tensor* (only `Integrable.lean`), *Almost complex manifolds* (only `Metric.lean`), each for one issue of its design file; the Hodge theorem for the Laplacian can start at once |
 | 1 | *Hamiltonian circle actions* | *Lie group actions* (only `Circle.lean`), *Moment maps* (only `MomentMap/WeaklyHamiltonian.lean`); the nondegeneracy of the pairing can start at once |
-| 1 | *Minimal coupling* | *Lie group actions* (only `Circle.lean`); merged files of *First Chern number* and *Smooth families* |
+| 1 | *Minimal coupling* | *Lie group actions* (only `Circle.lean` and `InvariantPrimitive.lean`); merged files of *First Chern number* and *Smooth families* |
 | 1 | *Equivariant localization* | *Lie group actions* (only `Circle.lean`), *Equivariant normal forms* (only `WeightModel/NormalForm.lean`); the Cartan complex can start at once |
 | 1 | *Diffeomorphisms of the 2-sphere* | *Cauchy–Riemann operators on the sphere*; `ComplexStructure.lean` and `Mobius.lean` can start at once |
 | 1 | *Symplectic fibrations* | *Parallel transport* (only for `Connection.lean` and `SymplecticFibres.lean`; `Basic.lean` and `LocalForm.lean` can start at once) |
