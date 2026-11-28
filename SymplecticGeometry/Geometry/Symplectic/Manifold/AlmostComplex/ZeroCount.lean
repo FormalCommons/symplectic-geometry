@@ -17,8 +17,7 @@ public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.TransverseZeroCount
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Dominant
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
-import TauCeti.Topology.VectorBundle.Trivialization
+import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Geometry.Symplectic.Orientation
 
 /-!
@@ -43,14 +42,6 @@ Then:
   fundamental class of the symplectic orientation, is the number of zeros of `s`
   (`TauCeti.SmoothTwoForm.Tames.evalFundamentalClass_complexEulerClass_eq_ncard`).
 
-For finiteness, the file shows that a zero at which the linearization is invertible is
-isolated, on any manifold with a boundaryless model
-(`TauCeti.eventually_ne_zero_of_coe_eq_sectionLinearization`), so that a section with only such
-zeros has finitely many on a compact manifold
-(`TauCeti.finite_setOf_eq_zero_of_coe_eq_sectionLinearization`). Tau Ceti's
-`TauCeti.finite_sectionZero_of_contMDiff` proves finiteness for manifolds charted on
-`𝓘(𝕜, X)`.
-
 ## Proof
 
 At a zero, `TauCeti.AlmostComplexStructure.exists_orientation_map_eq_of_comp_eq_id` (from
@@ -62,11 +53,8 @@ the complex orientation of the fibre (`TauCeti.AlmostComplexStructure.orientatio
 and `TauCeti.VectorBundleOrientation.complex_apply`). The count is then
 `TauCeti.VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_sign_of_boundaryless`
 (`Geometry/Manifold/VectorBundle/Section/TransverseZeroCount.lean`), every term being `1`.
-
-An isolated zero is found in the extended chart at `z`, where the fibre coordinate of `s` has
-the linearization read in the trivialization as derivative
-(`TauCeti.hasFDerivAt_comp_extChartAt_symm_sectionLinearization`); an invertible derivative
-keeps a function away from its value near the point (Mathlib's `HasFDerivAt.eventually_ne`).
+Finiteness comes from the invertibility of the linearization at each zero
+(`TauCeti.finite_setOf_eq_zero_of_coe_eq_sectionLinearization`).
 
 ## References
 
@@ -81,72 +69,6 @@ open Bundle Filter Module Set Topology
 open scoped Manifold ContDiff VectorBundle.ComplexToReal
 
 namespace TauCeti
-
-section Isolated
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace H M]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {V : M → Type*}
-  [TopologicalSpace (TotalSpace F V)] [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)]
-  [∀ x, TopologicalSpace (V x)] [FiberBundle F V] [VectorBundle ℝ F V] {s : ∀ x, V x}
-
-/-- **Zeros with invertible linearization are isolated.** On a manifold with a boundaryless
-model `I`, let `z` be a zero of a section `s` that is differentiable at `z`, with linearization at
-`z` equal to a linear isomorphism `D : T_z M ≃ V_z`. Then `s` has no other zero near `z`. -/
-theorem eventually_ne_zero_of_coe_eq_sectionLinearization {z : M} (hz : s z = 0)
-    (hsd : MDifferentiableAt I (I.prod 𝓘(ℝ, F)) (fun x ↦ TotalSpace.mk' F x (s x)) z)
-    (D : TangentSpace I z ≃L[ℝ] V z)
-    (hD : (D : TangentSpace I z →L[ℝ] V z) = sectionLinearization (F := F) I id s z) :
-    ∀ᶠ y in 𝓝[≠] z, s y ≠ 0 := by
-  set e := trivializationAt F V z
-  have hze : z ∈ e.baseSet := mem_baseSet_trivializationAt F V z
-  have hg : MDifferentiableAt I 𝓘(ℝ, F) (fun y ↦ (e ⟨y, s y⟩).2) z :=
-    ((mdifferentiableAt_totalSpace I (fun x ↦ TotalSpace.mk' F x (s x))).1 hsd).2
-  -- In the extended chart at `z`, the fibre coordinate of `s` has the invertible derivative
-  -- `Λ = e_z ∘ D`, so it does not vanish near `extChartAt I z z` except there.
-  let Λ : E ≃L[ℝ] F := D.trans (e.continuousLinearEquivAt ℝ z hze)
-  have hA := (hasFDerivAt_comp_extChartAt_symm_sectionLinearization (I := I) (b := id)
-    continuousAt_id hze hg hz).congr_fderiv (g' := (Λ : E →L[ℝ] F))
-    (ContinuousLinearMap.ext fun v ↦ by
-      rw [← hD]
-      exact (congrFun (e.coe_continuousLinearEquivAt_eq hze) (D v)).symm)
-  have h1 := hA.eventually_ne (c := 0) ⟨_, Λ.antilipschitzWith⟩
-  -- The extended chart maps a punctured neighbourhood of `z` into one of its image.
-  have htend : Tendsto (extChartAt I z) (𝓝[≠] z) (𝓝[≠] (extChartAt I z z)) := by
-    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-      ((continuousAt_extChartAt z).mono_left nhdsWithin_le_nhds) ?_
-    filter_upwards [nhdsWithin_le_nhds (extChartAt_source_mem_nhds (I := I) z),
-      self_mem_nhdsWithin] with y hy hyz
-    exact fun h ↦ hyz ((extChartAt I z).injOn hy (mem_extChartAt_source z) h)
-  filter_upwards [htend.eventually h1,
-    nhdsWithin_le_nhds (extChartAt_source_mem_nhds (I := I) z),
-    nhdsWithin_le_nhds ((e.open_baseSet.mem_nhds hze))] with y hy hys hye hsy
-  refine hy ?_
-  -- The point is the base of a dependent pair; stating it lets `rw` move both occurrences.
-  change (e ⟨(extChartAt I z).symm (extChartAt I z y), s _⟩).2 = 0
-  rw [(extChartAt I z).left_inv hys]
-  by_contra h
-  exact (e.snd_apply_ne_zero_iff ℝ hye).1 h hsy
-
-/-- **A section whose zeros have invertible linearization has finitely many zeros**, on a
-compact manifold with a boundaryless model `I`: let `s` be a continuous section that is
-differentiable at each of its zeros, where its linearization is a linear isomorphism. Then the
-zero set of `s` is finite. -/
-theorem finite_setOf_eq_zero_of_coe_eq_sectionLinearization [CompactSpace M]
-    (hs : Continuous fun x ↦ TotalSpace.mk' F x (s x))
-    (hsd : ∀ z, s z = 0 →
-      MDifferentiableAt I (I.prod 𝓘(ℝ, F)) (fun x ↦ TotalSpace.mk' F x (s x)) z)
-    (hD : ∀ z, s z = 0 → ∃ D : TangentSpace I z ≃L[ℝ] V z,
-      (D : TangentSpace I z →L[ℝ] V z) = sectionLinearization (F := F) I id s z) :
-    {x | s x = 0}.Finite := by
-  have : IsDiscrete {x | s x = 0} := by
-    refine isDiscrete_iff_nhdsNE.2 fun z hz ↦ ?_
-    obtain ⟨D, hD⟩ := hD z hz
-    exact inf_principal_eq_bot.2
-      (eventually_ne_zero_of_coe_eq_sectionLinearization hz (hsd z hz) D hD)
-  exact (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := id) hs).isCompact.finite this
-
-end Isolated
 
 namespace SmoothTwoForm
 
@@ -188,9 +110,9 @@ theorem Tames.exists_orientation_map_eq_complex (hJ : σ.Tames J) (hE : finrank 
       J.toEndomorphism z := J.toContinuousLinearMap_almostComplexStructureAt z
   have hi : LinearMap.toContinuousLinearMap
       (AlmostComplexStructure.ofComplexModule (L z)).toLinearMap =
-      (Complex.smulIEquiv (L z) : L z →L[ℝ] L z) := by
-    ext v
-    simp [AlmostComplexStructure.ofComplexModule_apply]
+      (Complex.smulIEquiv (L z) : L z →L[ℝ] L z) :=
+    ContinuousLinearMap.coe_injective <| by
+      rw [LinearMap.coe_toContinuousLinearMap, Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
   obtain ⟨D, hD, ho⟩ := AlmostComplexStructure.exists_orientation_map_eq_of_comp_eq_id
     (J := J.almostComplexStructureAt z) (J' := AlmostComplexStructure.ofComplexModule (L z))
     (by rwa [hJz, hi]) (by rwa [hJz, hi]) hE hk'
@@ -221,7 +143,8 @@ theorem Tames.finite_setOf_eq_zero (hJ : σ.Tames J) (hE : finrank ℝ E = 2 * (
         ‖g‖ < 1) :
     {x | s x = 0}.Finite :=
   finite_setOf_eq_zero_of_coe_eq_sectionLinearization hs.continuous
-    (fun z _ ↦ (hs z).mdifferentiableAt one_ne_zero) fun z hz ↦ by
+    (fun z _ ↦ ((mdifferentiableAt_totalSpace I _).1
+      ((hs z).mdifferentiableAt one_ne_zero)).2) fun z hz ↦ by
       obtain ⟨g, hg, hgn⟩ := hdom z hz
       obtain ⟨D, hD, -⟩ := hJ.exists_orientation_map_eq_complex hE hG hg hgn
       exact ⟨D, hD⟩
