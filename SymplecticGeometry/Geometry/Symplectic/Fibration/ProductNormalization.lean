@@ -22,7 +22,7 @@ import TauCeti.Geometry.Symplectic.Manifold.Flat
 /-!
 # Normalizing a closed two-form on a product by its fibre integral
 
-Let `B` be a boundaryless manifold and `F` a compact, Hausdorff manifold of dimension `2 * k` with
+Let `B` be a manifold and `F` a compact, Hausdorff manifold of dimension `2 * k` with
 a nondegenerate two-form `σ`, oriented by `σᵏ`. Let `τ` be a two-form on `B × F` whose slices,
 its pull-backs along the inclusions `y ↦ (b, y)`, are all `σ`. The fibre integral
 `SymplecticGeometry.prodFiberIntegral` of `τ ^ (k + 1)`, a form of degree `2 + 2 * k` after the
@@ -46,8 +46,9 @@ connection needs to be chosen.
 So, for `F` nonempty, subtracting `c • pr₁^* β`, with `β` the fibre integral of `τ ^ (k + 1)` and
 `c = 1 / ((k + 1) * k! * V)`, makes the fibre integral of the `(k + 1)`-st wedge power vanish
 (`SymplecticGeometry.prodFiberIntegral_wedgePow_sub_smul_mpullback_fst_eq_zero`). When `τ` is
-closed, so is `β` (`SymplecticGeometry.isClosed_prodFiberIntegral`), and the new form is closed,
-has the slices `σ`, and has the horizontal spaces of `τ`
+closed and `B` and `F` are boundaryless, so is `β`
+(`SymplecticGeometry.isClosed_prodFiberIntegral`), and the new form is closed, has the slices
+`σ`, and has the horizontal spaces of `τ`
 (`TauCeti.SmoothTwoForm.horizontalDistribution_add_of_isSemibasic`); this is
 `SymplecticGeometry.isClosed_sub_smul_mpullback_fst_prodFiberIntegral`. It is the normalization
 of coupling forms of McDuff–Salamon [McDuffSalamon2017], equations (6.4.3)–(6.4.5), with the
@@ -122,7 +123,7 @@ theorem prodFiberIntegrand_wedgePow_apply (hk : finrank ℝ EF = 2 * k)
     ((k : ℝ) + 1) * s * (k.factorial * (σ.volumeForm k).val y v) =
       (k + 1) * k.factorial * t * (σ.volumeForm k).val y v) _ _ rfl
 
-variable [FiniteDimensional ℝ EB] [BoundarylessManifold IB B] [CompactSpace F] [T2Space F]
+variable [FiniteDimensional ℝ EB] [CompactSpace F] [T2Space F]
 
 /-- **Adding a pull-back from the base.** Let `σ` be nondegenerate on `F`, of dimension `2 * k`,
 and let all slices of the two-form `τ` on `B × F` along the fibres be `σ`. For a two-form `γ` on
@@ -227,14 +228,15 @@ theorem prodFiberIntegral_wedgePow_sub_smul_mpullback_fst_eq_zero [Nonempty F]
     prodFiberIntegral_wedgePow_add_mpullback_fst hσ hk hτ,
     smul_neg, smul_smul, mul_one_div_cancel hC, one_smul, add_neg_cancel]
 
-/-- **Normalizing a closed form on a product by its fibre integral.** Let `F` be nonempty, of
-dimension `2 * k`, with a nondegenerate two-form `σ` of symplectic volume `V`, and let `τ` be a
-closed two-form on `B × F` all of whose slices are `σ`. Then the fibre integral `β` of
-`τ ^ (k + 1)` is a closed two-form on `B`, and for `c = 1 / ((k + 1) * k! * V)` the form
-`τ' = τ - c • pr₁^* β` is closed, has the slices `σ`, has the same horizontal spaces as `τ` for
-the first projection, and the fibre integral of `τ' ^ (k + 1)` vanishes; the fibre integrals are
-read in degree `2 + 2 * k`. -/
-theorem isClosed_sub_smul_mpullback_fst_prodFiberIntegral [BoundarylessManifold IF F] [Nonempty F]
+/-- **Normalizing a closed form on a product by its fibre integral.** Let `B` be boundaryless and
+`F` boundaryless and nonempty, of dimension `2 * k`, with a nondegenerate two-form `σ` of
+symplectic volume `V`, and let `τ` be a closed two-form on `B × F` all of whose slices are `σ`.
+Then the fibre integral `β` of `τ ^ (k + 1)` is a closed two-form on `B`, and for
+`c = 1 / ((k + 1) * k! * V)` the form `τ' = τ - c • pr₁^* β` is closed, has the slices `σ`, has
+the same horizontal spaces as `τ` for the first projection, and the fibre integral of
+`τ' ^ (k + 1)` vanishes; the fibre integrals are read in degree `2 + 2 * k`. -/
+theorem isClosed_sub_smul_mpullback_fst_prodFiberIntegral [BoundarylessManifold IB B]
+    [BoundarylessManifold IF F] [Nonempty F]
     (hσ : σ.IsNondegenerate) (hk : finrank ℝ EF = 2 * k) {τ : SmoothTwoForm (IB.prod IF) (B × F)}
     (hτ : τ.IsClosed) (hτσ : ∀ b, mpullback IF (IB.prod IF) (Prod.mk b) τ.val = σ.val) :
     let β := prodFiberIntegral (hσ.volumeOrientation hk) (LinearEquiv.cast (R := ℝ)

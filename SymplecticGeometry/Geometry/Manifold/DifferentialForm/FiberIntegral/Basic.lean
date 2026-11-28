@@ -74,8 +74,8 @@ change of variables along these diffeomorphisms of `F`
 the integral over `F` of the integrand does not depend on the chart that reads it
 (`TauCeti.MapFiber.Atlas.integralTopForm_fiberIntegrand_trivAt`).
 
-For a smooth atlas whose coordinate changes preserve `o`, with `F` compact and Hausdorff and `B`
-boundaryless, the fibre integral `TauCeti.MapFiber.Atlas.fiberIntegral A hA ho` sends a smooth
+For a smooth atlas whose coordinate changes preserve `o`, with `F` compact and Hausdorff, the
+fibre integral `TauCeti.MapFiber.Atlas.fiberIntegral A hA ho` sends a smooth
 form `α` of degree `r + m` on `M` to the `r`-form on `B` whose value at `b` on `v` is the integral
 over `F` of `A.fiberIntegrand α b v`. On the base set `U` of a chart `e` of the atlas, the
 integrand over every point is read through `e` without changing its integral, so the restriction
@@ -580,7 +580,7 @@ theorem isSmoothForm_fiberIntegrand [IsManifold I 1 B] [IsManifold J 1 F] [IsMan
 section Operator
 
 variable [IsManifold I ∞ B] [IsManifold J ∞ F] [IsManifold IM 1 M] [FiniteDimensional ℝ E]
-  [FiniteDimensional ℝ E'] [CompactSpace F] [BoundarylessManifold I B] [T2Space F]
+  [FiniteDimensional ℝ E'] [CompactSpace F] [T2Space F]
 
 variable (o : Manifold.Orientation J F (Fin m))
 
@@ -648,7 +648,7 @@ private theorem isSmoothForm_fiberIntegralRoughForm (hA : A.IsContMDiff ∞ I J 
 variable {o} in
 /-- **The fibre integral of a fibration with an oriented atlas.** Let `A` be a smooth atlas of
 `proj : M → B` whose coordinate changes preserve the orientation `o` of the compact Hausdorff
-model fibre `F`, and let `B` be boundaryless. The linear map sending a smooth form `α` of degree
+model fibre `F`. The linear map sending a smooth form `α` of degree
 `r + m` on `M` to the smooth `r`-form on `B` whose value at `b` on `v₁, …, vᵣ` is the integral
 over `F` of the integrand `A.fiberIntegrand α b v`. -/
 def fiberIntegral (hA : A.IsContMDiff ∞ I J IM) {hn : (∞ : ℕ∞ω) ≠ 0}
