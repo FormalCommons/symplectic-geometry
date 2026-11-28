@@ -58,7 +58,10 @@ apply to `SymplecticGeometry.IsWeinsteinStructure.flow` after a rewrite with
 which the derivative of the flow, read in the chart at `p`, stays bounded for all large times
 pulls both forms back to zero. A map `γ` into the stable set of `p`, differentiable at `y`, has
 such a bound: the orbit of `γ y` enters the part of the stable set covered by the local disc at
-some time `T`, and by continuity so do the orbits of the points `γ z` with `z` near `y`; the left
+some time `T`, and by continuity so do the orbits of the points `γ z` with `z` near `y`
+(`IsWeinsteinStructure.LocalStableDisc.eventually_eventually_flow_mem_image_ball`,
+whose two steps are those of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.exists_eventually_mem_linearForwardTimes`); the left
 inverse of the disc then writes the time-`T` map composed with `γ` near `y` as the disc composed
 with a map differentiable at `y`, and the chain rule carries the bound of the disc over to `γ`.
 
@@ -115,6 +118,9 @@ with a map differentiable at `y`, and the chain rule carries the bound of the di
   stable subspace, with `.coe_Q_apply`.
 * `SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc.π`: the left inverse
   `Q ∘ c` of the disc, with `.π_ι`.
+* `IsWeinsteinStructure.LocalStableDisc.eventually_eventually_flow_mem_image_ball`: for all
+  large times `T`, the time-`T` flow maps a family in the stable set, continuous at `y`,
+  into the disc near `y`.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_localStableDisc`: a nondegenerate critical
   point `p` has a local stable disc over the stable subspace of the linearization at `p`.
 * `SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc.contMDiffOn_π`,
@@ -717,6 +723,19 @@ theorem exists_isOpen_stableSet_inter_subset_image_ball :
   rintro x ⟨hx, hxU, hxf⟩
   exact hcov ⟨⟨hx, interior_subset hxU⟩, hxf⟩
 
+/-- **Flowing a stable family into a local stable disc.** Let `γ : Y → M` be continuous at `y`,
+with `γ z` in the stable set of `p` for every `z` near `y`. Then for every large enough time `T`,
+the time-`T` flow maps `γ z`, for every `z` near `y`, into the image under `ι` of the ball of
+radius `ρ`. -/
+theorem eventually_eventually_flow_mem_image_ball {Y : Type*} [TopologicalSpace Y] {γ : Y → M}
+    {y : Y} (hγ : ContinuousAt γ y) (hs : ∀ᶠ z in 𝓝 y, γ z ∈ hW.flow.stableSet p) :
+    ∀ᶠ T in atTop, ∀ᶠ z in 𝓝 y, hW.flow T (γ z) ∈ D.ι '' ball 0 D.ρ := by
+  obtain ⟨O, hO, hpO, hOι⟩ := D.exists_isOpen_stableSet_inter_subset_image_ball
+  filter_upwards [(Flow.mem_stableSet.1 hs.self_of_nhds).eventually (hO.mem_nhds hpO)] with T hT
+  filter_upwards [hs, ((hW.flow.continuous continuous_const continuous_id).continuousAt.comp
+    hγ).preimage_mem_nhds (hO.mem_nhds hT)] with z hzs hz
+  exact hOι ⟨(Flow.apply_mem_stableSet_iff _ _).2 hzs, hz⟩
+
 /-- The corestriction `Q : E →L[ℝ] S` of the projection `P` of a local stable disc to its range,
 the stable subspace `S` of `A`. -/
 noncomputable def Q : E →L[ℝ] A.stableSubspace :=
@@ -1009,16 +1028,12 @@ theorem exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet {p : M}
       ‖mvfderiv I' (fun z ↦ extChartAt 𝓘(ℝ, E) p (hW.flow t (γ z))) y v‖ ≤ C := by
   set A : E →L[ℝ] E := sectionLinearization (F := E) 𝓘(ℝ, E) id X p with hA
   obtain ⟨D⟩ := hW.exists_localStableDisc hp hA
-  obtain ⟨O, hO, hpO, hOι⟩ := D.exists_isOpen_stableSet_inter_subset_image_ball
   set e := extChartAt 𝓘(ℝ, E) p
-  -- The orbit of `γ y` enters, at some time `T`, the part of the stable set that the disc covers;
-  -- by continuity, so does the orbit of `γ z` for `z` near `y`.
-  obtain ⟨T, hT⟩ := ((Flow.mem_stableSet.1 (hs ⟨y, rfl⟩)).eventually (hO.mem_nhds hpO)).exists
+  -- At some time `T`, the orbits of the points `γ z` with `z` near `y` are on the disc.
+  obtain ⟨T, hnear⟩ := (D.eventually_eventually_flow_mem_image_ball hγ.continuousAt
+    (Eventually.of_forall fun z ↦ hs ⟨z, rfl⟩)).exists
   have hγT : MDifferentiableAt I' 𝓘(ℝ, E) (fun z ↦ hW.flow T (γ z)) y :=
     ((hW.contMDiff_flow_apply T).mdifferentiable (by simp)).mdifferentiableAt.comp y hγ
-  have hnear : ∀ᶠ z in 𝓝 y, hW.flow T (γ z) ∈ D.ι '' ball 0 D.ρ := by
-    filter_upwards [hγT.continuousAt.preimage_mem_nhds (hO.mem_nhds hT)] with z hz
-    exact hOι ⟨(Flow.apply_mem_stableSet_iff _ _).2 (hs ⟨z, rfl⟩), hz⟩
   have hιπ (z : N) (hz : hW.flow T (γ z) ∈ D.ι '' ball 0 D.ρ) :
       D.π (hW.flow T (γ z)) ∈ ball 0 D.ρ ∧ D.ι (D.π (hW.flow T (γ z))) = hW.flow T (γ z) := by
     obtain ⟨w, hw, hwz⟩ := hz
@@ -1107,30 +1122,28 @@ theorem mem_range_mfderiv_of_image_subset_stableSet {p : M}
     (hW.isGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex hp
       (hW.mdifferentiableAt_field p) rfl).trans hk.symm
   obtain ⟨D⟩ := hW.exists_localStableDisc hp hA
-  -- An open set `O` around `p` whose points in the stable set lie on the disc, which the orbit
-  -- of `γ y` enters at some time `T`.
-  obtain ⟨O, hO, hpO, hOι⟩ := D.exists_isOpen_stableSet_inter_subset_image_ball
+  -- At some time `T`, the orbits of the points `γ z` with `z` near `y`, and those of the points
+  -- of the orbit of `γ y` at times near `0`, are on the disc.
   have hy : γ y ∈ hW.flow.stableSet p := hs ⟨y, mem_of_mem_nhds hV, rfl⟩
-  obtain ⟨T, hT⟩ := ((Flow.mem_stableSet.1 hy).eventually (hO.mem_nhds hpO)).exists
+  obtain ⟨T, h1, h2⟩ := ((D.eventually_eventually_flow_mem_image_ball hγ.continuousAt
+    (Filter.mem_of_superset hV fun z hz ↦ hs ⟨z, hz, rfl⟩)).and
+    (D.eventually_eventually_flow_mem_image_ball
+      (hW.flow.continuous_eval_const _).continuousAt
+      (Eventually.of_forall fun t ↦ (Flow.apply_mem_stableSet_iff _ t).2 hy))).exists
+  replace h2 : ∀ᶠ t in 𝓝 (0 : ℝ), hW.flow t (hW.flow T (γ y)) ∈ D.ι '' ball 0 D.ρ := by
+    filter_upwards [h2] with t ht
+    rwa [Flow.apply_comm] at ht
   set ψ := hW.flow T
   have hψ : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ, E) ψ :=
     (hW.contMDiff_flow_apply T).mdifferentiable (by simp)
   -- Near `y`, the map `ψ ∘ γ` goes through the disc.
-  have h1 : ∀ᶠ z in 𝓝 y, (ψ ∘ γ) z ∈ D.ι '' ball 0 D.ρ := by
-    filter_upwards [hV, (hψ.continuous.continuousAt.comp hγ.continuousAt).preimage_mem_nhds
-      (hO.mem_nhds hT)] with z hzV hz
-    exact hOι ⟨(Flow.apply_mem_stableSet_iff _ _).2 (hs ⟨z, hzV, rfl⟩), hz⟩
-  have hdh := D.mfderiv_apply_eq_mfderiv_ι_apply ((hψ _).comp y hγ) h1
+  have hdh := D.mfderiv_apply_eq_mfderiv_ι_apply (g := ψ ∘ γ) ((hψ _).comp y hγ) h1
   -- Near `0`, the orbit `c` of `ψ (γ y)` goes through the disc.
   set c : ℝ → M := fun t ↦ hW.flow t (ψ (γ y))
   have hc0 : c 0 = ψ (γ y) := Flow.map_zero_apply _ _
   have hcX : HasMFDerivAt 𝓘(ℝ, ℝ) 𝓘(ℝ, E) c 0
       ((1 : ℝ →L[ℝ] ℝ).smulRight (X (c 0))) :=
     hW.isMIntegralCurve_flow (ψ (γ y)) 0
-  have h2 : ∀ᶠ t in 𝓝 (0 : ℝ), c t ∈ D.ι '' ball 0 D.ρ := by
-    have hO0 : O ∈ 𝓝 (c 0) := by rw [hc0]; exact hO.mem_nhds hT
-    filter_upwards [hcX.continuousAt.preimage_mem_nhds hO0] with t ht
-    exact hOι ⟨(Flow.apply_mem_stableSet_iff _ _).2 ((Flow.apply_mem_stableSet_iff _ _).2 hy), ht⟩
   have hdc := D.mfderiv_apply_eq_mfderiv_ι_apply hcX.mdifferentiableAt h2
   rw [hc0] at hdc
   -- The differential of `π ∘ ψ ∘ γ` at `y` is injective, hence bijective by the dimensions.
