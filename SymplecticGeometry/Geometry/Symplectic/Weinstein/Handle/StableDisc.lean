@@ -782,42 +782,38 @@ theorem exists_forall_π_flow_mem_ball_and_ι_eq
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {ρ₁ : ℝ} (hρ₁ : 0 < ρ₁) :
     ∃ ρ₂ ∈ Ioc 0 (min D.ρ ρ₁), ∀ z ∈ ball (0 : A.stableSubspace) ρ₂, ∀ t, 0 ≤ t →
       D.π (hW.flow t (D.ι z)) ∈ ball 0 ρ₁ ∧ D.ι (D.π (hW.flow t (D.ι z))) = hW.flow t (D.ι z) := by
-  obtain ⟨U, hU, ε, hε, hcov⟩ := D.exists_stableSet_inter_subset_image_ball
+  obtain ⟨O, hO, hpO, hOι⟩ := D.exists_isOpen_stableSet_inter_subset_image_ball
   set e := extChartAt 𝓘(ℝ, E) p
-  -- A neighbourhood `V` of `p` lies in `U` and is mapped by `π` into the ball of radius `ρ₁`;
+  -- A neighbourhood `V` of `p` lies in `O` and is mapped by `π` into the ball of radius `ρ₁`;
   -- orbits that start near `p`, with `f` close to `f p`, stay in `V`.
-  have hV : U ∩ D.π ⁻¹' ball 0 ρ₁ ∈ 𝓝 p :=
-    inter_mem hU ((D.contMDiffOn_π.contMDiffAt ((centeredExtChartAt _ p).open_source.mem_nhds
-      (mem_centeredExtChartAt_source _ p))).continuousAt.preimage_mem_nhds
-      (by rw [D.π_self]; exact ball_mem_nhds _ hρ₁))
+  have hV : O ∩ D.π ⁻¹' ball 0 ρ₁ ∈ 𝓝 p :=
+    inter_mem (hO.mem_nhds hpO)
+      ((D.contMDiffOn_π.contMDiffAt ((centeredExtChartAt _ p).open_source.mem_nhds
+        (mem_centeredExtChartAt_source _ p))).continuousAt.preimage_mem_nhds
+        (by rw [D.π_self]; exact ball_mem_nhds _ hρ₁))
   obtain ⟨r₀, hr₀, -, hconf⟩ := hW.exists_forall_flow_mem_source_and_norm_centeredExtChartAt_le hp
   obtain ⟨r₁, hr₁, -, hr₁V⟩ := exists_chartBall_subset (I := 𝓘(ℝ, E)) hV
   obtain ⟨ε', hε', hc⟩ := hconf (min r₀ (r₁ / 2)) ⟨lt_min hr₀ (by positivity), min_le_left _ _⟩
   have hW₀ : (chartBall 𝓘(ℝ, E) p (min r₀ (r₁ / 2) / 2) : Set M) ∩
-      {x | f p - min ε ε' < f x} ∈ 𝓝 p :=
+      {x | f p - ε' < f x} ∈ 𝓝 p :=
     inter_mem (chartBall_mem_nhds _ p (by positivity))
       ((isOpen_lt continuous_const hW.isGeneralizedMorse.contMDiff.continuous).mem_nhds
-        (by simp [hε, hε']))
+        (by simp [hε']))
   obtain ⟨δ, hδ, hδW⟩ := Metric.mem_nhds_iff.1
     ((D.contMDiffAt_ι 0 (mem_ball_self D.ρ_pos)).continuousAt.preimage_mem_nhds
       (by rwa [D.ι_zero]))
   refine ⟨min δ (min D.ρ ρ₁), ⟨lt_min hδ (lt_min D.ρ_pos hρ₁), min_le_right _ _⟩,
     fun z hz t ht ↦ ?_⟩
   obtain ⟨hzc, hzf⟩ := hδW (ball_subset_ball (min_le_left _ _) hz)
-  have hzf : f p - min ε ε' < f (D.ι z) := hzf
   obtain ⟨hzs, hzb⟩ := (mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).1 hzc
   have hzst : D.ι z ∈ hW.flow.stableSet p :=
     D.image_ball_subset_stableSet
       ⟨z, ball_subset_ball ((min_le_right _ _).trans (min_le_left _ _)) hz, rfl⟩
-  obtain ⟨hts, htb⟩ := hc (D.ι z) hzst hzs hzb.le
-    ((sub_le_sub_left (min_le_right _ _) _).trans_lt hzf) t ht
-  have hfle : f (D.ι z) ≤ f (hW.flow t (D.ι z)) := by
-    simpa using hW.monotone_comp_flow (D.ι z) ht
-  have hxV : hW.flow t (D.ι z) ∈ U ∩ D.π ⁻¹' ball 0 ρ₁ :=
+  obtain ⟨hts, htb⟩ := hc (D.ι z) hzst hzs hzb.le hzf t ht
+  have hxV : hW.flow t (D.ι z) ∈ O ∩ D.π ⁻¹' ball 0 ρ₁ :=
     hr₁V ((mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).2 ⟨hts, by
       linarith [min_le_right r₀ (r₁ / 2)]⟩)
-  obtain ⟨w, hw, hwx⟩ := hcov ⟨⟨(Flow.apply_mem_stableSet_iff _ _).2 hzst, hxV.1⟩,
-    ((sub_le_sub_left (min_le_left _ _) _).trans_lt hzf).trans_le hfle⟩
+  obtain ⟨w, hw, hwx⟩ := hOι ⟨(Flow.apply_mem_stableSet_iff _ _).2 hzst, hxV.1⟩
   refine ⟨hxV.2, ?_⟩
   rw [← hwx, D.π_ι hw]
 
@@ -937,12 +933,32 @@ theorem exists_forall_flow_strictAntiOn
     rw [hd.deriv]
     exact hd0
 
+/-- The image under `ι` of the ball of radius `ρ` of a local stable disc of `p` lies in the
+source of the centred chart at `p`. -/
+theorem image_ball_subset_source :
+    D.ι '' ball 0 D.ρ ⊆ (centeredExtChartAt 𝓘(ℝ, E) p).source := by
+  rintro _ ⟨w, hw, rfl⟩
+  obtain ⟨C, hC⟩ := D.exists_forall_flow_mem_source_and_norm_fderiv_le w hw
+  rw [centeredExtChartAt_source_eq_extChartAt_source]
+  simpa using (hC 0 le_rfl).1
+
 end LocalStableDisc
 
 section Bounded
 
 variable {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
+
+variable {hW} in
+/-- Let `π` be the left inverse of a local stable disc `ι` of `p` with radius `ρ`, and
+`g : N → M` differentiable at `y`, with `g y` in the image under `ι` of the ball of radius `ρ`.
+Then `π ∘ g` is differentiable at `y`. -/
+theorem LocalStableDisc.mdifferentiableAt_π_comp {p : M} {A : E →L[ℝ] E}
+    (D : hW.LocalStableDisc p A) {g : N → M} {y : N} (hg : MDifferentiableAt I' 𝓘(ℝ, E) g y)
+    (hy : g y ∈ D.ι '' ball 0 D.ρ) :
+    MDifferentiableAt I' 𝓘(ℝ, A.stableSubspace) (D.π ∘ g) y :=
+  ((D.contMDiffOn_π.contMDiffAt ((centeredExtChartAt 𝓘(ℝ, E) p).open_source.mem_nhds
+    (D.image_ball_subset_source hy))).mdifferentiableAt (by simp)).comp y hg
 
 /-- **A forward derivative bound makes `ι_X ω` vanish.** Let `(ω, X, f)` be a Weinstein
 structure with flow `φ`, `e` the extended chart at `p`, and `γ : N → M` differentiable at `y`,
@@ -993,48 +1009,34 @@ theorem exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet {p : M}
       ‖mvfderiv I' (fun z ↦ extChartAt 𝓘(ℝ, E) p (hW.flow t (γ z))) y v‖ ≤ C := by
   set A : E →L[ℝ] E := sectionLinearization (F := E) 𝓘(ℝ, E) id X p with hA
   obtain ⟨D⟩ := hW.exists_localStableDisc hp hA
-  obtain ⟨U, hU, ε, hε, hcov⟩ := D.exists_stableSet_inter_subset_image_ball
+  obtain ⟨O, hO, hpO, hOι⟩ := D.exists_isOpen_stableSet_inter_subset_image_ball
   set e := extChartAt 𝓘(ℝ, E) p
-  set π := D.π
-  have hπ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, A.stableSubspace) (⊤ : ℕ∞) π e.source := by
-    simpa only [e, ← centeredExtChartAt_source_eq_extChartAt_source] using D.contMDiffOn_π
-  have hπι (z : A.stableSubspace) (hz : z ∈ ball 0 D.ρ) : π (D.ι z) = z := D.π_ι hz
-  clear_value π
-  have hfc : Continuous f := hW.isGeneralizedMorse.contMDiff.continuous
   -- The orbit of `γ y` enters, at some time `T`, the part of the stable set that the disc covers;
   -- by continuity, so does the orbit of `γ z` for `z` near `y`.
-  have hV : IsOpen (interior U ∩ {x | f p - ε < f x}) :=
-    isOpen_interior.inter (isOpen_lt continuous_const hfc)
-  obtain ⟨T, hT⟩ := ((Flow.mem_stableSet.1 (hs ⟨y, rfl⟩)).eventually
-    (hV.mem_nhds ⟨mem_interior_iff_mem_nhds.2 hU, by simpa using hε⟩)).exists
-  have hγc : ContinuousAt (fun z ↦ hW.flow T (γ z)) y :=
-    (hW.contMDiff_flow_apply T).continuous.continuousAt.comp hγ.continuousAt
+  obtain ⟨T, hT⟩ := ((Flow.mem_stableSet.1 (hs ⟨y, rfl⟩)).eventually (hO.mem_nhds hpO)).exists
+  have hγT : MDifferentiableAt I' 𝓘(ℝ, E) (fun z ↦ hW.flow T (γ z)) y :=
+    ((hW.contMDiff_flow_apply T).mdifferentiable (by simp)).mdifferentiableAt.comp y hγ
   have hnear : ∀ᶠ z in 𝓝 y, hW.flow T (γ z) ∈ D.ι '' ball 0 D.ρ := by
-    filter_upwards [hγc.preimage_mem_nhds (hV.mem_nhds hT)] with z hz
-    exact hcov ⟨⟨(Flow.apply_mem_stableSet_iff _ _).2 (hs ⟨z, rfl⟩), interior_subset hz.1⟩, hz.2⟩
+    filter_upwards [hγT.continuousAt.preimage_mem_nhds (hO.mem_nhds hT)] with z hz
+    exact hOι ⟨(Flow.apply_mem_stableSet_iff _ _).2 (hs ⟨z, rfl⟩), hz⟩
   have hιπ (z : N) (hz : hW.flow T (γ z) ∈ D.ι '' ball 0 D.ρ) :
-      π (hW.flow T (γ z)) ∈ ball 0 D.ρ ∧ D.ι (π (hW.flow T (γ z))) = hW.flow T (γ z) := by
+      D.π (hW.flow T (γ z)) ∈ ball 0 D.ρ ∧ D.ι (D.π (hW.flow T (γ z))) = hW.flow T (γ z) := by
     obtain ⟨w, hw, hwz⟩ := hz
-    rw [← hwz, hπι w hw]
+    rw [← hwz, D.π_ι hw]
     exact ⟨hw, rfl⟩
   -- Near `y`, `φ_T ∘ γ` is `ι ∘ h` with `h = π ∘ φ_T ∘ γ` differentiable at `y`.
-  obtain ⟨hy0, hy1⟩ := hιπ y hnear.self_of_nhds
-  obtain ⟨C, hC⟩ := D.exists_forall_flow_mem_source_and_norm_fderiv_le _ hy0
-  have hsrc : hW.flow T (γ y) ∈ e.source := by
-    simpa [hy1, e, extChartAt_source] using (hC 0 le_rfl).1
-  have hh : MDifferentiableAt I' 𝓘(ℝ, A.stableSubspace) (fun z ↦ π (hW.flow T (γ z))) y :=
-    ((hπ.contMDiffAt ((isOpen_extChartAt_source p).mem_nhds hsrc)).mdifferentiableAt
-      (by simp)).comp y
-      (((hW.contMDiff_flow_apply T).mdifferentiable (by simp)).mdifferentiableAt.comp y hγ)
-  refine ⟨C * ‖mvfderiv I' (fun z ↦ π (hW.flow T (γ z))) y v‖, ?_⟩
+  obtain ⟨C, hC⟩ :=
+    D.exists_forall_flow_mem_source_and_norm_fderiv_le _ (hιπ y hnear.self_of_nhds).1
+  have hh := D.mdifferentiableAt_π_comp hγT hnear.self_of_nhds
+  refine ⟨C * ‖mvfderiv I' (D.π ∘ fun z ↦ hW.flow T (γ z)) y v‖, ?_⟩
   filter_upwards [eventually_ge_atTop T] with t ht
   obtain ⟨-, hd, hn⟩ := hC (t - T) (sub_nonneg.2 ht)
   have heq : (fun z ↦ e (hW.flow t (γ z))) =ᶠ[𝓝 y]
-      (fun w ↦ e (hW.flow (t - T) (D.ι w))) ∘ fun z ↦ π (hW.flow T (γ z)) := by
+      (fun w ↦ e (hW.flow (t - T) (D.ι w))) ∘ D.π ∘ fun z ↦ hW.flow T (γ z) := by
     filter_upwards [hnear] with z hz
-    rw [Function.comp_apply, (hιπ z hz).2, ← Flow.map_add, sub_add_cancel]
+    rw [Function.comp_apply, Function.comp_apply, (hιπ z hz).2, ← Flow.map_add, sub_add_cancel]
   rw [heq.mvfderiv_eq,
-    mvfderiv_comp_apply_of_differentiableAt (M := N) (g := fun z ↦ π (hW.flow T (γ z))) hd hh v]
+    mvfderiv_comp_apply_of_differentiableAt (M := N) (g := D.π ∘ fun z ↦ hW.flow T (γ z)) hd hh v]
   exact ((fderiv ℝ _ _).le_opNorm _).trans (mul_le_mul_of_nonneg_right hn (norm_nonneg _))
 
 /-- **Stable sets are `ι_X ω`-isotropic.** Let `(ω, X, f)` be a Weinstein structure, `p` a
@@ -1077,14 +1079,8 @@ theorem LocalStableDisc.mfderiv_apply_eq_mfderiv_ι_apply {p : M} {A : E →L[�
     (h : ∀ᶠ z in 𝓝 y, g z ∈ D.ι '' ball 0 D.ρ) (v : TangentSpace I' y) :
     mfderiv I' 𝓘(ℝ, E) g y v = mfderiv 𝓘(ℝ, A.stableSubspace) 𝓘(ℝ, E) D.ι (D.π (g y))
       (mfderiv I' 𝓘(ℝ, A.stableSubspace) (D.π ∘ g) y v) := by
+  have hπg := D.mdifferentiableAt_π_comp hg h.self_of_nhds
   obtain ⟨w, hw, hwy⟩ := h.self_of_nhds
-  obtain ⟨C, hC⟩ := D.exists_forall_flow_mem_source_and_norm_fderiv_le w hw
-  have hsrc : g y ∈ (centeredExtChartAt 𝓘(ℝ, E) p).source := by
-    rw [centeredExtChartAt_source_eq_extChartAt_source, ← hwy]
-    simpa using (hC 0 le_rfl).1
-  have hπg : MDifferentiableAt I' 𝓘(ℝ, A.stableSubspace) (D.π ∘ g) y :=
-    ((D.contMDiffOn_π.contMDiffAt ((centeredExtChartAt 𝓘(ℝ, E) p).open_source.mem_nhds
-      hsrc)).mdifferentiableAt (by simp)).comp y hg
   have heq : g =ᶠ[𝓝 y] D.ι ∘ (D.π ∘ g) := by
     filter_upwards [h] with z ⟨u, hu, huz⟩
     rw [comp_apply, comp_apply, ← huz, D.π_ι hu]
