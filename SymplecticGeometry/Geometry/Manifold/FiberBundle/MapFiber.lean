@@ -110,6 +110,8 @@ which is smooth with onto derivative.
 * `TauCeti.ManifoldTotalSpace.isContMDiff_mapFiberAtlas` and
   `TauCeti.ManifoldTotalSpace.coordChange_mapFiberAtlas`: the atlas of a smooth fibre bundle is
   smooth, with the bundle's coordinate changes.
+* `TauCeti.MapFiber.Atlas.isContMDiff_productAtlas`: the product atlas of `Prod.fst : B × F → B`
+  is `C^n`.
 
 ## Implementation notes
 
@@ -797,6 +799,17 @@ theorem IsContMDiff.contMDiffAt_patchMap [IB.Boundaryless] [IsManifold IB n B]
   (hA.contMDiffOn_patchMap b' b₀).contMDiffAt
     ((((A.trivAt b').isOpen_patchSet b₀).prod
       isOpen_univ).mem_nhds ⟨hq, mem_univ _⟩)
+
+/-- The product atlas of `Prod.fst : B × F → B` is `C^n` for the product manifold structure on
+`B × F`: its charts and their inverses are the identity. -/
+theorem isContMDiff_productAtlas :
+    (productAtlas B F).IsContMDiff n IB IF (IB.prod IF) where
+  contMDiffOn_trivAt b := by
+    rw [coe_trivAt_productAtlas]
+    exact contMDiffOn_id
+  contMDiffOn_trivAt_symm b := by
+    rw [coe_trivAt_productAtlas_symm]
+    exact contMDiffOn_id
 
 end TauCeti.MapFiber.Atlas
 
