@@ -28,8 +28,8 @@ algebra `𝔤_x` under the differential of the inclusion `G_x → G`.
 ## Main definitions
 
 * `TauCeti.tangentRepresentationInCoordinates`: the derivative of `h • ·` at `x`, read in the
-  tangent coordinates of a base point `h₀ ∈ G`; it is defined for all `h ∈ G`, and on `G_x` it is
-  `d(h • ·)_x`.
+  tangent coordinates of a base point `h₀ ∈ G`; it is defined for all `h ∈ G`, and when `h₀` and
+  `h` lie in `G_x` it is `d(h • ·)_x`.
 
 ## Main results
 
@@ -80,8 +80,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [MulAction G M] [ContMDiffSMul I I' ∞ G M] {x : M}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-omit [TopologicalSpace G] in
-variable (I') in
+omit [TopologicalSpace G] [IsManifold I' ∞ M] in
+variable (I') [IsManifold I' 1 M] in
 /-- The derivative of `h • ·` at `x`, read in the tangent coordinates of the base point `h₀`:
 from the coordinates at `x` to those at `h₀ • x`. As a map of `h` it is smooth at `h₀`
 (`TauCeti.contMDiffAt_tangentRepresentationInCoordinates`), and when `h` and `h₀` both fix `x`
@@ -91,18 +91,18 @@ def tangentRepresentationInCoordinates (x : M) (h₀ h : G) : E' →L[ℝ] E' :=
   inTangentCoordinates I' I' (fun _ : G ↦ x) (fun k : G ↦ k • x)
     (fun k : G ↦ mfderiv I' I' (fun y : M ↦ k • y) x) h₀ h
 
-omit [TopologicalSpace G] in
-theorem tangentRepresentationInCoordinates_def (x : M) (h₀ h : G) :
+omit [TopologicalSpace G] [IsManifold I' ∞ M] in
+theorem tangentRepresentationInCoordinates_def [IsManifold I' 1 M] (x : M) (h₀ h : G) :
     tangentRepresentationInCoordinates I' x h₀ h =
       inTangentCoordinates I' I' (fun _ : G ↦ x) (fun k : G ↦ k • x)
         (fun k : G ↦ mfderiv I' I' (fun y : M ↦ k • y) x) h₀ h :=
   (rfl)
 
-omit [TopologicalSpace G] in
+omit [TopologicalSpace G] [IsManifold I' ∞ M] in
 /-- When `h₀` and `h` fix `x`, the tangent representation read in coordinates at `h₀` takes `h`
 to the derivative `d(h • ·)_x`: both base points are `x`, so the coordinate changes are the
 identity. -/
-theorem tangentRepresentationInCoordinates_of_mem_stabilizer {h₀ h : G}
+theorem tangentRepresentationInCoordinates_of_mem_stabilizer [IsManifold I' 1 M] {h₀ h : G}
     (hh₀ : h₀ ∈ stabilizer G x) (hh : h ∈ stabilizer G x) :
     tangentRepresentationInCoordinates I' x h₀ h = mfderiv I' I' (fun y : M ↦ h • y) x :=
   Manifold.inTangentCoordinates_eq_self_of_eq _ _ _ rfl
