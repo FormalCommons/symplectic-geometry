@@ -8,18 +8,15 @@ module
 public import TauCeti.Geometry.Lie.Adjoint.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.Invariant
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
-import SymplecticGeometry.Geometry.Manifold.GroupAction.BoundarylessModel
 import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Flat
-import SymplecticGeometry.Geometry.Manifold.ModelTransport.Boundaryless
-import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
 
 /-!
 # An invariant one-form dual to a fundamental vector field
 
-Let a compact commutative Lie group `G` act smoothly on a σ-compact Hausdorff boundaryless manifold
-`M`, and let `X` be the fundamental vector field of an element `ξ` of the Lie algebra of `G`. This
-file shows that some smooth one-form `β` on `M` is invariant under every `g • ·`, satisfies
-`β(X) ≥ 0`, and vanishes on `X` exactly at the zeros of `X`.
+Let a compact commutative Lie group `G` act smoothly on a σ-compact Hausdorff manifold `M`, and
+let `X` be the fundamental vector field of an element `ξ` of the Lie algebra of `G`. This file
+shows that some smooth one-form `β` on `M` is invariant under every `g • ·`, satisfies `β(X) ≥ 0`,
+and vanishes on `X` exactly at the zeros of `X`.
 
 The form is the flat `β = g(X, ·)` (`TauCeti.SmoothForm.flat`) for a Riemannian metric `g` that
 `G` preserves, which exists by Tau Ceti's `TauCeti.of_forall_riemannianBundle_inner_mfderiv`
@@ -30,16 +27,10 @@ fundamental vector field of `Ad_a ξ` at `a • x` (`TauCeti.mfderiv_smul_fundam
 and `Ad_a` is the identity because `G` is commutative
 (`TauCeti.Lie.adjointContinuousLinearMap_eq_id`).
 
-Tau Ceti's invariant metrics are stated for a boundaryless model `I`. For a boundaryless manifold
-whose model may have boundary, the form is built as above on the copy
-`TauCeti.BoundarylessModel I M` with charts in `E`, which carries the action
-(`SymplecticGeometry/Geometry/Manifold/GroupAction/BoundarylessModel.lean`), and pulled back
-along the identity diffeomorphism `TauCeti.BoundarylessModel.interiorDiffeomorph`. Since that map
-is equivariant, its differential carries the fundamental vector field of `ξ` on `M` to the one on
-the copy (`TauCeti.BoundarylessModel.mfderiv_interiorDiffeomorph_fundamentalVectorField`), and is
-injective.
+Tau Ceti's invariant metrics need no condition on the boundary, so neither does this form.
 
-For a smooth circle action and the period-one generator, the zeros of `X` are the fixed points
+For a smooth circle action on a boundaryless manifold and the period-one generator, the zeros of
+`X` are the fixed points
 (`SymplecticGeometry.mem_fixedPoints_circle_iff_fundamentalVectorField_eq_zero`), so `β(X)`
 vanishes exactly on the fixed points. This is the one-form away from the fixed points used in
 the localization argument of Berline–Getzler–Vergne.
@@ -83,9 +74,12 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
   [CompactSpace G] [T2Space G] [ChartedSpace H' G] [LieGroup J ∞ G] [MulAction G M]
   [ContMDiffSMul J I ∞ G M]
 
-/-- The case of a boundaryless model, where Tau Ceti gives an invariant metric directly. -/
-private theorem exists_invariant_smoothForm_apply_fundamentalVectorField_nonneg_of_boundaryless
-    [I.Boundaryless] (ξ : GroupLieAlgebra J G) :
+/-- For a smooth action of a compact commutative Lie group `G` on a σ-compact Hausdorff manifold
+`M` with a finite-dimensional model, and `ξ` in the Lie algebra of `G` with fundamental vector
+field `X`, there is a smooth one-form `β` on `M`, invariant under every `g • ·`, such that
+`β(X) ≥ 0` at every point, with equality exactly where `X` vanishes. -/
+theorem exists_invariant_smoothForm_apply_fundamentalVectorField_nonneg
+    (ξ : GroupLieAlgebra J G) :
     ∃ β : SmoothForm I M ℝ 1,
       (∀ g : G, SmoothForm.mpullback (g • ·)
         (ContMDiffSMul.contMDiff_const_smul (I := J) (I' := I) g) β = β) ∧
@@ -102,31 +96,6 @@ private theorem exists_invariant_smoothForm_apply_fundamentalVectorField_nonneg_
   refine ⟨SmoothForm.flat X hX, fun a ↦ SmoothForm.mpullback_flat _ (hg a) (hXa a), fun x ↦ ?_⟩
   rw [SmoothForm.flat_apply_self]
   exact ⟨sq_nonneg _, by simp⟩
-
-attribute [local instance] BoundarylessModel.interiorChartedSpace in
-/-- For a smooth action of a compact commutative Lie group `G` on a σ-compact Hausdorff
-boundaryless manifold `M` with a finite-dimensional model, and `ξ` in the Lie algebra of `G` with
-fundamental vector field `X`, there is a smooth one-form `β` on `M`, invariant under every
-`g • ·`, such that `β(X) ≥ 0` at every point, with equality exactly where `X` vanishes. -/
-theorem exists_invariant_smoothForm_apply_fundamentalVectorField_nonneg
-    [BoundarylessManifold I M] (ξ : GroupLieAlgebra J G) :
-    ∃ β : SmoothForm I M ℝ 1,
-      (∀ g : G, SmoothForm.mpullback (g • ·)
-        (ContMDiffSMul.contMDiff_const_smul (I := J) (I' := I) g) β = β) ∧
-      ∀ x : M, 0 ≤ β.val x ![fundamentalVectorField I ξ x] ∧
-        (β.val x ![fundamentalVectorField I ξ x] = 0 ↔ fundamentalVectorField I ξ x = 0) := by
-  obtain ⟨β, hinv, hβ⟩ :=
-    exists_invariant_smoothForm_apply_fundamentalVectorField_nonneg_of_boundaryless
-      (I := 𝓘(ℝ, E)) (M := BoundarylessModel I M) ξ
-  let Φ := BoundarylessModel.interiorDiffeomorph I (M := M) ∞
-  have hX := BoundarylessModel.mfderiv_interiorDiffeomorph_fundamentalVectorField I (M := M) ∞ ξ
-  have : ContMDiffConstSMul I ∞ G M := ContMDiffSMul.contMDiffConstSMul J
-  refine ⟨SmoothForm.mpullback Φ Φ.contMDiff β, fun g ↦ SmoothForm.mpullback_smul_mpullback
-    Φ.contMDiff (BoundarylessModel.interiorDiffeomorph_smul I ∞ g) (hinv g), fun x ↦ ?_⟩
-  rw [SmoothForm.mpullback_apply_one, hX]
-  refine ⟨(hβ (Φ x)).1, (hβ (Φ x)).2.trans ?_⟩
-  rw [← hX]
-  exact map_eq_zero_iff _ (Φ.isInvertible_mfderiv (x := x) (by simp)).injective
 
 end CommGroup
 
