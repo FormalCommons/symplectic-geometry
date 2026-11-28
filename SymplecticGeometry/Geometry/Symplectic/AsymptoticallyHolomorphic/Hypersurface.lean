@@ -62,9 +62,11 @@ a Hermitian line bundle `V`, the Euler class of `PowerBundle P k` is `k e(V)`
 (`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`). The prequantum line
 bundle of an integral lift `a` of `[σ]` (`SymplecticGeometry.exists_prequantumLineBundle`) has
 Euler class `-a`, so the class of `Z` is `(-k a) ⌢ [M]`. The sign comes from the lift, not from
-the Euler class, which is the usual first Chern class: the de Rham homomorphism pairs with the
-fundamental classes of `toHomologicalOrientation` as minus integration, so `-a` is the integral
-lift of `[σ]` for the usual pairing, and `(-k a) ⌢ [M]` is the Poincaré dual of `k` times it.
+the Euler class, which is the usual first Chern class: on closed oriented surfaces the de Rham
+homomorphism pairs with the fundamental class of `toHomologicalOrientation` as minus integration,
+so `-a` is the integral lift of `[σ]` for the usual pairing of degree-two classes with surfaces.
+Here `[M]` is the fundamental class of `toHomologicalOrientation`; the library does not yet relate
+it to integration in higher dimensions.
 
 ## Main results
 
@@ -387,13 +389,14 @@ of the symplectic orientations of `M` and `Z`, `i` pushes `[Z]` forward to `(-k 
 
 The class `-k a` is the Euler class of the `k`-th power of the prequantum line bundle of
 `SymplecticGeometry.exists_prequantumLineBundle`. The minus sign is that of the lift, not of the
-Euler class, which is the usual first Chern class: `deRhamHom` pairs with the fundamental classes
-of `toHomologicalOrientation` as minus integration
+Euler class, which is the usual first Chern class: on closed oriented surfaces, `deRhamHom` pairs
+with the fundamental class of `toHomologicalOrientation` as minus integration
 (`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`,
 `SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`,
 `SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). So `-a` is the integral lift
-of `[σ]` for the usual pairing with integration, and `(-k a) ⌢ [M]` is the Poincaré dual of `k`
-times that lift.
+of `[σ]` for the usual pairing of degree-two classes with surfaces. The classes `[M]` and `[Z]`
+are those of `toHomologicalOrientation`, whose relation to integration in higher dimensions the
+library does not yet fix.
 
 Milestone: *Donaldson's symplectic hypersurface theorem*. -/
 theorem exists_symplecticHypersurface {n : ℕ} (hn : finrank ℝ E = 2 * (n + 2))
