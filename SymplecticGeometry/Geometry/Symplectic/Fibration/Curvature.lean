@@ -279,11 +279,12 @@ theorem mvfderiv_val_horizontalLiftField_eq_of_mextDeriv_eq_zero
   exact sub_left_injective (h'.symm.trans (hΩ.trans h₀))
 
 variable (τ) in
-omit [CompleteSpace EB] [CompleteSpace EM] in
+omit [CompleteSpace EB] [CompleteSpace EM] [IsManifold IB 2 B] in
 /-- **The function `τ(v₁♯, v₂♯)` is `C^k`.** For a two-form `τ` on `M`, a `C^n` Ehresmann
 connection `D` with `k ≤ n` on a `C^(k+1)` map `proj` and `C^k` fields `v₁ v₂` on `B`, the
 function `x ↦ τ(v₁♯ x, v₂♯ x)` on `M`, with `vᵢ♯` the horizontal lifts, is `C^k`. -/
-theorem contMDiff_val_horizontalLiftField {D : Π x : M, Submodule ℝ (TangentSpace IM x)}
+theorem contMDiff_val_horizontalLiftField [IsManifold IB 1 B]
+    {D : Π x : M, Submodule ℝ (TangentSpace IM x)}
     (hD : IsEhresmannConnection IM IB n proj D) {k : ℕ∞ω} [ENat.LEInfty k] (hk : k ≤ n)
     (hproj : ContMDiff IM IB (k + 1) proj) {v₁ v₂ : Π b : B, TangentSpace IB b}
     (hv₁ : ContMDiff IB IB.tangent k (T% v₁)) (hv₂ : ContMDiff IB IB.tangent k (T% v₂)) :
