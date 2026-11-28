@@ -300,15 +300,14 @@ theorem continuous_apply_horizontalLift (hproj : ContMDiff IM IB 1 proj)
   have hg : ContMDiff IF IM 0 fun y : F ↦ e.toOpenPartialHomeomorph.symm (b, y) :=
     contMDiff_zero_iff.2 (e.coe_fiberInclusionMap hb ▸ (e.fiberInclusionMap hb).continuous)
   have hproj₀ : ContMDiff IM IB (0 + 1) proj := by simpa using hproj
-  have h₁ := (hD.of_le (zero_le (a := n))).contMDiff_horizontalLift
+  have h₁ := hD.contMDiff_horizontalLift_of_le (zero_le (a := n))
     (w := fun _ ↦ (⟨b, w₁⟩ : TangentBundle IB B))
     (fun _ ↦ (e.proj_symm_apply' hb).symm) hproj₀ hg contMDiff_const
-  have h₂ := (hD.of_le (zero_le (a := n))).contMDiff_horizontalLift
+  have h₂ := hD.contMDiff_horizontalLift_of_le (zero_le (a := n))
     (w := fun _ ↦ (⟨b, w₂⟩ : TangentBundle IB B))
     (fun _ ↦ (e.proj_symm_apply' hb).symm) hproj₀ hg contMDiff_const
-  have h := contMDiff_zero_iff.1 (SmoothForm.contMDiff_apply τ h₁ h₂)
-  simp only [SmoothBundleForm.eval₂_apply] at h
-  convert h using 6 <;> rw [horizontalLift_of_le hD (zero_le (a := n))]
+  simpa only [SmoothBundleForm.eval₂_apply] using
+    contMDiff_zero_iff.1 (SmoothForm.contMDiff_apply τ h₁ h₂)
 
 omit [IsManifold IB 1 B] in
 /-- **The fibre integral through any chart.** Let the coordinate changes of the atlas `A` preserve
