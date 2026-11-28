@@ -28,8 +28,7 @@ Let `f` and `g` be endomorphisms of a real vector space `V` that are adjoint for
 The first result follows from Tau Ceti's `LinearMap.IsAdjointPair.apply_eq_zero_of_isCoprime`.
 The second adapts the proof of Tau Ceti's
 `LinearMap.IsAdjointPair.nondegenerate_domRestrict₁₂_maxGenEigenspace` to spectral subspaces,
-with
-the splitting `Module.End.isCompl_spectralSubspace_compl` in place of Fitting's decomposition.
+with the splitting `Module.End.isCompl_spectralSubspace_compl` in place of Fitting's decomposition.
 
 ## References
 
