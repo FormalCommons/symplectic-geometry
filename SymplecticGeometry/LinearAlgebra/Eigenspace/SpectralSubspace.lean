@@ -144,19 +144,17 @@ theorem spectralSubspace_smul_add_smul_one (A : Module.End ℝ V) {a : ℝ} (ha 
     · refine (comp_eq_zero_iff.1 h).resolve_right fun h' => ha ?_
       simpa using congrArg (fun q : ℝ[X] => q.coeff 1) h'.2
     · exact hpT _ (by simpa [aeval_comp] using hz)
-    · rwa [aeval_comp, map_add, map_mul, aeval_C, aeval_C, aeval_X,
-        Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
+    · simpa [aeval_comp, Algebra.algebraMap_eq_smul_one] using hpx
   refine le_antisymm (key A ha c S) ?_
   have hA : a⁻¹ • (a • A + c • 1) + (-(a⁻¹ * c)) • (1 : Module.End ℝ V) = A := by
-    rw [smul_add, smul_smul, inv_mul_cancel₀ ha, one_smul, smul_smul, neg_smul,
-      add_neg_cancel_right]
+    match_scalars
+    · field_simp
+    · ring
   have hS : (fun z => ((a⁻¹ : ℝ) : ℂ) * z + ((-(a⁻¹ * c) : ℝ) : ℂ)) ⁻¹'
       ((fun z => (a : ℂ) * z + c) ⁻¹' S) = S := by
-    ext z
     have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 ha
-    simp only [Set.mem_preimage, Complex.ofReal_inv, Complex.ofReal_neg, Complex.ofReal_mul]
-    field_simp
-    ring_nf
+    ext z
+    simp [← mul_assoc, mul_inv_cancel₀ ha', mul_add]
   simpa only [hA, hS] using key (a • A + c • 1) (inv_ne_zero ha) (-(a⁻¹ * c))
     ((fun z => (a : ℂ) * z + c) ⁻¹' S)
 
