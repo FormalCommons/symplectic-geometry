@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.HolomorphicSlice
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stabilizer
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
-import SymplecticGeometry.Analysis.Normed.Operator.Exponential
+import TauCeti.Analysis.Normed.Operator.InvariantSubmodule
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.AlmostComplex
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.HolomorphicChart
 
@@ -31,8 +31,8 @@ factor is `exp (J x ∘ A_ξ)`, with `A_ξ` the linearized isotropy action, by
 `SymplecticGeometry.mfderiv_expI_smul_eq_exp` in a linearizing chart in which `J` is constant
 (`SymplecticGeometry.exists_equivariant_holomorphic_chart`). The factor `du_x` preserves `S` and
 commutes with `J x`. The operator `J x ∘ A_ξ` preserves the closed subspace `S`, so its
-exponential does too (`ContinuousLinearMap.exp_apply_mem_of_forall_mem`), and the exponential
-commutes with `J x` (`TauCeti.commute_exp_toEndomorphism_comp_isotropyLinearization`).
+exponential does too (`ContinuousLinearMap.forall_exp_smul_mem_invtSubmodule_iff`), and the
+exponential commutes with `J x` (`TauCeti.commute_exp_toEndomorphism_comp_isotropyLinearization`).
 
 ## Main results
 
@@ -143,11 +143,15 @@ theorem IsComplexifiedAction.mfderiv_smul_apply_mem_complexOrbitNormal
         J (g • x) (mfderiv I' I' (fun y : M ↦ g • y) x v) :=
     fun g _ v ↦ hJG g x v
   -- `J x ∘ A_ξ` preserves `S`, so its exponential does.
-  have hmem := ContinuousLinearMap.exp_apply_mem_of_forall_mem (isClosed_complexOrbitNormal J x)
-    (T := J.toEndomorphism x ∘L isotropyLinearization I' x ξ)
+  have hinv := (ContinuousLinearMap.forall_exp_smul_mem_invtSubmodule_iff
+    (J.toEndomorphism x ∘L isotropyLinearization I' x ξ : E' →L[ℝ] E')
+    (isClosed_complexOrbitNormal J x)).2
     (fun w hw ↦ apply_mem_complexOrbitNormal (v := isotropyLinearization I' x ξ w) hg
-      (isotropyLinearization_apply_mem_complexOrbitNormal hσG hJx hg ξ hw))
+      (isotropyLinearization_apply_mem_complexOrbitNormal hσG hJx hg ξ hw)) 1
+  rw [one_smul] at hinv
+  have hmem := (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem _).1 hinv _
     (SymplecticGeometry.mfderiv_smul_apply_mem_complexOrbitNormal hσG hJx hg hu hv)
+  rw [ContinuousLinearMap.coe_coe] at hmem
   -- `dg_x v` is `exp (J x ∘ A_ξ) (du_x v)`.
   exact (congrArg (fun w : TangentSpace I' x ↦ w ∈ complexOrbitNormal I G J x)
     (DFunLike.congr_fun hdg v)).mpr hmem
