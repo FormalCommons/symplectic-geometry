@@ -23,16 +23,15 @@ affine map `y ↦ q + c • (y - p)` of `E`, whose derivative `c • id` has det
 `c ^ finrank ℝ E`, preserves every orientation of `E` at every point
 (`TauCeti.Manifold.Orientation.isOrientationPreservingAt_add_smul_sub`).
 
-The inverse of a chart of the maximal `C¹` atlas of a manifold modelled on `E` preserves
-orientation at a point of its target when the chart preserves it at the corresponding point of its
-source (`TauCeti.Manifold.Orientation.IsOrientationPreservingAt.symm_of_mem_maximalAtlas`). It
-reads the chart as a partial diffeomorphism and applies Tau Ceti's
-`TauCeti.Manifold.Orientation.IsOrientationPreservingAt.partialDiffeomorph_symm`.
-
-The same holds for an open partial homeomorphism whose inverse is differentiable at the point of
-its target (`TauCeti.Manifold.Orientation.IsOrientationPreservingAt.openPartialHomeomorph_symm`).
+The inverse of an open partial homeomorphism preserves orientation at a point of its target when
+the map preserves it at the corresponding point of its source and the inverse is differentiable at
+that point (`TauCeti.Manifold.Orientation.IsOrientationPreservingAt.openPartialHomeomorph_symm`).
 Its proof follows Tau Ceti's `IsOrientationPreservingAt.partialDiffeomorph_symm`, which assumes a
-partial diffeomorphism in place of the differentiability of the inverse at that point.
+partial diffeomorphism in place of the differentiability of the inverse at that point. In
+particular, the inverse of a chart of the maximal `C¹` atlas of a manifold modelled on `E`, which
+is differentiable on the chart's target, preserves orientation at a point of its target when the
+chart preserves it at the corresponding point of its source
+(`TauCeti.Manifold.Orientation.IsOrientationPreservingAt.symm_of_mem_maximalAtlas`).
 
 A local diffeomorphism of a preconnected manifold preserves orientations at one point exactly when
 it does at any other (`IsLocalDiffeomorph.isOrientationPreservingAt_iff`), by Tau Ceti's
@@ -114,14 +113,8 @@ theorem IsOrientationPreservingAt.symm_of_mem_maximalAtlas {M : Type*} [Topologi
     {o' : Manifold.Orientation 𝓘(ℝ, E) E ι} {e : OpenPartialHomeomorph M E} {y : E}
     (h : IsOrientationPreservingAt o o' e (e.symm y))
     (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) (hy : y ∈ e.target) :
-    IsOrientationPreservingAt o' o e.symm y := by
-  -- Read `e` as a partial diffeomorphism, whose inverse is `e.symm`.
-  let Φ := e.toPartialDiffeomorphOfMemMaximalAtlas he
-  have hΦ : ⇑Φ = ⇑e := funext fun x ↦ by simp [Φ]
-  have hΦs : ⇑Φ.symm = ⇑e.symm := funext fun v ↦ by simp [Φ]
-  have h' := IsOrientationPreservingAt.partialDiffeomorph_symm (Φ := Φ) (o := o) (o' := o')
-    (by simpa [Φ] using hy) (by rwa [hΦ, hΦs]) one_ne_zero
-  rwa [hΦs] at h'
+    IsOrientationPreservingAt o' o e.symm y :=
+  h.openPartialHomeomorph_symm hy (mdifferentiableAt_symm_of_mem_maximalAtlas he hy)
 
 /-- **Orientation preservation of a local diffeomorphism is global.** A `Cⁿ` local
 diffeomorphism `f : M → M'`, for `n ≠ 0`, of a preconnected manifold `M` preserves the orientations

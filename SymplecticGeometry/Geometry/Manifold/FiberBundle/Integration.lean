@@ -8,10 +8,9 @@ module
 public import Mathlib.Topology.FiberBundle.Trivialization
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
 public import TauCeti.Geometry.Manifold.Orientation.Prod
-import Mathlib.Geometry.Manifold.ContMDiff.Constructions
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
+import SymplecticGeometry.Topology.FiberBundle.Trivialization
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
-import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
 # Integrals over the total space of a trivialization
@@ -26,11 +25,6 @@ over `M` supported over the range of `φ` as integrals over `U × F`.
 
 ## Main results
 
-* `Bundle.Trivialization.range_symm_comp_prodMap`: the range of `Φ` is `proj ⁻¹' range φ`.
-* `Bundle.Trivialization.isOpenEmbedding_symm_comp_prodMap`: if `φ` is an open embedding, then so
-  is `Φ`.
-* `Bundle.Trivialization.contMDiff_symm_comp_prodMap`: if `φ` and the inverse of `e` are `C^n`,
-  then so is `Φ`.
 * `Bundle.Trivialization.isOrientationPreservingAt_symm_comp_prodMap`: if `φ` preserves
   orientation from `oU` to `oB`, `e` preserves orientation from `oM` to `oB.prod oF` on its source
   and the inverse of `e` is differentiable on its target, then `Φ` preserves orientation from
@@ -41,10 +35,11 @@ over `M` supported over the range of `φ` as integrals over `U × F`.
 
 ## Implementation notes
 
-The open embedding is Tau Ceti's `OpenPartialHomeomorph.isOpenEmbedding_comp` applied to the
-inverse of `e` and to `Prod.map φ id`. The orientation statement composes Tau Ceti's
-`TauCeti.Manifold.Orientation.IsOrientationPreservingAt.prodMap` with the inverse of `e`, which
-preserves orientation by
+The range of `Φ`, and the fact that it is an open embedding when `φ` is, are
+`Bundle.Trivialization.range_symm_comp_prodMap` and
+`Bundle.Trivialization.isOpenEmbedding_symm_comp_prodMap`. The orientation statement composes
+Tau Ceti's `TauCeti.Manifold.Orientation.IsOrientationPreservingAt.prodMap` with the inverse of
+`e`, which preserves orientation by
 `TauCeti.Manifold.Orientation.IsOrientationPreservingAt.openPartialHomeomorph_symm`. The integral
 is then Tau Ceti's change of variables
 `Topology.IsOpenEmbedding.integralTopForm_mpullback_of_isOrientationPreservingAt`.
@@ -58,63 +53,9 @@ is then Tau Ceti's change of variables
 public section
 
 open Function Set Topology
-open scoped Manifold ContDiff
+open scoped Manifold
 
 namespace Bundle.Trivialization
-
-section Topology
-
-variable {B F M U : Type*} [TopologicalSpace B] [TopologicalSpace F] [TopologicalSpace M]
-  [TopologicalSpace U] {proj : M → B} (e : Trivialization F proj) {φ : U → B}
-
-omit [TopologicalSpace U] in
-/-- If the range of `φ : U → B` lies in the base set of a trivialization `e` of `proj`, the map
-`(u, y) ↦ e⁻¹ (φ u, y)` from `U × F` to `M` has range `proj ⁻¹' range φ`. -/
-theorem range_symm_comp_prodMap (hφe : range φ ⊆ e.baseSet) :
-    range (fun p : U × F ↦ e.toOpenPartialHomeomorph.symm (φ p.1, p.2)) = proj ⁻¹' range φ := by
-  ext x
-  constructor
-  · rintro ⟨⟨u, y⟩, rfl⟩
-    exact ⟨u, (e.proj_symm_apply (x := (φ u, y)) (e.mem_target.2 (hφe ⟨u, rfl⟩))).symm⟩
-  · rintro ⟨u, hu⟩
-    have hx : x ∈ e.source := e.mem_source.2 (hu ▸ hφe ⟨u, rfl⟩)
-    refine ⟨(u, (e x).2), ?_⟩
-    simp only [hu, ← e.coe_fst hx, Prod.mk.eta]
-    exact e.left_inv hx
-
-/-- If `φ : U → B` is an open embedding whose range lies in the base set of a trivialization `e`
-of `proj`, the map `(u, y) ↦ e⁻¹ (φ u, y)` from `U × F` to `M` is an open embedding. -/
-theorem isOpenEmbedding_symm_comp_prodMap (hφ : IsOpenEmbedding φ) (hφe : range φ ⊆ e.baseSet) :
-    IsOpenEmbedding fun p : U × F ↦ e.toOpenPartialHomeomorph.symm (φ p.1, p.2) := by
-  refine e.toOpenPartialHomeomorph.symm.isOpenEmbedding_comp (hφ.prodMap .id) ?_
-  rintro _ ⟨⟨u, y⟩, rfl⟩
-  exact e.mem_target.2 (hφe ⟨u, rfl⟩)
-
-end Topology
-
-section ContMDiff
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
-  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*} [TopologicalSpace HB]
-  {IB : ModelWithCorners 𝕜 EB HB} {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
-  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace 𝕜 EF] {HF : Type*} [TopologicalSpace HF]
-  {IF : ModelWithCorners 𝕜 EF HF} {F : Type*} [TopologicalSpace F] [ChartedSpace HF F]
-  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace 𝕜 EM] {HM : Type*} [TopologicalSpace HM]
-  {IM : ModelWithCorners 𝕜 EM HM} {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
-  {EU : Type*} [NormedAddCommGroup EU] [NormedSpace 𝕜 EU] {HU : Type*} [TopologicalSpace HU]
-  {IU : ModelWithCorners 𝕜 EU HU} {U : Type*} [TopologicalSpace U] [ChartedSpace HU U]
-  {proj : M → B} (e : Trivialization F proj) {φ : U → B}
-
-/-- If `φ : U → B` is `C^n` with range in the base set of a trivialization `e` of `proj` whose
-inverse is `C^n` on its target, the map `(u, y) ↦ e⁻¹ (φ u, y)` from `U × F` to `M` is `C^n`. -/
-theorem contMDiff_symm_comp_prodMap
-    (he : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
-    (hφ : ContMDiff IU IB n φ) (hφe : range φ ⊆ e.baseSet) :
-    ContMDiff (IU.prod IF) IM n fun p : U × F ↦ e.toOpenPartialHomeomorph.symm (φ p.1, p.2) :=
-  he.comp_contMDiff ((hφ.comp contMDiff_fst).prodMk contMDiff_snd)
-    fun p ↦ e.mem_target.2 (hφe ⟨p.1, rfl⟩)
-
-end ContMDiff
 
 section Orientation
 
