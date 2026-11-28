@@ -6,85 +6,45 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
-public import Mathlib.Geometry.Manifold.Algebra.SMul
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed
-import SymplecticGeometry.Geometry.Symplectic.Moser.Relative
-import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser
-import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
+import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser.Equivariant
+import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
+import TauCeti.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
 import SymplecticGeometry.Topology.Algebra.GroupAction.InvariantCore
-import SymplecticGeometry.Geometry.Manifold.GroupAction.InvariantPrimitive
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Average
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import TauCeti.Logic.Equiv.PartialEquiv
-import TauCeti.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
-import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
-# The equivariant relative Moser theorem
+# The equivariant Moser correction of a map along an invariant submanifold
 
-Moser's argument along the local flow, which need not be complete, is natural with no cutoff at
-all: Tau Ceti's
-`TauCeti.SmoothTwoForm.exists_partialDiffeomorph_fix_mpullback_eq_of_opens`, for a primitive
-`β` on an open set `W`, gives a partial diffeomorphism whose source is invariant under, and which
-commutes with, every diffeomorphism preserving `W`, `σ₀`, `σ₁` and `β`. Applied to the
-diffeomorphisms `Diffeomorph.constSmul` of a group action that preserves these data, it gives an
-equivariant partial diffeomorphism with invariant source.
+Let a compact group `G` act smoothly on manifolds `M` and `N`, and let `f : Q → M` be a compact
+embedded submanifold whose image is `G`-invariant. Let `Ψ₀ : M → N` be `G`-equivariant and a local
+diffeomorphism at the points of `f(Q)`, and suppose it pulls a closed invariant two-form `σ` on
+`N` back to a closed invariant two-form `σ₀` at those points, `σ₀` being nondegenerate there.
+Composed with a suitable equivariant diffeomorphism, `Ψ₀` pulls `σ` back to `σ₀` on a whole
+invariant open set around `f(Q)`
+(`TauCeti.SmoothEmbedding.exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along`).
 
-For a compact group `G` acting smoothly, this gives the equivariant form of the relative Moser
-theorem of `Moser/Relative.lean`
-(`TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_of_eq_along`). Its proof adapts
-that of `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_of_eq_along`, with two more steps
-between the relative primitive and Moser's argument.
-
-1. The relative Poincaré lemma gives a primitive `β` of `σ₁ - σ₀` on a tube `W` around `f(Q)`,
-   vanishing with its first jet along `f(Q)`. Since `f(Q)` is invariant and `G` is compact,
-   `f(Q)` lies in the invariant core `V` of `W` (`TopologicalSpace.Opens.invariantCore`), an
-   open set on which `G` acts smoothly.
-2. The average over the normalized Haar measure (`TauCeti.SmoothForm.measureAverage`) of the
-   restriction of `β` to `V` is an invariant primitive of `σ₁ - σ₀` on `V`
-   (`TauCeti.SmoothForm.mextDerivₗ_measureAverage_of_invariant`). As `f(Q)` is invariant, the
-   average still vanishes with its first jet along `f(Q)`
-   (`TauCeti.SmoothForm.measureAverage_eq_zero_of_forall_smul`,
-   `TauCeti.SmoothForm.hasFDerivAt_inChartAt_measureAverage_of_forall_smul`).
-3. Moser's argument along the local flow on `V`, in the form of Tau Ceti's
-   `TauCeti.SmoothTwoForm.exists_partialDiffeomorph_fix_mpullback_eq_of_opens`, gives a partial
-   diffeomorphism of `M` with source in `V`. Its naturality clause, applied to the
-   diffeomorphisms `Diffeomorph.constSmul`, which preserve `V`, makes its source invariant and
-   makes it equivariant there; it is read as a diffeomorphism between its source and its target
-   (`PartialDiffeomorph.toDiffeomorphSourceTarget`).
-
-Since the local flow needs no cutoff, no invariant cutoff is needed, and `Q` need not be compact.
-The cut-off route goes through the complete flow of the cut-off Moser field instead: its
-invariance under a diffeomorphism preserving the data is `SymplecticGeometry.mfderiv_moserField`
-in `Moser/Field.lean`.
-
-The theorem also holds for forms given only on an open set `W` of `M` containing `f(Q)`, on which
-`G` acts smoothly with equivariant inclusion
-(`TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_le_of_eq_along`). It is the
-theorem for the manifold `W` and the embedding `TauCeti.SmoothEmbedding.codRestrict f W`, read
-in `M`: the diffeomorphism it gives between open sets of `W` is carried to their images in `M` by
-`Diffeomorph.imageValCongr`, which keeps its values, its differentials and its equivariance.
+The diffeomorphism comes from Tau Ceti's equivariant relative Moser theorem along a submanifold,
+`TauCeti.SmoothTwoForm.exists_equivariant_diffeomorph_fix_embedding_eventually_mpullback_eq`
+(Tau Ceti's `Geometry/Symplectic/Manifold/RelativeMoser/Equivariant.lean`). It is applied on the
+invariant open set `N₀` where `Ψ₀` is a local diffeomorphism, to the restriction of `σ₀` and to
+`Ψ₀^* σ`. This gives a diffeomorphism `Φ` of `N₀`, equivariant and fixing `f(Q)`, which pulls
+`Ψ₀^* σ` back to `σ₀` on some open set around `f(Q)`. That open set need not be invariant, but
+its invariant core (`TopologicalSpace.Opens.invariantCore`) is, and still contains the invariant
+set `f(Q)`; on it, `Ψ₀ ∘ Φ` is the map sought.
 
 ## Main results
 
-* `TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_of_eq_along`: the equivariant
-  relative Moser theorem with prescribed first derivative.
-* `TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_le_of_eq_along`: the same for
-  forms on an open set around `f(Q)`.
-* `TauCeti.SmoothEmbedding.exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along`: an
-  equivariant local diffeomorphism along `f(Q)` that pulls a closed invariant form back to `σ₀`
-  at the points of `f(Q)`, composed with such a diffeomorphism, pulls it back to `σ₀` near `f(Q)`.
+* `TauCeti.SmoothEmbedding.exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along`: the
+  equivariant Moser correction of a map along a compact invariant submanifold.
 
 ## References
 
-* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.2.
 * [V. Guillemin and S. Sternberg, *Symplectic Techniques in Physics*][GuilleminSternberg1990],
   Theorem 22.1.
 -/
@@ -98,7 +58,7 @@ open scoped Manifold ContDiff
 
 namespace TauCeti.SmoothEmbedding
 
-open Set TopologicalSpace MeasureTheory SmoothTwoForm
+open Set TopologicalSpace Filter
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
@@ -106,275 +66,26 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [SecondCountableTopology M]
   {E' H' Q : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} [J.Boundaryless]
-  [TopologicalSpace Q] [ChartedSpace H' Q] [IsManifold J ∞ Q]
+  [TopologicalSpace Q] [ChartedSpace H' Q] [IsManifold J ∞ Q] [CompactSpace Q]
   {EG HG G : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG] [TopologicalSpace HG]
   (IG : ModelWithCorners ℝ EG HG) [TopologicalSpace G] [ChartedSpace HG G] [IsManifold IG ∞ G]
   [Group G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [MulAction G M]
   [ContMDiffSMul IG I ∞ G M]
 
-
-omit [IsTopologicalGroup G] [T2Space G] in
-/-- The first step of the equivariant relative Moser theorem: a tube `W` around `f(Q)` on which
-the segment from `σ₀` to `σ₁` is nondegenerate, whose invariant core contains `f(Q)`, and a
-primitive on that invariant core of the restriction of `σ₁ - σ₀`, vanishing with its first jet
-along `f(Q)`. -/
-private theorem exists_primitive_invariantCore_of_eq_along [ContinuousSMul G M]
-    (f : SmoothEmbedding J I ∞ Q M) (hfG : ∀ (g : G) q, g • f q ∈ range f)
-    {σ₀ σ₁ : SmoothTwoForm I M} (h₀ : σ₀.IsClosed) (h₁ : σ₁.IsClosed)
-    (hnd : ∀ q, (σ₀.bilinFormAt (f q)).Nondegenerate)
-    (heq : ∀ q, σ₁.val (f q) = σ₀.val (f q)) :
-    ∃ (W : Opens M) (_ : (W : Set M) ⊆
-        {x | ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate})
-      (hfV : range f ⊆ W.invariantCore G) (β : SmoothForm I (W.invariantCore G) ℝ 1),
-      mextDeriv β.val =
-        (SmoothForm.mpullback (Subtype.val : W.invariantCore G → M) contMDiff_subtypeVal σ₁ -
-          SmoothForm.mpullback (Subtype.val : W.invariantCore G → M) contMDiff_subtypeVal σ₀).val ∧
-      (∀ q, β.val ⟨f q, hfV (mem_range_self q)⟩ = 0) ∧
-      ∀ q, HasFDerivAt (RoughForm.inChartAt β.val ⟨f q, hfV (mem_range_self q)⟩)
-        (0 : E →L[ℝ] E [⋀^Fin 1]→L[ℝ] ℝ)
-        (extChartAt I (⟨f q, hfV (mem_range_self q)⟩ : W.invariantCore G)
-          ⟨f q, hfV (mem_range_self q)⟩) := by
-  -- A primitive of `σ₁ - σ₀` on a tube `W`, vanishing with its first jet along `f(Q)`.
-  obtain ⟨W, hWO, hfW, βW, hdβW, hβW0, hβW1⟩ :=
-    f.exists_smoothForm_relative_primitive_sub_of_eq_along h₀ h₁ hnd heq
-  -- Its restriction to the invariant core `V` of `W`, which still contains `f(Q)`.
-  set V := W.invariantCore G
-  have hVW : V ≤ W := Opens.invariantCore_le G W
-  have hfV : range f ⊆ V := Opens.subset_invariantCore (by
-    rintro g _ ⟨q, rfl⟩
-    exact hfW (hfG g q))
-  refine ⟨W, hWO, hfV, SmoothForm.mpullback (Opens.inclusion hVW) (contMDiff_inclusion hVW) βW,
-    ?_, fun q ↦ ?_, fun q ↦ ?_⟩
-  · simpa only [map_sub] using
-      SmoothForm.mextDeriv_mpullback_inclusion_eq hVW (η := σ₁ - σ₀) (by rwa [map_sub])
-  · rw [SmoothForm.coe_mpullback, mpullback_inclusion_apply]
-    exact hβW0 q
-  · have h := RoughForm.inChartAt_mpullback_inclusion_eventuallyEq hVW βW.val
-      ⟨f q, hfV (mem_range_self q)⟩
-    rw [I.range_eq_univ, nhdsWithin_univ] at h
-    rw [SmoothForm.coe_mpullback]
-    refine HasFDerivAt.congr_of_eventuallyEq ?_ h
-    rw [← extChartAt_inclusion_self hVW]
-    exact hβW1 q
-
-include IG in
-/-- The equivariant relative Moser theorem before it is read as a diffeomorphism of open sets: a
-partial diffeomorphism `Φ` of `M` with `G`-invariant source, equivariant on it, whose source
-contains `f(Q)`, which fixes `f(Q)` with identity differential there, and which pulls `σ₁` back
-to `σ₀` at every point of its source. -/
-private theorem exists_partialDiffeomorph_equivariant_of_eq_along [ContinuousSMul G M]
-    (f : SmoothEmbedding J I ∞ Q M) (hfG : ∀ (g : G) q, g • f q ∈ range f)
-    {σ₀ σ₁ : SmoothTwoForm I M} (h₀ : σ₀.IsClosed) (h₁ : σ₁.IsClosed)
-    (hσ₀ : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)
-      (ContMDiffSMul.contMDiff_const_smul (I := IG) (I' := I) g) σ₀ = σ₀)
-    (hσ₁ : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)
-      (ContMDiffSMul.contMDiff_const_smul (I := IG) (I' := I) g) σ₁ = σ₁)
-    (hnd : ∀ q, (σ₀.bilinFormAt (f q)).Nondegenerate)
-    (heq : ∀ q, σ₁.val (f q) = σ₀.val (f q)) :
-    ∃ Φ : PartialDiffeomorph I I M M ∞,
-      (∀ q, f q ∈ Φ.source ∧ Φ (f q) = f q ∧
-        mfderiv I I Φ (f q) = ContinuousLinearMap.id ℝ (TangentSpace I (f q))) ∧
-      (∀ x ∈ Φ.source, mpullback I I Φ σ₁.val x = σ₀.val x) ∧
-      ∀ (g : G), ∀ x ∈ Φ.source, g • x ∈ Φ.source ∧ Φ (g • x) = g • Φ x := by
-  have : ContMDiffConstSMul I ∞ G M := ContMDiffSMul.contMDiffConstSMul IG
-  borelize G
-  obtain ⟨W, hWO, hfV, β, hdβ, hβ0, hβ1⟩ :=
-    exists_primitive_invariantCore_of_eq_along (G := G) f hfG h₀ h₁ hnd heq
-  set τ₀ := SmoothForm.mpullback (Subtype.val : W.invariantCore G → M) contMDiff_subtypeVal σ₀
-  set τ₁ := SmoothForm.mpullback (Subtype.val : W.invariantCore G → M) contMDiff_subtypeVal σ₁
-  have hτ (σ : SmoothTwoForm I M)
-      (hσ : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x) (contMDiff_const_smul g) σ = σ)
-      (g : G) : SmoothForm.mpullback (fun x : W.invariantCore G ↦ g • x) (contMDiff_const_smul g)
-        (SmoothForm.mpullback (Subtype.val : W.invariantCore G → M) contMDiff_subtypeVal σ) =
-      SmoothForm.mpullback (Subtype.val : W.invariantCore G → M) contMDiff_subtypeVal σ :=
-    SmoothForm.mpullback_smul_mpullback contMDiff_subtypeVal (Opens.coe_smul_invariantCore W g)
-      (hσ g)
-  -- The average `γ` of `β` over `G` is an invariant primitive, still vanishing with its first jet
-  -- along the invariant set `f(Q)`.
-  set γ := SmoothForm.measureAverage IG (haarProb G) β
-  have horb (g : G) (q : Q) :
-      ∃ q', g • (⟨f q, hfV (mem_range_self q)⟩ : W.invariantCore G) =
-        ⟨f q', hfV (mem_range_self q')⟩ := by
-    obtain ⟨q', hq'⟩ := hfG g q
-    exact ⟨q', Subtype.ext ((Opens.coe_smul_invariantCore W g _).trans hq'.symm)⟩
-  have hdγ : mextDeriv γ.val = (τ₁ - τ₀).val := by
-    have hβₗ : mextDerivₗ I 1 β = τ₁ - τ₀ := Subtype.ext (by rw [mextDerivₗ_apply, hdβ])
-    have hτG (g : G) : SmoothForm.mpullback (fun x : W.invariantCore G ↦ g • x)
-        (contMDiff_const_smul g) (τ₁ - τ₀) = τ₁ - τ₀ := by
-      rw [map_sub, hτ σ₀ hσ₀ g, hτ σ₁ hσ₁ g]
-    rw [← mextDerivₗ_apply,
-      SmoothForm.mextDerivₗ_measureAverage_of_invariant IG (haarProb G) hβₗ hτG]
-  have hγ0 (q : Q) : γ.val ⟨f q, hfV (mem_range_self q)⟩ = 0 :=
-    SmoothForm.measureAverage_eq_zero_of_forall_smul IG _ β fun g ↦ by
-      obtain ⟨q', hq'⟩ := horb g q
-      rw [hq']
-      exact hβ0 q'
-  have hγ1 (q : Q) := SmoothForm.hasFDerivAt_inChartAt_measureAverage_of_forall_smul IG
-    (haarProb G) β (x := ⟨f q, hfV (mem_range_self q)⟩)
-    (fun g ↦ by
-      obtain ⟨q', hq'⟩ := horb g q
-      rw [hq']
-      exact hβ0 q')
-    (fun g ↦ by
-      obtain ⟨q', hq'⟩ := horb g q
-      rw [hq']
-      exact hβ1 q')
-  -- Moser's argument along the local flow on the invariant core, read in `M`. Its partial
-  -- diffeomorphism commutes with every diffeomorphism of `M` that preserves the invariant core and
-  -- the data, so with the action.
-  obtain ⟨Φ, -, -, hΦf, hΦ, hΦ1, hΦg⟩ :=
-    SmoothTwoForm.exists_partialDiffeomorph_fix_mpullback_eq_of_opens (W.invariantCore G) h₀
-      (β := γ) (by rw [hdγ, ← map_sub, SmoothForm.coe_mpullback])
-      fun x hx s hs ↦ hWO (Opens.invariantCore_le G W hx) s hs
-  refine ⟨Φ, fun q ↦ ?_, hΦ, fun g x hx ↦ ?_⟩
-  · obtain ⟨hq, -, hfix⟩ := hΦf _ (hγ0 q)
-    exact ⟨hq, hfix, hΦ1 _ (hγ0 q) (hγ1 q)⟩
-  · have hgV (x : M) :
-        x ∈ W.invariantCore G ↔ Diffeomorph.constSmul I ∞ g x ∈ W.invariantCore G := by
-      rw [Diffeomorph.constSmul_apply]
-      exact ⟨fun hx ↦ Opens.smul_mem_invariantCore hx g,
-        fun hx ↦ inv_smul_smul g x ▸ Opens.smul_mem_invariantCore hx g⁻¹⟩
-    have hsub :
-        ⇑((Diffeomorph.constSmul I ∞ g).subtype hgV) = fun x : W.invariantCore G ↦ g • x :=
-      funext fun x ↦ Subtype.ext (by
-        rw [Diffeomorph.subtype_apply_coe, Diffeomorph.constSmul_apply,
-          Opens.coe_smul_invariantCore])
-    have hval {α : SmoothTwoForm I M}
-        (h : SmoothForm.mpullback (fun x : M ↦ g • x) (contMDiff_const_smul g) α = α) :
-        mpullback I I (Diffeomorph.constSmul I ∞ g) α.val = α.val := by
-      rw [Diffeomorph.coe_constSmul, ← SmoothForm.coe_mpullback _ (contMDiff_const_smul g), h]
-    simpa only [Diffeomorph.constSmul_apply] using hΦg (Diffeomorph.constSmul I ∞ g) hgV
-      (hval (hσ₀ g)) (hval (hσ₁ g))
-      (by rw [hsub, ← SmoothForm.coe_mpullback _ (contMDiff_const_smul g),
-        SmoothForm.mpullback_smul_measureAverage_eq_self IG _ β g]) x hx
-
-include IG in
-/-- **The equivariant relative Moser theorem.** Let a compact Hausdorff topological group `G`,
-which is a smooth manifold, act smoothly on a boundaryless Hausdorff second-countable manifold
-`M`, and let `f : Q → M` be a smooth embedding whose image is `G`-invariant. Let `σ₀`, `σ₁` be
-closed two-forms on `M`, invariant under every element of `G`, which agree on the whole tangent
-space `T_{f q} M` at every point `f q`, with `σ₀` nondegenerate there. Then there are `G`-invariant
-open sets `U₀`, `U₁` of `M` containing `f(Q)` and a `G`-equivariant diffeomorphism
-`φ : U₀ → U₁`, which pulls the restriction of `σ₁` to `U₁` back to the restriction of `σ₀` to
-`U₀`, fixes every point `f q`, and has the identity of `T_{f q} M` as its differential there.
-
-This is the equivariant form of `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_of_eq_along`;
-as there, `Q` need not be compact and `f(Q)` need not be closed. -/
-theorem exists_equivariant_diffeomorph_opens_of_eq_along (f : SmoothEmbedding J I ∞ Q M)
-    (hfG : ∀ (g : G) q, g • f q ∈ range f)
-    {σ₀ σ₁ : SmoothTwoForm I M} (h₀ : σ₀.IsClosed) (h₁ : σ₁.IsClosed)
-    (hσ₀ : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)
-      (ContMDiffSMul.contMDiff_const_smul (I := IG) (I' := I) g) σ₀ = σ₀)
-    (hσ₁ : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)
-      (ContMDiffSMul.contMDiff_const_smul (I := IG) (I' := I) g) σ₁ = σ₁)
-    (hnd : ∀ q, (σ₀.bilinFormAt (f q)).Nondegenerate)
-    (heq : ∀ q, σ₁.val (f q) = σ₀.val (f q)) :
-    ∃ (U₀ U₁ : Opens M) (φ : U₀ ≃ₘ⟮I, I⟯ U₁),
-      (∀ g : G, ∀ x ∈ U₀, g • x ∈ U₀) ∧ (∀ g : G, ∀ x ∈ U₁, g • x ∈ U₁) ∧
-      (∀ (g : G) (x : U₀) (hx : g • (x : M) ∈ U₀), (φ ⟨g • (x : M), hx⟩ : M) = g • (φ x : M)) ∧
-      (∀ q, ∃ h : f q ∈ U₀, (φ ⟨f q, h⟩ : M) = f q ∧
-        mfderiv I I φ ⟨f q, h⟩ = ContinuousLinearMap.id ℝ (TangentSpace I (⟨f q, h⟩ : U₀))) ∧
-      SmoothForm.mpullback φ φ.contMDiff
-          (SmoothForm.mpullback (Subtype.val : U₁ → M) contMDiff_subtypeVal σ₁) =
-        SmoothForm.mpullback (Subtype.val : U₀ → M) contMDiff_subtypeVal σ₀ := by
-  have : ContinuousSMul G M := ContMDiffSMul.continuousSMul (I := IG) (I' := I) ∞
-  obtain ⟨Φ, hΦf, hΦ, hΦG⟩ :=
-    exists_partialDiffeomorph_equivariant_of_eq_along IG f hfG h₀ h₁ hσ₀ hσ₁ hnd heq
-  -- `Φ` read as a diffeomorphism between its source and its target, both invariant.
-  refine ⟨⟨Φ.source, Φ.open_source⟩, ⟨Φ.target, Φ.open_target⟩, Φ.toDiffeomorphSourceTarget,
-    fun g x hx ↦ (hΦG g x hx).1,
-    fun g _ hy ↦ (Φ.toPartialEquiv.symm_map_of_intertwines (f := (g • ·)) (A := (g • ·))
-      (fun x hx ↦ hΦG g x hx) hy).1, fun g x hx ↦ ?_, fun q ↦ ?_,
-    (SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff Φ).2 hΦ⟩
-  · rw [Φ.toDiffeomorphSourceTarget_apply_coe, Φ.toDiffeomorphSourceTarget_apply_coe]
-    exact (hΦG g x x.property).2
-  · obtain ⟨hq, hfix, hjet⟩ := hΦf q
-    refine ⟨hq, by rw [Φ.toDiffeomorphSourceTarget_apply_coe]; exact hfix, ?_⟩
-    exact (Manifold.mfderiv_eq_id_iff_of_comp_subtype_val
-      Φ.subtypeVal_comp_toDiffeomorphSourceTarget).2 hjet
-
-omit [ContMDiffSMul IG I ∞ G M] in
-include IG in
-/-- **The equivariant relative Moser theorem for forms on an open set.** Let a compact Hausdorff
-topological group `G`, which is a smooth manifold, act on a boundaryless Hausdorff
-second-countable manifold `M`, and let `f : Q → M` be a smooth embedding whose image is
-`G`-invariant. Let `W` be an open set of `M` containing `f(Q)`, on which `G` acts smoothly so
-that the inclusion `W → M` is equivariant, such as an invariant `W` with the restricted action
-(`TopologicalSpace.Opens.mulActionOfForallSMulMem`, smooth by
-`TopologicalSpace.Opens.contMDiffSMul_of_coe_smul` when the action on `M` is). Let `σ₀`, `σ₁`
-be closed two-forms on `W`, invariant under every element of `G`, which agree on the whole
-tangent space at every point `f q`, with `σ₀` nondegenerate there. Then there are
-`G`-invariant open sets `U₀, U₁ ≤ W` of `M` containing `f(Q)` and a `G`-equivariant
-diffeomorphism `φ : U₀ → U₁`, which pulls the restriction of `σ₁` to `U₁` back to the
-restriction of `σ₀` to `U₀`, fixes every point `f q`, and has the identity of `T_{f q} M` as
-its differential there.
-
-This is `TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_of_eq_along` for the
-manifold `W` and the embedding `f` with codomain restricted to `W`, read in `M`. -/
-theorem exists_equivariant_diffeomorph_opens_le_of_eq_along (f : SmoothEmbedding J I ∞ Q M)
-    (hfG : ∀ (g : G) q, g • f q ∈ range f) {W : Opens M} (hfW : range f ⊆ W)
-    [MulAction G W] [ContMDiffSMul IG I ∞ G W]
-    (hcW : ∀ (g : G) (x : W), ((g • x : W) : M) = g • (x : M))
-    {σ₀ σ₁ : SmoothTwoForm I W} (h₀ : σ₀.IsClosed) (h₁ : σ₁.IsClosed)
-    (hσ₀ : ∀ g : G, SmoothForm.mpullback (fun x : W ↦ g • x)
-      (ContMDiffSMul.contMDiff_const_smul (I := IG) (I' := I) g) σ₀ = σ₀)
-    (hσ₁ : ∀ g : G, SmoothForm.mpullback (fun x : W ↦ g • x)
-      (ContMDiffSMul.contMDiff_const_smul (I := IG) (I' := I) g) σ₁ = σ₁)
-    (hnd : ∀ q, (σ₀.bilinFormAt ⟨f q, hfW (mem_range_self q)⟩).Nondegenerate)
-    (heq : ∀ q, σ₁.val ⟨f q, hfW (mem_range_self q)⟩ = σ₀.val ⟨f q, hfW (mem_range_self q)⟩) :
-    ∃ (U₀ U₁ : Opens M) (hU₀ : U₀ ≤ W) (hU₁ : U₁ ≤ W) (φ : U₀ ≃ₘ⟮I, I⟯ U₁),
-      (∀ g : G, ∀ x ∈ U₀, g • x ∈ U₀) ∧ (∀ g : G, ∀ x ∈ U₁, g • x ∈ U₁) ∧
-      (∀ (g : G) (x : U₀) (hx : g • (x : M) ∈ U₀), (φ ⟨g • (x : M), hx⟩ : M) = g • (φ x : M)) ∧
-      (∀ q, ∃ h : f q ∈ U₀, (φ ⟨f q, h⟩ : M) = f q ∧
-        mfderiv I I φ ⟨f q, h⟩ = ContinuousLinearMap.id ℝ (TangentSpace I (⟨f q, h⟩ : U₀))) ∧
-      SmoothForm.mpullback φ φ.contMDiff
-          (SmoothForm.mpullback (Opens.inclusion hU₁) (contMDiff_inclusion hU₁) σ₁) =
-        SmoothForm.mpullback (Opens.inclusion hU₀) (contMDiff_inclusion hU₀) σ₀ := by
-  have hfW' (q : Q) : f q ∈ W := hfW (mem_range_self q)
-  set f' := f.codRestrict W hfW'
-  have hf' (q : Q) : f' q = ⟨f q, hfW' q⟩ := Subtype.ext (f.val_codRestrict_apply W hfW' q)
-  -- The equivariant relative Moser theorem on the manifold `W`.
-  obtain ⟨V₀, V₁, ψ, hV₀, hV₁, hψG, hψf, hψσ⟩ :=
-    exists_equivariant_diffeomorph_opens_of_eq_along IG f'
-      (fun g q ↦ by
-        obtain ⟨q', hq'⟩ := hfG g q
-        exact ⟨q', Subtype.ext (by
-          rw [hcW, f.val_codRestrict_apply, f.val_codRestrict_apply]; exact hq')⟩)
-      h₀ h₁ hσ₀ hσ₁ (fun q ↦ hf' q ▸ hnd q) (fun q ↦ hf' q ▸ heq q)
-  -- `ψ` read in `M`.
-  set e₀ := Opens.diffeomorphImageVal (I := I) (n := ∞) V₀
-  refine ⟨_, _, Opens.imageVal_le V₀, Opens.imageVal_le V₁, ψ.imageValCongr,
-    fun g _ ↦ Opens.smul_mem_imageVal hcW hV₀ g, fun g _ ↦ Opens.smul_mem_imageVal hcW hV₁ g,
-    ψ.imageValCongr_smul hcW hcW hψG, fun q ↦ ?_, ?_⟩
-  · obtain ⟨hq, hfix, hjet⟩ := hψf q
-    have hx : f q ∈ Opens.imageVal V₀ := Opens.mem_imageVal.2 ⟨hfW' q, hf' q ▸ hq⟩
-    have hex : (⟨f q, hx⟩ : Opens.imageVal V₀) = e₀ ⟨f' q, hq⟩ :=
-      Subtype.ext (by simp [e₀, hf'])
-    refine ⟨hx, ?_, (ψ.mfderiv_imageValCongr_eq_id_iff _).2 ?_⟩
-    · rw [hex, Diffeomorph.imageValCongr_apply_diffeomorphImageVal, hfix]
-      exact f.val_codRestrict_apply W hfW' q
-    · rw [hex, Diffeomorph.symm_apply_apply]
-      exact hjet
-  · rw [SmoothForm.mpullback_mpullback_of_comp_eq ψ.imageValCongr.contMDiff
-      (contMDiff_inclusion _) e₀.symm.contMDiff (contMDiff_subtypeVal.comp ψ.contMDiff)
-      (ψ.inclusion_comp_imageValCongr),
-      ← SmoothForm.mpullback_mpullback ψ Subtype.val ψ.contMDiff contMDiff_subtypeVal, hψσ]
-    simp only [SmoothForm.mpullback_mpullback, e₀, Opens.subtypeVal_comp_diffeomorphImageVal_symm]
-
 include IG in
 /-- **The equivariant Moser correction of a map along an invariant submanifold.** Let a compact
 Hausdorff topological group `G`, which is a smooth manifold, act smoothly on a boundaryless
 Hausdorff second-countable manifold `M` and on a manifold `N`, and let `f : Q → M` be a smooth
-embedding whose image is `G`-invariant. Let `σ₀` be a closed `G`-invariant two-form on `M` and
-`σ` a closed `G`-invariant two-form on `N`. Let `Ψ₀ : M → N` be `G`-equivariant and a local
-diffeomorphism at every point `f q`, with `σ₀` nondegenerate at `f q` and equal there to the
-pullback of `σ` by `Ψ₀`. Then there are a `G`-invariant open set `U` of `M` containing `f(Q)`
-and a smooth `G`-equivariant map `Ψ : U → N`, a local diffeomorphism, with `Ψ (f q) = Ψ₀ (f q)`,
-that pulls `σ` back to the restriction of `σ₀` to `U`.
+embedding of a compact manifold whose image is `G`-invariant. Let `σ₀` be a closed `G`-invariant
+two-form on `M` and `σ` a closed `G`-invariant two-form on `N`. Let `Ψ₀ : M → N` be
+`G`-equivariant and a local diffeomorphism at every point `f q`, with `σ₀` nondegenerate at `f q`
+and equal there to the pullback of `σ` by `Ψ₀`. Then there are a `G`-invariant open set `U` of `M`
+containing `f(Q)` and a smooth `G`-equivariant map `Ψ : U → N`, a local diffeomorphism, with
+`Ψ (f q) = Ψ₀ (f q)`, that pulls `σ` back to the restriction of `σ₀` to `U`.
 
-The map `Ψ` is `Ψ₀ ∘ φ`, where `φ` is the diffeomorphism of
-`TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_le_of_eq_along` for `σ₀` and
-`Ψ₀^* σ` on the open set of the points at which `Ψ₀` is a local diffeomorphism. -/
+The map `Ψ` is `Ψ₀ ∘ Φ`, where `Φ` is the equivariant diffeomorphism of
+`TauCeti.SmoothTwoForm.exists_equivariant_diffeomorph_fix_embedding_eventually_mpullback_eq` for
+`σ₀` and `Ψ₀^* σ` on the open set of the points at which `Ψ₀` is a local diffeomorphism. -/
 theorem exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along
     {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
     {IN : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N] [IsManifold IN ∞ N]
@@ -395,6 +106,7 @@ theorem exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along
       (∀ q (h : f q ∈ U), Ψ ⟨f q, h⟩ = Ψ₀ (f q)) ∧ IsLocalDiffeomorph I IN ∞ Ψ ∧
       SmoothForm.mpullback Ψ hΨ σ =
         SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ₀ := by
+  have : ContinuousSMul G M := ContMDiffSMul.continuousSMul (I := IG) (I' := I) ∞
   have : ContMDiffConstSMul I ∞ G M := ContMDiffSMul.contMDiffConstSMul IG
   have : ContMDiffConstSMul IN ∞ G N := ContMDiffSMul.contMDiffConstSMul IG
   -- The invariant open set `N₀` of the points at which `Ψ₀` is a local diffeomorphism.
@@ -406,38 +118,76 @@ theorem exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along
   have hcN₀ := Opens.coe_smul_mulActionOfForallSMulMem hN₀G
   have : ContMDiffSMul IG I ∞ G N₀ := Opens.contMDiffSMul_of_coe_smul hcN₀
   have : ContMDiffConstSMul I ∞ G N₀ := Opens.contMDiffConstSMul_of_coe_smul hcN₀
-  have hΨ₀N (U : Opens M) (hU : U ≤ N₀) : ContMDiff I IN ∞ (Ψ₀ ∘ (Subtype.val : U → M)) :=
-    fun y ↦ ((hN₀ _).1 (hU y.property)).contMDiffAt.comp y contMDiff_subtypeVal.contMDiffAt
-  have hfW : range f ⊆ N₀ := by
-    rintro _ ⟨q, rfl⟩
-    exact hΨ₀ q
+  have hΨ₀N : ContMDiff I IN ∞ (Ψ₀ ∘ (Subtype.val : N₀ → M)) :=
+    fun y ↦ ((hN₀ _).1 y.property).contMDiffAt.comp y contMDiff_subtypeVal.contMDiffAt
+  -- The embedding `f` with codomain `N₀`.
+  have hfN (q : Q) : f q ∈ N₀ := hΨ₀ q
+  set f' := f.codRestrict N₀ hfN
+  have hf' (q : Q) : f' q = ⟨f q, hfN q⟩ := Subtype.ext (f.val_codRestrict_apply N₀ hfN q)
+  -- The invariance of the forms on `N₀`, as Tau Ceti's theorem states it.
+  have hrough {α : SmoothTwoForm I N₀}
+      (h : ∀ g : G, SmoothForm.mpullback (fun x : N₀ ↦ g • x) (contMDiff_const_smul g) α = α)
+      (g : G) : mpullback I I (g • · : N₀ → N₀) α.val = α.val := by
+    rw [← SmoothForm.coe_mpullback _ (contMDiff_const_smul g), h]
   -- Moser's theorem for `σ₀` and `Ψ₀^* σ` on `N₀`.
-  obtain ⟨U₀, U₁, hU₀, hU₁, φ, hU₀G, -, hφG, hφf, hφσ⟩ :=
-    exists_equivariant_diffeomorph_opens_le_of_eq_along IG f hfG hfW hcN₀
-      (h₀.mpullback _ contMDiff_subtypeVal) (hσ.mpullback _ (hΨ₀N N₀ le_rfl))
-      (fun g ↦ SmoothForm.mpullback_smul_mpullback contMDiff_subtypeVal (fun y ↦ hcN₀ g y)
-        (hσ₀ g))
-      (fun g ↦ SmoothForm.mpullback_smul_mpullback (hΨ₀N N₀ le_rfl)
+  obtain ⟨Φ, hΦf, -, hΦσ, -, hΦG⟩ :=
+    SmoothTwoForm.exists_equivariant_diffeomorph_fix_embedding_eventually_mpullback_eq G IG f'
+      (fun g q ↦ by
+        obtain ⟨q', hq'⟩ := hfG g q
+        exact ⟨q', by rw [hf', hf']; exact Subtype.ext (by rw [hcN₀]; exact hq')⟩)
+      (h₀.mpullback _ contMDiff_subtypeVal) (hσ.mpullback _ hΨ₀N)
+      (hrough fun g ↦ SmoothForm.mpullback_smul_mpullback contMDiff_subtypeVal
+        (fun y ↦ hcN₀ g y) (hσ₀ g))
+      (hrough fun g ↦ SmoothForm.mpullback_smul_mpullback hΨ₀N
         (fun y ↦ by rw [Function.comp_apply, Function.comp_apply, hcN₀, hΨ₀G]) (hσG g))
-      (fun q ↦ (SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_subtype_val_iff _).2 (hnd q))
       (fun q ↦ by
-        rw [SmoothForm.coe_mpullback_subtype_val_apply,
+        rw [hf']
+        exact (SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_subtype_val_iff _).2 (hnd q))
+      (fun q ↦ by
+        rw [hf', SmoothForm.coe_mpullback_subtype_val_apply,
           SmoothForm.coe_mpullback_comp_subtypeVal_apply]
         exact heq q)
-  -- `Ψ = Ψ₀ ∘ φ` on `U₀`.
-  refine ⟨U₀, (Ψ₀ ∘ Subtype.val) ∘ φ, (hΨ₀N U₁ hU₁).comp φ.contMDiff,
-    fun _ ⟨q, hq⟩ ↦ hq ▸ (hφf q).1, hU₀G, fun g x h ↦ ?_, fun q h ↦ ?_, fun x ↦ ?_, ?_⟩
-  · simp only [Function.comp_apply, hφG g x h, hΨ₀G]
-  · obtain ⟨_, hfix, -⟩ := hφf q
-    exact congrArg Ψ₀ hfix
-  · exact IsLocalDiffeomorphAt.comp (hf := φ.isLocalDiffeomorph x)
-      (hg := IsLocalDiffeomorphAt.comp (hf := isLocalDiffeomorph_subtype_val (φ x))
-        (hg := hU₁ (φ x).property))
-  · have h₁ : ((Ψ₀ ∘ Subtype.val) ∘ Opens.inclusion hU₁) ∘ φ = (Ψ₀ ∘ Subtype.val) ∘ φ := by
-      funext y
-      simp
-    rw [SmoothForm.mpullback_inclusion_mpullback_subtypeVal] at hφσ
-    simpa only [SmoothForm.mpullback_mpullback, h₁] using hφσ
+  -- An open set `t` of `N₀` around `f(Q)` on which `Φ` pulls `Ψ₀^* σ` back to `σ₀`, and the
+  -- invariant core `U` of its image in `M`.
+  obtain ⟨t, ⟨ht, hft⟩, htσ⟩ := (hasBasis_nhdsSet (range f')).mem_iff.1 hΦσ
+  let T : Opens M := Opens.imageVal (⟨t, ht⟩ : Opens N₀)
+  let U := T.invariantCore G
+  have hUT : U ≤ T := Opens.invariantCore_le G T
+  have hUN : U ≤ N₀ := hUT.trans (Opens.imageVal_le _)
+  have hfU : range f ⊆ U := Opens.subset_invariantCore (by
+    rintro g _ ⟨q, rfl⟩
+    obtain ⟨q', hq'⟩ := hfG g q
+    rw [← hq']
+    refine Opens.mem_imageVal.2 ⟨hfN q', ?_⟩
+    rw [← hf']
+    exact hft (mem_range_self q'))
+  have hincl (g : G) (x : U) (hx : g • (x : M) ∈ U) :
+      Opens.inclusion hUN ⟨g • (x : M), hx⟩ = g • Opens.inclusion hUN x :=
+    Subtype.ext (by rw [hcN₀])
+  -- `Ψ = Ψ₀ ∘ Φ` on `U`.
+  refine ⟨U, ((Ψ₀ ∘ Subtype.val) ∘ Φ) ∘ Opens.inclusion hUN,
+    (hΨ₀N.comp Φ.contMDiff).comp (contMDiff_inclusion hUN), hfU,
+    fun g x hx ↦ Opens.smul_mem_invariantCore hx g, fun g x hx ↦ ?_, fun q h ↦ ?_,
+    fun x ↦ ?_, ?_⟩
+  · simp only [Function.comp_apply, hincl g x hx, hΦG, hcN₀, hΨ₀G]
+  · have hx : Opens.inclusion hUN ⟨f q, h⟩ = f' q := by rw [hf']
+    rw [Function.comp_apply, Function.comp_apply, Function.comp_apply, hx, hΦf, hf']
+  · exact IsLocalDiffeomorphAt.comp (hf := isLocalDiffeomorph_inclusion hUN x)
+      (hg := IsLocalDiffeomorphAt.comp (hf := Φ.isLocalDiffeomorph _)
+        (hg := IsLocalDiffeomorphAt.comp (hf := isLocalDiffeomorph_subtype_val _)
+          (hg := (Φ (Opens.inclusion hUN x)).property)))
+  · have key : SmoothForm.mpullback (Opens.inclusion hUN) (contMDiff_inclusion hUN)
+          (SmoothForm.mpullback Φ Φ.contMDiff (SmoothForm.mpullback _ hΨ₀N σ)) =
+        SmoothForm.mpullback (Opens.inclusion hUN) (contMDiff_inclusion hUN)
+          (SmoothForm.mpullback (Subtype.val : N₀ → M) contMDiff_subtypeVal σ₀) := by
+      refine Subtype.ext (funext fun x ↦ ?_)
+      obtain ⟨_, hxt⟩ := Opens.mem_imageVal.1 (hUT x.property)
+      rw [SmoothForm.coe_mpullback (Opens.inclusion hUN),
+        SmoothForm.coe_mpullback (Opens.inclusion hUN)]
+      exact (mpullback_inclusion_apply hUN _ x).trans
+        ((htσ hxt).trans (mpullback_inclusion_apply hUN _ x).symm)
+    rwa [SmoothForm.mpullback_inclusion_mpullback_subtypeVal, SmoothForm.mpullback_mpullback,
+      SmoothForm.mpullback_mpullback] at key
 
 end TauCeti.SmoothEmbedding
 

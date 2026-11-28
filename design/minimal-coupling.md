@@ -143,13 +143,13 @@ This file corrects part 39 of `DESIGN.md` in the same pull request:
   applied to an invariant form along an equivariant contraction, and it
   uses nothing of `Moser/Equivariant.lean`: its equivariance comes from
   `mfderiv_moserField` of `Moser/Field.lean`. The
-  equivariant relative Moser theorem of `Moser/Equivariant.lean`
-  (`TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_of_eq_along`)
-  takes no invariant primitive as a hypothesis either: it averages the
-  relative primitive over the group with
-  `TauCeti.SmoothForm.mextDerivₗ_measureAverage_of_invariant` of
-  `GroupAction/InvariantPrimitive.lean` of *Lie group actions*. So the part
-  uses that file as well as `GroupAction/Circle.lean` (the generator
+  equivariant relative Moser theorem is Tau Ceti's
+  (`Geometry/Symplectic/Manifold/RelativeMoser/Equivariant.lean`,
+  `TauCeti.SmoothTwoForm.exists_equivariant_diffeomorph_fix_embedding_eventually_mpullback_eq`,
+  for a compact submanifold), which `Moser/Equivariant.lean` applies.
+  It takes no invariant primitive as a hypothesis either: it averages the
+  relative primitive over the group itself. The part uses
+  `GroupAction/Circle.lean` of *Lie group actions* (the generator
   $\xi_1$ in the converse).
 
 ## Files
@@ -159,7 +159,7 @@ This file corrects part 39 of `DESIGN.md` in the same pull request:
 | `Geometry/Manifold/FiberBundle/Principal/RealChernClass.lean` | `realFirstChernClass` and its API |
 | `Geometry/Symplectic/Coupling/Basic.lean` | the predicate `IsCouplingForm`, nondegeneracy, the connection family of a coupling form, the cohomological condition |
 | `Geometry/Symplectic/Coupling/Existence.lean` | the construction; the existence half of the milestone |
-| `Geometry/Symplectic/Moser/Equivariant.lean` | the equivariant relative Moser theorems |
+| `Geometry/Symplectic/Moser/Equivariant.lean` | the equivariant Moser correction of a map along a compact invariant submanifold, from Tau Ceti's equivariant relative Moser theorem |
 | `Geometry/Symplectic/Coupling/Uniqueness.lean` | the uniqueness half of the milestone |
 | `Geometry/Symplectic/Coupling/Converse.lean` | the converse half of the milestone |
 
@@ -265,19 +265,14 @@ lines, with the smoothness lemmas of `iccHomeoI` if Mathlib lacks them.
 
 ### `Geometry/Symplectic/Moser/Equivariant.lean`
 
-It needs nothing of this part. It uses the relative primitive of
-`Moser/Relative.lean`, Tau Ceti's Moser theorem along the local flow
-(`Geometry/Symplectic/Manifold/RelativeMoser.lean`), the
-invariant core (`Topology/Algebra/GroupAction/InvariantCore.lean`), the Haar
-average of forms, `TauCeti.SmoothForm.measureAverage` with its jet lemmas
-(Tau Ceti's `Geometry/Manifold/DifferentialForm/Average.lean`), the
-invariance of that average for smooth forms,
-`TauCeti.SmoothForm.mpullback_smul_measureAverage_eq_self` (the library's
-`Geometry/Manifold/DifferentialForm/Average.lean`), the
-lemma that the average of a primitive of an invariant form is again a
-primitive, `TauCeti.SmoothForm.mextDerivₗ_measureAverage_of_invariant`
-(`GroupAction/InvariantPrimitive.lean`), and
-the library's and Tau Ceti's files on open subsets and local diffeomorphisms.
+It needs nothing of this part. It applies Tau Ceti's equivariant relative
+Moser theorem along a compact submanifold
+(`Geometry/Symplectic/Manifold/RelativeMoser/Equivariant.lean`,
+`TauCeti.SmoothTwoForm.exists_equivariant_diffeomorph_fix_embedding_eventually_mpullback_eq`)
+on the open set where a given equivariant map is a local diffeomorphism.
+Besides it, it uses the invariant core
+(`Topology/Algebra/GroupAction/InvariantCore.lean`) and the library's and
+Tau Ceti's files on open subsets and local diffeomorphisms.
 
 ### `Geometry/Symplectic/Coupling/Uniqueness.lean`
 
