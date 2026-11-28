@@ -343,10 +343,8 @@ def const (n : ℕ∞) (J₀ : TauCeti.AlmostComplexStructure W) :
     ContMDiffComplexStructure I n W (Bundle.Trivial M W) where
   toEndomorphism :=
     ⟨fun _ ↦ LinearMap.toContinuousLinearMap J₀.toLinearMap,
-      TauCeti.contMDiff_hom_bundle_of_inCoordinates_eq_const
-        (c := fun _ ↦ LinearMap.toContinuousLinearMap J₀.toLinearMap) fun _ _ _ _ ↦ by
-          ext v
-          simp [ContinuousLinearMap.inCoordinates]⟩
+      TauCeti.contMDiff_const_trivialHom (I := I) (n := n)
+        (LinearMap.toContinuousLinearMap J₀.toLinearMap)⟩
   square_neg _ := by
     ext v
     exact J₀.apply_apply v
@@ -1053,7 +1051,7 @@ variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topologic
 variable (I M) in
 /-- The `C^∞` topology on smooth almost complex structures on `M` given by the preferred
 trivializations `trivializationAt` of the endomorphism bundle of `TM`, each over its base set. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def trivializationAtFrameTopology : TopologicalSpace (SmoothAlmostComplexStructure I M) :=
   frameTopology (trivializationAt (EB →L[ℝ] EB)
       (fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x))

@@ -682,25 +682,31 @@ containing `ι '' closedBall 0 1`:
     issue 14d5 has the same corner, at its own height `χ ℓ δ`, and
     contains the segment of the cylinder below it, so the leaves are not
     disjoint there and their level function is not defined on the
-    cylinder. Issue 14d7 avoids both: the level `-1` of its final
-    function is a smooth hypersurface `Σ'` that agrees with `Σ` on
-    `{p | γ ^ 2 ≤ t p}` and beyond the corner, and is the cylinder
-    `t = δ' ^ 2` on `{p | s p ≤ 1}` for a `δ' < δ` close to `δ`.
-    Written as graphs over `R`, `Σ` is `r = ρ₁ R` (`ρ₁ = δ` for
-    `R ≤ χ δ`) and `Σ'` is `r = ρ' R`, `ρ'` the smoothed minimum
-    (Lemma 4.13 (d) for graphs over `R`, see issue 14d6) of `ρ₁` and a
-    second shape `ρ₂`, with `ρ₂ = δ'` on `Icc 0 R₀` for an
-    `R₀ ∈ Ioo 1 (χ δ)` and, after a short transition, convex with
-    `1 / (2 * δ) < ρ₂'' < 1 / δ`. Since the inside is the side where
-    `Ψ < -1`, two insides combine by intersection (the minimum of the
-    graphs over `R`, the maximum of the shapes over `r`). Where `|ρ₂'|`
-    is small the criterion over `R` allows a curvature `ρ₂''` up to
-    about `1 / r`, and the Struwe leaf has `ρ₁'' = 1 / (2 * ρ₁)`; so
-    `ρ₂ - ρ₁` is convex, negative with zero slope at `R₀`, and has one
-    zero `R_c`, transversal, which lies beyond `χ δ` if `ρ₂` rises by
-    less than `δ - δ'` on `Icc R₀ (χ δ)`; there `Σ` is smooth.
-    Issue 14d4 or 14d7, whichever proves the statement that meets the
-    corner, records it in `ERRATA.md` with that route.
+    cylinder. Issue 14d7 avoids both. Its final function is `-u` on the
+    leaf `u` of `exists_shapeFoliation_cylinder` (item of
+    `Surround/ModelHandle.lean`), a smooth family of leaves
+    `r = ρ u R` over `R`, and `Σ'` is the leaf `1`, so the level `-1`.
+    Followed outwards in `R`, `Σ'` is first the cylinder `t = δ' ^ 2`,
+    `δ' = ρ 1 0 ≤ δ / 32`, on `{p | s p ≤ 1}` and a little beyond; then
+    a convex bend of slope at most `7 / 4` over `R`, which stays below
+    the radius `δ` until the height `ψ 1 (5 * δ / 4)`, above the
+    corner height `χ 1 δ`; and from its crossing on, the leaf `ψ 1` as
+    a curve over `R`. That leaf is the output at `u = 1` of the
+    smoothing of the family of issue 14d5, whose rectangle contains
+    `u = 1`. The smoothing keeps its input on a neighbourhood of the
+    top edge `r = γ` of the rectangle, which is compact, so `ψ 1 = χ 1`
+    on a strip `Icc (γ - κ) γ` with `κ > 0`, and above `γ`, where both
+    are the standard leaf `√(64 * r ^ 2 + 1)`; below that strip it may
+    differ from `χ 1`. So `Σ'` agrees with `Σ`, the hypersurface of
+    `χ 1` at the same `δ`, on `{p | γ ^ 2 ≤ t p}` and a little below,
+    and near the corner of `Σ` it passes inside it, at radius below
+    `δ`. The statement of issue 14d7 exports only the agreement on
+    `{p | γ ^ 2 ≤ t p}`. Relabelling the leaves cannot move the label
+    `1` to another leaf: the label of a leaf is its level on its
+    standard part, which `Ψ = Ψst` fixes there. Issue 14d7 records the
+    corner of `Σ` in `ERRATA.md`, with this route, in the pull request
+    for `exists_modelHandle_exterior` (issue #9005), the first statement
+    of the library that meets it.
 
 - `Surround/ShapeFamily.lean` (issue 14d5): the families of §4.6.
   `isConvexShapeAt_struweShape_two` (Lemma 4.23: for `0 < δ`, `4 ≤ d`,
@@ -1451,15 +1457,6 @@ containing `ι '' closedBall 0 1`:
        and, by the one-sided blend lemma
        `exists_forall_isConvexShapeAt_mul_add_one_sub_mul_of_sub_lt_iteratedDeriv_two`
        (`Surround/ConvexShape/Basic.lean`), a convex shape.
-    The shapes of `exists_convexShapeFamily_surround` have vertical
-    tangents at `r = δ`, where they are not graphs over `r`. A second
-    form of this statement, with `r` as a function of `R` and the
-    criterion of 14d1 rewritten for it
-    (`Surround/ShapeFoliation/OverR.lean`), was made for a smoothing
-    near that line. The route of issue 14d7 does not use it there: it
-    smooths over `r` only above some `r_a > δ`, and writes the leaves
-    near the cylinder as smoothed minima of curves over `R` that are
-    already smooth.
   - `exists_shapeFoliation_bounded_below` (`Surround/ShapeFoliation/Smoothing.lean`):
     `exists_shapeFoliation` with two more conclusions, which bound the
     output from below by the earlier members of the input, in value and
@@ -1495,134 +1492,6 @@ containing `ι '' closedBall 0 1`:
     in value follows from the uniform continuity of `χ` on `Q`. Building
     issue (14d6): this theorem, and `exists_shapeFoliation` from it
     (about 250 lines).
-  - `exists_shapeFoliation_rel_boundary` (`Surround/ShapeFoliation/Smoothing.lean`):
-    the form of `exists_shapeFoliation` that keeps `χ` near the whole
-    boundary of `Q`. Write `∂Q` for
-    `({ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂) ∪ (Icc ℓ₀ ℓ₁ ×ˢ {r₁, r₂})`. Statement:
-
-    ```
-    theorem exists_shapeFoliation_rel_boundary {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ : ℝ}
-        {U : Set (ℝ × ℝ)} (hr₁ : 0 < r₁) (hℓ : ℓ₀ < ℓ₁) (hr : r₁ < r₂)
-        (hC2 : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, ContDiffAt ℝ 2 (χ x.1) x.2)
-        (hc : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, IsConvexShapeAt (χ x.1) x.2)
-        (hcont : ∀ k ≤ 2, ContinuousOn (fun x : ℝ × ℝ ↦ iteratedDeriv k (χ x.1) x.2)
-          (Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂))
-        (htop : ∀ ℓ ∈ Ico ℓ₀ ℓ₁, ∀ r ∈ Icc r₁ r₂, χ ℓ r < χ ℓ₁ r)
-        (hU : U ∈ 𝓝ˢ ({ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂ ∪ Icc ℓ₀ ℓ₁ ×ˢ {r₁, r₂}))
-        (hsmooth : ContDiffOn ℝ ∞ (Function.uncurry χ) U)
-        (hmono : ∀ x ∈ U, 0 < deriv (fun ℓ' ↦ χ ℓ' x.2) x.1) :
-        ∃ ψ : ℝ → ℝ → ℝ, ContDiffOn ℝ ∞ (Function.uncurry ψ) (Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂) ∧
-          (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, IsConvexShapeAt (ψ x.1) x.2) ∧
-          (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, 0 < deriv (fun ℓ' ↦ ψ ℓ' x.2) x.1) ∧
-          Function.uncurry ψ =ᶠ[𝓝ˢ ({ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂ ∪ Icc ℓ₀ ℓ₁ ×ˢ {r₁, r₂})]
-            Function.uncurry χ
-    ```
-
-    The hypotheses are those of `exists_shapeFoliation` with `{r₂}`
-    replaced by `{r₁, r₂}` in `hU`. Neither statement implies the other:
-    this one asks for more (smoothness and `0 < ∂χ/∂ℓ` near the lower
-    edge) and gives more. So `exists_shapeFoliation` stays as its own
-    theorem: issue 14d7 applies it, in the form
-    `exists_shapeFoliation_bounded_below`, on `Icc u₃ u₄ ×ˢ Icc r_a γ`,
-    and `Surround/ShapeFoliation/OverR.lean` follows its proof. The new
-    form was made for a route of issue 14d7 that would join the leaves
-    first and smooth them second; the route below smooths first, so
-    issue 14d7 does not use it. Both are proved from the same two
-    lemmas, so that the assembly of step 5 is written once.
-
-    The route, against the five steps above. Steps 1–3 are used as they
-    are. Write `B = Icc r₁ r₄ ∪ Icc r₃ r₂` for the two bands, with
-    `r₁ < r₄ < r₃ < r₂`.
-    1. *The band of the chain becomes a compact set* (a refactor, its own
-       building issue). Everything step 4 asks of the band
-       `Icc r₃ r₂` is asked pointwise or through compactness, so the
-       band can be any compact `B ⊆ Icc r₁ r₂`:
-       `ContDiffOn.exists_contDiff_abs_iteratedDeriv_sub_lt` and
-       `…_of_contDiffAt` keep `f` near a compact `C ⊆ ℝ` instead of
-       `Icc c b` (their proof is already
-       `ContDiffOn.exists_contDiff_norm_iteratedFDeriv_sub_lt`, which
-       takes a compact `C`); `exists_contDiff_abs_iteratedDeriv_sub_lt_of_mem_Icc`
-       keeps `χ ℓ` near `B` and, for `ℓ = a`, near `Icc r₁ r₂ ⊇ B`;
-       `abs_iteratedDeriv_shapeChain_sub_lt_of_mem_band`,
-       `exists_shapeChain_of_deriv_pos`, `exists_monotone_shapeChain` and
-       `exists_antitone_shapeChain_overR` take `Icc a b ×ˢ B` for the
-       band, `{a} ×ˢ Icc r₁ r₂ ∪ Icc a b ×ˢ B ⊆ U` and `B ⊆ Icc r₁ r₂`
-       for `hr₁₃`. The rate `m` and the Lipschitz bound `L` come from
-       `IsCompact.exists_pos_mul_sub_le_sub_of_deriv_pos` and
-       `IsCompact.exists_abs_deriv_sub_le_mul`
-       (`Analysis/Calculus/Deriv/Rectangle.lean`), which already take a
-       compact set of `r`; the band lemma uses `B` only in `hAb`,
-       `hrate`, `hL`, `hu` and `hr`. The callers pass `B = Icc r₃ r₂`.
-       With `B` as above the chain is within `τ` of `χ` on both bands,
-       because its stand-ins `A i` equal `χ (t i)` near `B`, and
-       `χ` is increasing in `ℓ` on the lower band by `hmono`.
-    2. *The glued family and a blend with a given cutoff* (a refactor,
-       its own building issue). `exists_glued_shapeFamily`: the part of
-       the proof of `exists_shapeFoliation` before the blend. Its inputs
-       are the hypotheses `hr₁`–`htop` of that theorem, an open set `U'`
-       on which `χ` is smooth with `0 < ∂χ/∂ℓ`, a compact
-       `B ⊆ Icc r₁ r₂` with `Icc ℓ₀ ℓ₁ ×ˢ B ⊆ U'`, for each `w > 0` an
-       `s ∈ Ioc 0 w` with `3 * s ≤ ℓ₁ - ℓ₀` whose two strips lie in `U'`
-       (the conclusion of
-       `exists_isOpen_band_strips_subset_of_mem_nhdsSet`), and a `τ > 0`.
-       It gives a `ψ'` smooth on `ℝ²` whose members are convex shapes
-       with `0 < ∂ψ'/∂ℓ` on `Q`, equal to `χ` near
-       `{ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂`, and on `Icc ℓ₀ ℓ₁ ×ˢ B` within `τ` of
-       `χ` in value and first `r`-derivative and above `χ'' - τ` in
-       second. Its proof is the present one with `B` for `Icc r₃ r₂`:
-       the pieces near `ℓ₀` and `ℓ₁` and the bound `hT₁m` hold on all of
-       `[r₁, r₂]`, and the closeness of `C b` to `χ b` on `B` is the
-       chain's (point 1). `exists_blend_shapeFamily_of_cutoff`: the
-       blend lemma with the cutoff as an input, for a compact
-       `B ⊆ ℝ`, an open `V ⊇ Icc ℓ₀ ℓ₁ ×ˢ B` on which `χ` is smooth, with
-       convex shapes and `0 < ∂χ/∂ℓ` on `Icc ℓ₀ ℓ₁ ×ˢ B`, an open
-       `W ⊆ ℝ` with `Icc r₁ r₂ ⊆ W ∪ B`, and a smooth `ρ` with values in
-       `[0, 1]` and `EqOn ρ 1 W`; it gives `τ > 0` and, for every `ψ₀` as
-       in `exists_blend_shapeFamily` that is `τ`-close to `χ` on
-       `Icc ℓ₀ ℓ₁ ×ˢ B`, the conclusions of that lemma with
-       `univ ×ˢ W ∪ V` for the set of smoothness. Its hypotheses for
-       `exists_forall_isConvexShapeAt_mul_add_one_sub_mul_of_sub_lt_iteratedDeriv_two`
-       are checked on `K = Icc ℓ₀ ℓ₁ ×ˢ B`: compact; `χ` a convex shape
-       and smooth there, so its `r`-derivatives are jointly continuous
-       (`ContDiffAt.continuousAt_iteratedDeriv_prod_right`); `ρ` is `C²`
-       and `0 ≤ ρ`. At a point of `Q` with `r ∈ W` the blend is `ψ₀`
-       near `r`; otherwise `r ∈ B` and the blend lemma applies, and
-       `deriv_mul_add_one_sub_mul_pos` gives the `ℓ`-derivative, as now.
-       `contDiffOn_blend` takes `W` for `Iio r₃`, and
-       `blend_eventuallyEq_nhdsSet_union` a set `R` of heights with
-       `ρ =ᶠ[𝓝 r] 0` for `r ∈ R` in place of `{r₂}` (its proof is
-       already pointwise in `r`). `exists_blend_shapeFamily` is then the
-       case `W = Iio r₃`, `B = Icc r₃ r₂` with its present cutoff, and
-       `exists_shapeFoliation` is the glued family followed by it.
-    3. *The new theorem* (its own building issue, after the two above).
-       `exists_isOpen_bands_strips_subset_of_mem_nhdsSet`: for `U` a
-       neighbourhood of `∂Q`, an open `U' ⊆ U`, heights
-       `r₁ < r₄ < r₃ < r₂` with `Icc ℓ₀ ℓ₁ ×ˢ B ⊆ U'`, and the strips
-       of the present lemma. Its proof is that lemma's, with a
-       thickening by `d > 0` of the compact set `∂Q` inside `U'` giving
-       both bands: `r₄ = r₁ + e` and `r₃ = r₂ - e` with
-       `e = min d ((r₂ - r₁) / 4)`. The cutoff is a `ContDiffBump` (Mathlib)
-       centred at `(r₄ + r₃) / 2` with inner radius `(r₃ - r₄) / 2` and
-       outer radius below `(r₃ - r₄) / 2 + min (r₄ - r₁) (r₂ - r₃)`:
-       smooth, with values in `[0, 1]`, equal to `1` on `W = Ioo r₄ r₃`
-       and `0` near `r₁` and near `r₂`, and `Icc r₁ r₂ ⊆ W ∪ B`. Then
-       `exists_blend_shapeFamily_of_cutoff` with `V = U'` gives `τ`: its
-       hypotheses on `χ` are `hsmooth` and `hmono` on `U' ⊆ U`, and `hc`
-       on the bands, which lie in `Q`. `exists_glued_shapeFamily` with
-       that `τ`, `U'`, `B` and the strips gives `ψ'`, which is a `ψ₀` as
-       the blend lemma asks for, and the blend
-       `ρ r * ψ' ℓ r + (1 - ρ r) * χ ℓ r` is the `ψ` of the statement:
-       smooth on `univ ×ˢ W ∪ U' ⊇ Q`, convex shapes with
-       `0 < ∂ψ/∂ℓ` on `Q`, and equal to `χ` near
-       `{ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂` (where `ψ'` is) and near
-       `Icc ℓ₀ ℓ₁ ×ˢ {r₁, r₂}` (where `ρ` vanishes), by
-       `blend_eventuallyEq_nhdsSet_union` with `R = {r₁, r₂}`.
-    So a second blend near `r₁` goes through as the one near `r₂` does,
-    and the two are one blend by a cutoff that vanishes at both ends:
-    the closeness that the blend lemma needs is, on the lower band, the
-    same as on the upper one, from below only in the second
-    `r`-derivative near `ℓ₁`, and the lemma asks of the cutoff only that
-    it be `C²` and nonnegative, not that it be monotone.
   - `exists_contDiff_shapeLevel` (`Surround/ShapeFoliation/Level.lean`,
     the function of a foliation): a family
     as above, on `Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂` and with `0 < ∂χ/∂ℓ`, defines,
@@ -1661,13 +1530,8 @@ containing `ι '' closedBall 0 1`:
 
     ```
     theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
-        ∀ᶠ δ in 𝓝[>] 0, ∃ χ₁ : ℝ → ℝ, ∃ u₂ > 1, ∃ ε > 0, ∃ σ > 0,
+        ∀ᶠ δ in 𝓝[>] 0, ∃ u₂ > 1, u₂ < 1 + γ ∧ ∃ ε > 0, ∃ σ > 0,
           ∃ ρ T : ℝ → ℝ → ℝ,
-          -- the top leaf of the family of issue 14d5
-          ContDiffOn ℝ ∞ χ₁ (Ioi δ) ∧ ContinuousOn χ₁ (Ici δ) ∧
-          StrictMonoOn χ₁ (Ici δ) ∧ (∀ r, δ < r → IsConvexShapeAt χ₁ r) ∧
-          (∀ r, γ ≤ r → χ₁ r = √(64 * r ^ 2 + 1)) ∧
-          Tendsto (deriv χ₁) (𝓝[>] δ) atTop ∧ 1 < χ₁ δ ∧ χ₁ δ < 1 + γ ∧
           -- the leaves `r = ρ u R` over `R > 0`
           ContDiffOn ℝ ∞ (Function.uncurry ρ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ioi 0) ∧
           (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R →
@@ -1681,26 +1545,40 @@ containing `ι '' closedBall 0 1`:
             0 ≤ deriv (T u) s ∧
             deriv (T u) s + 2 * s * max (iteratedDeriv 2 (T u) s) 0 < 1 ∧
             deriv (fun u' ↦ T u' s) u < 0) ∧
-          -- standard leaves near the bottom, and wherever `γ ≤ r`
+          -- standard leaves near the bottom, and wherever `γ ≤ r` on the
+          -- leaf or on the standard leaf of the same label
           (∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
             ρ u R = √(R ^ 2 - u) / 8) ∧
-          (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R → γ ≤ ρ u R →
-            ρ u R = √(R ^ 2 - u) / 8) ∧
+          (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
+            (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8) ∧
           -- the top leaves are cylinders on `s ≤ 1`; `Σ'` is the leaf `1`
           (∃ u₁ < 1, ∀ u ∈ Icc u₁ u₂, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0) ∧
-          ρ 1 0 < δ ∧ ∃ r₁ ∈ Ioo δ γ, ∀ r, r₁ ≤ r → ρ 1 (χ₁ r) = r
+          ρ 1 0 < δ
     ```
 
-    The leaf `u` is `{p | ρ u (√(s p)) = √(t p)}`. The `u₁` clause is
-    what `exists_modelHandle_collar` needs, the leaves `u ∈ Ioc 1 u₂` the
-    collar inside `Σ'`, and the last clause says that `Σ'` is `Σ` from the
-    radius `r₁` on. As the route below stands, with `1 < u₄`, the leaf
-    `1` is changed by the smoothing on `Icc r_a γ`; the next design issue
-    either moves the label `1` into the strip kept near `u₄` (the
-    relabelling found by the split of #9003) or replaces the last clause
-    by the one its construction gives, and fixes `r₁`, `δ' = ρ 1 0` and
-    the rest of the constants of `Σ'`. `0 ≤ ∂ρ/∂R` and `0 ≤ ∂T/∂s` give
-    `∂H/∂s ≤ 0` in `exists_modelHandle_exterior`.
+    The leaf `u` is `{p | ρ u (√(s p)) = √(t p)}`, and `Σ'` is the leaf
+    `1`. The `u₁` clause is what `exists_modelHandle_collar` needs, the
+    leaves `u ∈ Ioc 1 u₂` the collar inside `Σ'`, and `δ' = ρ 1 0` is the
+    radius of its cylinder. The clause on standard leaves gives
+    `Ψ = Ψst` on `{p | γ ^ 2 ≤ t p}` (its first case), and says that
+    `Σ'` is the standard level `s = 64 * t + 1` there (its second case
+    at `u = 1`, with `R ^ 2 = 64 * r ^ 2 + 1`); that is what `Σ'`
+    shares with `Σ` by this statement, see issue 14d4's paragraph on
+    the corner. With
+    `u₂ < 1 + γ`, the second case also makes every leaf standard on
+    `{p | (1 + γ) ^ 2 ≤ s p}` when the theorem is applied with `γ / 8`
+    for `γ`, as `Ψ = Ψst` there in `exists_modelSurround` needs.
+    `0 ≤ ∂ρ/∂R` and `0 ≤ ∂T/∂s` give `∂H/∂s ≤ 0` in
+    `exists_modelHandle_exterior`.
+
+    The statement does not name the top leaf `χ 1` of issue 14d5: the
+    clause on standard leaves says what its uses need of the leaf `1`
+    without it, so `exists_modelHandle_exterior` takes `χ 1` from
+    `exists_convexShapeFamily_surround` at the same `δ` (both statements
+    hold for all small `δ`). The conjuncts stay unbundled, and
+    `√(R ^ 2 - u) / 8` gets no definition: no statement outside this
+    one uses them, and its proof may write the standard leaf with a
+    `local notation`.
 
     *Where the family is made smooth.* Take `χ` from
     `exists_convexShapeFamily_surround` with `γ / 8` for `γ`, `χ₁ = χ 1`,
@@ -1726,7 +1604,7 @@ containing `ι '' closedBall 0 1`:
     rectangle in `R` tall enough to reach the corners of the top leaves,
     above `R = 1`, contains points of the low leaves with `γ ≤ r`, which
     would then no longer be standard. The only radii are `r_a` and `γ` here, `r₀` of issue
-    14d5, `R_q` below, and the `r₁` of `Σ'`. The family starts at `u₀`;
+    14d5, and `R_q` below. The family starts at `u₀`;
     below the leaf `u₀`, `exists_modelHandle_exterior` uses `64 * t - s`,
     the level of the standard leaves `st u` for `u < u₀`, so nothing is
     asked of `χ` for `ℓ < -8 * δ` and no two-sided form of its clause at
@@ -1751,8 +1629,8 @@ containing `ι '' closedBall 0 1`:
 
     *The leaves near the cylinder.* The leaf `u` is
     `ρ u = -smoothedMax w (-ρ̂ u) (-q u)`, the smoothed minimum of
-    `isConvexShapeOverRAt_smoothedMin` (`Surround/ConvexShape/SmoothedMax.lean`;
-    no lemma of `OverR.lean` is used), for a small width `w > 0`, where
+    `isConvexShapeOverRAt_smoothedMin` (`Surround/ConvexShape/SmoothedMax.lean`),
+    for a small width `w > 0`, where
     `ρ̂ u = st u` for `u ≤ u₀ + η` and `ρ̂ u = ψ̂ u` beyond, and `q u R = c u + Q u R`
     with `c` smooth, `c' < 0`, and `Q u = 0` on `Icc 0 (R_q u)`,
     `Q` smooth in `(u, R)` and nondecreasing in `R`, with `c' + ∂Q/∂u < 0`.
@@ -1795,9 +1673,10 @@ containing `ι '' closedBall 0 1`:
     and `M₀` as below; the leaves `u > u₀ + η` are in the next
     paragraph. As `χ̃ u` increases on `Ici δ`, its corner height `χ̃ u δ`
     is below `χ̃ u r₀ = √(64 * r₀ ^ 2 + u) < 8 * r₀ < R_q`: `R_q`
-    lies above the corners of all these leaves. This answers, for
-    `u ≤ u₃'`, the question of the review of #8934 on the corner heights
-    of the low leaves, with no new clause in issue 14d5. Beyond `R_q` both
+    lies above the corners of all these leaves. For these leaves this
+    answers the question of the review of #8934 on the corner heights,
+    with no new clause in issue 14d5; the paragraph after the leaves
+    past `u₀ + η` answers it for every `u`. Beyond `R_q` both
     choices of `ρ̂ u` are `st u`, whose slope `R / (8 * √(R ^ 2 - u))` is
     below `1 / 8` as `u < 0`, so `q u - st u` increases on
     `Ici (3 * R_q)` with slope at least `3 / 8`. Take `w` at most half of
@@ -1836,9 +1715,10 @@ containing `ι '' closedBall 0 1`:
       `ρ̂ u = st u` with `(st u)' ≤ R / (8 * √(-u))` and
       `√(-u) = 8 * st u 0 ≥ 16 * w`.
     *The leaves past `u₀ + η`.* There `c` keeps decreasing, with
-    `c ≤ δ / 32`, and `q u` leaves the cylinder by a sharp bend placed
-    just below the height `R_a u = ψ u r_a`, where `ψ̂ u` reaches the
-    lower edge of the smoothing rectangle (`ψ u = χ̃ u` for `u ∉ Icc u₃ u₄`).
+    `0 < c ≤ δ / 32` on `Icc (u₀ + η) u₂`, and `q u` leaves the
+    cylinder by a sharp bend placed just below the height
+    `R_a u = ψ u r_a`, where `ψ̂ u` reaches the lower edge of the
+    smoothing rectangle (`ψ u = χ̃ u` for `u ∉ Icc u₃ u₄`).
     `R_a` is smooth in `u`, as `ψ` is (the kept strips at `u₃` and `u₄`,
     the clause on `ℓ₃`, the continuation), and strictly increasing, as
     `∂ψ/∂u > 0`. Write `s₀ = 7 / 4` for the slope after the bend.
@@ -1962,14 +1842,62 @@ containing `ι '' closedBall 0 1`:
 
     No corner height needs a new clause of issue 14d5 (the question of the
     review of #8934): `q u ≤ ψ̂ u - w` up to `R_a u` whatever the corner
-    is. The leaves near `u₄` are those of the smoothing, kept near
-    `u = u₄`; for `u ≥ 1`, `R_p u ≥ R_a u - a > χ 1 r_a - δ`. The next
-    design issue designs the top end: the leaves near `u₄`, so that the
-    leaf `1` is `Σ'`, the constants of `Σ'`, and `R_q u ≥ 1` for
-    `u ≥ u₁`. `isConvexShapeAt_sqrtSubLeaf` and
+    is. `isConvexShapeAt_sqrtSubLeaf` and
     `Real.smoothTransition.eventually_abs_deriv_sub_div_le` replace no
     step here: the route uses only the slope clause near the cutoff
     leaves.
+
+    *The top end and `Σ'`.* The leaves `u ∈ Icc u₄ u₂` are the
+    continuation `χ̃ u`, outside the smoothing rectangle, and those near
+    `u₄` are also those that the smoothing keeps. Take `u₂ - 1` small,
+    as `u₄ - 1`: then the continuation is a convex shape there, its
+    slope over `R` is at most `15 / 14` where `r_a ≤ ψ̂ u ≤ 3 * δ`, and
+    `u₂ < 1 + γ`. For `u > u₄`, `R_a u = χ̃ u r_a > χ₁ r_a`, so these
+    leaves are in the second crossing case with `u > u_B - ε`, and the
+    bullets above apply to them as written.
+    - *The height of the bend at the top.* For every leaf of issue 14d5,
+      the first part of the slope clause and `log x < x - 1` give
+      `∂χ/∂r ≥ √(δ / (r - δ))` on `Ioc δ r_a`, so
+      `χ ℓ r_a > χ ℓ δ + δ`, the integral being `δ`; in particular
+      `χ₁ r_a > χ₁ δ + δ > 1 + δ`. By the joint continuity of `χ̃` on
+      `Icc u₀ 1 ×ˢ Ioi δ`, choose `u₁ ∈ Ioo u_B 1` and
+      `u₁' ∈ Ioo u₃ u₁` with `χ̃ u r_a > χ₁ δ + δ` for `u ∈ Icc u₁' 1`,
+      and take the `ε` of the smoothing after them, at most `u₁ - u₁'`
+      and below `χ̃ u₁' r_a - χ₁ δ - δ`. The value bound of
+      `exists_shapeFoliation_bounded_below` with `ℓ' = u₁'` then gives
+      `R_a u > χ₁ δ + δ` for `u ∈ Icc u₁ u₄`, and the continuation gives
+      it beyond `u₄`.
+    - *The cylinders on `s ≤ 1`.* For `u ∈ Icc u₁ u₂`, `a ≤ δ` gives
+      `R_q u = R_p u ≥ R_a u - a > 1`. On `Icc 0 (R_p u)`, `q u = c u`,
+      and `q u ≤ ψ̂ u - w`, so `ρ u = c u` there: this is the `u₁`
+      clause. The radius of `Σ'` is `δ' = ρ 1 0 = c 1`, in
+      `Ioc 0 (δ / 32)`, so `ρ 1 0 < δ`; the leaves `u ∈ Icc u₁ u₂` are
+      the cylinders of radii `c u`, between `c u₂` and `c u₁ > δ'`.
+    - *`Σ'`.* The leaf `1` is the cylinder `c 1` up to `R_p 1`, then
+      the bend `c 1 + P_1`, then `ψ̂ 1` from its crossing on. Up to
+      `R_a 1 > χ₁ δ + δ` its radius is below `δ - w`, so it passes
+      inside the corner of `Σ`. It agrees with `Σ` where `ψ 1 = χ₁`:
+      on the strip `Icc (γ - κ) γ` that the smoothing keeps near its top
+      edge, taking `γ - κ > 3 * δ` so that the crossing has ended, and
+      from `γ` on. Below that strip the smoothing need not keep the
+      leaf `1`. Moving the label `1` to another leaf is not possible:
+      the standard part of a leaf fixes its label, as `Ψ = Ψst` there.
+    - *The clause on standard leaves.* Before its crossing every leaf
+      has `ψ̂ u < γ` (the bounds `3 * δ`, `C_L / 8 + r₀ + δ` and
+      `st u R_e` above), and `ψ̂ u` reaches `γ` at `R = √(64 * γ ^ 2 + u)`,
+      as `ψ u` is standard from `γ` on. So for
+      `64 * γ ^ 2 + u ≤ R ^ 2` the leaf is past its crossing, and
+      `ρ u R = ψ̂ u R ≥ γ` is standard.
+
+    This answers the notes of the reviews of #6682 and #5592: the leaf
+    `1` is the smoothed leaf `ψ 1` beyond its crossing, and
+    `exists_modelHandle_exterior` refers to the leaf `1` of this
+    theorem; `Σ'` agrees with `Σ` on `{p | γ ^ 2 ≤ t p}` and on a strip
+    below it, and the statement exports the first; the
+    shape whose leaf `1` is joined is the family's `χ 1`, not that of
+    `exists_convexShape_surround`; and the old construction by a box in
+    `R` is gone, its question being answered by the clause on standard
+    leaves and `u₂ < 1 + γ`.
 
     *Near the axis* (`s = R ^ 2 < σ` with `σ < R_q ^ 2`), with
     `F u s = √(s - u) / 8`, the leaves are
@@ -2022,8 +1950,9 @@ containing `ι '' closedBall 0 1`:
     `Σ`): there are `δ ∈ Ioo 0 γ` and a shape `χ` with the properties
     that `exists_convexShape_surround` gives, so that `Σ` is a
     hypersurface as in Theorem 4.1, a `δ' ∈ Ioo 0 δ` and the `Σ'` of
-    issue 14d4's paragraph on the corner, and on the closed outside
-    `Ωext = {p | ρ' (√(s p)) ≤ √(t p)}` of `Σ'` a continuous
+    issue 14d4's paragraph on the corner (the leaf `1` of
+    `exists_shapeFoliation_cylinder`, `δ' = ρ 1 0`), and on the closed
+    outside `Ωext = {p | ρ 1 (√(s p)) ≤ √(t p)}` of `Σ'` a continuous
     `Ψ = H ∘ shape`, with `Ψ = Ψst` on `Ωext ∩ {p | γ ^ 2 ≤ t p}` and
     `Ψ = -1` exactly on `Σ'`, smooth on `Ωext` with `∂H/∂t > 0` and
     `∂H/∂s ≤ 0`, such that `g ∘ Ψ` is strictly plurisubharmonic on
@@ -2038,12 +1967,17 @@ containing `ι '' closedBall 0 1`:
     smaller `γ'` for `γ`) continued by the levels of the separable
     interpolation above, which replaces Proposition 3.26,
     and `exists_shapeFoliation_cylinder` for Proposition 3.25, which
-    smooths the family by `exists_shapeFoliation` (over `r`, in `u`);
+    smooths the family by `exists_shapeFoliation_bounded_below` (over
+    `r`, in `u`);
     `Ψ` is `-u` on its leaf `u`, smooth by
     `exists_contDiff_shapeLevel_overR` on `R > 0` and by
     `exists_contDiff_shapeLevel_overS` near the axis, and `Σ'` is its
-    leaf `1`. So `χ` is the shape `χ 1` of that family,
-    continued, and not the one of `exists_convexShape_surround`.
+    leaf `1`, the smoothed leaf `ψ 1` beyond its crossing, not `χ 1`.
+    The `χ` of the statement is `χ 1` of
+    `exists_convexShapeFamily_surround` at the same `δ`, and `Σ'`
+    agrees with its `Σ` on `{p | γ ^ 2 ≤ t p}`, where both are the
+    standard level; `δ₁` is the radius `ρ u₁ 0 > δ'` of the leaf `u₁`
+    of the `u₁` clause.
   - `exists_modelHandle_collar` (Corollary 4.3): for small `σ > 0`, the
     same on an open `Ω ⊇ Ωext` with values in `Ioi (-1 - σ)`, and a
     smooth increasing `f` with `f (Ψ p) = √(t p)` on
@@ -3201,8 +3135,9 @@ agree (forms pulled back by `Subtype.val`).
      moves the function from `f p + R_i` to `f p + R_{i+1}` with the field
      `A t_{i+1}` fixed; the last move goes to `f p + Q'`. The homotopies
      glue by `IsWeinsteinHomotopy.trans` at the barriers of *Barriers*.
-  The linear steps 2 and 3 are lemmas about operators on the model
-  space, stated in the same file. The target
+  The linear step 2 is a lemma about operators on the model space,
+  stated in the same file; step 3 is stated for any finite-dimensional
+  real normed space in `Analysis/ODE/LyapunovBilinForm.lean`. The target
   of 16b is the case `(ω', X', f')` = the constant form, `modelHandleField
   k m` and `f p + modelHandle k m a b` read through the chart: the
   corollary `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`.

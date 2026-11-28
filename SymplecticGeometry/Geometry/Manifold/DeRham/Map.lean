@@ -25,11 +25,19 @@ closed form back to forms that differ by an exact form, and its case for the sli
 map `F : [0, 1] × M → M'`,
 `TauCeti.SmoothForm.mpullback_slice_zero_sub_mpullback_slice_mem_exactForms`, through the
 homotopy `(x, s) ↦ F (s t, x)`; in particular for the slices of a smooth isotopy,
-`TauCeti.SmoothForm.mpullback_sub_mpullback_timeSlice_mem_exactForms`. Finally, the class-level
+`TauCeti.SmoothForm.mpullback_sub_mpullback_timeSlice_mem_exactForms`. Also the class-level
 form of an identity of pull-backs, `TauCeti.deRhamCohomology.map_mk_eq_mk_of_mpullback_eq`: a
 smooth map that pulls a closed form `α` back to a closed form `β` sends the class of `α` to that
 of `β`; in particular, a diffeomorphism in the stabilizer of a closed form fixes its class,
 `TauCeti.deRhamCohomology.map_mk_of_mem_diffeomorphStabilizer`.
+
+Finally, products `U × N` whose first factor `U` contracts smoothly to a point `c`: the map
+`(u, y) ↦ (c, y)` induces the identity on de Rham cohomology,
+`TauCeti.deRhamCohomology.map_prodMk_const_snd_eq_id`, and at the level of forms a closed form
+on `U × N` differs by an exact form from the pull-back along `Prod.snd` of its restriction to the
+slice `{c} × N`, `TauCeti.SmoothForm.sub_mpullback_snd_mpullback_prodMk_mem_exactForms`. Both
+apply homotopy invariance to the homotopy `((u, y), t) ↦ (G (u, t), y)` built from a contraction
+`G` of `U`.
 
 ## References
 
@@ -102,6 +110,35 @@ theorem mpullback_sub_mpullback_timeSlice_mem_exactForms [IsManifold I ∞ M]
       (funext (h.timeSlice_apply t))]
   exact mpullback_slice_zero_sub_mpullback_slice_mem_exactForms h.contMDiff t hγ
 
+section ProdContraction
+
+variable {EN HN : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
+  {J : ModelWithCorners ℝ EN HN} {U N : Type*} [TopologicalSpace U] [ChartedSpace H U]
+  [IsManifold I ∞ U] [TopologicalSpace N] [ChartedSpace HN N] [IsManifold J ∞ N]
+
+/-- **Closed forms on a product with a contractible factor.** Let `G : U × [0, 1] → U` be a
+smooth homotopy from the identity of `U` to the constant map at `c`. Then every closed form `Θ`
+on `U × N` differs by an exact form from `pr₂^* (ι_c^* Θ)`, the pull-back along the second
+projection of the restriction of `Θ` to the slice `ι_c : y ↦ (c, y)`. -/
+theorem sub_mpullback_snd_mpullback_prodMk_mem_exactForms {G : U × Set.Icc (0 : ℝ) 1 → U}
+    (hG : ContMDiff (I.prod (𝓡∂ 1)) I ∞ G) {c : U} (hG₀ : ∀ x, G (x, 0) = x)
+    (hG₁ : ∀ x, G (x, 1) = c) {k : ℕ} {Θ : SmoothForm (I.prod J) (U × N) ℝ k}
+    (hΘ : Θ ∈ closedForms (I.prod J) (U × N) k) :
+    Θ - SmoothForm.mpullback Prod.snd contMDiff_snd
+        (SmoothForm.mpullback (fun y ↦ (c, y)) (contMDiff_const.prodMk contMDiff_id) Θ) ∈
+      exactForms (I.prod J) (U × N) k := by
+  have h := mpullback_sub_mem_exactForms_of_homotopy contMDiff_id
+    (g := fun p : U × N ↦ (c, p.2)) (contMDiff_const.prodMk contMDiff_snd)
+    (F := fun q : (U × N) × Set.Icc (0 : ℝ) 1 ↦ (G (q.1.1, q.2), q.1.2))
+    ((hG.comp ((contMDiff_fst.comp contMDiff_fst).prodMk contMDiff_snd)).prodMk
+      (contMDiff_snd.comp contMDiff_fst)) (fun x ↦ by simp [hG₀]) (fun x ↦ by simp [hG₁]) hΘ
+  rw [mpullback_id, LinearMap.id_apply] at h
+  rwa [mpullback_mpullback,
+    mpullback_congr (f := (fun y : N ↦ (c, y)) ∘ Prod.snd) _
+      (contMDiff_const.prodMk contMDiff_snd) rfl]
+
+end ProdContraction
+
 end TauCeti.SmoothForm
 
 namespace TauCeti.deRhamCohomology
@@ -132,6 +169,29 @@ theorem map_mk_of_mem_diffeomorphStabilizer {k : ℕ} {σ : closedForms I M k}
     {φ : M ≃ₘ⟮I, I⟯ M} (hφ : φ ∈ SmoothForm.diffeomorphStabilizer σ.val) :
     map φ φ.contMDiff k (mk I k σ) = mk I k σ :=
   map_mk_eq_mk_of_mpullback_eq _ (SmoothForm.mem_diffeomorphStabilizer.1 hφ)
+
+section ProdContraction
+
+variable {EN HN : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
+  {J : ModelWithCorners ℝ EN HN} {U N : Type*} [TopologicalSpace U] [ChartedSpace H U]
+  [IsManifold I ∞ U] [TopologicalSpace N] [ChartedSpace HN N] [IsManifold J ∞ N]
+
+/-- **Collapsing a contractible factor.** Let `G : U × [0, 1] → U` be a smooth homotopy from
+the identity of `U` to the constant map at `c`. Then the map `(u, y) ↦ (c, y)` of `U × N` to
+itself induces the identity on de Rham cohomology in every degree. -/
+theorem map_prodMk_const_snd_eq_id {G : U × Set.Icc (0 : ℝ) 1 → U}
+    (hG : ContMDiff (I.prod (𝓡∂ 1)) I ∞ G) {c : U} (hG₀ : ∀ x, G (x, 0) = x)
+    (hG₁ : ∀ x, G (x, 1) = c) (k : ℕ) :
+    map (I := I.prod J) (fun p : U × N ↦ (c, p.2)) (contMDiff_const.prodMk contMDiff_snd) k =
+      LinearMap.id := by
+  rw [← map_id]
+  exact (map_eq_of_homotopy contMDiff_id (contMDiff_const.prodMk contMDiff_snd)
+    (F := fun q : (U × N) × Set.Icc (0 : ℝ) 1 ↦ (G (q.1.1, q.2), q.1.2))
+    ((hG.comp ((contMDiff_fst.comp contMDiff_fst).prodMk contMDiff_snd)).prodMk
+      (contMDiff_snd.comp contMDiff_fst)) (fun x ↦ by simp [hG₀]) (fun x ↦ by simp [hG₁])
+    k).symm
+
+end ProdContraction
 
 end TauCeti.deRhamCohomology
 

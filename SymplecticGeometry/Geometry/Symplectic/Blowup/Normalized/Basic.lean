@@ -110,6 +110,15 @@ the blowdown.
 * `SymplecticGeometry.IsNormalizedBallEmbedding.isLocalDiffeomorph_ballLift`,
   `SymplecticGeometry.IsNormalizedBallEmbedding.contMDiff_ballLift`: on `openNbhdOpens n r`, the
   lift is a local diffeomorphism, and so smooth.
+* `SymplecticGeometry.IsNormalizedBallEmbedding.exists_eq_on_ballLift_and_eq_on_compl`: a
+  two-form on the model that is `π^* ω₀` off `closedNbhd n c`, `c < r`, glues along the lift with
+  the pull-back of `σ` by the blowdown.
+* `SymplecticGeometry.IsNormalizedBallEmbedding.mpullback_ballLiftPartialDiffeomorph_eq_of_eqOn`:
+  such a glued form is pulled back to the same model form by every lift that agrees with `ψ̃` on a
+  neighbourhood of `closedNbhd n c`.
+* `SymplecticGeometry.IsNormalizedBallEmbedding.exists_eq_on_ballLift_and_mextDeriv_eq`: a
+  primitive on the model that vanishes off `closedNbhd n a`, `a < r`, pushes forward along the
+  lift, extended by zero, to a primitive on the blowup.
 * `SymplecticGeometry.IsNormalizedBallEmbedding.normalizedBlowupForm_eq_on_ballLift`,
   `SymplecticGeometry.IsNormalizedBallEmbedding.normalizedBlowupForm_eq_on_compl`: the two
   descriptions of `ω̃_{ψ,l,ε}`; by
@@ -141,11 +150,11 @@ The symplectic form is called `σ`, since `ω` is a token once the scope `ContDi
 definition asks for `0 < δ`, without which the open ball is empty and `ψ₀` gives no chart at
 `p₀`.
 
-The form `ω̃_{ψ,l,ε}` comes from
-`PartialDiffeomorph.exists_smoothForm_mpullback_eq_and_eq_of_notMem` along the lift, with `η`
-the pull-back of `σ` by the blowdown and `C` the image of `closedNbhd n (l + ε)`. That image is
-compact, so closed since `M`, and hence the blowup, is Hausdorff. If `h` is not a profile of the
-blowup, `normalizedBlowupForm hψ h` is the pull-back of `σ` by the blowdown.
+The form `ω̃_{ψ,l,ε}` comes from `exists_eq_on_ballLift_and_eq_on_compl` with `θ = ω̃_{l,ε}`,
+that is, from `PartialDiffeomorph.exists_smoothForm_mpullback_eq_and_eq_of_notMem` along the
+lift, with `η` the pull-back of `σ` by the blowdown and `C` the image of `closedNbhd n (l + ε)`.
+That image is compact, so closed since `M`, and hence the blowup, is Hausdorff. If `h` is not a
+profile of the blowup, `normalizedBlowupForm hψ h` is the pull-back of `σ` by the blowdown.
 
 ## References
 
@@ -795,6 +804,54 @@ theorem mpullback_ballLiftPartialDiffeomorph_mpullback_blowdown {y : BlowupModel
   exact mpullback_apply_congr ((ω₀E_def n ▸
     hψ.isSymplecticBallEmbedding.isSymplecticMapOn_complexPartialDiffeomorph).mpullback_apply hg)
 
+/-- The image under the lift `ψ̃` of the closed neighbourhood `closedNbhd n a` of the divisor, for
+`a < r`, lies in the image of the lift. -/
+theorem ballLiftPartialDiffeomorph_image_closedNbhd_subset_target {a : ℝ} (ha : a < r) :
+    hψ.ballLiftPartialDiffeomorph '' closedNbhd n a ⊆ hψ.ballLiftPartialDiffeomorph.target :=
+  image_subset_iff.2 fun _ hy ↦ hψ.ballLiftPartialDiffeomorph.map_source
+    (hψ.closedNbhd_subset_source ha hy)
+
+/-- **Transfer of a pull-back between lifts that agree.** Let `ψ'` be a second normalized ball
+embedding for the same normalization, of radius `r'`, whose lift agrees with that of `ψ` on
+`openNbhd n b`, for `c < b ≤ r` and `b ≤ r'`. Let `θ` be a two-form on the model that is `π^* ω₀`
+off `closedNbhd n c`, for `π` the blowdown. If the lift `ψ̃` pulls a two-form `τ` on the blowup
+back to `θ` on `openNbhd n r`, and `τ` is the pull-back of `σ` by the blowdown off the image under
+`ψ̃` of `closedNbhd n c`, then the lift `ψ̃'` pulls `τ` back to `θ` on `openNbhd n r'`. -/
+theorem mpullback_ballLiftPartialDiffeomorph_eq_of_eqOn {ψ' : StdSpace (Fin (n + 1)) → M}
+    {r' l' ε' : ℝ} (hψ' : IsNormalizedBallEmbedding hN ψ' r' l' ε') {b c : ℝ} (hcb : c < b)
+    (hbr : b ≤ r) (hbr' : b ≤ r')
+    (hEq : EqOn hψ.ballLiftPartialDiffeomorph hψ'.ballLiftPartialDiffeomorph (openNbhd n b))
+    {θ : SmoothTwoForm 𝓘(ℝ, Fin (n + 1) → ℂ) (BlowupModel n)}
+    (hθ : ∀ y ∉ closedNbhd n c, θ.val y =
+      (SmoothForm.mpullback blowdown ((contMDiff_blowdown ∞).restrictScalars' ℝ) (ω₀E n)).val y)
+    {τ : SmoothTwoForm 𝓘(ℝ, Fin (n + 1) → ℂ) (Blowup hN.blowupChart)}
+    (hτ : ∀ y ∈ openNbhd n r, TauCeti.mpullback 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ)
+      hψ.ballLiftPartialDiffeomorph τ.val y = θ.val y)
+    (hτ' : ∀ x ∉ hψ.ballLiftPartialDiffeomorph '' closedNbhd n c, τ.val x =
+      (SmoothForm.mpullback (Blowup.blowdown hN.blowupChart)
+        (Blowup.contMDiff_blowdown_real _) σ).val x) :
+    ∀ y ∈ openNbhd n r', TauCeti.mpullback 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ)
+      hψ'.ballLiftPartialDiffeomorph τ.val y = θ.val y := by
+  intro y hy
+  have hK := closedNbhd_subset_openNbhd (n := n) hcb
+  by_cases hyb : y ∈ openNbhd n b
+  · -- Near `y`, the two lifts agree.
+    have hev : (hψ'.ballLiftPartialDiffeomorph : BlowupModel n → Blowup hN.blowupChart) =ᶠ[𝓝 y]
+        hψ.ballLiftPartialDiffeomorph :=
+      Filter.eventuallyEq_of_mem ((isOpen_openNbhd b).mem_nhds hyb) fun z hz ↦ (hEq hz).symm
+    rw [hev.mpullback_eq]
+    exact hτ y (openNbhd_mono hbr hyb)
+  · -- Off `openNbhd n b`, the lift `ψ̃'` avoids the image of `closedNbhd n c` under `ψ̃`.
+    have hyK : y ∉ closedNbhd n c := fun hyK ↦ hyb (hK hyK)
+    have hx : hψ'.ballLiftPartialDiffeomorph y ∉
+        hψ.ballLiftPartialDiffeomorph '' closedNbhd n c := by
+      rw [(hEq.mono hK).image_eq]
+      rintro ⟨z, hz, hzy⟩
+      exact hyK ((hψ'.ballLiftPartialDiffeomorph.injOn
+        (by simpa using openNbhd_mono hbr' (hK hz)) (by simpa using hy) hzy) ▸ hz)
+    rw [mpullback_apply_congr (hτ' _ hx),
+      hψ'.mpullback_ballLiftPartialDiffeomorph_mpullback_blowdown hy, hθ y hyK]
+
 variable [T2Space M]
 
 /-- The complement of the image under the lift of `L(l + ε) = closedNbhd n (l + ε)`, an open
@@ -809,33 +866,58 @@ private theorem mem_outerOpens {x : Blowup hN.blowupChart} :
     x ∈ hψ.outerOpens ↔ x ∉ hψ.ballLiftPartialDiffeomorph '' closedNbhd n (l + ε) :=
   Iff.rfl
 
-omit [T2Space M] in
-/-- The image under the lift of `L(l + ε) = closedNbhd n (l + ε)` lies in the image of the lift. -/
-private theorem image_closedNbhd_subset_target :
-    hψ.ballLiftPartialDiffeomorph '' closedNbhd n (l + ε) ⊆
-      hψ.ballLiftPartialDiffeomorph.target :=
-  image_subset_iff.2 fun _ hy ↦ hψ.ballLiftPartialDiffeomorph.map_source
-    (hψ.closedNbhd_subset_source hψ.weight_add_width_lt hy)
-
-/-- The pull-back of `σ` by the blowdown, off the image of `closedNbhd n (l + ε)`, and the
-push-forward of `ω̃_{l,ε}` by the lift, on its image, glue to a two-form on the blowup. -/
-private theorem exists_normalizedBlowupForm {h : ℝ → ℝ} (hh : IsBlowupProfile l ε h) :
+/-- **Gluing a model form along the lift.** Let `θ` be a two-form on the model that is `π^* ω₀` off
+`closedNbhd n c`, for `c < r` and `π` the blowdown. Then there is a two-form on the blowup that the
+lift `ψ̃` pulls back to `θ` on `openNbhd n r`, and that is the pull-back of `σ` by the blowdown off
+the image under `ψ̃` of `closedNbhd n c`. -/
+theorem exists_eq_on_ballLift_and_eq_on_compl {c : ℝ} (hc : c < r)
+    {θ : SmoothTwoForm 𝓘(ℝ, Fin (n + 1) → ℂ) (BlowupModel n)}
+    (hθ : ∀ y ∉ closedNbhd n c, θ.val y =
+      (SmoothForm.mpullback blowdown ((contMDiff_blowdown ∞).restrictScalars' ℝ) (ω₀E n)).val y) :
     ∃ τ : SmoothTwoForm 𝓘(ℝ, Fin (n + 1) → ℂ) (Blowup hN.blowupChart),
       (∀ y ∈ openNbhd n r, TauCeti.mpullback 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ)
-        hψ.ballLiftPartialDiffeomorph τ.val y = (profileForm n l ε h).val y) ∧
-      ∀ x ∉ hψ.ballLiftPartialDiffeomorph '' closedNbhd n (l + ε), τ.val x =
+        hψ.ballLiftPartialDiffeomorph τ.val y = θ.val y) ∧
+      ∀ x ∉ hψ.ballLiftPartialDiffeomorph '' closedNbhd n c, τ.val x =
         (SmoothForm.mpullback (Blowup.blowdown hN.blowupChart)
           (Blowup.contMDiff_blowdown_real _) σ).val x := by
   obtain ⟨τ, hτ, hτK⟩ := PartialDiffeomorph.exists_smoothForm_mpullback_eq_and_eq_of_notMem
     hψ.ballLiftPartialDiffeomorph
-    (hψ.isCompact_ballLiftPartialDiffeomorph_image_closedNbhd hψ.weight_add_width_lt).isClosed
-    hψ.image_closedNbhd_subset_target
+    (hψ.isCompact_ballLiftPartialDiffeomorph_image_closedNbhd hc).isClosed
+    (hψ.ballLiftPartialDiffeomorph_image_closedNbhd_subset_target hc)
     (SmoothForm.mpullback (Blowup.blowdown hN.blowupChart) (Blowup.contMDiff_blowdown_real _) σ)
-    (profileForm n l ε h) fun y hy hyK ↦ by
+    θ fun y hy hyK ↦ by
       rw [ballLiftPartialDiffeomorph_source] at hy
       rw [hψ.mpullback_ballLiftPartialDiffeomorph_mpullback_blowdown hy]
-      exact profileForm_eq_on_compl n hh y fun hyL ↦ hyK ⟨y, hyL, rfl⟩
+      exact hθ y fun hyL ↦ hyK ⟨y, hyL, rfl⟩
   exact ⟨τ, fun y hy ↦ hτ y (by rwa [ballLiftPartialDiffeomorph_source]), hτK⟩
+
+/-- **Push-forward of a primitive along the lift.** Let `α` be a `k`-form on the model that
+vanishes off `closedNbhd n a`, for `a < r`, and `τ` a `(k + 1)`-form on the blowup that vanishes
+off the image under the lift `ψ̃` of `closedNbhd n a` and that `ψ̃` pulls back to `d α` on
+`openNbhd n r`. Then there is a `k`-form `β` on the blowup with `d β = τ` that `ψ̃` pulls back to
+`α` on `openNbhd n r` and that vanishes off the image under `ψ̃` of `closedNbhd n a`: the
+push-forward of `α` by `ψ̃`, extended by zero. -/
+theorem exists_eq_on_ballLift_and_mextDeriv_eq {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {k : ℕ} {a : ℝ} (ha : a < r)
+    (α : SmoothForm 𝓘(ℝ, Fin (n + 1) → ℂ) (BlowupModel n) F k)
+    (hα : ∀ y ∉ closedNbhd n a, α.val y = 0)
+    {τ : RoughForm 𝓘(ℝ, Fin (n + 1) → ℂ) (Blowup hN.blowupChart) F (k + 1)}
+    (hdα : ∀ y ∈ openNbhd n r, mextDeriv α.val y =
+      TauCeti.mpullback 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ)
+        hψ.ballLiftPartialDiffeomorph τ y)
+    (hτ : ∀ x ∉ hψ.ballLiftPartialDiffeomorph '' closedNbhd n a, τ x = 0) :
+    ∃ β : SmoothForm 𝓘(ℝ, Fin (n + 1) → ℂ) (Blowup hN.blowupChart) F k,
+      (∀ y ∈ openNbhd n r, TauCeti.mpullback 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ)
+        hψ.ballLiftPartialDiffeomorph β.val y = α.val y) ∧
+      (∀ x ∉ hψ.ballLiftPartialDiffeomorph '' closedNbhd n a, β.val x = 0) ∧
+      mextDeriv β.val = τ := by
+  obtain ⟨β, hβ, hβ0, hdβ⟩ := PartialDiffeomorph.exists_smoothForm_mpullback_eq_and_mextDeriv_eq
+    hψ.ballLiftPartialDiffeomorph
+    (hψ.isCompact_ballLiftPartialDiffeomorph_image_closedNbhd ha).isClosed
+    (hψ.ballLiftPartialDiffeomorph_image_closedNbhd_subset_target ha) α
+    (fun y _ hyK ↦ hα y fun hyL ↦ hyK ⟨y, hyL, rfl⟩)
+    (fun y hy ↦ hdα y (by rwa [ballLiftPartialDiffeomorph_source] at hy)) hτ
+  exact ⟨β, fun y hy ↦ hβ y (by rwa [ballLiftPartialDiffeomorph_source]), hβ0, hdβ⟩
 
 open scoped Classical in
 /-- **The form `ω̃_{ψ,l,ε}` of the blowup** (McDuff–Salamon, §7.1), for a profile `h` of the
@@ -849,7 +931,9 @@ blowup; `eq_normalizedBlowupForm` says that these properties determine the form.
 profile of the blowup, the form is the pull-back of `σ` by the blowdown. -/
 def normalizedBlowupForm (h : ℝ → ℝ := blowupProfile l ε) :
     SmoothTwoForm 𝓘(ℝ, Fin (n + 1) → ℂ) (Blowup hN.blowupChart) :=
-  if hh : IsBlowupProfile l ε h then (hψ.exists_normalizedBlowupForm hh).choose
+  if hh : IsBlowupProfile l ε h then
+    (hψ.exists_eq_on_ballLift_and_eq_on_compl hψ.weight_add_width_lt
+      (profileForm_eq_on_compl n hh)).choose
   else SmoothForm.mpullback (Blowup.blowdown hN.blowupChart) (Blowup.contMDiff_blowdown_real _) σ
 
 omit [T2Space M] in
@@ -878,7 +962,8 @@ private theorem normalizedBlowupForm_choose_spec {h : ℝ → ℝ} (hh : IsBlowu
           (SmoothForm.mpullback (Blowup.blowdown hN.blowupChart)
             (Blowup.contMDiff_blowdown_real _) σ).val x := by
   rw [normalizedBlowupForm, dite_eq_left hh]
-  exact (hψ.exists_normalizedBlowupForm hh).choose_spec
+  exact (hψ.exists_eq_on_ballLift_and_eq_on_compl hψ.weight_add_width_lt
+    (profileForm_eq_on_compl n hh)).choose_spec
 
 /-- The lift `ψ̃` pulls `ω̃_{ψ,l,ε}` back to `ω̃_{l,ε} = profileForm n l ε h` on `openNbhd n r`. -/
 theorem normalizedBlowupForm_eq_on_ballLift {h : ℝ → ℝ} (hh : IsBlowupProfile l ε h) :
@@ -927,7 +1012,8 @@ theorem eq_normalizedBlowupForm {h : ℝ → ℝ} (hh : IsBlowupProfile l ε h)
     exact (SmoothForm.coe_mpullback_subtype_val_apply α ⟨x, hx⟩).symm.trans
       (h₂.trans (SmoothForm.coe_mpullback_subtype_val_apply _ ⟨x, hx⟩))
   · have hK : x ∉ hψ.ballLiftPartialDiffeomorph '' closedNbhd n (l + ε) := fun hK ↦
-      hx (hψ.image_closedNbhd_subset_target hK)
+      hx (hψ.ballLiftPartialDiffeomorph_image_closedNbhd_subset_target
+        hψ.weight_add_width_lt hK)
     exact (hα' x hK).trans (hψ.normalizedBlowupForm_eq_on_compl x hK).symm
 
 /-- Two normalized ball embeddings for the same normalization, with the same weight `l` and width
@@ -945,32 +1031,22 @@ theorem normalizedBlowupForm_eq_of_eqOn {ψ' : StdSpace (Fin (n + 1)) → M} {r'
   have hEq := hψ.ballLiftPartialDiffeomorph_eqOn hψ' (h.mono (ball_subset_ball (min_le_left _ _)))
     ((min_le_right _ _).trans (min_le_left _ _)) ((min_le_right _ _).trans (min_le_right _ _))
   have hK := closedNbhd_subset_openNbhd (n := n) hb
-  have himage : hψ.ballLiftPartialDiffeomorph '' closedNbhd n (l + ε) =
-      hψ'.ballLiftPartialDiffeomorph '' closedNbhd n (l + ε) :=
-    (hEq.mono hK).image_eq
-  refine hψ'.eq_normalizedBlowupForm hk (fun y hy ↦ ?_) fun x hx ↦
-    hψ.normalizedBlowupForm_eq_on_compl x (himage ▸ hx)
-  by_cases hyb : y ∈ openNbhd n b
-  · -- Near `y`, the two lifts agree.
-    have hev : (hψ'.ballLiftPartialDiffeomorph : BlowupModel n → Blowup hN.blowupChart) =ᶠ[𝓝 y]
-        hψ.ballLiftPartialDiffeomorph :=
-      Filter.eventuallyEq_of_mem ((isOpen_openNbhd b).mem_nhds hyb) fun z hz ↦ (hEq hz).symm
-    rw [hev.mpullback_eq]
-    exact hψ.normalizedBlowupForm_eq_on_ballLift hk y
-      (openNbhd_mono ((min_le_right _ _).trans (min_le_left _ _)) hyb)
-  · -- Off `openNbhd n b`, the lift of `ψ'` avoids the image of `L(l + ε)` under that of `ψ`.
-    have hyK : y ∉ closedNbhd n (l + ε) := fun hyK ↦ hyb (hK hyK)
-    have hx : hψ'.ballLiftPartialDiffeomorph y ∉
-        hψ.ballLiftPartialDiffeomorph '' closedNbhd n (l + ε) := by
-      rw [himage]
-      rintro ⟨z, hz, hzy⟩
-      have hz' : z ∈ openNbhd n r' :=
-        openNbhd_mono ((min_le_right _ _).trans (min_le_right _ _)) (hK hz)
-      refine hyK ((hψ'.ballLiftPartialDiffeomorph.injOn (by simpa using hz')
-        (by simpa using hy) hzy) ▸ hz)
-    rw [mpullback_apply_congr (hψ.normalizedBlowupForm_eq_on_compl _ hx),
-      hψ'.mpullback_ballLiftPartialDiffeomorph_mpullback_blowdown hy,
-      profileForm_eq_on_compl n hk y hyK]
+  refine hψ'.eq_normalizedBlowupForm hk
+    (hψ.mpullback_ballLiftPartialDiffeomorph_eq_of_eqOn hψ' hb
+      ((min_le_right _ _).trans (min_le_left _ _)) ((min_le_right _ _).trans (min_le_right _ _))
+      hEq (profileForm_eq_on_compl n hk) (hψ.normalizedBlowupForm_eq_on_ballLift hk)
+      hψ.normalizedBlowupForm_eq_on_compl) fun x hx ↦
+    hψ.normalizedBlowupForm_eq_on_compl x ((hEq.mono hK).image_eq ▸ hx)
+
+omit hψ in
+/-- For the default profile `blowupProfile l ε`, the form `ω̃_{ψ,l,ε}` depends only on `ψ`, `r`,
+the weight and the width: two normalized ball embeddings `ψ` of radius `r`, with weights
+`l₁ = l₂` and widths `ε₁ = ε₂`, give the same form on the blowup. -/
+theorem normalizedBlowupForm_congr {l₁ ε₁ l₂ ε₂ : ℝ} (h₁ : IsNormalizedBallEmbedding hN ψ r l₁ ε₁)
+    (h₂ : IsNormalizedBallEmbedding hN ψ r l₂ ε₂) (hl : l₁ = l₂) (hε : ε₁ = ε₂) :
+    h₁.normalizedBlowupForm = h₂.normalizedBlowupForm := by
+  subst hl hε
+  rfl
 
 /-- Along the segment `(1 - t) • h₀ + t • h₁`, `t ∈ [0, 1]`, between two profiles of the blowup
 of weight `l` with collar `ε`, the form `ω̃_{ψ,l,ε}` is the segment between those of `h₀` and
@@ -1012,7 +1088,8 @@ theorem isSymplectic_normalizedBlowupForm {h : ℝ → ℝ} (hh : IsBlowupProfil
     refine IsOpenCover.mk (eq_top_iff.2 fun z _ ↦ Opens.mem_iSup.2 ?_)
     by_cases hz : z ∈ Φ.target
     · exact ⟨0, hz⟩
-    · refine ⟨1, ⟨fun hK ↦ hz (hψ.image_closedNbhd_subset_target hK), ?_⟩⟩
+    · refine ⟨1, ⟨fun hK ↦ hz
+      (hψ.ballLiftPartialDiffeomorph_image_closedNbhd_subset_target hψ.weight_add_width_lt hK), ?_⟩⟩
       exact (Blowup.mem_offDivisorOpens _).2 fun hZ ↦
         hz (hψ.exceptionalDivisor_subset_ballLiftPartialDiffeomorph_target hZ)
   refine (SmoothTwoForm.isSymplectic_iff_forall_mpullback_subtypeVal hcover).2 ?_
@@ -1061,13 +1138,10 @@ theorem exists_mextDeriv_eq_normalizedBlowupForm_sub {h₀ h₁ : ℝ → ℝ}
       mextDeriv β.val = (hψ.normalizedBlowupForm h₁ - hψ.normalizedBlowupForm h₀).val ∧
       ∀ x ∉ hψ.ballLiftPartialDiffeomorph '' closedNbhd n (l + ε), β.val x = 0 := by
   obtain ⟨α, hα, hα0⟩ := exists_mextDeriv_eq_profileForm_sub n hh₀ hh₁
-  obtain ⟨β, -, hβ0, hdβ⟩ := PartialDiffeomorph.exists_smoothForm_mpullback_eq_and_mextDeriv_eq
+  obtain ⟨β, -, hβ0, hdβ⟩ := hψ.exists_eq_on_ballLift_and_mextDeriv_eq
     (τ := (hψ.normalizedBlowupForm h₁ - hψ.normalizedBlowupForm h₀).val)
-    hψ.ballLiftPartialDiffeomorph
-    (hψ.isCompact_ballLiftPartialDiffeomorph_image_closedNbhd hψ.weight_add_width_lt).isClosed
-    hψ.image_closedNbhd_subset_target α (fun y _ hyK ↦ hα0 y fun hyL ↦ hyK ⟨y, hyL, rfl⟩)
+    hψ.weight_add_width_lt α hα0
     (fun y hy ↦ by
-      rw [ballLiftPartialDiffeomorph_source] at hy
       rw [hα, Submodule.coe_sub, Submodule.coe_sub, mpullback_sub, Pi.sub_apply, Pi.sub_apply,
         hψ.normalizedBlowupForm_eq_on_ballLift hh₁ y hy,
         hψ.normalizedBlowupForm_eq_on_ballLift hh₀ y hy])

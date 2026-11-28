@@ -38,7 +38,9 @@ trivializing cover is used.
 If moreover `proj` is smooth, `B` is a Hausdorff `σ`-compact manifold modelled on a
 finite-dimensional space, and one of the degree-zero classes is the class of the constant
 function `1`, then the de Rham pull-back `proj^* : H^m_dR(B) → H^m_dR(M)` is injective for
-`m ≤ n` (`TauCeti.deRhamCohomology.map_injective_of_lerayHirsch`).
+`m ≤ n` (`TauCeti.deRhamCohomology.map_injective_of_lerayHirsch`). More generally, the de Rham
+pull-back is injective in every degree in which the Leray–Hirsch map is injective
+(`TauCeti.deRhamCohomology.map_injective_of_lerayHirsch_injective`).
 
 ## Proof
 
@@ -136,6 +138,26 @@ variable {EB : Type} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensi
   [ChartedSpace HM M] [T2Space M] [SigmaCompactSpace M] [IsManifold IM ∞ M]
   {proj : M → B} {ι : ℕ → Type*}
 
+/-- **Injectivity of the de Rham pull-back from an injective Leray–Hirsch map.** Let
+`proj : M → B` be smooth, with `B` a Hausdorff `σ`-compact manifold modelled on a
+finite-dimensional space, and let `c d i ∈ H^d_dR(M)` be de Rham classes, one of which, `c 0 i₀`,
+is the class of the constant function `1`. If the singular Leray–Hirsch map for the classes
+`deRhamHom (c d i)` is injective in degree `m`, then the pull-back
+`proj^* : H^m_dR(B) → H^m_dR(M)` is injective. -/
+theorem map_injective_of_lerayHirsch_injective (hproj : ContMDiff IM IB ∞ proj) (m : ℕ)
+    (c : ∀ d, ι d → deRhamCohomology IM M d) [∀ d, DecidableEq (ι d)]
+    (h : Function.Injective
+      (lerayHirsch (ofHom ⟨proj, hproj.continuous⟩) m fun d i ↦ deRhamHom IM M d (c d i)))
+    (i₀ : ι 0) (hi₀ : c 0 i₀ = deRhamCohomology.const IM M 1) :
+    Function.Injective (deRhamCohomology.map proj hproj m) := by
+  -- The singular pull-back is injective, since the unit class is among the singular classes.
+  have hsing := singularCohomologyMap_injective_of_lerayHirsch_injective (k := ℝ)
+    (ofHom ⟨proj, hproj.continuous⟩) m (fun d i ↦ deRhamHom IM M d (c d i)) h i₀
+    (by rw [hi₀, deRhamHom_const_one])
+  -- The de Rham theorem on `M` and on `B` carries it to the de Rham pull-back.
+  refine fun a b hab ↦ (bijective_deRhamHom IB B m).1 (hsing ?_)
+  rw [← deRhamHom_map hproj, ← deRhamHom_map hproj, hab]
+
 /-- **Injectivity of the de Rham pull-back from Leray–Hirsch.** Under the hypotheses of
 `TopCat.lerayHirsch_deRhamHom_bijective`, for a smooth `proj : M → B` to a Hausdorff
 `σ`-compact manifold `B` modelled on a finite-dimensional space, if one of the degree-zero classes
@@ -157,14 +179,8 @@ theorem map_injective_of_lerayHirsch (hproj : ContMDiff IM IB ∞ proj)
     ∀ m ≤ n, Function.Injective (deRhamCohomology.map proj hproj m) := by
   classical
   intro m hm
-  -- The singular pull-back is injective, since the unit class is among the singular classes.
-  have hsing := singularCohomologyMap_injective_of_lerayHirsch_injective (k := ℝ)
-    (ofHom ⟨proj, hproj.continuous⟩) m (fun d i ↦ deRhamHom IM M d (c d i))
-    (lerayHirsch_deRhamHom_bijective hproj.continuous s t hcover ht n hF c hc m hm).1 i₀
-    (by rw [hi₀, deRhamHom_const_one])
-  -- The de Rham theorem on `M` and on `B` carries it to the de Rham pull-back.
-  refine fun a b hab ↦ (bijective_deRhamHom IB B m).1 (hsing ?_)
-  rw [← deRhamHom_map hproj, ← deRhamHom_map hproj, hab]
+  exact map_injective_of_lerayHirsch_injective hproj m c
+    (lerayHirsch_deRhamHom_bijective hproj.continuous s t hcover ht n hF c hc m hm).1 i₀ hi₀
 
 end Injective
 
