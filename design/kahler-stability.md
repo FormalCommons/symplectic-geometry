@@ -872,7 +872,7 @@ its derivative: `dρ (C.cplx Z) = Complex.I • dρ Z`.
   `v ≠ 0` and `0` lies in the closure of `{ρ g v | g}`, some
   `λ ∈ nonzeroPeriods I G` has `ρ (C.expI (t • λ)) v → 0` as `t → ∞`
   with antitone norm. By the previous two items and
-  `isSemistable_iff_momentWeight_nonpos` for `ℙ ℂ V`, which is compact,
+  `exists_momentWeight_pos_of_not_isSemistable` for `ℙ ℂ V`, which is compact,
   connected and modelled on `𝓘(ℝ, Fin n → ℂ)`, as `tendsto_limitPoint`
   needs.
 

@@ -31,7 +31,8 @@ vanishes for `|z| > c`.
 
 The primitive `α t` is the pull-back by the blowdown of `(1/4) J^* d (g_t(|z|²))`, for
 `g_t = k + q_t` and `q_t = profileCorrection l (blowupProfile l (ε t))`. Written as
-`g_t'(|z|²) (1/4) J^* d |z|²`, its coefficient is jointly smooth in `(t, z)`, and it vanishes
+`g_t'(|z|²) (1/4) J^* d |z|²`, its coefficient is jointly smooth in `(t, z)`
+(`contMDiff_blowupProfile_sub_sub_div`), and it vanishes
 for `|z| > l + ε t`, where `g_t' = 0`. This follows the proofs of `isSmoothFamily_profileForm`
 and `exists_mextDeriv_eq_correctionForm_sub` in `Blowup/Profile.lean`.
 
@@ -139,7 +140,7 @@ private theorem blowupForm_sub_logForm_apply_eq {l c : ℝ} {ρ : ContDiffBump (
       radialPotentialForm_add hρl hk.contDiffOn]
     abel
   have hy' : c < ‖complexToRealEuclidean (Fin (n + 1)) y.blowdown‖ :=
-    not_le.1 (mt mem_closedNbhd_iff.2 hy)
+    notMem_closedNbhd_iff.1 hy
   have hx : ρ.rOut < ∑ i, ‖((blowdownPuncturedDiffeomorph n ⟨y, hU⟩ : puncturedSpace _) :
       Fin (n + 1) → ℂ) i‖ ^ 2 := by
     simp only [coe_blowdownPuncturedDiffeomorph_apply, ← norm_sq_complexToRealEuclidean]
@@ -171,17 +172,12 @@ private theorem exists_isSmoothFamily_mextDeriv_eq_profileForm_sub_logForm {l : 
   set s := radialFunction (ι := Fin (n + 1)) contDiff_id
   have hk' : ContDiff ℝ ∞ (deriv (logPotential l ρ)) := (contDiff_infty_iff_deriv.1 hk).2
   -- The coefficient `g_t'(|z|²)`, jointly smooth in the parameter and the point.
-  have hV : IsOpen (({l : ℝ | 0 < l} ×ˢ {ε : ℝ | 0 < ε}) ×ˢ (univ : Set ℝ)) :=
-    ((isOpen_lt continuous_const continuous_id).prod
-      (isOpen_lt continuous_const continuous_id)).prod isOpen_univ
   have ha : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, Fin (n + 1) → ℂ)) 𝓘(ℝ) ∞
       fun p : unitInterval × (Fin (n + 1) → ℂ) ↦ deriv (logPotential l ρ) (s p.2) +
-        (blowupProfile l (ε p.1) (s p.2) - s p.2 - l ^ 2) / s p.2 := by
-    refine ((hk'.contMDiff.comp s.contMDiff).comp contMDiff_snd).add fun p ↦ ?_
-    exact ((contDiffOn_blowupProfile_sub_sub_div.contDiffAt
-      (hV.mem_nhds ⟨⟨hl, hε0 p.1⟩, mem_univ _⟩)).contMDiffAt).comp p
-      (((contMDiff_const.prodMk_space (hε.comp contMDiff_fst)).prodMk_space
-        (s.contMDiff.comp contMDiff_snd)) p)
+        (blowupProfile l (ε p.1) (s p.2) - s p.2 - l ^ 2) / s p.2 :=
+    ((hk'.contMDiff.comp s.contMDiff).comp contMDiff_snd).add <|
+      contMDiff_blowupProfile_sub_sub_div contMDiff_const (hε.comp contMDiff_fst)
+        (s.contMDiff.comp contMDiff_snd) (fun _ ↦ hl) fun p ↦ hε0 p.1
   let a : unitInterval → C^∞⟮𝓘(ℝ, Fin (n + 1) → ℂ), Fin (n + 1) → ℂ; ℝ⟯ := fun t ↦
     ⟨_, ha.comp (f := fun z ↦ (t, z)) (contMDiff_const.prodMk contMDiff_id)⟩
   have ha_apply (t : unitInterval) (z : Fin (n + 1) → ℂ) : a t z =
@@ -215,7 +211,7 @@ private theorem exists_isSmoothFamily_mextDeriv_eq_profileForm_sub_logForm {l : 
     exact (mextDerivₗ_apply _ _ _).symm.trans (congrArg Subtype.val h)
   · -- Off `L(l + ε t)`, the coefficient `g_t'(|z|²)` vanishes.
     have hy' : l + ε t < ‖complexToRealEuclidean (Fin (n + 1)) y.blowdown‖ :=
-      not_le.1 (mt mem_closedNbhd_iff.2 hy)
+      notMem_closedNbhd_iff.1 hy
     have hlε : 0 < l + ε t := add_pos hl (hε0 t)
     have hs : (l + ε t) ^ 2 < s y.blowdown := by
       rw [radialFunction_apply, id_eq]

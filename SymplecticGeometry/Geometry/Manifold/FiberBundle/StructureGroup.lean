@@ -41,6 +41,8 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
   of all `C^n` diffeomorphisms.
 * `TauCeti.MapFiber.Atlas.CoordChangeMem.symm` and `TauCeti.MapFiber.Atlas.CoordChangeMem.trans`:
   compatibility through `H` is symmetric and transitive.
+* `TauCeti.MapFiber.Atlas.hasStructureGroup_productAtlas`: the product atlas of `Prod.fst` has
+  structure group `H` for every subgroup `H`, since its coordinate changes are the identity.
 * `TauCeti.AssociatedBundle.hasStructureGroup_mapFiberAtlas`: the atlas of an associated bundle
   has structure group any subgroup containing the action of its structure group.
 
@@ -147,6 +149,14 @@ theorem coordChangeMem_top (hA : A.IsContMDiff n IB IF IM) (hA' : A'.IsContMDiff
 theorem IsContMDiff.hasStructureGroup_top (hA : A.IsContMDiff n IB IF IM) :
     A.HasStructureGroup (⊤ : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)) :=
   hasStructureGroup_iff_coordChangeMem.2 (coordChangeMem_top hA hA)
+
+/-- The product atlas has structure group `H` for every subgroup `H` of the `C^n` diffeomorphisms
+of `F`, since each of its coordinate changes is the identity element. -/
+theorem hasStructureGroup_productAtlas (H : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)) :
+    (productAtlas B F).HasStructureGroup H := by
+  rw [hasStructureGroup_iff]
+  intro b b' x _ _
+  exact ⟨1, one_mem H, by rw [coordChange_trivAt_productAtlas, Diffeomorph.coe_one]⟩
 
 end TauCeti.MapFiber.Atlas
 
