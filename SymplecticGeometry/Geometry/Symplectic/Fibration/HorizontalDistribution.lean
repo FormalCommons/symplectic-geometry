@@ -46,10 +46,12 @@ of its three arguments are vertical.
 
 ## Main results
 
-* `TauCeti.SmoothTwoForm.IsVerticallyClosed.mextDeriv_apply_eq_zero₁₂` and
-  `TauCeti.SmoothTwoForm.IsVerticallyClosed.mextDeriv_apply_eq_zero₀₂`: for a vertically closed
-  form, `dτ` vanishes when the two vertical vectors sit in the last two slots, or in the first
-  and the last.
+* `TauCeti.RoughForm.IsVerticallyClosedOn.mextDeriv_apply_eq_zero₁₂` and
+  `TauCeti.RoughForm.IsVerticallyClosedOn.mextDeriv_apply_eq_zero₀₂`: at a point of a set on
+  which `τ` is vertically closed, `dτ` vanishes when the two vertical vectors sit in the last two
+  slots, or in the first and the last. For a vertically closed form these are
+  `TauCeti.SmoothTwoForm.IsVerticallyClosed.mextDeriv_apply_eq_zero₁₂` and
+  `TauCeti.SmoothTwoForm.IsVerticallyClosed.mextDeriv_apply_eq_zero₀₂`.
 * `TauCeti.SmoothTwoForm.isVerticallyClosed_mpullback`: the pull-back of a two-form on the base
   is vertically closed, so adding it does not change vertical closedness
   (`isVerticallyClosed_add_mpullback_iff`).
@@ -180,24 +182,44 @@ theorem isVerticallyClosed_iff :
   simp only [← isVerticallyClosedOn_univ_iff, RoughForm.isVerticallyClosedOn_iff, mem_univ,
     forall_const]
 
+omit [IsManifold IM ∞ M] in
+/-- The exterior derivative of a two-form that is vertically closed on `s` vanishes at a point `x`
+of `s` on `(v, η₁, η₂)` for vertical `η₁` and `η₂` and any `v`. -/
+theorem _root_.TauCeti.RoughForm.IsVerticallyClosedOn.mextDeriv_apply_eq_zero₁₂
+    {τ : RoughForm IM M ℝ 2} {s : Set M} (hτ : τ.IsVerticallyClosedOn IB proj s) {x : M}
+    (hx : x ∈ s) {η₁ η₂ : TangentSpace IM x} (hη₁ : η₁ ∈ (mfderiv IM IB proj x).ker)
+    (hη₂ : η₂ ∈ (mfderiv IM IB proj x).ker) (v : TangentSpace IM x) :
+    mextDeriv τ x ![v, η₁, η₂] = 0 := by
+  rw [← ContinuousAlternatingMap.coe_toAlternatingMap, AlternatingMap.map_vecCons_rotate,
+    ContinuousAlternatingMap.coe_toAlternatingMap, hτ x hx η₁ hη₁ η₂ hη₂]
+
+omit [IsManifold IM ∞ M] in
+/-- The exterior derivative of a two-form that is vertically closed on `s` vanishes at a point `x`
+of `s` on `(η₁, v, η₂)` for vertical `η₁` and `η₂` and any `v`. -/
+theorem _root_.TauCeti.RoughForm.IsVerticallyClosedOn.mextDeriv_apply_eq_zero₀₂
+    {τ : RoughForm IM M ℝ 2} {s : Set M} (hτ : τ.IsVerticallyClosedOn IB proj s) {x : M}
+    (hx : x ∈ s) {η₁ η₂ : TangentSpace IM x} (hη₁ : η₁ ∈ (mfderiv IM IB proj x).ker)
+    (hη₂ : η₂ ∈ (mfderiv IM IB proj x).ker) (v : TangentSpace IM x) :
+    mextDeriv τ x ![η₁, v, η₂] = 0 := by
+  rw [← ContinuousAlternatingMap.coe_toAlternatingMap, AlternatingMap.map_vecCons_rotate,
+    AlternatingMap.map_vecCons_rotate, ContinuousAlternatingMap.coe_toAlternatingMap,
+    hτ x hx η₂ hη₂ η₁ hη₁]
+
 /-- The exterior derivative of a vertically closed two-form vanishes on `(v, η₁, η₂)` for vertical
 `η₁` and `η₂` and any `v`. -/
 theorem IsVerticallyClosed.mextDeriv_apply_eq_zero₁₂ (hτ : IsVerticallyClosed IB proj τ) {x : M}
     {η₁ η₂ : TangentSpace IM x} (hη₁ : η₁ ∈ (mfderiv IM IB proj x).ker)
     (hη₂ : η₂ ∈ (mfderiv IM IB proj x).ker) (v : TangentSpace IM x) :
-    mextDeriv τ.val x ![v, η₁, η₂] = 0 := by
-  rw [← ContinuousAlternatingMap.coe_toAlternatingMap, AlternatingMap.map_vecCons_rotate,
-    ContinuousAlternatingMap.coe_toAlternatingMap, isVerticallyClosed_iff.1 hτ x η₁ hη₁ η₂ hη₂]
+    mextDeriv τ.val x ![v, η₁, η₂] = 0 :=
+  (isVerticallyClosedOn_univ_iff.2 hτ).mextDeriv_apply_eq_zero₁₂ (mem_univ x) hη₁ hη₂ v
 
 /-- The exterior derivative of a vertically closed two-form vanishes on `(η₁, v, η₂)` for vertical
 `η₁` and `η₂` and any `v`. -/
 theorem IsVerticallyClosed.mextDeriv_apply_eq_zero₀₂ (hτ : IsVerticallyClosed IB proj τ) {x : M}
     {η₁ η₂ : TangentSpace IM x} (hη₁ : η₁ ∈ (mfderiv IM IB proj x).ker)
     (hη₂ : η₂ ∈ (mfderiv IM IB proj x).ker) (v : TangentSpace IM x) :
-    mextDeriv τ.val x ![η₁, v, η₂] = 0 := by
-  rw [← ContinuousAlternatingMap.coe_toAlternatingMap, AlternatingMap.map_vecCons_rotate,
-    AlternatingMap.map_vecCons_rotate, ContinuousAlternatingMap.coe_toAlternatingMap,
-    isVerticallyClosed_iff.1 hτ x η₂ hη₂ η₁ hη₁]
+    mextDeriv τ.val x ![η₁, v, η₂] = 0 :=
+  (isVerticallyClosedOn_univ_iff.2 hτ).mextDeriv_apply_eq_zero₀₂ (mem_univ x) hη₁ hη₂ v
 
 omit [IsManifold IM ∞ M] in
 theorem _root_.TauCeti.RoughForm.IsVerticallyClosedOn.mono {τ : RoughForm IM M ℝ 2}
