@@ -23,9 +23,9 @@ Let `A` be a smooth atlas of `proj : M → B` with compact total space `M`, whos
 preserve a symplectic form `σ` on the connected model fibre `F`. This file shows that, when
 every closed one-form on `F` is exact, and in particular when `F` is simply connected, some closed
 two-form on `M` restricts to `σ` on the fibres of `A`; with a symplectic form on `B`, some
-symplectic form on `M` does. This is McDuff–Salamon [McDuffSalamon2017], Corollary 6.4.3; the
-first statement is part of Guillemin–Lerman–Sternberg [GuilleminLermanSternberg1996],
-Theorem 1.4.1, and the second is their weak coupling construction, §1.5.
+symplectic form on `M` does. This is McDuff–Salamon [McDuffSalamon2017], Corollary 6.4.3. In
+Guillemin–Lerman–Sternberg [GuilleminLermanSternberg1996], the closed form comes from
+Theorem 1.4.1 and the symplectic one from the weak coupling construction of §1.5.
 
 The proof does not use the holonomy. Take a vertically closed two-form `τ` that restricts to `σ`
 (`TauCeti.SmoothTwoForm.exists_restrictsTo_isVerticallyClosed`); its horizontal spaces form a
@@ -152,7 +152,7 @@ theorem exists_isClosed_restrictsTo_of_simplyConnectedSpace [CompactSpace M]
   have := subsingleton_deRhamCohomology_one_of_simplyConnectedSpace (I := IF) (M := F)
   exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology hA hAσ hσ hk
 
-/-- **Symplectic forms for fibrations with simply connected fibre.** Let `A` be a smooth atlas of
+/-- **Symplectic forms on fibrations with simply connected fibre.** Let `A` be a smooth atlas of
 `proj : M → B`, with `M` compact, whose coordinate changes preserve a symplectic form `σ` on the
 simply connected model fibre `F` of dimension `2 * k`, where `B`, `M` and `F` are Hausdorff,
 without boundary and modelled on finite-dimensional spaces. If `B` carries a symplectic form, some
