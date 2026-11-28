@@ -36,6 +36,7 @@ import SymplecticGeometry.Analysis.Convex.Mul
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PullbackPartialDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 import Mathlib.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
@@ -696,7 +697,6 @@ theorem IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt [T2Space M]
   set Ψ := hΦ.localInverse
   set c := δ' y / 2
   have hc : 0 < c := half_pos (hδ' y)
-  have hΨy : Ψ (Φ y) = y := hΦ.localInverse_left_inv hΦ.localInverse_mem_target
   -- The conditions that hold near `y`, read near `Φ y` through the local inverse `Ψ`.
   have hev : ∀ᶠ y' in 𝓝 y, IsLocalDiffeomorphAt 𝓘(ℝ, E') 𝓘(ℝ, E) ∞ Φ y' ∧ c < δ' y' ∧
       f ∘ Φ =ᶠ[𝓝 y'] f' ∧ mfderiv 𝓘(ℝ, E') 𝓘(ℝ, E) Φ y' (X' y') = X (Φ y') :=
@@ -704,7 +704,7 @@ theorem IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt [T2Space M]
       (hf.eventuallyEq_nhds.and hX))
   obtain ⟨V, hVP, hVo, hyV⟩ := eventually_nhds_iff.1 <| Filter.Eventually.and
     (p := (· ∈ Ψ.source)) (hΦ.localInverse_open_source.mem_nhds hΦ.localInverse_mem_source)
-    (hΦ.continuousAt_localInverse.eventually (by rwa [hΨy]) : ∀ᶠ x in 𝓝 (Φ y), _)
+    (hΦ.tendsto_localInverse.eventually hev : ∀ᶠ x in 𝓝 (Φ y), _)
   have := Manifold.locallyCompact_of_finiteDimensional (M := M) 𝓘(ℝ, E)
   obtain ⟨K, hK, hKc, hKV⟩ := exists_mem_nhds_isClosed_subset (hVo.mem_nhds hyV)
   obtain ⟨g₀⟩ := nonempty_contMDiffRiemannianMetric (IB := 𝓘(ℝ, E)) (n := ⊤) (F := E)
