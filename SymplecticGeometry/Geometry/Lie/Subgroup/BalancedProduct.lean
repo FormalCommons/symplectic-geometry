@@ -61,8 +61,8 @@ one at `[1, z]`, and the set of such `z` is open and `K`-invariant.
 At a point `z` fixed by `K`, the balanced product has exponential coordinates near `[1, z]`: for
 an injective linear map `j : C → Lie(G)` whose image is a complement of the Lie algebra of `K`,
 the map `(w, p) ↦ [exp (j w), p]` from `C × Z` is a local diffeomorphism at `(0, z)`. It is `π`
-after `(w, p) ↦ (exp (j w), p)`, whose differential at `(0, z)` is `(w, q) ↦ (j w, q)`, since the
-exponential has differential the identity at `0` (`hasMFDerivAt_mulInvariantExp_modelSpace_zero`).
+after `(w, p) ↦ (exp (j w), p)`, whose differential at `(0, z)` is `(w, q) ↦ (j w, q)`, since
+`w ↦ exp (j w)` has differential `j` at `0` (`hasMFDerivAt_mulInvariantExp_comp_zero`).
 At such a `z`, the kernel of `dπ` at `(1, z)` is `𝔨 × 0`, where `𝔨` is the image of `Lie(K)` in
 `Lie(G)`, and the image `j C × T_z Z` of that differential is a complement of it. Since `dπ` is
 onto, their composite is bijective by Tau Ceti's `LinearMap.bijective_comp_iff`, and the inverse
@@ -442,16 +442,11 @@ theorem isLocalDiffeomorphAt_mk_mulInvariantExp [T2Space G] (hj : Injective j)
   have hφ0 : φ (0, z) = (1, z) := by
     simp only [φ, map_zero]
     exact congrArg (·, z) (mulInvariantExp_zero (I := I) (G := G))
-  have hexp : HasMFDerivAt 𝓘(ℝ, C) I
-      (fun w : C ↦ mulInvariantExp (I := I) (G := G) (j w : GroupLieAlgebra I G)) 0 j := by
-    have h := hasMFDerivAt_mulInvariantExp_modelSpace_zero (I := I) (G := G)
-    rw [← map_zero j] at h
-    -- The identity composed with `j` is `j`.
-    exact h.comp 0 j.hasMFDerivAt
   have hφd : HasMFDerivAt (𝓘(ℝ, C).prod IZ) (I.prod IZ) φ (0, z)
       (j.prodMap (ContinuousLinearMap.id ℝ EZ)) := by
     rw [ContinuousLinearMap.prodMap, ContinuousLinearMap.id_comp]
-    exact (hexp.comp (0, z) (hasMFDerivAt_fst (I := 𝓘(ℝ, C)) (I' := IZ) (0, z))).prodMk
+    exact ((hasMFDerivAt_mulInvariantExp_comp_zero (I := I) (G := G) j).comp (0, z)
+      (hasMFDerivAt_fst (I := 𝓘(ℝ, C)) (I' := IZ) (0, z))).prodMk
       (hasMFDerivAt_snd (I := 𝓘(ℝ, C)) (I' := IZ) (0, z))
   set P := mfderiv (I.prod IZ) 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ)) π (1, z)
   have hπd : HasMFDerivAt (I.prod IZ) 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ)) π
