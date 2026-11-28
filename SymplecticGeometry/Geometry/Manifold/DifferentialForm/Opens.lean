@@ -54,7 +54,9 @@ and the pull-back of restricted forms along a partial diffeomorphism of open sub
   (`TauCeti.IsSmoothForm.fun_smul_extendByZeroOfOpens`).
 * Restricting to an open subset `W` and then to an open subset `V ≤ W` is restricting to `V`
   (Tau Ceti's `TauCeti.mpullback_inclusion_mpullback_subtype_val`, and
-  `TauCeti.SmoothForm.mpullback_inclusion_mpullback_subtypeVal` for smooth forms).
+  `TauCeti.SmoothForm.mpullback_inclusion_mpullback_subtypeVal` for smooth forms). So a primitive
+  on `W` of the restriction of a smooth form restricts to a primitive on `V` of its restriction
+  (`TauCeti.SmoothForm.mextDeriv_mpullback_inclusion_eq`).
 * A closed smooth form on `U` agrees, on a set whose closure lies in `U`, with a smooth form on
   `M` that is closed there (`TauCeti.exists_isSmoothForm_eq_on_of_closure_subset`): extend the
   form to `M` arbitrarily and cut it off with Tau Ceti's
@@ -282,6 +284,19 @@ theorem SmoothForm.mpullback_inclusion_mpullback_subtypeVal {V W : Opens M} (h :
       SmoothForm.mpullback (Subtype.val : V → M) contMDiff_subtypeVal σ :=
   (SmoothForm.mpullback_eq_iff _).2 <| by
     simp only [SmoothForm.coe_mpullback, TauCeti.mpullback_inclusion_mpullback_subtype_val]
+
+/-- Let `V ≤ W` be open subsets of `M`. If `β` is a primitive on `W` of the restriction of a
+smooth form `η` on `M`, then the restriction of `β` to `V` is a primitive on `V` of the
+restriction of `η`. -/
+theorem SmoothForm.mextDeriv_mpullback_inclusion_eq {V W : Opens M} (h : V ≤ W)
+    {η : SmoothForm I M F (k + 1)} {β : SmoothForm I W F k}
+    (hβ : mextDeriv β.val =
+      (SmoothForm.mpullback (Subtype.val : W → M) contMDiff_subtypeVal η).val) :
+    mextDeriv (SmoothForm.mpullback (Opens.inclusion h) (contMDiff_inclusion h) β).val =
+      (SmoothForm.mpullback (Subtype.val : V → M) contMDiff_subtypeVal η).val := by
+  rw [SmoothForm.coe_mpullback, ← mpullback_inclusion_mextDeriv, hβ,
+    ← SmoothForm.coe_mpullback _ (contMDiff_inclusion h),
+    SmoothForm.mpullback_inclusion_mpullback_subtypeVal]
 
 /-- A form on `M` that is `C^n` on an open subset `U` restricts to a `C^n` form on `U`. -/
 theorem isSmoothForm_mpullback_subtypeVal_of_contMDiffOn {U : Opens M} {n : WithTop ℕ∞}

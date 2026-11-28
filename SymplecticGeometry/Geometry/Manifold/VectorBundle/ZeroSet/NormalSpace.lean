@@ -9,8 +9,10 @@ public import SymplecticGeometry.Geometry.Manifold.Orientation.NormalOrientation
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.Embedding
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Basic
 public import TauCeti.Topology.VectorBundle.Orientation.Comap
+public import Mathlib.Topology.VectorBundle.Riemannian
 
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
+import TauCeti.Topology.VectorBundle.Riemannian.FiniteDimensional
 
 /-!
 # The normal bundle of the zero set of a transverse section
@@ -42,6 +44,12 @@ The orientation `SymplecticGeometry.normalOrientationOfSection` and its two lemm
 `normalSpaceFiberBundle` and `normalSpaceVectorBundle` is installed in the statement, and the
 orientation is pulled back by `TauCeti.VectorBundleOrientation.comap`.
 
+When the fibres of `E'` are real inner product spaces, the inner products of `E'` pulled back by
+the normal-space isomorphisms form a fibre metric on the normal bundle of the zero set,
+`SymplecticGeometry.normalSpaceMetricOfTransverseSection`, built with Tau Ceti's
+`Bundle.RiemannianMetric.ofFiniteDimensional`; it is a `Bundle.RiemannianMetric` rather than
+instances, since the normal spaces already carry their quotient topology.
+
 ## Main declarations
 
 * `TauCeti.SmoothEmbedding.tangentRange_ofTransverseSection`: the tangent range of the zero set
@@ -53,6 +61,10 @@ orientation is pulled back by `TauCeti.VectorBundleOrientation.comap`.
   (`SymplecticGeometry.normalSpaceEquivOfTransverseSection_normalClass`).
 * `SymplecticGeometry.continuous_normalSpaceEquivOfTransverseSection`: its total-space map into
   `E'` is continuous for the quotient topology of the normal bundle.
+* `SymplecticGeometry.normalSpaceMetricOfTransverseSection`: for a real bundle with inner products
+  on its fibres, the fibre metric on the normal bundle of the zero set carried back from `E'` along
+  these isomorphisms, so that they are isometries
+  (`SymplecticGeometry.normalSpaceMetricOfTransverseSection_inner`).
 * `SymplecticGeometry.normalOrientationOfSection`: for real bundles, the orientation of the
   normal bundle of the zero set carried from an orientation `o'` of `E'`, characterized by
   `SymplecticGeometry.map_normalOrientationOfSection_apply`.
@@ -69,7 +81,7 @@ orientation is pulled back by `TauCeti.VectorBundleOrientation.comap`.
 public section
 
 open Bundle Function Module Set
-open scoped ContDiff Manifold Topology
+open scoped ContDiff InnerProductSpace Manifold Topology
 
 open TauCeti
 
@@ -233,6 +245,67 @@ end Equiv
 namespace SymplecticGeometry
 
 open SmoothEmbedding
+
+section Metric
+
+variable {V G X F' E : Type*}
+  [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  [TopologicalSpace G] {J : ModelWithCorners ℝ V G} [J.Boundaryless]
+  [TopologicalSpace X] [ChartedSpace G X]
+  [NormedAddCommGroup F'] [NormedSpace ℝ F'] [FiniteDimensional ℝ F']
+  {E' : X → Type*} [TopologicalSpace (TotalSpace F' E')] [∀ x, NormedAddCommGroup (E' x)]
+  [∀ x, InnerProductSpace ℝ (E' x)] [FiberBundle F' E'] [VectorBundle ℝ F' E']
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {m : ℕ∞ω} [IsManifold J m X] [ContMDiffVectorBundle m F' E' J] {s : ∀ x, E' x}
+  (hm : m ≠ 0) (hsm : ContMDiff J (J.prod 𝓘(ℝ, F')) m fun x ↦ TotalSpace.mk' F' x (s x))
+  (hs : ∀ x, s x = 0 → Surjective (sectionLinearization (F := F') J _root_.id s x))
+  (hE : finrank ℝ E + finrank ℝ F' = finrank ℝ V)
+
+/-- **The fibre metric of the normal bundle of the zero set.** For a real vector bundle `E'` with
+an inner product on each fibre and a transverse section `s`, the fibre metric on the normal
+bundle of the zero set whose inner product at `z` is `(v, w) ↦ ⟪φ_z v, φ_z w⟫`, for `φ_z` the
+normal-space equivalence `SymplecticGeometry.normalSpaceEquivOfTransverseSection` at `z`
+(`SymplecticGeometry.normalSpaceMetricOfTransverseSection_inner`). -/
+noncomputable def normalSpaceMetricOfTransverseSection :
+    letI := transverseZeroSetChartedSpace hm hsm hs hE
+    RiemannianMetric fun z : ↥{x : X | s x = 0} ↦
+      (ofTransverseSection hm hsm hs hE).isImmersion.NormalSpace z hm :=
+  letI := transverseZeroSetChartedSpace hm hsm hs hE
+  .ofFiniteDimensional
+    (fun z ↦ (innerₗ (E' (ofTransverseSection hm hsm hs hE z))).compl₁₂
+      (normalSpaceEquivOfTransverseSection hm hsm hs hE z).toLinearMap
+      (normalSpaceEquivOfTransverseSection hm hsm hs hE z).toLinearMap)
+    (fun z ↦ ⟨fun v w ↦ by simp [real_inner_comm]⟩)
+    (fun z v hv ↦ by
+      simpa using real_inner_self_pos.mpr
+        ((normalSpaceEquivOfTransverseSection hm hsm hs hE z).map_ne_zero_iff.mpr hv))
+
+/-- The inner product of `SymplecticGeometry.normalSpaceMetricOfTransverseSection` at `z` is the
+inner product in the fibre `E'_z` of the images under the normal-space equivalence. -/
+@[simp]
+theorem normalSpaceMetricOfTransverseSection_inner (z : ↥{x : X | s x = 0})
+    (v w : letI := transverseZeroSetChartedSpace hm hsm hs hE
+      (ofTransverseSection hm hsm hs hE).isImmersion.NormalSpace z hm) :
+    letI := transverseZeroSetChartedSpace hm hsm hs hE
+    (normalSpaceMetricOfTransverseSection hm hsm hs hE).inner z v w =
+      ⟪normalSpaceEquivOfTransverseSection hm hsm hs hE z v,
+        normalSpaceEquivOfTransverseSection hm hsm hs hE z w⟫_ℝ := by
+  let := transverseZeroSetChartedSpace hm hsm hs hE
+  simp [normalSpaceMetricOfTransverseSection]
+
+/-- **The normal-space equivalence is an isometry.** For the fibre metric
+`SymplecticGeometry.normalSpaceMetricOfTransverseSection`, the quadratic form at `z` of a normal
+vector `v` is the squared norm in `E'_z` of its image under the normal-space equivalence. -/
+theorem normalSpaceMetricOfTransverseSection_inner_self (z : ↥{x : X | s x = 0})
+    (v : letI := transverseZeroSetChartedSpace hm hsm hs hE
+      (ofTransverseSection hm hsm hs hE).isImmersion.NormalSpace z hm) :
+    letI := transverseZeroSetChartedSpace hm hsm hs hE
+    (normalSpaceMetricOfTransverseSection hm hsm hs hE).inner z v v =
+      ‖normalSpaceEquivOfTransverseSection hm hsm hs hE z v‖ ^ 2 := by
+  let := transverseZeroSetChartedSpace hm hsm hs hE
+  rw [normalSpaceMetricOfTransverseSection_inner, real_inner_self_eq_norm_sq]
+
+end Metric
 
 section Orientation
 

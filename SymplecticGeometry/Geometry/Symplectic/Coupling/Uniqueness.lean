@@ -15,7 +15,6 @@ import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Prod.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Prod.Icc
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
-import SymplecticGeometry.Geometry.Symplectic.Moser.Equivariant
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.ProdIcc
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm

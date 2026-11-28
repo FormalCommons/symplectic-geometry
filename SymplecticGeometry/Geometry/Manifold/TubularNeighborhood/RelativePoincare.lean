@@ -17,14 +17,17 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Poincare
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
+import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 
 /-!
 # Relative primitives near an embedded submanifold
 
 This file derives, from Tau Ceti's relative Poincaré lemma
 `TauCeti.SmoothEmbedding.exists_isSmoothForm_relative_primitive`, two kinds of primitives of
-closed forms near the image of a smooth embedding, and a primitive of a form that is closed only
-on an open set.
+closed forms near the image of a smooth embedding, a primitive of a form that is closed only
+on an open set, and a primitive of a difference of closed forms that vanishes near a closed set
+on which the two forms agree.
 
 **The difference of two closed forms.** Let `f : Q → M` be an embedding into a boundaryless
 Hausdorff second-countable manifold, and let `η₀`, `η₁` be closed smooth `(k + 1)`-forms on `M`
@@ -47,6 +50,22 @@ back from the tube in `U` to its image `W` in `M` along the diffeomorphism
 `TopologicalSpace.Opens.diffeomorphImageVal`; Tau Ceti's
 `TauCeti.hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero` shows that this pullback keeps
 the zero first jet at the points `f q`.
+
+**Vanishing near a set where the forms agree.** Let `f`, `η₀` and `η₁` be as in the first
+theorem, of degree `k + 2`, let `O₁` be an open set on which `η₁ = η₀`, and `L ⊆ O₁` closed.
+Then the primitive `β` of `η₁ - η₀` can be chosen to vanish along `f(Q)` and on an open set
+`O' ⊇ L`, on an open set `W` that contains `f(Q)` and `O'` and lies in `O ∪ O'` for any given
+open `O ⊇ f(Q)`. The proof corrects the primitive `β₀` of the first theorem: on `O₁` it is
+closed, so the second theorem, applied on the tube of `β₀`, gives a primitive `φ` of `β₀` near
+`f(Q) ∩ O₁` with a zero first jet along `f(Q)`, which is moved from that open subset of the
+tube to its image in `M` along `TopologicalSpace.Opens.diffeomorphImageVal`. For a cut-off `χ`
+equal to `1` near `L` and supported in `O₁`
+(`IsClosed.exists_contMDiffMap_tsupport_subset_eventually_eq_one`), the form `β₀ - d(χ φ)`
+vanishes where `χ = 1`, and still at the points `f q` (`TauCeti.mextDeriv_fun_smul_apply_eq_zero`);
+it is glued with `0` near `L` (`TauCeti.RoughForm.exists_eq_sub_mextDeriv_and_eq_zero`, in
+`DifferentialForm/ExtDeriv.lean`). The cut-off step follows that of Tau Ceti's
+`TauCeti.exists_eventuallyEq_mextDerivₗ`, for forms with values in `F` and with control at the
+points `f q`.
 
 **Prescribed pullback.** Let `f : Q → M` be a smooth embedding of boundaryless
 finite-dimensional manifolds, with `M` Hausdorff and second countable, let `θ` be a closed smooth
@@ -82,6 +101,8 @@ vanishes on `t`, and the previous theorem extends it to a primitive of `θ` near
   on a tube around `f(Q)`.
 * `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_of_isOpen`: a primitive, near
   `f(Q) ∩ U`, of a form closed on an open set `U` and vanishing at the points `f q` of `U`.
+* `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn`: the
+  primitive of `η₁ - η₀`, vanishing along `f(Q)` and near a closed set where `η₁ = η₀`.
 * `TauCeti.SmoothEmbedding.exists_mextDeriv_eq_and_mpullback_eq`: a primitive of `θ` near
   `f(Q)` whose pullback along `f` is `β`.
 * `TauCeti.SmoothEmbedding.exists_mextDeriv_ofFunction_eq_and_eq_zero_of_starConvex`: a
@@ -222,6 +243,158 @@ theorem exists_smoothForm_relative_primitive_of_isOpen (f : SmoothEmbedding J I 
         rw [he, I.range_eq_univ, hasFDerivWithinAt_univ]
         exact hβ1 ⟨q, hq⟩ (by rw [hηx, hg]; exact hθf q hq))
     rwa [I.range_eq_univ, hasFDerivWithinAt_univ] at h
+
+open TopologicalSpace Filter Topology in
+/-- **A relative primitive vanishing near a set where the forms agree.** Let `f : Q → M` be a
+smooth embedding and let `η₀`, `η₁` be closed smooth `(k + 2)`-forms on `M` with
+`f^* η₁ = f^* η₀`. Let `O ⊇ f(Q)` be open, `O₁` an open set on which `η₁ = η₀`, and `L ⊆ O₁`
+closed. Then there are open sets `W` and `O'` with `f(Q) ⊆ W`, `L ⊆ O' ⊆ O₁ ∩ W` and
+`W ⊆ O ∪ O'`, and a smooth `(k + 1)`-form `β` on `W` with `dβ = η₁|_W - η₀|_W`, such that `β`
+vanishes at every point `f q` and at every point of `O'`. -/
+theorem exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn
+    (f : SmoothEmbedding J I ∞ Q M) {k : ℕ} {η₀ η₁ : SmoothForm I M F (k + 2)}
+    (h₀ : η₀.IsClosed) (h₁ : η₁.IsClosed)
+    (hf : SmoothForm.mpullback f f.contMDiff η₁ = SmoothForm.mpullback f f.contMDiff η₀)
+    {O O₁ L : Set M} (hO : IsOpen O) (hfO : range f ⊆ O) (hO₁ : IsOpen O₁)
+    (hη : ∀ x ∈ O₁, η₁.val x = η₀.val x) (hL : IsClosed L) (hLO₁ : L ⊆ O₁) :
+    ∃ (W : Opens M) (O' : Set M), IsOpen O' ∧ L ⊆ O' ∧ O' ⊆ O₁ ∩ W ∧ (W : Set M) ⊆ O ∪ O' ∧
+      ∃ (hfW : range f ⊆ W) (β : SmoothForm I W F (k + 1)),
+        mextDeriv β.val =
+          (SmoothForm.mpullback (Subtype.val : W → M) contMDiff_subtypeVal η₁ -
+            SmoothForm.mpullback (Subtype.val : W → M) contMDiff_subtypeVal η₀).val ∧
+        (∀ q, β.val ⟨f q, hfW (mem_range_self q)⟩ = 0) ∧
+        ∀ x : W, (x : M) ∈ O' → β.val x = 0 := by
+  have : LocallyCompactSpace H := I.locallyCompactSpace
+  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
+  -- A relative primitive `β₀` of `η₁ - η₀` on a tube `W₀`.
+  obtain ⟨W₀, hW₀O, hfW₀, β₀, hdβ₀, hβ₀f, -⟩ :=
+    f.exists_smoothForm_relative_primitive_sub (F := F) h₀ h₁ hf hO hfO
+  have hdβ₀x (x : W₀) : mextDeriv β₀.val x = η₁.val x - η₀.val x := by
+    rw [hdβ₀, ← map_sub, SmoothForm.coe_mpullback, mpullback_subtype_val_apply,
+      SmoothBundleForm.sub_apply]
+  -- On `W₀ ∩ O₁` the form `β₀` is closed, so it has a relative primitive `φ` there.
+  let f₀ : SmoothEmbedding J I ∞ Q W₀ := f.codRestrict W₀ fun q ↦ hfW₀ (mem_range_self q)
+  have hf₀ (q : Q) : ((f₀ q : W₀) : M) = f q := f.val_codRestrict_apply _ _ q
+  have hf₀q (q : Q) : f₀ q = ⟨f q, hfW₀ (mem_range_self q)⟩ := Subtype.ext (hf₀ q)
+  let U : Set W₀ := Subtype.val ⁻¹' O₁
+  obtain ⟨W₁', -, hfW₁', φ, hdφ, hφf, hφf'⟩ :=
+    f₀.exists_smoothForm_relative_primitive_of_isOpen (θ := β₀)
+      (hO₁.preimage continuous_subtypeVal) (U := U)
+      (fun x hx ↦ by
+        rw [hdβ₀, ← map_sub, SmoothForm.coe_mpullback]
+        exact mpullback_apply_eq_zero (by rw [SmoothBundleForm.sub_apply, hη x hx, sub_self]))
+      (fun q _ ↦ by rw [hf₀q]; exact hβ₀f q)
+  -- A cut-off `χ` equal to `1` near `L` and supported in `O₁`.
+  obtain ⟨χ, hχO₁, hχ1, -⟩ := hL.exists_contMDiffMap_tsupport_subset_eventually_eq_one I hO₁ hLO₁
+  let O' : Set M := interior {x | χ x = 1}
+  have hχO' (x : M) (hx : x ∈ O') : χ x = 1 := interior_subset hx
+  have hO'χ : O' ⊆ tsupport χ := fun x hx ↦ subset_tsupport _ (by simp [hχO' x hx])
+  -- The open sets `W₁ ⊆ W₂ ⊆ W`.
+  let W₁ : Opens M := Opens.imageVal W₁'
+  have hW₁W₀ : (W₁ : Set M) ⊆ W₀ := Opens.imageVal_le W₁'
+  let W₂ : Set M := (W₀ ∩ (tsupport χ)ᶜ) ∪ W₁
+  have hW₂ : IsOpen W₂ := (W₀.isOpen.inter (isClosed_tsupport _).isOpen_compl).union W₁.isOpen
+  have hW₂W₀ : W₂ ⊆ W₀ := union_subset inter_subset_left hW₁W₀
+  have hfU (q : Q) (hq : f q ∈ O₁) : f₀ q ∈ U := show ((f₀ q : W₀) : M) ∈ O₁ by rw [hf₀]; exact hq
+  have hfW₁ (q : Q) (hq : f q ∈ O₁) : f q ∈ W₁ := by
+    have h := hfW₁' ⟨mem_range_self q, hfU q hq⟩
+    exact Opens.mem_imageVal.2 ⟨hfW₀ (mem_range_self q), by rwa [hf₀q] at h⟩
+  have hfW₂ : range f ⊆ W₂ := by
+    rintro _ ⟨q, rfl⟩
+    by_cases hq : f q ∈ tsupport χ
+    · exact Or.inr (hfW₁ q (hχO₁ hq))
+    · exact Or.inl ⟨hfW₀ (mem_range_self q), hq⟩
+  let W : Opens M := ⟨W₂ ∪ O', hW₂.union isOpen_interior⟩
+  -- The forms `b₀ = β₀` on `M` and `φ₁ = φ` on `W₁`, transported along `W₁' ≃ W₁`.
+  let b₀ : RoughForm I M F (k + 1) := RoughForm.extendByZeroOfOpens β₀.val
+  let e := Opens.diffeomorphImageVal (I := I) (n := ∞) W₁'
+  have he (q : Q) (hq : f q ∈ O₁) :
+      e.symm ⟨f q, hfW₁ q hq⟩ = ⟨f₀ q, hfW₁' ⟨mem_range_self q, hfU q hq⟩⟩ :=
+    Subtype.ext (Subtype.ext (by rw [Opens.coe_diffeomorphImageVal_symm_apply, hf₀]))
+  let φ₁ : SmoothForm I W₁ F k := SmoothForm.mpullback e.symm e.symm.contMDiff φ
+  have hdφ₁ : mextDeriv φ₁.val = mpullback I I (Subtype.val : W₁ → M) b₀ := by
+    have hdφ' : mextDerivₗ I k φ =
+        SmoothForm.mpullback (Subtype.val : W₁' → W₀) contMDiff_subtypeVal β₀ :=
+      Subtype.ext (by rw [mextDerivₗ_apply, hdφ])
+    have hcomp : Subtype.val ∘ (Subtype.val ∘ e.symm : W₁ → W₀) = _root_.id ∘ Subtype.val :=
+      funext fun x ↦ Opens.coe_diffeomorphImageVal_symm_apply W₁' x
+    rw [← mextDerivₗ_apply, SmoothForm.mextDerivₗ_mpullback, hdφ', SmoothForm.mpullback_mpullback,
+      SmoothForm.coe_mpullback, ← mpullback_id b₀,
+      ← mpullback_mpullback_subtype_val_of_comp_eq hcomp,
+      RoughForm.mpullback_subtypeVal_extendByZeroOfOpens]
+  let φ' : RoughForm I M F k := RoughForm.extendByZeroOfOpens φ₁.val
+  let c : RoughForm I M F k := fun x ↦ χ x • φ' x
+  have hb₀ : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin (k + 1)]→L[ℝ] F)) ∞
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin (k + 1)]→L[ℝ] F) y (b₀ y)) W₂ := fun x hx ↦
+    ((contMDiffAt_mpullback_subtypeVal_iff (U := W₀) b₀ ⟨x, hW₂W₀ hx⟩).1 (by
+      rw [RoughForm.mpullback_subtypeVal_extendByZeroOfOpens]
+      exact β₀.contMDiff _)).contMDiffWithinAt
+  have hc : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) ∞
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) y (c y)) W₂ := by
+    intro x hx
+    refine ContMDiffAt.contMDiffWithinAt ?_
+    rcases hx with ⟨-, hx⟩ | hx
+    · refine ((IsSmoothForm.zero (I := I) (M := M) (F := F) (k := k) ∞).contMDiff x)
+        |>.congr_of_eventuallyEq ?_
+      filter_upwards [notMem_tsupport_iff_eventuallyEq.1 hx] with y hy
+      simp only [c, hy, Pi.zero_apply, zero_smul]
+    · refine (χ.contMDiff.of_le (mod_cast le_top) x).smul_section
+        ((contMDiffAt_mpullback_subtypeVal_iff (U := W₁) φ' ⟨x, hx⟩).1 ?_)
+      rw [RoughForm.mpullback_subtypeVal_extendByZeroOfOpens]
+      exact φ₁.contMDiff _
+  -- On `O' ∩ W₂ ⊆ W₁`, `χ = 1`, so `dc = dφ' = b₀`; `B = b₀ - dc` glued with `0` on `O'`.
+  have hcb (z : M) (hz : z ∈ W₂ ∩ O') : mextDeriv c z = b₀ z := by
+    have hz₁ : z ∈ W₁ := hz.1.resolve_left fun h ↦ h.2 (hO'χ hz.2)
+    refine (mextDeriv_congr_of_eventuallyEq ?_).trans
+      ((RoughForm.mextDeriv_extendByZeroOfOpens_coe φ₁.val ⟨z, hz₁⟩).trans ?_)
+    · filter_upwards [isOpen_interior.mem_nhds hz.2] with y hy
+      simp only [c, φ', hχO' y hy, one_smul]
+    · rw [hdφ₁, mpullback_subtype_val_apply]
+  obtain ⟨B, hB, hBO', hBW⟩ := RoughForm.exists_eq_sub_mextDeriv_and_eq_zero
+    (θ := η₁.val - η₀.val) hW₂ isOpen_interior hb₀ hc hcb
+    (fun x hx ↦ (RoughForm.mextDeriv_extendByZeroOfOpens_coe (U := W₀) _ ⟨x, hW₂W₀ hx⟩).trans
+      (hdβ₀x _))
+    (fun x hx ↦ by rw [Pi.sub_apply, hη x (hχO₁ (hO'χ hx)), sub_self])
+  -- `dc` vanishes at the points `f q`.
+  have hdcf (q : Q) : mextDeriv c (f q) = 0 := by
+    by_cases hq : f q ∈ tsupport χ
+    · have hqO := hχO₁ hq
+      have hqU := hfU q hqO
+      have hφ₁f : φ₁.val ⟨f q, hfW₁ q hqO⟩ = 0 := by
+        rw [SmoothForm.coe_mpullback]
+        exact mpullback_apply_eq_zero (by rw [he q hqO]; exact hφf q hqU)
+      have hφ₁f' := hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero
+        (e.symm.contMDiff.contMDiffAt.of_le (by simp)) (φ := φ.val)
+        (x := ⟨f q, hfW₁ q hqO⟩) (by rw [he q hqO]; exact hφf q hqU) (by
+          rw [he q hqO, I.range_eq_univ, hasFDerivWithinAt_univ]
+          exact hφf' q hqU)
+      rw [← SmoothForm.coe_mpullback _ e.symm.contMDiff] at hφ₁f'
+      have hc' : c = RoughForm.extendByZeroOfOpens (fun y : W₁ ↦ χ y • φ₁.val y) :=
+        (RoughForm.extendByZeroOfOpens_fun_smul _ _).symm
+      rw [hc']
+      exact (RoughForm.mextDeriv_extendByZeroOfOpens_coe _ ⟨f q, hfW₁ q hqO⟩).trans
+        (mextDeriv_fun_smul_apply_eq_zero hφ₁f hφ₁f'
+          ((χ.contMDiff.mdifferentiable (by simp)).comp mdifferentiable_subtypeVal _))
+    · exact mextDeriv_apply_eq_zero_of_eventuallyEq_zero (by
+        filter_upwards [notMem_tsupport_iff_eventuallyEq.1 hq] with y hy
+        simp only [c, hy, Pi.zero_apply, zero_smul])
+  -- `β` is the restriction of `B` to `W`.
+  obtain ⟨β, hβ⟩ : ∃ β : SmoothForm I W F (k + 1),
+      β.val = mpullback I I (Subtype.val : W → M) B :=
+    ⟨⟨_, (isSmoothForm_mpullback_subtypeVal_of_contMDiffOn
+      fun x hx ↦ (hBW x hx).1.contMDiffWithinAt).mem_smoothBundleForms⟩, rfl⟩
+  refine ⟨W, O', isOpen_interior, subset_interior_iff_mem_nhdsSet.2 hχ1,
+    fun x hx ↦ ⟨hχO₁ (hO'χ hx), Or.inr hx⟩,
+    fun x hx ↦ hx.elim (fun h ↦ Or.inl (hW₀O (hW₂W₀ h))) Or.inr,
+    fun x hx ↦ Or.inl (hfW₂ hx), β, ?_, fun q ↦ ?_, fun x hx ↦ ?_⟩
+  · rw [hβ, ← mpullback_subtypeVal_mextDeriv]
+    funext x
+    rw [← map_sub, SmoothForm.coe_mpullback, mpullback_subtype_val_apply,
+      mpullback_subtype_val_apply, (hBW x x.property).2, Pi.sub_apply, SmoothBundleForm.sub_apply]
+  · rw [hβ, mpullback_subtype_val_apply, hB (f q) (hfW₂ (mem_range_self q)), hdcf q, sub_zero]
+    exact (RoughForm.extendByZeroOfOpens_apply_of_mem _ _).trans (hβ₀f q)
+  · rw [hβ, mpullback_subtype_val_apply]
+    exact hBO' x hx
 
 /-- **Primitives with prescribed pullback, given a smooth retraction.** Let `f : Q → M` be a
 smooth embedding with a smooth left inverse `ρ : M → Q`, `θ` a closed smooth `(k + 1)`-form on `M`

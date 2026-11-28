@@ -140,8 +140,9 @@ This file corrects part 39 of `DESIGN.md` in the same pull request:
   above.
 - The uniqueness proof needs no invariant primitive from elsewhere: its one
   primitive is invariant by construction, being the homotopy operator
-  applied to an invariant form along an equivariant contraction, and of
-  `Moser/Equivariant.lean` it uses only `mfderiv_moserField`. The
+  applied to an invariant form along an equivariant contraction, and it
+  uses nothing of `Moser/Equivariant.lean`: its equivariance comes from
+  `mfderiv_moserField` of `Moser/Field.lean`. The
   equivariant relative Moser theorem of `Moser/Equivariant.lean`
   (`TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_of_eq_along`)
   takes no invariant primitive as a hypothesis either: it averages the
@@ -158,7 +159,7 @@ This file corrects part 39 of `DESIGN.md` in the same pull request:
 | `Geometry/Manifold/FiberBundle/Principal/RealChernClass.lean` | `realFirstChernClass` and its API |
 | `Geometry/Symplectic/Coupling/Basic.lean` | the predicate `IsCouplingForm`, nondegeneracy, the connection family of a coupling form, the cohomological condition |
 | `Geometry/Symplectic/Coupling/Existence.lean` | the construction; the existence half of the milestone |
-| `Geometry/Symplectic/Moser/Equivariant.lean` | `mfderiv_moserField` (the cut-off Moser field of invariant data is invariant) and the equivariant relative Moser theorems |
+| `Geometry/Symplectic/Moser/Equivariant.lean` | the equivariant relative Moser theorems |
 | `Geometry/Symplectic/Coupling/Uniqueness.lean` | the uniqueness half of the milestone |
 | `Geometry/Symplectic/Coupling/Converse.lean` | the converse half of the milestone |
 
@@ -264,20 +265,15 @@ lines, with the smoothness lemmas of `iccHomeoI` if Mathlib lacks them.
 
 ### `Geometry/Symplectic/Moser/Equivariant.lean`
 
-- `mfderiv_moserField`: if a diffeomorphism $g$ of $M$ preserves the slices of
-  the two-form $\sigma$ and of the one-form $\beta$ on `N × M` and the
-  cutoff $\rho$, then `moserField σ β ρ` is $g$-related to itself.
-
-It needs nothing of this part. Besides `Moser/Field.lean` and the library's
-`Geometry/Manifold/Flow/TimeDependent.lean`, it uses the relative primitive of
+It needs nothing of this part. It uses the relative primitive of
 `Moser/Relative.lean`, Tau Ceti's Moser theorem along the local flow
-(`Geometry/Symplectic/Manifold/RelativeMoser.lean`), the naturality of
-inverse flat maps under symplectic maps, on which `mfderiv_moserField` rests
-(Tau Ceti's `Geometry/Symplectic/Hamiltonian/CanonicalTransformation.lean`,
-`TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_inverse_flat_comp`), the
+(`Geometry/Symplectic/Manifold/RelativeMoser.lean`), the
 invariant core (`Topology/Algebra/GroupAction/InvariantCore.lean`), the Haar
 average of forms, `TauCeti.SmoothForm.measureAverage` with its jet lemmas
 (Tau Ceti's `Geometry/Manifold/DifferentialForm/Average.lean`), the
+invariance of that average for smooth forms,
+`TauCeti.SmoothForm.mpullback_smul_measureAverage_eq_self` (the library's
+`Geometry/Manifold/DifferentialForm/Average.lean`), the
 lemma that the average of a primitive of an invariant form is again a
 primitive, `TauCeti.SmoothForm.mextDerivₗ_measureAverage_of_invariant`
 (`GroupAction/InvariantPrimitive.lean`), and
@@ -318,7 +314,9 @@ Proof:
    Its flow is jointly smooth
    (`TauCeti.contMDiff_timeDependentFlowOf_param`), equivariant
    (`IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`, by
-   `mfderiv_moserField` and `Diffeomorph.apply_timeDependentFlowOf`), and
+   `mfderiv_moserField` of `Moser/Field.lean`, which says that a
+   diffeomorphism preserving the slices of the forms and the cutoff relates
+   `moserField` to itself, and `Diffeomorph.apply_timeDependentFlowOf`), and
    satisfies Moser's equation where the cutoff is $1$.
 5. The time-one map preserves each $P\times\{\lambda\}$ for
    $\lambda\in[a,b]$: by uniqueness of integral curves, a trajectory that
@@ -397,14 +395,14 @@ ones it waits for.
 
 1. **The real first Chern class of a circle bundle** (`RealChernClass.lean`).
    Waits for nothing.
-2. **The equivariant Moser flow** (`Moser/Equivariant.lean`). Waits for
-   nothing.
+2. **The equivariant relative Moser theorem** (`Moser/Equivariant.lean`).
+   Waits for nothing.
 3. **Coupling forms** (`Coupling/Basic.lean`). Waits for 1.
 4. **Existence of coupling forms** (`Coupling/Existence.lean`, and
    `Instances/Icc.lean` if Mathlib lacks the smoothness of `iccHomeoI`).
    Waits for 3.
-5. **Uniqueness of coupling forms** (`Coupling/Uniqueness.lean`). Waits for
-   2 and 3.
+5. **Uniqueness of coupling forms** (`Coupling/Uniqueness.lean`, with
+   `mfderiv_moserField` of `Moser/Field.lean`). Waits for 3.
 6. **The principal bundle of a free compact group action**
    (`GroupAction/PrincipalBundle.lean`, since replaced by Tau Ceti's
    `FiberBundle/Principal/Quotient.lean`). Waits for nothing.

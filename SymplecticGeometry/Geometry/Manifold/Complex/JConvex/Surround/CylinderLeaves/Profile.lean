@@ -9,14 +9,20 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
+public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
-# The slope profiles of the cylinder leaves
+# The profiles and radii of the cylinder leaves
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`): two smooth functions of
-one real variable whose slopes rise monotonically between constant values, built from the slope
-ramp `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`.
+Steps of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`): the smooth functions of
+one real variable from which the cylinder leaves are built. Two of them, `Q` and `S`, have slopes
+that rise monotonically between constant values and come from the slope ramp
+`Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`. The radius `R₀`, a smooth nondecreasing step
+between two constants, comes from Tau Ceti's `TauCeti.exists_contDiff_antitone_cutoff`; the radii
+`R_p` and `R_s` are smoothed maxima built from it. The nonincreasing step `V` is Tau Ceti's lemma
+itself.
 
 * `SymplecticGeometry.exists_cylinderLeafProfile`: for `0 < R_q`, `3 R_q ≤ C_L + δ`, `0 < δ` and
   `1 / 2 ≤ M₀`, a smooth `Q` that vanishes on `(-∞, R_q]`, whose slope is monotone, `0` on
@@ -27,6 +33,17 @@ ramp `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`.
 * `SymplecticGeometry.exists_cylinderSlopeStep`: for `0 < δ` and `s₀ ≤ M₀`, a smooth nonnegative
   `S` that vanishes on `(-∞, 0]`, whose slope is monotone with values in `[0, M₀ - s₀]`, `0` on
   `(-∞, 0]` and `M₀ - s₀` on `[δ / 5, ∞)`.
+* `SymplecticGeometry.exists_cylinderBendRadius`: for `R_q ≤ R_T` and `u_V < u_T`, a smooth
+  nondecreasing `R₀` with values in `[R_q, R_T]` that is `R_q` on `(-∞, u_V]` and `R_T` on
+  `[u_T, ∞)`.
+* `SymplecticGeometry.smoothedMax_sub_eqOn_Iic`: for `R₀ ≥ R_q`, a height `R_a ≤ R_q` on
+  `(-∞, u_T]` and `0 < w ≤ a`, the radius `R_p u = smoothedMax w (R₀ u) (R_a u - a)` is `R₀` on
+  `(-∞, u_T]`. That `R_p` and `R_s u = smoothedMax w C (R_p u + d)` are smooth and nondecreasing
+  when `R₀` and `R_a` are is `ContDiff.smoothedMax` and `Monotone.smoothedMax`.
+
+The step `V`, from a value `v ≥ 0` on `(-∞, u₀ + η]` down to `0` on `[u_V, ∞)` with slope at most
+`τ` when `v < τ (u_V - (u₀ + η))`, is `TauCeti.exists_contDiff_antitone_cutoff_abs_deriv_le`,
+used as it is.
 
 ## References
 
@@ -103,6 +120,26 @@ theorem exists_cylinderSlopeStep {δ M₀ s₀ : ℝ} (hδ : 0 < δ) (hs : s₀ 
     Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (s := M₀ - s₀)
       (show (0 : ℝ) < δ / 5 by positivity) (sub_nonneg.2 hs)
   exact ⟨S, hS, hS0, hSm, hS', hSb, hSI, hSnn⟩
+
+open TauCeti in
+/-- For `R_q ≤ R_T` and `u_V < u_T` there is a smooth nondecreasing function `R₀` that is `R_q`
+on `(-∞, u_V]` and `R_T` on `[u_T, ∞)`, with values in `[R_q, R_T]`. -/
+theorem exists_cylinderBendRadius {R_q R_T u_V u_T : ℝ} (hR : R_q ≤ R_T) (hu : u_V < u_T) :
+    ∃ R₀ : ℝ → ℝ, ContDiff ℝ ∞ R₀ ∧ Monotone R₀ ∧ EqOn R₀ (fun _ ↦ R_q) (Iic u_V) ∧
+      EqOn R₀ (fun _ ↦ R_T) (Ici u_T) ∧ ∀ u, R₀ u ∈ Icc R_q R_T := by
+  obtain ⟨μ, hμ, hμm, hμnn, hμ0, hμv, -⟩ := exists_contDiff_antitone_cutoff hu (sub_nonneg.2 hR)
+  refine ⟨fun u ↦ R_T - μ u, contDiff_const.sub hμ, fun u v huv ↦ sub_le_sub_left (hμm huv) R_T,
+    fun u hu ↦ by simp [hμv u hu], fun u hu ↦ by simp [hμ0 u hu], fun u ↦ ⟨?_, ?_⟩⟩
+  · -- `μ` is at most its value `R_T - R_q` at `min u u_V`, since it is antitone.
+    linarith [hμm (min_le_left u u_V), hμv _ (min_le_right u u_V)]
+  · linarith [hμnn u]
+
+/-- If `R_q ≤ R₀` everywhere and `R_a ≤ R_q` on `(-∞, u_T]`, then for `0 < w ≤ a` the smoothed
+maximum `u ↦ smoothedMax w (R₀ u) (R_a u - a)` is equal to `R₀` on `(-∞, u_T]`. -/
+theorem smoothedMax_sub_eqOn_Iic {R₀ R_a : ℝ → ℝ} {R_q u_T w a : ℝ} (hw : 0 < w) (hwa : w ≤ a)
+    (hR₀ : ∀ u, R_q ≤ R₀ u) (hRa : ∀ u ≤ u_T, R_a u ≤ R_q) :
+    EqOn (fun u ↦ smoothedMax w (R₀ u) (R_a u - a)) R₀ (Iic u_T) := fun u hu ↦
+  smoothedMax_eq_left hw (by linarith [hR₀ u, hRa u hu])
 
 end SymplecticGeometry
 
