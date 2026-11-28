@@ -200,8 +200,8 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
         rw [hYe t z hz]
         exact hβY t t.property z hz
   refine ⟨Y, hW.isWeinsteinHomotopy_add_smul_hamiltonianVectorField hGs
-      (HasCompactSupport.intro hCc fun x hx ↦ image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hGC h'))
-      hgl, by simp [hY], ⟨C, hCc, (image_mono hCb).trans hsU, fun t x hx ↦ hYC t x hx⟩, ?_⟩
+      (hCc.of_isClosed_subset (isClosed_tsupport G) hGC) hgl,
+      by simp [hY], ⟨C, hCc, (image_mono hCb).trans hsU, fun t x hx ↦ hYC t x hx⟩, ?_⟩
   -- Near `p`, the cut-off is `1`, so `Y 1` and `Y'` have the same reading in the chart.
   refine e.eventuallyEq_of_eventually_mfderiv_apply_eq he₁ hpe ?_
   rw [hep]
