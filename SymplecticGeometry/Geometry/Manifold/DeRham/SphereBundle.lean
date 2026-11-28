@@ -73,6 +73,8 @@ of dimension `2`, a class of `H²_dR(B)` is determined by its integral
 * `sphereBundleClasses Θ`: the classes `1` and `[Θ]`, indexed by degree.
 * `HasFiberIntegralOne hA Θ`: `Θ` has integral `1` along the fibre inclusion of every chart of
   `A` at every point of its base set.
+* `HasFiberIntegralOne.deRhamCohomologyTwoEquiv hΘ`: the linear equivalence
+  `ℝ × H²_dR(B) ≃ₗ[ℝ] H²_dR(M)`, `(c, y) ↦ c • [Θ] + proj^* y`.
 
 ## Main results
 
@@ -335,15 +337,32 @@ theorem bijective_toSpanSingleton_coprod_map [ConnectedSpace B]
   obtain ⟨w, hw⟩ := hmem v
   exact ⟨w, (bijective_deRhamHom IM M 2).1 (by rw [← LinearMap.comp_apply, hw, hv])⟩
 
+variable {hA} in
+/-- Under the hypotheses of `bijective_toSpanSingleton_coprod_map`, the linear equivalence
+`ℝ × H²_dR(B) ≃ₗ[ℝ] H²_dR(M)` that sends `(c, y)` to `c • [Θ] + proj^* y`. -/
+noncomputable def HasFiberIntegralOne.deRhamCohomologyTwoEquiv [ConnectedSpace B]
+    (hΘ : HasFiberIntegralOne hA Θ) :
+    (ℝ × deRhamCohomology IB B 2) ≃ₗ[ℝ] deRhamCohomology IM M 2 :=
+  LinearEquiv.ofBijective _ (bijective_toSpanSingleton_coprod_map hA hΘ)
+
+variable {hA} in
+@[simp]
+theorem HasFiberIntegralOne.deRhamCohomologyTwoEquiv_apply [ConnectedSpace B]
+    (hΘ : HasFiberIntegralOne hA Θ) (p : ℝ × deRhamCohomology IB B 2) :
+    hΘ.deRhamCohomologyTwoEquiv p =
+      p.1 • deRhamCohomology.mk IM 2 Θ + deRhamCohomology.map proj hA.contMDiff_proj 2 p.2 := by
+  rw [HasFiberIntegralOne.deRhamCohomologyTwoEquiv, LinearEquiv.ofBijective_apply,
+    LinearMap.coprod_apply, LinearMap.toSpanSingleton_apply]
+
 /-- Under the hypotheses of `bijective_toSpanSingleton_coprod_map`, every class in `H²_dR(M)` is
 `c • [Θ] + proj^* y` for a real `c` and a class `y ∈ H²_dR(B)`. -/
 theorem exists_eq_smul_mk_add_map [ConnectedSpace B]
     (hΘ : HasFiberIntegralOne hA Θ)
     (a : deRhamCohomology IM M 2) :
     ∃ (c : ℝ) (y : deRhamCohomology IB B 2),
-      a = c • deRhamCohomology.mk IM 2 Θ + deRhamCohomology.map proj hA.contMDiff_proj 2 y := by
-  obtain ⟨⟨c, y⟩, h⟩ := (bijective_toSpanSingleton_coprod_map hA hΘ).2 a
-  exact ⟨c, y, by simpa using h.symm⟩
+      a = c • deRhamCohomology.mk IM 2 Θ + deRhamCohomology.map proj hA.contMDiff_proj 2 y :=
+  ⟨(hΘ.deRhamCohomologyTwoEquiv.symm a).1, (hΘ.deRhamCohomologyTwoEquiv.symm a).2, by
+    rw [← hΘ.deRhamCohomologyTwoEquiv_apply, LinearEquiv.apply_symm_apply]⟩
 
 /-- **Closed `2`-forms on an oriented `2`-sphere bundle.** Under the hypotheses of
 `bijective_toSpanSingleton_coprod_map`, every closed `2`-form `α` on `M` differs by an exact form
@@ -397,8 +416,7 @@ theorem finrank_deRhamCohomology_two_sphereBundle [ConnectedSpace B]
     finrank ℝ (deRhamCohomology IM M 2) = 2 := by
   have h1 := finrank_deRhamCohomology_top o
   have : Module.Finite ℝ (deRhamCohomology IB B 2) := Module.finite_of_finrank_eq_succ h1
-  rw [← (LinearEquiv.ofBijective _ (bijective_toSpanSingleton_coprod_map hA hΘ)).finrank_eq,
-    Module.finrank_prod, finrank_self, h1]
+  rw [← hΘ.deRhamCohomologyTwoEquiv.finrank_eq, Module.finrank_prod, finrank_self, h1]
 
 end LerayHirsch
 

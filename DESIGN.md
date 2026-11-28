@@ -3492,11 +3492,12 @@ Differential topology and complex analysis only; it waits for no part of
   `HamiltonianHolonomy.lean` (the equivalence of Hamiltonian holonomy
   around contractible loops, Hamiltonian curvature and exactness of
   $\partial_i\alpha_j-\partial_j\alpha_i$),
-  `Coupling.lean` (the coupling form: existence of a closed connection
-  two-form exactly under Hamiltonian holonomy around contractible loops,
+  `Coupling.lean` (the coupling form:
   the normalization $\int_F\tau_\Gamma^{k+1}=0$, its equivalence with
   fibrewise mean value zero of $\tau_\Gamma(v_1^\sharp,v_2^\sharp)$, uniqueness, and
-  $\tau=\tau_\Gamma+\pi^*\beta$) and `SimplyConnected.lean` (the corollary
+  $\tau=\tau_\Gamma+\pi^*\beta$), `HamiltonianCoupling.lean` (existence of a
+  closed connection two-form exactly under Hamiltonian holonomy around
+  contractible loops) and `SimplyConnected.lean` (the corollary
   for a fibre with $H^1(F;\mathbb R)=0$).
 - **Builds on:** *Symplectic fibrations*, *Parallel transport*,
   *Integration over the fibre*, *Flux homomorphism* (only `Family.lean`);
@@ -4279,7 +4280,7 @@ existing inputs.
 | *Weinstein's universal construction for associated symplectic fibrations* | *Principal connections* (`Fibration/Associated.lean`). Existing inputs: `TauCeti.AssociatedBundle.contMDiffFiberBundle`, `TauCeti.SmoothTwoForm.IsEquivariantMomentMap`. |
 | *Symplectic connections correspond to vertically closed 2-forms* | *Symplectic fibrations* (`Connection.lean`). Existing input: `TauCeti.mlieDerivForm_eq_interior_mextDeriv_add`. |
 | *Dehn twist along a framed Lagrangian sphere* | *Dehn twists*, on the merged Lagrangian neighbourhood theorem `TauCeti.SmoothTwoForm.IsNondegenerate.IsLagrangianMap.exists_symplectomorphism_cotangent`. |
-| *Coupling form of a symplectic connection* | *Coupling forms* (`Coupling.lean`), with *Flux homomorphism* for McDuff–Salamon, Proposition 10.2.12. |
+| *Coupling form of a symplectic connection* | *Coupling forms* (`HamiltonianCoupling.lean`), with *Flux homomorphism* for McDuff–Salamon, Proposition 10.2.12. |
 | *Compatible symplectic forms for fibrations with simply connected fibre* | *Coupling forms* (`SimplyConnected.lean`), with Thurston's theorem of *Compatible symplectic forms*. |
 | *Curvature identity for symplectic connections* | *Coupling forms* (`Curvature.lean` and `HamiltonianHolonomy.lean`), with the countability of the flux group from *Flux homomorphism*. |
 | *Characterization of Hamiltonian fibrations* | *Hamiltonian fibrations*. |
