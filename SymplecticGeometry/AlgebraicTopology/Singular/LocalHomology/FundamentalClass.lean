@@ -5,9 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Cohomology.Cap.Kronecker
 public import TauCeti.AlgebraicTopology.Singular.Coefficients.RestrictScalars
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Degree
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 import SymplecticGeometry.Algebra.Homology.Additive
+import TauCeti.AlgebraicTopology.Cohomology.CompactSupport.Duality.Coefficients
 
 /-!
 # The fundamental class over `ℤ`
@@ -25,6 +28,12 @@ This file shows that they are equal
 (`TauCeti.HomologicalOrientation.fundamentalClassOver_int`), so that results stated for
 `fundamentalClassOver` over any commutative ring, such as the degree formula for cup pairings,
 apply to `intFundamentalClass`, for which Tau Ceti proves integral Poincaré duality.
+
+In the namespace `TauCeti.HomologicalOrientation`, the file then states the degree formula over
+`ℤ`, `singularCupPairing_singularCohomologyMap_intFundamentalClass_eq_degree_mul`:
+`⟨f^*α ⌣ f^*β, [M]_ℤ⟩ = deg f * ⟨α ⌣ β, [N]_ℤ⟩`. It is Tau Ceti's
+`singularCupPairing_singularCohomologyMap_fundamentalClassOver_eq_degree_smul` over `ℤ`, read
+through `fundamentalClassOver_int`.
 
 The comparison holds for every class: on singular homology with coefficients in `ULift ℤ`, the
 change of coefficient ring along `Int.castRingHom ℤ` is the map induced by `TauCeti.uliftIntIso`
@@ -100,5 +109,29 @@ fundamental class with its coefficients `ULift ℤ` read in `ℤ`. -/
 theorem fundamentalClassOver_int : o.fundamentalClassOver hn ℤ = o.intFundamentalClass hn := by
   rw [fundamentalClassOver_def, intFundamentalClass_def]
   exact (TopCat.of M).restrictScalarsHomologyMap_int_apply n _
+
+-- Integral singular cohomology is stated with the linear structure of `ModuleCat ℤ` as a category
+-- of modules over a commutative ring, as in Tau Ceti's degree formula; instance search would
+-- otherwise find the `ℤ`-linear structure `Linear.preadditiveIntLinear` of a preadditive category.
+attribute [local instance 1100] ModuleCat.instLinear
+
+variable {N F : Type} [TopologicalSpace N] [T2Space N] [NormedAddCommGroup F] [NormedSpace ℝ F]
+  [FiniteDimensional ℝ F] [ChartedSpace F N] [CompactSpace N] [PreconnectedSpace N]
+  (o' : HomologicalOrientation N F n) (hF : Module.finrank ℝ F = n)
+
+/-- **The integral cup pairing under a map of degree `d`**: for a map `f : M → N` of compact
+oriented `n`-manifolds with `N` preconnected and classes `α ∈ Hᵖ(N; ℤ)`, `β ∈ H^q(N; ℤ)` with
+`p + q = n`, `⟨f^*α ⌣ f^*β, [M]_ℤ⟩ = deg f * ⟨α ⌣ β, [N]_ℤ⟩`. -/
+theorem singularCupPairing_singularCohomologyMap_intFundamentalClass_eq_degree_mul {p q : ℕ}
+    (h : p + q = n) (f : C(M, N))
+    (α : (TopCat.of N).singularCohomology (𝟙_ (ModuleCat ℤ)) ℤ (𝟙_ (ModuleCat ℤ)) p)
+    (β : (TopCat.of N).singularCohomology (𝟙_ (ModuleCat ℤ)) ℤ (𝟙_ (ModuleCat ℤ)) q) :
+    (TopCat.of M).singularCupPairing ℤ h (o.intFundamentalClass hn)
+        (TopCat.singularCohomologyMap (TopCat.ofHom f) p α)
+        (TopCat.singularCohomologyMap (TopCat.ofHom f) q β) =
+      o.degree o' hn f * (TopCat.of N).singularCupPairing ℤ h (o'.intFundamentalClass hF) α β := by
+  rw [← fundamentalClassOver_int, ← fundamentalClassOver_int, ← smul_eq_mul]
+  exact o.singularCupPairing_singularCohomologyMap_fundamentalClassOver_eq_degree_smul o' hn ℤ hF
+    h f α β
 
 end TauCeti.HomologicalOrientation

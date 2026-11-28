@@ -25,10 +25,16 @@ finite-dimensional spaces, here composed with the inclusion of the group. The co
 the fundamental vector fields adapts Tau Ceti's `fundamentalLinearMap_symplecticGroup`, for the
 symplectic group acting on its model space: the orbit map of `y` is the inclusion into the
 matrices followed by the continuous linear map `A ↦ A *ᵥ y`, whose differential is itself.
+The proof of `fundamentalVectorField_eq_mfderiv_mulVec` is adapted from Tau Ceti's
+`TauCeti.fundamentalVectorField_eq_mfderiv_apply`, for an action through continuous linear maps,
+with `A ↦ A *ᵥ w` in place of evaluation at a vector.
 
 ## Main results
 
 * `TauCeti.Lie.instContMDiffSMulUnitarySubgroup`: the action on `n → 𝕜` is smooth.
+* `TauCeti.Lie.fundamentalVectorField_eq_mfderiv_mulVec`: for an action through any map
+  `f : G → Matrix n n 𝕜` differentiable at `1`, `g • v = f g *ᵥ v`, the fundamental vector field
+  of `ξ` at `w` is `df₁(ξ) *ᵥ w`.
 * `TauCeti.Lie.fundamentalVectorField_unitarySubgroup`: its fundamental vector field of `ξ` at
   `y` is `matrixUnitaryLieAlgebraEquiv ξ *ᵥ y`.
 
@@ -62,6 +68,25 @@ instance instContMDiffSMulUnitarySubgroup :
         |>.toContinuousBilinearMap.isBoundedBilinearMap.contDiff.contMDiff
     exact hB.comp (((contMDiff_unitarySubgroup_coe_matrix (n := n) (𝕜 := 𝕜)).comp
       contMDiff_fst).prodMk contMDiff_snd)
+
+omit [DecidableEq n] in
+/-- **Generators of a matrix action.** If `G` acts on column vectors through a map
+`f : G → Matrix n n 𝕜`, that is `g • v = f g *ᵥ v`, and `f` is differentiable at `1`, then the
+fundamental vector field of `ξ` takes at `w` the value `df₁(ξ) *ᵥ w`. -/
+theorem fundamentalVectorField_eq_mfderiv_mulVec {E H G : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace G]
+    [ChartedSpace H G] [Group G] [MulAction G (n → 𝕜)] {f : G → Matrix n n 𝕜}
+    (hsmul : ∀ g v, g • v = f g *ᵥ v) (hf : MDifferentiableAt I 𝓘(ℝ, Matrix n n 𝕜) f 1)
+    (ξ : GroupLieAlgebra I G) (w : n → 𝕜) :
+    (fundamentalVectorField 𝓘(ℝ, n → 𝕜) ξ w : n → 𝕜) =
+      (mfderiv I 𝓘(ℝ, Matrix n n 𝕜) f 1 ξ : Matrix n n 𝕜) *ᵥ w := by
+  -- The orbit map of `w` is `f` followed by the continuous linear map `A ↦ A *ᵥ w`.
+  let L : Matrix n n 𝕜 →L[ℝ] n → 𝕜 :=
+    LinearMap.toContinuousLinearMap ((Matrix.mulVecBilin ℝ ℝ).flip w)
+  have hL : (fun g : G ↦ g • w) = L ∘ f := funext fun g ↦ by simp [L, hsmul]
+  rw [fundamentalVectorField_apply, hL, mfderiv_comp 1 L.mdifferentiableAt hf, L.mfderiv_eq]
+  -- Both sides apply `A ↦ A *ᵥ w` to `df₁(ξ)`; the tangent spaces are the model spaces.
+  rfl
 
 /-- **Generators of the linear unitary action.** The fundamental vector field of `ξ` in the Lie
 algebra of `unitarySubgroup (GL n ℂ)` takes at `y` the value `X *ᵥ y`, where `X` is the

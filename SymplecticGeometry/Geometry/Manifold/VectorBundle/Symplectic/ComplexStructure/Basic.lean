@@ -14,7 +14,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.Section
 public import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.Section
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
-import SymplecticGeometry.LinearAlgebra.SesquilinearForm
+import SymplecticGeometry.LinearAlgebra.SesquilinearForm.Basic
 
 /-!
 # Tame and compatible pairs on a vector bundle
