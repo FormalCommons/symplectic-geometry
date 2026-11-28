@@ -341,9 +341,8 @@ pulled-back form. -/
 variable {E E' : SymplecticSurfaceBundle S}
 
 /-- Every fibre of `E` has real dimension `2 n`. -/
-theorem finrank_fiber (E : SymplecticSurfaceBundle S) (x : S) : finrank ℝ (E.V x) = 2 * E.n := by
-  rw [← E.finrank_eq]
-  exact (VectorBundle.continuousLinearEquivAt ℝ E.F E.V x).toLinearEquiv.finrank_eq
+theorem finrank_fiber (E : SymplecticSurfaceBundle S) (x : S) : finrank ℝ (E.V x) = 2 * E.n :=
+  (VectorBundle.finrank_eq ℝ E.F E.V x).trans E.finrank_eq
 
 /-- Isomorphic bundles have the same rank. -/
 theorem Iso.n_eq (Φ : E.Iso E') : E.n = E'.n := by

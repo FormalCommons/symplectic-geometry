@@ -1457,15 +1457,6 @@ containing `ι '' closedBall 0 1`:
        and, by the one-sided blend lemma
        `exists_forall_isConvexShapeAt_mul_add_one_sub_mul_of_sub_lt_iteratedDeriv_two`
        (`Surround/ConvexShape/Basic.lean`), a convex shape.
-    The shapes of `exists_convexShapeFamily_surround` have vertical
-    tangents at `r = δ`, where they are not graphs over `r`. A second
-    form of this statement, with `r` as a function of `R` and the
-    criterion of 14d1 rewritten for it
-    (`Surround/ShapeFoliation/OverR.lean`), was made for a smoothing
-    near that line. The route of issue 14d7 does not use it there: it
-    smooths over `r` only above some `r_a > δ`, and writes the leaves
-    near the cylinder as smoothed minima of curves over `R` that are
-    already smooth.
   - `exists_shapeFoliation_bounded_below` (`Surround/ShapeFoliation/Smoothing.lean`):
     `exists_shapeFoliation` with two more conclusions, which bound the
     output from below by the earlier members of the input, in value and
@@ -1501,134 +1492,6 @@ containing `ι '' closedBall 0 1`:
     in value follows from the uniform continuity of `χ` on `Q`. Building
     issue (14d6): this theorem, and `exists_shapeFoliation` from it
     (about 250 lines).
-  - `exists_shapeFoliation_rel_boundary` (`Surround/ShapeFoliation/Smoothing.lean`):
-    the form of `exists_shapeFoliation` that keeps `χ` near the whole
-    boundary of `Q`. Write `∂Q` for
-    `({ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂) ∪ (Icc ℓ₀ ℓ₁ ×ˢ {r₁, r₂})`. Statement:
-
-    ```
-    theorem exists_shapeFoliation_rel_boundary {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ : ℝ}
-        {U : Set (ℝ × ℝ)} (hr₁ : 0 < r₁) (hℓ : ℓ₀ < ℓ₁) (hr : r₁ < r₂)
-        (hC2 : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, ContDiffAt ℝ 2 (χ x.1) x.2)
-        (hc : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, IsConvexShapeAt (χ x.1) x.2)
-        (hcont : ∀ k ≤ 2, ContinuousOn (fun x : ℝ × ℝ ↦ iteratedDeriv k (χ x.1) x.2)
-          (Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂))
-        (htop : ∀ ℓ ∈ Ico ℓ₀ ℓ₁, ∀ r ∈ Icc r₁ r₂, χ ℓ r < χ ℓ₁ r)
-        (hU : U ∈ 𝓝ˢ ({ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂ ∪ Icc ℓ₀ ℓ₁ ×ˢ {r₁, r₂}))
-        (hsmooth : ContDiffOn ℝ ∞ (Function.uncurry χ) U)
-        (hmono : ∀ x ∈ U, 0 < deriv (fun ℓ' ↦ χ ℓ' x.2) x.1) :
-        ∃ ψ : ℝ → ℝ → ℝ, ContDiffOn ℝ ∞ (Function.uncurry ψ) (Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂) ∧
-          (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, IsConvexShapeAt (ψ x.1) x.2) ∧
-          (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, 0 < deriv (fun ℓ' ↦ ψ ℓ' x.2) x.1) ∧
-          Function.uncurry ψ =ᶠ[𝓝ˢ ({ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂ ∪ Icc ℓ₀ ℓ₁ ×ˢ {r₁, r₂})]
-            Function.uncurry χ
-    ```
-
-    The hypotheses are those of `exists_shapeFoliation` with `{r₂}`
-    replaced by `{r₁, r₂}` in `hU`. Neither statement implies the other:
-    this one asks for more (smoothness and `0 < ∂χ/∂ℓ` near the lower
-    edge) and gives more. So `exists_shapeFoliation` stays as its own
-    theorem: issue 14d7 applies it, in the form
-    `exists_shapeFoliation_bounded_below`, on `Icc u₃ u₄ ×ˢ Icc r_a γ`,
-    and `Surround/ShapeFoliation/OverR.lean` follows its proof. The new
-    form was made for a route of issue 14d7 that would join the leaves
-    first and smooth them second; the route below smooths first, so
-    issue 14d7 does not use it. Both are proved from the same two
-    lemmas, so that the assembly of step 5 is written once.
-
-    The route, against the five steps above. Steps 1–3 are used as they
-    are. Write `B = Icc r₁ r₄ ∪ Icc r₃ r₂` for the two bands, with
-    `r₁ < r₄ < r₃ < r₂`.
-    1. *The band of the chain becomes a compact set* (a refactor, its own
-       building issue). Everything step 4 asks of the band
-       `Icc r₃ r₂` is asked pointwise or through compactness, so the
-       band can be any compact `B ⊆ Icc r₁ r₂`:
-       `ContDiffOn.exists_contDiff_abs_iteratedDeriv_sub_lt` and
-       `…_of_contDiffAt` keep `f` near a compact `C ⊆ ℝ` instead of
-       `Icc c b` (their proof is already
-       `ContDiffOn.exists_contDiff_norm_iteratedFDeriv_sub_lt`, which
-       takes a compact `C`); `exists_contDiff_abs_iteratedDeriv_sub_lt_of_mem_Icc`
-       keeps `χ ℓ` near `B` and, for `ℓ = a`, near `Icc r₁ r₂ ⊇ B`;
-       `abs_iteratedDeriv_shapeChain_sub_lt_of_mem_band`,
-       `exists_shapeChain_of_deriv_pos`, `exists_monotone_shapeChain` and
-       `exists_antitone_shapeChain_overR` take `Icc a b ×ˢ B` for the
-       band, `{a} ×ˢ Icc r₁ r₂ ∪ Icc a b ×ˢ B ⊆ U` and `B ⊆ Icc r₁ r₂`
-       for `hr₁₃`. The rate `m` and the Lipschitz bound `L` come from
-       `IsCompact.exists_pos_mul_sub_le_sub_of_deriv_pos` and
-       `IsCompact.exists_abs_deriv_sub_le_mul`
-       (`Analysis/Calculus/Deriv/Rectangle.lean`), which already take a
-       compact set of `r`; the band lemma uses `B` only in `hAb`,
-       `hrate`, `hL`, `hu` and `hr`. The callers pass `B = Icc r₃ r₂`.
-       With `B` as above the chain is within `τ` of `χ` on both bands,
-       because its stand-ins `A i` equal `χ (t i)` near `B`, and
-       `χ` is increasing in `ℓ` on the lower band by `hmono`.
-    2. *The glued family and a blend with a given cutoff* (a refactor,
-       its own building issue). `exists_glued_shapeFamily`: the part of
-       the proof of `exists_shapeFoliation` before the blend. Its inputs
-       are the hypotheses `hr₁`–`htop` of that theorem, an open set `U'`
-       on which `χ` is smooth with `0 < ∂χ/∂ℓ`, a compact
-       `B ⊆ Icc r₁ r₂` with `Icc ℓ₀ ℓ₁ ×ˢ B ⊆ U'`, for each `w > 0` an
-       `s ∈ Ioc 0 w` with `3 * s ≤ ℓ₁ - ℓ₀` whose two strips lie in `U'`
-       (the conclusion of
-       `exists_isOpen_band_strips_subset_of_mem_nhdsSet`), and a `τ > 0`.
-       It gives a `ψ'` smooth on `ℝ²` whose members are convex shapes
-       with `0 < ∂ψ'/∂ℓ` on `Q`, equal to `χ` near
-       `{ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂`, and on `Icc ℓ₀ ℓ₁ ×ˢ B` within `τ` of
-       `χ` in value and first `r`-derivative and above `χ'' - τ` in
-       second. Its proof is the present one with `B` for `Icc r₃ r₂`:
-       the pieces near `ℓ₀` and `ℓ₁` and the bound `hT₁m` hold on all of
-       `[r₁, r₂]`, and the closeness of `C b` to `χ b` on `B` is the
-       chain's (point 1). `exists_blend_shapeFamily_of_cutoff`: the
-       blend lemma with the cutoff as an input, for a compact
-       `B ⊆ ℝ`, an open `V ⊇ Icc ℓ₀ ℓ₁ ×ˢ B` on which `χ` is smooth, with
-       convex shapes and `0 < ∂χ/∂ℓ` on `Icc ℓ₀ ℓ₁ ×ˢ B`, an open
-       `W ⊆ ℝ` with `Icc r₁ r₂ ⊆ W ∪ B`, and a smooth `ρ` with values in
-       `[0, 1]` and `EqOn ρ 1 W`; it gives `τ > 0` and, for every `ψ₀` as
-       in `exists_blend_shapeFamily` that is `τ`-close to `χ` on
-       `Icc ℓ₀ ℓ₁ ×ˢ B`, the conclusions of that lemma with
-       `univ ×ˢ W ∪ V` for the set of smoothness. Its hypotheses for
-       `exists_forall_isConvexShapeAt_mul_add_one_sub_mul_of_sub_lt_iteratedDeriv_two`
-       are checked on `K = Icc ℓ₀ ℓ₁ ×ˢ B`: compact; `χ` a convex shape
-       and smooth there, so its `r`-derivatives are jointly continuous
-       (`ContDiffAt.continuousAt_iteratedDeriv_prod_right`); `ρ` is `C²`
-       and `0 ≤ ρ`. At a point of `Q` with `r ∈ W` the blend is `ψ₀`
-       near `r`; otherwise `r ∈ B` and the blend lemma applies, and
-       `deriv_mul_add_one_sub_mul_pos` gives the `ℓ`-derivative, as now.
-       `contDiffOn_blend` takes `W` for `Iio r₃`, and
-       `blend_eventuallyEq_nhdsSet_union` a set `R` of heights with
-       `ρ =ᶠ[𝓝 r] 0` for `r ∈ R` in place of `{r₂}` (its proof is
-       already pointwise in `r`). `exists_blend_shapeFamily` is then the
-       case `W = Iio r₃`, `B = Icc r₃ r₂` with its present cutoff, and
-       `exists_shapeFoliation` is the glued family followed by it.
-    3. *The new theorem* (its own building issue, after the two above).
-       `exists_isOpen_bands_strips_subset_of_mem_nhdsSet`: for `U` a
-       neighbourhood of `∂Q`, an open `U' ⊆ U`, heights
-       `r₁ < r₄ < r₃ < r₂` with `Icc ℓ₀ ℓ₁ ×ˢ B ⊆ U'`, and the strips
-       of the present lemma. Its proof is that lemma's, with a
-       thickening by `d > 0` of the compact set `∂Q` inside `U'` giving
-       both bands: `r₄ = r₁ + e` and `r₃ = r₂ - e` with
-       `e = min d ((r₂ - r₁) / 4)`. The cutoff is a `ContDiffBump` (Mathlib)
-       centred at `(r₄ + r₃) / 2` with inner radius `(r₃ - r₄) / 2` and
-       outer radius below `(r₃ - r₄) / 2 + min (r₄ - r₁) (r₂ - r₃)`:
-       smooth, with values in `[0, 1]`, equal to `1` on `W = Ioo r₄ r₃`
-       and `0` near `r₁` and near `r₂`, and `Icc r₁ r₂ ⊆ W ∪ B`. Then
-       `exists_blend_shapeFamily_of_cutoff` with `V = U'` gives `τ`: its
-       hypotheses on `χ` are `hsmooth` and `hmono` on `U' ⊆ U`, and `hc`
-       on the bands, which lie in `Q`. `exists_glued_shapeFamily` with
-       that `τ`, `U'`, `B` and the strips gives `ψ'`, which is a `ψ₀` as
-       the blend lemma asks for, and the blend
-       `ρ r * ψ' ℓ r + (1 - ρ r) * χ ℓ r` is the `ψ` of the statement:
-       smooth on `univ ×ˢ W ∪ U' ⊇ Q`, convex shapes with
-       `0 < ∂ψ/∂ℓ` on `Q`, and equal to `χ` near
-       `{ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂` (where `ψ'` is) and near
-       `Icc ℓ₀ ℓ₁ ×ˢ {r₁, r₂}` (where `ρ` vanishes), by
-       `blend_eventuallyEq_nhdsSet_union` with `R = {r₁, r₂}`.
-    So a second blend near `r₁` goes through as the one near `r₂` does,
-    and the two are one blend by a cutoff that vanishes at both ends:
-    the closeness that the blend lemma needs is, on the lower band, the
-    same as on the upper one, from below only in the second
-    `r`-derivative near `ℓ₁`, and the lemma asks of the cutoff only that
-    it be `C²` and nonnegative, not that it be monotone.
   - `exists_contDiff_shapeLevel` (`Surround/ShapeFoliation/Level.lean`,
     the function of a foliation): a family
     as above, on `Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂` and with `0 < ∂χ/∂ℓ`, defines,
@@ -1766,8 +1629,8 @@ containing `ι '' closedBall 0 1`:
 
     *The leaves near the cylinder.* The leaf `u` is
     `ρ u = -smoothedMax w (-ρ̂ u) (-q u)`, the smoothed minimum of
-    `isConvexShapeOverRAt_smoothedMin` (`Surround/ConvexShape/SmoothedMax.lean`;
-    no lemma of `OverR.lean` is used), for a small width `w > 0`, where
+    `isConvexShapeOverRAt_smoothedMin` (`Surround/ConvexShape/SmoothedMax.lean`),
+    for a small width `w > 0`, where
     `ρ̂ u = st u` for `u ≤ u₀ + η` and `ρ̂ u = ψ̂ u` beyond, and `q u R = c u + Q u R`
     with `c` smooth, `c' < 0`, and `Q u = 0` on `Icc 0 (R_q u)`,
     `Q` smooth in `(u, R)` and nondecreasing in `R`, with `c' + ∂Q/∂u < 0`.
@@ -3272,8 +3135,9 @@ agree (forms pulled back by `Subtype.val`).
      moves the function from `f p + R_i` to `f p + R_{i+1}` with the field
      `A t_{i+1}` fixed; the last move goes to `f p + Q'`. The homotopies
      glue by `IsWeinsteinHomotopy.trans` at the barriers of *Barriers*.
-  The linear steps 2 and 3 are lemmas about operators on the model
-  space, stated in the same file. The target
+  The linear step 2 is a lemma about operators on the model space,
+  stated in the same file; step 3 is stated for any finite-dimensional
+  real normed space in `Analysis/ODE/LyapunovBilinForm.lean`. The target
   of 16b is the case `(ω', X', f')` = the constant form, `modelHandleField
   k m` and `f p + modelHandle k m a b` read through the chart: the
   corollary `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`.
