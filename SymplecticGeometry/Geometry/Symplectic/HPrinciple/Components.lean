@@ -54,7 +54,7 @@ The restriction of a two-form `ω` on the tangent bundle is read through
 
 ## Implementation notes
 
-Each component `c.opens` carries `Bundle.ContMDiffTwoForm.trivializationAtFrameTopology`, the
+Each component `c.opens` carries `ContMDiffSection.trivializationAtFrameTopology`, the
 frame topology of the trivializations `trivializationAt` at its points; `M` is assumed locally
 connected, so that its components are open. The continuity of gluing compares the frame topology
 on `M` with that of frames whose domains each lie in one component and on which the frame
@@ -129,11 +129,13 @@ variable [FiniteDimensional ℝ E] [LocallyConnectedSpace M] {κ : Type*}
 
 /-- Gluing smooth two-forms on the tangent bundles of the connected components `c.opens` of `M`
 into a two-form on the tangent bundle of `M`, by `TauCeti.SmoothForm.ofDisjointCover`, is
-continuous from the product of the topologies `ContMDiffTwoForm.trivializationAtFrameTopology` of
+continuous from the product of the topologies `ContMDiffSection.trivializationAtFrameTopology` of
 the `c.opens` to the frame topology of any frame system `e i` over `W i` of the two-forms on `M`. -/
 theorem continuous_tangentEquiv_symm_ofDisjointCover_opens :
     let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e W hW
-    let _ (c : ConnectedComponents M) := ContMDiffTwoForm.trivializationAtFrameTopology I c.opens
+    let _ (c : ConnectedComponents M) := ContMDiffSection.trivializationAtFrameTopology I
+      (E [⋀^Fin 2]→L[ℝ] ℝ) (fun y : c.opens ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial c.opens ℝ y)
+      ((⊤ : ℕ∞) : WithTop ℕ∞)
     Continuous fun σ : ∀ c : ConnectedComponents M,
         ContMDiffTwoForm I ⊤ E (TangentSpace I (M := c.opens)) ↦
       (ContMDiffTwoForm.tangentEquiv.symm (TauCeti.SmoothForm.ofDisjointCover
@@ -184,41 +186,45 @@ theorem continuous_tangentEquiv_symm_ofDisjointCover_opens :
   intro _ tC
   -- The topology on each factor is the frame topology of the frames `eC c` over `UC c`.
   rw [show tC = fun c ↦ ContMDiffSection.frameTopology (eC c) (UC c) (hUC c) from
-    funext fun c ↦ ContMDiffTwoForm.trivializationAtFrameTopology_def I c.opens]
+    funext fun c ↦ ContMDiffSection.trivializationAtFrameTopology_def I _ _ _]
   exact continuous_le_rng
     (ContMDiffSection.frameTopology_le_of_cover _ D hD (fun x ↦ ⟨x, hxD x⟩) e W hW) key
 
 /-- For covering frames `e i` over `W i` on the two-forms of `M`, restriction to the connected
 components is a homeomorphism from the smooth two-forms on the tangent bundle of `M` onto the
 product, over the components `c`, of the smooth two-forms on the tangent bundle of `c.opens`.
-Each factor carries `ContMDiffTwoForm.trivializationAtFrameTopology`. The inverse glues a family
+Each factor carries `ContMDiffSection.trivializationAtFrameTopology`. The inverse glues a family
 of forms by `TauCeti.SmoothForm.ofDisjointCover` (`restrictComponentsHomeomorph_symm_apply`). -/
 noncomputable def restrictComponentsHomeomorph (hcover : ∀ x, ∃ i, x ∈ W i) :
     let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e W hW
-    let _ (c : ConnectedComponents M) := ContMDiffTwoForm.trivializationAtFrameTopology I c.opens
+    let _ (c : ConnectedComponents M) := ContMDiffSection.trivializationAtFrameTopology I
+      (E [⋀^Fin 2]→L[ℝ] ℝ) (fun y : c.opens ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial c.opens ℝ y)
+      ((⊤ : ℕ∞) : WithTop ℕ∞)
     ContMDiffTwoForm I ⊤ E (TangentSpace I (M := M)) ≃ₜ
       ∀ c : ConnectedComponents M, ContMDiffTwoForm I ⊤ E (TangentSpace I (M := c.opens)) := by
-  intro _ _
+  intro _ tC
   let Φ := ContMDiffTwoForm.tangentEquiv (I := I) (M := M) ≪≫ₗ
     TauCeti.SmoothForm.disjointCoverEquiv ℝ 2 ConnectedComponents.pairwise_disjoint_opens
       (IsOpenCover.mk ConnectedComponents.iSup_opens) ≪≫ₗ
         LinearEquiv.piCongrRight fun c ↦ ContMDiffTwoForm.tangentEquiv.symm
   refine ⟨Φ.toEquiv, continuous_pi fun c ↦ ?_,
     (continuous_tangentEquiv_symm_ofDisjointCover_opens e W hW).congr fun σ ↦ ?_⟩
-  · have h := ContMDiffTwoForm.continuous_tangentEquiv_symm_mpullback_subtypeVal e W hW
-      (fun x : c.opens ↦ trivializationAt _ _ x)
-      (fun x ↦ (trivializationAt _ _ x).baseSetOpens)
-      (fun x ↦ (trivializationAt _ _ x).coe_baseSetOpens.subset) hcover
-    rw [← ContMDiffTwoForm.trivializationAtFrameTopology_def] at h
-    refine h.congr fun ω ↦ ?_
-    simp [Φ]
+  · refine (?_ : Continuous fun ω : ContMDiffTwoForm I ⊤ E (TangentSpace I (M := M)) ↦
+      (ContMDiffTwoForm.tangentEquiv.symm (TauCeti.SmoothForm.mpullback (Subtype.val : c.opens → M)
+        contMDiff_subtypeVal (ContMDiffTwoForm.tangentEquiv ω)) :
+          ContMDiffTwoForm I ⊤ E (TangentSpace I (M := c.opens)))).congr fun ω ↦ ?_
+    · rw [show tC c = _ from ContMDiffSection.trivializationAtFrameTopology_def I _ _ _]
+      exact ContMDiffTwoForm.continuous_tangentEquiv_symm_mpullback_subtypeVal e W hW _ _ _ hcover
+    · simp [Φ]
   · exact (Φ.symm_apply_eq.mpr (funext fun c ↦ by simp [Φ])).symm
 
 @[simp]
 theorem restrictComponentsHomeomorph_apply (hcover : ∀ x, ∃ i, x ∈ W i)
     (ω : ContMDiffTwoForm I ⊤ E (TangentSpace I (M := M))) (c : ConnectedComponents M) :
     let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e W hW
-    let _ (c : ConnectedComponents M) := ContMDiffTwoForm.trivializationAtFrameTopology I c.opens
+    let _ (c : ConnectedComponents M) := ContMDiffSection.trivializationAtFrameTopology I
+      (E [⋀^Fin 2]→L[ℝ] ℝ) (fun y : c.opens ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial c.opens ℝ y)
+      ((⊤ : ℕ∞) : WithTop ℕ∞)
     restrictComponentsHomeomorph e W hW hcover ω c =
       ContMDiffTwoForm.tangentEquiv.symm (TauCeti.SmoothForm.mpullback
         (Subtype.val : c.opens → M) contMDiff_subtypeVal (ContMDiffTwoForm.tangentEquiv ω)) := by
@@ -230,7 +236,9 @@ theorem restrictComponentsHomeomorph_apply (hcover : ∀ x, ∃ i, x ∈ W i)
 theorem restrictComponentsHomeomorph_symm_apply (hcover : ∀ x, ∃ i, x ∈ W i)
     (σ : ∀ c : ConnectedComponents M, ContMDiffTwoForm I ⊤ E (TangentSpace I (M := c.opens))) :
     let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e W hW
-    let _ (c : ConnectedComponents M) := ContMDiffTwoForm.trivializationAtFrameTopology I c.opens
+    let _ (c : ConnectedComponents M) := ContMDiffSection.trivializationAtFrameTopology I
+      (E [⋀^Fin 2]→L[ℝ] ℝ) (fun y : c.opens ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial c.opens ℝ y)
+      ((⊤ : ℕ∞) : WithTop ℕ∞)
     (restrictComponentsHomeomorph e W hW hcover).symm σ =
       ContMDiffTwoForm.tangentEquiv.symm (TauCeti.SmoothForm.ofDisjointCover
         ConnectedComponents.pairwise_disjoint_opens (IsOpenCover.mk ConnectedComponents.iSup_opens)
@@ -245,7 +253,9 @@ onto the product, over the components `c`, of the nondegenerate two-forms on the
 of `c.opens`, with the topologies of `restrictComponentsHomeomorph`. -/
 noncomputable def nondegenerateFormsHomeomorphPi (hcover : ∀ x, ∃ i, x ∈ W i) :
     let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e W hW
-    let _ (c : ConnectedComponents M) := ContMDiffTwoForm.trivializationAtFrameTopology I c.opens
+    let _ (c : ConnectedComponents M) := ContMDiffSection.trivializationAtFrameTopology I
+      (E [⋀^Fin 2]→L[ℝ] ℝ) (fun y : c.opens ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial c.opens ℝ y)
+      ((⊤ : ℕ∞) : WithTop ℕ∞)
     nondegenerateForms I M ≃ₜ ∀ c : ConnectedComponents M, nondegenerateForms I c.opens := by
   intro _ _
   exact ((restrictComponentsHomeomorph e W hW hcover).sets (s := nondegenerateForms I M)
@@ -258,7 +268,9 @@ noncomputable def nondegenerateFormsHomeomorphPi (hcover : ∀ x, ∃ i, x ∈ W
 theorem coe_nondegenerateFormsHomeomorphPi_apply (hcover : ∀ x, ∃ i, x ∈ W i)
     (ω : nondegenerateForms I M) (c : ConnectedComponents M) :
     let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e W hW
-    let _ (c : ConnectedComponents M) := ContMDiffTwoForm.trivializationAtFrameTopology I c.opens
+    let _ (c : ConnectedComponents M) := ContMDiffSection.trivializationAtFrameTopology I
+      (E [⋀^Fin 2]→L[ℝ] ℝ) (fun y : c.opens ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial c.opens ℝ y)
+      ((⊤ : ℕ∞) : WithTop ℕ∞)
     (nondegenerateFormsHomeomorphPi e W hW hcover ω c : ContMDiffTwoForm I ⊤ E
       (TangentSpace I (M := c.opens))) = restrictComponentsHomeomorph e W hW hcover ω c := by
   intro _ _
@@ -269,7 +281,9 @@ theorem coe_nondegenerateFormsHomeomorphPi_apply (hcover : ∀ x, ∃ i, x ∈ W
 theorem coe_nondegenerateFormsHomeomorphPi_symm_apply (hcover : ∀ x, ∃ i, x ∈ W i)
     (σ : ∀ c : ConnectedComponents M, nondegenerateForms I c.opens) :
     let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e W hW
-    let _ (c : ConnectedComponents M) := ContMDiffTwoForm.trivializationAtFrameTopology I c.opens
+    let _ (c : ConnectedComponents M) := ContMDiffSection.trivializationAtFrameTopology I
+      (E [⋀^Fin 2]→L[ℝ] ℝ) (fun y : c.opens ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial c.opens ℝ y)
+      ((⊤ : ℕ∞) : WithTop ℕ∞)
     ((nondegenerateFormsHomeomorphPi e W hW hcover).symm σ :
       ContMDiffTwoForm I ⊤ E (TangentSpace I (M := M))) =
         (restrictComponentsHomeomorph e W hW hcover).symm fun c ↦ σ c := by
@@ -284,7 +298,9 @@ the topologies of `restrictComponentsHomeomorph`. -/
 noncomputable def symplecticFormsInClassHomeomorphPi (hcover : ∀ x, ∃ i, x ∈ W i)
     (α : TauCeti.SmoothTwoForm I M) :
     let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e W hW
-    let _ (c : ConnectedComponents M) := ContMDiffTwoForm.trivializationAtFrameTopology I c.opens
+    let _ (c : ConnectedComponents M) := ContMDiffSection.trivializationAtFrameTopology I
+      (E [⋀^Fin 2]→L[ℝ] ℝ) (fun y : c.opens ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial c.opens ℝ y)
+      ((⊤ : ℕ∞) : WithTop ℕ∞)
     symplecticFormsInClass α ≃ₜ ∀ c : ConnectedComponents M, symplecticFormsInClass
       (TauCeti.SmoothForm.mpullback (Subtype.val : c.opens → M) contMDiff_subtypeVal α) := by
   intro _ _
@@ -300,7 +316,9 @@ noncomputable def symplecticFormsInClassHomeomorphPi (hcover : ∀ x, ∃ i, x �
 theorem coe_symplecticFormsInClassHomeomorphPi_apply (hcover : ∀ x, ∃ i, x ∈ W i)
     (α : TauCeti.SmoothTwoForm I M) (ω : symplecticFormsInClass α) (c : ConnectedComponents M) :
     let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e W hW
-    let _ (c : ConnectedComponents M) := ContMDiffTwoForm.trivializationAtFrameTopology I c.opens
+    let _ (c : ConnectedComponents M) := ContMDiffSection.trivializationAtFrameTopology I
+      (E [⋀^Fin 2]→L[ℝ] ℝ) (fun y : c.opens ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial c.opens ℝ y)
+      ((⊤ : ℕ∞) : WithTop ℕ∞)
     (symplecticFormsInClassHomeomorphPi e W hW hcover α ω c : ContMDiffTwoForm I ⊤ E
       (TangentSpace I (M := c.opens))) = restrictComponentsHomeomorph e W hW hcover ω c := by
   intro _ _
@@ -313,7 +331,9 @@ theorem coe_symplecticFormsInClassHomeomorphPi_symm_apply (hcover : ∀ x, ∃ i
     (σ : ∀ c : ConnectedComponents M, symplecticFormsInClass
       (TauCeti.SmoothForm.mpullback (Subtype.val : c.opens → M) contMDiff_subtypeVal α)) :
     let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e W hW
-    let _ (c : ConnectedComponents M) := ContMDiffTwoForm.trivializationAtFrameTopology I c.opens
+    let _ (c : ConnectedComponents M) := ContMDiffSection.trivializationAtFrameTopology I
+      (E [⋀^Fin 2]→L[ℝ] ℝ) (fun y : c.opens ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial c.opens ℝ y)
+      ((⊤ : ℕ∞) : WithTop ℕ∞)
     ((symplecticFormsInClassHomeomorphPi e W hW hcover α).symm σ :
       ContMDiffTwoForm I ⊤ E (TangentSpace I (M := M))) =
         (restrictComponentsHomeomorph e W hW hcover).symm fun c ↦ σ c := by
@@ -326,7 +346,9 @@ carry the inclusion of the symplectic forms in the class of `α` into the nondeg
 theorem nondegenerateFormsHomeomorphPi_inclusion (hcover : ∀ x, ∃ i, x ∈ W i)
     (α : TauCeti.SmoothTwoForm I M) (ω : symplecticFormsInClass α) :
     let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e W hW
-    let _ (c : ConnectedComponents M) := ContMDiffTwoForm.trivializationAtFrameTopology I c.opens
+    let _ (c : ConnectedComponents M) := ContMDiffSection.trivializationAtFrameTopology I
+      (E [⋀^Fin 2]→L[ℝ] ℝ) (fun y : c.opens ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial c.opens ℝ y)
+      ((⊤ : ℕ∞) : WithTop ℕ∞)
     nondegenerateFormsHomeomorphPi e W hW hcover
         (Set.inclusion (symplecticFormsInClass_subset_nondegenerateForms α) ω) =
       fun c ↦ Set.inclusion (symplecticFormsInClass_subset_nondegenerateForms _)

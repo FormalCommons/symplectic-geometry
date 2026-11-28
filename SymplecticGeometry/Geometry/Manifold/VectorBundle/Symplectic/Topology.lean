@@ -11,12 +11,11 @@ public import TauCeti.Geometry.Manifold.SmoothIsotopy.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Topology
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 public import SymplecticGeometry.Geometry.Manifold.Instances.Icc
-public import SymplecticGeometry.Topology.FiberBundle.Basic
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Topology
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Section.FrameCover
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Topology
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Topology.Compactness.Compact
 
@@ -54,8 +53,6 @@ infinite concatenation of continuous families of two-forms is continuous.
 * `Bundle.ContMDiffTwoForm.continuous_tangentEquiv_symm_mpullback_subtypeVal`: its case of the
   inclusion of an open `U ⊆ M`, that is, the restriction of two-forms on the tangent bundle from
   `M` to `U`.
-* `Bundle.ContMDiffTwoForm.trivializationAtFrameTopology`: the frame topology on the two-forms on
-  the tangent bundle of `M` given by the trivializations `trivializationAt` at its points.
 * `Bundle.ContMDiffTwoForm.exists_frameCoordinates_eq_frameCoordinates_mpullback_subtypeVal`: near
   each point `x` of `U`, the frame coordinates of a two-form on `M` in the trivialization at `x`
   are those of its restriction to `U` in the trivialization of the two-forms on `U` at `x`.
@@ -64,7 +61,9 @@ infinite concatenation of continuous families of two-forms is continuous.
   function `ρ`.
 * `Bundle.ContMDiffTwoForm.continuous_tangentEquiv_val`: for a covering frame system of the
   two-forms on a locally compact normed space `E`, the value of a two-form at a point, in
-  `E [⋀^Fin 2]→L[ℝ] ℝ`, is jointly continuous in the form and the point.
+  `E [⋀^Fin 2]→L[ℝ] ℝ`, is jointly continuous in the form and the point;
+  `Bundle.ContMDiffTwoForm.continuous_tangentEquiv_val_trivializationAt` is its case of
+  `ContMDiffSection.trivializationAtFrameTopology`.
 * `Bundle.ContMDiffTwoForm.continuous_mpullback_val_of_contMDiff`: for a smooth map `g` from a
   finite-dimensional normed space to `N` and a covering frame system of the two-forms on `N`,
   the value at a point of the pull-back of a two-form along `g` is jointly continuous in the
@@ -250,36 +249,6 @@ theorem continuous_tangentEquiv_symm_mpullback_of_contMDiff {g : M → N}
 
 end Isotopy
 
-section TrivializationAt
-
-variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
-  (I : ModelWithCorners ℝ EB HB) (M : Type*) [TopologicalSpace M] [ChartedSpace HB M]
-  [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M]
-
-/-- The frame topology on the smooth two-forms on the tangent bundle of `M` given by the frames
-`trivializationAt` of the bundle of two-forms at the points of `M`, each over its base set. -/
-@[instance_reducible]
-noncomputable def trivializationAtFrameTopology :
-    TopologicalSpace (ContMDiffTwoForm I ⊤ EB (TangentSpace I (M := M))) :=
-  ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞))
-    (fun x : M ↦ trivializationAt (EB [⋀^Fin 2]→L[ℝ] ℝ)
-      (fun y : M ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial M ℝ y) x)
-    (fun x ↦ (trivializationAt (EB [⋀^Fin 2]→L[ℝ] ℝ)
-      (fun y : M ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial M ℝ y) x).baseSetOpens)
-    fun x ↦ (trivializationAt _ _ x).coe_baseSetOpens.subset
-
-theorem trivializationAtFrameTopology_def :
-    trivializationAtFrameTopology I M =
-      ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞))
-        (fun x : M ↦ trivializationAt (EB [⋀^Fin 2]→L[ℝ] ℝ)
-          (fun y : M ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial M ℝ y) x)
-        (fun x ↦ (trivializationAt (EB [⋀^Fin 2]→L[ℝ] ℝ)
-          (fun y : M ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial M ℝ y) x).baseSetOpens)
-        fun x ↦ (trivializationAt _ _ x).coe_baseSetOpens.subset :=
-  (rfl)
-
-end TrivializationAt
-
 section Restriction
 
 variable {EB HB M : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
@@ -420,6 +389,18 @@ theorem continuous_tangentEquiv_val (hcover : ∀ x, ∃ i, x ∈ W i) :
         (FiberBundle.trivializationAt_continuousAlternatingMap_model_space_apply_snd _ p.2
           (p.1 p.2)).trans (tangentEquiv_apply p.1 p.2).symm)
 
+/-- The value `(tangentEquiv ω).val x` of a smooth two-form on a locally compact normed space `E`
+is continuous jointly in `ω`, for `ContMDiffSection.trivializationAtFrameTopology`, and the
+point `x`. -/
+theorem continuous_tangentEquiv_val_trivializationAt :
+    let _ := ContMDiffSection.trivializationAtFrameTopology 𝓘(ℝ, E) (E [⋀^Fin 2]→L[ℝ] ℝ)
+      (fun x : E ↦ TangentSpace 𝓘(ℝ, E) x [⋀^Fin 2]→L[ℝ] Trivial E ℝ x) ((⊤ : ℕ∞) : WithTop ℕ∞)
+    Continuous (Y := E [⋀^Fin 2]→L[ℝ] ℝ)
+      fun p : ContMDiffTwoForm 𝓘(ℝ, E) ⊤ E (TangentSpace 𝓘(ℝ, E) (M := E)) × E ↦
+        (tangentEquiv p.1).val p.2 := by
+  rw [ContMDiffSection.trivializationAtFrameTopology_def]
+  exact continuous_tangentEquiv_val _ _ _ (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
+
 end ModelSpace
 
 section ModelSpacePullback
@@ -445,14 +426,16 @@ theorem continuous_mpullback_val_of_contMDiff {F : Type*} [NormedAddCommGroup F]
       fun p : ContMDiffTwoForm J ⊤ EN (TangentSpace J (M := N)) × F ↦
         (TauCeti.SmoothForm.mpullback g hg (tangentEquiv p.1)).val p.2 := by
   let _ := ContMDiffSection.frameTopology (I := J) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e W hW
-  let _ := trivializationAtFrameTopology 𝓘(ℝ, F) F
-  have h := (continuous_tangentEquiv_val _ _
-    (fun x ↦ (trivializationAt _ _ x).coe_baseSetOpens.subset)
-    (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)).comp
-    ((continuous_tangentEquiv_symm_mpullback_of_contMDiff e W hW _ _
-      (fun x ↦ (trivializationAt _ _ x).coe_baseSetOpens.subset) hg hcover).prodMap continuous_id)
-  exact h.congr fun p ↦ congrArg (fun ω ↦ (ω : TauCeti.SmoothTwoForm 𝓘(ℝ, F) F).val p.2)
-    (LinearEquiv.apply_symm_apply _ _)
+  let t := ContMDiffSection.trivializationAtFrameTopology 𝓘(ℝ, F) (F [⋀^Fin 2]→L[ℝ] ℝ)
+    (fun x : F ↦ TangentSpace 𝓘(ℝ, F) x [⋀^Fin 2]→L[ℝ] Trivial F ℝ x) ((⊤ : ℕ∞) : WithTop ℕ∞)
+  have hpull : Continuous fun ω : ContMDiffTwoForm J ⊤ EN (TangentSpace J (M := N)) ↦
+      (tangentEquiv.symm (TauCeti.SmoothForm.mpullback g hg (tangentEquiv ω)) :
+        ContMDiffTwoForm 𝓘(ℝ, F) ⊤ F (TangentSpace 𝓘(ℝ, F) (M := F))) := by
+    rw [show t = _ from ContMDiffSection.trivializationAtFrameTopology_def _ _ _ _]
+    exact continuous_tangentEquiv_symm_mpullback_of_contMDiff e W hW _ _ _ hg hcover
+  exact (continuous_tangentEquiv_val_trivializationAt.comp (hpull.prodMap continuous_id)).congr
+    fun p ↦ congrArg (fun ω ↦ (ω : TauCeti.SmoothTwoForm 𝓘(ℝ, F) F).val p.2)
+      (LinearEquiv.apply_symm_apply _ _)
 
 end ModelSpacePullback
 

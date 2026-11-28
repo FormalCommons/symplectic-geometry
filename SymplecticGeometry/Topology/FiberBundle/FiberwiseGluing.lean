@@ -110,6 +110,20 @@ theorem coordChange_symm_apply_eq_symm_apply_coordChange (i j : ι) (b : B) (hb 
       (k j b).symm ((e' i).coordChange (e' j) b v) := by
   rw [Equiv.eq_symm_apply, ← hk i j b hb, Equiv.apply_symm_apply]
 
+/-- **Compatibility with coordinate changes, in reverse.** Let `b` lie in the base sets of
+trivializations `e₁`, `e₂` of `proj` and `e₁'`, `e₂'` of `proj'`, and let `f g : F → F'`. If
+`e₁'.coordChange e₂' b ∘ f = g ∘ e₁.coordChange e₂ b`, then
+`e₂'.coordChange e₁' b ∘ g = f ∘ e₂.coordChange e₁ b`. -/
+theorem coordChange_apply_eq_apply_coordChange_of_swap {e₁ e₂ : Trivialization F proj}
+    {e₁' e₂' : Trivialization F' proj'} {b : B} (h₁ : b ∈ e₁.baseSet) (h₂ : b ∈ e₂.baseSet)
+    (h₁' : b ∈ e₁'.baseSet) (h₂' : b ∈ e₂'.baseSet) {f g : F → F'}
+    (h : ∀ v, e₁'.coordChange e₂' b (f v) = g (e₁.coordChange e₂ b v)) (v : F) :
+    e₂'.coordChange e₁' b (g v) = f (e₂.coordChange e₁ b v) := by
+  obtain ⟨w, rfl⟩ : ∃ w, e₁.coordChange e₂ b w = v := ⟨e₂.coordChange e₁ b v, by
+    rw [e₂.coordChange_coordChange e₁ e₂ h₂ h₁, e₂.coordChange_same_apply h₂]⟩
+  rw [← h, e₁'.coordChange_coordChange e₂' e₁' h₁' h₂', e₁'.coordChange_same_apply h₁',
+    e₁.coordChange_coordChange e₂ e₁ h₁ h₂, e₁.coordChange_same_apply h₁]
+
 include hVe hVe' hk in
 /-- **The inverse of the glued map.** The family of inverses `(k i b)⁻¹`, in the trivializations
 `e' i` and `e i`, glues to a left inverse of the map glued from `k`. -/

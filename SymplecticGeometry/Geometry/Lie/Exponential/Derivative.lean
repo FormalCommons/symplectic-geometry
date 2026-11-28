@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Lie.Exponential.Derivative.Formula
+import SymplecticGeometry.Geometry.Lie.Adjoint.Differential
 import SymplecticGeometry.Geometry.Lie.Tangent.LieEquiv
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
@@ -45,8 +46,7 @@ left translation by `g`, which preserves left-invariant fields
 
 The third is Tau Ceti's `hasFDerivAt_extChartAt_mulInvariantExp_zero`, the same statement in the
 identity chart of `G`, read as a manifold derivative. The fourth composes it with `L` by the chain
-rule, and with Tau Ceti's derivative of multiplication at `(1, 1)`, `mfderiv_mul_apply_one`, for
-the product.
+rule, and takes the product by `HasMFDerivAt.mul_of_eq_one`.
 
 The fifth is Tau Ceti's `LeftInvariantDerivation.hasMFDerivAt_lieExp`, the same formula on
 `LeftInvariantDerivation I G`, carried to `E` by `lieExp_eq_mulInvariantExp` and the isometric
@@ -132,16 +132,8 @@ theorem hasMFDerivAt_mulInvariantExp_mul_mulInvariantExp_comp_zero [FiniteDimens
       mulInvariantExp (I := I) (G := G) (L 0 : GroupLieAlgebra I G) = 1 := by
     rw [map_zero]
     exact mulInvariantExp_zero
-  have hmul : HasMFDerivAt (I.prod I) I (fun q : G × G ↦ q.1 * q.2)
-      (mulInvariantExp (I := I) (G := G) (A 0 : GroupLieAlgebra I G),
-        mulInvariantExp (I := I) (G := G) (B 0 : GroupLieAlgebra I G))
-      (mfderiv (I.prod I) I (fun q : G × G ↦ q.1 * q.2) (1, 1)) := by
-    rw [h₀ A, h₀ B]
-    exact ((contMDiff_mul I 1).mdifferentiableAt (by simp)).hasMFDerivAt
-  refine (hmul.comp (0 : F) ((hasMFDerivAt_mulInvariantExp_comp_zero A).prodMk
-    (hasMFDerivAt_mulInvariantExp_comp_zero B))).congr_mfderiv
-    (ContinuousLinearMap.ext fun p ↦ ?_)
-  exact mfderiv_mul_apply_one (A p : GroupLieAlgebra I G) (B p)
+  exact (hasMFDerivAt_mulInvariantExp_comp_zero A).mul_of_eq_one
+    (hasMFDerivAt_mulInvariantExp_comp_zero B) (h₀ A) (h₀ B)
 
 section Formula
 

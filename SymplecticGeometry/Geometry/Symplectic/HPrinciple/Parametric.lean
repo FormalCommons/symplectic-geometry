@@ -58,7 +58,7 @@ Last, `ContinuousMap.isWeakHomotopyEquivalence_inclusion_iff_subtypeVal` identif
 of `A` into `X` with the inclusion of the symplectic forms into the nondegenerate forms.
 
 For the homotopy equivalence, work on each component `c.opens` with the frame topology
-`Bundle.ContMDiffTwoForm.trivializationAtFrameTopology`. The component is again a manifold as
+`ContMDiffSection.trivializationAtFrameTopology`. The component is again a manifold as
 above: it is σ-compact as a closed subset of `M` (a local instance inside the proof, from
 `IsClosed.sigmaCompactSpace`), and its connected components are not compact, since the component
 in `c.opens` of a point equals the component of that point in `M`, `c.opens` being clopen.
@@ -253,7 +253,9 @@ theorem exists_homotopyEquiv_symplecticFormsInClass
   have := ChartedSpace.locallyConnectedSpace H M
   intro hj
   let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e U hU
-  let _ (c : ConnectedComponents M) := ContMDiffTwoForm.trivializationAtFrameTopology I c.opens
+  let _ (c : ConnectedComponents M) := ContMDiffSection.trivializationAtFrameTopology I
+    (E [⋀^Fin 2]→L[ℝ] ℝ) (fun y : c.opens ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial c.opens ℝ y)
+    ((⊤ : ℕ∞) : WithTop ℕ∞)
   -- On each component, Whitehead's theorem gives a homotopy equivalence.
   have key (c : ConnectedComponents M) : ∃ φ : symplecticFormsInClass
       (SmoothForm.mpullback (Subtype.val : c.opens → M) contMDiff_subtypeVal α) ≃ₕ
@@ -270,7 +272,7 @@ theorem exists_homotopyEquiv_symplecticFormsInClass
       (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
       (SmoothForm.mpullback_mem_closedForms (Subtype.val : c.opens → M) contMDiff_subtypeVal hα)
       h hj
-    rwa [← ContMDiffTwoForm.trivializationAtFrameTopology_def] at this
+    rwa [← ContMDiffSection.trivializationAtFrameTopology_def] at this
   choose φ hφ using key
   refine ⟨(symplecticFormsInClassHomeomorphPi e U hU hcover α).toHomotopyEquiv.trans
     ((ContinuousMap.HomotopyEquiv.piCongrRight φ).trans
