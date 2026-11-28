@@ -13,7 +13,6 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axioms
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
-import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.AreaForm
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.ChernClass
@@ -182,8 +181,7 @@ theorem exists_isPositive_complexCurveOrientation_mpullback :
         (hA.contMDiffOn_trivAt_symm b) (A.mem_baseSet_trivAt b)) τ).val := by
   have hH' : A.HasStructureGroup (Diffeomorph.orientationPreservingSubgroup (n := ∞) (by simp)
       (complexCurveOrientation ℂ (OnePoint ℂ))) := by
-    rwa [complexCurveOrientation_def, Diffeomorph.orientationPreservingSubgroup_reindex,
-      ← diffPlus_def]
+    rwa [← diffPlus_eq_orientationPreservingSubgroup_complexCurveOrientation]
   obtain ⟨τ, hτ⟩ := MapFiber.Atlas.exists_restricts_isPositive_area hA hH'
   exact ⟨τ, fun b ↦ (hτ b b (A.mem_baseSet_trivAt b)).1⟩
 
