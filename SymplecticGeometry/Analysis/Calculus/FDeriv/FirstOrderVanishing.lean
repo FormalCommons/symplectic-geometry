@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+import SymplecticGeometry.Topology.MetricSpace.Thickening
 import TauCeti.Analysis.Calculus.FDeriv.Remainder
 
 /-!
@@ -48,30 +49,6 @@ open scoped Topology
 variable {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup G] [NormedSpace ℝ G]
 
-/-- Near a set `K ⊆ Z`, a point `x` has a nearest point `z` of `closure Z` that is close to `K`:
-if `x` lies within `δ` of `K`, then `dist x z = infDist x Z < δ` and `z` lies within `2 * δ`
-of `K`. -/
-theorem Metric.exists_mem_closure_dist_eq_infDist_of_mem_thickening {α : Type*}
-    [MetricSpace α] [ProperSpace α] {Z K : Set α} (hKZ : K ⊆ Z) {δ : ℝ} {x : α}
-    (hx : x ∈ thickening δ K) :
-    ∃ z ∈ closure Z, dist x z = infDist x Z ∧ dist x z < δ ∧ z ∈ thickening (2 * δ) K := by
-  obtain ⟨k, hk, hxk⟩ := mem_thickening_iff.1 hx
-  obtain ⟨z, hzZ, hxz⟩ :=
-    isClosed_closure.exists_infDist_eq_dist ⟨k, subset_closure (hKZ hk)⟩ x
-  rw [infDist_closure] at hxz
-  have hd : dist x z < δ := hxz ▸ (infDist_le_dist_of_mem (hKZ hk)).trans_lt hxk
-  refine ⟨z, hzZ, hxz.symm, hd, mem_thickening_iff.2 ⟨k, hk, ?_⟩⟩
-  linarith [dist_triangle z x k, dist_comm x z]
-
-/-- Two functions continuous on an open set `U` that agree at the points of `s` in `U` agree at
-the points of `closure s` in `U`. -/
-theorem IsOpen.eqOn_closure_inter {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    [T2Space Y] {s U : Set X} {f g : X → Y} (hU : IsOpen U) (h : EqOn f g (s ∩ U))
-    (hf : ContinuousOn f U) (hg : ContinuousOn g U) : EqOn f g (closure s ∩ U) := fun _ hz =>
-  Set.EqOn.of_subset_closure (s := U ∩ s) (fun _ hy => h ⟨hy.2, hy.1⟩)
-    (hf.mono inter_subset_left) (hg.mono inter_subset_left)
-    (inter_subset_inter_right U subset_closure) hU.inter_closure ⟨hz.2, hz.1⟩
-
 /-- **A `C¹` function vanishing on a set is linearly small near it.** Let `D` be `C¹` on an
 open set `U` of a finite-dimensional real normed space, with `D z = 0` at every `z ∈ Z ∩ U`. If
 `K ⊆ Z` is compact and `K ⊆ U`, there is `A` such that `‖D x‖ ≤ A * infDist x Z` for all `x`
@@ -97,8 +74,9 @@ theorem IsCompact.exists_eventually_norm_le_mul_infDist
   have hzS : z ∈ S := ⟨hzZ, thickening_subset_cthickening_of_le
     (by linarith [min_le_right δ (r / 2)]) K hzK⟩
   have h := h z hzS x (by rw [← dist_eq_norm]; linarith [min_le_left δ (r / 2)])
-  have hDz : D z = 0 := hU.eqOn_closure_inter (fun y hy => hD0 y hy) hD.continuousOn
-    continuousOn_const ⟨hzZ, hSU hzS⟩
+  have hDz : D z = 0 :=
+    (hD.continuousOn.continuousAt (hU.mem_nhds (hSU hzS))).continuousWithinAt
+      |>.eq_const_of_mem_closure (hU.inter_closure ⟨hSU hzS, hzZ⟩) fun y hy => hD0 y ⟨hy.2, hy.1⟩
   rwa [hDz, sub_zero, ← dist_eq_norm, hxz] at h
 
 /-- **A function vanishing to first order on a set is quadratically small near it.** Let `D` be
@@ -133,10 +111,13 @@ theorem IsCompact.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mu
     Metric.exists_mem_closure_dist_eq_infDist_of_mem_thickening hKZ hx
   have hzS : z ∈ S := ⟨hzZ, thickening_subset_cthickening_of_le
     (by linarith [min_le_right δ (r / 2)]) K hzK⟩
-  have hDz0 : D z = 0 := hU.eqOn_closure_inter (fun y hy => hD0 y hy) hD.continuousOn
-    continuousOn_const ⟨hzZ, hSU hzS⟩
-  have hDz1 : fderiv ℝ D z = 0 := hU.eqOn_closure_inter (fun y hy => hD1 y hy)
-    (hD.continuousOn_fderiv_of_isOpen hU (by norm_num)) continuousOn_const ⟨hzZ, hSU hzS⟩
+  have hDz0 : D z = 0 :=
+    (hD.continuousOn.continuousAt (hU.mem_nhds (hSU hzS))).continuousWithinAt
+      |>.eq_const_of_mem_closure (hU.inter_closure ⟨hSU hzS, hzZ⟩) fun y hy => hD0 y ⟨hy.2, hy.1⟩
+  have hDz1 : fderiv ℝ D z = 0 :=
+    ((hD.continuousOn_fderiv_of_isOpen hU (by norm_num)).continuousAt
+      (hU.mem_nhds (hSU hzS))).continuousWithinAt
+      |>.eq_const_of_mem_closure (hU.inter_closure ⟨hSU hzS, hzZ⟩) fun y hy => hD1 y ⟨hy.2, hy.1⟩
   have hd : ‖x - z‖ = infDist x Z := by rw [← dist_eq_norm, hxz]
   have h := h₁ z hzS (x - z) 0 (by rw [← dist_eq_norm]; linarith [min_le_left δ (r / 2)])
     (by simpa using hδ.le)
