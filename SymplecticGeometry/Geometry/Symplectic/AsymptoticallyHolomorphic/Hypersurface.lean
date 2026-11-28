@@ -15,7 +15,6 @@ public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
-import TauCeti.Topology.VectorBundle.Orientation.Complex.FiberwiseEquiv
 import SymplecticGeometry.Topology.Homotopy.HomotopyGroup.ConnectedMap.PathConnected
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBundle
@@ -60,11 +59,12 @@ For a fixed bundle `P` and connection form `α`, a compatible almost complex str
 packaged as abstract manifolds `Z` with an embedding
 (`SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding`). For the unitary frames of
 a Hermitian line bundle `V`, the Euler class of `PowerBundle P k` is `k e(V)`
-(`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`, a form of
-`SymplecticGeometry.PowerBundle.complexEulerClass_power` for a Hermitian structure given by a
-metric). The prequantum line bundle of an integral lift `a` of `[σ]`
-(`SymplecticGeometry.exists_prequantumLineBundle`) has Euler class `-a`, so the class of `Z` is
-`(-k a) ⌢ [M]`: the Poincaré dual of `k a` under the library's sign conventions.
+(`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`). The prequantum line
+bundle of an integral lift `a` of `[σ]` (`SymplecticGeometry.exists_prequantumLineBundle`) has
+Euler class `-a`, so the class of `Z` is `(-k a) ⌢ [M]`. The sign comes from the lift, not from
+the Euler class, which is the usual first Chern class: the de Rham homomorphism pairs with the
+fundamental classes of `toHomologicalOrientation` as minus integration, so `-a` is the integral
+lift of `[σ]` for the usual pairing, and `(-k a) ⌢ [M]` is the Poincaré dual of `k` times it.
 
 ## Main results
 
@@ -74,8 +74,6 @@ metric). The prequantum line bundle of an integral lift `a` of `[σ]`
   `s k` is a nonempty, path connected symplectic submanifold with `(dim M / 2 - 1)`-connected
   inclusion, whose fundamental class is the cap product of the Euler class of `PowerBundle P k`
   with `[M]`.
-* `SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`: for the unitary frames
-  of a smooth Hermitian line bundle `V`, the Euler class of `PowerBundle P k` is `k e(V)`.
 * `SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding_of_isConnectionCurvature`:
   for a Hermitian line bundle `V` with a unitary connection of curvature `-2π σ`, for `k` large
   there is a closed connected symplectic submanifold of codimension two with
@@ -255,53 +253,6 @@ theorem IsUniformlyTransverse.eventually_zeroSet
 
 end Assembly
 
-section EulerClass
-
-variable {E H M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [CompactSpace M]
-  [NormalSpace M]
-  {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
-  [IsScalarTower ℝ ℂ F] [Fact (finrank ℂ F = 1)]
-  {V : M → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
-  [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
-  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
-  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
-
-attribute [local instance] finrank_real_complex_fact'
-
-open scoped VectorBundle.ComplexToReal
-
-/-- **The Euler class of a power of a smooth Hermitian line bundle.** Let `g` be a smooth metric on
-a complex line bundle `V` over a compact normal manifold, invariant under multiplication by `i`,
-and `P` the principal `Circle`-bundle of `g`-unitary frames of `V`. Then `k` times the Euler class
-of `V` is the Euler class of the bundle `PowerBundle P k` of weight `k`.
-
-This is `SymplecticGeometry.PowerBundle.complexEulerClass_power` with the Hermitian products of
-the fibres given by `g` rather than by instances; the Euler class of `V` on the left is that of
-`V` with the structure it has as a vector bundle. -/
-theorem PowerBundle.zsmul_complexEulerClass_eq_of_metric (g : ContMDiffRiemannianMetric I ∞ F V)
-    (hI : ∀ x (v w : V x), g.inner x (Complex.I • v) (Complex.I • w) = g.inner x v w) (k : ℤ) :
-    k • complexEulerClass (r := 0) F V Fact.out =
-      letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-      letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-      letI : IsContinuousRiemannianBundle F V :=
-        instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-      complexEulerClass (r := 0) (PowerModel k) (PowerBundle (Fiber ℂ F V ℂ) k)
-        (PowerModel.finrank_eq_one _) := by
-  let : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-  let : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-  let : IsContinuousRiemannianBundle F V :=
-    instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-  rw [PowerBundle.complexEulerClass_eq_zsmul]
-  congr 1
-  -- `powerOneEquiv` identifies `PowerBundle P 1` with `V`, whose instances are those of `g`.
-  exact (complexEulerClass_eq_of_fiberwise (E := V) (hF := Fact.out)
-    (hF' := PowerModel.finrank_eq_one 1)
-    (φ := fun b ↦ (PowerBundle.powerOneEquiv F V b).toContinuousLinearEquiv)
-    PowerBundle.continuous_powerOneEquiv).symm
-
-end EulerClass
-
 section Milestone
 
 open CategoryTheory MonoidalCategory
@@ -310,7 +261,7 @@ attribute [local instance] MonoidalPreadditive.monoidalLinearInt
 
 variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {I : ModelWithCorners ℝ E E} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace E M]
-  [IsManifold I ∞ M] [CompactSpace M] [T2Space M] [ConnectedSpace M] [SecondCountableTopology M]
+  [IsManifold I ∞ M] [CompactSpace M] [T2Space M] [ConnectedSpace M]
   {E' : Type} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
 
 /-- **Symplectic hypersurfaces dual to the Euler classes of a prequantum bundle.** Let `M` be a
@@ -351,6 +302,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
   obtain ⟨ρ₀, hρ₀, ⟨D⟩⟩ :=
     exists_rescaledUnitaryCharts (ι := Fin (n + 2)) (by simpa using hn) hc hα hασ
   obtain ⟨s, hs, η, hη, ht⟩ := D.exists_isUniformlyTransverse hc.inner_riemannianBundle hc hα hρ₀
+  have := ChartedSpace.secondCountable_of_sigmaCompact E M
   filter_upwards [IsUniformlyTransverse.eventually_zeroSet hc.inner_riemannianBundle hc hα hασ D
     hρ₀ hη hs ht hn hE'] with k ⟨hsm, hdom, _, hpc, hconn, hsymp, hclass⟩
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
@@ -434,8 +386,14 @@ codimension two, whose inclusion is `(n + 1)`-connected, such that, for the fund
 of the symplectic orientations of `M` and `Z`, `i` pushes `[Z]` forward to `(-k a) ⌢ [M]`.
 
 The class `-k a` is the Euler class of the `k`-th power of the prequantum line bundle of
-`SymplecticGeometry.exists_prequantumLineBundle`, so `[Z]` is Poincaré dual to `k a` up to the
-library's sign conventions for Euler classes.
+`SymplecticGeometry.exists_prequantumLineBundle`. The minus sign is that of the lift, not of the
+Euler class, which is the usual first Chern class: `deRhamHom` pairs with the fundamental classes
+of `toHomologicalOrientation` as minus integration
+(`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`,
+`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`,
+`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). So `-a` is the integral lift
+of `[σ]` for the usual pairing with integration, and `(-k a) ⌢ [M]` is the Poincaré dual of `k`
+times that lift.
 
 Milestone: *Donaldson's symplectic hypersurface theorem*. -/
 theorem exists_symplecticHypersurface {n : ℕ} (hn : finrank ℝ E = 2 * (n + 2))
