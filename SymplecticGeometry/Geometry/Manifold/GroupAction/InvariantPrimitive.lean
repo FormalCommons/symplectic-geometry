@@ -30,8 +30,7 @@ boundaryless, `[BoundarylessManifold I M]`: the forms are carried to the copy
 identity diffeomorphism `TauCeti.BoundarylessModel.interiorDiffeomorph`, which is equivariant
 (`SymplecticGeometry/Geometry/Manifold/GroupAction/BoundarylessModel.lean`); the primitive is
 averaged there and the average pulled back, and pullback commutes with `d`
-(`TauCeti.SmoothForm.mextDerivₗ_mpullback`). The transport follows
-`SymplecticGeometry.exists_invariant_smoothForm_apply_fundamentalVectorField_nonneg`.
+(`TauCeti.SmoothForm.mextDerivₗ_mpullback`).
 
 These invariant primitives are what make a Moser isotopy between invariant forms equivariant.
 
