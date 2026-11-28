@@ -145,13 +145,11 @@ private theorem parallelTransportInDiffeomorph_mem_of_mapsTo_baseSet (hn : 1 ≤
       Continuous (T r) := hD.continuous_parallelTransportInDiffeomorph hn hf hfp hγ
     (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
     (hA.contMDiffOn_trivAt_symm b) r.property
-  have hTr (r : {u // γ u ∈ (A.trivAt b).baseSet}) : T r r = 1 := by
-    ext v
-    simp [T, parallelTransportIn_self _ r.property]
-  have hTT (r u w : {u // γ u ∈ (A.trivAt b).baseSet}) : T u w * T r u = T r w := by
-    ext v
-    simp only [T, coe_parallelTransportInDiffeomorph, Diffeomorph.mul_apply,
-      hD.parallelTransportIn_parallelTransportIn hn hf hfp hγ _ r.property u.property]
+  have hTr (r : {u // γ u ∈ (A.trivAt b).baseSet}) : T r r = 1 :=
+    hD.parallelTransportInDiffeomorph_self _ _ _ hn hf hfp hγ _ _ r.property
+  have hTT (r u w : {u // γ u ∈ (A.trivAt b).baseSet}) : T u w * T r u = T r w :=
+    hD.parallelTransportInDiffeomorph_mul_parallelTransportInDiffeomorph _ _ _ _ _ _ _ hn hf hfp
+      hγ _ _ _ _ _ _ r.property u.property w.property
   -- Whether transport from `s` lies in `K` is locally constant: near `u₀`, transport from `u₀`
   -- lies in the open `K`, since it is continuous and is `1` at `u₀`.
   have hloc : IsLocallyConstant fun u ↦ T ⟨s, hmaps hs⟩ u ∈ K := by
@@ -191,10 +189,9 @@ theorem parallelTransportInDiffeomorph_mem (hn : 1 ≤ n) (hf : ContMDiff I J (n
   -- The relation is transitive: transport composes, through the chart at the middle point.
   have htrans : IsTrans ℝ R := ⟨fun s t u h₁ h₂ b b'' hs hu ↦ by
     have ht := A.mem_baseSet_trivAt (γ t)
-    convert mul_mem (h₂ _ b'' ht hu) (h₁ b _ hs ht) using 1
-    ext v
-    simp only [coe_parallelTransportInDiffeomorph, Diffeomorph.mul_apply,
-      hD.parallelTransportIn_parallelTransportIn hn hf hfp hγ _ hs ht]⟩
+    rw [← hD.parallelTransportInDiffeomorph_mul_parallelTransportInDiffeomorph _ _ _ _ s t u hn hf
+      hfp hγ _ _ (hA.contMDiffOn_trivAt _) (hA.contMDiffOn_trivAt_symm _) _ _ hs ht hu]
+    exact mul_mem (h₂ _ b'' ht hu) (h₁ b _ hs ht)⟩
   refine hγ.continuous.induction₂_of_mapsTo_nhds
     (fun b ↦ (A.trivAt b).open_baseSet.mem_nhds (A.mem_baseSet_trivAt b)) R
     (fun b₀ a c hmaps s hs' t ht' b b' hs ht ↦ ?_) s t b b' hs ht
