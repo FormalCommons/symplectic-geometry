@@ -325,7 +325,9 @@ theorem exists_diffeotopy_of_based_family [SigmaCompactSpace M] {l : ℝ}
   -- near `0`.
   obtain ⟨ρ, hlρ, g, hg, hg0, hg1, ρ₀, hρ₀, hgρ₀⟩ :=
     exists_family_eqOn_of_based_family hψ₁ hψ₂ hσ he he₀ he₁ hep
-  -- Each slice of `g` is a normalized ball embedding of weight `l` and a small width `ε'`.
+  -- Each slice of `g` is a normalized ball embedding of weight `l` and a small width `ε'`. The
+  -- width is written as the constant family `fun _ ↦ ε'` at `t`, the form that
+  -- `exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub` takes.
   set ε' := min (min ρ₀ ε₁) (min ε₂ (ρ - l)) / 2 with hε'_def
   have hε' : 0 < ε' := half_pos (lt_min (lt_min hρ₀ hψ₁.width_pos)
     (lt_min hψ₂.width_pos (sub_pos.2 hlρ)))
