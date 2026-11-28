@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
-public import SymplecticGeometry.Geometry.Manifold.Morse.CutoffFamily
+public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+import SymplecticGeometry.Geometry.Manifold.Morse.CutoffFamily
 import TauCeti.Geometry.Manifold.Morse.Lemma
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates
 import SymplecticGeometry.Geometry.Manifold.Morse.PrimitiveEstimate
@@ -41,8 +43,8 @@ This is Proposition 9.23 (a) of [CieliebakEliashberg2012], for the function alon
   in a chart where the chart estimates hold, near an isolated critical point.
 * `TauCeti.MorseBottChart.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul`: in a
   Morse–Bott chart at an isolated critical point.
-* `TauCeti.IsManifoldNondegenerateCriticalPoint.exists_isCompact_family_eventuallyEq`: at a
-  nondegenerate critical point.
+* `TauCeti.IsManifoldNondegenerateCriticalPoint.
+  exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul`: at a nondegenerate critical point.
 * `TauCeti.BirthDeathChart.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul`: at the
   centre of a birth–death chart.
 
@@ -135,11 +137,8 @@ theorem IsGradientLike.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smu
     image_subset_iff.2 fun z hz ↦ e.map_target (hKt hz), ?_, F, hFc, hF0, hFK, hFp, ?_, hFX,
     ?_, ?_⟩
   · -- `K` is a neighbourhood of `p`.
-    rw [mem_interior_iff_mem_nhds]
-    have hball : closedBall (0 : E) r ∈ 𝓝 (e p) := by
-      rw [hep]; exact closedBall_mem_nhds 0 hr
-    filter_upwards [e.open_source.mem_nhds hp, e.continuousAt hp hball] with x hxs hxr
-    exact ⟨e x, hxr, e.left_inv hxs⟩
+    rw [mem_interior_iff_mem_nhds, ← hsp]
+    exact e.symm.image_mem_nhds h0 (closedBall_mem_nhds 0 hr)
   · filter_upwards [hFp 1] with x hx
     simpa using hx
   · rintro t _ ⟨x, ⟨z, hz, rfl⟩, rfl⟩
@@ -192,6 +191,8 @@ theorem exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul [T2Space M]
 
 end MorseBottChart
 
+namespace IsManifoldNondegenerateCriticalPoint
+
 /-- **Changing the function near a nondegenerate critical point.** On a σ-compact Hausdorff
 manifold, let `X` be gradient-like for a smooth `f`, and let `p` be a nondegenerate critical point
 of `f`. Let `f'` be smooth on an open `U ∋ p`, with `f' p = f p` and `X` gradient-like for `f'`
@@ -199,8 +200,9 @@ near `p`. Then for every `ε > 0` there are a compact `K ⊆ U`, with `p` in its
 family `F : [0, 1] → M → ℝ`, smooth on `[0, 1] × M`, with `F 0 = f`, `F t = f` outside `K`,
 `F t = (1 - t) f + t f'` near `p`, `F 1 = f'` near `p`, `X` gradient-like for every `F t`,
 `F t '' K ⊆ (f p - ε, f p + ε)`, and no critical point of any `F t` in `K` other than `p`. -/
-theorem IsManifoldNondegenerateCriticalPoint.exists_isCompact_family_eventuallyEq [T2Space M]
-    [SigmaCompactSpace M] {f f' : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {p : M}
+theorem exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul
+    [T2Space M] [SigmaCompactSpace M] {f f' : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+    {p : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) (hX : IsGradientLike f X)
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) {U : Set M} (hU : IsOpen U)
     (hpU : p ∈ U) (hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f' U) (hX' : IsGradientLikeAt f' X p)
@@ -214,12 +216,12 @@ theorem IsManifoldNondegenerateCriticalPoint.exists_isCompact_family_eventuallyE
         (∀ t, F t '' K ⊆ Ioo (f p - ε) (f p + ε)) ∧
         ∀ t, ∀ x ∈ K, x ∈ criticalPoints 𝓘(ℝ, E) (F t) → x = p := by
   obtain ⟨φ⟩ := hp.nonempty_morseChart (Eventually.of_forall fun y ↦ hf.contMDiffAt)
-  have hcrit : ∀ᶠ y in 𝓝 p, y ∈ criticalPoints 𝓘(ℝ, E) f → y = p := by
-    filter_upwards [eventually_nhdsWithin_iff.1 hp.eventually_notMem_criticalPoints] with y hy hyc
-    by_contra hne
-    exact hy hne hyc
+  have hcrit :=
+    TauCeti.eventually_eq_of_mem_criticalPoints (hf.contMDiffAt.of_le (by simp)) fun _ ↦ hp
   exact φ.toMorseBottChart.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul hX hf hcrit
     hU hpU hf' hX' hff' hε
+
+end IsManifoldNondegenerateCriticalPoint
 
 namespace BirthDeathChart
 
