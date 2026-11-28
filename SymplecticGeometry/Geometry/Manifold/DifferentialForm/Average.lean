@@ -42,12 +42,13 @@ The argument has three steps.
   average against a probability measure. A closed one-form on a preconnected manifold whose loop
   integrals vanish is exact (`mem_exactForms_one_iff_forall_pathIntegral_eq_zero`).
 
-Tau Ceti's average asks the model of `M` to have no boundary. On a boundaryless manifold whose
-model may have boundary, a closed one-form is carried to the copy `TauCeti.BoundarylessModel I M`
-with charts in the model vector space along the inverse of the identity diffeomorphism
-`TauCeti.BoundarylessModel.interiorDiffeomorph`, averaged there, and pulled back. The
-diffeomorphism is equivariant, so the result is invariant, and pullback keeps closed and exact
-forms, so it lies in the class of the original form. The transport follows
+Tau Ceti's proof that averaging keeps closed forms closed
+(`TauCeti.SmoothForm.IsClosed.measureAverage`) asks the model of `M` to have no boundary. On a
+boundaryless manifold whose model may have boundary, a closed one-form is carried to the copy
+`TauCeti.BoundarylessModel I M` with charts in the model vector space along the inverse of the
+identity diffeomorphism `TauCeti.BoundarylessModel.interiorDiffeomorph`, averaged there, and
+pulled back. The diffeomorphism is equivariant, so the result is invariant, and pullback keeps
+closed and exact forms, so it lies in the class of the original form. The transport follows
 `TauCeti.mlieDerivForm_fundamentalVectorField_eq_zero_of_boundarylessManifold`.
 
 ## Main results

@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.Exponential.EuclideanCLM
+import TauCeti.Analysis.Normed.Algebra.Exponential
 import TauCeti.Analysis.Normed.Operator.Exponential
 import TauCeti.Analysis.InnerProductSpace.Orthonormal.Coordinates
 import TauCeti.Analysis.Matrix.Spectrum
@@ -78,7 +79,7 @@ theorem toEuclideanLin_exp_smul_eigenvectorBasis (t : ℝ) (i : n) :
       (Real.exp (t * hA.eigenvalues i) : 𝕜) • hA.eigenvectorBasis i := by
   rw [← toEuclideanCLM_apply, toEuclideanCLM_exp,
     ContinuousLinearMap.exp_apply_of_apply_eq_smul _ (μ := ((t * hA.eigenvalues i : ℝ) : 𝕜))]
-  · rw [Real.exp_eq_exp_ℝ, ← RCLike.algebraMap_eq_ofReal, algebraMap_exp_comm]
+  · rw [RCLike.exp_ofReal]
   · rw [toEuclideanCLM_apply, RCLike.real_smul_eq_coe_smul (K := 𝕜) t A, map_smul,
       LinearMap.smul_apply, hA.toEuclideanLin_eigenvectorBasis, smul_smul, RCLike.ofReal_mul]
 
