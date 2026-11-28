@@ -27,9 +27,13 @@ right inverse of norm at most `c⁻¹`.
   inverse has `‖f‖⁻¹ ≤ rightInverseNorm f`.
 * `ContinuousLinearMap.exists_rightInverse_norm_eq`: in finite dimension, a map with a right
   inverse has one of norm `rightInverseNorm f`.
-* `ContinuousLinearMap.le_inv_rightInverseNorm_iff`: `c ≤ (rightInverseNorm f)⁻¹` exactly when `f`
-  has a right inverse of norm at most `c⁻¹`.
-* `ContinuousLinearMap.inv_rightInverseNorm_sub_norm_le`:
+* `ContinuousLinearMap.le_inv_rightInverseNorm_of_norm_le`: on a nontrivial target, a right inverse
+  of norm at most `c⁻¹`, with `c > 0`, gives `c ≤ (rightInverseNorm f)⁻¹`.
+* `ContinuousLinearMap.le_inv_rightInverseNorm_iff`: in finite dimension,
+  `c ≤ (rightInverseNorm f)⁻¹` exactly when `f` has a right inverse of norm at most `c⁻¹`.
+* `ContinuousLinearMap.inv_norm_sub_norm_le_inv_rightInverseNorm_add`: for a complete target and a
+  right inverse `g` of `f`, `‖g‖⁻¹ - ‖h‖ ≤ (rightInverseNorm (f + h))⁻¹`.
+* `ContinuousLinearMap.inv_rightInverseNorm_sub_norm_le`: for a complete target,
   `(rightInverseNorm f)⁻¹ - ‖h‖ ≤ (rightInverseNorm (f + h))⁻¹`, and
   `ContinuousLinearMap.abs_inv_rightInverseNorm_add_sub_le`: `(rightInverseNorm ·)⁻¹` is
   `1`-Lipschitz.
@@ -37,12 +41,13 @@ right inverse of norm at most `c⁻¹`.
 The stability comes from Tau Ceti's
 `ContinuousLinearMap.exists_rightInverse_of_norm_comp_sub_id_lt`: a right inverse `g` of `f` is
 an approximate right inverse of `f + h`, since `(f + h) ∘L g - id = h ∘L g`, and that lemma
-corrects it to an exact one.
+corrects it to an exact one. Letting `‖g‖` tend to `rightInverseNorm f` gives the stability for
+every complete target, without the infimum being attained.
 -/
 
 public section
 
-open Metric
+open Filter Metric Topology
 
 namespace ContinuousLinearMap
 
@@ -111,6 +116,84 @@ theorem rightInverseNorm_pos [Nontrivial F] {f : E →L[𝕜] F}
   rw [← hg, norm_zero] at h1
   exact zero_ne_one h1
 
+/-- **A right inverse of norm at most `c⁻¹` bounds the reciprocal from below.** On a nontrivial
+target, if `f` has a right inverse `g` with `‖g‖ ≤ c⁻¹` for some `c > 0`, then
+`c ≤ (rightInverseNorm f)⁻¹`. -/
+theorem le_inv_rightInverseNorm_of_norm_le [Nontrivial F] {f : E →L[𝕜] F} {g : F →L[𝕜] E}
+    {c : ℝ} (hc : 0 < c) (hg : f ∘L g = ContinuousLinearMap.id 𝕜 F) (hgc : ‖g‖ ≤ c⁻¹) :
+    c ≤ (rightInverseNorm f)⁻¹ := by
+  rw [le_inv_comm₀ hc (rightInverseNorm_pos ⟨g, hg⟩)]
+  exact (rightInverseNorm_le hg).trans hgc
+
+section CompleteSpace
+
+variable [CompleteSpace F]
+
+/-- **A right inverse of `f` bounds the right inverses of `f + h`.** For a complete target, if
+`g` is a right inverse of `f`, then `‖g‖⁻¹ - ‖h‖ ≤ (rightInverseNorm (f + h))⁻¹`. -/
+theorem inv_norm_sub_norm_le_inv_rightInverseNorm_add {f : E →L[𝕜] F} {g : F →L[𝕜] E}
+    (hg : f ∘L g = ContinuousLinearMap.id 𝕜 F) (h : E →L[𝕜] F) :
+    ‖g‖⁻¹ - ‖h‖ ≤ (rightInverseNorm (f + h))⁻¹ := by
+  have hR := inv_nonneg.2 (rightInverseNorm_nonneg (f + h))
+  rcases subsingleton_or_nontrivial F with hF | hF
+  · have hg0 : g = 0 := by
+      ext x
+      rw [Subsingleton.elim x 0, map_zero, zero_apply]
+    rw [hg0, norm_zero, inv_zero, zero_sub]
+    exact (neg_nonpos.2 (norm_nonneg h)).trans hR
+  have hgpos : 0 < ‖g‖ := (rightInverseNorm_pos ⟨g, hg⟩).trans_le (rightInverseNorm_le hg)
+  rcases le_or_gt 1 (‖h‖ * ‖g‖) with hhg | hhg
+  · refine (sub_nonpos.2 ?_).trans hR
+    rwa [inv_le_iff_one_le_mul₀ hgpos]
+  -- `g` is an approximate right inverse of `f + h`.
+  have hd : ‖(f + h) ∘L g - ContinuousLinearMap.id 𝕜 F‖ ≤ ‖h‖ * ‖g‖ := by
+    rw [add_comp, hg, add_sub_cancel_left]
+    exact opNorm_comp_le h g
+  obtain ⟨g', hg', hg'n⟩ :=
+    (f + h).exists_rightInverse_of_norm_comp_sub_id_lt g (hd.trans_lt hhg)
+  have h1 : 0 < 1 - ‖h‖ * ‖g‖ := sub_pos.2 hhg
+  have he : ‖g‖⁻¹ - ‖h‖ = (1 - ‖h‖ * ‖g‖) / ‖g‖ := by
+    field_simp [hgpos.ne']
+  refine le_inv_rightInverseNorm_of_norm_le (he ▸ div_pos h1 hgpos) hg' (hg'n.trans ?_)
+  rw [he, inv_div, div_eq_mul_inv]
+  gcongr
+
+/-- **The reciprocal of the least norm of a right inverse is stable.** For a complete target,
+adding `h` to `f` lowers `(rightInverseNorm f)⁻¹` by at most `‖h‖`. -/
+theorem inv_rightInverseNorm_sub_norm_le (f h : E →L[𝕜] F) :
+    (rightInverseNorm f)⁻¹ - ‖h‖ ≤ (rightInverseNorm (f + h))⁻¹ := by
+  have hR := inv_nonneg.2 (rightInverseNorm_nonneg (f + h))
+  rcases (rightInverseNorm_nonneg f).eq_or_lt with hr | hr
+  · rw [← hr, inv_zero, zero_sub]
+    exact (neg_nonpos.2 (norm_nonneg h)).trans hR
+  have hne : {g : F →L[𝕜] E | f ∘L g = ContinuousLinearMap.id 𝕜 F}.Nonempty := by
+    by_contra hne
+    exact hr.ne' (rightInverseNorm_eq_zero_of_forall_ne fun g hg ↦ hne ⟨g, hg⟩)
+  -- `‖g‖⁻¹ - ‖h‖` is a lower bound for each right inverse `g` of `f`; `‖g‖` comes as close to
+  -- `rightInverseNorm f` from above as we like.
+  have ht : Tendsto (fun s : ℝ ↦ s⁻¹ - ‖h‖) (𝓝[>] (rightInverseNorm f))
+      (𝓝 ((rightInverseNorm f)⁻¹ - ‖h‖)) :=
+    ((continuousAt_inv₀ hr.ne').sub continuousAt_const).tendsto.mono_left nhdsWithin_le_nhds
+  refine le_of_tendsto ht ?_
+  filter_upwards [self_mem_nhdsWithin] with s (hs : rightInverseNorm f < s)
+  rw [rightInverseNorm_def, infDist_lt_iff hne] at hs
+  obtain ⟨g, hg, hgs⟩ := hs
+  rw [dist_zero_left] at hgs
+  have hgpos : 0 < ‖g‖ := hr.trans_le (rightInverseNorm_le hg)
+  exact (sub_le_sub_right (inv_anti₀ hgpos hgs.le) _).trans
+    (inv_norm_sub_norm_le_inv_rightInverseNorm_add hg h)
+
+/-- `(rightInverseNorm ·)⁻¹` is `1`-Lipschitz, for a complete target. -/
+theorem abs_inv_rightInverseNorm_add_sub_le (f h : E →L[𝕜] F) :
+    |(rightInverseNorm (f + h))⁻¹ - (rightInverseNorm f)⁻¹| ≤ ‖h‖ := by
+  have h₁ := inv_rightInverseNorm_sub_norm_le f h
+  have h₂ := inv_rightInverseNorm_sub_norm_le (f + h) (-h)
+  rw [add_neg_cancel_right, norm_neg] at h₂
+  rw [abs_le]
+  constructor <;> linarith
+
+end CompleteSpace
+
 section FiniteDimensional
 
 variable [ProperSpace 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 F]
@@ -126,69 +209,19 @@ theorem exists_rightInverse_norm_eq {f : E →L[𝕜] F}
 
 /-- **Right inverses of bounded norm.** For finite-dimensional spaces over a proper field, a
 nontrivial target and `c > 0`, `c` is at most the reciprocal of `rightInverseNorm f` exactly when
-`f` has a right inverse of norm at most `c⁻¹`. -/
+`f` has a right inverse of norm at most `c⁻¹`. The reverse implication needs no finite dimension:
+it is `le_inv_rightInverseNorm_of_norm_le`. -/
 theorem le_inv_rightInverseNorm_iff [Nontrivial F] {f : E →L[𝕜] F} {c : ℝ} (hc : 0 < c) :
     c ≤ (rightInverseNorm f)⁻¹ ↔
       ∃ g : F →L[𝕜] E, f ∘L g = ContinuousLinearMap.id 𝕜 F ∧ ‖g‖ ≤ c⁻¹ := by
+  refine ⟨fun h ↦ ?_, fun ⟨g, hg, hgc⟩ ↦ le_inv_rightInverseNorm_of_norm_le hc hg hgc⟩
   by_cases hf : ∃ g : F →L[𝕜] E, f ∘L g = ContinuousLinearMap.id 𝕜 F
-  · rw [le_inv_comm₀ hc (rightInverseNorm_pos hf)]
-    constructor
-    · intro h
-      obtain ⟨g, hg, he⟩ := exists_rightInverse_norm_eq hf
-      exact ⟨g, hg, he.trans_le h⟩
-    · rintro ⟨g, hg, hgc⟩
-      exact (rightInverseNorm_le hg).trans hgc
+  · obtain ⟨g, hg, he⟩ := exists_rightInverse_norm_eq hf
+    rw [le_inv_comm₀ hc (rightInverseNorm_pos hf)] at h
+    exact ⟨g, hg, he.trans_le h⟩
   · push Not at hf
-    rw [rightInverseNorm_eq_zero_of_forall_ne hf, inv_zero]
-    exact iff_of_false hc.not_ge fun ⟨g, hg, _⟩ ↦ hf g hg
-
-/-- **The reciprocal of the least norm of a right inverse is stable.** For finite-dimensional
-spaces over a proper field, adding `h` to `f` lowers `(rightInverseNorm f)⁻¹` by at most
-`‖h‖`. -/
-theorem inv_rightInverseNorm_sub_norm_le (f h : E →L[𝕜] F) :
-    (rightInverseNorm f)⁻¹ - ‖h‖ ≤ (rightInverseNorm (f + h))⁻¹ := by
-  rcases subsingleton_or_nontrivial F with hF | hF
-  · rw [rightInverseNorm_eq_zero_of_subsingleton, rightInverseNorm_eq_zero_of_subsingleton,
-      inv_zero, sub_nonpos]
-    exact norm_nonneg h
-  have := FiniteDimensional.completeSpace 𝕜 F
-  set c := (rightInverseNorm f)⁻¹
-  rcases le_or_gt c ‖h‖ with hch | hch
-  · exact (sub_nonpos.2 hch).trans (inv_nonneg.2 (rightInverseNorm_nonneg _))
-  have hc : 0 < c := (norm_nonneg h).trans_lt hch
-  obtain ⟨g, hg, hgc⟩ := (le_inv_rightInverseNorm_iff hc).1 le_rfl
-  -- `g` is an approximate right inverse of `f + h`.
-  have hd : (f + h) ∘L g - ContinuousLinearMap.id 𝕜 F = h ∘L g := by
-    rw [add_comp, hg, add_sub_cancel_left]
-  have hhg : ‖h‖ * ‖g‖ < 1 := by
-    calc ‖h‖ * ‖g‖ ≤ ‖h‖ * c⁻¹ := by gcongr
-      _ < c * c⁻¹ := by gcongr
-      _ = 1 := mul_inv_cancel₀ hc.ne'
-  have hd' : ‖(f + h) ∘L g - ContinuousLinearMap.id 𝕜 F‖ ≤ ‖h‖ * ‖g‖ := by
-    rw [hd]
-    exact opNorm_comp_le h g
-  obtain ⟨g', hg', hg'n⟩ :=
-    (f + h).exists_rightInverse_of_norm_comp_sub_id_lt g (hd'.trans_lt hhg)
-  refine (le_inv_rightInverseNorm_iff (sub_pos.2 hch)).2 ⟨g', hg', hg'n.trans ?_⟩
-  have h1 : 0 < 1 - ‖h‖ * ‖g‖ := sub_pos.2 hhg
-  calc ‖g‖ * (1 - ‖(f + h) ∘L g - ContinuousLinearMap.id 𝕜 F‖)⁻¹
-      ≤ ‖g‖ * (1 - ‖h‖ * ‖g‖)⁻¹ := by gcongr
-    _ ≤ (c - ‖h‖)⁻¹ := by
-      rw [← div_eq_mul_inv, div_le_iff₀ h1, inv_mul_eq_div, le_div_iff₀ (sub_pos.2 hch)]
-      have : ‖g‖ * c ≤ 1 := by
-        calc ‖g‖ * c ≤ c⁻¹ * c := by gcongr
-          _ = 1 := inv_mul_cancel₀ hc.ne'
-      nlinarith [norm_nonneg h, norm_nonneg g]
-
-/-- `(rightInverseNorm ·)⁻¹` is `1`-Lipschitz, for finite-dimensional spaces over a proper
-field. -/
-theorem abs_inv_rightInverseNorm_add_sub_le (f h : E →L[𝕜] F) :
-    |(rightInverseNorm (f + h))⁻¹ - (rightInverseNorm f)⁻¹| ≤ ‖h‖ := by
-  have h₁ := inv_rightInverseNorm_sub_norm_le f h
-  have h₂ := inv_rightInverseNorm_sub_norm_le (f + h) (-h)
-  rw [add_neg_cancel_right, norm_neg] at h₂
-  rw [abs_le]
-  constructor <;> linarith
+    rw [rightInverseNorm_eq_zero_of_forall_ne hf, inv_zero] at h
+    exact absurd h hc.not_ge
 
 end FiniteDimensional
 
