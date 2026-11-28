@@ -9,8 +9,8 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smoot
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex.Degree
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.Derivative
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Topology.Algebra.Module.Determinant
 
 /-!
@@ -31,10 +31,6 @@ space; here the model is any boundaryless `I` on a finite-dimensional normed spa
 
 ## Main results
 
-* `TauCeti.hasFDerivAt_comp_extChartAt_symm_sectionLinearization`: at a zero, the fibre
-  coordinate of a section read in the extended chart of a boundaryless model has derivative the
-  linearization read in the trivialization.
-
 In the namespace `TauCeti.VectorBundleOrientation`:
 
 * `sectionIndex_toHomologicalOrientation_eq_one_of_boundaryless`,
@@ -49,12 +45,13 @@ In the namespace `TauCeti.VectorBundleOrientation`:
 The proofs follow those of Tau Ceti's `sectionIndex_toHomologicalOrientation_eq_one`,
 `sectionIndex_toHomologicalOrientation_eq_neg_one`, `sectionIndex_toHomologicalOrientation_eq_ite`
 and `evalFundamentalClass_eulerClass_eq_sum_sign` (namespace `TauCeti.VectorBundleOrientation`,
-in `TauCeti/Geometry/Manifold/VectorBundle/Section/EulerNumber.lean`), and
-`TauCeti.hasFDerivAt_comp_extChartAt_symm_sectionLinearization` follows Tau Ceti's
-`TauCeti.hasFDerivAt_comp_chartAt_symm_sectionLinearization`. The section is read in the chart
-`φ` given by the chart of `M` at `z`, then `I`, then the linear equivalence `Λ : E ≃ F` that is
-the linearization followed by the preferred trivialization at `z`; there its derivative at `φ z`
-is the identity. The local orientation of `M` at `z` is read in `φ` by the library's
+in `TauCeti/Geometry/Manifold/VectorBundle/Section/EulerNumber.lean`). The section is read in the
+chart `φ` given by the chart of `M` at `z`, then `I`, then the linear equivalence `Λ : E ≃ F` that
+is the linearization followed by the preferred trivialization at `z`; there its derivative at
+`φ z` is the identity
+(`Bundle.Trivialization.hasFDerivAt_comp_extChartAt_transHomeomorph_symm_sectionLinearization_id`,
+in the library's `Section/Linearization.lean`). The local orientation of `M` at `z` is read
+in `φ` by the library's
 `TauCeti.Manifold.Orientation.localHomologyMap_sub_toHomologicalOrientation_transHomeomorph`,
 which allows any boundaryless model, and the index by
 `TauCeti.VectorBundleOrientation.sectionIndex_eq_sign_det_of_hasFDerivAt_of_eventually`.
@@ -72,31 +69,6 @@ open Bundle CategoryTheory Module Set Topology
 open scoped Manifold
 
 namespace TauCeti
-
-section Derivative
-
-variable {𝕜 EM HM M B F : Type*} {E : B → Type*} [NontriviallyNormedField 𝕜]
-  [NormedAddCommGroup EM] [NormedSpace 𝕜 EM] [TopologicalSpace HM]
-  {I : ModelWithCorners 𝕜 EM HM} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace HM M]
-  [NormedAddCommGroup F] [NormedSpace 𝕜 F] [TopologicalSpace B]
-  [∀ a, TopologicalSpace (E a)] [TopologicalSpace (TotalSpace F E)]
-  [∀ a, AddCommGroup (E a)] [∀ a, Module 𝕜 (E a)] [FiberBundle F E] [VectorBundle 𝕜 F E]
-  {e : Trivialization F (π F E)} [MemTrivializationAtlas e]
-
-/-- On a manifold with a boundaryless model `I`, the fibre coordinates of a section along `b` at a
-zero `x`, read in the extended chart of `I` at `x`, have Fréchet derivative the linearization of
-the section read in the trivialization. -/
-theorem hasFDerivAt_comp_extChartAt_symm_sectionLinearization {b : M → B} {s : ∀ y, E (b y)}
-    {x : M} (hb : ContinuousAt b x) (he : b x ∈ e.baseSet)
-    (hs : MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (e ⟨b y, s y⟩).2) x) (hzero : s x = 0) :
-    HasFDerivAt ((fun y ↦ (e ⟨b y, s y⟩).2) ∘ (extChartAt I x).symm)
-      ((e.continuousLinearMapAt 𝕜 (b x)).comp (sectionLinearization (F := F) I b s x))
-      (extChartAt I x x) := by
-  have h := hs.differentiableAt_comp_extChartAt_symm.hasFDerivAt
-  rwa [← mvfderiv_eq_fderiv_comp_extChartAt_symm,
-    ← continuousLinearMapAt_comp_sectionLinearization hb he hs hzero] at h
-
-end Derivative
 
 namespace VectorBundleOrientation
 
@@ -146,29 +118,10 @@ theorem sectionIndex_toHomologicalOrientation_eq_one_of_boundaryless {z : M} (hz
     hE oM hF Λ z
   rw [hmap] at hφ
   -- In `φ` and `e`, the section has derivative the identity at `φ z`.
-  have hA : HasFDerivAt (fun y ↦ (e (TotalSpace.mk' F (φ.symm y) (s (φ.symm y)))).2)
-      (ContinuousLinearMap.id ℝ F) (φ z) := by
-    -- The linearization read in `e` is `Λ`.
-    have hL (v : TangentSpace I z) :
-        e.continuousLinearMapAt ℝ z (sectionLinearization (F := F) I id s z v) = Λ v := by
+  have hA := e.hasFDerivAt_comp_extChartAt_transHomeomorph_symm_sectionLinearization_id hze hz hg Λ
+    fun v ↦ by
       rw [← hD, ← e.coe_continuousLinearEquivAt_eq hze, ContinuousLinearEquiv.coe_coe]
-      exact (D.trans_apply _ v).symm
-    have h1 : Λ.symm (φ z) = extChartAt I z z := by simp [φ]
-    have h := (hasFDerivAt_comp_extChartAt_symm_sectionLinearization (I := I) (b := id)
-      continuousAt_id hze hg hz).congr_fderiv (g' := (Λ : E →L[ℝ] F))
-      (ContinuousLinearMap.ext hL)
-    rw [← h1] at h
-    have hfun : (fun y ↦ (e (TotalSpace.mk' F (φ.symm y) (s (φ.symm y)))).2) =
-        ((fun y ↦ (e ⟨id y, s y⟩).2) ∘ (extChartAt I z).symm) ∘ Λ.symm := by
-      funext y
-      have hy : φ.symm y = (extChartAt I z).symm (Λ.symm y) := by
-        simp [φ, OpenPartialHomeomorph.transHomeomorph_symm_apply]
-      -- The point is the base of a dependent pair, so `hy` is used by `rw`; what is left unfolds
-      -- `Function.comp` and `id`.
-      rw [hy]
-      rfl
-    rw [hfun, ← ContinuousLinearEquiv.coe_comp_coe_symm Λ]
-    exact h.comp (φ z) Λ.symm.hasFDerivAt
+      exact D.trans_apply _ v
   rw [sectionIndex_eq_sign_det_of_hasFDerivAt_of_eventually o hF _ hs e φ hz hze hzφ
     (o.eventually_mapOrientation_eq (by simp [hF]) e hze) hφ hA
     (by simp [ContinuousLinearMap.det_id]), ContinuousLinearMap.det_id, sign_one, SignType.coe_one]
