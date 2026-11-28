@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Tactic.LinearCombination
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.FDeriv.Comp
 
@@ -146,7 +147,7 @@ theorem _root_.EuclideanSpace.norm_conjWirtingerDeriv_apply_le (hf : Differentia
   have h := (EuclideanSpace.proj (𝕜 := ℂ) i).conjWirtingerDeriv_comp_left hf
   simp only [PiLp.proj_apply] at h
   rw [h]
-  exact EuclideanSpace.norm_proj_comp_le _ i
+  exact PiLp.norm_proj_comp_le _ i
 
 /-- At a point where a map into `EuclideanSpace ℂ ι` is real differentiable, the Wirtinger
 derivative of each of its coordinates has norm at most that of the map. -/
@@ -155,7 +156,7 @@ theorem _root_.EuclideanSpace.norm_wirtingerDeriv_apply_le (hf : DifferentiableA
   have h := (EuclideanSpace.proj (𝕜 := ℂ) i).wirtingerDeriv_comp_left hf
   simp only [PiLp.proj_apply] at h
   rw [h]
-  exact EuclideanSpace.norm_proj_comp_le _ i
+  exact PiLp.norm_proj_comp_le _ i
 
 end Euclidean
 
