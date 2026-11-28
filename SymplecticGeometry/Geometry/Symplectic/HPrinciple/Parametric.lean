@@ -226,6 +226,20 @@ private theorem exists_homotopyEquiv_symplecticFormsInClass_of_smoothIsotopy
     ext σ
     simp⟩
 
+/-- The same homotopy equivalence when the smooth two-forms carry the frame topology of the
+preferred trivializations, `ContMDiffSection.trivializationAtFrameTopology`. -/
+private theorem exists_homotopyEquiv_symplecticFormsInClass_of_smoothIsotopy_trivializationAt
+    (hM : ∀ x : M, ¬ IsCompact (connectedComponent x))
+    {α : SmoothTwoForm I M} (hα : α ∈ closedForms I M 2) {j : C^∞⟮I, M; I, M⟯}
+    (h : SmoothIsotopy (ContMDiffMap.id) j) (hj : IsCompact (closure (Set.range j))) :
+    letI := ContMDiffSection.trivializationAtFrameTopology I (E [⋀^Fin 2]→L[ℝ] ℝ)
+      (fun y : M ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial M ℝ y) ((⊤ : ℕ∞) : WithTop ℕ∞)
+    ∃ φ : symplecticFormsInClass α ≃ₕ nondegenerateForms I M,
+      ⇑φ.toFun = Set.inclusion (symplecticFormsInClass_subset_nondegenerateForms α) := by
+  rw [ContMDiffSection.trivializationAtFrameTopology_def]
+  exact exists_homotopyEquiv_symplecticFormsInClass_of_smoothIsotopy _ _ _ hM
+    (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) hα h hj
+
 /-- **The homotopy equivalence of the spaces of forms.** Let `M` be a Hausdorff, σ-compact
 manifold without boundary, modelled on a finite-dimensional space, none of whose connected
 components is compact, and give the smooth two-forms on its tangent bundle the
@@ -267,12 +281,9 @@ theorem exists_homotopyEquiv_symplecticFormsInClass
     have hc (x : c.opens) : ¬ IsCompact (connectedComponent x) := fun hx ↦
       hM x <| c.isClopen_opens.connectedComponentIn_eq x.property ▸
         connectedComponentIn_eq_image x.property ▸ hx.image continuous_subtypeVal
-    have := exists_homotopyEquiv_symplecticFormsInClass_of_smoothIsotopy _ _
-      (fun x ↦ (trivializationAt _ _ x).coe_baseSetOpens.subset) hc
-      (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
+    exact exists_homotopyEquiv_symplecticFormsInClass_of_smoothIsotopy_trivializationAt hc
       (SmoothForm.mpullback_mem_closedForms (Subtype.val : c.opens → M) contMDiff_subtypeVal hα)
       h hj
-    rwa [← ContMDiffSection.trivializationAtFrameTopology_def] at this
   choose φ hφ using key
   refine ⟨(symplecticFormsInClassHomeomorphPi e U hU hcover α).toHomotopyEquiv.trans
     ((ContinuousMap.HomotopyEquiv.piCongrRight φ).trans

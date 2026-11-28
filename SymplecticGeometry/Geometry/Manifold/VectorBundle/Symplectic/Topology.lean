@@ -506,14 +506,15 @@ theorem continuous_tangentEquiv_symm {τ : N → TauCeti.SmoothTwoForm I M}
   let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e' W' hW'
   obtain ⟨Ω, hΩ⟩ := isSmoothFamily_def.mp hτ
   -- `τ t` is the pull-back of `Ω` along the slice at `t` of the identity of `N × M`, and the
-  -- two-forms on `N × M` carry the frame topology of the trivializations at their points.
-  let eN (q : N × M) := trivializationAt ((EN × EB) [⋀^Fin 2]→L[ℝ] ℝ)
-    (fun y : N × M ↦ TangentSpace (J.prod I) y [⋀^Fin 2]→L[ℝ] Trivial (N × M) ℝ y) q
-  let WN (q : N × M) : Opens (N × M) := (eN q).baseSetOpens
-  have hWN (q : N × M) : (WN q : Set (N × M)) ⊆ (eN q).baseSet := (eN q).coe_baseSetOpens.subset
-  let _ := ContMDiffSection.frameTopology (I := J.prod I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) eN WN hWN
-  have h := continuous_tangentEquiv_symm_mpullback_prod eN WN hWN e' W' hW'
-    ContMDiffMap.id (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
+  -- two-forms on `N × M` carry the frame topology of the preferred trivializations.
+  let _ := ContMDiffSection.trivializationAtFrameTopology (J.prod I) ((EN × EB) [⋀^Fin 2]→L[ℝ] ℝ)
+    (fun y : N × M ↦ TangentSpace (J.prod I) y [⋀^Fin 2]→L[ℝ] Trivial (N × M) ℝ y)
+    ((⊤ : ℕ∞) : WithTop ℕ∞)
+  have h := continuous_tangentEquiv_symm_mpullback_prod _ _
+    (fun q ↦ (trivializationAt _ _ q).coe_baseSetOpens.subset) e' W' hW'
+    (ContMDiffMap.id (I := J.prod I) (M := N × M))
+    (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
+  rw [← ContMDiffSection.trivializationAtFrameTopology_def] at h
   refine (h.comp (continuous_const.prodMk continuous_id :
     Continuous fun t : N ↦ (tangentEquiv.symm Ω, t))).congr fun t ↦ ?_
   simp only [Function.comp_apply, LinearEquiv.apply_symm_apply, ← hΩ t]
