@@ -186,9 +186,7 @@ private theorem struweShape_four_zero_le (hδ : 0 < δ) {r : ℝ} (hr : 4 * δ �
 private theorem deriv_struweShape_four_zero_le (hδ : 0 < δ) {r : ℝ} (hr : 2 * δ ≤ r) :
     deriv (struweShape δ 4 0) r ≤ 3 / 2 := by
   rw [deriv_struweShape hδ (by norm_num) 0 (by linarith)]
-  have hs := two_div_three_le_sqrt_log_div hδ hr
-  calc 1 / √(log (r / δ)) ≤ 1 / (2 / 3) := one_div_le_one_div_of_le (by norm_num) hs
-    _ = 3 / 2 := by norm_num
+  exact one_div_sqrt_log_div_le_three_div_two hδ hr
 
 /-- For `δ > 0`, Struwe's shape based at `4 δ` exceeds the line `2 r - 8 δ` by at least `δ / 4`
 on `[δ, 7 δ / 2]`: the difference is concave, and at least `δ / 4` at both ends. -/
@@ -486,10 +484,7 @@ theorem isConvexShapeAt_bridgeLeaf_sqrtAddLeaf {L ℓ t r : ℝ}
         2 * r * √(log (r / δ)) ^ 3 + 2 * δ < struweLineShape δ r + t := fun hr₉ ↦ by
       rcases le_total r (2 * δ) with h2 | h2
       · -- Up to `2 δ`, `√(log (r / δ)) ≤ 1` and the leaf is at least `δ / 8 + ℓ ≥ 7 δ`.
-        have hs : √(log (r / δ)) ≤ 1 := by
-          refine sqrt_le_one.2 ((log_le_sub_one_of_pos (div_pos hr₀ hδ)).trans ?_)
-          rw [sub_le_iff_le_add, div_le_iff₀ hδ]
-          linarith
+        have hs : √(log (r / δ)) ≤ 1 := sqrt_log_div_le_one hδ hr₀ h2
         have h3 : √(log (r / δ)) ^ 3 ≤ 1 := pow_le_one₀ hs₀ hs
         have e₁ : r * √(log (r / δ)) ≤ r := mul_le_of_le_one_right hr₀.le hs
         have e₂ : 2 * r * √(log (r / δ)) ^ 3 ≤ 2 * r :=
