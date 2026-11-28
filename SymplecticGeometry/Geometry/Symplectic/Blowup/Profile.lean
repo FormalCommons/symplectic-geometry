@@ -726,7 +726,7 @@ theorem mpullback_blowdownDiffeomorph_symm_blowupForm_add_potentialForm_sub {l :
     SmoothForm.mpullback_mpullback, SmoothForm.mpullback_mpullback,
     SmoothForm.mpullback_congr _ contMDiff_subtypeVal
       blowdown_comp_subtypeVal_comp_blowdownPuncturedDiffeomorph_symm,
-    ω₀E_def, ← radialPotentialForm_id contDiffOn_id,
+    ω₀E_def, ← radialPotentialForm_id,
     radialPotentialForm_congr ((contDiffOn_add_mul_log l).add hg.contDiffOn)
       (contDiffOn_id.add
         ((contDiffOn_sq_mul_log l).add hg.contDiffOn))
