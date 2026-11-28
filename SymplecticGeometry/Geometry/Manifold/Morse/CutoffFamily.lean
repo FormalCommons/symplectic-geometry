@@ -183,7 +183,7 @@ theorem IsGradientLike.exists_family_eventuallyEq_one_sub_smul_add_smul [T2Space
   · -- `K` lies in the image of `B(0, r₀)`, and off `K` the function `F t` is `f`.
     refine hX.of_eqOn_compl_of_mul_le_fderiv_comp_symm he hr₀ (half_pos hc) hKc
       (image_mono (hβs.trans (ball_subset_ball (min_le_right _ _)))) (fun x hx ↦ ?_)
-      fun z hz ↦ (hchart t z hz).2
+      (fun _ _ ↦ rfl) fun z hz ↦ (hchart t z hz).2
     simp [hW0 x hx]
 
 end TauCeti

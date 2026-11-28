@@ -26,7 +26,10 @@ For any two-form, the zero field is a Hamiltonian vector field of every locally 
 Tau Ceti's `TauCeti.SmoothTwoForm.isHamiltonianVectorField_zero_iff`, by which the zero field is a
 Hamiltonian vector field of `f` exactly when `df` vanishes everywhere, and from Tau Ceti's
 `IsLocallyConstant.mvfderiv_eq_zero`, by which it does for a locally constant `f`; for constant
-functions it is Tau Ceti's `TauCeti.SmoothTwoForm.isHamiltonianVectorField_const`.
+functions it is Tau Ceti's `TauCeti.SmoothTwoForm.isHamiltonianVectorField_const`. The
+Hamiltonian vector field `X_f` vanishes off the topological support of `f`
+(`TauCeti.SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport`), as Tau Ceti's
+`TauCeti.SymplecticForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport` says on a vector space.
 
 Adding to `σ` a two-form that pairs a Hamiltonian vector field with every tangent vector to zero
 keeps it a Hamiltonian vector field of the same function
@@ -66,6 +69,11 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 theorem isHamiltonianVectorField_zero_of_isLocallyConstant (hf : IsLocallyConstant f) :
     σ.IsHamiltonianVectorField f 0 :=
   isHamiltonianVectorField_zero_iff.2 hf.mvfderiv_eq_zero
+
+/-- The Hamiltonian vector field vanishes off the topological support of the Hamiltonian. -/
+theorem hamiltonianVectorField_eq_zero_of_notMem_tsupport {x : M} (hx : x ∉ tsupport f) :
+    σ.hamiltonianVectorField f x = 0 :=
+  hamiltonianVectorField_eq_zero_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.1 hx)
 
 /-- If `X` is a Hamiltonian vector field of `f` for `σ` and the two-form `τ` pairs `X` with every
 tangent vector to zero, then `X` is a Hamiltonian vector field of `f` for `σ + τ`. -/
