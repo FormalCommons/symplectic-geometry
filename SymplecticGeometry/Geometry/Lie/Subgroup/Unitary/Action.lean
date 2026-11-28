@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Lie.Subgroup.Unitary.LieAlgebra
 public import TauCeti.Geometry.Lie.FundamentalVectorField
 import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The linear action of the matrix unitary Lie group
@@ -21,13 +20,15 @@ the skew-Hermitian matrix `X = matrixUnitaryLieAlgebraEquiv ξ`.
 
 The smoothness of the action is proved as Tau Ceti proves `Matrix.instContMDiffSMulMulVec` for
 the matrices with the `L²` operator norm: `(A, v) ↦ A *ᵥ v` is a real bilinear map of
-finite-dimensional spaces, here composed with the inclusion of the group. The computation of
-the fundamental vector fields adapts Tau Ceti's `fundamentalLinearMap_symplecticGroup`, for the
-symplectic group acting on its model space: the orbit map of `y` is the inclusion into the
-matrices followed by the continuous linear map `A ↦ A *ᵥ y`, whose differential is itself.
-The proof of `fundamentalVectorField_eq_mfderiv_mulVec` is adapted from Tau Ceti's
+finite-dimensional spaces, here composed with the inclusion of the group. The fundamental
+vector fields are computed for any action through a map `f` into the matrices that is
+differentiable at `1`: the orbit map of `w` is `f` followed by the continuous linear map
+`A ↦ A *ᵥ w`, whose differential is itself. The proof of
+`fundamentalVectorField_eq_mfderiv_mulVec` is adapted from Tau Ceti's
 `TauCeti.fundamentalVectorField_eq_mfderiv_apply`, for an action through continuous linear maps,
-with `A ↦ A *ᵥ w` in place of evaluation at a vector.
+with `A ↦ A *ᵥ w` in place of evaluation at a vector. The unitary action is the case where `f`
+is the inclusion of the group into the matrices, whose differential at `1` is
+`matrixUnitaryLieAlgebraEquiv`.
 
 ## Main results
 
@@ -35,8 +36,8 @@ with `A ↦ A *ᵥ w` in place of evaluation at a vector.
 * `TauCeti.Lie.fundamentalVectorField_eq_mfderiv_mulVec`: for an action through any map
   `f : G → Matrix n n 𝕜` differentiable at `1`, `g • v = f g *ᵥ v`, the fundamental vector field
   of `ξ` at `w` is `df₁(ξ) *ᵥ w`.
-* `TauCeti.Lie.fundamentalVectorField_unitarySubgroup`: its fundamental vector field of `ξ` at
-  `y` is `matrixUnitaryLieAlgebraEquiv ξ *ᵥ y`.
+* `TauCeti.Lie.fundamentalVectorField_unitarySubgroup`: for the action of the unitary group,
+  the fundamental vector field of `ξ` at `y` is `matrixUnitaryLieAlgebraEquiv ξ *ᵥ y`.
 
 ## References
 
@@ -95,19 +96,10 @@ theorem fundamentalVectorField_unitarySubgroup
     (ξ : GroupLieAlgebra 𝓘(ℝ, 𝔨[n]) (unitarySubgroup (GL n ℂ))) (y : n → ℂ) :
     fundamentalVectorField 𝓘(ℝ, n → ℂ) ξ y =
       (matrixUnitaryLieAlgebraEquiv ξ : Matrix n n ℂ) *ᵥ y := by
-  -- The orbit map of `y` is the inclusion into the matrices followed by `A ↦ A *ᵥ y`.
-  let L : Matrix n n ℂ →L[ℝ] n → ℂ :=
-    LinearMap.toContinuousLinearMap ((Matrix.mulVecBilin ℝ ℝ).flip y)
-  have h := L.mvfderiv_comp_apply
-    ((contMDiff_unitarySubgroup_coe_matrix (n := n) (𝕜 := ℂ) 1).mdifferentiableAt (by simp)) ξ
-  rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply] at h
-  rw [fundamentalVectorField_apply, coe_matrixUnitaryLieAlgebraEquiv_apply]
-  have hL : (fun g : unitarySubgroup (GL n ℂ) ↦ g • y) =
-      fun k : unitarySubgroup (GL n ℂ) ↦ L ((k : GL n ℂ) : Matrix n n ℂ) := by
-    ext1 k
-    simp [L, Subgroup.smul_def, Units.smul_def]
-  rw [hL]
-  exact h
+  rw [fundamentalVectorField_eq_mfderiv_mulVec
+      (fun g v ↦ by simp [Subgroup.smul_def, Units.smul_def])
+      ((contMDiff_unitarySubgroup_coe_matrix (n := n) (𝕜 := ℂ) 1).mdifferentiableAt (by simp)),
+    coe_matrixUnitaryLieAlgebraEquiv_apply]
 
 end TauCeti.Lie
 
