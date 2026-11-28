@@ -260,7 +260,7 @@ open scoped Real
 namespace ContMDiffMap
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
 /-- **The pulled-back angular form is the real logarithmic derivative.** For a smooth map
 `u : M → Circle`, the pull-back `u^* dθ` of the angular form of the circle is
