@@ -83,6 +83,7 @@ noncomputable def radialFunction {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) :
 
 /-- The radial function of `g` takes the value `g ‖ẑ‖²` at `z`, for `ẑ` the image of `z` in
 `EuclideanSpace ℝ (ι ⊕ ι)`. -/
+@[simp]
 theorem radialFunction_apply {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) (z : ι → ℂ) :
     radialFunction hg z = g (‖complexToRealEuclidean ι z‖ ^ 2) :=
   (rfl)

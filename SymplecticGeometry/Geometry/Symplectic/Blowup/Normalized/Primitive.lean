@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Profile
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+import SymplecticGeometry.Analysis.Calculus.BumpFunction.Basic
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
@@ -78,9 +79,8 @@ private theorem deriv_logPotential_of_lt {s : ℝ} (hs : ρ.rOut < s) :
     deriv (logPotential l ρ) s = l ^ 2 / s := by
   have hs0 : 0 < s := ρ.rOut_pos.trans hs
   have he : logPotential l ρ =ᶠ[nhds s] fun x ↦ l ^ 2 * Real.log x := by
-    filter_upwards [notMem_tsupport_iff_eventuallyEq.1 (by
-      rw [ρ.tsupport_eq, Metric.mem_closedBall, Real.dist_0_eq_abs, not_le]
-      exact hs.trans_le (le_abs_self _))] with x hx
+    filter_upwards [ρ.eventuallyEq_zero_of_rOut_lt_dist <| by
+      rw [Real.dist_0_eq_abs]; exact hs.trans_le (le_abs_self _)] with x hx
     simp [logPotential, hx]
   rw [he.deriv_eq, deriv_const_mul _ (Real.differentiableAt_log hs0.ne'), Real.deriv_log,
     div_eq_mul_inv]
@@ -145,9 +145,8 @@ private theorem blowupForm_sub_logForm_apply_eq {l c : ℝ} {ρ : ContDiffBump (
     simp only [coe_blowdownPuncturedDiffeomorph_apply, ← norm_sq_complexToRealEuclidean]
     exact hρ.trans_lt (pow_lt_pow_left₀ hy' hc.le two_ne_zero)
   rw [hθ, map_zero, map_zero, radialPotentialForm_apply_eq_zero _ (c := 0) <| by
-    filter_upwards [notMem_tsupport_iff_eventuallyEq.1 (by
-      rw [ρ.tsupport_eq, Metric.mem_closedBall, Real.dist_0_eq_abs, not_le]
-      exact hx.trans_le (le_abs_self _))] with s hs
+    filter_upwards [ρ.eventuallyEq_zero_of_rOut_lt_dist <| by
+      rw [Real.dist_0_eq_abs]; exact hx.trans_le (le_abs_self _)] with s hs
     simp [hs]]
   rw [Submodule.coe_zero, Pi.zero_apply]
 
@@ -196,9 +195,7 @@ private theorem exists_isSmoothFamily_mextDeriv_eq_profileForm_sub_logForm {l : 
   · -- The potential `g_t(|z|²)`, for `g_t = k + q_t`.
     have hg := hk.add (contDiff_profileCorrection (hb t))
     have hG : radialFunction hg = radialFunction hk + correctionPotential n l (ε t) :=
-      ContMDiffMap.ext fun z ↦ by
-        rw [ContMDiffMap.coe_add, Pi.add_apply, correctionPotential_apply n (hb t),
-          radialFunction_apply, radialFunction_apply]
+      ContMDiffMap.ext fun z ↦ by simp [correctionPotential_apply n (hb t)]
     have hd : J.covectorComplexStructure (mextDerivₗ 𝓘(ℝ, Fin (n + 1) → ℂ) 0
         (SmoothForm.ofFunction (radialFunction hg))) = SmoothForm.funSMulₗ (a t) ds :=
       covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt
