@@ -495,7 +495,7 @@ theorem HasHamiltonianDiscHolonomy.isHamiltonian_holonomyDiffeotopy {σ : Smooth
     (hD.holonomyDiffeotopy hA.contMDiff_proj hfp (hA.contMDiffOn_trivAt b)
       (hA.contMDiffOn_trivAt_symm b) hΔ hx).IsHamiltonian σ := by
   -- `F` is compact, being homeomorphic to the fibre of the proper map `proj` over `x`.
-  have := (A.trivAt b).compactSpace_of_isProperMap hx hfp
+  have := A.compactSpace_of_isProperMap x hfp
   refine Diffeotopy.isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup
     (σ := ⟨σ, hσ.mem_closedForms⟩) fun s ↦ ?_
   -- Each slice is the holonomy of the loop `t ↦ Δ (s, t)`, which bounds a smooth disc.
@@ -531,7 +531,7 @@ theorem hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature [PreconnectedSpace
     (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hS : hD.IsSymplectic A σ)
     (hH : hD.HasHamiltonianCurvature A σ) : hD.HasHamiltonianDiscHolonomy A σ := by
   refine (hasHamiltonianDiscHolonomy_iff hfp hA).2 fun γ hγ b hb ↦ ?_
-  have := (A.trivAt b).compactSpace_of_isProperMap hb hfp
+  have := A.compactSpace_of_isProperMap b hfp
   obtain ⟨τ, hτ, hτv, hτD⟩ := hS.exists_restrictsTo_isVerticallyClosed hA hG hσ
   obtain ⟨Δ, hΔ⟩ := hγ.exists_isSmoothDisc
   have hΦ := hS.timeSlice_holonomyDiffeotopy_mem_diffeomorphStabilizer hfp hA hΔ hb
@@ -644,7 +644,7 @@ theorem HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero
     pathIntegral (RoughForm.interior (hD.curvatureIn IF (A.trivAt b) b V₁ V₂) σ.val) c 0 1 =
       0 := by
   have hb : b ∈ (A.trivAt b).baseSet := A.mem_baseSet_trivAt b
-  have := (A.trivAt b).compactSpace_of_isProperMap hb hfp
+  have := A.compactSpace_of_isProperMap b hfp
   obtain ⟨τ, hτ, hτv, hτD⟩ := hS.exists_restrictsTo_isVerticallyClosed hA hG hσ
   -- The slice `s₀ = 1/2` of the small discs, where the profile and its derivative are positive.
   obtain ⟨s₀, hs₀⟩ : ∃ s : unitInterval, (s : ℝ) = 1 / 2 :=
