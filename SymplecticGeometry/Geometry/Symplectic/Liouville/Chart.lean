@@ -29,10 +29,10 @@ says `Ỹ z - X̃ z = J z (D(H ∘ e.symm)_z)`, with `J = TauCeti.SmoothTwoForm.
 around `e p`, `J` is bounded, and so is its inverse
 (`TauCeti.SmoothTwoForm.IsNondegenerate.exists_ball_norm_inverseFlatInChart_le`), and both fields
 satisfy the gradient-like inequality of the model space
-(`TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`). That inequality gives
-`c ‖X̃ z‖ ≤ ‖Df̃_z‖` and `c ‖Ỹ z‖ ≤ ‖Df̃_z‖`
-(`ContinuousLinearMap.mul_norm_le_opNorm_of_mul_le_apply`), and the bound on the inverse of `J`
-turns this into `‖D(H ∘ e.symm)_z‖ ≤ K ‖Df̃_z‖`.
+(`TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂`). The two inequalities give
+`‖Ỹ z - X̃ z‖ ≤ 2 / c * ‖Df̃_z‖`
+(`ContinuousLinearMap.norm_sub_le_div_mul_opNorm_of_mul_le_apply`), and the bound on the inverse
+of `J` turns this into `‖D(H ∘ e.symm)_z‖ ≤ K ‖Df̃_z‖`.
 
 These are the estimates that the cut-off step in the proof of Lemma 12.9 of
 [CieliebakEliashberg2012] needs, in any chart; in a Morse or birth–death chart the radial
@@ -100,8 +100,7 @@ theorem exists_ball_mvfderiv_sub_eq_inverseFlatInChart {σ : SmoothTwoForm 𝓘(
         DifferentiableAt ℝ (H ∘ e.symm) z ∧
         ‖fderiv ℝ (H ∘ e.symm) z‖ ≤ K * ‖fderiv ℝ (f ∘ e.symm) z‖ := by
   obtain ⟨V, hVU, hpV, H, hH, hHp, hdH⟩ := hXσ.exists_eval₂_sub_eq_mvfderiv_opens hσ hX hX' hX'σ hp
-  obtain ⟨r₁, hr₁, c₁, hc₁, -, h₁⟩ := hXf.exists_mul_le_fderiv_comp_symm he hpe
-  obtain ⟨r₂, hr₂, c₂, hc₂, -, h₂⟩ := hYf.exists_mul_le_fderiv_comp_symm he hpe
+  obtain ⟨r₁, hr₁, c, hc, -, h₁₂⟩ := hXf.exists_mul_le_fderiv_comp_symm₂ hYf he hpe
   have he₁ : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
     IsManifold.maximalAtlas_subset_of_le (by simp) he
   obtain ⟨r₃, hr₃, B, B', hr₃t, hB⟩ := hσn.exists_ball_norm_inverseFlatInChart_le he₁ hpe
@@ -109,23 +108,17 @@ theorem exists_ball_mvfderiv_sub_eq_inverseFlatInChart {σ : SmoothTwoForm 𝓘(
   have hV : e.symm ⁻¹' V ∈ 𝓝 (e p) :=
     (e.continuousAt_symm (e.map_source hpe)).preimage_mem_nhds
       (by rw [e.left_inv hpe]; exact V.isOpen.mem_nhds hpV)
-  obtain ⟨r₀, hr₀, hball⟩ := Metric.mem_nhds_iff.1 (Filter.inter_mem (Filter.inter_mem
-    (Filter.inter_mem (ball_mem_nhds _ hr₁) (ball_mem_nhds _ hr₂)) (ball_mem_nhds _ hr₃)) hV)
-  set c := min c₁ c₂
-  have hc : 0 < c := lt_min hc₁ hc₂
+  obtain ⟨r₀, hr₀, hball⟩ := Metric.mem_nhds_iff.1 (Filter.inter_mem
+    (Filter.inter_mem (ball_mem_nhds _ hr₁) (ball_mem_nhds _ hr₃)) hV)
   refine ⟨r₀, hr₀, c, hc, B, 2 * max B' 0 / c, H, hH, hHp, fun z hz ↦ hr₃t (hball hz).1.2,
     ?_, fun z hz ↦ ?_⟩
   · rintro _ ⟨z, hz, rfl⟩
     exact hVU (hball hz).2
-  obtain ⟨⟨⟨hz₁, hz₂⟩, hz₃⟩, hzV⟩ := hball hz
+  obtain ⟨⟨hz₁, hz₃⟩, hzV⟩ := hball hz
   have hzt := hr₃t hz₃
   set x := e.symm z
   have hxU : x ∈ U := hVU hzV
-  -- Shrinking the constant keeps the inequalities, whose right sides are at least the left.
-  have hmono {c' : ℝ} (hc' : c ≤ c') {a b : ℝ} (hab : c' * a ≤ b) (ha : 0 ≤ a) : c * a ≤ b :=
-    (mul_le_mul_of_nonneg_right hc' ha).trans hab
-  have i₁ := hmono (min_le_left _ _) (h₁ z hz₁) (by positivity)
-  have i₂ := hmono (min_le_right _ _) (h₂ z hz₂) (by positivity)
+  obtain ⟨i₁, i₂⟩ := h₁₂ z hz₁
   -- The difference of the two fields, read in the chart, is the Hamiltonian field of `H`.
   have h₃ : mvfderiv 𝓘(ℝ, E) e x (Y x) - mvfderiv 𝓘(ℝ, E) e x (X x) =
       σ.inverseFlatInChart e z (fderiv ℝ (H ∘ e.symm) z) := by
@@ -137,20 +130,14 @@ theorem exists_ball_mvfderiv_sub_eq_inverseFlatInChart {σ : SmoothTwoForm 𝓘(
     (((hH.contMDiffAt (U.isOpen.mem_nhds hxU)).mdifferentiableAt (by simp)).comp z
       (mdifferentiableAt_symm_of_mem_maximalAtlas he₁ hzt)).differentiableAt
   refine ⟨i₁, i₂, h₃, (hB z hz₃).1, hHd, ?_⟩
-  -- `c ‖X̃‖ ≤ ‖Df̃‖` and `c ‖Ỹ‖ ≤ ‖Df̃‖`, and `J` is bounded below.
-  have n₁ := ContinuousLinearMap.mul_norm_le_opNorm_of_mul_le_apply i₁
-  have n₂ := ContinuousLinearMap.mul_norm_le_opNorm_of_mul_le_apply i₂
+  -- `‖Ỹ - X̃‖ ≤ 2 / c * ‖Df̃‖`, and `J` is bounded below.
   set ℓ := fderiv ℝ (H ∘ e.symm) z
   calc ‖ℓ‖ ≤ max B' 0 * ‖σ.inverseFlatInChart e z ℓ‖ :=
         ((hB z hz₃).2 ℓ).trans (by gcongr; exact le_max_left _ _)
-    _ ≤ max B' 0 * (‖mvfderiv 𝓘(ℝ, E) e x (Y x)‖ + ‖mvfderiv 𝓘(ℝ, E) e x (X x)‖) := by
+    _ ≤ max B' 0 * (2 / c * ‖fderiv ℝ (f ∘ e.symm) z‖) := by
         rw [← h₃]
         gcongr
-        exact norm_sub_le _ _
-    _ ≤ max B' 0 * (2 * ‖fderiv ℝ (f ∘ e.symm) z‖ / c) := by
-        gcongr
-        rw [le_div_iff₀ hc]
-        linarith
+        exact ContinuousLinearMap.norm_sub_le_div_mul_opNorm_of_mul_le_apply hc i₁ i₂
     _ = 2 * max B' 0 / c * ‖fderiv ℝ (f ∘ e.symm) z‖ := by ring
 
 end TauCeti.IsLiouvilleVectorField
