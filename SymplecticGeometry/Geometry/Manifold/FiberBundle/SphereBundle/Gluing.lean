@@ -200,15 +200,16 @@ variable {M : Type} [TopologicalSpace M] [T2Space M] {E : Type} [NormedAddCommGr
   [ChartedSpace HP' P'] {π : P → M} {π' : P' → M}
 
 /-- **Homotopic clutching maps give isomorphic bundles.** Let `π : P → M` and `π' : P' → M` be
-maps to a surface `M` with fibre `F`, and let `U` be open and `φ i`, for finitely many `i`,
-coordinate discs of `M` whose coordinates are `Cⁿ`, such that `U` and the images `D i` of the
-discs `‖z‖ < b` cover `M`, with the `D i` pairwise disjoint. Let `e₀`, `e₀'` be trivializations
-of `π`, `π'` over `U`, and `e i`, `e' i` trivializations over `D i`, all `Cⁿ` with `Cⁿ` inverses.
-Suppose that `h i : ℝ → M → K`, for a subgroup `K` of the diffeomorphisms of `F`, has `Cⁿ`
-uncurried maps `(t, x, v) ↦ h i t x v` and `(t, x, v) ↦ (h i t x)⁻¹ v` on `[0, 1] × A i × F`, for
-the image `A i` of the annulus `a < ‖z‖ < b`, and that on `U ∩ D i` it is a homotopy from the
-coordinate change of `e₀` and `e i` to that of `e₀'` and `e' i`. Then some `Cⁿ` diffeomorphism
-`Φ : P ≃ P'` lies over `M`: `π' ∘ Φ = π`. -/
+maps to a surface `M` with fibre `F`, let `U` be open, and let `φ i`, for finitely many `i`, be
+coordinate discs of `M` whose coordinates are `Cⁿ`. For radii `0 ≤ a < b ≤ 2`, suppose that
+`U` and the images `D i` of the discs `‖z‖ < b` cover `M`, with the `D i` pairwise disjoint.
+Let `e₀`, `e₀'` be trivializations of `π`, `π'` over `U`, and `e i`, `e' i` trivializations
+over `D i`, all `Cⁿ` with `Cⁿ` inverses. Suppose that `h i : ℝ → M → K`, for a subgroup `K` of
+the diffeomorphisms of `F`, has `Cⁿ` uncurried maps `(t, x, v) ↦ h i t x v` and
+`(t, x, v) ↦ (h i t x)⁻¹ v` on `[0, 1] × A i × F`, for the image `A i` of the annulus
+`a < ‖z‖ < b`, and that on `U ∩ D i` it is a homotopy from the coordinate change of `e₀` and
+`e i` to that of `e₀'` and `e' i`. Then some `Cⁿ` diffeomorphism `Φ : P ≃ P'` lies over `M`:
+`π' ∘ Φ = π`. -/
 theorem exists_diffeomorph_of_homotopic_clutching {ι : Type*} [Finite ι] {U : Set M}
     (hU : IsOpen U) (φ : ι → CoordinateDisc o)
     (hφ : ∀ i, ContMDiffOn I 𝓘(ℝ, ℂ) n (φ i).coord (range (φ i))) {a b : ℝ} (ha : 0 ≤ a)
