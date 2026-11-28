@@ -123,7 +123,7 @@ theorem HasSymplecticTangentImages.exists_contMDiff_pos_symplecticNormalForm_eq_
   -- ratio is smooth.
   obtain ⟨c, hcs, hcB⟩ :=
     SymplecticGeometry.Bundle.exists_contMDiff_bilinForm_eq_smul_of_finrank_eq_two (I := J₀)
-      (n := ⊤) h2 (fun q ↦ (ω₀ q).isAlt) hB (fun q ↦ (ω₀ q).separatingLeft)
+      (n := ∞) h2 (fun q ↦ (ω₀ q).isAlt) hB (fun q ↦ (ω₀ q).separatingLeft)
     (fun hu hv ↦ SmoothEmbedding.contMDiffAt_symplecticNormalForm (u := id) h₀ hn hP₀ hu hv)
     (fun {_ _ x₀} hu hv ↦ by
       have hu' := (hΦ _).comp x₀ hu

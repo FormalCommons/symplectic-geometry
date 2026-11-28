@@ -711,6 +711,7 @@ end Tangent
 end ContMDiffTwoForm
 
 omit [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)] in
+variable {n : WithTop ℕ∞} in
 /-- **The local-frame ratio of two forms of rank two.** On a bundle `V` of rank two, let `ω` and
 `ω'` be families of alternating bilinear forms on the fibres, with `ω` nondegenerate on every
 fibre, such that pairing two sections that are `C^n` at a point with `ω`, or with `ω'`, gives a
