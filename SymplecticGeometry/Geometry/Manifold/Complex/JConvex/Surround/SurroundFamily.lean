@@ -517,6 +517,7 @@ theorem exists_convexShapeFamily_surround {γ : ℝ} (hγ : 0 < γ) :
   obtain ⟨L, hL⟩ := eventually_isCutoffScale.exists
   have hL₀ : 0 < L := by linarith [hL.one_le]
   obtain ⟨C, hC, hF⟩ := exists_convexShapeFamily_struweShape_sqrt hγ
+  replace hF := hF C le_rfl
   -- The bounds on `δ`: `(6 C + 32 + 8 L) δ < 6 γ` and `(30 C + 60 + 16 L) δ < 1`.
   have hP : 0 < 6 * C + 32 + 8 * L := by linarith
   have hQ : 0 < 30 * C + 60 + 16 * L := by linarith
