@@ -27,8 +27,10 @@ right inverse of norm at most `c⁻¹`.
   inverse has `‖f‖⁻¹ ≤ rightInverseNorm f`.
 * `ContinuousLinearMap.exists_rightInverse_norm_eq`: in finite dimension, a map with a right
   inverse has one of norm `rightInverseNorm f`.
-* `ContinuousLinearMap.le_inv_rightInverseNorm_of_norm_le`: on a nontrivial target, a right inverse
-  of norm at most `c⁻¹`, with `c > 0`, gives `c ≤ (rightInverseNorm f)⁻¹`.
+* `ContinuousLinearMap.inv_norm_le_inv_rightInverseNorm`: a right inverse `g` of `f` has
+  `‖g‖⁻¹ ≤ (rightInverseNorm f)⁻¹`, and
+  `ContinuousLinearMap.le_inv_rightInverseNorm_of_norm_le`: on a nontrivial target, a right
+  inverse of norm at most `c⁻¹` gives `c ≤ (rightInverseNorm f)⁻¹`.
 * `ContinuousLinearMap.le_inv_rightInverseNorm_iff`: in finite dimension,
   `c ≤ (rightInverseNorm f)⁻¹` exactly when `f` has a right inverse of norm at most `c⁻¹`.
 * `ContinuousLinearMap.inv_norm_sub_norm_le_inv_rightInverseNorm_add`: for a complete target and a
@@ -116,14 +118,24 @@ theorem rightInverseNorm_pos [Nontrivial F] {f : E →L[𝕜] F}
   rw [← hg, norm_zero] at h1
   exact zero_ne_one h1
 
+/-- **A right inverse bounds the reciprocal from below.** If `g` is a right inverse of `f`, then
+`‖g‖⁻¹ ≤ (rightInverseNorm f)⁻¹`. -/
+theorem inv_norm_le_inv_rightInverseNorm {f : E →L[𝕜] F} {g : F →L[𝕜] E}
+    (hg : f ∘L g = ContinuousLinearMap.id 𝕜 F) : ‖g‖⁻¹ ≤ (rightInverseNorm f)⁻¹ := by
+  rcases subsingleton_or_nontrivial F with hF | hF
+  · rw [opNorm_subsingleton g, inv_zero]
+    exact inv_nonneg.2 (rightInverseNorm_nonneg f)
+  exact inv_anti₀ (rightInverseNorm_pos ⟨g, hg⟩) (rightInverseNorm_le hg)
+
 /-- **A right inverse of norm at most `c⁻¹` bounds the reciprocal from below.** On a nontrivial
-target, if `f` has a right inverse `g` with `‖g‖ ≤ c⁻¹` for some `c > 0`, then
-`c ≤ (rightInverseNorm f)⁻¹`. -/
+target, if `f` has a right inverse `g` with `‖g‖ ≤ c⁻¹`, then `c ≤ (rightInverseNorm f)⁻¹`. -/
 theorem le_inv_rightInverseNorm_of_norm_le [Nontrivial F] {f : E →L[𝕜] F} {g : F →L[𝕜] E}
-    {c : ℝ} (hc : 0 < c) (hg : f ∘L g = ContinuousLinearMap.id 𝕜 F) (hgc : ‖g‖ ≤ c⁻¹) :
+    {c : ℝ} (hg : f ∘L g = ContinuousLinearMap.id 𝕜 F) (hgc : ‖g‖ ≤ c⁻¹) :
     c ≤ (rightInverseNorm f)⁻¹ := by
-  rw [le_inv_comm₀ hc (rightInverseNorm_pos ⟨g, hg⟩)]
-  exact (rightInverseNorm_le hg).trans hgc
+  rcases le_or_gt c 0 with hc | hc
+  · exact hc.trans (inv_nonneg.2 (rightInverseNorm_nonneg f))
+  have hgpos : 0 < ‖g‖ := (rightInverseNorm_pos ⟨g, hg⟩).trans_le (rightInverseNorm_le hg)
+  exact ((le_inv_comm₀ hc hgpos).2 hgc).trans (inv_norm_le_inv_rightInverseNorm hg)
 
 section CompleteSpace
 
@@ -136,10 +148,7 @@ theorem inv_norm_sub_norm_le_inv_rightInverseNorm_add {f : E →L[𝕜] F} {g : 
     ‖g‖⁻¹ - ‖h‖ ≤ (rightInverseNorm (f + h))⁻¹ := by
   have hR := inv_nonneg.2 (rightInverseNorm_nonneg (f + h))
   rcases subsingleton_or_nontrivial F with hF | hF
-  · have hg0 : g = 0 := by
-      ext x
-      rw [Subsingleton.elim x 0, map_zero, zero_apply]
-    rw [hg0, norm_zero, inv_zero, zero_sub]
+  · rw [opNorm_subsingleton g, inv_zero, zero_sub]
     exact (neg_nonpos.2 (norm_nonneg h)).trans hR
   have hgpos : 0 < ‖g‖ := (rightInverseNorm_pos ⟨g, hg⟩).trans_le (rightInverseNorm_le hg)
   rcases le_or_gt 1 (‖h‖ * ‖g‖) with hhg | hhg
@@ -151,10 +160,9 @@ theorem inv_norm_sub_norm_le_inv_rightInverseNorm_add {f : E →L[𝕜] F} {g : 
     exact opNorm_comp_le h g
   obtain ⟨g', hg', hg'n⟩ :=
     (f + h).exists_rightInverse_of_norm_comp_sub_id_lt g (hd.trans_lt hhg)
-  have h1 : 0 < 1 - ‖h‖ * ‖g‖ := sub_pos.2 hhg
   have he : ‖g‖⁻¹ - ‖h‖ = (1 - ‖h‖ * ‖g‖) / ‖g‖ := by
     field_simp [hgpos.ne']
-  refine le_inv_rightInverseNorm_of_norm_le (he ▸ div_pos h1 hgpos) hg' (hg'n.trans ?_)
+  refine le_inv_rightInverseNorm_of_norm_le hg' (hg'n.trans ?_)
   rw [he, inv_div, div_eq_mul_inv]
   gcongr
 
@@ -214,7 +222,7 @@ it is `le_inv_rightInverseNorm_of_norm_le`. -/
 theorem le_inv_rightInverseNorm_iff [Nontrivial F] {f : E →L[𝕜] F} {c : ℝ} (hc : 0 < c) :
     c ≤ (rightInverseNorm f)⁻¹ ↔
       ∃ g : F →L[𝕜] E, f ∘L g = ContinuousLinearMap.id 𝕜 F ∧ ‖g‖ ≤ c⁻¹ := by
-  refine ⟨fun h ↦ ?_, fun ⟨g, hg, hgc⟩ ↦ le_inv_rightInverseNorm_of_norm_le hc hg hgc⟩
+  refine ⟨fun h ↦ ?_, fun ⟨g, hg, hgc⟩ ↦ le_inv_rightInverseNorm_of_norm_le hg hgc⟩
   by_cases hf : ∃ g : F →L[𝕜] E, f ∘L g = ContinuousLinearMap.id 𝕜 F
   · obtain ⟨g, hg, he⟩ := exists_rightInverse_norm_eq hf
     rw [le_inv_comm₀ hc (rightInverseNorm_pos hf)] at h
