@@ -534,6 +534,22 @@ theorem fst_comp_patchChart (b₀ : B) :
     Prod.fst ∘ e.patchChart IB b₀ = extChartAt IB b₀ ∘ proj :=
   (rfl)
 
+/-- The base component of the derivative of the patch chart `p ↦ (φ (proj p), (e p).2)` of a
+trivialization `e` over the extended chart `φ` of `B` at `b₀` is `dφ ∘ d proj`, at a point `p`
+where the patch chart and `proj` are differentiable and `proj p` lies in the source of the chart
+of `B` at `b₀`. -/
+theorem fst_mfderiv_patchChart_apply [IsManifold IB 1 B] {b₀ : B} {p : M}
+    (hΦ : MDifferentiableAt IM (𝓘(𝕜, EB).prod IF) (e.patchChart IB b₀) p)
+    (hproj : MDifferentiableAt IM IB proj p) (hp : proj p ∈ (chartAt HB b₀).source)
+    (v : TangentSpace IM p) :
+    (mfderiv IM (𝓘(𝕜, EB).prod IF) (e.patchChart IB b₀) p v).1 =
+      mfderiv IB 𝓘(𝕜, EB) (extChartAt IB b₀) (proj p) (mfderiv IM IB proj p v) := by
+  have h := mfderiv_comp p mdifferentiableAt_fst hΦ
+  rw [e.fst_comp_patchChart b₀, mfderiv_comp p
+    ((contMDiffAt_extChartAt' (n := 1) hp).mdifferentiableAt one_ne_zero) hproj,
+    mfderiv_fst] at h
+  exact (congrArg (fun L ↦ L v) h).symm
+
 @[simp]
 theorem snd_patchChart (b₀ : B) (p : M) : (e.patchChart IB b₀ p).2 = (e p).2 :=
   (rfl)
