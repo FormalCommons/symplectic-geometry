@@ -33,8 +33,8 @@ are needed.
 * `HasMFDerivAt.inv_of_eq_one`, `HasMFDerivWithinAt.inv_of_eq_one`: if a map into a Lie group
   takes the value `1` at `x`, the derivative of its pointwise inverse there is the negative of its
   derivative.
-* `HasMFDerivWithinAt.mul_inv_of_eq_one`: hence two maps into a Lie group that take the value
-  `1` at `x` with the same derivative there have `u ↦ φ u * (ψ u)⁻¹` with zero derivative.
+* `HasMFDerivWithinAt.mul_inv_of_eq_one`: hence if two maps `φ`, `ψ` into a Lie group take the
+  value `1` at `x`, the derivative of `u ↦ φ u * (ψ u)⁻¹` there is the difference of theirs.
 * `hasDerivAt_comp_mul_of_hasDerivAt`: along a product `s ↦ b s * c s` of two curves, the
   derivative of `f (b s * c s)` is the sum of the derivatives in `b` and in `c` alone.
 * `TauCeti.Lie.mfderiv_inv_mul_mfderiv_mul_right`,
@@ -161,14 +161,14 @@ theorem HasMFDerivAt.inv_of_eq_one [LieGroup I 1 G] (hψ : HasMFDerivAt I' I ψ 
     (hψ1 : ψ x = 1) : HasMFDerivAt I' I (fun u ↦ (ψ u)⁻¹) x (-g') :=
   (hψ.hasMFDerivWithinAt.inv_of_eq_one (s := Set.univ) hψ1).hasMFDerivAt Filter.univ_mem
 
-/-- If two maps `φ`, `ψ` into a Lie group take the value `1` at `x` and have the same derivative
-within `s` there, then `u ↦ φ u * (ψ u)⁻¹` has zero derivative within `s` at `x`. -/
+/-- If two maps `φ`, `ψ` into a Lie group take the value `1` at `x` and have derivatives `f'`,
+`g'` within `s` there, then `u ↦ φ u * (ψ u)⁻¹` has derivative `f' - g'` within `s` at `x`. -/
 theorem HasMFDerivWithinAt.mul_inv_of_eq_one [LieGroup I 1 G]
-    (hφ : HasMFDerivWithinAt I' I φ s x f') (hψ : HasMFDerivWithinAt I' I ψ s x f')
+    (hφ : HasMFDerivWithinAt I' I φ s x f') (hψ : HasMFDerivWithinAt I' I ψ s x g')
     (hφ1 : φ x = 1) (hψ1 : ψ x = 1) :
-    HasMFDerivWithinAt I' I (fun u ↦ φ u * (ψ u)⁻¹) s x 0 :=
+    HasMFDerivWithinAt I' I (fun u ↦ φ u * (ψ u)⁻¹) s x (f' - g') :=
   (hφ.mul_of_eq_one (hψ.inv_of_eq_one hψ1) hφ1 (by rw [hψ1, inv_one])).congr_mfderiv
-    (add_neg_cancel f')
+    (sub_eq_add_neg f' g').symm
 
 end AtOne
 

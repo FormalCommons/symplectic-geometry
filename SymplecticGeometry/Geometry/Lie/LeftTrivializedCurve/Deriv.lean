@@ -214,6 +214,7 @@ theorem HasLeftTrivializedDerivOn.eqOn [LieGroup I 1 G] (hg : HasLeftTrivialized
       HasMFDerivWithinAt 𝓘(ℝ) I (fun u ↦ g u * (h u)⁻¹) s t 0 := by
     have hm := (hg.hasMFDerivWithinAt_inv_mul ht).mul_inv_of_eq_one
       (hh.hasMFDerivWithinAt_inv_mul ht) (inv_mul_cancel _) (inv_mul_cancel _)
+      |>.congr_mfderiv (sub_self _)
     have hL := ((contMDiff_mul_left.mul contMDiff_const :
       ContMDiff I I 1 fun x : G ↦ g t * x * (h t)⁻¹).mdifferentiableAt
         one_ne_zero).hasMFDerivAt.comp_hasMFDerivWithinAt t hm
