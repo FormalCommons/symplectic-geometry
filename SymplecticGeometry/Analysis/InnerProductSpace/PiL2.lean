@@ -5,7 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Calculus.FDeriv.Linear
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
 
 /-!
@@ -20,8 +23,10 @@ the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, and s
 that splitting `EuclideanSpace 𝕜 (ι ⊕ κ)` into two blocks by `EuclideanSpace.sumEquivProd`
 preserves the squared norm, and gives the coordinates of the inverse map. Tau Ceti's
 `EuclideanSpace.sumEquivProd_apply_fst` and `EuclideanSpace.sumEquivProd_apply_snd` give those
-of the two blocks. Last, a vector is nonzero exactly when one of its coordinates in an
-orthonormal basis is nonzero.
+of the two blocks. Since a coordinate projection has operator norm at most one
+(`PiLp.norm_proj_le`), the derivative of a coordinate of a map into `EuclideanSpace 𝕜 ι` is
+bounded by that of the map. Last, a vector
+is nonzero exactly when one of its coordinates in an orthonormal basis is nonzero.
 
 ## Main results
 
@@ -37,6 +42,8 @@ orthonormal basis is nonzero.
 * `EuclideanSpace.sumEquivProd_symm_apply_inl`, `EuclideanSpace.sumEquivProd_symm_apply_inr`:
   the coordinates of `sumEquivProd.symm p`. `simp` proves them by unfolding `sumEquivProd`, so
   they are stated for rewriting and are not `@[simp]`.
+* `EuclideanSpace.norm_fderiv_apply_le`: `‖D(f · i)(x)‖ ≤ ‖Df(x)‖` for `f` differentiable at `x`,
+  by Mathlib's `ContinuousLinearMap.fderiv_comp_left`.
 * `OrthonormalBasis.toFinset_setOf_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
   orthonormal basis is nonzero iff `x ≠ 0`.
 -/
@@ -114,6 +121,28 @@ theorem sumEquivProd_symm_apply_inr (p : EuclideanSpace 𝕜 ι × EuclideanSpac
   simp
 
 end sumEquivProd
+
+section proj
+
+variable {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι]
+
+/-- At a point where a map into `EuclideanSpace 𝕜 ι` is differentiable, the derivative of each
+of its coordinates has norm at most that of its derivative. The derivative may be taken over any
+normed field `𝕜'` below `𝕜`, such as `ℝ`. -/
+theorem norm_fderiv_apply_le {𝕜' E : Type*} [NontriviallyNormedField 𝕜'] [NormedAlgebra 𝕜' 𝕜]
+    [NormedAddCommGroup E] [NormedSpace 𝕜' E] {f : E → EuclideanSpace 𝕜 ι} {x : E}
+    (hf : DifferentiableAt 𝕜' f x) (i : ι) :
+    ‖fderiv 𝕜' (fun y ↦ f y i) x‖ ≤ ‖fderiv 𝕜' f x‖ := by
+  set P : EuclideanSpace 𝕜 ι →L[𝕜'] 𝕜 := (proj i : StrongDual 𝕜 _).restrictScalars 𝕜'
+  have hP : (fun y ↦ f y i) = P ∘ f := by
+    funext y
+    simp [P]
+  rw [hP, P.fderiv_comp_left hf]
+  refine (P.opNorm_comp_le _).trans (mul_le_of_le_one_left (norm_nonneg _) ?_)
+  rw [ContinuousLinearMap.norm_restrictScalars]
+  exact PiLp.norm_proj_le i
+
+end proj
 
 end EuclideanSpace
 

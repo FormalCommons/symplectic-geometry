@@ -25,8 +25,17 @@ and computes its derivative at `1`: an element `ζ` of the tangent space at `1` 
 the linearized isotropy action `TauCeti.isotropyLinearization` of its image `ξ` in the isotropy
 algebra `𝔤_x` under the differential of the inclusion `G_x → G`.
 
+## Main definitions
+
+* `TauCeti.tangentRepresentationInCoordinates`: the derivative of `h • ·` at `x`, read in the
+  tangent coordinates of a base point `h₀ ∈ G`; it is defined for all `h ∈ G`, and when `h₀` and
+  `h` lie in `G_x` it is `d(h • ·)_x`.
+
 ## Main results
 
+* `TauCeti.contMDiffAt_tangentRepresentationInCoordinates`: it is smooth at `h₀`.
+* `TauCeti.mfderiv_tangentRepresentationInCoordinates_one`: for `h₀ = 1`, its derivative at `1`
+  in the direction `ξ ∈ 𝔤_x` is the linearized isotropy action `A_ξ`.
 * `TauCeti.contMDiff_tangentRepresentation`: `h ↦ d(h • ·)_x` is smooth on `G_x`.
 * `TauCeti.contMDiff_tangentRepresentation_restrict_inclusion`: it is smooth on any subgroup of
   `G_x` that carries an embedded Lie subgroup structure, such as the identity component of `G_x`.
@@ -36,11 +45,13 @@ algebra `𝔤_x` under the differential of the inclusion `G_x → G`.
   in the direction `ζ` is `A_ξ v`, where `ξ ∈ 𝔤_x` is the image of `ζ` and `A_ξ` its linearized
   isotropy action.
 
-The proof of smoothness adapts that of Tau Ceti's `TauCeti.continuous_tangentRepresentation`,
-with Mathlib's `ContMDiffAt.mfderiv` for the smooth dependence of a derivative on a parameter.
-The derivative is computed along the exponential lines of `G_x`, which the inclusion carries to
-those of `G` (`TauCeti.Lie.EmbeddedLieSubgroupData.coe_mulInvariantExp`), where Tau Ceti's
-`TauCeti.hasDerivAt_mfderiv_mulInvariantExp_smul_smul_isotropyLinearization` applies.
+The definition of `TauCeti.tangentRepresentationInCoordinates` and the proof of its smoothness
+adapt the proof of Tau Ceti's `TauCeti.continuous_tangentRepresentation`, with Mathlib's
+`ContMDiffAt.mfderiv` for the smooth dependence of a derivative on a parameter. Its derivative
+at `1` is computed along the exponential line of `ξ`, which stays in `G_x`, where Tau Ceti's
+`TauCeti.hasDerivAt_mfderiv_mulInvariantExp_smul_smul_isotropyLinearization` applies. On a
+subgroup of `G_x` the tangent representation is the composite of this map with the inclusion,
+which gives the smoothness of the former and, by the chain rule, its derivative at `1`.
 
 ## References
 
@@ -69,6 +80,58 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [MulAction G M] [ContMDiffSMul I I' ∞ G M] {x : M}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+omit [TopologicalSpace G] [IsManifold I' ∞ M] in
+variable (I') [IsManifold I' 1 M] in
+/-- The derivative of `h • ·` at `x`, read in the tangent coordinates of the base point `h₀`:
+from the coordinates at `x` to those at `h₀ • x`. As a map of `h` it is smooth at `h₀`
+(`TauCeti.contMDiffAt_tangentRepresentationInCoordinates`), and when `h` and `h₀` both fix `x`
+it is the operator `d(h • ·)_x` of the tangent representation
+(`TauCeti.tangentRepresentationInCoordinates_of_mem_stabilizer`). -/
+def tangentRepresentationInCoordinates (x : M) (h₀ h : G) : E' →L[ℝ] E' :=
+  inTangentCoordinates I' I' (fun _ : G ↦ x) (fun k : G ↦ k • x)
+    (fun k : G ↦ mfderiv I' I' (fun y : M ↦ k • y) x) h₀ h
+
+omit [TopologicalSpace G] [IsManifold I' ∞ M] in
+theorem tangentRepresentationInCoordinates_def [IsManifold I' 1 M] (x : M) (h₀ h : G) :
+    tangentRepresentationInCoordinates I' x h₀ h =
+      inTangentCoordinates I' I' (fun _ : G ↦ x) (fun k : G ↦ k • x)
+        (fun k : G ↦ mfderiv I' I' (fun y : M ↦ k • y) x) h₀ h :=
+  (rfl)
+
+omit [TopologicalSpace G] [IsManifold I' ∞ M] in
+/-- When `h₀` and `h` fix `x`, the tangent representation read in coordinates at `h₀` takes `h`
+to the derivative `d(h • ·)_x`: both base points are `x`, so the coordinate changes are the
+identity. -/
+theorem tangentRepresentationInCoordinates_of_mem_stabilizer [IsManifold I' 1 M] {h₀ h : G}
+    (hh₀ : h₀ ∈ stabilizer G x) (hh : h ∈ stabilizer G x) :
+    tangentRepresentationInCoordinates I' x h₀ h = mfderiv I' I' (fun y : M ↦ h • y) x :=
+  Manifold.inTangentCoordinates_eq_self_of_eq _ _ _ rfl
+    ((mem_stabilizer_iff.1 hh).trans (mem_stabilizer_iff.1 hh₀).symm)
+
+/-- The tangent representation read in coordinates at `h₀` is smooth at `h₀`. -/
+theorem contMDiffAt_tangentRepresentationInCoordinates [IsManifold I 1 G] (h₀ : G) :
+    ContMDiffAt I 𝓘(ℝ, E' →L[ℝ] E') ∞ (tangentRepresentationInCoordinates I' x h₀) h₀ :=
+  ContMDiffAt.mfderiv (fun (g : G) (y : M) ↦ g • y) (fun _ ↦ x)
+    (ContMDiffSMul.contMDiff_smul (I := I) (I' := I') (n := ∞) (G := G) (M := M)).contMDiffAt
+    (contMDiffAt_const (n := ∞)) (by simp)
+
+/-- The derivative at `1` of the tangent representation read in coordinates at `1`, in the
+direction of an element `ξ` of the isotropy algebra `𝔤_x`, is the linearized isotropy action
+`A_ξ` (`TauCeti.isotropyLinearization`). -/
+theorem mfderiv_tangentRepresentationInCoordinates_one [CompleteSpace E]
+    [LieGroup I (minSmoothness ℝ 3) G] [T2Space G] [BoundarylessManifold I G] [CompleteSpace E']
+    [I'.Boundaryless] [T2Space M] (ξ : (InfinitesimalAction.fundamental I G I' M).isotropy x) :
+    mfderiv I 𝓘(ℝ, E' →L[ℝ] E') (tangentRepresentationInCoordinates I' x 1) 1
+      (ξ : GroupLieAlgebra I G) = isotropyLinearization I' x ξ := by
+  refine ((contMDiffAt_tangentRepresentationInCoordinates (I := I) (I' := I') (x := x) (1 : G))
+    |>.mdifferentiableAt (by simp) |>.hasMFDerivAt
+    |>.hasDerivAt_comp_mulInvariantExp_smul_zero (ξ : GroupLieAlgebra I G)).unique ?_
+  -- Along the exponential line of `ξ`, which stays in the stabilizer, it is `d(h • ·)_x`.
+  refine (hasDerivAt_mfderiv_mulInvariantExp_smul_smul_isotropyLinearization ξ)
+    |>.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t ↦ ?_)
+  exact tangentRepresentationInCoordinates_of_mem_stabilizer (one_mem _)
+    (mulInvariantExp_smul_mem_stabilizer ξ t)
+
 /-- **Smoothness of the tangent representation on a subgroup of the stabilizer.** For a smooth
 action of `G` on `M` and an embedded Lie subgroup structure on a subgroup `K` of the stabilizer
 `G_x`, the map `h ↦ d(h • ·)_x` from `K` to the operators on `T_x M`, the tangent representation
@@ -84,24 +147,17 @@ theorem contMDiff_tangentRepresentation_restrict_inclusion [IsManifold I ∞ G] 
   let _ := d.chartedSpace
   dsimp only
   intro h₀
-  -- The derivative of `g • ·` at `x`, read in the tangent coordinates of the base points `x`
-  -- and `g • x`, is smooth in `g` at `h₀`.
-  have hf : ContMDiffAt (I.prod I') I' ∞ (Function.uncurry fun (g : G) (y : M) ↦ g • y)
-      ((h₀ : G), x) :=
-    (ContMDiffSMul.contMDiff_smul (I := I) (I' := I') (n := ∞) (G := G) (M := M)).contMDiffAt
-  have h := ContMDiffAt.mfderiv (fun (g : G) (y : M) ↦ g • y) (fun _ ↦ x) hf
-    (contMDiffAt_const (n := ∞)) (by simp)
-  -- On `K` both base points are `x`, so the coordinate changes are the identity.
-  have hcomp : inTangentCoordinates I' I' (fun _ : G ↦ x) (fun g : G ↦ g • x)
-      (fun g : G ↦ mfderiv I' I' (fun y : M ↦ g • y) x) (h₀ : G) ∘ Subtype.val =
-        fun h : K ↦ show E' →L[ℝ] E' from
-          (tangentRepresentation hd).restrict (Subgroup.inclusion hK) h :=
-    funext fun g ↦ (Manifold.inTangentCoordinates_eq_self_of_eq (x₀ := (h₀ : G)) (x := g) _ _ _
-      rfl ((hK g.property).trans (hK h₀.property).symm)).trans
+  -- On `K`, the tangent representation read in coordinates at `h₀` is its restriction.
+  have hcomp : tangentRepresentationInCoordinates I' x (h₀ : G) ∘ Subtype.val =
+      fun h : K ↦ show E' →L[ℝ] E' from
+        (tangentRepresentation hd).restrict (Subgroup.inclusion hK) h :=
+    funext fun g ↦ (tangentRepresentationInCoordinates_of_mem_stabilizer (hK h₀.property)
+      (hK g.property)).trans
         ((ContRepresentation.restrict_apply _ (Subgroup.inclusion hK) g).trans
           (tangentRepresentation_apply hd _)).symm
   rw [← hcomp]
-  exact h.comp h₀ (d.contMDiff_subtypeVal h₀)
+  exact (contMDiffAt_tangentRepresentationInCoordinates (I := I) _).comp h₀
+    (d.contMDiff_subtypeVal h₀)
 
 /-- **Smoothness of the tangent representation.** For a smooth action of `G` on `M` and an
 embedded Lie subgroup structure on the stabilizer `G_x`, the map `h ↦ d(h • ·)_x` from `G_x` to
@@ -148,25 +204,28 @@ theorem mfderiv_tangentRepresentation_apply_one
           ⟨(stabilizer G x).subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ζ,
             d.groupLieAlgebraMap_subtype_mem_isotropy (I' := I') ζ⟩ v := by
   let _ := d.chartedSpace
-  let _ := d.lieGroup
   dsimp only
   intro ζ v
-  -- The inclusion carries the exponential line of `ζ` in `G_x` to that of `ξ` in `G`.
-  have hexp (t : ℝ) : ((mulInvariantExp (t • ζ) : stabilizer G x) : G) =
-      mulInvariantExp (t • (stabilizer G x).subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ζ) := by
-    rw [d.coe_mulInvariantExp, map_smul]
-  have hφ : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E')
-      (fun h : stabilizer G x ↦ show E' from tangentRepresentation hd h v) 1 :=
-    (((contMDiff_tangentRepresentation_apply d hd).comp
-      (contMDiff_id.prodMk contMDiff_const)).mdifferentiable (by simp)) 1
-  refine (hφ.hasMFDerivAt.hasDerivAt_comp_mulInvariantExp_smul_zero ζ).unique ?_
-  have hfun : (fun t : ℝ ↦ show E' from tangentRepresentation hd (mulInvariantExp (t • ζ)) v) =
-      fun t : ℝ ↦ show E' from mfderiv I' I' (fun y : M ↦ mulInvariantExp
-        (t • (stabilizer G x).subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ζ) • y) x v :=
-    funext fun t ↦ (congrArg (fun L ↦ L v) (tangentRepresentation_apply hd _)).trans
-      (congrArg (fun g : G ↦ show E' from mfderiv I' I' (g • ·) x v) (hexp t))
-  rw [hfun]
-  exact hasDerivAt_mfderiv_mulInvariantExp_smul_smul_apply
-    ⟨_, d.groupLieAlgebraMap_subtype_mem_isotropy (I' := I') ζ⟩ v
+  -- On `G_x`, the map is the tangent representation read in coordinates at `1`, composed with
+  -- the inclusion `G_x → G` and evaluated at `v`; the chain rule applies.
+  have hfun : (fun h : stabilizer G x ↦ show E' from tangentRepresentation hd h v) =
+      ContinuousLinearMap.apply ℝ E' v ∘ tangentRepresentationInCoordinates I' x (1 : G) ∘
+        fun h : stabilizer G x ↦ (h : G) :=
+    funext fun h ↦ congrArg (fun L : E' →L[ℝ] E' ↦ L v) ((tangentRepresentation_apply hd h).trans
+      (tangentRepresentationInCoordinates_of_mem_stabilizer (one_mem _) h.property).symm)
+  have hΦ := (contMDiffAt_tangentRepresentationInCoordinates (I := I) (I' := I') (x := x) (1 : G))
+    |>.mdifferentiableAt (by simp) |>.hasMFDerivAt
+  have hval := (d.contMDiff_subtypeVal.mdifferentiable (by simp) 1).hasMFDerivAt
+  have hζ : mfderiv 𝓘(ℝ, F) I (fun h : stabilizer G x ↦ (h : G)) 1 ζ =
+      (stabilizer G x).subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ζ :=
+    ((stabilizer G x).subtype.groupLieAlgebraMap_apply (I := I) 𝓘(ℝ, F) ζ).symm
+  rw [hfun, ((ContinuousLinearMap.apply ℝ E' v).hasMFDerivAt.comp 1 (hΦ.comp 1 hval)).mfderiv]
+  -- The left side is the composite `(Φ' (ι' ζ)) v` of the three derivatives; it is read in
+  -- tangent spaces that are the model spaces only up to unfolding, which `comp_apply` does not
+  -- see through.
+  exact (congrArg (fun w ↦ ContinuousLinearMap.apply ℝ E' v (mfderiv I 𝓘(ℝ, E' →L[ℝ] E')
+      (tangentRepresentationInCoordinates I' x (1 : G)) 1 w)) hζ).trans
+    (congrArg (ContinuousLinearMap.apply ℝ E' v) (mfderiv_tangentRepresentationInCoordinates_one
+      ⟨_, d.groupLieAlgebraMap_subtype_mem_isotropy (I' := I') ζ⟩))
 
 end TauCeti
