@@ -420,13 +420,13 @@ theorem smoothedMaxChain_le_shapeChain (hδ : 0 < δ) (hh : 0 < h) (hη : 0 ≤ 
       _ ≤ shapeChain δ η a h A N ℓ r := monotone_shapeChain hh hη r hℓ
   · exact (shapeChain_eq_smoothedMaxChain hδ hh hJ hℓ).ge
 
-/-- For `δ, h > 0`, let the `A i`, `i ≤ N`, be differentiable at `r` and let the joints match near
-`r`: `A (i + 1) - η + δ ≤ M i` for `i < N`, with `M = smoothedMaxChain δ A`. Then for
-`ℓ ∈ [a + j h, a + (j + 1) h]`, `j < N`, the slope at `r` of the member of the chain of paths
+/-- For `δ, h > 0` and `j < N`, let the `A i`, `i ≤ j + 1`, be differentiable at `r` and let the
+joints match near `r`: `A (i + 1) - η + δ ≤ M i` for `i < N`, with `M = smoothedMaxChain δ A`.
+Then for `ℓ ∈ [a + j h, a + (j + 1) h]`, the slope at `r` of the member of the chain of paths
 between smoothed maxima at `ℓ` is at least that of some `A i` with `i ≤ j + 1`. -/
-theorem exists_deriv_le_deriv_shapeChain (hδ : 0 < δ) (hh : 0 < h)
-    (hA : ∀ i ≤ N, DifferentiableAt ℝ (A i) r)
-    (hJ : ∀ᶠ r' in 𝓝 r, ∀ i < N, A (i + 1) r' - η + δ ≤ smoothedMaxChain δ A i r') {j : ℕ}
+theorem exists_deriv_le_deriv_shapeChain (hδ : 0 < δ) (hh : 0 < h) {j : ℕ}
+    (hA : ∀ i ≤ j + 1, DifferentiableAt ℝ (A i) r)
+    (hJ : ∀ᶠ r' in 𝓝 r, ∀ i < N, A (i + 1) r' - η + δ ≤ smoothedMaxChain δ A i r')
     (hj : j < N) (hℓ : ℓ ∈ Icc (a + j * h) (a + (j + 1) * h)) :
     ∃ i ≤ j + 1, deriv (A i) r ≤ deriv (shapeChain δ η a h A N ℓ) r := by
   obtain ⟨i, hi, hmin⟩ :=
@@ -439,7 +439,7 @@ theorem exists_deriv_le_deriv_shapeChain (hδ : 0 < δ) (hh : 0 < h)
       fun r ↦ smoothedMax δ (smoothedMaxChain δ A j r) (A (j + 1) r - c) :=
     funext fun r ↦ smoothedMaxPath_def δ η _ _ _ r
   rw [(shapeChain_eventuallyEq_smoothedMaxPath hδ hh hJ hj hℓ).deriv_eq, hpath]
-  have hA' := (hA (j + 1) hj).sub_const c
+  have hA' := (hA (j + 1) le_rfl).sub_const c
   refine (le_min (le_deriv_smoothedMaxChain δ (fun k hk ↦ hA k (by omega))
     fun k hk ↦ hm k (by omega)) ?_).trans
     (min_deriv_le_deriv_smoothedMax (differentiableAt_smoothedMaxChain δ
