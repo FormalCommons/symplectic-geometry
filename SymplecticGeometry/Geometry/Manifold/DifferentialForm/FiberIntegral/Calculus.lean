@@ -17,12 +17,12 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 # Calculus of the fibre integral of a fibration
 
 Let `A` be a smooth atlas of `proj : M → B` whose coordinate changes preserve an orientation `o`
-of the compact, Hausdorff, boundaryless model fibre `F`, with `B` boundaryless. This file proves
-that the fibre integral `TauCeti.MapFiber.Atlas.fiberIntegral A hA ho` commutes with the exterior
-derivative (`TauCeti.MapFiber.Atlas.fiberIntegral_mextDeriv`), the degree of `dα` being cast
-along `(r + m) + 1 = (r + 1) + m`; so the fibre integral of a closed form is closed. It also
-proves the projection formula `TauCeti.MapFiber.Atlas.fiberIntegral_wedge_mpullback`: the fibre
-integral of `proj^* β ∧ α` is `β ∧` the fibre integral of `α`, the degree cast along
+of the compact Hausdorff model fibre `F`. This file proves that, when `F` and `B` are
+boundaryless, the fibre integral `TauCeti.MapFiber.Atlas.fiberIntegral A hA ho` commutes with
+the exterior derivative (`TauCeti.MapFiber.Atlas.fiberIntegral_mextDeriv`), the degree of `dα`
+being cast along `(r + m) + 1 = (r + 1) + m`; so the fibre integral of a closed form is closed.
+It also proves the projection formula `TauCeti.MapFiber.Atlas.fiberIntegral_wedge_mpullback`:
+the fibre integral of `proj^* β ∧ α` is `β ∧` the fibre integral of `α`, the degree cast along
 `p + (q + m) = (p + q) + m`.
 
 Both sides are smooth forms on `B`, and such forms are equal once their restrictions to the base
@@ -108,12 +108,12 @@ theorem fiberIntegral_mem_closedForms [IsManifold IM 2 M] {α : SmoothForm IM M 
   rw [mem_closedForms_iff_mextDerivₗ_eq_zero] at hα ⊢
   rw [← fiberIntegral_mextDeriv, hα, map_zero, map_zero]
 
-omit [BoundarylessManifold J F] in
+omit [BoundarylessManifold I B] [BoundarylessManifold J F] in
 /-- **The projection formula.** Let `A` be a smooth atlas of `proj : M → B` whose coordinate
-changes preserve the orientation `o` of the compact Hausdorff model fibre `F`, with `B`
-boundaryless. For a smooth form `β` of degree `p` on `B` and a smooth form `α` of degree
-`q + m` on `M`, the fibre integral of `proj^* β ∧ α`, its degree cast along
-`p + (q + m) = (p + q) + m`, is `β ∧` the fibre integral of `α`. -/
+changes preserve the orientation `o` of the compact Hausdorff model fibre `F`. For a smooth
+form `β` of degree `p` on `B` and a smooth form `α` of degree `q + m` on `M`, the fibre
+integral of `proj^* β ∧ α`, its degree cast along `p + (q + m) = (p + q) + m`, is `β ∧` the
+fibre integral of `α`. -/
 theorem fiberIntegral_wedge_mpullback {p q : ℕ} (β : SmoothForm I B ℝ p)
     (α : SmoothForm IM M ℝ (q + m)) :
     A.fiberIntegral hA ho (LinearEquiv.cast (R := ℝ) (M := fun k ↦ SmoothForm IM M ℝ k)
@@ -143,15 +143,15 @@ namespace TauCeti.MapFiber.Atlas
 
 open SymplecticGeometry
 
-variable [FiniteDimensional ℝ E₁] [IsManifold I₁ ∞ B₁] [BoundarylessManifold I₁ B₁]
+variable [FiniteDimensional ℝ E₁] [IsManifold I₁ ∞ B₁]
   [IsManifold IM₁ 1 M₁] {A : Atlas F proj} {o : Manifold.Orientation J F (Fin m)}
   (hA : A.IsContMDiff ∞ I J IM) {hn : (∞ : ℕ∞ω) ≠ 0}
   (ho : A.HasStructureGroup (Diffeomorph.orientationPreservingSubgroup hn o))
 
-omit [BoundarylessManifold J F] in
+omit [BoundarylessManifold I B] [BoundarylessManifold J F] in
 /-- **Naturality of the fibre integral along maps of fibrations.** Let `A₁` and `A` be smooth
 atlases of `proj₁ : M₁ → B₁` and `proj : M → B` whose coordinate changes preserve the same
-orientation `o` of the compact Hausdorff model fibre `F`, with `B₁` and `B` boundaryless. Let
+orientation `o` of the compact Hausdorff model fibre `F`. Let
 `g : M₁ → M` be a smooth map covering a smooth map `f : B₁ → B`, `proj ∘ g = f ∘ proj₁`, such
 that for every `b₁` the fibre map `y ↦ (e (g (e₁⁻¹ (b₁, y)))).2`, read in the charts
 `e₁ = A₁.trivAt b₁` and `e = A.trivAt (f b₁)`, is a diffeomorphism of `F` preserving `o`. Then
