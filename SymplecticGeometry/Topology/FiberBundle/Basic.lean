@@ -8,7 +8,7 @@ module
 public import Mathlib.Topology.FiberBundle.Basic
 public import Mathlib.Topology.Sets.OpenCover
 public import TauCeti.Topology.FiberBundle.MapFiber
-public import TauCeti.Topology.FiberBundle.Proper
+import TauCeti.Topology.FiberBundle.Proper
 public import SymplecticGeometry.Topology.FiberBundle.Trivialization
 public import TauCeti.Topology.FiberBundle.Trivialization
 
@@ -73,6 +73,8 @@ is trivial when it is isomorphic to `Prod.fst` with this atlas.
   fibre is surjective; the analogue of Mathlib's `FiberBundle.surjective_proj`.
 * `TauCeti.MapFiber.Atlas.isProperMap_proj`: the projection of an atlas with a compact model
   fibre is proper; the analogue of Tau Ceti's `FiberBundle.isProperMap_proj`.
+* `TauCeti.MapFiber.Atlas.compactSpace_of_isProperMap`: the model fibre of an atlas of a proper
+  map over a nonempty base is compact.
 * `TauCeti.MapFiber.Atlas.trivializationAt_fiberBundleOfHomeomorph_refl` and
   `TauCeti.MapFiber.Atlas.mem_trivializationAtlas_fiberBundleOfHomeomorph_refl_iff`: for an atlas
   of a bundle and the identity of its total space, the fibre bundle structure of Tau Ceti's
@@ -285,6 +287,12 @@ include A in
 /-- If the model fibre of an atlas of `proj` is compact, then `proj` is a proper map. -/
 theorem isProperMap_proj [CompactSpace F] : IsProperMap proj :=
   isProperMap_of_forall_exists_trivialization fun b ↦ ⟨A.trivAt b, A.mem_baseSet_trivAt b⟩
+
+include A in
+/-- If `proj` is a proper map with an atlas, then its model fibre `F` is compact as soon as the
+base has a point `b`, being homeomorphic to the compact fibre of `proj` over `b`. -/
+theorem compactSpace_of_isProperMap (b : B) (hp : IsProperMap proj) : CompactSpace F :=
+  (A.trivAt b).compactSpace_of_isProperMap (A.mem_baseSet_trivAt b) hp
 
 end Cover
 

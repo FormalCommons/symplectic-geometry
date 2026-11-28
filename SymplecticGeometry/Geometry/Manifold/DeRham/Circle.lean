@@ -276,9 +276,9 @@ end ContMDiffMap
 
 /-! ### The integral angular class of the circle -/
 
--- Integral singular cohomology is stated with the linear structure of `ModuleCat ℤ` as a category
--- of modules over a commutative ring; instance search would otherwise find the `ℤ`-linear
--- structure `Linear.preadditiveIntLinear` of a preadditive category instead.
+-- Cohomology with coefficients `ℤ` below has the structure `ModuleCat.instLinear`, as Tau Ceti's
+-- angular class `AddCircle.angularClass` and the Kronecker pairing have. See the implementation
+-- notes of `SymplecticGeometry/AlgebraicTopology/Cohomology/LinearCongr.lean`.
 attribute [local instance 1100] ModuleCat.instLinear
 
 namespace Circle

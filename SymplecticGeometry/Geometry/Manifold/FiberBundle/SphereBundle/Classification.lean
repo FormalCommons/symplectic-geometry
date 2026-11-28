@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
+public import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
 public import SymplecticGeometry.Geometry.Manifold.Distribution.TwoForm
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
@@ -109,7 +110,7 @@ def verticalSymplecticSurfaceBundle (hA : A.IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, �
     (τ : SmoothTwoForm IM M) (hτ : SmoothTwoForm.IsVerticallyNondegenerate (𝓡 2) proj τ)
     (s : S → M) (hs : ContMDiff (𝓡 2) IM ∞ s) : SymplecticSurfaceBundle S :=
   have hD := hA.isContMDiffDistribution_ker_mfderiv (m := ∞) le_rfl
-  letI := hD.fiberBundle; letI := hD.vectorBundle; letI := hD.contMDiffVectorBundle
+  letI := hD.fiberBundle; letI := hD.vectorBundle
   have : Nonempty M := ⟨s (Classical.arbitrary S)⟩
   { n := 1
     F := Fin (finrank ℝ EM - finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ
@@ -118,7 +119,7 @@ def verticalSymplecticSurfaceBundle (hA : A.IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, �
     V := ((⟨s, hs.continuous⟩ : C(S, M)) : S → M) *ᵖ
       fun x ↦ (mfderiv IM (𝓡 2) proj x).ker
     contMDiffVectorBundle :=
-      Bundle.Pullback.contMDiffVectorBundle (f := (⟨s, hs.continuous⟩ : C(S, M))) hs
+      hD.contMDiffVectorBundle_pullback (f := (⟨s, hs.continuous⟩ : C(S, M))) hs
     form := (hD.restrictTwoForm τ).pullback (⟨s, hs.continuous⟩ : C(S, M)) hs
     isNondegenerate :=
       ((SmoothTwoForm.isNondegenerate_restrictTwoForm_ker_iff hD).2 hτ).pullback _ hs }
@@ -263,10 +264,8 @@ theorem symplecticChernNumber_modEq_verticalChernNumber (s : S → M)
           (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
           (finrank_euclideanSpace_fin (n := 2)) G β ≡
         verticalChernNumber hA hH s hs [ZMOD 2] := by
-  let := hD.fiberBundle; let := hD.vectorBundle; let := hD.contMDiffVectorBundle
-  let := Bundle.Pullback.contMDiffVectorBundle
-    (F := Fin (finrank ℝ EM - finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ)
-    (E := fun x ↦ (mfderiv IM (𝓡 2) proj x).ker) (f := (⟨s, hs.continuous⟩ : C(S, M))) hs
+  let := hD.fiberBundle; let := hD.vectorBundle
+  have := hD.contMDiffVectorBundle_pullback (f := (⟨s, hs.continuous⟩ : C(S, M))) hs
   intro β hβ
   obtain ⟨τ, hτ⟩ := exists_isPositive_complexCurveOrientation_mpullback hA hH
   have hτv := MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive hA hτ
@@ -290,7 +289,7 @@ theorem even_verticalChernNumber_prod (g : S → OnePoint ℂ) (hg : ContMDiff (
   have hA := MapFiber.Atlas.isContMDiff_productAtlas (n := ∞) (IB := 𝓡 2) (IF := 𝓘(ℝ, ℂ))
     (B := S) (F := OnePoint ℂ)
   have hD := hA.isContMDiffDistribution_ker_mfderiv (m := ∞) le_rfl
-  let := hD.fiberBundle; let := hD.vectorBundle; let := hD.contMDiffVectorBundle
+  let := hD.fiberBundle; let := hD.vectorBundle
   let g' : C(S, OnePoint ℂ) := ⟨g, hg.continuous⟩
   let σ : C(S, S × OnePoint ℂ) := ⟨fun x ↦ (x, g x), continuous_id.prodMk hg.continuous⟩
   let := Bundle.Pullback.contMDiffVectorBundle (F := ℂ) (E := TangentSpace 𝓘(ℝ, ℂ)) (f := g') hg
@@ -344,12 +343,10 @@ theorem verticalChernNumber_modEq_of_diffeomorph (hA' : A'.IsContMDiff ∞ (𝓡
       verticalChernNumber hA hH s hs [ZMOD 2] := by
   have hD := hA.isContMDiffDistribution_ker_mfderiv (m := ∞) le_rfl
   have hD' := hA'.isContMDiffDistribution_ker_mfderiv (m := ∞) le_rfl
-  let := hD.fiberBundle; let := hD.vectorBundle; let := hD.contMDiffVectorBundle
-  let := hD'.fiberBundle; let := hD'.vectorBundle; let := hD'.contMDiffVectorBundle
+  let := hD.fiberBundle; let := hD.vectorBundle
+  let := hD'.fiberBundle; let := hD'.vectorBundle
   let σ : C(S, M) := ⟨s, hs.continuous⟩
-  let := Bundle.Pullback.contMDiffVectorBundle
-    (F := Fin (finrank ℝ EM - finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ)
-    (E := fun x ↦ (mfderiv IM (𝓡 2) proj x).ker) (f := σ) hs
+  have := hD.contMDiffVectorBundle_pullback (f := σ) hs
   obtain ⟨τ, hτ⟩ := exists_isPositive_complexCurveOrientation_mpullback hA hH
   have hτv := MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive hA hτ
   have hω : ((hD.restrictTwoForm τ).pullback σ hs).IsNondegenerate :=

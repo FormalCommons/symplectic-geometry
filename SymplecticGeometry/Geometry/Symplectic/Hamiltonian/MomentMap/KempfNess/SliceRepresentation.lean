@@ -8,8 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.HolomorphicSlice
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stabilizer
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
+import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Analysis.Normed.Operator.InvariantSubmodule
 public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
+public import TauCeti.Geometry.Symplectic.Complex.InnerProductSpace
 import TauCeti.Geometry.Manifold.GroupAction.TangentRepresentation
 import TauCeti.RepresentationTheory.Continuous.Subrepresentation
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
@@ -44,6 +46,16 @@ So `Gc₀` acts on `S` by `g ↦ dg_x`, `J x`-linearly: this is Tau Ceti's
 group structure of `Gc₀` as a closed subgroup it is smooth, by
 `TauCeti.contMDiff_tangentRepresentation_restrict_inclusion`.
 
+The linearized isotropy action `A^{Gc}` of `Gc` at `x` is known on the image of the isotropy
+algebra `𝔥` of `x` in `G`, for every complexified action and with no chart: for `ξ, η ∈ 𝔥`,
+`A^{Gc} (C.lieMap ξ + C.cplx (C.lieMap η)) = A_ξ + J x ∘ A_η`. Each `A` is the derivative at
+`x` of a fundamental vector field read in the chart at `x`, that is, its linearization at the
+zero `x` (`TauCeti.sectionLinearization_eq_fderiv_mpullback_extChartAt_symm`). The first term
+holds because `C.lieMap ξ` and `ξ` have the same fundamental vector field. For the second, the
+field of `C.cplx (C.lieMap η)` is `J X_η`, and since `X_η` vanishes at `x` its linearization
+there is `J x` composed with that of `X_η`
+(`TauCeti.sectionLinearization_clm_apply_of_eq_zero`).
+
 ## Main results
 
 * `SymplecticGeometry.IsComplexifiedAction.exists_mfderiv_smul_eq_exp_comp`: the differential at
@@ -52,10 +64,21 @@ group structure of `Gc₀` as a closed subgroup it is smooth, by
   complex orbit normal space at `x` into itself.
 * `SymplecticGeometry.IsComplexifiedAction.commute_mfderiv_smul_toEndomorphism`: it commutes with
   `J x`.
+* `SymplecticGeometry.IsComplexifiedAction.isotropyLinearization_of_coe_eq_lieMap_add_cplx_lieMap`
+  says that the linearized isotropy action of `Gc` at `x` on `C.lieMap ξ + C.cplx (C.lieMap η)` is
+  `A_ξ + J x ∘ A_η`, from its values on `C.lieMap ξ`
+  (`SymplecticGeometry.IsComplexifiedAction.isotropyLinearization_of_coe_eq_lieMap`) and on
+  `C.cplx (C.lieMap η)`
+  (`SymplecticGeometry.IsComplexifiedAction.isotropyLinearization_of_coe_eq_cplx_lieMap`).
 * `SymplecticGeometry.IsComplexifiedAction.sliceRepresentation`: the representation of `Gc₀` on
   `S`, with its value `SymplecticGeometry.IsComplexifiedAction.coe_sliceRepresentation_apply`.
+* `SymplecticGeometry.complexOrbitNormalAlmostComplex`: the restriction of `J x` to `S`, which
+  preserves norms, and `SymplecticGeometry.complexOrbitNormalInnerProductSpace`, the complex
+  inner product space structure it gives `S`.
 * `SymplecticGeometry.IsComplexifiedAction.sliceRepresentation_apply_almostComplex`: it commutes
-  with `J x`.
+  with `J x`, and
+  `IsComplexifiedAction.sliceRepresentation_apply_complexOrbitNormalAlmostComplex` with its
+  restriction to `S`.
 * `SymplecticGeometry.IsComplexifiedAction.contMDiff_sliceRepresentation_apply`: it is smooth on
   `Gc₀`.
 
@@ -200,6 +223,109 @@ theorem IsComplexifiedAction.commute_mfderiv_smul_toEndomorphism
   exact (commute_exp_toEndomorphism_comp_isotropyLinearization
     (fun g _ v ↦ hJG g x v) ξ).mul_left hu'
 
+/-! ### The linearized isotropy action of `Gc` on the image of the isotropy algebra of `G` -/
+
+omit [T2Space M] [RiemannianBundle fun x : M ↦ TangentSpace I' x] in
+/-- **The linearized isotropy action of `Gc` on `C.lieMap ξ`.** For a complexified action and
+`ξ` in the isotropy algebra of `x` for the action of `G`, the linearized isotropy action of the
+element `C.lieMap ξ` of the isotropy algebra of `x` for `Gc` is that of `ξ` for `G`. -/
+theorem IsComplexifiedAction.isotropyLinearization_of_coe_eq_lieMap
+    (h : IsComplexifiedAction C J) {x : M}
+    {ζ : (InfinitesimalAction.fundamental IC Gc I' M).isotropy x}
+    {ξ : (InfinitesimalAction.fundamental I G I' M).isotropy x}
+    (hζ : (ζ : GroupLieAlgebra IC Gc) = C.lieMap ξ) :
+    isotropyLinearization I' x ζ = isotropyLinearization I' x ξ := by
+  rw [isotropyLinearization_apply, isotropyLinearization_apply, hζ,
+    h.fundamentalVectorField_lieMap]
+
+omit [T2Space M] [RiemannianBundle fun x : M ↦ TangentSpace I' x] in
+/-- **The linearized isotropy action of `Gc` on `C.cplx (C.lieMap η)`.** For a complexified action
+and `η` in the isotropy algebra of `x` for the action of `G`, with linearized isotropy action
+`A_η`, the linearized isotropy action of the element `C.cplx (C.lieMap η)` of the isotropy algebra
+of `x` for `Gc` is `J x ∘ A_η`. -/
+theorem IsComplexifiedAction.isotropyLinearization_of_coe_eq_cplx_lieMap
+    (h : IsComplexifiedAction C J) {x : M}
+    {ζ : (InfinitesimalAction.fundamental IC Gc I' M).isotropy x}
+    {η : (InfinitesimalAction.fundamental I G I' M).isotropy x}
+    (hζ : (ζ : GroupLieAlgebra IC Gc) = C.cplx (C.lieMap η)) :
+    isotropyLinearization I' x ζ =
+      (J.toEndomorphism x ∘L isotropyLinearization I' x η : E' →L[ℝ] E') := by
+  -- Both sides are linearizations at `x` of vector fields, and the field of `ζ` is `J X_η`, with
+  -- `X_η` the field of `η`, which vanishes at `x`.
+  have hX : fundamentalVectorField I' (ζ : GroupLieAlgebra IC Gc) =
+      fun y ↦ J.toEndomorphism y (fundamentalVectorField I' (η : GroupLieAlgebra I G) y) := by
+    ext1 y
+    rw [hζ, h.fundamentalVectorField_cplx_lieMap]
+  have hη : fundamentalVectorField I' (η : GroupLieAlgebra I G) x = 0 := by
+    rw [← InfinitesimalAction.fundamental_apply]
+    exact (InfinitesimalAction.mem_isotropy_iff _ x).1 η.property
+  have hd := (contMDiff_fundamentalVectorField (I' := I') (m := 1) (n := ∞) (by simp)
+    (η : GroupLieAlgebra I G) x).mdifferentiableAt one_ne_zero
+  rw [isotropyLinearization_apply, isotropyLinearization_apply, I'.range_eq_univ,
+    VectorField.mpullbackWithin_univ, VectorField.mpullbackWithin_univ,
+    ← sectionLinearization_eq_fderiv_mpullback_extChartAt_symm,
+    ← sectionLinearization_eq_fderiv_mpullback_extChartAt_symm, hX]
+  exact sectionLinearization_clm_apply_of_eq_zero (J.toEndomorphism.contMDiff x).continuousAt
+    hd hη
+
+omit [T2Space M] [RiemannianBundle fun x : M ↦ TangentSpace I' x] in
+/-- **The linearized isotropy action of `Gc` on the image of the isotropy algebra of `G`.** For a
+complexified action and `ξ`, `η` in the isotropy algebra of `x` for the action of `G`, with
+linearized isotropy actions `A_ξ` and `A_η`, the linearized isotropy action of the element
+`C.lieMap ξ + C.cplx (C.lieMap η)` of the isotropy algebra of `x` for `Gc` is `A_ξ + J x ∘ A_η`. -/
+theorem IsComplexifiedAction.isotropyLinearization_of_coe_eq_lieMap_add_cplx_lieMap
+    (h : IsComplexifiedAction C J) {x : M}
+    {ζ : (InfinitesimalAction.fundamental IC Gc I' M).isotropy x}
+    {ξ η : (InfinitesimalAction.fundamental I G I' M).isotropy x}
+    (hζ : (ζ : GroupLieAlgebra IC Gc) = C.lieMap ξ + C.cplx (C.lieMap η)) :
+    isotropyLinearization I' x ζ = isotropyLinearization I' x ξ +
+      (J.toEndomorphism x ∘L isotropyLinearization I' x η : E' →L[ℝ] E') := by
+  have hsplit : ζ = ⟨_, h.lieMap_mem_isotropy ξ⟩ + ⟨_, h.cplx_lieMap_mem_isotropy η⟩ :=
+    Subtype.ext hζ
+  rw [hsplit, map_add, h.isotropyLinearization_of_coe_eq_lieMap rfl,
+    h.isotropyLinearization_of_coe_eq_cplx_lieMap rfl]
+
+section ComplexOrbitNormal
+
+omit [I'.Boundaryless] [T2Space M]
+
+/-- **The complex structure of the complex orbit normal space.** For a metric with
+`g(u, w) = σ(u, J w)`, the restriction of `J x` to the complex orbit normal space at `x`, which it
+preserves (`SymplecticGeometry.apply_mem_complexOrbitNormal`). -/
+noncomputable def complexOrbitNormalAlmostComplex
+    (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) (x : M) :
+    AlmostComplexStructure (complexOrbitNormal I G J x) :=
+  (J.almostComplexStructureAt x).restrict _ fun _ hv ↦ by
+    simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+      ContinuousLinearMap.coe_coe] using apply_mem_complexOrbitNormal hg hv
+
+variable {hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)} {x : M}
+
+/-- On the complex orbit normal space, `complexOrbitNormalAlmostComplex` acts as `J x`. -/
+@[simp]
+theorem coe_complexOrbitNormalAlmostComplex_apply (v : complexOrbitNormal I G J x) :
+    (complexOrbitNormalAlmostComplex hg x v : TangentSpace I' x) = J x v := by
+  rw [complexOrbitNormalAlmostComplex, AlmostComplexStructure.coe_restrict_apply,
+    SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
+
+/-- `J x` preserves norms on the complex orbit normal space. -/
+@[simp]
+theorem norm_complexOrbitNormalAlmostComplex_apply (v : complexOrbitNormal I G J x) :
+    ‖complexOrbitNormalAlmostComplex hg x v‖ = ‖v‖ := by
+  rw [← Submodule.norm_coe v, ← Submodule.norm_coe, coe_complexOrbitNormalAlmostComplex_apply,
+    norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner,
+    SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg]
+
+variable (I G hg x) in
+/-- The complex inner product space structure of the complex orbit normal space given by `J x`
+(`TauCeti.AlmostComplexStructure.complexInnerProductSpace`). -/
+noncomputable abbrev complexOrbitNormalInnerProductSpace :
+    InnerProductSpace ℂ (complexOrbitNormal I G J x) :=
+  (complexOrbitNormalAlmostComplex hg x).complexInnerProductSpace
+    norm_complexOrbitNormalAlmostComplex_apply
+
+end ComplexOrbitNormal
+
 variable [IsTopologicalGroup Gc]
 
 /-- **The representation of the identity component of the stabilizer on the complex orbit normal
@@ -260,6 +386,20 @@ theorem IsComplexifiedAction.sliceRepresentation_apply_almostComplex
   rw [h.coe_sliceRepresentation_apply, h.coe_sliceRepresentation_apply]
   exact DFunLike.congr_fun (h.commute_mfderiv_smul_toEndomorphism hμ hg hJi hJG hx hK
     ((stabilizer Gc x).ambientConnectedComponentOfOne_le g.property)).eq (v : TangentSpace I' x)
+
+/-- **The representation on the complex orbit normal space commutes with its complex
+structure.** This is `IsComplexifiedAction.sliceRepresentation_apply_almostComplex`, for the
+restriction `complexOrbitNormalAlmostComplex` of `J x`. -/
+theorem IsComplexifiedAction.sliceRepresentation_apply_complexOrbitNormalAlmostComplex
+    (g : (stabilizer Gc x).ambientConnectedComponentOfOne) (v : complexOrbitNormal I G J x) :
+    h.sliceRepresentation hμ hg hJi hJG hx hK hσG g (complexOrbitNormalAlmostComplex hg x v) =
+      complexOrbitNormalAlmostComplex hg x (h.sliceRepresentation hμ hg hJi hJG hx hK hσG g v) := by
+  have hv : complexOrbitNormalAlmostComplex hg x v =
+      ⟨J x v, apply_mem_complexOrbitNormal hg v.property⟩ :=
+    Subtype.ext (coe_complexOrbitNormalAlmostComplex_apply v)
+  rw [hv]
+  exact Subtype.ext <| (h.sliceRepresentation_apply_almostComplex g v).trans
+    (coe_complexOrbitNormalAlmostComplex_apply _).symm
 
 /-- **Smoothness of the representation on the complex orbit normal space.** Give the identity
 component `Gc₀` of the stabilizer of `x` in `Gc` the Lie group structure of a closed subgroup
