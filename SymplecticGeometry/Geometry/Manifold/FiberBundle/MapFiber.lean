@@ -86,9 +86,7 @@ which is smooth with onto derivative.
   coordinate change.
 * `Bundle.Trivialization.mfderiv_fiberInclusionMap_mfderiv_snd_apply`: on vertical vectors, the
   derivative of a fibre inclusion inverts that of the fibre coordinate.
-* `TauCeti.MapFiber.Atlas.IsContMDiff.surjective_mfderiv` and
-  `TauCeti.MapFiber.Atlas.IsContMDiff.isSubmersion`: the map of a smooth atlas has onto
-  derivative everywhere, and is a submersion.
+* `TauCeti.MapFiber.Atlas.IsContMDiff.isSubmersion`: the map of a smooth atlas is a submersion.
 * `TauCeti.MapFiber.Atlas.IsContMDiff.contMDiffAt_patchChart` and
   `TauCeti.MapFiber.Atlas.IsContMDiff.surjective_mfderiv_patchChart`: the patch chart of a chart of
   a smooth atlas is smooth with onto derivative.
@@ -115,9 +113,10 @@ which is smooth with onto derivative.
 
 ## Implementation notes
 
-The submersion property follows from `Bundle.Trivialization.isRegularPoint_proj` at every point,
-by Tau Ceti's `ContMDiff.isSubmersionOfComplement_of_surjective_mfderiv`; this is why it assumes
-finite dimensions and a boundaryless total space. The range of the derivative of a fibre
+The submersion property follows from Tau Ceti's
+`TauCeti.MapFiber.Atlas.IsContMDiff.isRegularPoint_proj`, regularity at every point, by Tau Ceti's
+`ContMDiff.isSubmersionOfComplement_of_surjective_mfderiv`; this is why it assumes finite
+dimensions and a boundaryless total space. The range of the derivative of a fibre
 inclusion lies in the kernel by Tau Ceti's `TauCeti.range_mfderiv_le_ker_mfderiv_of_eventually_eq`.
 The reverse inclusion uses the chain rule and assumes nothing about dimensions: near a point of the
 source, `proj` is the first coordinate of `e`, and the fibre inclusion is the inverse of `e`
@@ -574,6 +573,19 @@ theorem mem_patchSet_iff {b₀ : B} {x : EB} :
       x ∈ (extChartAt IB b₀).target ∧ (extChartAt IB b₀).symm x ∈ e.baseSet := by
   rw [patchSet_def, mem_inter_iff, mem_preimage]
 
+/-- A point `c` of the source of the extended chart `φ` of `B` at `b₀` is sent by `φ` into the
+patch of `e` if and only if it lies in the base set of `e`. -/
+theorem extChartAt_mem_patchSet_iff {b₀ c : B} (hc : c ∈ (extChartAt IB b₀).source) :
+    extChartAt IB b₀ c ∈ e.patchSet IB b₀ ↔ c ∈ e.baseSet := by
+  rw [mem_patchSet_iff, (extChartAt IB b₀).left_inv hc]
+  exact and_iff_right ((extChartAt IB b₀).map_source hc)
+
+/-- The extended chart `φ` of `B` at `b₀` sends a point of the base set of `e` in the source of
+the chart of `B` at `b₀` into the patch of `e`. -/
+theorem extChartAt_mem_patchSet {b₀ c : B} (hc : c ∈ e.baseSet ∩ (chartAt HB b₀).source) :
+    extChartAt IB b₀ c ∈ e.patchSet IB b₀ :=
+  (extChartAt_mem_patchSet_iff (by rw [extChartAt_source]; exact hc.2)).2 hc.1
+
 /-- The patch map sends `q` to a point over `φ⁻¹ q.1` when `φ⁻¹ q.1` lies in the base set of
 `e`. -/
 theorem proj_patchMap {b₀ : B} {q : EB × F} (hq : (extChartAt IB b₀).symm q.1 ∈ e.baseSet) :
@@ -611,10 +623,8 @@ theorem mapsTo_patchChart (b₀ : B) :
     MapsTo (e.patchChart IB b₀) (e.source ∩ proj ⁻¹' (chartAt HB b₀).source)
       (e.patchSet IB b₀ ×ˢ univ) := by
   intro p hp
-  have hpb : proj p ∈ (extChartAt IB b₀).source := by rw [extChartAt_source]; exact hp.2
-  refine ⟨mem_patchSet_iff.2 ⟨(extChartAt IB b₀).map_source hpb, ?_⟩, mem_univ _⟩
-  rw [fst_patchChart, (extChartAt IB b₀).left_inv hpb]
-  exact e.mem_source.1 hp.1
+  rw [mem_prod, fst_patchChart]
+  exact ⟨extChartAt_mem_patchSet ⟨e.mem_source.1 hp.1, hp.2⟩, mem_univ _⟩
 
 variable (IB) in
 /-- The patch map sends the product of the patch with `F` into the points of the source of `e`
@@ -702,13 +712,6 @@ theorem IsContMDiff.mdifferentiable_trivAt (hA : A.IsContMDiff n IB IF IM) (hn :
     (b : B) : (A.trivAt b).toOpenPartialHomeomorph.MDifferentiable IM (IB.prod IF) :=
   ⟨(hA.contMDiffOn_trivAt b).mdifferentiableOn hn,
     (hA.contMDiffOn_trivAt_symm b).mdifferentiableOn hn⟩
-
-/-- The map of a `C^n` atlas, `n ≠ 0`, has onto derivative at every point. -/
-theorem IsContMDiff.surjective_mfderiv (hA : A.IsContMDiff n IB IF IM) (hn : n ≠ 0) (x : M) :
-    Surjective (mfderiv IM IB proj x) :=
-  TauCeti.isRegularPoint_iff.1 <| (A.trivAt (proj x)).isRegularPoint_proj
-    (hA.mdifferentiable_trivAt hn (proj x))
-    ((A.trivAt (proj x)).mem_source.2 (A.mem_baseSet_trivAt (proj x)))
 
 /-- **The dimension count of an atlas.** If `proj : M → B` has a `C^n` atlas with model fibre
 `F`, `n ≠ 0`, `M` is finite-dimensional and has a point, then `dim M = dim B + dim F`: the
@@ -890,7 +893,8 @@ between finite-dimensional manifolds with `M` boundaryless, then `proj` is a `C^
 theorem isSubmersion (hA : A.IsContMDiff n IB IF IM) (hn : 1 ≤ n) :
     Manifold.IsSubmersion IM IB n proj :=
   (hA.contMDiff_proj.isSubmersionOfComplement_of_surjective_mfderiv hn
-    (hA.surjective_mfderiv (ne_of_gt (zero_lt_one.trans_le hn)))).isSubmersion
+    fun x ↦ TauCeti.isRegularPoint_iff.1
+      (hA.isRegularPoint_proj (ne_of_gt (zero_lt_one.trans_le hn)) x)).isSubmersion
 
 /-- **The vertical distribution of a smooth atlas.** If `proj : M → B` has a `C^n` atlas, with
 `M` boundaryless and both models finite-dimensional, then for `m + 1 ≤ n` the vertical spaces, the
