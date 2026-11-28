@@ -366,8 +366,9 @@ $g_k$).
   every large $k$, of asymptotically holomorphic $s_k$ satisfying conditions
   1 and 2 with one $\eta$; the local step from the avoidance estimate in
   target dimension two, the global step from part 64's iteration.
-- `finite_zeroSet`, `zeroSet_card_eq`: the zero set is finite, each zero is
-  positive by `orientation_map_add_of_norm_lt`, and its cardinality is
+- `IsUniformlyTransversePair.finite_zeroSet`,
+  `IsUniformlyTransversePair.zeroSet_card_eq` in `Transversality/Pair/ZeroSet.lean`:
+  the zero set is finite, each zero is positive by `orientation_map_add_of_norm_lt`, and its cardinality is
   $\langle e(L^{\otimes k}\otimes\mathbb C^2),[M]\rangle=k^2m$, by Tau Ceti's
   `TauCeti.VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_sign`,
   the library's `eulerClass_prod` (`Topology/VectorBundle/Orientation/Whitney.lean`)
