@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CutoffLeaf
 
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
 import TauCeti.Analysis.Real.Sqrt
@@ -429,6 +430,11 @@ theorem deriv_sqrt_sixtyFour_mul_sq_add_le (ℓ r : ℝ) :
   (deriv_sqrt_mul_sq_add_le (by norm_num) (sq_nonneg ℓ)).trans_eq
     (by rw [show (64 : ℝ) = 8 ^ 2 by norm_num]; exact sqrt_sq (by norm_num))
 
+/-- For `ℓ, r ≥ 0`, the standard leaf `√(64 r² + ℓ²)` is at most `8 r + ℓ`. -/
+theorem sqrt_sixtyFour_mul_sq_add_le {ℓ r : ℝ} (hℓ : 0 ≤ ℓ) (hr : 0 ≤ r) :
+    √(64 * r ^ 2 + ℓ ^ 2) ≤ 8 * r + ℓ :=
+  (sqrt_le_left (by positivity)).2 (by nlinarith)
+
 /-! ### The bridge leaves -/
 
 /-- **The bridge leaf** over the cylinder of radius `δ`: the smoothed maximum, of width `η`, of a
@@ -621,8 +627,7 @@ theorem isConvexShapeAt_bridgeLeaf_sqrt (hδ : 0 < δ) {ℓ η t r : ℝ} (hℓ 
     hS2.add contDiffAt_const
   -- The standard leaf lies between `8 r` and `8 r + ℓ`, with slope at most `8`.
   have hQ8 := eight_mul_le_sqrt_sixtyFour_mul_sq_add ℓ r
-  have hQle : √(64 * r ^ 2 + ℓ ^ 2) ≤ 8 * r + ℓ :=
-    (sqrt_le_left (by positivity)).2 (by nlinarith)
+  have hQle := sqrt_sixtyFour_mul_sq_add_le hℓ hr₀.le
   have hdQ := deriv_sqrt_sixtyFour_mul_sq_add_le ℓ r
   -- The raised Struwe/line shape lies between `3 ℓ + 30 δ` and `2 r + δ / 8 + t`.
   have hSδ := (struweShape_four_zero_self_mem_Icc hδ).2
@@ -703,8 +708,7 @@ theorem bridgeLeaf_sqrtAddLeaf_eqOn_sqrt {L : ℝ} (hL : 0 < L) (hδ : 0 < δ) {
       self_mem_Ici (mem_Ici.2 hr.le) hr.le
     have hP := struweShape_le_struweLineShape hδ r
     have hA := sqrtAddLeaf_le L hδ.le hℓ (hδ.trans hr).le
-    have hQ : √(64 * r ^ 2 + ℓ ^ 2) ≤ 8 * r + ℓ :=
-      (sqrt_le_left (by nlinarith)).2 (by nlinarith)
+    have hQ := sqrt_sixtyFour_mul_sq_add_le hℓ (hδ.trans hr).le
     rw [bridgeLeaf_eq_right (by positivity) (by nlinarith),
       bridgeLeaf_eq_right (by positivity) (by nlinarith)]
 
@@ -834,6 +838,12 @@ theorem add_le_bridgeHeight (L : ℝ) (hδ : 0 < δ) (ℓ₀ : ℝ) :
   rw [bridgeHeight_def]
   linarith [(struweShape_four_zero_self_mem_Icc hδ).2]
 
+/-- For `L ≥ 0`, `δ > 0` and `ℓ ≤ ℓ₀`, the height `bridgeHeight L δ ℓ₀` is at least
+`6 ℓ + 24 δ`. -/
+theorem six_mul_add_le_bridgeHeight {L ℓ₀ ℓ : ℝ} (hL : 0 ≤ L) (hδ : 0 < δ) (hℓ : ℓ ≤ ℓ₀) :
+    6 * ℓ + 24 * δ ≤ bridgeHeight L δ ℓ₀ := by
+  nlinarith [add_le_bridgeHeight L hδ ℓ₀, mul_nonneg hL hδ.le]
+
 /-- For `δ > 0`, the height `t₁ = bridgeHeight L δ ℓ₀` of the bridge family is at most
 `6 ℓ₀ + (30 + 8 L) δ`, since `S δ ≥ -√30 δ ≥ -6 δ` for `S = struweShape δ 4 0`. -/
 theorem bridgeHeight_le (L : ℝ) (hδ : 0 < δ) (ℓ₀ : ℝ) :
@@ -867,6 +877,13 @@ theorem bridgeWidth_le_six_mul_div (δ M : ℝ) : bridgeWidth δ M ≤ 6 * δ / 
 
 theorem bridgeWidth_pos (hδ : 0 < δ) {M : ℝ} (hM : 0 ≤ M) : 0 < bridgeWidth δ M :=
   lt_min (by positivity) (by positivity)
+
+/-- For `δ > 0` and `M ≥ 0`, the widths `δ / 200 - (δ / 200 - bridgeWidth δ M) * smoothTransition x`
+of the second stage of the bridge family lie in `(0, δ / 200]`. -/
+theorem sub_sub_bridgeWidth_mul_mem_Ioc (hδ : 0 < δ) {M : ℝ} (hM : 0 ≤ M) (x : ℝ) :
+    δ / 200 - (δ / 200 - bridgeWidth δ M) * smoothTransition x ∈ Ioc 0 (δ / 200) :=
+  have h := smoothTransition.sub_mul_mem_Icc (bridgeWidth_le δ M) x
+  ⟨(bridgeWidth_pos hδ hM).trans_le h.1, h.2⟩
 
 /-- **The glued bridge family** over the cylinder of radius `δ`, for `ℓ` from `7 δ` to
 `ℓ₁ = 2 ℓ₀`, made of bridge leaves (`SymplecticGeometry.bridgeLeaf`). With
@@ -1037,13 +1054,10 @@ theorem isConvexShapeAt_bridgeFamily {L ℓ₀ M ℓ r : ℝ}
   · -- The second stage, of width between `η₁` and `δ / 200`.
     refine IsConvexShapeAt.congr_of_eventuallyEq ?_
       (hev (bridgeFamily_eqOn_sqrt (by linarith) hδ M F ⟨h15.le, h0⟩))
-    have hτ₀ := smoothTransition.nonneg ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
-    have hτ₁ := smoothTransition.le_one ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
-    refine isConvexShapeAt_bridgeLeaf_sqrt hδ (by linarith) ⟨?_, ?_⟩ ?_ hr
-    · nlinarith
-    · nlinarith
-    · rw [bridgeHeight_def]
-      nlinarith
+    refine isConvexShapeAt_bridgeLeaf_sqrt hδ (by linarith)
+      (sub_sub_bridgeWidth_mul_mem_Ioc hδ (by linarith) _) ?_ hr
+    rw [bridgeHeight_def]
+    nlinarith
   · -- The last stage, for the shape `F ℓ`.
     have hmem : ℓ ∈ Icc ℓ₀ (2 * ℓ₀) := ⟨h0.le, hℓ₁⟩
     have hmem₀ : ℓ₀ ∈ Icc ℓ₀ (2 * ℓ₀) := ⟨le_rfl, by linarith⟩
@@ -1097,16 +1111,13 @@ theorem contDiffAt_bridgeLeaf_sqrt (L : ℝ) (hδ : 0 < δ) (ℓ₀ : ℝ) {M : 
     ContDiffAt ℝ ∞ (fun q : ℝ × ℝ ↦ bridgeLeaf δ (δ / 200 - (δ / 200 - bridgeWidth δ M) *
         smoothTransition ((q.1 - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2)))
       (fun r ↦ √(64 * r ^ 2 + q.1 ^ 2)) (bridgeHeight L δ ℓ₀) q.2) p := by
-  have hτ := smoothTransition.le_one ((p.1 - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
-  have hη₀ := bridgeWidth_pos hδ hM
-  have hη₁ := bridgeWidth_le δ M
   have hp₀ : 0 < p.2 := hδ.trans hp
   refine contDiffAt_bridgeLeaf (η := fun ℓ ↦ δ / 200 - (δ / 200 - bridgeWidth δ M) *
       smoothTransition ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2)))
     (G := fun ℓ r ↦ √(64 * r ^ 2 + ℓ ^ 2)) (t := fun _ ↦ bridgeHeight L δ ℓ₀) hδ
     (contDiffAt_const.sub (contDiffAt_const.mul (smoothTransition.contDiffAt.comp _
-      ((contDiffAt_id.sub contDiffAt_const).div_const _)))) (by nlinarith) ?_
-    contDiffAt_const hp
+      ((contDiffAt_id.sub contDiffAt_const).div_const _))))
+    (sub_sub_bridgeWidth_mul_mem_Ioc hδ hM _).1.ne' ?_ contDiffAt_const hp
   exact ((contDiffAt_const.mul (contDiffAt_snd.pow 2)).add (contDiffAt_fst.pow 2)).sqrt
     (by positivity)
 
@@ -1169,13 +1180,11 @@ theorem exists_eqOn_bridgeFamily_struweShape {L ℓ₀ M ℓ : ℝ} (hL : 0 ≤ 
   rcases le_or_gt ℓ ℓ₀ with h0 | h0
   · -- At `δ` the standard leaf is at most `8 δ + ℓ₀`, below the raised shape `≥ 6 ℓ₀ + 24 δ`.
     rw [bridgeFamily_of_lt_of_le h15 h0]
-    have hτ₀ := smoothTransition.nonneg ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
-    have hτ₁ := smoothTransition.le_one ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
-    have hQ : √(64 * δ ^ 2 + ℓ ^ 2) ≤ 8 * δ + ℓ :=
-      (sqrt_le_left (by positivity)).2 (by nlinarith)
-    exact ⟨_, exists_eqOn_bridgeLeaf_struweShape hδ (by nlinarith)
+    have hη := sub_sub_bridgeWidth_mul_mem_Ioc hδ hM ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
+    have hQ := sqrt_sixtyFour_mul_sq_add_le hℓ₁ hδ.le
+    exact ⟨_, exists_eqOn_bridgeLeaf_struweShape hδ hη.1
       (by fun_prop : Continuous fun r : ℝ ↦ √(64 * r ^ 2 + ℓ ^ 2)).continuousWithinAt
-      (by rw [bridgeHeight_def]; nlinarith)⟩
+      (by rw [bridgeHeight_def]; nlinarith [hη.2, mul_nonneg hL hδ.le])⟩
   · -- Up to `7 δ / 2` both pieces of the last stage are Struwe's shape plus constants.
     rw [bridgeFamily_of_lt (by linarith) h0]
     obtain ⟨c, hc⟩ := hFS ℓ ⟨h0.le, hℓ₂⟩
@@ -1260,9 +1269,8 @@ theorem bridgeFamily_eq_sqrt_of_le {L ℓ₀ M ℓ r : ℝ} (hL : 0 < L) (hδ : 
     exact bridgeLeaf_eq_sqrt hδ ⟨by positivity, by linarith⟩ hrδ (by nlinarith)
       (sqrtAddLeaf_of_ge hL hδ (by nlinarith))
   · rw [bridgeFamily_of_lt_of_le h15 hℓ]
-    have hτ₀ := smoothTransition.nonneg ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
-    have hτ₁ := smoothTransition.le_one ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
-    exact bridgeLeaf_eq_sqrt hδ ⟨by nlinarith, by nlinarith⟩ hrδ h6 rfl
+    have hη := sub_sub_bridgeWidth_mul_mem_Ioc hδ hM ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
+    exact bridgeLeaf_eq_sqrt hδ ⟨hη.1, by linarith [hη.2]⟩ hrδ h6 rfl
 
 /-- **The far part of the bridge family is standard.** Let `L, δ > 0`, `15 δ / 2 < ℓ₀`,
 `M ≥ 0`, `t₁ = bridgeHeight L δ ℓ₀`, and let every `F ℓ`, `ℓ ∈ [ℓ₀, 2 ℓ₀]`, be the standard
@@ -1323,11 +1331,8 @@ theorem bridgeFamily_le_or_eq {L ℓ₀ M ℓ r : ℝ} (hL : 0 ≤ L) (hδ : 0 <
       (by linarith [sqrtAddLeaf_le L hδ.le hℓ₁ hr₀']))
   rcases le_or_gt ℓ ℓ₀ with h0 | h0
   · rw [bridgeFamily_of_lt_of_le h15 h0]
-    have hτ₀ := smoothTransition.nonneg ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
-    have hτ₁ := smoothTransition.le_one ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
-    have hQ : √(64 * r ^ 2 + ℓ ^ 2) ≤ 8 * r + ℓ :=
-      (sqrt_le_left (by positivity)).2 (by nlinarith)
-    exact Or.inl (key ⟨by nlinarith, by nlinarith⟩ le_rfl (by linarith))
+    have hQ := sqrt_sixtyFour_mul_sq_add_le hℓ₁ hr₀'
+    exact Or.inl (key (sub_sub_bridgeWidth_mul_mem_Ioc hδ hM _) le_rfl (by linarith))
   · -- In the last stage the leaf is `F ℓ` where `F ℓ` lies `η₁` above the raised shape, and
     -- otherwise within `3 η₁ / 2` of the raised shape.
     rw [bridgeFamily_of_lt (by linarith) h0]
@@ -1366,20 +1371,13 @@ theorem bridgeFamily_le_sqrt_or_eq {L ℓ₀ M ℓ r : ℝ} (hL : 0 < L) (hδ : 
 
 /-! ### Lower bounds on the slopes of the glued bridge family -/
 
-/-- For `δ > 0` and `M ≥ 0`, the widths of the second stage of the bridge family lie in
-`(0, δ / 200]`. -/
-theorem sub_mul_smoothTransition_mem_Ioc (hδ : 0 < δ) {M : ℝ} (hM : 0 ≤ M) (x : ℝ) :
-    δ / 200 - (δ / 200 - bridgeWidth δ M) * smoothTransition x ∈ Ioc 0 (δ / 200) := by
-  constructor <;> nlinarith [bridgeWidth_pos hδ hM, bridgeWidth_le δ M,
-    smoothTransition.nonneg x, smoothTransition.le_one x]
-
 /-- For `δ > 0`, `ℓ ≥ 0`, `0 < η ≤ δ`, `ℓ + 35 δ ≤ t` and `r ∈ (δ, 7 δ / 2)`, the bridge leaf
 of width `η` of the standard leaf has at `r` the Struwe slope `1 / √(log (r / δ))`: the standard
 leaf, at most `8 r + ℓ`, lies more than `η` below the raised shape, at least `2 r - 8 δ + t`. -/
 theorem deriv_bridgeLeaf_sqrt_of_lt (hδ : 0 < δ) {ℓ η t r : ℝ} (hℓ : 0 ≤ ℓ)
     (hη : η ∈ Ioc 0 δ) (ht : ℓ + 35 * δ ≤ t) (hr : δ < r) (hr₇ : r < 7 * δ / 2) :
     deriv (bridgeLeaf δ η (fun x ↦ √(64 * x ^ 2 + ℓ ^ 2)) t) r = 1 / √(log (r / δ)) := by
-  have hs : √(64 * r ^ 2 + ℓ ^ 2) ≤ 8 * r + ℓ := (sqrt_le_left (by linarith)).2 (by nlinarith)
+  have hs := sqrt_sixtyFour_mul_sq_add_le hℓ (hδ.trans hr).le
   rw [deriv_bridgeLeaf_of_lt hδ hη.1 hr (by fun_prop) ?_, deriv_struweLineShape_of_lt hδ hr hr₇]
   linarith [two_mul_sub_le_struweLineShape hδ r, hη.2]
 
@@ -1397,7 +1395,7 @@ theorem two_div_three_le_deriv_bridgeLeaf_sqrt (hδ : 0 < δ) {ℓ η t r : ℝ}
     (by rw [sub_neg_eq_add]; exact hpos.ne')
   simp only [sub_neg_eq_add] at hd
   refine le_trans (le_min ?_ hP) (min_deriv_le_deriv_bridgeLeaf hδ η t hr hd.differentiableAt)
-  have hs : √(64 * r ^ 2 + ℓ ^ 2) ≤ 8 * r + ℓ := (sqrt_le_left (by nlinarith)).2 (by nlinarith)
+  have hs := sqrt_sixtyFour_mul_sq_add_le hℓ (hδ.trans hr).le
   rw [hd.deriv, le_div_iff₀ (sqrt_pos.2 hpos)]
   linarith [two_mul_sub_le_struweLineShape hδ r, hη.2]
 
@@ -1422,10 +1420,10 @@ theorem one_div_sqrt_log_le_deriv_bridgeFamily {L ℓ₀ M ℓ r : ℝ} (hL : Is
   rcases le_or_gt ℓ ℓ₀ with h0 | h0
   · -- The second stage: near `r` the leaf is the raised Struwe/line shape.
     rw [bridgeFamily_of_lt_of_le h15 h0]
-    have hη := sub_mul_smoothTransition_mem_Ioc hδ hM ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
-    rw [deriv_bridgeLeaf_sqrt_of_lt hδ (by linarith) ⟨hη.1, by linarith [hη.2]⟩
-      (by nlinarith [add_le_bridgeHeight L hδ ℓ₀, mul_nonneg (zero_le_one.trans hL.one_le) hδ.le])
-      hr₁ (by linarith)]
+    have hη := sub_sub_bridgeWidth_mul_mem_Ioc hδ hM ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
+    have ht := six_mul_add_le_bridgeHeight (zero_le_one.trans hL.one_le) hδ h0
+    rw [deriv_bridgeLeaf_sqrt_of_lt hδ (by linarith) ⟨hη.1, by linarith [hη.2]⟩ (by linarith) hr₁
+      (by linarith)]
   · -- The last stage: up to `9 δ / 2` both pieces are Struwe's shape plus constants.
     rw [bridgeFamily_of_lt (by linarith) h0]
     obtain ⟨c, hc⟩ := hFS ℓ ⟨h0.le, hℓ₁⟩
@@ -1454,10 +1452,10 @@ theorem two_div_three_le_deriv_bridgeFamily {L ℓ₀ M ℓ r : ℝ} (hL : IsCut
         (Ioi_mem_nhds hr)).differentiableAt one_ne_zero
   · -- The second stage, raised to `t₁ ≥ 6 ℓ₀ + 24 δ`.
     rw [bridgeFamily_of_lt_of_le h15 h0]
-    have hη := sub_mul_smoothTransition_mem_Ioc hδ hM ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
+    have hη := sub_sub_bridgeWidth_mul_mem_Ioc hδ hM ((ℓ - 15 * δ / 2) / (ℓ₀ - 15 * δ / 2))
+    have ht := six_mul_add_le_bridgeHeight (zero_le_one.trans hL.one_le) hδ h0
     exact two_div_three_le_deriv_bridgeLeaf_sqrt hδ (by linarith) ⟨hη.1, by linarith [hη.2]⟩
-      (by nlinarith [add_le_bridgeHeight L hδ ℓ₀, mul_nonneg (zero_le_one.trans hL.one_le) hδ.le])
-      hr
+      (by linarith) hr
 
 /-- **The corners of the last stage of the bridge family are high.** Let `δ > 0`,
 `15 δ / 2 < ℓ₀` and `M ≥ 0`, and let every `F ℓ`, `ℓ ∈ [ℓ₀, 2 ℓ₀]`, be a constant plus
@@ -1483,7 +1481,7 @@ theorem lt_bridgeFamily_self {L ℓ₀ M ℓ : ℝ} (hδ : 0 < δ) (hℓ₀ : 15
     exact h0.trans_le (hF.trans (le_bridgeLeaf_left (bridgeWidth_pos hδ hM) _ _ _))
   · rw [bridgeFamily_of_lt_of_le hℓ₀ le_rfl]
     exact (lt_sqrt_of_sq_lt (by nlinarith : ℓ₀ ^ 2 < 64 * δ ^ 2 + ℓ₀ ^ 2)).trans_le
-      (le_bridgeLeaf_left (sub_mul_smoothTransition_mem_Ioc hδ hM _).1
+      (le_bridgeLeaf_left (sub_sub_bridgeWidth_mul_mem_Ioc hδ hM _).1
         (fun r ↦ √(64 * r ^ 2 + ℓ₀ ^ 2)) _ δ)
 
 end SymplecticGeometry
