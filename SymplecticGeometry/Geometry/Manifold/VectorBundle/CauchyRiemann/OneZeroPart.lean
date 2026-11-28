@@ -56,9 +56,10 @@ terms of the real one-forms `a = Re η + Im η ∘ j` and `b = Re η - Im η ∘
 `v ↦ ½ (a v - i a (j v)) • w` and `v ↦ ½ (b v + i b (j v)) • w`. If `j x` preserves the norms
 of a metric on `T_x M`, their operator norms are `‖a‖ ‖w‖ / 2` and `‖b‖ ‖w‖ / 2`
 (`TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_smulRight`,
-`TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_smulRight`), by the bound
-`TauCeti.AlmostComplexStructure.sq_add_sq_apply_le`. These formulas come from the proof of Lemma 12
-of [Giroux2017].
+`TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_smulRight`), since the real-linear map
+`v ↦ a v - i a (j v)` has norm `‖a‖`
+(`TauCeti.AlmostComplexStructure.norm_eq_of_forall_apply_eq_sub_I_mul`). These formulas come from
+the proof of Lemma 12 of [Giroux2017].
 
 ## Main definitions
 
@@ -295,33 +296,23 @@ theorem norm_oneZeroPart_smulRight (hj : ∀ v : TangentSpace I x, ‖j x v‖ =
     ‖j.oneZeroPart (η.smulRight w)‖ =
       ‖Complex.reCLM ∘L η + Complex.imCLM ∘L η ∘L j.toEndomorphism x‖ * ‖w‖ / 2 := by
   set a := Complex.reCLM ∘L η + Complex.imCLM ∘L η ∘L j.toEndomorphism x
-  have key (v : TangentSpace I x) :
-      ‖j.oneZeroPart (η.smulRight w) v‖ = 2⁻¹ * √(a v ^ 2 + a (j x v) ^ 2) * ‖w‖ := by
-    have h : (a v : ℂ) - Complex.I * a (j x v) = a v + ((-a (j x v) : ℝ) : ℂ) * Complex.I := by
-      push_cast
-      ring
-    rw [oneZeroPart_smulRight_apply_eq_re_add_im, norm_smul, norm_mul, h, Complex.norm_add_mul_I,
-      neg_sq]
-    norm_num
-  have hle (v : TangentSpace I x) : √(a v ^ 2 + a (j x v) ^ 2) ≤ ‖a‖ * ‖v‖ := by
-    rw [Real.sqrt_le_left (by positivity), mul_pow]
-    simpa only [almostComplexStructureAt_apply] using
-      (j.almostComplexStructureAt x).sq_add_sq_apply_le
-        (fun v ↦ by simpa only [almostComplexStructureAt_apply] using hj v) a v
-  refine ContinuousLinearMap.opNorm_eq_of_bounds (by positivity) (fun v ↦ ?_) fun N hN h ↦ ?_
-  · rw [key]
-    calc 2⁻¹ * √(a v ^ 2 + a (j x v) ^ 2) * ‖w‖ ≤ 2⁻¹ * (‖a‖ * ‖v‖) * ‖w‖ := by gcongr; exact hle v
-      _ = ‖a‖ * ‖w‖ / 2 * ‖v‖ := by ring
-  · have hb : ‖a.smulRight w‖ ≤ 2 * N := by
-      refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-      have hv := h v
-      have habs : |a v| ≤ √(a v ^ 2 + a (j x v) ^ 2) :=
-        Real.abs_le_sqrt (le_add_of_nonneg_right (sq_nonneg _))
-      rw [key] at hv
-      rw [ContinuousLinearMap.smulRight_apply, norm_smul, Real.norm_eq_abs]
-      nlinarith [norm_nonneg w]
-    rw [ContinuousLinearMap.norm_smulRight_apply] at hb
-    linarith
+  set c := Complex.ofRealCLM ∘L a.smulRight (‖w‖ / 2)
+  have hf := (j.almostComplexStructureAt x).norm_eq_of_forall_apply_eq_sub_I_mul
+    (fun v ↦ by simpa only [almostComplexStructureAt_apply] using hj v) (a.smulRight (‖w‖ / 2))
+    (c - Complex.I • (c ∘L j.toEndomorphism x)) (fun v ↦ by simp [c])
+  rw [ContinuousLinearMap.norm_smulRight_apply, Real.norm_of_nonneg (by positivity)] at hf
+  rw [mul_div_assoc, ← hf]
+  refine ContinuousLinearMap.opNorm_ext _ _ fun v ↦ ?_
+  have hL : j.oneZeroPart (η.smulRight w) v = (2⁻¹ * ((a v : ℂ) - Complex.I * a (j x v))) • w :=
+    oneZeroPart_smulRight_apply_eq_re_add_im j η w v
+  have h : (c - Complex.I • (c ∘L j.toEndomorphism x)) v =
+      (a v - Complex.I * a (j x v)) * (‖w‖ / 2 : ℝ) := by
+    simp [c]
+    ring
+  rw [hL, h, norm_smul, norm_mul, norm_mul, Complex.norm_real,
+    Real.norm_of_nonneg (by positivity)]
+  norm_num
+  ring
 
 /-- For a metric on `T_x M` for which `j x` preserves norms, the `(0,1)`-part of the rank-one form
 `η ⊗ w` has operator norm `‖b‖ ‖w‖ / 2`, where `b = Re η - Im η ∘ j` is the real one-form of
