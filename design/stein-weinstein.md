@@ -3135,9 +3135,12 @@ agree (forms pulled back by `Subtype.val`).
      moves the function from `f p + R_i` to `f p + R_{i+1}` with the field
      `A t_{i+1}` fixed; the last move goes to `f p + Q'`. The homotopies
      glue by `IsWeinsteinHomotopy.trans` at the barriers of *Barriers*.
-  The linear step 2 is a lemma about operators on the model space,
-  stated in the same file; step 3 is stated for any finite-dimensional
-  real normed space in `Analysis/ODE/LyapunovBilinForm.lean`. The target
+  The spectral splitting of step 2 is proved for any finite-dimensional
+  real symplectic vector space in
+  `LinearAlgebra/Symplectic/LiouvilleSpectrum.lean`, and its block form
+  (#9445) goes under `LinearAlgebra/Symplectic/` too; step 3 is stated
+  for any finite-dimensional real normed space in
+  `Analysis/ODE/LyapunovBilinForm.lean`. The target
   of 16b is the case `(ω', X', f')` = the constant form, `modelHandleField
   k m` and `f p + modelHandle k m a b` read through the chart: the
   corollary `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`.
