@@ -29,6 +29,8 @@ its fundamental vector field `X_{ξ₁}` that later work on circle actions uses.
 
 * `SymplecticGeometry.circlePeriodOneGenerator`: the generator `ξ₁` of the Lie algebra of `Circle`
   whose one-parameter subgroup `t ↦ Circle.exp (2 * π * t)` has period one.
+* `SymplecticGeometry.circlePeriodOneCoord`: the coordinate on the Lie algebra of `Circle` along
+  `ξ₁`.
 
 ## Main results
 
@@ -78,6 +80,27 @@ theorem circlePeriodOneGenerator_def :
 theorem circlePeriodOneGenerator_ne_zero : circlePeriodOneGenerator ≠ 0 := by
   rw [circlePeriodOneGenerator_def]
   exact smul_ne_zero (by positivity) circleLieGenerator_ne_zero
+
+/-- The coordinate on the Lie algebra of `Circle` along `circlePeriodOneGenerator`: the linear
+form that takes the value `1` on it (`circlePeriodOneCoord_circlePeriodOneGenerator`). -/
+def circlePeriodOneCoord : Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle) :=
+  (FiniteDimensional.basisSingleton Unit finrank_groupLieAlgebra_circle circlePeriodOneGenerator
+    circlePeriodOneGenerator_ne_zero).coord ()
+
+theorem circlePeriodOneCoord_def :
+    circlePeriodOneCoord = (FiniteDimensional.basisSingleton Unit finrank_groupLieAlgebra_circle
+      circlePeriodOneGenerator circlePeriodOneGenerator_ne_zero).coord () :=
+  (rfl)
+
+/-- The coordinate along `circlePeriodOneGenerator` takes the value `1` on it. -/
+@[simp]
+theorem circlePeriodOneCoord_circlePeriodOneGenerator :
+    circlePeriodOneCoord circlePeriodOneGenerator = 1 := by
+  let b := FiniteDimensional.basisSingleton Unit finrank_groupLieAlgebra_circle
+    circlePeriodOneGenerator circlePeriodOneGenerator_ne_zero
+  have h : b.coord () (b ()) = 1 := by
+    rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_eq_same]
+  rwa [FiniteDimensional.basisSingleton_apply, ← circlePeriodOneCoord_def] at h
 
 /-- For a right action of `Circle` on `M`, the fundamental vector field of
 `circlePeriodOneGenerator` is `2π` times that of `circleLieGenerator`. -/
