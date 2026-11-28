@@ -249,14 +249,10 @@ theorem contMDiffAt_curvature {k m : ℕ∞} [IsManifold I (k + 1) P] [IsManifol
     exact_mod_cast le_self_add.trans hmk
   have : IsManifold I (minSmoothness 𝕜 2) P := IsManifold.of_le h2
   have : IsManifold J (minSmoothness 𝕜 2) B := IsManifold.of_le h2
-  -- See the lifts as those of `D` seen as a `C^k` connection, and the lift of the bracket as
-  -- that of `D` seen as a `C^m` connection.
-  rw [curvature_def, ← hD.horizontalLiftField_of_le v₁ hkn,
-    ← hD.horizontalLiftField_of_le v₂ hkn,
-    ← hD.horizontalLiftField_of_le (mlieBracket J v₁ v₂) hmn]
-  have h₁ := (hD.of_le hkn).contMDiffAt_horizontalLiftField hf hv₁
-  have h₂ := (hD.of_le hkn).contMDiffAt_horizontalLiftField hf hv₂
-  have h₃ := (hD.of_le hmn).contMDiffAt_horizontalLiftField
+  rw [curvature_def]
+  have h₁ := hD.contMDiffAt_horizontalLiftField_of_le hkn hf hv₁
+  have h₂ := hD.contMDiffAt_horizontalLiftField_of_le hkn hf hv₂
+  have h₃ := hD.contMDiffAt_horizontalLiftField_of_le hmn
     (hf.of_le (by gcongr; exact_mod_cast le_self_add.trans hmk))
     (hv₁.mlieBracket_vectorField hv₂ hmk')
   exact (h₁.mlieBracket_vectorField h₂ hmk').sub_section h₃
