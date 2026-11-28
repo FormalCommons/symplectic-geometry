@@ -32,6 +32,8 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   function `c + Σ_j a_j z_j` subtracts `Σ_j a_j dz_j` from `∂f`.
 * `TauCeti.proj_comp_wirtingerDeriv_sub_const_sub_sum_mul`: the same for a map into
   `EuclideanSpace ℂ ι`, row by row.
+* `TauCeti.conjWirtingerDeriv_euclidean_apply`: for a map into `EuclideanSpace ℂ ι`, the
+  coordinates of `\bar∂F` are the `\bar∂` of the coordinates of `F`.
 * `ContDiff.conjWirtingerDeriv_apply` and `ContDiff.wirtingerDeriv_apply`: the Wirtinger
   derivatives of a `C^(m+1)` map, evaluated on a fixed vector, are `C^m`; the global forms of
   Tau Ceti's `ContDiffAt.conjWirtingerDeriv_apply` and `ContDiffAt.wirtingerDeriv_apply`.
@@ -120,6 +122,14 @@ theorem proj_comp_wirtingerDeriv_sub_const_sub_sum_mul {σ ι : Type*} [Fintype 
     simp [sub_sub]
   rw [this]
   exact wirtingerDeriv_sub_const_sub_sum_mul hfi _ _
+
+/-- For a map `F` into `EuclideanSpace ℂ ι` that is differentiable at `x`, coordinate `i` of
+`\bar∂F(x) v` is `\bar∂F_i(x) v`, for the coordinate function `F_i = fun y ↦ F y i`. -/
+theorem conjWirtingerDeriv_euclidean_apply {ι : Type*} [Fintype ι]
+    {F : V → EuclideanSpace ℂ ι} {x : V} (hF : DifferentiableAt ℝ F x) (v : V) (i : ι) :
+    conjWirtingerDeriv F x v i = conjWirtingerDeriv (fun y ↦ F y i) x v := by
+  simpa using
+    (congrArg (· v) ((EuclideanSpace.proj (𝕜 := ℂ) i).conjWirtingerDeriv_comp_left hF)).symm
 
 section ContDiff
 
