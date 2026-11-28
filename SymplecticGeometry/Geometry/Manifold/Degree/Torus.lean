@@ -16,7 +16,6 @@ import SymplecticGeometry.AlgebraicTopology.Cohomology.CompactSupport.Duality.Cu
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.Instances.EuclideanProd
-import TauCeti.AlgebraicTopology.Cohomology.CompactSupport.Duality.Coefficients
 import TauCeti.Geometry.Manifold.Degree.Homological
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
@@ -65,10 +64,10 @@ Integral Poincaré duality gives `α, β ∈ H¹(S; ℤ)` with `⟨α ⌣ β, [S
 (`TauCeti.Manifold.Orientation.exists_singularCupPairing_intFundamentalClass_eq_one`). By
 `ContMDiffMap.exists_singularCohomologyMap_angularClass_eq` (`DeRham/Circle.lean`),
 `α = u^* θ` and `β = v^* θ` for smooth `u v : S → Circle`; put `f x = (u x, v x)`. Then
-`α = f^* (pr₁^* θ)` and `β = f^* (pr₂^* θ)`, and Tau Ceti's
-`singularCupPairing_singularCohomologyMap_fundamentalClassOver_eq_degree_smul`, in the namespace
-`TauCeti.HomologicalOrientation`, applied over `ℤ`, gives
-`1 = deg f • ⟨pr₁^* θ ⌣ pr₂^* θ, [T²]_ℤ⟩`, so `deg f` is a unit of `ℤ`. The degree there is the
+`α = f^* (pr₁^* θ)` and `β = f^* (pr₂^* θ)`, and the degree formula over `ℤ`,
+`singularCupPairing_singularCohomologyMap_intFundamentalClass_eq_degree_mul` in the namespace
+`TauCeti.HomologicalOrientation` (`LocalHomology/FundamentalClass.lean`), gives
+`1 = deg f * ⟨pr₁^* θ ⌣ pr₂^* θ, [T²]_ℤ⟩`, so `deg f` is a unit of `ℤ`. The degree there is the
 homological one, which is the mapping degree of the smooth map `f` by
 `TauCeti.Manifold.Orientation.degree_toHomologicalOrientation_eq_degree`.
 
@@ -234,8 +233,6 @@ theorem exists_contMDiff_torus_natAbs_degree_eq_one (S : ClosedConnectedOriented
         TopCat.singularCohomologyMap (TopCat.ofHom w) 1 Circle.angularClass := by
     rw [← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp, ← TopCat.ofHom_comp,
       show g.comp F = w from ContinuousMap.ext hw]
-  -- Stated here rather than rewritten in Tau Ceti's lemma, whose ring structure on `ℤ` is
-  -- `CommRing.toRing`, which `rw` does not match with `Int.instRing`.
   have key : (TopCat.of S).singularCupPairing ℤ rfl
         ((S.o.toHomologicalOrientation hn).intFundamentalClass hn)
         (TopCat.singularCohomologyMap (TopCat.ofHom ⟨u, u.contMDiff.continuous⟩) 1
@@ -247,13 +244,11 @@ theorem exists_contMDiff_torus_natAbs_degree_eq_one (S : ClosedConnectedOriented
         (TopCat.singularCohomologyMap (TopCat.ofHom ContinuousMap.fst) 1 Circle.angularClass)
         (TopCat.singularCohomologyMap (TopCat.ofHom ContinuousMap.snd) 1 Circle.angularClass) := by
     rw [← hcomp ContinuousMap.fst _ fun _ ↦ rfl, ← hcomp ContinuousMap.snd _ fun _ ↦ rfl,
-      ← HomologicalOrientation.fundamentalClassOver_int,
-      ← HomologicalOrientation.fundamentalClassOver_int, ← smul_eq_mul,
       ← Manifold.Orientation.degree_toHomologicalOrientation_eq_degree hn S.o torus.o
         (hf.of_le (by simp)) F.continuous.isProperMap]
     exact (S.o.toHomologicalOrientation hn)
-      |>.singularCupPairing_singularCohomologyMap_fundamentalClassOver_eq_degree_smul
-        (torus.o.toHomologicalOrientation hn) hn ℤ hn rfl F _ _
+      |>.singularCupPairing_singularCohomologyMap_intFundamentalClass_eq_degree_mul hn
+        (torus.o.toHomologicalOrientation hn) hn rfl F _ _
   rw [hαβ] at key
   exact Int.isUnit_iff_natAbs_eq.mp (.of_mul_eq_one _ key.symm)
 
