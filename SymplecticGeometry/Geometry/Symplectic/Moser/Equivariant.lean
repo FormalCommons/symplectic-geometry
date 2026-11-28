@@ -24,7 +24,7 @@ import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
-# The equivariant Moser flow and the equivariant relative Moser theorem
+# The invariance of the Moser field and the equivariant relative Moser theorem
 
 Let `σ` be a two-form and `β` a one-form on `N × M`, with slices `σ_t` and `β_t` on `M`, and let
 `ρ : N × M → ℝ` be a cutoff. If a diffeomorphism `g` of `M` preserves every slice `σ_t` and `β_t`
@@ -33,11 +33,12 @@ and every function `ρ(t, ·)`, then the cut-off Moser field `X_t = ρ(t, ·) (�
 natural under symplectic maps with invertible differential, and `g` is one from `g^* σ_t` to `σ_t`
 (`TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_inverse_flat_comp`).
 
-By the naturality of time-dependent flows (`Diffeomorph.apply_timeDependentFlowOf`), the flow
-of such a field, when it is `C¹`, then commutes with `g`, so invariant data give an equivariant
-isotopy. This is the step of the equivariant Moser argument in which invariant forms, an
-invariant primitive and an invariant cutoff give an equivariant isotopy
-([GuilleminSternberg1990], Theorem 22.1; [McDuffSalamon2017], §3.2).
+For `N = ℝ` and a field that is jointly `C¹` on `ℝ × M`, combining `mfderiv_moserField` with
+the naturality of time-dependent flows (`Diffeomorph.apply_timeDependentFlowOf`) shows that the
+flow commutes with `g`, so invariant data give an equivariant isotopy
+([GuilleminSternberg1990], Theorem 22.1; [McDuffSalamon2017], §3.2). This file does not state
+that flow result: `IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`
+(`Coupling/Uniqueness.lean`) combines the two lemmas where it is needed.
 
 Moser's argument along the local flow, which need not be complete, is natural with no cutoff at
 all: Tau Ceti's

@@ -632,8 +632,7 @@ theorem. The non-compact relative theorem, Darboux charts with a prescribed
 derivative, symplectic transition derivatives, Moser isotopies for every
 time, and stability for cohomologous families over $[0,1]$ are not there.
 The pieces that Tau Ceti has only as `private` steps (`moserField`,
-`exists_isOpen_isInvertible_flat`, `hasFDerivAt_mpullbackWithin_moserField`,
-`trans_toDiffeomorph_darboux`) are made public here, in a more general form,
+`exists_isOpen_isInvertible_flat`, `trans_toDiffeomorph_darboux`) are made public here, in a more general form,
 and credited.
 
 ## Building issues

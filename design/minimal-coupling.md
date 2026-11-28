@@ -153,7 +153,7 @@ This file corrects part 39 of `DESIGN.md` in the same pull request:
 | `Geometry/Manifold/FiberBundle/Principal/RealChernClass.lean` | `realFirstChernClass` and its API |
 | `Geometry/Symplectic/Coupling/Basic.lean` | the predicate `IsCouplingForm`, nondegeneracy, the connection family of a coupling form, the cohomological condition |
 | `Geometry/Symplectic/Coupling/Existence.lean` | the construction; the existence half of the milestone |
-| `Geometry/Symplectic/Moser/Equivariant.lean` | the cut-off Moser flow of invariant data commutes with the symmetries |
+| `Geometry/Symplectic/Moser/Equivariant.lean` | `mfderiv_moserField` (the cut-off Moser field of invariant data is invariant) and the equivariant relative Moser theorems |
 | `Geometry/Symplectic/Coupling/Uniqueness.lean` | the uniqueness half of the milestone |
 | `Geometry/Symplectic/Coupling/Converse.lean` | the converse half of the milestone |
 
@@ -301,8 +301,9 @@ Proof:
    point. Over $[a,b]$ we have $de=d\lambda$, so $d\lambda(Y_s)=0$ there.
    Its flow is jointly smooth
    (`TauCeti.contMDiff_timeDependentFlowOf_param`), equivariant
-   (`Moser/Equivariant.lean`), and satisfies Moser's equation where the
-   cutoff is $1$.
+   (`IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`, by
+   `mfderiv_moserField` and `Diffeomorph.apply_timeDependentFlowOf`), and
+   satisfies Moser's equation where the cutoff is $1$.
 5. The time-one map preserves each $P\times\{\lambda\}$ for
    $\lambda\in[a,b]$: by uniqueness of integral curves, a trajectory that
    starts on such a level is the trajectory of the field restricted to that

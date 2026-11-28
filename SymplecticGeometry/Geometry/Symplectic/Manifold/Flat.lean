@@ -49,10 +49,6 @@ The smoothness lemma takes the argument by which Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` shows that its inverse is smooth
 (`ContMDiffAt.clm_bundle_inverse`, then `ContMDiffAt.clm_bundle_apply`) and makes it
 pointwise, for a family of two-forms along a map.
-
-## References
-
-* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017]
 -/
 
 public section
