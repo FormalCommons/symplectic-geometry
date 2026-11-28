@@ -332,7 +332,7 @@ would give `-X₁` there. Further hypotheses are named where they are needed.
   `contMDiff_smoothVelocity`, and:
   - `contMDiff_velocity : ContMDiff ((𝓡∂ 1).prod J) J.tangent ∞
     (fun p : I × M ↦ (⟨p.2, Φ.velocity p.1 p.2⟩ : TangentBundle J M))`, from
-    Mathlib's `ContMDiff.contMDiff_tangentMap` and
+    `ContMDiffAt.contMDiffAt_mk_mfderiv` and
     Tau Ceti's `TauCeti.contMDiff_one_tangentSpace_Icc`; the smoothness of each slice, used
     to build the section, is its composite with `Prod.mk t`;
   - `mfderiv_cylinderMap_time`, for `Φ : Diffeotopy J n M` with `1 ≤ n`: the
