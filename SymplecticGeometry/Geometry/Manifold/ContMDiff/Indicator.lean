@@ -124,8 +124,7 @@ theorem exists_contMDiff_tsupport_subset_apply_symm_eq_smul {e : OpenPartialHome
       ∀ z ∈ e.target, G (e.symm z) = β z • g (e.symm z) := by
   set w : E → F := fun z ↦ β z • (g ∘ e.symm) z with hw
   have hwK : tsupport w ⊆ K := (tsupport_smul_subset_left _ _).trans hβK
-  have hwc : HasCompactSupport w :=
-    HasCompactSupport.intro hK fun z hz ↦ image_eq_zero_of_notMem_tsupport fun h ↦ hz (hwK h)
+  have hwc : HasCompactSupport w := hK.of_isClosed_subset (isClosed_tsupport w) hwK
   have hwt : tsupport w ⊆ (e.extend 𝓘(𝕜, E)).target := by simpa using hwK.trans (hKs.trans hse)
   refine ⟨e.source.indicator (w ∘ e.extend 𝓘(𝕜, E)), e.contMDiff_indicator_comp_extend he
     (hg.contDiff_smul_of_tsupport_subset hs hβ.contDiffOn (hβK.trans hKs)) hwc hwt,
