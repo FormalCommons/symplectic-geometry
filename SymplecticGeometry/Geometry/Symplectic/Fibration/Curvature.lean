@@ -44,7 +44,8 @@ give functions `τ(v₁♯, v₂♯)` and `τ'(v₁♯, v₂♯)` with the same 
 vector at `x`: both sides of the identity for `τ'` agree with those for `τ`.
 
 The proof follows Guillemin–Lerman–Sternberg [GuilleminLermanSternberg1996], §1.3–1.4. Extend `η`
-to a vertical vector field `W` (the vertical projection of a local extension of `η`) and expand
+to a vertical vector field `W`, differentiable at `x`
+(`TauCeti.IsEhresmannConnection.exists_mdifferentiableAt_verticalField`), and expand
 `dτ(v₁♯, v₂♯, W)` by the invariant formula `TauCeti.SmoothForm.mextDeriv_apply_two`. The
 functions `τ(vᵢ♯, W)` vanish identically, since horizontal vectors are `τ`-orthogonal to vertical
 ones. The brackets `[vᵢ♯, W]` are vertical, since `vᵢ♯` is `proj`-related to `vᵢ` and `W` to `0`
@@ -203,21 +204,8 @@ theorem apply_curvature_eq_mvfderiv_sub_mextDeriv
       mvfderiv IM (fun y ↦ τ.val y ![hD.horizontalLiftField v₁ y, hD.horizontalLiftField v₂ y])
           x η -
         mextDeriv τ.val x ![hD.horizontalLiftField v₁ x, hD.horizontalLiftField v₂ x, η] := by
-  -- A vertical field `W` through `η`: the vertical part of a local extension of `η`.
-  -- Read as a `C^1` connection, `hD` has a `C^1` vertical projection, `proj` being `C^2`.
-  have hD₁ := hD.of_le hn
-  obtain ⟨W, hWdef⟩ : ∃ W : Π y : M, TangentSpace IM y,
-      W = fun y ↦ hD₁.verticalProjection y (FiberBundle.extend EM η y) := ⟨_, rfl⟩
-  have hWx : W x = η := by
-    simp only [hWdef, FiberBundle.extend_apply_self, hD₁.verticalProjection_apply_of_mem_ker hη]
-  have hWv (y : M) : W y ∈ (mfderiv IM IB proj y).ker := by
-    rw [hWdef]
-    exact hD₁.verticalProjection_apply_mem y _
-  have hW : MDifferentiableAt IM IM.tangent (T% W) x := by
-    have h1 := hD₁.contMDiff_totalSpace_verticalProjection (by rwa [one_add_one_eq_two])
-    have h2 := (h1 _).comp x (FiberBundle.contMDiffAt_extend (k := 1) (I := IM) EM η)
-    rw [hWdef]
-    exact h2.mdifferentiableAt one_ne_zero
+  -- A vertical field `W` through `η`, differentiable at `x`.
+  obtain ⟨W, hWx, hWv, hW⟩ := hD.exists_mdifferentiableAt_verticalField hn hproj hη
   have hpx : ContMDiffAt IM IB 2 proj x := hproj x
   have hU := hD.mdifferentiableAt_horizontalLiftField hn hpx hv₁
   have hV := hD.mdifferentiableAt_horizontalLiftField hn hpx hv₂
