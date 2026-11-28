@@ -1128,11 +1128,11 @@ theorem mem_range_mfderiv_of_image_subset_stableSet {p : M}
   obtain ⟨T, h1, h2⟩ := ((D.eventually_eventually_flow_mem_image_ball hγ.continuousAt
     (Filter.mem_of_superset hV fun z hz ↦ hs ⟨z, hz, rfl⟩)).and
     (D.eventually_eventually_flow_mem_image_ball
-      (hW.flow.continuous continuous_id continuous_const).continuousAt
+      (hW.flow.continuous_eval_const _).continuousAt
       (Eventually.of_forall fun t ↦ (Flow.apply_mem_stableSet_iff _ t).2 hy))).exists
   replace h2 : ∀ᶠ t in 𝓝 (0 : ℝ), hW.flow t (hW.flow T (γ y)) ∈ D.ι '' ball 0 D.ρ := by
     filter_upwards [h2] with t ht
-    rwa [← Flow.map_add, add_comm, Flow.map_add] at ht
+    rwa [Flow.apply_comm] at ht
   set ψ := hW.flow T
   have hψ : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ, E) ψ :=
     (hW.contMDiff_flow_apply T).mdifferentiable (by simp)
