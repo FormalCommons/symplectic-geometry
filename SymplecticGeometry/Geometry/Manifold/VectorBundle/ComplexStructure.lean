@@ -343,10 +343,8 @@ def const (n : ℕ∞) (J₀ : TauCeti.AlmostComplexStructure W) :
     ContMDiffComplexStructure I n W (Bundle.Trivial M W) where
   toEndomorphism :=
     ⟨fun _ ↦ LinearMap.toContinuousLinearMap J₀.toLinearMap,
-      TauCeti.contMDiff_hom_bundle_of_inCoordinates_eq_const
-        (c := fun _ ↦ LinearMap.toContinuousLinearMap J₀.toLinearMap) fun _ _ _ _ ↦ by
-          ext v
-          simp [ContinuousLinearMap.inCoordinates]⟩
+      TauCeti.contMDiff_const_trivialHom (I := I) (n := n)
+        (LinearMap.toContinuousLinearMap J₀.toLinearMap)⟩
   square_neg _ := by
     ext v
     exact J₀.apply_apply v

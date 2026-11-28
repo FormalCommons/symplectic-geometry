@@ -377,9 +377,8 @@ theorem isComplexLinearOperator_twistOneDelBar :
 
 /-- `D_J` is smooth: it sends `C^(n + 1)` sections to `C^n` one-forms. -/
 theorem contMDiffCovariantDerivativeOn_twistOneDelBar (n : ℕ∞) :
-    ContMDiffCovariantDerivativeOn ℂ n (twistOneDelBar J) univ where
-  contMDiff hσ := (J.contMDiff_totalSpace_zeroOnePart (by exact_mod_cast le_top)).comp_contMDiffOn
-    ((contMDiffCovariantDerivativeOn_twistOneConnection n).contMDiff hσ)
+    ContMDiffCovariantDerivativeOn ℂ n (twistOneDelBar J) univ :=
+  (contMDiffCovariantDerivativeOn_twistOneConnection n).zeroOnePart J (by exact_mod_cast le_top)
 
 /-! ### The kernel -/
 
