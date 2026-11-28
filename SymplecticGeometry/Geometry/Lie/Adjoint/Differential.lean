@@ -48,7 +48,7 @@ The product rule `mfderiv_mul_apply` and the lemmas `mul_of_eq_one` are the chai
 multiplication `G × G → G` along the pair `(a, b)`, or `(φ, ψ)`, which splits into the two
 partial derivatives (`MDifferentiableAt.hasMFDerivAt_comp_prodMk`,
 `MDifferentiableAt.hasMFDerivWithinAt_comp_prodMk`). At `(1, 1)` both partial maps are the
-identity (`mfderiv_mul_const_comp_add_mfderiv_const_mul_comp_of_eq_one`). The lemmas on
+identity (`mfderiv_mul_const_of_eq_one`, `mfderiv_const_mul_of_eq_one`). The lemmas on
 inverses compose the derivative of inversion with that of the map, and evaluate it by Tau
 Ceti's `GroupLieAlgebra.mfderiv_inv_one_apply`.
 -/
@@ -120,24 +120,20 @@ section MulOneClass
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E H : Type*} [NormedAddCommGroup E]
   [NormedSpace 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [MulOneClass G]
-  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
 
-/-- At `(1, 1)`, the partial derivatives of the multiplication of `G`, composed with `f'` and
-`g'`, add up to `f' + g'`: both partial maps are the identity there. -/
-theorem mfderiv_mul_const_comp_add_mfderiv_const_mul_comp_of_eq_one {a b : G} (ha : a = 1)
-    (hb : b = 1) (f' g' : E' →L[𝕜] E) :
-    (mfderiv I I (· * b) a).comp f' + (mfderiv I I (a * ·) b).comp g' = f' + g' := by
-  -- The partial maps are rewritten as functions only: their tangent spaces depend on the base
-  -- points `a` and `b`.
-  have hid {F : G → G} (hF : ∀ c, F c = c) (c : G) (w : E) : mfderiv I I F c w = w := by
-    rw [show F = id from funext hF, mfderiv_id]
-    exact ContinuousLinearMap.id_apply w
-  -- `f'` and `g'` are typed on the model spaces rather than the tangent spaces, so `comp_apply`
-  -- and `add_apply` do not rewrite the sum applied to `v`, which is `hid … (f' v) + hid … (g' v)`
-  -- by definition.
-  exact ContinuousLinearMap.ext fun v ↦ congrArg₂ (· + ·)
-    (hid (F := (· * b)) (fun c ↦ by rw [hb, mul_one]) _ (f' v))
-    (hid (F := (a * ·)) (fun c ↦ by rw [ha, one_mul]) _ (g' v))
+/-- If `b = 1`, the right multiplication `(· * b)` has the identity as derivative at every
+point `a`. -/
+theorem mfderiv_mul_const_of_eq_one {a b : G} (hb : b = 1) :
+    mfderiv I I (· * b) a = ContinuousLinearMap.id 𝕜 E := by
+  -- `mfderiv_id` gives the identity of the tangent space at `a`, which is `E` by definition.
+  rw [show (· * b) = id from funext fun c ↦ by rw [hb, mul_one]; rfl, mfderiv_id]; rfl
+
+/-- If `a = 1`, the left multiplication `(a * ·)` has the identity as derivative at every
+point `b`. -/
+theorem mfderiv_const_mul_of_eq_one {a b : G} (ha : a = 1) :
+    mfderiv I I (a * ·) b = ContinuousLinearMap.id 𝕜 E := by
+  -- `mfderiv_id` gives the identity of the tangent space at `b`, which is `E` by definition.
+  rw [show (a * ·) = id from funext fun c ↦ by rw [ha, one_mul]; rfl, mfderiv_id]; rfl
 
 end MulOneClass
 
@@ -159,7 +155,7 @@ theorem HasMFDerivWithinAt.mul_of_eq_one [ContMDiffMul I 1 G]
     HasMFDerivWithinAt I' I (fun u ↦ φ u * ψ u) s x (f' + g') :=
   (((contMDiff_mul I 1).mdifferentiableAt one_ne_zero).hasMFDerivWithinAt_comp_prodMk (Φ :=
     fun q : G × G ↦ q.1 * q.2) hφ hψ).congr_mfderiv
-    (mfderiv_mul_const_comp_add_mfderiv_const_mul_comp_of_eq_one hφ1 hψ1 f' g')
+    (by rw [mfderiv_mul_const_of_eq_one hψ1, mfderiv_const_mul_of_eq_one hφ1]; rfl)
 
 /-- If two maps `φ`, `ψ` into a group with a `C¹` multiplication take the value `1` at `x` and
 have derivatives `f'` and `g'` there, then `u ↦ φ u * ψ u` has derivative `f' + g'` at `x`. -/
@@ -168,7 +164,7 @@ theorem HasMFDerivAt.mul_of_eq_one [ContMDiffMul I 1 G] (hφ : HasMFDerivAt I' I
     HasMFDerivAt I' I (fun u ↦ φ u * ψ u) x (f' + g') :=
   (((contMDiff_mul I 1).mdifferentiableAt one_ne_zero).hasMFDerivAt_comp_prodMk (Φ :=
     fun q : G × G ↦ q.1 * q.2) hφ hψ).congr_mfderiv
-    (mfderiv_mul_const_comp_add_mfderiv_const_mul_comp_of_eq_one hφ1 hψ1 f' g')
+    (by rw [mfderiv_mul_const_of_eq_one hψ1, mfderiv_const_mul_of_eq_one hφ1]; rfl)
 
 /-- If a map `ψ` into a Lie group takes the value `1` at `x` and has derivative `g'` within `s`
 there, then `u ↦ (ψ u)⁻¹` has derivative `-g'` within `s` at `x`. -/

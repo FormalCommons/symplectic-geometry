@@ -246,6 +246,7 @@ theorem mfderiv_cylinderMap_curve {c : unitInterval → M} {s : unitInterval}
     Φ.mfderiv_cylinderMap_time (by simp)]
   exact congrArg (mfderiv J J (Φ.timeSlice s) (c s) (mfderiv (𝓡∂ 1) J c s 1) + ·)
     (congrArg (fun F ↦ mfderiv (𝓡∂ 1) J F s 1) (funext fun t ↦ Φ.cylinderMap_apply (c s, t)))
+
 /-- **The trajectories of a diffeotopy are the solutions of its equation.** A differentiable
 curve `γ` on `[0, 1]` whose velocity at every time `t`, one-sided at the ends, is the velocity
 `X_t (γ t)` of the diffeotopy is the trajectory `t ↦ φ_t (γ 0)` of its initial point. -/
