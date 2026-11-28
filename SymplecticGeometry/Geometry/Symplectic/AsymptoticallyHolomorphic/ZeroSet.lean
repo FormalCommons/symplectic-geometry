@@ -398,7 +398,6 @@ end DualClass
 variable {E H M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
-  [SecondCountableTopology M]
   {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F] [FiniteDimensional ℂ F]
   {L : M → Type} [TopologicalSpace (TotalSpace F L)] [∀ x, NormedAddCommGroup (L x)]
@@ -448,6 +447,7 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt [CompactS
             hE).isNondegenerate_mpullback.volumeOrientation hk).toHomologicalOrientation
           (n := 2 * j + 1) (by omega)).mapFundamentalClass (by omega)
         ⟨Subtype.val, continuous_subtypeVal⟩ := by
+  have := ChartedSpace.secondCountable_of_sigmaCompact E M
   have hL := VectorBundle.finrank_eq_one ℂ F L hF
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
@@ -511,6 +511,7 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt_of_finran
             hE).isNondegenerate_mpullback.volumeOrientation (n := 0)
           hk).toHomologicalOrientationOfZeroDim.mapFundamentalClass hk
         ⟨Subtype.val, continuous_subtypeVal⟩ := by
+  have := ChartedSpace.secondCountable_of_sigmaCompact E M
   have hL := VectorBundle.finrank_eq_one ℂ F L hF
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
@@ -581,6 +582,7 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
           (VectorBundle.finrank_eq_one ℂ F L hF) D
           (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE)) ∧
     (∀ {k : ℕ} (hk : finrank ℝ E' = 2 * k),
+      haveI := ChartedSpace.secondCountable_of_sigmaCompact E M
       letI := transverseZeroSetChartedSpace (by simp) hs
         (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
           (VectorBundle.finrank_eq_one ℂ F L hF) D
@@ -670,8 +672,9 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
           (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
             hE).isNondegenerate_mpullback.volumeOrientation (n := 0)
           hk).toHomologicalOrientationOfZeroDim.mapFundamentalClass hk
-        ⟨Subtype.val, continuous_subtypeVal⟩ :=
-  ⟨isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+        ⟨Subtype.val, continuous_subtypeVal⟩ := by
+  have := ChartedSpace.secondCountable_of_sigmaCompact E M
+  exact ⟨isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (VectorBundle.finrank_eq_one ℂ F L hF) D
       (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom,
     isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
