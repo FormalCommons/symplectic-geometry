@@ -1224,8 +1224,8 @@ private theorem exists_isOpen_forall_isGradientLikeAt_add_of_notMem_criticalPoin
   obtain ⟨W, hWsub, hWo, hyW⟩ := mem_nhds_iff.1 (Filter.inter_mem hK
     ((continuousAt_norm_sq_mgradient hf).eventually
       (lt_mem_nhds (half_lt_self hGy))))
-  set δ := min (c / 4) (1 / 2)
-  have hδ : 0 < δ := lt_min (by positivity) (by norm_num)
+  set δ := min (c ^ 2 / 4) 1
+  have hδ : 0 < δ := lt_min (by positivity) one_pos
   refine ⟨W, hWo, hyW, min 1 (δ ^ 2 * q / C), by positivity, fun s hs Z hZ x hx ↦ ?_⟩
   refine (isGradientLikeAt_def _ _ x).2 ⟨W, hWo.mem_nhds hx, g', c / 2, half_pos hc, fun p hp ↦ ?_⟩
   obtain ⟨hpK, hpG⟩ := hWsub hp
@@ -1246,21 +1246,12 @@ private theorem exists_isOpen_forall_isGradientLikeAt_add_of_notMem_criticalPoin
       _ ≤ δ ^ 2 * ‖G‖ ^ 2 := by gcongr; exact hpG.le
   have hb : ‖Z p‖ ≤ δ * ‖G‖ :=
     pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero |>.1 (by rwa [mul_pow])
-  -- `df(Z) ≥ -‖Z‖ ‖G‖`, by Cauchy–Schwarz.
-  have hD : -(‖Z p‖ * ‖G‖) ≤ mvfderiv 𝓘(ℝ, E) f p (Z p) := by
-    rw [← inner_mgradient, mul_comm]
-    exact neg_le_of_abs_le (abs_real_inner_le_norm _ _)
-  -- `c ‖Z‖ ^ 2 ≤ (c / 4) ‖G‖ ^ 2` and `‖Z‖ ‖G‖ ≤ (c / 4) ‖G‖ ^ 2`.
-  have hδ₂ : δ ^ 2 ≤ 1 / 4 := by nlinarith [min_le_right (c / 4) (1 / 2)]
-  have he : c * ‖Z p‖ ^ 2 + ‖Z p‖ * ‖G‖ ≤ c / 2 * ‖G‖ ^ 2 := by
-    nlinarith [mul_le_mul_of_nonneg_right hb (norm_nonneg G),
-      mul_le_mul_of_nonneg_right (min_le_left (c / 4) (1 / 2)) (sq_nonneg ‖G‖),
-      mul_le_mul_of_nonneg_left hZ' hc.le,
-      mul_le_mul_of_nonneg_left hδ₂ (mul_nonneg hc.le (sq_nonneg ‖G‖))]
+  -- `δ ≤ 1` and `δ ≤ c² / 4` give `2 (δ + δ²) ≤ c²`.
+  have hη : 2 * (δ + δ ^ 2) ≤ c ^ 2 := by
+    nlinarith [min_le_left (c ^ 2 / 4) 1, min_le_right (c ^ 2 / 4) 1]
   rw [← g'.norm_sq] at hH ⊢
-  have := mul_le_apply_one_sub_smul_add_smul_add_of_le (φ := mvfderiv 𝓘(ℝ, E) f p) (s := 0)
-    hc.le ⟨le_rfl, zero_le_one⟩ hH hH hD he
-  simpa only [sub_zero, one_smul, zero_smul, add_zero] using this
+  rw [norm_mgradient_eq_norm_mvfderiv] at hH hb ⊢
+  exact ContinuousLinearMap.mul_le_apply_add hc.le hH hη hb
 
 /-- **Small perturbations of convex combinations of fields along a compact set.** Let `K` be
 compact and `O` open, let `X` and `X'` be gradient-like for `f` near each point of `K`, and let

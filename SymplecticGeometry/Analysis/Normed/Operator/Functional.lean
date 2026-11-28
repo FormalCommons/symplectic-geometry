@@ -23,7 +23,7 @@ proof of Proposition 9.23 of [CieliebakEliashberg2012].
 
 The file also shows that the inequality survives a convex combination of two functionals or of
 two vectors that satisfy it, with the same constant, and, with half the constant, the addition
-of a small error to such a combination.
+of a small error to such a vector or combination.
 
 ## Main results
 
@@ -40,6 +40,9 @@ of a small error to such a combination.
 * `SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_of_le`: for a real linear functional
   `φ`, not necessarily continuous, a convex combination of two vectors that satisfy an
   inequality of this shape satisfies it with the same constant.
+* `SymplecticGeometry.mul_le_apply_add_of_le`: for a real linear functional `φ`, not necessarily
+  continuous, a vector that satisfies an inequality of this shape, plus a small error, satisfies
+  it with the constant `c / 2`.
 * `SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_add_of_le`: for a real linear
   functional `φ`, not necessarily continuous, a perturbed convex combination of two vectors
   that satisfy an inequality of this shape satisfies it with the constant `c / 2`, if the error
@@ -49,6 +52,8 @@ of a small error to such a combination.
 * `ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply`: a convex combination of two
   functionals that satisfy the inequality for the same `v`, plus an error small relative to the
   first, satisfies it with the constant `c / 2`.
+* `ContinuousLinearMap.mul_le_apply_add`: a vector that satisfies the inequality for `ℓ`, plus an
+  error small relative to `ℓ`, satisfies it with the constant `c / 2`.
 * `ContinuousLinearMap.mul_le_apply_one_sub_smul_add_smul_add`: the same for a convex
   combination of two vectors that satisfy the inequality for the same `ℓ`.
 
@@ -85,6 +90,20 @@ theorem mul_le_apply_one_sub_smul_add_smul_of_le {F : Type*} [FunLike F E ℝ]
   rw [hφu]
   nlinarith [mul_le_mul_of_nonneg_left hx (sub_nonneg.2 hs1), mul_le_mul_of_nonneg_left hy hs0]
 
+/-- **The gradient-like inequality for a perturbed vector, abstractly.** Let `φ` be a real
+linear functional on `E`, not necessarily continuous, let `c ≥ 0` and `Z : ℝ`, and let `x : E`
+satisfy `c (‖x‖² + Z²) ≤ φ x`. Let `e : E` be an error with `-(‖e‖ Z) ≤ φ e` and
+`c ‖e‖² + ‖e‖ Z ≤ c / 2 * Z²`. Then `x + e` satisfies `c / 2 * (‖x + e‖² + Z²) ≤ φ (x + e)`. -/
+theorem mul_le_apply_add_of_le {F : Type*} [FunLike F E ℝ] [LinearMapClass F ℝ E ℝ] {φ : F}
+    {x e : E} {c Z : ℝ} (hc : 0 ≤ c) (hx : c * (‖x‖ ^ 2 + Z ^ 2) ≤ φ x)
+    (he : -(‖e‖ * Z) ≤ φ e) (he' : c * ‖e‖ ^ 2 + ‖e‖ * Z ≤ c / 2 * Z ^ 2) :
+    c / 2 * (‖x + e‖ ^ 2 + Z ^ 2) ≤ φ (x + e) := by
+  -- The error costs at most half of the constant.
+  have hn : ‖x + e‖ ^ 2 ≤ 2 * (‖x‖ ^ 2 + ‖e‖ ^ 2) :=
+    (pow_le_pow_left₀ (norm_nonneg _) (norm_add_le x e) 2).trans (add_sq_le ..)
+  rw [map_add]
+  nlinarith [mul_le_mul_of_nonneg_left hn hc]
+
 /-- **The gradient-like inequality for a perturbed convex combination, abstractly.** Let `φ` be
 a real linear functional on `E`, not necessarily continuous, let `c ≥ 0` and `Z : ℝ`, and let
 `x y : E` satisfy `c (‖x‖² + Z²) ≤ φ x` and `c (‖y‖² + Z²) ≤ φ y`. Let `s ∈ [0, 1]`, and let
@@ -95,17 +114,8 @@ theorem mul_le_apply_one_sub_smul_add_smul_add_of_le {F : Type*} [FunLike F E �
     (hc : 0 ≤ c) (hs : s ∈ Set.Icc (0 : ℝ) 1) (hx : c * (‖x‖ ^ 2 + Z ^ 2) ≤ φ x)
     (hy : c * (‖y‖ ^ 2 + Z ^ 2) ≤ φ y) (he : -(‖e‖ * Z) ≤ φ e)
     (he' : c * ‖e‖ ^ 2 + ‖e‖ * Z ≤ c / 2 * Z ^ 2) :
-    c / 2 * (‖(1 - s) • x + s • y + e‖ ^ 2 + Z ^ 2) ≤ φ ((1 - s) • x + s • y + e) := by
-  obtain ⟨hs0, hs1⟩ := hs
-  set u := (1 - s) • x + s • y
-  -- The convex combination satisfies the inequality with the constant `c`.
-  have hu : c * (‖u‖ ^ 2 + Z ^ 2) ≤ φ u :=
-    mul_le_apply_one_sub_smul_add_smul_of_le hc ⟨hs0, hs1⟩ hx hy
-  -- The error costs at most half of the constant.
-  have hn : ‖u + e‖ ^ 2 ≤ 2 * (‖u‖ ^ 2 + ‖e‖ ^ 2) :=
-    (pow_le_pow_left₀ (norm_nonneg _) (norm_add_le u e) 2).trans (add_sq_le ..)
-  rw [map_add]
-  nlinarith [mul_le_mul_of_nonneg_left hn hc]
+    c / 2 * (‖(1 - s) • x + s • y + e‖ ^ 2 + Z ^ 2) ≤ φ ((1 - s) • x + s • y + e) :=
+  mul_le_apply_add_of_le hc (mul_le_apply_one_sub_smul_add_smul_of_le hc hs hx hy) he he'
 
 end LinearMapClass
 
@@ -237,18 +247,14 @@ theorem mul_le_one_sub_smul_add_smul_add_apply {a b e : E →L[ℝ] ℝ} {s η :
     (abs_le.1 (e.le_opNorm v)).1 (le_of_mul_le_mul_left hkey hc)
   simpa [add_comm] using h
 
-/-- **The gradient-like inequality for a perturbed convex combination of vectors.** Let `a` be a
-covector and `v w : E` vectors with `c (‖v‖² + ‖a‖²) ≤ a v` and `c (‖w‖² + ‖a‖²) ≤ a w`, where
-`c > 0`; let `s ∈ [0, 1]`, and let `e` be an error with `‖e‖ ≤ η ‖a‖`, where
-`2 (η + η²) ≤ c²`. Then `u = (1 - s) • v + s • w + e` satisfies
-`c / 2 * (‖u‖² + ‖a‖²) ≤ a u`. This is `mul_le_one_sub_smul_add_smul_add_apply` with the roles
-of vectors and covectors exchanged. -/
-theorem mul_le_apply_one_sub_smul_add_smul_add {a : E →L[ℝ] ℝ} {w e : E} {s η : ℝ}
-    (hc : 0 < c) (hs : s ∈ Set.Icc (0 : ℝ) 1) (hv : c * (‖v‖ ^ 2 + ‖a‖ ^ 2) ≤ a v)
-    (hw : c * (‖w‖ ^ 2 + ‖a‖ ^ 2) ≤ a w) (hη : 2 * (η + η ^ 2) ≤ c ^ 2)
+/-- **The gradient-like inequality for a perturbed vector.** Let `a` be a covector and `v` a
+vector with `c (‖v‖² + ‖a‖²) ≤ a v`, where `c ≥ 0`, and let `e` be an error with
+`‖e‖ ≤ η ‖a‖`, where `2 (η + η²) ≤ c²`. Then `c / 2 * (‖v + e‖² + ‖a‖²) ≤ a (v + e)`. -/
+theorem mul_le_apply_add {a : E →L[ℝ] ℝ} {e : E} {η : ℝ} (hc : 0 ≤ c)
+    (hv : c * (‖v‖ ^ 2 + ‖a‖ ^ 2) ≤ a v) (hη : 2 * (η + η ^ 2) ≤ c ^ 2)
     (he : ‖e‖ ≤ η * ‖a‖) :
-    c / 2 * (‖(1 - s) • v + s • w + e‖ ^ 2 + ‖a‖ ^ 2) ≤ a ((1 - s) • v + s • w + e) := by
-  refine SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_add_of_le hc.le hs hv hw
+    c / 2 * (‖v + e‖ ^ 2 + ‖a‖ ^ 2) ≤ a (v + e) := by
+  refine SymplecticGeometry.mul_le_apply_add_of_le hc hv
     (by simpa [mul_comm] using (abs_le.1 (a.le_opNorm e)).1) ?_
   -- The error estimate: trivial if `a = 0`; otherwise `c ≤ 1 / 2`, so `‖e‖ ≤ c / 4 * ‖a‖`.
   rcases (norm_nonneg a).eq_or_lt with h0 | h0
@@ -266,6 +272,20 @@ theorem mul_le_apply_one_sub_smul_add_smul_add {a : E →L[ℝ] ℝ} {w e : E} {
       _ ≤ c * 1 * ‖a‖ ^ 2 / 4 := by gcongr; nlinarith
       _ = c / 4 * ‖a‖ ^ 2 := by ring
   nlinarith [mul_le_mul_of_nonneg_right hec (norm_nonneg a)]
+
+/-- **The gradient-like inequality for a perturbed convex combination of vectors.** Let `a` be a
+covector and `v w : E` vectors with `c (‖v‖² + ‖a‖²) ≤ a v` and `c (‖w‖² + ‖a‖²) ≤ a w`, where
+`c ≥ 0`; let `s ∈ [0, 1]`, and let `e` be an error with `‖e‖ ≤ η ‖a‖`, where
+`2 (η + η²) ≤ c²`. Then `u = (1 - s) • v + s • w + e` satisfies
+`c / 2 * (‖u‖² + ‖a‖²) ≤ a u`. This is `mul_le_one_sub_smul_add_smul_add_apply` with the roles
+of vectors and covectors exchanged. -/
+theorem mul_le_apply_one_sub_smul_add_smul_add {a : E →L[ℝ] ℝ} {w e : E} {s η : ℝ}
+    (hc : 0 ≤ c) (hs : s ∈ Set.Icc (0 : ℝ) 1) (hv : c * (‖v‖ ^ 2 + ‖a‖ ^ 2) ≤ a v)
+    (hw : c * (‖w‖ ^ 2 + ‖a‖ ^ 2) ≤ a w) (hη : 2 * (η + η ^ 2) ≤ c ^ 2)
+    (he : ‖e‖ ≤ η * ‖a‖) :
+    c / 2 * (‖(1 - s) • v + s • w + e‖ ^ 2 + ‖a‖ ^ 2) ≤ a ((1 - s) • v + s • w + e) :=
+  mul_le_apply_add hc
+    (SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_of_le hc hs hv hw) hη he
 
 end ContinuousLinearMap
 
