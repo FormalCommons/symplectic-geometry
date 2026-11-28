@@ -17,12 +17,12 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Circle
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axioms
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Circle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.FixedPoint
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Vertical
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.AreaForm
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.ChernClass
-import TauCeti.Geometry.Manifold.FiberBundle.Associated.Basic
 import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 
 /-!
@@ -44,7 +44,8 @@ The second half builds the oriented `S²`-bundles that come from circle bundles.
 principal `Circle`-bundle `P`, the circle acts on `OnePoint ℂ` by the rotations
 `u • z = u⁻¹ * z` (`OnePoint.circleAction`), and the associated bundle
 `P ×_{S¹} OnePoint ℂ` (Tau Ceti's `TauCeti.AssociatedBundle Circle P (OnePoint ℂ)`) is a smooth
-fibre bundle (`TauCeti.AssociatedBundle.instContMDiffFiberBundleCircle`), whose atlas
+fibre bundle (`TauCeti.AssociatedBundle.instContMDiffFiberBundleCircle` of
+`FiberBundle/Associated/Circle.lean`), whose atlas
 `TauCeti.ManifoldTotalSpace.mapFiberAtlas` is smooth
 (`TauCeti.ManifoldTotalSpace.isContMDiff_mapFiberAtlas`) with coordinate changes in `diffPlus`,
 since rotations are Möbius transformations. The fixed points `0` and `∞` of the rotations give
@@ -413,26 +414,6 @@ end Diffeomorph
 end SymplecticGeometry
 
 /-! ### The associated sphere bundle of a principal circle bundle -/
-
-namespace TauCeti.AssociatedBundle
-
-variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*} [TopologicalSpace HB]
-  {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
-  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] {HF : Type*} [TopologicalSpace HF]
-  {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F] [ChartedSpace HF F]
-  [MulAction Circle F] [ContinuousSMul Circle F] {n : ℕ∞ω}
-  {P : B → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ b, TopologicalSpace (P b)]
-  [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)] [PrincipalBundle Circle P]
-
-/-- The bundle associated with a `C^n` principal `Circle`-bundle and a `C^n` action of the circle
-is a `C^n` fibre bundle. Unlike `TauCeti.AssociatedBundle.contMDiffFiberBundle` for an abstract
-group, this is an instance, since the model `𝓡 1` of the circle is fixed. -/
-instance instContMDiffFiberBundleCircle [ContMDiffSMul (𝓡 1) IF n Circle F]
-    [ContMDiffFiberBundle n Circle P IB (𝓡 1)] :
-    ContMDiffFiberBundle n F (AssociatedBundle Circle P F) IB IF :=
-  contMDiffFiberBundle (𝓡 1)
-
-end TauCeti.AssociatedBundle
 
 namespace SymplecticGeometry
 
