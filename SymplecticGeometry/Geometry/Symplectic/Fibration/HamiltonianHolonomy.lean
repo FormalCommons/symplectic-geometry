@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.SmallDisc
+import SymplecticGeometry.Geometry.Symplectic.Fibration.SmallDisc
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
@@ -84,7 +84,7 @@ curvature of [McDuffSalamon2017] is its negative.
 * `TauCeti.IsEhresmannConnection.integral_mpullback_mextDeriv_transportedCylinder_eq_neg`: at
   fixed `s` and `t`, the integral over `θ ∈ [0, 1]` of `dτ(∂ₛC, ∂ₜC, ∂_θC)` is minus that of
   `τ(Ω(∂ₛΔ, ∂ₜΔ), ∂_θC)`. This integrand, here and below, is
-  `TauCeti.IsEhresmannConnection.cylinderCurvatureIntegrand` of `SmallDisc.lean` on `∂ₛΔ, ∂ₜΔ`.
+  `TauCeti.IsEhresmannConnection.cylinderCurvatureIntegrand` of `Holonomy.lean` on `∂ₛΔ, ∂ₜΔ`.
 * `period_interior_velocity_holonomyDiffeotopy_eq_integral_curvatureTensor`, in the namespace
   `TauCeti.IsEhresmannConnection`:
   the variation of holonomy through the curvature, the period of `ι(X_s)σ` along `c` as the

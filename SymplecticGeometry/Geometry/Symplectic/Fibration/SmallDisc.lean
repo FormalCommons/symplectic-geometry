@@ -42,10 +42,6 @@ Exercise 6.4.9 (see also [McDuffSalamon2019Errata]), and of Guillemin–Lerman�
   its value on `W₁` and `W₂`, for the profile `φ s = sin (πs/2)`, as for any alternating
   bilinear map (`LinearMap.IsAlt.apply_mfderiv_chartDisc_fst_snd`, from Tau Ceti's
   `LinearMap.IsAlt.apply_smul_add_smul`).
-* `TauCeti.IsEhresmannConnection.cylinderCurvatureIntegrand`: for any family of curves `Δ` with
-  transported cylinder `C`, and tangent vectors `v₁ v₂` at `Δ (s, t)`, the value
-  `τ(Ω(v₁, v₂), ∂_θC)` at `(s, t, θ)`, which `HamiltonianHolonomy.lean` integrates for
-  `v₁ v₂ = ∂ₛΔ, ∂ₜΔ`.
 * `TauCeti.IsEhresmannConnection.chartDiscCurvatureIntegrand`: the function `τ(Ω(W₁, W₂), ∂_θC_r)`
   of `(r, s, t, θ)`, that is `cylinderCurvatureIntegrand` for `D_r` on `W₁ W₂`, which the two
   results below are stated with.
@@ -139,29 +135,6 @@ variable {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [CompleteSpac
   {F : Type*} [TopologicalSpace F]
   {proj : M → B} {D : Π x : M, Submodule ℝ (TangentSpace IM x)}
 
-/-- **The curvature integrand of a transported cylinder.** Let `D` be an Ehresmann connection on
-a smooth map `proj`, `τ` a two-form on `M`, `e` a trivialization of `proj`, `Δ : ℝ × ℝ → B`,
-`c : ℝ → F` and `C = hD.transportedCylinder e Δ c`. For tangent vectors `v₁ v₂` of `B` at
-`Δ (s, t)`, this is the value of `τ` at `C (s, t, θ)` on the curvature tensor `Ω(v₁, v₂)` of `D`
-there and on the derivative `∂_θC` of `C` in `θ` at `(s, t, θ)`. In the uses, `v₁ v₂` are the
-derivatives `∂ₛΔ (s, t)` and `∂ₜΔ (s, t)`, or, for the small chart discs, the vectors of
-`chartDiscCurvatureIntegrand`. -/
-def cylinderCurvatureIntegrand (hD : IsEhresmannConnection IM IB ∞ proj D)
-    (τ : SmoothTwoForm IM M) (hf : ContMDiff IM IB ∞ proj) (e : Trivialization F proj)
-    (Δ : ℝ × ℝ → B) (c : ℝ → F) (s t θ : ℝ) (v₁ v₂ : TangentSpace IB (Δ (s, t))) : ℝ :=
-  τ.val (hD.transportedCylinder e Δ c (s, t, θ))
-    ![hD.curvatureTensor (by simp) ((hf _).of_le (by simp)) v₁ v₂,
-      mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e Δ c) (s, t, θ) (0, 0, 1)]
-
-theorem cylinderCurvatureIntegrand_def (hD : IsEhresmannConnection IM IB ∞ proj D)
-    (τ : SmoothTwoForm IM M) (hf : ContMDiff IM IB ∞ proj) (e : Trivialization F proj)
-    (Δ : ℝ × ℝ → B) (c : ℝ → F) (s t θ : ℝ) (v₁ v₂ : TangentSpace IB (Δ (s, t))) :
-    hD.cylinderCurvatureIntegrand τ hf e Δ c s t θ v₁ v₂ =
-      τ.val (hD.transportedCylinder e Δ c (s, t, θ))
-        ![hD.curvatureTensor (by simp) ((hf _).of_le (by simp)) v₁ v₂,
-          mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e Δ c) (s, t, θ) (0, 0, 1)] :=
-  (rfl)
-
 /-- **The curvature integrand of the small chart discs.** Let `D` be an Ehresmann connection on a
 smooth map `proj`, `τ` a two-form on `M`, `e` a trivialization of `proj`, `c : ℝ → F`, `b : B` and
 `w₁ w₂` vectors of the model space of `B`. For the small disc `D_r = chartDisc IB b w₁ w₂ r` and
@@ -188,7 +161,8 @@ theorem chartDiscCurvatureIntegrand_def (hD : IsEhresmannConnection IM IB ∞ pr
 
 -- Rewriting with `cylinderCurvatureIntegrand_def` after `chartDiscCurvatureIntegrand_def` fails:
 -- `W₁ W₂` are tangent vectors at the inverse chart of `chartDiscCoord …`, which is
--- `chartDisc … (s, t)` only after unfolding `chartDisc`. This lemma takes both steps at once.
+-- `chartDisc … (s, t)` only after unfolding `chartDisc`, so `rw` cannot instantiate the lemma;
+-- `Eq.trans` checks that match up to unfolding instead. This lemma takes both steps at once.
 /-- `chartDiscCurvatureIntegrand` written out: the value of `τ` at `C_r (s, t, θ)` on `Ω(W₁, W₂)`
 and on `∂_θC_r`. -/
 theorem chartDiscCurvatureIntegrand_apply (hD : IsEhresmannConnection IM IB ∞ proj D)
@@ -202,7 +176,7 @@ theorem chartDiscCurvatureIntegrand_apply (hD : IsEhresmannConnection IM IB ∞ 
               w₂),
           mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e (chartDisc IB b w₁ w₂ r) c)
             (s, t, θ) (0, 0, 1)] :=
-  (rfl)
+  (chartDiscCurvatureIntegrand_def ..).trans (cylinderCurvatureIntegrand_def ..)
 
 end ChartDiscIntegrand
 
