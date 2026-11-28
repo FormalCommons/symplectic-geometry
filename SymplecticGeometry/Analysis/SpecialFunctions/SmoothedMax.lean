@@ -552,13 +552,13 @@ theorem smoothedMax_le_smoothedMax {a a' b b' : ℝ} (ha : a ≤ a') (hb : b ≤
 
 /-- The smoothed maximum of two `Cⁿ` functions is `Cⁿ`. -/
 theorem _root_.ContDiff.smoothedMax {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {n : ℕ∞} {f g : E → ℝ} (hf : ContDiff ℝ n f) (hg : ContDiff ℝ n g) :
+    {n : ℕ∞} {f g : E → ℝ} (hf : ContDiff ℝ n f) (hg : ContDiff ℝ n g) (δ : ℝ) :
     ContDiff ℝ n fun x ↦ smoothedMax δ (f x) (g x) :=
   (contDiff_smoothedMax δ).comp (hf.prodMk hg)
 
 /-- The smoothed maximum of two monotone functions is monotone. -/
 theorem _root_.Monotone.smoothedMax {α : Type*} [Preorder α] {f g : α → ℝ} (hf : Monotone f)
-    (hg : Monotone g) : Monotone fun x ↦ smoothedMax δ (f x) (g x) := fun _ _ hxy ↦
+    (hg : Monotone g) (δ : ℝ) : Monotone fun x ↦ smoothedMax δ (f x) (g x) := fun _ _ hxy ↦
   smoothedMax_le_smoothedMax (hf hxy) (hg hxy)
 
 /-- The derivative of the smoothed maximum of two functions differentiable at `x`. -/
