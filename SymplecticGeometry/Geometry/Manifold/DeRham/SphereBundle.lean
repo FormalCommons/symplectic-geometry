@@ -259,6 +259,21 @@ theorem fiberInclusionIntegral_def {x b : B} (hb : b ∈ (A.trivAt x).baseSet)
   (rfl)
 
 omit [FiniteDimensional ℝ EB] [T2Space B] [CompactSpace B] [FiniteDimensional ℝ EM] [T2Space M]
+  [SigmaCompactSpace M] [IsManifold IB ∞ B] in
+/-- The de Rham class of a closed `2`-form `α` on `M`, pulled back along the fibre inclusion of
+the chart of `A` at `x` at a point `b` of its base set, has integral over the Riemann sphere,
+oriented by its complex structure, equal to `fiberInclusionIntegral hA hb α`. -/
+theorem integral_map_fiberInclusionMap_mk {x b : B} (hb : b ∈ (A.trivAt x).baseSet)
+    (α : closedForms IM M 2) :
+    deRhamCohomology.integral (complexCurveOrientation ℂ (OnePoint ℂ))
+      (deRhamCohomology.map ((A.trivAt x).fiberInclusionMap hb)
+        ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb) 2
+        (deRhamCohomology.mk IM 2 α)) =
+      fiberInclusionIntegral hA hb α.val := by
+  rw [deRhamCohomology.map_mk, deRhamCohomology.integral_mk, closedForms.coe_mpullback,
+    fiberInclusionIntegral_def]
+
+omit [FiniteDimensional ℝ EB] [T2Space B] [CompactSpace B] [FiniteDimensional ℝ EM] [T2Space M]
   [SigmaCompactSpace M] in
 /-- A closed `2`-form `Θ` on `M` has fibre integral `c` at the chart of the smooth atlas `A` at
 `x` when, for every point `b` of the base set of that chart, the pull-back of `Θ` along the fibre
@@ -365,12 +380,12 @@ theorem integral_map_fiberInclusionMap_smul_mk_add_map {x b : B}
   -- The fibre inclusion followed by `proj` is constant, so `proj^* y` restricts to zero.
   have hcomp : proj ∘ (A.trivAt x).fiberInclusionMap hb = fun _ ↦ b :=
     funext ((A.trivAt x).proj_fiberInclusionMap hb)
-  rw [map_add, map_smul, deRhamCohomology.map_mk,
-    ← LinearMap.comp_apply (deRhamCohomology.map ((A.trivAt x).fiberInclusionMap hb) _ 2),
+  rw [map_add, map_smul,
+    ← LinearMap.comp_apply (deRhamCohomology.map ((A.trivAt x).fiberInclusionMap hb) _ 2)
+      (deRhamCohomology.map proj hA.contMDiff_proj 2),
     ← deRhamCohomology.map_comp, deRhamCohomology.map_congr _ contMDiff_const hcomp,
     deRhamCohomology.map_const_eq_zero two_ne_zero, LinearMap.zero_apply, add_zero, map_smul,
-    deRhamCohomology.integral_mk, smul_eq_mul]
-  rw [closedForms.coe_mpullback, ← fiberInclusionIntegral_def hA hb, hΘ, mul_one]
+    integral_map_fiberInclusionMap_mk hA hb, smul_eq_mul, hΘ, mul_one]
 
 /-- **Leray–Hirsch for an oriented `2`-sphere bundle, in de Rham form.** Let `proj : M → B` be
 a map over a compact connected manifold `B`, with a smooth atlas `A` of trivializations with
@@ -467,8 +482,7 @@ theorem exists_sub_mem_exactForms_smul_add_mpullback [ConnectedSpace B]
   refine ⟨β, fun x b hb ↦ ?_⟩
   have hc := integral_map_fiberInclusionMap_smul_mk_add_map hA hb
     (hΘ.fiberInclusionIntegral_eq_one hb) c (deRhamCohomology.mk IB 2 β)
-  rw [← h, deRhamCohomology.map_mk, deRhamCohomology.integral_mk,
-    closedForms.coe_mpullback, ← fiberInclusionIntegral_def hA hb] at hc
+  rw [← h, integral_map_fiberInclusionMap_mk hA hb] at hc
   have h0 : deRhamCohomology.mk IM 2 α =
       deRhamCohomology.mk IM 2 (c • Θ + closedForms.mpullback proj hA.contMDiff_proj 2 β) := by
     rw [map_add, map_smul, h, deRhamCohomology.map_mk]
@@ -612,6 +626,7 @@ theorem integralTopForm_wedge_mpullback_of_tsupport_subset
   rw [SmoothForm.mpullback_mpullback, SmoothForm.mpullback_congr (f := Φ ∘ fun y ↦ (u₀, y)) _
     (e.contMDiff_fiberInclusionMap he' (hU u₀.property))
     (funext fun y ↦ (e.fiberInclusionMap_apply (hU u₀.property) y).symm)]
+  rw [← fiberInclusionIntegral_def hA (hU u₀.property)]
   exact hΘ.fiberInclusionIntegral_eq (hU u₀.property)
 
 omit [SigmaCompactSpace B] in
