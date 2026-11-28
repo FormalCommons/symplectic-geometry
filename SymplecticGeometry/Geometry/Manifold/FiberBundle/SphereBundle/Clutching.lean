@@ -141,12 +141,12 @@ theorem exists_trivialization_twist (e : Trivialization Z p)
       ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
       ∀ y, ∀ x ∈ e'.baseSet, x ∈ (A.trivAt y).baseSet →
         ∃ k ∈ K, ⇑k = e'.coordChange (A.trivAt y) x := by
-  let U : TopologicalSpace.Opens B := ⟨e.baseSet, e.open_baseSet⟩
-  have hU : (U : Set B) ⊆ e.baseSet := subset_rfl
+  let U : TopologicalSpace.Opens B := e.baseSetOpens
+  have hU : (U : Set B) ⊆ e.baseSet := e.coe_baseSetOpens.subset
   have hincl : ContMDiff (J.prod IZ) (J.prod IZ) ∞ fun q : U × Z ↦ ((q.1 : B), q.2) :=
     contMDiff_subtypeVal.prodMap contMDiff_id
-  have hgU := hg.comp_contMDiff hincl fun q ↦ ⟨q.1.property, mem_univ _⟩
-  have hgU' := hg_inv.comp_contMDiff hincl fun q ↦ ⟨q.1.property, mem_univ _⟩
+  have hgU := hg.comp_contMDiff hincl fun q ↦ ⟨hU q.1.property, mem_univ _⟩
+  have hgU' := hg_inv.comp_contMDiff hincl fun q ↦ ⟨hU q.1.property, mem_univ _⟩
   -- `Φ (x, v) = (x, g x v)` on `U × Z`.
   let Φ : U × Z ≃ₜ U × Z :=
     { toEquiv := (Equiv.refl U).prodShear fun x ↦ (g x : Z ≃ₘ⟮IZ, IZ⟯ Z).toEquiv
@@ -155,7 +155,8 @@ theorem exists_trivialization_twist (e : Trivialization Z p)
   have hΦ (q : U × Z) : Φ q = (q.1, (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) q.2) := rfl
   have hΦ_symm (q : U × Z) : Φ.symm q = (q.1, (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ q.2) := rfl
   have hΦ1 (q : U × Z) : (Φ q).1 = q.1 := by rw [hΦ]
-  refine ⟨e.transFiberwiseHomeomorph hU Φ hΦ1, e.transFiberwiseHomeomorph_baseSet hU Φ hΦ1,
+  refine ⟨e.transFiberwiseHomeomorph hU Φ hΦ1,
+    (e.transFiberwiseHomeomorph_baseSet hU Φ hΦ1).trans e.coe_baseSetOpens,
     fun y hy ↦ ?_,
     e.contMDiffOn_transFiberwiseHomeomorph hU Φ hΦ1 he
       (contMDiff_fst.prodMk hgU |>.congr fun q ↦ hΦ q),
@@ -165,7 +166,7 @@ theorem exists_trivialization_twist (e : Trivialization Z p)
   · rw [Trivialization.transFiberwiseHomeomorph_source] at hy
     rw [Trivialization.transFiberwiseHomeomorph_apply e hU Φ hΦ1 hy, hΦ]
   · rw [Trivialization.transFiberwiseHomeomorph_baseSet] at hx
-    obtain ⟨k, hk, hk'⟩ := heK y x hx hy
+    obtain ⟨k, hk, hk'⟩ := heK y x (hU hx) hy
     refine ⟨k * (g x)⁻¹, K.mul_mem hk (K.inv_mem (g x).property), funext fun v ↦ ?_⟩
     rw [Trivialization.coordChange_transFiberwiseHomeomorph_left e hU Φ hΦ1 _ hx, hΦ_symm, ← hk',
       Diffeomorph.mul_apply, Subgroup.coe_inv]
