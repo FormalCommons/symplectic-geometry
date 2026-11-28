@@ -9,7 +9,9 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
+public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # The slope profiles of the cylinder leaves
@@ -27,6 +29,16 @@ ramp `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`.
 * `SymplecticGeometry.exists_cylinderSlopeStep`: for `0 < δ` and `s₀ ≤ M₀`, a smooth nonnegative
   `S` that vanishes on `(-∞, 0]`, whose slope is monotone with values in `[0, M₀ - s₀]`, `0` on
   `(-∞, 0]` and `M₀ - s₀` on `[δ / 5, ∞)`.
+* `SymplecticGeometry.exists_cylinderBendRadius`: for `R_q ≤ R_T` and `u_V < u_T`, a smooth
+  nondecreasing `R₀` that is `R_q` on `(-∞, u_V]` and `R_T` on `[u_T, ∞)`, built from Tau Ceti's
+  `TauCeti.exists_contDiff_antitone_cutoff`; and, for a smooth nondecreasing height `R_a` with
+  `R_a ≤ R_q` on `(-∞, u_T]` and `0 < w ≤ a`, the radii `R_p u = smoothedMax w (R₀ u) (R_a u - a)`
+  and `R_s u = smoothedMax w C (R_p u + d)` are smooth and nondecreasing, with `R_p = R₀` on
+  `(-∞, u_T]`.
+
+The nonincreasing step `V` of the construction, from a value `v ≥ 0` on `(-∞, u₀ + η]` down to `0`
+on `[u_V, ∞)` with slope at most `τ` when `v < τ (u_V - (u₀ + η))`, is Tau Ceti's
+`TauCeti.exists_contDiff_antitone_cutoff_abs_deriv_le`, used as it is.
 
 ## References
 
@@ -108,6 +120,41 @@ theorem exists_cylinderSlopeStep {δ M₀ s₀ : ℝ} (hδ : 0 < δ) (hs : s₀ 
   rcases le_total x (δ / 5) with hx | hx
   · simpa [hSb (le_refl (δ / 5))] using hSm hx
   · exact (hSb hx).le
+
+open TauCeti in
+/-- For `R_q ≤ R_T` and `u_V < u_T` there is a smooth nondecreasing function `R₀` that is `R_q`
+on `(-∞, u_V]` and `R_T` on `[u_T, ∞)`. Given moreover a smooth nondecreasing `R_a` with
+`R_a u ≤ R_q` for `u ≤ u_T`, and `0 < w ≤ a`, the function
+`R_p u = smoothedMax w (R₀ u) (R_a u - a)` is smooth and nondecreasing and equal to `R₀` on
+`(-∞, u_T]`, and for all `C` and `d` the function `R_s u = smoothedMax w C (R_p u + d)` is smooth
+and nondecreasing. -/
+theorem exists_cylinderBendRadius {R_q R_T u_V u_T w a C d : ℝ} {R_a : ℝ → ℝ}
+    (hR : R_q ≤ R_T) (hu : u_V < u_T) (hw : 0 < w) (hwa : w ≤ a) (hRa : ContDiff ℝ ∞ R_a)
+    (hRam : Monotone R_a) (hRaq : ∀ u ≤ u_T, R_a u ≤ R_q) :
+    ∃ R₀ : ℝ → ℝ, ContDiff ℝ ∞ R₀ ∧ Monotone R₀ ∧ EqOn R₀ (fun _ ↦ R_q) (Iic u_V) ∧
+      EqOn R₀ (fun _ ↦ R_T) (Ici u_T) ∧
+      ContDiff ℝ ∞ (fun u ↦ smoothedMax w (R₀ u) (R_a u - a)) ∧
+      Monotone (fun u ↦ smoothedMax w (R₀ u) (R_a u - a)) ∧
+      EqOn (fun u ↦ smoothedMax w (R₀ u) (R_a u - a)) R₀ (Iic u_T) ∧
+      ContDiff ℝ ∞ (fun u ↦ smoothedMax w C (smoothedMax w (R₀ u) (R_a u - a) + d)) ∧
+      Monotone (fun u ↦ smoothedMax w C (smoothedMax w (R₀ u) (R_a u - a) + d)) := by
+  obtain ⟨μ, hμ, hμm, -, hμ0, hμv, -⟩ := exists_contDiff_antitone_cutoff hu (sub_nonneg.2 hR)
+  have hR₀ : ContDiff ℝ ∞ fun u ↦ R_T - μ u := contDiff_const.sub hμ
+  have hR₀m : Monotone fun u ↦ R_T - μ u := fun u v huv ↦ sub_le_sub_left (hμm huv) R_T
+  have hRp : ContDiff ℝ ∞ fun u ↦ smoothedMax w (R_T - μ u) (R_a u - a) :=
+    (contDiff_smoothedMax w).comp (hR₀.prodMk (hRa.sub contDiff_const))
+  have hRpm : Monotone fun u ↦ smoothedMax w (R_T - μ u) (R_a u - a) := fun u v huv ↦
+    smoothedMax_le_smoothedMax (hR₀m huv) (sub_le_sub_right (hRam huv) a)
+  refine ⟨fun u ↦ R_T - μ u, hR₀, hR₀m, fun u hu ↦ by simp [hμv u hu],
+    fun u hu ↦ by simp [hμ0 u hu], hRp, hRpm, fun u hu ↦ smoothedMax_eq_left hw ?_,
+    (contDiff_smoothedMax w).comp (contDiff_const.prodMk (hRp.add contDiff_const)),
+    fun u v huv ↦ smoothedMax_le_smoothedMax le_rfl (add_le_add_left (hRpm huv) d)⟩
+  -- `R₀ ≥ R_q` everywhere: it is `R_q` at `min u u_V` and nondecreasing.
+  have hq : R_q ≤ R_T - μ u := by
+    have := hR₀m (min_le_left u u_V)
+    simp only [hμv _ (min_le_right u u_V), sub_sub_cancel] at this
+    exact this
+  linarith [hRaq u hu]
 
 end SymplecticGeometry
 
