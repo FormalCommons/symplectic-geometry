@@ -32,7 +32,9 @@ The pointwise step is
 if `k u • e.symm (v u)` does not depend on `u`, then by the derivative of `u ↦ k u • y u`
 (`SymplecticGeometry.HasLeftTrivializedDerivOn.fundamentalVectorField_add_eq_zero_of_smul_eq`)
 the pair of the left-trivialized derivative of `k` and `-v'` lies in the kernel of the slice
-operator at `v`, which `SymplecticGeometry.ker_sliceOperator_eq` computes near `0`. The
+operator at `v`, which `SymplecticGeometry.ker_sliceOperator_eq` computes near `0`. Since `v`
+stays in the closed subspace `S`, so does `v'`, and
+`SymplecticGeometry.eventually_exists_isotropy_of_smul_eq` reads `ξ, η` off that kernel. The
 identity component is reached by
 `SymplecticGeometry.HasLeftTrivializedDerivOn.mem_ambientConnectedComponentOfOne_stabilizer`.
 
@@ -40,6 +42,9 @@ identity component is reached by
 
 * `SymplecticGeometry.HasLeftTrivializedDerivOn.sliceOperator_apply_eq_zero_of_smul_eq`: the
   slice operator vanishes on the derivatives of a curve that keeps `k t • e.symm (v t)` fixed.
+* `SymplecticGeometry.eventually_exists_isotropy_of_smul_eq`: near `0`, the left-trivialized
+  derivative of such a curve is `C.lieMap ξ + C.cplx (C.lieMap η)` with `ξ, η ∈ 𝔥`, and
+  `v' = -(A_ξ v + J x (A_η v))`, when `v` stays in `S`.
 * `SymplecticGeometry.eventually_exists_isotropy_of_inv_smul_eq_smul_chart_symm`: for `t₀`
   large, `k` has left-trivialized derivative `C.lieMap ξ + C.cplx (C.lieMap η)` with `ξ, η ∈ 𝔥`,
   lies in the identity component of the stabilizer of `x`, moves `e.symm (v t₀)` to
@@ -106,6 +111,62 @@ theorem HasLeftTrivializedDerivOn.sliceOperator_apply_eq_zero_of_smul_eq {x : M}
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [T2Space Gc] [T2Space M]
   [IsTopologicalGroup Gc] [I'.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I' x)]
 
+omit [IsTopologicalGroup Gc] in
+/-- **The isotropy pair along a curve that keeps a point fixed.** Under the hypotheses of
+`SymplecticGeometry.ker_sliceOperator_eq`, the following holds for every `y` close enough to `0`.
+Let `k` be a curve in `Gc` with left-trivialized derivative `ζ` on a neighbourhood `s` of `t`, and
+`v : ℝ → E'` a curve with `v t = y`, differentiable at `t`, with `v u` in the complex orbit normal
+space `S` at `x` for `u` near `t`. If `k u • e.symm (v u)` is the same point for every `u ∈ s`,
+then there are `ξ, η` in the isotropy algebra `𝔥` of `x` with
+`ζ t = C.lieMap ξ + C.cplx (C.lieMap η)` and `v' t = -(A_ξ (v t) + J x (A_η (v t)))`, where `A`
+is the linearized isotropy action (`TauCeti.isotropyLinearization`). -/
+theorem eventually_exists_isotropy_of_smul_eq
+    {C : LieComplexification I G IC Gc} {σ : SmoothTwoForm I' M}
+    {J : SmoothAlmostComplexStructure I' M} {μ : M → Module.Dual ℝ (GroupLieAlgebra I G)}
+    (hC : IsComplexifiedAction C J) (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
+    (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) {x : M}
+    (hσG : ∀ g ∈ stabilizer G x, SmoothForm.mpullback (fun y : M ↦ g • y)
+      (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ)
+    (hJG : ∀ g ∈ stabilizer G x, ∀ v : TangentSpace I' x,
+      mfderiv I' I' (fun y : M ↦ g • y) x (J x v) =
+        J (g • x) (mfderiv I' I' (fun y : M ↦ g • y) x v))
+    (hx : μ x = 0) (e : LinearizingChart G I' x)
+    (hJ : ∀ z ∈ e.chart.source, ∀ v : TangentSpace I' z,
+      mfderiv I' 𝓘(ℝ, E') e.chart z (J z v) = J x (mfderiv I' 𝓘(ℝ, E') e.chart z v)) :
+    ∀ᶠ y in 𝓝 (0 : E'), ∀ {k : ℝ → Gc} {ζ : ℝ → GroupLieAlgebra IC Gc} {s : Set ℝ}
+      {v : ℝ → E'} {t : ℝ} {q : M}, HasLeftTrivializedDerivOn k ζ s → s ∈ 𝓝 t → v t = y →
+      DifferentiableAt ℝ v t → (∀ᶠ u in 𝓝 t, v u ∈ complexOrbitNormal I G J x) →
+      (∀ u ∈ s, k u • e.chart.symm (v u) = q) →
+      ∃ ξ η : (InfinitesimalAction.fundamental I G I' M).isotropy x,
+        ζ t = C.lieMap ξ + C.cplx (C.lieMap η) ∧
+        HasDerivAt v (-(isotropyLinearization I' x ξ (v t) +
+          (J.toEndomorphism x ∘L isotropyLinearization I' x η : E' →L[ℝ] E') (v t))) t := by
+  set S := complexOrbitNormal I G J x
+  filter_upwards [ker_sliceOperator_eq (IC := IC) (Gc := Gc) (C := C) hC hμ hg hσG hJG hx e hJ,
+    e.chart.open_target.mem_nhds e.zero_mem_target] with y hker hyt
+  intro k ζ s v t q hk hs hvy hvd hvS hq
+  subst hvy
+  obtain ⟨U, hUS, hU, htU⟩ := eventually_nhds_iff.1 hvS
+  -- The derivative of a curve that stays in the closed subspace `S` lies in `S`.
+  have hderS : deriv v t ∈ S := by
+    rw [← derivWithin_of_isOpen hU htU]
+    refine (isClosed_complexOrbitNormal J x).closure_subset_iff.2 (Submodule.span_le.2 ?_)
+      (range_derivWithin_subset_closure_span_image v (t := U) (by simp [subset_closure])
+        ⟨t, rfl⟩)
+    rintro - ⟨u, hu, rfl⟩
+    exact hUS u hu
+  have h0 := hk.sliceOperator_apply_eq_zero_of_smul_eq e S hs (w := ⟨deriv v t, hderS⟩)
+    hvd.hasDerivAt hyt hq
+  have hmem := SetLike.mem_coe.2 (LinearMap.mem_ker.2 h0)
+  rw [hker (hUS t htU)] at hmem
+  obtain ⟨ξ, η, h1, h2⟩ := hmem
+  refine ⟨ξ, η, h1, ?_⟩
+  -- `h2` is an equation in `T_x M`, which is `E'`, between `-w` and the claimed value.
+  have h3 : deriv v t = -(isotropyLinearization I' x ξ (v t) +
+      (J.toEndomorphism x ∘L isotropyLinearization I' x η : E' →L[ℝ] E') (v t)) :=
+    neg_eq_iff_eq_neg.1 ((Submodule.coe_neg _ _).symm.trans h2)
+  exact h3 ▸ hvd.hasDerivAt
+
 /-- **The slice coordinate along a curve in the complex orbit** (first half of Step 4 of the
 proof of Theorem 12.5 of [GeorgoulasRobbinSalamon2021]). Let the action of `Gc` on `M` be a
 complexified action for `C` and `J`, let `-μ` be an equivariant moment map for `σ`, let the
@@ -147,13 +208,11 @@ theorem eventually_exists_isotropy_of_inv_smul_eq_smul_chart_symm
         HasDerivAt v (-(isotropyLinearization I' x (ξ t) (v t) +
           (J.toEndomorphism x ∘L isotropyLinearization I' x (η t) : E' →L[ℝ] E') (v t))) t := by
   have : LieGroup IC 1 Gc := LieGroup.of_le (n := ∞) (by norm_num)
-  set S := complexOrbitNormal I G J x
   set 𝔥 := (InfinitesimalAction.fundamental I G I' M).isotropy x
-  -- For all times after some `T`, the curves are differentiable, `v` lies in `S` and in the
-  -- target of `e`, and the kernel of the slice operator at `v t` is known.
-  have hker := ker_sliceOperator_eq (IC := IC) (Gc := Gc) (C := C) hC hμ hg hσG hJG hx e hJ
+  -- For all times after some `T`, the curves are differentiable, `v` lies in `S`, and `v t` is
+  -- close enough to `0` for `eventually_exists_isotropy_of_smul_eq`.
   obtain ⟨T, hT⟩ := Filter.eventually_atTop.1 (hd.and (hv.eventually
-    (hker.and (e.chart.open_target.mem_nhds e.zero_mem_target))))
+    (eventually_exists_isotropy_of_smul_eq (IC := IC) (Gc := Gc) hC hμ hg hσG hJG hx e hJ)))
   filter_upwards [Filter.eventually_gt_atTop T] with t₀ ht₀
   set k : ℝ → Gc := fun t ↦ (h t₀)⁻¹ * (g t₀)⁻¹ * g t * h t
   -- The left-trivialized derivative `ζ` of `k`, by the product rule.
@@ -167,34 +226,17 @@ theorem eventually_exists_isotropy_of_inv_smul_eq_smul_chart_symm
     have h₁ := (hT t ht.le).1.2.2.2.2
     have h₀ := (hT t₀ ht₀.le).1.2.2.2.2
     simp only [k, mul_smul, ← h₁, smul_inv_smul, h₀, inv_smul_smul]
-  -- At each time after `T`, the derivative of `v` lies in `S`, the slice operator vanishes on it
-  -- and the left-trivialized derivative of `k`, and the kernel of the slice operator gives `ξ`
-  -- and `η`.
+  -- At each time after `T`, the isotropy pair `ξ, η` of `k` and `v`.
   have hξη (t : ℝ) : ∃ ξ η : 𝔥, t ∈ Ioi T →
       ζ t = C.lieMap ξ + C.cplx (C.lieMap η) ∧
       HasDerivAt v (-(isotropyLinearization I' x ξ (v t) +
         (J.toEndomorphism x ∘L isotropyLinearization I' x η : E' →L[ℝ] E') (v t))) t := by
     by_cases ht : t ∈ Ioi T
-    swap
+    · obtain ⟨ξ, η, h⟩ := (hT t ht.le).2 hk (isOpen_Ioi.mem_nhds ht) rfl
+        (hT t ht.le).1.2.2.1 (Filter.mem_of_superset (isOpen_Ioi.mem_nhds ht)
+          fun u hu ↦ (hT u (le_of_lt hu)).1.2.2.2.1) hq
+      exact ⟨ξ, η, fun _ ↦ h⟩
     · exact ⟨0, 0, fun h ↦ absurd h ht⟩
-    obtain ⟨⟨-, -, hvd, hvS, -⟩, hkerv, hvt⟩ := hT t ht.le
-    have hderS : deriv v t ∈ S := by
-      refine (isClosed_complexOrbitNormal J x).mem_of_tendsto
-        (hasDerivAt_iff_tendsto_slope.1 hvd.hasDerivAt) ?_
-      filter_upwards [nhdsWithin_le_nhds (isOpen_Ioi.mem_nhds ht)] with u hu
-      -- The slope `(u - t)⁻¹ • (v u - v t)`, read in `T_x M`, which is `E'`.
-      exact S.smul_mem _ (S.sub_mem (hT u (le_of_lt hu)).1.2.2.2.1 hvS)
-    have h0 := hk.sliceOperator_apply_eq_zero_of_smul_eq e S (isOpen_Ioi.mem_nhds ht)
-      (w := ⟨deriv v t, hderS⟩) hvd.hasDerivAt hvt hq
-    have hmem := SetLike.mem_coe.2 (LinearMap.mem_ker.2 h0)
-    rw [hkerv hvS] at hmem
-    obtain ⟨ξ, η, h1, h2⟩ := hmem
-    refine ⟨ξ, η, fun _ ↦ ⟨h1, ?_⟩⟩
-    -- `h2` is an equation in `T_x M`, which is `E'`, between `-w` and the claimed value.
-    have h3 : deriv v t = -(isotropyLinearization I' x ξ (v t) +
-        (J.toEndomorphism x ∘L isotropyLinearization I' x η : E' →L[ℝ] E') (v t)) :=
-      neg_eq_iff_eq_neg.1 ((Submodule.coe_neg _ _).symm.trans h2)
-    exact h3 ▸ hvd.hasDerivAt
   choose ξ η hξη using hξη
   have hk' : HasLeftTrivializedDerivOn k (fun t ↦ C.lieMap (ξ t) + C.cplx (C.lieMap (η t)))
       (Ioi T) := hasLeftTrivializedDerivOn_def.2 fun t ht ↦
