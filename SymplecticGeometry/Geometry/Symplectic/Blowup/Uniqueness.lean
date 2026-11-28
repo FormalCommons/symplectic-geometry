@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Class
 import SymplecticGeometry.Geometry.Symplectic.Blowup.BallNormalization
 import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Diffeomorph
 import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Primitive
+import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Based
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Comp
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Isotopy
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
@@ -27,7 +28,8 @@ image in real singular cohomology when the weights agree, and only then when `1 
 `n = 0` and `M` is compact (McDuff–Salamon, Theorem 7.1.23). For equal weights, when the
 restrictions of `ψ₁` and `ψ₂` to the ball of that radius are joined by a smooth family of
 symplectic ball embeddings centred at `p₀`, the two forms differ by a compactly supported
-diffeotopy of the blowup; for a family whose centre moves, they still differ by a diffeomorphism.
+diffeotopy of the blowup; for a family whose centre moves, they still differ by a diffeomorphism,
+and by such a diffeotopy again when `M` is simply connected (McDuff–Salamon, Corollary 7.1.26).
 
 ## Main results
 
@@ -47,6 +49,9 @@ diffeotopy of the blowup; for a family whose centre moves, they still differ by 
   diffeomorphism of the blowup that pulls the form of `ψ₂` back to that of `ψ₁`.
 * `SymplecticGeometry.IsNormalizedBallEmbedding.exists_diffeomorph_of_family`: for a family whose
   centre may move, a diffeomorphism of the blowup pulls the form of `ψ₂` back to that of `ψ₁`.
+* `SymplecticGeometry.IsNormalizedBallEmbedding.exists_diffeotopy_of_simplyConnected`: on a simply
+  connected `M`, a family whose centre may move gives a compactly supported diffeotopy as in the
+  based case.
 
 ## Implementation notes
 
@@ -95,10 +100,14 @@ lift pulls the form of `ψ₂` back to that of `ψ₁` at width `ε'`
 diffeotopies above then change the widths back. When the centre of `e` moves, the final map of
 the Hamiltonian extension above is such a `Φ₁`, so no normalization of the family is needed.
 
+On a simply connected `M`, a family whose centre moves is first replaced by one with the same
+ends whose centre stays at `p₀` (`SymplecticGeometry.exists_based_family_of_family`), and the
+based case applies.
+
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.1,
-  Theorem 7.1.23, and its proof.
+  Theorem 7.1.23, and its proof, and Corollary 7.1.26.
 -/
 
 public section
@@ -320,7 +329,17 @@ private theorem exists_family_eqOn_of_based_family [SigmaCompactSpace M] {l : �
 at `p₀`, with the same weight `l` and widths `ε₁`, `ε₂`. Suppose `IsSymplecticBallFamily σ l e`,
 with `e (0, ·) = ψ₁` and `e (1, ·) = ψ₂` on `B(l)`, and `e (t, 0) = p₀` for every `t`. Then
 there is a diffeotopy `Φ` of the blowup that fixes, at all times, every point off a compact set,
-and whose final map pulls `ω̃_{ψ₂,l,ε₂}` back to `ω̃_{ψ₁,l,ε₁}`. -/
+and whose final map pulls `ω̃_{ψ₂,l,ε₂}` back to `ω̃_{ψ₁,l,ε₁}`.
+
+The other results of the milestone are in this file: `exists_path_normalizedBlowupForm` (a path
+of symplectic forms between the forms of any two normalized ball embeddings);
+`deRhamHom_normalizedBlowupForm_eq_of_weight_eq` with `deRhamHom_normalizedBlowupForm_eq_iff`
+for `1 ≤ n` and `deRhamHom_normalizedBlowupForm_eq_iff_of_compactSpace` for `n = 0` and compact
+`M` (equal classes exactly for equal weights); `exists_diffeomorph_of_family` (a family whose
+centre may move gives diffeomorphic forms); and `exists_diffeotopy_of_simplyConnected` (on a
+simply connected `M`, such a family gives isotopic forms).
+
+Milestone: *Uniqueness of the symplectic blowup*. -/
 theorem exists_diffeotopy_of_based_family [SigmaCompactSpace M] {l : ℝ}
     (hψ₁ : IsNormalizedBallEmbedding hN ψ₁ r₁ l ε₁) (hψ₂ : IsNormalizedBallEmbedding hN ψ₂ r₂ l ε₂)
     (hσ : σ.IsSymplectic) {e : unitInterval × StdSpace (Fin (n + 1)) → M}
@@ -449,6 +468,31 @@ theorem exists_diffeomorph_of_family [SigmaCompactSpace M] {l : ℝ}
       (Diffeotopy.isCompactlySupportedHamiltonian_iff.1 hΦ).1)
   exact exists_diffeomorph_of_comp_eqOn hψ₁ hψ₂ hσ Φ.final hΦσ hlρ
     fun z hz ↦ hΦ₁ z (ball_subset_closedBall hz)
+
+/-- **On a simply connected manifold, families of ball embeddings give isotopic blowup forms.**
+Let `M` be Hausdorff, σ-compact and simply connected, `σ` symplectic, and `ψ₁`, `ψ₂` normalized
+ball embeddings, for the same normalization at `p₀`, with the same weight `l` and widths `ε₁`,
+`ε₂`. Suppose `IsSymplecticBallFamily σ l e`, with `e (0, ·) = ψ₁` and `e (1, ·) = ψ₂` on `B(l)`;
+the centre `e (t, 0)` may leave `p₀`. Then there is a diffeotopy `Φ` of the blowup that fixes, at
+all times, every point off a compact set, and whose final map pulls `ω̃_{ψ₂,l,ε₂}` back to
+`ω̃_{ψ₁,l,ε₁}`. -/
+theorem exists_diffeotopy_of_simplyConnected [SigmaCompactSpace M] [SimplyConnectedSpace M]
+    {l : ℝ} (hψ₁ : IsNormalizedBallEmbedding hN ψ₁ r₁ l ε₁)
+    (hψ₂ : IsNormalizedBallEmbedding hN ψ₂ r₂ l ε₂) (hσ : σ.IsSymplectic)
+    {e : unitInterval × StdSpace (Fin (n + 1)) → M} (he : IsSymplecticBallFamily σ l e)
+    (he₀ : ∀ z ∈ closedBall 0 l, e (0, z) = ψ₁ z) (he₁ : ∀ z ∈ closedBall 0 l, e (1, z) = ψ₂ z) :
+    ∃ Φ : Diffeotopy 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ (Blowup hN.blowupChart),
+      (∃ K : Set (Blowup hN.blowupChart), IsCompact K ∧ ∀ t, ∀ x ∉ K, Φ (t, x) = x) ∧
+      SmoothForm.mpullback Φ.final Φ.final.contMDiff hψ₂.normalizedBlowupForm =
+        hψ₁.normalizedBlowupForm := by
+  have hdim : finrank ℝ (Fin (n + 1) → ℂ) = 2 * (n + 1) := by
+    simp [Module.finrank_pi_fintype, mul_comm]
+  have hl := hψ₁.weight_pos
+  have h0 : (0 : StdSpace (Fin (n + 1))) ∈ closedBall 0 l := mem_closedBall_self hl.le
+  obtain ⟨e', he', he'₀, he'₁, he'p⟩ := exists_based_family_of_family hσ hdim hl he
+    ((he₀ 0 h0).trans hψ₁.map_zero) ((he₁ 0 h0).trans hψ₂.map_zero)
+  exact exists_diffeotopy_of_based_family hψ₁ hψ₂ hσ he' (fun z hz ↦ (he'₀ z).trans (he₀ z hz))
+    (fun z hz ↦ (he'₁ z).trans (he₁ z hz)) he'p
 
 end IsNormalizedBallEmbedding
 
