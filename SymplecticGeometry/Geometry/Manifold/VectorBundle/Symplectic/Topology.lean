@@ -43,7 +43,8 @@ infinite concatenation of continuous families of two-forms is continuous.
 * `Bundle.ContMDiffTwoForm.continuous_tangentEquiv_symm_mpullback_prod`: for a smooth family
   `f : P × M → N`, a covering frame system of the two-forms on `N` and any frame system of those
   on `M`, the map `(ω, p) ↦ tangentEquiv.symm ((tangentEquiv ω).mpullback (f (p, ·)))` is
-  continuous.
+  continuous; `Bundle.ContMDiffTwoForm.continuous_tangentEquiv_symm_mpullback_prod_trivializationAt`
+  is its case of `ContMDiffSection.trivializationAtFrameTopology` on `N`.
 * `Bundle.ContMDiffTwoForm.continuous_tangentEquiv_symm_mpullback`: its case of a smooth
   isotopy `h` from `M` to `N`, where the map is
   `(ω, t) ↦ tangentEquiv.symm ((tangentEquiv ω).mpullback (h.timeSlice t))`.
@@ -204,6 +205,24 @@ theorem continuous_tangentEquiv_symm_mpullback_prod
     hΦ e W hW hcover e' W' hW').comp continuous_swap).congr fun q ↦ ?_
   ext x v
   simp [tangentEquiv_symm_apply, tangentEquiv_apply, Function.comp_def]
+
+/-- `continuous_tangentEquiv_symm_mpullback_prod` when the two-forms on `N` carry the frame
+topology of the preferred trivializations, `ContMDiffSection.trivializationAtFrameTopology`. -/
+theorem continuous_tangentEquiv_symm_mpullback_prod_trivializationAt
+    {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace ℝ EP] [LocallyCompactSpace EP]
+    [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} [TopologicalSpace P]
+    [ChartedSpace HP P] [IsManifold IP ((⊤ : ℕ∞) : WithTop ℕ∞) P]
+    (f : C^∞⟮IP.prod I, P × M; J, N⟯) :
+    let _ := ContMDiffSection.trivializationAtFrameTopology J (EN [⋀^Fin 2]→L[ℝ] ℝ)
+      (fun y : N ↦ TangentSpace J y [⋀^Fin 2]→L[ℝ] Trivial N ℝ y) ((⊤ : ℕ∞) : WithTop ℕ∞)
+    let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e' W' hW'
+    Continuous fun q : ContMDiffTwoForm J ⊤ EN (TangentSpace J (M := N)) × P ↦
+      (tangentEquiv.symm (TauCeti.SmoothForm.mpullback (fun y ↦ f (q.2, y))
+        (f.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)) (tangentEquiv q.1)) :
+        ContMDiffTwoForm I ⊤ EB (TangentSpace I (M := M))) := by
+  rw [ContMDiffSection.trivializationAtFrameTopology_def]
+  exact continuous_tangentEquiv_symm_mpullback_prod _ _ _ e' W' hW' f
+    (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
 
 /-- Pulling smooth two-forms on the tangent bundle back along the time slices of a smooth isotopy
 `h` from `M` to `N` is jointly continuous in the form and the time: the map
@@ -510,11 +529,8 @@ theorem continuous_tangentEquiv_symm {τ : N → TauCeti.SmoothTwoForm I M}
   let _ := ContMDiffSection.trivializationAtFrameTopology (J.prod I) ((EN × EB) [⋀^Fin 2]→L[ℝ] ℝ)
     (fun y : N × M ↦ TangentSpace (J.prod I) y [⋀^Fin 2]→L[ℝ] Trivial (N × M) ℝ y)
     ((⊤ : ℕ∞) : WithTop ℕ∞)
-  have h := continuous_tangentEquiv_symm_mpullback_prod _ _
-    (fun q ↦ (trivializationAt _ _ q).coe_baseSetOpens.subset) e' W' hW'
+  have h := continuous_tangentEquiv_symm_mpullback_prod_trivializationAt (J := J.prod I) e' W' hW'
     (ContMDiffMap.id (I := J.prod I) (M := N × M))
-    (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
-  rw [← ContMDiffSection.trivializationAtFrameTopology_def] at h
   refine (h.comp (continuous_const.prodMk continuous_id :
     Continuous fun t : N ↦ (tangentEquiv.symm Ω, t))).congr fun t ↦ ?_
   simp only [Function.comp_apply, LinearEquiv.apply_symm_apply, ← hΩ t]

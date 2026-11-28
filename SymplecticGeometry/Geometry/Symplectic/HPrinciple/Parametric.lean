@@ -209,26 +209,9 @@ theorem isWeakHomotopyEquivalence_inclusion_symplecticFormsInClass
 /-- Whitehead's theorem applied to the weak equivalence: if moreover a smooth isotopy from the
 identity of `M` ends at a map whose image has compact closure, so that both spaces have CW type,
 the inclusion of the symplectic forms in the class of `α` into the nondegenerate forms is the
-forward map of a homotopy equivalence. -/
-private theorem exists_homotopyEquiv_symplecticFormsInClass_of_smoothIsotopy
-    (hM : ∀ x : M, ¬ IsCompact (connectedComponent x)) (hcover : ∀ x, ∃ i, x ∈ U i)
-    {α : SmoothTwoForm I M} (hα : α ∈ closedForms I M 2) {j : C^∞⟮I, M; I, M⟯}
-    (h : SmoothIsotopy (ContMDiffMap.id) j) (hj : IsCompact (closure (Set.range j))) :
-    letI := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e U hU
-    ∃ φ : symplecticFormsInClass α ≃ₕ nondegenerateForms I M,
-      ⇑φ.toFun = Set.inclusion (symplecticFormsInClass_subset_nondegenerateForms α) := by
-  let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) e U hU
-  have := cwType_nondegenerateForms e U hU hcover h hj
-  have := cwType_symplecticFormsInClass e U hU hcover hα h hj
-  have hf := isWeakHomotopyEquivalence_inclusion_symplecticFormsInClass e U hU hM hcover hα
-  exact ⟨hf.homotopyEquiv, by
-    rw [ContinuousMap.IsWeakHomotopyEquivalence.homotopyEquiv_toFun]
-    ext σ
-    simp⟩
-
-/-- The same homotopy equivalence when the smooth two-forms carry the frame topology of the
+forward map of a homotopy equivalence. Here the smooth two-forms carry the frame topology of the
 preferred trivializations, `ContMDiffSection.trivializationAtFrameTopology`. -/
-private theorem exists_homotopyEquiv_symplecticFormsInClass_of_smoothIsotopy_trivializationAt
+private theorem exists_homotopyEquiv_symplecticFormsInClass_of_smoothIsotopy
     (hM : ∀ x : M, ¬ IsCompact (connectedComponent x))
     {α : SmoothTwoForm I M} (hα : α ∈ closedForms I M 2) {j : C^∞⟮I, M; I, M⟯}
     (h : SmoothIsotopy (ContMDiffMap.id) j) (hj : IsCompact (closure (Set.range j))) :
@@ -237,8 +220,18 @@ private theorem exists_homotopyEquiv_symplecticFormsInClass_of_smoothIsotopy_tri
     ∃ φ : symplecticFormsInClass α ≃ₕ nondegenerateForms I M,
       ⇑φ.toFun = Set.inclusion (symplecticFormsInClass_subset_nondegenerateForms α) := by
   rw [ContMDiffSection.trivializationAtFrameTopology_def]
-  exact exists_homotopyEquiv_symplecticFormsInClass_of_smoothIsotopy _ _ _ hM
-    (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) hα h hj
+  have hU (x : M) := (trivializationAt (E [⋀^Fin 2]→L[ℝ] ℝ)
+    (fun y : M ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial M ℝ y) x).coe_baseSetOpens.subset
+  let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) _ _ hU
+  have hcover := FiberBundle.exists_mem_baseSetOpens_trivializationAt (E [⋀^Fin 2]→L[ℝ] ℝ)
+    (fun y : M ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial M ℝ y)
+  have := cwType_nondegenerateForms _ _ hU hcover h hj
+  have := cwType_symplecticFormsInClass _ _ hU hcover hα h hj
+  have hf := isWeakHomotopyEquivalence_inclusion_symplecticFormsInClass _ _ hU hM hcover hα
+  exact ⟨hf.homotopyEquiv, by
+    rw [ContinuousMap.IsWeakHomotopyEquivalence.homotopyEquiv_toFun]
+    ext σ
+    simp⟩
 
 /-- **The homotopy equivalence of the spaces of forms.** Let `M` be a Hausdorff, σ-compact
 manifold without boundary, modelled on a finite-dimensional space, none of whose connected
@@ -281,7 +274,7 @@ theorem exists_homotopyEquiv_symplecticFormsInClass
     have hc (x : c.opens) : ¬ IsCompact (connectedComponent x) := fun hx ↦
       hM x <| c.isClopen_opens.connectedComponentIn_eq x.property ▸
         connectedComponentIn_eq_image x.property ▸ hx.image continuous_subtypeVal
-    exact exists_homotopyEquiv_symplecticFormsInClass_of_smoothIsotopy_trivializationAt hc
+    exact exists_homotopyEquiv_symplecticFormsInClass_of_smoothIsotopy hc
       (SmoothForm.mpullback_mem_closedForms (Subtype.val : c.opens → M) contMDiff_subtypeVal hα)
       h hj
   choose φ hφ using key
