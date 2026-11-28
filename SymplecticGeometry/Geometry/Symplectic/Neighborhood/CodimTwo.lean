@@ -7,11 +7,11 @@ module
 
 public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Symplectic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Basic
 import Mathlib.Geometry.Manifold.VectorBundle.LocalFrame
 import SymplecticGeometry.LinearAlgebra.BilinearMap.Alternating
 import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
-import Mathlib.Geometry.Manifold.Algebra.Structures
 
 /-!
 # Symplectic neighbourhoods in codimension two from oriented normal isomorphisms
@@ -29,13 +29,17 @@ applies to them.
 
 ## Proof
 
-The linear algebra is in `SymplecticGeometry.LinearAlgebra.BilinearMap.Alternating`:
-`LinearMap.IsAlt.apply_eq_div_mul` gives the proportionality on the bases of the normal spaces
-given by a local frame of the normal bundle, `LinearMap.IsAlt.apply_basis_div_apply_basis_pos`
-its positivity, and `LinearMap.apply_inv_sqrt_smul_inv_sqrt_smul` the rescaling. Near a point,
-`c` is the ratio of the two forms evaluated on the two sections of such a frame, and each
-evaluation is smooth by `TauCeti.SmoothEmbedding.contMDiffAt_symplecticNormalForm`. The rescaled
-map of total spaces is smooth by Tau Ceti's `ContMDiff.smul_totalSpace`.
+The factor `c` and its smoothness come from
+`SymplecticGeometry.Bundle.exists_contMDiff_bilinForm_eq_smul_of_finrank_eq_two`, the local-frame
+ratio of two alternating forms on a bundle of rank two, applied on the normal bundle of `f₀` to
+the normal form of `f₀` and the pull-back by `Φ` of that of `f₁`. Both pair smooth sections to
+smooth functions by `TauCeti.SmoothEmbedding.contMDiffAt_symplecticNormalForm`. These two forms
+are families of bilinear forms on the fibres, not `SymplecticGeometry.Bundle.ContMDiffTwoForm`s:
+the library knows their smoothness only through such pairings, and the second one is over the
+base map `φ`. The linear algebra is in `SymplecticGeometry.LinearAlgebra.BilinearMap.Alternating`:
+`LinearMap.IsAlt.apply_basis_div_apply_basis_pos` gives the positivity of `c`, and
+`LinearMap.apply_inv_sqrt_smul_inv_sqrt_smul` the rescaling. The rescaled map of total spaces is
+smooth by Tau Ceti's `ContMDiff.smul_totalSpace`.
 
 ## Main results
 
@@ -105,10 +109,6 @@ theorem HasSymplecticTangentImages.exists_contMDiff_pos_symplecticNormalForm_eq_
   let := f₀.normalSpaceVectorBundle hn hP₀
   let := f₀.normalSpaceContMDiffVectorBundle (m := ∞) hn (by simp) hP₀
   let := f₁.normalSpaceFiberBundle hn hP₁
-  let b : Module.Basis (Fin 2) ℝ P₀ := Module.finBasisOfFinrankEq ℝ P₀ h2
-  -- The basis of the normal space at `q` given by the preferred trivialization at `q`.
-  let β (q : Q₀) := (trivializationAt P₀ (fun q ↦ f₀.isImmersion.NormalSpace q hn) q).basisAt b
-    (mem_baseSet_trivializationAt P₀ _ q)
   -- The normal form of `f₀` at `q`, and the pullback by `Φ q` of that of `f₁` at `φ q`.
   let ω₀ (q : Q₀) := f₀.symplecticNormalForm h₀ q hn
   let B (q : Q₀) := (f₁.symplecticNormalForm h₁ (φ q) hn).toBilinForm.compl₁₂
@@ -119,36 +119,28 @@ theorem HasSymplecticTangentImages.exists_contMDiff_pos_symplecticNormalForm_eq_
   have hB (q : Q₀) : (B q).IsAlt := fun v ↦ by
     rw [hB_apply]
     exact (f₁.symplecticNormalForm h₁ (φ q) hn).self_eq_zero _
-  let c (q : Q₀) := B q (β q 0) (β q 1) / ω₀ q (β q 0) (β q 1)
+  -- Both forms pair smooth sections of the normal bundle of `f₀` to smooth functions, so their
+  -- ratio is smooth.
+  obtain ⟨c, hcs, hcB⟩ :=
+    SymplecticGeometry.Bundle.exists_contMDiff_bilinForm_eq_smul_of_finrank_eq_two (I := J₀)
+      (n := ∞) h2 (fun q ↦ (ω₀ q).isAlt) hB (fun q ↦ (ω₀ q).separatingLeft)
+    (fun hu hv ↦ SmoothEmbedding.contMDiffAt_symplecticNormalForm (u := id) h₀ hn hP₀ hu hv)
+    (fun {_ _ x₀} hu hv ↦ by
+      have hu' := (hΦ _).comp x₀ hu
+      have hv' := (hΦ _).comp x₀ hv
+      simpa only [hB_apply] using
+        SmoothEmbedding.contMDiffAt_symplecticNormalForm h₁ hn hP₁ hu' hv')
   have hc (q : Q₀) (v w) : f₁.symplecticNormalForm h₁ (φ q) hn (Φ q v) (Φ q w) =
       c q * f₀.symplecticNormalForm h₀ q hn v w := by
-    rw [← hB_apply]
-    exact (hB q).apply_eq_div_mul (ω₀ q).isAlt (ω₀ q).separatingLeft (β q) v w
-  refine ⟨c, fun q₀ ↦ ?_, fun q ↦ ?_, hc⟩
-  · -- Near `q₀`, `c` is the ratio of the two forms on a local frame.
-    let e := trivializationAt P₀ (fun q ↦ f₀.isImmersion.NormalSpace q hn) q₀
-    have hq₀ : q₀ ∈ e.baseSet := mem_baseSet_trivializationAt P₀ _ q₀
-    let s := e.localFrame b
-    have hs (i : Fin 2) := contMDiffAt_localFrame_of_mem (I := J₀) (n := ∞) e b i hq₀
-    have hΦs (i : Fin 2) : ContMDiffAt J₀ (J₁.prod 𝓘(ℝ, P₁)) ∞
-        (fun q ↦ TotalSpace.mk' P₁ (E := fun q ↦ f₁.isImmersion.NormalSpace q hn) (φ q)
-            (Φ q (s i q))) q₀ :=
-      (hΦ _).comp q₀ (hs i)
-    have hnum := SmoothEmbedding.contMDiffAt_symplecticNormalForm h₁ hn hP₁ (hΦs 0) (hΦs 1)
-    have hden := SmoothEmbedding.contMDiffAt_symplecticNormalForm (u := id) h₀ hn hP₀ (hs 0)
-      (hs 1)
-    have hs' {q : Q₀} (hq : q ∈ e.baseSet) (i : Fin 2) : e.localFrame b i q = e.basisAt b hq i :=
-      e.localFrame_apply_of_mem_baseSet b hq
-    refine (hnum.div₀ hden ?_).congr_of_eventuallyEq ?_
-    · simpa only [ω₀, id_eq, hs' hq₀] using
-        (ω₀ q₀).isAlt.apply_basis_ne_zero (ω₀ q₀).separatingLeft (e.basisAt b hq₀)
-    · filter_upwards [e.open_baseSet.mem_nhds hq₀] with q hq
-      have hne := (ω₀ q).isAlt.apply_basis_ne_zero (ω₀ q).separatingLeft (e.basisAt b hq)
-      simp only [Pi.div_apply, id_eq, s, hs' hq]
-      rw [eq_div_iff hne]
-      exact (hc q _ _).symm
-  · exact (hB q).apply_basis_div_apply_basis_pos (ω₀ q).isAlt (ω₀ q).separatingLeft (β q)
-      fun v w hvw ↦ (hB_apply q v w).symm ▸ hΦσ q v w hvw
+    rw [← hB_apply, hcB q, LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul]
+  refine ⟨c, hcs, fun q ↦ ?_, hc⟩
+  -- On a basis of the normal space at `q`, `c q` is the ratio of the two forms, which is positive.
+  let β := (trivializationAt P₀ (fun q ↦ f₀.isImmersion.NormalSpace q hn) q).basisAt
+    (Module.finBasisOfFinrankEq ℝ P₀ h2) (mem_baseSet_trivializationAt P₀ _ q)
+  have hne := (ω₀ q).isAlt.apply_basis_ne_zero (ω₀ q).separatingLeft β
+  have hpos := (hB q).apply_basis_div_apply_basis_pos (ω₀ q).isAlt (ω₀ q).separatingLeft β
+    fun v w hvw ↦ (hB_apply q v w).symm ▸ hΦσ q v w hvw
+  rwa [hB_apply, hc, mul_div_assoc, div_self hne, mul_one] at hpos
 
 variable [J₀.Boundaryless] [I₁.Boundaryless] [I₀.Boundaryless] [T2Space M₀] [T2Space M₁]
   [SecondCountableTopology M₀]
