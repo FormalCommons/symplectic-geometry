@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Basic
 public import SymplecticGeometry.Topology.FiberBundle.Basic
 public import Mathlib.Dynamics.Flow
+public import TauCeti.Geometry.Diffeomorphism.Group
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Topology.Connected.Clopen
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
@@ -120,7 +121,10 @@ the transport in the family and `e'`.
   transport read in two trivializations is `C^n` in the parameter and the point of `Z`.
 * `TauCeti.IsEhresmannConnection.parallelTransportInDiffeomorph`: transport read in two
   trivializations, as a `C^n` diffeomorphism of the model fibre, with inverse the transport back
-  (`TauCeti.IsEhresmannConnection.symm_parallelTransportInDiffeomorph`).
+  (`TauCeti.IsEhresmannConnection.symm_parallelTransportInDiffeomorph`); transport from a time
+  to itself is `1` (`TauCeti.IsEhresmannConnection.parallelTransportInDiffeomorph_self`), and
+  transports compose, in the same namespace
+  (`parallelTransportInDiffeomorph_mul_parallelTransportInDiffeomorph`).
 * `TauCeti.IsEhresmannConnection.parallelTransportIn_coordChange`: a change of trivializations
   conjugates the reading by the coordinate changes.
 
@@ -809,6 +813,36 @@ theorem symm_parallelTransportInDiffeomorph (e e' : Trivialization Z f) (γ : �
     (hD.parallelTransportInDiffeomorph e e' γ s t hn hf hfp hγ he he_symm he' he'_symm hs ht).symm =
       hD.parallelTransportInDiffeomorph e' e γ t s hn hf hfp hγ he' he'_symm he he_symm ht hs :=
   (rfl)
+
+/-- Transport from a time to itself, read twice in the same trivialization, is the identity
+diffeomorphism of the model fibre. -/
+@[simp]
+theorem parallelTransportInDiffeomorph_self (e : Trivialization Z f) (γ : ℝ → B) (s : ℝ)
+    (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (he : ContMDiffOn I (J.prod IZ) n e e.source)
+    (he_symm : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
+    (hs : γ s ∈ e.baseSet) :
+    hD.parallelTransportInDiffeomorph e e γ s s hn hf hfp hγ he he_symm he he_symm hs hs = 1 :=
+  DFunLike.ext _ _ (hD.parallelTransportIn_self hs)
+
+/-- Transport from `s` to `t` read in `e` and `e'`, followed by transport from `t` to `u` read in
+`e'` and `e''`, is transport from `s` to `u` read in `e` and `e''`, as diffeomorphisms of the
+model fibre. -/
+@[simp]
+theorem parallelTransportInDiffeomorph_mul_parallelTransportInDiffeomorph
+    (e e' e'' : Trivialization Z f) (γ : ℝ → B) (s t u : ℝ) (hn : 1 ≤ n)
+    (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f) (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ)
+    (he : ContMDiffOn I (J.prod IZ) n e e.source)
+    (he_symm : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
+    (he' : ContMDiffOn I (J.prod IZ) n e' e'.source)
+    (he'_symm : ContMDiffOn (J.prod IZ) I n e'.toOpenPartialHomeomorph.symm e'.target)
+    (he'' : ContMDiffOn I (J.prod IZ) n e'' e''.source)
+    (he''_symm : ContMDiffOn (J.prod IZ) I n e''.toOpenPartialHomeomorph.symm e''.target)
+    (hs : γ s ∈ e.baseSet) (ht : γ t ∈ e'.baseSet) (hu : γ u ∈ e''.baseSet) :
+    hD.parallelTransportInDiffeomorph e' e'' γ t u hn hf hfp hγ he' he'_symm he'' he''_symm ht hu *
+        hD.parallelTransportInDiffeomorph e e' γ s t hn hf hfp hγ he he_symm he' he'_symm hs ht =
+      hD.parallelTransportInDiffeomorph e e'' γ s u hn hf hfp hγ he he_symm he'' he''_symm hs hu :=
+  DFunLike.ext _ _ (hD.parallelTransportIn_parallelTransportIn hn hf hfp hγ e'' hs ht u)
 
 /-- **Change of trivializations.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper
 `C^(n+1)` map `f : P → B`, and `γ` a `C^(n+1)` curve in `B`. If `γ s` lies in the base sets of `e`
