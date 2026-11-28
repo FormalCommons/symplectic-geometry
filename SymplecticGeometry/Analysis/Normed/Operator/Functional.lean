@@ -34,6 +34,8 @@ convex combination of two functionals or of two vectors that satisfy it and adds
   `κ * (‖a‖² + (ℓ e)²) ≤ r` for every `e` with `‖e‖ ≤ 1` gives `κ * (‖a‖² + ‖ℓ‖²) ≤ r`.
 * `ContinuousLinearMap.norm_sub_le_of_mul_le_apply`: if `ℓ` and `ℓ'` both satisfy the inequality
   for the same `v` and `c > 0`, then `‖ℓ' - ℓ‖ ≤ (1 + 1 / c²) ‖ℓ‖`.
+* `ContinuousLinearMap.norm_sub_le_div_mul_opNorm_of_mul_le_apply`: if `v` and `v'` both
+  satisfy the inequality for the same `ℓ` and `c > 0`, then `‖v' - v‖ ≤ 2 / c * ‖ℓ‖`.
 * `SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_add_of_le`: for a real linear
   functional `φ`, not necessarily continuous, a perturbed convex combination of two vectors
   that satisfy an inequality of this shape satisfies it with the constant `c / 2`, if the error
@@ -161,6 +163,19 @@ theorem norm_sub_le_of_mul_le_apply (hc : 0 < c) (h : c * (‖v‖ ^ 2 + ‖ℓ�
     nlinarith
   calc ‖ℓ' - ℓ‖ ≤ ‖ℓ'‖ + ‖ℓ‖ := norm_sub_le _ _
     _ ≤ _ := by linarith
+
+/-- If `v` and `v'` both satisfy `c (‖·‖² + ‖ℓ‖²) ≤ ℓ ·` for the same covector `ℓ`, with `c > 0`,
+then `‖v' - v‖ ≤ 2 / c * ‖ℓ‖`. This is the companion of `norm_sub_le_of_mul_le_apply` with the
+roles of vectors and covectors exchanged. -/
+theorem norm_sub_le_div_mul_opNorm_of_mul_le_apply {v' : E} (hc : 0 < c)
+    (h : c * (‖v‖ ^ 2 + ‖ℓ‖ ^ 2) ≤ ℓ v) (h' : c * (‖v'‖ ^ 2 + ‖ℓ‖ ^ 2) ≤ ℓ v') :
+    ‖v' - v‖ ≤ 2 / c * ‖ℓ‖ := by
+  have h₁ := mul_norm_le_opNorm_of_mul_le_apply h
+  have h₂ := mul_norm_le_opNorm_of_mul_le_apply h'
+  calc ‖v' - v‖ ≤ ‖v'‖ + ‖v‖ := norm_sub_le _ _
+    _ ≤ 2 / c * ‖ℓ‖ := by
+      rw [div_mul_eq_mul_div, le_div_iff₀ hc]
+      linarith
 
 /-- **The gradient-like inequality for a perturbed convex combination.** Let `a b : E →L[ℝ] ℝ`
 satisfy `c (‖v‖² + ‖a‖²) ≤ a v` and `c (‖v‖² + ‖b‖²) ≤ b v` with `c > 0`, let `s ∈ [0, 1]`,
