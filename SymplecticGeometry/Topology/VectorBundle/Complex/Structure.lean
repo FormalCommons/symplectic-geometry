@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 public import TauCeti.Topology.VectorBundle.Complex.Structure
 public import TauCeti.Topology.VectorBundle.Conjugate
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Topology.FiberBundle.Pullback
 
 /-!
@@ -433,15 +434,8 @@ theorem continuousAt_fiberEquiv_symm (hb : ContinuousAt b x) :
   refine (J.continuousAt_modelEquiv_symm_comp_inverse_complexLinearPart G hb).congr ?_
   filter_upwards [hb.preimage_mem_nhds
     ((J.isOpen_unitSet (b x)).mem_nhds (J.mem_unitSet_self _))] with y hy
-  have hV : b y ∈ (trivializationAt F V (b x)).baseSet := J.unitSet_subset (b x) hy
-  have hG : b y ∈ (trivializationAt G J.Fiber (b x)).baseSet := by
-    rwa [baseSet_trivializationAt]
-  ext w
-  rw [ContinuousLinearMap.inCoordinates_eq hV hG]
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-    Trivialization.continuousLinearEquivAt_apply,
-    Trivialization.continuousLinearEquivAt_symm_apply,
-    J.trivializationAt_fiberEquiv_symm_apply_snd G hy, Trivialization.apply_mk_symm _ hV]
+  exact (ContinuousLinearMap.inCoordinates_eq_of_forall_apply (J.unitSet_subset (b x) hy)
+    (by rwa [baseSet_trivializationAt]) (J.trivializationAt_fiberEquiv_symm_apply_snd G hy)).symm
 
 end Trivialization
 
