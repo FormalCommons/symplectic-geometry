@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.Calculus.Deriv.Shift
+import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Prod
 import TauCeti.Analysis.Calculus.ContDiff.Prod
 import TauCeti.Analysis.Calculus.ParametricFDeriv
@@ -37,10 +37,10 @@ its form for families of curves `r = ρ ℓ R` over `R`.
   `T' + 2 s max(T'', 0) < 1`. The map `(u, s) ↦ (s, T u s)` stays a local diffeomorphism at
   `s = 0`, where the leaves over `R = √s` degenerate, so these leaves may reach the axis.
 
-All of them take `φ` to be minus the first component of the inverse of the map from the
+All of them take `φ` to be minus the first component of `Function.invFunOn` of the map from the
 parameters to the leaves, which is smooth by the inverse function theorem
-(`ContDiffAt.to_localInverse`, `HasStrictFDerivAt.to_localInverse`) where that map is injective
-with an invertible differential. Two further steps are shared.
+(`ContDiffAt.invFunOn_of_injOn`) where that map is injective with an invertible differential.
+Two further steps are shared.
 
 * `SymplecticGeometry.exists_contDiffAt_familyLevel`, for the first two: the part that needs no
   convexity, only `0 < r`, `0 < χ ℓ r` and `∂χ/∂ℓ > 0`: the value `-ℓ`, the smoothness and the
@@ -88,6 +88,10 @@ private theorem leafPoint_def (χ : ℝ → ℝ → ℝ) (x : ℝ × ℝ) :
     leafPoint χ x = (χ x.1 x.2 ^ 2, x.2 ^ 2) :=
   (rfl)
 
+private theorem leafPoint_eq (χ : ℝ → ℝ → ℝ) :
+    leafPoint χ = fun y ↦ (Function.uncurry χ y ^ 2, y.2 ^ 2) :=
+  funext fun y ↦ by rw [leafPoint_def, Function.uncurry_apply_pair]
+
 /-- On a product of open intervals where the family is `C¹` with `∂χ/∂ℓ > 0`, each `χ · r` is
 strictly increasing. -/
 private theorem strictMonoOn_shapeFamily
@@ -123,38 +127,6 @@ private theorem injOn_leafPoint
   have h1 := (hpos ℓ' hℓ' r hr').2
   have hχχ : χ ℓ r = χ ℓ' r := by nlinarith [h.1]
   exact Prod.ext ((strictMonoOn_shapeFamily hχ hmono hr).injOn hℓ hℓ' hχχ) rfl
-
-open Classical in
-/-- The level function of a map `Φ` injective on `D`: `-x.1` at `Φ x` for `x ∈ D`, and `0` off
-`Φ '' D`. -/
-private def levelFun (Φ : ℝ × ℝ → ℝ × ℝ) (D : Set (ℝ × ℝ)) (q : ℝ × ℝ) : ℝ :=
-  if h : ∃ x ∈ D, Φ x = q then -h.choose.1 else 0
-
-private theorem levelFun_apply {Φ : ℝ × ℝ → ℝ × ℝ} {D : Set (ℝ × ℝ)} (hinj : InjOn Φ D)
-    {x : ℝ × ℝ} (hx : x ∈ D) : levelFun Φ D (Φ x) = -x.1 := by
-  have h : ∃ y ∈ D, Φ y = Φ x := ⟨x, hx, rfl⟩
-  rw [levelFun, dite_eq_left_of_eq_true (eq_true h), hinj h.choose_spec.1 hx h.choose_spec.2]
-
-/-- At `Φ x`, for `x` in an open set `D` on which `Φ` is injective, where `Φ` is smooth with an
-invertible differential `e`, the level function is smooth, with differential
-`y ↦ -(e⁻¹ y).1`: near `Φ x` it is minus the first component of a local inverse of `Φ`. -/
-private theorem contDiffAt_levelFun {Φ : ℝ × ℝ → ℝ × ℝ} {D : Set (ℝ × ℝ)} (hD : IsOpen D)
-    (hinj : InjOn Φ D) {x : ℝ × ℝ} (hx : x ∈ D) (hΦ : ContDiffAt ℝ ∞ Φ x)
-    {e : (ℝ × ℝ) ≃L[ℝ] ℝ × ℝ} (he : HasFDerivAt Φ (e : ℝ × ℝ →L[ℝ] ℝ × ℝ) x) :
-    ContDiffAt ℝ ∞ (levelFun Φ D) (Φ x) ∧
-      ∀ y, fderiv ℝ (levelFun Φ D) (Φ x) y = -(e.symm y).1 := by
-  have hs := hΦ.hasStrictFDerivAt he (by simp)
-  have heq : levelFun Φ D =ᶠ[𝓝 (Φ x)] fun q ↦ -(hs.localInverse Φ e x q).1 := by
-    filter_upwards [hs.eventually_right_inverse, hs.localInverse_tendsto (hD.mem_nhds hx)]
-      with q hq₁ hq₂
-    have h := levelFun_apply hinj hq₂
-    rwa [hq₁] at h
-  refine ⟨(contDiffAt_fst.comp _ (hΦ.to_localInverse he (by simp))).neg.congr_of_eventuallyEq
-    heq, fun y ↦ ?_⟩
-  have hd := ((hasFDerivAt_fst.comp _ hs.to_localInverse.hasFDerivAt).neg).congr_of_eventuallyEq
-    heq
-  rw [hd.fderiv, neg_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst',
-    ContinuousLinearEquiv.coe_coe]
 
 /-- At `x = (ℓ, r)` with `χ ℓ r`, `r` and `∂χ/∂ℓ` nonzero, the leaf map
 `(ℓ, r) ↦ (χ ℓ r ², r ²)` has the invertible differential
@@ -208,24 +180,24 @@ private theorem hasFDerivAt_leafPoint {x : ℝ × ℝ}
     · field_simp
   refine ⟨ContinuousLinearEquiv.ofContinuousLinearMap L L' hLL' hL'L, ?_, fun a b ↦ ?_⟩
   · rw [ContinuousLinearEquiv.toContinuousLinearMap_ofContinuousLinearMap]
-    have hleaf : leafPoint χ = fun y ↦ (Function.uncurry χ y ^ 2, y.2 ^ 2) := by
-      funext y
-      rw [leafPoint_def, Function.uncurry_apply_pair]
-    rw [hleaf]
+    rw [leafPoint_eq]
     refine (hdx.hasFDerivAt.pow 2).prodMk ((hasFDerivAt_snd (p := x)).pow 2) |>.congr_fderiv ?_
     ext <;> simp [L, c, mul_comm, Function.uncurry_def]
   · rw [ContinuousLinearEquiv.symm_ofContinuousLinearMap,
       ContinuousLinearEquiv.coe_ofContinuousLinearMap, hL']
 
-/-- At a point `(χ ℓ r ², r ²)` of the swept region, the level function of the leaf map is
-smooth, with differential `(a, b) ↦ -(a / (2 χ) - b ∂χ/∂r / (2 r)) / ∂χ/∂ℓ`. -/
-private theorem contDiffAt_levelFun_leafPoint
+/-- At a point `(χ ℓ r ², r ²)` of the swept region, minus the first component of the inverse of
+the leaf map on the product of intervals is smooth, with differential
+`(a, b) ↦ -(a / (2 χ) - b ∂χ/∂r / (2 r)) / ∂χ/∂ℓ`. -/
+private theorem contDiffAt_invFunOn_leafPoint
     (hχ : ContDiffOn ℝ ∞ (Function.uncurry χ) (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂))
     (hpos : ∀ ℓ ∈ Ioo ℓ₀ ℓ₁, ∀ r ∈ Ioo r₁ r₂, 0 < r ∧ 0 < χ ℓ r)
     (hmono : ∀ ℓ ∈ Ioo ℓ₀ ℓ₁, ∀ r ∈ Ioo r₁ r₂, 0 < deriv (fun ℓ' ↦ χ ℓ' r) ℓ)
     {x : ℝ × ℝ} (hx : x ∈ Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂) :
-    ContDiffAt ℝ ∞ (levelFun (leafPoint χ) (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂)) (leafPoint χ x) ∧
-      ∀ a b : ℝ, fderiv ℝ (levelFun (leafPoint χ) (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂)) (leafPoint χ x) (a, b) =
+    ContDiffAt ℝ ∞ (fun q ↦ -(Function.invFunOn (leafPoint χ) (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂) q).1)
+        (leafPoint χ x) ∧
+      ∀ a b : ℝ, fderiv ℝ (fun q ↦ -(Function.invFunOn (leafPoint χ) (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂) q).1)
+          (leafPoint χ x) (a, b) =
         -(a / (2 * χ x.1 x.2) - b * deriv (χ x.1) x.2 / (2 * x.2)) /
           deriv (fun ℓ ↦ χ ℓ x.2) x.1 := by
   have hD : IsOpen (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂) := isOpen_Ioo.prod isOpen_Ioo
@@ -235,15 +207,13 @@ private theorem contDiffAt_levelFun_leafPoint
   obtain ⟨e, hΦ, he⟩ := hasFDerivAt_leafPoint (hχx.differentiableAt (by simp))
     hposx.2.ne' hposx.1.ne' hA.ne'
   have hcΦ : ContDiffAt ℝ ∞ (leafPoint χ) x := by
-    have hleaf : leafPoint χ = fun y ↦ (Function.uncurry χ y ^ 2, y.2 ^ 2) := by
-      funext y
-      rw [leafPoint_def, Function.uncurry_apply_pair]
-    rw [hleaf]
+    rw [leafPoint_eq]
     exact (hχx.pow 2).prodMk (contDiffAt_snd.pow 2)
-  obtain ⟨hc, hd⟩ := contDiffAt_levelFun hD (injOn_leafPoint (hχ.of_le (by simp)) hpos hmono) hx
-    hcΦ hΦ
-  refine ⟨hc, fun a b ↦ ?_⟩
-  rw [hd, he]
+  obtain ⟨hc, hd⟩ := hcΦ.invFunOn_of_injOn hΦ (by simp) hD
+    (injOn_leafPoint (hχ.of_le (by simp)) hpos hmono) hx
+  refine ⟨(contDiffAt_fst.comp _ hc).neg, fun a b ↦ ?_⟩
+  rw [hd.fst.fun_neg.fderiv, neg_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.coe_fst', ContinuousLinearEquiv.coe_coe, he]
   field_simp
 
 /-- **The level function of a family of curves.** Let `χ : ℝ → ℝ → ℝ` be smooth in `(ℓ, r)` on
@@ -261,10 +231,13 @@ theorem exists_contDiffAt_familyLevel
       φ (χ ℓ r ^ 2, r ^ 2) = -ℓ ∧ ContDiffAt ℝ ∞ φ (χ ℓ r ^ 2, r ^ 2) ∧
       ∀ a b : ℝ, fderiv ℝ φ (χ ℓ r ^ 2, r ^ 2) (a, b) =
         -(a / (2 * χ ℓ r) - b * deriv (χ ℓ) r / (2 * r)) / deriv (fun ℓ' ↦ χ ℓ' r) ℓ := by
-  refine ⟨levelFun (leafPoint χ) (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂), fun ℓ hℓ r hr ↦ ?_⟩
+  refine ⟨fun q ↦ -(Function.invFunOn (leafPoint χ) (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂) q).1,
+    fun ℓ hℓ r hr ↦ ?_⟩
   have hx : (ℓ, r) ∈ Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂ := ⟨hℓ, hr⟩
-  obtain ⟨hH, hdH⟩ := contDiffAt_levelFun_leafPoint hχ hpos hmono hx
-  have hval := levelFun_apply (injOn_leafPoint (hχ.of_le (by simp)) hpos hmono) hx
+  obtain ⟨hH, hdH⟩ := contDiffAt_invFunOn_leafPoint hχ hpos hmono hx
+  have hval : -(Function.invFunOn (leafPoint χ) (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂) (leafPoint χ (ℓ, r))).1 =
+      -ℓ := by
+    rw [(injOn_leafPoint (hχ.of_le (by simp)) hpos hmono).leftInvOn_invFunOn hx]
   rw [leafPoint_def] at hH hdH hval
   exact ⟨hval, hH, hdH⟩
 
@@ -429,7 +402,11 @@ variable {T : ℝ → ℝ → ℝ} {a b s₁ s₂ : ℝ}
 
 /-- The point `(s, T u s)` of the leaf `u` over `s`, as a function of `x = (u, s)`. -/
 private def graphPoint (T : ℝ → ℝ → ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
-  (x.2, T x.1 x.2)
+  (x.2, Function.uncurry T x)
+
+private theorem graphPoint_eq (T : ℝ → ℝ → ℝ) :
+    graphPoint T = fun x ↦ (x.2, Function.uncurry T x) :=
+  (rfl)
 
 private theorem graphPoint_mk (T : ℝ → ℝ → ℝ) (u s : ℝ) : graphPoint T (u, s) = (s, T u s) :=
   (rfl)
@@ -462,33 +439,17 @@ private theorem hasFDerivAt_graphPoint {u s : ℝ}
   set B := fderiv ℝ (Function.uncurry T) (u, s) (0, 1)
   have hDlin (x y : ℝ) : fderiv ℝ (Function.uncurry T) (u, s) (x, y) = x * A + y * B := by
     rw [ContinuousLinearMap.apply_mk_eq_smul_add_smul, smul_eq_mul, smul_eq_mul]
-  let L : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
-    (ContinuousLinearMap.snd ℝ ℝ ℝ).prod (fderiv ℝ (Function.uncurry T) (u, s))
-  let L' : ℝ × ℝ →L[ℝ] ℝ × ℝ := ((1 / A) • ContinuousLinearMap.snd ℝ ℝ ℝ -
-    (B / A) • ContinuousLinearMap.fst ℝ ℝ ℝ).prod (ContinuousLinearMap.fst ℝ ℝ ℝ)
-  have hL (x y : ℝ) : L (x, y) = (y, x * A + y * B) := by
-    simp only [L, ContinuousLinearMap.prod_apply, ContinuousLinearMap.coe_snd', hDlin]
-  have hL' (x y : ℝ) : L' (x, y) = ((y - B * x) / A, x) := by
-    simp only [L', ContinuousLinearMap.prod_apply, sub_apply, smul_apply,
-      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul, Prod.mk.injEq]
-    exact ⟨by ring, trivial⟩
-  have hL'L : L'.comp L = ContinuousLinearMap.id ℝ (ℝ × ℝ) := by
-    refine ContinuousLinearMap.ext fun ⟨x, y⟩ ↦ ?_
-    rw [ContinuousLinearMap.comp_apply, hL, hL', ContinuousLinearMap.id_apply, Prod.mk.injEq]
-    exact ⟨by field_simp; ring, rfl⟩
-  have hLL' : L.comp L' = ContinuousLinearMap.id ℝ (ℝ × ℝ) := by
-    refine ContinuousLinearMap.ext fun ⟨x, y⟩ ↦ ?_
-    rw [ContinuousLinearMap.comp_apply, hL', hL, ContinuousLinearMap.id_apply, Prod.mk.injEq]
-    exact ⟨rfl, by field_simp; ring⟩
-  refine ⟨ContinuousLinearEquiv.ofContinuousLinearMap L L' hLL' hL'L, ?_, fun x y ↦ ?_⟩
-  · rw [ContinuousLinearEquiv.toContinuousLinearMap_ofContinuousLinearMap]
-    have hg : graphPoint T = fun z ↦ (z.2, Function.uncurry T z) := by
-      funext z
-      rw [graphPoint, Function.uncurry_def]
-    rw [hg]
-    exact hasFDerivAt_snd.prodMk hd.hasFDerivAt
-  · rw [ContinuousLinearEquiv.symm_ofContinuousLinearMap,
-      ContinuousLinearEquiv.coe_ofContinuousLinearMap, hL']
+  -- The differential `(x, y) ↦ (y, A x + B y)`, triangular after the exchange of coordinates.
+  let e : (ℝ × ℝ) ≃L[ℝ] ℝ × ℝ := (ContinuousLinearEquiv.prodComm ℝ ℝ ℝ).trans
+    ((ContinuousLinearEquiv.refl ℝ ℝ).skewProd
+      (ContinuousLinearEquiv.unitsEquivAut ℝ (Units.mk0 A hA)) (B • ContinuousLinearMap.id ℝ ℝ))
+  refine ⟨e, ?_, fun x y ↦ ?_⟩
+  · rw [graphPoint_eq]
+    refine (hasFDerivAt_snd.prodMk hd.hasFDerivAt).congr_fderiv
+      (ContinuousLinearMap.ext fun ⟨x, y⟩ ↦ ?_)
+    simp [e, hDlin, mul_comm]
+  · simp [e]
+    field_simp
 
 /-- **The level function of leaves that are graphs over `s`.** Let `T : ℝ → ℝ → ℝ` be smooth in
 `(u, s)` on `Ioo a b ×ˢ Ioo s₁ s₂`, with `∂T/∂u < 0` there, so that the curves `t = T u s` in the
@@ -515,27 +476,27 @@ theorem exists_contDiff_shapeLevel_overS
             fderiv ℝ (φ ∘ shape) p (I • v) = 0 → 0 < (leviForm (φ ∘ shape) p v v).re) := by
   have hD : IsOpen (Ioo a b ×ˢ Ioo s₁ s₂) := isOpen_Ioo.prod isOpen_Ioo
   have hinj := injOn_graphPoint (hT.of_le (by simp)) hmono
-  refine ⟨levelFun (graphPoint T) (Ioo a b ×ˢ Ioo s₁ s₂), fun u hu s hs ↦ ?_⟩
-  set φ := levelFun (graphPoint T) (Ioo a b ×ˢ Ioo s₁ s₂)
+  refine ⟨fun q ↦ -(Function.invFunOn (graphPoint T) (Ioo a b ×ˢ Ioo s₁ s₂) q).1,
+    fun u hu s hs ↦ ?_⟩
+  set φ := fun q ↦ -(Function.invFunOn (graphPoint T) (Ioo a b ×ˢ Ioo s₁ s₂) q).1
   have hx : (u, s) ∈ Ioo a b ×ˢ Ioo s₁ s₂ := ⟨hu, hs⟩
   have hTx : ContDiffAt ℝ ∞ (Function.uncurry T) (u, s) := hT.contDiffAt (hD.mem_nhds hx)
   have hA := hmono u hu s hs
   obtain ⟨e, hΦ, he⟩ := hasFDerivAt_graphPoint (hTx.differentiableAt (by simp)) hA.ne
   have hcΦ : ContDiffAt ℝ ∞ (graphPoint T) (u, s) := by
-    have hg : graphPoint T = fun z ↦ (z.2, Function.uncurry T z) := by
-      funext z
-      rw [graphPoint, Function.uncurry_def]
-    rw [hg]
+    rw [graphPoint_eq]
     exact contDiffAt_snd.prodMk hTx
-  obtain ⟨hc, hd⟩ := contDiffAt_levelFun hD hinj hx hcΦ hΦ
-  rw [graphPoint_mk] at hc hd
+  obtain ⟨hci, hdi⟩ := hcΦ.invFunOn_of_injOn hΦ (by simp) hD hinj hx
+  rw [graphPoint_mk] at hci hdi
+  have hc : ContDiffAt ℝ ∞ φ (s, T u s) := (contDiffAt_fst.comp _ hci).neg
   have hdφ (x y : ℝ) : fderiv ℝ φ (s, T u s) (x, y) =
       (deriv (T u) s * x - y) / deriv (fun u' ↦ T u' s) u := by
-    rw [hd, he]
+    rw [hdi.fst.fun_neg.fderiv, neg_apply, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.coe_fst', ContinuousLinearEquiv.coe_coe, he]
     ring
   have hval : ∀ s' ∈ Ioo s₁ s₂, φ (s', T u s') = -u := fun s' hs' ↦ by
-    rw [← graphPoint_mk]
-    exact levelFun_apply hinj ⟨hu, hs'⟩
+    simp only [φ]
+    rw [← graphPoint_mk, hinj.leftInvOn_invFunOn ⟨hu, hs'⟩]
   refine ⟨hval s hs, hc, by rw [hdφ]; ring, by rw [hdφ]; ring, ?_⟩
   intro hpos hconv k m p hp v hv hv₁ hv₂
   have hTu : ContDiffAt ℝ ∞ (T u) s := hTx.uncurry_left

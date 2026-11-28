@@ -19,6 +19,9 @@ import TauCeti.Topology.Algebra.Module.FiniteDimension
 * `ContDiffAt.of_local_left_inverse_of_finrank_eq`: the same conclusion when `G` is
   finite-dimensional, `F` has the same dimension, and `g` is differentiable at `a`; the
   derivative of `f` is then invertible, and need not be assumed so.
+* `ContDiffAt.invFunOn_of_injOn`: with `E` complete, if `f : E → F` is injective on an open set
+  `D` and `C^n` at `x ∈ D`, `n ≠ 0`, with derivative there a continuous linear equivalence `f'`,
+  then `Function.invFunOn f D` is `C^n` at `f x`, with derivative `f'⁻¹` there.
 
 For the first, Mathlib's `ContDiffAt.to_localInverse` makes the local inverse of `f` at `g a`
 a `C^n` map at `f (g a) = a`, and `Filter.eventuallyEq_of_left_inv_of_right_inv` shows that it
@@ -29,11 +32,15 @@ identity, so `f'(g a)` is onto, hence invertible in equal finite dimension by Ta
 In the second statement, differentiability of `g` at `a` cannot be weakened to continuity: the
 real cube root is a continuous right inverse of the smooth map `x ↦ x ^ 3` that is not
 differentiable at `0`.
+
+For the third, near `f x` the map `Function.invFunOn f D` agrees with the local inverse of `f`
+that `HasStrictFDerivAt.localInverse` gives, since that local inverse takes values in `D` near
+`f x` and `Set.InjOn.leftInvOn_invFunOn` holds on `D`.
 -/
 
 public section
 
-open Filter Topology
+open Filter Topology Set
 
 namespace ContDiffAt
 
@@ -74,6 +81,25 @@ theorem of_local_left_inverse_of_finrank_eq [FiniteDimensional 𝕂 G] {f : G �
   obtain ⟨L, hL⟩ := (f'.isInvertible_iff_surjective_of_finrank_eq hdim.symm).2 hsurj
   rw [← hL] at hf'
   exact of_local_left_inverse hf hf' hg.continuousAt hfg hn
+
+/-- **The inverse on an open set of an injective `C^n` map is `C^n`.** Let `E` be complete, let
+`f : E → F` be injective on an open set `D`, and `C^n` at `x ∈ D`, `n ≠ 0`, with derivative
+there a continuous linear equivalence `f'`. Then `Function.invFunOn f D` is `C^n` at `f x`, with
+derivative `f'⁻¹` there. -/
+theorem invFunOn_of_injOn {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕂 E] [CompleteSpace E]
+    [Nonempty E] {f : E → F} {D : Set E} {x : E} {n : WithTop ℕ∞} {f' : E ≃L[𝕂] F}
+    (hf : ContDiffAt 𝕂 n f x) (hf' : HasFDerivAt f (f' : E →L[𝕂] F) x) (hn : n ≠ 0)
+    (hD : IsOpen D) (hinj : InjOn f D) (hx : x ∈ D) :
+    ContDiffAt 𝕂 n (Function.invFunOn f D) (f x) ∧
+      HasFDerivAt (Function.invFunOn f D) (f'.symm : F →L[𝕂] E) (f x) := by
+  have hs := hf.hasStrictFDerivAt hf' hn
+  have heq : Function.invFunOn f D =ᶠ[𝓝 (f x)] hs.localInverse f f' x := by
+    filter_upwards [hs.eventually_right_inverse, hs.localInverse_tendsto (hD.mem_nhds hx)]
+      with y hy₁ hy₂
+    have h := hinj.leftInvOn_invFunOn hy₂
+    rwa [hy₁] at h
+  exact ⟨(hf.to_localInverse hf' hn).congr_of_eventuallyEq heq,
+    hs.to_localInverse.hasFDerivAt.congr_of_eventuallyEq heq⟩
 
 end ContDiffAt
 
