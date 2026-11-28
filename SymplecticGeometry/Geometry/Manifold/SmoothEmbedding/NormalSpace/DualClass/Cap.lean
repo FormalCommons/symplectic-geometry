@@ -181,7 +181,7 @@ theorem exists_isNormalizedTube_singularCap_dualClassOf_fundamentalClass
   have hnat₂ := TopPair.singularCap_naturality (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).hom
     ℤ (ρ_ _).inv (ρ_ L).hom p q n h (TopPair.singularCohomologyMap
       (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).inv p u)
-  rw [← ConcreteCategory.comp_apply, ← TopPair.singularCohomologyMap_comp, Iso.hom_inv_id,
+  rw [← TopPair.singularCohomologyMap_comp_apply, Iso.hom_inv_id,
     TopPair.singularCohomologyMap_id, ModuleCat.id_apply] at hnat₂
   -- The cap product with `[X]` is the relative cap product with the image of `[X]` in
   -- `Hₙ(X, X ∖ f(Z))`.
