@@ -110,8 +110,8 @@ theorem fundamentalClassOver_int : o.fundamentalClassOver hn ℤ = o.intFundamen
   rw [fundamentalClassOver_def, intFundamentalClass_def]
   exact (TopCat.of M).restrictScalarsHomologyMap_int_apply n _
 
--- Integral cohomology below has the structure `ModuleCat.instLinear`, as in Tau Ceti's degree
--- formula. See the implementation notes of
+-- Cohomology with coefficients `ℤ` below has the structure `ModuleCat.instLinear`, as Tau Ceti's
+-- degree formula for the cup pairing has. See the implementation notes of
 -- `SymplecticGeometry/AlgebraicTopology/Cohomology/LinearCongr.lean`.
 attribute [local instance 1100] ModuleCat.instLinear
 

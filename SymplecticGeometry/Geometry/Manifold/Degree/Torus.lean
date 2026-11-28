@@ -86,8 +86,9 @@ noncomputable section
 open CategoryTheory TauCeti
 open scoped Manifold ContDiff
 
--- Integral cohomology below has the structure `ModuleCat.instLinear`. See the implementation notes
--- of `SymplecticGeometry/AlgebraicTopology/Cohomology/LinearCongr.lean`.
+-- Cohomology with coefficients `ℤ` below has the structure `ModuleCat.instLinear`, as Tau Ceti's
+-- cup pairing and its degree formula have. See the implementation notes of
+-- `SymplecticGeometry/AlgebraicTopology/Cohomology/LinearCongr.lean`.
 attribute [local instance 1100] ModuleCat.instLinear
 
 namespace SymplecticGeometry

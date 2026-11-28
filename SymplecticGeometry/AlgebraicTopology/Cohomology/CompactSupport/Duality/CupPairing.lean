@@ -53,8 +53,8 @@ public section
 open CategoryTheory MonoidalCategory AlgebraicTopology Module
 open scoped Manifold ContDiff
 
--- Integral cohomology below has the structure `ModuleCat.instLinear`, as in Tau Ceti's duality for
--- the cup pairing. See the implementation notes of
+-- Cohomology with coefficients `ℤ` below has the structure `ModuleCat.instLinear`, as Tau Ceti's
+-- duality for the cup pairing has. See the implementation notes of
 -- `SymplecticGeometry/AlgebraicTopology/Cohomology/LinearCongr.lean`.
 attribute [local instance 1100] ModuleCat.instLinear
 
