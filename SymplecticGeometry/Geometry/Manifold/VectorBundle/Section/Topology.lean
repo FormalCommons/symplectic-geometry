@@ -32,7 +32,10 @@ frame system that every vector bundle carries; its frame topology is
 `ContMDiffSection.trivializationAtFrameTopology`. Since their base sets cover the base, Tau Ceti's
 `frameTopology_le_of_cover` makes it finer than the frame topology of any other frame system
 (`ContMDiffSection.trivializationAtFrameTopology_le`), so a family of sections that is continuous
-into it is continuous into all of them.
+into it is continuous into all of them. Likewise, the coordinates of a section in any
+trivialization of the atlas are continuous for it, by Tau Ceti's
+`continuous_frameCoordinates_of_cover`
+(`ContMDiffSection.continuous_frameCoordinates_trivializationAtFrameTopology`).
 
 The main result concerns fibre maps `Φ p x : V x → W x` that depend on a parameter `p` in a
 manifold `P` and are jointly `C^n` in the parameter, the point and the fibre value on an open
@@ -75,7 +78,8 @@ family. This follows this library's proof of smoothness,
 * `ContMDiffSection.toContMDiffMap`, `ContMDiffSection.continuous_toContMDiffMap`
 * `ContMDiffSection.trivializationAtFrameTopology`,
   `ContMDiffSection.continuous_trivializationAtFrameTopology_iff`,
-  `ContMDiffSection.trivializationAtFrameTopology_le`
+  `ContMDiffSection.trivializationAtFrameTopology_le`,
+  `ContMDiffSection.continuous_frameCoordinates_trivializationAtFrameTopology`
 * `ContMDiffSection.fiberwiseMap`, `ContMDiffSection.continuous_fiberwiseMap`
 * `ContMDiffSection.pullbackMap`, `ContMDiffSection.continuous_pullbackMap`
 * `ContMDiffSection.tendsto_frameTopology_of_forall_isCompact`
@@ -270,6 +274,19 @@ theorem trivializationAtFrameTopology_le [LocallyCompactSpace E] {ι : Type*}
     (fun x ↦ (trivializationAt F V x).baseSetOpens)
     (fun x ↦ (trivializationAt F V x).coe_baseSetOpens.subset)
     (FiberBundle.exists_mem_baseSetOpens_trivializationAt F V) e U hU
+
+/-- The coordinates of a section in any trivialization `e'` of the atlas, over an open set `U'`
+in its base set, are continuous for the frame topology of the preferred trivializations. -/
+theorem continuous_frameCoordinates_trivializationAtFrameTopology [LocallyCompactSpace E]
+    (e' : Trivialization F (π F V)) [MemTrivializationAtlas e'] (U' : Opens M)
+    (hU' : (U' : Set M) ⊆ e'.baseSet) :
+    letI := trivializationAtFrameTopology I F V n
+    Continuous (e'.frameCoordinates (I := I) (n := n) hU') := by
+  rw [trivializationAtFrameTopology_def]
+  exact continuous_frameCoordinates_of_cover (trivializationAt F V)
+    (fun x ↦ (trivializationAt F V x).baseSetOpens)
+    (fun x ↦ (trivializationAt F V x).coe_baseSetOpens.subset)
+    (FiberBundle.exists_mem_baseSetOpens_trivializationAt F V) e' U' hU'
 
 end TrivializationAt
 
