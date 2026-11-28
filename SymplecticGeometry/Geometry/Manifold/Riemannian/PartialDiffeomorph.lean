@@ -13,12 +13,14 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Topology.Order.Compact
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.VectorField.Regularity
+import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 
 /-!
 # The metric in a chart, and bounds for a partial diffeomorphism on a compact set
@@ -35,7 +37,9 @@ differential of `ψ.symm` is bounded above and below for the Riemannian norm on 
 of `M`, and the Riemannian Jacobian of `ψ.symm` is bounded above and away from zero. These are
 the estimates that compare integrals over `M` with integrals in a chart. On a compact subset of
 `ψ.source`, the differential of `ψ` is bounded above and below too: both bounds follow from those
-for `ψ.symm` on the image of the set, since the two differentials are mutually inverse.
+for `ψ.symm` on the image of the set, since the two differentials are mutually inverse. The upper
+bound for `ψ` also bounds the differential of a function on `E` pulled back by `ψ` and extended by
+`0`, by a constant times its derivative.
 
 The norm bounds specialize those for any `C¹` map with injective differentials
 (`ContMDiffOn.exists_norm_mfderiv_le_mul_norm`, `ContMDiffOn.exists_pos_mul_norm_le_norm_mfderiv`)
@@ -67,6 +71,9 @@ injective (`TauCeti.riemannianJacobian_pos`), and continuous
   differential of `ψ.symm` on a compact subset of `ψ.target`.
 * `PartialDiffeomorph.exists_norm_mvfderiv_le_mul_norm`: the differential of `ψ` is bounded on
   the image of such a set under `ψ.symm`.
+* `PartialDiffeomorph.exists_norm_mfderiv_indicator_comp_le`: a function on `E` supported in a
+  compact subset `T` of `ψ.target`, pulled back by `ψ` and extended by `0`, has differential
+  bounded by a constant, depending only on `ψ` and `T`, times its derivative.
 * `PartialDiffeomorph.exists_mul_norm_le_norm_mvfderiv_le`: two-sided bounds for the differential
   of `ψ` on a compact subset of `ψ.source`.
 * `PartialDiffeomorph.riemannianJacobian_symm_pos` and
@@ -282,6 +289,48 @@ theorem exists_norm_mvfderiv_le_mul_norm [FiniteDimensional ℝ E]
   calc ‖mvfderiv I ψ (ψ.symm y) w‖ = c⁻¹ * (c * ‖mvfderiv I ψ (ψ.symm y) w‖) := by field_simp
     _ ≤ c⁻¹ * ‖w‖ := mul_le_mul_of_nonneg_left
         (h.trans_eq (TauCeti.norm_tangentSpace_congr (ψ.left_inv hx) rfl)) (inv_nonneg.2 hc.le)
+
+/-- Let `ψ` be a partial diffeomorphism from a Hausdorff manifold with a continuous Riemannian
+metric onto an open subset of a finite-dimensional real normed space, and `T ⊆ ψ.target`
+compact. There is a constant `C ≥ 0` such that for every differentiable function `β` on the model
+space supported in `T`, the function `β ∘ ψ`, extended by `0` off the source of `ψ`, has
+differential zero off `ψ.symm '' T`, and at `ψ.symm y` for `y ∈ T` a differential of norm at most
+`C * ‖fderiv ℝ β y‖`, the norm on tangent vectors being the Riemannian one. -/
+theorem exists_norm_mfderiv_indicator_comp_le [T2Space M] [FiniteDimensional ℝ E]
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E n) (hn : n ≠ 0) {T : Set E} (hT : IsCompact T)
+    (hTψ : T ⊆ ψ.target) :
+    ∃ C, 0 ≤ C ∧ ∀ β : E → ℝ, Differentiable ℝ β → tsupport β ⊆ T →
+      (∀ x ∉ ψ.symm '' T, mfderiv I 𝓘(ℝ) (ψ.source.indicator (β ∘ ψ)) x = 0) ∧
+      ∀ y ∈ T, ∀ v : TangentSpace I (ψ.symm y),
+        ‖mfderiv I 𝓘(ℝ) (ψ.source.indicator (β ∘ ψ)) (ψ.symm y) v‖ ≤
+          C * ‖fderiv ℝ β y‖ * ‖v‖ := by
+  obtain ⟨C, hC⟩ := ψ.exists_norm_mvfderiv_le_mul_norm hn hT hTψ
+  refine ⟨max C 0, le_max_right _ _, fun β hβ hβT ↦ ⟨fun x hx ↦ ?_, fun y hy v ↦ ?_⟩⟩
+  · -- The support of the function lies in `ψ.symm '' T`.
+    have h := ψ.symm.tsupport_indicator_comp_symm_subset
+      (hT.of_isClosed_subset (isClosed_tsupport β) hβT) (hβT.trans hTψ)
+    exact ((hasMFDerivAt_const (0 : ℝ) x).congr_of_eventuallyEq
+      (notMem_tsupport_iff_eventuallyEq.1 fun hx' ↦ hx (image_mono hβT (h hx')))).mfderiv
+  · have hx : ψ.symm y ∈ ψ.source := ψ.map_target (hTψ hy)
+    have h1 : ψ.source.indicator (β ∘ ψ) =ᶠ[𝓝 (ψ.symm y)] β ∘ ψ := by
+      filter_upwards [ψ.open_source.mem_nhds hx] with x' hx' using indicator_of_mem hx' _
+    have hβd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) β (ψ (ψ.symm y)) := (hβ _).mdifferentiableAt
+    have hd : NormedSpace.fromTangentSpace _
+        (mfderiv I 𝓘(ℝ) (ψ.source.indicator (β ∘ ψ)) (ψ.symm y) v) =
+        fderiv ℝ β y (mvfderiv I ψ (ψ.symm y) v) := by
+      rw [h1.mfderiv_eq, mfderiv_comp _ hβd (ψ.mdifferentiableAt hn hx), mfderiv_eq_fderiv,
+        mvfderiv_apply_eq_mfderiv_apply]
+      have hy' : ψ (ψ.symm y) = y := ψ.right_inv (hTψ hy)
+      -- The identifications of the tangent spaces of `E` and `ℝ` with `E` and `ℝ` are the identity.
+      simp only [tangentSpaceCast, NormedSpace.fromTangentSpace, tangentSpaceCastModel]
+      exact congrArg (fun z ↦ fderiv ℝ β z (mfderiv I 𝓘(ℝ, E) ψ (ψ.symm y) v)) hy'
+    rw [norm_tangentSpace_vectorSpace, hd]
+    calc ‖fderiv ℝ β y (mvfderiv I ψ (ψ.symm y) v)‖
+        ≤ ‖fderiv ℝ β y‖ * ‖mvfderiv I ψ (ψ.symm y) v‖ := (fderiv ℝ β y).le_opNorm _
+      _ ≤ ‖fderiv ℝ β y‖ * (max C 0 * ‖v‖) := by
+          gcongr
+          exact (hC _ (mem_image_of_mem _ hy) v).trans (by gcongr; exact le_max_left _ _)
+      _ = max C 0 * ‖fderiv ℝ β y‖ * ‖v‖ := by ring
 
 /-- On a compact subset `K` of the source of a partial diffeomorphism `ψ` from `M` onto an open
 subset of a finite-dimensional real normed space, the differential of `ψ` is bounded above and

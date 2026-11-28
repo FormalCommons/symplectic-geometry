@@ -8,14 +8,18 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 
+import Mathlib.Analysis.Calculus.FDeriv.Equiv
+import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
+import SymplecticGeometry.Topology.DiscreteSubset
 import SymplecticGeometry.Topology.FiberBundle.Basic
+import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 
 /-!
-# The linearization of a section: continuity along zeros, direct sums, boundaryless charts
+# The linearization of a section: continuity along zeros, isolated zeros, direct sums, charts
 
 Let `s` be a `C^n` section, `1 ≤ n`, of a vector bundle `E' → X`, and let `g : Y → X` be a
 continuous map whose image lies in the zero set of `s`. On the pull-back along `g` of the tangent
@@ -40,6 +44,15 @@ which follows Tau Ceti's
 `Bundle.Trivialization.hasFDerivAt_comp_chartAt_transHomeomorph_symm_sectionLinearization_id`,
 stated there for the model `𝓘(𝕜, X)`).
 
+Since an invertible derivative keeps a function away from its value near the point (Mathlib's
+`HasFDerivAt.eventually_ne`), a zero at which the linearization is a linear isomorphism is
+isolated (`TauCeti.eventually_ne_zero_of_coe_eq_sectionLinearization`), and on a compact manifold
+a section with only such zeros has finitely many
+(`TauCeti.finite_setOf_eq_zero_of_coe_eq_sectionLinearization`, with
+`IsClosed.finite_inter_of_forall_eventually_notMem`). Tau Ceti's
+`TauCeti.finite_sectionZero_of_contMDiff` proves finiteness for manifolds charted on
+`𝓘(𝕜, X)`.
+
 The linearization of a section of a direct sum `E₁ ×ᵇ E₂` is the pair of the linearizations of
 its two components, when their fibre coordinates are differentiable
 (`TauCeti.sectionLinearization_prod`): the preferred trivialization of `E₁ ×ᵇ E₂` is the product
@@ -56,6 +69,9 @@ a pair of functions is the pair of their derivatives.
 * `Bundle.Trivialization.hasFDerivAt_comp_extChartAt_transHomeomorph_symm_sectionLinearization_id`:
   in the chart of a boundaryless model followed by a linear equivalence that agrees with the
   linearization, the fibre coordinate of the section has derivative the identity at the zero.
+* `TauCeti.eventually_ne_zero_of_coe_eq_sectionLinearization`,
+  `TauCeti.finite_setOf_eq_zero_of_coe_eq_sectionLinearization`: on a boundaryless model, zeros
+  with invertible linearization are isolated, and finitely many on a compact manifold.
 * `TauCeti.sectionLinearization_prod`: the linearization of a section of a direct sum is the
   pair of the linearizations of its components.
 -/
@@ -91,6 +107,57 @@ theorem hasFDerivAt_comp_extChartAt_symm_sectionLinearization {b : M → B} {s :
   have h := hs.differentiableAt_comp_extChartAt_symm.hasFDerivAt
   rwa [← mvfderiv_eq_fderiv_comp_extChartAt_symm,
     ← continuousLinearMapAt_comp_sectionLinearization hb he hs hzero] at h
+
+/-- **Zeros with invertible linearization are isolated.** On a manifold with a boundaryless
+model `I`, let `z` be a zero of a section `s` along `b : M → B`, with `b` continuous at `z` and the
+fibre coordinate of `s` in the trivialization at `b z` differentiable at `z`. If the linearization
+of `s` at `z` is a linear isomorphism `D : T_z M ≃ E (b z)`, then `s` has no other zero near
+`z`. -/
+theorem eventually_ne_zero_of_coe_eq_sectionLinearization {b : M → B} {s : ∀ y, E (b y)} {z : M}
+    (hb : ContinuousAt b z) (hz : s z = 0)
+    (hs : MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (trivializationAt F E (b z) ⟨b y, s y⟩).2) z)
+    (D : TangentSpace I z ≃L[𝕜] E (b z))
+    (hD : (D : TangentSpace I z →L[𝕜] E (b z)) = sectionLinearization (F := F) I b s z) :
+    ∀ᶠ y in 𝓝[≠] z, s y ≠ 0 := by
+  set e := trivializationAt F E (b z)
+  have hze : b z ∈ e.baseSet := mem_baseSet_trivializationAt F E (b z)
+  -- In the extended chart at `z`, the fibre coordinate of `s` has the invertible derivative
+  -- `Λ = e_{b z} ∘ D`, so it does not vanish near `extChartAt I z z` except there.
+  let Λ : EM ≃L[𝕜] F := D.trans (e.continuousLinearEquivAt 𝕜 (b z) hze)
+  have hA := (hasFDerivAt_comp_extChartAt_symm_sectionLinearization hb hze hs hz).congr_fderiv
+    (g' := (Λ : EM →L[𝕜] F)) (ContinuousLinearMap.ext fun v ↦ by
+      rw [← hD]
+      exact (congrFun (e.coe_continuousLinearEquivAt_eq hze) (D v)).symm)
+  have h1 := hA.eventually_ne (c := 0) ⟨_, Λ.antilipschitzWith⟩
+  filter_upwards [(I.tendsto_extChartAt_nhdsNE z).eventually h1,
+    nhdsWithin_le_nhds (extChartAt_source_mem_nhds (I := I) z),
+    nhdsWithin_le_nhds (hb.preimage_mem_nhds (e.open_baseSet.mem_nhds hze))]
+    with y hy hys hye hsy
+  refine hy ?_
+  -- The point is the base of a dependent pair; stating it lets `rw` move both occurrences.
+  change (e ⟨b ((extChartAt I z).symm (extChartAt I z y)), s _⟩).2 = 0
+  rw [(extChartAt I z).left_inv hys]
+  by_contra h
+  exact (e.snd_apply_ne_zero_iff 𝕜 (v := ⟨b y, s y⟩) hye).1 h hsy
+
+/-- **A section whose zeros have invertible linearization has finitely many zeros**, on a
+compact manifold with a boundaryless model `I`: let `s` be a continuous section along
+`b : M → B` such that at each zero `z` its fibre coordinate in the trivialization at `b z` is
+differentiable at `z` and its linearization is a linear isomorphism. Then the zero set of `s` is
+finite. -/
+theorem finite_setOf_eq_zero_of_coe_eq_sectionLinearization [CompactSpace M] {b : M → B}
+    {s : ∀ y, E (b y)} (hs : Continuous fun y ↦ (⟨b y, s y⟩ : TotalSpace F E))
+    (hsd : ∀ z, s z = 0 →
+      MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (trivializationAt F E (b z) ⟨b y, s y⟩).2) z)
+    (hD : ∀ z, s z = 0 → ∃ D : TangentSpace I z ≃L[𝕜] E (b z),
+      (D : TangentSpace I z →L[𝕜] E (b z)) = sectionLinearization (F := F) I b s z) :
+    {x | s x = 0}.Finite := by
+  have hb : Continuous b := (FiberBundle.continuous_proj F E).comp hs
+  simpa using
+    (VectorBundle.isClosed_setOfPred_eq_zero 𝕜 hs).finite_inter_of_forall_eventually_notMem
+      isCompact_univ fun z ⟨hz, _⟩ ↦ by
+        obtain ⟨D, hD⟩ := hD z hz
+        exact eventually_ne_zero_of_coe_eq_sectionLinearization hb.continuousAt hz (hsd z hz) D hD
 
 end Derivative
 

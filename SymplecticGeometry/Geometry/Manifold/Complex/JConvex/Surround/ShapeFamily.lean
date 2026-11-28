@@ -78,7 +78,11 @@ tends to `+∞` at `δ` (`SymplecticGeometry.tendsto_deriv_struweShape`).
   (`SymplecticGeometry.sqrtSubLeaf_of_le`) and the slope at `δ` are those of `cutoffLeaf`.
   From `(2 + L) δ` on, the leaf `ℓ` is `√(64 r² - ℓ²)` (`SymplecticGeometry.sqrtSubLeaf_of_ge`).
   Its leaf `0` is the leaf `0` of `SymplecticGeometry.sqrtAddLeaf`
-  (`SymplecticGeometry.sqrtAddLeaf_zero`).
+  (`SymplecticGeometry.sqrtAddLeaf_zero`). For `L` a cutoff scale, the slope of every leaf is
+  at least `7` (`SymplecticGeometry.seven_le_deriv_sqrtSubLeaf`) and at least the slope
+  `1 / √(log (r / δ))` of Struwe's shapes
+  (`SymplecticGeometry.one_div_sqrt_log_le_deriv_sqrtSubLeaf`) at every `r > δ`, as for every
+  such cutoff leaf.
 
 * `SymplecticGeometry.exists_convexShapeFamily_sqrt_sub`: these leaves, for `L` as above and
   `K = 2 + L`, as the part `ℓ ∈ [-8 δ, 0]` of the family over the cylinder. The leaf `-8 δ` is
@@ -527,6 +531,26 @@ theorem eventually_isConvexShapeAt_sqrtSubLeaf :
     ∀ᶠ L in atTop, ∀ δ, 0 < δ → ∀ ℓ ∈ Icc (-8 * δ) 0, ∀ r, δ < r →
       IsConvexShapeAt (sqrtSubLeaf L δ ℓ) r :=
   eventually_isCutoffScale.mono fun _ hL _ hδ _ hℓ _ hr ↦ isConvexShapeAt_sqrtSubLeaf hL hδ hℓ hr
+
+/-- The slope of the leaf `sqrtSubLeaf L δ ℓ`, for `δ > 0` and `ℓ ∈ [-8 δ, 0]`, is at least `7`
+at every `r > δ` when `L` is a cutoff scale. -/
+theorem seven_le_deriv_sqrtSubLeaf {L ℓ r : ℝ}
+    (hL : IsCutoffScale L) (hδ : 0 < δ) (hℓ : ℓ ∈ Icc (-8 * δ) 0)
+    (hr : δ < r) : 7 ≤ deriv (sqrtSubLeaf L δ ℓ) r := by
+  obtain ⟨hℓ₀, hℓ₁⟩ := hℓ
+  rw [sqrtSubLeaf_eq_cutoffLeaf]
+  exact seven_le_deriv_cutoffLeaf hL hδ (by linarith) (by linarith)
+    (by nlinarith) (by nlinarith) hr
+
+/-- The slope of the leaf `sqrtSubLeaf L δ ℓ`, for `δ > 0` and `ℓ ∈ [-8 δ, 0]`, is at least the
+slope `1 / √(log (r / δ))` of Struwe's shapes at every `r > δ` when `L` is a cutoff scale. -/
+theorem one_div_sqrt_log_le_deriv_sqrtSubLeaf {L ℓ r : ℝ}
+    (hL : IsCutoffScale L) (hδ : 0 < δ) (hℓ : ℓ ∈ Icc (-8 * δ) 0)
+    (hr : δ < r) : 1 / √(log (r / δ)) ≤ deriv (sqrtSubLeaf L δ ℓ) r := by
+  obtain ⟨hℓ₀, hℓ₁⟩ := hℓ
+  rw [sqrtSubLeaf_eq_cutoffLeaf]
+  exact one_div_sqrt_log_le_deriv_cutoffLeaf hL hδ (by linarith) (by linarith)
+    (by nlinarith) (by nlinarith) hr
 
 /-- The bottom leaf: the leaf `-8 δ` is `√(64 r² - 64 δ²)` at every `r`. -/
 theorem sqrtSubLeaf_neg_eight_mul (L δ r : ℝ) :
