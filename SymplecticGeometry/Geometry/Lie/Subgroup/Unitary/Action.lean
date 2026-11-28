@@ -23,8 +23,10 @@ the matrices with the `L²` operator norm: `(A, v) ↦ A *ᵥ v` is a real bilin
 finite-dimensional spaces, here composed with the inclusion of the group. The fundamental
 vector fields are computed for any action through a map `f` into the matrices that is
 differentiable at `1`: the orbit map of `w` is `f` followed by the continuous linear map
-`A ↦ A *ᵥ w`, whose differential is itself. The proof of
-`fundamentalVectorField_eq_mfderiv_mulVec` is adapted from Tau Ceti's
+`A ↦ A *ᵥ w`, whose differential is itself. This splitting of the orbit map, with
+`A ↦ A *ᵥ w` built from `Matrix.mulVecBilin`, follows Tau Ceti's
+`fundamentalLinearMap_symplecticGroup`, for the symplectic group acting on its model space. The
+chain-rule rewriting in `fundamentalVectorField_eq_mfderiv_mulVec` is adapted from Tau Ceti's
 `TauCeti.fundamentalVectorField_eq_mfderiv_apply`, for an action through continuous linear maps,
 with `A ↦ A *ᵥ w` in place of evaluation at a vector. The unitary action is the case where `f`
 is the inclusion of the group into the matrices, whose differential at `1` is
