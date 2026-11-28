@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.RingTheory.PrincipalIdealDomain
+import SymplecticGeometry.FieldTheory.IsAlgClosed.Basic
 
 /-!
 # Complex roots of real polynomials, sorted by a conjugation-stable set
@@ -25,8 +25,6 @@ have no common complex root, so they are coprime.
 
 * `Irreducible.eq_or_eq_conj_of_aeval_eq_zero`: two complex roots of an irreducible real
   polynomial are equal or conjugate.
-* `Polynomial.isCoprime_of_forall_aeval_eq_zero_mem`: polynomials whose roots in an algebraically
-  closed field are separated by a set are coprime.
 * `Polynomial.exists_eq_mul_of_forall_conj_mem`: the splitting of a real polynomial into coprime
   factors along a conjugation-stable set of complex numbers.
 -/
@@ -54,14 +52,6 @@ theorem Irreducible.eq_or_eq_conj_of_aeval_eq_zero {a : ℝ[X]} (ha : Irreducibl
   exact this
 
 namespace Polynomial
-
-/-- Two polynomials over a field `k` are coprime if, for some set `S` in an algebraically closed
-extension `K`, all roots in `K` of the first lie in `S` and no root in `K` of the second does. -/
-theorem isCoprime_of_forall_aeval_eq_zero_mem {k K : Type*} [Field k] [Field K] [IsAlgClosed K]
-    [Algebra k K] {S : Set K} {p q : k[X]} (hp : ∀ z : K, aeval z p = 0 → z ∈ S)
-    (hq : ∀ z : K, aeval z q = 0 → z ∉ S) : IsCoprime p q :=
-  (isCoprime_iff_aeval_ne_zero_of_isAlgClosed (k := k) K p q).2 fun z =>
-    or_iff_not_imp_left.2 fun h hz => hq z hz (hp z (not_not.1 h))
 
 /-- For a set `S` of complex numbers stable under complex conjugation, a nonzero real
 polynomial `p` is the product `b * c` of two coprime real polynomials, `b` all of whose complex

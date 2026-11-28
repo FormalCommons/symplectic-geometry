@@ -13,6 +13,7 @@ import TauCeti.LinearAlgebra.Eigenspace.Commute
 import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import SymplecticGeometry.Analysis.Polynomial.ConjugateRoots
+import SymplecticGeometry.FieldTheory.IsAlgClosed.Basic
 
 /-!
 # Spectral subspaces of a real endomorphism for a set of complex eigenvalues
