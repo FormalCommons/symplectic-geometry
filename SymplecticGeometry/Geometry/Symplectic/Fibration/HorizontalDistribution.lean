@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.Distribution.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.Submersion.VerticalProjection
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Orthogonal
 import SymplecticGeometry.LinearAlgebra.Alternating.Basic
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
@@ -190,8 +191,7 @@ theorem _root_.TauCeti.RoughForm.IsVerticallyClosedOn.mextDeriv_apply_eq_zero₁
     (hx : x ∈ s) {η₁ η₂ : TangentSpace IM x} (hη₁ : η₁ ∈ (mfderiv IM IB proj x).ker)
     (hη₂ : η₂ ∈ (mfderiv IM IB proj x).ker) (v : TangentSpace IM x) :
     mextDeriv τ x ![v, η₁, η₂] = 0 := by
-  rw [← ContinuousAlternatingMap.coe_toAlternatingMap, AlternatingMap.map_vecCons_rotate,
-    ContinuousAlternatingMap.coe_toAlternatingMap, hτ x hx η₁ hη₁ η₂ hη₂]
+  rw [ContinuousAlternatingMap.map_vecCons_rotate, hτ x hx η₁ hη₁ η₂ hη₂]
 
 omit [IsManifold IM ∞ M] in
 /-- The exterior derivative of a two-form that is vertically closed on `s` vanishes at a point `x`
@@ -201,9 +201,7 @@ theorem _root_.TauCeti.RoughForm.IsVerticallyClosedOn.mextDeriv_apply_eq_zero₀
     (hx : x ∈ s) {η₁ η₂ : TangentSpace IM x} (hη₁ : η₁ ∈ (mfderiv IM IB proj x).ker)
     (hη₂ : η₂ ∈ (mfderiv IM IB proj x).ker) (v : TangentSpace IM x) :
     mextDeriv τ x ![η₁, v, η₂] = 0 := by
-  rw [← ContinuousAlternatingMap.coe_toAlternatingMap, AlternatingMap.map_vecCons_rotate,
-    AlternatingMap.map_vecCons_rotate, ContinuousAlternatingMap.coe_toAlternatingMap,
-    hτ x hx η₂ hη₂ η₁ hη₁]
+  rw [← ContinuousAlternatingMap.map_vecCons_rotate, hτ x hx η₂ hη₂ η₁ hη₁]
 
 /-- The exterior derivative of a vertically closed two-form vanishes on `(v, η₁, η₂)` for vertical
 `η₁` and `η₂` and any `v`. -/
@@ -682,7 +680,7 @@ private theorem formOfConnection_eq (hA : A.IsContMDiff ∞ IB IF IM)
     formOfConnection A σ hD x =
       (TauCeti.mpullback IM IF (fun y ↦ (A.trivAt b y).2) σ.val x).compContinuousLinearMap
         (hD.verticalProjection x) := by
-  ext u
+  refine ContinuousAlternatingMap.ext fun u ↦ ?_
   rw [formOfConnection_apply, ContinuousAlternatingMap.compContinuousLinearMap_apply]
   exact MapFiber.Atlas.mpullback_snd_trivAt_apply_eq hA hH (A.mem_baseSet_trivAt _) hx
     fun i ↦ hD.verticalProjection_apply_mem x (u i)
@@ -711,7 +709,7 @@ private theorem restrictsTo_formOfConnection (hA : A.IsContMDiff ∞ IB IF IM)
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
     {τ : SmoothTwoForm IM M} (hτ : τ.val = formOfConnection A σ hD) : A.RestrictsTo σ τ := by
   refine MapFiber.Atlas.restrictsTo_iff.2 fun b b' hb' ↦ funext fun v ↦ ?_
-  ext w
+  refine ContinuousAlternatingMap.ext fun w ↦ ?_
   set ι := (A.trivAt b).fiberInclusionMap hb'
   -- The derivative of `ι` takes values in the vertical spaces, which the projection fixes.
   have hvert (i : Fin 2) : mfderiv IF IM ι v (w i) ∈ (mfderiv IM IB proj (ι v)).ker := by
