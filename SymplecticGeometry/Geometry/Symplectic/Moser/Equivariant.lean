@@ -6,10 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Moser.Field
-public import TauCeti.Geometry.Manifold.Algebra.SMul
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
-public import Mathlib.Geometry.Manifold.Algebra.Structures
-import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import SymplecticGeometry.Geometry.Symplectic.Moser.Relative
 import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
@@ -27,7 +24,7 @@ import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
-# The equivariant Moser flow and the equivariant relative Moser theorem
+# The invariance of the Moser field and the equivariant relative Moser theorem
 
 Let `σ` be a two-form and `β` a one-form on `N × M`, with slices `σ_t` and `β_t` on `M`, and let
 `ρ : N × M → ℝ` be a cutoff. If a diffeomorphism `g` of `M` preserves every slice `σ_t` and `β_t`
@@ -36,13 +33,12 @@ and every function `ρ(t, ·)`, then the cut-off Moser field `X_t = ρ(t, ·) (�
 natural under symplectic maps with invertible differential, and `g` is one from `g^* σ_t` to `σ_t`
 (`TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_inverse_flat_comp`).
 
-For `N = ℝ`, the time-dependent flow of a `C¹` Moser field then commutes with `g`, by the
-naturality of time-dependent flows (`Diffeomorph.apply_timeDependentFlowOf`, which applies Tau
-Ceti's `Diffeomorph.apply_flowOf` to the suspended field on `ℝ × M`). For a group acting on `M` by
-diffeomorphisms that preserve the data, the Moser isotopy is therefore equivariant. This is the
-step of the equivariant Moser argument in which invariant forms, an invariant primitive and an
-invariant cutoff give an equivariant isotopy ([GuilleminSternberg1990], Theorem 22.1;
-[McDuffSalamon2017], §3.2).
+For `N = ℝ` and a field that is jointly `C¹` on `ℝ × M`, combining `mfderiv_moserField` with
+the naturality of time-dependent flows (`Diffeomorph.apply_timeDependentFlowOf`) shows that the
+flow commutes with `g`, so invariant data give an equivariant isotopy
+([GuilleminSternberg1990], Theorem 22.1; [McDuffSalamon2017], §3.2). This file does not state
+that flow result: `IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`
+(`Coupling/Uniqueness.lean`) combines the two lemmas where it is needed.
 
 Moser's argument along the local flow, which need not be complete, is natural with no cutoff at
 all: Tau Ceti's
@@ -88,10 +84,6 @@ in `M`: the diffeomorphism it gives between open sets of `W` is carried to their
 
 * `SymplecticGeometry.mfderiv_moserField`: a diffeomorphism preserving the slices of `σ` and `β`
   and the cutoff carries the Moser field to itself.
-* `SymplecticGeometry.timeDependentFlowOf_moserField_comp`: the time-dependent flow of the Moser
-  field then commutes with the diffeomorphism.
-* `SymplecticGeometry.timeDependentFlowOf_moserField_smul`: for a group acting by such
-  diffeomorphisms, the time-dependent flow of the Moser field is equivariant.
 * `TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_of_eq_along`: the equivariant
   relative Moser theorem with prescribed first derivative.
 * `TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_le_of_eq_along`: the same for
@@ -158,53 +150,6 @@ theorem mfderiv_moserField (g : M ≃ₘ⟮I, I⟯ M) {t : N}
   exact congrArg _ key
 
 end Field
-
-variable [T2Space M] [BoundarylessManifold I M]
-  {σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 2} {β : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 1}
-  {ρ : ℝ × M → ℝ}
-
-/-- **The Moser flow of invariant data commutes with the symmetry.** If a diffeomorphism `g` of
-`M` preserves every slice `σ_t` of the two-form `σ` and `β_t` of the one-form `β` on `ℝ × M`, and
-every function `ρ(t, ·)`, and the cut-off Moser field is jointly `C¹`, then its time-dependent
-flow from `s` to `t` commutes with `g`. -/
-theorem timeDependentFlowOf_moserField_comp (g : M ≃ₘ⟮I, I⟯ M)
-    (hσ : ∀ t, SmoothForm.mpullback g g.contMDiff
-        (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ) =
-      SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ)
-    (hβ : ∀ t, SmoothForm.mpullback g g.contMDiff
-        (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β) =
-      SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β)
-    (hρ : ∀ t x, ρ (t, g x) = ρ (t, x))
-    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
-      (fun p : ℝ × M ↦ (⟨p.2, moserField σ β ρ p.1 p.2⟩ : TangentBundle I M))) (s t : ℝ) :
-    timeDependentFlowOf (moserField σ β ρ) s t ∘ g =
-      g ∘ timeDependentFlowOf (moserField σ β ρ) s t :=
-  funext fun x ↦ (g.apply_timeDependentFlowOf (by simp) hX
-    (fun u y ↦ mfderiv_moserField g (hσ u) (hβ u) (hρ u) y) s t x).symm
-
-/-- **The equivariant Moser isotopy.** Let a group `G` act on `M` by smooth maps preserving every
-slice `σ_t` of the two-form `σ` and `β_t` of the one-form `β` on `ℝ × M`, and every function
-`ρ(t, ·)`. If the cut-off Moser field is jointly `C¹`, then its time-dependent flow from `s` to
-`t` is `G`-equivariant. -/
-theorem timeDependentFlowOf_moserField_smul {G : Type*} [Group G] [MulAction G M]
-    [ContMDiffConstSMul I ∞ G M]
-    (hσ : ∀ (g : G) t, SmoothForm.mpullback (fun x : M ↦ g • x) (contMDiff_const_smul g)
-        (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ) =
-      SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ)
-    (hβ : ∀ (g : G) t, SmoothForm.mpullback (fun x : M ↦ g • x) (contMDiff_const_smul g)
-        (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β) =
-      SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β)
-    (hρ : ∀ (g : G) t x, ρ (t, g • x) = ρ (t, x))
-    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
-      (fun p : ℝ × M ↦ (⟨p.2, moserField σ β ρ p.1 p.2⟩ : TangentBundle I M)))
-    (g : G) (s t : ℝ) (x : M) :
-    timeDependentFlowOf (moserField σ β ρ) s t (g • x) =
-      g • timeDependentFlowOf (moserField σ β ρ) s t x := by
-  have h := congrFun (timeDependentFlowOf_moserField_comp (Diffeomorph.constSmul I ∞ g)
-    (by simpa only [Diffeomorph.coe_constSmul] using hσ g)
-    (by simpa only [Diffeomorph.coe_constSmul] using hβ g)
-    (by simpa only [Diffeomorph.constSmul_apply] using hρ g) hX s t) x
-  simpa only [Function.comp_apply, Diffeomorph.constSmul_apply] using h
 
 end SymplecticGeometry
 
