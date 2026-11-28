@@ -7,9 +7,10 @@ module
 
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.CoordinateBall
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.UnivBall
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.DiscTheorem
 import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Extend
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
@@ -34,10 +35,10 @@ gives a compactly supported diffeotopy of `V` fixing `p` with final map carrying
 closed unit ball. Tau Ceti's `TauCeti.Diffeotopy.exists_extend_of_isCompact` extends it by the
 identity to `M`.
 
-Here `E` need not be an inner product space: the coordinate ball is the chart inverse after the
-local diffeomorphism of `E` given by
-`OpenPartialHomeomorph.exists_source_eq_univ_isLocalDiffeomorph_hasFDerivAt_smul`, whose
-derivative at `0` is a positive multiple of the identity.
+Here `E` need not be an inner product space: the coordinate ball comes from
+`SymplecticGeometry.exists_isOpenEmbedding_isSmoothEmbedding_hasFDerivAt_chartAt`, built on Tau
+Ceti's radial contraction, and its reading in the chart at `p` has derivative the identity at
+`0`.
 
 ## Main results
 
@@ -74,84 +75,49 @@ private theorem exists_smoothEmbedding_det_chartAt_mul_pos [T2Space M] {p : M}
       0 < (fderiv ℝ (chartAt E (F 0) ∘ F) 0).det * (fderiv ℝ (chartAt E (F 0) ∘ G) 0).det ∧
       IsOpenEmbedding (fun x ↦ (F x : M)) ∧ ∀ x, (G x : M) = ψ (F x) := by
   set φ := chartAt E p
-  set c := φ p
-  have hsc : φ.symm c = p := φ.left_inv (mem_chart_source E p)
-  have hψp' : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ψ p := hψ.contMDiffAt (hO.mem_nhds hpO)
-  -- The derivative of `ψ` at `p` is invertible, as its reading in the chart at `p` has nonzero
-  -- determinant, so `ψ` is a smooth embedding of a neighbourhood `W` of `p`.
-  have hψd : Injective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ψ p) := by
-    rw [(hψp'.mdifferentiableAt (by simp)).mfderiv_abuse]
-    simp only [writtenInExtChartAt, extChartAt, OpenPartialHomeomorph.extend,
-      modelWithCornersSelf_coe, range_id, fderivWithin_univ, hψp]
-    exact ((Module.End.isUnit_iff _).1
-      ((LinearMap.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdet.ne'))).1
+  have hψp' : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) ψ p :=
+    (hψ.contMDiffAt (hO.mem_nhds hpO)).mdifferentiableAt (by simp)
+  -- `ψ` has injective differential at `p`, so it is a smooth embedding of a neighbourhood `W`.
+  have hψd := hψp'.injective_mfderiv_of_det_fderiv_ne_zero (by rw [hψp]; exact hdet.ne')
   obtain ⟨W, hpW, hWO, hW⟩ := exists_isOpen_isSmoothEmbedding_of_injOn hO hψ isCompact_singleton
     (singleton_subset_iff.2 hpO) (injOn_singleton _ _) (by simpa using hψd)
   have hpW : p ∈ W := hpW rfl
-  -- A coordinate ball `φ.symm ∘ e` about `p`, inside `W ∩ V ∩ ψ ⁻¹' V`.
-  have hS : IsOpen ((W : Set M) ∩ V ∩ ψ ⁻¹' V) :=
-    (hψ.continuousOn.mono (inter_subset_left.trans hWO)).isOpen_inter_preimage
-      (W.isOpen.inter V.isOpen) V.isOpen
-  obtain ⟨e, hes, heT, he0, hel, s, hs, hde⟩ :=
-    exists_source_eq_univ_isLocalDiffeomorph_hasFDerivAt_smul
-      ((φ.isOpen_inter_preimage_symm hS).mem_nhds ⟨φ.map_source (mem_chart_source E p), by
-        rw [mem_preimage, hsc]
-        exact ⟨⟨hpW, hpV⟩, by rw [mem_preimage, hψp]; exact hpV⟩⟩)
-  let f₀ : E → M := φ.symm ∘ e
-  have hf₀e : IsOpenEmbedding f₀ := by
-    have h : (e.trans φ.symm).source = univ := by
-      rw [trans_source, hes, symm_source, univ_inter]
-      exact eq_univ_of_forall fun x ↦ (heT x).1
-    have := (e.trans φ.symm).isOpenEmbedding h
-    rwa [coe_trans] at this
-  have hf₀ : Manifold.IsSmoothEmbedding 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ f₀ :=
-    isSmoothEmbedding_comp_isLocalDiffeomorph (f := id)
-      (fun x ↦ (hel x).comp (hg := φ.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas
-        (IsManifold.chart_mem_maximalAtlas p) (heT x).1))
-      hf₀e.isEmbedding Manifold.IsSmoothEmbedding.id
-  have hg₀ : Manifold.IsSmoothEmbedding 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (ψ ∘ f₀) :=
-    hW.comp_of_boundaryless (hf₀.codRestrict W fun x ↦ (heT x).2.1.1) (by simp)
-  let F := SmoothEmbedding.ofIsSmoothEmbedding _ (hf₀.codRestrict V fun x ↦ (heT x).2.1.2)
-  let G := SmoothEmbedding.ofIsSmoothEmbedding _ (hg₀.codRestrict V fun x ↦ (heT x).2.2)
-  have hF (x : E) : (F x : M) = φ.symm (e x) := by
-    rw [SmoothEmbedding.ofIsSmoothEmbedding_apply]
-    rfl
-  have hG (x : E) : (G x : M) = ψ (F x) := by
-    rw [SmoothEmbedding.ofIsSmoothEmbedding_apply, hF]
-    rfl
-  have hF0 : (F 0 : M) = p := by rw [hF, he0, hsc]
-  -- The two embeddings read in the chart at the centre are `e` and `(φ ∘ ψ ∘ φ.symm) ∘ e`.
-  have hch : (chartAt E (F 0) : V → E) = fun z : V ↦ φ z := by
-    rw [TopologicalSpace.Opens.chartAt_eq, subtypeRestr_coe, hF0]
-    -- `Set.restrict` unfolds to the composite with the inclusion of `V`
-    rfl
-  have hFc : chartAt E (F 0) ∘ F = e := by
+  -- A coordinate ball `f` about `p` inside `W ∩ V ∩ φ.source ∩ ψ ⁻¹' V`.
+  have hS : IsOpen ((W : Set M) ∩ V ∩ φ.source ∩ ψ ⁻¹' V) :=
+    ContinuousOn.isOpen_inter_preimage
+      (hψ.continuousOn.mono (inter_subset_left.trans (inter_subset_left.trans hWO)))
+      ((W.isOpen.inter V.isOpen).inter φ.open_source) V.isOpen
+  obtain ⟨f, hf0, hfS, hfe, hf, hfd⟩ :=
+    exists_isOpenEmbedding_isSmoothEmbedding_hasFDerivAt_chartAt (E := E) (n := ∞) (by simp)
+      le_rfl
+      (hS.mem_nhds ⟨⟨⟨hpW, hpV⟩, mem_chart_source E p⟩, by rw [mem_preimage, hψp]; exact hpV⟩)
+  have hg : Manifold.IsSmoothEmbedding 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (ψ ∘ f) :=
+    hW.comp_of_boundaryless (hf.codRestrict W fun x ↦ (hfS x).1.1.1) (by simp)
+  let F := (SmoothEmbedding.ofIsSmoothEmbedding f hf).codRestrict V
+    fun x ↦ by simpa using (hfS x).1.1.2
+  let G := (SmoothEmbedding.ofIsSmoothEmbedding _ hg).codRestrict V
+    fun x ↦ by simpa using (hfS x).2
+  have hF (x : E) : (F x : M) = f x := by simp [F]
+  have hG (x : E) : (G x : M) = ψ (f x) := by simp [G]
+  -- The two embeddings read in the chart at the centre are `φ ∘ f` and `(φ ∘ ψ ∘ φ.symm) ∘ φ ∘ f`.
+  have hch (z : V) : chartAt E (F 0) z = φ z := by
+    rw [TopologicalSpace.Opens.chartAt_eq, subtypeRestr_coe, hF, hf0, domRestrict_apply]
+  have hdiff : DifferentiableAt ℝ (φ ∘ ψ ∘ φ.symm) ((φ ∘ f) 0) := by
+    have h := ((mdifferentiableAt_iff _ _).1 hψp').2
+    simp only [writtenInExtChartAt, extChartAt, OpenPartialHomeomorph.extend,
+      modelWithCornersSelf_coe, range_id, differentiableWithinAt_univ, hψp] at h
+    rwa [comp_apply, hf0]
+  have hFc : chartAt E (F 0) ∘ F = φ ∘ f := by
     funext x
-    simp only [comp_apply, hch, hF, φ.right_inv (heT x).1]
-  have hGc : chartAt E (F 0) ∘ G = (φ ∘ ψ ∘ φ.symm) ∘ e := by
+    simp [hch, hF]
+  have hGc : chartAt E (F 0) ∘ G = (φ ∘ ψ ∘ φ.symm) ∘ (φ ∘ f) := by
     funext x
-    simp only [comp_apply, hch, hG, hF]
-  have hdiff : DifferentiableAt ℝ (φ ∘ ψ ∘ φ.symm) (e 0) := by
-    have h1 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ φ.symm c :=
-      contMDiffOn_chart_symm.contMDiffAt (φ.open_target.mem_nhds (φ.map_source
-        (mem_chart_source E p)))
-    have h2 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ψ (φ.symm c) := hsc ▸ hψp'
-    have h3 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ φ (ψ (φ.symm c)) := by
-      rw [hsc, hψp]
-      exact contMDiffOn_chart.contMDiffAt (φ.open_source.mem_nhds (mem_chart_source E p))
-    rw [he0]
-    exact (contMDiffAt_iff_contDiffAt.1 (h3.comp c (h2.comp c h1))).differentiableAt (by simp)
-  have hde' : (fderiv ℝ e 0).det = s ^ Module.finrank ℝ E := by
-    rw [hde.fderiv]
-    simp
-  refine ⟨F, G, hF0, Subtype.ext (by rw [hF0, hG, hF0, hψp]), ?_, ?_, hG⟩
-  · rw [hFc, hGc, fderiv_comp _ hdiff hde.differentiableAt, ContinuousLinearMap.det_comp, hde',
-      he0]
-    have := pow_pos hs (Module.finrank ℝ E)
-    positivity
-  · convert hf₀e using 1
-    funext x
-    exact hF x
+    simp [hch, hG, φ.left_inv (hfS x).1.2]
+  refine ⟨F, G, by rw [hF, hf0], Subtype.ext (by rw [hF, hG, hf0, hψp]), ?_,
+    by simpa only [hF] using hfe, fun x ↦ by rw [hG, hF]⟩
+  rw [hFc, hGc, fderiv_comp _ hdiff hfd.differentiableAt, hfd.fderiv, ContinuousLinearMap.comp_id,
+    ContinuousLinearMap.det_id, one_mul, comp_apply, hf0]
+  exact hdet
 
 /-- **A diffeotopy fixing a point and ending at a given local diffeomorphism near it.** Let `M` be
 a Hausdorff manifold without boundary modelled on a finite-dimensional real normed space `E`, let

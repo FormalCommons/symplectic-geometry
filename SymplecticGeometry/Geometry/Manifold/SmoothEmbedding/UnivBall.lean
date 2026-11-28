@@ -9,7 +9,6 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Orientation.Preserving
-import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Homeomorph
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import TauCeti.Analysis.InnerProductSpace.Calculus
@@ -44,13 +43,6 @@ is a local diffeomorphism of the connected space `E`
 (`OpenPartialHomeomorph.isOrientationPreservingAt_univBall`, through
 `IsLocalDiffeomorph.isOrientationPreservingAt_iff`).
 
-On a finite-dimensional real normed space `F`, not necessarily an inner product space, `univBall`
-of the Euclidean space that Mathlib's `toEuclidean` identifies with `F`, conjugated by that
-identification, gives for each neighbourhood `S` of a point `c` a local diffeomorphism of `F`
-onto an open subset of `S`, sending `0` to `c`, with derivative a positive multiple of the
-identity at `0` (`OpenPartialHomeomorph.exists_source_eq_univ_isLocalDiffeomorph_hasFDerivAt_smul`).
-Tau Ceti's `TauCeti.exists_contMDiff_parametrization` uses the same conjugation by `toEuclidean`.
-
 ## Main results
 
 * `OpenPartialHomeomorph.isLocalDiffeomorph_univBall`: `univBall c ρ` is a `C^n` local
@@ -64,9 +56,6 @@ Tau Ceti's `TauCeti.exists_contMDiff_parametrization` uses the same conjugation 
   orientations at every point.
 * `Manifold.IsSmoothEmbedding.comp_univBall`: a smooth embedding of an open set containing
   `ball c ρ`, precomposed with `univBall c ρ`, is a smooth embedding of `E`.
-* `OpenPartialHomeomorph.exists_source_eq_univ_isLocalDiffeomorph_hasFDerivAt_smul`: in a
-  finite-dimensional real normed space, a small coordinate ball about a point with derivative a
-  positive multiple of the identity at its centre.
 -/
 
 public section
@@ -167,45 +156,5 @@ theorem comp_univBall {f : E → N} {V : TopologicalSpace.Opens E}
   exact isSmoothEmbedding_comp_isLocalDiffeomorph (f := fun x : V ↦ f x) hg hge hf
 
 end Manifold.IsSmoothEmbedding
-
-namespace OpenPartialHomeomorph
-
-variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-
-open Topology in
-/-- Every neighbourhood `S` of a point `c` of a finite-dimensional real normed space `F` contains
-the image of a smooth local diffeomorphism `e` of `F`, a homeomorphism of `F` onto an open set,
-with `e 0 = c` and derivative `s • id` at `0` for some `s > 0`. -/
-theorem exists_source_eq_univ_isLocalDiffeomorph_hasFDerivAt_smul {c : F} {S : Set F}
-    (hS : S ∈ 𝓝 c) :
-    ∃ e : OpenPartialHomeomorph F F, e.source = univ ∧ (∀ x, e x ∈ S) ∧ e 0 = c ∧
-      IsLocalDiffeomorph 𝓘(ℝ, F) 𝓘(ℝ, F) ∞ e ∧
-      ∃ s : ℝ, 0 < s ∧ HasFDerivAt e (s • ContinuousLinearMap.id ℝ F) 0 := by
-  let L := toEuclidean (E := F)
-  have hS' : L.symm ⁻¹' S ∈ 𝓝 (L c) :=
-    L.symm.continuous.continuousAt.preimage_mem_nhds (by simpa using hS)
-  obtain ⟨s, hs, hsS⟩ := Metric.mem_nhds_iff.1 hS'
-  let B := univBall (L c) s
-  let e := L.toHomeomorph.toOpenPartialHomeomorph.trans
-    (B.trans L.symm.toHomeomorph.toOpenPartialHomeomorph)
-  have he : ⇑e = L.symm ∘ B ∘ L := by
-    ext x
-    simp [e]
-  refine ⟨e, by simp [e, B, univBall_source], fun x ↦ ?_, by simp [he, B, univBall_apply_zero],
-    ?_, s, hs, ?_⟩
-  · rw [he]
-    exact hsS (range_univBall (L c) hs ▸ mem_range_self (L x))
-  · rw [he]
-    exact fun x ↦ ((L.toDiffeomorph.isLocalDiffeomorph x).comp
-      (hg := isLocalDiffeomorph_univBall le_rfl _)).comp
-      (hg := L.symm.toDiffeomorph.isLocalDiffeomorph _)
-  · rw [he]
-    have := L.symm.hasFDerivAt.comp 0
-      ((hasFDerivAt_univBall hs (L c) (L 0)).comp 0 L.hasFDerivAt)
-    convert this using 1
-    ext x
-    simp
-
-end OpenPartialHomeomorph
 
 end
