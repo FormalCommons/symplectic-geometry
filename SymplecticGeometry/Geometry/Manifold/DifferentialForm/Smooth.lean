@@ -83,8 +83,9 @@ construction follows that of Tau Ceti's `TauCeti.kerDelBarZeroEquiv`, which iden
 * `TauCeti.SmoothForm.ofFunctionEquiv`, with `ofFunctionEquiv_apply`,
   `coe_ofFunctionEquiv_symm` and `ofFunctionEquiv_symm_apply`.
 * `TauCeti.SmoothForm.ofFunction_zero`, `TauCeti.SmoothForm.ofFunction_add`,
-  `TauCeti.SmoothForm.ofFunction_smul`: the `0`-form of the zero function, of a sum and of a real
-  multiple of smooth functions.
+  `TauCeti.SmoothForm.ofFunction_neg`, `TauCeti.SmoothForm.ofFunction_sub`,
+  `TauCeti.SmoothForm.ofFunction_smul`: the `0`-form of the zero function, of a sum, a negative,
+  a difference and a real multiple of smooth functions.
 -/
 
 public section
@@ -331,6 +332,17 @@ theorem ofFunction_zero : ofFunction (0 : C^∞⟮I, M; 𝓘(ℝ, F), F⟯) = 0 
 theorem ofFunction_add (f g : C^∞⟮I, M; 𝓘(ℝ, F), F⟯) :
     ofFunction (f + g) = ofFunction f + ofFunction g :=
   map_add ofFunctionEquiv f g
+
+/-- The `0`-form of the negative of a smooth function is the negative of its `0`-form. -/
+@[simp]
+theorem ofFunction_neg (f : C^∞⟮I, M; 𝓘(ℝ, F), F⟯) : ofFunction (-f) = -ofFunction f :=
+  map_neg ofFunctionEquiv f
+
+/-- The `0`-form of a difference of smooth functions is the difference of their `0`-forms. -/
+@[simp]
+theorem ofFunction_sub (f g : C^∞⟮I, M; 𝓘(ℝ, F), F⟯) :
+    ofFunction (f - g) = ofFunction f - ofFunction g :=
+  map_sub ofFunctionEquiv f g
 
 /-- The `0`-form of a real multiple `c • f` of a smooth function is `c` times the `0`-form of
 `f`. -/
