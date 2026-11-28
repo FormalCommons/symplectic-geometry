@@ -851,32 +851,17 @@ theorem fderiv_shapeGraphOverR_comp_shape_apply_of_shape_eq {ρ : ℝ → ℝ} {
 
 /-- At a point `p` over the point `(R ², ρ R ²)` of the curve `r = ρ (R)`, for `R > 0`,
 `ρ R > 0` and `ρ` differentiable at `R`, the differential of `shapeGraphOverR ρ ∘ shape` does
-not vanish: its values on `p` and on `((Re p₁ⱼ)ⱼ, 0)` differ by `ρ R`. -/
+not vanish, since there `t = ρ R ² > 0` and `∂ₜ shapeGraphOverR ρ = 1 / (2 ρ R) ≠ 0`. -/
 theorem fderiv_shapeGraphOverR_comp_shape_ne_zero {ρ : ℝ → ℝ} {R : ℝ}
     (hρ : DifferentiableAt ℝ ρ R) (hR : 0 < R) (hr : 0 < ρ R)
     {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : shape p = (R ^ 2, ρ R ^ 2)) :
     fderiv ℝ (shapeGraphOverR ρ ∘ shape) p ≠ 0 := by
-  intro h0
-  have h1 := fderiv_shapeGraphOverR_comp_shape_apply_of_shape_eq hρ hR hr hp p
-  have h2 := fderiv_shapeGraphOverR_comp_shape_apply_of_shape_eq hρ hR hr hp
-    (modelDisc k m (modelDiscProj k m p))
-  rw [h0, zero_apply, fderiv_shape_fst_apply, fderiv_shape_snd_apply] at h1 h2
-  have hs : ∑ j, (p.1 j).re * (p.1 j).re = R ^ 2 := by
-    have h : (shape p).1 = R ^ 2 := by rw [hp]
-    rw [shape_fst] at h
-    rw [← h]
-    exact Finset.sum_congr rfl fun j _ ↦ (sq _).symm
-  have ht : ∑ j, (p.1 j).im * (p.1 j).im + (inner ℂ p.2 p.2).re = ρ R ^ 2 := by
-    have h : (shape p).2 = ρ R ^ 2 := by rw [hp]
-    rw [shape_snd] at h
-    rw [← h, ← RCLike.re_to_complex, inner_self_eq_norm_sq]
-    simp only [← sq]
-  simp only [modelDisc_apply_fst_apply, modelDisc_apply_snd, modelDiscProj_apply,
-    ofReal_re, ofReal_im, mul_zero, Finset.sum_const_zero, inner_zero_right, zero_re, add_zero,
-    hs] at h2
-  rw [hs, ht] at h1
-  field_simp at h1 h2
-  nlinarith
+  have hρ' : DifferentiableAt ℝ ρ (√(R ^ 2)) := by rwa [Real.sqrt_sq hR.le]
+  refine fderiv_comp_shape_ne_zero ?_ ?_ ?_ <;> rw [hp]
+  · exact differentiableAt_shapeGraphOverR hρ' (by positivity) (by positivity)
+  · positivity
+  · rw [fderiv_shapeGraphOverR_apply hρ' (by positivity) (by positivity), Real.sqrt_sq hr.le]
+    simp [hr.ne']
 
 variable {ρ : ℝ → ℝ} {R : ℝ}
 
