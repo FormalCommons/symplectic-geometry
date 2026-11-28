@@ -16,30 +16,27 @@ import TauCeti.Topology.CWComplex.Classical.Sphere.Basic
 # De Rham cohomology of oriented 2-sphere bundles
 
 Let `proj : M → B` be a map with a smooth atlas `A` of trivializations with model fibre the
-Riemann sphere `OnePoint ℂ`, and let `Θ` be a closed `2`-form on `M` whose integral over every
-fibre is `1`: its pull-back along the fibre inclusion `Bundle.Trivialization.fiberInclusionMap` of
-every chart of `A`, over every point of the chart's base set, has integral `1` for the orientation
-`complexCurveOrientation ℂ (OnePoint ℂ)`. This file proves the hypotheses on the fibre of the
-de Rham Leray–Hirsch theorem `TopCat.lerayHirsch_deRhamHom_bijective` for such a bundle, in
-degrees `d ≤ 2`, for the family of classes `sphereBundleClasses Θ`: the class of the constant `1`
-in degree `0`, no class in degree `1`, and the class of `Θ` in degree `2`.
+Riemann sphere `OnePoint ℂ`, and let `Θ` be a closed `2`-form on `M`. This file proves the
+hypotheses on the fibre of the de Rham Leray–Hirsch theorem `TopCat.lerayHirsch_deRhamHom_bijective`
+for such a bundle, in degrees `d ≤ 2`, for the family of classes `sphereBundleClasses Θ`: the class
+of the constant `1` in degree `0`, no class in degree `1`, and the class of `Θ` in degree `2`.
 
 * The hypothesis `hF`, that the real singular homology of the fibre is finite-dimensional, is
   Tau Ceti's `TauCeti.finite_singularHomology_of_finiteCWType` for `OnePoint ℂ`, which has finite
   CW type by Tau Ceti's instance `TauCeti.finiteCWType_onePoint`; the `example` at the end of the
   file checks that it has the form `TopCat.lerayHirsch_deRhamHom_bijective` asks for.
-* The hypothesis `hc` is
-  `linearIndependent_map_fiberInclusionMap_sphereBundleClasses_and_top_le_span`. It follows from
+* The hypothesis `hc`, at a chart `j` of `A` and a point `x` of its base set, is
+  `linearIndependent_map_fiberInclusionMap_sphereBundleClasses_and_top_le_span`, under the
+  condition that the pull-back of `Θ` along the fibre inclusion
+  `Bundle.Trivialization.fiberInclusionMap` of `j` at `x` has integral `1` for the orientation
+  `complexCurveOrientation ℂ (OnePoint ℂ)`. When `Θ` has integral `1` over every fibre of every
+  chart, this gives `hc` at every chart and point. The theorem follows from
   `linearIndependent_map_sphereBundleClasses_and_top_le_span`, which holds for every smooth map
   `f : OnePoint ℂ → M` along which `Θ` pulls back to a form of nonzero integral: the class of `1`
   pulls back to that of `1` (`TauCeti.deRhamCohomology.map_const`), which spans the line
   `H⁰_dR(OnePoint ℂ)`; `H¹_dR(OnePoint ℂ)` vanishes (`TauCeti.rank_deRhamCohomology_onePoint`);
   and a class of nonzero integral spans the line `H²_dR(OnePoint ℂ)`
   (`TauCeti.span_singleton_mk_eq_top_of_integralTopForm_ne_zero_onePoint`).
-
-The fibre condition is asked of each chart and each point. When the coordinate changes of the
-atlas preserve the orientation, it holds for all of them once it holds for one chart over each
-point (`Bundle.Trivialization.map_fiberInclusionMap_eq_comp`); that is not needed here.
 
 ## Main definitions
 
@@ -51,8 +48,9 @@ point (`Bundle.Trivialization.map_fiberInclusionMap_eq_comp`); that is not neede
   `OnePoint ℂ` that pulls `Θ` back to a form of nonzero integral, the classes
   `sphereBundleClasses Θ` pull back to a basis of `H^d_dR(OnePoint ℂ)` for every `d ≤ 2`.
 * `linearIndependent_map_fiberInclusionMap_sphereBundleClasses_and_top_le_span`: the same along
-  every fibre inclusion of a smooth atlas, when `Θ` has integral `1` over every fibre; this is
-  the hypothesis `hc` of `TopCat.lerayHirsch_deRhamHom_bijective`.
+  the fibre inclusion of a chart of a smooth atlas at a point, when `Θ` has integral `1` over
+  that fibre; this is the hypothesis `hc` of `TopCat.lerayHirsch_deRhamHom_bijective` at that
+  chart and point.
 
 ## References
 
@@ -142,19 +140,19 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*}
   [ChartedSpace HB B] {proj : M → B} {A : MapFiber.Atlas (OnePoint ℂ) proj}
 
 /-- **The fibre hypothesis of Leray–Hirsch for an oriented `2`-sphere bundle.** Let `A` be a
-smooth atlas of `proj : M → B` with model fibre `OnePoint ℂ`, and `Θ` a closed `2`-form on `M`
-whose pull-back along the fibre inclusion of every chart of `A`, over every point of its base
-set, has integral `1` over the Riemann sphere, oriented by its complex structure. Then along each
-of these fibre inclusions, the classes `sphereBundleClasses Θ d` pull back to a basis of
+smooth atlas of `proj : M → B` with model fibre `OnePoint ℂ`, `j` a chart of `A`, `x` a point
+of its base set, and `Θ` a closed `2`-form on `M` whose pull-back along the fibre inclusion of
+`j` at `x` has integral `1` over the Riemann sphere, oriented by its complex structure. Then
+along this fibre inclusion, the classes `sphereBundleClasses Θ d` pull back to a basis of
 `H^d_dR(OnePoint ℂ)` for every `d ≤ 2`. This is the hypothesis `hc` of
-`TopCat.lerayHirsch_deRhamHom_bijective` for the trivializations of `A`. -/
+`TopCat.lerayHirsch_deRhamHom_bijective` for the trivializations of `A`, at `j` and `x`. -/
 theorem linearIndependent_map_fiberInclusionMap_sphereBundleClasses_and_top_le_span
     (hA : A.IsContMDiff ∞ IB 𝓘(ℝ, ℂ) IM) (Θ : closedForms IM M 2)
-    (hΘ : ∀ j x (hx : x ∈ (A.trivAt j).baseSet),
-      integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
-        (SmoothForm.mpullback _ ((A.trivAt j).contMDiff_fiberInclusionMap
-          (hA.contMDiffOn_trivAt_symm j) hx) Θ.val).val = 1)
-    (j : B) {x : B} (hx : x ∈ (A.trivAt j).baseSet) {d : ℕ} (hd : d ≤ 2) :
+    (j : B) {x : B} (hx : x ∈ (A.trivAt j).baseSet)
+    (hΘ : integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
+      (SmoothForm.mpullback _ ((A.trivAt j).contMDiff_fiberInclusionMap
+        (hA.contMDiffOn_trivAt_symm j) hx) Θ.val).val = 1)
+    {d : ℕ} (hd : d ≤ 2) :
     LinearIndependent ℝ (fun i ↦ deRhamCohomology.map ((A.trivAt j).fiberInclusionMap hx)
         ((A.trivAt j).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm j) hx) d
         (sphereBundleClasses Θ d i)) ∧
@@ -163,7 +161,7 @@ theorem linearIndependent_map_fiberInclusionMap_sphereBundleClasses_and_top_le_s
         ((A.trivAt j).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm j) hx) d
         (sphereBundleClasses Θ d i)) :=
   linearIndependent_map_sphereBundleClasses_and_top_le_span _ Θ
-    (by rw [hΘ j x hx]; exact one_ne_zero) hd
+    (by rw [hΘ]; exact one_ne_zero) hd
 
 /-- The hypothesis `hF` of `TopCat.lerayHirsch_deRhamHom_bijective` for the fibre `OnePoint ℂ`:
 its real singular homology is finite-dimensional in every degree, since it has finite CW type. -/
