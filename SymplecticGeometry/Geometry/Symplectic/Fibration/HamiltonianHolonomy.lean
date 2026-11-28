@@ -996,9 +996,10 @@ theorem HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero
   have := (A.trivAt b).compactSpace_of_isProperMap hb hfp
   obtain ⟨τ, hτ, hτv, hτD⟩ := hS.exists_restrictsTo_isVerticallyClosed hA hG hσ
   -- The slice `s₀ = 1/2` of the small discs, where the profile and its derivative are positive.
-  set s₀ : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
-  have hs₀ : sin (π * (s₀ : ℝ) / 2) * cos (π * (s₀ : ℝ) / 2) ≠ 0 := by
-    rw [show π * (s₀ : ℝ) / 2 = π / 4 by rw [show (s₀ : ℝ) = 1 / 2 from rfl]; ring,
+  obtain ⟨s₀, hs₀⟩ : ∃ s : unitInterval, (s : ℝ) = 1 / 2 :=
+    ⟨⟨1 / 2, by norm_num, by norm_num⟩, rfl⟩
+  have hsc : sin (π * (s₀ : ℝ) / 2) * cos (π * (s₀ : ℝ) / 2) ≠ 0 := by
+    rw [hs₀, show π * (1 / 2 : ℝ) / 2 = π / 4 by ring,
       sin_pi_div_four, cos_pi_div_four]
     positivity
   -- The integrand of `exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDisc`.
@@ -1017,7 +1018,7 @@ theorem HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero
     exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDisc (hD := hD) τ
       hA.contMDiff_proj hfp (hA.contMDiffOn_trivAt_symm b) hc hb (V₁ b) (V₂ b) s₀
   obtain ⟨ε, hε, hGr⟩ := hH.exists_pos_integral_curvatureTensor_chartDisc_eq_zero hτD hτ
-    hσ.isClosed hτv hfp hA hS hc hcp b (V₁ b) (V₂ b) s₀ hs₀
+    hσ.isClosed hτv hfp hA hS hc hcp b (V₁ b) (V₂ b) s₀ hsc
   set G : ℝ → ℝ := fun r ↦ ∫ t in 0..1, (1 - cos (2 * π * t)) * ∫ θ in 0..1, g (r, t, θ)
     with hG_def
   -- `G` is continuous at `0`, since the integrand is continuous for `|r| < ε₁`, and it vanishes
