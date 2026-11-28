@@ -155,10 +155,7 @@ theorem curveVelocity_eq_horizontalLift_iff {c : 𝕜 → P} {u : 𝕜}
       curveVelocity I c u ∈ D (c u) := by
   refine ⟨fun h ↦ h ▸ (hD.horizontalLift _ _).property, fun hmem ↦ ?_⟩
   refine congrArg Subtype.val ((hD.eq_horizontalLift_iff (w := ⟨_, hmem⟩)).2 ?_)
-  have hmap := curveVelocityWithin_map (f := f) (hD.mdifferentiable (c u))
-    uniqueDiffWithinAt_univ hc.mdifferentiableWithinAt
-  rw [curveVelocityWithin_univ, curveVelocityWithin_univ] at hmap
-  exact hmap.symm
+  exact (curveVelocity_map (f := f) (hD.mdifferentiable (c u)) hc).symm
 
 end Velocity
 

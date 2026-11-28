@@ -82,9 +82,9 @@ theorem curveVelocity_mul_mulInvariantExp_smul (g : G) (X : GroupLieAlgebra I G)
     curveVelocity I (fun s : ℝ ↦ g * mulInvariantExp (s • X)) t =
       mulInvariantVectorField X (g * mulInvariantExp (t • X)) := by
   have he := hasMFDerivAt_mulInvariantExp_smul (I := I) X t
-  rw [← curveVelocityWithin_univ, ← Function.comp_def (g * ·),
-    curveVelocityWithin_map (mdifferentiableAt_mul_left (a := g)) uniqueDiffWithinAt_univ
-      he.mdifferentiableAt.mdifferentiableWithinAt,
+  rw [← Function.comp_def (g * ·),
+    curveVelocity_map (mdifferentiableAt_mul_left (a := g)) he.mdifferentiableAt,
+    ← curveVelocityWithin_univ,
     curveVelocityWithin_eq_of_hasMFDerivWithinAt he.hasMFDerivWithinAt uniqueDiffWithinAt_univ,
     mfderiv_mul_left_mulInvariantVectorField]
 
