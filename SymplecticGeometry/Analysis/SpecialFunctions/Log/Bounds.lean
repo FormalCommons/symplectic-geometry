@@ -8,8 +8,10 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Real.Sqrt
 
+import Mathlib.Analysis.Complex.ExponentialBounds
+
 /-!
-# A lower bound for the logarithm near `1`
+# Bounds on the logarithm for Struwe's shapes
 
 For `0 < u`, the bound `log (u ^ 2) ≥ 1 - 1 / u ^ 2` (`Real.one_sub_inv_le_log_of_pos`) gives
 `log u ≥ (u ^ 2 - 1) / (2 * u ^ 2)` (`Real.sq_sub_one_div_le_log`), and so, for `1 < u`,
@@ -17,6 +19,11 @@ For `0 < u`, the bound `log (u ^ 2) ≥ 1 - 1 / u ^ 2` (`Real.one_sub_inv_le_log
 derivative of `√2 * √(u ^ 2 - 1)`, which makes integrals of `1 / √(log u)` from `1` easy to
 bound; such integrals define Struwe's shapes. At `u = r / δ`, for `0 < δ < r`, the bound reads
 `1 / √(log (r / δ)) ≤ √2 * r / √(r ^ 2 - δ ^ 2)` (`Real.one_div_sqrt_log_div_le`).
+
+Two numerical bounds on `√(log (r / δ))`, for `0 < δ`, bound the slope `1 / √(log (r / δ))` of
+Struwe's shapes away from the cylinder: `√(log (r / δ))` is at least `2 / 3` from `2 δ` on, as
+`log 2 > 4 / 9` (`Real.two_div_three_le_sqrt_log_div`), and at most `13 / 10` up to `9 δ / 2`,
+as `log (9 / 2) ≤ 169 / 100` (`Real.sqrt_log_div_le_thirteen_div_ten`).
 
 ## References
 
@@ -58,6 +65,27 @@ theorem one_div_sqrt_log_div_le {δ r : ℝ} (hδ : 0 < δ) (hr : δ < r) :
   rw [show (r / δ) ^ 2 - 1 = (r ^ 2 - δ ^ 2) / δ ^ 2 by field_simp,
     sqrt_div' _ (sq_nonneg δ), sqrt_sq hδ.le]
   field_simp
+
+/-- For `0 < δ` and `2 δ ≤ r`, `2 / 3 ≤ √(log (r / δ))`, since `log 2 > 4 / 9`. -/
+theorem two_div_three_le_sqrt_log_div {δ r : ℝ} (hδ : 0 < δ) (hr : 2 * δ ≤ r) :
+    2 / 3 ≤ √(log (r / δ)) := by
+  refine le_sqrt_of_sq_le ?_
+  have h2 : (2 : ℝ) ≤ r / δ := (le_div_iff₀ hδ).2 (by linarith)
+  have := log_le_log two_pos h2
+  linarith [log_two_gt_d9]
+
+/-- For `0 < δ` and `0 < r ≤ 9 δ / 2`, `√(log (r / δ)) ≤ 13 / 10`, since
+`log (r / δ) ≤ 169 / 100`. -/
+theorem sqrt_log_div_le_thirteen_div_ten {δ r : ℝ} (hδ : 0 < δ) (hr : 0 < r)
+    (hr₉ : r ≤ 9 * δ / 2) : √(log (r / δ)) ≤ 13 / 10 := by
+  have hl : log (r / δ) ≤ 169 / 100 := by
+    rw [log_le_iff_le_exp (div_pos hr hδ), div_le_iff₀ hδ,
+      show (169 / 100 : ℝ) = 169 / 200 + 169 / 200 by norm_num, exp_add]
+    have hq := quadratic_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 169 / 200)
+    have := mul_le_mul hq hq (by norm_num) (exp_pos _).le
+    nlinarith
+  rw [sqrt_le_left (by norm_num)]
+  linarith
 
 end Real
 
