@@ -32,10 +32,13 @@ Giroux takes `κ ∈ [0, 1)`. The predicate is defined for every real `κ`; the 
 * `SymplecticGeometry.IsQuasiholomorphic.mono`: the condition is monotone in `κ`.
 * `SymplecticGeometry.isQuasiholomorphic_zero`: the zero section is `κ`-quasiholomorphic for
   every `κ`.
-* `SymplecticGeometry.IsQuasiholomorphic.const_smul`: the condition is unchanged by multiplying a
-  differentiable section by a complex constant.
-* `SymplecticGeometry.isQuasiholomorphic_zero_iff`: a section is `0`-quasiholomorphic exactly when
-  the `(0,1)`-part of its covariant derivative vanishes everywhere.
+* `SymplecticGeometry.IsQuasiholomorphic.const_smul`: multiplying a differentiable section by a
+  complex constant preserves the condition.
+* `SymplecticGeometry.isQuasiholomorphic_const_smul_iff`: multiplying a differentiable section by
+  a nonzero complex constant does not change the condition.
+* `SymplecticGeometry.isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero`: a section is
+  `0`-quasiholomorphic exactly when the `(0,1)`-part of its covariant derivative vanishes
+  everywhere.
 
 ## References
 
@@ -89,6 +92,7 @@ theorem IsQuasiholomorphic.mono (hs : IsQuasiholomorphic J α k κ s) (hκ : κ 
 
 /-- The zero section is `κ`-quasiholomorphic for every `κ`, since its covariant derivative
 vanishes. -/
+@[simp]
 theorem isQuasiholomorphic_zero : IsQuasiholomorphic J α k κ (0 : Π y, PowerBundle P k y) := by
   intro x
   simp only [CovariantDerivative.zero, Pi.zero_apply, J.zeroOnePart_zero, J.oneZeroPart_zero,
@@ -101,26 +105,28 @@ theorem IsQuasiholomorphic.const_smul (hs : IsQuasiholomorphic J α k κ s)
     (hd : ∀ x, MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) (c : ℂ) :
     IsQuasiholomorphic J α k κ (c • s) := by
-  -- Instance search does not find `NormSMulClass ℂ` on these spaces of operators, so the norm of
-  -- a complex multiple is computed from `ContinuousLinearMap.opNorm_smul_le`.
-  have hnorm {y : M} (η : TangentSpace I y →L[ℝ] PowerBundle P k y) : ‖c • η‖ = ‖c‖ * ‖η‖ := by
-    refine le_antisymm (ContinuousLinearMap.opNorm_smul_le c η) ?_
-    rcases eq_or_ne c 0 with rfl | hc
-    · simpa using ContinuousLinearMap.opNorm_nonneg _
-    calc ‖c‖ * ‖η‖ = ‖c‖ * ‖c⁻¹ • c • η‖ := by rw [inv_smul_smul₀ hc]
-      _ ≤ ‖c‖ * (‖c⁻¹‖ * ‖c • η‖) := by
-        gcongr
-        exact ContinuousLinearMap.opNorm_smul_le _ _
-      _ = ‖c • η‖ := by
-        rw [← mul_assoc, norm_inv, mul_inv_cancel₀ (norm_ne_zero_iff.2 hc), one_mul]
+  -- Instance search does not find `NormSMulClass ℂ` on these spaces of operators, so the
+  -- instance is named: it comes from their `NormedSpace ℂ` structure.
+  have hnorm {y : M} (η : TangentSpace I y →L[ℝ] PowerBundle P k y) : ‖c • η‖ = ‖c‖ * ‖η‖ :=
+    NormedSpace.toNormSMulClass.norm_smul c η
   intro x
   rw [powerConnection_const_smul α k c (hd x), J.zeroOnePart_complex_smul,
     J.oneZeroPart_complex_smul, hnorm, hnorm, mul_left_comm]
   exact mul_le_mul_of_nonneg_left (hs x) (norm_nonneg c)
 
+/-- For a section that is differentiable at every point and a nonzero complex constant `c`, the
+section `c • s` is `κ`-quasiholomorphic exactly when `s` is. -/
+theorem isQuasiholomorphic_const_smul_iff
+    (hd : ∀ x, MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) {c : ℂ} (hc : c ≠ 0) :
+    IsQuasiholomorphic J α k κ (c • s) ↔ IsQuasiholomorphic J α k κ s := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.const_smul hd c⟩
+  simpa only [inv_smul_smul₀ hc] using
+    h.const_smul (fun x ↦ (hd x).const_smul_section c) c⁻¹
+
 /-- A section is `0`-quasiholomorphic exactly when the `(0,1)`-part of its covariant derivative
 vanishes at every point. -/
-theorem isQuasiholomorphic_zero_iff :
+theorem isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero :
     IsQuasiholomorphic J α k 0 s ↔ ∀ x, J.zeroOnePart (powerConnection α k s x) = 0 := by
   simp only [isQuasiholomorphic_def, zero_mul]
   refine forall_congr' fun x ↦ ?_
