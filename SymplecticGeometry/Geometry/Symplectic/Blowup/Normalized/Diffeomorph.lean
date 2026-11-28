@@ -40,8 +40,8 @@ moves one ball embedding to another.
   `SymplecticGeometry.IsNormalizedBallEmbedding.comp_diffeomorph`: `Φ ∘ ψ` is a normalized ball
   embedding.
 * `SymplecticGeometry.IsNormalizedBallEmbedding.liftDiffeomorph_ballLift`: its lift is `Φ̃ ∘ ψ̃`.
-* `SymplecticGeometry.Blowup.mpullback_liftDiffeomorph_mpullback_blowdown`: the lift pulls the
-  pull-back by the blowdown of a `Φ`-invariant form back to itself.
+* `SymplecticGeometry.Blowup.mpullback_liftDiffeomorph_mpullback_blowdown`: the lift commutes
+  with the blowdown on forms, `Φ̃^* π^* α = π^* Φ^* α`.
 * `IsNormalizedBallEmbedding.mpullback_liftDiffeomorph_normalizedBlowupForm_comp`:
   `Φ̃` pulls `ω̃_{Φ∘ψ,l,ε}` back to `ω̃_{ψ,l,ε}`.
 * `SymplecticGeometry.IsNormalizedBallEmbedding.mpullback_liftDiffeomorph_normalizedBlowupForm`:
@@ -73,18 +73,15 @@ variable {p₀ : M} (c : BlowupChart (n := n) M p₀)
   [Fact (c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M)]
   (Φ : M ≃ₘ^∞⟮𝓘(ℝ, Fin (n + 1) → ℂ), 𝓘(ℝ, Fin (n + 1) → ℂ)⟯ M) (hΦ : ∀ᶠ x in 𝓝 p₀, Φ x = x)
 
-/-- The lift `Φ̃` of a diffeomorphism `Φ` that is the identity near the centre pulls the
-pull-back `π^* α` of a `Φ`-invariant form `α` by the blowdown back to `π^* α`. -/
+/-- The lift `Φ̃` of a diffeomorphism `Φ` that is the identity near the centre commutes with the
+blowdown `π` on forms: `Φ̃^* π^* α = π^* Φ^* α`, since `π ∘ Φ̃ = Φ ∘ π`. -/
 theorem mpullback_liftDiffeomorph_mpullback_blowdown {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] {k : ℕ} {α : SmoothForm 𝓘(ℝ, Fin (n + 1) → ℂ) M F k}
-    (hα : SmoothForm.mpullback Φ Φ.contMDiff α = α) :
+    [NormedSpace ℝ F] {k : ℕ} (α : SmoothForm 𝓘(ℝ, Fin (n + 1) → ℂ) M F k) :
     SmoothForm.mpullback (liftDiffeomorph c Φ hΦ) (liftDiffeomorph c Φ hΦ).contMDiff
         (SmoothForm.mpullback (blowdown c) (contMDiff_blowdown_real c) α) =
-      SmoothForm.mpullback (blowdown c) (contMDiff_blowdown_real c) α := by
-  rw [SmoothForm.mpullback_mpullback,
-    SmoothForm.mpullback_congr _ (Φ.contMDiff.comp (contMDiff_blowdown_real c))
-      (blowdown_comp_liftDiffeomorph c Φ hΦ),
-    ← SmoothForm.mpullback_mpullback _ _ (contMDiff_blowdown_real c) Φ.contMDiff, hα]
+      SmoothForm.mpullback (blowdown c) (contMDiff_blowdown_real c)
+        (SmoothForm.mpullback Φ Φ.contMDiff α) :=
+  SmoothForm.mpullback_mpullback_of_comp_eq _ _ _ _ (blowdown_comp_liftDiffeomorph c Φ hΦ) α
 
 end Blowup
 
@@ -199,10 +196,10 @@ theorem mpullback_liftDiffeomorph_normalizedBlowupForm_comp (k : ℝ → ℝ) :
       hψ.normalizedBlowupForm k := by
   set Φ' := Blowup.liftDiffeomorph hN.blowupChart Φ hΦ
   set hψ' := hψ.comp_diffeomorph Φ hΦσ h
-  have hσ' := Blowup.mpullback_liftDiffeomorph_mpullback_blowdown hN.blowupChart Φ hΦ hΦσ
   by_cases hk : IsBlowupProfile l ε k
   swap
-  · rw [hψ.normalizedBlowupForm_of_not hk, hψ'.normalizedBlowupForm_of_not hk, hσ']
+  · rw [hψ.normalizedBlowupForm_of_not hk, hψ'.normalizedBlowupForm_of_not hk,
+      Blowup.mpullback_liftDiffeomorph_mpullback_blowdown, hΦσ]
   refine (hψ.eq_normalizedBlowupForm hk
     (α := SmoothForm.mpullback Φ' Φ'.contMDiff (hψ'.normalizedBlowupForm k))
     (fun y hy ↦ ?_) fun x hx ↦ ?_)
@@ -224,7 +221,8 @@ theorem mpullback_liftDiffeomorph_normalizedBlowupForm_comp (k : ℝ → ℝ) :
       exact hx ⟨y, hy, Φ'.injective hyx⟩
     rw [SmoothForm.coe_mpullback, mpullback_apply_congr
       (hψ'.normalizedBlowupForm_eq_on_compl (Φ' x) hx'),
-      ← SmoothForm.coe_mpullback _ Φ'.contMDiff, hσ']
+      ← SmoothForm.coe_mpullback _ Φ'.contMDiff,
+      Blowup.mpullback_liftDiffeomorph_mpullback_blowdown, hΦσ]
 
 omit hψ in
 /-- **The lift of a symplectomorphism carries one blowup form to another.** Let `ψ₁` and `ψ₂` be
