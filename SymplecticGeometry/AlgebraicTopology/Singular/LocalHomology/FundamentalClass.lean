@@ -110,9 +110,9 @@ theorem fundamentalClassOver_int : o.fundamentalClassOver hn ℤ = o.intFundamen
   rw [fundamentalClassOver_def, intFundamentalClass_def]
   exact (TopCat.of M).restrictScalarsHomologyMap_int_apply n _
 
--- Integral singular cohomology is stated with the linear structure of `ModuleCat ℤ` as a category
--- of modules over a commutative ring, as in Tau Ceti's degree formula; instance search would
--- otherwise find the `ℤ`-linear structure `Linear.preadditiveIntLinear` of a preadditive category.
+-- Integral cohomology below has the structure `ModuleCat.instLinear`, as in Tau Ceti's degree
+-- formula. See the implementation notes of
+-- `SymplecticGeometry/AlgebraicTopology/Cohomology/LinearCongr.lean`.
 attribute [local instance 1100] ModuleCat.instLinear
 
 variable {N F : Type} [TopologicalSpace N] [T2Space N] [NormedAddCommGroup F] [NormedSpace ℝ F]
