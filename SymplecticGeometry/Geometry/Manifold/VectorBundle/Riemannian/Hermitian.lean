@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
+import TauCeti.Analysis.InnerProductSpace.Complex
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 
 /-!
@@ -26,11 +27,17 @@ of the underlying real metric; two instances of the class are equal when their m
 
 For a smooth `i`-invariant real metric `g` on a complex vector bundle `V`, Tau Ceti's
 `Bundle.ContMDiffRiemannianMetric.contMDiff_hermitianPairing` says that the Hermitian product
-`g.complexInnerProductSpace hI` of two smooth maps into the total space is smooth. This file gives
-its version within a set at a point,
-`Bundle.ContMDiffRiemannianMetric.contMDiffWithinAt_hermitianPairing`, with the same proof: the
-product is `g(v, w) + i g(i v, w)`. The version on a set,
-`Bundle.ContMDiffRiemannianMetric.contMDiffOn_hermitianPairing`, follows from it.
+`g.complexInnerProductSpace hI` of two smooth maps into the total space is smooth. This file states
+the same fact for a complex bundle whose fibres already carry a Hermitian product and a real inner
+product for the same norm, the real one `C^n` (`IsContMDiffRiemannianBundle`), within a set at a
+point (`ContMDiffWithinAt.inner_bundle_complex`) and on a set (`ContMDiffOn.inner_bundle_complex`).
+The proof adapts that of Tau Ceti's `contMDiff_hermitianPairing`: the Hermitian product is
+`⟪v, w⟫_ℝ + i ⟪i v, w⟫_ℝ`, by polarization (Tau Ceti's `TauCeti.inner_real_eq_re_inner` and
+`TauCeti.im_inner_eq_real_inner_I_smul`), and both terms are smooth by Mathlib's
+`ContMDiffWithinAt.inner_bundle`. The metric forms
+`Bundle.ContMDiffRiemannianMetric.contMDiffWithinAt_hermitianPairing` and
+`Bundle.ContMDiffRiemannianMetric.contMDiffOn_hermitianPairing` are these statements at the
+instances of `SymplecticGeometry.Bundle.ContMDiffHermitianMetric`.
 -/
 
 public section
@@ -126,6 +133,56 @@ end SymplecticGeometry.Bundle
 
 end HermitianMetric
 
+/-! ### Smoothness of Hermitian products for fibres with given instances -/
+
+section GivenInstances
+
+variable {X H B F : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+  [TopologicalSpace H] {IB : ModelWithCorners ℝ X H}
+  [TopologicalSpace B] [ChartedSpace H B]
+  [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F]
+  {V : B → Type*} [∀ x, NormedAddCommGroup (V x)] [∀ x, InnerProductSpace ℂ (V x)]
+  [∀ x, InnerProductSpace ℝ (V x)] [∀ x, IsScalarTower ℝ ℂ (V x)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
+  {n : ℕ∞ω}
+  {XM HM M : Type*} [NormedAddCommGroup XM] [NormedSpace ℝ XM]
+  [TopologicalSpace HM] {IM : ModelWithCorners ℝ XM HM}
+  [TopologicalSpace M] [ChartedSpace HM M]
+
+open scoped VectorBundle.ComplexToReal InnerProductSpace
+
+/-- On a complex vector bundle whose fibres carry a Hermitian product and a real inner product
+for the same norm, with the real inner product `C^n`, the Hermitian product of two maps into the
+total space over a common base map is `C^n` within a set at a point where both maps are. -/
+theorem ContMDiffWithinAt.inner_bundle_complex [IsContMDiffRiemannianBundle IB n F V]
+    {b : M → B} {v w : ∀ m, V (b m)} {s : Set M} {x : M}
+    (hv : ContMDiffWithinAt IM (IB.prod 𝓘(ℝ, F)) n
+      (fun m ↦ (⟨b m, v m⟩ : TotalSpace F V)) s x)
+    (hw : ContMDiffWithinAt IM (IB.prod 𝓘(ℝ, F)) n
+      (fun m ↦ (⟨b m, w m⟩ : TotalSpace F V)) s x) :
+    ContMDiffWithinAt IM 𝓘(ℝ, ℂ) n (fun m ↦ ⟪v m, w m⟫_ℂ) s x := by
+  have hre := hv.inner_bundle hw
+  have him := ((contMDiffWithinAt_const (c := Complex.I)).smul_totalSpace hv).inner_bundle hw
+  have hh := (Complex.ofRealCLM.contMDiff.contMDiffAt.comp_contMDiffWithinAt x hre).add
+    (him.smul (contMDiffWithinAt_const (I' := 𝓘(ℝ, ℂ)) (c := Complex.I)))
+  have heq (m : M) : ⟪v m, w m⟫_ℂ =
+      Complex.ofRealCLM ⟪v m, w m⟫_ℝ + ⟪Complex.I • v m, w m⟫_ℝ • Complex.I := by
+    rw [← TauCeti.im_inner_eq_real_inner_I_smul, TauCeti.inner_real_eq_re_inner ℂ]
+    simp [Complex.real_smul]
+  exact hh.congr (fun m _ ↦ heq m) (heq x)
+
+/-- On a complex vector bundle whose fibres carry a Hermitian product and a real inner product
+for the same norm, with the real inner product `C^n`, the Hermitian product of two maps into the
+total space over a common base map is `C^n` on a set where both maps are. -/
+theorem ContMDiffOn.inner_bundle_complex [IsContMDiffRiemannianBundle IB n F V]
+    {b : M → B} {v w : ∀ m, V (b m)} {s : Set M}
+    (hv : ContMDiffOn IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (⟨b m, v m⟩ : TotalSpace F V)) s)
+    (hw : ContMDiffOn IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (⟨b m, w m⟩ : TotalSpace F V)) s) :
+    ContMDiffOn IM 𝓘(ℝ, ℂ) n (fun m ↦ ⟪v m, w m⟫_ℂ) s :=
+  fun x hx ↦ (hv x hx).inner_bundle_complex (hw x hx)
+
+end GivenInstances
+
 namespace Bundle.ContMDiffRiemannianMetric
 
 variable {X H B F : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -158,17 +215,7 @@ theorem contMDiffWithinAt_hermitianPairing (g : ContMDiffRiemannianMetric IB n F
     letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
     ContMDiffWithinAt IM 𝓘(ℝ, ℂ) n (fun m ↦ Inner.inner ℂ (v m) (w m)) s x := by
   let : SymplecticGeometry.Bundle.ContMDiffHermitianMetric IB n F V := ⟨g, hI⟩
-  have hre := hv.inner_bundle hw
-  have him := ((contMDiffWithinAt_const (c := Complex.I)).smul_totalSpace hv).inner_bundle hw
-  have hh := (Complex.ofRealCLM.contMDiff.contMDiffAt.comp_contMDiffWithinAt x hre).add
-    (him.smul (contMDiffWithinAt_const (I' := 𝓘(ℝ, ℂ)) (c := Complex.I)))
-  have heq (m : M) : Inner.inner ℂ (v m) (w m) =
-      Complex.ofRealCLM (Inner.inner ℝ (v m) (w m)) +
-        Inner.inner ℝ (Complex.I • v m) (w m) • Complex.I := by
-    rw [SymplecticGeometry.Bundle.ContMDiffHermitianMetric.inner_eq]
-    simp [SymplecticGeometry.Bundle.ContMDiffHermitianMetric.real_inner_eq, Complex.real_smul,
-      mul_comm]
-  exact hh.congr (fun m _ ↦ heq m) (heq x)
+  exact hv.inner_bundle_complex hw
 
 /-- The Hermitian product of two maps into the total space over a common base map is `C^n` on a
 set where both maps are. -/
