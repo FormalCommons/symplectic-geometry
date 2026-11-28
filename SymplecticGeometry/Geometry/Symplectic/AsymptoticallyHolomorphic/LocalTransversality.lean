@@ -65,24 +65,25 @@ namespace SymplecticGeometry
 
 variable {σ : Type*} [Fintype σ] [DecidableEq σ]
 
-/-- The map `G = (f - Σ_j z_j ∂_j f, ∂_1 f, …, ∂_n f)` to which the avoidance estimate is
-applied. -/
-private noncomputable def transversalityMap (f : EuclideanSpace ℂ σ → ℂ)
+/-- The map `G = (f - Σ_j z_j ∂_j f, ∂_1 f, …, ∂_n f) : ℂⁿ → ℂⁿ⁺¹` to which the avoidance
+estimate is applied, with the first coordinate indexed by `none`. -/
+noncomputable def transversalityMap (f : EuclideanSpace ℂ σ → ℂ)
     (z : EuclideanSpace ℂ σ) : EuclideanSpace ℂ (Option σ) :=
   WithLp.toLp 2 fun o ↦ Option.elim o
     (f z - ∑ j, z j * wirtingerDeriv f z (EuclideanSpace.single j 1))
     (fun j ↦ wirtingerDeriv f z (EuclideanSpace.single j 1))
 
-private theorem transversalityMap_none (f : EuclideanSpace ℂ σ → ℂ) (z : EuclideanSpace ℂ σ) :
+theorem transversalityMap_none (f : EuclideanSpace ℂ σ → ℂ) (z : EuclideanSpace ℂ σ) :
     transversalityMap f z none =
       f z - ∑ j, z j * wirtingerDeriv f z (EuclideanSpace.single j 1) :=
   (rfl)
 
-private theorem transversalityMap_some (f : EuclideanSpace ℂ σ → ℂ) (z : EuclideanSpace ℂ σ)
+theorem transversalityMap_some (f : EuclideanSpace ℂ σ → ℂ) (z : EuclideanSpace ℂ σ)
     (j : σ) : transversalityMap f z (some j) = wirtingerDeriv f z (EuclideanSpace.single j 1) :=
   (rfl)
 
-private theorem contDiffAt_transversalityMap {f : EuclideanSpace ℂ σ → ℂ}
+/-- `transversalityMap f` is `C¹` where `f` is `C²`. -/
+theorem contDiffAt_transversalityMap {f : EuclideanSpace ℂ σ → ℂ}
     {z : EuclideanSpace ℂ σ} (hf : ContDiffAt ℝ 2 f z) :
     ContDiffAt ℝ 1 (transversalityMap f) z := by
   rw [contDiffAt_piLp]
@@ -93,13 +94,16 @@ private theorem contDiffAt_transversalityMap {f : EuclideanSpace ℂ σ → ℂ}
   · simp only [transversalityMap_some]
     exact hf.wirtingerDeriv_apply (by norm_num) _
 
-private theorem norm_wirtingerDeriv_single_le {f : EuclideanSpace ℂ σ → ℂ}
+/-- A Wirtinger derivative `∂_j f` is bounded by the norm of the real derivative of `f`, here
+by one. -/
+theorem norm_wirtingerDeriv_single_le {f : EuclideanSpace ℂ σ → ℂ}
     {z : EuclideanSpace ℂ σ} (hf1 : ‖fderiv ℝ f z‖ ≤ 1) (j : σ) :
     ‖wirtingerDeriv f z (EuclideanSpace.single j 1)‖ ≤ 1 := by
   simpa using (norm_wirtingerDeriv_apply_le f z _).trans
     (mul_le_mul_of_nonneg_right hf1 (norm_nonneg (EuclideanSpace.single j (1 : ℂ))))
 
-private theorem norm_transversalityMap_le {f : EuclideanSpace ℂ σ → ℂ}
+/-- `|transversalityMap f z| ≤ 3 n + 1` where `|f z| ≤ 1`, `‖Df(z)‖ ≤ 1` and `|z| ≤ 2`. -/
+theorem norm_transversalityMap_le {f : EuclideanSpace ℂ σ → ℂ}
     {z : EuclideanSpace ℂ σ} (hf0 : ‖f z‖ ≤ 1) (hf1 : ‖fderiv ℝ f z‖ ≤ 1) (hz : ‖z‖ ≤ 2) :
     ‖transversalityMap f z‖ ≤ 3 * Fintype.card σ + 1 := by
   have hnone : ‖transversalityMap f z none‖ ≤ 1 + 2 * Fintype.card σ := by
@@ -119,7 +123,9 @@ private theorem norm_transversalityMap_le {f : EuclideanSpace ℂ σ → ℂ}
         add_le_add hnone (Finset.sum_le_sum fun j _ ↦ norm_wirtingerDeriv_single_le hf1 j)
     _ = 3 * Fintype.card σ + 1 := by simp; ring
 
-private theorem norm_conjWirtingerDeriv_transversalityMap_le {f : EuclideanSpace ℂ σ → ℂ}
+/-- `∂̄ (transversalityMap f)` is bounded by `(3 n + 1) ε` at a point `z` with `|z| ≤ 2` where
+`f` is `C²`, `‖∂̄f‖ ≤ ε` and the derivative of each `∂̄f(·) b` is bounded by `ε ‖b‖`. -/
+theorem norm_conjWirtingerDeriv_transversalityMap_le {f : EuclideanSpace ℂ σ → ℂ}
     {z : EuclideanSpace ℂ σ} {ε : ℝ} (hf : ContDiffAt ℝ 2 f z)
     (hε0 : ‖conjWirtingerDeriv f z‖ ≤ ε)
     (hε1 : ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤ ε * ‖b‖) (hz : ‖z‖ ≤ 2)
@@ -176,7 +182,24 @@ private theorem norm_conjWirtingerDeriv_transversalityMap_le {f : EuclideanSpace
         add_le_add hnone (Finset.sum_le_sum fun j _ ↦ hsome j)
     _ = (3 * Fintype.card σ + 1) * ε * ‖v‖ := by simp; ring
 
-private theorem norm_transversalityMap_sub_le {f : EuclideanSpace ℂ σ → ℂ}
+omit [DecidableEq σ] in
+/-- The Wirtinger derivative of `f - c - Σ_j a_j z_j` is `∂f - Σ_j a_j dz_j`. -/
+theorem wirtingerDeriv_sub_const_sub_sum_mul {f : EuclideanSpace ℂ σ → ℂ}
+    {z : EuclideanSpace ℂ σ} (hf : DifferentiableAt ℝ f z) (c : ℂ) (a : σ → ℂ) :
+    wirtingerDeriv (fun y ↦ f y - c - ∑ j, a j * y j) z =
+      wirtingerDeriv f z - ∑ j, a j • EuclideanSpace.proj j := by
+  set L : EuclideanSpace ℂ σ →L[ℂ] ℂ := ∑ j, a j • EuclideanSpace.proj j
+  have hL (y : EuclideanSpace ℂ σ) : L y = ∑ j, a j * y j := by simp [L]
+  have hfun : (fun y ↦ f y - c - ∑ j, a j * y j) = f - fun y ↦ c + L y := by
+    funext y; simp [hL, sub_sub]
+  have hh : DifferentiableAt ℂ (fun y ↦ c + L y) z :=
+    (differentiableAt_const _).add L.differentiableAt
+  rw [hfun, wirtingerDeriv_sub hf (hh.restrictScalars ℝ), hh.wirtingerDeriv_eq_fderiv,
+    fderiv_const_add, L.fderiv]
+
+/-- For `|z| ≤ 1` and the affine correction `f_w = f - w none - Σ_j w (some j) z_j`,
+`|transversalityMap f z - w| ≤ (n + 2) max |f_w z| ‖∂f_w(z)‖`. -/
+theorem norm_transversalityMap_sub_le {f : EuclideanSpace ℂ σ → ℂ}
     {z : EuclideanSpace ℂ σ} (hf : DifferentiableAt ℝ f z) (hz : ‖z‖ ≤ 1)
     (w : EuclideanSpace ℂ (Option σ)) :
     ‖transversalityMap f z - w‖ ≤ (Fintype.card σ + 2) *
@@ -184,16 +207,9 @@ private theorem norm_transversalityMap_sub_le {f : EuclideanSpace ℂ σ → ℂ
         ‖wirtingerDeriv (fun y ↦ f y - w none - ∑ j, w (some j) * y j) z‖ := by
   set L : EuclideanSpace ℂ σ →L[ℂ] ℂ := ∑ j, w (some j) • EuclideanSpace.proj j
   have hL (y : EuclideanSpace ℂ σ) : L y = ∑ j, w (some j) * y j := by simp [L]
-  have hfun : (fun y ↦ f y - w none - ∑ j, w (some j) * y j) =
-      f - fun y ↦ w none + L y := by
-    funext y; simp [hL, sub_sub]
   set A := wirtingerDeriv (fun y ↦ f y - w none - ∑ j, w (some j) * y j) z
-  have hA : A = wirtingerDeriv f z - L := by
-    have hh : DifferentiableAt ℂ (fun y ↦ w none + L y) z :=
-      (differentiableAt_const _).add L.differentiableAt
-    rw [show A = _ from congrArg (wirtingerDeriv · z) hfun,
-      wirtingerDeriv_sub hf (hh.restrictScalars ℝ), hh.wirtingerDeriv_eq_fderiv,
-      fderiv_const_add, L.fderiv]
+  have hA : A = wirtingerDeriv f z - L :=
+    wirtingerDeriv_sub_const_sub_sum_mul hf _ fun j ↦ w (some j)
   set m := max ‖f z - w none - ∑ j, w (some j) * z j‖ ‖A‖
   have hnone : ‖transversalityMap f z none - w none‖ ≤ 2 * m := by
     have : transversalityMap f z none - w none =
@@ -229,7 +245,7 @@ private theorem norm_transversalityMap_sub_le {f : EuclideanSpace ℂ σ → ℂ
 
 /-- The choice of constants: for small `δ`, the bound `C δ / (log (1 / δ)) ^ (p + 1)` is below the
 avoidance width `c (δ / K) / (log (K / δ)) ^ p` at the parameter `δ / K`. -/
-private theorem exists_pos_forall_mul_div_log_pow_le {c δ₁ K C : ℝ} (hc : 0 < c) (hδ₁ : 0 < δ₁)
+theorem exists_pos_forall_mul_div_log_pow_le {c δ₁ K C : ℝ} (hc : 0 < c) (hδ₁ : 0 < δ₁)
     (hK : 1 ≤ K) (p : ℕ) :
     ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ → δ / K < δ₁ ∧ 0 < Real.log (1 / δ) ∧
       C * (δ / Real.log (1 / δ) ^ (p + 1)) ≤ c * (δ / K) / Real.log (1 / (δ / K)) ^ p := by

@@ -24,6 +24,8 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `TauCeti.wirtingerDeriv_of_notMem_tsupport`: `∂g` vanishes off the topological support of `g`.
   The proof is that of Tau Ceti's `TauCeti.conjWirtingerDeriv_of_notMem_tsupport`, for `∂` in
   place of `\bar∂`.
+* `ContinuousLinearMap.wirtingerDeriv_comp_left`: `∂(L ∘ g) = L ∘ ∂g` for a continuous
+  complex-linear `L`, the analogue of Tau Ceti's `ContinuousLinearMap.conjWirtingerDeriv_comp_left`.
 * `ContDiff.conjWirtingerDeriv_apply` and `ContDiff.wirtingerDeriv_apply`: the Wirtinger
   derivatives of a `C^(m+1)` map, evaluated on a fixed vector, are `C^m`; the global forms of
   Tau Ceti's `ContDiffAt.conjWirtingerDeriv_apply` and `ContDiffAt.wirtingerDeriv_apply`.
@@ -59,6 +61,16 @@ theorem wirtingerDeriv_of_notMem_tsupport {z : V} (hz : z ∉ tsupport g) :
     wirtingerDeriv g z = 0 := by
   ext b
   simp [wirtingerDeriv_apply, fderiv_of_notMem_tsupport ℝ hz]
+
+/-- **The chain rule for the Wirtinger derivative** after a continuous complex-linear map:
+`∂(L ∘ g) = L ∘ ∂g`. -/
+theorem _root_.ContinuousLinearMap.wirtingerDeriv_comp_left {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℂ X] (L : W →L[ℂ] X) {x : V} (hg : DifferentiableAt ℝ g x) :
+    wirtingerDeriv (fun y ↦ L (g y)) x = L.comp (wirtingerDeriv g x) := by
+  have hd : HasFDerivAt (fun y ↦ L (g y)) ((L.restrictScalars ℝ).comp (fderiv ℝ g x)) x :=
+    (L.restrictScalars ℝ).hasFDerivAt.comp x hg.hasFDerivAt
+  rw [wirtingerDeriv_eq_complexLinearPart, wirtingerDeriv_eq_complexLinearPart, hd.fderiv,
+    ContinuousLinearMap.complexLinearPart_restrictScalars_comp]
 
 section ContDiff
 
