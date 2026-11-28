@@ -713,7 +713,8 @@ containing `ι '' closedBall 0 1`:
   `ℓ + d * r`, for `r ≤ ℓ * β` and `√(ℓ ^ 2 + a * r ^ 2)` for
   `ℓ * γ ≤ r`), `exists_convexShapeFamily_struweShape` (the leaves
   `ℓ ≥ ℓ₁`, below), and `exists_convexShapeFamily_surround`
-  (Proposition 4.27): for `0 < γ` and all small enough `δ ∈ Ioo 0 γ`, a
+  (Proposition 4.27): for `0 < γ`, every `N : ℝ` (the slope clause
+  below) and all small enough `δ ∈ Ioo 0 γ`, a
   family `χ : ℝ → ℝ → ℝ`, `ℓ ∈ Icc (-8 * δ) 1`, continuous in
   `(ℓ, r)` and smooth in `r` on `Ioi δ` for each `ℓ`, with every
   `χ ℓ` continuous and strictly increasing on `Ici δ` and a convex shape
@@ -734,6 +735,103 @@ containing `ι '' closedBall 0 1`:
   `r`-derivative `iteratedDeriv k (χ ℓ) r`, `χ` included, to be jointly
   continuous on `Icc (-8 * δ) 1 ×ˢ Ioi δ` (issue 14d6 uses `k ≤ 2`), and
   for smoothness in `ℓ` only on the low leaves, as above.
+  - The slope clause (for issue 14d7, whose curves `q u` leave the
+    cylinders flat and can cross a leaf, and get `w` above it, only where
+    that leaf is flat over `R`, its slope there being
+    `1 / deriv (χ ℓ) r`). It has two parts, both uniform in `ℓ`:
+    - near the cylinder, `1 / √(log (r / δ)) ≤ deriv (χ ℓ) r` for
+      `ℓ ∈ Icc (-8 * δ) 1` and `r ∈ Ioc δ (3 * δ)`; this is the slope of
+      every Struwe shape (`deriv_struweShape`), and it also makes the
+      vertical tangent uniform in `ℓ`;
+    - inside the existential on `r₀` above,
+      `2 / 3 ≤ deriv (χ ℓ) r` for `δ < r` and every
+      `ℓ ∈ Icc (-8 * δ) 1` with `χ ℓ δ ≤ N * (r₀ + δ)`: the leaves whose
+      corner is below that height have slope at most `3 / 2` over `R` at
+      every height. With `N = 16` this covers every leaf whose corner is
+      below `R_q = 8 * (r₀ + 2 * δ)` of issue 14d7;
+      #9193 may take a larger `N` if it raises `R_q u`.
+
+    The second part asks for no bound on the leaves near `F` away from
+    the cylinder, where nothing bounds their slope from below (the joins
+    of `exists_isConvexShapeAt_eq_struweShape_eq_linear` and of Lemma 4.26
+    give none, and the line `ℓ + d * r` has the small slope `d`). Instead
+    the base point is taken high: `ℓ₀ ≥ N * (3 + L) * δ ≥ N * (r₀ + δ)`
+    with `r₀ = (2 + L) * δ`, and every leaf `ℓ ≥ ℓ₀` has its corner
+    above `ℓ₀` (below), so a leaf with `χ ℓ δ ≤ N * (r₀ + δ)` has
+    `ℓ < ℓ₀`. The book has no such clause; it is a step of the
+    construction of §4.6 (`CieliebakEliashberg2012`). The check, piece by
+    piece, with `S = struweShape δ 4 0`, `P t = struweLineShape δ + t`,
+    and `min_deriv_le_deriv_smoothedMax` for every smoothed maximum: its
+    slope lies between those of its two arguments, whatever the width.
+    - `sqrtSubLeaf` and `sqrtAddLeaf` (`ℓ ∈ Icc (-8 * δ) (15 * δ / 2)`):
+      on `Ioc δ (2 * δ)` the slope is `8 * r / √(r ^ 2 - δ ^ 2)`, which
+      is above `1 / √(log (r / δ))` by
+      `deriv_struweShape_le_sqrt_two_mul_div`; on `Ici (2 * δ)` it is at
+      least `7`, by the bounds of `eventually_isConvexShapeAt_sqrtAddLeaf`.
+      Public bounds: `seven_le_deriv_cutoffLeaf` (for `IsCutoffScale L`,
+      `0 < δ`, `b` and `c` as in `isConvexShapeAt_cutoffLeaf`, `δ < r`),
+      beside `deriv_cutoffLeaf_le`, with the lower bound of the cutoff
+      estimate next to `deriv_le_of_cutoff_bounds`;
+      `seven_le_deriv_sqrtAddLeaf` and, in `Surround/ShapeFamily.lean`,
+      `seven_le_deriv_sqrtSubLeaf`. Since `1 / √(log (r / δ)) < 7` for
+      `r ≥ 2 * δ` (`log 2 > 1 / 49`), these leaves meet both parts.
+    - `struweSwitchLeaf` (`ℓ ∈ Icc 0 (7 * δ)`): for `ℓ ≤ 6 * δ` it is
+      `sqrtAddLeaf`. For `ℓ > 6 * δ` it is `sqrtAddLeaf` on
+      `Ici (2 * δ)` (`struweSwitchLeaf_of_two_mul_le`), and on
+      `Ioc δ (2 * δ)` a smoothed maximum of `A = sqrtAddLeaf L δ ℓ` and
+      `T = struweShape δ 1 _`, whose slope is at least
+      `min (deriv A r) (deriv T r) = deriv T r = 1 / √(log (r / δ))`,
+      which is at least `1` there as `log 2 < 1`. So the width `g / 200`,
+      which tends to `0` as `ℓ` tends to `6 * δ`, does not matter, nor do
+      the corner data, which change at `ℓ = 6 * δ`. Public bounds, in
+      `Surround/CutoffLeaf.lean`:
+      `one_div_sqrt_log_le_deriv_struweSwitchLeaf` (on `Ioc δ (3 * δ)`)
+      and `one_le_deriv_struweSwitchLeaf` (on `Ioi δ`).
+    - `struweLineShape`: its slope is `deriv S r` on `Ioo δ (7 * δ / 2)`
+      (`deriv_struweLineShape_of_lt`), `2` on `Ici (9 * δ / 2)`, and
+      between `deriv S r` and `2` in between; `deriv S r` is at least
+      `1 / √(log (9 / 2)) ≥ 2 / 3` on `Ioc δ (9 * δ / 2)`, as
+      `log (9 / 2) ≤ 9 / 4` (`Real.quadratic_le_exp_of_nonneg`). Public
+      bound, in `Surround/BridgeLeaf.lean`:
+      `two_div_three_le_deriv_struweLineShape` (on `Ioi δ`).
+    - The first bridge stage, `ℓ ∈ Icc (7 * δ) (15 * δ / 2)`: a smoothed
+      maximum of `sqrtAddLeaf L δ ℓ` and `P t`, so its slope is at least
+      `min 7 (2 / 3)` on `Ioi δ`, and at least the slope of `P t`, which
+      is `1 / √(log (r / δ))`, on `Ioc δ (3 * δ)`.
+    - The second stage, `ℓ ∈ Icc (15 * δ / 2) ℓ₀`: with
+      `t₁ = bridgeHeight L δ ℓ₀ ≥ 6 * ℓ₀ + 24 * δ`
+      (`add_le_bridgeHeight`) and `P t₁ ≥ 2 * r - 8 * δ + t₁`, the
+      standard leaf is within the width `η ≤ δ / 200` of `P t₁` or above
+      it only where `8 * r + ℓ ≥ 2 * r + 6 * ℓ₀ + 15 * δ`, so where
+      `r ≥ 5 * ℓ / 6`; there its slope `64 * r / √(64 * r ^ 2 + ℓ ^ 2)`
+      is at least `7`. Elsewhere the leaf is `P t₁` near `r`
+      (`bridgeLeaf_eq_right`). So the slope is at least `2 / 3` on
+      `Ioi δ`, and on `Ioc δ (3 * δ)`, below `5 * ℓ / 6`, it is the slope
+      of `P t₁`.
+    - The last stage, `ℓ ∈ Icc ℓ₀ ℓ₁`, and `F`, `ℓ ∈ Icc ℓ₁ 1`: on
+      `Ioo δ (7 * δ / 2)` each leaf is `S` plus a constant (for the last
+      stage, `F ℓ` plus `smoothedMax η₁ 0 (t - c₀)`, by `struweShape_add`
+      and `smoothedMax_add_add_right`, as in the proof of
+      `isConvexShapeAt_bridgeLeaf_of_eq_struweShape`; for `F`, its clause
+      on `Icc δ (9 * δ / 2)`), so its slope is `1 / √(log (r / δ))` there.
+      Their corners are high: `χ ℓ δ ≥ F ℓ δ > ℓ`, the smoothed maximum
+      being above its arguments; and the leaf `ℓ₀`, the last of the
+      second stage, has
+      `χ ℓ₀ δ ≥ S δ + t₁ ≥ 6 * ℓ₀ + 18 * δ` (`S δ ≥ -6 * δ`).
+      So `ℓ₀ < χ ℓ δ` for every `ℓ ∈ Icc ℓ₀ 1`.
+
+    Public bounds, in `Surround/BridgeLeaf.lean`:
+    `one_div_sqrt_log_le_deriv_bridgeFamily` (`ℓ ∈ Icc (7 * δ) ℓ₁`,
+    `r ∈ Ioc δ (3 * δ)`), `two_div_three_le_deriv_bridgeFamily`
+    (`ℓ ∈ Icc (7 * δ) ℓ₀`, `δ < r`) and `lt_bridgeFamily_self`
+    (`ℓ₀ < bridgeFamily L δ ℓ₀ M F ℓ δ` for `ℓ ∈ Icc ℓ₀ ℓ₁`); in
+    `Surround/ShapeFamily.lean`, the same three for `surroundFamily`,
+    from which the clause follows. A form over `R` is left to issue
+    14d7, which inverts the leaves anyway: these bounds are about
+    `deriv (χ ℓ)`, which every piece above gives directly.
+    Building issue, after the pieces are on main: these public bounds,
+    the raised base point, and the clause in
+    `exists_convexShapeFamily_surround` (about 300 lines).
   - `isConvexShapeAt_sqrt_sub` (in `Surround/SpecialShape.lean`, next to
     `isConvexShapeAt_sqrt`): for `1 < a`, `0 < r` and `c < a * r ^ 2`,
     `r ↦ √(a * r ^ 2 - c)` is a convex shape at `r`. With
@@ -1056,7 +1154,11 @@ containing `ι '' closedBall 0 1`:
     `γ' = min γ (1 / 16)` (a member standard for `ℓ * γ' ≤ r` is standard
     for `ℓ * γ ≤ r`), and this lemma with `K = exp (4 / d ^ 2)` (`4 < K`
     as `d < 1`) at the base point `ℓ₀ = C' * δ` in place of its `ℓ₁`,
-    where `C' = max C (max 24 (3 * K / (2 * γ')))`, for `δ` with
+    where `C' = max C (max 24 (3 * K / (2 * γ')))`, raised to at least
+    `N * (3 + L)` for the slope clause above (every conclusion holds for
+    each larger `C'`, as only lower bounds on it are used; so the lemma
+    that gives `F`, `exists_convexShapeFamily_struweShape_sqrt`, states
+    them for every `C'` above its constant), for `δ` with
     `2 * C' * δ ≤ 1`, `3 * K * δ / 2 ≤ γ` and the conditions of the other
     pieces. It fixes `ℓ₁ = 2 * ℓ₀ ∈ Icc (C * δ) 1`; the `F ℓ` with
     `ℓ ∈ Icc ℓ₀ ℓ₁` serve the last bridge leaves below. Its leaves
