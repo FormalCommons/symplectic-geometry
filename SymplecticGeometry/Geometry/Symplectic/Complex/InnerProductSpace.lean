@@ -10,11 +10,12 @@ public import Mathlib.Analysis.Normed.Operator.Basic
 
 /-!
 # Real covectors and orthogonal complex structures
+
 On a real inner product space `V`, take a norm-preserving `J : AlmostComplexStructure V`.
-Let `J` be an almost complex structure on a real inner product space `V` that preserves norms.
 For a continuous real covector `a` on `V`, the pair `(a v, a (J v))` has Euclidean length at most
-`‖a‖ ‖v‖` (`TauCeti.AlmostComplexStructure.sq_add_sq_apply_le`). In other words, the
-complex-valued covector `v ↦ a v - i a (J v)` has the same operator norm as `a`.
+`‖a‖ ‖v‖` (`TauCeti.AlmostComplexStructure.sq_add_sq_apply_le`). So `|a v - i a (J v)| ≤ ‖a‖ ‖v‖`,
+while `|a v|` is at most that modulus. So, when `J` is continuous, the complex covector
+`v ↦ a v - i a (J v)` has operator norm `‖a‖`.
 
 The proof needs neither completeness nor the Riesz representation of `a`. Since `v` and `J v` are
 orthogonal of equal norm (Tau Ceti's `TauCeti.AlmostComplexStructure.inner_self_apply`), the

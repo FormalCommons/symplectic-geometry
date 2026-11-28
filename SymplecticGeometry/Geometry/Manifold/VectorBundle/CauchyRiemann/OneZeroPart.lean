@@ -184,7 +184,6 @@ theorem oneZeroPart_complex_smul (c : ℂ) (η : TangentSpace I x →L[ℝ] V x)
     j.oneZeroPart (c • η) = c • j.oneZeroPart η := by
   simp only [oneZeroPart_eq_sub_zeroOnePart, zeroOnePart_complex_smul, smul_sub]
 
-
 /-! ### Rank-one one-forms -/
 
 /-- The `(1,0)`-part of the rank-one form `η ⊗ w`, for a complex-valued one-form `η`, is
@@ -232,6 +231,7 @@ theorem zeroOnePart_smulRight_apply_eq_re_sub_im (η : TangentSpace I x →L[ℝ
   rw [zeroOnePart_smulRight_apply]
   congr 2
   apply Complex.ext <;> simp [j.apply_apply] <;> ring
+
 section FiniteDimensional
 
 variable [FiniteDimensional ℝ E]
@@ -287,7 +287,6 @@ theorem zeroOnePart_eq_complexAntilinearPartContinuousLinearMap
   ext v
   simp [zeroOnePart_apply, complexAntilinearPart_apply]
 
-
 /-- For a metric on `T_x M` for which `j x` preserves norms, the `(1,0)`-part of the rank-one form
 `η ⊗ w` has operator norm `‖a‖ ‖w‖ / 2`, where `a = Re η + Im η ∘ j` is the real one-form of
 `TauCeti.SmoothAlmostComplexStructure.oneZeroPart_smulRight_apply_eq_re_add_im`. -/
@@ -341,6 +340,7 @@ theorem norm_zeroOnePart_smulRight (hj : ∀ v : TangentSpace I x, ‖j x v‖ =
   rw [zeroOnePart_smulRight_apply, oneZeroPart_smulRight_apply, norm_smul, norm_smul,
     ← Complex.norm_conj (2⁻¹ * (η v + Complex.I * η (j x v)))]
   simp [sub_eq_add_neg]
+
 end Normed
 
 end TauCeti.SmoothAlmostComplexStructure
