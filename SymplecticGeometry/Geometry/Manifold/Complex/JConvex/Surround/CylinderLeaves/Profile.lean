@@ -41,6 +41,17 @@ itself.
   `(-∞, u_T]`. That `R_p` and `R_s u = smoothedMax w C (R_p u + d)` are smooth and nondecreasing
   when `R₀` and `R_a` are is `ContDiff.smoothedMax` and `Monotone.smoothedMax`.
 
+The profile of the leaf of height `u` is `P_u R = P (R - R_p u) + S (R - R_s u)`, with `P` the
+bend profile `SymplecticGeometry.exists_bendProfile`.
+
+* `SymplecticGeometry.contDiff_cylinderProfile`: `P_u` is smooth in `(u, R)`.
+* `SymplecticGeometry.antitone_cylinderProfile`, `SymplecticGeometry.monotone_cylinderProfile`:
+  `P_u` is nonincreasing in `u` and nondecreasing in `R`, so `∂P_u/∂u ≤ 0` and `∂P_u/∂R ≥ 0`.
+* `SymplecticGeometry.deriv_le_deriv_cylinderProfile`: past `R_p u + a`, the slope of `P_u` is at
+  least that of `Q`, as `S` reaches its full slope before `C_L + δ`.
+* `SymplecticGeometry.sub_le_cylinderProfile`: when `R_p u = R_q`, `P_u ≥ Q - ε` everywhere, for
+  `ε ≥ a ^ 2 / (4 R_q)`: up to `R_q + a` as `Q ≤ ε` there, and beyond by the slope comparison.
+
 The step `V`, from a value `v ≥ 0` on `(-∞, u₀ + η]` down to `0` on `[u_V, ∞)` with slope at most
 `τ` when `v < τ (u_V - (u₀ + η))`, is `TauCeti.exists_contDiff_antitone_cutoff_abs_deriv_le`,
 used as it is.
@@ -140,6 +151,94 @@ theorem smoothedMax_sub_eqOn_Iic {R₀ R_a : ℝ → ℝ} {R_q u_T w a : ℝ} (h
     (hR₀ : ∀ u, R_q ≤ R₀ u) (hRa : ∀ u ≤ u_T, R_a u ≤ R_q) :
     EqOn (fun u ↦ smoothedMax w (R₀ u) (R_a u - a)) R₀ (Iic u_T) := fun u hu ↦
   smoothedMax_eq_left hw (by linarith [hR₀ u, hRa u hu])
+
+/-! ### The profile `P_u`
+
+For radii `R_p u` and `R_s u`, the profile of the leaf of height `u` is
+`P_u R = P (R - R_p u) + S (R - R_s u)`, with `P` the bend profile of `exists_bendProfile` and `S`
+the slope step of `exists_cylinderSlopeStep`. -/
+
+/-- The profile `(u, R) ↦ P (R - R_p u) + S (R - R_s u)` is smooth in both variables when `P`,
+`S`, `R_p` and `R_s` are smooth. -/
+theorem contDiff_cylinderProfile {n : WithTop ℕ∞} {P S R_p R_s : ℝ → ℝ} (hP : ContDiff ℝ n P)
+    (hS : ContDiff ℝ n S) (hRp : ContDiff ℝ n R_p) (hRs : ContDiff ℝ n R_s) :
+    ContDiff ℝ n fun p : ℝ × ℝ ↦ P (p.2 - R_p p.1) + S (p.2 - R_s p.1) :=
+  (hP.comp (contDiff_snd.sub (hRp.comp contDiff_fst))).add
+    (hS.comp (contDiff_snd.sub (hRs.comp contDiff_fst)))
+
+/-- For nondecreasing `P`, `S`, `R_p` and `R_s`, the profile `P (R - R_p u) + S (R - R_s u)` is
+nonincreasing in `u`; so its `u`-derivative is nonpositive (`Antitone.deriv_nonpos`). -/
+theorem antitone_cylinderProfile {P S R_p R_s : ℝ → ℝ} (hP : Monotone P) (hS : Monotone S)
+    (hRp : Monotone R_p) (hRs : Monotone R_s) (R : ℝ) :
+    Antitone fun u ↦ P (R - R_p u) + S (R - R_s u) :=
+  (hP.comp_antitone fun _ _ h ↦ sub_le_sub_left (hRp h) R).add
+    (hS.comp_antitone fun _ _ h ↦ sub_le_sub_left (hRs h) R)
+
+/-- For nondecreasing `P` and `S`, the profile `P (R - R_p) + S (R - R_s)` is nondecreasing in
+`R`; so its `R`-derivative is nonnegative (`Monotone.deriv_nonneg`). -/
+theorem monotone_cylinderProfile {P S : ℝ → ℝ} (hP : Monotone P) (hS : Monotone S)
+    (R_p R_s : ℝ) : Monotone fun R ↦ P (R - R_p) + S (R - R_s) :=
+  (hP.comp fun _ _ h ↦ sub_le_sub_right h R_p).add (hS.comp fun _ _ h ↦ sub_le_sub_right h R_s)
+
+/-- The `R`-derivative of the profile `P (R - R_p) + S (R - R_s)`. -/
+theorem hasDerivAt_cylinderProfile {P S : ℝ → ℝ} {R_p R_s R : ℝ}
+    (hP : DifferentiableAt ℝ P (R - R_p)) (hS : DifferentiableAt ℝ S (R - R_s)) :
+    HasDerivAt (fun R ↦ P (R - R_p) + S (R - R_s)) (deriv P (R - R_p) + deriv S (R - R_s)) R :=
+  (hP.hasDerivAt.comp_sub_const R R_p).add (hS.hasDerivAt.comp_sub_const R R_s)
+
+/-- Past `R_p + a`, the slope of the profile `P (R - R_p) + S (R - R_s)` is at least that of `Q`,
+when `P` has slope `s₀` on `[a, ∞)`, `S` has nonnegative slope that is `M₀ - s₀` on `[δ / 5, ∞)`,
+the slope of `Q` is monotone, at most `s₀` at `C_L + δ` and `M₀` on `[C_L + 2 δ, ∞)`, and
+`R_s + δ / 5 ≤ C_L + δ`. -/
+theorem deriv_le_deriv_cylinderProfile {P S Q : ℝ → ℝ} {a δ C_L M₀ s₀ R_p R_s R : ℝ}
+    (hP : Differentiable ℝ P) (hS : Differentiable ℝ S) (hP' : EqOn (deriv P) (fun _ ↦ s₀) (Ici a))
+    (hS0 : ∀ x, 0 ≤ deriv S x) (hS' : EqOn (deriv S) (fun _ ↦ M₀ - s₀) (Ici (δ / 5)))
+    (hQm : Monotone (deriv Q)) (hQ1 : deriv Q (C_L + δ) ≤ s₀)
+    (hQM : EqOn (deriv Q) (fun _ ↦ M₀) (Ici (C_L + 2 * δ))) (hRs : R_s + δ / 5 ≤ C_L + δ)
+    (hR : R_p + a ≤ R) :
+    deriv Q R ≤ deriv (fun R ↦ P (R - R_p) + S (R - R_s)) R := by
+  rw [(hasDerivAt_cylinderProfile (hP _) (hS _)).deriv, hP' (show a ≤ R - R_p by linarith)]
+  rcases le_total R (C_L + δ) with hRC | hRC
+  · linarith [hQm hRC, hS0 (R - R_s)]
+  · -- `deriv Q` is at most its value `M₀` at `max R (C_L + 2 δ)`, since it is monotone.
+    rw [hS' (show δ / 5 ≤ R - R_s by linarith)]
+    linarith [hQm (le_max_left R (C_L + 2 * δ)), hQM (le_max_right R (C_L + 2 * δ))]
+
+/-- If `P` and `S` are nonnegative, `Q` vanishes on `(-∞, R_q]`, `Q x ≤ (x - R_q) ^ 2 / (4 R_q)`
+on `[R_q, R_q + a]` with `a ^ 2 / (4 R_q) ≤ ε`, and the slope of `Q` is at most that of the
+profile `P (R - R_q) + S (R - R_s)` on `[R_q + a, ∞)`, then that profile is at least `Q - ε`
+everywhere. -/
+theorem sub_le_cylinderProfile {P S Q : ℝ → ℝ} {a ε R_q R_s : ℝ} (hP : Differentiable ℝ P)
+    (hS : Differentiable ℝ S) (hQ : Differentiable ℝ Q) (hP0 : ∀ x, 0 ≤ P x) (hS0 : ∀ x, 0 ≤ S x)
+    (hRq : 0 < R_q) (haε : a ^ 2 / (4 * R_q) ≤ ε) (hQ0 : EqOn Q (fun _ ↦ 0) (Iic R_q))
+    (hQq : ∀ x ∈ Icc R_q (R_q + a), Q x ≤ (x - R_q) ^ 2 / (4 * R_q))
+    (hQ' : ∀ x, R_q + a ≤ x → deriv Q x ≤ deriv (fun R ↦ P (R - R_q) + S (R - R_s)) x) (R : ℝ) :
+    Q R - ε ≤ P (R - R_q) + S (R - R_s) := by
+  have hε : 0 ≤ ε := (by positivity : 0 ≤ a ^ 2 / (4 * R_q)).trans haε
+  -- Up to `R_q + a`, `Q` is at most `ε` and the profile is nonnegative.
+  have hle : ∀ x ≤ R_q + a, Q x ≤ ε := fun x hx ↦ by
+    rcases le_total x R_q with hxq | hxq
+    · rw [hQ0 hxq]; exact hε
+    · refine (hQq x ⟨hxq, hx⟩).trans (le_trans ?_ haε)
+      gcongr
+      nlinarith
+  rcases le_total R (R_q + a) with hR | hR
+  · linarith [hle R hR, hP0 (R - R_q), hS0 (R - R_s)]
+  -- Beyond `R_q + a`, the profile minus `Q` is nondecreasing.
+  set f := fun R ↦ P (R - R_q) + S (R - R_s)
+  have hf : ∀ x, HasDerivAt f (deriv P (x - R_q) + deriv S (x - R_s)) x := fun x ↦
+    hasDerivAt_cylinderProfile (hP _) (hS _)
+  have hg : MonotoneOn (fun x ↦ f x - Q x) (Ici (R_q + a)) := by
+    have hd : Differentiable ℝ fun x ↦ f x - Q x := fun x ↦ (hf x).differentiableAt.sub (hQ x)
+    refine monotoneOn_of_deriv_nonneg (convex_Ici _) hd.continuous.continuousOn
+      hd.differentiableOn fun x hx ↦ ?_
+    rw [interior_Ici] at hx
+    rw [deriv_fun_sub (hf x).differentiableAt (hQ x), sub_nonneg]
+    exact hQ' x hx.le
+  have := hg (mem_Ici.2 le_rfl) hR hR
+  have h0 : 0 ≤ f (R_q + a) := add_nonneg (hP0 _) (hS0 _)
+  simp only [f] at this h0 ⊢
+  linarith [hle (R_q + a) le_rfl]
 
 end SymplecticGeometry
 
