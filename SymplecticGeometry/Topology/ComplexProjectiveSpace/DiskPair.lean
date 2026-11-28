@@ -52,9 +52,9 @@ noncomputable section
 open CategoryTheory AlgebraicTopology TauCeti
 open scoped LinearAlgebra.Projectivization MonoidalCategory
 
-/- The cohomology below is that of `TopCat.integralCohomologyEquiv`, with the structure
-`ModuleCat.instLinear`; instance search would otherwise find
-`CategoryTheory.Linear.preadditiveIntLinear`. -/
+-- The cohomology below is that of `TopCat.integralCohomologyEquiv`, with the structure
+-- `ModuleCat.instLinear`. See the implementation notes of
+-- `SymplecticGeometry/AlgebraicTopology/Cohomology/LinearCongr.lean`.
 attribute [local instance high] ModuleCat.instLinear
 
 namespace Projectivization
