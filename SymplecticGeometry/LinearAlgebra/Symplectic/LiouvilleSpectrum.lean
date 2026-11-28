@@ -44,8 +44,7 @@ pairs the generalized eigenvectors of `A` for eigenvalues `λ` and `μ` to zero 
   direct sum.
 
 For a normed space structure on `V` and hyperbolic `A`, the first of the three is the stable
-subspace of the
-continuous map of `A` (`ContinuousLinearMap.stableSubspace_eq_spectralSubspace_re_neg`).
+subspace of the continuous map of `A` (`ContinuousLinearMap.stableSubspace_eq_spectralSubspace_re_neg`).
 
 The pairing comes from Tau Ceti's `LinearMap.IsAdjointPair.apply_eq_zero_of_isCoprime` and
 follows its use for skew-adjoint maps in `TauCeti.SymplecticForm.isIsotropic_genEigenspace` and
