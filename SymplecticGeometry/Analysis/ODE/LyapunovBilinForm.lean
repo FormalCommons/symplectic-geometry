@@ -10,6 +10,7 @@ public import Mathlib.Topology.UnitInterval
 public import TauCeti.Analysis.ODE.Linear
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Topology.LocallyConstant.Basic
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.Linear
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
@@ -40,6 +41,10 @@ bounds a multiple of `‖P w‖ ^ 2` on cones, for an operator `P` commuting wit
   `A` has such a form `B` if and only if it has no rotating pair.
 * `ContinuousLinearMap.eventually_nhds_half_mul_norm_sq_le_apply`: such a form `B` of `A`, with
   the constant `c / 2`, serves every operator near `A`.
+* `ContinuousLinearMap.eventually_nhds_finrank_stableSubspace_eq` and
+  `ContinuousLinearMap.finrank_stableSubspace_eq_of_continuous`: among operators without rotating
+  pairs, the dimension of the stable subspace is locally constant, hence constant along a
+  continuous family over a preconnected space.
 * `ContinuousLinearMap.exists_forall_mul_norm_sq_le_apply_of_continuous`: along a continuous path
   `A : unitInterval → (X →L[ℝ] X)` of operators without rotating pairs, there are `N > 0` and
   symmetric forms `R i`, `i < N`, such that `R i` serves `A t` for every `t ∈ [i / N, (i + 1) / N]`;
@@ -296,17 +301,34 @@ theorem exists_le_apply_iff_forall_eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul
   have hBA (v : X) : B v (A v) = ⟪S (e.conjContinuousAlgEquiv A (e v)), e v⟫_ℝ := by
     rw [hBe, hS.apply_clm, real_inner_comm,
       ContinuousLinearEquiv.conjContinuousAlgEquiv_apply_apply, e.symm_apply_apply]
-  set N := ‖(e.symm : F →L[ℝ] X)‖
-  have hN : 0 ≤ N := norm_nonneg _
-  refine ⟨B, fun u w ↦ by rw [hBe, hBe, hS.apply_clm, real_inner_comm], c / (N + 1) ^ 2,
-    by positivity, fun v ↦ ?_⟩
-  have hv : ‖v‖ ≤ (N + 1) * ‖e v‖ :=
-    calc ‖v‖ = ‖(e.symm : F →L[ℝ] X) (e v)‖ := by simp
-      _ ≤ N * ‖e v‖ := le_opNorm _ _
-      _ ≤ (N + 1) * ‖e v‖ := by gcongr; linarith
-  calc c / (N + 1) ^ 2 * ‖v‖ ^ 2 ≤ c / (N + 1) ^ 2 * ((N + 1) * ‖e v‖) ^ 2 := by gcongr
-    _ = c * ‖e v‖ ^ 2 := by field_simp
-    _ ≤ B v (A v) := (hcS (e v)).trans_eq (hBA v).symm
+  obtain ⟨c', hc', hc'B⟩ := isCompact_singleton.exists_pos_forall_mul_norm_sq_le_compRight B
+    (T := {A}) fun _ hA' v hv ↦ by
+      rw [hA', hBA]
+      exact (mul_pos hc (pow_pos (norm_pos_iff.2 (e.map_ne_zero_iff.2 hv)) 2)).trans_le (hcS _)
+  exact ⟨B, fun u w ↦ by rw [hBe, hBe, hS.apply_clm, real_inner_comm], c', hc', hc'B A rfl⟩
+
+/-- **The stable dimension is locally constant among hyperbolic operators.** If `A` has no
+rotating pair, then every operator close enough to `A` has a stable subspace of the same
+dimension as that of `A`. -/
+theorem eventually_nhds_finrank_stableSubspace_eq
+    (h : ∀ (ω : ℝ) (v w : X), A v = -ω • w → A w = ω • v → v = 0 ∧ w = 0) :
+    ∀ᶠ A' in nhds A, finrank ℝ A'.stableSubspace = finrank ℝ A.stableSubspace := by
+  obtain ⟨B, hB, c, hc, hcB⟩ :=
+    exists_le_apply_iff_forall_eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul.2 h
+  filter_upwards [eventually_nhds_half_mul_norm_sq_le_apply hc hcB] with A' hA'
+  rw [← sigNeg_toQuadraticMap_eq_finrank_stableSubspace hB (half_pos hc) hA',
+    ← sigNeg_toQuadraticMap_eq_finrank_stableSubspace hB hc hcB]
+
+/-- **The stable dimension is constant along a path of hyperbolic operators.** If
+`A : T → (X →L[ℝ] X)` is continuous on a preconnected space `T` and no `A t` has a rotating pair,
+then the stable subspaces of all the `A t` have the same dimension. -/
+theorem finrank_stableSubspace_eq_of_continuous {T : Type*} [TopologicalSpace T]
+    [PreconnectedSpace T] {A : T → X →L[ℝ] X} (hA : Continuous A)
+    (hrot : ∀ t (ω : ℝ) (v w : X), A t v = -ω • w → A t w = ω • v → v = 0 ∧ w = 0) (s t : T) :
+    finrank ℝ (A s).stableSubspace = finrank ℝ (A t).stableSubspace :=
+  ((IsLocallyConstant.iff_eventually_eq fun t ↦ finrank ℝ (A t).stableSubspace).2 fun t ↦
+    hA.continuousAt.eventually (eventually_nhds_finrank_stableSubspace_eq (hrot t))
+    ).apply_eq_of_preconnectedSpace s t
 
 /-- **Lyapunov bilinear forms along a path of hyperbolic operators.** Let
 `A : unitInterval → (X →L[ℝ] X)` be continuous, with no `A t` having a rotating pair. Then there
@@ -350,26 +372,7 @@ theorem exists_forall_mul_norm_sq_le_apply_of_continuous {A : unitInterval → X
     sigNeg_toQuadraticMap_eq_finrank_stableSubspace (hB _) (half_pos (hc _)) (hserve i t h₁ h₂)
   refine ⟨n + 1, n.succ_pos, fun i ↦ B (s i), fun i ↦ ⟨hB _, ?_, c (s i) / 2, half_pos (hc _),
     hserve i⟩⟩
-  -- Consecutive intervals share an end, so all the indices agree with the first.
-  induction i using Fin.induction with
-  | zero =>
-    refine hsig 0 0 (by simp) ?_
-    simp only [Set.Icc.coe_zero, Fin.val_zero, Nat.cast_zero, zero_add]
-    positivity
-  | succ j ih =>
-    -- The common end `(j + 1) / N` of the intervals `j` and `j + 1`.
-    let t : unitInterval := ⟨_, hx (j + 1) (by omega)⟩
-    have ht : (t : ℝ) = ((j : ℕ) + 1 : ℝ) / (n + 1 : ℕ) := by
-      rw [Subtype.coe_mk, Nat.cast_add, Nat.cast_one]
-    have h₁ : ((j.castSucc : ℕ) : ℝ) / (n + 1 : ℕ) ≤ t := by
-      rw [ht, Fin.val_castSucc]
-      gcongr
-      linarith
-    have h₂ : (t : ℝ) ≤ ((j.succ : ℕ) + 1 : ℝ) / (n + 1 : ℕ) := by
-      rw [ht, Fin.val_succ, Nat.cast_add, Nat.cast_one]
-      gcongr
-      linarith
-    rw [hsig j.succ t (by rw [ht, Fin.val_succ, Nat.cast_add, Nat.cast_one]) h₂, ← ih,
-      hsig j.castSucc t h₁ (by rw [ht, Fin.val_castSucc])]
+  rw [hsig i ⟨_, hx i i.isLt.le⟩ le_rfl (by rw [Subtype.coe_mk]; gcongr; linarith)]
+  exact finrank_stableSubspace_eq_of_continuous hA hrot _ _
 
 end ContinuousLinearMap
