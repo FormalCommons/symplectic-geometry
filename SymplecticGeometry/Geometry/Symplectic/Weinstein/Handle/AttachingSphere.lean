@@ -232,13 +232,10 @@ theorem IsWeinsteinStructure.stableSet_eq_singleton_of_manifoldMorseIndex_eq_zer
   have hfix (t : ℝ) : hW.flow t p = p :=
     hW.flow_apply_of_mem_criticalPoints hp.mem_criticalPoints t
   obtain ⟨D⟩ := hW.exists_localStableDisc hp rfl
-  obtain ⟨U, hU, ε, hε, hcov⟩ := D.exists_stableSet_inter_subset_image_ball
-  have hV : U ∩ {y | f p - ε < f y} ∈ 𝓝 p := inter_mem hU <|
-    hW.isGeneralizedMorse.contMDiff.continuous.continuousAt.preimage_mem_nhds
-      (Ioi_mem_nhds (by linarith))
+  obtain ⟨O, hO, hpO, hOι⟩ := D.exists_isOpen_stableSet_inter_subset_image_ball
   refine Flow.stableSet_eq_singleton_of_eventually hfix ?_
-  filter_upwards [hV] with y hy hys
-  obtain ⟨z, -, hz⟩ := hcov ⟨⟨hys, hy.1⟩, hy.2⟩
+  filter_upwards [hO.mem_nhds hpO] with y hy hys
+  obtain ⟨z, -, hz⟩ := hOι ⟨hys, hy⟩
   have hz0 : z = 0 := Subtype.ext ((Submodule.mem_bot ℝ).1 (hS ▸ z.property))
   rw [hz0, D.ι_zero] at hz
   exact hz.symm
@@ -571,7 +568,7 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
   set S := A.stableSubspace
   obtain ⟨D⟩ := hW.exists_localStableDisc hp hA
   obtain ⟨ρ', ⟨hρ', hρ'ρ⟩, hdec⟩ := D.exists_forall_flow_strictAntiOn hp hA
-  obtain ⟨U, hU, ε, hε, hcov⟩ := D.exists_stableSet_inter_subset_image_ball
+  obtain ⟨O, hO, hpO, hOι⟩ := D.exists_isOpen_stableSet_inter_subset_image_ball
   have hρ := D.ρ_pos
   have hι0 := D.ι_zero
   have hιs (z : S) (hz : z ∈ ball 0 D.ρ) := And.intro (D.contMDiffAt_ι z hz)
@@ -593,12 +590,11 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
   set L' : V →L[ℝ] S := L.toContinuousLinearMap
   have hHL (v : V) : -H (L' v) (L' v) = ‖v‖ ^ 2 := hL v
   -- An open neighbourhood `W` of `p` whose points in the stable set lie on the disc.
-  set W : Set M := interior U ∩ e.source ∩ {y | f p - ε < f y}
-  have hWo : IsOpen W := (isOpen_interior.inter (isOpen_extChartAt_source p)).inter
-    (isOpen_lt continuous_const hW.isGeneralizedMorse.contMDiff.continuous)
-  have hpW : p ∈ W := ⟨⟨mem_interior_iff_mem_nhds.2 hU, mem_extChartAt_source p⟩, by simp [hε]⟩
+  set W : Set M := O ∩ e.source
+  have hWo : IsOpen W := hO.inter (isOpen_extChartAt_source p)
+  have hpW : p ∈ W := ⟨hpO, mem_extChartAt_source p⟩
   have hWcov {y : M} (hy : y ∈ hW.flow.stableSet p) (hyW : y ∈ W) : ι (π y) = y := by
-    obtain ⟨z, hz, rfl⟩ := hcov ⟨⟨hy, interior_subset hyW.1.1⟩, hyW.2⟩
+    obtain ⟨z, hz, rfl⟩ := hOι ⟨hy, hyW.1⟩
     rw [hπι z hz]
   -- A radius `δ` such that `ι` maps the ball of radius `δ` into `W`, above the level `a`.
   have hWa : IsOpen (W ∩ {y | a < f y}) :=
@@ -668,7 +664,7 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
       ((H.contDiff.comp S.subtypeL.contDiff).clm_apply S.subtypeL.contDiff).neg
     have hhd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) h (σ u) :=
       ((hg.contMDiff.comp_contMDiffOn (hπ.of_le (by simp))).contMDiffAt
-        ((isOpen_extChartAt_source p).mem_nhds (hzeq ▸ hLW (hus u).le).1.2)).mdifferentiableAt
+        ((isOpen_extChartAt_source p).mem_nhds (hzeq ▸ hLW (hus u).le).2)).mdifferentiableAt
         one_ne_zero
     have hw : mvfderiv 𝓘(ℝ, E) h (σ u) (X (σ u)) ≠ 0 := by
       have hcurve := hW.hasDerivAt_comp_flow (g := h) (t := 0) (by rwa [Flow.map_zero_apply])
@@ -703,7 +699,7 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
         (hκ.eventually (gt_mem_nhds hs))).exists
       set G := W ∩ (fun y ↦ ‖L.symm (π y)‖) ⁻¹' Iio s
       have hGo : IsOpen G :=
-        (hπc.mono fun _ hy ↦ hy.1.2 : ContinuousOn _ W).isOpen_inter_preimage hWo isOpen_Iio
+        (hπc.mono fun _ hy ↦ hy.2 : ContinuousOn _ W).isOpen_inter_preimage hWo isOpen_Iio
       -- The compact cap `K` bounded by the sphere contains the points of the stable set in `G`.
       set K := ι '' (L' '' closedBall 0 s)
       have hK : IsCompact K :=
