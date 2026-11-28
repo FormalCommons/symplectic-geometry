@@ -18,11 +18,11 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Analysis.Normed.Operator.FinrankKer
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.HolomorphicChart
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stabilizer
 import TauCeti.RepresentationTheory.Continuous.InvariantComplement
 import TauCeti.Geometry.Manifold.GroupAction.TransverseSlice
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.AlmostComplex
 
 /-!
@@ -1063,30 +1063,14 @@ theorem exists_eventually_eq_expI_mul_smul_chart_symm {C : LieComplexification I
           C.toHom (mulInvariantExp (I := I) ((β t : E) : GroupLieAlgebra I G))) •
             e.chart.symm (v t : TangentSpace I' x) := by
   have hf := isLocalDiffeomorphAt_complexSliceMap h hμ hg hx e hK
-  set Φ := hf.localInverse
-  have h0 : complexSliceMap C J e K 0 = x := complexSliceMap_zero C J e K
-  have hxs : x ∈ Φ.source := by
-    have := hf.localInverse_mem_source
-    rwa [h0] at this
-  have hΦx : Φ x = 0 := by
-    have := hf.localInverse_left_inv hf.localInverse_mem_target
-    rwa [h0] at this
-  have hΦc : ContinuousAt Φ x := by
-    have := hf.continuousAt_localInverse
-    rwa [h0] at this
-  have hp : Filter.Tendsto (fun t ↦ Φ (γ t)) Filter.atTop (𝓝 0) :=
-    hΦx ▸ hΦc.tendsto.comp hγ
-  refine ⟨fun t ↦ (Φ (γ t)).1, fun t ↦ (Φ (γ t)).2.1, fun t ↦ (Φ (γ t)).2.2,
-    (continuous_fst.tendsto 0).comp hp, ((continuous_fst.comp continuous_snd).tendsto 0).comp hp,
-    ((continuous_snd.comp continuous_snd).tendsto 0).comp hp, ?_⟩
-  filter_upwards [hγd, hγ.eventually (Φ.open_source.mem_nhds hxs)] with t hdt hst
-  have hd : DifferentiableAt ℝ (fun t ↦ Φ (γ t)) t :=
-    mdifferentiableAt_iff_differentiableAt.1 <|
-      ((hf.contMDiffOn_localInverse.contMDiffAt (Φ.open_source.mem_nhds hst)).mdifferentiableAt
-        (by simp)).comp t hdt
-  refine ⟨hd.fst, hd.snd.fst, hd.snd.snd, ?_⟩
-  rw [← complexSliceMap_def]
-  exact (hf.localInverse_right_inv hst).symm
+  obtain ⟨c, hc, hcd⟩ := hf.exists_tendsto_eventually_eq_comp (by simp)
+    (by rwa [complexSliceMap_zero]) hγd
+  refine ⟨fun t ↦ (c t).1, fun t ↦ (c t).2.1, fun t ↦ (c t).2.2,
+    (continuous_fst.tendsto 0).comp hc, ((continuous_fst.comp continuous_snd).tendsto 0).comp hc,
+    ((continuous_snd.comp continuous_snd).tendsto 0).comp hc, ?_⟩
+  filter_upwards [hcd] with t ⟨hdt, hγt⟩
+  have hd := mdifferentiableAt_iff_differentiableAt.1 hdt
+  exact ⟨hd.fst, hd.snd.fst, hd.snd.snd, hγt.trans (complexSliceMap_def ..)⟩
 
 end SliceMap
 
