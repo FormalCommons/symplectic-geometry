@@ -361,7 +361,8 @@ connection of curvature $-2\pi i\omega$, the compatible $J$, the metrics
 $g_k$).
 
 - The predicate of $\eta$-transversality for sections of
-  $L^{\otimes k}\otimes\mathbb C^2$ (condition 1), and the existence, for
+  $L^{\otimes k}\otimes\mathbb C^2$ (condition 1), `IsUniformlyTransversePair` in
+  `Transversality/Pair/Basic.lean`, and the existence, for
   every large $k$, of asymptotically holomorphic $s_k$ satisfying conditions
   1 and 2 with one $\eta$; the local step from the avoidance estimate in
   target dimension two, the global step from part 64's iteration.

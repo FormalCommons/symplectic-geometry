@@ -38,7 +38,9 @@ an `i`-convex shape at `r` for `0 ≤ b ≤ 8`, `0 ≤ c ≤ 128`, `|p| ≤ 1 / 
 least `7` and the second derivative at least `-(20 + 1 / 128) / r`, against `343 / r` and
 `1 / χ ≤ 1 / (6 r)`. The lower bound `7` on the slope is
 `SymplecticGeometry.seven_le_deriv_of_cutoff_bounds`; also the slope is at most `11`
-(`SymplecticGeometry.deriv_le_of_cutoff_bounds`). The predicate
+(`SymplecticGeometry.deriv_le_of_cutoff_bounds`). The bounds on `S`, `c p` and `b p` that these
+three estimates share, other than `S ≤ 9 r`, are
+`SymplecticGeometry.six_mul_le_and_abs_mul_le_of_cutoff_bounds`. The predicate
 `SymplecticGeometry.IsCutoffScale L` says that `L ≥ 1` and that the bounds on `p` and `q` hold
 at every point; every large enough `L` is such a cutoff scale
 (`SymplecticGeometry.eventually_isCutoffScale`), by the eventual bound on the derivatives of
@@ -68,9 +70,11 @@ below, for `δ = 1`. These estimates, and those of `Surround/BridgeLeaf.lean` an
   with `0 ≤ b ≤ 8 δ` and `0 ≤ c ≤ 128 δ²` is an `i`-convex shape at every `r > δ`. For `δ = 1` and
   `r < 2` the leaf is, near `r`, the shape `√(64 r² - 64)` of
   `SymplecticGeometry.isConvexShapeAt_sqrt_sub` plus the constant `b ≥ 0`; for `r ≥ 2` the shared
-  estimate applies; `IsConvexShapeAt.rescale` passes to `δ`. For large `L` its slope is at most
-  `11` from `2 δ` on (`SymplecticGeometry.deriv_cutoffLeaf_le`), and at least `7` at every `r > δ`
-  (`SymplecticGeometry.seven_le_deriv_cutoffLeaf`), being at least `8` below `2 δ`.
+  estimate applies; `IsConvexShapeAt.rescale` passes to `δ`. For large `L` its slope lies in
+  `[7, 11]` from `2 δ` on (`SymplecticGeometry.deriv_cutoffLeaf_mem_Icc`, by the shared estimate
+  rescaled), so it is at most `11` there (`SymplecticGeometry.deriv_cutoffLeaf_le`), and at least
+  `7` at every `r > δ` (`SymplecticGeometry.seven_le_deriv_cutoffLeaf`), being at least `8` below
+  `2 δ`.
 
 Both `SymplecticGeometry.sqrtAddLeaf` below and `SymplecticGeometry.sqrtSubLeaf`, in
 `Surround/ShapeFamily.lean`, are cutoff leaves, and their API follows from that of `cutoffLeaf`.
@@ -197,6 +201,18 @@ theorem cutoffLeaf_one (L b c : ℝ) : cutoffLeaf L 1 b c = fun x ↦
 
 /-! ### The shared estimate -/
 
+/-- The bounds on which the estimates for cutoff leaves rest: if `0 ≤ b ≤ 8`, `0 ≤ c ≤ 128`,
+`0 ≤ H`, `|p| ≤ 1 / 1024`, `2 ≤ r` and `0 ≤ S` with `S ^ 2 = 64 r² - 64 + c H`, then
+`6 r ≤ S`, `|c p| ≤ 1 / 8` and `|b p| ≤ 1 / 128`. -/
+theorem six_mul_le_and_abs_mul_le_of_cutoff_bounds {b c r H p S : ℝ} (hb₀ : 0 ≤ b)
+    (hb : b ≤ 8) (hc₀ : 0 ≤ c) (hc : c ≤ 128) (hH₀ : 0 ≤ H) (hp : |p| ≤ 1 / 1024) (hr : 2 ≤ r)
+    (hS₀ : 0 ≤ S) (hS : S ^ 2 = 64 * r ^ 2 - 64 + c * H) :
+    6 * r ≤ S ∧ |c * p| ≤ 1 / 8 ∧ |b * p| ≤ 1 / 128 := by
+  have hcH₀ : 0 ≤ c * H := mul_nonneg hc₀ hH₀
+  refine ⟨by nlinarith, ?_, ?_⟩
+  · rw [abs_mul, abs_of_nonneg hc₀]; nlinarith [abs_nonneg p]
+  · rw [abs_mul, abs_of_nonneg hb₀]; nlinarith [abs_nonneg p]
+
 /-- Under the hypotheses on the first derivative of `isConvexShapeAt_of_cutoff_bounds`, the slope
 of the cutoff leaf at `r ≥ 2` is at least `7`: `S ≤ 9 r` and `c p ≥ -1 / 8`, so the second term
 is at least `(128 r - 1 / 8) / (18 r) ≥ 7 + 1 / 128`, and the first is at least `-1 / 128`. -/
@@ -205,14 +221,10 @@ theorem seven_le_deriv_of_cutoff_bounds {χ : ℝ → ℝ} {b c r H p S : ℝ} (
     (hp : |p| ≤ 1 / 1024) (hr : 2 ≤ r) (hS₀ : 0 ≤ S) (hS : S ^ 2 = 64 * r ^ 2 - 64 + c * H)
     (h₁ : deriv χ r = -b * p + (128 * r + c * p) / (2 * S)) :
     7 ≤ deriv χ r := by
-  have hcH₀ : 0 ≤ c * H := mul_nonneg hc₀ hH₀
-  have hS6 : 6 * r ≤ S := by nlinarith
-  have hS9 : S ≤ 9 * r := by nlinarith
+  obtain ⟨hS6, hcp, hbp⟩ :=
+    six_mul_le_and_abs_mul_le_of_cutoff_bounds hb₀ hb hc₀ hc hH₀ hp hr hS₀ hS
+  have hS9 : S ≤ 9 * r := by nlinarith [mul_le_of_le_one_right hc₀ hH]
   have hSpos : 0 < S := by linarith
-  have hcp : |c * p| ≤ 1 / 8 := by
-    rw [abs_mul, abs_of_nonneg hc₀]; nlinarith [abs_nonneg p]
-  have hbp : |b * p| ≤ 1 / 128 := by
-    rw [abs_mul, abs_of_nonneg hb₀]; nlinarith [abs_nonneg p]
   have hcp' := abs_le.1 hcp
   have hbp' := abs_le.1 hbp
   have hF₁ : 0 < 128 * r + c * p := by linarith
@@ -240,12 +252,9 @@ theorem isConvexShapeAt_of_cutoff_bounds {χ : ℝ → ℝ} {b c r H p q S : ℝ
     IsConvexShapeAt χ r := by
   have hr₀ : 0 < r := by linarith
   have hq₂ : r * |q| ≤ 1 / 1024 := by rwa [abs_mul, abs_of_pos hr₀] at hq
-  have hcH₀ : 0 ≤ c * H := mul_nonneg hc₀ hH₀
-  -- `S ^ 2` lies between `36 r ^ 2` and `81 r ^ 2`, as `64 ≤ 16 r ^ 2`.
-  have hS6 : 6 * r ≤ S := by nlinarith
+  obtain ⟨hS6, hcp, -⟩ :=
+    six_mul_le_and_abs_mul_le_of_cutoff_bounds hb₀ hb hc₀ hc hH₀ hp hr hS₀ hS
   have hSpos : 0 < S := by linarith
-  have hcp : |c * p| ≤ 1 / 8 := by
-    rw [abs_mul, abs_of_nonneg hc₀]; nlinarith [abs_nonneg p]
   have hcp' := abs_le.1 hcp
   have hχ : S ≤ χ r := by rw [h₀]; nlinarith
   have hinv : 1 / χ r ≤ 1 / 6 * (1 / r) := by
@@ -289,12 +298,8 @@ theorem deriv_le_of_cutoff_bounds {χ : ℝ → ℝ} {b c r H p S : ℝ} (hb₀ 
     (hS₀ : 0 ≤ S) (hS : S ^ 2 = 64 * r ^ 2 - 64 + c * H)
     (h₁ : deriv χ r = -b * p + (128 * r + c * p) / (2 * S)) :
     deriv χ r ≤ 11 := by
-  have hcH₀ : 0 ≤ c * H := mul_nonneg hc₀ hH₀
-  have hS6 : 6 * r ≤ S := by nlinarith
-  have hcp' : |c * p| ≤ 1 / 8 := by
-    rw [abs_mul, abs_of_nonneg hc₀]; nlinarith [abs_nonneg p]
-  have hbp' : |b * p| ≤ 1 / 128 := by
-    rw [abs_mul, abs_of_nonneg hb₀]; nlinarith [abs_nonneg p]
+  obtain ⟨hS6, hcp', hbp'⟩ :=
+    six_mul_le_and_abs_mul_le_of_cutoff_bounds hb₀ hb hc₀ hc hH₀ hp hr hS₀ hS
   have hcp := abs_le.1 hcp'
   have hbp := abs_le.1 hbp'
   have hF₁ : 0 ≤ 128 * r + c * p := by linarith
@@ -502,20 +507,34 @@ theorem isConvexShapeAt_cutoffLeaf {L b c r : ℝ}
   have h := h₁.rescale hδ
   rwa [mul_div_cancel₀ r hδ.ne', ← cutoffLeaf_eq_mul_cutoffLeaf_one hδ] at h
 
+/-- The slope of the cutoff leaf with `0 ≤ b ≤ 8 δ` and `0 ≤ c ≤ 128 δ²`, for `δ > 0`, lies in
+`[7, 11]` from `2 δ` on when `L` is a cutoff scale: rescaled to `δ = 1`, the shared estimates
+`seven_le_deriv_of_cutoff_bounds` and `deriv_le_of_cutoff_bounds` apply. -/
+theorem deriv_cutoffLeaf_mem_Icc {L b c r : ℝ}
+    (hL : IsCutoffScale L) (hδ : 0 < δ) (hb₀ : 0 ≤ b)
+    (hb : b ≤ 8 * δ) (hc₀ : 0 ≤ c) (hc : c ≤ 128 * δ ^ 2) (hr : 2 * δ ≤ r) :
+    deriv (cutoffLeaf L δ b c) r ∈ Icc 7 11 := by
+  have hb₀' : 0 ≤ b / δ := div_nonneg hb₀ hδ.le
+  have hb' : b / δ ≤ 8 := (div_le_iff₀ hδ).2 hb
+  have hc₀' : 0 ≤ c / δ ^ 2 := div_nonneg hc₀ (sq_nonneg δ)
+  have hc' : c / δ ^ 2 ≤ 128 := (div_le_iff₀ (by positivity)).2 hc
+  have hr' : 2 ≤ r / δ := (le_div_iff₀ hδ).2 (by linarith)
+  have hS := sq_sqrt (by nlinarith [mul_nonneg hc₀' (smoothTransition.nonneg ((r / δ - 2) / L))] :
+    0 ≤ 64 * (r / δ) ^ 2 - 64 + c / δ ^ 2 * smoothTransition ((r / δ - 2) / L))
+  have h₁ := deriv_cutoffLeaf_one (L := L) (b := b / δ) (x := r / δ) hc₀' (by linarith)
+  rw [cutoffLeaf_eq_mul_cutoffLeaf_one hδ, deriv_const_mul_comp_div_const hδ.ne']
+  exact ⟨seven_le_deriv_of_cutoff_bounds hb₀' hb' hc₀' hc' (smoothTransition.nonneg _)
+      (smoothTransition.le_one _) (hL.abs_deriv_le _) hr' (sqrt_nonneg _) hS h₁,
+    deriv_le_of_cutoff_bounds hb₀' hb' hc₀' hc' (smoothTransition.nonneg _) (hL.abs_deriv_le _)
+      hr' (sqrt_nonneg _) hS h₁⟩
+
 /-- The slope of the cutoff leaf with `0 ≤ b ≤ 8 δ` and `0 ≤ c ≤ 128 δ²`, for `δ > 0`, is at
 most `11` from `2 δ` on when `L` is a cutoff scale. -/
 theorem deriv_cutoffLeaf_le {L b c r : ℝ}
     (hL : IsCutoffScale L) (hδ : 0 < δ) (hb₀ : 0 ≤ b)
     (hb : b ≤ 8 * δ) (hc₀ : 0 ≤ c) (hc : c ≤ 128 * δ ^ 2) (hr : 2 * δ ≤ r) :
-    deriv (cutoffLeaf L δ b c) r ≤ 11 := by
-  have hc₀' : 0 ≤ c / δ ^ 2 := div_nonneg hc₀ (sq_nonneg δ)
-  have hr' : 2 ≤ r / δ := (le_div_iff₀ hδ).2 (by linarith)
-  rw [cutoffLeaf_eq_mul_cutoffLeaf_one hδ, deriv_const_mul_comp_div_const hδ.ne']
-  exact deriv_le_of_cutoff_bounds (div_nonneg hb₀ hδ.le) ((div_le_iff₀ hδ).2 hb) hc₀'
-    ((div_le_iff₀ (by positivity)).2 hc) (smoothTransition.nonneg _) (hL.abs_deriv_le _) hr'
-    (sqrt_nonneg _)
-    (sq_sqrt (by nlinarith [mul_nonneg hc₀' (smoothTransition.nonneg ((r / δ - 2) / L))]))
-    (deriv_cutoffLeaf_one hc₀' (by linarith))
+    deriv (cutoffLeaf L δ b c) r ≤ 11 :=
+  (deriv_cutoffLeaf_mem_Icc hL hδ hb₀ hb hc₀ hc hr).2
 
 /-- The slope of the cutoff leaf with `0 ≤ b ≤ 8 δ` and `0 ≤ c ≤ 128 δ²`, for `δ > 0`, is at
 least `7` at every `r > δ` when `L` is a cutoff scale: below `2 δ` it is the slope
@@ -532,14 +551,7 @@ theorem seven_le_deriv_cutoffLeaf {L b c r : ℝ}
     have hs₀ : 0 < √(64 * r ^ 2 - 64 * δ ^ 2) := sqrt_pos.2 (by nlinarith)
     rw [le_div_iff₀ hs₀]
     nlinarith
-  have hc₀' : 0 ≤ c / δ ^ 2 := div_nonneg hc₀ (sq_nonneg δ)
-  have hr' : 2 ≤ r / δ := (le_div_iff₀ hδ).2 (by linarith)
-  rw [cutoffLeaf_eq_mul_cutoffLeaf_one hδ, deriv_const_mul_comp_div_const hδ.ne']
-  exact seven_le_deriv_of_cutoff_bounds (div_nonneg hb₀ hδ.le) ((div_le_iff₀ hδ).2 hb) hc₀'
-    ((div_le_iff₀ (by positivity)).2 hc) (smoothTransition.nonneg _)
-    (smoothTransition.le_one _) (hL.abs_deriv_le _) hr' (sqrt_nonneg _)
-    (sq_sqrt (by nlinarith [mul_nonneg hc₀' (smoothTransition.nonneg ((r / δ - 2) / L))]))
-    (deriv_cutoffLeaf_one hc₀' (by linarith))
+  exact (deriv_cutoffLeaf_mem_Icc hL hδ hb₀ hb hc₀ hc hr₂).1
 
 /-! ### The leaves `sqrtAddLeaf` -/
 
@@ -731,10 +743,8 @@ theorem one_div_sqrt_log_le_deriv_sqrtAddLeaf {L ℓ r : ℝ}
     have hr₀ : 0 ≤ r := by linarith
     refine (one_div_sqrt_log_div_le hδ hr).trans ?_
     gcongr
-  have hs := two_div_three_le_sqrt_log_div hδ hr₂
-  have h7 := seven_le_deriv_sqrtAddLeaf hL hδ hℓ hr
-  calc 1 / √(log (r / δ)) ≤ 1 / (2 / 3) := one_div_le_one_div_of_le (by norm_num) hs
-    _ ≤ deriv (sqrtAddLeaf L δ ℓ) r := by linarith
+  linarith [one_div_sqrt_log_div_le_three_div_two hδ hr₂,
+    seven_le_deriv_sqrtAddLeaf hL hδ hℓ hr]
 
 /-! ### The Struwe switch leaves -/
 
@@ -966,8 +976,7 @@ private theorem isConvexShapeAt_struweSwitchLeaf_one {L ℓ r : ℝ} (hL : 0 ≤
   refine isConvexShapeAt_smoothedMax_of_imp hAc hTc hη₀ (fun _ ↦ hA) (fun h ↦ ?_) (fun h ↦ ?_)
   · -- Struwe's shape is an `i`-convex shape on `(1, 2]`.
     have hr₂ := hr₂ (by linarith)
-    have hs : √(log (2 / 1)) ≤ 1 :=
-      sqrt_le_one.2 (by rw [div_one]; linarith [log_two_lt_d9])
+    have hs : √(log (2 / 1)) ≤ 1 := sqrt_log_div_le_one one_pos two_pos (by norm_num)
     have hs₀ : 0 ≤ √(log (2 / 1)) := sqrt_nonneg _
     refine isConvexShapeAt_struweShape_of_le_of_mem_Ioc (m := 6) one_pos le_rfl
       (by rw [struweShape_one_apply_self]; linarith) (by linarith) ?_ ⟨hr, hr₂.le⟩
@@ -1067,12 +1076,9 @@ theorem one_le_deriv_struweSwitchLeaf {L ℓ r : ℝ}
   · rw [deriv_struweSwitchLeaf_of_two_mul_lt L hδ hℓ hr₂]
     linarith [seven_le_deriv_sqrtAddLeaf hL hδ ⟨hℓ.1, by linarith [hℓ.2]⟩ hr]
   refine le_trans ?_ (one_div_sqrt_log_le_deriv_struweSwitchLeaf hL hδ hℓ hr)
-  have hl : log (r / δ) ≤ 1 :=
-    (log_le_log (div_pos (hδ.trans hr) hδ) ((div_le_iff₀ hδ).2 (by linarith : r ≤ 2 * δ))).trans
-      (by linarith [log_two_lt_d9])
   have hs : 0 < √(log (r / δ)) := sqrt_pos.2 (log_pos ((one_lt_div hδ).2 hr))
   rw [le_div_iff₀ hs, one_mul]
-  exact sqrt_le_one.2 hl
+  exact sqrt_log_div_le_one hδ (hδ.trans hr) hr₂
 
 /-- At `ℓ = 6 δ`, Struwe's shape with value `2 ℓ - 47 δ / 8` at `δ` lies strictly below
 `sqrtAddLeaf L δ ℓ` at every `r > δ`, for `0 ≤ L` and `0 < δ`. -/
