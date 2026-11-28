@@ -75,7 +75,8 @@ with a map differentiable at `y`, and the chain rule carries the bound of the di
   `SymplecticGeometry.IsWeinsteinStructure.flowDiffeomorph`: the flow is smooth in time and space,
   and each time map is a diffeomorphism, with inverse the map at the opposite time.
 * `SymplecticGeometry.IsWeinsteinStructure.mfderiv_flow_apply_self`: the differential of each time
-  map carries `X` to `X`.
+  map carries `X` to `X`; by `SymplecticGeometry.IsWeinsteinStructure.injective_mfderiv_flow` it
+  is injective.
 * `SymplecticGeometry.IsWeinsteinStructure.flow_apply_of_mem_criticalPoints`: the critical points of
   `f` are rest points of the flow.
 * `SymplecticGeometry.IsWeinsteinStructure.mem_stableSet_self`: a critical point of `f` lies in
@@ -290,6 +291,12 @@ carries `X y` to `X` at the image of `y`. -/
 theorem mfderiv_flow_apply_self (t : ℝ) (y : M) :
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (hW.flow t) y (X y) = X (hW.flow t y) :=
   mfderiv_globalFlow_apply_self _ hW.isCompleteVectorField t y
+
+/-- The differential of each time-`t` map of the flow is injective. -/
+theorem injective_mfderiv_flow (t : ℝ) (x : M) :
+    Injective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (hW.flow t) x) := by
+  rw [← hW.flowOf_eq_flow]
+  exact injective_mfderiv_flowOf (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField t x
 
 /-- The critical points of `f` are rest points of the flow, since the gradient-like field `X`
 vanishes there. -/
@@ -698,6 +705,18 @@ namespace LocalStableDisc
 
 variable {hW} {p : M} {A : E →L[ℝ] E} (D : hW.LocalStableDisc p A)
 
+/-- A local stable disc covers the stable set near its centre: there is an open set `O`
+containing `p` whose points in the stable set of `p` all lie in the image under `ι` of the ball
+of radius `ρ`. -/
+theorem exists_isOpen_stableSet_inter_subset_image_ball :
+    ∃ O, IsOpen O ∧ p ∈ O ∧ hW.flow.stableSet p ∩ O ⊆ D.ι '' ball 0 D.ρ := by
+  obtain ⟨U, hU, ε, hε, hcov⟩ := D.exists_stableSet_inter_subset_image_ball
+  refine ⟨interior U ∩ {x | f p - ε < f x}, isOpen_interior.inter
+    (isOpen_lt continuous_const hW.isGeneralizedMorse.contMDiff.continuous),
+    ⟨mem_interior_iff_mem_nhds.2 hU, by simpa using hε⟩, ?_⟩
+  rintro x ⟨hx, hxU, hxf⟩
+  exact hcov ⟨⟨hx, interior_subset hxU⟩, hxf⟩
+
 /-- The corestriction `Q : E →L[ℝ] S` of the projection `P` of a local stable disc to its range,
 the stable subspace `S` of `A`. -/
 noncomputable def Q : E →L[ℝ] A.stableSubspace :=
@@ -1092,17 +1111,11 @@ theorem mem_range_mfderiv_of_image_subset_stableSet {p : M}
     (hW.isGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex hp
       (hW.mdifferentiableAt_field p) rfl).trans hk.symm
   obtain ⟨D⟩ := hW.exists_localStableDisc hp hA
-  obtain ⟨U, hU, ε, hε, hcov⟩ := D.exists_stableSet_inter_subset_image_ball
-  -- An open set `O` around `p` whose points in the stable set lie on the disc.
-  set O := interior U ∩ {x | f p - ε < f x}
-  have hO : IsOpen O :=
-    isOpen_interior.inter (isOpen_lt continuous_const hW.isGeneralizedMorse.contMDiff.continuous)
-  have hOι (x : M) (hx : x ∈ hW.flow.stableSet p) (hxO : x ∈ O) : x ∈ D.ι '' ball 0 D.ρ :=
-    hcov ⟨⟨hx, interior_subset hxO.1⟩, hxO.2⟩
-  -- The orbit of `γ y` enters `O` at some time `T`.
+  -- An open set `O` around `p` whose points in the stable set lie on the disc, which the orbit
+  -- of `γ y` enters at some time `T`.
+  obtain ⟨O, hO, hpO, hOι⟩ := D.exists_isOpen_stableSet_inter_subset_image_ball
   have hy : γ y ∈ hW.flow.stableSet p := hs ⟨y, mem_of_mem_nhds hV, rfl⟩
-  obtain ⟨T, hT⟩ := ((Flow.mem_stableSet.1 hy).eventually
-    (hO.mem_nhds ⟨mem_interior_iff_mem_nhds.2 hU, by simpa using hε⟩)).exists
+  obtain ⟨T, hT⟩ := ((Flow.mem_stableSet.1 hy).eventually (hO.mem_nhds hpO)).exists
   set ψ := hW.flow T
   have hψ : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ, E) ψ :=
     (hW.contMDiff_flow_apply T).mdifferentiable (by simp)
@@ -1110,7 +1123,7 @@ theorem mem_range_mfderiv_of_image_subset_stableSet {p : M}
   have h1 : ∀ᶠ z in 𝓝 y, (ψ ∘ γ) z ∈ D.ι '' ball 0 D.ρ := by
     filter_upwards [hV, (hψ.continuous.continuousAt.comp hγ.continuousAt).preimage_mem_nhds
       (hO.mem_nhds hT)] with z hzV hz
-    exact hOι _ ((Flow.apply_mem_stableSet_iff _ _).2 (hs ⟨z, hzV, rfl⟩)) hz
+    exact hOι ⟨(Flow.apply_mem_stableSet_iff _ _).2 (hs ⟨z, hzV, rfl⟩), hz⟩
   have hdh := D.mfderiv_apply_eq_mfderiv_ι_apply ((hψ _).comp y hγ) h1
   -- Near `0`, the orbit `c` of `ψ (γ y)` goes through the disc.
   set c : ℝ → M := fun t ↦ hW.flow t (ψ (γ y))
@@ -1121,14 +1134,11 @@ theorem mem_range_mfderiv_of_image_subset_stableSet {p : M}
   have h2 : ∀ᶠ t in 𝓝 (0 : ℝ), c t ∈ D.ι '' ball 0 D.ρ := by
     have hO0 : O ∈ 𝓝 (c 0) := by rw [hc0]; exact hO.mem_nhds hT
     filter_upwards [hcX.continuousAt.preimage_mem_nhds hO0] with t ht
-    exact hOι _ ((Flow.apply_mem_stableSet_iff _ _).2
-      ((Flow.apply_mem_stableSet_iff _ _).2 hy)) ht
+    exact hOι ⟨(Flow.apply_mem_stableSet_iff _ _).2 ((Flow.apply_mem_stableSet_iff _ _).2 hy), ht⟩
   have hdc := D.mfderiv_apply_eq_mfderiv_ι_apply hcX.mdifferentiableAt h2
   rw [hc0] at hdc
   -- The differential of `π ∘ ψ ∘ γ` at `y` is injective, hence bijective by the dimensions.
-  have hψinj : Injective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ψ (γ y)) := by
-    have h := ((hW.flowDiffeomorph T).isInvertible_mfderiv (by simp) (x := γ y)).injective
-    rwa [show ⇑(hW.flowDiffeomorph T) = ψ from funext (hW.flowDiffeomorph_apply T)] at h
+  have hψinj : Injective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ψ (γ y)) := hW.injective_mfderiv_flow T (γ y)
   have hcomp (v : TangentSpace I' y) : mfderiv I' 𝓘(ℝ, E) (ψ ∘ γ) y v =
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ψ (γ y) (mfderiv I' 𝓘(ℝ, E) γ y v) :=
     mfderiv_comp_apply y (hψ _) hγ v
@@ -1155,10 +1165,8 @@ theorem mem_range_mfderiv_of_image_subset_stableSet {p : M}
   refine ⟨v, hψinj ?_⟩
   rw [hW.mfderiv_flow_apply_self, ← hcomp, hdh v]
   have hX1 : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) c 0 (1 : ℝ) = X (ψ (γ y)) := by
-    rw [hcX.mfderiv]
-    -- The tangent space `TangentSpace 𝓘(ℝ, ℝ) 0` is `ℝ`, on which `smulRight_apply` is stated.
-    exact (by simp : ((1 : ℝ →L[ℝ] ℝ).smulRight (X (c 0))) (1 : ℝ) = X (c 0)).trans
-      (by rw [hc0])
+    rw [← Manifold.curveVelocity_apply, ← hc0]
+    exact (Manifold.isMIntegralCurve_iff_curveVelocity_eq.1 (hW.isMIntegralCurve_flow _) 0).2
   have hv' : L v = mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, A.stableSubspace) (D.π ∘ c) 0 (1 : ℝ) := by
     rwa [ContinuousLinearMap.coe_coe] at hv
   rw [hv']
