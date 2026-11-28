@@ -22,7 +22,7 @@ import TauCeti.Topology.Algebra.ConstMulAction
 /-!
 # Smoothness of the equivariant average of a map
 
-Let a compact Lie group `G` act smoothly on a manifold `M` without boundary, let `σ` be a
+Let a compact Lie group `G` act smoothly on a manifold `M`, let `σ` be a
 continuous representation of `G` on a real normed space `F`, `μ` a finite measure on `G`, and
 `φ : M → F` a `C^n` map on an open set `U`. The *equivariant average* of `φ` is
 `A y = ∫ k, σ k (φ (k⁻¹ • y)) ∂μ`. For a left-invariant `μ` it intertwines the action on `M`
@@ -47,6 +47,9 @@ Tau Ceti's private lemma `contDiffOn_and_hasFDerivAt_chart_average` (in
 `TauCeti.exists_equivariant_contMDiff_chart_of_compactSpace`), which treats only `φ = χ - χ x`
 for a chart `χ` at a fixed point `x`, with `U` the source of `χ` and `μ` the Haar probability
 measure, to a general `φ`, open set `U` and finite measure `μ`.
+
+The smoothness result allows `M` and `G` to have boundary; the two derivative results ask for
+models without boundary for both.
 
 ## Main results
 
@@ -163,7 +166,7 @@ private theorem integral_apply_inv_smul_eventuallyEq_extChartAt (y₀ : M) :
 include IG in
 omit [I.Boundaryless] in
 /-- **Smoothness of the equivariant average.** Let a compact Lie group `G` act smoothly on a
-manifold `M` without boundary, `σ` be a continuous representation of `G` on `F`, `μ` a finite
+manifold `M`, `σ` be a continuous representation of `G` on `F`, `μ` a finite
 measure on `G`, and `φ : M → F` be `C^n` on an open set `U`. Then
 `y ↦ ∫ k, σ k (φ (k⁻¹ • y)) ∂μ` is `C^n` on the set of points whose orbit lies in `U`. -/
 theorem ContMDiffOn.integral_apply_inv_smul (hσ : Continuous σ) (hU : IsOpen U)

@@ -36,7 +36,7 @@ the proof of the Duistermaat–Heckman formula.
 
 ## Around a compact set, for a compact Lie group
 
-Let a compact Lie group `G` act smoothly on a boundaryless Hausdorff manifold `M` with a
+Let a compact Lie group `G` act smoothly on a Hausdorff manifold `M` with a
 finite-dimensional model. Let `K` be a compact set and `U` an open set that contains `g • x` for
 every `g : G` and `x ∈ K`. Then there is a smooth `G`-invariant cut-off with values in `[0, 1]`,
 equal to `1` on a `G`-invariant open neighbourhood of `K` and with compact topological support
@@ -118,7 +118,7 @@ open scoped Pointwise
 namespace IsCompact
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
   {H' : Type*} [TopologicalSpace H'] (J : ModelWithCorners ℝ E' H')
@@ -126,7 +126,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ChartedSpace H' G] [IsManifold J ∞ G] [MulAction G M] [ContMDiffSMul J I ∞ G M]
 
 include J in
-omit [I.Boundaryless] in
 /-- **A smooth invariant cutoff around a compact set.** For a compact Lie group `G` acting
 smoothly, let `K` be a compact set and `U` an open set with `g • x ∈ U` for every `g : G` and
 `x ∈ K`. Then there is a smooth `G`-invariant function `ρ` with values in `[0, 1]` that is `1`

@@ -529,8 +529,8 @@ theorem norm_iteratedFDeriv_chartPushforward_rescaledChart_le (r : ℕ) {z : Std
   have h := J.norm_iteratedFDeriv_chartPushforward_transAffine_le (D.chart x) 0
     (ContinuousLinearEquiv.smulLeft c) r (D.ball_subset_rescaledChart_target c x hz)
   rw [← rescaledChart_def, ContinuousLinearEquiv.smulLeft_symm, ContinuousLinearEquiv.coe_smulLeft,
-    ContinuousLinearEquiv.coe_smulLeft, ContinuousLinearEquiv.smulLeft_apply_apply, add_zero,
-    Units.smul_def, Units.smul_def, Units.smul_def, Units.val_inv_eq_inv_val] at h
+    ContinuousLinearEquiv.coe_smulLeft, ContinuousLinearEquiv.smulLeft_apply_apply, add_zero] at h
+  simp only [Units.smul_def, Units.val_inv_eq_inv_val] at h
   calc _ ≤ _ := h
     _ ≤ |(c : ℝ)| * |(c : ℝ)|⁻¹ ^ (r + 1) * D.bound r := by
         gcongr
