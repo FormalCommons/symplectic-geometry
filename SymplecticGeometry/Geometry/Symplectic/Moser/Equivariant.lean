@@ -163,14 +163,15 @@ theorem exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along
     exact hft (mem_range_self q'))
   have hincl (g : G) (x : U) (hx : g • (x : M) ∈ U) :
       Opens.inclusion hUN ⟨g • (x : M), hx⟩ = g • Opens.inclusion hUN x :=
-    Subtype.ext (by rw [hcN₀])
+    Subtype.ext (by simp [hcN₀])
   -- `Ψ = Ψ₀ ∘ Φ` on `U`.
   refine ⟨U, ((Ψ₀ ∘ Subtype.val) ∘ Φ) ∘ Opens.inclusion hUN,
     (hΨ₀N.comp Φ.contMDiff).comp (contMDiff_inclusion hUN), hfU,
     fun g x hx ↦ Opens.smul_mem_invariantCore hx g, fun g x hx ↦ ?_, fun q h ↦ ?_,
     fun x ↦ ?_, ?_⟩
   · simp only [Function.comp_apply, hincl g x hx, hΦG, hcN₀, hΨ₀G]
-  · have hx : Opens.inclusion hUN ⟨f q, h⟩ = f' q := by rw [hf']
+  · have hx : Opens.inclusion hUN ⟨f q, h⟩ = f' q :=
+      Subtype.ext (by simp [f', f.val_codRestrict_apply])
     rw [Function.comp_apply, Function.comp_apply, Function.comp_apply, hx, hΦf, hf']
   · exact IsLocalDiffeomorphAt.comp (hf := isLocalDiffeomorph_inclusion hUN x)
       (hg := IsLocalDiffeomorphAt.comp (hf := Φ.isLocalDiffeomorph _)
@@ -184,6 +185,7 @@ theorem exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along
       obtain ⟨_, hxt⟩ := Opens.mem_imageVal.1 (hUT x.property)
       rw [SmoothForm.coe_mpullback (Opens.inclusion hUN),
         SmoothForm.coe_mpullback (Opens.inclusion hUN)]
+      -- `Opens.inclusion hUN x` is the point `x` of `N₀`, at which `t` gives the equality.
       exact (mpullback_inclusion_apply hUN _ x).trans
         ((htσ hxt).trans (mpullback_inclusion_apply hUN _ x).symm)
     rwa [SmoothForm.mpullback_inclusion_mpullback_subtypeVal, SmoothForm.mpullback_mpullback,
