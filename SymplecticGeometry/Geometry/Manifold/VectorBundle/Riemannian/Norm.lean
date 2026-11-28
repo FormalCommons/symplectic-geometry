@@ -21,6 +21,9 @@ For a `C^n` Riemannian metric on a vector bundle `E`, Mathlib's `ContMDiffWithin
 says that the inner product of two `C^n` maps into the total space over a common base map is
 `C^n`. This file deduces that the norm `‖v m‖` of such a map is `C^n` where `v` does not vanish
 (`ContMDiffWithinAt.norm_bundle` and its variants), as the square root of `⟪v m, v m⟫`.
+In the same way, for a `C^1` metric, the norm of a map differentiable at a point where it does
+not vanish is differentiable there (`MDifferentiableWithinAt.norm_bundle`,
+`MDifferentiableAt.norm_bundle`), by Mathlib's `MDifferentiableWithinAt.inner_bundle`.
 Dividing such a map by its norm, where it does not vanish, gives a `C^n` map
 (`ContMDiffWithinAt.inv_norm_smul_bundle` and its variants), by Tau Ceti's
 `ContMDiffWithinAt.smul_totalSpace`.
@@ -112,6 +115,31 @@ theorem ContMDiff.inv_norm_smul_bundle
     (h : ∀ x, v x ≠ 0) :
     ContMDiff IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ ((‖v m‖⁻¹ • v m : E (b m)) : TotalSpace F E)) :=
   fun x ↦ (hv x).inv_norm_smul_bundle (h x)
+
+section MDifferentiable
+
+variable [IsContMDiffRiemannianBundle IB 1 F E]
+
+/-- The norm of a map into a Riemannian bundle that is differentiable within a set at a point
+where it does not vanish is differentiable within that set there. -/
+theorem MDifferentiableWithinAt.norm_bundle
+    (hv : MDifferentiableWithinAt IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F E)) s x)
+    (hx : v x ≠ 0) :
+    MDifferentiableWithinAt IM 𝓘(ℝ) (fun m ↦ ‖v m‖) s x :=
+  ((differentiableAt_id.sqrt (inner_self_ne_zero.2 hx)).mdifferentiableAt
+    |>.comp_mdifferentiableWithinAt x (hv.inner_bundle hv)).congr
+    (fun _ _ ↦ norm_eq_sqrt_real_inner _) (norm_eq_sqrt_real_inner _)
+
+/-- The norm of a map into a Riemannian bundle that is differentiable at a point where it does
+not vanish is differentiable there. -/
+theorem MDifferentiableAt.norm_bundle
+    (hv : MDifferentiableAt IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F E)) x)
+    (hx : v x ≠ 0) :
+    MDifferentiableAt IM 𝓘(ℝ) (fun m ↦ ‖v m‖) x := by
+  rw [← mdifferentiableWithinAt_univ] at hv ⊢
+  exact hv.norm_bundle hx
+
+end MDifferentiable
 
 namespace Bundle
 
