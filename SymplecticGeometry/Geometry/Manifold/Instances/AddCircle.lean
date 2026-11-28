@@ -7,8 +7,8 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Analysis.Complex.Circle.Basic
+import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Cover
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -121,27 +121,16 @@ theorem isLocalDiffeomorphAt_ofReal_mul_toCircle {θ : AddCircle p} {r : ℝ} (h
   let L : (ℝ × ℝ) ≃L[ℝ] ℝ × ℝ := (ContinuousLinearEquiv.prodComm ℝ ℝ ℝ).trans
     ((ContinuousLinearEquiv.refl ℝ ℝ).prodCongr (ContinuousLinearEquiv.unitsEquivAut ℝ
       (Units.mk0 (2 * π / p) (by have := hp.out; positivity))))
-  let Φ : (ℝ × ℝ) ≃ₘ^ω⟮𝓘(ℝ, ℝ × ℝ), 𝓘(ℝ, ℝ × ℝ)⟯ ℝ × ℝ :=
-    { toEquiv := L.toEquiv
-      contMDiff_toFun := L.contDiff.contMDiff
-      contMDiff_invFun := L.symm.contDiff.contMDiff }
   have hpolar : IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ω
-      (Complex.polarCoord.symm ∘ Φ) (u, r) :=
-    (Φ.isLocalDiffeomorphAt_comp_diffeomorph_iff le_rfl).2
-      (TauCeti.isLocalDiffeomorphAt_complexPolarCoord_symm _ hr le_top)
-  have hlift : Complex.polarCoord.symm ∘ Φ =
+      (Complex.polarCoord.symm ∘ L.toContDiffDiffeomorph ω) (u, r) :=
+    ((L.toContDiffDiffeomorph ω).isLocalDiffeomorphAt_comp_diffeomorph_iff le_rfl).2
+      (TauCeti.isLocalDiffeomorphAt_complexPolarCoord_symm _ (by simpa [L] using hr) le_top)
+  have hlift : Complex.polarCoord.symm ∘ L.toContDiffDiffeomorph ω =
       (fun q : AddCircle p × ℝ ↦ (q.2 : ℂ) * (toCircle q.1 : ℂ)) ∘
         Prod.map ((↑) : ℝ → AddCircle p) (id : ℝ → ℝ) := by
     rw [ofReal_mul_toCircle_comp_prodMap_coe_id]
     ext1 q
-    -- `Φ` is built from `L` above, so its underlying map is `L` by definition.
-    have hΦ : (Φ : ℝ × ℝ → ℝ × ℝ) = L := rfl
-    simp only [comp_apply, hΦ]
-    simp only [L, ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.prodComm_apply,
-      ContinuousLinearEquiv.prodCongr_apply, ContinuousLinearEquiv.unitsEquivAut_apply,
-      ContinuousLinearEquiv.coe_refl', id, Units.val_mk0, Prod.fst_swap, Prod.snd_swap,
-      Complex.polarCoord_symm_apply, Circle.coe_exp, exp_mul_I]
-    push_cast
+    simp [L, Complex.polarCoord_symm_apply, Circle.coe_exp, exp_mul_I]
     ring_nf
   rw [hlift] at hpolar
   exact hpolar.of_comp_right (isLocalDiffeomorph_prodMap_coe_id p ω (u, r))
