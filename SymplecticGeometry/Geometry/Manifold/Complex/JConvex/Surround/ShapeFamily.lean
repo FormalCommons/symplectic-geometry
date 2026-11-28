@@ -56,7 +56,8 @@ tends to `+∞` at `δ` (`SymplecticGeometry.tendsto_deriv_struweShape`).
 
 * `SymplecticGeometry.exists_convexShapeFamily_struweShape_sqrt`: the previous construction on
   the square-root family with `a = 64` and `γ' = min γ (1 / 16)`, for `K = exp (4 / d²)` and the
-  base point `ℓ₀ = C δ`, with what the bridge family of `Surround/BridgeLeaf/Family.lean` and
+  base point `ℓ₀ = C δ`, for every `C` above a constant that depends only on `γ`, with what
+  the bridge family of `Surround/BridgeLeaf/Family.lean` and
   the leaves `ℓ ≥ 2 ℓ₀` of Proposition 4.27 use: every leaf is a constant plus `struweShape δ 4 0`
   up to `9 δ / 2` (`SymplecticGeometry.struweShape_eq_struweShape_apply_mul`), each leaf
   `ℓ ≥ ℓ₀` lies above `ℓ` and is standard from `ℓ γ'` on, the slopes of the leaves
@@ -342,7 +343,8 @@ theorem exists_convexShapeFamily_struweShape {d K β : ℝ} (hd : 0 < d)
       fun x hx ↦ hFS ℓ hx.2.le
 
 /-- **The leaves `ℓ ≥ ℓ₀` of the surrounding family** (Cieliebak–Eliashberg, Proposition 4.27).
-For `0 < γ` there is `C ≥ 24` such that for every `δ > 0` with `2 C δ ≤ 1`, writing
+For `0 < γ` there is `C₀ ≥ 24` such that for every `C ≥ C₀` and every `δ > 0` with
+`2 C δ ≤ 1`, writing
 `ℓ₀ = C δ` and `γ' = min γ (1 / 16)`, there are a family `F` and a bound `M ≥ 8` with:
 * `(ℓ, r) ↦ F ℓ r` smooth at every point of `[ℓ₀, ∞) × (δ, ∞)`, so each `F ℓ`, `ℓ ≥ ℓ₀`,
   smooth on `(δ, ∞)`;
@@ -359,7 +361,8 @@ The family is that of `exists_convexShapeFamily_struweShape` on the square-root 
 `exists_convexShapeFamily_sqrt` with `a = 64` and `γ'`, for `K = exp (4 / d²)` and the base
 point `ℓ₀`. -/
 theorem exists_convexShapeFamily_struweShape_sqrt {γ : ℝ} (hγ : 0 < γ) :
-    ∃ C, 24 ≤ C ∧ ∀ δ, 0 < δ → 2 * C * δ ≤ 1 → ∃ F : ℝ → ℝ → ℝ, ∃ M, 8 ≤ M ∧
+    ∃ C₀, 24 ≤ C₀ ∧ ∀ C, C₀ ≤ C → ∀ δ, 0 < δ → 2 * C * δ ≤ 1 →
+      ∃ F : ℝ → ℝ → ℝ, ∃ M, 8 ≤ M ∧
       (∀ q ∈ Ici (C * δ) ×ˢ Ioi δ, ContDiffAt ℝ ∞ (Function.uncurry F) q) ∧
       (∀ ℓ, C * δ ≤ ℓ → ContDiffOn ℝ ∞ (F ℓ) (Ioi δ)) ∧
       (∀ ℓ, C * δ ≤ ℓ → ∀ r, δ < r → IsConvexShapeAt (F ℓ) r) ∧
@@ -387,15 +390,16 @@ theorem exists_convexShapeFamily_struweShape_sqrt {γ : ℝ} (hγ : 0 < γ) :
     calc (9 : ℝ) ≤ exp 2 * exp 2 := by nlinarith
       _ = exp 4 := by rw [← exp_add]; norm_num
       _ ≤ K := exp_le_exp.2 h4
-  obtain ⟨C₀, hC₀, hF⟩ := exists_convexShapeFamily_struweShape hd₀ le_rfl (by linarith) hβ₀
+  obtain ⟨C₁, -, hF⟩ := exists_convexShapeFamily_struweShape hd₀ le_rfl (by linarith) hβ₀
     hφs hφc hφm hφL
-  set C := max C₀ (max 24 (3 * K / (2 * γ')))
-  have hC₀C : C₀ ≤ C := le_max_left _ _
-  have hC24 : 24 ≤ C := (le_max_left _ _).trans (le_max_right _ _)
-  have hCK : 3 * K / (2 * γ') ≤ C := (le_max_right _ _).trans (le_max_right _ _)
-  refine ⟨C, hC24, fun δ hδ hCδ ↦ ?_⟩
+  -- Only lower bounds on `C` are used below, so every `C` above this maximum works.
+  refine ⟨max C₁ (max 24 (3 * K / (2 * γ'))), (le_max_left _ _).trans (le_max_right _ _),
+    fun C hC δ hδ hCδ ↦ ?_⟩
+  have hC₁C : C₁ ≤ C := (le_max_left _ _).trans hC
+  have hC24 : 24 ≤ C := ((le_max_left _ _).trans (le_max_right _ _)).trans hC
+  have hCK : 3 * K / (2 * γ') ≤ C := ((le_max_right _ _).trans (le_max_right _ _)).trans hC
   set ℓ₀ := C * δ with hℓ₀
-  have hℓ₀pos : 0 < ℓ₀ := by positivity
+  have hℓ₀pos : 0 < ℓ₀ := by rw [hℓ₀]; nlinarith
   -- The far part of every leaf `ℓ ≥ ℓ₀` starts before `ℓ γ'`.
   have hKℓ : 3 * K * δ / 2 ≤ ℓ₀ * γ' := by
     have := mul_le_mul_of_nonneg_right hCK (by positivity : 0 ≤ δ * γ')
@@ -403,7 +407,7 @@ theorem exists_convexShapeFamily_struweShape_sqrt {γ : ℝ} (hγ : 0 < γ) :
     rw [hℓ₀]
     nlinarith
   obtain ⟨F, hFs, hFc, hFm, hFS, hFt, -, hFφ⟩ :=
-    hF δ hδ ℓ₀ (mul_le_mul_of_nonneg_right hC₀C hδ.le)
+    hF δ hδ ℓ₀ (mul_le_mul_of_nonneg_right hC₁C hδ.le)
   have hS₀ : d * δ ≤ struweShape δ K (d * K * δ) δ := by
     have := sub_le_struweShape hd₀ hδ le_rfl (d * K * δ)
     linarith
