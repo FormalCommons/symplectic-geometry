@@ -7,10 +7,16 @@ module
 
 public import SymplecticGeometry.Geometry.Lie.Exponential.Circle
 public import TauCeti.Geometry.Manifold.DeRham.Circle
+public import TauCeti.AlgebraicTopology.Cohomology.AddCircle
+public import TauCeti.Geometry.Manifold.DeRham.LogDeriv
 import SymplecticGeometry.Analysis.Complex.RadialProjection
+import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.TensorUnit
+import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
+import TauCeti.Geometry.Manifold.DeRham.AddCircle
+import TauCeti.Geometry.Manifold.DeRham.PrescribedPeriods
 
 /-!
-# The angular forms of the circle and of the plane
+# The angular forms of the circle and of the plane, and the integral angular class
 
 The angular form `dθ` on the unit circle (`TauCeti.circleAngularForm`), the restriction of
 `x dy - y dx`, is invariant under the rotations of the circle (Tau Ceti's
@@ -22,7 +28,35 @@ The plane form also transforms simply under the maps that read the angle off a p
 plane: at a point of the unit circle its pull-back along `z ↦ z ^ k` is `k (x dy - y dx)`, and
 away from `0` its pull-back along the radial projection `z ↦ z / ‖z‖` is the angular form
 `‖z‖⁻² (x dy - y dx)` of the punctured plane. Read in `ℂ`, a map `u` into the circle has
-derivative `du = u · i u^* dθ`.
+derivative `du = u · i u^* dθ`; for a smooth `u`, the pull-back `u^* dθ` is Tau Ceti's real
+logarithmic derivative `circleLogDeriv u`.
+
+## The integral angular class
+
+The integral angular class `θ ∈ H¹(S¹; ℤ)` of `Circle` (`Circle.angularClass`) is Tau Ceti's
+angular class `AddCircle.angularClass 1` of `ℝ / ℤ`, carried to `Circle` along the
+diffeomorphism `[t] ↦ exp (2π i t)`. It is the integral class of `dθ / 2π`: the periods of `dθ`
+are `2π` times the values of `θ`. This follows from Tau Ceti's statement for the time form `dt`
+of `ℝ / ℤ`, `AddCircle.homologyPeriodHom_timeForm_eq_singularKronecker_angularClass_mul`, since
+`dt` corresponds to `dθ / 2π` (`AddCircle.mpullback_homeomorphCircle_symm_timeForm`), the pairing
+is natural (`TopCat.singularKronecker_naturality`) and so are periods of forms
+(`TauCeti.homologyPeriodHom_singularHomologyMap`).
+
+For a smooth map `u : M → Circle`, the pulled-back class `u^* θ ∈ H¹(M; ℤ)` then evaluates each
+class of `H₁(M; ℤ)` to the period of `u` on it, the integer `(2πi)⁻¹ ∫_c dlog u` of
+`TauCeti.circlePeriodHom`: the periods of `u^* dθ = circleLogDeriv u` are `2π` times those of `u`
+(`ContMDiffMap.homologyPeriodHom_circleLogDeriv`). With Tau Ceti's
+`TauCeti.circlePeriodHom_surjective`, every integral class of degree one on a path-connected
+σ-compact manifold is `u^* θ` for some smooth `u`. The argument follows Tau Ceti's
+`TauCeti.SmoothMappingTorus.singularCohomologyMap_proj_angularClass`, which identifies a
+pulled-back angular class with the integral class of a form in the same way.
+
+The homology `((singularChains ℤ).obj (.of M)).homology 1` on which `TauCeti.circlePeriodHom` and
+`TauCeti.homologyPeriodHom` are defined is the singular homology `H₁(M; 𝟙_ (ModuleCat ℤ))` that
+the Kronecker pairing uses (`TauCeti.singularHomologyFunctor_obj_tensorUnit_obj`), and the maps
+induced by continuous maps agree
+(`ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_tensorUnit_map`); so classes of the
+one are paired directly with classes of the other.
 
 ## Main results
 
@@ -38,11 +72,21 @@ derivative `du = u · i u^* dθ`.
   and `du = u · i u^* dθ` for a map `u` into the circle.
 * `TauCeti.mpullback_circleExp_comp_circleAngularForm_apply`: `y ↦ exp (f y i)` pulls `dθ` back
   to `df`.
+* `ContMDiffMap.mpullback_circleAngularForm`: `u^* dθ` is the real logarithmic derivative of a
+  smooth `u : M → Circle`.
+* `Circle.angularClass`: the integral angular class `θ ∈ H¹(S¹; ℤ)`.
+* `Circle.homologyPeriodHom_circleAngularForm_eq_singularKronecker_angularClass_mul`: the periods
+  of `dθ` are `2π` times the values of `θ`.
+* `ContMDiffMap.singularKronecker_singularCohomologyMap_angularClass`: `⟨u^* θ, c⟩` is the period
+  of `u` on `c`.
+* `ContMDiffMap.exists_singularCohomologyMap_angularClass_eq`: every class of `H¹(M; ℤ)` is `u^* θ`
+  for a smooth `u : M → Circle`.
 
 ## References
 
 * John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Chapter 11 (the angle form on the
   circle).
+* [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982]
 -/
 
 public section
@@ -207,6 +251,132 @@ theorem mpullback_circleExp_comp_circleAngularForm_apply {f : M → ℝ} {x : M}
 end CircleValued
 
 end TauCeti
+
+open CategoryTheory MonoidalCategory TauCeti
+open scoped Real
+
+/-! ### The pulled-back angular form -/
+
+namespace ContMDiffMap
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- **The pulled-back angular form is the real logarithmic derivative.** For a smooth map
+`u : M → Circle`, the pull-back `u^* dθ` of the angular form of the circle is
+`circleLogDeriv u = Im (dlog u)`. -/
+theorem mpullback_circleAngularForm [IsManifold I 2 M] (u : C^∞⟮I, M; 𝓡 1, Circle⟯) :
+    mpullback I (𝓡 1) u circleAngularForm = (u.circleLogDeriv : RoughForm I M ℝ 1) := by
+  funext x
+  refine ContinuousAlternatingMap.ext fun v ↦ ?_
+  rw [mpullback_circleAngularForm_apply_eq_im_mlogDeriv
+    ((u.contMDiff x).mdifferentiableAt (by simp)), u.circleLogDeriv_apply]
+
+end ContMDiffMap
+
+/-! ### The integral angular class of the circle -/
+
+-- Integral singular cohomology is stated with the linear structure of `ModuleCat ℤ` as a category
+-- of modules over a commutative ring; instance search would otherwise find the `ℤ`-linear
+-- structure `Linear.preadditiveIntLinear` of a preadditive category instead.
+attribute [local instance 1100] ModuleCat.instLinear
+
+namespace Circle
+
+/-- **The integral angular class of the unit circle**, `θ ∈ H¹(S¹; ℤ)`: the angular class
+`AddCircle.angularClass 1` of `ℝ / ℤ`, pulled back to `Circle` along the inverse of the
+diffeomorphism `[t] ↦ exp (2π i t)`. It is the integral class of `dθ / 2π`
+(`Circle.homologyPeriodHom_circleAngularForm_eq_singularKronecker_angularClass_mul`). -/
+def angularClass : (TopCat.of Circle).singularCohomology (𝟙_ (ModuleCat.{0} ℤ)) ℤ
+    (𝟙_ (ModuleCat.{0} ℤ)) 1 :=
+  TopCat.singularCohomologyMap
+    (TopCat.ofHom ⟨(AddCircle.diffeomorphCircle 1 ∞).symm,
+      (AddCircle.diffeomorphCircle 1 ∞).symm.continuous⟩) 1 (AddCircle.angularClass 1)
+
+theorem angularClass_def :
+    angularClass = TopCat.singularCohomologyMap
+      (TopCat.ofHom ⟨(AddCircle.diffeomorphCircle 1 ∞).symm,
+        (AddCircle.diffeomorphCircle 1 ∞).symm.continuous⟩) 1 (AddCircle.angularClass 1) :=
+  (rfl)
+
+/-- **The angular class is the class of `dθ / 2π`.** The angular form `dθ` of the circle
+integrates to `2π` times the value of the angular class `θ ∈ H¹(S¹; ℤ)` over every class of
+`H₁(S¹; ℤ)`. -/
+theorem homologyPeriodHom_circleAngularForm_eq_singularKronecker_angularClass_mul
+    (c : ((singularChains ℤ).obj (TopCat.of Circle)).homology 1) :
+    homologyPeriodHom (I := 𝓡 1) circleAngularForm c =
+      ((TopCat.of Circle).singularKronecker ℤ 1 angularClass c : ℤ) * (2 * π) := by
+  set e := (AddCircle.diffeomorphCircle 1 ∞).symm with he_def
+  have he : ContMDiff (𝓡 1) 𝓘(ℝ) 2 e := e.contMDiff.of_le (by simp)
+  have hθ : IsSmoothForm 𝓘(ℝ) 1 (AddCircle.timeForm 1).val :=
+    (AddCircle.timeForm 1).isSmoothForm.of_le (by simp)
+  have hdθ := (SmoothForm.isClosed_def _).1 (AddCircle.isClosed_timeForm 1)
+  have hform : mpullback (𝓡 1) 𝓘(ℝ) e (AddCircle.timeForm 1).val =
+      ((1 : ℝ) / (2 * π)) • circleAngularForm := by
+    rw [he_def, AddCircle.coe_diffeomorphCircle_symm,
+      AddCircle.mpullback_homeomorphCircle_symm_timeForm]
+  have h := AddCircle.homologyPeriodHom_timeForm_eq_singularKronecker_angularClass_mul
+    (ContinuousMap.singularHomologyMap ℤ 1 ⟨e, he.continuous⟩ c)
+  rw [mul_one, homologyPeriodHom_singularHomologyMap he hθ hdθ, hform, homologyPeriodHom_smul,
+    AddMonoidHom.smul_apply,
+    ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_tensorUnit_map] at h
+  rw [angularClass_def, TopCat.singularKronecker_naturality]
+  simp only [ModuleCat.hom_comp]
+  refine (div_eq_iff Real.two_pi_pos.ne').1 ?_
+  rw [← one_div_mul_eq_div, ← smul_eq_mul]
+  exact h
+
+end Circle
+
+namespace ContMDiffMap
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  [FiniteDimensional ℝ E] [T2Space M] [IsManifold I ∞ M]
+
+/-- **The pulled-back angular class is the period homomorphism.** For a smooth map
+`u : M → Circle`, the class `u^* θ ∈ H¹(M; ℤ)` pulled back from the integral angular class of the
+circle evaluates each class `c ∈ H₁(M; ℤ)` to the period `(2πi)⁻¹ ∫_c dlog u` of `u` on `c`. -/
+theorem singularKronecker_singularCohomologyMap_angularClass (u : C^∞⟮I, M; 𝓡 1, Circle⟯)
+    (c : ((singularChains ℤ).obj (.of M)).homology 1) :
+    (TopCat.of M).singularKronecker ℤ 1
+        (TopCat.singularCohomologyMap (TopCat.ofHom ⟨u, u.contMDiff.continuous⟩) 1
+          Circle.angularClass) c =
+      Multiplicative.toAdd (circlePeriodHom I M u) c := by
+  have hu : ContMDiff I (𝓡 1) 2 u := u.contMDiff.of_le (by simp)
+  have hclosed : mextDeriv circleAngularForm = 0 := by
+    simpa only [coe_circleAngularClosedForm] using
+      (mem_closedForms (𝓡 1) _).mp circleAngularClosedForm.property
+  have h := Circle.homologyPeriodHom_circleAngularForm_eq_singularKronecker_angularClass_mul
+    (ContinuousMap.singularHomologyMap ℤ 1 ⟨u, hu.continuous⟩ c)
+  rw [homologyPeriodHom_singularHomologyMap hu (isSmoothForm_circleAngularForm.of_le (by simp))
+    hclosed, mpullback_circleAngularForm, homologyPeriodHom_circleLogDeriv,
+    ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_tensorUnit_map] at h
+  refine Int.cast_injective (α := ℝ) ?_
+  rw [TopCat.singularKronecker_naturality]
+  simp only [ModuleCat.hom_comp]
+  exact (mul_left_injective₀ Real.two_pi_pos.ne' h).symm
+
+/-- **Every integral class of degree one is a pulled-back angular class.** On a path-connected
+σ-compact manifold `M`, every class `a ∈ H¹(M; ℤ)` is the pull-back `u^* θ` of the integral
+angular class of the circle along a smooth map `u : M → Circle`. -/
+theorem exists_singularCohomologyMap_angularClass_eq [SigmaCompactSpace M] [PathConnectedSpace M]
+    (a : (TopCat.of M).singularCohomology (𝟙_ (ModuleCat.{0} ℤ)) ℤ (𝟙_ (ModuleCat.{0} ℤ)) 1) :
+    ∃ u : C^∞⟮I, M; 𝓡 1, Circle⟯,
+      TopCat.singularCohomologyMap (TopCat.ofHom ⟨u, u.contMDiff.continuous⟩) 1
+        Circle.angularClass = a := by
+  -- The pairing with `a`, read on the homology `((singularChains ℤ).obj (.of M)).homology 1` of
+  -- `circlePeriodHom`, which is `H₁(M; 𝟙_ (ModuleCat ℤ))`
+  -- (`TauCeti.singularHomologyFunctor_obj_tensorUnit_obj`).
+  let g : ((singularChains ℤ).obj (.of M)).homology 1 →+ ℤ :=
+    ((TopCat.of M).singularKronecker ℤ 1 a).hom.toAddMonoidHom
+  obtain ⟨u, hu⟩ := circlePeriodHom_surjective (I := I) (M := M) (Multiplicative.ofAdd g)
+  refine ⟨u, TopCat.singularCohomology_one_ext _ fun c ↦ ?_⟩
+  refine (singularKronecker_singularCohomologyMap_angularClass u c).trans ?_
+  rw [hu, toAdd_ofAdd]
+  exact congrFun (LinearMap.toAddMonoidHom_coe _) c
+
+end ContMDiffMap
 
 namespace SymplecticGeometry
 
