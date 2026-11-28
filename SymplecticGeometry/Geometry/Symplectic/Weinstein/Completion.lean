@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.BandCrossing
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
-import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Topology.Maps.Proper.Basic
 
@@ -52,10 +51,10 @@ gives `g (s, x) ≤ c + a s ≤ c + ε (eˢ − 1)` for `0 < ε ≤ a`. With a s
 nondecreasing cutoff `ρ` made from `Real.smoothTransition`, `0` for `s ≤ -δ` and `1` for
 `s ≥ -δ / 2`, the function `(1 − ρ) g + ρ (c + ε (eˢ − 1))` on the end, and `f` elsewhere, is the
 required `F`. Its smoothness and its derivative along `Ŷ` are read on the two pieces of the
-completion, through the local diffeomorphisms `IsStrongFilling.isLocalDiffeomorphOn_completionEnd`
-and `IsStrongFilling.isLocalDiffeomorphAt_toCompletion` and the integral curves
-`IsStrongFilling.isMIntegralCurveOn_completionEnd` of `Ŷ`, as for the function cutting out `W` in
-`SymplecticGeometry.Geometry.Symplectic.Liouville.Domain`.
+completion: on the end through `IsStrongFilling.contMDiffAt_completionEnd_iff_of_eventuallyEq` and
+`IsStrongFilling.mvfderiv_completionField_completionEnd_of_eventuallyEq`, as for the function
+cutting out `W` in `SymplecticGeometry.Geometry.Symplectic.Liouville.Domain`, and on `W` through
+the local diffeomorphism `IsStrongFilling.isLocalDiffeomorphAt_toCompletion`.
 
 For the Weinstein structure, the form, the field and its completeness come from
 `Liouville/Completion.lean` and `Liouville/Domain.lean`. A critical point of `F` lies off the
@@ -145,6 +144,12 @@ private theorem completionFunction_completionEnd (hδ : 2 * δ < h.collarWidth)
     prod_mono (Ioi_subset_Ioi (by linarith)) subset_rfl
   simp only [completionFunction, dite_eq_left hz]
   rw [h.injOn_completionEnd (hsub hz.choose_spec.1) (hsub hq) hz.choose_spec.2]
+
+private theorem completionFunction_comp_completionEnd_eventuallyEq (hδ : 2 * δ < h.collarWidth)
+    {q : ℝ × (𝓡∂ (n + 1)).boundary W} (hq : q ∈ Ioi (-(2 * δ)) ×ˢ univ) :
+    completionFunction h f c ε δ ∘ h.completionEnd =ᶠ[𝓝 q] endFunction h f c ε δ :=
+  Filter.eventually_of_mem ((isOpen_Ioi.prod isOpen_univ).mem_nhds hq) fun _ hr ↦
+    completionFunction_completionEnd hδ hr
 
 private theorem completionFunction_toCompletion_of_not {p : W}
     (hz : ¬∃ q ∈ Ioi (-(2 * δ)) ×ˢ univ, h.completionEnd q = h.toCompletion p) :
@@ -320,12 +325,10 @@ private theorem contMDiff_completionFunction (hW : IsWeinsteinDomain σ Y f c) (
   intro z
   by_cases hz : ∃ q ∈ Ioi (-(2 * δ)) ×ˢ univ, h.completionEnd q = z
   · obtain ⟨q, hq, rfl⟩ := hz
-    have hq' : q ∈ Ioi (-h.collarWidth) ×ˢ (univ : Set ((𝓡∂ (n + 1)).boundary W)) :=
-      ⟨lt_trans (by linarith) hq.1, trivial⟩
-    refine ((h.isLocalDiffeomorphOn_completionEnd ⟨q, hq'⟩).contMDiffAt_comp_iff le_rfl).1 ?_
-    refine (hW.contMDiffAt_endFunction (ε := ε) hδ0 hδ hq).congr_of_eventuallyEq ?_
-    filter_upwards [(isOpen_Ioi.prod isOpen_univ).mem_nhds hq] with r hr
-    exact completionFunction_completionEnd hδ hr
+    exact (IsStrongFilling.contMDiffAt_completionEnd_iff_of_eventuallyEq le_rfl
+      (lt_trans (by linarith) hq.1)
+      (completionFunction_comp_completionEnd_eventuallyEq hδ hq)).2
+      (hW.contMDiffAt_endFunction hδ0 hδ hq)
   obtain ⟨p, hp, rfl, heq⟩ := exists_eventuallyEq_of_notMem hδ0 hδ
     (fun p hp ↦ completionFunction_toCompletion (ε := ε) hδ0 hδ hp) hz
   exact ((h.isLocalDiffeomorphAt_toCompletion hp).contMDiffAt_comp_iff le_rfl).1
@@ -343,15 +346,9 @@ private theorem mvfderiv_completionFunction_pos (hW : IsWeinsteinDomain σ Y f c
   obtain ⟨⟨s, x⟩, hq, rfl⟩ := hz
   have hs : s ∈ Ioi (-h.collarWidth) := lt_trans (by linarith) hq.1
   obtain ⟨d, hd, hd'⟩ := hW.exists_hasDerivAt_endFunction hε hεa hδ0 hδ ha hq.1 x
-  -- Along the integral curve `t ↦ (t, x)` of the field, the function is the function on the end.
-  have hγ := (h.isMIntegralCurveOn_completionEnd x s hs).hasMFDerivAt (isOpen_Ioi.mem_nhds hs)
-  have hF := Manifold.hasDerivAt_comp_curve
-    ((hW.contMDiff_completionFunction (ε := ε) hδ0 hδ _).mdifferentiableAt (by simp)) hγ
-  have heq : completionFunction h f c ε δ ∘ (fun t ↦ h.completionEnd (t, x)) =ᶠ[𝓝 s]
-      fun t ↦ endFunction h f c ε δ (t, x) := by
-    filter_upwards [isOpen_Ioi.mem_nhds hq.1] with t ht
-    exact completionFunction_completionEnd hδ ⟨ht, trivial⟩
-  rwa [(hF.congr_of_eventuallyEq heq.symm).unique hd']
+  rwa [IsStrongFilling.mvfderiv_completionField_completionEnd_of_eventuallyEq (q := (s, x)) hs
+    (completionFunction_comp_completionEnd_eventuallyEq hδ hq)
+    ((hW.contMDiffAt_endFunction hδ0 hδ hq).mdifferentiableAt (by simp)), hd'.deriv]
 
 /-- The function on the completion is bounded below by the minimum of `f` and `c - ε`. -/
 private theorem le_completionFunction (hε : 0 < ε) (hδ0 : 0 < δ) (hδ : 2 * δ < h.collarWidth)
