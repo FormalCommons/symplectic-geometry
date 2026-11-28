@@ -168,8 +168,8 @@ theorem contDiff_smoothedMaxPath {n : ℕ∞} (hM : ContDiff ℝ n M) (hA : Cont
     contDiff_collaredSmoothTransition (WithTop.coe_le_coe.2 le_top)
   have h : ContDiff ℝ n fun x : ℝ × ℝ ↦
       smoothedMax δ (M x.2) (A x.2 - (1 - collaredSmoothTransition x.1) * η) :=
-    (contDiff_smoothedMax δ).comp ((hM.comp contDiff_snd).prodMk ((hA.comp contDiff_snd).sub
-      ((contDiff_const.sub (hρ.comp contDiff_fst)).mul contDiff_const)))
+    (hM.comp contDiff_snd).smoothedMax ((hA.comp contDiff_snd).sub
+      ((contDiff_const.sub (hρ.comp contDiff_fst)).mul contDiff_const)) δ
   convert h using 1
   funext ⟨σ, r⟩
   rw [Function.uncurry_apply_pair, smoothedMaxPath_def]
@@ -308,8 +308,8 @@ theorem contDiff_shapeChain {n : ℕ∞} (hA : ∀ i ≤ N, ContDiff ℝ n (A i)
     ((hM (Nat.zero_le N)).comp contDiff_snd).add (ContDiff.sum fun i hi ↦ by
       have hi : i < N := Finset.mem_range.1 hi
       exact ((contDiff_smoothedMaxPath (hM hi.le) (hA (i + 1) hi)).comp (hσ i)).sub
-        ((contDiff_smoothedMax δ).comp (((hM hi.le).comp contDiff_snd).prodMk
-          (((hA (i + 1) hi).comp contDiff_snd).sub contDiff_const))))
+        (((hM hi.le).comp contDiff_snd).smoothedMax
+          (((hA (i + 1) hi).comp contDiff_snd).sub contDiff_const) δ))
   convert key using 1
   funext ⟨ℓ, r⟩
   simp only [Function.uncurry_apply_pair, shapeChain_def]
