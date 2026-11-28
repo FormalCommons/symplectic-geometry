@@ -16,9 +16,6 @@ public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
 import TauCeti.Topology.VectorBundle.Orientation.Complex.FiberwiseEquiv
-import Mathlib.Topology.VectorBundle.Riemannian
-import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
-import SymplecticGeometry.Topology.VectorBundle.Pullback
 import SymplecticGeometry.Topology.Homotopy.HomotopyGroup.ConnectedMap.PathConnected
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBundle
@@ -58,6 +55,20 @@ which changes neither asymptotic holomorphy nor uniform transversality
 metric of the hypotheses is that of the compatible pair
 (`TauCeti.SmoothTwoForm.Compatible.eq_riemannianBundle`), which the criterion uses.
 
+Finally the file proves Donaldson's theorem (`SymplecticGeometry.exists_symplecticHypersurface`).
+For a fixed bundle `P` and connection form `α`, a compatible almost complex structure
+(`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible`), rescaled unitary charts
+(`SymplecticGeometry.exists_rescaledUnitaryCharts`) and a uniformly transverse sequence
+(`SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`) give the zero sets above,
+packaged as abstract manifolds `Z` with an embedding
+(`SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding`). For the unitary frames of
+a Hermitian line bundle `V`, the Euler class of `PowerBundle P k` is `k e(V)`
+(`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`, a form of
+`SymplecticGeometry.PowerBundle.complexEulerClass_power` for a Hermitian structure given by a
+metric). The prequantum line bundle of an integral lift `a` of `[σ]`
+(`SymplecticGeometry.exists_prequantumLineBundle`) has Euler class `-a`, so the class of `Z` is
+`(-k a) ⌢ [M]`: the Poincaré dual of `k a` under the library's sign conventions.
+
 ## Main results
 
 * `SymplecticGeometry.zeroSet_nonempty`: every smooth section of `PowerBundle P k`, `k ≠ 0`,
@@ -66,6 +77,14 @@ metric of the hypotheses is that of the compatible pair
   `s k` is a nonempty, path connected symplectic submanifold with `(dim M / 2 - 1)`-connected
   inclusion, whose fundamental class is the cap product of the Euler class of `PowerBundle P k`
   with `[M]`.
+* `SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`: for the unitary frames
+  of a smooth Hermitian line bundle `V`, the Euler class of `PowerBundle P k` is `k e(V)`.
+* `SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding_of_isConnectionCurvature`:
+  for a Hermitian line bundle `V` with a unitary connection of curvature `-2π σ`, for `k` large
+  there is a closed connected symplectic submanifold of codimension two with
+  `(dim M / 2 - 1)`-connected inclusion, whose class is `(k e(V)) ⌢ [M]`.
+* `SymplecticGeometry.exists_symplecticHypersurface`: Donaldson's theorem, with the class
+  `(-k a) ⌢ [M]` for an integral lift `a` of `[σ]`.
 
 ## References
 
@@ -365,6 +384,8 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
       hsm.continuous).isClosedEmbedding_subtypeVal.compactSpace
   have hi : hσ.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') (Subtype.val : {x | s k x = 0} → M) := by
     simpa using hsymp
+  -- The orientation of the zero set in `hclass` is that of the pull-back of `σ` along the
+  -- embedding `SmoothEmbedding.ofTransverseSection`, whose underlying map is `Subtype.val`.
   exact ⟨{x | s k x = 0}, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, Subtype.val, hi, hconn, by convert hclass using 4; simp⟩
 
