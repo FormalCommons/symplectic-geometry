@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.LogCutoff
 import SymplecticGeometry.Geometry.Manifold.Morse.RadialEstimate
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Add
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Chart
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
@@ -132,7 +132,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
       (fun z hz ↦ (h z hz).2.2.1) (fun z hz ↦ (h z hz).2.2.2.1) (fun z hz ↦ (h z hz).2.2.2.2)
       (half_pos hr₀)
   -- The compact set `C` off which the fields equal `X`, and the cut-off Hamiltonian `G`.
-  set C : Set M := e.symm '' closedBall 0 (r₀ / 2) with hC
+  set C : Set M := e.symm '' closedBall 0 (r₀ / 2)
   have hCb : closedBall (0 : E) (r₀ / 2) ⊆ ball 0 r₀ := closedBall_subset_ball (by linarith)
   have hCc : IsCompact C :=
     (isCompact_closedBall 0 _).image_of_continuousOn (e.continuousOn_symm.mono (hCb.trans hst))
@@ -163,7 +163,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
     · by_contra hxC
       exact hx (hψC x hxC)
   -- The Hamiltonian field `Z` of `G`, and the family `Y t = X + t Z`.
-  set Z := ω.hamiltonianVectorField G with hZ
+  set Z := ω.hamiltonianVectorField G
   have hZs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% Z) :=
     hωn.contMDiff_hamiltonianVectorField le_rfl (hGs.of_le (by simp))
   have hZC : ∀ x ∉ C, Z x = 0 := fun x hx ↦
@@ -193,7 +193,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
       have hz₀ : z ∈ ball (0 : E) r₀ :=
         ball_subset_ball' (by rw [dist_zero_right]; linarith) hz
       rw [hYe t z hz₀]
-      exact hβY t t.2 z hz₀
+      exact hβY t t.property z hz₀
     · have hxC : x ∉ C := by
         rintro ⟨z, hz, rfl⟩
         exact hx ⟨e.map_target (hst (hCb hz)), by rw [e.right_inv (hst (hCb hz))]; exact hCb hz⟩
@@ -203,7 +203,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
     fun t ↦ ⟨hW.isSymplectic, hYs t, ?_, ?_, hW.isProperMap, hW.bddBelow, hW.isGeneralizedMorse,
       hgl t⟩, (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier⟩, ?_,
     ⟨C, hCc, hCU, fun t x hx ↦ hYC t x hx⟩, ?_⟩
-  · exact (hXs.comp contMDiff_snd).add_totalSpace
+  · exact (hXs.comp contMDiff_snd).add_sectionAlong
       ((contMDiff_subtypeVal_Icc.comp contMDiff_fst).smul_totalSpace (hZs.comp contMDiff_snd))
   · exact hW.isLiouvilleVectorField.add_smul_of_isHamiltonianVectorField hωc
       (hXs.mdifferentiable (by simp)) (hGs.of_le (by simp))
