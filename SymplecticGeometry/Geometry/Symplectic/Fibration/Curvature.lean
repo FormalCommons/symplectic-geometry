@@ -48,9 +48,9 @@ to a vertical vector field `W` (the vertical projection of a local extension of 
 `dτ(v₁♯, v₂♯, W)` by the invariant formula `TauCeti.SmoothForm.mextDeriv_apply_two`. The
 functions `τ(vᵢ♯, W)` vanish identically, since horizontal vectors are `τ`-orthogonal to vertical
 ones. The brackets `[vᵢ♯, W]` are vertical, since `vᵢ♯` is `proj`-related to `vᵢ` and `W` to `0`
-(`ContMDiffAt.mlieBracket_mem_ker_mfderiv_of_eventually_related`), so their pairings with the
-lifts vanish too. In the remaining bracket term, `[v₁♯, v₂♯]` differs from the curvature by the
-horizontal field `[v₁, v₂]♯`, which `τ` pairs with `W` to zero.
+(`TauCeti.IsEhresmannConnection.mlieBracket_horizontalLiftField_mem_ker`), so their pairings
+with the lifts vanish too. In the remaining bracket term, `[v₁♯, v₂♯]` differs from the
+curvature by the horizontal field `[v₁, v₂]♯`, which `τ` pairs with `W` to zero.
 
 On signs: the bracket is Mathlib's `VectorField.mlieBracket`, as in [GuilleminLermanSternberg1996];
 in McDuff–Salamon [McDuffSalamon2017], Lemma 6.4.8, the bracket and so the curvature have the
@@ -222,12 +222,8 @@ theorem apply_curvature_eq_mvfderiv_sub_mextDeriv
   have hU := hD.mdifferentiableAt_horizontalLiftField hn hpx hv₁
   have hV := hD.mdifferentiableAt_horizontalLiftField hn hpx hv₂
   -- The brackets of the lifts with `W` are vertical.
-  have hbr {v : Π b : B, TangentSpace IB b} (hv : ContMDiffAt IB IB.tangent 1 (T% v) (proj x)) :
-      mlieBracket IM (hD.horizontalLiftField v) W x ∈ (mfderiv IM IB proj x).ker :=
-    hpx.mlieBracket_mem_ker_mfderiv_of_eventually_related (by simp)
-      (hD.mdifferentiableAt_horizontalLiftField hn hpx hv) hW
-      (hv.mdifferentiableAt one_ne_zero)
-      (.of_forall fun y ↦ hD.mfderiv_horizontalLiftField v y) (.of_forall hWv)
+  have hbr {v : Π b : B, TangentSpace IB b} (hv : ContMDiffAt IB IB.tangent 1 (T% v) (proj x)) :=
+    hD.mlieBracket_horizontalLiftField_mem_ker hn hpx hv hW (.of_forall hWv)
   have hzero {v : Π b : B, TangentSpace IB b} :
       (fun y ↦ τ.val y ![hD.horizontalLiftField v y, W y]) = 0 :=
     funext fun y ↦ SmoothTwoForm.val_eq_zero_of_mem_horizontalDistribution_of_mem_ker
