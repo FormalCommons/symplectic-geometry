@@ -61,10 +61,10 @@ least `-2 / (b - a)` for `a ≤ b` (`TauCeti.neg_two_div_le_deriv_deriv_concaveT
 `τ' ≤ 2`. For `a < b` the truncation is at most `b` (`TauCeti.concaveTruncation_le_right`) and at
 least `x - (x - a) ^ 2 / (b - a)` (`TauCeti.sub_sq_div_le_concaveTruncation`), by `τ y ≤ 2 y` for
 `y ≥ 0`. So for `0 ≤ s` the function `x ↦ s (x - concaveTruncation a b x)` is a smooth ramp: it
-is `0` up to `a`, its slope `s τ((x - a) / (b - a))` rises monotonically from `0` at `a` to `s`
-from `b` on, its second derivative is at most `2 s / (b - a)`, and it lies between
-`max 0 (s (x - b))` and `s (x - a) ^ 2 / (b - a)`, and below `s (x - a)` from `a` on
-(`Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`).
+is `0` up to `a`, its slope `s τ((x - a) / (b - a))` lies in `[0, s]` and rises monotonically
+from `0` on `(-∞, a]` to `s` on `[b, ∞)`, its second derivative is at most `2 s / (b - a)`,
+and it lies between `max 0 (s (x - b))` and `s (x - a) ^ 2 / (b - a)`, and below `s (x - a)`
+from `a` on (`Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`).
 
 It also gives a smooth map `c : ℝ → ℝ` that is the identity on a closed interval `[a, b]`,
 takes its values in the open interval `(a - ε, b + ε)`, and is constant outside it
@@ -422,14 +422,15 @@ theorem exists_contDiff_monotone_eqOn_zero_Iic_deriv_pos_Ioo {p q κ : ℝ} (hpq
 
 open TauCeti in
 /-- For `a < b` and `0 ≤ s` there is a smooth function `f : ℝ → ℝ` that is `0` on `(-∞, a]`,
-whose derivative is monotone, `0` at `a` and `s` on `[b, ∞)`, and whose second derivative is at
-most `2 s / (b - a)`. Moreover `0 ≤ f`, `f x ≤ s (x - a) ^ 2 / (b - a)` and `s (x - b) ≤ f x` for
-every `x`, and `f x ≤ s (x - a)` for `a ≤ x`. It is `x ↦ s (x - TauCeti.concaveTruncation a b x)`,
-whose derivative is `s τ((x - a) / (b - a))`. -/
+whose derivative is monotone, `0` on `(-∞, a]`, `s` on `[b, ∞)` and in `[0, s]` everywhere, and
+whose second derivative is at most `2 s / (b - a)`. Moreover `0 ≤ f`,
+`f x ≤ s (x - a) ^ 2 / (b - a)` and `s (x - b) ≤ f x` for every `x`, and `f x ≤ s (x - a)` for
+`a ≤ x`. It is `x ↦ s (x - TauCeti.concaveTruncation a b x)`, whose derivative is
+`s τ((x - a) / (b - a))`. -/
 theorem exists_contDiff_eqOn_zero_Iic_deriv_deriv_le {a b s : ℝ} (hab : a < b) (hs : 0 ≤ s) :
     ∃ f : ℝ → ℝ, ContDiff ℝ ∞ f ∧ EqOn f (fun _ ↦ 0) (Iic a) ∧ Monotone (deriv f) ∧
-      deriv f a = 0 ∧ EqOn (deriv f) (fun _ ↦ s) (Ici b) ∧
-      (∀ x, deriv (deriv f) x ≤ 2 * s / (b - a)) ∧ (∀ x, 0 ≤ f x) ∧
+      EqOn (deriv f) (fun _ ↦ 0) (Iic a) ∧ EqOn (deriv f) (fun _ ↦ s) (Ici b) ∧
+      (∀ x, deriv f x ∈ Icc 0 s) ∧ (∀ x, deriv (deriv f) x ≤ 2 * s / (b - a)) ∧ (∀ x, 0 ≤ f x) ∧
       (∀ x, f x ≤ s * (x - a) ^ 2 / (b - a)) ∧ (∀ x, s * (x - b) ≤ f x) ∧
       ∀ x, a ≤ x → f x ≤ s * (x - a) := by
   have hd : ∀ x, HasDerivAt (fun y ↦ s * (y - concaveTruncation a b y))
@@ -440,14 +441,19 @@ theorem exists_contDiff_eqOn_zero_Iic_deriv_deriv_le {a b s : ℝ} (hab : a < b)
       fun x ↦ s * smoothTransition ((x - a) / (b - a)) := funext fun x ↦ (hd x).deriv
   have hba := sub_pos.2 hab
   refine ⟨fun y ↦ s * (y - concaveTruncation a b y),
-    contDiff_const.mul (contDiff_id.sub (contDiff_concaveTruncation a b)), fun x hx ↦ ?_, ?_, ?_,
-    fun x hx ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x hx ↦ ?_⟩
+    contDiff_const.mul (contDiff_id.sub (contDiff_concaveTruncation a b)), fun x hx ↦ ?_, ?_,
+    fun x hx ↦ ?_, fun x hx ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x ↦ ?_,
+    fun x hx ↦ ?_⟩
   · simp [concaveTruncation_of_le_left hab.le hx]
   · rw [hD]
     exact fun x y hxy ↦ mul_le_mul_of_nonneg_left (smoothTransition.monotone
       (div_le_div_of_nonneg_right (by linarith) hba.le)) hs
-  · simp [hD]
+  · simp [hD, smoothTransition.zero_of_nonpos
+      (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 (mem_Iic.1 hx)) hba.le)]
   · simp [hD, smoothTransition.one_of_one_le ((one_le_div hba).2 (sub_le_sub_right hx a))]
+  · rw [hD]
+    exact ⟨mul_nonneg hs (smoothTransition.nonneg _),
+      mul_le_of_le_one_right hs (smoothTransition.le_one _)⟩
   · have e : deriv (fun y ↦ s * (y - concaveTruncation a b y)) =
         fun y ↦ s * (1 - deriv (concaveTruncation a b) y) := by
       simp [hD]
