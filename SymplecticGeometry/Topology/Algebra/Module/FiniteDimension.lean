@@ -69,7 +69,7 @@ finite-dimensional spaces of the same dimension, continuous linear maps `f : M �
 `g : N → M` satisfy `f ∘ g = id` if and only if `g ∘ f = id`. -/
 theorem comp_eq_id_comm_of_finrank_eq (h : finrank R M = finrank R N) {f : M →L[R] N}
     {g : N →L[R] M} : f ∘L g = .id R N ↔ g ∘L f = .id R M := by
-  rw [← coe_inj, ← coe_inj, toLinearMap_comp, toLinearMap_comp, coe_id, coe_id]
+  simp only [← coe_inj, coe_id]
   exact LinearMap.comp_eq_id_comm_of_finrank_eq h
 
 end ContinuousLinearMap
