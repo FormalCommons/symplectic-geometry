@@ -46,7 +46,7 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
   rotation by `u` multiplies a finite point by `u⁻¹`, and fixes `∞` and `0`.
 * `OnePoint.contMDiff_circleToGL`: the map `circleToGL` is real analytic.
 * `OnePoint.instContMDiffSMulCircle`: the action of the circle on the sphere is jointly `C^n` over
-  `ℝ`, for every `n`.
+  `ℝ`, for every `n`, and so continuous (`OnePoint.instContinuousSMulCircle`).
 * `SymplecticGeometry.diffeomorphSmul_circle_mem_rotationSubgroup`: each rotation by an element
   of the circle lies in `rotationSubgroup`.
 * `SymplecticGeometry.continuous_circleRotationHom` and
@@ -157,6 +157,10 @@ for every `n`. -/
 instance instContMDiffSMulCircle (n : ℕ∞ω) :
     ContMDiffSMul (𝓡 1) 𝓘(ℝ, ℂ) n Circle (OnePoint ℂ) :=
   MulAction.contMDiffSMul_compHom (contMDiff_circleToGL.of_le le_top)
+
+/-- The action of the circle on the Riemann sphere is continuous. -/
+instance instContinuousSMulCircle : ContinuousSMul Circle (OnePoint ℂ) :=
+  ContMDiffSMul.continuousSMul (I := 𝓡 1) (I' := 𝓘(ℝ, ℂ)) 0
 
 end Smooth
 

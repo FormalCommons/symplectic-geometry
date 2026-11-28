@@ -168,6 +168,8 @@ source: the inverse of Tau Ceti's oriented coordinate ball, restricted to a smal
 * `SymplecticGeometry.CoordinateDisc.exists_ofChart_pairwise_disjoint`: on a smoothly oriented
   surface, oriented charts of the maximal smooth atlas with pairwise disjoint sources about finitely
   many distinct points, whose coordinate discs `ofChart` are centred at these points.
+* `SymplecticGeometry.CoordinateDisc.exists_contMDiffOn_coord`: on a smoothly oriented surface,
+  a coordinate disc centred at any point whose coordinate is smooth on its range.
 
 ## Implementation notes
 
@@ -1275,6 +1277,18 @@ theorem exists_ofChart_pairwise_disjoint (o : Manifold.Orientation (𝓡 2) M (F
       (hdisj hij).mono (range_ofChart_subset_source _ _ _ _)
         (range_ofChart_subset_source _ _ _ _)⟩
   rw [ofChart_apply_zero, ← hex i, (e i).left_inv (hxe i)]
+
+/-- **Coordinate discs with a smooth coordinate.** On a smooth surface `M` modelled on `ℝ²` with a
+smooth orientation `o`, every point `x` is the centre of a coordinate disc for
+`o.toHomologicalOrientation` whose coordinate is smooth on its range: the coordinate disc
+`ofChart` of an oriented chart of the maximal smooth atlas. -/
+theorem exists_contMDiffOn_coord (o : Manifold.Orientation (𝓡 2) M (Fin 2)) (x : M) :
+    ∃ φ : CoordinateDisc (o.toHomologicalOrientation finrank_euclideanSpace_fin), φ 0 = x ∧
+      ContMDiffOn (𝓡 2) 𝓘(ℝ, ℂ) ∞ φ.coord (Set.range φ) := by
+  obtain ⟨e, r, hr, hc, he, hea, -, -, -, hx, -⟩ := exists_ofChart_pairwise_disjoint o
+    (x := fun _ : Unit ↦ x) (Function.injective_of_subsingleton _) (U := fun _ ↦ Set.univ)
+    fun _ ↦ Filter.univ_mem
+  exact ⟨_, hx (), contMDiffOn_coord_ofChart (e ()) (hr ()) (hc ()) (he ()) (hea ())⟩
 
 end CoordinateDisc
 

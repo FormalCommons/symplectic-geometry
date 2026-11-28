@@ -6,22 +6,27 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
+public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 public import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
 public import SymplecticGeometry.Geometry.Manifold.Distribution.TwoForm
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Gluing
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axioms
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.FixedPoint
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Vertical
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.AreaForm
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.ChernClass
+import TauCeti.Geometry.Manifold.FiberBundle.Associated.Basic
 import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 
 /-!
-# The vertical Chern number of an oriented sphere bundle over a surface
+# Oriented sphere bundles over a surface: the vertical Chern number and the ruled surface
 
 Let `proj : M → S` be an oriented `S²`-bundle over a closed connected oriented surface `S`: a
 smooth atlas `A` of `proj` with model fibre `OnePoint ℂ` whose coordinate changes lie in
@@ -35,12 +40,32 @@ exists because the coordinate changes preserve that orientation
 (`TauCeti.MapFiber.Atlas.exists_restricts_isPositive_area`), and the number does not depend on
 which one is taken.
 
+The second half builds the oriented `S²`-bundles that come from circle bundles. For a smooth
+principal `Circle`-bundle `P`, the circle acts on `OnePoint ℂ` by the rotations
+`u • z = u⁻¹ * z` (`OnePoint.circleAction`), and the associated bundle
+`P ×_{S¹} OnePoint ℂ` (Tau Ceti's `TauCeti.AssociatedBundle Circle P (OnePoint ℂ)`) is a smooth
+fibre bundle (`TauCeti.AssociatedBundle.instContMDiffFiberBundleCircle`), whose atlas
+`TauCeti.ManifoldTotalSpace.mapFiberAtlas` is smooth
+(`TauCeti.ManifoldTotalSpace.isContMDiff_mapFiberAtlas`) with coordinate changes in `diffPlus`,
+since rotations are Möbius transformations. The fixed points `0` and `∞` of the rotations give
+its two pole sections `x ↦ [p, 0]` and `x ↦ [p, ∞]`, the sections
+`TauCeti.AssociatedBundle.fixedPointSection` of `FiberBundle/Associated/FixedPoint.lean`. The
+ruled surface `SymplecticGeometry.ruledSurface S` is the case where `P` is the unitary frame bundle
+of the clutching line bundle `Bundle.clutchingLineBundle φ 1` of `ChernNumber/Gluing.lean`, with
+its metric `Bundle.clutchingMetric`, for a coordinate disc `φ` of `S` chosen once; it is the model
+of McDuff–Salamon, Exercise 6.2.4.
+
 ## Main definitions
 
 * `SymplecticGeometry.verticalSymplecticSurfaceBundle hA τ hτ s hs`: the pull-back along `s` of
   the vertical bundle of `proj`, with the restriction of a vertically nondegenerate form `τ`.
 * `SymplecticGeometry.verticalChernNumber hA hH s hs`: its first Chern number, for a form chosen
   positive on the fibres.
+* `SymplecticGeometry.ruledSurface S`: the ruled surface over `S`, with its projection
+  `SymplecticGeometry.ruledSurface.proj S`, its atlas `SymplecticGeometry.ruledSurfaceAtlas S`
+  and the coordinate disc `SymplecticGeometry.ruledSurfaceDisc S` it is clutched along.
+* `SymplecticGeometry.poleSection S z hz`: the section of the ruled surface through a point `z`
+  fixed by the rotations, `0` or `∞`.
 
 ## Main results
 
@@ -66,6 +91,13 @@ which one is taken.
   along its image. Its derivatives on the vertical spaces
   (`Diffeomorph.contMDiff_mfderivKerEquiv`) carry a chosen form on the first bundle to a
   nondegenerate form on the second with the same number (`symplecticChernNumber_congr`).
+* `SymplecticGeometry.hasStructureGroup_mapFiberAtlas_circle`: the atlas of
+  `P ×_{S¹} OnePoint ℂ` has structure group `diffPlus`, for every principal circle bundle `P`.
+* `SymplecticGeometry.isContMDiff_ruledSurfaceAtlas`,
+  `SymplecticGeometry.hasStructureGroup_ruledSurfaceAtlas`: the ruled surface is an oriented
+  `S²`-bundle over `S`.
+* `SymplecticGeometry.contMDiff_poleSection`, `SymplecticGeometry.ruledSurface.proj_poleSection`:
+  its pole sections are smooth sections.
 
 ## Implementation notes
 
@@ -76,10 +108,17 @@ as in `Geometry/Symplectic/Fibration/ChernClass.lean`; it depends only on that p
 the fibre `OnePoint ℂ` has dimension two
 (`TauCeti.MapFiber.Atlas.IsContMDiff.finrank_sub_finrank_eq`).
 
+The ruled surface is a definition with its own instances of topology, charts and smooth
+structure, those of the charted total space, so that its users need neither the scoped instances
+of `SymplecticGeometry.Bundle.ContMDiffHermitianMetric` nor those of
+`TauCeti.ComplexManifold`. The metric `clutchingMetric` is an instance of
+`SymplecticGeometry.Bundle.ContMDiffHermitianMetric` for the clutching line bundles of
+`ruledSurfaceDisc S`, which are smooth since its coordinate is.
+
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
-  §6.2 (Lemma 6.2.3).
+  §6.2 (Lemma 6.2.3, and Exercise 6.2.4 for the ruled surface).
 -/
 
 public section
@@ -370,6 +409,174 @@ theorem verticalChernNumber_modEq_of_diffeomorph (hA' : A'.IsContMDiff ∞ (𝓡
     hD' (Fin 1 → ℂ) _ (hω.pushforward Ψ hΨ)).symm
 
 end Diffeomorph
+
+end SymplecticGeometry
+
+/-! ### The associated sphere bundle of a principal circle bundle -/
+
+namespace TauCeti.AssociatedBundle
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*} [TopologicalSpace HB]
+  {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] {HF : Type*} [TopologicalSpace HF]
+  {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F] [ChartedSpace HF F]
+  [MulAction Circle F] [ContinuousSMul Circle F] {n : ℕ∞ω}
+  {P : B → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ b, TopologicalSpace (P b)]
+  [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)] [PrincipalBundle Circle P]
+
+/-- The bundle associated with a `C^n` principal `Circle`-bundle and a `C^n` action of the circle
+is a `C^n` fibre bundle. Unlike `TauCeti.AssociatedBundle.contMDiffFiberBundle` for an abstract
+group, this is an instance, since the model `𝓡 1` of the circle is fixed. -/
+instance instContMDiffFiberBundleCircle [ContMDiffSMul (𝓡 1) IF n Circle F]
+    [ContMDiffFiberBundle n Circle P IB (𝓡 1)] :
+    ContMDiffFiberBundle n F (AssociatedBundle Circle P F) IB IF :=
+  contMDiffFiberBundle (𝓡 1)
+
+end TauCeti.AssociatedBundle
+
+namespace SymplecticGeometry
+
+open TauCeti SymplecticGeometry.Bundle
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*} [TopologicalSpace HB]
+  {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+  {P : B → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ b, TopologicalSpace (P b)]
+  [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)] [PrincipalBundle Circle P]
+
+/-- **The associated sphere bundle of a principal circle bundle is oriented.** For a principal
+`Circle`-bundle `P`, with the circle acting on `OnePoint ℂ` by the rotations `u • z = u⁻¹ * z`
+(`OnePoint.circleAction`), the coordinate changes of the atlas of `P ×_{S¹} OnePoint ℂ` lie in
+`diffPlus`: they are rotations, which are Möbius transformations. -/
+theorem hasStructureGroup_mapFiberAtlas_circle :
+    (ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ)
+      (AssociatedBundle Circle P (OnePoint ℂ))).HasStructureGroup diffPlus :=
+  AssociatedBundle.hasStructureGroup_mapFiberAtlas (𝓡 1) fun u ↦
+    mobiusSubgroup_le_diffPlus (diffeomorphSmul_circle_mem_mobiusSubgroup u)
+
+/-! ### The ruled surface -/
+
+variable (S : ClosedConnectedOrientedSurface)
+
+/-- The coordinate disc of `S` along which `ruledSurface S` is clutched: a coordinate disc for
+the orientation of `S` whose coordinate is smooth on its range, chosen once
+(`CoordinateDisc.exists_contMDiffOn_coord`). -/
+def ruledSurfaceDisc :
+    CoordinateDisc (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2))) :=
+  (CoordinateDisc.exists_contMDiffOn_coord S.o (Classical.arbitrary S)).choose
+
+/-- The coordinate of `ruledSurfaceDisc S` is smooth on its range. -/
+theorem contMDiffOn_coord_ruledSurfaceDisc :
+    ContMDiffOn (𝓡 2) 𝓘(ℝ, ℂ) ∞ (ruledSurfaceDisc S).coord (Set.range (ruledSurfaceDisc S)) :=
+  (CoordinateDisc.exists_contMDiffOn_coord S.o (Classical.arbitrary S)).choose_spec.2
+
+/-- The clutching line bundles of `ruledSurfaceDisc S` are smooth. -/
+instance (k : ℤ) : (clutchingLineBundle (ruledSurfaceDisc S) k).IsContMDiff (𝓡 2) ∞ :=
+  isContMDiff_clutchingLineBundle k (contMDiffOn_coord_ruledSurfaceDisc S)
+
+/-- The Hermitian metric `clutchingMetric` of the clutching line bundles of `ruledSurfaceDisc S`,
+as the class `ContMDiffHermitianMetric`. -/
+instance (k : ℤ) :
+    ContMDiffHermitianMetric (𝓡 2) ∞ ℂ (clutchingLineBundle (ruledSurfaceDisc S) k).Fiber :=
+  ⟨clutchingMetric _ k ∞, clutchingMetric_inner_I_smul _ k ∞⟩
+
+open scoped ContMDiffHermitianMetric
+
+/-- **The ruled surface** over `S`: the sphere bundle `P₁ ×_{S¹} OnePoint ℂ` associated with the
+unitary frame bundle `P₁` of the clutching line bundle `clutchingLineBundle φ 1`, with its metric
+`clutchingMetric`, for the coordinate disc `φ = ruledSurfaceDisc S`, the circle acting by the
+rotations `u • z = u⁻¹ * z`. It is the charted total space of that bundle, a smooth four-manifold
+over `S`. -/
+@[expose] def ruledSurface : Type :=
+  ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OnePoint ℂ))
+
+instance : TopologicalSpace (ruledSurface S) :=
+  inferInstanceAs (TopologicalSpace (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OnePoint ℂ))))
+
+instance : ChartedSpace (ModelProd (EuclideanSpace ℝ (Fin 2)) ℂ) (ruledSurface S) :=
+  inferInstanceAs (ChartedSpace (ModelProd (EuclideanSpace ℝ (Fin 2)) ℂ)
+    (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OnePoint ℂ))))
+
+instance : IsManifold ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞ (ruledSurface S) :=
+  inferInstanceAs (IsManifold ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞
+    (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OnePoint ℂ))))
+
+/-- The projection of the ruled surface onto `S`. -/
+@[expose] def ruledSurface.proj : ruledSurface S → S :=
+  fun x ↦ ((ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OnePoint ℂ))).symm x).proj
+
+theorem ruledSurface.proj_def (x : ruledSurface S) :
+    ruledSurface.proj S x = ((ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OnePoint ℂ))).symm x).proj :=
+  (rfl)
+
+/-- The atlas of the ruled surface over `S`, with fibre `OnePoint ℂ`: the trivializations of the
+associated bundle (`TauCeti.ManifoldTotalSpace.mapFiberAtlas`). -/
+def ruledSurfaceAtlas : MapFiber.Atlas (OnePoint ℂ) (ruledSurface.proj S) :=
+  ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ) (AssociatedBundle Circle
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OnePoint ℂ))
+
+theorem ruledSurfaceAtlas_def :
+    ruledSurfaceAtlas S = ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ) (AssociatedBundle Circle
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OnePoint ℂ)) :=
+  (rfl)
+
+/-- The atlas of the ruled surface is smooth. -/
+theorem isContMDiff_ruledSurfaceAtlas :
+    (ruledSurfaceAtlas S).IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, ℂ) ((𝓡 2).prod 𝓘(ℝ, ℂ)) := by
+  rw [ruledSurfaceAtlas_def]
+  exact ManifoldTotalSpace.isContMDiff_mapFiberAtlas
+
+/-- **The ruled surface is an oriented sphere bundle**: the coordinate changes of its atlas lie in
+`diffPlus`. -/
+theorem hasStructureGroup_ruledSurfaceAtlas :
+    (ruledSurfaceAtlas S).HasStructureGroup diffPlus := by
+  rw [ruledSurfaceAtlas_def]
+  exact hasStructureGroup_mapFiberAtlas_circle
+
+/-- **The pole sections of the ruled surface.** For a point `z` of `OnePoint ℂ` fixed by the
+rotations, that is `z = 0` (`OnePoint.circle_smul_zero`) or `z = ∞`
+(`OnePoint.circle_smul_infty`), the section `x ↦ [p, z]` of the ruled surface, for any unitary
+frame `p` over `x` (`TauCeti.AssociatedBundle.fixedPointSection`). -/
+def poleSection (z : OnePoint ℂ) (hz : ∀ u : Circle, u • z = z) : S → ruledSurface S :=
+  fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OnePoint ℂ)) ⟨x, AssociatedBundle.fixedPointSection Circle _ hz x⟩
+
+theorem poleSection_def (z : OnePoint ℂ) (hz : ∀ u : Circle, u • z = z) (x : S) :
+    poleSection S z hz x = ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OnePoint ℂ))
+      ⟨x, AssociatedBundle.fixedPointSection Circle _ hz x⟩ :=
+  (rfl)
+
+/-- A pole section is a section of the projection of the ruled surface. -/
+@[simp]
+theorem ruledSurface.proj_poleSection {z : OnePoint ℂ} (hz : ∀ u : Circle, u • z = z) (x : S) :
+    ruledSurface.proj S (poleSection S z hz x) = x := by
+  rw [poleSection_def]
+  -- `ruledSurface.proj` is the projection read through `ManifoldTotalSpace.homeomorph`; its
+  -- lemma `ruledSurface.proj_def` does not rewrite here, since `ruledSurface S` and the charted
+  -- total space are the same type only up to unfolding `ruledSurface`.
+  exact congrArg TotalSpace.proj ((ManifoldTotalSpace.homeomorph _ _).symm_apply_apply _)
+
+/-- The pole sections of the ruled surface are smooth. -/
+theorem contMDiff_poleSection {z : OnePoint ℂ} (hz : ∀ u : Circle, u • z = z) :
+    ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞ (poleSection S z hz) := by
+  simp_rw [funext (poleSection_def S z hz)]
+  exact AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ) hz
 
 end SymplecticGeometry
 
