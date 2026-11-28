@@ -1851,7 +1851,8 @@ containing `ι '' closedBall 0 1`:
     *The leaves past `u₀ + η`.* There `c` keeps decreasing, with
     `0 < c ≤ δ / 32` on `Icc (u₀ + η) u₂`, and `q u` leaves the
     cylinder by a sharp bend placed just below the height
-    `R_a u = ψ u r_a`, where `ψ̂ u` reaches the lower edge of the smoothing rectangle (`ψ u = χ̃ u` for `u ∉ Icc u₃ u₄`).
+    `R_a u = ψ u r_a`, where `ψ̂ u` reaches the lower edge of the
+    smoothing rectangle (`ψ u = χ̃ u` for `u ∉ Icc u₃ u₄`).
     `R_a` is smooth in `u`, as `ψ` is (the kept strips at `u₃` and `u₄`,
     the clause on `ℓ₃`, the continuation), and strictly increasing, as
     `∂ψ/∂u > 0`. Write `s₀ = 7 / 4` for the slope after the bend.
