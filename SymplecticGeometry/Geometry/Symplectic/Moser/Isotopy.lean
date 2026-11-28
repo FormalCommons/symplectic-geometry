@@ -26,22 +26,29 @@ Let `σ₀`, `σ₁` be closed two-forms on a boundaryless manifold `M` with the
 embedded submanifold `f : Q → M`, and let `σ_t = σ₀ + t (σ₁ - σ₀)` be the segment between them.
 For a compact set `K ⊆ f(Q)` and an open set `V ⊇ K`, this file builds a diffeotopy `Ψ` of `M`,
 supported in a compact subset of `V`, with `Ψ_t^* σ_t = σ₀` near `K`, for every `t ∈ [0, 1]` at
-once, and with `Ψ_t` fixing `K` pointwise. With `Q` compact, `K = f(Q)` and `V = M`, it derives
-the relative Moser theorem fixing a submanifold from it.
+once, and with `Ψ_t` fixing `K` pointwise. Given an open set `O` on which `σ₁ = σ₀` and a closed
+`L ⊆ O`, `Ψ_t` also fixes every point of an open set `O'` with `L ⊆ O' ⊆ O`. With `Q` compact,
+`K = f(Q)`, `V = M` and `O = L = ∅`, it derives the relative Moser theorem fixing a submanifold
+from it.
 
 ## Main results
 
 * `TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq`: the diffeotopy near
   a compact subset `K` of the image of an embedded submanifold `f : Q → M`, supported in a given
-  open set `V ⊇ K`, assuming `f^* σ₁ = f^* σ₀` and nondegeneracy only at the points of `K`. The
+  open set `V ⊇ K`, assuming `f^* σ₁ = f^* σ₀` and nondegeneracy only at the points of `K`, and
+  fixing an open neighbourhood `O'` of a closed set `L` inside an open set where `σ₁ = σ₀`. The
   primitive comes from Tau Ceti's relative Poincaré lemma on a tube around `f(Q)`
-  (`TauCeti.SmoothEmbedding.exists_isSmoothForm_relative_primitive`, in the form of
-  `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub`), restricted to the
-  intersection `W` of the tube with `V`. On `W`, Moser's argument along a family relative to a
-  compact set (`TauCeti.SmoothForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv`,
-  in `Moser/Family.lean`) runs for the segment `SmoothForm.lineMapFamily` with that primitive
-  constant in time, and the diffeotopy built on `W` is extended by the identity
-  (`TauCeti.Diffeotopy.exists_extend_of_isCompact`).
+  (`TauCeti.SmoothEmbedding.exists_isSmoothForm_relative_primitive`), corrected so that it also
+  vanishes on `O'`
+  (`TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn`),
+  and restricted to the intersection `W` of its domain with `V ∪ O'`. On `W`, Moser's argument
+  along a family relative to a compact set
+  (`TauCeti.SmoothForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv`, in
+  `Moser/Family.lean`) runs for the segment `SmoothForm.lineMapFamily` with that primitive
+  constant in time; it fixes the points where the primitive vanishes, among them those of `O'`.
+  The diffeotopy built on `W` is extended by the identity
+  (`TauCeti.Diffeotopy.exists_extend_of_isCompact`); it moves only points of a compact subset of
+  `W \ O' ⊆ V`.
 * `TauCeti.SmoothEmbedding.exists_smoothIsotopy_fix_mpullback_eq`: the relative Moser theorem
   fixing a submanifold, with a primitive `σ` of `σ₁ - σ₀` such that `f^* σ = 0`, as a smooth
   isotopy of embeddings of an open neighbourhood `U` of `f(Q)` starting at the inclusion, whose
@@ -83,35 +90,42 @@ open TopologicalSpace in
 /-- **The Moser diffeotopy along a compact subset of a submanifold.** Let `σ₀`, `σ₁` be closed
 two-forms on a boundaryless second-countable Hausdorff manifold `M` with the same pullback to an
 embedded submanifold `f : Q → M`, let `K ⊆ f(Q)` be compact, and let every form
-`σ_s = σ₀ + s (σ₁ - σ₀)`, `s ∈ [0, 1]`, be nondegenerate at the points of `K`. Then for every open
-`V ⊇ K` there is a diffeotopy `Ψ` of `M` which fixes every point outside a compact subset of `V`
-at all times, fixes every point of `K` at all times, and satisfies `Ψ_t^* σ_t = σ₀` for every
-`t ∈ [0, 1]` on one neighbourhood of `K`. -/
+`σ_s = σ₀ + s (σ₁ - σ₀)`, `s ∈ [0, 1]`, be nondegenerate at the points of `K`. Let `O` be an open
+set on which `σ₁ = σ₀`, and `L ⊆ O` closed. Then for every open `V ⊇ K` there are a diffeotopy
+`Ψ` of `M` and an open set `O'` with `L ⊆ O' ⊆ O` such that `Ψ` fixes every point outside a
+compact subset of `V` at all times, fixes every point of `K` and of `O'` at all times, and
+satisfies `Ψ_t^* σ_t = σ₀` for every `t ∈ [0, 1]` on one neighbourhood of `K`. For `O = L = ∅`
+there is no condition where the forms agree. -/
 theorem exists_diffeotopy_fix_eventually_mpullback_eq (f : SmoothEmbedding J I ∞ Q M)
     {σ₀ σ₁ : SmoothTwoForm I M} (h₀ : σ₀.IsClosed) (h₁ : σ₁.IsClosed)
     (hf : SmoothForm.mpullback f f.contMDiff σ₁ = SmoothForm.mpullback f f.contMDiff σ₀)
     {K : Set M} (hK : IsCompact K) (hKf : K ⊆ range f) {V : Set M} (hV : IsOpen V)
     (hKV : K ⊆ V)
-    (hnd : ∀ x ∈ K, ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate) :
-    ∃ Ψ : Diffeotopy I ∞ M, (∃ C ⊆ V, IsCompact C ∧ ∀ t, ∀ x ∉ C, Ψ (t, x) = x) ∧
-      (∀ t, ∀ x ∈ K, Ψ (t, x) = x) ∧
+    (hnd : ∀ x ∈ K, ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate)
+    {O L : Set M} (hO : IsOpen O) (hσO : ∀ x ∈ O, σ₁.val x = σ₀.val x) (hL : IsClosed L)
+    (hLO : L ⊆ O) :
+    ∃ (Ψ : Diffeotopy I ∞ M) (O' : Set M), IsOpen O' ∧ L ⊆ O' ∧ O' ⊆ O ∧
+      (∃ C ⊆ V, IsCompact C ∧ ∀ t, ∀ x ∉ C, Ψ (t, x) = x) ∧
+      (∀ t, ∀ x ∈ K, Ψ (t, x) = x) ∧ (∀ t, ∀ x ∈ O', Ψ (t, x) = x) ∧
       ∀ᶠ x in 𝓝ˢ K, ∀ t : unitInterval,
         (SmoothForm.mpullback (Ψ.timeSlice t) (Ψ.timeSlice t).contMDiff
           (σ₀ + (t : ℝ) • (σ₁ - σ₀))).val x = σ₀.val x := by
-  -- The relative Poincaré lemma gives a primitive of `σ₁ - σ₀` on a tubular neighbourhood `W₀` of
-  -- `f(Q)`, vanishing along `f(Q)`; restrict it to the open set `W = W₀ ∩ V ⊇ K`.
-  obtain ⟨W₀, -, hfW₀, β₀, hdβ₀, hβ₀0, -⟩ :=
-    f.exists_smoothForm_relative_primitive_sub h₀ h₁ hf isOpen_univ (subset_univ _)
-  set W : Opens M := W₀ ⊓ ⟨V, hV⟩
+  -- A primitive `β₀` of `σ₁ - σ₀` on an open set `W₀ ⊇ f(Q)`, vanishing along `f(Q)` and on an
+  -- open set `O' ⊇ L` where the forms agree; restrict it to the open set `W = W₀ ∩ (V ∪ O')`.
+  obtain ⟨W₀, O', hO', hLO', hO'W₀, -, hfW₀, β₀, hdβ₀, hβ₀0, hβ₀O'⟩ :=
+    f.exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn (k := 0) h₀ h₁ hf isOpen_univ
+      (subset_univ _) hO hσO hL hLO
+  set W : Opens M := W₀ ⊓ ⟨V ∪ O', hV.union hO'⟩
   have hWW₀ : W ≤ W₀ := inf_le_left
-  have hKW : K ⊆ W := fun x hx ↦ Opens.mem_inf.2 ⟨hfW₀ (hKf hx), hKV hx⟩
+  have hKW : K ⊆ W := fun x hx ↦ Opens.mem_inf.2 ⟨hfW₀ (hKf hx), Or.inl (hKV hx)⟩
+  have hO'W : O' ⊆ W := fun x hx ↦ Opens.mem_inf.2 ⟨(hO'W₀ hx).2, Or.inr hx⟩
   set βW := SmoothForm.mpullback (Opens.inclusion hWW₀) (contMDiff_inclusion hWW₀) β₀
   set τ₀ := SmoothForm.mpullback (Subtype.val : W → M) contMDiff_subtypeVal σ₀
   set τ₁ := SmoothForm.mpullback (Subtype.val : W → M) contMDiff_subtypeVal σ₁
   have hdβW : mextDeriv βW.val = (τ₁ - τ₀).val := by
     simpa only [map_sub] using
       SmoothForm.mextDeriv_mpullback_inclusion_eq hWW₀ (η := σ₁ - σ₀) (by rwa [map_sub])
-  -- The compact set `K` seen in `W`, at whose points `βW` vanishes.
+  -- The compact set `K` seen in `W`; `βW` vanishes at its points and at those of `O'`.
   have hK'K : Subtype.val '' (Subtype.val ⁻¹' K : Set W) = K :=
     image_preimage_eq_of_subset (by rwa [Subtype.range_coe])
   set K' : Set W := Subtype.val ⁻¹' K
@@ -121,6 +135,9 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq (f : SmoothEmbedding J I �
     obtain ⟨q, rfl⟩ := hKf hx
     rw [SmoothForm.coe_mpullback, mpullback_inclusion_apply]
     exact hβ₀0 q
+  have hβO' (x : W) (hx : (x : M) ∈ O') : βW.val x = 0 := by
+    rw [SmoothForm.coe_mpullback, mpullback_inclusion_apply]
+    exact hβ₀O' _ hx
   -- Moser's argument along the segment of the restricted forms, with the primitive `βW` constant
   -- in time, runs on the open submanifold `W`.
   have hτ₀ : τ₀.IsClosed := h₀.mpullback _ _
@@ -133,7 +150,7 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq (f : SmoothEmbedding J I �
   have hβt (u : ℝ) :
       SmoothForm.mpullback (Prod.mk u) (contMDiff_const.prodMk contMDiff_id) γ = βW :=
     SmoothForm.mpullback_prodMk_mpullback_snd βW u
-  obtain ⟨Λ, ⟨C, hC, hΛC⟩, hΛK, -, hΛ⟩ :=
+  obtain ⟨Λ, ⟨C, hC, hΛC⟩, hΛK, hΛ0, hΛ⟩ :=
     SmoothForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv
     (SmoothForm.lineMapFamily τ₀ τ₁ (contDiff_id (n := ∞)))
     (fun t _ ↦ by rw [hσt]; exact hτ₀.add (hτ.smul t))
@@ -153,8 +170,17 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq (f : SmoothEmbedding J I �
   have hcomp (t : unitInterval) :
       ⇑(Ψ.timeSlice t) ∘ (Subtype.val : W → M) = Subtype.val ∘ ⇑(Λ.timeSlice t) :=
     funext fun z ↦ by simp only [Function.comp_apply, Diffeotopy.timeSlice_apply, hΨW]
-  refine ⟨Ψ, ⟨Subtype.val '' C, image_subset_iff.2 fun z _ ↦ (Opens.mem_inf.1 z.property).2,
-    hC.image continuous_subtypeVal, hΨC⟩, fun t x hx ↦ ?_, ?_⟩
+  have hΨO' (t) (x : M) (hx : x ∈ O') : Ψ (t, x) = x := by
+    rw [show x = ((⟨x, hO'W hx⟩ : W) : M) from rfl, hΨW,
+      hΛ0 t _ fun s _ ↦ by rw [hβt]; exact hβO' _ hx]
+  -- `Ψ` moves only points of `C \ O'`, a compact subset of `V`.
+  refine ⟨Ψ, O', hO', hLO', fun x hx ↦ (hO'W₀ hx).1, ⟨Subtype.val '' C \ O', fun x hx ↦ ?_,
+    (hC.image continuous_subtypeVal).diff hO', fun t x hx ↦ ?_⟩, fun t x hx ↦ ?_, hΨO', ?_⟩
+  · obtain ⟨⟨z, -, rfl⟩, hz⟩ := hx
+    exact ((Opens.mem_inf.1 z.property).2).resolve_right hz
+  · by_cases hxO' : x ∈ O'
+    · exact hΨO' t x hxO'
+    · exact hΨC t x fun h ↦ hx ⟨h, hxO'⟩
   · obtain ⟨z, hz, rfl⟩ := hK'K.symm ▸ hx
     rw [hΨW, hΛK t z hz]
   -- On `W`, the pullback by `Ψ_t` is the pullback by `Λ_t` of the restricted forms.
@@ -203,9 +229,11 @@ theorem exists_smoothIsotopy_fix_mpullback_eq (f : SmoothEmbedding J I ∞ Q M)
   have h₁ : σ₁.IsClosed := h₀.of_mextDeriv_eq_sub hσ
   have hf : SmoothForm.mpullback f f.contMDiff σ₁ = SmoothForm.mpullback f f.contMDiff σ₀ := by
     rw [← sub_eq_zero, ← map_sub, ← hdσ, ← SmoothForm.mextDerivₗ_mpullback, hfσ, map_zero]
-  obtain ⟨Ψ, -, hΨf, hΨ⟩ := exists_diffeotopy_fix_eventually_mpullback_eq f h₀ h₁ hf
-    (isCompact_range f.contMDiff.continuous) subset_rfl isOpen_univ (subset_univ _)
-    (by rintro _ ⟨q, rfl⟩; exact hnd q)
+  obtain ⟨Ψ, -, -, -, -, -, hΨf, -, hΨ⟩ :=
+    exists_diffeotopy_fix_eventually_mpullback_eq f h₀ h₁ hf
+      (isCompact_range f.contMDiff.continuous) subset_rfl isOpen_univ (subset_univ _)
+      (by rintro _ ⟨q, rfl⟩; exact hnd q) isOpen_empty (fun _ h ↦ h.elim) isClosed_empty
+      (empty_subset _)
   obtain ⟨U, ⟨hU, hfU⟩, hUΨ⟩ := (hasBasis_nhdsSet (range f)).mem_iff.1 hΨ
   let U' : Opens M := ⟨U, hU⟩
   let V : Opens M := ⟨Ψ.final.symm ⁻¹' U, hU.preimage Ψ.final.symm.continuous⟩

@@ -403,9 +403,12 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq (f : SmoothEmbedding J I �
     (hf : SmoothForm.mpullback f f.contMDiff σ₁ = SmoothForm.mpullback f f.contMDiff σ₀)
     {K : Set M} (hK : IsCompact K) (hKf : K ⊆ range f) {V : Set M} (hV : IsOpen V)
     (hKV : K ⊆ V)
-    (hnd : ∀ x ∈ K, ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate) :
-    ∃ Ψ : Diffeotopy I ∞ M, (∃ C ⊆ V, IsCompact C ∧ ∀ t, ∀ x ∉ C, Ψ (t, x) = x) ∧
-      (∀ t, ∀ x ∈ K, Ψ (t, x) = x) ∧
+    (hnd : ∀ x ∈ K, ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate)
+    {O L : Set M} (hO : IsOpen O) (hσO : ∀ x ∈ O, σ₁.val x = σ₀.val x) (hL : IsClosed L)
+    (hLO : L ⊆ O) :
+    ∃ (Ψ : Diffeotopy I ∞ M) (O' : Set M), IsOpen O' ∧ L ⊆ O' ∧ O' ⊆ O ∧
+      (∃ C ⊆ V, IsCompact C ∧ ∀ t, ∀ x ∉ C, Ψ (t, x) = x) ∧
+      (∀ t, ∀ x ∈ K, Ψ (t, x) = x) ∧ (∀ t, ∀ x ∈ O', Ψ (t, x) = x) ∧
       ∀ᶠ x in 𝓝ˢ K, ∀ t : unitInterval,
         (SmoothForm.mpullback (Ψ.timeSlice t) (Ψ.timeSlice t).contMDiff
           (σ₀ + (t : ℝ) • (σ₁ - σ₀))).val x = σ₀.val x
@@ -414,9 +417,11 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq (f : SmoothEmbedding J I �
 The neighbourhood of `K` on which the identity holds is the same for
 every `t`, as the order of the quantifiers says.
 
-Proof. Take the tube `W` and the primitive `β` of
-`exists_isSmoothForm_relative_primitive`. It vanishes along `f(Q)`, since
-`f^*(σ₁ - σ₀) = 0` by `hf`. On the open submanifold `W ∩ V`, apply *Isotopy
+Proof. Take the open set `W` and the primitive `β` of
+`exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn`
+(`RelativePoincare.lean`). It vanishes along `f(Q)`, since
+`f^*(σ₁ - σ₀) = 0` by `hf`, and on an open `O' ⊇ L` inside `O`. On
+the open submanifold `W ∩ (V ∪ O')`, apply *Isotopy
 extension*'s Moser argument along a family relative to a compact set,
 `TauCeti.SmoothForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv`
 (`Moser/Family.lean`), to the points of `K`, the family
