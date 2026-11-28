@@ -11,6 +11,8 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ComplexProjectiveSpace
 import SymplecticGeometry.Geometry.Lie.Exponential.Units
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.HilbertMumford
+import SymplecticGeometry.Algebra.Lie.Unitary
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Matrix.HermitianExp
 import SymplecticGeometry.Analysis.Matrix.Spectrum
 import TauCeti.LinearAlgebra.Eigenspace.Anticommute
@@ -118,6 +120,13 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
   enough that the Kempf–Ness function is unbounded below, and by
   `SymplecticGeometry.kempfNessFunction_projectivization_mk` its value at `g⁻¹` is
   `(log ‖g • v‖² - log ‖v‖²) / 4`, which is as negative as we like for `g • v` near `0`.
+* `SymplecticGeometry.exists_mem_nonzeroPeriods_tendsto_smul_zero`: for `G` compact and
+  connected and `Gc` acting through `ρ`, if `0` lies in the closure of the `Gc`-orbit of `v ≠ 0`,
+  then along some nonzero period `λ` the vectors `ρ (C.expI (t • λ)) v` decrease in norm to `0`.
+  By the previous item `[v]` is not semistable, so
+  `SymplecticGeometry.exists_momentWeight_pos_of_not_isSemistable` gives a period of positive
+  moment weight, and `tendsto_smul_zero_of_momentWeight_pos` concludes. The differentiability
+  of `φ` and the action of `G` through `φ` follow from the hypotheses on `ρ`.
 
 ## References
 
@@ -393,20 +402,10 @@ theorem tendsto_smul_zero_of_momentWeight_pos (C : LieComplexification I G IC Gc
         atTop (𝓝 0) := by
   set Y := matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ξ)
   set X : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ := (Y : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
-  have hB : (-Complex.I • X).IsHermitian := by
-    rw [← coe_unitaryLieAlgebraEquivSelfAdjoint_apply]
-    exact (unitaryLieAlgebraEquivSelfAdjoint _ Y).property.isHermitian
-  have hA : (Complex.I • X).IsHermitian := by simpa only [neg_smul, _root_.neg_neg] using hB.neg
+  have hA : (Complex.I • X).IsHermitian := isHermitian_I_smul_coe_unitaryLieAlgebra Y
   set x := WithLp.toLp 2 v
-  have hs : {i | hA.eigenvectorBasis.repr x i ≠ 0}.toFinset.Nonempty := by
-    by_contra h
-    refine hv ?_
-    have hx : x = 0 := by
-      rw [← hA.eigenvectorBasis.repr.map_eq_zero_iff]
-      ext i
-      by_contra hi
-      exact h ⟨i, by simpa using hi⟩
-    simpa [x] using hx
+  have hs : {i | hA.eigenvectorBasis.repr x i ≠ 0}.toFinset.Nonempty :=
+    hA.eigenvectorBasis.toFinset_setOf_repr_ne_zero_nonempty_iff.mpr (by simpa [x] using hv)
   rw [momentWeight_projectivizationMoment_mk C ρ φ hφ hρ hsmul ξ hv hA hs] at hpos
   have hlt (i) (hi : hA.eigenvectorBasis.repr x i ≠ 0) : hA.eigenvalues i < 0 :=
     (Finset.le_sup' (s := {i | hA.eigenvectorBasis.repr x i ≠ 0}.toFinset) hA.eigenvalues
@@ -625,6 +624,60 @@ theorem not_isSemistable_projectivization_mk [I.Boundaryless] [IC.Boundaryless] 
       ⟨((φ g : GL (Fin (n + 1)) ℂ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ),
         mem_unitarySubgroup_GL_iff_mem_unitaryGroup.1 (φ g).property⟩ fun w ↦ by
         simp [hsmul, Subgroup.smul_def, Units.smul_def, Matrix.smul_eq_mulVec]
+
+open Filter in
+open scoped Topology _root_.Bundle in
+/-- **Destabilizing periods in the linear case.** Let `G` be compact and connected, and let `Gc`
+act on `ℂⁿ⁺¹` through a smooth representation `ρ : Gc → GL(n + 1, ℂ)` whose derivative at `1` is
+complex and which restricts along `C.toHom` to `φ : G →* U(n + 1)`, the action being a
+complexified action of that of `G` for multiplication by `i`. If `v ≠ 0` and `0` lies in the
+closure of the orbit of `v` under `Gc`, then for some nonzero period `λ` of the exponential map of
+`G`, `ρ (C.expI (t • λ)) v` is antitone in the Hermitian norm and tends to `0` as `t → ∞`. -/
+theorem exists_mem_nonzeroPeriods_tendsto_smul_zero [I.Boundaryless] [IC.Boundaryless]
+    [CompactSpace G] [T2Space G] {C : LieComplexification I G IC Gc}
+    (h : IsComplexifiedAction C (ofComplexManifold (Fin (n + 1) → ℂ) (Fin (n + 1) → ℂ)))
+    (ρ : ContMDiffMonoidMorphism IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) ∞ Gc
+      (GL (Fin (n + 1)) ℂ))
+    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
+    (hφ : ∀ g, (φ g : GL (Fin (n + 1)) ℂ) = ρ (C.toHom g))
+    (hρ : ∀ Z : GroupLieAlgebra IC Gc,
+      mfderiv IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
+          (fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) 1 (C.cplx Z) =
+        Complex.I • (show Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ from
+          mfderiv IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
+            (fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) 1 Z))
+    (hsmul : ∀ (g : Gc) (v : Fin (n + 1) → ℂ),
+      g • v = (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v)
+    {v : Fin (n + 1) → ℂ} (hv : v ≠ 0)
+    (h0 : (0 : Fin (n + 1) → ℂ) ∈ closure (MulAction.orbit Gc v)) :
+    ∃ l ∈ nonzeroPeriods I G,
+      Antitone (fun t : ℝ ↦ ‖WithLp.toLp 2
+        ((ρ (C.expI (t • l)) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v)‖) ∧
+      Tendsto (fun t : ℝ ↦ (ρ (C.expI (t • l)) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v)
+        atTop (𝓝 0) := by
+  have := h.contMDiffSMul
+  have hφd : MDifferentiableAt I 𝓘(ℝ, 𝔨[Fin (n + 1)]) φ 1 :=
+    (contMDiff_unitarySubgroup_iff.2 <| (ρ.contMDiff_toFun.comp C.toHom.contMDiff_toFun).congr
+      fun g ↦ by simp [hφ]).mdifferentiableAt (by simp)
+  have hsmulG (g : G) (w : Fin (n + 1) → ℂ) : g • w = φ g • w := by
+    rw [← h.toHom_smul, hsmul, ← hφ, Subgroup.smul_def, Units.smul_def, Matrix.smul_eq_mulVec]
+  let := (compatible_fubiniStudyForm (n := n)).riemannianBundle
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, Fin n → ℂ) 1 (Fin n → ℂ)
+      (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ TangentSpace 𝓘(ℝ, Fin n → ℂ) x) :=
+    have := (compatible_fubiniStudyForm (n := n)).isContMDiffRiemannianBundle
+    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+  obtain ⟨b, hbs, hbp, hbG⟩ :=
+    Lie.exists_isSymm_posDef_continuousBilinearMap_adjoint_invariant (I := I) (G := G)
+  obtain ⟨l, hl, hpos⟩ := exists_momentWeight_pos_of_not_isSemistable
+    (isComplexifiedAction_projectivization h)
+    (isEquivariantMomentMap_neg_projectivizationMoment φ hφd hsmulG)
+    compatible_fubiniStudyForm.inner_riemannianBundle (B := b.toBilinForm)
+    ⟨fun x y ↦ by simpa using hbs x y⟩ (fun x hx ↦ by simpa using hbp x hx)
+    (Representation.isInvariantForm_iff.2 fun g x y ↦ by
+      simpa only [ContinuousLinearMap.toBilinForm_apply, adjointRepresentation_apply] using
+        hbG g x y)
+    (not_isSemistable_projectivization_mk h φ hφd hsmulG hv h0)
+  exact ⟨l, hl, (tendsto_smul_zero_of_momentWeight_pos C ρ φ hφ hρ hsmul l hv hpos).2⟩
 
 end KempfNessFunction
 
