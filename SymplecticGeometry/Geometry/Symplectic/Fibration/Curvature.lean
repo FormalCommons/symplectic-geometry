@@ -38,10 +38,10 @@ where `Ω(v₁, v₂) = [v₁♯, v₂♯] - [v₁, v₂]♯` is `hD.curvature v
 assumed. When `τ` is closed, the last term vanishes, and the identity says that on each fibre the
 contraction of `τ` with the curvature is the differential of the restriction of `τ(v₁♯, v₂♯)`.
 
-As a consequence, two closed two-forms `τ` and `τ'` that agree whenever one argument is vertical
-(so that they have the same connection) give functions `τ(v₁♯, v₂♯)` and `τ'(v₁♯, v₂♯)` with
-the same derivative along every vertical vector: both sides of the identity for `τ'` agree with
-those for `τ`.
+As a consequence, two two-forms `τ` and `τ'` that agree whenever one argument is vertical
+(so that they have the same connection), and whose exterior derivatives vanish at a point `x`,
+give functions `τ(v₁♯, v₂♯)` and `τ'(v₁♯, v₂♯)` with the same derivative along every vertical
+vector at `x`: both sides of the identity for `τ'` agree with those for `τ`.
 
 The proof follows Guillemin–Lerman–Sternberg [GuilleminLermanSternberg1996], §1.3–1.4. Extend `η`
 to a vertical vector field `W` (the vertical projection of a local extension of `η`) and expand
@@ -121,9 +121,9 @@ exactly when `∂ᵢαⱼ(x) - ∂ⱼαᵢ(x)` is the differential of a smooth f
 
 * `TauCeti.IsEhresmannConnection.apply_curvature_eq_mvfderiv_sub_mextDeriv`: the curvature
   identity for the connection of a two-form.
-* `TauCeti.IsEhresmannConnection.mvfderiv_val_horizontalLiftField_eq_of_isClosed`: for two
-  closed forms with the same connection, `τ(v₁♯, v₂♯)` and `τ'(v₁♯, v₂♯)` have the same
-  derivative along vertical vectors.
+* `TauCeti.IsEhresmannConnection.mvfderiv_val_horizontalLiftField_eq_of_mextDeriv_eq_zero`:
+  for two forms with the same connection, closed at `x`, `τ(v₁♯, v₂♯)` and `τ'(v₁♯, v₂♯)` have
+  the same derivative along vertical vectors at `x`.
 * `TauCeti.IsEhresmannConnection.curvatureIn_coordChange`: the curvature read in two
   trivializations differs by the derivative of the coordinate change.
 * `TauCeti.IsEhresmannConnection.hasHamiltonianCurvature_iff_forall_exists`: for an atlas whose
@@ -131,6 +131,9 @@ exactly when `∂ᵢαⱼ(x) - ∂ⱼαᵢ(x)` is the differential of a smooth f
 * `TauCeti.IsEhresmannConnection.apply_curvature_eq_mvfderiv_of_isHamiltonianVectorField`: for a
   Hamiltonian `f` of the curvature read in a chart `e`, the contraction of `τ` with the curvature
   is `df` composed with the derivative of the fibre coordinate of `e`, on vertical vectors.
+* `TauCeti.IsEhresmannConnection.apply_curvature_eq_apply_curvatureIn`: at `e⁻¹ (b, y)`, the
+  value of `τ` on the curvature and a vertical vector `w` is that of `σ` at `y` on the curvature
+  read in `e` and the image of `w` under the derivative of the fibre coordinate of `e`.
 * `TauCeti.IsEhresmannConnection.hasHamiltonianCurvature_of_curvature_eq_zero`: a connection with
   vanishing curvature has Hamiltonian curvature.
 * `TauCeti.IsEhresmannConnection.curvatureIn_local`: the curvature of two constant fields in a
@@ -242,19 +245,19 @@ theorem apply_curvature_eq_mvfderiv_sub_mextDeriv
   rw [h, zero_apply, zero_apply]
   abel
 
-/-- **Closed forms with the same connection.** Let `τ` and `τ'` be closed two-forms that agree on
-`(η, v)` for every vertical vector `η` and every tangent vector `v`, so that they have the same
-horizontal spaces, and let `hD` be the connection of `τ`, a `C^n` Ehresmann connection with
-`1 ≤ n` on a `C^2` map `proj`. Let `v₁ v₂` be vector fields on `B`, `C^1` at `proj x`. Then the
-functions `τ'(v₁♯, v₂♯)` and `τ(v₁♯, v₂♯)` have the same derivative along every vertical vector
-`η` at `x`. -/
-theorem mvfderiv_val_horizontalLiftField_eq_of_isClosed
+/-- **Forms closed at a point, with the same connection.** Let `τ` and `τ'` be two-forms that
+agree on `(η, v)` for every vertical vector `η` and every tangent vector `v`, so that they have the
+same horizontal spaces, and whose exterior derivatives vanish at `x`. Let `hD` be the connection
+of `τ`, a `C^n` Ehresmann connection with `1 ≤ n` on a `C^2` map `proj`, and let `v₁ v₂` be vector
+fields on `B`, `C^1` at `proj x`. Then the functions `τ'(v₁♯, v₂♯)` and `τ(v₁♯, v₂♯)` have the
+same derivative along every vertical vector `η` at `x`. -/
+theorem mvfderiv_val_horizontalLiftField_eq_of_mextDeriv_eq_zero
     (hD : IsEhresmannConnection IM IB n proj (SmoothTwoForm.horizontalDistribution IB proj τ))
     (hn : 1 ≤ n) (hproj : ContMDiff IM IB 2 proj) {τ' : SmoothTwoForm IM M}
-    (hτ : τ.IsClosed) (hτ' : τ'.IsClosed)
     (h : ∀ y, ∀ η ∈ (mfderiv IM IB proj y).ker, ∀ v : TangentSpace IM y,
       τ.bilinFormAt y η v = τ'.bilinFormAt y η v)
-    {v₁ v₂ : Π b : B, TangentSpace IB b} {x : M}
+    {v₁ v₂ : Π b : B, TangentSpace IB b} {x : M} (hτ : mextDeriv τ.val x = 0)
+    (hτ' : mextDeriv τ'.val x = 0)
     (hv₁ : ContMDiffAt IB IB.tangent 1 (T% v₁) (proj x))
     (hv₂ : ContMDiffAt IB IB.tangent 1 (T% v₂) (proj x))
     {η : TangentSpace IM x} (hη : η ∈ (mfderiv IM IB proj x).ker) :
@@ -276,8 +279,8 @@ theorem mvfderiv_val_horizontalLiftField_eq_of_isClosed
     exact apply_curvature_eq_mvfderiv_sub_mextDeriv hD' hn hproj hv₁ hv₂ hη
   have h' := key _ hD hdist
   have h₀ := apply_curvature_eq_mvfderiv_sub_mextDeriv hD hn hproj hv₁ hv₂ hη
-  rw [(SmoothForm.isClosed_def τ).1 hτ] at h₀
-  rw [(SmoothForm.isClosed_def τ').1 hτ'] at h'
+  rw [hτ] at h₀
+  rw [hτ'] at h'
   -- `τ` and `τ'` pair the curvature with the vertical vector `η` alike.
   have hΩ : τ'.val x ![hD.curvature v₁ v₂ x, η] = τ.val x ![hD.curvature v₁ v₂ x, η] := by
     have hη' := h x η hη (hD.curvature v₁ v₂ x)
@@ -443,6 +446,38 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [CompleteSpac
 
 attribute [local instance] IsManifold.minSmoothness_of_isRCLikeNormedField
 
+/-- **The curvature against a vertical vector, read on the fibre.** Let `hD` be a `C^n`
+Ehresmann connection, `1 ≤ n`, and let `τ` restrict to `σ` on the fibres of a smooth atlas `A`.
+Let `b` be in the base set of the chart `e = A.trivAt b'`, and `v₁ v₂` fields on `B`, `C^1` at
+`b`. At the point `x = e⁻¹ (b, y)` and for every vertical vector `w` at `x`, `τ(Ω, w)`, where `Ω`
+is the curvature of `v₁ v₂` at `x`, is the value of `σ` at `y` on the curvature read in `e`,
+`hD.curvatureIn IF e b v₁ v₂ y`, and on the image of `w` under the derivative of the fibre
+coordinate of `e`. -/
+theorem apply_curvature_eq_apply_curvatureIn (hn : 1 ≤ n) {A : MapFiber.Atlas F proj}
+    (hA : A.IsContMDiff ∞ IB IF IM) {σ : SmoothTwoForm IF F} {τ : SmoothTwoForm IM M}
+    (hτ : A.RestrictsTo σ τ) {b' b : B} (hb : b ∈ (A.trivAt b').baseSet)
+    {v₁ v₂ : Π b : B, TangentSpace IB b} (hv₁ : ContMDiffAt IB IB.tangent 1 (T% v₁) b)
+    (hv₂ : ContMDiffAt IB IB.tangent 1 (T% v₂) b) (y : F)
+    {w : TangentSpace IM ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y))}
+    (hw : w ∈ (mfderiv IM IB proj ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y))).ker) :
+    τ.val ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y))
+        ![hD.curvature v₁ v₂ ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y)), w] =
+      σ.val y ![hD.curvatureIn IF (A.trivAt b') b v₁ v₂ y,
+        mfderiv IM IF (fun z ↦ (A.trivAt b' z).2)
+          ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y)) w] := by
+  have hx : proj ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y)) = b :=
+    (A.trivAt b').proj_symm_apply' hb
+  rw [← hx] at hv₁ hv₂
+  have hker := hD.curvature_mem_ker hn ((hA.contMDiff_proj _).of_le (by simp)) hv₁ hv₂
+  have hy : (A.trivAt b' ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y))).2 = y := by
+    rw [(A.trivAt b').apply_symm_apply' hb]
+  -- On vertical vectors, `τ` is the pull-back of `σ` by the fibre coordinate of `A.trivAt b'`.
+  rw [hτ.apply_eq_mpullback_snd_trivAt hA (hx.symm ▸ hb)
+    (fun i ↦ by fin_cases i; exacts [hker, hw]), mpullback_apply_pair, hy, curvatureIn_def]
+  -- The two sides differ only in the point of `F` in the type of the tangent vectors, the
+  -- fibre coordinate of `e⁻¹ (b, y)` or `y`, whose tangent spaces agree by definition.
+  rfl
+
 /-- **The curvature against a vertical vector, from a Hamiltonian.** Let `hD` be a `C^n`
 Ehresmann connection, `1 ≤ n`, and let `τ` restrict to `σ` on the fibres of a smooth atlas `A`.
 Let `b` be in the base set of the chart `e = A.trivAt b'`, and `v₁ v₂` fields on `B`, `C^1` at
@@ -461,24 +496,17 @@ theorem apply_curvature_eq_mvfderiv_of_isHamiltonianVectorField (hn : 1 ≤ n)
     {x : M} (hx : proj x = b) {w : TangentSpace IM x} (hw : w ∈ (mfderiv IM IB proj x).ker) :
     τ.val x ![hD.curvature v₁ v₂ x, w] =
       mvfderiv IF f (A.trivAt b' x).2 (mfderiv IM IF (fun y ↦ (A.trivAt b' y).2) x w) := by
-  subst hx
-  set e := A.trivAt b'
-  have hker := hD.curvature_mem_ker hn ((hA.contMDiff_proj x).of_le (by simp)) hv₁ hv₂
-  -- The curvature read in `e` at `(e x).2` is the image of the curvature at `x`. The tangent
-  -- spaces of `F` at the fibre coordinates of `x` and of `e⁻¹ (proj x, (e x).2)` agree only by
-  -- definition, so the point is generalized before it is replaced.
-  have hc : (hD.curvatureIn IF e (proj x) v₁ v₂ (e x).2 : EF) =
-      mfderiv IM IF (fun y ↦ (e y).2) x (hD.curvature v₁ v₂ x) := by
-    have key : ∀ x', x' = x → (mfderiv IM IF (fun y ↦ (e y).2) x' (hD.curvature v₁ v₂ x') : EF) =
-        mfderiv IM IF (fun y ↦ (e y).2) x (hD.curvature v₁ v₂ x) := by
-      rintro _ rfl
-      rfl
-    rw [curvatureIn_def]
-    exact key _ (e.symm_apply_mk_proj (e.mem_source.2 hb))
-  -- On vertical vectors, `τ` is the pull-back of `σ` by the fibre coordinate of `e`.
-  rw [hτ.apply_eq_mpullback_snd_trivAt hA hb (fun i ↦ by fin_cases i; exacts [hker, hw]),
-    mpullback_apply_pair, ← hc, ← SmoothBundleForm.eval₂_apply,
-    SmoothTwoForm.isHamiltonianVectorField_iff.1 hX]
+  obtain ⟨y, rfl⟩ : ∃ y, (A.trivAt b').toOpenPartialHomeomorph.symm (b, y) = x :=
+    ⟨_, hx ▸ (A.trivAt b').symm_apply_mk_proj ((A.trivAt b').mem_source.2 (hx ▸ hb))⟩
+  -- The derivative of `f` at the fibre coordinate of `e⁻¹ (b, y)` and at `y`: the two points
+  -- are equal, and their tangent spaces agree by definition.
+  have key : ∀ y', y' = y → ∀ v : EF, mvfderiv IF f y v = mvfderiv IF f y' v := by
+    rintro _ rfl _
+    rfl
+  rw [hD.apply_curvature_eq_apply_curvatureIn hn hA hτ hb hv₁ hv₂ y hw]
+  exact (SmoothBundleForm.eval₂_apply σ y _ _).symm.trans
+    ((SmoothTwoForm.isHamiltonianVectorField_iff.1 hX y _).trans
+      (key _ (by rw [(A.trivAt b').apply_symm_apply' hb]) _))
 
 end HamiltonianApply
 

@@ -723,12 +723,17 @@ containing `ι '' closedBall 0 1`:
   `r₀ ∈ Ioo δ γ`, for all `r ≥ r₀` when `ℓ` is near `-8 * δ` (as issue
   14d7 needs; not for all `r > δ`, since for `-8 * δ < ℓ` the standard
   leaf has a finite slope at `δ`),
+  for some `ℓ₃ ∈ Ioo (-8 * δ) 0` both
+  `ContDiffOn ℝ ∞ (Function.uncurry χ) U` for some
+  `U ∈ 𝓝ˢ (Icc (-8 * δ) ℓ₃ ×ˢ Ioi δ)` and
+  `0 < deriv (fun ℓ' ↦ χ ℓ' r) ℓ` for `ℓ ∈ Icc (-8 * δ) ℓ₃` and
+  `δ < r` (as issue 14d7 needs),
   `Tendsto (deriv (χ ℓ)) (𝓝[>] δ) atTop`, `χ ℓ ≤ χ 1` on `Ioi δ` and
   `1 < χ 1 δ < 1 + γ`. The book's family is piecewise smooth in `ℓ`,
   smooth in `(ℓ, r)` on each piece, so the statement asks for every
   `r`-derivative `iteratedDeriv k (χ ℓ) r`, `χ` included, to be jointly
   continuous on `Icc (-8 * δ) 1 ×ˢ Ioi δ` (issue 14d6 uses `k ≤ 2`), and
-  not for smoothness in `ℓ`.
+  for smoothness in `ℓ` only on the low leaves, as above.
   - `isConvexShapeAt_sqrt_sub` (in `Surround/SpecialShape.lean`, next to
     `isConvexShapeAt_sqrt`): for `1 < a`, `0 < r` and `c < a * r ^ 2`,
     `r ↦ √(a * r ^ 2 - c)` is a convex shape at `r`. With
@@ -1434,12 +1439,12 @@ containing `ι '' closedBall 0 1`:
     `∂H/∂s ≤ 0` in `exists_modelHandle_exterior`.
 
     *Where the family is made smooth.* Take `χ` from
-    `exists_convexShapeFamily_surround` with `γ / 2` for `γ`, `χ₁ = χ 1`,
+    `exists_convexShapeFamily_surround` with `γ / 8` for `γ`, `χ₁ = χ 1`,
     its `r₀`, and write `χ̃ u = χ ℓ` for `u = ℓ * |ℓ|`; `ℓ ↦ ℓ * |ℓ|` is
     a homeomorphism, so the `r`-derivatives of `χ̃` are jointly continuous
     as those of `χ` are. Continue `χ̃` past `u = 1` by
     `χ₁ r + √(64 * r ^ 2 + u) - √(64 * r ^ 2 + 1)`, which is smooth in
-    `(u, r)`, standard for `γ / 2 ≤ r`, a convex shape for `u` close to `1`
+    `(u, r)`, standard for `γ / 8 ≤ r`, a convex shape for `u` close to `1`
     by `exists_forall_isConvexShapeAt_of_abs_sub_lt`, and strictly above
     `χ₁`, hence above every earlier member, for `u > 1`. There is one
     smoothing, by `exists_shapeFoliation`, on
@@ -1464,7 +1469,7 @@ containing `ι '' closedBall 0 1`:
     `-8 * δ` is needed.
 
     The clause this uses is one that `exists_convexShapeFamily_surround`
-    does not state yet: for some `ℓ₃ ∈ Ioo (-8 * δ) 0`, `χ` is smooth in
+    states: for some `ℓ₃ ∈ Ioo (-8 * δ) 0`, `χ` is smooth in
     `(ℓ, r)` on a neighbourhood of `Icc (-8 * δ) ℓ₃ ×ˢ Ioi δ`, with
     `0 < ∂χ/∂ℓ` there. It holds for the leaves `sqrtSubLeaf L δ ℓ` that the
     family takes for `ℓ ≤ 0` (`exists_convexShapeFamily_sqrt_sub` has the
@@ -1488,12 +1493,15 @@ containing `ι '' closedBall 0 1`:
     `Q` smooth in `(u, R)`, nondecreasing in `R` and nonincreasing in `u`.
     What the construction must give:
     - where `|q u - ρ̂ u| < w`, both curves are convex shapes over `R`, so
-      `isConvexShapeOverRAt_smoothedMin` applies; elsewhere `ρ u` is one of
+      `isConvexShapeOverRAt_smoothedMin` applies, given its width
+      hypotheses `w ≤ q u R`, `w ≤ ρ̂ u R` and
+      `w * (|∂q/∂R| + |∂ρ̂/∂R|) ≤ 2 * R`; elsewhere `ρ u` is one of
       them;
-    - `q u ≤ ρ̂ u - w` on `Icc 0 (R_q u)`, and `R_q u` lies above every
-      height where `ρ̂ u` is not smooth in `(u, R)`: the corner of the leaf
-      of issue 14d5, the radius `r_a` of `ψ u`, and the switch from `st u`
-      to `ψ̂ u` at `u₀ + η`. So the leaf is the cylinder `c u` there;
+    - for `u ≥ u₀ + η / 2`, `q u ≤ ρ̂ u - w` on `Icc 0 (R_q u)` (for
+      smaller `u`, `q u` lies above `st u` or crosses it there), and
+      `R_q u` lies above every height where `ρ̂ u` is not smooth in
+      `(u, R)`: the corner of the leaf of issue 14d5, the radius `r_a` of
+      `ψ u`, and the switch from `st u` to `ψ̂ u` at `u₀ + η`. So the leaf is the cylinder `c u` there;
     - `q u ≥ ρ̂ u + w` from some `R` on, for good. Beyond that `ρ u = ψ̂ u`,
       standard for `γ ≤ r`, and `q u` need not be a convex shape there: a
       curve that comes back towards `ψ̂ u` after the crossing (a finding of
@@ -1503,37 +1511,69 @@ containing `ι '' closedBall 0 1`:
       (`deriv_smoothedMax_weighted`), and `∂q/∂u = c' + ∂Q/∂u < 0`,
       `∂ψ̂/∂R > 0`, `(st u)' ≥ 0`, `∂Q/∂R ≥ 0`.
 
-    *The leaves near `u₀`.* Let `η > 0` with `2 * η ≤ u₃ - u₀`; then
-    `ψ = χ̃` is standard on `Ici r₀` for `u ≤ u₀ + 2 * η`, as the leaves
-    with `ℓ ≤ 0` are. For `u ≤ u₀ + 2 * η` take `R_q u = R_q` above
-    `√(64 * r₀ ^ 2 + u)`, the height of `r₀` on those leaves, which is
-    above their corners, and `Q u = Q` with slope rising from `0` to
-    `1 / 2` on `Icc R_q (3 * R_q)` with `Q'' ≤ 1 / (2 * R_q)`, and `1 / 2`
-    beyond. As `(st u)' ≤ 1 / 8`, `q u - st u` increases on
-    `Ici (3 * R_q)`.
+    *The leaves near `u₀`.* The clause on `r₀` of
+    `exists_convexShapeFamily_surround` holds only for `ℓ` close to
+    `-8 * δ`, say for `ℓ ∈ Icc (-8 * δ) ℓ₄` with `ℓ₄ ≤ ℓ₃`; take `u₃`
+    below `-ℓ₄ ^ 2` too. `exists_shapeFoliation` keeps `χ̃` on a
+    neighbourhood of the side `{u₃} ×ˢ Icc r_a γ` of its rectangle, so on
+    `Icc u₃ u₃' ×ˢ Icc r_a γ` for some `u₃' ∈ Ioo u₃ (-ℓ₄ ^ 2)`, the kept
+    strip at `u₃`. For `u ≤ u₃'` the leaf `ψ u` is then `χ̃ u` on all of
+    `Ioi δ`, standard on `Ici r₀`, and `ψ̂ u` is the inverse of `χ̃ u` as
+    for `u < u₃`, smooth in `(u, R)` above the corner by the clause on
+    `ℓ₃`: the side `u = u₃` of the rectangle does not show. Let `η > 0`
+    with `2 * η ≤ u₃ - u₀`. For `u ≤ u₃'` take
+    `R_q u = R_q = 8 * (r₀ + 2 * δ)`, and `Q u = Q` with slope rising from
+    `0` to `1 / 2` on `Icc R_q (3 * R_q)` with `Q'' ≤ 1 / (2 * R_q)`, and
+    `1 / 2` beyond. As `χ̃ u` increases on `Ici δ`, its corner height
+    `χ̃ u δ` is below `χ̃ u r₀ = √(64 * r₀ ^ 2 + u) < 8 * r₀ < R_q`: `R_q`
+    lies above the corners of all these leaves. This answers, for
+    `u ≤ u₃'`, the question of the review of #8934 on the corner heights
+    of the low leaves, with no new clause in issue 14d5. Beyond `R_q` both
+    choices of `ρ̂ u` are `st u`, whose slope `R / (8 * √(R ^ 2 - u))` is
+    below `1 / 8` as `u < 0`, so `q u - st u` increases on
+    `Ici (3 * R_q)` with slope at least `3 / 8`. Take `w` at most half of
+    `st u₃' 0`, so `w ≤ δ / 2`.
     - For `u ≤ u₀ + η / 3`, take `c u ≥ st u (3 * R_q) + w`. Then
       `q u ≥ st u + w` everywhere and `ρ u = st u` exactly, for `u < u₀`
       too: the leaves just above the bottom one are standard, with no
       crossing and no width tending to `0`.
-    - For `u ∈ Icc (u₀ + η / 2) (u₀ + 2 * η)`, take
-      `c u ≤ st u 0 - w`. Both choices of `ρ̂ u` are at least `st u 0` on
-      `Icc 0 R_q` (the leaf of 14d5 over `R` is at least `δ`), so the leaf
-      is the cylinder `c u` there whichever `ρ̂ u` is; beyond `R_q` both are
-      `st u`. So the switch at `u₀ + η` does not show, and `ρ` is smooth in
-      `(u, R)` across it. Since `q u - st u` increases on `Ici (3 * R_q)`
-      with slope at least `3 / 8`, `q u ≥ st u + w` from some `R` on.
-    - The criterion where `|q u - st u| < w`: on `Icc 0 R_q` the curve
-      `q u` is constant. On the bend, `q u < st u (3 * R_q) + w ≤ R_q / 2`
-      for small `δ` (as `R_q ≥ 8 * r₀` and `δ ≪ r₀`), so
-      `1 / q - q' ^ 3 / R ≥ 2 / R_q - 1 / (8 * R_q) > Q''`. On the straight
-      part `q'' = 0`, `q < R / 8 + δ + w` gives `q' * q < R` and
-      `q' ^ 3 / R < 1 / q` (`isConvexShapeOverRAt_iff`).
-    For `u ≥ u₀ + 2 * η` the next design issue chooses `c`, `R_q u` and
-    `Q u`, joining the cylinder to `ψ̂ u` past the corner of the leaf of
-    14d5 for `u ≤ u₃` and past `r_a` beyond, where `ψ̂ u` is still flat
-    enough; `R_q u ≥ 1` for `u ≥ u₁`. It also designs the top end: the
-    leaves near `u₄`, so that the leaf `1` is `Σ'`, and the constants of
-    `Σ'`.
+    - For `u ∈ Icc (u₀ + η / 2) u₃'`, take `c u ≤ st u 0 - w` for
+      `u ≤ u₀ + η`; then `c u < δ - w` beyond, as `c` decreases. On
+      `Icc 0 R_q`, `st u ≥ st u 0` and the leaf of 14d5 over `R` is at
+      least `δ ≥ st u 0`, so `q u ≤ ρ̂ u - w` there whichever `ρ̂ u` is, and
+      the leaf is the cylinder `c u`. So the switch at `u₀ + η` does not
+      show, and `ρ` is smooth in `(u, R)` across it.
+    - The crossing ends early, for every `u ∈ Ioc (u₀ + η / 3) u₃'`: as
+      `c u > 0` and `√(R ^ 2 - u) ≤ R + 8 * δ`, `q u - st u` is at least
+      `-(3 * R_q + 8 * δ) / 8` at `3 * R_q`, so `q u ≥ st u + w` on
+      `Ici R_e` with `R_e = 4 * R_q + 6 * δ`, and `ρ u = st u` there.
+      Below `R_e`, `ρ u ≤ ρ̂ u ≤ st u R_e ≤ 4 * r₀ + 10 * δ`, as the smoothed
+      minimum lies below both curves and `ρ̂ u` increases. This is below
+      `γ` when `r₀ < γ / 8` and `δ < γ / 20`; so `χ` is taken from 14d5
+      with `γ / 8` for `γ`, and the leaf `ρ u` is standard wherever
+      `γ ≤ ρ u R`.
+    - The criterion where `|q u - ρ̂ u| < w`, for every `u ≤ u₃'`: on
+      `Icc 0 R_q` the curve `q u` is the cylinder `c u`. Beyond `R_q`,
+      `ρ̂ u = st u` and `q u < st u + w ≤ R / 8 + 2 * δ`. On the bend this
+      gives `q u < 3 * R_q / 8 + 2 * δ ≤ R_q / 2`, as `R_q ≥ 16 * δ`, so
+      `1 / q - q' ^ 3 / R ≥ 2 / R_q - 1 / (8 * R_q) > Q''`, and
+      `q' * q < R`, `Q'' < (1 + q' ^ 2) / q`. On the straight part
+      `q'' = 0`, and `q < R / 8 + 2 * δ` gives `q' * q < R` and
+      `q' ^ 3 / R < 1 / q` (`isConvexShapeOverRAt_iff`). The width
+      hypotheses: where the curves are that close, both are at least `w`,
+      as `ρ̂ u ≥ min δ (st u 0) ≥ 2 * w`. Beyond `R_q`,
+      `|q'| + |(st u)'| ≤ 5 / 8` and `R ≥ R_q ≥ w`. On `Icc 0 R_q`,
+      `q' = 0`, and the curves meet there only for `u < u₀ + η / 2`, where
+      `ρ̂ u = st u` with `(st u)' ≤ R / (8 * √(-u))` and
+      `√(-u) = 8 * st u 0 ≥ 16 * w`.
+    `c` is one smooth function with `c' < 0` and `0 < c`; the bounds above
+    ask nothing of it past `u₃'`, where it goes on decreasing and stays
+    below `δ - w`. For `u > u₃'` the next design issue continues `c`, and
+    chooses `R_q u` and `Q u`, equal to `R_q` and `Q` near `u₃'`, so that
+    `q` stays smooth in `(u, R)`, joining the cylinder to `ψ̂ u` past
+    `r_a`, where `ψ̂ u` is still flat enough; `R_q u ≥ 1` for `u ≥ u₁`. It
+    also designs the top end: the leaves near `u₄`, so that the leaf `1` is
+    `Σ'`, and the constants of `Σ'`.
 
     *Near the axis* (`s = R ^ 2 < σ` with `σ < R_q ^ 2`), with
     `F u s = √(s - u) / 8`, the leaves are
@@ -1547,7 +1587,7 @@ containing `ι '' closedBall 0 1`:
     `2 * s * T'' ≤ 4 * s * m' ^ 2 ≤ s / (64 * (s - u)) ≤ 1 / 64`, and
     `T' + 2 * s * max T'' 0 < 1`, at `s = 0` too; `∂T/∂u < 0` and
     `T' ≥ 0` as above. The next design issue keeps `q u` constant on
-    `Icc 0 (√σ)` for `u ≥ u₀ + 2 * η`, so `T u = c u ^ 2` there.
+    `Icc 0 (√σ)` for `u > u₃'`, so `T u = c u ^ 2` there.
 
     *Lemmas.*
     - `isConvexShapeOverRAt_sqrt_comp_sq` (`Surround/ConvexShape/Basic.lean`):

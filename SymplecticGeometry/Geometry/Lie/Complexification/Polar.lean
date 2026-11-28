@@ -51,6 +51,8 @@ a curve. It ends with the example `Circle` in `ℂˣ`.
 ## Main results
 
 * `SymplecticGeometry.LieComplexification.contMDiff_expI`: `expI` is smooth.
+* `SymplecticGeometry.LieComplexification.hasMFDerivAt_expI_mul_toHom_mulInvariantExp_zero`: the
+  derivative of `(ξ, η) ↦ expI ξ * toHom (exp η)` at `0` is `(ξ, η) ↦ cplx (lieMap ξ) + lieMap η`.
 * `SymplecticGeometry.LieComplexification.commute_expI_of_lie_eq_zero`: `expI η` and `expI ξ`
   commute when `⁅η, ξ⁆ = 0`.
 * `SymplecticGeometry.LieComplexification.isClosedEmbedding_toHom`: `toHom` is a closed
@@ -188,6 +190,35 @@ Lie algebra of `G`: it is `ξ ↦ polar (ξ, 1)`. -/
 theorem contMDiff_expI : ContMDiff 𝓘(ℝ, E) IC ∞ fun ξ : E ↦ C.expI ξ :=
   (C.polar.contMDiff.comp (contMDiff_id.prodMk (contMDiff_const (c := (1 : G))))).congr
     fun ξ ↦ (C.polar_apply ξ 1).trans (by rw [map_one, mul_one]) |>.symm
+
+/-- **The derivative of `(ξ, η) ↦ expI ξ * toHom (exp η)` at `0`.** Read on `E × E`, where `E` is
+the model space of the Lie algebra of `G`, the map `(ξ, η) ↦ C.expI ξ * C.toHom (exp η)` has
+derivative `(ξ, η) ↦ C.cplx (C.lieMap ξ) + C.lieMap η` at `0`. -/
+theorem hasMFDerivAt_expI_mul_toHom_mulInvariantExp_zero [FiniteDimensional ℝ E] [T2Space G]
+    [BoundarylessManifold I G] :
+    HasMFDerivAt 𝓘(ℝ, E × E) IC
+      (fun p : E × E ↦ C.expI p.1 * C.toHom (mulInvariantExp (I := I) (p.2 : GroupLieAlgebra I G)))
+      0
+      (LinearMap.toContinuousLinearMap
+        (C.cplx.toLinearMap ∘ₗ C.lieMap.toLinearMap ∘ₗ LinearMap.fst ℝ E E +
+          C.lieMap.toLinearMap ∘ₗ LinearMap.snd ℝ E E) : E × E →L[ℝ] EC) := by
+  have := C.finiteDimensional
+  let L₁ : E × E →L[ℝ] EC := LinearMap.toContinuousLinearMap
+    (C.cplx.toLinearMap ∘ₗ C.lieMap.toLinearMap ∘ₗ LinearMap.fst ℝ E E)
+  let L₂ : E × E →L[ℝ] EC := LinearMap.toContinuousLinearMap
+    (C.lieMap.toLinearMap ∘ₗ LinearMap.snd ℝ E E)
+  have hL₁ (p : E × E) : L₁ p = C.cplx (C.lieMap p.1) := rfl
+  have hL₂ (p : E × E) : L₂ p = C.lieMap p.2 := rfl
+  have hfun :
+      (fun p : E × E ↦
+        C.expI p.1 * C.toHom (mulInvariantExp (I := I) (p.2 : GroupLieAlgebra I G))) =
+      fun p ↦ mulInvariantExp (I := IC) (G := Gc) (L₁ p : GroupLieAlgebra IC Gc) *
+        mulInvariantExp (I := IC) (G := Gc) (L₂ p : GroupLieAlgebra IC Gc) :=
+    funext fun p ↦ congrArg₂ (· * ·) ((C.expI_def _).trans (congrArg _ (hL₁ p).symm))
+      ((C.toHom_mulInvariantExp _).trans (congrArg _ (hL₂ p).symm))
+  rw [hfun]
+  exact (hasMFDerivAt_mulInvariantExp_mul_mulInvariantExp_comp_zero L₁ L₂).congr_mfderiv
+    (map_add LinearMap.toContinuousLinearMap _ _).symm
 
 /-- The first polar coordinate of `expI ξ` is `ξ`. -/
 @[simp]

@@ -11,6 +11,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.LinearAlgebra.BilinearForm.Basic
 
 /-!
@@ -23,7 +24,8 @@ Fix a point `b` of a manifold `M` modelled on `E`, and vectors `w₁ w₂ : E`. 
 
 (`chartDiscCoord`), followed by the inverse of that chart. For fixed `s`, its loop in `t` runs
 around an ellipse through `b`, in the plane of `w₁` and `w₂`, scaled by `r sin (πs/2)`. At `s = 0`
-and along the seam `t = 0` it is the point `b`.
+and along the seam `t = 0` it is the point `b`. The disc of radius `0` is constant at `b`
+(`chartDisc_zero_radius`).
 
 All values of `chartDiscCoord` lie within `|r| (2‖w₁‖ + ‖w₂‖)` of the chart point of `b`. So, on a
 manifold without boundary, for `|r|` small the map stays inside any given neighbourhood of `b` and
@@ -112,6 +114,12 @@ theorem chartDiscCoord_zero_right (s : ℝ) :
     chartDiscCoord I b w₁ w₂ r (s, 0) = extChartAt I b b := by
   simp [chartDiscCoord_def]
 
+/-- The disc of radius `0` in the chart is the chart point of `b`. -/
+@[simp]
+theorem chartDiscCoord_zero_radius (z : ℝ × ℝ) :
+    chartDiscCoord I b w₁ w₂ 0 z = extChartAt I b b := by
+  simp [chartDiscCoord_def]
+
 /-- The disc in the chart lies within `|r| (2‖w₁‖ + ‖w₂‖)` of the chart point of `b`. -/
 theorem norm_chartDiscCoord_sub_le (z : ℝ × ℝ) :
     ‖chartDiscCoord I b w₁ w₂ r z - extChartAt I b b‖ ≤ |r| * (2 * ‖w₁‖ + ‖w₂‖) := by
@@ -129,6 +137,12 @@ theorem norm_chartDiscCoord_sub_le (z : ℝ × ℝ) :
   calc |r| * |sin (π * z.1 / 2)| * ‖(cos (2 * π * z.2) - 1) • w₁ + sin (2 * π * z.2) • w₂‖
       ≤ |r| * 1 * (2 * ‖w₁‖ + ‖w₂‖) := by gcongr
     _ = |r| * (2 * ‖w₁‖ + ‖w₂‖) := by rw [mul_one]
+
+/-- The disc in the chart is smooth jointly in the radius and the point. -/
+theorem contDiff_chartDiscCoord_uncurry :
+    ContDiff ℝ ∞ (fun p : ℝ × ℝ × ℝ ↦ chartDiscCoord I b w₁ w₂ p.1 p.2) := by
+  simp only [chartDiscCoord_def]
+  fun_prop
 
 /-- The disc in the chart is smooth. -/
 theorem contDiff_chartDiscCoord : ContDiff ℝ ∞ (chartDiscCoord I b w₁ w₂ r) := by
@@ -172,6 +186,11 @@ theorem chartDisc_zero_left (t : ℝ) : chartDisc I b w₁ w₂ r (0, t) = b := 
 @[simp]
 theorem chartDisc_zero_right (s : ℝ) : chartDisc I b w₁ w₂ r (s, 0) = b := by
   rw [chartDisc_def, chartDiscCoord_zero_right, extChartAt_to_inv]
+
+/-- The disc of radius `0` is constant at `b`. -/
+@[simp]
+theorem chartDisc_zero_radius (z : ℝ × ℝ) : chartDisc I b w₁ w₂ 0 z = b := by
+  rw [chartDisc_def, chartDiscCoord_zero_radius, extChartAt_to_inv]
 
 /-- The disc is `1`-periodic in its second coordinate. -/
 theorem chartDisc_add_one (z : ℝ × ℝ) :
@@ -233,6 +252,17 @@ theorem contMDiff_chartDisc [I.Boundaryless]
   ((contMDiffOn_extChartAt_symm b).contMDiffAt
     ((isOpen_extChartAt_target b).mem_nhds (h z))).comp z
     contDiff_chartDiscCoord.contMDiff.contMDiffAt
+
+/-- On a set `S` of radii for which the discs in the chart lie in the target of the chart, the
+disc is smooth jointly in the radius and the point. -/
+theorem contMDiffOn_chartDisc_uncurry [I.Boundaryless] {S : Set ℝ}
+    (h : ∀ r ∈ S, ∀ z, chartDiscCoord I b w₁ w₂ r z ∈ (extChartAt I b).target) :
+    ContMDiffOn (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ × ℝ)) I ∞ (fun p : ℝ × ℝ × ℝ ↦ chartDisc I b w₁ w₂ p.1 p.2)
+      (S ×ˢ univ) := by
+  refine contMDiffOn_prod_modelWithCornersSelf_iff.2 fun p hp ↦ ?_
+  simp only [chartDisc_def]
+  exact (((contMDiffOn_extChartAt_symm b).contMDiffAt ((isOpen_extChartAt_target b).mem_nhds
+    (h _ hp.1 _))).comp p (contDiff_chartDiscCoord_uncurry.contMDiff p)).contMDiffWithinAt
 
 /-- **The disc is a smooth disc.** Where the disc in the chart lies in the target of the chart,
 the disc is a smooth disc of Tau Ceti with centre `b`, bounding its loop at `s = 1`. -/
