@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 import SymplecticGeometry.Geometry.Manifold.Morse.ConvexCombination
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalFunctionChange
-import SymplecticGeometry.Topology.Maps.Proper
+import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import TauCeti.Topology.Maps.Proper.Basic
 
 /-!
@@ -35,22 +35,19 @@ stays away from `(f p - ε, f p + ε)` is one of the homotopy, so that it can be
 
 ## Implementation notes
 
-The family `F` is that of `Morse/LocalFunctionChange.lean`: Tau Ceti's
+The family `F` is that of `Morse/LocalFunctionChange.lean`:
 `IsManifoldNondegenerateCriticalPoint.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul`
 at a nondegenerate critical point and
-`BirthDeathChart.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul` at the centre of a
-birth–death chart, one of which applies since `f` is generalized Morse. Each `(ω, X, F t)` is a
-Weinstein structure:
+`BirthDeathChart.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul` at the centre
+of a birth–death chart, one of which applies since `f` is generalized Morse. Each `(ω, X, F t)` is
+a Weinstein structure by `SymplecticGeometry.IsWeinsteinStructure.of_eqOn_compl`, since `F t`
+equals `f` off the compact set `K` and has no critical point in `K` but `p`. Near `p`,
+`F t = (1 - t) • f + t • f'`, and `p` keeps its type by
+`TauCeti.IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul` and
+`TauCeti.BirthDeathChart.nonempty_one_sub_smul_add_smul` (`Morse/ConvexCombination.lean`).
 
-* `F t` is proper and bounded below, since it equals `f` off the compact set `K` (properness
-  by `IsProperMap.congr_cocompact`);
-* a critical point of `F t` off `K` is one of `f`, near which `F t = f`, so it has the type it
-  has for `f`; in `K` it is `p`, near which `F t = (1 - t) • f + t • f'`, and the type is kept by
-  `TauCeti.IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul` and
-  `TauCeti.BirthDeathChart.nonempty_one_sub_smul_add_smul` (`Morse/ConvexCombination.lean`).
-
-A regular value `c` of `f` outside `(f p - ε, f p + ε)` is not taken by `F t` on `K`, and off `K`
-the function `F t` equals `f` near each point, so `c` is a regular value of `F t`. The regular
+A regular value `c` of `f` outside `(f p - ε, f p + ε)` is not taken by `F t` on `K`, so it is a
+regular value of `F t` by `TauCeti.IsRegularValue.of_eqOn_compl`. The regular
 barrier of the homotopy is that of the constant family
 (`SymplecticGeometry.IsWeinsteinHomotopy.refl`), with its first terms dropped so that every term
 is at least `f p + ε`; it is constant in `t`.
@@ -112,51 +109,28 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhds [T2Space M]
         hU hpU hf' hX' hff' hε
     · exact hφ.some.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul hW.isGradientLike
         hf hU hpU hf' hX' hff' hε
-  -- Off `K`, which is closed, each `F t` agrees with `f` near every point.
-  have hFnhds (t : unitInterval) {x : M} (hx : x ∉ K) : F t =ᶠ[𝓝 x] f :=
-    eventually_of_mem (hK.isClosed.isOpen_compl.mem_nhds hx) fun y hy ↦ hFK t y hy
-  have hFt (t : unitInterval) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (F t) :=
-    hFs.comp (contMDiff_const.prodMk contMDiff_id)
-  -- The barrier condition.
+  -- Off `K`, each `F t` agrees with `f`; on `K` its values lie in the interval.
+  have hFK' (t : unitInterval) : EqOn (F t) f Kᶜ := fun x hx ↦ hFK t x hx
   have hreg (c : ℝ) (hc : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c)
       (hcε : c ∉ Ioo (f p - ε) (f p + ε)) (t : unitInterval) :
-      IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c := by
-    rw [isRegularValue_iff_notMem_image_criticalPoints] at hc ⊢
-    rintro ⟨x, hx, rfl⟩
-    by_cases hxK : x ∈ K
-    · exact hcε (hFim t ⟨x, hxK, rfl⟩)
-    · exact hc ⟨x, (hFnhds t hxK).mem_criticalPoints_iff.1 hx, (hFK t x hxK).symm⟩
-  -- Each `(ω, X, F t)` is a Weinstein structure.
+      IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c :=
+    hc.of_eqOn_compl hK.isClosed (hFK' t) fun h ↦ hcε (hFim t h)
+  -- Each `(ω, X, F t)` is a Weinstein structure: its only critical point in `K` is `p`, near
+  -- which `F t = (1 - t) • f + t • f'`.
   have hWt (t : unitInterval) : IsWeinsteinStructure ω X (F t) := by
-    refine ⟨hW.isSymplectic, hW.contMDiff_field, hW.isLiouvilleVectorField,
-      hW.isCompleteVectorField, ?_, ?_, isGeneralizedMorse_iff.2 ⟨hFt t, fun x hx ↦ ?_⟩, hFX t⟩
-    · exact hW.isProperMap.congr_cocompact (hFt t).continuous
-        (eventually_of_mem hK.compl_mem_cocompact fun y hy ↦ hFK t y hy)
-    · obtain ⟨b, hb⟩ := hW.bddBelow
-      refine ⟨min b (f p - ε), ?_⟩
-      rintro _ ⟨x, rfl⟩
-      by_cases hxK : x ∈ K
-      · exact (min_le_right _ _).trans (hFim t ⟨x, hxK, rfl⟩).1.le
-      · rw [hFK t x hxK]
-        exact (min_le_left _ _).trans (hb ⟨x, rfl⟩)
-    · by_cases hxK : x ∈ K
-      · rw [hFcrit t x hxK hx]
-        have hXp := hW.isGradientLike.isGradientLikeAt p
-        rcases htype with hnd | hφ
-        · refine .inl ((hnd.one_sub_smul_add_smul ?_ hXp hX' (hW.mdifferentiableAt_field p)
-            (unitInterval.nonneg t) (unitInterval.le_one t)).congr_of_eventuallyEq (hFp t).symm)
-          exact ((hf'.contMDiffAt (hU.mem_nhds hpU)).contDiffAt_comp_extChartAt_symm).of_le
-            (by simp)
-        · refine .inr ((hφ.some.nonempty_one_sub_smul_add_smul ?_ hXp hX'
-            ((hW.contMDiff_field p).of_le (by simp)) t.property).some.nonempty_of_eventuallyEq
-              (hFp t).symm)
-          filter_upwards [hU.mem_nhds hpU] with y hy using hf'.contMDiffAt (hU.mem_nhds hy)
-      · have hFf := hFnhds t hxK
-        have hxf : x ∈ criticalPoints 𝓘(ℝ, E) f := hFf.mem_criticalPoints_iff.1 hx
-        rcases hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty hxf with
-          hnd | hφ
-        · exact .inl (hnd.congr_of_eventuallyEq hFf.symm)
-        · exact .inr (hφ.some.nonempty_of_eventuallyEq hFf.symm)
+    refine hW.of_eqOn_compl hK (hFs.comp (contMDiff_const.prodMk contMDiff_id)) (hFX t) (hFK' t)
+      fun x hxK hx ↦ ?_
+    rw [hFcrit t x hxK hx]
+    have hXp := hW.isGradientLike.isGradientLikeAt p
+    rcases htype with hnd | hφ
+    · refine .inl ((hnd.one_sub_smul_add_smul ?_ hXp hX' (hW.mdifferentiableAt_field p)
+        (unitInterval.nonneg t) (unitInterval.le_one t)).congr_of_eventuallyEq (hFp t).symm)
+      exact ((hf'.contMDiffAt (hU.mem_nhds hpU)).contDiffAt_comp_extChartAt_symm).of_le
+        (by simp)
+    · refine .inr ((hφ.some.nonempty_one_sub_smul_add_smul ?_ hXp hX'
+        ((hW.contMDiff_field p).of_le (by simp)) t.property).some.nonempty_of_eventuallyEq
+          (hFp t).symm)
+      filter_upwards [hU.mem_nhds hpU] with y hy using hf'.contMDiffAt (hU.mem_nhds hy)
   -- The regular barrier of the constant family, from the first term at least `f p + ε` on.
   obtain ⟨c, hc⟩ := (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier
   obtain ⟨N, hN⟩ := (hc.eventually_le (f p + ε)).exists_forall_of_atTop
