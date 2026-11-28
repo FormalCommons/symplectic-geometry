@@ -6,10 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Algebra.Module.Equiv.Submodule
+public import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 public import TauCeti.Analysis.Normed.Operator.Splitting.Basic
 public import TauCeti.Geometry.Manifold.Distribution.VectorBundle
 public import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The vertical bundle along a section
@@ -193,24 +195,18 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace 𝕜 EF] {HF : Type*} [TopologicalSpace HF]
   (IF : ModelWithCorners 𝕜 EF HF) {F : Type*} [TopologicalSpace F] [ChartedSpace HF F]
 
-/-- The derivatives of the two projections of `B × F` at `z` together form an isomorphism. -/
-theorem isInvertible_mfderiv_fst_prod_mfderiv_snd (z : B × F) :
-    ((mfderiv (IB.prod IF) IB Prod.fst z).prod
-      (mfderiv (IB.prod IF) IF Prod.snd z)).IsInvertible := by
-  rw [mfderiv_fst, mfderiv_snd]
-  exact ⟨.refl 𝕜 _, ContinuousLinearMap.fst_prod_snd.symm⟩
-
 /-- The derivative at `y` of `v ↦ (x, v)`, as a continuous linear isomorphism from the tangent
 space of `F` at `y` onto the vertical space of `Prod.fst : B × F → B` at `(x, y)`. Its inverse is
 the derivative of `Prod.snd`. -/
 def mfderivProdMkKerEquiv (x : B) (y : F) :
     TangentSpace IF y ≃L[𝕜] (mfderiv (IB.prod IF) IB Prod.fst (x, y)).ker :=
-  ContinuousLinearMap.kerEquivOfProd _ _ (isInvertible_mfderiv_fst_prod_mfderiv_snd IB IF (x, y))
+  ContinuousLinearMap.kerEquivOfProd _ _
+    (isInvertible_mfderiv_fst_prod_mfderiv_snd (I := IB) (I' := IF) (x, y))
 
 theorem mfderivProdMkKerEquiv_def (x : B) (y : F) :
     mfderivProdMkKerEquiv IB IF x y =
       ContinuousLinearMap.kerEquivOfProd _ _
-        (isInvertible_mfderiv_fst_prod_mfderiv_snd IB IF (x, y)) :=
+        (isInvertible_mfderiv_fst_prod_mfderiv_snd (I := IB) (I' := IF) (x, y)) :=
   (rfl)
 
 /-- `mfderivProdMkKerEquiv IB IF x y` sends `v` to its image under the derivative of
@@ -220,12 +216,11 @@ theorem coe_mfderivProdMkKerEquiv_apply (x : B) (y : F) (v : TangentSpace IF y) 
     (mfderivProdMkKerEquiv IB IF x y v : TangentSpace (IB.prod IF) (x, y)) =
       mfderiv IF (IB.prod IF) (fun v ↦ (x, v)) y v := by
   rw [mfderivProdMkKerEquiv_def, ContinuousLinearMap.coe_kerEquivOfProd_apply,
-    ← ContinuousLinearMap.eq_kerSection (isInvertible_mfderiv_fst_prod_mfderiv_snd IB IF (x, y))
+    ← ContinuousLinearMap.eq_kerSection
+      (isInvertible_mfderiv_fst_prod_mfderiv_snd (I := IB) (I' := IF) (x, y))
       (g := mfderiv IF (IB.prod IF) (fun v ↦ (x, v)) y) fun w ↦ ?_]
-  rw [ContinuousLinearMap.prod_apply, mfderiv_fst, mfderiv_snd, mfderiv_prod_right]
-  -- The tangent space of `B × F` is the product of those of `B` and `F` only by definition, so
-  -- `ContinuousLinearMap.inr_apply` and its neighbours do not match these terms.
-  rfl
+  rw [ContinuousLinearMap.prod_apply, mfderiv_prodMk_right_apply]
+  exact Prod.ext (TauCeti.mfderiv_fst_apply _ _) (TauCeti.mfderiv_snd_apply _ _)
 
 /-- The inverse of `mfderivProdMkKerEquiv IB IF x y` is the derivative of `Prod.snd` at
 `(x, y)`, on vertical vectors. -/
@@ -280,9 +275,7 @@ theorem contMDiff_mfderivProdMkKerEquiv [IsManifold IB (m + 1) B] [IsManifold IF
   refine TotalSpace.ext (by simp) (heq_of_eq ?_)
   refine ((coe_mfderivProdMkKerEquiv_apply IB IF _ _ _).trans ?_).trans
     (equivTangentBundleProd_symm_apply_snd _ _ _ _ _).symm
-  rw [mfderiv_prod_right]
-  -- As above, `ContinuousLinearMap.inr_apply` does not match through the tangent spaces.
-  rfl
+  exact mfderiv_prodMk_right_apply _
 
 end Smooth
 
