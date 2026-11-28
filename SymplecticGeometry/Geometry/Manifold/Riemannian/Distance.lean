@@ -11,6 +11,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.Distance
 import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
+import TauCeti.Topology.OpenPartialHomeomorph.Basic
 
 /-!
 # The Riemannian distance compared with distances in a normed space
@@ -168,8 +169,8 @@ theorem mapsTo_of_mul_pathELength_lt [T2Space M] [ProperSpace F]
   have hKball : closedBall (φ x) r ⊆ ball (φ x) R :=
     closedBall_subset_ball (ENNReal.toReal_lt_of_lt_ofReal hlt)
   set K := φ.toPartialEquiv.symm '' closedBall (φ x) r
-  have hK : IsClosed K := ((isCompact_closedBall (φ x) r).image_of_continuousOn
-    (φ.contMDiffOn_invFun.continuousOn.mono (hKball.trans hR))).isClosed
+  have hK : IsClosed K := φ.toOpenPartialHomeomorph.isClosed_image_symm_of_isCompact
+    (isCompact_closedBall (φ x) r) (hKball.trans hR)
   have hKW : K ⊆ W := by
     rintro _ ⟨w, hw, rfl⟩
     have hwt := hR (hKball hw)

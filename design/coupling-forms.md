@@ -311,8 +311,7 @@ and `HamiltonianCurvature.lean`; the latter imports `Curvature.lean` through
 
 ### `Geometry/Symplectic/Fibration/Coupling.lean`
 
-The coupling form. About 700 lines, written by three building issues in
-turn.
+The coupling form. About 700 lines.
 
 - Linear algebra, in the library's
   `Topology/Algebra/Module/Alternating/Wedge/Pow.lean`, about Tau Ceti's
@@ -375,16 +374,24 @@ turn.
   and in (base, base, base) the cyclic sum of $\partial_kf_{ij}$ has zero
   derivative along `F`, so it is constant on the connected `F`, and it
   vanishes at $y_0$.
+
+### `Geometry/Symplectic/Fibration/HamiltonianCoupling.lean`
+
+The existence of the coupling form and the milestone. They need the closed
+forms near the fibres of `Fibration/ClosedNearFiber.lean`, which imports
+`Coupling.lean`, so they cannot go in `Coupling.lean`.
+
 - `exists_isCouplingTwoForm_of_hasHamiltonianCurvature`: for a symplectic
   connection with Hamiltonian curvature, `[CompactSpace M]` and
-  `[ConnectedSpace F]`, a coupling two-form exists. Local closed forms
-  from `exists_isClosed_local` and `hasHamiltonianCurvature_iff_local`,
-  transported to `M` by the charts, are normalized by subtracting the
-  pull-back of their mean (`fiberMean_add_mpullback`, smooth by
-  `fiberIntegral_wedgePow_apply` on the product, `prodFiberIntegral`); the
-  normalized forms agree on overlaps by `val_eq_of_fiberMean_eq_zero`, with
-  `V` the overlap, and the form defined pointwise by them is
-  smooth and closed, being so near every point.
+  `[ConnectedSpace F]`, a coupling two-form exists. Near each fibre,
+  `HasHamiltonianCurvature.exists_mextDeriv_eq_zero_fiberMean_eq_zero_near_fiber`
+  (built from `exists_isClosed_local` and `hasHamiltonianCurvature_iff_local`,
+  and normalized on `M` by `MapFiber.Atlas.normalizeTwoForm` of
+  `Coupling.lean`, that is, `τ - c • π^*β` with `β` the fibre integral of
+  `τ ^ (k + 1)`) gives a form closed over a neighbourhood `V`, restricting to `σ`, with the connection `D` and with
+  vanishing `fiberMean`; two such forms agree over the overlap of their
+  neighbourhoods by `val_eq_of_fiberMean_eq_zero`, and the form defined
+  pointwise by them is smooth and closed, being so near every point.
 - The milestone,
   `TauCeti.IsEhresmannConnection.exists_isClosed_iff_and_existsUnique_isCouplingTwoForm`:
   for `[CompactSpace M]`, `[ConnectedSpace F]`, a symplectic atlas and a
@@ -488,10 +495,10 @@ lines, and waits only for what it names.
    *Integration over the fibre* (`FiberIntegral/Basic.lean`) and
    *Symplectic fibrations* (`HorizontalDistribution.lean`).
 5. **Existence of the coupling form.** In `Fibration/LocalClosedForm.lean`:
-   `exists_isClosed_local`, and in `Fibration/Coupling.lean`:
+   `exists_isClosed_local`, and in `Fibration/HamiltonianCoupling.lean`:
    `exists_isCouplingTwoForm_of_hasHamiltonianCurvature`. Waits for 1 and 4.
 6. **The coupling form theorem.** The milestone in
-   `Fibration/Coupling.lean`. Waits for 3 and 5.
+   `Fibration/HamiltonianCoupling.lean`. Waits for 3 and 5.
 7. **Simply connected fibres.** `Fibration/SimplyConnected.lean`. Waits for
    5 and *Compatible symplectic forms* (`Thurston.lean`).
 
