@@ -310,8 +310,8 @@ theorem eval₂_constSmooth_stdComplexPiSymplecticForm_mfderiv {u : ℂ → ι �
 
 /-- For `g = log` the radial potential form is the Fubini–Study lift `ρ`, the pull-back of the
 Fubini–Study form to `ℂⁿ⁺¹ ∖ 0`. -/
-theorem radialPotentialForm_log (n : ℕ) (hg : ContDiffOn ℝ ∞ Real.log (Ioi 0)) :
-    radialPotentialForm (Fin (n + 1)) Real.log hg = fubiniStudyLift n := by
+theorem radialPotentialForm_log (n : ℕ) :
+    radialPotentialForm (Fin (n + 1)) Real.log Real.contDiffOn_log_Ioi = fubiniStudyLift n := by
   rw [radialPotentialForm_def, fubiniStudyLift_eq_potentialForm, fubiniStudyPotential_def]
 
 /-- The radial potential form is additive in the potential: the form of `g₁ + g₂` is the sum of
