@@ -72,8 +72,18 @@ differ.
 - **Compact fibre.** Parallel transport and the fibre integral need a
   compact `F`. When `B` is nonempty this follows from a compact `M`, since a
   fibre inclusion is a closed embedding onto a fibre; when `B` is empty,
-  `M` is empty and every statement below holds trivially. So the milestones
-  take no hypothesis on `F` beyond the page's.
+  `M` is empty and every statement below holds trivially. A statement whose
+  conclusion does not mention `IsCouplingTwoForm` derives a compact `F` in
+  its proof, so `hasHamiltonianDiscHolonomy_tfae` and the corollaries of
+  `SimplyConnected.lean` take no hypothesis on `F` beyond
+  `[ConnectedSpace F]`. `IsCouplingTwoForm` is declared under
+  `[CompactSpace F] [T2Space F]`, since its normalization is a fibre
+  integral, so a statement that mentions it needs both instances among its
+  own hypotheses; a compact `F` obtained inside a proof comes too late.
+  These statements, the milestone of `HamiltonianCoupling.lean` among them,
+  take `[CompactSpace F]`, and `[T2Space F]` is part of *Manifolds*. The
+  page's hypotheses do not change: its symplectic fibrations have a compact
+  fibre by definition. The milestone keeps the compact `M` too.
 - **Orientation.** The fibre integral uses the symplectic orientation
   `o := hσ.isNondegenerate.volumeOrientation` of `F`. A symplectic atlas is
   oriented for it, since a diffeomorphism that preserves `σ` preserves its
@@ -394,8 +404,9 @@ forms near the fibres of `Fibration/ClosedNearFiber.lean`, which imports
   pointwise by them is smooth and closed, being so near every point.
 - The milestone,
   `TauCeti.IsEhresmannConnection.exists_isClosed_iff_and_existsUnique_isCouplingTwoForm`:
-  for `[CompactSpace M]`, `[ConnectedSpace F]`, a symplectic atlas and a
-  symplectic connection `hD`, the conjunction of
+  for `[CompactSpace M]`, `[CompactSpace F]` (see *Compact fibre*),
+  `[ConnectedSpace F]`, a symplectic atlas and a symplectic connection `hD`,
+  the conjunction of
   - `(∃ τ, τ.IsClosed ∧ A.RestrictsTo σ τ ∧ τ.horizontalDistribution π = D) ↔
     hD.HasHamiltonianDiscHolonomy A σ`;
   - `hD.HasHamiltonianDiscHolonomy A σ → ∃! τ, hD.IsCouplingTwoForm A σ τ`
