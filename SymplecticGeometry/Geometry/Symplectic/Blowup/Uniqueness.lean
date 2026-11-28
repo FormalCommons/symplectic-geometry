@@ -307,10 +307,10 @@ private theorem exists_family_eqOn_of_based_family [SigmaCompactSpace M] {l : �
 
 /-- **Based families of ball embeddings give isotopic blowup forms.** Let `M` be Hausdorff and
 σ-compact, `σ` symplectic, and `ψ₁`, `ψ₂` normalized ball embeddings, for the same normalization
-at `p₀`, with the same weight `l` and widths `ε₁`, `ε₂`. Let `e` be a smooth family of symplectic
-embeddings of `B(l)` with `e (0, ·) = ψ₁` and `e (1, ·) = ψ₂` on `B(l)`, and `e (t, 0) = p₀` for
-every `t`. Then there is a diffeotopy `Φ` of the blowup that fixes, at all times, every point off a
-compact set, and whose final map pulls `ω̃_{ψ₂,l,ε₂}` back to `ω̃_{ψ₁,l,ε₁}`. -/
+at `p₀`, with the same weight `l` and widths `ε₁`, `ε₂`. Suppose `IsSymplecticBallFamily σ l e`,
+with `e (0, ·) = ψ₁` and `e (1, ·) = ψ₂` on `B(l)`, and `e (t, 0) = p₀` for every `t`. Then
+there is a diffeotopy `Φ` of the blowup that fixes, at all times, every point off a compact set,
+and whose final map pulls `ω̃_{ψ₂,l,ε₂}` back to `ω̃_{ψ₁,l,ε₁}`. -/
 theorem exists_diffeotopy_of_based_family [SigmaCompactSpace M] {l : ℝ}
     (hψ₁ : IsNormalizedBallEmbedding hN ψ₁ r₁ l ε₁) (hψ₂ : IsNormalizedBallEmbedding hN ψ₂ r₂ l ε₂)
     (hσ : σ.IsSymplectic) {e : unitInterval × StdSpace (Fin (n + 1)) → M}

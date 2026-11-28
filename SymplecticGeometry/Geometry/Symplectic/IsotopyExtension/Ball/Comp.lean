@@ -84,11 +84,10 @@ theorem IsSymplecticBallEmbedding.diffeotopy_comp (hj : IsSymplecticBallEmbeddin
       SmoothForm.mem_diffeomorphStabilizer.1 hΦ])
   simpa only [comp_def, Diffeotopy.timeSlice_apply] using h
 
-/-- **Reparametrizing a family of symplectic balls.** Let `e` be a smooth family of symplectic
-embeddings of `B(r)` into `(M, σ)`, and `χ` a jointly smooth family of self-maps of
-`StdSpace (Fin n)` whose slices are symplectic embeddings of a smaller ball `B(R)`, `R < r`, for
-`ω₀`, each mapping `B(R)` into itself. Then `(t, z) ↦ e (t, χ (t, z))` is a smooth family of
-symplectic embeddings of `B(R)`. -/
+/-- **Reparametrizing a family of symplectic balls.** Suppose `IsSymplecticBallFamily σ r e`,
+and let `χ` be a jointly smooth family of self-maps of `StdSpace (Fin n)` whose slices are
+symplectic embeddings of a smaller ball `B(R)`, `R < r`, for `ω₀`, each mapping `B(R)` into
+itself. Then `(t, z) ↦ e (t, χ (t, z))` satisfies `IsSymplecticBallFamily σ R`. -/
 theorem IsSymplecticBallFamily.comp_of_mapsTo {e : unitInterval × StdSpace (Fin n) → M}
     (he : IsSymplecticBallFamily σ r e) {R : ℝ} (hRr : R < r)
     {χ : unitInterval × StdSpace (Fin n) → StdSpace (Fin n)}
