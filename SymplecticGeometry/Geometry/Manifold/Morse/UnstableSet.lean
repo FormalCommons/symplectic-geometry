@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Unbounded
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 
 /-!
 # The unstable set near a critical point where the field is linear
@@ -38,7 +39,11 @@ negative weight and `0` of positive weight. We show:
 * `TauCeti.MorseChart.exists_globalFlow_eq_of_mem_unstableSet`: every point `x ≠ p` of the
   unstable set of `p` is `Φ s y` for a point `y` of the boundary sphere of `B`, with `s ≥ 0` unless
   `x ∈ B`, and `TauCeti.MorseChart.eq_of_globalFlow_eq_globalFlow`: the flow line of `x` meets that
-  sphere only once.
+  sphere only once;
+* `TauCeti.MorseChart.unstableSet_inter_lt_subset_image_closedBall`: if `X` is the linear field
+  of a Morse chart of `g` and `g` does not increase along `X`, the points of the unstable set of
+  `p` above the level `g p - ρ² / 2` of the sphere lie in `B`, since `g` decreases along the
+  forward orbits from the sphere (`TauCeti.antitone_comp_globalFlow`, `Flow/Basic.lean`).
 
 Then, for a function `θ` on the coordinates of negative weight, we study the map
 `F c = Φ (θ c) y_c`, where `y_c` is the point with coordinates `c` of negative weight and `0` of
@@ -481,6 +486,36 @@ theorem exists_globalFlow_eq_of_mem_unstableSet (hXφ : ∀ y ∈ φ.toChart.sou
   · dsimp only
     rw [← φ.globalFlow_toChart_symm_negativeExtend_of_norm_le hX hXc hXφ hρ hc.le hs.le,
       Flow.map_add, ← hmeet, ← hx']
+
+/-- **The unstable set above a level lies in a ball of negative coordinates.** Let `X` be the
+linear field of the Morse chart `φ` of `g` at `p` on its source, `Φ` its flow, and let the closed
+Euclidean ball of radius `ρ > 0` in the coordinates of negative weight lie in the chart. If `g` is
+differentiable and does not increase along `X`, then every point of the unstable set of `p` at
+which `g > g p - ρ² / 2` is the point of the chart with coordinates `c` of negative weight and `0`
+of positive weight, for some `c` with `‖c‖ ≤ ρ`. -/
+theorem unstableSet_inter_lt_subset_image_closedBall
+    (hXφ : ∀ y ∈ φ.toChart.source, X y = φ.field y) (hρ0 : 0 < ρ)
+    (hρ : ∀ c : EuclideanSpace ℝ {i // φ.weight i < 0}, ‖c‖ ≤ ρ →
+      φ.negativeExtend c.ofLp ∈ φ.toChart.target)
+    (hg : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) g) (hgX : ∀ x, mvfderiv 𝓘(ℝ, E) g x (X x) ≤ 0) :
+    Flow.unstableSet (globalFlow X hX hXc) p ∩ {x | g p - ρ ^ 2 / 2 < g x} ⊆
+      (fun c : EuclideanSpace ℝ {i // φ.weight i < 0} ↦
+        φ.toChart.symm (φ.negativeExtend c.ofLp)) '' Metric.closedBall 0 ρ := by
+  rintro x ⟨hx, hgx⟩
+  rw [mem_ofPred_eq] at hgx
+  rcases eq_or_ne x p with rfl | hxp
+  · exact ⟨0, Metric.mem_closedBall_self hρ0.le, by
+      simp only [WithLp.ofLp_zero, map_zero, φ.toChart_symm_zero]⟩
+  obtain ⟨s, c, hc, rfl, hs | hmem⟩ :=
+    φ.exists_globalFlow_eq_of_mem_unstableSet hX hXc hXφ hρ0 hρ hx hxp
+  · -- Otherwise `x` is on the forward orbit of a point of the sphere, at a level `≤ g p - ρ²/2`.
+    refine absurd hgx (not_lt.2 ?_)
+    calc g (globalFlow X hX hXc s (φ.toChart.symm (φ.negativeExtend c.ofLp)))
+        ≤ g (globalFlow X hX hXc 0 (φ.toChart.symm (φ.negativeExtend c.ofLp))) :=
+          antitone_comp_globalFlow hX hXc hg hgX _ hs
+      _ = g p - ρ ^ 2 / 2 := by
+          rw [Flow.map_zero_apply, φ.apply_toChart_symm_negativeExtend (hρ c hc.le), hc]
+  · exact hmem
 
 /-- One case of `TauCeti.MorseChart.eq_of_globalFlow_eq_globalFlow`, for `s' ≤ s`. -/
 private theorem eq_of_globalFlow_eq_globalFlow_of_le
