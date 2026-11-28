@@ -32,9 +32,6 @@ homomorphism `ρ` into the units `Rˣ` of a complete normed real algebra, it als
   `Ad g` and `Ad (φ g)`.
 * `ContMDiffMonoidMorphism.mfderiv_inv_mul_mfderiv`: `φ.groupLieAlgebraLieHom` carries the
   left-trivialized derivative `d(L_{x⁻¹})_x v` to `d(L_{(φ x)⁻¹})_{φ x} (dφ_x v)`.
-* `ContMDiffMonoidMorphism.contMDiff_val`, `ContMDiffMonoidMorphism.mdifferentiableAt_val`: for
-  a `C^n` homomorphism `ρ` into `Rˣ`, over any nontrivially normed field, the map
-  `g ↦ (ρ g : R)` is `C^n`, and differentiable at every point when `n ≠ 0`.
 * `ContMDiffMonoidMorphism.mfderiv_val_apply_one`: for a smooth homomorphism `ρ` into `Rˣ`, the
   derivative at `1` of `g ↦ (ρ g : R)` is `ρ.groupLieAlgebraLieHom`, read in `R`.
 
@@ -91,28 +88,6 @@ theorem ContMDiffMonoidMorphism.mfderiv_inv_mul_mfderiv
     ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom]
 
 end Adjoint
-
-section Units
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G]
-  {R : Type*} [NormedRing R] [NormedAlgebra 𝕜 R] [CompleteSpace R] {n : ℕ∞ω}
-
-/-- For a `C^n` homomorphism `ρ : G → Rˣ`, the map `g ↦ (ρ g : R)` is `C^n`. -/
-theorem ContMDiffMonoidMorphism.contMDiff_val (ρ : ContMDiffMonoidMorphism I 𝓘(𝕜, R) n G Rˣ) :
-    ContMDiff I 𝓘(𝕜, R) n (fun g ↦ (ρ g : R)) :=
-  Units.contMDiff_val.comp ρ.contMDiff_toFun
-
-/-- For a `C^n` homomorphism `ρ : G → Rˣ` with `n ≠ 0`, the map `g ↦ (ρ g : R)` is
-differentiable at every point. -/
-theorem ContMDiffMonoidMorphism.mdifferentiableAt_val
-    (ρ : ContMDiffMonoidMorphism I 𝓘(𝕜, R) n G Rˣ) (hn : n ≠ 0) {g : G} :
-    MDifferentiableAt I 𝓘(𝕜, R) (fun g ↦ (ρ g : R)) g :=
-  ρ.contMDiff_val.mdifferentiableAt hn
-
-end Units
 
 section UnitsReal
 
