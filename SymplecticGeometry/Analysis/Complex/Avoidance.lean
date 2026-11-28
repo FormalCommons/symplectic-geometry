@@ -20,8 +20,9 @@ import TauCeti.MeasureTheory.Measure.OpenPos
 /-!
 # Auroux's avoidance estimate
 
-This file proves Auroux's avoidance estimate: a map from a ball of `ℂⁿ` to `ℂⁿ⁺¹` whose
-conjugate Wirtinger derivatives are small stays, quantitatively, away from some small value. Its
+This file proves Auroux's avoidance estimate: maps from compact sets of `ℂⁿ` to `ℂⁿ⁺¹`, finitely
+many, whose conjugate Wirtinger derivatives are small stay, quantitatively, away from some common
+small value. Its
 first step compares such a map with a polynomial map on polydiscs.
 
 ## Main results
@@ -31,9 +32,16 @@ first step compares such a map with a polynomial map on polydiscs.
   coordinate directions bounded by `ε` on the polydisc `closedBall c ρ` is, on the polydisc of a
   quarter of the radius, within `K * (ρ * ε + (1 + d) * (M + ρ * ε) / 2 ^ d)` of a polynomial
   map of degree at most `d` in `z - c`, with `K = card ι * 4 * 2 ^ card σ`.
-* `SymplecticGeometry.exists_infDist_image_ge`: the avoidance estimate. For
+* `SymplecticGeometry.exists_infDist_iUnion_image_ge`: the avoidance estimate for finitely many
+  maps. For `card ι = card σ + 1`, compact sets `S k` of `EuclideanSpace ℂ σ`, `k` in a finite
+  type, not all empty, and `r > 0`, there are `c > 0` and `δ₀ > 0` such that, for `0 < δ < δ₀`
+  and `η = c δ / (log (1 / δ)) ^ (2 * card σ * card ι)`, all maps `G k` that are `C¹` on
+  `thickening r (S k)`, with `‖G k‖ ≤ 1` and conjugate Wirtinger derivatives in the coordinate
+  directions bounded by `η` there, keep the union of the images `G k '' S k` at distance at least
+  `η` from some `w` with `‖w‖ ≤ δ`.
+* `SymplecticGeometry.exists_infDist_image_ge`: the case of one map on the closed unit ball. For
   `card ι = card σ + 1` and `1 < R` there are `c > 0` and `δ₀ > 0` such that, for
-  `0 < δ < δ₀` and `η = c δ / (log (1 / δ)) ^ (2 * card σ * card ι)`, every map
+  `0 < δ < δ₀` and `η` as above, every map
   `G : EuclideanSpace ℂ σ → EuclideanSpace ℂ ι` that is `C¹` on `ball 0 R`, with `‖G‖ ≤ 1` and
   conjugate Wirtinger derivatives in the coordinate directions bounded by `η` there, has a point
   `w` with `‖w‖ ≤ δ` at distance at least `η` from the image of the closed unit ball.
@@ -46,14 +54,15 @@ so it is bounded there by `M + 4 (2 ^ n - 1) ρ ε`, and
 error of its Taylor polynomials on `closedBall c (ρ / 4)`. For `ρ ≤ 0` the small polydisc is
 empty or `{c}`, and constant polynomials do.
 
-The avoidance estimate is assembled as in Auroux's proof. Finitely many polydiscs, whose
-concentric polydiscs of four times the radius lie in `ball 0 R`, cover the closed unit ball; the
-cover depends only on `card σ` and `R`. On each of them `G` is close to a polynomial map of
-degree `d = ⌈3 log (1 / δ)⌉₊`, whose image lies in the zero set of a nonzero polynomial by
+The avoidance estimate is assembled as in Auroux's proof. For each `k`, finitely many
+polydiscs, whose concentric polydiscs of four times the radius lie in `thickening r (S k)`, cover
+`S k`; the covers depend only on the sets `S k` and `r`. On each of them `G k` is close to a
+polynomial map of degree `d = ⌈3 log (1 / δ)⌉₊`, whose image lies in the zero set of a nonzero
+polynomial by
 `SymplecticGeometry.exists_mvPolynomial_ne_zero_eval_eq_zero`. The product `Q` of these
-polynomials has degree of order `d ^ card σ`, and the image of the unit ball lies near its zero
-set. If every point of the ball of radius `δ` were within `η` of that image, this ball would lie
-in a thin neighbourhood of the zero set of `Q`, which
+polynomials, over all polydiscs and all `k`, has degree of order `d ^ card σ`, and the union of
+the images lies near its zero set. If every point of the ball of radius `δ` were
+within `η` of that union, this ball would lie in a thin neighbourhood of the zero set of `Q`, which
 `MvPolynomial.measureReal_ball_mul_le_of_ball_subset_thickening` rules out. The
 comparison uses that `(log (1 / δ)) ^ k * δ` tends to `0` as `δ → 0`
 (`Real.tendsto_pow_log_div_mul_add_atTop`).
@@ -147,48 +156,45 @@ theorem exists_mvPolynomial_norm_sub_eval_le {G : (σ → ℂ) → EuclideanSpac
     _ = _ := by simp [B, mul_assoc]
 
 omit [DecidableEq σ] in
-/-- The closed unit ball of `EuclideanSpace ℂ σ` is covered by finitely many polydiscs
-`closedBall c (ρ / 4)` whose concentric polydiscs `closedBall c ρ` lie in `ball 0 R`, when
-`1 + card σ * ρ < R`. -/
-private theorem exists_finset_polydisc_cover {R ρ : ℝ} (hρ : 0 < ρ)
-    (hρR : 1 + Fintype.card σ * ρ < R) :
-    ∃ T : Finset (σ → ℂ), (∀ c ∈ T, ∀ z ∈ closedBall c ρ,
-      WithLp.toLp 2 z ∈ ball (0 : EuclideanSpace ℂ σ) R) ∧
-      ∀ z ∈ closedBall (0 : EuclideanSpace ℂ σ) 1, ∃ c ∈ T, z.ofLp ∈ closedBall c (ρ / 4) := by
-  have hS : IsCompact (WithLp.ofLp '' closedBall (0 : EuclideanSpace ℂ σ) 1) :=
-    (isCompact_closedBall 0 1).image (PiLp.continuous_ofLp 2 _)
-  obtain ⟨t, hts, ht, hcover⟩ := finite_cover_balls_of_compact hS (by positivity : 0 < ρ / 4)
+/-- A compact set `S` of `EuclideanSpace ℂ σ` is covered by finitely many polydiscs
+`closedBall c (ρ / 4)` whose concentric polydiscs `closedBall c ρ` lie in `thickening r S`, when
+`card σ * ρ < r`. -/
+private theorem exists_finset_polydisc_cover {S : Set (EuclideanSpace ℂ σ)} (hS : IsCompact S)
+    {r ρ : ℝ} (hρ : 0 < ρ) (hρr : Fintype.card σ * ρ < r) :
+    ∃ T : Finset (σ → ℂ), (∀ c ∈ T, ∀ z ∈ closedBall c ρ, WithLp.toLp 2 z ∈ thickening r S) ∧
+      ∀ z ∈ S, ∃ c ∈ T, z.ofLp ∈ closedBall c (ρ / 4) := by
+  have hS' : IsCompact (WithLp.ofLp '' S) := hS.image (PiLp.continuous_ofLp 2 _)
+  obtain ⟨t, hts, ht, hcover⟩ := finite_cover_balls_of_compact hS' (by positivity : 0 < ρ / 4)
   refine ⟨ht.toFinset, fun c hc z hz ↦ ?_, fun z hz ↦ ?_⟩
   · rw [Set.Finite.mem_toFinset] at hc
     obtain ⟨c', hc', rfl⟩ := hts hc
     rw [mem_closedBall, dist_eq_norm] at hz
-    rw [mem_closedBall_zero_iff] at hc'
-    have hsplit : WithLp.toLp 2 z = c' + WithLp.toLp 2 (z - c'.ofLp) := by ext; simp
     have hsum : ‖WithLp.toLp 2 (z - c'.ofLp)‖ ≤ Fintype.card σ * ρ := by
       calc _ ≤ ∑ i, ‖WithLp.toLp 2 (z - c'.ofLp) i‖ := PiLp.norm_le_sum_norm _
         _ ≤ ∑ _i : σ, ρ := Finset.sum_le_sum fun i _ ↦ (norm_le_pi_norm (z - c'.ofLp) i).trans hz
         _ = _ := by simp
-    rw [mem_ball_zero_iff, hsplit]
-    linarith [norm_add_le c' (WithLp.toLp 2 (z - c'.ofLp))]
+    refine mem_thickening_iff.2 ⟨c', hc', ?_⟩
+    rw [dist_eq_norm, show WithLp.toLp 2 z - c' = WithLp.toLp 2 (z - c'.ofLp) by ext; simp]
+    linarith
   · obtain ⟨c, hc, hzc⟩ := Set.mem_iUnion₂.1 (hcover ⟨z, hz, rfl⟩)
     exact ⟨c, ht.mem_toFinset.2 hc, ball_subset_closedBall hzc⟩
 
-/-- On a finite cover of the closed unit ball by polydiscs as in `exists_finset_polydisc_cover`,
-the image of the unit ball under a map `G` with `‖G‖ ≤ 1` and conjugate Wirtinger derivatives in
-the coordinate directions bounded by `ε` lies near the zero set of one nonzero polynomial: the
-product of the polynomials that vanish on the images of the polynomial approximations of `G` on
-the polydiscs. -/
+/-- Let the polydiscs `closedBall c ρ`, `c ∈ T`, lie in a set `U`, and let their concentric
+polydiscs `closedBall c (ρ / 4)` cover a set `S`. Then the image of `S` under a map `G` with
+`‖G‖ ≤ 1` and conjugate Wirtinger derivatives in the coordinate directions bounded by `ε` on `U`
+lies near the zero set of one nonzero polynomial: the product of the polynomials that vanish on
+the images of the polynomial approximations of `G` on the polydiscs. -/
 private theorem exists_zeroLocus_near_image (hι : Fintype.card ι = Fintype.card σ + 1)
-    {R ρ ε : ℝ} {T : Finset (σ → ℂ)}
-    (hT : ∀ c ∈ T, ∀ z ∈ closedBall c ρ, WithLp.toLp 2 z ∈ ball (0 : EuclideanSpace ℂ σ) R)
-    (hcov : ∀ z ∈ closedBall (0 : EuclideanSpace ℂ σ) 1, ∃ c ∈ T, z.ofLp ∈ closedBall c (ρ / 4))
+    {ρ ε : ℝ} {U S : Set (EuclideanSpace ℂ σ)} {T : Finset (σ → ℂ)}
+    (hT : ∀ c ∈ T, ∀ z ∈ closedBall c ρ, WithLp.toLp 2 z ∈ U)
+    (hcov : ∀ z ∈ S, ∃ c ∈ T, z.ofLp ∈ closedBall c (ρ / 4))
     {G : EuclideanSpace ℂ σ → EuclideanSpace ℂ ι} (hε : 0 ≤ ε)
-    (hG : ∀ z ∈ ball 0 R, ContDiffAt ℝ 1 G z) (hM : ∀ z ∈ ball 0 R, ‖G z‖ ≤ 1)
-    (hdG : ∀ z ∈ ball 0 R, ∀ j,
+    (hG : ∀ z ∈ U, ContDiffAt ℝ 1 G z) (hM : ∀ z ∈ U, ‖G z‖ ≤ 1)
+    (hdG : ∀ z ∈ U, ∀ j,
       ‖conjWirtingerDeriv G z (EuclideanSpace.single j 1)‖ ≤ ε) {d : ℕ} (hd : 1 ≤ d) :
     ∃ Q : MvPolynomial ι ℂ, Q ≠ 0 ∧
       Q.totalDegree ≤ T.card * ((Fintype.card σ + 1).factorial * d ^ Fintype.card σ) ∧
-      ∀ z ∈ closedBall (0 : EuclideanSpace ℂ σ) 1, ∃ y : EuclideanSpace ℂ ι,
+      ∀ z ∈ S, ∃ y : EuclideanSpace ℂ ι,
         MvPolynomial.eval y.ofLp Q = 0 ∧
         dist (G z) y ≤ Fintype.card ι * 4 * 2 ^ Fintype.card σ *
           (ρ * ε + (1 + d) * (1 + ρ * ε) / 2 ^ d) := by
@@ -314,45 +320,46 @@ private theorem small_delta_bounds {X θ δ c : ℝ} {p : ℕ}
       _ = Real.exp (2 * L) := by rw [← Real.exp_natCast_mul]; norm_num
       _ ≤ 2 ^ ⌈3 * L⌉₊ := (natCeil_three_mul_bounds hL).2.2
 
-/-- **Auroux's avoidance estimate.** Let `card ι = card σ + 1` and `1 < R`. There are constants
-`c > 0` and `δ₀ > 0` such that for every `0 < δ < δ₀`, with `η = c δ / (log (1 / δ)) ^ p₀` and
-`p₀ = 2 * card σ * card ι`, the following holds. If `G : ℂ^σ → ℂ^ι` is `C¹` on `ball 0 R`, with
-`‖G‖ ≤ 1` and conjugate Wirtinger derivatives in the coordinate directions bounded by `η` there,
-then some `w` with `‖w‖ ≤ δ` lies at distance at least `η` from the image of the closed unit
-ball under `G`. -/
-theorem exists_infDist_image_ge (hι : Fintype.card ι = Fintype.card σ + 1) {R : ℝ}
-    (hR : 1 < R) :
+/-- **Auroux's avoidance estimate for finitely many maps.** Let `card ι = card σ + 1`, let
+`S k`, for `k` in a finite type `κ`, be compact sets of `ℂ^σ`, not all empty, and let `r > 0`.
+There are constants `c > 0` and `δ₀ > 0` such that for every `0 < δ < δ₀`, with
+`η = c δ / (log (1 / δ)) ^ p₀` and `p₀ = 2 * card σ * card ι`, the following holds. If each
+`G k : ℂ^σ → ℂ^ι` is `C¹` on `thickening r (S k)`, with `‖G k‖ ≤ 1` and conjugate Wirtinger
+derivatives in the coordinate directions bounded by `η` there, then some `w` with `‖w‖ ≤ δ` lies
+at distance at least `η` from the union of the images `G k '' S k`. -/
+theorem exists_infDist_iUnion_image_ge (hι : Fintype.card ι = Fintype.card σ + 1)
+    {κ : Type*} [Finite κ] {S : κ → Set (EuclideanSpace ℂ σ)} (hS : ∀ k, IsCompact (S k))
+    (hS₀ : (⋃ k, S k).Nonempty) {r : ℝ} (hr : 0 < r) :
     ∃ c > 0, ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
-      ∀ G : EuclideanSpace ℂ σ → EuclideanSpace ℂ ι,
-        (∀ z ∈ ball 0 R, ContDiffAt ℝ 1 G z) → (∀ z ∈ ball 0 R, ‖G z‖ ≤ 1) →
-        (∀ z ∈ ball 0 R, ∀ j, ‖conjWirtingerDeriv G z (EuclideanSpace.single j 1)‖ ≤
-          c * δ / Real.log (1 / δ) ^ (2 * Fintype.card σ * Fintype.card ι)) →
+      ∀ G : κ → EuclideanSpace ℂ σ → EuclideanSpace ℂ ι,
+        (∀ k, ∀ z ∈ thickening r (S k), ContDiffAt ℝ 1 (G k) z) →
+        (∀ k, ∀ z ∈ thickening r (S k), ‖G k z‖ ≤ 1) →
+        (∀ k, ∀ z ∈ thickening r (S k), ∀ j,
+          ‖conjWirtingerDeriv (G k) z (EuclideanSpace.single j 1)‖ ≤
+            c * δ / Real.log (1 / δ) ^ (2 * Fintype.card σ * Fintype.card ι)) →
         ∃ w : EuclideanSpace ℂ ι, ‖w‖ ≤ δ ∧
           c * δ / Real.log (1 / δ) ^ (2 * Fintype.card σ * Fintype.card ι) ≤
-            infDist w (G '' closedBall 0 1) := by
+            infDist w (⋃ k, G k '' S k) := by
+  cases nonempty_fintype κ
   set s := Fintype.card σ
   set m := Fintype.card ι
   set p := 2 * s * m
-  -- The cover by polydiscs, chosen once for all `δ`.
-  set ρ := (R - 1) / (s + 1)
-  have hρ : 0 < ρ := div_pos (by linarith) (by positivity)
-  have hρR : 1 + s * ρ < R := by
-    have : (s + 1) * ρ = R - 1 := mul_div_cancel₀ _ (by positivity)
+  -- The covers by polydiscs, chosen once for all `δ`.
+  set ρ := r / (s + 1)
+  have hρ : 0 < ρ := div_pos hr (by positivity)
+  have hρr : s * ρ < r := by
+    have : (s + 1) * ρ = r := mul_div_cancel₀ _ (by positivity)
     nlinarith
-  obtain ⟨T, hT, hcov⟩ := exists_finset_polydisc_cover hρ hρR
-  have hT0 : T.Nonempty := by
-    obtain ⟨c, hc, -⟩ := hcov 0 (mem_closedBall_self zero_le_one)
-    exact ⟨c, hc⟩
+  choose T hT hcov using fun k ↦ exists_finset_polydisc_cover (hS k) hρ hρr
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, ∑ k, (T k).card = N := ⟨_, rfl⟩
   obtain ⟨C, hC, hvol⟩ :=
     MvPolynomial.measureReal_ball_mul_le_of_ball_subset_thickening (ι := ι)
   set K : ℝ := m * 4 * 2 ^ s
-  set A : ℝ := T.card * (s + 1).factorial
+  set A : ℝ := (N + 1) * (s + 1).factorial
   set V := volume.real (ball (0 : EuclideanSpace ℂ ι) 1)
   have hV : 0 < V := measureReal_ball_pos _ _ one_pos
   set B := C * A ^ (2 * m)
-  have hB : 0 < B := by
-    have := hT0.card_pos
-    positivity
+  have hB : 0 < B := by positivity
   have hK : 0 ≤ K := by positivity
   set θ := V / (8 * B * K * (1 + ρ) * 4 ^ (p + 1) + 1)
   have hθ : 0 < θ := by positivity
@@ -369,25 +376,40 @@ theorem exists_infDist_image_ge (hι : Fintype.card ι = Fintype.card σ + 1) {R
   -- The degree of the polynomial approximations.
   set d := ⌈3 * L⌉₊
   obtain ⟨hd1, hd4, -⟩ := natCeil_three_mul_bounds hL
-  obtain ⟨Q, hQ0, hQd, hQG⟩ := exists_zeroLocus_near_image hι hT hcov hη0 hG hM hdG hd1
-  set D := T.card * ((s + 1).factorial * d ^ s)
+  choose Q hQ0 hQd hQG using fun k ↦
+    exists_zeroLocus_near_image hι (hT k) (hcov k) hη0 (hG k) (hM k) (hdG k) hd1
+  set D := (N + 1) * ((s + 1).factorial * d ^ s)
+  have hQD : (∏ k, Q k).totalDegree ≤ D :=
+    calc _ ≤ ∑ k, (Q k).totalDegree := MvPolynomial.totalDegree_finsetProd _ _
+      _ ≤ ∑ k, (T k).card * ((s + 1).factorial * d ^ s) := Finset.sum_le_sum fun k _ ↦ hQd k
+      _ = N * ((s + 1).factorial * d ^ s) := by rw [← Finset.sum_mul, hN]
+      _ ≤ D := Nat.mul_le_mul_right _ (Nat.le_succ N)
   by_contra! hcon
   -- Otherwise the parameter ball of radius `δ` lies in a thin neighbourhood of the zero set.
   set t := η + K * (ρ * η + (1 + d) * (1 + ρ * η) / 2 ^ d)
-  set Z := {z : EuclideanSpace ℂ ι | MvPolynomial.eval z.ofLp Q = 0}
+  set Z := {z : EuclideanSpace ℂ ι | MvPolynomial.eval z.ofLp (∏ k, Q k) = 0}
+  have hne : (⋃ k, G k '' S k).Nonempty := by
+    obtain ⟨z, hz⟩ := hS₀
+    obtain ⟨k, hk⟩ := Set.mem_iUnion.1 hz
+    exact ⟨G k z, Set.mem_iUnion.2 ⟨k, z, hk, rfl⟩⟩
   have hsub : ball (0 : EuclideanSpace ℂ ι) δ ⊆ thickening t Z := by
     intro w hw
-    obtain ⟨_, ⟨z, hz, rfl⟩, hwz⟩ :=
-      (infDist_lt_iff ((nonempty_closedBall.2 zero_le_one).image G)).1
-        (hcon w (mem_ball_zero_iff.1 hw).le)
-    obtain ⟨y, hy, hzy⟩ := hQG z hz
-    exact mem_thickening_iff.2
-      ⟨y, hy, (dist_triangle w (G z) y).trans_lt (add_lt_add_of_lt_of_le hwz hzy)⟩
-  have hmain := hvol Q hQ0 D hQd δ hδ t hsub
+    obtain ⟨_, hGz, hwz⟩ := (infDist_lt_iff hne).1 (hcon w (mem_ball_zero_iff.1 hw).le)
+    obtain ⟨k, z, hz, rfl⟩ := Set.mem_iUnion.1 hGz
+    obtain ⟨y, hy, hzy⟩ := hQG k z hz
+    refine mem_thickening_iff.2
+      ⟨y, ?_, (dist_triangle w (G k z) y).trans_lt (add_lt_add_of_lt_of_le hwz hzy)⟩
+    simp only [Z, Set.mem_ofPred_eq, map_prod]
+    exact Finset.prod_eq_zero (Finset.mem_univ k) hy
+  have hmain := hvol _ (Finset.prod_ne_zero_iff.2 fun k _ ↦ hQ0 k) D hQD δ hδ t hsub
   -- But the volume of that neighbourhood is too small.
   have hD : C * (D : ℝ) ^ (2 * m) = B * (d : ℝ) ^ p := by
-    simp only [D, B, A, p]
-    push_cast
+    have hDA : (D : ℝ) = A * (d : ℝ) ^ s := by
+      simp only [D, A]
+      push_cast
+      ring
+    rw [hDA, mul_pow, ← pow_mul]
+    simp only [B, p]
     ring
   have hcV : c * (4 * B * 4 ^ p * (1 + K * ρ)) ≤ V :=
     (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
@@ -397,6 +419,33 @@ theorem exists_infDist_image_ge (hι : Fintype.card ι = Fintype.card σ + 1) {R
   have := mul_width_le hB hK hρ hδ hL hc.le hd1 hd4 h2d hcV hθV hLδ hη1
   rw [hD] at hmain
   linarith [mul_pos hV hδ]
+
+/-- **Auroux's avoidance estimate.** Let `card ι = card σ + 1` and `1 < R`. There are constants
+`c > 0` and `δ₀ > 0` such that for every `0 < δ < δ₀`, with `η = c δ / (log (1 / δ)) ^ p₀` and
+`p₀ = 2 * card σ * card ι`, the following holds. If `G : ℂ^σ → ℂ^ι` is `C¹` on `ball 0 R`, with
+`‖G‖ ≤ 1` and conjugate Wirtinger derivatives in the coordinate directions bounded by `η` there,
+then some `w` with `‖w‖ ≤ δ` lies at distance at least `η` from the image of the closed unit
+ball under `G`. -/
+theorem exists_infDist_image_ge (hι : Fintype.card ι = Fintype.card σ + 1) {R : ℝ}
+    (hR : 1 < R) :
+    ∃ c > 0, ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
+      ∀ G : EuclideanSpace ℂ σ → EuclideanSpace ℂ ι,
+        (∀ z ∈ ball 0 R, ContDiffAt ℝ 1 G z) → (∀ z ∈ ball 0 R, ‖G z‖ ≤ 1) →
+        (∀ z ∈ ball 0 R, ∀ j, ‖conjWirtingerDeriv G z (EuclideanSpace.single j 1)‖ ≤
+          c * δ / Real.log (1 / δ) ^ (2 * Fintype.card σ * Fintype.card ι)) →
+        ∃ w : EuclideanSpace ℂ ι, ‖w‖ ≤ δ ∧
+          c * δ / Real.log (1 / δ) ^ (2 * Fintype.card σ * Fintype.card ι) ≤
+            infDist w (G '' closedBall 0 1) := by
+  have hth : thickening (R - 1) (closedBall (0 : EuclideanSpace ℂ σ) 1) = ball 0 R := by
+    rw [thickening_closedBall (by linarith) zero_le_one, sub_add_cancel]
+  obtain ⟨c, hc, δ₀, hδ₀, h⟩ := exists_infDist_iUnion_image_ge hι (κ := Unit)
+    (S := fun _ ↦ closedBall 0 1) (fun _ ↦ isCompact_closedBall 0 1)
+    ⟨0, Set.mem_iUnion.2 ⟨(), mem_closedBall_self zero_le_one⟩⟩ (sub_pos.2 hR)
+  refine ⟨c, hc, δ₀, hδ₀, fun δ hδ hδ' G hG hM hdG ↦ ?_⟩
+  obtain ⟨w, hw, hwG⟩ := h δ hδ hδ' (fun _ ↦ G) (fun _ ↦ hth ▸ hG) (fun _ ↦ hth ▸ hM)
+    (fun _ ↦ hth ▸ hdG)
+  rw [Set.iUnion_const] at hwG
+  exact ⟨w, hw, hwG⟩
 
 end SymplecticGeometry
 

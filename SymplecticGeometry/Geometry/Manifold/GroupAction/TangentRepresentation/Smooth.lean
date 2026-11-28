@@ -18,15 +18,18 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 # Smoothness of the tangent representation of a stabilizer
 
 Let a Lie group `G` act smoothly on a manifold `M`, let `x : M`, and give the stabilizer
-`G_x` the structure of an embedded Lie subgroup. Tau Ceti's `TauCeti.tangentRepresentation` lets
-`h ∈ G_x` act on `T_x M` by the derivative of `h • ·` at `x`. This file shows that this
-representation is smooth, and computes its derivative at `1`: an element `ζ` of the tangent space
-at `1` of `G_x` acts by the linearized isotropy action `TauCeti.isotropyLinearization` of its
-image `ξ` in the isotropy algebra `𝔤_x` under the differential of the inclusion `G_x → G`.
+`G_x`, or a subgroup of it, the structure of an embedded Lie subgroup. Tau Ceti's
+`TauCeti.tangentRepresentation` lets `h ∈ G_x` act on `T_x M` by the derivative of `h • ·` at
+`x`. This file shows that this representation is smooth, also restricted to such a subgroup,
+and computes its derivative at `1`: an element `ζ` of the tangent space at `1` of `G_x` acts by
+the linearized isotropy action `TauCeti.isotropyLinearization` of its image `ξ` in the isotropy
+algebra `𝔤_x` under the differential of the inclusion `G_x → G`.
 
 ## Main results
 
 * `TauCeti.contMDiff_tangentRepresentation`: `h ↦ d(h • ·)_x` is smooth on `G_x`.
+* `TauCeti.contMDiff_tangentRepresentation_restrict_inclusion`: it is smooth on any subgroup of
+  `G_x` that carries an embedded Lie subgroup structure, such as the identity component of `G_x`.
 * `TauCeti.contMDiff_tangentRepresentation_apply`: `(h, v) ↦ d(h • ·)_x v` is smooth on
   `G_x × T_x M`.
 * `TauCeti.mfderiv_tangentRepresentation_apply_one`: the derivative at `1` of `h ↦ d(h • ·)_x v`
@@ -66,16 +69,18 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [MulAction G M] [ContMDiffSMul I I' ∞ G M] {x : M}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- **Smoothness of the tangent representation.** For a smooth action of `G` on `M` and an
-embedded Lie subgroup structure on the stabilizer `G_x`, the map `h ↦ d(h • ·)_x` from `G_x` to
-the operators on `T_x M` is smooth. -/
-theorem contMDiff_tangentRepresentation [IsManifold I ∞ G]
-    (d : Lie.EmbeddedLieSubgroupData I (stabilizer G x) F)
+/-- **Smoothness of the tangent representation on a subgroup of the stabilizer.** For a smooth
+action of `G` on `M` and an embedded Lie subgroup structure on a subgroup `K` of the stabilizer
+`G_x`, the map `h ↦ d(h • ·)_x` from `K` to the operators on `T_x M`, the tangent representation
+restricted along the inclusion `K → G_x`, is smooth. -/
+theorem contMDiff_tangentRepresentation_restrict_inclusion [IsManifold I ∞ G] {K : Subgroup G}
+    (hK : K ≤ stabilizer G x) (d : Lie.EmbeddedLieSubgroupData I K F)
     (hd : ∀ g ∈ stabilizer G x, MDifferentiableAt I' I' (fun y : M ↦ g • y) x) :
     let _ := d.chartedSpace
     -- `T_x M` is `E'` by definition, which `show` exposes to the model `𝓘(ℝ, E' →L[ℝ] E')`.
     ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, E' →L[ℝ] E') ∞
-      fun h : stabilizer G x ↦ show E' →L[ℝ] E' from tangentRepresentation hd h := by
+      fun h : K ↦ show E' →L[ℝ] E' from
+        (tangentRepresentation hd).restrict (Subgroup.inclusion hK) h := by
   let _ := d.chartedSpace
   dsimp only
   intro h₀
@@ -86,14 +91,30 @@ theorem contMDiff_tangentRepresentation [IsManifold I ∞ G]
     (ContMDiffSMul.contMDiff_smul (I := I) (I' := I') (n := ∞) (G := G) (M := M)).contMDiffAt
   have h := ContMDiffAt.mfderiv (fun (g : G) (y : M) ↦ g • y) (fun _ ↦ x) hf
     (contMDiffAt_const (n := ∞)) (by simp)
-  -- On the stabilizer both base points are `x`, so the coordinate changes are the identity.
+  -- On `K` both base points are `x`, so the coordinate changes are the identity.
   have hcomp : inTangentCoordinates I' I' (fun _ : G ↦ x) (fun g : G ↦ g • x)
       (fun g : G ↦ mfderiv I' I' (fun y : M ↦ g • y) x) (h₀ : G) ∘ Subtype.val =
-        fun h : stabilizer G x ↦ show E' →L[ℝ] E' from tangentRepresentation hd h :=
+        fun h : K ↦ show E' →L[ℝ] E' from
+          (tangentRepresentation hd).restrict (Subgroup.inclusion hK) h :=
     funext fun g ↦ (Manifold.inTangentCoordinates_eq_self_of_eq (x₀ := (h₀ : G)) (x := g) _ _ _
-      rfl (g.property.trans h₀.property.symm)).trans (tangentRepresentation_apply hd g).symm
+      rfl ((hK g.property).trans (hK h₀.property).symm)).trans
+        ((ContRepresentation.restrict_apply _ (Subgroup.inclusion hK) g).trans
+          (tangentRepresentation_apply hd _)).symm
   rw [← hcomp]
   exact h.comp h₀ (d.contMDiff_subtypeVal h₀)
+
+/-- **Smoothness of the tangent representation.** For a smooth action of `G` on `M` and an
+embedded Lie subgroup structure on the stabilizer `G_x`, the map `h ↦ d(h • ·)_x` from `G_x` to
+the operators on `T_x M` is smooth. -/
+theorem contMDiff_tangentRepresentation [IsManifold I ∞ G]
+    (d : Lie.EmbeddedLieSubgroupData I (stabilizer G x) F)
+    (hd : ∀ g ∈ stabilizer G x, MDifferentiableAt I' I' (fun y : M ↦ g • y) x) :
+    let _ := d.chartedSpace
+    -- `T_x M` is `E'` by definition, which `show` exposes to the model `𝓘(ℝ, E' →L[ℝ] E')`.
+    ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, E' →L[ℝ] E') ∞
+      fun h : stabilizer G x ↦ show E' →L[ℝ] E' from tangentRepresentation hd h :=
+  -- Restricting along the inclusion of `G_x` into itself changes nothing.
+  contMDiff_tangentRepresentation_restrict_inclusion le_rfl d hd
 
 /-- **Joint smoothness of the tangent representation.** For a smooth action of `G` on `M` and an
 embedded Lie subgroup structure on the stabilizer `G_x`, the map `(h, v) ↦ d(h • ·)_x v` on
