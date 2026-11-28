@@ -69,11 +69,14 @@ time `t` (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransport_param_end
 A flow `φ : Flow ℝ B` that is jointly `C^(n+1)` in the time and the point lifts to `P`: for each
 time `T`, sending `x` to its transport along the trajectory `u ↦ φ u (f x)` from `0` to `T` is a
 `C^n` diffeomorphism of `P` (`TauCeti.IsEhresmannConnection.flowLiftDiffeomorph`) that covers
-`φ T`. Its inverse sends `y` to its transport from `T` back to `0` along `u ↦ φ (u - T) (f y)`,
-which by the group law of the flow is the trajectory through `f y` at time `T`; so the two maps
-are inverse by `TauCeti.IsEhresmannConnection.invOn_parallelTransport`. Both are smooth as
-transport in the family of curves `(b, u) ↦ φ (u - c) b` with parameter `b`, composed with
-`x ↦ (f x, x)` (`TauCeti.IsEhresmannConnection.contMDiff_parallelTransport_flow_sub`).
+`φ T`. The trajectory through the image of `x` is that of `f x` shifted in time, so by
+`TauCeti.IsEhresmannConnection.parallelTransport_comp` and
+`TauCeti.IsEhresmannConnection.parallelTransport_parallelTransport` the lifts satisfy the group
+law of a flow (`TauCeti.IsEhresmannConnection.parallelTransport_flow_add`), and the lift at `-T`
+is the inverse of the lift at `T`. Both are smooth because transport along curves
+`u ↦ Γ (f x, u)` of a smooth family that passes through `f x` at the starting time is smooth in
+`x` (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransport_basePoint`), which is
+`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransport_param` composed with `x ↦ (f x, x)`.
 
 For trivializations `e e' : Bundle.Trivialization Z f` with fibre `Z`, transport is read in the
 model fibre as `TauCeti.IsEhresmannConnection.parallelTransportIn`: a point `v` goes to the
@@ -472,54 +475,83 @@ theorem contMDiffOn_parallelTransport_param_endTime (hn : 1 ≤ n) (hf : ContMDi
 section FlowLift
 
 include hD in
-/-- For a flow `φ` of `B` that is jointly `C^(n+1)` in the time and the point, transport of `x`
-along the trajectory `u ↦ φ (u - c) (f x)`, which passes through `f x` at time `c`, from `c` to
-`t` is `C^n` in `x`. -/
-theorem contMDiff_parallelTransport_flow_sub {φ : Flow ℝ B} (hn : 1 ≤ n)
-    (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
-    (hφ : ContMDiff (𝓘(ℝ, ℝ).prod J) J (n + 1) (fun p : ℝ × B ↦ φ p.1 p.2)) (c t : ℝ) :
-    ContMDiff I I n (fun x ↦ hD.parallelTransport (fun u ↦ φ (u - c) (f x)) c t x) :=
-  (hD.contMDiffOn_parallelTransport_param hn hf hfp isOpen_univ
-    (Γ := fun p : B × ℝ ↦ φ (p.2 - c) p.1)
-    (hφ.comp ((contMDiff_snd.sub contMDiff_const).prodMk contMDiff_fst)).contMDiffOn c t
-    ).comp_contMDiff ((hf.of_le le_self_add).prodMk contMDiff_id) fun x ↦
-      ⟨mem_univ _, by simp⟩
+/-- **Parallel transport along curves that start at the base point is smooth.** Let `D` be a
+`C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional
+boundaryless Hausdorff manifolds, `U` an open set of `B`, and `Γ : B × ℝ → B` a family of curves
+that is `C^(n+1)` on `U ×ˢ univ`, the curve `u ↦ Γ (b, u)` passing through `b` at time `s` for
+each `b ∈ U`. Then the map sending `x` to its transport along `u ↦ Γ (f x, u)` from `s` to `t`
+is `C^n` on `f ⁻¹' U`. -/
+theorem contMDiffOn_parallelTransport_basePoint (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f) {U : Set B} (hU : IsOpen U) {Γ : B × ℝ → B}
+    (hΓ : ContMDiffOn (J.prod 𝓘(ℝ, ℝ)) J (n + 1) Γ (U ×ˢ univ)) {s : ℝ}
+    (hΓs : ∀ b ∈ U, Γ (b, s) = b) (t : ℝ) :
+    ContMDiffOn I I n (fun x ↦ hD.parallelTransport (fun u ↦ Γ (f x, u)) s t x) (f ⁻¹' U) :=
+  (hD.contMDiffOn_parallelTransport_param hn hf hfp hU hΓ s t).comp
+    ((hf.of_le le_self_add).prodMk contMDiff_id).contMDiffOn fun _ hx ↦ ⟨hx, (hΓs _ hx).symm⟩
+
+include hD in
+/-- **Parallel transport along curves that start at the base point is smooth.** Let `D` be a
+`C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional
+boundaryless Hausdorff manifolds, and `Γ : B × ℝ → B` a `C^(n+1)` family of curves, the curve
+`u ↦ Γ (b, u)` passing through `b` at time `s` for each `b`. Then the map sending `x` to its
+transport along `u ↦ Γ (f x, u)` from `s` to `t` is `C^n`. -/
+theorem contMDiff_parallelTransport_basePoint (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f) {Γ : B × ℝ → B} (hΓ : ContMDiff (J.prod 𝓘(ℝ, ℝ)) J (n + 1) Γ)
+    {s : ℝ} (hΓs : ∀ b, Γ (b, s) = b) (t : ℝ) :
+    ContMDiff I I n (fun x ↦ hD.parallelTransport (fun u ↦ Γ (f x, u)) s t x) := by
+  rw [← contMDiffOn_univ]
+  simpa using hD.contMDiffOn_parallelTransport_basePoint hn hf hfp isOpen_univ hΓ.contMDiffOn
+    (fun b _ ↦ hΓs b) t
+
+include hD in
+/-- **The group law of the transport along the trajectories of a flow.** For a flow `φ` of `B`
+that is jointly `C^(n+1)` in the time and the point, transport along `u ↦ φ u (f x)` from `0` to
+`s`, followed by transport of the resulting point `y` along `u ↦ φ u (f y)` from `0` to `t`, is
+transport along `u ↦ φ u (f x)` from `0` to `s + t`. -/
+theorem parallelTransport_flow_add {φ : Flow ℝ B} (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f)
+    (hφ : ContMDiff (𝓘(ℝ, ℝ).prod J) J (n + 1) (fun p : ℝ × B ↦ φ p.1 p.2)) (s t : ℝ) (x : P) :
+    hD.parallelTransport (fun u ↦ φ u (f (hD.parallelTransport (fun u ↦ φ u (f x)) 0 s x))) 0 t
+        (hD.parallelTransport (fun u ↦ φ u (f x)) 0 s x) =
+      hD.parallelTransport (fun u ↦ φ u (f x)) 0 (s + t) x := by
+  have hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) fun u ↦ φ u (f x) :=
+    hφ.comp (contMDiff_id.prodMk contMDiff_const)
+  have hx : f x = φ 0 (f x) := (φ.map_zero_apply _).symm
+  -- The trajectory through the transported point is the trajectory of `f x`, shifted by `s`.
+  have hcurve : (fun u ↦ φ u (f (hD.parallelTransport (fun u ↦ φ u (f x)) 0 s x))) =
+      (fun u ↦ φ u (f x)) ∘ (· + s) := by
+    funext u
+    rw [hD.apply_parallelTransport hn hf hfp hγ hx s, comp_apply, Flow.map_add]
+  rw [hcurve, hD.parallelTransport_comp hn hf hfp hγ (by fun_prop), zero_add,
+    hD.parallelTransport_parallelTransport hn hf hfp hγ hx, add_comm]
 
 /-- **The lift of a flow by parallel transport.** Let `D` be a `C^n` Ehresmann connection,
 `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional boundaryless Hausdorff
 manifolds, and `φ` a flow of `B` that is jointly `C^(n+1)` in the time and the point. For a time
 `T`, the `C^n` diffeomorphism of `P` that sends `x` to its transport along the trajectory
 `u ↦ φ u (f x)` from `0` to `T`. It covers `φ T`
-(`TauCeti.IsEhresmannConnection.apply_flowLiftDiffeomorph`), and its inverse sends `y` to its
-transport along `u ↦ φ (u - T) (f y)`, the same trajectory through `f y` at time `T`, from `T`
-back to `0` (`TauCeti.IsEhresmannConnection.flowLiftDiffeomorph_symm_apply`). -/
+(`TauCeti.IsEhresmannConnection.apply_flowLiftDiffeomorph`), its inverse is the lift at time
+`-T` (`TauCeti.IsEhresmannConnection.flowLiftDiffeomorph_symm`), and the lifts satisfy the group
+law of a flow (`TauCeti.IsEhresmannConnection.flowLiftDiffeomorph_zero`,
+`TauCeti.IsEhresmannConnection.flowLiftDiffeomorph_add`). -/
 def flowLiftDiffeomorph (φ : Flow ℝ B) (T : ℝ) (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
     (hfp : IsProperMap f)
     (hφ : ContMDiff (𝓘(ℝ, ℝ).prod J) J (n + 1) (fun p : ℝ × B ↦ φ p.1 p.2)) :
     P ≃ₘ^n⟮I, I⟯ P where
   toFun x := hD.parallelTransport (fun u ↦ φ u (f x)) 0 T x
-  invFun y := hD.parallelTransport (fun u ↦ φ (u - T) (f y)) T 0 y
+  invFun y := hD.parallelTransport (fun u ↦ φ u (f y)) 0 (-T) y
   left_inv x := by
-    have hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) fun u ↦ φ u (f x) :=
-      hφ.comp (contMDiff_id.prodMk contMDiff_const)
-    have hx : f x = φ 0 (f x) := (φ.map_zero_apply _).symm
-    have hcurve : (fun u ↦ φ (u - T) (φ T (f x))) = fun u ↦ φ u (f x) :=
-      funext fun u ↦ by rw [← Flow.map_add, sub_add_cancel]
     dsimp only
-    rw [hD.apply_parallelTransport hn hf hfp hγ hx T, hcurve]
-    exact (hD.invOn_parallelTransport hn hf hfp hγ 0 T).1 hx
+    rw [hD.parallelTransport_flow_add hn hf hfp hφ, add_neg_cancel, parallelTransport_self]
   right_inv y := by
-    have hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) fun u ↦ φ (u - T) (f y) :=
-      hφ.comp ((contMDiff_id.sub contMDiff_const).prodMk contMDiff_const)
-    have hy : f y = φ (T - T) (f y) := by rw [sub_self, Flow.map_zero_apply]
-    have hcurve : (fun u ↦ φ u (φ (0 - T) (f y))) = fun u ↦ φ (u - T) (f y) :=
-      funext fun u ↦ by rw [← Flow.map_add, zero_sub, ← sub_eq_add_neg]
     dsimp only
-    rw [hD.apply_parallelTransport hn hf hfp hγ hy 0, hcurve]
-    exact (hD.invOn_parallelTransport hn hf hfp hγ T 0).1 hy
-  contMDiff_toFun := by
-    simpa using hD.contMDiff_parallelTransport_flow_sub hn hf hfp hφ 0 T
-  contMDiff_invFun := hD.contMDiff_parallelTransport_flow_sub hn hf hfp hφ T 0
+    rw [hD.parallelTransport_flow_add hn hf hfp hφ, neg_add_cancel, parallelTransport_self]
+  contMDiff_toFun := hD.contMDiff_parallelTransport_basePoint hn hf hfp
+    (Γ := fun p : B × ℝ ↦ φ p.2 p.1) (hφ.comp (contMDiff_snd.prodMk contMDiff_fst))
+    (fun b ↦ φ.map_zero_apply b) T
+  contMDiff_invFun := hD.contMDiff_parallelTransport_basePoint hn hf hfp
+    (Γ := fun p : B × ℝ ↦ φ p.2 p.1) (hφ.comp (contMDiff_snd.prodMk contMDiff_fst))
+    (fun b ↦ φ.map_zero_apply b) (-T)
 
 /-- The lift of `φ` at time `T` sends `x` to its transport along `u ↦ φ u (f x)` from `0` to
 `T`. -/
@@ -531,15 +563,44 @@ theorem flowLiftDiffeomorph_apply (φ : Flow ℝ B) (T : ℝ) (hn : 1 ≤ n)
       hD.parallelTransport (fun u ↦ φ u (f x)) 0 T x :=
   (rfl)
 
-/-- The inverse of the lift of `φ` at time `T` sends `y` to its transport along
-`u ↦ φ (u - T) (f y)` from `T` to `0`. -/
+/-- The lift of `φ` at time `s + t` is the lift at time `s` followed by the lift at time `t`. -/
+theorem flowLiftDiffeomorph_add (φ : Flow ℝ B) (s t : ℝ) (hn : 1 ≤ n)
+    (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
+    (hφ : ContMDiff (𝓘(ℝ, ℝ).prod J) J (n + 1) (fun p : ℝ × B ↦ φ p.1 p.2)) (x : P) :
+    hD.flowLiftDiffeomorph φ (s + t) hn hf hfp hφ x =
+      hD.flowLiftDiffeomorph φ t hn hf hfp hφ (hD.flowLiftDiffeomorph φ s hn hf hfp hφ x) := by
+  simp only [flowLiftDiffeomorph_apply, hD.parallelTransport_flow_add hn hf hfp hφ]
+
+/-- The lift of `φ` at time `0` is the identity. -/
 @[simp]
+theorem flowLiftDiffeomorph_zero (φ : Flow ℝ B) (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f)
+    (hφ : ContMDiff (𝓘(ℝ, ℝ).prod J) J (n + 1) (fun p : ℝ × B ↦ φ p.1 p.2)) :
+    hD.flowLiftDiffeomorph φ 0 hn hf hfp hφ = Diffeomorph.refl I P n :=
+  Diffeomorph.ext fun x ↦ by
+    rw [flowLiftDiffeomorph_apply, parallelTransport_self, Diffeomorph.coe_refl, id_eq]
+
+/-- The inverse of the lift of `φ` at time `T` is the lift at time `-T`. -/
+@[simp]
+theorem flowLiftDiffeomorph_symm (φ : Flow ℝ B) (T : ℝ) (hn : 1 ≤ n)
+    (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
+    (hφ : ContMDiff (𝓘(ℝ, ℝ).prod J) J (n + 1) (fun p : ℝ × B ↦ φ p.1 p.2)) :
+    (hD.flowLiftDiffeomorph φ T hn hf hfp hφ).symm = hD.flowLiftDiffeomorph φ (-T) hn hf hfp hφ :=
+  Diffeomorph.ext fun y ↦ by
+    have h : hD.flowLiftDiffeomorph φ T hn hf hfp hφ
+        (hD.flowLiftDiffeomorph φ (-T) hn hf hfp hφ y) = y := by
+      rw [← flowLiftDiffeomorph_add, neg_add_cancel, flowLiftDiffeomorph_zero,
+        Diffeomorph.coe_refl, id_eq]
+    exact (congrArg _ h).symm.trans (Diffeomorph.symm_apply_apply _ _)
+
+/-- The inverse of the lift of `φ` at time `T` sends `y` to its transport along `u ↦ φ u (f y)`
+from `0` to `-T`. -/
 theorem flowLiftDiffeomorph_symm_apply (φ : Flow ℝ B) (T : ℝ) (hn : 1 ≤ n)
     (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
     (hφ : ContMDiff (𝓘(ℝ, ℝ).prod J) J (n + 1) (fun p : ℝ × B ↦ φ p.1 p.2)) (y : P) :
     (hD.flowLiftDiffeomorph φ T hn hf hfp hφ).symm y =
-      hD.parallelTransport (fun u ↦ φ (u - T) (f y)) T 0 y :=
-  (rfl)
+      hD.parallelTransport (fun u ↦ φ u (f y)) 0 (-T) y := by
+  rw [flowLiftDiffeomorph_symm, flowLiftDiffeomorph_apply]
 
 /-- The lift of `φ` at time `T` covers `φ T`: it maps the fibre over `b` into the fibre over
 `φ T b`. -/
