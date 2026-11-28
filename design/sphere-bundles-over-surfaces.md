@@ -61,7 +61,7 @@ design files (`design/sphere-diffeomorphisms.md`,
   `TauCeti.AssociatedBundle Circle P (OnePoint ℂ)`. The action is the
   Möbius action of `diag(u⁻¹, 1)`, smooth by
   `OnePoint.instContMDiffConstSMulGLReal`; joint smoothness in `(u, z)` is
-  a lemma of `SphereBundle/Basic.lean`.
+  a lemma of `Geometry/Diffeomorphism/Sphere/Rotation.lean`.
 
 ## Decisions
 
@@ -385,7 +385,7 @@ Decision 7 settles.
 
 About 350 lines.
 
-### `Geometry/Manifold/FiberBundle/SphereBundle/Basic.lean`
+### `Geometry/Diffeomorphism/Sphere/Rotation.lean`
 
 - `OnePoint.circleAction`: the action of `Circle` on `OnePoint ℂ` by
   Möbius rotations, jointly smooth, by elements of `mobiusSubgroup`, and
@@ -584,7 +584,7 @@ issue `n` of `design/symplectic-fibrations.md`; "P50" is the issue of
 | # | Issue | Files | Blocked by | Size |
 |---|---|---|---|---|
 | 1 | Smoothing families of diffeomorphisms | `Smoothing.lean` | — | 450 |
-| 2 | The rotation action and gluing | `SphereBundle/Basic.lean` | P48-2; P46-1, P46-3, P46-7 | 350 |
+| 2 | The rotation action and gluing | `Sphere/Rotation.lean`, `SphereBundle/Gluing.lean` | P48-2; P46-1, P46-3, P46-7 | 350 |
 | 3 | Bundles across bands without critical points | `Clutching.lean` | 2 | 300 |
 | 4 | Handles of index 0 and 1; triviality away from the maxima | `Clutching.lean` | 1, 3; P46-9 | 350 |
 | 5 | Clutching loops and the finite-disc line bundle | `Clutching.lean` | 4 | 300 |
