@@ -42,6 +42,9 @@ diffeotopy of the blowup; for a family whose centre moves, they still differ by 
 * `SymplecticGeometry.IsNormalizedBallEmbedding.exists_diffeotopy_of_based_family`: a family of
   ball embeddings with a fixed centre between equal-weight restrictions of `ψ₁` and `ψ₂` gives a
   compactly supported diffeotopy whose final map pulls the form of `ψ₂` back to that of `ψ₁`.
+* `SymplecticGeometry.IsNormalizedBallEmbedding.exists_diffeomorph_of_comp_eqOn`: a
+  symplectomorphism of `M` taking `ψ₁` to `ψ₂` on a ball larger than `B(l)` gives a
+  diffeomorphism of the blowup that pulls the form of `ψ₂` back to that of `ψ₁`.
 * `SymplecticGeometry.IsNormalizedBallEmbedding.exists_diffeomorph_of_family`: for a family whose
   centre may move, a diffeomorphism of the blowup pulls the form of `ψ₂` back to that of `ψ₁`.
 
@@ -84,13 +87,13 @@ forms of its ends, which are those of `ψ₁` and `ψ₂` at width `ε'`
 `IsNormalizedBallEmbedding.exists_diffeotopy_normalizedBlowupForm_of_width_le`, which change the
 widths back to `ε₁` and `ε₂`, gives the result.
 
-When the centre of `e` moves, the final map `Φ₁` of the Hamiltonian extension above is still a
-symplectomorphism with `Φ₁ ∘ ψ₁ = ψ₂` on `B(ρ)`. As `ψ₁ = ψ₂ = ψ₀` near `0`, `Φ₁` is the identity
-near `p₀` (`IsNormalizedBallEmbedding.eventually_apply_eq_self`), so it lifts to the blowup
-(`Blowup.liftDiffeomorph`), and for a width `ε'` with `l + ε' < ρ` the lift pulls the form of
-`ψ₂` back to that of `ψ₁` at width `ε'`
+Let `Φ₁` be a symplectomorphism with `Φ₁ ∘ ψ₁ = ψ₂` on `B(ρ)`, `l < ρ`. As `ψ₁ = ψ₂ = ψ₀` near
+`0`, `Φ₁` is the identity near `p₀` (`IsNormalizedBallEmbedding.eventually_apply_eq_self`), so
+it lifts to the blowup (`Blowup.liftDiffeomorph`), and for a width `ε'` with `l + ε' < ρ` the
+lift pulls the form of `ψ₂` back to that of `ψ₁` at width `ε'`
 (`IsNormalizedBallEmbedding.mpullback_liftDiffeomorph_normalizedBlowupForm`). The width
-diffeotopies above then change the widths back. No normalization of the family is needed.
+diffeotopies above then change the widths back. When the centre of `e` moves, the final map of
+the Hamiltonian extension above is such a `Φ₁`, so no normalization of the family is needed.
 
 ## References
 
@@ -379,6 +382,42 @@ theorem exists_diffeotopy_of_based_family [SigmaCompactSpace M] {l : ℝ}
       SmoothForm.mpullback_trans, SmoothForm.mpullback_trans,
       SmoothForm.mpullback_symm_eq_of_mpullback_eq hΦ₂ω, hΨ₁, hΦ₁ω]
 
+/-- **A symplectomorphism carrying one ball embedding to the other gives diffeomorphic blowup
+forms.** Let `ψ₁`, `ψ₂` be normalized ball embeddings, for the same normalization at `p₀`, with the
+same weight `l` and widths `ε₁`, `ε₂`, and let `σ` be symplectic. If a diffeomorphism `Φ` of `M`
+with `Φ^* σ = σ` satisfies `Φ ∘ ψ₁ = ψ₂` on a ball `B(ρ)` with `l < ρ`, then there is a
+diffeomorphism `φ` of the blowup that pulls `ω̃_{ψ₂,l,ε₂}` back to `ω̃_{ψ₁,l,ε₁}`. -/
+theorem exists_diffeomorph_of_comp_eqOn {l ρ : ℝ}
+    (hψ₁ : IsNormalizedBallEmbedding hN ψ₁ r₁ l ε₁) (hψ₂ : IsNormalizedBallEmbedding hN ψ₂ r₂ l ε₂)
+    (hσ : σ.IsSymplectic) (Φ : M ≃ₘ^∞⟮𝓘(ℝ, Fin (n + 1) → ℂ), 𝓘(ℝ, Fin (n + 1) → ℂ)⟯ M)
+    (hΦσ : SmoothForm.mpullback Φ Φ.contMDiff σ = σ) (hlρ : l < ρ)
+    (hΦψ : EqOn (Φ ∘ ψ₁) ψ₂ (ball 0 ρ)) :
+    ∃ φ : Blowup hN.blowupChart ≃ₘ^∞⟮𝓘(ℝ, Fin (n + 1) → ℂ), 𝓘(ℝ, Fin (n + 1) → ℂ)⟯
+        Blowup hN.blowupChart,
+      SmoothForm.mpullback φ φ.contMDiff hψ₂.normalizedBlowupForm = hψ₁.normalizedBlowupForm := by
+  have hl := hψ₁.weight_pos
+  -- At a width `ε' < ρ - l`, both embeddings stay normalized, and the lift of `Φ` to the blowup
+  -- relates their forms.
+  set ε' := min (ρ - l) (min ε₁ ε₂) / 2 with hε'_def
+  have hε' : 0 < ε' := half_pos (lt_min (sub_pos.2 hlρ) (lt_min hψ₁.width_pos hψ₂.width_pos))
+  have hε'ρ : l + ε' < ρ := by linarith [min_le_left (ρ - l) (min ε₁ ε₂)]
+  have hε'₁ : ε' ≤ ε₁ := by
+    linarith [min_le_right (ρ - l) (min ε₁ ε₂), min_le_left ε₁ ε₂, hψ₁.width_pos]
+  have hε'₂ : ε' ≤ ε₂ := by
+    linarith [min_le_right (ρ - l) (min ε₁ ε₂), min_le_right ε₁ ε₂, hψ₂.width_pos]
+  have hψ₁' := hψ₁.of_width_le hl hε' hε'₁ (by linarith [hψ₁.weight_add_width_lt])
+  have hψ₂' := hψ₂.of_width_le hl hε' hε'₂ (by linarith [hψ₂.weight_add_width_lt])
+  have hfix := hψ₁'.eventually_apply_eq_self hψ₂' (hl.trans hlρ) hΦψ
+  have hL := mpullback_liftDiffeomorph_normalizedBlowupForm Φ hfix hΦσ hψ₁' hψ₂' hε'ρ hΦψ
+    (blowupProfile l ε')
+  -- Changing the widths back to `ε₁` and `ε₂`.
+  obtain ⟨Φ₁, -, hΦ₁ω⟩ := hψ₁.exists_diffeotopy_normalizedBlowupForm_of_width_le hσ hε' hε'₁
+  obtain ⟨Φ₂, -, hΦ₂ω⟩ := hψ₂.exists_diffeotopy_normalizedBlowupForm_of_width_le hσ hε' hε'₂
+  refine ⟨Φ₁.final.trans ((Blowup.liftDiffeomorph hN.blowupChart Φ hfix).trans
+    Φ₂.final.symm), ?_⟩
+  rw [SmoothForm.mpullback_trans, SmoothForm.mpullback_trans,
+    SmoothForm.mpullback_symm_eq_of_mpullback_eq hΦ₂ω, hL, hΦ₁ω]
+
 /-- **Families of ball embeddings that move the centre give diffeomorphic blowup forms.** Let `M`
 be Hausdorff and σ-compact, `σ` symplectic, and `ψ₁`, `ψ₂` normalized ball embeddings, for the
 same normalization at `p₀`, with the same weight `l` and widths `ε₁`, `ε₂`. Suppose
@@ -405,31 +444,11 @@ theorem exists_diffeomorph_of_family [SigmaCompactSpace M] {l : ℝ}
     he.exists_hasHamiltonian_extension hσ hdim hl.le hlR
       (hψ₁.isSymplecticBallEmbedding.mono (min_le_left r₁ r₂))
       (hψ₂.isSymplecticBallEmbedding.mono (min_le_right r₁ r₂)) he₀ he₁
-  have hΦσ : SmoothForm.mpullback Φ.final Φ.final.contMDiff σ = σ := by
-    rw [← SmoothForm.mem_diffeomorphStabilizer, Diffeotopy.final_def]
-    exact (Diffeotopy.isCompactlySupportedHamiltonian_iff.1 hΦ).1 1
-  have hΦψ : EqOn (Φ.final ∘ ψ₁) ψ₂ (ball 0 ρ) := fun z hz ↦ hΦ₁ z (ball_subset_closedBall hz)
-  -- At a width `ε' < ρ - l`, both embeddings stay normalized, and the lift of the final map of
-  -- `Φ` to the blowup relates their forms.
-  set ε' := min (ρ - l) (min ε₁ ε₂) / 2 with hε'_def
-  have hε' : 0 < ε' := half_pos (lt_min (sub_pos.2 hlρ) (lt_min hψ₁.width_pos hψ₂.width_pos))
-  have hε'ρ : l + ε' < ρ := by linarith [min_le_left (ρ - l) (min ε₁ ε₂)]
-  have hε'₁ : ε' ≤ ε₁ := by
-    linarith [min_le_right (ρ - l) (min ε₁ ε₂), min_le_left ε₁ ε₂, hψ₁.width_pos]
-  have hε'₂ : ε' ≤ ε₂ := by
-    linarith [min_le_right (ρ - l) (min ε₁ ε₂), min_le_right ε₁ ε₂, hψ₂.width_pos]
-  have hψ₁' := hψ₁.of_width_le hl hε' hε'₁ (by linarith [hψ₁.weight_add_width_lt])
-  have hψ₂' := hψ₂.of_width_le hl hε' hε'₂ (by linarith [hψ₂.weight_add_width_lt])
-  have hfix := hψ₁'.eventually_apply_eq_self hψ₂' (hl.trans hlρ) hΦψ
-  have hL := mpullback_liftDiffeomorph_normalizedBlowupForm Φ.final hfix hΦσ hψ₁' hψ₂' hε'ρ hΦψ
-    (blowupProfile l ε')
-  -- Changing the widths back to `ε₁` and `ε₂`.
-  obtain ⟨Φ₁, -, hΦ₁ω⟩ := hψ₁.exists_diffeotopy_normalizedBlowupForm_of_width_le hσ hε' hε'₁
-  obtain ⟨Φ₂, -, hΦ₂ω⟩ := hψ₂.exists_diffeotopy_normalizedBlowupForm_of_width_le hσ hε' hε'₂
-  refine ⟨Φ₁.final.trans ((Blowup.liftDiffeomorph hN.blowupChart Φ.final hfix).trans
-    Φ₂.final.symm), ?_⟩
-  rw [SmoothForm.mpullback_trans, SmoothForm.mpullback_trans,
-    SmoothForm.mpullback_symm_eq_of_mpullback_eq hΦ₂ω, hL, hΦ₁ω]
+  have hΦσ : SmoothForm.mpullback Φ.final Φ.final.contMDiff σ = σ :=
+    SmoothForm.mem_diffeomorphStabilizer.1 (SmoothForm.final_mem_diffeomorphStabilizer
+      (Diffeotopy.isCompactlySupportedHamiltonian_iff.1 hΦ).1)
+  exact exists_diffeomorph_of_comp_eqOn hψ₁ hψ₂ hσ Φ.final hΦσ hlρ
+    fun z hz ↦ hΦ₁ z (ball_subset_closedBall hz)
 
 end IsNormalizedBallEmbedding
 
