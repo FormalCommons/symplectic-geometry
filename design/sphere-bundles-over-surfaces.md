@@ -260,7 +260,9 @@ notes of the reviews of #2280 and #2445.
      `TauCeti.HomologicalOrientation.exists_forall_singularCupPairing_eq_singularKronecker`,
      gives $\alpha$ with $\langle\alpha\smile\beta,[S]_{\mathbb Z}\rangle=1$.
      `TauCeti.circlePeriodHom_surjective` gives $u$ and $v$ whose periods
-     are $\alpha$ and $\beta$, and a lemma of the issue identifies these
+     are $\alpha$ and $\beta$, and
+     `ContMDiffMap.singularKronecker_singularCohomologyMap_angularClass`
+     (`DeRham/Circle.lean`) identifies these
      classes with $u^*\theta$ and $v^*\theta$, for $\theta$ the integral
      angular class of `Circle` (Tau Ceti's `AddCircle.angularClass`, read on
      `Circle`, with
@@ -473,7 +475,8 @@ The bridge is one issue.
 - `ClosedConnectedOrientedSurface.exists_contMDiff_torus_natAbs_degree_eq_one`:
   for `0 < TauCeti.surfaceGenus S`, a smooth `f : S → torus` with
   `(degree S.o torus.o f).natAbs = 1`, from integral Poincaré duality
-  (Decision 9), with the lemma that reads the class pulled back from the
+  (Decision 9), with the lemma of `DeRham/Circle.lean` that reads the class
+  pulled back from the
   angular class of `Circle` as the period homomorphism of the map.
 
 ### `Geometry/Manifold/VectorBundle/Riemannian/AssociatedBundle.lean`
