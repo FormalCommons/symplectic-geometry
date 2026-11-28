@@ -134,8 +134,7 @@ private theorem blowupForm_sub_logForm_apply_eq {l c : ℝ} {ρ : ContDiffBump (
       (SmoothForm.mpullback blowdown ((contMDiff_blowdown ∞).restrictScalars' ℝ)
         (ω₀E n)).val y := by
   have hρl : ContDiffOn ℝ ∞ (fun s ↦ ρ s * (l ^ 2 * Real.log s)) (Ioi 0) :=
-    ρ.contDiff.contDiffOn.mul
-      (contDiffOn_const.mul (Real.contDiffOn_log.mono fun _ hs ↦ ne_of_gt hs))
+    ρ.contDiff.contDiffOn.mul (contDiffOn_sq_mul_log l)
   have hU : y ∈ offDivisorOpens n := mem_offDivisorOpens.2 fun h0 ↦
     hy (exceptionalDivisor_subset_closedNbhd hc h0)
   rw [← sub_eq_zero, ← Pi.sub_apply, ← Submodule.coe_sub]
