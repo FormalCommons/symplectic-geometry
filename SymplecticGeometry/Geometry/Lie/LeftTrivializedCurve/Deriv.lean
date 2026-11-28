@@ -12,6 +12,7 @@ public import TauCeti.Topology.Algebra.Group.Connected
 import SymplecticGeometry.Geometry.Lie.Adjoint.Differential
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Curves in a Lie group with a prescribed left-trivialized derivative
@@ -36,7 +37,8 @@ vector field `(t, x) ↦ dL_x (ξ t)`.
 * `SymplecticGeometry.hasLeftTrivializedDerivOn_iff`: the condition in terms of Mathlib's
   `mulInvariantVectorField`.
 * `SymplecticGeometry.hasLeftTrivializedDerivOn_of_mdifferentiableOn`: a curve differentiable
-  within `s` on `s` has as left-trivialized derivative its velocity translated to the identity.
+  within `s` on `s` has as left-trivialized derivative its velocity within `s`,
+  `Manifold.curveVelocityWithin`, translated to the identity.
 * `SymplecticGeometry.HasLeftTrivializedDerivOn.continuousOn`: such a curve is continuous on `s`.
 * `SymplecticGeometry.HasLeftTrivializedDerivOn.mdifferentiableAt`,
   `SymplecticGeometry.HasLeftTrivializedDerivOn.mfderiv_inv_mul_curveVelocity`: at a time of which
@@ -94,11 +96,12 @@ derivative vanishes on a preconnected subset of `ℝ` is constant on it
 
 The derivative of the orbit curve is the chain rule along `g`, with the derivative of
 `h ↦ h⁻¹ • p` from `TauCeti.mfderiv_inv_smul_apply`. For the curve `t ↦ g t • y t`, the
-derivative of the action `G × M → M` is the sum of its two partial derivatives
-(`mfderiv_prod_eq_add_apply`), and Tau Ceti's `mfderiv_smul_mulInvariantVectorField` gives the
-one along `G` on the left-invariant vector field. The product rule follows the same pattern for
-the multiplication `G × G → G`, translated back to the identity by
-`TauCeti.Lie.mfderiv_inv_mul_mfderiv_mul_right` and `TauCeti.Lie.mfderiv_inv_mul_mfderiv_mul_left`.
+velocity is the sum of the two partial derivatives of the action `G × M → M` applied to the
+velocities of `g` and `y` (`MDifferentiableAt.hasMFDerivWithinAt_comp_prodMk_smulRight`), and
+Tau Ceti's `mfderiv_smul_mulInvariantVectorField` gives the one along `G` on the left-invariant
+vector field. The product rule follows the same pattern for the multiplication `G × G → G`,
+translated back to the identity by `TauCeti.Lie.mfderiv_inv_mul_mfderiv_mul_right` and
+`TauCeti.Lie.mfderiv_inv_mul_mfderiv_mul_left`.
 -/
 
 public section
@@ -163,14 +166,12 @@ theorem HasLeftTrivializedDerivOn.mono (hg : HasLeftTrivializedDerivOn g ξ s) {
   ⟨v, hgv.mono hs', hv⟩
 
 /-- A curve that is differentiable within `s` at each point of `s` has a left-trivialized
-derivative on `s`: at `t`, the velocity `mfderivWithin 𝓘(ℝ) I g s t (1 : ℝ)` translated to the
-identity by `(g t)⁻¹`. -/
+derivative on `s`: at `t`, its velocity `Manifold.curveVelocityWithin I g s t` within `s`
+translated to the identity by `(g t)⁻¹`. -/
 theorem hasLeftTrivializedDerivOn_of_mdifferentiableOn (hg : MDifferentiableOn 𝓘(ℝ) I g s) :
     HasLeftTrivializedDerivOn (I := I) g
-      (fun t ↦ mfderiv I I ((g t)⁻¹ * ·) (g t) (mfderivWithin 𝓘(ℝ) I g s t (1 : ℝ))) s :=
-  fun t ht ↦ ⟨mfderivWithin 𝓘(ℝ) I g s t (1 : ℝ), (hg t ht).hasMFDerivWithinAt.congr_mfderiv <| by
-    rw [ContinuousLinearMap.smulRight_one_eq_toSpanSingleton]
-    exact (ContinuousLinearMap.toSpanSingleton_apply_map_one ℝ _).symm, rfl⟩
+      (fun t ↦ mfderiv I I ((g t)⁻¹ * ·) (g t) (Manifold.curveVelocityWithin I g s t)) s :=
+  fun t ht ↦ ⟨_, Manifold.hasMFDerivWithinAt_curveVelocityWithin (hg t ht), rfl⟩
 
 /-- Left translation preserves the left-trivialized derivative: if `g` has left-trivialized
 derivative `ξ` on `s`, so has `t ↦ a * g t`. -/
@@ -211,20 +212,12 @@ theorem HasLeftTrivializedDerivOn.mul [LieGroup I 1 G] {η : ℝ → GroupLieAlg
   obtain ⟨w, hhw, hw⟩ := hh t ht
   have hmul : MDifferentiableAt (I.prod I) I (fun q : G × G ↦ q.1 * q.2) (g t, h t) :=
     (contMDiff_mul I 1).mdifferentiableAt one_ne_zero
-  refine ⟨mfderiv I I (· * h t) (g t) v + mfderiv I I (g t * ·) (h t) w,
-    (hmul.hasMFDerivAt.comp_hasMFDerivWithinAt t (hgv.prodMk hhw)).congr_mfderiv
-      (ContinuousLinearMap.ext_ring ?_), ?_⟩
-  · -- At `1`, the composite sends `1` to `1 • (v, w)`; the tangent spaces involved are model
-    -- spaces, which the elaborated terms do not show, so the goal is restated.
-    change mfderiv (I.prod I) I (fun q : G × G ↦ q.1 * q.2) (g t, h t) ((1 : ℝ) • (v, w)) =
-      (1 : ℝ) • (mfderiv I I (· * h t) (g t) v + mfderiv I I (g t * ·) (h t) w)
-    rw [one_smul, one_smul]
-    exact mfderiv_prod_eq_add_apply hmul
-  · rw [map_add, Lie.mfderiv_inv_mul_mfderiv_mul_right, Lie.mfderiv_inv_mul_mfderiv_mul_left, hv,
-      hw]
-    -- The left side is a sum in the tangent space at `(g t * h t)⁻¹ * (g t * h t)`, the right
-    -- side one in the Lie algebra: both are the model space `E`.
-    rfl
+  refine ⟨_, hmul.hasMFDerivWithinAt_comp_prodMk_smulRight hgv hhw, ?_⟩
+  rw [map_add, Lie.mfderiv_inv_mul_mfderiv_mul_right, Lie.mfderiv_inv_mul_mfderiv_mul_left, hv,
+    hw]
+  -- The left side is a sum in the tangent space at `(g t * h t)⁻¹ * (g t * h t)`, the right
+  -- side one in the Lie algebra: both are the model space `E`.
+  rfl
 
 /-- The one-parameter subgroup `t ↦ exp (t • v)` has the constant left-trivialized derivative
 `v` at every time. -/
@@ -386,17 +379,9 @@ theorem HasLeftTrivializedDerivOn.hasMFDerivWithinAt_smul_of_hasMFDerivWithinAt 
   have hsmul : MDifferentiableAt (I.prod I') I' (fun q : G × M ↦ q.1 • q.2) (g t, y t) :=
     (ContMDiffSMul.contMDiff_smul : ContMDiff (I.prod I') I' 1 fun q : G × M ↦ q.1 • q.2
       ).mdifferentiableAt one_ne_zero
-  refine (hsmul.hasMFDerivAt.comp_hasMFDerivWithinAt t
-    ((hasLeftTrivializedDerivOn_iff.1 hg t ht).prodMk hy)).congr_mfderiv
-      (ContinuousLinearMap.ext_ring ?_)
-  -- As in `HasLeftTrivializedDerivOn.mul`, the composite at `1`, restated on model spaces.
-  change mfderiv (I.prod I') I' (fun q : G × M ↦ q.1 • q.2) (g t, y t)
-      ((1 : ℝ) • ((mulInvariantVectorField (ξ t) (g t), w) : TangentSpace (I.prod I') (g t, y t))) =
-    (1 : ℝ) • mfderiv I' I' (g t • ·) (y t)
-      (fundamentalVectorField (I := I) (G := G) I' (ξ t) (y t) + w)
-  rw [one_smul, one_smul, map_add]
-  refine (mfderiv_prod_eq_add_apply hsmul).trans ?_
-  exact congrArg (· + _) (mfderiv_smul_mulInvariantVectorField (ξ t) (g t) (y t))
+  refine (hsmul.hasMFDerivWithinAt_comp_prodMk_smulRight (hasLeftTrivializedDerivOn_iff.1 hg t ht)
+    hy).congr_mfderiv ?_
+  rw [map_add, mfderiv_smul_mulInvariantVectorField]
 
 /-- **The forward orbit curve.** If `g` has left-trivialized derivative `ξ` on `s` and `G` acts
 smoothly on `M`, then for `t ∈ s` the curve `u ↦ g u • p` has derivative within `s` at `t` equal
