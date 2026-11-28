@@ -276,7 +276,7 @@ theorem mfderiv_coe_apply_lieMap (C : LieComplexification I G IC Gc)
   have hcomp : (fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) ∘ C.toHom =
       fun g ↦ ((φ g : GL (Fin (n + 1)) ℂ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :=
     funext fun g ↦ by simp [hφ]
-  rw [C.lieMap_apply, ← mfderiv_comp_apply_of_eq 1 ρ.mdifferentiableAt_coe_one htoHom
+  rw [C.lieMap_apply, ← mfderiv_comp_apply_of_eq 1 (ρ.mdifferentiableAt_val (by simp)) htoHom
     (map_one C.toHom) ξ, hcomp, mfderiv_coe_eq_matrixUnitaryLieAlgebraEquiv φ hφd]
 
 variable [FiniteDimensional ℝ E]

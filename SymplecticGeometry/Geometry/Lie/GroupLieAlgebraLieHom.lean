@@ -32,9 +32,10 @@ homomorphism `ρ` into the units `Rˣ` of a complete normed real algebra, it als
   `Ad g` and `Ad (φ g)`.
 * `ContMDiffMonoidMorphism.mfderiv_inv_mul_mfderiv`: `φ.groupLieAlgebraLieHom` carries the
   left-trivialized derivative `d(L_{x⁻¹})_x v` to `d(L_{(φ x)⁻¹})_{φ x} (dφ_x v)`.
-* `ContMDiffMonoidMorphism.contMDiff_coe`: for a smooth homomorphism `ρ` into `Rˣ`, the map
-  `g ↦ (ρ g : R)` is smooth.
-* `ContMDiffMonoidMorphism.mfderiv_coe_apply_one`: for a smooth homomorphism `ρ` into `Rˣ`, the
+* `ContMDiffMonoidMorphism.contMDiff_val`, `ContMDiffMonoidMorphism.mdifferentiableAt_val`: for
+  a `C^n` homomorphism `ρ` into `Rˣ`, over any nontrivially normed field, the map
+  `g ↦ (ρ g : R)` is `C^n`, and differentiable at every point when `n ≠ 0`.
+* `ContMDiffMonoidMorphism.mfderiv_val_apply_one`: for a smooth homomorphism `ρ` into `Rˣ`, the
   derivative at `1` of `g ↦ (ρ g : R)` is `ρ.groupLieAlgebraLieHom`, read in `R`.
 
 The exponential law is the tangent-space form of Tau Ceti's `map_lieExp` (Tau Ceti proves it
@@ -43,7 +44,7 @@ the case `g = 1` of Tau Ceti's `ContinuousMonoidHom.injective_mfderiv_of_discret
 naturality of `Ad` restates Tau Ceti's `MonoidHom.groupLieAlgebraMap_adjointContinuousLinearMap`
 for `groupLieAlgebraLieHom` and `TauCeti.Lie.tangentAd`. The identity `mfderiv_inv_mul_mfderiv`
 is derived from Tau Ceti's `ContMDiffMonoidMorphism.mfderiv_mulInvariantVectorField`, by writing
-`v` as the value at `x` of a left-invariant vector field. The identity `mfderiv_coe_apply_one` is
+`v` as the value at `x` of a left-invariant vector field. The identity `mfderiv_val_apply_one` is
 the chain rule through Tau Ceti's `Units.hasMFDerivAt_val`, the steps that Tau Ceti's private
 `groupLieAlgebraMap_toUnitsSmoothHom` takes for the special orthogonal group.
 -/
@@ -93,30 +94,39 @@ end Adjoint
 
 section Units
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G]
-  {R : Type*} [NormedRing R] [NormedAlgebra ℝ R] [CompleteSpace R]
+  {R : Type*} [NormedRing R] [NormedAlgebra 𝕜 R] [CompleteSpace R] {n : ℕ∞ω}
 
-/-- For a smooth homomorphism `ρ : G → Rˣ`, the map `g ↦ (ρ g : R)` is smooth. -/
-theorem ContMDiffMonoidMorphism.contMDiff_coe (ρ : ContMDiffMonoidMorphism I 𝓘(ℝ, R) ∞ G Rˣ) :
-    ContMDiff I 𝓘(ℝ, R) ∞ (fun g ↦ (ρ g : R)) :=
+/-- For a `C^n` homomorphism `ρ : G → Rˣ`, the map `g ↦ (ρ g : R)` is `C^n`. -/
+theorem ContMDiffMonoidMorphism.contMDiff_val (ρ : ContMDiffMonoidMorphism I 𝓘(𝕜, R) n G Rˣ) :
+    ContMDiff I 𝓘(𝕜, R) n (fun g ↦ (ρ g : R)) :=
   Units.contMDiff_val.comp ρ.contMDiff_toFun
 
-/-- For a smooth homomorphism `ρ : G → Rˣ`, the map `g ↦ (ρ g : R)` is differentiable at `1`. -/
-theorem ContMDiffMonoidMorphism.mdifferentiableAt_coe_one
-    (ρ : ContMDiffMonoidMorphism I 𝓘(ℝ, R) ∞ G Rˣ) :
-    MDifferentiableAt I 𝓘(ℝ, R) (fun g ↦ (ρ g : R)) 1 :=
-  (ρ.contMDiff_coe 1).mdifferentiableAt (by simp)
+/-- For a `C^n` homomorphism `ρ : G → Rˣ` with `n ≠ 0`, the map `g ↦ (ρ g : R)` is
+differentiable at every point. -/
+theorem ContMDiffMonoidMorphism.mdifferentiableAt_val
+    (ρ : ContMDiffMonoidMorphism I 𝓘(𝕜, R) n G Rˣ) (hn : n ≠ 0) {g : G} :
+    MDifferentiableAt I 𝓘(𝕜, R) (fun g ↦ (ρ g : R)) g :=
+  ρ.contMDiff_val.mdifferentiableAt hn
 
-variable [CompleteSpace E] [LieGroup I ∞ G]
+end Units
+
+section UnitsReal
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
+  {R : Type*} [NormedRing R] [NormedAlgebra ℝ R] [CompleteSpace R]
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
 /-- **The Lie algebra map of a homomorphism into `Rˣ`, read in `R`.** For a smooth homomorphism
 `ρ : G → Rˣ` and `ξ` in the Lie algebra of `G`, the derivative at `1` of `g ↦ (ρ g : R)` at `ξ`
 is `ρ.groupLieAlgebraLieHom ξ`, read in `R` through `groupLieAlgebraEquivModelVectorSpace`. -/
-theorem ContMDiffMonoidMorphism.mfderiv_coe_apply_one
+theorem ContMDiffMonoidMorphism.mfderiv_val_apply_one
     (ρ : ContMDiffMonoidMorphism I 𝓘(ℝ, R) ∞ G Rˣ) (ξ : GroupLieAlgebra I G) :
     mfderiv I 𝓘(ℝ, R) (fun g ↦ (ρ g : R)) 1 ξ =
       (groupLieAlgebraEquivModelVectorSpace (ρ.groupLieAlgebraLieHom ξ) : R) := by
@@ -132,7 +142,7 @@ theorem ContMDiffMonoidMorphism.mfderiv_coe_apply_one
   -- space of `Rˣ` at `ρ 1` and the Lie algebra of `Rˣ` are `R` only by definition.
   rfl
 
-end Units
+end UnitsReal
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
