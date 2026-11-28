@@ -7,38 +7,52 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
 public import TauCeti.Geometry.Diffeomorphism.Group
+public import Mathlib.Topology.FiberBundle.Trivialization
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Radial
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.FiberwiseGluing
 import SymplecticGeometry.Geometry.Diffeomorphism.SmoothFamily
 
 /-!
-# Cutting off a homotopy of clutching maps along the collar of a coordinate disc
+# Bundles with homotopic clutching maps are isomorphic
 
-Let `φ` be a coordinate disc of a space `M` (`SymplecticGeometry.CoordinateDisc`) whose
-coordinate `φ.coord` is `Cⁿ` on the range of `φ`, as it is for the coordinate disc of a chart of
-the maximal atlas (`CoordinateDisc.contMDiffOn_coord_ofChart`). Let `K` be a subgroup of the group
-`TauCeti.Diff IF F N` of diffeomorphisms of a manifold `F`, and let `h : ℝ → M → K` be a family
-whose uncurried maps `(t, x, v) ↦ h t x v` and `(t, x, v) ↦ (h t x)⁻¹ v` are `Cⁿ` on
-`[0, 1] × A × F`, where `A` is the image under `φ` of the annulus `a < ‖z‖ < b`.
+Let `π : P → M` and `π' : P' → M` have fibre `F`, with trivializations over an open set `U`
+and over finitely many disjoint coordinate discs of `M` (`SymplecticGeometry.CoordinateDisc`)
+that cover `M`. On the collar of each disc, the image `A` of an annulus `a < ‖z‖ < b`, the
+coordinate changes are maps into a subgroup `K` of the group `TauCeti.Diff IF F N` of
+diffeomorphisms of `F`. This file shows that if, for each disc, the coordinate changes of the two
+bundles are joined by a smooth homotopy of `K`-valued maps on the collar, then the bundles are
+isomorphic over `M` (`SymplecticGeometry.exists_diffeomorph_of_homotopic_clutching`).
 
-For radii `0 ≤ a'` and `a < a' < b'` chosen in advance, this file builds `k : M → K` whose
-uncurried map and that of its inverse are `Cⁿ` on the image of the disc `‖z‖ < b`, which is `1`
-off the image of the annulus `a' < ‖z‖ < b`, and which is `h 1 * (h 0)⁻¹` on the image of
-`b' ≤ ‖z‖ < b` (`CoordinateDisc.exists_contMDiffOn_cutoff_homotopy`). On `A` it is
+The step towards it is a cut-off of the homotopy along the collar
+(`SymplecticGeometry.CoordinateDisc.exists_contMDiffOn_cutoff_homotopy`). Let the coordinate
+`φ.coord` of a coordinate disc `φ` be `Cⁿ` on the range of `φ`, as it is for the coordinate disc
+of a chart of the maximal atlas (`CoordinateDisc.contMDiffOn_coord_ofChart`), and let
+`h : ℝ → M → K` be a family whose uncurried maps `(t, x, v) ↦ h t x v` and
+`(t, x, v) ↦ (h t x)⁻¹ v` are `Cⁿ` on `[0, 1] × A × F`. For radii `0 ≤ a'` and `a < a' < b'`
+chosen in advance, it gives `k : M → K` whose uncurried map and that of its inverse are `Cⁿ` on
+the image of the disc `‖z‖ < b`, which is `1` off the image of the annulus `a' < ‖z‖ < b`, and
+which is `h 1 * (h 0)⁻¹` on the image of `b' ≤ ‖z‖ < b`. On `A` it is
 `k x = h (χ x) x * (h 0 x)⁻¹`, where `χ` is a smooth function of the radius `‖φ.coord x‖` that
 rises from `0` to `1` between `a'` and `b'`; it comes from the radial cut-off
-`SymplecticGeometry.exists_contDiff_norm_cutoff`.
+`SymplecticGeometry.exists_contDiff_norm_cutoff`. If the charts of a bundle over the disc and
+over its complement differ on `A` by `h 0`, then composing the chart over the disc with `k`
+leaves it unchanged near the centre and makes the two charts differ by `h 1` near the outer edge
+of `A`. The file `ChernNumber/Gluing.lean` does the same for families of symplectic matrices
+(`exists_extend_of_maslovIndex_eq_zero`), with an extension over the disc in place of the
+cut-off.
 
-This is the step that turns a homotopy of clutching maps into a change of chart: if the charts of
-a bundle over the disc and over its complement differ on `A` by `h 0`, then composing the chart
-over the disc with `k` leaves it unchanged near the centre and makes the two charts differ by
-`h 1` near the outer edge of `A`. The file `ChernNumber/Gluing.lean` does the same for families
-of symplectic matrices (`exists_extend_of_maslovIndex_eq_zero`), with an extension over the disc
-in place of the cut-off.
+The isomorphism then reads as the identity in the two trivializations over the complement of the
+closed discs of a radius inside the collar, and as the cut-off `k` over each disc. The pieces
+agree on the overlaps, and `Bundle.Trivialization.glueFiberwiseDiffeomorph`
+(`FiberBundle/FiberwiseGluing.lean`) glues them to a diffeomorphism over `M`.
 
 ## Main results
 
 * `SymplecticGeometry.CoordinateDisc.exists_contMDiffOn_cutoff_homotopy`: the cut-off of a
   homotopy of `K`-valued maps along the collar of a coordinate disc.
+* `SymplecticGeometry.exists_diffeomorph_of_homotopic_clutching`: smoothly homotopic clutching
+  maps along the collars of disjoint coordinate discs give bundles that are isomorphic over the
+  base.
 
 ## References
 
@@ -169,6 +183,108 @@ theorem exists_contMDiffOn_cutoff_homotopy (φ : CoordinateDisc o)
   · rw [hkA _ ⟨z, ⟨by linarith, hz₂⟩, rfl⟩, hχ1 z hz₁]
 
 end CoordinateDisc
+
+section Clutching
+
+variable {M : Type} [TopologicalSpace M] [T2Space M] {E : Type} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [FiniteDimensional ℝ E] [ChartedSpace E M]
+  {o : TauCeti.HomologicalOrientation M E 2}
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] {HM : Type*} [TopologicalSpace HM]
+  {I : ModelWithCorners ℝ EM HM} [ChartedSpace HM M]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] {HF : Type*} [TopologicalSpace HF]
+  {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F] [ChartedSpace HF F]
+  {N : ℕ∞ω} {K : Subgroup (TauCeti.Diff IF F N)} {n : ℕ∞}
+  {EP : Type*} [NormedAddCommGroup EP] [NormedSpace ℝ EP] {HP : Type*} [TopologicalSpace HP]
+  {IP : ModelWithCorners ℝ EP HP} {P : Type*} [TopologicalSpace P] [ChartedSpace HP P]
+  {EP' : Type*} [NormedAddCommGroup EP'] [NormedSpace ℝ EP'] {HP' : Type*}
+  [TopologicalSpace HP'] {IP' : ModelWithCorners ℝ EP' HP'} {P' : Type*} [TopologicalSpace P']
+  [ChartedSpace HP' P'] {π : P → M} {π' : P' → M}
+
+/-- **Homotopic clutching maps give isomorphic bundles.** Let `π : P → M` and `π' : P' → M` be
+maps to a surface `M` with fibre `F`, let `U` be open, and let `φ i`, for finitely many `i`, be
+coordinate discs of `M` whose coordinates are `Cⁿ`. For radii `0 ≤ a < b ≤ 2`, suppose that
+`U` and the images `D i` of the discs `‖z‖ < b` cover `M`, with the `D i` pairwise disjoint.
+Let `e₀`, `e₀'` be trivializations of `π`, `π'` over `U`, and `e i`, `e' i` trivializations
+over `D i`, all `Cⁿ` with `Cⁿ` inverses. Suppose that `h i : ℝ → M → K`, for a subgroup `K` of
+the diffeomorphisms of `F`, has `Cⁿ` uncurried maps `(t, x, v) ↦ h i t x v` and
+`(t, x, v) ↦ (h i t x)⁻¹ v` on `[0, 1] × A i × F`, for the image `A i` of the annulus
+`a < ‖z‖ < b`, and that on `U ∩ A i` it is a homotopy from the coordinate change of `e₀` and
+`e i` to that of `e₀'` and `e' i`. Then some `Cⁿ` diffeomorphism `Φ : P ≃ P'` lies over `M`:
+`π' ∘ Φ = π`. -/
+theorem exists_diffeomorph_of_homotopic_clutching {ι : Type*} [Finite ι] {U : Set M}
+    (hU : IsOpen U) (φ : ι → CoordinateDisc o)
+    (hφ : ∀ i, ContMDiffOn I 𝓘(ℝ, ℂ) n (φ i).coord (range (φ i))) {a b : ℝ} (ha : 0 ≤ a)
+    (hab : a < b) (hb : b ≤ 2)
+    (hcover : ∀ x, x ∈ U ∨ ∃ i, x ∈ φ i '' {z | ‖(z : ℂ)‖ < b})
+    (hdisj : Pairwise fun i j ↦
+      Disjoint (φ i '' {z | ‖(z : ℂ)‖ < b}) (φ j '' {z | ‖(z : ℂ)‖ < b}))
+    {e₀ : Bundle.Trivialization F π} {e : ι → Bundle.Trivialization F π}
+    {e₀' : Bundle.Trivialization F π'} {e' : ι → Bundle.Trivialization F π'} (he₀U : U ⊆ e₀.baseSet)
+    (heD : ∀ i, φ i '' {z | ‖(z : ℂ)‖ < b} ⊆ (e i).baseSet) (he₀'U : U ⊆ e₀'.baseSet)
+    (he'D : ∀ i, φ i '' {z | ‖(z : ℂ)‖ < b} ⊆ (e' i).baseSet)
+    (he₀ : ContMDiffOn IP (I.prod IF) n e₀ e₀.source)
+    (he₀_symm : ContMDiffOn (I.prod IF) IP n e₀.toOpenPartialHomeomorph.symm e₀.target)
+    (he : ∀ i, ContMDiffOn IP (I.prod IF) n (e i) (e i).source)
+    (he_symm : ∀ i, ContMDiffOn (I.prod IF) IP n (e i).toOpenPartialHomeomorph.symm (e i).target)
+    (he₀' : ContMDiffOn IP' (I.prod IF) n e₀' e₀'.source)
+    (he₀'_symm : ContMDiffOn (I.prod IF) IP' n e₀'.toOpenPartialHomeomorph.symm e₀'.target)
+    (he' : ∀ i, ContMDiffOn IP' (I.prod IF) n (e' i) (e' i).source)
+    (he'_symm : ∀ i,
+      ContMDiffOn (I.prod IF) IP' n (e' i).toOpenPartialHomeomorph.symm (e' i).target)
+    {h : ι → ℝ → M → K}
+    (hh : ∀ i, ContMDiffOn ((𝓘(ℝ, ℝ).prod I).prod IF) IF n
+      (fun p : (ℝ × M) × F ↦ (h i p.1.1 p.1.2 : TauCeti.Diff IF F N) p.2)
+      ((Icc 0 1 ×ˢ (φ i '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b})) ×ˢ univ))
+    (hh' : ∀ i, ContMDiffOn ((𝓘(ℝ, ℝ).prod I).prod IF) IF n
+      (fun p : (ℝ × M) × F ↦ ((h i p.1.1 p.1.2)⁻¹ : TauCeti.Diff IF F N) p.2)
+      ((Icc 0 1 ×ˢ (φ i '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b})) ×ˢ univ))
+    (hh₀ : ∀ i, ∀ x ∈ U ∩ φ i '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}, ∀ v,
+      e₀.coordChange (e i) x v = (h i 0 x : TauCeti.Diff IF F N) v)
+    (hh₁ : ∀ i, ∀ x ∈ U ∩ φ i '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}, ∀ v,
+      e₀'.coordChange (e' i) x v = (h i 1 x : TauCeti.Diff IF F N) v) :
+    ∃ Φ : P ≃ₘ^n⟮IP, IP'⟯ P', ∀ p, π' (Φ p) = π p := by
+  classical
+  -- Radii `a < a' < b' < b` for the cut-off.
+  obtain ⟨a', b', ha', haa', hab', hb'b⟩ : ∃ a' b' : ℝ, 0 ≤ a' ∧ a < a' ∧ a' < b' ∧ b' < b :=
+    ⟨(2 * a + b) / 3, (a + 2 * b) / 3, by linarith, by linarith, by linarith, by linarith⟩
+  set D : ι → Set M := fun i ↦ φ i '' {z | ‖(z : ℂ)‖ < b}
+  choose k hks hks' hk1 hkh using fun i ↦ (φ i).exists_contMDiffOn_cutoff_homotopy (hφ i) ha'
+    haa' hab' (hh i) (hh' i)
+  clear hk1
+  -- The cover: `U` minus the closed discs of radius `b'`, and the discs `D i`.
+  set C : Set M := ⋃ i, φ i '' {z | ‖(z : ℂ)‖ ≤ b'}
+  have hCc : IsClosed C := isClosed_iUnion_of_finite fun i ↦
+    ((φ i).isCompact_image_closedBall (show b' < 2 by linarith)).isClosed
+  have hV (x : M) : x ∈ U \ C ∨ ∃ i, x ∈ D i := by
+    rcases hcover x with hx | hx
+    · by_cases hxC : x ∈ C
+      · obtain ⟨i, z, hz, rfl⟩ := mem_iUnion.1 hxC
+        have hzb : ‖(z : ℂ)‖ < b := by simp only [mem_ofPred_eq] at hz; linarith
+        exact Or.inr ⟨i, z, hzb, rfl⟩
+      · exact Or.inl ⟨hx, hxC⟩
+    · exact Or.inr hx
+  -- On `U \ C`, a point of `D i` lies where the cut-off is `h i 1 * (h i 0)⁻¹`.
+  have hkU (i : ι) (x : M) (hx : x ∈ (U \ C) ∩ D i) (v : F) :
+      e₀'.coordChange (e' i) x v =
+        (k i x : TauCeti.Diff IF F N) (e₀.coordChange (e i) x v) := by
+    obtain ⟨⟨hxU, hxC⟩, z, hz, rfl⟩ := hx
+    have hzb' : b' ≤ ‖(z : ℂ)‖ :=
+      le_of_lt (not_le.1 fun h' ↦ hxC (mem_iUnion.2 ⟨i, z, h', rfl⟩))
+    have hxA : φ i z ∈ U ∩ φ i '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b} :=
+      ⟨hxU, z, ⟨by linarith, hz⟩, rfl⟩
+    rw [hkh i z hzb' hz, hh₀ i _ hxA, hh₁ i _ hxA,
+      Subgroup.coe_mul, Subgroup.coe_inv, Diffeomorph.mul_apply, Diffeomorph.inv_apply,
+      Diffeomorph.symm_apply_apply]
+  obtain ⟨Φ, hΦ, -⟩ := Bundle.Trivialization.exists_diffeomorph_of_disjoint_cover (hU.sdiff hCc)
+    (fun i ↦ (φ i).isOpenEmbedding.isOpenMap _
+      (isOpen_lt continuous_subtypeVal.norm continuous_const))
+    hV hdisj (sdiff_subset.trans he₀U) heD (sdiff_subset.trans he₀'U) he'D he₀ he₀_symm he
+    he_symm he₀' he₀'_symm he' he'_symm (k := fun i x ↦ (k i x : TauCeti.Diff IF F N).toEquiv)
+    hks (fun i ↦ (hks' i).congr fun q _ ↦ by
+      simp only [Diffeomorph.toEquiv_coe_symm, Diffeomorph.inv_apply]) hkU
+  exact ⟨Φ, hΦ⟩
+
+end Clutching
 
 end SymplecticGeometry
 

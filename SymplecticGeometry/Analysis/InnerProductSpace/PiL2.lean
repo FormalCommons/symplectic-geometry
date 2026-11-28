@@ -20,7 +20,8 @@ the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, and s
 that splitting `EuclideanSpace 𝕜 (ι ⊕ κ)` into two blocks by `EuclideanSpace.sumEquivProd`
 preserves the squared norm, and gives the coordinates of the inverse map. Tau Ceti's
 `EuclideanSpace.sumEquivProd_apply_fst` and `EuclideanSpace.sumEquivProd_apply_snd` give those
-of the two blocks.
+of the two blocks. Last, a vector is nonzero exactly when one of its coordinates in an
+orthonormal basis is nonzero.
 
 ## Main results
 
@@ -36,6 +37,8 @@ of the two blocks.
 * `EuclideanSpace.sumEquivProd_symm_apply_inl`, `EuclideanSpace.sumEquivProd_symm_apply_inr`:
   the coordinates of `sumEquivProd.symm p`. `simp` proves them by unfolding `sumEquivProd`, so
   they are stated for rewriting and are not `@[simp]`.
+* `OrthonormalBasis.toFinset_setOf_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
+  orthonormal basis is nonzero iff `x ≠ 0`.
 -/
 
 public section
@@ -113,5 +116,17 @@ theorem sumEquivProd_symm_apply_inr (p : EuclideanSpace 𝕜 ι × EuclideanSpac
 end sumEquivProd
 
 end EuclideanSpace
+
+namespace OrthonormalBasis
+
+/-- A vector is nonzero exactly when some coordinate of it in an orthonormal basis is nonzero. -/
+theorem toFinset_setOf_repr_ne_zero_nonempty_iff {ι 𝕜 E : Type*} [Fintype ι] [RCLike 𝕜]
+    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] (b : OrthonormalBasis ι 𝕜 E) {x : E}
+    [Fintype {i | b.repr x i ≠ 0}] :
+    {i | b.repr x i ≠ 0}.toFinset.Nonempty ↔ x ≠ 0 := by
+  rw [Set.toFinset_nonempty, ← b.repr.map_ne_zero_iff, Ne, PiLp.ext_iff]
+  simp [Set.Nonempty]
+
+end OrthonormalBasis
 
 end

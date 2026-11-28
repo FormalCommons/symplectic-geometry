@@ -114,6 +114,8 @@ smooth, smoothness of a form being local (`TauCeti.contMDiffAt_mpullback_subtype
   integral of the integrand does not depend on the chart.
 * `TauCeti.MapFiber.Atlas.isSmoothForm_fiberIntegrand`: the integrand of a smooth form is smooth.
 * `TauCeti.MapFiber.Atlas.fiberIntegral_apply`: the value of the fibre integral.
+* `TauCeti.MapFiber.Atlas.fiberIntegral_apply_eq_zero_of_forall`: the fibre integral vanishes at
+  `b` when the form vanishes on the fibre over `b`.
 * `TauCeti.MapFiber.Atlas.mpullback_subtypeVal_fiberIntegral`: the restriction of the fibre
   integral to the base set of a chart is a fibre integral on a product.
 * `TauCeti.MapFiber.Atlas.fiberIntegral_apply_of_mem`,
@@ -670,6 +672,19 @@ theorem fiberIntegral_apply (α : SmoothForm IM M ℝ (r + m)) (b : B)
     (v : Fin r → TangentSpace I b) :
     (A.fiberIntegral hA ho α).val b v = integralTopForm o (A.fiberIntegrand α.val b v) :=
   fiberIntegralRoughForm_apply o hA α b v
+
+/-- **The fibre integral only sees the fibre.** If `α` vanishes at every point of the fibre of
+`proj` over `b`, then the fibre integral of `α` vanishes at `b`. -/
+theorem fiberIntegral_apply_eq_zero_of_forall {α : SmoothForm IM M ℝ (r + m)} {b : B}
+    (hα : ∀ x, proj x = b → α.val x = 0) : (A.fiberIntegral hA ho α).val b = 0 := by
+  ext v
+  rw [fiberIntegral_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply,
+    ← integralTopForm_zero o]
+  congr 1
+  funext y
+  ext w
+  rw [fiberIntegrand_apply, hα _ ((A.trivAt b).proj_symm_apply' (A.mem_baseSet_trivAt b))]
+  simp
 
 /-- **The value in a trivialization.** On the base set `U` of the chart `e = A.trivAt b'`, the
 restriction of the fibre integral of `α` is the fibre integral on the product `U × F` of the
