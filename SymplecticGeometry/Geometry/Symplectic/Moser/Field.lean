@@ -13,6 +13,7 @@ import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
+import TauCeti.Geometry.Symplectic.Hamiltonian.CanonicalTransformation
 import SymplecticGeometry.Topology.VectorBundle.Basic
 
 /-!
@@ -32,6 +33,18 @@ is the hypothesis of Tau Ceti's Moser principle along trajectories
 The segment `σ_t = σ₀ + t (σ₁ - σ₀)` with a primitive `β` constant in time is the family
 `TauCeti.SmoothForm.lineMapFamily σ₀ σ₁ contDiff_id` with `β` pulled back along `Prod.snd`.
 
+If a diffeomorphism `g` of `M` preserves every slice `σ_t` and `β_t` and every function
+`ρ(t, ·)`, then the field `X_t` is `g`-related to itself at every time: inverse flat maps are
+natural under symplectic maps with invertible differential, and `g` is one from `g^* σ_t` to `σ_t`
+(`TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_inverse_flat_comp`).
+
+For `N = ℝ` and a field that is jointly `C¹` on `ℝ × M`, combining `mfderiv_moserField` with
+the naturality of time-dependent flows (`Diffeomorph.apply_timeDependentFlowOf`) shows that the
+flow commutes with `g`, so invariant data give an equivariant isotopy
+([GuilleminSternberg1990], Theorem 22.1; [McDuffSalamon2017], §3.2). This file does not state
+that flow result: `IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`
+(`Coupling/Uniqueness.lean`) combines the two lemmas where it is needed.
+
 ## Main definitions and results
 
 * `SymplecticGeometry.moserField`: the cut-off Moser field of a family of two-forms.
@@ -39,6 +52,8 @@ The segment `σ_t = σ₀ + t (σ₁ - σ₀)` with a primitive `β` constant in
   `σ` and `β` at `t` and on `ρ (t, ·)`.
 * `SymplecticGeometry.interior_moserField`, `SymplecticGeometry.interior_moserField_eq`:
   the identity `ι_{X_t} σ_t = -ρ(t, ·) β_t`.
+* `SymplecticGeometry.mfderiv_moserField`: a diffeomorphism preserving the slices of `σ` and `β`
+  and the cutoff carries the Moser field to itself.
 * `SymplecticGeometry.exists_isCompact_moserField_eq_zero`: for a cutoff with compact support,
   the field vanishes at every time outside one compact subset of `M`.
 * `SymplecticGeometry.isCompleteVectorField_timeDependentSuspensionField_moserField`: for a cutoff
@@ -75,6 +90,8 @@ adapts the trajectory argument of Tau Ceti's
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.2.
 * [A. Cannas da Silva, *Lectures on Symplectic Geometry*][CannasdaSilva2001Lectures], Lectures 6–7.
+* [V. Guillemin and S. Sternberg, *Symplectic Techniques in Physics*][GuilleminSternberg1990],
+  Theorem 22.1.
 * J. Moser, *On the volume elements on a manifold*, Transactions of the American Mathematical
   Society 120 (1965), 286–294.
 -/
@@ -202,6 +219,36 @@ theorem interior_moserField_eq
       neg_zero, zero_smul]
     ext v
     simp
+
+/-- **The Moser field of invariant data is invariant.** If a diffeomorphism `g` of `M` preserves
+the slice `σ_t` of the two-form `σ`, the slice `β_t` of the one-form `β` and the cutoff
+`ρ(t, ·)`, then its differential carries the cut-off Moser field `X_t` at `x` to `X_t` at
+`g x`. -/
+theorem mfderiv_moserField (g : M ≃ₘ⟮I, I⟯ M) {t : N}
+    (hσ : SmoothForm.mpullback g g.contMDiff
+        (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ) =
+      SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ)
+    (hβ : SmoothForm.mpullback g g.contMDiff
+        (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β) =
+      SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β)
+    (hρ : ∀ x, ρ (t, g x) = ρ (t, x)) (x : M) :
+    mfderiv I I g x (moserField σ β ρ t x) = moserField σ β ρ t (g x) := by
+  set σt := SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ
+  set βt := SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β
+  -- The covector `-β_t` at `x` is the one at `g x` composed with the differential of `g`.
+  have hc : -SmoothForm.degreeOneEquiv βt x =
+      (-SmoothForm.degreeOneEquiv βt (g x)) ∘L mfderiv I I g x := by
+    ext v
+    conv_lhs => rw [← hβ]
+    rw [neg_apply, ContinuousLinearMap.comp_apply, neg_apply,
+      SmoothForm.degreeOneEquiv_mpullback_apply]
+  have key : mfderiv I I g x ((SmoothTwoForm.flat σt x).inverse (-SmoothForm.degreeOneEquiv βt x)) =
+      (SmoothTwoForm.flat σt (g x)).inverse (-SmoothForm.degreeOneEquiv βt (g x)) := by
+    conv_lhs => rw [← hσ]
+    rw [hc, (SmoothTwoForm.isSymplecticMap_mpullback σt g.contMDiff).mfderiv_inverse_flat_comp
+      (g.isInvertible_mfderiv (by simp))]
+  rw [moserField_def, moserField_def, map_smul, hρ]
+  exact congrArg _ key
 
 variable [FiniteDimensional ℝ E]
 

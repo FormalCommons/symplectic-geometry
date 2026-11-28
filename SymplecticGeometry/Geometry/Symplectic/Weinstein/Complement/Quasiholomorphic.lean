@@ -8,6 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import SymplecticGeometry.Analysis.Normed.Operator.BoundedSMul
+import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
+import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric.Basic
 
 /-!
 # Quasiholomorphic sections
@@ -40,16 +43,22 @@ Giroux takes `κ ∈ [0, 1)`. The predicate is defined for every real `κ`; the 
 * `SymplecticGeometry.isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero`: a section is
   `0`-quasiholomorphic exactly when the `(0,1)`-part of its covariant derivative vanishes
   everywhere.
+* `SymplecticGeometry.powerConnection_eq_smul_inv_norm_smul`: at a point `x` where a section `s`
+  is differentiable and nonzero, with `ρ = ‖s‖` and `u = ‖s‖⁻¹ • s`,
+  `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x` for the real covector `β_x v = ⟪i u x, D_k u x v⟫`.
+  Near `x` the section `u` has norm one, so `D_k u x v` is orthogonal to `u x` and is
+  `(i β_x v) • u x` (`eq_I_mul_real_inner_smul_of_real_inner_eq_zero`); the Leibniz rule for
+  `s = ρ • u`, which holds at every point, gives the rest.
 
 ## References
 
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B,
-  Definition 11
+  Definition 11 and the proof of Lemma 12
 -/
 
 public section
 
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology InnerProductSpace
 open TauCeti Bundle
 
 namespace SymplecticGeometry
@@ -129,6 +138,52 @@ theorem isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero :
   refine forall_congr' fun x ↦ ?_
   rw [← ContinuousLinearMap.opNorm_zero_iff]
   exact ⟨fun h ↦ le_antisymm h (ContinuousLinearMap.opNorm_nonneg _), le_of_eq⟩
+
+omit [RiemannianBundle fun x : M ↦ TangentSpace I x] in
+/-- **The local form of `D_k s` at a point where `s ≠ 0`.** Let `s` be a section of
+`PowerBundle P k` that is differentiable at `x`, with `s x ≠ 0`. Write `ρ = ‖s‖` and let
+`u = ‖s‖⁻¹ • s`, a section of norm one near `x`. Then `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`,
+where `β_x v = ⟪i u x, D_k u x v⟫` for the real inner product of the fibre. Only the
+differentiability of `s` at `x` is assumed: `s` may vanish at other points. -/
+theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x : M}
+    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hx : s x ≠ 0) (v : TangentSpace I x) :
+    powerConnection α k s x v =
+      ((mvfderiv I (fun y ↦ ‖s y‖) x v : ℝ) + Complex.I * ((‖s x‖ *
+        ⟪Complex.I • (‖s x‖⁻¹ • s x),
+          powerConnection α k (fun y ↦ ‖s y‖⁻¹ • s y) x v⟫_ℝ : ℝ) : ℂ)) •
+        (‖s x‖⁻¹ • s x) := by
+  set ρ : M → ℝ := fun y ↦ ‖s y‖
+  set u : Π y, PowerBundle P k y := fun y ↦ ‖s y‖⁻¹ • s y
+  have hρ : MDifferentiableAt I 𝓘(ℝ) ρ x := hs.norm_bundle hx
+  have hρx : ρ x ≠ 0 := norm_ne_zero_iff.2 hx
+  have hu : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x :=
+    ((differentiableAt_inv hρx).mdifferentiableAt.comp x hρ).smul_section hs
+  have hun (y : M) (hy : s y ≠ 0) : ‖u y‖ = 1 := norm_smul_inv_norm hy
+  -- `s = ρ • u` everywhere: both sides vanish where `s` does.
+  have hsu : s = ρ • u := by
+    funext y
+    by_cases h : s y = 0
+    · simp [u, h]
+    · simp [ρ, u, smul_inv_smul₀ (norm_ne_zero_iff.2 h)]
+  -- `u` has norm one near `x`, so `D_k u x v` is orthogonal to `u x`, as `D_k` is metric.
+  have hone : (fun y ↦ ⟪u y, u y⟫_ℝ) =ᶠ[𝓝 x] fun _ ↦ (1 : ℝ) := by
+    filter_upwards [hρ.continuousAt.eventually_ne hρx] with y hy
+    rw [real_inner_self_eq_norm_sq, hun y (norm_ne_zero_iff.1 hy), one_pow]
+  have horth := (isMetricCompatible_powerConnection α k
+    ).inner_apply_self_eq_zero_of_eventuallyEq_const hu hone v
+  have hDu := eq_I_mul_real_inner_smul_of_real_inner_eq_zero (PowerBundle.finrank_eq_one P k x)
+    (hun x hx) horth
+  set β := ⟪Complex.I • u x, powerConnection α k u x v⟫_ℝ
+  -- The Leibniz rule for `s = ρ • u`.
+  conv_lhs => rw [hsu]
+  rw [(powerConnection α k).isCovariantDerivativeOnUniv.leibniz_apply hu hρ v, hDu, add_smul,
+    add_comm, Complex.coe_smul]
+  congr 1
+  simp only [Complex.ofReal_mul, mul_smul, Complex.coe_smul]
+  exact smul_comm (ρ x) Complex.I (β • u x)
 
 end SymplecticGeometry
 
