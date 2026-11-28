@@ -11,6 +11,8 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ComplexProjectiveSpace
 import SymplecticGeometry.Geometry.Lie.Exponential.Units
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.HilbertMumford
+import SymplecticGeometry.Algebra.Lie.Unitary
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Matrix.HermitianExp
 import SymplecticGeometry.Analysis.Matrix.Spectrum
 import TauCeti.LinearAlgebra.Eigenspace.Anticommute
@@ -393,20 +395,10 @@ theorem tendsto_smul_zero_of_momentWeight_pos (C : LieComplexification I G IC Gc
         atTop (𝓝 0) := by
   set Y := matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ξ)
   set X : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ := (Y : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
-  have hB : (-Complex.I • X).IsHermitian := by
-    rw [← coe_unitaryLieAlgebraEquivSelfAdjoint_apply]
-    exact (unitaryLieAlgebraEquivSelfAdjoint _ Y).property.isHermitian
-  have hA : (Complex.I • X).IsHermitian := by simpa only [neg_smul, _root_.neg_neg] using hB.neg
+  have hA : (Complex.I • X).IsHermitian := isHermitian_I_smul_coe_unitaryLieAlgebra Y
   set x := WithLp.toLp 2 v
-  have hs : {i | hA.eigenvectorBasis.repr x i ≠ 0}.toFinset.Nonempty := by
-    by_contra h
-    refine hv ?_
-    have hx : x = 0 := by
-      rw [← hA.eigenvectorBasis.repr.map_eq_zero_iff]
-      ext i
-      by_contra hi
-      exact h ⟨i, by simpa using hi⟩
-    simpa [x] using hx
+  have hs : {i | hA.eigenvectorBasis.repr x i ≠ 0}.toFinset.Nonempty :=
+    hA.eigenvectorBasis.toFinset_setOf_repr_ne_zero_nonempty_iff.mpr (by simpa [x] using hv)
   rw [momentWeight_projectivizationMoment_mk C ρ φ hφ hρ hsmul ξ hv hA hs] at hpos
   have hlt (i) (hi : hA.eigenvectorBasis.repr x i ≠ 0) : hA.eigenvalues i < 0 :=
     (Finset.le_sup' (s := {i | hA.eigenvectorBasis.repr x i ≠ 0}.toFinset) hA.eigenvalues
