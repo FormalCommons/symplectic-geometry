@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Injective
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Topology.Sets.Opens.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
+import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.DifferentialForm.Cutoff
 import TauCeti.Topology.Algebra.Support
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
@@ -80,6 +81,10 @@ and the pull-back of restricted forms along a partial diffeomorphism of open sub
   `TauCeti.SmoothForm.eval₂_mpullback_subtypeVal_tangentSpaceOpenEquiv_symm` for vectors of `M`
   carried to `U` by `Manifold.tangentSpaceOpenEquiv`;
   `TauCeti.SmoothForm.eval₂_mpullback_subtypeVal_mpullback` on the restriction of a vector field).
+* A function `g` on `U` with `σ (X' - X, ·) = dg` on an open subset `W` of `U`, for a two-form
+  `σ` and a vector field `X` on `M` restricted to `U` and a vector field `X'` on `U`, extends to
+  a function `K` on `M` with `σ (X' - X, ·) = dK` on the image of `W`
+  (`TauCeti.SmoothForm.exists_comp_subtypeVal_eq_and_eval₂_sub_eq_mvfderiv`).
 * A smooth map `ψ` between open subsets that pulls the restriction of a two-form `σ'` back to the
   restriction of a two-form `σ` preserves the forms on tangent vectors at each point
   (`TauCeti.SmoothForm.eval₂_mfderiv_eq_of_mpullback_subtypeVal_eq`). The same holds for a smooth
@@ -524,6 +529,36 @@ theorem SmoothForm.eval₂_mpullback_subtypeVal_mpullback {U : Opens M} (σ : Sm
   -- through, so the value of the field is rewritten by `congrArg`.
   (SmoothForm.eval₂_mpullback_subtypeVal σ x _ v).trans
     (congrArg (SmoothBundleForm.eval₂ σ (x : M) · v) (VectorField.mpullback_subtypeVal_apply X x))
+
+/-- **Extending a primitive from an open set.** Let `σ` be a two-form and `X` a vector
+field on `M`, let `U` be an open set and `X'` a vector field on `U`, and let `g : U → ℝ` satisfy
+`σ (X' - X, v) = dg (v)` on an open subset `W` of `U`, for the restrictions of `σ` and `X` to `U`.
+Then the image `V` of `W` in `M` is an open subset of `U`, and there is a function `K : M → ℝ`
+equal to `g` on `U` with `σ (X' - X, v) = dK (v)` on `V`. -/
+theorem SmoothForm.exists_comp_subtypeVal_eq_and_eval₂_sub_eq_mvfderiv
+    (σ : SmoothForm I M ℝ 2) (X : (x : M) → TangentSpace I x) {U : Opens M}
+    (X' : (x : U) → TangentSpace I x) {W : Set U} (hW : IsOpen W) {g : U → ℝ}
+    (hg : ∀ y ∈ W, ∀ v : TangentSpace I y,
+      SmoothBundleForm.eval₂ (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ)
+          y (X' y) v -
+        SmoothBundleForm.eval₂ (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ)
+          y (VectorField.mpullback I I (Subtype.val : U → M) X y) v = mvfderiv I g y v) :
+    ∃ V : Opens M, ∃ hVU : V ≤ U, (V : Set M) = Subtype.val '' W ∧ ∃ K : M → ℝ,
+      K ∘ (Subtype.val : U → M) = g ∧ ∀ x (hx : x ∈ V) (v : TangentSpace I x),
+        SmoothBundleForm.eval₂ σ x (X' ⟨x, hVU hx⟩) v - SmoothBundleForm.eval₂ σ x (X x) v =
+          mvfderiv I K x v := by
+  classical
+  set K : M → ℝ := fun x ↦ if hx : x ∈ U then g ⟨x, hx⟩ else 0
+  have hK : K ∘ (Subtype.val : U → M) = g := funext fun y ↦ dite_eq_left y.property
+  refine ⟨⟨Subtype.val '' W, U.isOpen.isOpenMap_subtypeVal W hW⟩,
+    by rintro _ ⟨y, -, rfl⟩; exact y.property, rfl, K, hK, ?_⟩
+  rintro _ ⟨y, hyW, rfl⟩ v
+  rw [← Manifold.mvfderiv_comp_subtype_val K y, hK]
+  refine Eq.trans ?_ (hg y hyW v)
+  -- The tangent spaces of `U` at `y` and of `M` at `↑y` are both `E`, which `rw` does not see
+  -- through, so the two sides are matched term by term.
+  exact congrArg₂ (· - ·) (SmoothForm.eval₂_mpullback_subtypeVal σ y _ v).symm
+    (SmoothForm.eval₂_mpullback_subtypeVal_mpullback σ X y v).symm
 
 /-- At a point `x` of an open set `U`, the restriction of a two-form `σ` to `U` evaluates on the
 tangent vectors of `U` that `Manifold.tangentSpaceOpenEquiv` sends to `v` and `w` as `σ` does at

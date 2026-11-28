@@ -19,7 +19,6 @@ import TauCeti.Analysis.Normed.Module.Alternating.Curry
 import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 import TauCeti.Geometry.Manifold.DifferentialForm.LieDeriv
 import TauCeti.Geometry.Manifold.DifferentialForm.LocalPrimitive
-import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
@@ -332,37 +331,6 @@ theorem mpullback_subtypeVal {σ : SmoothTwoForm I N} {X : (x : N) → TangentSp
   hXσ.mpullback contMDiff_subtypeVal (hX.of_le (by simp))
     ((VectorField.contMDiff_mpullback_subtypeVal hX.contMDiffOn).mdifferentiable (by simp))
     (VectorField.mfderiv_subtypeVal_mpullback_subtypeVal X)
-
-omit [FiniteDimensional ℝ E] [T2Space N] in
-/-- **Extending a primitive from an open set.** Let `σ` be a two-form and `X` a vector
-field on `N`, let `U` be an open set and `X'` a vector field on `U`, and let `g : U → ℝ` satisfy
-`σ (X' - X, v) = dg (v)` on an open subset `W` of `U`, for the restrictions of `σ` and `X` to `U`.
-Then the image `V` of `W` in `N` is an open subset of `U`, and there is a function `K : N → ℝ`
-equal to `g` on `U` with `σ (X' - X, v) = dK (v)` on `V`. -/
-theorem _root_.TauCeti.SmoothForm.exists_comp_subtypeVal_eq_and_eval₂_sub_eq_mvfderiv
-    (σ : SmoothTwoForm I N) (X : (x : N) → TangentSpace I x) {U : Opens N}
-    (X' : (x : U) → TangentSpace I x) {W : Set U} (hW : IsOpen W) {g : U → ℝ}
-    (hg : ∀ y ∈ W, ∀ v : TangentSpace I y,
-      SmoothBundleForm.eval₂ (SmoothForm.mpullback (Subtype.val : U → N) contMDiff_subtypeVal σ)
-          y (X' y) v -
-        SmoothBundleForm.eval₂ (SmoothForm.mpullback (Subtype.val : U → N) contMDiff_subtypeVal σ)
-          y (VectorField.mpullback I I (Subtype.val : U → N) X y) v = mvfderiv I g y v) :
-    ∃ V : Opens N, ∃ hVU : V ≤ U, (V : Set N) = Subtype.val '' W ∧ ∃ K : N → ℝ,
-      K ∘ (Subtype.val : U → N) = g ∧ ∀ x (hx : x ∈ V) (v : TangentSpace I x),
-        SmoothBundleForm.eval₂ σ x (X' ⟨x, hVU hx⟩) v - SmoothBundleForm.eval₂ σ x (X x) v =
-          mvfderiv I K x v := by
-  classical
-  set K : N → ℝ := fun x ↦ if hx : x ∈ U then g ⟨x, hx⟩ else 0
-  have hK : K ∘ (Subtype.val : U → N) = g := funext fun y ↦ dite_eq_left y.property
-  refine ⟨⟨Subtype.val '' W, U.isOpen.isOpenMap_subtypeVal W hW⟩,
-    by rintro _ ⟨y, -, rfl⟩; exact y.property, rfl, K, hK, ?_⟩
-  rintro _ ⟨y, hyW, rfl⟩ v
-  rw [← Manifold.mvfderiv_comp_subtype_val K y, hK]
-  refine Eq.trans ?_ (hg y hyW v)
-  -- The tangent spaces of `U` at `y` and of `N` at `↑y` are both `E`, which `rw` does not see
-  -- through, so the two sides are matched term by term.
-  exact congrArg₂ (· - ·) (SmoothForm.eval₂_mpullback_subtypeVal σ y _ v).symm
-    (SmoothForm.eval₂_mpullback_subtypeVal_mpullback σ X y v).symm
 
 /-- **The difference of two Liouville fields is locally Hamiltonian, on an open set.** Let `σ` be
 a closed two-form on `N`, `X` a smooth Liouville field of `σ` on `N`, and `X'` a smooth Liouville
