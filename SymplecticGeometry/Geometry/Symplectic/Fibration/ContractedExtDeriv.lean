@@ -21,7 +21,7 @@ import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.VectorField
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Interior
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
-import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
 
 /-!
 # The exterior derivative of a two-form, contracted with two horizontal lifts, on a fibre
@@ -54,11 +54,11 @@ pull-back of `γ` to the fibre. Since `d(dg) = 0` (Tau Ceti's
 symplectic connection, the vertically closed `τ` is the one that
 `TauCeti.IsEhresmannConnection.IsSymplectic.exists_restrictsTo_isVerticallyClosed` gives.
 
-On a preconnected fibre, a closed one-form whose periods on smooth periodic loops vanish is exact
-(`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero`), and a primitive of the
-contraction of `σ` with a vector field is a Hamiltonian of that field (Tau Ceti's
-`TauCeti.SmoothTwoForm.isHamiltonianVectorField_iff_interior_eq`). So, for a symplectic
-connection, the curvature on a fibre is Hamiltonian as soon as these periods vanish.
+On a preconnected fibre, a symplectic vector field whose contraction with `σ` has vanishing
+integrals along smooth `1`-periodic loops is Hamiltonian
+(`TauCeti.SmoothTwoForm.exists_isHamiltonianVectorField_of_forall_periodic_pathIntegral_eq_zero`).
+So, for a symplectic connection, the curvature on a fibre is Hamiltonian as soon as these periods
+vanish.
 
 The proof that `dγ` vanishes on vertical vectors follows the discussion of symplectic
 connections in Guillemin–Lerman–Sternberg
@@ -339,19 +339,11 @@ theorem IsSymplectic.exists_isHamiltonianVectorField_curvatureIn [FiniteDimensio
         0) :
     ∃ f : F → ℝ, ContMDiff IF 𝓘(ℝ) ∞ f ∧
       σ.IsHamiltonianVectorField f (hD.curvatureIn IF (A.trivAt b') b v₁ v₂) := by
-  have hc : σ.interiorₗ (hD.smoothCurvatureIn hA hv₁ hv₂ hb) ∈ closedForms IF F 1 :=
-    (mem_closedForms IF _).2 <| by
-      rw [SmoothTwoForm.coe_interiorₗ]
-      exact SmoothTwoForm.mem_symplecticVectorFields_iff.1 <|
-        hS.smoothCurvatureIn_mem_symplecticVectorFields hA hH hσ hb hv₁ hv₂
-  have he : σ.interiorₗ (hD.smoothCurvatureIn hA hv₁ hv₂ hb) ∈ exactForms IF F 1 :=
-    (mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero hc).2 fun c hc hcp ↦ by
-      rw [SmoothTwoForm.coe_interiorₗ, coe_smoothCurvatureIn]
+  rw [← coe_smoothCurvatureIn hD hA hv₁ hv₂ hb]
+  exact SmoothTwoForm.exists_isHamiltonianVectorField_of_forall_periodic_pathIntegral_eq_zero
+    (hS.smoothCurvatureIn_mem_symplecticVectorFields hA hH hσ hb hv₁ hv₂) fun c hc hcp ↦ by
+      rw [coe_smoothCurvatureIn]
       exact hper c hc hcp
-  obtain ⟨f, hf, hdf⟩ := exists_contMDiff_mextDeriv_eq_of_mem_exactForms IF he
-  refine ⟨f, hf, ?_⟩
-  rw [SmoothTwoForm.isHamiltonianVectorField_iff_interior_eq,
-    ← coe_smoothCurvatureIn hD hA hv₁ hv₂ hb, hdf, SmoothTwoForm.coe_interiorₗ]
 
 end Symplectic
 
