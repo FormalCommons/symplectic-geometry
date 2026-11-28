@@ -119,8 +119,8 @@ curvature of [McDuffSalamon2017] is its negative.
   line integral of `ι_X σ` along `c`
   (`TauCeti.IsEhresmannConnection.integral_val_curvatureTensor_transportedCylinder_chartDisc_zero`).
 * `HasHamiltonianDiscHolonomy.isHamiltonian_holonomyDiffeotopy`, in the namespace
-  `TauCeti.IsEhresmannConnection`: when the holonomy around discs is Hamiltonian for a closed `σ`
-  on a compact fibre, the holonomy diffeotopy is Hamiltonian, since each of its slices is the
+  `TauCeti.IsEhresmannConnection`: when the holonomy around discs on a proper map is Hamiltonian
+  for a closed `σ`, the holonomy diffeotopy is Hamiltonian, since each of its slices is the
   holonomy of a loop that bounds a disc; so each `ι(X_s)σ` is exact and its periods vanish
   (`HasHamiltonianDiscHolonomy.pathIntegral_interiorₗ_velocity_holonomyDiffeotopy_eq_zero`).
 * `TauCeti.IsEhresmannConnection.hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature`: a
@@ -517,16 +517,18 @@ theorem integral_val_curvatureTensor_transportedCylinder_eq_zero {σ : SmoothTwo
     ((hg.continuous_deriv (by simp)).intervalIntegrable _ _)
 
 /-- **Hamiltonian disc holonomy makes the holonomy diffeotopy Hamiltonian.** Let `D` be a smooth
-Ehresmann connection on a proper map with a smooth atlas `A` and a compact model fibre `F`, whose
-holonomy around discs is Hamiltonian for a closed two-form `σ` on `F`. Then the holonomy
-diffeotopy of a smooth disc `Δ` with centre `x` in the base set of a chart `A.trivAt b`, read in
-that chart, is a Hamiltonian diffeotopy of `σ`. -/
-theorem HasHamiltonianDiscHolonomy.isHamiltonian_holonomyDiffeotopy [CompactSpace F]
-    {σ : SmoothTwoForm IF F} (hH : hD.HasHamiltonianDiscHolonomy A σ) (hσ : σ.IsClosed)
+Ehresmann connection on a proper map with a smooth atlas `A`, whose holonomy around discs is
+Hamiltonian for a closed two-form `σ` on the model fibre `F`. Then the holonomy diffeotopy of a
+smooth disc `Δ` with centre `x` in the base set of a chart `A.trivAt b`, read in that chart, is a
+Hamiltonian diffeotopy of `σ`. -/
+theorem HasHamiltonianDiscHolonomy.isHamiltonian_holonomyDiffeotopy {σ : SmoothTwoForm IF F}
+    (hH : hD.HasHamiltonianDiscHolonomy A σ) (hσ : σ.IsClosed)
     (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) (hΔ : IsSmoothDisc IB γ Δ)
     (hx : x ∈ (A.trivAt b).baseSet) :
     (hD.holonomyDiffeotopy hA.contMDiff_proj hfp (hA.contMDiffOn_trivAt b)
       (hA.contMDiffOn_trivAt_symm b) hΔ hx).IsHamiltonian σ := by
+  -- `F` is compact, being homeomorphic to the fibre of the proper map `proj` over `x`.
+  have := (A.trivAt b).compactSpace_of_isProperMap hx hfp
   refine Diffeotopy.isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup
     (σ := ⟨σ, hσ.mem_closedForms⟩) fun s ↦ ?_
   -- Each slice is the holonomy of the loop `t ↦ Δ (s, t)`, which bounds a smooth disc.
@@ -540,7 +542,7 @@ theorem HasHamiltonianDiscHolonomy.isHamiltonian_holonomyDiffeotopy [CompactSpac
 curve `c` in `F` with `c 0 = c 1`, the line integral from `0` to `1` along `c` of the contraction
 `ι_{X_s} σ` of `σ` with the velocity `X_s` of the holonomy diffeotopy vanishes. -/
 theorem HasHamiltonianDiscHolonomy.pathIntegral_interiorₗ_velocity_holonomyDiffeotopy_eq_zero
-    [CompactSpace F] {σ : SmoothTwoForm IF F} (hH : hD.HasHamiltonianDiscHolonomy A σ)
+    {σ : SmoothTwoForm IF F} (hH : hD.HasHamiltonianDiscHolonomy A σ)
     (hσ : σ.IsClosed) (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM)
     (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ (A.trivAt b).baseSet) (s : unitInterval)
     (hc : ContMDiff 𝓘(ℝ, ℝ) IF 1 c) (hc₀₁ : c 0 = c 1) :
