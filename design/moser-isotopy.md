@@ -394,33 +394,35 @@ and a cutoff on `N × M`.
 
 ### `Geometry/Symplectic/Moser/Isotopy.lean`
 
-In the namespace `TauCeti.SmoothEmbedding`, with `[CompactSpace Q]`, and
-`ω t := σ₀ + t • (σ₁ - σ₀)`.
+In the namespace `TauCeti.SmoothEmbedding`, with `[CompactSpace Q]` for the
+milestone only, and `ω t := σ₀ + t • (σ₁ - σ₀)`.
 
 ```lean
 theorem exists_diffeotopy_fix_eventually_mpullback_eq (f : SmoothEmbedding J I ∞ Q M)
     {σ₀ σ₁ : SmoothTwoForm I M} (h₀ : σ₀.IsClosed) (h₁ : σ₁.IsClosed)
     (hf : SmoothForm.mpullback f f.contMDiff σ₁ = SmoothForm.mpullback f f.contMDiff σ₀)
-    (hnd : ∀ q, ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt (f q)).Nondegenerate) :
-    ∃ Ψ : Diffeotopy I ∞ M, (∃ C, IsCompact C ∧ ∀ t, ∀ x ∉ C, Ψ (t, x) = x) ∧
-      (∀ t q, Ψ (t, f q) = f q) ∧
-      ∀ᶠ x in 𝓝ˢ (range f), ∀ t : unitInterval,
+    {K : Set M} (hK : IsCompact K) (hKf : K ⊆ range f) {V : Set M} (hV : IsOpen V)
+    (hKV : K ⊆ V)
+    (hnd : ∀ x ∈ K, ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate) :
+    ∃ Ψ : Diffeotopy I ∞ M, (∃ C ⊆ V, IsCompact C ∧ ∀ t, ∀ x ∉ C, Ψ (t, x) = x) ∧
+      (∀ t, ∀ x ∈ K, Ψ (t, x) = x) ∧
+      ∀ᶠ x in 𝓝ˢ K, ∀ t : unitInterval,
         (SmoothForm.mpullback (Ψ.timeSlice t) (Ψ.timeSlice t).contMDiff
           (σ₀ + (t : ℝ) • (σ₁ - σ₀))).val x = σ₀.val x
 ```
 
-The neighbourhood of `range f` on which the identity holds is the same for
+The neighbourhood of `K` on which the identity holds is the same for
 every `t`, as the order of the quantifiers says.
 
 Proof. Take the tube `W` and the primitive `β` of
 `exists_isSmoothForm_relative_primitive`. It vanishes along `f(Q)`, since
-`f^*(σ₁ - σ₀) = 0` by `hf`. On the open submanifold `W`, apply *Isotopy
-extension*'s Moser argument along a family fixing a submanifold,
-`TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv`
-(`Moser/Family.lean`), to `f.codRestrict W`, the family
+`f^*(σ₁ - σ₀) = 0` by `hf`. On the open submanifold `W ∩ V`, apply *Isotopy
+extension*'s Moser argument along a family relative to a compact set,
+`TauCeti.SmoothForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv`
+(`Moser/Family.lean`), to the points of `K`, the family
 `SmoothForm.lineMapFamily` of the restricted forms with `contDiff_id`, and
 `SmoothForm.mpullback Prod.snd contMDiff_snd β`. Then extend the
-diffeotopy of `W` by the identity with Tau Ceti's
+diffeotopy of `W ∩ V` by the identity with Tau Ceti's
 `Diffeotopy.exists_extend_of_isCompact`, as Tau Ceti's
 `exists_diffeomorph_fix_embedding_eventually_mpullback_eq` does for one
 diffeomorphism. This replaces cutting `β` off and extending it by zero: on

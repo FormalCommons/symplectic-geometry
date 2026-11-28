@@ -21,6 +21,9 @@ pairwise disjoint images after a small closed thickening of each. With every map
 this is a closed-thickening, eventual form of Tau Ceti's
 `TauCeti.exists_thickenings_pairwiseDisjoint`, whose pair-by-pair proof the one here follows.
 
+In a proper pseudometric space, a point close to a subset `K` of a set `Z` has a nearest point
+in `closure Z`, and that point is itself close to `K`.
+
 ## Main results
 
 * `Metric.thickening_prod`: `thickening r (s ×ˢ t) = thickening r s ×ˢ thickening r t`.
@@ -28,6 +31,9 @@ this is a closed-thickening, eventual form of Tau Ceti's
   `f '' cthickening δ K ⊆ O` when `f '' K ⊆ O`, with `K` compact and `O` open.
 * `Metric.eventually_pairwise_disjoint_image_cthickening`: for `δ` near `0`, the sets
   `f i '' cthickening δ (K i)` are pairwise disjoint when the sets `f i '' K i` are.
+* `Metric.exists_mem_closure_dist_eq_infDist_of_mem_thickening`: a point within `δ` of `K ⊆ Z`
+  has a nearest point `z` of `closure Z` with `dist x z = infDist x Z < δ`, and `z` lies within
+  `2 * δ` of `K`.
 -/
 
 public section
@@ -72,6 +78,19 @@ theorem eventually_pairwise_disjoint_image_cthickening {ι Z : Type*} {X : ι �
   filter_upwards [eventually_image_cthickening_subset (hf i) (hK i) hU hKU,
     eventually_image_cthickening_subset (hf j) (hK j) hV hKV] with δ hδU hδV
   exact hUV.mono hδU hδV
+
+/-- Near a set `K ⊆ Z`, a point `x` has a nearest point `z` of `closure Z` that is close to `K`:
+if `x` lies within `δ` of `K`, then `dist x z = infDist x Z < δ` and `z` lies within `2 * δ`
+of `K`. -/
+theorem exists_mem_closure_dist_eq_infDist_of_mem_thickening {α : Type*}
+    [PseudoMetricSpace α] [ProperSpace α] {Z K : Set α} (hKZ : K ⊆ Z) {δ : ℝ} {x : α}
+    (hx : x ∈ thickening δ K) :
+    ∃ z ∈ closure Z, dist x z = infDist x Z ∧ dist x z < δ ∧ z ∈ thickening (2 * δ) K := by
+  obtain ⟨k, hk, hxk⟩ := mem_thickening_iff.1 hx
+  obtain ⟨z, hzZ, hxz⟩ := exists_mem_closure_infDist_eq_dist ⟨k, hKZ hk⟩ x
+  have hd : dist x z < δ := hxz ▸ (infDist_le_dist_of_mem (hKZ hk)).trans_lt hxk
+  refine ⟨z, hzZ, hxz.symm, hd, mem_thickening_iff.2 ⟨k, hk, ?_⟩⟩
+  linarith [dist_triangle z x k, dist_comm x z]
 
 end Metric
 
