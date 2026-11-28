@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.DeRham.DegreeZero
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import TauCeti.AlgebraicTopology.Cohomology.LerayHirsch.Defs
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
-import SymplecticGeometry.AlgebraicTopology.Cohomology.LerayHirsch.Bundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.LerayHirsch
 import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
@@ -60,9 +59,9 @@ by the unit
 on `M` and on `B` (`TauCeti.bijective_deRhamHom`, `TauCeti.deRhamHom_map`) shows that every class
 of `H²_dR(M)` is `c • [Θ] + proj^* y`. Restricting to a fibre, where `proj^* y` vanishes
 (`TauCeti.deRhamCohomology.map_const_eq_zero`), gives `c` as an integral over the fibre, and the
-pull-back is injective, as the Leray–Hirsch map is injective on the summand of the unit class
-(`TopCat.singularCohomologyMap_injective_of_lerayHirsch_injective`); this follows the proof of
-`TauCeti.deRhamCohomology.map_injective_of_lerayHirsch`. Together these
+pull-back is injective, since the Leray–Hirsch map is injective in degree `2` and the class of
+`1` is among the classes
+(`TauCeti.deRhamCohomology.map_injective_of_lerayHirsch_injective`). Together these
 make `(c, y) ↦ c • [Θ] + proj^* y : ℝ × H²_dR(B) → H²_dR(M)` a bijection
 (`bijective_toSpanSingleton_coprod_map`). When `B` is moreover a boundaryless oriented surface,
 of dimension `2`, a class of `H²_dR(B)` is determined by its integral
@@ -250,16 +249,10 @@ trivializations with model fibre the Riemann sphere, and `Θ` a closed `2`-form 
 integral `1` for `A`. Then the de Rham pull-back `proj^* : H²_dR(B) → H²_dR(M)` is injective. -/
 theorem injective_map_two_of_integralTopForm_fiberInclusionMap_eq_one
     (hΘ : HasFiberIntegralOne hA Θ) :
-    Function.Injective (deRhamCohomology.map proj hA.contMDiff_proj 2) := by
-  -- The singular pull-back is injective, since the unit class is among the singular classes.
-  have hsing := TopCat.singularCohomologyMap_injective_of_lerayHirsch_injective (k := ℝ)
-    (TopCat.ofHom ⟨proj, hA.contMDiff_proj.continuous⟩) 2
-    (fun d i ↦ deRhamHom IM M d (sphereBundleClasses Θ d i))
+    Function.Injective (deRhamCohomology.map proj hA.contMDiff_proj 2) :=
+  deRhamCohomology.map_injective_of_lerayHirsch_injective hA.contMDiff_proj 2 _
     (bijective_lerayHirsch_deRhamHom_sphereBundleClasses hA hΘ 2 le_rfl).1 ⟨0, by simp⟩
-    (by rw [sphereBundleClasses_zero, deRhamHom_const_one])
-  -- The de Rham theorem on `M` and on `B` carries it to the de Rham pull-back.
-  refine fun a b hab ↦ (bijective_deRhamHom IB B 2).1 (hsing ?_)
-  rw [← deRhamHom_map hA.contMDiff_proj, ← deRhamHom_map hA.contMDiff_proj, hab]
+    (sphereBundleClasses_zero Θ _)
 
 omit [FiniteDimensional ℝ EB] [T2Space B] [CompactSpace B] [FiniteDimensional ℝ EM] [T2Space M]
   [SigmaCompactSpace M] in
