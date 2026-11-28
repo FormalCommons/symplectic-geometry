@@ -155,10 +155,8 @@ theorem exists_diffeomorph_opens_of_eq_along (f : SmoothEmbedding J I ∞ Q M)
     fun q ↦ ?_, (SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff Φ).2 hΦ⟩
   obtain ⟨hq, -, hfix⟩ := hΦf ⟨f q, hfW (mem_range_self q)⟩ (hβ0 q)
   refine ⟨hq, by rw [PartialDiffeomorph.toDiffeomorphSourceTarget_apply_coe]; exact hfix, ?_⟩
-  refine ContinuousLinearMap.ext fun v ↦ ?_
-  rw [Φ.mfderiv_toDiffeomorphSourceTarget_apply _ v, hΦ1 _ (hβ0 q) (hβ1 q)]
-  -- The two identities differ only in how the point `f q` of the source is written.
-  rfl
+  exact (Manifold.mfderiv_eq_id_iff_of_comp_subtype_val
+    Φ.subtypeVal_comp_toDiffeomorphSourceTarget).2 (hΦ1 _ (hβ0 q) (hβ1 q))
 
 end SmoothEmbedding
 

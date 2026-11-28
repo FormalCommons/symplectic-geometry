@@ -211,7 +211,7 @@ for `Φ : PartialDiffeomorph I I' U V ∞` between open subsets, if `Φ` pulls
 the restriction of `σ` to `V` back to `τ` at every point of its source, then
 `(Φ.liftOpens hU hV).toDiffeomorphSourceTarget` pulls the restriction of `σ`
 to its target back to the restriction of `τ` to its source, as smooth forms.
-`Moser/Relative.lean` ends with it, and so may the neighbourhood theorems.
+The neighbourhood theorems may end with it.
 
 It also gives the `Subtype.val` counterparts of the Tau Ceti file's
 `Opens.inclusion` lemmas, in the namespace `TauCeti`:
@@ -220,12 +220,6 @@ It also gives the `Subtype.val` counterparts of the Tau Ceti file's
 `mpullback_subtypeVal_mextDeriv`, the last with no regularity hypothesis.
 `RelativePoincare.lean` uses them. The file is about forms in general, so any
 part may import it.
-
-In the empty case, `Relative.lean` takes `Diffeomorph.ofIsEmpty` between the
-empty open sets, and the restricted forms agree by `Subsingleton.elim`. For
-this it imports *Symplectic neighbourhoods*'
-`Geometry/Manifold/Diffeomorph/Basic.lean` and
-`Topology/Sets/Opens/Basic.lean`, which import only Mathlib.
 
 ### `Geometry/Symplectic/Manifold/TwoForm.lean`
 
@@ -341,7 +335,8 @@ Proof, in four steps.
    makes `Φ` a diffeomorphism `φ` between the opens `U₀`, `U₁` of `M`
    given by its source and target, and
    `SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff` gives the
-   pull-back.
+   pull-back. The differential is compared through Tau Ceti's
+   `Manifold.mfderiv_eq_id_iff_of_comp_subtype_val`.
 
 The module docstring credits Tau Ceti's
 `TauCeti.SmoothTwoForm.exists_diffeomorph_fix_embedding_eventually_mpullback_eq`
@@ -633,14 +628,12 @@ It gives `ψ : ℝ → M ≃ₘ⟮I, I⟯ M`, which item 3 restricts to `Ψ`.
 - *Smooth families* (#466, #467), for `Stability.lean` only: (★), the time
   extension, and the restriction to a `Diffeotopy`.
 - Tau Ceti: `Geometry/Manifold/DifferentialForm/Flow/Family.lean`,
-  for `SmoothForm.mpullback_prodMk_timeDeriv_lineMapFamily` in `Relative.lean`
-  and `Isotopy.lean`.
+  for `SmoothForm.mpullback_prodMk_timeDeriv_lineMapFamily` in `Isotopy.lean`.
 - *Liouville structures*: `Geometry/Manifold/MFDeriv/Opens.lean`
   (`mdifferentiableAt_subtypeVal`), in `DifferentialForm/Opens.lean` and
   `RelativePoincare.lean`.
 - *Symplectic neighbourhoods*, merged: `Geometry/Manifold/Diffeomorph/Basic.lean`
-  and `Topology/Sets/Opens/Basic.lean`, in `Relative.lean` and
-  `DifferentialForm/Opens.lean`; and
+  and `Topology/Sets/Opens/Basic.lean`, in `DifferentialForm/Opens.lean`; and
   `Geometry/Manifold/DifferentialForm/Pullback/LocalDiffeomorph.lean`, in
   `DifferentialForm/Opens.lean`, for `PartialDiffeomorph.mpullback_symm_mpullback_apply`.
 - *Standard model*, merged, only for the plan's case `F = StdSpace (Fin n)`
