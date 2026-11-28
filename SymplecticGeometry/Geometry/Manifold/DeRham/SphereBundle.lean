@@ -80,6 +80,20 @@ of dimension `2`, a class of `H²_dR(B)` is determined by its integral
 (`TauCeti.deRhamCohomology.injective_integral`), and `H²_dR(B)` is a line
 (`TauCeti.finrank_deRhamCohomology_top`).
 
+Finally, for `M` compact and oriented by an `oM` that each chart of `A` carries to the product of
+an orientation `oB` of the surface `B` and `complexCurveOrientation ℂ (OnePoint ℂ)`, the file
+computes `∫_M Θ ∧ proj^* β = c ∫_B β` when `Θ` has integral `c` along every fibre inclusion. Since
+`H²_dR(B)` is detected by integration, and the left side only sees the class of `β`
+(`TauCeti.integralTopForm_wedge_eq_of_sub_mem_exactForms_right`), it is enough to take for `β` a
+form of integral `1` (`TauCeti.exists_compactlySupportedClosedForms_integralTopForm_eq_one`)
+supported in a smoothly contractible open set `U` of a base set
+(`exists_mem_subset_isSmoothlyContractible`). The integral over `M` is then one over `U × F`
+(`Bundle.Trivialization.integralTopForm_mpullback_symm_comp_prodMap`). There the pull-back of `Θ`
+differs by an exact form from the pull-back of its restriction to one fibre
+(`TauCeti.SmoothForm.sub_mpullback_snd_mpullback_prodMk_mem_exactForms`), which does not change
+the integral (`TauCeti.integralTopForm_wedge_eq_zero_of_mem_exactForms`), and the integral of the
+remaining product form splits (`TauCeti.integralTopForm_wedge_mpullback_fst_snd`).
+
 ## Main definitions
 
 * `sphereBundleClasses Θ`: the classes `1` and `[Θ]`, indexed by degree.
@@ -109,6 +123,10 @@ of dimension `2`, a class of `H²_dR(B)` is determined by its integral
 * `mpullback_mem_exactForms_iff_integralTopForm_eq_zero`: `proj^* β` is exact if and only if
   `β` has integral zero.
 * `finrank_deRhamCohomology_two_sphereBundle`: `H²_dR(M)` has dimension `2`.
+* `integralTopForm_wedge_mpullback_of_tsupport_subset`: `∫_M Θ ∧ proj^* β = c ∫_B β` for `β`
+  supported in a smoothly contractible open subset of the base set of one chart.
+* `integralTopForm_wedge_mpullback`: `∫_M Θ ∧ proj^* β = c ∫_B β` for every `2`-form `β`, over a
+  compact connected base.
 
 ## References
 
