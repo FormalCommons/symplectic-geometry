@@ -11,9 +11,10 @@ public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Geometry.Manifold.Flow.Complete
 public import TauCeti.Geometry.Manifold.RegularValue.NormSq
+public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Examples.Sphere
+public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
-public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import Mathlib.Geometry.Manifold.Riemannian.Basic
@@ -228,7 +229,8 @@ theorem of_eqOn_compl [T2Space M] (hW : IsWeinsteinStructure ω X f) {g : M → 
       IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) g x ∨ Nonempty (BirthDeathChart E g x)) :
     IsWeinsteinStructure ω X g := by
   refine ⟨hW.isSymplectic, hW.contMDiff_field, hW.isLiouvilleVectorField,
-    hW.isCompleteVectorField, ?_, ?_, isGeneralizedMorse_iff.2 ⟨hg, fun x hx ↦ ?_⟩, hgX⟩
+    hW.isCompleteVectorField, ?_, ?_,
+    hW.isGeneralizedMorse.of_eqOn_compl hK.isClosed hg hfg hcrit, hgX⟩
   · exact hW.isProperMap.congr_cocompact hg.continuous
       (Filter.eventuallyEq_of_mem hK.compl_mem_cocompact hfg)
   · -- `g` is bounded below on `K` by continuity, and off `K` as `f` is.
@@ -237,15 +239,6 @@ theorem of_eqOn_compl [T2Space M] (hW : IsWeinsteinStructure ω X f) {g : M → 
     by_cases hxK : x ∈ K
     · exact .inl ⟨x, hxK, rfl⟩
     · exact .inr ⟨x, (hfg hxK).symm⟩
-  · by_cases hxK : x ∈ K
-    · exact hcrit x hxK hx
-    · -- Off the closed set `K`, the function `g` agrees with `f` near `x`.
-      have hgf : g =ᶠ[nhds x] f :=
-        Filter.eventuallyEq_of_mem (hK.isClosed.isOpen_compl.mem_nhds hxK) hfg
-      rcases hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty
-        (hgf.mem_criticalPoints_iff.1 hx) with hnd | hφ
-      · exact .inl (hnd.congr_of_eventuallyEq hgf.symm)
-      · exact .inr (hφ.some.nonempty_of_eventuallyEq hgf.symm)
 
 /-- **Weinstein structures pull back along diffeomorphisms.** If `(ω, X, f)` is a Weinstein
 structure on `M` and `Φ : M' → M` is a diffeomorphism, then the pulled-back form `Φ^* ω`, the
@@ -506,15 +499,13 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-- **The closed unit ball is a Weinstein domain.** Let `V` be a real inner product space of
 dimension `n + 1` with a linear symplectic form `ω`. The closed unit ball `{x | ‖x‖ ^ 2 ≤ 1}`, a
-manifold with boundary for Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace`, with the
+manifold with boundary for Tau Ceti's atlas `TauCeti.normSqSublevelChartedSpace`, with the
 pull-back of the constant form `ω`, the pull-back of the radial field `x ↦ x / 2`, the function
 `x ↦ ‖x‖ ^ 2` and the level `1`, is a Weinstein domain; for instance the unit ball of `ℂⁿ`. -/
 theorem isWeinsteinDomain_norm_sq_le_one {n : ℕ} (hn : finrank ℝ V = n + 1)
     (ω : SymplecticForm V) :
-    letI := scalarRegularSublevelChartedSpace (contDiff_norm_sq ℝ).contMDiff
-      (isRegularValue_norm_sq (E := V) one_ne_zero) hn
-    haveI := isManifold_scalarRegularSublevel (isRegularValue_norm_sq (E := V) one_ne_zero) hn
-      (m := (⊤ : ℕ∞)) (by simp) (contDiff_norm_sq ℝ).contMDiff
+    letI := normSqSublevelChartedSpace (E := V) one_pos hn
+    haveI := isManifold_normSqSublevel (E := V) one_pos hn (m := (⊤ : ℕ∞)) (by simp)
     IsWeinsteinDomain
       (SmoothForm.mpullback Subtype.val (contMDiff_subtypeVal_scalarRegularSublevel
         (isRegularValue_norm_sq one_ne_zero) hn (m := (⊤ : ℕ∞)) (by simp)
