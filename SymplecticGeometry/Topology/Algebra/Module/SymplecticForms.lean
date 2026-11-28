@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 public import TauCeti.Geometry.Symplectic.SymplecticTransport
 public import TauCeti.Topology.Algebra.Module.BilinearForm
-import SymplecticGeometry.LinearAlgebra.SesquilinearForm
+import SymplecticGeometry.LinearAlgebra.SesquilinearForm.Basic
 
 /-!
 # The space of linear symplectic forms
