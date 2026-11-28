@@ -20,10 +20,12 @@ derivative of `√2 * √(u ^ 2 - 1)`, which makes integrals of `1 / √(log u)`
 bound; such integrals define Struwe's shapes. At `u = r / δ`, for `0 < δ < r`, the bound reads
 `1 / √(log (r / δ)) ≤ √2 * r / √(r ^ 2 - δ ^ 2)` (`Real.one_div_sqrt_log_div_le`).
 
-Two numerical bounds on `√(log (r / δ))`, for `0 < δ`, bound the slope `1 / √(log (r / δ))` of
+Numerical bounds on `√(log (r / δ))`, for `0 < δ`, bound the slope `1 / √(log (r / δ))` of
 Struwe's shapes away from the cylinder: `√(log (r / δ))` is at least `2 / 3` from `2 δ` on, as
-`log 2 > 4 / 9` (`Real.two_div_three_le_sqrt_log_div`), and at most `13 / 10` up to `9 δ / 2`,
-as `log (9 / 2) ≤ 169 / 100` (`Real.sqrt_log_div_le_thirteen_div_ten`).
+`log 2 > 4 / 9` (`Real.two_div_three_le_sqrt_log_div`), so that the slope is at most `3 / 2`
+there (`Real.one_div_sqrt_log_div_le_three_div_two`); it is at most `1` up to `2 δ`, as
+`log 2 < 1` (`Real.sqrt_log_div_le_one`), and at most `13 / 10` up to `9 δ / 2`, as
+`log (9 / 2) ≤ 169 / 100` (`Real.sqrt_log_div_le_thirteen_div_ten`).
 
 ## References
 
@@ -73,6 +75,19 @@ theorem two_div_three_le_sqrt_log_div {δ r : ℝ} (hδ : 0 < δ) (hr : 2 * δ �
   have h2 : (2 : ℝ) ≤ r / δ := (le_div_iff₀ hδ).2 (by linarith)
   have := log_le_log two_pos h2
   linarith [log_two_gt_d9]
+
+/-- For `0 < δ` and `2 δ ≤ r`, `1 / √(log (r / δ)) ≤ 3 / 2`, since `log 2 > 4 / 9`. -/
+theorem one_div_sqrt_log_div_le_three_div_two {δ r : ℝ} (hδ : 0 < δ) (hr : 2 * δ ≤ r) :
+    1 / √(log (r / δ)) ≤ 3 / 2 :=
+  calc 1 / √(log (r / δ)) ≤ 1 / (2 / 3) :=
+        one_div_le_one_div_of_le (by norm_num) (two_div_three_le_sqrt_log_div hδ hr)
+    _ = 3 / 2 := by norm_num
+
+/-- For `0 < δ` and `0 < r ≤ 2 δ`, `√(log (r / δ)) ≤ 1`, since `log 2 < 1`. -/
+theorem sqrt_log_div_le_one {δ r : ℝ} (hδ : 0 < δ) (hr : 0 < r) (hr₂ : r ≤ 2 * δ) :
+    √(log (r / δ)) ≤ 1 :=
+  sqrt_le_one.2 ((log_le_log (div_pos hr hδ) ((div_le_iff₀ hδ).2 hr₂)).trans
+    (by linarith [log_two_lt_d9]))
 
 /-- For `0 < δ` and `0 < r ≤ 9 δ / 2`, `√(log (r / δ)) ≤ 13 / 10`, since
 `log (r / δ) ≤ 169 / 100`. -/
