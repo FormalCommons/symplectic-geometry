@@ -44,7 +44,10 @@ design files (`design/sphere-diffeomorphisms.md`,
   written out where it is used, with no definition, since it has no API of
   its own beyond `Diffeomorph.trans` and `Diffeomorph.symm`.
 - **The product** is `Prod.fst : S × OnePoint ℂ → S`, with the atlas
-  `productAtlas S (OnePoint ℂ)` whose every chart is the identity trivialization.
+  `productAtlas S (OnePoint ℂ)` whose every chart is the identity trivialization
+  (`Topology/FiberBundle/Basic.lean`), with `isContMDiff_productAtlas`
+  (`FiberBundle/MapFiber.lean`) and `hasStructureGroup_productAtlas`
+  (`FiberBundle/StructureGroup.lean`; every coordinate change is `1`).
 - **Circle bundles.** A principal circle bundle over `S` is, as in the
   `example` of `Geometry/Manifold/FiberBundle/Principal/Connection/Circle.lean`,
   the unitary frame bundle `Fiber ℂ F V ℂ` of a Hermitian line bundle `V`.
@@ -384,8 +387,6 @@ About 450 lines; the issue may split the openness lemma off.
 
 ### `Geometry/Manifold/FiberBundle/SphereBundle/Basic.lean`
 
-- `productAtlas S (OnePoint ℂ)`, with `isContMDiff_productAtlas` and
-  `hasStructureGroup_productAtlas` (every coordinate change is `1`).
 - `OnePoint.circleAction`: the action of `Circle` on `OnePoint ℂ` by
   Möbius rotations, jointly smooth, by elements of `mobiusSubgroup`, and
   fixing `0` and `∞`; `rotationLoop n : AddCircle 1 → diffPlus`.
@@ -582,7 +583,7 @@ issue `n` of `design/symplectic-fibrations.md`; "P50" is the issue of
 | # | Issue | Files | Blocked by | Size |
 |---|---|---|---|---|
 | 1 | Smoothing families of diffeomorphisms | `Smoothing.lean` | — | 450 |
-| 2 | The product, the rotation action and gluing | `SphereBundle/Basic.lean` | P48-2; P46-1, P46-3, P46-7 | 350 |
+| 2 | The rotation action and gluing | `SphereBundle/Basic.lean` | P48-2; P46-1, P46-3, P46-7 | 350 |
 | 3 | Bundles across bands without critical points | `Clutching.lean` | 2 | 300 |
 | 4 | Handles of index 0 and 1; triviality away from the maxima | `Clutching.lean` | 1, 3; P46-9 | 350 |
 | 5 | Clutching loops and the finite-disc line bundle | `Clutching.lean` | 4 | 300 |
