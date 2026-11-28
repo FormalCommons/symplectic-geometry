@@ -189,9 +189,7 @@ theorem bridgeLeaf_le_add_or_eq {η : ℝ} (hη : 0 < η) (G : ℝ → ℝ) (t r
 theorem contDiffOn_bridgeLeaf {n : ℕ∞} (hδ : 0 < δ) (η : ℝ) {G : ℝ → ℝ}
     (hG : ContDiffOn ℝ n G (Ioi δ)) (t : ℝ) : ContDiffOn ℝ n (bridgeLeaf δ η G t) (Ioi δ) := by
   have hS : ContDiffOn ℝ n (struweLineShape δ) (Ioi δ) := contDiffOn_struweLineShape hδ
-  have h : ContDiffOn ℝ n (fun r ↦ (G r, struweLineShape δ r + t)) (Ioi δ) :=
-    hG.prodMk (hS.add contDiffOn_const)
-  exact (contDiff_smoothedMax η).comp_contDiffOn h
+  exact hG.smoothedMax (hS.add contDiffOn_const) η
 
 /-- **The first bridge stage.** Let `δ > 0`, `ℓ ∈ [7 δ, 15 δ / 2]` and `t ≥ 65 δ / 8 - S δ`,
 where `S = struweShape δ 4 0`. Then the bridge leaf of width `δ / 200` of `sqrtAddLeaf L δ ℓ` and

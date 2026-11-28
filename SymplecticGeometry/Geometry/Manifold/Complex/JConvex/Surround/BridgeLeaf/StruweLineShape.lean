@@ -165,9 +165,8 @@ theorem struweLineShape_eq_linear (hδ : 0 < δ) {r : ℝ} (hr : 9 * δ / 2 ≤ 
 /-- For `δ > 0`, the Struwe/line shape is `Cⁿ` on `(δ, ∞)`, for every `n`. -/
 theorem contDiffOn_struweLineShape {n : ℕ∞} (hδ : 0 < δ) :
     ContDiffOn ℝ n (struweLineShape δ) (Ioi δ) := by
-  have h : ContDiffOn ℝ n (fun r ↦ (struweShape δ 4 0 r, 2 * r - 8 * δ)) (Ioi δ) :=
-    (contDiffOn_struweShape hδ (by norm_num) 0).prodMk (by fun_prop)
-  exact (contDiff_smoothedMax (δ / 4)).comp_contDiffOn h
+  exact (contDiffOn_struweShape hδ (by norm_num) 0).smoothedMax
+    (f := struweShape δ 4 0) (g := fun r ↦ 2 * r - 8 * δ) (by fun_prop) (δ / 4)
 
 /-- For `δ > 0`, the Struwe/line shape lies above Struwe's shape with value `0` at `4 δ`. -/
 theorem struweShape_le_struweLineShape (hδ : 0 < δ) (r : ℝ) :

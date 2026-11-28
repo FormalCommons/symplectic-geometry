@@ -947,8 +947,8 @@ theorem continuousOn_struweSwitchLeaf (L : ℝ) (hδ : 0 < δ) (ℓ : ℝ) :
   · rw [struweSwitchLeaf_of_le hℓ]
     exact (continuous_sqrtAddLeaf L δ ℓ).continuousOn
   · rw [struweSwitchLeaf_of_lt hℓ]
-    exact (contDiff_smoothedMax (n := 0) _).continuous.comp_continuousOn
-      ((continuous_sqrtAddLeaf L δ ℓ).continuousOn.prodMk (continuousOn_struweShape hδ le_rfl _))
+    exact (continuous_sqrtAddLeaf L δ ℓ).continuousOn.smoothedMax
+      (continuousOn_struweShape hδ le_rfl _) _
 
 /-- For `0 ≤ L` and `δ > 0`, the slope of every leaf `struweSwitchLeaf L δ ℓ` tends to `+∞` at
 `δ`: for `ℓ ≤ 6 δ` the leaf is `sqrtAddLeaf L δ ℓ`, and for `ℓ > 6 δ` it is Struwe's shape near
