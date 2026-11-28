@@ -171,6 +171,13 @@ noncomputable def endCoordComp (g : ℝ → ℝ) (z : h.Completion) : ℝ :=
   if hz : ∃ q ∈ Ioi (-h.collarWidth) ×ˢ univ, h.completionEnd q = z then g hz.choose.1
   else g (-h.collarWidth / 2)
 
+open Classical in
+theorem endCoordComp_def (g : ℝ → ℝ) (z : h.Completion) :
+    h.endCoordComp g z =
+      if hz : ∃ q ∈ Ioi (-h.collarWidth) ×ˢ univ, h.completionEnd q = z then g hz.choose.1
+      else g (-h.collarWidth / 2) :=
+  (rfl)
+
 variable {h}
 
 /-- At the point `(s, x)` of the end, `s > -ε`, a function of the end coordinate is `g s`. -/
@@ -179,7 +186,15 @@ theorem endCoordComp_completionEnd (g : ℝ → ℝ) {q : ℝ × (𝓡∂ (n + 1
   have hq' : q ∈ Ioi (-h.collarWidth) ×ˢ univ := ⟨hq, trivial⟩
   have hz : ∃ q' ∈ Ioi (-h.collarWidth) ×ˢ univ, h.completionEnd q' = h.completionEnd q :=
     ⟨q, hq', rfl⟩
-  rw [endCoordComp, dite_eq_left hz, h.injOn_completionEnd hz.choose_spec.1 hq' hz.choose_spec.2]
+  rw [endCoordComp_def, dite_eq_left hz,
+    h.injOn_completionEnd hz.choose_spec.1 hq' hz.choose_spec.2]
+
+/-- Off the end, the image of `(-ε, ∞) × ∂W`, a function of the end coordinate takes the value
+of `g` at `-ε / 2`. -/
+theorem endCoordComp_of_notMem_image_Ioi (g : ℝ → ℝ) {z : h.Completion}
+    (hz : z ∉ h.completionEnd '' (Ioi (-h.collarWidth) ×ˢ univ)) :
+    h.endCoordComp g z = g (-h.collarWidth / 2) := by
+  rw [endCoordComp_def, dite_eq_right fun ⟨q, hq, hqz⟩ ↦ hz ⟨q, hq, hqz⟩]
 
 /-- Off the image of `[-ε / 2, ∞) × ∂W`, a function of the end coordinate that is constant on
 `(-∞, -ε / 2]` takes its value at `-ε / 2`. -/
@@ -187,10 +202,11 @@ theorem endCoordComp_of_notMem {g : ℝ → ℝ}
     (hg : ∀ s ≤ -h.collarWidth / 2, g s = g (-h.collarWidth / 2)) {z : h.Completion}
     (hz : z ∉ h.completionEnd '' (Ici (-h.collarWidth / 2) ×ˢ univ)) :
     h.endCoordComp g z = g (-h.collarWidth / 2) := by
-  rw [endCoordComp]
-  split_ifs with hz'
-  · exact hg _ (le_of_not_ge fun hle ↦ hz ⟨hz'.choose, ⟨hle, trivial⟩, hz'.choose_spec.2⟩)
-  · rfl
+  by_cases hz' : z ∈ h.completionEnd '' (Ioi (-h.collarWidth) ×ˢ univ)
+  · obtain ⟨q, hq, rfl⟩ := hz'
+    rw [endCoordComp_completionEnd g hq.1]
+    exact hg _ (le_of_not_ge fun hle ↦ hz ⟨q, ⟨hle, trivial⟩, rfl⟩)
+  · exact endCoordComp_of_notMem_image_Ioi g hz'
 
 /-- Read on the end, a function of the end coordinate is `g` of the first coordinate. -/
 theorem endCoordComp_comp_completionEnd_eventuallyEq (g : ℝ → ℝ)
@@ -209,6 +225,16 @@ theorem contMDiffAt_endCoordComp_completionEnd {g : ℝ → ℝ} {k : ℕ∞}
     (by exact_mod_cast le_top)).1 ?_
   exact (hg.contMDiffAt.comp q contMDiffAt_fst).congr_of_eventuallyEq
     (h.endCoordComp_comp_completionEnd_eventuallyEq g hq)
+
+/-- At a point `(s, x)` of the end, a function of the end coordinate is differentiable when `g`
+is differentiable at `s`. -/
+theorem mdifferentiableAt_endCoordComp_completionEnd {g : ℝ → ℝ}
+    {q : ℝ × (𝓡∂ (n + 1)).boundary W} (hq : -h.collarWidth < q.1)
+    (hg : DifferentiableAt ℝ g q.1) :
+    MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) (h.endCoordComp g) (h.completionEnd q) :=
+  ((h.isLocalDiffeomorphOn_completionEnd ⟨q, hq, trivial⟩).mdifferentiableAt_comp_iff
+    (by simp)).1 ((hg.mdifferentiableAt.comp q mdifferentiableAt_fst).congr_of_eventuallyEq
+      (h.endCoordComp_comp_completionEnd_eventuallyEq g hq))
 
 /-- A function of the end coordinate is `C^k` when `g` is `C^k` and constant on
 `(-∞, -ε / 2]`. -/
@@ -246,10 +272,7 @@ theorem mvfderiv_endCoordComp_completionEnd {g : ℝ → ℝ} {q : ℝ × (𝓡�
     mvfderiv (𝓡 (n + 1)) (h.endCoordComp g) (h.completionEnd q)
       (h.completionField (h.completionEnd q)) = deriv g q.1 := by
   obtain ⟨s, x⟩ := q
-  have hd : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) (h.endCoordComp g) (h.completionEnd (s, x)) :=
-    ((h.isLocalDiffeomorphOn_completionEnd ⟨_, hq, trivial⟩).mdifferentiableAt_comp_iff
-      (by simp)).1 ((hg.mdifferentiableAt.comp _ mdifferentiableAt_fst).congr_of_eventuallyEq
-        (h.endCoordComp_comp_completionEnd_eventuallyEq g hq))
+  have hd := h.mdifferentiableAt_endCoordComp_completionEnd (q := (s, x)) hq hg
   -- Along the integral curve `t ↦ (t, x)` of the field, the function is `g t` near `s`.
   have hγ := ((h.isMIntegralCurveOn_completionEnd x) s hq).hasMFDerivAt
     (isOpen_Ioi.mem_nhds hq)
@@ -276,7 +299,8 @@ private theorem range_toCompletion_eq_setOfPred_endCoordComp_max_le :
       have hq0 := ((h.completionEnd_eq_toCompletion_iff hq.1).1 hqp).1
       rw [mem_ofPred_eq, ← hqp, endCoordComp_completionEnd _ hq.1]
       exact max_le hq0 (by linarith)
-    · rw [mem_ofPred_eq, endCoordComp, dite_eq_right hz, max_self]
+    · rw [mem_ofPred_eq, endCoordComp_of_notMem_image_Ioi _
+        fun ⟨q, hq, hqp⟩ ↦ hz ⟨q, hq, hqp⟩, max_self]
       linarith
   · refine (h.range_toCompletion_union.symm ▸ mem_univ z).resolve_right ?_
     rintro ⟨q, ⟨hq, -⟩, rfl⟩
@@ -293,7 +317,7 @@ private theorem contMDiffAt_endCoordComp_max_and_mvfderiv {z : h.Completion}
   have hε := h.collarWidth_pos
   by_cases hE : ∃ q ∈ Ioi (-h.collarWidth) ×ˢ univ, h.completionEnd q = z
   swap
-  · rw [endCoordComp, dite_eq_right hE, max_self] at hz
+  · rw [endCoordComp_of_notMem_image_Ioi _ fun ⟨q, hq, hqz⟩ ↦ hE ⟨q, hq, hqz⟩, max_self] at hz
     linarith
   obtain ⟨⟨s, x⟩, hq, rfl⟩ := hE
   rw [endCoordComp_completionEnd _ hq.1] at hz
