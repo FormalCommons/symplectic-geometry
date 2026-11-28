@@ -5,8 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
+public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
+import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
@@ -15,7 +16,8 @@ import SymplecticGeometry.Geometry.Manifold.Morse.RadialEstimate
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Chart
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
-import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Topology.Maps.Proper.Basic
 
@@ -35,18 +37,20 @@ field of a function `H` with `H p = 0` and `|H| ≤ A ‖z‖ ‖Df̃‖`
 (`TauCeti.IsLiouvilleVectorField.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv`). With the
 logarithmic cut-off `β` of
 `SymplecticGeometry.exists_contDiff_tsupport_subset_ball_mul_le_fderiv_apply_add_smul`, put
-`G = (β ∘ e) H`, extended by `0`, and `Y t = X + t X_G`, with `X_G` the Hamiltonian field of `G`.
-Then:
+`G = (β ∘ e) H`, extended by `0`
+(`OpenPartialHomeomorph.exists_contMDiff_tsupport_subset_apply_symm_eq_smul`), and
+`Y t = X + t X_G`, with `X_G` the Hamiltonian field of `G`. Then:
 
 * `Y t` is a Liouville field, since `X_G` preserves `ω`
   (`TauCeti.IsLiouvilleVectorField.add_smul_of_isHamiltonianVectorField`);
-* `Y t` equals `X` off the compact set `e.symm '' B̄(0, r)`, so it is complete
-  (`TauCeti.IsCompleteVectorField.of_eqOn_compl`) and gradient-like there;
+* `Y t` equals `X` off the compact set `e.symm '' B̄(0, r)`, where `G` has its support
+  (`TauCeti.SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport`), so it is complete
+  (`TauCeti.IsCompleteVectorField.of_eqOn_compl`);
 * on the chart ball, `Y t` read in the chart satisfies the gradient-like inequality with a
-  constant independent of `t`, by the choice of `β`; this gives `TauCeti.IsGradientLikeAt` there
-  (`TauCeti.isGradientLikeAt_of_mul_le_fderiv_comp_symm`), and so `Y t` is gradient-like
-  (`TauCeti.isGradientLike_of_forall_isGradientLikeAt`);
-* near `p`, where `β = 1`, `Y 1 = X + X_H = X'`.
+  constant independent of `t`, by the choice of `β`; with `Y t = X` off the compact set, this
+  makes `Y t` gradient-like (`TauCeti.IsGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm`);
+* near `p`, where `β = 1`, `Y 1` and `X + X_H = X'` have the same reading in the chart, so they
+  agree (`OpenPartialHomeomorph.eventuallyEq_of_eventually_mfderiv_apply_eq`).
 
 The function stays `f`, so the barrier of the constant homotopy
 (`SymplecticGeometry.IsWeinsteinHomotopy.refl`) serves. The logarithmic cut-off needs no
@@ -57,7 +61,7 @@ smallness of `X' - X`, so one step suffices, where the book takes several.
 All in the namespace `SymplecticGeometry`.
 
 * `IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField`: adding `t X_G`, for
-  a smooth `G` vanishing off a compact set, gives a Weinstein homotopy as soon as every field is
+  a smooth `G` with compact support, gives a Weinstein homotopy as soon as every field is
   gradient-like for `f`.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas`:
   the step in a chart in which `f` has a model whose derivative is radially controlled.
@@ -87,12 +91,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 namespace IsWeinsteinStructure
 
 /-- **Adding a cut-off Hamiltonian field to a Weinstein structure.** Let `(ω, X, f)` be a
-Weinstein structure on `M` and `G : M → ℝ` a smooth function that vanishes off a compact set `C`,
-with Hamiltonian field `X_G`. If every field `X + t X_G`, `t ∈ [0, 1]`, is gradient-like for `f`,
-then `t ↦ (ω, X + t X_G, f)` is a Weinstein homotopy. Each `X + t X_G` equals `X` off `C`. -/
+Weinstein structure on `M` and `G : M → ℝ` a smooth function with compact support, with
+Hamiltonian field `X_G`. If every field `X + t X_G`, `t ∈ [0, 1]`, is gradient-like for `f`,
+then `t ↦ (ω, X + t X_G, f)` is a Weinstein homotopy. -/
 theorem isWeinsteinHomotopy_add_smul_hamiltonianVectorField (hW : IsWeinsteinStructure ω X f)
-    {G : M → ℝ} (hG : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) G) {C : Set M} (hC : IsCompact C)
-    (hGC : ∀ x ∉ C, G x = 0)
+    {G : M → ℝ} (hG : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) G) (hG' : HasCompactSupport G)
     (hf : ∀ t : unitInterval, IsGradientLike f (X + (t : ℝ) • ω.hamiltonianVectorField G)) :
     IsWeinsteinHomotopy (fun _ ↦ ω) (fun t ↦ X + (t : ℝ) • ω.hamiltonianVectorField G)
       (fun _ ↦ f) := by
@@ -111,13 +114,10 @@ theorem isWeinsteinHomotopy_add_smul_hamiltonianVectorField (hW : IsWeinsteinStr
   · exact hW.isLiouvilleVectorField.add_smul_of_isHamiltonianVectorField
       hW.isSymplectic.isClosed (hXs.mdifferentiable (by simp)) (hG.of_le (by simp))
       (hωn.isHamiltonianVectorField_hamiltonianVectorField G) (hZs.mdifferentiable (by simp)) t
-  · refine hW.isCompleteVectorField.of_eqOn_compl (hXs.of_le (by simp)) ((hYs t).of_le (by simp))
-      hC fun x hx ↦ ?_
-    have hZ : ω.hamiltonianVectorField G x = 0 :=
-      SmoothTwoForm.hamiltonianVectorField_eq_zero_of_eventuallyEq (c := 0)
-        (eventually_of_mem (hC.isClosed.isOpen_compl.mem_nhds hx) hGC)
-    have hYx : (X + (t : ℝ) • ω.hamiltonianVectorField G) x = X x := by simp [hZ]
-    exact hYx
+  · exact hW.isCompleteVectorField.of_eqOn_compl (hXs.of_le (by simp)) ((hYs t).of_le (by simp))
+      hG'.isCompact fun x hx ↦ by
+        rw [Pi.add_apply, Pi.smul_apply,
+          SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport hx, smul_zero, add_zero]
 
 /-- **One cut-off step of interpolating Liouville fields, in a chart.** Let `(ω, X, f)` be a
 Weinstein structure on `M`, `X'` a smooth Liouville field, on an open `U ∋ p`, of the restriction
@@ -151,59 +151,32 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
     hW.isLiouvilleVectorField.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv hωc hωn hXs
       (hW.isGradientLike.isGradientLikeAt p) hp hX' hX'ω hY'X' hY'f he hpe hep hfF hK
   have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
-  -- `H` read in the chart is differentiable on the ball.
-  have hHd : DifferentiableOn ℝ (H ∘ e.symm) (ball 0 r₀) := by
-    intro z hz
-    have hzt := hst hz
-    have hHz : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) H (e.symm z) :=
-      (hH _ (hsU (mem_image_of_mem _ hz))).contMDiffAt (U.isOpen.mem_nhds (hsU ⟨z, hz, rfl⟩))
-    have hsz : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) e.symm z :=
-      (contMDiffOn_symm_of_mem_maximalAtlas he).contMDiffAt (e.open_target.mem_nhds hzt)
-    exact ((hHz.comp z hsz).mdifferentiableAt (by simp)).differentiableAt.differentiableWithinAt
+  -- `H` read in the chart is smooth on the ball.
+  have hHc : ContDiffOn ℝ (⊤ : ℕ∞) (H ∘ e.symm) (ball 0 r₀) := fun z hz ↦
+    (((hH _ (hsU (mem_image_of_mem _ hz))).contMDiffAt
+      (U.isOpen.mem_nhds (hsU ⟨z, hz, rfl⟩))).comp z
+      ((contMDiffOn_symm_of_mem_maximalAtlas he).contMDiffAt
+        (e.open_target.mem_nhds (hst hz)))).contDiffAt.contDiffWithinAt
   obtain ⟨β, hβc, -, hβ1, hβs, hβY⟩ :=
     exists_contDiff_tsupport_subset_ball_mul_le_fderiv_apply_add_smul (f := f ∘ e.symm)
       (X := fun z ↦ mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z)))
       (X' := fun z ↦ mvfderiv 𝓘(ℝ, E) e (e.symm z) (Y' (e.symm z)))
-      (J := ω.inverseFlatInChart e) hc hHd (fun z hz ↦ (h z hz).1) (fun z hz ↦ (h z hz).2.1)
-      (fun z hz ↦ (h z hz).2.2.1) (fun z hz ↦ (h z hz).2.2.2.1) (fun z hz ↦ (h z hz).2.2.2.2)
-      (half_pos hr₀)
-  -- The compact set `C` off which the fields equal `X`, and the cut-off Hamiltonian `G`.
-  set C : Set M := e.symm '' closedBall 0 (r₀ / 2)
+      (J := ω.inverseFlatInChart e) hc (hHc.differentiableOn (by simp)) (fun z hz ↦ (h z hz).1)
+      (fun z hz ↦ (h z hz).2.1) (fun z hz ↦ (h z hz).2.2.1) (fun z hz ↦ (h z hz).2.2.2.1)
+      (fun z hz ↦ (h z hz).2.2.2.2) (half_pos hr₀)
+  -- The cut-off Hamiltonian `G = (β ∘ e) H`, extended by `0`, is supported in the compact `C`.
   have hCb : closedBall (0 : E) (r₀ / 2) ⊆ ball 0 r₀ := closedBall_subset_ball (by linarith)
+  obtain ⟨G, hGs, hGC, hGe⟩ := e.exists_contMDiff_tsupport_subset_apply_symm_eq_smul he isOpen_ball
+    hst (isCompact_closedBall 0 (r₀ / 2)) hCb hHc hβc (hβs.trans ball_subset_closedBall)
+  set C : Set M := e.symm '' closedBall 0 (r₀ / 2)
   have hCc : IsCompact C :=
     (isCompact_closedBall 0 _).image_of_continuousOn (e.continuousOn_symm.mono (hCb.trans hst))
-  have hCU : C ⊆ U := (image_mono hCb).trans hsU
-  have hβ0 : ∀ z ∉ closedBall (0 : E) (r₀ / 2), β z = 0 := fun z hz ↦
-    image_eq_zero_of_notMem_tsupport fun h' ↦ hz (ball_subset_closedBall (hβs h'))
-  -- The cut-off `ψ = β ∘ e` on `M`, extended by `0`, and the cut-off Hamiltonian `G = ψ H`.
-  set ψ : M → ℝ := fun x ↦ if x ∈ e.source then β (e x) else 0 with hψ
-  have hψC : ∀ x ∉ C, ψ x = 0 := by
-    intro x hx
-    simp only [hψ]
-    split_ifs with hxs
-    exacts [hβ0 _ fun h' ↦ hx ⟨e x, h', e.left_inv hxs⟩, rfl]
-  have hCo : IsOpen Cᶜ := hCc.isClosed.isOpen_compl
-  have hCs : C ⊆ e.source ∩ U := fun x hx ↦
-    ⟨by obtain ⟨z, hz, rfl⟩ := hx; exact e.map_target (hst (hCb hz)), hCU hx⟩
-  set G : M → ℝ := fun x ↦ ψ x • H x with hG
-  have hGC : ∀ x ∉ C, G x = 0 := fun x hx ↦ by simp [hG, hψC x hx]
-  have hGe : ∀ z ∈ e.target, G (e.symm z) = β z * H (e.symm z) := fun z hz ↦ by
-    simp [hG, hψ, e.map_target hz, e.right_inv hz]
-  have hGs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) G := by
-    refine ContMDiffOn.contMDiff_smul_of_tsupport_subset (s := e.source ∩ U)
-      (hH.mono inter_subset_right)
-      (e.open_source.inter U.isOpen) ?_ ((closure_minimal (fun x hx ↦ ?_) hCc.isClosed).trans hCs)
-    · refine (hβc.contMDiff.comp_contMDiffOn
-        ((contMDiffOn_of_mem_maximalAtlas he).mono inter_subset_left)).congr fun x hx ↦ ?_
-      simp [hψ, hx.1]
-    · by_contra hxC
-      exact hx (hψC x hxC)
-  -- The Hamiltonian field `Z` of `G`, and the family `Y t = X + t Z`.
+  -- The Hamiltonian field `Z` of `G`, and the family `Y t = X + t Z`, equal to `X` off `C`.
   set Z := ω.hamiltonianVectorField G
   set Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x := fun t ↦ X + (t : ℝ) • Z with hY
   have hYC (t : unitInterval) (x : M) (hx : x ∉ C) : Y t x = X x := by
-    simp [hY, Z, SmoothTwoForm.hamiltonianVectorField_eq_zero_of_eventuallyEq (c := 0)
-      (eventually_of_mem (hCo.mem_nhds hx) hGC)]
+    simp [hY, Z, SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport fun h' ↦
+      hx (hGC h')]
   -- The family read in the chart, on the ball.
   have hYe (t : ℝ) (z : E) (hz : z ∈ ball (0 : E) r₀) :
       mvfderiv 𝓘(ℝ, E) e (e.symm z) ((X + t • Z) (e.symm z)) =
@@ -213,44 +186,25 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
       hωn.mvfderiv_hamiltonianVectorField he₁ (hst hz) G]
     congr 3
     exact Filter.EventuallyEq.fderiv_eq
-      (eventually_of_mem (e.open_target.mem_nhds (hst hz)) fun w hw ↦ hGe w hw)
-  -- Every `Y t` is gradient-like for `f`.
-  have hgl (t : unitInterval) : IsGradientLike f (Y t) := by
-    refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
-    by_cases hx : x ∈ e.source ∧ e x ∈ ball (0 : E) r₀
-    · refine isGradientLikeAt_of_mul_le_fderiv_comp_symm he hx.1
-        (sub_pos.2 (mem_ball_zero_iff.1 hx.2)) (half_pos hc) fun z hz ↦ ?_
-      have hz₀ : z ∈ ball (0 : E) r₀ :=
-        ball_subset_ball' (by rw [dist_zero_right]; linarith) hz
-      rw [hYe t z hz₀]
-      exact hβY t t.property z hz₀
-    · have hxC : x ∉ C := by
-        rintro ⟨z, hz, rfl⟩
-        exact hx ⟨e.map_target (hst (hCb hz)), by rw [e.right_inv (hst (hCb hz))]; exact hCb hz⟩
-      exact (hW.isGradientLike.isGradientLikeAt x).congr_field
-        (eventually_of_mem (hCo.mem_nhds hxC) (hYC t))
-  refine ⟨Y, hW.isWeinsteinHomotopy_add_smul_hamiltonianVectorField hGs hCc hGC hgl, ?_,
-    ⟨C, hCc, hCU, fun t x hx ↦ hYC t x hx⟩, ?_⟩
-  · funext x
-    simp [hY]
-  -- Near `p`, the cut-off is `1`, so `Y 1 = X + X_H = Y'`.
-  have hS : IsOpen (ball (0 : E) r₀ ∩ {z | ∀ᶠ w in 𝓝 z, β w = 1}) :=
-    isOpen_ball.inter isOpen_setOfPred_eventually_nhds
-  filter_upwards [(e.continuousOn.isOpen_inter_preimage e.open_source hS).mem_nhds
-    ⟨hpe, by simpa [hep] using ⟨hr₀, hβ1⟩⟩] with x ⟨hxs, hxS⟩
-  obtain ⟨z, hz, rfl⟩ : ∃ z ∈ ball (0 : E) r₀ ∩ {z | ∀ᶠ w in 𝓝 z, β w = 1}, e.symm z = x :=
-    ⟨e x, hxS, e.left_inv hxs⟩
-  have hzt := hst hz.1
+      (eventually_of_mem (e.open_target.mem_nhds (hst hz)) fun w hw ↦
+        (hGe w hw).trans (smul_eq_mul _ _))
+  -- Every `Y t` is gradient-like for `f`: on the chart ball by the choice of `β`, and off `C`.
+  have hgl (t : unitInterval) : IsGradientLike f (Y t) :=
+    hW.isGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm he hst (half_pos hc)
+      hCc.isClosed (image_mono hCb) (fun _ _ ↦ rfl) (fun x hx ↦ hYC t x hx) fun z hz ↦ by
+        rw [hYe t z hz]
+        exact hβY t t.property z hz
+  refine ⟨Y, hW.isWeinsteinHomotopy_add_smul_hamiltonianVectorField hGs
+      (HasCompactSupport.intro hCc fun x hx ↦ image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hGC h'))
+      hgl, by simp [hY], ⟨C, hCc, (image_mono hCb).trans hsU, fun t x hx ↦ hYC t x hx⟩, ?_⟩
+  -- Near `p`, the cut-off is `1`, so `Y 1` and `Y'` have the same reading in the chart.
+  refine e.eventuallyEq_of_eventually_mfderiv_apply_eq he₁ hpe ?_
+  rw [hep]
+  filter_upwards [ball_mem_nhds (0 : E) hr₀, hβ1.eventually_nhds] with z hz hβz
   have hD : fderiv ℝ (β * (H ∘ e.symm)) z = fderiv ℝ (H ∘ e.symm) z :=
-    Filter.EventuallyEq.fderiv_eq (by filter_upwards [hz.2] with w hw; simp [hw])
-  have key : mvfderiv 𝓘(ℝ, E) e (e.symm z) (Y 1 (e.symm z)) =
-      mvfderiv 𝓘(ℝ, E) e (e.symm z) (Y' (e.symm z)) := by
-    rw [hY, hYe _ z hz.1, Set.Icc.coe_one, one_smul, hD, ← (h z hz.1).2.2.1, add_sub_cancel]
-  have := congrArg (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm z) key
-  rwa [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply,
-    e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he₁ hzt,
-    e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he₁ hzt] at this
-
+    Filter.EventuallyEq.fderiv_eq (by filter_upwards [hβz] with w hw; simp [hw])
+  rw [← mvfderiv_apply_eq_mfderiv_apply, ← mvfderiv_apply_eq_mfderiv_apply, hY, hYe _ z hz,
+    Set.Icc.coe_one, one_smul, hD, ← (h z hz).2.2.1, add_sub_cancel]
 
 /-- **One cut-off step of interpolating Liouville fields, at a Morse–Bott critical point.** Let
 `(ω, X, f)` be a Weinstein structure on `M` and `φ` a Morse–Bott chart of `f` at `p` (for

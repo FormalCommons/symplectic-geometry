@@ -56,6 +56,8 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
   `OpenPartialHomeomorph.mfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas`: for a chart `e`
   of the `C^1` maximal atlas and `z` in its target, `d(e⁻¹)_z` and `de_{e⁻¹ z}` are mutually
   inverse.
+* `OpenPartialHomeomorph.eventuallyEq_of_eventually_mfderiv_apply_eq`: two vector fields whose
+  readings in such a chart agree near `e p` agree near `p`.
 * `OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas`: for a chart `e` of the
   `C^n` maximal atlas, `n ≠ 0`, and any `f` into a normed space, the derivative of `f ∘ e.symm` is
   the differential of `f` composed with that of `e.symm`.
@@ -76,7 +78,7 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
 
 public section
 
-open scoped Manifold
+open scoped Manifold Topology
 
 namespace PartialDiffeomorph
 
@@ -162,6 +164,22 @@ theorem _root_.OpenPartialHomeomorph.mfderiv_apply_mfderiv_symm_apply_of_mem_max
   e.mfderiv_apply_mfderiv_symm_apply hz
     (mdifferentiableAt_of_mem_maximalAtlas he (e.map_target hz))
     (mdifferentiableAt_symm_of_mem_maximalAtlas he hz) u
+
+/-- Two vector fields whose readings in a chart `e` of the `C^1` maximal atlas agree near `e p`,
+for a point `p` of the source of `e`, agree near `p`. -/
+theorem _root_.OpenPartialHomeomorph.eventuallyEq_of_eventually_mfderiv_apply_eq
+    {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I 1 M) {p : M}
+    (hp : p ∈ e.source) {V W : (x : M) → TangentSpace I x}
+    (h : ∀ᶠ z in 𝓝 (e p),
+      mfderiv I I e (e.symm z) (V (e.symm z)) = mfderiv I I e (e.symm z) (W (e.symm z))) :
+    V =ᶠ[𝓝 p] W := by
+  filter_upwards [e.open_source.mem_nhds hp, (e.continuousAt hp).tendsto.eventually h]
+    with x hxs hx
+  have hx' := congrArg (mfderiv I I e.symm (e x)) hx
+  rw [e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he (e.map_source hxs),
+    e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he (e.map_source hxs),
+    e.left_inv hxs] at hx'
+  exact hx'
 
 end ChartInverse
 

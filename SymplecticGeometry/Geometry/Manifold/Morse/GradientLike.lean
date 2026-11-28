@@ -531,7 +531,7 @@ theorem IsGradientLikeAt.congr_of_eventuallyEq {f₁ : M → ℝ} {x : M}
 /-- Being gradient-like for `f` near `x` depends only on the field near `x`: if `X` is
 gradient-like for `f` near `x` and `Y` agrees with `X` near `x`, then so is `Y`. -/
 theorem IsGradientLikeAt.congr_field {Y : (x : M) → TangentSpace 𝓘(ℝ, E) x} {x : M}
-    (h : IsGradientLikeAt f X x) (hXY : ∀ᶠ y in 𝓝 x, Y y = X y) : IsGradientLikeAt f Y x := by
+    (h : IsGradientLikeAt f X x) (hXY : Y =ᶠ[𝓝 x] X) : IsGradientLikeAt f Y x := by
   obtain ⟨U, hU, g, c, hc, hg⟩ := (isGradientLikeAt_def f X x).1 h
   refine (isGradientLikeAt_def f Y x).2 ⟨_, Filter.inter_mem hU hXY, g, c, hc, fun y hy ↦ ?_⟩
   rw [hy.2]
