@@ -130,8 +130,7 @@ theorem exists_rightInverse_add_norm_le [CompleteSpace F] {f h : E →L[𝕜] F}
     exact opNorm_comp_le h g
   set u := Units.oneSub (-(h ∘L g)) (ht.trans_lt hhg)
   have hu : (u : F →L[𝕜] F) = (f + h) ∘L g := by
-    rw [Units.val_oneSub, sub_neg_eq_add, add_comp, hg]
-    rfl
+    rw [Units.val_oneSub, sub_neg_eq_add, add_comp, hg, one_def]
   refine ⟨g ∘L (↑u⁻¹ : F →L[𝕜] F), ?_, ?_⟩
   · rw [← comp_assoc, ← hu]
     exact u.mul_inv

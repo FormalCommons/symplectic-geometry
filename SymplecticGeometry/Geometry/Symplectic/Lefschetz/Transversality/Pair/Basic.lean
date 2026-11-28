@@ -124,8 +124,12 @@ theorem pairOneZeroPart_add {k : ℕ} {s t : Π y, PowerBundle P k y × PowerBun
     (ht₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (t y).2) x) :
     pairOneZeroPart J α k (s + t) x = pairOneZeroPart J α k s x + pairOneZeroPart J α k t x := by
-  have h₁ : (fun y ↦ ((s + t) y).1) = (fun y ↦ (s y).1) + fun y ↦ (t y).1 := rfl
-  have h₂ : (fun y ↦ ((s + t) y).2) = (fun y ↦ (s y).2) + fun y ↦ (t y).2 := rfl
+  have h₁ : (fun y ↦ ((s + t) y).1) = (fun y ↦ (s y).1) + fun y ↦ (t y).1 := by
+    funext y
+    rw [Pi.add_apply, Pi.add_apply, Prod.fst_add]
+  have h₂ : (fun y ↦ ((s + t) y).2) = (fun y ↦ (s y).2) + fun y ↦ (t y).2 := by
+    funext y
+    rw [Pi.add_apply, Pi.add_apply, Prod.snd_add]
   rw [pairOneZeroPart_def, pairOneZeroPart_def, pairOneZeroPart_def, h₁, h₂,
     (powerConnection α k).isCovariantDerivativeOnUniv.add hs₁ ht₁,
     (powerConnection α k).isCovariantDerivativeOnUniv.add hs₂ ht₂, J.oneZeroPart_add,
@@ -275,7 +279,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 /-- A sequence `s` of pairs of sections, `s k` of `PowerBundle P k`, is **uniformly transverse**
 with constant `η` for the almost complex structure `J` and the connection form `α` when, for `k`
 large and every point `x`, `η` is at most the transversality quantity of the pair
-`SymplecticGeometry.pairTransversalityQuantity J α k (s k) x`: for `η > 0`, either
+`SymplecticGeometry.pairTransversalityQuantity J α k (s k) x`. For `η > 0`, `k ≠ 0` and `E`
+finite-dimensional, this says that either
 `η ≤ ‖s k x‖`, or the `(1,0)`-part of the covariant derivative of `s k` at `x` has a right inverse
 of norm at most `(2π k)^(-1/2) η⁻¹` (`SymplecticGeometry.le_pairTransversalityQuantity_iff`). -/
 def IsUniformlyTransversePair (J : SmoothAlmostComplexStructure I M)
