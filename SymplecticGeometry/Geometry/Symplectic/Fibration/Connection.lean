@@ -299,9 +299,7 @@ theorem IsVerticallyClosed.mlieDerivForm_apply_eq_zero (hA : A.IsContMDiff ∞ I
     (hη₁ : η₁ ∈ (mfderiv IM IB proj x).ker) (hη₂ : η₂ ∈ (mfderiv IM IB proj x).ker) :
     mlieDerivForm X τ.val x ![η₁, η₂] = 0 := by
   rw [mlieDerivForm_apply_eq_mextDeriv_apply hA hX hXh hη₁ hη₂]
-  -- `(X, η₁, η₂)` is a rotation of `(η₁, η₂, X)`, on which `dτ` vanishes.
-  rw [ContinuousAlternatingMap.map_vecCons_rotate]
-  exact isVerticallyClosed_iff.1 h x η₁ hη₁ η₂ hη₂ (X x)
+  exact h.mextDeriv_apply_eq_zero₁₂ hη₁ hη₂ (X x)
 
 section Transport
 
