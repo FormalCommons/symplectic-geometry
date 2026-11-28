@@ -366,9 +366,12 @@ theorem isCompact_image_closedBall {ρ : ℝ} (hρ : ρ < 2) :
 theorem isCompact_disc : IsCompact φ.disc :=
   φ.isCompact_image_closedBall one_lt_two
 
+/-- The image of an open ball of radius `ρ` about the centre is open. -/
+theorem isOpen_image_ball (ρ : ℝ) : IsOpen (φ '' {z | ‖(z : ℂ)‖ < ρ}) :=
+  φ.isOpenEmbedding.isOpenMap _ (isOpen_lt continuous_subtypeVal.norm continuous_const)
+
 theorem isOpen_openDisc : IsOpen φ.openDisc :=
-  φ.isOpenEmbedding.isOpenMap _ <|
-    (isOpen_lt continuous_subtypeVal.norm continuous_const : IsOpen {z : ball | ‖(z : ℂ)‖ < 1})
+  φ.isOpen_image_ball 1
 
 theorem openDisc_subset_disc : φ.openDisc ⊆ φ.disc :=
   Set.image_mono fun z (hz : ‖(z : ℂ)‖ < 1) ↦ hz.le

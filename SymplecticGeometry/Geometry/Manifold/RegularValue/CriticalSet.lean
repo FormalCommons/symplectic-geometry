@@ -28,6 +28,9 @@ Tau Ceti's own `criticalPoints` is the corresponding notion for real-valued func
 * `TauCeti.IsRegularValue.notMem_criticalSet` and
   `TauCeti.IsRegularValue.apply_ne_of_mem_criticalSet`: no point of the critical set lies over a
   regular value, one direction of Tau Ceti's `TauCeti.isRegularValue_iff_notMem_image`.
+* `TauCeti.IsRegularValue.of_eqOn_compl`: changing a map on a closed set keeps a regular value
+  that the new map does not take there, since regularity depends only on the germ
+  (`TauCeti.IsRegularPoint.congr_of_eventuallyEq`).
 * `SymplecticGeometry.isClosed_criticalSet`: the critical set of a `C¹` map into a
   finite-dimensional manifold is closed, by Tau Ceti's `TauCeti.isOpen_setOf_isRegularPoint`.
 * `Diffeomorph.comp_isRegularPoint_iff`, `Diffeomorph.comp_isRegularValue_iff` and
@@ -94,6 +97,15 @@ theorem _root_.TauCeti.IsRegularValue.notMem_criticalSet {f : M → N} {x : M} {
 theorem _root_.TauCeti.IsRegularValue.apply_ne_of_mem_criticalSet {f : M → N} {x : M} {y : N}
     (hy : IsRegularValue I I' f y) (hx : x ∈ criticalSet I I' f) : f x ≠ y :=
   fun h ↦ hy.notMem_criticalSet h hx
+
+/-- Let `g` agree with `f` off a closed set `K`. Then a regular value of `f` that `g` does not take
+on `K` is a regular value of `g`. -/
+theorem _root_.TauCeti.IsRegularValue.of_eqOn_compl {f g : M → N} {K : Set M} {y : N}
+    (hy : IsRegularValue I I' f y) (hK : IsClosed K) (hfg : Set.EqOn g f Kᶜ)
+    (hyK : y ∉ g '' K) : IsRegularValue I I' g y := isRegularValue_iff.2 fun x hx ↦ by
+  have hxK : x ∉ K := fun h ↦ hyK ⟨x, h, hx⟩
+  exact (hy.isRegularPoint ((hfg hxK).symm.trans hx)).congr_of_eventuallyEq
+    (Filter.eventuallyEq_of_mem (hK.isOpen_compl.mem_nhds hxK) hfg)
 
 /-- The critical set of a `C¹` map into a finite-dimensional manifold is closed. -/
 theorem isClosed_criticalSet [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E'] [IsManifold I 1 M]

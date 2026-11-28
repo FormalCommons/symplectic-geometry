@@ -17,6 +17,7 @@ import SymplecticGeometry.Analysis.Calculus.Hadamard
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Hessian
 import SymplecticGeometry.Topology.Maps.Proper
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
@@ -721,9 +722,8 @@ theorem BirthDeathChart.nonempty_of_comp_eventuallyEq (φ : BirthDeathChart E' g
   have hΨ := hΦ.localInverse_isLocalDiffeomorphAt
   refine ((hy.symm ▸ φ : BirthDeathChart E' g (hΦ.localInverse (Φ y))).pullback hΨ
     (hΨ.mfderivToContinuousLinearEquiv (by simp))).nonempty_of_eventuallyEq ?_
-  have ht := hΦ.continuousAt_localInverse.tendsto
-  rw [hy] at ht
-  filter_upwards [hfg.comp_tendsto ht, hΦ.localInverse_eventuallyEq_right] with z h₁ h₂
+  filter_upwards [hfg.comp_tendsto hΦ.tendsto_localInverse,
+    hΦ.localInverse_eventuallyEq_right] with z h₁ h₂
   simp only [comp_apply, id_eq] at h₁ h₂ ⊢
   rw [← h₁, h₂]
 

@@ -21,8 +21,9 @@ Let `ℓ` be a continuous real linear functional on a seminormed space and `v` a
 are what a gradient-like vector field `v` for a function with differential `ℓ` satisfies, as in the
 proof of Proposition 9.23 of [CieliebakEliashberg2012].
 
-The file also shows that the inequality survives, with half the constant, when one passes to a
-convex combination of two functionals or of two vectors that satisfy it and adds a small error.
+The file also shows that the inequality survives a convex combination of two functionals or of
+two vectors that satisfy it, with the same constant, and, with half the constant, the addition
+of a small error to such a combination.
 
 ## Main results
 
@@ -36,10 +37,15 @@ convex combination of two functionals or of two vectors that satisfy it and adds
   for the same `v` and `c > 0`, then `‖ℓ' - ℓ‖ ≤ (1 + 1 / c²) ‖ℓ‖`.
 * `ContinuousLinearMap.norm_sub_le_div_mul_opNorm_of_mul_le_apply`: if `v` and `v'` both
   satisfy the inequality for the same `ℓ` and `c > 0`, then `‖v' - v‖ ≤ 2 / c * ‖ℓ‖`.
+* `SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_of_le`: for a real linear functional
+  `φ`, not necessarily continuous, a convex combination of two vectors that satisfy an
+  inequality of this shape satisfies it with the same constant.
 * `SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_add_of_le`: for a real linear
   functional `φ`, not necessarily continuous, a perturbed convex combination of two vectors
   that satisfy an inequality of this shape satisfies it with the constant `c / 2`, if the error
   is small.
+* `ContinuousLinearMap.mul_le_one_sub_smul_add_smul_apply`: a convex combination of two
+  functionals that satisfy the inequality for the same `v` satisfies it with the same constant.
 * `ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply`: a convex combination of two
   functionals that satisfy the inequality for the same `v`, plus an error small relative to the
   first, satisfies it with the constant `c / 2`.
@@ -60,6 +66,25 @@ section LinearMapClass
 
 variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- **The gradient-like inequality for a convex combination, abstractly.** Let `φ` be a real
+linear functional on `E`, not necessarily continuous, let `c ≥ 0` and `Z : ℝ`, and let `x y : E`
+satisfy `c (‖x‖² + Z²) ≤ φ x` and `c (‖y‖² + Z²) ≤ φ y`. Then for `s ∈ [0, 1]` the vector
+`u = (1 - s) • x + s • y` satisfies `c (‖u‖² + Z²) ≤ φ u`. -/
+theorem mul_le_apply_one_sub_smul_add_smul_of_le {F : Type*} [FunLike F E ℝ]
+    [LinearMapClass F ℝ E ℝ] {φ : F} {x y : E} {c s Z : ℝ}
+    (hc : 0 ≤ c) (hs : s ∈ Set.Icc (0 : ℝ) 1) (hx : c * (‖x‖ ^ 2 + Z ^ 2) ≤ φ x)
+    (hy : c * (‖y‖ ^ 2 + Z ^ 2) ≤ φ y) :
+    c * (‖(1 - s) • x + s • y‖ ^ 2 + Z ^ 2) ≤ φ ((1 - s) • x + s • y) := by
+  obtain ⟨hs0, hs1⟩ := hs
+  have hφu : φ ((1 - s) • x + s • y) = (1 - s) * φ x + s * φ y := by simp
+  -- Convexity of `‖·‖²`.
+  have hsq : ‖(1 - s) • x + s • y‖ ^ 2 ≤ (1 - s) * ‖x‖ ^ 2 + s * ‖y‖ ^ 2 := by
+    have hconv : ConvexOn ℝ Set.univ fun x : E ↦ ‖x‖ ^ 2 :=
+      (convexOn_norm convex_univ).pow (fun _ _ ↦ norm_nonneg _) 2
+    simpa using hconv.2 (Set.mem_univ x) (Set.mem_univ y) (sub_nonneg.2 hs1) hs0 (by ring)
+  rw [hφu]
+  nlinarith [mul_le_mul_of_nonneg_left hx (sub_nonneg.2 hs1), mul_le_mul_of_nonneg_left hy hs0]
+
 /-- **The gradient-like inequality for a perturbed convex combination, abstractly.** Let `φ` be
 a real linear functional on `E`, not necessarily continuous, let `c ≥ 0` and `Z : ℝ`, and let
 `x y : E` satisfy `c (‖x‖² + Z²) ≤ φ x` and `c (‖y‖² + Z²) ≤ φ y`. Let `s ∈ [0, 1]`, and let
@@ -74,14 +99,8 @@ theorem mul_le_apply_one_sub_smul_add_smul_add_of_le {F : Type*} [FunLike F E �
   obtain ⟨hs0, hs1⟩ := hs
   set u := (1 - s) • x + s • y
   -- The convex combination satisfies the inequality with the constant `c`.
-  have hu : c * (‖u‖ ^ 2 + Z ^ 2) ≤ φ u := by
-    have hφu : φ u = (1 - s) * φ x + s * φ y := by simp [u]
-    have hsq : ‖u‖ ^ 2 ≤ (1 - s) * ‖x‖ ^ 2 + s * ‖y‖ ^ 2 := by
-      have hconv : ConvexOn ℝ Set.univ fun x : E ↦ ‖x‖ ^ 2 :=
-        (convexOn_norm convex_univ).pow (fun _ _ ↦ norm_nonneg _) 2
-      simpa using hconv.2 (Set.mem_univ x) (Set.mem_univ y) (sub_nonneg.2 hs1) hs0 (by ring)
-    rw [hφu]
-    nlinarith [mul_le_mul_of_nonneg_left hx (sub_nonneg.2 hs1), mul_le_mul_of_nonneg_left hy hs0]
+  have hu : c * (‖u‖ ^ 2 + Z ^ 2) ≤ φ u :=
+    mul_le_apply_one_sub_smul_add_smul_of_le hc ⟨hs0, hs1⟩ hx hy
   -- The error costs at most half of the constant.
   have hn : ‖u + e‖ ^ 2 ≤ 2 * (‖u‖ ^ 2 + ‖e‖ ^ 2) :=
     (pow_le_pow_left₀ (norm_nonneg _) (norm_add_le u e) 2).trans (add_sq_le ..)
@@ -176,6 +195,17 @@ theorem norm_sub_le_div_mul_opNorm_of_mul_le_apply {v' : E} (hc : 0 < c)
     _ ≤ 2 / c * ‖ℓ‖ := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hc]
       linarith
+
+/-- **The gradient-like inequality for a convex combination of functionals.** Let
+`a b : E →L[ℝ] ℝ` satisfy `c (‖v‖² + ‖a‖²) ≤ a v` and `c (‖v‖² + ‖b‖²) ≤ b v` with `c ≥ 0`, and
+let `s ∈ [0, 1]`. Then `ℓ = (1 - s) • a + s • b` satisfies `c (‖v‖² + ‖ℓ‖²) ≤ ℓ v`. -/
+theorem mul_le_one_sub_smul_add_smul_apply {a b : E →L[ℝ] ℝ} {s : ℝ}
+    (hc : 0 ≤ c) (hs : s ∈ Set.Icc (0 : ℝ) 1) (ha : c * (‖v‖ ^ 2 + ‖a‖ ^ 2) ≤ a v)
+    (hb : c * (‖v‖ ^ 2 + ‖b‖ ^ 2) ≤ b v) :
+    c * (‖v‖ ^ 2 + ‖(1 - s) • a + s • b‖ ^ 2) ≤ ((1 - s) • a + s • b) v := by
+  have h := SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_of_le (φ := apply ℝ ℝ v)
+    hc hs (by simpa [add_comm] using ha) (by simpa [add_comm] using hb)
+  simpa [add_comm] using h
 
 /-- **The gradient-like inequality for a perturbed convex combination.** Let `a b : E →L[ℝ] ℝ`
 satisfy `c (‖v‖² + ‖a‖²) ≤ a v` and `c (‖v‖² + ‖b‖²) ≤ b v` with `c > 0`, let `s ∈ [0, 1]`,

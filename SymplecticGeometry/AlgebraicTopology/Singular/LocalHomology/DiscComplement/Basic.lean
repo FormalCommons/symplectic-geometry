@@ -301,9 +301,7 @@ theorem isCollared_discComplementBoundary (hφ : Pairwise (Disjoint on fun i ↦
   have hci (i : ι) : IsOpenEmbedding fun q ↦ c (i, q) := by
     refine ⟨IsEmbedding.subtypeVal.of_comp_iff.1
       ((φ i).isOpenEmbedding.isEmbedding.comp (isEmbedding_annulusPoint (hδ i))), ?_⟩
-    convert ((φ i).isOpenEmbedding.isOpenMap _ (isOpen_lt continuous_subtypeVal.norm
-      continuous_const : IsOpen {z : CoordinateDisc.ball | ‖(z : ℂ)‖ < 1 + δ i})).preimage
-      continuous_subtypeVal using 1
+    convert ((φ i).isOpen_image_ball (1 + δ i)).preimage continuous_subtypeVal using 1
     ext x
     constructor
     · rintro ⟨q, rfl⟩
