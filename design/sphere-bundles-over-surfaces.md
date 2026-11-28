@@ -383,7 +383,7 @@ Decision 7 settles.
   closed in `TauCeti.Diff` is preserved by small homotopies, and
   `diffPlus` is (orientation is locally constant).
 
-About 450 lines; the issue may split the openness lemma off.
+About 350 lines.
 
 ### `Geometry/Manifold/FiberBundle/SphereBundle/Basic.lean`
 

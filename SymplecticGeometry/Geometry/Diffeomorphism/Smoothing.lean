@@ -14,9 +14,9 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Topology
 # Smoothing families of diffeomorphisms
 
 This file is about continuous families of diffeomorphisms of a compact manifold, for the weak
-Whitney topology `Diffeomorph.weakWhitneyTopology` of Tau Ceti. It uses that diffeomorphisms
-of a compact manifold are open among its `C^n` maps, `Diffeomorph.isOpen_range_toContMDiffMap`
-in `SymplecticGeometry.Geometry.Diffeomorphism.Topology`.
+Whitney topology `Diffeomorph.weakWhitneyTopology` of Tau Ceti. The smoothing theorem planned
+for this file will use that diffeomorphisms of a compact manifold are open among its `C^n` maps,
+`Diffeomorph.isOpen_range_toContMDiffMap` in `SymplecticGeometry.Geometry.Diffeomorphism.Topology`.
 
 ## Orientation-preserving diffeomorphisms of the sphere
 
@@ -32,8 +32,7 @@ homotopy of maps into `diffPlus` (`ContinuousMap.Homotopy.codRestrict`).
 ## References
 
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Graduate Texts in Mathematics 33,
-  Springer, 1976, Chapter 2, §1 (the weak topology, and the openness of diffeomorphisms of a
-  compact manifold).
+  Springer, 1976, Chapter 2, §1 (the weak topology).
 -/
 
 public section
