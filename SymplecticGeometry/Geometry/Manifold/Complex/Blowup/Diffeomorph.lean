@@ -57,21 +57,6 @@ open GluedAlong (inl)
 variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Fin (n + 1) → ℂ) M]
   {p₀ : M} (c : BlowupChart (n := n) M p₀)
 
-/-- An injective map that fixes `p₀` sends `M \ {p₀}` into itself. -/
-theorem apply_mem_puncturedOpens {Φ : M → M} (hΦ : Function.Injective Φ) (hp₀ : Φ p₀ = p₀)
-    (x : puncturedOpens c) : Φ x ∈ puncturedOpens c :=
-  (mem_puncturedOpens c).2 fun h ↦ (mem_puncturedOpens c).1 x.property (hΦ (h.trans hp₀.symm))
-
-/-- A point of the blowup off the exceptional divisor is the image under `inl` of its
-blowdown. -/
-theorem inl_blowdown {z : Blowup c} (hz : blowdown c z ≠ p₀) :
-    inl (gluingHomeomorph c) ⟨blowdown c z, (mem_puncturedOpens c).2 hz⟩ = z := by
-  have hz' : z ∈ range (inl (gluingHomeomorph c)) := by
-    rw [range_inl, mem_compl_iff, ← blowdown_eq_center_iff]
-    exact hz
-  obtain ⟨x, rfl⟩ := hz'
-  simp only [blowdown_inl]
-
 /-- The map underlying the lift of an injective map `Φ` fixing `p₀`: the identity over `p₀`, and
 `Φ` through the blowdown elsewhere. -/
 private noncomputable def liftFun (Φ : M → M) (hΦ : Function.Injective Φ) (hp₀ : Φ p₀ = p₀)
@@ -118,7 +103,6 @@ private theorem liftFun_liftFun {Ψ : M → M} (hΨ : Function.Injective Ψ) (hq
     conv_rhs => rw [← inl_blowdown c hz]
     simp only [h]
 
-open scoped TauCeti.ComplexManifold in
 private theorem contMDiff_liftFun [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M]
     [Fact (c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M)]
     (hΦs : ContMDiff 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ Φ)
