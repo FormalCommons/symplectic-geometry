@@ -258,8 +258,7 @@ theorem range_specialOrthogonalToDiffSphere_le {n : ℕ}
   rintro _ ⟨A, rfl⟩
   rw [Diffeomorph.mem_orientationPreservingSubgroup_iff]
   intro u
-  rw [specialOrthogonalToDiffSphere_apply, orthogonalToDiffSphere_apply,
-    LinearIsometryEquiv.unitSphereDiffHom_apply, LinearIsometryEquiv.coe_unitSphereDiffeomorph]
+  rw [specialOrthogonalToDiffSphere_apply, coe_orthogonalToDiffSphere]
   refine o.isOrientationPreservingAt_unitSphereEquiv ?_ u
   have he : ∀ e : EuclideanSpace ℝ (Fin (n + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1)),
       (e.toLinearEquiv : _ →ₗ[ℝ] _) = e.toLinearIsometry.toLinearMap :=
