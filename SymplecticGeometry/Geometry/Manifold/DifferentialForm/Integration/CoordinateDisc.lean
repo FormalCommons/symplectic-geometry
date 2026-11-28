@@ -215,10 +215,8 @@ theorem integralTopForm_eq_sum_of_mpullback_ofChart_eq {ι : Type*} [Fintype ι]
     simp only [g, RoughForm.indicator_def]
     exact tsupport_indicator_subset_of_eqOn (hKc i).isClosed fun x hx ↦ hf0' i x hx.1 hx.2
   have hgs (i : ι) : IsSmoothForm (𝓡 2) 0 (g i) :=
-    hf.indicator (φ i).isOpenEmbedding.isOpen_range fun x hx ↦ by
-      filter_upwards [(hKc i).isClosed.isOpen_compl.mem_nhds fun h ↦ hx (hKr i h)] with y hy
-      exact image_eq_zero_of_notMem_tsupport (α := EuclideanSpace ℝ (Fin 2) [⋀^Fin 2]→L[ℝ] ℝ)
-        fun h ↦ hy (htsupp i h)
+    hf.indicator (φ i).isOpenEmbedding.isOpen_range fun x hx ↦
+      notMem_tsupport_iff_eventuallyEq.1 fun h ↦ hx (hKr i (htsupp i h))
   have hsum : f = ∑ i, g i := by
     funext x
     rw [Finset.sum_apply]
