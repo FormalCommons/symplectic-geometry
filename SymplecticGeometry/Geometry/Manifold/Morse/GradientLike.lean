@@ -1250,7 +1250,7 @@ private theorem exists_isOpen_forall_isGradientLikeAt_add_of_notMem_criticalPoin
     nlinarith [min_le_left (c ^ 2 / 4) 1, min_le_right (c ^ 2 / 4) 1]
   rw [← g'.norm_sq] at hH ⊢
   rw [norm_mgradient_eq_norm_mvfderiv] at hH hb ⊢
-  exact ContinuousLinearMap.mul_le_apply_add hc hH hη hb
+  exact ContinuousLinearMap.mul_le_apply_add hc.le hH hη hb
 
 /-- **Small perturbations of convex combinations of fields along a compact set.** Let `K` be
 compact and `O` open, let `X` and `X'` be gradient-like for `f` near each point of `K`, and let

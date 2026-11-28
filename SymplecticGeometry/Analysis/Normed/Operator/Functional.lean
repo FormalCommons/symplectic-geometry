@@ -248,13 +248,13 @@ theorem mul_le_one_sub_smul_add_smul_add_apply {a b e : E →L[ℝ] ℝ} {s η :
   simpa [add_comm] using h
 
 /-- **The gradient-like inequality for a perturbed vector.** Let `a` be a covector and `v` a
-vector with `c (‖v‖² + ‖a‖²) ≤ a v`, where `c > 0`, and let `e` be an error with
+vector with `c (‖v‖² + ‖a‖²) ≤ a v`, where `c ≥ 0`, and let `e` be an error with
 `‖e‖ ≤ η ‖a‖`, where `2 (η + η²) ≤ c²`. Then `c / 2 * (‖v + e‖² + ‖a‖²) ≤ a (v + e)`. -/
-theorem mul_le_apply_add {a : E →L[ℝ] ℝ} {e : E} {η : ℝ} (hc : 0 < c)
+theorem mul_le_apply_add {a : E →L[ℝ] ℝ} {e : E} {η : ℝ} (hc : 0 ≤ c)
     (hv : c * (‖v‖ ^ 2 + ‖a‖ ^ 2) ≤ a v) (hη : 2 * (η + η ^ 2) ≤ c ^ 2)
     (he : ‖e‖ ≤ η * ‖a‖) :
     c / 2 * (‖v + e‖ ^ 2 + ‖a‖ ^ 2) ≤ a (v + e) := by
-  refine SymplecticGeometry.mul_le_apply_add_of_le hc.le hv
+  refine SymplecticGeometry.mul_le_apply_add_of_le hc hv
     (by simpa [mul_comm] using (abs_le.1 (a.le_opNorm e)).1) ?_
   -- The error estimate: trivial if `a = 0`; otherwise `c ≤ 1 / 2`, so `‖e‖ ≤ c / 4 * ‖a‖`.
   rcases (norm_nonneg a).eq_or_lt with h0 | h0
@@ -275,17 +275,17 @@ theorem mul_le_apply_add {a : E →L[ℝ] ℝ} {e : E} {η : ℝ} (hc : 0 < c)
 
 /-- **The gradient-like inequality for a perturbed convex combination of vectors.** Let `a` be a
 covector and `v w : E` vectors with `c (‖v‖² + ‖a‖²) ≤ a v` and `c (‖w‖² + ‖a‖²) ≤ a w`, where
-`c > 0`; let `s ∈ [0, 1]`, and let `e` be an error with `‖e‖ ≤ η ‖a‖`, where
+`c ≥ 0`; let `s ∈ [0, 1]`, and let `e` be an error with `‖e‖ ≤ η ‖a‖`, where
 `2 (η + η²) ≤ c²`. Then `u = (1 - s) • v + s • w + e` satisfies
 `c / 2 * (‖u‖² + ‖a‖²) ≤ a u`. This is `mul_le_one_sub_smul_add_smul_add_apply` with the roles
 of vectors and covectors exchanged. -/
 theorem mul_le_apply_one_sub_smul_add_smul_add {a : E →L[ℝ] ℝ} {w e : E} {s η : ℝ}
-    (hc : 0 < c) (hs : s ∈ Set.Icc (0 : ℝ) 1) (hv : c * (‖v‖ ^ 2 + ‖a‖ ^ 2) ≤ a v)
+    (hc : 0 ≤ c) (hs : s ∈ Set.Icc (0 : ℝ) 1) (hv : c * (‖v‖ ^ 2 + ‖a‖ ^ 2) ≤ a v)
     (hw : c * (‖w‖ ^ 2 + ‖a‖ ^ 2) ≤ a w) (hη : 2 * (η + η ^ 2) ≤ c ^ 2)
     (he : ‖e‖ ≤ η * ‖a‖) :
     c / 2 * (‖(1 - s) • v + s • w + e‖ ^ 2 + ‖a‖ ^ 2) ≤ a ((1 - s) • v + s • w + e) :=
   mul_le_apply_add hc
-    (SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_of_le hc.le hs hv hw) hη he
+    (SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_of_le hc hs hv hw) hη he
 
 end ContinuousLinearMap
 

@@ -191,7 +191,7 @@ theorem exists_contDiff_tsupport_subset_ball_mul_le_fderiv_apply_add_smul {f H :
     rw [fderiv_mul hβz hHz, map_add, map_smul, map_smul, ← h₃ z hz₀]
     module
   rw [hY]
-  refine ContinuousLinearMap.mul_le_apply_one_sub_smul_add_smul_add hc
+  refine ContinuousLinearMap.mul_le_apply_one_sub_smul_add_smul_add hc.le
     (unitInterval.mul_mem ht (hβI z)) (h₁ z hz₀) (h₂ z hz₀) hm ?_
   -- The error term `t H J(Dβ)`.
   have hA : 0 ≤ A * ‖z‖ * ‖fderiv ℝ f z‖ := (abs_nonneg _).trans (h₅ z hz₀)
