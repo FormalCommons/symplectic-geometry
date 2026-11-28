@@ -480,6 +480,16 @@ theorem parallelTransportIn_def (e e' : Trivialization Z f) (γ : ℝ → B) (s 
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space P] [FiniteDimensional ℝ F]
   [IsManifold J ∞ B] [J.Boundaryless] [T2Space B] in
+/-- Transport read in trivializations depends only on the curve on `[[s, t]]`. -/
+theorem parallelTransportIn_congr {e e' : Trivialization Z f} {γ₁ γ₂ : ℝ → B} {s t : ℝ}
+    (h : EqOn γ₁ γ₂ (uIcc s t)) :
+    hD.parallelTransportIn e e' γ₁ s t = hD.parallelTransportIn e e' γ₂ s t := by
+  funext v
+  rw [parallelTransportIn_def, parallelTransportIn_def, hD.parallelTransport_congr h,
+    h left_mem_uIcc]
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space P] [FiniteDimensional ℝ F]
+  [IsManifold J ∞ B] [J.Boundaryless] [T2Space B] in
 /-- Transport from a time to itself, read twice in the same trivialization, is the identity. -/
 @[simp]
 theorem parallelTransportIn_self {e : Trivialization Z f} {γ : ℝ → B} {s : ℝ}
