@@ -6,11 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
-public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Circle
+public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
+public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Linear
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 /-!
 # The area form and the moment map of the model fibre of weight `k`
@@ -23,18 +22,23 @@ form that Weinstein's construction `SymplecticGeometry.associatedForm`
 
 * The area form `σ = dx ∧ dy` is the constant two-form `(u, v) ↦ Im (conj u * v)`, Tau Ceti's
   `TauCeti.imInnerSymplecticForm` as a constant form (`TauCeti.SymplecticForm.constSmooth`). It is
-  symplectic, and invariant under the action, since `g ^ k` has modulus one.
+  symplectic, and the circle acts on it by linear symplectomorphisms, since `g ^ k` has modulus
+  one, so it is invariant (Tau Ceti's `TauCeti.SymplecticForm.mpullback_smul_constSmooth`).
 * The flow of the period-one generator `ξ₁ = circlePeriodOneGenerator` is
   `(t, z) ↦ exp (2πi k t) z`, so its fundamental vector field is `z ↦ 2πi k z`. This is read off
   from Tau Ceti's `TauCeti.isMIntegralCurve_mulInvariantExp_smul_smul` at time zero.
 * The moment map is `μ z = π k ‖z‖² · ξ₁*`, where `ξ₁*` is the coordinate along `ξ₁`
   (`SymplecticGeometry.circlePeriodOneCoord`). In the sign convention of `associatedForm`, `-μ` is
-  a moment map in Tau Ceti's sense: `σ (X_ξ, ·) = -d ⟨μ, ξ⟩`. It is then coadjoint-equivariant by
-  `TauCeti.SmoothTwoForm.IsMomentMap.isEquivariantMomentMap_circle`, since `Circle` is abelian.
+  a moment map in Tau Ceti's sense: `σ (X_ξ, ·) = -d ⟨μ, ξ⟩`. Indeed `-μ` is Tau Ceti's quadratic
+  moment map `v ↦ (ξ ↦ ½ σ (ξ_V v, v))` of a linear symplectic action
+  (`TauCeti.SymplecticForm.linearActionMomentMap`), as the value `2πi k z` of `X_{ξ₁}` shows, so
+  the moment map condition and the coadjoint equivariance come from Tau Ceti's
+  `TauCeti.SymplecticForm.isMomentMap_linearActionMomentMap` and
+  `TauCeti.SymplecticForm.isEquivariantMomentMap_linearActionMomentMap`.
 
 With this sign, Weinstein's form `σ + d ⟨μ, A⟩` is `σ + d ((k r² / 2) α)` for a connection form `A`
 whose coordinate along `circleLieGenerator` is `α` (the coordinate along `ξ₁ = 2π • ξ₀` is
-`α / (2π)`), as in McDuff and Salamon's form (6.3.1).
+`α / (2π)`), where `r = ‖z‖`.
 
 ## Main definitions
 
@@ -46,18 +50,21 @@ whose coordinate along `circleLieGenerator` is `α` (the coordinate along `ξ₁
 * `SymplecticGeometry.PowerModel.areaForm_apply`: `σ_z(u, v) = Im (conj u * v)`.
 * `SymplecticGeometry.PowerModel.isSymplectic_areaForm`: the area form is closed and
   nondegenerate.
-* `SymplecticGeometry.PowerModel.mpullback_smul_areaForm`: the area form is invariant under the
-  action of weight `k`.
+* `SymplecticGeometry.PowerModel.imInnerSymplecticForm_smul_smul`,
+  `SymplecticGeometry.PowerModel.mpullback_smul_areaForm`: the circle acts by linear
+  symplectomorphisms, and the area form is invariant under the action of weight `k`.
 * `SymplecticGeometry.PowerModel.fundamentalVectorField_circlePeriodOneGenerator`: the fundamental
   vector field of `ξ₁` at `z` is `2πi k z`.
+* `SymplecticGeometry.PowerModel.linearActionMomentMap_eq_neg_momentMap`: `-μ` is Tau Ceti's
+  quadratic moment map of the action.
 * `SymplecticGeometry.PowerModel.isMomentMap_neg_momentMap`,
   `SymplecticGeometry.PowerModel.isEquivariantMomentMap_neg_momentMap`: `-μ` is a moment map of
   the action for the area form, and is coadjoint-equivariant.
 
 ## References
 
-* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §5.1
-  (the moment map `π ‖z‖²` of the circle action on `ℂ`) and §6.3 (the form (6.3.1)).
+* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], Chapter 5
+  (Hamiltonian circle actions and their moment maps) and §6.3 (Weinstein's construction).
 -/
 
 public section
@@ -98,31 +105,24 @@ variable (k) in
 theorem isSymplectic_areaForm : (areaForm k).IsSymplectic :=
   SymplecticForm.isSymplectic_constSmooth _
 
+/-- The circle acts on the model fibre of weight `k` by linear symplectomorphisms of the form
+`Im ⟪u, v⟫`, since `g ^ k` has modulus one. -/
+theorem imInnerSymplecticForm_smul_smul (g : Circle) (u v : PowerModel k) :
+    imInnerSymplecticForm (PowerModel k) (g • u) (g • v) =
+      imInnerSymplecticForm (PowerModel k) u v := by
+  have hg : starRingEnd ℂ ((g : ℂ) ^ k) * (g : ℂ) ^ k = 1 := by
+    rw [Complex.conj_mul', norm_zpow, Circle.norm_coe, one_zpow, Complex.ofReal_one, one_pow]
+  rw [imInnerSymplecticForm_apply, imInnerSymplecticForm_apply, smul_def, smul_def,
+    inner_smul_left, inner_smul_right, ← mul_assoc, hg, one_mul]
+
 variable (k) in
 /-- **The area form is invariant under the action of weight `k`**: its pull-back along
 `v ↦ g • v` is itself, for every `g` in the circle. -/
 theorem mpullback_smul_areaForm (g : Circle) :
     SmoothForm.mpullback (fun v : PowerModel k ↦ g • v)
-      (ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) g) (areaForm k) = areaForm k := by
-  -- The action of `g` is the linear map of multiplication by `g ^ k`, which has modulus one and so
-  -- preserves `Im ⟪u, v⟫`.
-  have he : SymplecticForm.IsSymplectomorphism (imInnerSymplecticForm (PowerModel k))
-      (imInnerSymplecticForm (PowerModel k))
-      (ContinuousLinearEquiv.smulLeft (R₁ := ℝ) g).toLinearEquiv :=
-    SymplecticForm.isSymplectomorphism_iff.2 fun u v ↦ by
-      have hg : starRingEnd ℂ ((g : ℂ) ^ k) * (g : ℂ) ^ k = 1 := by
-        rw [Complex.conj_mul', norm_zpow, Circle.norm_coe, one_zpow, Complex.ofReal_one,
-          one_pow]
-      rw [ContinuousLinearEquiv.coe_toLinearEquiv, ContinuousLinearEquiv.smulLeft_apply_apply,
-        ContinuousLinearEquiv.smulLeft_apply_apply, imInnerSymplecticForm_apply,
-        imInnerSymplecticForm_apply, smul_def, smul_def, inner_smul_left, inner_smul_right,
-        ← mul_assoc, hg, one_mul]
-  have hfun : (fun v : PowerModel k ↦ g • v) =
-      ⇑(ContinuousLinearEquiv.smulLeft (R₁ := ℝ) g).toDiffeomorph := funext fun v ↦ by
-    rw [ContinuousLinearEquiv.coe_toDiffeomorph, ContinuousLinearEquiv.smulLeft_apply_apply]
-  rw [areaForm_def]
-  convert he.mpullback_constSmooth using 2
-  simp only [hfun]
+      (ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) g) (areaForm k) = areaForm k :=
+  (imInnerSymplecticForm (PowerModel k)).mpullback_smul_constSmooth (𝓡 1)
+    (imInnerSymplecticForm_smul_smul g)
 
 /-! ### The fundamental vector field -/
 
@@ -199,53 +199,46 @@ theorem momentMap_zero : momentMap k 0 = 0 := by
   rw [momentMap_def, norm_zero, zero_pow two_ne_zero, mul_zero, zero_smul]
 
 variable (k) in
+/-- The moment map of weight `k` is the negative of Tau Ceti's quadratic moment map
+`v ↦ (ξ ↦ ½ Im ⟪ξ_V v, v⟫)` of the linear action of the circle on `PowerModel k`
+(`TauCeti.SymplecticForm.linearActionMomentMap`). -/
+theorem linearActionMomentMap_eq_neg_momentMap (z : PowerModel k) :
+    SymplecticForm.linearActionMomentMap (𝓡 1) Circle (imInnerSymplecticForm (PowerModel k)) z =
+      -momentMap k z := by
+  refine LinearMap.ext_of_finrank_eq_one finrank_groupLieAlgebra_circle
+    circlePeriodOneGenerator_ne_zero ?_
+  rw [SymplecticForm.linearActionMomentMap_apply, LinearMap.neg_apply,
+    momentMap_apply_circlePeriodOneGenerator, fundamentalLinearMap_apply_eq_fundamentalVectorField,
+    fundamentalVectorField_circlePeriodOneGenerator, imInnerSymplecticForm_apply,
+    inner_smul_left, inner_self_eq_norm_sq_to_K]
+  simp only [map_mul, Complex.conj_ofReal, map_intCast, Complex.conj_I, Complex.coe_algebraMap,
+    ← Complex.ofReal_pow, Complex.mul_im, Complex.mul_re, Complex.neg_im, Complex.neg_re,
+    Complex.conj_re, Complex.conj_im, Complex.re_ofNat, Complex.im_ofNat, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.intCast_re, Complex.intCast_im, Complex.I_re, Complex.I_im]
+  ring
+
+variable (k) in
 /-- **The moment map of the action of weight `k`**: `-μ` is a moment map, in Tau Ceti's sense, of
 the action of weight `k` for the area form, that is, `σ (X_ξ, ·) = -d ⟨μ, ξ⟩`. -/
 theorem isMomentMap_neg_momentMap :
     (areaForm k).IsMomentMap
       (InfinitesimalAction.fundamental (𝓡 1) Circle 𝓘(ℝ, PowerModel k) (PowerModel k))
       fun z ↦ -momentMap k z := by
-  have hf (ξ : GroupLieAlgebra (𝓡 1) Circle) :
-      (fun z : PowerModel k ↦ (-momentMap k z) ξ) =
-        fun z ↦ -(π * k * circlePeriodOneCoord ξ) * ‖z‖ ^ 2 := by
-    ext z
-    rw [LinearMap.neg_apply, momentMap_apply]
-    ring
-  refine ⟨fun ξ ↦ ?_, fun ξ ↦ SmoothTwoForm.isHamiltonianVectorField_iff.2 fun x v ↦ ?_⟩
-  · rw [hf]
-    exact (contDiff_const.mul (contDiff_norm_sq ℝ)).contMDiff
-  obtain ⟨c, rfl⟩ := exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle
-    circlePeriodOneGenerator_ne_zero ξ
-  obtain ⟨w, rfl⟩ : ∃ w : PowerModel k, (NormedSpace.fromTangentSpace x).symm w = v :=
-    ⟨_, (NormedSpace.fromTangentSpace x).symm_apply_apply v⟩
-  have hd : HasFDerivAt (fun z : PowerModel k ↦
-      -(π * k * circlePeriodOneCoord (c • circlePeriodOneGenerator)) * ‖z‖ ^ 2)
-      ((-(π * k * circlePeriodOneCoord (c • circlePeriodOneGenerator))) •
-        (2 • innerSL ℝ x)) x :=
-    (hasStrictFDerivAt_norm_sq x).hasFDerivAt.const_mul _
-  rw [TauCeti.mvfderiv_eq_fderiv_apply, hf, hd.fderiv, map_smul,
-    InfinitesimalAction.fundamental_apply, Pi.smul_apply, areaForm_apply, map_smul,
-    fundamentalVectorField_circlePeriodOneGenerator, ← algebraMap_smul ℂ c, toComplex.map_smul,
-    toComplex.map_smul, circlePeriodOneCoord.map_smul,
-    circlePeriodOneCoord_circlePeriodOneGenerator, ContinuousLinearEquiv.apply_symm_apply,
-    NormedSpace.fromTangentSpace_symm_apply]
-  simp only [FunLike.coe_smul, Pi.smul_apply, innerSL_apply_apply, smul_eq_mul]
-  rw [nsmul_eq_mul, Nat.cast_ofNat, real_inner_eq_re_inner]
-  simp only [Complex.coe_algebraMap, ← toComplex.inner_map_map, RCLike.inner_apply', map_mul,
-    Complex.conj_ofReal, Complex.conj_I]
-  simp only [Complex.mul_im, Complex.mul_re, Complex.neg_re, Complex.neg_im, Complex.ofReal_re,
-    Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.conj_re, Complex.conj_im,
-    Complex.re_ofNat, Complex.im_ofNat,
-    Complex.intCast_re, Complex.intCast_im]
-  ring
+  rw [areaForm_def, ← funext (linearActionMomentMap_eq_neg_momentMap k)]
+  exact
+    (imInnerSymplecticForm (PowerModel k)).isMomentMap_linearActionMomentMap (I := 𝓡 1)
+      imInnerSymplecticForm_smul_smul
 
 variable (k) in
 /-- **The moment map of the action of weight `k` is equivariant**: `-μ` is a coadjoint-equivariant
 moment map of the action of weight `k` for the area form. This is the hypothesis on the moment
 map of `SymplecticGeometry.associatedForm`. -/
 theorem isEquivariantMomentMap_neg_momentMap :
-    (areaForm k).IsEquivariantMomentMap fun z ↦ -momentMap k z :=
-  (isMomentMap_neg_momentMap k).isEquivariantMomentMap_circle
+    (areaForm k).IsEquivariantMomentMap fun z ↦ -momentMap k z := by
+  rw [areaForm_def, ← funext (linearActionMomentMap_eq_neg_momentMap k)]
+  exact
+    (imInnerSymplecticForm (PowerModel k)).isEquivariantMomentMap_linearActionMomentMap
+      (I := 𝓡 1) imInnerSymplecticForm_smul_smul
 
 end PowerModel
 
