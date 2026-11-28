@@ -370,7 +370,7 @@ which this file imports. `Gray.lean` uses them. The velocity of a reparametrized
 `mpullback_prodMk_timeDeriv_lineMapFamily` (the slice at time `t` of the
 time derivative of `SmoothForm.lineMapFamily α₀ α₁ hc` is
 `deriv c t • (α₁ - α₀)`), is Tau Ceti's, in the same file; *Moser isotopy* uses it in
-`Moser/Relative.lean` and `Moser/Isotopy.lean`.
+`Moser/Isotopy.lean`.
 After them come the contraction
 `SmoothForm.timeInterior σ` $=\iota_{\partial_t}\sigma$ with the time field
 $\partial_t=(1,0)$ on $\mathbb R\times M$, whose smoothness
