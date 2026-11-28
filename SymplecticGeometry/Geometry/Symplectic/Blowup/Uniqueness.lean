@@ -6,12 +6,17 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Class
+import SymplecticGeometry.Geometry.Symplectic.Blowup.BallNormalization
+import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Primitive
+import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Comp
+import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Isotopy
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
+import SymplecticGeometry.Geometry.Symplectic.Moser.Stability
 import TauCeti.Geometry.Manifold.SmoothSingular.DeRham.Equiv
 
 /-!
-# Uniqueness of the symplectic blowup: paths between forms and equal classes
+# Uniqueness of the symplectic blowup: paths, classes and isotopies of blowup forms
 
 Fix a normalization `hN : IsNormalizedAt σ J p₀ δ ψ₀` and two normalized ball embeddings
 `hψ₁ : IsNormalizedBallEmbedding hN ψ₁ r₁ l₁ ε₁` and
@@ -19,7 +24,10 @@ Fix a normalization `hN : IsNormalizedAt σ J p₀ δ ψ₀` and two normalized 
 This file shows that their forms `ω̃_{ψ₁,l₁,ε₁}` and `ω̃_{ψ₂,l₂,ε₂}` on `Blowup hN.blowupChart`
 are joined by a smooth family of symplectic forms, and that their de Rham classes have the same
 image in real singular cohomology when the weights agree, and only then when `1 ≤ n` or when
-`n = 0` and `M` is compact (McDuff–Salamon, Theorem 7.1.23).
+`n = 0` and `M` is compact (McDuff–Salamon, Theorem 7.1.23). For equal weights, when the
+restrictions of `ψ₁` and `ψ₂` to the ball of that radius are joined by a smooth family of
+symplectic ball embeddings centred at `p₀`, the two forms differ by a compactly supported
+diffeotopy of the blowup.
 
 ## Main results
 
@@ -31,6 +39,9 @@ image in real singular cohomology when the weights agree, and only then when `1 
   `1 ≤ n`, the two images agree if and only if `l₁ = l₂`.
 * `IsNormalizedBallEmbedding.deRhamHom_normalizedBlowupForm_eq_iff_of_compactSpace`: for `n = 0`
   and compact `M`, the two images agree if and only if `l₁ = l₂`.
+* `SymplecticGeometry.IsNormalizedBallEmbedding.exists_diffeotopy_of_based_family`: a family of
+  ball embeddings with a fixed centre between equal-weight restrictions of `ψ₁` and `ψ₂` gives a
+  compactly supported diffeotopy whose final map pulls the form of `ψ₂` back to that of `ψ₁`.
 
 ## Implementation notes
 
@@ -57,10 +68,27 @@ forms have the same total Liouville measure
 (`SymplecticGeometry.IsNormalizedBallEmbedding.liouvilleMeasure_normalizedBlowupForm_add`),
 finite on compact `M`, and the volume `π lᵢ²` of the disc determines `lᵢ > 0`.
 
+For the isotopy along a based family `e` of radius `l`, the family is first enlarged: the
+Hamiltonian extension `SymplecticGeometry.IsSymplecticBallFamily.exists_hasHamiltonian_extension`
+gives a diffeotopy `Φ` with `Φ_t ∘ ψ₁ = e_t` on `B(l)` and `Φ_1 ∘ ψ₁ = ψ₂` on some `B(ρ)`,
+`l < ρ`, so `f (t, z) = Φ (t, ψ₁ z)` is a based family of a radius larger than `l`. Its ends
+agree near `0`, so `SymplecticGeometry.exists_family_comp_eqOn` reparametrizes it by
+symplectomorphisms `χ_t` of `B(ρ)` (`SymplecticGeometry.IsSymplecticBallFamily.comp_of_mapsTo`)
+into a family `g` that equals `ψ₁`, hence `ψ₀`, near `0`. For a small width `ε'`, every slice of
+`g` is a normalized ball embedding of weight `l` and width `ε'`; the differences of their forms
+have smooth compactly supported primitives
+(`IsNormalizedBallEmbedding.exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub`), so
+Moser's theorem along a family
+(`TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily`)
+relates the forms of its ends, which are those of `ψ₁` and `ψ₂` at width `ε'`
+(`IsNormalizedBallEmbedding.normalizedBlowupForm_eq_of_eqOn`). Composing with the diffeotopies of
+`IsNormalizedBallEmbedding.exists_diffeotopy_normalizedBlowupForm_of_width_le`, which change the
+widths back to `ε₁` and `ε₂`, gives the result.
+
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.1,
-  Theorem 7.1.23.
+  Theorem 7.1.23, and its proof.
 -/
 
 public section
@@ -222,6 +250,131 @@ theorem deRhamHom_normalizedBlowupForm_eq_iff_of_compactSpace [SecondCountableTo
     ENNReal.ofReal_eq_ofReal_iff (pow_nonneg hψ₁.weight_pos.le _)
       (pow_nonneg hψ₂.weight_pos.le _)] at hV
   exact (pow_left_inj₀ hψ₁.weight_pos.le hψ₂.weight_pos.le (by simp)).1 hV
+
+/-- Steps 1 and 2 of `exists_diffeotopy_of_based_family`. For `ψ₁`, `ψ₂` and a based family `e`
+of radius `l` between them, as there, there are a radius `ρ > l` and a smooth family `g` of
+symplectic embeddings of `B(ρ)` with `g (0, ·) = ψ₁`, `g (1, ·) = ψ₂` on `B(ρ)`, and
+`g (t, ·) = ψ₁` on a ball `B(ρ₀)`, `0 < ρ₀`, for every `t`. -/
+private theorem exists_family_eqOn_of_based_family [SigmaCompactSpace M] {l : ℝ}
+    (hψ₁ : IsNormalizedBallEmbedding hN ψ₁ r₁ l ε₁) (hψ₂ : IsNormalizedBallEmbedding hN ψ₂ r₂ l ε₂)
+    (hσ : σ.IsSymplectic) {e : unitInterval × StdSpace (Fin (n + 1)) → M}
+    (he : IsSymplecticBallFamily σ l e) (he₀ : ∀ z ∈ closedBall 0 l, e (0, z) = ψ₁ z)
+    (he₁ : ∀ z ∈ closedBall 0 l, e (1, z) = ψ₂ z) (hep : ∀ t, e (t, 0) = p₀) :
+    ∃ ρ, l < ρ ∧ ∃ g : unitInterval × StdSpace (Fin (n + 1)) → M, IsSymplecticBallFamily σ ρ g ∧
+      (∀ z, g (0, z) = ψ₁ z) ∧ (∀ z ∈ closedBall 0 ρ, g (1, z) = ψ₂ z) ∧
+      ∃ ρ₀, 0 < ρ₀ ∧ ∀ t, ∀ z ∈ closedBall 0 ρ₀, g (t, z) = ψ₁ z := by
+  have hdim : finrank ℝ (Fin (n + 1) → ℂ) = 2 * (n + 1) := by
+    simp [Module.finrank_pi_fintype, mul_comm]
+  have hl := hψ₁.weight_pos
+  have hlR : l < min r₁ r₂ := lt_min (by linarith [hψ₁.weight_add_width_lt, hψ₁.width_pos])
+    (by linarith [hψ₂.weight_add_width_lt, hψ₂.width_pos])
+  have hj₁ := hψ₁.isSymplecticBallEmbedding.mono (min_le_left r₁ r₂)
+  -- Step 1: a Hamiltonian diffeotopy `Φ` extends `e`, and takes `ψ₁` to `ψ₂` on a ball `B(ρ)`
+  -- with `l < ρ`. So `f (t, z) = Φ (t, ψ₁ z)` is a family from `ψ₁` to `ψ₂` on `B(ρ)`.
+  obtain ⟨ρ, hlρ, hρR, Φ, F, K, -, hΦ, -, -, -, hΦe, hΦ₁⟩ :=
+    he.exists_hasHamiltonian_extension hσ hdim hl.le hlR hj₁
+      (hψ₂.isSymplecticBallEmbedding.mono (min_le_right r₁ r₂)) he₀ he₁
+  set f : unitInterval × StdSpace (Fin (n + 1)) → M := fun p ↦ Φ (p.1, ψ₁ p.2)
+  have hf : IsSymplecticBallFamily σ (min r₁ r₂) f := by
+    obtain ⟨U, hU, hrU, hψU⟩ := hj₁.exists_contMDiffOn
+    exact (isSymplecticBallFamily_def _ _ _).2
+      ⟨⟨U, hU, hrU, Φ.contMDiff.comp_contMDiffOn
+        (contMDiffOn_fst.prodMk (hψU.comp contMDiffOn_snd fun p hp ↦ hp.2))⟩,
+        fun t ↦ hj₁.diffeotopy_comp
+          ((Diffeotopy.isCompactlySupportedHamiltonian_iff.1 hΦ).1 t)⟩
+  have hf0 (z : StdSpace (Fin (n + 1))) : f (0, z) = ψ₁ z := Φ.apply_zero _
+  have hf1 (z : StdSpace (Fin (n + 1))) (hz : z ∈ closedBall 0 ρ) : f (1, z) = ψ₂ z :=
+    (Φ.final_apply _).symm.trans (hΦ₁ z hz)
+  -- Step 2: normalize `f`. Its ends agree near `0`, where `ψ₁ = ψ₀ = ψ₂`.
+  have ha : 0 < min ρ (min ε₁ ε₂) := lt_min (hl.trans hlρ) (lt_min hψ₁.width_pos hψ₂.width_pos)
+  have hfend : (fun z ↦ f (1, z)) =ᶠ[𝓝 0] fun z ↦ f (0, z) := by
+    filter_upwards [closedBall_mem_nhds (0 : StdSpace (Fin (n + 1))) ha] with z hz
+    rw [mem_closedBall_zero_iff] at hz
+    have h₁ : ‖z‖ ≤ ε₁ := hz.trans ((min_le_right _ _).trans (min_le_left _ _))
+    have h₂ : ‖z‖ ≤ ε₂ := hz.trans ((min_le_right _ _).trans (min_le_right _ _))
+    rw [hf0, hf1 z (mem_closedBall_zero_iff.2 (hz.trans (min_le_left _ _))),
+      hψ₂.eqOn (mem_closedBall_zero_iff.2 h₂), hψ₁.eqOn (mem_closedBall_zero_iff.2 h₁)]
+  obtain ⟨χ, hχ, hχe, hχimg, hχ0, hχ1, ρ₀, hρ₀, hχρ₀⟩ := exists_family_comp_eqOn hdim
+    (hl.trans hlρ) (hf.mono hρR.le) (fun t ↦ (hΦe t 0 (mem_closedBall_self hl.le)).trans (hep t))
+    hfend
+  set g : unitInterval × StdSpace (Fin (n + 1)) → M := fun p ↦ f (p.1, χ p) with hg_def
+  have hg : IsSymplecticBallFamily σ ρ g := hf.comp_of_mapsTo hρR.le hχ hχe fun t z hz ↦
+    hχimg t ▸ mem_image_of_mem _ hz
+  refine ⟨ρ, hlρ, g, hg, fun z ↦ ?_, fun z hz ↦ ?_, ρ₀, hρ₀,
+    fun t z hz ↦ (hχρ₀ t hz).trans (hf0 z)⟩
+  · simp only [hg_def, hχ0, hf0]
+  · simp only [hg_def, hχ1, hf1 z hz]
+
+/-- **Based families of ball embeddings give isotopic blowup forms.** Let `M` be Hausdorff and
+σ-compact, `σ` symplectic, and `ψ₁`, `ψ₂` normalized ball embeddings, for the same normalization
+at `p₀`, with the same weight `l` and widths `ε₁`, `ε₂`. Suppose `IsSymplecticBallFamily σ l e`,
+with `e (0, ·) = ψ₁` and `e (1, ·) = ψ₂` on `B(l)`, and `e (t, 0) = p₀` for every `t`. Then
+there is a diffeotopy `Φ` of the blowup that fixes, at all times, every point off a compact set,
+and whose final map pulls `ω̃_{ψ₂,l,ε₂}` back to `ω̃_{ψ₁,l,ε₁}`. -/
+theorem exists_diffeotopy_of_based_family [SigmaCompactSpace M] {l : ℝ}
+    (hψ₁ : IsNormalizedBallEmbedding hN ψ₁ r₁ l ε₁) (hψ₂ : IsNormalizedBallEmbedding hN ψ₂ r₂ l ε₂)
+    (hσ : σ.IsSymplectic) {e : unitInterval × StdSpace (Fin (n + 1)) → M}
+    (he : IsSymplecticBallFamily σ l e) (he₀ : ∀ z ∈ closedBall 0 l, e (0, z) = ψ₁ z)
+    (he₁ : ∀ z ∈ closedBall 0 l, e (1, z) = ψ₂ z) (hep : ∀ t, e (t, 0) = p₀) :
+    ∃ Φ : Diffeotopy 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ (Blowup hN.blowupChart),
+      (∃ K : Set (Blowup hN.blowupChart), IsCompact K ∧ ∀ t, ∀ x ∉ K, Φ (t, x) = x) ∧
+      SmoothForm.mpullback Φ.final Φ.final.contMDiff hψ₂.normalizedBlowupForm =
+        hψ₁.normalizedBlowupForm := by
+  have hl := hψ₁.weight_pos
+  -- Steps 1 and 2: a based family `g` of a radius `ρ > l` between `ψ₁` and `ψ₂`, which is `ψ₁`
+  -- near `0`.
+  obtain ⟨ρ, hlρ, g, hg, hg0, hg1, ρ₀, hρ₀, hgρ₀⟩ :=
+    exists_family_eqOn_of_based_family hψ₁ hψ₂ hσ he he₀ he₁ hep
+  -- Each slice of `g` is a normalized ball embedding of weight `l` and a small width `ε'`. The
+  -- width is written as the constant family `fun _ ↦ ε'` at `t`, the form that
+  -- `exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub` takes.
+  set ε' := min (min ρ₀ ε₁) (min ε₂ (ρ - l)) / 2 with hε'_def
+  have hε' : 0 < ε' := half_pos (lt_min (lt_min hρ₀ hψ₁.width_pos)
+    (lt_min hψ₂.width_pos (sub_pos.2 hlρ)))
+  have hε'ρ₀ : ε' ≤ ρ₀ := by
+    linarith [hε'_def, min_le_left (min ρ₀ ε₁) (min ε₂ (ρ - l)), min_le_left ρ₀ ε₁]
+  have hε'₁ : ε' ≤ ε₁ := by
+    linarith [hε'_def, min_le_left (min ρ₀ ε₁) (min ε₂ (ρ - l)), min_le_right ρ₀ ε₁]
+  have hε'₂ : ε' ≤ ε₂ := by
+    linarith [hε'_def, min_le_right (min ρ₀ ε₁) (min ε₂ (ρ - l)), min_le_left ε₂ (ρ - l)]
+  have hε'ρ : l + ε' < ρ := by
+    linarith [hε'_def, min_le_right (min ρ₀ ε₁) (min ε₂ (ρ - l)), min_le_right ε₂ (ρ - l)]
+  have hgN (t : unitInterval) : IsNormalizedBallEmbedding hN (fun z ↦ g (t, z)) ρ l
+      ((fun _ ↦ ε') t) :=
+    isNormalizedBallEmbedding_def.2 ⟨hg.isSymplecticBallEmbedding t, hl, hε',
+      hε'₁.trans_lt hψ₁.width_lt_one, hε'ρ, hε'₁.trans_lt hψ₁.width_lt, fun z hz ↦
+        (hgρ₀ t z (closedBall_subset_closedBall hε'ρ₀ hz)).trans
+          (hψ₁.eqOn (closedBall_subset_closedBall hε'₁ hz))⟩
+  -- Step 3: Moser's argument along the forms of the slices of `g`.
+  obtain ⟨β, hβ, hdβ, Kβ, hKβ, hβK⟩ :=
+    exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub hgN hg contMDiff_const
+  obtain ⟨Ψ, hΨK, hΨ⟩ := SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily
+    (fun t ↦ (hgN t).isSymplectic_normalizedBlowupForm
+      (isBlowupProfile_blowupProfile hl (hgN t).width_pos) hσ) hβ hdβ hKβ hβK
+  -- The ends of `g` are `ψ₁` and `ψ₂` near `B(l + ε')`, so their forms are those of `ψ₁` and `ψ₂`
+  -- at width `ε'`.
+  have hψ₁' := hψ₁.of_width_le hl hε' hε'₁ (by linarith [hψ₁.weight_add_width_lt])
+  have hψ₂' := hψ₂.of_width_le hl hε' hε'₂ (by linarith [hψ₂.weight_add_width_lt])
+  have hω₀ : (hgN 0).normalizedBlowupForm = hψ₁'.normalizedBlowupForm :=
+    (hgN 0).normalizedBlowupForm_eq_of_eqOn hψ₁' (fun z _ ↦ hg0 z) hε'ρ _
+  have hω₁ : (hgN 1).normalizedBlowupForm = hψ₂'.normalizedBlowupForm :=
+    (hgN 1).normalizedBlowupForm_eq_of_eqOn hψ₂' (fun z hz ↦ hg1 z (ball_subset_closedBall hz))
+      hε'ρ _
+  have hΨ₁ := hΨ 1
+  rw [← Diffeotopy.final_def, hω₀, hω₁] at hΨ₁
+  -- Changing the widths back to `ε₁` and `ε₂`.
+  obtain ⟨Φ₁, ⟨K₁, hK₁, hΦ₁K⟩, hΦ₁ω⟩ :=
+    hψ₁.exists_diffeotopy_normalizedBlowupForm_of_width_le hσ hε' hε'₁
+  obtain ⟨Φ₂, ⟨K₂, hK₂, hΦ₂K⟩, hΦ₂ω⟩ :=
+    hψ₂.exists_diffeotopy_normalizedBlowupForm_of_width_le hσ hε' hε'₂
+  refine ⟨Φ₁.trans (Ψ.trans Φ₂.symm), ⟨K₁ ∪ (Kβ ∪ K₂), hK₁.union (hKβ.union hK₂),
+    fun t x hx ↦ ?_⟩, ?_⟩
+  · simp only [mem_union, not_or] at hx
+    simp only [Diffeotopy.trans_apply, hΦ₁K t x hx.1, hΨK t x hx.2.1,
+      Φ₂.symm_apply_eq_self_iff.2 (hΦ₂K t x hx.2.2)]
+  · rw [Diffeotopy.final_trans, Diffeotopy.final_trans, Diffeotopy.final_symm,
+      SmoothForm.mpullback_trans, SmoothForm.mpullback_trans,
+      SmoothForm.mpullback_symm_eq_of_mpullback_eq hΦ₂ω, hΨ₁, hΦ₁ω]
 
 end IsNormalizedBallEmbedding
 

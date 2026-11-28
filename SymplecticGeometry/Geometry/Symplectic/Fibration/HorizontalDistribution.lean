@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Kernel
 import SymplecticGeometry.Geometry.Manifold.Distribution.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.Submersion.VerticalProjection
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Orthogonal
+import SymplecticGeometry.LinearAlgebra.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
@@ -45,6 +46,10 @@ of its three arguments are vertical.
 
 ## Main results
 
+* `TauCeti.SmoothTwoForm.IsVerticallyClosed.mextDeriv_apply_eq_zero₁₂` and
+  `TauCeti.SmoothTwoForm.IsVerticallyClosed.mextDeriv_apply_eq_zero₀₂`: for a vertically closed
+  form, `dτ` vanishes when the two vertical vectors sit in the last two slots, or in the first
+  and the last.
 * `TauCeti.SmoothTwoForm.isVerticallyClosed_mpullback`: the pull-back of a two-form on the base
   is vertically closed, so adding it does not change vertical closedness
   (`isVerticallyClosed_add_mpullback_iff`).
@@ -174,6 +179,25 @@ theorem isVerticallyClosed_iff :
         ∀ v : TangentSpace IM x, mextDeriv τ.val x ![η₁, η₂, v] = 0 := by
   simp only [← isVerticallyClosedOn_univ_iff, RoughForm.isVerticallyClosedOn_iff, mem_univ,
     forall_const]
+
+/-- The exterior derivative of a vertically closed two-form vanishes on `(v, η₁, η₂)` for vertical
+`η₁` and `η₂` and any `v`. -/
+theorem IsVerticallyClosed.mextDeriv_apply_eq_zero₁₂ (hτ : IsVerticallyClosed IB proj τ) {x : M}
+    {η₁ η₂ : TangentSpace IM x} (hη₁ : η₁ ∈ (mfderiv IM IB proj x).ker)
+    (hη₂ : η₂ ∈ (mfderiv IM IB proj x).ker) (v : TangentSpace IM x) :
+    mextDeriv τ.val x ![v, η₁, η₂] = 0 := by
+  rw [← ContinuousAlternatingMap.coe_toAlternatingMap, AlternatingMap.map_vecCons_rotate,
+    ContinuousAlternatingMap.coe_toAlternatingMap, isVerticallyClosed_iff.1 hτ x η₁ hη₁ η₂ hη₂]
+
+/-- The exterior derivative of a vertically closed two-form vanishes on `(η₁, v, η₂)` for vertical
+`η₁` and `η₂` and any `v`. -/
+theorem IsVerticallyClosed.mextDeriv_apply_eq_zero₀₂ (hτ : IsVerticallyClosed IB proj τ) {x : M}
+    {η₁ η₂ : TangentSpace IM x} (hη₁ : η₁ ∈ (mfderiv IM IB proj x).ker)
+    (hη₂ : η₂ ∈ (mfderiv IM IB proj x).ker) (v : TangentSpace IM x) :
+    mextDeriv τ.val x ![η₁, v, η₂] = 0 := by
+  rw [← ContinuousAlternatingMap.coe_toAlternatingMap, AlternatingMap.map_vecCons_rotate,
+    AlternatingMap.map_vecCons_rotate, ContinuousAlternatingMap.coe_toAlternatingMap,
+    isVerticallyClosed_iff.1 hτ x η₂ hη₂ η₁ hη₁]
 
 omit [IsManifold IM ∞ M] in
 theorem _root_.TauCeti.RoughForm.IsVerticallyClosedOn.mono {τ : RoughForm IM M ℝ 2}
@@ -364,15 +388,6 @@ theorem isVerticallyClosed_add_mpullback_iff [IsManifold IB ∞ B]
       IsVerticallyClosed IB proj τ :=
   (isVerticallyClosed_mpullback hproj β).add_right_iff
 
-/-- Two two-forms that agree on every pair whose second vector is vertical differ by a form that
-is semibasic for `proj`. -/
-theorem isSemibasic_sub_of_apply_eq
-    (h : ∀ (x : M) (u v : TangentSpace IM x), mfderiv IM IB proj x v = 0 →
-      τ₁.val x ![u, v] = τ₂.val x ![u, v]) :
-    RoughForm.IsSemibasic IB proj (τ₁ - τ₂).val :=
-  RoughForm.isSemibasic_iff_of_degree_two.2 fun x u v hv ↦ by
-    rw [Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply, h x u v hv, sub_self]
-
 section FiberInclusion
 
 variable {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] {HF : Type*}
@@ -431,18 +446,6 @@ theorem convex_setOfPred_restrictsTo_isVerticallyClosed (A : MapFiber.Atlas F pr
     ⟨MapFiber.Atlas.convex_setOfPred_restrictsTo A σ h₁.1 h₂.1 ha hb hab,
       (h₁.2.smul _).add (h₂.2.smul _)⟩
 
-/-- A two-form that agrees with `τ₂` on every pair whose second vector is vertical restricts to
-`σ` along `A` when `τ₂` does. -/
-theorem restrictsTo_of_apply_eq {A : MapFiber.Atlas F proj} {σ : SmoothTwoForm IF F}
-    (hτ₂ : A.RestrictsTo σ τ₂)
-    (h : ∀ (x : M) (u v : TangentSpace IM x), mfderiv IM IB proj x v = 0 →
-      τ₁.val x ![u, v] = τ₂.val x ![u, v]) :
-    A.RestrictsTo σ τ₁ := by
-  rw [← add_sub_cancel τ₂ τ₁]
-  exact (MapFiber.Atlas.restrictsTo_add_iff hτ₂ _).2 fun b _ hb' ↦
-    (A.trivAt b).mpullback_fiberInclusionMap_eq_zero_of_isSemibasic hb'
-      (isSemibasic_sub_of_apply_eq h)
-
 end RestrictsTo
 
 /-! ### The horizontal spaces of a two-form -/
@@ -493,7 +496,7 @@ theorem horizontalDistribution_eq_of_apply_eq
       τ₁.val x ![u, v] = τ₂.val x ![u, v]) :
     horizontalDistribution IB proj τ₁ = horizontalDistribution IB proj τ₂ := by
   rw [← add_sub_cancel τ₂ τ₁]
-  exact horizontalDistribution_add_of_isSemibasic (isSemibasic_sub_of_apply_eq h) τ₂
+  exact horizontalDistribution_add_of_isSemibasic (SmoothForm.isSemibasic_sub_of_apply_eq h) τ₂
 
 /-- `τ` pairs a vertical vector with a horizontal one to zero. -/
 theorem val_eq_zero_of_mem_ker_of_mem_horizontalDistribution {x : M} {e h : TangentSpace IM x}

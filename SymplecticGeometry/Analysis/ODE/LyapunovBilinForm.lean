@@ -209,25 +209,23 @@ theorem apply_self_neg_of_mem_stableSubspace (hB : ∀ u v, B u v = B v u) (hc :
   let e : X ≃L[ℝ] F := .ofFinrankEq (finrank_euclideanSpace_fin (𝕜 := ℝ)).symm
   set B' : F →L[ℝ] F →L[ℝ] ℝ := B.bilinearComp (e.symm : F →L[ℝ] X) (e.symm : F →L[ℝ] X)
   set S : F →L[ℝ] F := InnerProductSpace.continuousLinearMapOfBilin B'
+  have hB' (u w : F) : B' u w = B (e.symm u) (e.symm w) := by
+    rw [bilinearComp_apply, ContinuousLinearEquiv.coe_coe]
   have hS (u w : F) : ⟪S u, w⟫_ℝ = B (e.symm u) (e.symm w) :=
-    InnerProductSpace.continuousLinearMapOfBilin_apply B' u w
+    (InnerProductSpace.continuousLinearMapOfBilin_apply B' u w).trans (hB' u w)
   have hSsymm : (S : F →ₗ[ℝ] F).IsSymmetric := fun u w ↦ by
     simp only [coe_coe]
     rw [hS, real_inner_comm, hS, hB]
-  set N := ‖(e : X →L[ℝ] F)‖
-  have hN : 0 ≤ N := norm_nonneg _
-  have hcS (u : F) : c / (N + 1) ^ 2 * ‖u‖ ^ 2 ≤
-      ⟪S (e.conjContinuousAlgEquiv A u), u⟫_ℝ := by
-    rw [hS, ContinuousLinearEquiv.conjContinuousAlgEquiv_apply_apply, e.symm_apply_apply, hB]
-    have hu : ‖u‖ ≤ (N + 1) * ‖e.symm u‖ := by
-      calc ‖u‖ = ‖(e : X →L[ℝ] F) (e.symm u)‖ := by simp
-        _ ≤ N * ‖e.symm u‖ := le_opNorm _ _
-        _ ≤ (N + 1) * ‖e.symm u‖ := by gcongr; linarith
-    calc c / (N + 1) ^ 2 * ‖u‖ ^ 2 ≤ c / (N + 1) ^ 2 * ((N + 1) * ‖e.symm u‖) ^ 2 := by
-          gcongr
-      _ = c * ‖e.symm u‖ ^ 2 := by field_simp
-      _ ≤ _ := hcB _
-  have h := inner_apply_self_neg_of_mem_stableSubspace hSsymm (by positivity) hcS
+  -- `B'` is a Lyapunov form of the conjugate of `A`, with a constant from compactness.
+  obtain ⟨c', hc', hc'B'⟩ := isCompact_singleton.exists_pos_forall_mul_norm_sq_le_compRight B'
+    (T := {e.conjContinuousAlgEquiv A}) fun _ hA' u hu ↦ by
+      rw [hA', hB', ContinuousLinearEquiv.conjContinuousAlgEquiv_apply_apply, e.symm_apply_apply]
+      exact (mul_pos hc (pow_pos (norm_pos_iff.2 (e.symm.map_ne_zero_iff.2 hu)) 2)).trans_le
+        (hcB _)
+  have hcS (u : F) : c' * ‖u‖ ^ 2 ≤ ⟪S (e.conjContinuousAlgEquiv A u), u⟫_ℝ := by
+    rw [hS, hB, ← hB']
+    exact hc'B' _ rfl u
+  have h := inner_apply_self_neg_of_mem_stableSubspace hSsymm hc' hcS
     (e.apply_mem_stableSubspace_conjContinuousAlgEquiv_iff.2 hv) (e.map_ne_zero_iff.2 hv0)
   rwa [hS, e.symm_apply_apply] at h
 

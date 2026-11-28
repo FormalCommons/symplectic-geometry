@@ -57,15 +57,8 @@ subsets of its source and target that correspond under it. For equal open subset
 Mathlib's `Homeomorph.setCongr` is for homeomorphisms.
 
 Tau Ceti reads a partial diffeomorphism `Φ` between open subsets `U` and `V` in the ambient
-manifolds as `PartialDiffeomorph.liftOpens`. The points of the source of `Φ` lie in the source
-of the lift, and there the diffeomorphism between the source and the target of the lift takes the
-values of `Φ` (Tau Ceti's `PartialDiffeomorph.liftOpens_source`,
-`PartialDiffeomorph.liftOpens_apply_coe` and
-`PartialDiffeomorph.toDiffeomorphSourceTarget_apply_coe`). When `U = V`, it has identity
-differential at a point exactly when `Φ` has, by Tau Ceti's
-`TauCeti.Manifold.mfderiv_eq_id_iff_of_comp_subtype_val`; so a point that `Φ` fixes with identity
-differential is fixed by it, with identity differential. The lift maps a subset `C` of `U` onto
-the image of `C` under `Φ` (`PartialDiffeomorph.image_liftOpens`). When `Φ` is a diffeomorphism
+manifolds as `PartialDiffeomorph.liftOpens`. The lift maps a subset `C` of `U` onto the image of
+`C` under `Φ` (`PartialDiffeomorph.image_liftOpens`). When `Φ` is a diffeomorphism
 between `U` and `V`, the lift has source `U` and target `V`, and takes the values of `Φ` on `U`
 (`Diffeomorph.toPartialDiffeomorph_liftOpens_source`,
 `Diffeomorph.toPartialDiffeomorph_liftOpens_target`,
@@ -93,9 +86,6 @@ diffeomorphism at each point of `U` (`Diffeomorph.isLocalDiffeomorphAt_of_coe_eq
 * `PartialDiffeomorph.exists_diffeomorph_ball_prod_ball`: a partial diffeomorphism into `F₁ × F₂`
   that sends `x` to `0` and whose target contains the unit ball restricts to a diffeomorphism from
   a neighbourhood of `x` onto the product of the unit balls of `F₁` and `F₂`.
-* `PartialDiffeomorph.exists_toDiffeomorphSourceTarget_liftOpens_eq_and_mfderiv_eq_id`: a fixed
-  point of a partial diffeomorphism of an open subset with identity differential stays one when
-  the partial diffeomorphism is read in the ambient manifold.
 * `PartialDiffeomorph.image_liftOpens`: a partial diffeomorphism between open subsets `U` and
   `V`, read as a partial diffeomorphism of the ambient manifolds, maps each subset of `U` onto its
   image under it.
@@ -241,33 +231,6 @@ theorem restrOpen_target_eq_of_subset (Φ : PartialDiffeomorph I J M N n) {t : S
 section LiftOpens
 
 variable {U : Opens M}
-
-/-- Let `Φ` be a partial diffeomorphism of an open subset `U` of `M`. At a point `x` of `U` in the
-source of `Φ.liftOpens`, the diffeomorphism between the source and the target of `Φ.liftOpens`
-has identity differential if and only if `Φ` has identity differential at `x`. -/
-theorem mfderiv_toDiffeomorphSourceTarget_liftOpens_eq_id_iff (Φ : PartialDiffeomorph I I U U n)
-    (hU : Nonempty U) (x : U) (hx : (x : M) ∈ (Φ.liftOpens hU hU).source) :
-    mfderiv I I (Φ.liftOpens hU hU).toDiffeomorphSourceTarget ⟨x, hx⟩ =
-        ContinuousLinearMap.id 𝕜 (TangentSpace I (x : M)) ↔
-      mfderiv I I Φ x = ContinuousLinearMap.id 𝕜 (TangentSpace I x) :=
-  (TauCeti.Manifold.mfderiv_eq_id_iff_of_comp_subtype_val
-      (Φ.liftOpens hU hU).subtypeVal_comp_toDiffeomorphSourceTarget).trans
-    (TauCeti.Manifold.mfderiv_eq_id_iff_of_comp_subtype_val
-      (Φ.liftOpens_comp_subtypeVal hU hU).symm).symm
-
-/-- If a partial diffeomorphism `Φ` of an open subset `U` of `M` fixes a point `x` of its source,
-with identity differential there, then `x` lies in the source of `Φ.liftOpens`, and the
-diffeomorphism between the source and the target of `Φ.liftOpens` fixes `x`, with identity
-differential there. -/
-theorem exists_toDiffeomorphSourceTarget_liftOpens_eq_and_mfderiv_eq_id
-    (Φ : PartialDiffeomorph I I U U n) (hU : Nonempty U) {x : U} (hx : x ∈ Φ.source)
-    (hfix : Φ x = x) (hd : mfderiv I I Φ x = ContinuousLinearMap.id 𝕜 (TangentSpace I x)) :
-    ∃ h : (x : M) ∈ (Φ.liftOpens hU hU).source,
-      ((Φ.liftOpens hU hU).toDiffeomorphSourceTarget ⟨x, h⟩ : M) = x ∧
-      mfderiv I I (Φ.liftOpens hU hU).toDiffeomorphSourceTarget ⟨x, h⟩ =
-        ContinuousLinearMap.id 𝕜 (TangentSpace I (x : M)) :=
-  ⟨by simp [hx], by simp [hfix],
-    (Φ.mfderiv_toDiffeomorphSourceTarget_liftOpens_eq_id_iff hU x _).2 hd⟩
 
 /-- A partial diffeomorphism `Ψ` between open subsets `U` of `M` and `V` of `N`, read as a partial
 diffeomorphism from `M` to `N`, maps a subset `C` of `U` onto the image of `C` under `Ψ`. -/

@@ -10,9 +10,16 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CircleC
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Connectivity
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
+public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
+public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
 import SymplecticGeometry.Topology.Homotopy.HomotopyGroup.ConnectedMap.PathConnected
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBundle
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart
 
 /-!
 # Symplectic hypersurfaces as zero sets of sections
@@ -44,6 +51,23 @@ nonempty by `zeroSet_nonempty`, its inclusion is `(dim M / 2 - 1)`-connected
 the compatible pair (`TauCeti.SmoothTwoForm.Compatible.eq_riemannianBundle`), which the
 criterion uses.
 
+Finally the file proves Donaldson's theorem (`SymplecticGeometry.exists_symplecticHypersurface`).
+For a fixed bundle `P` and connection form `α`, a compatible almost complex structure
+(`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible`), rescaled unitary charts
+(`SymplecticGeometry.exists_rescaledUnitaryCharts`) and a uniformly transverse sequence
+(`SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`) give the zero sets above,
+packaged as abstract manifolds `Z` with an embedding
+(`SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding`). For the unitary frames of
+a Hermitian line bundle `V`, the Euler class of `PowerBundle P k` is `k e(V)`
+(`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`). The prequantum line
+bundle of an integral lift `a` of `[σ]` (`SymplecticGeometry.exists_prequantumLineBundle`) has
+Euler class `-a`, so the class of `Z` is `(-k a) ⌢ [M]`. The sign comes from the lift, not from
+the Euler class, which is the usual first Chern class: on closed oriented surfaces the de Rham
+homomorphism pairs with the fundamental class of `toHomologicalOrientation` as minus integration,
+so `-a` is the integral lift of `[σ]` for the usual pairing of degree-two classes with surfaces.
+Here `[M]` is the fundamental class of `toHomologicalOrientation`; the library does not yet relate
+it to integration in higher dimensions.
+
 ## Main results
 
 * `SymplecticGeometry.zeroSet_nonempty`: every smooth section of `PowerBundle P k`, `k ≠ 0`,
@@ -52,6 +76,12 @@ criterion uses.
   `s k` is a nonempty, path connected symplectic submanifold with `(dim M / 2 - 1)`-connected
   inclusion, whose fundamental class is the cap product of the Euler class of `PowerBundle P k`
   with `[M]`.
+* `SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding_of_isConnectionCurvature`:
+  for a Hermitian line bundle `V` with a unitary connection of curvature `-2π σ`, for `k` large
+  there is a closed connected symplectic submanifold of codimension two with
+  `(dim M / 2 - 1)`-connected inclusion, whose class is `(k e(V)) ⌢ [M]`.
+* `SymplecticGeometry.exists_symplecticHypersurface`: Donaldson's theorem, with the class
+  `(-k a) ⌢ [M]` for an integral lift `a` of `[σ]`.
 
 ## References
 
@@ -64,7 +94,8 @@ public section
 
 noncomputable section
 
-open Bundle Module TauCeti TauCeti.PrincipalBundle
+open Bundle Module TauCeti TauCeti.PrincipalBundle TauCeti.OrthonormalFrameBundle
+open Projectivization (twistCore)
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
@@ -180,8 +211,7 @@ theorem IsUniformlyTransverse.eventually_zeroSet
           (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
             PowerModel.finrank_eq_one, hn, hE']; ring)
         haveI : CompactSpace ↥{x : M | s k x = 0} :=
-          (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
-            hsm.continuous).isClosedEmbedding_subtypeVal.compactSpace
+          VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hsm.continuous
         ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * j + 1 + 1) (2 * j + 3 + 1)
             (by omega) (complexEulerClass (PowerModel k) (PowerBundle P k) (r := 0)
               (PowerModel.finrank_eq_one k))).hom
@@ -223,6 +253,177 @@ theorem IsUniformlyTransverse.eventually_zeroSet
       (hE k) hE'⟩
 
 end Assembly
+
+section Milestone
+
+open CategoryTheory MonoidalCategory
+
+attribute [local instance] MonoidalPreadditive.monoidalLinearInt
+
+variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {I : ModelWithCorners ℝ E E} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace E M]
+  [IsManifold I ∞ M] [CompactSpace M] [T2Space M] [ConnectedSpace M]
+  {E' : Type} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+
+/-- **Symplectic hypersurfaces dual to the Euler classes of a prequantum bundle.** Let `M` be a
+closed connected manifold of dimension `2 (n + 2)`, modelled on `E`, with a nondegenerate two-form
+`σ`, and let `α` be a connection form on a principal `Circle`-bundle `P → M` with curvature
+`-2π σ`. Then for all large `k` there are a closed connected manifold `Z` modelled on `E'` of
+dimension `2 (n + 1)` and a symplectic submanifold embedding `i : Z → M` whose inclusion is
+`(n + 1)`-connected, such that, for the fundamental classes of the symplectic orientations, `i`
+pushes `[Z]` forward to the cap product of the Euler class of `PowerBundle P k` with `[M]`.
+
+`Z` is the zero set of the `k`-th section of an asymptotically holomorphic, uniformly transverse
+sequence (`SymplecticGeometry.IsUniformlyTransverse.eventually_zeroSet`), for a compatible almost
+complex structure and rescaled unitary charts. -/
+theorem eventually_exists_symplecticSubmanifoldEmbedding
+    {P : M → Type} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+    [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+    [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+    {n : ℕ} (hn : finrank ℝ E = 2 * (n + 2)) (hE' : finrank ℝ E' = 2 * (n + 1))
+    {σ : SmoothTwoForm I M} (hσ : σ.IsNondegenerate)
+    {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+    (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * Real.pi) • σ) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∃ (Z : Type) (_ : TopologicalSpace Z) (_ : ChartedSpace E' Z)
+      (_ : IsManifold 𝓘(ℝ, E') ∞ Z) (_ : CompactSpace Z) (_ : T2Space Z) (_ : ConnectedSpace Z)
+      (i : Z → M) (hi : hσ.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') i),
+      (⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ : C(Z, M)).IsNConnected (n + 1) ∧
+      ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * n + 1 + 1) (2 * n + 3 + 1)
+          (by omega) (complexEulerClass (PowerModel k) (PowerBundle P k) (r := 0)
+            (PowerModel.finrank_eq_one k))).hom
+        (((hσ.volumeOrientation (n := n + 2) hn).toHomologicalOrientation (n := 2 * n + 3)
+          (by rw [hn]; ring)).fundamentalClass (by rw [hn]; ring)) =
+        ((hi.isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation
+          (n := 2 * n + 1) (by omega)).mapFundamentalClass
+          (by omega) ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ := by
+  obtain ⟨J, hc⟩ := hσ.exists_compatible
+  let := hc.riemannianBundle
+  have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
+  obtain ⟨ρ₀, hρ₀, ⟨D⟩⟩ :=
+    exists_rescaledUnitaryCharts (ι := Fin (n + 2)) (by simpa using hn) hc hα hασ
+  obtain ⟨s, hs, η, hη, ht⟩ := D.exists_isUniformlyTransverse hc.inner_riemannianBundle hc hα hρ₀
+  have := ChartedSpace.secondCountable_of_sigmaCompact E M
+  filter_upwards [IsUniformlyTransverse.eventually_zeroSet hc.inner_riemannianBundle hc hα hασ D
+    hρ₀ hη hs ht hn hE'] with k ⟨hsm, hdom, _, hpc, hconn, hsymp, hclass⟩
+  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+    (PowerBundle.finrank_eq_one P k) (powerConnection α k)
+    (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom
+  have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
+    rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k), PowerModel.finrank_eq_one,
+      hn, hE']
+    ring
+  let := transverseZeroSetChartedSpace (E := E') (by simp) hsm hT hE
+  have := isManifold_transverseZeroSet (E := E') (by simp) hsm hT hE
+  have : CompactSpace {x : M | s k x = 0} :=
+    VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hsm.continuous
+  have hi : hσ.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') (Subtype.val : {x | s k x = 0} → M) := by
+    simpa using hsymp
+  -- The orientation of the zero set in `hclass` is that of the pull-back of `σ` along the
+  -- embedding `SmoothEmbedding.ofTransverseSection`, whose underlying map is `Subtype.val`.
+  exact ⟨{x | s k x = 0}, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, Subtype.val, hi, hconn, by convert hclass using 4; simp⟩
+
+section LineBundle
+
+open scoped VectorBundle.ComplexToReal
+
+variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
+  [IsScalarTower ℝ ℂ F] [Fact (finrank ℂ F = 1)]
+  {V : M → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
+  [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
+  [ContMDiffVectorBundle ∞ F V I]
+
+attribute [local instance] finrank_real_complex_fact'
+
+/-- **Symplectic hypersurfaces dual to the powers of a Hermitian line bundle.** Let `M` be a
+closed connected manifold of dimension `2 (n + 2)`, modelled on `E`, with a nondegenerate two-form
+`σ`, and let `V` be a smooth complex line bundle over `M` with a smooth metric `g`, invariant under
+multiplication by `i`, such that `-2π σ` is the curvature of a unitary connection on `(V, g)`.
+Then for all large `k` there are a closed connected manifold `Z` modelled on `E'` of dimension
+`2 (n + 1)` and a symplectic submanifold embedding `i : Z → M` whose inclusion is
+`(n + 1)`-connected, such that, for the fundamental classes of the symplectic orientations, `i`
+pushes `[Z]` forward to `(k e(V)) ⌢ [M]`, where `e(V)` is the Euler class of `V`. -/
+theorem eventually_exists_symplecticSubmanifoldEmbedding_of_isConnectionCurvature {n : ℕ}
+    (hn : finrank ℝ E = 2 * (n + 2)) (hE' : finrank ℝ E' = 2 * (n + 1))
+    {σ : SmoothTwoForm I M} (hσ : σ.IsNondegenerate) (g : ContMDiffRiemannianMetric I ∞ F V)
+    (hI : ∀ x (v w : V x), g.inner x (Complex.I • v) (Complex.I • w) = g.inner x v w)
+    (hcurv : g.IsConnectionCurvature hI (-(2 * Real.pi) • σ)) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∃ (Z : Type) (_ : TopologicalSpace Z) (_ : ChartedSpace E' Z)
+      (_ : IsManifold 𝓘(ℝ, E') ∞ Z) (_ : CompactSpace Z) (_ : T2Space Z) (_ : ConnectedSpace Z)
+      (i : Z → M) (hi : hσ.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') i),
+      (⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ : C(Z, M)).IsNConnected (n + 1) ∧
+      ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * n + 1 + 1) (2 * n + 3 + 1)
+          (by omega) ((k : ℤ) • complexEulerClass (r := 0) F V Fact.out)).hom
+        (((hσ.volumeOrientation (n := n + 2) hn).toHomologicalOrientation
+          (n := 2 * n + 3) (by rw [hn]; ring)).fundamentalClass (by rw [hn]; ring)) =
+        ((hi.isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation
+          (n := 2 * n + 1) (by omega)).mapFundamentalClass
+          (by omega) ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ := by
+  let : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
+  let : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
+  let : IsContinuousRiemannianBundle F V :=
+    instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
+  have : ContMDiffFiberBundle ∞ Circle (Fiber ℂ F V ℂ) I (𝓡 1) :=
+    Bundle.contMDiffFiberBundle_circleFiber g hI
+  have (x : M) : Nonempty (Fiber ℂ F V ℂ x) := ⟨(FiberBundle.homeomorphAt Circle _ x).symm 1⟩
+  obtain ⟨α, hα, hασ⟩ :=
+    (isCircleConnectionCurvature_def _ _).1 ((g.isConnectionCurvature_def hI _).1 hcurv)
+  filter_upwards [eventually_exists_symplecticSubmanifoldEmbedding hn hE' hσ hα hασ] with k hk
+  rwa [PowerBundle.zsmul_complexEulerClass_eq_of_metric g hI]
+
+end LineBundle
+
+open scoped VectorBundle.ComplexToReal in
+/-- **Donaldson's symplectic hypersurface theorem.** Let `(M, σ)` be a closed connected symplectic
+manifold of dimension `2 (n + 2)`, modelled on `E`, and let `a ∈ H²(M; ℤ)` (with `ULift ℤ`
+values) be an integral lift of `[σ]`: its image in real singular cohomology is the image of `[σ]`
+under the de Rham homomorphism. Then for all large `k` there are a closed connected manifold `Z`
+modelled on `E'` of dimension `2 (n + 1)` and a symplectic submanifold embedding `i : Z → M`, of
+codimension two, whose inclusion is `(n + 1)`-connected, such that, for the fundamental classes
+of the symplectic orientations of `M` and `Z`, `i` pushes `[Z]` forward to `(-k a) ⌢ [M]`.
+
+The class `-k a` is the Euler class of the `k`-th power of the prequantum line bundle of
+`SymplecticGeometry.exists_prequantumLineBundle`. The minus sign is that of the lift, not of the
+Euler class, which is the usual first Chern class: on closed oriented surfaces, `deRhamHom` pairs
+with the fundamental class of `toHomologicalOrientation` as minus integration
+(`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`,
+`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`,
+`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). So `-a` is the integral lift
+of `[σ]` for the usual pairing of degree-two classes with surfaces. The classes `[M]` and `[Z]`
+are those of `toHomologicalOrientation`, whose relation to integration in higher dimensions the
+library does not yet fix.
+
+Milestone: *Donaldson's symplectic hypersurface theorem*. -/
+theorem exists_symplecticHypersurface {n : ℕ} (hn : finrank ℝ E = 2 * (n + 2))
+    (hE' : finrank ℝ E' = 2 * (n + 1)) {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic)
+    (a : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) 2)
+    (ha : (TopCat.of M).singularCohomologyRealImageAddMonoidHom 2 a =
+      deRhamHom I M 2 (deRhamCohomology.mk I 2 ⟨σ, hσ.isClosed.mem_closedForms⟩)) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∃ (Z : Type) (_ : TopologicalSpace Z) (_ : ChartedSpace E' Z)
+      (_ : IsManifold 𝓘(ℝ, E') ∞ Z) (_ : CompactSpace Z) (_ : T2Space Z) (_ : ConnectedSpace Z)
+      (i : Z → M) (hi : hσ.isNondegenerate.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') i),
+      (⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ : C(Z, M)).IsNConnected (n + 1) ∧
+      ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * n + 1 + 1) (2 * n + 3 + 1)
+          (by omega) (-((k : ℤ) • a))).hom
+        (((hσ.isNondegenerate.volumeOrientation (n := n + 2) hn).toHomologicalOrientation
+          (n := 2 * n + 3) (by rw [hn]; ring)).fundamentalClass (by rw [hn]; ring)) =
+        ((hi.isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation
+          (n := 2 * n + 1) (by omega)).mapFundamentalClass
+          (by omega) ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ := by
+  obtain ⟨N, f, hf, g, hI, he, hcurv⟩ :=
+    exists_prequantumLineBundle σ hσ.isClosed.mem_closedForms a ha
+  have := _root_.Bundle.Pullback.contMDiffVectorBundle (F := ℂ)
+    (E := (twistCore (𝕜 := ℂ) (n := N) 1).Fiber) hf
+  have : Fact (finrank ℂ ℂ = 1) := ⟨finrank_self ℂ⟩
+  filter_upwards [eventually_exists_symplecticSubmanifoldEmbedding_of_isConnectionCurvature hn hE'
+    hσ.isNondegenerate g hI hcurv] with k hk
+  rwa [he, zsmul_neg] at hk
+
+end Milestone
 
 end SymplecticGeometry
 

@@ -77,6 +77,9 @@ is trivial when it is isomorphic to `Prod.fst` with this atlas.
   preferred trivializations and as its atlas.
 * `TauCeti.MapFiber.Atlas.coordChange_trivAt_productAtlas`: every coordinate change of the
   product atlas is the identity of `F`.
+* `TauCeti.MapFiber.Atlas.coe_fiberInclusionMap_trivAt_productAtlas` and
+  `TauCeti.MapFiber.Atlas.fiberInclusionMap_trivAt_productAtlas_apply`: the fibre inclusion over
+  `x` of every chart of the product atlas is `v ↦ (x, v)`.
 * `FiberBundle.iUnion_baseSet_trivializationAt`: the base sets of the preferred trivializations
   of a fibre bundle cover the base.
 * `FiberBundle.mem_baseSetOpens_trivializationAt`: each point `x` of the base lies in
@@ -306,6 +309,20 @@ theorem coe_trivAt_productAtlas (b : B) : ⇑((productAtlas B F).trivAt b) = id 
 theorem coe_trivAt_productAtlas_symm (b : B) :
     ⇑((productAtlas B F).trivAt b).toOpenPartialHomeomorph.symm = id := by
   simp [trivAt_productAtlas]
+
+/-- The fibre inclusion over `x` of every chart of the product atlas is `v ↦ (x, v)`. -/
+@[simp]
+theorem coe_fiberInclusionMap_trivAt_productAtlas {b x : B}
+    (hx : x ∈ ((productAtlas B F).trivAt b).baseSet) :
+    ⇑(((productAtlas B F).trivAt b).fiberInclusionMap hx) = fun v ↦ (x, v) :=
+  funext fun v ↦ by
+    rw [Trivialization.fiberInclusionMap_apply, coe_trivAt_productAtlas_symm, id_eq]
+
+/-- The fibre inclusion over `x` of every chart of the product atlas sends `v` to `(x, v)`. -/
+theorem fiberInclusionMap_trivAt_productAtlas_apply {b x : B}
+    (hx : x ∈ ((productAtlas B F).trivAt b).baseSet) (v : F) :
+    ((productAtlas B F).trivAt b).fiberInclusionMap hx v = (x, v) := by
+  rw [coe_fiberInclusionMap_trivAt_productAtlas]
 
 /-- Every chart of the product atlas trivializes `Prod.fst` over all of `B`. -/
 @[simp]

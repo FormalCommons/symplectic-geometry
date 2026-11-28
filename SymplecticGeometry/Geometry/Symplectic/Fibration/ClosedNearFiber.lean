@@ -34,7 +34,7 @@ over `V` and keeps its values on pairs with a vertical vector, and makes its `fi
 everywhere. The orientation hypothesis of the normalization comes from the symplectic atlas by
 `TauCeti.SmoothForm.diffeomorphStabilizer_le_orientationPreservingSubgroup`. A two-form that
 agrees with `τ` on pairs with a vertical vector restricts to `σ` and has the connection of `τ`
-(`TauCeti.SmoothTwoForm.restrictsTo_of_apply_eq`,
+(`TauCeti.MapFiber.Atlas.RestrictsTo.of_apply_eq`,
 `TauCeti.SmoothTwoForm.horizontalDistribution_eq_of_apply_eq`): applied to `τ₁`, this gives the
 hypotheses of `TauCeti.IsEhresmannConnection.fiberMean_normalizeTwoForm`, and, applied to the
 normalized form, the last two parts of the second main result below.
@@ -246,9 +246,9 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_fiberMean_eq_zero_near_
     rw [MapFiber.Atlas.normalizeTwoForm_apply_of_mfderiv_eq_zero hA hσ hk ho τ₁ u hv,
       hτ₁τ p u v hv]
   refine ⟨V, hV, hb₀V, MapFiber.Atlas.normalizeTwoForm hA hσ hk ho τ₁, fun p hp ↦ ?_, hτ₀τ,
-    fiberMean_normalizeTwoForm hD hA hσ hk ho (SmoothTwoForm.restrictsTo_of_apply_eq hτσ hτ₁τ)
+    fiberMean_normalizeTwoForm hD hA hσ hk ho (hτσ.of_apply_eq hτ₁τ)
       (SmoothTwoForm.horizontalDistribution_eq_of_apply_eq hτ₁τ),
-    SmoothTwoForm.restrictsTo_of_apply_eq hτσ hτ₀τ,
+    hτσ.of_apply_eq hτ₀τ,
     SmoothTwoForm.horizontalDistribution_eq_of_apply_eq hτ₀τ⟩
   exact MapFiber.Atlas.mextDeriv_normalizeTwoForm_apply_eq_zero hA hσ hk ho fun y hy ↦
     hτ₁d y (by rw [Set.mem_preimage, hy]; exact hp)
