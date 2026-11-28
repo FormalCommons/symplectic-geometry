@@ -14,12 +14,9 @@ public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axioms
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
-import SymplecticGeometry.Geometry.Symplectic.Fibration.AreaForm
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.AreaForm
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.ChernClass
-import SymplecticGeometry.Geometry.Symplectic.Manifold.Surface
-import TauCeti.Topology.Algebra.Module.Alternating.TopDegree
 
 /-!
 # The vertical Chern number of an oriented sphere bundle over a surface
@@ -45,20 +42,17 @@ which one is taken.
 
 ## Main results
 
-* `TauCeti.Manifold.Orientation.IsPositiveAt.exists_pos_smul`: two top forms positive for the
-  same orientation at a point are positive multiples of each other there.
-* `TauCeti.MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive`: a form whose pull-backs to
-  the fibres of a surface fibration are positive for an orientation is vertically nondegenerate.
-* `TauCeti.MapFiber.Atlas.exists_pos_bilinFormAt_eq_smul_of_isPositive`: two forms on `M` whose
-  pull-backs to the fibres are positive for the same orientation are, on the vertical space at
-  each point, positive multiples of each other.
+* `SymplecticGeometry.symplecticChernNumber_verticalSymplecticSurfaceBundle`: the number of the
+  bundle, read on the pull-back of the vertical distribution with any complex model.
 * `SymplecticGeometry.symplecticChernNumber_verticalSymplecticSurfaceBundle_eq`: forms that are
   positive multiples of each other on the vertical spaces give the same number.
 * `SymplecticGeometry.verticalChernNumber_eq_symplecticChernNumber`: every form whose pull-backs
   to the fibres are positive for the complex orientation gives the number `verticalChernNumber`.
+  Two such forms are positive multiples of each other on each vertical space
+  (`TauCeti.MapFiber.Atlas.exists_pos_bilinFormAt_eq_smul_of_isPositive`).
 * `SymplecticGeometry.symplecticChernNumber_modEq_verticalChernNumber`: every smooth
   nondegenerate form on the pull-back of the vertical bundle has a first Chern number congruent
-  to `verticalChernNumber` modulo `2`.
+  to `verticalChernNumber` modulo `2`, by `symplecticChernNumber_modEq_two`.
 
 ## Implementation notes
 
@@ -68,14 +62,6 @@ as in `Geometry/Symplectic/Fibration/ChernClass.lean`; it depends only on that p
 `hD` gives the same bundle. Its model fibre is `Fin (dim M - 2) → ℝ`, of dimension two since
 the fibre `OnePoint ℂ` has dimension two
 (`TauCeti.MapFiber.Atlas.IsContMDiff.finrank_sub_finrank_eq`).
-
-## Proofs
-
-`Bundle.Trivialization.apply_eq_of_mpullback_fiberInclusionMap_apply_eq` adapts the proof of the
-library's `Bundle.Trivialization.apply_eq_of_mpullback_fiberInclusionMap_eq` to pull-backs that
-agree at one point of the fibre only: the vertical space at `x` is the image of the tangent space
-of the fibre under the derivative of a fibre inclusion. Two forms positive on the fibres differ
-there by a positive factor at that point, so the comparison is made pointwise.
 
 ## References
 
@@ -89,116 +75,6 @@ noncomputable section
 
 open Bundle Module
 open scoped Manifold ContDiff TauCeti.ComplexManifold
-
-/-! ### Positive top forms at a point -/
-
-namespace TauCeti.Manifold.Orientation
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I 1 M] {k : ℕ} [NeZero k] {o : Manifold.Orientation I M (Fin k)}
-  {φ ψ : RoughForm I M ℝ k} {x : M}
-
-/-- Two top forms positive for the same orientation `o` at `x` are positive multiples of each
-other at `x`: `ψ x = c • φ x` for some `c > 0`. -/
-theorem IsPositiveAt.exists_pos_smul (hφ : IsPositiveAt o φ x) (hψ : IsPositiveAt o ψ x) :
-    ∃ c : ℝ, 0 < c ∧ ψ x = c • φ x := by
-  classical
-  have hb := (o.orientationAt x).someBasis_orientation (o.finrank_tangentSpace_eq x).symm
-  set b := (o.orientationAt x).someBasis (o.finrank_tangentSpace_eq x).symm
-  have hφb := hφ.apply_pos hb
-  refine ⟨ψ x b / φ x b, div_pos (hψ.apply_pos hb) hφb, ?_⟩
-  ext v
-  rw [ContinuousAlternatingMap.smul_apply, (ψ x).apply_eq_det_mul b v, (φ x).apply_eq_det_mul b v,
-    smul_eq_mul]
-  field_simp
-
-end TauCeti.Manifold.Orientation
-
-/-! ### Forms positive on the fibres of an atlas -/
-
-namespace Bundle.Trivialization
-
-variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*}
-  [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B]
-  [ChartedSpace HB B]
-  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] {HF : Type*} [TopologicalSpace HF]
-  {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F] [ChartedSpace HF F]
-  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] {HM : Type*} [TopologicalSpace HM]
-  {IM : ModelWithCorners ℝ EM HM} {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
-  {proj : M → B} {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {k : ℕ}
-
-/-- **Forms are determined on vertical vectors by their pull-backs to a fibre, at one point.**
-For a trivialization `e` that is differentiable with differentiable inverse, two forms on `M`
-whose pull-backs along the fibre inclusion of `e` over `proj x` agree at the fibre coordinate of
-`x` take the same value at `x` on every tuple of vertical vectors. -/
-theorem apply_eq_of_mpullback_fiberInclusionMap_apply_eq {e : Trivialization F proj}
-    (he : e.toOpenPartialHomeomorph.MDifferentiable IM (IB.prod IF)) {x : M}
-    (hx : proj x ∈ e.baseSet) {α β : TauCeti.RoughForm IM M V k}
-    (h : TauCeti.mpullback IF IM (e.fiberInclusionMap hx) α (e x).2 =
-      TauCeti.mpullback IF IM (e.fiberInclusionMap hx) β (e x).2)
-    {u : Fin k → TangentSpace IM x} (hu : ∀ i, u i ∈ (mfderiv IM IB proj x).ker) :
-    α x u = β x u := by
-  -- Read `x` as the image of its fibre coordinate under the fibre inclusion; the statement is
-  -- generalized over that point, since the tangent vectors depend on it.
-  have key : ∀ (y : M) (_ : y = e.fiberInclusionMap hx (e x).2) {u : Fin k → TangentSpace IM y},
-      (∀ i, u i ∈ (mfderiv IM IB proj y).ker) → α y u = β y u := by
-    rintro y rfl u hu
-    have hr := e.range_mfderiv_fiberInclusionMap he hx (e x).2
-    choose w hw using fun i ↦ (hr ▸ hu i : u i ∈ LinearMap.range _)
-    have hu' : u = fun i ↦ mfderiv IF IM (e.fiberInclusionMap hx) (e x).2 (w i) :=
-      funext fun i ↦ (hw i).symm
-    rw [hu', ← TauCeti.mpullback_apply, ← TauCeti.mpullback_apply, h]
-  exact key x (e.fiberInclusionMap_snd_apply hx).symm hu
-
-end Bundle.Trivialization
-
-namespace TauCeti.MapFiber.Atlas
-
-variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*}
-  [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B]
-  [ChartedSpace HB B]
-  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF] {HF : Type*}
-  [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F]
-  [ChartedSpace HF F] [IsManifold IF ∞ F]
-  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] {HM : Type*} [TopologicalSpace HM]
-  {IM : ModelWithCorners ℝ EM HM} {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
-  [IsManifold IM ∞ M]
-  {proj : M → B} {A : Atlas F proj} {o : Manifold.Orientation IF F (Fin 2)}
-  {τ τ' : SmoothTwoForm IM M}
-
-/-- **Forms positive on the fibres are vertically nondegenerate.** If the pull-back of `τ` along
-the fibre inclusion of each chart `A.trivAt b` over `b` is positive for an orientation `o` of the
-surface `F`, then `τ` is nondegenerate on the vertical spaces of `proj`. -/
-theorem isVerticallyNondegenerate_of_isPositive (hA : A.IsContMDiff ∞ IB IF IM)
-    (hτ : ∀ b, o.IsPositive (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
-      (hA.contMDiffOn_trivAt_symm b) (A.mem_baseSet_trivAt b)) τ).val) :
-    SmoothTwoForm.IsVerticallyNondegenerate IB proj τ :=
-  isVerticallyNondegenerate_of_isNondegenerate_mpullback hA fun b ↦
-    (hτ b).isSymplectic.isNondegenerate
-
-/-- **Forms positive on the fibres are proportional on vertical vectors.** If the pull-backs of
-`τ` and `τ'` along the fibre inclusion of each chart `A.trivAt b` over `b` are positive for the
-same orientation `o` of the surface `F`, then at every point `x` of `M` there is `c > 0` with
-`τ'_x(u, v) = c τ_x(u, v)` for all vertical vectors `u` and `v`. -/
-theorem exists_pos_bilinFormAt_eq_smul_of_isPositive (hA : A.IsContMDiff ∞ IB IF IM)
-    (hτ : ∀ b, o.IsPositive (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
-      (hA.contMDiffOn_trivAt_symm b) (A.mem_baseSet_trivAt b)) τ).val)
-    (hτ' : ∀ b, o.IsPositive (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
-      (hA.contMDiffOn_trivAt_symm b) (A.mem_baseSet_trivAt b)) τ').val) (x : M) :
-    ∃ c : ℝ, 0 < c ∧ ∀ u ∈ (mfderiv IM IB proj x).ker,
-      ∀ v ∈ (mfderiv IM IB proj x).ker, τ'.bilinFormAt x u v = c * τ.bilinFormAt x u v := by
-  obtain ⟨c, hc, hcx⟩ :=
-    ((hτ (proj x)).isPositiveAt _).exists_pos_smul ((hτ' (proj x)).isPositiveAt _)
-  refine ⟨c, hc, fun u hu v hv ↦ ?_⟩
-  have key := (A.trivAt (proj x)).apply_eq_of_mpullback_fiberInclusionMap_apply_eq
-    (hA.mdifferentiable_trivAt (by simp) _) (A.mem_baseSet_trivAt (proj x))
-    (α := τ'.val) (β := c • τ.val)
-    (by rw [TauCeti.mpullback_smul, Pi.smul_apply]; simpa only [SmoothForm.coe_mpullback] using hcx)
-    (u := ![u, v]) (Fin.forall_fin_two.2 ⟨hu, hv⟩)
-  simpa [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply] using key
-
-end TauCeti.MapFiber.Atlas
 
 /-! ### The vertical bundle along a map and its first Chern number -/
 
@@ -281,14 +157,21 @@ theorem symplecticChernNumber_verticalSymplecticSurfaceBundle_eq
   rw [symplecticChernNumber_verticalSymplecticSurfaceBundle hA τ hτ s hs hD (Fin 1 → ℂ),
     symplecticChernNumber_verticalSymplecticSurfaceBundle hA τ' hτ' s hs hD (Fin 1 → ℂ)]
   refine symplecticChernNumber_eq_of_forall_bilinFormAt_eq_pos_smul _ _ _ fun p ↦ ?_
-  obtain ⟨c, hc, hcx⟩ := h (s p)
+  set x := (⟨s, hs.continuous⟩ : C(S, M)) p
+  obtain ⟨c, hc, hcx⟩ := h x
   refine ⟨c, hc, ?_⟩
   rw [ContMDiffTwoForm.bilinFormAt_pullback, ContMDiffTwoForm.bilinFormAt_pullback,
     IsContMDiffDistribution.bilinFormAt_restrictTwoForm,
     IsContMDiffDistribution.bilinFormAt_restrictTwoForm]
-  ext u v
-  simp only [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply]
-  exact hcx u u.property v v.property
+  have key : (τ'.bilinFormAt x).restrict (mfderiv IM (𝓡 2) proj x).ker =
+      c • (τ.bilinFormAt x).restrict (mfderiv IM (𝓡 2) proj x).ker := by
+    refine LinearMap.ext₂ fun u v ↦ ?_
+    rw [LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul,
+      LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply,
+      LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply]
+    exact hcx u u.property v v.property
+  -- The two sides differ from `key` only in the fibre type, `(s *ᵖ V) p` against `V (s p)`.
+  exact key
 
 variable (hA : A.IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, ℂ) IM) (hH : A.HasStructureGroup diffPlus)
 
@@ -344,9 +227,9 @@ theorem verticalChernNumber_eq_symplecticChernNumber {τ : SmoothTwoForm IM M}
       (exists_isPositive_complexCurveOrientation_mpullback hA hH).choose_spec) s hs
 
 /-- **Every form on the vertical bundle gives the vertical Chern number modulo two.** For a
-smooth map `s : S → M` and every smooth nondegenerate two-form `ω` on the pull-back along `s` of
+smooth map `s : S → M` and every smooth nondegenerate two-form `β` on the pull-back along `s` of
 the vertical bundle of `proj`, with the bundle structure of any proof `hD` that the vertical spaces
-form a smooth distribution, the first Chern number of `ω`, with any complex model `G`, is
+form a smooth distribution, the first Chern number of `β`, with any complex model `G`, is
 congruent to `verticalChernNumber hA hH s hs` modulo `2`. -/
 theorem symplecticChernNumber_modEq_verticalChernNumber (s : S → M)
     (hs : ContMDiff (𝓡 2) IM ∞ s)

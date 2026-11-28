@@ -190,16 +190,16 @@ theorem mpullback_fiberInclusionMap_mpullback_snd {e : Trivialization F proj}
   rw [← TauCeti.mpullback_comp_at (mdifferentiable_fiberInclusionMap he hb v) hg,
     (e.leftInverse_snd_fiberInclusionMap hb).comp_eq_id, TauCeti.mpullback_id]
 
-/-- **Forms are determined on vertical vectors by their pull-backs to a fibre.** For a
-trivialization `e` that is differentiable with differentiable inverse, two forms on `M` with the
-same pull-back along the fibre inclusion of `e` over `proj x` take the same value at `x` on every
-tuple of vertical vectors, since the derivative of that fibre inclusion has the vertical space as
-range. -/
-theorem apply_eq_of_mpullback_fiberInclusionMap_eq {e : Trivialization F proj}
+/-- **Forms are determined on vertical vectors by their pull-backs to a fibre, at one point.**
+For a trivialization `e` that is differentiable with differentiable inverse, two forms on `M`
+whose pull-backs along the fibre inclusion of `e` over `proj x` agree at the fibre coordinate of
+`x` take the same value at `x` on every tuple of vertical vectors, since the derivative of that
+fibre inclusion has the vertical space as range. -/
+theorem apply_eq_of_mpullback_fiberInclusionMap_apply_eq {e : Trivialization F proj}
     (he : e.toOpenPartialHomeomorph.MDifferentiable IM (IB.prod IF)) {x : M}
     (hx : proj x ∈ e.baseSet) {α β : TauCeti.RoughForm IM M V k}
-    (h : TauCeti.mpullback IF IM (e.fiberInclusionMap hx) α =
-      TauCeti.mpullback IF IM (e.fiberInclusionMap hx) β)
+    (h : TauCeti.mpullback IF IM (e.fiberInclusionMap hx) α (e x).2 =
+      TauCeti.mpullback IF IM (e.fiberInclusionMap hx) β (e x).2)
     {u : Fin k → TangentSpace IM x} (hu : ∀ i, u i ∈ (mfderiv IM IB proj x).ker) :
     α x u = β x u := by
   -- Read `x` as the image of its fibre coordinate under the fibre inclusion; the statement is
@@ -213,6 +213,20 @@ theorem apply_eq_of_mpullback_fiberInclusionMap_eq {e : Trivialization F proj}
       funext fun i ↦ (hw i).symm
     rw [hu', ← TauCeti.mpullback_apply, ← TauCeti.mpullback_apply, h]
   exact key x (e.fiberInclusionMap_snd_apply hx).symm hu
+
+/-- **Forms are determined on vertical vectors by their pull-backs to a fibre.** For a
+trivialization `e` that is differentiable with differentiable inverse, two forms on `M` with the
+same pull-back along the fibre inclusion of `e` over `proj x` take the same value at `x` on every
+tuple of vertical vectors, since the derivative of that fibre inclusion has the vertical space as
+range. -/
+theorem apply_eq_of_mpullback_fiberInclusionMap_eq {e : Trivialization F proj}
+    (he : e.toOpenPartialHomeomorph.MDifferentiable IM (IB.prod IF)) {x : M}
+    (hx : proj x ∈ e.baseSet) {α β : TauCeti.RoughForm IM M V k}
+    (h : TauCeti.mpullback IF IM (e.fiberInclusionMap hx) α =
+      TauCeti.mpullback IF IM (e.fiberInclusionMap hx) β)
+    {u : Fin k → TangentSpace IM x} (hu : ∀ i, u i ∈ (mfderiv IM IB proj x).ker) :
+    α x u = β x u :=
+  e.apply_eq_of_mpullback_fiberInclusionMap_apply_eq he hx (congrFun h _) hu
 
 /-- **Semibasic forms vanish on the fibres.** The pull-back to a fibre of a form of positive
 degree that is semibasic for `proj` is zero, since `proj` is constant on the fibre. No smoothness
