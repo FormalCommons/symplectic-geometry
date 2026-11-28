@@ -80,9 +80,10 @@ of dimension `2`, a class of `H²_dR(B)` is determined by its integral
 (`TauCeti.deRhamCohomology.injective_integral`), and `H²_dR(B)` is a line
 (`TauCeti.finrank_deRhamCohomology_top`).
 
-Finally, for `M` compact and oriented by an `oM` that each chart of `A` carries to the product of
+Finally, for `M` compact and oriented by an `oM` that a chart of `A` carries to the product of
 an orientation `oB` of the surface `B` and `complexCurveOrientation ℂ (OnePoint ℂ)`, the file
-computes `∫_M Θ ∧ proj^* β = c ∫_B β` when `Θ` has integral `c` along every fibre inclusion. Since
+computes `∫_M Θ ∧ proj^* β = c ∫_B β` when `Θ` has integral `c` along the fibre inclusions of
+that chart. Since
 `H²_dR(B)` is detected by integration, and the left side only sees the class of `β`
 (`TauCeti.integralTopForm_wedge_eq_of_sub_mem_exactForms_right`), it is enough to take for `β` a
 form of integral `1` (`TauCeti.exists_compactlySupportedClosedForms_integralTopForm_eq_one`)
@@ -126,7 +127,7 @@ remaining product form splits (`TauCeti.integralTopForm_wedge_mpullback_fst_snd`
 * `integralTopForm_wedge_mpullback_of_tsupport_subset`: `∫_M Θ ∧ proj^* β = c ∫_B β` for `β`
   supported in a smoothly contractible open subset of the base set of one chart.
 * `integralTopForm_wedge_mpullback`: `∫_M Θ ∧ proj^* β = c ∫_B β` for every `2`-form `β`, over a
-  compact connected base.
+  compact preconnected base.
 
 ## References
 
@@ -510,10 +511,8 @@ theorem integralTopForm_wedge_mpullback_of_tsupport_subset
     rw [SmoothForm.coe_mpullback]
     exact RoughForm.tsupport_mpullback_subset_preimage continuous_subtypeVal β.val
   have hαc : α ∈ compactlySupportedForms (IB.prod 𝓘(ℝ, ℂ)) (U × OnePoint ℂ) 2 := by
-    rw [mem_compactlySupportedForms]
-    refine ((hγc.prod isCompact_univ).of_isClosed_subset (isClosed_tsupport _) ?_)
-    rw [Set.prod_univ, SmoothForm.coe_mpullback]
-    exact RoughForm.tsupport_mpullback_subset_preimage continuous_fst γ.val
+    rw [mem_compactlySupportedForms, SmoothForm.coe_mpullback]
+    exact RoughForm.isCompact_tsupport_mpullback isProperMap_fst_of_compactSpace hγc
   have hαcc : α ∈ compactlySupportedClosedForms (IB.prod 𝓘(ℝ, ℂ)) (U × OnePoint ℂ) 2 :=
     (mem_compactlySupportedClosedForms _).2 ⟨hαc, SmoothForm.mpullback_mem_closedForms _ _
       (SmoothForm.mpullback_mem_closedForms _ _
@@ -567,18 +566,18 @@ theorem integralTopForm_wedge_mpullback_of_tsupport_subset
 
 omit [SigmaCompactSpace B] in
 /-- **The integral of `Θ ∧ proj^* β` over an oriented `2`-sphere bundle.** Let `proj : M → B` be a
-map from a compact boundaryless manifold `M` to a compact connected boundaryless surface `B` with
-an orientation `oB`, with a smooth atlas `A` of trivializations with model fibre the Riemann
-sphere. Orient `M` by `oM` such that every chart of `A` carries `oM` to the product of `oB` and of
-the complex orientation `complexCurveOrientation ℂ (OnePoint ℂ)` of the fibre. If `Θ` is a closed
-`2`-form on `M` whose integral along every fibre inclusion of a chart of `A` is `c`, then for
-every `2`-form `β` on `B`, `∫_M Θ ∧ proj^* β = c ∫_B β`. -/
-theorem integralTopForm_wedge_mpullback [CompactSpace B] [ConnectedSpace B] [T2Space M]
+map from a compact boundaryless manifold `M` to a compact preconnected boundaryless surface `B`
+with an orientation `oB`, with a smooth atlas `A` of trivializations with model fibre the Riemann
+sphere. Let `oM` be an orientation of `M` that the chart `A.trivAt x` of `A` carries to the
+product of `oB` and of the complex orientation `complexCurveOrientation ℂ (OnePoint ℂ)` of the
+fibre. If `Θ` is a closed `2`-form on `M` whose integral along every fibre inclusion of that
+chart is `c`, then for every `2`-form `β` on `B`, `∫_M Θ ∧ proj^* β = c ∫_B β`. -/
+theorem integralTopForm_wedge_mpullback [CompactSpace B] [PreconnectedSpace B] [T2Space M]
     [CompactSpace M] [BoundarylessManifold IM M]
     (oB : Manifold.Orientation IB B (Fin 2)) (oM : Manifold.Orientation IM M (Fin (2 + 2)))
-    (hoM : ∀ x, ∀ p ∈ (A.trivAt x).source, Manifold.Orientation.IsOrientationPreservingAt oM
+    (x : B) (hoM : ∀ p ∈ (A.trivAt x).source, Manifold.Orientation.IsOrientationPreservingAt oM
       (oB.prod (complexCurveOrientation ℂ (OnePoint ℂ))) (A.trivAt x) p)
-    {c : ℝ} (hΘ : ∀ x b (hb : b ∈ (A.trivAt x).baseSet),
+    {c : ℝ} (hΘ : ∀ b (hb : b ∈ (A.trivAt x).baseSet),
       integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
         (SmoothForm.mpullback ((A.trivAt x).fiberInclusionMap hb)
           ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb)
@@ -591,15 +590,14 @@ theorem integralTopForm_wedge_mpullback [CompactSpace B] [ConnectedSpace B] [T2S
   have hcl (φ : SmoothForm IB B ℝ 2) : φ ∈ closedForms IB B 2 :=
     mem_closedForms_of_finrank_le IB (by simpa using oB.card_eq.ge) φ
   -- A form `β₀` of integral `1` supported in a contractible open set over which `A` is trivial.
-  obtain ⟨b₀⟩ := ‹ConnectedSpace B›.toNonempty
-  obtain ⟨U, hb₀U, hUe, hUc⟩ := exists_mem_subset_isSmoothlyContractible (I := IB)
-    ((A.trivAt b₀).open_baseSet.mem_nhds (A.mem_baseSet_trivAt b₀))
+  obtain ⟨U, hxU, hUe, hUc⟩ := exists_mem_subset_isSmoothlyContractible (I := IB)
+    ((A.trivAt x).open_baseSet.mem_nhds (A.mem_baseSet_trivAt x))
   obtain ⟨β₀, hβ₀U, hβ₀⟩ :=
-    exists_compactlySupportedClosedForms_integralTopForm_eq_one oB b₀ (U.isOpen.mem_nhds hb₀U)
+    exists_compactlySupportedClosedForms_integralTopForm_eq_one oB x (U.isOpen.mem_nhds hxU)
   have hβ₀c : IsCompact (tsupport (α := EB [⋀^Fin 2]→L[ℝ] ℝ) β₀.val.val) :=
     (mem_compactlySupportedForms IB).1 ((mem_compactlySupportedClosedForms IB).1 β₀.prop).1
-  have hloc := integralTopForm_wedge_mpullback_of_tsupport_subset hA oB oM (hoM b₀) hUe hUc
-    (hΘ b₀) hβ₀c hβ₀U
+  have hloc := integralTopForm_wedge_mpullback_of_tsupport_subset hA oB oM hoM hUe hUc hΘ hβ₀c
+    hβ₀U
   -- `β` is cohomologous to `(∫ β) • β₀`, as both have the same integral.
   set t := integralTopForm oB β.val
   have hex : β - t • β₀.val ∈ exactForms IB B 2 := by
