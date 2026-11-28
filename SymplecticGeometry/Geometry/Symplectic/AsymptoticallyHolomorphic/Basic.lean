@@ -140,7 +140,9 @@ isometry (`SymplecticGeometry.RescaledUnitaryCharts.norm_mvfderiv_chart_apply_se
 `(2π k)^(-1/2) ‖∂ s(x)‖` is the operator norm of that model `∂`
 (`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq`). The
 model `∂` is additive, and its norm is at most that of the model connection, which at `0` is the
-derivative of the reading. Hence adding a section `t` to `s` changes the transversality
+derivative of the reading, so `(2π k)^(-1/2) ‖∂ s(x)‖ ≤ D.jetNorm k 1 s x`
+(`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm`).
+Hence adding a section `t` to `s` changes the transversality
 quantity `SymplecticGeometry.transversalityQuantity J α k s y`, which is
 `max ‖s y‖ ((2π k)^(-1/2) ‖∂ s(y)‖)`, by at most `D.jetNorm k 1 t y`
 (`SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`).
@@ -1368,6 +1370,21 @@ theorem rpow_mul_norm_oneZeroPart_powerConnection_eq
     rwa [D.chart_symm_zero hk x, norm_zero, mul_zero, zero_div, add_zero, one_mul, mul_zero,
       zero_mul, add_zero] at h
 
+/-- **The `1`-jet norm bounds the rescaled `∂ s` at the centre of a chart.** Let the metric of
+`M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. If the reading of `s` in the
+chart centred at `x` is differentiable at `0`, then `(2π k)^(-1/2)` times the operator norm of
+the `(1,0)`-part of `D_k s` at `x` is at most the `1`-jet norm `D.jetNorm k 1 s x`. -/
+theorem rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
+    {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
+    (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.oneZeroPart (powerConnection α k s x)‖ ≤
+      D.jetNorm k 1 s x := by
+  rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs, jetNorm_def]
+  refine (norm_modelDel_le _ _).trans ?_
+  rw [modelConnection_zero_eq_fderiv]
+  exact norm_fderiv_le_jetNormAt le_rfl _ _
+
 /-- **Stability of the transversality quantity.** Let the metric of `M` be
 `g(u, w) = σ(u, J w)`, let `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`, and let `s` and `t` be sections of
 `PowerBundle P k` whose readings in the chart centred at `y` are differentiable at `0`. Then the
@@ -1393,10 +1410,8 @@ theorem abs_transversalityQuantity_add_sub_le_jetNorm
     rw [add_sub_cancel_left, ← D.jetNorm_zero hk t y]
     exact D.jetNorm_mono k t y zero_le_one
   · refine (abs_norm_sub_norm_le _ _).trans ?_
-    rw [add_sub_cancel_left, jetNorm_def]
-    refine (norm_modelDel_le _ _).trans ?_
-    rw [modelConnection_zero_eq_fderiv]
-    exact norm_fderiv_le_jetNormAt le_rfl _ _
+    rw [add_sub_cancel_left, ← D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 ht]
+    exact D.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm hg hα hρ₀ hk hk0 ht
 
 end Riemannian
 
