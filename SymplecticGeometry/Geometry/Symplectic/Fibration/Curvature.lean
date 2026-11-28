@@ -125,6 +125,8 @@ exactly when `∂ᵢαⱼ(x) - ∂ⱼαᵢ(x)` is the differential of a smooth f
 * `TauCeti.IsEhresmannConnection.mvfderiv_val_horizontalLiftField_eq_of_mextDeriv_eq_zero`:
   for two forms with the same connection, closed at `x`, `τ(v₁♯, v₂♯)` and `τ'(v₁♯, v₂♯)` have
   the same derivative along vertical vectors at `x`.
+* `TauCeti.IsEhresmannConnection.contMDiff_val_horizontalLiftField`: for any two-form `τ` and
+  a `C^n` connection, `τ(v₁♯, v₂♯)` is `C^k` for `C^k` fields `v₁ v₂` and `k ≤ n`.
 * `TauCeti.IsEhresmannConnection.curvatureIn_coordChange`: the curvature read in two
   trivializations differs by the derivative of the coordinate change.
 * `TauCeti.IsEhresmannConnection.hasHamiltonianCurvature_iff_forall_exists`: for an atlas whose
@@ -275,6 +277,20 @@ theorem mvfderiv_val_horizontalLiftField_eq_of_mextDeriv_eq_zero
     rw [← SmoothBundleForm.eval₂_apply τ', ← SmoothBundleForm.eval₂_apply τ,
       SmoothBundleForm.eval₂_swap τ', SmoothBundleForm.eval₂_swap τ, hη']
   exact sub_left_injective (h'.symm.trans (hΩ.trans h₀))
+
+variable (τ) in
+omit [CompleteSpace EB] [CompleteSpace EM] in
+/-- **The function `τ(v₁♯, v₂♯)` is `C^k`.** For a two-form `τ` on `M`, a `C^n` Ehresmann
+connection `D` with `k ≤ n` on a `C^(k+1)` map `proj` and `C^k` fields `v₁ v₂` on `B`, the
+function `x ↦ τ(v₁♯ x, v₂♯ x)` on `M`, with `vᵢ♯` the horizontal lifts, is `C^k`. -/
+theorem contMDiff_val_horizontalLiftField {D : Π x : M, Submodule ℝ (TangentSpace IM x)}
+    (hD : IsEhresmannConnection IM IB n proj D) {k : ℕ∞ω} [ENat.LEInfty k] (hk : k ≤ n)
+    (hproj : ContMDiff IM IB (k + 1) proj) {v₁ v₂ : Π b : B, TangentSpace IB b}
+    (hv₁ : ContMDiff IB IB.tangent k (T% v₁)) (hv₂ : ContMDiff IB IB.tangent k (T% v₂)) :
+    ContMDiff IM 𝓘(ℝ) k
+      (fun x ↦ τ.val x ![hD.horizontalLiftField v₁ x, hD.horizontalLiftField v₂ x]) := by
+  simpa using τ.contMDiff_apply (b := id) (hD.contMDiff_horizontalLiftField_of_le hk hproj hv₁)
+    (hD.contMDiff_horizontalLiftField_of_le hk hproj hv₂)
 
 end TauCeti.IsEhresmannConnection
 
@@ -604,15 +620,8 @@ theorem hasHamiltonianCurvature_of_isClosed
     {σ : SmoothTwoForm IF F} (hτ : τ.IsClosed) (hτσ : A.RestrictsTo σ τ) :
     hD.HasHamiltonianCurvature A σ := by
   intro b' b hb v₁ v₂ hv₁ hv₂
-  have hproj : ContMDiff IM IB ∞ proj := hA.contMDiff_proj
-  -- The lifts of smooth fields are smooth, the connection being smooth.
-  have hL {v : Π b : B, TangentSpace IB b} (hv : ContMDiff IB IB.tangent ∞ (T% v)) :
-      ContMDiff IM IM.tangent ∞ (T% (hD.horizontalLiftField v)) := by
-    rw [← hD.horizontalLiftField_of_le v hn]
-    exact (hD.of_le hn).contMDiff_horizontalLiftField (by simpa using hproj) hv
-  have hg : ContMDiff IM 𝓘(ℝ) ∞
-      (fun x ↦ τ.val x ![hD.horizontalLiftField v₁ x, hD.horizontalLiftField v₂ x]) := by
-    simpa using τ.contMDiff_apply (b := id) (hL hv₁) (hL hv₂)
+  have hg := hD.contMDiff_val_horizontalLiftField τ hn
+    (by simpa using hA.contMDiff_proj) hv₁ hv₂
   exact ⟨_, hg.comp ((A.trivAt b').contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b') hb),
     hD.isHamiltonianVectorField_curvatureIn_of_isClosed (le_trans (by simp) hn) hA hτ hτσ hb
       ((hv₁ b).of_le (by simp)) ((hv₂ b).of_le (by simp))⟩

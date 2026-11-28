@@ -233,19 +233,17 @@ theorem mextDeriv_interior_curvatureIn_eq_zero {τ : SmoothTwoForm IM M}
     (A.trivAt b').contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b') hb
   -- The horizontal lifts are `C^2`, the connection being so.
   have hL {v : Π b : B, TangentSpace IB b} (hv : ContMDiff IB IB.tangent 2 (T% v)) :
-      ContMDiff IM IM.tangent 2 (T% (hD.horizontalLiftField v)) := by
-    rw [← hD.horizontalLiftField_of_le v hn]
-    exact (hD.of_le hn).contMDiff_horizontalLiftField (hproj.of_le (by simp)) hv
+      ContMDiff IM IM.tangent 2 (T% (hD.horizontalLiftField v)) :=
+    hD.contMDiff_horizontalLiftField_of_le hn (hproj.of_le (by simp)) hv
   set g : F → ℝ := fun y ↦ τ.val ((A.trivAt b').fiberInclusionMap hb y)
     ![hD.horizontalLiftField v₁ ((A.trivAt b').fiberInclusionMap hb y),
       hD.horizontalLiftField v₂ ((A.trivAt b').fiberInclusionMap hb y)]
   set β := mpullback IF IM ((A.trivAt b').fiberInclusionMap hb)
     (((mextDeriv τ.val).interior (hD.horizontalLiftField v₁)).interior
       (hD.horizontalLiftField v₂)) with hβ_def
-  have hg : ContMDiff IF 𝓘(ℝ) 2 g := by
-    have := τ.contMDiff_apply (b := id) (hL hv₁) (hL hv₂)
-    exact (by simpa using this : ContMDiff IM 𝓘(ℝ) 2 (fun x ↦ τ.val x
-      ![hD.horizontalLiftField v₁ x, hD.horizontalLiftField v₂ x])).comp (hι.of_le (by simp))
+  have hg : ContMDiff IF 𝓘(ℝ) 2 g :=
+    (hD.contMDiff_val_horizontalLiftField τ hn (hproj.of_le (by simp)) hv₁ hv₂).comp
+      (hι.of_le (by simp))
   have hβ : IsSmoothForm IF 1 β :=
     (((isSmoothForm_mextDeriv τ.isSmoothForm (n := 1) (by simp)).interior
       ((hL hv₁).of_le (by simp))).interior ((hL hv₂).of_le (by simp))).mpullback
