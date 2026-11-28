@@ -50,7 +50,9 @@ complex conjugation.
   subspace is `⊥` can be added to `S` without changing its spectral subspace.
 * `Module.End.spectralSubspace_empty` and `Module.End.spectralSubspace_univ`.
 * `Module.End.spectralSubspace_neg`: the spectral subspace of `-A` for `S` is that of `A` for `-S`;
-  `Module.End.spectralSubspace_smul_one_sub`: the same for `c • 1 - A` and `c - S`.
+  `Module.End.spectralSubspace_smul_one_sub`: the same for `c • 1 - A` and `c - S`. Both are
+  cases of `Module.End.spectralSubspace_smul_add_smul_one`, for `a • A + c • 1` with real
+  `a ≠ 0`, and the preimage of `S` under `z ↦ a * z + c`.
 
 The splitting uses Mathlib's `Polynomial.sup_ker_aeval_eq_ker_aeval_mul_of_coprime` and
 `Polynomial.disjoint_ker_aeval_of_isCoprime`, and the sorting of the irreducible factors of a
@@ -126,27 +128,54 @@ theorem spectralSubspace_mono (h : S ⊆ T) : A.spectralSubspace S ≤ A.spectra
     let ⟨p, hp, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
     mem_spectralSubspace_iff.2 ⟨p, hp, fun z hz => h (hpS z hz), hpx⟩
 
+/-- For real `a ≠ 0` and `c`, the spectral subspace of `a • A + c • 1` for `S` is that of `A`
+for the set of `z` with `a * z + c ∈ S`. -/
+theorem spectralSubspace_smul_add_smul_one (A : Module.End ℝ V) {a : ℝ} (ha : a ≠ 0) (c : ℝ)
+    (S : Set ℂ) :
+    (a • A + c • 1).spectralSubspace S =
+      A.spectralSubspace ((fun z => (a : ℂ) * z + c) ⁻¹' S) := by
+  have key (B : Module.End ℝ V) {a : ℝ} (ha : a ≠ 0) (c : ℝ) (T : Set ℂ) :
+      (a • B + c • 1).spectralSubspace T ≤
+        B.spectralSubspace ((fun z => (a : ℂ) * z + c) ⁻¹' T) := by
+    intro x hx
+    obtain ⟨p, hp0, hpT, hpx⟩ := mem_spectralSubspace_iff.1 hx
+    refine mem_spectralSubspace_iff.2
+      ⟨p.comp (C a * X + C c), fun h => hp0 ?_, fun z hz => ?_, ?_⟩
+    · refine (comp_eq_zero_iff.1 h).resolve_right fun h' => ha ?_
+      simpa using congrArg (fun q : ℝ[X] => q.coeff 1) h'.2
+    · exact hpT _ (by simpa [aeval_comp] using hz)
+    · rwa [aeval_comp, map_add, map_mul, aeval_C, aeval_C, aeval_X,
+        Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
+  refine le_antisymm (key A ha c S) ?_
+  have hA : a⁻¹ • (a • A + c • 1) + (-(a⁻¹ * c)) • (1 : Module.End ℝ V) = A := by
+    rw [smul_add, smul_smul, inv_mul_cancel₀ ha, one_smul, smul_smul, neg_smul,
+      add_neg_cancel_right]
+  have hS : (fun z => ((a⁻¹ : ℝ) : ℂ) * z + ((-(a⁻¹ * c) : ℝ) : ℂ)) ⁻¹'
+      ((fun z => (a : ℂ) * z + c) ⁻¹' S) = S := by
+    ext z
+    have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 ha
+    simp only [Set.mem_preimage, Complex.ofReal_inv, Complex.ofReal_neg, Complex.ofReal_mul]
+    field_simp
+    ring_nf
+  simpa only [hA, hS] using key (a • A + c • 1) (inv_ne_zero ha) (-(a⁻¹ * c))
+    ((fun z => (a : ℂ) * z + c) ⁻¹' S)
+
 /-- The spectral subspace of `c • 1 - A` for `S` is that of `A` for the set of `z` with
 `c - z ∈ S`. -/
 theorem spectralSubspace_smul_one_sub (A : Module.End ℝ V) (c : ℝ) (S : Set ℂ) :
     (c • 1 - A).spectralSubspace S = A.spectralSubspace ((fun z => (c : ℂ) - z) ⁻¹' S) := by
-  have key (B : Module.End ℝ V) (T : Set ℂ) :
-      (c • 1 - B).spectralSubspace T ≤ B.spectralSubspace ((fun z => (c : ℂ) - z) ⁻¹' T) := by
-    intro x hx
-    obtain ⟨p, hp0, hpT, hpx⟩ := mem_spectralSubspace_iff.1 hx
-    refine mem_spectralSubspace_iff.2 ⟨p.comp (C c - X), fun h => hp0 ?_, fun z hz => ?_, ?_⟩
-    · have hinv : (C c - X).comp (C c - X) = X := by simp [sub_comp]
-      have h' := congrArg (·.comp (C c - X)) h
-      rwa [comp_assoc, hinv, comp_X, zero_comp] at h'
-    · exact hpT _ (by simpa [aeval_comp] using hz)
-    · rwa [aeval_comp, map_sub, aeval_C, aeval_X, Algebra.algebraMap_eq_smul_one]
-  refine le_antisymm (key A S) ?_
-  simpa [Set.preimage_preimage] using key (c • 1 - A) ((fun z => (c : ℂ) - z) ⁻¹' S)
+  convert spectralSubspace_smul_add_smul_one A (neg_ne_zero.2 one_ne_zero) c S using 2
+  · rw [neg_one_smul, neg_add_eq_sub]
+  · ext z
+    simp [neg_add_eq_sub]
 
 /-- The spectral subspace of `-A` for `S` is that of `A` for `-S`. -/
 theorem spectralSubspace_neg (A : Module.End ℝ V) (S : Set ℂ) :
     (-A).spectralSubspace S = A.spectralSubspace (-S) := by
-  convert spectralSubspace_smul_one_sub A 0 S using 2 <;> [simp; (ext; simp)]
+  convert spectralSubspace_smul_add_smul_one A (neg_ne_zero.2 one_ne_zero) 0 S using 2
+  · simp
+  · ext z
+    simp
 
 /-- An endomorphism commuting with `A` maps the spectral subspaces of `A` into themselves. -/
 theorem mapsTo_spectralSubspace_of_comm {f : Module.End ℝ V} (h : Commute A f) (S : Set ℂ) :
