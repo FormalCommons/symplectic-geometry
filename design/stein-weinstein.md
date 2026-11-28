@@ -3537,10 +3537,10 @@ the case that Proposition 5 uses; issue 22e compares it with Giroux's
 statement and records any difference in `ERRATA.md`.
 
 **Proposition 5, in Lean.** A sketch in the same sense. In the setting
-above, with `S` the unit
-circle bundle `TauCeti.sphereBundle ℂ (PowerBundle (ι *ᵖ P) k)` (the
-pull-back by `TauCeti.PrincipalBundle.pullback`, the smooth structure by
-`TauCeti.sphereBundleChartedSpace` with radius `1`):
+above, with `S` the circle bundle of 22a for `Q = ι *ᵖ P` (the
+pull-back by `TauCeti.PrincipalBundle.pullback`), that is, the principal
+`Circle`-bundle of unitary frames
+`ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)`:
 
 ```lean
 theorem exists_isStrongFilling_compl_zeroSet … :
@@ -3563,8 +3563,8 @@ symplectomorphism of boundaryless manifolds, as issue 28 states it. For
 issue 26, 22h also proves that `Ψ` pulls the corrected primitive
 $\lambda'$ of Lemma 7 back to Tau Ceti's primitive
 `RoughForm.interior Y σW.val` on the interior. ∂F is
-identified with the unit circle bundle of the normal bundle by `e`
-followed by the inverse of `normalSpaceEquivOfTransverseSection`, for the
+identified with the unit circle bundle of the normal bundle by `e`,
+then `circleBundleDiffeomorph` onto the unit vectors, then the inverse of `normalSpaceEquivOfTransverseSection`, for the
 fibre metric transported along it (22a).
 
 **The construction of `F`.** No real blow-up is built. With $\lambda'$
@@ -3597,16 +3597,23 @@ sign of *Liouville structures*.
 
 - 22a, `Geometry/Symplectic/AsymptoticallyHolomorphic/Power/Sphere.lean`: for a principal
   `Circle`-bundle `Q → B` with connection form `α` and `k : ℤ`, the
-  unit circle bundle `TauCeti.sphereBundle ℂ (PowerBundle Q k)` with its
-  smooth structure; `PowerBundle.sphereScale`, `(v, r) ↦ r • v`, smooth
-  on `S × ℝ`, a diffeomorphism of
+  unit circle bundle `S` of `PowerBundle Q k`, which is the library's
+  smooth principal `Circle`-bundle of unitary frames
+  `ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)`
+  (`instPrincipalBundleCircleFiber`, `contMDiffFiberBundle_circleFiber`,
+  `Geometry/Manifold/VectorBundle/Hermitian/CircleBundle.lean`); no new
+  circle bundle is defined, and the unit vectors are reached only through
+  `circleBundleDiffeomorph`. On `S`: `PowerBundle.sphereScale`,
+  `(φ, r) ↦ r • φ 1`, smooth on `S × ℝ`, a diffeomorphism of
   `S × Ioi 0` onto the complement of the zero section; and
   `PowerBundle.sphereConnectionForm α k`, the real one-form
-  $A_v(\xi)=\langle i v, D_k\text{-vertical part of }\xi\rangle$, with
-  its value `1` on the rotation field and
-  `mextDeriv_sphereConnectionForm` ($dA=\pi^*(k F_\alpha)$), proved as
+  $A_\varphi(\xi)=\langle i\,\varphi(1), D_k\text{-vertical part of }\xi\rangle$,
+  with `PowerBundle.isCircleConnectionForm_sphereConnectionForm`
+  (`IsCircleConnectionForm`) and its curvature `k • F_α`, so that
+  `IsCircleConnectionForm.mpullback_curvature` gives
+  $dA=\pi^*(k F_\alpha)$; the curvature comes from
   `mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul` for the
-  tautological section over `S`. Also the transport of the fibre metric
+  tautological section `φ ↦ φ 1` over `S`. Also the transport of the fibre metric
   of `ι *ᵖ PowerBundle P k` to the normal bundle of a transverse zero set
   along `normalSpaceEquivOfTransverseSection`, and the identification of
   `PowerBundle (ι *ᵖ P) k` with `ι *ᵖ PowerBundle P k` (Tau Ceti's
