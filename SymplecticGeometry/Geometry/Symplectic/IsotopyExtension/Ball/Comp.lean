@@ -18,7 +18,9 @@ as a compactly supported Hamiltonian diffeotopy, carries symplectic ball embeddi
 ball embeddings. This is a step of the proof of McDuff–Salamon, Proposition 7.1.22 (second part),
 where the diffeotopy moreover fixes every point outside a compact subset of the open ball, so that
 its slices map `B(r)` onto itself (Mathlib's `Set.image_perm`, applied to the slice as an
-equivalence).
+equivalence). A smooth family of symplectic balls can also be reparametrized by a smooth family of
+symplectic self-embeddings of a smaller ball that map that ball into itself, as the normalization
+of a family of ball embeddings does in the proof of McDuff–Salamon, Theorem 7.1.23.
 
 ## Main results
 
@@ -26,6 +28,9 @@ equivalence).
   for a smooth injective `f` with `f^* τ = σ`.
 * `SymplecticGeometry.IsSymplecticBallEmbedding.diffeotopy_comp`: `z ↦ Φ (s, j z)` is a
   symplectic ball embedding when the slice `Φ_s` preserves `σ`.
+* `SymplecticGeometry.IsSymplecticBallFamily.comp_of_mapsTo`: `(t, z) ↦ e (t, χ (t, z))` is a
+  smooth family of symplectic ball embeddings of `B(R)` when every `χ_t` is a symplectic
+  embedding of `B(R)`, `R < r`, that maps `B(R)` into itself.
 * `TauCeti.SymplecticForm.IsSymplectomorphism.isSymplecticBallEmbedding`: a continuous linear
   equivalence `e : StdSpace (Fin n) ≃L[ℝ] W` that pulls a symplectic form `σ` on `W` back to the
   standard form is a symplectic embedding of every closed ball for the constant form of `σ`.
@@ -33,7 +38,7 @@ equivalence).
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
-  Proposition 7.1.22.
+  Proposition 7.1.22, and the proof of Theorem 7.1.23.
 -/
 
 public section
@@ -78,6 +83,48 @@ theorem IsSymplecticBallEmbedding.diffeotopy_comp (hj : IsSymplecticBallEmbeddin
     (by rw [← SmoothForm.coe_mpullback _ (Φ.timeSlice s).contMDiff,
       SmoothForm.mem_diffeomorphStabilizer.1 hΦ])
   simpa only [comp_def, Diffeotopy.timeSlice_apply] using h
+
+/-- **Reparametrizing a family of symplectic balls.** Let `e` be a smooth family of symplectic
+embeddings of `B(r)` into `(M, σ)`, and `χ` a jointly smooth family of self-maps of
+`StdSpace (Fin n)` whose slices are symplectic embeddings of a smaller ball `B(R)`, `R < r`, for
+`ω₀`, each mapping `B(R)` into itself. Then `(t, z) ↦ e (t, χ (t, z))` is a smooth family of
+symplectic embeddings of `B(R)`. -/
+theorem IsSymplecticBallFamily.comp_of_mapsTo {e : unitInterval × StdSpace (Fin n) → M}
+    (he : IsSymplecticBallFamily σ r e) {R : ℝ} (hRr : R < r)
+    {χ : unitInterval × StdSpace (Fin n) → StdSpace (Fin n)}
+    (hχ : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, StdSpace (Fin n))) 𝓘(ℝ, StdSpace (Fin n)) ∞ χ)
+    (hχe : ∀ t, IsSymplecticBallEmbedding (stdForm (Fin n)).constSmooth R fun z ↦ χ (t, z))
+    (hχR : ∀ t, Set.MapsTo (fun z ↦ χ (t, z)) (closedBall 0 R) (closedBall 0 R)) :
+    IsSymplecticBallFamily σ R fun p ↦ e (p.1, χ p) := by
+  obtain ⟨U, hU, hrU, heU⟩ := he.exists_contMDiffOn
+  have hRU : ∀ t, ∀ z ∈ closedBall (0 : StdSpace (Fin n)) R, χ (t, z) ∈ U := fun t z hz ↦
+    hrU (closedBall_subset_closedBall hRr.le (hχR t hz))
+  -- A neighbourhood `V` of `B(R)` that every `χ_t` maps into `U`, by the tube lemma.
+  obtain ⟨_u, V, -, hV, hu, hRV, hUV⟩ := generalized_tube_lemma isCompact_univ
+    (isCompact_closedBall (0 : StdSpace (Fin n)) R) (hU.preimage hχ.continuous)
+    fun p hp ↦ hRU p.1 p.2 hp.2
+  refine (isSymplecticBallFamily_def _ _ _).2
+    ⟨⟨V, hV, hRV, heU.comp (contMDiffOn_fst.prodMk hχ.contMDiffOn) fun p hp ↦
+      ⟨Set.mem_univ _, hUV ⟨hu (Set.mem_univ _), hp.2⟩⟩⟩, fun t ↦ ?_⟩
+  have hj := he.isSymplecticBallEmbedding t
+  have hχt : ContMDiff 𝓘(ℝ, StdSpace (Fin n)) 𝓘(ℝ, StdSpace (Fin n)) ∞ fun z ↦ χ (t, z) :=
+    hχ.comp (contMDiff_const.prodMk contMDiff_id)
+  obtain ⟨U', hU', hrU', hjU'⟩ := hj.exists_contMDiffOn
+  refine (isSymplecticBallEmbedding_def _ _ _).2
+    ⟨⟨(fun z ↦ χ (t, z)) ⁻¹' U', hU'.preimage hχt.continuous,
+      fun z hz ↦ hrU' (closedBall_subset_closedBall hRr.le (hχR t hz)),
+      hjU'.comp hχt.contMDiffOn fun _ hz ↦ hz⟩,
+      hj.injOn.comp (hχe t).injOn
+        fun z hz ↦ closedBall_subset_closedBall hRr.le (hχR t hz), fun z hz ↦ ?_⟩
+  have hχz : χ (t, z) ∈ ball 0 r :=
+    closedBall_subset_ball hRr (hχR t (ball_subset_closedBall hz))
+  have hjz : MDifferentiableAt 𝓘(ℝ, StdSpace (Fin n)) I (fun w ↦ e (t, w)) (χ (t, z)) :=
+    (hjU'.contMDiffAt (hU'.mem_nhds (hrU' (ball_subset_closedBall hχz)))).mdifferentiableAt
+      (by simp)
+  have h := mpullback_comp_at (hχt.mdifferentiableAt (by simp) (x := z)) hjz σ.val
+  simp only [Function.comp_def] at h
+  rw [h, mpullback_apply_congr (f := fun w ↦ χ (t, w)) (x := z) (hj.mpullback_eq hχz)]
+  exact (hχe t).mpullback_eq hz
 
 /-- A continuous linear equivalence `e : StdSpace (Fin n) ≃L[ℝ] W` that pulls a symplectic form
 `σ` on `W` back to the standard form is a symplectic embedding of the closed ball `B(r)` into `W`
