@@ -159,30 +159,26 @@ theorem IsUniformlyTransverse.eventually_zeroSet
         (ContinuousMap.subtypeVal {x : M | s k x = 0}).IsNConnected (j + 1) ∧
         (letI := transverseZeroSetChartedSpace (E := E') (by simp) hsm
           (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-            (fun x ↦ (VectorBundle.finrank_eq ℂ (PowerModel k) (PowerBundle P k) x).trans
-              (PowerModel.finrank_eq_one k)) (powerConnection α k)
+            (PowerBundle.finrank_eq_one P k) (powerConnection α k)
             (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom)
           (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
             PowerModel.finrank_eq_one, hn, hE']; ring)
         hc.tames.isNondegenerate.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E')
           (SmoothEmbedding.ofTransverseSection (E := E') (by simp) hsm
             (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-              (fun x ↦ (VectorBundle.finrank_eq ℂ (PowerModel k) (PowerBundle P k) x).trans
-                (PowerModel.finrank_eq_one k)) (powerConnection α k)
+              (PowerBundle.finrank_eq_one P k) (powerConnection α k)
               (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom)
             (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
               PowerModel.finrank_eq_one, hn, hE']; ring))) ∧
         (letI := transverseZeroSetChartedSpace (E := E') (by simp) hsm
           (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-            (fun x ↦ (VectorBundle.finrank_eq ℂ (PowerModel k) (PowerBundle P k) x).trans
-              (PowerModel.finrank_eq_one k)) (powerConnection α k)
+            (PowerBundle.finrank_eq_one P k) (powerConnection α k)
             (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom)
           (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
             PowerModel.finrank_eq_one, hn, hE']; ring)
         haveI := isManifold_transverseZeroSet (E := E') (by simp) hsm
           (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-            (fun x ↦ (VectorBundle.finrank_eq ℂ (PowerModel k) (PowerBundle P k) x).trans
-              (PowerModel.finrank_eq_one k)) (powerConnection α k)
+            (PowerBundle.finrank_eq_one P k) (powerConnection α k)
             (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom)
           (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
             PowerModel.finrank_eq_one, hn, hE']; ring)
@@ -196,8 +192,7 @@ theorem IsUniformlyTransverse.eventually_zeroSet
               ).toHomologicalOrientation (n := 2 * j + 3) (by rw [hn]; ring)).fundamentalClass
             (by rw [hn]; ring)) =
           (((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-              (fun x ↦ (VectorBundle.finrank_eq ℂ (PowerModel k) (PowerBundle P k) x).trans
-                (PowerModel.finrank_eq_one k)) (powerConnection α k) hsm hdom
+              (PowerBundle.finrank_eq_one P k) (powerConnection α k) hsm hdom
               (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
                 PowerModel.finrank_eq_one, hn, hE']; ring)
               ).isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation
@@ -238,8 +233,7 @@ theorem IsUniformlyTransverse.eventually_zeroSet
   have : PathConnectedSpace M := pathConnectedSpace_iff_connectedSpace.2 ‹_›
   exact ⟨hsm, hdom, hne, (hconn.pathConnectedSpace_iff (by omega)).2 this, hconn,
     isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-      (fun x ↦ (VectorBundle.finrank_eq ℂ (PowerModel k) (PowerBundle P k) x).trans
-        (PowerModel.finrank_eq_one k)) (powerConnection α k) hsm hdom
+      (PowerBundle.finrank_eq_one P k) (powerConnection α k) hsm hdom
       (hE k),
     singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt hc
       (PowerModel.finrank_eq_one k) (powerConnection α k) hsm hdom
