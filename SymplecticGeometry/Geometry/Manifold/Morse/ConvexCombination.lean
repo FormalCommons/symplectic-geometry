@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 import TauCeti.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.OfCubic
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
+import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
 /-!
@@ -43,10 +44,12 @@ linearization of `X` at `p`, and `B`, `B'` for the second derivatives of `f`, `g
 at `p`. By `TauCeti.exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv`,
 `c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for some `c > 0`, and the same for `B'`. Such an
 inequality makes the form and the operator have the same kernel
-(`ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le`), so `ker A = ker B = 0`. By
-convexity of `‖·‖ ^ 2`, the second derivative `(1 - s) • B + s • B'` of the combination satisfies
-the inequality with the constant `min c c'`, so its kernel is `ker A = 0`: it is injective, hence
-invertible in finite dimension (`ContinuousLinearMap.isInvertible_of_injective`).
+(`ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le`), so `ker A = ker B = 0`. Applied
+to the functionals `B v`, `B' v` at `A v`, with no error term,
+`ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply` shows that the second derivative
+`(1 - s) • B + s • B'` of the combination satisfies the inequality with the constant
+`min c c' / 2`. So its kernel is `ker A = 0`: it is injective, hence invertible in finite
+dimension (`ContinuousLinearMap.isInvertible_of_injective`).
 
 In the birth–death case, read `f` and `g` in the chart at `p` as `F` and `G`, with Hessians `B` and
 `B'`, and `X` as `Y`, with linearization `A`. The second-order inequality gives
@@ -131,23 +134,21 @@ theorem IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul {p : M}
       fderiv_const_smul h₂, hf'.fderiv_eq_zero,
       fderiv_comp_extChartAt_symm_eq_zero_of_mem_criticalPoints hgp, smul_zero, smul_zero,
       add_zero]
-  -- The combination satisfies the inequality with the constant `min c c'`, since `‖·‖ ^ 2` is
-  -- convex, so it has the kernel of `A`, which is trivial.
+  -- The combination satisfies the inequality with the constant `min c c' / 2`, by
+  -- `ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply`, so it has the kernel of `A`,
+  -- which is trivial.
   have hm : 0 < min c c' := lt_min hc hc'
-  have hcBs (v : E) : min c c' * (‖A v‖ ^ 2 + ‖((1 - s) • B + s • B') v‖ ^ 2) ≤
+  have hcBs (v : E) : min c c' / 2 * (‖A v‖ ^ 2 + ‖((1 - s) • B + s • B') v‖ ^ 2) ≤
       ((1 - s) • B + s • B') v (A v) := by
-    have hsq : ‖(1 - s) • B v + s • B' v‖ ^ 2 ≤ (1 - s) * ‖B v‖ ^ 2 + s * ‖B' v‖ ^ 2 := by
-      simpa using ((convexOn_norm convex_univ).pow (fun _ _ ↦ norm_nonneg _) 2).2
-        (mem_univ (B v)) (mem_univ (B' v)) (sub_nonneg.2 hs₁) hs₀ (by ring)
-    simp only [add_apply, smul_apply, smul_eq_mul]
-    have h₁ := mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_right (min_le_left c c')
-      (by positivity : (0 : ℝ) ≤ ‖A v‖ ^ 2 + ‖B v‖ ^ 2)).trans (hcB v)) (sub_nonneg.2 hs₁)
-    have h₂ := mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_right (min_le_right c c')
-      (by positivity : (0 : ℝ) ≤ ‖A v‖ ^ 2 + ‖B' v‖ ^ 2)).trans (hcB' v)) hs₀
-    nlinarith [mul_le_mul_of_nonneg_left hsq hm.le]
+    simpa only [add_zero, smul_apply, add_apply] using
+      ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply (e := 0) (η := 0) hm
+        ⟨hs₀, hs₁⟩
+        ((mul_le_mul_of_nonneg_right (min_le_left c c') (by positivity)).trans (hcB v))
+        ((mul_le_mul_of_nonneg_right (min_le_right c c') (by positivity)).trans (hcB' v))
+        (by simpa using sq_nonneg _) (by simp)
   rw [hBs]
   refine ContinuousLinearMap.isInvertible_of_injective (LinearMap.ker_eq_bot.1 ?_)
-  rw [ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le hm hcBs]
+  rw [ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le (half_pos hm) hcBs]
   exact hA
 
 
