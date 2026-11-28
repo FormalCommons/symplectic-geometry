@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCurvature
 import SymplecticGeometry.Geometry.Symplectic.Fibration.SmallDisc
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ContractedExtDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -126,6 +127,13 @@ curvature of [McDuffSalamon2017] is its negative.
   `hasHamiltonianCurvature_iff_forall_exists` it suffices to read the curvature at `b` in the
   chart `A.trivAt b`; there the vanishing periods above make it Hamiltonian
   (`IsSymplectic.exists_isHamiltonianVectorField_curvatureIn`).
+* `TauCeti.IsEhresmannConnection.hasHamiltonianDiscHolonomy_tfae`: for a compact total space and
+  a connected fibre, Hamiltonian holonomy around discs, Hamiltonian curvature, and the exactness
+  of the curls `∂ᵢαⱼ - ∂ⱼαᵢ` for every connection two-form of `D`
+  (`MapFiber.Atlas.HasExactMixedCurl`, through
+  `TauCeti.IsEhresmannConnection.hasHamiltonianCurvature_iff_local`) are equivalent. A compact
+  total space makes `proj` proper; over a nonempty base it makes `F` compact, and over an empty
+  base all three conditions hold.
 
 ## References
 
@@ -719,6 +727,48 @@ theorem hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy [PreconnectedSpace
   have := (A.trivAt b).compactSpace_of_isProperMap (A.mem_baseSet_trivAt b) hfp
   exact hS.exists_isHamiltonianVectorField_curvatureIn hA hG hσ (A.mem_baseSet_trivAt b) hV₁ hV₂
     fun c hc hcp ↦ hH.pathIntegral_interior_curvatureIn_eq_zero hσ hfp hA hG hS b hV₁ hV₂ hc hcp
+
+/-- **Hamiltonian holonomy around discs, Hamiltonian curvature and the local condition.** Let `D`
+be a smooth Ehresmann connection on a smooth map `proj` with compact total space `M`, with a
+smooth atlas `A` whose coordinate changes preserve a symplectic form `σ` on the connected model
+fibre `F`, and let `D` be symplectic for `A` and `σ`. Fix a basis `bs` of `EB`. The following are
+equivalent:
+1. the holonomy of `D` around every loop that bounds a smooth disc, read in any chart of `A` at
+   the base point of the loop, is a Hamiltonian diffeomorphism of `σ`;
+2. `D` has Hamiltonian curvature: the curvature of any two smooth vector fields on `B`, read in
+   any chart of `A`, is a Hamiltonian vector field of `σ` on each fibre;
+3. for every two-form `τ` on `M` that restricts to `σ` on the fibres of `A`, is vertically
+   closed and has `D` as its horizontal spaces, the curls `∂ᵢαⱼ - ∂ⱼαᵢ` of the mixed components
+   of `τ` in the charts of `A` over the coordinate patches of `B` are exact one-forms on `F`
+   (`MapFiber.Atlas.HasExactMixedCurl`).
+
+When `B` is empty, so is `M`, and all three hold.
+
+Milestone: *Curvature identity for symplectic connections*. -/
+theorem hasHamiltonianDiscHolonomy_tfae [CompactSpace M] [ConnectedSpace F]
+    {σ : SmoothTwoForm IF F} (hσ : σ.IsSymplectic) (hA : A.IsContMDiff ∞ IB IF IM)
+    (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hS : hD.IsSymplectic A σ)
+    {ι : Type*} [Finite ι] (bs : Module.Basis ι ℝ EB) :
+    List.TFAE [hD.HasHamiltonianDiscHolonomy A σ, hD.HasHamiltonianCurvature A σ,
+      ∀ τ : SmoothTwoForm IM M, A.RestrictsTo σ τ → SmoothTwoForm.IsVerticallyClosed IB proj τ →
+        SmoothTwoForm.horizontalDistribution IB proj τ = D → A.HasExactMixedCurl IB IF τ bs] := by
+  have hfp : IsProperMap proj := hA.contMDiff_proj.continuous.isProperMap
+  tfae_have 1 → 2 := hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy hσ hfp hA hG hS
+  tfae_have 2 → 1 := hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature hσ hfp hA hG hS
+  tfae_have 2 → 3 := by
+    rintro hH τ hτσ hτv rfl
+    exact (hasHamiltonianCurvature_iff_local hD (by simp) hA hσ.isNondegenerate hτv hτσ bs).1 hH
+  tfae_have 3 → 2 := by
+    intro h
+    -- Over an empty base the condition is vacuous; otherwise `F` is compact, so `D` comes from a
+    -- connection two-form, for which the local condition holds.
+    rcases isEmpty_or_nonempty B with hB | ⟨⟨b⟩⟩
+    · exact (hasHamiltonianCurvature_def hD A σ).2 fun _ b ↦ isEmptyElim b
+    have := (A.trivAt b).compactSpace_of_isProperMap (A.mem_baseSet_trivAt b) hfp
+    obtain ⟨τ, hτσ, hτv, rfl⟩ := hS.exists_restrictsTo_isVerticallyClosed hA hG hσ
+    exact (hasHamiltonianCurvature_iff_local hD (by simp) hA hσ.isNondegenerate hτv hτσ bs).2
+      (h τ hτσ hτv rfl)
+  tfae_finish
 
 end ChartDiscLimit
 
