@@ -7,9 +7,18 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Geometry.Manifold.Riemannian.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Geometry.Manifold.Algebra.Structures
 import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import Mathlib.Topology.Separation.Basic
+import TauCeti.Topology.MetricSpace.Thickening
+import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
+import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
+import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 
 /-!
 # Cut-offs near a compact set with differential small against a function
@@ -25,11 +34,38 @@ chart: two cut-offs `β₁`, `β₂` for `K₁` and `K₂` combine into the cut-
 `(1 - β₂) dβ₁ + (1 - β₁) dβ₂` has norm at most `‖dβ₁‖ + ‖dβ₂‖`, so the bounds add up. A compact
 `K` is a finite union of compact pieces inside chart sources (`IsCompact.finite_compact_cover`).
 
+Inside one chart `ψ` of a boundaryless manifold, such a cut-off exists when `h` is `C²` near `K`
+and vanishes to first order on `K`. Read in the chart, `h` is `C²`
+(`PartialDiffeomorph.contDiffOn_comp_symm`) and vanishes to first order on the image `K̃` of `K`
+(`PartialDiffeomorph.fderiv_comp_symm_eq_zero_iff`, from Tau Ceti's critical-point API), so
+`|h| ≤ A d²` near `K̃`, `d` the distance to `K̃`
+(`IsCompact.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mul_infDist`).
+The Euclidean cut-off `b` of the `δ`-thickening of `K̃`
+(`SymplecticGeometry.exists_contDiff_cutoff_cthickening`) is supported where `d ≤ 3 δ` and has
+`‖db‖ ≤ 1 / δ`, so `|h| * ‖db‖ ≤ 9 A δ`
+(`SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`). Pulled back by `ψ`
+and extended by `0`, its differential is at most a constant times `‖db‖`, the constant depending
+only on `ψ` and a compact set of the chart containing the support, since the differential of `ψ`
+is bounded there for the Riemannian
+norm (`PartialDiffeomorph.exists_norm_mfderiv_indicator_comp_le`, which rests on
+`PartialDiffeomorph.exists_norm_mvfderiv_le_mul_norm`). Taking `δ` small gives the bound `ε`.
+
 ## Main results
 
 * `IsCompact.exists_cutoff_of_forall_subset_chart_source`: if every compact subset of `K` inside
   the source of a chart has cut-offs whose differential is as small as wanted against `h`, so has
   `K`.
+* `SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`: the Euclidean
+  estimate `|f| * ‖db‖ ≤ 9 A δ` for `|f| ≤ A d²` and a cut-off `b` of the `δ`-thickening.
+* `IsCompact.exists_cutoff_of_subset_chart_source`: the cut-off for a compact set inside the
+  source of one chart of a boundaryless manifold, when `h` is `C²` near `K` and `h` and `dh`
+  vanish on `K`.
+
+## References
+
+These cut-offs serve the first step of the proof of Lemma 12.9 in
+
+* [K. Cieliebak, Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012]
 -/
 
 public section
@@ -152,3 +188,148 @@ theorem IsCompact.exists_cutoff_of_forall_subset_chart_source {h : M → ℝ} {K
   gcongr
   rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
   nlinarith
+
+/-! ### The Euclidean estimate -/
+
+namespace SymplecticGeometry
+
+/-- Let `b : E → ℝ` be supported in the closed `3 δ`-thickening of `K`, with derivative of norm at
+most `1 / δ`, and let `|f| ≤ A d²` on that thickening, `d` the distance to `K` and `A ≥ 0`. Then
+`|f| * ‖db‖ ≤ 9 A δ` everywhere. -/
+theorem abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening {f b : E → ℝ} {K : Set E}
+    {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) (hb : tsupport b ⊆ Metric.cthickening (3 * δ) K)
+    (hbd : ∀ y, ‖fderiv ℝ b y‖ ≤ 1 / δ)
+    (hf : ∀ y ∈ Metric.cthickening (3 * δ) K, |f y| ≤ A * Metric.infDist y K ^ 2) (y : E) :
+    |f y| * ‖fderiv ℝ b y‖ ≤ 9 * A * δ := by
+  by_cases hyb : y ∈ tsupport b
+  · have hy3 := hb hyb
+    have hKne : K.Nonempty := by
+      by_contra hne
+      rw [not_nonempty_iff_eq_empty.1 hne, Metric.cthickening_empty] at hy3
+      exact hy3
+    have hdist : Metric.infDist y K ≤ 3 * δ :=
+      (TauCeti.mem_cthickening_iff_infDist_le hKne (by positivity)).1 hy3
+    have hfy : |f y| ≤ A * (3 * δ) ^ 2 :=
+      (hf y hy3).trans (by gcongr; exact Metric.infDist_nonneg)
+    calc |f y| * ‖fderiv ℝ b y‖ ≤ A * (3 * δ) ^ 2 * (1 / δ) := by gcongr; exact hbd y
+      _ = 9 * A * δ := by field_simp; ring
+  · rw [fderiv_of_notMem_tsupport ℝ hyb, norm_zero, mul_zero]
+    positivity
+
+end SymplecticGeometry
+
+/-! ### The cut-off inside one chart -/
+
+/-- Let `K` be a compact subset of the source of one chart of a Hausdorff boundaryless manifold,
+modelled on a finite-dimensional real normed space, with a continuous Riemannian metric on its
+tangent spaces. Let `h : M → ℝ` be `C²` on an open `U ⊇ K`, with `h` and its differential zero on
+`K`. Then for every `ε > 0` and every open `W ⊇ K` there is a smooth cut-off `β : M → ℝ` with
+values in `[0, 1]`, equal to `1` near `K`, with compact support inside `W`, and with
+`|h x| * ‖dβ_x v‖ ≤ ε * ‖v‖` for all `x` and all tangent vectors `v`. -/
+theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E] [I.Boundaryless]
+    [IsManifold I ∞ M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    {h : M → ℝ} {K U : Set M} (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U)
+    (hh : ContMDiffOn I 𝓘(ℝ) 2 h U) (h0 : ∀ x ∈ K, h x = 0)
+    (h1 : ∀ x ∈ K, mfderiv I 𝓘(ℝ) h x = 0) {p : M} (hKp : K ⊆ (chartAt H p).source)
+    {ε : ℝ} (hε : 0 < ε) {W : Set M} (hW : IsOpen W) (hKW : K ⊆ W) :
+    ∃ β : M → ℝ, ContMDiff I 𝓘(ℝ) ∞ β ∧ (∀ x, β x ∈ Icc 0 1) ∧
+      (∀ᶠ x in 𝓝ˢ K, β x = 1) ∧ HasCompactSupport β ∧ tsupport β ⊆ W ∧
+      ∀ x (v : TangentSpace I x), |h x| * ‖mfderiv I 𝓘(ℝ) β x v‖ ≤ ε * ‖v‖ := by
+  -- The chart at `p`, as a partial diffeomorphism onto its (open) target.
+  set ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞ := TauCeti.extChartPartialDiffeomorph I ∞ p
+  have hl : ∀ x ∈ ψ.source, ψ.symm (ψ x) = x := fun x hx ↦ ψ.left_inv hx
+  have hψc : ContinuousOn ψ ψ.source := ψ.toOpenPartialHomeomorph.continuousOn
+  have hKs : K ⊆ ψ.source := by
+    rw [TauCeti.extChartPartialDiffeomorph_source, (isOpen_extChartAt_target p).interior_eq]
+    exact fun x hx ↦ ⟨by simpa using hKp hx,
+      (extChartAt I p).map_source (by simpa using hKp hx)⟩
+  -- `K` and the set where `h` is read, in the chart.
+  set Kt := ψ '' K
+  set O := ψ '' (U ∩ W ∩ ψ.source)
+  have hKt : IsCompact Kt := hK.image_of_continuousOn (hψc.mono hKs)
+  have hO : IsOpen O := by
+    simpa using ψ.toOpenPartialHomeomorph.isOpen_image_of_subset_source
+      ((hU.inter hW).inter ψ.open_source) (by simp)
+  have hKO : Kt ⊆ O := image_mono (subset_inter (subset_inter hKU hKW) hKs)
+  have hsymmO : ∀ z ∈ O, ψ.symm z ∈ U ∩ W ∩ ψ.source := by
+    rintro _ ⟨x, hx, rfl⟩
+    rwa [hl x hx.2]
+  have hOt : O ⊆ ψ.target := by
+    rintro _ ⟨x, hx, rfl⟩
+    exact ψ.map_source hx.2
+  -- `h` read in the chart is `C²` on `O`, and vanishes with its derivative on `Kt`.
+  have hD : ContDiffOn ℝ 2 (h ∘ ψ.symm) O :=
+    (ψ.contDiffOn_comp_symm (by simp) hh).mono fun z hz ↦ ⟨hOt hz, (hsymmO z hz).1.1⟩
+  have hD0 : ∀ z ∈ Kt ∩ O, (h ∘ ψ.symm) z = 0 := by
+    rintro _ ⟨⟨x, hx, rfl⟩, -⟩
+    rw [Function.comp_apply, hl x (hKs hx), h0 x hx]
+  have hD1 : ∀ z ∈ Kt ∩ O, fderiv ℝ (h ∘ ψ.symm) z = 0 := by
+    rintro _ ⟨⟨x, hx, rfl⟩, -⟩
+    exact (ψ.fderiv_comp_symm_eq_zero_iff (by simp) (hKs hx)).2 (h1 x hx)
+  -- `|h| ≤ A d²` near `Kt`, `d` the distance to `Kt`, on a closed thickening `T` of `Kt` in `O`.
+  obtain ⟨A, hA⟩ := hKt.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mul_infDist
+    subset_rfl hO hKO hD hD0 hD1
+  obtain ⟨V, hVo, hKV, hVA⟩ := mem_nhdsSet_iff_exists.1 hA
+  obtain ⟨r, hr, hrV⟩ := hKt.exists_cthickening_subset_open (hVo.inter hO) (subset_inter hKV hKO)
+  set T := Metric.cthickening r Kt
+  have hT : IsCompact T := hKt.cthickening
+  have hTO : T ⊆ O := hrV.trans inter_subset_right
+  obtain ⟨C, hC0, hC⟩ := ψ.exists_norm_mfderiv_indicator_comp_le (by simp) hT (hTO.trans hOt)
+  -- The Euclidean cut-off of the `δ`-thickening of `Kt`, for `δ` small.
+  set A' := max A 0
+  set δ := min (r / 3) (ε / (9 * (A' + 1) * (C + 1)))
+  have hδ : 0 < δ := lt_min (by positivity) (by positivity)
+  have hT3 : Metric.cthickening (3 * δ) Kt ⊆ T :=
+    Metric.cthickening_mono (by linarith [min_le_left (r / 3) (ε / (9 * (A' + 1) * (C + 1)))]) _
+  obtain ⟨b, hb, hb01, hb1, hbs, hbd⟩ :=
+    SymplecticGeometry.exists_contDiff_cutoff_cthickening Kt hδ
+  have hbT : tsupport b ⊆ T := hbs.trans hT3
+  have hbc : IsCompact (tsupport b) := hT.of_isClosed_subset (isClosed_tsupport b) hbT
+  have hbψ : tsupport b ⊆ ψ.symm.source := hbT.trans (hTO.trans hOt)
+  have hbW : ψ.symm '' tsupport b ⊆ W := by
+    rintro _ ⟨z, hz, rfl⟩
+    exact (hsymmO z (hTO (hbT hz))).1.2
+  -- `|h| * ‖db‖ ≤ 9 A' δ`, at most `ε / (C + 1)`.
+  have key (y : E) : |h (ψ.symm y)| * ‖fderiv ℝ b y‖ ≤ ε / (C + 1) := by
+    have hδε : δ ≤ ε / (9 * (A' + 1) * (C + 1)) := min_le_right _ _
+    calc |h (ψ.symm y)| * ‖fderiv ℝ b y‖ ≤ 9 * A' * δ :=
+          SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening
+            (f := h ∘ ψ.symm) (le_max_right A 0) hδ hbs hbd (fun z hz ↦ by
+              have hz' := (hVA (hrV (hT3 hz)).1).1
+              rw [Real.norm_eq_abs] at hz'
+              exact hz'.trans (by gcongr; exact le_max_left A 0)) y
+      _ ≤ 9 * A' * (ε / (9 * (A' + 1) * (C + 1))) := by gcongr
+      _ = A' / (A' + 1) * (ε / (C + 1)) := by field_simp
+      _ ≤ ε / (C + 1) :=
+          mul_le_of_le_one_left (by positivity) ((div_le_one (by positivity)).2 (by linarith))
+  -- The cut-off read on `M`: `b ∘ ψ` on the source of `ψ`, and `0` off it.
+  set β := ψ.source.indicator (b ∘ ψ)
+  have hβ : ContMDiff I 𝓘(ℝ) ∞ β := ψ.symm.contMDiff_indicator_comp_symm hb.contMDiff hbc hbψ
+  have hβs : tsupport β ⊆ ψ.symm '' tsupport b :=
+    ψ.symm.tsupport_indicator_comp_symm_subset hbc hbψ
+  obtain ⟨hz, hd⟩ := hC b (hb.differentiable (by simp)) hbT
+  refine ⟨β, hβ, fun x ↦ ?_, ?_, ψ.symm.hasCompactSupport_indicator_comp_symm hbc hbψ,
+    hβs.trans hbW, fun x v ↦ ?_⟩
+  · by_cases hx : x ∈ ψ.source
+    · simpa [β, indicator_of_mem hx] using hb01 (ψ x)
+    · simp [β, indicator_of_notMem hx]
+  · -- `β = 1` on the open set of points of the source sent into the `δ`-thickening of `Kt`.
+    have hN : IsOpen (ψ.source ∩ ψ ⁻¹' Metric.thickening δ Kt) :=
+      hψc.isOpen_inter_preimage ψ.open_source Metric.isOpen_thickening
+    refine Filter.eventually_of_mem (hN.mem_nhdsSet.2 fun x hx ↦
+      ⟨hKs hx, Metric.self_subset_thickening hδ _ ⟨x, hx, rfl⟩⟩) fun x hx ↦ ?_
+    simpa [β, indicator_of_mem hx.1] using hb1 (Metric.thickening_subset_cthickening _ _ hx.2)
+  · by_cases hx : x ∈ ψ.symm '' T
+    swap
+    · rw [hz x hx]
+      simp only [zero_apply, norm_zero, mul_zero]
+      positivity
+    obtain ⟨y, hy, rfl⟩ := hx
+    calc |h (ψ.symm y)| * ‖mfderiv I 𝓘(ℝ) β (ψ.symm y) v‖
+        ≤ |h (ψ.symm y)| * (C * ‖fderiv ℝ b y‖ * ‖v‖) := by gcongr; exact hd y hy v
+      _ = C * (|h (ψ.symm y)| * ‖fderiv ℝ b y‖) * ‖v‖ := by ring
+      _ ≤ C * (ε / (C + 1)) * ‖v‖ := by gcongr; exact key y
+      _ ≤ ε * ‖v‖ := by
+          gcongr
+          rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
+          nlinarith
