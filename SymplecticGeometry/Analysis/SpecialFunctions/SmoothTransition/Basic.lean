@@ -19,8 +19,10 @@ public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 # Cutoffs and reparametrizations built from the smooth transition function
 
 This file collects smooth functions of one real variable built from `Real.smoothTransition`,
-`expNegInvGlue` and smooth bumps, with the properties that later constructions use. The facts
-about the derivative of `Real.smoothTransition` itself are in
+`expNegInvGlue` and smooth bumps, with the properties that later constructions use. For
+`b ≤ a`, the transition `a - (a - b) * smoothTransition x` from `a` to `b` stays in `[b, a]`
+(`Real.smoothTransition.sub_mul_mem_Icc`). The facts about the derivative of
+`Real.smoothTransition` itself are in
 `SymplecticGeometry/Analysis/SpecialFunctions/SmoothTransition/Deriv.lean`.
 
 For a function `G` of class `C^n`, the product `t ↦ expNegInvGlue (t - t₀) * exp (G t)` is of
@@ -168,6 +170,14 @@ namespace Real
 
 open Set
 open scoped ContDiff
+
+/-- For `b ≤ a`, the value `a - (a - b) * smoothTransition x` of the smooth transition from `a`
+to `b` lies in `[b, a]`. -/
+theorem smoothTransition.sub_mul_mem_Icc {a b : ℝ} (h : b ≤ a) (x : ℝ) :
+    a - (a - b) * smoothTransition x ∈ Icc b a := by
+  have h₀ := mul_nonneg (sub_nonneg.2 h) (smoothTransition.nonneg x)
+  have h₁ := mul_le_of_le_one_right (sub_nonneg.2 h) (smoothTransition.le_one x)
+  constructor <;> linarith
 
 /-- For `c < c₁ < b` there is a smooth function `φ : ℝ → ℝ` that is the identity on `Iic c₁`,
 maps `Ioi c` into `Ioo c b`, and is constant, equal to `c₁`, on `Ici b`. -/

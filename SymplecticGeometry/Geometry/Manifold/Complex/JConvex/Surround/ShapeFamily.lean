@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CutoffLeaf
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.BridgeLeaf
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.BridgeLeaf.Family
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Prod
@@ -58,8 +58,8 @@ tends to `+∞` at `δ` (`SymplecticGeometry.tendsto_deriv_struweShape`).
 
 * `SymplecticGeometry.exists_convexShapeFamily_struweShape_sqrt`: the previous construction on
   the square-root family with `a = 64` and `γ' = min γ (1 / 16)`, for `K = exp (4 / d²)` and the
-  base point `ℓ₀ = C δ`, with what the bridge family of `Surround/BridgeLeaf.lean` and the
-  leaves `ℓ ≥ 2 ℓ₀` of Proposition 4.27 use: every leaf is a constant plus `struweShape δ 4 0`
+  base point `ℓ₀ = C δ`, with what the bridge family of `Surround/BridgeLeaf/Family.lean` and
+  the leaves `ℓ ≥ 2 ℓ₀` of Proposition 4.27 use: every leaf is a constant plus `struweShape δ 4 0`
   up to `9 δ / 2` (`SymplecticGeometry.struweShape_eq_struweShape_apply_mul`), each leaf
   `ℓ ≥ ℓ₀` lies above `ℓ` and is standard from `ℓ γ'` on, the slopes of the leaves
   `ℓ ∈ [ℓ₀, 2 ℓ₀]` are bounded on `[3 δ, ℓ / 4]` (a continuous function on a compact set), and
@@ -95,8 +95,8 @@ tends to `+∞` at `δ` (`SymplecticGeometry.tendsto_deriv_struweShape`).
 * `SymplecticGeometry.surroundFamily`: the family of Proposition 4.27 over the cylinder of
   radius `δ`, glued from four pieces along `ℓ`: `sqrtSubLeaf` for `ℓ ≤ 0`, the Struwe switch
   leaves `struweSwitchLeaf` (`Surround/CutoffLeaf.lean`) up to `7 δ`, the bridge family
-  `bridgeFamily` (`Surround/BridgeLeaf.lean`) up to `2 ℓ₀`, and a given family `F` beyond. On
-  `(δ, ∞)` neighbouring pieces agree at the junctions `0`, `7 δ` and `2 ℓ₀`
+  `bridgeFamily` (`Surround/BridgeLeaf/Family.lean`) up to `2 ℓ₀`, and a given family `F` beyond.
+  On `(δ, ∞)` neighbouring pieces agree at the junctions `0`, `7 δ` and `2 ℓ₀`
   (`SymplecticGeometry.surroundFamily_eq_struweSwitchLeaf`,
   `SymplecticGeometry.surroundFamily_eqOn_bridgeFamily`,
   `SymplecticGeometry.surroundFamily_eqOn_of_ge`). Where `ℓ < 0`, `δ < r` and `|ℓ| < 8 r`, the
