@@ -10,16 +10,16 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Geometry.Manifold.Riemannian.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Geometry.Manifold.Algebra.Structures
 import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import Mathlib.Topology.Separation.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Topology.MetricSpace.Thickening
-import TauCeti.Topology.PartialHomeomorph.Basic
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
 import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 
 /-!
@@ -37,25 +37,31 @@ chart: two cut-offs `β₁`, `β₂` for `K₁` and `K₂` combine into the cut-
 `K` is a finite union of compact pieces inside chart sources (`IsCompact.finite_compact_cover`).
 
 Inside one chart `ψ` of a boundaryless manifold, such a cut-off exists when `h` is `C²` near `K`
-and vanishes to first order on `K`. Read in the chart, `|h| ≤ A d²` near the image `K̃` of `K`,
-`d` the distance to `K̃`
+and vanishes to first order on `K`. Read in the chart, `h` is `C²`
+(`PartialDiffeomorph.contDiffOn_comp_symm`) and vanishes to first order on the image `K̃` of `K`
+(`PartialDiffeomorph.fderiv_comp_symm_eq_zero_iff`, from Tau Ceti's critical-point API), so
+`|h| ≤ A d²` near `K̃`, `d` the distance to `K̃`
 (`IsCompact.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mul_infDist`).
 The Euclidean cut-off `b` of the `δ`-thickening of `K̃`
 (`SymplecticGeometry.exists_contDiff_cutoff_cthickening`) is supported where `d ≤ 3 δ` and has
-`‖db‖ ≤ 1 / δ`, so `|h| * ‖db‖ ≤ 9 A δ`. Pulled back by `ψ` and extended by `0`, its differential
-is at most a constant times `‖db‖`, the constant depending only on `ψ` and a compact set of the
-chart containing the support, since the Riemannian norm and the norm of the model space are
-comparable there (`PartialDiffeomorph.exists_mul_norm_le_norm_mfderiv_symm_le`). Taking `δ` small
-gives the bound `ε`.
+`‖db‖ ≤ 1 / δ`, so `|h| * ‖db‖ ≤ 9 A δ`
+(`SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`). Pulled back by `ψ`
+and extended by `0`, its differential is at most a constant times `‖db‖`, the constant depending
+only on `ψ` and a compact set of the chart containing the support, since the differential of `ψ`
+is bounded there for the Riemannian
+norm (`PartialDiffeomorph.exists_norm_mfderiv_indicator_comp_le`, which rests on
+`PartialDiffeomorph.exists_norm_mvfderiv_le_mul_norm`). Taking `δ` small gives the bound `ε`.
 
 ## Main results
 
 * `IsCompact.exists_cutoff_of_forall_subset_chart_source`: if every compact subset of `K` inside
   the source of a chart has cut-offs whose differential is as small as wanted against `h`, so has
   `K`.
-* `PartialDiffeomorph.exists_norm_mfderiv_indicator_comp_le`: a function on the model space with
-  support in a compact subset `T` of the target of `ψ`, pulled back by `ψ` and extended by `0`,
-  has differential bounded by a constant, depending only on `ψ` and `T`, times its derivative.
+* `PartialDiffeomorph.contDiffOn_comp_symm` and `PartialDiffeomorph.fderiv_comp_symm_eq_zero_iff`:
+  a function read in a partial diffeomorphism keeps its smoothness, and its derivative vanishes
+  exactly where its differential does.
+* `SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`: the Euclidean
+  estimate `|f| * ‖db‖ ≤ 9 A δ` for `|f| ≤ A d²` and a cut-off `b` of the `δ`-thickening.
 * `IsCompact.exists_cutoff_of_subset_chart_source`: the cut-off for a compact set inside the
   source of one chart of a boundaryless manifold, when `h` is `C²` near `K` and `h` and `dh`
   vanish on `K`.
@@ -188,64 +194,65 @@ theorem IsCompact.exists_cutoff_of_forall_subset_chart_source {h : M → ℝ} {K
   rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
   nlinarith
 
-/-! ### Cut-offs pulled back from a chart -/
+/-! ### Functions read in a chart -/
 
 namespace PartialDiffeomorph
 
-variable [FiniteDimensional ℝ E] [IsManifold I 1 M]
-  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+omit [RiemannianBundle fun x : M ↦ TangentSpace I x] [T2Space M]
 
-/-- Let `ψ` be a partial diffeomorphism from a Hausdorff manifold with a continuous Riemannian
-metric onto an open subset of a finite-dimensional real normed space, and `T ⊆ ψ.target`
-compact. There is a constant `C ≥ 0` such that for every `C¹` function `β` on the model space
-supported in `T`, the function `β ∘ ψ`, extended by `0` off the source of `ψ`, has differential
-zero off `ψ.symm '' T`, and at `ψ.symm y` for `y ∈ T` a differential of norm at most
-`C * ‖fderiv ℝ β y‖`, the norm on tangent vectors being the Riemannian one. -/
-theorem exists_norm_mfderiv_indicator_comp_le (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞)
-    {T : Set E} (hT : IsCompact T) (hTψ : T ⊆ ψ.target) :
-    ∃ C, 0 ≤ C ∧ ∀ β : E → ℝ, ContDiff ℝ 1 β → tsupport β ⊆ T →
-      (∀ x ∉ ψ.symm '' T, mfderiv I 𝓘(ℝ) (ψ.source.indicator (β ∘ ψ)) x = 0) ∧
-      ∀ y ∈ T, ∀ v : TangentSpace I (ψ.symm y),
-        ‖mfderiv I 𝓘(ℝ) (ψ.source.indicator (β ∘ ψ)) (ψ.symm y) v‖ ≤
-          C * ‖fderiv ℝ β y‖ * ‖v‖ := by
-  obtain ⟨c, _, hc, hcT⟩ := ψ.exists_mul_norm_le_norm_mfderiv_symm_le (by simp) hT hTψ
-  refine ⟨c⁻¹, inv_nonneg.2 hc.le, fun β hβ hβT ↦ ⟨fun x hx ↦ ?_, fun y hy v ↦ ?_⟩⟩
-  · -- Off the closed set `ψ.symm '' T`, the function vanishes near `x`.
-    have hcl : IsClosed (ψ.symm '' T) :=
-      ψ.toOpenPartialHomeomorph.toPartialHomeomorph.isClosed_image_symm_of_isCompact hT hTψ
-    have h0 : ψ.source.indicator (β ∘ ψ) =ᶠ[𝓝 x] fun _ ↦ 0 := by
-      filter_upwards [hcl.isOpen_compl.mem_nhds hx] with x' hx'
-      refine indicator_apply_eq_zero.2 fun hs ↦ ?_
-      by_contra hne
-      exact hx' ⟨ψ x', hβT (subset_tsupport _ hne), ψ.left_inv hs⟩
-    exact ((hasMFDerivAt_const (0 : ℝ) x).congr_of_eventuallyEq h0).mfderiv
-  · have hx : ψ.symm y ∈ ψ.source := ψ.map_target (hTψ hy)
-    have h1 : ψ.source.indicator (β ∘ ψ) =ᶠ[𝓝 (ψ.symm y)] β ∘ ψ := by
-      filter_upwards [ψ.open_source.mem_nhds hx] with x' hx' using indicator_of_mem hx' _
-    have hβd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) β (ψ (ψ.symm y)) :=
-      (hβ.differentiable one_ne_zero _).mdifferentiableAt
-    have hd : NormedSpace.fromTangentSpace _
-        (mfderiv I 𝓘(ℝ) (ψ.source.indicator (β ∘ ψ)) (ψ.symm y) v) =
-        fderiv ℝ β y (mfderiv I 𝓘(ℝ, E) ψ (ψ.symm y) v) := by
-      rw [h1.mfderiv_eq, mfderiv_comp _ hβd (ψ.mdifferentiableAt (by simp) hx), mfderiv_eq_fderiv]
-      have hy' : ψ (ψ.symm y) = y := ψ.right_inv (hTψ hy)
-      -- The identifications of the tangent spaces of `E` and `ℝ` with `E` and `ℝ` are the identity.
-      simp only [tangentSpaceCast, NormedSpace.fromTangentSpace, tangentSpaceCastModel]
-      exact congrArg (fun z ↦ fderiv ℝ β z (mfderiv I 𝓘(ℝ, E) ψ (ψ.symm y) v)) hy'
-    -- The chart differential `w` of `v` has norm at most `c⁻¹ * ‖v‖`, as `dψ⁻¹ w = v`.
-    have hv := (hcT y hy (mfderiv I 𝓘(ℝ, E) ψ (ψ.symm y) v)).1
-    rw [ψ.mfderiv_symm_apply_mfderiv_apply_of_mem_target (by simp) (hTψ hy)] at hv
-    set w : E := mfderiv I 𝓘(ℝ, E) ψ (ψ.symm y) v
-    rw [norm_tangentSpace_vectorSpace, hd]
-    calc ‖fderiv ℝ β y w‖
-        ≤ ‖fderiv ℝ β y‖ * ‖w‖ := (fderiv ℝ β y).le_opNorm _
-      _ ≤ ‖fderiv ℝ β y‖ * (c⁻¹ * ‖v‖) := by
-          gcongr
-          rw [le_inv_mul_iff₀ hc]
-          exact hv
-      _ = c⁻¹ * ‖fderiv ℝ β y‖ * ‖v‖ := by ring
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {n : WithTop ℕ∞}
+  (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E n)
+
+/-- A function that is `C^k` on `U`, read in a `C^n` partial diffeomorphism `ψ` with `k ≤ n`, is
+`C^k` on the points of `ψ.target` that `ψ.symm` sends into `U`. -/
+theorem contDiffOn_comp_symm {k : WithTop ℕ∞} (hk : k ≤ n) {h : M → F} {U : Set M}
+    (hh : ContMDiffOn I 𝓘(ℝ, F) k h U) :
+    ContDiffOn ℝ k (h ∘ ψ.symm) (ψ.target ∩ ψ.symm ⁻¹' U) :=
+  contMDiffOn_iff_contDiffOn.1
+    (hh.comp ((ψ.symm.contMDiffOn.mono inter_subset_left).of_le hk) fun _ hz ↦ hz.2)
+
+/-- Read in a partial diffeomorphism `ψ` of class `C^n`, `n ≠ 0`, a real function `h` has zero
+derivative at `ψ x`, for `x ∈ ψ.source`, exactly when its differential at `x` is zero. -/
+theorem fderiv_comp_symm_eq_zero_iff (hn : n ≠ 0) {h : M → ℝ} {x : M} (hx : x ∈ ψ.source) :
+    fderiv ℝ (h ∘ ψ.symm) (ψ x) = 0 ↔ mfderiv I 𝓘(ℝ) h x = 0 := by
+  rw [← TauCeti.mem_criticalPoints_iff_fderiv_eq_zero,
+    (ψ.symm.isLocalDiffeomorphAt _ _ _ (ψ.map_source hx)).mem_criticalPoints_comp_iff
+      (ENat.one_le_iff_ne_zero_withTop.2 hn),
+    TauCeti.mem_criticalPoints_iff_mfderiv_eq_zero]
+  exact iff_of_eq (congrArg (fun z ↦ mfderiv I 𝓘(ℝ) h z = 0) (ψ.left_inv hx))
 
 end PartialDiffeomorph
+
+/-! ### The Euclidean estimate -/
+
+namespace SymplecticGeometry
+
+/-- Let `b : E → ℝ` be supported in the closed `3 δ`-thickening of `K`, with derivative of norm at
+most `1 / δ`, and let `|f| ≤ A d²` on that thickening, `d` the distance to `K` and `A ≥ 0`. Then
+`|f| * ‖db‖ ≤ 9 A δ` everywhere. -/
+theorem abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening {f b : E → ℝ} {K : Set E}
+    {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) (hb : tsupport b ⊆ Metric.cthickening (3 * δ) K)
+    (hbd : ∀ y, ‖fderiv ℝ b y‖ ≤ 1 / δ)
+    (hf : ∀ y ∈ Metric.cthickening (3 * δ) K, |f y| ≤ A * Metric.infDist y K ^ 2) (y : E) :
+    |f y| * ‖fderiv ℝ b y‖ ≤ 9 * A * δ := by
+  by_cases hyb : y ∈ tsupport b
+  · have hy3 := hb hyb
+    have hKne : K.Nonempty := by
+      by_contra hne
+      rw [not_nonempty_iff_eq_empty.1 hne, Metric.cthickening_empty] at hy3
+      exact hy3
+    have hdist : Metric.infDist y K ≤ 3 * δ :=
+      (TauCeti.mem_cthickening_iff_infDist_le hKne (by positivity)).1 hy3
+    have hfy : |f y| ≤ A * (3 * δ) ^ 2 :=
+      (hf y hy3).trans (by gcongr; exact Metric.infDist_nonneg)
+    calc |f y| * ‖fderiv ℝ b y‖ ≤ A * (3 * δ) ^ 2 * (1 / δ) := by gcongr; exact hbd y
+      _ = 9 * A * δ := by field_simp; ring
+  · rw [fderiv_of_notMem_tsupport ℝ hyb, norm_zero, mul_zero]
+    positivity
+
+end SymplecticGeometry
+
+/-! ### The cut-off inside one chart -/
 
 /-- Let `K` be a compact subset of the source of one chart of a Hausdorff boundaryless manifold,
 modelled on a finite-dimensional real normed space, with a continuous Riemannian metric on its
@@ -266,7 +273,6 @@ theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E]
   set ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞ := TauCeti.extChartPartialDiffeomorph I ∞ p
   have hl : ∀ x ∈ ψ.source, ψ.symm (ψ x) = x := fun x hx ↦ ψ.left_inv hx
   have hψc : ContinuousOn ψ ψ.source := ψ.toOpenPartialHomeomorph.continuousOn
-  have hψsc : ContinuousOn ψ.symm ψ.target := ψ.symm.toOpenPartialHomeomorph.continuousOn
   have hKs : K ⊆ ψ.source := by
     rw [TauCeti.extChartPartialDiffeomorph_source, (isOpen_extChartAt_target p).interior_eq]
     exact fun x hx ↦ ⟨by simpa using hKp hx,
@@ -285,30 +291,15 @@ theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E]
   have hOt : O ⊆ ψ.target := by
     rintro _ ⟨x, hx, rfl⟩
     exact ψ.map_source hx.2
+  -- `h` read in the chart is `C²` on `O`, and vanishes with its derivative on `Kt`.
   have hD : ContDiffOn ℝ 2 (h ∘ ψ.symm) O :=
-    contMDiffOn_iff_contDiffOn.1 (hh.comp ((ψ.symm.contMDiffOn.mono hOt).of_le
-      (by simp)) fun z hz ↦ (hsymmO z hz).1.1)
+    (ψ.contDiffOn_comp_symm (by simp) hh).mono fun z hz ↦ ⟨hOt hz, (hsymmO z hz).1.1⟩
   have hD0 : ∀ z ∈ Kt ∩ O, (h ∘ ψ.symm) z = 0 := by
     rintro _ ⟨⟨x, hx, rfl⟩, -⟩
     rw [Function.comp_apply, hl x (hKs hx), h0 x hx]
   have hD1 : ∀ z ∈ Kt ∩ O, fderiv ℝ (h ∘ ψ.symm) z = 0 := by
     rintro _ ⟨⟨x, hx, rfl⟩, -⟩
-    have hhx : MDifferentiableAt I 𝓘(ℝ) h (ψ.symm (ψ x)) := by
-      rw [hl x (hKs hx)]
-      exact (hh.contMDiffAt (hU.mem_nhds (hKU hx))).mdifferentiableAt (by simp)
-    have h1' : mfderiv I 𝓘(ℝ) h (ψ.symm (ψ x)) = 0 := by
-      rw [hl x (hKs hx)]
-      exact h1 x hx
-    have hcomp := hhx.hasMFDerivAt.comp (ψ x)
-      (ψ.symm.mdifferentiableAt (by simp) (ψ.map_source (hKs hx))).hasMFDerivAt
-    have hz : HasMFDerivAt 𝓘(ℝ, E) 𝓘(ℝ) (h ∘ ψ.symm) (ψ x) 0 := by
-      rw [h1'] at hcomp
-      simpa using hcomp
-    have hm := hz.mfderiv
-    rw [mfderiv_eq_fderiv] at hm
-    ext w
-    -- The identifications of the tangent spaces of `E` and `ℝ` with `E` and `ℝ` are the identity.
-    exact congrArg (· w) hm
+    exact (ψ.fderiv_comp_symm_eq_zero_iff (by simp) (hKs hx)).2 (h1 x hx)
   -- `|h| ≤ A d²` near `Kt`, `d` the distance to `Kt`, on a closed thickening `T` of `Kt` in `O`.
   obtain ⟨A, hA⟩ := hKt.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mul_infDist
     subset_rfl hO hKO hD hD0 hD1
@@ -317,29 +308,41 @@ theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E]
   set T := Metric.cthickening r Kt
   have hT : IsCompact T := hKt.cthickening
   have hTO : T ⊆ O := hrV.trans inter_subset_right
-  obtain ⟨C, hC0, hC⟩ := ψ.exists_norm_mfderiv_indicator_comp_le hT (hTO.trans hOt)
+  obtain ⟨C, hC0, hC⟩ := ψ.exists_norm_mfderiv_indicator_comp_le (by simp) hT (hTO.trans hOt)
   -- The Euclidean cut-off of the `δ`-thickening of `Kt`, for `δ` small.
   set A' := max A 0
   set δ := min (r / 3) (ε / (9 * (A' + 1) * (C + 1)))
   have hδ : 0 < δ := lt_min (by positivity) (by positivity)
-  have hδr : δ ≤ r / 3 := min_le_left _ _
+  have hT3 : Metric.cthickening (3 * δ) Kt ⊆ T :=
+    Metric.cthickening_mono (by linarith [min_le_left (r / 3) (ε / (9 * (A' + 1) * (C + 1)))]) _
   obtain ⟨b, hb, hb01, hb1, hbs, hbd⟩ :=
     SymplecticGeometry.exists_contDiff_cutoff_cthickening Kt hδ
-  have hbT : tsupport b ⊆ T :=
-    hbs.trans (Metric.cthickening_mono (by linarith [hδr]) _)
+  have hbT : tsupport b ⊆ T := hbs.trans hT3
   have hbc : IsCompact (tsupport b) := hT.of_isClosed_subset (isClosed_tsupport b) hbT
   have hbψ : tsupport b ⊆ ψ.symm.source := hbT.trans (hTO.trans hOt)
   have hbW : ψ.symm '' tsupport b ⊆ W := by
     rintro _ ⟨z, hz, rfl⟩
     exact (hsymmO z (hTO (hbT hz))).1.2
+  -- `|h| * ‖db‖ ≤ 9 A' δ`, at most `ε / (C + 1)`.
+  have key (y : E) : |h (ψ.symm y)| * ‖fderiv ℝ b y‖ ≤ ε / (C + 1) := by
+    have hδε : δ ≤ ε / (9 * (A' + 1) * (C + 1)) := min_le_right _ _
+    calc |h (ψ.symm y)| * ‖fderiv ℝ b y‖ ≤ 9 * A' * δ :=
+          SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening
+            (f := h ∘ ψ.symm) (le_max_right A 0) hδ hbs hbd (fun z hz ↦ by
+              have hz' := (hVA (hrV (hT3 hz)).1).1
+              rw [Real.norm_eq_abs] at hz'
+              exact hz'.trans (by gcongr; exact le_max_left A 0)) y
+      _ ≤ 9 * A' * (ε / (9 * (A' + 1) * (C + 1))) := by gcongr
+      _ = A' / (A' + 1) * (ε / (C + 1)) := by field_simp
+      _ ≤ ε / (C + 1) :=
+          mul_le_of_le_one_left (by positivity) ((div_le_one (by positivity)).2 (by linarith))
   -- The cut-off read on `M`: `b ∘ ψ` on the source of `ψ`, and `0` off it.
   set β := ψ.source.indicator (b ∘ ψ)
   have hβ : ContMDiff I 𝓘(ℝ) ∞ β := ψ.symm.contMDiff_indicator_comp_symm hb.contMDiff hbc hbψ
   have hβs : tsupport β ⊆ ψ.symm '' tsupport b :=
     ψ.symm.tsupport_indicator_comp_symm_subset hbc hbψ
-  have hβc : IsCompact (ψ.symm '' tsupport b) := hbc.image_of_continuousOn (hψsc.mono hbψ)
-  obtain ⟨hz, hd⟩ := hC b (hb.of_le (by simp)) hbT
-  refine ⟨β, hβ, fun x ↦ ?_, ?_, hβc.of_isClosed_subset (isClosed_tsupport β) hβs,
+  obtain ⟨hz, hd⟩ := hC b (hb.differentiable (by simp)) hbT
+  refine ⟨β, hβ, fun x ↦ ?_, ?_, ψ.symm.hasCompactSupport_indicator_comp_symm hbc hbψ,
     hβs.trans hbW, fun x v ↦ ?_⟩
   · by_cases hx : x ∈ ψ.source
     · simpa [β, indicator_of_mem hx] using hb01 (ψ x)
@@ -356,36 +359,10 @@ theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E]
       simp only [zero_apply, norm_zero, mul_zero]
       positivity
     obtain ⟨y, hy, rfl⟩ := hx
-    -- At `y ∈ T`, `|h| * ‖db‖ ≤ A' (3 δ)² / δ`, at most `ε / (C + 1)`.
-    have key : |h (ψ.symm y)| * ‖fderiv ℝ b y‖ ≤ ε / (C + 1) := by
-      by_cases hyb : y ∈ tsupport b
-      · have hy3 := hbs hyb
-        have hKne : Kt.Nonempty := by
-          by_contra hne
-          rw [not_nonempty_iff_eq_empty.1 hne, Metric.cthickening_empty] at hy3
-          exact hy3
-        have hdist : Metric.infDist y Kt ≤ 3 * δ :=
-          (TauCeti.mem_cthickening_iff_infDist_le hKne (by positivity)).1 hy3
-        have hhy : |h (ψ.symm y)| ≤ A' * (3 * δ) ^ 2 := by
-          have := ((hVA (hrV hy).1).1).trans
-            (mul_le_mul_of_nonneg_right (le_max_left A 0) (sq_nonneg _))
-          rw [Real.norm_eq_abs, Function.comp_apply] at this
-          exact this.trans (by gcongr; exact Metric.infDist_nonneg)
-        have hδε : δ ≤ ε / (9 * (A' + 1) * (C + 1)) := min_le_right _ _
-        calc |h (ψ.symm y)| * ‖fderiv ℝ b y‖ ≤ A' * (3 * δ) ^ 2 * (1 / δ) := by
-              gcongr
-              exact hbd y
-          _ = 9 * A' * δ := by field_simp; ring
-          _ ≤ 9 * A' * (ε / (9 * (A' + 1) * (C + 1))) := by gcongr
-          _ = A' / (A' + 1) * (ε / (C + 1)) := by field_simp
-          _ ≤ ε / (C + 1) :=
-              mul_le_of_le_one_left (by positivity) ((div_le_one (by positivity)).2 (by linarith))
-      · rw [fderiv_of_notMem_tsupport ℝ hyb, norm_zero, mul_zero]
-        positivity
     calc |h (ψ.symm y)| * ‖mfderiv I 𝓘(ℝ) β (ψ.symm y) v‖
         ≤ |h (ψ.symm y)| * (C * ‖fderiv ℝ b y‖ * ‖v‖) := by gcongr; exact hd y hy v
       _ = C * (|h (ψ.symm y)| * ‖fderiv ℝ b y‖) * ‖v‖ := by ring
-      _ ≤ C * (ε / (C + 1)) * ‖v‖ := by gcongr
+      _ ≤ C * (ε / (C + 1)) * ‖v‖ := by gcongr; exact key y
       _ ≤ ε * ‖v‖ := by
           gcongr
           rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
