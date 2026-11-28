@@ -23,7 +23,8 @@ proof of Proposition 9.23 of [CieliebakEliashberg2012].
 
 The file also shows that the inequality survives a convex combination of two functionals or of
 two vectors that satisfy it, with the same constant, and, with half the constant, the addition
-of a small error to such a combination.
+of a small error to such a combination, and, with a quarter of the constant, a perturbation of
+the functional that is small against `‖v‖`.
 
 ## Main results
 
@@ -51,6 +52,9 @@ of a small error to such a combination.
   first, satisfies it with the constant `c / 2`.
 * `ContinuousLinearMap.mul_le_apply_one_sub_smul_add_smul_add`: the same for a convex
   combination of two vectors that satisfy the inequality for the same `ℓ`.
+* `ContinuousLinearMap.mul_le_apply_of_norm_sub_le`: a functional within `e` of one that
+  satisfies the inequality, with `4 e` at most `c ‖v‖` and `‖v‖`, satisfies it with the constant
+  `c / 4`.
 
 ## References
 
@@ -266,6 +270,23 @@ theorem mul_le_apply_one_sub_smul_add_smul_add {a : E →L[ℝ] ℝ} {w e : E} {
       _ ≤ c * 1 * ‖a‖ ^ 2 / 4 := by gcongr; nlinarith
       _ = c / 4 * ‖a‖ ^ 2 := by ring
   nlinarith [mul_le_mul_of_nonneg_right hec (norm_nonneg a)]
+
+/-- **The inequality under a small perturbation of the functional.** If
+`c (‖v‖² + ‖ℓ‖²) ≤ ℓ v` with `c ≥ 0`, and `‖ℓ' - ℓ‖ ≤ e` with `4 e ≤ c ‖v‖` and `4 e ≤ ‖v‖`, then
+`c / 4 (‖v‖² + ‖ℓ'‖²) ≤ ℓ' v`. -/
+theorem mul_le_apply_of_norm_sub_le {e : ℝ} (hc : 0 ≤ c) (h : c * (‖v‖ ^ 2 + ‖ℓ‖ ^ 2) ≤ ℓ v)
+    (he : ‖ℓ' - ℓ‖ ≤ e) (he₁ : 4 * e ≤ c * ‖v‖) (he₂ : 4 * e ≤ ‖v‖) :
+    c / 4 * (‖v‖ ^ 2 + ‖ℓ'‖ ^ 2) ≤ ℓ' v := by
+  have he₀ : 0 ≤ e := (norm_nonneg _).trans he
+  have h₀ := ((ℓ' - ℓ).le_opNorm v).trans (mul_le_mul_of_nonneg_right he (norm_nonneg v))
+  rw [sub_apply, Real.norm_eq_abs] at h₀
+  have hn : ‖ℓ'‖ ≤ ‖ℓ‖ + e := (norm_le_norm_add_norm_sub' ℓ' ℓ).trans (by linarith)
+  have hn₂ : ‖ℓ'‖ ^ 2 ≤ 2 * ‖ℓ‖ ^ 2 + 2 * e ^ 2 := by
+    nlinarith [pow_le_pow_left₀ (norm_nonneg _) hn 2, sq_nonneg (‖ℓ‖ - e)]
+  have hee : c * e ^ 2 ≤ c * (‖v‖ ^ 2 / 16) :=
+    mul_le_mul_of_nonneg_left (by nlinarith [mul_le_mul_of_nonneg_left he₂ he₀]) hc
+  nlinarith [(abs_le.1 h₀).1, mul_le_mul_of_nonneg_right he₁ (norm_nonneg v),
+    mul_le_mul_of_nonneg_left hn₂ hc]
 
 end ContinuousLinearMap
 

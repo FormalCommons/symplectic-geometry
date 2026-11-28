@@ -37,6 +37,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.PullbackPartialDiffeomorp
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 import Mathlib.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
@@ -1032,9 +1033,10 @@ theorem IsGradientLikeAt.exists_forall_mul_le_and {f₁ f₂ : M → ℝ} {x : M
 
 /-- The pointwise estimate behind
 `TauCeti.exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`: if `X y` satisfies the
-gradient-like inequality for `f₁` and `f₂` at `y` with a constant `c`, and `dG_y` differs from
-`(1 - s) df₁_y + s df₂_y` by a form of norm at most `e`, with `4 e ≤ c ‖X y‖` and `4 e ≤ ‖X y‖`,
-then `X y` satisfies the inequality for `G` with the constant `c / 4`. -/
+gradient-like inequality for `f₁` and `f₂` at `y` with the metric `g` and a constant `c > 0`, and
+`(dG_y - ((1 - s) df₁_y + s df₂_y)) v` has square at most `e² g(v, v)` for every `v`, where
+`s ∈ [0, 1]`, `16 e² ≤ c² g(X y, X y)` and `16 e² ≤ g(X y, X y)`, then `X y` satisfies the
+inequality for `G` with the constant `c / 4`. -/
 private theorem mul_le_mvfderiv_apply_of_sq_sub_apply_le
     (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
     {f₁ f₂ G : M → ℝ} {y : M} {c s e : ℝ} (hc : 0 < c) (hs : s ∈ Icc (0 : ℝ) 1) (he : 0 ≤ e)
@@ -1050,48 +1052,18 @@ private theorem mul_le_mvfderiv_apply_of_sq_sub_apply_le
     c / 4 * (g.inner y (X y) (X y) + ‖mgradient 𝓘(ℝ, E) G y‖ ^ 2) ≤
       mvfderiv 𝓘(ℝ, E) G y (X y) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  obtain ⟨hs₀, hs₁⟩ := hs
-  set D₁ := mvfderiv 𝓘(ℝ, E) f₁ y
-  set D₂ := mvfderiv 𝓘(ℝ, E) f₂ y
-  set D := mvfderiv 𝓘(ℝ, E) G y
-  set L := (1 - s) • D₁ + s • D₂
   simp only [norm_mgradient_eq_norm_mvfderiv, ← g.norm_sq] at h₁ h₂ he₁ he₂ hG ⊢
-  set r := ‖X y‖
-  have hr : 0 ≤ r := norm_nonneg _
-  -- The difference `D - L` has norm at most `e`.
-  have hDL : ‖D - L‖ ≤ e := (ContinuousLinearMap.opNorm_le_iff he).2 fun v ↦ by
-    rw [Real.norm_eq_abs]
-    exact abs_le_of_sq_le_sq (by rw [mul_pow]; exact hG v) (by positivity)
-  have he₁' : 4 * e ≤ c * r := abs_le_of_sq_le_sq' (by nlinarith) (by positivity) |>.2
-  have he₂' : 4 * e ≤ r := abs_le_of_sq_le_sq' (by nlinarith) hr |>.2
-  -- `D (X y) ≥ L (X y) - e r`.
-  have hX : L (X y) - e * r ≤ D (X y) := by
-    have h := ((D - L).le_opNorm (X y)).trans (mul_le_mul_of_nonneg_right hDL hr)
-    rw [sub_apply, Real.norm_eq_abs] at h
-    linarith [(abs_le.1 h).1]
-  have hLX : L (X y) = (1 - s) * D₁ (X y) + s * D₂ (X y) := by simp [L]
-  -- `‖D‖ ≤ (1 - s) ‖D₁‖ + s ‖D₂‖ + e`, tested on each vector.
-  have hN : ‖D‖ ≤ (1 - s) * ‖D₁‖ + s * ‖D₂‖ + e := by
-    refine (ContinuousLinearMap.opNorm_le_iff (by positivity)).2 fun v ↦ ?_
-    have h₀ := ((D - L).le_opNorm v).trans (mul_le_mul_of_nonneg_right hDL (norm_nonneg v))
-    have k₁ := abs_le.1 ((Real.norm_eq_abs _).symm.trans_le (D₁.le_opNorm v))
-    have k₂ := abs_le.1 ((Real.norm_eq_abs _).symm.trans_le (D₂.le_opNorm v))
-    have hLv : L v = (1 - s) * D₁ v + s * D₂ v := by simp [L]
-    rw [sub_apply, Real.norm_eq_abs, hLv] at h₀
-    rw [Real.norm_eq_abs, abs_le]
-    obtain ⟨k₀, k₀'⟩ := abs_le.1 h₀
-    constructor <;> nlinarith [mul_le_mul_of_nonneg_left k₁.1 (sub_nonneg.2 hs₁),
-      mul_le_mul_of_nonneg_left k₁.2 (sub_nonneg.2 hs₁), mul_le_mul_of_nonneg_left k₂.1 hs₀,
-      mul_le_mul_of_nonneg_left k₂.2 hs₀]
-  set a := ‖D₁‖
-  set b := ‖D₂‖
-  set m := (1 - s) * a + s * b
-  have hm : m ^ 2 ≤ (1 - s) * a ^ 2 + s * b ^ 2 := by
-    nlinarith [mul_nonneg (mul_nonneg hs₀ (sub_nonneg.2 hs₁)) (sq_nonneg (a - b))]
-  have hN2 : ‖D‖ ^ 2 ≤ 2 * m ^ 2 + 2 * e ^ 2 := by
-    nlinarith [pow_le_pow_left₀ (norm_nonneg D) hN 2, sq_nonneg (m - e)]
-  nlinarith [mul_le_mul_of_nonneg_right he₁' hr, mul_le_mul_of_nonneg_left he₂' he,
-    mul_le_mul_of_nonneg_left hN2 hc.le, mul_le_mul_of_nonneg_left hm hc.le]
+  have hr : 0 ≤ ‖X y‖ := norm_nonneg _
+  -- The difference has norm at most `e`.
+  have hDL : ‖mvfderiv 𝓘(ℝ, E) G y -
+      ((1 - s) • mvfderiv 𝓘(ℝ, E) f₁ y + s • mvfderiv 𝓘(ℝ, E) f₂ y)‖ ≤ e :=
+    (ContinuousLinearMap.opNorm_le_iff he).2 fun v ↦ by
+      rw [Real.norm_eq_abs]
+      exact abs_le_of_sq_le_sq (by rw [mul_pow]; exact hG v) (by positivity)
+  exact ContinuousLinearMap.mul_le_apply_of_norm_sub_le (by positivity)
+    (ContinuousLinearMap.mul_le_one_sub_smul_add_smul_apply hc.le hs h₁ h₂) hDL
+    (abs_le_of_sq_le_sq' (by nlinarith) (by positivity)).2
+    (abs_le_of_sq_le_sq' (by nlinarith) hr).2
 
 /-- The local step of `TauCeti.exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`.
 Let `X` be gradient-like near `y` for `f₁` and `f₂`, and, unless `y ∈ O`, continuous at `y` and
