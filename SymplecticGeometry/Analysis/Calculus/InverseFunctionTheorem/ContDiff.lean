@@ -19,6 +19,12 @@ import TauCeti.Topology.Algebra.Module.FiniteDimension
 * `ContDiffAt.of_local_left_inverse_of_finrank_eq`: the same conclusion when `G` is
   finite-dimensional, `F` has the same dimension, and `g` is differentiable at `a`; the
   derivative of `f` is then invertible, and need not be assumed so.
+* `ContDiffAt.to_local_left_inverse`: the other orientation. With `G` complete, let `f : G → F`
+  be `C^n` at `a`, `n ≠ 0`, with derivative there a continuous linear equivalence, and let
+  `g (f x) = x` for `x` near `a`. Then `g` is `C^n` at `f a`. This is the `C^n` counterpart of
+  Mathlib's `HasStrictFDerivAt.to_local_left_inverse`, whose proof it follows: `g` agrees near
+  `f a` with the local inverse of `ContDiffAt.to_localInverse`, by
+  `HasStrictFDerivAt.localInverse_unique`.
 * `ContDiffAt.invFunOn_of_injOn`: with `E` complete, if `f : E → F` is injective on a
   neighbourhood `D` of `x` and `C^n` at `x`, `n ≠ 0`, with derivative there a continuous linear
   equivalence `f'`, then `Function.invFunOn f D` is `C^n` at `f x`, with derivative `f'⁻¹`
@@ -34,9 +40,8 @@ In the second statement, differentiability of `g` at `a` cannot be weakened to c
 real cube root is a continuous right inverse of the smooth map `x ↦ x ^ 3` that is not
 differentiable at `0`.
 
-For the third, `Set.InjOn.leftInvOn_invFunOn` makes `Function.invFunOn f D` a left inverse of
-`f` near `x`. Mathlib's `HasStrictFDerivAt.localInverse_unique` then shows that it agrees near
-`f x` with the local inverse of `f`, which gives the `C^n` claim, and
+For the fourth, `Set.InjOn.leftInvOn_invFunOn` makes `Function.invFunOn f D` a left inverse of
+`f` near `x`, so `ContDiffAt.to_local_left_inverse` gives the `C^n` claim, and
 `HasStrictFDerivAt.to_local_left_inverse` gives its derivative.
 -/
 
@@ -84,6 +89,17 @@ theorem of_local_left_inverse_of_finrank_eq [FiniteDimensional 𝕂 G] {f : G �
   rw [← hL] at hf'
   exact of_local_left_inverse hf hf' hg.continuousAt hfg hn
 
+/-- **A local left inverse of a `C^n` map is `C^n`.** Let `G` be complete, let `f : G → F` be
+`C^n` at `a`, `n ≠ 0`, with derivative there a continuous linear equivalence `f'`, and let
+`g : F → G` satisfy `g (f x) = x` for all `x` near `a`. Then `g` is `C^n` at `f a`.
+This is the `C^n` counterpart of `HasStrictFDerivAt.to_local_left_inverse`. -/
+theorem to_local_left_inverse [CompleteSpace G] {f : G → F} {g : F → G} {a : G}
+    {n : WithTop ℕ∞} {f' : G ≃L[𝕂] F} (hf : ContDiffAt 𝕂 n f a)
+    (hf' : HasFDerivAt f (f' : G →L[𝕂] F) a) (hn : n ≠ 0) (hg : ∀ᶠ x in 𝓝 a, g (f x) = x) :
+    ContDiffAt 𝕂 n g (f a) :=
+  (hf.to_localInverse hf' hn).congr_of_eventuallyEq
+    ((hf.hasStrictFDerivAt hf' hn).localInverse_unique hg)
+
 /-- **The inverse on a neighbourhood of an injective `C^n` map is `C^n`.** Let `E` be complete,
 let `f : E → F` be injective on a neighbourhood `D` of `x`, and `C^n` at `x`, `n ≠ 0`, with
 derivative there a continuous linear equivalence `f'`. Then `Function.invFunOn f D` is `C^n` at
@@ -97,8 +113,7 @@ theorem invFunOn_of_injOn {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕂 E
   have hs := hf.hasStrictFDerivAt hf' hn
   have hg : ∀ᶠ y in 𝓝 x, Function.invFunOn f D (f y) = y :=
     eventually_of_mem hD fun _ hy ↦ hinj.leftInvOn_invFunOn hy
-  exact ⟨(hf.to_localInverse hf' hn).congr_of_eventuallyEq (hs.localInverse_unique hg),
-    (hs.to_local_left_inverse hg).hasFDerivAt⟩
+  exact ⟨hf.to_local_left_inverse hf' hn hg, (hs.to_local_left_inverse hg).hasFDerivAt⟩
 
 end ContDiffAt
 

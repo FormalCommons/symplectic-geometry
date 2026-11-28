@@ -47,6 +47,7 @@ complex conjugation.
   `Module.End.isCompl_spectralSubspace_compl`, and, for a finite family of pairwise disjoint
   conjugation-stable sets covering `ℂ`, `Module.End.isInternal_spectralSubspace`.
 * `Module.End.spectralSubspace_empty` and `Module.End.spectralSubspace_univ`.
+* `Module.End.spectralSubspace_neg`: the spectral subspace of `-A` for `S` is that of `A` for `-S`.
 
 The splitting uses Mathlib's `Polynomial.sup_ker_aeval_eq_ker_aeval_mul_of_coprime` and
 `Polynomial.disjoint_ker_aeval_of_isCoprime`, and the sorting of the irreducible factors of a
@@ -61,6 +62,7 @@ real polynomial along a conjugation-stable set (`Polynomial.exists_eq_mul_of_for
 public section
 
 open Polynomial ComplexConjugate
+open scoped Pointwise
 
 namespace Module.End
 
@@ -120,6 +122,20 @@ theorem spectralSubspace_mono (h : S ⊆ T) : A.spectralSubspace S ≤ A.spectra
   fun _ hx =>
     let ⟨p, hp, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
     mem_spectralSubspace_iff.2 ⟨p, hp, fun z hz => h (hpS z hz), hpx⟩
+
+/-- The spectral subspace of `-A` for `S` is that of `A` for `-S`. -/
+theorem spectralSubspace_neg (A : Module.End ℝ V) (S : Set ℂ) :
+    (-A).spectralSubspace S = A.spectralSubspace (-S) := by
+  have key (B : Module.End ℝ V) (T : Set ℂ) :
+      (-B).spectralSubspace T ≤ B.spectralSubspace (-T) := by
+    intro x hx
+    obtain ⟨p, hp0, hpT, hpx⟩ := mem_spectralSubspace_iff.1 hx
+    refine mem_spectralSubspace_iff.2 ⟨p.comp (-X), fun h => hp0 ?_, fun z hz => ?_, ?_⟩
+    · simpa [comp_assoc] using congrArg (·.comp (-X)) h
+    · exact hpT (-z) (by simpa [aeval_comp] using hz)
+    · rwa [aeval_comp, map_neg, aeval_X]
+  refine le_antisymm (key A S) ?_
+  simpa using key (-A) (-S)
 
 /-- An endomorphism commuting with `A` maps the spectral subspaces of `A` into themselves. -/
 theorem mapsTo_spectralSubspace_of_comm {f : Module.End ℝ V} (h : Commute A f) (S : Set ℂ) :

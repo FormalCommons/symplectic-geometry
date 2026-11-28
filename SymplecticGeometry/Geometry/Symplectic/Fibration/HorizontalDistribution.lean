@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Kernel
 import SymplecticGeometry.Geometry.Manifold.Distribution.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.Submersion.VerticalProjection
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Orthogonal
+import SymplecticGeometry.LinearAlgebra.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
@@ -45,6 +46,10 @@ of its three arguments are vertical.
 
 ## Main results
 
+* `TauCeti.SmoothTwoForm.IsVerticallyClosed.mextDeriv_apply_eq_zero₁₂` and
+  `TauCeti.SmoothTwoForm.IsVerticallyClosed.mextDeriv_apply_eq_zero₀₂`: for a vertically closed
+  form, `dτ` vanishes when the two vertical vectors sit in the last two slots, or in the first
+  and the last.
 * `TauCeti.SmoothTwoForm.isVerticallyClosed_mpullback`: the pull-back of a two-form on the base
   is vertically closed, so adding it does not change vertical closedness
   (`isVerticallyClosed_add_mpullback_iff`).
@@ -174,6 +179,25 @@ theorem isVerticallyClosed_iff :
         ∀ v : TangentSpace IM x, mextDeriv τ.val x ![η₁, η₂, v] = 0 := by
   simp only [← isVerticallyClosedOn_univ_iff, RoughForm.isVerticallyClosedOn_iff, mem_univ,
     forall_const]
+
+/-- The exterior derivative of a vertically closed two-form vanishes on `(v, η₁, η₂)` for vertical
+`η₁` and `η₂` and any `v`. -/
+theorem IsVerticallyClosed.mextDeriv_apply_eq_zero₁₂ (hτ : IsVerticallyClosed IB proj τ) {x : M}
+    {η₁ η₂ : TangentSpace IM x} (hη₁ : η₁ ∈ (mfderiv IM IB proj x).ker)
+    (hη₂ : η₂ ∈ (mfderiv IM IB proj x).ker) (v : TangentSpace IM x) :
+    mextDeriv τ.val x ![v, η₁, η₂] = 0 := by
+  rw [← ContinuousAlternatingMap.coe_toAlternatingMap, AlternatingMap.map_vecCons_rotate,
+    ContinuousAlternatingMap.coe_toAlternatingMap, isVerticallyClosed_iff.1 hτ x η₁ hη₁ η₂ hη₂]
+
+/-- The exterior derivative of a vertically closed two-form vanishes on `(η₁, v, η₂)` for vertical
+`η₁` and `η₂` and any `v`. -/
+theorem IsVerticallyClosed.mextDeriv_apply_eq_zero₀₂ (hτ : IsVerticallyClosed IB proj τ) {x : M}
+    {η₁ η₂ : TangentSpace IM x} (hη₁ : η₁ ∈ (mfderiv IM IB proj x).ker)
+    (hη₂ : η₂ ∈ (mfderiv IM IB proj x).ker) (v : TangentSpace IM x) :
+    mextDeriv τ.val x ![η₁, v, η₂] = 0 := by
+  rw [← ContinuousAlternatingMap.coe_toAlternatingMap, AlternatingMap.map_vecCons_rotate,
+    AlternatingMap.map_vecCons_rotate, ContinuousAlternatingMap.coe_toAlternatingMap,
+    isVerticallyClosed_iff.1 hτ x η₂ hη₂ η₁ hη₁]
 
 omit [IsManifold IM ∞ M] in
 theorem _root_.TauCeti.RoughForm.IsVerticallyClosedOn.mono {τ : RoughForm IM M ℝ 2}

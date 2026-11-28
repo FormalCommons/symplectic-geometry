@@ -51,6 +51,8 @@ smooth as it was, up to `C^n`: a `C^m` family stays `C^m` for `m ≤ n`
 * `TauCeti.IsEhresmannConnection.contMDiffOn_compContinuousLinearMap_verticalProjection`:
   precomposing a `C^m` family of alternating maps with the vertical projections, for `m ≤ n`,
   gives a `C^m` family.
+* `TauCeti.IsEhresmannConnection.exists_mdifferentiableAt_verticalField`: a vertical vector is
+  the value of a vertical field differentiable at its base point.
 
 ## References
 
@@ -187,6 +189,23 @@ theorem contMDiff_verticalProjection [FiniteDimensional 𝕜 E] (hf : ContMDiff 
       (fun x ↦ TotalSpace.mk' (E →L[𝕜] E)
         (E := fun x ↦ TangentSpace I x →L[𝕜] TangentSpace I x) x (hD.verticalProjection x)) :=
   (contMDiff_hom_bundle_iff _).2 (hD.contMDiff_totalSpace_verticalProjection hf)
+
+include hD in
+/-- **Vertical fields through a vertical vector.** For a `C^n` Ehresmann connection, `1 ≤ n`, on
+a `C^2` map `f`, every vertical vector `η` at `x` is the value at `x` of a field `W` that is
+vertical at every point and differentiable at `x`: the vertical projection of a local extension
+of `η`. -/
+theorem exists_mdifferentiableAt_verticalField [IsManifold I 2 P] (hn : 1 ≤ n)
+    (hf : ContMDiff I J 2 f) {x : P} {η : TangentSpace I x} (hη : η ∈ (mfderiv I J f x).ker) :
+    ∃ W : Π y : P, TangentSpace I y, W x = η ∧ (∀ y, W y ∈ (mfderiv I J f y).ker) ∧
+      MDifferentiableAt I I.tangent (T% W) x := by
+  have hD₁ := hD.of_le hn
+  refine ⟨fun y ↦ hD₁.verticalProjection y (FiberBundle.extend E η y), ?_,
+    fun y ↦ hD₁.verticalProjection_apply_mem y _, ?_⟩
+  · simp only [FiberBundle.extend_apply_self, hD₁.verticalProjection_apply_of_mem_ker hη]
+  · have h1 := hD₁.contMDiff_totalSpace_verticalProjection (by rwa [one_add_one_eq_two])
+    exact ((h1 _).comp x (FiberBundle.contMDiffAt_extend (k := 1) (I := I) E η)
+      ).mdifferentiableAt one_ne_zero
 
 variable {ι : Type*} [Fintype ι] {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
   {W : P → Type*} [∀ x, AddCommGroup (W x)] [∀ x, Module 𝕜 (W x)]

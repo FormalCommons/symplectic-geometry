@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Orientation.Preserving
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Positivity
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
@@ -21,6 +22,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.FiberBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Geometry.Symplectic.Moser.Surface
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Surface
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
@@ -70,6 +72,12 @@ for an area form `σ₀`, it is a symplectic atlas.
 * `TauCeti.MapFiber.Atlas.exists_symplecticAtlas_of_oriented`: a smooth atlas with the base sets
   of `A` and structure group the stabilizer of `σ₀`, along which such a form restricts to `σ₀`,
   and whose coordinate changes with `A` preserve `o`.
+* `TauCeti.MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive`: a form whose pull-backs to
+  the fibres are positive for `o` is nondegenerate on the vertical spaces.
+* `TauCeti.MapFiber.Atlas.exists_pos_bilinFormAt_apply_eq_mul_of_isPositive`: two such forms
+  are, on the vertical space at each point, positive multiples of each other, since their
+  pull-backs to the fibre through that point are
+  (`TauCeti.Manifold.Orientation.IsPositiveAt.exists_pos_smul`).
 
 ## References
 
@@ -98,6 +106,39 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*}
   {IM : ModelWithCorners ℝ EM HM} {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
   [IsManifold IM ∞ M]
   {proj : M → B} {A : Atlas F proj} {o : Manifold.Orientation IF F (Fin 2)}
+
+/-- **Forms positive on the fibres are vertically nondegenerate.** If the pull-back of `τ` along
+the fibre inclusion of each chart `A.trivAt b` over `b` is positive for an orientation `o` of the
+surface `F`, then `τ` is nondegenerate on the vertical spaces of `proj`. -/
+theorem isVerticallyNondegenerate_of_isPositive {τ : SmoothTwoForm IM M}
+    (hA : A.IsContMDiff ∞ IB IF IM)
+    (hτ : ∀ b, o.IsPositive (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
+      (hA.contMDiffOn_trivAt_symm b) (A.mem_baseSet_trivAt b)) τ).val) :
+    SmoothTwoForm.IsVerticallyNondegenerate IB proj τ :=
+  isVerticallyNondegenerate_of_isNondegenerate_mpullback hA fun b ↦
+    (hτ b).isSymplectic.isNondegenerate
+
+/-- **Forms positive on the fibres are proportional on vertical vectors.** If the pull-backs of
+`τ` and `τ'` along the fibre inclusion of each chart `A.trivAt b` over `b` are positive for the
+same orientation `o` of the surface `F`, then at every point `x` of `M` there is `c > 0` with
+`τ'_x(u, v) = c τ_x(u, v)` for all vertical vectors `u` and `v`. -/
+theorem exists_pos_bilinFormAt_apply_eq_mul_of_isPositive {τ τ' : SmoothTwoForm IM M}
+    (hA : A.IsContMDiff ∞ IB IF IM)
+    (hτ : ∀ b, o.IsPositive (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
+      (hA.contMDiffOn_trivAt_symm b) (A.mem_baseSet_trivAt b)) τ).val)
+    (hτ' : ∀ b, o.IsPositive (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
+      (hA.contMDiffOn_trivAt_symm b) (A.mem_baseSet_trivAt b)) τ').val) (x : M) :
+    ∃ c : ℝ, 0 < c ∧ ∀ u ∈ (mfderiv IM IB proj x).ker,
+      ∀ v ∈ (mfderiv IM IB proj x).ker, τ'.bilinFormAt x u v = c * τ.bilinFormAt x u v := by
+  obtain ⟨c, hc, hcx⟩ :=
+    ((hτ (proj x)).isPositiveAt _).exists_pos_smul ((hτ' (proj x)).isPositiveAt _)
+  refine ⟨c, hc, fun u hu v hv ↦ ?_⟩
+  have key := (A.trivAt (proj x)).apply_eq_of_mpullback_fiberInclusionMap_apply_eq
+    (hA.mdifferentiable_trivAt (by simp) _) (A.mem_baseSet_trivAt (proj x))
+    (α := τ'.val) (β := c • τ.val)
+    (by rw [TauCeti.mpullback_smul, Pi.smul_apply]; simpa only [SmoothForm.coe_mpullback] using hcx)
+    (u := ![u, v]) (Fin.forall_fin_two.2 ⟨hu, hv⟩)
+  simpa [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply] using key
 
 variable [FiniteDimensional ℝ EB] [IsManifold IB ∞ B]
 

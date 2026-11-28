@@ -68,7 +68,9 @@ only weakly increasing in `ℓ` (`SymplecticGeometry.exists_monotone_shapeChain`
   `r`-derivative and from below in second `r`-derivative, gives the family
   `ρ r * ψ₀ ℓ r + (1 - ρ r) * χ ℓ r`. Its members are shapes by the one-sided blend lemma of
   `ConvexShape/Basic.lean`, its `ℓ`-derivative is a convex combination of `∂ψ₀/∂ℓ` and `∂χ/∂ℓ`,
-  and it is smooth below `r₃` and where `χ` is (`SymplecticGeometry.contDiffOn_blend`).
+  and it is smooth below `r₃` and where `χ` is (`SymplecticGeometry.contDiffOn_blend`). A
+  smaller tolerance also keeps the blend within a given `ε` of `ψ₀` in value and first
+  `r`-derivative, by `exists_forall_abs_mul_add_one_sub_mul_sub_left_lt`.
 * `SymplecticGeometry.abs_sub_lt_of_eventuallyEq_add_const` and
   `SymplecticGeometry.abs_sub_lt_of_max_le_of_le_max`: a function that is locally `g + c`, or
   that is bounded as a smoothed maximum of `M + c` and `g` is, is close to `h` in the sense
@@ -493,13 +495,15 @@ are a smooth cutoff `ρ` with values in `[0, 1]`, equal to `1` on `(-∞, r₃]`
 which on the band is within `τ` of `χ` in value and first `r`-derivative and has second
 `r`-derivative greater than that of `χ` minus `τ`. The blend
 `ψ ℓ r = ρ r * ψ₀ ℓ r + (1 - ρ r) * χ ℓ r` is smooth on `(ℝ × (-∞, r₃)) ∪ V`, and on
-`[ℓ₀, ℓ₁] × [r₁, r₂]` its members are `i`-convex shapes and `∂ψ/∂ℓ > 0`. The cutoff and the
-tolerance depend only on `χ` and the band, not on `ψ₀`. -/
+`[ℓ₀, ℓ₁] × [r₁, r₂]` its members are `i`-convex shapes, `∂ψ/∂ℓ > 0`, and `ψ` is within a
+given `ε > 0` of `ψ₀` in value and first `r`-derivative. The cutoff and the tolerance depend
+only on `χ`, the band and `ε`, not on `ψ₀`. -/
 theorem exists_blend_shapeFamily {χ : ℝ → ℝ → ℝ} {V : Set (ℝ × ℝ)}
     {ℓ₀ ℓ₁ r₁ r₃ r₂ : ℝ} (hr₃₂ : r₃ < r₂) (hV : IsOpen V)
     (hBV : Icc ℓ₀ ℓ₁ ×ˢ Icc r₃ r₂ ⊆ V) (hχ : ContDiffOn ℝ ∞ (Function.uncurry χ) V)
     (hχc : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₃ r₂, IsConvexShapeAt (χ x.1) x.2)
-    (hχℓ : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₃ r₂, 0 < deriv (fun ℓ ↦ χ ℓ x.2) x.1) :
+    (hχℓ : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₃ r₂, 0 < deriv (fun ℓ ↦ χ ℓ x.2) x.1)
+    {ε : ℝ} (hε : 0 < ε) :
     ∃ ρ : ℝ → ℝ, ContDiff ℝ ∞ ρ ∧ (∀ r, ρ r ∈ Icc 0 1) ∧ EqOn ρ 1 (Iic r₃) ∧
       ρ =ᶠ[𝓝 r₂] 0 ∧ ∃ τ > 0, ∀ ψ₀ : ℝ → ℝ → ℝ, ContDiff ℝ ∞ (Function.uncurry ψ₀) →
         (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, IsConvexShapeAt (ψ₀ x.1) x.2) →
@@ -511,8 +515,13 @@ theorem exists_blend_shapeFamily {χ : ℝ → ℝ → ℝ} {V : Set (ℝ × ℝ
             (univ ×ˢ Iio r₃ ∪ V) ∧
           (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂,
             IsConvexShapeAt (fun r ↦ ρ r * ψ₀ x.1 r + (1 - ρ r) * χ x.1 r) x.2) ∧
+          (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂,
+            0 < deriv (fun ℓ ↦ ρ x.2 * ψ₀ ℓ x.2 + (1 - ρ x.2) * χ ℓ x.2) x.1) ∧
+          (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂,
+            |ρ x.2 * ψ₀ x.1 x.2 + (1 - ρ x.2) * χ x.1 x.2 - ψ₀ x.1 x.2| < ε) ∧
           ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂,
-            0 < deriv (fun ℓ ↦ ρ x.2 * ψ₀ ℓ x.2 + (1 - ρ x.2) * χ ℓ x.2) x.1 := by
+            |deriv (fun r ↦ ρ r * ψ₀ x.1 r + (1 - ρ r) * χ x.1 r) x.2 - deriv (ψ₀ x.1) x.2| <
+              ε := by
   -- The cutoff: `1` up to `r₃`, `0` from the midpoint of `[r₃, r₂]` on.
   obtain ⟨ρ, hρs, hρI, -, hρ1, hρ0, -⟩ :=
     exists_contDiff_antitone_cutoff_mul_abs_deriv_le_deriv_deriv
@@ -523,23 +532,41 @@ theorem exists_blend_shapeFamily {χ : ℝ → ℝ → ℝ} {V : Set (ℝ × ℝ
   have hK : IsCompact (Icc ℓ₀ ℓ₁ ×ˢ Icc r₃ r₂) := isCompact_Icc.prod isCompact_Icc
   have hχx : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₃ r₂, ContDiffAt ℝ ∞ (Function.uncurry χ) x :=
     fun x hx ↦ hχ.contDiffAt (hV.mem_nhds (hBV hx))
-  obtain ⟨τ, hτ, hblend⟩ :=
+  obtain ⟨τ₁, hτ₁, hblend⟩ :=
     exists_forall_isConvexShapeAt_mul_add_one_sub_mul_of_sub_lt_iteratedDeriv_two hK hχc
       (fun _ _ x hx ↦ ((hχx x hx).continuousAt_iteratedDeriv_prod_right
         (by exact_mod_cast le_top)).continuousWithinAt)
       (hρs.of_le (by simp)) fun x _ ↦ (hρI x.2).1
-  refine ⟨ρ, hρs, hρI, hρ1, hρ0, τ, hτ, fun ψ₀ hψ₀ hψ₀c hψ₀ℓ hclose ↦ ⟨?_, ?_, ?_⟩⟩
-  · exact contDiffOn_blend hρs hρ1 hψ₀ hV hχ
+  -- The tolerance for closeness to `ψ₀`.
+  obtain ⟨τ₂, hτ₂, hnear⟩ := exists_forall_abs_mul_add_one_sub_mul_sub_left_lt
+    (isCompact_Icc (a := r₃) (b := r₂)) (hρs.of_le (by simp)) hε
+  -- Below `r₃` the blend is `ψ₀` near `r`.
+  have hlow (ψ₀ : ℝ → ℝ → ℝ) (x : ℝ × ℝ) (h : x.2 < r₃) :
+      (fun r ↦ ρ r * ψ₀ x.1 r + (1 - ρ r) * χ x.1 r) =ᶠ[𝓝 x.2] ψ₀ x.1 := by
+    filter_upwards [Iio_mem_nhds h] with r hr
+    simp [hρ1 (mem_Iic.2 (mem_Iio.1 hr).le)]
+  refine ⟨ρ, hρs, hρI, hρ1, hρ0, min τ₁ τ₂, lt_min hτ₁ hτ₂,
+    fun ψ₀ hψ₀ hψ₀c hψ₀ℓ hclose ↦ ?_⟩
+  -- On the band, the estimates of both blend lemmas.
+  have hband : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, r₃ ≤ x.2 →
+      IsConvexShapeAt (fun r ↦ ρ r * ψ₀ x.1 r + (1 - ρ r) * χ x.1 r) x.2 ∧
+      |ρ x.2 * ψ₀ x.1 x.2 + (1 - ρ x.2) * χ x.1 x.2 - ψ₀ x.1 x.2| < ε ∧
+      |deriv (fun r ↦ ρ r * ψ₀ x.1 r + (1 - ρ r) * χ x.1 r) x.2 - deriv (ψ₀ x.1) x.2| < ε := by
+    intro x hx h
+    have hxK : x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₃ r₂ := ⟨hx.1, h, hx.2.2⟩
+    obtain ⟨h₀, h₁, h₂⟩ := hclose x hxK
+    have hψ₀x : ContDiffAt ℝ 2 (ψ₀ x.1) x.2 := hψ₀.contDiffAt.uncurry_left.of_le (by simp)
+    have hχx2 : ContDiffAt ℝ 2 (χ x.1) x.2 := (hχx x hxK).uncurry_left.of_le (by simp)
+    exact ⟨hblend (ψ₀ x.1) x hxK hψ₀x hχx2 (h₀.trans_le (min_le_left _ _))
+      (h₁.trans_le (min_le_left _ _)) ((sub_le_sub_left (min_le_left _ _) _).trans_lt h₂),
+      hnear (ψ₀ x.1) (χ x.1) x.2 hxK.2 hψ₀x hχx2 (h₀.trans_le (min_le_right _ _))
+        (h₁.trans_le (min_le_right _ _))⟩
+  refine ⟨contDiffOn_blend hρs hρ1 hψ₀ hV hχ, fun x hx ↦ ?_, ?_, fun x hx ↦ ?_,
+    fun x hx ↦ ?_⟩
   · -- Convexity: below `r₃` the blend is `ψ₀` near `r`; on the band, the blend lemma.
-    intro x hx
     rcases lt_or_ge x.2 r₃ with h | h
-    · refine (hψ₀c x hx).congr_of_eventuallyEq ?_
-      filter_upwards [Iio_mem_nhds h] with r hr
-      simp [hρ1 (mem_Iic.2 (mem_Iio.1 hr).le)]
-    · have hxK : x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₃ r₂ := ⟨hx.1, h, hx.2.2⟩
-      obtain ⟨h₀, h₁, h₂⟩ := hclose x hxK
-      exact hblend (ψ₀ x.1) x hxK (hψ₀.contDiffAt.uncurry_left.of_le (by simp))
-        ((hχx x hxK).uncurry_left.of_le (by simp)) h₀ h₁ h₂
+    · exact (hψ₀c x hx).congr_of_eventuallyEq (hlow ψ₀ x h)
+    · exact (hband x hx h).1
   · -- The `ℓ`-derivative: below `r₃` it is that of `ψ₀`; on the band, a convex combination of
     -- two positive numbers.
     intro x hx
@@ -547,6 +574,14 @@ theorem exists_blend_shapeFamily {χ : ℝ → ℝ → ℝ} {V : Set (ℝ × ℝ
     · simpa [hρ1 (mem_Iic.2 h.le)] using hψ₀ℓ x hx
     · exact deriv_mul_add_one_sub_mul_pos (hψ₀ℓ x hx) (hχℓ x ⟨hx.1, h, hx.2.2⟩) (hρI x.2).1
         (hρI x.2).2
+  · -- Closeness to `ψ₀` in value.
+    rcases lt_or_ge x.2 r₃ with h | h
+    · simpa [(hlow ψ₀ x h).eq_of_nhds] using hε
+    · exact (hband x hx h).2.1
+  · -- Closeness to `ψ₀` in first `r`-derivative.
+    rcases lt_or_ge x.2 r₃ with h | h
+    · simpa [(hlow ψ₀ x h).deriv_eq] using hε
+    · exact (hband x hx h).2.2
 
 /-- **Closeness of a raised family to `χ`.** Let `f` agree near `r` with `g + c`, where
 `0 ≤ c ≤ τ / 2`, and let `g` be within `τ / 2` of `h` at `r` in value and first two
@@ -687,7 +722,7 @@ theorem exists_shapeFoliation {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r�
   have hmono' : ∀ x ∈ U', 0 < deriv (fun ℓ' ↦ χ ℓ' x.2) x.1 := fun x hx ↦ hmono x (hU'U hx)
   have hBQ : Icc ℓ₀ ℓ₁ ×ˢ Icc r₃ r₂ ⊆ Q := fun x hx ↦ ⟨hx.1, hr₁₃.trans hx.2.1, hx.2.2⟩
   obtain ⟨ρ, -, -, -, hρ0, τ, hτ, hblend⟩ := exists_blend_shapeFamily (r₁ := r₁) hr₃₂ hU'o hBU hsm'
-    (fun x hx ↦ hc x (hBQ hx)) fun x hx ↦ hmono' x (hBU hx)
+    (fun x hx ↦ hc x (hBQ hx)) (fun x hx ↦ hmono' x (hBU hx)) one_pos
   -- A step `w` in `ℓ` over which the value and first two `r`-derivatives of `χ` move by less
   -- than `τ / 4`.
   obtain ⟨w, hw, hu⟩ := isCompact_Icc.exists_pos_abs_iteratedDeriv_sub_lt_of_continuousOn
@@ -735,7 +770,7 @@ theorem exists_shapeFoliation {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r�
   have hεq : ε < q b := (min_le_left _ _).trans_lt (by linarith)
   have hεg : ε ≤ g / 4 := min_le_right _ _
   have hab' : ∀ x ∈ Icc a b ×ˢ Icc r₁ r₂, x ∈ Q := fun x hx ↦ ⟨hMQ hx.1, hx.2⟩
-  obtain ⟨C, hCs, hCc, hCℓ, ⟨hCa, hCaχ⟩, hCb, hCbup, hCblow, hCclose⟩ :=
+  obtain ⟨C, hCs, hCc, hCℓ, ⟨hCa, hCaχ⟩, hCb, hCbup, hCblow, hCclose, -, -⟩ :=
     exists_monotone_shapeChain (τ := τ / 4) hr₁ hab hr₁₃ (fun x hx ↦ hC2 x (hab' x hx))
       (fun x hx ↦ hc x (hab' x hx))
       (fun k hk ↦ (hcont k hk).mono fun x hx ↦ hab' x hx) hU'o
@@ -833,7 +868,7 @@ theorem exists_shapeFoliation {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r�
       · exact (hstep ℓ' (hRQ hℓ'm) ⟨by linarith [h1.2, hℓ'm.1], by linarith [h1.1, hℓ'm.2]⟩
           k hk).trans (by linarith)
   -- The blend with `χ` near `r₂`; it is `χ` near `{ℓ₀, ℓ₁} × [r₁, r₂]`, where `ψ'` is.
-  obtain ⟨hψs, hψc, hψℓ⟩ := hblend ψ' hψ's hψ'c hψ'ℓ hclose
+  obtain ⟨hψs, hψc, hψℓ, -, -⟩ := hblend ψ' hψ's hψ'c hψ'ℓ hclose
   refine ⟨fun ℓ r ↦ ρ r * ψ' ℓ r + (1 - ρ r) * χ ℓ r, hψs.mono fun x hx ↦ ?_, hψc, hψℓ,
     blend_eventuallyEq_nhdsSet_union hψ'E hρ0⟩
   rcases lt_or_ge x.2 r₃ with h | h

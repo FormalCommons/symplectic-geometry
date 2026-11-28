@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CutoffLeaf
 
-import Mathlib.Analysis.Complex.ExponentialBounds
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
@@ -146,27 +145,6 @@ variable {δ : ℝ}
 
 /-! ### Bounds on Struwe's shape based at `4 δ` -/
 
-/-- For `δ > 0` and `r ≥ 2 δ`, `2 / 3 ≤ √(log (r / δ))`. -/
-private theorem two_div_three_le_sqrt_log (hδ : 0 < δ) {r : ℝ} (hr : 2 * δ ≤ r) :
-    2 / 3 ≤ √(log (r / δ)) := by
-  refine le_sqrt_of_sq_le ?_
-  have h2 : (2 : ℝ) ≤ r / δ := (le_div_iff₀ hδ).2 (by linarith)
-  have := log_le_log two_pos h2
-  linarith [log_two_gt_d9]
-
-/-- For `δ > 0` and `δ < r ≤ 9 δ / 2`, `√(log (r / δ)) ≤ 13 / 10`, since
-`log (r / δ) ≤ 169 / 100`. -/
-private theorem sqrt_log_le_of_le (hδ : 0 < δ) {r : ℝ} (hr : δ < r) (hr₉ : r ≤ 9 * δ / 2) :
-    √(log (r / δ)) ≤ 13 / 10 := by
-  have hl : log (r / δ) ≤ 169 / 100 := by
-    rw [log_le_iff_le_exp (div_pos (hδ.trans hr) hδ), div_le_iff₀ hδ,
-      show (169 / 100 : ℝ) = 169 / 200 + 169 / 200 by norm_num, exp_add]
-    have hq := quadratic_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 169 / 200)
-    have := mul_le_mul hq hq (by norm_num) (exp_pos _).le
-    nlinarith
-  rw [sqrt_le_left (by norm_num)]
-  linarith
-
 /-- For `δ > 0`, Struwe's shape with value `0` at `4 δ` takes at `δ` a value in `[-√30 δ, 0]`: it
 rises by at most `√2 √(4² - 1) δ = √30 δ` from `δ` to `4 δ`. -/
 theorem struweShape_four_zero_self_mem_Icc (hδ : 0 < δ) :
@@ -187,7 +165,7 @@ private theorem neg_le_struweShape_four_zero (hδ : 0 < δ) :
   have h := struweShape_sub_struweShape_le hδ (by norm_num : (1 : ℝ) ≤ 4) 0
     (by linarith : δ < 7 * δ / 2) (by linarith : 7 * δ / 2 ≤ 4 * δ)
   rw [struweShape_apply_mul] at h
-  have hs := two_div_three_le_sqrt_log hδ (by linarith : 2 * δ ≤ 7 * δ / 2)
+  have hs := two_div_three_le_sqrt_log_div hδ (by linarith : 2 * δ ≤ 7 * δ / 2)
   have : (4 * δ - 7 * δ / 2) / √(log (7 * δ / 2 / δ)) ≤ (4 * δ - 7 * δ / 2) / (2 / 3) :=
     div_le_div_of_nonneg_left (by linarith) (by norm_num) hs
   linarith
@@ -199,7 +177,7 @@ private theorem struweShape_four_zero_le (hδ : 0 < δ) {r : ℝ} (hr : 4 * δ �
   have h := struweShape_sub_struweShape_le hδ (by norm_num : (1 : ℝ) ≤ 4) 0
     (by linarith : δ < 4 * δ) hr
   rw [struweShape_apply_mul, sub_zero] at h
-  have hs := two_div_three_le_sqrt_log hδ (by linarith : 2 * δ ≤ 4 * δ)
+  have hs := two_div_three_le_sqrt_log_div hδ (by linarith : 2 * δ ≤ 4 * δ)
   have : (r - 4 * δ) / √(log (4 * δ / δ)) ≤ (r - 4 * δ) / (2 / 3) :=
     div_le_div_of_nonneg_left (by linarith) (by norm_num) hs
   linarith
@@ -208,7 +186,7 @@ private theorem struweShape_four_zero_le (hδ : 0 < δ) {r : ℝ} (hr : 4 * δ �
 private theorem deriv_struweShape_four_zero_le (hδ : 0 < δ) {r : ℝ} (hr : 2 * δ ≤ r) :
     deriv (struweShape δ 4 0) r ≤ 3 / 2 := by
   rw [deriv_struweShape hδ (by norm_num) 0 (by linarith)]
-  have hs := two_div_three_le_sqrt_log hδ hr
+  have hs := two_div_three_le_sqrt_log_div hδ hr
   calc 1 / √(log (r / δ)) ≤ 1 / (2 / 3) := one_div_le_one_div_of_le (by norm_num) hs
     _ = 3 / 2 := by norm_num
 
@@ -397,7 +375,8 @@ theorem isConvexShapeAt_struweLineShape_add_of_le (hδ : 0 < δ) {t r : ℝ} (hr
     (h₃ : 7 * δ / 2 ≤ r → r < 8 * (t - 8 * δ)) :
     IsConvexShapeAt (fun r ↦ struweLineShape δ r + t) r := by
   -- Up to `9 δ / 2`, `√(log (r / δ)) ≤ 13 / 10` and `9 (13 / 10)³ + 2 < 22`.
-  have hlog : r ≤ 9 * δ / 2 → √(log (r / δ)) ≤ 13 / 10 := sqrt_log_le_of_le hδ hr
+  have hlog : r ≤ 9 * δ / 2 → √(log (r / δ)) ≤ 13 / 10 :=
+    sqrt_log_div_le_thirteen_div_ten hδ (hδ.trans hr)
   refine isConvexShapeAt_struweLineShape_add hδ hr (fun hr₉ ↦ ?_) (fun hr₉ ↦ ?_) h₃
   · have : r * √(log (r / δ)) ≤ 9 * δ / 2 * (13 / 10) :=
       mul_le_mul hr₉ (hlog hr₉) (sqrt_nonneg _) (by positivity)
@@ -518,7 +497,7 @@ theorem isConvexShapeAt_bridgeLeaf_sqrtAddLeaf {L ℓ t r : ℝ}
         have := hA₂ h2
         constructor <;> nlinarith
       · -- From `2 δ` on, `√(log (r / δ)) ≤ 13 / 10` and the leaf is at least `8 r - 5 δ / 2`.
-        have hs := sqrt_log_le_of_le hδ hr hr₉
+        have hs := sqrt_log_div_le_thirteen_div_ten hδ (hδ.trans hr) hr₉
         have h3 : √(log (r / δ)) ^ 3 ≤ (13 / 10) ^ 3 := pow_le_pow_left₀ hs₀ hs 3
         have e₁ : r * √(log (r / δ)) ≤ r * (13 / 10) :=
           mul_le_mul_of_nonneg_left hs hr₀.le
