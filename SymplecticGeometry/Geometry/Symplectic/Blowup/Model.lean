@@ -275,10 +275,15 @@ theorem isPseudoholomorphic_blowdownPuncturedDiffeomorph :
   exact isPseudoholomorphic_ofComplexManifold_iff.2
     (((ContMDiff.subtypeVal_comp_iff _ _).1 hc).mdifferentiable (by simp))
 
+/-- The function `s ↦ l² log s` is smooth on `(0, ∞)`. -/
+theorem contDiffOn_sq_mul_log (l : ℝ) :
+    ContDiffOn ℝ ∞ (fun s ↦ l ^ 2 * Real.log s) (Ioi 0) :=
+  contDiffOn_const.mul (Real.contDiffOn_log.mono fun _ hs ↦ ne_of_gt hs)
+
 /-- The radial potential `s ↦ s + l² log s` is smooth on `(0, ∞)`. -/
 theorem contDiffOn_add_mul_log (l : ℝ) :
     ContDiffOn ℝ ∞ (fun s ↦ s + l ^ 2 * Real.log s) (Ioi 0) :=
-  contDiffOn_id.add (contDiffOn_const.mul (Real.contDiffOn_log.mono fun _ hs ↦ ne_of_gt hs))
+  contDiffOn_id.add (contDiffOn_sq_mul_log l)
 
 /-- Off the exceptional divisor, `ω̃_l` is the form of the radial potential `|z|² + l² log |z|²`:
 its pull-back along the inverse of the blowdown, from `E ∖ 0` to the complement of the divisor,
@@ -291,7 +296,7 @@ theorem mpullback_blowdownDiffeomorph_symm_blowupForm (l : ℝ) :
         (contDiffOn_add_mul_log l) := by
   have hlog : ContDiffOn ℝ ∞ Real.log (Ioi 0) :=
     Real.contDiffOn_log.mono fun _ hs ↦ ne_of_gt hs
-  rw [radialPotentialForm_add (g₁ := fun s ↦ s) contDiffOn_id (contDiffOn_const.mul hlog),
+  rw [radialPotentialForm_add (g₁ := fun s ↦ s) contDiffOn_id (contDiffOn_sq_mul_log l),
     radialPotentialForm_const_mul _ hlog, radialPotentialForm_log n hlog,
     radialPotentialForm_congr (g := fun s ↦ s) (g' := id) contDiffOn_id contDiffOn_id
       fun _ _ ↦ rfl,
