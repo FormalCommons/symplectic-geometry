@@ -10,7 +10,6 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
-import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
 import SymplecticGeometry.Analysis.Complex.Avoidance
 import SymplecticGeometry.Analysis.InnerProductSpace.Adjoint
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
@@ -36,19 +35,20 @@ form of `SymplecticGeometry.exists_norm_le_max_ge_of_dbar_le`.
 * `SymplecticGeometry.exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le_of_one_le`: the
   same estimate for maps bounded in `C¹` by any `A ≥ 1`, with `p` and the threshold on `δ`
   depending only on `A` and `n`. It is the previous estimate for `A⁻¹ f` with the parameter
-  `δ / A`, as in the proof of `SymplecticGeometry.exists_norm_le_max_ge_of_dbar_le_of_one_le`.
+  `δ / A`, as in the proof of `SymplecticGeometry.exists_norm_le_max_ge_of_dbar_le_of_one_le`,
+  whose rescaling step `SymplecticGeometry.bounds_ofReal_inv_smul` it shares.
 * `SymplecticGeometry.exists_norm_le_forall_le_norm_or_le_norm_sum_smul_flatDel_of_flatDbar_le`:
   the estimate with a `C¹` bound `A ≥ 1` for maps `f : StdSpace ι → ℂ²`, with hypotheses on the
   flat `∂̄` `SymplecticGeometry.flatDbar` of the two components and the complex coordinates
   `TauCeti.complexToRealEuclideanCoord`. The adjoint of `∂f_w(z)` at `y` is replaced by the
   covector `Σ_i conj (y_i) ∂(f_w)_i(z)`, for the flat `∂` `SymplecticGeometry.flatDel`, which has
-  the same norm. It is the previous estimate for `f ∘ e`, for the isometry
+  the same norm
+  (`SymplecticGeometry.norm_adjoint_wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`).
+  It is the previous estimate for `f ∘ e`, for the isometry
   `e = TauCeti.complexToRealEuclideanIsometry ι`, as in the proof of
   `SymplecticGeometry.exists_norm_le_max_ge_of_flatDbar_le`; bounding the conjugate Wirtinger
   derivative of `f ∘ e` by those of its components costs a factor `2`, absorbed by one more
   power of `log (1 / δ)`.
-* `SymplecticGeometry.norm_adjoint_wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`: for
-  `g : StdSpace ι → ℂ^κ`, the norm of `∂(g ∘ e)(u)† y` is that of `Σ_i conj (y_i) ∂g_i(e u)`.
 
 ## Implementation notes
 
@@ -289,19 +289,17 @@ private theorem bounds_of_mem_thickening {x : EuclideanSpace ℂ (σ ⊕ Option 
 omit [DecidableEq σ] in
 /-- The components of `f` inherit the hypotheses of the estimate. -/
 private theorem component_bounds {f : EuclideanSpace ℂ σ → EuclideanSpace ℂ (Fin 2)}
-    {z : EuclideanSpace ℂ σ} {U : Set (EuclideanSpace ℂ σ)} (hU : U ∈ nhds z)
-    (hf : ∀ y ∈ U, ContDiffAt ℝ 2 f y) {ε : ℝ} (hf01 : ‖f z‖ ≤ 1 ∧ ‖fderiv ℝ f z‖ ≤ 1)
+    {z : EuclideanSpace ℂ σ} (hz : ContDiffAt ℝ 2 f z) {ε : ℝ}
+    (hf01 : ‖f z‖ ≤ 1 ∧ ‖fderiv ℝ f z‖ ≤ 1)
     (hdbar : ‖conjWirtingerDeriv f z‖ ≤ ε ∧
       ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤ ε * ‖b‖) (i : Fin 2) :
     ContDiffAt ℝ 2 (fun y ↦ f y i) z ∧ ‖f z i‖ ≤ 1 ∧ ‖fderiv ℝ (fun y ↦ f y i) z‖ ≤ 1 ∧
       ‖conjWirtingerDeriv (fun y ↦ f y i) z‖ ≤ ε ∧
       ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv (fun y ↦ f y i) y b) z‖ ≤ ε * ‖b‖ := by
-  have hz := hf z (mem_of_mem_nhds hU)
   set P := EuclideanSpace.proj (𝕜 := ℂ) (ι := Fin 2) i
   have hP (u : EuclideanSpace ℂ (Fin 2)) : ‖P u‖ ≤ ‖u‖ := PiLp.norm_apply_le u i
-  have hcomp {y : EuclideanSpace ℂ σ} (hy : ContDiffAt ℝ 2 f y) :
-      conjWirtingerDeriv (fun y ↦ f y i) y = P.comp (conjWirtingerDeriv f y) :=
-    P.conjWirtingerDeriv_comp_left (hy.differentiableAt two_ne_zero)
+  have hcomp : conjWirtingerDeriv (fun y ↦ f y i) z = P.comp (conjWirtingerDeriv f z) :=
+    P.conjWirtingerDeriv_comp_left (hz.differentiableAt two_ne_zero)
   refine ⟨(contDiffAt_piLp 2).1 hz i, hP _ |>.trans hf01.1, ?_, ?_, fun b ↦ ?_⟩
   · have hd : HasFDerivAt (fun y ↦ f y i) ((P.restrictScalars ℝ).comp (fderiv ℝ f z)) z :=
       (P.restrictScalars ℝ).hasFDerivAt.comp z
@@ -309,21 +307,13 @@ private theorem component_bounds {f : EuclideanSpace ℂ σ → EuclideanSpace �
     rw [hd.fderiv]
     exact (opNorm_le_bound _ (norm_nonneg _) fun (v : EuclideanSpace ℂ σ) ↦
       (hP (fderiv ℝ f z v)).trans ((fderiv ℝ f z).le_opNorm v)).trans hf01.2
-  · rw [hcomp hz]
+  · rw [hcomp]
     exact (opNorm_le_bound _ (norm_nonneg _) fun (v : EuclideanSpace ℂ σ) ↦
       (hP (conjWirtingerDeriv f z v)).trans ((conjWirtingerDeriv f z).le_opNorm v)).trans hdbar.1
-  · have heq : (fun y ↦ conjWirtingerDeriv (fun y ↦ f y i) y b) =ᶠ[nhds z]
-        fun y ↦ P (conjWirtingerDeriv f y b) :=
-      Filter.eventually_of_mem hU fun y hy ↦ by dsimp only; rw [hcomp (hf y hy), comp_apply]
-    have hdb : DifferentiableAt ℝ (fun y ↦ conjWirtingerDeriv f y b) z :=
-      (hz.conjWirtingerDeriv_apply (m := 1) (by norm_num) b).differentiableAt one_ne_zero
-    have hd : HasFDerivAt (fun y ↦ P (conjWirtingerDeriv f y b))
-        ((P.restrictScalars ℝ).comp (fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z)) z :=
-      (P.restrictScalars ℝ).hasFDerivAt.comp z hdb.hasFDerivAt
-    rw [heq.fderiv_eq, hd.fderiv]
-    exact (opNorm_le_bound _ (norm_nonneg _) fun (v : EuclideanSpace ℂ σ) ↦
-      (hP _).trans ((fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z).le_opNorm v)).trans
-      (hdbar.2 b)
+  · exact (opNorm_le_bound _ (norm_nonneg _) fun (v : EuclideanSpace ℂ σ) ↦ by
+      rw [← fderiv_conjWirtingerDeriv_euclidean_apply hz]
+      exact (PiLp.norm_apply_le _ i).trans
+        ((fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z).le_opNorm v)).trans (hdbar.2 b)
 
 omit [Fintype σ] [DecidableEq σ] in
 private theorem rowCoeff_self (k : Fin 2) (x : EuclideanSpace ℂ (σ ⊕ Option σ)) :
@@ -493,7 +483,7 @@ private theorem transPart_sub_holoPart_bounds
   obtain ⟨hzx, -⟩ := bounds_of_mem_thickening hx
   have hz2 : ‖zPart x‖ ≤ 2 := by rw [mem_ball_zero_iff] at hzx; linarith
   have hcomp (i : Fin 2) :=
-    component_bounds (isOpen_ball.mem_nhds hzx) hf (hf01 _ hzx) (hdbar _ hzx) i
+    component_bounds (hf _ hzx) (hf01 _ hzx) (hdbar _ hzx) i
   have hT := contDiffAt_transPart (hf _ hzx)
   have hH := contDiff_holoPart (σ := σ) k
   refine ⟨hT.sub (hH.restrict_scalars ℝ).contDiffAt,
@@ -554,7 +544,7 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le :
   have hKn : ‖((K : ℂ)⁻¹)‖ = K⁻¹ := by
     rw [norm_inv, Complex.norm_real, Real.norm_of_nonneg hK0.le]
   have hcomp {z : EuclideanSpace ℂ σ} (hz : z ∈ ball 0 (11 / 10)) (i : Fin 2) :=
-    component_bounds (isOpen_ball.mem_nhds hz) hf (hf01 z hz) (hdbar z hz) i
+    component_bounds (hf z hz) (hf01 z hz) (hdbar z hz) i
   -- The avoidance estimate for the two maps `K⁻¹ G_k` gives `w'`, and the perturbation is `K w'`.
   set G : Fin 2 → EuclideanSpace ℂ (σ ⊕ Option σ) → EuclideanSpace ℂ (Fin 2 × Option σ) :=
     fun k ↦ ((K : ℂ)⁻¹) • (transPart f - holoPart k)
@@ -661,34 +651,12 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le_of_one_le {A
   have hεA : A⁻¹ * ε ≤ ε' :=
     (mul_le_of_le_one_left hε0 (inv_le_one_of_one_le₀ hA)).trans hε
   -- The estimate for `A = 1` applies to `c • f` for `c = A⁻¹`, with the parameter `δ / A`.
+  obtain ⟨hf', hfA', hdbar'⟩ := bounds_ofReal_inv_smul hA hεA hf hfA hdbar
+  obtain ⟨w', hw', hw'z⟩ := H (δ / A) (by positivity) hδA _ hf' hfA' hdbar'
   set c : ℂ := ((A⁻¹ : ℝ) : ℂ)
   have hc : ‖c‖ = A⁻¹ := by rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  have : Invertible c := invertibleOfNonzero (by simpa [c] using hA0.ne')
-  obtain ⟨w', hw', hw'z⟩ := H (δ / A) (by positivity) hδA (c • f)
-    (fun z hz ↦ (hf z hz).const_smul c)
-    (fun z hz ↦ by
-      obtain ⟨h0, h1⟩ := hfA z hz
-      rw [Pi.smul_apply, fderiv_const_smul_of_invertible c, norm_smul, norm_smul, hc]
-      exact ⟨(mul_le_mul_of_nonneg_left h0 (by positivity)).trans (inv_mul_cancel₀ hA0.ne').le,
-        (mul_le_mul_of_nonneg_left h1 (by positivity)).trans (inv_mul_cancel₀ hA0.ne').le⟩)
-    (fun z hz ↦ by
-      obtain ⟨h0, h1⟩ := hdbar z hz
-      refine ⟨?_, fun b ↦ ?_⟩
-      · rw [conjWirtingerDeriv_const_smul, norm_smul, hc]
-        exact (mul_le_mul_of_nonneg_left h0 (by positivity)).trans hεA
-      · have : (fun y ↦ conjWirtingerDeriv (c • f) y b) =
-            c • fun y ↦ conjWirtingerDeriv f y b := by
-          ext1 y
-          rw [conjWirtingerDeriv_const_smul, smul_apply, Pi.smul_apply]
-        rw [this, fderiv_const_smul_of_invertible, norm_smul, hc]
-        calc A⁻¹ * ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤ A⁻¹ * (ε * ‖b‖) := by
-              gcongr
-              exact h1 b
-          _ ≤ ε' * ‖b‖ := by rw [← mul_assoc]; gcongr)
   refine ⟨(A : ℂ) • w', ?_, fun z hz ↦ ?_⟩
-  · rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hA0.le]
-    calc A * ‖w'‖ ≤ A * (δ / A) := mul_le_mul_of_nonneg_left hw' hA0.le
-      _ = δ := by field_simp
+  · rwa [norm_smul, Complex.norm_real, Real.norm_of_nonneg hA0.le, ← le_div_iff₀' hA0]
   -- The affine correction of `c • f` by `w'` is `c` times that of `f` by `A • w'`.
   have hcomp : (fun u ↦ (c • f) u -
       WithLp.toLp 2 (fun i ↦ w' (i, none) + ∑ j, w' (i, some j) * u j)) =
@@ -725,44 +693,14 @@ one more power of `log (1 / δ)` absorbs.
 -/
 
 variable {ι : Type*} [Fintype ι]
-/-- For the isometry `e = complexToRealEuclideanIsometry ι` and a map `g : StdSpace ι → ℂ^κ`
-differentiable at `e u`, the adjoint of the Wirtinger derivative of `g ∘ e` at `u`, applied to `y`,
-has the norm of the covector `Σ_i conj (y_i) ∂g_i(e u)` on `StdSpace ι`, for the flat `∂` of the
-components `g_i`. -/
-theorem norm_adjoint_wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply {κ : Type*}
-    [Fintype κ] {g : StdSpace ι → EuclideanSpace ℂ κ} {u : EuclideanSpace ℂ ι}
-    (hg : DifferentiableAt ℝ g (complexToRealEuclideanIsometry ι u)) (y : EuclideanSpace ℂ κ) :
-    ‖adjoint (wirtingerDeriv (g ∘ complexToRealEuclideanIsometry ι) u) y‖ =
-      ‖∑ i, starRingEnd ℂ (y i) •
-        flatDel (fun x ↦ g x i) (complexToRealEuclideanIsometry ι u)‖ := by
-  set e := complexToRealEuclideanIsometry ι
-  set T := wirtingerDeriv (g ∘ e) u
-  have hd : DifferentiableAt ℝ (g ∘ e) u := hg.comp u e.differentiableAt
-  have hT (i : κ) (v : EuclideanSpace ℂ ι) : T v i = flatDel (fun x ↦ g x i) (e u) (e v) := by
-    have h1 := congrArg (· v) ((EuclideanSpace.proj (𝕜 := ℂ) i).wirtingerDeriv_comp_left hd)
-    have h2 : (fun y ↦ EuclideanSpace.proj (𝕜 := ℂ) i ((g ∘ e) y)) = (fun x ↦ g x i) ∘ e := by
-      ext1 y
-      rw [PiLp.proj_apply, Function.comp_apply, Function.comp_apply]
-    rw [h2, wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply, comp_apply,
-      PiLp.proj_apply] at h1
-    exact h1.symm
-  have hS : ((innerSL ℂ y).comp T).restrictScalars ℝ =
-      (∑ i, starRingEnd ℂ (y i) • flatDel (fun x ↦ g x i) (e u)) ∘L
-        (e.toContinuousLinearEquiv : EuclideanSpace ℂ ι →L[ℝ] StdSpace ι) := by
-    ext1 v
-    simp [PiLp.inner_apply, hT, mul_comm]
-  rw [← innerSL_apply_norm ℂ, ← innerSL_apply_comp,
-    ← ((innerSL ℂ y).comp T).norm_restrictScalars (𝕜' := ℝ), hS]
-  exact opNorm_comp_linearIsometryEquiv _ _
 
 /-- For the isometry `e = complexToRealEuclideanIsometry ι` and `f : StdSpace ι → ℂ²` with
-`f ∘ e` of class `C²` near `u`, if the flat `∂̄` of each component of `f` and its derivatives in
+`f ∘ e` of class `C²` at `u`, if the flat `∂̄` of each component of `f` and its derivatives in
 each direction `b` are bounded at `e u` by `ε` and `ε ‖b‖`, then those of the conjugate Wirtinger
 derivative of `f ∘ e` at `u` are bounded by `2 ε` and `2 ε ‖b‖`. -/
 private theorem conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_bounds
     {f : StdSpace ι → EuclideanSpace ℂ (Fin 2)} {u : EuclideanSpace ℂ ι}
-    {U : Set (EuclideanSpace ℂ ι)} (hU : U ∈ nhds u)
-    (hf : ∀ y ∈ U, ContDiffAt ℝ 2 (f ∘ complexToRealEuclideanIsometry ι) y) {ε : ℝ} (hε : 0 ≤ ε)
+    (hu : ContDiffAt ℝ 2 (f ∘ complexToRealEuclideanIsometry ι) u) {ε : ℝ} (hε : 0 ≤ ε)
     (hdbar : ∀ i, ‖flatDbar (fun x ↦ f x i) (complexToRealEuclideanIsometry ι u)‖ ≤ ε ∧
       ∀ b, ‖fderiv ℝ (fun y ↦ flatDbar (fun x ↦ f x i) y b)
         (complexToRealEuclideanIsometry ι u)‖ ≤ ε * ‖b‖) :
@@ -771,9 +709,9 @@ private theorem conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_bounds
         2 * ε * ‖b‖ := by
   set e := complexToRealEuclideanIsometry ι
   set F := f ∘ e
-  have hu := hf u (mem_of_mem_nhds hU)
   have hFi (i : Fin 2) : (fun x ↦ F x i) = (fun z ↦ f z i) ∘ e := rfl
-  refine ⟨opNorm_le_bound _ (by positivity) fun v ↦ ?_, fun b ↦ ?_⟩
+  refine ⟨opNorm_le_bound _ (by positivity) fun v ↦ ?_,
+    fun b ↦ opNorm_le_bound _ (by positivity) fun v ↦ ?_⟩
   · calc ‖conjWirtingerDeriv F u v‖ ≤ ∑ i, ‖conjWirtingerDeriv F u v i‖ :=
           PiLp.norm_le_sum_norm _
       _ ≤ ∑ _i : Fin 2, ε * ‖v‖ := Finset.sum_le_sum fun i _ ↦ by
@@ -781,34 +719,17 @@ private theorem conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_bounds
           refine (le_opNorm _ v).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
           rw [norm_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry]
           exact (hdbar i).1
-      _ = 2 * ε * ‖v‖ := by simp; ring
-  -- Near `u`, the components of `y ↦ ∂̄F(y) b` are `y ↦ ∂̄F_i(y) b`.
-  have hG : DifferentiableAt ℝ (fun y ↦ conjWirtingerDeriv F y b) u :=
-    (hu.conjWirtingerDeriv_apply (m := 1) (by norm_num) b).differentiableAt one_ne_zero
-  refine opNorm_le_bound _ (by positivity) fun v ↦ ?_
-  calc ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv F y b) u v‖ ≤
-        ∑ i, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv F y b) u v i‖ :=
-        PiLp.norm_le_sum_norm _
-    _ ≤ ∑ _i : Fin 2, ε * ‖b‖ * ‖v‖ := Finset.sum_le_sum fun i _ ↦ by
-        set P := EuclideanSpace.proj (𝕜 := ℂ) (ι := Fin 2) i
-        have h1 : HasFDerivAt (fun y ↦ P (conjWirtingerDeriv F y b))
-            ((P.restrictScalars ℝ).comp (fderiv ℝ (fun y ↦ conjWirtingerDeriv F y b) u)) u :=
-          (P.restrictScalars ℝ).hasFDerivAt.comp u hG.hasFDerivAt
-        have h2 : (fun y ↦ conjWirtingerDeriv (fun x ↦ F x i) y b) =ᶠ[nhds u]
-            fun y ↦ P (conjWirtingerDeriv F y b) :=
-          Filter.eventually_of_mem hU fun y hy ↦ by
-            dsimp only [P]
-            rw [PiLp.proj_apply,
-              conjWirtingerDeriv_euclidean_apply ((hf y hy).differentiableAt two_ne_zero)]
-        have hcomp : fderiv ℝ (fun y ↦ conjWirtingerDeriv F y b) u v i =
-            fderiv ℝ (fun y ↦ conjWirtingerDeriv (fun x ↦ F x i) y b) u v := by
-          rw [h2.fderiv_eq, h1.fderiv, comp_apply, coe_restrictScalars', PiLp.proj_apply]
-        rw [hcomp, hFi]
-        refine (le_opNorm _ v).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-        rw [norm_fderiv_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply,
-          ← LinearIsometryEquiv.norm_map e b]
-        exact (hdbar i).2 (e b)
-    _ = 2 * ε * ‖b‖ * ‖v‖ := by simp; ring
+      _ = 2 * ε * ‖v‖ := by rw [Fin.sum_univ_two]; ring
+  · calc ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv F y b) u v‖ ≤
+          ∑ i, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv F y b) u v i‖ :=
+          PiLp.norm_le_sum_norm _
+      _ ≤ ∑ _i : Fin 2, ε * ‖b‖ * ‖v‖ := Finset.sum_le_sum fun i _ ↦ by
+          rw [fderiv_conjWirtingerDeriv_euclidean_apply hu, hFi]
+          refine (le_opNorm _ v).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+          rw [norm_fderiv_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply,
+            ← LinearIsometryEquiv.norm_map e b]
+          exact (hdbar i).2 (e b)
+      _ = 2 * ε * ‖b‖ * ‖v‖ := by rw [Fin.sum_univ_two]; ring
 
 /-- **Local quantitative transversality for maps to `ℂ²` on `StdSpace ι`.** For every `A ≥ 1`
 there are an exponent `p > 0` and `δ₀ > 0`, depending only on `A` and `n = card ι`, such that the
@@ -846,20 +767,12 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_sum_smul_flatDel_of_flatDbar_le
   set ε := δ / Real.log (1 / δ) ^ (p + 1)
   have hε0 : 0 ≤ ε := div_nonneg hδ.le (pow_nonneg hL.le _)
   set e := complexToRealEuclideanIsometry ι
-  set e := complexToRealEuclideanIsometry ι
-  have hball {r : ℝ} {u : EuclideanSpace ℂ ι} (hu : u ∈ ball 0 r) : e u ∈ ball 0 r := by
-    rwa [mem_ball_zero_iff, LinearIsometryEquiv.norm_map, ← mem_ball_zero_iff]
-  have hF {u : EuclideanSpace ℂ ι} (hu : u ∈ ball 0 (11 / 10)) : ContDiffAt ℝ 2 (f ∘ e) u :=
-    (hf _ (hball hu)).comp u e.contDiff.contDiffAt
+  obtain ⟨hF, hFA⟩ := bounds_comp_linearIsometryEquiv e hf hfA
   -- The estimate on `EuclideanSpace ℂ ι` applies to `f ∘ e` with the parameter `δ / 2`.
-  obtain ⟨w, hw, hwz⟩ := H (δ / 2) (by positivity) hδ2 (f ∘ e) (fun u hu ↦ hF hu)
-    (fun u hu ↦ by
-      rw [Function.comp_apply, e.comp_right_fderiv,
-        ContinuousLinearMap.opNorm_comp_linearIsometryEquiv]
-      exact hfA _ (hball hu))
+  obtain ⟨w, hw, hwz⟩ := H (δ / 2) (by positivity) hδ2 (f ∘ e) hF hFA
     (fun u hu ↦ by
       obtain ⟨h0, h1⟩ := conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_bounds
-        (isOpen_ball.mem_nhds hu) (fun y hy ↦ hF hy) hε0 (hdbar _ (hball hu))
+        (hF u hu) hε0 (hdbar (e u) (by simpa using hu))
       exact ⟨h0.trans hε, fun b ↦ (h1 b).trans (mul_le_mul_of_nonneg_right hε (norm_nonneg b))⟩)
   refine ⟨w, hw.trans (by linarith), fun z hz ↦ ?_⟩
   set u := e.symm z

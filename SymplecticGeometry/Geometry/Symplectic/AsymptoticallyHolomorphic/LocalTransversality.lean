@@ -49,6 +49,14 @@ component:
   function and its Wirtinger derivative.
 * `SymplecticGeometry.exists_pos_forall_mul_div_log_pow_le`: the choice of constants.
 
+Two steps of the last two estimates hold for any domain and codomain, and the estimates for maps
+to `ℂ²` use them too:
+
+* `SymplecticGeometry.bounds_ofReal_inv_smul`: the hypotheses with a `C¹` bound `A ≥ 1` give
+  those with the bound one for `A⁻¹ f`.
+* `SymplecticGeometry.bounds_comp_linearIsometryEquiv`: the `C²` hypothesis and the `C¹` bound
+  pass to `f ∘ e` for a real linear isometry `e`.
+
 ## Implementation notes
 
 The estimate is deduced from Auroux's avoidance estimate
@@ -364,6 +372,43 @@ theorem exists_norm_le_max_ge_of_dbar_le :
   -- (`hε`, `h1`, `h4`, `h3`), and `(n + 2) ε ≤ (3 n + 2) ε` since `ε ≥ 0`.
   nlinarith [hn, hm, hε0]
 
+/-- **Rescaling the hypotheses of the estimate.** If `f : E → F` is `C²` on `s`, with `‖f‖ ≤ A`
+and `‖Df‖ ≤ A` there for some `A ≥ 1`, and with `‖∂̄f‖ ≤ ε` and `‖D(∂̄f(·) b)‖ ≤ ε ‖b‖` for all
+`b` there, then `A⁻¹ f` is `C²` on `s`, with `‖A⁻¹ f‖ ≤ 1` and `‖D(A⁻¹ f)‖ ≤ 1` there, and with
+`‖∂̄(A⁻¹ f)‖ ≤ ε'` and `‖D(∂̄(A⁻¹ f)(·) b)‖ ≤ ε' ‖b‖` for all `b` there, for any `ε' ≥ A⁻¹ ε`. -/
+theorem bounds_ofReal_inv_smul {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [NormedAddCommGroup F] [NormedSpace ℂ F] {f : E → F} {s : Set E} {A ε ε' : ℝ} (hA : 1 ≤ A)
+    (hε : A⁻¹ * ε ≤ ε') (hf : ∀ z ∈ s, ContDiffAt ℝ 2 f z)
+    (hfA : ∀ z ∈ s, ‖f z‖ ≤ A ∧ ‖fderiv ℝ f z‖ ≤ A)
+    (hdbar : ∀ z ∈ s, ‖conjWirtingerDeriv f z‖ ≤ ε ∧
+      ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤ ε * ‖b‖) :
+    (∀ z ∈ s, ContDiffAt ℝ 2 (((A⁻¹ : ℝ) : ℂ) • f) z) ∧
+      (∀ z ∈ s, ‖(((A⁻¹ : ℝ) : ℂ) • f) z‖ ≤ 1 ∧ ‖fderiv ℝ (((A⁻¹ : ℝ) : ℂ) • f) z‖ ≤ 1) ∧
+      (∀ z ∈ s, ‖conjWirtingerDeriv (((A⁻¹ : ℝ) : ℂ) • f) z‖ ≤ ε' ∧
+        ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv (((A⁻¹ : ℝ) : ℂ) • f) y b) z‖ ≤ ε' * ‖b‖) := by
+  have hA0 : 0 < A := by linarith
+  set c : ℂ := ((A⁻¹ : ℝ) : ℂ)
+  have hc : ‖c‖ = A⁻¹ := by rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+  have : Invertible c := invertibleOfNonzero (by simpa [c] using hA0.ne')
+  refine ⟨fun z hz ↦ (hf z hz).const_smul c, fun z hz ↦ ?_, fun z hz ↦ ?_⟩
+  · obtain ⟨h0, h1⟩ := hfA z hz
+    rw [Pi.smul_apply, fderiv_const_smul_of_invertible c, norm_smul, norm_smul, hc]
+    exact ⟨(mul_le_mul_of_nonneg_left h0 (by positivity)).trans (inv_mul_cancel₀ hA0.ne').le,
+      (mul_le_mul_of_nonneg_left h1 (by positivity)).trans (inv_mul_cancel₀ hA0.ne').le⟩
+  · obtain ⟨h0, h1⟩ := hdbar z hz
+    refine ⟨?_, fun b ↦ ?_⟩
+    · rw [conjWirtingerDeriv_const_smul, norm_smul, hc]
+      exact (mul_le_mul_of_nonneg_left h0 (by positivity)).trans hε
+    · have : (fun y ↦ conjWirtingerDeriv (c • f) y b) =
+          c • fun y ↦ conjWirtingerDeriv f y b := by
+        ext y
+        rw [conjWirtingerDeriv_const_smul, smul_apply, Pi.smul_apply]
+      rw [this, fderiv_const_smul_of_invertible, norm_smul, hc]
+      calc A⁻¹ * ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤ A⁻¹ * (ε * ‖b‖) := by
+            gcongr
+            exact h1 b
+        _ ≤ ε' * ‖b‖ := by rw [← mul_assoc]; gcongr
+
 omit [DecidableEq σ] in
 /-- Rescaling the coefficients by `A` turns the affine correction of `A⁻¹ • f` into `A⁻¹`
 times the affine correction of `f`. -/
@@ -414,34 +459,12 @@ theorem exists_norm_le_max_ge_of_dbar_le_of_one_le {A : ℝ} (hA : 1 ≤ A) :
   have hεA : A⁻¹ * ε ≤ ε' :=
     (mul_le_of_le_one_left hε0 (inv_le_one_of_one_le₀ hA)).trans hε
   -- The milestone applies to `c • f` for `c = A⁻¹`, with the parameter `δ / A`.
+  obtain ⟨hf', hfA', hdbar'⟩ := bounds_ofReal_inv_smul hA hεA hf hfA hdbar
+  obtain ⟨w', hw', hw'z⟩ := H (δ / A) (by positivity) hδA _ hf' hfA' hdbar'
   set c : ℂ := ((A⁻¹ : ℝ) : ℂ)
   have hc : ‖c‖ = A⁻¹ := by rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  have : Invertible c := invertibleOfNonzero (by simpa [c] using hA0.ne')
-  obtain ⟨w', hw', hw'z⟩ := H (δ / A) (by positivity) hδA (c • f)
-    (fun z hz ↦ (hf z hz).const_smul c)
-    (fun z hz ↦ by
-      obtain ⟨h0, h1⟩ := hfA z hz
-      rw [Pi.smul_apply, fderiv_const_smul_of_invertible c, norm_smul, norm_smul, hc]
-      exact ⟨(mul_le_mul_of_nonneg_left h0 (by positivity)).trans (inv_mul_cancel₀ hA0.ne').le,
-        (mul_le_mul_of_nonneg_left h1 (by positivity)).trans (inv_mul_cancel₀ hA0.ne').le⟩)
-    (fun z hz ↦ by
-      obtain ⟨h0, h1⟩ := hdbar z hz
-      refine ⟨?_, fun b ↦ ?_⟩
-      · rw [conjWirtingerDeriv_const_smul, norm_smul, hc]
-        exact (mul_le_mul_of_nonneg_left h0 (by positivity)).trans hεA
-      · have : (fun y ↦ conjWirtingerDeriv (c • f) y b) =
-            c • fun y ↦ conjWirtingerDeriv f y b := by
-          ext y
-          rw [conjWirtingerDeriv_const_smul, smul_apply, Pi.smul_apply]
-        rw [this, fderiv_const_smul_of_invertible, norm_smul, hc]
-        calc A⁻¹ * ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤ A⁻¹ * (ε * ‖b‖) := by
-              gcongr
-              exact h1 b
-          _ ≤ ε' * ‖b‖ := by rw [← mul_assoc]; gcongr)
   refine ⟨(A : ℂ) • w', ?_, fun z hz ↦ ?_⟩
-  · rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hA0.le]
-    calc A * ‖w'‖ ≤ A * (δ / A) := mul_le_mul_of_nonneg_left hw' hA0.le
-      _ = δ := by field_simp
+  · rwa [norm_smul, Complex.norm_real, Real.norm_of_nonneg hA0.le, ← le_div_iff₀' hA0]
   have hcomp := sub_affine_inv_smul (σ := σ) f w' hA0.ne'
   have key := hw'z z hz
   rw [hcomp, wirtingerDeriv_const_smul, congrFun hcomp z, Pi.smul_apply, norm_smul, norm_smul, hc,
@@ -459,6 +482,23 @@ complex coordinates `(complexToRealEuclidean ι).symm z j`, the values at `z` of
 -/
 
 variable {ι : Type*} [Fintype ι]
+
+/-- **Transferring the `C¹` hypotheses of the estimate through an isometry.** For a real linear
+isometry `e : E ≃ₗᵢ[ℝ] E'` and a map `f : E' → F` that is `C²` on the ball of radius `r` about
+`0`, with `‖f‖ ≤ A` and `‖Df‖ ≤ A` there, the map `f ∘ e` is `C²` on the ball of radius `r` about
+`0` in `E`, with `‖f ∘ e‖ ≤ A` and `‖D(f ∘ e)‖ ≤ A` there. -/
+theorem bounds_comp_linearIsometryEquiv {E E' F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup E'] [NormedSpace ℝ E'] [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (e : E ≃ₗᵢ[ℝ] E') {f : E' → F} {r A : ℝ}
+    (hf : ∀ z ∈ ball 0 r, ContDiffAt ℝ 2 f z)
+    (hfA : ∀ z ∈ ball 0 r, ‖f z‖ ≤ A ∧ ‖fderiv ℝ f z‖ ≤ A) :
+    (∀ u ∈ ball 0 r, ContDiffAt ℝ 2 (f ∘ e) u) ∧
+      ∀ u ∈ ball 0 r, ‖(f ∘ e) u‖ ≤ A ∧ ‖fderiv ℝ (f ∘ e) u‖ ≤ A := by
+  have hball {u : E} (hu : u ∈ ball 0 r) : e u ∈ ball 0 r := by
+    rwa [mem_ball_zero_iff, LinearIsometryEquiv.norm_map, ← mem_ball_zero_iff]
+  refine ⟨fun u hu ↦ (hf _ (hball hu)).comp u e.contDiff.contDiffAt, fun u hu ↦ ?_⟩
+  rw [Function.comp_apply, e.comp_right_fderiv, ContinuousLinearMap.opNorm_comp_linearIsometryEquiv]
+  exact hfA _ (hball hu)
 
 /-- The affine correction of `f ∘ e`, for `e = complexToRealEuclideanIsometry ι`, is the affine
 correction of `f` in the coordinates `(complexToRealEuclidean ι).symm z j`, composed with `e`. -/
@@ -495,17 +535,11 @@ theorem exists_norm_le_max_ge_of_flatDbar_le {A : ℝ} (hA : 1 ≤ A) :
   obtain ⟨p, hp, δ₀, hδ₀, H⟩ := exists_norm_le_max_ge_of_dbar_le_of_one_le (σ := ι) hA
   refine ⟨p, hp, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hfA hdbar ↦ ?_⟩
   set e := complexToRealEuclideanIsometry ι
-  have hball {r : ℝ} {u : EuclideanSpace ℂ ι} (hu : u ∈ ball 0 r) : e u ∈ ball 0 r := by
-    rwa [mem_ball_zero_iff, LinearIsometryEquiv.norm_map, ← mem_ball_zero_iff]
+  obtain ⟨hF, hFA⟩ := bounds_comp_linearIsometryEquiv e hf hfA
   -- The estimate on `EuclideanSpace ℂ ι` applies to `f ∘ e`.
-  obtain ⟨w, hw, hwz⟩ := H δ hδ hδδ₀ (f ∘ e)
-    (fun u hu ↦ (hf _ (hball hu)).comp u e.contDiff.contDiffAt)
+  obtain ⟨w, hw, hwz⟩ := H δ hδ hδδ₀ (f ∘ e) hF hFA
     (fun u hu ↦ by
-      rw [Function.comp_apply, e.comp_right_fderiv,
-        ContinuousLinearMap.opNorm_comp_linearIsometryEquiv]
-      exact hfA _ (hball hu))
-    (fun u hu ↦ by
-      obtain ⟨h0, h1⟩ := hdbar _ (hball hu)
+      obtain ⟨h0, h1⟩ := hdbar (e u) (by simpa using hu)
       refine ⟨by rwa [norm_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry], fun b ↦ ?_⟩
       rw [norm_fderiv_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply,
         ← LinearIsometryEquiv.norm_map e b]

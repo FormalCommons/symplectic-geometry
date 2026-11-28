@@ -33,7 +33,11 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `TauCeti.proj_comp_wirtingerDeriv_sub_const_sub_sum_mul`: the same for a map into
   `EuclideanSpace ℂ ι`, row by row.
 * `TauCeti.conjWirtingerDeriv_euclidean_apply`: for a map into `EuclideanSpace ℂ ι`, the
-  coordinates of `\bar∂F` are the `\bar∂` of the coordinates of `F`.
+  coordinates of `\bar∂F` are the `\bar∂` of the coordinates of `F`;
+  `TauCeti.wirtingerDeriv_euclidean_apply` is the same for `∂`.
+* `TauCeti.fderiv_conjWirtingerDeriv_euclidean_apply`: for a `C²` map into
+  `EuclideanSpace ℂ ι`, the coordinates of the derivative of `\bar∂F` in a fixed direction are
+  the derivatives of the `\bar∂` of the coordinates of `F` in that direction.
 * `ContDiff.conjWirtingerDeriv_apply` and `ContDiff.wirtingerDeriv_apply`: the Wirtinger
   derivatives of a `C^(m+1)` map, evaluated on a fixed vector, are `C^m`; the global forms of
   Tau Ceti's `ContDiffAt.conjWirtingerDeriv_apply` and `ContDiffAt.wirtingerDeriv_apply`.
@@ -130,6 +134,35 @@ theorem conjWirtingerDeriv_euclidean_apply {ι : Type*} [Fintype ι]
     conjWirtingerDeriv F x v i = conjWirtingerDeriv (fun y ↦ F y i) x v := by
   simpa using
     (congrArg (· v) ((EuclideanSpace.proj (𝕜 := ℂ) i).conjWirtingerDeriv_comp_left hF)).symm
+
+/-- For a map `F` into `EuclideanSpace ℂ ι` that is differentiable at `x`, coordinate `i` of
+`∂F(x) v` is `∂F_i(x) v`, for the coordinate function `F_i = fun y ↦ F y i`. -/
+theorem wirtingerDeriv_euclidean_apply {ι : Type*} [Fintype ι]
+    {F : V → EuclideanSpace ℂ ι} {x : V} (hF : DifferentiableAt ℝ F x) (v : V) (i : ι) :
+    wirtingerDeriv F x v i = wirtingerDeriv (fun y ↦ F y i) x v := by
+  simpa using
+    (congrArg (· v) ((EuclideanSpace.proj (𝕜 := ℂ) i).wirtingerDeriv_comp_left hF)).symm
+
+/-- For a map `F` into `EuclideanSpace ℂ ι` of class `C²` at `x` and a direction `b`, coordinate
+`i` of the derivative at `x` of `y ↦ \bar∂F(y) b`, applied to `v`, is the derivative at `x` of
+`y ↦ \bar∂F_i(y) b` applied to `v`, for the coordinate function `F_i = fun z ↦ F z i`. -/
+theorem fderiv_conjWirtingerDeriv_euclidean_apply {ι : Type*} [Fintype ι]
+    {F : V → EuclideanSpace ℂ ι} {x : V} (hF : ContDiffAt ℝ 2 F x) (b v : V) (i : ι) :
+    fderiv ℝ (fun y ↦ conjWirtingerDeriv F y b) x v i =
+      fderiv ℝ (fun y ↦ conjWirtingerDeriv (fun z ↦ F z i) y b) x v := by
+  set P := EuclideanSpace.proj (𝕜 := ℂ) (ι := ι) i
+  have hd : DifferentiableAt ℝ (fun y ↦ conjWirtingerDeriv F y b) x :=
+    (hF.conjWirtingerDeriv_apply (m := 1) (by norm_num) b).differentiableAt one_ne_zero
+  have h1 : HasFDerivAt (fun y ↦ P (conjWirtingerDeriv F y b))
+      ((P.restrictScalars ℝ).comp (fderiv ℝ (fun y ↦ conjWirtingerDeriv F y b) x)) x :=
+    (P.restrictScalars ℝ).hasFDerivAt.comp x hd.hasFDerivAt
+  have h2 : (fun y ↦ conjWirtingerDeriv (fun z ↦ F z i) y b) =ᶠ[nhds x]
+      fun y ↦ P (conjWirtingerDeriv F y b) :=
+    (hF.eventually (by simp)).mono fun y hy ↦ by
+      dsimp only [P]
+      rw [PiLp.proj_apply, conjWirtingerDeriv_euclidean_apply (hy.differentiableAt two_ne_zero)]
+  rw [h2.fderiv_eq, h1.fderiv, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.coe_restrictScalars', PiLp.proj_apply]
 
 section ContDiff
 
