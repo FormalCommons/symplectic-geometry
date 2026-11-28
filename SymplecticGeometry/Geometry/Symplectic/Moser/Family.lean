@@ -103,8 +103,9 @@ a one-form on `ℝ × M`, `M` boundaryless and Hausdorff, with slices `σ_t` and
 Let `K ⊆ M` be compact, and suppose that for `t ∈ [0, 1]` the slice `σ_t` is closed, `σ_t` is
 nondegenerate and `γ_t` vanishes at the points of `K`, and that `∂_t σ_t = dγ_t` near
 `[0, 1] × K`. Then there is a diffeotopy `Ψ` which fixes every point outside a compact set at all
-times, fixes every point of `K` at all times, and satisfies `Ψ_t^* σ_t = σ_0` for every
-`t ∈ [0, 1]` on one neighbourhood of `K`. -/
+times, fixes every point of `K` at all times, fixes at all times every point `x` of `M` at which
+`γ_t` vanishes for every `t ∈ [0, 1]`, and satisfies `Ψ_t^* σ_t = σ_0` for every `t ∈ [0, 1]` on
+one neighbourhood of `K`. -/
 theorem exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv
     (σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 2)
     (hσ : ∀ t ∈ Icc (0 : ℝ) 1,
@@ -122,6 +123,9 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv
         σ).bilinFormAt x).Nondegenerate) :
     ∃ Ψ : Diffeotopy I ∞ M, (∃ C, IsCompact C ∧ ∀ t, ∀ x ∉ C, Ψ (t, x) = x) ∧
       (∀ t, ∀ x ∈ K, Ψ (t, x) = x) ∧
+      (∀ t x, (∀ s ∈ Icc (0 : ℝ) 1,
+        (SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) γ).val x = 0) →
+          Ψ (t, x) = x) ∧
       ∀ᶠ x in 𝓝ˢ K, ∀ t : unitInterval,
         (SmoothForm.mpullback (Ψ.timeSlice t) (Ψ.timeSlice t).contMDiff
           (SmoothForm.mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id)
@@ -142,15 +146,21 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv
   obtain ⟨C, hC, hXC⟩ := exists_isCompact_moserField_eq_zero (σ := σ) (β := γ) hρc
   have hc := isCompleteVectorField_timeDependentSuspensionField hX₁ hC hXC
   let Ψ := timeDependentFlowDiffeotopy (by simp) hX hc
-  -- The flow from time `0` to a time `t ∈ [0, 1]` fixes `K`, where the field vanishes up to `t`.
-  have hfix (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) (x : M) (hx : x ∈ K) :
+  -- The flow from time `0` to a time `t ∈ [0, 1]` fixes every point at which `γ_s` vanishes for
+  -- all `s ∈ [0, 1]`, since the field vanishes there up to `t`; the points of `K` are such.
+  have hfix₀ (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) (x : M) (hx : ∀ s ∈ Icc (0 : ℝ) 1,
+      (SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) γ).val x = 0) :
       timeDependentFlowOf X 0 t x = x :=
     timeDependentFlowOf_eq_self_of_forall_mem_uIcc_eq_zero hX₁ 0 t fun u hu ↦
       moserField_eq_zero_of_apply_eq_zero
-        (hγK u (Icc_subset_Icc_right ht.2 ((uIcc_of_le ht.1).subset hu)) x hx)
+        (hx u (Icc_subset_Icc_right ht.2 ((uIcc_of_le ht.1).subset hu)))
+  have hfix (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) (x : M) (hx : x ∈ K) :
+      timeDependentFlowOf X 0 t x = x :=
+    hfix₀ t ht x fun s hs ↦ hγK s hs x hx
   refine ⟨Ψ, ⟨C, hC, fun t x hx ↦ timeDependentFlowDiffeotopy_apply_of_forall_eq_zero _ _ _
     (fun u ↦ hXC u x hx) t⟩, fun t x hx ↦
-    (timeDependentFlowDiffeotopy_apply _ _ _ _).trans (hfix t t.property x hx), ?_⟩
+    (timeDependentFlowDiffeotopy_apply _ _ _ _).trans (hfix t t.property x hx), fun t x hx ↦
+    (timeDependentFlowDiffeotopy_apply _ _ _ _).trans (hfix₀ t t.property x hx), ?_⟩
   -- `S`: the points near which `ρ = 1`, `σ_t` is nondegenerate and `∂_t σ_t = dγ_t`, where
   -- Moser's equation holds.
   set S := {p : ℝ × M | ∀ᶠ q in 𝓝 p, ρ q = 1 ∧ q ∈ O ∧
@@ -263,7 +273,7 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv
     rw [hslice, SmoothBundleForm.sub_apply, mextDerivₗ_apply,
       SmoothForm.coe_mpullback (Prod.mk t) _ Φ, hΦ, mpullback_ofFunction, ← hq,
       Function.comp_def, sub_self]
-  obtain ⟨Ψ, hΨC, hΨf, hΨ⟩ :=
+  obtain ⟨Ψ, hΨC, hΨf, -, hΨ⟩ :=
     SmoothForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv σ hσ γ'
       (isCompact_range f.contMDiff.continuous) (hγ.mono fun p hp ↦ by rw [hp, hdγ'])
       (by rintro t ht _ ⟨q, rfl⟩; exact hγ'f t ht q)

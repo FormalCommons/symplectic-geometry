@@ -12,7 +12,6 @@ import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Comp
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Isotopy
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
-import SymplecticGeometry.Geometry.Symplectic.Moser.Stability
 import TauCeti.Geometry.Manifold.SmoothSingular.DeRham.Equiv
 
 /-!
@@ -75,12 +74,9 @@ gives a diffeotopy `Φ` with `Φ_t ∘ ψ₁ = e_t` on `B(l)` and `Φ_1 ∘ ψ�
 agree near `0`, so `SymplecticGeometry.exists_family_comp_eqOn` reparametrizes it by
 symplectomorphisms `χ_t` of `B(ρ)` (`SymplecticGeometry.IsSymplecticBallFamily.comp_of_mapsTo`)
 into a family `g` that equals `ψ₁`, hence `ψ₀`, near `0`. For a small width `ε'`, every slice of
-`g` is a normalized ball embedding of weight `l` and width `ε'`; the differences of their forms
-have smooth compactly supported primitives
-(`IsNormalizedBallEmbedding.exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub`), so
-Moser's theorem along a family
-(`TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily`)
-relates the forms of its ends, which are those of `ψ₁` and `ψ₂` at width `ε'`
+`g` is a normalized ball embedding of weight `l` and width `ε'`, so Moser's argument along the
+family (`IsNormalizedBallEmbedding.exists_diffeotopy_normalizedBlowupForm_of_family`) relates the
+forms of its ends, which are those of `ψ₁` and `ψ₂` at width `ε'`
 (`IsNormalizedBallEmbedding.normalizedBlowupForm_eq_of_eqOn`). Composing with the diffeotopies of
 `IsNormalizedBallEmbedding.exists_diffeotopy_normalizedBlowupForm_of_width_le`, which change the
 widths back to `ε₁` and `ε₂`, gives the result.
@@ -327,7 +323,7 @@ theorem exists_diffeotopy_of_based_family [SigmaCompactSpace M] {l : ℝ}
     exists_family_eqOn_of_based_family hψ₁ hψ₂ hσ he he₀ he₁ hep
   -- Each slice of `g` is a normalized ball embedding of weight `l` and a small width `ε'`. The
   -- width is written as the constant family `fun _ ↦ ε'` at `t`, the form that
-  -- `exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub` takes.
+  -- `exists_diffeotopy_normalizedBlowupForm_of_family` takes.
   set ε' := min (min ρ₀ ε₁) (min ε₂ (ρ - l)) / 2 with hε'_def
   have hε' : 0 < ε' := half_pos (lt_min (lt_min hρ₀ hψ₁.width_pos)
     (lt_min hψ₂.width_pos (sub_pos.2 hlρ)))
@@ -346,11 +342,8 @@ theorem exists_diffeotopy_of_based_family [SigmaCompactSpace M] {l : ℝ}
         (hgρ₀ t z (closedBall_subset_closedBall hε'ρ₀ hz)).trans
           (hψ₁.eqOn (closedBall_subset_closedBall hε'₁ hz))⟩
   -- Step 3: Moser's argument along the forms of the slices of `g`.
-  obtain ⟨β, hβ, hdβ, Kβ, hKβ, hβK⟩ :=
-    exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub hgN hg contMDiff_const
-  obtain ⟨Ψ, hΨK, hΨ⟩ := SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily
-    (fun t ↦ (hgN t).isSymplectic_normalizedBlowupForm
-      (isBlowupProfile_blowupProfile hl (hgN t).width_pos) hσ) hβ hdβ hKβ hβK
+  obtain ⟨Ψ, ⟨KΨ, hKΨ, hΨK⟩, hΨ₁⟩ :=
+    exists_diffeotopy_normalizedBlowupForm_of_family hgN hg contMDiff_const hσ
   -- The ends of `g` are `ψ₁` and `ψ₂` near `B(l + ε')`, so their forms are those of `ψ₁` and `ψ₂`
   -- at width `ε'`.
   have hψ₁' := hψ₁.of_width_le hl hε' hε'₁ (by linarith [hψ₁.weight_add_width_lt])
@@ -360,14 +353,13 @@ theorem exists_diffeotopy_of_based_family [SigmaCompactSpace M] {l : ℝ}
   have hω₁ : (hgN 1).normalizedBlowupForm = hψ₂'.normalizedBlowupForm :=
     (hgN 1).normalizedBlowupForm_eq_of_eqOn hψ₂' (fun z hz ↦ hg1 z (ball_subset_closedBall hz))
       hε'ρ _
-  have hΨ₁ := hΨ 1
-  rw [← Diffeotopy.final_def, hω₀, hω₁] at hΨ₁
+  rw [hω₀, hω₁] at hΨ₁
   -- Changing the widths back to `ε₁` and `ε₂`.
   obtain ⟨Φ₁, ⟨K₁, hK₁, hΦ₁K⟩, hΦ₁ω⟩ :=
     hψ₁.exists_diffeotopy_normalizedBlowupForm_of_width_le hσ hε' hε'₁
   obtain ⟨Φ₂, ⟨K₂, hK₂, hΦ₂K⟩, hΦ₂ω⟩ :=
     hψ₂.exists_diffeotopy_normalizedBlowupForm_of_width_le hσ hε' hε'₂
-  refine ⟨Φ₁.trans (Ψ.trans Φ₂.symm), ⟨K₁ ∪ (Kβ ∪ K₂), hK₁.union (hKβ.union hK₂),
+  refine ⟨Φ₁.trans (Ψ.trans Φ₂.symm), ⟨K₁ ∪ (KΨ ∪ K₂), hK₁.union (hKΨ.union hK₂),
     fun t x hx ↦ ?_⟩, ?_⟩
   · simp only [mem_union, not_or] at hx
     simp only [Diffeotopy.trans_apply, hΦ₁K t x hx.1, hΨK t x hx.2.1,
