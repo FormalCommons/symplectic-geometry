@@ -20,6 +20,18 @@ import TauCeti.Topology.CWComplex.Classical.Sphere.Basic
 import TauCeti.AlgebraicTopology.Cohomology.DegreeZero
 import TauCeti.Geometry.Manifold.SmoothSingular.DeRham.Equiv
 import TauCeti.Geometry.Manifold.Topology
+public import SymplecticGeometry.Geometry.Manifold.DeRham.GoodCover.Basic
+import SymplecticGeometry.Geometry.Manifold.DeRham.Map
+import SymplecticGeometry.Geometry.Manifold.DeRham.PoincarePairing.Nondegenerate
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Prod
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
+import TauCeti.Geometry.Manifold.DeRham.Integration.Surjective
+import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
+import TauCeti.Geometry.Manifold.DeRham.Wedge
+import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
+import TauCeti.Geometry.Manifold.DifferentialForm.Support
+import TauCeti.Geometry.Manifold.Instances.Icc
+import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 
 /-!
 # De Rham cohomology of oriented 2-sphere bundles
@@ -419,6 +431,122 @@ theorem finrank_deRhamCohomology_two_sphereBundle [ConnectedSpace B]
   rw [← hΘ.deRhamCohomologyTwoEquiv.finrank_eq, Module.finrank_prod, finrank_self, h1]
 
 end LerayHirsch
+
+section Integral
+
+variable {EB : Type} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} [IB.Boundaryless] {B : Type}
+  [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [T2Space B] [SigmaCompactSpace B]
+  {EM : Type} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM] {HM : Type}
+  [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM} {M : Type} [TopologicalSpace M]
+  [ChartedSpace HM M] [IsManifold IM ∞ M]
+  {proj : M → B} {A : MapFiber.Atlas (OnePoint ℂ) proj} (hA : A.IsContMDiff ∞ IB 𝓘(ℝ, ℂ) IM)
+  {Θ : closedForms IM M 2}
+
+/-- **The integral of `Θ ∧ proj^* β` over a trivialized piece.** Let `e = A.trivAt x` be a chart
+of a smooth atlas of trivializations of `proj : M → B` with model fibre the Riemann sphere, and
+let `oM` be an orientation of `M` that `e` carries to the product of an orientation `oB` of the
+surface `B` and the complex orientation of the fibre. Let `Θ` be a closed `2`-form on `M` whose
+integral along each fibre inclusion of `e` is `c`, and `β` a `2`-form on `B` with compact support
+in a smoothly contractible open set `U` of the base set of `e`. Then
+`∫_M Θ ∧ proj^* β = c ∫_B β`. -/
+theorem integralTopForm_wedge_mpullback_of_tsupport_subset
+    (oB : Manifold.Orientation IB B (Fin 2)) (oM : Manifold.Orientation IM M (Fin (2 + 2)))
+    {x : B} (hoM : ∀ p ∈ (A.trivAt x).source, Manifold.Orientation.IsOrientationPreservingAt oM
+      (oB.prod (complexCurveOrientation ℂ (OnePoint ℂ))) (A.trivAt x) p)
+    {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ (A.trivAt x).baseSet)
+    (hUc : IsSmoothlyContractible IB U) {c : ℝ}
+    (hΘ : ∀ b (hb : b ∈ (A.trivAt x).baseSet),
+      integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
+        (SmoothForm.mpullback ((A.trivAt x).fiberInclusionMap hb)
+          ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb)
+          Θ.val).val = c)
+    {β : SmoothForm IB B ℝ 2} (hβc : IsCompact (tsupport (α := EB [⋀^Fin 2]→L[ℝ] ℝ) β.val))
+    (hβU : tsupport (α := EB [⋀^Fin 2]→L[ℝ] ℝ) β.val ⊆ U) :
+    integralTopForm oM
+        (SmoothForm.wedge Θ.val (SmoothForm.mpullback proj hA.contMDiff_proj β)).val =
+      c * integralTopForm oB β.val := by
+  have : SecondCountableTopology HB := IB.isClosedEmbedding.isEmbedding.secondCountableTopology
+  have : SecondCountableTopology B := ChartedSpace.secondCountable_of_sigmaCompact HB B
+  have : LocallyCompactSpace B := Manifold.locallyCompact_of_finiteDimensional IB
+  have : SigmaCompactSpace (U × OnePoint ℂ) := inferInstance
+  set e := A.trivAt x
+  set oF := complexCurveOrientation ℂ (OnePoint ℂ)
+  have he' := hA.contMDiffOn_trivAt_symm x
+  obtain ⟨u₀, G, hG, hG₀, hG₁⟩ := isSmoothlyContractible_def.1 hUc
+  have hrange : Set.range (Subtype.val : U → B) = U := Subtype.range_coe
+  -- The chart `Φ (u, y) = e⁻¹ (u, y)` of `M` over `U`.
+  set Φ : U × OnePoint ℂ → M := fun p ↦ e.toOpenPartialHomeomorph.symm (p.1, p.2)
+  have hΦ : ContMDiff (IB.prod 𝓘(ℝ, ℂ)) IM ∞ Φ := e.contMDiff_symm_val_prod he' hU
+  set γ := SmoothForm.mpullback (Subtype.val : U → B) contMDiff_subtypeVal β
+  set α := SmoothForm.mpullback (I := IB.prod 𝓘(ℝ, ℂ)) (Prod.fst : U × OnePoint ℂ → U)
+    contMDiff_fst γ
+  have hι : ContMDiff 𝓘(ℝ, ℂ) (IB.prod 𝓘(ℝ, ℂ)) ∞ fun y : OnePoint ℂ ↦ (u₀, y) :=
+    contMDiff_const.prodMk contMDiff_id
+  set θ := SmoothForm.mpullback (fun y : OnePoint ℂ ↦ (u₀, y)) hι (SmoothForm.mpullback Φ hΦ Θ.val)
+  -- Supports: `β` pulls back to a form of compact support on `U`, and then on `U × F`.
+  have hK : IsCompact ((Subtype.val : U → B) ⁻¹' tsupport (α := EB [⋀^Fin 2]→L[ℝ] ℝ) β.val) :=
+    U.isOpen.isOpenEmbedding_subtypeVal.isInducing.isCompact_preimage' hβc (hβU.trans hrange.ge)
+  have hγc : IsCompact (tsupport (α := EB [⋀^Fin 2]→L[ℝ] ℝ) γ.val) := by
+    refine hK.of_isClosed_subset (isClosed_tsupport _) ?_
+    rw [SmoothForm.coe_mpullback]
+    exact RoughForm.tsupport_mpullback_subset_preimage continuous_subtypeVal β.val
+  have hαc : α ∈ compactlySupportedForms (IB.prod 𝓘(ℝ, ℂ)) (U × OnePoint ℂ) 2 := by
+    rw [mem_compactlySupportedForms]
+    refine ((hγc.prod isCompact_univ).of_isClosed_subset (isClosed_tsupport _) ?_)
+    rw [Set.prod_univ, SmoothForm.coe_mpullback]
+    exact RoughForm.tsupport_mpullback_subset_preimage continuous_fst γ.val
+  have hαcc : α ∈ compactlySupportedClosedForms (IB.prod 𝓘(ℝ, ℂ)) (U × OnePoint ℂ) 2 :=
+    (mem_compactlySupportedClosedForms _).2 ⟨hαc, SmoothForm.mpullback_mem_closedForms _ _
+      (SmoothForm.mpullback_mem_closedForms _ _
+        (mem_closedForms_of_finrank_le IB (by simpa using oB.card_eq.ge) β))⟩
+  -- Step 1: compute the integral through `Φ`.
+  have hsupp : tsupport (α := EM [⋀^Fin (2 + 2)]→L[ℝ] ℝ)
+      (SmoothForm.wedge Θ.val (SmoothForm.mpullback proj hA.contMDiff_proj β)).val ⊆
+        proj ⁻¹' Set.range (Subtype.val : U → B) := by
+    rw [SmoothForm.coe_wedge, RoughForm.wedge_def, hrange, SmoothForm.coe_mpullback]
+    exact (RoughForm.tsupport_wedgeWith_subset_right _ _ _).trans
+      ((RoughForm.tsupport_mpullback_subset_preimage hA.contMDiff_proj.continuous β.val).trans
+        (Set.preimage_mono hβU))
+  rw [← e.integralTopForm_mpullback_symm_comp_prodMap (φ := (Subtype.val : U → B))
+    (oU := oB.restrict U) (he'.mdifferentiableOn (by simp))
+    hoM U.isOpen.isOpenEmbedding_subtypeVal
+    (Manifold.Orientation.isOrientationPreservingAt_restrict oB U) (hrange.le.trans hU) hsupp,
+    ← SmoothForm.coe_mpullback _ hΦ, SmoothForm.mpullback_wedge, SmoothForm.mpullback_mpullback,
+    SmoothForm.mpullback_congr (f := proj ∘ Φ) _ (contMDiff_subtypeVal.comp contMDiff_fst)
+      (funext fun p ↦ e.proj_symm_apply' (hU p.1.2)),
+    ← SmoothForm.mpullback_mpullback (I := IB.prod 𝓘(ℝ, ℂ)) (I' := IB) Prod.fst Subtype.val
+      contMDiff_fst contMDiff_subtypeVal]
+  -- Step 2: replace `Φ^* Θ` by the pull-back of its restriction `θ` to the fibre over `u₀`.
+  have hex := SmoothForm.sub_mpullback_snd_mpullback_prodMk_mem_exactForms (J := 𝓘(ℝ, ℂ))
+    (G := fun p : U × Set.Icc (0 : ℝ) 1 ↦ G (p.1, unitInterval.symm p.2))
+    (hG.comp (contMDiff_fst.prodMk (unitInterval.contMDiff_symm.comp contMDiff_snd)))
+    (fun u ↦ by simpa using hG₁ u) (fun u ↦ by simpa using hG₀ u)
+    (SmoothForm.mpullback_mem_closedForms Φ hΦ Θ.prop)
+  have hsplit := integralTopForm_wedge_eq_zero_of_mem_exactForms
+    ((oB.restrict U).prod oF) hex hαcc
+  rw [map_sub, LinearMap.sub_apply,
+    integralTopForm_sub_of_mem_compactlySupportedForms _
+      (SmoothForm.wedge_mem_compactlySupportedForms _ hαc)
+      (SmoothForm.wedge_mem_compactlySupportedForms _ hαc), sub_eq_zero] at hsplit
+  rw [hsplit, SmoothForm.wedge_comm_of_even even_two, SmoothForm.coe_wedge,
+    SmoothForm.coe_mpullback (Prod.fst : U × OnePoint ℂ → U) contMDiff_fst,
+    SmoothForm.coe_mpullback (Prod.snd : U × OnePoint ℂ → OnePoint ℂ) contMDiff_snd,
+    integralTopForm_wedge_mpullback_fst_snd (oB.restrict U) oF (γ.isSmoothForm.of_le bot_le)
+      (θ.isSmoothForm.of_le bot_le) hγc (isClosed_tsupport _).isCompact,
+    SmoothForm.coe_mpullback,
+    Topology.IsOpenEmbedding.integralTopForm_mpullback_of_isOrientationPreservingAt
+      (f := (Subtype.val : U → B)) U.isOpen.isOpenEmbedding_subtypeVal
+      (Manifold.Orientation.isOrientationPreservingAt_restrict oB U) (hβU.trans hrange.ge), mul_comm]
+  -- Step 3: `θ` is the pull-back of `Θ` along the fibre inclusion of `e` over `u₀`.
+  congr 1
+  simp only [θ]
+  rw [SmoothForm.mpullback_mpullback, SmoothForm.mpullback_congr (f := Φ ∘ fun y ↦ (u₀, y)) _
+    (e.contMDiff_fiberInclusionMap he' (hU u₀.2))
+    (funext fun y ↦ (e.fiberInclusionMap_apply (hU u₀.2) y).symm)]
+  exact hΘ _ (hU u₀.2)
+
+end Integral
 
 end SymplecticGeometry
 
