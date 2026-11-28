@@ -82,7 +82,7 @@ only weakly increasing in `ℓ` (`SymplecticGeometry.exists_monotone_shapeChain`
   of `{ℓ₀, ℓ₁} × [r₁, r₂] ∪ [ℓ₀, ℓ₁] × {r₂}`, an open set that contains a band
   `[ℓ₀, ℓ₁] × [r₃, r₂]` and, for each `w > 0`, strips `[ℓ₀, ℓ₀ + s] × [r₁, r₂]` and
   `[ℓ₁ - s, ℓ₁] × [r₁, r₂]` with `0 < s ≤ w`. It holds for any family, and is the first step of
-  the assembly here and of its form over `R` in `ShapeFoliation/OverR.lean`.
+  the assembly.
 * `SymplecticGeometry.exists_shapeFoliation`: the assembly. Given a family `χ` on
   `Q = [ℓ₀, ℓ₁] × [r₁, r₂]` that is smooth with `∂χ/∂ℓ > 0` near the part
   `E = {ℓ₀, ℓ₁} × [r₁, r₂] ∪ [ℓ₀, ℓ₁] × {r₂}` of the boundary and whose members lie below
@@ -132,8 +132,7 @@ at each point `(ℓ, r)` of the rectangle, `T ℓ` is the smoothed maximum
 those of `M` and `χ ℓ'`, and its second `r`-derivative is at least the smaller of those of `M`
 and `χ ℓ'`.
 
-No convexity is assumed or claimed: `exists_smoothedMax_shapeFamily` and its form over `R`,
-`exists_smoothedMin_shapeFamilyOverR`, add it. -/
+No convexity is assumed or claimed: `exists_smoothedMax_shapeFamily` adds it. -/
 theorem exists_smoothedMax_family {χ : ℝ → ℝ → ℝ} {M q : ℝ → ℝ} {U : Set (ℝ × ℝ)}
     {b c ℓ₁ r₁ r₂ ε : ℝ} (hbc : b < c) (hcℓ : c ≤ ℓ₁) (hU : IsOpen U)
     (hRU : Icc b ℓ₁ ×ˢ Icc r₁ r₂ ⊆ U) (hχ : ContDiffOn ℝ ∞ (Function.uncurry χ) U)
@@ -359,8 +358,7 @@ and has `q' > 0` on `[a₁, a]`, where `ℓ₀ < a₁ < a`. Then there is `T : �
 `χ a r + q ℓ` near `{a} × [r₁, r₂]`; and at each point `(ℓ, r)` of the rectangle, `T ℓ` agrees
 near `r` with `χ ℓ' + q ℓ` for some `ℓ' ∈ [ℓ₀, a]`.
 
-No convexity is assumed or claimed: `exists_comp_add_shapeFamily` and its form over `R`,
-`exists_comp_sub_shapeFamilyOverR`, add it. -/
+No convexity is assumed or claimed: `exists_comp_add_shapeFamily` adds it. -/
 theorem exists_comp_add_family {χ : ℝ → ℝ → ℝ} {q : ℝ → ℝ} {U : Set (ℝ × ℝ)}
     {ℓ₀ a₁ a r₁ r₂ : ℝ} (hℓa₁ : ℓ₀ < a₁) (ha₁a : a₁ < a) (hU : IsOpen U)
     (hRU : Icc ℓ₀ a ×ˢ Icc r₁ r₂ ⊆ U) (hχ : ContDiffOn ℝ ∞ (Function.uncurry χ) U)

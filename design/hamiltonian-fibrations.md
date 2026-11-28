@@ -341,7 +341,7 @@ The homomorphism $f_\tau$ (Decision 2), and the Hamiltonian criterion. About
 - `holonomyFlux_eq_of_homotopic`: for `τ` closed, homotopic loops at `b₀`
   have the same `holonomyFlux`. The holonomy around a contractible loop of a
   closed connection 2-form is Hamiltonian, by the theorem of *Coupling forms*
-  (`Coupling.lean`) that a closed connection 2-form has Hamiltonian
+  (`HamiltonianCoupling.lean`) that a closed connection 2-form has Hamiltonian
   holonomy around contractible loops.
 - `TauCeti.MapFiber.Atlas.fluxHomomorphism hA hS hL hτ hr b₀ :
   H₁(B; ℤ) →+ H¹(F) ⧸ fluxGroup σ`, for `τ` closed restricting to `σ`: the
@@ -482,7 +482,7 @@ lines.
 6. **The flux homomorphism.** `FluxHomomorphism.lean` and
    `GroupTheory/TorsionLift.lean`. Waits for 3, for
    *Flux homomorphism* (`Kernel.lean`) and for *Coupling forms*
-   (`Coupling.lean`).
+   (`HamiltonianCoupling.lean`).
 7. **The characterization over loops.** `Characterization.lean`. Waits for
    2, 4, 5, 6 and for *Compatible symplectic forms* (`Thurston.lean`).
 8. **The 1-skeleton form, and the milestone.** `OneSkeleton.lean`. Waits

@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import TauCeti.Geometry.Manifold.Distribution
 public import TauCeti.Geometry.Manifold.Submersion.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
 
 /-!
 # Push-forward of a distribution along a surjective submersion
@@ -75,8 +76,7 @@ theorem IsDistributionFrameOn.map_mfderiv_comp_section {X : ι → Π z : N, Tan
   · have hT : ContMDiffOn J I.tangent n (fun y ↦ (⟨σ y, X i (σ y)⟩ : TangentBundle I N))
         (V ∩ σ ⁻¹' U) :=
       (hX.contMDiffOn i).comp (hσ.mono inter_subset_left) fun _ hy ↦ hy.2
-    refine ((hq.contMDiff_tangentMap hnm).comp_contMDiffOn hT).congr fun y hy ↦ ?_
-    exact (TotalSpace.mk_cast (hqσ y hy.1).symm _).symm
+    exact hT.contMDiffOn_mfderiv_section (fun _ _ ↦ hq.contMDiffAt) hnm fun y hy ↦ hqσ y hy.1
   · refine (hX.linearIndependent hy.2).map_injOn (mfderiv I J q (σ y)).toLinearMap ?_
     rw [hX.span_eq hy.2]
     exact hinj y hy

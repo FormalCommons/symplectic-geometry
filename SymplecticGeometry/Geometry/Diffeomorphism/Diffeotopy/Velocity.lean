@@ -9,7 +9,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Reparam
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Velocity
-import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Constancy
@@ -184,18 +184,10 @@ private theorem contMDiff_velocityAux :
     contMDiff_equivTangentBundleProd_symm.comp
       (((Bundle.contMDiff_zeroSection ℝ (TangentSpace J)).comp Φ.symm.contMDiff).prodMk
         (TauCeti.contMDiff_one_tangentSpace_Icc.comp contMDiff_fst))
-  refine ((Φ.contMDiff_cylinderMap.contMDiff_tangentMap (m := ∞) le_rfl).comp hs).congr
-    fun p ↦ ?_
-  have hb : Φ.cylinderMap (Φ.symm p, p.1) = p.2 := by
-    rw [cylinderMap_apply]
-    exact Φ.apply_mk_symm_apply p.1 p.2
-  have key : ∀ (a b : M) (v : E), a = b → (⟨a, v⟩ : TangentBundle J M) = ⟨b, v⟩ := by
-    rintro a _ v rfl
-    rfl
-  -- The tangent map applied to `(0, ∂ₜ)` at `(φ_t⁻¹ y, t)` is, by definition, that vector's image
-  -- based at `φ_t (φ_t⁻¹ y)`; only the base point has to be moved to `y`.
-  rw [velocity_def]
-  exact key _ _ _ hb.symm
+  -- The velocity is the image of `(0, ∂ₜ)` at `(φ_t⁻¹ y, t)` under the derivative of the motion.
+  simp_rw [velocity_def]
+  exact fun p ↦ Φ.contMDiff_cylinderMap.contMDiffAt.contMDiffAt_mk_mfderiv le_rfl (hs p)
+    (.of_forall fun p ↦ by rw [cylinderMap_apply]; exact Φ.apply_mk_symm_apply p.1 p.2)
 
 /-- The velocity `X_t` of a diffeotopy `φ` at time `t ∈ [0, 1]`, Tau Ceti's
 `TauCeti.Diffeotopy.velocity`, as a smooth vector field on `M`. -/

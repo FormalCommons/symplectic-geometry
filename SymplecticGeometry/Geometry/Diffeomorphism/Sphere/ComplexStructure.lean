@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Path
 public import Mathlib.Topology.Homotopy.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Topology
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Contractible
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
@@ -55,6 +56,9 @@ local notation for it.
   for `OnePoint.compatible_fubiniStudyForm`): it is the case `J₀ = i` of
   `TauCeti.SmoothTwoForm.Compatible.cayleyContraction`. At each point of `S²` the Cayley path
   shrinks the disc of tame complex structures on the tangent plane radially onto its centre.
+  `SymplecticGeometry.complexStructureContractionAt` is its case for the frames of the preferred
+  trivializations, for the topology
+  `TauCeti.SmoothAlmostComplexStructure.trivializationAtFrameTopology`.
 
 ## References
 
@@ -191,6 +195,30 @@ theorem complexStructureContraction_apply {ι : Type*}
         SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ)) =
       OnePoint.compatible_fubiniStudyForm.cayleyPath J.property (1 - t) :=
   OnePoint.compatible_fubiniStudyForm.cayleyContraction_apply e U hU hcover t J
+
+/-- `complexStructureContraction` for the frames of the preferred trivializations
+`trivializationAt` of the endomorphism bundle of `TS²`: the contraction of `𝒥` onto `i`,
+relative to `i`, for the topology `SmoothAlmostComplexStructure.trivializationAtFrameTopology`. -/
+noncomputable def complexStructureContractionAt :
+    letI := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
+    (ContinuousMap.id 𝒥).HomotopyRel (ContinuousMap.const _ tameOfComplexManifold)
+      {tameOfComplexManifold} :=
+  complexStructureContraction _ _ _ (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
+
+theorem complexStructureContractionAt_def :
+    letI := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
+    complexStructureContractionAt =
+      complexStructureContraction _ _ _
+        (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) :=
+  (rfl)
+
+/-- At time `t`, `complexStructureContractionAt` sends `J` to the Cayley path from `i` to `J` at
+time `1 - t`. -/
+@[simp]
+theorem complexStructureContractionAt_apply (t : unitInterval) (J : 𝒥) :
+    (complexStructureContractionAt (t, J) : SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ)) =
+      OnePoint.compatible_fubiniStudyForm.cayleyPath J.property (1 - t) := by
+  rw [complexStructureContractionAt_def, complexStructureContraction_apply]
 
 end SymplecticGeometry
 
