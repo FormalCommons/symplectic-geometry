@@ -95,8 +95,7 @@ theorem contDiffAt_transversalityMap {f : EuclideanSpace ℂ σ → ℂ}
   · simp only [transversalityMap_some]
     exact hf.wirtingerDeriv_apply (by norm_num) _
 
-/-- A Wirtinger derivative `∂_j f` is bounded by the norm of the real derivative of `f`, here
-by one. -/
+/-- If `‖Df(z)‖ ≤ 1`, each Wirtinger derivative `∂_j f(z)` has norm at most one. -/
 theorem norm_wirtingerDeriv_single_le {f : EuclideanSpace ℂ σ → ℂ}
     {z : EuclideanSpace ℂ σ} (hf1 : ‖fderiv ℝ f z‖ ≤ 1) (j : σ) :
     ‖wirtingerDeriv f z (EuclideanSpace.single j 1)‖ ≤ 1 := by
