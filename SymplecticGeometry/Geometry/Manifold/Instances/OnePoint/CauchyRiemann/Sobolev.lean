@@ -63,9 +63,10 @@ for `i` is injective on the `(0,1)`-forms for `J` at every point
 Only the middle factor depends on `J`. So `D_J` is continuous in `J`, from the `C^∞` topology
 `TauCeti.SmoothAlmostComplexStructure.frameTopology` to the operator norm
 (`SymplecticGeometry.continuous_twistOneDelBarSobolev`): the section of `(0,1)`-projections is
-continuous in `J` (`TauCeti.SmoothAlmostComplexStructure.continuous_zeroOnePartSection`), and
-the action of a smooth hom section on Sobolev sections is continuous in the section for the
-frame topology (`TauCeti.SobolevSection.tendsto_bundleMapL_of_tendsto`).
+continuous in `J` into the frame topology of the preferred trivializations
+(`TauCeti.SmoothAlmostComplexStructure.continuous_zeroOnePartSection_trivializationAt`), and the
+action of a smooth hom section on Sobolev sections is continuous in the section for that
+topology (`TauCeti.SobolevSection.tendsto_bundleMapL_of_tendsto_trivializationAt`).
 
 Tau Ceti's realization `TauCeti.IsRealCauchyRiemannOperator.sobolevSuccL`
 (`Geometry/Manifold/VectorBundle/Sobolev/CauchyRiemann/HigherOrder/Basic.lean`) is not used: it
@@ -289,20 +290,17 @@ theorem continuous_twistOneDelBarSobolev (hcover : ∀ x, ∃ i, x ∈ U i) (k :
     Continuous fun J ↦ twistOneDelBarSobolev J k := by
   let _ := SmoothAlmostComplexStructure.frameTopology e U hU
   -- The `(0,1)`-projections are continuous into the frame topology of the preferred
-  -- trivializations of the endomorphism bundle of the `𝒪(1)`-valued one-forms, whose base sets
-  -- cover the sphere; the inclusions of those base sets fix the frame system.
+  -- trivializations of the endomorphism bundle of the `𝒪(1)`-valued one-forms.
   have hΦ : Continuous fun J : SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦
       SobolevSection.bundleMapL (twistCoreAtlas 1).tangentHom
         (twistCoreAtlas 1).tangentHom.closure_dom_subset_baseSet
         (J.zeroOnePartSection (F := ℂ) (V := (twistCore (𝕜 := ℂ) 1).Fiber)).contMDiff volume 2 k :=
     continuous_iff_continuousAt.2 fun J₀ ↦
-      SobolevSection.tendsto_bundleMapL_of_tendsto
-        (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
+      SobolevSection.tendsto_bundleMapL_of_tendsto_trivializationAt
         (@Continuous.tendsto _ _ (SmoothAlmostComplexStructure.frameTopology e U hU)
-          (ContMDiffSection.frameTopology (I := 𝓘(ℝ, ℂ)) (n := ∞) _ _ _) _
-          (SmoothAlmostComplexStructure.continuous_zeroOnePartSection (F := ℂ)
-            (V := (twistCore (𝕜 := ℂ) 1).Fiber) e U hU hcover _ _
-            fun x ↦ (trivializationAt _ _ x).coe_baseSetOpens.subset) J₀)
+          (ContMDiffSection.trivializationAtFrameTopology 𝓘(ℝ, ℂ) _ _ ∞) _
+          (SmoothAlmostComplexStructure.continuous_zeroOnePartSection_trivializationAt (F := ℂ)
+            (V := (twistCore (𝕜 := ℂ) 1).Fiber) e U hU hcover) J₀)
   rw [funext (twistOneDelBarSobolev_def · k)]
   refine continuous_const.clm_comp ((hΦ.congr fun J ↦ ?_).clm_comp continuous_const)
   exact SobolevSection.bundleMapL_congr _ _ (funext J.zeroOnePartSection_apply)
