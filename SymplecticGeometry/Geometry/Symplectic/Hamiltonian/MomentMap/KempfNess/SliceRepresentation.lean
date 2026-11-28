@@ -10,8 +10,8 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.St
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import TauCeti.Analysis.Normed.Operator.InvariantSubmodule
 public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
-public import TauCeti.Geometry.Manifold.GroupAction.TangentRepresentation
-public import TauCeti.RepresentationTheory.Continuous.Subrepresentation
+import TauCeti.Geometry.Manifold.GroupAction.TangentRepresentation
+import TauCeti.RepresentationTheory.Continuous.Subrepresentation
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.AlmostComplex
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.HolomorphicChart
@@ -257,7 +257,6 @@ theorem IsComplexifiedAction.sliceRepresentation_apply_almostComplex
     (h.sliceRepresentation hμ hg hJi hJG hx hK hσG g
         ⟨J x v, apply_mem_complexOrbitNormal hg v.property⟩ : TangentSpace I' x) =
       J x (h.sliceRepresentation hμ hg hJi hJG hx hK hσG g v) := by
-  have : T2Space G := ModelWithCorners.t2Space_of_lieGroup (I := I) ∞
   rw [h.coe_sliceRepresentation_apply, h.coe_sliceRepresentation_apply]
   exact DFunLike.congr_fun (h.commute_mfderiv_smul_toEndomorphism hμ hg hJi hJG hx hK
     ((stabilizer Gc x).ambientConnectedComponentOfOne_le g.property)).eq (v : TangentSpace I' x)
