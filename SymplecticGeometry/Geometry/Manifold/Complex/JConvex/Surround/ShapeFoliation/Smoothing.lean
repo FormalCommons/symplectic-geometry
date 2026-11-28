@@ -70,8 +70,7 @@ only weakly increasing in `ℓ` (`SymplecticGeometry.exists_monotone_shapeChain`
   `ConvexShape/Basic.lean`, its `ℓ`-derivative is a convex combination of `∂ψ₀/∂ℓ` and `∂χ/∂ℓ`,
   and it is smooth below `r₃` and where `χ` is (`SymplecticGeometry.contDiffOn_blend`). A
   smaller tolerance also keeps the blend within a given `ε` of `ψ₀` in value and first
-  `r`-derivative, by `SymplecticGeometry.exists_forall_abs_iteratedDeriv_mul_add_one_sub_mul_sub_lt`
-  for the cutoff `1 - ρ`.
+  `r`-derivative, by `exists_forall_abs_mul_add_one_sub_mul_sub_left_lt`.
 * `SymplecticGeometry.abs_sub_lt_of_eventuallyEq_add_const` and
   `SymplecticGeometry.abs_sub_lt_of_max_le_of_le_max`: a function that is locally `g + c`, or
   that is bounded as a smoothed maximum of `M + c` and `g` is, is close to `h` in the sense
@@ -538,12 +537,9 @@ theorem exists_blend_shapeFamily {χ : ℝ → ℝ → ℝ} {V : Set (ℝ × ℝ
       (fun _ _ x hx ↦ ((hχx x hx).continuousAt_iteratedDeriv_prod_right
         (by exact_mod_cast le_top)).continuousWithinAt)
       (hρs.of_le (by simp)) fun x _ ↦ (hρI x.2).1
-  -- The tolerance for closeness to `ψ₀`: the blend is also `(1 - ρ) * χ + ρ * ψ₀`.
-  obtain ⟨τ₂, hτ₂, hnear⟩ := exists_forall_abs_iteratedDeriv_mul_add_one_sub_mul_sub_lt
-    (isCompact_Icc (a := r₃) (b := r₂)) (contDiff_const.sub (hρs.of_le (by simp))) hε
-  have hswap (f g : ℝ → ℝ) : (fun r ↦ ρ r * f r + (1 - ρ r) * g r) =
-      fun r ↦ (1 - ρ r) * g r + (1 - (1 - ρ r)) * f r := by
-    ext r; ring
+  -- The tolerance for closeness to `ψ₀`.
+  obtain ⟨τ₂, hτ₂, hnear⟩ := exists_forall_abs_mul_add_one_sub_mul_sub_left_lt
+    (isCompact_Icc (a := r₃) (b := r₂)) (hρs.of_le (by simp)) hε
   -- Below `r₃` the blend is `ψ₀` near `r`.
   have hlow (ψ₀ : ℝ → ℝ → ℝ) (x : ℝ × ℝ) (h : x.2 < r₃) :
       (fun r ↦ ρ r * ψ₀ x.1 r + (1 - ρ r) * χ x.1 r) =ᶠ[𝓝 x.2] ψ₀ x.1 := by
@@ -561,15 +557,10 @@ theorem exists_blend_shapeFamily {χ : ℝ → ℝ → ℝ} {V : Set (ℝ × ℝ
     obtain ⟨h₀, h₁, h₂⟩ := hclose x hxK
     have hψ₀x : ContDiffAt ℝ 2 (ψ₀ x.1) x.2 := hψ₀.contDiffAt.uncurry_left.of_le (by simp)
     have hχx2 : ContDiffAt ℝ 2 (χ x.1) x.2 := (hχx x hxK).uncurry_left.of_le (by simp)
-    obtain ⟨hv, hd, -⟩ := hnear (χ x.1) (ψ₀ x.1) x.2 hxK.2 hχx2 hψ₀x
-      (by rw [abs_sub_comm]; exact h₀.trans_le (min_le_right _ _))
-      (by rw [abs_sub_comm]; exact h₁.trans_le (min_le_right _ _))
-    refine ⟨hblend (ψ₀ x.1) x hxK hψ₀x hχx2 (h₀.trans_le (min_le_left _ _))
+    exact ⟨hblend (ψ₀ x.1) x hxK hψ₀x hχx2 (h₀.trans_le (min_le_left _ _))
       (h₁.trans_le (min_le_left _ _)) ((sub_le_sub_left (min_le_left _ _) _).trans_lt h₂),
-      ?_, ?_⟩
-    · rwa [show ρ x.2 * ψ₀ x.1 x.2 + (1 - ρ x.2) * χ x.1 x.2 =
-        (1 - ρ x.2) * χ x.1 x.2 + (1 - (1 - ρ x.2)) * ψ₀ x.1 x.2 by ring]
-    · rwa [hswap]
+      hnear (ψ₀ x.1) (χ x.1) x.2 hxK.2 hψ₀x hχx2 (h₀.trans_le (min_le_right _ _))
+        (h₁.trans_le (min_le_right _ _))⟩
   refine ⟨contDiffOn_blend hρs hρ1 hψ₀ hV hχ, fun x hx ↦ ?_, ?_, fun x hx ↦ ?_,
     fun x hx ↦ ?_⟩
   · -- Convexity: below `r₃` the blend is `ψ₀` near `r`; on the band, the blend lemma.

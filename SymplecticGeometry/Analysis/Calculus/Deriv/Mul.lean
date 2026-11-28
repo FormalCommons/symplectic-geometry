@@ -28,6 +28,8 @@ import TauCeti.Analysis.Calculus.ContDiff.Bounds
   and first derivative, so is the blend, and its second derivative is close to that of `χ` up to
   the term `β (φ'' - χ'')`. The bounds on `β` and its derivatives over the compact set come from
   Tau Ceti's `ContDiff.exists_norm_iteratedDeriv_le_of_isCompact`.
+* `exists_forall_abs_mul_add_one_sub_mul_sub_left_lt`: the same bounds in value and first
+  derivative, measured from `φ` instead of `χ`, by the previous lemma for the cutoff `1 - β`.
 -/
 
 public section
@@ -135,5 +137,25 @@ theorem exists_forall_abs_iteratedDeriv_mul_add_one_sub_mul_sub_lt {K : Set ℝ}
       ring
     rw [e₃]
     linarith [hab _ _ hβ1 h₁, hab _ _ hβ2 h₀]
+
+/-- The blend `β * φ + (1 - β) * χ` by a `C²` cutoff `β` stays close to `φ` on a compact set `K`,
+in value and first derivative, when `φ` and `χ` are close enough there in value and first
+derivative. This is `exists_forall_abs_iteratedDeriv_mul_add_one_sub_mul_sub_lt` for the cutoff
+`1 - β` with `φ` and `χ` exchanged. -/
+theorem exists_forall_abs_mul_add_one_sub_mul_sub_left_lt {K : Set ℝ}
+    (hK : IsCompact K) {β : ℝ → ℝ} (hβ : ContDiff ℝ 2 β) {η : ℝ} (hη : 0 < η) :
+    ∃ τ > 0, ∀ φ χ : ℝ → ℝ, ∀ r ∈ K, ContDiffAt ℝ 2 φ r → ContDiffAt ℝ 2 χ r →
+      |φ r - χ r| < τ → |deriv φ r - deriv χ r| < τ →
+        |β r * φ r + (1 - β r) * χ r - φ r| < η ∧
+        |deriv (fun s ↦ β s * φ s + (1 - β s) * χ s) r - deriv φ r| < η := by
+  obtain ⟨τ, hτ, h⟩ :=
+    exists_forall_abs_iteratedDeriv_mul_add_one_sub_mul_sub_lt hK
+      ((contDiff_const (c := (1 : ℝ))).sub hβ) hη
+  refine ⟨τ, hτ, fun φ χ r hr hφ hχ h₀ h₁ ↦ ?_⟩
+  have hswap : (fun s ↦ β s * φ s + (1 - β s) * χ s) =
+      fun s ↦ (1 - β s) * χ s + (1 - (1 - β s)) * φ s := by
+    ext s; ring
+  obtain ⟨hv, hd, -⟩ := h χ φ r hr hχ hφ (by rwa [abs_sub_comm]) (by rwa [abs_sub_comm])
+  exact ⟨by convert hv using 3; ring, by rwa [hswap]⟩
 
 end
