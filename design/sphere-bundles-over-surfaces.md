@@ -179,8 +179,8 @@ notes of the reviews of #2280 and #2445.
    section, with no intersection form needed.
 6. **$H^2(X_B;\mathbb R)$ and the coefficients $\mu_\pm$.** The sections
    $B_{\pm1}$ are the sections of `ruledSurface S` through the fixed points
-   `0` and `∞` of the circle action, `poleSection S 0` and
-   `poleSection S ∞`, chosen so that their self-intersections are $\pm1$
+   `0` and `∞` of the circle action, `poleSection S 0 circle_smul_zero` and
+   `poleSection S ∞ circle_smul_infty`, chosen so that their self-intersections are $\pm1$
    (which of the two is $B_{+1}$ is fixed by the sign of $e(P_1)$ and is
    checked in issue 9). The coefficients of a class are read as the
    integrals over them, as `DESIGN.md` proposes:
@@ -423,7 +423,7 @@ About 900 lines over three issues.
 
 ### `Geometry/Manifold/FiberBundle/SphereBundle/Classification.lean`
 
-- `ruledSurface S` and its atlas (Decision 1), `poleSection S z` for
+- `ruledSurface S` and its atlas (Decision 1), `poleSection S z hz` for
   `z = 0` and `z = ∞`.
 - `associatedSphereBundle_iso_of_chernNumber_modEq`: if two Hermitian line
   bundles over `S` have Chern numbers of equal parity, their
