@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import SymplecticGeometry.Analysis.Complex.Avoidance
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LocalTransversality
 import TauCeti.Analysis.Normed.Lp.PiLp.Basic
@@ -27,6 +28,9 @@ form of `SymplecticGeometry.exists_norm_le_max_ge_of_dbar_le`.
 
 * `SymplecticGeometry.exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le`: the
   estimate, with an exponent `p` depending only on `n` and all `δ` small enough.
+* `ContinuousLinearMap.norm_proj_comp_sub_smul_proj_comp_mul_le`: the linear algebra. If
+  `‖B† y‖` is small for a nonzero `y ∈ ℂ²`, then one row of `B : E → ℂ²` is close to a multiple
+  `λ`, with `|λ| ≤ 1`, of the other.
 
 ## Implementation notes
 
@@ -64,31 +68,33 @@ variable {σ : Type*} [Fintype σ] [DecidableEq σ]
 
 /-! ### The linear algebra -/
 
-/-- A sum over `Fin 2` is the sum of the values at its two distinct points. -/
-private theorem sum_fin_two_eq_add {a b : Fin 2} (hab : a ≠ b) (g : Fin 2 → ℝ) :
-    ∑ i, g i = g a + g b :=
-  Fintype.sum_eq_add a b hab fun c hc ↦ by
-    fin_cases a <;> fin_cases b <;> fin_cases c <;> simp_all
-
-/-- If `|y a| ≤ |y b|`, the row `b` of `B : E → ℂ²` differs from `λ` times its row `a`, for
-`λ = -conj (y a) / conj (y b)`, by an operator of norm at most `2 ‖adjoint B y‖ / ‖y‖`. -/
-private theorem norm_proj_comp_sub_smul_mul_le {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] [CompleteSpace E] (B : E →L[ℂ] EuclideanSpace ℂ (Fin 2))
-    {y : EuclideanSpace ℂ (Fin 2)} {a b : Fin 2} (hab : a ≠ b) (hy : ‖y a‖ ≤ ‖y b‖)
-    (hyb : y b ≠ 0) :
+/-- Let `y ∈ ℂ²` be nonzero with `|y a| ≤ |y b|` for the two indices `a ≠ b`. Then row `b` of
+`B : E → ℂ²` differs from `λ` times row `a`, for `λ = -conj (y a) / conj (y b)`, by an operator
+of norm at most `2 ‖B† y‖ / ‖y‖`. -/
+theorem _root_.ContinuousLinearMap.norm_proj_comp_sub_smul_proj_comp_mul_le {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    (B : E →L[ℂ] EuclideanSpace ℂ (Fin 2)) {y : EuclideanSpace ℂ (Fin 2)} (hy0 : y ≠ 0)
+    {a b : Fin 2} (hab : a ≠ b) (hy : ‖y a‖ ≤ ‖y b‖) :
     ‖(EuclideanSpace.proj b).comp B -
         (-(starRingEnd ℂ (y a) / starRingEnd ℂ (y b))) • (EuclideanSpace.proj a).comp B‖ *
       ‖y‖ ≤ 2 * ‖adjoint B y‖ := by
-  have hyb' : 0 < ‖y b‖ := norm_pos_iff.2 hyb
-  have hcb : starRingEnd ℂ (y b) ≠ 0 := by simpa using hyb
+  have hrest (c : Fin 2) (hc : c ≠ a ∧ c ≠ b) : False := by
+    fin_cases a <;> fin_cases b <;> fin_cases c <;> simp_all
+  have hy2 : ‖y‖ ≤ 2 * ‖y b‖ := by
+    have := PiLp.norm_le_sum_norm y
+    rw [Fintype.sum_eq_add a b hab fun c hc ↦ (hrest c hc).elim] at this
+    linarith
+  have hyb' : 0 < ‖y b‖ := by
+    have := norm_pos_iff.2 hy0
+    linarith
+  have hcb : starRingEnd ℂ (y b) ≠ 0 := by simpa using norm_pos_iff.1 hyb'
   set D := (EuclideanSpace.proj b).comp B -
     (-(starRingEnd ℂ (y a) / starRingEnd ℂ (y b))) • (EuclideanSpace.proj a).comp B
   have hD : ‖D‖ ≤ ‖adjoint B y‖ / ‖y b‖ := by
     refine opNorm_le_bound _ (by positivity) fun x ↦ ?_
     have hinner : inner ℂ y (B x) =
         starRingEnd ℂ (y a) * B x a + starRingEnd ℂ (y b) * B x b := by
-      rw [PiLp.inner_apply, Fintype.sum_eq_add a b hab fun c hc ↦ by
-        fin_cases a <;> fin_cases b <;> fin_cases c <;> simp_all]
+      rw [PiLp.inner_apply, Fintype.sum_eq_add a b hab fun c hc ↦ (hrest c hc).elim]
       simp [mul_comm]
     have key : starRingEnd ℂ (y b) * D x = inner ℂ (adjoint B y) x := by
       rw [adjoint_inner_left, hinner]
@@ -101,22 +107,9 @@ private theorem norm_proj_comp_sub_smul_mul_le {E : Type*} [NormedAddCommGroup E
       rwa [← key, norm_mul, Complex.norm_conj] at this
     rw [div_mul_eq_mul_div, le_div_iff₀ hyb']
     linarith
-  have hy2 : ‖y‖ ≤ 2 * ‖y b‖ := by
-    have := PiLp.norm_le_sum_norm y
-    rw [sum_fin_two_eq_add hab fun i ↦ ‖y i‖] at this
-    linarith
   calc ‖D‖ * ‖y‖ ≤ ‖adjoint B y‖ / ‖y b‖ * (2 * ‖y b‖) :=
         mul_le_mul hD hy2 (norm_nonneg _) (by positivity)
     _ = 2 * ‖adjoint B y‖ := by field_simp
-
-omit [DecidableEq σ] in
-/-- A complex-linear form on `ℂ^σ` is the sum of its values on the coordinate vectors times the
-coordinates. -/
-private theorem sum_apply_single_smul_proj (ℓ : EuclideanSpace ℂ σ →L[ℂ] ℂ) [DecidableEq σ] :
-    ∑ j, ℓ (EuclideanSpace.single j 1) • EuclideanSpace.proj j = ℓ := by
-  ext x
-  conv_rhs => rw [← (EuclideanSpace.basisFun σ ℂ).sum_repr x]
-  simp [map_sum, mul_comm]
 
 /-! ### The parameter space `(z, λ, v)` and the maps `G_k` -/
 
@@ -190,7 +183,6 @@ private theorem norm_holoPart_le {k : Fin 2} {x : EuclideanSpace ℂ (σ ⊕ Opt
     rw [norm_mul]
     nlinarith [hr i, hx (Sum.inr (some j)), norm_nonneg (rowCoeff k i x),
       norm_nonneg (x (Sum.inr (some j)))]
-  have hn : (0 : ℝ) ≤ Fintype.card σ := Nat.cast_nonneg _
   obtain ⟨i, _ | j⟩ := p
   · calc _ ≤ ∑ j, ‖x (Sum.inl j) * (rowCoeff k i x * x (Sum.inr (some j)))‖ := by
           rw [holoPart_none, norm_neg]
@@ -442,12 +434,6 @@ private theorem exists_mem_paramSet_norm_sub_lt
     rw [this, mul_zero] at hy
     exact (norm_nonneg _).not_gt hy
   have hε : 0 < ε := pos_of_mul_pos_left ((norm_nonneg _).trans_lt hy) hy0.le
-  have hyb : y b ≠ 0 := by
-    intro h0
-    have := PiLp.norm_le_sum_norm y
-    rw [sum_fin_two_eq_add hab fun i ↦ ‖y i‖] at this
-    rw [h0, norm_zero] at hyab this
-    linarith
   set μ := -(starRingEnd ℂ (y a) / starRingEnd ℂ (y b))
   have hμ : ‖μ‖ ≤ 1 := by
     simp only [μ, norm_neg, norm_div, Complex.norm_conj]
@@ -474,7 +460,7 @@ private theorem exists_mem_paramSet_norm_sub_lt
     · rw [hxv]; exact hAa j
   have hv : ∑ j, x (Sum.inr (some j)) • EuclideanSpace.proj (𝕜 := ℂ) j = Aa := by
     simp only [hxv]
-    exact sum_apply_single_smul_proj Aa
+    exact EuclideanSpace.sum_apply_single_smul_proj Aa
   refine ⟨x, hxS, ?_⟩
   have hrow (q : Fin 2 × Option σ) :
       ‖(transPart f x - holoPart a x - w) q‖ < (Fintype.card σ + 2) * (2 * ε) := by
@@ -491,7 +477,7 @@ private theorem exists_mem_paramSet_norm_sub_lt
         fin_cases a <;> fin_cases b <;> fin_cases i <;> simp_all
       subst hib
       rw [rowCoeff_of_ne hia, hxl]
-      have h2 := norm_proj_comp_sub_smul_mul_le A hab hyab hyb
+      have h2 := A.norm_proj_comp_sub_smul_proj_comp_mul_le (norm_pos_iff.1 hy0) hab hyab
       refine lt_of_mul_lt_mul_right ?_ hy0.le
       linarith
   calc _ ≤ ∑ q, ‖(transPart f x - holoPart a x - w) q‖ := PiLp.norm_le_sum_norm _
@@ -533,7 +519,7 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le :
     (S := fun _ ↦ paramSet) (fun _ ↦ isCompact_paramSet) hS₀ (r := 1 / 20) (by norm_num)
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg _
   set K : ℝ := 20 * (n + 1) * (3 * n + 1)
-  have hK : 1 ≤ K := by simp only [K]; nlinarith
+  have hK : 1 ≤ K := by simp only [K]; nlinarith [hn]
   have hK0 : 0 < K := by linarith
   set C : ℝ := 4 * (n + 1) * (3 * n + 2)
   obtain ⟨δ₂, hδ₂, hsmall⟩ := exists_pos_forall_mul_div_log_pow_le (C := C) hc hδ₁ hK p₀

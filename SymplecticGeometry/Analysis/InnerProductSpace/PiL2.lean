@@ -20,8 +20,8 @@ the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, and s
 that splitting `EuclideanSpace 𝕜 (ι ⊕ κ)` into two blocks by `EuclideanSpace.sumEquivProd`
 preserves the squared norm, and gives the coordinates of the inverse map. Tau Ceti's
 `EuclideanSpace.sumEquivProd_apply_fst` and `EuclideanSpace.sumEquivProd_apply_snd` give those
-of the two blocks. Last, a vector is nonzero exactly when one of its coordinates in an
-orthonormal basis is nonzero.
+of the two blocks. It writes a linear form as a combination of the coordinate projections.
+Last, a vector is nonzero exactly when one of its coordinates in an orthonormal basis is nonzero.
 
 ## Main results
 
@@ -34,6 +34,8 @@ orthonormal basis is nonzero.
 * `EuclideanSpace.single_one_mem_sphere`: each standard basis vector has norm one.
 * `EuclideanSpace.norm_sq_sumEquivProd`: the squared norms of the two blocks of
   `sumEquivProd x` add up to `‖x‖²`.
+* `EuclideanSpace.sum_apply_single_smul_proj`: a linear form `ℓ` on `EuclideanSpace 𝕜 ι` is
+  `∑ᵢ ℓ(eᵢ) • proj i`.
 * `EuclideanSpace.sumEquivProd_symm_apply_inl`, `EuclideanSpace.sumEquivProd_symm_apply_inr`:
   the coordinates of `sumEquivProd.symm p`. `simp` proves them by unfolding `sumEquivProd`, so
   they are stated for rewriting and are not `@[simp]`.
@@ -114,6 +116,15 @@ theorem sumEquivProd_symm_apply_inr (p : EuclideanSpace 𝕜 ι × EuclideanSpac
   simp
 
 end sumEquivProd
+
+/-- A linear form on `EuclideanSpace 𝕜 ι` is the sum over `i` of its value on the `i`-th
+standard basis vector times the `i`-th coordinate. -/
+theorem sum_apply_single_smul_proj {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι]
+    (ℓ : EuclideanSpace 𝕜 ι →L[𝕜] 𝕜) :
+    ∑ i, ℓ (EuclideanSpace.single i 1) • EuclideanSpace.proj i = ℓ := by
+  ext x
+  conv_rhs => rw [← (EuclideanSpace.basisFun ι 𝕜).sum_repr x]
+  simp [map_sum, mul_comm]
 
 end EuclideanSpace
 
