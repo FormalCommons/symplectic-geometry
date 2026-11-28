@@ -709,10 +709,10 @@ of `E` the family is smooth in `(ℓ, r)` with `∂χ/∂ℓ > 0`. Then there is
 `(ℓ, r)` on `Q`, whose members are `i`-convex shapes with `∂ψ/∂ℓ > 0` at each point of `Q`,
 and which equals `χ` on a neighbourhood of `E`.
 
-Moreover, for a given `ε > 0`, the family `ψ` lies above the earlier members of `χ` up to `ε`:
-`ψ ℓ r ≥ χ ℓ' r - ε` for every `ℓ' ∈ [ℓ₀, ℓ - ε]`, and the slope `deriv (ψ ℓ) r` is at least
-`μ - ε` for every `μ` that bounds from below the slopes `deriv (χ ℓ') r` of the members with
-`ℓ' ∈ [ℓ₀, min ℓ₁ (ℓ + ε)]`. -/
+Moreover, for a given `ε > 0`, at each point `(ℓ, r)` of `Q` the family `ψ` lies above the
+earlier members of `χ` up to `ε`: `ψ ℓ r ≥ χ ℓ' r - ε` for every `ℓ' ∈ [ℓ₀, ℓ - ε]`, and the
+slope `deriv (ψ ℓ) r` is at least `μ - ε` for every `μ` that bounds from below the slopes
+`deriv (χ ℓ') r` of the members with `ℓ' ∈ [ℓ₀, min ℓ₁ (ℓ + ε)]`. -/
 theorem exists_shapeFoliation_bounded_below {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ ε : ℝ}
     {U : Set (ℝ × ℝ)}
     (hr₁ : 0 < r₁) (hℓ : ℓ₀ < ℓ₁) (hr : r₁ < r₂)
