@@ -418,8 +418,8 @@ forms near the fibres of `Fibration/ClosedNearFiber.lean`, which imports
 
 The corollary. About 150 lines.
 
-- `exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology`: for
-  `[CompactSpace M]`, `[ConnectedSpace F]`,
+- `TauCeti.MapFiber.Atlas.exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology`:
+  for `[CompactSpace M]`, `[ConnectedSpace F]`,
   `Subsingleton (deRhamCohomology IF F 1)` and a symplectic atlas, some
   closed `τ` has `A.RestrictsTo σ τ`. Take a connection two-form
   (`exists_restrictsTo_isVerticallyClosed`); its connection is symplectic,
@@ -431,11 +431,13 @@ The corollary. About 150 lines.
   for vertical $\eta$. Then
   `exists_isCouplingTwoForm_of_hasHamiltonianCurvature`. The holonomy is
   not needed, as the page's note says.
-- The milestone, `exists_isClosed_restrictsTo_of_simplyConnectedSpace`, the
-  same with `[SimplyConnectedSpace F]` through Tau Ceti's
-  `TauCeti.subsingleton_deRhamCohomology_one_of_simplyConnectedSpace`,
-  and `exists_isSymplectic_restrictsTo_of_simplyConnectedSpace`: if
-  moreover `B` is compact and connected with a symplectic form, some
+- The milestone,
+  `TauCeti.MapFiber.Atlas.exists_isClosed_restrictsTo_of_simplyConnectedSpace`,
+  the same with `[SimplyConnectedSpace F]` through Tau Ceti's
+  `TauCeti.subsingleton_deRhamCohomology_one_of_simplyConnectedSpace`, and
+  `TauCeti.MapFiber.Atlas.exists_isSymplectic_restrictsTo_of_simplyConnectedSpace`:
+  if moreover `B` has a symplectic form (compact and connected are not
+  needed), some
   symplectic `ω` has `A.RestrictsTo σ ω`, by step 2 of Thurston's theorem
   in *Compatible symplectic forms* (`Thurston.lean`,
   `exists_forall_ge_isSymplectic_add_smul_mpullback` in its design). The
