@@ -65,7 +65,9 @@ They are the counterparts, for smooth structures on `M`, of Tau Ceti's linear
 
 * `TauCeti.SmoothTwoForm.IsNondegenerate.contractibleSpace_tames`,
   `TauCeti.SmoothTwoForm.IsNondegenerate.contractibleSpace_compatible`: the almost complex
-  structures tamed by, or compatible with, a nondegenerate form form contractible spaces.
+  structures tamed by, or compatible with, a nondegenerate form form contractible spaces;
+  `TauCeti.SmoothTwoForm.IsNondegenerate.contractibleSpace_tames_trivializationAtFrameTopology`
+  is the tame case for the frame topology of the preferred trivializations.
 * `TauCeti.SmoothAlmostComplexStructure.contractibleSpace_tames`,
   `TauCeti.SmoothAlmostComplexStructure.contractibleSpace_compatible`: the two-forms that tame, or
   are compatible with, an almost complex structure form contractible spaces.
@@ -225,6 +227,17 @@ theorem IsNondegenerate.contractibleSpace_tames (hσ : σ.IsNondegenerate)
   obtain ⟨J₀, h₀⟩ := hσ.exists_compatible
   exact (contractible_iff_id_nullhomotopic _).2
     ⟨⟨J₀, h₀.tames⟩, ⟨(h₀.cayleyContraction e U hU hcover).toHomotopy⟩⟩
+
+/-- On a Hausdorff σ-compact manifold modelled on a finite-dimensional space, the smooth almost
+complex structures tamed by a nondegenerate smooth two-form `σ` form a contractible space, for the
+`C^∞` topology `SmoothAlmostComplexStructure.trivializationAtFrameTopology` of the preferred
+trivializations of the endomorphism bundle of `TM`. -/
+theorem IsNondegenerate.contractibleSpace_tames_trivializationAtFrameTopology
+    (hσ : σ.IsNondegenerate) :
+    letI := SmoothAlmostComplexStructure.trivializationAtFrameTopology I M
+    ContractibleSpace {J : SmoothAlmostComplexStructure I M // σ.Tames J} := by
+  rw [SmoothAlmostComplexStructure.trivializationAtFrameTopology_def]
+  exact hσ.contractibleSpace_tames _ _ _ (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
 
 /-- On a Hausdorff σ-compact manifold modelled on a finite-dimensional space, the smooth almost
 complex structures compatible with a nondegenerate smooth two-form `σ` form a contractible space,
