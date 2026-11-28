@@ -128,7 +128,7 @@ curvature of [McDuffSalamon2017] is its negative.
   chart `A.trivAt b`; there the vanishing periods above make it Hamiltonian
   (`IsSymplectic.exists_isHamiltonianVectorField_curvatureIn`).
 * `TauCeti.IsEhresmannConnection.hasHamiltonianDiscHolonomy_tfae`: for a compact total space and
-  a connected fibre, Hamiltonian holonomy around discs, Hamiltonian curvature, and the exactness
+  a preconnected fibre, Hamiltonian holonomy around discs, Hamiltonian curvature, and the exactness
   of the curls `∂ᵢαⱼ - ∂ⱼαᵢ` for every connection two-form of `D`
   (`MapFiber.Atlas.HasExactMixedCurl`, through
   `TauCeti.IsEhresmannConnection.hasHamiltonianCurvature_iff_local`) are equivalent. A compact
@@ -730,7 +730,7 @@ theorem hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy [PreconnectedSpace
 
 /-- **Hamiltonian holonomy around discs, Hamiltonian curvature and the local condition.** Let `D`
 be a smooth Ehresmann connection on a smooth map `proj` with compact total space `M`, with a
-smooth atlas `A` whose coordinate changes preserve a symplectic form `σ` on the connected model
+smooth atlas `A` whose coordinate changes preserve a symplectic form `σ` on the preconnected model
 fibre `F`, and let `D` be symplectic for `A` and `σ`. Fix a basis `bs` of `EB`. The following are
 equivalent:
 1. the holonomy of `D` around every loop that bounds a smooth disc, read in any chart of `A` at
@@ -745,7 +745,7 @@ equivalent:
 When `B` is empty, so is `M`, and all three hold.
 
 Milestone: *Curvature identity for symplectic connections*. -/
-theorem hasHamiltonianDiscHolonomy_tfae [CompactSpace M] [ConnectedSpace F]
+theorem hasHamiltonianDiscHolonomy_tfae [CompactSpace M] [PreconnectedSpace F]
     {σ : SmoothTwoForm IF F} (hσ : σ.IsSymplectic) (hA : A.IsContMDiff ∞ IB IF IM)
     (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hS : hD.IsSymplectic A σ)
     {ι : Type*} [Finite ι] (bs : Module.Basis ι ℝ EB) :
