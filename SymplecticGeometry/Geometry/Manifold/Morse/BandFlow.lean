@@ -16,7 +16,6 @@ import TauCeti.Geometry.Manifold.Flow.Complete
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
-import Mathlib.Dynamics.OmegaLimit
 
 /-!
 # Descending flows across a band with a set removed
@@ -53,9 +52,9 @@ field of each chart; the setup of this metric and of `X` follows the proof of Ta
 `{f ≤ c + ε} \ W` is forward invariant, and its ω-limit set lies in `{f ≤ c - δ}` together with the
 parts above `c - δ` of the unstable sets of the critical points of level `c`
 (`TauCeti.omegaLimit_globalFlow_subset_union_unstableSet`), which lie in the cells
-(`TauCeti.MorseChart.unstableSet_inter_lt_subset_image_closedBall`). A late time map of the flow
-then carries the set into the neighbourhood, as in the proof of
-`TauCeti.exists_diffeotopy_mapsTo_of_omegaLimit_subset` (`Morse/Core/Compression.lean`).
+(`TauCeti.MorseChart.unstableSet_inter_lt_subset_image_closedBall`). So a late time map of the
+flow carries the set into the neighbourhood
+(`TauCeti.eventually_mapsTo_globalFlow_of_unstableSet_subset`, `Morse/Core/Compression.lean`).
 
 ## Main declarations
 
@@ -159,7 +158,6 @@ end SymplecticGeometry
 namespace SymplecticGeometry
 
 open Bundle Filter TauCeti TauCeti.Manifold
-open scoped omegaLimit
 
 section CriticalLevel
 
@@ -253,33 +251,25 @@ theorem exists_morseChart_flow_mapsTo_sublevel_union_cells (hf : ContMDiff 𝓘(
       (φ p).negativeExtend v.ofLp ∈ (φ p).toChart.target := fun v hv ↦
     hρ p v (hv.trans (hρδ p))
   refine ⟨htarget, fun O hO hsub hcells ↦ ?_⟩
-  -- The compact set `S = {f ≤ c + ε} \ W` is forward invariant, and its ω-limit set lies in `O`.
+  -- The compact set `S = {f ≤ c + ε} \ W` is forward invariant, and late time maps carry it
+  -- into `O`.
   set S := f ⁻¹' Iic (c + ε) \ W
   have hS : IsCompact S := ((isClosed_Iic.preimage hf.continuous).sdiff hWo).isCompact
   have hmaps (t : ℝ) (ht : 0 ≤ t) : MapsTo (Φ t) S S := fun x hx ↦
-    ⟨(hanti x ht).trans (show f (Φ 0 x) ≤ c + ε by rw [Flow.map_zero_apply]; exact hx.1),
-      hinv ht hx.2⟩
-  have hω := TauCeti.omegaLimit_globalFlow_subset_union_unstableSet hX1 hXc hX1 hXc hfd hgX hgX
+    ⟨mapsTo_globalFlow_preimage_Iic hX1 hXc hfd hgX (c + ε) ht hx.1, hinv ht hx.2⟩
+  have hev := eventually_mapsTo_globalFlow_of_unstableSet_subset hX1 hXc hX1 hXc hfd hgX hgX
     (a := c - δ) (v := c) (fun _ _ ↦ rfl) hS hmaps (fun x _ _ hx ↦ hneg x hx)
     (fun x hx hxS hxa ↦ hcrit x hxS.2 (by linarith) hxS.1
       (mem_criticalPoints_iff_mfderiv_eq_zero.1 hx))
-    (hfinK.subset fun x hx ↦ ⟨hx.1.1, hx.1.2, hx.2.2⟩)
-  have hωO : ω atTop Φ S ⊆ O := by
-    intro y hy
-    rcases hω hy with hya | hyu
-    · have hyS := ((TauCeti.exists_mapClusterPt_atBot_globalFlow_of_mem_omegaLimit hX1 hXc hfd
-        hgX hS hmaps hy).1 0)
-      rw [Flow.map_zero_apply] at hyS
-      exact hsub ⟨hya, hyS.2⟩
-    · obtain ⟨p, hp, hyu, hya⟩ := mem_iUnion₂.1 hyu
+    (hfinK.subset fun x hx ↦ ⟨hx.1.1, hx.1.2, hx.2.2⟩) hO
+    (fun y hy ↦ hsub ⟨hy.2, hy.1.2⟩) fun p hp y ⟨hyu, hya⟩ ↦ by
       have hpK : p ∈ criticalPoints 𝓘(ℝ, E) f ∩ K := ⟨hp.1.1, hp.1.2, hp.2.2⟩
       refine hcells ⟨p, hpK⟩ ((φ ⟨p, hpK⟩).unstableSet_inter_lt_subset_image_closedBall hX1 hXc
         (hXφ ⟨p, hpK⟩) (Real.sqrt_pos.2 (by linarith)) (htarget ⟨p, hpK⟩) hfd hgX ⟨hyu, ?_⟩)
       rw [mem_preimage, mem_Ioi] at hya
       rw [mem_ofPred_eq, hsqrt, mem_singleton_iff.1 hp.1.2]
       linarith
-  obtain ⟨T, hT, hT0⟩ := ((eventually_mapsTo_of_isCompact_absorbing_of_isOpen_of_omegaLimit_subset
-    atTop _ S hS ((eventually_ge_atTop 0).mono hmaps) hO hωO).and (eventually_ge_atTop 0)).exists
+  obtain ⟨T, hT, hT0⟩ := (hev.and (eventually_ge_atTop 0)).exists
   exact ⟨T, hT0, hT⟩
 
 end CriticalLevel
