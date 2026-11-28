@@ -30,9 +30,36 @@ Facts about real inner product spaces that complement Mathlib's
   are orthogonal to a nonzero `u`, then `‖a + i • b‖ = ‖a - i • b‖`.
 * `eq_I_mul_real_inner_smul_of_real_inner_eq_zero`: on such a space of complex dimension one, a
   vector `w` orthogonal to a unit vector `u` is `(i ⟪i • u, w⟫) • u`.
+* `one_sub_sq_mul_le_real_inner_neg_of_norm_add_le_mul_norm_sub`: if `‖p + q‖ ≤ κ ‖p - q‖`, then
+  `(1 - κ²) (‖p‖² + ‖q‖²) ≤ 2 (1 + κ²) ⟪p, -q⟫`. It is the linear algebra behind the pointwise
+  estimate in the proof of Lemma 12 of [Giroux2017], Section B. Like Mathlib's `norm_add_sq_real`,
+  it lies in the root namespace.
+
+## References
+
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017]
 -/
 
 public section
+
+section NormAddLeMulNormSub
+
+open scoped RealInnerProductSpace
+
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+
+/-- In a real inner product space, if `‖p + q‖ ≤ κ ‖p - q‖`, then
+`(1 - κ²) (‖p‖² + ‖q‖²) ≤ 2 (1 + κ²) ⟪p, -q⟫`. No sign condition on `κ` is needed: for `κ < 0` the
+hypothesis forces `p = q = 0`. -/
+theorem one_sub_sq_mul_le_real_inner_neg_of_norm_add_le_mul_norm_sub {p q : F} {κ : ℝ}
+    (h : ‖p + q‖ ≤ κ * ‖p - q‖) :
+    (1 - κ ^ 2) * (‖p‖ ^ 2 + ‖q‖ ^ 2) ≤ 2 * (1 + κ ^ 2) * ⟪p, -q⟫ := by
+  have h2 := pow_le_pow_left₀ (norm_nonneg _) h 2
+  rw [mul_pow, norm_add_sq_real, norm_sub_sq_real] at h2
+  rw [inner_neg_right]
+  linarith
+
+end NormAddLeMulNormSub
 
 namespace SymplecticGeometry
 
