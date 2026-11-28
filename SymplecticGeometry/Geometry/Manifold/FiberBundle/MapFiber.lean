@@ -65,6 +65,8 @@ which is smooth with onto derivative.
 
 * `Bundle.Trivialization.contMDiff_fiberInclusionMap`: the fibre inclusion of a trivialization with
   smooth inverse is smooth.
+* `Bundle.Trivialization.contMDiff_symm_comp_prodMap`: for a smooth map `φ : U → B` with range in
+  the base set, `(u, v) ↦ e⁻¹ (φ u, v)` is a smooth map `U × F → M`.
 * `Bundle.Trivialization.contMDiff_symm_val_prod`: on an open set `U` of the base set,
   `(b, v) ↦ e⁻¹ (b, v)` is a smooth map `U × F → M`.
 * `Bundle.Trivialization.contMDiffOn_snd` and `Bundle.Trivialization.contMDiff_snd_subtypeVal`:
@@ -157,14 +159,24 @@ theorem contMDiff_fiberInclusionMap
   rw [e.coe_fiberInclusionMap hb]
   exact he.comp_contMDiff (contMDiff_const.prodMk contMDiff_id) fun _ ↦ e.mem_target.2 hb
 
+/-- If `φ : U → B` is `C^n` with range in the base set of a trivialization `e` of `proj` whose
+inverse is `C^n` on its target, the map `(u, y) ↦ e⁻¹ (φ u, y)` from `U × F` to `M` is `C^n`. -/
+theorem contMDiff_symm_comp_prodMap {EU : Type*} [NormedAddCommGroup EU] [NormedSpace 𝕜 EU]
+    {HU : Type*} [TopologicalSpace HU] {IU : ModelWithCorners 𝕜 EU HU} {U : Type*}
+    [TopologicalSpace U] [ChartedSpace HU U] {φ : U → B}
+    (he : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
+    (hφ : ContMDiff IU IB n φ) (hφe : range φ ⊆ e.baseSet) :
+    ContMDiff (IU.prod IF) IM n fun p : U × F ↦ e.toOpenPartialHomeomorph.symm (φ p.1, p.2) :=
+  he.comp_contMDiff ((hφ.comp contMDiff_fst).prodMk contMDiff_snd)
+    fun p ↦ e.mem_target.2 (hφe ⟨p.1, rfl⟩)
+
 /-- On an open set `U` of the base set of `e`, the map `(b, v) ↦ e⁻¹ (b, v)` from `U × F` to `M`
 is `C^n` when the inverse of `e` is `C^n` on its target. -/
 theorem contMDiff_symm_val_prod
     (he : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
     {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ e.baseSet) :
     ContMDiff (IB.prod IF) IM n fun p : U × F ↦ e.toOpenPartialHomeomorph.symm (p.1, p.2) :=
-  he.comp_contMDiff ((contMDiff_subtypeVal.comp contMDiff_fst).prodMk contMDiff_snd)
-    fun p ↦ e.mem_target.2 (hU p.1.property)
+  e.contMDiff_symm_comp_prodMap he contMDiff_subtypeVal (by rwa [Subtype.range_coe])
 
 /-- The fibre coordinate `x ↦ (e x).2` of a trivialization that is `C^n` on its source is `C^n`
 on that source. -/
