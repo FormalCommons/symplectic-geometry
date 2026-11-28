@@ -46,10 +46,12 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
   the map, base set, source, target and inverse of Mathlib's
   `Bundle.Trivialization.compHomeomorph`, which precomposes a trivialization with a homeomorphism
   of the total space.
-* `Bundle.Trivialization.compSemiconjHomeomorph`: the pull-back of a trivialization along a
-  homeomorphism of the total space over a homeomorphism `ψ` of the base, with base set the preimage
+* `Bundle.Trivialization.compHomeomorphOver`: the pull-back of a trivialization along a
+  homeomorphism of total spaces over a homeomorphism `ψ` of bases, with base set the preimage
   under `ψ`; with its value, inverse and coordinate changes
-  (`Bundle.Trivialization.coordChange_compSemiconjHomeomorph_right`, `_left`).
+  (`Bundle.Trivialization.coordChange_compHomeomorphOver_right`, `_left`). Its construction is
+  adapted from Tau Ceti's `Bundle.Trivialization.compTotalSpaceHomeomorph`, which does the same
+  over the identity of the base.
 -/
 
 public section
@@ -336,75 +338,76 @@ theorem compHomeomorph_symm_apply (x : B × F) :
 
 end compHomeomorph
 
-section compSemiconjHomeomorph
+section compHomeomorphOver
 
-open Function
+variable {B B' F Z Z' : Type*} [TopologicalSpace B] [TopologicalSpace B'] [TopologicalSpace F]
+  [TopologicalSpace Z] [TopologicalSpace Z'] {proj : Z → B} {proj' : Z' → B'}
+  (e : Trivialization F proj) (Φ : Z' ≃ₜ Z) (ψ : B' ≃ₜ B) (h : ∀ p, proj (Φ p) = ψ (proj' p))
 
-variable {B F Z : Type*} [TopologicalSpace B] [TopologicalSpace F] [TopologicalSpace Z]
-  {proj : Z → B} (e : Trivialization F proj) (Φ : Z ≃ₜ Z) (ψ : B ≃ₜ B) (h : Semiconj proj Φ ψ)
-
-/-- The pull-back of a trivialization `e` of `proj` along a homeomorphism `Φ` of the total space
-that covers a homeomorphism `ψ` of the base (`proj ∘ Φ = ψ ∘ proj`). It is the trivialization of
-`proj` with base set `ψ ⁻¹' e.baseSet` that sends `p` in its source to `(proj p, (e (Φ p)).2)`:
+/-- The pull-back of a trivialization `e` of `proj` along a homeomorphism `Φ` of total spaces
+that covers a homeomorphism `ψ` of bases (`proj ∘ Φ = ψ ∘ proj'`). It is the trivialization of
+`proj'` with base set `ψ ⁻¹' e.baseSet` that sends `p` in its source to `(proj' p, (e (Φ p)).2)`:
 `e.compHomeomorph Φ`, a trivialization of `proj ∘ Φ`, with its base coordinate read back through
 `ψ⁻¹` (`Bundle.Trivialization.homeomorphComp`). -/
-def compSemiconjHomeomorph : Trivialization F proj where
+def compHomeomorphOver : Trivialization F proj' where
   __ := (e.compHomeomorph Φ).homeomorphComp ψ.symm
   source_eq := by
     ext p
-    simp [Trivialization.homeomorphComp, e.mem_source, h.eq p]
+    simp [Trivialization.homeomorphComp, e.mem_source, h p]
   proj_toFun p hp := by
-    simpa [h.eq p] using ((e.compHomeomorph Φ).homeomorphComp ψ.symm).proj_toFun p hp
+    simpa [h p] using ((e.compHomeomorph Φ).homeomorphComp ψ.symm).proj_toFun p hp
 
 @[simp]
-theorem compSemiconjHomeomorph_baseSet :
-    (e.compSemiconjHomeomorph Φ ψ h).baseSet = ψ ⁻¹' e.baseSet :=
+theorem compHomeomorphOver_baseSet :
+    (e.compHomeomorphOver Φ ψ h).baseSet = ψ ⁻¹' e.baseSet :=
   (rfl)
 
-theorem compSemiconjHomeomorph_source :
-    (e.compSemiconjHomeomorph Φ ψ h).source = proj ⁻¹' (ψ ⁻¹' e.baseSet) := by
-  rw [source_eq, compSemiconjHomeomorph_baseSet]
-
-theorem compSemiconjHomeomorph_target :
-    (e.compSemiconjHomeomorph Φ ψ h).target = (ψ ⁻¹' e.baseSet) ×ˢ Set.univ := by
-  rw [target_eq, compSemiconjHomeomorph_baseSet]
-
-/-- The fibre coordinate of `e.compSemiconjHomeomorph Φ ψ h` at `p` is that of `e` at `Φ p`. -/
 @[simp]
-theorem compSemiconjHomeomorph_apply_snd (p : Z) :
-    (e.compSemiconjHomeomorph Φ ψ h p).2 = (e (Φ p)).2 :=
+theorem compHomeomorphOver_source :
+    (e.compHomeomorphOver Φ ψ h).source = proj' ⁻¹' (ψ ⁻¹' e.baseSet) := by
+  rw [source_eq, compHomeomorphOver_baseSet]
+
+@[simp]
+theorem compHomeomorphOver_target :
+    (e.compHomeomorphOver Φ ψ h).target = (ψ ⁻¹' e.baseSet) ×ˢ Set.univ := by
+  rw [target_eq, compHomeomorphOver_baseSet]
+
+/-- The fibre coordinate of `e.compHomeomorphOver Φ ψ h` at `p` is that of `e` at `Φ p`. -/
+@[simp]
+theorem compHomeomorphOver_apply_snd (p : Z') :
+    (e.compHomeomorphOver Φ ψ h p).2 = (e (Φ p)).2 :=
   (rfl)
 
-/-- Over its base set, `e.compSemiconjHomeomorph Φ ψ h` sends `p` to `(proj p, (e (Φ p)).2)`. -/
-theorem compSemiconjHomeomorph_apply {p : Z} (hp : ψ (proj p) ∈ e.baseSet) :
-    e.compSemiconjHomeomorph Φ ψ h p = (proj p, (e (Φ p)).2) :=
-  Prod.ext ((e.compSemiconjHomeomorph Φ ψ h).coe_fst (by
-    rwa [compSemiconjHomeomorph_source, Set.mem_preimage, Set.mem_preimage]))
-    (compSemiconjHomeomorph_apply_snd e Φ ψ h p)
+/-- Over its base set, `e.compHomeomorphOver Φ ψ h` sends `p` to `(proj' p, (e (Φ p)).2)`. -/
+theorem compHomeomorphOver_apply {p : Z'} (hp : ψ (proj' p) ∈ e.baseSet) :
+    e.compHomeomorphOver Φ ψ h p = (proj' p, (e (Φ p)).2) :=
+  Prod.ext ((e.compHomeomorphOver Φ ψ h).coe_fst (by
+    rwa [compHomeomorphOver_source, Set.mem_preimage, Set.mem_preimage]))
+    (compHomeomorphOver_apply_snd e Φ ψ h p)
 
-/-- The inverse of `e.compSemiconjHomeomorph Φ ψ h` sends `(b, v)` to the image under `Φ⁻¹` of
+/-- The inverse of `e.compHomeomorphOver Φ ψ h` sends `(b, v)` to the image under `Φ⁻¹` of
 the image of `(ψ b, v)` under the inverse of `e`. -/
 @[simp]
-theorem compSemiconjHomeomorph_symm_apply (x : B × F) :
-    (e.compSemiconjHomeomorph Φ ψ h).toOpenPartialHomeomorph.symm x =
+theorem compHomeomorphOver_symm_apply (x : B' × F) :
+    (e.compHomeomorphOver Φ ψ h).toOpenPartialHomeomorph.symm x =
       Φ.symm (e.toOpenPartialHomeomorph.symm (ψ x.1, x.2)) :=
   (rfl)
 
-/-- The coordinate change from a trivialization `e'` to `e.compSemiconjHomeomorph Φ ψ h` over `b`
+/-- The coordinate change from a trivialization `e'` to `e.compHomeomorphOver Φ ψ h` over `b`
 reads `Φ` from the fibre over `b`, in `e'`, to the fibre over `ψ b`, in `e`. -/
-theorem coordChange_compSemiconjHomeomorph_right (e' : Trivialization F proj) (b : B) (v : F) :
-    e'.coordChange (e.compSemiconjHomeomorph Φ ψ h) b v =
+theorem coordChange_compHomeomorphOver_right (e' : Trivialization F proj') (b : B') (v : F) :
+    e'.coordChange (e.compHomeomorphOver Φ ψ h) b v =
       (e (Φ (e'.toOpenPartialHomeomorph.symm (b, v)))).2 := by
-  rw [coordChange, compSemiconjHomeomorph_apply_snd]
+  rw [coordChange, compHomeomorphOver_apply_snd]
 
-/-- The coordinate change from `e.compSemiconjHomeomorph Φ ψ h` to a trivialization `e'` over `b`
+/-- The coordinate change from `e.compHomeomorphOver Φ ψ h` to a trivialization `e'` over `b`
 reads `Φ⁻¹` from the fibre over `ψ b`, in `e`, to the fibre over `b`, in `e'`. -/
-theorem coordChange_compSemiconjHomeomorph_left (e' : Trivialization F proj) (b : B) (v : F) :
-    (e.compSemiconjHomeomorph Φ ψ h).coordChange e' b v =
+theorem coordChange_compHomeomorphOver_left (e' : Trivialization F proj') (b : B') (v : F) :
+    (e.compHomeomorphOver Φ ψ h).coordChange e' b v =
       (e' (Φ.symm (e.toOpenPartialHomeomorph.symm (ψ b, v)))).2 := by
-  rw [coordChange, compSemiconjHomeomorph_symm_apply]
+  rw [coordChange, compHomeomorphOver_symm_apply]
 
-end compSemiconjHomeomorph
+end compHomeomorphOver
 
 end Bundle.Trivialization
 
