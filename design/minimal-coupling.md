@@ -138,13 +138,18 @@ This file corrects part 39 of `DESIGN.md` in the same pull request:
   `ProperSMul.orbitRelFiberBundle` (`FiberBundle/Principal/Quotient.lean`).
 - The converse is stated for a compact band of a boundaryless manifold, as
   above.
-- The part does not use `GroupAction/InvariantPrimitive.lean` of *Lie group
-  actions*: the one primitive the part needs, in the uniqueness proof, is
-  invariant by construction, being the homotopy operator applied to an
-  invariant form along an equivariant contraction. The Moser part of
-  `Moser/Equivariant.lean` takes invariant primitives as hypotheses, as
-  `DESIGN.md` says. The part still uses `GroupAction/Circle.lean` (the
-  generator $\xi_1$ in the converse).
+- The uniqueness proof needs no invariant primitive from elsewhere: its one
+  primitive is invariant by construction, being the homotopy operator
+  applied to an invariant form along an equivariant contraction, and of
+  `Moser/Equivariant.lean` it uses only `mfderiv_moserField`. The
+  equivariant relative Moser theorem of `Moser/Equivariant.lean`
+  (`TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_of_eq_along`)
+  takes no invariant primitive as a hypothesis either: it averages the
+  relative primitive over the group with
+  `TauCeti.SmoothForm.mextDerivₗ_measureAverage_of_invariant` of
+  `GroupAction/InvariantPrimitive.lean` of *Lie group actions*. So the part
+  uses that file as well as `GroupAction/Circle.lean` (the generator
+  $\xi_1$ in the converse).
 
 ## Files
 
@@ -153,7 +158,7 @@ This file corrects part 39 of `DESIGN.md` in the same pull request:
 | `Geometry/Manifold/FiberBundle/Principal/RealChernClass.lean` | `realFirstChernClass` and its API |
 | `Geometry/Symplectic/Coupling/Basic.lean` | the predicate `IsCouplingForm`, nondegeneracy, the connection family of a coupling form, the cohomological condition |
 | `Geometry/Symplectic/Coupling/Existence.lean` | the construction; the existence half of the milestone |
-| `Geometry/Symplectic/Moser/Equivariant.lean` | the cut-off Moser flow of invariant data commutes with the symmetries |
+| `Geometry/Symplectic/Moser/Equivariant.lean` | `mfderiv_moserField` (the cut-off Moser field of invariant data is invariant) and the equivariant relative Moser theorems |
 | `Geometry/Symplectic/Coupling/Uniqueness.lean` | the uniqueness half of the milestone |
 | `Geometry/Symplectic/Coupling/Converse.lean` | the converse half of the milestone |
 
@@ -262,20 +267,20 @@ lines, with the smoothness lemmas of `iccHomeoI` if Mathlib lacks them.
 - `mfderiv_moserField`: if a diffeomorphism $g$ of $M$ preserves the slices of
   the two-form $\sigma$ and of the one-form $\beta$ on `N × M` and the
   cutoff $\rho$, then `moserField σ β ρ` is $g$-related to itself.
-- `timeDependentFlowOf_moserField_comp`: its time-dependent flow then
-  commutes with $g$. The time-dependent flow is the flow of the suspended
-  field on `ℝ × M`, which is $(\mathrm{id}\times g)$-related to itself, so
-  Tau Ceti's naturality of flows under related maps
-  (`Geometry/Manifold/Flow/Related.lean`, `apply_flowOf`) applies.
-- For a group: an action by such diffeomorphisms gives an equivariant
-  Moser isotopy.
 
 It needs nothing of this part. Besides `Moser/Field.lean` and the library's
 `Geometry/Manifold/Flow/TimeDependent.lean`, it uses the relative primitive of
 `Moser/Relative.lean`, Tau Ceti's Moser theorem along the local flow
-(`Symplectic/Manifold/RelativeMoser.lean`), the invariant core
-(`Topology/Algebra/GroupAction/InvariantCore.lean`), the Haar average of forms
-(`DifferentialForm/Average.lean`, `GroupAction/InvariantPrimitive.lean`) and
+(`Geometry/Symplectic/Manifold/RelativeMoser.lean`), the naturality of
+inverse flat maps under symplectic maps, on which `mfderiv_moserField` rests
+(Tau Ceti's `Geometry/Symplectic/Hamiltonian/CanonicalTransformation.lean`,
+`TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_inverse_flat_comp`), the
+invariant core (`Topology/Algebra/GroupAction/InvariantCore.lean`), the Haar
+average of forms, `TauCeti.SmoothForm.measureAverage` with its jet lemmas
+(Tau Ceti's `Geometry/Manifold/DifferentialForm/Average.lean`), the
+lemma that the average of a primitive of an invariant form is again a
+primitive, `TauCeti.SmoothForm.mextDerivₗ_measureAverage_of_invariant`
+(`GroupAction/InvariantPrimitive.lean`), and
 the library's and Tau Ceti's files on open subsets and local diffeomorphisms.
 
 ### `Geometry/Symplectic/Coupling/Uniqueness.lean`
@@ -312,8 +317,9 @@ Proof:
    point. Over $[a,b]$ we have $de=d\lambda$, so $d\lambda(Y_s)=0$ there.
    Its flow is jointly smooth
    (`TauCeti.contMDiff_timeDependentFlowOf_param`), equivariant
-   (`Moser/Equivariant.lean`), and satisfies Moser's equation where the
-   cutoff is $1$.
+   (`IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`, by
+   `mfderiv_moserField` and `Diffeomorph.apply_timeDependentFlowOf`), and
+   satisfies Moser's equation where the cutoff is $1$.
 5. The time-one map preserves each $P\times\{\lambda\}$ for
    $\lambda\in[a,b]$: by uniqueness of integral curves, a trajectory that
    starts on such a level is the trajectory of the field restricted to that
@@ -409,7 +415,8 @@ Issues 1, 2 and 6 can start at once.
 
 ## Uses
 
-- *Lie group actions*: `GroupAction/Circle.lean` (#2256), only in issue 7.
+- *Lie group actions*: `GroupAction/Circle.lean` (#2256), only in issue 7,
+  and `GroupAction/InvariantPrimitive.lean` (#2257), only in issue 2.
 - Merged files of *First Chern number*:
   `Geometry/Manifold/FiberBundle/Principal/CircleConnection.lean`,
   `BasicForm.lean`, and `chernNumber_eq_integral_curvature` for the

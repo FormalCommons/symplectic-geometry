@@ -6,11 +6,17 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axioms
+public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 public import TauCeti.Geometry.Manifold.DeRham.Circle
+public import TauCeti.Geometry.Manifold.Degree.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
 public import TauCeti.Geometry.Manifold.Instances.Torus
 import all TauCeti.Geometry.Manifold.Instances.Torus
+import SymplecticGeometry.AlgebraicTopology.Cohomology.CompactSupport.Duality.CupPairing
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
+import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.Instances.EuclideanProd
+import TauCeti.Geometry.Manifold.Degree.Homological
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 import TauCeti.Geometry.Manifold.Instances.EuclideanProd
@@ -35,7 +41,8 @@ sends to `(a, 0)` and a vector `w` that it sends to `(0, b)` give
 
 The two projections `torus → Circle` are smooth, and so is the pair `x ↦ (f x, g x)` of smooth
 maps `f g : M → Circle`, as a map into the torus
-(`SymplecticGeometry.ClosedConnectedOrientedSurface.contMDiff_prodMk_torus`).
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.contMDiff_prodMk_torus`). The last section
+maps every closed connected oriented surface of positive genus onto the torus with degree `±1`.
 
 ## Other models of the torus
 
@@ -48,6 +55,22 @@ from circle-valued maps `u v : S → Circle`, whose periods Tau Ceti describes b
 diffeomorphic to `EuclideanTorus` through `AddCircle.toCircle` on each factor, but nothing here
 needs that.
 
+## A map of degree ±1 onto the torus
+
+For a closed connected oriented surface `S` of positive genus there is a smooth map
+`f : S → torus` with `|deg f| = 1`
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.exists_contMDiff_torus_natAbs_degree_eq_one`).
+Integral Poincaré duality gives `α, β ∈ H¹(S; ℤ)` with `⟨α ⌣ β, [S]_ℤ⟩ = 1`
+(`TauCeti.Manifold.Orientation.exists_singularCupPairing_intFundamentalClass_eq_one`). By
+`ContMDiffMap.exists_singularCohomologyMap_angularClass_eq` (`DeRham/Circle.lean`),
+`α = u^* θ` and `β = v^* θ` for smooth `u v : S → Circle`; put `f x = (u x, v x)`. Then
+`α = f^* (pr₁^* θ)` and `β = f^* (pr₂^* θ)`, and the degree formula over `ℤ`,
+`singularCupPairing_singularCohomologyMap_intFundamentalClass_eq_degree_mul` in the namespace
+`TauCeti.HomologicalOrientation` (`LocalHomology/FundamentalClass.lean`), gives
+`1 = deg f * ⟨pr₁^* θ ⌣ pr₂^* θ, [T²]_ℤ⟩`, so `deg f` is a unit of `ℤ`. The degree there is the
+homological one, which is the mapping degree of the smooth map `f` by
+`TauCeti.Manifold.Orientation.degree_toHomologicalOrientation_eq_degree`.
+
 ## References
 
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982]
@@ -59,8 +82,13 @@ public section
 
 noncomputable section
 
-open TauCeti
+open CategoryTheory TauCeti
 open scoped Manifold ContDiff
+
+-- Integral singular cohomology is stated with the linear structure of `ModuleCat ℤ` as a category
+-- of modules over a commutative ring; instance search would otherwise find the `ℤ`-linear
+-- structure `Linear.preadditiveIntLinear` of a preadditive category instead.
+attribute [local instance 1100] ModuleCat.instLinear
 
 namespace SymplecticGeometry
 
@@ -181,6 +209,48 @@ theorem contMDiff_prodMk_torus {f g : M → Circle} (hf : ContMDiff I (𝓡 1) n
     ContMDiff (M' := torus) I (𝓡 2) n (fun x ↦ (f x, g x)) :=
   contMDiff_prodMk_prodEuclideanChartedSpace
     (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle) hf hg
+
+/-- **A map of degree ±1 onto the torus.** A closed connected oriented surface `S` of positive
+genus has a smooth map `f : S → torus` of mapping degree `±1`, for the orientation of `S` and the
+orientation of the torus by its area form. -/
+theorem exists_contMDiff_torus_natAbs_degree_eq_one (S : ClosedConnectedOrientedSurface)
+    (hg : 0 < surfaceGenus S) :
+    ∃ f : S → torus, ContMDiff (𝓡 2) (𝓡 2) ∞ f ∧ (degree S.o torus.o f).natAbs = 1 := by
+  have hn : Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) = 1 + 1 := finrank_euclideanSpace_fin
+  have := ChartedSpace.locallyPathConnectedSpace (EuclideanSpace ℝ (Fin 2)) S
+  have : PathConnectedSpace S := pathConnectedSpace_iff_connectedSpace.mpr inferInstance
+  -- Classes `α, β ∈ H¹(S; ℤ)` with `⟨α ⌣ β, [S]_ℤ⟩ = 1`, read as `u^* θ` and `v^* θ`.
+  obtain ⟨α, β, hαβ⟩ := S.o.exists_singularCupPairing_intFundamentalClass_eq_one hn hg
+  obtain ⟨u, rfl⟩ := ContMDiffMap.exists_singularCohomologyMap_angularClass_eq (I := 𝓡 2) α
+  obtain ⟨v, rfl⟩ := ContMDiffMap.exists_singularCohomologyMap_angularClass_eq (I := 𝓡 2) β
+  have hf := contMDiff_prodMk_torus (n := ∞) u.contMDiff v.contMDiff
+  refine ⟨_, hf, ?_⟩
+  let F : C(S, torus) := ⟨_, hf.continuous⟩
+  -- `F^* (pr₁^* θ) = u^* θ` and `F^* (pr₂^* θ) = v^* θ`.
+  have hcomp (g : C(torus, Circle)) (w : C(S, Circle)) (hw : ∀ x, g (u x, v x) = w x) :
+      TopCat.singularCohomologyMap (TopCat.ofHom F) 1
+          (TopCat.singularCohomologyMap (TopCat.ofHom g) 1 Circle.angularClass) =
+        TopCat.singularCohomologyMap (TopCat.ofHom w) 1 Circle.angularClass := by
+    rw [← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp, ← TopCat.ofHom_comp,
+      show g.comp F = w from ContinuousMap.ext hw]
+  have key : (TopCat.of S).singularCupPairing ℤ rfl
+        ((S.o.toHomologicalOrientation hn).intFundamentalClass hn)
+        (TopCat.singularCohomologyMap (TopCat.ofHom ⟨u, u.contMDiff.continuous⟩) 1
+          Circle.angularClass)
+        (TopCat.singularCohomologyMap (TopCat.ofHom ⟨v, v.contMDiff.continuous⟩) 1
+          Circle.angularClass) =
+      degree S.o torus.o F * (TopCat.of torus).singularCupPairing ℤ rfl
+        ((torus.o.toHomologicalOrientation hn).intFundamentalClass hn)
+        (TopCat.singularCohomologyMap (TopCat.ofHom ContinuousMap.fst) 1 Circle.angularClass)
+        (TopCat.singularCohomologyMap (TopCat.ofHom ContinuousMap.snd) 1 Circle.angularClass) := by
+    rw [← hcomp ContinuousMap.fst _ fun _ ↦ rfl, ← hcomp ContinuousMap.snd _ fun _ ↦ rfl,
+      ← Manifold.Orientation.degree_toHomologicalOrientation_eq_degree hn S.o torus.o
+        (hf.of_le (by simp)) F.continuous.isProperMap]
+    exact (S.o.toHomologicalOrientation hn)
+      |>.singularCupPairing_singularCohomologyMap_intFundamentalClass_eq_degree_mul hn
+        (torus.o.toHomologicalOrientation hn) hn rfl F _ _
+  rw [hαβ] at key
+  exact Int.isUnit_iff_natAbs_eq.mp (.of_mul_eq_one _ key.symm)
 
 end ClosedConnectedOrientedSurface
 

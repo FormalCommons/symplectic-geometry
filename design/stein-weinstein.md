@@ -797,7 +797,7 @@ containing `ι '' closedBall 0 1`:
       between `deriv S r` and `2` in between; `deriv S r` is at least
       `1 / √(log (9 / 2)) ≥ 2 / 3` on `Ioc δ (9 * δ / 2)`, as
       `log (9 / 2) ≤ 9 / 4` (`Real.quadratic_le_exp_of_nonneg`). Public
-      bound, in `Surround/BridgeLeaf.lean`:
+      bound, in `Surround/BridgeLeaf/StruweLineShape.lean`:
       `two_div_three_le_deriv_struweLineShape` (on `Ioi δ`).
     - The first bridge stage, `ℓ ∈ Icc (7 * δ) (15 * δ / 2)`: a smoothed
       maximum of `sqrtAddLeaf L δ ℓ` and `P t`, so its slope is at least
@@ -825,7 +825,7 @@ containing `ι '' closedBall 0 1`:
       `χ ℓ₀ δ ≥ S δ + t₁ ≥ 6 * ℓ₀ + 18 * δ` (`S δ ≥ -6 * δ`).
       So `ℓ₀ < χ ℓ δ` for every `ℓ ∈ Icc ℓ₀ 1`.
 
-    Public bounds, in `Surround/BridgeLeaf.lean`:
+    Public bounds, in `Surround/BridgeLeaf/Family.lean`:
     `one_div_sqrt_log_le_deriv_bridgeFamily` (`ℓ ∈ Icc (7 * δ) ℓ₁`,
     `r ∈ Ioc δ (3 * δ)`), `two_div_three_le_deriv_bridgeFamily`
     (`ℓ ∈ Icc (7 * δ) ℓ₀`, `δ < r`) and `lt_bridgeFamily_self`
@@ -907,7 +907,7 @@ containing `ι '' closedBall 0 1`:
     `ℓ ∈ Icc 0 (7 * δ)` are `struweSwitchLeaf L δ ℓ` below, those in
     `Icc ℓ₁ 1` come from `exists_convexShapeFamily_struweShape` below,
     and those in `Icc (7 * δ) ℓ₁`, which join the leaf `7 * δ` to the
-    leaf `ℓ₁`, are the bridge leaves below (`Surround/BridgeLeaf.lean`).
+    leaf `ℓ₁`, are the bridge leaves below (`Surround/BridgeLeaf/`).
   - The leaves `ℓ ∈ Icc 0 (7 * δ)`, in `Surround/CutoffLeaf.lean`, which
     `Surround/ShapeFamily.lean` imports (they would take that file past
     the limit of 1500 lines). First the leaf `0` is raised near the
@@ -1185,7 +1185,7 @@ containing `ι '' closedBall 0 1`:
     lines); (2) in `Surround/ShapeFamily.lean`,
     `exists_convexShapeFamily_struweShape` (about 200 lines).
 
-  - The bridge leaves `ℓ ∈ Icc (7 * δ) ℓ₁`, in `Surround/BridgeLeaf.lean`,
+  - The bridge leaves `ℓ ∈ Icc (7 * δ) ℓ₁`, in `Surround/BridgeLeaf/`,
     which `Surround/ShapeFamily.lean` imports; it imports
     `Surround/CutoffLeaf.lean` and takes the family `F` of
     `exists_convexShapeFamily_struweShape` as hypotheses. A Struwe shape
@@ -1345,7 +1345,7 @@ containing `ι '' closedBall 0 1`:
     Building issues, in this order, after the leaves
     `ℓ ∈ Icc 0 (7 * δ)` and `exists_convexShapeFamily_struweShape`:
     (1) in `Surround/SpecialShape.lean`, `struweShape_add` and
-    `struweShape_eq_struweShape_apply_mul`, and in `Surround/BridgeLeaf.lean`,
+    `struweShape_eq_struweShape_apply_mul`, and in `Surround/BridgeLeaf/StruweLineShape.lean`,
     `struweLineShape` with its API (about 250 lines); (2) the first two
     stages, with the public bounds on `sqrtAddLeaf` in
     `Surround/CutoffLeaf.lean` (about 300 lines); (3) the last stage
@@ -3276,9 +3276,9 @@ agree (forms pulled back by `Subtype.val`).
   - **18f1** (`Handle/StableDisc.lean`): the field is tangent to a disc
     in the stable set.
     `IsWeinsteinStructure.mem_range_mfderiv_of_image_subset_stableSet`:
-    for `γ : N → M` smooth at `y` with injective `mfderiv`, `N`
+    for `γ : N → M` differentiable at `y` with injective `mfderiv`, `N`
     modelled on a space of dimension `k`, and `γ '' V ⊆
-    hW.flow.stableSet p` for an open `V ∋ y`, the vector `X (γ y)` is in
+    hW.flow.stableSet p` for a neighbourhood `V` of `y`, the vector `X (γ y)` is in
     the range of `mfderiv γ y`. Otherwise `(t, w) ↦ φ_t (γ w)` is an
     immersion of dimension `k + 1` at `(0, y)` with values in the stable
     set; a flow time `T` carries the points near `γ y` into the image of
@@ -3409,14 +3409,14 @@ Expected size: 500 lines each.
 Giroux's paper, for a closed integral symplectic manifold, in the
 conventions of *Integral classes and line bundles* in `DESIGN.md`.
 
-- `Liouville.lean` (issue 22): Section A, Lemma 7 and Proposition 5.
-  Lemma 7 corrects a Liouville form on the complement whose behaviour
-  near `Z` degenerates, so that it extends to a Liouville form on a
-  compact manifold with boundary. Proposition 5: the complement of a
-  symplectic hyperplane section `Z` is the interior of a Liouville domain `F`
-  (`IsStrongFilling σ univ Y`), and the map of that interior onto the
-  complement extends to `F → M`, sending `∂F` onto `Z` as the projection
-  of the unit circle bundle of the normal bundle of `Z`.
+- `Liouville/` (issue 22, split into 22a–22h below): Section A, Lemma 7
+  and Proposition 5. Lemma 7 changes the Liouville primitive of the
+  complement of `Z` by an exact form so that, near `Z`, it is the model
+  primitive of a disc bundle; Proposition 5 then makes the complement the
+  interior of a Liouville domain `F` (`IsStrongFilling σ univ Y`), with a
+  map `F → M` that sends `∂F` onto `Z` as the projection of the unit
+  circle bundle of the normal bundle of `Z`. *Giroux's Section A* below
+  gives the statements, the construction and the steps.
 - `DiscBundle.lean` (issue 23): Corollary 8, from Proposition 5: `M` is
   the union of the Liouville domain of Proposition 5 and a neighbourhood
   of `Z` symplectomorphic to the disc bundle of area $1/k$ in the normal
@@ -3459,6 +3459,219 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
 
 Expected sizes: 400 to 500 lines each; issue 26 begins with a design
 issue if Proposition 13 does not fit in one.
+
+#### Giroux's Section A
+
+Issue 22, Lemma 7 and Proposition 5 [Giroux2017, Section A], split into
+22a–22h. The statement follows the conventions of *Integral classes and
+line bundles* in `DESIGN.md` and the hypersurfaces of issue 28.
+
+**Setting.** `M` is a closed manifold over a model `I` of a space `E`
+with `finrank ℝ E = n + 1`, with a symplectic form `σ`, a compatible
+almost complex structure `J` (`σ.Compatible J`), a principal
+`Circle`-bundle `P → M` with a connection form `α`
+(`IsCircleConnectionForm α`) of curvature `-(2 * π) • σ`, which
+`exists_prequantumLineBundle` provides for an integral lift of `[σ]`, and
+an integer `k` with `0 < k`. The hypersurface is given by a section: a
+smooth section `s : Π x, PowerBundle P k x` whose `(0, 1)`-part is
+smaller than its `(1, 0)`-part at each zero, the hypothesis `hdom` of
+`isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`, for the
+metric of `(σ, J)` and `D = powerConnection α k`. Then
+`Z = s⁻¹' {0}` with `ι = SmoothEmbedding.ofTransverseSection …` is a
+symplectic submanifold of codimension two dual to the Euler class of
+`PowerBundle P k`, by that theorem and
+`dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`. This is the
+form that issue 28 gets from part 64
+(`IsUniformlyTransverse.eventually_zeroSet`), and the section is what
+issue 26 needs for $-\log|s|^2$; an abstract codimension-two
+submanifold dual to `k[σ]` would give neither. In dimension zero no such
+`Z` has the model `E'` with `finrank ℝ E' + 2 = finrank ℝ E`, so the
+statements hold vacuously. `k = 0` is excluded: the unit section then
+gives `dβ = 0`, no primitive of `σ`, and `Z` may be empty.
+
+**Normalisation.** Write `c = (2 * π * k)⁻¹`. On the complement, the unit
+section `u = ‖s‖⁻¹ • s` (`contMDiff_inv_norm_smul_and_norm_eq_one`) has
+`D_k u = (i β) • u` with `dβ = k F_α = -2πk σ`
+(`exists_powerConnection_eq_smul_of_norm_eq_one`,
+`mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul`), so
+$\lambda_s=-c\,\beta$ is a primitive of `σ` in the convention of *Signs
+and setting* ($d\lambda=\omega$, $\lambda=\iota_X\omega$). Near `Z`, in
+polar coordinates $(v,r)$ on the unit circle bundle `S` of the normal
+bundle with its connection form `A` (period $2\pi$ on the fibres, and
+$dA=-2\pi k\,\iota^*\sigma$ for the connection induced by `α`), the model
+primitive is
+$$\lambda_0=(r^2/2-c)\,A,\qquad d\lambda_0=r\,dr\wedge A+(1-\pi k r^2)\,\iota^*\sigma,$$
+symplectic on the disc bundle of area $\pi r^2<1/k$. This is the area
+$1/k$ of Corollary 8 (issue 23) and Corollary 4 (issue 29). In the area
+coordinate $t=\pi r^2$ the form $d\lambda_0$ is the library's
+`couplingForm A 0 _ (ι^* σ)` on `S × Icc 0 b`, for `b < 1/k`, which is
+symplectic up to `t = 0` (`IsCouplingForm.isSymplectic`); this is the
+collar of `∂F` that issue 23 glues to the disc bundle. The Liouville field
+of $\lambda_0$ is $X_0=(t-1/k)\,\partial_t$, so its flow from the level
+$t_0$ reaches `Z` after the time $T=-\log(1-k\,t_0)$, the same from every
+point. That uniform time is what makes `F` a sublevel of a completion
+below.
+
+**Lemma 7, in Lean.** For a tube `Φ` of 22c and the forms of 22a–22d
+(a sketch: the pull-backs are `SmoothForm.mpullback` along the smooth
+maps of 22a and 22c, and the building issue fixes their arguments):
+
+```lean
+theorem exists_mpullback_sub_mextDeriv_eq_spherePrimitive … :
+    ∃ (h : M → ℝ) (r₁ : ℝ), 0 < r₁ ∧ tsupport h ⊆ range Φ ∧
+      ContMDiffOn I 𝓘(ℝ) ∞ h (range ι)ᶜ ∧
+      ∀ v r, 0 < r → r < r₁ →
+        (zeroSetPrimitive … - mextDeriv h) pulled back along
+          Φ ∘ PowerBundle.sphereScale at (v, r) =
+        spherePrimitive … at (v, r)
+```
+
+where `spherePrimitive` is $\lambda_0$ on `S × ℝ`. The proof: the
+difference of the pull-backs of $\lambda_s$ and $\lambda_0$ to
+`S × (-r₀, r₀)` is smooth across `r = 0` (22d), closed, and zero on the
+slice `r = 0`, so Tau Ceti's relative Poincaré lemma
+`TauCeti.SmoothEmbedding.exists_isSmoothForm_relative_primitive` for
+the slice gives it a primitive near the slice, which descends to the
+punctured tube through `sphereScale` and is cut off. This is Lemma 7 in
+the case that Proposition 5 uses; issue 22e compares it with Giroux's
+statement and records any difference in `ERRATA.md`.
+
+**Proposition 5, in Lean.** A sketch in the same sense. In the setting
+above, with `S` the circle bundle of 22a for `Q = ι *ᵖ P` (the
+pull-back by `TauCeti.PrincipalBundle.pullback`), that is, the principal
+`Circle`-bundle of unitary frames
+`ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)`:
+
+```lean
+theorem exists_isStrongFilling_compl_zeroSet … :
+    ∃ (W : Type) (_ : TopologicalSpace W)
+      (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
+      (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
+      (σW : SmoothTwoForm (𝓡∂ (n + 1)) W)
+      (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x) (q : C(W, M))
+      (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, _⟯ S)
+      (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ ((range ι)ᶜ : Set M)),
+      IsStrongFilling σW univ Y ∧
+      (∀ x, q x = Ψ x) ∧            -- `x` in the charted interior
+      Ψ pulls the restriction of `σ` back to that of `σW` ∧
+      ∀ x, q x = ι (π (e x))        -- `x` in the boundary
+```
+
+The interior is Tau Ceti's charted interior, as in *Weinstein/Basic.lean*
+above, and the complement is an open submanifold of `M`, so `Ψ` is a
+symplectomorphism of boundaryless manifolds, as issue 28 states it. For
+issue 26, 22h also proves that `Ψ` pulls the corrected primitive
+$\lambda'$ of Lemma 7 back to Tau Ceti's primitive
+`RoughForm.interior Y σW.val` on the interior. ∂F is
+identified with the unit circle bundle of the normal bundle by `e`,
+then `circleBundleDiffeomorph` onto the unit vectors, then the inverse of `normalSpaceEquivOfTransverseSection`, for the
+fibre metric transported along it (22a).
+
+**The construction of `F`.** No real blow-up is built. With $\lambda'$
+from Lemma 7, its Liouville field $X'$ equals $X_0$ on the punctured tube
+of radius `r₁`. Fix $0<\varepsilon<r_1$. The set $W_\varepsilon$ of
+points of the complement outside the open tube of radius $\varepsilon$
+is a regular sublevel of a function equal to $-r^2$ on the tube, with
+$X'$ pointing out along its boundary; so `isStrongFilling_scalarRegularSublevel`,
+on the open submanifold `(range ι)ᶜ`, makes it a strong filling, with
+`U = univ`, and its boundary is `S` (radius $\varepsilon$). Its completion
+`IsStrongFilling.Completion` (merged *Liouville structures*) is
+boundaryless, and `F` is the part of it where the end coordinate is at
+most $T=-\log(1-\pi k\varepsilon^2)$: a regular sublevel again, of a
+function equal to the end coordinate `s` for `s ≥ 0` and constant deep
+in $W_\varepsilon$, so a
+strong filling with boundary `{T} × ∂W_ε ≅ S`. The map `q` is the
+inclusion on $W_\varepsilon$, and on the end it sends `(s, v)` to
+`Φ (sphereScale (v, ρ s))` with
+$\pi k\,\rho(s)^2=1-(1-\pi k\varepsilon^2)e^s$, the radial integral curve
+of $X_0$; the two agree on the overlap, since the collar flow of the
+completion is the backward flow of $X'$ (`isMIntegralCurveOn_collarFlow`)
+and the radial curves are integral curves of $X'$. At `s = T` the radius
+is `0`, so `q` sends `(T, v)` to `ι (π v)`. On the end, `q` pulls `σ` back
+to the completion form (`mpullback_completionEnd_completionForm`),
+because $\lambda_0$ along the radial curves is $e^s$ times its value on
+$\partial W_\varepsilon$, which is the boundary contact form up to the
+sign of *Liouville structures*.
+
+**Steps.**
+
+- 22a, `Geometry/Symplectic/AsymptoticallyHolomorphic/Power/Sphere.lean`: for a principal
+  `Circle`-bundle `Q → B` with connection form `α` and `k : ℤ`, the
+  unit circle bundle `S` of `PowerBundle Q k`, which is the library's
+  smooth principal `Circle`-bundle of unitary frames
+  `ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)`
+  (`instPrincipalBundleCircleFiber`, `contMDiffFiberBundle_circleFiber`,
+  `Geometry/Manifold/VectorBundle/Hermitian/CircleBundle.lean`); no new
+  circle bundle is defined, and the unit vectors are reached only through
+  `circleBundleDiffeomorph`. On `S`: `PowerBundle.sphereScale`,
+  `(φ, r) ↦ r • φ 1`, smooth on `S × ℝ`, a diffeomorphism of
+  `S × Ioi 0` onto the complement of the zero section; and
+  `PowerBundle.sphereConnectionForm α k`, the real one-form
+  $A_\varphi(\xi)=\langle i\,\varphi(1), D_k\text{-vertical part of }\xi\rangle$,
+  with `PowerBundle.isCircleConnectionForm_sphereConnectionForm`
+  (`IsCircleConnectionForm`) and its curvature `k • F_α`, so that
+  `IsCircleConnectionForm.mpullback_curvature` gives
+  $dA=\pi^*(k F_\alpha)$; the curvature comes from
+  `mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul` for the
+  tautological section `φ ↦ φ 1` over `S`. Also the transport of the fibre metric
+  of `ι *ᵖ PowerBundle P k` to the normal bundle of a transverse zero set
+  along `normalSpaceEquivOfTransverseSection`, and the identification of
+  `PowerBundle (ι *ᵖ P) k` with `ι *ᵖ PowerBundle P k` (Tau Ceti's
+  `Topology/VectorBundle/Associated/Pullback.lean`). 350 lines.
+- 22b, `Geometry/Symplectic/Fibration/DiscBundle.lean`: the model form on the total space of
+  `PowerBundle Q k`: the pull-back of a closed form `τ` on `B` plus the
+  descended Weinstein form `associatedForm` for the weight-`k` action on
+  `PowerModel k`, with the area form of `ℂ` and its moment map
+  (`weinsteinForm_apply`). Its pull-back to the zero section is `τ`, its
+  normal form there is the area form, its pull-back along `sphereScale`
+  is $\pi^*\tau+d(r^2/2\cdot A)$, and for $\tau=\iota^*\sigma$ with
+  $kF_\alpha=-2\pi k\,\tau$ it is symplectic where $\pi k r^2<1$ and
+  equals $d\lambda_0$ there. 400 lines.
+- 22c, `Geometry/Symplectic/Weinstein/Complement/Liouville/Tube.lean`: the tube: a partial
+  diffeomorphism `Φ` from the disc bundle of some radius `r₀` in
+  `PowerBundle (ι *ᵖ P) k` onto a neighbourhood of `Z`, sending the zero
+  section to `ι`, pulling `σ` back to the model form of 22b, and whose
+  normal derivative is a positive multiple of the inverse of
+  `normalSpaceEquivOfTransverseSection`. From
+  `HasSymplecticTangentImages.exists_symplectomorphism_opens_of_finrank_eq_two`
+  (`Neighborhood/CodimTwo.lean`), as `exists_symplectomorphism_blowupModel`
+  (`Blowup/DivisorNeighborhood.lean`) does; the orientation hypothesis
+  is the positivity of the normal form of `Z` on the pair
+  `(L⁻¹ ℓ, L⁻¹ (i • ℓ))`, for `L` the isomorphism
+  `normalSpaceEquivOfTransverseSection`, which `hdom` gives.
+  400 lines.
+- 22d, `Geometry/Symplectic/Weinstein/Complement/Liouville/Primitive.lean`: `zeroSetPrimitive`,
+  the form $\lambda_s=-c\,\langle i u, D_k u\rangle$ on `(range ι)ᶜ`
+  (`isSmoothForm_real_inner_I_smul_powerConnection`), with
+  `mextDeriv_zeroSetPrimitive` ($d\lambda_s=\sigma$); and its pull-back
+  along `Φ ∘ sphereScale`, which extends smoothly to `S × (-r₀, r₀)`
+  (write $s\circ\Phi(r v)=r\,\hat s(v,r)$ by Hadamard's lemma, with
+  $\hat s(v,0)$ the unit vector `v` up to a positive factor by the normal
+  derivative of 22c; the form does not change under `u ↦ -u`), and
+  equals `-c • A` on the slice `r = 0`, since the pull-back of
+  `powerConnection α k` to `Z` is the power connection of the pulled-back
+  form. 450 lines.
+- 22e, `Geometry/Symplectic/Weinstein/Complement/Liouville/Correction.lean`: Lemma 7,
+  `exists_mpullback_sub_mextDeriv_eq_spherePrimitive` above, and the
+  Liouville field `X'` of $\lambda'$ (Tau Ceti's
+  `SmoothTwoForm.IsNondegenerate.interiorEquiv`), equal to $X_0$ on the
+  punctured tube, with $dt(X')=t-1/k$ there. 400 lines.
+- 22f, `Geometry/Symplectic/Weinstein/Complement/Liouville/Filling.lean`: the strong filling
+  $W_\varepsilon$ and the diffeomorphism of its boundary with `S`.
+  350 lines.
+- 22g, `Geometry/Symplectic/Liouville/Truncation.lean`: for a strong filling with `U = univ`
+  and `T ≥ 0`, the part of its completion where the end coordinate is at
+  most `T` is a strong filling with `U = univ`
+  (`isStrongFilling_scalarRegularSublevel` in the completion, with
+  `isLiouvilleVectorField_completionField`), its boundary is
+  diffeomorphic to `∂W` by `x ↦ completionEnd (T, x)`, and its interior
+  is the union of the interior of `W` and the end below `T`. It is
+  stated for every strong filling, with no reference to `Z`. 350 lines.
+- 22h, `Geometry/Symplectic/Weinstein/Complement/Liouville/Basic.lean`: the map `q` and
+  Proposition 5, `exists_isStrongFilling_compl_zeroSet`. 450 lines.
+
+22a, 22b and 22g build on merged files only (22a on those of part 64); 22c builds on 22a and 22b,
+22d on 22c, 22e on 22d, 22f on 22e, and 22h on 22f and 22g.
 
 ## What the part uses
 
@@ -3588,7 +3801,15 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
-| 22 | Giroux's Lemma 7 and Proposition 5 | `Complement/Liouville.lean` | AHS | 500 |
+| 22a | Unit circle bundles of powers and their connection form | `AsymptoticallyHolomorphic/Power/Sphere.lean` | — | 350 |
+| 22b | The model form on a disc bundle | `Fibration/DiscBundle.lean` | — | 400 |
+| 22c | The symplectic tube around a zero set | `Complement/Liouville/Tube.lean` | 22a, 22b | 400 |
+| 22d | The primitive of the complement and its polar pull-back | `Complement/Liouville/Primitive.lean` | 22c | 450 |
+| 22e | Giroux's Lemma 7 | `Complement/Liouville/Correction.lean` | 22d | 400 |
+| 22f | The filling outside a thin tube | `Complement/Liouville/Filling.lean` | 22e | 350 |
+| 22g | Truncations of the completion of a strong filling | `Liouville/Truncation.lean` | — | 350 |
+| 22h | Giroux's Proposition 5 | `Complement/Liouville/Basic.lean` | 22f, 22g | 450 |
+| 22 | Giroux's Lemma 7 and Proposition 5 | `Complement/Liouville/` | 22h | — |
 | 23 | Giroux's Corollary 8: the disc bundle decomposition | `Complement/DiscBundle.lean` | 22 | 450 |
 | 24 | Quasiholomorphic sections | `Complement/Quasiholomorphic.lean` | AHS | 450 |
 | 25 | Derivative transversality and local estimates | `Complement/Transversality.lean` | 24 | 500 |

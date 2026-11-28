@@ -72,8 +72,18 @@ differ.
 - **Compact fibre.** Parallel transport and the fibre integral need a
   compact `F`. When `B` is nonempty this follows from a compact `M`, since a
   fibre inclusion is a closed embedding onto a fibre; when `B` is empty,
-  `M` is empty and every statement below holds trivially. So the milestones
-  take no hypothesis on `F` beyond the page's.
+  `M` is empty and every statement below holds trivially. A statement whose
+  conclusion does not mention `IsCouplingTwoForm` derives a compact `F` in
+  its proof, so `hasHamiltonianDiscHolonomy_tfae` and the corollaries of
+  `SimplyConnected.lean` take no hypothesis on `F` beyond
+  `[ConnectedSpace F]`. `IsCouplingTwoForm` is declared under
+  `[CompactSpace F] [T2Space F]`, since its normalization is a fibre
+  integral, so a statement that mentions it needs both instances among its
+  own hypotheses; a compact `F` obtained inside a proof comes too late.
+  These statements, the milestone of `HamiltonianCoupling.lean` among them,
+  take `[CompactSpace F]`, and `[T2Space F]` is part of *Manifolds*. The
+  page's hypotheses do not change: its symplectic fibrations have a compact
+  fibre by definition. The milestone keeps the compact `M` too.
 - **Orientation.** The fibre integral uses the symplectic orientation
   `o := hσ.isNondegenerate.volumeOrientation` of `F`. A symplectic atlas is
   oriented for it, since a diffeomorphism that preserves `σ` preserves its
@@ -394,8 +404,9 @@ forms near the fibres of `Fibration/ClosedNearFiber.lean`, which imports
   pointwise by them is smooth and closed, being so near every point.
 - The milestone,
   `TauCeti.IsEhresmannConnection.exists_isClosed_iff_and_existsUnique_isCouplingTwoForm`:
-  for `[CompactSpace M]`, `[ConnectedSpace F]`, a symplectic atlas and a
-  symplectic connection `hD`, the conjunction of
+  for `[CompactSpace M]`, `[CompactSpace F]` (see *Compact fibre*),
+  `[ConnectedSpace F]`, a symplectic atlas and a symplectic connection `hD`,
+  the conjunction of
   - `(∃ τ, τ.IsClosed ∧ A.RestrictsTo σ τ ∧ τ.horizontalDistribution π = D) ↔
     hD.HasHamiltonianDiscHolonomy A σ`;
   - `hD.HasHamiltonianDiscHolonomy A σ → ∃! τ, hD.IsCouplingTwoForm A σ τ`
@@ -418,8 +429,8 @@ forms near the fibres of `Fibration/ClosedNearFiber.lean`, which imports
 
 The corollary. About 150 lines.
 
-- `exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology`: for
-  `[CompactSpace M]`, `[ConnectedSpace F]`,
+- `TauCeti.MapFiber.Atlas.exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology`:
+  for `[CompactSpace M]`, `[ConnectedSpace F]`,
   `Subsingleton (deRhamCohomology IF F 1)` and a symplectic atlas, some
   closed `τ` has `A.RestrictsTo σ τ`. Take a connection two-form
   (`exists_restrictsTo_isVerticallyClosed`); its connection is symplectic,
@@ -431,11 +442,13 @@ The corollary. About 150 lines.
   for vertical $\eta$. Then
   `exists_isCouplingTwoForm_of_hasHamiltonianCurvature`. The holonomy is
   not needed, as the page's note says.
-- The milestone, `exists_isClosed_restrictsTo_of_simplyConnectedSpace`, the
-  same with `[SimplyConnectedSpace F]` through Tau Ceti's
-  `TauCeti.subsingleton_deRhamCohomology_one_of_simplyConnectedSpace`,
-  and `exists_isSymplectic_restrictsTo_of_simplyConnectedSpace`: if
-  moreover `B` is compact and connected with a symplectic form, some
+- The milestone,
+  `TauCeti.MapFiber.Atlas.exists_isClosed_restrictsTo_of_simplyConnectedSpace`,
+  the same with `[SimplyConnectedSpace F]` through Tau Ceti's
+  `TauCeti.subsingleton_deRhamCohomology_one_of_simplyConnectedSpace`, and
+  `TauCeti.MapFiber.Atlas.exists_isSymplectic_restrictsTo_of_simplyConnectedSpace`:
+  if moreover `B` has a symplectic form (compact and connected are not
+  needed), some
   symplectic `ω` has `A.RestrictsTo σ ω`, by step 2 of Thurston's theorem
   in *Compatible symplectic forms* (`Thurston.lean`,
   `exists_forall_ge_isSymplectic_add_smul_mpullback` in its design). The

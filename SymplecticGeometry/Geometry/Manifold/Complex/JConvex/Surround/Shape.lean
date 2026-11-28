@@ -78,6 +78,8 @@ the strict plurisubharmonicity of `f(s) + g(t)`.
   `h ∘ shape` on `v` in terms of the partial derivatives of `h` and of
   `σ = ∑ⱼ xⱼ v₁ⱼ` and `τ = ⟪w, v₂⟫ - i ∑ⱼ yⱼ v₁ⱼ`, which are the Wirtinger derivatives
   `∂s v` and `∂t v`.
+* `SymplecticGeometry.fderiv_comp_shape_ne_zero`: where `t > 0` and `∂ₜh ≠ 0`, the differential
+  of `h ∘ shape` does not vanish.
 * `SymplecticGeometry.re_leviForm_comp_shape_apply_self_of_fderiv_eq_zero`: on a complex
   tangency `v` of a level of `h ∘ shape` at which `∂ₜh ≠ 0`, `τ = c σ` for the real `c` with
   `∂ₛh + c ∂ₜh = 0`, so that the real part of the Levi form is a multiple of `|σ|²` plus terms
@@ -91,7 +93,11 @@ the strict plurisubharmonicity of `f(s) + g(t)`.
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_shape`: with `u⁻ = min u 0`, if
   `f' + g' + 2 f''⁻ s + 2 g''⁻ t > 0` and, when `m ≠ 0`, `g' + 2 g''⁻ t > 0`, then
   `f(s) + g(t)` is strictly plurisubharmonic. The flat form is
-  `SymplecticGeometry.isStrictlyPlurisubharmonicAt_shape`.
+  `SymplecticGeometry.isStrictlyPlurisubharmonicAt_shape`. Its case `t - f(s)`, strictly
+  plurisubharmonic where `f' + 2 max(f'', 0) s < 1`, is
+  `SymplecticGeometry.isStrictlyPlurisubharmonicAt_shape_snd_sub`, and its case `g(t) - s`,
+  strictly plurisubharmonic where `g' + 2 min(g'', 0) t > 1`, is
+  `SymplecticGeometry.isStrictlyPlurisubharmonicAt_sub_shape_fst`.
 
 The Levi form of `h ∘ shape` comes from `TauCeti.re_leviForm_comp_prodMk_apply_self` and the Levi
 forms of `s` and `t`, which Tau Ceti's `TauCeti.leviForm_re_sq_comp_apply` and
@@ -505,6 +511,27 @@ theorem fderiv_comp_shape_apply {H : ℝ × ℝ → ℝ}
   rw [fderiv_comp p hH ((contDiff_shape (n := 1)).differentiable one_ne_zero p),
     ContinuousLinearMap.comp_apply, fderiv_shape_apply]
 
+/-- Over a point with `t > 0`, the differential of `H ∘ shape` does not vanish where `∂H/∂t` does
+not: on `p` and on its real part `ι₀ (π₀ p)` the derivative `ds` takes the same value and `dt`
+the values `2 t` and `0`. -/
+theorem fderiv_comp_shape_ne_zero {H : ℝ × ℝ → ℝ}
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hH : DifferentiableAt ℝ H (shape p)) (ht : 0 < (shape p).2)
+    (hHt : fderiv ℝ H (shape p) (0, 1) ≠ 0) : fderiv ℝ (H ∘ shape) p ≠ 0 := by
+  intro h0
+  have h1 := fderiv_comp_shape_apply hH p
+  have h2 := fderiv_comp_shape_apply hH (modelDisc k m (modelDiscProj k m p))
+  rw [h0, zero_apply, fderiv_shape_fst_apply, fderiv_shape_snd_apply,
+    ContinuousLinearMap.apply_mk_eq_smul_add_smul, smul_eq_mul, smul_eq_mul] at h1 h2
+  have hts : ∑ j, (p.1 j).im * (p.1 j).im + (inner ℂ p.2 p.2).re = (shape p).2 := by
+    rw [shape_snd, ← RCLike.re_to_complex, inner_self_eq_norm_sq]
+    simp only [← sq]
+  simp only [modelDisc_apply_fst_apply, modelDisc_apply_snd, modelDiscProj_apply,
+    ofReal_re, ofReal_im, mul_zero, Finset.sum_const_zero, inner_zero_right, zero_re,
+    add_zero] at h2
+  rw [hts] at h1
+  exact hHt (by nlinarith)
+
 /-- **The Levi form of a function of the shape coordinates.** Let `h : ℝ × ℝ → ℝ` be `C²` at
 `(s, t) = shape p`, with `p = (x + i y, w)`, and write `hₛ`, `hₜ` for its first and `hₛₛ`, `hₛₜ`,
 `hₜₜ` for its second partial derivatives there. For `v = (v₁, v₂)`, put `σ = ∑ⱼ xⱼ v₁ⱼ` and
@@ -827,6 +854,44 @@ theorem isStrictlyPlurisubharmonicAt_shape {f g : ℝ → ℝ}
       exact Prod.ext h1 h2
     rw [← hb'] at hgT ⊢
     nlinarith [mul_pos ha' h₁]
+
+/-- If `f` is `C²` at `s = s p` and `f' s + 2 max(f'' s, 0) s < 1`, then `q ↦ t q - f (s q)`, in
+the shape coordinates `s` and `t`, is strictly plurisubharmonic at `p`: the function whose zero
+set is the curve `t = f s`. -/
+theorem isStrictlyPlurisubharmonicAt_shape_snd_sub {f : ℝ → ℝ}
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hf : ContDiffAt ℝ 2 f (shape p).1)
+    (h : deriv f (shape p).1 + 2 * max (iteratedDeriv 2 f (shape p).1) 0 * (shape p).1 < 1) :
+    IsStrictlyPlurisubharmonicAt (fun q ↦ (shape q).2 - f (shape q).1) p := by
+  have hg₁ (t : ℝ) : deriv (fun t : ℝ ↦ t) t = 1 := by simp
+  have hg₂ (t : ℝ) : iteratedDeriv 2 (fun t : ℝ ↦ t) t = 0 := by simp [iteratedDeriv_succ]
+  have hf₁ : deriv (fun s ↦ -f s) (shape p).1 = -deriv f (shape p).1 := deriv.fun_neg
+  have hf₂ : iteratedDeriv 2 (fun s ↦ -f s) (shape p).1 = -iteratedDeriv 2 f (shape p).1 :=
+    iteratedDeriv_neg 2 f _
+  have hmin : min (-iteratedDeriv 2 f (shape p).1) 0 = -max (iteratedDeriv 2 f (shape p).1) 0 := by
+    rw [← neg_zero, min_neg_neg, neg_zero]
+  have H := isStrictlyPlurisubharmonicAt_shape (f := fun s ↦ -f s) (g := fun t ↦ t) (p := p)
+    hf.neg contDiffAt_id
+    (by rw [hf₁, hg₁, hf₂, hg₂, hmin, min_self, mul_zero, zero_mul, add_zero]; linarith)
+    (fun _ ↦ by rw [hg₁, hg₂, min_self, mul_zero, zero_mul, add_zero]; exact one_pos)
+  convert H using 2 with q
+  ring
+
+/-- If `g` is `C²` at `t = t p` and `1 < g' t + 2 min(g'' t, 0) t`, then
+`q ↦ g (t q) - s q`, in the shape coordinates `s` and `t`, is strictly plurisubharmonic at
+`p`. -/
+theorem isStrictlyPlurisubharmonicAt_sub_shape_fst {g : ℝ → ℝ}
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hg : ContDiffAt ℝ 2 g (shape p).2)
+    (h : 1 < deriv g (shape p).2 + 2 * min (iteratedDeriv 2 g (shape p).2) 0 * (shape p).2) :
+    IsStrictlyPlurisubharmonicAt (fun q ↦ g (shape q).2 - (shape q).1) p := by
+  have hf₁ (s : ℝ) : deriv (fun s : ℝ ↦ -s) s = -1 := by simp
+  have hf₂ (s : ℝ) : iteratedDeriv 2 (fun s : ℝ ↦ -s) s = 0 := by simp [iteratedDeriv_succ]
+  have H := isStrictlyPlurisubharmonicAt_shape (f := fun s ↦ -s) (g := g) (p := p)
+    (by fun_prop) hg (by rw [hf₁, hf₂, min_self, mul_zero, zero_mul, add_zero]; linarith)
+    (fun _ ↦ by linarith)
+  convert H using 2 with q
+  ring
 
 /-- **Strict plurisubharmonicity of `f(s) + g(t)`**, on `ℂᵏ × ℂᵐ` as a complex manifold modelled
 on itself. Let `f` and `g` be `C²` at `s = (shape p).1` and at `t = (shape p).2`, and write

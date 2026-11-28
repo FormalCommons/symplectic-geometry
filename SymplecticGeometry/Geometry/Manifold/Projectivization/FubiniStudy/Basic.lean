@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv
 public import SymplecticGeometry.Geometry.Manifold.Complex.RadialPotential
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hopf
@@ -121,12 +121,12 @@ theorem fubiniStudyPrimitive_apply (z : puncturedSpace (Fin (n + 1) → ℂ))
 `ℂⁿ⁺¹ ∖ 0` (`fubiniStudyPotential_apply`). -/
 noncomputable def fubiniStudyPotential :
     SmoothForm 𝓘(ℝ, Fin (n + 1) → ℂ) (puncturedSpace (Fin (n + 1) → ℂ)) ℝ 0 :=
-  SmoothForm.ofFunction (radialPotential (Real.contDiffOn_log.mono fun _ hx ↦ ne_of_gt hx))
+  SmoothForm.ofFunction (radialPotential Real.contDiffOn_log_Ioi)
 
 /-- The potential is the `0`-form of the radial potential `z ↦ log |z|²`. -/
 theorem fubiniStudyPotential_def :
     fubiniStudyPotential n =
-      SmoothForm.ofFunction (radialPotential (Real.contDiffOn_log.mono fun _ hx ↦ ne_of_gt hx)) :=
+      SmoothForm.ofFunction (radialPotential Real.contDiffOn_log_Ioi) :=
   (rfl)
 
 variable {n} in

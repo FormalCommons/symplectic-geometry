@@ -22,6 +22,7 @@ import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Analysis.Complex.QuadraticLeviForm
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # The forms `ω̃_λ` on the model blowup
@@ -278,7 +279,7 @@ theorem isPseudoholomorphic_blowdownPuncturedDiffeomorph :
 /-- The function `s ↦ l² log s` is smooth on `(0, ∞)`. -/
 theorem contDiffOn_sq_mul_log (l : ℝ) :
     ContDiffOn ℝ ∞ (fun s ↦ l ^ 2 * Real.log s) (Ioi 0) :=
-  contDiffOn_const.mul (Real.contDiffOn_log.mono fun _ hs ↦ ne_of_gt hs)
+  contDiffOn_const.mul Real.contDiffOn_log_Ioi
 
 /-- The radial potential `s ↦ s + l² log s` is smooth on `(0, ∞)`. -/
 theorem contDiffOn_add_mul_log (l : ℝ) :
@@ -294,10 +295,9 @@ theorem mpullback_blowdownDiffeomorph_symm_blowupForm (l : ℝ) :
         (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (blowupForm n l)) =
       radialPotentialForm (Fin (n + 1)) (fun s ↦ s + l ^ 2 * Real.log s)
         (contDiffOn_add_mul_log l) := by
-  have hlog : ContDiffOn ℝ ∞ Real.log (Ioi 0) :=
-    Real.contDiffOn_log.mono fun _ hs ↦ ne_of_gt hs
   rw [radialPotentialForm_add (g₁ := fun s ↦ s) contDiffOn_id (contDiffOn_sq_mul_log l),
-    radialPotentialForm_const_mul _ hlog, radialPotentialForm_log n hlog,
+    radialPotentialForm_const_mul _ Real.contDiffOn_log_Ioi,
+    radialPotentialForm_log n,
     radialPotentialForm_congr (g := fun s ↦ s) (g' := id) contDiffOn_id contDiffOn_id
       fun _ _ ↦ rfl,
     radialPotentialForm_id, blowupForm_def, map_add, map_smul, map_add, map_smul,
