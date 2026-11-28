@@ -327,6 +327,10 @@ theorem mem_closedNbhd_iff {ε : ℝ} {p : BlowupModel n} :
     p ∈ closedNbhd n ε ↔ ‖complexToRealEuclidean (Fin (n + 1)) p.blowdown‖ ≤ ε :=
   Iff.rfl
 
+theorem notMem_closedNbhd_iff {ε : ℝ} {p : BlowupModel n} :
+    p ∉ closedNbhd n ε ↔ ε < ‖complexToRealEuclidean (Fin (n + 1)) p.blowdown‖ :=
+  mem_closedNbhd_iff.not.trans not_le
+
 @[simp]
 theorem mem_openNbhd_iff {ε : ℝ} {p : BlowupModel n} :
     p ∈ openNbhd n ε ↔ ‖complexToRealEuclidean (Fin (n + 1)) p.blowdown‖ < ε :=
