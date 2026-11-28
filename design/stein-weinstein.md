@@ -693,18 +693,20 @@ containing `ι '' closedBall 0 1`:
     corner height `χ 1 δ`; and from its crossing on, the leaf `ψ 1` as
     a curve over `R`. That leaf is the output at `u = 1` of the
     smoothing of the family of issue 14d5, whose rectangle contains
-    `u = 1`, so it may differ from `χ 1` on `Icc (5 * δ / 4) γ`; it
-    agrees with `χ 1` from `γ` on, where both are the standard leaf
-    `√(64 * r ^ 2 + 1)`. So `Σ'` agrees with `Σ`, the hypersurface of
-    `χ 1` at the same `δ`, on `{p | γ ^ 2 ≤ t p}`, beyond the band of
-    the smoothing, and near the corner of `Σ` it passes inside it, at
-    radius below `δ`. No relabelling of the leaves makes `Σ'` agree
-    with `Σ` on more: the label of a leaf is its level on its standard
-    part, which `Ψ = Ψst` fixes there, and the smoothing needs its kept
-    side above `u = 1`, where the family is smooth in `u`. Issue 14d7
-    records the corner of `Σ` in `ERRATA.md`, with this route, in the
-    pull request that proves `exists_modelHandle_exterior` (#9005), the
-    first statement of the library that meets it.
+    `u = 1`. The smoothing keeps its input on a neighbourhood of the
+    top edge `r = γ` of the rectangle, which is compact, so `ψ 1 = χ 1`
+    on a strip `Icc (γ - κ) γ` with `κ > 0`, and above `γ`, where both
+    are the standard leaf `√(64 * r ^ 2 + 1)`; below that strip it may
+    differ from `χ 1`. So `Σ'` agrees with `Σ`, the hypersurface of
+    `χ 1` at the same `δ`, on `{p | γ ^ 2 ≤ t p}` and a little below,
+    and near the corner of `Σ` it passes inside it, at radius below
+    `δ`. The statement of issue 14d7 exports only the agreement on
+    `{p | γ ^ 2 ≤ t p}`. Relabelling the leaves cannot move the label
+    `1` to another leaf: the label of a leaf is its level on its
+    standard part, which `Ψ = Ψst` fixes there. Issue 14d7 records the
+    corner of `Σ` in `ERRATA.md`, with this route, in the pull request
+    for `exists_modelHandle_exterior` (issue #9005), the first statement
+    of the library that meets it.
 
 - `Surround/ShapeFamily.lean` (issue 14d5): the families of §4.6.
   `isConvexShapeAt_struweShape_two` (Lemma 4.23: for `0 < δ`, `4 ≤ d`,
@@ -1698,7 +1700,8 @@ containing `ι '' closedBall 0 1`:
     `Ψ = Ψst` on `{p | γ ^ 2 ≤ t p}` (its first case), and says that
     `Σ'` is the standard level `s = 64 * t + 1` there (its second case
     at `u = 1`, with `R ^ 2 = 64 * r ^ 2 + 1`); that is what `Σ'`
-    shares with `Σ`, see issue 14d4's paragraph on the corner. With
+    shares with `Σ` by this statement, see issue 14d4's paragraph on
+    the corner. With
     `u₂ < 1 + γ`, the second case also makes every leaf standard on
     `{p | (1 + γ) ^ 2 ≤ s p}` when the theorem is applied with `γ / 8`
     for `γ`, as `Ψ = Ψst` there in `exists_modelSurround` needs.
@@ -1706,8 +1709,8 @@ containing `ι '' closedBall 0 1`:
     `exists_modelHandle_exterior`.
 
     The statement does not name the top leaf `χ 1` of issue 14d5: the
-    leaf `1` here is not that leaf except where both are standard, so
-    `exists_modelHandle_exterior` takes `χ 1` from
+    clause on standard leaves says what its uses need of the leaf `1`
+    without it, so `exists_modelHandle_exterior` takes `χ 1` from
     `exists_convexShapeFamily_surround` at the same `δ` (both statements
     hold for all small `δ`). The conjuncts stay unbundled, and
     `√(R ^ 2 - u) / 8` gets no definition: no statement outside this
@@ -2010,9 +2013,11 @@ containing `ι '' closedBall 0 1`:
     - *`Σ'`.* The leaf `1` is the cylinder `c 1` up to `R_p 1`, then
       the bend `c 1 + P_1`, then `ψ̂ 1` from its crossing on. Up to
       `R_a 1 > χ₁ δ + δ` its radius is below `δ - w`, so it passes
-      inside the corner of `Σ`; it agrees with `Σ` only where `ψ 1` is
-      `χ₁`, from `γ` on, since the smoothing need not keep the leaf `1`.
-      Moving the label `1` into the strip kept near `u₄` would not help:
+      inside the corner of `Σ`. It agrees with `Σ` where `ψ 1 = χ₁`:
+      on the strip `Icc (γ - κ) γ` that the smoothing keeps near its top
+      edge, taking `γ - κ > 3 * δ` so that the crossing has ended, and
+      from `γ` on. Below that strip the smoothing need not keep the
+      leaf `1`. Moving the label `1` to another leaf is not possible:
       the standard part of a leaf fixes its label, as `Ψ = Ψst` there.
     - *The clause on standard leaves.* Before its crossing every leaf
       has `ψ̂ u < γ` (the bounds `3 * δ`, `C_L / 8 + r₀ + δ` and
@@ -2024,7 +2029,8 @@ containing `ι '' closedBall 0 1`:
     This answers the notes of the reviews of #6682 and #5592: the leaf
     `1` is the smoothed leaf `ψ 1` beyond its crossing, and
     `exists_modelHandle_exterior` refers to the leaf `1` of this
-    theorem; `Σ'` agrees with `Σ` only beyond the smoothing band; the
+    theorem; `Σ'` agrees with `Σ` on `{p | γ ^ 2 ≤ t p}` and on a strip
+    below it, and the statement exports the first; the
     shape whose leaf `1` is joined is the family's `χ 1`, not that of
     `exists_convexShape_surround`; and the old construction by a box in
     `R` is gone, its question being answered by the clause on standard
