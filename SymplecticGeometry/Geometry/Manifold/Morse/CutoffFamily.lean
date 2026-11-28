@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+import TauCeti.Topology.OpenPartialHomeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.LogCutoff
@@ -152,8 +153,7 @@ theorem IsGradientLike.exists_family_eventuallyEq_one_sub_smul_add_smul [T2Space
             (mul_nonneg (hβI z).1 (abs_nonneg _)) zero_le_one
       _ ≤ A * ‖z‖ * ‖fderiv ℝ (f ∘ e.symm) z‖ := by
           simpa [hH_def] using h₃ z hz
-  have hKc : IsClosed K :=
-    (hβK.isCompact.image_of_continuousOn (e.continuousOn_symm.mono hβt)).isClosed
+  have hKc : IsClosed K := e.isClosed_image_symm_of_isCompact hβK.isCompact hβt
   refine ⟨fun t x ↦ f x + t * W x, ?_, ?_, fun t x hx ↦ ?_, fun t ↦ ?_, fun t ↦ ?_,
     fun t z hz ↦ hchart t z hz⟩
   · exact (hf.comp contMDiff_snd).add <|
