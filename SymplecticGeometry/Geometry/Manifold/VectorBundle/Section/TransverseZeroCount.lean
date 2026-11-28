@@ -23,8 +23,8 @@ section `s` that is differentiable at `z` with invertible linearization `T_z M �
 (`TauCeti.sectionLinearization`, taken with respect to `I`), the local index of `s`
 (`TauCeti.VectorBundleOrientation.sectionIndex`, for the homological orientation of `oM`) is `1`
 if the linearization carries the orientation of `T_z M` to that of `V_z`, and `-1` otherwise. On
-a compact `M`, the Euler class of `V` evaluated on the fundamental class is therefore the signed
-count of the zeros of a section with finitely many zeros, all transverse.
+a compact `M`, the zeros of a section that are all transverse are finitely many, and the Euler
+class of `V` evaluated on the fundamental class is their signed count.
 
 Tau Ceti proves these statements for manifolds charted on `𝓘(ℝ, X)`, `X` a real inner product
 space; here the model is any boundaryless `I` on a finite-dimensional normed space.
@@ -179,22 +179,27 @@ open Classical in
 /-- **The Euler number is the signed count of transverse zeros.** Let `M` be a compact `C¹`
 manifold of dimension `n + 1` with a boundaryless model `I` and an orientation `oM`, and let
 `o` orient a real vector bundle `V` over `M`, of rank `n + 1`. For a continuous section
-`s` with finitely many zeros, differentiable at each of them with surjective linearization, the
-Euler class of `V` evaluated on the fundamental class of the homological orientation of `oM` is
-the number of zeros at which the linearization `T_z M → V_z` preserves the orientations minus the
-number at which it reverses them. -/
+`s`, differentiable at each of its zeros with surjective linearization, the zeros are finitely
+many (`TauCeti.finite_setOf_eq_zero_of_surjective_sectionLinearization`), and the Euler class of
+`V` evaluated on the fundamental class of the homological orientation of `oM` is the number of
+zeros at which the linearization `T_z M → V_z` preserves the orientations minus the number at
+which it reverses them. -/
 theorem evalFundamentalClass_eulerClass_eq_sum_sign_of_boundaryless [CompactSpace M]
     (hsd : ∀ z, s z = 0 →
       MDifferentiableAt I (I.prod 𝓘(ℝ, F)) (fun x ↦ TotalSpace.mk' F x (s x)) z)
-    (hreg : ∀ z, s z = 0 → Function.Surjective (sectionLinearization (F := F) I id s z))
-    (hZ : {x | s x = 0}.Finite) :
+    (hreg : ∀ z, s z = 0 → Function.Surjective (sectionLinearization (F := F) I id s z)) :
     ((oM.toHomologicalOrientation hE).evalFundamentalClass hE (ModuleCat.of ℤ (ULift.{0} ℤ))
         (ContinuousMap.id M) (o.eulerClass hF)).down =
-      ∑ z ∈ hZ.toFinset, if ∃ D : TangentSpace I z ≃L[ℝ] V z,
+      ∑ᶠ z ∈ {x | s x = 0}, if ∃ D : TangentSpace I z ≃L[ℝ] V z,
           (D : TangentSpace I z →L[ℝ] V z) = sectionLinearization (F := F) I id s z ∧
             (oM.orientationAt z).map _ D.toLinearEquiv = o z
         then 1 else -1 := by
-  rw [evalFundamentalClass_eulerClass_eq_sum_sectionIndex o hF _ hs hE hZ]
+  have := FiniteDimensional.of_finrank_eq_succ hF
+  have hZ : {x | s x = 0}.Finite :=
+    finite_setOf_eq_zero_of_surjective_sectionLinearization (hE.trans hF.symm) hs
+      (fun z hz ↦ ((mdifferentiableAt_totalSpace I _).1 (hsd z hz)).2) hreg
+  rw [finsum_mem_eq_finite_toFinset_sum _ hZ,
+    evalFundamentalClass_eulerClass_eq_sum_sectionIndex o hF _ hs hE hZ]
   refine Finset.sum_congr rfl fun z hz ↦ ?_
   have hz0 : s z = 0 := hZ.mem_toFinset.1 hz
   exact sectionIndex_toHomologicalOrientation_eq_ite_of_boundaryless hE o hF oM hs hz0 (hsd z hz0)

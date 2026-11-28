@@ -172,8 +172,9 @@ theorem Tames.evalFundamentalClass_complexEulerClass_eq_ncard [T2Space M] (hJ : 
   have hZ := hJ.finite_setOf_eq_zero hE hG hs hdom
   rw [complexEulerClass_def,
     VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_sign_of_boundaryless hE _ _ _
-      hs.continuous (fun z _ ↦ (hs z).mdifferentiableAt one_ne_zero) ?_ hZ,
-    Set.ncard_eq_toFinset_card _ hZ, Finset.card_eq_sum_ones, Nat.cast_sum, Nat.cast_one]
+      hs.continuous (fun z _ ↦ (hs z).mdifferentiableAt one_ne_zero) ?_,
+    finsum_mem_eq_finite_toFinset_sum _ hZ, Set.ncard_eq_toFinset_card _ hZ,
+    Finset.card_eq_sum_ones, Nat.cast_sum, Nat.cast_one]
   · refine Finset.sum_congr rfl fun z hz ↦ ite_eq_left ?_
     obtain ⟨g, hg, hgn⟩ := hdom z (hZ.mem_toFinset.1 hz)
     exact hJ.exists_orientation_map_eq_complex hE hG hg hgn
