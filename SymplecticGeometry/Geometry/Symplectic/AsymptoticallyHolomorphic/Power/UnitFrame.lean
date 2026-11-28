@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
+import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.ScalarOneForm
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Flat
 
@@ -30,8 +31,9 @@ On a smooth section `u` of norm one, `D_k u = i β ⊗ u` for a smooth real one-
 (`SymplecticGeometry.exists_powerConnection_eq_smul_of_norm_eq_one`), when `α` is a connection
 form. The one-form is `β = ⟪i u, D_k u⟫` for the real inner product, that is
 `Im ⟪u, D_k u⟫_ℂ`. At each point, `D_k u v` is orthogonal to `u`, since `D_k` is metric
-(`isMetricCompatible_powerConnection`) and `⟪u, u⟫ = 1` is constant; in a complex line this makes
-it the multiple `(i β(v)) • u` (`SymplecticGeometry.powerConnection_eq_I_mul_real_inner_smul`).
+(`isMetricCompatible_powerConnection`) and `⟪u, u⟫ = 1` near the point; in a complex line
+this makes it the multiple `(i β(v)) • u`
+(`SymplecticGeometry.powerConnection_eq_I_mul_real_inner_smul`).
 For smoothness, write `u = [σ, f]` in a local section `σ` of `P`. The local formula
 `powerConnection_apply_frame` gives `β = ⟪i f, df⟫ + k σ^* α` there
 (`SymplecticGeometry.real_inner_I_smul_powerConnection_eq_frame`); with `σ` the preferred local
@@ -54,8 +56,8 @@ point. Hence a smooth section of `PowerBundle P k` with no zero makes `k F_α` e
 
 * `SymplecticGeometry.contMDiff_inv_norm_smul_and_norm_eq_one`: a smooth section `s` with no
   zero gives the smooth section `‖s‖⁻¹ • s` of norm one.
-* `SymplecticGeometry.powerConnection_eq_I_mul_real_inner_smul`: on a section `u` of norm one,
-  `D_k u y v = (i ⟪i u y, D_k u y v⟫) • u y`.
+* `SymplecticGeometry.powerConnection_eq_I_mul_real_inner_smul`: on a section `u` of norm one
+  near `y`, `D_k u y v = (i ⟪i u y, D_k u y v⟫) • u y`.
 * `SymplecticGeometry.real_inner_I_smul_powerConnection_eq_frame`: the form `⟪i s, D_k s⟫` in a
   local frame of `P`.
 * `SymplecticGeometry.isSmoothForm_real_inner_I_smul_powerConnection`: for a connection form `α`
@@ -109,25 +111,22 @@ theorem contMDiff_inv_norm_smul_and_norm_eq_one {s : Π y, PowerBundle P k y}
 
 variable [∀ b, Nonempty (P b)]
 
-/-- On a section `u` of `PowerBundle P k` of norm one that is differentiable at `y`, the
-connection `D_k` acts at `y` by an imaginary multiple of `u y`:
+/-- On a section `u` of `PowerBundle P k` that is differentiable at `y` and has norm one near
+`y`, the connection `D_k` acts at `y` by an imaginary multiple of `u y`:
 `D_k u y v = (i ⟪i u y, D_k u y v⟫) • u y`, for the real inner product. -/
 theorem powerConnection_eq_I_mul_real_inner_smul {u : Π y, PowerBundle P k y} {y : B}
     (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) y)
-    (hnorm : ∀ y, ‖u y‖ = 1) (v : TangentSpace IB y) :
+    (hnorm : ∀ᶠ z in 𝓝 y, ‖u z‖ = 1) (v : TangentSpace IB y) :
     powerConnection α k u y v =
       (Complex.I * (⟪Complex.I • u y, powerConnection α k u y v⟫_ℝ : ℂ)) • u y := by
   refine eq_I_mul_real_inner_smul_of_real_inner_eq_zero (PowerBundle.finrank_eq_one P k y)
-    (hnorm y) ?_
-  -- `D_k` is metric and `⟪u, u⟫ = 1` is constant, so `D_k u y v` is orthogonal to `u y`.
-  have hmc := (isMetricCompatible_powerConnection α k).mvfderiv_inner_eq (fun _ ↦ v) hu hu
-  have hone : (fun y ↦ ⟪u y, u y⟫_ℝ) = fun _ ↦ (1 : ℝ) := by
-    funext y
-    rw [real_inner_self_eq_norm_sq, hnorm, one_pow]
-  simp only [hone, mvfderiv_const, zero_apply, real_inner_comm (u y)] at hmc
-  rw [real_inner_comm]
-  linarith
+    hnorm.self_of_nhds ?_
+  -- `D_k` is metric and `⟪u, u⟫ = 1` near `y`, so `D_k u y v` is orthogonal to `u y`.
+  refine (isMetricCompatible_powerConnection α k
+    ).inner_apply_self_eq_zero_of_eventuallyEq_const (c := 1) hu ?_ v
+  filter_upwards [hnorm] with z hz
+  rw [real_inner_self_eq_norm_sq, hz, one_pow]
 
 /-- Let `σ` be a smooth section of `P` over an open set `U`, and `s = [σ, f]` on `U`, with `f`
 differentiable at `x ∈ U` and `‖f x‖ = 1`. For a connection form `α`, the real one-form
@@ -228,7 +227,8 @@ theorem exists_powerConnection_eq_smul_of_norm_eq_one (hα : IsCircleConnectionF
       powerConnection α k u y v = (Complex.I * (β.val y ![v] : ℝ)) • u y := by
   refine ⟨⟨_, (isSmoothForm_real_inner_I_smul_powerConnection α k hα hu hnorm
     ).mem_smoothBundleForms⟩, fun y v ↦ ?_⟩
-  rw [powerConnection_eq_I_mul_real_inner_smul α k ((hu y).mdifferentiableAt (by simp)) hnorm v,
+  rw [powerConnection_eq_I_mul_real_inner_smul α k ((hu y).mdifferentiableAt (by simp))
+      (.of_forall hnorm) v,
     ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero,
     ContinuousLinearMap.comp_apply, innerSL_apply_apply]
 

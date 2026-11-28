@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Sphere.Generator
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 import SymplecticGeometry.AlgebraicTopology.Cohomology.EvenIntegralCohomology
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Sphere
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.ProjectiveSpace
@@ -72,9 +73,8 @@ theorem singularCohomologyMap_sphereGenerator_eq_hyperplaneClass_or_eq_neg_hyper
   obtain ⟨b, hb⟩ := TopCat.exists_eq_zsmul_sphereGenerator (d := 1)
     (TopCat.singularCohomologyMap φ.inv 2 (hyperplaneClass (Fin 2 → ℂ)))
   have hba : (b * a) • hyperplaneClass (Fin 2 → ℂ) = (1 : ℤ) • hyperplaneClass (Fin 2 → ℂ) := by
-    rw [one_smul, mul_smul, ← ha, ← map_zsmul, ← hb, ← ConcreteCategory.comp_apply,
-      ← TopCat.singularCohomologyMap_comp, φ.hom_inv_id, TopCat.singularCohomologyMap_id,
-      ConcreteCategory.id_apply]
+    rw [one_smul, mul_smul, ← ha, ← map_zsmul, ← hb, ← TopCat.singularCohomologyMap_comp_apply,
+      φ.hom_inv_id, TopCat.singularCohomologyMap_id, ConcreteCategory.id_apply]
   rcases Int.eq_one_or_neg_one_of_mul_eq_one'
     ((bijective_zsmul_hyperplaneClass hV one_pos).1 hba) with ⟨-, rfl⟩ | ⟨-, rfl⟩
   · exact .inl (ha.trans (one_smul _ _))
@@ -110,7 +110,7 @@ private theorem exists_singularCohomologyMap_homeomorphTopCatSphere_symm
   have hj : j ≠ 0 := by rintro rfl; exact hb (zero_smul _ _)
   have hback : TopCat.singularCohomologyMap φ.inv 2 (TopCat.singularCohomologyMap φ.hom 2 θ) =
       θ := by
-    rw [← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp, φ.inv_hom_id,
+    rw [← TopCat.singularCohomologyMap_comp_apply, φ.inv_hom_id,
       TopCat.singularCohomologyMap_id, ConcreteCategory.id_apply]
   rcases singularCohomologyMap_sphereGenerator_eq_hyperplaneClass_or_eq_neg_hyperplaneClass
     homeomorphTopCatSphere with h | h
@@ -169,7 +169,7 @@ theorem not_isOfFinAddOrder_prod_singularCohomologyMap (m : ℕ)
             (TopCat.singularCohomologyMap g (2 * 1) (b 0))) *
         TopCat.evenIntegralCohomologyMap (snd _ Y) x' := by
       simp only [x, x', map_prod, map_mul, TopCat.evenIntegralCohomologyMap_of, Fin.prod_univ_succ]
-      simp only [← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp, hΨ₀, hΨ]
+      simp only [← TopCat.singularCohomologyMap_comp_apply, hΨ₀, hΨ]
     have hgk' : TopCat.singularCohomologyMap g (2 * 1) (b 0) =
         k • TopCat.integralSphereGenerator 1 := hgk
     have hx' := congrArg (· (1 + m)) hx

@@ -17,6 +17,7 @@ import TauCeti.Data.Set.Image
 import SymplecticGeometry.Topology.Compactification.OnePoint.Sphere
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Degree
 import SymplecticGeometry.AlgebraicTopology.Cohomology.ProjectiveLinePow
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
 
 /-!
@@ -596,7 +597,7 @@ theorem exists_singularCohomologyMap_projectiveLinePowCollapse_eq_smul_prod_cher
       rfl
     rw [map_zsmul, map_zsmul, TopCat.integralCohomologyEquiv_integralSphereGenerator, map_zsmul,
       singularCohomologyTopCatSphereEquiv_singularCohomologyTopCatSphereGenerator, smul_eq_mul,
-      mul_one, hκ, TopCat.singularCohomologyMap_comp, ConcreteCategory.comp_apply, hθ,
+      mul_one, hκ, TopCat.singularCohomologyMap_comp_apply, hθ,
       Fin.prod_univ_one, DirectSum.of_eq_same, map_zsmul, smul_smul, mul_comm k σ]
   | succ m ih =>
     obtain ⟨ε', hε', hκ⟩ := ih
@@ -640,21 +641,19 @@ theorem exists_singularCohomologyMap_projectiveLinePowCollapse_eq_smul_prod_cher
           (TopCat.singularCohomologyMap (TopCat.ofHom (ContinuousMap.eval i.succ)) (2 * 1) c) := by
       rw [map_prod]
       refine Finset.prod_congr rfl fun i _ ↦ ?_
-      rw [TopCat.evenIntegralCohomologyMap_of, ← ConcreteCategory.comp_apply,
-        ← TopCat.singularCohomologyMap_comp]
+      rw [TopCat.evenIntegralCohomologyMap_of, ← TopCat.singularCohomologyMap_comp_apply]
       rfl
     have hsplit := congrArg (TopCat.singularCohomologyMap Ψ _) (hC u)
-    rw [← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp] at hsplit
+    rw [← TopCat.singularCohomologyMap_comp_apply] at hsplit
     refine ((congrArg (TopCat.singularCohomologyMap · _ u) ?_).trans hsplit).trans ?_
     · ext x
       exact projectiveLinePowCollapse_succ_apply m x
     rw [map_zsmul,
-      ← TopCat.integralCup_naturality, ← ConcreteCategory.comp_apply,
-      ← TopCat.singularCohomologyMap_comp, ← ConcreteCategory.comp_apply,
-      ← TopCat.singularCohomologyMap_comp, hΨ₀, hΨ₁, TopCat.singularCohomologyMap_comp,
-      ConcreteCategory.comp_apply, hθ, TopCat.singularCohomologyMap_comp,
-      ConcreteCategory.comp_apply, hθ', map_zsmul, TopCat.integralCup_zsmul_left, map_zsmul,
-      map_zsmul, Fin.prod_univ_succ (n := m + 1),
+      ← TopCat.integralCup_naturality, ← TopCat.singularCohomologyMap_comp_apply,
+      ← TopCat.singularCohomologyMap_comp_apply, hΨ₀, hΨ₁,
+      TopCat.singularCohomologyMap_comp_apply, hθ, TopCat.singularCohomologyMap_comp_apply, hθ',
+      map_zsmul, TopCat.integralCup_zsmul_left, map_zsmul, map_zsmul,
+      Fin.prod_univ_succ (n := m + 1),
       ← hprod, TopCat.evenIntegralCohomologyOf_mul_apply_of_add_eq _ (i := 1) (j := m + 1)
         (k := m + 1 + 1) (by omega),
       TopCat.evenIntegralCohomologyMap_apply, smul_smul, smul_smul, mul_right_comm _ _ σ,
@@ -701,7 +700,7 @@ theorem exists_singularCohomologyMap_projectiveLinePowCollapse_eq_evalFundamenta
       finrank_euclideanSpace_fin (sphereHomeomorphTopCatSphere.{0} hE)
   refine ⟨ε * s, ?_, fun u ↦ ?_⟩
   · rcases hε with rfl | rfl <;> rcases hs with rfl | rfl <;> norm_num
-  rw [TopCat.ofHom_comp, TopCat.singularCohomologyMap_comp, ConcreteCategory.comp_apply, hκ, he,
+  rw [TopCat.ofHom_comp, TopCat.singularCohomologyMap_comp_apply, hκ, he,
     ← HomologicalOrientation.evalFundamentalClass_comp, Homeomorph.symm_comp_toContinuousMap,
     mul_assoc]
 

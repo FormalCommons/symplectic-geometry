@@ -8,9 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import SymplecticGeometry.Analysis.Normed.Operator.BoundedSMul
-import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
-import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric.Basic
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
 
 /-!
 # Quasiholomorphic sections
@@ -47,8 +46,14 @@ Giroux takes `κ ∈ [0, 1)`. The predicate is defined for every real `κ`; the 
   is differentiable and nonzero, with `ρ = ‖s‖` and `u = ‖s‖⁻¹ • s`,
   `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x` for the real covector `β_x v = ⟪i u x, D_k u x v⟫`.
   Near `x` the section `u` has norm one, so `D_k u x v` is orthogonal to `u x` and is
-  `(i β_x v) • u x` (`eq_I_mul_real_inner_smul_of_real_inner_eq_zero`); the Leibniz rule for
+  `(i β_x v) • u x` (`powerConnection_eq_I_mul_real_inner_smul`); the Leibniz rule for
   `s = ρ • u`, which holds at every point, gives the rest.
+* `SymplecticGeometry.IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add`: at such a
+  point of a `κ`-quasiholomorphic section, if `J x` preserves the norm of the metric,
+  `‖dρ_x - ρ(x) β_x ∘ J x‖ ≤ κ ‖dρ_x + ρ(x) β_x ∘ J x‖`. By the local form, `D_k s x` is the
+  rank-one form `(dρ_x + i ρ(x) β_x) ⊗ u x`, and the norms of its two parts are half the norms of
+  these two covectors (`TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_smulRight`,
+  `TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_smulRight`).
 
 ## References
 
@@ -168,14 +173,11 @@ theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x :
     by_cases h : s y = 0
     · simp [u, h]
     · simp [ρ, u, smul_inv_smul₀ (norm_ne_zero_iff.2 h)]
-  -- `u` has norm one near `x`, so `D_k u x v` is orthogonal to `u x`, as `D_k` is metric.
-  have hone : (fun y ↦ ⟪u y, u y⟫_ℝ) =ᶠ[𝓝 x] fun _ ↦ (1 : ℝ) := by
-    filter_upwards [hρ.continuousAt.eventually_ne hρx] with y hy
-    rw [real_inner_self_eq_norm_sq, hun y (norm_ne_zero_iff.1 hy), one_pow]
-  have horth := (isMetricCompatible_powerConnection α k
-    ).inner_apply_self_eq_zero_of_eventuallyEq_const hu hone v
-  have hDu := eq_I_mul_real_inner_smul_of_real_inner_eq_zero (PowerBundle.finrank_eq_one P k x)
-    (hun x hx) horth
+  -- `u` has norm one near `x`, so `D_k u x v` is an imaginary multiple of `u x`.
+  have hDu := powerConnection_eq_I_mul_real_inner_smul α k hu
+    (by
+      filter_upwards [hρ.continuousAt.eventually_ne hρx] with y hy
+      exact hun y (norm_ne_zero_iff.1 hy)) v
   set β := ⟪Complex.I • u x, powerConnection α k u x v⟫_ℝ
   -- The Leibniz rule for `s = ρ • u`.
   conv_lhs => rw [hsu]
@@ -184,6 +186,45 @@ theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x :
   congr 1
   simp only [Complex.ofReal_mul, mul_smul, Complex.coe_smul]
   exact smul_comm (ρ x) Complex.I (β • u x)
+
+/-- **The inequality of Giroux's Lemma 12 at a point where `s ≠ 0`.** Let `s` be a
+`κ`-quasiholomorphic section of `PowerBundle P k`, differentiable at `x` with `s x ≠ 0`, and
+suppose that `J x` preserves the norm of the Riemannian metric at `x`. Write `ρ = ‖s‖`,
+`u = ‖s‖⁻¹ • s`, and `β_x v = ⟪i u x, D_k u x v⟫` as in
+`SymplecticGeometry.powerConnection_eq_smul_inv_norm_smul`. Then the real covectors
+`a = dρ_x + ρ(x) β_x ∘ J x` and `b = dρ_x - ρ(x) β_x ∘ J x` at `x` satisfy `‖b‖ ≤ κ ‖a‖`: up to
+the same factor `1 / 2`, they are the norms of the `(1,0)`- and `(0,1)`-parts of `D_k s x`. -/
+theorem IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add
+    (hs : IsQuasiholomorphic J α k κ s) {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hx : s x ≠ 0) :
+    ‖mvfderiv I (fun y ↦ ‖s y‖) x - ‖s x‖ • ((innerSL ℝ (Complex.I • (‖s x‖⁻¹ • s x)) ∘L
+        powerConnection α k (fun y ↦ ‖s y‖⁻¹ • s y) x) ∘L J.toEndomorphism x)‖ ≤
+      κ * ‖mvfderiv I (fun y ↦ ‖s y‖) x + ‖s x‖ • ((innerSL ℝ (Complex.I • (‖s x‖⁻¹ • s x)) ∘L
+        powerConnection α k (fun y ↦ ‖s y‖⁻¹ • s y) x) ∘L J.toEndomorphism x)‖ := by
+  set dρ := mvfderiv I (fun y ↦ ‖s y‖) x
+  set β := innerSL ℝ (Complex.I • (‖s x‖⁻¹ • s x)) ∘L
+    powerConnection α k (fun y ↦ ‖s y‖⁻¹ • s y) x
+  -- The complex one-form `dρ_x + i ρ(x) β_x`, so that `D_k s x = η ⊗ u x` by the local form.
+  set η : TangentSpace I x →L[ℝ] ℂ :=
+    Complex.ofRealCLM ∘L dρ + Complex.I • (Complex.ofRealCLM ∘L (‖s x‖ • β))
+  have hD : powerConnection α k s x = η.smulRight (‖s x‖⁻¹ • s x) := by
+    ext v
+    rw [powerConnection_eq_smul_inv_norm_smul hd hx v]
+    simp only [Complex.ofReal_mul, ContinuousLinearMap.comp_smulₛₗ, RingHom.id_apply,
+      ContinuousLinearMap.smulRight_apply, add_apply, ContinuousLinearMap.comp_apply, smul_apply,
+      coe_innerSL_apply, Complex.ofRealCLM_apply, Complex.real_smul, smul_eq_mul, η, dρ, β]
+  have ha : Complex.reCLM ∘L η + Complex.imCLM ∘L η ∘L J.toEndomorphism x =
+      dρ + ‖s x‖ • (β ∘L J.toEndomorphism x) := by
+    ext v; simp [η]
+  have hb : Complex.reCLM ∘L η - Complex.imCLM ∘L η ∘L J.toEndomorphism x =
+      dρ - ‖s x‖ • (β ∘L J.toEndomorphism x) := by
+    ext v; simp [η]
+  have hu : ‖‖s x‖⁻¹ • s x‖ = 1 := norm_smul_inv_norm hx
+  have h := hs x
+  rw [hD, J.norm_zeroOnePart_smulRight hJ, J.norm_oneZeroPart_smulRight hJ, ha, hb, hu] at h
+  linarith
 
 end SymplecticGeometry
 

@@ -196,7 +196,7 @@ theorem contDiffOn_blowupProfile {n : ℕ∞} :
     ContDiffOn ℝ n (fun p : ℝ × ℝ × ℝ ↦ blowupProfile p.1 p.2.1 p.2.2)
       ({l | 0 < l} ×ˢ {ε | 0 < ε} ×ˢ univ) := by
   have hρ : ContDiff ℝ n fun t : ℝ ↦ smoothedMax 1 t 0 :=
-    (contDiff_smoothedMax 1).comp (contDiff_id.prodMk contDiff_const)
+    contDiff_id.smoothedMax contDiff_const 1
   rintro p ⟨hl, hε, -⟩
   simp only [mem_ofPred_eq] at hl hε
   have hw : p.1 * p.2.1 / 2 ≠ 0 := by positivity
