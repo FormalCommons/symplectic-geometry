@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.Coefficients.RestrictScalars
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
+import SymplecticGeometry.Algebra.Homology.Additive
 
 /-!
 # The fundamental class over `ℤ`
@@ -75,15 +76,14 @@ theorem restrictScalarsHomologyMap_int_apply (X : TopCat.{0}) (n : ℕ)
   have h1 := congr(($(X.homologyπ_restrictScalarsHomologyMap (Int.castRingHom ℤ)
     (ModuleCat.uliftUnitToRestrictScalars _) n)).hom z)
   have h2 := congr(($(homologyπ_naturality ψ n)).hom z)
-  have h3 := congr(($((K.sc n).mapCyclesIso_hom_iCycles
-    (ModuleCat.restrictScalars (Int.castRingHom ℤ)))).hom (cyclesMap φ n z))
-  have h4 := congr(($(cyclesMap_i φ n)).hom z)
+  have h3 := cyclesMap_comp_mapCyclesIso_hom_comp_map_iCycles_apply
+    (ModuleCat.restrictScalars (Int.castRingHom ℤ)) φ n z
   have h5 := congr(($(cyclesMap_i ψ n)).hom z)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h1 h2 h3 h4 h5
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h1 h2 h5
   have hw : ((K.sc n).mapCyclesIso (ModuleCat.restrictScalars (Int.castRingHom ℤ))).hom
       (cyclesMap φ n z) = cyclesMap ψ n z :=
     (ModuleCat.mono_iff_injective (K.iCycles n)).1 inferInstance
-      (h3.trans (h4.trans (congr(($hφ).hom _).trans h5.symm)))
+      (h3.trans (congr(($hφ).hom _).trans h5.symm))
   exact h1.trans ((congrArg (K.homologyπ n).hom hw).trans h2.symm)
 
 end TopCat
