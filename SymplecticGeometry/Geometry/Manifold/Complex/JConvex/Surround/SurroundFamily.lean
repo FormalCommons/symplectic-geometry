@@ -267,8 +267,7 @@ theorem continuousOn_surroundFamily {ℓₜ : ℝ} (hL : 0 ≤ L) (hδ : 0 < δ)
     have hmem : ℓ ∈ Icc ℓ₀ ℓₜ := ⟨by linarith, hℓ⟩
     obtain ⟨c, hc⟩ := hFS ℓ hmem
     exact continuousOn_Ici_of_eqOn_struweShape hδ (K := 4) (by norm_num) (hFc ℓ hmem)
-      (by linarith : δ < 9 * δ / 2) fun r hr ↦ by
-        rw [hc r ⟨hr.1, hr.2.le⟩, ← struweShape_add, add_zero]
+      (by linarith : δ < 9 * δ / 2) ((eqOn_struweShape_of_eq_add hc).mono Ico_subset_Icc_self)
 
 /-- **The leaves of the glued family meet the cylinder vertically.** Let `0 ≤ L`, `0 < δ`,
 `15 δ / 2 < ℓ₀`, `0 ≤ M` and `2 ℓ₀ ≤ ℓₜ`, and let every `F ℓ`, `ℓ ∈ [ℓ₀, ℓₜ]`, be a constant
@@ -292,8 +291,7 @@ theorem tendsto_deriv_surroundFamily {ℓₜ : ℝ} (hL : 0 ≤ L) (hδ : 0 < δ
     rw [surroundFamily_of_lt hδ.le h7 h2]
     obtain ⟨c, hc⟩ := hFS ℓ ⟨by linarith, hℓ⟩
     exact tendsto_deriv_of_eqOn_struweShape hδ (K := 4) (by norm_num)
-      (by linarith : δ < 9 * δ / 2)
-      fun r hr ↦ by rw [hc r ⟨hr.1.le, hr.2.le⟩, ← struweShape_add, add_zero]
+      (by linarith : δ < 9 * δ / 2) ((eqOn_struweShape_of_eq_add hc).mono Ioo_subset_Icc_self)
 
 /-- **The leaves of the glued family are increasing.** Under the hypotheses of
 `SymplecticGeometry.isConvexShapeAt_surroundFamily`, each leaf `ℓ ∈ [-8 δ, ℓₜ]` of the glued
@@ -506,9 +504,8 @@ theorem one_div_sqrt_log_le_deriv_surroundFamily {ℓₜ r : ℝ} (hL : IsCutoff
   · -- Near the cylinder `F ℓ` is a Struwe shape.
     rw [surroundFamily_of_lt hδ.le h7 h2]
     obtain ⟨c, hc⟩ := hFS ℓ ⟨by linarith, hℓ₂⟩
-    refine (deriv_of_eqOn_struweShape hδ (K := 4) (c := c) (u := 9 * δ / 2) (by norm_num)
-      (fun x hx ↦ ?_) ⟨hr₁, by linarith⟩).ge
-    rw [hc x ⟨hx.1.le, hx.2.le⟩, ← struweShape_add, add_zero]
+    exact (deriv_of_eqOn_struweShape hδ (K := 4) (u := 9 * δ / 2) (by norm_num)
+      ((eqOn_struweShape_of_eq_add hc).mono Ioo_subset_Icc_self) ⟨hr₁, by linarith⟩).ge
 
 /-- **The slope of the low leaves of the glued family.** Let `L` be a cutoff scale, `δ > 0` and
 `M ≥ 0`. Then for `ℓ ∈ [-8 δ, ℓ₀]` the slope of the leaf `ℓ` of the glued family is at least
