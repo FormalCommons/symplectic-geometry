@@ -32,7 +32,9 @@ in a normed space. These three statements are Tau Ceti's
 where the pullback within the model range is the pullback, together with
 `TauCeti.sectionLinearization_eq_vectorFieldChartDerivative`. At any point of the chart's
 source, Tau Ceti's `VectorField.mpullback_extChartAt_symm_apply_eq_mfderiv` gives the value of
-the coordinate field through the derivative of `e`.
+the coordinate field through the derivative of `e`;
+`VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv` is its form at a point of the chart's
+target, with `mvfderiv`.
 
 Away from the centre, and over any model with corners,
 `HasMFDerivWithinAt.hasDerivWithinAt_extChartAt_comp_mpullbackWithin` says that a curve moving
@@ -63,6 +65,20 @@ theorem VectorField.mpullback_extChartAt_symm_self (V : (x : M) → TangentSpace
   simpa [I.range_eq_univ, mpullbackWithin_univ] using mpullbackWithin_extChartAt_symm_self V x
 
 variable [IsManifold I 1 M]
+
+/-- On a boundaryless model, at a point `u` of the target of the extended chart `e` at `x`, the
+coordinate field of `V` in `e` is the image of `V (e.symm u)` under the differential of `e` at
+`e.symm u`, written with `mvfderiv`. -/
+theorem VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv (V : (x : M) → TangentSpace I x)
+    {u : E} (hu : u ∈ (extChartAt I x).target) :
+    mpullback 𝓘(𝕜, E) I (extChartAt I x).symm V u =
+      mvfderiv I (extChartAt I x) ((extChartAt I x).symm u) (V ((extChartAt I x).symm u)) := by
+  have h := mpullback_extChartAt_symm_apply_eq_mfderiv V ((extChartAt I x).map_target hu)
+    (by simp [I.range_eq_univ])
+  rw [(extChartAt I x).right_inv hu] at h
+  rw [mvfderiv_apply_eq_mfderiv_apply]
+  -- The two sides are stated in `E` and in the tangent space at `u`, which is `E`.
+  exact h
 
 /-- On a boundaryless model, if the vector field `V` is `C^n` at `x` as a section of the tangent
 bundle, its coordinate field in the extended chart at `x` is `C^n` at the chart image of `x`. -/
