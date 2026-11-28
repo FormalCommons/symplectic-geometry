@@ -50,8 +50,9 @@ rank to be even (for finite rank, a nondegenerate form forces it), and rank zero
 * `ContMDiffTwoForm.bilinFormAt`: the bilinear form `(v, w) ↦ ω x ![v, w]` on the fibre `V x`.
 * `ContMDiffTwoForm.flat` and `ContMDiffTwoForm.contMDiff_flat`: the flat map `v ↦ ω(v, ·)` at
   each point, a `C^n` section of the bundle of continuous bilinear forms on `V`; and
-  `ContMDiffTwoForm.contMDiffOn_bilinFormAt` and `ContMDiffTwoForm.contMDiff_bilinFormAt`:
-  pairing `C^n` sections with `ω` gives a `C^n` function.
+  `ContMDiffTwoForm.contMDiffAt_bilinFormAt`, `ContMDiffTwoForm.contMDiffOn_bilinFormAt` and
+  `ContMDiffTwoForm.contMDiff_bilinFormAt`: pairing `C^n` sections with `ω` gives a `C^n`
+  function.
 * `ContMDiffTwoForm.IsNondegenerate`, with `isNondegenerate_iff_separatingLeft` and
   `IsNondegenerate.symplecticFormAt`, the Tau Ceti symplectic form on each fibre.
 * `isOpen_setOfPred_nondegenerate`: for finite rank, the fibrewise nondegenerate alternating maps
@@ -95,8 +96,11 @@ rank to be even (for finite rank, a nondegenerate form forces it), and rank zero
   `Bundle.contMDiffOn_totalSpaceMk_symm_trans`.
 * `ContMDiffTwoForm.isNondegenerate_iff_forall_ne_zero_of_finrank_eq_two`: on a bundle of rank
   two, a two-form is nondegenerate exactly when it vanishes nowhere.
-* `ContMDiffTwoForm.IsNondegenerate.exists_continuous_bilinFormAt_eq_smul`: on a bundle of rank
-  two, a nondegenerate two-form is a continuous nowhere-zero multiple of another one.
+* `Bundle.exists_contMDiff_bilinForm_eq_smul_of_finrank_eq_two`: on a bundle of rank two, a
+  family of alternating forms on the fibres is a `C^n` multiple of a nondegenerate one, when both
+  pair `C^n` sections to `C^n` functions; and
+  `ContMDiffTwoForm.IsNondegenerate.exists_contMDiff_bilinFormAt_eq_smul`: on a bundle of rank
+  two, a nondegenerate two-form is a `C^n` nowhere-zero multiple of another one.
 * `ContMDiffTwoForm.IsNondegenerate.forall_bilinFormAt_eq_pos_smul_or_neg_smul`: on a bundle of
   rank two over a preconnected base, a nondegenerate two-form is a positive multiple of another
   one at every point, or a negative multiple at every point.
@@ -115,13 +119,14 @@ API adapts Tau Ceti's for
 The rank-two criterion `isNondegenerate_iff_forall_ne_zero_of_finrank_eq_two` takes over the
 fibrewise step of `TauCeti.SmoothTwoForm.isNondegenerate_iff_forall_ne_zero_of_finrank_eq_two`
 (`TauCeti/Geometry/Symplectic/Manifold/Surface.lean`).
-Near a point, the factor between two nondegenerate forms of rank two is their ratio on Mathlib's
-local frame `Bundle.Trivialization.localFrame` (`LinearMap.IsAlt.apply_eq_div_mul`), so it is
-continuous there. This is the argument of the library's
-`HasSymplecticTangentImages.exists_contMDiff_pos_symplecticNormalForm_eq_mul`, in the namespace
-`TauCeti.SmoothTwoForm.IsNondegenerate` (`Geometry/Symplectic/Neighborhood/CodimTwo.lean`), for
-normal bundles. Since the factor is unique at each point, it is a continuous function on the whole
-base, and over a preconnected base its sign is constant by `IsPreconnected.sign_eq_of_continuousOn`.
+Near a point, the factor between two alternating forms of rank two, the first nondegenerate, is
+their ratio on Mathlib's local frame `Bundle.Trivialization.localFrame`
+(`LinearMap.IsAlt.apply_eq_div_mul`), so it is `C^n` there.
+`Bundle.exists_contMDiff_bilinForm_eq_smul_of_finrank_eq_two` asks of the forms only that they
+pair `C^n` sections to `C^n` functions, so that it also applies to the normal forms of
+`HasSymplecticTangentImages.exists_contMDiff_pos_symplecticNormalForm_eq_mul`
+(`Geometry/Symplectic/Neighborhood/CodimTwo.lean`). Over a preconnected base the sign of the
+factor is constant by `IsPreconnected.sign_eq_of_continuousOn`.
 
 ## References
 
@@ -274,6 +279,14 @@ is `C^n` on `s`: `y ↦ ω_y(u y, v y)`. -/
 theorem contMDiffOn_bilinFormAt {s : Set M} {u v : ∀ x, V x} (hu : CMDiff[s] n (T% u))
     (hv : CMDiff[s] n (T% v)) : CMDiff[s] n (fun x ↦ ω.bilinFormAt x (u x) (v x)) := by
   simpa using ω.contMDiff_flat.contMDiffOn.clm_bundle_apply₂_trivial hu hv
+
+/-- Pairing two sections that are `C^n` at a point with a `C^n` two-form gives a function that is
+`C^n` at that point: `y ↦ ω_y(u y, v y)`. -/
+theorem contMDiffAt_bilinFormAt {u v : ∀ x, V x} {x₀ : M} (hu : CMDiffAt n (T% u) x₀)
+    (hv : CMDiffAt n (T% v) x₀) : CMDiffAt n (fun x ↦ ω.bilinFormAt x (u x) (v x)) x₀ := by
+  have h := (ω.contMDiff_flat x₀).clm_bundle_apply₂_trivial hu hv
+  rw [contMDiffWithinAt_univ] at h
+  simpa using h
 
 /-- Pairing two `C^n` sections with a `C^n` two-form gives a `C^n` function:
 `y ↦ ω_y(u y, v y)`. -/
@@ -695,6 +708,47 @@ end Tangent
 
 /-! ### Forms of rank two -/
 
+end ContMDiffTwoForm
+
+omit [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)] in
+/-- **The local-frame ratio of two forms of rank two.** On a bundle `V` of rank two, let `ω` and
+`ω'` be families of alternating bilinear forms on the fibres, with `ω` nondegenerate on every
+fibre, such that pairing two sections that are `C^n` at a point with `ω`, or with `ω'`, gives a
+function that is `C^n` at that point. Then `ω'` is a `C^n` multiple `r • ω` of `ω`. Near each
+point, `r` is the ratio of `ω'` and `ω` on a local frame `Bundle.Trivialization.localFrame`. -/
+theorem exists_contMDiff_bilinForm_eq_smul_of_finrank_eq_two [ContMDiffVectorBundle n F V I]
+    (hF : Module.finrank ℝ F = 2) {ω ω' : ∀ x, LinearMap.BilinForm ℝ (V x)}
+    (hω : ∀ x, (ω x).IsAlt) (hω' : ∀ x, (ω' x).IsAlt) (hωs : ∀ x, (ω x).SeparatingLeft)
+    (hωn : ∀ {u v : ∀ x, V x} {x₀ : M}, CMDiffAt n (T% u) x₀ → CMDiffAt n (T% v) x₀ →
+      CMDiffAt n (fun x ↦ ω x (u x) (v x)) x₀)
+    (hωn' : ∀ {u v : ∀ x, V x} {x₀ : M}, CMDiffAt n (T% u) x₀ → CMDiffAt n (T% v) x₀ →
+      CMDiffAt n (fun x ↦ ω' x (u x) (v x)) x₀) :
+    ∃ r : M → ℝ, CMDiff n r ∧ ∀ x, ω' x = r x • ω x := by
+  have : FiniteDimensional ℝ F := Module.finite_of_finrank_eq_succ hF
+  let b := Module.finBasisOfFinrankEq ℝ F hF
+  -- The factor at `x` is the ratio of the two forms on the basis of `V x` given by the
+  -- preferred trivialization at `x`.
+  let β (x : M) := (trivializationAt F V x).basisAt b (mem_baseSet_trivializationAt F V x)
+  have hr (x : M) : ω' x = (ω' x (β x 0) (β x 1) / ω x (β x 0) (β x 1)) • ω x := by
+    ext v w
+    exact (hω' x).apply_eq_div_mul (hω x) (hωs x) (β x) v w
+  refine ⟨fun x ↦ ω' x (β x 0) (β x 1) / ω x (β x 0) (β x 1), fun x₀ ↦ ?_, hr⟩
+  -- Near `x₀`, the factor is the ratio of the two forms on the local frame of the trivialization
+  -- at `x₀`.
+  let e := trivializationAt F V x₀
+  have hx₀ : x₀ ∈ e.baseSet := mem_baseSet_trivializationAt F V x₀
+  have hs (i : Fin 2) := contMDiffAt_localFrame_of_mem (I := I) (n := n) e b i hx₀
+  have hs' {x : M} (hx : x ∈ e.baseSet) (i : Fin 2) : e.localFrame b i x = e.basisAt b hx i :=
+    e.localFrame_apply_of_mem_baseSet b hx
+  refine ((hωn' (hs 0) (hs 1)).div₀ (hωn (hs 0) (hs 1)) ?_).congr_of_eventuallyEq ?_
+  · simpa only [hs' hx₀] using (hω x₀).apply_basis_ne_zero (hωs x₀) (e.basisAt b hx₀)
+  · filter_upwards [e.open_baseSet.mem_nhds hx₀] with x hx
+    have hne := (hω x).apply_basis_ne_zero (hωs x) (e.basisAt b hx)
+    simp only [Pi.div_apply, hs' hx]
+    rw [eq_div_iff hne, ← smul_eq_mul, ← LinearMap.smul_apply, ← LinearMap.smul_apply, ← hr]
+
+namespace ContMDiffTwoForm
+
 variable {ω : ContMDiffTwoForm I n F V} in
 /-- On a bundle of rank two, a two-form is nondegenerate exactly when it vanishes nowhere. -/
 theorem isNondegenerate_iff_forall_ne_zero_of_finrank_eq_two (hF : Module.finrank ℝ F = 2) :
@@ -706,57 +760,18 @@ theorem isNondegenerate_iff_forall_ne_zero_of_finrank_eq_two (hF : Module.finran
 
 variable {ω ω' : ContMDiffTwoForm I n F V}
 
-/-- On a bundle of rank two, near each point a nondegenerate two-form `ω'` is a continuous
-nowhere-zero multiple `r • ω` of a nondegenerate two-form `ω`: `r` is the ratio of the two forms
-on a local frame. -/
-private theorem exists_continuousOn_bilinFormAt_eq_smul [ContMDiffVectorBundle n F V I]
-    (hF : Module.finrank ℝ F = 2) (hω : ω.IsNondegenerate) (hω' : ω'.IsNondegenerate) (x₀ : M) :
-    ∃ U : Set M, IsOpen U ∧ x₀ ∈ U ∧ ∃ r : M → ℝ, ContinuousOn r U ∧
-      ∀ y ∈ U, r y ≠ 0 ∧ ω'.bilinFormAt y = r y • ω.bilinFormAt y := by
-  have : FiniteDimensional ℝ F := Module.finite_of_finrank_eq_succ hF
-  let b := Module.finBasisOfFinrankEq ℝ F hF
-  let e := trivializationAt F V x₀
-  let s := e.localFrame b
-  have hs (i : Fin 2) : CMDiff[e.baseSet] n (T% (s i)) := e.contMDiffOn_localFrame_baseSet n b i
-  have hs' {y : M} (hy : y ∈ e.baseSet) (i : Fin 2) : s i y = e.basisAt b hy i :=
-    e.localFrame_apply_of_mem_baseSet b hy
-  have hne {β : ContMDiffTwoForm I n F V} (hβ : β.IsNondegenerate) {y : M} (hy : y ∈ e.baseSet) :
-      β.bilinFormAt y (s 0 y) (s 1 y) ≠ 0 := by
-    rw [hs' hy, hs' hy]
-    exact (β.isAlt_bilinFormAt y).apply_basis_ne_zero (hβ y).1 (e.basisAt b hy)
-  refine ⟨e.baseSet, e.open_baseSet, mem_baseSet_trivializationAt F V x₀,
-    fun y ↦ ω'.bilinFormAt y (s 0 y) (s 1 y) / ω.bilinFormAt y (s 0 y) (s 1 y),
-    (ω'.contMDiffOn_bilinFormAt (hs 0) (hs 1)).continuousOn.div
-      (ω.contMDiffOn_bilinFormAt (hs 0) (hs 1)).continuousOn fun y hy ↦ hne hω hy,
-    fun y hy ↦ ⟨div_ne_zero (hne hω' hy) (hne hω hy), ?_⟩⟩
-  ext v w
-  rw [LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul]
-  beta_reduce
-  rw [hs' hy, hs' hy]
-  exact (ω'.isAlt_bilinFormAt y).apply_eq_div_mul (ω.isAlt_bilinFormAt y) (hω y).1
-    (e.basisAt b hy) v w
-
-/-- On a bundle of rank two, a nondegenerate two-form `ω'` is a continuous nowhere-zero multiple
+/-- On a bundle of rank two, a nondegenerate two-form `ω'` is a `C^n` nowhere-zero multiple
 `r • ω` of a nondegenerate two-form `ω`. -/
-theorem IsNondegenerate.exists_continuous_bilinFormAt_eq_smul [ContMDiffVectorBundle n F V I]
+theorem IsNondegenerate.exists_contMDiff_bilinFormAt_eq_smul [ContMDiffVectorBundle n F V I]
     (hF : Module.finrank ℝ F = 2) (hω : ω.IsNondegenerate) (hω' : ω'.IsNondegenerate) :
-    ∃ r : M → ℝ, Continuous r ∧ ∀ x, r x ≠ 0 ∧ ω'.bilinFormAt x = r x • ω.bilinFormAt x := by
-  have hB (x : M) : ω.bilinFormAt x ≠ 0 := by
-    rw [ne_eq, bilinFormAt_eq_zero_iff]
-    exact (isNondegenerate_iff_forall_ne_zero_of_finrank_eq_two hF).1 hω x
-  have hloc := exists_continuousOn_bilinFormAt_eq_smul hF hω hω'
-  have hex (x : M) : ∃ c : ℝ, c ≠ 0 ∧ ω'.bilinFormAt x = c • ω.bilinFormAt x := by
-    obtain ⟨U, -, hxU, r, -, hrU⟩ := hloc x
-    exact ⟨r x, hrU x hxU⟩
-  choose r hr using hex
-  refine ⟨r, continuous_iff_continuousAt.2 fun x₀ ↦ ?_, hr⟩
-  obtain ⟨U, hU, hx₀U, r₀, hr₀, hr₀U⟩ := hloc x₀
-  refine (hr₀.continuousAt (hU.mem_nhds hx₀U)).congr ?_
-  filter_upwards [hU.mem_nhds hx₀U] with y hy
-  -- Near `x₀`, `r` agrees with the local factor `r₀`: the factor at a point is unique, since `ω`
-  -- vanishes nowhere.
-  exact smul_left_injective ℝ (M := LinearMap.BilinForm ℝ (V y)) (hB y)
-    ((hr₀U y hy).2.symm.trans (hr y).2)
+    ∃ r : M → ℝ, CMDiff n r ∧ ∀ x, r x ≠ 0 ∧ ω'.bilinFormAt x = r x • ω.bilinFormAt x := by
+  obtain ⟨r, hr, hrω⟩ := exists_contMDiff_bilinForm_eq_smul_of_finrank_eq_two hF
+    ω.isAlt_bilinFormAt ω'.isAlt_bilinFormAt (fun x ↦ (hω x).1) ω.contMDiffAt_bilinFormAt
+    ω'.contMDiffAt_bilinFormAt
+  refine ⟨r, hr, fun x ↦ ⟨fun h0 ↦ ?_, hrω x⟩⟩
+  have h := (isNondegenerate_iff_forall_ne_zero_of_finrank_eq_two hF).1 hω' x
+  rw [ne_eq, ← bilinFormAt_eq_zero_iff, hrω x, h0, zero_smul] at h
+  exact h rfl
 
 /-- **Two nondegenerate forms on a bundle of rank two over a preconnected base** are positive
 multiples of each other at every point, or negative multiples at every point: either at every
@@ -767,9 +782,9 @@ theorem IsNondegenerate.forall_bilinFormAt_eq_pos_smul_or_neg_smul [Preconnected
     (hω' : ω'.IsNondegenerate) :
     (∀ x, ∃ c : ℝ, 0 < c ∧ ω'.bilinFormAt x = c • ω.bilinFormAt x) ∨
       ∀ x, ∃ c : ℝ, c < 0 ∧ ω'.bilinFormAt x = c • ω.bilinFormAt x := by
-  obtain ⟨r, hr, hr0⟩ := hω.exists_continuous_bilinFormAt_eq_smul hF hω'
+  obtain ⟨r, hr, hr0⟩ := hω.exists_contMDiff_bilinFormAt_eq_smul hF hω'
   have hsign (x y : M) : SignType.sign (r x) = SignType.sign (r y) :=
-    isPreconnected_univ.sign_eq_of_continuousOn hr.continuousOn (fun z _ ↦ (hr0 z).1)
+    isPreconnected_univ.sign_eq_of_continuousOn hr.continuous.continuousOn (fun z _ ↦ (hr0 z).1)
       (Set.mem_univ x) (Set.mem_univ y)
   by_cases hpos : ∀ x, 0 < r x
   · exact Or.inl fun x ↦ ⟨r x, hpos x, (hr0 x).2⟩
