@@ -46,8 +46,11 @@ complex conjugation.
   subspace for `S` is the sum of those for `S ∩ T` and `S \ T`; hence
   `Module.End.isCompl_spectralSubspace_compl`, and, for a finite family of pairwise disjoint
   conjugation-stable sets covering `ℂ`, `Module.End.isInternal_spectralSubspace`.
+* `Module.End.spectralSubspace_union_of_eq_bot`: a conjugation-stable set whose spectral
+  subspace is `⊥` can be added to `S` without changing its spectral subspace.
 * `Module.End.spectralSubspace_empty` and `Module.End.spectralSubspace_univ`.
-* `Module.End.spectralSubspace_neg`: the spectral subspace of `-A` for `S` is that of `A` for `-S`.
+* `Module.End.spectralSubspace_neg`: the spectral subspace of `-A` for `S` is that of `A` for `-S`;
+  `Module.End.spectralSubspace_smul_one_sub`: the same for `c • 1 - A` and `c - S`.
 
 The splitting uses Mathlib's `Polynomial.sup_ker_aeval_eq_ker_aeval_mul_of_coprime` and
 `Polynomial.disjoint_ker_aeval_of_isCoprime`, and the sorting of the irreducible factors of a
@@ -123,19 +126,27 @@ theorem spectralSubspace_mono (h : S ⊆ T) : A.spectralSubspace S ≤ A.spectra
     let ⟨p, hp, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
     mem_spectralSubspace_iff.2 ⟨p, hp, fun z hz => h (hpS z hz), hpx⟩
 
+/-- The spectral subspace of `c • 1 - A` for `S` is that of `A` for the set of `z` with
+`c - z ∈ S`. -/
+theorem spectralSubspace_smul_one_sub (A : Module.End ℝ V) (c : ℝ) (S : Set ℂ) :
+    (c • 1 - A).spectralSubspace S = A.spectralSubspace ((fun z => (c : ℂ) - z) ⁻¹' S) := by
+  have key (B : Module.End ℝ V) (T : Set ℂ) :
+      (c • 1 - B).spectralSubspace T ≤ B.spectralSubspace ((fun z => (c : ℂ) - z) ⁻¹' T) := by
+    intro x hx
+    obtain ⟨p, hp0, hpT, hpx⟩ := mem_spectralSubspace_iff.1 hx
+    refine mem_spectralSubspace_iff.2 ⟨p.comp (C c - X), fun h => hp0 ?_, fun z hz => ?_, ?_⟩
+    · have hinv : (C c - X).comp (C c - X) = X := by simp [sub_comp]
+      have h' := congrArg (·.comp (C c - X)) h
+      rwa [comp_assoc, hinv, comp_X, zero_comp] at h'
+    · exact hpT _ (by simpa [aeval_comp] using hz)
+    · rwa [aeval_comp, map_sub, aeval_C, aeval_X, Algebra.algebraMap_eq_smul_one]
+  refine le_antisymm (key A S) ?_
+  simpa [Set.preimage_preimage] using key (c • 1 - A) ((fun z => (c : ℂ) - z) ⁻¹' S)
+
 /-- The spectral subspace of `-A` for `S` is that of `A` for `-S`. -/
 theorem spectralSubspace_neg (A : Module.End ℝ V) (S : Set ℂ) :
     (-A).spectralSubspace S = A.spectralSubspace (-S) := by
-  have key (B : Module.End ℝ V) (T : Set ℂ) :
-      (-B).spectralSubspace T ≤ B.spectralSubspace (-T) := by
-    intro x hx
-    obtain ⟨p, hp0, hpT, hpx⟩ := mem_spectralSubspace_iff.1 hx
-    refine mem_spectralSubspace_iff.2 ⟨p.comp (-X), fun h => hp0 ?_, fun z hz => ?_, ?_⟩
-    · simpa [comp_assoc] using congrArg (·.comp (-X)) h
-    · exact hpT (-z) (by simpa [aeval_comp] using hz)
-    · rwa [aeval_comp, map_neg, aeval_X]
-  refine le_antisymm (key A S) ?_
-  simpa using key (-A) (-S)
+  convert spectralSubspace_smul_one_sub A 0 S using 2 <;> [simp; (ext; simp)]
 
 /-- An endomorphism commuting with `A` maps the spectral subspaces of `A` into themselves. -/
 theorem mapsTo_spectralSubspace_of_comm {f : Module.End ℝ V} (h : Commute A f) (S : Set ℂ) :
@@ -242,6 +253,15 @@ theorem spectralSubspace_eq_sup (hT : ∀ z ∈ T, conj z ∈ T) :
   le_antisymm (spectralSubspace_le_sup hT)
     (sup_le (spectralSubspace_mono Set.inter_subset_left)
       (spectralSubspace_mono Set.sdiff_subset))
+
+/-- Adding to `S` a set `T` stable under complex conjugation whose spectral subspace is `⊥` does
+not change the spectral subspace. -/
+theorem spectralSubspace_union_of_eq_bot (hT : ∀ z ∈ T, conj z ∈ T)
+    (hT0 : A.spectralSubspace T = ⊥) : A.spectralSubspace (S ∪ T) = A.spectralSubspace S := by
+  refine le_antisymm ((spectralSubspace_le_sup hT).trans (sup_le ?_ ?_))
+    (spectralSubspace_mono Set.subset_union_left)
+  · exact (spectralSubspace_mono Set.inter_subset_right).trans (hT0.le.trans bot_le)
+  · exact spectralSubspace_mono fun z hz => hz.1.resolve_right hz.2
 
 /-- In finite dimension, the spectral subspace for all of `ℂ` is the whole space. -/
 @[simp]
