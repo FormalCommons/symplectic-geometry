@@ -8,6 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Manifold.DeRham.RiemannSphere
 public import TauCeti.Geometry.Manifold.DeRham.DegreeZero
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
+public import TauCeti.AlgebraicTopology.Cohomology.LerayHirsch.Defs
+public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
+import SymplecticGeometry.AlgebraicTopology.Cohomology.LerayHirsch.Bundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.LerayHirsch
 import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
@@ -45,8 +48,10 @@ of the constant `1` in degree `0`, no class in degree `1`, and the class of `Θ`
   (`TauCeti.span_singleton_mk_eq_top_of_integralTopForm_ne_zero_onePoint`).
 
 Over a compact connected base `B`, and for `Θ` of integral `1` along every fibre inclusion of a
-chart of `A`, the file then computes `H²_dR(M)`. Finitely many charts of `A` cover `B`, and
-`TopCat.lerayHirsch_deRhamHom_bijective` in degree `2` identifies `H²(M; ℝ)` with
+chart of `A` (`HasFiberIntegralOne hA Θ`), the file then computes `H²_dR(M)`. Finitely many
+charts of `A` cover `B`, and `TopCat.lerayHirsch_deRhamHom_bijective` gives the bijectivity of
+the Leray–Hirsch map in degrees `≤ 2`
+(`bijective_lerayHirsch_deRhamHom_sphereBundleClasses`). In degree `2` it identifies `H²(M; ℝ)` with
 `H²(B; ℝ) ⊕ H⁰(B; ℝ)`, through `a ⊕ b ↦ proj^* a + proj^* b ⌣ deRhamHom [Θ]`, as the class of
 `1` is the unit (`TauCeti.deRhamHom_const_one`,
 `TopCat.singularCup_singularCohomologyZeroOne_right`). As `B` is connected, `H⁰(B; ℝ)` is spanned
@@ -55,7 +60,9 @@ by the unit
 on `M` and on `B` (`TauCeti.bijective_deRhamHom`, `TauCeti.deRhamHom_map`) shows that every class
 of `H²_dR(M)` is `c • [Θ] + proj^* y`. Restricting to a fibre, where `proj^* y` vanishes
 (`TauCeti.deRhamCohomology.map_const_eq_zero`), gives `c` as an integral over the fibre, and the
-pull-back is injective by `TauCeti.deRhamCohomology.map_injective_of_lerayHirsch`. Together these
+pull-back is injective, as the Leray–Hirsch map is injective on the summand of the unit class
+(`TopCat.singularCohomologyMap_injective_of_lerayHirsch_injective`); this follows the proof of
+`TauCeti.deRhamCohomology.map_injective_of_lerayHirsch`. Together these
 make `(c, y) ↦ c • [Θ] + proj^* y : ℝ × H²_dR(B) → H²_dR(M)` a bijection
 (`bijective_toSpanSingleton_coprod_map`). When `B` is moreover a boundaryless oriented surface,
 of dimension `2`, a class of `H²_dR(B)` is determined by its integral
@@ -65,6 +72,8 @@ of dimension `2`, a class of `H²_dR(B)` is determined by its integral
 ## Main definitions
 
 * `sphereBundleClasses Θ`: the classes `1` and `[Θ]`, indexed by degree.
+* `HasFiberIntegralOne hA Θ`: `Θ` has integral `1` along the fibre inclusion of every chart of
+  `A` at every point of its base set.
 
 ## Main results
 
@@ -73,6 +82,8 @@ of dimension `2`, a class of `H²_dR(B)` is determined by its integral
   `sphereBundleClasses Θ` pull back to a basis of `H^d_dR(OnePoint ℂ)` for every `d ≤ 2`.
   Along the fibre inclusion of a chart of a smooth atlas at a point, this is the hypothesis `hc`
   of `TopCat.lerayHirsch_deRhamHom_bijective` at that chart and point.
+* `bijective_lerayHirsch_deRhamHom_sphereBundleClasses`: over a compact base, the Leray–Hirsch
+  map for the classes `sphereBundleClasses Θ` is bijective in every degree `m ≤ 2`.
 * `injective_map_two_of_integralTopForm_fiberInclusionMap_eq_one`: `proj^*` is injective on
   `H²_dR(B)`.
 * `integral_map_fiberInclusionMap_smul_mk_add_map`: the class `c • [Θ] + proj^* y` has integral
@@ -191,25 +202,64 @@ variable {EB : Type} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensi
   {proj : M → B} {A : MapFiber.Atlas (OnePoint ℂ) proj} (hA : A.IsContMDiff ∞ IB 𝓘(ℝ, ℂ) IM)
   {Θ : closedForms IM M 2}
 
-/-- Let `proj : M → B` be a map over a compact manifold `B`, with a smooth atlas `A` of
-trivializations with model fibre the Riemann sphere, and `Θ` a closed `2`-form on `M` whose
-integral over every fibre inclusion of a chart of `A` is `1`. Then the de Rham pull-back
-`proj^* : H²_dR(B) → H²_dR(M)` is injective. -/
-theorem injective_map_two_of_integralTopForm_fiberInclusionMap_eq_one
-    (hΘ : ∀ x b (hb : b ∈ (A.trivAt x).baseSet),
+omit [FiniteDimensional ℝ EB] [T2Space B] [CompactSpace B] [FiniteDimensional ℝ EM] [T2Space M]
+  [SigmaCompactSpace M] in
+/-- A closed `2`-form `Θ` on `M` has fibre integral `1` for the smooth atlas `A` when, for every
+chart of `A` and every point `b` of its base set, the pull-back of `Θ` along the fibre inclusion
+of that chart at `b` has integral `1` over the Riemann sphere, oriented by its complex
+structure. -/
+def HasFiberIntegralOne (Θ : closedForms IM M 2) : Prop :=
+  ∀ x b (hb : b ∈ (A.trivAt x).baseSet),
+    integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
+      (SmoothForm.mpullback ((A.trivAt x).fiberInclusionMap hb)
+        ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb)
+        Θ.val).val = 1
+
+omit [FiniteDimensional ℝ EB] [T2Space B] [CompactSpace B] [FiniteDimensional ℝ EM] [T2Space M]
+  [SigmaCompactSpace M] [IsManifold IB ∞ B] in
+variable {hA} in
+theorem hasFiberIntegralOne_def :
+    HasFiberIntegralOne hA Θ ↔ ∀ x b (hb : b ∈ (A.trivAt x).baseSet),
       integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
         (SmoothForm.mpullback ((A.trivAt x).fiberInclusionMap hb)
           ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb)
-          Θ.val).val = 1) :
-    Function.Injective (deRhamCohomology.map proj hA.contMDiff_proj 2) := by
+          Θ.val).val = 1 :=
+  Iff.rfl
+
+omit [FiniteDimensional ℝ EB] [IsManifold IB ∞ B] [T2Space B] in
+/-- **The Leray–Hirsch map of an oriented `2`-sphere bundle.** Let `proj : M → B` be a map over a
+compact manifold `B`, with a smooth atlas `A` of trivializations with model fibre the Riemann
+sphere, and `Θ` a closed `2`-form on `M` of fibre integral `1` for `A`. Then in every degree
+`m ≤ 2` the Leray–Hirsch map of `proj` for the singular images of the classes
+`sphereBundleClasses Θ` is bijective. -/
+theorem bijective_lerayHirsch_deRhamHom_sphereBundleClasses (hΘ : HasFiberIntegralOne hA Θ) :
+    ∀ m ≤ 2, Function.Bijective (TopCat.lerayHirsch
+      (TopCat.ofHom ⟨proj, hA.contMDiff_proj.continuous⟩) m
+      fun d i ↦ deRhamHom IM M d (sphereBundleClasses Θ d i)) := by
+  -- Finitely many charts of `A` cover the compact base.
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover _ (fun x ↦ (A.trivAt x).open_baseSet)
     A.iUnion_baseSet_trivAt.ge
-  exact deRhamCohomology.map_injective_of_lerayHirsch hA.contMDiff_proj s A.trivAt
+  exact TopCat.lerayHirsch_deRhamHom_bijective hA.contMDiff_proj.continuous s A.trivAt
     (Set.univ_subset_iff.1 hs) (fun x _ ↦ hA.contMDiffOn_trivAt_symm x) 2
     (fun d _ ↦ finite_singularHomology_of_finiteCWType _ _ d) (sphereBundleClasses Θ)
     (fun x _ b hb _ hd ↦ linearIndependent_map_sphereBundleClasses_and_top_le_span _ Θ
-      (by rw [hΘ x b hb]; exact one_ne_zero) hd) ⟨0, by simp⟩ (sphereBundleClasses_zero Θ _)
-    2 le_rfl
+      (by rw [hasFiberIntegralOne_def.1 hΘ x b hb]; exact one_ne_zero) hd)
+
+/-- Let `proj : M → B` be a map over a compact manifold `B`, with a smooth atlas `A` of
+trivializations with model fibre the Riemann sphere, and `Θ` a closed `2`-form on `M` of fibre
+integral `1` for `A`. Then the de Rham pull-back `proj^* : H²_dR(B) → H²_dR(M)` is injective. -/
+theorem injective_map_two_of_integralTopForm_fiberInclusionMap_eq_one
+    (hΘ : HasFiberIntegralOne hA Θ) :
+    Function.Injective (deRhamCohomology.map proj hA.contMDiff_proj 2) := by
+  -- The singular pull-back is injective, since the unit class is among the singular classes.
+  have hsing := TopCat.singularCohomologyMap_injective_of_lerayHirsch_injective (k := ℝ)
+    (TopCat.ofHom ⟨proj, hA.contMDiff_proj.continuous⟩) 2
+    (fun d i ↦ deRhamHom IM M d (sphereBundleClasses Θ d i))
+    (bijective_lerayHirsch_deRhamHom_sphereBundleClasses hA hΘ 2 le_rfl).1 ⟨0, by simp⟩
+    (by rw [sphereBundleClasses_zero, deRhamHom_const_one])
+  -- The de Rham theorem on `M` and on `B` carries it to the de Rham pull-back.
+  refine fun a b hab ↦ (bijective_deRhamHom IB B 2).1 (hsing ?_)
+  rw [← deRhamHom_map hA.contMDiff_proj, ← deRhamHom_map hA.contMDiff_proj, hab]
 
 omit [FiniteDimensional ℝ EB] [T2Space B] [CompactSpace B] [FiniteDimensional ℝ EM] [T2Space M]
   [SigmaCompactSpace M] in
@@ -245,11 +295,7 @@ model fibre the Riemann sphere, and `Θ` a closed `2`-form on `M` whose integral
 inclusion of a chart of `A` is `1`. Then `(c, y) ↦ c • [Θ] + proj^* y` is a linear bijection
 `ℝ × H²_dR(B) → H²_dR(M)`. -/
 theorem bijective_toSpanSingleton_coprod_map [ConnectedSpace B]
-    (hΘ : ∀ x b (hb : b ∈ (A.trivAt x).baseSet),
-      integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
-        (SmoothForm.mpullback ((A.trivAt x).fiberInclusionMap hb)
-          ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb)
-          Θ.val).val = 1) :
+    (hΘ : HasFiberIntegralOne hA Θ) :
     Function.Bijective ((LinearMap.toSpanSingleton ℝ _ (deRhamCohomology.mk IM 2 Θ)).coprod
       (deRhamCohomology.map proj hA.contMDiff_proj 2)) := by
   classical
@@ -259,21 +305,14 @@ theorem bijective_toSpanSingleton_coprod_map [ConnectedSpace B]
   · -- The integral over a fibre recovers `c`, and then `proj^*` is injective.
     obtain ⟨b⟩ := ‹ConnectedSpace B›.toNonempty
     have hc := integral_map_fiberInclusionMap_smul_mk_add_map hA (A.mem_baseSet_trivAt b)
-      (hΘ b b (A.mem_baseSet_trivAt b)) c y
+      (hasFiberIntegralOne_def.1 hΘ b b (A.mem_baseSet_trivAt b)) c y
     simp only [Φ, LinearMap.coprod_apply, LinearMap.toSpanSingleton_apply] at h
     rw [h, map_zero, map_zero] at hc
     subst hc
     rw [zero_smul, zero_add,
       map_eq_zero_iff _ (injective_map_two_of_integralTopForm_fiberInclusionMap_eq_one hA hΘ)] at h
     rw [h, Prod.mk_zero_zero]
-  -- Finitely many charts of `A` cover the compact base.
-  obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover _ (fun x ↦ (A.trivAt x).open_baseSet)
-    A.iUnion_baseSet_trivAt.ge
-  have hbij := TopCat.lerayHirsch_deRhamHom_bijective hA.contMDiff_proj.continuous s A.trivAt
-    (Set.univ_subset_iff.1 hs) (fun x _ ↦ hA.contMDiffOn_trivAt_symm x) 2
-    (fun d _ ↦ finite_singularHomology_of_finiteCWType _ _ d) (sphereBundleClasses Θ)
-    (fun x _ b hb _ hd ↦ linearIndependent_map_sphereBundleClasses_and_top_le_span _ Θ
-      (by rw [hΘ x b hb]; exact one_ne_zero) hd) 2 le_rfl
+  have hbij := bijective_lerayHirsch_deRhamHom_sphereBundleClasses hA hΘ 2 le_rfl
   -- Each summand of the Leray–Hirsch map lands in the image of `Φ`, read in singular cohomology.
   have hmem : ∀ v, TopCat.lerayHirsch (TopCat.ofHom ⟨proj, hA.contMDiff_proj.continuous⟩) 2
       (fun d i ↦ deRhamHom IM M d (sphereBundleClasses Θ d i)) v ∈
@@ -306,11 +345,7 @@ theorem bijective_toSpanSingleton_coprod_map [ConnectedSpace B]
 /-- Under the hypotheses of `bijective_toSpanSingleton_coprod_map`, every class in `H²_dR(M)` is
 `c • [Θ] + proj^* y` for a real `c` and a class `y ∈ H²_dR(B)`. -/
 theorem exists_eq_smul_mk_add_map [ConnectedSpace B]
-    (hΘ : ∀ x b (hb : b ∈ (A.trivAt x).baseSet),
-      integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
-        (SmoothForm.mpullback ((A.trivAt x).fiberInclusionMap hb)
-          ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb)
-          Θ.val).val = 1)
+    (hΘ : HasFiberIntegralOne hA Θ)
     (a : deRhamCohomology IM M 2) :
     ∃ (c : ℝ) (y : deRhamCohomology IB B 2),
       a = c • deRhamCohomology.mk IM 2 Θ + deRhamCohomology.map proj hA.contMDiff_proj 2 y := by
@@ -322,11 +357,7 @@ theorem exists_eq_smul_mk_add_map [ConnectedSpace B]
 from `c • Θ + proj^* β` for a closed `2`-form `β` on `B`, where `c` is the integral of `α` over
 any of the fibre inclusions of the charts of `A`. -/
 theorem exists_sub_mem_exactForms_smul_add_mpullback [ConnectedSpace B]
-    (hΘ : ∀ x b (hb : b ∈ (A.trivAt x).baseSet),
-      integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
-        (SmoothForm.mpullback ((A.trivAt x).fiberInclusionMap hb)
-          ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb)
-          Θ.val).val = 1)
+    (hΘ : HasFiberIntegralOne hA Θ)
     (α : closedForms IM M 2) :
     ∃ β : closedForms IB B 2, ∀ x b (hb : b ∈ (A.trivAt x).baseSet),
       α.val - (integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
@@ -337,8 +368,8 @@ theorem exists_sub_mem_exactForms_smul_add_mpullback [ConnectedSpace B]
   obtain ⟨c, y, h⟩ := exists_eq_smul_mk_add_map hA hΘ (deRhamCohomology.mk IM 2 α)
   obtain ⟨β, rfl⟩ := deRhamCohomology.mk_surjective IB 2 y
   refine ⟨β, fun x b hb ↦ ?_⟩
-  have hc := integral_map_fiberInclusionMap_smul_mk_add_map hA hb (hΘ x b hb) c
-    (deRhamCohomology.mk IB 2 β)
+  have hc := integral_map_fiberInclusionMap_smul_mk_add_map hA hb
+    (hasFiberIntegralOne_def.1 hΘ x b hb) c (deRhamCohomology.mk IB 2 β)
   rw [← h, deRhamCohomology.map_mk, deRhamCohomology.integral_mk,
     closedForms.coe_mpullback] at hc
   have h0 : deRhamCohomology.mk IM 2 α =
@@ -355,11 +386,7 @@ and `Θ` a closed `2`-form on `M` whose integral over every fibre inclusion of a
 exact if and only if `β` has integral zero over `B`. -/
 theorem mpullback_mem_exactForms_iff_integralTopForm_eq_zero [PreconnectedSpace B]
     [BoundarylessManifold IB B] (o : Manifold.Orientation IB B (Fin 2))
-    (hΘ : ∀ x b (hb : b ∈ (A.trivAt x).baseSet),
-      integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
-        (SmoothForm.mpullback ((A.trivAt x).fiberInclusionMap hb)
-          ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb)
-          Θ.val).val = 1)
+    (hΘ : HasFiberIntegralOne hA Θ)
     (β : closedForms IB B 2) :
     SmoothForm.mpullback proj hA.contMDiff_proj β.val ∈ exactForms IM M 2 ↔
       integralTopForm o β.val.val = 0 := by
@@ -373,11 +400,7 @@ theorem mpullback_mem_exactForms_iff_integralTopForm_eq_zero [PreconnectedSpace 
 `2`) with an orientation `o`, then `H²_dR(M)` has dimension `2`. -/
 theorem finrank_deRhamCohomology_two_sphereBundle [ConnectedSpace B]
     [BoundarylessManifold IB B] (o : Manifold.Orientation IB B (Fin 2))
-    (hΘ : ∀ x b (hb : b ∈ (A.trivAt x).baseSet),
-      integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
-        (SmoothForm.mpullback ((A.trivAt x).fiberInclusionMap hb)
-          ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb)
-          Θ.val).val = 1) :
+    (hΘ : HasFiberIntegralOne hA Θ) :
     finrank ℝ (deRhamCohomology IM M 2) = 2 := by
   have h1 := finrank_deRhamCohomology_top o
   have : Module.Finite ℝ (deRhamCohomology IB B 2) := Module.finite_of_finrank_eq_succ h1
