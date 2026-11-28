@@ -368,14 +368,13 @@ instance instT2Space : T2Space (DivisorBlowdown hΨ hf hl hε) := by
   have hδ : 0 < ε / 2 := half_pos hε
   have hK : closedNbhd n (ε / 2) ⊆ Ψ.target :=
     hΨ ▸ closedNbhd_subset_openNbhd (half_lt_self hε)
-  have hKc : IsCompact (Ψ.symm '' closedNbhd n (ε / 2)) :=
-    (isCompact_closedNbhd _).image_of_continuousOn
-      (Ψ.toOpenPartialHomeomorph.continuousOn_symm.mono hK)
+  have hKc : IsClosed (Ψ.symm '' closedNbhd n (ε / 2)) :=
+    Ψ.toOpenPartialHomeomorph.isClosed_image_symm_of_isCompact (isCompact_closedNbhd _) hK
   refine ⟨Subtype.val ⁻¹' (Ψ.symm '' closedNbhd n (ε / 2))ᶜ, ?_,
     Subtype.val ⁻¹' {v | ‖complexToRealEuclidean (Fin (n + 1)) v‖ < √(l ^ 2 + (ε / 2) ^ 2)}, ?_,
     fun z hzA hzB ↦ ?_⟩
   · refine continuous_subtypeVal.continuousAt.preimage_mem_nhds
-      (hKc.isClosed.isOpen_compl.mem_nhds ?_)
+      (hKc.isOpen_compl.mem_nhds ?_)
     rintro ⟨p, hp, hpx⟩
     exact hx (hpx ▸ Ψ.toOpenPartialHomeomorph.map_target (hK hp))
   · refine continuous_subtypeVal.continuousAt.preimage_mem_nhds
