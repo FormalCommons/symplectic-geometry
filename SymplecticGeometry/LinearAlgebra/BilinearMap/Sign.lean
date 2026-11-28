@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Ring.Commute
 public import Mathlib.LinearAlgebra.BilinearMap
+import TauCeti.LinearAlgebra.Dual.Basic
 
 /-!
 # Linear and bilinear maps that agree up to sign
@@ -16,18 +16,19 @@ the sign does not depend on the point: `f = g` or `f = -g`. Comparing `f` and `g
 and `x + y` shows that a point where `f x ≠ g x` and a point where `f y ≠ -g y` cannot both
 exist.
 
-Over a commutative ring without zero divisors this applies to linear functionals with the
-same squares, and, applied twice, to bilinear maps with the same squares. The second form says
-that a linear map `Ψ` with `ω (Ψ v) (Ψ w) ^ 2 = ω v w ^ 2` for all `v` and `w` pulls `ω` back to
-`ω` or to `-ω`; it is the last step of the linear rigidity theorem of McDuff–Salamon,
+Over a commutative ring without zero divisors, Tau Ceti's
+`Module.Dual.eq_or_eq_neg_of_forall_sq_eq` gives this for linear functionals with the same
+squares. Applied to each partial map `B x`, together with the first statement, it gives the
+same for bilinear maps with the same squares. That form says that a linear map `Ψ` with
+`ω (Ψ v) (Ψ w) ^ 2 = ω v w ^ 2` for all `v` and `w` pulls `ω` back to `ω` or to `-ω`;
+it is the last step of the linear rigidity theorem of McDuff–Salamon,
 Theorem 2.4.2.
 
 ## Main results
 
 * `LinearMap.eq_or_eq_neg_of_forall_eq_or_eq_neg`: pointwise agreement up to sign is global.
-* `LinearMap.eq_or_eq_neg_of_forall_sq_eq_sq`: linear functionals with the same squares agree up
-  to sign, after Mathlib's `eq_or_eq_neg_of_sq_eq_sq`.
-* `LinearMap.eq_or_eq_neg_of_forall_sq_eq_sq₂`: the same for bilinear maps.
+* `LinearMap.eq_or_eq_neg_of_forall_sq_eq_sq₂`: bilinear maps with the same squares agree up to
+  sign.
 
 ## References
 
@@ -66,16 +67,12 @@ section CommRing
 variable {R M N : Type*} [CommRing R] [NoZeroDivisors R] [AddCommGroup M] [Module R M]
   [AddCommGroup N] [Module R N]
 
-/-- Two linear functionals with the same squares at every point agree up to sign. -/
-theorem eq_or_eq_neg_of_forall_sq_eq_sq {f g : M →ₗ[R] R} (h : ∀ x, f x ^ 2 = g x ^ 2) :
-    f = g ∨ f = -g :=
-  eq_or_eq_neg_of_forall_eq_or_eq_neg fun x ↦ sq_eq_sq_iff_eq_or_eq_neg.1 (h x)
-
 /-- Two bilinear maps with the same squares at every pair of points agree up to sign. -/
 theorem eq_or_eq_neg_of_forall_sq_eq_sq₂ {B ω : M →ₗ[R] N →ₗ[R] R}
     (h : ∀ x y, B x y ^ 2 = ω x y ^ 2) : B = ω ∨ B = -ω :=
   eq_or_eq_neg_of_forall_eq_or_eq_neg fun x ↦ by
-    simpa only [LinearMap.neg_apply, LinearMap.ext_iff] using eq_or_eq_neg_of_forall_sq_eq_sq (h x)
+    simpa only [LinearMap.neg_apply, LinearMap.ext_iff] using
+      Module.Dual.eq_or_eq_neg_of_forall_sq_eq (h x)
 
 end CommRing
 
