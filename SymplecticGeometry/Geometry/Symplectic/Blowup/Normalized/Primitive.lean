@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Complex.Radial
+import SymplecticGeometry.Geometry.Symplectic.Moser.Stability
 
 /-!
 # Smooth compactly supported primitives along a family of normalized ball embeddings
@@ -38,14 +39,20 @@ for `|z| > l + ε t`, where `g_t' = 0`. This follows the proofs of `isSmoothFami
 and `exists_mextDeriv_eq_correctionForm_sub` in `Blowup/Profile.lean`.
 
 On the blowup of the manifold, take `c` below every width. All lifts agree on a neighbourhood of
-`L(c)` and are injective, so one two-form `Θ` is pulled back to `θ` by every lift and is the
-pull-back of `σ` by the blowdown off the image of `L(c)`; this follows the proof of
-`IsNormalizedBallEmbedding.normalizedBlowupForm_eq_of_eqOn`. Each `α t` is pushed forward along
-`ψ̃_t` and extended by zero, as in the proof of
-`IsNormalizedBallEmbedding.exists_mextDeriv_eq_normalizedBlowupForm_sub`, to a primitive `B t`
-of `ω̃_{ψ_t,l,ε t} - Θ`. The family `B` is smooth by
+`L(c)` and are injective, so the form `Θ` that
+`IsNormalizedBallEmbedding.exists_eq_on_ballLift_and_eq_on_compl` glues along `ψ̃_0` is pulled
+back to `θ` by every lift
+(`IsNormalizedBallEmbedding.mpullback_ballLiftPartialDiffeomorph_eq_of_eqOn`), and is the
+pull-back of `σ` by the blowdown off the image of `L(c)`. Each `α t` is pushed forward along
+`ψ̃_t` and extended by zero by `IsNormalizedBallEmbedding.exists_eq_on_ballLift_and_mextDeriv_eq`,
+to a primitive `B t` of `ω̃_{ψ_t,l,ε t} - Θ`. The family `B` is smooth by
 `IsNormalizedBallEmbedding.isSmoothFamily_of_eq_on_ballLift`, with the zero form off the lifted
 balls, and `β t = B t - B 0`.
+
+For one normalized ball embedding `ψ` and `0 < ε' ≤ ε`, the constant family `ψ` with widths
+`(1 - t) ε + t ε'` and one weight `l` has such primitives, so Moser's theorem along a family
+(`TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily`) relates the forms of
+width `ε` and `ε'` by a compactly supported diffeotopy of the blowup.
 
 ## Main results
 
@@ -55,11 +62,13 @@ balls, and `β t = B t - B 0`.
   along a family of normalized ball embeddings of one weight and smooth widths, the differences
   `ω̃_{ψ_t,l,ε t} - ω̃_{ψ_0,l,ε 0}` have primitives that form a smooth family and vanish off one
   compact set.
+* `IsNormalizedBallEmbedding.exists_diffeotopy_normalizedBlowupForm_of_width_le`: shrinking the
+  width of a normalized ball embedding changes its form only by a compactly supported diffeotopy.
 
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.1,
-  proofs of Theorem 7.1.21 (v) and Theorem 7.1.23.
+  Theorem 7.1.21, and the proofs of Theorem 7.1.21 (v) and Theorem 7.1.23.
 -/
 
 public section
@@ -296,42 +305,13 @@ private theorem exists_eq_on_ballLift_family
           (Blowup.contMDiff_blowdown_real _) σ).val x := by
   have hK : closedNbhd n c ⊆ openNbhd n a := closedNbhd_subset_openNbhd hca
   have har : a < r := (haε 0).trans_lt (hψ 0).width_lt_radius
-  have hcr : c < r := hca.trans har
   have hagree (t s : unitInterval) : EqOn (hψ t).ballLiftPartialDiffeomorph
       (hψ s).ballLiftPartialDiffeomorph (openNbhd n a) := fun y hy ↦ by
     rw [(hψ t).ballLiftPartialDiffeomorph_of_mem_openNbhd (openNbhd_mono (haε t) hy),
       (hψ s).ballLiftPartialDiffeomorph_of_mem_openNbhd (openNbhd_mono (haε s) hy)]
-  have himage (t : unitInterval) : (hψ t).ballLiftPartialDiffeomorph '' closedNbhd n c =
-      (hψ 0).ballLiftPartialDiffeomorph '' closedNbhd n c :=
-    ((hagree t 0).mono hK).image_eq
-  obtain ⟨Θ, hΘ, hΘK⟩ := PartialDiffeomorph.exists_smoothForm_mpullback_eq_and_eq_of_notMem
-    (hψ 0).ballLiftPartialDiffeomorph
-    ((hψ 0).isCompact_ballLiftPartialDiffeomorph_image_closedNbhd hcr).isClosed
-    (image_subset_iff.2 fun _ hy ↦ (hψ 0).ballLiftPartialDiffeomorph.map_source
-      (by simpa using closedNbhd_subset_openNbhd hcr hy))
-    (SmoothForm.mpullback (Blowup.blowdown hN.blowupChart) (Blowup.contMDiff_blowdown_real _) σ)
-    θ fun y hy hyK ↦ by
-      rw [ballLiftPartialDiffeomorph_source] at hy
-      rw [(hψ 0).mpullback_ballLiftPartialDiffeomorph_mpullback_blowdown hy]
-      exact hθ y fun hyL ↦ hyK ⟨y, hyL, rfl⟩
-  refine ⟨Θ, fun t y hy ↦ ?_, fun t x hx ↦ hΘK x (himage t ▸ hx)⟩
-  by_cases hya : y ∈ openNbhd n a
-  · -- Near `y`, the lifts `ψ̃_t` and `ψ̃_0` agree.
-    have hev : ((hψ t).ballLiftPartialDiffeomorph : BlowupModel n → Blowup hN.blowupChart)
-        =ᶠ[𝓝 y] (hψ 0).ballLiftPartialDiffeomorph :=
-      Filter.eventuallyEq_of_mem ((isOpen_openNbhd a).mem_nhds hya) (hagree t 0)
-    rw [hev.mpullback_eq]
-    exact hΘ y (by simpa using openNbhd_mono har.le hya)
-  · -- Off `openNbhd n a`, the lift `ψ̃_t` avoids the image of `L(c)`.
-    have hyK : y ∉ closedNbhd n c := fun h ↦ hya (hK h)
-    have hx : (hψ t).ballLiftPartialDiffeomorph y ∉
-        (hψ 0).ballLiftPartialDiffeomorph '' closedNbhd n c := by
-      rw [← himage t]
-      rintro ⟨z, hz, hzy⟩
-      exact hyK ((hψ t).ballLiftPartialDiffeomorph.injOn
-        (by simpa using closedNbhd_subset_openNbhd hcr hz) (by simpa using hy) hzy ▸ hz)
-    rw [mpullback_apply_congr (hΘK _ hx),
-      (hψ t).mpullback_ballLiftPartialDiffeomorph_mpullback_blowdown hy, hθ y hyK]
+  obtain ⟨Θ, hΘ, hΘK⟩ := (hψ 0).exists_eq_on_ballLift_and_eq_on_compl (hca.trans har) hθ
+  exact ⟨Θ, fun t ↦ (hψ 0).mpullback_ballLiftPartialDiffeomorph_eq_of_eqOn (hψ t) hca har.le
+    har.le (hagree 0 t) hθ hΘ hΘK, fun t x hx ↦ hΘK x (((hagree t 0).mono hK).image_eq ▸ hx)⟩
 
 /-- **Smooth compactly supported primitives along a family of normalized ball embeddings.** Let
 `M` be Hausdorff, and `ψ` a smooth family of symplectic ball embeddings of radius `r` whose
@@ -357,15 +337,9 @@ theorem exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub
     linarith [haε t]
   obtain ⟨Θ, hΘ, hΘK⟩ := exists_eq_on_ballLift_family hψ (half_lt_self ha) haε hθ
   -- For every `t`, push `α t` forward along `ψ̃_t`, extended by zero.
-  have hB (t : unitInterval) := PartialDiffeomorph.exists_smoothForm_mpullback_eq_and_mextDeriv_eq
-    (τ := ((hψ t).normalizedBlowupForm - Θ).val) (hψ t).ballLiftPartialDiffeomorph
-    ((hψ t).isCompact_ballLiftPartialDiffeomorph_image_closedNbhd
-      (hψ t).weight_add_width_lt).isClosed
-    (image_subset_iff.2 fun _ hy ↦ (hψ t).ballLiftPartialDiffeomorph.map_source
-      (by simpa using closedNbhd_subset_openNbhd (hψ t).weight_add_width_lt hy))
-    (α t) (fun y _ hyK ↦ hα0 t y fun hyL ↦ hyK ⟨y, hyL, rfl⟩)
+  have hB (t : unitInterval) := (hψ t).exists_eq_on_ballLift_and_mextDeriv_eq
+    (τ := ((hψ t).normalizedBlowupForm - Θ).val) (hψ t).weight_add_width_lt (α t) (hα0 t)
     (fun y hy ↦ by
-      rw [ballLiftPartialDiffeomorph_source] at hy
       rw [hdα t, Submodule.coe_sub, Submodule.coe_sub, mpullback_sub, Pi.sub_apply, Pi.sub_apply,
         (hψ t).normalizedBlowupForm_eq_on_ballLift
           (isBlowupProfile_blowupProfile hl (hψ t).width_pos) y hy, hΘ t y hy])
@@ -378,8 +352,7 @@ theorem exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub
   -- The family `B` is smooth, and vanishes off the image of a compact set.
   have hBs : IsSmoothFamily (𝓡∂ 1) B :=
     isSmoothFamily_of_eq_on_ballLift (l := fun _ ↦ l) hψ hψf hε.continuous hα
-      (continuous_const.add hε.continuous) (fun t ↦ (hψ t).weight_add_width_lt) 0
-      (fun t y hy ↦ hBΦ t y (by simpa using hy)) hB0
+      (continuous_const.add hε.continuous) (fun t ↦ (hψ t).weight_add_width_lt) 0 hBΦ hB0
   set C : Set (unitInterval × openNbhdOpens n r) :=
     {q | (q.2 : BlowupModel n) ∈ closedNbhd n (l + ε q.1)}
   have hC : IsCompact C := isCompact_setOf_mem_closedNbhd_openNbhdOpens
@@ -398,6 +371,47 @@ theorem exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub
       exact hx ⟨(s, ⟨y, mem_openNbhdOpens_iff.2 hy'⟩), hy,
         ((hψ s).ballLiftPartialDiffeomorph_apply ⟨y, hy'⟩).symm⟩
     rw [Submodule.coe_sub, Pi.sub_apply, h, h, sub_zero]
+
+/-! ### Changing the width -/
+
+/-- **The form of a normalized ball embedding does not depend on its width, up to isotopy.** Let
+`M` be Hausdorff, `σ` symplectic, and `ψ` a normalized ball embedding of radius `r`, weight `l`
+and width `ε`. For `0 < ε' ≤ ε`, let `ψ'` be `ψ` read as a normalized ball embedding of weight `l`
+and width `ε'`. Then there is a diffeotopy `Φ` of the blowup that fixes, at all times, every point
+off a compact set, and whose final map pulls `ω̃_{ψ',l,ε'}` back to `ω̃_{ψ,l,ε}`. -/
+theorem exists_diffeotopy_normalizedBlowupForm_of_width_le {ψ : StdSpace (Fin (n + 1)) → M}
+    {ε : ℝ} (hψ : IsNormalizedBallEmbedding hN ψ r l ε) (hσ : σ.IsSymplectic) {ε' : ℝ}
+    (hε' : 0 < ε') (hε'ε : ε' ≤ ε) :
+    ∃ Φ : Diffeotopy 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ (Blowup hN.blowupChart),
+      (∃ K : Set (Blowup hN.blowupChart), IsCompact K ∧ ∀ t, ∀ x ∉ K, Φ (t, x) = x) ∧
+      SmoothForm.mpullback Φ.final Φ.final.contMDiff
+          (hψ.of_width_le hψ.weight_pos hε' hε'ε
+            (by linarith [hψ.weight_add_width_lt])).normalizedBlowupForm =
+        hψ.normalizedBlowupForm := by
+  have hl := hψ.weight_pos
+  -- The constant family `ψ`, with widths moving linearly from `ε` to `ε'`.
+  have hψt (t : unitInterval) : IsNormalizedBallEmbedding hN (fun z ↦ ψ ((t, z) : unitInterval ×
+      StdSpace (Fin (n + 1))).2) r l ((1 - (t : ℝ)) * ε + (t : ℝ) * ε') := by
+    have h₀ := unitInterval.nonneg t
+    have h₁ := unitInterval.le_one t
+    refine hψ.of_width_le hl ?_ ?_ ?_
+    · nlinarith
+    · nlinarith
+    · nlinarith [hψ.weight_add_width_lt]
+  have hsmooth : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ fun t : unitInterval ↦ (1 - (t : ℝ)) * ε + t * ε' :=
+    ((contMDiff_const.sub contMDiff_subtypeVal_Icc).mul contMDiff_const).add
+      (contMDiff_subtypeVal_Icc.mul contMDiff_const)
+  obtain ⟨β, hβ, hdβ, K, hK, hβK⟩ := exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub
+    hψt (isSymplecticBallFamily_const hψ.isSymplecticBallEmbedding) hsmooth
+  obtain ⟨Φ, hΦK, hΦ⟩ := SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily
+    (fun t ↦ (hψt t).isSymplectic_normalizedBlowupForm
+      (isBlowupProfile_blowupProfile hl (hψt t).width_pos) hσ) hβ hdβ hK hβK
+  refine ⟨Φ, ⟨K, hK, hΦK⟩, ?_⟩
+  have h := hΦ 1
+  rw [normalizedBlowupForm_congr (hψt 1)
+      (hψ.of_width_le hl hε' hε'ε (by linarith [hψ.weight_add_width_lt])) rfl (by simp),
+    normalizedBlowupForm_congr (hψt 0) hψ rfl (by simp)] at h
+  rwa [Diffeotopy.final_def]
 
 end SymplecticGeometry.IsNormalizedBallEmbedding
 

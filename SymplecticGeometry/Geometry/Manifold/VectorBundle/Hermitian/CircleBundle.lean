@@ -21,6 +21,7 @@ public import TauCeti.Topology.FiberBundle.ModelFiber
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Topology.FiberBundle.Principal.ChangeGroup
+import SymplecticGeometry.Topology.VectorBundle.LineBundle
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.GroupTheory.GroupAction.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
@@ -192,7 +193,7 @@ theorem exists_circleBundle_smul_eq_iff {p q : {p : TotalSpace F E // ‖p.snd�
   rintro (rfl : x = y)
   have hu0 : u ≠ 0 := norm_ne_zero_iff.1 (hu.symm ▸ one_ne_zero)
   obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' u hu0).1
-    ((VectorBundle.finrank_eq ℂ F E x).trans Fact.out) w
+    (VectorBundle.finrank_eq_one ℂ F E Fact.out x) w
   have hc : ‖c‖ = 1 := by simpa [norm_smul, show ‖u‖ = 1 from hu] using hw
   exact ⟨⟨c, mem_sphere_zero_iff_norm.2 hc⟩, rfl⟩
 
@@ -213,7 +214,7 @@ def circleBundleHomeomorph :
     TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ) ≃ₜ {p : TotalSpace F E // ‖p.snd‖ = 1} where
   toFun φ := ⟨⟨φ.proj, φ.snd.frame 1⟩, by simp⟩
   invFun p := ⟨p.val.proj, .ofFrame (LinearIsometryEquiv.toSpanSingleton ℂ _
-    ((VectorBundle.finrank_eq ℂ F E _).trans Fact.out) p.property)⟩
+    (VectorBundle.finrank_eq_one ℂ F E Fact.out _) p.property)⟩
   left_inv φ := by
     refine TotalSpace.ext rfl (heq_of_eq (Fiber.ext (LinearIsometryEquiv.ext fun z ↦ ?_)))
     rw [Fiber.frame_ofFrame, LinearIsometryEquiv.toSpanSingleton_apply, ← map_eq_smul_map_one]
@@ -250,14 +251,14 @@ for `v ≠ 0`, the frame `z ↦ (z / ‖v‖) • v`, whose unit vector is `v / 
 of the fibre. -/
 def normalizedFrame {x : B} (v : E x) : Fiber ℂ F E ℂ x :=
   haveI : Nontrivial (E x) :=
-    Module.nontrivial_of_finrank_eq_succ (n := 0) ((VectorBundle.finrank_eq ℂ F E x).trans Fact.out)
+    Module.nontrivial_of_finrank_eq_succ (n := 0) (VectorBundle.finrank_eq_one ℂ F E Fact.out x)
   let w : E x := if v = 0 then (exists_ne (0 : E x)).choose else v
   have hw : ‖w‖ ≠ 0 := norm_ne_zero_iff.2 <| by
     dsimp only [w]
     split_ifs with h
     exacts [(exists_ne _).choose_spec, h]
   .ofFrame (LinearIsometryEquiv.toSpanSingleton ℂ _
-    ((VectorBundle.finrank_eq ℂ F E x).trans Fact.out) (v := (‖w‖ : ℂ)⁻¹ • w) (by
+    (VectorBundle.finrank_eq_one ℂ F E Fact.out x) (v := (‖w‖ : ℂ)⁻¹ • w) (by
       rw [norm_smul, norm_inv, Complex.norm_real, norm_norm, inv_mul_cancel₀ hw]))
 
 /-- The normalization of a nonzero vector `v` is the frame `z ↦ (z / ‖v‖) • v`. -/
