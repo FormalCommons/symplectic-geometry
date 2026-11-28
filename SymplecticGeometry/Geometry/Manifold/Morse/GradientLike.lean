@@ -515,9 +515,22 @@ theorem isOpen_setOf_isGradientLikeAt : IsOpen {x | IsGradientLikeAt f X x} := b
   filter_upwards [eventually_mem_nhds_iff.2 hU] with y hy
   exact (isGradientLikeAt_def f X y).2 ⟨U, hy, g, c, hc, h⟩
 
+/-- Being gradient-like near `x` depends only on the germ of the function at `x`: if `X` is
+gradient-like for `f` near `x` and `f₁` agrees with `f` near `x`, then `X` is gradient-like for
+`f₁` near `x`. -/
+theorem IsGradientLikeAt.congr_of_eventuallyEq {f₁ : M → ℝ} {x : M}
+    (h : IsGradientLikeAt f X x) (hf : f₁ =ᶠ[𝓝 x] f) : IsGradientLikeAt f₁ X x := by
+  obtain ⟨U, hU, g, c, hc, hg⟩ := (isGradientLikeAt_def f X x).1 h
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  refine (isGradientLikeAt_def f₁ X x).2
+    ⟨U ∩ {y | f₁ =ᶠ[𝓝 y] f}, Filter.inter_mem hU hf.eventuallyEq_nhds, g, c, hc, ?_⟩
+  rintro y ⟨hyU, hy⟩
+  rw [mgradient_def, hy.mvfderiv_eq, ← mgradient_def]
+  exact hg y hyU
+
 /-- Being gradient-like for `f` near `x` depends only on the field near `x`: if `X` is
 gradient-like for `f` near `x` and `Y` agrees with `X` near `x`, then so is `Y`. -/
-theorem IsGradientLikeAt.congr_of_eventuallyEq {Y : (x : M) → TangentSpace 𝓘(ℝ, E) x} {x : M}
+theorem IsGradientLikeAt.congr_field {Y : (x : M) → TangentSpace 𝓘(ℝ, E) x} {x : M}
     (h : IsGradientLikeAt f X x) (hXY : ∀ᶠ y in 𝓝 x, Y y = X y) : IsGradientLikeAt f Y x := by
   obtain ⟨U, hU, g, c, hc, hg⟩ := (isGradientLikeAt_def f X x).1 h
   refine (isGradientLikeAt_def f Y x).2 ⟨_, Filter.inter_mem hU hXY, g, c, hc, fun y hy ↦ ?_⟩

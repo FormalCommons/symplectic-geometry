@@ -197,7 +197,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
     · have hxC : x ∉ C := by
         rintro ⟨z, hz, rfl⟩
         exact hx ⟨e.map_target (hst (hCb hz)), by rw [e.right_inv (hst (hCb hz))]; exact hCb hz⟩
-      exact (hW.isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq
+      exact (hW.isGradientLike.isGradientLikeAt x).congr_field
         (eventually_of_mem (hCo.mem_nhds hxC) (hYC t))
   refine ⟨Y, ⟨isSmoothFamily_const ω, ?_, hW.isGeneralizedMorse.contMDiff.comp contMDiff_snd,
     fun t ↦ ⟨hW.isSymplectic, hYs t, ?_, ?_, hW.isProperMap, hW.bddBelow, hW.isGeneralizedMorse,
