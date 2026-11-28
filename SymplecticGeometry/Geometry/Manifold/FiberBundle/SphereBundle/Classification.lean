@@ -166,10 +166,7 @@ theorem symplecticChernNumber_verticalSymplecticSurfaceBundle_eq
   have key : (τ'.bilinFormAt x).restrict (mfderiv IM (𝓡 2) proj x).ker =
       c • (τ.bilinFormAt x).restrict (mfderiv IM (𝓡 2) proj x).ker := by
     refine LinearMap.ext₂ fun u v ↦ ?_
-    rw [LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul,
-      LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply,
-      LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply]
-    exact hcx u u.property v v.property
+    simpa using hcx u u.property v v.property
   -- The two sides differ from `key` only in the fibre type, `(s *ᵖ V) p` against `V (s p)`.
   exact key
 
