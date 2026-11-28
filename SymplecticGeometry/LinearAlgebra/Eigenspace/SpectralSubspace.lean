@@ -8,7 +8,8 @@ module
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.RingTheory.Adjoin.Polynomial.Basic
+import TauCeti.LinearAlgebra.Eigenspace.Aeval
+import TauCeti.LinearAlgebra.Eigenspace.Commute
 import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import SymplecticGeometry.Analysis.Polynomial.ConjugateRoots
@@ -49,8 +50,6 @@ complex conjugation.
 The splitting uses Mathlib's `Polynomial.sup_ker_aeval_eq_ker_aeval_mul_of_coprime` and
 `Polynomial.disjoint_ker_aeval_of_isCoprime`, and the sorting of the irreducible factors of a
 real polynomial along a conjugation-stable set (`Polynomial.exists_eq_mul_of_forall_conj_mem`).
-The invariance under commuting endomorphisms argues as Tau Ceti's
-`Module.End.mapsTo_genEigenspace_aeval_of_comm`.
 
 ## References
 
@@ -127,10 +126,7 @@ theorem mapsTo_spectralSubspace_of_comm {f : Module.End ℝ V} (h : Commute A f)
   intro x hx
   obtain ⟨p, hp, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
   refine mem_spectralSubspace_iff.2 ⟨p, hp, hpS, ?_⟩
-  have hc : Commute (aeval A p) f :=
-    (Algebra.commute_of_mem_adjoin_singleton_of_commute (aeval_mem_adjoin_singleton ℝ A)
-      h.symm).symm
-  rw [← mul_apply_eq_comp, hc.eq, mul_apply_eq_comp, hpx, map_zero]
+  simpa using mapsTo_genEigenspace_aeval_of_comm h p 0 1 (x := x) (by simpa using hpx)
 
 /-- The spectral subspaces of `A` are invariant under `A`. -/
 theorem apply_mem_spectralSubspace {x : V} (hx : x ∈ A.spectralSubspace S) :
@@ -141,14 +137,10 @@ theorem apply_mem_spectralSubspace {x : V} (hx : x ∈ A.spectralSubspace S) :
 subspace of `A` for `S`. -/
 theorem maxGenEigenspace_le_spectralSubspace {μ : ℝ} (hμ : (μ : ℂ) ∈ S) :
     A.maxGenEigenspace μ ≤ A.spectralSubspace S := by
-  intro x hx
-  obtain ⟨k, hk⟩ := (mem_maxGenEigenspace _ _ _).1 hx
-  refine mem_spectralSubspace_iff.2 ⟨(X - C μ) ^ k, pow_ne_zero k (X_sub_C_ne_zero μ),
-    fun z hz => ?_, ?_⟩
-  · simp only [map_pow, map_sub, aeval_X, aeval_C, pow_eq_zero_iff', sub_eq_zero] at hz
-    rw [hz.1]
-    exact hμ
-  · simpa [Algebra.algebraMap_eq_smul_one] using hk
+  refine (maxGenEigenspace_le_maxGenEigenspace_aeval A (X - C μ) μ).trans ?_
+  rw [eval_sub, eval_X, eval_C, sub_self]
+  exact maxGenEigenspace_aeval_le_spectralSubspace (X_sub_C_ne_zero μ) fun z hz => by
+    simp_all [sub_eq_zero]
 
 /-- The spectral subspace of `A` for `S` meets the vectors killed by a power of `q(A)`, for a
 real polynomial `q` with no complex root in `S`, only in `0`. -/
@@ -160,10 +152,7 @@ theorem disjoint_spectralSubspace_maxGenEigenspace_aeval {q : ℝ[X]}
   obtain ⟨p, -, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
   obtain ⟨k, hk⟩ := (mem_maxGenEigenspace _ _ _).1 hx'
   have hcop : IsCoprime p (q ^ k) :=
-    (isCoprime_iff_aeval_ne_zero_of_isAlgClosed (k := ℝ) ℂ p (q ^ k)).2 fun z => by
-      by_cases hz : aeval z p = 0
-      · exact Or.inr (by simpa using pow_ne_zero k fun h => hq z h (hpS z hz))
-      · exact Or.inl hz
+    isCoprime_of_forall_aeval_eq_zero_mem hpS fun z hz => hq z (by simp_all)
   exact Submodule.disjoint_def.1 (disjoint_ker_aeval_of_isCoprime A hcop) x hpx
     (by simpa using hk)
 
@@ -215,12 +204,7 @@ theorem spectralSubspace_le_sup (hT : ∀ z ∈ T, conj z ∈ T) :
     A.spectralSubspace S ≤ A.spectralSubspace (S ∩ T) ⊔ A.spectralSubspace (S \ T) := by
   intro x hx
   obtain ⟨p, hp0, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
-  obtain ⟨b, c, rfl, hbT, hcT⟩ := exists_eq_mul_of_forall_conj_mem hT hp0
-  have hcop : IsCoprime b c :=
-    (isCoprime_iff_aeval_ne_zero_of_isAlgClosed (k := ℝ) ℂ b c).2 fun z => by
-      by_cases hz : aeval z b = 0
-      · exact Or.inr fun h => hcT z h (hbT z hz)
-      · exact Or.inl hz
+  obtain ⟨b, c, rfl, hcop, hbT, hcT⟩ := exists_eq_mul_of_forall_conj_mem hT hp0
   replace hpx : x ∈ LinearMap.ker (aeval A (b * c)) := hpx
   rw [← sup_ker_aeval_eq_ker_aeval_mul_of_coprime A hcop] at hpx
   have hroot {r : ℝ[X]} (hr : r ∣ b * c) (z : ℂ) (hz : aeval z r = 0) : z ∈ S := by
@@ -256,15 +240,11 @@ nonzero constant. -/
 theorem spectralSubspace_empty (A : Module.End ℝ V) : A.spectralSubspace ∅ = ⊥ := by
   refine eq_bot_iff.2 fun x hx => ?_
   obtain ⟨p, hp0, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
-  have hdeg : p.natDegree = 0 := by
-    by_contra h
-    obtain ⟨z, hz⟩ := Complex.exists_root (f := p.map (algebraMap ℝ ℂ))
-      (by rw [degree_map]; exact natDegree_pos_iff_degree_pos.1 (Nat.pos_of_ne_zero h))
-    exact hpS z (by rwa [IsRoot, eval_map_algebraMap] at hz)
-  rw [eq_C_of_natDegree_eq_zero hdeg] at hp0 hpx
-  rw [aeval_C, Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, one_apply_eq_self,
-    smul_eq_zero] at hpx
-  exact (Submodule.mem_bot ℝ).2 (hpx.resolve_left fun h => hp0 (by rw [h, map_zero]))
+  have hdeg : p.degree = 0 := by_contra fun h =>
+    let ⟨z, hz⟩ := IsAlgClosed.exists_aeval_eq_zero ℂ p h
+    hpS z hz
+  rw [eq_C_of_degree_eq_zero hdeg] at hp0 hpx
+  simp_all [Algebra.algebraMap_eq_smul_one]
 
 /-- For a set `S` of complex numbers stable under complex conjugation, the spectral subspaces of
 `A` for `S` and for its complement are complementary. -/

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.RingTheory.PrincipalIdealDomain
 
 /-!
@@ -18,14 +18,17 @@ The complex roots of an irreducible real polynomial are a single root `z` and it
 `Polynomial.quadratic_dvd_of_aeval_eq_zero_im_ne_zero`. Hence, for a set `S ⊆ ℂ` stable
 under conjugation, every nonzero real polynomial is the product of one whose complex roots all
 lie in `S` and one whose complex roots all lie outside `S`
-(`Polynomial.exists_eq_mul_of_forall_conj_mem`): sort its irreducible factors.
+(`Polynomial.exists_eq_mul_of_forall_conj_mem`): sort its irreducible factors. The two factors
+have no common complex root, so they are coprime.
 
 ## Main results
 
 * `Irreducible.eq_or_eq_conj_of_aeval_eq_zero`: two complex roots of an irreducible real
   polynomial are equal or conjugate.
-* `Polynomial.exists_eq_mul_of_forall_conj_mem`: the splitting of a real polynomial along a
-  conjugation-stable set of complex numbers.
+* `Polynomial.isCoprime_of_forall_aeval_eq_zero_mem`: polynomials whose roots in an algebraically
+  closed field are separated by a set are coprime.
+* `Polynomial.exists_eq_mul_of_forall_conj_mem`: the splitting of a real polynomial into coprime
+  factors along a conjugation-stable set of complex numbers.
 -/
 
 public section
@@ -52,13 +55,25 @@ theorem Irreducible.eq_or_eq_conj_of_aeval_eq_zero {a : ℝ[X]} (ha : Irreducibl
 
 namespace Polynomial
 
+/-- Two polynomials over a field `k` are coprime if, for some set `S` in an algebraically closed
+extension `K`, all roots in `K` of the first lie in `S` and no root in `K` of the second does. -/
+theorem isCoprime_of_forall_aeval_eq_zero_mem {k K : Type*} [Field k] [Field K] [IsAlgClosed K]
+    [Algebra k K] {S : Set K} {p q : k[X]} (hp : ∀ z : K, aeval z p = 0 → z ∈ S)
+    (hq : ∀ z : K, aeval z q = 0 → z ∉ S) : IsCoprime p q :=
+  (isCoprime_iff_aeval_ne_zero_of_isAlgClosed (k := k) K p q).2 fun z =>
+    or_iff_not_imp_left.2 fun h hz => hq z hz (hp z (not_not.1 h))
+
 /-- For a set `S` of complex numbers stable under complex conjugation, a nonzero real
-polynomial `p` is the product `b * c` of a real polynomial `b` all of whose complex roots lie in
-`S` and a real polynomial `c` none of whose complex roots lies in `S`. -/
+polynomial `p` is the product `b * c` of two coprime real polynomials, `b` all of whose complex
+roots lie in `S` and `c` none of whose complex roots lies in `S`. -/
 theorem exists_eq_mul_of_forall_conj_mem {S : Set ℂ} (hS : ∀ z ∈ S, conj z ∈ S) {p : ℝ[X]}
     (hp : p ≠ 0) :
-    ∃ b c : ℝ[X], p = b * c ∧ (∀ z : ℂ, aeval z b = 0 → z ∈ S) ∧
+    ∃ b c : ℝ[X], p = b * c ∧ IsCoprime b c ∧ (∀ z : ℂ, aeval z b = 0 → z ∈ S) ∧
       ∀ z : ℂ, aeval z c = 0 → z ∉ S := by
+  suffices ∃ b c : ℝ[X], p = b * c ∧ (∀ z : ℂ, aeval z b = 0 → z ∈ S) ∧
+      ∀ z : ℂ, aeval z c = 0 → z ∉ S by
+    obtain ⟨b, c, h, hb, hc⟩ := this
+    exact ⟨b, c, h, isCoprime_of_forall_aeval_eq_zero_mem hb hc, hb, hc⟩
   induction p using UniqueFactorizationMonoid.induction_on_prime with
   | h₁ => exact absurd rfl hp
   | h₂ u hu =>
