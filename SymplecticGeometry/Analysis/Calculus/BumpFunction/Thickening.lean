@@ -8,11 +8,12 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.MetricSpace.Thickening
+import SymplecticGeometry.Algebra.Order.BigOperators.Group.Finset
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Topology.MetricSpace.Thickening
 
 /-!
-# Smooth cut-offs of thickenings with derivative of size `1 / δ`
+# Smooth cut-offs of thickenings
 
 For a set `K` in a finite-dimensional real normed space `E` and `δ > 0`, there is a smooth
 `β : E → ℝ` with values in `[0, 1]`, equal to `1` on the closed thickening `cthickening δ K`,
@@ -32,9 +33,16 @@ to `K`: for `r, η > 0` there is a smooth `β` with values in `[0, 1]`, equal to
 thickening of `K`, with topological support in `cthickening r K`, and with
 `infDist x K * ‖fderiv ℝ β x‖ ≤ η` everywhere
 (`SymplecticGeometry.exists_contDiff_cutoff_infDist_mul_norm_fderiv_le`). It is the mean of the
-cut-offs above at the scales `r / (3 * 4 ^ k)` for `k < N`. The derivative of the one at scale
-`δ` vanishes unless `δ ≤ infDist x K ≤ 3 * δ`, where `infDist x K` times it is at most `3`, and
-these bands are disjoint, so the mean has `infDist x K * ‖fderiv ℝ β x‖ ≤ 3 / N`.
+cut-offs above at the scales `r / (3 * 4 ^ k)` for `k < N`, which has
+`infDist x K * ‖fderiv ℝ β x‖ ≤ 3 / N`
+(`SymplecticGeometry.exists_contDiff_cutoff_infDist_mul_norm_fderiv_le_three_div`). The derivative
+of the one at scale `δ` vanishes unless `δ ≤ infDist x K ≤ 3 * δ`, where `infDist x K` times it is
+at most `3`, and these bands are disjoint, so at each point at most one term of the mean
+contributes (`Finset.sum_le_of_forall_le_of_ne_zero_imp_eq`). The two facts about one cut-off hold
+for any function that is constant on a thickening of `K` or supported in a closed thickening of
+`K`: `SymplecticGeometry.fderiv_eq_zero_of_eqOn_thickening`,
+`SymplecticGeometry.fderiv_eq_zero_of_tsupport_subset_cthickening` and
+`SymplecticGeometry.infDist_mul_norm_fderiv_le_of_tsupport_subset_cthickening`.
 -/
 
 public section
@@ -107,61 +115,83 @@ theorem exists_contDiff_cutoff_cthickening (K : Set E) {δ : ℝ} (hδ : 0 < δ)
   · exact (norm_fderiv_le_of_lipschitz ℝ (hg.normed_convolution ρ (μ := μ)) (x₀ := x)).trans_eq
       (by rw [one_div]; exact NNReal.coe_mk _ _)
 
-/-- For a set `K` in a finite-dimensional real normed space and `r, η > 0`, there is a smooth
-function with values in `[0, 1]`, equal to `1` on some closed thickening of `K`, with topological
-support in the closed `r`-thickening of `K`, such that the distance to `K` times the norm of its
-derivative is at most `η` everywhere. -/
-theorem exists_contDiff_cutoff_infDist_mul_norm_fderiv_le (K : Set E) {r η : ℝ} (hr : 0 < r)
-    (hη : 0 < η) :
-    ∃ β : E → ℝ, ContDiff ℝ ∞ β ∧ (∀ x, β x ∈ Icc 0 1) ∧
-      (∃ δ > 0, EqOn β 1 (cthickening δ K)) ∧ tsupport β ⊆ cthickening r K ∧
-      ∀ x, infDist x K * ‖fderiv ℝ β x‖ ≤ η := by
+section Band
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+
+/-- A function that is constant on the open `δ`-thickening of a nonempty set `K` has derivative
+zero at every point at distance less than `δ` from `K`. -/
+theorem fderiv_eq_zero_of_eqOn_thickening {K : Set E} (hK : K.Nonempty) {δ : ℝ} {f : E → F}
+    {c : F} (hf : EqOn f (fun _ ↦ c) (thickening δ K)) {x : E} (hx : infDist x K < δ) :
+    fderiv 𝕜 f x = 0 := by
+  have : f =ᶠ[𝓝 x] fun _ ↦ c :=
+    Filter.eventually_of_mem (isOpen_thickening.mem_nhds ((mem_thickening_iff_infDist_lt hK).2 hx))
+      hf
+  rw [this.fderiv_eq, fderiv_const_apply]
+
+/-- A function whose topological support lies in the closed `R`-thickening of a set `K`, with
+`R ≥ 0`, has derivative zero at every point at distance more than `R` from `K`. -/
+theorem fderiv_eq_zero_of_tsupport_subset_cthickening {K : Set E} {R : ℝ} (hR : 0 ≤ R)
+    {f : E → F} (hf : tsupport f ⊆ cthickening R K) {x : E} (hx : R < infDist x K) :
+    fderiv 𝕜 f x = 0 := by
+  refine fderiv_of_notMem_tsupport (𝕜 := 𝕜) fun hx' ↦ ?_
   rcases K.eq_empty_or_nonempty with rfl | hK
-  · exact ⟨0, contDiff_const, fun _ ↦ ⟨le_rfl, zero_le_one⟩, ⟨1, one_pos, by simp⟩, by simp,
-      fun x ↦ by simp [hη.le]⟩
-  obtain ⟨N, hN⟩ := exists_nat_gt (3 / η)
-  have hN0 : (0 : ℝ) < N := (div_pos three_pos hη).trans hN
+  · simpa using hf hx'
+  exact hx.not_ge ((TauCeti.mem_cthickening_iff_infDist_le hK hR).1 (hf hx'))
+
+/-- If the topological support of `f` lies in the closed `R`-thickening of `K`, with `R ≥ 0`,
+and `‖fderiv 𝕜 f x‖ ≤ C`, then the distance from `x` to `K` times `‖fderiv 𝕜 f x‖` is at most
+`R * C`. -/
+theorem infDist_mul_norm_fderiv_le_of_tsupport_subset_cthickening {K : Set E} {R C : ℝ}
+    (hR : 0 ≤ R) {f : E → F} (hf : tsupport f ⊆ cthickening R K) {x : E}
+    (hC : ‖fderiv 𝕜 f x‖ ≤ C) : infDist x K * ‖fderiv 𝕜 f x‖ ≤ R * C := by
+  by_cases hx : R < infDist x K
+  · rw [fderiv_eq_zero_of_tsupport_subset_cthickening hR hf hx, norm_zero, mul_zero]
+    exact mul_nonneg hR ((norm_nonneg _).trans hC)
+  · exact mul_le_mul (not_lt.1 hx) hC (norm_nonneg _) hR
+
+end Band
+
+/-- For a set `K` in a finite-dimensional real normed space, `r > 0` and `N ≥ 1`, there is a
+smooth function with values in `[0, 1]`, equal to `1` on the closed `r / (3 * 4 ^ N)`-thickening
+of `K`, with topological support in the closed `r`-thickening of `K`, such that the distance to
+`K` times the norm of its derivative is at most `3 / N` everywhere. -/
+theorem exists_contDiff_cutoff_infDist_mul_norm_fderiv_le_three_div (K : Set E) {r : ℝ}
+    (hr : 0 < r) {N : ℕ} (hN : 0 < N) :
+    ∃ β : E → ℝ, ContDiff ℝ ∞ β ∧ (∀ x, β x ∈ Icc 0 1) ∧
+      EqOn β 1 (cthickening (r / (3 * 4 ^ N)) K) ∧ tsupport β ⊆ cthickening r K ∧
+      ∀ x, infDist x K * ‖fderiv ℝ β x‖ ≤ 3 / N := by
+  rcases K.eq_empty_or_nonempty with rfl | hK
+  · exact ⟨0, contDiff_const, fun _ ↦ ⟨le_rfl, zero_le_one⟩, by simp, by simp,
+      fun x ↦ by
+        simp only [infDist_empty, fderiv_zero, Pi.zero_apply, norm_zero, mul_zero]; positivity⟩
+  have hN0 : (0 : ℝ) < N := Nat.cast_pos.2 hN
   -- The scales `δ k = r / (3 * 4 ^ k)`; the bands `[δ k, 3 * δ k]` are pairwise disjoint.
   let δ : ℕ → ℝ := fun k ↦ r / (3 * 4 ^ k)
   have hδ (k : ℕ) : 0 < δ k := by positivity
   have h3δ (k : ℕ) : 3 * δ k ≤ r := by
-    have : (1 : ℝ) ≤ 4 ^ k := one_le_pow₀ (by norm_num)
     simp only [δ]
-    rw [mul_div_assoc', div_le_iff₀ (by positivity)]
-    nlinarith
+    rw [mul_div_assoc', mul_div_mul_left _ _ three_ne_zero]
+    exact div_le_self hr.le (one_le_pow₀ (by norm_num))
   have hanti {j k : ℕ} (hjk : j < k) : 4 * δ k ≤ δ j := by
-    have : (4 : ℝ) ^ (j + 1) ≤ 4 ^ k := pow_le_pow_right₀ (by norm_num) hjk
     simp only [δ]
-    rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
-    rw [pow_succ] at this
-    nlinarith
+    field_simp
+    exact (pow_succ' (4 : ℝ) j).symm ▸ pow_le_pow_right₀ (by norm_num) hjk
   choose b hb hb01 hb1 hbs hbd using fun k ↦ exists_contDiff_cutoff_cthickening K (hδ k)
-  -- The derivative of `b k` vanishes off the band `δ k ≤ infDist x K ≤ 3 * δ k`.
-  have hband (k : ℕ) (x : E) (hx : fderiv ℝ (b k) x ≠ 0) :
-      δ k ≤ infDist x K ∧ infDist x K ≤ 3 * δ k := by
-    constructor
-    · by_contra! h
-      have : b k =ᶠ[𝓝 x] fun _ ↦ (1 : ℝ) :=
-        Filter.eventually_of_mem
-          (isOpen_thickening.mem_nhds ((mem_thickening_iff_infDist_lt hK).2 h))
-          fun y hy ↦ hb1 k (thickening_subset_cthickening _ _ hy)
-      exact hx (by rw [this.fderiv_eq, fderiv_const_apply])
-    · by_contra! h
-      refine hx (fderiv_of_notMem_tsupport (𝕜 := ℝ) fun hx' ↦ h.not_ge ?_)
-      exact (TauCeti.mem_cthickening_iff_infDist_le hK (by linarith [hδ k])).1 (hbs k hx')
-  have hmul (k : ℕ) (x : E) : infDist x K * ‖fderiv ℝ (b k) x‖ ≤ 3 := by
-    by_cases hx : fderiv ℝ (b k) x = 0
-    · simp [hx]
-    calc infDist x K * ‖fderiv ℝ (b k) x‖ ≤ 3 * δ k * (1 / δ k) :=
-          mul_le_mul (hband k x hx).2 (hbd k x) (norm_nonneg _) (by linarith [hδ k])
-      _ = 3 := by field_simp [(hδ k).ne']
+  -- The derivative of `b k` vanishes off the band `δ k ≤ infDist x K ≤ 3 * δ k`, so no two of
+  -- them are nonzero at the same point.
   have hdisj {j k : ℕ} (x : E) (hjk : j < k) (hj : fderiv ℝ (b j) x ≠ 0)
       (hk : fderiv ℝ (b k) x ≠ 0) : False := by
-    linarith [(hband j x hj).1, (hband k x hk).2, hanti hjk, hδ k]
+    have h1 := not_lt.1 fun h ↦ hj (fderiv_eq_zero_of_eqOn_thickening hK
+      ((hb1 j).mono (thickening_subset_cthickening _ _)) h)
+    have h2 := not_lt.1 fun h ↦ hk (fderiv_eq_zero_of_tsupport_subset_cthickening
+      (by linarith [hδ k]) (hbs k) h)
+    linarith [hanti hjk, hδ k]
   -- The average of the first `N` cut-offs.
   refine ⟨fun x ↦ (N : ℝ)⁻¹ * ∑ k ∈ Finset.range N, b k x,
-    contDiff_const.mul (ContDiff.sum fun k _ ↦ hb k), fun x ↦ ⟨?_, ?_⟩,
-    ⟨δ N, hδ N, fun x hx ↦ ?_⟩, ?_, fun x ↦ ?_⟩
+    contDiff_const.mul (ContDiff.sum fun k _ ↦ hb k), fun x ↦ ⟨?_, ?_⟩, fun x hx ↦ ?_, ?_,
+    fun x ↦ ?_⟩
   · exact mul_nonneg (by positivity) (Finset.sum_nonneg fun k _ ↦ (hb01 k x).1)
   · refine inv_mul_le_one_of_le₀ ?_ hN0.le
     simpa using Finset.sum_le_sum fun k (_ : k ∈ Finset.range N) ↦ (hb01 k x).2
@@ -174,29 +204,40 @@ theorem exists_contDiff_cutoff_infDist_mul_norm_fderiv_le (K : Set E) {r η : �
   · have hdiff (k : ℕ) : DifferentiableAt ℝ (b k) x :=
       ((hb k).differentiable (by simp)).differentiableAt
     rw [fderiv_const_mul (DifferentiableAt.fun_sum fun k _ ↦ hdiff k),
-      fderiv_fun_sum fun k _ ↦ hdiff k, norm_smul, Real.norm_of_nonneg (by positivity)]
+      fderiv_fun_sum fun k _ ↦ hdiff k, norm_smul, Real.norm_of_nonneg (by positivity),
+      div_eq_inv_mul]
+    -- Each term is at most `3`, and at most one of them is nonzero.
     have hsum : ∑ k ∈ Finset.range N, infDist x K * ‖fderiv ℝ (b k) x‖ ≤ 3 := by
-      by_cases h : ∃ k ∈ Finset.range N, fderiv ℝ (b k) x ≠ 0
-      · obtain ⟨k, hk, hkx⟩ := h
-        rw [Finset.sum_eq_single k (fun j _ hjk ↦ ?_) (fun h ↦ (h hk).elim)]
-        · exact hmul k x
-        by_cases hj : fderiv ℝ (b j) x = 0
-        · rw [hj, norm_zero, mul_zero]
-        rcases hjk.lt_or_gt with hjk | hjk
-        · exact (hdisj x hjk hj hkx).elim
-        · exact (hdisj x hjk hkx hj).elim
-      · push Not at h
-        rw [Finset.sum_eq_zero fun k hk ↦ by rw [h k hk, norm_zero, mul_zero]]
-        norm_num
-    calc infDist x K * ((N : ℝ)⁻¹ * ‖∑ k ∈ Finset.range N, fderiv ℝ (b k) x‖)
-        ≤ (N : ℝ)⁻¹ * ∑ k ∈ Finset.range N, infDist x K * ‖fderiv ℝ (b k) x‖ := by
+      refine Finset.sum_le_of_forall_le_of_ne_zero_imp_eq three_pos.le (fun k _ ↦ ?_)
+        fun j _ k _ hj hk ↦ ?_
+      · exact (infDist_mul_norm_fderiv_le_of_tsupport_subset_cthickening (by linarith [hδ k])
+          (hbs k) (hbd k x)).trans_eq (by field_simp [(hδ k).ne'])
+      replace hj := norm_ne_zero_iff.1 (right_ne_zero_of_mul hj)
+      replace hk := norm_ne_zero_iff.1 (right_ne_zero_of_mul hk)
+      rcases lt_trichotomy j k with h | h | h
+      exacts [(hdisj x h hj hk).elim, h, (hdisj x h hk hj).elim]
+    calc _ ≤ (N : ℝ)⁻¹ * ∑ k ∈ Finset.range N, infDist x K * ‖fderiv ℝ (b k) x‖ := by
           rw [mul_left_comm, ← Finset.mul_sum]
-          exact mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg_left (norm_sum_le _ _) infDist_nonneg) (by positivity)
-      _ ≤ (N : ℝ)⁻¹ * 3 := mul_le_mul_of_nonneg_left hsum (by positivity)
-      _ ≤ η := by
-          rw [inv_mul_le_iff₀ hN0]
-          linarith [(div_lt_iff₀ hη).1 hN]
+          gcongr
+          exacts [infDist_nonneg, norm_sum_le _ _]
+      _ ≤ (N : ℝ)⁻¹ * 3 := by gcongr
+
+/-- For a set `K` in a finite-dimensional real normed space and `r, η > 0`, there is a smooth
+function with values in `[0, 1]`, equal to `1` on some closed thickening of `K`, with topological
+support in the closed `r`-thickening of `K`, such that the distance to `K` times the norm of its
+derivative is at most `η` everywhere. -/
+theorem exists_contDiff_cutoff_infDist_mul_norm_fderiv_le (K : Set E) {r η : ℝ} (hr : 0 < r)
+    (hη : 0 < η) :
+    ∃ β : E → ℝ, ContDiff ℝ ∞ β ∧ (∀ x, β x ∈ Icc 0 1) ∧
+      (∃ δ > 0, EqOn β 1 (cthickening δ K)) ∧ tsupport β ⊆ cthickening r K ∧
+      ∀ x, infDist x K * ‖fderiv ℝ β x‖ ≤ η := by
+  obtain ⟨N, hN⟩ := exists_nat_gt (3 / η)
+  have hN0 : (0 : ℝ) < N := (div_pos three_pos hη).trans hN
+  obtain ⟨β, hβ, hβ01, hβ1, hβs, hβd⟩ :=
+    exists_contDiff_cutoff_infDist_mul_norm_fderiv_le_three_div K hr (Nat.cast_pos.1 hN0)
+  refine ⟨β, hβ, hβ01, ⟨_, by positivity, hβ1⟩, hβs, fun x ↦ (hβd x).trans ?_⟩
+  rw [div_le_iff₀ hN0]
+  linarith [(div_lt_iff₀ hη).1 hN]
 
 end SymplecticGeometry
 
