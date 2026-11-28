@@ -36,12 +36,11 @@ variable, and Proposition 3.26 is not used.
   `TauCeti.exists_abs_sq_mul_deriv_deriv_logCutoffProfile_le`, both `t ψ'` and `t² ψ''` are
   `O(1 / Λ)` for `Λ = log (L / t₀)`, which is large once `t₀` is small, while `b + (a - b) ψ`
   lies between `a` and `b`. This `g` need not be concave.
-* `SymplecticGeometry.isStrictlyPlurisubharmonicAt_sub_shape_fst`: if
-  `g' + 2 min(g'', 0) t > 1` at `t = t p`, then `g (t q) - s q` is strictly plurisubharmonic at
-  `p`; the case `f s = -s` of `SymplecticGeometry.isStrictlyPlurisubharmonicAt_shape`.
 * `SymplecticGeometry.eventually_exists_contDiff_isStrictlyPlurisubharmonicAt_sub_shape_fst`:
-  the two together, for `b = 64` and `L = γ²`, the form in which the proof of Theorem 4.2 joins
-  `64 t - s` to `a t - s` on `{γ² ≤ t}`.
+  this `g`, for `b = 64` and `L = γ²`, with the strict plurisubharmonicity of `g (t q) - s q`
+  that `SymplecticGeometry.isStrictlyPlurisubharmonicAt_sub_shape_fst` of `Surround/Shape.lean`
+  then gives: the form in which the proof of Theorem 4.2 joins `64 t - s` to `a t - s` on
+  `{γ² ≤ t}`.
 
 ## References
 
@@ -154,22 +153,6 @@ theorem eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici {a b L : ℝ} (ha :
     (mul_nonneg ht (deriv_logCutoffProfile_nonneg ht₀₀ h2 t))
     (mul_deriv_logCutoffProfile_le ht₀₀ h4 t) (hc₁ ht₀₀ h4 t) hΛc
   convert H using 4
-  ring
-
-/-- If `g` is `C²` at `t = t p` and `1 < g' t + 2 min(g'' t, 0) t`, then
-`q ↦ g (t q) - s q`, in the shape coordinates `s` and `t`, is strictly plurisubharmonic at
-`p`. -/
-theorem isStrictlyPlurisubharmonicAt_sub_shape_fst {g : ℝ → ℝ}
-    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
-    (hg : ContDiffAt ℝ 2 g (shape p).2)
-    (h : 1 < deriv g (shape p).2 + 2 * min (iteratedDeriv 2 g (shape p).2) 0 * (shape p).2) :
-    IsStrictlyPlurisubharmonicAt (fun q ↦ g (shape q).2 - (shape q).1) p := by
-  have hf₁ (s : ℝ) : deriv (fun s : ℝ ↦ -s) s = -1 := by simp
-  have hf₂ (s : ℝ) : iteratedDeriv 2 (fun s : ℝ ↦ -s) s = 0 := by simp [iteratedDeriv_succ]
-  have H := isStrictlyPlurisubharmonicAt_shape (f := fun s ↦ -s) (g := g) (p := p)
-    (by fun_prop) hg (by rw [hf₁, hf₂, min_self, mul_zero, zero_mul, add_zero]; linarith)
-    (fun _ ↦ by linarith)
-  convert H using 2 with q
   ring
 
 /-- For `1 < a` and `0 < γ`, for every small enough `t₀ > 0` there is a smooth `g` that is

@@ -1243,7 +1243,7 @@ it into issues; the overview fixes its folders and its dependencies.
   finite dimensions is recovered from its bilinear form; the skew part of a
   continuous bilinear map; carrying a form along an equivalence; the adjoint
   `ContinuousLinearMap.bilinAdjoint` of a map for two forms) and
-  `LinearAlgebra/SesquilinearForm.lean` (an alternating form minus its
+  `LinearAlgebra/SesquilinearForm/Basic.lean` (an alternating form minus its
   transpose is twice the form),
   `Geometry/Symplectic/Darboux/EuclideanBasis.lean` (the coordinates of a
   basis adapted to $J$ are complex linear),
@@ -3030,10 +3030,9 @@ Shared with `atlas/symplectic-fibrations.md`, whose parts extend it.
   $H^{-1}([a,b])$ of a symplectic manifold with a Hamiltonian circle
   action, free on the band, with $H$ of image $[a,b]$ there, is of this
   form; the band is a manifold with boundary $H^{-1}(a)\cup H^{-1}(b)$);
-  `Geometry/Symplectic/Moser/Equivariant.lean` (a Moser isotopy built from
-  invariant primitives of a family of invariant forms is equivariant, and
-  the equivariant relative Moser theorem, which makes its primitive
-  invariant by averaging it over the group);
+  `Geometry/Symplectic/Moser/Equivariant.lean` (the equivariant relative
+  Moser theorem along the local flow, which makes its primitive invariant
+  by averaging it over the group);
   and `Geometry/Manifold/FiberBundle/Principal/RealChernClass.lean` (the real
   first Chern class $-(2\pi)^{-1}[F_\alpha]$ of a circle bundle). The
   principal bundle of a free action of a compact Lie group over the quotient

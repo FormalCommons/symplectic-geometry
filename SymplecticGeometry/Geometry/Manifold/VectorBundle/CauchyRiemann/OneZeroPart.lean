@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
+import SymplecticGeometry.Geometry.Symplectic.Complex.InnerProductSpace
 
 /-!
 # The `(1,0)`-part of a one-form
@@ -31,6 +32,10 @@ For a covariant derivative `D` on `V` and a section `s`, the one-form `η = D s 
 `∂ s(x) = j.oneZeroPart (D s x)` and `∂̄ s(x) = j.zeroOnePart (D s x)`, and the decomposition reads
 `∂ s(x) + ∂̄ s(x) = D s(x)`. Nothing here depends on `D`, so the statements are about one-forms.
 
+Both parts of a one-form with values in a product `V x × W x` are taken componentwise
+(`TauCeti.SmoothAlmostComplexStructure.oneZeroPart_prod`,
+`TauCeti.SmoothAlmostComplexStructure.zeroOnePart_prod`).
+
 Both parts are also written as Tau Ceti's `TauCeti.complexLinearPart` and
 `TauCeti.complexAntilinearPart` for the pointwise structures `j.almostComplexStructureAt x` and
 `TauCeti.AlmostComplexStructure.ofComplexModule (V x)`, turned into continuous maps by
@@ -46,6 +51,20 @@ operators `TauCeti.complexLinearPartContinuousLinearMap` and
 which is how the hypotheses of the zero set results of
 `SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet` are stated.
 
+For a complex-valued one-form `η` and a vector `w` of the fibre, the two parts of the rank-one form
+`η ⊗ w = η.smulRight w` are `v ↦ ½ (η v ∓ i η (j v)) • w`
+(`TauCeti.SmoothAlmostComplexStructure.oneZeroPart_smulRight_apply`,
+`TauCeti.SmoothAlmostComplexStructure.zeroOnePart_smulRight_apply`). This is the computation inside
+Tau Ceti's proof of `TauCeti.SmoothAlmostComplexStructure.zeroOnePart_smulRight_eq_zero_iff`. In
+terms of the real one-forms `a = Re η + Im η ∘ j` and `b = Re η - Im η ∘ j` they are
+`v ↦ ½ (a v - i a (j v)) • w` and `v ↦ ½ (b v + i b (j v)) • w`. If `j x` preserves the norms
+of a metric on `T_x M`, their operator norms are `‖a‖ ‖w‖ / 2` and `‖b‖ ‖w‖ / 2`
+(`TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_smulRight`,
+`TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_smulRight`), since the real-linear map
+`v ↦ a v - i a (j v)` has norm `‖a‖`
+(`TauCeti.AlmostComplexStructure.norm_eq_of_forall_apply_eq_sub_I_mul`). These formulas come from
+the proof of Lemma 12 of [Giroux2017].
+
 ## Main definitions
 
 * `TauCeti.SmoothAlmostComplexStructure.oneZeroPart`: the `(1,0)`-part of a one-form.
@@ -55,12 +74,16 @@ which is how the hypotheses of the zero set results of
 * `TauCeti.SmoothAlmostComplexStructure.oneZeroPart_add_zeroOnePart`: `η^{1,0} + η^{0,1} = η`.
 * `TauCeti.SmoothAlmostComplexStructure.zeroOnePart_oneZeroPart`: the `(1,0)`-part has no
   `(0,1)`-part.
+* `TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_smulRight`,
+  `TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_smulRight`: the operator norms of the
+  two parts of a rank-one form `η ⊗ w`.
 
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   Appendix C.1.
 * [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996].
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B.
 -/
 
 public section
@@ -166,6 +189,76 @@ theorem oneZeroPart_complex_smul (c : ℂ) (η : TangentSpace I x →L[ℝ] V x)
     j.oneZeroPart (c • η) = c • j.oneZeroPart η := by
   simp only [oneZeroPart_eq_sub_zeroOnePart, zeroOnePart_complex_smul, smul_sub]
 
+/-! ### Rank-one one-forms -/
+
+/-- The `(1,0)`-part of the rank-one form `η ⊗ w`, for a complex-valued one-form `η`, is
+`v ↦ ½ (η v - i η (j v)) • w`. -/
+theorem oneZeroPart_smulRight_apply (η : TangentSpace I x →L[ℝ] ℂ) (w : V x)
+    (v : TangentSpace I x) :
+    j.oneZeroPart (η.smulRight w) v = (2⁻¹ * (η v - Complex.I * η (j x v))) • w := by
+  rw [oneZeroPart_apply, ContinuousLinearMap.smulRight_apply,
+    ContinuousLinearMap.smulRight_apply, RCLike.real_smul_eq_coe_smul (K := ℂ)]
+  simp only [smul_smul, ← sub_smul]
+  push_cast
+  ring_nf
+
+/-- The `(0,1)`-part of the rank-one form `η ⊗ w`, for a complex-valued one-form `η`, is
+`v ↦ ½ (η v + i η (j v)) • w`. -/
+theorem zeroOnePart_smulRight_apply (η : TangentSpace I x →L[ℝ] ℂ) (w : V x)
+    (v : TangentSpace I x) :
+    j.zeroOnePart (η.smulRight w) v = (2⁻¹ * (η v + Complex.I * η (j x v))) • w := by
+  rw [zeroOnePart_apply, ContinuousLinearMap.smulRight_apply,
+    ContinuousLinearMap.smulRight_apply, RCLike.real_smul_eq_coe_smul (K := ℂ)]
+  simp only [smul_smul, ← add_smul]
+  push_cast
+  ring_nf
+
+/-- In terms of the real one-form `a = Re η + Im η ∘ j`, the `(1,0)`-part of `η ⊗ w` is
+`v ↦ ½ (a v - i a (j v)) • w`. -/
+theorem oneZeroPart_smulRight_apply_eq_re_add_im (η : TangentSpace I x →L[ℝ] ℂ) (w : V x)
+    (v : TangentSpace I x) :
+    j.oneZeroPart (η.smulRight w) v =
+      (2⁻¹ * (((Complex.reCLM ∘L η + Complex.imCLM ∘L η ∘L j.toEndomorphism x) v : ℂ) -
+        Complex.I * (Complex.reCLM ∘L η + Complex.imCLM ∘L η ∘L j.toEndomorphism x) (j x v)))
+        • w := by
+  rw [oneZeroPart_smulRight_apply]
+  congr 2
+  apply Complex.ext <;> simp [j.apply_apply]; ring
+
+/-- In terms of the real one-form `b = Re η - Im η ∘ j`, the `(0,1)`-part of `η ⊗ w` is
+`v ↦ ½ (b v + i b (j v)) • w`. -/
+theorem zeroOnePart_smulRight_apply_eq_re_sub_im (η : TangentSpace I x →L[ℝ] ℂ) (w : V x)
+    (v : TangentSpace I x) :
+    j.zeroOnePart (η.smulRight w) v =
+      (2⁻¹ * (((Complex.reCLM ∘L η - Complex.imCLM ∘L η ∘L j.toEndomorphism x) v : ℂ) +
+        Complex.I * (Complex.reCLM ∘L η - Complex.imCLM ∘L η ∘L j.toEndomorphism x) (j x v)))
+        • w := by
+  rw [zeroOnePart_smulRight_apply]
+  congr 2
+  apply Complex.ext <;> simp [j.apply_apply] <;> ring
+
+section Prod
+
+variable {W : M → Type*} [∀ x, TopologicalSpace (W x)] [∀ x, AddCommGroup (W x)]
+  [∀ x, Module ℂ (W x)] [∀ x, Module ℝ (W x)] [∀ x, IsTopologicalAddGroup (W x)]
+  [∀ x, ContinuousSMul ℝ (W x)] [∀ x, IsScalarTower ℝ ℂ (W x)] [∀ x, ContinuousSMul ℂ (W x)]
+
+/-- The `(0,1)`-part of a one-form with values in `V x × W x` is the pair of the `(0,1)`-parts of
+its components. -/
+theorem zeroOnePart_prod (η : TangentSpace I x →L[ℝ] V x) (θ : TangentSpace I x →L[ℝ] W x) :
+    j.zeroOnePart (V := fun y ↦ V y × W y) (η.prod θ) =
+      (j.zeroOnePart η).prod (j.zeroOnePart θ) := by
+  ext v <;> simp [zeroOnePart_apply]
+
+/-- The `(1,0)`-part of a one-form with values in `V x × W x` is the pair of the `(1,0)`-parts of
+its components. -/
+theorem oneZeroPart_prod (η : TangentSpace I x →L[ℝ] V x) (θ : TangentSpace I x →L[ℝ] W x) :
+    j.oneZeroPart (V := fun y ↦ V y × W y) (η.prod θ) =
+      (j.oneZeroPart η).prod (j.oneZeroPart θ) := by
+  ext v <;> simp [oneZeroPart_apply]
+
+end Prod
+
 section FiniteDimensional
 
 variable [FiniteDimensional ℝ E]
@@ -220,6 +313,50 @@ theorem zeroOnePart_eq_complexAntilinearPartContinuousLinearMap
       (Complex.smulIEquiv (W x) : W x →L[ℝ] W x) η := by
   ext v
   simp [zeroOnePart_apply, complexAntilinearPart_apply]
+
+/-- For a metric on `T_x M` for which `j x` preserves norms, the `(1,0)`-part of the rank-one form
+`η ⊗ w` has operator norm `‖a‖ ‖w‖ / 2`, where `a = Re η + Im η ∘ j` is the real one-form of
+`TauCeti.SmoothAlmostComplexStructure.oneZeroPart_smulRight_apply_eq_re_add_im`. -/
+theorem norm_oneZeroPart_smulRight (hj : ∀ v : TangentSpace I x, ‖j x v‖ = ‖v‖)
+    (η : TangentSpace I x →L[ℝ] ℂ) (w : W x) :
+    ‖j.oneZeroPart (η.smulRight w)‖ =
+      ‖Complex.reCLM ∘L η + Complex.imCLM ∘L η ∘L j.toEndomorphism x‖ * ‖w‖ / 2 := by
+  set a := Complex.reCLM ∘L η + Complex.imCLM ∘L η ∘L j.toEndomorphism x
+  set c := Complex.ofRealCLM ∘L a.smulRight (‖w‖ / 2)
+  have hf := (j.almostComplexStructureAt x).norm_eq_of_forall_apply_eq_sub_I_mul
+    (fun v ↦ by simpa only [almostComplexStructureAt_apply] using hj v) (a.smulRight (‖w‖ / 2))
+    (c - Complex.I • (c ∘L j.toEndomorphism x)) (fun v ↦ by simp [c])
+  rw [ContinuousLinearMap.norm_smulRight_apply, Real.norm_of_nonneg (by positivity)] at hf
+  rw [mul_div_assoc, ← hf]
+  refine ContinuousLinearMap.opNorm_ext _ _ fun v ↦ ?_
+  have hL : j.oneZeroPart (η.smulRight w) v = (2⁻¹ * ((a v : ℂ) - Complex.I * a (j x v))) • w :=
+    oneZeroPart_smulRight_apply_eq_re_add_im j η w v
+  have h : (c - Complex.I • (c ∘L j.toEndomorphism x)) v =
+      (a v - Complex.I * a (j x v)) * (‖w‖ / 2 : ℝ) := by
+    simp [c]
+    ring
+  rw [hL, h, norm_smul, norm_mul, norm_mul, Complex.norm_real,
+    Real.norm_of_nonneg (by positivity)]
+  norm_num
+  ring
+
+/-- For a metric on `T_x M` for which `j x` preserves norms, the `(0,1)`-part of the rank-one form
+`η ⊗ w` has operator norm `‖b‖ ‖w‖ / 2`, where `b = Re η - Im η ∘ j` is the real one-form of
+`TauCeti.SmoothAlmostComplexStructure.zeroOnePart_smulRight_apply_eq_re_sub_im`. -/
+theorem norm_zeroOnePart_smulRight (hj : ∀ v : TangentSpace I x, ‖j x v‖ = ‖v‖)
+    (η : TangentSpace I x →L[ℝ] ℂ) (w : W x) :
+    ‖j.zeroOnePart (η.smulRight w)‖ =
+      ‖Complex.reCLM ∘L η - Complex.imCLM ∘L η ∘L j.toEndomorphism x‖ * ‖w‖ / 2 := by
+  have hb : Complex.reCLM ∘L η - Complex.imCLM ∘L η ∘L j.toEndomorphism x =
+      Complex.reCLM ∘L (Complex.conjCLE : ℂ →L[ℝ] ℂ) ∘L η +
+        Complex.imCLM ∘L ((Complex.conjCLE : ℂ →L[ℝ] ℂ) ∘L η) ∘L j.toEndomorphism x := by
+    ext v
+    simp [sub_eq_add_neg]
+  rw [hb, ← norm_oneZeroPart_smulRight j hj]
+  refine ContinuousLinearMap.opNorm_ext _ _ fun v ↦ ?_
+  rw [zeroOnePart_smulRight_apply, oneZeroPart_smulRight_apply, norm_smul, norm_smul,
+    ← Complex.norm_conj (2⁻¹ * (η v + Complex.I * η (j x v)))]
+  simp [sub_eq_add_neg]
 
 end Normed
 
