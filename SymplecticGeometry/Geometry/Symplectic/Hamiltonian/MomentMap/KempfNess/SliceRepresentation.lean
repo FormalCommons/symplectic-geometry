@@ -9,6 +9,10 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Kempf
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stabilizer
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import TauCeti.Analysis.Normed.Operator.InvariantSubmodule
+public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
+public import TauCeti.Geometry.Manifold.GroupAction.TangentRepresentation
+public import TauCeti.RepresentationTheory.Continuous.Subrepresentation
+import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.AlmostComplex
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.HolomorphicChart
 
@@ -34,6 +38,12 @@ commutes with `J x`. The operator `J x ∘ A_ξ` preserves the closed subspace `
 exponential does too (`ContinuousLinearMap.forall_exp_smul_mem_invtSubmodule_iff`), and the
 exponential commutes with `J x` (`TauCeti.commute_exp_toEndomorphism_comp_isotropyLinearization`).
 
+So `Gc₀` acts on `S` by `g ↦ dg_x`, `J x`-linearly: this is Tau Ceti's
+`TauCeti.tangentRepresentation` of the stabilizer, restricted along the inclusion of `Gc₀`
+(`ContRepresentation.restrict`) and to `S` (`ContRepresentation.subrepresentation`). For the Lie
+group structure of `Gc₀` as a closed subgroup it is smooth, by
+`TauCeti.contMDiff_tangentRepresentation_restrict_inclusion`.
+
 ## Main results
 
 * `SymplecticGeometry.IsComplexifiedAction.exists_mfderiv_smul_eq_exp_comp`: the differential at
@@ -42,6 +52,12 @@ exponential commutes with `J x` (`TauCeti.commute_exp_toEndomorphism_comp_isotro
   complex orbit normal space at `x` into itself.
 * `SymplecticGeometry.IsComplexifiedAction.commute_mfderiv_smul_toEndomorphism`: it commutes with
   `J x`.
+* `SymplecticGeometry.IsComplexifiedAction.sliceRepresentation`: the representation of `Gc₀` on
+  `S`, with its value `SymplecticGeometry.IsComplexifiedAction.coe_sliceRepresentation_apply`.
+* `SymplecticGeometry.IsComplexifiedAction.sliceRepresentation_apply_almostComplex`: it commutes
+  with `J x`.
+* `SymplecticGeometry.IsComplexifiedAction.contMDiff_sliceRepresentation_apply`: it is smooth on
+  `Gc₀`.
 
 ## References
 
@@ -183,6 +199,97 @@ theorem IsComplexifiedAction.commute_mfderiv_smul_toEndomorphism
   rw [hdg]
   exact (commute_exp_toEndomorphism_comp_isotropyLinearization
     (fun g _ v ↦ hJG g x v) ξ).mul_left hu'
+
+variable [IsTopologicalGroup Gc]
+
+/-- **The representation of the identity component of the stabilizer on the complex orbit normal
+space.** In the setting of `IsComplexifiedAction.mfderiv_smul_apply_mem_complexOrbitNormal`, let
+`Gc₀` be the identity component of the stabilizer of `x` in `Gc`. An element `g` of `Gc₀` acts on
+the complex orbit normal space `S` at `x` by the differential `dg_x` of `g • ·` at `x`: this is
+Tau Ceti's tangent representation of the stabilizer, restricted along the inclusion of `Gc₀` and
+then to the invariant subspace `S`. -/
+noncomputable def IsComplexifiedAction.sliceRepresentation (h : IsComplexifiedAction C J)
+    (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
+    (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) (hJi : J.IsIntegrable)
+    (hJG : ∀ (g : G) (y : M) (v : TangentSpace I' y),
+      mfderiv I' I' (fun z : M ↦ g • z) y (J y v) =
+        J (g • y) (mfderiv I' I' (fun z : M ↦ g • z) y v))
+    {x : M} (hx : μ x = 0) (hK : IsCompact (stabilizer G x : Set G))
+    (hσG : ∀ g ∈ stabilizer G x, SmoothForm.mpullback (fun y : M ↦ g • y)
+      (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ) :
+    ContRepresentation ℝ (stabilizer Gc x).ambientConnectedComponentOfOne
+      (complexOrbitNormal I G J x) :=
+  ((tangentRepresentation (I := I') fun g _ ↦
+      ContMDiffSMul.mdifferentiable_const_smul (I := IC) (n := ∞) (by simp) g x).restrict
+      (Subgroup.inclusion (stabilizer Gc x).ambientConnectedComponentOfOne_le)).subrepresentation
+    _ fun g _ hv ↦ by
+      rw [ContRepresentation.restrict_apply_apply, tangentRepresentation_apply]
+      exact h.mfderiv_smul_apply_mem_complexOrbitNormal hμ hg hJi hJG hx hK hσG
+        ((stabilizer Gc x).ambientConnectedComponentOfOne_le g.property) hv
+
+variable {h : IsComplexifiedAction C J} {hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x}
+  {hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)} {hJi : J.IsIntegrable}
+  {hJG : ∀ (g : G) (y : M) (v : TangentSpace I' y),
+    mfderiv I' I' (fun z : M ↦ g • z) y (J y v) =
+      J (g • y) (mfderiv I' I' (fun z : M ↦ g • z) y v)}
+  {x : M} {hx : μ x = 0} {hK : IsCompact (stabilizer G x : Set G)}
+  {hσG : ∀ g ∈ stabilizer G x, SmoothForm.mpullback (fun y : M ↦ g • y)
+    (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ}
+
+/-- An element `g` of the identity component of the stabilizer acts on a vector `v` of the complex
+orbit normal space by the differential of `g • ·` at `x`. -/
+@[simp]
+theorem IsComplexifiedAction.coe_sliceRepresentation_apply
+    (g : (stabilizer Gc x).ambientConnectedComponentOfOne) (v : complexOrbitNormal I G J x) :
+    (h.sliceRepresentation hμ hg hJi hJG hx hK hσG g v : TangentSpace I' x) =
+      mfderiv I' I' (fun y : M ↦ (g : Gc) • y) x v := by
+  rw [sliceRepresentation, ContRepresentation.coe_subrepresentation_apply,
+    ContRepresentation.restrict_apply_apply, tangentRepresentation_apply, Subgroup.coe_inclusion]
+  -- The sides differ only in the type of the right one, `T_{g • x} M`, which is `T_x M`.
+  rfl
+
+/-- **The representation on the complex orbit normal space is `J x`-linear.** For `g` in the
+identity component of the stabilizer and `v` in the complex orbit normal space `S`, `g` sends
+`J x v`, which lies in `S` (`SymplecticGeometry.apply_mem_complexOrbitNormal`), to `J x` of the
+image of `v`. -/
+theorem IsComplexifiedAction.sliceRepresentation_apply_almostComplex
+    (g : (stabilizer Gc x).ambientConnectedComponentOfOne) (v : complexOrbitNormal I G J x) :
+    (h.sliceRepresentation hμ hg hJi hJG hx hK hσG g
+        ⟨J x v, apply_mem_complexOrbitNormal hg v.property⟩ : TangentSpace I' x) =
+      J x (h.sliceRepresentation hμ hg hJi hJG hx hK hσG g v) := by
+  have : T2Space G := ModelWithCorners.t2Space_of_lieGroup (I := I) ∞
+  rw [h.coe_sliceRepresentation_apply, h.coe_sliceRepresentation_apply]
+  exact DFunLike.congr_fun (h.commute_mfderiv_smul_toEndomorphism hμ hg hJi hJG hx hK
+    ((stabilizer Gc x).ambientConnectedComponentOfOne_le g.property)).eq (v : TangentSpace I' x)
+
+/-- **Smoothness of the representation on the complex orbit normal space.** Give the identity
+component `Gc₀` of the stabilizer of `x` in `Gc` the Lie group structure of a closed subgroup
+(`TauCeti.Lie.EmbeddedLieSubgroupData.ambientConnectedComponentOfOneStabilizer`). Then for every
+vector `v` of the complex orbit normal space, `g ↦ dg_x v` is smooth on `Gc₀`, as a map to
+`T_x M`. -/
+theorem IsComplexifiedAction.contMDiff_sliceRepresentation_apply [FiniteDimensional ℝ EC]
+    (v : complexOrbitNormal I G J x) :
+    let _ := (Lie.EmbeddedLieSubgroupData.ambientConnectedComponentOfOneStabilizer IC Gc I'
+      x).chartedSpace
+    -- `T_x M` is `E'` by definition, which `show` exposes to the model `𝓘(ℝ, E')`.
+    ContMDiff 𝓘(ℝ, (Lie.lieSubalgebraOfSubgroup (I := IC)
+        (stabilizer Gc x).ambientConnectedComponentOfOne).toSubmodule) 𝓘(ℝ, E') ∞
+      fun g : (stabilizer Gc x).ambientConnectedComponentOfOne ↦ show E' from
+        (h.sliceRepresentation hμ hg hJi hJG hx hK hσG g v : TangentSpace I' x) := by
+  let d := Lie.EmbeddedLieSubgroupData.ambientConnectedComponentOfOneStabilizer IC Gc I' x
+  let _ := d.chartedSpace
+  dsimp only
+  refine (contMDiff_tangentRepresentation_restrict_inclusion
+    (stabilizer Gc x).ambientConnectedComponentOfOne_le d
+    fun g _ ↦ ContMDiffSMul.mdifferentiable_const_smul (I := IC) (I' := I') (n := ∞) (by simp) g
+      x).clm_apply
+      (contMDiff_const (c := show E' from (v : TangentSpace I' x)))
+    |>.congr fun g ↦ ?_
+  -- Both sides are `dg_x v`, by `TauCeti.tangentRepresentation_apply` on the right; `rw` cannot
+  -- reach it under the `show` of the statement.
+  exact (h.coe_sliceRepresentation_apply g v).trans
+    (congrArg (fun L : E' →L[ℝ] E' ↦ L (v : TangentSpace I' x))
+      (tangentRepresentation_apply _ (Subgroup.inclusion _ g))).symm
 
 end SymplecticGeometry
 
