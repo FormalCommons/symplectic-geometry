@@ -726,10 +726,8 @@ theorem twistOneDelBarSobolev_ofContMDiffSection_eq_zero_iff
     have hcont : Continuous fun x ↦ TotalSpace.mk' (ℂ →L[ℝ] ℂ)
         (E := fun x ↦ TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] (twistCore (𝕜 := ℂ) 1).Fiber x) x
         (𝒊.zeroOnePart (twistOneDelBar J s x)) := by
-      have := (𝒊.contMDiff_totalSpace_zeroOnePart (n := ((k : ℕ∞) : WithTop ℕ∞))
-        (by exact_mod_cast le_top)).comp_contMDiffOn
-        ((contMDiffCovariantDerivativeOn_twistOneDelBar J k).contMDiff
-          (s.contMDiff.contMDiffOn (s := univ)))
+      have := ((contMDiffCovariantDerivativeOn_twistOneDelBar J k).zeroOnePart 𝒊
+        (by exact_mod_cast le_top)).contMDiff (s.contMDiff.contMDiffOn (s := univ))
       exact contMDiff_zero_iff.1 (contMDiffOn_univ.1 (this.of_le (by simp)))
     have h0 := (twistCoreAtlas 1).tangentHom.eq_of_continuous_of_coord_ae_eq (μ := volume) hcont
       (t := 0) (contMDiff_zeroSection ℝ (fun x : OnePoint ℂ ↦

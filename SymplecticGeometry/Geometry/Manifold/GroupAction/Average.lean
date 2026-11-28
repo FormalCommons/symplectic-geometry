@@ -8,8 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import TauCeti.RepresentationTheory.Compact.Haar
 public import TauCeti.MeasureTheory.Integral.ContinuousMap
-public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.ParametricIntegral
+import TauCeti.Geometry.Manifold.ContMDiff.ParametricIntegral.Basic
 
 /-!
 # Averaging a function over the orbits of a compact group
@@ -32,9 +31,9 @@ orbit of `x` for the normalized Haar measure `TauCeti.haarProb G`.
   `[0, 1]` has values in `[0, 1]`.
 * `Continuous.orbitAverage`: for a continuous action, the orbit average of a continuous function
   is continuous.
-* `ContMDiff.orbitAverage`: for a Lie group acting in a `C^n` way on a boundaryless manifold, the
-  orbit average of a `C^n` function is `C^n`. This is differentiation under the integral over the
-  compact group (`ContMDiff.parametric_integral_of_boundarylessManifold`).
+* `ContMDiff.orbitAverage`: for a Lie group acting in a `C^n` way on a manifold, which may have
+  boundary, the orbit average of a `C^n` function is `C^n`. This is differentiation under the
+  integral over the compact group (Tau Ceti's `ContMDiff.parametric_integral`).
 
 Tau Ceti averages functions on the group itself (`TauCeti.haarAverage`), Riemannian metrics and
 differential forms; this file does the same for functions on a `G`-space.
@@ -140,15 +139,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [IsManifold I n M] [IsManifold J n G] [ContMDiffSMul J I (n : ℕ∞ω) G M]
 
 include J in
-/-- **Smoothness of the orbit average.** If a compact Lie group `G` acts on a boundaryless
-manifold `M` by a `C^n` map `G × M → M`, then the orbit average of a `C^n` function `f : M → F`
-is `C^n`. -/
-theorem ContMDiff.orbitAverage [BoundarylessManifold I M] {f : M → F}
+/-- **Smoothness of the orbit average.** If a compact Lie group `G` acts on a manifold
+`M`, which may have boundary, by a `C^n` map `G × M → M`, then the orbit average of a `C^n`
+function `f : M → F` is `C^n`. -/
+theorem ContMDiff.orbitAverage {f : M → F}
     (hf : ContMDiff I 𝓘(ℝ, F) n f) :
     ContMDiff I 𝓘(ℝ, F) n (SymplecticGeometry.orbitAverage G f) := by
   rw [show SymplecticGeometry.orbitAverage G f = _ from
     funext (SymplecticGeometry.orbitAverage_def G f)]
-  exact ContMDiff.parametric_integral_of_boundarylessManifold (J := J)
+  exact ContMDiff.parametric_integral (J := J)
     (hf.comp ((contMDiff_smul (I := J) (I' := I)).comp (contMDiff_snd.prodMk contMDiff_fst)))
 
 end

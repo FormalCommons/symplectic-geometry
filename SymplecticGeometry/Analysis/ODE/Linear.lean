@@ -9,6 +9,7 @@ public import TauCeti.Analysis.ODE.Linear
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import TauCeti.Analysis.Normed.Algebra.Exponential
 import SymplecticGeometry.Analysis.Normed.Operator.Prod
 
 /-!
@@ -102,8 +103,7 @@ if `c < 0` or `v = 0`. -/
 theorem mem_stableSubspace_smul_id_iff {c : ℝ} {v : X} :
     v ∈ (c • ContinuousLinearMap.id ℝ X).stableSubspace ↔ c < 0 ∨ v = 0 := by
   have h (t : ℝ) : exp (t • c • ContinuousLinearMap.id ℝ X) v = Real.exp (t * c) • v := by
-    rw [smul_smul, ← one_def, ← Algebra.algebraMap_eq_smul_one, ← algebraMap_exp_comm,
-      Real.exp_eq_exp_ℝ, Algebra.algebraMap_eq_smul_one]
+    rw [smul_smul, ← one_def, exp_real_smul_one]
     simp
   simp only [mem_stableSubspace, h]
   refine ⟨fun hv ↦ or_iff_not_imp_left.2 fun hc ↦ ?_, ?_⟩

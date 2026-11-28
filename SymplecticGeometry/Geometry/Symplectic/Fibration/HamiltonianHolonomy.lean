@@ -111,7 +111,8 @@ curvature of [McDuffSalamon2017] is its negative.
   their transported cylinders `C_r` and the vectors `W₁ W₂` of `SmallDisc.lean`, the period of
   the holonomy velocity at `s₀` vanishes, and by `curvatureTensor_mfderiv_chartDisc` it is
   `κ r² G(r)`, for a constant `κ ≠ 0` and
-  `G(r) = ∫₀¹ (1 - cos 2πt) ∫₀¹ τ(Ω(W₁, W₂), ∂_θC_r) dθ dt`. So `G` vanishes for small `r ≠ 0`;
+  `G(r) = ∫₀¹ (1 - cos 2πt) ∫₀¹ τ(Ω(W₁, W₂), ∂_θC_r) dθ dt`, whose inner integrand is
+  `chartDiscCurvatureIntegrand`. So `G` vanishes for small `r ≠ 0`;
   it is continuous at `0` by the continuity of its integrand
   (`exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDisc` and Tau Ceti's
   `TauCeti.continuousOn_parametric_intervalIntegral_of_continuousOn`), so `G(0) = 0`, and `G(0)`
@@ -616,15 +617,7 @@ private theorem HasHamiltonianDiscHolonomy.exists_pos_integral_curvatureTensor_c
     (hs : sin (π * s / 2) * cos (π * s / 2) ≠ 0) :
     ∃ ε > 0, ∀ r : ℝ, |r| < ε → r ≠ 0 →
       ∫ t in 0..1, (1 - cos (2 * π * t)) * ∫ θ in 0..1,
-        τ.val (hD.transportedCylinder (A.trivAt b) (chartDisc IB b w₁ w₂ r) c ((s : ℝ), t, θ))
-          ![hD.curvatureTensor (by simp) ((hA.contMDiff_proj _).of_le (by simp))
-              (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm
-                (chartDiscCoord IB b w₁ w₂ r ((s : ℝ), t)) w₁)
-              (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm
-                (chartDiscCoord IB b w₁ w₂ r ((s : ℝ), t)) w₂),
-            mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM
-              (hD.transportedCylinder (A.trivAt b) (chartDisc IB b w₁ w₂ r) c)
-              ((s : ℝ), t, θ) (0, 0, 1)] = 0 := by
+        hD.chartDiscCurvatureIntegrand τ hA.contMDiff_proj (A.trivAt b) c b w₁ w₂ r s t θ = 0 := by
   have hb : b ∈ (A.trivAt b).baseSet := A.mem_baseSet_trivAt b
   obtain ⟨ε₂, hε₂, hdisc⟩ :=
     exists_pos_forall_isSmoothDisc_chartDisc (I := IB) b w₁ w₂ Filter.univ_mem
@@ -650,7 +643,8 @@ private theorem HasHamiltonianDiscHolonomy.exists_pos_integral_curvatureTensor_c
   refine intervalIntegral.integral_congr fun t _ ↦ ?_
   rw [← mul_assoc, ← intervalIntegral.integral_const_mul]
   refine intervalIntegral.integral_congr fun θ _ ↦ ?_
-  rw [curvatureTensor_mfderiv_chartDisc hD (by simp) _ (hcoord r hr.2 _).1,
+  rw [chartDiscCurvatureIntegrand_def,
+    curvatureTensor_mfderiv_chartDisc hD (by simp) _ (hcoord r hr.2 _).1,
     ContinuousAlternatingMap.vecCons_smul, smul_eq_mul]
 
 /-- **Hamiltonian disc holonomy kills the periods of the curvature.** Let `D` be a smooth
@@ -679,36 +673,26 @@ theorem HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero
     rw [hs₀, show π * (1 / 2 : ℝ) / 2 = π / 4 by ring,
       sin_pi_div_four, cos_pi_div_four]
     positivity
-  -- The integrand of `exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDisc`.
-  set g : ℝ × ℝ × ℝ → ℝ := fun p ↦
-    τ.val (hD.transportedCylinder (A.trivAt b) (chartDisc IB b (V₁ b) (V₂ b) p.1) c
-        ((s₀ : ℝ), p.2.1, p.2.2))
-      ![hD.curvatureTensor (by simp) ((hA.contMDiff_proj _).of_le (by simp))
-          (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm
-            (chartDiscCoord IB b (V₁ b) (V₂ b) p.1 ((s₀ : ℝ), p.2.1)) (V₁ b))
-          (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm
-            (chartDiscCoord IB b (V₁ b) (V₂ b) p.1 ((s₀ : ℝ), p.2.1)) (V₂ b)),
-        mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM
-          (hD.transportedCylinder (A.trivAt b) (chartDisc IB b (V₁ b) (V₂ b) p.1) c)
-          ((s₀ : ℝ), p.2.1, p.2.2) (0, 0, 1)]
+  -- The curvature integrand of the small discs through `V₁ b` and `V₂ b`.
+  set g := hD.chartDiscCurvatureIntegrand τ hA.contMDiff_proj (A.trivAt b) c b (V₁ b) (V₂ b)
   obtain ⟨ε₁, hε₁, hg⟩ :=
     exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDisc (hD := hD) τ
       hA.contMDiff_proj hfp (hA.contMDiffOn_trivAt_symm b) hc hb (V₁ b) (V₂ b) s₀
   obtain ⟨ε, hε, hGr⟩ := hH.exists_pos_integral_curvatureTensor_chartDisc_eq_zero hτD hτ
     hσ.isClosed hτv hfp hA hS hc hcp b (V₁ b) (V₂ b) s₀ hsc
-  set G : ℝ → ℝ := fun r ↦ ∫ t in 0..1, (1 - cos (2 * π * t)) * ∫ θ in 0..1, g (r, t, θ)
+  set G : ℝ → ℝ := fun r ↦ ∫ t in 0..1, (1 - cos (2 * π * t)) * ∫ θ in 0..1, g r s₀ t θ
     with hG_def
   -- `G` is continuous at `0`, since the integrand is continuous for `|r| < ε₁`, and it vanishes
   -- for small `r ≠ 0`, so it vanishes at `0`.
-  have hin : ContinuousOn (fun q : ℝ × ℝ ↦ ∫ θ in 0..1, g (q.1, q.2, θ))
+  have hin : ContinuousOn (fun q : ℝ × ℝ ↦ ∫ θ in 0..1, g q.1 s₀ q.2 θ)
       (Metric.ball 0 ε₁ ×ˢ univ) :=
     continuousOn_parametric_intervalIntegral_of_continuousOn
-      (f := fun (q : ℝ × ℝ) θ ↦ g (q.1, q.2, θ))
+      (f := fun (q : ℝ × ℝ) θ ↦ g q.1 s₀ q.2 θ)
       (hg.comp (by fun_prop : Continuous fun x : (ℝ × ℝ) × ℝ ↦ (x.1.1, x.1.2, x.2)).continuousOn
         fun x hx ↦ ⟨hx.1.1, mem_univ _⟩)
   have hGc : ContinuousAt G 0 :=
     (continuousOn_parametric_intervalIntegral_of_continuousOn
-      (f := fun r t ↦ (1 - cos (2 * π * t)) * ∫ θ in 0..1, g (r, t, θ))
+      (f := fun r t ↦ (1 - cos (2 * π * t)) * ∫ θ in 0..1, g r s₀ t θ)
       ((by fun_prop : Continuous fun x : ℝ × ℝ ↦ 1 - cos (2 * π * x.2)).continuousOn.mul
         (hin.mono fun x hx ↦ ⟨hx.1, mem_univ _⟩))).continuousAt
       (Metric.ball_mem_nhds 0 hε₁)
@@ -721,7 +705,7 @@ theorem HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero
     (hGc.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE continuousAt_const).1 hev |>.eq_of_nhds
   -- At radius `0`, the inner integral is the period of the curvature read in the chart, and the
   -- weight `1 - cos (2πt)` has integral `1`.
-  have hint0 (t : ℝ) : ∫ θ in 0..1, g (0, t, θ) =
+  have hint0 (t : ℝ) : ∫ θ in 0..1, g 0 s₀ t θ =
       pathIntegral (RoughForm.interior (hD.curvatureIn IF (A.trivAt b) b V₁ V₂) σ.val) c 0 1 :=
     integral_val_curvatureTensor_transportedCylinder_chartDisc_zero hτ hA hV₁ hV₂ rfl rfl
       (hc.mdifferentiable (by simp)) s₀ t

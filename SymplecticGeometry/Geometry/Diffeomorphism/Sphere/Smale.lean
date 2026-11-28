@@ -184,9 +184,7 @@ theorem diffCongr_mobiusHom_toPSL (k : specialUnitaryGroup (Fin 2) ℂ) :
   ext p : 2
   rw [Diffeomorph.diffCongr_apply_apply, roundSphereDiffeomorph_symm_apply, mobiusHom_apply,
     coe_roundSphereDiffeomorph_apply, specialUnitaryGroup.sphereCoords_toPSL_smul,
-    specialOrthogonalToDiffSphere_apply, orthogonalToDiffSphere_apply,
-    LinearIsometryEquiv.unitSphereDiffHom_apply,
-    LinearIsometryEquiv.coe_unitSphereDiffeomorph_apply,
+    specialOrthogonalToDiffSphere_apply, coe_orthogonalToDiffSphere_apply,
     UnitaryGroup.toLinearIsometryEquiv_apply]
   -- The point `p` has round sphere coordinates those of its preimage.
   have hp : (p : EuclideanSpace ℝ (Fin 3)) =

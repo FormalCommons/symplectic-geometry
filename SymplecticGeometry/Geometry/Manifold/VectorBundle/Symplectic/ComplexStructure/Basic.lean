@@ -45,6 +45,8 @@ tangent bundle, and for a nondegenerate form they are, on each fibre, Tau Ceti's
 
 * `Tames.isNondegenerate`, `Compatible.isNondegenerate`: a form taming some complex structure is
   nondegenerate.
+* `Tames.of_forall_bilinFormAt_eq_pos_smul`: a form that is a positive multiple of `ω` at every
+  point tames every complex structure that `ω` tames.
 * `IsNondegenerate.tames_iff`, `IsNondegenerate.invariant_iff`, `IsNondegenerate.compatible_iff`:
   for a nondegenerate form, the predicates are Tau Ceti's linear ones on every fibre.
 * `Tames.pushforward`, `Invariant.pushforward`, `Compatible.pushforward`: transport along an
@@ -202,6 +204,15 @@ theorem tames_ofLE_iff {l : ℕ∞} (h : l ≤ m) : ω.Tames (J.ofLE h) ↔ ω.T
 theorem neg_tames_neg_iff : (-ω).Tames (-J) ↔ ω.Tames J := by
   simp only [tames_def, bilinFormAt_neg, ContMDiffComplexStructure.neg_apply,
     neg_apply, LinearMap.neg_apply, map_neg, neg_neg]
+
+/-- If at every point the bilinear form of `ω'` is a positive multiple of that of `ω`, then `ω'`
+tames every complex structure that `ω` tames. -/
+theorem Tames.of_forall_bilinFormAt_eq_pos_smul {ω' : ContMDiffTwoForm I n F V} (h : ω.Tames J)
+    (hω : ∀ x, ∃ c : ℝ, 0 < c ∧ ω'.bilinFormAt x = c • ω.bilinFormAt x) : ω'.Tames J := by
+  refine tames_def.2 fun x v hv ↦ ?_
+  obtain ⟨c, hc, hx⟩ := hω x
+  rw [hx, LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul]
+  exact mul_pos hc (tames_def.1 h x v hv)
 
 /-- A form compatible with some complex structure is nondegenerate. -/
 theorem Compatible.isNondegenerate (h : ω.Compatible J) : ω.IsNondegenerate :=
