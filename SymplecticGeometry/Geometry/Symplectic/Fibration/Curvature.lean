@@ -141,6 +141,9 @@ exactly when `∂ᵢαⱼ(x) - ∂ⱼαᵢ(x)` is the differential of a smooth f
 * `TauCeti.IsEhresmannConnection.exists_isHamiltonianVectorField_curvature_iff`: in a product
   chart, the curvature of two constant fields is Hamiltonian on the fibre over `x` exactly when
   `∂ᵢαⱼ(x) - ∂ⱼαᵢ(x)` has a smooth primitive on `F`.
+* `TauCeti.IsEhresmannConnection.apply_curvatureIn_eq_mvfderiv_sub_mextDeriv`: the curvature
+  read on a fibre through a chart, paired by `σ` with a tangent vector, for a two-form that
+  restricts to `σ`; `τ` need not be closed.
 * `TauCeti.IsEhresmannConnection.isHamiltonianVectorField_curvatureIn_of_isClosed`: for a closed
   two-form that restricts to `σ` on the fibres, the curvature read in a chart is a Hamiltonian
   vector field of `τ(v₁♯, v₂♯)` read on the fibre.
@@ -527,28 +530,34 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [CompleteSpac
 
 attribute [local instance] IsManifold.minSmoothness_of_isRCLikeNormedField
 
-/-- **The Hamiltonian of the curvature of a closed form.** Let `A` be a smooth atlas of `proj`
-with fibre `F`, `τ` a closed two-form on `M` that restricts to `σ` on the fibres of `A`, and `hD`
-the connection of `τ`, a `C^n` Ehresmann connection with `1 ≤ n`. For a chart `e` of `A`, a point
-`b` of its base set and fields `v₁ v₂` on `B` that are `C^1` at `b`, the curvature on the fibre
-over `b` read in `e` is a Hamiltonian vector field, in Tau Ceti's sign (`ι_X σ = df`), of the
-function `y ↦ τ(v₁♯, v₂♯)` at `e⁻¹ (b, y)` ([GuilleminLermanSternberg1996], equation (1.12)). -/
-theorem isHamiltonianVectorField_curvatureIn_of_isClosed
+/-- **The curvature on a fibre against `σ`.** Let `A` be a smooth atlas of `proj` with fibre
+`F`, `τ` a two-form on `M` that restricts to `σ` on the fibres of `A`, and `hD` the connection of
+`τ`, a `C^n` Ehresmann connection with `1 ≤ n`. Let `ι` be the inclusion of the fibre over a point
+`b` of the base set of a chart `e = A.trivAt b'`, and `v₁ v₂` fields on `B` that are `C^1` at
+`b`, with horizontal lifts `v₁♯ v₂♯`. Then for every `y : F` and every tangent vector `w` at `y`,
+`σ` at `y` pairs the curvature read in `e` with `w` to the derivative along `w` of the function
+`y ↦ τ(v₁♯, v₂♯)(ι y)`, minus `dτ(v₁♯, v₂♯, dι w)` at `ι y`. No closedness of `τ` is
+assumed. -/
+theorem apply_curvatureIn_eq_mvfderiv_sub_mextDeriv
     (hD : IsEhresmannConnection IM IB n proj (SmoothTwoForm.horizontalDistribution IB proj τ))
     (hn : 1 ≤ n) {A : MapFiber.Atlas F proj} (hA : A.IsContMDiff ∞ IB IF IM)
-    {σ : SmoothTwoForm IF F} (hτ : τ.IsClosed) (hτσ : A.RestrictsTo σ τ) {b' b : B}
+    {σ : SmoothTwoForm IF F} (hτσ : A.RestrictsTo σ τ) {b' b : B}
     (hb : b ∈ (A.trivAt b').baseSet) {v₁ v₂ : Π b : B, TangentSpace IB b}
-    (hv₁ : ContMDiffAt IB IB.tangent 1 (T% v₁) b) (hv₂ : ContMDiffAt IB IB.tangent 1 (T% v₂) b) :
-    σ.IsHamiltonianVectorField
-      (fun y ↦ τ.val ((A.trivAt b').fiberInclusionMap hb y)
-        ![hD.horizontalLiftField v₁ ((A.trivAt b').fiberInclusionMap hb y),
-          hD.horizontalLiftField v₂ ((A.trivAt b').fiberInclusionMap hb y)])
-      (hD.curvatureIn IF (A.trivAt b') b v₁ v₂) := by
+    (hv₁ : ContMDiffAt IB IB.tangent 1 (T% v₁) b) (hv₂ : ContMDiffAt IB IB.tangent 1 (T% v₂) b)
+    (y : F) (w : TangentSpace IF y) :
+    σ.val y ![hD.curvatureIn IF (A.trivAt b') b v₁ v₂ y, w] =
+      mvfderiv IF
+          (fun y ↦ τ.val ((A.trivAt b').fiberInclusionMap hb y)
+            ![hD.horizontalLiftField v₁ ((A.trivAt b').fiberInclusionMap hb y),
+              hD.horizontalLiftField v₂ ((A.trivAt b').fiberInclusionMap hb y)]) y w -
+        mextDeriv τ.val ((A.trivAt b').fiberInclusionMap hb y)
+          ![hD.horizontalLiftField v₁ ((A.trivAt b').fiberInclusionMap hb y),
+            hD.horizontalLiftField v₂ ((A.trivAt b').fiberInclusionMap hb y),
+            mfderiv IF IM ((A.trivAt b').fiberInclusionMap hb) y w] := by
   have hproj : ContMDiff IM IB ∞ proj := hA.contMDiff_proj
   have he := hA.mdifferentiable_trivAt (by simp) b'
   have hi : ContMDiff IF IM ∞ ((A.trivAt b').fiberInclusionMap hb) :=
     (A.trivAt b').contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b') hb
-  refine SmoothTwoForm.isHamiltonianVectorField_iff.2 fun y w ↦ ?_
   have hpy : proj ((A.trivAt b').fiberInclusionMap hb y) = b :=
     (A.trivAt b').proj_fiberInclusionMap hb y
   have hv₁x : ContMDiffAt IB IB.tangent 1 (T% v₁) (proj ((A.trivAt b').fiberInclusionMap hb y)) :=
@@ -572,12 +581,33 @@ theorem isHamiltonianVectorField_curvatureIn_of_isClosed
       (hD.curvature_mem_ker hn hproj₂ hv₁x hv₂x)
   have hid := apply_curvature_eq_mvfderiv_sub_mextDeriv hD hn (hproj.of_le (by simp)) hv₁x hv₂x
     ((A.trivAt b').mfderiv_proj_mfderiv_fiberInclusionMap_apply (IM := IM) (IB := IB) hb y w)
-  rw [(SmoothForm.isClosed_def τ).1 hτ] at hid
-  simp only [Pi.zero_apply, ContinuousAlternatingMap.coe_zero, sub_zero] at hid
   have hc := mvfderiv_comp_apply y hg ((hi y).mdifferentiableAt (by simp)) w
   rw [Function.comp_def] at hc
-  rw [SmoothBundleForm.eval₂_apply, ← MapFiber.Atlas.restrictsTo_iff.1 hτσ b' b hb,
+  rw [← MapFiber.Atlas.restrictsTo_iff.1 hτσ b' b hb,
     TauCeti.mpullback_apply_pair (I := IF) (I' := IM), hΩ, hid, hc]
+
+/-- **The Hamiltonian of the curvature of a closed form.** Let `A` be a smooth atlas of `proj`
+with fibre `F`, `τ` a closed two-form on `M` that restricts to `σ` on the fibres of `A`, and `hD`
+the connection of `τ`, a `C^n` Ehresmann connection with `1 ≤ n`. For a chart `e` of `A`, a point
+`b` of its base set and fields `v₁ v₂` on `B` that are `C^1` at `b`, the curvature on the fibre
+over `b` read in `e` is a Hamiltonian vector field, in Tau Ceti's sign (`ι_X σ = df`), of the
+function `y ↦ τ(v₁♯, v₂♯)` at `e⁻¹ (b, y)` ([GuilleminLermanSternberg1996], equation (1.12)). -/
+theorem isHamiltonianVectorField_curvatureIn_of_isClosed
+    (hD : IsEhresmannConnection IM IB n proj (SmoothTwoForm.horizontalDistribution IB proj τ))
+    (hn : 1 ≤ n) {A : MapFiber.Atlas F proj} (hA : A.IsContMDiff ∞ IB IF IM)
+    {σ : SmoothTwoForm IF F} (hτ : τ.IsClosed) (hτσ : A.RestrictsTo σ τ) {b' b : B}
+    (hb : b ∈ (A.trivAt b').baseSet) {v₁ v₂ : Π b : B, TangentSpace IB b}
+    (hv₁ : ContMDiffAt IB IB.tangent 1 (T% v₁) b) (hv₂ : ContMDiffAt IB IB.tangent 1 (T% v₂) b) :
+    σ.IsHamiltonianVectorField
+      (fun y ↦ τ.val ((A.trivAt b').fiberInclusionMap hb y)
+        ![hD.horizontalLiftField v₁ ((A.trivAt b').fiberInclusionMap hb y),
+          hD.horizontalLiftField v₂ ((A.trivAt b').fiberInclusionMap hb y)])
+      (hD.curvatureIn IF (A.trivAt b') b v₁ v₂) := by
+  refine SmoothTwoForm.isHamiltonianVectorField_iff.2 fun y w ↦ ?_
+  have h := hD.apply_curvatureIn_eq_mvfderiv_sub_mextDeriv hn hA hτσ hb hv₁ hv₂ y w
+  rw [(SmoothForm.isClosed_def τ).1 hτ] at h
+  simp only [Pi.zero_apply, ContinuousAlternatingMap.coe_zero, sub_zero] at h
+  rw [SmoothBundleForm.eval₂_apply, h]
 
 /-- **Closed forms have Hamiltonian curvature.** Let `A` be a smooth atlas of `proj` with fibre
 `F`, `τ` a closed two-form on `M` that restricts to `σ` on the fibres of `A`, and `hD` the
