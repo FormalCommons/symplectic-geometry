@@ -441,16 +441,11 @@ theorem exists_diffeotopy_normalizedBlowupForm_of_width_le {ψ : StdSpace (Fin (
   obtain ⟨Φ, hΦK, hΦ⟩ := SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily
     (fun t ↦ (hψt t).isSymplectic_normalizedBlowupForm
       (isBlowupProfile_blowupProfile hl (hψt t).width_pos) hσ) hβ hdβ hK hβK
-  -- The form depends only on the weight and the width.
-  have hcongr {ε₁ ε₂ : ℝ} (h₁ : IsNormalizedBallEmbedding hN ψ r l ε₁)
-      (h₂ : IsNormalizedBallEmbedding hN ψ r l ε₂) (hε : ε₁ = ε₂) :
-      h₁.normalizedBlowupForm = h₂.normalizedBlowupForm := by
-    subst hε
-    rfl
   refine ⟨Φ, ⟨K, hK, hΦK⟩, ?_⟩
   have h := hΦ 1
-  rw [hcongr (hψt 1) (hψ.of_width_le hl hε' hε'ε (by linarith [hψ.weight_add_width_lt]))
-    (by simp), hcongr (hψt 0) hψ (by simp)] at h
+  rw [normalizedBlowupForm_congr (hψt 1)
+      (hψ.of_width_le hl hε' hε'ε (by linarith [hψ.weight_add_width_lt])) rfl (by simp),
+    normalizedBlowupForm_congr (hψt 0) hψ rfl (by simp)] at h
   rwa [Diffeotopy.final_def]
 
 end SymplecticGeometry.IsNormalizedBallEmbedding

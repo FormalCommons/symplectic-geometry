@@ -972,6 +972,16 @@ theorem normalizedBlowupForm_eq_of_eqOn {ψ' : StdSpace (Fin (n + 1)) → M} {r'
       hψ'.mpullback_ballLiftPartialDiffeomorph_mpullback_blowdown hy,
       profileForm_eq_on_compl n hk y hyK]
 
+omit hψ in
+/-- For the default profile `blowupProfile l ε`, the form `ω̃_{ψ,l,ε}` depends only on `ψ`, `r`,
+the weight and the width: two normalized ball embeddings `ψ` of radius `r`, with weights
+`l₁ = l₂` and widths `ε₁ = ε₂`, give the same form on the blowup. -/
+theorem normalizedBlowupForm_congr {l₁ ε₁ l₂ ε₂ : ℝ} (h₁ : IsNormalizedBallEmbedding hN ψ r l₁ ε₁)
+    (h₂ : IsNormalizedBallEmbedding hN ψ r l₂ ε₂) (hl : l₁ = l₂) (hε : ε₁ = ε₂) :
+    h₁.normalizedBlowupForm = h₂.normalizedBlowupForm := by
+  subst hl hε
+  rfl
+
 /-- Along the segment `(1 - t) • h₀ + t • h₁`, `t ∈ [0, 1]`, between two profiles of the blowup
 of weight `l` with collar `ε`, the form `ω̃_{ψ,l,ε}` is the segment between those of `h₀` and
 `h₁`: the segment satisfies the two properties that determine the form
