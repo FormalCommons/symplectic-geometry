@@ -136,7 +136,7 @@ variable [MeasurableSpace G] [OpensMeasurableSpace G] [CompactSpace G] [T2Space 
 
 section Invariant
 
-variable [I.Boundaryless] [CompleteSpace F] [IsFiniteMeasure μ] [MeasurableMul G]
+variable [CompleteSpace F] [IsFiniteMeasure μ] [MeasurableMul G]
   [μ.IsMulRightInvariant] {k : ℕ}
 
 /-- **Averages are invariant**, for smooth forms. For a right-invariant finite measure `μ` on `G`,
@@ -164,7 +164,7 @@ end Invariant
 /-- **Line integrals commute with averaging.** Along a smooth curve `c`, the line integral of the
 average of a smooth one-form `γ` over `G` is the average over `G` of the line integrals of the
 pullbacks `(g •)^* γ`. -/
-theorem pathIntegral_measureAverage [I.Boundaryless] [CompleteSpace F] [IsFiniteMeasure μ]
+theorem pathIntegral_measureAverage [CompleteSpace F] [IsFiniteMeasure μ]
     (γ : SmoothForm I M F 1) {c : ℝ → M} (hc : ContMDiff 𝓘(ℝ, ℝ) I ∞ c) (a b : ℝ) :
     pathIntegral (measureAverage J μ γ : RoughForm I M F 1) c a b =
       ∫ g, pathIntegral (mpullback (g • ·)
