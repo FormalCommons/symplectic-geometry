@@ -408,8 +408,7 @@ Issues 1, 2 and 6 can start at once.
 
 ## Uses
 
-- *Lie group actions*: `GroupAction/Circle.lean` (#2256), only in issue 7,
-  and `GroupAction/InvariantPrimitive.lean` (#2257), only in issue 2.
+- *Lie group actions*: `GroupAction/Circle.lean` (#2256), only in issue 7.
 - Merged files of *First Chern number*:
   `Geometry/Manifold/FiberBundle/Principal/CircleConnection.lean`,
   `BasicForm.lean`, and `chernNumber_eq_integral_curvature` for the

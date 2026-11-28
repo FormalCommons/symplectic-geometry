@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
 /-!
 # The equivariant Moser correction of a map along an invariant submanifold
@@ -124,11 +125,6 @@ theorem exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along
   have hfN (q : Q) : f q ∈ N₀ := hΨ₀ q
   set f' := f.codRestrict N₀ hfN
   have hf' (q : Q) : f' q = ⟨f q, hfN q⟩ := Subtype.ext (f.val_codRestrict_apply N₀ hfN q)
-  -- The invariance of the forms on `N₀`, as Tau Ceti's theorem states it.
-  have hrough {α : SmoothTwoForm I N₀}
-      (h : ∀ g : G, SmoothForm.mpullback (fun x : N₀ ↦ g • x) (contMDiff_const_smul g) α = α)
-      (g : G) : mpullback I I (g • · : N₀ → N₀) α.val = α.val := by
-    rw [← SmoothForm.coe_mpullback _ (contMDiff_const_smul g), h]
   -- Moser's theorem for `σ₀` and `Ψ₀^* σ` on `N₀`.
   obtain ⟨Φ, hΦf, -, hΦσ, -, hΦG⟩ :=
     SmoothTwoForm.exists_equivariant_diffeomorph_fix_embedding_eventually_mpullback_eq G IG f'
@@ -136,10 +132,10 @@ theorem exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along
         obtain ⟨q', hq'⟩ := hfG g q
         exact ⟨q', by rw [hf', hf']; exact Subtype.ext (by rw [hcN₀]; exact hq')⟩)
       (h₀.mpullback _ contMDiff_subtypeVal) (hσ.mpullback _ hΨ₀N)
-      (hrough fun g ↦ SmoothForm.mpullback_smul_mpullback contMDiff_subtypeVal
-        (fun y ↦ hcN₀ g y) (hσ₀ g))
-      (hrough fun g ↦ SmoothForm.mpullback_smul_mpullback hΨ₀N
-        (fun y ↦ by rw [Function.comp_apply, Function.comp_apply, hcN₀, hΨ₀G]) (hσG g))
+      (fun g ↦ (SmoothForm.mpullback_eq_iff _).1 (SmoothForm.mpullback_smul_mpullback
+        contMDiff_subtypeVal (fun y ↦ hcN₀ g y) (hσ₀ g)))
+      (fun g ↦ (SmoothForm.mpullback_eq_iff _).1 (SmoothForm.mpullback_smul_mpullback hΨ₀N
+        (fun y ↦ by rw [Function.comp_apply, Function.comp_apply, hcN₀, hΨ₀G]) (hσG g)))
       (fun q ↦ by
         rw [hf']
         exact (SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_subtype_val_iff _).2 (hnd q))
@@ -181,13 +177,8 @@ theorem exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along
           (SmoothForm.mpullback Φ Φ.contMDiff (SmoothForm.mpullback _ hΨ₀N σ)) =
         SmoothForm.mpullback (Opens.inclusion hUN) (contMDiff_inclusion hUN)
           (SmoothForm.mpullback (Subtype.val : N₀ → M) contMDiff_subtypeVal σ₀) := by
-      refine Subtype.ext (funext fun x ↦ ?_)
-      obtain ⟨_, hxt⟩ := Opens.mem_imageVal.1 (hUT x.property)
-      rw [SmoothForm.coe_mpullback (Opens.inclusion hUN),
-        SmoothForm.coe_mpullback (Opens.inclusion hUN)]
-      -- `Opens.inclusion hUN x` is the point `x` of `N₀`, at which `t` gives the equality.
-      exact (mpullback_inclusion_apply hUN _ x).trans
-        ((htσ hxt).trans (mpullback_inclusion_apply hUN _ x).symm)
+      exact SmoothForm.mpullback_eq_of_forall_apply_eq _
+        fun x ↦ htσ (Opens.mem_imageVal.1 (hUT x.property)).2
     rwa [SmoothForm.mpullback_inclusion_mpullback_subtypeVal, SmoothForm.mpullback_mpullback,
       SmoothForm.mpullback_mpullback] at key
 
