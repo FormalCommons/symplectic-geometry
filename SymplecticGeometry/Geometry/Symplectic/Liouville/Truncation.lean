@@ -63,6 +63,16 @@ regular sublevel atlas `TauCeti.scalarRegularSublevelChartedSpace`.
   (`SymplecticGeometry.IsStrongFilling.mvfderiv_completionHeight_of_eq`).
 * `SymplecticGeometry.IsStrongFilling.isStrongFilling_setOf_completionHeight_le`: for `T ≥ 0`,
   the sublevel `{f ≤ T}` is a strong filling.
+* `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_le`,
+  `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_lt`,
+  `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_eq`: for `T ≥ 0`, the sets
+  `{f ≤ T}`, `{f < T}` and `{f = T}` in terms of `W`, its interior and the end, and
+  `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_nonpos`: `{f ≤ 0}` is the image of
+  `W`.
+* `SymplecticGeometry.IsStrongFilling.interior_setOf_completionHeight_le`,
+  `SymplecticGeometry.IsStrongFilling.boundary_setOf_completionHeight_le`: the charted interior
+  of the truncation is the part over `{f < T}`, and its boundary the part over the slice
+  `{T} × ∂W` of the end.
 
 ## References
 
@@ -176,6 +186,110 @@ theorem isRegularValue_completionHeight {T : ℝ} (hT : 0 ≤ T) :
   isRegularValue_iff.2 fun z hz ↦
     isRegularPoint_iff_mvfderiv_ne_zero.2 fun h0 ↦ by
       simpa [h0] using mvfderiv_completionHeight_of_eq hT hz
+
+/-- For `c ≥ -ε / 4`, the level `c` of `completionHeight` is the slice `{c} × ∂W` of the end. -/
+theorem setOf_completionHeight_eq {c : ℝ} (hc : -h.collarWidth / 4 ≤ c) :
+    {z | h.completionHeight z = c} = h.completionEnd '' ({c} ×ˢ univ) := by
+  ext z
+  rw [mem_ofPred_eq]
+  refine ⟨fun hz ↦ ?_, ?_⟩
+  · obtain ⟨x, hx⟩ := exists_completionEnd_eq_of_le_completionHeight (h := h)
+      (hc.trans_eq hz.symm)
+    exact ⟨(c, x), ⟨rfl, trivial⟩, by rw [← hx, hz]⟩
+  · rintro ⟨q, ⟨hq, -⟩, rfl⟩
+    exact (completionHeight_completionEnd (hc.trans_eq hq.symm)).trans hq
+
+/-- On the image of `W`, the function `completionHeight` is at most `0`. -/
+theorem completionHeight_toCompletion_nonpos (p : W) :
+    h.completionHeight (h.toCompletion p) ≤ 0 := by
+  have hε := h.collarWidth_pos
+  by_cases hp : h.toCompletion p ∈ h.completionEnd '' (Ici (-h.collarWidth / 4) ×ˢ univ)
+  · obtain ⟨q, ⟨hq, -⟩, hqp⟩ := hp
+    rw [← hqp, completionHeight_completionEnd hq]
+    exact ((h.completionEnd_eq_toCompletion_iff (by linarith [mem_Ici.1 hq])).1 hqp).1
+  · exact (completionHeight_neg_of_notMem hp).le
+
+/-- At the image of an interior point of `W`, the function `completionHeight` is negative. -/
+theorem completionHeight_toCompletion_neg {p : W} (hp : p ∈ (𝓡∂ (n + 1)).interior W) :
+    h.completionHeight (h.toCompletion p) < 0 := by
+  refine (completionHeight_toCompletion_nonpos p).lt_of_ne fun h0 ↦ ?_
+  obtain ⟨q, ⟨hq, -⟩, hqp⟩ :=
+    (setOf_completionHeight_eq (h := h) (by linarith [h.collarWidth_pos])).subset h0
+  have hq0 : q.1 = 0 := mem_singleton_iff.1 hq
+  obtain ⟨-, rfl⟩ := (h.completionEnd_eq_toCompletion_iff (by linarith [h.collarWidth_pos])).1 hqp
+  rw [show q = (0, q.2) from Prod.ext hq0 rfl, collarFlow_zero] at hp
+  exact (𝓡∂ (n + 1)).disjoint_interior_boundary.notMem_of_mem_left hp q.2.property
+
+/-- **The truncation as a set.** For `T ≥ 0`, the sublevel `{f ≤ T}` of
+`f = completionHeight` is the image of `W` together with the slab `[0, T] × ∂W` of the end. -/
+theorem setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
+    {z | h.completionHeight z ≤ T} =
+      range h.toCompletion ∪ h.completionEnd '' (Icc 0 T ×ˢ univ) := by
+  ext z
+  refine ⟨fun hz ↦ ?_, ?_⟩
+  · rcases (h.range_toCompletion_union.symm ▸ mem_univ z :
+      z ∈ range h.toCompletion ∪ h.completionEnd '' (Ioi 0 ×ˢ univ)) with hz' | ⟨q, ⟨hq, -⟩, rfl⟩
+    · exact Or.inl hz'
+    · rw [mem_ofPred_eq,
+        completionHeight_completionEnd (by linarith [h.collarWidth_pos, mem_Ioi.1 hq])] at hz
+      exact Or.inr ⟨q, ⟨⟨(mem_Ioi.1 hq).le, hz⟩, trivial⟩, rfl⟩
+  · rintro (⟨p, rfl⟩ | ⟨q, ⟨hq, -⟩, rfl⟩)
+    · exact (completionHeight_toCompletion_nonpos p).trans hT
+    · rw [mem_ofPred_eq, completionHeight_completionEnd (by linarith [h.collarWidth_pos, hq.1])]
+      exact hq.2
+
+/-- The sublevel `{f ≤ 0}` of `f = completionHeight` is the image of `W`. -/
+theorem setOf_completionHeight_nonpos :
+    {z | h.completionHeight z ≤ 0} = range h.toCompletion := by
+  rw [setOf_completionHeight_le le_rfl, union_eq_left]
+  rintro _ ⟨q, ⟨hq, -⟩, rfl⟩
+  rw [show q = (0, q.2) from Prod.ext (le_antisymm hq.2 hq.1) rfl, completionEnd_zero]
+  exact mem_range_self _
+
+/-- For `T ≥ 0`, the strict sublevel `{f < T}` of `f = completionHeight` is the image of the
+interior of `W` together with the slab `[0, T) × ∂W` of the end. -/
+theorem setOf_completionHeight_lt {T : ℝ} (hT : 0 ≤ T) :
+    {z | h.completionHeight z < T} =
+      h.toCompletion '' (𝓡∂ (n + 1)).interior W ∪ h.completionEnd '' (Ico 0 T ×ˢ univ) := by
+  have hε := h.collarWidth_pos
+  ext z
+  refine ⟨fun hz ↦ ?_, ?_⟩
+  · rcases h.exists_completionEnd_or_toCompletion z with ⟨q, ⟨hq, -⟩, rfl⟩ | hp
+    · rcases lt_or_ge q.1 0 with hq0 | hq0
+      · exact Or.inl ⟨h.collarFlow q, h.collarFlow_mem_interior ⟨hq, hq0⟩ q.2,
+          (h.completionEnd_eq_toCompletion ⟨hq, hq0.le⟩ q.2).symm⟩
+      · rw [mem_ofPred_eq, completionHeight_completionEnd (by linarith)] at hz
+        exact Or.inr ⟨q, ⟨⟨hq0, hz⟩, trivial⟩, rfl⟩
+    · exact Or.inl hp
+  · rintro (⟨p, hp, rfl⟩ | ⟨q, ⟨hq, -⟩, rfl⟩)
+    · exact (completionHeight_toCompletion_neg hp).trans_le hT
+    · rw [mem_ofPred_eq, completionHeight_completionEnd (by linarith [hq.1])]
+      exact hq.2
+
+/-- For `T ≥ 0`, the charted interior of the truncation `{f ≤ T}`, `f = completionHeight`, with
+Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace`, consists of its points in the image
+of the interior of `W` or in the slab `[0, T) × ∂W` of the end. -/
+theorem interior_setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
+    letI := scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
+      (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+    (𝓡∂ (n + 1)).interior {z | h.completionHeight z ≤ T} =
+      Subtype.val ⁻¹'
+        (h.toCompletion '' (𝓡∂ (n + 1)).interior W ∪ h.completionEnd '' (Ico 0 T ×ˢ univ)) := by
+  rw [interior_scalarRegularSublevel (isRegularValue_completionHeight hT)
+    finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight,
+    ← setOf_completionHeight_lt hT, preimage_ofPred_eq]
+
+/-- For `T ≥ 0`, the boundary of the truncation `{f ≤ T}`, `f = completionHeight`, with Tau
+Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace`, consists of its points in the slice
+`{T} × ∂W` of the end. -/
+theorem boundary_setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
+    letI := scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
+      (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+    (𝓡∂ (n + 1)).boundary {z | h.completionHeight z ≤ T} =
+      Subtype.val ⁻¹' (h.completionEnd '' ({T} ×ˢ univ)) := by
+  rw [boundary_scalarRegularSublevel (isRegularValue_completionHeight hT)
+    finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight,
+    ← setOf_completionHeight_eq (by linarith [h.collarWidth_pos]), preimage_ofPred_eq]
 
 /-- **The truncations of the completion are strong fillings.** For a strong filling
 `(W, σ, Y)` with `U = univ` and compact boundary, and `T ≥ 0`, the sublevel `{f ≤ T}` of the
