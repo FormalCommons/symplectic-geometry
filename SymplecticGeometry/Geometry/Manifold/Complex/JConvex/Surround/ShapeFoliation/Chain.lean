@@ -53,7 +53,9 @@ These paths, between consecutive members `M i` and `M (i + 1)` of the chain of s
   `ℝ²` (`SymplecticGeometry.contDiff_shapeChain`), monotone in `ℓ` for `h > 0` and `η ≥ 0`
   (`SymplecticGeometry.monotone_shapeChain`), `A 0` up to `ℓ = a + h / 4`
   (`SymplecticGeometry.shapeChain_of_le`) and constant in `ℓ` from `ℓ = a + (N - 1 / 4) h` on
-  (`SymplecticGeometry.shapeChain_eq_of_ge`). Where the joints match,
+  (`SymplecticGeometry.shapeChain_eq_of_ge`), so constant in `ℓ` near `a` and near `a + N h`
+  (`SymplecticGeometry.eventually_shapeChain_eq_left`,
+  `SymplecticGeometry.eventually_shapeChain_eq_right`). Where the joints match,
   `A (i + 1) - η + δ ≤ M i` for `i < N`, the sum telescopes: between `a + j h` and
   `a + (j + 1) h` it is the `j`-th path (`SymplecticGeometry.shapeChain_eq_smoothedMaxPath`), and
   from `a + N h` on it is `M N` (`SymplecticGeometry.shapeChain_eq_smoothedMaxChain`), also as
@@ -77,7 +79,12 @@ These paths, between consecutive members `M i` and `M (i + 1)` of the chain of s
   first two derivatives at `r` are then within the farther of those of `A j` and `A (j + 1)` of
   any given values, up to `η + δ / 2` and a curvature term of order `1 / δ`
   (`SymplecticGeometry.abs_iteratedDeriv_shapeChain_sub_le`, from
-  `SymplecticGeometry.abs_iteratedDeriv_two_smoothedMax_sub_le` and its analogues).
+  `SymplecticGeometry.abs_iteratedDeriv_two_smoothedMax_sub_le` and its analogues). On a mesh
+  `a + i h` of `[a, b]` with `h ≤ ε`, the last two bounds give lower bounds for the member at
+  `ℓ ∈ [a, b]` in terms of a family `χ` whose members at the mesh points the `A i` follow within
+  `θ`: in value, by `χ ℓ' - θ - ε₀` for `ℓ' ≤ ℓ - ε` where `χ` varies by less than `ε₀` over a
+  step (`SymplecticGeometry.sub_le_shapeChain_of_mem_Icc_sub`), and in slope, by that of some
+  `χ ℓ'`, `ℓ' ≤ ℓ + ε`, less `θ` (`SymplecticGeometry.exists_sub_le_deriv_shapeChain`).
 
 The members `A i` of such a chain are smooth stand-ins for members `χ ℓ` of a family that is only
 `C²` away from an open set where it is smooth:
@@ -102,8 +109,10 @@ Together they give the chain itself:
   `χ ℓ'`, `ℓ' ≤ ℓ + ε`, less `ε`; and it gives what the
   convexity of the members needs: the joints match, the `A i` and the `A i - η` satisfy `P`,
   their slopes are bounded by `G` with `δ G ≤ r₁`, and they are close to the members of `χ`.
-  First the margin `η₁` of `P` fixes the lowering `η` and the error of the stand-ins, so that
-  the joints match and the stand-ins and their lowerings satisfy `P`
+  The chain on a given mesh, once the constants are chosen, is
+  `SymplecticGeometry.exists_shapeChain_of_mesh`. First the margin `η₁` of `P` fixes the
+  lowering `η` and the error of the stand-ins, so that the joints match and the stand-ins and
+  their lowerings satisfy `P`
   (`SymplecticGeometry.sub_add_lt_and_forall_of_abs_iteratedDeriv_sub_lt`), then `c` is taken
   below the rate of increase of `χ` on the band
   (`IsCompact.exists_pos_mul_sub_le_sub_of_deriv_pos`), and last `h` small by uniform continuity
@@ -336,6 +345,20 @@ theorem shapeChain_eq_of_ge (hh : 0 < h) (hℓ : a + (N - 1 / 4) * h ≤ ℓ)
   have hle : a + (i + 3 / 4) * h ≤ a + (N - 1 / 4) * h := by nlinarith
   rw [smoothedMaxPath_smoothedMaxChain_of_ge ((le_div_iff₀ hh).2 (by linarith)),
     smoothedMaxPath_smoothedMaxChain_of_ge ((le_div_iff₀ hh).2 (by linarith))]
+
+/-- For `h > 0`, the chain of paths between smoothed maxima does not depend on `ℓ` near
+`ℓ = a`. -/
+theorem eventually_shapeChain_eq_left (hh : 0 < h) :
+    ∀ᶠ ℓ in 𝓝 a, shapeChain δ η a h A N ℓ = shapeChain δ η a h A N a := by
+  filter_upwards [Iio_mem_nhds (by linarith : a < a + h / 4)] with ℓ hℓ
+  rw [shapeChain_of_le hh hℓ.le, shapeChain_of_le hh (by linarith)]
+
+/-- For `h > 0`, the chain of paths between smoothed maxima does not depend on `ℓ` near the end
+`ℓ = a + N h` of the mesh. -/
+theorem eventually_shapeChain_eq_right (hh : 0 < h) :
+    ∀ᶠ ℓ in 𝓝 (a + N * h), shapeChain δ η a h A N ℓ = shapeChain δ η a h A N (a + N * h) := by
+  filter_upwards [Ioi_mem_nhds (by linarith : a + (N - 1 / 4) * h < a + N * h)] with ℓ hℓ
+  exact shapeChain_eq_of_ge hh hℓ.le (by linarith)
 
 /-- **The local form of the chain of paths.** For `δ > 0` and `h > 0`, at an `r` where the joints
 match, `A (i + 1) r - η + δ ≤ M i r` for `i < N` with `M = smoothedMaxChain δ A`, the chain of
@@ -686,6 +709,173 @@ theorem abs_iteratedDeriv_shapeChain_sub_lt_of_mem_band {A : ℕ → ℝ → ℝ
       linarith [mul_le_mul_of_nonneg_left hd2 hQ, hLh]
     linarith [max_lt a₁ a₂]
 
+/-- **A lower bound in value for the chain of paths.** For `δ, h > 0` and `η ≥ 0`, let
+`t i = a + i h`, `i ≤ N`, be a mesh of `[a, b]`, `a + N h = b`, with `0 < N` and `h ≤ ε`, and let
+the joints match at `r`: `A (i + 1) r - η + δ ≤ M i r` for `i < N`, with
+`M = smoothedMaxChain δ A`. Let each `A i r` be at least `χ (t i) r - θ`, and let `χ · r` vary by
+less than `ε₀` over steps of at most `h` in `[a, b]`. Then for `ℓ ∈ [a, b]` and `ℓ' ∈ [a, ℓ - ε]`,
+the member at `ℓ` of the chain of paths between smoothed maxima is at least `χ ℓ' r - (θ + ε₀)`
+at `r`. -/
+theorem sub_le_shapeChain_of_mem_Icc_sub {A : ℕ → ℝ → ℝ} {t : ℕ → ℝ} {N : ℕ}
+    {a b δ η h θ ε ε₀ ℓ ℓ' r : ℝ} (hδ : 0 < δ) (hh : 0 < h) (hη : 0 ≤ η) (hN : 0 < N)
+    (hNh : a + N * h = b) (ht : ∀ i ≤ N, t i = a + i * h) (hhε : h ≤ ε)
+    (hJ : ∀ i < N, A (i + 1) r - η + δ ≤ smoothedMaxChain δ A i r)
+    (hAθ : ∀ i ≤ N, χ (t i) r - θ ≤ A i r)
+    (hu : ∀ ℓ ∈ Icc a b, ∀ ℓ' ∈ Icc a b, |ℓ' - ℓ| ≤ h → |χ ℓ' r - χ ℓ r| < ε₀)
+    (hℓ : ℓ ∈ Icc a b) (hℓ' : ℓ' ∈ Icc a (ℓ - ε)) :
+    χ ℓ' r - (θ + ε₀) ≤ shapeChain δ η a h A N ℓ r := by
+  subst hNh
+  obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hh hN hℓ
+  have hℓ'b : ℓ' ∈ Icc a (a + N * h) := ⟨hℓ'.1, by linarith [hℓ'.2, hℓ.2]⟩
+  obtain ⟨i, hi, hℓ'i⟩ := exists_lt_mem_Icc_add_mul hh hN hℓ'b
+  have hij : i ≤ j := by
+    have : (i : ℝ) * h ≤ j * h := by nlinarith [hℓ'.2, hℓ'i.1, hℓj.2]
+    exact_mod_cast le_of_mul_le_mul_right this hh
+  have hti : t i ∈ Icc a (a + N * h) := by
+    have : (i : ℝ) ≤ N := by exact_mod_cast hi.le
+    rw [ht i hi.le]
+    exact ⟨le_add_of_nonneg_right (by positivity), by nlinarith⟩
+  have h₁ := (abs_lt.1 (hu ℓ' hℓ'b (t i) hti (by
+    rw [ht i hi.le, abs_le]
+    constructor <;> nlinarith [hℓ'i.1, hℓ'i.2]))).1
+  linarith [hAθ i hi.le, le_smoothedMaxChain_of_le hδ A hij r,
+    smoothedMaxChain_le_shapeChain hδ hh hη hJ hj.le hℓj.1]
+
+/-- **A lower bound in slope for the chain of paths.** For `δ, h > 0`, let `t i = a + i h`,
+`i ≤ N`, be a mesh of `[a, b]`, `a + N h = b`, with `0 < N` and `h ≤ ε`, let the `A i`, `i ≤ N`,
+be differentiable at `r`, and let the joints match near `r`: `A (i + 1) - η + δ ≤ M i` for
+`i < N`, with `M = smoothedMaxChain δ A`. If the slope of each `A i` at `r` is at least that of
+`χ (t i)` less `θ`, then for `ℓ ∈ [a, b]` the slope at `r` of the member at `ℓ` of the chain of
+paths between smoothed maxima is at least that of some `χ ℓ'`, `ℓ' ∈ [a, min b (ℓ + ε)]`, less
+`θ`. -/
+theorem exists_sub_le_deriv_shapeChain {A : ℕ → ℝ → ℝ} {t : ℕ → ℝ} {N : ℕ}
+    {a b δ η h θ ε ℓ r : ℝ} (hδ : 0 < δ) (hh : 0 < h) (hN : 0 < N) (hNh : a + N * h = b)
+    (ht : ∀ i ≤ N, t i = a + i * h) (hhε : h ≤ ε) (hA : ∀ i ≤ N, DifferentiableAt ℝ (A i) r)
+    (hJ : ∀ᶠ r' in 𝓝 r, ∀ i < N, A (i + 1) r' - η + δ ≤ smoothedMaxChain δ A i r')
+    (hAθ : ∀ i ≤ N, deriv (χ (t i)) r - θ ≤ deriv (A i) r) (hℓ : ℓ ∈ Icc a b) :
+    ∃ ℓ' ∈ Icc a (min b (ℓ + ε)), deriv (χ ℓ') r - θ ≤ deriv (shapeChain δ η a h A N ℓ) r := by
+  subst hNh
+  obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hh hN hℓ
+  obtain ⟨i, hi, hd⟩ := exists_deriv_le_deriv_shapeChain hδ hh
+    (fun i hi ↦ hA i (hi.trans hj)) hJ hj hℓj
+  have hiN : i ≤ N := hi.trans hj
+  have hi' : (i : ℝ) ≤ j + 1 := by exact_mod_cast hi
+  have hiN' : (i : ℝ) ≤ N := by exact_mod_cast hiN
+  refine ⟨t i, ?_, by linarith [hAθ i hiN]⟩
+  rw [ht i hiN]
+  exact ⟨le_add_of_nonneg_right (by positivity),
+    le_min (by nlinarith) (by nlinarith [hℓj.1])⟩
+
+/-- **The chain of smooth stand-ins on a given mesh.** Let `χ ℓ`, `ℓ ∈ [a, b]`, be `C²` on
+`[r₁, r₂]` and smooth on an open set `U` that contains `{a} × [r₁, r₂]` and the band
+`[a, b] × [r₃, r₂]`, `r₁ ≤ r₃`. On the band let `χ` climb in `ℓ` at rate at least `m`, and let
+`∂χ/∂r` be `L`-Lipschitz in `ℓ`; let `Q / δ`, `Q ≥ 0`, bound the curvature of `smoothedAbs δ`.
+Let `P g r` hold whenever `g` is within `η₁` in value and first two derivatives at `r` of some
+`χ ℓ` with `(ℓ, r) ∈ [a, b] × [r₁, r₂]`, and let `|∂χ/∂r| + θ ≤ G` there. Let `t i = a + i h`,
+`i ≤ N`, `0 < N`, be a mesh of `[a, b]`, `a + N h = b`, with every `t i` in `[a, b]`, and let the
+value and first two `r`-derivatives of `χ` vary by less than `θ > 0` over steps in `ℓ` of at most
+`h`. If `δ, h, η > 0` satisfy `θ + η < η₁`, `3 θ + δ ≤ η`, `δ < m h`, `Q L² h² ≤ τ δ`,
+`θ, η, δ ≤ τ / 4`, `h ≤ ε`, `2 θ ≤ ε`, `N δ / 2 + θ ≤ ε` and `θ ≤ κ`, then there are smooth `A i`
+such that, at each `r ∈ [r₁, r₂]`, the joints match near `r`, `P · r` holds for each `A i` and
+each `A i - η`, and each `A i` has slope at most `G` in absolute value and is within `κ` of some
+`χ ℓ` at `r`; and such that `shapeChain δ η a h A N` is constant in `ℓ` near `a` and near `b`,
+equal to `χ a` near `[r₁, r₂]` at `a`, at `b` at most `ε` above some `χ ℓ r` and more than
+`χ b r - ε` at each `r ∈ [r₁, r₂]`, and within `τ` of `χ` in value and first two `r`-derivatives
+on the band; and such that, for `ℓ ∈ [a, b]` and `r ∈ [r₁, r₂]`, its member at `ℓ` is at least
+`χ ℓ' r - ε` for every `ℓ' ∈ [a, ℓ - ε]`, and its slope at `r` is at least `deriv (χ ℓ') r - ε`
+for some `ℓ' ∈ [a, min b (ℓ + ε)]`. -/
+theorem exists_shapeChain_of_mesh {P : (ℝ → ℝ) → ℝ → Prop} {t : ℕ → ℝ} {N : ℕ}
+    {a b r₃ τ ε κ η₁ δ η h θ m L Q G : ℝ} {U : Set (ℝ × ℝ)} (hr₁₃ : r₁ ≤ r₃)
+    (hC2 : ∀ x ∈ Icc a b ×ˢ Icc r₁ r₂, ContDiffAt ℝ 2 (χ x.1) x.2)
+    (hU : IsOpen U) (hEU : {a} ×ˢ Icc r₁ r₂ ∪ Icc a b ×ˢ Icc r₃ r₂ ⊆ U)
+    (hsmooth : ContDiffOn ℝ ∞ (Function.uncurry χ) U)
+    (hrate : ∀ r ∈ Icc r₃ r₂, ∀ ℓ ∈ Icc a b, ∀ ℓ' ∈ Icc a b, ℓ ≤ ℓ' →
+      m * (ℓ' - ℓ) ≤ χ ℓ' r - χ ℓ r)
+    (hL : ∀ r ∈ Icc r₃ r₂, ∀ ℓ ∈ Icc a b, ∀ ℓ' ∈ Icc a b,
+      |deriv (χ ℓ') r - deriv (χ ℓ) r| ≤ L * |ℓ' - ℓ|)
+    (hQ : 0 ≤ Q) (hQδ : ∀ s, iteratedDeriv 2 (smoothedAbs δ) s ≤ Q / δ)
+    (hstab : ∀ x ∈ Icc a b ×ˢ Icc r₁ r₂, ∀ g : ℝ → ℝ,
+      (∀ k ≤ 2, |iteratedDeriv k g x.2 - iteratedDeriv k (χ x.1) x.2| < η₁) → P g x.2)
+    (hG : ∀ x ∈ Icc a b ×ˢ Icc r₁ r₂, |deriv (χ x.1) x.2| + θ ≤ G)
+    (hN : 0 < N) (hNh : a + N * h = b) (ht : ∀ i ≤ N, t i = a + i * h)
+    (htI : ∀ i, t i ∈ Icc a b)
+    (hu : ∀ k ≤ 2, ∀ r ∈ Icc r₁ r₂, ∀ ℓ ∈ Icc a b, ∀ ℓ' ∈ Icc a b, |ℓ' - ℓ| ≤ h →
+      |iteratedDeriv k (χ ℓ') r - iteratedDeriv k (χ ℓ) r| < θ)
+    (hδ : 0 < δ) (hh : 0 < h) (hη : 0 < η) (hθ : 0 < θ) (hθη₁ : θ + η < η₁)
+    (hθη : 3 * θ + δ ≤ η) (hδm : δ < m * h) (hQL : Q * L ^ 2 * h ^ 2 ≤ τ * δ)
+    (hθτ : θ ≤ τ / 4) (hητ : η ≤ τ / 4) (hδτ : δ ≤ τ / 4) (hhε : h ≤ ε) (hθε : 2 * θ ≤ ε)
+    (hNδ : N * δ / 2 + θ ≤ ε) (hθκ : θ ≤ κ) :
+    ∃ A : ℕ → ℝ → ℝ, (∀ i, ContDiff ℝ ∞ (A i)) ∧
+      (∀ r ∈ Icc r₁ r₂,
+        (∀ᶠ r' in 𝓝 r, ∀ i < N, A (i + 1) r' - η + δ ≤ smoothedMaxChain δ A i r') ∧
+        ∀ i, P (A i) r ∧ P (fun r ↦ A i r - η) r ∧ |deriv (A i) r| ≤ G ∧
+          ∃ ℓ ∈ Icc a b, |A i r - χ ℓ r| < κ) ∧
+      ((∀ᶠ ℓ in 𝓝 a, shapeChain δ η a h A N ℓ = shapeChain δ η a h A N a) ∧
+        shapeChain δ η a h A N a =ᶠ[𝓝ˢ (Icc r₁ r₂)] χ a) ∧
+      (∀ᶠ ℓ in 𝓝 b, shapeChain δ η a h A N ℓ = shapeChain δ η a h A N b) ∧
+      (∀ r ∈ Icc r₁ r₂, ∃ ℓ ∈ Icc a b, shapeChain δ η a h A N b r ≤ χ ℓ r + ε) ∧
+      (∀ r ∈ Icc r₁ r₂, χ b r - ε < shapeChain δ η a h A N b r) ∧
+      (∀ x ∈ Icc a b ×ˢ Icc r₃ r₂, ∀ k ≤ 2,
+        |iteratedDeriv k (shapeChain δ η a h A N x.1) x.2 - iteratedDeriv k (χ x.1) x.2| < τ) ∧
+      (∀ ℓ ∈ Icc a b, ∀ ℓ' ∈ Icc a (ℓ - ε), ∀ r ∈ Icc r₁ r₂,
+        χ ℓ' r - ε ≤ shapeChain δ η a h A N ℓ r) ∧
+      ∀ ℓ ∈ Icc a b, ∀ r ∈ Icc r₁ r₂, ∃ ℓ' ∈ Icc a (min b (ℓ + ε)),
+        deriv (χ ℓ') r - ε ≤ deriv (shapeChain δ η a h A N ℓ) r := by
+  have hsub : Icc r₃ r₂ ⊆ Icc r₁ r₂ := Icc_subset_Icc_left hr₁₃
+  -- The smooth stand-ins `A i` for the members `χ (t i)`.
+  choose A hAs hAθ hAb hAa using fun i ↦
+    exists_contDiff_abs_iteratedDeriv_sub_lt_of_mem_Icc hC2 hU hEU hsmooth (htI i) hθ
+  have hA0 (i : ℕ) (r : ℝ) (hr : r ∈ Icc r₁ r₂) : |A i r - χ (t i) r| < θ := by
+    simpa only [iteratedDeriv_zero] using hAθ i 0 (by norm_num) r hr
+  have hA1 (i : ℕ) (r : ℝ) (hr : r ∈ Icc r₁ r₂) : |deriv (A i) r - deriv (χ (t i)) r| < θ := by
+    simpa only [iteratedDeriv_one] using hAθ i 1 (by norm_num) r hr
+  have hu0 (r : ℝ) (hr : r ∈ Icc r₁ r₂) (ℓ : ℝ) (hℓ : ℓ ∈ Icc a b) (ℓ' : ℝ) (hℓ' : ℓ' ∈ Icc a b)
+      (hl : |ℓ' - ℓ| ≤ h) : |χ ℓ' r - χ ℓ r| < θ := by
+    simpa only [iteratedDeriv_zero] using hu 0 (by norm_num) r hr ℓ hℓ ℓ' hℓ' hl
+  -- On `[r₁, r₂]` the joints match, near each point, and the stand-ins and their lowerings by
+  -- `η` satisfy `P`.
+  have hjc (r : ℝ) (hr : r ∈ Icc r₁ r₂) :=
+    sub_add_lt_and_forall_of_abs_iteratedDeriv_sub_lt (P := (P · r)) (A := A) (N := N)
+      (δ := δ) (fun i g hg ↦ hstab (t i, r) ⟨htI i, hr⟩ g hg) (fun i k hk ↦ hAθ i k hk r hr)
+      (fun i hi ↦ by
+        simpa only [iteratedDeriv_zero] using hu0 r hr _ (htI i) _ (htI (i + 1)) (by
+          rw [ht _ hi, ht _ hi.le, abs_le]
+          push_cast
+          constructor <;> linarith))
+      hη (by linarith) (by linarith)
+  have hJ (r : ℝ) (hr : r ∈ Icc r₁ r₂) :=
+    eventually_forall_sub_add_le_smoothedMaxChain hδ (fun i _ ↦ (hAs i).continuous.continuousAt)
+      (hjc r hr).1
+  have hJr (r : ℝ) (hr : r ∈ Icc r₁ r₂) (i : ℕ) (hi : i < N) :=
+    ((hjc r hr).1 i hi).le.trans (le_smoothedMaxChain hδ A i r)
+  -- The last member is the last smoothed maximum of the stand-ins.
+  have hCb (r : ℝ) (hr : r ∈ Icc r₁ r₂) := shapeChain_eq_smoothedMaxChain (a := a) hδ hh
+    (hJr r hr) hNh.le
+  have htN : t N = b := by rw [ht N le_rfl, hNh]
+  refine ⟨A, hAs, fun r hr ↦ ⟨hJ r hr, fun i ↦ ⟨(hjc r hr).2.1 i, (hjc r hr).2.2 i, ?_, t i,
+    htI i, (hA0 i r hr).trans_le hθκ⟩⟩, ⟨eventually_shapeChain_eq_left hh, ?_⟩,
+    hNh ▸ eventually_shapeChain_eq_right hh, fun r hr ↦ ?_, fun r hr ↦ ?_, fun x hx k hk ↦ ?_,
+    fun ℓ hℓ ℓ' hℓ' r hr ↦ ?_, fun ℓ hℓ r hr ↦ ?_⟩
+  · linarith [abs_sub_abs_le_abs_sub (deriv (A i) r) (deriv (χ (t i)) r), hA1 i r hr,
+      hG (t i, r) ⟨htI i, hr⟩]
+  · rw [shapeChain_of_le hh (by linarith)]
+    exact hAa 0 (by simp [ht 0 N.zero_le])
+  · -- The last member lies at most `ε` above some member of `χ`.
+    obtain ⟨j, -, hj⟩ := exists_smoothedMaxChain_le_add hδ A N r
+    exact ⟨t j, htI j, by linarith [hCb r hr, (abs_lt.1 (hA0 j r hr)).2]⟩
+  · -- The last member lies above `A N`, which is within `θ < ε` of `χ b`.
+    linarith [hCb r hr, htN ▸ (abs_lt.1 (hA0 N r hr)).1, le_smoothedMaxChain hδ A N r]
+  · -- On the band, the chain follows `χ`.
+    exact abs_iteratedDeriv_shapeChain_sub_lt_of_mem_band hδ hh hη.le hN hNh ht
+      (fun i ↦ (hAs i).of_le (by norm_cast)) hAb (hJ x.2 (hsub hx.2)) hrate hδm hL hQ hQδ hQL
+      (fun k hk r hr ↦ hu k hk r (hsub hr)) hθτ hητ hδτ hx.1 hx.2 hk
+  · linarith [sub_le_shapeChain_of_mem_Icc_sub (θ := θ) hδ hh hη.le hN hNh ht hhε (hJr r hr)
+      (fun i _ ↦ by linarith [(abs_lt.1 (hA0 i r hr)).1]) (hu0 r hr) hℓ hℓ']
+  · obtain ⟨ℓ', hℓ', hd⟩ := exists_sub_le_deriv_shapeChain (θ := θ) hδ hh hN hNh ht hhε
+      (fun i _ ↦ ((hAs i).differentiable (by simp)).differentiableAt) (hJ r hr)
+      (fun i _ ↦ by linarith [(abs_lt.1 (hA1 i r hr)).1]) hℓ
+    exact ⟨ℓ', hℓ', by linarith⟩
+
 /-- **The chain of smooth stand-ins of a family increasing in `ℓ`.** Let `χ ℓ`, `ℓ ∈ [a, b]`, be
 `C²` on `[r₁, r₂]`, `r₁ > 0`, with value and first two derivatives continuous in `(ℓ, r)`, and
 let the family be smooth on an open set `U` that contains `{a} × [r₁, r₂]` and the band
@@ -731,160 +921,51 @@ theorem exists_shapeChain_of_deriv_pos {P : (ℝ → ℝ) → ℝ → Prop} {a b
         χ ℓ' r - ε ≤ shapeChain δ η a h A N ℓ r) ∧
       ∀ ℓ ∈ Icc a b, ∀ r ∈ Icc r₁ r₂, ∃ ℓ' ∈ Icc a (min b (ℓ + ε)),
         deriv (χ ℓ') r - ε ≤ deriv (shapeChain δ η a h A N ℓ) r := by
-  have hK : IsCompact (Icc a b ×ˢ Icc r₁ r₂) := isCompact_Icc.prod isCompact_Icc
   have hband : Icc a b ×ˢ Icc r₃ r₂ ⊆ U := fun x hx ↦ hEU (Or.inr hx)
-  have hsub : Icc r₃ r₂ ⊆ Icc r₁ r₂ := Icc_subset_Icc_left hr₁₃
-  have hba : 0 < b - a := sub_pos.2 hab
-  -- A bound for the slopes of the `χ ℓ` on the rectangle, and on the band a rate of increase in
-  -- `ℓ` and a Lipschitz bound in `ℓ` for the slopes; last, a bound `C₀ / δ` for the curvature of
-  -- `smoothedAbs δ`.
-  obtain ⟨G₀, hG₀⟩ :=
-    hK.exists_bound_of_continuousOn (ContinuousOn.deriv_of_iteratedDeriv hcont one_le_two)
+  -- A bound `G₀` for the slopes of the `χ ℓ` on the rectangle, and on the band a rate `m` of
+  -- increase in `ℓ` and a Lipschitz bound `L` in `ℓ` for the slopes; last, a bound `C₀ / δ` for
+  -- the curvature of `smoothedAbs δ`.
+  obtain ⟨G₀, hG₀⟩ := (isCompact_Icc.prod isCompact_Icc).exists_bound_of_continuousOn
+    (ContinuousOn.deriv_of_iteratedDeriv hcont one_le_two)
   obtain ⟨m, hm, hrate⟩ := isCompact_Icc.exists_pos_mul_sub_le_sub_of_deriv_pos hU hband
     (hsmooth.of_le (by norm_cast)) hmono
   obtain ⟨L, hL⟩ := isCompact_Icc.exists_abs_deriv_sub_le_mul hU hband
     (hsmooth.of_le (by norm_cast))
   obtain ⟨C₀, hC₀⟩ := exists_forall_iteratedDeriv_two_smoothedAbs_le
-  set G := |G₀| + 1
-  have hG : 0 < G := by positivity
-  set Q := max C₀ 0
-  have hQ : 0 ≤ Q := le_max_right _ _
-  -- The constants: the lowering `η`, the error `θ` of the smooth stand-ins, the ratio `c` of the
-  -- width `δ = c h` to the mesh `h`, and the error `ε₀` of uniform continuity in `ℓ`, up to a
-  -- step `w` in `ℓ`.
+  have hba : 0 < b - a := sub_pos.2 hab
+  have hG : 0 < |G₀| + 1 := by positivity
+  -- The constants: the lowering `η`; the error `θ` of the smooth stand-ins, which also bounds the
+  -- variation of `χ` over steps in `ℓ` of at most `w`; the ratio `c` of the width `δ = c h` to
+  -- the mesh `h`; and a bound `h₀` for the mesh.
   obtain ⟨η, hη, hηη₁, hητ⟩ : ∃ η > 0, η ≤ η₁ / 2 ∧ η ≤ τ / 4 :=
     ⟨min (η₁ / 2) (τ / 4), by positivity, min_le_left _ _, min_le_right _ _⟩
-  obtain ⟨θ, hθ, hθε, hθη, hθ1, hθκ⟩ :
-      ∃ θ > 0, θ ≤ ε / 2 ∧ θ ≤ η / 8 ∧ θ ≤ 1 ∧ θ ≤ κ / 2 :=
+  obtain ⟨θ, hθ, hθε, hθη, hθ1, hθκ⟩ : ∃ θ > 0, θ ≤ ε / 2 ∧ θ ≤ η / 8 ∧ θ ≤ 1 ∧ θ ≤ κ / 2 :=
     ⟨min (min (ε / 2) (η / 8)) (min 1 (κ / 2)), by positivity, by simp⟩
-  obtain ⟨c, hc0, hcm, hcε, hcG, hcη, hcκ, hcκ'⟩ :
-      ∃ c > 0, c ≤ m / 2 ∧ c ≤ ε / (b - a) ∧ c ≤ r₁ / G ∧ c ≤ η / 4 ∧
-        c ≤ κ / (2 * (b - a)) ∧ c ≤ κ / 2 :=
-    ⟨min (min (min (m / 2) (ε / (b - a))) (min (r₁ / G) (η / 4)))
+  obtain ⟨c, hc0, hcm, hcε, hcG, hcη, hcκ, hcκ'⟩ : ∃ c > 0, c ≤ m / 2 ∧ c ≤ ε / (b - a) ∧
+      c ≤ r₁ / (|G₀| + 1) ∧ c ≤ η / 4 ∧ c ≤ κ / (2 * (b - a)) ∧ c ≤ κ / 2 :=
+    ⟨min (min (min (m / 2) (ε / (b - a))) (min (r₁ / (|G₀| + 1)) (η / 4)))
       (min (κ / (2 * (b - a))) (κ / 2)), by positivity, by simp⟩
-  obtain ⟨ε₀, hε₀, hε₀η, hε₀τ, hε₀ε⟩ : ∃ ε₀ > 0, ε₀ ≤ η / 2 ∧ ε₀ ≤ τ / 4 ∧ ε₀ ≤ ε / 2 :=
-    ⟨min (min (η / 2) (τ / 4)) (ε / 2), by positivity, by simp⟩
   obtain ⟨w, hw, hu⟩ :=
-    isCompact_Icc.exists_pos_abs_iteratedDeriv_sub_lt_of_continuousOn (n := 2) hcont hε₀
+    isCompact_Icc.exists_pos_abs_iteratedDeriv_sub_lt_of_continuousOn (n := 2) hcont hθ
   obtain ⟨h₀, hh₀, hh₀w, hh₀1, hh₀τ, hh₀ε⟩ :
-      ∃ h₀ > 0, h₀ ≤ w ∧ h₀ ≤ 1 ∧ h₀ ≤ τ * c / (Q * L ^ 2 + 1) ∧ h₀ ≤ ε :=
-    ⟨min (min w 1) (min (τ * c / (Q * L ^ 2 + 1)) ε), by positivity, by simp⟩
+      ∃ h₀ > 0, h₀ ≤ w ∧ h₀ ≤ 1 ∧ h₀ ≤ τ * c / (max C₀ 0 * L ^ 2 + 1) ∧ h₀ ≤ ε :=
+    ⟨min (min w 1) (min (τ * c / (max C₀ 0 * L ^ 2 + 1)) ε), by positivity, by simp⟩
   -- The mesh `t i = a + i h`, `i ≤ N`, of size `h = (b - a) / N < h₀`, and the width `δ = c h`.
   obtain ⟨N, hN0, h, hh, hhh₀, hNh, t, ht, htI⟩ := exists_mesh_Icc hab hh₀
-  set δ := c * h with hδ_def
-  have hδ : 0 < δ := mul_pos hc0 hh
-  have hδc : δ ≤ c := mul_le_of_le_one_right hc0.le (hhh₀.le.trans hh₀1)
-  have hNδ : N * δ = c * (b - a) := by rw [hδ_def, mul_left_comm, hNh]
-  have ht0 : t 0 = a := by rw [ht 0 (Nat.zero_le N), Nat.cast_zero, zero_mul, add_zero]
-  have hstep (i : ℕ) (hi : i < N) : t (i + 1) - t i = h := by
-    rw [ht _ hi, ht _ hi.le]
-    push_cast
-    ring
-  -- The smooth stand-ins `A i` for the members `χ (t i)`.
-  choose A hAs hAθ hAb hAa using fun i ↦
-    exists_contDiff_abs_iteratedDeriv_sub_lt_of_mem_Icc hC2 hU hEU hsmooth (htI i) hθ
-  have hA2 (i : ℕ) : ContDiff ℝ 2 (A i) := (hAs i).of_le (by norm_cast)
-  -- On `[r₁, r₂]` the joints match, near each point, and the stand-ins and their lowerings by
-  -- `η` satisfy `P`, with slopes at most `G` in absolute value.
-  have hjc (r : ℝ) (hr : r ∈ Icc r₁ r₂) :=
-    sub_add_lt_and_forall_of_abs_iteratedDeriv_sub_lt (P := (P · r)) (χ := χ) (A := A) (N := N)
-      (θ := θ) (η := η) (δ := δ) (η₁ := η₁) (ε₀ := ε₀)
-      (fun i g hg ↦ hstab (t i, r) ⟨htI i, hr⟩ g hg) (fun i k hk ↦ hAθ i k hk r hr)
-      (fun i hi ↦ by
-        simpa only [iteratedDeriv_zero] using hu 0 (by norm_num) r hr (t i) (htI i) (t (i + 1))
-          (htI _) (by rw [hstep i hi, abs_of_pos hh]; linarith))
-      hη (by linarith) (by linarith)
-  have hJ (r : ℝ) (hr : r ∈ Icc r₁ r₂) :=
-    eventually_forall_sub_add_le_smoothedMaxChain hδ (fun i _ ↦ (hAs i).continuous.continuousAt)
-      (hjc r hr).1
-  have hGA (i : ℕ) (r : ℝ) (hr : r ∈ Icc r₁ r₂) : |deriv (A i) r| ≤ G := by
-    have h₁ := abs_lt.1 (hAθ i 1 (by norm_num) r hr)
-    have h₂ := hG₀ (t i, r) ⟨htI i, hr⟩
-    simp only [iteratedDeriv_one, Real.norm_eq_abs] at h₁ h₂
-    rw [abs_le]
-    constructor <;> linarith [abs_le.1 h₂, le_abs_self G₀, neg_abs_le G₀]
-  -- The last member is the last smoothed maximum of the stand-ins.
-  have hJr (r : ℝ) (hr : r ∈ Icc r₁ r₂) (i : ℕ) (hi : i < N) :
-      A (i + 1) r - η + δ ≤ smoothedMaxChain δ A i r :=
-    ((hjc r hr).1 i hi).le.trans (le_smoothedMaxChain hδ A i r)
-  have hCb (r : ℝ) (hr : r ∈ Icc r₁ r₂) : shapeChain δ η a h A N b r = smoothedMaxChain δ A N r :=
-    shapeChain_eq_smoothedMaxChain hδ hh (hJr r hr) (by linarith)
-  have hNab : a + N * h = b := by linarith
-  refine ⟨δ, hδ, η, hη, h, hh, N, A, G, hAs, ?_, ?_, fun r hr ↦ ⟨hJ r hr, fun i ↦
-    ⟨(hjc r hr).2.1 i, (hjc r hr).2.2 i, hGA i r hr, t i, htI i, ?_⟩⟩, ⟨?_, ?_⟩, ?_,
-    fun r hr ↦ ?_, fun r hr ↦ ?_, fun x hx k hk ↦ ?_, fun ℓ hℓ ℓ' hℓ' r hr ↦ ?_,
-    fun ℓ hℓ r hr ↦ ?_⟩
-  · have := (le_div_iff₀ hG).1 hcG
-    linarith [mul_le_mul_of_nonneg_right hδc hG.le]
-  · have := (le_div_iff₀ (by positivity)).1 hcκ
-    linarith
-  · simpa only [iteratedDeriv_zero] using (hAθ i 0 (by norm_num) r hr).trans_le (by linarith)
-  · -- Flat near `a`.
-    filter_upwards [Iio_mem_nhds (by linarith : a < a + h / 4)] with ℓ hℓ
-    rw [shapeChain_of_le hh hℓ.le, shapeChain_of_le hh (by linarith)]
-  · rw [shapeChain_of_le hh (by linarith)]
-    exact hAa 0 ht0
-  · -- Flat near `b`.
-    have he : a + (N - 1 / 4) * h = b - h / 4 := by linear_combination hNh
-    filter_upwards [Ioi_mem_nhds (by linarith : b - h / 4 < b)] with ℓ hℓ
-    exact shapeChain_eq_of_ge hh (by rw [he]; exact hℓ.le) (by rw [he]; linarith)
-  · -- The last member lies at most `ε` above some member of `χ`.
-    obtain ⟨j, -, hj⟩ := exists_smoothedMaxChain_le_add hδ A N r
-    refine ⟨t j, htI j, ?_⟩
-    rw [hCb r hr]
-    have h₁ := (abs_lt.1 (hAθ j 0 (by norm_num) r hr)).2
-    simp only [iteratedDeriv_zero] at h₁
-    have h₂ : N * δ ≤ ε := by
-      have := (le_div_iff₀ hba).1 hcε
-      linarith
-    linarith
-  · -- The last member lies above `A N`, which is within `θ < ε` of `χ b`.
-    have htN : t N = b := by rw [ht N le_rfl, hNh]; ring
-    rw [hCb r hr]
-    have h₁ := (abs_lt.1 (hAθ N 0 (by norm_num) r hr)).1
-    simp only [iteratedDeriv_zero, htN] at h₁
-    linarith [le_smoothedMaxChain hδ A N r]
-  · -- On the band, the chain follows `χ`.
-    have hδm : δ < m * h := by linarith [mul_le_mul_of_nonneg_right hcm hh.le, mul_pos hm hh]
-    have hX : h * (Q * L ^ 2 + 1) ≤ τ * c := (le_div_iff₀ (by positivity)).1 (hhh₀.le.trans hh₀τ)
-    have hQL : Q * L ^ 2 * h ^ 2 ≤ τ * δ := by
-      rw [hδ_def]
-      nlinarith [mul_le_mul_of_nonneg_right hX hh.le, sq_nonneg h]
-    exact abs_iteratedDeriv_shapeChain_sub_lt_of_mem_band hδ hh hη.le hN0 (by linarith) ht hA2
-      hAb (hJ x.2 (hsub hx.2)) hrate hδm hL hQ
-      (fun s ↦ (hC₀ δ hδ s).trans (div_le_div_of_nonneg_right (le_max_left _ _) hδ.le)) hQL
-      (fun k hk r hr ℓ hℓ ℓ' hℓ' hl ↦
-        hu k hk r (hsub hr) ℓ hℓ ℓ' hℓ' (hl.trans (hhh₀.le.trans hh₀w)))
-      hε₀τ hητ (by linarith) hx.1 hx.2 hk
-  · -- Below the member at `ℓ` lie the stand-ins of the mesh points up to `ℓ - h`, and each
-    -- `ℓ' ≤ ℓ - ε` is within `h` of one of them.
-    obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hh hN0 ⟨hℓ.1, hNab.symm ▸ hℓ.2⟩
-    have hℓ'b : ℓ' ∈ Icc a b := ⟨hℓ'.1, by linarith [hℓ'.2, hℓ.2]⟩
-    obtain ⟨i, hi, hℓ'i⟩ := exists_lt_mem_Icc_add_mul hh hN0 ⟨hℓ'b.1, hNab.symm ▸ hℓ'b.2⟩
-    have hij : i ≤ j := by
-      have : (i : ℝ) * h < j * h := by linarith [hℓ'.2, hℓ'i.1, hℓj.2, hhh₀.trans_le hh₀ε]
-      exact_mod_cast (lt_of_mul_lt_mul_right this hh.le).le
-    have h₁ := (le_smoothedMaxChain_of_le hδ A hij r).trans
-      (smoothedMaxChain_le_shapeChain hδ hh hη.le (hJr r hr) hj.le hℓj.1)
-    have h₂ := (abs_lt.1 (hAθ i 0 (by norm_num) r hr)).1
-    have h₃ := (abs_lt.1 (hu 0 (by norm_num) r hr ℓ' hℓ'b (t i) (htI i) (by
-      rw [ht i hi.le, abs_le]
-      constructor <;> nlinarith [hℓ'i.1, hℓ'i.2, hhh₀.trans_le hh₀w]))).1
-    simp only [iteratedDeriv_zero] at h₂ h₃
-    linarith
-  · -- The slope of the member at `ℓ` is at least that of a stand-in of a mesh point up to
-    -- `ℓ + h`.
-    obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hh hN0 ⟨hℓ.1, hNab.symm ▸ hℓ.2⟩
-    obtain ⟨i, hi, hd⟩ := exists_deriv_le_deriv_shapeChain hδ hh
-      (fun i _ ↦ ((hAs i).differentiable (by simp)).differentiableAt) (hJ r hr) hj hℓj
-    have hiN : i ≤ N := hi.trans hj
-    refine ⟨t i, ⟨(htI i).1, le_min (htI i).2 ?_⟩, ?_⟩
-    · have : (i : ℝ) ≤ j + 1 := by exact_mod_cast hi
-      rw [ht i hiN]
-      nlinarith [hℓj.1, hhh₀.trans_le hh₀ε]
-    · have h₁ := (abs_lt.1 (hAθ i 1 (by norm_num) r hr)).1
-      simp only [iteratedDeriv_one] at h₁
-      linarith
+  have hδ : 0 < c * h := mul_pos hc0 hh
+  have hδc : c * h ≤ c := mul_le_of_le_one_right hc0.le (hhh₀.le.trans hh₀1)
+  have hX := (le_div_iff₀ (by positivity)).1 (hhh₀.le.trans hh₀τ)
+  obtain ⟨A, hA⟩ := exists_shapeChain_of_mesh (δ := c * h) (θ := θ) (κ := κ) (G := |G₀| + 1)
+    hr₁₃ hC2 hU hEU hsmooth hrate hL (le_max_right C₀ 0)
+    (fun s ↦ (hC₀ _ hδ s).trans (div_le_div_of_nonneg_right (le_max_left _ _) hδ.le)) hstab
+    (fun x hx ↦ by linarith [(Real.norm_eq_abs _).symm.trans_le (hG₀ x hx), le_abs_self G₀])
+    hN0 (by linarith) ht htI
+    (fun k hk r hr ℓ hℓ ℓ' hℓ' hl ↦ hu k hk r hr ℓ hℓ ℓ' hℓ' (hl.trans (hhh₀.le.trans hh₀w)))
+    hδ hh hη hθ (by linarith) (by linarith) (by nlinarith) (by nlinarith [sq_nonneg h])
+    (by linarith) hητ (by linarith) (hhh₀.le.trans hh₀ε) (by linarith)
+    (by rw [mul_left_comm, hNh]; linarith [(le_div_iff₀ hba).1 hcε]) (by linarith)
+  exact ⟨c * h, hδ, η, hη, h, hh, N, A, |G₀| + 1, hA.1, by nlinarith [(le_div_iff₀ hG).1 hcG],
+    by nlinarith [(le_div_iff₀ (by positivity : 0 < 2 * (b - a))).1 hcκ], hA.2⟩
 
 /-- **A smooth weakly increasing chain of `i`-convex shapes.** Let `χ ℓ`, `ℓ ∈ [a, b]`, be
 `i`-convex shapes on `[r₁, r₂]`, `r₁ > 0`, `C²` there with value and first two derivatives
