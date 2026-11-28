@@ -398,10 +398,9 @@ theorem exists_singularHomologyMap_topCatSphereCollapse_singularHomologyCross_eq
 
 section SingularCohomology
 
-/- Cohomology with coefficients `ℤ` is taken here with the `ℤ`-linear structure
-`ModuleCat.instLinear` of `ModuleCat ℤ`, the one with which Tau Ceti states its sphere generators
-and its cup products over a commutative ring, rather than the structure
-`Linear.preadditiveIntLinear` of a preadditive category. -/
+-- Cohomology with coefficients `ℤ` below has the structure `ModuleCat.instLinear`, as Tau Ceti's
+-- sphere generators and cup products over a commutative ring have. See the implementation notes of
+-- `SymplecticGeometry/AlgebraicTopology/Cohomology/LinearCongr.lean`.
 attribute [local instance high] ModuleCat.instLinear
 
 /-- **The collapse map in cohomology.** Let `a = d + 1` and `b = e + 1`, and let
