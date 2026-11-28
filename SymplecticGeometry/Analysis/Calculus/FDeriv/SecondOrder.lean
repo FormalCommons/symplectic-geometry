@@ -33,10 +33,17 @@ Tau Ceti's Taylor expansion `ContDiffAt.isBigO_sub_taylor_two`), so
 `K * (‖β‖ ^ 2 + (α e) ^ 2) ≤ α β`
 (`ContDiffAt.mul_norm_sq_add_sq_le_of_eventually_of_fderiv_apply_eq_zero`).
 
-This is the step by which a gradient-like inequality at a critical point passes to the
-linearizations of the function and of the field there. The proof differentiates along the
-lines `s ↦ x₀ + s • v` and passes to the limit in the slopes, as Tau Ceti's
-`HasFDerivAt.norm_apply_le_mul_norm_apply` does for an inequality between norms.
+Conversely, if `c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and every `v`, then
+`K * (‖Y u‖ ^ 2 + ‖D u‖ ^ 2) ≤ D u (Y u)` for some `K > 0` and every `u` near `x₀`
+(`HasFDerivAt.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply`), since the error terms are
+`o(‖u - x₀‖ ^ 2)`.
+
+The direct inequalities are the step by which a gradient-like inequality at a critical point
+passes to the linearizations of the function and of the field there. The second-order one is
+proved along the lines `s ↦ x₀ + s • v` and the fourth-order one along the parabolas
+`s ↦ x₀ + s • e₀ + s ^ 2 • w`, passing in both cases to the limit in the rescaled values, as Tau
+Ceti's `HasFDerivAt.norm_apply_le_mul_norm_apply` does along lines for an inequality between
+norms.
 -/
 
 public section
@@ -159,5 +166,67 @@ theorem ContDiffAt.mul_norm_sq_add_sq_le_of_eventually_of_fderiv_apply_eq_zero
   exact hγ.mul_norm_sq_add_sq_apply_le_apply_of_tendsto_smul
     (hD.tendsto_inv_sq_smul_add_smul_add_sq_smul hD₀ hDe w)
     (hY.tendsto_inv_sq_smul_add_smul_add_sq_smul hY₀ hYe w) h
+
+/-- **A Lyapunov inequality at second order gives the inequality near the point.** Let
+`D : E → F →L[ℝ] ℝ` and `Y : E → F` vanish at `x₀`, with derivatives `B` and `A` there, and let
+`c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and every `v`. Then for some `K > 0`,
+`K * (‖Y u‖ ^ 2 + ‖D u‖ ^ 2) ≤ D u (Y u)` for every `u` near `x₀`. This is a converse of
+`HasFDerivAt.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually`. -/
+theorem HasFDerivAt.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply {D : E → F →L[ℝ] ℝ}
+    {Y : E → F} {x₀ : E} {B : E →L[ℝ] F →L[ℝ] ℝ} {A : E →L[ℝ] F} (hD : HasFDerivAt D B x₀)
+    (hD₀ : D x₀ = 0) (hY : HasFDerivAt Y A x₀) (hY₀ : Y x₀ = 0) {c : ℝ} (hc : 0 < c)
+    (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) :
+    ∃ K > 0, ∀ᶠ u in 𝓝 x₀, K * (‖Y u‖ ^ 2 + ‖D u‖ ^ 2) ≤ D u (Y u) := by
+  set a := ‖A‖ + 1
+  set b := ‖B‖ + 1
+  have ha : 0 < a := by positivity
+  have hb : 0 < b := by positivity
+  set ε := min 1 (c / (2 * (a + b)))
+  have hε : 0 < ε := lt_min one_pos (by positivity)
+  have hεc : ε * (a + b) ≤ c / 2 :=
+    calc ε * (a + b) ≤ c / (2 * (a + b)) * (a + b) := by gcongr; exact min_le_right _ _
+      _ = c / 2 := by field_simp
+  refine ⟨c / (2 * (a ^ 2 + b ^ 2)), by positivity, ?_⟩
+  filter_upwards [hD.isLittleO.def hε, hY.isLittleO.def hε] with u hDu hYu
+  rw [hD₀, sub_zero] at hDu
+  rw [hY₀, sub_zero] at hYu
+  set w := u - x₀
+  have hw := norm_nonneg w
+  have hε₁ : ε * ‖w‖ ≤ ‖w‖ := mul_le_of_le_one_left hw (min_le_left _ _)
+  -- `D u` and `Y u` are within `ε * ‖w‖` of `B w` and `A w`, so of size `O(‖w‖)`.
+  have hYn : ‖Y u‖ ≤ a * ‖w‖ :=
+    calc ‖Y u‖ = ‖A w + (Y u - A w)‖ := by rw [add_sub_cancel]
+      _ ≤ ‖A‖ * ‖w‖ + ε * ‖w‖ := (norm_add_le _ _).trans (add_le_add (A.le_opNorm w) hYu)
+      _ ≤ a * ‖w‖ := by simp only [a]; linarith
+  have hDn : ‖D u‖ ≤ b * ‖w‖ :=
+    calc ‖D u‖ = ‖B w + (D u - B w)‖ := by rw [add_sub_cancel]
+      _ ≤ ‖B‖ * ‖w‖ + ε * ‖w‖ := (norm_add_le _ _).trans (add_le_add (B.le_opNorm w) hDu)
+      _ ≤ b * ‖w‖ := by simp only [b]; linarith
+  -- The two error terms of `D u (Y u) - B w (A w)`.
+  have hsplit : D u (Y u) = B w (A w) + B w (Y u - A w) + (D u - B w) (Y u) := by
+    simp only [map_sub, sub_apply]
+    ring
+  have he₁ : |B w (Y u - A w)| ≤ b * ‖w‖ * (ε * ‖w‖) := by
+    rw [← Real.norm_eq_abs]
+    refine ((B w).le_opNorm _).trans (mul_le_mul ((B.le_opNorm w).trans ?_) hYu (norm_nonneg _)
+      (by positivity))
+    simp only [b]
+    linarith
+  have he₂ : |(D u - B w) (Y u)| ≤ ε * ‖w‖ * (a * ‖w‖) := by
+    rw [← Real.norm_eq_abs]
+    exact ((D u - B w).le_opNorm _).trans
+      (mul_le_mul hDu hYn (norm_nonneg _) (by positivity))
+  have hlow : c / 2 * ‖w‖ ^ 2 ≤ D u (Y u) := by
+    rw [hsplit]
+    have := hcB w
+    have := neg_abs_le (B w (Y u - A w))
+    have := neg_abs_le ((D u - B w) (Y u))
+    nlinarith [mul_le_mul_of_nonneg_right hεc (sq_nonneg ‖w‖)]
+  calc c / (2 * (a ^ 2 + b ^ 2)) * (‖Y u‖ ^ 2 + ‖D u‖ ^ 2)
+      ≤ c / (2 * (a ^ 2 + b ^ 2)) * ((a ^ 2 + b ^ 2) * ‖w‖ ^ 2) := by
+        gcongr
+        nlinarith [pow_le_pow_left₀ (norm_nonneg _) hYn 2, pow_le_pow_left₀ (norm_nonneg _) hDn 2]
+    _ = c / 2 * ‖w‖ ^ 2 := by field_simp
+    _ ≤ D u (Y u) := hlow
 
 end
