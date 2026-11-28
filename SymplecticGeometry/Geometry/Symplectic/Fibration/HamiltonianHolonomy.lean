@@ -193,16 +193,8 @@ theorem mextDeriv_mfderiv_transportedCylinder_eq {τ : SmoothTwoForm IM M}
       hD.mfderiv_proj_transportedCylinder hf hfp he_symm hΔ hc hs (1, 0, 0)]
     exact h₁.symm.trans (congrArg (fun b ↦ (v₁ b : EB)) hx).symm
   -- `dτ` vanishes on two vertical vectors, here in the first and the last slot.
-  have hV : mextDeriv τ.val x ![S - hD.horizontalLiftField v₁ x, T, Θ] = 0 := by
-    have h0 := SmoothTwoForm.isVerticallyClosed_iff.1 hτ x _ hS _ hΘ T
-    have hsw := (mextDeriv τ.val x).toAlternatingMap.map_swap
-      ![S - hD.horizontalLiftField v₁ x, Θ, T] (i := 1) (j := 2) (by decide)
-    have hv : ![S - hD.horizontalLiftField v₁ x, Θ, T] ∘ Equiv.swap 1 2 =
-        ![S - hD.horizontalLiftField v₁ x, T, Θ] := by
-      ext i
-      fin_cases i <;> rfl
-    rw [hv] at hsw
-    exact hsw.trans (neg_eq_zero.2 h0)
+  have hV : mextDeriv τ.val x ![S - hD.horizontalLiftField v₁ x, T, Θ] = 0 :=
+    hτ.mextDeriv_apply_eq_zero₀₂ hS hΘ T
   rw [← add_sub_cancel (hD.horizontalLiftField v₁ x) S, ContinuousAlternatingMap.vecCons_add, hV,
     add_zero, show T = _ from
       hD.mfderiv_transportedCylinder_eq_horizontalLiftField hf hfp he_symm hΔ hc hs h₂]
