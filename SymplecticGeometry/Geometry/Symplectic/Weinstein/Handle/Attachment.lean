@@ -42,11 +42,11 @@ the orbit `hW.isMIntegralCurve_flow x` of `Φ`, and
 `TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos`.
 Facts (2) and (3) follow from the statements about gradient-like flows in a compact region of
 `Morse/GradientLike.lean`. A backward orbit that never enters `{f ≤ a}` clusters at `-∞` at a
-critical point in the region (`TauCeti.IsGradientLike.exists_flow_apply_le_or_mapClusterPt_atBot`),
+critical point in the region (`IsGradientLike.exists_flow_apply_le_or_mapClusterPt_atBot`),
 which is a rest point and so lies in `K`
 (`SymplecticGeometry.IsWeinsteinStructure.mem_stableSet_self`), inside the open set `{g < 0}`.
 A forward orbit from `g ⁻¹' {0}` that stays below `b` tends to a critical point in the region
-(`TauCeti.IsGradientLike.exists_mem_stableSet_of_isCompact`), which would put its starting point
+(`IsGradientLike.exists_mem_stableSet_of_isCompact`), which would put its starting point
 in `K`, where `g < 0`.
 
 For fact (4), `IsWeinsteinStructure.contMDiffOn_levelCrossingTime_of_mvfderiv_pos` and

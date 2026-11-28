@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow
 import TauCeti.Topology.FiberBundle.Proper
 import TauCeti.Topology.Maps.Proper.Basic
@@ -37,9 +38,18 @@ trivialization over the lower piece, moved along `φ` by
 `SymplecticGeometry.exists_trivialization_flow_preimage` (the pullback along a lift of `φ` to the
 total space by parallel transport), is the one over the upper piece.
 
+The file also lets one change such a trivialization `e` over its base set by a family `g` of
+elements of `K`, depending smoothly on the base point: the fibre coordinate `v` of `e` over `x`
+becomes `g x v`. The result is built with `Bundle.Trivialization.transFiberwiseHomeomorph`, whose
+smoothness `Bundle.Trivialization.contMDiffOn_transFiberwiseHomeomorph` gives, and its coordinate
+changes with the charts of `A` are those of `e` composed with `(g x)⁻¹`, so they stay in `K`.
+This is how a trivialization is corrected over a handle so that it matches another one.
+
 ## Main results
 
 * `SymplecticGeometry.exists_trivialization_sublevel_diff`: the band step.
+* `SymplecticGeometry.exists_trivialization_twist`: twisting a trivialization by a smooth family
+  of elements of the structure group.
 
 ## References
 
@@ -56,18 +66,22 @@ open scoped ContDiff Manifold TauCeti.DiffeomorphWeakWhitney
 
 namespace SymplecticGeometry
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [I.Boundaryless]
-  [T2Space M]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {G : Type*} [TopologicalSpace G] {J : ModelWithCorners ℝ F G}
-  {B : Type*} [TopologicalSpace B] [ChartedSpace G B] [IsManifold J ∞ B] [J.Boundaryless]
-  [T2Space B]
+  {B : Type*} [TopologicalSpace B] [ChartedSpace G B]
   {EZ : Type*} [NormedAddCommGroup EZ] [NormedSpace ℝ EZ]
   {HZ : Type*} [TopologicalSpace HZ] {IZ : ModelWithCorners ℝ EZ HZ}
-  {Z : Type*} [TopologicalSpace Z] [ChartedSpace HZ Z] [CompactSpace Z] [IsManifold IZ ∞ Z]
+  {Z : Type*} [TopologicalSpace Z] [ChartedSpace HZ Z]
   {p : M → B} {A : TauCeti.MapFiber.Atlas Z p} {K : Subgroup (Z ≃ₘ⟮IZ, IZ⟯ Z)}
+
+section Band
+
+variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [I.Boundaryless] [T2Space M]
+  [FiniteDimensional ℝ F] [IsManifold J ∞ B] [J.Boundaryless] [T2Space B]
+  [CompactSpace Z] [IsManifold IZ ∞ Z]
 
 /-- **The band step.** Let `p : M → B` have a smooth atlas `A` with compact fibre `Z` and a
 structure group `K` that is open for the weak Whitney topology, over a compact base `B`. Let
@@ -102,6 +116,60 @@ theorem exists_trivialization_sublevel_diff [CompactSpace B] (hA : A.IsContMDiff
   obtain ⟨e', he'base, he', he'_symm, he'K⟩ :=
     exists_trivialization_flow_preimage hA hAK hK φ hφ (b - a) e he he_symm heK
   exact ⟨e', fun x hx ↦ he'base ▸ hae (hmaps hx), he', he'_symm, he'K⟩
+
+end Band
+
+/-- **Twisting a trivialization by a family in the structure group.** Let `e` be a trivialization
+of `p` that is smooth on its source, with a smooth inverse on its target, and whose coordinate
+changes with the charts of `A` lie in a subgroup `K` of the diffeomorphisms of `Z`. Let
+`g : B → K` be a family such that `(x, v) ↦ g x v` and `(x, v) ↦ (g x)⁻¹ v` are smooth on
+`e.baseSet ×ˢ univ`. Then the trivialization `y ↦ (p y, g (p y) (e y).2)`, over the base set of
+`e`, has the same three properties. -/
+theorem exists_trivialization_twist (e : Trivialization Z p)
+    (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
+    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (heK : ∀ y, ∀ x ∈ e.baseSet, x ∈ (A.trivAt y).baseSet →
+      ∃ g ∈ K, ⇑g = e.coordChange (A.trivAt y) x)
+    (g : B → K)
+    (hg : ContMDiffOn (J.prod IZ) IZ ∞ (fun q : B × Z ↦ (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) q.2)
+      (e.baseSet ×ˢ univ))
+    (hg_inv : ContMDiffOn (J.prod IZ) IZ ∞ (fun q : B × Z ↦ (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ q.2)
+      (e.baseSet ×ˢ univ)) :
+    ∃ e' : Trivialization Z p, e'.baseSet = e.baseSet ∧
+      (∀ y ∈ e'.source, e' y = (p y, (g (p y) : Z ≃ₘ⟮IZ, IZ⟯ Z) (e y).2)) ∧
+      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
+      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
+      ∀ y, ∀ x ∈ e'.baseSet, x ∈ (A.trivAt y).baseSet →
+        ∃ k ∈ K, ⇑k = e'.coordChange (A.trivAt y) x := by
+  let U : TopologicalSpace.Opens B := e.baseSetOpens
+  have hU : (U : Set B) ⊆ e.baseSet := e.coe_baseSetOpens.subset
+  have hincl : ContMDiff (J.prod IZ) (J.prod IZ) ∞ fun q : U × Z ↦ ((q.1 : B), q.2) :=
+    contMDiff_subtypeVal.prodMap contMDiff_id
+  have hgU := hg.comp_contMDiff hincl fun q ↦ ⟨hU q.1.property, mem_univ _⟩
+  have hgU' := hg_inv.comp_contMDiff hincl fun q ↦ ⟨hU q.1.property, mem_univ _⟩
+  -- `Φ (x, v) = (x, g x v)` on `U × Z`.
+  let Φ : U × Z ≃ₜ U × Z :=
+    { toEquiv := (Equiv.refl U).prodShear fun x ↦ (g x : Z ≃ₘ⟮IZ, IZ⟯ Z).toEquiv
+      continuous_toFun := continuous_fst.prodMk hgU.continuous
+      continuous_invFun := continuous_fst.prodMk hgU'.continuous }
+  have hΦ (q : U × Z) : Φ q = (q.1, (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) q.2) := rfl
+  have hΦ_symm (q : U × Z) : Φ.symm q = (q.1, (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ q.2) := rfl
+  have hΦ1 (q : U × Z) : (Φ q).1 = q.1 := by rw [hΦ]
+  refine ⟨e.transFiberwiseHomeomorph hU Φ hΦ1,
+    (e.transFiberwiseHomeomorph_baseSet hU Φ hΦ1).trans e.coe_baseSetOpens,
+    fun y hy ↦ ?_,
+    e.contMDiffOn_transFiberwiseHomeomorph hU Φ hΦ1 he
+      (contMDiff_fst.prodMk hgU |>.congr fun q ↦ hΦ q),
+    e.contMDiffOn_transFiberwiseHomeomorph_symm hU Φ hΦ1 he_symm
+      (contMDiff_fst.prodMk hgU' |>.congr fun q ↦ hΦ_symm q),
+    fun y x hx hy ↦ ?_⟩
+  · rw [Trivialization.transFiberwiseHomeomorph_source] at hy
+    rw [Trivialization.transFiberwiseHomeomorph_apply e hU Φ hΦ1 hy, hΦ]
+  · rw [Trivialization.transFiberwiseHomeomorph_baseSet] at hx
+    obtain ⟨k, hk, hk'⟩ := heK y x (hU hx) hy
+    refine ⟨k * (g x)⁻¹, K.mul_mem hk (K.inv_mem (g x).property), funext fun v ↦ ?_⟩
+    rw [Trivialization.coordChange_transFiberwiseHomeomorph_left e hU Φ hΦ1 _ hx, hΦ_symm, ← hk',
+      Diffeomorph.mul_apply, Subgroup.coe_inv]
 
 end SymplecticGeometry
 

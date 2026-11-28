@@ -29,7 +29,7 @@ says `Ỹ z - X̃ z = J z (D(H ∘ e.symm)_z)`, with `J = TauCeti.SmoothTwoForm.
 around `e p`, `J` is bounded, and so is its inverse
 (`TauCeti.SmoothTwoForm.IsNondegenerate.exists_ball_norm_inverseFlatInChart_le`), and both fields
 satisfy the gradient-like inequality of the model space
-(`TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂`). The two inequalities give
+(`SymplecticGeometry.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂`). The two inequalities give
 `‖Ỹ z - X̃ z‖ ≤ 2 / c * ‖Df̃_z‖`
 (`ContinuousLinearMap.norm_sub_le_div_mul_opNorm_of_mul_le_apply`), and the bound on the inverse
 of `J` turns this into `‖D(H ∘ e.symm)_z‖ ≤ K ‖Df̃_z‖`.
@@ -52,7 +52,7 @@ control of the normal form turns the last one into a bound on `H ∘ e.symm` its
 
 public section
 
-open Set Metric TopologicalSpace
+open Set Metric TopologicalSpace SymplecticGeometry
 open scoped Manifold Topology ContDiff
 
 namespace TauCeti.IsLiouvilleVectorField

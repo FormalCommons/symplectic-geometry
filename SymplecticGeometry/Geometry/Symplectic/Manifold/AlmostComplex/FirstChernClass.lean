@@ -10,6 +10,7 @@ public import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FirstChernClass
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.FirstChernClass
@@ -229,8 +230,7 @@ theorem singularCohomologyMap_firstChernClass_eq {f : C(N, M)}
     (g := f.comp ι)
     (φ := fun x ↦ (hj x).mfderivFiberEquiv (hι x) hn)
     (continuous_mfderivFiberEquiv G ι hj hι hn)
-  rw [firstChernClass_pullback, TopCat.ofHom_comp, TopCat.singularCohomologyMap_comp,
-    CategoryTheory.ConcreteCategory.comp_apply] at h
+  rw [firstChernClass_pullback, TopCat.ofHom_comp, TopCat.singularCohomologyMap_comp_apply] at h
   exact h
 
 end TauCeti.IsPseudoholomorphicAt
