@@ -8,9 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import SymplecticGeometry.Analysis.Normed.Operator.BoundedSMul
-import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
-import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric.Basic
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
 
 /-!
 # Quasiholomorphic sections
@@ -47,7 +46,7 @@ Giroux takes `κ ∈ [0, 1)`. The predicate is defined for every real `κ`; the 
   is differentiable and nonzero, with `ρ = ‖s‖` and `u = ‖s‖⁻¹ • s`,
   `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x` for the real covector `β_x v = ⟪i u x, D_k u x v⟫`.
   Near `x` the section `u` has norm one, so `D_k u x v` is orthogonal to `u x` and is
-  `(i β_x v) • u x` (`eq_I_mul_real_inner_smul_of_real_inner_eq_zero`); the Leibniz rule for
+  `(i β_x v) • u x` (`powerConnection_eq_I_mul_real_inner_smul`); the Leibniz rule for
   `s = ρ • u`, which holds at every point, gives the rest.
 
 ## References
@@ -168,14 +167,11 @@ theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x :
     by_cases h : s y = 0
     · simp [u, h]
     · simp [ρ, u, smul_inv_smul₀ (norm_ne_zero_iff.2 h)]
-  -- `u` has norm one near `x`, so `D_k u x v` is orthogonal to `u x`, as `D_k` is metric.
-  have hone : (fun y ↦ ⟪u y, u y⟫_ℝ) =ᶠ[𝓝 x] fun _ ↦ (1 : ℝ) := by
-    filter_upwards [hρ.continuousAt.eventually_ne hρx] with y hy
-    rw [real_inner_self_eq_norm_sq, hun y (norm_ne_zero_iff.1 hy), one_pow]
-  have horth := (isMetricCompatible_powerConnection α k
-    ).inner_apply_self_eq_zero_of_eventuallyEq_const hu hone v
-  have hDu := eq_I_mul_real_inner_smul_of_real_inner_eq_zero (PowerBundle.finrank_eq_one P k x)
-    (hun x hx) horth
+  -- `u` has norm one near `x`, so `D_k u x v` is an imaginary multiple of `u x`.
+  have hDu := powerConnection_eq_I_mul_real_inner_smul α k hu
+    (by
+      filter_upwards [hρ.continuousAt.eventually_ne hρx] with y hy
+      exact hun y (norm_ne_zero_iff.1 hy)) v
   set β := ⟪Complex.I • u x, powerConnection α k u x v⟫_ℝ
   -- The Leibniz rule for `s = ρ • u`.
   conv_lhs => rw [hsu]
