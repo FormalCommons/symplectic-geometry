@@ -171,8 +171,8 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq (f : SmoothEmbedding J I �
       ⇑(Ψ.timeSlice t) ∘ (Subtype.val : W → M) = Subtype.val ∘ ⇑(Λ.timeSlice t) :=
     funext fun z ↦ by simp only [Function.comp_apply, Diffeotopy.timeSlice_apply, hΨW]
   have hΨO' (t) (x : M) (hx : x ∈ O') : Ψ (t, x) = x := by
-    rw [show x = ((⟨x, hO'W hx⟩ : W) : M) from rfl, hΨW,
-      hΛ0 t _ fun s _ ↦ by rw [hβt]; exact hβO' _ hx]
+    exact (hΨW t ⟨x, hO'W hx⟩).trans
+      (congrArg Subtype.val (hΛ0 t _ fun s _ ↦ by rw [hβt]; exact hβO' _ hx))
   -- `Ψ` moves only points of `C \ O'`, a compact subset of `V`.
   refine ⟨Ψ, O', hO', hLO', fun x hx ↦ (hO'W₀ hx).1, ⟨Subtype.val '' C \ O', fun x hx ↦ ?_,
     (hC.image continuous_subtypeVal).diff hO', fun t x hx ↦ ?_⟩, fun t x hx ↦ ?_, hΨO', ?_⟩

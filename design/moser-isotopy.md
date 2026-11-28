@@ -426,8 +426,9 @@ extension*'s Moser argument along a family relative to a compact set,
 `TauCeti.SmoothForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv`
 (`Moser/Family.lean`), to the points of `K`, the family
 `SmoothForm.lineMapFamily` of the restricted forms with `contDiff_id`, and
-`SmoothForm.mpullback Prod.snd contMDiff_snd β`. Then extend the
-diffeotopy of `W ∩ V` by the identity with Tau Ceti's
+`SmoothForm.mpullback Prod.snd contMDiff_snd β`. It moves only points of a
+compact subset of `(W ∩ (V ∪ O')) \ O' ⊆ V`. Then extend the
+diffeotopy of `W ∩ (V ∪ O')` by the identity with Tau Ceti's
 `Diffeotopy.exists_extend_of_isCompact`, as Tau Ceti's
 `exists_diffeomorph_fix_embedding_eventually_mpullback_eq` does for one
 diffeomorphism. This replaces cutting `β` off and extending it by zero: on
