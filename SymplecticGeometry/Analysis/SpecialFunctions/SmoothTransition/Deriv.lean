@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -20,7 +21,11 @@ Hence the derivative is positive on the open interval `(0, 1)` (`Real.smoothTran
 and that of the rescaled transition `x ↦ τ((x - p) / (q - p))` on `(p, q)`
 (`Real.smoothTransition.deriv_comp_sub_div_pos`),
 and `8 τ (1 - τ) ≤ τ'`, since `x⁻² + (1 - x)⁻² ≥ 8` on `(0, 1)`
-(`Real.smoothTransition.eight_mul_mul_one_sub_le_deriv`). Since `τ'` vanishes outside `[0, 1]`,
+(`Real.smoothTransition.eight_mul_mul_one_sub_le_deriv`). In the other direction `τ' ≤ 2`, with
+equality at `1 / 2` (`Real.smoothTransition.deriv_le_two`): on `(0, 1)` the two values of
+`expNegInvGlue` in `τ` are `m e^d` and `m e^{-d}`, with `d = ((1 - x)⁻¹ - x⁻¹) / 2`, so that
+`τ (1 - τ) = 1 / (4 cosh² d)`, and `cosh² d = 1 + sinh² d ≥ 1 + d²`. Hence `τ x ≤ 2 x` for
+`x ≥ 0` (`Real.smoothTransition.le_two_mul`). Since `τ'` vanishes outside `[0, 1]`,
 also `|x τ'(x)| ≤ τ'(x)` (`Real.smoothTransition.abs_mul_deriv_le_deriv`), and `x τ''(x)` is bounded
 (`Real.smoothTransition.exists_forall_norm_mul_deriv_deriv_le`). Finally, the quantities
 `τ'((x - a) / L) / L` and `x τ''((x - a) / L) / L²`, which by the chain rule are the first
@@ -94,6 +99,63 @@ theorem eight_mul_mul_one_sub_le_deriv (x : ℝ) :
   rw [mul_comm 8]
   exact mul_le_mul_of_nonneg_left h8
     (mul_nonneg (smoothTransition.nonneg x) (sub_nonneg.2 (smoothTransition.le_one x)))
+
+/-- The derivative of the smooth transition function is at most `2`. The bound is sharp: the
+derivative is `2` at `1 / 2`. -/
+theorem deriv_le_two (x : ℝ) : deriv smoothTransition x ≤ 2 := by
+  rcases le_or_gt x 0 with hx | hx
+  · rw [deriv_of_nonpos hx]; norm_num
+  rcases le_or_gt 1 x with hx' | hx'
+  · rw [deriv_of_one_le hx']; norm_num
+  have h1x : 0 < 1 - x := sub_pos.2 hx'
+  have hP : 4 ≤ x⁻¹ * (1 - x)⁻¹ := by
+    rw [← mul_inv, le_inv_comm₀ (by norm_num) (by positivity)]
+    nlinarith [sq_nonneg (2 * x - 1)]
+  have hsum : x⁻¹ + (1 - x)⁻¹ = x⁻¹ * (1 - x)⁻¹ := by field_simp; ring
+  -- `smoothTransition x` is, by definition, this quotient of values of `expNegInvGlue`.
+  have hτ : smoothTransition x =
+      expNegInvGlue x / (expNegInvGlue x + expNegInvGlue (1 - x)) := rfl
+  have ha : expNegInvGlue x = exp (-x⁻¹) := by simp [expNegInvGlue, hx.not_ge]
+  have hb : expNegInvGlue (1 - x) = exp (-(1 - x)⁻¹) := by simp [expNegInvGlue, h1x.not_ge]
+  rw [deriv_eq_mul_one_sub_mul, hτ, ha, hb]
+  generalize x⁻¹ = u, (1 - x)⁻¹ = v at *
+  -- Write the two exponentials as `m e^d` and `m e^{-d}`.
+  obtain ⟨d, hd⟩ : ∃ d, d = (v - u) / 2 := ⟨_, rfl⟩
+  obtain ⟨m, hm⟩ : ∃ m, m = exp (-(u + v) / 2) := ⟨_, rfl⟩
+  have e₁ : exp (-u) = m * exp d := by rw [hm, ← exp_add, hd]; ring_nf
+  have e₂ : exp (-v) = m * exp (-d) := by rw [hm, ← exp_add, hd]; ring_nf
+  have hm0 : 0 < m := hm ▸ exp_pos _
+  have := cosh_pos d
+  have hsd : d ^ 2 ≤ sinh d ^ 2 := by
+    rcases le_total 0 d with h | h
+    · exact pow_le_pow_left₀ h (self_le_sinh_iff.2 h) 2
+    · nlinarith [sinh_le_self_iff.2 h]
+  have hed : exp d * exp (-d) = 1 := by rw [← exp_add]; simp
+  have hden : m * exp d + m * exp (-d) = 2 * m * cosh d := by rw [cosh_eq]; ring
+  have key : m * exp d / (2 * m * cosh d) * (1 - m * exp d / (2 * m * cosh d)) =
+      1 / (4 * cosh d ^ 2) := by
+    have h1 : 1 - m * exp d / (2 * m * cosh d) = m * exp (-d) / (2 * m * cosh d) := by
+      have hc : exp d + exp (-d) = 2 * cosh d := by rw [cosh_eq]; ring
+      field_simp; linarith [hc]
+    rw [h1]; field_simp; linear_combination 4 * hed
+  rw [e₁, e₂, hden, key, one_div_mul_eq_div, div_le_iff₀ (by positivity), cosh_sq d]
+  have hsd2 : ((v - u) / 2) ^ 2 ≤ sinh d ^ 2 := by rw [← hd]; exact hsd
+  have hsq : (u + v) ^ 2 = (u * v) ^ 2 := by rw [hsum]
+  have h2 := mul_nonneg (sub_nonneg.2 hP) (by linarith : (0 : ℝ) ≤ u * v - 2)
+  nlinarith [h2, hsd2, hsq]
+
+/-- On `[0, ∞)` the smooth transition function is at most `2 x`. -/
+theorem le_two_mul {x : ℝ} (hx : 0 ≤ x) : smoothTransition x ≤ 2 * x := by
+  have hd : ∀ y, HasDerivAt (fun y ↦ 2 * y - smoothTransition y)
+      (2 - deriv smoothTransition y) y := fun y ↦ by
+    simpa using ((hasDerivAt_id' y).const_mul 2).fun_sub
+      ((smoothTransition.contDiff (n := 1)).differentiable_one y).hasDerivAt
+  have hm : Monotone fun y ↦ 2 * y - smoothTransition y :=
+    monotone_of_deriv_nonneg (fun y ↦ (hd y).differentiableAt) fun y ↦ by
+      rw [(hd y).deriv]; linarith [deriv_le_two y]
+  have := hm hx
+  simp only [mul_zero, smoothTransition.zero, sub_zero] at this
+  linarith
 
 /-- The product `x τ'(x)` of the argument and the derivative of the smooth transition function
 `τ` is at most `τ'(x)` in absolute value, since `τ'` vanishes outside `[0, 1]`. -/
