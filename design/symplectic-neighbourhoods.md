@@ -219,8 +219,8 @@ and two rows of its milestone table.
   place in that order: pull requests that each add a file then change
   different lines.
   - `Geometry/Manifold/Diffeomorph/Basic.lean`: the diffeomorphism between
-    empty manifolds on two models, which `MFDeriv.lean`, the neighbourhood
-    theorems and *Moser isotopy*'s `Moser/Relative.lean` use.
+    empty manifolds on two models, which `MFDeriv.lean` and the neighbourhood
+    theorems use.
   - `Geometry/Manifold/Distribution/FlatChart.lean`: the step of
     `CharacteristicFoliation.lean` that uses nothing symplectic.
   - `Geometry/Manifold/IsManifold/Basic.lean`: an instance for smooth
@@ -499,7 +499,7 @@ symplectic, so it sits with the manifold topic, beside Tau Ceti's
 The case of an empty `Q` in `MFDeriv.lean`. Namespace
 `Diffeomorph`; the `IsEmpty` instance of `⊥ : Opens M`
 (`TopologicalSpace.Opens.isEmpty_bot`) is in `Topology/Sets/Opens/Basic.lean`.
-The neighbourhood theorems and `Moser/Relative.lean` of *Moser isotopy* use
+The neighbourhood theorems use
 both for an empty `Q`, with `Subsingleton.elim` for the restricted forms.
 
 - `Diffeomorph.ofIsEmpty : M ≃ₘ^n⟮I, I'⟯ M'` for `[IsEmpty M] [IsEmpty M']`,
