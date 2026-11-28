@@ -59,7 +59,7 @@ Every point of the end `(s, x)`, `s > 0`, flows back into `W` in time `-s`.
   completion flows into `W`.
 * `SymplecticGeometry.IsStrongFilling.contMDiffAt_completionEnd_iff_of_eventuallyEq`,
   `SymplecticGeometry.IsStrongFilling.mvfderiv_completionField_completionEnd_of_eventuallyEq`: a
-  function on the completion that is `G` on the end, near `(s, x)`, is `C^k` at `(s, x)` exactly
+  map on the completion that is `G` on the end, near `(s, x)`, is `C^k` at `(s, x)` exactly
   when `G` is, and its derivative along `Ŷ` there is that of `t ↦ G (t, x)` at `s`.
 * `SymplecticGeometry.IsStrongFilling.contMDiff_endCoordComp`: a function of the end coordinate is
   `C^k` when `g` is `C^k` and constant on `(-∞, -ε / 2]`.
@@ -165,40 +165,40 @@ theorem isCompleteVectorField_completionField [CompactSpace W] :
 
 /-! ### Functions read through the end map -/
 
-variable {h}
+variable {h} {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
 
-/-- Let `F` be a function on the completion which, read through the end map near a point `q` of
-`(-ε, ∞) × ∂W`, `ε = h.collarWidth`, is `G`. Then `F` is `C^k` at the image of `q` exactly when
-`G` is `C^k` at `q`. -/
-theorem contMDiffAt_completionEnd_iff_of_eventuallyEq {F : h.Completion → ℝ}
-    {G : ℝ × (𝓡∂ (n + 1)).boundary W → ℝ} {k : ℕ∞} {q : ℝ × (𝓡∂ (n + 1)).boundary W}
-    (hq : -h.collarWidth < q.1) (hFG : F ∘ h.completionEnd =ᶠ[𝓝 q] G) :
-    ContMDiffAt (𝓡 (n + 1)) 𝓘(ℝ) k F (h.completionEnd q) ↔
-      ContMDiffAt (𝓘(ℝ).prod (𝓡 n)) 𝓘(ℝ) k G q := by
-  rw [← (h.isLocalDiffeomorphOn_completionEnd ⟨q, hq, trivial⟩).contMDiffAt_comp_iff
-    (by exact_mod_cast le_top)]
+/-- Let `F` be a map from the completion to a manifold `N` which, read through the end map near a
+point `q` of `(-ε, ∞) × ∂W`, `ε = h.collarWidth`, is `G`. Then, for `k ≤ ∞`, `F` is `C^k` at the
+image of `q` exactly when `G` is `C^k` at `q`. -/
+theorem contMDiffAt_completionEnd_iff_of_eventuallyEq {F : h.Completion → N}
+    {G : ℝ × (𝓡∂ (n + 1)).boundary W → N} {k : ℕ∞ω} {q : ℝ × (𝓡∂ (n + 1)).boundary W}
+    (hk : k ≤ ∞) (hq : -h.collarWidth < q.1) (hFG : F ∘ h.completionEnd =ᶠ[𝓝 q] G) :
+    ContMDiffAt (𝓡 (n + 1)) I' k F (h.completionEnd q) ↔
+      ContMDiffAt (𝓘(ℝ).prod (𝓡 n)) I' k G q := by
+  rw [← (h.isLocalDiffeomorphOn_completionEnd ⟨q, hq, trivial⟩).contMDiffAt_comp_iff hk]
   exact hFG.contMDiffAt_iff
 
-/-- Let `F` be a function on the completion which, read through the end map near a point `q` of
-`(-ε, ∞) × ∂W`, `ε = h.collarWidth`, is `G`. Then `F` is differentiable at the image of `q`
-exactly when `G` is differentiable at `q`. -/
-theorem mdifferentiableAt_completionEnd_iff_of_eventuallyEq {F : h.Completion → ℝ}
-    {G : ℝ × (𝓡∂ (n + 1)).boundary W → ℝ} {q : ℝ × (𝓡∂ (n + 1)).boundary W}
+/-- Let `F` be a map from the completion to a manifold `N` which, read through the end map near a
+point `q` of `(-ε, ∞) × ∂W`, `ε = h.collarWidth`, is `G`. Then `F` is differentiable at the image
+of `q` exactly when `G` is differentiable at `q`. -/
+theorem mdifferentiableAt_completionEnd_iff_of_eventuallyEq {F : h.Completion → N}
+    {G : ℝ × (𝓡∂ (n + 1)).boundary W → N} {q : ℝ × (𝓡∂ (n + 1)).boundary W}
     (hq : -h.collarWidth < q.1) (hFG : F ∘ h.completionEnd =ᶠ[𝓝 q] G) :
-    MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) F (h.completionEnd q) ↔
-      MDifferentiableAt (𝓘(ℝ).prod (𝓡 n)) 𝓘(ℝ) G q := by
+    MDifferentiableAt (𝓡 (n + 1)) I' F (h.completionEnd q) ↔
+      MDifferentiableAt (𝓘(ℝ).prod (𝓡 n)) I' G q := by
   rw [← (h.isLocalDiffeomorphOn_completionEnd ⟨q, hq, trivial⟩).mdifferentiableAt_comp_iff
     (by simp)]
   exact hFG.mdifferentiableAt_iff
 
-/-- Let `F` be a function on the completion which, read through the end map near a point
-`q = (s, x)` of `(-ε, ∞) × ∂W`, `ε = h.collarWidth`, is a function `G` differentiable at `q`.
-Then the derivative of `F` along the Liouville field of the completion at the image of `q` is
-the derivative of `t ↦ G (t, x)` at `s`. -/
-theorem mvfderiv_completionField_completionEnd_of_eventuallyEq {F : h.Completion → ℝ}
-    {G : ℝ × (𝓡∂ (n + 1)).boundary W → ℝ} {q : ℝ × (𝓡∂ (n + 1)).boundary W}
+/-- Let `F` be a map from the completion to a normed space `E'` which, read through the end map
+near a point `q = (s, x)` of `(-ε, ∞) × ∂W`, `ε = h.collarWidth`, is a map `G` differentiable at
+`q`. Then the derivative of `F` along the Liouville field of the completion at the image of `q`
+is the derivative of `t ↦ G (t, x)` at `s`. -/
+theorem mvfderiv_completionField_completionEnd_of_eventuallyEq {F : h.Completion → E'}
+    {G : ℝ × (𝓡∂ (n + 1)).boundary W → E'} {q : ℝ × (𝓡∂ (n + 1)).boundary W}
     (hq : -h.collarWidth < q.1) (hFG : F ∘ h.completionEnd =ᶠ[𝓝 q] G)
-    (hG : MDifferentiableAt (𝓘(ℝ).prod (𝓡 n)) 𝓘(ℝ) G q) :
+    (hG : MDifferentiableAt (𝓘(ℝ).prod (𝓡 n)) 𝓘(ℝ, E') G q) :
     mvfderiv (𝓡 (n + 1)) F (h.completionEnd q) (h.completionField (h.completionEnd q)) =
       deriv (fun t ↦ G (t, q.2)) q.1 := by
   obtain ⟨s, x⟩ := q
@@ -274,7 +274,7 @@ theorem contMDiffAt_endCoordComp_completionEnd {g : ℝ → ℝ} {k : ℕ∞}
     {q : ℝ × (𝓡∂ (n + 1)).boundary W} (hq : -h.collarWidth < q.1)
     (hg : ContDiffAt ℝ k g q.1) :
     ContMDiffAt (𝓡 (n + 1)) 𝓘(ℝ) k (h.endCoordComp g) (h.completionEnd q) :=
-  (contMDiffAt_completionEnd_iff_of_eventuallyEq hq
+  (contMDiffAt_completionEnd_iff_of_eventuallyEq (by exact_mod_cast le_top) hq
     (h.endCoordComp_comp_completionEnd_eventuallyEq g hq)).2
     (hg.contMDiffAt.comp q contMDiffAt_fst)
 

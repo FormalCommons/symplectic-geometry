@@ -325,7 +325,7 @@ private theorem contMDiff_completionFunction (hW : IsWeinsteinDomain σ Y f c) (
   intro z
   by_cases hz : ∃ q ∈ Ioi (-(2 * δ)) ×ˢ univ, h.completionEnd q = z
   · obtain ⟨q, hq, rfl⟩ := hz
-    exact (IsStrongFilling.contMDiffAt_completionEnd_iff_of_eventuallyEq
+    exact (IsStrongFilling.contMDiffAt_completionEnd_iff_of_eventuallyEq le_rfl
       (lt_trans (by linarith) hq.1)
       (completionFunction_comp_completionEnd_eventuallyEq hδ hq)).2
       (hW.contMDiffAt_endFunction hδ0 hδ hq)
