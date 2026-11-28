@@ -98,7 +98,13 @@ structures are defined. It makes `f` increase strictly along `X` away from the c
   local, `TauCeti.isGradientLike_iff_forall_isGradientLikeAt`.
 * `TauCeti.IsGradientLikeAt.one_sub_smul_add_smul` and
   `TauCeti.IsGradientLike.one_sub_smul_add_smul`: for a fixed field, the condition is convex in
-  the function, near a point for differentiable functions, and globally.
+  the function, near a point for differentiable functions, and globally. Near a point, one
+  metric and one constant serve for both functions
+  (`TauCeti.IsGradientLikeAt.exists_forall_mul_le_and`).
+* `TauCeti.exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`: along a compact set
+  `K`, on which `X` is continuous and nonzero off an open set `O`, the condition survives a
+  uniformly small perturbation of the differential of a pointwise convex combination of the two
+  functions, when the perturbation vanishes on `O`.
 * `TauCeti.IsGradientLikeAt.one_sub_smul_add_smul_right` and
   `TauCeti.IsGradientLike.one_sub_smul_add_smul_right`: for a fixed function, the condition is
   convex in the field, near a point and globally. Near a point, one metric and one constant serve
@@ -179,8 +185,9 @@ points is Tau Ceti's `TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset`
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017]
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  §9.3 (the gradient-like condition (9.9)), and the proof of Lemma 12.9 (convex combinations of
-  fields)
+  §9.3 (the gradient-like condition (9.9)), the proof of Lemma 12.9 (convex combinations of
+  fields), and the proof of Proposition 9.23 (small perturbations of convex combinations of
+  functions)
 * M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
   Proposition 2.1.6.
 -/
@@ -1003,6 +1010,204 @@ theorem IsGradientLike.one_sub_smul_add_smul_right [T2Space M] [SigmaCompactSpac
     {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) : IsGradientLike f (fun y ↦ (1 - s) • X y + s • X' y) :=
   isGradientLike_of_forall_isGradientLikeAt fun x ↦
     (h.isGradientLikeAt x).one_sub_smul_add_smul_right (h'.isGradientLikeAt x) hs
+
+/-- If `X` is gradient-like near `x` for `f₁` and for `f₂`, then on some neighbourhood of `x` one
+smooth metric `g` and one constant `c > 0` give the inequality of `TauCeti.IsGradientLikeAt` for
+both functions. -/
+theorem IsGradientLikeAt.exists_forall_mul_le_and {f₁ f₂ : M → ℝ} {x : M}
+    (h₁ : IsGradientLikeAt f₁ X x) (h₂ : IsGradientLikeAt f₂ X x) :
+    ∃ U ∈ 𝓝 x,
+      ∃ g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x),
+      ∃ c : ℝ, 0 < c ∧
+        letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+        ∀ y ∈ U, c * (g.inner y (X y) (X y) + ‖mgradient 𝓘(ℝ, E) f₁ y‖ ^ 2) ≤
+            mvfderiv 𝓘(ℝ, E) f₁ y (X y) ∧
+          c * (g.inner y (X y) (X y) + ‖mgradient 𝓘(ℝ, E) f₂ y‖ ^ 2) ≤
+            mvfderiv 𝓘(ℝ, E) f₂ y (X y) := by
+  obtain ⟨K, hK, g, c, hc, H⟩ := exists_forall_mem_gradientLikeCondition_and h₁ h₂
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  exact ⟨K, hK, g, c, hc, fun y hy ↦
+    ⟨(inner_mem_gradientLikeCondition_iff g hc.le y).1 (H y hy).1,
+      (inner_mem_gradientLikeCondition_iff g hc.le y).1 (H y hy).2⟩⟩
+
+/-- The pointwise estimate behind
+`TauCeti.exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`: if `X y` satisfies the
+gradient-like inequality for `f₁` and `f₂` at `y` with a constant `c`, and `dG_y` differs from
+`(1 - s) df₁_y + s df₂_y` by a form of norm at most `e`, with `4 e ≤ c ‖X y‖` and `4 e ≤ ‖X y‖`,
+then `X y` satisfies the inequality for `G` with the constant `c / 4`. -/
+private theorem mul_le_mvfderiv_apply_of_sq_sub_apply_le
+    (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+    {f₁ f₂ G : M → ℝ} {y : M} {c s e : ℝ} (hc : 0 < c) (hs : s ∈ Icc (0 : ℝ) 1) (he : 0 ≤ e)
+    (h₁ : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      c * (g.inner y (X y) (X y) + ‖mgradient 𝓘(ℝ, E) f₁ y‖ ^ 2) ≤ mvfderiv 𝓘(ℝ, E) f₁ y (X y))
+    (h₂ : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      c * (g.inner y (X y) (X y) + ‖mgradient 𝓘(ℝ, E) f₂ y‖ ^ 2) ≤ mvfderiv 𝓘(ℝ, E) f₂ y (X y))
+    (hG : ∀ v, ((mvfderiv 𝓘(ℝ, E) G y -
+      ((1 - s) • mvfderiv 𝓘(ℝ, E) f₁ y + s • mvfderiv 𝓘(ℝ, E) f₂ y)) v) ^ 2 ≤
+        e ^ 2 * g.inner y v v)
+    (he₁ : 16 * e ^ 2 ≤ c ^ 2 * g.inner y (X y) (X y)) (he₂ : 16 * e ^ 2 ≤ g.inner y (X y) (X y)) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    c / 4 * (g.inner y (X y) (X y) + ‖mgradient 𝓘(ℝ, E) G y‖ ^ 2) ≤
+      mvfderiv 𝓘(ℝ, E) G y (X y) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨hs₀, hs₁⟩ := hs
+  set D₁ := mvfderiv 𝓘(ℝ, E) f₁ y
+  set D₂ := mvfderiv 𝓘(ℝ, E) f₂ y
+  set D := mvfderiv 𝓘(ℝ, E) G y
+  set L := (1 - s) • D₁ + s • D₂
+  simp only [norm_mgradient_eq_norm_mvfderiv, ← g.norm_sq] at h₁ h₂ he₁ he₂ hG ⊢
+  set r := ‖X y‖
+  have hr : 0 ≤ r := norm_nonneg _
+  -- The difference `D - L` has norm at most `e`.
+  have hDL : ‖D - L‖ ≤ e := (ContinuousLinearMap.opNorm_le_iff he).2 fun v ↦ by
+    rw [Real.norm_eq_abs]
+    exact abs_le_of_sq_le_sq (by rw [mul_pow]; exact hG v) (by positivity)
+  have he₁' : 4 * e ≤ c * r := abs_le_of_sq_le_sq' (by nlinarith) (by positivity) |>.2
+  have he₂' : 4 * e ≤ r := abs_le_of_sq_le_sq' (by nlinarith) hr |>.2
+  -- `D (X y) ≥ L (X y) - e r`.
+  have hX : L (X y) - e * r ≤ D (X y) := by
+    have h := ((D - L).le_opNorm (X y)).trans (mul_le_mul_of_nonneg_right hDL hr)
+    rw [sub_apply, Real.norm_eq_abs] at h
+    linarith [(abs_le.1 h).1]
+  have hLX : L (X y) = (1 - s) * D₁ (X y) + s * D₂ (X y) := by simp [L]
+  -- `‖D‖ ≤ (1 - s) ‖D₁‖ + s ‖D₂‖ + e`, tested on each vector.
+  have hN : ‖D‖ ≤ (1 - s) * ‖D₁‖ + s * ‖D₂‖ + e := by
+    refine (ContinuousLinearMap.opNorm_le_iff (by positivity)).2 fun v ↦ ?_
+    have h₀ := ((D - L).le_opNorm v).trans (mul_le_mul_of_nonneg_right hDL (norm_nonneg v))
+    have k₁ := abs_le.1 ((Real.norm_eq_abs _).symm.trans_le (D₁.le_opNorm v))
+    have k₂ := abs_le.1 ((Real.norm_eq_abs _).symm.trans_le (D₂.le_opNorm v))
+    have hLv : L v = (1 - s) * D₁ v + s * D₂ v := by simp [L]
+    rw [sub_apply, Real.norm_eq_abs, hLv] at h₀
+    rw [Real.norm_eq_abs, abs_le]
+    obtain ⟨k₀, k₀'⟩ := abs_le.1 h₀
+    constructor <;> nlinarith [mul_le_mul_of_nonneg_left k₁.1 (sub_nonneg.2 hs₁),
+      mul_le_mul_of_nonneg_left k₁.2 (sub_nonneg.2 hs₁), mul_le_mul_of_nonneg_left k₂.1 hs₀,
+      mul_le_mul_of_nonneg_left k₂.2 hs₀]
+  set a := ‖D₁‖
+  set b := ‖D₂‖
+  set m := (1 - s) * a + s * b
+  have hm : m ^ 2 ≤ (1 - s) * a ^ 2 + s * b ^ 2 := by
+    nlinarith [mul_nonneg (mul_nonneg hs₀ (sub_nonneg.2 hs₁)) (sq_nonneg (a - b))]
+  have hN2 : ‖D‖ ^ 2 ≤ 2 * m ^ 2 + 2 * e ^ 2 := by
+    nlinarith [pow_le_pow_left₀ (norm_nonneg D) hN 2, sq_nonneg (m - e)]
+  nlinarith [mul_le_mul_of_nonneg_right he₁' hr, mul_le_mul_of_nonneg_left he₂' he,
+    mul_le_mul_of_nonneg_left hN2 hc.le, mul_le_mul_of_nonneg_left hm hc.le]
+
+/-- The local step of `TauCeti.exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`.
+Let `X` be gradient-like near `y` for `f₁` and `f₂`, and, unless `y ∈ O`, continuous at `y` and
+nonzero there. Then near `y` one metric `h`, one constant `c > 0` and one bound `ε > 0` give the
+inequality of `TauCeti.IsGradientLikeAt` for every function `G` whose differential at `z` differs
+from `(1 - σ) df₁_z + σ df₂_z`, `σ ∈ [0, 1]`, by a form of norm at most `ε` for the metric `g`,
+and equals it when `z ∈ O`. -/
+private theorem exists_nhds_forall_mul_le_mvfderiv_apply
+    (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+    {O : Set M} (hO : IsOpen O) {f₁ f₂ : M → ℝ} {y : M}
+    (h₁ : IsGradientLikeAt f₁ X y) (h₂ : IsGradientLikeAt f₂ X y)
+    (hX : y ∉ O → ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 0
+      (fun z ↦ (⟨z, X z⟩ : TangentBundle 𝓘(ℝ, E) M)) y ∧ X y ≠ 0) :
+    ∃ W ∈ 𝓝 y,
+      ∃ h : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x),
+      ∃ c : ℝ, 0 < c ∧ ∃ ε : ℝ, 0 < ε ∧
+        letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨h.toRiemannianMetric⟩
+        ∀ z ∈ W, ∀ G : M → ℝ, ∀ σ ∈ Icc (0 : ℝ) 1,
+          (∀ v, ((mvfderiv 𝓘(ℝ, E) G z -
+            ((1 - σ) • mvfderiv 𝓘(ℝ, E) f₁ z + σ • mvfderiv 𝓘(ℝ, E) f₂ z)) v) ^ 2 ≤
+              ε ^ 2 * g.inner z v v) →
+          (z ∈ O → mvfderiv 𝓘(ℝ, E) G z =
+            (1 - σ) • mvfderiv 𝓘(ℝ, E) f₁ z + σ • mvfderiv 𝓘(ℝ, E) f₂ z) →
+          c * (h.inner z (X z) (X z) + ‖mgradient 𝓘(ℝ, E) G z‖ ^ 2) ≤
+            mvfderiv 𝓘(ℝ, E) G z (X z) := by
+  obtain ⟨U, hU, h, c, hc, H⟩ := h₁.exists_forall_mul_le_and h₂
+  have := Manifold.locallyCompact_of_finiteDimensional (M := M) 𝓘(ℝ, E)
+  obtain ⟨C, hC, hCU, hCc⟩ := local_compact_nhds hU
+  -- On the compact `C`, the metric `g` is bounded by `Λ h`.
+  obtain ⟨_, _, Λ, hΛ, hgh⟩ :=
+    g.toContinuousRiemannianMetric.exists_mul_inner_le_inner_and_inner_le_mul_inner
+      h.toContinuousRiemannianMetric hCc
+  simp only [ContMDiffRiemannianMetric.toContinuousRiemannianMetric_inner] at hgh
+  by_cases hyO : y ∈ O
+  · -- Near a point of `O`, the differential is not perturbed.
+    refine ⟨C ∩ O, Filter.inter_mem hC (hO.mem_nhds hyO), h, c / 4, by positivity, 1, one_pos,
+      fun z ⟨hzC, hzO⟩ G σ hσ _ hGO ↦ ?_⟩
+    have hXX := h.toRiemannianMetric.inner_self_nonneg z (X z)
+    refine mul_le_mvfderiv_apply_of_sq_sub_apply_le h hc hσ le_rfl (H z (hCU hzC)).1
+      (H z (hCU hzC)).2 (fun v ↦ by simp [hGO hzO]) ?_ ?_ <;>
+    · rw [zero_pow two_ne_zero, mul_zero]
+      first | exact hXX | exact mul_nonneg (sq_nonneg c) hXX
+  -- Away from `O`, `h (X, X)` stays above half its value `q > 0` at `y`.
+  obtain ⟨hXc, hXy⟩ := hX hyO
+  set q := h.inner y (X y) (X y)
+  have hq : 0 < q := h.pos y (X y) hXy
+  have hcont : ContinuousAt (fun z ↦ h.inner z (X z) (X z)) y :=
+    h.toContinuousRiemannianMetric.continuousAt_inner (b := id) hXc.continuousAt
+      hXc.continuousAt
+  set m := min (c ^ 2) 1
+  have hm : 0 < m := lt_min (pow_pos hc 2) one_pos
+  set ε := min 1 (m * q / (32 * Λ))
+  have hε : 0 < ε := lt_min one_pos (by positivity)
+  have hε₁ : ε ≤ 1 := min_le_left _ _
+  have hεq : ε * (32 * Λ) ≤ m * q := (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
+  refine ⟨C ∩ {z | q / 2 < h.inner z (X z) (X z)},
+    Filter.inter_mem hC (hcont.eventually (lt_mem_nhds (half_lt_self hq))), h, c / 4,
+    by positivity, ε, hε, fun z ⟨hzC, hzq⟩ G σ hσ hG _ ↦ ?_⟩
+  have hzq : q / 2 < h.inner z (X z) (X z) := hzq
+  -- The perturbation has norm at most `ε √Λ` for `h`.
+  have h16 : 16 * (ε * √Λ) ^ 2 ≤ m * h.inner z (X z) (X z) := by
+    rw [mul_pow, Real.sq_sqrt hΛ.le]
+    nlinarith [mul_le_mul_of_nonneg_left hε₁ hε.le]
+  refine mul_le_mvfderiv_apply_of_sq_sub_apply_le (e := ε * √Λ) h hc hσ (by positivity)
+    (H z (hCU hzC)).1 (H z (hCU hzC)).2 (fun v ↦ ?_) ?_ ?_
+  · rw [mul_pow, Real.sq_sqrt hΛ.le, mul_assoc]
+    exact (hG v).trans (mul_le_mul_of_nonneg_left ((hgh z hzC v).2) (sq_nonneg ε))
+  · exact h16.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) (by linarith))
+  · exact h16.trans (mul_le_of_le_one_left (by linarith) (min_le_right _ _))
+
+/-- **Small perturbations of convex combinations of functions along a compact set.** Let `K` be
+compact and `O` open, `g` a smooth Riemannian metric, and `X` a field that is gradient-like for
+`f₁` and for `f₂` near each point of `K`, and continuous and nonzero at each point of `K \ O`.
+Then there are an open `V ⊇ K` and `ε > 0` such that `X` is gradient-like near each point of `V`
+for every function `G : M → ℝ` for which, for some `s : M → ℝ` with values in `[0, 1]` on `V`,
+the differential `dG_y` at each `y ∈ V` lies within `ε` of `(1 - s y) df₁_y + s y df₂_y` in the
+norm of `g`, and equals it when `y ∈ O`. -/
+theorem exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le
+    (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+    {K O : Set M} (hK : IsCompact K) (hO : IsOpen O) {f₁ f₂ : M → ℝ}
+    (h₁ : ∀ y ∈ K, IsGradientLikeAt f₁ X y) (h₂ : ∀ y ∈ K, IsGradientLikeAt f₂ X y)
+    (hX : ∀ y ∈ K \ O, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 0
+      (fun z ↦ (⟨z, X z⟩ : TangentBundle 𝓘(ℝ, E) M)) y)
+    (hX₀ : ∀ y ∈ K \ O, X y ≠ 0) :
+    ∃ V, IsOpen V ∧ K ⊆ V ∧ ∃ ε : ℝ, 0 < ε ∧ ∀ G s : M → ℝ, (∀ y ∈ V, s y ∈ Icc (0 : ℝ) 1) →
+      (letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+        ∀ y ∈ V, ‖mvfderiv 𝓘(ℝ, E) G y -
+          ((1 - s y) • mvfderiv 𝓘(ℝ, E) f₁ y + s y • mvfderiv 𝓘(ℝ, E) f₂ y)‖ ≤ ε) →
+      (∀ y ∈ V ∩ O, mvfderiv 𝓘(ℝ, E) G y =
+        (1 - s y) • mvfderiv 𝓘(ℝ, E) f₁ y + s y • mvfderiv 𝓘(ℝ, E) f₂ y) →
+      ∀ y ∈ V, IsGradientLikeAt G X y := by
+  choose W hW h c hc ε hε H using fun y (hy : y ∈ K) ↦
+    exists_nhds_forall_mul_le_mvfderiv_apply g hO (h₁ y hy) (h₂ y hy)
+      fun hyO ↦ ⟨hX y ⟨hy, hyO⟩, hX₀ y ⟨hy, hyO⟩⟩
+  -- Finitely many of the neighbourhoods `W y` cover `K`.
+  obtain ⟨t, ht⟩ := hK.elim_nhds_subcover' (fun y hy ↦ interior (W y hy))
+    fun y hy ↦ interior_mem_nhds.2 (hW y hy)
+  set V := ⋃ y ∈ t, interior (W y y.prop)
+  have hV : IsOpen V := isOpen_biUnion fun _ _ ↦ isOpen_interior
+  -- A bound `ε₀ > 0` below each of the finitely many bounds `ε y`.
+  have hev : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ y ∈ t, δ ≤ ε y y.prop :=
+    (Filter.eventually_all_finset t).2 fun y _ ↦
+      Filter.mem_of_superset (Ioo_mem_nhdsGT (hε y y.prop)) fun _ hδ ↦ hδ.right.le
+  obtain ⟨ε₀, hε₀t, hε₀⟩ := (hev.and self_mem_nhdsWithin).exists
+  refine ⟨V, hV, ht, ε₀, hε₀, fun G s hs hG hGO x hx ↦ ?_⟩
+  obtain ⟨y, hyt, hxy⟩ := mem_iUnion₂.1 hx
+  refine (isGradientLikeAt_def G X x).2 ⟨_, Filter.inter_mem (isOpen_interior.mem_nhds hxy)
+    (hV.mem_nhds hx), h y y.prop, c y y.prop, hc y y.prop, fun z ⟨hzW, hzV⟩ ↦ ?_⟩
+  refine H y y.prop z (interior_subset hzW) G (s z) (hs z hzV) (fun v ↦ ?_)
+    fun hzO ↦ hGO z ⟨hzV, hzO⟩
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hv := ((ContinuousLinearMap.opNorm_le_iff hε₀.le).1 (hG z hzV) v).trans
+    (mul_le_mul_of_nonneg_right (hε₀t y hyt) (norm_nonneg v))
+  rw [Real.norm_eq_abs] at hv
+  rw [← g.norm_sq, ← mul_pow]
+  exact (sq_abs _).symm.trans_le (pow_le_pow_left₀ (abs_nonneg _) hv 2)
 
 end Local
 
