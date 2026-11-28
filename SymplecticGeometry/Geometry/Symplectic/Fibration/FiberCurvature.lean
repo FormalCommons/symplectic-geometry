@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 
 /-!
@@ -31,9 +32,9 @@ section of the tangent bundle of `F`.
 
 The proof composes the curvature field on `M`, smooth at each point of the fibre over `b`
 (`TauCeti.IsEhresmannConnection.contMDiffAt_curvature`), with the fibre inclusion over `b`
-(`Bundle.Trivialization.contMDiff_fiberInclusionMap`), and then with the tangent map of the fibre
-coordinate of `e`, which is smooth near the image of the fibre inclusion (Mathlib's
-`ContMDiffAt.contMDiffAt_tangentMap`).
+(`Bundle.Trivialization.contMDiff_fiberInclusionMap`), and then pushes it forward by the
+derivative of the fibre coordinate of `e`, which is smooth near the image of the fibre inclusion
+and has the fibre inclusion as a section (`ContMDiffAt.contMDiffAt_mfderiv_section`).
 
 ## References
 
@@ -89,13 +90,9 @@ theorem contMDiff_curvatureIn {k m : ℕ∞} [IsManifold IM (k + 1) M] [IsManifo
       (hpy.symm ▸ hv₁) (hpy.symm ▸ hv₂)).comp y (e.contMDiff_fiberInclusionMap he' hb y)
   have hsnd : ContMDiffAt IM IF (m + 1) (fun x ↦ (e x).2) (e.fiberInclusionMap hb y) :=
     (e.contMDiffOn_snd he).contMDiffAt (e.open_source.mem_nhds hy)
-  refine ((hsnd.contMDiffAt_tangentMap le_rfl).comp y hK).congr_of_eventuallyEq
-    (.of_forall fun z ↦ ?_)
-  -- The tangent map puts the image vector over `(e (e⁻¹ (b, z))).2`, which is `z`. The tangent
-  -- spaces at both points are `EF` by definition, so the cast in `mk_cast` is the identity.
-  dsimp only [Function.comp_apply, tangentMap]
-  rw [curvatureIn_def, ← e.fiberInclusionMap_apply hb]
-  exact TotalSpace.mk_cast (e.leftInverse_snd_fiberInclusionMap hb z) _
+  refine (hsnd.contMDiffAt_mfderiv_section le_rfl hK
+    (.of_forall (e.leftInverse_snd_fiberInclusionMap hb))).congr_of_eventuallyEq
+    (.of_forall fun z ↦ by beta_reduce; rw [curvatureIn_def, ← e.fiberInclusionMap_apply hb])
 
 section Atlas
 
