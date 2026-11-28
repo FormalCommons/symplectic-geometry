@@ -153,7 +153,7 @@ theorem IsGradientLikeAt.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm
       ((hdf w hw).differentiableAt (isOpen_ball.mem_nhds hw))]
     exact ContinuousLinearMap.norm_sub_le_of_mul_le_apply hc (hle₁ w hw) (hle₂ w hw)
   have := SymplecticGeometry.norm_le_mul_norm_mul_norm_fderiv_of_norm_fderiv_le hz
-    (SymplecticGeometry.norm_fderiv_smul_le_mul_of_eqOn e.open_target hst hfF hK hz)
+    (SymplecticGeometry.norm_fderiv_smul_le_mul_of_eqOn e.open_target hst hfF hz (hK z))
     (hdf'.sub hdf) hH0 hDH
   simpa [Real.norm_eq_abs] using this
 
@@ -211,10 +211,9 @@ theorem IsLiouvilleVectorField.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv
   -- The primitive estimate for `H̃`, whose derivative is controlled by that of `f̃`.
   have hH0 : (H ∘ e.symm) 0 = 0 := by
     rw [Function.comp_apply, ← hep, e.left_inv hpe, hHp]
-  have hK' (w : E) : ∀ s ∈ Icc (0 : ℝ) 1, ‖fderiv ℝ F (s • w)‖ ≤ max K 0 * ‖fderiv ℝ F w‖ :=
-    fun s hs ↦ (hK w s hs).trans (by gcongr; exact le_max_left _ _)
   have := SymplecticGeometry.norm_le_mul_norm_mul_norm_fderiv_of_norm_fderiv_le (C := max C 0) hz
-    (SymplecticGeometry.norm_fderiv_smul_le_mul_of_eqOn e.open_target hst hfF hK' hz)
+    (SymplecticGeometry.norm_fderiv_smul_le_mul_of_eqOn e.open_target hst hfF hz (K := max K 0)
+      fun s hs ↦ (hK z s hs).trans (by gcongr; exact le_max_left _ _))
     (fun w hw ↦ (h w hw).2.2.2.2.1.differentiableWithinAt) hH0
     (fun w hw ↦ (h w hw).2.2.2.2.2.trans (by gcongr; exact le_max_left _ _))
   rwa [Real.norm_eq_abs, Function.comp_apply] at this
