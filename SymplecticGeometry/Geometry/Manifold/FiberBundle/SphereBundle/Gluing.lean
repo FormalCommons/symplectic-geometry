@@ -153,10 +153,10 @@ theorem exists_contMDiffOn_cutoff_homotopy (φ : CoordinateDisc o)
     obtain ⟨w, hw, hwz⟩ := hx
     rw [φ.injective hwz] at hw
     exact absurd hz.1 (not_lt.2 (le_of_lt hw))
-  have hopen {s : Set ball} (hs : IsOpen s) : IsOpen (φ '' s) := φ.isOpenEmbedding.isOpenMap _ hs
-  have hAo : IsOpen A := hopen ((isOpen_lt continuous_const continuous_subtypeVal.norm).inter
-    (isOpen_lt continuous_subtypeVal.norm continuous_const))
-  have hUo : IsOpen U := hopen (isOpen_lt continuous_subtypeVal.norm continuous_const)
+  have hAo : IsOpen A := φ.isOpenEmbedding.isOpenMap _
+    ((isOpen_lt continuous_const continuous_subtypeVal.norm).inter
+      (isOpen_lt continuous_subtypeVal.norm continuous_const))
+  have hUo : IsOpen U := φ.isOpen_image_ball a'
   -- Smoothness on the disc, from smoothness on the open sets `U` and `A`, which cover it.
   have hcover : (φ '' {z | ‖(z : ℂ)‖ < b}) ×ˢ (univ : Set F) ⊆ U ×ˢ univ ∪ A ×ˢ univ := by
     rintro ⟨_, v⟩ ⟨⟨z, hz, rfl⟩, -⟩
@@ -276,8 +276,7 @@ theorem exists_diffeomorph_of_homotopic_clutching {ι : Type*} [Finite ι] {U : 
       Subgroup.coe_mul, Subgroup.coe_inv, Diffeomorph.mul_apply, Diffeomorph.inv_apply,
       Diffeomorph.symm_apply_apply]
   obtain ⟨Φ, hΦ, -⟩ := Bundle.Trivialization.exists_diffeomorph_of_disjoint_cover (hU.sdiff hCc)
-    (fun i ↦ (φ i).isOpenEmbedding.isOpenMap _
-      (isOpen_lt continuous_subtypeVal.norm continuous_const))
+    (fun i ↦ (φ i).isOpen_image_ball b)
     hV hdisj (sdiff_subset.trans he₀U) heD (sdiff_subset.trans he₀'U) he'D he₀ he₀_symm he
     he_symm he₀' he₀'_symm he' he'_symm (k := fun i x ↦ (k i x : TauCeti.Diff IF F N).toEquiv)
     hks (fun i ↦ (hks' i).congr fun q _ ↦ by
