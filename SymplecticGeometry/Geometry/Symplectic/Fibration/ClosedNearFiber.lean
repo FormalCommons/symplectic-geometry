@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCurvature
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
+import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCurvature
 import Mathlib.Geometry.Manifold.BumpFunction
 import SymplecticGeometry.Geometry.Symplectic.Fibration.LocalClosedForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
@@ -28,8 +29,6 @@ the forms are normalized and glued.
 
 * `TauCeti.IsEhresmannConnection.HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber`:
   the existence of `V` and `τ₁`.
-* `Bundle.Trivialization.fst_mfderiv_patchChart_apply`: the base component of the
-  derivative of a patch chart is the derivative of the base chart after `d proj`.
 
 ## Implementation notes
 
@@ -77,23 +76,6 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
   [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM} {M : Type*} [TopologicalSpace M]
   [ChartedSpace HM M]
   {proj : M → B} {A : MapFiber.Atlas F proj}
-
-/-- The base component of the derivative of the patch chart `p ↦ (φ (proj p), (e p).2)` of a
-trivialization `e` over the extended chart `φ` of `B` at `b₀` is `dφ ∘ d proj`, at a point `p`
-where the patch chart and `proj` are differentiable and `proj p` lies in the source of the chart
-of `B` at `b₀`. -/
-theorem _root_.Bundle.Trivialization.fst_mfderiv_patchChart_apply [IsManifold IB 1 B]
-    (e : Bundle.Trivialization F proj) {b₀ : B} {p : M}
-    (hΦ : MDifferentiableAt IM (𝓘(ℝ, EB).prod IF) (e.patchChart IB b₀) p)
-    (hproj : MDifferentiableAt IM IB proj p) (hp : proj p ∈ (chartAt HB b₀).source)
-    (v : TangentSpace IM p) :
-    (mfderiv IM (𝓘(ℝ, EB).prod IF) (e.patchChart IB b₀) p v).1 =
-      mfderiv IB 𝓘(ℝ, EB) (extChartAt IB b₀) (proj p) (mfderiv IM IB proj p v) := by
-  have h := mfderiv_comp p mdifferentiableAt_fst hΦ
-  rw [e.fst_comp_patchChart b₀, mfderiv_comp p
-    ((contMDiffAt_extChartAt' (n := 1) hp).mdifferentiableAt one_ne_zero) hproj,
-    mfderiv_fst] at h
-  exact (congrArg (fun L ↦ L v) h).symm
 
 variable [IsManifold IM ∞ M] [FiniteDimensional ℝ EB] [IB.Boundaryless] [IsManifold IB ∞ B]
   [FiniteDimensional ℝ EF] [IsManifold IF ∞ F] [CompleteSpace EM]
@@ -143,15 +125,8 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber [T2Space B]
     rw [MapFiber.Atlas.hasExactMixedCurl_def] at hcurl
     obtain ⟨g, hg, hgd⟩ := hcurl b₀ b₀ _ ⟨hxb, hsrc⟩ i j
     refine ⟨g, hg, fun y w ↦ (hgd y w).trans ?_⟩
-    -- Near `x`, the mixed components of `τ'` are those of `ψ^* τ`.
-    have hmix (k : Fin (Module.finrank ℝ EB)) :
-        (fun x' ↦ RoughForm.mixedComponent τ'.val bs k x' y ![w]) =ᶠ[𝓝 x]
-          fun x' ↦ RoughForm.mixedComponent
-            (mpullback (𝓘(ℝ, EB).prod IF) IM (e.patchMap IB b₀) τ.val) bs k x' y ![w] :=
-      Filter.eventually_of_mem (hU.mem_nhds hx.1) fun x' hx' ↦ by
-        simp only [RoughForm.mixedComponent_apply, hτ'ψ (x', y) ⟨hx', mem_univ y⟩]
-    rw [φ.right_inv hxt, RoughForm.mixedCurl_def, RoughForm.mixedCurl_def, (hmix j).fderiv_eq,
-      (hmix i).fderiv_eq]
+    rw [φ.right_inv hxt]
+    exact (RoughForm.mixedCurl_congr_of_eqOn bs hU hτ'ψ hx.1 i j y w).symm
   obtain ⟨η, hηs, hηd, hηv⟩ := SmoothTwoForm.exists_isClosed_local τ' bs hU'
     ((SmoothTwoForm.isVerticallyClosedOn_univ_iff.2 hτ'c).mono (subset_univ _)) hcurl'
   -- The points of `B` over which the construction takes place.
@@ -219,14 +194,7 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber [T2Space B]
     have hvΦ : mfderiv IM (𝓘(ℝ, EB).prod IF) Φc p v =
         ((0 : EB), (mfderiv IM (𝓘(ℝ, EB).prod IF) Φc p v).2) := Prod.ext hv1 rfl
     have hμτ' : μ p ![u, v] = mpullback IM (𝓘(ℝ, EB).prod IF) Φc τ'.val p ![u, v] := by
-      have hvec : (fun i ↦ mfderiv IM (𝓘(ℝ, EB).prod IF) Φc p (![u, v] i)) =
-          ![mfderiv IM (𝓘(ℝ, EB).prod IF) Φc p u,
-            ((0 : EB), (mfderiv IM (𝓘(ℝ, EB).prod IF) Φc p v).2)] := by
-        funext i
-        fin_cases i
-        · simp
-        · simpa using hvΦ
-      rw [mpullback_apply, mpullback_apply, hvec]
+      rw [mpullback_apply_pair, mpullback_apply_pair, hvΦ]
       exact hηv _ _ _
     have hτ'p := (hτ'τ (proj p) (hSb hpS) hpS.2.1 (e p).2).self_of_nhds
     rw [e.symm_apply_mk_proj hpe] at hτ'p
