@@ -849,12 +849,10 @@ theorem val_curvatureTensor_transportedCylinder_chartDisc_zero {σ : SmoothTwoFo
   -- The fibre coordinate of `e` sends `∂_θC` to the velocity of `c`.
   have hsnd : mfderiv IM IF (fun z ↦ (A.trivAt b z).2) (γ θ) (Manifold.curveVelocity IM γ θ) =
       Manifold.curveVelocity IF c θ := by
-    have h := Manifold.curveVelocityWithin_map
+    have h := Manifold.curveVelocity_map
       ((hA.contMDiffAt_snd_trivAt (b := b) (x := γ θ) (by rw [hp]; exact hb)).mdifferentiableAt
-        (by simp))
-      uniqueDiffWithinAt_univ hγ.mdifferentiableWithinAt
-    rw [Manifold.curveVelocityWithin_univ, Manifold.curveVelocityWithin_univ,
-      show (fun z ↦ (A.trivAt b z).2) ∘ γ = c from
+        (by simp)) hγ
+    rw [show (fun z ↦ (A.trivAt b z).2) ∘ γ = c from
         funext fun θ' ↦ by rw [comp_apply, hγ_def, (A.trivAt b).apply_symm_apply' hb]] at h
     exact h.symm
   rw [hW, hW, key _ (by rw [hC]; exact hp), hC, hΘ,
