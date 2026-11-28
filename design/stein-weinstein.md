@@ -3276,9 +3276,9 @@ agree (forms pulled back by `Subtype.val`).
   - **18f1** (`Handle/StableDisc.lean`): the field is tangent to a disc
     in the stable set.
     `IsWeinsteinStructure.mem_range_mfderiv_of_image_subset_stableSet`:
-    for `γ : N → M` smooth at `y` with injective `mfderiv`, `N`
+    for `γ : N → M` differentiable at `y` with injective `mfderiv`, `N`
     modelled on a space of dimension `k`, and `γ '' V ⊆
-    hW.flow.stableSet p` for an open `V ∋ y`, the vector `X (γ y)` is in
+    hW.flow.stableSet p` for a neighbourhood `V` of `y`, the vector `X (γ y)` is in
     the range of `mfderiv γ y`. Otherwise `(t, w) ↦ φ_t (γ w)` is an
     immersion of dimension `k + 1` at `(0, y)` with values in the stable
     set; a flow time `T` carries the points near `γ y` into the image of
