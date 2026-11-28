@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Coupling
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Exhaustion
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedNearFiber
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 
@@ -29,10 +30,12 @@ two-form `τ` that restricts to `σ`, is vertically closed and has `hD` as its c
 `V c`, takes the values of `τ` on pairs with a vertical vector, and whose `fiberMean` vanishes.
 Two of these forms are closed over `V c ∩ V c'`, restrict to `σ`, have the connection of `τ` and
 have vanishing `fiberMean`, so they agree over `V c ∩ V c'`
-(`TauCeti.IsEhresmannConnection.val_eq_of_fiberMean_eq_zero`). Hence the rough form whose value
-at `p` is that of `τ₀ (proj p)` agrees with `τ₀ c` over all of `V c`. It is therefore smooth and
-closed, being so near every point; it takes the values of `τ` on pairs with a vertical vector,
-so it restricts to `σ` and has the connection of `τ`; and its `fiberMean` at `c` is that of
+(`TauCeti.IsEhresmannConnection.val_eq_of_fiberMean_eq_zero`). Hence they glue, on the open
+cover of `M` by the preimages of the sets `V c`, to a smooth form that agrees with `τ₀ c`, and
+has the same exterior derivative, over all of `V c`
+(`TauCeti.SmoothForm.exists_eq_of_eqOn_inter`, `DifferentialForm/Exhaustion.lean`). It is
+therefore closed; it takes the values of `τ` on pairs with a vertical vector, so it restricts
+to `σ` and has the connection of `τ`; and its `fiberMean` at `c` is that of
 `τ₀ c`, which vanishes. By `TauCeti.IsEhresmannConnection.isCouplingTwoForm_iff_fiberMean`, it
 is a coupling two-form.
 
@@ -95,36 +98,31 @@ theorem exists_isCouplingTwoForm_of_hasHamiltonianCurvature [ConnectedSpace F] [
   choose V hV hcV τ₀ hτ₀d hτ₀τ hτ₀m hτ₀σ hτ₀D using fun c ↦
     hH.exists_mextDeriv_eq_zero_fiberMean_eq_zero_near_fiber (by simp) hA hAσ
       hσ.isNondegenerate hk hτv hτσ c
-  -- The form `τg` takes at `p` the value of `τ₀ (proj p)`; it agrees with `τ₀ c` over `V c`.
-  let τg : RoughForm IM M ℝ 2 := fun p ↦ (τ₀ (proj p)).val p
-  have hτg (c : B) {p : M} (hp : proj p ∈ V c) : τg p = (τ₀ c).val p :=
-    val_eq_of_fiberMean_eq_zero (V := V (proj p) ∩ V c) hD hA hσ.isNondegenerate hk
-      (hτ₀σ _) (hτ₀σ c) (hτ₀D _) (hτ₀D c) (fun q hq ↦ hτ₀d _ q hq.1)
-      (fun q hq ↦ hτ₀d c q hq.2) (fun d _ ↦ hτ₀m _ d) (fun d _ ↦ hτ₀m c d) p ⟨hcV _, hp⟩
-  have hτgev (p : M) : ∀ᶠ q in 𝓝 p, τg q = (τ₀ (proj p)).val q :=
-    Filter.eventually_of_mem (((hV _).preimage hA.contMDiff_proj.continuous).mem_nhds (hcV _))
-      fun q hq ↦ hτg _ hq
-  -- `τg` is smooth, since it agrees with a smooth form near every point.
-  have hτgs : IsSmoothForm IM ∞ τg := (isSmoothForm_def _ _).2 fun p ↦
-    ((τ₀ (proj p)).contMDiff p).congr_of_eventuallyEq ((hτgev p).mono fun q hq ↦ by simp only [hq])
-  obtain ⟨τc, hτc⟩ : ∃ τc : SmoothTwoForm IM M, τc.val = τg :=
-    ⟨⟨τg, hτgs.mem_smoothBundleForms⟩, rfl⟩
+  -- Any two of the forms `τ₀ c` agree where both are defined, so they glue to a form `τc`
+  -- equal to `τ₀ c`, with the same exterior derivative, over `V c`.
+  obtain ⟨τc, hτc⟩ := SmoothForm.exists_eq_of_eqOn_inter (η := τ₀) (V := fun c ↦ proj ⁻¹' V c)
+    (fun c ↦ (hV c).preimage hA.contMDiff_proj.continuous) (fun p ↦ ⟨proj p, hcV _⟩)
+    fun c c' p hp ↦ val_eq_of_fiberMean_eq_zero (V := V c ∩ V c') hD hA hσ.isNondegenerate hk
+      (hτ₀σ c) (hτ₀σ c') (hτ₀D c) (hτ₀D c') (fun q hq ↦ hτ₀d c q hq.1)
+      (fun q hq ↦ hτ₀d c' q hq.2) (fun d _ ↦ hτ₀m c d) (fun d _ ↦ hτ₀m c' d) p hp
   have hτcτ (p : M) (u v : TangentSpace IM p) (hv : mfderiv IM IB proj p v = 0) :
       τc.val p ![u, v] = τ.val p ![u, v] := by
-    rw [hτc]
+    rw [(hτc _ p (hcV _)).1]
     exact hτ₀τ _ p u v hv
   refine ⟨τc, (isCouplingTwoForm_iff_fiberMean hD hA hσ.isNondegenerate hk ho).2
     ⟨(SmoothForm.isClosed_def _).2 (funext fun p ↦ ?_),
       hτσ.of_apply_eq hτcτ,
       SmoothTwoForm.horizontalDistribution_eq_of_apply_eq hτcτ, fun c w₁ w₂ ↦ ?_⟩⟩
   · -- Near `p`, `τc` is `τ₀ (proj p)`, which is closed over `V (proj p)`.
-    rw [hτc, mextDeriv_congr_of_eventuallyEq (hτgev p)]
+    rw [← mextDerivₗ_apply, (hτc _ p (hcV _)).2, mextDerivₗ_apply]
     exact hτ₀d _ p (hcV _)
   · -- Over `c`, `τc` is `τ₀ c`, whose `fiberMean` vanishes.
-    rw [← hτ₀m c c w₁ w₂, fiberMean_def, fiberMean_def, hτc]
+    rw [← hτ₀m c c w₁ w₂, fiberMean_def, fiberMean_def]
     congr 1
     funext y
-    rw [hτg c (by rw [(A.trivAt c).proj_symm_apply' (A.mem_baseSet_trivAt c)]; exact hcV c)]
+    rw [(hτc c _ (by
+      rw [Set.mem_preimage, (A.trivAt c).proj_symm_apply' (A.mem_baseSet_trivAt c)]
+      exact hcV c)).1]
 
 end TauCeti.IsEhresmannConnection
 

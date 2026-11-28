@@ -182,6 +182,11 @@ def puncturedOpens (_c : BlowupChart (n := n) M p₀) : Opens M :=
 @[simp]
 theorem mem_puncturedOpens {x : M} : x ∈ puncturedOpens c ↔ x ≠ p₀ := Iff.rfl
 
+/-- An injective map that fixes `p₀` sends `M \ {p₀}` into itself. -/
+theorem apply_mem_puncturedOpens {Φ : M → M} (hΦ : Function.Injective Φ) (hp₀ : Φ p₀ = p₀)
+    (x : puncturedOpens c) : Φ x ∈ puncturedOpens c :=
+  (hΦ.ne_iff' hp₀).2 x.property
+
 /-- The first piece of the blowup is the same open set `M \ {p₀}` for every chart. -/
 theorem puncturedOpens_eq (c' : BlowupChart (n := n) M p₀) : puncturedOpens c = puncturedOpens c' :=
   Opens.ext (Set.ext fun _ ↦ (mem_puncturedOpens c).trans (mem_puncturedOpens c').symm)
@@ -815,6 +820,16 @@ theorem blowdown_eq_center_iff {z : Blowup c} : blowdown c z = p₀ ↔ z ∈ ex
   · rw [blowdown_inr, inr_mem_exceptionalDivisor_iff]
     refine ⟨fun h ↦ of_not_not fun h0 ↦ c.symm_apply_ne y.property h0 h, fun h ↦ ?_⟩
     rw [h, c.symm_zero]
+
+/-- A point of the blowup off the exceptional divisor is the image under `inl` of its
+blowdown. -/
+theorem inl_blowdown {z : Blowup c} (hz : blowdown c z ≠ p₀) :
+    inl (gluingHomeomorph c) ⟨blowdown c z, (mem_puncturedOpens c).2 hz⟩ = z := by
+  have hz' : z ∈ range (inl (gluingHomeomorph c)) := by
+    rw [range_inl, mem_compl_iff, ← blowdown_eq_center_iff]
+    exact hz
+  obtain ⟨x, rfl⟩ := hz'
+  simp only [blowdown_inl]
 
 /-- The blowdown sends the complement of the exceptional divisor into `M \ {p₀}`. -/
 theorem blowdown_mem_puncturedOpens {z : Blowup c} (hz : z ∈ offDivisorOpens c) :
