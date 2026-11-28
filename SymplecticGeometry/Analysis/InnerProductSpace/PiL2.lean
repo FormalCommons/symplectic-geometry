@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Calculus.FDeriv.Linear
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
 
 /-!
@@ -20,8 +22,9 @@ the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, and s
 that splitting `EuclideanSpace 𝕜 (ι ⊕ κ)` into two blocks by `EuclideanSpace.sumEquivProd`
 preserves the squared norm, and gives the coordinates of the inverse map. Tau Ceti's
 `EuclideanSpace.sumEquivProd_apply_fst` and `EuclideanSpace.sumEquivProd_apply_snd` give those
-of the two blocks. Last, a vector is nonzero exactly when one of its coordinates in an
-orthonormal basis is nonzero.
+of the two blocks. A coordinate projection has operator norm at most one, so the derivative of
+a coordinate of a map into `EuclideanSpace 𝕜 ι` is bounded by that of the map. Last, a vector
+is nonzero exactly when one of its coordinates in an orthonormal basis is nonzero.
 
 ## Main results
 
@@ -37,6 +40,10 @@ orthonormal basis is nonzero.
 * `EuclideanSpace.sumEquivProd_symm_apply_inl`, `EuclideanSpace.sumEquivProd_symm_apply_inr`:
   the coordinates of `sumEquivProd.symm p`. `simp` proves them by unfolding `sumEquivProd`, so
   they are stated for rewriting and are not `@[simp]`.
+* `EuclideanSpace.norm_proj_le`, `EuclideanSpace.norm_proj_comp_le`: `‖proj i‖ ≤ 1`, and so
+  `‖proj i ∘ L‖ ≤ ‖L‖` for every continuous semilinear map `L` into `EuclideanSpace 𝕜 ι`.
+* `EuclideanSpace.norm_fderiv_apply_le`: `‖D(f · i)(x)‖ ≤ ‖Df(x)‖` for `f` differentiable at `x`,
+  by Mathlib's `ContinuousLinearMap.fderiv_comp_left`.
 * `OrthonormalBasis.toFinset_setOf_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
   orthonormal basis is nonzero iff `x ≠ 0`.
 -/
@@ -114,6 +121,41 @@ theorem sumEquivProd_symm_apply_inr (p : EuclideanSpace 𝕜 ι × EuclideanSpac
   simp
 
 end sumEquivProd
+
+section proj
+
+variable {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι]
+
+/-- A coordinate projection of `EuclideanSpace 𝕜 ι` has operator norm at most one. -/
+theorem norm_proj_le (i : ι) : ‖(proj i : StrongDual 𝕜 (EuclideanSpace 𝕜 ι))‖ ≤ 1 :=
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ by
+    simpa using PiLp.norm_apply_le x i
+
+/-- Following a continuous semilinear map into `EuclideanSpace 𝕜 ι` by a coordinate projection
+does not increase its operator norm. -/
+theorem norm_proj_comp_le {𝕜₂ E : Type*} [NontriviallyNormedField 𝕜₂] [SeminormedAddCommGroup E]
+    [NormedSpace 𝕜₂ E] {σ : 𝕜₂ →+* 𝕜} [RingHomIsometric σ] (L : E →SL[σ] EuclideanSpace 𝕜 ι)
+    (i : ι) : ‖(proj i : StrongDual 𝕜 (EuclideanSpace 𝕜 ι)).comp L‖ ≤ ‖L‖ :=
+  ((proj i : StrongDual 𝕜 (EuclideanSpace 𝕜 ι)).opNorm_comp_le L).trans
+    (mul_le_of_le_one_left (norm_nonneg _) (norm_proj_le i))
+
+/-- At a point where a map into `EuclideanSpace 𝕜 ι` is differentiable, the derivative of each
+of its coordinates has norm at most that of its derivative. The derivative may be taken over any
+normed field `𝕜'` below `𝕜`, such as `ℝ`. -/
+theorem norm_fderiv_apply_le {𝕜' E : Type*} [NontriviallyNormedField 𝕜'] [NormedAlgebra 𝕜' 𝕜]
+    [NormedAddCommGroup E] [NormedSpace 𝕜' E] {f : E → EuclideanSpace 𝕜 ι} {x : E}
+    (hf : DifferentiableAt 𝕜' f x) (i : ι) :
+    ‖fderiv 𝕜' (fun y ↦ f y i) x‖ ≤ ‖fderiv 𝕜' f x‖ := by
+  set P : EuclideanSpace 𝕜 ι →L[𝕜'] 𝕜 := (proj i : StrongDual 𝕜 _).restrictScalars 𝕜'
+  have hP : (fun y ↦ f y i) = P ∘ f := by
+    funext y
+    simp [P]
+  rw [hP, P.fderiv_comp_left hf]
+  refine (P.opNorm_comp_le _).trans (mul_le_of_le_one_left (norm_nonneg _) ?_)
+  rw [ContinuousLinearMap.norm_restrictScalars]
+  exact norm_proj_le i
+
+end proj
 
 end EuclideanSpace
 

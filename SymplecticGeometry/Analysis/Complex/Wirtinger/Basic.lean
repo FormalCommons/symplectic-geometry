@@ -12,6 +12,7 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Tactic.LinearCombination
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.FDeriv.Comp
 
@@ -26,12 +27,19 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `TauCeti.wirtingerDeriv_of_notMem_tsupport`: `∂g` vanishes off the topological support of `g`.
   The proof is that of Tau Ceti's `TauCeti.conjWirtingerDeriv_of_notMem_tsupport`, for `∂` in
   place of `\bar∂`.
+* `TauCeti.wirtingerDeriv_comp`: `∂(φ ∘ g)(x) = dφ(g x) ∘ ∂g(x)` for `φ` complex differentiable
+  at `g x`. The proof is that of Tau Ceti's `TauCeti.conjWirtingerDeriv_comp`, for `∂` in place
+  of `\bar∂`.
 * `ContinuousLinearMap.wirtingerDeriv_comp_left`: `∂(L ∘ g) = L ∘ ∂g` for a continuous
-  complex-linear `L`, the analogue of Tau Ceti's `ContinuousLinearMap.conjWirtingerDeriv_comp_left`.
+  complex-linear `L`, the analogue of Tau Ceti's `ContinuousLinearMap.conjWirtingerDeriv_comp_left`
+  and derived from `TauCeti.wirtingerDeriv_comp` as that one is from Tau Ceti's chain rule.
 * `TauCeti.wirtingerDeriv_sub_const_sub_sum_mul`: on `EuclideanSpace ℂ σ`, subtracting an affine
   function `c + Σ_j a_j z_j` subtracts `Σ_j a_j dz_j` from `∂f`.
 * `TauCeti.proj_comp_wirtingerDeriv_sub_const_sub_sum_mul`: the same for a map into
   `EuclideanSpace ℂ ι`, row by row.
+* `EuclideanSpace.norm_conjWirtingerDeriv_apply_le`, `EuclideanSpace.norm_wirtingerDeriv_apply_le`:
+  for `f` into `EuclideanSpace ℂ ι`, real differentiable at `x`, the norms of `\bar∂` and `∂` of
+  a coordinate of `f` at `x` are at most those of `f`.
 * `ContDiff.conjWirtingerDeriv_apply` and `ContDiff.wirtingerDeriv_apply`: the Wirtinger
   derivatives of a `C^(m+1)` map, evaluated on a fixed vector, are `C^m`; the global forms of
   Tau Ceti's `ContDiffAt.conjWirtingerDeriv_apply` and `ContDiffAt.wirtingerDeriv_apply`.
@@ -68,15 +76,21 @@ theorem wirtingerDeriv_of_notMem_tsupport {z : V} (hz : z ∉ tsupport g) :
   ext b
   simp [wirtingerDeriv_apply, fderiv_of_notMem_tsupport ℝ hz]
 
+/-- **The chain rule for the Wirtinger derivative** after a map that is complex differentiable:
+`∂(φ ∘ g)(x) = dφ(g x) ∘ ∂g(x)`. -/
+theorem wirtingerDeriv_comp {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] {φ : W → X}
+    {x : V} (hφ : DifferentiableAt ℂ φ (g x)) (hg : DifferentiableAt ℝ g x) :
+    wirtingerDeriv (φ ∘ g) x = (fderiv ℂ φ (g x)).comp (wirtingerDeriv g x) := by
+  rw [wirtingerDeriv_eq_complexLinearPart, wirtingerDeriv_eq_complexLinearPart,
+    fderiv_comp x (hφ.restrictScalars ℝ) hg, hφ.fderiv_restrictScalars ℝ,
+    ContinuousLinearMap.complexLinearPart_restrictScalars_comp]
+
 /-- **The chain rule for the Wirtinger derivative** after a continuous complex-linear map:
 `∂(L ∘ g) = L ∘ ∂g`. -/
 theorem _root_.ContinuousLinearMap.wirtingerDeriv_comp_left {X : Type*} [NormedAddCommGroup X]
     [NormedSpace ℂ X] (L : W →L[ℂ] X) {x : V} (hg : DifferentiableAt ℝ g x) :
     wirtingerDeriv (fun y ↦ L (g y)) x = L.comp (wirtingerDeriv g x) := by
-  have hd : HasFDerivAt (fun y ↦ L (g y)) ((L.restrictScalars ℝ).comp (fderiv ℝ g x)) x :=
-    (L.restrictScalars ℝ).hasFDerivAt.comp x hg.hasFDerivAt
-  rw [wirtingerDeriv_eq_complexLinearPart, wirtingerDeriv_eq_complexLinearPart, hd.fderiv,
-    ContinuousLinearMap.complexLinearPart_restrictScalars_comp]
+  rw [← Function.comp_def, wirtingerDeriv_comp L.differentiableAt hg, L.fderiv]
 
 /-- The Wirtinger derivative of `f - c - Σ_j a_j z_j` on `EuclideanSpace ℂ σ` is
 `∂f - Σ_j a_j dz_j`. -/
@@ -120,6 +134,30 @@ theorem proj_comp_wirtingerDeriv_sub_const_sub_sum_mul {σ ι : Type*} [Fintype 
     simp [sub_sub]
   rw [this]
   exact wirtingerDeriv_sub_const_sub_sum_mul hfi _ _
+
+section Euclidean
+
+variable {ι : Type*} [Fintype ι] {f : V → EuclideanSpace ℂ ι} {x : V}
+
+/-- At a point where a map into `EuclideanSpace ℂ ι` is real differentiable, the conjugate
+Wirtinger derivative of each of its coordinates has norm at most that of the map. -/
+theorem _root_.EuclideanSpace.norm_conjWirtingerDeriv_apply_le (hf : DifferentiableAt ℝ f x)
+    (i : ι) : ‖conjWirtingerDeriv (fun y ↦ f y i) x‖ ≤ ‖conjWirtingerDeriv f x‖ := by
+  have h := (EuclideanSpace.proj (𝕜 := ℂ) i).conjWirtingerDeriv_comp_left hf
+  simp only [PiLp.proj_apply] at h
+  rw [h]
+  exact EuclideanSpace.norm_proj_comp_le _ i
+
+/-- At a point where a map into `EuclideanSpace ℂ ι` is real differentiable, the Wirtinger
+derivative of each of its coordinates has norm at most that of the map. -/
+theorem _root_.EuclideanSpace.norm_wirtingerDeriv_apply_le (hf : DifferentiableAt ℝ f x)
+    (i : ι) : ‖wirtingerDeriv (fun y ↦ f y i) x‖ ≤ ‖wirtingerDeriv f x‖ := by
+  have h := (EuclideanSpace.proj (𝕜 := ℂ) i).wirtingerDeriv_comp_left hf
+  simp only [PiLp.proj_apply] at h
+  rw [h]
+  exact EuclideanSpace.norm_proj_comp_le _ i
+
+end Euclidean
 
 section ContDiff
 
