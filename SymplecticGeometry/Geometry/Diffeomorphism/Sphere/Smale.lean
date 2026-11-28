@@ -13,7 +13,6 @@ public import Mathlib.Topology.Homotopy.Equiv
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Trivialization
 public import SymplecticGeometry.Geometry.Diffeomorphism.OrthogonalSphere
 import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
-import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph
@@ -63,10 +62,10 @@ homotopy that keeps every rotation fixed.
   path from `i` to `φ^* i` at time `1 - t`
   (`SymplecticGeometry.coe_diffPlusPolarHomotopy_apply`). Its end map is
   `SymplecticGeometry.diffPlusPolarRetraction`, `φ ↦ m₁(φ σ(φ^* i)⁻¹)`. It is continuous because,
-  through the trivialization `Φ = SymplecticGeometry.diffPlusTrivialization` for the frame system
-  of the trivializations of the endomorphism bundle of `TS²` at the points of the sphere, it is
+  through the trivialization `Φ = SymplecticGeometry.diffPlusTrivializationAt` for the frames of
+  the preferred trivializations of the endomorphism bundle of `TS²`, it is
   `(t, φ) ↦ Φ⁻¹ (c_t (Φ φ).1, m_t (Φ φ).2)`, with `c` the contraction
-  `SymplecticGeometry.complexStructureContraction`. It fixes the rotations, since `Φ g = (i, g)`
+  `SymplecticGeometry.complexStructureContractionAt`. It fixes the rotations, since `Φ g = (i, g)`
   for a Möbius transformation `g`, and ends in them, since `σ(i) = 1`
   (`SymplecticGeometry.uniformizingDiffeomorph_ofComplexManifold`).
 * `SymplecticGeometry.roundDiffPlusPolarHomotopy`: the same deformation, carried to the round
@@ -184,9 +183,7 @@ theorem diffCongr_mobiusHom_toPSL (k : specialUnitaryGroup (Fin 2) ℂ) :
   ext p : 2
   rw [Diffeomorph.diffCongr_apply_apply, roundSphereDiffeomorph_symm_apply, mobiusHom_apply,
     coe_roundSphereDiffeomorph_apply, specialUnitaryGroup.sphereCoords_toPSL_smul,
-    specialOrthogonalToDiffSphere_apply, orthogonalToDiffSphere_apply,
-    LinearIsometryEquiv.unitSphereDiffHom_apply,
-    LinearIsometryEquiv.coe_unitSphereDiffeomorph_apply,
+    specialOrthogonalToDiffSphere_apply, coe_orthogonalToDiffSphere_apply,
     UnitaryGroup.toLinearIsometryEquiv_apply]
   -- The point `p` has round sphere coordinates those of its preimage.
   have hp : (p : EuclideanSpace ℝ (Fin 3)) =
@@ -219,23 +216,6 @@ section DiffPlus
 
 open scoped TauCeti.DiffeomorphWeakWhitney
 
-/-- The trivializations of the endomorphism bundle of `TS²` at the points of the Riemann sphere, a
-covering frame system for the `C^∞` topology on almost complex structures. -/
-private noncomputable abbrev frameAt (x : OnePoint ℂ) :=
-  trivializationAt (ℂ →L[ℝ] ℂ)
-    (fun x : OnePoint ℂ ↦ TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] TangentSpace 𝓘(ℝ, ℂ) x) x
-
-/-- The second component of `diffPlusTrivialization`, as an element of `mobiusSubgroup`. -/
-private theorem diffPlusTrivialization_apply_snd (φ : diffPlus) :
-    let _ := SmoothAlmostComplexStructure.frameTopology frameAt (frameAt · |>.baseSetOpens)
-      fun x ↦ (frameAt x).coe_baseSetOpens.subset
-    (diffPlusTrivialization frameAt (frameAt · |>.baseSetOpens)
-      (fun x ↦ (frameAt x).coe_baseSetOpens.subset)
-      (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) φ).2 =
-      ⟨φ * (uniformizingDiffeomorph (complexStructureMap φ))⁻¹,
-        mul_inv_uniformizingDiffeomorph_mem_mobiusSubgroup φ⟩ :=
-  Subtype.ext (coe_diffPlusTrivialization_apply_snd _ _ _ _ φ)
-
 /-- The retraction of `Diff⁺(S²)` onto the rotations: `φ ↦ m₁(φ σ(φ^* i)⁻¹)`, where `m₁` is the
 polar retraction of the Möbius group onto the rotations. It is continuous for the weak Whitney
 topology. -/
@@ -244,16 +224,12 @@ noncomputable def diffPlusPolarRetraction : C(diffPlus, diffPlus) where
     (mobiusPolarRetraction ⟨φ * (uniformizingDiffeomorph (complexStructureMap φ))⁻¹,
       mul_inv_uniformizingDiffeomorph_mem_mobiusSubgroup φ⟩)
   continuous_toFun := by
-    let _ := SmoothAlmostComplexStructure.frameTopology frameAt (frameAt · |>.baseSetOpens)
-      fun x ↦ (frameAt x).coe_baseSetOpens.subset
+    let _ := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
     refine ((continuous_inclusion mobiusSubgroup_le_diffPlus).comp
       (mobiusPolarRetraction.continuous.comp (continuous_snd.comp
-        (diffPlusTrivialization frameAt (frameAt · |>.baseSetOpens)
-          (fun x ↦ (frameAt x).coe_baseSetOpens.subset)
-          (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)).continuous))).congr
-      fun φ ↦ ?_
+        diffPlusTrivializationAt.continuous))).congr fun φ ↦ ?_
     exact congrArg (fun g ↦ Subgroup.inclusion mobiusSubgroup_le_diffPlus (mobiusPolarRetraction g))
-      (diffPlusTrivialization_apply_snd φ)
+      (diffPlusTrivializationAt_apply_snd φ)
 
 /-- The retraction of `Diff⁺(S²)` sends `φ` to the polar retraction of the Möbius
 transformation `φ σ(φ^* i)⁻¹`. -/
@@ -283,32 +259,19 @@ private noncomputable def diffPlusPolarHomotopyFun (x : unitInterval × diffPlus
 /-- Through the trivialization `Φ`, the deformation of `Diff⁺(S²)` is
 `(t, φ) ↦ Φ⁻¹ (c_t (Φ φ).1, m_t (Φ φ).2)`. -/
 private theorem diffPlusPolarHomotopyFun_eq (x : unitInterval × diffPlus) :
-    let _ := SmoothAlmostComplexStructure.frameTopology frameAt (frameAt · |>.baseSetOpens)
-      fun x ↦ (frameAt x).coe_baseSetOpens.subset
+    let _ := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
     diffPlusPolarHomotopyFun x =
-      (diffPlusTrivialization frameAt (frameAt · |>.baseSetOpens)
-        (fun x ↦ (frameAt x).coe_baseSetOpens.subset)
-        (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)).symm
-        (complexStructureContraction frameAt (frameAt · |>.baseSetOpens)
-          (fun x ↦ (frameAt x).coe_baseSetOpens.subset)
-          (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
-          (x.1, (diffPlusTrivialization frameAt (frameAt · |>.baseSetOpens)
-            (fun x ↦ (frameAt x).coe_baseSetOpens.subset)
-            (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) x.2).1),
-        mobiusPolarHomotopy (x.1, (diffPlusTrivialization frameAt (frameAt · |>.baseSetOpens)
-          (fun x ↦ (frameAt x).coe_baseSetOpens.subset)
-          (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) x.2).2)) := by
-  let _ := SmoothAlmostComplexStructure.frameTopology frameAt (frameAt · |>.baseSetOpens)
-    fun x ↦ (frameAt x).coe_baseSetOpens.subset
-  have hc : complexStructureContraction frameAt (frameAt · |>.baseSetOpens)
-      (fun x ↦ (frameAt x).coe_baseSetOpens.subset)
-      (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) (x.1, complexStructureMap x.2) =
-        ⟨OnePoint.compatible_fubiniStudyForm.cayleyPath (complexStructureMap x.2).property
-          (1 - x.1), OnePoint.compatible_fubiniStudyForm.tames_cayleyPath _ _⟩ :=
-    Subtype.ext (complexStructureContraction_apply _ _ _ _ _ _)
+      diffPlusTrivializationAt.symm
+        (complexStructureContractionAt (x.1, (diffPlusTrivializationAt x.2).1),
+          mobiusPolarHomotopy (x.1, (diffPlusTrivializationAt x.2).2)) := by
+  let _ := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
+  have hc : complexStructureContractionAt (x.1, complexStructureMap x.2) =
+      ⟨OnePoint.compatible_fubiniStudyForm.cayleyPath (complexStructureMap x.2).property
+        (1 - x.1), OnePoint.compatible_fubiniStudyForm.tames_cayleyPath _ _⟩ :=
+    Subtype.ext (complexStructureContractionAt_apply _ _)
   refine Subtype.ext ?_
-  rw [coe_diffPlusTrivialization_symm_apply, diffPlusTrivialization_apply_fst,
-    diffPlusTrivialization_apply_snd, hc, diffPlusPolarHomotopyFun, Subgroup.coe_mul,
+  rw [coe_diffPlusTrivializationAt_symm_apply, diffPlusTrivializationAt_apply_fst,
+    diffPlusTrivializationAt_apply_snd, hc, diffPlusPolarHomotopyFun, Subgroup.coe_mul,
     Subgroup.coe_inclusion]
 
 /-- **`Diff⁺` of the Riemann sphere deformation retracts onto the rotations.** At time `t`, the
@@ -320,8 +283,7 @@ noncomputable def diffPlusPolarHomotopy :
       {φ | (φ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) ∈ rotationSubgroup} where
   toFun := diffPlusPolarHomotopyFun
   continuous_toFun := by
-    let _ := SmoothAlmostComplexStructure.frameTopology frameAt (frameAt · |>.baseSetOpens)
-      fun x ↦ (frameAt x).coe_baseSetOpens.subset
+    let _ := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
     rw [show diffPlusPolarHomotopyFun = _ from funext diffPlusPolarHomotopyFun_eq]
     fun_prop
   map_zero_left φ := by
@@ -331,24 +293,18 @@ noncomputable def diffPlusPolarHomotopy :
   map_one_left φ := by
     refine (diffPlusPolarHomotopyFun_eq _).trans (Subtype.ext ?_)
     simp only [ContinuousMap.HomotopyWith.apply_one, ContinuousMap.const_apply,
-      coe_diffPlusTrivialization_symm_apply, uniformizingDiffeomorph_ofComplexManifold,
+      coe_diffPlusTrivializationAt_symm_apply, uniformizingDiffeomorph_ofComplexManifold,
       Subgroup.coe_one, mul_one, coe_diffPlusPolarRetraction_apply,
-      diffPlusTrivialization_apply_snd]
+      diffPlusTrivializationAt_apply_snd]
   prop' t φ hφ := by
-    let _ := SmoothAlmostComplexStructure.frameTopology frameAt (frameAt · |>.baseSetOpens)
-      fun x ↦ (frameAt x).coe_baseSetOpens.subset
+    let _ := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
     obtain ⟨g, rfl⟩ : ∃ g : mobiusSubgroup,
         Subgroup.inclusion mobiusSubgroup_le_diffPlus g = φ :=
       ⟨⟨φ, rotationSubgroup_le_mobiusSubgroup hφ⟩, rfl⟩
     refine (diffPlusPolarHomotopyFun_eq (t, _)).trans ?_
-    rw [diffPlusTrivialization_inclusion, ContinuousMap.id_apply,
-      (complexStructureContraction frameAt (frameAt · |>.baseSetOpens)
-        (fun x ↦ (frameAt x).coe_baseSetOpens.subset)
-        (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)).eq_fst t rfl,
-      mobiusPolarHomotopy.eq_fst t hφ]
-    exact (Homeomorph.symm_apply_eq _).2 (diffPlusTrivialization_inclusion frameAt
-      (frameAt · |>.baseSetOpens) (fun x ↦ (frameAt x).coe_baseSetOpens.subset)
-      (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) g).symm
+    rw [diffPlusTrivializationAt_inclusion, ContinuousMap.id_apply,
+      complexStructureContractionAt.eq_fst t rfl, mobiusPolarHomotopy.eq_fst t hφ]
+    exact (Homeomorph.symm_apply_eq _).2 (diffPlusTrivializationAt_inclusion g).symm
 
 /-- At time `t`, the deformation of `Diff⁺(S²)` sends `φ` to `m_t(φ σ(φ^* i)⁻¹) σ(J_t)`, where `m`
 is the polar homotopy of the Möbius group and `J_t` the Cayley path from `i` to `φ^* i` at time

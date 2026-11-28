@@ -300,19 +300,13 @@ theorem exists_family_normalizedBlowupForm [T2Space M] {ψ : StdSpace (Fin (n + 
     hψ.of_one_sub_mul_add_mul hl' hε' hε'ε hr (hρ₀ t) (hρ₁ t)
   have hsmooth (a b : ℝ) : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ fun t ↦ (1 - ρ t) * a + ρ t * b :=
     ((contMDiff_const.sub hρ).mul contMDiff_const).add (hρ.mul contMDiff_const)
-  -- The form depends only on the weight and the width.
-  have hcongr {l₁ ε₁ l₂ ε₂ : ℝ} (h₁ : IsNormalizedBallEmbedding hN ψ r l₁ ε₁)
-      (h₂ : IsNormalizedBallEmbedding hN ψ r l₂ ε₂) (hl : l₁ = l₂) (hε : ε₁ = ε₂) :
-      h₁.normalizedBlowupForm = h₂.normalizedBlowupForm := by
-    subst hl hε
-    rfl
   refine ⟨fun t ↦ (hψt t).normalizedBlowupForm,
     isSmoothFamily_normalizedBlowupForm hψt
       (isSymplecticBallFamily_const hψ.isSymplecticBallEmbedding) (hsmooth l l') (hsmooth ε ε'),
     fun t ↦ (hψt t).isSymplectic_normalizedBlowupForm
       (isBlowupProfile_blowupProfile (hψt t).weight_pos (hψt t).width_pos) hσ,
-    fun t ht ↦ hcongr _ _ (by simp [ht]) (by simp [ht]),
-    fun t ht ↦ hcongr _ _ (by simp [ht]) (by simp [ht])⟩
+    fun t ht ↦ normalizedBlowupForm_congr _ _ (by simp [ht]) (by simp [ht]),
+    fun t ht ↦ normalizedBlowupForm_congr _ _ (by simp [ht]) (by simp [ht])⟩
 
 /-! ### A path to a compatible form -/
 

@@ -84,6 +84,9 @@ Over a compact normal base, the two identifications compute the Euler classes
 class of `PowerBundle P k` is additive in `k`, so it is `k` times the class of `PowerBundle P 1`;
 through `powerOneEquiv`, for the unitary frames of a Hermitian line bundle `V`, that is `k` times
 the class of `V` (`SymplecticGeometry.PowerBundle.complexEulerClass_power`).
+When the Hermitian structure of `V` comes from a smooth metric `g` invariant under `i`, rather
+than from instances, the same holds with `e(V)` taken for `V`'s own vector bundle structure
+(`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`).
 
 The file states the instances that Tau Ceti's files ask of the model fibre, and checks the
 structures of the bundle by `example`s.
@@ -116,6 +119,8 @@ structures of the bundle by `example`s.
 * `SymplecticGeometry.PowerBundle.complexEulerClass_power`: for the unitary frames of a Hermitian
   line bundle `V` over a compact normal base, the Euler class of the bundle of weight `k` is
   `k • e(V)`.
+* `SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`: the same for the unitary
+  frames of a smooth line bundle `V` with an `i`-invariant smooth metric.
 
 ## References
 
@@ -494,6 +499,55 @@ theorem complexEulerClass_power (k : ℤ) :
     (φ := fun b ↦ (powerOneEquiv F V b).toContinuousLinearEquiv) continuous_powerOneEquiv]
 
 end PowerOneEulerClass
+
+section MetricEulerClass
+
+open OrthonormalFrameBundle
+
+variable {E H B : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace B] [ChartedSpace H B] [CompactSpace B]
+  [NormalSpace B]
+  {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
+  [IsScalarTower ℝ ℂ F] [Fact (finrank ℂ F = 1)]
+  {V : B → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
+  [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
+
+attribute [local instance] finrank_real_complex_fact'
+
+open scoped VectorBundle.ComplexToReal
+
+/-- **The Euler class of a power of a smooth Hermitian line bundle.** Let `g` be a smooth metric on
+a complex line bundle `V` over a compact normal manifold, invariant under multiplication by `i`,
+and `P` the principal `Circle`-bundle of `g`-unitary frames of `V`. Then `k` times the Euler class
+of `V` is the Euler class of the bundle `PowerBundle P k` of weight `k`.
+
+This is `SymplecticGeometry.PowerBundle.complexEulerClass_power` with the Hermitian products of
+the fibres given by `g` rather than by instances; the Euler class of `V` on the left is that of
+`V` with the structure it has as a vector bundle. -/
+theorem zsmul_complexEulerClass_eq_of_metric (g : ContMDiffRiemannianMetric I ∞ F V)
+    (hI : ∀ x (v w : V x), g.inner x (Complex.I • v) (Complex.I • w) = g.inner x v w) (k : ℤ) :
+    k • complexEulerClass (r := 0) F V Fact.out =
+      letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
+      letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
+      letI : IsContinuousRiemannianBundle F V :=
+        instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
+      complexEulerClass (r := 0) (PowerModel k) (PowerBundle (Fiber ℂ F V ℂ) k)
+        (PowerModel.finrank_eq_one _) := by
+  let : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
+  let : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
+  let : IsContinuousRiemannianBundle F V :=
+    instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
+  rw [complexEulerClass_eq_zsmul]
+  congr 1
+  -- `powerOneEquiv` identifies `PowerBundle P 1` with `V`, whose instances are those of `g`.
+  exact (complexEulerClass_eq_of_fiberwise (E := V) (hF := Fact.out)
+    (hF' := PowerModel.finrank_eq_one 1)
+    (φ := fun b ↦ (powerOneEquiv F V b).toContinuousLinearEquiv)
+    continuous_powerOneEquiv).symm
+
+end MetricEulerClass
 
 end PowerBundle
 

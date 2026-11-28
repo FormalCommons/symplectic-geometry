@@ -7,13 +7,14 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import TauCeti.Analysis.Complex.Circle.Basic
+import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Cover
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Diffeomorph
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.PolarCoord
 
 /-!
 # Polar coordinates on the circle `AddCircle p`
@@ -25,10 +26,11 @@ diffeomorphism at every point with `r ≠ 0`
 `ℝ × ℝ → AddCircle p × ℝ`, a local diffeomorphism by Tau Ceti's
 `AddCircle.isLocalDiffeomorph_prodMap_coe_id` with derivative the identity
 (`AddCircle.mfderiv_prodMap_coe_id`),
-to `(u, r) ↦ exp (2π u / p · i) · r`, whose derivative, by Tau Ceti's
-`TauCeti.hasFDerivAt_circleExp_mul_ofReal`, is injective for `r ≠ 0`, and descends it
-with Tau Ceti's inverse function theorem `TauCeti.isLocalDiffeomorphAt_of_eqOn_comp`. The same
-lift gives, by the chain rule, the derivative of polar coordinates: at `(θ, r)` it sends `(a, b)`
+to `(u, r) ↦ exp (2π u / p · i) · r`. That lift is `Complex.polarCoord.symm` after the linear
+isomorphism `(u, r) ↦ (r, 2π u / p)`, so it is a local diffeomorphism for `r ≠ 0` by Tau Ceti's
+`TauCeti.isLocalDiffeomorphAt_complexPolarCoord_symm`, and it descends along the quotient map by
+`IsLocalDiffeomorphAt.of_comp_right`. The same lift gives, by the chain rule, the derivative of
+polar coordinates: at `(θ, r)` it sends `(a, b)`
 to `(2π r a / p · i + b) · toCircle θ`. Their smoothness follows from that of `toCircle`
 (`AddCircle.contMDiff_coe_toCircle`), Tau Ceti's `AddCircle.contMDiff_toCircle` read in `ℂ`.
 
@@ -61,19 +63,6 @@ theorem ofReal_mul_toCircle_comp_prodMap_coe_id :
         Prod.map ((↑) : ℝ → AddCircle p) (id : ℝ → ℝ) =
       fun q : ℝ × ℝ ↦ (Circle.exp (2 * π / p * q.1) : ℂ) * (q.2 : ℂ) :=
   funext fun q ↦ by simp [toCircle_apply_mk, mul_comm]
-
-/-- The lift of polar coordinates to `ℝ × ℝ` has injective derivative away from the radius `0`. -/
-private theorem injective_fderiv_polarLift {x : ℝ × ℝ} (hx : x.2 ≠ 0) :
-    Injective (fderiv ℝ
-      (fun q : ℝ × ℝ ↦ (Circle.exp (2 * π / p * q.1) : ℂ) * (q.2 : ℂ)) x) := by
-  refine (injective_iff_map_eq_zero _).2 fun ⟨a, b⟩ hv ↦ ?_
-  rw [TauCeti.fderiv_circleExp_mul_ofReal_apply (hasFDerivAt_fst.const_mul (2 * π / p))
-    hasFDerivAt_snd] at hv
-  have hv' := (mul_eq_zero.1 hv).resolve_left (Circle.coe_ne_zero _)
-  have hre : b = 0 := by simpa using congrArg Complex.re hv'
-  have him : x.2 * (2 * π / p * a) = 0 := by simpa using congrArg Complex.im hv'
-  have ha : a = 0 := by simpa [hx, Real.pi_ne_zero, hp.out.ne'] using him
-  simp [ha, hre]
 
 /-- The map `AddCircle p → ℂ`, `[t] ↦ exp (2π i t / p)`, given by `AddCircle.toCircle`, is smooth
 of every order. -/
@@ -128,17 +117,22 @@ theorem isLocalDiffeomorphAt_ofReal_mul_toCircle {θ : AddCircle p} {r : ℝ} (h
       (fun q : AddCircle p × ℝ ↦ (q.2 : ℂ) * (toCircle q.1 : ℂ)) (θ, r) := by
   refine IsLocalDiffeomorphAt.of_le ?_ (le_top : n ≤ ω)
   obtain ⟨u, rfl⟩ := QuotientAddGroup.mk_surjective θ
-  have hΨ := isLocalDiffeomorph_prodMap_coe_id p ω (u, r)
-  refine TauCeti.isLocalDiffeomorphAt_of_eqOn_comp (s := univ) (x := (u, r)) isOpen_univ trivial
-    BoundarylessManifold.isInteriorPoint le_top
-    (κ := fun q : ℝ × ℝ ↦ (Circle.exp (2 * π / p * q.1) : ℂ) * (q.2 : ℂ)) ?_ ?_ ?_ ?_ hΨ
-  · intro q _
-    exact congrFun (ofReal_mul_toCircle_comp_prodMap_coe_id p) q
-  · rw [← ofReal_mul_toCircle_comp_prodMap_coe_id]
-    exact ((contMDiff_ofReal_mul_toCircle p ω).comp
-      (isLocalDiffeomorph_prodMap_coe_id p ω).contMDiff).contMDiffOn
-  · rw [mfderiv_eq_fderiv]
-    exact injective_fderiv_polarLift hr
-  · simp [finrank_real_complex]
+  -- The linear change of variables `(u, r) ↦ (r, 2π / p · u)`.
+  let L : (ℝ × ℝ) ≃L[ℝ] ℝ × ℝ := (ContinuousLinearEquiv.prodComm ℝ ℝ ℝ).trans
+    ((ContinuousLinearEquiv.refl ℝ ℝ).prodCongr (ContinuousLinearEquiv.unitsEquivAut ℝ
+      (Units.mk0 (2 * π / p) (by have := hp.out; positivity))))
+  have hpolar : IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ω
+      (Complex.polarCoord.symm ∘ L.toContDiffDiffeomorph ω) (u, r) :=
+    ((L.toContDiffDiffeomorph ω).isLocalDiffeomorphAt_comp_diffeomorph_iff le_rfl).2
+      (TauCeti.isLocalDiffeomorphAt_complexPolarCoord_symm _ (by simpa [L] using hr) le_top)
+  have hlift : Complex.polarCoord.symm ∘ L.toContDiffDiffeomorph ω =
+      (fun q : AddCircle p × ℝ ↦ (q.2 : ℂ) * (toCircle q.1 : ℂ)) ∘
+        Prod.map ((↑) : ℝ → AddCircle p) (id : ℝ → ℝ) := by
+    rw [ofReal_mul_toCircle_comp_prodMap_coe_id]
+    ext1 q
+    simp [L, Complex.polarCoord_symm_apply, Circle.coe_exp, exp_mul_I]
+    ring_nf
+  rw [hlift] at hpolar
+  exact hpolar.of_comp_right (isLocalDiffeomorph_prodMap_coe_id p ω (u, r))
 
 end AddCircle
