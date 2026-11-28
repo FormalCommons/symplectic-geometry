@@ -15,7 +15,8 @@ follow *Manifolds, families and signs* of `DESIGN.md`, and fibrations
 *Fibrations, connections and diffeomorphism groups*: the base is `B` over
 `I : ModelWithCorners ℝ E H`, the fibre `F` over `J : ModelWithCorners ℝ E' H'`,
 the total space `M` over `IM : ModelWithCorners ℝ EM HM`, all models
-finite-dimensional and boundaryless, all manifolds `IsManifold _ ∞ _`,
+finite-dimensional and boundaryless (of the base, only the statements about `d`
+use that it is boundaryless), all manifolds `IsManifold _ ∞ _`,
 Hausdorff and σ-compact. The fibre is closed: `[CompactSpace F]
 [BoundarylessManifold J F]`, oriented by `o : Manifold.Orientation J F (Fin m)`.
 Forms are Tau Ceti's `SmoothForm _ _ ℝ k`; a form of degree $j\ge m$ is
@@ -47,10 +48,12 @@ to forms on manifolds):
   `Geometry/Manifold/Riemannian/VolumeForm/Measure.lean`) and
   `TauCeti.nonempty_contMDiffRiemannianMetric`;
 - smooth parametric integrals over a compact manifold,
-  `ContMDiff.parametric_integral`, and differentiation and exterior
+  `ContMDiff.parametric_integral`
+  (`Geometry/Manifold/ContMDiff/ParametricIntegral/Basic.lean`), and
+  differentiation and exterior
   differentiation under the integral sign, `TauCeti.hasFDerivAt_integral_of_contMDiffOn`,
   `TauCeti.extDeriv_integral_of_contMDiffOn`
-  (`Geometry/Manifold/ContMDiff/ParametricIntegral.lean`);
+  (`ParametricIntegral/Deriv.lean`);
 - slices of a form on a product and their joint smoothness,
   `TauCeti.contMDiff_mpullback_prodMk_form` (`DifferentialForm/Pullback/Family.lean`),
   coordinate expressions on product frames,
