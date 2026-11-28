@@ -37,9 +37,6 @@ commutes with, every diffeomorphism preserving `W`, `σ₀`, `σ₁` and `β`. A
 diffeomorphisms `Diffeomorph.constSmul` of a group action that preserves these data, it gives an
 equivariant partial diffeomorphism with invariant source.
 
-The invariance of the cut-off Moser field of invariant data, which gives the equivariance of
-its complete flow, is `SymplecticGeometry.mfderiv_moserField` in `Moser/Field.lean`.
-
 For a compact group `G` acting smoothly, this gives the equivariant form of the relative Moser
 theorem of `Moser/Relative.lean`
 (`TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_of_eq_along`). Its proof adapts
@@ -64,6 +61,9 @@ between the relative primitive and Moser's argument.
    (`PartialDiffeomorph.toDiffeomorphSourceTarget`).
 
 Since the local flow needs no cutoff, no invariant cutoff is needed, and `Q` need not be compact.
+The cut-off route goes through the complete flow of the cut-off Moser field instead: its
+invariance under a diffeomorphism preserving the data is `SymplecticGeometry.mfderiv_moserField`
+in `Moser/Field.lean`.
 
 The theorem also holds for forms given only on an open set `W` of `M` containing `f(Q)`, on which
 `G` acts smoothly with equivariant inclusion

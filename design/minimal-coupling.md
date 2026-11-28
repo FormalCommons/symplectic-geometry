@@ -140,8 +140,9 @@ This file corrects part 39 of `DESIGN.md` in the same pull request:
   above.
 - The uniqueness proof needs no invariant primitive from elsewhere: its one
   primitive is invariant by construction, being the homotopy operator
-  applied to an invariant form along an equivariant contraction, and of
-  `Moser/Equivariant.lean` it uses only `mfderiv_moserField`. The
+  applied to an invariant form along an equivariant contraction, and it
+  uses nothing of `Moser/Equivariant.lean`: its equivariance comes from
+  `mfderiv_moserField` of `Moser/Field.lean`. The
   equivariant relative Moser theorem of `Moser/Equivariant.lean`
   (`TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_of_eq_along`)
   takes no invariant primitive as a hypothesis either: it averages the
@@ -264,19 +265,9 @@ lines, with the smoothness lemmas of `iccHomeoI` if Mathlib lacks them.
 
 ### `Geometry/Symplectic/Moser/Equivariant.lean`
 
-- `mfderiv_moserField` (in `Moser/Field.lean`, with `moserField`): if a
-  diffeomorphism $g$ of $M$ preserves the slices of the two-form $\sigma$ and
-  of the one-form $\beta$ on `N × M` and the cutoff $\rho$, then
-  `moserField σ β ρ` is $g$-related to itself. `Coupling/Uniqueness.lean`
-  uses it from there and does not import this file.
-
-It needs nothing of this part. Besides the library's
-`Geometry/Manifold/Flow/TimeDependent.lean`, it uses the relative primitive of
+It needs nothing of this part. It uses the relative primitive of
 `Moser/Relative.lean`, Tau Ceti's Moser theorem along the local flow
-(`Geometry/Symplectic/Manifold/RelativeMoser.lean`), the naturality of
-inverse flat maps under symplectic maps, on which `mfderiv_moserField` rests
-(Tau Ceti's `Geometry/Symplectic/Hamiltonian/CanonicalTransformation.lean`,
-`TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_inverse_flat_comp`), the
+(`Geometry/Symplectic/Manifold/RelativeMoser.lean`), the
 invariant core (`Topology/Algebra/GroupAction/InvariantCore.lean`), the Haar
 average of forms, `TauCeti.SmoothForm.measureAverage` with its jet lemmas
 (Tau Ceti's `Geometry/Manifold/DifferentialForm/Average.lean`), the
@@ -320,7 +311,9 @@ Proof:
    Its flow is jointly smooth
    (`TauCeti.contMDiff_timeDependentFlowOf_param`), equivariant
    (`IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`, by
-   `mfderiv_moserField` and `Diffeomorph.apply_timeDependentFlowOf`), and
+   `mfderiv_moserField` of `Moser/Field.lean`, which says that a
+   diffeomorphism preserving the slices of the forms and the cutoff relates
+   `moserField` to itself, and `Diffeomorph.apply_timeDependentFlowOf`), and
    satisfies Moser's equation where the cutoff is $1$.
 5. The time-one map preserves each $P\times\{\lambda\}$ for
    $\lambda\in[a,b]$: by uniqueness of integral curves, a trajectory that
