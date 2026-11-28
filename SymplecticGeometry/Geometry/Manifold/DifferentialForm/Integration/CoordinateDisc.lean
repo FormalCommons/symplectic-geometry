@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Coordi
 public import SymplecticGeometry.Geometry.Manifold.DeRham.RadialAngularForm
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.OpenSubset
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Indicator
+import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import SymplecticGeometry.Topology.Algebra.Support
 
@@ -29,8 +29,8 @@ As a consequence, a `2`-form on `M` that reads `k • d(β(‖z‖) dθ)` in suc
 (`SymplecticGeometry.radialAngularForm`) and vanishes outside its image integrates to `2πk`. More
 generally, a form supported in the images of finitely many such discs with pairwise disjoint
 images, reading `k i • d(β(‖z‖) dθ)` in the `i`-th one, integrates to `2π ∑ i, k i`: its pieces in
-the discs, cut out with `Set.indicator`, are smooth
-(`TauCeti.IsSmoothForm.indicator_of_isClosed`), and the integral is additive.
+the discs, cut out with `TauCeti.RoughForm.indicator`, are smooth
+(`TauCeti.IsSmoothForm.indicator`), and the integral is additive.
 These are the curvature forms of the connections that the Chern–Weil
 computation of the first Chern number builds from clutching data.
 
@@ -204,22 +204,25 @@ theorem integralTopForm_eq_sum_of_mpullback_ofChart_eq {ι : Type*} [Fintype ι]
   have hKc (i : ι) : IsCompact (K i) := (φ i).isCompact_image_closedBall hb
   have hKr (i : ι) : K i ⊆ range (φ i) := image_subset_range _ _
   -- the part `g i` of `f` in the `i`-th disc
-  let g : ι → RoughForm (𝓡 2) M ℝ 2 := fun i ↦
-    (range (φ i)).indicator (M := EuclideanSpace ℝ (Fin 2) [⋀^Fin 2]→L[ℝ] ℝ) f
+  let g : ι → RoughForm (𝓡 2) M ℝ 2 := fun i ↦ f.indicator (range (φ i))
   have hf0' (i : ι) : ∀ x ∈ range (φ i), x ∉ K i → f x = 0 := fun x h hx ↦
     hf0 x fun j hj ↦ by
       by_cases hji : j = i
       · exact hx (hji ▸ hj)
       · exact (hdisj hji).ne_of_mem (hKr j hj) h rfl
   have htsupp (i : ι) : _root_.tsupport (α := EuclideanSpace ℝ (Fin 2) [⋀^Fin 2]→L[ℝ] ℝ) (g i) ⊆
-      K i :=
-    tsupport_indicator_subset_of_eqOn (hKc i).isClosed fun x hx ↦ hf0' i x hx.1 hx.2
+      K i := by
+    simp only [g, RoughForm.indicator_def]
+    exact tsupport_indicator_subset_of_eqOn (hKc i).isClosed fun x hx ↦ hf0' i x hx.1 hx.2
   have hgs (i : ι) : IsSmoothForm (𝓡 2) 0 (g i) :=
-    IsSmoothForm.indicator_of_isClosed (φ i).isOpenEmbedding.isOpen_range (hKc i).isClosed (hKr i)
-      (fun x _ ↦ hf.contMDiff x) (hf0' i)
+    hf.indicator (φ i).isOpenEmbedding.isOpen_range fun x hx ↦ by
+      filter_upwards [(hKc i).isClosed.isOpen_compl.mem_nhds fun h ↦ hx (hKr i h)] with y hy
+      exact image_eq_zero_of_notMem_tsupport (α := EuclideanSpace ℝ (Fin 2) [⋀^Fin 2]→L[ℝ] ℝ)
+        fun h ↦ hy (htsupp i h)
   have hsum : f = ∑ i, g i := by
     funext x
     rw [Finset.sum_apply]
+    simp only [g, RoughForm.indicator_def]
     -- stated pointwise, since the sums in `M → E [⋀^Fin 2]→L[ℝ] ℝ` and in `RoughForm` differ in
     -- their instances; they agree by definition of the tangent space
     refine (congrFun ((Set.indicator_eq_self (M := EuclideanSpace ℝ (Fin 2) [⋀^Fin 2]→L[ℝ] ℝ)).2
@@ -235,8 +238,7 @@ theorem integralTopForm_eq_sum_of_mpullback_ofChart_eq {ι : Type*} [Fintype ι]
     (hc i) (he i) (he' i) hβ ha hb hβa hβb ((htsupp i).trans (hKr i)) ?_
   rw [← hfk i]
   funext z
-  exact mpullback_apply_congr
-    (indicator_of_mem (M := EuclideanSpace ℝ (Fin 2) [⋀^Fin 2]→L[ℝ] ℝ) (mem_range_self z) f)
+  exact mpullback_apply_congr (RoughForm.indicator_apply_of_mem f (mem_range_self z))
 
 end CoordinateDisc
 
