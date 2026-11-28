@@ -11,9 +11,9 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Order.MonotoneContinuity
+import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 
 /-!
@@ -39,9 +39,10 @@ enough room to cut it off at both ends. It is built for `ε = 1` and rescaled by
   derivative is `2 exp (y²) m y` with `m ≥ 1`, and `m` nondecreasing on `[0, √(15 / 4)]`; `g` is a
   smooth increasing bijection of `ℝ`, with smooth inverse `Y` (Mathlib's
   `Homeomorph.contDiff_symm_deriv`);
-* the slope of `p` is `F (Y x)`, where `F y = ∫ t in y - 7/4..y, smoothTransition (64 t)` is a
-  smooth clamp of `y` to `[0, 7 / 4]` with `0 ≤ F' ≤ 1` and `F y ≤ y` for `y ≥ 0`, and `p` is its
-  primitive vanishing at `0`;
+* the slope of `p` is `F (Y x)`, where `F y = 7 / 4 - T y + T (y - 7 / 4)`, for Tau Ceti's
+  concave truncation `T = TauCeti.concaveTruncation 0 (1 / 64)`, is a smooth clamp of `y` to
+  `[0, 7 / 4]` with `0 ≤ F' ≤ 1` and `F y ≤ y` for `y ≥ 0`, and `p` is its primitive vanishing
+  at `0`;
 * then `p'' = F' (Y) / g' (Y) ≤ 1 / g' (Y)`, and `g' (Y x) - 2 p x` is nondecreasing up to the time
   `a₀ = g (113 / 64)` at which the clamp is reached, as its derivative is
   `2 Y + m' (Y) / m (Y) - 2 F (Y) ≥ 0`; so `g' (Y) ≥ 2 (1 + p)` there, and `p'' = 0` beyond;
@@ -211,97 +212,57 @@ private theorem hasDerivAt_bendSlope (x : ℝ) :
 
 /-! ### The clamp of the slope at `7 / 4` -/
 
-private theorem continuous_bendStep : Continuous fun t : ℝ ↦ smoothTransition (64 * t) :=
-  smoothTransition.continuous.comp (continuous_const_mul 64)
-
-private theorem bendStep_eq_zero {t : ℝ} (ht : t ≤ 0) : smoothTransition (64 * t) = 0 :=
-  smoothTransition.zero_of_nonpos (by linarith)
-
-private theorem bendStep_eq_one {t : ℝ} (ht : 1 / 64 ≤ t) : smoothTransition (64 * t) = 1 :=
-  smoothTransition.one_of_one_le (by linarith)
-
-/-- `y ↦ ∫ t in 0..y, smoothTransition (64 t)`: `0` up to `0`, slope in `[0, 1]`, and slope `1`
-from `1 / 64` on. -/
-private noncomputable def bendRamp (y : ℝ) : ℝ := ∫ t in 0..y, smoothTransition (64 * t)
-
-private theorem hasDerivAt_bendRamp (y : ℝ) :
-    HasDerivAt bendRamp (smoothTransition (64 * y)) y :=
-  (continuous_bendStep.integral_hasStrictDerivAt 0 y).hasDerivAt
-
-private theorem contDiff_bendRamp : ContDiff ℝ ∞ bendRamp := by
-  have h : ContDiff ℝ ∞ fun t : ℝ ↦ smoothTransition (64 * t) :=
-    smoothTransition.contDiff.comp (contDiff_const.mul contDiff_id)
-  exact (h.contDiff_add_one_integral 0).of_le le_self_add
-
-private theorem bendRamp_eq_zero {y : ℝ} (hy : y ≤ 0) : bendRamp y = 0 := by
-  rw [bendRamp, integral_congr (g := fun _ ↦ 0) fun t ht ↦ ?_, integral_zero]
-  rw [uIcc_of_ge hy] at ht
-  exact bendStep_eq_zero ht.2
-
-private theorem bendRamp_nonneg (y : ℝ) : 0 ≤ bendRamp y := by
-  rcases le_total y 0 with hy | hy
-  · exact (bendRamp_eq_zero hy).ge
-  · exact integral_nonneg hy fun t _ ↦ smoothTransition.nonneg _
-
-private theorem bendRamp_le {y : ℝ} (hy : 0 ≤ y) : bendRamp y ≤ y := by
-  have := integral_mono_on hy
-    (continuous_bendStep.intervalIntegrable (μ := MeasureTheory.volume) 0 y)
-    (continuous_const.intervalIntegrable (μ := MeasureTheory.volume) 0 y)
-    fun t _ ↦ smoothTransition.le_one (64 * t)
-  rwa [integral_const, smul_eq_mul, mul_one, sub_zero] at this
-
-/-- The integral of `smoothTransition (64 t)` over an interval on which it is `1`. -/
-private theorem bendRamp_sub_eq {y z : ℝ} (hy : 1 / 64 ≤ y) (hyz : y ≤ z) :
-    bendRamp z - bendRamp y = z - y := by
-  rw [bendRamp, bendRamp, integral_interval_sub_left (continuous_bendStep.intervalIntegrable _ _)
-    (continuous_bendStep.intervalIntegrable _ _),
-    integral_congr (g := fun _ ↦ 1) fun t ht ↦ ?_]
-  · simp
-  · rw [uIcc_of_le hyz] at ht
-    exact bendStep_eq_one (hy.trans ht.1)
-
-private theorem sub_le_bendRamp (y : ℝ) : y - 1 / 64 ≤ bendRamp y := by
-  rcases le_total y (1 / 64) with hy | hy
-  · linarith [bendRamp_nonneg y]
-  · linarith [bendRamp_sub_eq le_rfl hy, bendRamp_nonneg (1 / 64)]
-
-/-- The clamp `y ↦ ∫ t in y - 7/4..y, smoothTransition (64 t)` of the slope: `0` up to `0`,
-`7 / 4` from `113 / 64` on, with slope in `[0, 1]`. -/
-private noncomputable def bendClamp (y : ℝ) : ℝ := bendRamp y - bendRamp (y - 7 / 4)
+/-- The clamp `y ↦ 7 / 4 - T y + T (y - 7 / 4)` of the slope, for the concave truncation
+`T = TauCeti.concaveTruncation 0 (1 / 64)`: `0` up to `0`, `7 / 4` from `113 / 64` on, with
+slope in `[0, 1]`. -/
+private noncomputable def bendClamp (y : ℝ) : ℝ :=
+  7 / 4 - TauCeti.concaveTruncation 0 (1 / 64) y + TauCeti.concaveTruncation 0 (1 / 64) (y - 7 / 4)
 
 /-- The slope of `bendClamp`. -/
 private noncomputable def bendClamp' (y : ℝ) : ℝ :=
-  smoothTransition (64 * y) - smoothTransition (64 * (y - 7 / 4))
+  deriv (TauCeti.concaveTruncation 0 (1 / 64)) (y - 7 / 4) -
+    deriv (TauCeti.concaveTruncation 0 (1 / 64)) y
 
-private theorem hasDerivAt_bendClamp (y : ℝ) : HasDerivAt bendClamp (bendClamp' y) y :=
-  (hasDerivAt_bendRamp y).sub ((hasDerivAt_bendRamp (y - 7 / 4)).comp_sub_const y (7 / 4))
+private theorem hasDerivAt_bendClamp (y : ℝ) : HasDerivAt bendClamp (bendClamp' y) y := by
+  have hT (z : ℝ) := (TauCeti.differentiable_concaveTruncation 0 (1 / 64) z).hasDerivAt
+  convert ((hT y).const_sub (7 / 4)).add ((hT (y - 7 / 4)).comp_sub_const y (7 / 4)) using 1
+  · ext x; simp [bendClamp]
+  · rw [bendClamp']; ring
 
-private theorem contDiff_bendClamp : ContDiff ℝ ∞ bendClamp :=
-  contDiff_bendRamp.sub (contDiff_bendRamp.comp (contDiff_id.sub contDiff_const))
+private theorem contDiff_bendClamp : ContDiff ℝ ∞ bendClamp := by
+  have hT : ContDiff ℝ ∞ (TauCeti.concaveTruncation 0 (1 / 64)) :=
+    TauCeti.contDiff_concaveTruncation (n := ⊤) 0 (1 / 64)
+  exact (contDiff_const.sub hT).add (hT.comp (contDiff_id.sub contDiff_const))
 
 private theorem bendClamp'_nonneg (y : ℝ) : 0 ≤ bendClamp' y :=
-  sub_nonneg.2 (smoothTransition.monotone (by linarith))
+  sub_nonneg.2 (TauCeti.antitone_deriv_concaveTruncation (by norm_num) (by linarith))
 
 private theorem bendClamp'_le_one (y : ℝ) : bendClamp' y ≤ 1 := by
-  have := smoothTransition.le_one (64 * y)
-  have := smoothTransition.nonneg (64 * (y - 7 / 4))
+  have := TauCeti.deriv_concaveTruncation_le_one 0 (1 / 64) (y - 7 / 4)
+  have := TauCeti.deriv_concaveTruncation_nonneg 0 (1 / 64) y
   unfold bendClamp'; linarith
 
 private theorem bendClamp'_eq_zero_of_nonpos {y : ℝ} (hy : y ≤ 0) : bendClamp' y = 0 := by
-  rw [bendClamp', bendStep_eq_zero hy, bendStep_eq_zero (by linarith), sub_zero]
+  rw [bendClamp', TauCeti.deriv_concaveTruncation_of_le_left (by norm_num) hy,
+    TauCeti.deriv_concaveTruncation_of_le_left (by norm_num) (by linarith), sub_self]
 
 private theorem bendClamp'_eq_zero_of_le {y : ℝ} (hy : 113 / 64 ≤ y) : bendClamp' y = 0 := by
-  rw [bendClamp', bendStep_eq_one (by linarith), bendStep_eq_one (by linarith), sub_self]
+  rw [bendClamp', TauCeti.deriv_concaveTruncation_of_right_le (by norm_num) (by linarith),
+    TauCeti.deriv_concaveTruncation_of_right_le (by norm_num) (by linarith), sub_self]
 
 private theorem monotone_bendClamp : Monotone bendClamp :=
   monotone_of_deriv_nonneg (fun y ↦ (hasDerivAt_bendClamp y).differentiableAt)
     fun y ↦ (hasDerivAt_bendClamp y).deriv ▸ bendClamp'_nonneg y
 
 private theorem bendClamp_eq_zero {y : ℝ} (hy : y ≤ 0) : bendClamp y = 0 := by
-  rw [bendClamp, bendRamp_eq_zero hy, bendRamp_eq_zero (by linarith), sub_zero]
+  rw [bendClamp, TauCeti.concaveTruncation_of_le_left (by norm_num) hy,
+    TauCeti.concaveTruncation_of_le_left (by norm_num) (by linarith)]
+  ring
 
 private theorem bendClamp_eq {y : ℝ} (hy : 113 / 64 ≤ y) : bendClamp y = 7 / 4 := by
-  rw [bendClamp, bendRamp_sub_eq (by linarith) (by linarith)]; ring
+  rw [bendClamp, TauCeti.concaveTruncation_of_right_le (by norm_num) (by linarith),
+    TauCeti.concaveTruncation_of_right_le (a := 0) (by norm_num) (s := y - 7 / 4) (by linarith)]
+  ring
 
 private theorem bendClamp_nonneg (y : ℝ) : 0 ≤ bendClamp y := by
   rcases le_total y 0 with hy | hy
@@ -309,41 +270,44 @@ private theorem bendClamp_nonneg (y : ℝ) : 0 ≤ bendClamp y := by
   · exact (bendClamp_eq_zero le_rfl).symm.le.trans (monotone_bendClamp hy)
 
 private theorem bendClamp_le {y : ℝ} (hy : 0 ≤ y) : bendClamp y ≤ y := by
-  have := bendRamp_le hy
-  have := bendRamp_nonneg (y - 7 / 4)
+  have := TauCeti.concaveTruncation_le_self (a := 0) (b := 1 / 64) (by norm_num) (y - 7 / 4)
+  have := TauCeti.min_le_concaveTruncation 0 (1 / 64) y
+  rw [min_eq_right hy] at this
   unfold bendClamp; linarith
 
 private theorem sub_le_bendClamp {y : ℝ} (hy : y ≤ 113 / 64) : y - 1 / 32 ≤ bendClamp y := by
-  have h1 := sub_le_bendRamp y
-  have h2 : bendRamp (y - 7 / 4) ≤ 1 / 64 := by
-    rcases le_total (y - 7 / 4) 0 with h | h
-    · rw [bendRamp_eq_zero h]; norm_num
-    · linarith [bendRamp_le h]
+  have h1 : TauCeti.concaveTruncation 0 (1 / 64) y ≤ 1 / 64 := by
+    rcases le_total y (1 / 64) with hy | hy
+    · exact (TauCeti.concaveTruncation_le_self (by norm_num) y).trans hy
+    · rw [TauCeti.concaveTruncation_of_right_le (by norm_num) hy]
+      exact TauCeti.concaveTruncation_le_self (by norm_num) _
+  have h2 := TauCeti.min_le_concaveTruncation 0 (1 / 64) (y - 7 / 4)
+  have h3 : y - 7 / 4 - 1 / 64 ≤ min (y - 7 / 4) 0 := le_min (by linarith) (by linarith)
   unfold bendClamp; linarith
 
 /-! ### The profile for `δ = 32` -/
 
 /-- The slope of the profile at time `x`: the clamped slope of `bendTime⁻¹`. -/
-private noncomputable def bendSlope' (x : ℝ) : ℝ := bendClamp (bendSlope x)
+private noncomputable def bendProfileSlope (x : ℝ) : ℝ := bendClamp (bendSlope x)
 
-private theorem contDiff_bendSlope' : ContDiff ℝ ∞ bendSlope' :=
+private theorem contDiff_bendProfileSlope : ContDiff ℝ ∞ bendProfileSlope :=
   contDiff_bendClamp.comp contDiff_bendSlope
 
-/-- The bend profile for `δ = 32`, the primitive of `bendSlope'` that vanishes at `0`. -/
-private noncomputable def bendOne (x : ℝ) : ℝ := ∫ t in 0..x, bendSlope' t
+/-- The bend profile for `δ = 32`, the primitive of `bendProfileSlope` that vanishes at `0`. -/
+private noncomputable def bendOne (x : ℝ) : ℝ := ∫ t in 0..x, bendProfileSlope t
 
-private theorem hasDerivAt_bendOne (x : ℝ) : HasDerivAt bendOne (bendSlope' x) x :=
-  (contDiff_bendSlope'.continuous.integral_hasStrictDerivAt 0 x).hasDerivAt
+private theorem hasDerivAt_bendOne (x : ℝ) : HasDerivAt bendOne (bendProfileSlope x) x :=
+  (contDiff_bendProfileSlope.continuous.integral_hasStrictDerivAt 0 x).hasDerivAt
 
-private theorem deriv_bendOne : deriv bendOne = bendSlope' :=
+private theorem deriv_bendOne : deriv bendOne = bendProfileSlope :=
   funext fun x ↦ (hasDerivAt_bendOne x).deriv
 
 private theorem contDiff_bendOne : ContDiff ℝ ∞ bendOne :=
-  (contDiff_bendSlope'.contDiff_add_one_integral 0).of_le le_self_add
+  (contDiff_bendProfileSlope.contDiff_add_one_integral 0).of_le le_self_add
 
 /-- The second derivative of the profile. -/
-private theorem hasDerivAt_bendSlope' (x : ℝ) :
-    HasDerivAt bendSlope' (bendClamp' (bendSlope x) * (bendRate (bendSlope x))⁻¹) x :=
+private theorem hasDerivAt_bendProfileSlope (x : ℝ) :
+    HasDerivAt bendProfileSlope (bendClamp' (bendSlope x) * (bendRate (bendSlope x))⁻¹) x :=
   (hasDerivAt_bendClamp _).comp x (hasDerivAt_bendSlope x)
 
 private theorem bendSlope_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ bendSlope x :=
@@ -352,19 +316,20 @@ private theorem bendSlope_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ bendSlope x :=
 private theorem bendSlope_nonpos {x : ℝ} (hx : x ≤ 0) : bendSlope x ≤ 0 :=
   bendSlope_le_iff.2 (by rwa [bendTime_zero])
 
-private theorem monotone_bendSlope' : Monotone bendSlope' :=
+private theorem monotone_bendProfileSlope : Monotone bendProfileSlope :=
   monotone_bendClamp.comp monotone_bendSlope
 
-private theorem bendSlope'_eq_zero {x : ℝ} (hx : x ≤ 0) : bendSlope' x = 0 :=
+private theorem bendProfileSlope_eq_zero {x : ℝ} (hx : x ≤ 0) : bendProfileSlope x = 0 :=
   bendClamp_eq_zero (bendSlope_nonpos hx)
 
-private theorem bendSlope'_eq {x : ℝ} (hx : bendTime (113 / 64) ≤ x) : bendSlope' x = 7 / 4 :=
+private theorem bendProfileSlope_eq {x : ℝ} (hx : bendTime (113 / 64) ≤ x) :
+    bendProfileSlope x = 7 / 4 :=
   bendClamp_eq (le_bendSlope_iff.2 hx)
 
 private theorem bendOne_eq_zero {x : ℝ} (hx : x ≤ 0) : bendOne x = 0 := by
   rw [bendOne, integral_congr (g := fun _ ↦ 0) fun t ht ↦ ?_, integral_zero]
   rw [uIcc_of_ge hx] at ht
-  exact bendSlope'_eq_zero ht.2
+  exact bendProfileSlope_eq_zero ht.2
 
 private theorem bendOne_nonneg (x : ℝ) : 0 ≤ bendOne x := by
   rcases le_total x 0 with hx | hx
@@ -392,7 +357,7 @@ private theorem two_mul_one_add_bendOne_le {x : ℝ} (hx : x ∈ Icc 0 (bendTime
     2 * (1 + bendOne x) ≤ bendRate (bendSlope x) := by
   have hD (x : ℝ) : HasDerivAt (fun x ↦ bendRate (bendSlope x) - 2 * bendOne x)
       (2 * exp (bendSlope x ^ 2) * (2 * bendSlope x * bendWeight (bendSlope x) +
-        bendWeight' (bendSlope x)) * (bendRate (bendSlope x))⁻¹ - 2 * bendSlope' x) x :=
+        bendWeight' (bendSlope x)) * (bendRate (bendSlope x))⁻¹ - 2 * bendProfileSlope x) x :=
     ((hasDerivAt_bendRate _).comp x (hasDerivAt_bendSlope x)).sub
       ((hasDerivAt_bendOne x).const_mul 2)
   have hmono : MonotoneOn (fun x ↦ bendRate (bendSlope x) - 2 * bendOne x)
@@ -409,7 +374,7 @@ private theorem two_mul_one_add_bendOne_le {x : ℝ} (hx : x ∈ Icc 0 (bendTime
         bendWeight (bendSlope x) + bendWeight' (bendSlope x)) * (bendRate (bendSlope x))⁻¹ := by
       rw [← div_eq_mul_inv, le_div_iff₀ (bendRate_pos _), bendRate]
       nlinarith [mul_nonneg he.le hm']
-    rw [bendSlope']
+    rw [bendProfileSlope]
     linarith
   have h := hmono ⟨le_rfl, bendTime_zero.ge.trans (strictMono_bendTime.monotone (by norm_num))⟩
     hx hx.1
@@ -424,7 +389,7 @@ the unclamped slope `y`: the difference has derivative `F (y) - y / m (y) + 1 / 
 private theorem exp_sub_le_bendOne {x : ℝ} (hx : x ∈ Icc 0 (bendTime (113 / 64))) :
     exp (bendSlope x ^ 2) - 1 - x / 32 ≤ bendOne x := by
   have hL (x : ℝ) : HasDerivAt (fun x ↦ bendOne x - exp (bendSlope x ^ 2) + x / 32)
-      (bendSlope' x - exp (bendSlope x ^ 2) * (2 * bendSlope x * (bendRate (bendSlope x))⁻¹) +
+      (bendProfileSlope x - exp (bendSlope x ^ 2) * (2 * bendSlope x * (bendRate (bendSlope x))⁻¹) +
         1 / 32) x := by
     have := ((hasDerivAt_bendSlope x).pow 2).exp
     convert ((hasDerivAt_bendOne x).fun_sub this).fun_add ((hasDerivAt_id x).div_const 32)
@@ -443,7 +408,7 @@ private theorem exp_sub_le_bendOne {x : ℝ} (hx : x ∈ Icc 0 (bendTime (113 / 
         bendSlope x := by
       rw [← div_eq_mul_inv, mul_div_assoc', div_le_iff₀ (bendRate_pos _), bendRate]
       nlinarith [mul_nonneg (mul_nonneg he.le hy.1) (sub_nonneg.2 hm)]
-    rw [bendSlope']
+    rw [bendProfileSlope]
     linarith
   have h := hmono ⟨le_rfl, bendTime_zero.ge.trans (strictMono_bendTime.monotone (by norm_num))⟩
     hx hx.1
@@ -489,9 +454,10 @@ private theorem bendOne_spec :
   have hle : a₀ ≤ 32 := by rw [ha₀]; norm_num; nlinarith [hc.2]
   have hmem : a₀ ∈ Icc 0 a₀ := ⟨hpos.le, le_rfl⟩
   have hYa : bendSlope a₀ = 113 / 64 := bendSlope_bendTime _
-  refine ⟨contDiff_bendOne, fun x hx ↦ bendOne_eq_zero hx, deriv_bendOne ▸ monotone_bendSlope',
-    fun x hx ↦ by rw [deriv_bendOne]; exact bendSlope'_eq_zero hx,
-    fun x hx ↦ by rw [deriv_bendOne]; exact bendSlope'_eq hx, hpos, hle, ?_, ?_, fun x ↦ ?_⟩
+  refine ⟨contDiff_bendOne, fun x hx ↦ bendOne_eq_zero hx,
+    deriv_bendOne ▸ monotone_bendProfileSlope,
+    fun x hx ↦ by rw [deriv_bendOne]; exact bendProfileSlope_eq_zero hx,
+    fun x hx ↦ by rw [deriv_bendOne]; exact bendProfileSlope_eq hx, hpos, hle, ?_, ?_, fun x ↦ ?_⟩
   · have h := exp_sub_le_bendOne hmem
     rw [hYa] at h
     norm_num at ha₀ h hc ⊢
@@ -501,7 +467,7 @@ private theorem bendOne_spec :
     simp only [bendRate, bendWeight] at h
     norm_num at h ⊢
     nlinarith [hc.2]
-  · rw [deriv_bendOne, (hasDerivAt_bendSlope' x).deriv]
+  · rw [deriv_bendOne, (hasDerivAt_bendProfileSlope x).deriv]
     have hp := bendOne_nonneg x
     have hY0 := bendRate_pos (bendSlope x)
     rcases le_or_gt x 0 with hx | hx
@@ -537,9 +503,9 @@ theorem exists_bendProfile {δ : ℝ} (hδ : 0 < δ) :
   have hdP : deriv (fun x ↦ δ / 32 * bendOne (32 * x / δ)) =
       fun x ↦ deriv bendOne (32 * x / δ) := funext fun x ↦ (hP x).deriv
   have hdP' (x : ℝ) : deriv (deriv fun x ↦ δ / 32 * bendOne (32 * x / δ)) x =
-      deriv bendSlope' (32 * x / δ) * (32 / δ) := by
+      deriv bendProfileSlope (32 * x / δ) * (32 / δ) := by
     rw [hdP, deriv_bendOne]
-    exact (((contDiff_bendSlope'.differentiable (by simp)) _).hasDerivAt.comp x (hs x)).deriv
+    exact (((contDiff_bendProfileSlope.differentiable (by simp)) _).hasDerivAt.comp x (hs x)).deriv
   have ha : 32 * (δ / 32 * a₀) / δ = a₀ := by field_simp
   refine ⟨fun x ↦ δ / 32 * bendOne (32 * x / δ), δ / 32 * a₀,
     contDiff_const.mul (hc.comp (by fun_prop)), fun x hx ↦ ?_, ?_, fun x hx ↦ ?_, fun x hx ↦ ?_,
@@ -556,7 +522,7 @@ theorem exists_bendProfile {δ : ℝ} (hδ : 0 < δ) :
     have h := hdd (32 * x / δ)
     rw [deriv_bendOne] at h
     have hp := bendOne_nonneg (32 * x / δ)
-    calc deriv bendSlope' (32 * x / δ) * (32 / δ)
+    calc deriv bendProfileSlope (32 * x / δ) * (32 / δ)
         ≤ 1 / (2 * (1 + bendOne (32 * x / δ))) * (32 / δ) := by gcongr
       _ = 1 / (2 * (δ / 32 + δ / 32 * bendOne (32 * x / δ))) := by field_simp
 
