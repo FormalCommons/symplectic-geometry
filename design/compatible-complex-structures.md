@@ -94,7 +94,7 @@ and does not redefine any of it:
   `ContinuousLinearMap.bilinAdjoint`, with `toLinearMap_bilinAdjoint`.
 - For an alternating sesquilinear map $B$, $B-B^{\mathrm{flip}}=2\cdot B$,
   `LinearMap.IsAlt.sub_flip_eq_two_smul`, which Mathlib lacks; the library
-  adds it in `LinearAlgebra/SesquilinearForm.lean`.
+  adds it in `LinearAlgebra/SesquilinearForm/Basic.lean`.
 - The Cayley transform (`Geometry/Symplectic/Cayley/`): `cayleyFormula`,
   `cayleyPathFormula`, `contDiffAt_cayleyPathFormula`,
   `Compatible.cayleyEquiv`, `Compatible.cayleyInterp`,
@@ -374,7 +374,7 @@ request updates it to the files below. Each change, with its reason:
   equivalence between forms and complex structures needs a topology on
   `SymplecticForm V`. Neither Tau Ceti nor the overview gives one. It is a
   topic parallel to `InnerProducts.lean`.
-- **New `LinearAlgebra/SesquilinearForm.lean`.** It holds
+- **New `LinearAlgebra/SesquilinearForm/Basic.lean`.** It holds
   `LinearMap.IsAlt.sub_flip_eq_two_smul`, for
   `toContinuousBilinearMap_sub_flip`. The identity is linear algebra on
   Mathlib's alternating maps alone, so it sits in the file named after
