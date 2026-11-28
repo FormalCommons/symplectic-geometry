@@ -146,18 +146,10 @@ theorem isSemibasicAt_iff_of_degree_two {α : RoughForm I M F 2} {x : M} :
     IsSemibasicAt IB f α x ↔
       ∀ u v : TangentSpace I x, mfderiv I IB f x v = 0 → α x ![u, v] = 0 := by
   refine isSemibasicAt_iff.trans ⟨fun h u v hv ↦ h ![u, v] 1 hv, fun h v i hv ↦ ?_⟩
-  have hv2 : v = ![v 0, v 1] := (FinVec.etaExpand_eq v).symm
+  rw [show v = ![v 0, v 1] from (FinVec.etaExpand_eq v).symm]
   fin_cases i
-  · replace hv : mfderiv I IB f x (v 0) = 0 := hv
-    have hswap : ![v 1, v 0] = ![v 0, v 1] ∘ Equiv.swap 0 1 := by
-      ext j
-      fin_cases j <;> rfl
-    have h' := h (v 1) (v 0) hv
-    have hs := (α x).toAlternatingMap.map_swap ![v 0, v 1] (show (0 : Fin 2) ≠ 1 by decide)
-    rw [ContinuousAlternatingMap.coe_toAlternatingMap, ← hswap, h', zero_eq_neg] at hs
-    rwa [hv2]
-  · rw [hv2]
-    exact h (v 0) (v 1) hv
+  · rw [ContinuousAlternatingMap.apply_vecCons_swap, h _ (v 0) hv, neg_zero]
+  · exact h _ _ hv
 
 /-- A form semibasic for `f` at `x` vanishes at `x` on tuples one of which is sent to zero by
 the differential of `f`. -/
