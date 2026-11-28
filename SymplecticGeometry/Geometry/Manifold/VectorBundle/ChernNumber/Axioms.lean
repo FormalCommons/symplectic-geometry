@@ -46,6 +46,9 @@ assignment that does.
 * `symplecticChernNumber_tangent`: on a closed connected surface `M` with an area form `σ`
   inducing the orientation `o`, the tangent bundle with the form `σ` has first Chern number
   `2 - 2 g`, for `g = TauCeti.surfaceGenus M`.
+* `even_symplecticChernNumber_pullback_tangent`: if `M` carries an area form, every
+  nondegenerate form on a pull-back of its tangent bundle to a closed connected oriented surface
+  has even first Chern number, since `deg f * (2 - 2 g)` is even.
 * `SymplecticSurfaceBundle.symplecticChernNumber_nonempty_iso_iff`: bundles of equal rank are
   isomorphic exactly when their numbers agree;
   `SymplecticSurfaceBundle.symplecticChernNumber_eq_zero_iff` is the case of the trivial bundle,
@@ -142,6 +145,33 @@ theorem symplecticChernNumber_tangent {σ : SmoothTwoForm 𝓘(ℝ, EM) M} (hσ 
     ((o.toHomologicalOrientation hn).eulerChar_eq_two_sub_two_mul_genus_iff_even_finrank hn).2
       ((o.toHomologicalOrientation hn).even_finrank_singularHomology_one hn),
     (o.toHomologicalOrientation hn).genus_eq_surfaceGenus hn]
+
+include hn in
+/-- **Pull-backs of the tangent bundle of a closed surface have even first Chern number.** Let `M`
+be a compact connected Hausdorff smooth surface that carries an area form `σ`, and `f : M' → M` a
+smooth map from a compact connected oriented surface `M'`. Then every smooth nondegenerate
+two-form on the pull-back along `f` of the tangent bundle of `M` has even first Chern number,
+computed with any complex model `G`. -/
+theorem even_symplecticChernNumber_pullback_tangent {σ : SmoothTwoForm 𝓘(ℝ, EM) M}
+    (hσ : σ.IsNondegenerate) {M' : Type} [TopologicalSpace M'] [T2Space M'] [CompactSpace M']
+    [PreconnectedSpace M'] {EM' : Type} [NormedAddCommGroup EM'] [NormedSpace ℝ EM']
+    [FiniteDimensional ℝ EM'] [ChartedSpace EM' M'] [IsManifold 𝓘(ℝ, EM') ∞ M']
+    (o' : HomologicalOrientation M' EM' 2) (hn' : finrank ℝ EM' = 2)
+    {K : Type*} [FunLike K M' M] [ContinuousMapClass K M' M] (f : K)
+    (hf : ContMDiff 𝓘(ℝ, EM') 𝓘(ℝ, EM) ∞ f)
+    {η : ContMDiffTwoForm 𝓘(ℝ, EM') ⊤ EM ((f : M' → M) *ᵖ (TangentSpace 𝓘(ℝ, EM)))}
+    (hη : η.IsNondegenerate) :
+    Even (symplecticChernNumber o' hn' G η) := by
+  let := Bundle.Pullback.contMDiffVectorBundle (F := EM) (E := TangentSpace 𝓘(ℝ, EM)) hf
+  have hσ' := ContMDiffTwoForm.isNondegenerate_tangentEquiv_symm_iff.2 hσ
+  -- The pull-back of `σ` has number `deg f * (2 - 2 g)`, which is even.
+  have h₁ := symplecticChernNumber_pullback
+    ((hσ.volumeOrientation (n := 1) hn).toHomologicalOrientation hn) hn G o' hn' hσ' f hf
+  rw [symplecticChernNumber_tangent hn _ G hσ rfl] at h₁
+  -- On a bundle of rank two, the numbers of all nondegenerate forms have the same parity.
+  have h₂ := symplecticChernNumber_modEq_two o' hn' G hn (hσ'.pullback _ hf) hη
+  rw [h₁] at h₂
+  exact Int.even_iff.2 (h₂.eq.trans (Int.even_iff.1 (Even.mul_left ⟨1 - _, by ring⟩ _)))
 
 end Bundle
 
