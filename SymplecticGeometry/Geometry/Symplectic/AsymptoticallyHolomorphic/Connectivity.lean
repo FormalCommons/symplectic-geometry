@@ -69,7 +69,7 @@ half the dimension of `M`
 (`SymplecticGeometry.IsUniformlyTransverse.finrank_div_two_le_manifoldMorseIndex`), by
 `TauCeti.SmoothAlmostComplexStructure.IsComplexNegativeAt.finrank_div_two_le_manifoldMorseIndex`.
 
-When each `s k` is smooth, the negativity above passes to the critical points of the smooth
+When `s k` is smooth, the negativity above passes to the critical points of the smooth
 function `Bundle.logNormSq`, which is `y ↦ log ‖s k y‖²` on the open submanifold
 `Bundle.nonzeroOpens` where `s k` does not vanish, for the restricted almost complex
 structure `J.restrictOpen`
@@ -127,11 +127,10 @@ complex over the zero set `Z = {s k = 0}` with no cell of dimension below `dim M
 tube `T = {‖s k‖² ≤ ε}` and of `W = {s k ≠ 0}` cover `M`, so `M` is the pushout of `T` and `W`
 along `A = T ∩ W` (`CategoryTheory.IsPushout.of_interior_union_interior_eq_univ`). Gluing the
 model of `W` over `A` to the tube, and moving the base to its deformation retract `Z`
-(`SymplecticGeometry.exists_relCWComplex_homotopyEquiv_of_isPushout`), keeps the cells. This
-needs `s k` smooth for every `k`, while asymptotic holomorphy gives it only for `k` large
-(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff`); the finitely many
-other sections are replaced by zero, which changes neither hypothesis
-(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.congr`, `IsUniformlyTransverse.congr`).
+(`SymplecticGeometry.exists_relCWComplex_homotopyEquiv_of_isPushout`), keeps the cells. The
+intermediate results above assume `s k` smooth only for the `k` they concern, and asymptotic
+holomorphy makes `s k` smooth for `k` large
+(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff`).
 When `Z` is nonempty, its inclusion into `M` is then `(dim M / 2 - 1)`-connected
 (`SymplecticGeometry.IsUniformlyTransverse.isNConnected_zeroSet_inclusion`), by
 `ContinuousMap.IsNConnected.of_relCWComplex_homotopyEquiv`, as there are no cells below `dim M / 2`;
@@ -425,35 +424,34 @@ theorem IsUniformlyTransverse.finrank_div_two_le_manifoldMorseIndex [I.Boundaryl
 
 /-- **The critical Hessian of `log |s_k|²` on `{s_k ≠ 0}` is negative in complex directions.**
 In the setting of `SymplecticGeometry.IsUniformlyTransverse.le_norm_of_mem_criticalPoints`, on a
-boundaryless manifold, with `η > 0` and each `s k` smooth: for `k` large, at every critical point
-`x` of `g = logNormSq (hsm k)` on `U = nonzeroOpens (hsm k)`, the function `g` is complex
+boundaryless manifold, with `η > 0`: for `k` large, whenever `s k` is smooth (`hsm`), at every
+critical point `x` of `g = logNormSq hsm` on `U = nonzeroOpens hsm`, the function `g` is complex
 negative for `J_U = J.restrictOpen U`: `Hess g (v, v) + Hess g (J_U v, J_U v) < 0` for every
 nonzero tangent vector `v` at `x`. -/
 theorem IsUniformlyTransverse.isComplexNegativeAt_logNormSq [I.Boundaryless]
     (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hJ : σ.Compatible J)
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
-    (ht : IsUniformlyTransverse J α η s)
-    (hsm : ∀ k : ℕ, ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y))) :
-    ∀ᶠ k : ℕ in Filter.atTop, ∀ x ∈ criticalPoints I (logNormSq (hsm k)),
-      (J.restrictOpen (nonzeroOpens (hsm k))).IsComplexNegativeAt (logNormSq (hsm k)) x := by
+    (ht : IsUniformlyTransverse J α η s) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)), ∀ x ∈ criticalPoints I (logNormSq hsm),
+      (J.restrictOpen (nonzeroOpens hsm)).IsComplexNegativeAt (logNormSq hsm) x := by
   filter_upwards [ht.isComplexNegativeAt_log_norm_sq D hJ hα hρ₀ hη hs]
-    with k hk x hx
+    with k hk hsm x hx
   rw [coe_logNormSq] at hx ⊢
   have hcrit := mem_criticalPoints_comp_subtypeVal.1 hx
   have hs0 : s k x ≠ 0 := mem_nonzeroOpens.1 x.property
   have hf := ((contMDiff_norm_sq_bundle I ∞ (PowerModel k) (PowerBundle P k)).comp
-    (hsm k)).contMDiffAt.log (pow_ne_zero 2 (norm_ne_zero_iff.2 hs0))
-  exact (hk x ((hsm k).mdifferentiableAt (by simp)) hs0 hcrit).comp_subtypeVal
+    hsm).contMDiffAt.log (pow_ne_zero 2 (norm_ne_zero_iff.2 hs0))
+  exact (hk x (hsm.mdifferentiableAt (by simp)) hs0 hcrit).comp_subtypeVal
     (hf.of_le (by simp)) hcrit
 
 /-- **A Morse perturbation of `log |s_k|²` on `{s_k ≠ 0}` with index at least half the
 dimension.** In the setting of
 `SymplecticGeometry.IsUniformlyTransverse.le_norm_of_mem_criticalPoints`, on a Hausdorff
-boundaryless manifold, with `η > 0` and each `s k` smooth: for `k` large and every
+boundaryless manifold, with `η > 0`: for `k` large, whenever `s k` is smooth (`hsm`), and every
 `ε > 0` such that `y ↦ log ‖s k y‖²` has no critical point `x` with `0 < ‖s k x‖² ≤ ε`, there is a
-Morse function `g` on `U = nonzeroOpens (hsm k)` which agrees with `f = logNormSq (hsm k)` where
+Morse function `g` on `U = nonzeroOpens hsm` which agrees with `f = logNormSq hsm` where
 `‖s k‖² ≤ ε` and whose sublevel set `{g ≤ log ε}` is `{‖s k‖² ≤ ε}`, such that `g - f` has
 compact support, whose Morse index at each critical point is at least `dim M / 2`, for which
 `log ε` is a regular value, such that each band `g⁻¹[log ε, b]` is compact, and which has a
@@ -462,48 +460,47 @@ theorem IsUniformlyTransverse.exists_isMorse_eqOn_logNormSq [I.Boundaryless] [T2
     (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hJ : σ.Compatible J)
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
-    (ht : IsUniformlyTransverse J α η s)
-    (hsm : ∀ k : ℕ, ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y))) :
-    ∀ᶠ k : ℕ in Filter.atTop, ∀ ε : ℝ, 0 < ε →
+    (ht : IsUniformlyTransverse J α η s) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)), ∀ ε : ℝ, 0 < ε →
       (∀ x : M, 0 < ‖s k x‖ ^ 2 → ‖s k x‖ ^ 2 ≤ ε →
         x ∉ criticalPoints I (fun y ↦ Real.log (‖s k y‖ ^ 2))) →
-      ∃ g : C^∞⟮I, nonzeroOpens (hsm k); 𝓘(ℝ), ℝ⟯, IsMorse I g ∧
-        (∀ x : nonzeroOpens (hsm k), ‖s k x‖ ^ 2 ≤ ε → g x = logNormSq (hsm k) x) ∧
-        (∀ x : nonzeroOpens (hsm k), g x ≤ Real.log ε ↔ ‖s k x‖ ^ 2 ≤ ε) ∧
-        HasCompactSupport (fun x ↦ g x - logNormSq (hsm k) x) ∧
+      ∃ g : C^∞⟮I, nonzeroOpens hsm; 𝓘(ℝ), ℝ⟯, IsMorse I g ∧
+        (∀ x : nonzeroOpens hsm, ‖s k x‖ ^ 2 ≤ ε → g x = logNormSq hsm x) ∧
+        (∀ x : nonzeroOpens hsm, g x ≤ Real.log ε ↔ ‖s k x‖ ^ 2 ≤ ε) ∧
+        HasCompactSupport (fun x ↦ g x - logNormSq hsm x) ∧
         (∀ x ∈ criticalPoints I g, Module.finrank ℝ E / 2 ≤ manifoldMorseIndex I g x) ∧
         IsRegularValue I 𝓘(ℝ) g (Real.log ε) ∧
         (∀ b, IsCompact (g ⁻¹' Set.Icc (Real.log ε) b)) ∧
         ∃ b, Real.log ε < b ∧ IsRegularValue I 𝓘(ℝ) g b ∧ {x | g x ≤ b} = Set.univ := by
-  filter_upwards [ht.isComplexNegativeAt_logNormSq D hJ hα hρ₀ hη hs hsm]
-    with k hk ε hε hcrit
-  have hpos (x : nonzeroOpens (hsm k)) : 0 < ‖s k x‖ ^ 2 :=
+  filter_upwards [ht.isComplexNegativeAt_logNormSq D hJ hα hρ₀ hη hs]
+    with k hk hsm ε hε hcrit
+  have hpos (x : nonzeroOpens hsm) : 0 < ‖s k x‖ ^ 2 :=
     pow_pos (norm_pos_iff.2 (mem_nonzeroOpens.1 x.property)) 2
-  have hle (x : nonzeroOpens (hsm k)) :
-      Real.log ε ≤ logNormSq (hsm k) x ↔ ε ≤ ‖s k x‖ ^ 2 := by
+  have hle (x : nonzeroOpens hsm) :
+      Real.log ε ≤ logNormSq hsm x ↔ ε ≤ ‖s k x‖ ^ 2 := by
     rw [logNormSq_apply, Real.log_le_log_iff hε (hpos x)]
   -- The superlevel set `{log ε ≤ f}` is `{ε ≤ ‖s k‖²}`, a compact subset of `M` inside `U`.
   have hS : IsCompact {y : M | ε ≤ ‖s k y‖ ^ 2} :=
     (isClosed_le continuous_const ((contMDiff_norm_sq_bundle I ∞ (PowerModel k)
-      (PowerBundle P k)).comp (hsm k)).continuous).isCompact
-  have hSU : {y : M | ε ≤ ‖s k y‖ ^ 2} ⊆ nonzeroOpens (hsm k) := fun y hy ↦
+      (PowerBundle P k)).comp hsm).continuous).isCompact
+  have hSU : {y : M | ε ≤ ‖s k y‖ ^ 2} ⊆ nonzeroOpens hsm := fun y hy ↦
     mem_nonzeroOpens.2 fun h ↦ by simp [h] at hy; linarith
-  have hK : IsCompact (logNormSq (hsm k) ⁻¹' Set.Ici (Real.log ε)) := by
-    have he : logNormSq (hsm k) ⁻¹' Set.Ici (Real.log ε) =
+  have hK : IsCompact (logNormSq hsm ⁻¹' Set.Ici (Real.log ε)) := by
+    have he : logNormSq hsm ⁻¹' Set.Ici (Real.log ε) =
         Subtype.val ⁻¹' {y : M | ε ≤ ‖s k y‖ ^ 2} := Set.ext fun x ↦ hle x
     rw [he, Subtype.isCompact_iff, Set.image_preimage_eq_inter_range, Subtype.range_coe,
       Set.inter_eq_left.2 hSU]
     exact hS
-  have hcrit' (x : nonzeroOpens (hsm k)) (hx : x ∈ criticalPoints I (logNormSq (hsm k))) :
-      Real.log ε < logNormSq (hsm k) x := by
+  have hcrit' (x : nonzeroOpens hsm) (hx : x ∈ criticalPoints I (logNormSq hsm)) :
+      Real.log ε < logNormSq hsm x := by
     rw [coe_logNormSq, mem_criticalPoints_comp_subtypeVal] at hx
     refine lt_of_not_ge fun h ↦ hcrit x (hpos x) ?_ hx
     rwa [logNormSq_apply, Real.log_le_log_iff (hpos x) hε] at h
   obtain ⟨g, -, hgM, hgf, hIic, hgc, hgi, hreg, hgK, b, hεb, hb, hgb⟩ :=
-    (J.restrictOpen (nonzeroOpens (hsm k))).exists_isMorse_eqOn_preimage_Iic hK hcrit' hk
+    (J.restrictOpen (nonzeroOpens hsm)).exists_isMorse_eqOn_preimage_Iic hK hcrit' (hk hsm)
       Filter.univ_mem
-  have hgle (x : nonzeroOpens (hsm k)) : g x ≤ Real.log ε ↔ ‖s k x‖ ^ 2 ≤ ε := by
+  have hgle (x : nonzeroOpens hsm) : g x ≤ Real.log ε ↔ ‖s k x‖ ^ 2 ≤ ε := by
     have h := Set.ext_iff.1 hIic x
     simp only [Set.mem_preimage, Set.mem_Iic] at h
     rw [h, logNormSq_apply, Real.log_le_log_iff (hpos x) hε]
@@ -516,9 +513,9 @@ theorem IsUniformlyTransverse.exists_isMorse_eqOn_logNormSq [I.Boundaryless] [T2
 
 /-- **A relative CW model of `{s_k ≠ 0}` over `{0 < ‖s_k‖² ≤ ε}`.** In the setting of
 `SymplecticGeometry.IsUniformlyTransverse.le_norm_of_mem_criticalPoints`, on a Hausdorff
-boundaryless manifold, with `η > 0` and each `s k` smooth: for `k` large and every `ε > 0` such
-that `y ↦ log ‖s k y‖²` has no critical point `x` with `0 < ‖s k x‖² ≤ ε`, write
-`A = {x | 0 < ‖s k x‖² ≤ ε}` and `W = {x | s k x ≠ 0}`, the set of `nonzeroOpens (hsm k)`. Then
+boundaryless manifold, with `η > 0`: for `k` large, whenever `s k` is smooth (`hsm`), and every
+`ε > 0` such that `y ↦ log ‖s k y‖²` has no critical point `x` with `0 < ‖s k x‖² ≤ ε`, write
+`A = {x | 0 < ‖s k x‖² ≤ ε}` and `W = {x | s k x ≠ 0}`, the set of `nonzeroOpens hsm`. Then
 `A` has the homotopy extension property in `W`, and `W` is homotopy equivalent to a Hausdorff
 relative CW complex `X`, in the universe of `M`, over the image of a closed embedding
 `j : A → X`, with no cell of dimension less than `dim M / 2`, by a homotopy equivalence `h` with
@@ -527,24 +524,23 @@ theorem IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_nonzeroOpens [I.
     [T2Space M] (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hJ : σ.Compatible J)
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
-    (ht : IsUniformlyTransverse J α η s)
-    (hsm : ∀ k : ℕ, ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y))) :
-    ∀ᶠ k : ℕ in Filter.atTop, ∀ ε : ℝ, 0 < ε →
+    (ht : IsUniformlyTransverse J α η s) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)), ∀ ε : ℝ, 0 < ε →
       (∀ x : M, 0 < ‖s k x‖ ^ 2 → ‖s k x‖ ^ 2 ≤ ε →
         x ∉ criticalPoints I (fun y ↦ Real.log (‖s k y‖ ^ 2))) →
-      (∀ hAW : {x : M | 0 < ‖s k x‖ ^ 2 ∧ ‖s k x‖ ^ 2 ≤ ε} ⊆ (nonzeroOpens (hsm k) : Set M),
+      (∀ hAW : {x : M | 0 < ‖s k x‖ ^ 2 ∧ ‖s k x‖ ^ 2 ≤ ε} ⊆ (nonzeroOpens hsm : Set M),
         HasHomotopyExtensionProperty (Set.range (ContinuousMap.inclusion hAW))) ∧
       ∃ (X : Type u) (_ : TopologicalSpace X) (_ : T2Space X)
         (j : C({x : M | 0 < ‖s k x‖ ^ 2 ∧ ‖s k x‖ ^ 2 ≤ ε}, X))
         (_ : RelCWComplex (Set.univ : Set X) (Set.range j))
-        (h : X ≃ₕ (nonzeroOpens (hsm k) : Set M)),
+        (h : X ≃ₕ (nonzeroOpens hsm : Set M)),
         IsClosedEmbedding j ∧ (∀ a, (h (j a) : M) = a) ∧
         ∀ m < Module.finrank ℝ E / 2, IsEmpty (RelCWComplex.cell (Set.univ : Set X) m) := by
-  filter_upwards [ht.exists_isMorse_eqOn_logNormSq D hJ hα hρ₀ hη hs hsm] with k hk ε hε hcrit
-  set U := nonzeroOpens (hsm k)
+  filter_upwards [ht.exists_isMorse_eqOn_logNormSq D hJ hα hρ₀ hη hs] with k hk hsm ε hε hcrit
+  set U := nonzeroOpens hsm
   set A : Set M := {x : M | 0 < ‖s k x‖ ^ 2 ∧ ‖s k x‖ ^ 2 ≤ ε}
-  obtain ⟨g, hgM, -, hgle, -, hgi, hreg, hgK, b, hεb, hb, hgb⟩ := hk ε hε hcrit
+  obtain ⟨g, hgM, -, hgle, -, hgi, hreg, hgK, b, hεb, hb, hgb⟩ := hk hsm ε hε hcrit
   have hpos (x : U) : 0 < ‖s k x‖ ^ 2 := pow_pos (norm_pos_iff.2 (mem_nonzeroOpens.1 x.property)) 2
   have hAU : A ⊆ (U : Set M) := fun x hx ↦ mem_nonzeroOpens.2 fun h ↦ by simp [A, h] at hx
   -- `A` is the sublevel set `{g ≤ log ε}`, read in `M`.
@@ -584,64 +580,6 @@ theorem IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_nonzeroOpens [I.
     ⟨fun ⟨x, ⟨hx, _⟩, hxm⟩ ↦ absurd (hgi x hx) (by omega)⟩
   exact (e m).isEmpty
 
-/-- The relative CW model of `M` over the zero set, for a sequence of sections that are all
-smooth. -/
-private theorem IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet_of_contMDiff
-    [I.Boundaryless]
-    [T2Space M] (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
-    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
-    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
-    (ht : IsUniformlyTransverse J α η s)
-    (hsm : ∀ k : ℕ, ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y))) :
-    ∀ᶠ k : ℕ in Filter.atTop,
-      ∃ (X : Type u) (_ : TopologicalSpace X) (_ : T2Space X) (j : C({x : M | s k x = 0}, X))
-        (_ : RelCWComplex (Set.univ : Set X) (Set.range j)) (h : X ≃ₕ M),
-        IsClosedEmbedding j ∧ (∀ z, h (j z) = z) ∧
-        ∀ m < Module.finrank ℝ E / 2, IsEmpty (RelCWComplex.cell (Set.univ : Set X) m) := by
-  filter_upwards [ht.exists_relCWComplex_homotopyEquiv_nonzeroOpens D hJ hα hρ₀ hη hs hsm,
-    ht.eventually_surjective_sectionLinearization D hJ hα hρ₀ hη hs] with k hk htr
-  -- A compact manifold is second countable, as the tube retraction asks.
-  have := I.secondCountableTopology
-  have := ChartedSpace.secondCountable_of_sigmaCompact H M
-  have hsurj (x : M) (hx : s k x = 0) :
-      Function.Surjective (sectionLinearization (F := PowerModel k) I id (s k) x) :=
-    htr x ((hsm k).mdifferentiableAt (by simp)) hx
-  have hcont : Continuous fun y ↦ ‖s k y‖ ^ 2 :=
-    ((contMDiff_norm_sq_bundle I ∞ (PowerModel k) (PowerBundle P k)).comp (hsm k)).continuous
-  -- Choose `ε` below the thresholds of the tube retraction and of the critical points.
-  obtain ⟨ε₁, hε₁, hret⟩ := exists_pos_forall_retraction_sublevel_norm_sq (hsm k) hsurj
-  obtain ⟨ε₂, hε₂, hcrit⟩ :=
-    exists_pos_forall_notMem_criticalPoints_log_norm_sq (hsm k) hsurj (by simp)
-  set ε := min ε₁ ε₂
-  have hε : 0 < ε := lt_min hε₁ hε₂
-  obtain ⟨hZT, r, hr, hr'⟩ := hret ε hε (min_le_left _ _)
-  obtain ⟨hHEP, X, _, _, j, _, h, hj, hh, hcell⟩ :=
-    hk ε hε fun x h0 h1 ↦ hcrit x h0 (h1.trans (min_le_right _ _))
-  -- `M` is the pushout of the tube `T = {‖s k‖² ≤ ε}` and `W = {s k ≠ 0}` along `T ∩ W`.
-  have hAT : {x : M | 0 < ‖s k x‖ ^ 2 ∧ ‖s k x‖ ^ 2 ≤ ε} ⊆ {x | ‖s k x‖ ^ 2 ≤ ε} :=
-    fun _ hx ↦ hx.2
-  have hAW : {x : M | 0 < ‖s k x‖ ^ 2 ∧ ‖s k x‖ ^ 2 ≤ ε} ⊆ (nonzeroOpens (hsm k) : Set M) :=
-    fun x hx ↦ mem_nonzeroOpens.2 fun h0 ↦ by simp [h0] at hx
-  have hWT : (nonzeroOpens (hsm k) : Set M) ∩ {x : M | ‖s k x‖ ^ 2 ≤ ε} ⊆
-      {x : M | 0 < ‖s k x‖ ^ 2 ∧ ‖s k x‖ ^ 2 ≤ ε} :=
-    fun x ⟨hx', hx⟩ ↦ ⟨pow_pos (norm_pos_iff.2 (mem_nonzeroOpens.1 hx')) 2, hx⟩
-  have hcover : interior (nonzeroOpens (hsm k) : Set M) ∪
-      interior {x : M | ‖s k x‖ ^ 2 ≤ ε} = Set.univ := by
-    rw [(nonzeroOpens (hsm k)).isOpen.interior_eq]
-    refine Set.eq_univ_of_forall fun x ↦ ?_
-    by_cases hx : s k x = 0
-    · exact Or.inr (interior_maximal (t := {y | ‖s k y‖ ^ 2 < ε})
-        (Set.ofPred_subset_ofPred.2 fun _ ↦ le_of_lt)
-        (isOpen_lt hcont continuous_const) (by simp [hx, hε]))
-    · exact Or.inl (mem_nonzeroOpens.2 hx)
-  obtain ⟨X', _, _, j', _, h', hj', hh', ⟨e⟩⟩ := exists_relCWComplex_homotopyEquiv_of_isPushout
-    (CategoryTheory.IsPushout.of_interior_union_interior_eq_univ hAW hAT hWT hcover) (hHEP hAW)
-    hZT r hr hr'.homotopic hj.isEmbedding h hh
-  refine ⟨X', _, ‹_›, j', ‹_›, h', hj', hh', fun m hm ↦ ?_⟩
-  have := hcell m hm
-  exact (e m).isEmpty
-
 /-- **Lefschetz connectivity: a relative CW model of `M` over the zero set.** In the setting of
 `SymplecticGeometry.IsUniformlyTransverse.le_norm_of_mem_criticalPoints`, on a Hausdorff
 boundaryless manifold, with `η > 0`: for `k` large, `M` is homotopy equivalent to a Hausdorff
@@ -661,25 +599,50 @@ theorem IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet [I.Bound
         (_ : RelCWComplex (Set.univ : Set X) (Set.range j)) (h : X ≃ₕ M),
         IsClosedEmbedding j ∧ (∀ z, h (j z) = z) ∧
         ∀ m < Module.finrank ℝ E / 2, IsEmpty (RelCWComplex.cell (Set.univ : Set X) m) := by
-  classical
-  -- Replace the sections that are not smooth, finitely many, by zero.
-  let s' : ∀ k : ℕ, Π y, PowerBundle P k y := fun k ↦
-    if ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)) then s k else 0
-  have hss' : ∀ᶠ k in Filter.atTop, s k = s' k :=
-    (RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff D hρ₀ hs).mono
-      fun k hk ↦ by simp [s', hk]
-  have hsm' (k : ℕ) : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s' k y)) := by
-    by_cases hk : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y))
-    · simp [s', hk]
-    · simp only [s', hk, ↓reduceIte, Pi.zero_apply]
-      exact Bundle.contMDiff_zeroSection ℝ (PowerBundle P k)
-  filter_upwards [(ht.congr hss').exists_relCWComplex_homotopyEquiv_zeroSet_of_contMDiff D hJ hα
-    hρ₀ hη (hs.congr hss') hsm', hss'] with k hk heq
-  rw [heq]
-  exact hk
+  filter_upwards [ht.exists_relCWComplex_homotopyEquiv_nonzeroOpens D hJ hα hρ₀ hη hs,
+    ht.eventually_surjective_sectionLinearization D hJ hα hρ₀ hη hs,
+    RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff D hρ₀ hs]
+    with k hk htr hsm
+  -- A compact manifold is second countable, as the tube retraction asks.
+  have := I.secondCountableTopology
+  have := ChartedSpace.secondCountable_of_sigmaCompact H M
+  have hsurj (x : M) (hx : s k x = 0) :
+      Function.Surjective (sectionLinearization (F := PowerModel k) I id (s k) x) :=
+    htr x (hsm.mdifferentiableAt (by simp)) hx
+  have hcont : Continuous fun y ↦ ‖s k y‖ ^ 2 :=
+    ((contMDiff_norm_sq_bundle I ∞ (PowerModel k) (PowerBundle P k)).comp hsm).continuous
+  -- Choose `ε` below the thresholds of the tube retraction and of the critical points.
+  obtain ⟨ε₁, hε₁, hret⟩ := exists_pos_forall_retraction_sublevel_norm_sq hsm hsurj
+  obtain ⟨ε₂, hε₂, hcrit⟩ :=
+    exists_pos_forall_notMem_criticalPoints_log_norm_sq hsm hsurj (by simp)
+  set ε := min ε₁ ε₂
+  have hε : 0 < ε := lt_min hε₁ hε₂
+  obtain ⟨hZT, r, hr, hr'⟩ := hret ε hε (min_le_left _ _)
+  obtain ⟨hHEP, X, _, _, j, _, h, hj, hh, hcell⟩ :=
+    hk hsm ε hε fun x h0 h1 ↦ hcrit x h0 (h1.trans (min_le_right _ _))
+  -- `M` is the pushout of the tube `T = {‖s k‖² ≤ ε}` and `W = {s k ≠ 0}` along `T ∩ W`.
+  have hAT : {x : M | 0 < ‖s k x‖ ^ 2 ∧ ‖s k x‖ ^ 2 ≤ ε} ⊆ {x | ‖s k x‖ ^ 2 ≤ ε} :=
+    fun _ hx ↦ hx.2
+  have hAW : {x : M | 0 < ‖s k x‖ ^ 2 ∧ ‖s k x‖ ^ 2 ≤ ε} ⊆ (nonzeroOpens hsm : Set M) :=
+    fun x hx ↦ mem_nonzeroOpens.2 fun h0 ↦ by simp [h0] at hx
+  have hWT : (nonzeroOpens hsm : Set M) ∩ {x : M | ‖s k x‖ ^ 2 ≤ ε} ⊆
+      {x : M | 0 < ‖s k x‖ ^ 2 ∧ ‖s k x‖ ^ 2 ≤ ε} :=
+    fun x ⟨hx', hx⟩ ↦ ⟨pow_pos (norm_pos_iff.2 (mem_nonzeroOpens.1 hx')) 2, hx⟩
+  have hcover : interior (nonzeroOpens hsm : Set M) ∪
+      interior {x : M | ‖s k x‖ ^ 2 ≤ ε} = Set.univ := by
+    rw [(nonzeroOpens hsm).isOpen.interior_eq]
+    refine Set.eq_univ_of_forall fun x ↦ ?_
+    by_cases hx : s k x = 0
+    · exact Or.inr (interior_maximal (t := {y | ‖s k y‖ ^ 2 < ε})
+        (Set.ofPred_subset_ofPred.2 fun _ ↦ le_of_lt)
+        (isOpen_lt hcont continuous_const) (by simp [hx, hε]))
+    · exact Or.inl (mem_nonzeroOpens.2 hx)
+  obtain ⟨X', _, _, j', _, h', hj', hh', ⟨e⟩⟩ := exists_relCWComplex_homotopyEquiv_of_isPushout
+    (CategoryTheory.IsPushout.of_interior_union_interior_eq_univ hAW hAT hWT hcover) (hHEP hAW)
+    hZT r hr hr'.homotopic hj.isEmbedding h hh
+  refine ⟨X', _, ‹_›, j', ‹_›, h', hj', hh', fun m hm ↦ ?_⟩
+  have := hcell m hm
+  exact (e m).isEmpty
 
 /-- **Lefschetz connectivity: the inclusion of the zero set is `(n - 1)`-connected.** In the
 setting of `SymplecticGeometry.IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet`,

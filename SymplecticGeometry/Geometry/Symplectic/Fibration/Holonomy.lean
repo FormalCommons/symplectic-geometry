@@ -965,9 +965,7 @@ theorem apply_mfderiv_transportedCylinder_one_of_restrictsTo {A : MapFiber.Atlas
       mfderiv IF IM ι (φ θ) (Manifold.curveVelocity IF φ θ) := by
     rw [← hCd.curveVelocity_comp_mfderiv (g := fun r : ℝ ↦ ((s : ℝ), (1 : ℝ), r))
       ((hasDerivAt_const θ (s : ℝ)).prodMk ((hasDerivAt_const θ (1 : ℝ)).prodMk
-        (hasDerivAt_id θ))), comp_def, hCι, ← Manifold.curveVelocityWithin_univ,
-      ← Manifold.curveVelocityWithin_univ,
-      Manifold.curveVelocityWithin_map hιd uniqueDiffWithinAt_univ hφ.mdifferentiableWithinAt]
+        (hasDerivAt_id θ))), comp_def, hCι, Manifold.curveVelocity_map hιd hφ]
   -- The derivative in `s`.
   have hds : mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM C ((s : ℝ), 1, θ) (1, 0, 0) =
       mfderiv IF IM ι (φ θ) (Φ.velocity s (Φ (s, c θ))) := by
