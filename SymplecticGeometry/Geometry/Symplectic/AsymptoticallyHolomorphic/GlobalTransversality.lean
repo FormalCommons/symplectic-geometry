@@ -233,10 +233,8 @@ private theorem exists_mul_exp_neg_mul_sq_mul_pow_le (p m : ℕ) {C₂ c₂ Q : 
 `δ₀ > 0` on the size of the corrections, constants `C₁, C₂`, `c₂ > 0` and a colour constant
 `C`, there are `R ≥ 1`, antitone lower bounds `b j > 0` and sizes `0 < δ j < δ₀` with `δ j ≤ 1`
 such that `b (j + 1) ≤ b j - C₁ * δ j` for every `j`, and
-`b (j + 1) ≤ δ j / log (1 / δ j) ^ p / 4 - C₂ * δ j * exp (-c₂ * R ^ 2)` for `j < C * R ^ m`.
-Here `δ j = b j / A` and `b (j + 1) = δ j / log (1 / δ j) ^ p / 8` for `A = 2 * max C₁ 0 + 2`,
-and `R` is chosen with `Real.exists_le_mul_mul_log_of_le_add_log`. -/
-theorem exists_coloring_iteration_constants (p m : ℕ) {δ₀ C₁ C₂ c₂ : ℝ} (hδ₀ : 0 < δ₀)
+`b (j + 1) ≤ δ j / log (1 / δ j) ^ p / 4 - C₂ * δ j * exp (-c₂ * R ^ 2)` for `j < C * R ^ m`. -/
+theorem exists_coloring_iteration_constants (p m : ℕ) (C₁ C₂ : ℝ) {δ₀ c₂ : ℝ} (hδ₀ : 0 < δ₀)
     (hc₂ : 0 < c₂) (C : ℝ) :
     ∃ R ≥ (1 : ℝ), ∃ b δ : ℕ → ℝ, (∀ j, 0 < b j) ∧ Antitone b ∧
       (∀ j, 0 < δ j ∧ δ j < δ₀ ∧ δ j ≤ 1) ∧ (∀ j, b (j + 1) ≤ b j - C₁ * δ j) ∧
@@ -295,8 +293,8 @@ each centre. Suppose that, for every colour `j < N` and every partial sum
 `e j` on the regions of all centres of `S`. If `b (j + 1) ≤ a j` and `b (j + 1) ≤ b j - e j`
 for `j < N`, then some coefficients `w` of norm at most `1` on `S` make
 `Q (Σ_{x ∈ S} f x (w x))` at least `b N` on the region of every centre of `S`. -/
-theorem exists_forall_le_sum_of_coloring {X Y V W : Type*} [AddCommGroup V]
-    [SeminormedAddCommGroup W] (f : X → W → V) (Q : V → Y → ℝ) (K : X → Set Y) {S : Finset X}
+theorem exists_forall_le_sum_of_coloring {X Y V W : Type*} [AddCommMonoid V]
+    [SeminormedAddGroup W] (f : X → W → V) (Q : V → Y → ℝ) (K : X → Set Y) {S : Finset X}
     {N : ℕ} (c : X → Fin N) {a b e : ℕ → ℝ} (hold : ∀ j < N, b (j + 1) ≤ b j - e j)
     (hnew : ∀ j < N, b (j + 1) ≤ a j)
     (hcorr : ∀ j < N, ∀ U ⊆ S, ∀ w : X → W, (∀ x ∈ U, ‖w x‖ ≤ 1) →
@@ -725,7 +723,7 @@ theorem exists_isUniformlyTransverse [CompactSpace M] [T2Space M] [I.Boundaryles
   obtain ⟨p, -, δ₀, hδ₀, C₁, C₂, c₂, hc₂, Hcorr⟩ :=
     D.exists_correction_of_separated hg hJ hα hρ₀ B C₀ m
   obtain ⟨R, hR, b, δ, hb, hbanti, hδ, hold, hnew⟩ :=
-    exists_coloring_iteration_constants p m hδ₀ hc₂ C₀
+    exists_coloring_iteration_constants p m C₁ C₂ hδ₀ hc₂ C₀
   set N₀ := ⌈C₀ * R ^ m⌉₊
   have hgood : ∀ᶠ k : ℕ in Filter.atTop, ∃ S : Finset M,
       (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
