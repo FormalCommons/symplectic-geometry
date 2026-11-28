@@ -57,6 +57,11 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
   that differential carries multiplication by `i` to `J`
   (`Projectivization.mfderiv_mkNonzero_I_smul`), as in the proof of
   `SymplecticGeometry.isComplexifiedAction_circle`.
+* `SymplecticGeometry.isComplexifiedAction_of_smul_eq_mulVec`: if `Gc` acts on `ℂⁿ⁺¹` through a
+  smooth representation `ρ` with `dρ (C.cplx Z) = i • dρ Z`, and `G` through `ρ ∘ C.toHom`, the
+  action of `Gc` on `ℂⁿ⁺¹` is a complexified action for multiplication by `i`. The generator of
+  `Z` at `w` is `dρ Z *ᵥ w` (`TauCeti.Lie.fundamentalVectorField_eq_mfderiv_mulVec`), so the
+  identity on `dρ` gives `X_{iZ} = i X_Z`.
 * `SymplecticGeometry.projectivizationMoment I φ`: for `G` acting on `ℂⁿ⁺¹` through a
   homomorphism `φ` into the matrix unitary Lie group `unitarySubgroup (GL (Fin (n + 1)) ℂ)`, the
   map `x ↦ μ x ∘ dφ`, where `μ = SymplecticGeometry.unitaryProjectivizationMoment n` is half of
@@ -136,8 +141,8 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   §5.7.
 * [V. Georgoulas, J. W. Robbin, D. A. Salamon, *The moment-weight inequality and the
-  Hilbert–Mumford criterion*][GeorgoulasRobbinSalamon2021], Lemma 8.4, Theorem 8.5 and
-  Theorem 12.4.
+  Hilbert–Mumford criterion*][GeorgoulasRobbinSalamon2021], Lemma 8.4, Theorem 8.5,
+  Theorem 12.4 and Theorem 12.5.
 * [A. Cannas da Silva, *Lectures on Symplectic Geometry*][CannasdaSilva2001Lectures], Section 27.1
   (the unitary action on complex projective space and its moment map).
 -/
@@ -475,6 +480,42 @@ theorem isComplexifiedAction_projectivization {C : LieComplexification I G IC Gc
       rw [hX, hX, h.fundamentalVectorField_cplx]
       exact (congrArg _ (ofComplexManifold_apply _ _)).trans
         ((mfderiv_mkNonzero_I_smul _ _).trans (by rw [mkNonzero_apply]))
+
+section Representation
+
+open TauCeti.Lie
+open scoped Matrix.Norms.Operator TauCeti.Lie.MatrixUnitary
+
+omit [SMulCommClass G ℂ (Fin (n + 1) → ℂ)]
+  [SMulCommClass Gc ℂ (Fin (n + 1) → ℂ)]
+  [ContMDiffSMul IC 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ Gc (Fin (n + 1) → ℂ)] in
+/-- **A matrix representation with complex derivative is a complexified action.** Let `Gc` act
+on `ℂⁿ⁺¹` through a smooth homomorphism `ρ : Gc → GL(n + 1, ℂ)` whose derivative `dρ` at `1`, the
+derivative of `g ↦ (ρ g : Matrix _ _ ℂ)`, is complex: `dρ (C.cplx Z) = i • dρ Z`. If `G` acts
+through `ρ ∘ C.toHom`, then the action of `Gc` on `ℂⁿ⁺¹` is a complexified action of that of `G`
+for multiplication by `i`. -/
+theorem isComplexifiedAction_of_smul_eq_mulVec {C : LieComplexification I G IC Gc}
+    (ρ : ContMDiffMonoidMorphism IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) ∞ Gc
+      (GL (Fin (n + 1)) ℂ))
+    (hρ : ∀ Z : GroupLieAlgebra IC Gc,
+      mfderiv IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
+          (fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) 1 (C.cplx Z) =
+        Complex.I • (show Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ from
+          mfderiv IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
+            (fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) 1 Z))
+    (hsmul : ∀ (g : Gc) (v : Fin (n + 1) → ℂ),
+      g • v = (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v)
+    (hsmulG : ∀ (u : G) (v : Fin (n + 1) → ℂ),
+      u • v = (ρ (C.toHom u) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v) :
+    IsComplexifiedAction C (ofComplexManifold (Fin (n + 1) → ℂ) (Fin (n + 1) → ℂ)) where
+  toHom_smul u v := by rw [hsmul, hsmulG]
+  fundamentalVectorField_cplx ξ w := by
+    refine .trans ?_ (ofComplexManifold_apply (E := Fin (n + 1) → ℂ) w _).symm
+    have hf := ρ.mdifferentiableAt_val (g := 1) (by simp)
+    rw [fundamentalVectorField_eq_mfderiv_mulVec hsmul hf,
+      fundamentalVectorField_eq_mfderiv_mulVec hsmul hf, hρ, smul_mulVec]
+
+end Representation
 
 section Generator
 
