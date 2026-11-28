@@ -364,8 +364,7 @@ theorem bridgeLeaf_sqrtAddLeaf_eqOn_struweSwitchLeaf (L : ℝ) (hδ : 0 < δ) :
     have hA := eight_mul_sqrt_le_sqrtAddLeaf L hδ.le (by positivity : (0 : ℝ) ≤ 7 * δ) r
     have hs : r - 3 * δ / 8 ≤ √(r ^ 2 - δ ^ 2) := le_sqrt_of_sq_le (by nlinarith)
     have hP := struweLineShape_le_two_mul_add hδ hr.le
-    have hSδ := (struweShape_four_zero_self_mem_Icc hδ).1
-    have h30 : √30 ≤ 23 / 4 := by rw [sqrt_le_left (by norm_num)]; norm_num
+    have hSδ := neg_mul_le_struweShape_four_zero_self hδ
     rw [struweSwitchLeaf_of_two_mul_le L hδ ⟨by positivity, le_rfl⟩ (by linarith)]
     exact bridgeLeaf_eq_left (by positivity) (by nlinarith)
 
