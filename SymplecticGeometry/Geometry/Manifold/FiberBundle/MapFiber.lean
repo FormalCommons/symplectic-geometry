@@ -86,9 +86,7 @@ which is smooth with onto derivative.
   coordinate change.
 * `Bundle.Trivialization.mfderiv_fiberInclusionMap_mfderiv_snd_apply`: on vertical vectors, the
   derivative of a fibre inclusion inverts that of the fibre coordinate.
-* `TauCeti.MapFiber.Atlas.IsContMDiff.surjective_mfderiv` and
-  `TauCeti.MapFiber.Atlas.IsContMDiff.isSubmersion`: the map of a smooth atlas has onto
-  derivative everywhere, and is a submersion.
+* `TauCeti.MapFiber.Atlas.IsContMDiff.isSubmersion`: the map of a smooth atlas is a submersion.
 * `TauCeti.MapFiber.Atlas.IsContMDiff.contMDiffAt_patchChart` and
   `TauCeti.MapFiber.Atlas.IsContMDiff.surjective_mfderiv_patchChart`: the patch chart of a chart of
   a smooth atlas is smooth with onto derivative.
@@ -115,9 +113,10 @@ which is smooth with onto derivative.
 
 ## Implementation notes
 
-The submersion property follows from `Bundle.Trivialization.isRegularPoint_proj` at every point,
-by Tau Ceti's `ContMDiff.isSubmersionOfComplement_of_surjective_mfderiv`; this is why it assumes
-finite dimensions and a boundaryless total space. The range of the derivative of a fibre
+The submersion property follows from Tau Ceti's
+`TauCeti.MapFiber.Atlas.IsContMDiff.isRegularPoint_proj`, regularity at every point, by Tau Ceti's
+`ContMDiff.isSubmersionOfComplement_of_surjective_mfderiv`; this is why it assumes finite
+dimensions and a boundaryless total space. The range of the derivative of a fibre
 inclusion lies in the kernel by Tau Ceti's `TauCeti.range_mfderiv_le_ker_mfderiv_of_eventually_eq`.
 The reverse inclusion uses the chain rule and assumes nothing about dimensions: near a point of the
 source, `proj` is the first coordinate of `e`, and the fibre inclusion is the inverse of `e`
@@ -703,13 +702,6 @@ theorem IsContMDiff.mdifferentiable_trivAt (hA : A.IsContMDiff n IB IF IM) (hn :
   ⟨(hA.contMDiffOn_trivAt b).mdifferentiableOn hn,
     (hA.contMDiffOn_trivAt_symm b).mdifferentiableOn hn⟩
 
-/-- The map of a `C^n` atlas, `n ≠ 0`, has onto derivative at every point. -/
-theorem IsContMDiff.surjective_mfderiv (hA : A.IsContMDiff n IB IF IM) (hn : n ≠ 0) (x : M) :
-    Surjective (mfderiv IM IB proj x) :=
-  TauCeti.isRegularPoint_iff.1 <| (A.trivAt (proj x)).isRegularPoint_proj
-    (hA.mdifferentiable_trivAt hn (proj x))
-    ((A.trivAt (proj x)).mem_source.2 (A.mem_baseSet_trivAt (proj x)))
-
 /-- **The dimension count of an atlas.** If `proj : M → B` has a `C^n` atlas with model fibre
 `F`, `n ≠ 0`, `M` is finite-dimensional and has a point, then `dim M = dim B + dim F`: the
 derivative of a chart at a point of its source identifies the tangent space of `M` with
@@ -890,7 +882,8 @@ between finite-dimensional manifolds with `M` boundaryless, then `proj` is a `C^
 theorem isSubmersion (hA : A.IsContMDiff n IB IF IM) (hn : 1 ≤ n) :
     Manifold.IsSubmersion IM IB n proj :=
   (hA.contMDiff_proj.isSubmersionOfComplement_of_surjective_mfderiv hn
-    (hA.surjective_mfderiv (ne_of_gt (zero_lt_one.trans_le hn)))).isSubmersion
+    fun x ↦ TauCeti.isRegularPoint_iff.1
+      (hA.isRegularPoint_proj (ne_of_gt (zero_lt_one.trans_le hn)) x)).isSubmersion
 
 /-- **The vertical distribution of a smooth atlas.** If `proj : M → B` has a `C^n` atlas, with
 `M` boundaryless and both models finite-dimensional, then for `m + 1 ≤ n` the vertical spaces, the
