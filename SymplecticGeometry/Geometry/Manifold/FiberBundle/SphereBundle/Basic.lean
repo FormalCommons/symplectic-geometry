@@ -17,6 +17,7 @@ import TauCeti.Geometry.Diffeomorphism.LieGroup
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic
 import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
 
 /-!
@@ -58,6 +59,7 @@ for an integer `n` the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, fo
   `H` for every subgroup `H`.
 * `OnePoint.circle_smul_coe`, `OnePoint.circle_smul_infty`, `OnePoint.circle_smul_zero`: the
   rotation by `u` multiplies a finite point by `u⁻¹`, and fixes `∞` and `0`.
+* `OnePoint.contMDiff_circleToGL`: the map `circleToGL` is real analytic.
 * `OnePoint.instContMDiffSMulCircle`: the action of the circle on the sphere is jointly `C^n` over
   `ℝ`, for every `n`.
 * `SymplecticGeometry.continuous_circleMobiusHom`: the rotations depend continuously on `u`, for
@@ -71,11 +73,12 @@ for an integer `n` the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, fo
 The chart of the product atlas is Tau Ceti's `Homeomorph.toTrivialization` of
 `Homeomorph.refl (B × F)`.
 
-The joint smoothness of the circle action is read off the jointly analytic Möbius action of
-`GL(2, ℂ)` (Tau Ceti's `OnePoint.instContMDiffSMul`), with scalars restricted to `ℝ` as in the
-library's `OnePoint.instContMDiffSMulPSLReal`, and composed with the smooth map
-`OnePoint.circleToGL`. The circle does not map to `PSL(2, ℂ)` through a homomorphism to
-`SL(2, ℂ)`, since `u⁻¹` has no continuous square root on the circle, so the general linear
+The map `OnePoint.circleToGL` is Tau Ceti's `TauCeti.diagGL` of the family `(u⁻¹, 1)` of units.
+The joint smoothness of the circle action is that of the Möbius action of `GL(2, ℂ)` over `ℝ`
+(`OnePoint.instContMDiffSMulGLReal`, which restricts scalars in Tau Ceti's jointly analytic
+`OnePoint.instContMDiffSMul`), composed with the smooth map `OnePoint.circleToGL` by Mathlib's
+`MulAction.contMDiffSMul_compHom`. The circle does not map to `PSL(2, ℂ)` through a homomorphism
+to `SL(2, ℂ)`, since `u⁻¹` has no continuous square root on the circle, so the general linear
 group is used instead. That a rotation is a Möbius transformation of `PSL(2, ℂ)` is Tau Ceti's
 `Matrix.GeneralLinearGroup.exists_psl_forall_smul_eq_smul`. Continuity of `circleMobiusHom`
 comes from Tau Ceti's `Diffeomorph.smulContinuousMonoidHom`, as for the library's
@@ -180,16 +183,16 @@ open scoped MatrixGroups
 
 /-- The diagonal matrix `diag(u⁻¹, 1)` of `GL(2, ℂ)`, as a homomorphism from the unit circle. Its
 Möbius transformation is the rotation `z ↦ u⁻¹ * z` of the Riemann sphere. -/
-noncomputable def circleToGL : Circle →* GL (Fin 2) ℂ where
-  toFun u := ⟨!![(u : ℂ)⁻¹, 0; 0, 1], !![(u : ℂ), 0; 0, 1], by simp [one_fin_two],
-    by simp [one_fin_two]⟩
-  map_one' := by ext i j; fin_cases i <;> fin_cases j <;> simp
-  map_mul' u v := by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_comm]
+noncomputable def circleToGL : Circle →* GL (Fin 2) ℂ :=
+  TauCeti.diagGL.comp <| (MonoidHom.mulSingle (fun _ : Fin 2 ↦ ℂˣ) 0).comp <|
+    Circle.toUnits.comp invMonoidHom
 
 /-- The matrix of `circleToGL u` is `diag(u⁻¹, 1)`. -/
+@[simp]
 theorem coe_circleToGL (u : Circle) :
-    (circleToGL u : Matrix (Fin 2) (Fin 2) ℂ) = !![(u : ℂ)⁻¹, 0; 0, 1] :=
-  (rfl)
+    (circleToGL u : Matrix (Fin 2) (Fin 2) ℂ) = !![(u : ℂ)⁻¹, 0; 0, 1] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [circleToGL]
 
 /-- The circle acts on the Riemann sphere by the rotations `u • z = u⁻¹ * z`, the Möbius
 transformations of the matrices `diag(u⁻¹, 1)`. -/
@@ -204,13 +207,13 @@ theorem circle_smul_def (u : Circle) (x : OnePoint ℂ) : u • x = circleToGL u
 @[simp]
 theorem circle_smul_coe (u : Circle) (z : ℂ) : u • (z : OnePoint ℂ) = ((u : ℂ)⁻¹ * z : ℂ) := by
   rw [circle_smul_def, smul_some_eq_ite]
-  simp [coe_circleToGL]
+  simp
 
 /-- The rotations fix the point at infinity. -/
 @[simp]
 theorem circle_smul_infty (u : Circle) : u • (∞ : OnePoint ℂ) = (∞ : OnePoint ℂ) := by
   rw [circle_smul_def, smul_infty_eq_ite]
-  simp [coe_circleToGL]
+  simp
 
 /-- The rotations fix `0`. -/
 theorem circle_smul_zero (u : Circle) : u • ((0 : ℂ) : OnePoint ℂ) = (0 : ℂ) := by
@@ -224,7 +227,7 @@ attribute [local instance] Matrix.linftyOpTopologicalSpace
 
 attribute [local instance] finrank_real_complex_fact' in
 /-- The map `u ↦ diag(u⁻¹, 1)` from the circle to `GL(2, ℂ)` is real analytic. -/
-private theorem contMDiff_circleToGL :
+theorem contMDiff_circleToGL :
     ContMDiff (𝓡 1) 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) ω circleToGL := by
   apply ContMDiff.of_comp_isOpenEmbedding Units.isOpenEmbedding_val
   have hc : ContMDiff (𝓡 1) 𝓘(ℝ, ℂ) ω (fun w : Circle ↦ (w : ℂ)) := contMDiff_coe_sphere
@@ -234,18 +237,13 @@ private theorem contMDiff_circleToGL :
     (Complex.conjCLE.contDiff.smul contDiff_const).add contDiff_const
   refine (hA.comp_contMDiff hc).congr fun u ↦ ?_
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_circleToGL, ← Circle.coe_inv_eq_conj]
+  fin_cases i <;> fin_cases j <;> simp [← Circle.coe_inv_eq_conj]
 
 /-- The action of the circle on the Riemann sphere, regarded as a real surface, is jointly `Cⁿ`
 for every `n`. -/
 instance instContMDiffSMulCircle (n : ℕ∞ω) :
-    ContMDiffSMul (𝓡 1) 𝓘(ℝ, ℂ) n Circle (OnePoint ℂ) where
-  contMDiff_smul := by
-    have h := (contMDiff_smul (I := 𝓘(ℂ, Matrix (Fin 2) (Fin 2) ℂ)) (I' := 𝓘(ℂ))
-      (n := ω) (G := GL (Fin 2) ℂ) (M := OnePoint ℂ)).restrictScalars ℝ
-    rw [ModelWithCorners.restrictScalars_prod, modelWithCornersSelf_restrictScalars,
-      modelWithCornersSelf_restrictScalars] at h
-    exact (h.comp (contMDiff_circleToGL.prodMap contMDiff_id)).of_le le_top
+    ContMDiffSMul (𝓡 1) 𝓘(ℝ, ℂ) n Circle (OnePoint ℂ) :=
+  MulAction.contMDiffSMul_compHom (contMDiff_circleToGL.of_le le_top)
 
 end Smooth
 
@@ -267,11 +265,12 @@ theorem diffeomorphSmul_circle_mem_mobiusSubgroup (u : Circle) :
 to the diffeomorphism `x ↦ u • x`. -/
 noncomputable def circleMobiusHom : Circle →* mobiusSubgroup :=
   (Diffeomorph.smulContinuousMonoidHom (𝓡 1) 𝓘(ℝ, ℂ) ∞ Circle (OnePoint ℂ) :
-    Circle →* TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞).codRestrict mobiusSubgroup fun u ↦ by
+    Circle →* TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞).codRestrict mobiusSubgroup
+    fun u ↦ by
+      -- `smulContinuousMonoidHom` is not exposed, so its value at `u` is identified pointwise.
       convert diffeomorphSmul_circle_mem_mobiusSubgroup u using 1
       ext x
-      rw [MonoidHom.coe_ofClass, Diffeomorph.smulContinuousMonoidHom_apply_apply,
-        Diffeomorph.smul_apply]
+      simp
 
 /-- The diffeomorphism `circleMobiusHom u` sends `x` to `u • x`. -/
 @[simp]
