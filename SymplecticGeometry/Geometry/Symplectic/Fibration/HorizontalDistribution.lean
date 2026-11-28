@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Kernel
 import SymplecticGeometry.Geometry.Manifold.Distribution.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.Submersion.VerticalProjection
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Orthogonal
-import SymplecticGeometry.LinearAlgebra.Alternating.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
