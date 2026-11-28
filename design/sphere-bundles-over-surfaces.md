@@ -377,13 +377,13 @@ Decision 7 settles.
   neighbourhood of `C` (its uncurried map), there is `γ'` with smooth
   uncurried map and `γ.HomotopyRel γ' C`.
 - The openness of diffeomorphisms among $C^1$ maps of a compact
-  manifold, in the form the proof needs. The issue first searches Tau
-  Ceti and Mathlib for it, and proves it only if both lack it.
+  manifold, `Diffeomorph.isOpen_range_toContMDiffMap`, lives in
+  `Geometry/Diffeomorphism/Topology.lean`, which `Smoothing.lean` imports.
 - Corollaries for `diffPlus`-valued maps: a subgroup that is open and
   closed in `TauCeti.Diff` is preserved by small homotopies, and
   `diffPlus` is (orientation is locally constant).
 
-About 450 lines; the issue may split the openness lemma off.
+About 350 lines.
 
 ### `Geometry/Manifold/FiberBundle/SphereBundle/Basic.lean`
 
