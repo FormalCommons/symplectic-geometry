@@ -14,6 +14,7 @@ public import TauCeti.Topology.CWComplex.Classical.RelativeCWComplex
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.ProjectiveSpace
 import SymplecticGeometry.AlgebraicTopology.Cellular.SkeletonPairCohomology
 import SymplecticGeometry.AlgebraicTopology.Cellular.SkeletonPairHom
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.DiskPair
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Nullhomotopic
 import SymplecticGeometry.AlgebraicTopology.Cohomology.SubsetSingleton
@@ -145,8 +146,7 @@ theorem nullhomotopic_cellAttachingMap_comp_of_singularCohomologyMap_eq
         rw [← reassoc_of% (cellAttachingMap_comp_skeletonFunctor_map j)]
         rw [← TopCat.ofHom_comp, ContinuousMap.inclusion_comp_inclusion]⟩
   refine (nullhomotopic_iff_singularCohomologyMap_hyperplaneClass_eq_zero hV _).2 ?_
-  rw [TopCat.singularCohomologyMap_comp, ConcreteCategory.comp_apply, hf,
-    ← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp,
+  rw [TopCat.singularCohomologyMap_comp_apply, hf, ← TopCat.singularCohomologyMap_comp_apply,
     TopCat.singularCohomologyMap_eq_zero_of_nullhomotopic ha two_ne_zero]
   simp
 
@@ -203,8 +203,7 @@ theorem exists_continuousMap_projectivization_pullback_eq
   apply hinj
   simp only
   rw [← TopCat.integralCohomologyEquiv_naturality, ← TopCat.integralCohomologyEquiv_naturality,
-    ← hf₂, ← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp, ← TopCat.ofHom_comp,
-    hFf₂]
+    ← hf₂, ← TopCat.singularCohomologyMap_comp_apply, ← TopCat.ofHom_comp, hFf₂]
 
 end Projectivization
 

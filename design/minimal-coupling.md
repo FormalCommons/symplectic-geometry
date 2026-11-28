@@ -271,6 +271,9 @@ It needs nothing of this part. It uses the relative primitive of
 invariant core (`Topology/Algebra/GroupAction/InvariantCore.lean`), the Haar
 average of forms, `TauCeti.SmoothForm.measureAverage` with its jet lemmas
 (Tau Ceti's `Geometry/Manifold/DifferentialForm/Average.lean`), the
+invariance of that average for smooth forms,
+`TauCeti.SmoothForm.mpullback_smul_measureAverage_eq_self` (the library's
+`Geometry/Manifold/DifferentialForm/Average.lean`), the
 lemma that the average of a primitive of an invariant form is again a
 primitive, `TauCeti.SmoothForm.mextDerivₗ_measureAverage_of_invariant`
 (`GroupAction/InvariantPrimitive.lean`), and
@@ -392,14 +395,14 @@ ones it waits for.
 
 1. **The real first Chern class of a circle bundle** (`RealChernClass.lean`).
    Waits for nothing.
-2. **The equivariant Moser flow** (`Moser/Equivariant.lean`). Waits for
-   nothing.
+2. **The equivariant relative Moser theorem** (`Moser/Equivariant.lean`).
+   Waits for nothing.
 3. **Coupling forms** (`Coupling/Basic.lean`). Waits for 1.
 4. **Existence of coupling forms** (`Coupling/Existence.lean`, and
    `Instances/Icc.lean` if Mathlib lacks the smoothness of `iccHomeoI`).
    Waits for 3.
-5. **Uniqueness of coupling forms** (`Coupling/Uniqueness.lean`). Waits for
-   2 and 3.
+5. **Uniqueness of coupling forms** (`Coupling/Uniqueness.lean`, with
+   `mfderiv_moserField` of `Moser/Field.lean`). Waits for 3.
 6. **The principal bundle of a free compact group action**
    (`GroupAction/PrincipalBundle.lean`, since replaced by Tau Ceti's
    `FiberBundle/Principal/Quotient.lean`). Waits for nothing.

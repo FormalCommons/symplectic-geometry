@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
@@ -154,8 +155,7 @@ theorem exists_restricts_isPositive_area [T2Space B] [SigmaCompactSpace B] [T2Sp
     ∃ τ : SmoothTwoForm IM M, ∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
       o.IsPositive (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
           (hA.contMDiffOn_trivAt_symm b) hb') τ).val ∧
-      integralTopForm o (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
-          (hA.contMDiffOn_trivAt_symm b) hb') τ).val = 1 := by
+      hA.fiberInclusionIntegral o hb' τ = 1 := by
   obtain ⟨σ₀, hσ₀, hint⟩ := exists_smoothForm_isPositive_integralTopForm_eq_one o
   obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ
     (fun i ↦ (A.trivAt i).baseSet) (fun i ↦ (A.trivAt i).open_baseSet)
@@ -172,7 +172,8 @@ theorem exists_restricts_isPositive_area [T2Space B] [SigmaCompactSpace B] [T2Sp
       exact ⟨φ, fun _ ↦ ⟨hφ, hφe⟩⟩
     · exact ⟨Diffeomorph.refl IF F ∞, fun h ↦ absurd h hi⟩
   choose φ hφ using hφ
-  rw [SmoothForm.coe_mpullback, mpullback_fiberInclusionMap_glueForm hA hρ,
+  rw [hA.fiberInclusionIntegral_def, SmoothForm.coe_mpullback,
+    mpullback_fiberInclusionMap_glueForm hA hρ,
     Finset.sum_congr rfl fun i hi ↦ by rw [← (hφ i hi).2]]
   have hsum : ∑ i ∈ ρ.finsupport b', ρ i b' = 1 := ρ.sum_finsupport (x₀ := b') (mem_univ _)
   have hpos : ∀ i ∈ ρ.finsupport b', 0 < ρ i b' := fun i hi ↦
@@ -214,8 +215,7 @@ theorem exists_trivialization_mpullback_fiberInclusionMap_eq [T2Space B]
     (hτ : ∀ b' (hb' : b' ∈ (A.trivAt b).baseSet),
       o.IsPositive (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
           (hA.contMDiffOn_trivAt_symm b) hb') τ).val ∧
-      integralTopForm o (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
-          (hA.contMDiffOn_trivAt_symm b) hb') τ).val = integralTopForm o σ₀.val) :
+      hA.fiberInclusionIntegral o hb' τ = integralTopForm o σ₀.val) :
     ∃ e : Trivialization F proj, ContMDiffOn IM (IB.prod IF) ∞ e e.source ∧
       ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target ∧
       e.baseSet = (A.trivAt b).baseSet ∧
@@ -237,7 +237,7 @@ theorem exists_trivialization_mpullback_fiberInclusionMap_eq [T2Space B]
   obtain ⟨Φ, χ, hΦ, hχ, hχo⟩ :=
     SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_integralTopForm_eq o hσ₀ _
       (fun p ↦ by rw [hσ]; exact (hτ p (hU p.property)).1) fun p ↦ by
-        rw [hσ]; exact (hτ p (hU p.property)).2
+        rw [hσ, ← hA.fiberInclusionIntegral_def]; exact (hτ p (hU p.property)).2
   simp only [hσ] at hχ
   have hΦ' (q : U × F) : Φ.toHomeomorph q = (q.1, (χ q.1).toHomeomorph q.2) := hΦ q
   refine ⟨e.transFiberwiseHomeomorph hU Φ.toHomeomorph.symm
@@ -286,8 +286,7 @@ theorem exists_symplecticAtlas_of_oriented [T2Space B] [BoundarylessManifold IB 
     (hτ : ∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
       o.IsPositive (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
           (hA.contMDiffOn_trivAt_symm b) hb') τ).val ∧
-      integralTopForm o (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
-          (hA.contMDiffOn_trivAt_symm b) hb') τ).val = integralTopForm o σ₀.val) :
+      hA.fiberInclusionIntegral o hb' τ = integralTopForm o σ₀.val) :
     ∃ A' : Atlas F proj, A'.IsContMDiff ∞ IB IF IM ∧
       A'.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ₀) ∧ A'.RestrictsTo σ₀ τ ∧
       A.CoordChangeMem A' (Diffeomorph.orientationPreservingSubgroup (n := ∞) (by simp) o) ∧

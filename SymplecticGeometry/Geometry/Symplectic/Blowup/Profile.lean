@@ -196,7 +196,7 @@ theorem contDiffOn_blowupProfile {n : ℕ∞} :
     ContDiffOn ℝ n (fun p : ℝ × ℝ × ℝ ↦ blowupProfile p.1 p.2.1 p.2.2)
       ({l | 0 < l} ×ˢ {ε | 0 < ε} ×ˢ univ) := by
   have hρ : ContDiff ℝ n fun t : ℝ ↦ smoothedMax 1 t 0 :=
-    (contDiff_smoothedMax 1).comp (contDiff_id.prodMk contDiff_const)
+    contDiff_id.smoothedMax contDiff_const 1
   rintro p ⟨hl, hε, -⟩
   simp only [mem_ofPred_eq] at hl hε
   have hw : p.1 * p.2.1 / 2 ≠ 0 := by positivity
@@ -726,7 +726,7 @@ theorem mpullback_blowdownDiffeomorph_symm_blowupForm_add_potentialForm_sub {l :
     SmoothForm.mpullback_mpullback, SmoothForm.mpullback_mpullback,
     SmoothForm.mpullback_congr _ contMDiff_subtypeVal
       blowdown_comp_subtypeVal_comp_blowdownPuncturedDiffeomorph_symm,
-    ω₀E_def, ← radialPotentialForm_id contDiffOn_id,
+    ω₀E_def, ← radialPotentialForm_id,
     radialPotentialForm_congr ((contDiffOn_add_mul_log l).add hg.contDiffOn)
       (contDiffOn_id.add
         ((contDiffOn_sq_mul_log l).add hg.contDiffOn))

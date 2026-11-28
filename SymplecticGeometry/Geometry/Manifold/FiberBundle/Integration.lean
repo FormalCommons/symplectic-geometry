@@ -8,6 +8,9 @@ module
 public import Mathlib.Topology.FiberBundle.Trivialization
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
 public import TauCeti.Geometry.Manifold.Orientation.Prod
+public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+public import TauCeti.Geometry.Manifold.FiberBundle.MapFiber
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import SymplecticGeometry.Topology.FiberBundle.Trivialization
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
@@ -22,6 +25,15 @@ through `φ` and `e`. Applied to a chart `e = A.trivAt b` of a smooth atlas `A` 
 (`TauCeti.MapFiber.Atlas.IsContMDiff`), whose inverse is smooth on its target by
 `TauCeti.MapFiber.Atlas.IsContMDiff.contMDiffOn_trivAt_symm`, it computes integrals of top forms
 over `M` supported over the range of `φ` as integrals over `U × F`.
+
+The file also names the integral of a form on `M` along one fibre inclusion
+`v ↦ (A.trivAt x)⁻¹ (b, v)` of a smooth atlas `A`, over the model fibre with a given orientation.
+
+## Main definitions
+
+* `TauCeti.MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral hA o hb α`: the integral over the
+  model fibre `F`, oriented by `o`, of the pull-back of `α` along the fibre inclusion of the chart
+  of `A` at `x` at a point `b` of its base set.
 
 ## Main results
 
@@ -123,5 +135,40 @@ theorem integralTopForm_mpullback_symm_comp_prodMap
 end Orientation
 
 end Bundle.Trivialization
+
+namespace TauCeti.MapFiber.Atlas.IsContMDiff
+
+open scoped ContDiff
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*}
+  [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B]
+  [ChartedSpace HB B]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF] {HF : Type*}
+  [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F]
+  [ChartedSpace HF F] [IsManifold IF 1 F]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] {HM : Type*} [TopologicalSpace HM]
+  {IM : ModelWithCorners ℝ EM HM} {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
+  [IsManifold IM 1 M]
+  {proj : M → B} {A : Atlas F proj} {k : ℕ}
+
+/-- The integral of a `k`-form `α` on `M` along a fibre inclusion of the smooth atlas `A`: the
+integral over the model fibre `F`, oriented by `o`, of the pull-back of `α` along the fibre
+inclusion `v ↦ (A.trivAt x)⁻¹ (b, v)` of the chart of `A` at `x`, at a point `b` of its base
+set. -/
+noncomputable def fiberInclusionIntegral (hA : A.IsContMDiff ∞ IB IF IM)
+    (o : Manifold.Orientation IF F (Fin k)) {x b : B} (hb : b ∈ (A.trivAt x).baseSet)
+    (α : SmoothForm IM M ℝ k) : ℝ :=
+  integralTopForm o (SmoothForm.mpullback ((A.trivAt x).fiberInclusionMap hb)
+    ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb) α).val
+
+theorem fiberInclusionIntegral_def (hA : A.IsContMDiff ∞ IB IF IM)
+    (o : Manifold.Orientation IF F (Fin k)) {x b : B} (hb : b ∈ (A.trivAt x).baseSet)
+    (α : SmoothForm IM M ℝ k) :
+    hA.fiberInclusionIntegral o hb α =
+      integralTopForm o (SmoothForm.mpullback ((A.trivAt x).fiberInclusionMap hb)
+        ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb) α).val :=
+  (rfl)
+
+end TauCeti.MapFiber.Atlas.IsContMDiff
 
 end

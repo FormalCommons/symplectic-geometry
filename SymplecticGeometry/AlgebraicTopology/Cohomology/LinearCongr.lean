@@ -40,6 +40,30 @@ coefficients and with cup products.
   applied in turn to a class, so that `simp` closes round trips.
 * `TopCat.singularCohomologyLinearCongr_apply`: on a class it is `eqToHom` along the equality of
   the two cohomology modules, the form in which Tau Ceti changes the linear structure.
+
+## Implementation notes
+
+*Choosing `ModuleCat.instLinear` by a local attribute.* Without further instructions, instance
+search equips `ModuleCat ℤ` with `CategoryTheory.Linear.preadditiveIntLinear`, and Tau Ceti's
+integral cohomology `TopCat.integralCohomology` and its lemmas carry that structure. Tau Ceti
+states other results for coefficients in modules over any commutative ring `k`, with
+`ModuleCat.instLinear`: among them the target of `TopCat.integralCohomologyEquiv`, cup products
+over `k`, sphere generators, `TopCat.lerayHirsch` and degree formulas. Read at `k = ℤ`, they are
+about cohomology with the second structure. A library file, or a section of one, whose statements
+are about those results therefore sets `attribute [local instance high] ModuleCat.instLinear`;
+any priority above the default `1000`, such as `1100`, has the same effect. The library sets this
+attribute file by file, or section by section, for these reasons:
+
+* a global instance would change the structure with which every statement about `ModuleCat ℤ`
+  elaborates, in every file that imports it, so that statements about integral cohomology would
+  no longer match the lemmas of Tau Ceti that name `CategoryTheory.Linear.preadditiveIntLinear`
+  (the two structures are equal, by `CategoryTheory.Linear.subsingletonInt`, but not
+  definitionally);
+* a scoped instance would still need one `open scoped` line in each such file or section, in
+  place of the attribute, and whether to open it remains a choice made where the statements are.
+
+Where both structures meet in one statement, `TopCat.singularCohomologyLinearCongr` passes
+between them. The files that set the attribute point to this note.
 -/
 
 public section

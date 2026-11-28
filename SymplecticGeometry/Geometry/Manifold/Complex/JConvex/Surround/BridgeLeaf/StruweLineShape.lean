@@ -21,7 +21,8 @@ smoothed maximum of width `δ / 4` of Struwe's shape `S = struweShape δ 4 0`, w
 `4 δ`, and the line `2 r - 8 δ`, which meet at `4 δ`.
 
 * `S δ ∈ [-√30 δ, 0]` (`SymplecticGeometry.struweShape_four_zero_self_mem_Icc`), from the bound
-  `struweShape_sub_struweShape_one_mem_Icc` on the rise of Struwe's shape near the cylinder.
+  `struweShape_sub_struweShape_one_mem_Icc` on the rise of Struwe's shape near the cylinder,
+  so that `S δ ≥ -23 δ / 4` (`SymplecticGeometry.neg_mul_le_struweShape_four_zero_self`).
 * `S - (2 r - 8 δ) ≥ δ / 4` on `[δ, 7 δ / 2]`, since that difference is concave and at least
   `δ / 4` at both ends, and `2 r - 8 δ - S ≥ δ / 4` from `9 δ / 2` on, since the slope of `S` is
   at most `3 / 2` from `4 δ` on. So the shape is `S` on `[δ, 7 δ / 2]`
@@ -68,6 +69,13 @@ theorem struweShape_four_zero_self_mem_Icc (hδ : 0 < δ) :
   rw [e]
   constructor <;> nlinarith [h.1, h.2]
 
+/-- For `δ > 0`, Struwe's shape with value `0` at `4 δ` is at least `-23 δ / 4` at `δ`, since
+`√30 ≤ 23 / 4`. -/
+theorem neg_mul_le_struweShape_four_zero_self (hδ : 0 < δ) :
+    -(23 / 4 * δ) ≤ struweShape δ 4 0 δ := by
+  have h30 : √30 ≤ 23 / 4 := by rw [sqrt_le_left (by norm_num)]; norm_num
+  nlinarith [(struweShape_four_zero_self_mem_Icc hδ).1]
+
 /-- For `δ > 0`, Struwe's shape with value `0` at `4 δ` is at least `-3 δ / 4` at `7 δ / 2`. -/
 private theorem neg_le_struweShape_four_zero (hδ : 0 < δ) :
     -(3 * δ / 4) ≤ struweShape δ 4 0 (7 * δ / 2) := by
@@ -107,9 +115,8 @@ private theorem linear_add_le_struweShape (hδ : 0 < δ) {r : ℝ} (hr : r ∈ I
         (concaveOn_const _ (convex_Ici δ)))
   have h := hc.ge_on_segment (x := δ) (y := 7 * δ / 2) self_mem_Ici
     (mem_Ici.2 (by linarith)) (by rw [segment_eq_Icc (by linarith)]; exact hr)
-  have h₁ := (struweShape_four_zero_self_mem_Icc hδ).1
+  have h₁ := neg_mul_le_struweShape_four_zero_self hδ
   have h₂ := neg_le_struweShape_four_zero hδ
-  have h30 : √30 ≤ 23 / 4 := by rw [sqrt_le_left (by norm_num)]; norm_num
   have hm : δ / 4 ≤ min (struweShape δ 4 0 δ - (2 * δ - 8 * δ))
       (struweShape δ 4 0 (7 * δ / 2) - (2 * (7 * δ / 2) - 8 * δ)) :=
     le_min (by nlinarith) (by linarith)

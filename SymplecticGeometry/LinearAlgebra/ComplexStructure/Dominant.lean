@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import SymplecticGeometry.Analysis.Normed.Operator.Perturbation
 public import TauCeti.Geometry.Symplectic.Orientation
+import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Geometry.Symplectic.AlmostComplex.Topology
 
 /-!
@@ -23,8 +24,8 @@ When `V` and `W` have the same dimension, this applies to any `F : V →L[ℝ] W
 part `A` (`TauCeti.complexLinearPartContinuousLinearMap`) has a right inverse `g` with
 `‖B‖ * ‖g‖ < 1`, `B` being its complex-antilinear part
 (`TauCeti.complexAntilinearPartContinuousLinearMap`): `A` is then invertible with inverse `g`,
-since a surjective linear map between spaces of the same finite dimension is injective, and
-`F = A + B`.
+since a one-sided inverse between spaces of the same finite dimension is a two-sided one
+(`ContinuousLinearMap.comp_eq_id_comm_of_finrank_eq`), and `F = A + B`.
 
 ## Main results
 
@@ -85,11 +86,9 @@ theorem exists_orientation_map_eq_of_comp_eq_id {J : AlmostComplexStructure V}
       Orientation.map (Fin k) e.toLinearEquiv (J.orientation hk) = J'.orientation hk' := by
   set A := complexLinearPartContinuousLinearMap (LinearMap.toContinuousLinearMap J.toLinearMap)
     (LinearMap.toContinuousLinearMap J'.toLinearMap) F with hA_def
-  have hA : Function.Injective A :=
-    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (hk.trans hk'.symm)
-      (f := (A : V →ₗ[ℝ] W))).2 fun w ↦ ⟨g w, by simpa using congr($hg w)⟩
   obtain ⟨eA, heA, heA'⟩ : ∃ eA : V ≃L[ℝ] W, (eA : V →L[ℝ] W) = A ∧ (eA.symm : W →L[ℝ] V) = g :=
-    ⟨.ofContinuousLinearMap A g hg (by ext v; exact hA (by simpa using congr($hg (A v)))),
+    ⟨.ofContinuousLinearMap A g hg
+      ((ContinuousLinearMap.comp_eq_id_comm_of_finrank_eq (hk.trans hk'.symm)).1 hg),
       ContinuousLinearEquiv.toContinuousLinearMap_ofContinuousLinearMap _ _ _ _,
       by rw [ContinuousLinearEquiv.symm_ofContinuousLinearMap,
         ContinuousLinearEquiv.toContinuousLinearMap_ofContinuousLinearMap]⟩

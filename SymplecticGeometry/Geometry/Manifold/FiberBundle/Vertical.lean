@@ -15,12 +15,12 @@ import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
-# The vertical bundle along a section
+# The vertical bundle along a map
 
 For a map `proj : M → B` whose vertical spaces, the kernels of the derivative of `proj`, form a
 smooth distribution (for a smooth atlas, by
 `TauCeti.MapFiber.Atlas.IsContMDiff.isContMDiffDistribution_ker_mfderiv`), the pull-back of that
-distribution along a section `s : B → M` is a vector bundle over `B`. This file compares such
+distribution along a map `s : B → M` is a vector bundle over `B`. This file compares such
 pull-backs in two situations.
 
 * A diffeomorphism `Φ : M → M'` over the base, `proj' ∘ Φ = proj`, maps vertical spaces onto
@@ -51,7 +51,7 @@ structures that they give, used as local instances.
 * `TauCeti.MapFiber.Atlas.coe_mfderivFiberInclusionMapEquiv_trivAt_productAtlas_apply`: on a
   chart of the product atlas, `Bundle.Trivialization.mfderivFiberInclusionMapEquiv` and
   `mfderivProdMkKerEquiv` give the same tangent vectors of `B × F`.
-* `Diffeomorph.contMDiff_mfderivKerEquiv`: along a smooth section, the derivatives of a
+* `Diffeomorph.contMDiff_mfderivKerEquiv`: along a smooth map, the derivatives of a
   diffeomorphism over the base form a smooth map between the pull-backs of the vertical bundles.
 * `SymplecticGeometry.contMDiff_mfderivProdMkKerEquiv`: along the section `x ↦ (x, g x)` of a
   product, the maps `mfderivProdMkKerEquiv` form a smooth map from the pull-back of the tangent
@@ -155,9 +155,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜
   [ChartedSpace HM' M'] [IsManifold IM' 1 M']
   (Φ : M ≃ₘ^n⟮IM, IM'⟯ M') {proj : M → B} {proj' : M' → B}
 
-/-- **Transport of the vertical bundle along a section.** Let `Φ` be a `C^n` diffeomorphism over
+/-- **Transport of the vertical bundle along a map.** Let `Φ` be a `C^n` diffeomorphism over
 the base, `proj' ∘ Φ = proj`, and let the vertical spaces of `proj` and `proj'` form `C^m`
-distributions `hD` and `hD'`, of ranks `k` and `k'`, with `m + 1 ≤ n`. Along a `C^m` section
+distributions `hD` and `hD'`, of ranks `k` and `k'`, with `m + 1 ≤ n`. Along a `C^m` map
 `s`, the derivatives of `Φ` on vertical spaces form a `C^m` map from the pull-back of the vertical
 bundle of `proj` along `s` to the pull-back of that of `proj'` along `Φ ∘ s`. -/
 theorem contMDiff_mfderivKerEquiv [IsManifold IM (m + 1) M] [IsManifold IM' (m + 1) M']

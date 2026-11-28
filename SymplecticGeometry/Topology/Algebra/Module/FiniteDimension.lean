@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
+import SymplecticGeometry.LinearAlgebra.FiniteDimensional.OneSidedInverse
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.Submodule
 
 /-!
@@ -16,10 +17,17 @@ injective continuous linear map out of any finite-dimensional Hausdorff space `F
 `dim F + dim S = dim E`: an injective linear map onto a complement of `S`
 (`Submodule.exists_linearMap_injective_range_eq`) is continuous.
 
+Continuous linear maps `f : M → N` and `g : N → M` between finite free modules of the same rank,
+such as finite-dimensional spaces of the same dimension, satisfy `f ∘ g = id` if and only if
+`g ∘ f = id`. This is `LinearMap.comp_eq_id_comm_of_finrank_eq` for the underlying linear maps,
+and extends Tau Ceti's `ContinuousLinearMap.comp_eq_one_comm`, the case `N = M`.
+
 ## Main results
 
 * `Submodule.exists_continuousLinearMap_injective_isCompl_range`: an injective continuous linear
   map `F →L[𝕜] E` whose range is a complement of `S`, when `dim F + dim S = dim E`.
+* `ContinuousLinearMap.comp_eq_id_comm_of_finrank_eq`: between finite free modules of the same
+  rank, a one-sided inverse of a continuous linear map is a two-sided inverse.
 -/
 
 public section
@@ -49,5 +57,21 @@ theorem exists_continuousLinearMap_injective_isCompl_range (S : Submodule 𝕜 E
     rwa [LinearMap.coe_toContinuousLinearMap, hr]⟩
 
 end Submodule
+
+namespace ContinuousLinearMap
+
+variable {R M N : Type*} [Semiring R] [StrongRankCondition R] [IsStablyFiniteRing R]
+  [AddCommMonoid M] [Module R M] [TopologicalSpace M] [Module.Free R M] [Module.Finite R M]
+  [AddCommMonoid N] [Module R N] [TopologicalSpace N] [Module.Free R N] [Module.Finite R N]
+
+/-- Between finite free modules `M`, `N` of the same rank over a stably finite semiring, such as
+finite-dimensional spaces of the same dimension, continuous linear maps `f : M → N` and
+`g : N → M` satisfy `f ∘ g = id` if and only if `g ∘ f = id`. -/
+theorem comp_eq_id_comm_of_finrank_eq (h : finrank R M = finrank R N) {f : M →L[R] N}
+    {g : N →L[R] M} : f ∘L g = .id R N ↔ g ∘L f = .id R M := by
+  simp only [← coe_inj, coe_id]
+  exact LinearMap.comp_eq_id_comm_of_finrank_eq h
+
+end ContinuousLinearMap
 
 end

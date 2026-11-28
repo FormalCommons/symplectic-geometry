@@ -17,7 +17,7 @@ import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 
 For a Weinstein structure `(σ, X, f)` and a nondegenerate critical point `p` of `f`, the stable
 subspace of the linearization of `X` at `p` has dimension the Morse index of `f` at `p`
-(`TauCeti.IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex`, in
+(`IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex`, in
 `Geometry/Manifold/Morse/Linearization.lean`). At a zero of a Liouville field the form vanishes
 on that subspace (`TauCeti.IsLiouvilleVectorField.apply_eq_zero_of_mem_stableSubspace`, in
 `Geometry/Symplectic/Liouville/VectorField.lean`). As `σ` is symplectic, this isotropic subspace

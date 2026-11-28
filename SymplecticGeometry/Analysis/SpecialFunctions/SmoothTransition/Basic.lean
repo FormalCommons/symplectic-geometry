@@ -21,7 +21,9 @@ public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 This file collects smooth functions of one real variable built from `Real.smoothTransition`,
 `expNegInvGlue` and smooth bumps, with the properties that later constructions use. For
 `b ≤ a`, the transition `a - (a - b) * smoothTransition x` from `a` to `b` stays in `[b, a]`
-(`Real.smoothTransition.sub_mul_mem_Icc`). The facts about the derivative of
+(`Real.smoothTransition.sub_mul_mem_Icc`), and for `a ≤ b` the transition
+`a + (b - a) * smoothTransition x` from `a` to `b` stays in `[a, b]`
+(`Real.smoothTransition.add_mul_mem_Icc`). The facts about the derivative of
 `Real.smoothTransition` itself are in
 `SymplecticGeometry/Analysis/SpecialFunctions/SmoothTransition/Deriv.lean`.
 
@@ -175,6 +177,14 @@ open scoped ContDiff
 to `b` lies in `[b, a]`. -/
 theorem smoothTransition.sub_mul_mem_Icc {a b : ℝ} (h : b ≤ a) (x : ℝ) :
     a - (a - b) * smoothTransition x ∈ Icc b a := by
+  have h₀ := mul_nonneg (sub_nonneg.2 h) (smoothTransition.nonneg x)
+  have h₁ := mul_le_of_le_one_right (sub_nonneg.2 h) (smoothTransition.le_one x)
+  constructor <;> linarith
+
+/-- For `a ≤ b`, the value `a + (b - a) * smoothTransition x` of the smooth transition from `a`
+to `b` lies in `[a, b]`. -/
+theorem smoothTransition.add_mul_mem_Icc {a b : ℝ} (h : a ≤ b) (x : ℝ) :
+    a + (b - a) * smoothTransition x ∈ Icc a b := by
   have h₀ := mul_nonneg (sub_nonneg.2 h) (smoothTransition.nonneg x)
   have h₁ := mul_le_of_le_one_right (sub_nonneg.2 h) (smoothTransition.le_one x)
   constructor <;> linarith

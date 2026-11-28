@@ -8,6 +8,9 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex.Degree
+public import TauCeti.Topology.VectorBundle.Complex.Structure
+public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.ComplexStructure
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.Derivative
@@ -39,6 +42,18 @@ In the namespace `TauCeti.VectorBundleOrientation`:
   zero is the orientation sign of the linearization;
 * `evalFundamentalClass_eulerClass_eq_sum_sign_of_boundaryless`: the Euler number is the signed
   count of transverse zeros.
+
+In the namespace `TauCeti.Bundle.ContinuousComplexStructure`:
+
+* `sectionIndex_toHomologicalOrientation_fiberEquiv_symm_eq_ite`: for a continuous complex
+  structure `J` on `V`, the local index at a transverse zero of a section `s` of `V`, read as
+  the section `x ↦ (J.fiberEquiv x).symm (s x)` of `J.Fiber` and for any orientation of
+  `J.Fiber`, is the orientation sign of the linearization of `s` followed by
+  `(J.fiberEquiv z).symm`. The trivializations of `J.Fiber` vary only continuously, but since
+  `s` vanishes at `z`, differentiability of `s` at `z` suffices
+  (`TauCeti.Bundle.ContinuousComplexStructure.mdifferentiableAt_trivializationAt_fiberEquiv_symm`
+  and `TauCeti.Bundle.ContinuousComplexStructure.sectionLinearization_fiberEquiv_symm`, in the
+  library's `Section/ComplexStructure.lean`).
 
 ## Implementation notes
 
@@ -201,5 +216,63 @@ theorem evalFundamentalClass_eulerClass_eq_sum_sign_of_boundaryless [CompactSpac
     (hreg z hz0)
 
 end VectorBundleOrientation
+
+namespace Bundle.ContinuousComplexStructure
+
+open scoped VectorBundle.ComplexToReal
+
+variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {I : ModelWithCorners ℝ E E} [I.Boundaryless]
+  [TopologicalSpace M] [ChartedSpace E M] [T2Space M] [IsManifold I 1 M] {n : ℕ}
+  (hE : finrank ℝ E = n + 1)
+  {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] {V : M → Type}
+  [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V]
+  (J : ContinuousComplexStructure F V)
+  {G : Type} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+  [Fact (finrank ℝ F = 2 * finrank ℂ G)]
+  (o : VectorBundleOrientation G J.Fiber (Fin (n + 1))) (hG : finrank ℝ G = n + 1)
+  (oM : Manifold.Orientation I M (Fin (n + 1)))
+
+open Classical in
+/-- **The local index at a transverse zero, for a bundle with a complex structure.** Let `M` have
+a boundaryless model `I` and an orientation `oM`, let `J` be a continuous complex structure on a
+real vector bundle `V` over `M`, and let `o` orient `J.Fiber`, of real rank `n + 1`. Let `z` be a
+zero of a section `s` of `V` whose fibre coordinate in the trivialization at `z` is
+differentiable at `z`, with surjective linearization `T_z M → V_z`. Then the local index at `z`
+of the section `x ↦ (J.fiberEquiv x).symm (s x)` of `J.Fiber`, for the homological orientation
+of `oM`, is `1` if the linearization of `s` followed by `(J.fiberEquiv z).symm` carries the
+orientation of `T_z M` to that of `J.Fiber z`, and `-1` otherwise. -/
+theorem sectionIndex_toHomologicalOrientation_fiberEquiv_symm_eq_ite {s : ∀ x, V x}
+    (hs : Continuous fun x ↦ TotalSpace.mk' G x ((J.fiberEquiv x).symm (s x))) {z : M}
+    (hz : s z = 0)
+    (hsd : MDifferentiableAt I 𝓘(ℝ, F) (fun x ↦ (trivializationAt F V z ⟨x, s x⟩).2) z)
+    (hreg : Function.Surjective (sectionLinearization (F := F) I id s z)) :
+    o.sectionIndex hG (oM.toHomologicalOrientation hE) hs z =
+      if ∃ D : TangentSpace I z ≃L[ℝ] J.Fiber z,
+          (D : TangentSpace I z →L[ℝ] J.Fiber z) =
+            ((J.fiberEquiv z).symm : V z →L[ℝ] J.Fiber z).comp
+              (sectionLinearization (F := F) I id s z) ∧
+          (oM.orientationAt z).map _ D.toLinearEquiv = o z
+        then 1 else -1 := by
+  -- Seen as a section of `J.Fiber`, `s` is differentiable at `z`, with linearization that of `s`
+  -- followed by `(J.fiberEquiv z).symm`.
+  have hlin : sectionLinearization (F := G) I id (fun x ↦ (J.fiberEquiv x).symm (s x)) z =
+      ((J.fiberEquiv z).symm : V z →L[ℝ] J.Fiber z).comp
+        (sectionLinearization (F := F) I id s z) :=
+    J.sectionLinearization_fiberEquiv_symm G (b := id) continuousAt_id hsd hz
+  have hsd' : MDifferentiableAt I (I.prod 𝓘(ℝ, G))
+      (fun x ↦ TotalSpace.mk' G x ((J.fiberEquiv x).symm (s x))) z :=
+    (mdifferentiableAt_totalSpace _ _).2 ⟨mdifferentiableAt_id,
+      J.mdifferentiableAt_trivializationAt_fiberEquiv_symm G (b := id) continuousAt_id hsd hz⟩
+  have hreg' : Function.Surjective (sectionLinearization (F := G) I id
+      (fun x ↦ (J.fiberEquiv x).symm (s x)) z) := by
+    rw [hlin]
+    exact (J.fiberEquiv z).symm.surjective.comp hreg
+  rw [VectorBundleOrientation.sectionIndex_toHomologicalOrientation_eq_ite_of_boundaryless hE o
+    hG oM hs (by rw [hz, map_zero]) hsd' hreg', hlin]
+
+end Bundle.ContinuousComplexStructure
 
 end TauCeti

@@ -13,6 +13,7 @@ public import SymplecticGeometry.Topology.VectorBundle.FiniteTrivializingCover
 public import TauCeti.Geometry.Manifold.Projectivization.LineBundle
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.ProjectiveSpace
 import SymplecticGeometry.AlgebraicTopology.Cohomology.LerayHirsch.ProjectiveSpace
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Analysis.Normed.Module.TensorProduct.ProjectiveSeminorm
 import SymplecticGeometry.Topology.VectorBundle.TensorProduct.Pullback
 import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.ClassifyingMap
@@ -208,8 +209,8 @@ theorem complexEulerClass_tensorProduct_tautological [FiniteDimensional ℂ W] :
       -- send `x` to `y₀` by definition.
       TopCat.ext fun _ ↦ rfl
     rw [map_sub, map_add, ← complexEulerClass_tensorProduct_tautological_left,
-      ← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp, h₁,
-      ← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp, h₂,
+      ← TopCat.singularCohomologyMap_comp_apply, h₁,
+      ← TopCat.singularCohomologyMap_comp_apply, h₂,
       TopCat.singularCohomologyMap_const_eq_zero _ two_ne_zero, TopCat.singularCohomologyMap_id]
     simp
   · have h₁ : TopCat.ofHom (.prodMk (.const _ x₀) (.id _)) ≫ TopCat.ofHom ContinuousMap.fst =
@@ -220,8 +221,8 @@ theorem complexEulerClass_tensorProduct_tautological [FiniteDimensional ℂ W] :
         𝟙 (TopCat.of (ℙ ℂ W)) :=
       TopCat.ext fun _ ↦ by simp
     rw [map_sub, map_add, ← complexEulerClass_tensorProduct_tautological_right,
-      ← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp, h₁,
-      ← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp, h₂,
+      ← TopCat.singularCohomologyMap_comp_apply, h₁,
+      ← TopCat.singularCohomologyMap_comp_apply, h₂,
       TopCat.singularCohomologyMap_const_eq_zero _ two_ne_zero, TopCat.singularCohomologyMap_id]
     simp
 
@@ -316,8 +317,8 @@ theorem complexEulerClass_tensorProduct (hG : finrank ℂ G = 1)
     complexEulerClass_tensorProduct_tautological, map_add,
     complexEulerClass_eq_singularCohomologyMap_of_fiberwise _ hG hφ,
     complexEulerClass_eq_singularCohomologyMap_of_fiberwise _ hG' hφ',
-    ← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp,
-    ← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp]
+    ← TopCat.singularCohomologyMap_comp_apply,
+    ← TopCat.singularCohomologyMap_comp_apply]
   rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
     show ContinuousMap.fst.comp γ = g from ContinuousMap.ext fun _ ↦ by simp [γ],
     show ContinuousMap.snd.comp γ = g' from ContinuousMap.ext fun _ ↦ by simp [γ]]

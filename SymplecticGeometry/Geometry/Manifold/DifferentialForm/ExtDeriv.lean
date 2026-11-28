@@ -12,6 +12,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens.ModelSpace
 import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 import TauCeti.Geometry.Manifold.DifferentialForm.Squared
+import TauCeti.Geometry.Manifold.DifferentialForm.Support
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 
 /-!
@@ -64,6 +65,13 @@ every point of `s` when `φ` is a `C²` section on `s` (`TauCeti.mextDeriv_mextD
 These are Tau Ceti's `TauCeti.contMDiffOn_mextDerivWithin` and
 `TauCeti.mextDerivWithin_mextDerivWithin`, read through `TauCeti.mextDerivWithin_of_isOpen`.
 
+A form `b` with `db = θ` on an open set `W₂` can be made zero on an open set `O'` where `θ`
+vanishes, if on `W₂ ∩ O'` it is the derivative of a form `c` smooth on `W₂`: the form that is
+`b - dc` on `W₂` and `0` on `O'` is smooth on `W₂ ∪ O'` with derivative `θ` there
+(`TauCeti.RoughForm.exists_eq_sub_mextDeriv_and_eq_zero`). It is the indicator of `O'ᶜ` applied
+to `b - dc`, and `d(b - dc) = θ` on `W₂` by `TauCeti.mextDeriv_sub` and
+`TauCeti.mextDeriv_mextDeriv_of_isOpen`.
+
 On an open subset `U` of a normed space `E`, with the model `𝓘(ℝ, E)`, the exterior derivative of
 a form `ω` differentiable at `b`, at `b` on `v₀, …, vₖ ∈ E`, is the alternating sum of the
 derivatives at `b`, in the directions `vᵢ`, of the functions `b' ↦ ω b' (v without vᵢ)` on `U`
@@ -92,6 +100,8 @@ hypothesis holds at every point of `U` when `ω` is of class `Cⁿ` with `n ≠ 
 * `TauCeti.contMDiffOn_mextDeriv_of_isOpen`: on an open set, `dφ` of a `C^(n+1)` section is a
   `C^n` section.
 * `TauCeti.mextDeriv_mextDeriv_of_isOpen`: on an open set, `d(dφ) = 0` for a `C²` section.
+* `TauCeti.RoughForm.exists_eq_sub_mextDeriv_and_eq_zero`: correcting a form by an exact form on
+  an open set and gluing it with zero on another.
 * `TauCeti.IsSmoothForm.mdifferentiableAt_opens`: a `Cⁿ` form, `n ≠ 0`, on an open subset of a
   normed space is differentiable at every point.
 * `TauCeti.mextDeriv_opens_apply`: the formula for `dω` on an open subset of a normed space.
@@ -233,6 +243,63 @@ theorem mextDeriv_mextDeriv_of_isOpen [IsManifold I 2 M] {k : ℕ} {φ : RoughFo
     (fun y hy ↦ mextDerivWithin_of_isOpen hs hy) (mextDerivWithin_of_isOpen hs hx)]
   exact mextDerivWithin_mextDerivWithin φ hφ hs.uniqueMDiffOn
     (hs.interior_eq.symm ▸ subset_closure) hx
+
+open Bundle Filter Set in
+open scoped ContDiff in
+/-- **Correcting a form by an exact form and gluing it with zero.** Let `W₂` and `O'` be open
+sets of `M`, `b` a `(k + 1)`-form smooth on `W₂` with `db = θ` there, and `c` a `k`-form smooth on
+`W₂` with `dc = b` at the points of `W₂ ∩ O'`, where `θ` vanishes on `O'`. Then there is a form
+`B` that is `b - dc` at the points of `W₂` and zero at those of `O'`; it is smooth at the points
+of `W₂ ∪ O'`, with `dB = θ` there. -/
+theorem RoughForm.exists_eq_sub_mextDeriv_and_eq_zero [IsManifold I ∞ M] {k : ℕ}
+    {b : RoughForm I M F (k + 1)} {c : RoughForm I M F k} {θ : RoughForm I M F (k + 2)}
+    {W₂ O' : Set M} (hW₂ : IsOpen W₂) (hO' : IsOpen O')
+    (hb : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin (k + 1)]→L[ℝ] F)) ∞
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin (k + 1)]→L[ℝ] F) y (b y)) W₂)
+    (hc : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) ∞
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) y (c y)) W₂)
+    (hcb : ∀ x ∈ W₂ ∩ O', mextDeriv c x = b x) (hdb : ∀ x ∈ W₂, mextDeriv b x = θ x)
+    (hθ : ∀ x ∈ O', θ x = 0) :
+    ∃ B : RoughForm I M F (k + 1), (∀ x ∈ W₂, B x = b x - mextDeriv c x) ∧ (∀ x ∈ O', B x = 0) ∧
+      ∀ x ∈ W₂ ∪ O', ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin (k + 1)]→L[ℝ] F)) ∞
+        (fun y ↦ TotalSpace.mk' (E [⋀^Fin (k + 1)]→L[ℝ] F) y (B y)) x ∧ mextDeriv B x = θ x := by
+  obtain ⟨B, hBdef⟩ : ∃ B : RoughForm I M F (k + 1), B = (b - mextDeriv c).indicator O'ᶜ :=
+    ⟨_, rfl⟩
+  have hB (z : M) (hz : z ∈ W₂) : B z = b z - mextDeriv c z := by
+    by_cases hzO : z ∈ O'
+    · rw [hBdef, RoughForm.indicator_apply_of_notMem _ (show z ∉ O'ᶜ from not_not.2 hzO),
+        hcb z ⟨hz, hzO⟩, sub_self]
+    · rw [hBdef, RoughForm.indicator_apply_of_mem _ (show z ∈ O'ᶜ from hzO), Pi.sub_apply]
+  have hBO' (z : M) (hz : z ∈ O') : B z = 0 := by
+    rw [hBdef, RoughForm.indicator_apply_of_notMem _ (show z ∉ O'ᶜ from not_not.2 hz)]
+  have hBW₂ (x : M) (hx : x ∈ W₂) : ∀ᶠ z in 𝓝 x, B z = (b - mextDeriv c) z := by
+    filter_upwards [hW₂.mem_nhds hx] with z hz
+    exact (hB z hz).trans (Pi.sub_apply _ _ _).symm
+  have hBO'ev (x : M) (hx : x ∈ O') : ∀ᶠ z in 𝓝 x, B z = 0 := by
+    filter_upwards [hO'.mem_nhds hx] with z hz
+    exact hBO' z hz
+  have hdc : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin (k + 1)]→L[ℝ] F)) ∞
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin (k + 1)]→L[ℝ] F) y (mextDeriv c y)) W₂ :=
+    contMDiffOn_mextDeriv_of_isOpen hW₂ (n := ∞) (hc.of_le (by simp))
+  refine ⟨B, hB, hBO', fun x hx ↦ ?_⟩
+  rcases hx with hx | hx
+  · have hbx := hb.contMDiffAt (hW₂.mem_nhds hx)
+    have hs := hbx.sub_section (hdc.contMDiffAt (hW₂.mem_nhds hx))
+    have hd₁ := b.differentiableWithinAt_inChartAt (s := univ)
+      (hbx.mdifferentiableAt (by simp)).mdifferentiableWithinAt
+    have hd₂ := (mextDeriv c).differentiableWithinAt_inChartAt (s := univ)
+      ((hdc.contMDiffAt (hW₂.mem_nhds hx)).mdifferentiableAt (by simp)).mdifferentiableWithinAt
+    rw [preimage_univ, univ_inter] at hd₁ hd₂
+    refine ⟨hs.congr_of_eventuallyEq ?_, ?_⟩
+    · filter_upwards [hBW₂ x hx] with z hz
+      rw [hz]
+    · rw [mextDeriv_congr_of_eventuallyEq (hBW₂ x hx), mextDeriv_sub hd₁ hd₂,
+        mextDeriv_mextDeriv_of_isOpen hW₂ (hc.of_le (by simp)) hx, sub_zero, hdb x hx]
+  · refine ⟨((IsSmoothForm.zero (I := I) (M := M) (F := F) (k := k + 1) ∞).contMDiff x)
+        |>.congr_of_eventuallyEq ?_, ?_⟩
+    · filter_upwards [hBO'ev x hx] with z hz
+      rw [hz, Pi.zero_apply]
+    · rw [mextDeriv_apply_eq_zero_of_eventuallyEq_zero (hBO'ev x hx), hθ x hx]
 
 end Manifold
 

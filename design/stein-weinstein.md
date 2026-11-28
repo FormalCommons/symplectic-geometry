@@ -192,8 +192,8 @@ fit Tau Ceti's without a change of sign.
 
 ### `Geometry/Manifold/Morse/GradientLike.lean`
 
-In `TauCeti`, since it is about Tau Ceti's and Mathlib's notions only,
-for a boundaryless `M` over `𝓘(ℝ, E)` with `E` finite-dimensional:
+In `SymplecticGeometry`, for a boundaryless `M` over `𝓘(ℝ, E)` with `E`
+finite-dimensional:
 
 - `IsGradientLike (f : M → ℝ) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) : Prop`,
   the existence of a metric `g` and a continuous `δ > 0` with
@@ -2723,7 +2723,7 @@ are set on compact manifolds. Three pieces are missing:
   `VectorBundle/Section/Linearization.lean`) and `H` the bilinear form of
   the Hessian (`hessianQuadraticForm`, by `associated_hessianQuadraticForm`)
   of `f` read in `extChartAt 𝓘(ℝ, E) p`:
-  `IsGradientLike.exists_pos_mul_norm_sq_le_hessian` (in `TauCeti`, a
+  `IsGradientLike.exists_pos_mul_norm_sq_le_hessian` (in `SymplecticGeometry`, a
   `c > 0` with $c\|v\|^2\le H(v,Av)$),
   `IsGradientLike.exists_projection_exponential_bounds` (the dichotomy) and
   `IsGradientLike.finrank_range_eq_manifoldMorseIndex` (for the projection

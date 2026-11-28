@@ -60,7 +60,9 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   `SymplecticGeometry.smoothedAbs_le_abs_add`: comparison with `|t|`.
 * `SymplecticGeometry.smoothedMax`: the smoothed maximum, with `contDiff_smoothedMax`,
   `hasDerivAt_smoothedMax_left`, `hasDerivAt_smoothedMax_right`, monotonicity in each argument
-  (`monotone_smoothedMax_left`, `monotone_smoothedMax_right`, `smoothedMax_le_smoothedMax`), the
+  (`monotone_smoothedMax_left`, `monotone_smoothedMax_right`, `smoothedMax_le_smoothedMax`), its
+  smoothness and monotonicity along smooth or monotone arguments (`ContDiff.smoothedMax`,
+  `Monotone.smoothedMax`), the
   first and second derivatives `hasDerivAt_smoothedMax`, `deriv_smoothedMax` and
   `iteratedDeriv_two_smoothedMax` of the smoothed maximum of two functions (the second one
   nonnegative where theirs are, `iteratedDeriv_two_smoothedMax_nonneg`, and at least the smaller
@@ -547,6 +549,17 @@ theorem monotone_smoothedMax_right (δ a : ℝ) : Monotone fun b ↦ smoothedMax
 theorem smoothedMax_le_smoothedMax {a a' b b' : ℝ} (ha : a ≤ a') (hb : b ≤ b') :
     smoothedMax δ a b ≤ smoothedMax δ a' b' :=
   (monotone_smoothedMax_left δ b ha).trans (monotone_smoothedMax_right δ a' hb)
+
+/-- The smoothed maximum of two `Cⁿ` functions is `Cⁿ`. -/
+theorem _root_.ContDiff.smoothedMax {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {n : ℕ∞} {f g : E → ℝ} (hf : ContDiff ℝ n f) (hg : ContDiff ℝ n g) (δ : ℝ) :
+    ContDiff ℝ n fun x ↦ smoothedMax δ (f x) (g x) :=
+  (contDiff_smoothedMax δ).comp (hf.prodMk hg)
+
+/-- The smoothed maximum of two monotone functions is monotone. -/
+theorem _root_.Monotone.smoothedMax {α : Type*} [Preorder α] {f g : α → ℝ} (hf : Monotone f)
+    (hg : Monotone g) (δ : ℝ) : Monotone fun x ↦ smoothedMax δ (f x) (g x) := fun _ _ hxy ↦
+  smoothedMax_le_smoothedMax (hf hxy) (hg hxy)
 
 /-- The derivative of the smoothed maximum of two functions differentiable at `x`. -/
 theorem deriv_smoothedMax {f g : ℝ → ℝ} {x : ℝ} (hf : DifferentiableAt ℝ f x)

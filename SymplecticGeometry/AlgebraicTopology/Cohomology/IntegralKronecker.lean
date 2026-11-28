@@ -74,11 +74,10 @@ theorem integralKronecker_def (X : TopCat.{0}) (n : ℕ) :
 
 section UnitCoefficients
 
-/- The two statements of this section are about the target of `TopCat.integralCohomologyEquiv`
-and Tau Ceti's Kronecker map on it, which use the structure `ModuleCat.instLinear`; instance
-search would otherwise find `CategoryTheory.Linear.preadditiveIntLinear`. The statements after
-the section are about integral cohomology itself, which carries the latter, so they are stated
-with the default instances. -/
+-- The two statements of this section are about the target of `TopCat.integralCohomologyEquiv` and
+-- its Kronecker map, with the structure `ModuleCat.instLinear`; the statements after the section
+-- are about integral cohomology itself, with the default instances. See the implementation notes of
+-- `SymplecticGeometry/AlgebraicTopology/Cohomology/LinearCongr.lean`.
 attribute [local instance high] ModuleCat.instLinear
 
 /-- The pairing `TopCat.integralKronecker` is the Kronecker map `TopCat.singularKronecker` of the

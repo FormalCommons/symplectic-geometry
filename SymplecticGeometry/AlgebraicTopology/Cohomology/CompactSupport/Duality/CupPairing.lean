@@ -53,8 +53,9 @@ public section
 open CategoryTheory MonoidalCategory AlgebraicTopology Module
 open scoped Manifold ContDiff
 
--- Integral singular cohomology is stated with the linear structure of `ModuleCat ℤ` as a category
--- of modules over a commutative ring, as in Tau Ceti's duality for the cup pairing.
+-- Cohomology with coefficients `ℤ` below has the structure `ModuleCat.instLinear`, as Tau Ceti's
+-- duality for the cup pairing has. See the implementation notes of
+-- `SymplecticGeometry/AlgebraicTopology/Cohomology/LinearCongr.lean`.
 attribute [local instance 1100] ModuleCat.instLinear
 
 namespace TauCeti.HomologicalOrientation

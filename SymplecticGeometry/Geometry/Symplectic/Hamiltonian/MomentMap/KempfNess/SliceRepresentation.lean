@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Analysis.Normed.Operator.InvariantSubmodule
 public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
+public import TauCeti.Geometry.Symplectic.Complex.InnerProductSpace
 import TauCeti.Geometry.Manifold.GroupAction.TangentRepresentation
 import TauCeti.RepresentationTheory.Continuous.Subrepresentation
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
@@ -71,8 +72,13 @@ there is `J x` composed with that of `X_η`
   (`SymplecticGeometry.IsComplexifiedAction.isotropyLinearization_of_coe_eq_cplx_lieMap`).
 * `SymplecticGeometry.IsComplexifiedAction.sliceRepresentation`: the representation of `Gc₀` on
   `S`, with its value `SymplecticGeometry.IsComplexifiedAction.coe_sliceRepresentation_apply`.
+* `SymplecticGeometry.complexOrbitNormalAlmostComplex`: the restriction of `J x` to `S`, which
+  preserves norms, and `SymplecticGeometry.complexOrbitNormalInnerProductSpace`, the complex
+  inner product space structure it gives `S`.
 * `SymplecticGeometry.IsComplexifiedAction.sliceRepresentation_apply_almostComplex`: it commutes
-  with `J x`.
+  with `J x`, and
+  `IsComplexifiedAction.sliceRepresentation_apply_complexOrbitNormalAlmostComplex` with its
+  restriction to `S`.
 * `SymplecticGeometry.IsComplexifiedAction.contMDiff_sliceRepresentation_apply`: it is smooth on
   `Gc₀`.
 
@@ -279,6 +285,47 @@ theorem IsComplexifiedAction.isotropyLinearization_of_coe_eq_lieMap_add_cplx_lie
   rw [hsplit, map_add, h.isotropyLinearization_of_coe_eq_lieMap rfl,
     h.isotropyLinearization_of_coe_eq_cplx_lieMap rfl]
 
+section ComplexOrbitNormal
+
+omit [I'.Boundaryless] [T2Space M]
+
+/-- **The complex structure of the complex orbit normal space.** For a metric with
+`g(u, w) = σ(u, J w)`, the restriction of `J x` to the complex orbit normal space at `x`, which it
+preserves (`SymplecticGeometry.apply_mem_complexOrbitNormal`). -/
+noncomputable def complexOrbitNormalAlmostComplex
+    (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) (x : M) :
+    AlmostComplexStructure (complexOrbitNormal I G J x) :=
+  (J.almostComplexStructureAt x).restrict _ fun _ hv ↦ by
+    simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+      ContinuousLinearMap.coe_coe] using apply_mem_complexOrbitNormal hg hv
+
+variable {hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)} {x : M}
+
+/-- On the complex orbit normal space, `complexOrbitNormalAlmostComplex` acts as `J x`. -/
+@[simp]
+theorem coe_complexOrbitNormalAlmostComplex_apply (v : complexOrbitNormal I G J x) :
+    (complexOrbitNormalAlmostComplex hg x v : TangentSpace I' x) = J x v := by
+  rw [complexOrbitNormalAlmostComplex, AlmostComplexStructure.coe_restrict_apply,
+    SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
+
+/-- `J x` preserves norms on the complex orbit normal space. -/
+@[simp]
+theorem norm_complexOrbitNormalAlmostComplex_apply (v : complexOrbitNormal I G J x) :
+    ‖complexOrbitNormalAlmostComplex hg x v‖ = ‖v‖ := by
+  rw [← Submodule.norm_coe v, ← Submodule.norm_coe, coe_complexOrbitNormalAlmostComplex_apply,
+    norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner,
+    SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg]
+
+variable (I G hg x) in
+/-- The complex inner product space structure of the complex orbit normal space given by `J x`
+(`TauCeti.AlmostComplexStructure.complexInnerProductSpace`). -/
+noncomputable abbrev complexOrbitNormalInnerProductSpace :
+    InnerProductSpace ℂ (complexOrbitNormal I G J x) :=
+  (complexOrbitNormalAlmostComplex hg x).complexInnerProductSpace
+    norm_complexOrbitNormalAlmostComplex_apply
+
+end ComplexOrbitNormal
+
 variable [IsTopologicalGroup Gc]
 
 /-- **The representation of the identity component of the stabilizer on the complex orbit normal
@@ -339,6 +386,20 @@ theorem IsComplexifiedAction.sliceRepresentation_apply_almostComplex
   rw [h.coe_sliceRepresentation_apply, h.coe_sliceRepresentation_apply]
   exact DFunLike.congr_fun (h.commute_mfderiv_smul_toEndomorphism hμ hg hJi hJG hx hK
     ((stabilizer Gc x).ambientConnectedComponentOfOne_le g.property)).eq (v : TangentSpace I' x)
+
+/-- **The representation on the complex orbit normal space commutes with its complex
+structure.** This is `IsComplexifiedAction.sliceRepresentation_apply_almostComplex`, for the
+restriction `complexOrbitNormalAlmostComplex` of `J x`. -/
+theorem IsComplexifiedAction.sliceRepresentation_apply_complexOrbitNormalAlmostComplex
+    (g : (stabilizer Gc x).ambientConnectedComponentOfOne) (v : complexOrbitNormal I G J x) :
+    h.sliceRepresentation hμ hg hJi hJG hx hK hσG g (complexOrbitNormalAlmostComplex hg x v) =
+      complexOrbitNormalAlmostComplex hg x (h.sliceRepresentation hμ hg hJi hJG hx hK hσG g v) := by
+  have hv : complexOrbitNormalAlmostComplex hg x v =
+      ⟨J x v, apply_mem_complexOrbitNormal hg v.property⟩ :=
+    Subtype.ext (coe_complexOrbitNormalAlmostComplex_apply v)
+  rw [hv]
+  exact Subtype.ext <| (h.sliceRepresentation_apply_almostComplex g v).trans
+    (coe_complexOrbitNormalAlmostComplex_apply _).symm
 
 /-- **Smoothness of the representation on the complex orbit normal space.** Give the identity
 component `Gc₀` of the stabilizer of `x` in `Gc` the Lie group structure of a closed subgroup

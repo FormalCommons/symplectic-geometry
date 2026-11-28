@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Cohomology.HomotopyInvariance
 public import TauCeti.RingTheory.PowerSeries.ChernCharacter
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 import SymplecticGeometry.Algebra.BigOperators.Homogenization
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Cup.OpenCover
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
 
@@ -102,7 +103,7 @@ theorem evenIntegralCohomologyMap_subtypeVal_compl_range_inr_eq_zero
   simp only [TopCat.evenIntegralCohomologyMap_apply, DirectSum.zero_apply] at hk ⊢
   rw [← TopCat.Homotopy.congr_singularCohomologyMap (f := TopCat.ofHom _)
       (g := TopCat.ofHom (ContinuousMap.subtypeVal _)) H, hH',
-    TopCat.singularCohomologyMap_comp, ConcreteCategory.comp_apply, hk, map_zero]
+    TopCat.singularCohomologyMap_comp_apply, hk, map_zero]
 
 /-- A class of `P(E₁ ⊕ E₂)` whose pull-back along `inr` vanishes restricts to zero on the
 complement of the range of `inl`: exchanging the summands reduces this to

@@ -278,33 +278,21 @@ private theorem component_bounds {f : EuclideanSpace ℂ σ → EuclideanSpace �
       ‖conjWirtingerDeriv (fun y ↦ f y i) z‖ ≤ ε ∧
       ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv (fun y ↦ f y i) y b) z‖ ≤ ε * ‖b‖ := by
   have hz := hf z (mem_of_mem_nhds hU)
-  set P := EuclideanSpace.proj (𝕜 := ℂ) (ι := Fin 2) i
-  have hP (u : EuclideanSpace ℂ (Fin 2)) : ‖P u‖ ≤ ‖u‖ := PiLp.norm_apply_le u i
-  have hcomp {y : EuclideanSpace ℂ σ} (hy : ContDiffAt ℝ 2 f y) :
-      conjWirtingerDeriv (fun y ↦ f y i) y = P.comp (conjWirtingerDeriv f y) :=
-    P.conjWirtingerDeriv_comp_left (hy.differentiableAt two_ne_zero)
-  refine ⟨(contDiffAt_piLp 2).1 hz i, hP _ |>.trans hf01.1, ?_, ?_, fun b ↦ ?_⟩
-  · have hd : HasFDerivAt (fun y ↦ f y i) ((P.restrictScalars ℝ).comp (fderiv ℝ f z)) z :=
-      (P.restrictScalars ℝ).hasFDerivAt.comp z
-        (hz.differentiableAt two_ne_zero).hasFDerivAt
-    rw [hd.fderiv]
-    exact (opNorm_le_bound _ (norm_nonneg _) fun (v : EuclideanSpace ℂ σ) ↦
-      (hP (fderiv ℝ f z v)).trans ((fderiv ℝ f z).le_opNorm v)).trans hf01.2
-  · rw [hcomp hz]
-    exact (opNorm_le_bound _ (norm_nonneg _) fun (v : EuclideanSpace ℂ σ) ↦
-      (hP (conjWirtingerDeriv f z v)).trans ((conjWirtingerDeriv f z).le_opNorm v)).trans hdbar.1
-  · have heq : (fun y ↦ conjWirtingerDeriv (fun y ↦ f y i) y b) =ᶠ[nhds z]
-        fun y ↦ P (conjWirtingerDeriv f y b) :=
-      Filter.eventually_of_mem hU fun y hy ↦ by dsimp only; rw [hcomp (hf y hy), comp_apply]
-    have hdb : DifferentiableAt ℝ (fun y ↦ conjWirtingerDeriv f y b) z :=
-      (hz.conjWirtingerDeriv_apply (m := 1) (by norm_num) b).differentiableAt one_ne_zero
-    have hd : HasFDerivAt (fun y ↦ P (conjWirtingerDeriv f y b))
-        ((P.restrictScalars ℝ).comp (fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z)) z :=
-      (P.restrictScalars ℝ).hasFDerivAt.comp z hdb.hasFDerivAt
-    rw [heq.fderiv_eq, hd.fderiv]
-    exact (opNorm_le_bound _ (norm_nonneg _) fun (v : EuclideanSpace ℂ σ) ↦
-      (hP _).trans ((fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z).le_opNorm v)).trans
-      (hdbar.2 b)
+  have hzd := hz.differentiableAt two_ne_zero
+  refine ⟨(contDiffAt_piLp 2).1 hz i, (PiLp.norm_apply_le _ i).trans hf01.1,
+    (EuclideanSpace.norm_fderiv_apply_le hzd i).trans hf01.2,
+    (EuclideanSpace.norm_conjWirtingerDeriv_apply_le hzd i).trans hdbar.1, fun b ↦ ?_⟩
+  have heq : (fun y ↦ conjWirtingerDeriv (fun y ↦ f y i) y b) =ᶠ[nhds z]
+      fun y ↦ conjWirtingerDeriv f y b i :=
+    Filter.eventually_of_mem hU fun y hy ↦ by
+      have h := (EuclideanSpace.proj (𝕜 := ℂ) i).conjWirtingerDeriv_comp_left
+        ((hf y hy).differentiableAt two_ne_zero)
+      simp only [PiLp.proj_apply] at h
+      simp [h]
+  have hdb : DifferentiableAt ℝ (fun y ↦ conjWirtingerDeriv f y b) z :=
+    (hz.conjWirtingerDeriv_apply (m := 1) (by norm_num) b).differentiableAt one_ne_zero
+  rw [heq.fderiv_eq]
+  exact (EuclideanSpace.norm_fderiv_apply_le hdb i).trans (hdbar.2 b)
 
 omit [Fintype σ] [DecidableEq σ] in
 private theorem rowCoeff_self (k : Fin 2) (x : EuclideanSpace ℂ (σ ⊕ Option σ)) :

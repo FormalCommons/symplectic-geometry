@@ -28,7 +28,8 @@ then for every `ε > 0` there are a compact `K ⊆ U` with `p` in its interior a
 * every `F t` maps `K` into `(f p - ε, f p + ε)`;
 * `p` is the only critical point of any `F t` in `K`.
 
-The family is that of `TauCeti.IsGradientLike.exists_family_eventuallyEq_one_sub_smul_add_smul`
+The family is that of
+`SymplecticGeometry.IsGradientLike.exists_family_eventuallyEq_one_sub_smul_add_smul`
 (`Morse/CutoffFamily.lean`), in a chart where the estimates of `Morse/ChartEstimates.lean` or
 `Morse/PrimitiveEstimate.lean` hold, with a radius small enough that `K = e.symm '' closedBall 0 r`
 meets no critical point of `f` but `p` and that `|f - f p|` and the bound `A ‖z‖ ‖Df̃(z)‖` on
@@ -39,8 +40,8 @@ This is Proposition 9.23 (a) of [CieliebakEliashberg2012], for the function alon
 
 ## Main results
 
-* `TauCeti.IsGradientLike.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul`: the family
-  in a chart where the chart estimates hold, near an isolated critical point.
+* `SymplecticGeometry.IsGradientLike.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul`:
+  the family in a chart where the chart estimates hold, near an isolated critical point.
 * `TauCeti.MorseBottChart.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul`: in a
   Morse–Bott chart at an isolated critical point.
 * `TauCeti.IsManifoldNondegenerateCriticalPoint.
@@ -58,12 +59,12 @@ public section
 
 open Set Metric Filter Function
 open scoped ContDiff Manifold Topology
-open TauCeti.Manifold
-
-namespace TauCeti
+open TauCeti TauCeti.Manifold SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+
+namespace SymplecticGeometry
 
 /-- **Changing the function near an isolated critical point, in a chart.** On a σ-compact
 Hausdorff manifold, let `X` be gradient-like for a smooth `f`, and let `p` be a point near which
@@ -151,6 +152,10 @@ theorem IsGradientLike.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smu
   · -- A critical point of `F t` is a zero of `X`, hence a critical point of `f`.
     rintro t _ ⟨z, hz, rfl⟩ hcz
     exact (hδ' z (hrδ hz)).2.2 (hX.eq_zero_iff.1 ((hFX t).eq_zero_iff.2 hcz))
+
+end SymplecticGeometry
+
+namespace TauCeti
 
 namespace MorseBottChart
 

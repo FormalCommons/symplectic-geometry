@@ -226,11 +226,9 @@ open TauCeti
 
 attribute [local instance] MonoidalPreadditive.monoidalLinearInt
 
-/- The cohomology with coefficients `ℤ` below uses the structure `ModuleCat.instLinear`, the one
-that `TopCat.lerayHirsch` uses for `k = ℤ` and the target of Tau Ceti's
-`TopCat.integralCohomologyEquiv`. With Tau Ceti's integral cohomology imported, instance search
-would otherwise find `CategoryTheory.Linear.preadditiveIntLinear`, the structure that integral
-cohomology uses; the pull-back on integral cohomology names that structure. -/
+-- Cohomology with coefficients `ℤ` below has the structure `ModuleCat.instLinear`, that of
+-- `TopCat.lerayHirsch` for `k = ℤ` and of the target of `TopCat.integralCohomologyEquiv`. See the
+-- implementation notes of `SymplecticGeometry/AlgebraicTopology/Cohomology/LinearCongr.lean`.
 attribute [local instance high] ModuleCat.instLinear
 
 /-- The inverse of Tau Ceti's `TopCat.integralCohomologyEquiv`, from cohomology with chain
