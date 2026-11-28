@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
-public import Mathlib.Geometry.Manifold.Algebra.Structures
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
 import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser
@@ -71,8 +70,8 @@ flow to the local flow.
 
 public section
 
-open Set Filter
-open scoped ContDiff Manifold Topology
+open Set
+open scoped ContDiff Manifold
 
 namespace TauCeti
 

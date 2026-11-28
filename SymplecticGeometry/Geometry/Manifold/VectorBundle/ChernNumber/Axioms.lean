@@ -155,7 +155,7 @@ computed with any complex model `G`. -/
 theorem even_symplecticChernNumber_pullback_tangent {σ : SmoothTwoForm 𝓘(ℝ, EM) M}
     (hσ : σ.IsNondegenerate) {M' : Type} [TopologicalSpace M'] [T2Space M'] [CompactSpace M']
     [PreconnectedSpace M'] {EM' : Type} [NormedAddCommGroup EM'] [NormedSpace ℝ EM']
-    [FiniteDimensional ℝ EM'] [ChartedSpace EM' M'] [IsManifold 𝓘(ℝ, EM') ∞ M']
+    [FiniteDimensional ℝ EM'] [ChartedSpace EM' M']
     (o' : HomologicalOrientation M' EM' 2) (hn' : finrank ℝ EM' = 2)
     {K : Type*} [FunLike K M' M] [ContinuousMapClass K M' M] (f : K)
     (hf : ContMDiff 𝓘(ℝ, EM') 𝓘(ℝ, EM) ∞ f)
