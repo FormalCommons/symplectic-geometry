@@ -574,6 +574,19 @@ theorem mem_patchSet_iff {b₀ : B} {x : EB} :
       x ∈ (extChartAt IB b₀).target ∧ (extChartAt IB b₀).symm x ∈ e.baseSet := by
   rw [patchSet_def, mem_inter_iff, mem_preimage]
 
+/-- A point `c` of the source of the extended chart `φ` of `B` at `b₀` is sent by `φ` into the
+patch of `e` if and only if it lies in the base set of `e`. -/
+theorem extChartAt_mem_patchSet_iff {b₀ c : B} (hc : c ∈ (extChartAt IB b₀).source) :
+    extChartAt IB b₀ c ∈ e.patchSet IB b₀ ↔ c ∈ e.baseSet := by
+  rw [mem_patchSet_iff, (extChartAt IB b₀).left_inv hc]
+  exact and_iff_right ((extChartAt IB b₀).map_source hc)
+
+/-- The extended chart `φ` of `B` at `b₀` sends a point of the base set of `e` in the source of
+the chart of `B` at `b₀` into the patch of `e`. -/
+theorem extChartAt_mem_patchSet {b₀ c : B} (hc : c ∈ e.baseSet ∩ (chartAt HB b₀).source) :
+    extChartAt IB b₀ c ∈ e.patchSet IB b₀ :=
+  (extChartAt_mem_patchSet_iff (by rw [extChartAt_source]; exact hc.2)).2 hc.1
+
 /-- The patch map sends `q` to a point over `φ⁻¹ q.1` when `φ⁻¹ q.1` lies in the base set of
 `e`. -/
 theorem proj_patchMap {b₀ : B} {q : EB × F} (hq : (extChartAt IB b₀).symm q.1 ∈ e.baseSet) :
@@ -611,10 +624,8 @@ theorem mapsTo_patchChart (b₀ : B) :
     MapsTo (e.patchChart IB b₀) (e.source ∩ proj ⁻¹' (chartAt HB b₀).source)
       (e.patchSet IB b₀ ×ˢ univ) := by
   intro p hp
-  have hpb : proj p ∈ (extChartAt IB b₀).source := by rw [extChartAt_source]; exact hp.2
-  refine ⟨mem_patchSet_iff.2 ⟨(extChartAt IB b₀).map_source hpb, ?_⟩, mem_univ _⟩
-  rw [fst_patchChart, (extChartAt IB b₀).left_inv hpb]
-  exact e.mem_source.1 hp.1
+  rw [mem_prod, fst_patchChart]
+  exact ⟨extChartAt_mem_patchSet ⟨e.mem_source.1 hp.1, hp.2⟩, mem_univ _⟩
 
 variable (IB) in
 /-- The patch map sends the product of the patch with `F` into the points of the source of `e`

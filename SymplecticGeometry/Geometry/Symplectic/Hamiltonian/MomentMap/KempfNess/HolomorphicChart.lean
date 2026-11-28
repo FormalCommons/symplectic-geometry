@@ -42,7 +42,11 @@ fundamental vector field of `C.lieMap ξ + C.cplx (C.lieMap η)` at `e.symm v` i
 [GeorgoulasRobbinSalamon2021]. Taking `ξ = 0`, the curve `s ↦ e.symm (exp (s • J x ∘ A_η) v)`
 is an integral curve of `X_{iη}`, as is `s ↦ C.expI (s • η) • e.symm v`; by uniqueness of
 integral curves (Tau Ceti's `IsMIntegralCurveOn.eqOn_of_isPreconnected`) the two agree as long
-as the first stays in the chart (`SymplecticGeometry.expI_smul_chart_symm`).
+as the first stays in the chart (`SymplecticGeometry.expI_smul_chart_symm`). For `v` near `0`
+it stays there up to time `1`, so near `x` the map `C.expI η • ·` reads `v ↦ exp (J x ∘ A_η) v`
+in the chart, and its differential at `x` is `exp (J x ∘ A_η)`
+(`SymplecticGeometry.mfderiv_expI_smul_eq_exp`; Step 4 of the proof of Theorem 12.5 of
+[GeorgoulasRobbinSalamon2021]).
 
 The proof averages a chart in which `J` is constant over `H`. Integrability gives a chart `ψ`
 with `ψ x = 0`, derivative the identity at `x` and `dψ ∘ J = J x ∘ dψ` on its source
@@ -73,6 +77,8 @@ chart of the atlas, and the derivative of the average is computed at every point
 * `SymplecticGeometry.expI_smul_chart_symm`: in such a chart, `C.expI (t • η)` acts on
   `e.symm v` as the linear flow `exp (t • J x ∘ A_η)` acts on `v`, while that flow stays in the
   chart.
+* `SymplecticGeometry.mfderiv_expI_smul_eq_exp`: in such a chart, the differential at `x` of
+  `C.expI η • ·` is `exp (J x ∘ A_η)`.
 * `ContMDiffOn.mfderiv_integral_apply_inv_smul_apply_eq`: the equivariant average of a map whose
   derivatives carry an almost complex structure `J` to a fixed linear map `J₀`, commuting with
   the representation, has the same property at each point where the action preserves `J`.
@@ -351,6 +357,51 @@ theorem expI_smul_chart_symm {C : LieComplexification I G IC Gc}
   exact h₁.eqOn_of_isPreconnected h₂ isPreconnected_uIcc left_mem_uIcc
     (fun _ _ ↦ contMDiff_fundamentalVectorField (I := IC) (n := ∞) (by norm_cast) _ _) (by simp)
     right_mem_uIcc
+
+/-- **The differential of an imaginary exponential in a holomorphic linearizing chart.** Let the
+action of the complexification `Gc` on `M` be a complexified action of that of `G` for `C` and
+`J`, and let `e` be a linearizing chart at `x` in which `J` is constant, equal to `J x` (as given
+by `SymplecticGeometry.exists_equivariant_holomorphic_chart`). For `ξ` in the isotropy algebra of
+`x`, with linearized isotropy action `A_ξ` (`TauCeti.isotropyLinearization`), the differential
+at `x` of `C.expI ξ • ·` is `exp (J x ∘ A_ξ)`. -/
+theorem mfderiv_expI_smul_eq_exp {C : LieComplexification I G IC Gc}
+    {J : SmoothAlmostComplexStructure I' M} (hC : IsComplexifiedAction C J) {x : M}
+    (e : LinearizingChart G I' x)
+    (hJ : ∀ z ∈ e.chart.source, ∀ v : TangentSpace I' z,
+      mfderiv I' 𝓘(ℝ, E') e.chart z (J z v) = J x (mfderiv I' 𝓘(ℝ, E') e.chart z v))
+    (ξ : (InfinitesimalAction.fundamental I G I' M).isotropy x) :
+    (mfderiv I' I' (fun y : M ↦ C.expI (ξ : GroupLieAlgebra I G) • y) x : E' →L[ℝ] E') =
+      NormedSpace.exp (J.toEndomorphism x ∘L isotropyLinearization I' x ξ : E' →L[ℝ] E') := by
+  set T : E' →L[ℝ] E' := J.toEndomorphism x ∘L isotropyLinearization I' x ξ
+  -- For `v` near `0`, the curve `s ↦ exp (s • T) v`, `s ∈ [0, 1]`, stays in the target of `e`.
+  have hN : ∀ᶠ v in 𝓝 (0 : E'), ∀ s ∈ uIcc (0 : ℝ) 1,
+      NormedSpace.exp (s • T) v ∈ e.chart.target := by
+    refine isCompact_uIcc.eventually_forall_of_forall_eventually fun s _ ↦ ?_
+    -- The linear flow of `T` is jointly continuous.
+    have hc : Continuous fun p : E' × ℝ ↦ NormedSpace.exp (p.2 • T) p.1 := by
+      simpa only [ContinuousLinearMap.flow_apply] using
+        T.flow.continuous continuous_snd continuous_fst
+    refine hc.continuousAt.preimage_mem_nhds (e.chart.open_target.mem_nhds ?_)
+    simpa only [map_zero] using e.zero_mem_target
+  -- Near `x`, `C.expI ξ • ·` is `e.symm ∘ exp T ∘ e`.
+  have hEq : (fun y : M ↦ C.expI (ξ : GroupLieAlgebra I G) • y) =ᶠ[𝓝 x]
+      e.chart.symm ∘ ⇑(NormedSpace.exp T) ∘ e.chart := by
+    have hc : ContinuousAt e.chart x := e.chart.continuousAt e.mem_chart_source
+    filter_upwards [e.chart.open_source.mem_nhds e.mem_chart_source,
+      hc.preimage_mem_nhds (by rwa [e.chart_apply_self])] with y hy hyN
+    have h := expI_smul_chart_symm hC e hJ ξ (t := 1) hyN
+    rw [one_smul, one_smul, e.chart.left_inv hy] at h
+    exact h
+  have h0 : NormedSpace.exp T (e.chart x) = 0 := by rw [e.chart_apply_self, map_zero]
+  have hd : HasMFDerivAt I' I' (e.chart.symm ∘ ⇑(NormedSpace.exp T) ∘ e.chart) x
+      ((ContinuousLinearMap.id ℝ E').comp ((NormedSpace.exp T).comp
+        (ContinuousLinearMap.id ℝ E'))) :=
+    (h0 ▸ e.hasMFDerivAt_chart_symm).comp x
+      ((NormedSpace.exp T).hasFDerivAt.hasMFDerivAt.comp x e.hasMFDerivAt_chart)
+  rw [(hd.congr_of_eventuallyEq_abuse hEq).mfderiv, ContinuousLinearMap.id_comp]
+  -- `de_x` is the identity of `T_x M`, which `ContinuousLinearMap.comp_id` sees only up to the
+  -- identification of `T_x M` with `E'`.
+  exact ContinuousLinearMap.comp_id _
 
 end FundamentalVectorField
 
