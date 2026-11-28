@@ -357,7 +357,8 @@ turn.
   surjective submersion when `F` is nonempty.
 - `IsCouplingTwoForm.unique`: two coupling two-forms of one connection are
   equal: the orientation hypothesis turns the normalization into vanishing
-  `fiberMean`s, and two forms with vanishing `fiberMean` agree, since their
+  `fiberMean`s, and two forms with vanishing `fiberMean` agree
+  (`val_eq_of_fiberMean_eq_zero`, with `V = univ`), since their
   difference has the same value at every point of a fibre and the symplectic
   volume of `F` is positive.
 - `exists_isClosed_local` (local existence, in `Fibration/LocalClosedForm.lean`):
@@ -381,8 +382,8 @@ turn.
   transported to `M` by the charts, are normalized by subtracting the
   pull-back of their mean (`fiberMean_add_mpullback`, smooth by
   `fiberIntegral_wedgePow_apply` on the product, `prodFiberIntegral`); the
-  normalized forms agree on overlaps by the pointwise argument of
-  `IsCouplingTwoForm.unique`, and the form defined pointwise by them is
+  normalized forms agree on overlaps by `val_eq_of_fiberMean_eq_zero`, with
+  `V` the overlap, and the form defined pointwise by them is
   smooth and closed, being so near every point.
 - The milestone,
   `TauCeti.IsEhresmannConnection.exists_isClosed_iff_and_existsUnique_isCouplingTwoForm`:
