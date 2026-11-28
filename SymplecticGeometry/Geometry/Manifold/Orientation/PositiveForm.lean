@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.Orientation.TopForm
 public import Mathlib.Analysis.Convex.Basic
 import TauCeti.LinearAlgebra.Orientation.Basis
+import TauCeti.Topology.Algebra.Module.Alternating.TopDegree
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
 /-!
@@ -29,7 +30,8 @@ is positive for the orientation it defines (`isPositive_ofTopForm`). The orienta
 top form is positive is unique (`IsPositiveAt.orientationAt_eq`, `IsPositive.eq`), since a form
 positive for `o` at `x` is positive exactly on the bases with the orientation of `o` there
 (`IsPositiveAt.apply_pos_iff`). If `φ` is positive for `o`, then `-φ` is positive for `-o`
-(`IsPositiveAt.neg`).
+(`IsPositiveAt.neg`). Two top forms positive for the same orientation at `x` are positive multiples
+of each other there (`IsPositiveAt.exists_pos_smul`).
 
 Positivity is kept by positive multiples, sums, and combinations with nonnegative weights of
 which one is positive. So the top forms positive for `o` at `x` form a convex set
@@ -206,6 +208,20 @@ theorem IsPositiveAt.orientationAt_eq {o' : Manifold.Orientation I M (Fin k)}
   classical
   have hd := (o.orientationAt x).someBasis_orientation (o.finrank_tangentSpace_eq x).symm
   exact hd.symm.trans ((h'.apply_pos_iff _).1 (h.apply_pos hd))
+
+/-- Two top forms positive for the same orientation `o` at `x` are positive multiples of each
+other at `x`: `ψ x = c • φ x` for some `c > 0`. -/
+theorem IsPositiveAt.exists_pos_smul (hφ : IsPositiveAt o φ x) (hψ : IsPositiveAt o ψ x) :
+    ∃ c : ℝ, 0 < c ∧ ψ x = c • φ x := by
+  classical
+  have hb := (o.orientationAt x).someBasis_orientation (o.finrank_tangentSpace_eq x).symm
+  set b := (o.orientationAt x).someBasis (o.finrank_tangentSpace_eq x).symm
+  have hφb := hφ.apply_pos hb
+  refine ⟨ψ x b / φ x b, div_pos (hψ.apply_pos hb) hφb, ?_⟩
+  ext v
+  rw [ContinuousAlternatingMap.smul_apply, (ψ x).apply_eq_det_mul b v, (φ x).apply_eq_det_mul b v,
+    smul_eq_mul]
+  field_simp
 
 /-- An orientation on which a top form is positive is unique: if `φ` is positive for both `o`
 and `o'`, then `o = o'`. -/
