@@ -203,12 +203,8 @@ theorem eventually_exists_isotropy_of_inv_smul_eq_smul_chart_symm
   -- The fundamental vector field of `C.lieMap ξ + C.cplx (C.lieMap η)` vanishes at `x`.
   have hX (t : ℝ) (_ : t ∈ Ioi T) : fundamentalVectorField (I := IC) (G := Gc) I'
       (C.lieMap (ξ t) + C.cplx (C.lieMap (η t))) x = 0 := by
-    have hξ := (InfinitesimalAction.mem_isotropy_iff _ _).1 (ξ t).property
-    have hη := (InfinitesimalAction.mem_isotropy_iff _ _).1 (η t).property
-    rw [InfinitesimalAction.fundamental_apply] at hξ hη
-    rw [fundamentalVectorField_add, Pi.add_apply, hC.fundamentalVectorField_cplx_lieMap,
-      hC.fundamentalVectorField_lieMap, hξ, hη, zero_add]
-    exact map_zero (J.toEndomorphism x)
+    have h := add_mem (hC.lieMap_mem_isotropy (ξ t)) (hC.cplx_lieMap_mem_isotropy (η t))
+    rwa [InfinitesimalAction.mem_isotropy_iff, InfinitesimalAction.fundamental_apply] at h
   refine ⟨ξ, η, hk'.mono (Ici_subset_Ioi.2 ht₀), fun t ht ↦ ?_⟩
   have htT : t ∈ Ioi T := ht₀.trans_le ht
   exact ⟨hk'.mem_ambientConnectedComponentOfOne_stabilizer isPreconnected_Ioi hX ht₀
