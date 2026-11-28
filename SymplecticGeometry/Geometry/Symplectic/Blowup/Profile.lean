@@ -69,7 +69,9 @@ The smoothness of `q` is that of the primitive of its integrand, which is smooth
 (`IsBlowupProfile.contDiff_sub_sub_div`) since it vanishes for `u ≤ ε ^ 2`, so near `u = 0`.
 For `h = blowupProfile l ε` the integrand is smooth in the parameters as well
 (`contDiffOn_blowupProfile_sub_sub_div`), and the smoothness of `q` in them is that of a
-parametric primitive, Tau Ceti's `Convex.contDiffOn_parametric_primitive`.
+parametric primitive, Tau Ceti's `Convex.contDiffOn_parametric_primitive`. Composed with smooth
+positive parameters `l x`, `ε x` and a smooth `f x` on a manifold, the integrand is smooth in `x`
+(`contMDiff_blowupProfile_sub_sub_div`).
 
 The second half of the file defines the forms `ω̃_{l,ε}` of a profile `h` on the model blowup
 `L = BlowupModel n`, with blowdown `π : L → E = ℂⁿ⁺¹`, the exceptional divisor `Z` and the
@@ -79,16 +81,17 @@ argument, which defaults to `blowupProfile l ε`, so that `profileForm n l ε` i
 `IsBlowupProfile l ε h`:
 
 * `SymplecticGeometry.BlowupModel.correctionPotential n l ε h`: the smooth function
-  `z ↦ q(|z|²)` on `E`, for `q = profileCorrection l h` and the Euclidean norm `|z|`
-  (`correctionPotential_apply`; it is `0` unless `IsBlowupProfile l ε h`), and
+  `z ↦ q(|z|²)` on `E`, for `q = profileCorrection l h` and the Euclidean norm `|z|`, that is,
+  the radial function of `q` (`correctionPotential_eq_radialFunction`,
+  `correctionPotential_apply`; it is `0` unless `IsBlowupProfile l ε h`), and
   `SymplecticGeometry.BlowupModel.correctionForm n l ε h`: its form
   `ω_q = (1/4) d (J* d (q(|z|²)))` on all of `E`, the `potentialForm` of that function. It vanishes
   on the closed ball of radius `ε` (`correctionForm_apply_eq_zero`), since there the form of a
   composite potential, `potentialForm_ofFunction_comp_of_hasDerivAt`, only
   involves `q'(|z|²)` and `q''(|z|²)` (`deriv_profileCorrection_of_le`,
   `deriv_deriv_profileCorrection_of_le`); on `E ∖ 0` it is `radialPotentialForm` of `q`
-  (`mpullback_subtypeVal_correctionForm`, by `mpullback_potentialForm` along the
-  holomorphic inclusion).
+  (`mpullback_subtypeVal_correctionForm`, the case `g = q` of
+  `mpullback_subtypeVal_potentialForm_radialFunction`).
 * `SymplecticGeometry.BlowupModel.profileForm n l ε h`: the form `ω̃_{l,ε} = ω̃_l + π^* ω_q`,
   defined on all of `L` at once, so that no form is glued across `Z`.
 * `SymplecticGeometry.BlowupModel.profileForm_eq_blowupForm_on`: it is `ω̃_l` at the points of
@@ -445,6 +448,23 @@ theorem contDiffOn_blowupProfile_sub_sub_div {n : ℕ∞} :
     filter_upwards [hV.mem_nhds ⟨hl, hε, hu.trans_lt (by positivity)⟩] with p hp
     rw [blowupProfile_of_le hp.1 hp.2.1 hp.2.2.le]; ring
 
+open scoped Manifold in
+/-- For `C^k` functions `l ε f` on a manifold with `l` and `ε` positive, the function
+`x ↦ (blowupProfile (l x) (ε x) (f x) - f x - l x ^ 2) / f x` is `C^k`; this is
+`contDiffOn_blowupProfile_sub_sub_div` composed with `(l, ε, f)`. -/
+theorem contMDiff_blowupProfile_sub_sub_div {E H M : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
+    [ChartedSpace H M] {k : ℕ∞} {l ε f : M → ℝ} (hl : ContMDiff I 𝓘(ℝ) k l)
+    (hε : ContMDiff I 𝓘(ℝ) k ε) (hf : ContMDiff I 𝓘(ℝ) k f) (hl0 : ∀ x, 0 < l x)
+    (hε0 : ∀ x, 0 < ε x) :
+    ContMDiff I 𝓘(ℝ) k fun x ↦ (blowupProfile (l x) (ε x) (f x) - f x - l x ^ 2) / f x := by
+  have hU : IsOpen (({l : ℝ | 0 < l} ×ˢ {ε : ℝ | 0 < ε}) ×ˢ (univ : Set ℝ)) :=
+    ((isOpen_lt continuous_const continuous_id).prod
+      (isOpen_lt continuous_const continuous_id)).prod isOpen_univ
+  exact fun x ↦ ((contDiffOn_blowupProfile_sub_sub_div.contDiffAt (x := ((l x, ε x), f x))
+    (hU.mem_nhds ⟨⟨hl0 x, hε0 x⟩, mem_univ _⟩)).contMDiffAt).comp x
+    (((hl.prodMk_space hε).prodMk_space hf) x)
+
 /-- The correction `profileCorrection l (blowupProfile l ε) s` of `blowupProfile l ε` is a smooth
 function of `(l, ε, s)` for `0 < l`, `0 < ε`. -/
 theorem contDiffOn_profileCorrection_blowupProfile {n : ℕ∞} :
@@ -570,22 +590,24 @@ variable (n : ℕ)
 open Classical in
 /-- The correction potential `z ↦ q(|z|²)` on `E = ℂⁿ⁺¹`, for `q = profileCorrection l h` and
 `|z|` the Euclidean norm, as a smooth function when `h` is a profile of the blowup of weight `l`
-with collar `ε` (`correctionPotential_apply`); it is `0` otherwise. The profile defaults to
-`blowupProfile l ε`. -/
+with collar `ε`: the radial function of `q` (`correctionPotential_eq_radialFunction`). It is `0`
+otherwise. The profile defaults to `blowupProfile l ε`. -/
 noncomputable def correctionPotential (l ε : ℝ) (h : ℝ → ℝ := blowupProfile l ε) :
     C^∞⟮𝓘(ℝ, Fin (n + 1) → ℂ), Fin (n + 1) → ℂ; ℝ⟯ :=
-  ⟨fun z ↦ if IsBlowupProfile l ε h then
-      profileCorrection l h (‖complexToRealEuclidean (Fin (n + 1)) z‖ ^ 2) else 0, by
-    split_ifs with hh
-    · exact ((contDiff_profileCorrection hh).comp
-        contDiff_norm_sq_complexToRealEuclidean).contMDiff
-    · exact contMDiff_const⟩
+  if hh : IsBlowupProfile l ε h then radialFunction (contDiff_profileCorrection hh) else 0
 
 open Classical in
-theorem coe_correctionPotential (l ε : ℝ) (h : ℝ → ℝ) :
-    ⇑(correctionPotential n l ε h) = fun z ↦ if IsBlowupProfile l ε h then
-      profileCorrection l h (‖complexToRealEuclidean (Fin (n + 1)) z‖ ^ 2) else 0 :=
+theorem correctionPotential_def (l ε : ℝ) (h : ℝ → ℝ) :
+    correctionPotential n l ε h = if hh : IsBlowupProfile l ε h then
+      radialFunction (contDiff_profileCorrection hh) else 0 :=
   (rfl)
+
+/-- For a profile `h` of the blowup, the correction potential is the radial function of
+`q = profileCorrection l h`. -/
+theorem correctionPotential_eq_radialFunction {l ε : ℝ} {h : ℝ → ℝ}
+    (hh : IsBlowupProfile l ε h) :
+    correctionPotential n l ε h = radialFunction (contDiff_profileCorrection hh) := by
+  rw [correctionPotential_def, dite_eq_left hh]
 
 /-- For a profile `h` of the blowup, the correction potential is `z ↦ q(|z|²)`. -/
 @[simp]
@@ -593,13 +615,13 @@ theorem correctionPotential_apply {l ε : ℝ} {h : ℝ → ℝ} (hh : IsBlowupP
     (z : Fin (n + 1) → ℂ) :
     correctionPotential n l ε h z =
       profileCorrection l h (‖complexToRealEuclidean (Fin (n + 1)) z‖ ^ 2) := by
-  simp [coe_correctionPotential, hh]
+  rw [correctionPotential_eq_radialFunction n hh, radialFunction_apply]
 
 /-- Unless `h` is a profile of the blowup of weight `l` with collar `ε`, the correction potential
 is `0`. -/
 theorem correctionPotential_of_not {l ε : ℝ} {h : ℝ → ℝ} (hh : ¬IsBlowupProfile l ε h) :
-    correctionPotential n l ε h = 0 :=
-  ContMDiffMap.ext fun z ↦ by simp [coe_correctionPotential, hh]
+    correctionPotential n l ε h = 0 := by
+  rw [correctionPotential_def, dite_eq_right hh]
 
 /-- The form `ω_q = (1/4) d (J* d φ)` on `E` of the correction potential
 `φ = correctionPotential n l ε h`, where `J*` is the structure `a ↦ -a ∘ J` on one-forms of the
@@ -629,41 +651,35 @@ theorem correctionForm_apply_eq_zero {l ε : ℝ} {h : ℝ → ℝ} {z : Fin (n 
   have hq := contDiff_profileCorrection (k := ⊤) hh
   have hq' := (contDiff_infty_iff_deriv.1 hq).2
   have hq'' := (contDiff_infty_iff_deriv.1 hq').2
-  have hs := contDiff_norm_sq_complexToRealEuclidean (ι := Fin (n + 1)) (n := ∞)
-  let s : C^∞⟮𝓘(ℝ, Fin (n + 1) → ℂ), Fin (n + 1) → ℂ; ℝ⟯ := ⟨_, hs.contMDiff⟩
-  let a : C^∞⟮𝓘(ℝ, Fin (n + 1) → ℂ), Fin (n + 1) → ℂ; ℝ⟯ := ⟨_, (hq'.comp hs).contMDiff⟩
-  let b : C^∞⟮𝓘(ℝ, Fin (n + 1) → ℂ), Fin (n + 1) → ℂ; ℝ⟯ := ⟨_, (hq''.comp hs).contMDiff⟩
+  set s := radialFunction (ι := Fin (n + 1)) contDiff_id
   have hz2 : ‖complexToRealEuclidean (Fin (n + 1)) z‖ ^ 2 ≤ ε ^ 2 :=
     pow_le_pow_left₀ (norm_nonneg _) hz 2
   rw [correctionForm_def,
     potentialForm_ofFunction_comp_of_hasDerivAt (f := s)
-      (a := a) (b := b) (fun x ↦ by simp [s, correctionPotential_apply n hh x])
-      (fun _ ↦ by simp [a, s]) (fun _ ↦ by simp [b, s])
+      (a := radialFunction hq') (b := radialFunction hq'')
+      (fun x ↦ by rw [correctionPotential_apply n hh, radialFunction_apply, id_eq])
+      (fun _ ↦ by rw [radialFunction_apply, radialFunction_apply, id_eq])
+      (fun _ ↦ by rw [radialFunction_apply, radialFunction_apply, id_eq])
       (fun _ ↦ (hq.differentiable (by simp) _).hasDerivAt)
       (fun _ ↦ (hq'.differentiable (by simp) _).hasDerivAt)]
-  have ha : a z = 0 := by
-    simp only [a, ContMDiffMap.coeFn_mk, Function.comp_apply]
+  have ha : radialFunction hq' z = 0 := by
+    rw [radialFunction_apply]
     exact deriv_profileCorrection_of_le hh hz2
-  have hb : b z = 0 := by
-    simp only [b, ContMDiffMap.coeFn_mk, Function.comp_apply]
+  have hb : radialFunction hq'' z = 0 := by
+    rw [radialFunction_apply]
     exact deriv_deriv_profileCorrection_of_le hh hz2
   simp [ha, hb]
 
 /-- On `E ∖ 0`, the form of the correction potential of a profile `h` is the radial potential
-form of `q = profileCorrection l h`: the inclusion is holomorphic, so pulling back commutes with
-forms of potentials (`mpullback_potentialForm`). -/
+form of `q = profileCorrection l h`: the correction potential is the radial function of `q`, so
+this is `mpullback_subtypeVal_potentialForm_radialFunction`. -/
 theorem mpullback_subtypeVal_correctionForm {l ε : ℝ} {h : ℝ → ℝ} (hh : IsBlowupProfile l ε h) :
     SmoothForm.mpullback (Subtype.val : puncturedSpace (Fin (n + 1) → ℂ) → _) contMDiff_subtypeVal
         (correctionForm n l ε h) =
       radialPotentialForm (Fin (n + 1)) (profileCorrection l h)
         (contDiff_profileCorrection hh).contDiffOn := by
-  rw [correctionForm_def, radialPotentialForm_def,
-    mpullback_potentialForm _ (isPseudoholomorphic_ofComplexManifold_subtype_val _)]
-  congr 1
-  refine SmoothBundleForm.ext fun z v ↦ ?_
-  rw [SmoothForm.mpullback_apply, SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply,
-    SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply, correctionPotential_apply n hh,
-    coe_radialPotential]
+  rw [correctionForm_def, correctionPotential_eq_radialFunction n hh,
+    mpullback_subtypeVal_potentialForm_radialFunction]
 
 /-- The form `ω̃_{l,ε} = ω̃_l + π^* ω_q` on the model blowup of the profile `h`, where
 `ω̃_l = blowupForm n l`, `π` is the blowdown and `ω_q = correctionForm n l ε h` is the form of the
@@ -818,7 +834,7 @@ theorem sq_mul_log_add_profileCorrection_eventuallyEq_of_notMem_closedNbhd {l ε
       fun _ ↦ l ^ 2 * Real.log ((l + ε) ^ 2) + profileCorrection l h ((l + ε) ^ 2) := by
   have hlε : 0 < l + ε := add_pos hh.weight_pos hh.collar_pos
   have hp' : l + ε < ‖complexToRealEuclidean (Fin (n + 1)) (p : BlowupModel n).blowdown‖ :=
-    not_le.1 (mt mem_closedNbhd_iff.2 hp)
+    notMem_closedNbhd_iff.1 hp
   have hx : (l + ε) ^ 2 < ∑ i, ‖((blowdownPuncturedDiffeomorph n p : puncturedSpace _) :
       Fin (n + 1) → ℂ) i‖ ^ 2 := by
     simp only [coe_blowdownPuncturedDiffeomorph_apply, ← norm_sq_complexToRealEuclidean]
@@ -940,7 +956,7 @@ theorem exists_mextDeriv_eq_profileForm_sub {l ε : ℝ} {h₀ h₁ : ℝ → �
       exact congrArg _ (Subtype.ext ((mextDerivₗ_apply _ _ _).trans hβ))
     exact (mextDerivₗ_apply _ _ _).symm.trans (congrArg Subtype.val h)
   have hp' : l + ε < ‖complexToRealEuclidean (Fin (n + 1)) p.blowdown‖ :=
-    not_le.1 (mt mem_closedNbhd_iff.2 hp)
+    notMem_closedNbhd_iff.1 hp
   ext v
   rw [SmoothForm.mpullback_apply, hβ0 _ hp', ContinuousAlternatingMap.coe_zero,
     Pi.zero_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
@@ -1009,20 +1025,13 @@ family. -/
 theorem isSmoothFamily_profileForm {l ε : unitInterval → ℝ} (hl : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ l)
     (hε : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ ε) (hl0 : ∀ t, 0 < l t) (hε0 : ∀ t, 0 < ε t) :
     IsSmoothFamily (𝓡∂ 1) fun t ↦ profileForm n (l t) (ε t) := by
-  let s : C^∞⟮𝓘(ℝ, Fin (n + 1) → ℂ), Fin (n + 1) → ℂ; ℝ⟯ :=
-    ⟨fun z ↦ ‖complexToRealEuclidean (Fin (n + 1)) z‖ ^ 2,
-      (contDiff_norm_sq_complexToRealEuclidean (n := ∞)).contMDiff⟩
+  set s := radialFunction (ι := Fin (n + 1)) contDiff_id
   -- The coefficient `q'(|z|²)`, jointly smooth in the parameter and the point.
-  have hU : IsOpen (({l : ℝ | 0 < l} ×ˢ {ε : ℝ | 0 < ε}) ×ˢ (univ : Set ℝ)) :=
-    ((isOpen_lt continuous_const continuous_id).prod
-      (isOpen_lt continuous_const continuous_id)).prod isOpen_univ
   have ha : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, Fin (n + 1) → ℂ)) 𝓘(ℝ) ∞
       fun p : unitInterval × (Fin (n + 1) → ℂ) ↦
-        (blowupProfile (l p.1) (ε p.1) (s p.2) - s p.2 - l p.1 ^ 2) / s p.2 := fun p ↦
-    ((contDiffOn_blowupProfile_sub_sub_div.contDiffAt
-      (hU.mem_nhds ⟨⟨hl0 p.1, hε0 p.1⟩, mem_univ _⟩)).contMDiffAt).comp p
-      ((((hl.comp contMDiff_fst).prodMk_space (hε.comp contMDiff_fst)).prodMk_space
-        (s.contMDiff.comp contMDiff_snd)) p)
+        (blowupProfile (l p.1) (ε p.1) (s p.2) - s p.2 - l p.1 ^ 2) / s p.2 :=
+    contMDiff_blowupProfile_sub_sub_div (hl.comp contMDiff_fst) (hε.comp contMDiff_fst)
+      (s.contMDiff.comp contMDiff_snd) (fun p ↦ hl0 p.1) fun p ↦ hε0 p.1
   have hat (t : unitInterval) : ContMDiff 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ) ∞
       fun z ↦ (blowupProfile (l t) (ε t) (s z) - s z - l t ^ 2) / s z :=
     ha.comp (f := fun z ↦ (t, z)) (contMDiff_const.prodMk contMDiff_id)
@@ -1034,7 +1043,7 @@ theorem isSmoothFamily_profileForm {l ε : unitInterval → ℝ} (hl : ContMDiff
           (mextDerivₗ 𝓘(ℝ, Fin (n + 1) → ℂ) 0 (SmoothForm.ofFunction s)))) := by
     rw [correctionForm_def, potentialForm_def,
       covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt (f := s) (g' := a t)
-        (fun x ↦ correctionPotential_apply n (hb t) x)
+        (fun x ↦ by rw [correctionPotential_apply n (hb t), radialFunction_apply, id_eq])
         (fun x ↦ hasDerivAt_profileCorrection (hb t) (s x))]
   simp_rw [profileForm_def, blowupForm_def, hq]
   exact ((isSmoothFamily_const _).add ((isSmoothFamily_const _).fun_smul (hl.pow 2))).add
