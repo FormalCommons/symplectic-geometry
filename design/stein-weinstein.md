@@ -790,7 +790,7 @@ containing `ι '' closedBall 0 1`:
       which tends to `0` as `ℓ` tends to `6 * δ`, does not matter, nor do
       the corner data, which change at `ℓ = 6 * δ`. Public bounds, in
       `Surround/CutoffLeaf.lean`:
-      `one_div_sqrt_log_le_deriv_struweSwitchLeaf` (on `Ioc δ (3 * δ)`)
+      `one_div_sqrt_log_le_deriv_struweSwitchLeaf` (on `Ioi δ`)
       and `one_le_deriv_struweSwitchLeaf` (on `Ioi δ`).
     - `struweLineShape`: its slope is `deriv S r` on `Ioo δ (7 * δ / 2)`
       (`deriv_struweLineShape_of_lt`), `2` on `Ici (9 * δ / 2)`, and
