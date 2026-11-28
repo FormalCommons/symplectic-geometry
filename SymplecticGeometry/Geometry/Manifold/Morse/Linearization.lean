@@ -20,6 +20,7 @@ import TauCeti.Analysis.Calculus.Morse.Index
 import TauCeti.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Analysis.InnerProductSpace.Ellipsoid
+import TauCeti.Analysis.Calculus.Bilinear
 
 /-!
 # The linearization of a gradient-like field at a critical point
@@ -32,6 +33,11 @@ the inequality bounds `‖A v‖ ^ 2 + ‖B v‖ ^ 2` by a multiple of `B v (A v
 critical point, where `B` is invertible, this makes `v ↦ B v (A v)` positive definite: the
 Hessian is then a Lyapunov form for `A`. It follows that `A` is hyperbolic, and that its stable
 subspace has dimension the Morse index of `f` at `p`.
+
+Conversely, a field `X` that vanishes at a critical point `p` is gradient-like near `p` as soon as
+`c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0`, with `B` and `A` as above. In particular a field that
+reads in the chart as a linear field `z ↦ A (z - φ p)` is gradient-like near `p`, both for `f` and
+for its quadratic model `a + B (z - φ p) (z - φ p) / 2`.
 
 Nothing here uses a symplectic or Weinstein structure; the index bound for a Weinstein structure
 and the analysis of its stable discs build on these results.
@@ -60,6 +66,17 @@ and the analysis of its stable discs build on these results.
 * `TauCeti.IsGradientLike.exists_continuousLinearEquiv_stableSubspace`: at a critical point of
   index `m`, a continuous linear equivalence `L` from `EuclideanSpace ℝ (Fin m)` onto the stable
   subspace of `A` with `-B (L u) (L u) = ‖u‖ ^ 2`.
+* `TauCeti.isGradientLikeAt_of_hasFDerivAt_of_le_apply`, on a normed space, and
+  `TauCeti.isGradientLikeAt_of_hasFDerivAt_mpullback_of_le_apply`, in the chart at `p` of a
+  manifold: if the field vanishes at the critical point `p` and `c * ‖v‖ ^ 2 ≤ B v (A v)` for some
+  `c > 0`, the field is gradient-like near `p`.
+* `TauCeti.isGradientLikeAt_apply_sub_of_le_apply` and
+  `TauCeti.isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub`: the case of a linear field
+  `z ↦ A (z - p)`, on a normed space and read in the chart.
+* `TauCeti.isGradientLikeAt_add_apply_sub_apply_sub_div_two` and
+  `TauCeti.isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq`: the same
+  linear field is gradient-like for the quadratic model `a + B (z - p) (z - p) / 2` of a symmetric
+  `B`.
 
 In the statements at a nondegenerate critical point, `A : E →L[ℝ] E` comes with a hypothesis
 `A = sectionLinearization …`, since the linearization itself is a map between tangent spaces,
@@ -84,12 +101,20 @@ inertia theorem to bilinear forms on a normed space. The Euclidean coordinate on
 subspace is `QuadraticMap.PosDef.exists_continuousLinearEquiv_euclideanSpace` applied to `-B`,
 which is positive definite there by `ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace`.
 
+The converse is a first-order Taylor estimate of the derivative of `f` and of the field at `p`,
+`HasFDerivAt.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply`, after which
+`TauCeti.isGradientLikeAt_of_eventually_mul_le` and
+`TauCeti.isGradientLikeAt_of_mul_le_fderiv_comp_symm` turn the inequality of the normed space or
+of the chart into the gradient-like condition. The derivative of the quadratic model comes from
+Tau Ceti's `ContinuousLinearMap.hasFDerivAt_apply_self`.
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   Proposition 9.23 (a), whose proof uses the second-order inequality at a critical point that
   need not be nondegenerate; Lemma 9.9, for the splitting of the linearization and the sign of
-  the Hessian on its parts
+  the Hessian on its parts; Proposition 12.12, whose proof replaces a field near a
+  nondegenerate critical point by its linearization, for the converse
 -/
 
 public section
@@ -353,6 +378,152 @@ theorem IsGradientLike.exists_continuousLinearEquiv_stableSubspace
   obtain ⟨L, hL⟩ := hQpos.exists_continuousLinearEquiv_euclideanSpace
     ((hX.finrank_stableSubspace_eq_manifoldMorseIndex hp hXp hA).trans hm)
   exact ⟨L, fun u ↦ (hQ _).symm.trans (hL u)⟩
+
+/-! ### A field is gradient-like when the Hessian is a Lyapunov form of its linearization -/
+
+/-- **A Lyapunov form at second order makes a field gradient-like, on a normed space.** On a
+finite-dimensional real normed space, let `p` be a critical point of `f`, where the derivative of
+`f` has derivative `B`, and let `Y` vanish at `p` with derivative `A` there. If
+`c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and every `v`, then `Y` is gradient-like for `f` near
+`p`. -/
+theorem isGradientLikeAt_of_hasFDerivAt_of_le_apply {f : E → ℝ} {Y : E → E} {p : E}
+    {A : E →L[ℝ] E} {B : E →L[ℝ] E →L[ℝ] ℝ} (hf : HasFDerivAt (fderiv ℝ f) B p)
+    (hfp : fderiv ℝ f p = 0) (hY : HasFDerivAt Y A p) (hYp : Y p = 0) {c : ℝ} (hc : 0 < c)
+    (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) :
+    IsGradientLikeAt f (fun x ↦ Y x : (x : E) → TangentSpace 𝓘(ℝ, E) x) p := by
+  obtain ⟨K, hK, h⟩ := hf.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply hfp hY hYp hc hcB
+  exact isGradientLikeAt_of_eventually_mul_le hK h
+
+/-- **A linear field is gradient-like near a critical point whose Hessian is a Lyapunov form of
+it, on a normed space.** On a finite-dimensional real normed space, let `p` be a critical point of
+`f`, where the derivative of `f` has derivative `B`. If `c * ‖v‖ ^ 2 ≤ B v (A v)` for some
+`c > 0` and every `v`, then the linear field `x ↦ A (x - p)` is gradient-like for `f` near
+`p`. -/
+theorem isGradientLikeAt_apply_sub_of_le_apply {f : E → ℝ} {p : E} {A : E →L[ℝ] E}
+    {B : E →L[ℝ] E →L[ℝ] ℝ} (hf : HasFDerivAt (fderiv ℝ f) B p) (hfp : fderiv ℝ f p = 0) {c : ℝ}
+    (hc : 0 < c) (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) :
+    IsGradientLikeAt f (fun x ↦ A (x - p) : (x : E) → TangentSpace 𝓘(ℝ, E) x) p :=
+  isGradientLikeAt_of_hasFDerivAt_of_le_apply hf hfp
+    (by simpa only [map_sub] using A.hasFDerivAt.sub_const (A p)) (by simp) hc hcB
+
+/-- For a symmetric continuous bilinear form `B`, the function `x ↦ B (x - p) (x - p) / 2` has
+derivative `B (y - p)` at every `y`. -/
+theorem _root_.ContinuousLinearMap.hasFDerivAt_apply_sub_apply_sub_div_two {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {B : F →L[ℝ] F →L[ℝ] ℝ} (hB : ∀ u v, B u v = B v u)
+    (p y : F) : HasFDerivAt (fun x ↦ B (x - p) (x - p) / 2) (B (y - p)) y := by
+  have h := ((B.hasFDerivAt_apply_self (y - p)).comp y
+    (hasFDerivAt_sub_const (𝕜 := ℝ) p)).const_smul (2⁻¹ : ℝ)
+  convert h using 1
+  · ext x
+    simp [div_eq_inv_mul]
+  · ext v
+    simp [hB v]
+    ring
+
+/-- **A linear field is gradient-like for the quadratic model of a Lyapunov form, on a normed
+space.** On a finite-dimensional real normed space, let `B` be a symmetric continuous bilinear
+form with `c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and every `v`. Then for every `a` and `p`,
+the linear field `x ↦ A (x - p)` is gradient-like near `p` for `x ↦ a + B (x - p) (x - p) / 2`,
+the function with critical point `p`, value `a` there, and second derivative `B`. -/
+theorem isGradientLikeAt_add_apply_sub_apply_sub_div_two {A : E →L[ℝ] E}
+    {B : E →L[ℝ] E →L[ℝ] ℝ} (hB : ∀ u v, B u v = B v u) {c : ℝ} (hc : 0 < c)
+    (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) (a : ℝ) (p : E) :
+    IsGradientLikeAt (fun x ↦ a + B (x - p) (x - p) / 2)
+      (fun x ↦ A (x - p) : (x : E) → TangentSpace 𝓘(ℝ, E) x) p := by
+  have hD : fderiv ℝ (fun x ↦ a + B (x - p) (x - p) / 2) = fun y ↦ B (y - p) :=
+    funext fun y ↦ ((B.hasFDerivAt_apply_sub_apply_sub_div_two hB p y).const_add a).fderiv
+  refine isGradientLikeAt_apply_sub_of_le_apply ?_ (by rw [hD]; simp) hc hcB
+  rw [hD]
+  simpa only [map_sub] using B.hasFDerivAt.sub_const (B p)
+
+variable [T2Space M] [SigmaCompactSpace M]
+
+/-- **A Lyapunov form at second order makes a field gradient-like.** On a σ-compact Hausdorff
+manifold, read `f` and `X` in the chart `φ` at `p`, as `f ∘ φ.symm` and the field `Y` that `X`
+pulls back to. Let the derivative of `f ∘ φ.symm` vanish at `φ p` and have derivative `B` there,
+let `X p = 0`, and let `Y` have derivative `A` at `φ p`. If `c * ‖v‖ ^ 2 ≤ B v (A v)` for some
+`c > 0` and every `v`, then `X` is gradient-like for `f` near `p`. -/
+theorem isGradientLikeAt_of_hasFDerivAt_mpullback_of_le_apply {p : M} {A : E →L[ℝ] E}
+    {B : E →L[ℝ] E →L[ℝ] ℝ}
+    (hf : HasFDerivAt (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) B (extChartAt 𝓘(ℝ, E) p p))
+    (hfp : fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p) = 0)
+    (hX : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm X) A
+      (extChartAt 𝓘(ℝ, E) p p))
+    (hXp : X p = 0) {c : ℝ} (hc : 0 < c) (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) :
+    IsGradientLikeAt f X p := by
+  set φ := extChartAt 𝓘(ℝ, E) p
+  set Y := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm X
+  have hY₀ : Y (φ p) = 0 := (VectorField.mpullback_extChartAt_symm_self X p).trans hXp
+  obtain ⟨K, hK, h⟩ := hf.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply hfp hX hY₀ hc hcB
+  have hφ : (φ : M → E) = chartAt E p := by simp [φ]
+  have hφs : (φ.symm : E → M) = (chartAt E p).symm := by simp [φ]
+  obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.1
+    (h.and (extChartAt_target_mem_nhds (I := 𝓘(ℝ, E)) p))
+  refine isGradientLikeAt_of_mul_le_fderiv_comp_symm
+    (IsManifold.chart_mem_maximalAtlas (I := 𝓘(ℝ, E)) p) (mem_chart_source E p) hr hK
+    fun u hu ↦ ?_
+  rw [← hφ] at hu
+  obtain ⟨hu, hu'⟩ := hball u hu
+  -- The field in the chart is the image of `X (φ.symm u)` by the differential of the chart.
+  have hXY : Y u = mvfderiv 𝓘(ℝ, E) φ (φ.symm u) (X (φ.symm u)) := by
+    have h := VectorField.mpullback_extChartAt_symm_apply_eq_mfderiv (I := 𝓘(ℝ, E)) X
+      (φ.map_target hu') (by simp)
+    rw [φ.right_inv hu'] at h
+    rw [mvfderiv_apply_eq_mfderiv_apply]
+    -- The two sides are stated in `E` and in the tangent space at `u`, which is `E`.
+    exact h
+  rw [← hφ, ← hφs, ← hXY]
+  exact hu
+
+/-- **A linear field read in a chart is gradient-like near a critical point whose Hessian is a
+Lyapunov form of it.** On a σ-compact Hausdorff manifold, let the derivative of `f ∘ φ.symm`
+vanish at `φ p`, for the chart `φ` at `p`, and have derivative `B` there. Let `X` read in `φ` as
+the linear field `z ↦ A (z - φ p)` near `φ p`. If `c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and
+every `v`, then `X` is gradient-like for `f` near `p`. -/
+theorem isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub {p : M} {A : E →L[ℝ] E}
+    {B : E →L[ℝ] E →L[ℝ] ℝ}
+    (hf : HasFDerivAt (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) B (extChartAt 𝓘(ℝ, E) p p))
+    (hfp : fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p) = 0)
+    (hX : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm X
+      =ᶠ[𝓝 (extChartAt 𝓘(ℝ, E) p p)] fun z ↦ A (z - extChartAt 𝓘(ℝ, E) p p))
+    {c : ℝ} (hc : 0 < c) (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) :
+    IsGradientLikeAt f X p := by
+  have hA : HasFDerivAt (fun z ↦ A (z - extChartAt 𝓘(ℝ, E) p p)) A (extChartAt 𝓘(ℝ, E) p p) := by
+    simpa only [map_sub] using A.hasFDerivAt.sub_const (A (extChartAt 𝓘(ℝ, E) p p))
+  refine isGradientLikeAt_of_hasFDerivAt_mpullback_of_le_apply hf hfp
+    (hA.congr_of_eventuallyEq hX) ?_ hc hcB
+  have h := VectorField.mpullback_extChartAt_symm_self X p
+  rw [hX.eq_of_nhds] at h
+  -- `h` is stated in the tangent space at `φ p`, the goal at `p`; both are `E`.
+  simp only [sub_self, map_zero] at h
+  exact h.symm
+
+/-- **A linear field read in a chart is gradient-like for the quadratic model of a Lyapunov
+form.** On a σ-compact Hausdorff manifold, let `φ` be the chart at `p`, let `B` be a symmetric
+continuous bilinear form with `c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and every `v`, and let
+`X` read in `φ` as the linear field `z ↦ A (z - φ p)` near `φ p`. Then `X` is gradient-like near
+`p` for `x ↦ a + B (φ x - φ p) (φ x - φ p) / 2`, for every `a`. -/
+theorem isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq {p : M}
+    {A : E →L[ℝ] E} {B : E →L[ℝ] E →L[ℝ] ℝ} (hB : ∀ u v, B u v = B v u)
+    (hX : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm X
+      =ᶠ[𝓝 (extChartAt 𝓘(ℝ, E) p p)] fun z ↦ A (z - extChartAt 𝓘(ℝ, E) p p))
+    {c : ℝ} (hc : 0 < c) (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) (a : ℝ) :
+    IsGradientLikeAt (fun x ↦ a + B (extChartAt 𝓘(ℝ, E) p x - extChartAt 𝓘(ℝ, E) p p)
+      (extChartAt 𝓘(ℝ, E) p x - extChartAt 𝓘(ℝ, E) p p) / 2) X p := by
+  set φ := extChartAt 𝓘(ℝ, E) p
+  set q : E → ℝ := fun z ↦ a + B (z - φ p) (z - φ p) / 2
+  -- In the chart, the function is the quadratic model `q` near `φ p`.
+  have hq : (fun x ↦ a + B (φ x - φ p) (φ x - φ p) / 2) ∘ φ.symm =ᶠ[𝓝 (φ p)] q := by
+    filter_upwards [extChartAt_target_mem_nhds (I := 𝓘(ℝ, E)) p] with z hz
+    simp only [Function.comp_apply, q, φ.right_inv hz]
+  have hD : fderiv ℝ q = fun y ↦ B (y - φ p) :=
+    funext fun y ↦ ((B.hasFDerivAt_apply_sub_apply_sub_div_two hB (φ p) y).const_add a).fderiv
+  have hB' : HasFDerivAt (fun y ↦ B (y - φ p)) B (φ p) := by
+    simpa only [map_sub] using B.hasFDerivAt.sub_const (B (φ p))
+  refine isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub
+    ((hD ▸ hB').congr_of_eventuallyEq hq.fderiv) ?_ hX hc hcB
+  rw [hq.fderiv_eq, hD]
+  simp
 
 end TauCeti
 
