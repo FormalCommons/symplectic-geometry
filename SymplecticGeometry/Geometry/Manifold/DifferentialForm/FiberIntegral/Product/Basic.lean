@@ -412,12 +412,11 @@ theorem contMDiff_prodFiberIntegrand {EP HP P : Type*} [NormedAddCommGroup EP] [
     (inChartAt_prodFiberIntegrand α hq.1 _ q₀.2 ((extChartAt J q₀.2).map_source hq.2))
 
 /-- **Fibre integrals along smooth vector fields are smooth.** Let `F` be a compact Hausdorff
-manifold of dimension `m` with an orientation `o`, let `B` be boundaryless, and let `α` be a
-`C^n` form of degree `r + m` on `B × F`. If the vector fields `X₁, …, Xᵣ` of `B` are `C^n` on an
-open set `U`, as maps into the tangent bundle, then so is
-`b ↦ ∫_F prodFiberIntegrand α b (X · b)`. -/
-theorem contMDiffOn_integralTopForm_prodFiberIntegrand [FiniteDimensional ℝ E']
-    [BoundarylessManifold I B] {n : ℕ∞} [IsManifold I n B] [IsManifold I 1 B] [IsManifold J ∞ F]
+manifold of dimension `m` with an orientation `o`, and let `α` be a `C^n` form of degree `r + m`
+on `B × F`. If the vector fields `X₁, …, Xᵣ` of `B` are `C^n` on an open set `U`, as maps into
+the tangent bundle, then so is `b ↦ ∫_F prodFiberIntegrand α b (X · b)`. -/
+theorem contMDiffOn_integralTopForm_prodFiberIntegrand [FiniteDimensional ℝ E'] {n : ℕ∞}
+    [IsManifold I n B] [IsManifold I 1 B] [IsManifold J ∞ F]
     [T2Space F] [CompactSpace F] (o : Manifold.Orientation J F (Fin m))
     {α : RoughForm (I.prod J) (B × F) ℝ (r + m)} (hα : IsSmoothForm (I.prod J) n α)
     {U : Set B} (hU : IsOpen U) {X : Fin r → (b : B) → TangentSpace I b}
@@ -498,10 +497,10 @@ private theorem prodFiberIntegralRoughForm_apply (o : Manifold.Orientation J F (
     prodFiberIntegralAlternatingMap_apply]
 
 /-- **The fibre integral is smooth.** For a smooth form `α` of degree `r + m` on `B × F`, with
-`B` boundaryless and `F` compact, Hausdorff and oriented by `o`, the form
-`b ↦ (v ↦ ∫_F prodFiberIntegrand α b v)` on `B` is smooth. Its values on the frame of the
-tangent trivialization at a point are integrals along smooth vector fields on the base set. -/
-private theorem isSmoothForm_prodFiberIntegralRoughForm [BoundarylessManifold I B] [T2Space F]
+`F` compact, Hausdorff and oriented by `o`, the form `b ↦ (v ↦ ∫_F prodFiberIntegrand α b v)`
+on `B` is smooth. Its values on the frame of the tangent trivialization at a point are integrals
+along smooth vector fields on the base set. -/
+private theorem isSmoothForm_prodFiberIntegralRoughForm [T2Space F]
     (o : Manifold.Orientation J F (Fin m))
     (α : SmoothForm (I.prod J) (B × F) ℝ (r + m)) :
     IsSmoothForm I ∞ (prodFiberIntegralRoughForm o α) := by
@@ -515,11 +514,11 @@ private theorem isSmoothForm_prodFiberIntegralRoughForm [BoundarylessManifold I 
     (contMDiffOn_integralTopForm_prodFiberIntegrand (n := ⊤) o α.isSmoothForm e.open_baseSet
       hX).contMDiffAt (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt E (TangentSpace I) x))
 
-variable [BoundarylessManifold I B] [T2Space F]
+variable [T2Space F]
 
-/-- **The fibre integral on a product.** For `B` boundaryless and `F` compact, Hausdorff and
-oriented by `o`, the linear map sending a smooth form `α` of degree `r + m` on `B × F` to the
-smooth `r`-form on `B` whose value at `b` on `v₁, …, vᵣ` is the integral over `F` of
+/-- **The fibre integral on a product.** For `F` compact, Hausdorff and oriented by `o`, the
+linear map sending a smooth form `α` of degree `r + m` on `B × F` to the smooth `r`-form on `B`
+whose value at `b` on `v₁, …, vᵣ` is the integral over `F` of
 `y ↦ α (b, y) ((v₁, 0), …, (vᵣ, 0), ·)` restricted to the tangent vectors `(0, w)` of the fibre,
 that is, of `prodFiberIntegrand α b v`. -/
 def prodFiberIntegral (o : Manifold.Orientation J F (Fin m)) :
