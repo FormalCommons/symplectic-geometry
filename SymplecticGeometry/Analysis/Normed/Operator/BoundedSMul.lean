@@ -32,9 +32,11 @@ proposition, it agrees with the instance that the route above gives.
 
 The same obstruction keeps instance search from finding `NormSMulClass 𝕜' (E →SL[σ₁₂] F)`
 through `NormedSpace.toNormSMulClass` on such spaces. The instance
-`ContinuousLinearMap.normSMulClass` is likewise stated on `E →SL[σ₁₂] F` itself, for a normed
-division ring `𝕜'` acting on `F` with `‖c • y‖ = ‖c‖ * ‖y‖`. Its proof is Mathlib's
-`NormedDivisionRing.toNormSMulClass`, applied to `ContinuousLinearMap.isBoundedSMul`.
+`ContinuousLinearMap.normSMulClass` is likewise stated on `E →SL[σ₁₂] F` itself, for a
+seminormed ring `𝕜'` acting on `F` with `‖c • y‖ = ‖c‖ * ‖y‖`. One bound is
+`ContinuousLinearMap.opNorm_smul_le`. For the other, when `‖c‖ ≠ 0`, the bound
+`‖c‖ * ‖f x‖ ≤ ‖c • f‖ * ‖x‖` and `ContinuousLinearMap.opNorm_le_bound` give
+`‖f‖ ≤ ‖c • f‖ / ‖c‖`.
 
 ## Main results
 
@@ -52,26 +54,27 @@ variable {𝕜 𝕜₂ 𝕜' E F : Type*} [NontriviallyNormedField 𝕜] [Nontri
 
 section SeminormedRing
 
-variable [SeminormedRing 𝕜'] [Module 𝕜' F] [IsBoundedSMul 𝕜' F] [SMulCommClass 𝕜₂ 𝕜' F]
+variable [SeminormedRing 𝕜'] [Module 𝕜' F] [SMulCommClass 𝕜₂ 𝕜' F]
 
 /-- Scalar multiplication by a seminormed ring `𝕜'` acting boundedly on `F` is bounded on the
 space of continuous semilinear maps `E →SL[σ₁₂] F` with the operator norm. -/
-instance isBoundedSMul : IsBoundedSMul 𝕜' (E →SL[σ₁₂] F) :=
+instance isBoundedSMul [IsBoundedSMul 𝕜' F] : IsBoundedSMul 𝕜' (E →SL[σ₁₂] F) :=
   .of_norm_smul_le opNorm_smul_le
 
+/-- Scalar multiplication by a seminormed ring `𝕜'` acting on `F` with `‖c • y‖ = ‖c‖ * ‖y‖`
+satisfies `‖c • f‖ = ‖c‖ * ‖f‖` on the space of continuous semilinear maps `E →SL[σ₁₂] F` with
+the operator norm. -/
+instance normSMulClass [NormSMulClass 𝕜' F] : NormSMulClass 𝕜' (E →SL[σ₁₂] F) where
+  norm_smul c f := by
+    refine le_antisymm (opNorm_smul_le c f) ?_
+    rcases (norm_nonneg c).eq_or_lt with h | h
+    · simp [← h]
+    · rw [← le_div_iff₀' h]
+      refine opNorm_le_bound _ (div_nonneg (norm_nonneg _) h.le) fun x ↦ ?_
+      rw [div_mul_eq_mul_div, le_div_iff₀' h, ← norm_smul, ← smul_apply]
+      exact le_opNorm (c • f) x
+
 end SeminormedRing
-
-section NormedDivisionRing
-
-variable [NormedDivisionRing 𝕜'] [Module 𝕜' F] [NormSMulClass 𝕜' F] [SMulCommClass 𝕜₂ 𝕜' F]
-
-/-- Scalar multiplication by a normed division ring `𝕜'` acting on `F` with
-`‖c • y‖ = ‖c‖ * ‖y‖` satisfies `‖c • f‖ = ‖c‖ * ‖f‖` on the space of continuous semilinear maps
-`E →SL[σ₁₂] F` with the operator norm. -/
-instance normSMulClass : NormSMulClass 𝕜' (E →SL[σ₁₂] F) :=
-  NormedDivisionRing.toNormSMulClass
-
-end NormedDivisionRing
 
 end ContinuousLinearMap
 
