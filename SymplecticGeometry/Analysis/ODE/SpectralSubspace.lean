@@ -37,7 +37,8 @@ If `A` is hyperbolic, in the real form of Tau Ceti's
 `ContinuousLinearMap.exists_projection_exponential_bounds` (no `v, w`, not both zero, with
 `A v = -ω • w` and `A w = ω • v`), then the spectral subspace for the imaginary axis is `⊥`, so
 the two half-plane spectral subspaces are complementary. So are the stable and unstable subspaces,
-by the exponential dichotomy. Hence the two inclusions are equalities.
+by the exponential dichotomy (`ContinuousLinearMap.isCompl_stableSubspace_unstableSubspace`, in
+`SymplecticGeometry.Analysis.ODE.ExponentialDichotomy`). Hence the two inclusions are equalities.
 
 The operator `B` follows the one in the proof of Tau Ceti's
 `ContinuousLinearMap.exists_projection_exponential_bounds_of_aeval_eq_zero`, written here as a
@@ -49,9 +50,8 @@ polynomial in `A` through a Bézout identity instead of through an idempotent.
   its spectral subspace for the imaginary axis.
 * `ContinuousLinearMap.spectralSubspace_re_neg_le_stableSubspace` and
   `ContinuousLinearMap.spectralSubspace_re_pos_le_unstableSubspace`: the inclusions.
-* `ContinuousLinearMap.isCompl_stableSubspace_unstableSubspace` and
-  `ContinuousLinearMap.isCompl_spectralSubspace_re_neg_re_pos`: for a hyperbolic operator, the
-  two splittings.
+* `Module.End.isCompl_spectralSubspace_re_neg_re_pos`: for a hyperbolic operator, the two
+  half-plane spectral subspaces are complementary.
 * `ContinuousLinearMap.stableSubspace_eq_spectralSubspace_re_neg` and
   `ContinuousLinearMap.unstableSubspace_eq_spectralSubspace_re_pos`: the equalities for a
   hyperbolic operator, and `ContinuousLinearMap.finrank_stableSubspace_eq_finrank_spectralSubspace`.
@@ -80,6 +80,18 @@ theorem spectralSubspace_re_eq_zero_eq_bot {f : Module.End ℝ E}
     (q := minpoly ℝ f) fun z hz => re_ne_zero_of_aeval_minpoly_eq_zero hf hz
   refine Submodule.disjoint_def.1 hdisj x hx ((mem_maxGenEigenspace _ _ _).2 ⟨1, ?_⟩)
   simp [minpoly.aeval]
+
+/-- If no pair `v, w`, not both zero, has `f v = -ω • w` and `f w = ω • v`, then the spectral
+subspaces of `f` for the open left and right half-planes are complementary. -/
+theorem isCompl_spectralSubspace_re_neg_re_pos {f : Module.End ℝ E}
+    (hf : ∀ (ω : ℝ) (v w : E), f v = -ω • w → f w = ω • v → v = 0 ∧ w = 0) :
+    IsCompl (f.spectralSubspace {z | z.re < 0}) (f.spectralSubspace {z | 0 < z.re}) := by
+  have h := f.isCompl_spectralSubspace_compl (S := {z | z.re < 0}) fun z hz => by simpa using hz
+  rwa [f.spectralSubspace_eq_sup (S := {z | z.re < 0}ᶜ) (T := {z | z.re = 0})
+      fun z hz => by simpa using hz,
+    show {z : ℂ | z.re < 0}ᶜ ∩ {z | z.re = 0} = {z | z.re = 0} by ext; simp; grind,
+    spectralSubspace_re_eq_zero_eq_bot hf, bot_sup_eq,
+    show {z : ℂ | z.re < 0}ᶜ \ {z | z.re = 0} = {z | 0 < z.re} by ext; simp; grind] at h
 
 end Module.End
 
@@ -160,40 +172,14 @@ theorem spectralSubspace_re_pos_le_unstableSubspace (A : E →L[ℝ] E) :
 
 variable {A : E →L[ℝ] E}
 
-/-- If no pair `v, w`, not both zero, has `A v = -ω • w` and `A w = ω • v`, then the stable and
-unstable subspaces of `A` are complementary. -/
-theorem isCompl_stableSubspace_unstableSubspace
-    (hA : ∀ (ω : ℝ) (v w : E), A v = -ω • w → A w = ω • v → v = 0 ∧ w = 0) :
-    IsCompl A.stableSubspace A.unstableSubspace := by
-  obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ := A.exists_projection_exponential_bounds hA
-  exact isCompl_stableSubspace_unstableSubspace_of_exponential_bounds (K := K) hα hP hAP hs hu
-
-/-- If no pair `v, w`, not both zero, has `A v = -ω • w` and `A w = ω • v`, then the spectral
-subspaces of `A` for the open left and right half-planes are complementary. -/
-theorem isCompl_spectralSubspace_re_neg_re_pos
-    (hA : ∀ (ω : ℝ) (v w : E), A v = -ω • w → A w = ω • v → v = 0 ∧ w = 0) :
-    IsCompl (Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re < 0})
-      (Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | 0 < z.re}) := by
-  have h0 := Module.End.spectralSubspace_re_eq_zero_eq_bot (f := (A : E →ₗ[ℝ] E)) hA
-  refine ⟨Module.End.disjoint_spectralSubspace (Set.disjoint_left.2
-    fun z (h1 : z.re < 0) (h2 : 0 < z.re) => lt_asymm h1 h2), codisjoint_iff.2 (eq_top_iff.2 ?_)⟩
-  rw [← Module.End.spectralSubspace_univ]
-  refine (Module.End.spectralSubspace_le_sup (S := Set.univ) (T := {z | z.re < 0})
-    (by simp)).trans (sup_le_sup (Module.End.spectralSubspace_mono Set.inter_subset_right) ?_)
-  refine (Module.End.spectralSubspace_le_sup (T := {z | 0 < z.re}) (by simp)).trans
-    (sup_le (Module.End.spectralSubspace_mono Set.inter_subset_right) ?_)
-  refine (Module.End.spectralSubspace_mono (T := {z | z.re = 0}) fun z hz => ?_).trans
-    (h0 ▸ bot_le)
-  simp only [Set.mem_sdiff, Set.mem_univ, Set.mem_ofPred_eq, true_and, not_lt] at hz ⊢
-  exact le_antisymm hz.2 hz.1
-
 /-- If no pair `v, w`, not both zero, has `A v = -ω • w` and `A w = ω • v`, then the stable
 subspace of `A` is its spectral subspace for the open left half-plane. -/
 theorem stableSubspace_eq_spectralSubspace_re_neg
     (hA : ∀ (ω : ℝ) (v w : E), A v = -ω • w → A w = ω • v → v = 0 ∧ w = 0) :
     A.stableSubspace = Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re < 0} := by
   have h1 := Submodule.finrank_add_eq_of_isCompl (isCompl_stableSubspace_unstableSubspace hA)
-  have h2 := Submodule.finrank_add_eq_of_isCompl (isCompl_spectralSubspace_re_neg_re_pos hA)
+  have h2 := Submodule.finrank_add_eq_of_isCompl 
+    (Module.End.isCompl_spectralSubspace_re_neg_re_pos (f := (A : E →ₗ[ℝ] E)) hA)
   have h3 := Submodule.finrank_mono A.spectralSubspace_re_neg_le_stableSubspace
   have h4 := Submodule.finrank_mono A.spectralSubspace_re_pos_le_unstableSubspace
   exact (Submodule.eq_of_le_of_finrank_eq A.spectralSubspace_re_neg_le_stableSubspace
@@ -205,7 +191,8 @@ theorem unstableSubspace_eq_spectralSubspace_re_pos
     (hA : ∀ (ω : ℝ) (v w : E), A v = -ω • w → A w = ω • v → v = 0 ∧ w = 0) :
     A.unstableSubspace = Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | 0 < z.re} := by
   have h1 := Submodule.finrank_add_eq_of_isCompl (isCompl_stableSubspace_unstableSubspace hA)
-  have h2 := Submodule.finrank_add_eq_of_isCompl (isCompl_spectralSubspace_re_neg_re_pos hA)
+  have h2 := Submodule.finrank_add_eq_of_isCompl 
+    (Module.End.isCompl_spectralSubspace_re_neg_re_pos (f := (A : E →ₗ[ℝ] E)) hA)
   have h3 := Submodule.finrank_mono A.spectralSubspace_re_neg_le_stableSubspace
   have h4 := Submodule.finrank_mono A.spectralSubspace_re_pos_le_unstableSubspace
   exact (Submodule.eq_of_le_of_finrank_eq A.spectralSubspace_re_pos_le_unstableSubspace
