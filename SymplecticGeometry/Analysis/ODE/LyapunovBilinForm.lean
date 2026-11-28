@@ -11,6 +11,7 @@ public import TauCeti.Analysis.ODE.Linear
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Topology.LocallyConstant.Basic
+import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.Linear
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
@@ -76,10 +77,13 @@ and the index is Sylvester's law of inertia for a definite splitting,
 `QuadraticForm.sigNeg_eq_finrank_of_isCompl_of_negDef`. The existence of such a form is
 Tau Ceti's
 `ContinuousLinearMap.hasLyapunovForm_iff_forall_eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul`
-read through the same equivalence `e`, as `⟪S (e ·), e ·⟫`. Its persistence near `A` follows the
-proof of Tau Ceti's `ContinuousLinearMap.HasLyapunovForm.exists_eventually_nhds`. The subdivision of
-`unitInterval` comes from a Lebesgue number of the cover by the sets of times on which one form
-serves (Tau Ceti's `TauCeti.lebesgue_number_lemma_of_metric_of_mem_nhds`), as in the proof of
+read through the same equivalence `e`, as `⟪S (e ·), e ·⟫`. In both of these transfers the
+coercivity constant moves along `e` by
+`ContinuousLinearEquiv.exists_pos_forall_mul_norm_sq_le_comp`. The persistence of such a form
+near `A` follows the proof of Tau Ceti's
+`ContinuousLinearMap.HasLyapunovForm.exists_eventually_nhds`. The subdivision of `unitInterval`
+comes from a Lebesgue number of the cover by the sets of times on which one form serves (Tau
+Ceti's `TauCeti.lebesgue_number_lemma_of_metric_of_mem_nhds`), as in the proof of
 Mathlib's `exists_monotone_Icc_subset_open_cover_unitInterval`.
 
 ## References
@@ -216,15 +220,11 @@ theorem apply_self_neg_of_mem_stableSubspace (hB : ∀ u v, B u v = B v u) (hc :
   have hSsymm : (S : F →ₗ[ℝ] F).IsSymmetric := fun u w ↦ by
     simp only [coe_coe]
     rw [hS, real_inner_comm, hS, hB]
-  -- `B'` is a Lyapunov form of the conjugate of `A`, with a constant from compactness.
-  obtain ⟨c', hc', hc'B'⟩ := isCompact_singleton.exists_pos_forall_mul_norm_sq_le_compRight B'
-    (T := {e.conjContinuousAlgEquiv A}) fun _ hA' u hu ↦ by
-      rw [hA', hB', ContinuousLinearEquiv.conjContinuousAlgEquiv_apply_apply, e.symm_apply_apply]
-      exact (mul_pos hc (pow_pos (norm_pos_iff.2 (e.symm.map_ne_zero_iff.2 hu)) 2)).trans_le
-        (hcB _)
+  -- `B'` is a Lyapunov form of the conjugate of `A`, with another constant.
+  obtain ⟨c', hc', hc'B⟩ := e.symm.exists_pos_forall_mul_norm_sq_le_comp hc hcB
   have hcS (u : F) : c' * ‖u‖ ^ 2 ≤ ⟪S (e.conjContinuousAlgEquiv A u), u⟫_ℝ := by
-    rw [hS, hB, ← hB']
-    exact hc'B' _ rfl u
+    rw [hS, hB, ContinuousLinearEquiv.conjContinuousAlgEquiv_apply_apply, e.symm_apply_apply]
+    exact hc'B u
   have h := inner_apply_self_neg_of_mem_stableSubspace hSsymm hc' hcS
     (e.apply_mem_stableSubspace_conjContinuousAlgEquiv_iff.2 hv) (e.map_ne_zero_iff.2 hv0)
   rwa [hS, e.symm_apply_apply] at h
@@ -299,11 +299,9 @@ theorem exists_le_apply_iff_forall_eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul
   have hBA (v : X) : B v (A v) = ⟪S (e.conjContinuousAlgEquiv A (e v)), e v⟫_ℝ := by
     rw [hBe, hS.apply_clm, real_inner_comm,
       ContinuousLinearEquiv.conjContinuousAlgEquiv_apply_apply, e.symm_apply_apply]
-  obtain ⟨c', hc', hc'B⟩ := isCompact_singleton.exists_pos_forall_mul_norm_sq_le_compRight B
-    (T := {A}) fun _ hA' v hv ↦ by
-      rw [hA', hBA]
-      exact (mul_pos hc (pow_pos (norm_pos_iff.2 (e.map_ne_zero_iff.2 hv)) 2)).trans_le (hcS _)
-  exact ⟨B, fun u w ↦ by rw [hBe, hBe, hS.apply_clm, real_inner_comm], c', hc', hc'B A rfl⟩
+  obtain ⟨c', hc', hc'B⟩ := e.exists_pos_forall_mul_norm_sq_le_comp hc hcS
+  exact ⟨B, fun u w ↦ by rw [hBe, hBe, hS.apply_clm, real_inner_comm], c', hc',
+    fun v ↦ by rw [hBA]; exact hc'B v⟩
 
 /-- **The stable dimension is locally constant among hyperbolic operators.** If `A` has no
 rotating pair, then every operator close enough to `A` has a stable subspace of the same
