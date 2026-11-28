@@ -45,6 +45,8 @@ pullbacks are reached through `TauCeti.SmoothForm.coe_mpullback`.
 * `TauCeti.RoughForm.isSemibasicAt_iff_of_degree_two` and
   `TauCeti.RoughForm.isSemibasic_iff_of_degree_two`: a two-form is semibasic for `f` exactly
   when it vanishes on each pair whose second vector is in the kernel of the differential of `f`.
+  So two smooth two-forms that agree on all such pairs differ by a semibasic form
+  (`TauCeti.SmoothForm.isSemibasic_sub_of_apply_eq`).
 * Closure of both predicates under `0`, `+`, `-` and real multiples, and every `0`-form is
   semibasic. `TauCeti.SmoothForm.isSemibasic_add`, `TauCeti.SmoothForm.isSemibasic_smul`, … and
   `TauCeti.SmoothForm.isSemibasic_iff` state closure and the vanishing on vertical arguments for
@@ -517,6 +519,15 @@ theorem isSemibasic_sub {α β : SmoothForm I M F k} (hα : RoughForm.IsSemibasi
     RoughForm.IsSemibasic (F := F) IB f (α - β).val := by
   rw [Submodule.coe_sub]
   exact hα.sub hβ
+
+/-- Two smooth two-forms that agree on every pair whose second vector is sent to zero by the
+differential of `f` differ by a form semibasic for `f`. -/
+theorem isSemibasic_sub_of_apply_eq {α β : SmoothForm I M F 2}
+    (h : ∀ (x : M) (u v : TangentSpace I x), mfderiv I IB f x v = 0 →
+      α.val x ![u, v] = β.val x ![u, v]) :
+    RoughForm.IsSemibasic (F := F) IB f (α - β).val :=
+  RoughForm.isSemibasic_iff_of_degree_two.2 fun x u v hv ↦ by
+    rw [Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply, h x u v hv, sub_self]
 
 end Linear
 
