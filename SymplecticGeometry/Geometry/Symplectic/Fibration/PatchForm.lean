@@ -40,7 +40,8 @@ the first term being extended by zero off `W`.
 
 ## Implementation notes
 
-The smoothness of the first term is `TauCeti.isSmoothForm_fun_smul_of_mpullback_subtypeVal`.
+The form `τ'` is the blend `TauCeti.SmoothForm.blend` of `ψ^* τ`, smooth over `W`, and
+`pr₂^* σ` by the weight `(x, y) ↦ χ x`.
 Vertical closedness is the blending lemma
 `TauCeti.RoughForm.IsVerticallyClosedOn.smul_add_one_sub_smul_of_tsupport_subset`, for the
 weight `χ` supported in `W`. Its hypotheses hold: over `W`, `ψ^* τ` is vertically closed by
@@ -116,9 +117,7 @@ theorem MapFiber.Atlas.IsContMDiff.exists_isVerticallyClosed_eq_mpullback_patchM
     SmoothForm.mpullback Prod.snd contMDiff_snd σ
   set ν := νs.val
   have hWo : IsOpen W := e.isOpen_patchSet b₀
-  have hbφ : b ∈ φ.source := by rw [extChartAt_source]; exact hb.2
-  have hbW : φ b ∈ W :=
-    e.mem_patchSet_iff.2 ⟨φ.map_source hbφ, by rw [φ.left_inv hbφ]; exact hb.1⟩
+  have hbW : φ b ∈ W := e.extChartAt_mem_patchSet hb
   -- A bump function `χ` on `EB`, equal to `1` near `φ b` and supported in `W`.
   obtain ⟨ε, hε, hεW⟩ := Metric.isOpen_iff.1 hWo _ hbW
   let χ : ContDiffBump (φ b) := ⟨ε / 4, ε / 2, by positivity, by linarith⟩
@@ -134,12 +133,10 @@ theorem MapFiber.Atlas.IsContMDiff.exists_isVerticallyClosed_eq_mpullback_patchM
   -- The facts about the two forms that are blended.
   set WU : TopologicalSpace.Opens (EB × F) := ⟨W ×ˢ univ, hWo.prod isOpen_univ⟩
   have hμ := hA.contMDiffOn_mpullback_patchMap b' b₀ τ
-  have h₁ := isSmoothForm_fun_smul_of_mpullback_subtypeVal (W := WU) hg hgW
-    (isSmoothForm_mpullback_subtypeVal_of_contMDiffOn hμ)
-  have h₂ := νs.isSmoothForm.fun_smul ((contMDiff_const (c := (1 : ℝ))).sub hg)
   let τ' : SmoothTwoForm (𝓘(ℝ, EB).prod IF) (EB × F) :=
-    ⟨fun z ↦ χ z.1 • μ z + (1 - χ z.1) • ν z, (h₁.add h₂).mem_smoothBundleForms⟩
-  have hτ' (z : EB × F) : τ'.val z = χ z.1 • μ z + (1 - χ z.1) • ν z := rfl
+    SmoothForm.blend (W := WU) _ hg hgW μ (isSmoothForm_mpullback_subtypeVal_of_contMDiffOn hμ) νs
+  have hτ' (z : EB × F) : τ'.val z = χ z.1 • μ z + (1 - χ z.1) • ν z :=
+    SmoothForm.blend_apply _ _ _ _ _ _ z
   have : Nonempty B := ⟨b⟩
   have hσc : σ.IsClosed := hτ.isClosed_of_restrictsTo hA hτσ
   have hνc : RoughForm.IsVerticallyClosedOn 𝓘(ℝ, EB) Prod.fst ν univ :=

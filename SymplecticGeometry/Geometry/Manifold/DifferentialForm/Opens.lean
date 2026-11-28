@@ -66,7 +66,9 @@ and the pull-back of restricted forms along a partial diffeomorphism of open sub
   (`TauCeti.isSmoothForm_mpullback_subtypeVal_of_contMDiffOn`).
 * The product `f • μ` of a form `μ` whose restriction to `U` is `C^n` with a `C^n` function `f`
   whose support lies in `U` is a `C^n` form on `M`
-  (`TauCeti.isSmoothForm_fun_smul_of_mpullback_subtypeVal`).
+  (`TauCeti.isSmoothForm_fun_smul_of_mpullback_subtypeVal`). For such `f` and `μ` and a smooth
+  form `ν` on `M`, the blend `f • μ + (1 - f) • ν` is the smooth form
+  `TauCeti.SmoothForm.blend f hf hfW μ hμ ν`.
 * For a form `γ` and a vector field `Z` that are both `C^n` on `U`, the restriction of `ι_Z γ`
   to `U` is a `C^n` form (`TauCeti.isSmoothForm_mpullback_subtypeVal_interior`), although
   `ι_Z γ` need not be smooth on all of `M`. For a smooth form `γ`, this restriction is the smooth
@@ -291,6 +293,27 @@ theorem isSmoothForm_fun_smul_of_mpullback_subtypeVal {n : WithTop ℕ∞} {W : 
   rw [isSmoothForm_def]
   exact ContMDiffOn.smul_section_of_tsupport hf.contMDiffOn W.isOpen hfW fun x hx ↦
     ((contMDiffAt_mpullback_subtypeVal_iff μ ⟨x, hx⟩).1 (hμ.contMDiff _)).contMDiffWithinAt
+
+/-- **Blending two forms by a cut-off.** Let `W` be an open set of `M`, `f` a smooth function
+whose topological support lies in `W`, `μ` a form on `M` whose restriction to `W` is smooth, and
+`ν` a smooth form on `M`. This is the smooth form `f • μ + (1 - f) • ν` on `M`. It is `μ` at the
+points where `f = 1` and `ν` at those where `f = 0`. -/
+noncomputable def SmoothForm.blend {W : Opens M} (f : M → ℝ) (hf : ContMDiff I 𝓘(ℝ) ∞ f)
+    (hfW : tsupport f ⊆ W) (μ : RoughForm I M F k)
+    (hμ : IsSmoothForm I ∞ (TauCeti.mpullback I I (Subtype.val : W → M) μ))
+    (ν : SmoothForm I M F k) :
+    SmoothForm I M F k :=
+  ⟨fun x ↦ f x • μ x + (1 - f x) • ν.val x,
+    ((isSmoothForm_fun_smul_of_mpullback_subtypeVal hf hfW hμ).add
+      (ν.isSmoothForm.fun_smul ((contMDiff_const (c := (1 : ℝ))).sub hf))).mem_smoothBundleForms⟩
+
+@[simp]
+theorem SmoothForm.blend_apply {W : Opens M} (f : M → ℝ) (hf : ContMDiff I 𝓘(ℝ) ∞ f)
+    (hfW : tsupport f ⊆ W) (μ : RoughForm I M F k)
+    (hμ : IsSmoothForm I ∞ (TauCeti.mpullback I I (Subtype.val : W → M) μ))
+    (ν : SmoothForm I M F k) (x : M) :
+    (SmoothForm.blend f hf hfW μ hμ ν).val x = f x • μ x + (1 - f x) • ν.val x :=
+  (rfl)
 
 /-- Let `ξ` be a `C^n` form on an open subset `U` of `M` and `f` a `C^n` function on `M` whose
 topological support lies in `U`. Then the product of `f` with the extension by zero of `ξ` to `M`
