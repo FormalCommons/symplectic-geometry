@@ -9,9 +9,11 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Basic
 
 /-!
-# Bounding a sum with at most one nonzero term
+# Bounding a product with at most one nontrivial factor
 
 A supplement to `Mathlib.Algebra.Order.BigOperators.Group.Finset`:
+`Finset.prod_le_of_forall_le_of_ne_one_imp_eq` bounds a finite product by `c ≥ 1` when every
+factor is at most `c` and no two distinct factors differ from `1`. Its additive form
 `Finset.sum_le_of_forall_le_of_ne_zero_imp_eq` bounds a finite sum by `c ≥ 0` when every term is
 at most `c` and no two distinct terms are nonzero.
 -/
@@ -20,17 +22,19 @@ public section
 
 namespace Finset
 
-variable {ι M : Type*} [AddCommMonoid M] [Preorder M] {s : Finset ι} {f : ι → M} {c : M}
+variable {ι M : Type*} [CommMonoid M] [Preorder M] {s : Finset ι} {f : ι → M} {c : M}
 
-/-- If `0 ≤ c`, every term `f i` with `i ∈ s` is at most `c`, and at most one of them is
-nonzero, then `∑ i ∈ s, f i ≤ c`. -/
-theorem sum_le_of_forall_le_of_ne_zero_imp_eq (hc : 0 ≤ c) (hle : ∀ i ∈ s, f i ≤ c)
-    (hf : ∀ i ∈ s, ∀ j ∈ s, f i ≠ 0 → f j ≠ 0 → i = j) : ∑ i ∈ s, f i ≤ c := by
-  by_cases! h : ∃ i ∈ s, f i ≠ 0
+/-- If `1 ≤ c`, every factor `f i` with `i ∈ s` is at most `c`, and at most one of them differs
+from `1`, then `∏ i ∈ s, f i ≤ c`. -/
+@[to_additive /-- If `0 ≤ c`, every term `f i` with `i ∈ s` is at most `c`, and at most one of
+them is nonzero, then `∑ i ∈ s, f i ≤ c`. -/]
+theorem prod_le_of_forall_le_of_ne_one_imp_eq (hc : 1 ≤ c) (hle : ∀ i ∈ s, f i ≤ c)
+    (hf : ∀ i ∈ s, ∀ j ∈ s, f i ≠ 1 → f j ≠ 1 → i = j) : ∏ i ∈ s, f i ≤ c := by
+  by_cases! h : ∃ i ∈ s, f i ≠ 1
   · obtain ⟨i, hi, hfi⟩ := h
-    rw [sum_eq_single_of_mem i hi fun j hj hji ↦ by_contra fun hfj ↦ hji (hf j hj i hi hfj hfi)]
+    rw [prod_eq_single_of_mem i hi fun j hj hji ↦ by_contra fun hfj ↦ hji (hf j hj i hi hfj hfi)]
     exact hle i hi
-  · rwa [sum_eq_zero h]
+  · rwa [prod_eq_one h]
 
 end Finset
 

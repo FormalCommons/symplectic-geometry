@@ -10,6 +10,7 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Algebra.Order.BigOperators.Group.Finset
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
+import TauCeti.Analysis.Calculus.FDeriv.Const
 import TauCeti.Topology.MetricSpace.Thickening
 
 /-!
@@ -39,10 +40,10 @@ cut-offs above at the scales `r / (3 * 4 ^ k)` for `k < N`, which has
 of the one at scale `δ` vanishes unless `δ ≤ infDist x K ≤ 3 * δ`, where `infDist x K` times it is
 at most `3`, and these bands are disjoint, so at each point at most one term of the mean
 contributes (`Finset.sum_le_of_forall_le_of_ne_zero_imp_eq`). The two facts about one cut-off hold
-for any function that is constant on a thickening of `K` or supported in a closed thickening of
-`K`: `SymplecticGeometry.fderiv_eq_zero_of_eqOn_thickening`,
-`SymplecticGeometry.fderiv_eq_zero_of_tsupport_subset_cthickening` and
-`SymplecticGeometry.infDist_mul_norm_fderiv_le_of_tsupport_subset_cthickening`.
+for any function that is constant on a thickening of `K` (Tau Ceti's
+`TauCeti.fderiv_eq_zero_of_eqOn_const`) or supported in a closed thickening of `K`
+(`SymplecticGeometry.fderiv_eq_zero_of_tsupport_subset_cthickening` and
+`SymplecticGeometry.infDist_mul_norm_fderiv_le_of_tsupport_subset_cthickening`).
 -/
 
 public section
@@ -120,16 +121,6 @@ section Band
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
   [NormedSpace 𝕜 E] {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
-/-- A function that is constant on the open `δ`-thickening of a nonempty set `K` has derivative
-zero at every point at distance less than `δ` from `K`. -/
-theorem fderiv_eq_zero_of_eqOn_thickening {K : Set E} (hK : K.Nonempty) {δ : ℝ} {f : E → F}
-    {c : F} (hf : EqOn f (fun _ ↦ c) (thickening δ K)) {x : E} (hx : infDist x K < δ) :
-    fderiv 𝕜 f x = 0 := by
-  have : f =ᶠ[𝓝 x] fun _ ↦ c :=
-    Filter.eventually_of_mem (isOpen_thickening.mem_nhds ((mem_thickening_iff_infDist_lt hK).2 hx))
-      hf
-  rw [this.fderiv_eq, fderiv_const_apply]
-
 /-- A function whose topological support lies in the closed `R`-thickening of a set `K`, with
 `R ≥ 0`, has derivative zero at every point at distance more than `R` from `K`. -/
 theorem fderiv_eq_zero_of_tsupport_subset_cthickening {K : Set E} {R : ℝ} (hR : 0 ≤ R)
@@ -183,8 +174,8 @@ theorem exists_contDiff_cutoff_infDist_mul_norm_fderiv_le_three_div (K : Set E) 
   -- them are nonzero at the same point.
   have hdisj {j k : ℕ} (x : E) (hjk : j < k) (hj : fderiv ℝ (b j) x ≠ 0)
       (hk : fderiv ℝ (b k) x ≠ 0) : False := by
-    have h1 := not_lt.1 fun h ↦ hj (fderiv_eq_zero_of_eqOn_thickening hK
-      ((hb1 j).mono (thickening_subset_cthickening _ _)) h)
+    have h1 := not_lt.1 fun h ↦ hj (TauCeti.fderiv_eq_zero_of_eqOn_const ℝ isOpen_thickening
+      ((hb1 j).mono (thickening_subset_cthickening _ _)) ((mem_thickening_iff_infDist_lt hK).2 h))
     have h2 := not_lt.1 fun h ↦ hk (fderiv_eq_zero_of_tsupport_subset_cthickening
       (by linarith [hδ k]) (hbs k) h)
     linarith [hanti hjk, hδ k]
