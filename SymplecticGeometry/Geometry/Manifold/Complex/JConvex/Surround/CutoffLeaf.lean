@@ -50,7 +50,7 @@ The first two derivatives of the leaf `cutoffLeaf L 1 b c` are
 `SymplecticGeometry.deriv_cutoffLeaf_one` and `SymplecticGeometry.iteratedDeriv_two_cutoffLeaf_one`;
 with the bounds on `p` and `q` they give the case `r ≥ 2` of
 `SymplecticGeometry.isConvexShapeAt_cutoffLeaf` and `SymplecticGeometry.deriv_cutoffLeaf_le`
-below, for `δ = 1`. These estimates, and those of `Surround/BridgeLeaf.lean` and
+below, for `δ = 1`. These estimates, and those of `Surround/BridgeLeaf/` and
 `Surround/ShapeFamily.lean` built on them, take the one hypothesis `IsCutoffScale L`.
 
 ## The cutoff leaf
