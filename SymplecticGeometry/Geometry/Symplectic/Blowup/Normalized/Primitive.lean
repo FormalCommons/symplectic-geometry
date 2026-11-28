@@ -51,10 +51,11 @@ to a primitive `B t` of `ω̃_{ψ_t,l,ε t} - Θ`. The family `B` is smooth by
 `IsNormalizedBallEmbedding.isSmoothFamily_of_eq_on_ballLift`, with the zero form off the lifted
 balls, and `β t = B t - B 0`.
 
-For one normalized ball embedding `ψ` and `0 < ε' ≤ ε`, the constant family `ψ` with widths
-`(1 - t) ε + t ε'` and one weight `l` has such primitives, so Moser's theorem along a family
-(`TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily`) relates the forms of
-width `ε` and `ε'` by a compactly supported diffeotopy of the blowup.
+With these primitives, Moser's theorem along a family
+(`TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily`) relates the forms at
+the two ends of such a family by a compactly supported diffeotopy of the blowup. For one
+normalized ball embedding `ψ` and `0 < ε' ≤ ε`, the constant family `ψ` with widths
+`(1 - t) ε + t ε'` and one weight `l` then relates the forms of width `ε` and `ε'`.
 
 ## Main results
 
@@ -64,6 +65,8 @@ width `ε` and `ε'` by a compactly supported diffeotopy of the blowup.
   along a family of normalized ball embeddings of one weight and smooth widths, the differences
   `ω̃_{ψ_t,l,ε t} - ω̃_{ψ_0,l,ε 0}` have primitives that form a smooth family and vanish off one
   compact set.
+* `IsNormalizedBallEmbedding.exists_diffeotopy_normalizedBlowupForm_of_family`: the forms at the
+  two ends of such a family differ by a compactly supported diffeotopy of the blowup.
 * `IsNormalizedBallEmbedding.exists_diffeotopy_normalizedBlowupForm_of_width_le`: shrinking the
   width of a normalized ball embedding changes its form only by a compactly supported diffeotopy.
 
@@ -363,6 +366,28 @@ theorem exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub
         ((hψ s).ballLiftPartialDiffeomorph_apply ⟨y, hy'⟩).symm⟩
     rw [Submodule.coe_sub, Pi.sub_apply, h, h, sub_zero]
 
+/-- **Moser's argument along a family of normalized ball embeddings.** Let `M` be Hausdorff, `σ`
+symplectic, and `ψ` a smooth family of symplectic ball embeddings of radius `r` whose slices
+`ψ (t, ·)` are normalized ball embeddings of one weight `l` and width `ε t`, for a smooth `ε`.
+Then there is a diffeotopy `Φ` of the blowup that fixes, at all times, every point off a compact
+set, and whose final map pulls `ω̃_{ψ_1,l,ε 1}` back to `ω̃_{ψ_0,l,ε 0}`. -/
+theorem exists_diffeotopy_normalizedBlowupForm_of_family
+    (hψ : ∀ t, IsNormalizedBallEmbedding hN (fun z ↦ ψ (t, z)) r l (ε t))
+    (hψf : IsSymplecticBallFamily σ r ψ) (hε : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ ε)
+    (hσ : σ.IsSymplectic) :
+    ∃ Φ : Diffeotopy 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ (Blowup hN.blowupChart),
+      (∃ K : Set (Blowup hN.blowupChart), IsCompact K ∧ ∀ t, ∀ x ∉ K, Φ (t, x) = x) ∧
+      SmoothForm.mpullback Φ.final Φ.final.contMDiff (hψ 1).normalizedBlowupForm =
+        (hψ 0).normalizedBlowupForm := by
+  obtain ⟨β, hβ, hdβ, K, hK, hβK⟩ :=
+    exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub hψ hψf hε
+  obtain ⟨Φ, hΦK, hΦ⟩ := SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily
+    (fun t ↦ (hψ t).isSymplectic_normalizedBlowupForm
+      (isBlowupProfile_blowupProfile (hψ t).weight_pos (hψ t).width_pos) hσ) hβ hdβ hK hβK
+  refine ⟨Φ, ⟨K, hK, hΦK⟩, ?_⟩
+  rw [Diffeotopy.final_def]
+  exact hΦ 1
+
 /-! ### Changing the width -/
 
 /-- **The form of a normalized ball embedding does not depend on its width, up to isotopy.** Let
@@ -392,17 +417,12 @@ theorem exists_diffeotopy_normalizedBlowupForm_of_width_le {ψ : StdSpace (Fin (
   have hsmooth : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ fun t : unitInterval ↦ (1 - (t : ℝ)) * ε + t * ε' :=
     ((contMDiff_const.sub contMDiff_subtypeVal_Icc).mul contMDiff_const).add
       (contMDiff_subtypeVal_Icc.mul contMDiff_const)
-  obtain ⟨β, hβ, hdβ, K, hK, hβK⟩ := exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub
-    hψt (isSymplecticBallFamily_const hψ.isSymplecticBallEmbedding) hsmooth
-  obtain ⟨Φ, hΦK, hΦ⟩ := SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily
-    (fun t ↦ (hψt t).isSymplectic_normalizedBlowupForm
-      (isBlowupProfile_blowupProfile hl (hψt t).width_pos) hσ) hβ hdβ hK hβK
-  refine ⟨Φ, ⟨K, hK, hΦK⟩, ?_⟩
-  have h := hΦ 1
-  rw [normalizedBlowupForm_congr (hψt 1)
+  obtain ⟨Φ, hΦK, h⟩ := exists_diffeotopy_normalizedBlowupForm_of_family hψt
+    (isSymplecticBallFamily_const hψ.isSymplecticBallEmbedding) hsmooth hσ
+  refine ⟨Φ, hΦK, ?_⟩
+  rwa [normalizedBlowupForm_congr (hψt 1)
       (hψ.of_width_le hl hε' hε'ε (by linarith [hψ.weight_add_width_lt])) rfl (by simp),
     normalizedBlowupForm_congr (hψt 0) hψ rfl (by simp)] at h
-  rwa [Diffeotopy.final_def]
 
 end SymplecticGeometry.IsNormalizedBallEmbedding
 
