@@ -905,9 +905,11 @@ because the orbit of a zero of `μ` is isotropic (Tau Ceti's
   the flow from `p`, which tends to `x`, is eventually
   `C.expI (α t) * C.toHom (mulInvariantExp (β t)) • e.symm (v t)` with
   `α, β, v` differentiable and `v t` near `0`.
-- `exists_mem_stabilizer_slice_eq` (Step 4): with `g` the flow curve of
-  `exists_mem_orbit_maximalIntegralCurve`, `h t` the element
-  `C.expI (α t) * C.toHom (mulInvariantExp (β t))` and
+- `eventually_eq_mfderiv_inv_smul_apply_of_inv_smul_eq_smul_chart_symm`
+  (Step 4, in `KempfNess/SliceCoordinate.lean`): stated for differentiable
+  curves `g`, `h`, `v` with `(g t)⁻¹ • p = h t • e.symm (v t)`, such as `g`
+  the flow curve of `exists_mem_orbit_maximalIntegralCurve`, `h t` the element
+  `C.expI (α t) * C.toHom (mulInvariantExp (β t))`; with
   `k t = (h t₀)⁻¹ * (g t₀)⁻¹ * g t * h t`, one has
   `e.symm (v t) = (k t)⁻¹ • e.symm (v t₀)` for `t ≥ t₀`. Differentiating,
   `ker_sliceOperator_eq` puts the left-trivialized derivative of `k` in
@@ -915,9 +917,9 @@ because the orbit of a zero of `μ` is isotropic (Tau Ceti's
   (`HasLeftTrivializedDerivOn.mem_ambientConnectedComponentOfOne_stabilizer`),
   and `v t = ρ (k t)⁻¹ (v t₀)`, where `ρ` is the tangent representation
   `g ↦ mfderiv (g • ·) x` of `Gc₀` on `S` (Tau Ceti's
-  `tangentRepresentation`): both sides solve the same linear equation
-  (`ODE_solution_unique_of_mem_Icc`). `ρ` preserves `S` and is
-  `J x`-linear, since by
+  `tangentRepresentation`): `t ↦ ρ (k t) (v t)` has derivative `0` by the
+  linear equation for `v` (`constant_of_has_deriv_right_zero`). `ρ`
+  preserves `S` and is `J x`-linear, since by
   `IsComplexifiedAction.mem_stabilizer_iff_of_moment_eq_zero`
   every element of `Gc₀` is `C.expI η * C.toHom u` with `η ∈ 𝔥` and
   `u ∈ H₀`, and `ρ (C.expI η)` is `NormedSpace.exp (J x ∘ A η)` by
@@ -1110,7 +1112,7 @@ proof that needs it as a `Submodule` builds it there.
   `IsClosed.mul_right_of_isCompact`
   and dominated convergence for interval integrals; for the local
   criterion, `HasStrictFDerivAt.toOpenPartialHomeomorph` and
-  `ODE_solution_unique_of_mem_Icc`.
+  `constant_of_has_deriv_right_zero`.
 - From other parts, only merged files: for the local criterion of
   *Sufficiency for polystability*, `IsIntegrable` from
   `Geometry/Manifold/Complex/Integrable.lean` (*Nijenhuis tensor*) and the
@@ -1207,7 +1209,8 @@ Each is a few hundred lines; each is blocked by the issues it names.
        6. `complexOrbitNormal`, `ker_sliceOperator_eq` and
           `exists_eventually_eq_expI_mul_smul_chart_symm`, in
           `KempfNess/HolomorphicSlice.lean`. Blocked by 12.9.3.
-       7. `exists_mem_stabilizer_slice_eq` with the representation of
+       7. `eventually_eq_mfderiv_inv_smul_apply_of_inv_smul_eq_smul_chart_symm`
+          with the representation of
           `Gc₀` on the slice, and `exists_mem_nonzeroPeriods_tendsto_expI_smul`.
           Blocked by 12.9.2, 12.9.5 and 12.9.6.
     10. `isPolystable_of_isSemistable_of_limitPoint_mem_orbit`, in
