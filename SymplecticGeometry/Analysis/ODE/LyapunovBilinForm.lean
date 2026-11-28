@@ -6,15 +6,18 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.QuadraticForm.Signature
+public import Mathlib.Topology.UnitInterval
 public import TauCeti.Analysis.ODE.Linear
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.Linear
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
+import TauCeti.Analysis.InnerProductSpace.LyapunovForm.Hyperbolic
 import TauCeti.Analysis.InnerProductSpace.LyapunovForm.Inertia
 import TauCeti.Analysis.ODE.ExponentialDichotomy.Hyperbolic
 import TauCeti.Topology.Algebra.Module.BilinearForm
+import TauCeti.Topology.MetricSpace.Lebesgue
 import TauCeti.LinearAlgebra.QuadraticForm.Signature
 
 /-!
@@ -33,6 +36,14 @@ bounds a multiple of `‖P w‖ ^ 2` on cones, for an operator `P` commuting wit
 
 * `ContinuousLinearMap.eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul_of_le_apply`: `A` has no
   rotating pair, so it is hyperbolic.
+* `ContinuousLinearMap.exists_le_apply_iff_forall_eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul`:
+  `A` has such a form `B` if and only if it has no rotating pair.
+* `ContinuousLinearMap.eventually_nhds_half_mul_norm_sq_le_apply`: such a form `B` of `A`, with
+  the constant `c / 2`, serves every operator near `A`.
+* `ContinuousLinearMap.exists_forall_mul_norm_sq_le_apply_of_continuous`: along a continuous path
+  `A : unitInterval → (X →L[ℝ] X)` of operators without rotating pairs, there are `N > 0` and
+  symmetric forms `R i`, `i < N`, such that `R i` serves `A t` for every `t ∈ [i / N, (i + 1) / N]`;
+  the negative index of each `R i` is the dimension of the stable subspace of `A 0`.
 * `ContinuousLinearMap.exists_projection_exponential_bounds_of_le_apply`: the flow of `A` has an
   exponential dichotomy.
 * `ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace` and
@@ -57,7 +68,14 @@ linear equivalence of `X` with a Euclidean space, in which `B` becomes `⟪S ·,
 `InnerProductSpace.continuousLinearMapOfBilin`. The absence of rotating pairs follows the proof of
 Tau Ceti's `ContinuousLinearMap.HasLyapunovForm.eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul`,
 and the index is Sylvester's law of inertia for a definite splitting,
-`QuadraticForm.sigNeg_eq_finrank_of_isCompl_of_negDef`.
+`QuadraticForm.sigNeg_eq_finrank_of_isCompl_of_negDef`. The existence of such a form is
+Tau Ceti's
+`ContinuousLinearMap.hasLyapunovForm_iff_forall_eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul`
+read through the same equivalence `e`, as `⟪S (e ·), e ·⟫`. Its persistence near `A` follows the
+proof of Tau Ceti's `ContinuousLinearMap.HasLyapunovForm.exists_eventually_nhds`. The subdivision of
+`unitInterval` comes from a Lebesgue number of the cover by the sets of times on which one form
+serves (Tau Ceti's `TauCeti.lebesgue_number_lemma_of_metric_of_mem_nhds`), as in the proof of
+Mathlib's `exists_monotone_Icc_subset_open_cover_unitInterval`.
 
 ## References
 
@@ -137,6 +155,31 @@ theorem hasDerivAt_neg_apply_self_comp (hB : ∀ u v, B u v = B v u) (P : X →L
   rw [zero_apply, zero_apply, zero_add] at h
   rw [neg_mul]
   exact h.neg
+
+/-- **A Lyapunov bilinear form survives small perturbations.** If `c * ‖v‖ ^ 2 ≤ B v (A v)` for
+every `v`, with `c > 0`, then `c / 2 * ‖v‖ ^ 2 ≤ B v (A' v)` for every `v` and every operator `A'`
+close enough to `A`. -/
+theorem eventually_nhds_half_mul_norm_sq_le_apply (hc : 0 < c)
+    (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) :
+    ∀ᶠ A' in nhds A, ∀ v, c / 2 * ‖v‖ ^ 2 ≤ B v (A' v) := by
+  have hδ : 0 < c / (2 * (‖B‖ + 1)) := by positivity
+  filter_upwards [Metric.ball_mem_nhds A hδ] with A' hA' v
+  rw [Metric.mem_ball, dist_eq_norm] at hA'
+  have hBA : ‖B‖ * ‖A' - A‖ ≤ c / 2 :=
+    calc ‖B‖ * ‖A' - A‖ ≤ (‖B‖ + 1) * (c / (2 * (‖B‖ + 1))) := by
+          gcongr
+          linarith
+      _ = c / 2 := by field_simp
+  have herr : |B v ((A' - A) v)| ≤ c / 2 * ‖v‖ ^ 2 :=
+    calc |B v ((A' - A) v)| ≤ ‖B‖ * ‖v‖ * ‖(A' - A) v‖ := by
+          rw [← Real.norm_eq_abs]
+          exact B.le_opNorm₂ _ _
+      _ ≤ ‖B‖ * ‖v‖ * (‖A' - A‖ * ‖v‖) := by gcongr; exact le_opNorm _ _
+      _ = ‖B‖ * ‖A' - A‖ * ‖v‖ ^ 2 := by ring
+      _ ≤ c / 2 * ‖v‖ ^ 2 := by gcongr
+  have hsplit : B v (A' v) = B v (A v) + B v ((A' - A) v) := by simp
+  have := neg_abs_le (B v ((A' - A) v))
+  linarith [hcB v]
 
 variable [FiniteDimensional ℝ X]
 
@@ -222,5 +265,111 @@ theorem sigNeg_toQuadraticMap_eq_finrank_stableSubspace (hB : ∀ u v, B u v = B
   · rcases eq_or_ne v 0 with rfl | hv0
     · simp
     simpa using (apply_self_pos_of_mem_unstableSubspace hB hc hcB hv hv0).le
+
+/-- **Hyperbolic operators have Lyapunov bilinear forms.** On a finite-dimensional real normed
+space, there are a symmetric continuous bilinear form `B` and `c > 0` with
+`c * ‖v‖ ^ 2 ≤ B v (A v)` for every `v` if and only if `A` has no rotating pair: no `ω` and `v, w`,
+not both zero, with `A v = -ω • w` and `A w = ω • v`. -/
+theorem exists_le_apply_iff_forall_eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul :
+    (∃ B : X →L[ℝ] X →L[ℝ] ℝ, (∀ u v, B u v = B v u) ∧ ∃ c > 0, ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) ↔
+      ∀ (ω : ℝ) (v w : X), A v = -ω • w → A w = ω • v → v = 0 ∧ w = 0 := by
+  refine ⟨fun ⟨B, hB, c, hc, hcB⟩ _ _ _ hv hw ↦
+    eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul_of_le_apply hB hc hcB hv hw, fun h ↦ ?_⟩
+  -- Identify `X` with a Euclidean space `F`, and take a Lyapunov form `S` of the conjugate of `A`.
+  let F := EuclideanSpace ℝ (Fin (finrank ℝ X))
+  let e : X ≃L[ℝ] F := .ofFinrankEq (finrank_euclideanSpace_fin (𝕜 := ℝ)).symm
+  obtain ⟨S, hS, c, hc, hcS⟩ := hasLyapunovForm_iff.1 <|
+    (hasLyapunovForm_iff_forall_eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul
+      (A := e.conjContinuousAlgEquiv A)).2 fun ω u w hu hw ↦ by
+        rw [ContinuousLinearEquiv.conjContinuousAlgEquiv_apply_apply] at hu hw
+        have hu' : A (e.symm u) = -ω • e.symm w := by
+          rw [← map_smul, ← hu, e.symm_apply_apply]
+        have hw' : A (e.symm w) = ω • e.symm u := by
+          rw [← map_smul, ← hw, e.symm_apply_apply]
+        obtain ⟨h₁, h₂⟩ := h ω _ _ hu' hw'
+        exact ⟨e.symm.map_eq_zero_iff.1 h₁, e.symm.map_eq_zero_iff.1 h₂⟩
+  -- The form `⟪S (e ·), e ·⟫` is a Lyapunov bilinear form of `A`.
+  let B : X →L[ℝ] X →L[ℝ] ℝ :=
+    ((innerSL ℝ : F →L[ℝ] F →L[ℝ] ℝ) ∘L S).bilinearComp (e : X →L[ℝ] F) (e : X →L[ℝ] F)
+  have hBe (u w : X) : B u w = ⟪S (e u), e w⟫_ℝ := by
+    rw [bilinearComp_apply, comp_apply, innerSL_apply_apply, ContinuousLinearEquiv.coe_coe]
+  have hBA (v : X) : B v (A v) = ⟪S (e.conjContinuousAlgEquiv A (e v)), e v⟫_ℝ := by
+    rw [hBe, hS.apply_clm, real_inner_comm,
+      ContinuousLinearEquiv.conjContinuousAlgEquiv_apply_apply, e.symm_apply_apply]
+  set N := ‖(e.symm : F →L[ℝ] X)‖
+  have hN : 0 ≤ N := norm_nonneg _
+  refine ⟨B, fun u w ↦ by rw [hBe, hBe, hS.apply_clm, real_inner_comm], c / (N + 1) ^ 2,
+    by positivity, fun v ↦ ?_⟩
+  have hv : ‖v‖ ≤ (N + 1) * ‖e v‖ :=
+    calc ‖v‖ = ‖(e.symm : F →L[ℝ] X) (e v)‖ := by simp
+      _ ≤ N * ‖e v‖ := le_opNorm _ _
+      _ ≤ (N + 1) * ‖e v‖ := by gcongr; linarith
+  calc c / (N + 1) ^ 2 * ‖v‖ ^ 2 ≤ c / (N + 1) ^ 2 * ((N + 1) * ‖e v‖) ^ 2 := by gcongr
+    _ = c * ‖e v‖ ^ 2 := by field_simp
+    _ ≤ B v (A v) := (hcS (e v)).trans_eq (hBA v).symm
+
+/-- **Lyapunov bilinear forms along a path of hyperbolic operators.** Let
+`A : unitInterval → (X →L[ℝ] X)` be continuous, with no `A t` having a rotating pair. Then there
+are `N > 0` and symmetric continuous bilinear forms `R i`, `i < N`, such that for each `i` one
+constant `c > 0` gives `c * ‖v‖ ^ 2 ≤ R i v (A t v)` for every `t ∈ [i / N, (i + 1) / N]` and
+every `v`. The negative index of inertia of each `R i` is the dimension of the stable subspace of
+`A 0`. -/
+theorem exists_forall_mul_norm_sq_le_apply_of_continuous {A : unitInterval → X →L[ℝ] X}
+    (hA : Continuous A)
+    (hrot : ∀ t (ω : ℝ) (v w : X), A t v = -ω • w → A t w = ω • v → v = 0 ∧ w = 0) :
+    ∃ N : ℕ, 0 < N ∧ ∃ R : Fin N → X →L[ℝ] X →L[ℝ] ℝ, ∀ i : Fin N,
+      (∀ u v, R i u v = R i v u) ∧
+      sigNeg (R i).toBilinForm.toQuadraticMap = finrank ℝ (A 0).stableSubspace ∧
+      ∃ c > 0, ∀ t : unitInterval, ((i : ℕ) : ℝ) / N ≤ t → (t : ℝ) ≤ ((i : ℕ) + 1) / N →
+        ∀ v, c * ‖v‖ ^ 2 ≤ R i v (A t v) := by
+  -- Each `A s` has a Lyapunov bilinear form `B s` with constant `c s`.
+  choose B hB c hc hcB using fun s ↦
+    exists_le_apply_iff_forall_eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul.2 (hrot s)
+  -- A Lebesgue number of the cover of `unitInterval` by the sets of times that `B s` serves,
+  -- each a neighbourhood of `s`.
+  obtain ⟨δ, hδ, hδU⟩ := TauCeti.lebesgue_number_lemma_of_metric_of_mem_nhds isCompact_univ
+    (c := fun s ↦ {t | ∀ v, c s / 2 * ‖v‖ ^ 2 ≤ B s v (A t v)}) fun s _ ↦
+      ⟨s, hA.continuousAt.eventually (eventually_nhds_half_mul_norm_sq_le_apply (hc s) (hcB s))⟩
+  obtain ⟨n, hn⟩ := exists_nat_one_div_lt hδ
+  have hN : (0 : ℝ) < (n + 1 : ℕ) := by positivity
+  have hx (j : ℕ) (hj : j ≤ n + 1) : (j : ℝ) / (n + 1 : ℕ) ∈ unitInterval :=
+    ⟨by positivity, div_le_one_of_le₀ (by exact_mod_cast hj) hN.le⟩
+  choose s hs using fun i : Fin (n + 1) ↦ hδU ⟨_, hx i i.isLt.le⟩ trivial
+  have hserve (i : Fin (n + 1)) (t : unitInterval) (h₁ : ((i : ℕ) : ℝ) / (n + 1 : ℕ) ≤ t)
+      (h₂ : (t : ℝ) ≤ ((i : ℕ) + 1) / (n + 1 : ℕ)) (v : X) :
+      c (s i) / 2 * ‖v‖ ^ 2 ≤ B (s i) v (A t v) := by
+    refine hs i ?_ v
+    have hlen : ((i : ℕ) + 1 : ℝ) / (n + 1 : ℕ) = (i : ℕ) / (n + 1 : ℕ) + 1 / (n + 1 : ℕ) := by
+      ring
+    rw [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq, abs_lt]
+    push_cast at hn hlen h₁ h₂ ⊢
+    constructor <;> linarith
+  have hsig (i : Fin (n + 1)) (t : unitInterval) (h₁ : ((i : ℕ) : ℝ) / (n + 1 : ℕ) ≤ t)
+      (h₂ : (t : ℝ) ≤ ((i : ℕ) + 1) / (n + 1 : ℕ)) :
+      sigNeg (B (s i)).toBilinForm.toQuadraticMap = finrank ℝ (A t).stableSubspace :=
+    sigNeg_toQuadraticMap_eq_finrank_stableSubspace (hB _) (half_pos (hc _)) (hserve i t h₁ h₂)
+  refine ⟨n + 1, n.succ_pos, fun i ↦ B (s i), fun i ↦ ⟨hB _, ?_, c (s i) / 2, half_pos (hc _),
+    hserve i⟩⟩
+  -- Consecutive intervals share an end, so all the indices agree with the first.
+  induction i using Fin.induction with
+  | zero =>
+    refine hsig 0 0 (by simp) ?_
+    simp only [Set.Icc.coe_zero, Fin.val_zero, Nat.cast_zero, zero_add]
+    positivity
+  | succ j ih =>
+    -- The common end `(j + 1) / N` of the intervals `j` and `j + 1`.
+    let t : unitInterval := ⟨_, hx (j + 1) (by omega)⟩
+    have ht : (t : ℝ) = ((j : ℕ) + 1 : ℝ) / (n + 1 : ℕ) := by
+      rw [Subtype.coe_mk, Nat.cast_add, Nat.cast_one]
+    have h₁ : ((j.castSucc : ℕ) : ℝ) / (n + 1 : ℕ) ≤ t := by
+      rw [ht, Fin.val_castSucc]
+      gcongr
+      linarith
+    have h₂ : (t : ℝ) ≤ ((j.succ : ℕ) + 1 : ℝ) / (n + 1 : ℕ) := by
+      rw [ht, Fin.val_succ, Nat.cast_add, Nat.cast_one]
+      gcongr
+      linarith
+    rw [hsig j.succ t (by rw [ht, Fin.val_succ, Nat.cast_add, Nat.cast_one]) h₂, ← ih,
+      hsig j.castSucc t h₁ (by rw [ht, Fin.val_castSucc])]
 
 end ContinuousLinearMap
