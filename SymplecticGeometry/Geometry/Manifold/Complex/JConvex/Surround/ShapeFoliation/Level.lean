@@ -150,41 +150,23 @@ private theorem hasFDerivAt_leafPoint {x : ℝ × ℝ}
   set c := χ x.1 x.2
   have hDlin (a b : ℝ) : fderiv ℝ (Function.uncurry χ) x (a, b) = a * A + b * B := by
     rw [ContinuousLinearMap.apply_mk_eq_smul_add_smul, smul_eq_mul, smul_eq_mul]
-  let L : ℝ × ℝ →L[ℝ] ℝ × ℝ := ((2 * c) • fderiv ℝ (Function.uncurry χ) x).prod
-    ((2 * x.2) • ContinuousLinearMap.snd ℝ ℝ ℝ)
-  let L' : ℝ × ℝ →L[ℝ] ℝ × ℝ := ((1 / (2 * c * A)) • ContinuousLinearMap.fst ℝ ℝ ℝ -
-    (B / (2 * x.2 * A)) • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
-    ((1 / (2 * x.2)) • ContinuousLinearMap.snd ℝ ℝ ℝ)
-  have hL (a b : ℝ) : L (a, b) = (2 * c * (a * A + b * B), 2 * x.2 * b) := by
-    simp [L, hDlin, mul_assoc]
-  have hL' (a b : ℝ) : L' (a, b) = (a / (2 * c * A) - B * b / (2 * x.2 * A), b / (2 * x.2)) := by
-    simp only [L', ContinuousLinearMap.prod_apply, sub_apply,
-      smul_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
-      smul_eq_mul, Prod.mk.injEq]
+  -- The differential `(a, b) ↦ (2 c (A a + B b), 2 r b)`, triangular after the exchange of
+  -- coordinates on both sides.
+  have hr₂ : 2 * x.2 ≠ 0 := mul_ne_zero two_ne_zero hr
+  have hcA : 2 * c * A ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero hc) hA
+  let e : (ℝ × ℝ) ≃L[ℝ] ℝ × ℝ := (ContinuousLinearEquiv.prodComm ℝ ℝ ℝ).trans
+    (((ContinuousLinearEquiv.unitsEquivAut ℝ (Units.mk0 (2 * x.2) hr₂)).skewProd
+      (ContinuousLinearEquiv.unitsEquivAut ℝ (Units.mk0 (2 * c * A) hcA))
+      ((2 * c * B) • ContinuousLinearMap.id ℝ ℝ)).trans (ContinuousLinearEquiv.prodComm ℝ ℝ ℝ))
+  have hcx : Function.uncurry χ x = c := by rw [Function.uncurry_def]
+  refine ⟨e, ?_, fun a b ↦ ?_⟩
+  · rw [leafPoint_eq]
+    refine (hdx.hasFDerivAt.pow 2).prodMk ((hasFDerivAt_snd (p := x)).pow 2) |>.congr_fderiv
+      (ContinuousLinearMap.ext fun ⟨a, b⟩ ↦ ?_)
+    simp [e, hDlin, hcx]
     constructor <;> ring
-  have hL'L : L'.comp L = ContinuousLinearMap.id ℝ (ℝ × ℝ) := by
-    refine ContinuousLinearMap.ext ?_
-    rintro ⟨a, b⟩
-    rw [ContinuousLinearMap.comp_apply, hL, hL', ContinuousLinearMap.id_apply]
-    ext
-    · field_simp
-      ring
-    · field_simp
-  have hLL' : L.comp L' = ContinuousLinearMap.id ℝ (ℝ × ℝ) := by
-    refine ContinuousLinearMap.ext ?_
-    rintro ⟨a, b⟩
-    rw [ContinuousLinearMap.comp_apply, hL', hL, ContinuousLinearMap.id_apply]
-    ext
-    · field_simp
-      ring
-    · field_simp
-  refine ⟨ContinuousLinearEquiv.ofContinuousLinearMap L L' hLL' hL'L, ?_, fun a b ↦ ?_⟩
-  · rw [ContinuousLinearEquiv.toContinuousLinearMap_ofContinuousLinearMap]
-    rw [leafPoint_eq]
-    refine (hdx.hasFDerivAt.pow 2).prodMk ((hasFDerivAt_snd (p := x)).pow 2) |>.congr_fderiv ?_
-    ext <;> simp [L, c, mul_comm, Function.uncurry_def]
-  · rw [ContinuousLinearEquiv.symm_ofContinuousLinearMap,
-      ContinuousLinearEquiv.coe_ofContinuousLinearMap, hL']
+  · simp [e]
+    field_simp
 
 /-- At a point `(χ ℓ r ², r ²)` of the swept region, minus the first component of the inverse of
 the leaf map on the product of intervals is smooth, with differential
