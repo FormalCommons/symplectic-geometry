@@ -298,12 +298,7 @@ theorem contDiff_val_horizontalLiftField_transportedCylinder (τ : SmoothTwoForm
     ContDiff ℝ ∞ fun θ ↦ τ.val (hD.transportedCylinder e Δ c (s, t, θ))
       ![hD.horizontalLiftField v₁ (hD.transportedCylinder e Δ c (s, t, θ)),
         hD.horizontalLiftField v₂ (hD.transportedCylinder e Δ c (s, t, θ))] := by
-  have hL {v : Π b : B, TangentSpace IB b} (hv : CMDiff ∞ (T% v)) :
-      ContMDiff IM IM.tangent ∞ (T% (hD.horizontalLiftField v)) :=
-    hD.contMDiff_horizontalLiftField (hf.of_le (by simp)) hv
-  have hg : ContMDiff IM 𝓘(ℝ) ∞
-      (fun y ↦ τ.val y ![hD.horizontalLiftField v₁ y, hD.horizontalLiftField v₂ y]) := by
-    simpa using SmoothForm.contMDiff_apply τ (b := id) (hL hv₁) (hL hv₂)
+  have hg := hD.contMDiff_val_horizontalLiftField τ le_rfl (hf.of_le (by simp)) hv₁ hv₂
   have hℓ : ContMDiff 𝓘(ℝ) IM ∞ fun θ ↦ hD.transportedCylinder e Δ c (s, t, θ) :=
     (hD.contMDiffOn_transportedCylinder hf hfp he_symm hΔ hc).comp_contMDiff
       (by fun_prop : ContDiff ℝ ∞ fun θ : ℝ ↦ (s, t, θ)).contMDiff fun _ ↦ hs
