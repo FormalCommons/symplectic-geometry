@@ -80,7 +80,7 @@ These paths, between consecutive members `M i` and `M (i + 1)` of the chain of s
   any given values, up to `η + δ / 2` and a curvature term of order `1 / δ`
   (`SymplecticGeometry.abs_iteratedDeriv_shapeChain_sub_le`, from
   `SymplecticGeometry.abs_iteratedDeriv_two_smoothedMax_sub_le` and its analogues). On a mesh
-  `a + i h` of `[a, b]` with `h ≤ ε`, the last two bounds give lower bounds for the member at
+  `a + i h` of `[a, b]`, the last two bounds give lower bounds for the member at
   `ℓ ∈ [a, b]` in terms of a family `χ` whose members at the mesh points the `A i` follow within
   `θ`: in value, by `χ ℓ' - θ - ε₀` for `ℓ' ≤ ℓ - h` where `χ` varies by less than `ε₀` over a
   step (`SymplecticGeometry.sub_le_shapeChain_of_mem_Icc_sub`), and in slope, by that of some
