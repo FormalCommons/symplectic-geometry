@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
+import SymplecticGeometry.Analysis.Normed.Operator.BoundedSMul
 
 /-!
 # Quasiholomorphic sections
@@ -105,13 +106,9 @@ theorem IsQuasiholomorphic.const_smul (hs : IsQuasiholomorphic J α k κ s)
     (hd : ∀ x, MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) (c : ℂ) :
     IsQuasiholomorphic J α k κ (c • s) := by
-  -- Instance search does not find `NormSMulClass ℂ` on these spaces of operators, so the
-  -- instance is named: it comes from their `NormedSpace ℂ` structure.
-  have hnorm {y : M} (η : TangentSpace I y →L[ℝ] PowerBundle P k y) : ‖c • η‖ = ‖c‖ * ‖η‖ :=
-    NormedSpace.toNormSMulClass.norm_smul c η
   intro x
   rw [powerConnection_const_smul α k c (hd x), J.zeroOnePart_complex_smul,
-    J.oneZeroPart_complex_smul, hnorm, hnorm, mul_left_comm]
+    J.oneZeroPart_complex_smul, norm_smul, norm_smul, mul_left_comm]
   exact mul_le_mul_of_nonneg_left (hs x) (norm_nonneg c)
 
 /-- For a section that is differentiable at every point and a nonzero complex constant `c`, the

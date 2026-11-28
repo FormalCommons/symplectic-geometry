@@ -32,6 +32,10 @@ For a covariant derivative `D` on `V` and a section `s`, the one-form `η = D s 
 `∂ s(x) = j.oneZeroPart (D s x)` and `∂̄ s(x) = j.zeroOnePart (D s x)`, and the decomposition reads
 `∂ s(x) + ∂̄ s(x) = D s(x)`. Nothing here depends on `D`, so the statements are about one-forms.
 
+Both parts of a one-form with values in a product `V x × W x` are taken componentwise
+(`TauCeti.SmoothAlmostComplexStructure.oneZeroPart_prod`,
+`TauCeti.SmoothAlmostComplexStructure.zeroOnePart_prod`).
+
 Both parts are also written as Tau Ceti's `TauCeti.complexLinearPart` and
 `TauCeti.complexAntilinearPart` for the pointwise structures `j.almostComplexStructureAt x` and
 `TauCeti.AlmostComplexStructure.ofComplexModule (V x)`, turned into continuous maps by
@@ -232,6 +236,28 @@ theorem zeroOnePart_smulRight_apply_eq_re_sub_im (η : TangentSpace I x →L[ℝ
   rw [zeroOnePart_smulRight_apply]
   congr 2
   apply Complex.ext <;> simp [j.apply_apply] <;> ring
+
+section Prod
+
+variable {W : M → Type*} [∀ x, TopologicalSpace (W x)] [∀ x, AddCommGroup (W x)]
+  [∀ x, Module ℂ (W x)] [∀ x, Module ℝ (W x)] [∀ x, IsTopologicalAddGroup (W x)]
+  [∀ x, ContinuousSMul ℝ (W x)] [∀ x, IsScalarTower ℝ ℂ (W x)] [∀ x, ContinuousSMul ℂ (W x)]
+
+/-- The `(0,1)`-part of a one-form with values in `V x × W x` is the pair of the `(0,1)`-parts of
+its components. -/
+theorem zeroOnePart_prod (η : TangentSpace I x →L[ℝ] V x) (θ : TangentSpace I x →L[ℝ] W x) :
+    j.zeroOnePart (V := fun y ↦ V y × W y) (η.prod θ) =
+      (j.zeroOnePart η).prod (j.zeroOnePart θ) := by
+  ext v <;> simp [zeroOnePart_apply]
+
+/-- The `(1,0)`-part of a one-form with values in `V x × W x` is the pair of the `(1,0)`-parts of
+its components. -/
+theorem oneZeroPart_prod (η : TangentSpace I x →L[ℝ] V x) (θ : TangentSpace I x →L[ℝ] W x) :
+    j.oneZeroPart (V := fun y ↦ V y × W y) (η.prod θ) =
+      (j.oneZeroPart η).prod (j.oneZeroPart θ) := by
+  ext v <;> simp [oneZeroPart_apply]
+
+end Prod
 
 section FiniteDimensional
 
