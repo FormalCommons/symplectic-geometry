@@ -33,12 +33,14 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {ι : Type*}
 
 /-- The real wedge distributes over a finite sum in its first form. -/
+@[simp]
 theorem sum_wedge (s : Finset ι) (φ : ι → RoughForm I M ℝ k) (ψ : RoughForm I M ℝ l) :
     (∑ i ∈ s, φ i).wedge ψ = ∑ i ∈ s, (φ i).wedge ψ :=
   map_sum (AddMonoidHom.mk' (fun χ : RoughForm I M ℝ k ↦ χ.wedge ψ)
     fun χ χ' ↦ wedge_add_left χ χ' ψ) φ s
 
 /-- The real wedge distributes over a finite sum in its second form. -/
+@[simp]
 theorem wedge_sum (s : Finset ι) (φ : RoughForm I M ℝ k) (ψ : ι → RoughForm I M ℝ l) :
     φ.wedge (∑ i ∈ s, ψ i) = ∑ i ∈ s, φ.wedge (ψ i) :=
   map_sum (AddMonoidHom.mk' (fun χ : RoughForm I M ℝ l ↦ φ.wedge χ)
