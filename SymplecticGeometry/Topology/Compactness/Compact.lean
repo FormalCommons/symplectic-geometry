@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Compactness.Compact
+import TauCeti.Topology.Compactness.Compact
 
 /-!
 # Compact subsets: the tube lemma and the gluing of local bounds
@@ -21,8 +22,9 @@ subset, and its proof follows the proof of that lemma.
 
 Suppose that near each point of a compact set `K` some bound `ε > 0` works for a family of
 pointwise conditions that get weaker as `ε` grows. Then one open `V ⊇ K` and one `ε > 0` work on
-all of `V` (`IsCompact.exists_isOpen_forall_of_forall_exists_isOpen`). The proof is
-`IsCompact.induction_on`: two open sets glue with the smaller of their two bounds.
+all of `V` (`IsCompact.exists_isOpen_forall_of_forall_exists_isOpen`). The proof applies Tau
+Ceti's `IsCompact.exists_forall_of_forall_exists_eventually` to the bounds `ε > 0`, ordered by
+`≥`, and takes for `V` the union of the neighbourhoods it gives.
 
 ## Main results
 
@@ -56,18 +58,20 @@ theorem IsCompact.exists_isOpen_forall_of_forall_exists_isOpen {α ι : Type*} [
     (h : ∀ y ∈ K, ∃ W, IsOpen W ∧ y ∈ W ∧ ∃ ε > 0,
       ∀ i, (∀ x ∈ W, A x ε i) → ∀ x ∈ W, C x i) :
     ∃ V, IsOpen V ∧ K ⊆ V ∧ ∃ ε > 0, ∀ i, (∀ x ∈ V, A x ε i) → ∀ x ∈ V, C x i := by
-  obtain ⟨ε₀, hε₀⟩ := exists_gt (0 : α)
-  refine hK.induction_on (p := fun S ↦ ∃ V, IsOpen V ∧ S ⊆ V ∧ ∃ ε > 0,
-      ∀ i, (∀ x ∈ V, A x ε i) → ∀ x ∈ V, C x i)
-    ⟨∅, isOpen_empty, subset_rfl, ε₀, hε₀, fun _ _ _ h ↦ h.elim⟩
-    (fun S T hST ⟨V, hV, hTV, hε⟩ ↦ ⟨V, hV, hST.trans hTV, hε⟩) ?_ fun y hy ↦ ?_
-  · rintro S T ⟨V₁, hV₁, hSV₁, ε₁, hε₁, H₁⟩ ⟨V₂, hV₂, hTV₂, ε₂, hε₂, H₂⟩
-    refine ⟨V₁ ∪ V₂, hV₁.union hV₂, union_subset_union hSV₁ hTV₂, min ε₁ ε₂, lt_min hε₁ hε₂,
-      fun i hi x hx ↦ ?_⟩
-    rcases hx with hx | hx
-    · exact H₁ i (fun z hz ↦ hA z i (min_le_left _ _) (hi z (.inl hz))) x hx
-    · exact H₂ i (fun z hz ↦ hA z i (min_le_right _ _) (hi z (.inr hz))) x hx
-  · obtain ⟨W, hW, hyW, H⟩ := h y hy
-    exact ⟨W, mem_nhdsWithin_of_mem_nhds (hW.mem_nhds hyW), W, hW, subset_rfl, H⟩
+  have : Nonempty (Ioi (0 : α)) := (exists_gt (0 : α)).elim fun ε hε ↦ ⟨⟨ε, hε⟩⟩
+  obtain ⟨⟨ε, hε⟩, H⟩ := hK.exists_forall_of_forall_exists_eventually
+    (α := Ioi (0 : α)) (r := (· ≥ ·))
+    (p := fun ε y ↦ ∃ W, IsOpen W ∧ y ∈ W ∧ ∀ i, (∀ x ∈ W, A x (ε : α) i) → ∀ x ∈ W, C x i)
+    (fun _ _ hab _ ⟨W, hW, hyW, H⟩ ↦
+      ⟨W, hW, hyW, fun i hi ↦ H i fun x hx ↦ hA x i hab (hi x hx)⟩)
+    fun y hy ↦ by
+      obtain ⟨W, hW, hyW, ε, hε, H⟩ := h y hy
+      exact ⟨⟨ε, hε⟩, Filter.mem_of_superset (mem_nhdsWithin_of_mem_nhds (hW.mem_nhds hyW))
+        fun _ hz ↦ ⟨W, hW, hz, H⟩⟩
+  choose! W hW hyW HW using H
+  refine ⟨⋃ y ∈ K, W y, isOpen_biUnion hW, fun y hy ↦ mem_biUnion hy (hyW y hy), ε, hε,
+    fun i hi x hx ↦ ?_⟩
+  obtain ⟨y, hy, hx⟩ := mem_iUnion₂.1 hx
+  exact HW y hy i (fun z hz ↦ hi z (mem_biUnion hy hz)) x hx
 
 end
