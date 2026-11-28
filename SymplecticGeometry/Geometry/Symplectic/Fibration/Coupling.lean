@@ -739,12 +739,11 @@ theorem normalizeTwoForm_eq_add_mpullback (τ : SmoothTwoForm IM M) :
 /-- **The normalized form restricts to the same fibre form.** -/
 theorem RestrictsTo.normalizeTwoForm {τ : SmoothTwoForm IM M} (hτ : A.RestrictsTo σ τ) :
     A.RestrictsTo σ (normalizeTwoForm hA hσ hk ho τ) := by
-  rw [normalizeTwoForm_eq_add_mpullback]
-  refine (restrictsTo_add_iff hτ _).2 fun b b' hb' ↦ ?_
-  rw [SmoothForm.coe_mpullback,
-    (A.trivAt b).mpullback_fiberInclusionMap_mpullback_eq_zero hb' two_ne_zero]
+  rw [normalizeTwoForm_def, sub_eq_add_neg, ← neg_smul (M := SmoothTwoForm IM M)]
+  exact hτ.add_mpullback two_ne_zero _ _ _
 
 /-- **The normalized form has the same horizontal distribution.** -/
+@[simp]
 theorem horizontalDistribution_normalizeTwoForm (τ : SmoothTwoForm IM M) :
     SmoothTwoForm.horizontalDistribution IB proj (normalizeTwoForm hA hσ hk ho τ) =
       SmoothTwoForm.horizontalDistribution IB proj τ := by
