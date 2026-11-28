@@ -25,6 +25,7 @@ import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.SymplecticIsotopy
 import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
 import SymplecticGeometry.Topology.FiberBundle.Trivialization
+import TauCeti.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Hamiltonian holonomy and Hamiltonian curvature
@@ -131,11 +132,21 @@ curvature of [McDuffSalamon2017] is its negative.
   (`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero`), so the holonomy
   diffeotopy is Hamiltonian and its end, the holonomy of the boundary loop, lies in the
   Hamiltonian group.
+* `HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero`, in the namespace
+  `TauCeti.IsEhresmannConnection`: conversely, for a symplectic connection on a proper map with a
+  symplectic atlas whose holonomy around discs is Hamiltonian, every period of `ι_X σ` on a
+  smooth `1`-periodic loop vanishes, for `X` the curvature at `b` of two smooth fields read in a
+  chart. Fix `s₀ = 1/2`. For the small discs `D_r`, the period of the holonomy velocity at `s₀`
+  vanishes, and by the curvature formula on the derivatives of `D_r` it is `κ r² G(r)`, for a
+  constant `κ ≠ 0` and `G(r) = ∫₀¹ (1 - cos 2πt) ∫₀¹ τ(Ω(W₁, W₂), ∂_θC_r) dθ dt`. So `G`
+  vanishes for small `r ≠ 0`; it is continuous at `0` by the continuity of its integrand (Tau
+  Ceti's `TauCeti.continuousOn_parametric_intervalIntegral_of_continuousOn`), so `G(0) = 0`, and
+  `G(0)` is the period of `ι_X σ`, since `1 - cos 2πt` has integral `1`.
 
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
-  §6.4, Lemma 6.4.8 and Exercise 6.4.9.
+  §6.4, Lemma 6.4.8 and Exercise 6.4.9, and Proposition 10.2.12.
 * [D. McDuff and D. Salamon, *Errata*][McDuffSalamon2019Errata]
 * [V. Guillemin, E. Lerman, S. Sternberg, *Symplectic Fibrations and Multiplicity
   Diagrams*][GuilleminLermanSternberg1996], §1.3–1.4.
@@ -886,6 +897,165 @@ theorem integral_val_curvatureTensor_transportedCylinder_chartDisc_zero
     RoughForm.interior_apply, ← Matrix.vec_single_eq_const]
 
 end ChartDiscZero
+
+end IsEhresmannConnection
+
+end TauCeti
+
+namespace TauCeti
+
+namespace IsEhresmannConnection
+
+section ChartDiscLimit
+
+open Real SymplecticGeometry
+
+variable {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M] [IM.Boundaryless]
+  [T2Space M]
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [IB.Boundaryless]
+  [T2Space B]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
+  {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless]
+  {F : Type} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
+  {proj : M → B} {D : Π x : M, Submodule ℝ (TangentSpace IM x)}
+  {hD : IsEhresmannConnection IM IB ∞ proj D} {A : MapFiber.Atlas F proj} {c : ℝ → F}
+
+/-- The step of `HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero` at a
+small radius `r ≠ 0`: with `W₁ W₂` the images of `w₁ w₂` under the derivative of the inverse
+chart at the disc, the integral over `t` of `1 - cos (2πt)` times the period of
+`τ(Ω(W₁, W₂), ∂_θC_r)` at `(s, t, θ)` vanishes, being a nonzero multiple of the period of the
+holonomy velocity of the disc of radius `r`. -/
+private theorem HasHamiltonianDiscHolonomy.exists_pos_integral_curvatureTensor_chartDisc_eq_zero
+    {σ : SmoothTwoForm IF F} {τ : SmoothTwoForm IM M}
+    (hτD : SmoothTwoForm.horizontalDistribution IB proj τ = D) (hτ : A.RestrictsTo σ τ)
+    (hσ : σ.IsClosed) (hτv : SmoothTwoForm.IsVerticallyClosed IB proj τ) (hfp : IsProperMap proj)
+    (hA : A.IsContMDiff ∞ IB IF IM) (hS : hD.IsSymplectic A σ)
+    (hH : hD.HasHamiltonianDiscHolonomy A σ) (hc : ContMDiff 𝓘(ℝ, ℝ) IF ∞ c)
+    (hcp : Periodic c 1) (b : B) (w₁ w₂ : EB) (s : unitInterval)
+    (hs : sin (π * s / 2) * cos (π * s / 2) ≠ 0) :
+    ∃ ε > 0, ∀ r : ℝ, |r| < ε → r ≠ 0 →
+      ∫ t in 0..1, (1 - cos (2 * π * t)) * ∫ θ in 0..1,
+        τ.val (hD.transportedCylinder (A.trivAt b) (chartDisc IB b w₁ w₂ r) c ((s : ℝ), t, θ))
+          ![hD.curvatureTensor (by simp) ((hA.contMDiff_proj _).of_le (by simp))
+              (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm
+                (chartDiscCoord IB b w₁ w₂ r ((s : ℝ), t)) w₁)
+              (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm
+                (chartDiscCoord IB b w₁ w₂ r ((s : ℝ), t)) w₂),
+            mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM
+              (hD.transportedCylinder (A.trivAt b) (chartDisc IB b w₁ w₂ r) c)
+              ((s : ℝ), t, θ) (0, 0, 1)] = 0 := by
+  have hb : b ∈ (A.trivAt b).baseSet := A.mem_baseSet_trivAt b
+  obtain ⟨ε₂, hε₂, hdisc⟩ :=
+    exists_pos_forall_isSmoothDisc_chartDisc (I := IB) b w₁ w₂ Filter.univ_mem
+  obtain ⟨ε₃, hε₃, hcoord⟩ :=
+    exists_pos_forall_chartDiscCoord_mem (I := IB) b w₁ w₂ Filter.univ_mem
+  refine ⟨min ε₂ ε₃, lt_min hε₂ hε₃, fun r hr hr0 ↦ ?_⟩
+  rw [lt_min_iff] at hr
+  obtain ⟨-, γ, -, hΔ⟩ := hdisc r hr.1
+  -- The period of the holonomy velocity of the disc of radius `r` vanishes.
+  have h0 := hH.pathIntegral_interiorₗ_velocity_holonomyDiffeotopy_eq_zero hσ hfp hA
+    hΔ hb s (hc.of_le (by simp)) (by simpa using (hcp 0).symm)
+  rw [period_interior_velocity_holonomyDiffeotopy_eq_integral_curvatureTensor hτD hτ hσ hτv hfp
+    hA hΔ hb (hS.timeSlice_holonomyDiffeotopy_mem_diffeomorphStabilizer hfp hA hΔ hb) hc hcp
+    s] at h0
+  -- It is `κ` times the integral of the claim, with `κ ≠ 0`.
+  set κ : ℝ := 2 * π * r ^ 2 * (sin (π * (s : ℝ) / 2) * (π / 2 * cos (π * (s : ℝ) / 2)))
+  have hκ : κ ≠ 0 := by
+    have hκ' : κ = π ^ 2 * r ^ 2 * (sin (π * (s : ℝ) / 2) * cos (π * (s : ℝ) / 2)) := by ring
+    rw [hκ']
+    exact mul_ne_zero (by positivity) hs
+  refine (mul_eq_zero.1 (Eq.trans ?_ h0)).resolve_left hκ
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun t _ ↦ ?_
+  rw [← mul_assoc, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun θ _ ↦ ?_
+  rw [curvatureTensor_mfderiv_chartDisc hD (by simp) _ (hcoord r hr.2 _).1,
+    ContinuousAlternatingMap.vecCons_smul, smul_eq_mul]
+
+/-- **Hamiltonian disc holonomy kills the periods of the curvature.** Let `D` be a smooth
+Ehresmann connection on a proper map `proj` with a smooth atlas `A` whose coordinate changes
+preserve a symplectic form `σ` on the model fibre `F`. If `D` is symplectic for `A` and `σ` and
+its holonomy around discs is Hamiltonian, then for every `b : B`, all smooth vector fields
+`V₁ V₂` on `B` and every smooth `1`-periodic loop `c` in `F`, the line integral along `c` from
+`0` to `1` of `ι_X σ` vanishes, for the curvature `X = hD.curvatureIn IF (A.trivAt b) b V₁ V₂`
+read in the chart `A.trivAt b`. -/
+theorem HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero
+    {σ : SmoothTwoForm IF F} (hσ : σ.IsSymplectic) (hfp : IsProperMap proj)
+    (hA : A.IsContMDiff ∞ IB IF IM)
+    (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hS : hD.IsSymplectic A σ)
+    (hH : hD.HasHamiltonianDiscHolonomy A σ) (b : B) {V₁ V₂ : Π b : B, TangentSpace IB b}
+    (hV₁ : CMDiff ∞ (T% V₁)) (hV₂ : CMDiff ∞ (T% V₂)) (hc : ContMDiff 𝓘(ℝ, ℝ) IF ∞ c)
+    (hcp : Periodic c 1) :
+    pathIntegral (RoughForm.interior (hD.curvatureIn IF (A.trivAt b) b V₁ V₂) σ.val) c 0 1 =
+      0 := by
+  have hb : b ∈ (A.trivAt b).baseSet := A.mem_baseSet_trivAt b
+  have := (A.trivAt b).compactSpace_of_isProperMap hb hfp
+  obtain ⟨τ, hτ, hτv, hτD⟩ := hS.exists_restrictsTo_isVerticallyClosed hA hG hσ
+  -- The slice `s₀ = 1/2` of the small discs, where the profile and its derivative are positive.
+  set s₀ : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
+  have hs₀ : sin (π * (s₀ : ℝ) / 2) * cos (π * (s₀ : ℝ) / 2) ≠ 0 := by
+    rw [show π * (s₀ : ℝ) / 2 = π / 4 by rw [show (s₀ : ℝ) = 1 / 2 from rfl]; ring,
+      sin_pi_div_four, cos_pi_div_four]
+    positivity
+  -- The integrand of `exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDisc`.
+  set g : ℝ × ℝ × ℝ → ℝ := fun p ↦
+    τ.val (hD.transportedCylinder (A.trivAt b) (chartDisc IB b (V₁ b) (V₂ b) p.1) c
+        ((s₀ : ℝ), p.2.1, p.2.2))
+      ![hD.curvatureTensor (by simp) ((hA.contMDiff_proj _).of_le (by simp))
+          (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm
+            (chartDiscCoord IB b (V₁ b) (V₂ b) p.1 ((s₀ : ℝ), p.2.1)) (V₁ b))
+          (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm
+            (chartDiscCoord IB b (V₁ b) (V₂ b) p.1 ((s₀ : ℝ), p.2.1)) (V₂ b)),
+        mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM
+          (hD.transportedCylinder (A.trivAt b) (chartDisc IB b (V₁ b) (V₂ b) p.1) c)
+          ((s₀ : ℝ), p.2.1, p.2.2) (0, 0, 1)]
+  obtain ⟨ε₁, hε₁, hg⟩ :=
+    exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDisc (hD := hD) τ
+      hA.contMDiff_proj hfp (hA.contMDiffOn_trivAt_symm b) hc hb (V₁ b) (V₂ b) s₀
+  obtain ⟨ε, hε, hGr⟩ := hH.exists_pos_integral_curvatureTensor_chartDisc_eq_zero hτD hτ
+    hσ.isClosed hτv hfp hA hS hc hcp b (V₁ b) (V₂ b) s₀ hs₀
+  set G : ℝ → ℝ := fun r ↦ ∫ t in 0..1, (1 - cos (2 * π * t)) * ∫ θ in 0..1, g (r, t, θ)
+    with hG_def
+  -- `G` is continuous at `0`, since the integrand is continuous for `|r| < ε₁`, and it vanishes
+  -- for small `r ≠ 0`, so it vanishes at `0`.
+  have hin : ContinuousOn (fun q : ℝ × ℝ ↦ ∫ θ in 0..1, g (q.1, q.2, θ))
+      (Metric.ball 0 ε₁ ×ˢ univ) :=
+    continuousOn_parametric_intervalIntegral_of_continuousOn
+      (f := fun (q : ℝ × ℝ) θ ↦ g (q.1, q.2, θ))
+      (hg.comp (by fun_prop : Continuous fun x : (ℝ × ℝ) × ℝ ↦ (x.1.1, x.1.2, x.2)).continuousOn
+        fun x hx ↦ ⟨hx.1.1, mem_univ _⟩)
+  have hGc : ContinuousAt G 0 :=
+    (continuousOn_parametric_intervalIntegral_of_continuousOn
+      (f := fun r t ↦ (1 - cos (2 * π * t)) * ∫ θ in 0..1, g (r, t, θ))
+      ((by fun_prop : Continuous fun x : ℝ × ℝ ↦ 1 - cos (2 * π * x.2)).continuousOn.mul
+        (hin.mono fun x hx ↦ ⟨hx.1, mem_univ _⟩))).continuousAt
+      (Metric.ball_mem_nhds 0 hε₁)
+  have hev : G =ᶠ[𝓝[≠] 0] fun _ ↦ 0 :=
+    eventually_nhdsWithin_iff.2 <|
+      Filter.eventually_of_mem (Metric.ball_mem_nhds 0 hε) fun r hr hr0 ↦ by
+        rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hr
+        exact hGr r hr hr0
+  have hG0 : G 0 = 0 :=
+    (hGc.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE continuousAt_const).1 hev |>.eq_of_nhds
+  -- At radius `0`, the inner integral is the period of the curvature read in the chart, and the
+  -- weight `1 - cos (2πt)` has integral `1`.
+  have hint0 (t : ℝ) : ∫ θ in 0..1, g (0, t, θ) =
+      pathIntegral (RoughForm.interior (hD.curvatureIn IF (A.trivAt b) b V₁ V₂) σ.val) c 0 1 :=
+    integral_val_curvatureTensor_transportedCylinder_chartDisc_zero hτ hA hV₁ hV₂ rfl rfl
+      (hc.mdifferentiable (by simp)) s₀ t
+  have hcos : ∫ t in (0 : ℝ)..1, (1 - cos (2 * π * t)) = 1 := by
+    rw [intervalIntegral.integral_sub intervalIntegrable_const
+        ((by fun_prop : Continuous fun t : ℝ ↦ cos (2 * π * t)).intervalIntegrable _ _),
+      intervalIntegral.integral_comp_mul_left (fun x ↦ cos x) (by positivity)]
+    simp
+  rw [hG_def] at hG0
+  simpa only [hint0, intervalIntegral.integral_mul_const, hcos, one_mul] using hG0
+
+end ChartDiscLimit
 
 end IsEhresmannConnection
 
