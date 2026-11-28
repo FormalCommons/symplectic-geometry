@@ -27,7 +27,6 @@ import SymplecticGeometry.Analysis.Normed.Algebra.OneSubExpNegDivSelf
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
 import TauCeti.Topology.Algebra.Module.FiniteDimension
-import TauCeti.Geometry.Lie.InvariantVectorField.Basic
 
 /-!
 # The polar decomposition of a complexification
@@ -208,34 +207,18 @@ theorem hasMFDerivAt_expI_mul_toHom_mulInvariantExp_zero [FiniteDimensional ℝ 
     (C.cplx.toLinearMap ∘ₗ C.lieMap.toLinearMap ∘ₗ LinearMap.fst ℝ E E)
   let L₂ : E × E →L[ℝ] EC := LinearMap.toContinuousLinearMap
     (C.lieMap.toLinearMap ∘ₗ LinearMap.snd ℝ E E)
-  -- `p ↦ exp (L p)` has derivative `L` at `0`, for a linear map `L` into the Lie algebra of `Gc`.
-  have hexp (L : E × E →L[ℝ] EC) : HasMFDerivAt 𝓘(ℝ, E × E) IC
-      (fun p ↦ mulInvariantExp (I := IC) (G := Gc) (L p : GroupLieAlgebra IC Gc)) 0 L := by
-    have h := hasMFDerivAt_mulInvariantExp_modelSpace_zero (I := IC) (G := Gc)
-    rw [← map_zero L] at h
-    exact (h.comp 0 L.hasMFDerivAt).congr_mfderiv (ContinuousLinearMap.id_comp _)
-  have hb : HasMFDerivAt 𝓘(ℝ, E × E) IC
-      (fun p : E × E ↦ C.toHom (mulInvariantExp (I := I) (p.2 : GroupLieAlgebra I G))) 0 L₂ := by
-    have hfun :
-        (fun p : E × E ↦ C.toHom (mulInvariantExp (I := I) (p.2 : GroupLieAlgebra I G))) =
-        fun p ↦ mulInvariantExp (I := IC) (G := Gc) (L₂ p : GroupLieAlgebra IC Gc) :=
-      funext fun p ↦ C.toHom_mulInvariantExp _
-    rw [hfun]
-    exact hexp L₂
-  have h₁ : C.expI ((0 : E × E).1 : GroupLieAlgebra I G) = 1 := C.expI_zero
-  have h₂ : C.toHom (mulInvariantExp (I := I) ((0 : E × E).2 : GroupLieAlgebra I G)) = 1 := by
-    -- The zero of `E` is that of the Lie algebra, which `mulInvariantExp_zero` is stated for.
-    rw [← map_one C.toHom]
-    exact congrArg C.toHom mulInvariantExp_zero
-  have hmul : HasMFDerivAt (IC.prod IC) IC (fun q : Gc × Gc ↦ q.1 * q.2)
-      (C.expI ((0 : E × E).1 : GroupLieAlgebra I G),
-        C.toHom (mulInvariantExp (I := I) ((0 : E × E).2 : GroupLieAlgebra I G)))
-      (mfderiv (IC.prod IC) IC (fun q : Gc × Gc ↦ q.1 * q.2) (1, 1)) := by
-    rw [h₁, h₂]
-    exact ((contMDiff_mul IC 1).mdifferentiableAt (by simp)).hasMFDerivAt
-  refine (hmul.comp (0 : E × E) ((hexp L₁).prodMk hb)).congr_mfderiv
-    (ContinuousLinearMap.ext fun p ↦ ?_)
-  exact mfderiv_mul_apply_one (L₁ p : GroupLieAlgebra IC Gc) (L₂ p)
+  have hL₁ (p : E × E) : L₁ p = C.cplx (C.lieMap p.1) := rfl
+  have hL₂ (p : E × E) : L₂ p = C.lieMap p.2 := rfl
+  have hfun :
+      (fun p : E × E ↦
+        C.expI p.1 * C.toHom (mulInvariantExp (I := I) (p.2 : GroupLieAlgebra I G))) =
+      fun p ↦ mulInvariantExp (I := IC) (G := Gc) (L₁ p : GroupLieAlgebra IC Gc) *
+        mulInvariantExp (I := IC) (G := Gc) (L₂ p : GroupLieAlgebra IC Gc) :=
+    funext fun p ↦ congrArg₂ (· * ·) ((C.expI_def _).trans (congrArg _ (hL₁ p).symm))
+      ((C.toHom_mulInvariantExp _).trans (congrArg _ (hL₂ p).symm))
+  rw [hfun]
+  exact (hasMFDerivAt_mulInvariantExp_mul_mulInvariantExp_comp_zero L₁ L₂).congr_mfderiv
+    (map_add LinearMap.toContinuousLinearMap _ _).symm
 
 /-- The first polar coordinate of `expI ξ` is `ξ`. -/
 @[simp]

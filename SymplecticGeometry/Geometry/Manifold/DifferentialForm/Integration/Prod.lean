@@ -10,28 +10,31 @@ public import TauCeti.Geometry.Manifold.Orientation.Prod
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Prod
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.LinearAlgebra.Basis.Fin
 
 /-!
-# The integral of a product of top forms supported in charts
+# The integral of a product of top forms
 
 Let `B` and `F` be oriented boundaryless manifolds of dimensions `m` and `n`, and let `β` and `γ`
-be continuous compactly supported top forms on `B` and on `F`. This file proves the chart-wise case
-of the splitting
+be continuous compactly supported top forms on `B` and on `F`. This file proves the splitting
 
 `∫_{B × F} pr₁^* β ∧ pr₂^* γ = (∫_B β) (∫_F γ)`
 
 for the product orientation `TauCeti.Manifold.Orientation.prod` of `B × F`, in which the tangent
-directions of `B` come first: when `β` is supported in the source of one chart of `B` and `γ` in
-the source of one chart of `F`
-(`TauCeti.integralTopForm_wedge_mpullback_fst_snd_of_tsupport_subset_chart`). The forms are rough
-forms of class `C⁰` rather than smooth forms, so that the pieces `ρ • β` of a form cut by a smooth
-partition of unity can be fed to it.
+directions of `B` come first, first when `β` is supported in the source of one chart of `B` and `γ`
+in the source of one chart of `F`
+(`TauCeti.integralTopForm_wedge_mpullback_fst_snd_of_tsupport_subset_chart`), then, for Hausdorff
+`B` and `F`, in general (`TauCeti.integralTopForm_wedge_mpullback_fst_snd`). The forms are rough
+forms of class `C⁰` rather than smooth forms, so that the pieces `ρ • β` of a form cut by a
+partition of unity are forms of the same kind.
 
-The proof works in the product of the two charts, whose target is the product of their targets.
+The chart-wise proof works in the product of the two charts, whose target is the product of
+their targets.
 On the block basis `(b₁, 0), …, (b_m, 0), (0, b'₁), …, (0, b'_n)` of `E × E'` the chart coefficient
 of `pr₁^* β ∧ pr₂^* γ` is the product of the chart coefficients of `β` on `b` and of `γ` on `b'`
 (`TauCeti.mpullback_extChartAt_prod_symm_wedge_mpullback_fst_snd_apply`, which follows from the
@@ -44,6 +47,13 @@ proof of Tau Ceti's
 a form on `M × ℂ` that need not be a wedge of pullbacks, to a product of two arbitrary
 factors.
 
+The general case cuts `β` and `γ` into finitely many chart-supported pieces with a continuous
+partition of unity (`TauCeti.IsSmoothForm.exists_eq_sum_tsupport_subset`), expands the wedge of
+pullbacks as a double sum (`TauCeti.RoughForm.sum_wedge`, `TauCeti.RoughForm.wedge_sum`), and
+integrates term by term with `TauCeti.integralTopForm_sum`, as in the proof of Tau Ceti's
+`TauCeti.integralTopForm_mextDeriv_eq_zero_of_disjoint_boundary`. No factor need be connected,
+compact or nonempty.
+
 ## Main results
 
 * `TauCeti.mpullback_extChartAt_prod_symm_wedge_mpullback_fst_snd_apply`: in the product chart,
@@ -51,6 +61,8 @@ factors.
   `β` and of `γ`.
 * `TauCeti.integralTopForm_wedge_mpullback_fst_snd_of_tsupport_subset_chart`: the splitting
   `∫ pr₁^* β ∧ pr₂^* γ = (∫ β) (∫ γ)` for `β` and `γ` supported in one chart each.
+* `TauCeti.integralTopForm_wedge_mpullback_fst_snd`: the splitting for all continuous compactly
+  supported `β` and `γ` on Hausdorff manifolds.
 
 ## References
 
@@ -62,7 +74,7 @@ public section
 
 noncomputable section
 
-open MeasureTheory Set
+open MeasureTheory Set Topology
 open scoped Manifold ContDiff
 
 namespace TauCeti
@@ -173,5 +185,50 @@ theorem integralTopForm_wedge_mpullback_fst_snd_of_tsupport_subset_chart {m n : 
       (by simpa only [extChartAt_source] using (extChartAt J y₀).map_target hc)]
   push_cast
   ring
+
+
+section Global
+
+variable [T2Space B] [T2Space F]
+
+/-- **The integral of a product of top forms.** Let `β` and `γ` be continuous compactly supported
+top forms on oriented Hausdorff boundaryless manifolds `B` and `F`. Then
+`∫_{B × F} pr₁^* β ∧ pr₂^* γ = (∫_B β) (∫_F γ)` for the product orientation. -/
+theorem integralTopForm_wedge_mpullback_fst_snd {m n : ℕ}
+    (o : Manifold.Orientation I B (Fin m)) (o' : Manifold.Orientation J F (Fin n))
+    {β : RoughForm I B ℝ m} {γ : RoughForm J F ℝ n} (hβ : IsSmoothForm I 0 β)
+    (hγ : IsSmoothForm J 0 γ) (hβc : IsCompact (_root_.tsupport (α := E [⋀^Fin m]→L[ℝ] ℝ) β))
+    (hγc : IsCompact (_root_.tsupport (α := E' [⋀^Fin n]→L[ℝ] ℝ) γ)) :
+    integralTopForm (o.prod o')
+        (RoughForm.wedge (mpullback (I.prod J) I Prod.fst β) (mpullback (I.prod J) J Prod.snd γ)) =
+      integralTopForm o β * integralTopForm o' γ := by
+  let b := Module.finBasisOfFinrankEq ℝ E (by simpa using o.card_eq.symm)
+  let b' := Module.finBasisOfFinrankEq ℝ E' (by simpa using o'.card_eq.symm)
+  let P := (b.prod b').reindex finSumFinEquiv
+  obtain ⟨s, β', hβ', hβ'c, hβ's, rfl⟩ := hβ.exists_eq_sum_tsupport_subset hβc _
+    fun x ↦ chart_source_mem_nhds H x
+  obtain ⟨t, γ', hγ', hγ'c, hγ't, rfl⟩ := hγ.exists_eq_sum_tsupport_subset hγc _
+    fun y ↦ chart_source_mem_nhds H' y
+  -- The wedge of pullbacks is additive in each factor.
+  have hsum : RoughForm.wedge (mpullback (I.prod J) I Prod.fst (∑ i, β' i))
+      (mpullback (I.prod J) J Prod.snd (∑ j, γ' j)) = ∑ i, ∑ j,
+        RoughForm.wedge (mpullback (I.prod J) I Prod.fst (β' i))
+          (mpullback (I.prod J) J Prod.snd (γ' j)) := by
+    rw [mpullback_sum, mpullback_sum, RoughForm.sum_wedge]
+    simp only [RoughForm.wedge_sum]
+  have hint : ∀ i j, IntegrableTopForm (RoughForm.wedge (mpullback (I.prod J) I Prod.fst (β' i))
+      (mpullback (I.prod J) J Prod.snd (γ' j))) := fun i j ↦
+    (((hβ' i).mpullback contMDiff_fst).wedge ((hγ' j).mpullback contMDiff_snd)).integrableTopForm
+      (RoughForm.isCompact_tsupport_wedge_mpullback_fst_snd (hβ'c i) (hγ'c j)) P
+  rw [hsum, integralTopForm_sum _ _ _ fun i _ ↦ IntegrableTopForm.sum P _ _ fun j _ ↦ hint i j,
+    integralTopForm_sum _ _ _ fun i _ ↦ (hβ' i).integrableTopForm (hβ'c i) b,
+    integralTopForm_sum _ _ _ fun j _ ↦ (hγ' j).integrableTopForm (hγ'c j) b', Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [integralTopForm_sum _ _ _ fun j _ ↦ hint i j, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun j _ ↦
+    integralTopForm_wedge_mpullback_fst_snd_of_tsupport_subset_chart o o' (hβ' i) (hγ' j)
+      (hβ'c i) (hγ'c j) (hβ's i) (hγ't j)
+
+end Global
 
 end TauCeti
