@@ -142,8 +142,8 @@ private theorem blowupForm_sub_logForm_apply_eq {l c : ℝ} {ρ : ContDiffBump (
       radialPotentialForm (Fin (n + 1)) _ hρl := by
     -- `ω̃_l - π^* ω_k = ω̃_l + π^* ω_{-k}`, and `l² log s - k(s) = ρ(s) l² log s`.
     rw [logForm_def, sub_eq_add_neg (blowupForm n l), ← map_neg, ← map_neg,
-      ← SmoothForm.ofFunctionEquiv_apply, ← map_neg, SmoothForm.ofFunctionEquiv_apply,
-      ← radialFunction_neg, mpullback_blowdownDiffeomorph_symm_blowupForm_add_potentialForm_sub]
+      ← SmoothForm.ofFunction_neg, ← radialFunction_neg,
+      mpullback_blowdownDiffeomorph_symm_blowupForm_add_potentialForm_sub]
     exact radialPotentialForm_congr _ _ fun s _ ↦ by simp only [logPotential]; ring
   have hy' : c < ‖complexToRealEuclidean (Fin (n + 1)) y.blowdown‖ :=
     notMem_closedNbhd_iff.1 hy
