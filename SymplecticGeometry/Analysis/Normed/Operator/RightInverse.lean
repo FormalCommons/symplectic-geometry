@@ -207,10 +207,8 @@ theorem abs_inv_rightInverseNorm_add_sub_le (f h : E →L[𝕜] F) :
 /-- For a complete target, `f ↦ (rightInverseNorm f)⁻¹` is `1`-Lipschitz. -/
 theorem lipschitzWith_inv_rightInverseNorm :
     LipschitzWith 1 fun f : E →L[𝕜] F ↦ (rightInverseNorm f)⁻¹ :=
-  LipschitzWith.of_dist_le_mul fun f g ↦ by
-    have := abs_inv_rightInverseNorm_add_sub_le g (f - g)
-    rwa [add_sub_cancel, ← Real.dist_eq, ← dist_eq_norm, ← one_mul (dist f g),
-      ← NNReal.coe_one] at this
+  LipschitzWith.mk_one fun f g ↦ by
+    simpa [Real.dist_eq, dist_eq_norm] using abs_inv_rightInverseNorm_add_sub_le g (f - g)
 
 /-- For a complete target, `f ↦ (rightInverseNorm f)⁻¹` is continuous. -/
 theorem continuous_inv_rightInverseNorm :
