@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Poincare
 
 /-!
 # Relative primitives near an embedded submanifold
@@ -54,12 +55,24 @@ retraction of `TauCeti.SmoothEmbedding.exists_contMDiffOn_retraction` is defined
 primitive to `M` with the restriction lemmas `TauCeti.mpullback_subtypeVal_surjective`,
 `TauCeti.contMDiffAt_mpullback_subtypeVal_iff` and `TauCeti.mpullback_subtypeVal_mextDeriv`.
 
+**Primitives of `1`-forms vanishing on a star-shaped set.** The file also combines the second
+kind with the radial primitives on star-shaped sets. Let `f : B → M` be a smooth embedding
+of an open subset of a finite-dimensional normed space, star-convex about `c`, and let `θ` be a
+closed smooth `1`-form on `M` that vanishes at the points `f z` with `z` in a set `t`, also
+star-convex about `c`. Then near `f(B)` the form `θ` is `dK` for a function `K` that vanishes on
+`f(t)` (`TauCeti.SmoothEmbedding.exists_mextDeriv_ofFunction_eq_and_eq_zero_of_starConvex`). The
+radial primitive of `f^* θ` on `B`,
+`SymplecticGeometry.exists_isSmoothFamily_mextDerivₗ_eq_of_starConvex` for a constant family,
+vanishes on `t`, and the previous theorem extends it to a primitive of `θ` near `f(B)`.
+
 ## Main results
 
 * `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub`: the primitive of `η₁ - η₀`
   on a tube around `f(Q)`.
 * `TauCeti.SmoothEmbedding.exists_mextDeriv_eq_and_mpullback_eq`: a primitive of `θ` near
   `f(Q)` whose pullback along `f` is `β`.
+* `TauCeti.SmoothEmbedding.exists_mextDeriv_ofFunction_eq_and_eq_zero_of_starConvex`: a
+  primitive of a closed `1`-form near `f(B)`, for `B` star-shaped, that vanishes on `f(t)`.
 
 ## References
 
@@ -206,6 +219,41 @@ theorem exists_mextDeriv_eq_and_mpullback_eq (f : SmoothEmbedding J I ∞ Q M) {
         mdifferentiable_subtypeVal, hγ, hγ',
       ← SmoothForm.coe_mpullback _ j'.contMDiff, hjξ]
 
+open TopologicalSpace in
+/-- **Primitives vanishing on a star-shaped set, near an embedded star-shaped open set.** Let `B`
+be an open subset of a finite-dimensional real normed space `V`, star-convex about `c`, let
+`f : B → M` be a smooth embedding, and let `θ` be a closed smooth `1`-form on `M` that vanishes at
+the points `f z` with `z` in a set `t`, also star-convex about `c`. Then there are an open
+neighbourhood `U` of the image of `f` and a function `K : M → F`, smooth at every point of `U`,
+with `dK = θ` on `U` and `K (f z) = 0` for every `z ∈ t`. -/
+theorem exists_mextDeriv_ofFunction_eq_and_eq_zero_of_starConvex {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] {B : Opens V} {c : V}
+    (hB : StarConvex ℝ c (B : Set V)) {t : Set V} (ht : StarConvex ℝ c t)
+    (f : SmoothEmbedding 𝓘(ℝ, V) I ∞ B M) {θ : SmoothForm I M F 1} (hθ : θ.IsClosed)
+    (hθt : ∀ z : B, (z : V) ∈ t → θ.val (f z) = 0) :
+    ∃ U : Set M, IsOpen U ∧ range f ⊆ U ∧ ∃ K : M → F,
+      (∀ x ∈ U, ContMDiffAt I 𝓘(ℝ, F) ∞ K x) ∧
+      (∀ x ∈ U, mextDeriv (RoughForm.ofFunction I K) x = θ.val x) ∧
+      ∀ z : B, (z : V) ∈ t → K (f z) = 0 := by
+  -- The radial primitive `β` of `f^* θ` on `B`, which vanishes on `t`.
+  obtain ⟨β, -, hdβ, hβ0, -⟩ := SymplecticGeometry.exists_isSmoothFamily_mextDerivₗ_eq_of_starConvex
+    (N := ℝ) (J := 𝓘(ℝ, ℝ)) (k := 0) hB
+    (SymplecticGeometry.isSmoothFamily_const (SmoothForm.mpullback f f.contMDiff θ))
+    fun _ ↦ (SmoothForm.isClosed_iff_mextDerivₗ_eq_zero _).1 (hθ.mpullback _ f.contMDiff)
+  have hβt (z : B) (hz : (z : V) ∈ t) : (β 0).val z = 0 := by
+    refine hβ0 0 z fun y hy ↦ ?_
+    rw [SmoothForm.coe_mpullback]
+    ext w
+    rw [mpullback_apply, hθt y (ht.segment_subset hz hy)]
+    simp only [ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+  -- Its extension near the image of `f`, by the relative Poincaré lemma.
+  obtain ⟨U, hU, hfU, γ, hγs, hdγ, hγf⟩ := f.exists_mextDeriv_eq_and_mpullback_eq hθ (hdβ 0)
+  rw [RoughForm.eq_ofFunction γ] at hγs hdγ hγf
+  refine ⟨U, hU, hfU, fun x ↦ γ x 0, fun x hx ↦ contMDiffAt_ofFunction_iff.1 (hγs x hx), hdγ,
+    fun z hz ↦ ?_⟩
+  have h := congrArg (fun φ ↦ φ z 0) hγf
+  simp only [mpullback_apply, RoughForm.ofFunction_apply] at h
+  exact h.trans (by rw [hβt z hz, ContinuousAlternatingMap.coe_zero, Pi.zero_apply])
 
 end SmoothEmbedding
 

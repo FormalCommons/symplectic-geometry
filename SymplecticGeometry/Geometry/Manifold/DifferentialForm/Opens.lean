@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.VectorField.Pullback
 public import TauCeti.Geometry.Manifold.DifferentialForm.Interior
 public import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
@@ -24,6 +25,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
 /-!
 # Differential forms restricted to open subsets
@@ -74,9 +76,10 @@ and the pull-back of restricted forms along a partial diffeomorphism of open sub
   `ι_Z γ` need not be smooth on all of `M`. For a smooth form `γ`, this restriction is the smooth
   form `TauCeti.SmoothForm.restrictInterior γ Z hZ`.
 * At a point of `U`, the restriction of a two-form takes the values of the form itself
-  (`TauCeti.SmoothForm.eval₂_mpullback_subtypeVal`, and
+  (`TauCeti.SmoothForm.eval₂_mpullback_subtypeVal`;
   `TauCeti.SmoothForm.eval₂_mpullback_subtypeVal_tangentSpaceOpenEquiv_symm` for vectors of `M`
-  carried to `U` by `Manifold.tangentSpaceOpenEquiv`).
+  carried to `U` by `Manifold.tangentSpaceOpenEquiv`;
+  `TauCeti.SmoothForm.eval₂_mpullback_subtypeVal_mpullback` on the restriction of a vector field).
 * A smooth map `ψ` between open subsets that pulls the restriction of a two-form `σ'` back to the
   restriction of a two-form `σ` preserves the forms on tangent vectors at each point
   (`TauCeti.SmoothForm.eval₂_mfderiv_eq_of_mpullback_subtypeVal_eq`). The same holds for a smooth
@@ -508,6 +511,19 @@ theorem SmoothForm.eval₂_mpullback_subtypeVal {U : Opens M} (σ : SmoothForm I
     SmoothBundleForm.eval₂ (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ) x
       v w = SmoothBundleForm.eval₂ σ (x : M) v w := by
   simp only [SmoothForm.eval₂_mpullback, Manifold.mfderiv_subtype_val_apply]
+
+/-- At a point `x` of an open set `U`, the restriction of a two-form `σ` to `U` evaluates on the
+restriction of a vector field `X` to `U` and a tangent vector `v` as `σ` does at `x` on `X x` and
+`v`. -/
+theorem SmoothForm.eval₂_mpullback_subtypeVal_mpullback {U : Opens M} (σ : SmoothForm I M F 2)
+    (X : Π x : M, TangentSpace I x) (x : U) (v : TangentSpace I x) :
+    SmoothBundleForm.eval₂ (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ) x
+      (VectorField.mpullback I I (Subtype.val : U → M) X x) v =
+      SmoothBundleForm.eval₂ σ (x : M) (X x) v :=
+  -- The tangent spaces of `U` at `x` and of `M` at `↑x` are both `E`, which `rw` does not see
+  -- through, so the value of the field is rewritten by `congrArg`.
+  (SmoothForm.eval₂_mpullback_subtypeVal σ x _ v).trans
+    (congrArg (SmoothBundleForm.eval₂ σ (x : M) · v) (VectorField.mpullback_subtypeVal_apply X x))
 
 /-- At a point `x` of an open set `U`, the restriction of a two-form `σ` to `U` evaluates on the
 tangent vectors of `U` that `Manifold.tangentSpaceOpenEquiv` sends to `v` and `w` as `σ` does at
