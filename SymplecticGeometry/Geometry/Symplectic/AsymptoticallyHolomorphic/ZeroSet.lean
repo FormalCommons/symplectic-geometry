@@ -434,8 +434,7 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt [CompactS
         (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     haveI : CompactSpace ↥{x : M | s x = 0} :=
-      (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
-        hs.continuous).isClosedEmbedding_subtypeVal.compactSpace
+      VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
     ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * j + 1 + 1) (2 * j + 3 + 1)
         (by omega) (complexEulerClass F L (r := 0) hF)).hom
       (((hc.tames.isNondegenerate.volumeOrientation (n := j + 2)
@@ -497,8 +496,7 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt_of_finran
         (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     haveI : CompactSpace ↥{x : M | s x = 0} :=
-      (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
-        hs.continuous).isClosedEmbedding_subtypeVal.compactSpace
+      VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
     ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 0 (1 + 1) (by omega)
         (complexEulerClass F L (r := 0) hF)).hom
       (((hc.tames.isNondegenerate.volumeOrientation (n := 1)
@@ -633,8 +631,7 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
           (VectorBundle.finrank_eq_one ℂ F L hF) D
           (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
       haveI : CompactSpace ↥{x : M | s x = 0} :=
-        (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
-          hs.continuous).isClosedEmbedding_subtypeVal.compactSpace
+        VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
       ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * j + 1 + 1) (2 * j + 3 + 1)
           (by omega) (complexEulerClass F L (r := 0) hF)).hom
         (((hc.tames.isNondegenerate.volumeOrientation (n := j + 2)
@@ -657,8 +654,7 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
         (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     haveI : CompactSpace ↥{x : M | s x = 0} :=
-      (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
-        hs.continuous).isClosedEmbedding_subtypeVal.compactSpace
+      VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
     ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 0 (1 + 1) (by omega)
         (complexEulerClass F L (r := 0) hF)).hom
       (((hc.tames.isNondegenerate.volumeOrientation (n := 1)
