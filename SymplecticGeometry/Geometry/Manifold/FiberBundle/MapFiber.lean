@@ -95,6 +95,10 @@ which is smooth with onto derivative.
   inverse of a chart of a smooth atlas read through the inverse of a chart of the base, is smooth
   where it is defined; `Bundle.Trivialization.isOpen_patchSet` says that this domain is open when
   the base has no boundary.
+* `Bundle.Trivialization.contMDiffOn_compSemiconjHomeomorph` and
+  `Bundle.Trivialization.contMDiffOn_compSemiconjHomeomorph_symm`: the pull-back of a smooth
+  trivialization along a diffeomorphism of the total space over a diffeomorphism of the base
+  (`Bundle.Trivialization.compSemiconjHomeomorph`) is smooth, with smooth inverse.
 * `TauCeti.MapFiber.Atlas.apply_eq_of_mfderiv_eq_zero_of_proj_eq`: over a preconnected model
   fibre, a real function whose derivative vanishes on vertical vectors at every point of a fibre
   takes the same value at any two points of that fibre.
@@ -690,6 +694,47 @@ theorem patchPartialEquiv_eqOnSource (b₀ : B) :
 theorem isOpen_patchSet [IB.Boundaryless] (b₀ : B) : IsOpen (e.patchSet IB b₀) := by
   simpa only [patchSet_def, (isOpen_extChartAt_target b₀).interior_eq] using
     e.isOpen_interior_extChartAt_target_inter_symm_preimage_baseSet (IB := IB) b₀
+
+/-! ### Pull-back along a diffeomorphism over a diffeomorphism of the base -/
+
+section compSemiconjHomeomorph
+
+variable {Φ : M ≃ₜ M} {ψ : B ≃ₜ B} (h : Semiconj proj Φ ψ)
+
+/-- Let `Φ` be a homeomorphism of the total space over a homeomorphism `ψ` of the base, with `Φ`
+and `ψ⁻¹` both `C^n`. The pull-back along `Φ` of a trivialization that is `C^n` on its source is
+`C^n` on its source. -/
+theorem contMDiffOn_compSemiconjHomeomorph (he : ContMDiffOn IM (IB.prod IF) n e e.source)
+    (hΦ : ContMDiff IM IM n Φ) (hψ : ContMDiff IB IB n ψ.symm) :
+    ContMDiffOn IM (IB.prod IF) n (e.compSemiconjHomeomorph Φ ψ h)
+      (e.compSemiconjHomeomorph Φ ψ h).source := by
+  have hmaps : MapsTo Φ (e.compSemiconjHomeomorph Φ ψ h).source e.source := fun p hp ↦ by
+    rw [compSemiconjHomeomorph_source] at hp
+    rw [e.mem_source, h.eq p]
+    exact hp
+  have H := he.comp hΦ.contMDiffOn hmaps
+  refine ((hψ.comp_contMDiffOn (contMDiff_fst.comp_contMDiffOn H)).prodMk
+    (contMDiff_snd.comp_contMDiffOn H)).congr fun p hp ↦ ?_
+  have hp' : ψ (proj p) ∈ e.baseSet := by
+    rwa [compSemiconjHomeomorph_source] at hp
+  simp only [compSemiconjHomeomorph_apply _ _ _ _ hp', comp_apply,
+    e.coe_fst (hmaps hp), h.eq p, Homeomorph.symm_apply_apply]
+
+/-- Let `Φ` be a homeomorphism of the total space over a homeomorphism `ψ` of the base, with `ψ`
+and `Φ⁻¹` both `C^n`. The pull-back along `Φ` of a trivialization whose inverse is `C^n` on its
+target has inverse `C^n` on its target. -/
+theorem contMDiffOn_compSemiconjHomeomorph_symm
+    (he : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
+    (hΦ : ContMDiff IM IM n Φ.symm) (hψ : ContMDiff IB IB n ψ) :
+    ContMDiffOn (IB.prod IF) IM n (e.compSemiconjHomeomorph Φ ψ h).toOpenPartialHomeomorph.symm
+      (e.compSemiconjHomeomorph Φ ψ h).target := by
+  refine (hΦ.comp_contMDiffOn (he.comp (hψ.prodMap contMDiff_id).contMDiffOn
+    fun x hx ↦ ?_)).congr fun x _ ↦ ?_
+  · rw [compSemiconjHomeomorph_target] at hx
+    exact e.mem_target.2 hx.1
+  · rw [compSemiconjHomeomorph_symm_apply, comp_apply, comp_apply, Prod.map_apply, id]
+
+end compSemiconjHomeomorph
 
 end Bundle.Trivialization
 
