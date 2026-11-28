@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Ze
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CovariantDerivative
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.SmoothHomMul
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Basic
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ComplexStructure
 import SymplecticGeometry.Analysis.Complex.Beltrami.ZeroOnePart
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.SMulLp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Beurling.Estimate
@@ -84,7 +85,9 @@ does not apply to `D_J`, and the estimate is proved here.
   `(0,1)`-part for `i` of `D_J s`.
 * `SymplecticGeometry.continuous_twistOneDelBarSobolev`: `D_J` depends continuously on `J`;
   `SymplecticGeometry.continuous_twistOneDelBarSobolev_tames` restricts this to the structures
-  tamed by a two-form.
+  tamed by a two-form, and
+  `SymplecticGeometry.continuous_twistOneDelBarSobolev_tames_trivializationAtFrameTopology` is
+  that restriction for the frame topology of the preferred trivializations.
 * `SymplecticGeometry.exists_coord_zeroOnePart_twistOneDelBar_apply`: for `J` tamed together
   with `i` by a two-form, in each chart of a finite bundle atlas of `𝒪(1)` the reading of the
   `(0,1)`-part for `i` of `D_J s` is the complex-antilinear map whose value at `1` is
@@ -316,6 +319,19 @@ theorem continuous_twistOneDelBarSobolev_tames (hcover : ∀ x, ∃ i, x ∈ U i
     Continuous fun J : {J // σ.Tames J} ↦ twistOneDelBarSobolev J.val k := by
   let _ := SmoothAlmostComplexStructure.frameTopology e U hU
   exact (continuous_twistOneDelBarSobolev e U hU hcover k).comp continuous_subtypeVal
+
+/-- **Continuity in `J` on the structures tamed by `σ`, in the preferred trivializations.** The
+operator `twistOneDelBarSobolev J k` depends continuously on an almost complex structure `J` tamed
+by a two-form `σ`, for the subspace topology of the `C^∞` topology
+`SmoothAlmostComplexStructure.trivializationAtFrameTopology` of the preferred trivializations of
+the endomorphism bundle of the tangent bundle of the sphere. -/
+theorem continuous_twistOneDelBarSobolev_tames_trivializationAtFrameTopology
+    (σ : SmoothTwoForm 𝓘(ℝ, ℂ) (OnePoint ℂ)) (k : ℕ) :
+    let _ := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
+    Continuous fun J : {J // σ.Tames J} ↦ twistOneDelBarSobolev J.val k := by
+  rw [SmoothAlmostComplexStructure.trivializationAtFrameTopology_def]
+  exact continuous_twistOneDelBarSobolev_tames _ _ _
+    (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) σ k
 
 /-! ### The operator in the charts of an atlas -/
 
