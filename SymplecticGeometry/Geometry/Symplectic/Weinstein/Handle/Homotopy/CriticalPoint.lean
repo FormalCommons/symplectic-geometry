@@ -118,8 +118,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback [T2Space M]
     have h := hΦψ.eventuallyEq_nhds
     rw [Diffeotopy.final_def] at h
     exact (continuous_subtypeVal.continuousAt (x := (⟨p, hp⟩ : U))).eventually h
-  have hid0 : (Φ.timeSlice 0 : M → M) = id :=
-    funext fun x ↦ by rw [Φ.timeSlice_apply, Φ.apply_zero, id]
+  have hid0 : (Φ.timeSlice 0 : M → M) = id := by simp
   refine ⟨K, hK, hKV.trans inter_subset_left,
     fun t ↦ SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff ω,
     fun t ↦ VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice t) X,
@@ -137,19 +136,21 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback [T2Space M]
     have hψy : Φ.timeSlice 1 (y : M) = ψ y := hy.eq_of_nhds
     refine ⟨?_, ?_, ?_⟩
     · rw [SmoothForm.coe_mpullback, hy.mpullback_eq, hyω]
-    · refine (Φ.timeSlice 1).isInvertible_mfderiv (by simp) |>.injective ?_
-      rw [Diffeomorph.mfderiv_apply_mpullback _ (by simp), hy.mfderiv_eq]
+    · refine (VectorField.mpullback_apply_eq_iff
+        ((Φ.timeSlice 1).isInvertible_mfderiv (by simp)) X (X' y)).2 ?_
+      rw [hy.mfderiv_eq]
       -- `tangentSpaceCast` identifies the tangent spaces at the equal points `ψ y` and `Φ_1 y`.
-      exact (congrArg (fun z ↦ tangentSpaceCast 𝓘(ℝ, E) z (Φ.timeSlice 1 y) (X z)) hψy).trans
-        (congrArg (tangentSpaceCast 𝓘(ℝ, E) (ψ y) (Φ.timeSlice 1 y)) hyX.symm)
+      exact ((congrArg (fun z ↦ tangentSpaceCast 𝓘(ℝ, E) z (Φ.timeSlice 1 y) (X z)) hψy).trans
+        (congrArg (tangentSpaceCast 𝓘(ℝ, E) (ψ y) (Φ.timeSlice 1 y)) hyX.symm)).symm
     · rw [Function.comp_apply, hψy, hyf]
   · exact fun c hc t ↦ ((Φ.timeSlice t).isRegularValue_comp_iff (by simp)).2 hc
   · rintro t _ ⟨x, hx, rfl⟩
     exact (hmaps t hKV (hKV hx)).2
   · intro h0 t x hx (hXt : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice t) X x = 0)
     have hx' : Φ.timeSlice t x ∈ (U : Set M) := hmaps t (hKV.trans inter_subset_left) hx
-    have h1 : X (Φ.timeSlice t x) = 0 := by
-      rw [← Diffeomorph.mfderiv_apply_mpullback (Φ.timeSlice t) (by simp) X x, hXt, map_zero]
+    have h1 : X (Φ.timeSlice t x) = 0 :=
+      (VectorField.mpullback_apply_eq_zero_iff
+        ((Φ.timeSlice t).isInvertible_mfderiv (by simp)) X).1 hXt
     exact (Φ.timeSlice t).injective
       ((h0 _ hx' h1).trans ((Φ.timeSlice_apply t p).trans (hΦp t)).symm)
 
