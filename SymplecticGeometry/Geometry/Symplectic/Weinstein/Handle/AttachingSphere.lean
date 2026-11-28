@@ -45,7 +45,7 @@ disc. For a disc `ι` with a left inverse on the ball of radius `ρ`, as given b
 `s * ‖L‖ < ρ`, the map `u ↦ ι (s • L u)` on the unit sphere is a smooth injective immersion
 into the stable set of `p`, below the level `f p`, that meets no critical point. On the stable
 subspace, `L` can be taken from
-`TauCeti.IsGradientLike.exists_continuousLinearEquiv_stableSubspace`.
+`IsGradientLike.exists_continuousLinearEquiv_stableSubspace`.
 
 With that choice, at index `m + 1`, the sphere is the level `-H = s ^ 2` of the Hessian form `H`
 of `f` at `p`, read on the disc; `X` is transverse to it, and the orbit of every point `x ≠ p` of
@@ -113,7 +113,7 @@ that level, and horizontal for its contact form.
 ## Implementation notes
 
 The stable subspace of the linearization of `X` at `p` has dimension the Morse index of `f` at
-`p` (`TauCeti.IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex`), so at index zero it
+`p` (`IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex`), so at index zero it
 is trivial, and the local stable disc of
 `SymplecticGeometry.IsWeinsteinStructure.exists_localStableDisc` is the point `p`. That disc
 contains every point of the stable set in a neighbourhood `U` of `p` at which `f` exceeds
@@ -147,7 +147,7 @@ with `g = f`, and not the continuity of `Flow.levelCrossingTime` on a connecting
 The kernel is the library's `TauCeti.ker_mfderiv_flow_levelCrossingTime_of_mvfderiv_pos` with
 `g = f`, the form of `TauCeti.ker_mfderiv_flow_levelCrossingTime` for a level that the field
 crosses upwards. That `df(X) > 0` on the level `a` is
-`TauCeti.IsGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_Ico_eq_empty`, and
+`IsGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_Ico_eq_empty`, and
 the orbit of `x` reaches the level by
 `SymplecticGeometry.IsWeinsteinStructure.mapsTo_flow_levelCrossingTime`.
 
