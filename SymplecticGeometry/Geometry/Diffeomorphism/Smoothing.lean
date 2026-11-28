@@ -11,11 +11,11 @@ import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Comp
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.WithSeminorms
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Euclidean
 import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
+import TauCeti.Topology.Compactness.Compact
 import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
 import SymplecticGeometry.Geometry.Diffeomorphism.Topology
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.CodRestrict
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.FamilySmoothing
-import SymplecticGeometry.Topology.Hom.ContinuousEval
 
 /-!
 # Smoothing families of diffeomorphisms
@@ -26,8 +26,8 @@ Whitney topology `Diffeomorph.weakWhitneyTopology` of Tau Ceti.
 ## Smoothing a family of diffeomorphisms
 
 `ContinuousMap.exists_contMDiff_uncurry_homotopyRel_diff`: let `F` be a compact Hausdorff
-manifold with a boundaryless finite-dimensional model and `K` a compact Hausdorff manifold with
-corners. A continuous family `γ : C(K, TauCeti.Diff IF F ∞)` whose uncurried map `K × F → F` is
+manifold with a boundaryless finite-dimensional model and `K` a σ-compact Hausdorff manifold
+with corners. A continuous family `γ : C(K, TauCeti.Diff IF F ∞)` whose uncurried map `K × F → F` is
 smooth near a closed set `C ⊆ K` is homotopic relative to `C`, through diffeomorphisms, to a
 family whose uncurried map is smooth.
 
@@ -35,7 +35,7 @@ The proof embeds `F` by `e` in a Euclidean space `V` (Tau Ceti's
 `TauCeti.SmoothEmbedding.exists_nonempty_euclidean_of_compact`) and takes a smooth retraction
 `r` of an open neighbourhood `W` of the image onto `F` (Tau Ceti's
 `TauCeti.SmoothEmbedding.exists_contMDiffOn_retraction`). The maps `F → V` with values in `W`
-form an open set, since `F` is compact (`ContinuousEval.isOpen_setOfPred_mapsTo`), and on it
+form an open set, since `F` is compact (Tau Ceti's `TauCeti.isOpen_forall_prodMk_mem`), and on it
 `h ↦ r ∘ h` is continuous for the weak Whitney topologies
 (`ContMDiffMap.continuous_codRestrict_manifoldWeakWhitney` and Tau Ceti's
 `ContMDiffMap.continuous_postcomp_manifoldWeakWhitney`). The maps `h` for which `r ∘ h` is a
@@ -93,15 +93,15 @@ namespace ContinuousMap
 variable {EK : Type*} [NormedAddCommGroup EK] [NormedSpace ℝ EK] [FiniteDimensional ℝ EK]
   {HK : Type*} [TopologicalSpace HK] {IK : ModelWithCorners ℝ EK HK}
   {K : Type*} [TopologicalSpace K] [ChartedSpace HK K] [IsManifold IK ∞ K] [T2Space K]
-  [CompactSpace K]
+  [SigmaCompactSpace K]
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
   {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless]
   {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
   [CompactSpace F]
 
 /-- **Smoothing a continuous family of diffeomorphisms.** Let `F` be a compact Hausdorff manifold
-with a boundaryless finite-dimensional model, `K` a compact Hausdorff manifold with corners over a
-finite-dimensional model, and `γ : C(K, TauCeti.Diff IF F ∞)` continuous for the weak Whitney
+with a boundaryless finite-dimensional model, `K` a σ-compact Hausdorff manifold with corners over
+a finite-dimensional model, and `γ : C(K, TauCeti.Diff IF F ∞)` continuous for the weak Whitney
 topology, whose uncurried map `K × F → F` is smooth on `U ×ˢ univ` for a neighbourhood `U` of a
 closed set `C`. Then `γ` is homotopic relative to `C` to a family `γ'` of diffeomorphisms whose
 uncurried map is smooth. -/
@@ -124,8 +124,7 @@ theorem exists_contMDiff_uncurry_homotopyRel_diff (γ : C(K, TauCeti.Diff IF F �
   -- `Φ` retracts the maps `F → V` with values in `W` to maps `F → F`.
   let S : Set C^∞⟮IF, F; 𝓘(ℝ, V), V⟯ := {h | ∀ x, h x ∈ W}
   have hSo : IsOpen S := by
-    simpa [S, MapsTo] using ContinuousEval.isOpen_setOfPred_mapsTo (𝓕 := C^∞⟮IF, F; 𝓘(ℝ, V), V⟯)
-      isCompact_univ hW
+    exact TauCeti.isOpen_forall_prodMk_mem (ι := id) continuous_id (hW.preimage continuous_eval)
   let Φ : S → C^∞⟮IF, F; IF, F⟯ := fun h ↦ rW.comp (h.val.codRestrict Wo h.property)
   have hΦ : Continuous Φ := (ContMDiffMap.continuous_postcomp_manifoldWeakWhitney rW).comp
     (ContMDiffMap.continuous_codRestrict_manifoldWeakWhitney Wo)
@@ -175,26 +174,21 @@ theorem exists_contMDiff_uncurry_homotopyRel_diff (γ : C(K, TauCeti.Diff IF F �
     rw [← Diffeomorph.coe_toContMDiffMap, ← hΦ_apply ⟨seg p, (hsegO p).1⟩]
     exact congrArg (fun φ : C^∞⟮IF, F; IF, F⟯ ↦ φ x)
       (congrArg Subtype.val (hemb.toHomeomorph.apply_symm_apply _))
-  have hH_eq {p : unitInterval × K} (hp : g p.2 = f p.2) : H p = γ p.2 := by
-    have hseg_eq : seg p = f p.2 := by simp [seg, hp]
+  have hH_eq {p : unitInterval × K} (hp : seg p = f p.2) : H p = γ p.2 := by
     ext x
-    rw [hH_apply, hseg_eq, hf_apply, hre]
+    rw [hH_apply, hp, hf_apply, hre]
   -- The end of the homotopy is the smooth family `r ∘ g`.
   have hsmooth : ContMDiff (IK.prod IF) IF ∞ (fun q : K × F ↦ H (1, q.1) q.2) := by
     have hgW (q : K × F) : g q.1 q.2 ∈ W := by simpa [seg] using (hsegO (1, q.1)).1 q.2
     refine (hr.comp_contMDiff hg hgW).congr fun q ↦ ?_
     simp [hH_apply, seg]
   let γ' := Diffeomorph.ofSmoothFamily (fun k ↦ H (1, k)) hsmooth
-  have hH0 (k : K) : H (0, k) = γ k := by
-    have hseg0 : seg (0, k) = f k := by simp [seg]
-    ext x
-    rw [hH_apply, hseg0, hf_apply, hre]
   refine ⟨γ', by simpa only [γ', Diffeomorph.ofSmoothFamily_apply] using hsmooth, ⟨{
     toFun := H
     continuous_toFun := hH
-    map_zero_left := hH0
+    map_zero_left := fun k ↦ hH_eq (by simp [seg])
     map_one_left := fun k ↦ by simp only [γ', Diffeomorph.ofSmoothFamily_apply]
-    prop' := fun _ k hk ↦ hH_eq (hgC.self_of_nhdsSet k hk) }⟩⟩
+    prop' := fun _ k hk ↦ hH_eq (by simp [seg, hgC.self_of_nhdsSet k hk]) }⟩⟩
 
 end ContinuousMap
 
