@@ -1375,11 +1375,8 @@ theorem bridgeFamily_le_sqrt_or_eq {L ℓ₀ M ℓ r : ℝ} (hL : 0 < L) (hδ : 
 `(0, δ / 200]`. -/
 theorem sub_mul_smoothTransition_mem_Ioc (hδ : 0 < δ) {M : ℝ} (hM : 0 ≤ M) (x : ℝ) :
     δ / 200 - (δ / 200 - bridgeWidth δ M) * smoothTransition x ∈ Ioc 0 (δ / 200) := by
-  have := bridgeWidth_pos hδ hM
-  have := bridgeWidth_le δ M
-  have := smoothTransition.nonneg x
-  have := smoothTransition.le_one x
-  constructor <;> nlinarith
+  constructor <;> nlinarith [bridgeWidth_pos hδ hM, bridgeWidth_le δ M,
+    smoothTransition.nonneg x, smoothTransition.le_one x]
 
 /-- For `δ > 0`, `ℓ ≥ 0`, `0 < η ≤ δ`, `ℓ + 35 δ ≤ t` and `r ∈ (δ, 7 δ / 2)`, the bridge leaf
 of width `η` of the standard leaf has at `r` the Struwe slope `1 / √(log (r / δ))`: the standard
