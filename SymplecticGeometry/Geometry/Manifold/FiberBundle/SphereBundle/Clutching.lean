@@ -10,6 +10,7 @@ import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow
 import TauCeti.Topology.FiberBundle.Proper
 import TauCeti.Topology.Maps.Proper.Basic
+import SymplecticGeometry.Topology.FiberBundle.Trivialization
 
 /-!
 # Trivializations of bundles across bands of a function
@@ -40,6 +41,11 @@ total space by parallel transport), is the one over the upper piece.
 ## Main results
 
 * `SymplecticGeometry.exists_trivialization_sublevel_diff`: the band step.
+* `Bundle.Trivialization.contMDiffOn_disjointUnion`, `contMDiffOn_disjointUnion_symm`,
+  `SymplecticGeometry.exists_mem_eq_coordChange_disjointUnion`: Mathlib's
+  `Bundle.Trivialization.disjointUnion` of two trivializations with disjoint base sets is smooth
+  with a smooth inverse, and has its coordinate changes with the charts of `A` in `K`, when both
+  pieces do. This is the gluing that the handle step at the minima of `f` uses.
 
 ## References
 
@@ -103,6 +109,63 @@ theorem exists_trivialization_sublevel_diff [CompactSpace B] (hA : A.IsContMDiff
     exists_trivialization_flow_preimage hA hAK hK φ hφ (b - a) e he he_symm heK
   exact ⟨e', fun x hx ↦ he'base ▸ hae (hmaps hx), he', he'_symm, he'K⟩
 
+omit [T2Space M] [T2Space B] [CompactSpace Z] [IsManifold IZ ∞ Z] in
+/-- If two trivializations of `p` with disjoint base sets have their coordinate changes with the
+charts of `A` in `K`, so does their gluing over the union of the base sets. -/
+theorem exists_mem_eq_coordChange_disjointUnion (e e' : Trivialization Z p)
+    (H : Disjoint e.baseSet e'.baseSet)
+    (heK : ∀ y, ∀ x ∈ e.baseSet, x ∈ (A.trivAt y).baseSet →
+      ∃ g ∈ K, ⇑g = e.coordChange (A.trivAt y) x)
+    (he'K : ∀ y, ∀ x ∈ e'.baseSet, x ∈ (A.trivAt y).baseSet →
+      ∃ g ∈ K, ⇑g = e'.coordChange (A.trivAt y) x) :
+    ∀ y, ∀ x ∈ (e.disjointUnion e' H).baseSet, x ∈ (A.trivAt y).baseSet →
+      ∃ g ∈ K, ⇑g = (e.disjointUnion e' H).coordChange (A.trivAt y) x := by
+  rintro y x (hx | hx) hy
+  · rw [e.coordChange_disjointUnion_left e' H _ hx]
+    exact heK y x hx hy
+  · rw [e.coordChange_disjointUnion_right e' H _ hx]
+    exact he'K y x hx hy
+
 end SymplecticGeometry
+
+namespace Bundle.Trivialization
+
+section disjointUnion
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {G : Type*} [TopologicalSpace G] {J : ModelWithCorners 𝕜 F G}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace G B]
+  {EZ : Type*} [NormedAddCommGroup EZ] [NormedSpace 𝕜 EZ]
+  {HZ : Type*} [TopologicalSpace HZ] {IZ : ModelWithCorners 𝕜 EZ HZ}
+  {Z : Type*} [TopologicalSpace Z] [ChartedSpace HZ Z]
+  {p : M → B} {n : ℕ∞ω} (e e' : Trivialization Z p) (H : Disjoint e.baseSet e'.baseSet)
+
+/-- The gluing of two trivializations with disjoint base sets, each `C^n` on its source, is `C^n`
+on its source. -/
+theorem contMDiffOn_disjointUnion (he : ContMDiffOn I (J.prod IZ) n e e.source)
+    (he' : ContMDiffOn I (J.prod IZ) n e' e'.source) :
+    ContMDiffOn I (J.prod IZ) n (e.disjointUnion e' H) (e.disjointUnion e' H).source := by
+  rw [disjointUnion_source, contMDiffOn_union_iff_of_isOpen e.open_source e'.open_source]
+  exact ⟨he.congr fun _ ↦ disjointUnion_apply_of_mem_left e e' H,
+    he'.congr fun _ ↦ disjointUnion_apply_of_mem_right e e' H⟩
+
+/-- The gluing of two trivializations with disjoint base sets, each with a `C^n` inverse on its
+target, has a `C^n` inverse on its target. -/
+theorem contMDiffOn_disjointUnion_symm
+    (he : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
+    (he' : ContMDiffOn (J.prod IZ) I n e'.toOpenPartialHomeomorph.symm e'.target) :
+    ContMDiffOn (J.prod IZ) I n (e.disjointUnion e' H).toOpenPartialHomeomorph.symm
+      (e.disjointUnion e' H).target := by
+  rw [disjointUnion_target, contMDiffOn_union_iff_of_isOpen e.open_target e'.open_target]
+  exact ⟨he.congr fun _ ↦ disjointUnion_symm_apply_of_mem_left e e' H,
+    he'.congr fun _ ↦ disjointUnion_symm_apply_of_mem_right e e' H⟩
+
+end disjointUnion
+
+end Bundle.Trivialization
 
 end
