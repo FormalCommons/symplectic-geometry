@@ -143,7 +143,7 @@ end Fiber
 
 section Smooth
 
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜] {n m : ℕ∞ω} {k : ℕ}
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜] {n m : ℕ∞ω} {k k' : ℕ}
   {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*} [TopologicalSpace HB]
   {IB : ModelWithCorners 𝕜 EB HB} {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
   {EM : Type*} [NormedAddCommGroup EM] [NormedSpace 𝕜 EM] {HM : Type*} [TopologicalSpace HM]
@@ -156,18 +156,18 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜
 
 /-- **Transport of the vertical bundle along a section.** Let `Φ` be a `C^n` diffeomorphism over
 the base, `proj' ∘ Φ = proj`, and let the vertical spaces of `proj` and `proj'` form `C^m`
-distributions `hD` and `hD'` of rank `k`, with `m + 1 ≤ n`. Along a `C^m` section `s`, the
-derivatives of `Φ` on vertical spaces form a `C^m` map from the pull-back of the vertical bundle
-of `proj` along `s` to the pull-back of that of `proj'` along `Φ ∘ s`. -/
+distributions `hD` and `hD'`, of ranks `k` and `k'`, with `m + 1 ≤ n`. Along a `C^m` section
+`s`, the derivatives of `Φ` on vertical spaces form a `C^m` map from the pull-back of the vertical
+bundle of `proj` along `s` to the pull-back of that of `proj'` along `Φ ∘ s`. -/
 theorem contMDiff_mfderivKerEquiv [IsManifold IM (m + 1) M] [IsManifold IM' (m + 1) M']
     (hn : n ≠ 0) (h : proj' ∘ Φ = proj) (hmn : m + 1 ≤ n)
     (hD : TauCeti.IsContMDiffDistribution IM m k fun y ↦ (mfderiv IM IB proj y).ker)
-    (hD' : TauCeti.IsContMDiffDistribution IM' m k fun y ↦ (mfderiv IM' IB proj' y).ker)
+    (hD' : TauCeti.IsContMDiffDistribution IM' m k' fun y ↦ (mfderiv IM' IB proj' y).ker)
     (s : C(B, M)) (hs : ContMDiff IB IM m s) :
     letI := hD.fiberBundle; letI := hD'.fiberBundle
-    ContMDiff (IB.prod 𝓘(𝕜, Fin k → 𝕜)) (IB.prod 𝓘(𝕜, Fin k → 𝕜)) m
+    ContMDiff (IB.prod 𝓘(𝕜, Fin k → 𝕜)) (IB.prod 𝓘(𝕜, Fin k' → 𝕜)) m
       (fun p : TotalSpace (Fin k → 𝕜) ((s : B → M) *ᵖ fun y ↦ (mfderiv IM IB proj y).ker) ↦
-        TotalSpace.mk' (Fin k → 𝕜)
+        TotalSpace.mk' (Fin k' → 𝕜)
           (E := ((⟨Φ ∘ s, Φ.continuous.comp s.continuous⟩ : C(B, M')) : B → M') *ᵖ
             fun z ↦ (mfderiv IM' IB proj' z).ker)
           p.proj (Φ.mfderivKerEquiv IB hn h (s p.proj) p.snd)) := by
