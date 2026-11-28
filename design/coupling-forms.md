@@ -382,7 +382,7 @@ forms near the fibres of `Fibration/ClosedNearFiber.lean`, which imports
 `Coupling.lean`, so they cannot go in `Coupling.lean`.
 
 - `exists_isCouplingTwoForm_of_hasHamiltonianCurvature`: for a symplectic
-  connection with Hamiltonian curvature, `[CompactSpace M]` and
+  connection with Hamiltonian curvature, `[CompactSpace F]` and
   `[ConnectedSpace F]`, a coupling two-form exists. Near each fibre,
   `HasHamiltonianCurvature.exists_mextDeriv_eq_zero_fiberMean_eq_zero_near_fiber`
   (built from `exists_isClosed_local` and `hasHamiltonianCurvature_iff_local`,

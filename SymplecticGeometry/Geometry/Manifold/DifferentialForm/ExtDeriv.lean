@@ -51,6 +51,13 @@ coordinate expression of `φ` in the directions `Vₚ`, evaluated on the other v
 (`TauCeti.mextDeriv_apply_eq_sum_fderivWithin`): Tau Ceti's `TauCeti.mextDeriv_def` followed by
 Mathlib's `extDerivWithin_apply`.
 
+If a form `φ` with values in any normed space vanishes at `x` and its coordinate expression in the
+chart at `x` has derivative `0` there, then `d(χ • φ)` vanishes at `x` for every function `χ`
+differentiable at `x` (`TauCeti.mextDeriv_fun_smul_apply_eq_zero`). Tau Ceti's Leibniz rule
+`TauCeti.mextDeriv_fun_smul` is stated for real-valued forms only; here the chart expression of
+`χ • φ` is a product by Tau Ceti's `TauCeti.RoughForm.inChartAt_fun_smul`, whose derivative at
+the chart point is `0` by the product rule `HasFDerivWithinAt.smul`.
+
 On an open set `s`, the exterior derivative of a `C^(n+1)` section is a `C^n` section
 (`TauCeti.contMDiffOn_mextDeriv_of_isOpen`), and the exterior derivative of `dφ` vanishes at
 every point of `s` when `φ` is a `C²` section on `s` (`TauCeti.mextDeriv_mextDeriv_of_isOpen`).
@@ -80,6 +87,8 @@ hypothesis holds at every point of `U` when `ω` is of class `Cⁿ` with `n ≠ 
   space.
 * `TauCeti.mextDeriv_apply_eq_sum_fderivWithin`: the coordinate formula for `dφ` in the chart at
   `x`.
+* `TauCeti.mextDeriv_fun_smul_apply_eq_zero`: `d(χ • φ)` vanishes at a point where `φ` has a
+  zero first jet in the chart.
 * `TauCeti.contMDiffOn_mextDeriv_of_isOpen`: on an open set, `dφ` of a `C^(n+1)` section is a
   `C^n` section.
 * `TauCeti.mextDeriv_mextDeriv_of_isOpen`: on an open set, `d(dφ) = 0` for a `C²` section.
@@ -169,6 +178,37 @@ theorem mextDeriv_apply_eq_sum_fderivWithin {k : ℕ} {φ : RoughForm I M F k} {
   rw [mextDeriv_def]
   exact extDerivWithin_apply hφ
     (I.uniqueDiffOn _ (extChartAt_target_subset_range x (mem_extChartAt_target x))) V
+
+/-- **The exterior derivative of `χ • φ` where `φ` has a zero first jet.** Let `φ` be a form with
+values in a normed space `F` that vanishes at `x`, and whose coordinate expression in the chart
+at `x` has derivative `0` within `range I` at the chart image of `x`. Then for every function
+`χ : M → ℝ` differentiable at `x`, the exterior derivative of `fun y ↦ χ y • φ y` vanishes at
+`x`. -/
+theorem mextDeriv_fun_smul_apply_eq_zero {k : ℕ} {φ : RoughForm I M F k} {χ : M → ℝ} {x : M}
+    (hφx : φ x = 0)
+    (hφ : HasFDerivWithinAt (φ.inChartAt x) (0 : E →L[ℝ] E [⋀^Fin k]→L[ℝ] F)
+      (Set.range I) (extChartAt I x x))
+    (hχ : MDifferentiableAt I 𝓘(ℝ) χ x) :
+    mextDeriv (fun y ↦ χ y • φ y) x = 0 := by
+  have h₀ : φ.inChartAt x (extChartAt I x x) = 0 := by
+    ext v
+    rw [RoughForm.inChartAt_apply, extChartAt_to_inv, hφx, ContinuousAlternatingMap.coe_zero,
+      Pi.zero_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+  have hχ' : DifferentiableWithinAt ℝ (χ ∘ (extChartAt I x).symm) (Set.range I)
+      (extChartAt I x x) := by
+    simpa using
+      (hχ.mdifferentiableWithinAt (s := Set.univ)).differentiableWithinAt_comp_extChartAt_symm
+  have hd : HasFDerivWithinAt (RoughForm.inChartAt (I := I) (fun y ↦ χ y • φ y) x)
+      (0 : E →L[ℝ] E [⋀^Fin k]→L[ℝ] F) (Set.range I) (extChartAt I x x) := by
+    rw [show RoughForm.inChartAt (I := I) (fun y ↦ χ y • φ y) x =
+      fun z ↦ (χ ∘ (extChartAt I x).symm) z • φ.inChartAt x z from
+        funext (RoughForm.inChartAt_fun_smul χ φ x)]
+    convert hχ'.hasFDerivWithinAt.smul hφ using 1
+    rw [h₀, smul_zero, ContinuousLinearMap.smulRight_zero, add_zero]
+  rw [mextDeriv_def, extDerivWithin, hd.fderivWithin
+    (I.uniqueDiffOn _ (extChartAt_target_subset_range x (mem_extChartAt_target x))),
+    ← ContinuousAlternatingMap.alternatizeUncurryFinCLM_apply]
+  exact map_zero _
 
 /-- On an open set, the exterior derivative costs one derivative: if `φ` is a `C^(n+1)` section
 on an open set `s`, then `dφ` is a `C^n` section on `s`. -/

@@ -395,9 +395,15 @@ theorem dualClass_zeroSet_of_norm_dbar_lt (hc : σ.Compatible J) (hF : finrank �
 
 end DualClass
 
-variable {E H M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+section Closed
+
+/-! Tau Ceti's fundamental class of a closed manifold asks for charts modelled on `E` itself, so
+the results on a compact `M` take `I : ModelWithCorners ℝ E E` and the one charted-space
+structure `[ChartedSpace E M]`. -/
+
+variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {I : ModelWithCorners ℝ E E} [I.Boundaryless]
+  [TopologicalSpace M] [ChartedSpace E M] [IsManifold I ∞ M] [T2Space M]
   {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F] [FiniteDimensional ℂ F]
   {L : M → Type} [TopologicalSpace (TotalSpace F L)] [∀ x, NormedAddCommGroup (L x)]
@@ -413,7 +419,7 @@ positive dimension `2 (j + 1)`. For the fundamental classes of the homological o
 `[Z]` along the inclusion is the cap product of the Euler class `TauCeti.complexEulerClass` of `L`
 with `[M]`: `[Z]` is Poincaré dual to the Euler class of `L`. -/
 theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt [CompactSpace M]
-    [ChartedSpace E M] (hc : σ.Compatible J) (hF : finrank ℂ F = 1)
+    (hc : σ.Compatible J) (hF : finrank ℂ F = 1)
     (D : CovariantDerivative I F L)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
     (hdom : ∀ x, s x = 0 →
@@ -477,7 +483,7 @@ the zero-dimensional homological orientation (`toHomologicalOrientationOfZeroDim
 push-forward of `[Z]` along the inclusion is the cap product of the Euler class
 `TauCeti.complexEulerClass` of `L` with `[M]`. -/
 theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt_of_finrank_eq_zero
-    [CompactSpace M] [ChartedSpace E M] (hc : σ.Compatible J) (hF : finrank ℂ F = 1)
+    [CompactSpace M] (hc : σ.Compatible J) (hF : finrank ℂ F = 1)
     (D : CovariantDerivative I F L)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
     (hdom : ∀ x, s x = 0 →
@@ -559,7 +565,7 @@ linearization of `s` for every `D`.
 
 Milestone: *Symplectic zero set criterion for a line bundle section*. -/
 theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
-    [ChartedSpace E M] (hc : σ.Compatible J) (hF : finrank ℂ F = 1)
+    (hc : σ.Compatible J) (hF : finrank ℂ F = 1)
     (D : CovariantDerivative I F L)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
     (hdom : ∀ x, s x = 0 →
@@ -679,6 +685,8 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
     singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt hc hF D hs hdom hE,
     singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt_of_finrank_eq_zero hc hF D hs
       hdom hE⟩
+
+end Closed
 
 end ZeroSetClass
 
