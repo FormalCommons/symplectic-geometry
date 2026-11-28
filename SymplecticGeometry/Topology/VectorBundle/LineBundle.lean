@@ -19,8 +19,9 @@ bijection since `F` has dimension one, and so a homeomorphism, its domain `𝕜`
 finite-dimensional. A nowhere-zero section of a line bundle over a set thus identifies the
 bundle there with the trivial line bundle.
 
-## Main definitions
+## Main definitions and results
 
+* `VectorBundle.finrank_eq_one`: if the model fibre has dimension one, so does every fibre.
 * `VectorBundle.toSpanSingletonEquiv`: the map `c ↦ c • v` from the scalars to the fibre of a line
   bundle containing a nonzero vector `v`, as a continuous linear equivalence.
 -/
@@ -37,6 +38,13 @@ variable {𝕜 B F : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] 
   [NormedAddCommGroup F] [NormedSpace 𝕜 F] {E : B → Type*}
   [TopologicalSpace (TotalSpace F E)] [∀ x, AddCommMonoid (E x)] [∀ x, Module 𝕜 (E x)]
   [∀ x, TopologicalSpace (E x)] [FiberBundle F E] [VectorBundle 𝕜 F E]
+
+omit [CompleteSpace 𝕜] in
+variable (𝕜 F E) in
+/-- If the model fibre `F` of a vector bundle `E` has dimension one, then so does every fibre
+`E x`. -/
+theorem finrank_eq_one (hF : finrank 𝕜 F = 1) (x : B) : finrank 𝕜 (E x) = 1 :=
+  (continuousLinearEquivAt 𝕜 F E x).toLinearEquiv.finrank_eq.trans hF
 
 variable (F) in
 /-- For a nonzero vector `v` of a fibre of a vector bundle of rank one, the map `c ↦ c • v`, as a

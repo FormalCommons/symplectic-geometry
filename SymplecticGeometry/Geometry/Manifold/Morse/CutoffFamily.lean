@@ -7,8 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
-import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
-import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.LogCutoff
 
@@ -31,9 +30,10 @@ constant `c / 2`.
 The family is `F t = f + t w`, where `w` is `β H ∘ e` on the source of `e` and `0` elsewhere,
 with `H = f̃' - f̃` and `β` the logarithmic cut-off of
 `SymplecticGeometry.exists_contDiff_tsupport_subset_ball_mul_le_fderiv_add_smul_mul_apply`.
-Tau Ceti's `OpenPartialHomeomorph.contMDiff_indicator_comp_extend` makes `w` smooth. Since `F t`
-agrees with `f` off a compact set inside `e.symm '' B(0, r₀)`, and satisfies the chart inequality
-on that ball, `TauCeti.IsGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm` shows that `X` is
+`OpenPartialHomeomorph.exists_contMDiff_tsupport_subset_apply_symm_eq_smul` gives `w` as a
+smooth function supported in `e.symm '' tsupport β`. Since `F t` agrees with `f` off this
+compact set, which lies inside `e.symm '' B(0, r₀)`, and satisfies the chart inequality on that
+ball, `TauCeti.IsGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm` shows that `X` is
 gradient-like for it.
 
 This is the cut-off step of the proof of Proposition 9.23 of [CieliebakEliashberg2012].
@@ -120,30 +120,19 @@ theorem IsGradientLike.exists_family_eventuallyEq_one_sub_smul_add_smul [T2Space
   have hβK : HasCompactSupport β :=
     (isCompact_closedBall (0 : E) r).of_isClosed_subset (isClosed_tsupport β)
       (hβr.trans ball_subset_closedBall)
-  -- The correction `w = β H`, read on `M` through `e` and extended by `0`.
-  set w : E → ℝ := β * H with hw_def
-  have hwc : ContDiff ℝ ∞ w := by
-    have := hHt.contDiff_smul_of_tsupport_subset e.open_target hβc.contDiffOn hβt
-    rw [hw_def, Pi.mul_def]
-    simpa only [smul_eq_mul] using this
-  have hwt : tsupport w ⊆ tsupport β := tsupport_mul_subset_left
-  set W : M → ℝ := e.source.indicator (w ∘ e.extend 𝓘(ℝ, E)) with hW_def
-  have hWc : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ W :=
-    e.contMDiff_indicator_comp_extend he hwc hβK.mul_right (by simpa using hwt.trans hβt)
-  have hW (x : M) (hx : x ∈ e.source) : W x = β (e x) * H (e x) := by
-    simp [hW_def, hw_def, indicator_of_mem hx]
-  -- `W` vanishes off the compact set `K = e.symm '' tsupport β`.
+  -- The correction `W = (β ∘ e) (f' - f)`, extended by `0` off the chart, vanishes off the
+  -- compact set `K = e.symm '' tsupport β`.
   set K := e.symm '' tsupport β
-  have hW0 (x : M) (hx : x ∉ K) : W x = 0 := by
-    refine image_eq_zero_of_notMem_tsupport fun hxW ↦ hx ?_
-    have := e.tsupport_indicator_comp_extend_subset (I := 𝓘(ℝ, E)) hβK.mul_right
-      (by simpa using hwt.trans hβt) hxW
-    have h : x ∈ e.symm '' tsupport w := by simpa using this
-    exact image_mono hwt h
+  obtain ⟨W, hWc, hWK, hWe⟩ := e.exists_contMDiff_tsupport_subset_apply_symm_eq_smul he
+    e.open_target subset_rfl hβK.isCompact hβt (g := f' - f) hHt hβc subset_rfl
+  have hW (x : M) (hx : x ∈ e.source) : W x = β (e x) * H (e x) := by
+    simpa [e.left_inv hx, hH_def] using hWe (e x) (e.map_source hx)
+  have hW0 (x : M) (hx : x ∉ K) : W x = 0 := image_eq_zero_of_notMem_tsupport fun h ↦ hx (hWK h)
   -- In the chart, `F t` is `f̃ + t β H`.
-  have hFe (t : ℝ) : EqOn ((fun x ↦ f x + t * W x) ∘ e.symm) (f ∘ e.symm + t • w) e.target := by
+  have hFe (t : ℝ) :
+      EqOn ((fun x ↦ f x + t * W x) ∘ e.symm) (f ∘ e.symm + t • (β * H)) e.target := by
     intro z hz
-    simp [hW _ (e.map_target hz), e.right_inv hz, hw_def]
+    simp [hW _ (e.map_target hz), e.right_inv hz]
   -- The two estimates in the chart.
   have hchart (t : unitInterval) (z : E) (hz : z ∈ ball (0 : E) r₀) :
       |f (e.symm z) + t * W (e.symm z) - f (e.symm z)| ≤ A * ‖z‖ * ‖fderiv ℝ (f ∘ e.symm) z‖ ∧
