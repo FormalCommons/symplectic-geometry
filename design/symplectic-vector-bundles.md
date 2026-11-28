@@ -2029,11 +2029,11 @@ The frame theorem is the case `n = 0`, `r = 0` of the public
 orthonormal sections of a bundle of complex rank `k + r` over a compact
 connected `M` modelled on `𝓡∂ (n + 2)`, with nonempty boundary and
 `n + 2 ≤ 2 * (r + 1)`, the analogue of Tau Ceti's theorem. Two steps that
-need no boundary are public in `Hermitian/Frame.lean`, for any model:
-`contMDiff_and_orthonormal_vecCons_of_mem_orthogonalSpanFamily` (normalize a
-nowhere-zero section of `g.orthogonalSpanFamily hI s` and put it in front of
-`s`) and `exists_unitary_trivialization_of_orthonormal` (the frame
-trivialization of `TauCeti.complexDoubledFrame s` over an open `U`).
+need no boundary are public in `Hermitian/Frame.lean`, for any model and for
+fibres with given instances: `Bundle.contMDiff_and_orthonormal_vecCons_of_inner_eq_zero`
+(normalize a nowhere-zero section `u` with `⟪s i x, u x⟫_ℂ = 0` and put it in
+front of `s`) and `Bundle.exists_unitary_trivialization_of_orthonormal` (the
+frame trivialization of `TauCeti.complexDoubledFrame s` over an open `U`).
 
 **Route.** The book cuts the surface along curves, by induction on the genus
 and the number of boundary components; that requires knowing how every
