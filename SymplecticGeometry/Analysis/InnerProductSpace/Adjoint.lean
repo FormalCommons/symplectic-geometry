@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 
 /-!
 # Coordinates of adjoints on Euclidean spaces
@@ -16,9 +19,15 @@ For a continuous linear map `f` from `EuclideanSpace 𝕜 ι` to `EuclideanSpace
 `f (single c 1)` with `w`. In matrix terms, the entries of the conjugate transpose of a matrix are
 read off from the columns of the matrix.
 
+For a map `B` into `EuclideanSpace ℂ (Fin 2)` whose adjoint is small on a vector `y`, the two rows
+of `B` are nearly proportional: if `|y a| ≤ |y b|`, row `b` is close to a multiple of row `a`.
+
 ## Main results
 
 * `ContinuousLinearMap.adjoint_apply_apply`: `f† w c = ⟪f (single c 1), w⟫`.
+* `ContinuousLinearMap.norm_proj_comp_sub_smul_proj_comp_mul_le`: for `y ∈ ℂ²` with
+  `|y a| ≤ |y b|`, the norm of row `b` of `B` minus `-conj (y a) / conj (y b)` times row `a`,
+  times `‖y‖`, is at most `2 ‖B† y‖`.
 -/
 
 public section
@@ -33,6 +42,51 @@ theorem adjoint_apply_apply (f : EuclideanSpace 𝕜 ι →L[𝕜] EuclideanSpac
     (w : EuclideanSpace 𝕜 κ) (c : ι) :
     adjoint f w c = inner 𝕜 (f (EuclideanSpace.single c 1)) w := by
   rw [← adjoint_inner_right, EuclideanSpace.inner_single_left, map_one, one_mul]
+
+/-- Let `y ∈ ℂ²` with `|y a| ≤ |y b|` for the two indices `a ≠ b`, and `B : E → ℂ²`. Then row `b`
+of `B` minus `λ` times row `a`, for `λ = -conj (y a) / conj (y b)`, has norm times `‖y‖` at most
+`2 ‖B† y‖`. -/
+theorem norm_proj_comp_sub_smul_proj_comp_mul_le {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    (B : E →L[ℂ] EuclideanSpace ℂ (Fin 2)) (y : EuclideanSpace ℂ (Fin 2))
+    {a b : Fin 2} (hab : a ≠ b) (hy : ‖y a‖ ≤ ‖y b‖) :
+    ‖(EuclideanSpace.proj b).comp B -
+        (-(starRingEnd ℂ (y a) / starRingEnd ℂ (y b))) • (EuclideanSpace.proj a).comp B‖ *
+      ‖y‖ ≤ 2 * ‖adjoint B y‖ := by
+  rcases eq_or_ne y 0 with rfl | hy0
+  · simp
+  have hrest (c : Fin 2) (hc : c ≠ a ∧ c ≠ b) : False := by
+    fin_cases a <;> fin_cases b <;> fin_cases c <;> simp_all
+  have hy2 : ‖y‖ ≤ 2 * ‖y b‖ := by
+    have := PiLp.norm_le_sum_norm y
+    rw [Fintype.sum_eq_add a b hab fun c hc ↦ (hrest c hc).elim] at this
+    linarith
+  have hyb' : 0 < ‖y b‖ := by
+    have := norm_pos_iff.2 hy0
+    linarith
+  have hcb : starRingEnd ℂ (y b) ≠ 0 := by simpa using norm_pos_iff.1 hyb'
+  set D := (EuclideanSpace.proj b).comp B -
+    (-(starRingEnd ℂ (y a) / starRingEnd ℂ (y b))) • (EuclideanSpace.proj a).comp B
+  have hD : ‖D‖ ≤ ‖adjoint B y‖ / ‖y b‖ := by
+    refine opNorm_le_bound _ (by positivity) fun x ↦ ?_
+    have hinner : inner ℂ y (B x) =
+        starRingEnd ℂ (y a) * B x a + starRingEnd ℂ (y b) * B x b := by
+      rw [PiLp.inner_apply, Fintype.sum_eq_add a b hab fun c hc ↦ (hrest c hc).elim]
+      simp [mul_comm]
+    have key : starRingEnd ℂ (y b) * D x = inner ℂ (adjoint B y) x := by
+      rw [adjoint_inner_left, hinner]
+      simp only [D, sub_apply, smul_apply, coe_comp, Function.comp_apply,
+        EuclideanSpace.coe_proj, smul_eq_mul]
+      field_simp
+      ring
+    have hn : ‖y b‖ * ‖D x‖ ≤ ‖adjoint B y‖ * ‖x‖ := by
+      have := norm_inner_le_norm (𝕜 := ℂ) (adjoint B y) x
+      rwa [← key, norm_mul, Complex.norm_conj] at this
+    rw [div_mul_eq_mul_div, le_div_iff₀ hyb']
+    linarith
+  calc ‖D‖ * ‖y‖ ≤ ‖adjoint B y‖ / ‖y b‖ * (2 * ‖y b‖) :=
+        mul_le_mul hD hy2 (norm_nonneg _) (by positivity)
+    _ = 2 * ‖adjoint B y‖ := by field_simp
 
 end ContinuousLinearMap
 

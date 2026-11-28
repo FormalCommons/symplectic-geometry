@@ -5,10 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Tactic.LinearCombination
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.FDeriv.Comp
@@ -26,6 +28,10 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   place of `\bar∂`.
 * `ContinuousLinearMap.wirtingerDeriv_comp_left`: `∂(L ∘ g) = L ∘ ∂g` for a continuous
   complex-linear `L`, the analogue of Tau Ceti's `ContinuousLinearMap.conjWirtingerDeriv_comp_left`.
+* `TauCeti.wirtingerDeriv_sub_const_sub_sum_mul`: on `EuclideanSpace ℂ σ`, subtracting an affine
+  function `c + Σ_j a_j z_j` subtracts `Σ_j a_j dz_j` from `∂f`.
+* `TauCeti.proj_comp_wirtingerDeriv_sub_const_sub_sum_mul`: the same for a map into
+  `EuclideanSpace ℂ ι`, row by row.
 * `ContDiff.conjWirtingerDeriv_apply` and `ContDiff.wirtingerDeriv_apply`: the Wirtinger
   derivatives of a `C^(m+1)` map, evaluated on a fixed vector, are `C^m`; the global forms of
   Tau Ceti's `ContDiffAt.conjWirtingerDeriv_apply` and `ContDiffAt.wirtingerDeriv_apply`.
@@ -71,6 +77,49 @@ theorem _root_.ContinuousLinearMap.wirtingerDeriv_comp_left {X : Type*} [NormedA
     (L.restrictScalars ℝ).hasFDerivAt.comp x hg.hasFDerivAt
   rw [wirtingerDeriv_eq_complexLinearPart, wirtingerDeriv_eq_complexLinearPart, hd.fderiv,
     ContinuousLinearMap.complexLinearPart_restrictScalars_comp]
+
+/-- The Wirtinger derivative of `f - c - Σ_j a_j z_j` on `EuclideanSpace ℂ σ` is
+`∂f - Σ_j a_j dz_j`. -/
+theorem wirtingerDeriv_sub_const_sub_sum_mul {σ : Type*} [Fintype σ]
+    {f : EuclideanSpace ℂ σ → ℂ} {z : EuclideanSpace ℂ σ} (hf : DifferentiableAt ℝ f z) (c : ℂ)
+    (a : σ → ℂ) :
+    wirtingerDeriv (fun y ↦ f y - c - ∑ j, a j * y j) z =
+      wirtingerDeriv f z - ∑ j, a j • EuclideanSpace.proj j := by
+  set L : EuclideanSpace ℂ σ →L[ℂ] ℂ := ∑ j, a j • EuclideanSpace.proj j
+  have hL (y : EuclideanSpace ℂ σ) : L y = ∑ j, a j * y j := by simp [L]
+  have hfun : (fun y ↦ f y - c - ∑ j, a j * y j) = f - fun y ↦ c + L y := by
+    funext y; simp [hL, sub_sub]
+  have hh : DifferentiableAt ℂ (fun y ↦ c + L y) z :=
+    (differentiableAt_const _).add L.differentiableAt
+  rw [hfun, wirtingerDeriv_sub hf (hh.restrictScalars ℝ), hh.wirtingerDeriv_eq_fderiv,
+    fderiv_const_add, L.fderiv]
+
+/-- For `f : ℂ^σ → ℂ^ι` and the affine map `u ↦ (c_i + Σ_j a_ij u_j)_i`, row `i` of the Wirtinger
+derivative of the difference is `∂f_i - Σ_j a_ij dz_j`. -/
+theorem proj_comp_wirtingerDeriv_sub_const_sub_sum_mul {σ ι : Type*} [Fintype σ] [Fintype ι]
+    {f : EuclideanSpace ℂ σ → EuclideanSpace ℂ ι} {z : EuclideanSpace ℂ σ}
+    (hf : DifferentiableAt ℝ f z) (c : ι → ℂ) (a : ι → σ → ℂ) (i : ι) :
+    (EuclideanSpace.proj i).comp (wirtingerDeriv (fun u ↦ f u -
+      WithLp.toLp 2 (fun i ↦ c i + ∑ j, a i j * u j)) z) =
+      wirtingerDeriv (fun y ↦ f y i) z - ∑ j, a i j • EuclideanSpace.proj j := by
+  have hc : DifferentiableAt ℂ (fun u : EuclideanSpace ℂ σ ↦
+      WithLp.toLp 2 (fun i ↦ c i + ∑ j, a i j * u j)) z :=
+    differentiableAt_euclidean.2 fun i ↦ (differentiableAt_const _).add
+      (DifferentiableAt.fun_sum fun j _ ↦
+        (differentiableAt_const _).mul (EuclideanSpace.proj (𝕜 := ℂ) j).differentiableAt)
+  have hfi : DifferentiableAt ℝ (fun y ↦ f y i) z :=
+    ((EuclideanSpace.proj (𝕜 := ℂ) i).restrictScalars ℝ).differentiableAt.comp z hf
+  have hfw : DifferentiableAt ℝ (fun u ↦ f u -
+      WithLp.toLp 2 (fun i ↦ c i + ∑ j, a i j * u j)) z :=
+    hf.sub (hc.restrictScalars ℝ)
+  rw [← (EuclideanSpace.proj (𝕜 := ℂ) i).wirtingerDeriv_comp_left hfw]
+  have : (fun y ↦ EuclideanSpace.proj (𝕜 := ℂ) i (f y -
+      WithLp.toLp 2 (fun i ↦ c i + ∑ j, a i j * y j))) =
+      fun y ↦ f y i - c i - ∑ j, a i j * y j := by
+    funext y
+    simp [sub_sub]
+  rw [this]
+  exact wirtingerDeriv_sub_const_sub_sum_mul hfi _ _
 
 section ContDiff
 

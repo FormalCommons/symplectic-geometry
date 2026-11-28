@@ -9,7 +9,7 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
 import SymplecticGeometry.Analysis.Complex.Avoidance
-import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import TauCeti.Analysis.Normed.Lp.PiLp.Basic
@@ -34,6 +34,20 @@ small. The size of the perturbation is `δ` and the lower bound is `δ / (log (1
   flat `∂` `SymplecticGeometry.flatDel`, and the complex coordinates
   `TauCeti.complexToRealEuclideanCoord`. It is the previous estimate for `f ∘ e`, for the
   isometry `e = TauCeti.complexToRealEuclideanIsometry ι`.
+
+The steps of the first estimate are public, since the estimate for maps to `ℂ²` in
+`SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Local` applies them to each
+component:
+
+* `SymplecticGeometry.transversalityMap`, with `transversalityMap_none` and
+  `transversalityMap_some`: the map `G` below, and its coordinates.
+* `SymplecticGeometry.contDiffAt_transversalityMap`: `G` is `C¹` where `f` is `C²`.
+* `SymplecticGeometry.norm_wirtingerDeriv_single_le` and
+  `SymplecticGeometry.norm_transversalityMap_le`: the bounds on `∂_j f` and on `|G|`.
+* `SymplecticGeometry.norm_conjWirtingerDeriv_transversalityMap_le`: the bound on `∂̄G`.
+* `SymplecticGeometry.norm_transversalityMap_sub_le`: the bound on `|G - w|` by the perturbed
+  function and its Wirtinger derivative.
+* `SymplecticGeometry.exists_pos_forall_mul_div_log_pow_le`: the choice of constants.
 
 ## Implementation notes
 
@@ -182,21 +196,6 @@ theorem norm_conjWirtingerDeriv_transversalityMap_le {f : EuclideanSpace ℂ σ 
         add_le_add hnone (Finset.sum_le_sum fun j _ ↦ hsome j)
     _ = (3 * Fintype.card σ + 1) * ε * ‖v‖ := by simp; ring
 
-omit [DecidableEq σ] in
-/-- The Wirtinger derivative of `f - c - Σ_j a_j z_j` is `∂f - Σ_j a_j dz_j`. -/
-theorem wirtingerDeriv_sub_const_sub_sum_mul {f : EuclideanSpace ℂ σ → ℂ}
-    {z : EuclideanSpace ℂ σ} (hf : DifferentiableAt ℝ f z) (c : ℂ) (a : σ → ℂ) :
-    wirtingerDeriv (fun y ↦ f y - c - ∑ j, a j * y j) z =
-      wirtingerDeriv f z - ∑ j, a j • EuclideanSpace.proj j := by
-  set L : EuclideanSpace ℂ σ →L[ℂ] ℂ := ∑ j, a j • EuclideanSpace.proj j
-  have hL (y : EuclideanSpace ℂ σ) : L y = ∑ j, a j * y j := by simp [L]
-  have hfun : (fun y ↦ f y - c - ∑ j, a j * y j) = f - fun y ↦ c + L y := by
-    funext y; simp [hL, sub_sub]
-  have hh : DifferentiableAt ℂ (fun y ↦ c + L y) z :=
-    (differentiableAt_const _).add L.differentiableAt
-  rw [hfun, wirtingerDeriv_sub hf (hh.restrictScalars ℝ), hh.wirtingerDeriv_eq_fderiv,
-    fderiv_const_add, L.fderiv]
-
 /-- For `|z| ≤ 1` and the affine correction `f_w = f - w none - Σ_j w (some j) z_j`,
 `|transversalityMap f z - w| ≤ (n + 2) max |f_w z| ‖∂f_w(z)‖`. -/
 theorem norm_transversalityMap_sub_le {f : EuclideanSpace ℂ σ → ℂ}
@@ -217,8 +216,8 @@ theorem norm_transversalityMap_sub_le {f : EuclideanSpace ℂ σ → ℂ}
       -- A complex-linear form is determined by its values on the coordinate vectors.
       have hB (B : EuclideanSpace ℂ σ →L[ℂ] ℂ) (x : EuclideanSpace ℂ σ) :
           B x = ∑ j, x j * B (EuclideanSpace.single j 1) := by
-        conv_lhs => rw [← EuclideanSpace.sum_apply_single_smul_proj B]
-        simp [mul_comm]
+        conv_lhs => rw [← (EuclideanSpace.basisFun σ ℂ).sum_repr x]
+        simp [map_sum]
       rw [transversalityMap_none, hA, sub_apply, ← hB, hL]
       ring
     rw [this]
