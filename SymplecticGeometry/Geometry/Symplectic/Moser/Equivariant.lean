@@ -145,10 +145,8 @@ private theorem exists_primitive_invariantCore_of_eq_along [ContinuousSMul G M]
     exact hfW (hfG g q))
   refine ⟨W, hWO, hfV, SmoothForm.mpullback (Opens.inclusion hVW) (contMDiff_inclusion hVW) βW,
     ?_, fun q ↦ ?_, fun q ↦ ?_⟩
-  · rw [SmoothForm.coe_mpullback, ← mpullback_inclusion_mextDeriv, hdβW,
-      ← SmoothForm.coe_mpullback _ (contMDiff_inclusion hVW), map_sub,
-      SmoothForm.mpullback_inclusion_mpullback_subtypeVal,
-      SmoothForm.mpullback_inclusion_mpullback_subtypeVal]
+  · simpa only [map_sub] using
+      SmoothForm.mextDeriv_mpullback_inclusion_eq hVW (η := σ₁ - σ₀) (by rwa [map_sub])
   · rw [SmoothForm.coe_mpullback, mpullback_inclusion_apply]
     exact hβW0 q
   · have h := RoughForm.inChartAt_mpullback_inclusion_eventuallyEq hVW βW.val

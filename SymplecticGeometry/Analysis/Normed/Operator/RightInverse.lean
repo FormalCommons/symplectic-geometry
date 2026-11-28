@@ -37,8 +37,11 @@ right inverse of norm at most `c⁻¹`.
   right inverse `g` of `f`, `‖g‖⁻¹ - ‖h‖ ≤ (rightInverseNorm (f + h))⁻¹`.
 * `ContinuousLinearMap.inv_rightInverseNorm_sub_norm_le`: for a complete target,
   `(rightInverseNorm f)⁻¹ - ‖h‖ ≤ (rightInverseNorm (f + h))⁻¹`, and
-  `ContinuousLinearMap.abs_inv_rightInverseNorm_add_sub_le`: `(rightInverseNorm ·)⁻¹` is
-  `1`-Lipschitz.
+  `ContinuousLinearMap.abs_inv_rightInverseNorm_add_sub_le`:
+  `|(rightInverseNorm (f + h))⁻¹ - (rightInverseNorm f)⁻¹| ≤ ‖h‖`.
+* `ContinuousLinearMap.lipschitzWith_inv_rightInverseNorm`: for a complete target,
+  `(rightInverseNorm ·)⁻¹` is `1`-Lipschitz, hence continuous
+  (`ContinuousLinearMap.continuous_inv_rightInverseNorm`).
 
 The stability comes from Tau Ceti's
 `ContinuousLinearMap.exists_rightInverse_of_norm_comp_sub_id_lt`: a right inverse `g` of `f` is
@@ -191,7 +194,8 @@ theorem inv_rightInverseNorm_sub_norm_le (f h : E →L[𝕜] F) :
   exact (sub_le_sub_right (inv_anti₀ hgpos hgs.le) _).trans
     (inv_norm_sub_norm_le_inv_rightInverseNorm_add hg h)
 
-/-- `(rightInverseNorm ·)⁻¹` is `1`-Lipschitz, for a complete target. -/
+/-- For a complete target, adding `h` to `f` changes `(rightInverseNorm f)⁻¹` by at most `‖h‖`:
+`|(rightInverseNorm (f + h))⁻¹ - (rightInverseNorm f)⁻¹| ≤ ‖h‖`. -/
 theorem abs_inv_rightInverseNorm_add_sub_le (f h : E →L[𝕜] F) :
     |(rightInverseNorm (f + h))⁻¹ - (rightInverseNorm f)⁻¹| ≤ ‖h‖ := by
   have h₁ := inv_rightInverseNorm_sub_norm_le f h
@@ -199,6 +203,17 @@ theorem abs_inv_rightInverseNorm_add_sub_le (f h : E →L[𝕜] F) :
   rw [add_neg_cancel_right, norm_neg] at h₂
   rw [abs_le]
   constructor <;> linarith
+
+/-- For a complete target, `f ↦ (rightInverseNorm f)⁻¹` is `1`-Lipschitz. -/
+theorem lipschitzWith_inv_rightInverseNorm :
+    LipschitzWith 1 fun f : E →L[𝕜] F ↦ (rightInverseNorm f)⁻¹ :=
+  LipschitzWith.mk_one fun f g ↦ by
+    simpa [Real.dist_eq, dist_eq_norm] using abs_inv_rightInverseNorm_add_sub_le g (f - g)
+
+/-- For a complete target, `f ↦ (rightInverseNorm f)⁻¹` is continuous. -/
+theorem continuous_inv_rightInverseNorm :
+    Continuous fun f : E →L[𝕜] F ↦ (rightInverseNorm f)⁻¹ :=
+  lipschitzWith_inv_rightInverseNorm.continuous
 
 end CompleteSpace
 
