@@ -621,14 +621,10 @@ theorem one_div_sqrt_log_le_deriv_bridgeFamily {L ℓ₀ M ℓ r : ℝ} (hL : Is
   · -- The last stage: up to `9 δ / 2` both pieces are Struwe's shape plus constants.
     rw [bridgeFamily_of_lt (by linarith) h0]
     obtain ⟨c, hc⟩ := hFS ℓ ⟨h0.le, hℓ₁⟩
-    have hS : EqOn (F ℓ) (struweShape δ 4 c) (Ioo δ (9 * δ / 2)) :=
-      (eqOn_struweShape_of_eq_add hc).mono Ioo_subset_Ioc_self
-    have hr₉ : r ∈ Ioo δ (9 * δ / 2) := ⟨hr₁, by linarith⟩
-    have hd : DifferentiableAt ℝ (F ℓ) r :=
-      (hasDerivAt_struweShape hδ (by norm_num) c hr₁).differentiableAt.congr_of_eventuallyEq
-        (eventuallyEq_of_mem (Ioo_mem_nhds hr₉.1 hr₉.2) hS)
-    exact le_trans (le_min (deriv_of_eqOn_struweShape hδ (by norm_num) hS hr₉).ge hP.ge)
-      (min_deriv_le_deriv_bridgeLeaf hδ _ _ hr₁ hd)
+    have hd := hasDerivAt_of_eqOn_struweShape hδ (by norm_num)
+      ((eqOn_struweShape_of_eq_add hc).mono Ioo_subset_Ioc_self) ⟨hr₁, by linarith⟩
+    exact le_trans (le_min hd.deriv.ge hP.ge)
+      (min_deriv_le_deriv_bridgeLeaf hδ _ _ hr₁ hd.differentiableAt)
 
 /-- **The slope of the first two stages of the bridge family.** Let `L` be a cutoff scale,
 `δ > 0` and `M ≥ 0`. Then for `ℓ ∈ [7 δ, ℓ₀]` the slope of the leaf `ℓ` of the bridge family is
