@@ -123,12 +123,13 @@ The regularity of the family, which the gluing of `exists_convexShapeFamily_surr
   this holds from `(t₁ + 2 δ) / 6` on (`SymplecticGeometry.bridgeFamily_eq_sqrt_of_le`).
 * `SymplecticGeometry.bridgeFamily_le_or_eq`: on `[δ, (t₁ + 2 δ) / 6)` each leaf is at most
   `2 t₁ + 9 (2 ℓ₀)`, or, in the last stage, equal to `F ℓ`.
-* Slopes: every leaf has at least the Struwe slope on `(δ, 3 δ]`, and the leaves up to `ℓ₀`
-  have slope at least `2 / 3`, as the slope of a smoothed maximum is at least the smaller slope
-  of its pieces (`SymplecticGeometry.one_div_sqrt_log_le_deriv_bridgeFamily`,
+* Slopes: the leaves `ℓ ∈ [7 δ, 2 ℓ₀]` have at least the Struwe slope on `(δ, 3 δ]`, and
+  those with `ℓ ≤ ℓ₀` have slope at least `2 / 3` on `(δ, ∞)`, as the slope of a smoothed
+  maximum is at least the smaller slope of its pieces
+  (`SymplecticGeometry.one_div_sqrt_log_le_deriv_bridgeFamily`,
   `SymplecticGeometry.two_div_three_le_deriv_bridgeFamily`, from
-  `SymplecticGeometry.two_div_three_le_deriv_struweLineShape`); the leaves from `ℓ₀` on exceed
-  `ℓ₀` at `δ` (`SymplecticGeometry.lt_bridgeFamily_self`).
+  `SymplecticGeometry.two_div_three_le_deriv_struweLineShape`); the leaves `ℓ ∈ [ℓ₀, 2 ℓ₀]`
+  exceed `ℓ₀` at `δ` (`SymplecticGeometry.lt_bridgeFamily_self`).
 * `SymplecticGeometry.bridgeFamily_le_sqrt_or_eq`: from `(t₁ + 2 δ) / 6` on, every leaf is at most
   the standard leaf `√(64 r² + ℓ²)`, or, in the last stage, equal to `F ℓ`.
 
@@ -483,9 +484,9 @@ theorem deriv_bridgeLeaf_of_lt (hδ : 0 < δ) {η : ℝ} (hη : 0 < η) {G : ℝ
   have hP : ContinuousAt (fun x ↦ struweLineShape δ x + t) r :=
     ((contDiffOn_struweLineShape (n := 0) hδ).continuousOn.continuousAt
       (Ioi_mem_nhds hr)).add continuousAt_const
-  refine (EventuallyEq.deriv_eq ?_).trans (deriv_add_const t)
-  filter_upwards [(hG.add continuousAt_const).eventually_lt hP h] with x hx
-  exact bridgeLeaf_eq_right hη hx.le
+  rw [show bridgeLeaf δ η G t = _ from funext (bridgeLeaf_def δ η G t)]
+  exact (smoothedMax_eventuallyEq_right_of_continuousAt hη hG hP h).deriv_eq.trans
+    (deriv_add_const t)
 
 /-- For `η > 0`, the bridge leaf at `r` is `G r`, or at most `3 η / 2` above the raised
 Struwe/line shape: unless `G` lies `η` above that shape, both arguments of the smoothed maximum
@@ -1409,11 +1410,11 @@ theorem two_div_three_le_deriv_bridgeLeaf_sqrt (hδ : 0 < δ) {ℓ η t r : ℝ}
   linarith [two_mul_sub_le_struweLineShape hδ r, hη.2]
 
 /-- **The slope of the bridge family near the cylinder.** Let `L` be a cutoff scale, `δ > 0`,
-`24 δ ≤ ℓ₀` and `M ≥ 0`, and let every `F ℓ`, `ℓ ∈ [ℓ₀, 2 ℓ₀]`, be a constant plus
+`15 δ / 2 < ℓ₀` and `M ≥ 0`, and let every `F ℓ`, `ℓ ∈ [ℓ₀, 2 ℓ₀]`, be a constant plus
 `struweShape δ 4 0` on `(δ, 9 δ / 2]`. Then for `ℓ ∈ [7 δ, 2 ℓ₀]` and `r ∈ (δ, 3 δ]` the slope
 of the leaf `ℓ` of the bridge family at `r` is at least the Struwe slope `1 / √(log (r / δ))`. -/
 theorem one_div_sqrt_log_le_deriv_bridgeFamily {L ℓ₀ M ℓ r : ℝ} (hL : IsCutoffScale L)
-    (hδ : 0 < δ) (hℓ₀ : 24 * δ ≤ ℓ₀) (hM : 0 ≤ M) {F : ℝ → ℝ → ℝ}
+    (hδ : 0 < δ) (hℓ₀ : 15 * δ / 2 < ℓ₀) (hM : 0 ≤ M) {F : ℝ → ℝ → ℝ}
     (hFS : ∀ ℓ ∈ Icc ℓ₀ (2 * ℓ₀), ∃ c, ∀ r ∈ Ioc δ (9 * δ / 2), F ℓ r = c + struweShape δ 4 0 r)
     (hℓ : ℓ ∈ Icc (7 * δ) (2 * ℓ₀)) (hr : r ∈ Ioc δ (3 * δ)) :
     1 / √(log (r / δ)) ≤ deriv (bridgeFamily L δ ℓ₀ M F ℓ) r := by
