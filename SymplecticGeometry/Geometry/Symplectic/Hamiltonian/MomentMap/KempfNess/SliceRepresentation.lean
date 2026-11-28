@@ -44,6 +44,14 @@ So `Gc₀` acts on `S` by `g ↦ dg_x`, `J x`-linearly: this is Tau Ceti's
 group structure of `Gc₀` as a closed subgroup it is smooth, by
 `TauCeti.contMDiff_tangentRepresentation_restrict_inclusion`.
 
+The differential of `C.expI` in such a chart also computes the linearized isotropy action
+`A^{Gc}` of `Gc` at `x` on the image of the isotropy algebra `𝔥` of `x` in `G`: for `ξ, η ∈ 𝔥`,
+`A^{Gc} (C.lieMap ξ + C.cplx (C.lieMap η)) = A_ξ + J x ∘ A_η`. The first term holds because
+`C.lieMap ξ` and `ξ` have the same fundamental vector field. For the second,
+`exp (t • C.cplx (C.lieMap η))` is `C.expI (t • η)`, whose differential at `x` is
+`exp (t • (J x ∘ A_η))`, and `A^{Gc}` is the derivative at `t = 0` of these differentials
+(`TauCeti.hasDerivAt_mfderiv_mulInvariantExp_smul_smul_isotropyLinearization`).
+
 ## Main results
 
 * `SymplecticGeometry.IsComplexifiedAction.exists_mfderiv_smul_eq_exp_comp`: the differential at
@@ -52,6 +60,12 @@ group structure of `Gc₀` as a closed subgroup it is smooth, by
   complex orbit normal space at `x` into itself.
 * `SymplecticGeometry.IsComplexifiedAction.commute_mfderiv_smul_toEndomorphism`: it commutes with
   `J x`.
+* `IsComplexifiedAction.isotropyLinearization_eq_of_coe_eq_lieMap_add_cplx_lieMap`: the
+  linearized isotropy action of `Gc` at `x` on `C.lieMap ξ + C.cplx (C.lieMap η)` is
+  `A_ξ + J x ∘ A_η`, from its values on `C.lieMap ξ`
+  (`SymplecticGeometry.IsComplexifiedAction.isotropyLinearization_eq_of_coe_eq_lieMap`) and on
+  `C.cplx (C.lieMap η)`
+  (`SymplecticGeometry.IsComplexifiedAction.isotropyLinearization_eq_of_coe_eq_cplx_lieMap`).
 * `SymplecticGeometry.IsComplexifiedAction.sliceRepresentation`: the representation of `Gc₀` on
   `S`, with its value `SymplecticGeometry.IsComplexifiedAction.coe_sliceRepresentation_apply`.
 * `SymplecticGeometry.IsComplexifiedAction.sliceRepresentation_apply_almostComplex`: it commutes
@@ -199,6 +213,77 @@ theorem IsComplexifiedAction.commute_mfderiv_smul_toEndomorphism
   rw [hdg]
   exact (commute_exp_toEndomorphism_comp_isotropyLinearization
     (fun g _ v ↦ hJG g x v) ξ).mul_left hu'
+
+/-! ### The linearized isotropy action of `Gc` on the image of the isotropy algebra of `G` -/
+
+omit [T2Space M] [RiemannianBundle fun x : M ↦ TangentSpace I' x] in
+/-- **The linearized isotropy action of `Gc` on `C.lieMap ξ`.** For a complexified action and
+`ξ` in the isotropy algebra of `x` for the action of `G`, the linearized isotropy action of the
+element `C.lieMap ξ` of the isotropy algebra of `x` for `Gc` is that of `ξ` for `G`. -/
+theorem IsComplexifiedAction.isotropyLinearization_eq_of_coe_eq_lieMap
+    (h : IsComplexifiedAction C J) {x : M}
+    {ζ : (InfinitesimalAction.fundamental IC Gc I' M).isotropy x}
+    {ξ : (InfinitesimalAction.fundamental I G I' M).isotropy x}
+    (hζ : (ζ : GroupLieAlgebra IC Gc) = C.lieMap ξ) :
+    isotropyLinearization I' x ζ = isotropyLinearization I' x ξ := by
+  rw [isotropyLinearization_apply, isotropyLinearization_apply, hζ,
+    h.fundamentalVectorField_lieMap]
+
+omit [RiemannianBundle fun x : M ↦ TangentSpace I' x] in
+/-- **The linearized isotropy action of `Gc` on `C.cplx (C.lieMap η)`.** Let the action of `Gc`
+be a complexified action for `C` and an integrable almost complex structure `J` that `G`
+preserves, and let the stabilizer of `x` in `G` be compact. For `η` in the isotropy algebra of `x`
+for the action of `G`, with linearized isotropy action `A_η`, the linearized isotropy action of
+the element `C.cplx (C.lieMap η)` of the isotropy algebra of `x` for `Gc` is `J x ∘ A_η`. -/
+theorem IsComplexifiedAction.isotropyLinearization_eq_of_coe_eq_cplx_lieMap
+    (h : IsComplexifiedAction C J) (hJi : J.IsIntegrable)
+    (hJG : ∀ (g : G) (y : M) (v : TangentSpace I' y),
+      mfderiv I' I' (fun z : M ↦ g • z) y (J y v) =
+        J (g • y) (mfderiv I' I' (fun z : M ↦ g • z) y v))
+    {x : M} (hK : IsCompact (stabilizer G x : Set G))
+    {ζ : (InfinitesimalAction.fundamental IC Gc I' M).isotropy x}
+    {η : (InfinitesimalAction.fundamental I G I' M).isotropy x}
+    (hζ : (ζ : GroupLieAlgebra IC Gc) = C.cplx (C.lieMap η)) :
+    isotropyLinearization I' x ζ =
+      (J.toEndomorphism x ∘L isotropyLinearization I' x η : E' →L[ℝ] E') := by
+  obtain ⟨e, he⟩ := exists_equivariant_holomorphic_chart I hJi hJG hK
+  set T : E' →L[ℝ] E' := J.toEndomorphism x ∘L isotropyLinearization I' x η
+  -- `t ↦ d(exp (t ζ))_x` is `t ↦ exp (t • T)`, whose derivative at `0` is `T`.
+  have hexp : (fun t : ℝ ↦ (mfderiv I' I'
+      (fun y : M ↦ mulInvariantExp (t • (ζ : GroupLieAlgebra IC Gc)) • y) x : E' →L[ℝ] E')) =
+      fun t : ℝ ↦ NormedSpace.exp (t • T) := by
+    ext1 t
+    have hη := mfderiv_expI_smul_eq_exp h e he (t • η)
+    -- `J.toEndomorphism x` acts on `T_x M`; `comp_smul` is applied to it as an operator on `E'`.
+    have hc : (J.toEndomorphism x ∘L (t • isotropyLinearization I' x η) : E' →L[ℝ] E') = t • T :=
+      ContinuousLinearMap.comp_smul (J.toEndomorphism x : E' →L[ℝ] E') t _
+    rw [map_smul, hc, SetLike.val_smul, C.expI_smul] at hη
+    rw [hζ, hη]
+  have hT := hasDerivAt_exp_smul_const (𝕂 := ℝ) T 0
+  rw [zero_smul, NormedSpace.exp_zero, one_mul, ← hexp] at hT
+  exact (hasDerivAt_mfderiv_mulInvariantExp_smul_smul_isotropyLinearization ζ).unique hT
+
+omit [RiemannianBundle fun x : M ↦ TangentSpace I' x] in
+/-- **The linearized isotropy action of `Gc` on the image of the isotropy algebra of `G`.** In
+the setting of `IsComplexifiedAction.isotropyLinearization_eq_of_coe_eq_cplx_lieMap`, for `ξ`, `η`
+in the isotropy algebra of `x` for the action of `G`, with linearized isotropy actions `A_ξ` and
+`A_η`, the linearized isotropy action of the element `C.lieMap ξ + C.cplx (C.lieMap η)` of the
+isotropy algebra of `x` for `Gc` is `A_ξ + J x ∘ A_η`. -/
+theorem IsComplexifiedAction.isotropyLinearization_eq_of_coe_eq_lieMap_add_cplx_lieMap
+    (h : IsComplexifiedAction C J) (hJi : J.IsIntegrable)
+    (hJG : ∀ (g : G) (y : M) (v : TangentSpace I' y),
+      mfderiv I' I' (fun z : M ↦ g • z) y (J y v) =
+        J (g • y) (mfderiv I' I' (fun z : M ↦ g • z) y v))
+    {x : M} (hK : IsCompact (stabilizer G x : Set G))
+    {ζ : (InfinitesimalAction.fundamental IC Gc I' M).isotropy x}
+    {ξ η : (InfinitesimalAction.fundamental I G I' M).isotropy x}
+    (hζ : (ζ : GroupLieAlgebra IC Gc) = C.lieMap ξ + C.cplx (C.lieMap η)) :
+    isotropyLinearization I' x ζ = isotropyLinearization I' x ξ +
+      (J.toEndomorphism x ∘L isotropyLinearization I' x η : E' →L[ℝ] E') := by
+  have hsplit : ζ = ⟨_, h.lieMap_mem_isotropy ξ⟩ + ⟨_, h.cplx_lieMap_mem_isotropy η⟩ :=
+    Subtype.ext hζ
+  rw [hsplit, map_add, h.isotropyLinearization_eq_of_coe_eq_lieMap rfl,
+    h.isotropyLinearization_eq_of_coe_eq_cplx_lieMap hJi hJG hK rfl]
 
 variable [IsTopologicalGroup Gc]
 
