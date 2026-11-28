@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Symplectic.Prod.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Topology
 public import TauCeti.Topology.VectorBundle.Complex.Structure
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Topology
 public import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Data.Bundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hom
@@ -56,7 +57,8 @@ bundle, in `TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/ContMDiff.lean` a
 * `SymplecticGeometry.Bundle.ContMDiffComplexStructure.frameTopology`: the topology induced by
   the compact-open `Cⁿ` topology on sections of the endomorphism bundle, in given frames;
   `trivializationAtFrameTopology` is its case for the preferred trivializations `trivializationAt`
-  of the endomorphism bundle, each over its base set.
+  of the endomorphism bundle, each over its base set, induced from the section topology
+  `ContMDiffSection.trivializationAtFrameTopology` (`trivializationAtFrameTopology_eq_induced`).
 * `SymplecticGeometry.Bundle.ContMDiffComplexStructure.tangentEquiv`: on the tangent bundle,
   these are exactly Tau Ceti's almost complex structures
   `TauCeti.ContMDiffAlmostComplexStructure`.
@@ -877,17 +879,27 @@ theorem trivializationAtFrameTopology_def :
         fun x ↦ (trivializationAt (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x) x).coe_baseSetOpens.subset :=
   (rfl)
 
+variable (I F V n) in
+/-- The frame topology of the preferred trivializations on complex structures is induced by
+`toEndomorphism` from the frame topology of the preferred trivializations on sections of the
+endomorphism bundle. -/
+theorem trivializationAtFrameTopology_eq_induced :
+    trivializationAtFrameTopology I F V n =
+      (ContMDiffSection.trivializationAtFrameTopology I (F →L[ℝ] F)
+        (fun x ↦ V x →L[ℝ] V x) n).induced
+        (toEndomorphism : ContMDiffComplexStructure I n F V → _) := by
+  rw [trivializationAtFrameTopology_def, frameTopology_def,
+    ContMDiffSection.trivializationAtFrameTopology_def]
+
 /-- For the frame topology of the preferred trivializations, the complex structures form a closed
 subspace of the sections of the endomorphism bundle, with the frame topology in the same
 frames. -/
 theorem isClosedEmbedding_toEndomorphism_trivializationAtFrameTopology :
-    let _ := ContMDiffSection.frameTopology (I := I) (n := n)
-      (trivializationAt (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x))
-      (fun x ↦ (trivializationAt (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x) x).baseSetOpens)
-      fun x ↦ (trivializationAt (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x) x).coe_baseSetOpens.subset
+    let _ := ContMDiffSection.trivializationAtFrameTopology I (F →L[ℝ] F)
+      (fun x ↦ V x →L[ℝ] V x) n
     let _ := trivializationAtFrameTopology I F V n
     IsClosedEmbedding (toEndomorphism : ContMDiffComplexStructure I n F V → _) := by
-  rw [trivializationAtFrameTopology_def]
+  rw [trivializationAtFrameTopology_def, ContMDiffSection.trivializationAtFrameTopology_def]
   exact isClosedEmbedding_toEndomorphism_frameTopology _ _ _
     (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
 
