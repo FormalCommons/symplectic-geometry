@@ -39,8 +39,9 @@ trivialization of `f` over `U` whose fibre is the fibre `TauCeti.MapFiber f b₀
 with the subspace topology (`TauCeti.IsEhresmannConnection.parallelTransportTrivialization`).
 Its continuity, and its smoothness below, come from the smoothness of transport in a family of
 curves (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransport_param`); for the
-trivialization itself, in the form for curves that pass through the base point at the starting
-time (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransport_basePoint`). The fibre has no
+trivialization itself, in the form for curves `u ↦ Γ (f x, u)` that pass through `f x` at the
+starting time, here `1`, since `Γ (b, 1) = b`
+(`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransport_basePoint`). The fibre has no
 manifold structure in general, so the smoothness of the trivialization and of its inverse is
 stated through the inclusion of the fibre into `P`: the trivialization, followed by that
 inclusion, is `C^n` on its source
