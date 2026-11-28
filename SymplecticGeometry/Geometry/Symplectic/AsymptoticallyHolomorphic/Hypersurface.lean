@@ -40,12 +40,9 @@ zero set criterion `dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt` make
 symplectic submanifold Poincaré dual to the Euler class of `PowerBundle P k`. The set `Z_k` is
 nonempty by `zeroSet_nonempty`, its inclusion is `(dim M / 2 - 1)`-connected
 (`IsUniformlyTransverse.isNConnected_zeroSet_inclusion`), and hence `Z_k` is path connected
-(`ContinuousMap.IsNConnected.pathConnectedSpace_iff`). The connectivity result asks for smooth
-sections for every `k`; the finitely many sections that are not smooth are replaced by zero,
-which changes neither asymptotic holomorphy nor uniform transversality
-(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.congr`, `IsUniformlyTransverse.congr`). The
-metric of the hypotheses is that of the compatible pair
-(`TauCeti.SmoothTwoForm.Compatible.eq_riemannianBundle`), which the criterion uses.
+(`ContinuousMap.IsNConnected.pathConnectedSpace_iff`). The metric of the hypotheses is that of
+the compatible pair (`TauCeti.SmoothTwoForm.Compatible.eq_riemannianBundle`), which the
+criterion uses.
 
 ## Main results
 
@@ -203,28 +200,14 @@ theorem IsUniformlyTransverse.eventually_zeroSet
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
-  -- Replace the sections that are not smooth, finitely many, by zero.
-  let s' : ∀ k : ℕ, Π y, PowerBundle P k y := fun k ↦
-    if ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)) then s k else 0
-  have hsm := RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff D hρ₀ hs
-  have hss' : ∀ᶠ k in Filter.atTop, s k = s' k := hsm.mono fun k hk ↦ by simp [s', hk]
-  have hsm' (k : ℕ) : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s' k y)) := by
-    by_cases hk : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y))
-    · simp [s', hk]
-    · simp only [s', hk, ↓reduceIte, Pi.zero_apply]
-      exact Bundle.contMDiff_zeroSection ℝ (PowerBundle P k)
   have hE (k : ℤ) : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
     rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k), PowerModel.finrank_eq_one, hn,
       hE']
     ring
-  filter_upwards [hsm,
+  filter_upwards [RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff D hρ₀ hs,
     ht.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart D hc hα hρ₀ hη hs,
-    (ht.congr hss').isNConnected_zeroSet_inclusion D hc hα hρ₀ hη (hs.congr hss') hsm', hss',
-    Filter.eventually_ne_atTop 0] with k hsm hdom hconn heq hk0
-  rw [← heq] at hconn
+    ht.isNConnected_zeroSet_inclusion D hc hα hρ₀ hη hs, Filter.eventually_ne_atTop 0]
+    with k hsm hdom hconn hk0
   have hne : {x | s k x = 0}.Nonempty := zeroSet_nonempty hn (by omega)
     hc.tames.isNondegenerate hα hασ (by exact_mod_cast hk0) hsm
   have hconn := hconn hne
