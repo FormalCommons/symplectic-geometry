@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Interior
 public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Pow
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Wedge.TwoForm
+import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Wedge.Pow
 
 /-!
@@ -23,6 +24,10 @@ wedge power of a smooth real two-form `σ` is `σ` itself (`TauCeti.SmoothForm.w
 holds pointwise by `ContinuousAlternatingMap.wedgePow_one` and Tau Ceti's
 `TauCeti.SmoothForm.wedgePow_apply`.
 
+If `dφ` vanishes at a point, so does `d (φ ^ m)` for every `m`
+(`TauCeti.SmoothForm.mextDeriv_wedgePow_apply_eq_zero`), by induction on `m` with Tau Ceti's
+Leibniz rule `TauCeti.SmoothForm.mextDeriv_wedge_apply`.
+
 On a manifold of dimension `2 n + 2`, the top-degree form `γ ∧ ι_X σ ∧ σ ^ n` vanishes at every
 point where the one-form `γ` vanishes on `X`
 (`TauCeti.SmoothForm.wedge_interior_wedge_wedgePow_apply_eq_zero`). This is the pointwise statement
@@ -32,6 +37,7 @@ of `ContinuousAlternatingMap.pairedWedge_curryLeftTopological_wedgePow_eq_zero`.
 
 * `TauCeti.SmoothForm.wedgePow_zero_eq_ofFunction_one`: `wedgePow φ 0 = ofFunction 1`.
 * `TauCeti.SmoothForm.wedgePow_one`: `wedgePow σ 1 = σ` for a smooth two-form `σ`.
+* `TauCeti.SmoothForm.mextDeriv_wedgePow_apply_eq_zero`: `d (φ ^ m)` vanishes where `dφ` does.
 * `TauCeti.SmoothForm.wedge_interior_wedge_wedgePow_apply_eq_zero`: `γ ∧ ι_X σ ∧ σ ^ n` vanishes
   at `x` in dimension `2 n + 2` when `γ_x(X x) = 0`.
 
@@ -64,6 +70,20 @@ theorem wedgePow_zero_eq_ofFunction_one {k : ℕ} (φ : SmoothForm I M ℝ k) :
 @[simp]
 theorem wedgePow_one (σ : SmoothForm I M ℝ 2) : σ.wedgePow 1 = σ :=
   Subtype.ext (funext fun x ↦ by rw [wedgePow_apply, ContinuousAlternatingMap.wedgePow_one])
+
+/-- **`d` of a wedge power vanishes where `d` of the form does.** If the exterior derivative of a
+smooth real form `φ` vanishes at `x`, then so does that of every wedge power of `φ`. -/
+theorem mextDeriv_wedgePow_apply_eq_zero {k : ℕ} {φ : SmoothForm I M ℝ k} {x : M}
+    (hφ : mextDeriv φ.val x = 0) : ∀ m, mextDeriv (φ.wedgePow m).val x = 0
+  | 0 => by
+    rw [wedgePow_zero]
+    simp
+  | m + 1 => by
+    ext v
+    rw [wedgePow_succ, coe_wedge, mextDeriv_wedge_apply, RoughForm.wedge_def,
+      RoughForm.wedgeWith_apply', RoughForm.wedge_def, RoughForm.wedgeWith_apply',
+      mextDeriv_wedgePow_apply_eq_zero hφ m, hφ]
+    simp
 
 variable [FiniteDimensional ℝ E] in
 /-- **Contracting a wedge power in top degree, pointwise.** On a manifold of dimension `2 n + 2`,
