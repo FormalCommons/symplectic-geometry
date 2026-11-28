@@ -32,8 +32,7 @@ frame system that every vector bundle carries; its frame topology is
 `ContMDiffSection.trivializationAtFrameTopology`. Since their base sets cover the base, Tau Ceti's
 `frameTopology_le_of_cover` makes it finer than the frame topology of any other frame system
 (`ContMDiffSection.trivializationAtFrameTopology_le`), so a family of sections that is continuous
-into it is continuous into all of them. This follows
-`Bundle.ContMDiffTwoForm.trivializationAtFrameTopology`.
+into it is continuous into all of them.
 
 The main result concerns fibre maps `Φ p x : V x → W x` that depend on a parameter `p` in a
 manifold `P` and are jointly `C^n` in the parameter, the point and the fibre value on an open

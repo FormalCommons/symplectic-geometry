@@ -8,6 +8,8 @@ module
 public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
+import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
+import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Topology.OpenPartialHomeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Topology.Algebra.Support
@@ -45,6 +47,11 @@ other way:
   `C^n` on an open `W ⊆ ψ.source` and vanishes on `W` outside a subset `C` whose image `ψ '' C`
   is closed, transported to `ψ '' W` and extended by zero off it. Here `N` need not be
   Hausdorff.
+
+Combined with Tau Ceti's extension, a function `g` on `M` whose reading in a chart `e` is `C^n`
+on an open `s`, times `β ∘ e` for a `C^n` function `β` supported in a compact `K ⊆ s`, extends
+by zero to a `C^n` function supported in `e.symm '' K`
+(`OpenPartialHomeomorph.exists_contMDiff_tsupport_subset_apply_symm_eq_smul`).
 -/
 
 public section
@@ -96,6 +103,37 @@ theorem contMDiff_of_contMDiffOn_source_of_contMDiffOn_compl (e : OpenPartialHom
     e.open_source (e.isClosed_image_symm_of_isCompact hK hKe).isOpen_compl
 
 end Glue
+
+section CutoffInChart
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [T2Space M] {n : WithTop ℕ∞}
+
+/-- **Cutting a function off in a chart.** Let `e` be a chart of the maximal `C^n` atlas, `g` a
+function on `M` whose reading `g ∘ e.symm` is `C^n` on an open set `s` of the target, and `β` a
+`C^n` function on the model space supported in a compact set `K ⊆ s`. Then there is a `C^n`
+function `G` on `M`, supported in `e.symm '' K`, with `G (e.symm z) = β z • g (e.symm z)` on the
+target: the product `(β ∘ e) • g`, extended by `0` off the chart. -/
+theorem exists_contMDiff_tsupport_subset_apply_symm_eq_smul {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) n M) {s K : Set E} (hs : IsOpen s)
+    (hse : s ⊆ e.target) (hK : IsCompact K) (hKs : K ⊆ s) {g : M → F}
+    (hg : ContDiffOn 𝕜 n (g ∘ e.symm) s) {β : E → 𝕜} (hβ : ContDiff 𝕜 n β)
+    (hβK : tsupport β ⊆ K) :
+    ∃ G : M → F, ContMDiff 𝓘(𝕜, E) 𝓘(𝕜, F) n G ∧ tsupport G ⊆ e.symm '' K ∧
+      ∀ z ∈ e.target, G (e.symm z) = β z • g (e.symm z) := by
+  set w : E → F := fun z ↦ β z • (g ∘ e.symm) z with hw
+  have hwK : tsupport w ⊆ K := (tsupport_smul_subset_left _ _).trans hβK
+  have hwc : HasCompactSupport w :=
+    HasCompactSupport.intro hK fun z hz ↦ image_eq_zero_of_notMem_tsupport fun h ↦ hz (hwK h)
+  have hwt : tsupport w ⊆ (e.extend 𝓘(𝕜, E)).target := by simpa using hwK.trans (hKs.trans hse)
+  refine ⟨e.source.indicator (w ∘ e.extend 𝓘(𝕜, E)), e.contMDiff_indicator_comp_extend he
+    (hg.contDiff_smul_of_tsupport_subset hs hβ.contDiffOn (hβK.trans hKs)) hwc hwt,
+    fun x hx ↦ image_mono hwK (by simpa using e.tsupport_indicator_comp_extend_subset hwc hwt hx),
+    fun z hz ↦ ?_⟩
+  simp [hw, indicator_of_mem (e.map_target hz), e.right_inv hz]
+
+end CutoffInChart
 
 end OpenPartialHomeomorph
 
