@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.SmoothFamily.GoodCover
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
-import TauCeti.Geometry.Symplectic.Manifold.Moser.Local
+import TauCeti.Geometry.Symplectic.Manifold.Moser
 import SymplecticGeometry.Geometry.Manifold.DeRham.GoodCover.Compact
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
