@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import Mathlib.Geometry.Manifold.Algebra.Structures
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import SymplecticGeometry.Geometry.Symplectic.Moser.Relative
+import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser
 import TauCeti.Geometry.Symplectic.Hamiltonian.CanonicalTransformation
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
 import SymplecticGeometry.Topology.Algebra.GroupAction.InvariantCore
@@ -19,7 +20,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Average
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Logic.Equiv.PartialEquiv
-import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
 import TauCeti.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Topology.Sets.Opens.Basic
@@ -45,15 +45,13 @@ step of the equivariant Moser argument in which invariant forms, an invariant pr
 invariant cutoff give an equivariant isotopy ([GuilleminSternberg1990], Theorem 22.1;
 [McDuffSalamon2017], §3.2).
 
-The same applies to Moser's argument along the local flow, which need not be complete
-(`TauCeti.SmoothTwoForm.exists_partialDiffeomorph_mpullback_eq_of_mextDeriv_eq_sub`). Its partial
-diffeomorphism is the time-one map of the Moser field of the path `σ₀ + c(t) (σ₁ - σ₀)` and the
-one-forms `c'(t) β` with no cutoff
-(`TauCeti.SmoothTwoForm.exists_partialDiffeomorph_eq_timeDependentFlowOf_moserField`). When the
-action preserves `σ₀`, `σ₁` and `β`, it preserves these slices, so the time-one map commutes with
-the action. Its source, the set of points whose trajectory reaches time one, is invariant, since
-a diffeomorphism relating two fields maps the domain of one flow onto that of the other
-(`Diffeomorph.mem_timeDependentFlowDomain_apply_iff`).
+Moser's argument along the local flow, which need not be complete, is natural with no cutoff at
+all: Tau Ceti's
+`TauCeti.SmoothTwoForm.exists_partialDiffeomorph_fix_mpullback_eq_of_mextDeriv_eq_sub`
+gives a partial diffeomorphism whose source is invariant under, and which commutes with, every
+diffeomorphism preserving `σ₀`, `σ₁` and `β`. Applied to the diffeomorphisms
+`Diffeomorph.constSmul` of a group action that preserves these data, it gives an equivariant
+partial diffeomorphism with invariant source.
 
 For a compact group `G` acting smoothly, this gives the equivariant form of the relative Moser
 theorem of `Moser/Relative.lean`
@@ -71,9 +69,8 @@ between the relative primitive and Moser's argument.
    average still vanishes with its first jet along `f(Q)`
    (`TauCeti.SmoothForm.measureAverage_eq_zero_of_forall_smul`,
    `TauCeti.SmoothForm.hasFDerivAt_inChartAt_measureAverage_of_forall_smul`).
-3. Moser's argument along the local flow on `V`, done equivariantly as above, gives an
-   equivariant partial diffeomorphism of `V` with invariant source and target, which is read in
-   `M` as in `Moser/Relative.lean`.
+3. Moser's argument along the local flow on `V`, natural as above, gives a partial
+   diffeomorphism of `V` with invariant source, equivariant on it, which is read in `M`.
 
 Since the local flow needs no cutoff, no invariant cutoff is needed, and `Q` need not be compact.
 
@@ -92,9 +89,6 @@ in `M`: the diffeomorphism it gives between open sets of `W` is carried to their
   field then commutes with the diffeomorphism.
 * `SymplecticGeometry.timeDependentFlowOf_moserField_smul`: for a group acting by such
   diffeomorphisms, the time-dependent flow of the Moser field is equivariant.
-* `TauCeti.SmoothTwoForm.exists_partialDiffeomorph_mpullback_eq_of_mextDeriv_eq_sub_of_smul`:
-  Moser's argument along the local flow for invariant forms and an invariant primitive gives an
-  equivariant partial diffeomorphism with invariant source.
 * `TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_of_eq_along`: the equivariant
   relative Moser theorem with prescribed first derivative.
 * `TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_le_of_eq_along`: the same for
@@ -211,68 +205,6 @@ theorem timeDependentFlowOf_moserField_smul {G : Type*} [Group G] [MulAction G M
 
 end SymplecticGeometry
 
-namespace TauCeti.SmoothTwoForm
-
-open Set
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
-
-/-- **Moser's argument along the local flow, equivariantly.** Let a group `G` act on `M` by smooth
-maps, let `σ₀` be closed, `β` a primitive of `σ₁ - σ₀`, and let every form
-`σ₀ + s (σ₁ - σ₀)`, `s ∈ [0, 1]`, be nondegenerate. If `σ₀`, `σ₁` and `β` are invariant under
-every `g : G`, then the partial diffeomorphism `Φ` of
-`TauCeti.SmoothTwoForm.exists_partialDiffeomorph_mpullback_eq_of_mextDeriv_eq_sub` can be chosen
-`G`-equivariant: besides fixing the zeros of `β`, with identity differential where `β` also has
-zero first jet, and pulling `σ₁` back to `σ₀` on its source, it has a `G`-invariant source and
-satisfies `Φ (g • x) = g • Φ x` for every `g` and `x`. -/
-theorem exists_partialDiffeomorph_mpullback_eq_of_mextDeriv_eq_sub_of_smul
-    {G : Type*} [Group G] [MulAction G M] [ContMDiffConstSMul I ∞ G M]
-    {σ₀ σ₁ : SmoothTwoForm I M} (h₀ : σ₀.IsClosed) {β : SmoothForm I M ℝ 1}
-    (hβ : mextDeriv β.val = (σ₁ - σ₀).val)
-    (hnd : ∀ x, ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate)
-    (hσ₀ : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x) (contMDiff_const_smul g) σ₀ = σ₀)
-    (hσ₁ : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x) (contMDiff_const_smul g) σ₁ = σ₁)
-    (hβG : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x) (contMDiff_const_smul g) β = β) :
-    ∃ Φ : PartialDiffeomorph I I M M ∞,
-      (∀ x, β.val x = 0 → x ∈ Φ.source ∧ Φ x = x ∧
-        (HasFDerivAt (RoughForm.inChartAt β.val x) (0 : E →L[ℝ] E [⋀^Fin 1]→L[ℝ] ℝ)
-          (extChartAt I x x) → mfderiv I I Φ x = ContinuousLinearMap.id ℝ (TangentSpace I x))) ∧
-      (∀ x ∈ Φ.source, mpullback I I Φ σ₁.val x = σ₀.val x) ∧
-      (∀ (g : G) x, g • x ∈ Φ.source ↔ x ∈ Φ.source) ∧
-      ∀ (g : G) x, Φ (g • x) = g • Φ x := by
-  obtain ⟨α, hα, hX, Φ, hsrc, hΦ, hfix, hpull⟩ :=
-    exists_partialDiffeomorph_eq_timeDependentFlowOf_moserField h₀ hβ hnd
-  set σ := SmoothForm.lineMapFamily σ₀ σ₁ Real.smoothTransition.contDiff
-  -- The slices `σ₀ + c(t) (σ₁ - σ₀)` and `c'(t) β` are invariant, hence so is the Moser field.
-  have hσG (g : G) (t : ℝ) : SmoothForm.mpullback (fun x : M ↦ g • x) (contMDiff_const_smul g)
-      (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ) =
-        SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ := by
-    rw [SmoothForm.mpullback_prodMk_lineMapFamily, map_add, map_smul, map_sub, hσ₀, hσ₁]
-  have hαG (g : G) (t : ℝ) : SmoothForm.mpullback (fun x : M ↦ g • x) (contMDiff_const_smul g)
-      (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) α) =
-        SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) α := by
-    rw [hα, map_smul, hβG]
-  have hρG (g : G) (t : ℝ) (x : M) : (1 : ℝ × M → ℝ) (t, g • x) = (1 : ℝ × M → ℝ) (t, x) := by
-    rw [Pi.one_apply, Pi.one_apply]
-  have hrel (g : G) (t : ℝ) (x : M) :
-      mfderiv I I (Diffeomorph.constSmul I ∞ g) x (SymplecticGeometry.moserField σ α 1 t x) =
-        SymplecticGeometry.moserField σ α 1 t (Diffeomorph.constSmul I ∞ g x) :=
-    SymplecticGeometry.mfderiv_moserField (Diffeomorph.constSmul I ∞ g)
-      (by simpa only [Diffeomorph.coe_constSmul] using hσG g t)
-      (by simpa only [Diffeomorph.coe_constSmul] using hαG g t)
-      (hρG g t) x
-  refine ⟨Φ, hfix, hpull, fun g x ↦ ?_, fun g x ↦ ?_⟩
-  · have h := (Diffeomorph.constSmul I ∞ g).mem_timeDependentFlowDomain_apply_iff (by simp)
-      (hrel g) (s := 0) (t := 1) (x := x)
-    rwa [Diffeomorph.constSmul_apply, ← hsrc, ← hsrc] at h
-  · rw [hΦ, hΦ]
-    exact SymplecticGeometry.timeDependentFlowOf_moserField_smul hσG hαG hρG (hX.of_le (by simp))
-      g 0 1 x
-
-end TauCeti.SmoothTwoForm
-
 namespace TauCeti.SmoothEmbedding
 
 open Set TopologicalSpace MeasureTheory SmoothTwoForm
@@ -338,7 +270,7 @@ private theorem exists_primitive_invariantCore_of_eq_along [ContinuousSMul G M]
 
 include IG in
 /-- The equivariant relative Moser theorem before it is read in `M`: on the invariant core of a tube
-around `f(Q)`, an equivariant partial diffeomorphism `Φ` with invariant source, whose source
+around `f(Q)`, a partial diffeomorphism `Φ` with invariant source, equivariant on it, whose source
 contains `f(Q)`, which fixes `f(Q)` with identity differential there, and which pulls `σ₁` back
 to `σ₀` at every point of its source. -/
 private theorem exists_partialDiffeomorph_invariantCore_of_eq_along [ContinuousSMul G M]
@@ -356,7 +288,7 @@ private theorem exists_partialDiffeomorph_invariantCore_of_eq_along [ContinuousS
           ContinuousLinearMap.id ℝ (TangentSpace I (⟨f q, h⟩ : W.invariantCore G))) ∧
       (∀ x ∈ Φ.source, mpullback I I Φ
         (mpullback I I (Subtype.val : W.invariantCore G → M) σ₁.val) x = σ₀.val x) ∧
-      (∀ (g : G) x, g • x ∈ Φ.source ↔ x ∈ Φ.source) ∧ ∀ (g : G) x, Φ (g • x) = g • Φ x := by
+      ∀ (g : G), ∀ x ∈ Φ.source, g • x ∈ Φ.source ∧ Φ (g • x) = g • Φ x := by
   have : ContMDiffConstSMul I ∞ G M := ContMDiffSMul.contMDiffConstSMul IG
   borelize G
   obtain ⟨W, hWO, hfV, β, hdβ, hβ0, hβ1⟩ :=
@@ -388,16 +320,21 @@ private theorem exists_partialDiffeomorph_invariantCore_of_eq_along [ContinuousS
   have hγG (g : G) : SmoothForm.mpullback (fun x : W.invariantCore G ↦ g • x)
       (contMDiff_const_smul g) γ = γ :=
     SmoothForm.mpullback_smul_measureAverage_eq_self IG _ β g
-  -- Moser's argument on the invariant core, equivariantly.
-  obtain ⟨Φ, hΦf, hΦ, hsrc, hΦG⟩ :=
-    SmoothTwoForm.exists_partialDiffeomorph_mpullback_eq_of_mextDeriv_eq_sub_of_smul
+  -- Moser's argument on the invariant core. Its partial diffeomorphism commutes with every
+  -- diffeomorphism preserving the data, so with the action.
+  obtain ⟨Φ, hΦf, hΦ, hjet, hΦg⟩ :=
+    SmoothTwoForm.exists_partialDiffeomorph_fix_mpullback_eq_of_mextDeriv_eq_sub
       (h₀.mpullback _ _) hdγ
       (fun x s hs ↦ by
         rw [← map_sub, ← map_smul, ← map_add]
         exact (nondegenerate_bilinFormAt_mpullback_subtype_val_iff x).2
           (hWO (Opens.invariantCore_le G W x.property) s hs))
-      (hτ σ₀ hσ₀) (hτ σ₁ hσ₁) hγG
-  refine ⟨W, Φ, fun q ↦ ?_, fun x hx ↦ ?_, hsrc, hΦG⟩
+  have hval (g : G) {k : ℕ} {α : SmoothForm I (W.invariantCore G) ℝ k}
+      (h : SmoothForm.mpullback (fun x : W.invariantCore G ↦ g • x) (contMDiff_const_smul g) α =
+        α) :
+      mpullback I I (Diffeomorph.constSmul I ∞ g) α.val = α.val := by
+    rw [Diffeomorph.coe_constSmul, ← SmoothForm.coe_mpullback _ (contMDiff_const_smul g), h]
+  refine ⟨W, Φ, fun q ↦ ?_, fun x hx ↦ ?_, fun g ↦ ?_⟩
   · have hγ0 : γ.val ⟨f q, hfV (mem_range_self q)⟩ = 0 :=
       SmoothForm.measureAverage_eq_zero_of_forall_smul IG _ β fun g ↦ by
         obtain ⟨q', hq'⟩ := horb g q
@@ -413,10 +350,12 @@ private theorem exists_partialDiffeomorph_invariantCore_of_eq_along [ContinuousS
         obtain ⟨q', hq'⟩ := horb g q
         rw [hq']
         exact hβ1 q')
-    obtain ⟨hq, hfix, hjet⟩ := hΦf _ hγ0
-    exact ⟨hfV (mem_range_self q), hq, hfix, hjet hγ1⟩
+    obtain ⟨hq, -, hfix⟩ := hΦf _ hγ0
+    exact ⟨hfV (mem_range_self q), hq, hfix, hjet _ hγ0 hγ1⟩
   · rw [← SmoothForm.coe_mpullback _ contMDiff_subtypeVal, hΦ x hx,
       SmoothForm.coe_mpullback_subtype_val_apply]
+  · simpa only [Diffeomorph.constSmul_apply] using hΦg (Diffeomorph.constSmul I ∞ g)
+      (hval g (hτ σ₀ hσ₀ g)) (hval g (hτ σ₁ hσ₁ g)) (hval g (hγG g))
 
 include IG in
 /-- **The equivariant relative Moser theorem.** Let a compact Hausdorff topological group `G`,
@@ -448,7 +387,7 @@ theorem exists_equivariant_diffeomorph_opens_of_eq_along (f : SmoothEmbedding J 
           (SmoothForm.mpullback (Subtype.val : U₁ → M) contMDiff_subtypeVal σ₁) =
         SmoothForm.mpullback (Subtype.val : U₀ → M) contMDiff_subtypeVal σ₀ := by
   have : ContinuousSMul G M := ContMDiffSMul.continuousSMul (I := IG) (I' := I) ∞
-  obtain ⟨W, Φ, hΦf, hΦ, hsrc, hΦG⟩ :=
+  obtain ⟨W, Φ, hΦf, hΦ, hΦG⟩ :=
     exists_partialDiffeomorph_invariantCore_of_eq_along IG f hfG h₀ h₁ hσ₀ hσ₁ hnd heq
   rcases isEmpty_or_nonempty (W.invariantCore G) with hV | hV
   · -- If the invariant core is empty, so is `Q`, and the empty opens will do.
@@ -459,10 +398,11 @@ theorem exists_equivariant_diffeomorph_opens_of_eq_along (f : SmoothEmbedding J 
   -- source and the target of `Ψ`; both are invariant, and `Ψ` is equivariant.
   set Ψ := Φ.liftOpens hV hV
   have hsrcG (g : G) : ∀ x ∈ Ψ.source, g • x ∈ Ψ.source := fun _ ↦
-    Φ.smul_mem_liftOpens_source (Opens.coe_smul_invariantCore _) hV hV (fun g x ↦ (hsrc g x).2) g
+    Φ.smul_mem_liftOpens_source (Opens.coe_smul_invariantCore _) hV hV
+      (fun g x hx ↦ (hΦG g x hx).1) g
   have hΨG (g : G) : ∀ x ∈ Ψ.source, Ψ (g • x) = g • Ψ x :=
     Φ.liftOpens_smul (Opens.coe_smul_invariantCore _) (Opens.coe_smul_invariantCore _) hV hV
-      (fun g x _ ↦ hΦG g x) g
+      (fun g x hx ↦ (hΦG g x hx).2) g
   refine ⟨_, _, Ψ.toDiffeomorphSourceTarget, hsrcG,
     fun g _ hy ↦ (Ψ.toPartialEquiv.symm_map_of_intertwines (f := (g • ·)) (A := (g • ·))
       (fun x hx ↦ ⟨hsrcG g x hx, hΨG g x hx⟩) hy).1, fun g x hx ↦ ?_, fun q ↦ ?_,

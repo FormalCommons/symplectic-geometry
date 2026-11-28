@@ -295,11 +295,7 @@ except the second:
 
 ### `Geometry/Symplectic/Moser/Relative.lean`
 
-In the namespace `TauCeti.SmoothEmbedding`, except for the public steps
-`exists_partialDiffeomorph_mpullback_eq_of_mextDeriv_eq_sub` (Moser's
-argument along the local flow) and
-`exists_partialDiffeomorph_eq_timeDependentFlowOf_moserField`, which mention no
-embedding and are in `TauCeti.SmoothTwoForm`. The milestone's name is that of Tau Ceti's
+In the namespace `TauCeti.SmoothEmbedding`. The milestone's name is that of Tau Ceti's
 compact theorem `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along`,
 in another namespace. It generalizes that theorem and would replace it
 upstream. It is reached by dot notation on `f`, as the relative primitive
@@ -334,29 +330,18 @@ Proof, in four steps.
    `isOpen_setOfPred_forall_mem_Icc_nondegenerate`. It contains `range f`,
    because along `f(Q)` every point of the segment is `σ₀`
    (Tau Ceti's `bilinFormAt_add_smul_sub_of_eq`, in
-   `Manifold/RelativeMoser.lean`). Work on the
-   open submanifold `N`, with the forms restricted along `Subtype.val`.
-3. *Moser flow.* With `c = Real.smoothTransition`, let
-   `σ := SmoothForm.lineMapFamily σ₀ σ₁ c.contDiff` on `ℝ × N`. Its slices
-   are closed and nondegenerate, since `c t ∈ [0, 1]`. Let `α` be the
-   one-form `-(c' ∘ Prod.fst) • Prod.snd^* β` on `ℝ × N`. Tau Ceti's
-   `exists_contMDiff_mpullback_timeDependentFlowOf_apply_eq` gives a smooth
-   field `X` with `ι_{X_t} σ_t = α_t` whose flow pulls `σ_t` back to
-   `σ_s` wherever it is defined; by injectivity of the contraction, `X t`
-   is `(hσ t).interiorEquiv.symm α_t`, the Moser field without cutoff.
-   `X t` vanishes at `f q`, and its chart expression has zero derivative
-   there, by `hasFDerivAt_mpullbackWithin_interiorEquiv_symm`.
-4. *Domain up to time one.* Let `Φ := timeDependentFlowPartialDiffeomorph
-   (hn := le_top) hX 0 1` on `N`. Its source contains `f(Q)`, by
-   `mem_timeDependentFlowDomain_of_forall_eq_zero`. Along its source, the
-   flow property of step 3 gives `Φ^* σ₁ = σ₀`, since `c 0 = 0` and
-   `c 1 = 1`. `Φ` fixes `f(Q)`
-   (`timeDependentFlowOf_eq_self_of_forall_eq_zero`), and its differential
-   there is the identity (`mfderiv_timeDependentFlowOf_eq_id_of_forall_eq_zero`).
-   Tau Ceti's `PartialDiffeomorph.toDiffeomorphSourceTarget` makes `Φ` a
-   diffeomorphism between opens of `N`. Reading these opens as opens of `M`
-   gives `U₀`, `U₁` and `φ`. The differential is compared through
-   Tau Ceti's `Manifold.mfderiv_eq_id_iff_of_comp_subtype_val`.
+   `Manifold/RelativeMoser.lean`).
+3. *Moser flow.* Tau Ceti's
+   `SmoothTwoForm.exists_partialDiffeomorph_fix_mpullback_eq_of_opens`, on
+   `N` with `β`, gives a partial diffeomorphism `Φ` of `M`, the time-one
+   map of the Moser field without cutoff. Its source contains `f(Q)`,
+   where `β` vanishes, `Φ` fixes `f(Q)` with identity differential there,
+   since `β` has zero first jet, and `Φ^* σ₁ = σ₀` on its source.
+4. *Reading in `M`.* Tau Ceti's `PartialDiffeomorph.toDiffeomorphSourceTarget`
+   makes `Φ` a diffeomorphism `φ` between the opens `U₀`, `U₁` of `M`
+   given by its source and target, and
+   `SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff` gives the
+   pull-back.
 
 The module docstring credits Tau Ceti's
 `TauCeti.SmoothTwoForm.exists_diffeomorph_fix_embedding_eventually_mpullback_eq`
