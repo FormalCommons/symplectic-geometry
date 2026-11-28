@@ -23,7 +23,7 @@ finite-dimensional Lie group into `Rˣ`, `R` finite-dimensional, carries the exp
 exponential of the algebra at the derivative of `ρ` at `1`, read in `R`
 (`ContMDiffMonoidMorphism.coe_map_mulInvariantExp`), by the library's
 `ContMDiffMonoidMorphism.map_mulInvariantExp`, once that derivative is identified with the Lie
-algebra map of `ρ` (`ContMDiffMonoidMorphism.mfderiv_coe_apply_one`, in
+algebra map of `ρ` (`ContMDiffMonoidMorphism.mfderiv_val_apply_one`, in
 `SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom`).
 
 The Lie algebra `GroupLieAlgebra 𝓘(ℝ, R) Rˣ` is `R` by definition, but `rw` and `simp` do not
@@ -93,7 +93,7 @@ theorem ContMDiffMonoidMorphism.coe_map_mulInvariantExp [FiniteDimensional ℝ E
     ((ρ (mulInvariantExp ξ) : Rˣ) : R) =
       NormedSpace.exp (show R from mfderiv I 𝓘(ℝ, R) (fun g ↦ (ρ g : R)) 1 ξ) := by
   rw [ρ.map_mulInvariantExp, mulInvariantExp_eq_expUnit, TauCeti.expUnit_coe,
-    ρ.mfderiv_coe_apply_one]
+    ρ.mfderiv_val_apply_one]
 
 end Homomorphism
 
