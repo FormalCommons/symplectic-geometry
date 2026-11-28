@@ -334,8 +334,9 @@ theorem fiberIntegral_val_apply_zero {hn : (∞ : ℕ∞ω) ≠ 0}
     (ho : A.HasStructureGroup
       (Diffeomorph.orientationPreservingSubgroup hn (complexCurveOrientation ℂ (OnePoint ℂ))))
     {x b : B} (hb : b ∈ (A.trivAt x).baseSet) (α : SmoothForm IM M ℝ 2) :
-    (A.fiberIntegral hA ho (r := 0) α).val b 0 = fiberInclusionIntegral hA hb α := by
-  rw [MapFiber.Atlas.fiberIntegral_apply_zero _ hA ho _ hb, fiberInclusionIntegral_def,
+    (A.fiberIntegral hA ho (r := 0) α).val b 0 =
+      hA.fiberInclusionIntegral (complexCurveOrientation ℂ (OnePoint ℂ)) hb α := by
+  rw [MapFiber.Atlas.fiberIntegral_apply_zero _ hA ho _ hb, hA.fiberInclusionIntegral_def,
     SmoothForm.coe_mpullback, Trivialization.coe_fiberInclusionMap, SmoothForm.cast_refl]
 
 omit [T2Space B] [CompactSpace B] [FiniteDimensional ℝ EM] [T2Space M] [SigmaCompactSpace M] in
@@ -348,7 +349,8 @@ theorem fiberInclusionIntegral_eq_fiberInclusionIntegral [PreconnectedSpace B]
     (ho : A.HasStructureGroup
       (Diffeomorph.orientationPreservingSubgroup hn (complexCurveOrientation ℂ (OnePoint ℂ))))
     {x b x' b' : B} (hb : b ∈ (A.trivAt x).baseSet) (hb' : b' ∈ (A.trivAt x').baseSet) :
-    fiberInclusionIntegral hA hb Θ.val = fiberInclusionIntegral hA hb' Θ.val := by
+    hA.fiberInclusionIntegral (complexCurveOrientation ℂ (OnePoint ℂ)) hb Θ.val =
+      hA.fiberInclusionIntegral (complexCurveOrientation ℂ (OnePoint ℂ)) hb' Θ.val := by
   -- The fibre integral of `Θ` is a closed `0`-form on `B`, whose value at a point of the base set
   -- of any chart is the integral along the fibre inclusion of that chart there.
   have hlc := (mem_closedForms_zero_iff IB _).1
@@ -366,7 +368,8 @@ theorem hasFiberIntegralOne_of_fiberInclusionIntegral_eq_one [PreconnectedSpace 
     [BoundarylessManifold IB B] {hn : (∞ : ℕ∞ω) ≠ 0}
     (ho : A.HasStructureGroup
       (Diffeomorph.orientationPreservingSubgroup hn (complexCurveOrientation ℂ (OnePoint ℂ))))
-    {x b : B} (hb : b ∈ (A.trivAt x).baseSet) (h : fiberInclusionIntegral hA hb Θ.val = 1) :
+    {x b : B} (hb : b ∈ (A.trivAt x).baseSet)
+    (h : hA.fiberInclusionIntegral (complexCurveOrientation ℂ (OnePoint ℂ)) hb Θ.val = 1) :
     HasFiberIntegralOne hA Θ :=
   hasFiberIntegralOne_def.2 fun _ ↦ hasFiberIntegralAt_def.2 fun _ hb' ↦
     (fiberInclusionIntegral_eq_fiberInclusionIntegral ho hb' hb).trans h
