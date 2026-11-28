@@ -8,13 +8,14 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
-# The linearization of a section: continuity along its zeros, and direct sums
+# The linearization of a section: continuity along zeros, direct sums, boundaryless charts
 
 Let `s` be a `C^n` section, `1 ≤ n`, of a vector bundle `E' → X`, and let `g : Y → X` be a
 continuous map whose image lies in the zero set of `s`. On the pull-back along `g` of the tangent
@@ -28,6 +29,17 @@ at `x` of the fibre coordinate of `s` in `e` (Tau Ceti's
 that is `C^1` at a point are continuous there on the pulled-back tangent bundle
 (`Bundle.Pullback.continuousAt_mfderiv_apply`).
 
+On a manifold whose model `I` has no boundary, the fibre coordinate of a section near a zero can
+also be read in the extended chart of `I`: its derivative there is the linearization read in the
+trivialization (`TauCeti.hasFDerivAt_comp_extChartAt_symm_sectionLinearization`, which follows
+Tau Ceti's `TauCeti.hasFDerivAt_comp_chartAt_symm_sectionLinearization`). Following the chart
+with `I` and with a linear equivalence `Λ` that agrees with the linearization gives a chart in
+which this derivative is the identity
+(`Bundle.Trivialization.hasFDerivAt_comp_extChartAt_transHomeomorph_symm_sectionLinearization_id`,
+which follows Tau Ceti's
+`Bundle.Trivialization.hasFDerivAt_comp_chartAt_transHomeomorph_symm_sectionLinearization_id`,
+stated there for the model `𝓘(𝕜, X)`).
+
 The linearization of a section of a direct sum `E₁ ×ᵇ E₂` is the pair of the linearizations of
 its two components, when their fibre coordinates are differentiable
 (`TauCeti.sectionLinearization_prod`): the preferred trivialization of `E₁ ×ᵇ E₂` is the product
@@ -38,6 +50,12 @@ a pair of functions is the pair of their derivatives.
 
 * `SymplecticGeometry.continuous_sectionLinearization_pullback`: the linearization of a section
   along a continuous map into its zero set is continuous on the pulled-back tangent bundle.
+* `TauCeti.hasFDerivAt_comp_extChartAt_symm_sectionLinearization`: at a zero, the fibre
+  coordinate of a section read in the extended chart of a boundaryless model has derivative the
+  linearization read in the trivialization.
+* `Bundle.Trivialization.hasFDerivAt_comp_extChartAt_transHomeomorph_symm_sectionLinearization_id`:
+  in the chart of a boundaryless model followed by a linear equivalence that agrees with the
+  linearization, the fibre coordinate of the section has derivative the identity at the zero.
 * `TauCeti.sectionLinearization_prod`: the linearization of a section of a direct sum is the
   pair of the linearizations of its components.
 -/
@@ -48,6 +66,85 @@ open Bundle Function Set
 open scoped ContDiff Manifold Topology
 
 open TauCeti
+
+namespace TauCeti
+
+section Derivative
+
+variable {𝕜 EM HM M B F : Type*} {E : B → Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup EM] [NormedSpace 𝕜 EM] [TopologicalSpace HM]
+  {I : ModelWithCorners 𝕜 EM HM} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace HM M]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F] [TopologicalSpace B]
+  [∀ a, TopologicalSpace (E a)] [TopologicalSpace (TotalSpace F E)]
+  [∀ a, AddCommGroup (E a)] [∀ a, Module 𝕜 (E a)] [FiberBundle F E] [VectorBundle 𝕜 F E]
+  {e : Trivialization F (π F E)} [MemTrivializationAtlas e]
+
+/-- On a manifold with a boundaryless model `I`, the fibre coordinates of a section along `b` at a
+zero `x`, read in the extended chart of `I` at `x`, have Fréchet derivative the linearization of
+the section read in the trivialization. -/
+theorem hasFDerivAt_comp_extChartAt_symm_sectionLinearization {b : M → B} {s : ∀ y, E (b y)}
+    {x : M} (hb : ContinuousAt b x) (he : b x ∈ e.baseSet)
+    (hs : MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (e ⟨b y, s y⟩).2) x) (hzero : s x = 0) :
+    HasFDerivAt ((fun y ↦ (e ⟨b y, s y⟩).2) ∘ (extChartAt I x).symm)
+      ((e.continuousLinearMapAt 𝕜 (b x)).comp (sectionLinearization (F := F) I b s x))
+      (extChartAt I x x) := by
+  have h := hs.differentiableAt_comp_extChartAt_symm.hasFDerivAt
+  rwa [← mvfderiv_eq_fderiv_comp_extChartAt_symm,
+    ← continuousLinearMapAt_comp_sectionLinearization hb he hs hzero] at h
+
+end Derivative
+
+end TauCeti
+
+namespace Bundle.Trivialization
+
+section LinearizationChart
+
+variable {𝕜 X M F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
+  {I : ModelWithCorners 𝕜 X X} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace X M]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F] {E : M → Type*}
+  [TopologicalSpace (TotalSpace F E)] [∀ x, AddCommGroup (E x)] [∀ x, Module 𝕜 (E x)]
+  [∀ x, TopologicalSpace (E x)] [FiberBundle F E] [VectorBundle 𝕜 F E]
+  {s : ∀ x, E x}
+
+/-- **A section has derivative the identity in the chart given by its linearization**, for a
+boundaryless model `I`. Let `z` be a zero of `s` whose fibre coordinate in a trivialization `e` is
+differentiable at `z` with respect to `I`, and let `Λ : X ≃ F` agree with the linearization of
+`s` at `z` read in `e`. Then in the chart `Λ ∘ I ∘ chartAt X z` the fibre coordinate of `s` has
+derivative the identity at the image of `z`. -/
+theorem hasFDerivAt_comp_extChartAt_transHomeomorph_symm_sectionLinearization_id
+    (e : Trivialization F (π F E)) [MemTrivializationAtlas e] {z : M} (hze : z ∈ e.baseSet)
+    (hz : s z = 0) (hg : MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (e ⟨y, s y⟩).2) z)
+    (Λ : X ≃L[𝕜] F)
+    (hΛ : ∀ v, Λ v = e.continuousLinearMapAt 𝕜 z (sectionLinearization (F := F) I id s z v)) :
+    HasFDerivAt (fun y ↦ (e (TotalSpace.mk' F
+        (((chartAt X z).transHomeomorph (I.toHomeomorph.trans Λ.toHomeomorph)).symm y)
+        (s (((chartAt X z).transHomeomorph (I.toHomeomorph.trans Λ.toHomeomorph)).symm y)))).2)
+      (ContinuousLinearMap.id 𝕜 F)
+      ((chartAt X z).transHomeomorph (I.toHomeomorph.trans Λ.toHomeomorph) z) := by
+  set φ := (chartAt X z).transHomeomorph (I.toHomeomorph.trans Λ.toHomeomorph)
+  -- The derivative in the extended chart at `z` is the linearization read in `e`, that is `Λ`,
+  -- so precomposing with `Λ⁻¹` gives the identity.
+  have h1 : Λ.symm (φ z) = extChartAt I z z := by simp [φ]
+  have h := (hasFDerivAt_comp_extChartAt_symm_sectionLinearization (I := I) (b := id)
+    continuousAt_id hze hg hz).congr_fderiv (g' := (Λ : X →L[𝕜] F))
+    (ContinuousLinearMap.ext fun v ↦ (hΛ v).symm)
+  rw [← h1] at h
+  have hfun : (fun y ↦ (e (TotalSpace.mk' F (φ.symm y) (s (φ.symm y)))).2) =
+      ((fun y ↦ (e ⟨id y, s y⟩).2) ∘ (extChartAt I z).symm) ∘ Λ.symm := by
+    funext y
+    have hy : φ.symm y = (extChartAt I z).symm (Λ.symm y) := by
+      simp [φ, OpenPartialHomeomorph.transHomeomorph_symm_apply]
+    -- The point is the base of a dependent pair, so `hy` is used by `rw`; what is left unfolds
+    -- `Function.comp` and `id`.
+    rw [hy]
+    rfl
+  rw [hfun, ← ContinuousLinearEquiv.coe_comp_coe_symm Λ]
+  exact h.comp (φ z) Λ.symm.hasFDerivAt
+
+end LinearizationChart
+
+end Bundle.Trivialization
 
 namespace SymplecticGeometry
 

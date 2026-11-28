@@ -5,12 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
+public import Mathlib.Geometry.Manifold.Algebra.SMul
+public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+public import TauCeti.Geometry.Manifold.TwoForm.Basic
+public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
+public import TauCeti.Geometry.Manifold.DifferentialForm.Closed
 import SymplecticGeometry.Geometry.Symplectic.Moser.Relative
 import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
-import TauCeti.Geometry.Symplectic.Hamiltonian.CanonicalTransformation
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
 import SymplecticGeometry.Topology.Algebra.GroupAction.InvariantCore
 import SymplecticGeometry.Geometry.Manifold.GroupAction.InvariantPrimitive
@@ -24,21 +27,7 @@ import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
-# The invariance of the Moser field and the equivariant relative Moser theorem
-
-Let `σ` be a two-form and `β` a one-form on `N × M`, with slices `σ_t` and `β_t` on `M`, and let
-`ρ : N × M → ℝ` be a cutoff. If a diffeomorphism `g` of `M` preserves every slice `σ_t` and `β_t`
-and every function `ρ(t, ·)`, then the cut-off Moser field `X_t = ρ(t, ·) (σ_t♭)⁻¹(-β_t)` of
-`SymplecticGeometry.moserField` is `g`-related to itself at every time: inverse flat maps are
-natural under symplectic maps with invertible differential, and `g` is one from `g^* σ_t` to `σ_t`
-(`TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_inverse_flat_comp`).
-
-For `N = ℝ` and a field that is jointly `C¹` on `ℝ × M`, combining `mfderiv_moserField` with
-the naturality of time-dependent flows (`Diffeomorph.apply_timeDependentFlowOf`) shows that the
-flow commutes with `g`, so invariant data give an equivariant isotopy
-([GuilleminSternberg1990], Theorem 22.1; [McDuffSalamon2017], §3.2). This file does not state
-that flow result: `IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`
-(`Coupling/Uniqueness.lean`) combines the two lemmas where it is needed.
+# The equivariant relative Moser theorem
 
 Moser's argument along the local flow, which need not be complete, is natural with no cutoff at
 all: Tau Ceti's
@@ -72,6 +61,9 @@ between the relative primitive and Moser's argument.
    (`PartialDiffeomorph.toDiffeomorphSourceTarget`).
 
 Since the local flow needs no cutoff, no invariant cutoff is needed, and `Q` need not be compact.
+The cut-off route goes through the complete flow of the cut-off Moser field instead: its
+invariance under a diffeomorphism preserving the data is `SymplecticGeometry.mfderiv_moserField`
+in `Moser/Field.lean`.
 
 The theorem also holds for forms given only on an open set `W` of `M` containing `f(Q)`, on which
 `G` acts smoothly with equivariant inclusion
@@ -82,8 +74,6 @@ in `M`: the diffeomorphism it gives between open sets of `W` is carried to their
 
 ## Main results
 
-* `SymplecticGeometry.mfderiv_moserField`: a diffeomorphism preserving the slices of `σ` and `β`
-  and the cutoff carries the Moser field to itself.
 * `TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_of_eq_along`: the equivariant
   relative Moser theorem with prescribed first derivative.
 * `TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_le_of_eq_along`: the same for
@@ -105,53 +95,6 @@ noncomputable section
 
 open TauCeti
 open scoped Manifold ContDiff
-
-namespace SymplecticGeometry
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-
-section Field
-
-variable {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
-  {J : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N] [IsManifold J ∞ N]
-  {σ : SmoothForm (J.prod I) (N × M) ℝ 2} {β : SmoothForm (J.prod I) (N × M) ℝ 1}
-  {ρ : N × M → ℝ}
-
-/-- **The Moser field of invariant data is invariant.** If a diffeomorphism `g` of `M` preserves
-the slice `σ_t` of the two-form `σ`, the slice `β_t` of the one-form `β` and the cutoff
-`ρ(t, ·)`, then its differential carries the cut-off Moser field `X_t` at `x` to `X_t` at
-`g x`. -/
-theorem mfderiv_moserField (g : M ≃ₘ⟮I, I⟯ M) {t : N}
-    (hσ : SmoothForm.mpullback g g.contMDiff
-        (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ) =
-      SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ)
-    (hβ : SmoothForm.mpullback g g.contMDiff
-        (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β) =
-      SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β)
-    (hρ : ∀ x, ρ (t, g x) = ρ (t, x)) (x : M) :
-    mfderiv I I g x (moserField σ β ρ t x) = moserField σ β ρ t (g x) := by
-  set σt := SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ
-  set βt := SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β
-  -- The covector `-β_t` at `x` is the one at `g x` composed with the differential of `g`.
-  have hc : -SmoothForm.degreeOneEquiv βt x =
-      (-SmoothForm.degreeOneEquiv βt (g x)) ∘L mfderiv I I g x := by
-    ext v
-    conv_lhs => rw [← hβ]
-    rw [neg_apply, ContinuousLinearMap.comp_apply, neg_apply,
-      SmoothForm.degreeOneEquiv_mpullback_apply]
-  have key : mfderiv I I g x ((SmoothTwoForm.flat σt x).inverse (-SmoothForm.degreeOneEquiv βt x)) =
-      (SmoothTwoForm.flat σt (g x)).inverse (-SmoothForm.degreeOneEquiv βt (g x)) := by
-    conv_lhs => rw [← hσ]
-    rw [hc, (SmoothTwoForm.isSymplecticMap_mpullback σt g.contMDiff).mfderiv_inverse_flat_comp
-      (g.isInvertible_mfderiv (by simp))]
-  rw [moserField_def, moserField_def, map_smul, hρ]
-  exact congrArg _ key
-
-end Field
-
-end SymplecticGeometry
 
 namespace TauCeti.SmoothEmbedding
 
@@ -202,10 +145,8 @@ private theorem exists_primitive_invariantCore_of_eq_along [ContinuousSMul G M]
     exact hfW (hfG g q))
   refine ⟨W, hWO, hfV, SmoothForm.mpullback (Opens.inclusion hVW) (contMDiff_inclusion hVW) βW,
     ?_, fun q ↦ ?_, fun q ↦ ?_⟩
-  · rw [SmoothForm.coe_mpullback, ← mpullback_inclusion_mextDeriv, hdβW,
-      ← SmoothForm.coe_mpullback _ (contMDiff_inclusion hVW), map_sub,
-      SmoothForm.mpullback_inclusion_mpullback_subtypeVal,
-      SmoothForm.mpullback_inclusion_mpullback_subtypeVal]
+  · simpa only [map_sub] using
+      SmoothForm.mextDeriv_mpullback_inclusion_eq hVW (η := σ₁ - σ₀) (by rwa [map_sub])
   · rw [SmoothForm.coe_mpullback, mpullback_inclusion_apply]
     exact hβW0 q
   · have h := RoughForm.inChartAt_mpullback_inclusion_eventuallyEq hVW βW.val

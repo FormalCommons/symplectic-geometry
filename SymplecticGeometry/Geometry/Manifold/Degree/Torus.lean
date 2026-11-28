@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
 public import TauCeti.Geometry.Manifold.Instances.Torus
 import all TauCeti.Geometry.Manifold.Instances.Torus
 import SymplecticGeometry.AlgebraicTopology.Cohomology.CompactSupport.Duality.CupPairing
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.Instances.EuclideanProd
@@ -85,9 +86,9 @@ noncomputable section
 open CategoryTheory TauCeti
 open scoped Manifold ContDiff
 
--- Integral singular cohomology is stated with the linear structure of `ModuleCat ℤ` as a category
--- of modules over a commutative ring; instance search would otherwise find the `ℤ`-linear
--- structure `Linear.preadditiveIntLinear` of a preadditive category instead.
+-- Cohomology with coefficients `ℤ` below has the structure `ModuleCat.instLinear`, as Tau Ceti's
+-- cup pairing and its degree formula have. See the implementation notes of
+-- `SymplecticGeometry/AlgebraicTopology/Cohomology/LinearCongr.lean`.
 attribute [local instance 1100] ModuleCat.instLinear
 
 namespace SymplecticGeometry
@@ -231,7 +232,7 @@ theorem exists_contMDiff_torus_natAbs_degree_eq_one (S : ClosedConnectedOriented
       TopCat.singularCohomologyMap (TopCat.ofHom F) 1
           (TopCat.singularCohomologyMap (TopCat.ofHom g) 1 Circle.angularClass) =
         TopCat.singularCohomologyMap (TopCat.ofHom w) 1 Circle.angularClass := by
-    rw [← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp, ← TopCat.ofHom_comp,
+    rw [← TopCat.singularCohomologyMap_comp_apply, ← TopCat.ofHom_comp,
       show g.comp F = w from ContinuousMap.ext hw]
   have key : (TopCat.of S).singularCupPairing ℤ rfl
         ((S.o.toHomologicalOrientation hn).intFundamentalClass hn)
