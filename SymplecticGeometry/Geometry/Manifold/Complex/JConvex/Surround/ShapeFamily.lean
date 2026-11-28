@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Brid
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Prod
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Deriv
 import SymplecticGeometry.Order.Interval.Set.Piecewise
 import SymplecticGeometry.Topology.ContinuousOn
@@ -160,7 +161,7 @@ theorem isConvexShapeAt_struweShape_two {d r : ℝ} (hδ : 0 < δ) (hd : 4 ≤ d
   have h := sub_le_struweShape (by norm_num) hδ hexp (2 * d * δ)
   have e : 2 * δ / δ = 2 := mul_div_cancel_right₀ _ hδ.ne'
   have ht₀ : 0 ≤ √(log 2) := sqrt_nonneg _
-  have ht : √(log 2) ≤ 1 := sqrt_le_one.2 (by linarith [log_two_lt_d9])
+  have ht : √(log 2) ≤ 1 := by simpa using sqrt_log_div_le_one one_pos two_pos (by norm_num)
   have ht₃ : √(log 2) ^ 3 ≤ 1 := pow_le_one₀ ht₀ ht
   refine isConvexShapeAt_struweShape_of_le_of_mem_Ioc (m := (2 * d - 3) * δ) hδ one_le_two
     (by linarith) ?_ ?_ hr <;> rw [e] <;> nlinarith
