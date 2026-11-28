@@ -797,7 +797,7 @@ containing `ι '' closedBall 0 1`:
       between `deriv S r` and `2` in between; `deriv S r` is at least
       `1 / √(log (9 / 2)) ≥ 2 / 3` on `Ioc δ (9 * δ / 2)`, as
       `log (9 / 2) ≤ 9 / 4` (`Real.quadratic_le_exp_of_nonneg`). Public
-      bound, in `Surround/BridgeLeaf.lean`:
+      bound, in `Surround/BridgeLeaf/StruweLineShape.lean`:
       `two_div_three_le_deriv_struweLineShape` (on `Ioi δ`).
     - The first bridge stage, `ℓ ∈ Icc (7 * δ) (15 * δ / 2)`: a smoothed
       maximum of `sqrtAddLeaf L δ ℓ` and `P t`, so its slope is at least
@@ -825,7 +825,7 @@ containing `ι '' closedBall 0 1`:
       `χ ℓ₀ δ ≥ S δ + t₁ ≥ 6 * ℓ₀ + 18 * δ` (`S δ ≥ -6 * δ`).
       So `ℓ₀ < χ ℓ δ` for every `ℓ ∈ Icc ℓ₀ 1`.
 
-    Public bounds, in `Surround/BridgeLeaf.lean`:
+    Public bounds, in `Surround/BridgeLeaf/Family.lean`:
     `one_div_sqrt_log_le_deriv_bridgeFamily` (`ℓ ∈ Icc (7 * δ) ℓ₁`,
     `r ∈ Ioc δ (3 * δ)`), `two_div_three_le_deriv_bridgeFamily`
     (`ℓ ∈ Icc (7 * δ) ℓ₀`, `δ < r`) and `lt_bridgeFamily_self`
@@ -907,7 +907,7 @@ containing `ι '' closedBall 0 1`:
     `ℓ ∈ Icc 0 (7 * δ)` are `struweSwitchLeaf L δ ℓ` below, those in
     `Icc ℓ₁ 1` come from `exists_convexShapeFamily_struweShape` below,
     and those in `Icc (7 * δ) ℓ₁`, which join the leaf `7 * δ` to the
-    leaf `ℓ₁`, are the bridge leaves below (`Surround/BridgeLeaf.lean`).
+    leaf `ℓ₁`, are the bridge leaves below (`Surround/BridgeLeaf/`).
   - The leaves `ℓ ∈ Icc 0 (7 * δ)`, in `Surround/CutoffLeaf.lean`, which
     `Surround/ShapeFamily.lean` imports (they would take that file past
     the limit of 1500 lines). First the leaf `0` is raised near the
@@ -1185,7 +1185,7 @@ containing `ι '' closedBall 0 1`:
     lines); (2) in `Surround/ShapeFamily.lean`,
     `exists_convexShapeFamily_struweShape` (about 200 lines).
 
-  - The bridge leaves `ℓ ∈ Icc (7 * δ) ℓ₁`, in `Surround/BridgeLeaf.lean`,
+  - The bridge leaves `ℓ ∈ Icc (7 * δ) ℓ₁`, in `Surround/BridgeLeaf/`,
     which `Surround/ShapeFamily.lean` imports; it imports
     `Surround/CutoffLeaf.lean` and takes the family `F` of
     `exists_convexShapeFamily_struweShape` as hypotheses. A Struwe shape
@@ -1345,7 +1345,7 @@ containing `ι '' closedBall 0 1`:
     Building issues, in this order, after the leaves
     `ℓ ∈ Icc 0 (7 * δ)` and `exists_convexShapeFamily_struweShape`:
     (1) in `Surround/SpecialShape.lean`, `struweShape_add` and
-    `struweShape_eq_struweShape_apply_mul`, and in `Surround/BridgeLeaf.lean`,
+    `struweShape_eq_struweShape_apply_mul`, and in `Surround/BridgeLeaf/StruweLineShape.lean`,
     `struweLineShape` with its API (about 250 lines); (2) the first two
     stages, with the public bounds on `sqrtAddLeaf` in
     `Surround/CutoffLeaf.lean` (about 300 lines); (3) the last stage

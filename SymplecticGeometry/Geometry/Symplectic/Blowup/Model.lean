@@ -297,7 +297,7 @@ theorem mpullback_blowdownDiffeomorph_symm_blowupForm (l : ℝ) :
         (contDiffOn_add_mul_log l) := by
   rw [radialPotentialForm_add (g₁ := fun s ↦ s) contDiffOn_id (contDiffOn_sq_mul_log l),
     radialPotentialForm_const_mul _ Real.contDiffOn_log_Ioi,
-    radialPotentialForm_log n Real.contDiffOn_log_Ioi,
+    radialPotentialForm_log n,
     radialPotentialForm_congr (g := fun s ↦ s) (g' := id) contDiffOn_id contDiffOn_id
       fun _ _ ↦ rfl,
     radialPotentialForm_id, blowupForm_def, map_add, map_smul, map_add, map_smul,

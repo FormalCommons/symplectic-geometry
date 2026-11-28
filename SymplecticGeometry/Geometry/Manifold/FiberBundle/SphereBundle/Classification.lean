@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.Vertical
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.AreaForm
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.ChernClass
+import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 
 /-!
 # The vertical Chern number of an oriented sphere bundle over a surface
@@ -53,6 +54,12 @@ which one is taken.
 * `SymplecticGeometry.symplecticChernNumber_modEq_verticalChernNumber`: every smooth
   nondegenerate form on the pull-back of the vertical bundle has a first Chern number congruent
   to `verticalChernNumber` modulo `2`, by `symplecticChernNumber_modEq_two`.
+* `SymplecticGeometry.even_verticalChernNumber_prod`: on the product `S × OnePoint ℂ`, the
+  section `x ↦ (x, g x)` of every smooth `g` has even vertical Chern number, since the
+  derivatives of `v ↦ (x, v)` identify the pull-back of the vertical bundle with the pull-back
+  of the tangent bundle of `OnePoint ℂ` along `g` (`mfderivProdMkKerEquiv`), whose forms have
+  even numbers by `Bundle.even_symplecticChernNumber_pullback_tangent` with the Fubini–Study
+  form `OnePoint.fubiniStudyForm` as area form.
 * `SymplecticGeometry.verticalChernNumber_modEq_of_diffeomorph`: a diffeomorphism over `S`
   between two oriented `S²`-bundles keeps the parity of the vertical Chern number, along `s` and
   along its image. Its derivatives on the vertical spaces
@@ -270,6 +277,54 @@ theorem symplecticChernNumber_modEq_verticalChernNumber (s : S → M)
     symplecticChernNumber_verticalSymplecticSurfaceBundle hA τ hτv s hs hD G]
   exact symplecticChernNumber_modEq_two _ _ G hF
     (((SmoothTwoForm.isNondegenerate_restrictTwoForm_ker_iff hD).2 hτv).pullback _ hs) hβ
+
+/-! ### Sections of the product -/
+
+/-- **Sections of the product bundle have even vertical Chern number.** For the product
+`Prod.fst : S × OnePoint ℂ → S` with its product atlas, and every smooth map
+`g : S → OnePoint ℂ`, the vertical Chern number of the section `x ↦ (x, g x)` is even. -/
+theorem even_verticalChernNumber_prod (g : S → OnePoint ℂ) (hg : ContMDiff (𝓡 2) 𝓘(ℝ, ℂ) ∞ g) :
+    Even (verticalChernNumber (MapFiber.Atlas.isContMDiff_productAtlas (B := S) (F := OnePoint ℂ))
+      (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus) (fun x ↦ (x, g x))
+      (contMDiff_id.prodMk hg)) := by
+  have hA := MapFiber.Atlas.isContMDiff_productAtlas (n := ∞) (IB := 𝓡 2) (IF := 𝓘(ℝ, ℂ))
+    (B := S) (F := OnePoint ℂ)
+  have hD := hA.isContMDiffDistribution_ker_mfderiv (m := ∞) le_rfl
+  let := hD.fiberBundle; let := hD.vectorBundle; let := hD.contMDiffVectorBundle
+  let g' : C(S, OnePoint ℂ) := ⟨g, hg.continuous⟩
+  let σ : C(S, S × OnePoint ℂ) := ⟨fun x ↦ (x, g x), continuous_id.prodMk hg.continuous⟩
+  let := Bundle.Pullback.contMDiffVectorBundle (F := ℂ) (E := TangentSpace 𝓘(ℝ, ℂ)) (f := g') hg
+  -- The derivatives of `v ↦ (x, v)` carry the pull-back of the tangent bundle of `OnePoint ℂ`
+  -- along `g` onto the pull-back of the vertical bundle along `x ↦ (x, g x)`.
+  let Ψ : ∀ x, ((g' : S → OnePoint ℂ) *ᵖ (TangentSpace 𝓘(ℝ, ℂ))) x ≃L[ℝ]
+      ((σ : S → S × OnePoint ℂ) *ᵖ fun z ↦ (mfderiv ((𝓡 2).prod 𝓘(ℝ, ℂ)) (𝓡 2) Prod.fst z).ker) x :=
+    fun x ↦ mfderivProdMkKerEquiv (𝓡 2) 𝓘(ℝ, ℂ) x (g' x)
+  have hΨ : ContMDiff _ _ ∞ _ := contMDiff_mfderivProdMkKerEquiv hD g' hg
+  have : Fact (finrank ℝ ℂ = 2 * finrank ℂ ℂ) := ⟨by simp⟩
+  have : Fact (finrank ℝ (Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × ℂ) -
+      finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ) = 2 * finrank ℂ ℂ) := ⟨by simp⟩
+  -- Pull a form on the vertical bundle back to the tangent bundle of `OnePoint ℂ` along `Ψ`.
+  obtain ⟨τ, hτ⟩ := exists_isPositive_complexCurveOrientation_mpullback hA
+    (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus)
+  have hτv := MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive hA hτ
+  let β := (hD.restrictTwoForm τ).pullback σ (contMDiff_id.prodMk hg)
+  have hβ : β.IsNondegenerate :=
+    ((SmoothTwoForm.isNondegenerate_restrictTwoForm_ker_iff hD).2 hτv).pullback _ _
+  let η := (ContMDiffTwoForm.pushforward Ψ hΨ).symm β
+  have hη : η.IsNondegenerate := by
+    rw [← ContMDiffTwoForm.isNondegenerate_pushforward_iff Ψ hΨ, LinearEquiv.apply_symm_apply]
+    exact hβ
+  have h := symplecticChernNumber_congr
+    (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+    (finrank_euclideanSpace_fin (n := 2)) ℂ ℂ hη Ψ hΨ
+    ((ContMDiffTwoForm.pushforward_eq_iff Ψ hΨ).1 (LinearEquiv.apply_symm_apply _ _))
+  rw [verticalChernNumber_eq_symplecticChernNumber hA _ hτ,
+    symplecticChernNumber_verticalSymplecticSurfaceBundle hA τ hτv _ _ hD ℂ]
+  obtain ⟨k, hk⟩ := even_symplecticChernNumber_pullback_tangent Complex.finrank_real_complex ℂ
+    OnePoint.isSymplectic_fubiniStudyForm.isNondegenerate
+    (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+    (finrank_euclideanSpace_fin (n := 2)) g' hg hη
+  exact ⟨k, h.trans hk⟩
 
 section Diffeomorph
 
