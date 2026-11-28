@@ -53,8 +53,9 @@ whose coordinate along `circleLieGenerator` is `α` (the coordinate along `ξ₁
 * `SymplecticGeometry.PowerModel.imInnerSymplecticForm_smul_smul`,
   `SymplecticGeometry.PowerModel.mpullback_smul_areaForm`: the circle acts by linear
   symplectomorphisms, and the area form is invariant under the action of weight `k`.
-* `SymplecticGeometry.PowerModel.fundamentalVectorField_circlePeriodOneGenerator`: the fundamental
-  vector field of `ξ₁` at `z` is `2πi k z`.
+* `SymplecticGeometry.PowerModel.fundamentalVectorField_circlePeriodOneGenerator`,
+  `SymplecticGeometry.PowerModel.fundamentalVectorField_apply`: the fundamental
+  vector field of `ξ₁` at `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`.
 * `SymplecticGeometry.PowerModel.linearActionMomentMap_eq_neg_momentMap`: `-μ` is Tau Ceti's
   quadratic moment map of the action.
 * `SymplecticGeometry.PowerModel.isMomentMap_neg_momentMap`,
@@ -168,6 +169,18 @@ theorem fundamentalVectorField_circlePeriodOneGenerator (z : PowerModel k) :
   rw [NormedSpace.fromTangentSpace_apply]
   exact h3
 
+variable (k) in
+/-- The fundamental vector field of `ξ` for the action of weight `k` at `z` is
+`2πi k ξ₁*(ξ) z`, where `ξ₁*` is the coordinate along `circlePeriodOneGenerator`. -/
+theorem fundamentalVectorField_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) (z : PowerModel k) :
+    NormedSpace.fromTangentSpace z (fundamentalVectorField 𝓘(ℝ, PowerModel k) ξ z) =
+      (2 * π * k * circlePeriodOneCoord ξ * I : ℂ) • z := by
+  conv_lhs => rw [← circlePeriodOneCoord_smul_circlePeriodOneGenerator ξ,
+    fundamentalVectorField_smul, Pi.smul_apply]
+  rw [map_smul, fundamentalVectorField_circlePeriodOneGenerator, ← Complex.coe_smul, smul_smul]
+  congr 1
+  ring
+
 /-! ### The moment map -/
 
 variable (k) in
@@ -211,10 +224,7 @@ theorem linearActionMomentMap_eq_neg_momentMap (z : PowerModel k) :
     momentMap_apply_circlePeriodOneGenerator, fundamentalLinearMap_apply_eq_fundamentalVectorField,
     fundamentalVectorField_circlePeriodOneGenerator, imInnerSymplecticForm_apply,
     inner_smul_left, inner_self_eq_norm_sq_to_K]
-  simp only [map_mul, Complex.conj_ofReal, map_intCast, Complex.conj_I, Complex.coe_algebraMap,
-    ← Complex.ofReal_pow, Complex.mul_im, Complex.mul_re, Complex.neg_im, Complex.neg_re,
-    Complex.conj_re, Complex.conj_im, Complex.re_ofNat, Complex.im_ofNat, Complex.ofReal_re,
-    Complex.ofReal_im, Complex.intCast_re, Complex.intCast_im, Complex.I_re, Complex.I_im]
+  simp [← Complex.ofReal_pow, Complex.mul_im]
   ring
 
 variable (k) in

@@ -34,6 +34,10 @@ its fundamental vector field `X_{ξ₁}` that later work on circle actions uses.
 
 ## Main results
 
+* `SymplecticGeometry.circlePeriodOneCoord_smul_circlePeriodOneGenerator`: every element of the
+  Lie algebra of `Circle` is its coordinate along `ξ₁` times `ξ₁`.
+* `SymplecticGeometry.circlePeriodOneCoord_circleLieGenerator`: the coordinate of
+  `circleLieGenerator` along `ξ₁` is `(2π)⁻¹`.
 * `SymplecticGeometry.rightFundamentalVectorField_circlePeriodOneGenerator`: for a right circle
   action, the fundamental vector field of `ξ₁` is `2π` times that of `circleLieGenerator`.
 * `SymplecticGeometry.mulInvariantExp_smul_circlePeriodOneGenerator`: the one-parameter subgroup
@@ -101,6 +105,23 @@ theorem circlePeriodOneCoord_circlePeriodOneGenerator :
   have h : b.coord () (b ()) = 1 := by
     rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_eq_same]
   rwa [FiniteDimensional.basisSingleton_apply, ← circlePeriodOneCoord_def] at h
+
+/-- Every element `ξ` of the Lie algebra of `Circle` is its coordinate along
+`circlePeriodOneGenerator` times that generator. -/
+@[simp]
+theorem circlePeriodOneCoord_smul_circlePeriodOneGenerator (ξ : GroupLieAlgebra (𝓡 1) Circle) :
+    circlePeriodOneCoord ξ • circlePeriodOneGenerator = ξ := by
+  obtain ⟨c, rfl⟩ := exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle
+    circlePeriodOneGenerator_ne_zero ξ
+  rw [map_smul, circlePeriodOneCoord_circlePeriodOneGenerator, smul_eq_mul, mul_one]
+
+/-- The coordinate of `circleLieGenerator` along `circlePeriodOneGenerator`, which is
+`2π • circleLieGenerator`, is `(2π)⁻¹`. -/
+theorem circlePeriodOneCoord_circleLieGenerator :
+    circlePeriodOneCoord circleLieGenerator = (2 * π)⁻¹ := by
+  have h := circlePeriodOneCoord_circlePeriodOneGenerator
+  rw [circlePeriodOneGenerator_def, map_smul, smul_eq_mul] at h
+  exact eq_inv_of_mul_eq_one_right h
 
 /-- For a right action of `Circle` on `M`, the fundamental vector field of
 `circlePeriodOneGenerator` is `2π` times that of `circleLieGenerator`. -/
