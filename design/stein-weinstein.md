@@ -718,7 +718,8 @@ containing `ι '' closedBall 0 1`:
   `0 < γ`, the leaves `ℓ ≥ 0` from the cone `√a * r` at `ℓ = 0`, linear,
   `ℓ + d * r`, for `r ≤ ℓ * β` and `√(ℓ ^ 2 + a * r ^ 2)` for
   `ℓ * γ ≤ r`), `exists_convexShapeFamily_struweShape` (the leaves
-  `ℓ ≥ ℓ₁`, below), and `exists_convexShapeFamily_surround`
+  `ℓ ≥ ℓ₁`, below), and, in `Surround/SurroundFamily.lean`,
+  `exists_convexShapeFamily_surround`
   (Proposition 4.27): for `0 < γ`, every `N : ℝ` (the slope clause
   below) and all small enough `δ ∈ Ioo 0 γ`, a
   family `χ : ℝ → ℝ → ℝ`, `ℓ ∈ Icc (-8 * δ) 1`, continuous in
@@ -830,7 +831,7 @@ containing `ι '' closedBall 0 1`:
     `r ∈ Ioc δ (3 * δ)`), `two_div_three_le_deriv_bridgeFamily`
     (`ℓ ∈ Icc (7 * δ) ℓ₀`, `δ < r`) and `lt_bridgeFamily_self`
     (`ℓ₀ < bridgeFamily L δ ℓ₀ M F ℓ δ` for `ℓ ∈ Icc ℓ₀ ℓ₁`); in
-    `Surround/ShapeFamily.lean`, the same three for `surroundFamily`,
+    `Surround/SurroundFamily.lean`, the same three for `surroundFamily`,
     from which the clause follows. A form over `R` is left to issue
     14d7, which inverts the leaves anyway: these bounds are about
     `deriv (χ ℓ)`, which every piece above gives directly.
@@ -3135,9 +3136,12 @@ agree (forms pulled back by `Subtype.val`).
      moves the function from `f p + R_i` to `f p + R_{i+1}` with the field
      `A t_{i+1}` fixed; the last move goes to `f p + Q'`. The homotopies
      glue by `IsWeinsteinHomotopy.trans` at the barriers of *Barriers*.
-  The linear step 2 is a lemma about operators on the model space,
-  stated in the same file; step 3 is stated for any finite-dimensional
-  real normed space in `Analysis/ODE/LyapunovBilinForm.lean`. The target
+  The spectral splitting of step 2 is proved for any finite-dimensional
+  real symplectic vector space in
+  `LinearAlgebra/Symplectic/LiouvilleSpectrum.lean`, and its block form
+  (#9445) goes under `LinearAlgebra/Symplectic/` too; step 3 is stated
+  for any finite-dimensional real normed space in
+  `Analysis/ODE/LyapunovBilinForm.lean`. The target
   of 16b is the case `(ω', X', f')` = the constant form, `modelHandleField
   k m` and `f p + modelHandle k m a b` read through the chart: the
   corollary `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`.
