@@ -115,7 +115,7 @@ theorem exists_isCouplingTwoForm_of_hasHamiltonianCurvature [ConnectedSpace F] [
     exact hτ₀τ _ p u v hv
   refine ⟨τc, (isCouplingTwoForm_iff_fiberMean hD hA hσ.isNondegenerate hk ho).2
     ⟨(SmoothForm.isClosed_def _).2 (funext fun p ↦ ?_),
-      SmoothTwoForm.restrictsTo_of_apply_eq hτσ hτcτ,
+      hτσ.of_apply_eq hτcτ,
       SmoothTwoForm.horizontalDistribution_eq_of_apply_eq hτcτ, fun c w₁ w₂ ↦ ?_⟩⟩
   · -- Near `p`, `τc` is `τ₀ (proj p)`, which is closed over `V (proj p)`.
     rw [hτc, mextDeriv_congr_of_eventuallyEq (hτgev p)]
