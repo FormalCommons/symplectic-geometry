@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Class
-public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Primitive
 import SymplecticGeometry.Geometry.Symplectic.Blowup.BallNormalization
+import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Primitive
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Comp
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Isotopy
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
@@ -298,7 +298,7 @@ private theorem exists_family_eqOn_of_based_family [SigmaCompactSpace M] {l : �
     (hl.trans hlρ) (hf.mono hρR.le) (fun t ↦ (hΦe t 0 (mem_closedBall_self hl.le)).trans (hep t))
     hfend
   set g : unitInterval × StdSpace (Fin (n + 1)) → M := fun p ↦ f (p.1, χ p) with hg_def
-  have hg : IsSymplecticBallFamily σ ρ g := hf.comp_of_mapsTo hρR hχ hχe fun t z hz ↦
+  have hg : IsSymplecticBallFamily σ ρ g := hf.comp_of_mapsTo hρR.le hχ hχe fun t z hz ↦
     hχimg t ▸ mem_image_of_mem _ hz
   refine ⟨ρ, hlρ, g, hg, fun z ↦ ?_, fun z hz ↦ ?_, ρ₀, hρ₀,
     fun t z hz ↦ (hχρ₀ t hz).trans (hf0 z)⟩
