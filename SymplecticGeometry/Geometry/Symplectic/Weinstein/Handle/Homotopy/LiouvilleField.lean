@@ -18,11 +18,12 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Chart
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
+import TauCeti.Geometry.Manifold.Morse.Lemma
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Topology.Maps.Proper.Basic
 
 /-!
-# Interpolating Liouville fields near a critical point: one cut-off step
+# Interpolating Liouville fields near a critical point
 
 Let `(ω, X, f)` be a Weinstein structure on `M`, `p` a point of `M`, and `X'` a smooth Liouville
 field of `ω` on an open set `U ∋ p`, gradient-like for `f` near `p`. This file proves, with `ω`
@@ -69,6 +70,10 @@ All in the namespace `SymplecticGeometry`.
   and
   `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds_of_birthDeathChart`:
   the step at the centre of a Morse–Bott chart and of a birth–death chart.
+* `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds`: the main theorem, at a
+  nondegenerate critical point of `f` (through the Morse chart of
+  `TauCeti.IsManifoldNondegenerateCriticalPoint.nonempty_morseChart`) or at the centre of a
+  birth–death chart.
 
 ## References
 
@@ -195,8 +200,8 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
         rw [hYe t z hz]
         exact hβY t t.property z hz
   refine ⟨Y, hW.isWeinsteinHomotopy_add_smul_hamiltonianVectorField hGs
-      (HasCompactSupport.intro hCc fun x hx ↦ image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hGC h'))
-      hgl, by simp [hY], ⟨C, hCc, (image_mono hCb).trans hsU, fun t x hx ↦ hYC t x hx⟩, ?_⟩
+      (hCc.of_isClosed_subset (isClosed_tsupport G) hGC) hgl,
+      by simp [hY], ⟨C, hCc, (image_mono hCb).trans hsU, fun t x hx ↦ hYC t x hx⟩, ?_⟩
   -- Near `p`, the cut-off is `1`, so `Y 1` and `Y'` have the same reading in the chart.
   refine e.eventuallyEq_of_eventually_mfderiv_apply_eq he₁ hpe ?_
   rw [hep]
@@ -255,6 +260,32 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_birthDeathChart
     φ.toMorseBottChart.apply_self (fun z hz ↦ ?_) hK
   have := φ.eqOn_normalForm (φ.toMorseBottChart.toChart.map_target hz)
   rwa [Function.comp_apply, φ.toMorseBottChart.toChart.right_inv hz] at this
+
+/-- **Interpolating Liouville fields near a critical point.** Let `(ω, X, f)` be a Weinstein
+structure on `M` and `p` a nondegenerate critical point of `f` or the centre of a birth–death
+chart of `f`. Let `X'` be a smooth Liouville field, on an open `U ∋ p`, of the restriction of `ω`
+to `U`, and `Y'` a field on `M` equal to `X'` on `U` and gradient-like for `f` near `p`. Then
+there is a Weinstein homotopy `t ↦ (ω, Y t, f)` with `Y 0 = X`, every `Y t` equal to `X` off one
+compact subset of `U`, and `Y 1` equal to `Y'` (that is, `X'`) near `p`. -/
+theorem exists_isWeinsteinHomotopy_field_eq_nhds (hW : IsWeinsteinStructure ω X f) {p : M}
+    (hpf : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p ∨ Nonempty (BirthDeathChart E f p))
+    {U : Opens M} (hp : p ∈ U) {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
+    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
+    (hX'ω : IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val X')
+    {Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hY'X' : ∀ x (hx : x ∈ U), Y' x = X' ⟨x, hx⟩)
+    (hY'f : IsGradientLikeAt f Y' p) :
+    ∃ Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x,
+      IsWeinsteinHomotopy (fun _ ↦ ω) Y (fun _ ↦ f) ∧ Y 0 = X ∧
+      (∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ ∀ t, EqOn (Y t) X Cᶜ) ∧
+      ∀ᶠ x in 𝓝 p, Y 1 x = Y' x := by
+  rcases hpf with hnd | hbd
+  · obtain ⟨φ⟩ := hnd.nonempty_morseChart
+      (Eventually.of_forall fun y ↦ hW.isGeneralizedMorse.contMDiff y)
+    exact hW.exists_isWeinsteinHomotopy_field_eq_nhds_of_morseBottChart φ.toMorseBottChart hp
+      hX' hX'ω hY'X' hY'f
+  · exact hW.exists_isWeinsteinHomotopy_field_eq_nhds_of_birthDeathChart hbd.some hp hX' hX'ω
+      hY'X' hY'f
 
 end IsWeinsteinStructure
 

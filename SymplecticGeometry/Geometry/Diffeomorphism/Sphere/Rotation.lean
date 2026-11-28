@@ -10,22 +10,23 @@ public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Mobius
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.LieGroup
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic
+import TauCeti.RepresentationTheory.SU2.Basic
 import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
 
 /-!
-# The rotations of the sphere
+# The rotations of the sphere about the axis through `0` and `∞`
 
 The unit circle acts on the Riemann sphere `OnePoint ℂ` by the rotations `u • z = u⁻¹ * z` about
 the axis through `0` and `∞`, which it fixes. The map `z ↦ u • z` is the Möbius transformation of
 the diagonal matrix `diag(u⁻¹, 1)`. The action is jointly smooth, each rotation lies in the
-Möbius group `SymplecticGeometry.mobiusSubgroup`, and so in `SymplecticGeometry.diffPlus`, and
-for an integer `n` the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
+rotation group `SymplecticGeometry.rotationSubgroup`, and so in the Möbius group
+`SymplecticGeometry.mobiusSubgroup` and in `SymplecticGeometry.diffPlus`, and for an integer `n`
+the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
 `SymplecticGeometry.rotationLoop n` of orientation preserving diffeomorphisms of the sphere.
 
 ## Main definitions
@@ -33,8 +34,9 @@ for an integer `n` the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, fo
 * `OnePoint.circleToGL`: the homomorphism `u ↦ diag(u⁻¹, 1)` from the circle to `GL(2, ℂ)`.
 * `OnePoint.circleAction`: the action of `Circle` on `OnePoint ℂ` through `OnePoint.circleToGL`
   and the Möbius action of `GL(2, ℂ)`.
-* `SymplecticGeometry.circleMobiusHom`: the rotations as a homomorphism from the circle to the
-  Möbius group `mobiusSubgroup`.
+* `SymplecticGeometry.circleRotationHom` and `SymplecticGeometry.circleMobiusHom`: the rotations
+  as homomorphisms from the circle to `rotationSubgroup` and to the Möbius group
+  `mobiusSubgroup`.
 * `SymplecticGeometry.rotationLoop n`: the loop `θ ↦ (z ↦ e^{2πinθ} • z)` in `diffPlus`, on
   `AddCircle 1`.
 
@@ -45,11 +47,18 @@ for an integer `n` the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, fo
 * `OnePoint.contMDiff_circleToGL`: the map `circleToGL` is real analytic.
 * `OnePoint.instContMDiffSMulCircle`: the action of the circle on the sphere is jointly `C^n` over
   `ℝ`, for every `n`.
-* `SymplecticGeometry.continuous_circleMobiusHom`: the rotations depend continuously on `u`, for
+* `SymplecticGeometry.diffeomorphSmul_circle_mem_rotationSubgroup`: each rotation by an element
+  of the circle lies in `rotationSubgroup`.
+* `SymplecticGeometry.continuous_circleRotationHom` and
+  `SymplecticGeometry.continuous_circleMobiusHom`: the rotations depend continuously on `u`, for
   the weak Whitney topology.
 * `SymplecticGeometry.continuous_rotationLoop` and
   `SymplecticGeometry.contMDiff_uncurry_rotationLoop`: the rotation loop is continuous, and
   `(θ, z) ↦ rotationLoop n θ z` is smooth.
+* `SymplecticGeometry.rotationLoop_add`, `SymplecticGeometry.rotationLoop_neg` and
+  `SymplecticGeometry.rotationLoop_sub`: the rotation loops multiply pointwise as their degrees
+  add, and `SymplecticGeometry.coe_rotationLoop_mem_rotationSubgroup`: they take values in the
+  rotations.
 
 ## Implementation notes
 
@@ -59,10 +68,13 @@ The joint smoothness of the circle action is that of the Möbius action of `GL(2
 `OnePoint.instContMDiffSMul`), composed with the smooth map `OnePoint.circleToGL` by Mathlib's
 `MulAction.contMDiffSMul_compHom`. The circle does not map to `PSL(2, ℂ)` through a homomorphism
 to `SL(2, ℂ)`, since `u⁻¹` has no continuous square root on the circle, so the general linear
-group is used instead. That a rotation is a Möbius transformation of `PSL(2, ℂ)` is Tau Ceti's
-`Matrix.GeneralLinearGroup.exists_psl_forall_smul_eq_smul`. Continuity of `circleMobiusHom`
-comes from Tau Ceti's `Diffeomorph.smulContinuousMonoidHom`, as for the library's
-`SymplecticGeometry.continuous_mobiusHom`.
+group is used instead. Each rotation on its own is in `PSU(2)`: writing `u = e^{it}`, it is the
+Möbius transformation of the special unitary matrix `diag(e^{-it/2}, e^{it/2})`, which is
+Tau Ceti's `TauCeti.SU2.torusExp (-t / 2)`, and whose class in `PSL(2, ℂ)` does not depend on the
+choice of `t`. Continuity of `circleRotationHom` comes from
+Tau Ceti's `Diffeomorph.smulContinuousMonoidHom`, as for the library's
+`SymplecticGeometry.continuous_mobiusHom`, and `circleMobiusHom` is `circleRotationHom` followed
+by the inclusion `rotationSubgroup_le_mobiusSubgroup`.
 
 The rotation loop is parametrized by `AddCircle 1`, the circle of the smoothing of homotopies
 that the clutching argument uses, and `AddCircle.toCircle` sends `θ` to `e^{2πiθ}`.
@@ -154,37 +166,91 @@ namespace SymplecticGeometry
 
 open scoped TauCeti.DiffeomorphWeakWhitney TauCeti.ComplexManifold
 
+/-- Each rotation of the sphere by an element of the circle lies in `rotationSubgroup`: the
+rotation by `u = e^{it}` is the Möbius transformation of the special unitary matrix
+`diag(e^{-it/2}, e^{it/2})`. -/
+theorem diffeomorphSmul_circle_mem_rotationSubgroup (u : Circle) :
+    Diffeomorph.smul (𝓡 1) 𝓘(ℝ, ℂ) ∞ u ∈ rotationSubgroup := by
+  obtain ⟨t, rfl⟩ := Circle.exp_surjective u
+  refine mem_rotationSubgroup_iff.2 ⟨TauCeti.SU2.torusExp (-t / 2), Diffeomorph.ext fun x ↦ ?_⟩
+  rw [mobiusHom_apply, Matrix.specialUnitaryGroup.toPSL_apply, OnePoint.pslMk_smul,
+    Diffeomorph.smul_apply]
+  induction x using OnePoint.rec with
+  | infty => simp [OnePoint.smul_infty_eq_ite]
+  | coe z =>
+    -- `e^{-it/2} * z / e^{it/2} = e^{-it} * z`
+    have h : Complex.exp (-t / 2 * Complex.I) / Complex.exp (-(-t / 2 * Complex.I)) =
+        (Complex.exp (t * Complex.I))⁻¹ := by
+      rw [← Complex.exp_sub, ← Complex.exp_neg]
+      ring_nf
+    simp [OnePoint.smul_some_eq_ite, mul_div_right_comm _ z, h]
+
 /-- Each rotation of the sphere by an element of the circle is a Möbius transformation. -/
 theorem diffeomorphSmul_circle_mem_mobiusSubgroup (u : Circle) :
-    Diffeomorph.smul (𝓡 1) 𝓘(ℝ, ℂ) ∞ u ∈ mobiusSubgroup := by
-  obtain ⟨g, hg⟩ := (OnePoint.circleToGL u).exists_psl_forall_smul_eq_smul
-  rw [mobiusSubgroup_eq_range]
-  refine ⟨g, Diffeomorph.ext fun x ↦ ?_⟩
-  rw [mobiusHom_apply, hg, Diffeomorph.smul_apply, OnePoint.circle_smul_def]
+    Diffeomorph.smul (𝓡 1) 𝓘(ℝ, ℂ) ∞ u ∈ mobiusSubgroup :=
+  rotationSubgroup_le_mobiusSubgroup (diffeomorphSmul_circle_mem_rotationSubgroup u)
 
-/-- The rotations of the sphere by the circle, as a homomorphism into the Möbius group: `u` goes
+/-- The rotations of the sphere by the circle, as a homomorphism into `rotationSubgroup`: `u` goes
 to the diffeomorphism `x ↦ u • x`. -/
-noncomputable def circleMobiusHom : Circle →* mobiusSubgroup :=
+noncomputable def circleRotationHom : Circle →* rotationSubgroup :=
   (Diffeomorph.smulContinuousMonoidHom (𝓡 1) 𝓘(ℝ, ℂ) ∞ Circle (OnePoint ℂ) :
-    Circle →* TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞).codRestrict mobiusSubgroup
+    Circle →* TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞).codRestrict rotationSubgroup
     fun u ↦ by
       rw [MonoidHom.coe_ofClass, Diffeomorph.smulContinuousMonoidHom_apply]
-      exact diffeomorphSmul_circle_mem_mobiusSubgroup u
+      exact diffeomorphSmul_circle_mem_rotationSubgroup u
+
+/-- The diffeomorphism `circleRotationHom u` sends `x` to `u • x`. -/
+@[simp]
+theorem coe_circleRotationHom_apply (u : Circle) (x : OnePoint ℂ) :
+    (circleRotationHom u : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) x = u • x :=
+  Diffeomorph.smulContinuousMonoidHom_apply_apply (I := 𝓡 1) u x
+
+/-- As a diffeomorphism of the sphere, `circleRotationHom u` is the rotation
+`Diffeomorph.smul (𝓡 1) 𝓘(ℝ, ℂ) ∞ u`. -/
+theorem coe_circleRotationHom (u : Circle) :
+    (circleRotationHom u : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) =
+      Diffeomorph.smul (𝓡 1) 𝓘(ℝ, ℂ) ∞ u := by
+  ext x
+  simp
+
+/-- The rotations depend continuously on the element of the circle, for the subspace topology of
+the weak Whitney topology on `rotationSubgroup`. -/
+theorem continuous_circleRotationHom : Continuous circleRotationHom := by
+  refine continuous_induced_rng.2 <| (map_continuous <| Diffeomorph.smulContinuousMonoidHom
+    (𝓡 1) 𝓘(ℝ, ℂ) ∞ Circle (OnePoint ℂ)).congr fun u ↦ ?_
+  ext x
+  rw [Function.comp_apply, coe_circleRotationHom_apply,
+    Diffeomorph.smulContinuousMonoidHom_apply_apply]
+
+/-- The rotations of the sphere by the circle, as a homomorphism into the Möbius group: `u` goes
+to the diffeomorphism `x ↦ u • x`. It is `circleRotationHom` followed by the inclusion of the
+rotations into the Möbius group. -/
+noncomputable def circleMobiusHom : Circle →* mobiusSubgroup :=
+  (Subgroup.inclusion rotationSubgroup_le_mobiusSubgroup).comp circleRotationHom
+
+/-- `circleMobiusHom` is `circleRotationHom` followed by the inclusion of `rotationSubgroup` into
+the Möbius group. -/
+theorem circleMobiusHom_def :
+    circleMobiusHom =
+      (Subgroup.inclusion rotationSubgroup_le_mobiusSubgroup).comp circleRotationHom :=
+  (rfl)
+
+/-- As a diffeomorphism of the sphere, the Möbius transformation `circleMobiusHom u` is the
+rotation `circleRotationHom u`. -/
+theorem coe_circleMobiusHom (u : Circle) :
+    (circleMobiusHom u : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) = circleRotationHom u :=
+  (rfl)
 
 /-- The diffeomorphism `circleMobiusHom u` sends `x` to `u • x`. -/
 @[simp]
 theorem coe_circleMobiusHom_apply (u : Circle) (x : OnePoint ℂ) :
-    (circleMobiusHom u : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) x = u • x :=
-  Diffeomorph.smulContinuousMonoidHom_apply_apply (I := 𝓡 1) u x
+    (circleMobiusHom u : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) x = u • x := by
+  rw [coe_circleMobiusHom, coe_circleRotationHom_apply]
 
 /-- The rotations depend continuously on the element of the circle, for the subspace topology of
 the weak Whitney topology on the Möbius group. -/
-theorem continuous_circleMobiusHom : Continuous circleMobiusHom := by
-  refine continuous_induced_rng.2 <| (map_continuous <| Diffeomorph.smulContinuousMonoidHom
-    (𝓡 1) 𝓘(ℝ, ℂ) ∞ Circle (OnePoint ℂ)).congr fun u ↦ ?_
-  ext x
-  rw [Function.comp_apply, coe_circleMobiusHom_apply,
-    Diffeomorph.smulContinuousMonoidHom_apply_apply]
+theorem continuous_circleMobiusHom : Continuous circleMobiusHom :=
+  (continuous_inclusion rotationSubgroup_le_mobiusSubgroup).comp continuous_circleRotationHom
 
 /-- The *rotation loop* of degree `n`: the loop `θ ↦ (z ↦ e^{2πinθ} • z)` of orientation
 preserving diffeomorphisms of the sphere, parametrized by `AddCircle 1`. Since the circle acts
@@ -222,6 +288,29 @@ theorem rotationLoop_zero (θ : AddCircle (1 : ℝ)) : rotationLoop 0 θ = 1 := 
 theorem rotationLoop_add (n m : ℤ) (θ : AddCircle (1 : ℝ)) :
     rotationLoop (n + m) θ = rotationLoop n θ * rotationLoop m θ := by
   simp [rotationLoop, _root_.zpow_add]
+
+/-- The rotation loop of degree `-n` is the pointwise inverse of that of degree `n`. -/
+@[simp]
+theorem rotationLoop_neg (n : ℤ) (θ : AddCircle (1 : ℝ)) :
+    rotationLoop (-n) θ = (rotationLoop n θ)⁻¹ := by
+  simp [rotationLoop, _root_.zpow_neg]
+
+/-- The rotation loops divide pointwise as their degrees subtract. -/
+theorem rotationLoop_sub (n m : ℤ) (θ : AddCircle (1 : ℝ)) :
+    rotationLoop (n - m) θ = rotationLoop n θ * (rotationLoop m θ)⁻¹ := by
+  rw [sub_eq_add_neg, rotationLoop_add, rotationLoop_neg]
+
+/-- As a diffeomorphism of the sphere, `rotationLoop n θ` is the rotation
+`circleRotationHom (θ.toCircle ^ n)`. -/
+theorem coe_rotationLoop (n : ℤ) (θ : AddCircle (1 : ℝ)) :
+    (rotationLoop n θ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) =
+      circleRotationHom (θ.toCircle ^ n) :=
+  (rfl)
+
+/-- The rotation loop takes its values in `rotationSubgroup`. -/
+theorem coe_rotationLoop_mem_rotationSubgroup (n : ℤ) (θ : AddCircle (1 : ℝ)) :
+    (rotationLoop n θ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) ∈ rotationSubgroup :=
+  coe_rotationLoop n θ ▸ (circleRotationHom _).property
 
 end SymplecticGeometry
 

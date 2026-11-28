@@ -465,6 +465,19 @@ theorem mem_openNbhdOpens_iff {ε : ℝ} {p : BlowupModel n} :
     p ∈ openNbhdOpens n ε ↔ p ∈ openNbhd n ε :=
   Iff.rfl
 
+/-- Over a compact space `X`, for a continuous radius `c` with `c x < r`, the pairs `(x, p)` of
+`X × openNbhdOpens n r` with `p ∈ closedNbhd n (c x)` form a compact set. -/
+theorem isCompact_setOf_mem_closedNbhd_openNbhdOpens {X : Type*} [TopologicalSpace X]
+    [CompactSpace X] {c : X → ℝ} {r : ℝ} (hc : Continuous c) (hcr : ∀ x, c x < r) :
+    IsCompact {q : X × openNbhdOpens n r | (q.2 : BlowupModel n) ∈ closedNbhd n (c q.1)} := by
+  rw [(IsEmbedding.id.prodMap IsEmbedding.subtypeVal).isCompact_iff]
+  convert isCompact_setOfPred_mem_closedNbhd (n := n) hc using 1
+  refine Subset.antisymm ?_ fun q hq ↦ ?_
+  · rintro _ ⟨q, hq, rfl⟩
+    exact hq
+  · exact ⟨(q.1, ⟨q.2, mem_openNbhdOpens_iff.2 (closedNbhd_subset_openNbhd (hcr q.1) hq)⟩),
+      hq, rfl⟩
+
 variable (n) in
 /-- `openNbhd n ε ∖ Z`: the points of the model blowup off the exceptional divisor whose
 blowdown has Euclidean norm less than `ε`, as an open subset: the intersection of

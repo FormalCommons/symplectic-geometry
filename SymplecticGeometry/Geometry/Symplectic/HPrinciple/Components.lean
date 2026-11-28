@@ -142,21 +142,14 @@ theorem continuous_tangentEquiv_symm_ofDisjointCover_opens :
         ConnectedComponents.pairwise_disjoint_opens (IsOpenCover.mk ConnectedComponents.iSup_opens)
           fun c ↦ ContMDiffTwoForm.tangentEquiv (σ c)) :
         ContMDiffTwoForm I ⊤ E (TangentSpace I (M := M))) := by
-  let eC (c : ConnectedComponents M) (x : c.opens) := trivializationAt (E [⋀^Fin 2]→L[ℝ] ℝ)
-    (fun y : c.opens ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial c.opens ℝ y) x
-  let UC (c : ConnectedComponents M) (x : c.opens) : Opens c.opens := (eC c x).baseSetOpens
-  have hUC (c : ConnectedComponents M) (x : c.opens) : (UC c x : Set c.opens) ⊆ (eC c x).baseSet :=
-    (eC c x).coe_baseSetOpens.subset
   -- Frames on `M` whose domains `D x` each lie in the component of `x`, where the frame
   -- coordinates of a form are those of its restriction to that component.
   choose D hxD hDU hD hD' hDω using fun x : M ↦
     ContMDiffTwoForm.exists_frameCoordinates_eq_frameCoordinates_mpullback_subtypeVal (I := I)
       (U := (ConnectedComponents.mk x).opens) ⟨x, ConnectedComponents.mem_opens.2 rfl⟩
+  intro _ _
   have key :
       let _ := ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) _ D hD
-      let _ (c : ConnectedComponents M) :=
-        ContMDiffSection.frameTopology (I := I) (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) (eC c) (UC c)
-          (hUC c)
       Continuous fun σ : ∀ c : ConnectedComponents M,
           ContMDiffTwoForm I ⊤ E (TangentSpace I (M := c.opens)) ↦
         (ContMDiffTwoForm.tangentEquiv.symm (TauCeti.SmoothForm.ofDisjointCover
@@ -164,7 +157,7 @@ theorem continuous_tangentEquiv_symm_ofDisjointCover_opens :
             (IsOpenCover.mk ConnectedComponents.iSup_opens)
             fun c ↦ ContMDiffTwoForm.tangentEquiv (σ c)) :
           ContMDiffTwoForm I ⊤ E (TangentSpace I (M := M))) := by
-    intro _ _
+    intro _
     refine (ContMDiffSection.continuous_frameTopology_iff_frameCoordinates _ D hD).mpr fun x ↦ ?_
     set c := ConnectedComponents.mk x
     -- On `D x`, the frame coordinates of the glued form are those of its `c`-th form, composed
@@ -174,8 +167,7 @@ theorem continuous_tangentEquiv_symm_ofDisjointCover_opens :
       ⟨fun z ↦ ⟨Opens.inclusion (hDU x) z, z.property⟩,
         (TauCeti.ContMDiff.subtypeVal_comp_iff _ _).mp (contMDiff_inclusion (hDU x))⟩
     refine ((ContMDiffMap.continuous_comp_manifoldWeakWhitney.comp
-      (((ContMDiffSection.continuous_frameCoordinates_of_cover (eC c) (UC c)
-        (hUC c) (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) _ _
+      (((ContMDiffSection.continuous_frameCoordinates_trivializationAtFrameTopology _ _
           (hD' x)).comp (continuous_apply c)).prodMk (continuous_const (y := j))))).congr
             fun σ ↦ ContMDiffMap.ext fun z ↦ ?_
     rw [Function.comp_apply, hDω x _ z z.property, LinearEquiv.apply_symm_apply,
@@ -183,10 +175,6 @@ theorem continuous_tangentEquiv_symm_ofDisjointCover_opens :
       LinearEquiv.symm_apply_apply, ContMDiffMap.comp_apply]
     -- `j z` is `⟨⟨z, _⟩, _⟩` by the definition of `j`.
     rfl
-  intro _ tC
-  -- The topology on each factor is the frame topology of the frames `eC c` over `UC c`.
-  rw [show tC = fun c ↦ ContMDiffSection.frameTopology (eC c) (UC c) (hUC c) from
-    funext fun c ↦ ContMDiffSection.trivializationAtFrameTopology_def I _ _ _]
   exact continuous_le_rng
     (ContMDiffSection.frameTopology_le_of_cover _ D hD (fun x ↦ ⟨x, hxD x⟩) e W hW) key
 
