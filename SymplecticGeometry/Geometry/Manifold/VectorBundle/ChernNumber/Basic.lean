@@ -34,8 +34,8 @@ data:
   frame from `StdSpace κ`, the number is that of `(V, J)` with model `κ → ℂ`, for some `J`
   compatible with `ω`;
 * `symplecticChernNumber_neg`: `(V, -ω)` has the opposite number;
-* `symplecticChernNumber_eq_of_forall_bilinFormAt_eq_smul`: a form that is a positive multiple of
-  `ω` at every point has the number of `ω`, since both tame the same complex structures;
+* `symplecticChernNumber_eq_of_forall_bilinFormAt_eq_pos_smul`: a form that is a positive
+  multiple of `ω` at every point has the number of `ω`, since both tame the same complex structures;
 * `symplecticChernNumber_eq_or_eq_neg` and `symplecticChernNumber_modEq_two`: on a bundle of rank
   two over a connected surface, two nondegenerate forms have equal or opposite numbers, by
   `ContMDiffTwoForm.IsNondegenerate.forall_bilinFormAt_eq_pos_smul_or_neg_smul`, so their numbers
@@ -229,7 +229,7 @@ theorem symplecticChernNumber_neg (ω : ContMDiffTwoForm 𝓘(ℝ, EM) n F V) :
 /-- **Positive multiples of a form have the same first Chern number.** If at every point the
 bilinear form of `ω'` is a positive multiple of that of `ω`, then `(V, ω')` and `(V, ω)` have the
 same first Chern number: both tame the same complex structures. -/
-theorem symplecticChernNumber_eq_of_forall_bilinFormAt_eq_smul
+theorem symplecticChernNumber_eq_of_forall_bilinFormAt_eq_pos_smul
     {ω ω' : ContMDiffTwoForm 𝓘(ℝ, EM) n F V}
     (h : ∀ x, ∃ c : ℝ, 0 < c ∧ ω'.bilinFormAt x = c • ω.bilinFormAt x) :
     symplecticChernNumber o hn G ω' = symplecticChernNumber o hn G ω := by
@@ -239,9 +239,9 @@ theorem symplecticChernNumber_eq_of_forall_bilinFormAt_eq_smul
   by_cases hex : ∃ J : ContMDiffComplexStructure 𝓘(ℝ, EM) 0 F V, ω.Tames J
   · obtain ⟨J, hJ⟩ := hex
     rw [symplecticChernNumber_eq_chernNumber o hn G hJ,
-      symplecticChernNumber_eq_chernNumber o hn G (hJ.of_forall_bilinFormAt_eq_smul h)]
+      symplecticChernNumber_eq_chernNumber o hn G (hJ.of_forall_bilinFormAt_eq_pos_smul h)]
   · have hex' : ¬∃ J : ContMDiffComplexStructure 𝓘(ℝ, EM) 0 F V, ω'.Tames J :=
-      fun ⟨J, hJ⟩ ↦ hex ⟨J, hJ.of_forall_bilinFormAt_eq_smul h'⟩
+      fun ⟨J, hJ⟩ ↦ hex ⟨J, hJ.of_forall_bilinFormAt_eq_pos_smul h'⟩
     rw [symplecticChernNumber_def, symplecticChernNumber_def,
       dite_eq_right_of_eq_false (eq_false hex), dite_eq_right_of_eq_false (eq_false hex')]
 
@@ -256,10 +256,10 @@ theorem symplecticChernNumber_eq_or_eq_neg [PreconnectedSpace M]
     symplecticChernNumber o hn G ω' = symplecticChernNumber o hn G ω ∨
       symplecticChernNumber o hn G ω' = -symplecticChernNumber o hn G ω := by
   rcases hω.forall_bilinFormAt_eq_pos_smul_or_neg_smul hF hω' with h | h
-  · exact Or.inl (symplecticChernNumber_eq_of_forall_bilinFormAt_eq_smul o hn G h)
+  · exact Or.inl (symplecticChernNumber_eq_of_forall_bilinFormAt_eq_pos_smul o hn G h)
   · refine Or.inr ?_
     rw [← symplecticChernNumber_neg]
-    refine symplecticChernNumber_eq_of_forall_bilinFormAt_eq_smul o hn G fun x ↦ ?_
+    refine symplecticChernNumber_eq_of_forall_bilinFormAt_eq_pos_smul o hn G fun x ↦ ?_
     obtain ⟨c, hc, hx⟩ := h x
     refine ⟨-c, neg_pos.2 hc, ?_⟩
     ext v w
@@ -274,8 +274,7 @@ theorem symplecticChernNumber_modEq_two [PreconnectedSpace M]
     symplecticChernNumber o hn G ω' ≡ symplecticChernNumber o hn G ω [ZMOD 2] := by
   rcases symplecticChernNumber_eq_or_eq_neg o hn G hF hω hω' with h | h
   · rw [h]
-  · rw [h, Int.modEq_iff_dvd]
-    exact ⟨symplecticChernNumber o hn G ω, by ring⟩
+  · exact h ▸ Int.neg_emod_two _
 
 variable [IsManifold 𝓘(ℝ, EM) ((⊤ : ℕ∞) : WithTop ℕ∞) M] [ContMDiffVectorBundle n F V 𝓘(ℝ, EM)]
 

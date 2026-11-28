@@ -95,6 +95,8 @@ rank to be even (for finite rank, a nondegenerate form forces it), and rank zero
   `Bundle.contMDiffOn_totalSpaceMk_symm_trans`.
 * `ContMDiffTwoForm.isNondegenerate_iff_forall_ne_zero_of_finrank_eq_two`: on a bundle of rank
   two, a two-form is nondegenerate exactly when it vanishes nowhere.
+* `ContMDiffTwoForm.IsNondegenerate.exists_continuous_bilinFormAt_eq_smul`: on a bundle of rank
+  two, a nondegenerate two-form is a continuous nowhere-zero multiple of another one.
 * `ContMDiffTwoForm.IsNondegenerate.forall_bilinFormAt_eq_pos_smul_or_neg_smul`: on a bundle of
   rank two over a preconnected base, a nondegenerate two-form is a positive multiple of another
   one at every point, or a negative multiple at every point.
@@ -118,7 +120,8 @@ local frame `Bundle.Trivialization.localFrame` (`LinearMap.IsAlt.apply_eq_div_mu
 continuous there. This is the argument of the library's
 `HasSymplecticTangentImages.exists_contMDiff_pos_symplecticNormalForm_eq_mul`, in the namespace
 `TauCeti.SmoothTwoForm.IsNondegenerate` (`Geometry/Symplectic/Neighborhood/CodimTwo.lean`), for
-normal bundles. The set where the factor is positive is then open and closed.
+normal bundles. Since the factor is unique at each point, it is a continuous function on the whole
+base, and over a preconnected base its sign is constant by `IsPreconnected.sign_eq_of_continuousOn`.
 
 ## References
 
@@ -733,6 +736,28 @@ private theorem exists_continuousOn_bilinFormAt_eq_smul [ContMDiffVectorBundle n
   exact (ω'.isAlt_bilinFormAt y).apply_eq_div_mul (ω.isAlt_bilinFormAt y) (hω y).1
     (e.basisAt b hy) v w
 
+/-- On a bundle of rank two, a nondegenerate two-form `ω'` is a continuous nowhere-zero multiple
+`r • ω` of a nondegenerate two-form `ω`. -/
+theorem IsNondegenerate.exists_continuous_bilinFormAt_eq_smul [ContMDiffVectorBundle n F V I]
+    (hF : Module.finrank ℝ F = 2) (hω : ω.IsNondegenerate) (hω' : ω'.IsNondegenerate) :
+    ∃ r : M → ℝ, Continuous r ∧ ∀ x, r x ≠ 0 ∧ ω'.bilinFormAt x = r x • ω.bilinFormAt x := by
+  have hB (x : M) : ω.bilinFormAt x ≠ 0 := by
+    rw [ne_eq, bilinFormAt_eq_zero_iff]
+    exact (isNondegenerate_iff_forall_ne_zero_of_finrank_eq_two hF).1 hω x
+  have hloc := exists_continuousOn_bilinFormAt_eq_smul hF hω hω'
+  have hex (x : M) : ∃ c : ℝ, c ≠ 0 ∧ ω'.bilinFormAt x = c • ω.bilinFormAt x := by
+    obtain ⟨U, -, hxU, r, -, hrU⟩ := hloc x
+    exact ⟨r x, hrU x hxU⟩
+  choose r hr using hex
+  refine ⟨r, continuous_iff_continuousAt.2 fun x₀ ↦ ?_, hr⟩
+  obtain ⟨U, hU, hx₀U, r₀, hr₀, hr₀U⟩ := hloc x₀
+  refine (hr₀.continuousAt (hU.mem_nhds hx₀U)).congr ?_
+  filter_upwards [hU.mem_nhds hx₀U] with y hy
+  -- Near `x₀`, `r` agrees with the local factor `r₀`: the factor at a point is unique, since `ω`
+  -- vanishes nowhere.
+  exact smul_left_injective ℝ (M := LinearMap.BilinForm ℝ (V y)) (hB y)
+    ((hr₀U y hy).2.symm.trans (hr y).2)
+
 /-- **Two nondegenerate forms on a bundle of rank two over a preconnected base** are positive
 multiples of each other at every point, or negative multiples at every point: either at every
 `x` the bilinear form of `ω'` is `c • ω` for some `c > 0`, or at every `x` it is `c • ω` for
@@ -742,50 +767,16 @@ theorem IsNondegenerate.forall_bilinFormAt_eq_pos_smul_or_neg_smul [Preconnected
     (hω' : ω'.IsNondegenerate) :
     (∀ x, ∃ c : ℝ, 0 < c ∧ ω'.bilinFormAt x = c • ω.bilinFormAt x) ∨
       ∀ x, ∃ c : ℝ, c < 0 ∧ ω'.bilinFormAt x = c • ω.bilinFormAt x := by
-  have hB (x : M) : ω.bilinFormAt x ≠ 0 := by
-    rw [ne_eq, bilinFormAt_eq_zero_iff]
-    exact (isNondegenerate_iff_forall_ne_zero_of_finrank_eq_two hF).1 hω x
-  -- The factor at a point is unique, since `ω` vanishes nowhere.
-  have huniq {x : M} {c d : ℝ} (hc : ω'.bilinFormAt x = c • ω.bilinFormAt x)
-      (hd : ω'.bilinFormAt x = d • ω.bilinFormAt x) : c = d := by
-    obtain ⟨v, w, hvw⟩ : ∃ v w, ω.bilinFormAt x v w ≠ 0 := by
-      by_contra! h0
-      exact hB x (LinearMap.ext₂ h0)
-    have h := LinearMap.congr_fun₂ (hc.symm.trans hd) v w
-    rw [LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply,
-      smul_eq_mul, smul_eq_mul] at h
-    exact mul_right_cancel₀ hvw h
-  -- The points where the factor lies in an open set of `ℝ` form an open set.
-  have hopen {S : Set ℝ} (hS : IsOpen S) :
-      IsOpen {x | ∃ c ∈ S, ω'.bilinFormAt x = c • ω.bilinFormAt x} := by
-    refine isOpen_iff_forall_mem_open.2 fun x₀ ⟨c, hc, hx₀⟩ ↦ ?_
-    obtain ⟨U, hU, hx₀U, r, hr, hrU⟩ :=
-      exists_continuousOn_bilinFormAt_eq_smul hF hω hω' x₀
-    refine ⟨U ∩ r ⁻¹' S, fun y hy ↦ ⟨r y, hy.2, (hrU y hy.1).2⟩,
-      hr.isOpen_inter_preimage hU hS, hx₀U, ?_⟩
-    rw [Set.mem_preimage, huniq (hrU x₀ hx₀U).2 hx₀]
-    exact hc
-  let P := {x | ∃ c ∈ Set.Ioi (0 : ℝ), ω'.bilinFormAt x = c • ω.bilinFormAt x}
-  let N := {x | ∃ c ∈ Set.Iio (0 : ℝ), ω'.bilinFormAt x = c • ω.bilinFormAt x}
-  have hPN : Pᶜ = N := by
-    ext x
-    obtain ⟨U, -, hxU, r, -, hrU⟩ := exists_continuousOn_bilinFormAt_eq_smul hF hω hω' x
-    refine ⟨fun hx ↦ ?_, fun ⟨d, hd, h'⟩ ⟨c, hc, h⟩ ↦
-      (Set.mem_Iio.1 hd).not_gt (huniq h h' ▸ Set.mem_Ioi.1 hc)⟩
-    rcases (hrU x hxU).1.lt_or_gt with h | h
-    · exact ⟨r x, Set.mem_Iio.2 h, (hrU x hxU).2⟩
-    · exact absurd ⟨r x, Set.mem_Ioi.2 h, (hrU x hxU).2⟩ hx
-  have hP : IsClopen P := ⟨isOpen_compl_iff.1 (hPN ▸ hopen isOpen_Iio), hopen isOpen_Ioi⟩
-  rcases isClopen_iff.1 hP with h | h
-  · refine Or.inr fun x ↦ ?_
-    have hx : x ∈ Pᶜ := by
-      rw [h, Set.compl_empty]
-      exact Set.mem_univ x
-    obtain ⟨c, hc, hx⟩ : x ∈ N := hPN ▸ hx
-    exact ⟨c, Set.mem_Iio.1 hc, hx⟩
-  · refine Or.inl fun x ↦ ?_
-    obtain ⟨c, hc, hx⟩ : x ∈ P := h ▸ Set.mem_univ x
-    exact ⟨c, Set.mem_Ioi.1 hc, hx⟩
+  obtain ⟨r, hr, hr0⟩ := hω.exists_continuous_bilinFormAt_eq_smul hF hω'
+  have hsign (x y : M) : SignType.sign (r x) = SignType.sign (r y) :=
+    isPreconnected_univ.sign_eq_of_continuousOn hr.continuousOn (fun z _ ↦ (hr0 z).1)
+      (Set.mem_univ x) (Set.mem_univ y)
+  by_cases hpos : ∀ x, 0 < r x
+  · exact Or.inl fun x ↦ ⟨r x, hpos x, (hr0 x).2⟩
+  · obtain ⟨x₀, hx₀⟩ := not_forall.1 hpos
+    have hneg : SignType.sign (r x₀) = -1 :=
+      sign_eq_neg_one_iff.2 ((not_lt.1 hx₀).lt_of_ne (hr0 x₀).1)
+    exact Or.inr fun x ↦ ⟨r x, sign_eq_neg_one_iff.1 (hsign x x₀ ▸ hneg), (hr0 x).2⟩
 
 end ContMDiffTwoForm
 
