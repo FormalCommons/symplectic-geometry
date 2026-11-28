@@ -20,7 +20,7 @@ chart `e` of the maximal atlas, with `e p = 0`. Suppose that, read in `e` on a b
 its target, the field `X̃` satisfies the gradient-like inequality with the norm of the model space
 for both `f̃ = f ∘ e.symm` and `f̃' = f' ∘ e.symm`, and that
 `|f̃' - f̃| ≤ A ‖z‖ ‖Df̃(z)‖`. These are the conclusions of
-`TauCeti.IsGradientLikeAt.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm`.
+`IsGradientLikeAt.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm`.
 
 Then for every `r > 0` this file builds a smooth family `F t`, `t ∈ [0, 1]`, of functions on `M`
 with `F 0 = f`, each `F t` equal to `f` outside `e.symm '' closedBall 0 r` and to
@@ -34,14 +34,14 @@ with `H = f̃' - f̃` and `β` the logarithmic cut-off of
 `OpenPartialHomeomorph.exists_contMDiff_tsupport_subset_apply_symm_eq_smul` gives `w` as a
 smooth function supported in `e.symm '' tsupport β`. Since `F t` agrees with `f` off this
 compact set, which lies inside `e.symm '' B(0, r₀)`, and satisfies the chart inequality on that
-ball, `TauCeti.IsGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm` shows that `X` is
+ball, `IsGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm` shows that `X` is
 gradient-like for it.
 
 This is the cut-off step of the proof of Proposition 9.23 of [CieliebakEliashberg2012].
 
 ## Main results
 
-* `TauCeti.IsGradientLike.exists_family_eventuallyEq_one_sub_smul_add_smul`: the family `F`.
+* `IsGradientLike.exists_family_eventuallyEq_one_sub_smul_add_smul`: the family `F`.
 
 ## References
 
@@ -53,9 +53,9 @@ public section
 
 open Set Metric Filter Function
 open scoped ContDiff Manifold Topology
-open TauCeti.Manifold
+open TauCeti TauCeti.Manifold
 
-namespace TauCeti
+namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
@@ -175,6 +175,6 @@ theorem IsGradientLike.exists_family_eventuallyEq_one_sub_smul_add_smul [T2Space
       (fun _ _ ↦ rfl) fun z hz ↦ (hchart t z hz).2
     simp [hW0 x hx]
 
-end TauCeti
+end SymplecticGeometry
 
 end

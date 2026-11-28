@@ -49,7 +49,7 @@ logarithmic cut-off `β` of
   (`TauCeti.IsCompleteVectorField.of_eqOn_compl`);
 * on the chart ball, `Y t` read in the chart satisfies the gradient-like inequality with a
   constant independent of `t`, by the choice of `β`; with `Y t = X` off the compact set, this
-  makes `Y t` gradient-like (`TauCeti.IsGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm`);
+  makes `Y t` gradient-like (`IsGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm`);
 * near `p`, where `β = 1`, `Y 1` and `X + X_H = X'` have the same reading in the chart, so they
   agree (`OpenPartialHomeomorph.eventuallyEq_of_eventually_mfderiv_apply_eq`).
 

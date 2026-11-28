@@ -95,6 +95,13 @@ theorem bridgeHeight_def (L δ ℓ₀ : ℝ) :
     bridgeHeight L δ ℓ₀ = 3 * (2 * ℓ₀) + 8 * (3 + L) * δ - struweShape δ 4 0 δ :=
   (rfl)
 
+/-- Adding `S δ`, with `S = struweShape δ 4 0`, to the height `bridgeHeight L δ ℓ₀` gives
+`6 ℓ₀ + 8 (3 + L) δ`. -/
+theorem struweShape_add_bridgeHeight (L δ ℓ₀ : ℝ) :
+    struweShape δ 4 0 δ + bridgeHeight L δ ℓ₀ = 6 * ℓ₀ + 8 * (3 + L) * δ := by
+  rw [bridgeHeight_def]
+  ring
+
 /-- For `δ > 0`, the height `t₁ = bridgeHeight L δ ℓ₀` of the bridge family is at least
 `6 ℓ₀ + 24 δ + 8 L δ`, since `S δ ≤ 0` for `S = struweShape δ 4 0`. -/
 theorem add_le_bridgeHeight (L : ℝ) (hδ : 0 < δ) (ℓ₀ : ℝ) :
@@ -268,8 +275,7 @@ theorem bridgeFamily_eqOn_of_ge {L ℓ₀ M ℓ : ℝ} (hL : 0 ≤ L) (hδ : 0 <
       smoothTransition.zero, mul_zero, sub_zero, div_self (by linarith),
       smoothTransition.one, mul_one, sub_sub_cancel]
     refine bridgeLeaf_sqrt_eq hδ (bridgeWidth_pos hδ hM) hFc hFs ?_ hr
-    rw [bridgeHeight_def]
-    nlinarith [bridgeWidth_le δ M, mul_nonneg hL hδ.le]
+    linarith [struweShape_add_bridgeHeight L δ ℓ₀, bridgeWidth_le δ M, mul_nonneg hL hδ.le]
 
 /-- **The bridge family ends at `F ℓ₁`.** For `δ > 0`, `24 δ ≤ ℓ₀` and `M ≥ 0`, the leaf
 `ℓ₁ = 2 ℓ₀` of the bridge family is `F ℓ₁` on `(δ, ∞)`, once `F ℓ₁ ≥ ℓ₁` on `(δ, ∞)` and
@@ -323,8 +329,7 @@ theorem isConvexShapeAt_bridgeFamily {L ℓ₀ M ℓ r : ℝ}
       (hev (bridgeFamily_eqOn_sqrt (by linarith) hδ M F ⟨h15.le, h0⟩))
     refine isConvexShapeAt_bridgeLeaf_sqrt hδ (by linarith)
       (sub_sub_bridgeWidth_mul_mem_Ioc hδ (by linarith) _) ?_ hr
-    rw [bridgeHeight_def]
-    nlinarith
+    linarith [struweShape_add_bridgeHeight L δ ℓ₀, mul_nonneg (zero_le_one.trans hL₁) hδ.le]
   · -- The last stage, for the shape `F ℓ`.
     have hmem : ℓ ∈ Icc ℓ₀ (2 * ℓ₀) := ⟨h0.le, hℓ₁⟩
     have hmem₀ : ℓ₀ ∈ Icc ℓ₀ (2 * ℓ₀) := ⟨le_rfl, by linarith⟩
@@ -417,7 +422,7 @@ theorem exists_eqOn_bridgeFamily_struweShape {L ℓ₀ M ℓ : ℝ} (hL : 0 ≤ 
     have hQ := sqrt_sixtyFour_mul_sq_add_le hℓ₁ hδ.le
     exact ⟨_, exists_eqOn_bridgeLeaf_struweShape hδ hη.1
       (by fun_prop : Continuous fun r : ℝ ↦ √(64 * r ^ 2 + ℓ ^ 2)).continuousWithinAt
-      (by rw [bridgeHeight_def]; nlinarith [hη.2, mul_nonneg hL hδ.le])⟩
+      (by linarith [struweShape_add_bridgeHeight L δ ℓ₀, hη.2, mul_nonneg hL hδ.le])⟩
   · -- Up to `7 δ / 2` both pieces of the last stage are Struwe's shape plus constants.
     rw [bridgeFamily_of_lt (by linarith) h0]
     obtain ⟨c, hc⟩ := hFS ℓ ⟨h0.le, hℓ₂⟩
