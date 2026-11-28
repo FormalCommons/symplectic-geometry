@@ -132,15 +132,10 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber [T2Space B]
   -- The points of `B` over which the construction takes place.
   set S := φ.source ∩ φ ⁻¹' U'
   have hS : IsOpen S := isOpen_extChartAt_preimage' b₀ hU'
-  have hb₀S : b₀ ∈ S := by
-    refine ⟨mem_extChartAt_source b₀, hb₀U,
-      e.mem_patchSet_iff.2 ⟨mem_extChartAt_target b₀, ?_⟩⟩
-    rw [φ.left_inv (mem_extChartAt_source b₀)]
-    exact hb₀.1
-  have hSb {c : B} (hc : c ∈ S) : c ∈ e.baseSet ∩ (chartAt HB b₀).source := by
-    refine ⟨?_, by rw [← extChartAt_source (I := IB)]; exact hc.1⟩
-    have := (e.mem_patchSet_iff.1 hc.2.2).2
-    rwa [φ.left_inv hc.1] at this
+  have hb₀S : b₀ ∈ S := ⟨mem_extChartAt_source b₀, hb₀U, e.extChartAt_mem_patchSet hb₀⟩
+  have hSb {c : B} (hc : c ∈ S) : c ∈ e.baseSet ∩ (chartAt HB b₀).source :=
+    ⟨(e.extChartAt_mem_patchSet_iff hc.1).1 hc.2.2, by
+      rw [← extChartAt_source (I := IB)]; exact hc.1⟩
   -- The patch chart is smooth over `S`, and `Φ^* η` is smooth there.
   have hΦc {p : M} (hp : proj p ∈ S) : ContMDiffAt IM (𝓘(ℝ, EB).prod IF) ∞ Φc p :=
     hA.contMDiffAt_patchChart le_rfl (hSb hp).1 (hSb hp).2
@@ -163,27 +158,22 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber [T2Space B]
   have hg : ContMDiff IM 𝓘(ℝ) ∞ fun p ↦ ρ (proj p) := ρ.contMDiff.comp hproj
   have hgW : tsupport (fun p ↦ ρ (proj p)) ⊆ W :=
     (tsupport_comp_subset_preimage ρ hproj.continuous).trans (preimage_mono hρS)
-  have h₁ := isSmoothForm_fun_smul_of_mpullback_subtypeVal hg hgW hμ
-  have h₂ := τ.isSmoothForm.fun_smul ((contMDiff_const (c := (1 : ℝ))).sub hg)
-  let τ₁ : SmoothTwoForm IM M :=
-    ⟨fun p ↦ ρ (proj p) • μ p + (1 - ρ (proj p)) • τ.val p,
-      (h₁.add h₂).mem_smoothBundleForms⟩
-  have hτ₁ (p : M) : τ₁.val p = ρ (proj p) • μ p + (1 - ρ (proj p)) • τ.val p := rfl
+  let τ₁ : SmoothTwoForm IM M := SmoothForm.blend _ hg hgW μ hμ τ
   have hρ1 {c : B} (hc : c ∈ V) : ρ c = 1 := hVρ c hc
   have hVS {c : B} (hc : c ∈ V) : c ∈ S :=
     hρS (subset_tsupport _ (by rw [Function.mem_support, hρ1 hc]; exact one_ne_zero))
   refine ⟨V, hV, hb₀V, τ₁, fun p hp ↦ ?_, fun p u v hv ↦ ?_⟩
   · -- Over `V`, `τ₁` is `Φ^* η`, whose exterior derivative is `Φ^* dη = 0`.
     have hev : ∀ᶠ q in 𝓝 p, τ₁.val q = μ q :=
-      Filter.eventually_of_mem ((hV.preimage hproj.continuous).mem_nhds hp) fun q hq ↦ by
-        rw [hτ₁, hρ1 hq, one_smul, sub_self, zero_smul, add_zero]
+      Filter.eventually_of_mem ((hV.preimage hproj.continuous).mem_nhds hp) fun q hq ↦
+        SmoothForm.blend_apply_of_eq_one hg hgW hμ τ (hρ1 hq)
     rw [mextDeriv_congr_of_eventuallyEq hev,
       ← mpullback_mextDeriv_at ((hΦc (hVS hp)).of_le (by simp))
         ((hηAt (hVS hp)).of_le (by simp)),
       mpullback_apply_eq_zero (hηd _ (hΦU (hVS hp)))]
   · -- On a pair with a vertical second vector, both terms take the value of `τ`.
     by_cases hρ : ρ (proj p) = 0
-    · rw [hτ₁, hρ, zero_smul, zero_add, sub_zero, one_smul]
+    · rw [SmoothForm.blend_apply_of_eq_zero hg hgW hμ τ hρ]
     have hpS : proj p ∈ S := hρS (subset_tsupport _ hρ)
     have hpe : p ∈ e.source := e.mem_source.2 (hSb hpS).1
     -- `dΦ v` has no component along `EB`.
@@ -198,8 +188,9 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber [T2Space B]
       exact hηv _ _ _
     have hτ'p := (hτ'τ (proj p) (hSb hpS) hpS.2.1 (e p).2).self_of_nhds
     rw [e.symm_apply_mk_proj hpe] at hτ'p
-    rw [hτ₁, ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.smul_apply,
-      ContinuousAlternatingMap.smul_apply, hμτ', hτ'p, ← add_smul, add_sub_cancel, one_smul]
+    rw [SmoothForm.blend_apply, ContinuousAlternatingMap.add_apply,
+      ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.smul_apply, hμτ', hτ'p,
+      ← add_smul, add_sub_cancel, one_smul]
 
 end IsEhresmannConnection
 

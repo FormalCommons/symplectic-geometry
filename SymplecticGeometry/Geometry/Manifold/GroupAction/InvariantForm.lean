@@ -42,8 +42,7 @@ equivariant, so Tau Ceti's result applies on the copy. Pulling back along the di
 Lie derivative on `M` vanishes by naturality along related fields
 (`TauCeti.mpullback_mlieDerivForm_of_related`), since the differential of the equivariant map
 carries one fundamental vector field to the other
-(`TauCeti.BoundarylessModel.mfderiv_interiorDiffeomorph_fundamentalVectorField`). The transport
-follows `SymplecticGeometry.exists_invariant_smoothForm_apply_fundamentalVectorField_nonneg`.
+(`TauCeti.BoundarylessModel.mfderiv_interiorDiffeomorph_fundamentalVectorField`).
 
 ## Main results
 
