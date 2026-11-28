@@ -225,8 +225,7 @@ theorem IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add
   have hb : Complex.reCLM ∘L η - Complex.imCLM ∘L η ∘L J.toEndomorphism x =
       dρ - ‖s x‖ • (β ∘L J.toEndomorphism x) := by
     ext v; simp [η]
-  have hu : ‖‖s x‖⁻¹ • s x‖ = 1 := by
-    rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hx)]
+  have hu : ‖‖s x‖⁻¹ • s x‖ = 1 := norm_smul_inv_norm hx
   have h := hs x
   rw [hD, J.norm_zeroOnePart_smulRight hJ, J.norm_oneZeroPart_smulRight hJ, ha, hb, hu] at h
   linarith
