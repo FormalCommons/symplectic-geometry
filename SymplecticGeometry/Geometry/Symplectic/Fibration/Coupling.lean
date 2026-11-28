@@ -132,7 +132,7 @@ vanishes at every point of `V`, agree at every point over `V`
 (`TauCeti.IsEhresmannConnection.val_eq_of_fiberMean_eq_zero`). Over a point `b` of `V`, their
 difference takes the same value `c` on the horizontal lifts of `w₁` and `w₂` at every point of the
 fibre (`TauCeti.MapFiber.Atlas.apply_sub_eq_of_horizontalDistribution_eq`), so its `fiberMean`
-is `c` times the symplectic volume of `F`, which is positive
+is `c` times the symplectic volume of `F` (`fiberMean_eq_mul_of_forall_eq`), which is positive
 (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`); hence `c = 0`. This
 needs no orientation hypothesis on `A`.
 
@@ -175,6 +175,8 @@ normalization step of the proof of McDuff–Salamon [McDuffSalamon2017], Theorem
 
 ## Main results
 
+* `TauCeti.IsEhresmannConnection.fiberMean_eq_mul_of_forall_eq`: for an integrand constant along
+  the fibre, the constant times the symplectic volume of `F`.
 * `TauCeti.IsEhresmannConnection.fiberMean_coordChange`: for an atlas whose coordinate changes
   preserve `σ`, the integral through any chart at `b`.
 * `TauCeti.IsEhresmannConnection.continuous_apply_horizontalLift`: the coefficient of the integrand
@@ -265,6 +267,22 @@ theorem fiberMean_def (hD : IsEhresmannConnection IM IB n proj D) (A : MapFiber.
           ![(hD.horizontalLift _ w₁).val, (hD.horizontalLift _ w₂).val] •
         (σ.volumeForm k).val y :=
   (rfl)
+
+/-- **The fibre integral of a function constant along the fibre.** If `τ(w₁♯, w₂♯)` takes the
+value `c` at every point `e⁻¹ (b, y)` of the fibre over `b`, for the chart `e = A.trivAt b`, then
+`fiberMean τ b w₁ w₂` is `c` times the integral over `F` of `σᵏ / k!`, the symplectic volume of
+`F`. -/
+theorem fiberMean_eq_mul_of_forall_eq (hD : IsEhresmannConnection IM IB n proj D)
+    (A : MapFiber.Atlas F proj) (hσ : σ.IsNondegenerate) (hk : finrank ℝ EF = 2 * k)
+    (τ : SmoothTwoForm IM M) {b : B} (w₁ w₂ : TangentSpace IB b) {c : ℝ}
+    (hc : ∀ y : F, τ.val ((A.trivAt b).toOpenPartialHomeomorph.symm (b, y))
+      ![(hD.horizontalLift _ w₁).val, (hD.horizontalLift _ w₂).val] = c) :
+    hD.fiberMean A hσ hk τ b w₁ w₂ =
+      c * integralTopForm (hσ.volumeOrientation hk) (σ.volumeForm k).val := by
+  rw [fiberMean_def, ← integralTopForm_smul]
+  congr 1
+  funext y
+  rw [hc, Pi.smul_apply]
 
 variable [IsManifold IB 1 B] (hD : IsEhresmannConnection IM IB n proj D)
 
@@ -366,12 +384,8 @@ theorem fiberMean_add_mpullback [CompactSpace F] [IsManifold IB ∞ B]
     rw [SmoothForm.coe_mpullback, mpullback_apply_pair, hD.mfderiv_horizontalLift _ w₁,
       hD.mfderiv_horizontalLift _ w₂]
     exact hb ((A.trivAt b).proj_symm_apply' (A.mem_baseSet_trivAt b))
-  rw [fiberMean_add hD (hproj.of_le (by simp)), mul_comm, ← integralTopForm_smul]
-  congr 1
-  rw [fiberMean_def]
-  congr 1
-  funext y
-  rw [hβ, Pi.smul_apply]
+  rw [fiberMean_add hD (hproj.of_le (by simp)), mul_comm,
+    fiberMean_eq_mul_of_forall_eq hD A hσ hk _ w₁ w₂ hβ]
 
 variable [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [BoundarylessManifold IB B] [CompactSpace F]
   [T2Space F]
@@ -708,15 +722,8 @@ theorem val_eq_of_fiberMean_eq_zero [FiniteDimensional ℝ EM] [IM.Boundaryless]
           eq_of_heq (heq_tangentSpaceCast (I := IB) hpr.symm _).symm
     have h := fiberMean_add hD (hA.contMDiff_proj.of_le (by simp)) A hσ hk τ₁ (τ₂ - τ₁) (proj p)
       w₁ w₂
-    rw [add_sub_cancel, hτ₂V _ hp, hτ₁V _ hp, zero_add, fiberMean_def] at h
-    have hfun : (fun y ↦ (τ₂ - τ₁).val (pt y)
-          ![(hD.horizontalLift (pt y) w₁).val, (hD.horizontalLift (pt y) w₂).val] •
-        (σ.volumeForm k).val y) =
-        (τ₂ - τ₁).val p ![(hD.horizontalLift p w₁).val, (hD.horizontalLift p w₂).val] •
-          (σ.volumeForm k).val := by
-      funext y
-      rw [hy, Pi.smul_apply]
-    rw [hfun, integralTopForm_smul] at h
+    rw [add_sub_cancel, hτ₂V _ hp, hτ₁V _ hp, zero_add,
+      fiberMean_eq_mul_of_forall_eq hD A hσ hk _ w₁ w₂ hy] at h
     exact (mul_eq_zero.1 h.symm).resolve_right
       (hσ.integralTopForm_volumeForm_pos (M := F) hk).ne'
   -- Every pair of vectors at `p` has the same value as the pair of horizontal lifts of its images.

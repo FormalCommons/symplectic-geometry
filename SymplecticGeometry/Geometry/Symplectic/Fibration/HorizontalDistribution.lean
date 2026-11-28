@@ -364,6 +364,15 @@ theorem isVerticallyClosed_add_mpullback_iff [IsManifold IB ∞ B]
       IsVerticallyClosed IB proj τ :=
   (isVerticallyClosed_mpullback hproj β).add_right_iff
 
+/-- Two two-forms that agree on every pair whose second vector is vertical differ by a form that
+is semibasic for `proj`. -/
+theorem isSemibasic_sub_of_apply_eq
+    (h : ∀ (x : M) (u v : TangentSpace IM x), mfderiv IM IB proj x v = 0 →
+      τ₁.val x ![u, v] = τ₂.val x ![u, v]) :
+    RoughForm.IsSemibasic IB proj (τ₁ - τ₂).val :=
+  RoughForm.isSemibasic_iff_of_degree_two.2 fun x u v hv ↦ by
+    rw [Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply, h x u v hv, sub_self]
+
 section FiberInclusion
 
 variable {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] {HF : Type*}
@@ -422,6 +431,18 @@ theorem convex_setOfPred_restrictsTo_isVerticallyClosed (A : MapFiber.Atlas F pr
     ⟨MapFiber.Atlas.convex_setOfPred_restrictsTo A σ h₁.1 h₂.1 ha hb hab,
       (h₁.2.smul _).add (h₂.2.smul _)⟩
 
+/-- A two-form that agrees with `τ₂` on every pair whose second vector is vertical restricts to
+`σ` along `A` when `τ₂` does. -/
+theorem restrictsTo_of_apply_eq {A : MapFiber.Atlas F proj} {σ : SmoothTwoForm IF F}
+    (hτ₂ : A.RestrictsTo σ τ₂)
+    (h : ∀ (x : M) (u v : TangentSpace IM x), mfderiv IM IB proj x v = 0 →
+      τ₁.val x ![u, v] = τ₂.val x ![u, v]) :
+    A.RestrictsTo σ τ₁ := by
+  rw [← add_sub_cancel τ₂ τ₁]
+  exact (MapFiber.Atlas.restrictsTo_add_iff hτ₂ _).2 fun b _ hb' ↦
+    (A.trivAt b).mpullback_fiberInclusionMap_eq_zero_of_isSemibasic hb'
+      (isSemibasic_sub_of_apply_eq h)
+
 end RestrictsTo
 
 /-! ### The horizontal spaces of a two-form -/
@@ -464,6 +485,15 @@ theorem horizontalDistribution_add_of_isSemibasic {β : SmoothTwoForm IM M}
   simp only [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply, Submodule.coe_add,
     Pi.add_apply, ContinuousAlternatingMap.add_apply]
   exact add_eq_left.2 (hβ.apply_eq_zero x _ 0 hη)
+
+/-- Two two-forms that agree on every pair whose second vector is vertical have the same
+horizontal spaces. -/
+theorem horizontalDistribution_eq_of_apply_eq
+    (h : ∀ (x : M) (u v : TangentSpace IM x), mfderiv IM IB proj x v = 0 →
+      τ₁.val x ![u, v] = τ₂.val x ![u, v]) :
+    horizontalDistribution IB proj τ₁ = horizontalDistribution IB proj τ₂ := by
+  rw [← add_sub_cancel τ₂ τ₁]
+  exact horizontalDistribution_add_of_isSemibasic (isSemibasic_sub_of_apply_eq h) τ₂
 
 /-- `τ` pairs a vertical vector with a horizontal one to zero. -/
 theorem val_eq_zero_of_mem_ker_of_mem_horizontalDistribution {x : M} {e h : TangentSpace IM x}

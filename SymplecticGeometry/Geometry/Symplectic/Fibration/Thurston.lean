@@ -111,7 +111,8 @@ theorem exists_forall_ge_isSymplectic_add_smul_mpullback [CompactSpace M]
         A.RestrictsTo σ (τ + K • SmoothForm.mpullback proj hA.contMDiff_proj β) := by
   obtain ⟨K₀, hK₀⟩ :=
     (hτ.isVerticallyNondegenerate hA hσ).exists_forall_ge_forall_nondegenerate_add_smul_comp
-      (hA.contMDiff_proj.of_le (by simp)) (hA.surjective_mfderiv (by simp)) hβ.isNondegenerate
+      (hA.contMDiff_proj.of_le (by simp))
+      (fun x ↦ TauCeti.isRegularPoint_iff.1 (hA.isRegularPoint_proj (by simp) x)) hβ.isNondegenerate
   refine ⟨K₀, fun K hK ↦ ⟨⟨hτc.add ((hβ.isClosed.mpullback _ _).smul K),
     SmoothTwoForm.isNondegenerate_def.2 fun x ↦ ?_⟩, hτ.add_mpullback two_ne_zero _ β K⟩⟩
   simpa using hK₀ K hK x
@@ -200,7 +201,8 @@ theorem exists_forall_ge_isOrientedCompatible_add_smul_mpullback [FiniteDimensio
       (τ + K • SmoothForm.mpullback proj hA.contMDiff_proj β) := by
   obtain ⟨K₀, hK₀⟩ := (isVerticallyNondegenerate_of_isNondegenerate_mpullback hA fun b ↦
     hτ b b (A.mem_baseSet_trivAt b)).exists_forall_ge_forall_nondegenerate_add_smul_comp
-      (hA.contMDiff_proj.of_le (by simp)) (hA.surjective_mfderiv (by simp)) hβ.isNondegenerate
+      (hA.contMDiff_proj.of_le (by simp))
+      (fun x ↦ TauCeti.isRegularPoint_iff.1 (hA.isRegularPoint_proj (by simp) x)) hβ.isNondegenerate
   have hfib (K : ℝ) (b b' : B) (hb' : b' ∈ (A.trivAt b).baseSet) :
       SmoothForm.mpullback ((A.trivAt b).fiberInclusionMap hb')
           ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb')
