@@ -88,7 +88,7 @@ composing the old chart with a local diffeomorphism of the model given by the in
 theorem. In the chart, `h ∘ f - h (f x)` is the normal form of `f` times a smooth positive
 function `a` (Hadamard's lemma, `ContDiff.exists_contDiff_sub_eq_sub_smul`), and the local
 diffeomorphism rescales the coordinates of weight `±1` by `√a` and the cubic one by `∛a`
-(`exists_openPartialHomeomorph_pi_mul_rpow`).
+(`SymplecticGeometry.exists_openPartialHomeomorph_pi_mul_rpow`).
 
 `IsGeneralizedMorse.exists_isRegularValue_mem_Ioo` follows Tau Ceti's
 `TauCeti.IsMorse.exists_isRegularValue_mem_Ioo`, with the finiteness of critical points of a
