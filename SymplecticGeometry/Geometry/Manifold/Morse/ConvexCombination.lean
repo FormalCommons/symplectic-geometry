@@ -45,10 +45,10 @@ at `p`. By `TauCeti.exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv`,
 `c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for some `c > 0`, and the same for `B'`. Such an
 inequality makes the form and the operator have the same kernel
 (`ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le`), so `ker A = ker B = 0`. Applied
-to the functionals `B v`, `B' v` at `A v`, with no error term,
-`ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply` shows that the second derivative
+to the functionals `B v`, `B' v` at `A v`,
+`ContinuousLinearMap.mul_le_one_sub_smul_add_smul_apply` shows that the second derivative
 `(1 - s) • B + s • B'` of the combination satisfies the inequality with the constant
-`min c c' / 2`. So its kernel is `ker A = 0`: it is injective, hence invertible in finite
+`min c c'`. So its kernel is `ker A = 0`: it is injective, hence invertible in finite
 dimension (`ContinuousLinearMap.isInvertible_of_injective`).
 
 In the birth–death case, read `f` and `g` in the chart at `p` as `F` and `G`, with Hessians `B` and
@@ -134,21 +134,19 @@ theorem IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul {p : M}
       fderiv_const_smul h₂, hf'.fderiv_eq_zero,
       fderiv_comp_extChartAt_symm_eq_zero_of_mem_criticalPoints hgp, smul_zero, smul_zero,
       add_zero]
-  -- The combination satisfies the inequality with the constant `min c c' / 2`, by
-  -- `ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply`, so it has the kernel of `A`,
+  -- The combination satisfies the inequality with the constant `min c c'`, by
+  -- `ContinuousLinearMap.mul_le_one_sub_smul_add_smul_apply`, so it has the kernel of `A`,
   -- which is trivial.
   have hm : 0 < min c c' := lt_min hc hc'
-  have hcBs (v : E) : min c c' / 2 * (‖A v‖ ^ 2 + ‖((1 - s) • B + s • B') v‖ ^ 2) ≤
+  have hcBs (v : E) : min c c' * (‖A v‖ ^ 2 + ‖((1 - s) • B + s • B') v‖ ^ 2) ≤
       ((1 - s) • B + s • B') v (A v) := by
-    simpa only [add_zero, smul_apply, add_apply] using
-      ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply (e := 0) (η := 0) hm
-        ⟨hs₀, hs₁⟩
+    simpa only [smul_apply, add_apply] using
+      ContinuousLinearMap.mul_le_one_sub_smul_add_smul_apply hm.le ⟨hs₀, hs₁⟩
         ((mul_le_mul_of_nonneg_right (min_le_left c c') (by positivity)).trans (hcB v))
         ((mul_le_mul_of_nonneg_right (min_le_right c c') (by positivity)).trans (hcB' v))
-        (by simpa using sq_nonneg _) (by simp)
   rw [hBs]
   refine ContinuousLinearMap.isInvertible_of_injective (LinearMap.ker_eq_bot.1 ?_)
-  rw [ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le (half_pos hm) hcBs]
+  rw [ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le hm hcBs]
   exact hA
 
 

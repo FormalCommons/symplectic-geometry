@@ -747,9 +747,8 @@ containing `ι '' closedBall 0 1`:
       `2 / 3 ≤ deriv (χ ℓ) r` for `δ < r` and every
       `ℓ ∈ Icc (-8 * δ) 1` with `χ ℓ δ ≤ N * (r₀ + δ)`: the leaves whose
       corner is below that height have slope at most `3 / 2` over `R` at
-      every height. With `N = 16` this covers every leaf whose corner is
-      below `R_q = 8 * (r₀ + 2 * δ)` of issue 14d7;
-      #9193 may take a larger `N` if it raises `R_q u`.
+      every height. Issue 14d7 takes `N = 100`, for its leaves whose
+      bend lies below about `6 * R_q`, with `R_q = 8 * (r₀ + 2 * δ)`.
 
     The second part asks for no bound on the leaves near `F` away from
     the cylinder, where nothing bounds their slope from below (the joins
@@ -1461,6 +1460,41 @@ containing `ι '' closedBall 0 1`:
     smooths over `r` only above some `r_a > δ`, and writes the leaves
     near the cylinder as smoothed minima of curves over `R` that are
     already smooth.
+  - `exists_shapeFoliation_bounded_below` (`Surround/ShapeFoliation/Smoothing.lean`):
+    `exists_shapeFoliation` with two more conclusions, which bound the
+    output from below by the earlier members of the input, in value and
+    in slope, up to a given `ε`. Issue 14d7 needs them because the leaves
+    near the cylinder cross the output just above its lower edge, where
+    `exists_shapeFoliation` says nothing of its slope. Statement:
+
+    ```
+    theorem exists_shapeFoliation_bounded_below {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ ε : ℝ}
+        {U : Set (ℝ × ℝ)} -- the hypotheses `hr₁`–`hmono` of `exists_shapeFoliation`
+        (hε : 0 < ε) :
+        ∃ ψ : ℝ → ℝ → ℝ, -- the four conclusions of `exists_shapeFoliation`, and
+          (∀ ℓ ∈ Icc ℓ₀ ℓ₁, ∀ ℓ' ∈ Icc ℓ₀ (ℓ - ε), ∀ r ∈ Icc r₁ r₂, χ ℓ' r - ε ≤ ψ ℓ r) ∧
+          (∀ ℓ ∈ Icc ℓ₀ ℓ₁, ∀ r ∈ Icc r₁ r₂, ∀ μ : ℝ,
+            (∀ ℓ' ∈ Icc ℓ₀ (min ℓ₁ (ℓ + ε)), μ ≤ deriv (χ ℓ') r) → μ - ε ≤ deriv (ψ ℓ) r)
+    ```
+
+    The proof is that of `exists_shapeFoliation`, with the two bounds
+    carried through the steps above, and `exists_shapeFoliation` becomes
+    its corollary. A smoothed maximum lies above both arguments, and its
+    slope is at least the smaller of theirs (`min_deriv_le_deriv_smoothedMax`).
+    So in step 4 the chain `M i` and the paths from `M i` to `M (i + 1)`
+    lie above every `A j` with `j ≤ i`, and have slope at least the least
+    slope of the `A j` with `j ≤ i + 1`; the `A j` are within any
+    given tolerance of `χ (t j)` in value and slope (step 2). In step 5
+    the shift `κ * θ ℓ ≥ 0` changes no slope, the piece near `ℓ₀` is made
+    of members `χ (λ₀ ℓ)`, the piece near `ℓ₁` is a smoothed maximum
+    again, and the blend with `χ` near `r₂` changes the slope by at most
+    `|ρ'| * τ`, which is small as `τ` is chosen after the cutoff `ρ`. Take
+    the mesh `h`, `a - ℓ₀` and `ℓ₁ - b` at most `ε`: then the members
+    used at `ℓ` all have labels in `Icc ℓ₀ (min ℓ₁ (ℓ + ε))`, and every
+    `ℓ' ≤ ℓ - ε` is within `h` of a mesh point used at `ℓ`, so the bound
+    in value follows from the uniform continuity of `χ` on `Q`. Building
+    issue (14d6): this theorem, and `exists_shapeFoliation` from it
+    (about 250 lines).
   - `exists_shapeFoliation_rel_boundary` (`Surround/ShapeFoliation/Smoothing.lean`):
     the form of `exists_shapeFoliation` that keeps `χ` near the whole
     boundary of `Q`. Write `∂Q` for
@@ -1488,13 +1522,13 @@ containing `ι '' closedBall 0 1`:
     replaced by `{r₁, r₂}` in `hU`. Neither statement implies the other:
     this one asks for more (smoothness and `0 < ∂χ/∂ℓ` near the lower
     edge) and gives more. So `exists_shapeFoliation` stays as its own
-    theorem: the present route of issue 14d7 applies it on
-    `Icc u₃ u₄ ×ˢ Icc r_a γ`, and `Surround/ShapeFoliation/OverR.lean`
-    follows its proof. The new form is for the route of #9193, which
-    smooths a family that is already explicit and smooth near its lower
-    edge `r = r_b`; which of the two issue 14d7 ends up using is for
-    #9193 to fix. Both are proved from the same two lemmas, so that the
-    assembly of step 5 is written once.
+    theorem: issue 14d7 applies it, in the form
+    `exists_shapeFoliation_bounded_below`, on `Icc u₃ u₄ ×ˢ Icc r_a γ`,
+    and `Surround/ShapeFoliation/OverR.lean` follows its proof. The new
+    form was made for a route of issue 14d7 that would join the leaves
+    first and smooth them second; the route below smooths first, so
+    issue 14d7 does not use it. Both are proved from the same two
+    lemmas, so that the assembly of step 5 is written once.
 
     The route, against the five steps above. Steps 1–3 are used as they
     are. Write `B = Icc r₁ r₄ ∪ Icc r₃ r₂` for the two bands, with
@@ -1677,8 +1711,8 @@ containing `ι '' closedBall 0 1`:
     `(u, r)`, standard for `γ / 8 ≤ r`, a convex shape for `u` close to `1`
     by `exists_forall_isConvexShapeAt_of_abs_sub_lt`, and strictly above
     `χ₁`, hence above every earlier member, for `u > 1`. There is one
-    smoothing, by `exists_shapeFoliation`, on
-    `Icc u₃ u₄ ×ˢ Icc r_a γ`, where `δ < r_a`, `u₀ < u₃ < 0` and
+    smoothing, by `exists_shapeFoliation_bounded_below`, on
+    `Icc u₃ u₄ ×ˢ Icc r_a γ`, where `r_a = 5 * δ / 4`, `u₀ < u₃ < 0` and
     `1 < u₄ < u₂`. Its output `ψ`, extended by `χ̃` outside the
     rectangle, is smooth in `(u, r)` on `Icc u₀ u₂ ×ˢ Ici r_a` with
     `∂ψ/∂u > 0`, standard for `γ ≤ r`. The kept part of the boundary is
@@ -1717,10 +1751,11 @@ containing `ι '' closedBall 0 1`:
 
     *The leaves near the cylinder.* The leaf `u` is
     `ρ u = -smoothedMax w (-ρ̂ u) (-q u)`, the smoothed minimum of
-    `OverR.lean`, for a small width `w > 0`, where `ρ̂ u = st u` for
-    `u ≤ u₀ + η` and `ρ̂ u = ψ̂ u` beyond, and `q u R = c u + Q u R`
+    `isConvexShapeOverRAt_smoothedMin` (`Surround/ConvexShape/SmoothedMax.lean`;
+    no lemma of `OverR.lean` is used), for a small width `w > 0`, where
+    `ρ̂ u = st u` for `u ≤ u₀ + η` and `ρ̂ u = ψ̂ u` beyond, and `q u R = c u + Q u R`
     with `c` smooth, `c' < 0`, and `Q u = 0` on `Icc 0 (R_q u)`,
-    `Q` smooth in `(u, R)`, nondecreasing in `R` and nonincreasing in `u`.
+    `Q` smooth in `(u, R)` and nondecreasing in `R`, with `c' + ∂Q/∂u < 0`.
     What the construction must give:
     - where `|q u - ρ̂ u| < w`, both curves are convex shapes over `R`, so
       `isConvexShapeOverRAt_smoothedMin` applies, given its width
@@ -1728,10 +1763,11 @@ containing `ι '' closedBall 0 1`:
       `w * (|∂q/∂R| + |∂ρ̂/∂R|) ≤ 2 * R`; elsewhere `ρ u` is one of
       them;
     - for `u ≥ u₀ + η / 2`, `q u ≤ ρ̂ u - w` on `Icc 0 (R_q u)` (for
-      smaller `u`, `q u` lies above `st u` or crosses it there), and
-      `R_q u` lies above every height where `ρ̂ u` is not smooth in
+      smaller `u`, `q u` lies above `st u` or crosses it there), and on a
+      neighbourhood of every height where `ρ̂ u` is not smooth in
       `(u, R)`: the corner of the leaf of issue 14d5, the radius `r_a` of
-      `ψ u`, and the switch from `st u` to `ψ̂ u` at `u₀ + η`. So the leaf is the cylinder `c u` there;
+      `ψ u`, and the switch from `st u` to `ψ̂ u` at `u₀ + η`. So the leaf
+      is `q u` there, and the cylinder `c u` on `Icc 0 (R_q u)`;
     - `q u ≥ ρ̂ u + w` from some `R` on, for good. Beyond that `ρ u = ψ̂ u`,
       standard for `γ ≤ r`, and `q u` need not be a convex shape there: a
       curve that comes back towards `ψ̂ u` after the crossing (a finding of
@@ -1751,18 +1787,21 @@ containing `ι '' closedBall 0 1`:
     `Ioi δ`, standard on `Ici r₀`, and `ψ̂ u` is the inverse of `χ̃ u` as
     for `u < u₃`, smooth in `(u, R)` above the corner by the clause on
     `ℓ₃`: the side `u = u₃` of the rectangle does not show. Let `η > 0`
-    with `2 * η ≤ u₃ - u₀`. For `u ≤ u₃'` take
+    with `2 * η ≤ u₃ - u₀`. For `u ≤ u₀ + η` take
     `R_q u = R_q = 8 * (r₀ + 2 * δ)`, and `Q u = Q` with slope rising from
-    `0` to `1 / 2` on `Icc R_q (3 * R_q)` with `Q'' ≤ 1 / (2 * R_q)`, and
-    `1 / 2` beyond. As `χ̃ u` increases on `Ici δ`, its corner height
-    `χ̃ u δ` is below `χ̃ u r₀ = √(64 * r₀ ^ 2 + u) < 8 * r₀ < R_q`: `R_q`
+    `0` to `1 / 2` on `Icc R_q (3 * R_q)` with `Q'' ≤ 1 / (2 * R_q)`,
+    `1 / 2` on `Icc (3 * R_q) (C_L + δ)`, rising to `M₀` on
+    `Icc (C_L + δ) (C_L + 2 * δ)` and `M₀` beyond, with `C_L = 6 * R_q`
+    and `M₀` as below; the leaves `u > u₀ + η` are in the next
+    paragraph. As `χ̃ u` increases on `Ici δ`, its corner height `χ̃ u δ`
+    is below `χ̃ u r₀ = √(64 * r₀ ^ 2 + u) < 8 * r₀ < R_q`: `R_q`
     lies above the corners of all these leaves. This answers, for
     `u ≤ u₃'`, the question of the review of #8934 on the corner heights
     of the low leaves, with no new clause in issue 14d5. Beyond `R_q` both
     choices of `ρ̂ u` are `st u`, whose slope `R / (8 * √(R ^ 2 - u))` is
     below `1 / 8` as `u < 0`, so `q u - st u` increases on
     `Ici (3 * R_q)` with slope at least `3 / 8`. Take `w` at most half of
-    `st u₃' 0`, so `w ≤ δ / 2`.
+    `st u₃' 0`, and `w ≤ δ / 16`.
     - For `u ≤ u₀ + η / 3`, take `c u ≥ st u (3 * R_q) + w`. Then
       `q u ≥ st u + w` everywhere and `ρ u = st u` exactly, for `u < u₀`
       too: the leaves just above the bottom one are standard, with no
@@ -1773,7 +1812,7 @@ containing `ι '' closedBall 0 1`:
       least `δ ≥ st u 0`, so `q u ≤ ρ̂ u - w` there whichever `ρ̂ u` is, and
       the leaf is the cylinder `c u`. So the switch at `u₀ + η` does not
       show, and `ρ` is smooth in `(u, R)` across it.
-    - The crossing ends early, for every `u ∈ Ioc (u₀ + η / 3) u₃'`: as
+    - The crossing ends early, for every `u ∈ Ioc (u₀ + η / 3) (u₀ + η)`: as
       `c u > 0` and `√(R ^ 2 - u) ≤ R + 8 * δ`, `q u - st u` is at least
       `-(3 * R_q + 8 * δ) / 8` at `3 * R_q`, so `q u ≥ st u + w` on
       `Ici R_e` with `R_e = 4 * R_q + 6 * δ`, and `ρ u = st u` there.
@@ -1782,7 +1821,7 @@ containing `ι '' closedBall 0 1`:
       `γ` when `r₀ < γ / 8` and `δ < γ / 20`; so `χ` is taken from 14d5
       with `γ / 8` for `γ`, and the leaf `ρ u` is standard wherever
       `γ ≤ ρ u R`.
-    - The criterion where `|q u - ρ̂ u| < w`, for every `u ≤ u₃'`: on
+    - The criterion where `|q u - ρ̂ u| < w`, for every `u ≤ u₀ + η`: on
       `Icc 0 R_q` the curve `q u` is the cylinder `c u`. Beyond `R_q`,
       `ρ̂ u = st u` and `q u < st u + w ≤ R / 8 + 2 * δ`. On the bend this
       gives `q u < 3 * R_q / 8 + 2 * δ ≤ R_q / 2`, as `R_q ≥ 16 * δ`, so
@@ -1796,14 +1835,141 @@ containing `ι '' closedBall 0 1`:
       `q' = 0`, and the curves meet there only for `u < u₀ + η / 2`, where
       `ρ̂ u = st u` with `(st u)' ≤ R / (8 * √(-u))` and
       `√(-u) = 8 * st u 0 ≥ 16 * w`.
-    `c` is one smooth function with `c' < 0` and `0 < c`; the bounds above
-    ask nothing of it past `u₃'`, where it goes on decreasing and stays
-    below `δ - w`. For `u > u₃'` the next design issue continues `c`, and
-    chooses `R_q u` and `Q u`, equal to `R_q` and `Q` near `u₃'`, so that
-    `q` stays smooth in `(u, R)`, joining the cylinder to `ψ̂ u` past
-    `r_a`, where `ψ̂ u` is still flat enough; `R_q u ≥ 1` for `u ≥ u₁`. It
-    also designs the top end: the leaves near `u₄`, so that the leaf `1` is
-    `Σ'`, and the constants of `Σ'`.
+    *The leaves past `u₀ + η`.* There `c` keeps decreasing, with
+    `c ≤ δ / 32`, and `q u` leaves the cylinder by a sharp bend placed
+    just below the height `R_a u = ψ u r_a`, where `ψ̂ u` reaches the
+    lower edge of the smoothing rectangle (`ψ u = χ̃ u` for `u ∉ Icc u₃ u₄`).
+    `R_a` is smooth in `u`, as `ψ` is (the kept strips at `u₃` and `u₄`,
+    the clause on `ℓ₃`, the continuation), and strictly increasing, as
+    `∂ψ/∂u > 0`. Write `s₀ = 7 / 4` for the slope after the bend.
+    - *The profiles.* `P` is smooth, `0` on `Iic 0`, with `P'` rising from
+      `0` to `s₀` on `Icc 0 a` and equal to `s₀` beyond, where `a ≤ δ`,
+      `3 * δ / 5 ≤ P a ≤ 7 * δ / 8` and `P'' ≤ 1 / (2 * (δ / 32 + P))`. It
+      exists: with equality in the last bound, `P' ^ 2` is
+      `log (1 + 32 * P / δ)`, which reaches `s₀ ^ 2 < 3.1` at
+      `P < 7 * δ / 10`. Let `M₀ ≥ 2` bound the slope over `R` of every
+      `ψ̂ u`, `u ∈ Icc u₀ u₂`, where `ψ̂ u ≥ 3 * δ`; it is finite, as
+      `∂ψ/∂r` is positive (each `ψ u` is a convex shape) and continuous on
+      the compact part of those radii, and the leaves are standard beyond
+      `γ`. `S` is smooth, `0` on `Iic 0`, with `S'` rising from `0` to
+      `M₀ - s₀` on `Icc 0 (δ / 5)` and equal to it beyond. With
+      `R_T = 5 * R_q`, a width `w_R ≤ δ / 100` and
+      `u₀ + η < u_V < u_T < u₃`, let `R₀` be smooth and nondecreasing,
+      `R_q` on `Iic u_V` and `R_T` on `Ici u_T`, and
+      `R_p u = smoothedMax w_R (R₀ u) (R_a u - a)`; on `Iic u_T` this is
+      `R₀ u`, as `R_a u ≤ 7 * δ` there. Let
+      `R_s u = smoothedMax w_R C_L (R_p u + a + 6 * δ / 5)` and
+      `P_u R = P (R - R_p u) + S (R - R_s u)`. `R_p` and `R_s` are smooth
+      and nondecreasing, so `∂P_u/∂u ≤ 0`.
+    - *The curve `q`.* With `w_Q ≤ min (w / 1000) (δ / 1000)` and `V`
+      smooth and nonincreasing, `2 * w_Q + δ / 160` on `Iic (u₀ + η)` and
+      `0` on `Ici u_V`, with `|V'| ≤ -c' / 2` (so `c` drops by at least
+      `δ / 80` on `Icc (u₀ + η) u_V`), put
+      `q u R = c u + m (Q R + 2 * w_Q) (P_u R + V u + w_Q) - m (2 * w_Q) (V u + w_Q)`,
+      where `m x y = -smoothedMax w_Q (-x) (-y)`. Its `u`-derivative is at
+      most `c' + |V'| < 0`, as the partial derivatives of `smoothedMax`
+      are nonnegative with sum `1`, and its `R`-derivative is
+      nonnegative. For `u ≤ u₀ + η`, `P (R - R_q) ≥ Q R - δ / 160`, as
+      `Q ≤ a ^ 2 / (4 * R_q) ≤ δ / 160` on `Icc R_q (R_q + a)`, and beyond
+      `P_u' ≥ Q'` (`S` reaches `M₀` before `C_L + δ`); so the second
+      argument exceeds the first by `w_Q` and `q u = c u + Q`: the
+      paragraph above holds as it is. On `Icc 0 (R_p u)`, `q u = c u`:
+      both arguments are constant on `Icc 0 R_q`, and past `u_V` the
+      second is `w_Q`, below the first by at least `w_Q`. So `Q u = 0`
+      there, and `R_q u = R_p u` past `u₀ + η`. For `u ≥ u_V`,
+      `q u = c u + m (Q + w_Q) P_u`, which is `c u + P_u` wherever
+      `P_u ≤ Q`.
+    - *Below the crossing.* On `Icc 0 (R_p u + a)`,
+      `q u ≤ δ / 32 + 7 * δ / 8 + 3 * w_Q < δ - w`, and
+      `R_p u + a ≥ R_a u`. Every `ψ̂ u` is at least `δ`, and at least
+      `r_a = 5 * δ / 4` from `R_a u` on, so `q u ≤ ψ̂ u - w` up to a little
+      past `R_a u`: the corner, the radius `r_a` and the switch at
+      `u₀ + η` do not show. On the bend `q u = c u + P_u` for `u ≥ u_T`
+      (`Q ≥ R_q` there), and `q ≤ δ`, `q' ≤ s₀`, `R ≥ R_q ≥ 40 * δ`
+      give `q'' ≤ 1 / (2 * q) < 1 / q - q' ^ 3 / R` and `q' * q < R`.
+    - *Two bounds on `ψ̂ u`.* For `u ≥ u₃` and `R ≥ R_a u`, `ψ u` increases
+      in `u` and the leaf `u₃` is standard on `Ici r₀`, so
+      `ψ̂ u R ≤ ψ̂ u₃ R ≤ R / 8 + r₀ + δ`; for `u < u₃` the leaf is
+      `χ̃ u`, and the bound holds too. The smoothing is taken with
+      `ε ≤ min (1 / 100) δ` and `u₄ - 1` small. Every member of its input
+      has `1 / √(log 3) - 1 / 100 ≤ ∂χ̃/∂r` on `Ioc r_a (3 * δ)`, by the
+      first part of the slope clause of issue 14d5 (the continuation
+      `u ∈ Icc 1 u₄` loses at most `96 * δ * (u₄ - 1)` against `χ₁`).
+      So the slope of `ψ̂ u` over `R` is at most `15 / 14` where
+      `r_a ≤ ψ̂ u ≤ 3 * δ`, for every `u`. Take the slope clause with
+      `N = 100`, and let `u_B` be the least `u ≥ u₃` with
+      `χ̃ u r_a = N * (r₀ + δ)`; it exists and is below `1`, as
+      `χ 1 r_a > χ 1 δ > 1 > N * (r₀ + δ)` for small `δ`. Every `u' ≤ u_B`
+      has its corner below `N * (r₀ + δ)`, so `2 / 3 ≤ ∂χ̃/∂r` on `Ioi δ`,
+      and for `u ≤ u_B - ε` the slope bound of
+      `exists_shapeFoliation_bounded_below` makes the slope of `ψ̂ u` at
+      most `1 / (2 / 3 - 1 / 50) < 1.55` from `R_a u` on. For
+      `u > u_B - ε`, its value bound with `ℓ' = min u_B (u - ε)` gives
+      `R_a u ≥ N * (r₀ + δ) - 2 * δ`, once `ε` is small for the continuity
+      of `χ̃ · r_a` at `u_B`; for `u > u₄`, `R_a u > χ₁ r_a > 1`.
+    - *The hand-over, `u ∈ Ioc (u₀ + η) u_T`.* There `u < u₃`, so beyond
+      `R_q` the leaf `ρ̂ u` is `st u`, of slope below `1 / 8`, and
+      `R_p u = R₀ u ≤ R_T`. `q u` is the smoothed minimum of `c u + Q`
+      and `c u + P_u`, each shifted by a constant in `Icc 0 (δ / 100)`.
+      Where one of them lies below `st u + 2 * w`, it is a convex shape:
+      `c u + Q` by the paragraph above, and `c u + P_u` on its bend as
+      above (the shift costs less than the margin `1 / (2 * q)`), and on
+      its straight part as there
+      `q < st u + 2 * w ≤ R / 8 + 2 * δ < R / s₀ ^ 3`. So
+      `isConvexShapeOverRAt_smoothedMin` applies, with the width `w_Q`.
+      From `C_L` on both are at least `st u + 2 * w` (for `c u + P_u`
+      beyond `(s₀ * (R_T + a) + 3 * δ) / (s₀ - 1 / 8) ≤ C_L`), with gaps
+      that grow, so `q u ≥ st u + w` there, and below `C_L`,
+      `ρ u ≤ st u C_L ≤ C_L / 8 + δ`.
+    - *The crossing, when `u ≥ u_T` and `R_a u - a ≤ R_T + w_R`.* Then
+      `R_T ≤ R_p u ≤ R_T + 2 * w_R` and `R_a u < N * (r₀ + δ) - 2 * δ`,
+      so `u ≤ u_B - ε` and the slope of `ψ̂ u` is below `1.55` from
+      `R_a u` on. From `R_p u + a` on, `q' ≥ s₀`, so `q u - ψ̂ u`
+      increases, and with the first bound `q u ≥ ψ̂ u + 2 * w` by
+      `R_x = (s₀ * (R_p u + a) + r₀ + 2 * δ) / (s₀ - 1 / 8)`, which is at
+      most `C_L`. Before `R_x`, `P_u ≤ Q`, as `Q R ≥ (R - 3 * R_q) / 2`,
+      `P_u R ≤ s₀ * (R - R_p u)` and `R_p u ≥ R_T`. The criterion on the
+      straight part (`q'' = 0`): `q < ψ̂ + w ≤ R / 8 + r₀ + 2 * δ` and
+      `R ≥ R_T = 40 * (r₀ + 2 * δ)` give `q < R / s₀ ^ 3` and `q' * q < R`.
+      As `R_s u ≥ C_L ≥ R_x`, `S` adds nothing before the crossing.
+    - *The crossing, when `R_a u - a > R_T + w_R`.* Then `R_p u = R_a u - a`.
+      At `R_a u`, `q u ≥ 3 * δ / 5` and `ψ̂ u = 5 * δ / 4`; while
+      `ψ̂ u ≤ 3 * δ` the gap closes at rate at least `s₀ - 15 / 14`, so
+      `q u ≥ ψ̂ u + 2 * w` by `R_a u + 23 * δ / 20`, and `ψ̂ u ≤ 3 * δ`
+      until `R_a u + 49 * δ / 30`. Before that `q ≤ 3 * δ ≤ R / 14`,
+      which gives the criterion as above, and `P_u ≤ Q`, as `Q ≥ R_q`
+      there. `S` starts at `R_s u ≥ R_p u + a + 6 * δ / 5`, after the
+      crossing.
+    - *For good*, for `u ≥ u_T`. After the crossing,
+      `q u ≥ c u + min (Q + w_Q) P_u - w_Q`, and `R ≥ R_T`. There
+      `Q - ψ̂ u ≥ 3 * R / 8 - 3 * R_q / 2 - r₀ - δ ≥ 2 * w` by the first
+      bound. While `q u = c u + P_u`, the gap to `ψ̂ u` keeps growing: for
+      `u ≤ u_B - ε` as `P_u' ≥ s₀ > 1.55`; for `u > u_B - ε`,
+      `R_p u ≥ N * (r₀ + δ) - 2 * δ - a > C_L + δ`, so
+      `R_s u = R_p u + a + 6 * δ / 5` and `P_u' ≥ M₀` from
+      `R_a u + 7 * δ / 5 + w_R`, before `ψ̂ u` reaches `3 * δ`, while
+      `P_u' ≥ s₀ > 15 / 14` before. So `q u ≥ ψ̂ u + w` from the crossing
+      on, and `ρ u = ψ̂ u` there.
+    - *Width hypotheses.* Where `|q u - ψ̂ u| < w`, both are at least
+      `δ - w ≥ w`, and `w * (|q'| + |ψ̂'|) ≤ w * (s₀ + 1.55) ≤ 2 * R`. For
+      the smoothed minimum inside `q`, both arguments are at least `w_Q`,
+      and their slopes are at most `s₀` where it is used.
+    - *Standard where `γ ≤ ρ u R`.* `ρ u` differs from `ψ̂ u` only before
+      the crossing, where `ρ u ≤ ψ̂ u`: below `3 * δ` in the second case,
+      and below `C_L / 8 + r₀ + δ = 7 * r₀ + 13 * δ` in the first and in
+      the hand-over, which is below `γ` as `r₀ < γ / 8` and
+      `δ < γ / 104`. Beyond, `ρ u = ψ̂ u`, standard for `γ ≤ r`.
+
+    No corner height needs a new clause of issue 14d5 (the question of the
+    review of #8934): `q u ≤ ψ̂ u - w` up to `R_a u` whatever the corner
+    is. The leaves near `u₄` are those of the smoothing, kept near
+    `u = u₄`; for `u ≥ 1`, `R_p u ≥ R_a u - a > χ 1 r_a - δ`. The next
+    design issue designs the top end: the leaves near `u₄`, so that the
+    leaf `1` is `Σ'`, the constants of `Σ'`, and `R_q u ≥ 1` for
+    `u ≥ u₁`. `isConvexShapeAt_sqrtSubLeaf` and
+    `Real.smoothTransition.eventually_abs_deriv_sub_div_le` replace no
+    step here: the route uses only the slope clause near the cutoff
+    leaves.
 
     *Near the axis* (`s = R ^ 2 < σ` with `σ < R_q ^ 2`), with
     `F u s = √(s - u) / 8`, the leaves are
@@ -1816,8 +1982,8 @@ containing `ι '' closedBall 0 1`:
     `F' = 1 / (128 * F)`. So `T' = 2 * m * m' ≤ 1 / 64` and
     `2 * s * T'' ≤ 4 * s * m' ^ 2 ≤ s / (64 * (s - u)) ≤ 1 / 64`, and
     `T' + 2 * s * max T'' 0 < 1`, at `s = 0` too; `∂T/∂u < 0` and
-    `T' ≥ 0` as above. The next design issue keeps `q u` constant on
-    `Icc 0 (√σ)` for `u > u₃'`, so `T u = c u ^ 2` there.
+    `T' ≥ 0` as above. For `u > u₀ + η` too, `q u` is the constant `c u`
+    on `Icc 0 R_q ⊇ Icc 0 (√σ)`, so `T u = c u ^ 2` there.
 
     *Lemmas.*
     - `isConvexShapeOverRAt_sqrt_comp_sq` (`Surround/ConvexShape/Basic.lean`):
