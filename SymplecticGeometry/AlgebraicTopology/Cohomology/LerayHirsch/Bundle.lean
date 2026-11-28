@@ -328,8 +328,8 @@ theorem singularCohomologyMap_injective_of_integralLerayHirsch_injective
 
 section LinearEquiv
 
-/- `TopCat.lerayHirsch` for `k = ℤ` uses the structure `ModuleCat.instLinear`, which instance
-search would not find here (`TopCat.integralCohomologyEquiv`). -/
+-- `TopCat.lerayHirsch` for `k = ℤ` uses the structure `ModuleCat.instLinear`. See the
+-- implementation notes of `SymplecticGeometry/AlgebraicTopology/Cohomology/LinearCongr.lean`.
 attribute [local instance high] ModuleCat.instLinear
 
 /-- The integral Leray–Hirsch map is the Leray–Hirsch map with coefficients `ℤ`, read through
