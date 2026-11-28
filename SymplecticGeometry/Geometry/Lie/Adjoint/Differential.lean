@@ -77,8 +77,7 @@ theorem mfderiv_mul_apply (ha : MDifferentiableAt I' I a z) (hb : MDifferentiabl
   have h := ((hmul.hasMFDerivWithinAt_comp_prodMk (s := Set.univ)
     ha.hasMFDerivAt.hasMFDerivWithinAt hb.hasMFDerivAt.hasMFDerivWithinAt).hasMFDerivAt
       Filter.univ_mem).mfderiv
-  rw [h, add_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.comp_apply]
+  rw [h, add_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply]
 
 /-- **The derivative along a product of curves is the sum of the partial derivatives.** For
 curves `b c : 𝕜 → G` differentiable at `t` and a map `f : G → F` differentiable at `b t * c t`,
