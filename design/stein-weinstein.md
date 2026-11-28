@@ -728,9 +728,9 @@ containing `ι '' closedBall 0 1`:
   at every `r > δ`,
   `χ (-8 * δ) r = √(64 * r ^ 2 - 64 * δ ^ 2)`, `χ ℓ r` equal to the
   standard `√(64 * r ^ 2 + ℓ * |ℓ|)` for `γ ≤ r`, and, for some
-  `r₀ ∈ Ioo δ γ`, for all `r ≥ r₀` when `ℓ` is near `-8 * δ` (as issue
-  14d7 needs; not for all `r > δ`, since for `-8 * δ < ℓ` the standard
-  leaf has a finite slope at `δ`),
+  `r₀ ∈ Ioo δ γ` with `3 * δ ≤ r₀`, for all `r ≥ r₀` when `ℓ` is near
+  `-8 * δ` (as issue 14d7 needs; not for all `r > δ`, since for
+  `-8 * δ < ℓ` the standard leaf has a finite slope at `δ`),
   for some `ℓ₃ ∈ Ioo (-8 * δ) 0` both
   `ContDiffOn ℝ ∞ (Function.uncurry χ) U` for some
   `U ∈ 𝓝ˢ (Icc (-8 * δ) ℓ₃ ×ˢ Ioi δ)` and
