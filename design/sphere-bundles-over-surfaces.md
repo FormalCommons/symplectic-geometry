@@ -145,10 +145,11 @@ notes of the reviews of #2280 and #2445.
    is needed of the Morse function.
 4. **Continuous homotopies made smooth.** A new file
    `Geometry/Diffeomorphism/Smoothing.lean` proves that a continuous map
-   from a compact finite-dimensional manifold with corners `K` to
-   `TauCeti.Diff IF F ∞` (weak Whitney topology), for compact boundaryless
-   `F`, whose uncurried map `K × F → F` is smooth near a closed set `C`, is
-   homotopic relative to `C` to one whose uncurried map is smooth. The
+   from a Hausdorff σ-compact finite-dimensional manifold with corners
+   `K` to `TauCeti.Diff IF F ∞` (weak Whitney topology), for compact
+   Hausdorff boundaryless `F`, whose uncurried map `K × F → F` is smooth
+   near a closed set `C`, is homotopic relative to `C` to one whose
+   uncurried map is smooth. The
    proof embeds `F` in a Euclidean space (Tau Ceti's
    `SmoothEmbedding/Euclidean.lean`), smooths in the parameter by
    convolution in charts of `K` glued by a partition of unity, projects
@@ -372,7 +373,8 @@ Decision 7 settles.
 ### `Geometry/Diffeomorphism/Smoothing.lean`
 
 - `ContinuousMap.exists_contMDiff_uncurry_homotopyRel_diff`: Decision 4.
-  For `[CompactSpace F]`, `K` a compact manifold with corners,
+  For `[CompactSpace F] [T2Space F]`, `K` a Hausdorff σ-compact manifold
+  with corners,
   `γ : C(K, TauCeti.Diff IF F ∞)` and `C` closed with `γ` smooth on a
   neighbourhood of `C` (its uncurried map), there is `γ'` with smooth
   uncurried map and `γ.HomotopyRel γ' C`.
