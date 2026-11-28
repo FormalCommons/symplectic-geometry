@@ -74,9 +74,9 @@ for an area form `σ₀`, it is a symplectic atlas.
   and whose coordinate changes with `A` preserve `o`.
 * `TauCeti.MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive`: a form whose pull-backs to
   the fibres are positive for `o` is nondegenerate on the vertical spaces.
-* `TauCeti.MapFiber.Atlas.exists_pos_bilinFormAt_eq_smul_of_isPositive`: two such forms are, on
-  the vertical space at each point, positive multiples of each other, since their pull-backs to
-  the fibre through that point are
+* `TauCeti.MapFiber.Atlas.exists_pos_bilinFormAt_apply_eq_mul_of_isPositive`: two such forms
+  are, on the vertical space at each point, positive multiples of each other, since their
+  pull-backs to the fibre through that point are
   (`TauCeti.Manifold.Orientation.IsPositiveAt.exists_pos_smul`).
 
 ## References
@@ -122,7 +122,7 @@ theorem isVerticallyNondegenerate_of_isPositive {τ : SmoothTwoForm IM M}
 `τ` and `τ'` along the fibre inclusion of each chart `A.trivAt b` over `b` are positive for the
 same orientation `o` of the surface `F`, then at every point `x` of `M` there is `c > 0` with
 `τ'_x(u, v) = c τ_x(u, v)` for all vertical vectors `u` and `v`. -/
-theorem exists_pos_bilinFormAt_eq_smul_of_isPositive {τ τ' : SmoothTwoForm IM M}
+theorem exists_pos_bilinFormAt_apply_eq_mul_of_isPositive {τ τ' : SmoothTwoForm IM M}
     (hA : A.IsContMDiff ∞ IB IF IM)
     (hτ : ∀ b, o.IsPositive (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
       (hA.contMDiffOn_trivAt_symm b) (A.mem_baseSet_trivAt b)) τ).val)

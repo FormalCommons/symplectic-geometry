@@ -49,7 +49,7 @@ which one is taken.
 * `SymplecticGeometry.verticalChernNumber_eq_symplecticChernNumber`: every form whose pull-backs
   to the fibres are positive for the complex orientation gives the number `verticalChernNumber`.
   Two such forms are positive multiples of each other on each vertical space
-  (`TauCeti.MapFiber.Atlas.exists_pos_bilinFormAt_eq_smul_of_isPositive`).
+  (`TauCeti.MapFiber.Atlas.exists_pos_bilinFormAt_apply_eq_mul_of_isPositive`).
 * `SymplecticGeometry.symplecticChernNumber_modEq_verticalChernNumber`: every smooth
   nondegenerate form on the pull-back of the vertical bundle has a first Chern number congruent
   to `verticalChernNumber` modulo `2`, by `symplecticChernNumber_modEq_two`.
@@ -223,7 +223,7 @@ theorem verticalChernNumber_eq_symplecticChernNumber {τ : SmoothTwoForm IM M}
         (MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive hA hτ) s hs
         ).symplecticChernNumber :=
   symplecticChernNumber_verticalSymplecticSurfaceBundle_eq hA _ _
-    (MapFiber.Atlas.exists_pos_bilinFormAt_eq_smul_of_isPositive hA hτ
+    (MapFiber.Atlas.exists_pos_bilinFormAt_apply_eq_mul_of_isPositive hA hτ
       (exists_isPositive_complexCurveOrientation_mpullback hA hH).choose_spec) s hs
 
 /-- **Every form on the vertical bundle gives the vertical Chern number modulo two.** For a
