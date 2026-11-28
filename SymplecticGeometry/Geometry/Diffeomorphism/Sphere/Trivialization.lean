@@ -41,6 +41,10 @@ the stabilizer of `i`, does not change `p`
   `SymplecticGeometry.diffPlusTrivialization_inclusion` and
   `SymplecticGeometry.diffPlusTrivialization_uniformizingDiffeomorph` give its values
   `Φ g = (i, g)` on the Möbius group and `Φ σ(J) = (J, 1)` on the section.
+* `SymplecticGeometry.diffPlusTrivializationAt`: its case for the frames of the preferred
+  trivializations `trivializationAt`, that is, for the topology
+  `TauCeti.SmoothAlmostComplexStructure.trivializationAtFrameTopology` on `𝒥`, with the same
+  lemmas.
 * `SymplecticGeometry.exists_continuous_section_homeomorph_prod_mobiusSubgroup`: the milestone,
   which collects these facts with the uniqueness of `σ(J)`
   (`SymplecticGeometry.eq_uniformizingDiffeomorph_iff`) and the invariance of the fibres of `p`
@@ -200,6 +204,83 @@ theorem exists_continuous_section_homeomorph_prod_mobiusSubgroup :
     coe_diffPlusTrivialization_apply_snd e U hU hcover,
     coe_diffPlusTrivialization_symm_apply e U hU hcover,
     diffPlusTrivialization_mul e U hU hcover⟩
+
+/-! ### The frames of the preferred trivializations -/
+
+section TrivializationAt
+
+/-- `diffPlusTrivialization` for the frames of the preferred trivializations `trivializationAt`
+of the endomorphism bundle of `TS²`, each over its base set: the homeomorphism
+`Diff⁺(S²) ≃ₜ 𝒥 × mobiusSubgroup`, `φ ↦ (φ^* i, φ σ(φ^* i)⁻¹)`, for the topology
+`SmoothAlmostComplexStructure.trivializationAtFrameTopology` on `𝒥`. -/
+noncomputable def diffPlusTrivializationAt :
+    letI := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
+    diffPlus ≃ₜ 𝒥 × mobiusSubgroup :=
+  diffPlusTrivialization _ _ _ (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
+
+theorem diffPlusTrivializationAt_def :
+    letI := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
+    diffPlusTrivializationAt =
+      diffPlusTrivialization _ _ _ (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) :=
+  (rfl)
+
+/-- The first component of `diffPlusTrivializationAt` is `complexStructureMap`, `φ ↦ φ^* i`. -/
+@[simp]
+theorem diffPlusTrivializationAt_apply_fst (φ : diffPlus) :
+    letI := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
+    (diffPlusTrivializationAt φ).1 = complexStructureMap φ := by
+  rw [diffPlusTrivializationAt_def, diffPlusTrivialization_apply_fst]
+
+/-- The second component of `diffPlusTrivializationAt` is `φ σ(φ^* i)⁻¹`. -/
+@[simp]
+theorem coe_diffPlusTrivializationAt_apply_snd (φ : diffPlus) :
+    letI := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
+    ((diffPlusTrivializationAt φ).2 : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ((⊤ : ℕ∞) : ℕ∞ω)) =
+      φ * (uniformizingDiffeomorph (complexStructureMap φ))⁻¹ := by
+  rw [diffPlusTrivializationAt_def, coe_diffPlusTrivialization_apply_snd]
+
+/-- The second component of `diffPlusTrivializationAt` is `φ σ(φ^* i)⁻¹`, as an element of
+`mobiusSubgroup`. -/
+theorem diffPlusTrivializationAt_apply_snd (φ : diffPlus) :
+    letI := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
+    (diffPlusTrivializationAt φ).2 =
+      ⟨φ * (uniformizingDiffeomorph (complexStructureMap φ))⁻¹,
+        mul_inv_uniformizingDiffeomorph_mem_mobiusSubgroup φ⟩ :=
+  Subtype.ext (coe_diffPlusTrivializationAt_apply_snd φ)
+
+/-- The inverse of `diffPlusTrivializationAt` sends `(J, g)` to `g σ(J)`. -/
+@[simp]
+theorem coe_diffPlusTrivializationAt_symm_apply (J : 𝒥) (g : mobiusSubgroup) :
+    letI := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
+    (diffPlusTrivializationAt.symm (J, g) :
+      TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ((⊤ : ℕ∞) : ℕ∞ω)) = g * uniformizingDiffeomorph J := by
+  rw [diffPlusTrivializationAt_def, coe_diffPlusTrivialization_symm_apply]
+
+/-- `diffPlusTrivializationAt` turns left multiplication by a Möbius transformation `g` on
+`Diff⁺(S²)` into left multiplication by `g` on the `mobiusSubgroup` component. -/
+@[simp]
+theorem diffPlusTrivializationAt_mul (g : mobiusSubgroup) (φ : diffPlus) :
+    letI := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
+    diffPlusTrivializationAt (Subgroup.inclusion mobiusSubgroup_le_diffPlus g * φ) =
+      ((diffPlusTrivializationAt φ).1, g * (diffPlusTrivializationAt φ).2) := by
+  rw [diffPlusTrivializationAt_def, diffPlusTrivialization_mul]
+
+/-- `diffPlusTrivializationAt` sends a Möbius transformation `g` to `(i, g)`. -/
+@[simp]
+theorem diffPlusTrivializationAt_inclusion (g : mobiusSubgroup) :
+    letI := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
+    diffPlusTrivializationAt (Subgroup.inclusion mobiusSubgroup_le_diffPlus g) =
+      (tameOfComplexManifold, g) := by
+  rw [diffPlusTrivializationAt_def, diffPlusTrivialization_inclusion]
+
+/-- `diffPlusTrivializationAt` sends the uniformizing diffeomorphism `σ(J)` to `(J, 1)`. -/
+@[simp]
+theorem diffPlusTrivializationAt_uniformizingDiffeomorph (J : 𝒥) :
+    letI := SmoothAlmostComplexStructure.trivializationAtFrameTopology 𝓘(ℝ, ℂ) (OnePoint ℂ)
+    diffPlusTrivializationAt (uniformizingDiffeomorph J) = (J, 1) := by
+  rw [diffPlusTrivializationAt_def, diffPlusTrivialization_uniformizingDiffeomorph]
+
+end TrivializationAt
 
 end SymplecticGeometry
 
