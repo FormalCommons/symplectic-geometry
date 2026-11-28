@@ -88,8 +88,6 @@ theorem isOpen_range_toContMDiffMap (hn : 1 ≤ n) :
   have : LocallyConnectedSpace M := ChartedSpace.locallyConnectedSpace H M
   have : LocallyConnectedSpace N := Φ.toHomeomorph.symm.locallyConnectedSpace
   -- Near `Φ`, every map sends each `x` into the connected component of `Φ x`.
-  have : ContinuousEval C^n⟮I, M; J, N⟯ M N :=
-    ⟨ContMDiffMap.continuous_eval_manifoldWeakWhitney⟩
   have hcomp : ∀ᶠ f : C^n⟮I, M; J, N⟯ in 𝓝 Φ.toContMDiffMap,
       ∀ x, f x ∈ connectedComponent (Φ x) := by
     simpa only [coe_toContMDiffMap] using

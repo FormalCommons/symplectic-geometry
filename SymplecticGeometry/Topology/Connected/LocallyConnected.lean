@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Topology.Connected.LocallyConnected
 public import Mathlib.Topology.Hom.ContinuousEval
-import Mathlib.Topology.Compactness.Compact
 
 /-!
 # Nearby maps into a locally connected space keep connected components
