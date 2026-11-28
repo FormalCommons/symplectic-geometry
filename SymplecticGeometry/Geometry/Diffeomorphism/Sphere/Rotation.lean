@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic
+import TauCeti.RepresentationTheory.SU2.Basic
 import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
 
 /-!
@@ -68,8 +69,9 @@ The joint smoothness of the circle action is that of the Möbius action of `GL(2
 `MulAction.contMDiffSMul_compHom`. The circle does not map to `PSL(2, ℂ)` through a homomorphism
 to `SL(2, ℂ)`, since `u⁻¹` has no continuous square root on the circle, so the general linear
 group is used instead. Each rotation on its own is in `PSU(2)`: writing `u = e^{it}`, it is the
-Möbius transformation of the special unitary matrix `diag(e^{-it/2}, e^{it/2})`, whose class in
-`PSL(2, ℂ)` does not depend on the choice of `t`. Continuity of `circleRotationHom` comes from
+Möbius transformation of the special unitary matrix `diag(e^{-it/2}, e^{it/2})`, which is
+Tau Ceti's `TauCeti.SU2.torusExp (-t / 2)`, and whose class in `PSL(2, ℂ)` does not depend on the
+choice of `t`. Continuity of `circleRotationHom` comes from
 Tau Ceti's `Diffeomorph.smulContinuousMonoidHom`, as for the library's
 `SymplecticGeometry.continuous_mobiusHom`, and `circleMobiusHom` is `circleRotationHom` followed
 by the inclusion `rotationSubgroup_le_mobiusSubgroup`.
@@ -169,25 +171,19 @@ rotation by `u = e^{it}` is the Möbius transformation of the special unitary ma
 `diag(e^{-it/2}, e^{it/2})`. -/
 theorem diffeomorphSmul_circle_mem_rotationSubgroup (u : Circle) :
     Diffeomorph.smul (𝓡 1) 𝓘(ℝ, ℂ) ∞ u ∈ rotationSubgroup := by
-  have hk (w : Circle) : Matrix.diagonal ![(w : ℂ), (w⁻¹ : Circle)] ∈
-      Matrix.specialUnitaryGroup (Fin 2) ℂ := by
-    refine Matrix.mem_specialUnitaryGroup_iff.2 ⟨?_, by simp⟩
-    rw [Matrix.diagonal_mem_unitary, Pi.mem_unitary_iff]
-    intro i
-    fin_cases i <;> simp [Unitary.mem_iff_star_mul_self, ← Circle.coe_inv_eq_conj]
   obtain ⟨t, rfl⟩ := Circle.exp_surjective u
-  refine mem_rotationSubgroup_iff.2 ⟨⟨_, hk (Circle.exp (-t / 2))⟩, Diffeomorph.ext fun x ↦ ?_⟩
+  refine mem_rotationSubgroup_iff.2 ⟨TauCeti.SU2.torusExp (-t / 2), Diffeomorph.ext fun x ↦ ?_⟩
   rw [mobiusHom_apply, Matrix.specialUnitaryGroup.toPSL_apply, OnePoint.pslMk_smul,
     Diffeomorph.smul_apply]
   induction x using OnePoint.rec with
   | infty => simp [OnePoint.smul_infty_eq_ite]
   | coe z =>
     -- `e^{-it/2} * z / e^{it/2} = e^{-it} * z`
-    have h : Complex.exp (-t / 2 * Complex.I) * Complex.exp (-t / 2 * Complex.I) =
+    have h : Complex.exp (-t / 2 * Complex.I) / Complex.exp (-(-t / 2 * Complex.I)) =
         (Complex.exp (t * Complex.I))⁻¹ := by
-      rw [← Complex.exp_add, ← Complex.exp_neg]
+      rw [← Complex.exp_sub, ← Complex.exp_neg]
       ring_nf
-    simp [OnePoint.smul_some_eq_ite, mul_right_comm _ z, h]
+    simp [OnePoint.smul_some_eq_ite, mul_div_right_comm _ z, h]
 
 /-- Each rotation of the sphere by an element of the circle is a Möbius transformation. -/
 theorem diffeomorphSmul_circle_mem_mobiusSubgroup (u : Circle) :
@@ -209,6 +205,14 @@ theorem coe_circleRotationHom_apply (u : Circle) (x : OnePoint ℂ) :
     (circleRotationHom u : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) x = u • x :=
   Diffeomorph.smulContinuousMonoidHom_apply_apply (I := 𝓡 1) u x
 
+/-- As a diffeomorphism of the sphere, `circleRotationHom u` is the rotation
+`Diffeomorph.smul (𝓡 1) 𝓘(ℝ, ℂ) ∞ u`. -/
+theorem coe_circleRotationHom (u : Circle) :
+    (circleRotationHom u : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) =
+      Diffeomorph.smul (𝓡 1) 𝓘(ℝ, ℂ) ∞ u := by
+  ext x
+  simp
+
 /-- The rotations depend continuously on the element of the circle, for the subspace topology of
 the weak Whitney topology on `rotationSubgroup`. -/
 theorem continuous_circleRotationHom : Continuous circleRotationHom := by
@@ -224,17 +228,24 @@ rotations into the Möbius group. -/
 noncomputable def circleMobiusHom : Circle →* mobiusSubgroup :=
   (Subgroup.inclusion rotationSubgroup_le_mobiusSubgroup).comp circleRotationHom
 
-/-- The Möbius transformation `circleMobiusHom u` is the rotation `circleRotationHom u`. -/
-theorem inclusion_circleRotationHom (u : Circle) :
-    Subgroup.inclusion rotationSubgroup_le_mobiusSubgroup (circleRotationHom u) =
-      circleMobiusHom u :=
+/-- `circleMobiusHom` is `circleRotationHom` followed by the inclusion of `rotationSubgroup` into
+the Möbius group. -/
+theorem circleMobiusHom_def :
+    circleMobiusHom =
+      (Subgroup.inclusion rotationSubgroup_le_mobiusSubgroup).comp circleRotationHom :=
+  (rfl)
+
+/-- As a diffeomorphism of the sphere, the Möbius transformation `circleMobiusHom u` is the
+rotation `circleRotationHom u`. -/
+theorem coe_circleMobiusHom (u : Circle) :
+    (circleMobiusHom u : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) = circleRotationHom u :=
   (rfl)
 
 /-- The diffeomorphism `circleMobiusHom u` sends `x` to `u • x`. -/
 @[simp]
 theorem coe_circleMobiusHom_apply (u : Circle) (x : OnePoint ℂ) :
     (circleMobiusHom u : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) x = u • x := by
-  rw [← inclusion_circleRotationHom, Subgroup.coe_inclusion, coe_circleRotationHom_apply]
+  rw [coe_circleMobiusHom, coe_circleRotationHom_apply]
 
 /-- The rotations depend continuously on the element of the circle, for the subspace topology of
 the weak Whitney topology on the Möbius group. -/
@@ -279,6 +290,7 @@ theorem rotationLoop_add (n m : ℤ) (θ : AddCircle (1 : ℝ)) :
   simp [rotationLoop, _root_.zpow_add]
 
 /-- The rotation loop of degree `-n` is the pointwise inverse of that of degree `n`. -/
+@[simp]
 theorem rotationLoop_neg (n : ℤ) (θ : AddCircle (1 : ℝ)) :
     rotationLoop (-n) θ = (rotationLoop n θ)⁻¹ := by
   simp [rotationLoop, _root_.zpow_neg]
