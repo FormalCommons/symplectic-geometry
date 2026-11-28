@@ -141,18 +141,19 @@ private theorem hasDerivWithinAt_tangentCoord_apply {φ : ℝ → G} {t : ℝ}
     (one_smul ℝ η)
 
 /-- **The tangent representation along a curve in the stabilizer through `1`.** Let `φ` take
-values in the stabilizer of `x` on `s`, and pass through `1` at `t ∈ s` with velocity `η` in the
+values in the stabilizer of `x` on `s`, and pass through `1` at `t` with velocity `η` in the
 isotropy algebra `𝔤_x`. Then for `w ∈ T_x M` the curve `u ↦ d(φ u • ·)_x w` has derivative
 `A_η w` within `s` at `t`, where `A` is the linearized isotropy action. -/
 theorem _root_.TauCeti.hasDerivWithinAt_mfderiv_smul_apply_of_eq_one {φ : ℝ → G} {t : ℝ}
     {η : GroupLieAlgebra I G}
     (hφ : HasMFDerivWithinAt 𝓘(ℝ) I φ s t ((1 : ℝ →L[ℝ] ℝ).smulRight η)) (hφ1 : φ t = 1)
-    (hφx : ∀ u ∈ s, φ u ∈ stabilizer G x) (ht : t ∈ s)
+    (hφx : ∀ u ∈ s, φ u ∈ stabilizer G x)
     (hη : η ∈ (InfinitesimalAction.fundamental I G I' M).isotropy x) (w : E') :
     HasDerivWithinAt (fun u ↦ (mfderiv I' I' (fun y : M ↦ φ u • y) x : E' →L[ℝ] E') w)
       (isotropyLinearization I' x ⟨η, hη⟩ w) s t :=
-  (hasDerivWithinAt_tangentCoord_apply hφ hφ1 hη w).congr_of_mem
-    (fun u hu ↦ (DFunLike.congr_fun (tangentCoord_of_mem (hφx u hu)) w).symm) ht
+  (hasDerivWithinAt_tangentCoord_apply hφ hφ1 hη w).congr
+    (fun u hu ↦ (DFunLike.congr_fun (tangentCoord_of_mem (hφx u hu)) w).symm)
+    (DFunLike.congr_fun (tangentCoord_of_mem (hφ1 ▸ one_mem _)) w).symm
 
 /-- **The tangent representation along a curve in the stabilizer.** Let `g` have
 left-trivialized derivative `ξ` on `s` and take values in the stabilizer of `x` on `s`, and
@@ -170,7 +171,7 @@ theorem HasLeftTrivializedDerivOn.hasDerivWithinAt_mfderiv_smul_apply
   have hd (h : G) : MDifferentiableAt I' I' (fun y : M ↦ h • y) x :=
     (ContMDiffSMul.contMDiff_const_smul (I := I) (n := ∞) h x).mdifferentiableAt (by simp)
   have hk := hasDerivWithinAt_mfderiv_smul_apply_of_eq_one (hg.hasMFDerivWithinAt_inv_mul ht)
-    (inv_mul_cancel _) (fun u hu ↦ mul_mem (inv_mem (hgx t ht)) (hgx u hu)) ht hξ w
+    (inv_mul_cancel _) (fun u hu ↦ mul_mem (inv_mem (hgx t ht)) (hgx u hu)) hξ w
   let T : E' →L[ℝ] E' := mfderiv I' I' (fun y : M ↦ g t • y) x
   refine (T.hasFDerivAt.comp_hasDerivWithinAt t hk).congr_of_mem (fun u hu ↦ ?_) ht
   -- On `s`, `g u = g t * k u` with `k u = (g t)⁻¹ * g u` fixing `x`: the chain rule.
@@ -202,7 +203,7 @@ theorem HasLeftTrivializedDerivOn.hasDerivWithinAt_mfderiv_inv_smul_apply
     -- The two sides differ in the tangent space, at `g t` or at `1`, in which they are read.
     (by ext; exact (smul_neg (1 : ℝ) (ξ t)).symm)
   have hk := hasDerivWithinAt_mfderiv_smul_apply_of_eq_one hφ (by simp)
-    (fun u hu ↦ inv_mem (mul_mem (inv_mem (hgx t ht)) (hgx u hu))) ht (neg_mem hξ)
+    (fun u hu ↦ inv_mem (mul_mem (inv_mem (hgx t ht)) (hgx u hu))) (neg_mem hξ)
     ((mfderiv I' I' (fun y : M ↦ (g t)⁻¹ • y) x : E' →L[ℝ] E') w)
   have hA : isotropyLinearization I' x ⟨-ξ t, neg_mem hξ⟩ =
       -isotropyLinearization I' x ⟨ξ t, hξ⟩ := by
