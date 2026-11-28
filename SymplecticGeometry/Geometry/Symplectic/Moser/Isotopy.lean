@@ -135,7 +135,7 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq (f : SmoothEmbedding J I �
   have hβt (u : ℝ) :
       SmoothForm.mpullback (Prod.mk u) (contMDiff_const.prodMk contMDiff_id) γ = βW :=
     SmoothForm.mpullback_prodMk_mpullback_snd βW u
-  obtain ⟨Λ, ⟨C, hC, hΛC⟩, hΛK, hΛ⟩ :=
+  obtain ⟨Λ, ⟨C, hC, hΛC⟩, hΛK, -, hΛ⟩ :=
     SmoothForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv
     (SmoothForm.lineMapFamily τ₀ τ₁ (contDiff_id (n := ∞)))
     (fun t _ ↦ by rw [hσt]; exact hτ₀.add (hτ.smul t))
