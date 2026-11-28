@@ -14,7 +14,8 @@ import TauCeti.Topology.Maps.Proper.CompactlyGenerated
 /-!
 # Proper maps into orders, and closed images of half-lines
 
-This file collects facts about proper maps and maps tending to infinity.
+This file collects facts about proper maps and maps tending to infinity. A continuous map that
+agrees with a proper map outside a compact set is proper (`IsProperMap.congr_cocompact`).
 
 ## Sublevel sets of proper maps bounded below
 
@@ -40,6 +41,14 @@ public section
 open Set
 
 variable {X α : Type*} [TopologicalSpace X] [TopologicalSpace α]
+
+/-- A continuous map into a Hausdorff compactly coherent space that agrees with a proper map
+outside a compact set is proper. -/
+theorem IsProperMap.congr_cocompact [T2Space α] [CompactlyCoherentSpace α] {f g : X → α}
+    (hf : IsProperMap f) (hg : Continuous g) (hfg : g =ᶠ[Filter.cocompact X] f) :
+    IsProperMap g :=
+  isProperMap_iff_tendsto_cocompact.2
+    ⟨hg, (isProperMap_iff_tendsto_cocompact.1 hf).2.congr' hfg.symm⟩
 
 section Preorder
 
