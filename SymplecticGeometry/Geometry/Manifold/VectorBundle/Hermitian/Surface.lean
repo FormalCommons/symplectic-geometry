@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Nonvanishing
+import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.OrthogonalComplement
 
 /-!
 # Unitary frames over manifolds with boundary
@@ -41,10 +42,9 @@ complement is a smooth complex subbundle of complex rank `r + (k - j)` (Tau Ceti
 real rank at least `n + 2`. Over a manifold with nonempty boundary such a bundle has a smooth
 nowhere-zero section
 (`SymplecticGeometry.exists_contMDiffSection_forall_ne_zero_of_boundary_nonempty`), and
-`Bundle.ContMDiffRiemannianMetric.contMDiff_and_orthonormal_vecCons_of_mem_orthogonalSpanFamily`
-normalizes and appends it. This replaces the cutting of the surface into pieces in McDuff–Salamon.
-The trivialization is then
-`Bundle.ContMDiffRiemannianMetric.exists_unitary_trivialization_of_orthonormal`.
+`Bundle.contMDiff_and_orthonormal_vecCons_of_inner_eq_zero` normalizes and appends it. This
+replaces the cutting of the surface into pieces in McDuff–Salamon. The trivialization is then
+`Bundle.exists_unitary_trivialization_of_orthonormal`, at the Hermitian products of `g`.
 
 ## References
 
@@ -112,8 +112,9 @@ theorem exists_orthonormal_contMDiffSection_of_boundary_nonempty_of_le
     have hu : ContMDiff (𝓡∂ (n + 2)) ((𝓡∂ (n + 2)).prod 𝓘(ℝ, F)) ∞
         (fun x ↦ (⟨x, (t x : V x)⟩ : TotalSpace F V)) :=
       hW.contMDiff_totalSpace_inclusion.comp t.contMDiff
-    exact ⟨_, g.contMDiff_and_orthonormal_vecCons_of_mem_orthogonalSpanFamily hI hs hon hu
-      (fun x ↦ by simpa using ht x) fun x ↦ (t x).property⟩
+    exact ⟨_, Bundle.contMDiff_and_orthonormal_vecCons_of_inner_eq_zero hs hon hu
+      (fun x ↦ by simpa using ht x)
+      fun x ↦ (g.mem_orthogonalSpanFamily_iff hI s).mp (t x).property⟩
 
 end Boundary
 
@@ -148,6 +149,7 @@ theorem exists_orthonormal_contMDiffSection_of_boundary_nonempty [FiniteDimensio
   exists_orthonormal_contMDiffSection_of_boundary_nonempty_of_le (n := 0) g hI hS (r := 0) hk
     le_rfl
 
+open scoped SymplecticGeometry.Bundle.ContMDiffHermitianMetric in
 /-- Let `V` be a smooth complex vector bundle with model fibre `F` and a smooth Hermitian metric
 `g` over a compact connected surface `S` whose boundary is not empty, and let `b` be a complex
 basis of `F`. Then `V` has a global trivialization `e`, compatible with its smooth structure, whose
@@ -171,7 +173,8 @@ theorem exists_unitary_trivialization_of_boundary_nonempty
   have : FiniteDimensional ℂ F := b.finiteDimensional_of_finite
   obtain ⟨s, hs, hon⟩ := g.exists_orthonormal_contMDiffSection_of_boundary_nonempty hI hS
     ((finrank_eq_card_basis b).trans (Fintype.card_fin k))
-  obtain ⟨e, he, heU, hL⟩ := g.exists_unitary_trivialization_of_orthonormal hI isOpen_univ
+  let : SymplecticGeometry.Bundle.ContMDiffHermitianMetric (𝓡∂ 2) ∞ F V := ⟨g, hI⟩
+  obtain ⟨e, he, heU, hL⟩ := Bundle.exists_unitary_trivialization_of_orthonormal isOpen_univ
     (fun i ↦ (hs i).contMDiffOn) (fun x _ ↦ hon x) b
   exact ⟨e, he, heU, fun x ↦ hL x (mem_univ x)⟩
 
