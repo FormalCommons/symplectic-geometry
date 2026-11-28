@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Cohomology.LerayHirsch.FiniteCover
 public import SymplecticGeometry.Topology.FiberBundle.Basic
 public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Topology.Category.TopCat.Trivialization
 import SymplecticGeometry.LinearAlgebra.LinearIndependent
 
@@ -152,7 +153,7 @@ private theorem fiberInclusionMap_basis_of_trivializationAt
       TopCat.singularCohomologyMap (ofHom (t'.fiberInclusionMap hx')) d (c d i)) =
       fun i ↦ TopCat.singularCohomologyMap (ofHom (t.fiberInclusionMap hx)) d (c d i) := by
     ext i
-    rw [Function.comp_apply, hφ, singularCohomologyMap_comp, ConcreteCategory.comp_apply]
+    rw [Function.comp_apply, hφ, singularCohomologyMap_comp_apply]
     exact LinearEquiv.ofBijective_apply _ _
   rw [← hb, L.linearIndependent_comp_and_top_le_span_iff]
   exact hc x

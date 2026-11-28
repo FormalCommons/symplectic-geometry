@@ -39,7 +39,8 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   (`SymplecticGeometry.contDiffOn_struweShape`, `SymplecticGeometry.continuousOn_struweShape`,
   `SymplecticGeometry.strictMonoOn_struweShape`), and smooth jointly in its value at `K δ` and
   in `r` (`SymplecticGeometry.contDiffOn_uncurry_struweShape`). A function that agrees with
-  Struwe's shape on `(δ, u)` has slope tending to `+∞` at `δ`
+  Struwe's shape on `(δ, u)` has the Struwe slope there
+  (`SymplecticGeometry.deriv_of_eqOn_struweShape`), with slope tending to `+∞` at `δ`
   (`SymplecticGeometry.tendsto_deriv_of_eqOn_struweShape`), and one that is continuous on
   `(δ, ∞)` and agrees with it on `[δ, u)` is continuous on `[δ, ∞)`
   (`SymplecticGeometry.continuousOn_Ici_of_eqOn_struweShape`). For `δ ≠ 0` it is the shape of
@@ -331,6 +332,15 @@ theorem continuousOn_Ici_of_eqOn_struweShape (hδ : 0 < δ) {c u : ℝ} (hK : 1 
       (eventuallyEq_of_mem (Ico_mem_nhdsGE hu) h) (h ⟨le_rfl, hu⟩)
   · exact (hf.continuousAt (Ioi_mem_nhds hx)).continuousWithinAt
 
+/-- A function that is equal to a Struwe shape on `(δ, u)` has the Struwe slope
+`1 / √(log (r / δ))` at every `r ∈ (δ, u)`. -/
+theorem deriv_of_eqOn_struweShape (hδ : 0 < δ) {c u r : ℝ} (hK : 1 ≤ K) {f : ℝ → ℝ}
+    (h : EqOn f (struweShape δ K c) (Ioo δ u)) (hr : r ∈ Ioo δ u) :
+    deriv f r = 1 / √(log (r / δ)) := by
+  rw [← deriv_struweShape hδ hK c hr.1]
+  refine EventuallyEq.deriv_eq ?_
+  filter_upwards [Ioo_mem_nhds hr.1 hr.2] with x hx using h hx
+
 /-- The slope of a function that is equal to a Struwe shape on `(δ, u)`, for some `u > δ`,
 tends to `+∞` at `δ`. -/
 theorem tendsto_deriv_of_eqOn_struweShape (hδ : 0 < δ) {c u : ℝ} (hK : 1 ≤ K) {f : ℝ → ℝ}
@@ -338,8 +348,7 @@ theorem tendsto_deriv_of_eqOn_struweShape (hδ : 0 < δ) {c u : ℝ} (hK : 1 ≤
     Tendsto (deriv f) (𝓝[>] δ) atTop := by
   refine (tendsto_deriv_struweShape hδ hK c).congr' ?_
   filter_upwards [Ioo_mem_nhdsGT hu] with r hr
-  refine (EventuallyEq.deriv_eq ?_).symm
-  filter_upwards [Ioo_mem_nhds hr.1 hr.2] with x hx using h hx
+  rw [deriv_of_eqOn_struweShape hδ hK h hr, deriv_struweShape hδ hK c hr.1]
 
 /-- Struwe's shape is strictly increasing on `[δ, ∞)`. -/
 theorem strictMonoOn_struweShape (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) :

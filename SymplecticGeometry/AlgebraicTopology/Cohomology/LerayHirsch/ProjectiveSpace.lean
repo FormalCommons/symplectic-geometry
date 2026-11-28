@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.ProjectiveSpace
 import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 import SymplecticGeometry.AlgebraicTopology.Cohomology.LerayHirsch.Bundle
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.AlgebraicTopology.Singular.Nullhomotopic
 import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Cohomology
@@ -129,16 +130,15 @@ theorem eq_zero_of_singularCohomologyMap_eq_zero (hV : finrank ℂ V = n + 1) {X
     (h₂ : TopCat.singularCohomologyMap (TopCat.prodFiberInclusion X _ x₀) 2 c = 0) :
     c = 0 := by
   obtain ⟨a, m, rfl⟩ := exists_eq_add_zsmul_hyperplaneClass hV X c
-  rw [map_add, map_zsmul, ← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp,
-    lift_fst, TopCat.singularCohomologyMap_id, ← ConcreteCategory.comp_apply,
-    ← TopCat.singularCohomologyMap_comp, lift_snd,
+  rw [map_add, map_zsmul, ← TopCat.singularCohomologyMap_comp_apply, lift_fst,
+    TopCat.singularCohomologyMap_id, ← TopCat.singularCohomologyMap_comp_apply, lift_snd,
     TopCat.singularCohomologyMap_const_eq_zero _ two_ne_zero] at h₁
   simp only [ConcreteCategory.id_apply, ModuleCat.hom_zero, LinearMap.zero_apply, zsmul_zero,
     add_zero] at h₁
   subst h₁
   rw [map_zero, zero_add] at h₂ ⊢
-  rw [map_zsmul, ← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp,
-    TopCat.prodFiberInclusion_snd, TopCat.singularCohomologyMap_id, ConcreteCategory.id_apply] at h₂
+  rw [map_zsmul, ← TopCat.singularCohomologyMap_comp_apply, TopCat.prodFiberInclusion_snd,
+    TopCat.singularCohomologyMap_id, ConcreteCategory.id_apply] at h₂
   rw [← map_zsmul, h₂, map_zero]
 
 
@@ -167,12 +167,11 @@ theorem eq_zero_of_singularCohomologyMap_prodMk_eq_zero (hV : finrank ℂ V = n 
   have hc : I.hom (TopCat.singularCohomologyMap e.hom 2 c) = 0 := by
     refine eq_zero_of_singularCohomologyMap_eq_zero hV x₀ y₀ ?_ ?_ <;>
     rw [← TopCat.uliftIntegralCohomologyIso_naturality_apply,
-      ← ConcreteCategory.comp_apply (TopCat.singularCohomologyMap e.hom 2),
-      ← TopCat.singularCohomologyMap_comp]
+      ← TopCat.singularCohomologyMap_comp_apply]
     · rw [he₁, h₁, map_zero]
     · rw [he₂, h₂, map_zero]
   have hce : c = TopCat.singularCohomologyMap e.inv 2 (TopCat.singularCohomologyMap e.hom 2 c) := by
-    rw [← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp, e.inv_hom_id,
+    rw [← TopCat.singularCohomologyMap_comp_apply, e.inv_hom_id,
       TopCat.singularCohomologyMap_id, ConcreteCategory.id_apply]
   rw [hce, ← Iso.hom_inv_id_apply I (TopCat.singularCohomologyMap e.hom 2 c), hc, map_zero,
     map_zero]

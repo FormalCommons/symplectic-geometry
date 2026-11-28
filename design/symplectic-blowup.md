@@ -594,8 +594,9 @@ and `hψ₂`.
   (`exists_family_comp_eqOn`), and Moser's argument along the resulting
   path of cohomologous forms, which vary on a compact set.
 - `exists_diffeomorph_of_family`: if they are joined by a family that moves
-  the centre, the forms are diffeomorphic, by `exists_hamiltonian_comp_eqOn`
-  and the lift of the final Hamiltonian diffeomorphism.
+  the centre, the forms are diffeomorphic, by
+  `IsSymplecticBallFamily.exists_hasHamiltonian_extension` and the lift of
+  the final Hamiltonian diffeomorphism.
 - `exists_diffeotopy_of_simplyConnected` (Corollary 7.1.26): for simply
   connected `M`, `exists_based_family_of_family` and
   `exists_diffeotopy_of_based_family`.

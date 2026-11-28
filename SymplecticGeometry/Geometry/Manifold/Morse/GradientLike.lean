@@ -35,6 +35,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.NormedSpace
 import SymplecticGeometry.Algebra.Order.Field.Basic
 import SymplecticGeometry.Dynamics.Flow.OmegaLimit
 import SymplecticGeometry.Analysis.Convex.Mul
+import SymplecticGeometry.Topology.Compactness.Compact
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PullbackPartialDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -49,8 +50,8 @@ import TauCeti.Geometry.Manifold.Riemannian.Pullback.Basic
 # Gradient-like vector fields
 
 A vector field `X` on a manifold `M` is *gradient-like* for a function `f : M → ℝ`
-(`TauCeti.IsGradientLike f X`) when, for some smooth Riemannian metric `g` and some continuous
-function `δ > 0`,
+(`SymplecticGeometry.IsGradientLike f X`) when, for some smooth Riemannian metric `g` and some
+continuous function `δ > 0`,
 
 `δ x * (g x (X x) (X x) + ‖grad f x‖ ^ 2) ≤ df_x (X x)` for every `x`,
 
@@ -61,84 +62,85 @@ structures are defined. It makes `f` increase strictly along `X` away from the c
 
 ## Main declarations
 
-* `TauCeti.IsGradientLike`: the predicate, with `TauCeti.isGradientLike_def`.
-* `TauCeti.IsGradientLike.mvfderiv_apply_pos`: `df(X) > 0` off the critical points of `f`.
-* `TauCeti.IsGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty`:
+All names below are in the namespace `SymplecticGeometry`.
+
+* `IsGradientLike`: the predicate, with `isGradientLike_def`.
+* `IsGradientLike.mvfderiv_apply_pos`: `df(X) > 0` off the critical points of `f`.
+* `IsGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty`:
   `df(X) > 0` at the points of `f⁻¹(s)`, for any set `s` of values such that `f` has no critical
   point in `f⁻¹(s)`.
-* `TauCeti.IsGradientLike.mvfderiv_apply_pos_of_isRegularValue`: `df(X) > 0` on the level
+* `IsGradientLike.mvfderiv_apply_pos_of_isRegularValue`: `df(X) > 0` on the level
   `f⁻¹(c)` of a regular value `c`;
-  `TauCeti.IsGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_Ico_eq_empty`: the
+  `IsGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_Ico_eq_empty`: the
   same on the level `f⁻¹(a)` when `f` has no critical point in a band `f⁻¹([a, c))` with `a < c`.
-* `TauCeti.IsGradientLike.eq_zero_iff`: `X x = 0` exactly when `x` is a critical point of `f`.
+* `IsGradientLike.eq_zero_iff`: `X x = 0` exactly when `x` is a critical point of `f`.
   This holds already where the inequality holds at the point itself
-  (`TauCeti.eq_zero_iff_mem_criticalPoints_of_mul_le`), and near a point where `X` is
-  gradient-like (`TauCeti.IsGradientLikeAt.eq_zero_iff`).
-* `TauCeti.IsGradientLike.strictMonoOn_comp`, `TauCeti.IsGradientLike.strictMono_comp`: `f`
+  (`eq_zero_iff_mem_criticalPoints_of_mul_le`), and near a point where `X` is
+  gradient-like (`IsGradientLikeAt.eq_zero_iff`).
+* `IsGradientLike.strictMonoOn_comp`, `IsGradientLike.strictMono_comp`: `f`
   increases strictly along an integral curve of `X`, on a convex set of times or on all of `ℝ`,
   that meets no critical point.
-* `TauCeti.IsGradientLike.mvfderiv_apply_nonneg` and `TauCeti.IsGradientLike.monotone_comp`:
+* `IsGradientLike.mvfderiv_apply_nonneg` and `IsGradientLike.monotone_comp`:
   `df(X) ≥ 0` everywhere, so `f` is monotone along every integral curve of `X` along which it is
   differentiable.
-* `TauCeti.IsGradientLike.smul`: `a • X` is gradient-like for a continuous positive `a`.
-* `TauCeti.IsGradientLike.comp`: `X` is gradient-like for `h ∘ f` when `h` is `C¹` with `h' > 0`.
-* `TauCeti.IsGradientLike.mpullback`: the pull-back `VectorField.mpullback Φ X` of a gradient-like
+* `IsGradientLike.smul`: `a • X` is gradient-like for a continuous positive `a`.
+* `IsGradientLike.comp`: `X` is gradient-like for `h ∘ f` when `h` is `C¹` with `h' > 0`.
+* `IsGradientLike.mpullback`: the pull-back `VectorField.mpullback Φ X` of a gradient-like
   field along a smooth map `Φ` with invertible differential, such as a diffeomorphism, is
   gradient-like for `f ∘ Φ`.
-* `TauCeti.isGradientLike_mgradient`: the gradient of `f` for any smooth metric is gradient-like
+* `isGradientLike_mgradient`: the gradient of `f` for any smooth metric is gradient-like
   for `f`, with `δ = 1 / 2`.
-* `TauCeti.isGradientLike_of_mul_le`: on a finite-dimensional normed space, a constant `c > 0`
+* `isGradientLike_of_mul_le`: on a finite-dimensional normed space, a constant `c > 0`
   with `c (‖X‖² + ‖df‖²) ≤ df(X)` everywhere suffices, for the metric
-  `SymplecticGeometry.riemannianMetricToEuclidean` carried over by `toEuclidean`.
-* `TauCeti.IsGradientLikeAt f X x`: `X` is gradient-like for `f` near `x`, that is, the inequality
+  `riemannianMetricToEuclidean` carried over by `toEuclidean`.
+* `IsGradientLikeAt f X x`: `X` is gradient-like for `f` near `x`, that is, the inequality
   holds on a neighbourhood of `x` for some metric and some constant `c > 0`; with
-  `TauCeti.isGradientLikeAt_def`. These points form an open set
-  (`TauCeti.isOpen_setOf_isGradientLikeAt`). On a normed space, a constant `c > 0` with
-  `c (‖X‖² + ‖df‖²) ≤ df(X)` near `x` suffices (`TauCeti.isGradientLikeAt_of_eventually_mul_le`).
-* `TauCeti.isGradientLike_of_forall_isGradientLikeAt` and
-  `TauCeti.IsGradientLike.isGradientLikeAt`: on a σ-compact Hausdorff manifold the condition is
-  local, `TauCeti.isGradientLike_iff_forall_isGradientLikeAt`.
-* `TauCeti.IsGradientLikeAt.one_sub_smul_add_smul` and
-  `TauCeti.IsGradientLike.one_sub_smul_add_smul`: for a fixed field, the condition is convex in
+  `isGradientLikeAt_def`. These points form an open set
+  (`isOpen_setOf_isGradientLikeAt`). On a normed space, a constant `c > 0` with
+  `c (‖X‖² + ‖df‖²) ≤ df(X)` near `x` suffices (`isGradientLikeAt_of_eventually_mul_le`).
+* `isGradientLike_of_forall_isGradientLikeAt` and
+  `IsGradientLike.isGradientLikeAt`: on a σ-compact Hausdorff manifold the condition is
+  local, `isGradientLike_iff_forall_isGradientLikeAt`.
+* `IsGradientLikeAt.one_sub_smul_add_smul` and
+  `IsGradientLike.one_sub_smul_add_smul`: for a fixed field, the condition is convex in
   the function, near a point for differentiable functions, and globally. Near a point, one
   metric and one constant serve for two functions, each with its own field
-  (`TauCeti.IsGradientLikeAt.exists_forall_mul_le_and`).
-* `TauCeti.exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`: along a compact set
+  (`IsGradientLikeAt.exists_forall_mul_le_and`).
+* `exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`: along a compact set
   `K`, on which `X` is continuous and nonzero off an open set `O`, the condition holds for every
   `G` whose differential lies uniformly within `ε` of `(1 - s y) df₁_y + s y df₂_y`, for some `s`
   with values in `[0, 1]`, and equals it on `O`.
-* `TauCeti.IsGradientLikeAt.one_sub_smul_add_smul_right` and
-  `TauCeti.IsGradientLike.one_sub_smul_add_smul_right`: for a fixed function, the condition is
+* `IsGradientLikeAt.one_sub_smul_add_smul_right` and
+  `IsGradientLike.one_sub_smul_add_smul_right`: for a fixed function, the condition is
   convex in the field, near a point and globally. Near a point, one metric and one constant serve
-  for the whole segment (`TauCeti.IsGradientLikeAt.exists_forall_one_sub_smul_add_smul_right`).
-* `TauCeti.exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add`: along a compact set
+  for the whole segment (`IsGradientLikeAt.exists_forall_one_sub_smul_add_smul_right`).
+* `exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add`: along a compact set
   `K`, the fields `(1 - s) • X + s • X' + Z` stay gradient-like near `K` for every `s` with values
   in `[0, 1]` and every small `Z` that vanishes on an open `O`, when `f` has no critical point on
   `K \ O`.
-* `TauCeti.exists_nhds_mul_le_of_mvfderiv_apply_pos`: near a point where `df(X) > 0`, the
+* `exists_nhds_mul_le_of_mvfderiv_apply_pos`: near a point where `df(X) > 0`, the
   inequality holds for every metric and a small constant, when `f` is `C¹` and `X` continuous.
-  Hence `TauCeti.isGradientLikeAt_of_mvfderiv_apply_pos`: on a σ-compact Hausdorff manifold, `X`
+  Hence `isGradientLikeAt_of_mvfderiv_apply_pos`: on a σ-compact Hausdorff manifold, `X`
   is gradient-like for `f` near such a point.
-* `TauCeti.IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`: `X` is gradient-like for `f`
+* `IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`: `X` is gradient-like for `f`
   near `Φ y` when, near `y`, a local diffeomorphism `Φ` carries a gradient-like field for `f'` to
   `X` and `f ∘ Φ = f'`.
-* `TauCeti.IsGradientLike.mem_criticalPoints_of_mapClusterPt_atTop` and
-  `TauCeti.IsGradientLike.mem_criticalPoints_of_mapClusterPt_atBot`: for a flow `Φ` whose orbits
+* `IsGradientLike.mem_criticalPoints_of_mapClusterPt_atTop` and
+  `IsGradientLike.mem_criticalPoints_of_mapClusterPt_atBot`: for a flow `Φ` whose orbits
   are integral curves of `X`, the cluster points of an orbit at `+∞` and at `-∞` are critical
   points of `f`.
-* `TauCeti.IsGradientLike.exists_flow_apply_le_or_mapClusterPt_atBot`: when `f ⁻¹' Icc a b` is
+* `IsGradientLike.exists_flow_apply_le_or_mapClusterPt_atBot`: when `f ⁻¹' Icc a b` is
   compact, the backward orbit of a point of `{f ≤ b}` either reaches `{f ≤ a}` or clusters at
   `-∞`, only at critical points in `f ⁻¹' Icc a b`.
-* `TauCeti.IsGradientLike.exists_mapClusterPt_atTop_of_isCompact` and
-  `TauCeti.IsGradientLike.exists_mem_stableSet_of_isCompact`: a forward orbit from `{a ≤ f}` that
+* `IsGradientLike.exists_mapClusterPt_atTop_of_isCompact` and
+  `IsGradientLike.exists_mem_stableSet_of_isCompact`: a forward orbit from `{a ≤ f}` that
   stays in `{f ≤ b}` clusters at `+∞`, only at critical points in `f ⁻¹' Icc a b`, and lies in
   the stable set of one of them when they are finitely many.
 
 ## Implementation notes
 
-The declarations about gradient-like fields are in the namespace `TauCeti`, since they concern
-only Tau Ceti's and Mathlib's notions. The metric is a `Bundle.ContMDiffRiemannianMetric`, and
-the norm of the gradient is taken for the `RiemannianBundle` instance that it defines, as in
+The metric is a `Bundle.ContMDiffRiemannianMetric`, and the norm of the gradient is taken for the
+`RiemannianBundle` instance that it defines, as in
 Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.exists_contMDiffRiemannianMetric_neg_mgradient_eq`; this
 instance is introduced in the statements only.
 
@@ -167,6 +169,11 @@ only a smaller constant. For one metric and one constant, the fibrewise conditio
 in the differential of the function, since the square is convex. For convex combinations of
 fields the same comparison of metrics applies, and the fibrewise condition is convex in the field,
 since `df` is linear in it and `v ↦ g(v, v)` is convex.
+
+Both small-perturbation results along a compact set `K` are first proved near each point of `K`,
+with one bound for every perturbation, and with the points of `O` and those off `O` treated
+apart. The library's `IsCompact.exists_isOpen_forall_of_forall_exists_isOpen` then gives one
+open `V ⊇ K` and one bound.
 
 For `IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`, the metric near `Φ y` is the
 metric of the field on `M'` pulled back along the local inverse `Ψ` of `Φ`, which is smooth and
@@ -203,9 +210,9 @@ public section
 open Bundle Set
 open scoped ContDiff Manifold Topology
 
-open TauCeti.Manifold SymplecticGeometry
+open TauCeti TauCeti.Manifold
 
-namespace TauCeti
+namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
@@ -221,7 +228,7 @@ def IsGradientLike (f : M → ℝ) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x)
       ∀ x, δ x * (g.inner x (X x) (X x) + ‖mgradient 𝓘(ℝ, E) f x‖ ^ 2) ≤
         mvfderiv 𝓘(ℝ, E) f x (X x)
 
-/-- The definition of `TauCeti.IsGradientLike`, unfolded. -/
+/-- The definition of `SymplecticGeometry.IsGradientLike`, unfolded. -/
 theorem isGradientLike_def (f : M → ℝ) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) :
     IsGradientLike f X ↔
       ∃ g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x),
@@ -488,7 +495,7 @@ section Local
 a smooth Riemannian metric `g` and a constant `c > 0`, such that
 `c * (g y (X y) (X y) + ‖grad f y‖ ^ 2) ≤ df_y (X y)` for every `y ∈ U`, the gradient and its norm
 being those of `g`. On a σ-compact Hausdorff manifold, `X` is gradient-like for `f` exactly when
-this holds at every point (`TauCeti.isGradientLike_iff_forall_isGradientLikeAt`). -/
+this holds at every point (`SymplecticGeometry.isGradientLike_iff_forall_isGradientLikeAt`). -/
 def IsGradientLikeAt (f : M → ℝ) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (x : M) : Prop :=
   ∃ U ∈ 𝓝 x,
     ∃ g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x),
@@ -497,7 +504,7 @@ def IsGradientLikeAt (f : M → ℝ) (X : (x : M) → TangentSpace 𝓘(ℝ, E) 
       ∀ y ∈ U, c * (g.inner y (X y) (X y) + ‖mgradient 𝓘(ℝ, E) f y‖ ^ 2) ≤
         mvfderiv 𝓘(ℝ, E) f y (X y)
 
-/-- The definition of `TauCeti.IsGradientLikeAt`, unfolded. -/
+/-- The definition of `SymplecticGeometry.IsGradientLikeAt`, unfolded. -/
 theorem isGradientLikeAt_def (f : M → ℝ) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (x : M) :
     IsGradientLikeAt f X x ↔ ∃ U ∈ 𝓝 x,
       ∃ g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x),
@@ -559,7 +566,7 @@ theorem IsGradientLikeAt.eq_zero_iff {x : M} (h : IsGradientLikeAt f X x) :
   exact eq_zero_iff_mem_criticalPoints_of_mul_le g.toRiemannianMetric hc
     (hg x (mem_of_mem_nhds hU))
 
-/-- The inequality of `TauCeti.IsGradientLike` at `y`, with the constant `δ` and with a bilinear
+/-- The inequality of `IsGradientLike` at `y`, with the constant `δ` and with a bilinear
 form `s` on `T_y M` in place of the metric, put in a form that is convex in `s`: the bound
 `‖grad f y‖ ^ 2 ≤ R` is replaced by `(df_y v) ^ 2 ≤ R * s v v` for all `v`. -/
 private def gradientLikeCondition (f : M → ℝ) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (δ : ℝ)
@@ -590,7 +597,7 @@ private theorem convex_gradientLikeCondition (δ : ℝ) (y : M) :
     smul_eq_mul] using this.2.2
 
 /-- For a metric `g`, the condition `gradientLikeCondition` on `g` at `y` is the inequality of
-`TauCeti.IsGradientLike` at `y`. -/
+`SymplecticGeometry.IsGradientLike` at `y`. -/
 private theorem inner_mem_gradientLikeCondition_iff
     (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
     {δ : ℝ} (hδ : 0 ≤ δ) (y : M) :
@@ -625,7 +632,7 @@ private theorem inner_mem_gradientLikeCondition_iff
           rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hcs hδ
       _ ≤ _ := mul_le_mul_of_nonneg_right hR hvv
 
-/-- If the inequality of `TauCeti.IsGradientLike` holds at `y` for a metric `g` with a constant
+/-- If the inequality of `IsGradientLike` holds at `y` for a metric `g` with a constant
 `δ'`, then `g` satisfies `gradientLikeCondition` at `y` with any constant `δ ∈ [0, δ']`. -/
 private theorem inner_mem_gradientLikeCondition_of_le
     (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
@@ -752,7 +759,7 @@ theorem IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt [T2Space M]
   exact (isGradientLikeAt_def f X (Φ y)).2 ⟨K, hK, G, c, hc, fun x hx ↦
     (inner_mem_gradientLikeCondition_iff G hc.le x).1 (hG x hx)⟩
 
-/-- Near a point `x` with `df_x (X x) > 0`, the inequality of `TauCeti.IsGradientLike` holds for
+/-- Near a point `x` with `df_x (X x) > 0`, the inequality of `IsGradientLike` holds for
 every smooth metric `g` with some constant `c > 0`, when `f` is `C¹` at `x` and `X` is continuous
 at `x`. -/
 theorem exists_nhds_mul_le_of_mvfderiv_apply_pos
@@ -792,7 +799,7 @@ theorem exists_nhds_mul_le_of_mvfderiv_apply_pos
 
 /-- On a σ-compact Hausdorff manifold, `X` is gradient-like for `f` near every point `x` with
 `df_x (X x) > 0`, when `f` is `C¹` at `x` and `X` is continuous at `x`. With
-`TauCeti.isGradientLike_of_forall_isGradientLikeAt`, this leaves only the critical points of `f`
+`isGradientLike_of_forall_isGradientLikeAt`, this leaves only the critical points of `f`
 to check. -/
 theorem isGradientLikeAt_of_mvfderiv_apply_pos [T2Space M] [SigmaCompactSpace M] {x : M}
     (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 f x)
@@ -976,7 +983,7 @@ private theorem mem_gradientLikeCondition_smul_add_smul {X' : (x : M) → Tangen
 /-- **Convex combinations of fields, locally, with a common constant.** If `X` and `X'` are
 gradient-like for `f` near `x`, then there are a neighbourhood `U` of `x`, a smooth metric `g` and
 a constant `c > 0` with which every field `(1 - s) • X + s • X'`, `s ∈ [0, 1]`, satisfies the
-inequality of `TauCeti.IsGradientLikeAt` on `U`. -/
+inequality of `SymplecticGeometry.IsGradientLikeAt` on `U`. -/
 theorem IsGradientLikeAt.exists_forall_one_sub_smul_add_smul_right
     {X' : (x : M) → TangentSpace 𝓘(ℝ, E) x} {x : M}
     (h : IsGradientLikeAt f X x) (h' : IsGradientLikeAt f X' x) :
@@ -1012,7 +1019,7 @@ theorem IsGradientLike.one_sub_smul_add_smul_right [T2Space M] [SigmaCompactSpac
 
 /-- If `X₁` is gradient-like near `x` for `f₁` and `X₂` for `f₂`, then on some neighbourhood of
 `x` one smooth metric `g` and one constant `c > 0` give the inequality of
-`TauCeti.IsGradientLikeAt` for both pairs. -/
+`SymplecticGeometry.IsGradientLikeAt` for both pairs. -/
 theorem IsGradientLikeAt.exists_forall_mul_le_and {f₁ f₂ : M → ℝ}
     {X₁ X₂ : (x : M) → TangentSpace 𝓘(ℝ, E) x} {x : M}
     (h₁ : IsGradientLikeAt f₁ X₁ x) (h₂ : IsGradientLikeAt f₂ X₂ x) :
@@ -1031,7 +1038,7 @@ theorem IsGradientLikeAt.exists_forall_mul_le_and {f₁ f₂ : M → ℝ}
       (inner_mem_gradientLikeCondition_iff g hc.le y).1 (H y hy).2⟩⟩
 
 /-- The pointwise estimate behind
-`TauCeti.exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`: if `X y` satisfies the
+`exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`: if `X y` satisfies the
 gradient-like inequality for `f₁` and `f₂` at `y` with the metric `g` and a constant `c > 0`, and
 `(dG_y - ((1 - s) df₁_y + s df₂_y)) v` has square at most `e² g(v, v)` for every `v`, where
 `s ∈ [0, 1]` and `16 e² ≤ c² g(X y, X y)`, then `X y` satisfies the inequality for `G` with the
@@ -1078,10 +1085,10 @@ private theorem mul_le_mvfderiv_apply_of_sq_sub_apply_le
   rw [hd, add_sub_cancel] at key
   rwa [ContinuousLinearMap.apply_apply, add_comm (‖_‖ ^ 2)] at key
 
-/-- The local step of `TauCeti.exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`.
+/-- The local step of `exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`.
 Let `X` be gradient-like near `y` for `f₁` and `f₂`, and, unless `y ∈ O`, continuous at `y` and
 nonzero there. Then near `y` one metric `h`, one constant `c > 0` and one bound `ε > 0` give the
-inequality of `TauCeti.IsGradientLikeAt` for every function `G` whose differential at `z` differs
+inequality of `IsGradientLikeAt` for every function `G` whose differential at `z` differs
 from `(1 - σ) df₁_z + σ df₂_z`, `σ ∈ [0, 1]`, by a form of norm at most `ε` for the metric `g`,
 and equals it when `z ∈ O`. -/
 private theorem exists_nhds_forall_mul_le_mvfderiv_apply
@@ -1163,34 +1170,33 @@ theorem exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le
       (∀ y ∈ V ∩ O, mvfderiv 𝓘(ℝ, E) G y =
         (1 - s y) • mvfderiv 𝓘(ℝ, E) f₁ y + s y • mvfderiv 𝓘(ℝ, E) f₂ y) →
       ∀ y ∈ V, IsGradientLikeAt G X y := by
-  choose W hW h c hc ε hε H using fun y (hy : y ∈ K) ↦
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  refine (hK.exists_isOpen_forall_of_forall_exists_isOpen (ι := (M → ℝ) × (M → ℝ))
+    (A := fun y ε i ↦ i.2 y ∈ Icc (0 : ℝ) 1 ∧
+      ‖mvfderiv 𝓘(ℝ, E) i.1 y -
+        ((1 - i.2 y) • mvfderiv 𝓘(ℝ, E) f₁ y + i.2 y • mvfderiv 𝓘(ℝ, E) f₂ y)‖ ≤ ε ∧
+      (y ∈ O → mvfderiv 𝓘(ℝ, E) i.1 y =
+        (1 - i.2 y) • mvfderiv 𝓘(ℝ, E) f₁ y + i.2 y • mvfderiv 𝓘(ℝ, E) f₂ y))
+    (C := fun y i ↦ IsGradientLikeAt i.1 X y)
+    (fun _ _ _ _ hεε' h ↦ ⟨h.1, h.2.1.trans hεε', h.2.2⟩) fun y hy ↦ ?_).imp
+    fun V ⟨hV, hKV, ε, hε, H⟩ ↦ ⟨hV, hKV, ε, hε, fun G s hs hG hGO ↦
+      H (G, s) fun y hy ↦ ⟨hs y hy, hG y hy, fun hyO ↦ hGO y ⟨hy, hyO⟩⟩⟩
+  obtain ⟨W, hW, h, c, hc, ε, hε, H⟩ :=
     exists_nhds_forall_mul_le_mvfderiv_apply g hO (h₁ y hy) (h₂ y hy)
       fun hyO ↦ ⟨hX y ⟨hy, hyO⟩, hX₀ y ⟨hy, hyO⟩⟩
-  -- Finitely many of the neighbourhoods `W y` cover `K`.
-  obtain ⟨t, ht⟩ := hK.elim_nhds_subcover' (fun y hy ↦ interior (W y hy))
-    fun y hy ↦ interior_mem_nhds.2 (hW y hy)
-  set V := ⋃ y ∈ t, interior (W y y.prop)
-  have hV : IsOpen V := isOpen_biUnion fun _ _ ↦ isOpen_interior
-  -- A bound `ε₀ > 0` below each of the finitely many bounds `ε y`.
-  have hev : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ y ∈ t, δ ≤ ε y y.prop :=
-    (Filter.eventually_all_finset t).2 fun y _ ↦
-      Filter.mem_of_superset (Ioo_mem_nhdsGT (hε y y.prop)) fun _ hδ ↦ hδ.right.le
-  obtain ⟨ε₀, hε₀t, hε₀⟩ := (hev.and self_mem_nhdsWithin).exists
-  refine ⟨V, hV, ht, ε₀, hε₀, fun G s hs hG hGO x hx ↦ ?_⟩
-  obtain ⟨y, hyt, hxy⟩ := mem_iUnion₂.1 hx
-  refine (isGradientLikeAt_def G X x).2 ⟨_, Filter.inter_mem (isOpen_interior.mem_nhds hxy)
-    (hV.mem_nhds hx), h y y.prop, c y y.prop, hc y y.prop, fun z ⟨hzW, hzV⟩ ↦ ?_⟩
-  refine H y y.prop z (interior_subset hzW) G (s z) (hs z hzV) (fun v ↦ ?_)
-    fun hzO ↦ hGO z ⟨hzV, hzO⟩
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hv := ((ContinuousLinearMap.opNorm_le_iff hε₀.le).1 (hG z hzV) v).trans
-    (mul_le_mul_of_nonneg_right (hε₀t y hyt) (norm_nonneg v))
+  refine ⟨interior W, isOpen_interior, mem_interior_iff_mem_nhds.2 hW, ε, hε, fun i hi x hx ↦
+    (isGradientLikeAt_def i.1 X x).2 ⟨interior W, isOpen_interior.mem_nhds hx, h, c, hc,
+      fun z hz ↦ ?_⟩⟩
+  obtain ⟨hzs, hzG, hzO⟩ := hi z hz
+  refine H z (interior_subset hz) i.1 (i.2 z) hzs (fun v ↦ ?_) hzO
+  -- The bound on the operator norm gives the bound on each value.
+  have hv := (ContinuousLinearMap.opNorm_le_iff hε.le).1 hzG v
   rw [Real.norm_eq_abs] at hv
   rw [← g.norm_sq, ← mul_pow]
   exact (sq_abs _).symm.trans_le (pow_le_pow_left₀ (abs_nonneg _) hv 2)
 
 /-- The step at a point `y` off `O` of
-`TauCeti.exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add`: if `X` and `X'` are
+`exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add`: if `X` and `X'` are
 gradient-like for `f` near `y`, `f` is `C¹` at `y` and `y` is not a critical point of `f`, then
 on some open `W ∋ y` every field `(1 - s) • X + s • X' + Z` with `s` in `[0, 1]` and `Z` small for
 `g` is gradient-like for `f` near each point of `W`. -/
@@ -1223,8 +1229,8 @@ private theorem exists_isOpen_forall_isGradientLikeAt_add_of_notMem_criticalPoin
   obtain ⟨W, hWsub, hWo, hyW⟩ := mem_nhds_iff.1 (Filter.inter_mem hK
     ((continuousAt_norm_sq_mgradient hf).eventually
       (lt_mem_nhds (half_lt_self hGy))))
-  set δ := min (c / 4) (1 / 2)
-  have hδ : 0 < δ := lt_min (by positivity) (by norm_num)
+  set δ := min (c ^ 2 / 4) 1
+  have hδ : 0 < δ := lt_min (by positivity) one_pos
   refine ⟨W, hWo, hyW, min 1 (δ ^ 2 * q / C), by positivity, fun s hs Z hZ x hx ↦ ?_⟩
   refine (isGradientLikeAt_def _ _ x).2 ⟨W, hWo.mem_nhds hx, g', c / 2, half_pos hc, fun p hp ↦ ?_⟩
   obtain ⟨hpK, hpG⟩ := hWsub hp
@@ -1245,21 +1251,12 @@ private theorem exists_isOpen_forall_isGradientLikeAt_add_of_notMem_criticalPoin
       _ ≤ δ ^ 2 * ‖G‖ ^ 2 := by gcongr; exact hpG.le
   have hb : ‖Z p‖ ≤ δ * ‖G‖ :=
     pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero |>.1 (by rwa [mul_pow])
-  -- `df(Z) ≥ -‖Z‖ ‖G‖`, by Cauchy–Schwarz.
-  have hD : -(‖Z p‖ * ‖G‖) ≤ mvfderiv 𝓘(ℝ, E) f p (Z p) := by
-    rw [← inner_mgradient, mul_comm]
-    exact neg_le_of_abs_le (abs_real_inner_le_norm _ _)
-  -- `c ‖Z‖ ^ 2 ≤ (c / 4) ‖G‖ ^ 2` and `‖Z‖ ‖G‖ ≤ (c / 4) ‖G‖ ^ 2`.
-  have hδ₂ : δ ^ 2 ≤ 1 / 4 := by nlinarith [min_le_right (c / 4) (1 / 2)]
-  have he : c * ‖Z p‖ ^ 2 + ‖Z p‖ * ‖G‖ ≤ c / 2 * ‖G‖ ^ 2 := by
-    nlinarith [mul_le_mul_of_nonneg_right hb (norm_nonneg G),
-      mul_le_mul_of_nonneg_right (min_le_left (c / 4) (1 / 2)) (sq_nonneg ‖G‖),
-      mul_le_mul_of_nonneg_left hZ' hc.le,
-      mul_le_mul_of_nonneg_left hδ₂ (mul_nonneg hc.le (sq_nonneg ‖G‖))]
+  -- `δ ≤ 1` and `δ ≤ c² / 4` give `2 (δ + δ²) ≤ c²`.
+  have hη : 2 * (δ + δ ^ 2) ≤ c ^ 2 := by
+    nlinarith [min_le_left (c ^ 2 / 4) 1, min_le_right (c ^ 2 / 4) 1]
   rw [← g'.norm_sq] at hH ⊢
-  have := mul_le_apply_one_sub_smul_add_smul_add_of_le (φ := mvfderiv 𝓘(ℝ, E) f p) (s := 0)
-    hc.le ⟨le_rfl, zero_le_one⟩ hH hH hD he
-  simpa only [sub_zero, one_smul, zero_smul, add_zero] using this
+  rw [norm_mgradient_eq_norm_mvfderiv] at hH hb ⊢
+  exact ContinuousLinearMap.mul_le_apply_add hc.le hH hη hb
 
 /-- **Small perturbations of convex combinations of fields along a compact set.** Let `K` be
 compact and `O` open, let `X` and `X'` be gradient-like for `f` near each point of `K`, and let
@@ -1279,35 +1276,26 @@ theorem exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add
       ∀ Z : (x : M) → TangentSpace 𝓘(ℝ, E) x, (∀ x ∈ V, ‖Z x‖ ≤ ε) → (∀ x ∈ V ∩ O, Z x = 0) →
         ∀ x ∈ V, IsGradientLikeAt f (fun y ↦ (1 - s y) • X y + s y • X' y + Z y) x := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  refine hK.induction_on (p := fun S ↦ ∃ V, IsOpen V ∧ S ⊆ V ∧ ∃ ε > 0,
-      ∀ s : M → ℝ, (∀ x ∈ V, s x ∈ Icc (0 : ℝ) 1) →
-      ∀ Z : (x : M) → TangentSpace 𝓘(ℝ, E) x, (∀ x ∈ V, ‖Z x‖ ≤ ε) → (∀ x ∈ V ∩ O, Z x = 0) →
-        ∀ x ∈ V, IsGradientLikeAt f (fun y ↦ (1 - s y) • X y + s y • X' y + Z y) x)
-    ⟨∅, isOpen_empty, subset_rfl, 1, one_pos, fun _ _ _ _ _ _ h ↦ h.elim⟩
-    (fun S T hST ⟨V, hV, hTV, hε⟩ ↦ ⟨V, hV, hST.trans hTV, hε⟩) ?_ fun x hx ↦ ?_
-  · rintro S T ⟨V₁, hV₁, hSV₁, ε₁, hε₁, H₁⟩ ⟨V₂, hV₂, hTV₂, ε₂, hε₂, H₂⟩
-    refine ⟨V₁ ∪ V₂, hV₁.union hV₂, union_subset_union hSV₁ hTV₂, min ε₁ ε₂, lt_min hε₁ hε₂,
-      fun s hs Z hZ hZO x hx ↦ ?_⟩
-    rcases hx with hx | hx
-    · exact H₁ s (fun y hy ↦ hs y (.inl hy)) Z (fun y hy ↦ (hZ y (.inl hy)).trans (min_le_left _ _))
-        (fun y hy ↦ hZO y ⟨.inl hy.1, hy.2⟩) x hx
-    · exact H₂ s (fun y hy ↦ hs y (.inr hy)) Z
-        (fun y hy ↦ (hZ y (.inr hy)).trans (min_le_right _ _))
-        (fun y hy ↦ hZO y ⟨.inr hy.1, hy.2⟩) x hx
+  refine (hK.exists_isOpen_forall_of_forall_exists_isOpen
+    (ι := (M → ℝ) × ((x : M) → TangentSpace 𝓘(ℝ, E) x))
+    (A := fun x ε i ↦ i.1 x ∈ Icc (0 : ℝ) 1 ∧ ‖i.2 x‖ ≤ ε ∧ (x ∈ O → i.2 x = 0))
+    (C := fun x i ↦ IsGradientLikeAt f (fun y ↦ (1 - i.1 y) • X y + i.1 y • X' y + i.2 y) x)
+    (fun _ _ _ _ hεε' h ↦ ⟨h.1, h.2.1.trans hεε', h.2.2⟩) fun x hx ↦ ?_).imp
+    fun V ⟨hV, hKV, ε, hε, H⟩ ↦ ⟨hV, hKV, ε, hε, fun s hs Z hZ hZO ↦
+      H (s, Z) fun y hy ↦ ⟨hs y hy, hZ y hy, fun hyO ↦ hZO y ⟨hy, hyO⟩⟩⟩
   by_cases hxO : x ∈ O
   · -- Near a point of `O`, the field is not perturbed and the convex combinations suffice.
     obtain ⟨U, hU, g', c, hc, H⟩ := (hX x hx).exists_forall_one_sub_smul_add_smul_right (hX' x hx)
     obtain ⟨W, hWsub, hWo, hxW⟩ := mem_nhds_iff.1 (Filter.inter_mem hU (hO.mem_nhds hxO))
-    refine ⟨W, mem_nhdsWithin_of_mem_nhds (hWo.mem_nhds hxW), W, hWo, subset_rfl, 1, one_pos,
-      fun s hs Z _ hZO y hy ↦ (isGradientLikeAt_def _ _ y).2
-        ⟨W, hWo.mem_nhds hy, g', c, hc, fun p hp ↦ ?_⟩⟩
+    refine ⟨W, hWo, hxW, 1, one_pos, fun i hi y hy ↦ (isGradientLikeAt_def _ _ y).2
+      ⟨W, hWo.mem_nhds hy, g', c, hc, fun p hp ↦ ?_⟩⟩
     have hp' := hWsub hp
-    simpa only [hZO p ⟨hp, hp'.2⟩, add_zero] using H (s p) (hs p hp) p hp'.1
+    simpa only [(hi p hp).2.2 hp'.2, add_zero] using H (i.1 p) (hi p hp).1 p hp'.1
   · obtain ⟨W, hWo, hxW, ε, hε, H⟩ :=
       exists_isOpen_forall_isGradientLikeAt_add_of_notMem_criticalPoints g (hX x hx) (hX' x hx)
         (hf x ⟨hx, hxO⟩) (hcrit x ⟨hx, hxO⟩)
-    exact ⟨W, mem_nhdsWithin_of_mem_nhds (hWo.mem_nhds hxW), W, hWo, subset_rfl, ε, hε,
-      fun s hs Z hZ _ ↦ H s hs Z hZ⟩
+    exact ⟨W, hWo, hxW, ε, hε, fun i hi ↦
+      H i.1 (fun y hy ↦ (hi y hy).1) i.2 fun y hy ↦ (hi y hy).2.1⟩
 
 end Local
 
@@ -1429,6 +1417,6 @@ end IsGradientLike
 
 end Flow
 
-end TauCeti
+end SymplecticGeometry
 
 end

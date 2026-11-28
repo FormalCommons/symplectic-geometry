@@ -19,6 +19,7 @@ public import TauCeti.LinearAlgebra.Orientation.ShortExact
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Manifold.Immersion.NormalSpace.Basic
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Geometry.Manifold.Orientation.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Orientation
@@ -292,7 +293,7 @@ theorem selfIntersectionNumber_compDiffeomorphOfBoundaryless_symm [T2Space M] [C
         finrank_euclideanSpace_fin) (finrank_self ℂ),
     Manifold.Orientation.evalFundamentalClass_toHomologicalOrientation_map hF
       finrank_euclideanSpace_fin o e hn,
-    ← ModuleCat.comp_apply, ← TopCat.singularCohomologyMap_comp]
+    ← TopCat.singularCohomologyMap_comp_apply]
   -- The pull-back along `e` and then along its inverse is the identity.
   have hid : TopCat.ofHom (e.toHomeomorph : C(C, M)) ≫
       TopCat.ofHom (e.symm.toHomeomorph : C(M, C)) = 𝟙 (TopCat.of C) := by

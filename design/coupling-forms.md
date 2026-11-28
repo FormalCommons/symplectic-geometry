@@ -74,9 +74,10 @@ differ.
   fibre inclusion is a closed embedding onto a fibre; when `B` is empty,
   `M` is empty and every statement below holds trivially. A statement whose
   conclusion does not mention `IsCouplingTwoForm` derives a compact `F` in
-  its proof, so `hasHamiltonianDiscHolonomy_tfae` and the corollaries of
-  `SimplyConnected.lean` take no hypothesis on `F` beyond
-  `[ConnectedSpace F]`. `IsCouplingTwoForm` is declared under
+  its proof, so `hasHamiltonianDiscHolonomy_tfae` takes no hypothesis on
+  `F` beyond `[PreconnectedSpace F]`, and the corollaries of
+  `SimplyConnected.lean` none beyond `[ConnectedSpace F]`.
+  `IsCouplingTwoForm` is declared under
   `[CompactSpace F] [T2Space F]`, since its normalization is a fibre
   integral, so a statement that mentions it needs both instances among its
   own hypotheses; a compact `F` obtained inside a proof comes too late.
@@ -314,7 +315,7 @@ and `HamiltonianCurvature.lean`; the latter imports `Curvature.lean` through
   $\iota(\Omega_\Gamma(w_1,w_2))\sigma$ is exact, which gives the
   Hamiltonian.
 - The equivalence, `hasHamiltonianDiscHolonomy_tfae`: for `[CompactSpace M]`,
-  `[ConnectedSpace F]` and a symplectic connection, `List.TFAE` of
+  `[PreconnectedSpace F]` and a symplectic connection, `List.TFAE` of
   `HasHamiltonianDiscHolonomy`, `HasHamiltonianCurvature` and the local
   condition of `hasHamiltonianCurvature_iff_local`. Its docstring ends with
   "Milestone: *Curvature identity for symplectic connections*."

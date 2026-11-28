@@ -51,6 +51,12 @@ The family of Cieliebak and Eliashberg's Proposition 4.27, glued from the famili
   bridge leaves are below `1` or equal to `F ℓ` (`SymplecticGeometry.bridgeFamily_le_or_eq`), and
   further out below the standard leaf `ℓ` or equal to `F ℓ`
   (`SymplecticGeometry.bridgeFamily_le_sqrt_or_eq`).
+  The slopes of the leaves are bounded below piece by piece, from the bounds of the pieces: on
+  `(δ, 3 δ]` every leaf `ℓ ∈ [-8 δ, ℓₜ]` has at least the Struwe slope `1 / √(log (r / δ))`
+  (`SymplecticGeometry.one_div_sqrt_log_le_deriv_surroundFamily`), the leaves
+  `ℓ ∈ [-8 δ, ℓ₀]` have slope at least `2 / 3` on `(δ, ∞)`
+  (`SymplecticGeometry.two_div_three_le_deriv_surroundFamily`), and the leaves
+  `ℓ ∈ [ℓ₀, ℓₜ]` are above `ℓ₀` at `δ` (`SymplecticGeometry.lt_surroundFamily_self`).
 
 * `SymplecticGeometry.exists_convexShapeFamily_surround` (Proposition 4.27): for `0 < γ` and
   every small enough `δ > 0`, the glued family with `L` large, `F` and `ℓ₀ = C δ` from
@@ -472,6 +478,70 @@ theorem surroundFamily_le_surroundFamily_one {γ' r : ℝ} (hL : 0 < L) (hδ : 0
     exact hbridge ⟨h7.le, h2⟩
   · rw [surroundFamily_of_lt hδ.le h7 h2]
     exact hFle ℓ ⟨by linarith, hℓ₂⟩ r hr
+
+/-! ### Lower bounds on the slopes of the glued family -/
+
+/-- **The slope of the glued family near the cylinder.** Let `L` be a cutoff scale, `δ > 0`,
+`15 δ / 2 < ℓ₀`, `M ≥ 0` and `2 ℓ₀ ≤ ℓₜ`, and let every `F ℓ`, `ℓ ∈ [ℓ₀, ℓₜ]`, be a constant
+plus `struweShape δ 4 0` on `[δ, 9 δ / 2]`. Then for `ℓ ∈ [-8 δ, ℓₜ]` and `r ∈ (δ, 3 δ]` the
+slope of the leaf `ℓ` of the glued family at `r` is at least the Struwe slope
+`1 / √(log (r / δ))`. -/
+theorem one_div_sqrt_log_le_deriv_surroundFamily {ℓₜ r : ℝ} (hL : IsCutoffScale L)
+    (hδ : 0 < δ) (hℓ₀ : 15 * δ / 2 < ℓ₀) (hM : 0 ≤ M) (hℓₜ : 2 * ℓ₀ ≤ ℓₜ)
+    (hFS : ∀ ℓ ∈ Icc ℓ₀ ℓₜ, ∃ c, ∀ r ∈ Icc δ (9 * δ / 2), F ℓ r = c + struweShape δ 4 0 r)
+    (hℓ : ℓ ∈ Icc (-8 * δ) ℓₜ) (hr : r ∈ Ioc δ (3 * δ)) :
+    1 / √(log (r / δ)) ≤ deriv (surroundFamily L δ ℓ₀ M F ℓ) r := by
+  obtain ⟨⟨hℓ₁, hℓ₂⟩, hr₁, hr₃⟩ := And.intro hℓ hr
+  rcases le_or_gt ℓ 0 with h0 | h0
+  · rw [surroundFamily_of_nonpos h0]
+    exact one_div_sqrt_log_le_deriv_sqrtSubLeaf hL hδ ⟨hℓ₁, h0⟩ hr₁
+  rcases le_or_gt ℓ (7 * δ) with h7 | h7
+  · rw [surroundFamily_of_pos_of_le h0 h7]
+    exact one_div_sqrt_log_le_deriv_struweSwitchLeaf hL hδ ⟨h0.le, h7⟩ hr₁
+  rcases le_or_gt ℓ (2 * ℓ₀) with h2 | h2
+  · rw [surroundFamily_of_lt_of_le hδ.le h7 h2]
+    exact one_div_sqrt_log_le_deriv_bridgeFamily hL hδ hℓ₀ hM
+      (fun ℓ h ↦ (hFS ℓ (Icc_subset_Icc_right hℓₜ h)).imp fun _ hc r hr ↦ hc r ⟨hr.1.le, hr.2⟩)
+      ⟨h7.le, h2⟩ hr
+  · -- Near the cylinder `F ℓ` is a Struwe shape.
+    rw [surroundFamily_of_lt hδ.le h7 h2]
+    obtain ⟨c, hc⟩ := hFS ℓ ⟨by linarith, hℓ₂⟩
+    refine (deriv_of_eqOn_struweShape hδ (K := 4) (c := c) (u := 9 * δ / 2) (by norm_num)
+      (fun x hx ↦ ?_) ⟨hr₁, by linarith⟩).ge
+    rw [hc x ⟨hx.1.le, hx.2.le⟩, ← struweShape_add, add_zero]
+
+/-- **The slope of the low leaves of the glued family.** Let `L` be a cutoff scale, `δ > 0` and
+`M ≥ 0`. Then for `ℓ ∈ [-8 δ, ℓ₀]` the slope of the leaf `ℓ` of the glued family is at least
+`2 / 3` at every `r > δ`. -/
+theorem two_div_three_le_deriv_surroundFamily {r : ℝ} (hL : IsCutoffScale L) (hδ : 0 < δ)
+    (hM : 0 ≤ M) (hℓ : ℓ ∈ Icc (-8 * δ) ℓ₀) (hr : δ < r) :
+    2 / 3 ≤ deriv (surroundFamily L δ ℓ₀ M F ℓ) r := by
+  obtain ⟨hℓ₁, hℓ₂⟩ := hℓ
+  rcases le_or_gt ℓ 0 with h0 | h0
+  · rw [surroundFamily_of_nonpos h0]
+    linarith [seven_le_deriv_sqrtSubLeaf hL hδ ⟨hℓ₁, h0⟩ hr]
+  rcases le_or_gt ℓ (7 * δ) with h7 | h7
+  · rw [surroundFamily_of_pos_of_le h0 h7]
+    linarith [one_le_deriv_struweSwitchLeaf hL hδ ⟨h0.le, h7⟩ hr]
+  · rw [surroundFamily_of_lt_of_le hδ.le h7 (by linarith)]
+    exact two_div_three_le_deriv_bridgeFamily hL hδ hM F ⟨h7.le, hℓ₂⟩ hr
+
+/-- **The corners of the high leaves of the glued family are high.** Let `δ > 0`,
+`15 δ / 2 < ℓ₀`, `M ≥ 0` and `2 ℓ₀ ≤ ℓₜ`, and let every `F ℓ`, `ℓ ∈ [ℓ₀, ℓₜ]`, be a constant
+plus `struweShape δ 4 0` on `[δ, 9 δ / 2]` and at least `ℓ` on `[δ, ∞)`. Then for
+`ℓ ∈ [ℓ₀, ℓₜ]` the leaf `ℓ` of the glued family is above `ℓ₀` at `δ`. -/
+theorem lt_surroundFamily_self {ℓₜ : ℝ} (hδ : 0 < δ) (hℓ₀ : 15 * δ / 2 < ℓ₀) (hM : 0 ≤ M)
+    (hℓₜ : 2 * ℓ₀ ≤ ℓₜ)
+    (hFS : ∀ ℓ ∈ Icc ℓ₀ ℓₜ, ∃ c, ∀ r ∈ Icc δ (9 * δ / 2), F ℓ r = c + struweShape δ 4 0 r)
+    (hFℓ : ∀ ℓ ∈ Icc ℓ₀ ℓₜ, ∀ r, δ ≤ r → ℓ ≤ F ℓ r) (hℓ : ℓ ∈ Icc ℓ₀ ℓₜ) :
+    ℓ₀ < surroundFamily L δ ℓ₀ M F ℓ δ := by
+  have hsub : Icc ℓ₀ (2 * ℓ₀) ⊆ Icc ℓ₀ ℓₜ := Icc_subset_Icc_right hℓₜ
+  rcases le_or_gt ℓ (2 * ℓ₀) with h2 | h2
+  · rw [surroundFamily_of_lt_of_le hδ.le (by linarith [hℓ.1]) h2]
+    exact lt_bridgeFamily_self hδ hℓ₀ hM (fun ℓ h ↦ hFS ℓ (hsub h))
+      (fun ℓ h r hr ↦ hFℓ ℓ (hsub h) r hr.le) ⟨hℓ.1, h2⟩
+  · rw [surroundFamily_of_lt hδ.le (by linarith) h2]
+    linarith [hFℓ ℓ hℓ δ le_rfl]
 
 end surroundFamily
 
