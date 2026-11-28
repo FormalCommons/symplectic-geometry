@@ -515,8 +515,7 @@ Expected size: 200 lines.
 
 Over any field `K`, with no finite dimension and no nondegeneracy:
 
-- `LinearMap.eq_or_eq_neg_of_forall_sq_eq_sq`, after Mathlib's
-  `eq_or_eq_neg_of_sq_eq_sq`: for `f g : M →ₗ[K] K` with
+- Tau Ceti's `Module.Dual.eq_or_eq_neg_of_forall_sq_eq`: for `f g : M →ₗ[K] K` with
   `∀ x, f x ^ 2 = g x ^ 2`, `f = g ∨ f = -g`. If `f` and `g` are linearly
   independent, some `x` has `f x = 1` and `g x = 0`; otherwise `g = c • f` and
   `c ^ 2 = 1`.

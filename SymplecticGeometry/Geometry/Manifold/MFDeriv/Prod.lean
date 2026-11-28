@@ -45,6 +45,8 @@ second coordinate `v` on each tangent vector `v` at a point where `f` is differe
 
 A tangent vector of `M × M'` is in the kernel of the differential of the first projection exactly
 when its first component is zero (`mem_ker_mfderiv_fst_iff`).
+The differentials of the two projections together form an isomorphism
+(`isInvertible_mfderiv_fst_prod_mfderiv_snd`).
 
 On a product `E₁ × E₂` of model vector spaces, Mathlib has two models: the product
 `𝓘(𝕜, E₁).prod 𝓘(𝕜, E₂)` of the self-models and the self-model `𝓘(𝕜, E₁ × E₂)`, whose charted
@@ -142,6 +144,13 @@ theorem mem_ker_mfderiv_fst_iff {p : M × M'} {v : TangentSpace (I.prod I') p} :
   -- The left side compares `v.1` with the zero of `TangentSpace I p.1`, the right side with the
   -- zero of `E`; the two spaces agree only by definition.
   exact Iff.rfl
+
+/-- The differentials at `z` of the two projections of `M × M'` together form an isomorphism. -/
+theorem isInvertible_mfderiv_fst_prod_mfderiv_snd (z : M × M') :
+    ((mfderiv (I.prod I') I Prod.fst z).prod
+      (mfderiv (I.prod I') I' Prod.snd z)).IsInvertible := by
+  rw [mfderiv_fst, mfderiv_snd]
+  exact ⟨.refl 𝕜 _, ContinuousLinearMap.fst_prod_snd.symm⟩
 
 namespace TauCeti.Manifold
 
