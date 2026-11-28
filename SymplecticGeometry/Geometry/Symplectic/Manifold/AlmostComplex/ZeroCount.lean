@@ -30,6 +30,9 @@ complex vector bundle of complex rank `r + 1` with normed fibres. Let `s` be a `
 such that at every zero `z` the complex-linear part `∂` of the linearization
 `TauCeti.sectionLinearization` of `s` at `z`, for `J z` on `T_z M` and multiplication by `i` on
 `L z`, has a right inverse `g` with `‖∂̄‖ * ‖g‖ < 1`, where `∂̄` is the complex-antilinear part.
+The norms on the tangent spaces are those of any Riemannian metric on `M`. At a zero, the
+linearization is the covariant derivative of `s` for every covariant derivative on `L`
+(`CovariantDerivative.apply_eq_sectionLinearization`), so the hypothesis may be checked on one.
 Then:
 
 * every zero is positive: the linearization is an isomorphism `T_z M ≃ L z` that carries the
