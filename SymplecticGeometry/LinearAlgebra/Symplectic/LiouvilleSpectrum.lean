@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Lie.SkewAdjoint
 public import TauCeti.Geometry.Symplectic.Lagrangian.Basic
 public import SymplecticGeometry.LinearAlgebra.Eigenspace.SpectralSubspace
-import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fin.VecNotation
 import SymplecticGeometry.Analysis.ODE.SpectralSubspace
 import SymplecticGeometry.LinearAlgebra.SesquilinearForm.SpectralSubspace
 
