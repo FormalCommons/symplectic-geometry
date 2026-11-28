@@ -42,9 +42,9 @@ and `h₁` are related by a diffeotopy of the blowup supported in the lifted bal
 * `SymplecticGeometry.IsNormalizedBallEmbedding.isLocalDiffeomorph_prodMk_ballLift_family`: the
   map `(t, y) ↦ (t, ψ̃_t y)` is a local diffeomorphism.
 * `SymplecticGeometry.IsNormalizedBallEmbedding.isSmoothFamily_of_eq_on_ballLift`: a family of
-  two-forms on the blowup is smooth if the lifts pull it back to a smooth family of forms of the
-  model, and off the images of `closedNbhd n (c t)`, for a continuous `c < r`, it is the
-  pull-back of `σ` by the blowdown.
+  forms on the blowup is smooth if the lifts pull it back to a smooth family of forms of the
+  model, and off the images of `closedNbhd n (c t)`, for a continuous `c < r`, it agrees with one
+  fixed form.
 * `SymplecticGeometry.IsNormalizedBallEmbedding.isSmoothFamily_normalizedBlowupForm`: for smooth
   `l` and `ε`, the forms `ω̃_{ψ_t, l t, ε t}` are a smooth family.
 * `SymplecticGeometry.IsNormalizedBallEmbedding.exists_family_normalizedBlowupForm`: moving the
@@ -68,13 +68,13 @@ asked of the weights. The second result is
 `ContMDiff.isLocalDiffeomorph_prodMk_unitInterval`, each slice being a local diffeomorphism by
 `IsNormalizedBallEmbedding.isLocalDiffeomorph_ballLift`.
 
-For the gluing step, the differences `β t - blowdown^* σ` vanish off the images under the lifts
-of `closedNbhd n (c t)`, the slices of a compact subset of `unitInterval × openNbhd n r`, and
-the lifts pull them back to `P t - ψ̃_t^* (blowdown^* σ)`, a smooth family. So they are smooth by
+For the gluing step, the differences `β t - γ` vanish off the images under the lifts of
+`closedNbhd n (c t)`, the slices of a compact subset of `unitInterval × openNbhd n r`, and the
+lifts pull them back to `P t - ψ̃_t^* γ`, a smooth family. So they are smooth by
 `IsSmoothFamily.of_mpullback_family_of_eq_zero`, applied with the local diffeomorphism
-`(t, y) ↦ (t, ψ̃_t y)`, and adding back the constant family `blowdown^* σ` gives `β`. The
-theorem for `ω̃_{ψ_t, l t, ε t}` is the gluing step with `P t = profileForm n (l t) (ε t)`,
-smooth by `BlowupModel.isSmoothFamily_profileForm`, and `c = l + ε`.
+`(t, y) ↦ (t, ψ̃_t y)`, and adding back the constant family `γ` gives `β`. The theorem for
+`ω̃_{ψ_t, l t, ε t}` is the gluing step with `P t = profileForm n (l t) (ε t)`, smooth by
+`BlowupModel.isSmoothFamily_profileForm`, `c = l + ε` and `γ = blowdown^* σ`.
 
 For two profiles, the segment `(1 - s) • h₀ + s • h₁` consists of profiles, and its forms are the
 segment between the two forms (`normalizedBlowupForm_one_sub_smul_add_smul`), each symplectic
@@ -197,20 +197,6 @@ theorem isLocalDiffeomorph_prodMk_ballLift_family
 
 /-! ### Smooth families of forms on the blowup -/
 
-/-- For continuous `c` with `c t < r`, the points `(t, y)` of `unitInterval × openNbhd n r` with
-`y ∈ closedNbhd n (c t)` form a compact set. -/
-theorem isCompact_setOf_mem_closedNbhd {c : unitInterval → ℝ} (hc : Continuous c)
-    (hcr : ∀ t, c t < r) :
-    IsCompact {q : unitInterval × openNbhdOpens n r |
-      (q.2 : BlowupModel n) ∈ closedNbhd n (c q.1)} := by
-  rw [(IsEmbedding.id.prodMap IsEmbedding.subtypeVal).isCompact_iff]
-  convert isCompact_setOfPred_mem_closedNbhd (n := n) hc using 1
-  refine Subset.antisymm ?_ fun q hq ↦ ?_
-  · rintro _ ⟨q, hq, rfl⟩
-    exact hq
-  · exact ⟨(q.1, ⟨q.2, mem_openNbhdOpens_iff.2 (closedNbhd_subset_openNbhd (hcr q.1) hq)⟩),
-      hq, rfl⟩
-
 /-- If the lift `ψ̃` of a normalized ball embedding pulls a form `β` on the blowup back to a form
 `P` of the model at every point of `openNbhd n r`, then `ψ̃`, read on `openNbhdOpens n r`, pulls
 `β` back to the restriction of `P`. -/
@@ -239,45 +225,45 @@ theorem mpullback_ballLift_eq {ψ : StdSpace (Fin (n + 1)) → M} {r l ε : ℝ}
 
 /-- **Gluing a smooth family of forms on the blowup.** Let `M` be Hausdorff, and `ψ` a smooth
 family of symplectic ball embeddings of radius `r` whose slices are normalized ball embeddings
-of weight `l t` and width `ε t`, with `ε` continuous, and `P` a smooth family of two-forms on
-the model blowup. Let `c` be continuous with `c t < r`. A family `β` of two-forms on the blowup
-is smooth if, for every `t`, the lift `ψ̃_t` pulls `β t` back to `P t` on `openNbhd n r`, and
-`β t` is the pull-back of `σ` by the blowdown off the image under `ψ̃_t` of `closedNbhd n (c t)`. -/
+of weight `l t` and width `ε t`, with `ε` continuous, and `P` a smooth family of `k`-forms on
+the model blowup. Let `c` be continuous with `c t < r`, and `γ` a `k`-form on the blowup. A
+family `β` of `k`-forms on the blowup is smooth if, for every `t`, the lift `ψ̃_t` pulls `β t`
+back to `P t` on `openNbhd n r`, and `β t` agrees with `γ` off the image under `ψ̃_t` of
+`closedNbhd n (c t)`. -/
 theorem isSmoothFamily_of_eq_on_ballLift [T2Space M]
     (hψ : ∀ t, IsNormalizedBallEmbedding hN (fun z ↦ ψ (t, z)) r (l t) (ε t))
-    (hψf : IsSymplecticBallFamily σ r ψ) (hε : Continuous ε)
-    {P : unitInterval → SmoothTwoForm 𝓘(ℝ, Fin (n + 1) → ℂ) (BlowupModel n)}
+    (hψf : IsSymplecticBallFamily σ r ψ) (hε : Continuous ε) {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
+    {P : unitInterval → SmoothForm 𝓘(ℝ, Fin (n + 1) → ℂ) (BlowupModel n) F k}
     (hP : IsSmoothFamily (𝓡∂ 1) P) {c : unitInterval → ℝ} (hc : Continuous c)
     (hcr : ∀ t, c t < r)
-    {β : unitInterval → SmoothTwoForm 𝓘(ℝ, Fin (n + 1) → ℂ) (Blowup hN.blowupChart)}
+    {β : unitInterval → SmoothForm 𝓘(ℝ, Fin (n + 1) → ℂ) (Blowup hN.blowupChart) F k}
+    (γ : SmoothForm 𝓘(ℝ, Fin (n + 1) → ℂ) (Blowup hN.blowupChart) F k)
     (hβP : ∀ t, ∀ y ∈ openNbhd n r, TauCeti.mpullback 𝓘(ℝ, Fin (n + 1) → ℂ)
       𝓘(ℝ, Fin (n + 1) → ℂ) (hψ t).ballLiftPartialDiffeomorph (β t).val y = (P t).val y)
-    (hβσ : ∀ t, ∀ x ∉ (hψ t).ballLiftPartialDiffeomorph '' closedNbhd n (c t),
-      (β t).val x = (SmoothForm.mpullback (Blowup.blowdown hN.blowupChart)
-        (Blowup.contMDiff_blowdown_real _) σ).val x) :
+    (hβγ : ∀ t, ∀ x ∉ (hψ t).ballLiftPartialDiffeomorph '' closedNbhd n (c t),
+      (β t).val x = γ.val x) :
     IsSmoothFamily (𝓡∂ 1) β := by
-  set c₀ := SmoothForm.mpullback (Blowup.blowdown hN.blowupChart)
-    (Blowup.contMDiff_blowdown_real _) σ
   have he := contMDiff_ballLift_family hψ hψf hε
   have hmem {t : unitInterval} {y : BlowupModel n} (hy : y ∈ closedNbhd n (c t)) :
       y ∈ openNbhd n r :=
     closedNbhd_subset_openNbhd (hcr t) hy
-  -- The family `β t - blowdown^* σ` is pushed forward from the model along the lifts.
-  have hsub : IsSmoothFamily (𝓡∂ 1) fun t ↦ β t - c₀ := by
+  -- The family `β t - γ` is pushed forward from the model along the lifts.
+  have hsub : IsSmoothFamily (𝓡∂ 1) fun t ↦ β t - γ := by
     refine IsSmoothFamily.of_mpullback_family_of_eq_zero he
       (isLocalDiffeomorph_prodMk_ballLift_family hψ hψf hε) ?_
-      (isCompact_setOf_mem_closedNbhd hc hcr) fun t x hx ↦ ?_
+      (isCompact_setOf_mem_closedNbhd_openNbhdOpens hc hcr) fun t x hx ↦ ?_
     · convert (hP.mpullback (Subtype.val : openNbhdOpens n r → BlowupModel n)
-        contMDiff_subtypeVal).sub ((isSmoothFamily_const c₀).mpullback_family he) using 2 with t
+        contMDiff_subtypeVal).sub ((isSmoothFamily_const γ).mpullback_family he) using 2 with t
       rw [map_sub]
       congr 1
       -- The lifts pull the `β t` back to the restrictions of the `P t` to `openNbhd n r`.
       exact (hψ t).mpullback_ballLift_eq fun y hy ↦ hβP t y hy
-    · rw [Submodule.coe_sub, Pi.sub_apply, hβσ t x ?_, sub_self]
+    · rw [Submodule.coe_sub, Pi.sub_apply, hβγ t x ?_, sub_self]
       rintro ⟨y, hy, rfl⟩
       exact hx ⟨⟨y, mem_openNbhdOpens_iff.2 (hmem hy)⟩, hy,
         ((hψ t).ballLiftPartialDiffeomorph_apply ⟨y, hmem hy⟩).symm⟩
-  simpa only [sub_add_cancel] using hsub.add (isSmoothFamily_const c₀)
+  simpa only [sub_add_cancel] using hsub.add (isSmoothFamily_const γ)
 
 /-- **The forms `ω̃_{ψ_t, l t, ε t}` form a smooth family** (McDuff–Salamon, Theorem 7.1.21
 (iii)). Let `M` be Hausdorff, and `ψ` a smooth family of symplectic ball embeddings of radius `r`
@@ -292,6 +278,7 @@ theorem isSmoothFamily_normalizedBlowupForm [T2Space M]
   isSmoothFamily_of_eq_on_ballLift hψ hψf hε.continuous
     (isSmoothFamily_profileForm (n := n) hl hε (fun t ↦ (hψ t).weight_pos) fun t ↦ (hψ t).width_pos)
     (hl.continuous.add hε.continuous) (fun t ↦ (hψ t).weight_add_width_lt)
+    (SmoothForm.mpullback (Blowup.blowdown hN.blowupChart) (Blowup.contMDiff_blowdown_real _) σ)
     (fun t ↦ (hψ t).normalizedBlowupForm_eq_on_ballLift
       (isBlowupProfile_blowupProfile (hψ t).weight_pos (hψ t).width_pos))
     fun t ↦ (hψ t).normalizedBlowupForm_eq_on_compl

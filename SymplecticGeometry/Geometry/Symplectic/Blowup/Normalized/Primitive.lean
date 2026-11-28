@@ -12,7 +12,6 @@ import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Pushforward
 import SymplecticGeometry.Geometry.Symplectic.Complex.Radial
 
 /-!
@@ -44,8 +43,8 @@ pull-back of `σ` by the blowdown off the image of `L(c)`; this follows the proo
 `ψ̃_t` and extended by zero, as in the proof of
 `IsNormalizedBallEmbedding.exists_mextDeriv_eq_normalizedBlowupForm_sub`, to a primitive `B t`
 of `ω̃_{ψ_t,l,ε t} - Θ`. The family `B` is smooth by
-`IsSmoothFamily.of_mpullback_family_of_eq_zero`, as in the proof of
-`IsNormalizedBallEmbedding.isSmoothFamily_of_eq_on_ballLift`, and `β t = B t - B 0`.
+`IsNormalizedBallEmbedding.isSmoothFamily_of_eq_on_ballLift`, with the zero form off the lifted
+balls, and `β t = B t - B 0`.
 
 ## Main results
 
@@ -381,26 +380,15 @@ theorem exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub
         hΘK t x hxc, sub_self]
   choose B hBΦ hB0 hdB using hB
   -- The family `B` is smooth, and vanishes off the image of a compact set.
+  have hBs : IsSmoothFamily (𝓡∂ 1) B :=
+    isSmoothFamily_of_eq_on_ballLift (l := fun _ ↦ l) hψ hψf hε.continuous hα
+      (continuous_const.add hε.continuous) (fun t ↦ (hψ t).weight_add_width_lt) 0
+      (fun t y hy ↦ hBΦ t y (by simpa using hy)) hB0
   set C : Set (unitInterval × openNbhdOpens n r) :=
     {q | (q.2 : BlowupModel n) ∈ closedNbhd n (l + ε q.1)}
-  have hC : IsCompact C := isCompact_setOf_mem_closedNbhd (continuous_const.add hε.continuous)
-    fun t ↦ (hψ t).weight_add_width_lt
+  have hC : IsCompact C := isCompact_setOf_mem_closedNbhd_openNbhdOpens
+    (continuous_const.add hε.continuous) fun t ↦ (hψ t).weight_add_width_lt
   have he := contMDiff_ballLift_family hψ hψf hε.continuous
-  have hmem {t : unitInterval} {y : BlowupModel n} (hy : y ∈ closedNbhd n (l + ε t)) :
-      y ∈ openNbhd n r :=
-    closedNbhd_subset_openNbhd (hψ t).weight_add_width_lt hy
-  have hBC (t : unitInterval) : ∀ x ∉ (fun y : openNbhdOpens n r ↦
-      (hψ t).ballLift ⟨y, mem_openNbhdOpens_iff.1 y.property⟩) '' {y | (t, y) ∈ C},
-      (B t).val x = 0 := fun x hx ↦ hB0 t x <| by
-    rintro ⟨y, hy, rfl⟩
-    exact hx ⟨⟨y, mem_openNbhdOpens_iff.2 (hmem hy)⟩, hy,
-      ((hψ t).ballLiftPartialDiffeomorph_apply ⟨y, hmem hy⟩).symm⟩
-  have hBs : IsSmoothFamily (𝓡∂ 1) B := by
-    refine IsSmoothFamily.of_mpullback_family_of_eq_zero he
-      (isLocalDiffeomorph_prodMk_ballLift_family hψ hψf hε.continuous) ?_ hC hBC
-    convert hα.mpullback (Subtype.val : openNbhdOpens n r → BlowupModel n) contMDiff_subtypeVal
-      using 2 with t
-    exact (hψ t).mpullback_ballLift_eq fun y hy ↦ hBΦ t y (by simpa using hy)
   refine ⟨fun t ↦ B t - B 0, hBs.sub (isSmoothFamily_const _), fun t ↦ ?_,
     (fun q ↦ (hψ q.1).ballLift ⟨q.2, mem_openNbhdOpens_iff.1 q.2.property⟩) '' C,
     hC.image he.continuous, fun t x hx ↦ ?_⟩
@@ -408,9 +396,11 @@ theorem exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub
       hdB t, hdB 0]
     simp only [Submodule.coe_sub]
     abel
-  · have h (s : unitInterval) : (B s).val x = 0 := hBC s x <| by
+  · have h (s : unitInterval) : (B s).val x = 0 := hB0 s x <| by
       rintro ⟨y, hy, rfl⟩
-      exact hx ⟨(s, y), hy, rfl⟩
+      have hy' := closedNbhd_subset_openNbhd (hψ s).weight_add_width_lt hy
+      exact hx ⟨(s, ⟨y, mem_openNbhdOpens_iff.2 hy'⟩), hy,
+        ((hψ s).ballLiftPartialDiffeomorph_apply ⟨y, hy'⟩).symm⟩
     rw [Submodule.coe_sub, Pi.sub_apply, h, h, sub_zero]
 
 end SymplecticGeometry.IsNormalizedBallEmbedding
