@@ -34,7 +34,7 @@ namespace TauCeti
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I 2 M] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {x : M}
+  [IsManifold I 1 M] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {x : M}
 
 /-- For a three-form and four vector fields differentiable at a point, the invariant formula
 `dφ(V₀, V₁, V₂, V₃) = V₀(φ(V₁, V₂, V₃)) - V₁(φ(V₀, V₂, V₃)) + V₂(φ(V₀, V₁, V₃)) -

@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tensoriality
 import TauCeti.Geometry.Manifold.VectorField.Related
 import TauCeti.Geometry.Manifold.ContMDiff.Defs
 import SymplecticGeometry.Geometry.Manifold.Distribution.Frame
+import TauCeti.Geometry.Manifold.Distribution.Kernel
 
 /-!
 # The curvature of an Ehresmann connection
@@ -89,6 +90,8 @@ and their curvature is `-curvature`.
 
 * `TauCeti.IsEhresmannConnection.mfderiv_mlieBracket_horizontalLiftField`: the bracket of two
   horizontal lifts projects to the bracket of the fields on the base.
+* `TauCeti.IsEhresmannConnection.mlieBracket_horizontalLiftField_mem_ker`: the bracket of a
+  horizontal lift with a vertical field is vertical.
 * `TauCeti.IsEhresmannConnection.curvature_mem_ker`: the curvature is vertical.
 * `TauCeti.IsEhresmannConnection.curvature_eq_zero_iff_mem`: the curvature vanishes at a point
   exactly when the bracket of the two lifts is horizontal there.
@@ -295,6 +298,19 @@ theorem mfderiv_mlieBracket_horizontalLiftField (hn : 1 ≤ n) {x : P}
     (hv₁.mdifferentiableAt one_ne_zero) (hv₂.mdifferentiableAt one_ne_zero)
     (.of_forall fun y ↦ hD.mfderiv_horizontalLiftField v₁ y)
     (.of_forall fun y ↦ hD.mfderiv_horizontalLiftField v₂ y)
+
+/-- The bracket of the horizontal lift of `v` with a field `W` that is vertical near `x` is
+vertical at `x`, for a `C^n` connection with `1 ≤ n`, `f` of class `C^2` at `x`, `v` of class
+`C^1` at `f x` and `W` differentiable at `x`. -/
+theorem mlieBracket_horizontalLiftField_mem_ker (hn : 1 ≤ n) {x : P}
+    (hf : ContMDiffAt I J 2 f x) {v : Π b : B, TangentSpace J b}
+    (hv : ContMDiffAt J J.tangent 1 (T% v) (f x)) {W : Π y : P, TangentSpace I y}
+    (hW : MDifferentiableAt I I.tangent (T% W) x)
+    (hWv : ∀ᶠ y in 𝓝 x, W y ∈ (mfderiv I J f y).ker) :
+    mlieBracket I (hD.horizontalLiftField v) W x ∈ (mfderiv I J f x).ker :=
+  hf.mlieBracket_mem_ker_mfderiv_of_eventually_related (by simp)
+    (hD.mdifferentiableAt_horizontalLiftField hn hf hv) hW (hv.mdifferentiableAt one_ne_zero)
+    (.of_forall fun y ↦ hD.mfderiv_horizontalLiftField v y) hWv
 
 /-- The curvature is **vertical**: for a `C^n` connection with `1 ≤ n`, `f` of class `C^2` at
 `x` and `v₁ v₂` of class `C^1` at `f x`, the curvature at `x` lies in the kernel of the
