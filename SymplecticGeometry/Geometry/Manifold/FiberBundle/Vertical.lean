@@ -206,8 +206,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 
 -- The codomain of the derivative of `Prod.fst` is given as `TangentSpace IB x`, which is
 -- `TangentSpace IB (x, y).1` up to reducible unfolding. `simp` reduces `(x, y).1` to `x` in the
--- types of the terms it visits, so the `@[simp]` lemmas below, whose left-hand sides have this
--- type in them, would not match those terms if it kept `(x, y).1`.
+-- types of the terms it visits, so the `@[simp]` lemma `coe_mfderivProdMkKerEquiv_apply`, whose
+-- left-hand side has this type in it, would not match those terms if it kept `(x, y).1`.
 /-- The derivative at `y` of `v ↦ (x, v)`, as a continuous linear isomorphism from the tangent
 space of `F` at `y` onto the vertical space of `Prod.fst : B × F → B` at `(x, y)`. Its inverse is
 the derivative of `Prod.snd`. -/
@@ -238,7 +238,8 @@ theorem coe_mfderivProdMkKerEquiv_apply (x : B) (y : F) (v : TangentSpace IF y) 
 
 /-- The inverse of `mfderivProdMkKerEquiv IB IF x y` is the derivative of `Prod.snd` at
 `(x, y)`, on vertical vectors. -/
-@[simp]
+-- Not `@[simp]`: `simp` would rewrite `e.symm u` inside `e (e.symm u)` before
+-- `ContinuousLinearEquiv.apply_symm_apply` could fire, and could not simplify the result.
 theorem mfderivProdMkKerEquiv_symm_apply (x : B) (y : F)
     (u : (mfderiv (IB.prod IF) IB Prod.fst (x, y)).ker) :
     (mfderivProdMkKerEquiv IB IF x y).symm u = mfderiv (IB.prod IF) IF Prod.snd (x, y) u := by
