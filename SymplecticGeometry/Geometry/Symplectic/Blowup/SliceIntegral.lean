@@ -115,7 +115,7 @@ theorem integral_curveLift_smul_profileForm_sub (hh : IsBlowupProfile l ε h)
     simp only [ψ, SmoothForm.coe_mpullback]
     exact mpullback_apply_pair _ _ _ _ _
   have hnot : curveLift (· • v) t ∉ closedNbhd n (l + ε) := by
-    rw [mem_closedNbhd_iff, blowdown_curveLift, norm_complexToRealEuclidean_smul, not_le]
+    rw [notMem_closedNbhd_iff, blowdown_curveLift, norm_complexToRealEuclidean_smul]
     rw [Metric.mem_ball, dist_zero_right, not_lt] at ht
     exact hr.trans_le (mul_le_mul_of_nonneg_right ht hv0.le)
   rw [h0 t hnot]

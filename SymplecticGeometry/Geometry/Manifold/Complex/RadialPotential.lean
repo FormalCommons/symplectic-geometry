@@ -22,7 +22,9 @@ For a finite type `ι` and a function `g : ℝ → ℝ` smooth on `(0, ∞)`, th
   (`radialPotential_add`, `radialPotential_const_mul`).
 * `SymplecticGeometry.radialFunction hg`: for `g` smooth on all of `ℝ`, the same function
   `z ↦ g |z|²` on all of `ι → ℂ`, with `radialFunction_apply`; it restricts to
-  `radialPotential` on `(ι → ℂ) ∖ 0` (`radialFunction_coe`).
+  `radialPotential` on `(ι → ℂ) ∖ 0` (`radialFunction_coe`). It is linear in `g`
+  (`radialFunction_add`, `radialFunction_neg`, `radialFunction_sub`,
+  `radialFunction_const_mul`).
 
 For `g = log` it is the Kähler potential of the Fubini–Study form
 (`SymplecticGeometry.fubiniStudyPotential`), and `Geometry/Symplectic/Complex/Radial.lean`
@@ -92,6 +94,29 @@ theorem radialFunction_apply {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) (z : ι
 theorem radialFunction_coe {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) (z : puncturedSpace (ι → ℂ)) :
     radialFunction hg (z : ι → ℂ) = radialPotential hg.contDiffOn z := by
   rw [radialFunction_apply, coe_radialPotential]
+
+/-- The radial function of `g₁ + g₂` is the sum of those of `g₁` and `g₂`. -/
+theorem radialFunction_add {g₁ g₂ : ℝ → ℝ} (hg₁ : ContDiff ℝ ∞ g₁) (hg₂ : ContDiff ℝ ∞ g₂) :
+    radialFunction (ι := ι) (g := fun s ↦ g₁ s + g₂ s) (hg₁.add hg₂) =
+      radialFunction hg₁ + radialFunction hg₂ :=
+  ContMDiffMap.ext fun z ↦ by simp
+
+/-- The radial function of `-g` is the negative of that of `g`. -/
+theorem radialFunction_neg {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) :
+    radialFunction (ι := ι) (g := fun s ↦ -g s) hg.neg = -radialFunction hg :=
+  ContMDiffMap.ext fun z ↦ by simp
+
+/-- The radial function of `g₁ - g₂` is the difference of those of `g₁` and `g₂`. -/
+theorem radialFunction_sub {g₁ g₂ : ℝ → ℝ} (hg₁ : ContDiff ℝ ∞ g₁) (hg₂ : ContDiff ℝ ∞ g₂) :
+    radialFunction (ι := ι) (g := fun s ↦ g₁ s - g₂ s) (hg₁.sub hg₂) =
+      radialFunction hg₁ - radialFunction hg₂ :=
+  ContMDiffMap.ext fun z ↦ by simp
+
+/-- The radial function of `c g` is `c` times that of `g`. -/
+theorem radialFunction_const_mul (c : ℝ) {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) :
+    radialFunction (ι := ι) (g := fun s ↦ c * g s) (contDiff_const.mul hg) =
+      c • radialFunction hg :=
+  ContMDiffMap.ext fun z ↦ by simp
 
 end SymplecticGeometry
 

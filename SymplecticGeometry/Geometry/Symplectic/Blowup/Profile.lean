@@ -102,7 +102,10 @@ argument, which defaults to `blowupProfile l ε`, so that `profileForm n l ε` i
   `ω̃_{l,ε}` is that of `s + l² log s + q(s)`
   (`mpullback_blowdownDiffeomorph_symm_profileForm`); and `π^* ω₀` is that of `s`
   (`radialPotentialForm_id`). So `ω̃_{l,ε} - π^* ω₀` is the form of `l² log s + q(s)`
-  (`mpullback_blowdownDiffeomorph_symm_profileForm_sub`), a function that is constant near
+  (`mpullback_blowdownDiffeomorph_symm_profileForm_sub`). Both are the case `g = q` of the same
+  facts for `ω̃_l + π^* ω_g` and any `g` smooth on `ℝ`
+  (`mpullback_blowdownDiffeomorph_symm_blowupForm_add_potentialForm` and its `_sub` form), which
+  `Blowup/Normalized/Primitive.lean` also uses. The function `l² log s + q(s)` is constant near
   `|z|²` for `z` off `L(l + ε)`
   (`sq_mul_log_add_profileCorrection_eventuallyEq_of_notMem_closedNbhd`, by
   `sq_mul_log_add_profileCorrection_of_ge`), where its form vanishes
@@ -681,6 +684,57 @@ theorem mpullback_subtypeVal_correctionForm {l ε : ℝ} {h : ℝ → ℝ} (hh :
   rw [correctionForm_def, correctionPotential_eq_radialFunction n hh,
     mpullback_subtypeVal_potentialForm_radialFunction]
 
+/-- Off the exceptional divisor, for `g` smooth on `ℝ`, the form `ω̃_l + π^* ω_g` is the form of
+the radial potential `|z|² + l² log |z|² + g(|z|²)`, where `ω̃_l = blowupForm n l`, `π` is the
+blowdown and `ω_g` is the form of the potential `g(|z|²)` on `E`: its pull-back along the inverse
+of the blowdown, from `E ∖ 0` to the complement of the divisor, is `radialPotentialForm` of
+`s ↦ s + l² log s + g(s)`. -/
+theorem mpullback_blowdownDiffeomorph_symm_blowupForm_add_potentialForm {l : ℝ} {g : ℝ → ℝ}
+    (hg : ContDiff ℝ ∞ g) :
+    SmoothForm.mpullback (blowdownPuncturedDiffeomorph n).symm
+        (blowdownPuncturedDiffeomorph n).symm.contMDiff
+        (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (blowupForm n l +
+          SmoothForm.mpullback blowdown ((contMDiff_blowdown ∞).restrictScalars' ℝ)
+            ((ofComplexManifold (Fin (n + 1) → ℂ) (Fin (n + 1) → ℂ)).potentialForm
+              (SmoothForm.ofFunction (radialFunction hg))))) =
+      radialPotentialForm (Fin (n + 1)) (fun s ↦ s + l ^ 2 * Real.log s + g s)
+        ((contDiffOn_add_mul_log l).add hg.contDiffOn) := by
+  rw [map_add, map_add, mpullback_blowdownDiffeomorph_symm_blowupForm,
+    SmoothForm.mpullback_mpullback, SmoothForm.mpullback_mpullback,
+    SmoothForm.mpullback_congr _ contMDiff_subtypeVal
+      blowdown_comp_subtypeVal_comp_blowdownPuncturedDiffeomorph_symm,
+    mpullback_subtypeVal_potentialForm_radialFunction,
+    ← radialPotentialForm_add _ hg.contDiffOn]
+
+/-- Off the exceptional divisor, for `g` smooth on `ℝ`, the form `ω̃_l + π^* ω_g - π^* ω₀` is the
+form of the radial potential `l² log |z|² + g(|z|²)`, with the notation of
+`mpullback_blowdownDiffeomorph_symm_blowupForm_add_potentialForm`: its pull-back along the inverse
+of the blowdown, from `E ∖ 0` to the complement of the divisor, is `radialPotentialForm` of
+`s ↦ l² log s + g(s)`. -/
+theorem mpullback_blowdownDiffeomorph_symm_blowupForm_add_potentialForm_sub {l : ℝ}
+    {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) :
+    SmoothForm.mpullback (blowdownPuncturedDiffeomorph n).symm
+        (blowdownPuncturedDiffeomorph n).symm.contMDiff
+        (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (blowupForm n l +
+          SmoothForm.mpullback blowdown ((contMDiff_blowdown ∞).restrictScalars' ℝ)
+            ((ofComplexManifold (Fin (n + 1) → ℂ) (Fin (n + 1) → ℂ)).potentialForm
+              (SmoothForm.ofFunction (radialFunction hg))) -
+          SmoothForm.mpullback blowdown ((contMDiff_blowdown ∞).restrictScalars' ℝ) (ω₀E n))) =
+      radialPotentialForm (Fin (n + 1)) (fun s ↦ l ^ 2 * Real.log s + g s)
+        ((contDiffOn_const.mul (Real.contDiffOn_log.mono fun _ hs ↦ ne_of_gt hs)).add
+          hg.contDiffOn) := by
+  rw [map_sub, map_sub, mpullback_blowdownDiffeomorph_symm_blowupForm_add_potentialForm n hg,
+    SmoothForm.mpullback_mpullback, SmoothForm.mpullback_mpullback,
+    SmoothForm.mpullback_congr _ contMDiff_subtypeVal
+      blowdown_comp_subtypeVal_comp_blowdownPuncturedDiffeomorph_symm,
+    ω₀E_def, ← radialPotentialForm_id contDiffOn_id,
+    radialPotentialForm_congr ((contDiffOn_add_mul_log l).add hg.contDiffOn)
+      (contDiffOn_id.add
+        ((contDiffOn_const.mul (Real.contDiffOn_log.mono fun _ hs ↦ ne_of_gt hs)).add
+          hg.contDiffOn))
+      fun s _ ↦ add_assoc _ _ _,
+    radialPotentialForm_add contDiffOn_id, add_sub_cancel_left]
+
 /-- The form `ω̃_{l,ε} = ω̃_l + π^* ω_q` on the model blowup of the profile `h`, where
 `ω̃_l = blowupForm n l`, `π` is the blowdown and `ω_q = correctionForm n l ε h` is the form of the
 potential `q(|z|²)` on `E`, for `q = profileCorrection l h`. It is `ω̃_l` on `L(ε)`
@@ -785,12 +839,8 @@ theorem mpullback_blowdownDiffeomorph_symm_profileForm {l ε : ℝ} {h : ℝ →
         (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (profileForm n l ε h)) =
       radialPotentialForm (Fin (n + 1)) (fun s ↦ s + l ^ 2 * Real.log s + profileCorrection l h s)
         (contDiffOn_add_mul_log_add_profileCorrection hh) := by
-  rw [profileForm_def, map_add, map_add, mpullback_blowdownDiffeomorph_symm_blowupForm,
-    SmoothForm.mpullback_mpullback, SmoothForm.mpullback_mpullback,
-    SmoothForm.mpullback_congr _ contMDiff_subtypeVal
-      blowdown_comp_subtypeVal_comp_blowdownPuncturedDiffeomorph_symm,
-    mpullback_subtypeVal_correctionForm n hh,
-    ← radialPotentialForm_add _ (contDiff_profileCorrection hh).contDiffOn]
+  rw [profileForm_def, correctionForm_def, correctionPotential_eq_radialFunction n hh]
+  exact mpullback_blowdownDiffeomorph_symm_blowupForm_add_potentialForm n _
 
 /-- The part `s ↦ l² log s + q(s)` of the radial potential of `ω̃_{l,ε}` that differs from `s`,
 for `q = profileCorrection l h`, is smooth on `(0, ∞)`. -/
@@ -812,15 +862,8 @@ theorem mpullback_blowdownDiffeomorph_symm_profileForm_sub {l ε : ℝ} {h : ℝ
           SmoothForm.mpullback blowdown ((contMDiff_blowdown ∞).restrictScalars' ℝ) (ω₀E n))) =
       radialPotentialForm (Fin (n + 1)) (fun s ↦ l ^ 2 * Real.log s + profileCorrection l h s)
         (contDiffOn_sq_mul_log_add_profileCorrection hh) := by
-  rw [map_sub, map_sub, mpullback_blowdownDiffeomorph_symm_profileForm n hh,
-    SmoothForm.mpullback_mpullback, SmoothForm.mpullback_mpullback,
-    SmoothForm.mpullback_congr _ contMDiff_subtypeVal
-      blowdown_comp_subtypeVal_comp_blowdownPuncturedDiffeomorph_symm,
-    ω₀E_def, ← radialPotentialForm_id contDiffOn_id,
-    radialPotentialForm_congr (contDiffOn_add_mul_log_add_profileCorrection hh)
-      (contDiffOn_id.add (contDiffOn_sq_mul_log_add_profileCorrection hh))
-      fun s _ ↦ add_assoc _ _ _,
-    radialPotentialForm_add contDiffOn_id, add_sub_cancel_left]
+  rw [profileForm_def, correctionForm_def, correctionPotential_eq_radialFunction n hh]
+  exact mpullback_blowdownDiffeomorph_symm_blowupForm_add_potentialForm_sub n _
 
 /-- Off `L(l + ε) = closedNbhd n (l + ε)`, for a profile `h` of the blowup and
 `q = profileCorrection l h`, the function `s ↦ l² log s + q(s)` is constant near `s = |z|²`, where
