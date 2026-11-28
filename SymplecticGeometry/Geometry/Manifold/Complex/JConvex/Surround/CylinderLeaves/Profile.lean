@@ -19,11 +19,11 @@ one real variable whose slopes rise monotonically between constant values, built
 ramp `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`.
 
 * `SymplecticGeometry.exists_cylinderLeafProfile`: for `0 < R_q`, `3 R_q ≤ C_L + δ`, `0 < δ` and
-  `1 / 2 ≤ M₀`, a smooth `Q` that vanishes on `(-∞, R_q]`, whose slope is monotone, `0` at `R_q`,
-  `1 / 2` on `[3 R_q, C_L + δ]` and `M₀` on `[C_L + 2 δ, ∞)`, with `Q'' ≤ 1 / (2 R_q)` up to
-  `C_L + δ`, `Q x ≤ (x - R_q) ^ 2 / (4 R_q)` up to `C_L + δ`, and `(x - 3 R_q) / 2 ≤ Q x` and
-  `0 ≤ Q x` everywhere. It is the sum of two ramps, one of slope `1 / 2` on `[R_q, 3 R_q]` and one
-  of slope `M₀ - 1 / 2` on `[C_L + δ, C_L + 2 δ]`.
+  `1 / 2 ≤ M₀`, a smooth `Q` that vanishes on `(-∞, R_q]`, whose slope is monotone, `0` on
+  `(-∞, R_q]`, `1 / 2` on `[3 R_q, C_L + δ]` and `M₀` on `[C_L + 2 δ, ∞)`, with
+  `Q'' ≤ 1 / (2 R_q)` up to `C_L + δ`, `Q x ≤ (x - R_q) ^ 2 / (4 R_q)` up to `C_L + δ`, and
+  `(x - 3 R_q) / 2 ≤ Q x` and `0 ≤ Q x` everywhere. It is the sum of two ramps, one of slope
+  `1 / 2` on `[R_q, 3 R_q]` and one of slope `M₀ - 1 / 2` on `[C_L + δ, C_L + 2 δ]`.
 * `SymplecticGeometry.exists_cylinderSlopeStep`: for `0 < δ` and `s₀ ≤ M₀`, a smooth nonnegative
   `S` that vanishes on `(-∞, 0]`, whose slope is monotone with values in `[0, M₀ - s₀]`, `0` on
   `(-∞, 0]` and `M₀ - s₀` on `[δ / 5, ∞)`.
@@ -42,27 +42,26 @@ open Set Filter
 open scoped ContDiff
 
 /-- For `0 < R_q`, `3 R_q ≤ C_L + δ`, `0 < δ` and `1 / 2 ≤ M₀` there is a smooth function `Q`
-that vanishes on `(-∞, R_q]`, whose slope is monotone, `0` at `R_q`, `1 / 2` on
+that vanishes on `(-∞, R_q]`, whose slope is monotone, `0` on `(-∞, R_q]`, `1 / 2` on
 `[3 R_q, C_L + δ]` and `M₀` on `[C_L + 2 δ, ∞)`, whose second derivative is at most `1 / (2 R_q)`
 on `(-∞, C_L + δ]`, with `Q x ≤ (x - R_q) ^ 2 / (4 R_q)` for `x ≤ C_L + δ`, and with
 `(x - 3 R_q) / 2 ≤ Q x` and `0 ≤ Q x` for every `x`. -/
 theorem exists_cylinderLeafProfile {δ R_q C_L M₀ : ℝ} (hR : 0 < R_q) (hRC : 3 * R_q ≤ C_L + δ)
     (hδ : 0 < δ) (hM : 1 / 2 ≤ M₀) :
     ∃ Q : ℝ → ℝ, ContDiff ℝ ∞ Q ∧ EqOn Q (fun _ ↦ 0) (Iic R_q) ∧ Monotone (deriv Q) ∧
-      deriv Q R_q = 0 ∧ EqOn (deriv Q) (fun _ ↦ 1 / 2) (Icc (3 * R_q) (C_L + δ)) ∧
+      EqOn (deriv Q) (fun _ ↦ 0) (Iic R_q) ∧
+      EqOn (deriv Q) (fun _ ↦ 1 / 2) (Icc (3 * R_q) (C_L + δ)) ∧
       EqOn (deriv Q) (fun _ ↦ M₀) (Ici (C_L + 2 * δ)) ∧
       (∀ x ≤ C_L + δ, deriv (deriv Q) x ≤ 1 / (2 * R_q)) ∧
       (∀ x ≤ C_L + δ, Q x ≤ (x - R_q) ^ 2 / (4 * R_q)) ∧
       (∀ x, (x - 3 * R_q) / 2 ≤ Q x) ∧ ∀ x, 0 ≤ Q x := by
-  obtain ⟨f, hf, hf0, hfm, hfa, hfb, hf'', hfnn, hfle, hfge, -⟩ :=
+  obtain ⟨f, hf, hf0, hfm, hf', hfb, -, hf'', hfnn, hfle, hfge, -⟩ :=
     Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (s := 1 / 2)
       (show R_q < 3 * R_q by linarith) (by norm_num)
-  obtain ⟨g, hg, hg0, hgm, -, hgb, -, hgnn, -, -, -⟩ :=
+  obtain ⟨g, hg, hg0, hgm, hg', hgb, hgI, -, hgnn, -, -, -⟩ :=
     Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (s := M₀ - 1 / 2)
       (show C_L + δ < C_L + 2 * δ by linarith) (by linarith)
-  have hg' := eqOn_deriv_zero_Iic_of_le hg0 hgnn
-  have hg'' := eqOn_deriv_zero_Iic_of_le hg' fun x ↦
-    (hg' (min_le_right x _)).symm.trans_le (hgm (min_le_left x _))
+  have hg'' := eqOn_deriv_zero_Iic_of_le hg' fun x ↦ (hgI x).1
   have hf1 : Differentiable ℝ f := hf.differentiable (by simp)
   have hg1 : Differentiable ℝ g := hg.differentiable (by simp)
   have hd : deriv (fun x ↦ f x + g x) = fun x ↦ deriv f x + deriv g x :=
@@ -72,12 +71,12 @@ theorem exists_cylinderLeafProfile {δ R_q C_L M₀ : ℝ} (hR : 0 < R_q) (hRC :
       rw [hd]
       exact deriv_add ((hf.of_le (by simp)).differentiable_deriv_two x)
         ((hg.of_le (by simp)).differentiable_deriv_two x)
-  refine ⟨fun x ↦ f x + g x, hf.add hg, fun x hx ↦ ?_, ?_, ?_, fun x hx ↦ ?_, fun x hx ↦ ?_,
-    fun x hx ↦ ?_, fun x hx ↦ ?_, fun x ↦ ?_, fun x ↦ ?_⟩
+  refine ⟨fun x ↦ f x + g x, hf.add hg, fun x hx ↦ ?_, ?_, fun x hx ↦ ?_, fun x hx ↦ ?_,
+    fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x ↦ ?_, fun x ↦ ?_⟩
   · simp [hf0 hx, hg0 (show x ≤ C_L + δ by linarith [mem_Iic.1 hx])]
   · rw [hd]
     exact hfm.add hgm
-  · simp [hd, hfa, hg' (show R_q ≤ C_L + δ by linarith)]
+  · simp [hd, hf' hx, hg' (show x ≤ C_L + δ by linarith [mem_Iic.1 hx])]
   · simp [hd, hfb (show 3 * R_q ≤ x from hx.1), hg' hx.2]
   · simp [hd, hfb (show 3 * R_q ≤ x by linarith [mem_Ici.1 hx]), hgb hx]
   · rw [hdd, hg'' hx, add_zero]
@@ -94,20 +93,16 @@ theorem exists_cylinderLeafProfile {δ R_q C_L M₀ : ℝ} (hR : 0 < R_q) (hRC :
 
 /-- For `0 < δ` and `s₀ ≤ M₀` there is a smooth nonnegative function `S` that vanishes on
 `(-∞, 0]`, whose slope is monotone with values in `[0, M₀ - s₀]`, `0` on `(-∞, 0]` and `M₀ - s₀`
-on `[δ / 5, ∞)`. -/
+on `[δ / 5, ∞)`. It is the ramp `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le` on
+`[0, δ / 5]`. -/
 theorem exists_cylinderSlopeStep {δ M₀ s₀ : ℝ} (hδ : 0 < δ) (hs : s₀ ≤ M₀) :
     ∃ S : ℝ → ℝ, ContDiff ℝ ∞ S ∧ EqOn S (fun _ ↦ 0) (Iic 0) ∧ Monotone (deriv S) ∧
       EqOn (deriv S) (fun _ ↦ 0) (Iic 0) ∧ EqOn (deriv S) (fun _ ↦ M₀ - s₀) (Ici (δ / 5)) ∧
       (∀ x, deriv S x ∈ Icc 0 (M₀ - s₀)) ∧ ∀ x, 0 ≤ S x := by
-  obtain ⟨S, hS, hS0, hSm, -, hSb, -, hSnn, -, -, -⟩ :=
+  obtain ⟨S, hS, hS0, hSm, hS', hSb, hSI, -, hSnn, -, -, -⟩ :=
     Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (s := M₀ - s₀)
       (show (0 : ℝ) < δ / 5 by positivity) (sub_nonneg.2 hs)
-  have hS' := eqOn_deriv_zero_Iic_of_le hS0 hSnn
-  refine ⟨S, hS, hS0, hSm, hS', hSb, fun x ↦
-    ⟨(hS' (min_le_right x 0)).symm.trans_le (hSm (min_le_left x 0)), ?_⟩, hSnn⟩
-  rcases le_total x (δ / 5) with hx | hx
-  · simpa [hSb (le_refl (δ / 5))] using hSm hx
-  · exact (hSb hx).le
+  exact ⟨S, hS, hS0, hSm, hS', hSb, hSI, hSnn⟩
 
 end SymplecticGeometry
 
