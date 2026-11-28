@@ -445,9 +445,8 @@ theorem contDiffOn_coord_zeroOnePart_twistOneDelBar
       (A.image i) := by
   refine contDiffOn_infty.2 fun n ↦ ?_
   have hn : ((n : ℕ∞) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by exact_mod_cast le_top
-  have hD := (𝒊.contMDiff_totalSpace_zeroOnePart hn).comp_contMDiffOn
-    ((contMDiffCovariantDerivativeOn_twistOneDelBar J n).contMDiff
-      ((hs.of_le (by exact_mod_cast le_top)).contMDiffOn (s := univ)))
+  have hD := ((contMDiffCovariantDerivativeOn_twistOneDelBar J n).zeroOnePart 𝒊 hn).contMDiff
+    ((hs.of_le (by exact_mod_cast le_top)).contMDiffOn (s := univ))
   exact A.image_tangentHom i ▸ A.tangentHom.contDiffOn_coord_image (contMDiffOn_univ.1 hD) i
 
 /-! ### The estimate of order `k` in one chart -/

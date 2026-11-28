@@ -89,8 +89,8 @@ in the chart `X_k ≠ 0` of the projectivization: both are the line through
 @[simp]
 theorem homeomorphProjectivization_affineParam (k : Fin (n + 1)) (z : Fin n → ℂ) :
     homeomorphProjectivization n (affineParam k z) = (Projectivization.affineChart k).symm z := by
-  rw [affineParam_def, homeomorphProjectivization_mk, Projectivization.affineChart_symm_apply,
-    Projectivization.mk_eq_mk_iff']
+  rw [affineParam_def, Projectivization.affineChart_symm_apply,
+    homeomorphProjectivization_mk_eq_mk_iff]
   refine ⟨((‖affineVector k z‖⁻¹ : ℝ) : ℂ), ?_⟩
   funext j
   rw [Pi.smul_apply, smul_eq_mul, affineUnitVector_apply]

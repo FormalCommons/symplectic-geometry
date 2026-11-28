@@ -42,6 +42,9 @@ pullbacks are reached through `TauCeti.SmoothForm.coe_mpullback`.
 * `TauCeti.RoughForm.isSemibasicAt_iff_of_degree_one` and
   `TauCeti.RoughForm.isSemibasic_iff_of_degree_one`: a one-form is semibasic for `f` exactly
   when it vanishes on each vector in the kernel of the differential of `f`.
+* `TauCeti.RoughForm.isSemibasicAt_iff_of_degree_two` and
+  `TauCeti.RoughForm.isSemibasic_iff_of_degree_two`: a two-form is semibasic for `f` exactly
+  when it vanishes on each pair whose second vector is in the kernel of the differential of `f`.
 * Closure of both predicates under `0`, `+`, `-` and real multiples, and every `0`-form is
   semibasic. `TauCeti.SmoothForm.isSemibasic_add`, `TauCeti.SmoothForm.isSemibasic_smul`, … and
   `TauCeti.SmoothForm.isSemibasic_iff` state closure and the vanishing on vertical arguments for
@@ -136,6 +139,18 @@ theorem isSemibasicAt_iff_of_degree_one {α : RoughForm I M F 1} {x : M} :
   rw [show v = ![v 0] from (FinVec.etaExpand_eq v).symm]
   exact h (v 0) hv
 
+/-- A two-form is semibasic for `f` at `x` exactly when its value at `x` vanishes on every pair
+whose second vector is sent to zero by the differential of `f` at `x`; by antisymmetry, the
+first vector then need not be checked. -/
+theorem isSemibasicAt_iff_of_degree_two {α : RoughForm I M F 2} {x : M} :
+    IsSemibasicAt IB f α x ↔
+      ∀ u v : TangentSpace I x, mfderiv I IB f x v = 0 → α x ![u, v] = 0 := by
+  refine isSemibasicAt_iff.trans ⟨fun h u v hv ↦ h ![u, v] 1 hv, fun h v i hv ↦ ?_⟩
+  rw [show v = ![v 0, v 1] from (FinVec.etaExpand_eq v).symm]
+  fin_cases i
+  · rw [ContinuousAlternatingMap.apply_vecCons_swap, h _ (v 0) hv, neg_zero]
+  · exact h _ _ hv
+
 /-- A form semibasic for `f` at `x` vanishes at `x` on tuples one of which is sent to zero by
 the differential of `f`. -/
 theorem IsSemibasicAt.apply_eq_zero {α : RoughForm I M F k} {x : M}
@@ -217,6 +232,13 @@ theorem isSemibasic_iff_of_degree_one {α : RoughForm I M F 1} :
     IsSemibasic IB f α ↔
       ∀ (x : M) (v : TangentSpace I x), mfderiv I IB f x v = 0 → α x ![v] = 0 :=
   forall_congr' fun _ ↦ isSemibasicAt_iff_of_degree_one
+
+/-- A two-form is semibasic for `f` exactly when, at every point `x`, its value at `x` vanishes
+on every pair whose second vector is sent to zero by the differential of `f` at `x`. -/
+theorem isSemibasic_iff_of_degree_two {α : RoughForm I M F 2} :
+    IsSemibasic IB f α ↔
+      ∀ (x : M) (u v : TangentSpace I x), mfderiv I IB f x v = 0 → α x ![u, v] = 0 :=
+  forall_congr' fun _ ↦ isSemibasicAt_iff_of_degree_two
 
 /-- A form semibasic for `f` vanishes at every point `x` on the tuples one of which is sent to
 zero by the differential of `f` at `x`. -/
