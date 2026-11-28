@@ -27,6 +27,14 @@ are needed.
 * `TauCeti.Lie.mfderiv_conj_one_apply`: its differential at `1` is `Ad_g`.
 * `mfderiv_mul_apply`: the product rule `d(ab) v = d(R_b)(da v) + d(L_a)(db v)` for maps
   `a b : M → G` from a manifold into a manifold with a `C¹` multiplication.
+* `HasMFDerivAt.mul_of_eq_one`, `HasMFDerivWithinAt.mul_of_eq_one`: if two maps into a group
+  take the value `1` at `x`, the derivative of their pointwise product there is the sum of their
+  derivatives.
+* `HasMFDerivAt.inv_of_eq_one`, `HasMFDerivWithinAt.inv_of_eq_one`: if a map into a Lie group
+  takes the value `1` at `x`, the derivative of its pointwise inverse there is the negative of its
+  derivative.
+* `HasMFDerivWithinAt.mul_inv_of_eq_one`: hence two maps into a Lie group that take the value
+  `1` at `x` with the same derivative there have `u ↦ φ u * (ψ u)⁻¹` with zero derivative.
 * `hasDerivAt_comp_mul_of_hasDerivAt`: along a product `s ↦ b s * c s` of two curves, the
   derivative of `f (b s * c s)` is the sum of the derivatives in `b` and in `c` alone.
 * `TauCeti.Lie.mfderiv_inv_mul_mfderiv_mul_right`,
@@ -34,6 +42,10 @@ are needed.
   derivative of right translation by `h` is `Ad(h⁻¹)`, and that of a left translation is trivial.
 * `TauCeti.Lie.mfderiv_inv_mul_mfderiv_mul`: the product rule for left-trivialized derivatives,
   `(ab)⁻¹(ab)' = Ad_{b⁻¹}(a⁻¹a') + b⁻¹b'`.
+
+The lemmas at the identity compose the derivative of multiplication, or of inversion, with the
+derivatives of the maps, and evaluate it by Tau Ceti's `mfderiv_mul_apply_one` and
+`GroupLieAlgebra.mfderiv_inv_one_apply`.
 -/
 
 public section
@@ -98,6 +110,67 @@ theorem hasDerivAt_comp_mul_of_hasDerivAt {F : Type*} [NormedAddCommGroup F] [No
   rw [h₁.unique (hv hb' rfl), h₂.unique (hv hc' rfl), mfderiv_mul_apply hb hc, map_add, e₁, e₂]
 
 end ProductRule
+
+section AtOne
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E H : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G]
+  {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H']
+  {I' : ModelWithCorners 𝕜 E' H'} {M : Type*} [TopologicalSpace M] [ChartedSpace H' M]
+  {φ ψ : M → G} {s : Set M} {x : M} {f' g' : E' →L[𝕜] E}
+
+/-- If two maps `φ`, `ψ` into a group with a `C¹` multiplication take the value `1` at `x` and
+have derivatives `f'` and `g'` within `s` there, then `u ↦ φ u * ψ u` has derivative `f' + g'`
+within `s` at `x`. -/
+theorem HasMFDerivWithinAt.mul_of_eq_one [ContMDiffMul I 1 G]
+    (hφ : HasMFDerivWithinAt I' I φ s x f') (hψ : HasMFDerivWithinAt I' I ψ s x g')
+    (hφ1 : φ x = 1) (hψ1 : ψ x = 1) :
+    HasMFDerivWithinAt I' I (fun u ↦ φ u * ψ u) s x (f' + g') := by
+  have hmul : HasMFDerivAt (I.prod I) I (fun q : G × G ↦ q.1 * q.2) (φ x, ψ x)
+      (mfderiv (I.prod I) I (fun q : G × G ↦ q.1 * q.2) (1, 1)) := by
+    rw [hφ1, hψ1]
+    exact ((contMDiff_mul I 1).mdifferentiableAt one_ne_zero).hasMFDerivAt
+  refine (hmul.comp_hasMFDerivWithinAt x (hφ.prodMk hψ)).congr_mfderiv
+    (ContinuousLinearMap.ext fun v ↦ ?_)
+  exact mfderiv_mul_apply_one (f' v : GroupLieAlgebra I G) (g' v)
+
+/-- If two maps `φ`, `ψ` into a group with a `C¹` multiplication take the value `1` at `x` and
+have derivatives `f'` and `g'` there, then `u ↦ φ u * ψ u` has derivative `f' + g'` at `x`. -/
+theorem HasMFDerivAt.mul_of_eq_one [ContMDiffMul I 1 G] (hφ : HasMFDerivAt I' I φ x f')
+    (hψ : HasMFDerivAt I' I ψ x g') (hφ1 : φ x = 1) (hψ1 : ψ x = 1) :
+    HasMFDerivAt I' I (fun u ↦ φ u * ψ u) x (f' + g') :=
+  (hφ.hasMFDerivWithinAt.mul_of_eq_one (s := Set.univ) hψ.hasMFDerivWithinAt hφ1
+    hψ1).hasMFDerivAt Filter.univ_mem
+
+/-- If a map `ψ` into a Lie group takes the value `1` at `x` and has derivative `g'` within `s`
+there, then `u ↦ (ψ u)⁻¹` has derivative `-g'` within `s` at `x`. -/
+theorem HasMFDerivWithinAt.inv_of_eq_one [LieGroup I 1 G]
+    (hψ : HasMFDerivWithinAt I' I ψ s x g') (hψ1 : ψ x = 1) :
+    HasMFDerivWithinAt I' I (fun u ↦ (ψ u)⁻¹) s x (-g') := by
+  have hinv : HasMFDerivAt I I (fun g : G ↦ g⁻¹) (ψ x) (mfderiv I I (fun g : G ↦ g⁻¹) 1) := by
+    rw [hψ1]
+    exact ((contMDiff_inv I 1).mdifferentiableAt one_ne_zero).hasMFDerivAt
+  refine (hinv.comp_hasMFDerivWithinAt x hψ).congr_mfderiv
+    (ContinuousLinearMap.ext fun v ↦ ?_)
+  exact GroupLieAlgebra.mfderiv_inv_one_apply (g' v : GroupLieAlgebra I G)
+
+/-- If a map `ψ` into a Lie group takes the value `1` at `x` and has derivative `g'` there, then
+`u ↦ (ψ u)⁻¹` has derivative `-g'` at `x`. -/
+theorem HasMFDerivAt.inv_of_eq_one [LieGroup I 1 G] (hψ : HasMFDerivAt I' I ψ x g')
+    (hψ1 : ψ x = 1) : HasMFDerivAt I' I (fun u ↦ (ψ u)⁻¹) x (-g') :=
+  (hψ.hasMFDerivWithinAt.inv_of_eq_one (s := Set.univ) hψ1).hasMFDerivAt Filter.univ_mem
+
+/-- If two maps `φ`, `ψ` into a Lie group take the value `1` at `x` and have the same derivative
+within `s` there, then `u ↦ φ u * (ψ u)⁻¹` has zero derivative within `s` at `x`. -/
+theorem HasMFDerivWithinAt.mul_inv_of_eq_one [LieGroup I 1 G]
+    (hφ : HasMFDerivWithinAt I' I φ s x f') (hψ : HasMFDerivWithinAt I' I ψ s x f')
+    (hφ1 : φ x = 1) (hψ1 : ψ x = 1) :
+    HasMFDerivWithinAt I' I (fun u ↦ φ u * (ψ u)⁻¹) s x 0 :=
+  (hφ.mul_of_eq_one (hψ.inv_of_eq_one hψ1) hφ1 (by rw [hψ1, inv_one])).congr_mfderiv
+    (add_neg_cancel f')
+
+end AtOne
 
 namespace TauCeti.Lie
 
