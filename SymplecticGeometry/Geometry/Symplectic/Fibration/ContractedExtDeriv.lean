@@ -8,6 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.HorizontalDistribution
 public import SymplecticGeometry.Geometry.Manifold.Submersion.HorizontalLiftField
 public import TauCeti.Geometry.Manifold.DifferentialForm.Interior
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.FiberCurvature
+public import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
 import SymplecticGeometry.Geometry.Manifold.Submersion.Curvature
 import SymplecticGeometry.Geometry.Manifold.Submersion.VerticalProjection
 import TauCeti.Geometry.Manifold.DifferentialForm.Squared
@@ -15,6 +18,8 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.VectorField
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Interior
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 
 /-!
 # The exterior derivative of a two-form, contracted with two horizontal lifts, on a fibre
@@ -39,6 +44,14 @@ for `A` and `σ` is the connection of such a vertically closed `τ`
 (`TauCeti.IsEhresmannConnection.IsSymplectic.exists_restrictsTo_isVerticallyClosed`). The results
 here need only vertical closedness, and `hD` may be any connection, not only that of `τ`.
 
+Combined with that curvature identity, this shows that the curvature of a symplectic connection
+is a symplectic vector field on each fibre: the curvature identity writes the contraction of `σ`
+with the curvature read on the fibre as `dg - β`, where `g = τ(v₁♯, v₂♯)` and `β` is the
+pull-back of `γ` to the fibre. Since `d(dg) = 0` (Tau Ceti's
+`TauCeti.mextDeriv_mextDeriv_ofFunction`) and `dβ = 0`, the contraction is closed. For a
+symplectic connection, the vertically closed `τ` is the one that
+`TauCeti.IsEhresmannConnection.IsSymplectic.exists_restrictsTo_isVerticallyClosed` gives.
+
 The proof follows the discussion of symplectic connections in Guillemin–Lerman–Sternberg
 [GuilleminLermanSternberg1996], §1.4, and McDuff–Salamon [McDuffSalamon2017], §6.4. Extend two
 vertical vectors to vertical fields `W₁ W₂`
@@ -59,6 +72,13 @@ the exterior derivative through the pull-back.
   vertically closed `τ`, `dγ` vanishes on two vertical vectors.
 * `TauCeti.IsEhresmannConnection.mextDeriv_mpullback_interior_horizontalLiftField_eq_zero`: the
   pull-back of `γ` by a fibre inclusion of a smooth atlas is closed.
+* `TauCeti.IsEhresmannConnection.mextDeriv_interior_curvatureIn_eq_zero`: for the connection of a
+  vertically closed `τ` that restricts to `σ`, the contraction of `σ` with the curvature read
+  on a fibre is closed.
+* `TauCeti.IsEhresmannConnection.IsSymplectic.mextDeriv_interior_curvatureIn_eq_zero` and
+  `TauCeti.IsEhresmannConnection.IsSymplectic.smoothCurvatureIn_mem_symplecticVectorFields`: the
+  same for a symplectic connection, whose curvature on each fibre is thus a symplectic vector
+  field of `σ`.
 
 ## References
 
@@ -192,6 +212,104 @@ theorem mextDeriv_mpullback_interior_horizontalLiftField_eq_zero
     Pi.zero_apply]
   exact hD.mextDeriv_interior_horizontalLiftField_apply_eq_zero hn hproj hτ (by rwa [hpy])
     (by rwa [hpy]) (hker _) (hker _)
+
+/-- **The curvature on a fibre is a symplectic vector field, for a vertically closed form.** Let
+`A` be a smooth atlas of `proj` with fibre `F`, `τ` a two-form on `M` that restricts to `σ` on
+the fibres of `A` and is vertically closed for `proj`, and `hD` the connection of `τ`, a `C^n`
+Ehresmann connection with `2 ≤ n`. For a chart `e` of `A`, a point `b` of its base set and
+`C^2` fields `v₁ v₂` on `B`, the contraction of `σ` with the curvature on the fibre over `b`,
+read in `e`, is a closed one-form on `F`. -/
+theorem mextDeriv_interior_curvatureIn_eq_zero {τ : SmoothTwoForm IM M}
+    (hD : IsEhresmannConnection IM IB n proj (SmoothTwoForm.horizontalDistribution IB proj τ))
+    (hn : 2 ≤ n) {A : MapFiber.Atlas F proj} (hA : A.IsContMDiff ∞ IB IF IM)
+    {σ : SmoothTwoForm IF F} (hτ : SmoothTwoForm.IsVerticallyClosed IB proj τ)
+    (hτσ : A.RestrictsTo σ τ) {b' b : B} (hb : b ∈ (A.trivAt b').baseSet)
+    {v₁ v₂ : Π b : B, TangentSpace IB b} (hv₁ : ContMDiff IB IB.tangent 2 (T% v₁))
+    (hv₂ : ContMDiff IB IB.tangent 2 (T% v₂)) :
+    mextDeriv (RoughForm.interior (hD.curvatureIn IF (A.trivAt b') b v₁ v₂) σ.val) = 0 := by
+  have hn₁ : 1 ≤ n := le_trans (by norm_num) hn
+  have hproj : ContMDiff IM IB ∞ proj := hA.contMDiff_proj
+  have hι : ContMDiff IF IM ∞ ((A.trivAt b').fiberInclusionMap hb) :=
+    (A.trivAt b').contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b') hb
+  -- The horizontal lifts are `C^2`, the connection being so.
+  have hL {v : Π b : B, TangentSpace IB b} (hv : ContMDiff IB IB.tangent 2 (T% v)) :
+      ContMDiff IM IM.tangent 2 (T% (hD.horizontalLiftField v)) := by
+    rw [← hD.horizontalLiftField_of_le v hn]
+    exact (hD.of_le hn).contMDiff_horizontalLiftField (hproj.of_le (by simp)) hv
+  set g : F → ℝ := fun y ↦ τ.val ((A.trivAt b').fiberInclusionMap hb y)
+    ![hD.horizontalLiftField v₁ ((A.trivAt b').fiberInclusionMap hb y),
+      hD.horizontalLiftField v₂ ((A.trivAt b').fiberInclusionMap hb y)]
+  set β := mpullback IF IM ((A.trivAt b').fiberInclusionMap hb)
+    (((mextDeriv τ.val).interior (hD.horizontalLiftField v₁)).interior
+      (hD.horizontalLiftField v₂)) with hβ_def
+  have hg : ContMDiff IF 𝓘(ℝ) 2 g := by
+    have := τ.contMDiff_apply (b := id) (hL hv₁) (hL hv₂)
+    exact (by simpa using this : ContMDiff IM 𝓘(ℝ) 2 (fun x ↦ τ.val x
+      ![hD.horizontalLiftField v₁ x, hD.horizontalLiftField v₂ x])).comp (hι.of_le (by simp))
+  have hβ : IsSmoothForm IF 1 β :=
+    (((isSmoothForm_mextDeriv τ.isSmoothForm (n := 1) (by simp)).interior
+      ((hL hv₁).of_le (by simp))).interior ((hL hv₂).of_le (by simp))).mpullback
+      (hι.of_le (by simp))
+  have hdg : IsSmoothForm IF 1 (mextDeriv (RoughForm.ofFunction IF g)) :=
+    isSmoothForm_mextDeriv (isSmoothForm_ofFunction_iff.2 hg) (by norm_num)
+  -- By the curvature identity, the contraction is `dg - β`.
+  have hX : RoughForm.interior (hD.curvatureIn IF (A.trivAt b') b v₁ v₂) σ.val =
+      mextDeriv (RoughForm.ofFunction IF g) - β := by
+    funext y
+    ext w
+    rw [RoughForm.interior_apply, Pi.sub_apply, ContinuousAlternatingMap.sub_apply,
+      mextDeriv_ofFunction_apply, hβ_def, mpullback_interior_interior_apply,
+      ← mvfderiv_apply_eq_mfderiv_apply]
+    exact hD.apply_curvatureIn_eq_mvfderiv_sub_mextDeriv hn₁ hA hτσ hb
+      ((hv₁ b).of_le (by simp)) ((hv₂ b).of_le (by simp)) y w
+  funext y
+  rw [hX, mextDeriv_sub ((hdg.contDiffWithinAt_inChartAt_self y).differentiableWithinAt
+      one_ne_zero) ((hβ.contDiffWithinAt_inChartAt_self y).differentiableWithinAt one_ne_zero),
+    mextDeriv_mextDeriv_ofFunction hg,
+    hD.mextDeriv_mpullback_interior_horizontalLiftField_eq_zero hn₁ hA hτ hb
+      ((hv₁ b).of_le (by simp)) ((hv₂ b).of_le (by simp))]
+  simp
+
+section Symplectic
+
+variable [FiniteDimensional ℝ EM] [IM.Boundaryless] [T2Space M] [FiniteDimensional ℝ EB]
+  [IsManifold IB ∞ B] [IB.Boundaryless] [T2Space B] [CompactSpace F]
+
+/-- **The curvature of a symplectic connection is symplectic on each fibre.** Let `A` be a smooth
+atlas of `proj` with compact model fibre `F`, whose coordinate changes preserve a symplectic form
+`σ` on `F`, and `hD` a smooth Ehresmann connection on `proj` that is symplectic for `A` and
+`σ`. For a chart `e` of `A`, a point `b` of its base set and `C^2` fields `v₁ v₂` on `B`, the
+contraction of `σ` with the curvature on the fibre over `b`, read in `e`, is a closed one-form
+on `F`. -/
+theorem IsSymplectic.mextDeriv_interior_curvatureIn_eq_zero
+    {hD : IsEhresmannConnection IM IB ∞ proj D}
+    {A : MapFiber.Atlas F proj} (hA : A.IsContMDiff ∞ IB IF IM) {σ : SmoothTwoForm IF F}
+    (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsSymplectic)
+    (hS : hD.IsSymplectic A σ) {b' b : B} (hb : b ∈ (A.trivAt b').baseSet)
+    {v₁ v₂ : Π b : B, TangentSpace IB b} (hv₁ : ContMDiff IB IB.tangent 2 (T% v₁))
+    (hv₂ : ContMDiff IB IB.tangent 2 (T% v₂)) :
+    mextDeriv (RoughForm.interior (hD.curvatureIn IF (A.trivAt b') b v₁ v₂) σ.val) = 0 := by
+  obtain ⟨τ, hτσ, hτ, rfl⟩ := hS.exists_restrictsTo_isVerticallyClosed hA hH hσ
+  exact hD.mextDeriv_interior_curvatureIn_eq_zero (by simp) hA hτ hτσ hb hv₁ hv₂
+
+/-- **The curvature of a symplectic connection is symplectic on each fibre**, for the curvature
+as a smooth vector field. In the setting of
+`TauCeti.IsEhresmannConnection.IsSymplectic.mextDeriv_interior_curvatureIn_eq_zero`, with smooth
+fields `v₁ v₂` on `B`, the curvature on the fibre over `b` read in a chart is a symplectic vector
+field of `σ`. -/
+theorem IsSymplectic.smoothCurvatureIn_mem_symplecticVectorFields
+    {hD : IsEhresmannConnection IM IB ∞ proj D}
+    {A : MapFiber.Atlas F proj} (hA : A.IsContMDiff ∞ IB IF IM) {σ : SmoothTwoForm IF F}
+    (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsSymplectic)
+    (hS : hD.IsSymplectic A σ) {b' b : B} (hb : b ∈ (A.trivAt b').baseSet)
+    {v₁ v₂ : Π b : B, TangentSpace IB b} (hv₁ : ContMDiff IB IB.tangent ∞ (T% v₁))
+    (hv₂ : ContMDiff IB IB.tangent ∞ (T% v₂)) :
+    hD.smoothCurvatureIn hA hv₁ hv₂ hb ∈ σ.symplecticVectorFields := by
+  rw [SmoothTwoForm.mem_symplecticVectorFields_iff, coe_smoothCurvatureIn]
+  exact hS.mextDeriv_interior_curvatureIn_eq_zero hA hH hσ hb (hv₁.of_le (by simp))
+    (hv₂.of_le (by simp))
+
+end Symplectic
 
 end Fiber
 

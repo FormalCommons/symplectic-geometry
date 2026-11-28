@@ -13,7 +13,8 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Path
 public import Mathlib.Topology.Homotopy.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Topology
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ComplexStructure
-import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
+public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
+import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Contractible
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import SymplecticGeometry.LinearAlgebra.Complex.Orientation
@@ -32,7 +33,10 @@ local notation for it.
 * `SymplecticGeometry.diffPlus`: the subgroup `Diff⁺(S²)` of smooth diffeomorphisms of `S²` that
   preserve the orientation of the complex manifold at every point, Tau Ceti's
   `Diffeomorph.orientationPreservingSubgroup` for `TauCeti.complexManifoldOrientation`, with
-  `SymplecticGeometry.mem_diffPlus_iff`.
+  `SymplecticGeometry.mem_diffPlus_iff`. By
+  `SymplecticGeometry.diffPlus_eq_orientationPreservingSubgroup_complexCurveOrientation` it is
+  also the subgroup for `SymplecticGeometry.complexCurveOrientation`, the same orientation indexed
+  by `Fin 2`.
 * `SymplecticGeometry.tameOfComplexManifold`: the structure `i`, as an element of `𝒥`.
 * `SymplecticGeometry.mem_diffPlus_iff_tames_pullback`: a diffeomorphism `φ` of `S²` lies in
   `Diff⁺(S²)` exactly when `ω_FS` tames the pulled-back structure `φ^* i`. At a point `x`, with
@@ -99,6 +103,13 @@ theorem mem_diffPlus_iff {φ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞} :
       (complexManifoldOrientation ℂ (OnePoint ℂ)) (complexManifoldOrientation ℂ (OnePoint ℂ))
         φ x := by
   rw [diffPlus_def, Diffeomorph.mem_orientationPreservingSubgroup_iff]
+
+/-- `diffPlus` is the group of diffeomorphisms of the Riemann sphere that preserve its orientation
+as a complex curve, `complexCurveOrientation ℂ (OnePoint ℂ)`, indexed by `Fin 2`. -/
+theorem diffPlus_eq_orientationPreservingSubgroup_complexCurveOrientation :
+    diffPlus = Diffeomorph.orientationPreservingSubgroup (n := ∞) (by simp)
+      (complexCurveOrientation ℂ (OnePoint ℂ)) := by
+  rw [complexCurveOrientation_def, Diffeomorph.orientationPreservingSubgroup_reindex, diffPlus_def]
 
 /-- The almost complex structure of the complex manifold `OnePoint ℂ`, as a structure tamed by the
 Fubini–Study form. -/
