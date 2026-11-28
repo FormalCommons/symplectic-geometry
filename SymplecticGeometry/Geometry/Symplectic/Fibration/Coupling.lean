@@ -148,8 +148,7 @@ Under the hypotheses of `fiberIntegral_wedgePow_apply`, with `F` nonempty of sym
 `V`, let `β` be the fibre integral of `τ ^ (k + 1)` and `c = ((k + 1) * k! * V)⁻¹`. The form
 `TauCeti.MapFiber.Atlas.normalizeTwoForm hA hσ hk ho τ = τ - c • proj^* β` is the
 normalization step of the proof of McDuff–Salamon [McDuffSalamon2017], Theorem 6.4.1, done on
-`M` itself rather than on a product `U × F` (compare
-`SymplecticGeometry.isClosed_sub_smul_mpullback_fst_prodFiberIntegral`).
+`M` itself rather than on a product `U × F`.
 
 * Since `proj^* β` is semibasic, the normalized form agrees with `τ` on every pair with a vertical
   vector (`normalizeTwoForm_apply_of_mfderiv_eq_zero`); so it restricts to the same form on the
