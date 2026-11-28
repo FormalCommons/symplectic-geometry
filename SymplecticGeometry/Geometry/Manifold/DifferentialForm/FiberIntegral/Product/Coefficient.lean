@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.VolumeForm.Measure
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Slice
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.ParametricIntegral
+import TauCeti.Geometry.Manifold.ContMDiff.ParametricIntegral.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.ParametricIntegral.Deriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 
@@ -33,7 +33,7 @@ Tau Ceti's `TauCeti.contMDiff_mpullback_prodMk_form` gives the slices of a form 
   `p ↦ ∫_F β p` are `C^n`. With a smooth metric from
   `TauCeti.nonempty_contMDiffRiemannianMetric`, the integral of `β p` is the integral of
   `c (p, ·)` against the Riemannian measure (`TauCeti.integralTopForm_smul_riemannianVolumeForm`),
-  which is `C^n` in `p` by `ContMDiff.parametric_integral_of_boundarylessManifold`.
+  which is `C^n` in `p` by Tau Ceti's `ContMDiff.parametric_integral`.
 
 When `P` is an open subset `U` of a normed space `EB`, with the model `𝓘(ℝ, EB)`, the derivative
 in the parameter passes under the integral. Fix `b ∈ U` and a direction `a ∈ EB`, and write `D y`
@@ -111,10 +111,10 @@ theorem RoughForm.exists_contMDiff_eq_smul_riemannianVolumeForm {n : WithTop ℕ
 
 /-- **Integrals of a smooth family of top forms depend smoothly on the parameter.** On a
 compact Hausdorff manifold `F` of dimension `m` with an orientation `o`, let `β p` be an
-`m`-form for each `p` in a boundaryless manifold `P`, such that `(p, y) ↦ β p y` is a `C^n`
-section of the bundle of `m`-forms along `(p, y) ↦ y`. Then `p ↦ ∫_F β p` is `C^n`. -/
+`m`-form for each `p` in a manifold `P`, which may have boundary, such that `(p, y) ↦ β p y` is
+a `C^n` section of the bundle of `m`-forms along `(p, y) ↦ y`. Then `p ↦ ∫_F β p` is `C^n`. -/
 theorem contMDiff_integralTopForm [IsManifold J ∞ F] [T2Space F] [CompactSpace F]
-    [BoundarylessManifold K P] [IsManifold K n P]
+    [IsManifold K n P]
     (o : Manifold.Orientation J F (Fin m)) {β : P → RoughForm J F ℝ m}
     (hβ : ContMDiff (K.prod J) (J.prod 𝓘(ℝ, E [⋀^Fin m]→L[ℝ] ℝ)) n (sliceSection β)) :
     ContMDiff K 𝓘(ℝ) n fun p ↦ integralTopForm o (β p) := by
@@ -133,7 +133,7 @@ theorem contMDiff_integralTopForm [IsManifold J ∞ F] [T2Space F] [CompactSpace
     exact integralTopForm_smul_riemannianVolumeForm o
       (hc.continuous.comp (Continuous.prodMk_right p)) (HasCompactSupport.of_compactSpace _)
   simp only [heq]
-  exact ContMDiff.parametric_integral_of_boundarylessManifold (J := J) hc
+  exact ContMDiff.parametric_integral (J := J) hc
 
 section Opens
 

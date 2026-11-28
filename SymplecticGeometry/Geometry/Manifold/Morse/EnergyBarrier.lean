@@ -114,8 +114,7 @@ theorem mem_source_and_norm_centeredExtChartAt_le_of_tendsto (hX : IsGradientLik
   have hb0 : 0 < b := lt_of_le_of_ne hbA.1.1 fun h ↦ hbA.2 (h ▸ h0O)
   -- Up to time `b`, `γ` stays in the compact image of the closed ball of radius `r`.
   set C := κ.symm '' closedBall 0 r
-  have hC : IsClosed C :=
-    ((isCompact_closedBall _ _).image_of_continuousOn (κ.continuousOn_symm.mono hr)).isClosed
+  have hC : IsClosed C := κ.isClosed_image_symm_of_isCompact (isCompact_closedBall _ _) hr
   have hOC : O ⊆ C := fun y hy ↦
     ⟨κ y, ball_subset_closedBall (mem_ball_zero_iff.2 (hmemO.1 hy).2), κ.left_inv (hmemO.1 hy).1⟩
   have hIcc : Icc 0 b ⊆ γ ⁻¹' C := by
