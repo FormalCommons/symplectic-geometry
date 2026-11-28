@@ -117,6 +117,15 @@ def verticalSymplecticSurfaceBundle (hA : A.IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, �
     isNondegenerate :=
       ((SmoothTwoForm.isNondegenerate_restrictTwoForm_ker_iff hD).2 hτ).pullback _ hs }
 
+omit [IM.Boundaryless] [IsManifold IM ∞ M] in
+/-- The model fibre `Fin (dim M - 2) → ℝ` of the vertical bundle of `proj` has real dimension
+twice the complex dimension of `Fin 1 → ℂ`, since the fibre `OnePoint ℂ` has dimension two. -/
+theorem fact_finrank_vertical_eq (hA : A.IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, ℂ) IM) [Nonempty M] :
+    Fact (finrank ℝ (Fin (finrank ℝ EM - finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ) =
+      2 * finrank ℂ (Fin 1 → ℂ)) :=
+  ⟨by rw [Module.finrank_fin_fun, hA.finrank_sub_finrank_eq (by simp), Complex.finrank_real_complex]
+      simp⟩
+
 /-- **The first Chern number of the vertical bundle along a map**, computed with the bundle
 structure of any proof `hD` that the vertical spaces form a smooth distribution and with any
 complex model `G`: the number of the pull-back along `s` of the restriction of `τ`. -/
@@ -156,10 +165,8 @@ theorem symplecticChernNumber_verticalSymplecticSurfaceBundle_eq
       (verticalSymplecticSurfaceBundle hA τ hτ s hs).symplecticChernNumber := by
   have hD := hA.isContMDiffDistribution_ker_mfderiv (m := ∞) le_rfl
   let := hD.fiberBundle; let := hD.vectorBundle
-  have : Fact
-      (finrank ℝ (Fin (finrank ℝ EM - finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ) =
-        2 * finrank ℂ (Fin 1 → ℂ)) :=
-    (verticalSymplecticSurfaceBundle hA τ hτ s hs).fact_finrank_eq
+  have : Nonempty M := ⟨s (Classical.arbitrary S)⟩
+  have := fact_finrank_vertical_eq hA
   rw [symplecticChernNumber_verticalSymplecticSurfaceBundle hA τ hτ s hs hD (Fin 1 → ℂ),
     symplecticChernNumber_verticalSymplecticSurfaceBundle hA τ' hτ' s hs hD (Fin 1 → ℂ)]
   refine symplecticChernNumber_eq_of_forall_bilinFormAt_eq_pos_smul _ _ _ fun p ↦ ?_
@@ -300,16 +307,10 @@ theorem verticalChernNumber_modEq_of_diffeomorph (hA' : A'.IsContMDiff ∞ (𝓡
         fun z ↦ (mfderiv IM' (𝓡 2) proj' z).ker) p :=
     Φ.mfderivKerEquiv (𝓡 2) (by simp) h (s p)
   have hΨ := Φ.contMDiff_mfderivKerEquiv (m := ∞) (by simp) h (by simp) hD hD' σ hs
-  have : Fact
-      (finrank ℝ (Fin (finrank ℝ EM - finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ) =
-        2 * finrank ℂ (Fin 1 → ℂ)) :=
-    (verticalSymplecticSurfaceBundle hA τ hτv s hs).fact_finrank_eq
-  have : Fact
-      (finrank ℝ (Fin (finrank ℝ EM' - finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ) =
-        2 * finrank ℂ (Fin 1 → ℂ)) :=
-    (verticalSymplecticSurfaceBundle hA' _ (MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive
-      hA' (exists_isPositive_complexCurveOrientation_mpullback hA' hH').choose_spec) (Φ ∘ s)
-      (Φ.contMDiff.comp hs)).fact_finrank_eq
+  have : Nonempty M := ⟨s (Classical.arbitrary S)⟩
+  have : Nonempty M' := ⟨Φ (s (Classical.arbitrary S))⟩
+  have := fact_finrank_vertical_eq hA
+  have := fact_finrank_vertical_eq hA'
   rw [verticalChernNumber_eq_symplecticChernNumber hA hH hτ,
     symplecticChernNumber_verticalSymplecticSurfaceBundle hA τ hτv s hs hD (Fin 1 → ℂ),
     ← symplecticChernNumber_congr _ _ _ (Fin 1 → ℂ)
