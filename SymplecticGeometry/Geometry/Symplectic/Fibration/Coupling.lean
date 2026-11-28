@@ -13,7 +13,9 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Descent
 public import TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Volume
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegral.Calculus
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Pow
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Geometry.Manifold.Submersion.HorizontalLiftField
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
@@ -140,10 +142,36 @@ fibre (`TauCeti.MapFiber.Atlas.apply_sub_eq_of_horizontalDistribution_eq`), so i
 is `c` times the symplectic volume of `F`, which is positive; hence `c = 0`, and the two forms
 agree at every point over `V`.
 
+## Normalizing a form on `M`
+
+Under the hypotheses of `fiberIntegral_wedgePow_apply`, with `F` nonempty of symplectic volume
+`V`, let `β` be the fibre integral of `τ ^ (k + 1)` and `c = ((k + 1) * k! * V)⁻¹`. The form
+`TauCeti.MapFiber.Atlas.normalizeTwoForm hA hσ hk ho τ = τ - c • proj^* β` is the
+normalization step of the proof of McDuff–Salamon [McDuffSalamon2017], Theorem 6.4.1, done on
+`M` itself rather than on a product `U × F` (compare
+`SymplecticGeometry.isClosed_sub_smul_mpullback_fst_prodFiberIntegral`).
+
+* Since `proj^* β` is semibasic, the normalized form agrees with `τ` on every pair with a vertical
+  vector (`normalizeTwoForm_apply_of_mfderiv_eq_zero`); so it restricts to the same form on the
+  fibres (`RestrictsTo.normalizeTwoForm`, by `RestrictsTo.add_mpullback`) and has the same
+  horizontal distribution (`horizontalDistribution_normalizeTwoForm`).
+* By `fiberMean_add_mpullback` and `fiberIntegral_wedgePow_apply`, its `fiberMean` is
+  `fiberMean τ - V * c * (k + 1) * k! * fiberMean τ = 0`
+  (`TauCeti.IsEhresmannConnection.fiberMean_normalizeTwoForm`).
+* It is closed at `x` as soon as `τ` is closed along the fibre through `x`
+  (`mextDeriv_normalizeTwoForm_apply_eq_zero`): `d (proj^* β) = proj^* dβ`, `dβ` is the fibre
+  integral of `d (τ ^ (k + 1))` (`TauCeti.MapFiber.Atlas.fiberIntegral_mextDeriv`), which
+  vanishes on that fibre by the Leibniz rule
+  (`TauCeti.SmoothForm.mextDeriv_wedgePow_apply_eq_zero`), and a fibre integral at `b` only
+  sees the fibre over `b` (`TauCeti.MapFiber.Atlas.fiberIntegral_apply_eq_zero_of_forall`). So a
+  form closed over `proj ⁻¹' V` stays closed there after normalization.
+
 ## Main definitions
 
 * `TauCeti.IsEhresmannConnection.fiberMean`: the fibre integral of `τ(w₁♯, w₂♯) σᵏ / k!`.
 * `TauCeti.IsEhresmannConnection.IsCouplingTwoForm`: coupling two-forms of a connection.
+* `TauCeti.MapFiber.Atlas.normalizeTwoForm`: `τ - c • proj^* β`, with `β` the fibre integral of
+  `τ ^ (k + 1)`.
 
 ## Main results
 
@@ -175,6 +203,13 @@ agree at every point over `V`.
 * `TauCeti.IsEhresmannConnection.val_eq_of_fiberMean_eq_zero`: two forms with the same
   restriction to the fibres and the same connection, closed over a set of points of the base and
   with vanishing `fiberMean` there, agree over that set.
+* `TauCeti.MapFiber.Atlas.normalizeTwoForm_apply_of_mfderiv_eq_zero`,
+  `TauCeti.MapFiber.Atlas.RestrictsTo.normalizeTwoForm`,
+  `TauCeti.MapFiber.Atlas.horizontalDistribution_normalizeTwoForm`: the normalized form has the
+  same vertical part and the same connection.
+* `TauCeti.MapFiber.Atlas.mextDeriv_normalizeTwoForm_apply_eq_zero`: it is closed wherever `τ`
+  is closed along the fibre.
+* `TauCeti.IsEhresmannConnection.fiberMean_normalizeTwoForm`: its `fiberMean` vanishes.
 
 ## References
 
@@ -720,5 +755,149 @@ theorem val_eq_of_fiberMean_eq_zero [FiniteDimensional ℝ EM] [IM.Boundaryless]
   rw [hc] at h
   simp only [Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply, sub_eq_zero] at h
   exact h.symm
+
+end TauCeti.IsEhresmannConnection
+
+namespace TauCeti.MapFiber.Atlas
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type*}
+  [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [BoundarylessManifold IB B]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF] {HF : Type*}
+  [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F]
+  [ChartedSpace HF F] [IsManifold IF ∞ F] [CompactSpace F] [T2Space F]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] {HM : Type*}
+  [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM} {M : Type*}
+  [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M]
+  {proj : M → B} {A : Atlas F proj} {σ : SmoothTwoForm IF F} {k : ℕ}
+
+/-- **Normalizing a two-form by the fibre integral of its top wedge power.** Let `A` be a smooth
+atlas of `proj : M → B` whose coordinate changes preserve the symplectic orientation of a
+nondegenerate two-form `σ` on the model fibre `F`, of dimension `2 * k`, with symplectic volume
+`V`. For a two-form `τ` on `M`, let `β` be the fibre integral of `τ ^ (k + 1)`, read in degree
+`2 + 2 * k`. The normalized form is `τ - c • proj^* β`, where `c = ((k + 1) * k! * V)⁻¹`. -/
+def normalizeTwoForm (hA : A.IsContMDiff ∞ IB IF IM) (hσ : σ.IsNondegenerate)
+    (hk : finrank ℝ EF = 2 * k) {hn : (∞ : ℕ∞ω) ≠ 0}
+    (ho : A.HasStructureGroup
+      (Diffeomorph.orientationPreservingSubgroup hn (hσ.volumeOrientation hk)))
+    (τ : SmoothTwoForm IM M) : SmoothTwoForm IM M :=
+  τ - (((k : ℝ) + 1) * k.factorial *
+      integralTopForm (hσ.volumeOrientation hk) (σ.volumeForm k).val)⁻¹ •
+    SmoothForm.mpullback proj hA.contMDiff_proj
+      (A.fiberIntegral hA ho (LinearEquiv.cast (R := ℝ) (M := fun q ↦ SmoothForm IM M ℝ q)
+        (by ring : 2 * (k + 1) = 2 + 2 * k) (τ.wedgePow (k + 1))))
+
+variable (hA : A.IsContMDiff ∞ IB IF IM) (hσ : σ.IsNondegenerate) (hk : finrank ℝ EF = 2 * k)
+  {hn : (∞ : ℕ∞ω) ≠ 0}
+  (ho : A.HasStructureGroup
+    (Diffeomorph.orientationPreservingSubgroup hn (hσ.volumeOrientation hk)))
+
+theorem normalizeTwoForm_def (τ : SmoothTwoForm IM M) :
+    normalizeTwoForm hA hσ hk ho τ = τ - (((k : ℝ) + 1) * k.factorial *
+        integralTopForm (hσ.volumeOrientation hk) (σ.volumeForm k).val)⁻¹ •
+      SmoothForm.mpullback proj hA.contMDiff_proj
+        (A.fiberIntegral hA ho (LinearEquiv.cast (R := ℝ) (M := fun q ↦ SmoothForm IM M ℝ q)
+          (by ring : 2 * (k + 1) = 2 + 2 * k) (τ.wedgePow (k + 1)))) :=
+  (rfl)
+
+/-- **The normalized form agrees with the form on vertical vectors.** At every point `x`, the
+normalized form takes the same value as `τ` on every pair `(u, v)` whose second vector is
+vertical. -/
+theorem normalizeTwoForm_apply_of_mfderiv_eq_zero (τ : SmoothTwoForm IM M) {x : M}
+    (u : TangentSpace IM x) {v : TangentSpace IM x} (hv : mfderiv IM IB proj x v = 0) :
+    (normalizeTwoForm hA hσ hk ho τ).val x ![u, v] = τ.val x ![u, v] := by
+  rw [normalizeTwoForm_def, Submodule.coe_sub, Submodule.coe_smul, Pi.sub_apply, Pi.smul_apply,
+    ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.smul_apply,
+    (SmoothForm.isSemibasic_mpullback hA.contMDiff_proj _).apply_eq_zero x _ 1 hv, smul_zero,
+    sub_zero]
+
+/-- **The normalized form is closed where the form is closed along a fibre.** If `dτ` vanishes at
+every point of the fibre through `x`, then `d` of the normalized form vanishes at `x`: the
+exterior derivative of `proj^* β` at `x` is the pull-back of the fibre integral of
+`d (τ ^ (k + 1))` at `proj x`, which only sees the fibre over `proj x`. -/
+theorem mextDeriv_normalizeTwoForm_apply_eq_zero [BoundarylessManifold IF F]
+    {τ : SmoothTwoForm IM M} {x : M} (hτ : ∀ y, proj y = proj x → mextDeriv τ.val y = 0) :
+    mextDeriv (normalizeTwoForm hA hσ hk ho τ).val x = 0 := by
+  have hβ : (A.fiberIntegral hA ho (LinearEquiv.cast (R := ℝ)
+      (M := fun q ↦ SmoothForm IM M ℝ q) (by omega : 2 + 2 * k + 1 = 2 + 1 + 2 * k)
+      (mextDerivₗ IM (2 + 2 * k) (LinearEquiv.cast (R := ℝ) (M := fun q ↦ SmoothForm IM M ℝ q)
+        (by ring : 2 * (k + 1) = 2 + 2 * k) (τ.wedgePow (k + 1)))))).val (proj x) = 0 :=
+    fiberIntegral_apply_eq_zero_of_forall _ hA ho fun y hy ↦ by
+      ext v
+      rw [SmoothForm.cast_apply, SmoothForm.mextDerivₗ_cast, SmoothForm.cast_apply,
+        mextDerivₗ_apply, SmoothForm.mextDeriv_wedgePow_apply_eq_zero (hτ y hy)]
+      simp
+  rw [← mextDerivₗ_apply, normalizeTwoForm_def, map_sub, map_smul,
+    SmoothForm.mextDerivₗ_mpullback, ← fiberIntegral_mextDeriv, Submodule.coe_sub,
+    Submodule.coe_smul, Pi.sub_apply, Pi.smul_apply, mextDerivₗ_apply, hτ x rfl,
+    SmoothForm.coe_mpullback]
+  ext v
+  rw [ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.smul_apply, mpullback_apply,
+    hβ]
+  simp
+
+/-- **The normalized form adds the pull-back of a form on the base.** The normalized form is
+`τ + proj^* (-(c • β))`, with `β` and `c` as in `normalizeTwoForm`. -/
+theorem normalizeTwoForm_eq_add_mpullback (τ : SmoothTwoForm IM M) :
+    normalizeTwoForm hA hσ hk ho τ = τ + SmoothForm.mpullback proj hA.contMDiff_proj
+      (-((((k : ℝ) + 1) * k.factorial *
+          integralTopForm (hσ.volumeOrientation hk) (σ.volumeForm k).val)⁻¹ •
+        A.fiberIntegral hA ho (LinearEquiv.cast (R := ℝ) (M := fun q ↦ SmoothForm IM M ℝ q)
+          (by ring : 2 * (k + 1) = 2 + 2 * k) (τ.wedgePow (k + 1))))) := by
+  rw [normalizeTwoForm_def, map_neg, map_smul, ← sub_eq_add_neg]
+
+/-- **The normalized form restricts to the same fibre form.** -/
+theorem RestrictsTo.normalizeTwoForm {τ : SmoothTwoForm IM M} (hτ : A.RestrictsTo σ τ) :
+    A.RestrictsTo σ (normalizeTwoForm hA hσ hk ho τ) := by
+  rw [normalizeTwoForm_def, sub_eq_add_neg, ← neg_smul (M := SmoothTwoForm IM M)]
+  exact hτ.add_mpullback two_ne_zero _ _ _
+
+/-- **The normalized form has the same horizontal distribution.** -/
+@[simp]
+theorem horizontalDistribution_normalizeTwoForm (τ : SmoothTwoForm IM M) :
+    SmoothTwoForm.horizontalDistribution IB proj (normalizeTwoForm hA hσ hk ho τ) =
+      SmoothTwoForm.horizontalDistribution IB proj τ := by
+  rw [normalizeTwoForm_eq_add_mpullback]
+  exact SmoothTwoForm.horizontalDistribution_add_of_isSemibasic
+    (SmoothForm.isSemibasic_mpullback _ _) τ
+
+end TauCeti.MapFiber.Atlas
+
+namespace TauCeti.IsEhresmannConnection
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type*}
+  [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [BoundarylessManifold IB B]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF] {HF : Type*}
+  [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F]
+  [ChartedSpace HF F] [IsManifold IF ∞ F] [CompactSpace F] [T2Space F]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] {HM : Type*}
+  [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM} {M : Type*}
+  [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M]
+  {proj : M → B} {D : Π x : M, Submodule ℝ (TangentSpace IM x)} {n : ℕ∞ω}
+  {σ : SmoothTwoForm IF F} {k : ℕ}
+
+/-- **The normalized form has zero `fiberMean`.** Let `τ` restrict to `σ` along a smooth atlas `A`
+of `proj` with nonempty model fibre, whose coordinate changes preserve the symplectic orientation
+of `σ`, and let `D`, the distribution of the connection `hD`, be the horizontal distribution of
+`τ`. Then `fiberMean` of the normalized form `MapFiber.Atlas.normalizeTwoForm hA hσ hk ho τ`
+vanishes at every point `b` on all tangent vectors `w₁ w₂` at `b`. -/
+theorem fiberMean_normalizeTwoForm [Nonempty F] (hD : IsEhresmannConnection IM IB n proj D)
+    {A : MapFiber.Atlas F proj} (hA : A.IsContMDiff ∞ IB IF IM) (hσ : σ.IsNondegenerate)
+    (hk : finrank ℝ EF = 2 * k) {hn : (∞ : ℕ∞ω) ≠ 0}
+    (ho : A.HasStructureGroup
+      (Diffeomorph.orientationPreservingSubgroup hn (hσ.volumeOrientation hk)))
+    {τ : SmoothTwoForm IM M} (hτ : A.RestrictsTo σ τ)
+    (hτD : SmoothTwoForm.horizontalDistribution IB proj τ = D) (b : B)
+    (w₁ w₂ : TangentSpace IB b) :
+    hD.fiberMean A hσ hk (MapFiber.Atlas.normalizeTwoForm hA hσ hk ho τ) b w₁ w₂ = 0 := by
+  have hV := hσ.integralTopForm_volumeForm_pos (M := F) hk
+  rw [MapFiber.Atlas.normalizeTwoForm_eq_add_mpullback,
+    fiberMean_add_mpullback hD hA.contMDiff_proj, SmoothBundleForm.neg_apply,
+    SmoothBundleForm.smul_apply, ContinuousAlternatingMap.neg_apply,
+    ContinuousAlternatingMap.smul_apply, hD.fiberIntegral_wedgePow_apply hA hσ hk ho hτ hτD,
+    smul_eq_mul]
+  field_simp
+  ring
 
 end TauCeti.IsEhresmannConnection
