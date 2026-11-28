@@ -15,7 +15,7 @@ import SymplecticGeometry.LinearAlgebra.SesquilinearForm.SpectralSubspace
 /-!
 # The spectral splitting of a linear Liouville field
 
-Let `(V, ω)` be a finite-dimensional real symplectic vector space. A linear Liouville field is an
+Let `(V, ω)` be a real symplectic vector space. A linear Liouville field is an
 endomorphism `A` with `A - ½ • 1` in the symplectic Lie algebra of `ω`, that is
 `ω (A v) w = ω v ((1 - A) w)`: the flow of `A` expands `ω` by the factor `eᵗ`. The form `ω`
 pairs the generalized eigenvectors of `A` for eigenvalues `λ` and `μ` to zero unless
@@ -43,7 +43,8 @@ pairs the generalized eigenvectors of `A` for eigenvalues `λ` and `μ` to zero 
   imaginary axis, it has none of real part `1`, and the three spectral subspaces form an internal
   direct sum.
 
-For a normed space structure on `V`, the first of the three is the stable subspace of the
+For a normed space structure on `V` and hyperbolic `A`, the first of the three is the stable
+subspace of the
 continuous map of `A` (`ContinuousLinearMap.stableSubspace_eq_spectralSubspace_re_neg`).
 
 The pairing comes from Tau Ceti's `LinearMap.IsAdjointPair.apply_eq_zero_of_isCoprime` and
