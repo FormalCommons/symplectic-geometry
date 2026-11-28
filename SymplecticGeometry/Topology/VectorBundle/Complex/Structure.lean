@@ -5,6 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.VectorBundle.Hom
+public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 public import TauCeti.Topology.VectorBundle.Complex.Structure
 public import TauCeti.Topology.VectorBundle.Conjugate
@@ -52,7 +54,9 @@ The trivialization of `J.Fiber` at `b₀` is read in that of `V` at `b₀`
 it, followed by `J.modelEquiv G b₀`. For a section of `V` along a map `b : X → B` continuous at
 `x`, this holds near `x` (`eventuallyEq_trivializationAt_fiberEquiv_symm_apply_snd`),
 with a family of linear maps continuous at `x`
-(`continuousAt_modelEquiv_symm_comp_inverse_complexLinearPart`).
+(`continuousAt_modelEquiv_symm_comp_inverse_complexLinearPart`). So the field of maps
+`y ↦ (J.fiberEquiv (b y)).symm` is continuous at `x` as a section of the bundle of linear maps
+from `V` to `J.Fiber` (`continuousAt_fiberEquiv_symm`).
 
 ## References
 
@@ -416,6 +420,28 @@ theorem continuousAt_modelEquiv_symm_comp_inverse_complexLinearPart
   have := FiniteDimensional.completeSpace ℝ F
   exact continuousAt_const.clm_comp (((J.continuousOn_inverse_complexLinearPart (b x)).continuousAt
     ((J.isOpen_unitSet (b x)).mem_nhds (J.mem_unitSet_self _))).comp hb)
+
+open scoped VectorBundle.ComplexToReal in
+/-- If `b` is continuous at `x`, the field of real-linear maps `y ↦ (J.fiberEquiv (b y)).symm`
+from `V` to `J.Fiber` along `b` is continuous at `x`, as a section of the bundle of continuous
+linear maps from `V` to `J.Fiber`. -/
+theorem continuousAt_fiberEquiv_symm (hb : ContinuousAt b x) :
+    ContinuousAt (fun y ↦ TotalSpace.mk' (F →L[ℝ] G) (E := fun a ↦ V a →L[ℝ] J.Fiber a) (b y)
+      ((J.fiberEquiv (b y)).symm : V (b y) →L[ℝ] J.Fiber (b y))) x := by
+  have := FiniteDimensional.completeSpace ℝ F
+  refine (continuousAt_hom_bundle (RingHom.id ℝ) _).2 ⟨hb, ?_⟩
+  refine (J.continuousAt_modelEquiv_symm_comp_inverse_complexLinearPart G hb).congr ?_
+  filter_upwards [hb.preimage_mem_nhds
+    ((J.isOpen_unitSet (b x)).mem_nhds (J.mem_unitSet_self _))] with y hy
+  have hV : b y ∈ (trivializationAt F V (b x)).baseSet := J.unitSet_subset (b x) hy
+  have hG : b y ∈ (trivializationAt G J.Fiber (b x)).baseSet := by
+    rwa [baseSet_trivializationAt]
+  ext w
+  rw [ContinuousLinearMap.inCoordinates_eq hV hG]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    Trivialization.continuousLinearEquivAt_apply,
+    Trivialization.continuousLinearEquivAt_symm_apply,
+    J.trivializationAt_fiberEquiv_symm_apply_snd G hy, Trivialization.apply_mk_symm _ hV]
 
 end Trivialization
 

@@ -6,8 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+public import Mathlib.Topology.VectorBundle.Hom
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 
+import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
@@ -34,12 +36,21 @@ its two components, when their fibre coordinates are differentiable
 of those of `E₁` and `E₂` (Tau Ceti's `FiberBundle.trivializationAt_prod`), and the derivative of
 a pair of functions is the pair of their derivatives.
 
+At a zero `x` of a section `t` of `E₁` along `b`, a field `Φ y : E₁ (b y) →L E₂ (b y)` of linear
+maps that is only continuous at `x`, as a section of the bundle of linear maps, composes the
+linearization with `Φ x` (`TauCeti.sectionLinearization_clm_apply_of_eq_zero`). Read in the
+trivializations at `b x`, the section `y ↦ Φ y (t y)` is `Φ` in coordinates applied to `t` in
+coordinates, and Tau Ceti's `TauCeti.mvfderiv_eq_comp_of_eventuallyEq_clm_apply` differentiates
+such a product at a zero of its second factor.
+
 ## Main results
 
 * `SymplecticGeometry.continuous_sectionLinearization_pullback`: the linearization of a section
   along a continuous map into its zero set is continuous on the pulled-back tangent bundle.
 * `TauCeti.sectionLinearization_prod`: the linearization of a section of a direct sum is the
   pair of the linearizations of its components.
+* `TauCeti.sectionLinearization_clm_apply_of_eq_zero`: at a zero of a section, applying a field
+  of linear maps continuous there composes the linearization with its value.
 -/
 
 public section
@@ -143,6 +154,51 @@ theorem sectionLinearization_prod
     ContinuousLinearMap.comp_apply,
     Trivialization.symmL_apply _ (mem_baseSet_trivializationAt _ _ _),
     Trivialization.symmL_apply _ (mem_baseSet_trivializationAt _ _ _)]
+
+/-- **The linearization of a section composed with a field of linear maps, at a zero.** Let
+`Φ y : E₁ (b y) →L[𝕜] E₂ (b y)` be a field of continuous linear maps along `b`, continuous at `x`
+as a section of the bundle of continuous linear maps from `E₁` to `E₂`, and let `t` be a section
+of `E₁` along `b` that vanishes at `x` and whose fibre coordinate in the preferred trivialization
+at `b x` is differentiable at `x`. Then the linearization at `x` of the section `y ↦ Φ y (t y)`
+of `E₂` is `Φ x` composed with the linearization of `t` at `x`. -/
+theorem sectionLinearization_clm_apply_of_eq_zero
+    [∀ a, IsTopologicalAddGroup (E₂ a)] [∀ a, ContinuousSMul 𝕜 (E₂ a)]
+    {Φ : ∀ y, E₁ (b y) →L[𝕜] E₂ (b y)} {t : ∀ y, E₁ (b y)}
+    (hΦ : ContinuousAt (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂)
+      (E := fun a ↦ E₁ a →L[𝕜] E₂ a) (b y) (Φ y)) x)
+    (ht : MDifferentiableAt IM 𝓘(𝕜, F₁)
+      (fun y ↦ (trivializationAt F₁ E₁ (b x) ⟨b y, t y⟩).2) x)
+    (hx : t x = 0) :
+    sectionLinearization (F := F₂) IM b (fun y ↦ Φ y (t y)) x =
+      (Φ x).comp (sectionLinearization (F := F₁) IM b t x) := by
+  have h₁ := mem_baseSet_trivializationAt F₁ E₁ (b x)
+  have h₂ := mem_baseSet_trivializationAt F₂ E₂ (b x)
+  have hb : ContinuousAt b x := ((continuousAt_hom_bundle (RingHom.id 𝕜) _).1 hΦ).1
+  -- Read in the trivializations at `b x`, the section `y ↦ Φ y (t y)` is `Φ` in coordinates,
+  -- which is continuous at `x`, applied to `t` in coordinates, which vanishes at `x`.
+  have hc : ContinuousAt (fun y ↦ ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂
+      (b x) (b y) (b x) (b y) (Φ y)) x :=
+    ((continuousAt_hom_bundle (RingHom.id 𝕜) _).1 hΦ).2
+  have ht0 : (trivializationAt F₁ E₁ (b x) ⟨b x, t x⟩).2 = 0 := by
+    rw [hx]
+    exact congrArg Prod.snd ((trivializationAt F₁ E₁ (b x)).zeroSection 𝕜 h₁)
+  have hf : (fun y ↦ ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ (b x) (b y) (b x) (b y)
+      (Φ y) ((trivializationAt F₁ E₁ (b x) ⟨b y, t y⟩).2)) =ᶠ[𝓝 x]
+      fun y ↦ (trivializationAt F₂ E₂ (b x) ⟨b y, Φ y (t y)⟩).2 := by
+    filter_upwards [hb.eventually_mem_baseSet_trivializationAt F₁ E₁,
+      hb.eventually_mem_baseSet_trivializationAt F₂ E₂] with y hy₁ hy₂
+    rw [ContinuousLinearMap.inCoordinates_eq hy₁ hy₂]
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      Trivialization.continuousLinearEquivAt_apply,
+      Trivialization.continuousLinearEquivAt_symm_apply, Trivialization.symm_apply_apply_mk _ hy₁]
+  rw [sectionLinearization_def, sectionLinearization_def,
+    mvfderiv_eq_comp_of_eventuallyEq_clm_apply hf hc ht ht0]
+  ext v
+  rw [ContinuousLinearMap.inCoordinates_eq h₁ h₂]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    Trivialization.continuousLinearEquivAt_apply, Trivialization.continuousLinearEquivAt_symm_apply,
+    Trivialization.symmL_apply _ h₁, Trivialization.symmL_apply _ h₂,
+    Trivialization.symm_apply_apply_mk _ h₂]
 
 end TauCeti
 

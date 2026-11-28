@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.HolomorphicSlice
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stabilizer
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Analysis.Normed.Operator.InvariantSubmodule
 public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
@@ -259,8 +260,9 @@ theorem IsComplexifiedAction.isotropyLinearization_of_coe_eq_cplx_lieMap
     VectorField.mpullbackWithin_univ, VectorField.mpullbackWithin_univ,
     ← sectionLinearization_eq_fderiv_mpullback_extChartAt_symm,
     ← sectionLinearization_eq_fderiv_mpullback_extChartAt_symm, hX]
-  exact sectionLinearization_clm_apply_of_eq_zero (J.toEndomorphism.contMDiff x).continuousAt
-    hd hη
+  exact sectionLinearization_clm_apply_of_eq_zero (b := id)
+    (J.toEndomorphism.contMDiff x).continuousAt
+    ((mdifferentiableAt_section I' _).1 hd) hη
 
 omit [T2Space M] [RiemannianBundle fun x : M ↦ TangentSpace I' x] in
 /-- **The linearized isotropy action of `Gc` on the image of the isotropy algebra of `G`.** For a
