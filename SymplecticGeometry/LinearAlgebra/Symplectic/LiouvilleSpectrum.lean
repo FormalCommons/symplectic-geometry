@@ -200,17 +200,17 @@ theorem isInternal_spectralSubspace_re
     DirectSum.IsInternal ![A.spectralSubspace {z | z.re < 0},
       A.spectralSubspace {z | z.re ∈ Set.Ioo 0 1}, A.spectralSubspace {z | 1 < z.re}] := by
   have hN : A.spectralSubspace {z | z.re ≤ 0} = A.spectralSubspace {z | z.re < 0} := by
-    rw [A.spectralSubspace_eq_sup (S := {z | z.re ≤ 0}) (T := {z | z.re = 0})
-        fun z hz => by simpa using hz,
-      show {z : ℂ | z.re ≤ 0} ∩ {z | z.re = 0} = {z | z.re = 0} by ext; simp; grind,
-      Module.End.spectralSubspace_re_eq_zero_eq_bot hhyp, bot_sup_eq,
-      show {z : ℂ | z.re ≤ 0} \ {z | z.re = 0} = {z | z.re < 0} by ext; simp; grind]
+    rw [← Module.End.spectralSubspace_union_of_eq_bot (S := {z | z.re < 0})
+        (fun z hz => by simpa using hz)
+        (Module.End.spectralSubspace_re_eq_zero_eq_bot hhyp)]
+    congr 1
+    ext; simp [le_iff_lt_or_eq]
   have hP : A.spectralSubspace {z | 1 ≤ z.re} = A.spectralSubspace {z | 1 < z.re} := by
-    rw [A.spectralSubspace_eq_sup (S := {z | 1 ≤ z.re}) (T := {z | z.re = 1})
-        fun z hz => by simpa using hz,
-      show {z : ℂ | 1 ≤ z.re} ∩ {z | z.re = 1} = {z | z.re = 1} by ext; simp; grind,
-      spectralSubspace_re_eq_one_eq_bot hA hhyp, bot_sup_eq,
-      show {z : ℂ | 1 ≤ z.re} \ {z | z.re = 1} = {z | 1 < z.re} by ext; simp; grind]
+    rw [← Module.End.spectralSubspace_union_of_eq_bot (S := {z | 1 < z.re})
+        (fun z hz => by simpa using hz)
+        (spectralSubspace_re_eq_one_eq_bot hA hhyp)]
+    congr 1
+    ext; simp [le_iff_lt_or_eq, eq_comm]
   have h := A.isInternal_spectralSubspace
     (S := ![{z | z.re ≤ 0}, {z | z.re ∈ Set.Ioo 0 1}, {z | 1 ≤ z.re}])
     (fun i z hz => by fin_cases i <;> simpa using hz)

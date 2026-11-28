@@ -1243,7 +1243,7 @@ it into issues; the overview fixes its folders and its dependencies.
   finite dimensions is recovered from its bilinear form; the skew part of a
   continuous bilinear map; carrying a form along an equivalence; the adjoint
   `ContinuousLinearMap.bilinAdjoint` of a map for two forms) and
-  `LinearAlgebra/SesquilinearForm.lean` (an alternating form minus its
+  `LinearAlgebra/SesquilinearForm/Basic.lean` (an alternating form minus its
   transpose is twice the form),
   `Geometry/Symplectic/Darboux/EuclideanBasis.lean` (the coordinates of a
   basis adapted to $J$ are complex linear),
