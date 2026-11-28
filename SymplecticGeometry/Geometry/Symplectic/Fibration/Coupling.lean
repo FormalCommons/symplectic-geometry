@@ -386,7 +386,7 @@ theorem fiberMean_add_mpullback [CompactSpace F] [IsManifold IB ∞ B]
   rw [fiberMean_add hD (hproj.of_le (by simp)), mul_comm,
     fiberMean_eq_mul_of_forall_eq hD A hσ hk _ w₁ w₂ hβ]
 
-variable [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [BoundarylessManifold IB B] [CompactSpace F]
+variable [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [CompactSpace F]
   [T2Space F]
 
 omit [IsManifold IB 1 B] in
@@ -615,7 +615,7 @@ namespace TauCeti.IsEhresmannConnection
 
 variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
   {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type*}
-  [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [BoundarylessManifold IB B]
+  [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF] {HF : Type*}
   [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F]
   [ChartedSpace HF F] [IsManifold IF ∞ F] [CompactSpace F] [T2Space F]
@@ -673,7 +673,7 @@ theorem isCouplingTwoForm_iff_fiberMean (hA : A.IsContMDiff ∞ IB IF IM)
 variable {hD}
 
 variable (hD) in
-omit [BoundarylessManifold IB B] [T2Space F] in
+omit [T2Space F] in
 /-- **Normalized forms closed over a set agree there.** Let `A` be a smooth atlas with connected,
 compact model fibre `F`, let `σ` be a nondegenerate two-form on `F` of dimension `2 * k`, and let
 `V` be a set of points of `B`. Let `τ₁` and `τ₂` be two-forms on `M` that restrict to `σ` along
@@ -761,7 +761,7 @@ namespace TauCeti.MapFiber.Atlas
 
 variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
   {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type*}
-  [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [BoundarylessManifold IB B]
+  [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF] {HF : Type*}
   [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F]
   [ChartedSpace HF F] [IsManifold IF ∞ F] [CompactSpace F] [T2Space F]
@@ -814,7 +814,8 @@ theorem normalizeTwoForm_apply_of_mfderiv_eq_zero (τ : SmoothTwoForm IM M) {x :
 every point of the fibre through `x`, then `d` of the normalized form vanishes at `x`: the
 exterior derivative of `proj^* β` at `x` is the pull-back of the fibre integral of
 `d (τ ^ (k + 1))` at `proj x`, which only sees the fibre over `proj x`. -/
-theorem mextDeriv_normalizeTwoForm_apply_eq_zero [BoundarylessManifold IF F]
+theorem mextDeriv_normalizeTwoForm_apply_eq_zero [BoundarylessManifold IB B]
+    [BoundarylessManifold IF F]
     {τ : SmoothTwoForm IM M} {x : M} (hτ : ∀ y, proj y = proj x → mextDeriv τ.val y = 0) :
     mextDeriv (normalizeTwoForm hA hσ hk ho τ).val x = 0 := by
   have hβ : (A.fiberIntegral hA ho (LinearEquiv.cast (R := ℝ)
@@ -866,7 +867,7 @@ namespace TauCeti.IsEhresmannConnection
 
 variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
   {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type*}
-  [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [BoundarylessManifold IB B]
+  [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF] {HF : Type*}
   [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F]
   [ChartedSpace HF F] [IsManifold IF ∞ F] [CompactSpace F] [T2Space F]

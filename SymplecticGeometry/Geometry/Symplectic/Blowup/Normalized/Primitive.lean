@@ -28,8 +28,10 @@ the lifts `ψ̃_t` of a family of normalized ball embeddings of weight `l` and w
 The form is `θ = ω̃_l - π^* ω_k`, for `ω̃_l = blowupForm n l` and `ω_k` the form of the potential
 `k(|z|²)` on `E = ℂⁿ⁺¹`, where `k(s) = (1 - ρ(s)) l² log s` and `ρ` is a smooth bump function
 (`ContDiffBump`) that is `1` near `0` and `0` on `[c², ∞)`. As `k` vanishes near `0`, it is smooth
-on `ℝ`. Off the divisor, `θ - π^* ω₀` is the radial potential form of `ρ(s) l² log s`, which
-vanishes for `|z| > c`.
+on `ℝ`. Off the divisor, `θ - π^* ω₀ = ω̃_l + π^* ω_{-k} - π^* ω₀` is the radial potential form
+of `l² log s - k(s) = ρ(s) l² log s`
+(`mpullback_blowdownDiffeomorph_symm_blowupForm_add_potentialForm_sub` of `Blowup/Profile.lean`),
+which vanishes for `|z| > c`.
 
 The primitive `α t` is the pull-back by the blowdown of `(1/4) J^* d (g_t(|z|²))`, for
 `g_t = k + q_t` and `q_t = profileCorrection l (blowupProfile l (ε t))`. Written as
@@ -131,7 +133,6 @@ private theorem blowupForm_sub_logForm_apply_eq {l c : ℝ} {ρ : ContDiffBump (
         ((contMDiff_blowdown ∞).restrictScalars' ℝ) (logForm n l ρ)).val y =
       (SmoothForm.mpullback blowdown ((contMDiff_blowdown ∞).restrictScalars' ℝ)
         (ω₀E n)).val y := by
-  have hk := contDiff_logPotential l ρ
   have hρl : ContDiffOn ℝ ∞ (fun s ↦ ρ s * (l ^ 2 * Real.log s)) (Ioi 0) :=
     ρ.contDiff.contDiffOn.mul
       (contDiffOn_const.mul (Real.contDiffOn_log.mono fun _ hs ↦ ne_of_gt hs))
@@ -148,21 +149,11 @@ private theorem blowupForm_sub_logForm_apply_eq {l c : ℝ} {ρ : ContDiffBump (
           SmoothForm.mpullback blowdown ((contMDiff_blowdown ∞).restrictScalars' ℝ)
             (ω₀E n))) =
       radialPotentialForm (Fin (n + 1)) _ hρl := by
-    rw [map_sub, map_sub, map_sub, map_sub, mpullback_blowdownDiffeomorph_symm_blowupForm,
-      SmoothForm.mpullback_mpullback, SmoothForm.mpullback_mpullback,
-      SmoothForm.mpullback_mpullback, SmoothForm.mpullback_mpullback,
-      SmoothForm.mpullback_congr _ contMDiff_subtypeVal
-        blowdown_comp_subtypeVal_comp_blowdownPuncturedDiffeomorph_symm,
-      SmoothForm.mpullback_congr _ contMDiff_subtypeVal
-        blowdown_comp_subtypeVal_comp_blowdownPuncturedDiffeomorph_symm,
-      logForm_def, mpullback_subtypeVal_potentialForm_radialFunction, ω₀E_def,
-      ← radialPotentialForm_id contDiffOn_id,
-      radialPotentialForm_congr (contDiffOn_add_mul_log l)
-        (contDiffOn_id.add (hρl.add hk.contDiffOn)) fun s _ ↦ by
-          simp only [logPotential, id]; ring,
-      radialPotentialForm_add contDiffOn_id (hρl.add hk.contDiffOn),
-      radialPotentialForm_add hρl hk.contDiffOn]
-    abel
+    -- `ω̃_l - π^* ω_k = ω̃_l + π^* ω_{-k}`, and `l² log s - k(s) = ρ(s) l² log s`.
+    rw [logForm_def, sub_eq_add_neg (blowupForm n l), ← map_neg, ← map_neg,
+      ← SmoothForm.ofFunction_neg, ← radialFunction_neg,
+      mpullback_blowdownDiffeomorph_symm_blowupForm_add_potentialForm_sub]
+    exact radialPotentialForm_congr _ _ fun s _ ↦ by simp only [logPotential]; ring
   have hy' : c < ‖complexToRealEuclidean (Fin (n + 1)) y.blowdown‖ :=
     notMem_closedNbhd_iff.1 hy
   have hx : ρ.rOut < ∑ i, ‖((blowdownPuncturedDiffeomorph n ⟨y, hU⟩ : puncturedSpace _) :
@@ -214,8 +205,8 @@ private theorem exists_isSmoothFamily_mextDeriv_eq_profileForm_sub_logForm {l : 
     fun t y hy ↦ ?_⟩
   · -- The potential `g_t(|z|²)`, for `g_t = k + q_t`.
     have hg := hk.add (contDiff_profileCorrection (hb t))
-    have hG : radialFunction hg = radialFunction hk + correctionPotential n l (ε t) :=
-      ContMDiffMap.ext fun z ↦ by simp [correctionPotential_apply n (hb t)]
+    have hG : radialFunction hg = radialFunction hk + correctionPotential n l (ε t) := by
+      rw [radialFunction_add, correctionPotential_eq_radialFunction n (hb t)]
     have hd : J.covectorComplexStructure (mextDerivₗ 𝓘(ℝ, Fin (n + 1) → ℂ) 0
         (SmoothForm.ofFunction (radialFunction hg))) = SmoothForm.funSMulₗ (a t) ds :=
       covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt
