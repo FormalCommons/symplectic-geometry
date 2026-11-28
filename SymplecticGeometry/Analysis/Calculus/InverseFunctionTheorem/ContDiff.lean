@@ -25,6 +25,10 @@ import TauCeti.Topology.Algebra.Module.FiniteDimension
   Mathlib's `HasStrictFDerivAt.to_local_left_inverse`, whose proof it follows: `g` agrees near
   `f a` with the local inverse of `ContDiffAt.to_localInverse`, by
   `HasStrictFDerivAt.localInverse_unique`.
+* `ContDiffAt.invFunOn_of_injOn`: with `E` complete, if `f : E → F` is injective on a
+  neighbourhood `D` of `x` and `C^n` at `x`, `n ≠ 0`, with derivative there a continuous linear
+  equivalence `f'`, then `Function.invFunOn f D` is `C^n` at `f x`, with derivative `f'⁻¹`
+  there.
 
 For the first, Mathlib's `ContDiffAt.to_localInverse` makes the local inverse of `f` at `g a`
 a `C^n` map at `f (g a) = a`, and `Filter.eventuallyEq_of_left_inv_of_right_inv` shows that it
@@ -35,11 +39,15 @@ identity, so `f'(g a)` is onto, hence invertible in equal finite dimension by Ta
 In the second statement, differentiability of `g` at `a` cannot be weakened to continuity: the
 real cube root is a continuous right inverse of the smooth map `x ↦ x ^ 3` that is not
 differentiable at `0`.
+
+For the fourth, `Set.InjOn.leftInvOn_invFunOn` makes `Function.invFunOn f D` a left inverse of
+`f` near `x`, so `ContDiffAt.to_local_left_inverse` gives the `C^n` claim, and
+`HasStrictFDerivAt.to_local_left_inverse` gives its derivative.
 -/
 
 public section
 
-open Filter Topology
+open Filter Topology Set
 
 namespace ContDiffAt
 
@@ -91,6 +99,21 @@ theorem to_local_left_inverse [CompleteSpace G] {f : G → F} {g : F → G} {a :
     ContDiffAt 𝕂 n g (f a) :=
   (hf.to_localInverse hf' hn).congr_of_eventuallyEq
     ((hf.hasStrictFDerivAt hf' hn).localInverse_unique hg)
+
+/-- **The inverse on a neighbourhood of an injective `C^n` map is `C^n`.** Let `E` be complete,
+let `f : E → F` be injective on a neighbourhood `D` of `x`, and `C^n` at `x`, `n ≠ 0`, with
+derivative there a continuous linear equivalence `f'`. Then `Function.invFunOn f D` is `C^n` at
+`f x`, with derivative `f'⁻¹` there. -/
+theorem invFunOn_of_injOn {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕂 E] [CompleteSpace E]
+    {f : E → F} {D : Set E} {x : E} {n : WithTop ℕ∞} {f' : E ≃L[𝕂] F}
+    (hf : ContDiffAt 𝕂 n f x) (hf' : HasFDerivAt f (f' : E →L[𝕂] F) x) (hn : n ≠ 0)
+    (hD : D ∈ 𝓝 x) (hinj : InjOn f D) :
+    ContDiffAt 𝕂 n (Function.invFunOn f D) (f x) ∧
+      HasFDerivAt (Function.invFunOn f D) (f'.symm : F →L[𝕂] E) (f x) := by
+  have hs := hf.hasStrictFDerivAt hf' hn
+  have hg : ∀ᶠ y in 𝓝 x, Function.invFunOn f D (f y) = y :=
+    eventually_of_mem hD fun _ hy ↦ hinj.leftInvOn_invFunOn hy
+  exact ⟨hf.to_local_left_inverse hf' hn hg, (hs.to_local_left_inverse hg).hasFDerivAt⟩
 
 end ContDiffAt
 
