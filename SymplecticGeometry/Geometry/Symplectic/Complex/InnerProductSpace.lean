@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Normed.Operator.Basic
 
 /-!
 # Real covectors and orthogonal complex structures
-
+On a real inner product space `V`, take a norm-preserving `J : AlmostComplexStructure V`.
 Let `J` be an almost complex structure on a real inner product space `V` that preserves norms.
 For a continuous real covector `a` on `V`, the pair `(a v, a (J v))` has Euclidean length at most
 `‖a‖ ‖v‖` (`TauCeti.AlmostComplexStructure.sq_add_sq_apply_le`). In other words, the
