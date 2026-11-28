@@ -46,12 +46,6 @@ for `A` and `σ` is the connection of such a vertically closed `τ`
 (`TauCeti.IsEhresmannConnection.IsSymplectic.exists_restrictsTo_isVerticallyClosed`). The results
 here need only vertical closedness, and `hD` may be any connection, not only that of `τ`.
 
-On a preconnected fibre, a closed one-form whose periods on smooth periodic loops vanish is exact
-(`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero`), and a primitive of the
-contraction of `σ` with a vector field is a Hamiltonian of that field (Tau Ceti's
-`TauCeti.SmoothTwoForm.isHamiltonianVectorField_iff_interior_eq`). So, for a symplectic
-connection, the curvature on a fibre is Hamiltonian as soon as these periods vanish.
-
 Combined with that curvature identity, this shows that the curvature of a symplectic connection
 is a symplectic vector field on each fibre: the curvature identity writes the contraction of `σ`
 with the curvature read on the fibre as `dg - β`, where `g = τ(v₁♯, v₂♯)` and `β` is the
@@ -60,7 +54,14 @@ pull-back of `γ` to the fibre. Since `d(dg) = 0` (Tau Ceti's
 symplectic connection, the vertically closed `τ` is the one that
 `TauCeti.IsEhresmannConnection.IsSymplectic.exists_restrictsTo_isVerticallyClosed` gives.
 
-The proof follows the discussion of symplectic connections in Guillemin–Lerman–Sternberg
+On a preconnected fibre, a closed one-form whose periods on smooth periodic loops vanish is exact
+(`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero`), and a primitive of the
+contraction of `σ` with a vector field is a Hamiltonian of that field (Tau Ceti's
+`TauCeti.SmoothTwoForm.isHamiltonianVectorField_iff_interior_eq`). So, for a symplectic
+connection, the curvature on a fibre is Hamiltonian as soon as these periods vanish.
+
+The proof that `dγ` vanishes on vertical vectors follows the discussion of symplectic
+connections in Guillemin–Lerman–Sternberg
 [GuilleminLermanSternberg1996], §1.4, and McDuff–Salamon [McDuffSalamon2017], §6.4. Extend two
 vertical vectors to vertical fields `W₁ W₂`
 (`TauCeti.IsEhresmannConnection.exists_mdifferentiableAt_verticalField`). Expand `d(dτ) = 0`
