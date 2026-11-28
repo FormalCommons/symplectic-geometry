@@ -6,9 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.EulerNumber
-public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ZeroCount
+public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
+public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
+public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
+public import TauCeti.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Dominant
+import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.EulerNumber
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ZeroCount
 
 /-!
 # The zero set of a uniformly transverse pair
