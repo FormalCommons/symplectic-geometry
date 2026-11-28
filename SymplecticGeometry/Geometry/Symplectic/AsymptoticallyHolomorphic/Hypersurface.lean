@@ -136,10 +136,9 @@ open CategoryTheory MonoidalCategory
 
 attribute [local instance] MonoidalPreadditive.monoidalLinearInt
 
-variable {E H M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I ∞ M] [CompactSpace M] [T2Space M] [ConnectedSpace M]
-  [SecondCountableTopology M] [ChartedSpace E M] {ι : Type*} [Fintype ι]
+variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {I : ModelWithCorners ℝ E E} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace E M]
+  [IsManifold I ∞ M] [CompactSpace M] [T2Space M] [ConnectedSpace M] {ι : Type*} [Fintype ι]
   {P : M → Type} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
   [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
@@ -211,8 +210,7 @@ theorem IsUniformlyTransverse.eventually_zeroSet
           (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
             PowerModel.finrank_eq_one, hn, hE']; ring)
         haveI : CompactSpace ↥{x : M | s k x = 0} :=
-          (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
-            hsm.continuous).isClosedEmbedding_subtypeVal.compactSpace
+          VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hsm.continuous
         ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * j + 1 + 1) (2 * j + 3 + 1)
             (by omega) (complexEulerClass (PowerModel k) (PowerBundle P k) (r := 0)
               (PowerModel.finrank_eq_one k))).hom
@@ -227,6 +225,7 @@ theorem IsUniformlyTransverse.eventually_zeroSet
               (n := 2 * j + 1) (by omega)).mapFundamentalClass
             (by omega) ⟨Subtype.val, continuous_subtypeVal⟩) := by
   classical
+  have := ChartedSpace.secondCountable_of_sigmaCompact E M
   obtain rfl := hc.eq_riemannianBundle hg
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
@@ -304,7 +303,6 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
   obtain ⟨ρ₀, hρ₀, ⟨D⟩⟩ :=
     exists_rescaledUnitaryCharts (ι := Fin (n + 2)) (by simpa using hn) hc hα hασ
   obtain ⟨s, hs, η, hη, ht⟩ := D.exists_isUniformlyTransverse hc.inner_riemannianBundle hc hα hρ₀
-  have := ChartedSpace.secondCountable_of_sigmaCompact E M
   filter_upwards [IsUniformlyTransverse.eventually_zeroSet hc.inner_riemannianBundle hc hα hασ D
     hρ₀ hη hs ht hn hE'] with k ⟨hsm, hdom, _, hpc, hconn, hsymp, hclass⟩
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
@@ -317,8 +315,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
   let := transverseZeroSetChartedSpace (E := E') (by simp) hsm hT hE
   have := isManifold_transverseZeroSet (E := E') (by simp) hsm hT hE
   have : CompactSpace {x : M | s k x = 0} :=
-    (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
-      hsm.continuous).isClosedEmbedding_subtypeVal.compactSpace
+    VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hsm.continuous
   have hi : hσ.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') (Subtype.val : {x | s k x = 0} → M) := by
     simpa using hsymp
   -- The orientation of the zero set in `hclass` is that of the pull-back of `σ` along the

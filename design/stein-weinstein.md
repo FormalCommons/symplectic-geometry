@@ -3172,33 +3172,197 @@ agree (forms pulled back by `Subtype.val`).
   serves as a check. Names: `isotropicLiftField`,
   `isotropicLiftField_apply`, `isLiouvilleVectorField_isotropicLiftField`,
   `isotropicLiftField_apply_of_mem_range_modelDisc`,
-  `exists_nhds_isGradientLike_isotropicLiftField`. Carried to a manifold
-  by the library's isotropic neighbourhood theorem
-  (`Neighborhood/Isotropic.lean`, `IsIsotropicMap.exists_symplectomorphism_opens`).
+  `exists_nhds_isGradientLike_isotropicLiftField`. 18f, as #9427 fixed it,
+  does not use it, so no issue carries it to a manifold.
   Expected size: 400 lines.
-- **Issue 18f** (`Handle/Homotopy/StableDisc.lean`; Lemma 12.9 for a disc,
-  its step 3, and Proposition 12.14). For `hW : IsWeinsteinStructure ω X f`,
-  `p` nondegenerate of index `k`, an embedded closed `k`-disc `Δ` in the
-  stable set of `p` containing `p` (15d's `LocalStableDisc` and 15e give
-  them), and a local structure on an open `U ⊇ Δ` that agrees with
-  `(ω, X, f)` on `Δ` and near `∂Δ`, there is a Weinstein homotopy fixed
-  off a compact subset of `U` and where the two agree, ending equal to the
-  local structure near `Δ`, with `ω t = ω` if `ω' = ω` on `U`, and with
-  barriers as in *Barriers*: the function changes only near `Δ`, with
-  values within `ε` of `f '' Δ`, so every regular value of `f` farther
-  than `ε` from `f '' Δ` stays regular. It applies 18e with `K = Δ` to
-  the field `Y` that `X` induces on `Δ`, read through the isotropic
-  neighbourhood theorem, and to `ψ = f` on `Δ`, and the hypothesis of
-  18e holds there: the only zero of `Y` in `Δ` is `p`, a nondegenerate
-  maximum of `ψ`, and $\mathrm{Hess}\,\psi(p)$ is a Lyapunov form of
-  $DY(p)$, the stable part of the linearization. With
-  $S=-\mathrm{Hess}\,\psi(p)$, positive definite, take for `P` the
-  inverse form of `S` on the `y` coordinates: for $y=Sv$,
-  $P(y,DY(p)^{T}y)=S(v,DY(p)v)<0$, so $P(y,\,y-DY(p)^{T}y)>0$.
-  Name: `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_subset_stableSet`.
-  Issue 19 uses it in step 3 of Proposition 13.12, where the local
-  structure is the one of a $J$-convex function on a neighbourhood of the
-  disc. Expected size: 450 lines.
+- **Issue 18f** (`Handle/Homotopy/StableDisc.lean`; Proposition 12.14,
+  with the disc forms of Lemma 12.9 and Proposition 9.23). The design
+  issue #9427 fixed this entry and split it into 18f1–18f4 and the
+  theorem. The folder `Homotopy/` keeps the file apart from 15d's
+  `Handle/StableDisc.lean`. Throughout, `hW : IsWeinsteinStructure ω X f`
+  on a Hausdorff, second countable `M`, `p` is a nondegenerate critical
+  point of `f`, and `F` is a real inner product space with
+  `finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p`. For an open `U`,
+  `ω|U`, `X|U` and `f|U` are the restrictions through `Subtype.val`, as
+  in 18b.
+
+  *The disc.* As in 14b, a smooth embedding `ι : F → M`
+  (`IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι`) with `ι 0 = p` and
+  `Δ = ι '' closedBall 0 1`, together with some `1 < r` and
+  `ι '' ball 0 r ⊆ hW.flow.stableSet p`. A closed disc in the stable
+  set extends to a larger open one, since the stable set continues
+  along backward orbits, and a radial diffeomorphism then makes its
+  source `F`. Issue 19 takes `ι` from the stable disc of its elementary
+  cobordism, and uses the same `ι` for 14b. For `k = 0`, `Δ = {p}`,
+  the sphere is empty, and the statement holds with the constant
+  homotopy.
+
+  *The local structure and its agreement.* As in *Local structures*,
+  `(ω', X', f')` on `U : Opens M` with `Δ ⊆ U`: `ω'` symplectic on `U`,
+  `X'` smooth and Liouville for `ω'`, `f'` smooth, and `X'`
+  gradient-like for `f'` (`IsGradientLike` on the manifold `U`).
+  Proposition 12.14 asks that the two structures coincide on `Δ` and
+  near `∂Δ`. Here:
+  - on an open `N ⊆ U` with `ι '' sphere 0 1 ⊆ N` and `p ∈ N`, the
+    restrictions of `ω'`, `X'`, `f'` to `N` equal those of `ω`, `X`, `f`;
+  - at every point `x` of `Δ`, `X' x = X x` and `f' x = f x`;
+  - the forms: for some `1 < r'` with `ι '' ball 0 r' ⊆ U`, the
+    pullbacks of `ω'` and `ω|U` along `ι` agree on `ball 0 r'` (both
+    vanish there), and every form `ω|U + s • (ω' - ω|U)`,
+    `s ∈ Icc 0 1`, is nondegenerate at the points of `Δ`.
+  The last item is what the relative Moser theorem needs (point 4 of
+  #9427). It holds when the forms agree at the points of `Δ`, the
+  literal reading of the book, and when both tame one almost complex
+  structure there. Agreement near `p` is not in the book's statement:
+  it lets the proof do without the lift of 18e and without the moves of
+  18b and 18c at `p`, and the proof of Proposition 13.12 has it, since
+  its step 1 makes the structure standard near `p` (Corollary 12.13,
+  issue 18d) and its step 3 keeps it fixed there. So issue 19 applies
+  18d before 18f, and 18f does not build on 18d (point 5). No
+  hypothesis on `f'` at `p` is needed: near `p` it is `f`.
+
+  *The statement.* With these hypotheses and `0 < ε`, the theorem
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_subset_stableSet`
+  gives families `ωt`, `Xt`, `ft`, a compact `C ⊆ U` and opens `N'`,
+  `U'` with `ι '' sphere 0 1 ⊆ N'`, `p ∈ N'`, `N' ⊆ N`, `Δ ⊆ U'` and
+  `U' ⊆ U`, such that
+  - `IsWeinsteinHomotopy ωt Xt ft`, with `ωt 0 = ω`, `Xt 0 = X`,
+    `ft 0 = f`;
+  - for every `t` and every `x ∈ Cᶜ ∪ N'`: `(ωt t).val x = ω.val x`,
+    `Xt t x = X x` and `ft t x = f x` (fixed off `C`, near `∂Δ` and near
+    `p`, as step 3 of Proposition 13.12 needs);
+  - the restrictions of `ωt 1`, `Xt 1`, `ft 1` to `U'` equal those of
+    `ω'`, `X'`, `f'` to `U'`;
+  - if `ω' = ω|U`, then `ωt t = ω` for every `t`;
+  - the barriers of *Barriers*, with the set `f '' Δ` in place of a
+    value: `ft t '' C ⊆ thickening ε (f '' Δ)` for every `t`, and
+    `∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ thickening ε (f '' Δ) →
+    ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c`.
+
+  *The proof.* Along `Δ` off `p`, `df ≠ 0`, and the gradient-like
+  inequality is an open condition there; near `p` everything is fixed.
+  So the field and the function can be moved along `Δ` in one cut-off
+  step each, without the small steps of Lemma 12.9, step 2, or the lift
+  of Lemma 12.8. Issue 18e (merged) is therefore not used by 18f.
+  1. *The form* (point 4). The Moser diffeotopy of 18f2, on the
+     manifold `U` with `K = Δ` and `O = N`, gives `χ`, fixing `Δ` and an
+     open `N' ⊆ N` (around `ι '' sphere 0 1` and `p`) at all times,
+     supported in a compact subset of `U` as close to `Δ` as needed,
+     with `χ_1^* ω' = ω` near `Δ`. The local structure
+     `χ_1^*(ω', X', f')` has form `ω` near `Δ` and still meets the
+     hypotheses along `Δ` and on `N'`: `χ_1` fixes `Δ` pointwise, so its
+     derivative is the identity on the tangent spaces of the disc, to
+     which `X` is tangent (18f1). If `ω' = ω|U`, `χ` is the identity;
+     this gives the clause `ωt t = ω`.
+  2. *The field* (18f3), with `ω` and `f` fixed: from `X` to
+     `χ_1^* X'` near `Δ`. That field is gradient-like for `f` near
+     `Δ`: near `p` it is `X`, and at the other points of `Δ` it equals
+     `X`, with `df (X x) > 0` (the library's
+     `isGradientLikeAt_of_mvfderiv_apply_pos`).
+  3. *The function* (18f4), with `ω` and the field of step 2 fixed:
+     from `f` to `f' ∘ χ_1` near `Δ`.
+  4. *Back along `χ`.* The pull-back of the structure of step 3 along
+     the diffeotopy `t ↦ χ_t⁻¹`, by `IsWeinsteinHomotopy.pullback_diffeotopy`
+     (#9461), is a Weinstein homotopy ending equal to `(ω', X', f')` near
+     `Δ`. Its functions keep the regular values
+     (`IsRegularBarrier.comp_diffeomorph`, #9461), and their values on
+     `C` stay in the thickening once `χ` (chosen first) moves only the
+     points of a neighbourhood of `Δ` on which `f` and `f'` take values
+     in it.
+  The steps glue by `IsWeinsteinHomotopy.trans` at the barriers of
+  *Barriers*. Expected size: 300 lines.
+
+  The parts, in this order:
+  - **18f1** (`Handle/StableDisc.lean`): the field is tangent to a disc
+    in the stable set.
+    `IsWeinsteinStructure.mem_range_mfderiv_of_image_subset_stableSet`:
+    for `γ : N → M` smooth at `y` with injective `mfderiv`, `N`
+    modelled on a space of dimension `k`, and `γ '' V ⊆
+    hW.flow.stableSet p` for an open `V ∋ y`, the vector `X (γ y)` is in
+    the range of `mfderiv γ y`. Otherwise `(t, w) ↦ φ_t (γ w)` is an
+    immersion of dimension `k + 1` at `(0, y)` with values in the stable
+    set; a flow time `T` carries the points near `γ y` into the image of
+    the local stable disc of 15d
+    (`LocalStableDisc.exists_stableSet_inter_subset_image_ball`), and its
+    left inverse `LocalStableDisc.π` would then give an injective linear
+    map from dimension `k + 1` to dimension `k`. Expected size: 200
+    lines.
+  - **18f2** (`Geometry/Symplectic/Moser/Isotopy.lean`, existing): the
+    Moser diffeotopy along a compact set, fixed where the forms agree.
+    Let `σ₀`, `σ₁` be closed two-forms on a boundaryless Hausdorff
+    second countable manifold, `g : Q → M` a smooth embedding of a
+    boundaryless manifold with equal pullbacks of `σ₀` and `σ₁`,
+    `K ⊆ range g` compact, every `σ₀ + s • (σ₁ - σ₀)`, `s ∈ Icc 0 1`,
+    nondegenerate at the points of `K`, `O` open with `σ₁ = σ₀` on `O`,
+    `L ⊆ O` compact, and `V ⊇ K` open. Then there are a diffeotopy `χ`
+    and an open `O' ⊇ L`, `O' ⊆ O`, such that `χ` fixes the points of
+    `K` and of `O'` at all times, fixes the points outside a compact
+    subset of `V`, and `χ_1^* σ₁ = σ₀` near `K`. Proof: the relative
+    primitive `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub`
+    (`TubularNeighborhood/RelativePoincare.lean`), corrected near `L`
+    by the differential of a cut-off primitive of itself on `O`, so
+    that it vanishes near `L`; then
+    `TauCeti.SmoothTwoForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`
+    (`Moser/Family.lean`) with that primitive constant in time; its
+    Moser field vanishes where the primitive does, and a cut-off keeps
+    the support in `V`. Name:
+    `TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq_of_eqOn`.
+    In 18f, `g` is `ι` on `ball 0 r'`, `K = Δ` and `L` is a compact
+    neighbourhood, inside `N`, of `ι '' sphere 0 1` and `p`. Expected
+    size: 250 lines.
+  - **18f3** (`Handle/Homotopy/LiouvilleField.lean`, existing; the disc
+    form of Lemma 12.9, step 1): fields along a disc with `ω` and `f`
+    fixed. For a smooth embedding `ι : F → M` with
+    `Δ = ι '' closedBall 0 1 ⊆ U`, an open `O`, and a smooth Liouville
+    field `X'` of `ω|U` with `X' = X` at the points of `Δ` and on `O`,
+    gradient-like for `f` near each point of `Δ`, and `f` without
+    critical points on `Δ \ O`: a Weinstein homotopy `(ω, Y t, f)` with
+    `Y 0 = X`, `Y t = X` off a compact subset of `U` and on an open
+    `O'` around any given compact subset of `O`, and `Y 1 = X'` near
+    `Δ`. Proof: the closed one-form `ι_{X' - X} ω` vanishes at the points
+    of `Δ`, so its pullback to `ball 0 r'` is `dh` with `h = 0` on
+    `closedBall 0 1`; the library's
+    `TauCeti.SmoothEmbedding.exists_mextDeriv_eq_and_mpullback_eq`
+    (`RelativePoincare.lean`) gives `H` near `Δ` with `dH = ι_{X' - X} ω`
+    and `H ∘ ι = h`, so `X' - X` is the Hamiltonian field of `H`, and
+    `H` and `dH` vanish at the points of `Δ`; on `O`, `dH = 0`, so `H`
+    vanishes near the points of `Δ ∩ O`. For a cut-off `β` equal to `1`
+    near `Δ` and supported in its `δ`-neighbourhood,
+    `X + X_{βH} = (1 - β) X + β X' + H X_β` with `H X_β = O(δ)`, and
+    it equals `X` where `β = 0` or `H = 0`, which for small `δ` covers
+    a neighbourhood of the given compact subset of `O`. A convex
+    combination of gradient-like fields of `f` is gradient-like, and
+    `|df|` is bounded below near `Δ \ O`, so for small `δ` the fields
+    `X + t X_{βH}` are gradient-like for `f`, and
+    `isWeinsteinHomotopy_add_smul_hamiltonianVectorField` concludes.
+    Name: `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall`.
+    Expected size: 300 lines.
+  - **18f4** (`Handle/Homotopy/Function.lean`, existing; Proposition
+    9.23 along a disc): functions along a disc with `ω` and `X` fixed.
+    For `ι`, `Δ ⊆ U` and `O` as in 18f3, with `X` tangent to `ι` at the
+    points of `Δ` and without zeros on `Δ \ O`, and `f'` smooth on `U`
+    with `X` gradient-like for `f'` near each point of `Δ`, `f' = f` on
+    `Δ` and on `O`: for every `ε > 0` a Weinstein homotopy
+    `(ω, X, G t)` with `G 0 = f`, `G t = f` off a compact `C ⊆ U` and on
+    an open `O'` as in 18f3, `G 1 = f'` near `Δ`,
+    `G t '' C ⊆ thickening ε (f '' Δ)`, every critical point of `G t` in
+    `C` a critical point of `f`, and every regular value of `f` outside
+    the thickening a regular value of every `G t`. The family is
+    `f + t β (f' - f)`. Near `Δ`, `X` is gradient-like for both `f` and
+    `f'`, and in the derivative the term `t (f' - f) dβ(X)` is `O(δ)`:
+    `f' - f` vanishes on `Δ` and on `O`, and `dβ(X)` stays bounded
+    because `X` is tangent to the disc. Name:
+    `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_image_closedBall`.
+    Expected size: 300 lines.
+
+  Issue 19 uses the theorem in step 3 of Proposition 13.12. There the
+  local structure is that of the $J$-convex function of
+  Cieliebak–Eliashberg's Lemma 8.7, which equals `f` on `Δ` and near
+  `∂Δ` and `p`, and whose gradient field equals `X` along `Δ`. Issue
+  19 checks the hypothesis on the forms; if it does not hold there, a
+  design issue adds the isotropic neighbourhood step that the book
+  takes instead, through `IsIsotropicMap.exists_symplectomorphism_opens`
+  (`Neighborhood/Isotropic.lean`).
 - **Issue 18g** (`Handle/Homotopy/BirthDeath.lean`): removing birth–death
   points. For `hW : IsWeinsteinStructure ω X f` there is a Weinstein
   homotopy from `(ω, X, f)` to a structure whose function is Morse
@@ -3221,8 +3385,8 @@ agree (forms pulled back by `Subtype.val`).
 
 Sources: Cieliebak–Eliashberg [CieliebakEliashberg2012], Lemma 12.1 and
 Remark 12.2, Corollary 12.3, Lemmas 12.8 and 12.9, Proposition 12.12 and
-Corollary 12.13, Proposition 12.14, Proposition 9.23, and the proof of
-Proposition 13.12, whose statement numbers this design checked against the
+Corollary 12.13, Proposition 12.14, Proposition 9.23, Lemma 9.35,
+Definition 11.10, Lemma 8.7, and the proof of Proposition 13.12, whose statement numbers this design checked against the
 book. Each building issue cites them and records in `ERRATA.md` any error
 it finds.
 
@@ -3414,7 +3578,11 @@ In this order; each is blocked by the ones listed. All are parts of
 | 18c | Changing the function near a critical point | `Handle/Homotopy/Function.lean` | 17 | 350 |
 | 18d | The normal form near a nondegenerate critical point | `Handle/Homotopy/CriticalPoint.lean` | 18b, 18c | 600 |
 | 18e | Liouville fields extending a field on an isotropic disc | `Handle/Homotopy/IsotropicLift.lean` | 17 | 400 |
-| 18f | The normal form near a stable disc | `Handle/Homotopy/StableDisc.lean` | 18b, 18c, 18e | 450 |
+| 18f1 | The Liouville field is tangent to a disc in the stable set | `Handle/StableDisc.lean` | 15d | 200 |
+| 18f2 | The Moser diffeotopy along a compact set, fixed where the forms agree | `Moser/Isotopy.lean` | 17 | 250 |
+| 18f3 | Interpolating Liouville fields along a disc | `Handle/Homotopy/LiouvilleField.lean` | 18b | 300 |
+| 18f4 | Changing the function along a disc | `Handle/Homotopy/Function.lean` | 18c | 300 |
+| 18f | The normal form near a stable disc | `Handle/Homotopy/StableDisc.lean` | 18f1–18f4, #9461 | 300 |
 | 18g | Removing birth–death points | `Handle/Homotopy/BirthDeath.lean` | 18d | 400 |
 | 18 | Normal forms of Weinstein homotopies | `Weinstein/Rescale.lean`, `Handle/Homotopy/` | 18a, 18d, 18f, 18g | — |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
