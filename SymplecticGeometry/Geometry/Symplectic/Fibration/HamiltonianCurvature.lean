@@ -139,21 +139,13 @@ private theorem exists_curvature_of_mem_patch {τ : SmoothTwoForm IM M} {n : ℕ
   refine ⟨τ', hD', fun v₁ v₂ hv₁ hv₂ y ↦ ?_, fun i j ↦ ?_⟩
   · exact hD.curvatureIn_eq_snd_sum_curvature hn hA hb.1 hb.2 hD' (by simp)
       (hτ'τ b hb hbU y) bs hv₁ hv₂
-  -- Near `φ b`, the mixed components of `τ'` are those of `ψ^* τ`.
-  have hmix (k : ι) (y : F) (w : TangentSpace IF y) :
-      (fun x' ↦ RoughForm.mixedComponent τ'.val bs k x' y ![w]) =ᶠ[𝓝 (extChartAt IB b₀ b)]
-        fun x' ↦ RoughForm.mixedComponent (mpullback (𝓘(ℝ, EB).prod IF) IM
-          ((A.trivAt b').patchMap IB b₀) τ.val) bs k x' y ![w] :=
-    Filter.eventually_of_mem (hU.mem_nhds hbU) fun x' hx' ↦ by
-      simp only [RoughForm.mixedComponent_apply, hτ'ψ (x', y) ⟨hx', mem_univ y⟩]
   have h := hD'.exists_isHamiltonianVectorField_curvature_iff bs
     ((hfib (extChartAt IB b₀ b)).symm ▸ hσ) (by simp)
     ((SmoothTwoForm.isVerticallyClosedOn_univ_iff.2 hτ'c).mono (subset_univ _)) i j
   rw [hfib] at h
   refine h.trans (exists_congr fun g ↦ and_congr_right fun _ ↦
     forall_congr' fun y ↦ forall_congr' fun w ↦ ?_)
-  rw [RoughForm.mixedCurl_def, RoughForm.mixedCurl_def, (hmix j y w).fderiv_eq,
-    (hmix i y w).fderiv_eq]
+  rw [RoughForm.mixedCurl_congr_of_eqOn bs hU hτ'ψ hbU i j y w]
 
 /-- **Hamiltonian curvature in local coordinates.** Let `A` be a smooth atlas of `proj : M → B`
 with fibre `F`, over a Hausdorff base without boundary modelled on a finite-dimensional space
