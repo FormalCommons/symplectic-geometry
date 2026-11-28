@@ -1051,7 +1051,7 @@ variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topologic
 variable (I M) in
 /-- The `C^∞` topology on smooth almost complex structures on `M` given by the preferred
 trivializations `trivializationAt` of the endomorphism bundle of `TM`, each over its base set. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def trivializationAtFrameTopology : TopologicalSpace (SmoothAlmostComplexStructure I M) :=
   frameTopology (trivializationAt (EB →L[ℝ] EB)
       (fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x))

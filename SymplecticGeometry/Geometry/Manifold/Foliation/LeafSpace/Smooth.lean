@@ -190,9 +190,8 @@ theorem surjective_mfderiv_leafSpaceMk (h : 𝓕.IsRegular) (x : M) :
   have hLr := hL.isRegularPoint (by simp)
   -- The retraction is a left inverse of the slice near `u`, so it is regular at `s u`.
   have hrr : IsRegularPoint I 𝓘(ℝ, EuclideanSpace ℝ (Fin (finrank ℝ E - k))) r (s u) :=
-    (isRegularValue_iff.1 (isRegularValue_id (I := 𝓘(ℝ, EuclideanSpace ℝ (Fin (finrank ℝ E - k))))
-      u) u rfl |>.congr_of_eventuallyEq hrs).of_comp (hr.mdifferentiableAt (by simp))
-      ((hs.contMDiff u).mdifferentiableAt (by simp))
+    isRegularPoint_of_comp_eventuallyEq_id (hr.mdifferentiableAt (by simp))
+      ((hs.contMDiff u).mdifferentiableAt (by simp)) hrs
   refine isRegularPoint_iff.1 ((hLr.comp hrr).congr_of_eventuallyEq ?_)
   filter_upwards [hrl] with z hz
   exact leafSpaceMk_eq_leafSpaceMk_iff.2 hz
