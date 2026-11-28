@@ -20,7 +20,7 @@ import TauCeti.Analysis.Calculus.Morse.Index
 import TauCeti.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Analysis.InnerProductSpace.Ellipsoid
-import TauCeti.Analysis.Calculus.Bilinear
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Bilinear
 
 /-!
 # The linearization of a gradient-like field at a critical point
@@ -105,8 +105,8 @@ The converse is a first-order Taylor estimate of the derivative of `f` and of th
 `HasFDerivAt.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply`, after which
 `TauCeti.isGradientLikeAt_of_eventually_mul_le` and
 `TauCeti.isGradientLikeAt_of_mul_le_fderiv_comp_symm` turn the inequality of the normed space or
-of the chart into the gradient-like condition. The derivative of the quadratic model comes from
-Tau Ceti's `ContinuousLinearMap.hasFDerivAt_apply_self`.
+of the chart into the gradient-like condition. The derivative of the quadratic model is
+`ContinuousLinearMap.fderiv_apply_sub_apply_sub_div_two`.
 
 ## References
 
@@ -149,13 +149,8 @@ private theorem IsGradientLikeAt.exists_pos_eventually_mul_norm_sq_add_sq_le {p 
   have hu' : u ∈ φ.target := by simpa [φ] using hball hu
   -- The field in the chart is the image of `X (φ.symm u)` by the differential of the chart.
   have hXY : Y u = mvfderiv 𝓘(ℝ, E) φ (φ.symm u) (X (φ.symm u)) := by
-    have h : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm X (φ (φ.symm u)) =
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ (φ.symm u) (X (φ.symm u)) :=
-      VectorField.mpullback_extChartAt_symm_apply_eq_mfderiv X (φ.map_target hu') (by simp)
-    rw [φ.right_inv hu'] at h
-    rw [hY, mvfderiv_apply_eq_mfderiv_apply]
-    -- The two sides are stated in `E` and in the tangent space at `u`, which is `E`.
-    exact h
+    rw [hY]
+    exact VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv X hu'
   have hu := h u hu
   rw [← hφ, ← hφs, ← hXY] at hu
   have hDe : fderiv ℝ (f ∘ φ.symm) u e ^ 2 ≤ ‖fderiv ℝ (f ∘ φ.symm) u‖ ^ 2 := by
@@ -406,20 +401,6 @@ theorem isGradientLikeAt_apply_sub_of_le_apply {f : E → ℝ} {p : E} {A : E �
   isGradientLikeAt_of_hasFDerivAt_of_le_apply hf hfp
     (by simpa only [map_sub] using A.hasFDerivAt.sub_const (A p)) (by simp) hc hcB
 
-/-- For a symmetric continuous bilinear form `B`, the function `x ↦ B (x - p) (x - p) / 2` has
-derivative `B (y - p)` at every `y`. -/
-theorem _root_.ContinuousLinearMap.hasFDerivAt_apply_sub_apply_sub_div_two {F : Type*}
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {B : F →L[ℝ] F →L[ℝ] ℝ} (hB : ∀ u v, B u v = B v u)
-    (p y : F) : HasFDerivAt (fun x ↦ B (x - p) (x - p) / 2) (B (y - p)) y := by
-  have h := ((B.hasFDerivAt_apply_self (y - p)).comp y
-    (hasFDerivAt_sub_const (𝕜 := ℝ) p)).const_smul (2⁻¹ : ℝ)
-  convert h using 1
-  · ext x
-    simp [div_eq_inv_mul]
-  · ext v
-    simp [hB v]
-    ring
-
 /-- **A linear field is gradient-like for the quadratic model of a Lyapunov form, on a normed
 space.** On a finite-dimensional real normed space, let `B` be a symmetric continuous bilinear
 form with `c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and every `v`. Then for every `a` and `p`,
@@ -431,7 +412,7 @@ theorem isGradientLikeAt_add_apply_sub_apply_sub_div_two {A : E →L[ℝ] E}
     IsGradientLikeAt (fun x ↦ a + B (x - p) (x - p) / 2)
       (fun x ↦ A (x - p) : (x : E) → TangentSpace 𝓘(ℝ, E) x) p := by
   have hD : fderiv ℝ (fun x ↦ a + B (x - p) (x - p) / 2) = fun y ↦ B (y - p) :=
-    funext fun y ↦ ((B.hasFDerivAt_apply_sub_apply_sub_div_two hB p y).const_add a).fderiv
+    funext fun y ↦ by rw [fderiv_const_add, B.fderiv_apply_sub_apply_sub_div_two hB]
   refine isGradientLikeAt_apply_sub_of_le_apply ?_ (by rw [hD]; simp) hc hcB
   rw [hD]
   simpa only [map_sub] using B.hasFDerivAt.sub_const (B p)
@@ -465,13 +446,8 @@ theorem isGradientLikeAt_of_hasFDerivAt_mpullback_of_le_apply {p : M} {A : E →
   rw [← hφ] at hu
   obtain ⟨hu, hu'⟩ := hball u hu
   -- The field in the chart is the image of `X (φ.symm u)` by the differential of the chart.
-  have hXY : Y u = mvfderiv 𝓘(ℝ, E) φ (φ.symm u) (X (φ.symm u)) := by
-    have h := VectorField.mpullback_extChartAt_symm_apply_eq_mfderiv (I := 𝓘(ℝ, E)) X
-      (φ.map_target hu') (by simp)
-    rw [φ.right_inv hu'] at h
-    rw [mvfderiv_apply_eq_mfderiv_apply]
-    -- The two sides are stated in `E` and in the tangent space at `u`, which is `E`.
-    exact h
+  have hXY : Y u = mvfderiv 𝓘(ℝ, E) φ (φ.symm u) (X (φ.symm u)) :=
+    VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv X hu'
   rw [← hφ, ← hφs, ← hXY]
   exact hu
 
@@ -517,7 +493,7 @@ theorem isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventually
     filter_upwards [extChartAt_target_mem_nhds (I := 𝓘(ℝ, E)) p] with z hz
     simp only [Function.comp_apply, q, φ.right_inv hz]
   have hD : fderiv ℝ q = fun y ↦ B (y - φ p) :=
-    funext fun y ↦ ((B.hasFDerivAt_apply_sub_apply_sub_div_two hB (φ p) y).const_add a).fderiv
+    funext fun y ↦ by rw [fderiv_const_add, B.fderiv_apply_sub_apply_sub_div_two hB]
   have hB' : HasFDerivAt (fun y ↦ B (y - φ p)) B (φ p) := by
     simpa only [map_sub] using B.hasFDerivAt.sub_const (B (φ p))
   refine isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub

@@ -39,10 +39,11 @@ Conversely, if `c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and every `v`, t
 `o(‖u - x₀‖ ^ 2)`.
 
 The direct inequalities are the step by which a gradient-like inequality at a critical point
-passes to the linearizations of the function and of the field there. Their proof differentiates
-along the
-lines `s ↦ x₀ + s • v` and passes to the limit in the slopes, as Tau Ceti's
-`HasFDerivAt.norm_apply_le_mul_norm_apply` does for an inequality between norms.
+passes to the linearizations of the function and of the field there. The second-order one is
+proved along the lines `s ↦ x₀ + s • v` and the fourth-order one along the parabolas
+`s ↦ x₀ + s • e₀ + s ^ 2 • w`, passing in both cases to the limit in the rescaled values, as Tau
+Ceti's `HasFDerivAt.norm_apply_le_mul_norm_apply` does along lines for an inequality between
+norms.
 -/
 
 public section
