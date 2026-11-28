@@ -389,9 +389,10 @@ About 450 lines; the issue may split the openness lemma off.
 - `OnePoint.circleAction`: the action of `Circle` on `OnePoint ℂ` by
   Möbius rotations, jointly smooth, by elements of `mobiusSubgroup`, and
   fixing `0` and `∞`; `rotationLoop n : AddCircle (2 * π) → diffPlus`.
-- Gluing: for an atlas whose charts over an open `U` and over open discs
-  differ on collars by smooth maps into `diffPlus`, smoothly homotopic
-  clutching maps give isomorphic bundles over `S`
+- Gluing, in `SphereBundle/Gluing.lean`: for smooth trivializations over
+  an open `U` and over disjoint open discs, whose coordinate changes on the
+  collars are maps into a subgroup `K` of `TauCeti.Diff` (here `diffPlus`),
+  smoothly homotopic clutching maps give isomorphic bundles over `S`
   (`exists_diffeomorph_of_homotopic_clutching`). The homotopy is cut off
   along the collar coordinate, as in the merged `ChernNumber/Gluing.lean`.
 
