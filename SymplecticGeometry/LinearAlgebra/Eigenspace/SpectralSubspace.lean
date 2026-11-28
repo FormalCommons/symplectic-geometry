@@ -1,0 +1,314 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+import Mathlib.RingTheory.Adjoin.Polynomial.Basic
+import Mathlib.FieldTheory.IsAlgClosed.Basic
+import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import SymplecticGeometry.Analysis.Polynomial.ConjugateRoots
+
+/-!
+# Spectral subspaces of a real endomorphism for a set of complex eigenvalues
+
+For an endomorphism `A` of a real vector space and a set `S ⊆ ℂ`, the spectral subspace
+`A.spectralSubspace S` consists of the vectors killed by `p(A)` for some nonzero real
+polynomial `p` all of whose complex roots lie in `S`. The non-real eigenvalues of a real
+endomorphism come in conjugate pairs, so the splitting results take sets `S` stable under
+complex conjugation.
+
+## Main definitions
+
+* `Module.End.spectralSubspace`: the spectral subspace of `A` for `S`.
+
+## Main results
+
+* `Module.End.mem_spectralSubspace_iff`: membership through a single polynomial.
+* `Module.End.mapsTo_spectralSubspace_of_comm`: endomorphisms commuting with `A` preserve it.
+* `Module.End.maxGenEigenspace_aeval_le_spectralSubspace` and
+  `Module.End.maxGenEigenspace_le_spectralSubspace`: the vectors killed by a power of `p(A)`,
+  for `p` with roots in `S`, and the generalized eigenspaces for real eigenvalues in `S`, lie
+  in it.
+* `Module.End.exists_spectralSubspace_eq_ker_aeval`: in finite dimension it is the kernel of
+  `p(A)` for a single such `p`, and also the maximal generalized eigenspace of `p(A)` at `0`
+  (`Module.End.exists_spectralSubspace_eq_maxGenEigenspace_aeval`).
+* `Module.End.disjoint_spectralSubspace_maxGenEigenspace_aeval` and
+  `Module.End.disjoint_spectralSubspace`: it meets the vectors killed by a power of `q(A)`, for
+  `q` with no root in `S`, and the spectral subspace of a set disjoint from `S`, only in `0`.
+* `Module.End.spectralSubspace_eq_sup`: for a set `T` stable under conjugation, the spectral
+  subspace for `S` is the sum of those for `S ∩ T` and `S \ T`; hence
+  `Module.End.isCompl_spectralSubspace_compl`, and, for a finite family of pairwise disjoint
+  conjugation-stable sets covering `ℂ`, `Module.End.isInternal_spectralSubspace`.
+* `Module.End.spectralSubspace_empty` and `Module.End.spectralSubspace_univ`.
+
+The splitting uses Mathlib's `Polynomial.sup_ker_aeval_eq_ker_aeval_mul_of_coprime` and
+`Polynomial.disjoint_ker_aeval_of_isCoprime`, and the sorting of the irreducible factors of a
+real polynomial along a conjugation-stable set (`Polynomial.exists_eq_mul_of_forall_conj_mem`).
+The invariance under commuting endomorphisms argues as Tau Ceti's
+`Module.End.mapsTo_genEigenspace_aeval_of_comm`.
+
+## References
+
+* K. Hoffman and R. Kunze, *Linear Algebra*, 2nd ed., Prentice-Hall, 1971, §6.8 (the primary
+  decomposition theorem).
+-/
+
+public section
+
+open Polynomial ComplexConjugate
+
+namespace Module.End
+
+variable {V : Type*} [AddCommGroup V] [Module ℝ V]
+
+/-- The spectral subspace of an endomorphism `A` of a real vector space for a set `S` of complex
+numbers: the sum of the kernels of `p(A)` over the nonzero real polynomials `p` all of whose
+complex roots lie in `S`. -/
+noncomputable def spectralSubspace (A : Module.End ℝ V) (S : Set ℂ) : Submodule ℝ V :=
+  ⨆ p : {p : ℝ[X] // p ≠ 0 ∧ ∀ z : ℂ, aeval z p = 0 → z ∈ S}, LinearMap.ker (aeval A p.val)
+
+theorem spectralSubspace_def (A : Module.End ℝ V) (S : Set ℂ) :
+    A.spectralSubspace S =
+      ⨆ p : {p : ℝ[X] // p ≠ 0 ∧ ∀ z : ℂ, aeval z p = 0 → z ∈ S},
+        LinearMap.ker (aeval A p.val) :=
+  (rfl)
+
+variable {A : Module.End ℝ V} {S T : Set ℂ}
+
+/-- A vector lies in the spectral subspace of `A` for `S` if and only if it is killed by `p(A)`
+for a nonzero real polynomial `p` whose complex roots all lie in `S`. -/
+theorem mem_spectralSubspace_iff {x : V} :
+    x ∈ A.spectralSubspace S ↔
+      ∃ p : ℝ[X], p ≠ 0 ∧ (∀ z : ℂ, aeval z p = 0 → z ∈ S) ∧ aeval A p x = 0 := by
+  have : Nonempty {p : ℝ[X] // p ≠ 0 ∧ ∀ z : ℂ, aeval z p = 0 → z ∈ S} :=
+    ⟨⟨1, one_ne_zero, by simp⟩⟩
+  rw [spectralSubspace_def, Submodule.mem_iSup_of_directed]
+  · simp only [Subtype.exists, LinearMap.mem_ker, exists_prop, and_assoc]
+  · rintro ⟨p, hp0, hpS⟩ ⟨q, hq0, hqS⟩
+    refine ⟨⟨p * q, mul_ne_zero hp0 hq0, fun z hz => ?_⟩,
+      le_sup_left.trans sup_ker_aeval_le_ker_aeval_mul,
+      le_sup_right.trans sup_ker_aeval_le_ker_aeval_mul⟩
+    rw [map_mul, mul_eq_zero] at hz
+    exact hz.elim (hpS z) (hqS z)
+
+/-- The kernel of `p(A)`, for a nonzero real polynomial `p` whose complex roots lie in `S`, lies in
+the spectral subspace of `A` for `S`. -/
+theorem ker_aeval_le_spectralSubspace {p : ℝ[X]} (hp : p ≠ 0)
+    (hpS : ∀ z : ℂ, aeval z p = 0 → z ∈ S) :
+    LinearMap.ker (aeval A p) ≤ A.spectralSubspace S :=
+  fun _ hx => mem_spectralSubspace_iff.2 ⟨p, hp, hpS, hx⟩
+
+/-- The vectors killed by a power of `p(A)`, for a nonzero real polynomial `p` whose complex
+roots lie in `S`, lie in the spectral subspace of `A` for `S`. -/
+theorem maxGenEigenspace_aeval_le_spectralSubspace {p : ℝ[X]} (hp : p ≠ 0)
+    (hpS : ∀ z : ℂ, aeval z p = 0 → z ∈ S) :
+    (aeval A p).maxGenEigenspace 0 ≤ A.spectralSubspace S := by
+  intro x hx
+  obtain ⟨k, hk⟩ := (mem_maxGenEigenspace _ _ _).1 hx
+  refine mem_spectralSubspace_iff.2 ⟨p ^ k, pow_ne_zero k hp, fun z hz => hpS z ?_, ?_⟩
+  · exact (by simpa using hz : aeval z p = 0 ∧ k ≠ 0).1
+  · simpa using hk
+
+/-- The spectral subspace grows with the set of eigenvalues. -/
+@[gcongr]
+theorem spectralSubspace_mono (h : S ⊆ T) : A.spectralSubspace S ≤ A.spectralSubspace T :=
+  fun _ hx =>
+    let ⟨p, hp, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
+    mem_spectralSubspace_iff.2 ⟨p, hp, fun z hz => h (hpS z hz), hpx⟩
+
+/-- An endomorphism commuting with `A` maps the spectral subspaces of `A` into themselves. -/
+theorem mapsTo_spectralSubspace_of_comm {f : Module.End ℝ V} (h : Commute A f) (S : Set ℂ) :
+    Set.MapsTo f (A.spectralSubspace S) (A.spectralSubspace S) := by
+  intro x hx
+  obtain ⟨p, hp, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
+  refine mem_spectralSubspace_iff.2 ⟨p, hp, hpS, ?_⟩
+  have hc : Commute (aeval A p) f :=
+    (Algebra.commute_of_mem_adjoin_singleton_of_commute (aeval_mem_adjoin_singleton ℝ A)
+      h.symm).symm
+  rw [← mul_apply_eq_comp, hc.eq, mul_apply_eq_comp, hpx, map_zero]
+
+/-- The spectral subspaces of `A` are invariant under `A`. -/
+theorem apply_mem_spectralSubspace {x : V} (hx : x ∈ A.spectralSubspace S) :
+    A x ∈ A.spectralSubspace S :=
+  mapsTo_spectralSubspace_of_comm (Commute.refl A) S hx
+
+/-- For a real `μ` with `μ ∈ S`, the generalized eigenspace of `A` at `μ` lies in the spectral
+subspace of `A` for `S`. -/
+theorem maxGenEigenspace_le_spectralSubspace {μ : ℝ} (hμ : (μ : ℂ) ∈ S) :
+    A.maxGenEigenspace μ ≤ A.spectralSubspace S := by
+  intro x hx
+  obtain ⟨k, hk⟩ := (mem_maxGenEigenspace _ _ _).1 hx
+  refine mem_spectralSubspace_iff.2 ⟨(X - C μ) ^ k, pow_ne_zero k (X_sub_C_ne_zero μ),
+    fun z hz => ?_, ?_⟩
+  · simp only [map_pow, map_sub, aeval_X, aeval_C, pow_eq_zero_iff', sub_eq_zero] at hz
+    rw [hz.1]
+    exact hμ
+  · simpa [Algebra.algebraMap_eq_smul_one] using hk
+
+/-- The spectral subspace of `A` for `S` meets the vectors killed by a power of `q(A)`, for a
+real polynomial `q` with no complex root in `S`, only in `0`. -/
+theorem disjoint_spectralSubspace_maxGenEigenspace_aeval {q : ℝ[X]}
+    (hq : ∀ z : ℂ, aeval z q = 0 → z ∉ S) :
+    Disjoint (A.spectralSubspace S) ((aeval A q).maxGenEigenspace 0) := by
+  rw [Submodule.disjoint_def]
+  intro x hx hx'
+  obtain ⟨p, -, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
+  obtain ⟨k, hk⟩ := (mem_maxGenEigenspace _ _ _).1 hx'
+  have hcop : IsCoprime p (q ^ k) :=
+    (isCoprime_iff_aeval_ne_zero_of_isAlgClosed (k := ℝ) ℂ p (q ^ k)).2 fun z => by
+      by_cases hz : aeval z p = 0
+      · exact Or.inr (by simpa using pow_ne_zero k fun h => hq z h (hpS z hz))
+      · exact Or.inl hz
+  exact Submodule.disjoint_def.1 (disjoint_ker_aeval_of_isCoprime A hcop) x hpx
+    (by simpa using hk)
+
+/-- Spectral subspaces of `A` for disjoint sets meet only in `0`. -/
+theorem disjoint_spectralSubspace (h : Disjoint S T) :
+    Disjoint (A.spectralSubspace S) (A.spectralSubspace T) := by
+  rw [Submodule.disjoint_def]
+  intro x hx hy
+  obtain ⟨q, -, hqT, hqx⟩ := mem_spectralSubspace_iff.1 hy
+  refine Submodule.disjoint_def.1 (disjoint_spectralSubspace_maxGenEigenspace_aeval
+    fun z hz hzS => Set.disjoint_left.1 h hzS (hqT z hz)) x hx ?_
+  exact (mem_maxGenEigenspace _ _ _).2 ⟨1, by simpa using hqx⟩
+
+/-- In finite dimension, the spectral subspace of `A` for `S` is the kernel of `p(A)` for a
+single nonzero real polynomial `p` whose complex roots lie in `S`. -/
+theorem exists_spectralSubspace_eq_ker_aeval [FiniteDimensional ℝ V] (A : Module.End ℝ V)
+    (S : Set ℂ) :
+    ∃ p : ℝ[X], p ≠ 0 ∧ (∀ z : ℂ, aeval z p = 0 → z ∈ S) ∧
+      A.spectralSubspace S = LinearMap.ker (aeval A p) := by
+  obtain ⟨_, ⟨p, ⟨hp0, hpS⟩, rfl⟩, hmax⟩ := set_has_maximal_iff_noetherian.2 inferInstance
+    {N | ∃ p : ℝ[X], (p ≠ 0 ∧ ∀ z : ℂ, aeval z p = 0 → z ∈ S) ∧
+      LinearMap.ker (aeval A p) = N}
+    ⟨_, 1, ⟨one_ne_zero, by simp⟩, rfl⟩
+  refine ⟨p, hp0, hpS, le_antisymm (fun x hx => ?_) (ker_aeval_le_spectralSubspace hp0 hpS)⟩
+  obtain ⟨q, hq0, hqS, hqx⟩ := mem_spectralSubspace_iff.1 hx
+  have hle : LinearMap.ker (aeval A p) ≤ LinearMap.ker (aeval A (p * q)) :=
+    le_sup_left.trans sup_ker_aeval_le_ker_aeval_mul
+  have hpq : ∀ z : ℂ, aeval z (p * q) = 0 → z ∈ S := fun z hz => by
+    rw [map_mul, mul_eq_zero] at hz
+    exact hz.elim (hpS z) (hqS z)
+  rw [hle.eq_of_not_lt (hmax _ ⟨p * q, ⟨mul_ne_zero hp0 hq0, hpq⟩, rfl⟩)]
+  exact sup_ker_aeval_le_ker_aeval_mul (Submodule.mem_sup_right hqx)
+
+/-- In finite dimension, the spectral subspace of `A` for `S` is the space of vectors killed by
+a power of `p(A)`, for a single nonzero real polynomial `p` whose complex roots lie in `S`. -/
+theorem exists_spectralSubspace_eq_maxGenEigenspace_aeval [FiniteDimensional ℝ V]
+    (A : Module.End ℝ V) (S : Set ℂ) :
+    ∃ p : ℝ[X], p ≠ 0 ∧ (∀ z : ℂ, aeval z p = 0 → z ∈ S) ∧
+      A.spectralSubspace S = (aeval A p).maxGenEigenspace 0 := by
+  obtain ⟨p, hp0, hpS, h⟩ := A.exists_spectralSubspace_eq_ker_aeval S
+  refine ⟨p, hp0, hpS, le_antisymm ?_ (maxGenEigenspace_aeval_le_spectralSubspace hp0 hpS)⟩
+  rw [h]
+  intro x hx
+  exact (mem_maxGenEigenspace _ _ _).2 ⟨1, by simpa using hx⟩
+
+/-- For a set `T` stable under complex conjugation, the spectral subspace of `A` for `S` is
+contained in the sum of those for `S ∩ T` and `S \ T`. -/
+theorem spectralSubspace_le_sup (hT : ∀ z ∈ T, conj z ∈ T) :
+    A.spectralSubspace S ≤ A.spectralSubspace (S ∩ T) ⊔ A.spectralSubspace (S \ T) := by
+  intro x hx
+  obtain ⟨p, hp0, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
+  obtain ⟨b, c, rfl, hbT, hcT⟩ := exists_eq_mul_of_forall_conj_mem hT hp0
+  have hcop : IsCoprime b c :=
+    (isCoprime_iff_aeval_ne_zero_of_isAlgClosed (k := ℝ) ℂ b c).2 fun z => by
+      by_cases hz : aeval z b = 0
+      · exact Or.inr fun h => hcT z h (hbT z hz)
+      · exact Or.inl hz
+  replace hpx : x ∈ LinearMap.ker (aeval A (b * c)) := hpx
+  rw [← sup_ker_aeval_eq_ker_aeval_mul_of_coprime A hcop] at hpx
+  have hroot {r : ℝ[X]} (hr : r ∣ b * c) (z : ℂ) (hz : aeval z r = 0) : z ∈ S := by
+    obtain ⟨s, hs⟩ := hr
+    exact hpS z (by rw [hs, map_mul, hz, zero_mul])
+  have hb : LinearMap.ker (aeval A b) ≤ A.spectralSubspace (S ∩ T) :=
+    ker_aeval_le_spectralSubspace (left_ne_zero_of_mul hp0)
+      fun z hz => ⟨hroot (dvd_mul_right b c) z hz, hbT z hz⟩
+  have hc : LinearMap.ker (aeval A c) ≤ A.spectralSubspace (S \ T) :=
+    ker_aeval_le_spectralSubspace (right_ne_zero_of_mul hp0)
+      fun z hz => ⟨hroot (dvd_mul_left c b) z hz, hcT z hz⟩
+  exact sup_le_sup hb hc hpx
+
+/-- For a set `T` stable under complex conjugation, the spectral subspace of `A` for `S` is the
+sum of those for `S ∩ T` and `S \ T`. -/
+theorem spectralSubspace_eq_sup (hT : ∀ z ∈ T, conj z ∈ T) :
+    A.spectralSubspace S = A.spectralSubspace (S ∩ T) ⊔ A.spectralSubspace (S \ T) :=
+  le_antisymm (spectralSubspace_le_sup hT)
+    (sup_le (spectralSubspace_mono Set.inter_subset_left)
+      (spectralSubspace_mono Set.sdiff_subset))
+
+/-- In finite dimension, the spectral subspace for all of `ℂ` is the whole space. -/
+@[simp]
+theorem spectralSubspace_univ [FiniteDimensional ℝ V] (A : Module.End ℝ V) :
+    A.spectralSubspace Set.univ = ⊤ := by
+  refine eq_top_iff.2 fun x _ => mem_spectralSubspace_iff.2
+    ⟨minpoly ℝ A, minpoly.ne_zero (Algebra.IsIntegral.isIntegral A), fun _ _ => trivial, ?_⟩
+  rw [minpoly.aeval, LinearMap.zero_apply]
+
+/-- The spectral subspace for the empty set is `⊥`: a real polynomial without complex roots is a
+nonzero constant. -/
+@[simp]
+theorem spectralSubspace_empty (A : Module.End ℝ V) : A.spectralSubspace ∅ = ⊥ := by
+  refine eq_bot_iff.2 fun x hx => ?_
+  obtain ⟨p, hp0, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
+  have hdeg : p.natDegree = 0 := by
+    by_contra h
+    obtain ⟨z, hz⟩ := Complex.exists_root (f := p.map (algebraMap ℝ ℂ))
+      (by rw [degree_map]; exact natDegree_pos_iff_degree_pos.1 (Nat.pos_of_ne_zero h))
+    exact hpS z (by rwa [IsRoot, eval_map_algebraMap] at hz)
+  rw [eq_C_of_natDegree_eq_zero hdeg] at hp0 hpx
+  rw [aeval_C, Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, one_apply_eq_self,
+    smul_eq_zero] at hpx
+  exact (Submodule.mem_bot ℝ).2 (hpx.resolve_left fun h => hp0 (by rw [h, map_zero]))
+
+/-- For a set `S` of complex numbers stable under complex conjugation, the spectral subspaces of
+`A` for `S` and for its complement are complementary. -/
+theorem isCompl_spectralSubspace_compl [FiniteDimensional ℝ V] (A : Module.End ℝ V)
+    (hS : ∀ z ∈ S, conj z ∈ S) :
+    IsCompl (A.spectralSubspace S) (A.spectralSubspace Sᶜ) := by
+  refine ⟨disjoint_spectralSubspace disjoint_compl_right, codisjoint_iff.2 (eq_top_iff.2 ?_)⟩
+  simpa [Set.compl_eq_univ_sdiff] using (A.spectralSubspace_le_sup (S := Set.univ) hS)
+
+/-- If the sets `S i`, `i ∈ s`, are stable under complex conjugation and cover `T`, the spectral
+subspace of `A` for `T` lies in the sum of the spectral subspaces for the `S i`. -/
+theorem spectralSubspace_le_biSup {ι : Type*} {S : ι → Set ℂ} (hS : ∀ i, ∀ z ∈ S i, conj z ∈ S i)
+    (s : Finset ι) (hT : T ⊆ ⋃ i ∈ s, S i) :
+    A.spectralSubspace T ≤ ⨆ i ∈ s, A.spectralSubspace (S i) := by
+  classical
+  induction s using Finset.induction_on generalizing T with
+  | empty =>
+    simp only [Finset.notMem_empty, Set.iUnion_of_empty, Set.iUnion_empty,
+      Set.subset_empty_iff] at hT
+    simp [hT]
+  | insert j s _ ih =>
+    refine (spectralSubspace_le_sup (S := T) (hS j)).trans (sup_le ?_ ?_)
+    · exact (spectralSubspace_mono Set.inter_subset_right).trans
+        (le_biSup (fun i => A.spectralSubspace (S i)) (Finset.mem_insert_self j s))
+    · refine (ih fun z hz => ?_).trans (biSup_mono fun i hi => Finset.mem_insert_of_mem hi)
+      obtain ⟨hzT, hzj⟩ := hz
+      simpa [hzj] using hT hzT
+
+/-- For a finite family of pairwise disjoint sets of complex numbers, each stable under complex
+conjugation and together covering `ℂ`, the spectral subspaces of `A` form an internal direct
+sum. -/
+theorem isInternal_spectralSubspace [FiniteDimensional ℝ V] (A : Module.End ℝ V) {ι : Type*}
+    [Finite ι] [DecidableEq ι] {S : ι → Set ℂ} (hS : ∀ i, ∀ z ∈ S i, conj z ∈ S i)
+    (hdisj : Pairwise fun i j => Disjoint (S i) (S j)) (hcover : ⋃ i, S i = Set.univ) :
+    DirectSum.IsInternal fun i => A.spectralSubspace (S i) := by
+  have := Fintype.ofFinite ι
+  rw [DirectSum.isInternal_submodule_iff_iSupIndep_and_iSup_eq_top]
+  refine ⟨fun i => ?_, eq_top_iff.2 ?_⟩
+  · refine (disjoint_spectralSubspace (T := ⋃ j ∈ {j | j ≠ i}, S j) ?_).mono_right
+      (iSup₂_le fun j hj => spectralSubspace_mono (Set.subset_biUnion_of_mem (u := S) hj))
+    simp only [Set.disjoint_iUnion_right]
+    exact fun j hj => hdisj (Ne.symm hj)
+  · rw [← A.spectralSubspace_univ]
+    refine (spectralSubspace_le_biSup hS Finset.univ (by simp [← hcover])).trans ?_
+    simp
+
+end Module.End
