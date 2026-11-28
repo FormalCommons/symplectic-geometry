@@ -127,8 +127,12 @@ complex over the zero set `Z = {s k = 0}` with no cell of dimension below `dim M
 tube `T = {‖s k‖² ≤ ε}` and of `W = {s k ≠ 0}` cover `M`, so `M` is the pushout of `T` and `W`
 along `A = T ∩ W` (`CategoryTheory.IsPushout.of_interior_union_interior_eq_univ`). Gluing the
 model of `W` over `A` to the tube, and moving the base to its deformation retract `Z`
-(`SymplecticGeometry.exists_relCWComplex_homotopyEquiv_of_isPushout`), keeps the cells. When `Z`
-is nonempty, its inclusion into `M` is then `(dim M / 2 - 1)`-connected
+(`SymplecticGeometry.exists_relCWComplex_homotopyEquiv_of_isPushout`), keeps the cells. This
+needs `s k` smooth for every `k`, while asymptotic holomorphy gives it only for `k` large
+(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff`); the finitely many
+other sections are replaced by zero, which changes neither hypothesis
+(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.congr`, `IsUniformlyTransverse.congr`).
+When `Z` is nonempty, its inclusion into `M` is then `(dim M / 2 - 1)`-connected
 (`SymplecticGeometry.IsUniformlyTransverse.isNConnected_zeroSet_inclusion`), by
 `ContinuousMap.IsNConnected.of_relCWComplex_homotopyEquiv`, as there are no cells below `dim M / 2`;
 a transverse zero also forces `dim M ≥ 2`, the real rank of the line bundle.
@@ -580,16 +584,10 @@ theorem IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_nonzeroOpens [I.
     ⟨fun ⟨x, ⟨hx, _⟩, hxm⟩ ↦ absurd (hgi x hx) (by omega)⟩
   exact (e m).isEmpty
 
-/-- **Lefschetz connectivity: a relative CW model of `M` over the zero set.** In the setting of
-`SymplecticGeometry.IsUniformlyTransverse.le_norm_of_mem_criticalPoints`, on a Hausdorff
-boundaryless manifold, with `η > 0` and each `s k` smooth: for `k` large, `M`
-is homotopy equivalent to a Hausdorff relative CW complex `X`, in the universe of `M`, over the
-image of a closed embedding `j` of the zero set `Z_k = {x | s k x = 0}`, with no cell of dimension
-less than `dim M / 2`, by a homotopy equivalence `h` with `h (j z) = z`. So `M` is, up to
-homotopy, `Z_k` with cells of dimension at least `dim M / 2` attached.
-
-Milestone: *Lefschetz connectivity of asymptotically holomorphic hypersurfaces*. -/
-theorem IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet [I.Boundaryless]
+/-- The relative CW model of `M` over the zero set, for a sequence of sections that are all
+smooth. -/
+private theorem IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet_of_contMDiff
+    [I.Boundaryless]
     [T2Space M] (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
@@ -644,6 +642,45 @@ theorem IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet [I.Bound
   have := hcell m hm
   exact (e m).isEmpty
 
+/-- **Lefschetz connectivity: a relative CW model of `M` over the zero set.** In the setting of
+`SymplecticGeometry.IsUniformlyTransverse.le_norm_of_mem_criticalPoints`, on a Hausdorff
+boundaryless manifold, with `η > 0`: for `k` large, `M` is homotopy equivalent to a Hausdorff
+relative CW complex `X`, in the universe of `M`, over the image of a closed embedding `j` of the
+zero set `Z_k = {x | s k x = 0}`, with no cell of dimension less than `dim M / 2`, by a homotopy
+equivalence `h` with `h (j z) = z`. So `M` is, up to homotopy, `Z_k` with cells of dimension at
+least `dim M / 2` attached.
+
+Milestone: *Lefschetz connectivity of asymptotically holomorphic hypersurfaces*. -/
+theorem IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet [I.Boundaryless]
+    [T2Space M] (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
+    (ht : IsUniformlyTransverse J α η s) :
+    ∀ᶠ k : ℕ in Filter.atTop,
+      ∃ (X : Type u) (_ : TopologicalSpace X) (_ : T2Space X) (j : C({x : M | s k x = 0}, X))
+        (_ : RelCWComplex (Set.univ : Set X) (Set.range j)) (h : X ≃ₕ M),
+        IsClosedEmbedding j ∧ (∀ z, h (j z) = z) ∧
+        ∀ m < Module.finrank ℝ E / 2, IsEmpty (RelCWComplex.cell (Set.univ : Set X) m) := by
+  classical
+  -- Replace the sections that are not smooth, finitely many, by zero.
+  let s' : ∀ k : ℕ, Π y, PowerBundle P k y := fun k ↦
+    if ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)) then s k else 0
+  have hss' : ∀ᶠ k in Filter.atTop, s k = s' k :=
+    (RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff D hρ₀ hs).mono
+      fun k hk ↦ by simp [s', hk]
+  have hsm' (k : ℕ) : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s' k y)) := by
+    by_cases hk : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y))
+    · simp [s', hk]
+    · simp only [s', hk, ↓reduceIte, Pi.zero_apply]
+      exact Bundle.contMDiff_zeroSection ℝ (PowerBundle P k)
+  filter_upwards [(ht.congr hss').exists_relCWComplex_homotopyEquiv_zeroSet_of_contMDiff D hJ hα
+    hρ₀ hη (hs.congr hss') hsm', hss'] with k hk heq
+  rw [heq]
+  exact hk
+
 /-- **Lefschetz connectivity: the inclusion of the zero set is `(n - 1)`-connected.** In the
 setting of `SymplecticGeometry.IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet`,
 for `k` large, if the zero set `Z_k = {x | s k x = 0}` is nonempty, then its inclusion into `M` is
@@ -652,19 +689,19 @@ theorem IsUniformlyTransverse.isNConnected_zeroSet_inclusion [I.Boundaryless]
     [T2Space M] (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
-    (ht : IsUniformlyTransverse J α η s)
-    (hsm : ∀ k : ℕ, ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y))) :
+    (ht : IsUniformlyTransverse J α η s) :
     ∀ᶠ k : ℕ in Filter.atTop, (∃ x, s k x = 0) →
       (ContinuousMap.subtypeVal {x : M | s k x = 0}).IsNConnected
         (Module.finrank ℝ E / 2 - 1) := by
-  filter_upwards [ht.exists_relCWComplex_homotopyEquiv_zeroSet D hJ hα hρ₀ hη hs hsm,
-    ht.eventually_surjective_sectionLinearization D hJ hα hρ₀ hη hs] with k hk htr ⟨x, hx⟩
+  filter_upwards [ht.exists_relCWComplex_homotopyEquiv_zeroSet D hJ hα hρ₀ hη hs,
+    ht.eventually_surjective_sectionLinearization D hJ hα hρ₀ hη hs,
+    RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff D hρ₀ hs]
+    with k hk htr hsm ⟨x, hx⟩
   obtain ⟨X, _, _, j, _, h, hj, hh, hcell⟩ := hk
   -- A zero where `s k` is transverse forces `2 ≤ dim M`, the real rank of the bundle.
   have hn : 1 ≤ Module.finrank ℝ E / 2 := by
     have h2 := finrank_le_of_surjective_sectionLinearization
-      (htr x ((hsm k).mdifferentiableAt (by simp)) hx)
+      (htr x (hsm.mdifferentiableAt (by simp)) hx)
     rw [((PowerModel.toComplex (k := k)).toLinearEquiv.restrictScalars ℝ).finrank_eq,
       Complex.finrank_real_complex] at h2
     omega

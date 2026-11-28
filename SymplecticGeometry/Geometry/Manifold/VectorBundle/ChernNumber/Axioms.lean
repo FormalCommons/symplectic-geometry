@@ -16,6 +16,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Geometry.Manifold.Degree.Collapse
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 import TauCeti.Geometry.Symplectic.Manifold.Sphere
+import TauCeti.Topology.VectorBundle.FiniteDimensional
 
 /-!
 # The axioms of the first Chern number of symplectic bundles over surfaces
@@ -347,8 +348,8 @@ theorem finrank_fiber (E : SymplecticSurfaceBundle S) (x : S) : finrank ℝ (E.V
 /-- Isomorphic bundles have the same rank. -/
 theorem Iso.n_eq (Φ : E.Iso E') : E.n = E'.n := by
   obtain ⟨x⟩ := (inferInstance : Nonempty S)
-  have h := (Φ.toFun x).toLinearEquiv.finrank_eq
-  rw [finrank_fiber, finrank_fiber] at h
+  have h := TauCeti.finrank_eq_of_bijective_fiber (F := E.F) (F' := E'.F) (Φ.toFun x).bijective
+  rw [E.finrank_eq, E'.finrank_eq] at h
   omega
 
 /-- Isomorphic bundles have the same first Chern number. -/
