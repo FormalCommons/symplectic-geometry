@@ -14,6 +14,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import TauCeti.Geometry.Manifold.Orientation.Preserving
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegral.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.LerayHirsch
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.DeRham
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegral.Calculus
 import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
@@ -120,7 +121,7 @@ remaining product form splits (`TauCeti.integralTopForm_wedge_mpullback_fst_snd`
   integral `1` once it has integral `1` along one fibre inclusion of one chart. The integrals
   along all fibre inclusions agree (`fiberInclusionIntegral_eq_fiberInclusionIntegral`), since
   they are the values of the fibre integral `TauCeti.MapFiber.Atlas.fiberIntegral` of `Θ`
-  (`fiberIntegral_val_apply_zero`), a closed `0`-form on `B`
+  (`TauCeti.MapFiber.Atlas.fiberIntegral_apply_zero`), a closed `0`-form on `B`
   (`TauCeti.MapFiber.Atlas.fiberIntegral_mem_closedForms`), hence
   locally constant (`TauCeti.mem_closedForms_zero_iff`).
 * `bijective_lerayHirsch_deRhamHom_sphereBundleClasses`: over a compact base, the Leray–Hirsch
@@ -248,22 +249,6 @@ variable {EB : Type} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensi
   {Θ : closedForms IM M 2}
 
 omit [FiniteDimensional ℝ EB] [T2Space B] [CompactSpace B] [FiniteDimensional ℝ EM] [T2Space M]
-  [SigmaCompactSpace M] [IsManifold IB ∞ B] in
-/-- The de Rham class of a closed `2`-form `α` on `M`, pulled back along the fibre inclusion of
-the chart of `A` at `x` at a point `b` of its base set, has integral over the Riemann sphere,
-oriented by its complex structure, equal to the integral of `α` along that fibre inclusion
-(`TauCeti.MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral`). -/
-theorem integral_map_fiberInclusionMap_mk {x b : B} (hb : b ∈ (A.trivAt x).baseSet)
-    (α : closedForms IM M 2) :
-    deRhamCohomology.integral (complexCurveOrientation ℂ (OnePoint ℂ))
-      (deRhamCohomology.map ((A.trivAt x).fiberInclusionMap hb)
-        ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb) 2
-        (deRhamCohomology.mk IM 2 α)) =
-      hA.fiberInclusionIntegral (complexCurveOrientation ℂ (OnePoint ℂ)) hb α.val := by
-  rw [deRhamCohomology.map_mk, deRhamCohomology.integral_mk, closedForms.coe_mpullback,
-    hA.fiberInclusionIntegral_def]
-
-omit [FiniteDimensional ℝ EB] [T2Space B] [CompactSpace B] [FiniteDimensional ℝ EM] [T2Space M]
   [SigmaCompactSpace M] in
 /-- A closed `2`-form `Θ` on `M` has fibre integral `c` at the chart of the smooth atlas `A` at
 `x` when, for every point `b` of the base set of that chart, the pull-back of `Θ` along the fibre
@@ -326,21 +311,6 @@ theorem HasFiberIntegralOne.fiberInclusionIntegral_eq_one (hΘ : HasFiberIntegra
 
 omit [T2Space B] [CompactSpace B] [FiniteDimensional ℝ EM] [T2Space M] [SigmaCompactSpace M] in
 variable {hA} in
-/-- For a smooth atlas `A` whose coordinate changes preserve the complex orientation of the
-Riemann sphere, the fibre integral `TauCeti.MapFiber.Atlas.fiberIntegral` of a `2`-form `α` on
-`M`, a `0`-form on `B`, takes at a point `b` of the base set of a chart of `A` the value of the
-integral of `α` along the fibre inclusion of that chart at `b`. -/
-theorem fiberIntegral_val_apply_zero {hn : (∞ : ℕ∞ω) ≠ 0}
-    (ho : A.HasStructureGroup
-      (Diffeomorph.orientationPreservingSubgroup hn (complexCurveOrientation ℂ (OnePoint ℂ))))
-    {x b : B} (hb : b ∈ (A.trivAt x).baseSet) (α : SmoothForm IM M ℝ 2) :
-    (A.fiberIntegral hA ho (r := 0) α).val b 0 =
-      hA.fiberInclusionIntegral (complexCurveOrientation ℂ (OnePoint ℂ)) hb α := by
-  rw [MapFiber.Atlas.fiberIntegral_apply_zero _ hA ho _ hb, hA.fiberInclusionIntegral_def,
-    SmoothForm.coe_mpullback, Trivialization.coe_fiberInclusionMap, SmoothForm.cast_refl]
-
-omit [T2Space B] [CompactSpace B] [FiniteDimensional ℝ EM] [T2Space M] [SigmaCompactSpace M] in
-variable {hA} in
 /-- Over a preconnected boundaryless base `B`, for a smooth atlas `A` whose coordinate changes
 preserve the complex orientation of the Riemann sphere, a closed `2`-form `Θ` on `M` has the same
 integral along all fibre inclusions of all charts of `A`. -/
@@ -355,8 +325,11 @@ theorem fiberInclusionIntegral_eq_fiberInclusionIntegral [PreconnectedSpace B]
   -- of any chart is the integral along the fibre inclusion of that chart there.
   have hlc := (mem_closedForms_zero_iff IB _).1
     (MapFiber.Atlas.fiberIntegral_mem_closedForms (r := 0) hA ho Θ.prop)
-  rw [← fiberIntegral_val_apply_zero ho hb, ← fiberIntegral_val_apply_zero ho hb']
-  exact hlc.apply_eq_of_preconnectedSpace b b'
+  have h : (A.fiberIntegral hA ho (r := 0) Θ.val).val b 0 =
+      (A.fiberIntegral hA ho (r := 0) Θ.val).val b' 0 :=
+    hlc.apply_eq_of_preconnectedSpace b b'
+  rwa [MapFiber.Atlas.fiberIntegral_apply_zero _ hA ho _ hb,
+    MapFiber.Atlas.fiberIntegral_apply_zero _ hA ho _ hb', SmoothForm.cast_refl] at h
 
 omit [T2Space B] [CompactSpace B] [FiniteDimensional ℝ EM] [T2Space M] [SigmaCompactSpace M] in
 variable {hA} in
@@ -428,7 +401,7 @@ theorem integral_map_fiberInclusionMap_smul_mk_add_map {x b : B}
       (deRhamCohomology.map proj hA.contMDiff_proj 2),
     ← deRhamCohomology.map_comp, deRhamCohomology.map_congr _ contMDiff_const hcomp,
     deRhamCohomology.map_const_eq_zero two_ne_zero, LinearMap.zero_apply, add_zero, map_smul,
-    integral_map_fiberInclusionMap_mk hA hb, smul_eq_mul, hΘ, mul_one]
+    hA.integral_map_fiberInclusionMap_mk _ hb, smul_eq_mul, hΘ, mul_one]
 
 /-- **Leray–Hirsch for an oriented `2`-sphere bundle, in de Rham form.** Let `proj : M → B` be
 a map over a compact connected manifold `B`, with a smooth atlas `A` of trivializations with
@@ -525,7 +498,7 @@ theorem exists_sub_mem_exactForms_smul_add_mpullback [ConnectedSpace B]
   refine ⟨β, fun x b hb ↦ ?_⟩
   have hc := integral_map_fiberInclusionMap_smul_mk_add_map hA hb
     (hΘ.fiberInclusionIntegral_eq_one hb) c (deRhamCohomology.mk IB 2 β)
-  rw [← h, integral_map_fiberInclusionMap_mk hA hb] at hc
+  rw [← h, hA.integral_map_fiberInclusionMap_mk _ hb] at hc
   have h0 : deRhamCohomology.mk IM 2 α =
       deRhamCohomology.mk IM 2 (c • Θ + closedForms.mpullback proj hA.contMDiff_proj 2 β) := by
     rw [map_add, map_smul, h, deRhamCohomology.map_mk]
