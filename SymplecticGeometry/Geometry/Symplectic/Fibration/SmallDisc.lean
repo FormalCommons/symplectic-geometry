@@ -42,22 +42,23 @@ Exercise 6.4.9 (see also [McDuffSalamon2019Errata]), and of Guillemin–Lerman�
   its value on `W₁` and `W₂`, for the profile `φ s = sin (πs/2)`, as for any alternating
   bilinear map (`LinearMap.IsAlt.apply_mfderiv_chartDisc_fst_snd`, from Tau Ceti's
   `LinearMap.IsAlt.apply_smul_add_smul`).
-* `TauCeti.IsEhresmannConnection.chartDiscCurvatureIntegrand`: this function of
-  `(r, s, t, θ)` as a definition, which the two results below are stated with.
-* `exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDisc`, in the namespace
+* `TauCeti.IsEhresmannConnection.chartDiscCurvatureIntegrand`: the function `τ(Ω(W₁, W₂), ∂_θC_r)`
+  of `(r, s, t, θ)`, that is `cylinderCurvatureIntegrand` for `D_r` on `W₁ W₂`, which the two
+  results below are stated with.
+* `exists_pos_continuousOn_chartDiscCurvatureIntegrand`, in the namespace
   `TauCeti.IsEhresmannConnection`: for a proper `proj`, the integrand `τ(Ω(W₁, W₂), ∂_θC_r)` at
   `(s₀, t, θ)` is continuous in `(r, t, θ)` for `|r|` small. Near `b`, the vectors `W₁ W₂` are
   the values of Tau Ceti's smooth fields `TauCeti.bumpChartField`, so the integrand is the
   pull-back along `(r, s, t, θ) ↦ C_r (s, t, θ)` (smooth by
   `contMDiffOn_transportedCylinder_param`) of the smooth one-form `ι_K τ`, with `K` the
   curvature of those fields (smooth by `contMDiff_curvature`).
-* `TauCeti.IsEhresmannConnection.val_curvatureTensor_transportedCylinder_chartDisc_zero`: at
+* `TauCeti.IsEhresmannConnection.chartDiscCurvatureIntegrand_zero`: at
   radius `r = 0` the disc is constant at `b`, its transported cylinder in the chart
   `e = A.trivAt b` of an atlas `A` is `(s, t, θ) ↦ e⁻¹ (b, c θ)`, and, when `τ` restricts to `σ`
   on the fibres of `A`, the integrand there is `σ(X (c θ), c' θ)`, for `X` the curvature read in
   `e` of fields through `w₁` and `w₂`; it does not depend on `s` or `t`. Its integral over
   `θ ∈ [0, 1]` is the line integral of `ι_X σ` along `c`
-  (`TauCeti.IsEhresmannConnection.integral_val_curvatureTensor_transportedCylinder_chartDisc_zero`).
+  (`TauCeti.IsEhresmannConnection.integral_chartDiscCurvatureIntegrand_zero`).
 
 ## References
 
@@ -139,19 +140,32 @@ smooth map `proj`, `τ` a two-form on `M`, `e` a trivialization of `proj`, `c : 
 `w₁ w₂` vectors of the model space of `B`. For the small disc `D_r = chartDisc IB b w₁ w₂ r` and
 its transported cylinder `C_r` in `e`, let `W₁ W₂` be the images of `w₁ w₂` under the derivative of
 the inverse of the chart at `b`, taken at the point `chartDiscCoord IB b w₁ w₂ r (s, t)` that
-`D_r (s, t)` has in that chart. This is the value of `τ` at `C_r (s, t, θ)` on the curvature
-tensor `Ω(W₁, W₂)` of `D` there and on the derivative `∂_θC_r` of `C_r` in `θ` at `(s, t, θ)`. -/
+`D_r (s, t)` has in that chart. This is `cylinderCurvatureIntegrand` for `D_r` on `W₁` and `W₂`:
+the value of `τ` at `C_r (s, t, θ)` on the curvature tensor `Ω(W₁, W₂)` of `D` there and on the
+derivative `∂_θC_r` of `C_r` in `θ` at `(s, t, θ)`. -/
 def chartDiscCurvatureIntegrand (hD : IsEhresmannConnection IM IB ∞ proj D)
     (τ : SmoothTwoForm IM M) (hf : ContMDiff IM IB ∞ proj) (e : Trivialization F proj)
     (c : ℝ → F) (b : B) (w₁ w₂ : EB) (r s t θ : ℝ) : ℝ :=
-  τ.val (hD.transportedCylinder e (chartDisc IB b w₁ w₂ r) c (s, t, θ))
-    ![hD.curvatureTensor (by simp) ((hf _).of_le (by simp))
-        (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t)) w₁)
-        (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t)) w₂),
-      mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e (chartDisc IB b w₁ w₂ r) c)
-        (s, t, θ) (0, 0, 1)]
+  hD.cylinderCurvatureIntegrand τ hf e (chartDisc IB b w₁ w₂ r) c s t θ
+    (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t)) w₁)
+    (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t)) w₂)
 
 theorem chartDiscCurvatureIntegrand_def (hD : IsEhresmannConnection IM IB ∞ proj D)
+    (τ : SmoothTwoForm IM M) (hf : ContMDiff IM IB ∞ proj) (e : Trivialization F proj)
+    (c : ℝ → F) (b : B) (w₁ w₂ : EB) (r s t θ : ℝ) :
+    hD.chartDiscCurvatureIntegrand τ hf e c b w₁ w₂ r s t θ =
+      hD.cylinderCurvatureIntegrand τ hf e (chartDisc IB b w₁ w₂ r) c s t θ
+        (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t)) w₁)
+        (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t)) w₂) :=
+  (rfl)
+
+-- Rewriting with `cylinderCurvatureIntegrand_def` after `chartDiscCurvatureIntegrand_def` fails:
+-- `W₁ W₂` are tangent vectors at the inverse chart of `chartDiscCoord …`, which is
+-- `chartDisc … (s, t)` only after unfolding `chartDisc`, so `rw` cannot instantiate the lemma;
+-- `Eq.trans` checks that match up to unfolding instead. This lemma takes both steps at once.
+/-- `chartDiscCurvatureIntegrand` written out: the value of `τ` at `C_r (s, t, θ)` on `Ω(W₁, W₂)`
+and on `∂_θC_r`. -/
+theorem chartDiscCurvatureIntegrand_apply (hD : IsEhresmannConnection IM IB ∞ proj D)
     (τ : SmoothTwoForm IM M) (hf : ContMDiff IM IB ∞ proj) (e : Trivialization F proj)
     (c : ℝ → F) (b : B) (w₁ w₂ : EB) (r s t θ : ℝ) :
     hD.chartDiscCurvatureIntegrand τ hf e c b w₁ w₂ r s t θ =
@@ -162,7 +176,7 @@ theorem chartDiscCurvatureIntegrand_def (hD : IsEhresmannConnection IM IB ∞ pr
               w₂),
           mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e (chartDisc IB b w₁ w₂ r) c)
             (s, t, θ) (0, 0, 1)] :=
-  (rfl)
+  (chartDiscCurvatureIntegrand_def ..).trans (cylinderCurvatureIntegrand_def ..)
 
 end ChartDiscIntegrand
 
@@ -199,7 +213,7 @@ small disc `D_r = chartDisc IB b w₁ w₂ r` and its transported cylinder `C_r`
 images of `w₁ w₂` under the derivative of the inverse chart at `D_r (s₀, t)`, and `Ω` the
 curvature tensor of `D` at `C_r (s₀, t, θ)`. Then there is `ε > 0` such that
 `(r, t, θ) ↦ τ(Ω(W₁, W₂), ∂_θC_r (s₀, t, θ))` is continuous on `{|r| < ε} × ℝ × ℝ`. -/
-theorem exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDisc
+theorem exists_pos_continuousOn_chartDiscCurvatureIntegrand
     (τ : SmoothTwoForm IM M) (hf : ContMDiff IM IB ∞ proj) (hfp : IsProperMap proj)
     (he_symm : ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target)
     (hc : ContMDiff 𝓘(ℝ, ℝ) IF ∞ c) {b : B} (hb : b ∈ e.baseSet) (w₁ w₂ : EB) (s₀ : ℝ) :
@@ -274,7 +288,7 @@ theorem exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDis
     have h := (hGd.hasMFDerivAt.comp (s₀, t, θ)
       (hasMFDerivAt_iff_hasFDerivAt.2 (hasFDerivAt_prodMk_right r (s₀, t, θ)))).mfderiv
     exact congrArg (· (0, 0, 1)) h
-  rw [chartDiscCurvatureIntegrand_def]
+  rw [chartDiscCurvatureIntegrand_apply]
   dsimp only
   rw [mpullback_apply, SmoothTwoForm.coe_interiorₗ, RoughForm.interior_apply, hW, hW,
     key _ _ hproj, hmf, ContMDiffSection.coeFn_mk]
@@ -319,7 +333,7 @@ on `B` with values `w₁ w₂` at `b`, and `c` differentiable at `θ`, the value
 `curvatureTensor_mfderiv_chartDisc`), is the value of `σ` at `c θ` on the curvature read in `e`,
 `hD.curvatureIn IF e b V₁ V₂ (c θ)`, and on the velocity of `c` at `θ`. It does not depend on
 `s` or `t`. -/
-theorem val_curvatureTensor_transportedCylinder_chartDisc_zero {σ : SmoothTwoForm IF F}
+theorem chartDiscCurvatureIntegrand_zero {σ : SmoothTwoForm IF F}
     {τ : SmoothTwoForm IM M} (hτ : A.RestrictsTo σ τ) (hA : A.IsContMDiff ∞ IB IF IM)
     {w₁ w₂ : EB} {V₁ V₂ : Π b : B, TangentSpace IB b} (hV₁ : CMDiff ∞ (T% V₁))
     (hV₂ : CMDiff ∞ (T% V₂)) (h₁ : V₁ b = w₁) (h₂ : V₂ b = w₂) {s t θ : ℝ}
@@ -377,16 +391,18 @@ theorem val_curvatureTensor_transportedCylinder_chartDisc_zero {σ : SmoothTwoFo
     rw [show (fun z ↦ (A.trivAt b z).2) ∘ γ = c from
         funext fun θ' ↦ by rw [comp_apply, hγ_def, (A.trivAt b).apply_symm_apply' hb]] at h
     exact h.symm
-  rw [chartDiscCurvatureIntegrand_def, hW, hW, key _ (by rw [hC]; exact hp), hC, hΘ,
+  rw [chartDiscCurvatureIntegrand_apply]
+  rw [hW, hW,
+    key _ (by rw [hC]; exact hp), hC, hΘ,
     hD.apply_curvature_eq_apply_curvatureIn (by simp) hA hτ hb ((hV₁ b).of_le (by simp))
       ((hV₂ b).of_le (by simp)) (c θ) hv, hsnd]
 
 /-- **The integral of the curvature integrand at radius `0`.** In the setting of
-`val_curvatureTensor_transportedCylinder_chartDisc_zero`, for `c` differentiable, the integral
+`chartDiscCurvatureIntegrand_zero`, for `c` differentiable, the integral
 over `θ ∈ [0, 1]` of the value of `τ` at `C (s, t, θ)` on `Ω(W₁, W₂)` and `∂_θC` is the line
 integral along `c` from `0` to `1` of the contraction `ι_X σ` of `σ` with the curvature read in
 the chart `e = A.trivAt b`, `X = hD.curvatureIn IF e b V₁ V₂`. -/
-theorem integral_val_curvatureTensor_transportedCylinder_chartDisc_zero
+theorem integral_chartDiscCurvatureIntegrand_zero
     {σ : SmoothTwoForm IF F} {τ : SmoothTwoForm IM M} (hτ : A.RestrictsTo σ τ)
     (hA : A.IsContMDiff ∞ IB IF IM) {w₁ w₂ : EB} {V₁ V₂ : Π b : B, TangentSpace IB b}
     (hV₁ : CMDiff ∞ (T% V₁)) (hV₂ : CMDiff ∞ (T% V₂)) (h₁ : V₁ b = w₁) (h₂ : V₂ b = w₂)
@@ -396,7 +412,7 @@ theorem integral_val_curvatureTensor_transportedCylinder_chartDisc_zero
       pathIntegral (RoughForm.interior (hD.curvatureIn IF (A.trivAt b) b V₁ V₂) σ.val) c 0 1 := by
   rw [pathIntegral_def]
   refine intervalIntegral.integral_congr fun θ _ ↦ ?_
-  rw [val_curvatureTensor_transportedCylinder_chartDisc_zero hτ hA hV₁ hV₂ h₁ h₂ (hc θ),
+  rw [chartDiscCurvatureIntegrand_zero hτ hA hV₁ hV₂ h₁ h₂ (hc θ),
     RoughForm.interior_apply, ← Matrix.vec_single_eq_const]
 
 end ChartDiscZero

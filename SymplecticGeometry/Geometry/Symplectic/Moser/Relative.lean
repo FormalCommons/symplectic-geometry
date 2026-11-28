@@ -6,27 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
-public import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import Mathlib.Geometry.Manifold.Algebra.Structures
-public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
-import TauCeti.Geometry.Manifold.DifferentialForm.Opens
-import TauCeti.Geometry.Manifold.Flow.TimeDependent.RestPoint
-import TauCeti.Geometry.Symplectic.Manifold.Opens
-import TauCeti.Geometry.Symplectic.Manifold.Moser
+import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
 import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
-import SymplecticGeometry.Topology.Sets.Opens.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
-import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # The relative Moser theorem with prescribed first derivative
@@ -53,35 +40,21 @@ The proof is Moser's argument along a flow that is only partially defined.
    `s ∈ [0, 1]` is nondegenerate
    (`TauCeti.SmoothTwoForm.isOpen_setOfPred_forall_mem_Icc_nondegenerate`).
    This set contains `f(Q)`, where all these forms equal `σ₀`.
-3. On `W`, the slices of `σ₀ + c(t) (σ₁ - σ₀)`, `c = Real.smoothTransition`, are symplectic, and
-   the field `X_t = (σ_t♭)⁻¹ (-c'(t) β)` (`SymplecticGeometry.moserField`, without cutoff) is
-   smooth in `(t, x)`: it is the field of Tau Ceti's Moser lemma along the domain of the flow
-   (`TauCeti.SmoothTwoForm.exists_contMDiff_mpullback_timeDependentFlowOf_apply_eq`), whose flow
-   pulls `σ_t` back to `σ_s` wherever it is defined. It vanishes along `f(Q)`, and has zero first
-   jet there
-   (`TauCeti.SmoothTwoForm.IsNondegenerate.hasFDerivAt_mpullbackWithin_interiorEquiv_symm`).
-4. The time-one map of `X` is a partial diffeomorphism of `W`
-   (`TauCeti.timeDependentFlowPartialDiffeomorph`) whose source contains `f(Q)`. On its source it
-   pulls `σ₁` back to `σ₀`, it fixes `f(Q)`, and its
-   differential there is the identity. Read in `M`, it is a diffeomorphism between its source and
-   its target.
+3. Tau Ceti's Moser theorem on the domain of the flow, on an open subset
+   (`TauCeti.SmoothTwoForm.exists_partialDiffeomorph_fix_mpullback_eq_of_opens`), applied to
+   `W` and `β`, gives a partial diffeomorphism of `M` whose source contains the zeros of `β`,
+   hence `f(Q)`. It pulls `σ₁` back to `σ₀` on its source, fixes `f(Q)`, and has the identity
+   as its differential there, where `β` has zero first jet.
+4. Read as a diffeomorphism between its source and its target
+   (`PartialDiffeomorph.toDiffeomorphSourceTarget`), it is the diffeomorphism of the theorem.
 
 The proof adapts Tau Ceti's
 `TauCeti.SmoothTwoForm.exists_diffeomorph_fix_embedding_eventually_mpullback_eq` and
 `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along` from a compactly supported cut-off
-flow to the local flow. Step 4, and the reading of the
-time-one map in `M`, follow Tau Ceti's
-`TauCeti.SmoothForm.exists_partialDiffeomorph_mpullback_eq_smul_of_apply_eq`.
+flow to the local flow.
 
 ## Main results
 
-* `TauCeti.SmoothTwoForm.exists_partialDiffeomorph_eq_timeDependentFlowOf_moserField`: Moser's
-  argument along the local flow, with the partial diffeomorphism given as the time-one map of the
-  Moser field `SymplecticGeometry.moserField`, so that later arguments can read off its
-  properties, such as equivariance.
-* `TauCeti.SmoothTwoForm.exists_partialDiffeomorph_mpullback_eq_of_mextDeriv_eq_sub`: Moser's
-  argument along the local flow, for a primitive `β` of `σ₁ - σ₀` on a manifold on which the
-  whole segment from `σ₀` to `σ₁` is nondegenerate.
 * `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub_of_eq_along`: steps 1 and 2,
   a tube around `f(Q)` on which the segment is nondegenerate, with a primitive of `σ₁ - σ₀` that
   vanishes with its first jet along `f(Q)`.
@@ -106,162 +79,6 @@ namespace TauCeti
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
-
-namespace SmoothTwoForm
-
-/-- The Moser field of the path `σ₀ + c(t) (σ₁ - σ₀)`, `c = Real.smoothTransition`, for a primitive
-`β` of `σ₁ - σ₀`, on a manifold on which every form `σ₀ + s (σ₁ - σ₀)`, `s ∈ [0, 1]`, is
-nondegenerate: for a one-form `α` on `ℝ × M` with slices `c'(t) β`, the field
-`X_t = (σ_t♭)⁻¹(-c'(t) β)` of `SymplecticGeometry.moserField` is jointly smooth, vanishes where
-`β` does, has zero first jet where `β` has, and its time-dependent flow `φ_{s,t}` pulls `σ_t`
-back to `σ_s` wherever it is defined. -/
-private theorem exists_moserField {σ₀ σ₁ : SmoothTwoForm I M} (h₀ : σ₀.IsClosed)
-    {β : SmoothForm I M ℝ 1} (hβ : mextDeriv β.val = (σ₁ - σ₀).val)
-    (hnd : ∀ x, ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate) :
-    ∃ α : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 1,
-      (∀ t, SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) α =
-        deriv Real.smoothTransition t • β) ∧
-      ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ∞ (fun p : ℝ × M ↦ (⟨p.2, SymplecticGeometry.moserField
-        (SmoothForm.lineMapFamily σ₀ σ₁ Real.smoothTransition.contDiff) α 1 p.1 p.2⟩ :
-          TangentBundle I M)) ∧
-      (∀ x, β.val x = 0 → ∀ t, SymplecticGeometry.moserField
-        (SmoothForm.lineMapFamily σ₀ σ₁ Real.smoothTransition.contDiff) α 1 t x = 0) ∧
-      (∀ x, β.val x = 0 →
-        HasFDerivAt (RoughForm.inChartAt β.val x) (0 : E →L[ℝ] E [⋀^Fin 1]→L[ℝ] ℝ)
-          (extChartAt I x x) → ∀ t,
-        HasFDerivAt (VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm
-          (SymplecticGeometry.moserField
-            (SmoothForm.lineMapFamily σ₀ σ₁ Real.smoothTransition.contDiff) α 1 t) (range I))
-          (0 : E →L[ℝ] E) (extChartAt I x x)) ∧
-      ∀ s t x, ((s, t), x) ∈ timeDependentFlowDomain (SymplecticGeometry.moserField
-          (SmoothForm.lineMapFamily σ₀ σ₁ Real.smoothTransition.contDiff) α 1) →
-        mpullback I I (timeDependentFlowOf (SymplecticGeometry.moserField
-            (SmoothForm.lineMapFamily σ₀ σ₁ Real.smoothTransition.contDiff) α 1) s t)
-            (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id)
-              (SmoothForm.lineMapFamily σ₀ σ₁ Real.smoothTransition.contDiff)).val x =
-          (SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id)
-            (SmoothForm.lineMapFamily σ₀ σ₁ Real.smoothTransition.contDiff)).val x := by
-  set c : ℝ → ℝ := Real.smoothTransition
-  have hc' : ContDiff ℝ ∞ (deriv c) :=
-    (contDiff_infty_iff_deriv.1 Real.smoothTransition.contDiff).2
-  -- The path `σ₀ + c(t) (σ₁ - σ₀)` and the one-forms `-c'(t) β`, as forms on `ℝ × M`.
-  set σ := SmoothForm.lineMapFamily σ₀ σ₁ Real.smoothTransition.contDiff
-  set α := SmoothForm.lineMapFamily (0 : SmoothForm I M ℝ 1) β hc'.neg
-  have hαt (t : ℝ) : SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) α =
-      (-deriv c t) • β := by
-    rw [SmoothForm.mpullback_prodMk_lineMapFamily, zero_add, sub_zero]
-  have hcl : (σ₁ - σ₀).IsClosed := by
-    rw [SmoothForm.isClosed_def, ← hβ]
-    exact SmoothForm.mextDeriv_mextDeriv β
-  -- Since `c(t) ∈ [0, 1]`, every slice `σ_t` is symplectic.
-  have hσ (t : ℝ) : IsSymplectic
-      (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ) := by
-    rw [SmoothForm.mpullback_prodMk_lineMapFamily]
-    exact ⟨h₀.add (hcl.smul _), isNondegenerate_def.2 fun x ↦
-      hnd x _ ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩⟩
-  -- The Moser field `X_t = (σ_t♭)⁻¹ (-c'(t) β)`, as the inverse of the interior product.
-  set α' := SmoothForm.lineMapFamily (0 : SmoothForm I M ℝ 1) β hc'
-  have hα't (t : ℝ) : SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) α' =
-      deriv c t • β := by
-    rw [SmoothForm.mpullback_prodMk_lineMapFamily, zero_add, sub_zero]
-  have hX : SymplecticGeometry.moserField σ α' 1 = fun t x ↦
-      (hσ t).isNondegenerate.interiorEquiv.symm
-        (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) α) x := by
-    funext t x
-    rw [SymplecticGeometry.moserField_def, IsNondegenerate.interiorEquiv_symm_apply, hα't, hαt,
-      Pi.one_apply, one_smul, map_smul, map_smul]
-    congr 1
-    ext v
-    simp
-  -- It is the field of Tau Ceti's Moser lemma along the domain of the flow, for the primitives
-  -- `c'(t) β` of the velocity.
-  obtain ⟨X, hXs, hXι, -, hXflow⟩ := exists_contMDiff_mpullback_timeDependentFlowOf_apply_eq σ α'
-    hσ (SmoothForm.mpullback_prodMk_mlieDerivForm_lineMapFamily_eq_mextDeriv hβ _)
-  have hXX : SymplecticGeometry.moserField σ α' 1 = X := by
-    funext t
-    refine (hσ t).isNondegenerate.interior_injective ?_
-    beta_reduce
-    rw [hXι t, hX, IsNondegenerate.interior_interiorEquiv_symm, hαt, hα't]
-    simp
-  refine ⟨α', hα't, hXX ▸ hXs, fun x hx t ↦ ?_, fun x hx hjet t ↦ ?_, hXX ▸ hXflow⟩
-  · rw [hX, IsNondegenerate.interiorEquiv_symm_apply_eq_zero_iff, hαt]
-    simp [hx]
-  · rw [hX]
-    refine (hσ t).isNondegenerate.hasFDerivAt_mpullbackWithin_interiorEquiv_symm ?_ ?_
-    · rw [hαt, SmoothBundleForm.smul_apply, hx, smul_zero]
-    · rw [hαt, SmoothForm.smul_toRoughForm, RoughForm.inChartAt_smul]
-      simpa using hjet.const_smul (-deriv c t)
-
-/-- **Moser's argument along the local flow, as the time-one map of the Moser field.** Let `σ₀`
-be closed, `β` a primitive of `σ₁ - σ₀`, and let every form `σ₀ + s (σ₁ - σ₀)`, `s ∈ [0, 1]`, be
-nondegenerate. Let `σ` be the path `σ₀ + c(t) (σ₁ - σ₀)` on `ℝ × M`, `c = Real.smoothTransition`.
-Then there are a one-form `α` on `ℝ × M` with slices `c'(t) β`, whose Moser field
-`X_t = (σ_t♭)⁻¹(-c'(t) β)` (`SymplecticGeometry.moserField σ α 1`) is jointly smooth, and a
-partial diffeomorphism `Φ` whose source is the set of points whose trajectory of `X` from time `0`
-reaches time `1`, which is the time-one map of `X` there, and which has the properties of
-`TauCeti.SmoothTwoForm.exists_partialDiffeomorph_mpullback_eq_of_mextDeriv_eq_sub`. -/
-theorem exists_partialDiffeomorph_eq_timeDependentFlowOf_moserField
-    {σ₀ σ₁ : SmoothTwoForm I M} (h₀ : σ₀.IsClosed) {β : SmoothForm I M ℝ 1}
-    (hβ : mextDeriv β.val = (σ₁ - σ₀).val)
-    (hnd : ∀ x, ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate) :
-    ∃ α : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 1,
-      (∀ t, SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) α =
-        deriv Real.smoothTransition t • β) ∧
-      ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ∞ (fun p : ℝ × M ↦ (⟨p.2, SymplecticGeometry.moserField
-        (SmoothForm.lineMapFamily σ₀ σ₁ Real.smoothTransition.contDiff) α 1 p.1 p.2⟩ :
-          TangentBundle I M)) ∧
-      ∃ Φ : PartialDiffeomorph I I M M ∞,
-        (∀ x, x ∈ Φ.source ↔ ((0, 1), x) ∈ timeDependentFlowDomain (SymplecticGeometry.moserField
-          (SmoothForm.lineMapFamily σ₀ σ₁ Real.smoothTransition.contDiff) α 1)) ∧
-        (∀ x, Φ x = timeDependentFlowOf (SymplecticGeometry.moserField
-          (SmoothForm.lineMapFamily σ₀ σ₁ Real.smoothTransition.contDiff) α 1) 0 1 x) ∧
-        (∀ x, β.val x = 0 → x ∈ Φ.source ∧ Φ x = x ∧
-          (HasFDerivAt (RoughForm.inChartAt β.val x) (0 : E →L[ℝ] E [⋀^Fin 1]→L[ℝ] ℝ)
-            (extChartAt I x x) → mfderiv I I Φ x = ContinuousLinearMap.id ℝ (TangentSpace I x))) ∧
-        ∀ x ∈ Φ.source, mpullback I I Φ σ₁.val x = σ₀.val x := by
-  obtain ⟨α, hα, hX, hX0, hXjet, hflow⟩ := exists_moserField h₀ hβ hnd
-  set σ := SmoothForm.lineMapFamily σ₀ σ₁ Real.smoothTransition.contDiff
-  set X := SymplecticGeometry.moserField σ α 1
-  -- The time-one map of the Moser flow, defined where the trajectory reaches time one.
-  let Φ := timeDependentFlowPartialDiffeomorph (n := ⊤) le_top hX 0 1
-  have hΦ : ⇑Φ = timeDependentFlowOf X 0 1 :=
-    funext (timeDependentFlowPartialDiffeomorph_apply le_top hX 0 1)
-  refine ⟨α, hα, hX, Φ, fun x ↦ mem_timeDependentFlowPartialDiffeomorph_source_iff le_top hX,
-    fun x ↦ by rw [hΦ], fun x hx ↦ ⟨(mem_timeDependentFlowPartialDiffeomorph_source_iff le_top hX).2
-    (mem_timeDependentFlowDomain_of_forall_eq_zero (hX0 x hx) 0 1), ?_, fun hjet ↦ ?_⟩,
-    fun x hx ↦ ?_⟩
-  · rw [hΦ]
-    exact timeDependentFlowOf_eq_self_of_forall_eq_zero (hX.of_le (by simp)) (hX0 x hx) 0 1
-  · rw [hΦ]
-    exact mfderiv_timeDependentFlowOf_eq_id_of_forall_eq_zero (hX.of_le (by simp)) (hX0 x hx)
-      fun u _ ↦ (hXjet x hx hjet u).fderiv
-  · -- Along trajectories, Moser's principle carries `σ_{c(1)} = σ₁` back to `σ_{c(0)} = σ₀`.
-    have h := hflow 0 1 x ((mem_timeDependentFlowPartialDiffeomorph_source_iff le_top hX).1 hx)
-    rw [SmoothForm.mpullback_prodMk_lineMapFamily, SmoothForm.mpullback_prodMk_lineMapFamily,
-      Real.smoothTransition.one, Real.smoothTransition.zero, one_smul, zero_smul,
-      add_zero, add_sub_cancel] at h
-    rw [hΦ]
-    exact h
-
-/-- **Moser's argument along the local flow.** Let `σ₀` be closed, `β` a primitive of `σ₁ - σ₀`,
-and let every form `σ₀ + s (σ₁ - σ₀)`, `s ∈ [0, 1]`, be nondegenerate. Then there is a partial
-diffeomorphism `Φ` whose source contains and whose map fixes every point at which `β` vanishes,
-with identity differential at those points where `β` also has zero first jet, and with
-`(Φ^* σ₁)ₓ = (σ₀)ₓ` at every point `x` of its source. -/
-theorem exists_partialDiffeomorph_mpullback_eq_of_mextDeriv_eq_sub
-    {σ₀ σ₁ : SmoothTwoForm I M} (h₀ : σ₀.IsClosed) {β : SmoothForm I M ℝ 1}
-    (hβ : mextDeriv β.val = (σ₁ - σ₀).val)
-    (hnd : ∀ x, ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate) :
-    ∃ Φ : PartialDiffeomorph I I M M ∞,
-      (∀ x, β.val x = 0 → x ∈ Φ.source ∧ Φ x = x ∧
-        (HasFDerivAt (RoughForm.inChartAt β.val x) (0 : E →L[ℝ] E [⋀^Fin 1]→L[ℝ] ℝ)
-          (extChartAt I x x) → mfderiv I I Φ x = ContinuousLinearMap.id ℝ (TangentSpace I x))) ∧
-      ∀ x ∈ Φ.source, mpullback I I Φ σ₁.val x = σ₀.val x := by
-  obtain ⟨-, -, -, Φ, -, -, hΦ⟩ :=
-    exists_partialDiffeomorph_eq_timeDependentFlowOf_moserField h₀ hβ hnd
-  exact ⟨Φ, hΦ⟩
-
-end SmoothTwoForm
 
 namespace SmoothEmbedding
 
@@ -302,35 +119,6 @@ theorem exists_smoothForm_relative_primitive_sub_of_eq_along (f : SmoothEmbeddin
     hf (isOpen_setOfPred_forall_mem_Icc_nondegenerate σ₀ σ₁) hfO
   exact ⟨W, hWO, hfW, β, hdβ, hβ0, fun q ↦ hβ1 q (heq q)⟩
 
-open TopologicalSpace SmoothTwoForm in
-/-- Steps 1 to 3 of the relative Moser theorem: on a tube `W` around `f(Q)`, a partial
-diffeomorphism `Φ` of `W` whose source contains `f(Q)`, which fixes `f(Q)` with identity
-differential there, and which pulls `σ₁` back to `σ₀` at every point of its source. -/
-private theorem exists_partialDiffeomorph_opens_of_eq_along (f : SmoothEmbedding J I ∞ Q M)
-    {σ₀ σ₁ : SmoothTwoForm I M} (h₀ : σ₀.IsClosed) (h₁ : σ₁.IsClosed)
-    (hnd : ∀ q, (σ₀.bilinFormAt (f q)).Nondegenerate)
-    (heq : ∀ q, σ₁.val (f q) = σ₀.val (f q)) :
-    ∃ (W : Opens M) (Φ : PartialDiffeomorph I I W W ∞),
-      (∀ q, ∃ h : f q ∈ W, ⟨f q, h⟩ ∈ Φ.source ∧ Φ ⟨f q, h⟩ = ⟨f q, h⟩ ∧
-        mfderiv I I Φ ⟨f q, h⟩ = ContinuousLinearMap.id ℝ (TangentSpace I (⟨f q, h⟩ : W))) ∧
-      ∀ x ∈ Φ.source,
-        mpullback I I Φ (mpullback I I (Subtype.val : W → M) σ₁.val) x = σ₀.val x := by
-  -- A primitive of `σ₁ - σ₀` on a tube `W` around `f(Q)` on which the segment is nondegenerate,
-  -- vanishing with its first jet along `f(Q)`.
-  obtain ⟨W, hWO, hfW, βW, hdβW, hβW0, hβW1⟩ :=
-    f.exists_smoothForm_relative_primitive_sub_of_eq_along h₀ h₁ hnd heq
-  -- Moser's argument on `W`, with the restricted forms.
-  obtain ⟨Φ, hΦf, hΦ⟩ := exists_partialDiffeomorph_mpullback_eq_of_mextDeriv_eq_sub
-    (h₀.mpullback _ _) hdβW
-    (fun x s hs ↦ by
-      rw [← map_sub, ← map_smul, ← map_add]
-      exact (nondegenerate_bilinFormAt_mpullback_subtype_val_iff x).2 (hWO x.property s hs))
-  refine ⟨W, Φ, fun q ↦ ?_, fun x hx ↦ ?_⟩
-  · obtain ⟨hq, hfix, hjet⟩ := hΦf ⟨f q, hfW (mem_range_self q)⟩ (hβW0 q)
-    exact ⟨hfW (mem_range_self q), hq, hfix, hjet (hβW1 q)⟩
-  · rw [← SmoothForm.coe_mpullback _ contMDiff_subtypeVal, hΦ x hx,
-      SmoothForm.coe_mpullback_subtype_val_apply]
-
 open TopologicalSpace in
 /-- **The relative Moser theorem with prescribed first derivative.** Consider closed two-forms
 `σ₀`, `σ₁` on a boundaryless Hausdorff second-countable manifold `M`, and let `f : Q → M` be a
@@ -354,16 +142,21 @@ theorem exists_diffeomorph_opens_of_eq_along (f : SmoothEmbedding J I ∞ Q M)
       SmoothForm.mpullback φ φ.contMDiff
           (SmoothForm.mpullback (Subtype.val : U₁ → M) contMDiff_subtypeVal σ₁) =
         SmoothForm.mpullback (Subtype.val : U₀ → M) contMDiff_subtypeVal σ₀ := by
-  obtain ⟨W, Φ, hΦf, hΦ⟩ := exists_partialDiffeomorph_opens_of_eq_along f h₀ h₁ hnd heq
-  rcases isEmpty_or_nonempty W with hW | hW
-  · -- If the tube is empty, so is `Q`, and the empty opens will do.
-    have : IsEmpty Q := ⟨fun q ↦ hW.false ⟨f q, (hΦf q).1⟩⟩
-    exact ⟨⊥, ⊥, Diffeomorph.ofIsEmpty, isEmptyElim, Subsingleton.elim _ _⟩
-  -- Read `Φ` in `M`, as a diffeomorphism between the source and the target of its lift.
-  refine ⟨_, _, (Φ.liftOpens hW hW).toDiffeomorphSourceTarget, fun q ↦ ?_,
-    Φ.mpullback_toDiffeomorphSourceTarget_liftOpens hW hW hΦ⟩
-  obtain ⟨_, hq, hfix, hjet⟩ := hΦf q
-  exact Φ.exists_toDiffeomorphSourceTarget_liftOpens_eq_and_mfderiv_eq_id hW hq hfix hjet
+  -- A primitive of `σ₁ - σ₀` on a tube `W` around `f(Q)` on which the segment is nondegenerate,
+  -- vanishing with its first jet along `f(Q)`.
+  obtain ⟨W, hWO, hfW, β, hdβ, hβ0, hβ1⟩ :=
+    f.exists_smoothForm_relative_primitive_sub_of_eq_along h₀ h₁ hnd heq
+  -- Moser's argument along the local flow on `W`, read in `M`.
+  obtain ⟨Φ, -, -, hΦf, hΦ, hΦ1, -⟩ :=
+    SmoothTwoForm.exists_partialDiffeomorph_fix_mpullback_eq_of_opens
+      W h₀ (β := β) (by rw [hdβ, ← map_sub, SmoothForm.coe_mpullback])
+      fun x hx s hs ↦ hWO hx s hs
+  refine ⟨⟨Φ.source, Φ.open_source⟩, ⟨Φ.target, Φ.open_target⟩, Φ.toDiffeomorphSourceTarget,
+    fun q ↦ ?_, (SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff Φ).2 hΦ⟩
+  obtain ⟨hq, -, hfix⟩ := hΦf ⟨f q, hfW (mem_range_self q)⟩ (hβ0 q)
+  refine ⟨hq, by rw [PartialDiffeomorph.toDiffeomorphSourceTarget_apply_coe]; exact hfix, ?_⟩
+  exact (Manifold.mfderiv_eq_id_iff_of_comp_subtype_val
+    Φ.subtypeVal_comp_toDiffeomorphSourceTarget).2 (hΦ1 _ (hβ0 q) (hβ1 q))
 
 end SmoothEmbedding
 

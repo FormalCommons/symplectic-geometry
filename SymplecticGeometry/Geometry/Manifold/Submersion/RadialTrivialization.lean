@@ -38,10 +38,13 @@ For `Γ : B × ℝ → B` that is `C^(n+1)` on `U ×ˢ univ`, with `Γ (b, 0) = 
 trivialization of `f` over `U` whose fibre is the fibre `TauCeti.MapFiber f b₀` of `f` over `b₀`,
 with the subspace topology (`TauCeti.IsEhresmannConnection.parallelTransportTrivialization`).
 Its continuity, and its smoothness below, come from the smoothness of transport in a family of
-curves (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransport_param`). The
-fibre has no manifold structure in general, so the smoothness of the trivialization and of its
-inverse is stated through the inclusion of the fibre into `P`: the trivialization, followed by
-that inclusion, is `C^n` on its source
+curves (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransport_param`); for the
+trivialization itself, in the form for curves `u ↦ Γ (f x, u)` that pass through `f x` at the
+starting time, here `1`, since `Γ (b, 1) = b`
+(`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransport_basePoint`). The fibre has no
+manifold structure in general, so the smoothness of the trivialization and of its inverse is
+stated through the inclusion of the fibre into `P`: the trivialization, followed by that
+inclusion, is `C^n` on its source
 (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportTrivialization`), and its inverse is
 the restriction of a map `B × P → P` that is `C^n` on `U ×ˢ (f ⁻¹' {b₀})`
 (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportTrivialization_symm`). For a
@@ -390,10 +393,9 @@ def parallelTransportTrivialization (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f
     refine hf.continuous.continuousOn.prodMk ?_
     refine (Topology.IsInducing.continuousOn_iff (g := (Subtype.val : MapFiber f b₀ → P))
       Topology.IsEmbedding.subtypeVal.isInducing).2 ?_
-    refine ((hD.contMDiffOn_parallelTransport_param hn hf hfp hU hΓ 1 0).continuousOn.comp
-      (hf.continuous.prodMk continuous_id).continuousOn fun x hx ↦ ⟨hx, (hΓ₁ _ hx).symm⟩).congr
+    refine (hD.contMDiffOn_parallelTransport_basePoint hn hf hfp hU hΓ hΓ₁ 0).continuousOn.congr
       fun x hx ↦ ?_
-    simp only [comp_apply, id_eq, dite_eq_left (show f x ∈ U from hx)]
+    simp only [comp_apply, dite_eq_left (show f x ∈ U from hx)]
   continuousOn_invFun :=
     (hD.contMDiffOn_parallelTransport_param hn hf hfp hU hΓ 0 1).continuousOn.comp
       (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd)).continuousOn
@@ -441,10 +443,9 @@ theorem contMDiffOn_parallelTransportTrivialization :
       (fun x ↦ ((hD.parallelTransportTrivialization hn hf hfp hU hΓ hΓ₀ hΓ₁ x).1,
         ((hD.parallelTransportTrivialization hn hf hfp hU hΓ hΓ₀ hΓ₁ x).2 : P)))
       (hD.parallelTransportTrivialization hn hf hfp hU hΓ hΓ₀ hΓ₁).source := by
-  have hfn : ContMDiff I J n f := hf.of_le le_self_add
-  have h := (hD.contMDiffOn_parallelTransport_param hn hf hfp hU hΓ 1 0).comp
-    (hfn.prodMk contMDiff_id).contMDiffOn (s := f ⁻¹' U) fun x hx ↦ ⟨hx, (hΓ₁ _ hx).symm⟩
-  refine (hfn.contMDiffOn.prodMk h).congr fun x hx ↦ Prod.ext rfl ?_
+  refine ((hf.of_le le_self_add).contMDiffOn.prodMk
+    (hD.contMDiffOn_parallelTransport_basePoint hn hf hfp hU hΓ hΓ₁ 0)).congr
+    fun x hx ↦ Prod.ext rfl ?_
   exact hD.coe_parallelTransportTrivialization_apply_snd hn hf hfp hU hΓ hΓ₀ hΓ₁ hx
 
 /-- **The inverse of the trivialization by transport is `C^n`.** The map

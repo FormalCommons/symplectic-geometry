@@ -31,6 +31,9 @@ is smooth by Tau Ceti's `TauCeti.IsSmoothForm.interior`. The definition and
   function `x ↦ α_x (X x)`.
 * `TauCeti.SmoothTwoForm.interiorₗ_eq_interiorProduct`: on two-forms the map agrees with Tau
   Ceti's `TauCeti.SmoothTwoForm.interiorₗ`, which is linear in the field rather than in the form.
+* `TauCeti.mpullback_interior_interior_apply`: the pull-back by `f` of the one-form
+  `φ(U₁, U₂, ·)` cut from a three-form `φ` by two fields takes `w` to `φ(U₁, U₂, df w)`; here
+  the fields live on the target of `f` and need not be related to any field on its source.
 
 The map is not named `interiorₗ`, so that it does not clash with Tau Ceti's
 `TauCeti.SmoothTwoForm.interiorₗ` under dot notation, `SmoothTwoForm` being an abbreviation of
@@ -141,5 +144,27 @@ theorem interiorₗ_eq_interiorProduct (σ : SmoothTwoForm I M)
   Subtype.ext <| by rw [coe_interiorₗ, SmoothForm.coe_interiorProduct]
 
 end TauCeti.SmoothTwoForm
+
+namespace TauCeti
+
+variable {E H M E' H' M' F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M'] [ChartedSpace H' M']
+  [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- The pull-back by `f : M → M'` of the one-form `φ(U₁, U₂, ·)` obtained from a three-form `φ`
+on `M'` and two fields `U₁ U₂` on `M'`, at `y` and on a tangent vector `w`, is
+`φ(U₁, U₂, df w)` at `f y`. -/
+theorem mpullback_interior_interior_apply (f : M → M') (φ : RoughForm I' M' F 3)
+    (U₁ U₂ : Π z : M', TangentSpace I' z) (y : M) (w : TangentSpace I y) :
+    mpullback I I' f ((φ.interior U₁).interior U₂) y ![w] =
+      φ (f y) ![U₁ (f y), U₂ (f y), mfderiv I I' f y w] := by
+  rw [mpullback_apply, RoughForm.interior_apply, RoughForm.interior_apply]
+  congr 1
+  ext i
+  fin_cases i <;> simp
+
+end TauCeti
 
 end
