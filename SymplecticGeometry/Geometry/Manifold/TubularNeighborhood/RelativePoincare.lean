@@ -25,8 +25,9 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Support
 
 This file derives, from Tau Ceti's relative Poincaré lemma
 `TauCeti.SmoothEmbedding.exists_isSmoothForm_relative_primitive`, two kinds of primitives of
-closed forms near the image of a smooth embedding, and a primitive of a form that is closed only
-on an open set.
+closed forms near the image of a smooth embedding, a primitive of a form that is closed only
+on an open set, and a primitive of a difference of closed forms that vanishes near a closed set
+on which the two forms agree.
 
 **The difference of two closed forms.** Let `f : Q → M` be an embedding into a boundaryless
 Hausdorff second-countable manifold, and let `η₀`, `η₁` be closed smooth `(k + 1)`-forms on `M`
@@ -49,6 +50,19 @@ back from the tube in `U` to its image `W` in `M` along the diffeomorphism
 `TopologicalSpace.Opens.diffeomorphImageVal`; Tau Ceti's
 `TauCeti.hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero` shows that this pullback keeps
 the zero first jet at the points `f q`.
+
+**Vanishing near a set where the forms agree.** Let `f`, `η₀` and `η₁` be as in the first
+theorem, of degree `k + 2`, let `O₁` be an open set on which `η₁ = η₀`, and `L ⊆ O₁` closed.
+Then the primitive `β` of `η₁ - η₀` can be chosen to vanish along `f(Q)` and on an open set
+`O' ⊇ L`, on an open set `W` that contains `f(Q)` and `O'` and lies in `O ∪ O'` for any given
+open `O ⊇ f(Q)`. The proof corrects the primitive `β₀` of the first theorem: on `O₁` it is
+closed, so the second theorem, applied on the tube of `β₀`, gives a primitive `φ` of `β₀` near
+`f(Q) ∩ O₁` with a zero first jet along `f(Q)`. For a cut-off `χ` equal to `1` near `L` and
+supported in `O₁`, the form `β₀ - d(χ φ)` vanishes where `χ = 1`, and still at the points
+`f q` (`TauCeti.mextDeriv_fun_smul_apply_eq_zero`); it is glued with `0` near `L`
+(`TauCeti.RoughForm.exists_eq_sub_mextDeriv_and_eq_zero`). The cut-off step follows that of
+Tau Ceti's `TauCeti.exists_eventuallyEq_mextDerivₗ`, for forms with values in `F` and with
+control at the points `f q`.
 
 **Prescribed pullback.** Let `f : Q → M` be a smooth embedding of boundaryless
 finite-dimensional manifolds, with `M` Hausdorff and second countable, let `θ` be a closed smooth
@@ -74,6 +88,10 @@ primitive to `M` with the restriction lemmas `TauCeti.mpullback_subtypeVal_surje
   on a tube around `f(Q)`.
 * `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_of_isOpen`: a primitive, near
   `f(Q) ∩ U`, of a form closed on an open set `U` and vanishing at the points `f q` of `U`.
+* `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn`: the
+  primitive of `η₁ - η₀`, vanishing along `f(Q)` and near a closed set where `η₁ = η₀`.
+* `TauCeti.RoughForm.exists_eq_sub_mextDeriv_and_eq_zero`: correcting a form by an exact form on
+  an open set and gluing it with zero on another.
 * `TauCeti.SmoothEmbedding.exists_mextDeriv_eq_and_mpullback_eq`: a primitive of `θ` near
   `f(Q)` whose pullback along `f` is `β`.
 
@@ -89,6 +107,69 @@ open Bundle Manifold Set
 open scoped ContDiff Manifold
 
 namespace TauCeti
+
+section Glue
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+open Filter Topology in
+/-- **Correcting a form by an exact form and gluing it with zero.** Let `W₂` and `O'` be open
+sets of `M`, `b` a `(k + 1)`-form smooth at the points of `W₂` with `db = θ` there, and `c` a
+`k`-form smooth on `W₂` with `dc = b` at the points of `W₂ ∩ O'`, where `θ` vanishes on `O'`.
+Then there is a form `B` that is `b - dc` at the points of `W₂` and zero at those of `O'`; it is
+smooth at the points of `W₂ ∪ O'`, with `dB = θ` there. -/
+theorem RoughForm.exists_eq_sub_mextDeriv_and_eq_zero {k : ℕ} {b : RoughForm I M F (k + 1)}
+    {c : RoughForm I M F k} {θ : RoughForm I M F (k + 2)} {W₂ O' : Set M} (hW₂ : IsOpen W₂)
+    (hO' : IsOpen O')
+    (hb : ∀ x ∈ W₂, ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin (k + 1)]→L[ℝ] F)) ∞
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin (k + 1)]→L[ℝ] F) y (b y)) x)
+    (hc : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) ∞
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) y (c y)) W₂)
+    (hcb : ∀ x ∈ W₂ ∩ O', mextDeriv c x = b x) (hdb : ∀ x ∈ W₂, mextDeriv b x = θ x)
+    (hθ : ∀ x ∈ O', θ x = 0) :
+    ∃ B : RoughForm I M F (k + 1), (∀ x ∈ W₂, B x = b x - mextDeriv c x) ∧ (∀ x ∈ O', B x = 0) ∧
+      ∀ x ∈ W₂ ∪ O', ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin (k + 1)]→L[ℝ] F)) ∞
+        (fun y ↦ TotalSpace.mk' (E [⋀^Fin (k + 1)]→L[ℝ] F) y (B y)) x ∧ mextDeriv B x = θ x := by
+  obtain ⟨B, hBdef⟩ : ∃ B : RoughForm I M F (k + 1), B = (b - mextDeriv c).indicator O'ᶜ :=
+    ⟨_, rfl⟩
+  have hB (z : M) (hz : z ∈ W₂) : B z = b z - mextDeriv c z := by
+    by_cases hzO : z ∈ O'
+    · rw [hBdef, RoughForm.indicator_apply_of_notMem _ (show z ∉ O'ᶜ from not_not.2 hzO),
+        hcb z ⟨hz, hzO⟩, sub_self]
+    · rw [hBdef, RoughForm.indicator_apply_of_mem _ (show z ∈ O'ᶜ from hzO), Pi.sub_apply]
+  have hBO' (z : M) (hz : z ∈ O') : B z = 0 := by
+    rw [hBdef, RoughForm.indicator_apply_of_notMem _ (show z ∉ O'ᶜ from not_not.2 hz)]
+  have hBW₂ (x : M) (hx : x ∈ W₂) : ∀ᶠ z in 𝓝 x, B z = (b - mextDeriv c) z := by
+    filter_upwards [hW₂.mem_nhds hx] with z hz
+    exact (hB z hz).trans (Pi.sub_apply _ _ _).symm
+  have hBO'ev (x : M) (hx : x ∈ O') : ∀ᶠ z in 𝓝 x, B z = 0 := by
+    filter_upwards [hO'.mem_nhds hx] with z hz
+    exact hBO' z hz
+  have hdc : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin (k + 1)]→L[ℝ] F)) ∞
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin (k + 1)]→L[ℝ] F) y (mextDeriv c y)) W₂ :=
+    contMDiffOn_mextDeriv_of_isOpen hW₂ (n := ∞) (hc.of_le (by simp))
+  refine ⟨B, hB, hBO', fun x hx ↦ ?_⟩
+  rcases hx with hx | hx
+  · have hs := (hb x hx).sub_section (hdc.contMDiffAt (hW₂.mem_nhds hx))
+    have hd₁ := b.differentiableWithinAt_inChartAt (s := univ)
+      ((hb x hx).mdifferentiableAt (by simp)).mdifferentiableWithinAt
+    have hd₂ := (mextDeriv c).differentiableWithinAt_inChartAt (s := univ)
+      ((hdc.contMDiffAt (hW₂.mem_nhds hx)).mdifferentiableAt (by simp)).mdifferentiableWithinAt
+    rw [preimage_univ, univ_inter] at hd₁ hd₂
+    refine ⟨hs.congr_of_eventuallyEq ?_, ?_⟩
+    · filter_upwards [hBW₂ x hx] with z hz
+      rw [hz]
+    · rw [mextDeriv_congr_of_eventuallyEq (hBW₂ x hx), mextDeriv_sub hd₁ hd₂,
+        mextDeriv_mextDeriv_of_isOpen hW₂ (hc.of_le (by simp)) hx, sub_zero, hdb x hx]
+  · refine ⟨((IsSmoothForm.zero (I := I) (M := M) (F := F) (k := k + 1) ∞).contMDiff x)
+        |>.congr_of_eventuallyEq ?_, ?_⟩
+    · filter_upwards [hBO'ev x hx] with z hz
+      rw [hz, Pi.zero_apply]
+    · rw [mextDeriv_apply_eq_zero_of_eventuallyEq_zero (hBO'ev x hx), hθ x hx]
+
+end Glue
 
 namespace SmoothEmbedding
 
@@ -282,13 +363,11 @@ theorem exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn
     · exact Or.inr (hfW₁ q (hχO₁ hq))
     · exact Or.inl ⟨hfW₀ (mem_range_self q), hq⟩
   let W : Opens M := ⟨W₂ ∪ O', hW₂.union isOpen_interior⟩
-  -- The forms `b₀ = β₀` and `c = χ φ` on `M`, extended by zero, and `B = b₀ - dc` off `O'`.
+  -- The forms `b₀ = β₀` and `c = χ φ` on `M`, extended by zero.
   let b₀ : RoughForm I M F (k + 1) := RoughForm.extendByZeroOfOpens β₀.val
   let φ' : RoughForm I M F k :=
     RoughForm.extendByZeroOfOpens (RoughForm.extendByZeroOfOpens φ.val)
   let c : RoughForm I M F k := fun x ↦ χ x • φ' x
-  obtain ⟨B, hBdef⟩ : ∃ B : RoughForm I M F (k + 1), B = (b₀ - mextDeriv c).indicator O'ᶜ :=
-    ⟨_, rfl⟩
   have hb₀ (x : M) (hx : x ∈ W₀) : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin (k + 1)]→L[ℝ] F)) ∞
       (fun y ↦ TotalSpace.mk' (E [⋀^Fin (k + 1)]→L[ℝ] F) y (b₀ y)) x :=
     (contMDiffAt_mpullback_subtypeVal_iff (U := W₀) b₀ ⟨x, hx⟩).1 (by
@@ -311,9 +390,6 @@ theorem exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn
       filter_upwards [notMem_tsupport_iff_eventuallyEq.1 hx] with y hy
       simp only [c, hy, Pi.zero_apply, zero_smul]
     · exact (χ.contMDiff.of_le (mod_cast le_top) x).smul_section (hφ' x hx)
-  have hdc : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin (k + 1)]→L[ℝ] F)) ∞
-      (fun y ↦ TotalSpace.mk' (E [⋀^Fin (k + 1)]→L[ℝ] F) y (mextDeriv c y)) W₂ :=
-    contMDiffOn_mextDeriv_of_isOpen hW₂ (n := ∞) (hc.of_le (by simp))
   -- On `W₁` the form `φ'` is a primitive of `b₀`.
   have hdφ' (z : M) (hz : z ∈ W₁) : mextDeriv φ' z = b₀ z := by
     obtain ⟨hz₀, hz₁⟩ := Opens.mem_imageVal.1 hz
@@ -322,49 +398,17 @@ theorem exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn
     exact ((RoughForm.mextDeriv_extendByZeroOfOpens_coe (U := W₀) _ ⟨z, hz₀⟩).trans
       (RoughForm.mextDeriv_extendByZeroOfOpens_coe (U := W₁') _ ⟨⟨z, hz₀⟩, hz₁⟩)).trans
       (h.trans (RoughForm.extendByZeroOfOpens_apply_of_mem _ hz₀).symm)
-  -- On `W₂` the form `B` is `b₀ - dc`: on `O' ∩ W₂ ⊆ W₁`, `χ = 1`, so `dc = dφ' = b₀`.
-  have hB (z : M) (hz : z ∈ W₂) : B z = b₀ z - mextDeriv c z := by
-    by_cases hzO : z ∈ O'
-    · rw [hBdef, RoughForm.indicator_apply_of_notMem _ (not_not.2 hzO)]
-      have hz₁ : z ∈ W₁ := hz.resolve_left fun h ↦ h.2 (hO'χ hzO)
-      have hcz : mextDeriv c z = mextDeriv φ' z := mextDeriv_congr_of_eventuallyEq (by
-        filter_upwards [isOpen_interior.mem_nhds hzO] with y hy
-        simp only [c, hχO' y hy, one_smul])
-      rw [hcz, hdφ' z hz₁, sub_self]
-    · rw [hBdef, RoughForm.indicator_apply_of_mem _ (show z ∈ O'ᶜ from hzO), Pi.sub_apply]
-  have hBO' (z : M) (hz : z ∈ O') : B z = 0 := by
-    rw [hBdef, RoughForm.indicator_apply_of_notMem _ (not_not.2 hz)]
-  have hBW₂ (x : M) (hx : x ∈ W₂) : ∀ᶠ z in 𝓝 x, B z = (b₀ - mextDeriv c) z := by
-    filter_upwards [hW₂.mem_nhds hx] with z hz
-    exact (hB z hz).trans (Pi.sub_apply _ _ _).symm
-  have hBO'ev (x : M) (hx : x ∈ O') : ∀ᶠ z in 𝓝 x, B z = 0 := by
-    filter_upwards [isOpen_interior.mem_nhds hx] with z hz
-    exact hBO' z hz
-  -- `B` is smooth on `W`, with `dB = η₁ - η₀` there.
-  have hBs (x : M) (hx : x ∈ W) : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin (k + 1)]→L[ℝ] F)) ∞
-      (fun y ↦ TotalSpace.mk' (E [⋀^Fin (k + 1)]→L[ℝ] F) y (B y)) x := by
-    rcases hx with hx | hx
-    · refine ((hb₀ x (hW₂W₀ hx)).sub_section
-        (hdc.contMDiffAt (hW₂.mem_nhds hx))).congr_of_eventuallyEq ?_
-      filter_upwards [hBW₂ x hx] with z hz
-      rw [hz]
-    · refine ((IsSmoothForm.zero (I := I) (M := M) (F := F) (k := k + 1) ∞).contMDiff x)
-        |>.congr_of_eventuallyEq ?_
-      filter_upwards [hBO'ev x hx] with z hz
-      rw [hz, Pi.zero_apply]
-  have hdB (x : M) (hx : x ∈ W) : mextDeriv B x = η₁.val x - η₀.val x := by
-    rcases hx with hx | hx
-    · have hd₁ := (hb₀ x (hW₂W₀ hx)).mdifferentiableAt (by simp)
-      have hd₂ := (hdc.contMDiffAt (hW₂.mem_nhds hx)).mdifferentiableAt (by simp)
-      have hd₁' := b₀.differentiableWithinAt_inChartAt (s := univ) hd₁.mdifferentiableWithinAt
-      have hd₂' := (mextDeriv c).differentiableWithinAt_inChartAt (s := univ)
-        hd₂.mdifferentiableWithinAt
-      rw [preimage_univ, univ_inter] at hd₁' hd₂'
-      rw [mextDeriv_congr_of_eventuallyEq (hBW₂ x hx), mextDeriv_sub hd₁' hd₂',
-        mextDeriv_mextDeriv_of_isOpen hW₂ (hc.of_le (by simp)) hx, sub_zero]
-      exact (RoughForm.mextDeriv_extendByZeroOfOpens_coe (U := W₀) _ ⟨x, hW₂W₀ hx⟩).trans (hdβ₀x _)
-    · rw [mextDeriv_apply_eq_zero_of_eventuallyEq_zero (hBO'ev x hx),
-        hη x (hχO₁ (hO'χ hx)), sub_self]
+  -- On `O' ∩ W₂ ⊆ W₁`, `χ = 1`, so `dc = dφ' = b₀`; `B = b₀ - dc` glued with `0` on `O'`.
+  have hcb (z : M) (hz : z ∈ W₂ ∩ O') : mextDeriv c z = b₀ z := by
+    have hz₁ : z ∈ W₁ := hz.1.resolve_left fun h ↦ h.2 (hO'χ hz.2)
+    refine (mextDeriv_congr_of_eventuallyEq ?_).trans (hdφ' z hz₁)
+    filter_upwards [isOpen_interior.mem_nhds hz.2] with y hy
+    simp only [c, hχO' y hy, one_smul]
+  obtain ⟨B, hB, hBO', hBW⟩ := RoughForm.exists_eq_sub_mextDeriv_and_eq_zero
+    (θ := η₁.val - η₀.val) hW₂ isOpen_interior (fun x hx ↦ hb₀ x (hW₂W₀ hx)) hc hcb
+    (fun x hx ↦ (RoughForm.mextDeriv_extendByZeroOfOpens_coe (U := W₀) _ ⟨x, hW₂W₀ hx⟩).trans
+      (hdβ₀x _))
+    (fun x hx ↦ by rw [Pi.sub_apply, hη x (hχO₁ (hO'χ hx)), sub_self])
   -- `dc` vanishes at the points `f q`.
   have hdcf (q : Q) : mextDeriv c (f q) = 0 := by
     by_cases hq : f q ∈ tsupport χ
@@ -387,25 +431,25 @@ theorem exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn
     · exact mextDeriv_apply_eq_zero_of_eventuallyEq_zero (by
         filter_upwards [notMem_tsupport_iff_eventuallyEq.1 hq] with y hy
         simp only [c, hy, Pi.zero_apply, zero_smul])
-  let β : SmoothForm I W F (k + 1) := ⟨mpullback I I (Subtype.val : W → M) B,
-    (isSmoothForm_mpullback_subtypeVal_of_contMDiffOn
-      fun x hx ↦ (hBs x hx).contMDiffWithinAt).mem_smoothBundleForms⟩
+  -- `β` is the restriction of `B` to `W`.
+  obtain ⟨β, hβ⟩ : ∃ β : SmoothForm I W F (k + 1),
+      β.val = mpullback I I (Subtype.val : W → M) B :=
+    ⟨⟨_, (isSmoothForm_mpullback_subtypeVal_of_contMDiffOn
+      fun x hx ↦ (hBW x hx).1.contMDiffWithinAt).mem_smoothBundleForms⟩, rfl⟩
   refine ⟨W, O', isOpen_interior, subset_interior_iff_mem_nhdsSet.2 hχ1,
     fun x hx ↦ ⟨hχO₁ (hO'χ hx), Or.inr hx⟩,
     fun x hx ↦ hx.elim (fun h ↦ Or.inl (hW₀O (hW₂W₀ h))) Or.inr,
     fun x hx ↦ Or.inl (hfW₂ hx), β, ?_, fun q ↦ ?_, fun x hx ↦ ?_⟩
-  · rw [← mpullback_subtypeVal_mextDeriv]
+  · rw [hβ, ← mpullback_subtypeVal_mextDeriv]
     funext x
-    rw [mpullback_subtype_val_apply, hdB x x.property, SmoothBundleForm.sub_apply,
+    rw [mpullback_subtype_val_apply, (hBW x x.property).2, Pi.sub_apply, SmoothBundleForm.sub_apply,
       SmoothForm.coe_mpullback, SmoothForm.coe_mpullback, mpullback_subtype_val_apply,
       mpullback_subtype_val_apply]
     -- The subtraction in the fibre of `W` at `x` and in that of `M` at `x` is the same.
     rfl
-  · change mpullback I I (Subtype.val : W → M) B _ = 0
-    rw [mpullback_subtype_val_apply, hB (f q) (hfW₂ (mem_range_self q)), hdcf q, sub_zero]
+  · rw [hβ, mpullback_subtype_val_apply, hB (f q) (hfW₂ (mem_range_self q)), hdcf q, sub_zero]
     exact (RoughForm.extendByZeroOfOpens_apply_of_mem _ _).trans (hβ₀f q)
-  · change mpullback I I (Subtype.val : W → M) B x = 0
-    rw [mpullback_subtype_val_apply]
+  · rw [hβ, mpullback_subtype_val_apply]
     exact hBO' x hx
 
 /-- **Primitives with prescribed pullback, given a smooth retraction.** Let `f : Q → M` be a
