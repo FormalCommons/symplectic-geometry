@@ -28,16 +28,26 @@ derivative along `Ŷ` is `1` where `s > -ε / 4`. So every `T ≥ 0` is a regula
 `df(Ŷ) = 1` on the level `f = T`, and `SymplecticGeometry.isStrongFilling_scalarRegularSublevel`
 applies to the sublevel with the symplectic form `ω̂` and the Liouville field `Ŷ`.
 
-Tau Ceti proves a similar statement for its completions:
-`TauCeti.IsLiouvilleCompletion.isLiouvilleDomain_setOf_liouvilleRadialCoordinate_le` shows that the
-sublevels `{r ≤ c}`, `c ≥ 1`, of the radial coordinate `r` of a completion are Liouville domains
-in the sense of `TauCeti.IsLiouvilleDomain`, as preimages of the domain under the Liouville flow.
-That result does not give this one: a Liouville domain in Tau Ceti's sense is a subset of a
-boundaryless manifold, not a manifold with boundary carrying a strong filling
-(`SymplecticGeometry.IsStrongFilling`), which is what the library works with, and Tau Ceti
-does not treat the smoothness of `r`. Here the end coordinate is smooth by construction, and the
-manifold structure of the sublevel comes from Tau Ceti's regular sublevel atlas
-`TauCeti.scalarRegularSublevelChartedSpace`.
+Tau Ceti treats the same questions for its completions `TauCeti.IsLiouvilleCompletion`, with
+Liouville field `Z` and radial coordinate `r`. Outside the domain `W`, `r` is smooth
+(`TauCeti.IsLiouvilleCompletion.contMDiffAt_log_liouvilleRadialCoordinate`,
+`TauCeti.IsLiouvilleCompletion.contMDiffAt_liouvilleRadialCoordinate`,
+`TauCeti.IsLiouvilleCompletion.contMDiffOn_liouvilleRadialCoordinate`) with `dr(Z) = r`
+(`TauCeti.IsLiouvilleCompletion.mvfderiv_liouvilleRadialCoordinate_apply`), and the sublevels
+`{r ≤ c}`, `c ≥ 1`, are Liouville domains
+(`TauCeti.IsLiouvilleCompletion.isLiouvilleDomain_setOf_liouvilleRadialCoordinate_le`).
+`TauCeti.smoothLogLiouvilleGraphFunction` is the same construction as `completionHeight` in Tau
+Ceti's setting: the smooth lower truncation `TauCeti.smoothLowerTruncation a b` of the logarithm
+of a radial function (there, `r / f` for a Liouville graph), smooth on the whole completion, with
+the values above `b` regular. These results are not used here, for three reasons. The radial
+coordinate is only continuous on the frontier of `W`, so it does not cover the level `T = 0`. The
+bridge `SymplecticGeometry.IsStrongFilling.isLiouvilleCompletion_completion` from the completion
+of a strong filling to Tau Ceti's completions needs `W` compact, which this file does not assume.
+And Tau Ceti's sublevels are subsets of a boundaryless manifold, not manifolds with boundary with
+a strong filling (`SymplecticGeometry.IsStrongFilling`), which is what the library works with.
+Here the proofs go through `SymplecticGeometry.IsStrongFilling.endCoordComp`, smooth on the whole
+completion by construction, and the manifold structure of the sublevel comes from Tau Ceti's
+regular sublevel atlas `TauCeti.scalarRegularSublevelChartedSpace`.
 
 ## Main definitions
 
