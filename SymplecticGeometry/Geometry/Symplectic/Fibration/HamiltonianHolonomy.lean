@@ -581,10 +581,7 @@ theorem exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDis
       (Metric.ball 0 ε ×ˢ univ) := by
   -- Smooth fields `V₁ V₂` on `B` whose values near `b` are the images of `w₁ w₂` under the
   -- derivative of the inverse chart at `b`.
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 (extChartAt_target_mem_nhds (I := IB) b)
-  let ρ : ContDiffBump (extChartAt IB b b) := ⟨δ / 4, δ / 2, by positivity, by linarith⟩
-  have hρ : Metric.closedBall (extChartAt IB b b) ρ.rOut ⊆ (extChartAt IB b).target :=
-    (Metric.closedBall_subset_ball (by simp [ρ]; linarith)).trans hball
+  obtain ⟨ρ, hρ, -⟩ := exists_contDiffBump_extChartAt_subset (I := IB) isOpen_univ (mem_univ b)
   set V₁ := bumpChartField b ρ w₁
   set V₂ := bumpChartField b ρ w₂
   have hV₁ : CMDiff ∞ (T% V₁) := contMDiff_bumpChartField (n := ∞) (m := ⊤) w₁ (by simp) hρ
@@ -602,15 +599,9 @@ theorem exists_pos_continuousOn_val_curvatureTensor_transportedCylinder_chartDis
     rw [chartDisc_zero_right]
     exact hb
   -- The family of discs is smooth for `|r| < ε`, and so is `(r, s, t, θ) ↦ C_r (s, t, θ)`.
-  have hcoord : ContDiff ℝ ∞ (fun p : ℝ × ℝ × ℝ ↦ chartDiscCoord IB b w₁ w₂ p.1 p.2) := by
-    simp only [chartDiscCoord_def]
-    fun_prop
   have hΔ : ContMDiffOn (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ × ℝ)) IB ∞
-      (fun p : ℝ × ℝ × ℝ ↦ chartDisc IB b w₁ w₂ p.1 p.2) (Metric.ball 0 ε ×ˢ univ) := by
-    refine contMDiffOn_prod_modelWithCornersSelf_iff.2 fun p hp ↦ ?_
-    simp only [chartDisc_def]
-    exact (((contMDiffOn_extChartAt_symm b).contMDiffAt ((isOpen_extChartAt_target b).mem_nhds
-      (hdisc _ (hr hp.1) _).1)).comp p (hcoord.contMDiff p)).contMDiffWithinAt
+      (fun p : ℝ × ℝ × ℝ ↦ chartDisc IB b w₁ w₂ p.1 p.2) (Metric.ball 0 ε ×ˢ univ) :=
+    contMDiffOn_chartDisc_uncurry fun r hr' z ↦ (hdisc r (hr hr') z).1
   set G : ℝ × ℝ × ℝ × ℝ → M := fun q ↦ hD.transportedCylinder e (chartDisc IB b w₁ w₂ q.1) c q.2
   have hS : IsOpen (Metric.ball (0 : ℝ) ε ×ˢ (univ : Set (ℝ × ℝ × ℝ))) :=
     Metric.isOpen_ball.prod isOpen_univ
