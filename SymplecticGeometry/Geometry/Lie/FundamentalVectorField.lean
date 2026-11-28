@@ -85,7 +85,9 @@ map of `v` is `rep g` applied to that at `ξ` of the orbit map of `rep g⁻¹ v`
 bundle of `M`. Here `ξ` ranges over the model space `E` of `G`, which is what
 `GroupLieAlgebra I G` unfolds to, since the tangent space carries no norm of its own; Tau Ceti's
 `TauCeti.contMDiff_mulInvariantVectorField_modelSpace` is stated in the same way. Its proof
-pushes the field `(ξ, x) ↦ ((1, x), (ξ, 0))` forward along the action with
+adapts that of Tau Ceti's `TauCeti.contMDiff_fundamentalVectorField`, the case of a fixed `ξ`,
+with the varying `ξ` in place of the constant one. It pushes the field
+`(ξ, x) ↦ ((1, x), (ξ, 0))` forward along the action with
 `ContMDiffAt.contMDiffAt_mk_mfderiv`, and reads the derivative of the action at `(1, x)` on
 `(ξ, 0)` as `ξ_M(x)` with `MDifferentiableAt.mfderiv_uncurry_apply_mk_zero`. Composing with a
 `C^m` map `ζ : N → E` gives `ContMDiff.contMDiff_prod_fundamentalVectorField`, the regularity of
