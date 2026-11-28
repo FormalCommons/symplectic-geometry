@@ -7,8 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape
 
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import SymplecticGeometry.Analysis.Calculus.Deriv.CompMul
+import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Comp
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -105,6 +108,16 @@ Eliashberg describe the hypersurfaces of their model handle by curves `R = χ(r)
   (`SymplecticGeometry.fderiv_shapeGraphOverR_comp_shape_ne_zero`), even where `ρ' = 0`, and
   `SymplecticGeometry.eventually_eq_of_shapeGraphOverR_eq_zero` is the form over `R` of the
   statement on levels.
+* Two other ways to check the criterion over `R`. For a leaf written as `t = T s` in the shape
+  coordinates, so `ρ R = √(T (R²))`, `SymplecticGeometry.isConvexShapeOverRAt_sqrt_comp_sq_iff`
+  turns the three inequalities into inequalities on `T`, `T'` and `T''` at `s = R²`, and
+  `SymplecticGeometry.isConvexShapeOverRAt_sqrt_comp_sq` gives the sufficient condition
+  `T' + 2 s max T'' 0 < 1`, which lines `a + b s` with `0 ≤ b < 1` meet. For a local left inverse
+  `ρ` of a `C²` function `χ` with `χ' r > 0`,
+  `SymplecticGeometry.isConvexShapeAt_iff_isConvexShapeOverRAt` says that `χ` is an `i`-convex
+  shape at `r` exactly when `ρ` satisfies the criterion over `R` at `χ r`; the derivatives of `ρ`
+  come from `iteratedDeriv_two_of_local_left_inverse` and Mathlib's
+  `HasStrictDerivAt.to_local_left_inverse`.
 * The criterion over `R` has the same stability as `IsConvexShapeAt`, with the inequalities of
   `isConvexShapeOverRAt_iff`: it depends only on the germ
   (`SymplecticGeometry.IsConvexShapeOverRAt.congr_of_eventuallyEq`), survives `ρ - c` for
@@ -135,7 +148,8 @@ are in `SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShap
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   §4.2–4.3: (4.3) and (4.4), Proposition 4.8 (a), (b), Proposition 4.10, Corollary 4.11 (a),
   Lemma 4.13 (a), (b) and Lemma 4.14 (a); the stability lemmas over `R` serve the foliations of
-  Proposition 3.25 and Corollary 4.29.
+  Proposition 3.25 and Corollary 4.29; the criteria for leaves `t = T s` and for inverted shapes
+  serve the model handle of §4.5.
 -/
 
 public section
@@ -1032,6 +1046,121 @@ theorem isConvexShapeOverRAt_of_neg_div_le_deriv (hR : 0 < R) (hr : 0 < ρ R)
     field_simp
     ring
   nlinarith [mul_nonneg (sq_nonneg (deriv ρ R)) hd']
+
+/-- The criterion over `R` for a leaf `t = T s` in the shape coordinates, that is for
+`ρ R = √(T (R²))`, at `R > 0` with `T (R²) > 0` and `T` `C²` at `R²`: with `s = R²` it holds if
+and only if `T' s < 1`, `0 < T s (1 - T' s - 2 s T'' s) + s T' s ² (1 - T' s)` and
+`0 < T s (1 - T' s - 2 s T'' s) + 2 s T' s ²`, the three inequalities of
+`isConvexShapeOverRAt_iff` multiplied by positive factors. -/
+theorem isConvexShapeOverRAt_sqrt_comp_sq_iff {T : ℝ → ℝ} (hT : ContDiffAt ℝ 2 T (R ^ 2))
+    (hR : 0 < R) (hT₀ : 0 < T (R ^ 2)) :
+    IsConvexShapeOverRAt (fun R ↦ √(T (R ^ 2))) R ↔ deriv T (R ^ 2) < 1 ∧
+      0 < T (R ^ 2) * (1 - deriv T (R ^ 2) - 2 * R ^ 2 * iteratedDeriv 2 T (R ^ 2)) +
+        R ^ 2 * deriv T (R ^ 2) ^ 2 * (1 - deriv T (R ^ 2)) ∧
+      0 < T (R ^ 2) * (1 - deriv T (R ^ 2) - 2 * R ^ 2 * iteratedDeriv 2 T (R ^ 2)) +
+        2 * R ^ 2 * deriv T (R ^ 2) ^ 2 := by
+  have hT₀' : T (R ^ 2) ≠ 0 := hT₀.ne'
+  have hsq : ContDiffAt ℝ 2 (fun x : ℝ ↦ x ^ 2) R := (contDiff_id.pow 2).contDiffAt
+  have hg : ContDiffAt ℝ 2 (T ∘ fun x : ℝ ↦ x ^ 2) R := hT.comp (f := fun x : ℝ ↦ x ^ 2) R hsq
+  have hs : ContDiffAt ℝ 2 (√·) ((T ∘ fun x : ℝ ↦ x ^ 2) R) := Real.contDiffAt_sqrt hT₀'
+  have hdsq : deriv (fun x : ℝ ↦ x ^ 2) R = 2 * R := by simp
+  have hd2sq : iteratedDeriv 2 (fun x : ℝ ↦ x ^ 2) R = 2 := by simp
+  have hdg : deriv (T ∘ fun x : ℝ ↦ x ^ 2) R = deriv T (R ^ 2) * (2 * R) := by
+    rw [deriv_comp (h := fun x : ℝ ↦ x ^ 2) R (hT.differentiableAt two_ne_zero)
+      (by fun_prop), hdsq]
+  have hd2g : iteratedDeriv 2 (T ∘ fun x : ℝ ↦ x ^ 2) R =
+      iteratedDeriv 2 T (R ^ 2) * (2 * R) ^ 2 + deriv T (R ^ 2) * 2 := by
+    rw [iteratedDeriv_comp_two (f := fun x : ℝ ↦ x ^ 2) hT hsq, hdsq, hd2sq]
+  have hρ : (fun R ↦ √(T (R ^ 2))) = (√·) ∘ (T ∘ fun x : ℝ ↦ x ^ 2) := by
+    ext
+    simp
+  have hq₀ : 0 < √(T (R ^ 2)) := Real.sqrt_pos.2 hT₀
+  -- `ρ' = R T' / ρ` and `ρ'' = (T' + 2 s T'' - s T' ² / T) / ρ`.
+  have hd' : deriv (fun R ↦ √(T (R ^ 2))) R = R * deriv T (R ^ 2) / √(T (R ^ 2)) := by
+    rw [hρ, deriv_comp R (hs.differentiableAt two_ne_zero) (hg.differentiableAt two_ne_zero),
+      hdg, Function.comp_apply, (Real.hasDerivAt_sqrt hT₀').deriv]
+    field_simp
+  have he' : iteratedDeriv 2 (fun R ↦ √(T (R ^ 2))) R =
+      (deriv T (R ^ 2) + 2 * R ^ 2 * iteratedDeriv 2 T (R ^ 2) -
+        R ^ 2 * deriv T (R ^ 2) ^ 2 / T (R ^ 2)) / √(T (R ^ 2)) := by
+    rw [hρ, iteratedDeriv_comp_two hs hg, hdg, hd2g, Function.comp_apply,
+      Real.iteratedDeriv_two_sqrt hT₀, (Real.hasDerivAt_sqrt hT₀').deriv]
+    field_simp
+    ring
+  have hqt : √(T (R ^ 2)) ^ 2 = T (R ^ 2) := Real.sq_sqrt hT₀.le
+  rw [isConvexShapeOverRAt_iff, hd', he']
+  generalize √(T (R ^ 2)) = q at hq₀ hqt ⊢
+  generalize T (R ^ 2) = t at hT₀ hqt ⊢
+  generalize deriv T (R ^ 2) = d
+  generalize iteratedDeriv 2 T (R ^ 2) = e
+  subst hqt
+  have k₁ : R * d / q / R < 1 / q ↔ d < 1 := by
+    rw [← sub_pos, show 1 / q - R * d / q / R = (1 - d) / q by field_simp,
+      div_pos_iff_of_pos_right hq₀, sub_pos]
+  have k₂ : (d + 2 * R ^ 2 * e - R ^ 2 * d ^ 2 / q ^ 2) / q < 1 / q - (R * d / q) ^ 3 / R ↔
+      0 < q ^ 2 * (1 - d - 2 * R ^ 2 * e) + R ^ 2 * d ^ 2 * (1 - d) := by
+    rw [← sub_pos, show 1 / q - (R * d / q) ^ 3 / R -
+        (d + 2 * R ^ 2 * e - R ^ 2 * d ^ 2 / q ^ 2) / q =
+        (q ^ 2 * (1 - d - 2 * R ^ 2 * e) + R ^ 2 * d ^ 2 * (1 - d)) / (q ^ 2 * q) by
+      field_simp; ring, div_pos_iff_of_pos_right (by positivity)]
+  have k₃ : (d + 2 * R ^ 2 * e - R ^ 2 * d ^ 2 / q ^ 2) / q < (1 + (R * d / q) ^ 2) / q ↔
+      0 < q ^ 2 * (1 - d - 2 * R ^ 2 * e) + 2 * R ^ 2 * d ^ 2 := by
+    rw [← sub_pos, show (1 + (R * d / q) ^ 2) / q -
+        (d + 2 * R ^ 2 * e - R ^ 2 * d ^ 2 / q ^ 2) / q =
+        (q ^ 2 * (1 - d - 2 * R ^ 2 * e) + 2 * R ^ 2 * d ^ 2) / (q ^ 2 * q) by
+      field_simp; ring, div_pos_iff_of_pos_right (by positivity)]
+  simp only [k₁, k₂, k₃, hR, hq₀, true_and]
+
+/-- **A sufficient condition for the criterion over `R` of a leaf `t = T s`.** If `T` is `C²` at
+`s = R²`, `0 < R`, `0 < T s` and `T' s + 2 s max (T'' s) 0 < 1`, then `ρ R = √(T (R²))` satisfies
+the criterion over `R` at `R`. Lines `T s = a + b s` with `a > 0` and `0 ≤ b < 1` are cases. -/
+theorem isConvexShapeOverRAt_sqrt_comp_sq {T : ℝ → ℝ} (hT : ContDiffAt ℝ 2 T (R ^ 2))
+    (hR : 0 < R) (hT₀ : 0 < T (R ^ 2))
+    (h : deriv T (R ^ 2) + 2 * R ^ 2 * max (iteratedDeriv 2 T (R ^ 2)) 0 < 1) :
+    IsConvexShapeOverRAt (fun R ↦ √(T (R ^ 2))) R := by
+  have hm := le_max_left (iteratedDeriv 2 T (R ^ 2)) 0
+  have hm₀ := le_max_right (iteratedDeriv 2 T (R ^ 2)) 0
+  have hR₂ : 0 ≤ 2 * R ^ 2 := by positivity
+  have hd : deriv T (R ^ 2) < 1 := by nlinarith [mul_nonneg hR₂ hm₀]
+  have h₁ : 0 < 1 - deriv T (R ^ 2) - 2 * R ^ 2 * iteratedDeriv 2 T (R ^ 2) := by
+    nlinarith [mul_le_mul_of_nonneg_left hm hR₂]
+  have h₂ := mul_pos hT₀ h₁
+  have h₃ : 0 ≤ R ^ 2 * deriv T (R ^ 2) ^ 2 := by positivity
+  refine (isConvexShapeOverRAt_sqrt_comp_sq_iff hT hR hT₀).2 ⟨hd, ?_, ?_⟩
+  · nlinarith [mul_nonneg h₃ (sub_pos.2 hd).le]
+  · nlinarith
+
+/-- **A shape and its inverse.** If `χ` is `C²` at `r` with `χ' r > 0`, and `ρ` is a local left
+inverse of `χ` at `r`, then `χ` is an `i`-convex shape at `r` if and only if `ρ` satisfies the
+criterion over `R` at `χ r`. With `ρ' = 1 / χ'` and `ρ'' = -χ'' / χ' ³` at `χ r`, the first two
+inequalities of `isConvexShapeOverRAt_iff` are those of `isConvexShapeAt_iff` divided by powers
+of `χ' r`, and they imply the third since `ρ' > 0`. -/
+theorem isConvexShapeAt_iff_isConvexShapeOverRAt (hχ : ContDiffAt ℝ 2 χ r)
+    (hd : 0 < deriv χ r) (hρ : ∀ᶠ x in 𝓝 r, ρ (χ x) = x) :
+    IsConvexShapeAt χ r ↔ IsConvexShapeOverRAt ρ (χ r) := by
+  have hρ' : deriv ρ (χ r) = 1 / deriv χ r := by
+    rw [one_div, (HasStrictDerivAt.to_local_left_inverse (hχ.hasStrictDerivAt
+      (hχ.differentiableAt two_ne_zero).hasDerivAt two_ne_zero) hd.ne' hρ).hasDerivAt.deriv]
+  rw [isConvexShapeAt_iff, isConvexShapeOverRAt_iff, hρ.self_of_nhds, hρ',
+    iteratedDeriv_two_of_local_left_inverse hχ hd.ne' hρ]
+  generalize χ r = R
+  generalize iteratedDeriv 2 χ r = e
+  generalize deriv χ r = d at hd ⊢
+  have k₁ (hr : 0 < r) (hR : 0 < R) : 1 / d / R < 1 / r ↔ 1 / R < d / r := by
+    rw [← sub_pos, ← sub_pos (b := 1 / R), show d / r - 1 / R = d * (1 / r - 1 / d / R) by
+      field_simp, mul_pos_iff_of_pos_left hd]
+  have k₂ (hr : 0 < r) (hR : 0 < R) :
+      -e / d ^ 3 < 1 / r - (1 / d) ^ 3 / R ↔ 1 / R < e + d ^ 3 / r := by
+    rw [← sub_pos, ← sub_pos (b := 1 / R), show 1 / r - (1 / d) ^ 3 / R - -e / d ^ 3 =
+      (e + d ^ 3 / r - 1 / R) / d ^ 3 by field_simp; ring, div_pos_iff_of_pos_right (by positivity)]
+  constructor
+  · rintro ⟨hr, hR, h₃, h₄⟩
+    refine ⟨hR, hr, (k₁ hr hR).2 h₃, (k₂ hr hR).2 h₄, ((k₂ hr hR).2 h₄).trans ?_⟩
+    rw [← sub_pos, show (1 + (1 / d) ^ 2) / r - (1 / r - (1 / d) ^ 3 / R) =
+      1 / (d ^ 2 * r) + 1 / (d ^ 3 * R) by field_simp; ring]
+    positivity
+  · rintro ⟨hR, hr, h₃, h₄, -⟩
+    exact ⟨hr, hR, (k₁ hr hR).1 h₃, (k₂ hr hR).1 h₄⟩
 
 namespace IsConvexShapeOverRAt
 
