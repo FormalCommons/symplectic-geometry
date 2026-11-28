@@ -154,13 +154,13 @@ decrease the function, while a Weinstein field increases it; the bound on the st
 therefore `TauCeti.Flow.le_of_mem_stableSet_of_antitone` applied to `-f`. A critical point is a
 rest point, so by `Flow.eq_of_mem_stableSet` it lies on no stable set but its own; the orbit of
 a point `x ≠ p` of the stable set of `p` thus meets no critical point, and
-`TauCeti.IsGradientLike.strictMono_comp` makes the bound strict. The confinement near a
-critical point is `TauCeti.IsGradientLike.exists_forall_mem_source_and_norm_centeredExtChartAt_le`
+`IsGradientLike.strictMono_comp` makes the bound strict. The confinement near a
+critical point is `IsGradientLike.exists_forall_mem_source_and_norm_centeredExtChartAt_le`
 (`SymplecticGeometry.Geometry.Manifold.Morse.EnergyBarrier`), applied to the orbits of the flow;
 a nondegenerate critical point is isolated by Tau Ceti's
 `TauCeti.IsManifoldNondegenerateCriticalPoint.eventually_notMem_criticalPoints`.
 The disc is built in the extended chart `e` at `p`. The dichotomy for the linearization `A`
-(`TauCeti.IsGradientLike.exists_projection_exponential_bounds`, in
+(`IsGradientLike.exists_projection_exponential_bounds`, in
 `SymplecticGeometry.Geometry.Manifold.Morse.Linearization`) gives a projection `P`
 onto the stable subspace, and `ContinuousLinearMap.exists_localStableGraph_of_contDiffAt_infty`,
 applied to the smooth field read in `e` with a confinement radius within the chart target, gives
@@ -188,7 +188,7 @@ at `p` (`ContinuousLinearMap.hasDerivAt_neg_apply_self_comp`). The linear bound 
 `w t` in a cone `‖w‖ ≤ C * ‖P w‖`, on which
 `ContinuousLinearMap.exists_forall_half_mul_norm_sq_le_apply`, applied with the bound
 `c * ‖v‖ ^ 2 ≤ H v (A v)` of
-`TauCeti.IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv`, makes the derivative at most
+`IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv`, makes the derivative at most
 `-c * ‖ζ t‖ ^ 2`; the forward invariance of small discs keeps the orbit in that region.
 
 For the tangency of the field, let `γ` be an immersion at `y` into the stable set of `p` whose
