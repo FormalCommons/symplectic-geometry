@@ -483,6 +483,7 @@ open scoped VectorBundle.ComplexToReal Module.ComplexToReal
 variable [ContMDiffVectorBundle n F V I] (g : ContMDiffRiemannianMetric I n F V)
   (hI : ∀ x (v w : V x), g.inner x (Complex.I • v) (Complex.I • w) = g.inner x v w)
 
+open scoped SymplecticGeometry.Bundle.ContMDiffHermitianMetric in
 /-- For a smooth Hermitian metric on a complex line bundle, the unit vector `σ 1` of the local
 unitary frame `σ = e.orthonormalFrameAt c b` of a trivialization `e` of the atlas is a smooth
 section over the base set of `e`: the case `w = 1` of
@@ -494,8 +495,9 @@ theorem Bundle.Trivialization.contMDiffOn_orthonormalFrameAt_one
     letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
     letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
     ContMDiffOn I (I.prod 𝓘(ℝ, F)) n
-      (fun y ↦ (⟨y, e.orthonormalFrameAt c b y 1⟩ : TotalSpace F V)) e.baseSet :=
-  e.contMDiffOn_totalSpaceMk_orthonormalFrameAt_complex g hI
+      (fun y ↦ (⟨y, e.orthonormalFrameAt c b y 1⟩ : TotalSpace F V)) e.baseSet := by
+  let : SymplecticGeometry.Bundle.ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
+  exact e.contMDiffOn_totalSpaceMk_orthonormalFrameAt_complex
     (e.mem_maximalAtlas_of_memTrivializationAtlas I n) c b 1
 
 namespace SymplecticGeometry.Bundle
