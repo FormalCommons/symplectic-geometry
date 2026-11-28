@@ -541,7 +541,7 @@ theorem flowLiftDiffeomorph_symm_apply (φ : Flow ℝ B) (T : ℝ) (hn : 1 ≤ n
       hD.parallelTransport (fun u ↦ φ (u - T) (f y)) T 0 y :=
   (rfl)
 
-/-- The lift of `φ` at time `T` covers `φ T`: it maps the fibre over `b` to the fibre over
+/-- The lift of `φ` at time `T` covers `φ T`: it maps the fibre over `b` into the fibre over
 `φ T b`. -/
 theorem apply_flowLiftDiffeomorph (φ : Flow ℝ B) (T : ℝ) (hn : 1 ≤ n)
     (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
@@ -551,7 +551,7 @@ theorem apply_flowLiftDiffeomorph (φ : Flow ℝ B) (T : ℝ) (hn : 1 ≤ n)
   exact hD.apply_parallelTransport hn hf hfp (hφ.comp (contMDiff_id.prodMk contMDiff_const))
     (φ.map_zero_apply _).symm T
 
-/-- The lift of `φ` at time `T` covers `φ T`: `f ∘ Φ = φ T ∘ f`. -/
+/-- The lift `Φ` of `φ` at time `T` covers `φ T`: `f ∘ Φ = φ T ∘ f`. -/
 theorem comp_flowLiftDiffeomorph (φ : Flow ℝ B) (T : ℝ) (hn : 1 ≤ n)
     (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
     (hφ : ContMDiff (𝓘(ℝ, ℝ).prod J) J (n + 1) (fun p : ℝ × B ↦ φ p.1 p.2)) :
