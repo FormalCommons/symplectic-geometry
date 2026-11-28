@@ -131,10 +131,8 @@ theorem repr_apply_eq_matrixOrthonormal_mulVec
   let := J.complexInnerProductSpace hJ
   have : FiniteDimensional ℂ V := Module.Finite.of_basis b.toBasis
   let f := complexLinearMap hJ (isComplexLinearMap_apply hρ g)
-  have hM : LinearMap.toMatrix b.toBasis b.toBasis f = LinearMap.toMatrixOrthonormal b f := by
-    ext i j
-    rw [LinearMap.toMatrix_apply, LinearMap.toMatrixOrthonormal_apply_apply,
-      b.coe_toBasis_repr_apply, b.coe_toBasis, b.repr_apply_apply]
+  have hM : LinearMap.toMatrix b.toBasis b.toBasis f = LinearMap.toMatrixOrthonormal b f :=
+    (LinearMap.toMatrixOrthonormal_apply b f).symm
   have h := LinearMap.toMatrix_mulVec_repr b.toBasis b.toBasis f v
   have hv : ⇑(b.toBasis.repr v) = (b.repr v).ofLp := funext (b.coe_toBasis_repr_apply v)
   rw [hM, hv, complexLinearMap_apply] at h

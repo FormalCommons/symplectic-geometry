@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Kempf
 public import SymplecticGeometry.Geometry.Symplectic.Complex.Matrix
 public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 public import SymplecticGeometry.Geometry.Lie.Subgroup.Unitary.LieAlgebra
+import TauCeti.RepresentationTheory.Continuous.Basic
 
 /-!
 # The representation on the complex orbit normal space in a unitary basis
@@ -212,8 +213,7 @@ theorem IsComplexifiedAction.sliceMatrix_toHom_mem_unitarySubgroup
   intro dH dK _ _ _ _
   refine Representation.matrixOrthonormal_mem_unitarySubgroup
     (ρ := (h.sliceRepresentation hμ hg hJi hJG hx hK hσG).toRepresentation) _ b fun v ↦ ?_
-  -- `ContRepresentation.toRepresentation` is an `abbrev`, with the operators of the original.
-  change ‖h.sliceRepresentation hμ hg hJi hJG hx hK hσG _ v‖ = ‖v‖
+  rw [ContRepresentation.toRepresentation_apply]
   have hu : (u : G) ∈ stabilizer G x :=
     (stabilizer G x).ambientConnectedComponentOfOne_le u.property
   have hd : ∀ g ∈ stabilizer G x, MDifferentiableAt I' I' (fun y : M ↦ g • y) x :=
