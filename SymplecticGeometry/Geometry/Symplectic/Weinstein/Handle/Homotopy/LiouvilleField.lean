@@ -56,6 +56,9 @@ smallness of `X' - X`, so one step suffices, where the book takes several.
 
 All in the namespace `SymplecticGeometry`.
 
+* `IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField`: adding `t X_G`, for
+  a smooth `G` vanishing off a compact set, gives a Weinstein homotopy as soon as every field is
+  gradient-like for `f`.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas`:
   the step in a chart in which `f` has a model whose derivative is radially controlled.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds_of_morseBottChart`
@@ -82,6 +85,39 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
 
 namespace IsWeinsteinStructure
+
+/-- **Adding a cut-off Hamiltonian field to a Weinstein structure.** Let `(ω, X, f)` be a
+Weinstein structure on `M` and `G : M → ℝ` a smooth function that vanishes off a compact set `C`,
+with Hamiltonian field `X_G`. If every field `X + t X_G`, `t ∈ [0, 1]`, is gradient-like for `f`,
+then `t ↦ (ω, X + t X_G, f)` is a Weinstein homotopy. Each `X + t X_G` equals `X` off `C`. -/
+theorem isWeinsteinHomotopy_add_smul_hamiltonianVectorField (hW : IsWeinsteinStructure ω X f)
+    {G : M → ℝ} (hG : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) G) {C : Set M} (hC : IsCompact C)
+    (hGC : ∀ x ∉ C, G x = 0)
+    (hf : ∀ t : unitInterval, IsGradientLike f (X + (t : ℝ) • ω.hamiltonianVectorField G)) :
+    IsWeinsteinHomotopy (fun _ ↦ ω) (fun t ↦ X + (t : ℝ) • ω.hamiltonianVectorField G)
+      (fun _ ↦ f) := by
+  have hωn := hW.isSymplectic.isNondegenerate
+  have hXs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X) := hW.contMDiff_field
+  have hZs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% (ω.hamiltonianVectorField G)) :=
+    hωn.contMDiff_hamiltonianVectorField le_rfl (hG.of_le (by simp))
+  have hYs (t : ℝ) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞)
+      (T% (X + t • ω.hamiltonianVectorField G)) :=
+    hXs.add_section hZs.const_smul_section
+  refine ⟨isSmoothFamily_const ω, ?_, hW.isGeneralizedMorse.contMDiff.comp contMDiff_snd,
+    fun t ↦ ⟨hW.isSymplectic, hYs t, ?_, ?_, hW.isProperMap, hW.bddBelow, hW.isGeneralizedMorse,
+      hf t⟩, (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier⟩
+  · exact (hXs.comp contMDiff_snd).add_sectionAlong
+      ((contMDiff_subtypeVal_Icc.comp contMDiff_fst).smul_totalSpace (hZs.comp contMDiff_snd))
+  · exact hW.isLiouvilleVectorField.add_smul_of_isHamiltonianVectorField
+      hW.isSymplectic.isClosed (hXs.mdifferentiable (by simp)) (hG.of_le (by simp))
+      (hωn.isHamiltonianVectorField_hamiltonianVectorField G) (hZs.mdifferentiable (by simp)) t
+  · refine hW.isCompleteVectorField.of_eqOn_compl (hXs.of_le (by simp)) ((hYs t).of_le (by simp))
+      hC fun x hx ↦ ?_
+    have hZ : ω.hamiltonianVectorField G x = 0 :=
+      SmoothTwoForm.hamiltonianVectorField_eq_zero_of_eventuallyEq (c := 0)
+        (eventually_of_mem (hC.isClosed.isOpen_compl.mem_nhds hx) hGC)
+    have hYx : (X + (t : ℝ) • ω.hamiltonianVectorField G) x = X x := by simp [hZ]
+    exact hYx
 
 /-- **One cut-off step of interpolating Liouville fields, in a chart.** Let `(ω, X, f)` be a
 Weinstein structure on `M`, `X'` a smooth Liouville field, on an open `U ∋ p`, of the restriction
@@ -164,16 +200,10 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
       exact hx (hψC x hxC)
   -- The Hamiltonian field `Z` of `G`, and the family `Y t = X + t Z`.
   set Z := ω.hamiltonianVectorField G
-  have hZs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% Z) :=
-    hωn.contMDiff_hamiltonianVectorField le_rfl (hGs.of_le (by simp))
-  have hZC : ∀ x ∉ C, Z x = 0 := fun x hx ↦
-    SmoothTwoForm.hamiltonianVectorField_eq_zero_of_eventuallyEq (c := 0)
-      (eventually_of_mem (hCo.mem_nhds hx) fun y hy ↦ hGC y hy)
   set Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x := fun t ↦ X + (t : ℝ) • Z with hY
   have hYC (t : unitInterval) (x : M) (hx : x ∉ C) : Y t x = X x := by
-    simp [hY, hZC x hx]
-  have hYs (t : unitInterval) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% (Y t)) :=
-    hXs.add_section hZs.const_smul_section
+    simp [hY, Z, SmoothTwoForm.hamiltonianVectorField_eq_zero_of_eventuallyEq (c := 0)
+      (eventually_of_mem (hCo.mem_nhds hx) hGC)]
   -- The family read in the chart, on the ball.
   have hYe (t : ℝ) (z : E) (hz : z ∈ ball (0 : E) r₀) :
       mvfderiv 𝓘(ℝ, E) e (e.symm z) ((X + t • Z) (e.symm z)) =
@@ -199,17 +229,8 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
         exact hx ⟨e.map_target (hst (hCb hz)), by rw [e.right_inv (hst (hCb hz))]; exact hCb hz⟩
       exact (hW.isGradientLike.isGradientLikeAt x).congr_field
         (eventually_of_mem (hCo.mem_nhds hxC) (hYC t))
-  refine ⟨Y, ⟨isSmoothFamily_const ω, ?_, hW.isGeneralizedMorse.contMDiff.comp contMDiff_snd,
-    fun t ↦ ⟨hW.isSymplectic, hYs t, ?_, ?_, hW.isProperMap, hW.bddBelow, hW.isGeneralizedMorse,
-      hgl t⟩, (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier⟩, ?_,
+  refine ⟨Y, hW.isWeinsteinHomotopy_add_smul_hamiltonianVectorField hGs hCc hGC hgl, ?_,
     ⟨C, hCc, hCU, fun t x hx ↦ hYC t x hx⟩, ?_⟩
-  · exact (hXs.comp contMDiff_snd).add_sectionAlong
-      ((contMDiff_subtypeVal_Icc.comp contMDiff_fst).smul_totalSpace (hZs.comp contMDiff_snd))
-  · exact hW.isLiouvilleVectorField.add_smul_of_isHamiltonianVectorField hωc
-      (hXs.mdifferentiable (by simp)) (hGs.of_le (by simp))
-      (hωn.isHamiltonianVectorField_hamiltonianVectorField G) (hZs.mdifferentiable (by simp)) t
-  · exact hW.isCompleteVectorField.of_eqOn_compl (hXs.of_le (by simp)) ((hYs t).of_le (by simp))
-      hCc fun x hx ↦ hYC t x hx
   · funext x
     simp [hY]
   -- Near `p`, the cut-off is `1`, so `Y 1 = X + X_H = Y'`.
