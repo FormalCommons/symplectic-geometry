@@ -10,6 +10,7 @@ public import Mathlib.Algebra.DirectSum.Ring
 public import TauCeti.Algebra.DirectSum.Ring
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 import all TauCeti.AlgebraicTopology.Cohomology.IntegralCup
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 
 /-!
 # The ring of even-degree integral cohomology classes
@@ -309,7 +310,7 @@ theorem evenIntegralCohomologyMap_comp (f : X ⟶ Y) (g : Y ⟶ Z) :
     evenIntegralCohomologyMap (f ≫ g) =
       (evenIntegralCohomologyMap f).comp (evenIntegralCohomologyMap g) :=
   DirectSum.ringHom_ext fun k a ↦ by
-    simp [TopCat.singularCohomologyMap_comp]
+    simp [TopCat.singularCohomologyMap_comp_apply]
 
 end TopCat
 
