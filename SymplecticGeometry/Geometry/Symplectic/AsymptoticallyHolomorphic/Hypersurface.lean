@@ -211,8 +211,7 @@ theorem IsUniformlyTransverse.eventually_zeroSet
           (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
             PowerModel.finrank_eq_one, hn, hE']; ring)
         haveI : CompactSpace ↥{x : M | s k x = 0} :=
-          (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
-            hsm.continuous).isClosedEmbedding_subtypeVal.compactSpace
+          VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hsm.continuous
         ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * j + 1 + 1) (2 * j + 3 + 1)
             (by omega) (complexEulerClass (PowerModel k) (PowerBundle P k) (r := 0)
               (PowerModel.finrank_eq_one k))).hom
@@ -317,8 +316,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
   let := transverseZeroSetChartedSpace (E := E') (by simp) hsm hT hE
   have := isManifold_transverseZeroSet (E := E') (by simp) hsm hT hE
   have : CompactSpace {x : M | s k x = 0} :=
-    (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
-      hsm.continuous).isClosedEmbedding_subtypeVal.compactSpace
+    VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hsm.continuous
   have hi : hσ.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') (Subtype.val : {x | s k x = 0} → M) := by
     simpa using hsymp
   -- The orientation of the zero set in `hclass` is that of the pull-back of `σ` along the

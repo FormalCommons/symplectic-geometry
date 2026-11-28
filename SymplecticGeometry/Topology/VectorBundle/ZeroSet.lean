@@ -26,7 +26,8 @@ The argument adapts the closedness step in the proof of Tau Ceti's
 * `VectorBundle.eventually_ne_zero`: a section along a map that is continuous and nonzero at a
   point is nonzero near it;
 * `VectorBundle.isClosed_setOfPred_eq_zero`: the zero set of a continuous section along a map is
-  closed.
+  closed;
+* `VectorBundle.compactSpace_setOfPred_eq_zero`: so it is compact when the source of the map is.
 -/
 
 public section
@@ -67,6 +68,14 @@ theorem isClosed_setOfPred_eq_zero {b : M → B} {s : ∀ y, E (b y)}
     (hs : Continuous fun y ↦ (⟨b y, s y⟩ : TotalSpace F E)) : IsClosed {x | s x = 0} := by
   rw [← isOpen_compl_iff, isOpen_iff_eventually]
   exact fun x hx ↦ eventually_ne_zero 𝕜 hs.continuousAt hx
+
+variable (𝕜) in
+include 𝕜 in
+/-- The zero set of a continuous section of a topological vector bundle along a map
+`b : M → B`, with `M` compact, is a compact space. -/
+theorem compactSpace_setOfPred_eq_zero [CompactSpace M] {b : M → B} {s : ∀ y, E (b y)}
+    (hs : Continuous fun y ↦ (⟨b y, s y⟩ : TotalSpace F E)) : CompactSpace {x | s x = 0} :=
+  (isClosed_setOfPred_eq_zero 𝕜 hs).isClosedEmbedding_subtypeVal.compactSpace
 
 end VectorBundle
 
