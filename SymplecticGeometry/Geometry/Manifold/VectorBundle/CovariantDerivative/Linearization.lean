@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.VectorBundle.FirstJet.Connection
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FirstJet.Linearization
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 
 /-!
 # Covariant derivatives at a zero of a section
@@ -29,6 +30,9 @@ linearization under the inclusion `Hom(TₓM, Vₓ) → J¹Vₓ`
   containing a zero `x` of a section differentiable at `x` sends it to its linearization at `x`;
   `CovariantDerivative.apply_eq_sectionLinearization` is the case of a global covariant
   derivative.
+* `CovariantDerivative.sectionLinearization_prod_eq`: at a zero of a section of a direct sum
+  `V₁ ×ᵇ V₂`, the linearization is the pair of the covariant derivatives of the two components,
+  for any covariant derivatives on `V₁` and `V₂`.
 
 ## References
 
@@ -75,5 +79,34 @@ theorem apply_eq_sectionLinearization (cov : CovariantDerivative I F V)
     (hσ : MDiffAt (T% σ) x) (hzero : σ x = 0) :
     cov σ x = TauCeti.sectionLinearization (F := F) I id σ x :=
   cov.isCovariantDerivativeOn.apply_eq_sectionLinearization (Set.mem_univ x) hσ hzero
+
+section Prod
+
+variable {F₁ F₂ : Type*} [NormedAddCommGroup F₁] [NormedSpace 𝕜 F₁] [FiniteDimensional 𝕜 F₁]
+  [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂] [FiniteDimensional 𝕜 F₂]
+  {V₁ : M → Type*} [TopologicalSpace (TotalSpace F₁ V₁)] [∀ x, AddCommGroup (V₁ x)]
+  [∀ x, Module 𝕜 (V₁ x)] [∀ x, TopologicalSpace (V₁ x)] [∀ x, IsTopologicalAddGroup (V₁ x)]
+  [∀ x, ContinuousSMul 𝕜 (V₁ x)] [FiberBundle F₁ V₁] [VectorBundle 𝕜 F₁ V₁]
+  [ContMDiffVectorBundle 1 F₁ V₁ I]
+  {V₂ : M → Type*} [TopologicalSpace (TotalSpace F₂ V₂)] [∀ x, AddCommGroup (V₂ x)]
+  [∀ x, Module 𝕜 (V₂ x)] [∀ x, TopologicalSpace (V₂ x)] [∀ x, IsTopologicalAddGroup (V₂ x)]
+  [∀ x, ContinuousSMul 𝕜 (V₂ x)] [FiberBundle F₂ V₂] [VectorBundle 𝕜 F₂ V₂]
+  [ContMDiffVectorBundle 1 F₂ V₂ I] {s : Π x : M, V₁ x × V₂ x}
+
+/-- **Covariant derivatives at a zero of a section of a direct sum.** At a zero `x` of a section
+`s` of `V₁ ×ᵇ V₂` whose two components are differentiable at `x`, the intrinsic linearization of
+`s` at `x` is the pair of the covariant derivatives `cov₁` and `cov₂` of its components, for any
+covariant derivatives `cov₁` on `V₁` and `cov₂` on `V₂`. -/
+theorem sectionLinearization_prod_eq (cov₁ : CovariantDerivative I F₁ V₁)
+    (cov₂ : CovariantDerivative I F₂ V₂) (h₁ : MDiffAt (T% (fun y ↦ (s y).1)) x)
+    (h₂ : MDiffAt (T% (fun y ↦ (s y).2)) x) (hzero : s x = 0) :
+    TauCeti.sectionLinearization (F := F₁ × F₂) (E := V₁ ×ᵇ V₂) I id s x =
+      (cov₁ (fun y ↦ (s y).1) x).prod (cov₂ (fun y ↦ (s y).2) x) := by
+  rw [TauCeti.sectionLinearization_prod (b := id) ((mdifferentiableAt_section _ _).1 h₁)
+      ((mdifferentiableAt_section _ _).1 h₂),
+    cov₁.apply_eq_sectionLinearization h₁ (by rw [hzero, Prod.fst_zero]),
+    cov₂.apply_eq_sectionLinearization h₂ (by rw [hzero, Prod.snd_zero])]
+
+end Prod
 
 end CovariantDerivative
