@@ -1,0 +1,197 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
+public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
+
+/-!
+# Truncations of the completion of a strong filling
+
+Let `(W, σ, Y)` be a strong filling with compact boundary, and `Ŵ` its completion
+(`SymplecticGeometry.IsStrongFilling.Completion`), with the end `(-ε, ∞) × ∂W`,
+`ε = h.collarWidth`, on which the Liouville field `Ŷ` is `∂_s`. This file builds a smooth
+function `f : Ŵ → ℝ` that is the end coordinate `s` wherever `s ≥ -ε / 4`, and shows that for
+every `T ≥ 0` its sublevel `{f ≤ T}`, the part of the completion where the end coordinate is at
+most `T`, is a strong filling whose field is Liouville everywhere, when `(W, σ, Y)` is one.
+
+The function (`SymplecticGeometry.IsStrongFilling.completionHeight`) is the function of the end
+coordinate `SymplecticGeometry.IsStrongFilling.endCoordComp g`, for `g` Tau Ceti's smooth lower
+truncation `TauCeti.smoothLowerTruncation (-ε / 2) (-ε / 4)`: it is constant on
+`(-∞, -ε / 2]` and the identity on `[-ε / 4, ∞)`. Hence `f` is smooth, it equals `s` at the
+points `(s, x)` of the end with `s ≥ -ε / 4`, it is below `-ε / 4` everywhere else, and its
+derivative along `Ŷ` is `1` where `s > -ε / 4`. So every `T ≥ 0` is a regular value of `f`, with
+`df(Ŷ) = 1` on the level `f = T`, and `SymplecticGeometry.isStrongFilling_scalarRegularSublevel`
+applies to the sublevel with the symplectic form `ω̂` and the Liouville field `Ŷ`.
+
+Tau Ceti proves a similar statement for its completions:
+`TauCeti.IsLiouvilleCompletion.isLiouvilleDomain_setOf_liouvilleRadialCoordinate_le` shows that the
+sublevels `{r ≤ c}`, `c ≥ 1`, of the radial coordinate `r` of a completion are Liouville domains
+in the sense of `TauCeti.IsLiouvilleDomain`, as preimages of the domain under the Liouville flow.
+That result does not give this one: a Liouville domain in Tau Ceti's sense is a subset of a
+boundaryless manifold, not a manifold with boundary carrying a strong filling
+(`SymplecticGeometry.IsStrongFilling`), which is what the library works with, and Tau Ceti
+does not treat the smoothness of `r`. Here the end coordinate is smooth by construction, and the
+manifold structure of the sublevel comes from Tau Ceti's regular sublevel atlas
+`TauCeti.scalarRegularSublevelChartedSpace`.
+
+## Main definitions
+
+* `SymplecticGeometry.IsStrongFilling.completionHeight`: a smooth function on the completion,
+  equal to the end coordinate on `[-ε / 4, ∞) × ∂W`.
+
+## Main results
+
+* `SymplecticGeometry.IsStrongFilling.completionHeight_completionEnd`,
+  `SymplecticGeometry.IsStrongFilling.completionHeight_lt_of_notMem`: its values.
+* `SymplecticGeometry.IsStrongFilling.isRegularValue_completionHeight`: every `T ≥ 0` is a
+  regular value of it, and its derivative along `Ŷ` is `1` on the level `T`
+  (`SymplecticGeometry.IsStrongFilling.mvfderiv_completionHeight_of_eq`).
+* `SymplecticGeometry.IsStrongFilling.isStrongFilling_setOf_completionHeight_le`: for `T ≥ 0`,
+  the sublevel `{f ≤ T}` is a strong filling.
+
+## References
+
+* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
+  the completion on p. 148, and Definition 3.5.38 (strong fillings)
+* [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
+  §11.1, for the exhaustion of a Liouville manifold by compact Liouville domains
+-/
+
+public section
+
+open Set Function TauCeti
+open scoped Manifold ContDiff Topology
+
+namespace SymplecticGeometry
+
+variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
+
+variable {σ : SmoothTwoForm (𝓡∂ (n + 1)) W} {U : Set W}
+  {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
+
+namespace IsStrongFilling
+
+variable (h : IsStrongFilling σ U Y)
+
+/-- A smooth function on the completion that is the end coordinate `s` at the points `(s, x)` of
+the end with `s ≥ -ε / 4`, `ε = h.collarWidth`, and below `-ε / 4` elsewhere: the function of
+the end coordinate `endCoordComp g` for the smooth lower truncation
+`g = TauCeti.smoothLowerTruncation (-ε / 2) (-ε / 4)`. -/
+noncomputable def completionHeight : h.Completion → ℝ :=
+  h.endCoordComp (smoothLowerTruncation (-h.collarWidth / 2) (-h.collarWidth / 4))
+
+theorem completionHeight_def :
+    h.completionHeight =
+      h.endCoordComp (smoothLowerTruncation (-h.collarWidth / 2) (-h.collarWidth / 4)) :=
+  (rfl)
+
+/-- The function `completionHeight` is smooth. -/
+theorem contMDiff_completionHeight : ContMDiff (𝓡 (n + 1)) 𝓘(ℝ) ∞ h.completionHeight :=
+  h.contMDiff_endCoordComp (k := ⊤) (contDiff_smoothLowerTruncation _ _) fun _ hs ↦ by
+    rw [smoothLowerTruncation_of_le_left (by linarith [h.collarWidth_pos]) hs,
+      smoothLowerTruncation_of_le_left (by linarith [h.collarWidth_pos]) le_rfl]
+
+variable {h}
+
+/-- At the point `(s, x)` of the end with `s ≥ -ε / 4`, the function `completionHeight` is the
+end coordinate `s`. -/
+theorem completionHeight_completionEnd {q : ℝ × (𝓡∂ (n + 1)).boundary W}
+    (hq : -h.collarWidth / 4 ≤ q.1) : h.completionHeight (h.completionEnd q) = q.1 := by
+  rw [completionHeight_def, endCoordComp_completionEnd _ (by linarith [h.collarWidth_pos]),
+    smoothLowerTruncation_of_right_le (by linarith [h.collarWidth_pos]) hq]
+
+/-- Off the image of `[-ε / 4, ∞) × ∂W`, the function `completionHeight` is below `-ε / 4`. -/
+theorem completionHeight_lt_of_notMem {z : h.Completion}
+    (hz : z ∉ h.completionEnd '' (Ici (-h.collarWidth / 4) ×ˢ univ)) :
+    h.completionHeight z < -h.collarWidth / 4 := by
+  have hab : -h.collarWidth / 2 < -h.collarWidth / 4 := by linarith [h.collarWidth_pos]
+  by_cases hz' : z ∈ h.completionEnd '' (Ioi (-h.collarWidth) ×ˢ univ)
+  · obtain ⟨q, hq, rfl⟩ := hz'
+    rw [completionHeight_def, endCoordComp_completionEnd _ hq.1]
+    exact smoothLowerTruncation_lt_of_lt hab
+      (lt_of_not_ge fun hle ↦ hz ⟨q, ⟨hle, trivial⟩, rfl⟩)
+  · rw [completionHeight_def, endCoordComp_of_notMem_image_Ioi _ hz']
+    exact smoothLowerTruncation_lt_of_lt hab hab
+
+/-- Off the image of `[-ε / 4, ∞) × ∂W`, the function `completionHeight` is negative. -/
+theorem completionHeight_neg_of_notMem {z : h.Completion}
+    (hz : z ∉ h.completionEnd '' (Ici (-h.collarWidth / 4) ×ˢ univ)) :
+    h.completionHeight z < 0 :=
+  (completionHeight_lt_of_notMem hz).trans (by linarith [h.collarWidth_pos])
+
+/-- A point where `completionHeight` is at least `-ε / 4` is the point `(s, x)` of the end with
+`s` this value. -/
+theorem exists_completionEnd_eq_of_le_completionHeight {z : h.Completion}
+    (hz : -h.collarWidth / 4 ≤ h.completionHeight z) :
+    ∃ x : (𝓡∂ (n + 1)).boundary W, h.completionEnd (h.completionHeight z, x) = z := by
+  by_contra hne
+  refine (completionHeight_lt_of_notMem fun ⟨q, hq, hqz⟩ ↦ hne ⟨q.2, ?_⟩).not_ge hz
+  rw [← hqz, completionHeight_completionEnd hq.1]
+
+/-- At the point `(s, x)` of the end with `s > -ε / 4`, the derivative of `completionHeight`
+along the Liouville field of the completion is `1`. -/
+theorem mvfderiv_completionHeight_completionEnd {q : ℝ × (𝓡∂ (n + 1)).boundary W}
+    (hq : -h.collarWidth / 4 < q.1) :
+    mvfderiv (𝓡 (n + 1)) h.completionHeight (h.completionEnd q)
+      (h.completionField (h.completionEnd q)) = 1 := by
+  -- Near `q.1`, the truncation is the identity.
+  have hid : smoothLowerTruncation (-h.collarWidth / 2) (-h.collarWidth / 4) =ᶠ[𝓝 q.1] id :=
+    Filter.eventually_of_mem (Ioi_mem_nhds hq) fun _ ht ↦
+      smoothLowerTruncation_of_right_le (by linarith [h.collarWidth_pos]) (le_of_lt ht)
+  rw [completionHeight_def, mvfderiv_endCoordComp_completionEnd
+    (by linarith [h.collarWidth_pos])
+      ((contDiff_smoothLowerTruncation _ _ (n := 1)).differentiable one_ne_zero _),
+      hid.deriv_eq, deriv_id]
+
+/-- On a level `T ≥ 0` of `completionHeight`, its derivative along the Liouville field of the
+completion is `1`. -/
+theorem mvfderiv_completionHeight_of_eq {T : ℝ} (hT : 0 ≤ T) {z : h.Completion}
+    (hz : h.completionHeight z = T) :
+    mvfderiv (𝓡 (n + 1)) h.completionHeight z (h.completionField z) = 1 := by
+  have hε := h.collarWidth_pos
+  obtain ⟨x, hx⟩ := exists_completionEnd_eq_of_le_completionHeight (h := h) (z := z)
+    (by linarith)
+  rw [← hx]
+  exact mvfderiv_completionHeight_completionEnd (by simp only; linarith)
+
+/-- Every `T ≥ 0` is a regular value of `completionHeight`. -/
+theorem isRegularValue_completionHeight {T : ℝ} (hT : 0 ≤ T) :
+    IsRegularValue (𝓡 (n + 1)) 𝓘(ℝ) h.completionHeight T :=
+  isRegularValue_iff.2 fun z hz ↦
+    isRegularPoint_iff_mvfderiv_ne_zero.2 fun h0 ↦ by
+      simpa [h0] using mvfderiv_completionHeight_of_eq hT hz
+
+/-- **The truncations of the completion are strong fillings.** For a strong filling
+`(W, σ, Y)` with `U = univ` and compact boundary, and `T ≥ 0`, the sublevel `{f ≤ T}` of the
+function `f = completionHeight` on the completion, with Tau Ceti's atlas
+`TauCeti.scalarRegularSublevelChartedSpace`, the pull-back of the symplectic form of the
+completion and the pull-back of its Liouville field along the inclusion, is a strong filling whose
+field is Liouville everywhere. -/
+theorem isStrongFilling_setOf_completionHeight_le (h : IsStrongFilling σ univ Y) {T : ℝ}
+    (hT : 0 ≤ T) :
+    letI := scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
+      (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+    haveI := isManifold_scalarRegularSublevel (isRegularValue_completionHeight hT)
+      finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight
+    IsStrongFilling
+      (SmoothForm.mpullback Subtype.val
+        (contMDiff_subtypeVal_scalarRegularSublevel (isRegularValue_completionHeight hT)
+          finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight) h.completionForm)
+      univ (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡 (n + 1)) Subtype.val h.completionField) :=
+  isStrongFilling_scalarRegularSublevel finrank_euclideanSpace_fin h.isSymplectic_completionForm
+    h.contMDiff_completionField h.isLiouvilleVectorField_completionField
+    h.contMDiff_completionHeight (isRegularValue_completionHeight hT) fun _ hz ↦ by
+      rw [mvfderiv_completionHeight_of_eq hT hz]
+      exact one_pos
+
+end IsStrongFilling
+
+end SymplecticGeometry
+
+end
