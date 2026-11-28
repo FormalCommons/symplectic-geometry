@@ -770,7 +770,7 @@ theorem exists_shapeFoliation {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r�
   have hεq : ε < q b := (min_le_left _ _).trans_lt (by linarith)
   have hεg : ε ≤ g / 4 := min_le_right _ _
   have hab' : ∀ x ∈ Icc a b ×ˢ Icc r₁ r₂, x ∈ Q := fun x hx ↦ ⟨hMQ hx.1, hx.2⟩
-  obtain ⟨C, hCs, hCc, hCℓ, ⟨hCa, hCaχ⟩, hCb, hCbup, hCblow, hCclose⟩ :=
+  obtain ⟨C, hCs, hCc, hCℓ, ⟨hCa, hCaχ⟩, hCb, hCbup, hCblow, hCclose, -, -⟩ :=
     exists_monotone_shapeChain (τ := τ / 4) hr₁ hab hr₁₃ (fun x hx ↦ hC2 x (hab' x hx))
       (fun x hx ↦ hc x (hab' x hx))
       (fun k hk ↦ (hcont k hk).mono fun x hx ↦ hab' x hx) hU'o
