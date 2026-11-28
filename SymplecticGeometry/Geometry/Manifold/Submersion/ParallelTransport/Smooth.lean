@@ -488,6 +488,16 @@ theorem parallelTransportIn_congr {e e' : Trivialization Z f} {γ₁ γ₂ : ℝ
   rw [parallelTransportIn_def, parallelTransportIn_def, hD.parallelTransport_congr h,
     h left_mem_uIcc]
 
+/-- Transport from `s` to `t` along a reparametrization `γ ∘ φ`, read in two trivializations, is
+transport from `φ s` to `φ t` along `γ`, read in the same trivializations. -/
+theorem parallelTransportIn_comp (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) {φ : ℝ → ℝ}
+    (hφ : ContDiff ℝ 2 φ) (e e' : Trivialization Z f) (s t : ℝ) :
+    hD.parallelTransportIn e e' (γ ∘ φ) s t = hD.parallelTransportIn e e' γ (φ s) (φ t) := by
+  funext v
+  rw [parallelTransportIn_def, parallelTransportIn_def, hD.parallelTransport_comp hn hf hfp hγ hφ,
+    comp_apply]
+
 omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space P] [FiniteDimensional ℝ F]
   [IsManifold J ∞ B] [J.Boundaryless] [T2Space B] in
 /-- Transport from a time to itself, read twice in the same trivialization, is the identity. -/

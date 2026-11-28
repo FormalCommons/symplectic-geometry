@@ -11,13 +11,13 @@ public import TauCeti.Geometry.Diffeomorphism.Topology
 import SymplecticGeometry.Topology.Connected.Clopen
 
 /-!
-# Parallel transport and clopen structure groups
+# Parallel transport and open structure groups
 
 Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of
 finite-dimensional boundaryless Hausdorff manifolds, with compact fibre `Z`, and `γ` a `C^(n+1)`
 curve in `B`. This file shows that parallel transport along `γ`, read in two charts of a `C^n`
 atlas `A` of `f` (`TauCeti.IsEhresmannConnection.parallelTransportInDiffeomorph`), lies in every
-structure group `H` of `A` that is open and closed for Tau Ceti's weak Whitney topology on the
+structure group `H` of `A` that is open for Tau Ceti's weak Whitney topology on the
 diffeomorphisms of `Z`. For instance, `H` may be the orientation-preserving diffeomorphisms of `Z`
 (`Diffeomorph.isClopen_orientationPreservingSubgroup`), such as `SymplecticGeometry.diffPlus` for
 the Riemann sphere (`SymplecticGeometry.isClopen_diffPlus`).
@@ -31,11 +31,13 @@ it depends continuously on `u` for the weak Whitney topology, by Tau Ceti's
 `ContMDiff.continuous_diffeomorphWeakWhitney`, as long as `γ u` stays in the base set of the
 second trivialization (`TauCeti.IsEhresmannConnection.continuous_parallelTransportInDiffeomorph`).
 
-Over an interval that `γ` maps into the base set of one chart, transport from `s` to `u` read
-twice in that chart is the identity at `u = s` and moves continuously with `u`, so it stays in
-the clopen set `H`. A change of charts conjugates the reading by coordinate changes
-(`TauCeti.IsEhresmannConnection.parallelTransportIn_coordChange`), which lie in `H`, and transport
-composes (`TauCeti.IsEhresmannConnection.parallelTransportIn_parallelTransportIn`), so the
+Over an interval that `γ` maps into the base set of one chart, read transport twice in that
+chart. Near any time `u₀`, transport from `u₀` is continuous and equal to `1` at `u₀`, so it lies
+in the open set `H`; since transport composes
+(`TauCeti.IsEhresmannConnection.parallelTransportIn_parallelTransportIn`), whether transport from
+`s` to `u` lies in `H` is then locally constant in `u`, and it does at `u = s`. A change of
+charts conjugates the reading by coordinate changes
+(`TauCeti.IsEhresmannConnection.parallelTransportIn_coordChange`), which lie in `H`, so the
 relation between two times that every reading of transport between them lies in `H` is
 transitive and holds on such intervals. It then holds between any two times, by
 `Continuous.induction₂_of_mapsTo_nhds`, as in the proof of
@@ -43,12 +45,10 @@ transitive and holds on such intervals. It then holds between any two times, by
 
 ## Main results
 
-* `TauCeti.IsEhresmannConnection.parallelTransportIn_comp`: transport read in trivializations
-  along a reparametrized curve.
 * `TauCeti.IsEhresmannConnection.continuous_parallelTransportInDiffeomorph`: transport read in
   trivializations is continuous in its final time for the weak Whitney topology.
 * `TauCeti.IsEhresmannConnection.parallelTransportInDiffeomorph_mem`: transport read in two
-  charts of an atlas with a clopen structure group `H` lies in `H`.
+  charts of an atlas with an open structure group `H` lies in `H`.
 
 ## References
 
@@ -80,46 +80,40 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (hD : IsEhresmannConnection I J n f D)
   {EZ : Type*} [NormedAddCommGroup EZ] [NormedSpace ℝ EZ]
   {HZ : Type*} [TopologicalSpace HZ] {IZ : ModelWithCorners ℝ EZ HZ}
-  {Z : Type*} [TopologicalSpace Z] [ChartedSpace HZ Z]
-
-/-- Transport from `s` to `t` along a reparametrization `γ ∘ φ`, read in two trivializations, is
-transport from `φ s` to `φ t` along `γ`, read in the same trivializations. -/
-theorem parallelTransportIn_comp (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
-    (hfp : IsProperMap f) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) {φ : ℝ → ℝ}
-    (hφ : ContDiff ℝ 2 φ) (e e' : Trivialization Z f) (s t : ℝ) :
-    hD.parallelTransportIn e e' (γ ∘ φ) s t = hD.parallelTransportIn e e' γ (φ s) (φ t) := by
-  funext v
-  rw [parallelTransportIn_def, parallelTransportIn_def, hD.parallelTransport_comp hn hf hfp hγ hφ,
-    comp_apply]
-
-variable [CompactSpace Z] [IsManifold IZ n Z]
+  {Z : Type*} [TopologicalSpace Z] [ChartedSpace HZ Z] [CompactSpace Z] [IsManifold IZ n Z]
 
 /-- **Transport in trivializations is continuous in its final time.** Let `D` be a `C^n`
 Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional
 boundaryless Hausdorff manifolds, `γ` a `C^(n+1)` curve in `B`, and `e`, `e'` trivializations of
 `f` with compact fibre `Z`, each `C^n` on its source with a `C^n` inverse on its target. If
-`γ s ∈ e.baseSet`, then on an open set `W` of times `u` with `γ u ∈ e'.baseSet`, the
-diffeomorphism of `Z` given by transport from `s` to `u` read in `e` and `e'` depends continuously
-on `u` for the weak Whitney topology. -/
+`γ s ∈ e.baseSet`, then on the times `u` with `γ u ∈ e'.baseSet`, the diffeomorphism of `Z` given
+by transport from `s` to `u` read in `e` and `e'` depends continuously on `u` for the weak
+Whitney topology. -/
 theorem continuous_parallelTransportInDiffeomorph (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
     (hfp : IsProperMap f) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ)
     {e e' : Trivialization Z f} (he : ContMDiffOn I (J.prod IZ) n e e.source)
     (he_symm : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
     (he' : ContMDiffOn I (J.prod IZ) n e' e'.source)
     (he'_symm : ContMDiffOn (J.prod IZ) I n e'.toOpenPartialHomeomorph.symm e'.target)
-    {s : ℝ} (hs : γ s ∈ e.baseSet) (W : TopologicalSpace.Opens ℝ)
-    (hW : ∀ u ∈ W, γ u ∈ e'.baseSet) :
-    Continuous fun u : W ↦ hD.parallelTransportInDiffeomorph e e' γ s u hn hf hfp hγ he he_symm
-      he' he'_symm hs (hW u u.property) := by
+    {s : ℝ} (hs : γ s ∈ e.baseSet) :
+    Continuous fun u : {u // γ u ∈ e'.baseSet} ↦ hD.parallelTransportInDiffeomorph e e' γ s u
+      hn hf hfp hγ he he_symm he' he'_symm hs u.property := by
+  -- The times `u` with `γ u ∈ e'.baseSet`, as an open subset of `ℝ`.
+  let W : TopologicalSpace.Opens ℝ := ⟨γ ⁻¹' e'.baseSet, e'.open_baseSet.preimage hγ.continuous⟩
+  have hW (u : W) : γ u ∈ e'.baseSet := u.property
   -- Transport from `s` to `u` is transport from `0` to `1` along `r ↦ γ (s + (u - s) * r)`.
   let φ : ℝ × ℝ → ℝ := fun p ↦ s + (p.1 - s) * p.2
   have hφ : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, ℝ) (n + 1) φ :=
     contMDiff_const.add ((contMDiff_fst.sub contMDiff_const).smul contMDiff_snd)
   have hT := hD.contMDiffOn_parallelTransportIn_param hn hf hfp isOpen_univ
     (hγ.comp hφ).contMDiffOn he_symm he' 0 1
+  -- State the goal on `W`, which is the same type as the domain but carries the manifold
+  -- structure of an open subset of `ℝ` that `continuous_diffeomorphWeakWhitney` needs.
+  change Continuous fun u : W ↦ hD.parallelTransportInDiffeomorph e e' γ s u hn hf hfp hγ he he_symm
+    he' he'_symm hs u.property
   refine ContMDiff.continuous_diffeomorphWeakWhitney (I' := 𝓘(ℝ, ℝ)) ?_
   refine (hT.comp_contMDiff ((contMDiff_subtypeVal.comp contMDiff_fst).prodMk contMDiff_snd)
-    fun p ↦ ⟨mem_univ _, by simpa [φ] using hs, by simpa [φ] using hW _ p.1.property⟩).congr
+    fun p ↦ ⟨mem_univ _, by simpa [φ] using hs, by simpa [φ] using hW p.1⟩).congr
     fun p ↦ ?_
   have h := hD.parallelTransportIn_comp hn hf hfp hγ (φ := fun r ↦ s + ((p.1 : ℝ) - s) * r)
     (by fun_prop) e e' 0 1
@@ -131,48 +125,60 @@ theorem continuous_parallelTransportInDiffeomorph (hn : 1 ≤ n) (hf : ContMDiff
 variable {A : MapFiber.Atlas Z f} (hA : A.IsContMDiff n J IZ I)
   {K : Subgroup (Z ≃ₘ^n⟮IZ, IZ⟯ Z)}
 
-include hA in
 /-- The local step of `TauCeti.IsEhresmannConnection.parallelTransportInDiffeomorph_mem`: over an
 interval that `γ` maps into the base set of the chart `A.trivAt b`, transport read twice in that
-chart lies in every clopen subgroup `K`. -/
+chart lies in every open subgroup `K`. -/
 private theorem parallelTransportInDiffeomorph_mem_of_mapsTo_baseSet (hn : 1 ≤ n)
     (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f) {γ : ℝ → B}
-    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (hK : IsClopen (K : Set (Z ≃ₘ^n⟮IZ, IZ⟯ Z))) {b : B}
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (hK : IsOpen (K : Set (Z ≃ₘ^n⟮IZ, IZ⟯ Z))) {b : B}
     {a c : ℝ} (hmaps : MapsTo γ (Icc a c) (A.trivAt b).baseSet) {s t : ℝ} (hs : s ∈ Icc a c)
     (ht : t ∈ Icc a c) :
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ s t hn hf hfp hγ
       (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
       (hA.contMDiffOn_trivAt_symm b) (hmaps hs) (hmaps ht) ∈ K := by
-  let W : TopologicalSpace.Opens ℝ :=
-    ⟨γ ⁻¹' (A.trivAt b).baseSet, (A.trivAt b).open_baseSet.preimage hγ.continuous⟩
-  have hW : ∀ u ∈ W, γ u ∈ (A.trivAt b).baseSet := fun _ hu ↦ hu
-  have hcont := hD.continuous_parallelTransportInDiffeomorph hn hf hfp hγ
+  -- Transport read twice in `A.trivAt b`, from `r` to `u`.
+  let T (r u : {u // γ u ∈ (A.trivAt b).baseSet}) : Z ≃ₘ^n⟮IZ, IZ⟯ Z :=
+    hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ r u hn hf hfp hγ
+      (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
+      (hA.contMDiffOn_trivAt_symm b) r.property u.property
+  have hT (r : {u // γ u ∈ (A.trivAt b).baseSet}) :
+      Continuous (T r) := hD.continuous_parallelTransportInDiffeomorph hn hf hfp hγ
     (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
-    (hA.contMDiffOn_trivAt_symm b) (hmaps hs) W hW
-  -- The times of `[a, c]`, as a preconnected subset of `W`.
-  have hpre : IsPreconnected (((↑) : W → ℝ) ⁻¹' Icc a c) := by
-    refine Topology.IsInducing.subtypeVal.isPreconnected_image.1 ?_
+    (hA.contMDiffOn_trivAt_symm b) r.property
+  have hTr (r : {u // γ u ∈ (A.trivAt b).baseSet}) : T r r = 1 := by
+    ext v
+    simp [T, parallelTransportIn_self _ r.property]
+  have hTT (r u w : {u // γ u ∈ (A.trivAt b).baseSet}) : T u w * T r u = T r w := by
+    ext v
+    simp only [T, coe_parallelTransportInDiffeomorph, Diffeomorph.mul_apply,
+      hD.parallelTransportIn_parallelTransportIn hn hf hfp hγ _ r.property u.property]
+  -- Whether transport from `s` lies in `K` is locally constant: near `u₀`, transport from `u₀`
+  -- lies in the open `K`, since it is continuous and is `1` at `u₀`.
+  have hloc : IsLocallyConstant fun u ↦ T ⟨s, hmaps hs⟩ u ∈ K := by
+    refine (IsLocallyConstant.iff_eventually_eq _).2 fun u₀ ↦ ?_
+    filter_upwards [(hT u₀).continuousAt.preimage_mem_nhds
+      (hK.mem_nhds (by simp [hTr]))] with u hu
+    rw [← hTT _ u₀ u]
+    exact propext (K.mul_mem_cancel_left hu)
+  -- The times of `[a, c]`, as a preconnected set of such times.
+  have hpre : IsPreconnected (((↑) : {u // γ u ∈ (A.trivAt b).baseSet} → ℝ) ⁻¹' Icc a c) := by
+    refine (Topology.IsInducing.subtypeVal
+      (t := γ ⁻¹' (A.trivAt b).baseSet)).isPreconnected_image.1 ?_
     convert isPreconnected_Icc (a := a) (b := c)
     exact image_preimage_eq_of_subset fun u hu ↦ ⟨⟨u, hmaps hu⟩, rfl⟩
-  have hsub := hpre.subset_isClopen (hK.preimage hcont) ⟨⟨s, hmaps hs⟩, hs, ?_⟩
-  · exact hsub (a := ⟨t, hmaps ht⟩) ht
-  -- At `u = s`, transport is the identity.
-  rw [mem_preimage, SetLike.mem_coe]
-  convert K.one_mem
-  ext v
-  simp [parallelTransportIn_self _ (hmaps hs)]
+  have h := hloc.apply_eq_of_isPreconnected hpre (x := ⟨s, hmaps hs⟩) (y := ⟨t, hmaps ht⟩) hs ht
+  exact (eq_iff_iff.1 h).1 (by simp [hTr])
 
-include hA in
-/-- **Parallel transport stays in a clopen structure group.** Let `D` be a `C^n` Ehresmann
+/-- **Parallel transport stays in an open structure group.** Let `D` be a `C^n` Ehresmann
 connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional boundaryless
 Hausdorff manifolds, `γ` a `C^(n+1)` curve in `B`, and `A` a `C^n` atlas of `f` with compact
-fibre `Z` and structure group `K`, a subgroup of the `C^n` diffeomorphisms of `Z` that is open and
-closed for the weak Whitney topology. If `γ s` and `γ t` lie in the base sets of the charts
+fibre `Z` and structure group `K`, a subgroup of the `C^n` diffeomorphisms of `Z` that is open
+for the weak Whitney topology. If `γ s` and `γ t` lie in the base sets of the charts
 `A.trivAt b` and `A.trivAt b'`, transport along `γ` from `s` to `t`, read in these charts, is an
 element of `K`. -/
 theorem parallelTransportInDiffeomorph_mem (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
     (hfp : IsProperMap f) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ)
-    (hAK : A.HasStructureGroup K) (hK : IsClopen (K : Set (Z ≃ₘ^n⟮IZ, IZ⟯ Z))) {b b' : B}
+    (hAK : A.HasStructureGroup K) (hK : IsOpen (K : Set (Z ≃ₘ^n⟮IZ, IZ⟯ Z))) {b b' : B}
     {s t : ℝ} (hs : γ s ∈ (A.trivAt b).baseSet) (ht : γ t ∈ (A.trivAt b').baseSet) :
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b') γ s t hn hf hfp hγ
       (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b')
