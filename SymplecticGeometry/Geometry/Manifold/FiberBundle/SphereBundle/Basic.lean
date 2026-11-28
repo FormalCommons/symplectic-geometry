@@ -13,7 +13,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
 public import TauCeti.Topology.FiberBundle.Trivialization
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import TauCeti.Geometry.Diffeomorphism.LieGroup
+import SymplecticGeometry.Geometry.Diffeomorphism.LieGroup
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
@@ -267,10 +267,8 @@ noncomputable def circleMobiusHom : Circle →* mobiusSubgroup :=
   (Diffeomorph.smulContinuousMonoidHom (𝓡 1) 𝓘(ℝ, ℂ) ∞ Circle (OnePoint ℂ) :
     Circle →* TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞).codRestrict mobiusSubgroup
     fun u ↦ by
-      -- `smulContinuousMonoidHom` is not exposed, so its value at `u` is identified pointwise.
-      convert diffeomorphSmul_circle_mem_mobiusSubgroup u using 1
-      ext x
-      simp
+      rw [MonoidHom.coe_ofClass, Diffeomorph.smulContinuousMonoidHom_apply]
+      exact diffeomorphSmul_circle_mem_mobiusSubgroup u
 
 /-- The diffeomorphism `circleMobiusHom u` sends `x` to `u • x`. -/
 @[simp]
