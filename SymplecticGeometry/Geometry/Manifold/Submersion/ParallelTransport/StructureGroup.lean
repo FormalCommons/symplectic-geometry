@@ -98,7 +98,7 @@ variable [CompactSpace Z] [IsManifold IZ n Z]
 Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional
 boundaryless Hausdorff manifolds, `γ` a `C^(n+1)` curve in `B`, and `e`, `e'` trivializations of
 `f` with compact fibre `Z`, each `C^n` on its source with a `C^n` inverse on its target. If
-`γ s ∈ e.baseSet`, then on the open set `W` of times `u` with `γ u ∈ e'.baseSet`, the
+`γ s ∈ e.baseSet`, then on an open set `W` of times `u` with `γ u ∈ e'.baseSet`, the
 diffeomorphism of `Z` given by transport from `s` to `u` read in `e` and `e'` depends continuously
 on `u` for the weak Whitney topology. -/
 theorem continuous_parallelTransportInDiffeomorph (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
