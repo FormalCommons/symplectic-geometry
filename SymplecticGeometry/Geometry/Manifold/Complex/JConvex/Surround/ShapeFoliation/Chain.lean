@@ -111,24 +111,6 @@ Together they give the chain itself:
   are then `i`-convex shapes by `SymplecticGeometry.isConvexShapeAt_shapeChain`, and it is
   weakly increasing in `ℓ`.
 
-The same chain, with the signs reversed, serves graphs `r = ρ ℓ R` over `R`
-(`SymplecticGeometry.IsConvexShapeOverRAt`), whose insides are on the side of small `r`:
-
-* `SymplecticGeometry.isConvexShapeOverRAt_neg_smoothedMaxChain_neg` and
-  `SymplecticGeometry.isConvexShapeOverRAt_neg_shapeChain_neg`: the smoothed minima
-  `-smoothedMaxChain δ (-A)` of functions that satisfy the criterion over `R` at `R`, and the
-  members of `-shapeChain δ η a h (-A) N`, satisfy it there, for `δ` small against `R`, the
-  slopes and the values, by `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin`. The paths
-  now pass through smoothed minima of `-M j` and `A (j + 1) + c`, `c ∈ [0, η]`, so the shifts
-  `A (i + 1) + η` must satisfy the criterion, and the others follow by
-  `SymplecticGeometry.IsConvexShapeOverRAt.sub_const`.
-* `SymplecticGeometry.exists_antitone_shapeChain_overR`: the form over `R` of
-  `exists_monotone_shapeChain`, for a family `ρ` with `∂ρ/∂ℓ < 0` on the band, with the
-  inequalities reversed. The family is `-shapeChain δ η a h B N`, where `B` and the constants
-  come from `exists_shapeChain_of_deriv_pos` for `-ρ`, with `P g` the criterion over `R` for
-  `-g` and the stand-ins within half a positive lower bound of `ρ` of its members, which keeps
-  the smoothed minima at least `δ`.
-
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
@@ -499,98 +481,6 @@ theorem abs_iteratedDeriv_shapeChain_sub_le {C : ℝ} {j : ℕ} (hδ : 0 < δ) (
     simpa only [deriv_sub_const, iteratedDeriv_sub_const two_pos] using
       abs_iteratedDeriv_two_smoothedMax_sub_le hAj (hAj₁.sub contDiffAt_const) hδ.le (hC _) (φ 2)
 
-/-- **A chain of smoothed minima of shapes over `R`.** For `δ > 0`, let `A 0, …, A j` be `C²` at
-`r` and satisfy the criterion over `R` there, with `|deriv (A i) r| ≤ G`, `δ G ≤ r` and
-`j δ / 2 + δ ≤ A i r`. Then the `j`-th smoothed minimum `-smoothedMaxChain δ (-A) j` satisfies
-the criterion over `R` at `r`. -/
-theorem isConvexShapeOverRAt_neg_smoothedMaxChain_neg {A : ℕ → ℝ → ℝ} {G : ℝ} {j : ℕ}
-    (hδ : 0 < δ) (hA : ∀ i ≤ j, ContDiffAt ℝ 2 (A i) r)
-    (hc : ∀ i ≤ j, IsConvexShapeOverRAt (A i) r) (hG : ∀ i ≤ j, |deriv (A i) r| ≤ G)
-    (hδG : δ * G ≤ r) (hμ : ∀ i ≤ j, j * δ / 2 + δ ≤ A i r) :
-    IsConvexShapeOverRAt (fun r ↦ -smoothedMaxChain δ (fun i r ↦ -A i r) j r) r := by
-  induction j with
-  | zero => simpa only [smoothedMaxChain_zero, neg_neg] using hc 0 le_rfl
-  | succ j ih =>
-    have hle {i : ℕ} (hi : i ≤ j) : i ≤ j + 1 := Nat.le_succ_of_le hi
-    have hj : (j : ℝ) * δ / 2 ≤ (j + 1 : ℕ) * δ / 2 := by push_cast; nlinarith
-    have hM := ih (fun i hi ↦ hA i (hle hi)) (fun i hi ↦ hc i (hle hi)) (fun i hi ↦ hG i (hle hi))
-      fun i hi ↦ by linarith [hμ i (hle hi)]
-    -- The previous member is at least `δ`, with slope at most `G` in absolute value.
-    have hv : δ ≤ -smoothedMaxChain δ (fun i r ↦ -A i r) j r :=
-      le_neg_smoothedMaxChain_neg hδ fun i hi ↦ by linarith [hμ i (hle hi)]
-    have hMd := abs_deriv_neg_smoothedMaxChain_neg_le δ
-      (fun i hi ↦ (hA i (hle hi)).differentiableAt two_ne_zero) fun i hi ↦ hG i (hle hi)
-    have hj₀ : (0 : ℝ) ≤ (j + 1 : ℕ) * δ / 2 := by positivity
-    have h := isConvexShapeOverRAt_smoothedMin
-      (contDiffAt_smoothedMaxChain δ fun i hi ↦ (hA i (hle hi)).neg).neg (hA (j + 1) le_rfl) hδ
-      hM (hc (j + 1) le_rfl) hv (by linarith [hμ (j + 1) le_rfl])
-      (by nlinarith [hG (j + 1) le_rfl])
-    convert h using 2 with r'
-    rw [smoothedMaxChain_succ_apply, neg_neg]
-
-/-- **The negated chain of paths consists of shapes over `R`.** For `δ, h > 0` and `η ≥ 0`, let
-the `A i`, `i ≤ N`, be `C²` at `r` and satisfy the criterion over `R` there, with
-`|deriv (A i) r| ≤ G`, `δ G ≤ r` and `N δ / 2 + δ ≤ A i r`, let the `A (i + 1) + η`, `i < N`,
-satisfy it at `r`, and let the joints of the chain built from `-A` match near `r`:
-`-A (i + 1) - η + δ ≤ smoothedMaxChain δ (-A) i` for `i < N`. Then every member of
-`-shapeChain δ η a h (-A) N` satisfies the criterion over `R` at `r`. -/
-theorem isConvexShapeOverRAt_neg_shapeChain_neg {G : ℝ} (hδ : 0 < δ) (hh : 0 < h) (hη : 0 ≤ η)
-    (hA : ∀ i ≤ N, ContDiffAt ℝ 2 (A i) r)
-    (hJ : ∀ᶠ r' in 𝓝 r, ∀ i < N,
-      -A (i + 1) r' - η + δ ≤ smoothedMaxChain δ (fun i r ↦ -A i r) i r')
-    (hc : ∀ i ≤ N, IsConvexShapeOverRAt (A i) r)
-    (hcη : ∀ i < N, IsConvexShapeOverRAt (fun r ↦ A (i + 1) r + η) r)
-    (hG : ∀ i ≤ N, |deriv (A i) r| ≤ G) (hδG : δ * G ≤ r)
-    (hμ : ∀ i ≤ N, N * δ / 2 + δ ≤ A i r) (ℓ : ℝ) :
-    IsConvexShapeOverRAt (fun r ↦ -shapeChain δ η a h (fun i r ↦ -A i r) N ℓ r) r := by
-  have hM {j : ℕ} (hj : j ≤ N) :
-      IsConvexShapeOverRAt (fun r ↦ -smoothedMaxChain δ (fun i r ↦ -A i r) j r) r := by
-    have hjN : (j : ℝ) * δ / 2 ≤ N * δ / 2 := by
-      have : (j : ℝ) ≤ N := by exact_mod_cast hj
-      nlinarith
-    exact isConvexShapeOverRAt_neg_smoothedMaxChain_neg hδ (fun i hi ↦ hA i (hi.trans hj))
-      (fun i hi ↦ hc i (hi.trans hj)) (fun i hi ↦ hG i (hi.trans hj)) hδG
-      fun i hi ↦ by linarith [hμ i (hi.trans hj)]
-  rcases le_or_gt ℓ a with hℓa | hℓa
-  · rw [shapeChain_of_le hh (by linarith)]
-    simpa only [neg_neg] using hc 0 (Nat.zero_le N)
-  rcases le_or_gt (a + N * h) ℓ with hℓN | hℓN
-  · exact (hM le_rfl).congr_of_eventuallyEq
-      ((shapeChain_eventuallyEq_smoothedMaxChain hδ hh hJ hℓN).fun_comp Neg.neg)
-  -- `ℓ` lies in the `j`-th interval of the mesh for some `j < N`.
-  have hN : 0 < N := Nat.pos_of_ne_zero fun h0 ↦ by simp [h0] at hℓN; linarith
-  obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hh hN ⟨hℓa.le, hℓN.le⟩
-  refine IsConvexShapeOverRAt.congr_of_eventuallyEq ?_
-    ((shapeChain_eventuallyEq_smoothedMaxPath hδ hh hJ hj hℓj).fun_comp Neg.neg)
-  obtain ⟨c, ⟨hc₀, hcη'⟩, he⟩ := exists_mem_Icc_smoothedMaxPath_eq (δ := δ)
-    (M := smoothedMaxChain δ (fun i r ↦ -A i r) j) (A := fun r ↦ -A (j + 1) r) hη
-    ((ℓ - a - j * h) / h)
-  rw [he]
-  have hv := (hc (j + 1) hj).pos_value
-  have hN₀ : (0 : ℝ) ≤ N * δ / 2 := by positivity
-  -- The second shape `A (j + 1) + c` is `A (j + 1) + η` moved by `η - c` towards the axis.
-  have hAc : IsConvexShapeOverRAt (fun r ↦ A (j + 1) r + c) r := by
-    convert (hcη j hj).sub_const (c := η - c) (by linarith) (by linarith) using 2
-    ring
-  have hjN : (j : ℝ) * δ / 2 ≤ N * δ / 2 := by
-    have : (j : ℝ) ≤ N := by exact_mod_cast hj.le
-    nlinarith
-  have hvM : δ ≤ -smoothedMaxChain δ (fun i r ↦ -A i r) j r :=
-    le_neg_smoothedMaxChain_neg hδ fun i hi ↦ by linarith [hμ i (hi.trans hj.le)]
-  have hMd := abs_deriv_neg_smoothedMaxChain_neg_le δ
-    (fun i hi ↦ (hA i (hi.trans hj.le)).differentiableAt two_ne_zero)
-    fun i hi ↦ hG i (hi.trans hj.le)
-  have hAd : |deriv (fun r ↦ A (j + 1) r + c) r| ≤ G := by
-    rw [deriv_add_const]
-    exact hG (j + 1) hj
-  have h := isConvexShapeOverRAt_smoothedMin
-    (contDiffAt_smoothedMaxChain δ fun i hi ↦ (hA i (hi.trans hj.le)).neg).neg
-    ((hA (j + 1) hj).add contDiffAt_const) hδ (hM hj.le) hAc hvM
-    (by linarith [hμ (j + 1) hj]) (by nlinarith)
-  convert h using 1
-  funext r'
-  rw [Function.comp_apply, neg_neg, neg_add']
-
 end shapeChain
 
 /-- A member `χ ℓ` of a family that is `C²` in `r` over `[a, b] × [r₁, r₂]` and smooth on an open
@@ -669,8 +559,7 @@ first two derivatives of `χ` vary by less than `ε₀` over steps in `ℓ` of a
 `ε₀, η, δ ≤ τ / 4`, then at each point of the band the members of `shapeChain δ η a h A N` are
 within `τ` of those of `χ` in value and first two derivatives.
 
-This is the step on the band of both `exists_monotone_shapeChain` and, applied to `-ρ`,
-`exists_antitone_shapeChain_overR`. -/
+This is the step on the band of `exists_monotone_shapeChain`. -/
 theorem abs_iteratedDeriv_shapeChain_sub_lt_of_mem_band {A : ℕ → ℝ → ℝ} {t : ℕ → ℝ}
     {N k : ℕ} {a b r₃ δ η h m L Q ε₀ τ ℓ r : ℝ} (hδ : 0 < δ) (hh : 0 < h) (hη : 0 ≤ η)
     (hN : 0 < N) (hNh : a + N * h = b) (ht : ∀ i ≤ N, t i = a + i * h)
@@ -761,8 +650,7 @@ at most `G` in absolute value and is within `κ` of some `χ ℓ` at `r`; and su
 `[r₁, r₂]` at `a`, at `b` at most `ε` above some `χ ℓ r` and more than `χ b r - ε` at each
 `r ∈ [r₁, r₂]`, and within `τ` of `χ` in value and first two `r`-derivatives on the band.
 
-These are the conclusions that `exists_monotone_shapeChain` and
-`exists_antitone_shapeChain_overR` share; each adds the convexity of the members. -/
+`exists_monotone_shapeChain` adds the convexity of the members to these conclusions. -/
 theorem exists_shapeChain_of_deriv_pos {P : (ℝ → ℝ) → ℝ → Prop} {a b r₃ τ ε κ η₁ : ℝ}
     {U : Set (ℝ × ℝ)} (hr₁ : 0 < r₁) (hab : a < b) (hr₁₃ : r₁ ≤ r₃)
     (hC2 : ∀ x ∈ Icc a b ×ˢ Icc r₁ r₂, ContDiffAt ℝ 2 (χ x.1) x.2)
@@ -951,104 +839,6 @@ theorem exists_monotone_shapeChain {a b r₃ τ ε : ℝ} {U : Set (ℝ × ℝ)}
     (fun i _ ↦ ((hA i).of_le (by norm_cast)).contDiffAt) hJ (fun i _ ↦ (hAr i).1)
     (fun i _ ↦ (hAr (i + 1)).2.1) (fun i _ ↦ (le_abs_self _).trans (hAr i).2.2.1)
     (hδG.trans hx.2.1) x.1
-
-/-- **A smooth weakly decreasing chain of shapes over `R`.** Let `ρ ℓ`, `ℓ ∈ [a, b]`, satisfy
-the criterion over `R` on `[R₁, R₂]`, `R₁ > 0`, be `C²` there with value and first two
-derivatives continuous in `(ℓ, R)`, and let the family be smooth on an open set `U` that
-contains `{a} × [R₁, R₂]` and the band `[a, b] × [R₃, R₂]`, `R₁ ≤ R₃`, with `∂ρ/∂ℓ < 0` on the
-band. Then for all `τ, ε > 0` there is a family `C`, smooth on all of `ℝ²`, such that on
-`[a, b] × [R₁, R₂]` each `C ℓ` satisfies the criterion over `R` and `∂C/∂ℓ ≤ 0`; `C` is constant
-in `ℓ` near `a` and near `b`, and `C a` equals `ρ a` near `[R₁, R₂]`; at each `R ∈ [R₁, R₂]`,
-`C b R` is at least `ρ ℓ R - ε` for some `ℓ ∈ [a, b]`, and less than `ρ b R + ε`; and on the
-band, `C ℓ` is within `τ` of `ρ ℓ` in value and first two derivatives.
-
-This is `exists_monotone_shapeChain` over `R`: `C` is the negative of the chain of paths
-between smoothed maxima of the negated smooth stand-ins of the `ρ ℓ`, so its members are
-smoothed minima, which satisfy the criterion over `R` by
-`isConvexShapeOverRAt_neg_shapeChain_neg`. -/
-theorem exists_antitone_shapeChain_overR {ρ : ℝ → ℝ → ℝ} {R₁ R₂ a b R₃ τ ε : ℝ}
-    {U : Set (ℝ × ℝ)} (hR₁ : 0 < R₁) (hab : a < b) (hR₁₃ : R₁ ≤ R₃)
-    (hC2 : ∀ x ∈ Icc a b ×ˢ Icc R₁ R₂, ContDiffAt ℝ 2 (ρ x.1) x.2)
-    (hc : ∀ x ∈ Icc a b ×ˢ Icc R₁ R₂, IsConvexShapeOverRAt (ρ x.1) x.2)
-    (hcont : ∀ k ≤ 2, ContinuousOn (fun x : ℝ × ℝ ↦ iteratedDeriv k (ρ x.1) x.2)
-      (Icc a b ×ˢ Icc R₁ R₂))
-    (hU : IsOpen U) (hEU : {a} ×ˢ Icc R₁ R₂ ∪ Icc a b ×ˢ Icc R₃ R₂ ⊆ U)
-    (hsmooth : ContDiffOn ℝ ∞ (Function.uncurry ρ) U)
-    (hmono : ∀ x ∈ Icc a b ×ˢ Icc R₃ R₂, deriv (fun ℓ' ↦ ρ ℓ' x.2) x.1 < 0)
-    (hτ : 0 < τ) (hε : 0 < ε) :
-    ∃ C : ℝ → ℝ → ℝ, ContDiff ℝ ∞ (Function.uncurry C) ∧
-      (∀ x ∈ Icc a b ×ˢ Icc R₁ R₂, IsConvexShapeOverRAt (C x.1) x.2) ∧
-      (∀ x ∈ Icc a b ×ˢ Icc R₁ R₂, deriv (fun ℓ' ↦ C ℓ' x.2) x.1 ≤ 0) ∧
-      ((∀ᶠ ℓ in 𝓝 a, C ℓ = C a) ∧ C a =ᶠ[𝓝ˢ (Icc R₁ R₂)] ρ a) ∧
-      (∀ᶠ ℓ in 𝓝 b, C ℓ = C b) ∧
-      (∀ R ∈ Icc R₁ R₂, ∃ ℓ ∈ Icc a b, ρ ℓ R - ε ≤ C b R) ∧
-      (∀ R ∈ Icc R₁ R₂, C b R < ρ b R + ε) ∧
-      ∀ x ∈ Icc a b ×ˢ Icc R₃ R₂, ∀ k ≤ 2,
-        |iteratedDeriv k (C x.1) x.2 - iteratedDeriv k (ρ x.1) x.2| < τ := by
-  have hK : IsCompact (Icc a b ×ˢ Icc R₁ R₂) := isCompact_Icc.prod isCompact_Icc
-  -- The margin of stability of the criterion on the rectangle, and a positive lower bound `μ`
-  -- of `ρ` there.
-  obtain ⟨η₁, hη₁, hstab⟩ := exists_forall_isConvexShapeOverRAt_of_abs_sub_lt hK hc hcont
-  obtain ⟨μ, hμ, hμK⟩ := hK.exists_forall_le'
-    (ContinuousOn.uncurry_of_iteratedDeriv hcont) fun x hx ↦
-      (hc x hx).pos_value
-  -- The chain of smooth stand-ins `B i` of the family `-ρ`, which increases in `ℓ` on the band;
-  -- the criterion over `R` for `-g` is stable near each `-ρ ℓ`.
-  have hcont' : ∀ k ≤ 2, ContinuousOn (fun x : ℝ × ℝ ↦ iteratedDeriv k (fun R ↦ -ρ x.1 R) x.2)
-      (Icc a b ×ˢ Icc R₁ R₂) := fun k hk ↦ by
-    simpa only [iteratedDeriv_fun_neg] using (hcont k hk).fun_neg
-  obtain ⟨δ, hδ, η, hη, h, hh, N, B, G, hB, hδG, hNδ, hr, ha, hb, hlast, hlast', hband⟩ :=
-    exists_shapeChain_of_deriv_pos (χ := fun ℓ R ↦ -ρ ℓ R)
-      (P := fun g R ↦ IsConvexShapeOverRAt (fun R ↦ -g R) R) hR₁ hab hR₁₃
-      (fun x hx ↦ (hC2 x hx).neg) hcont' hU hEU hsmooth.neg
-      (fun x hx ↦ by rw [deriv.fun_neg]; linarith [hmono x hx]) hη₁
-      (fun x hx g hg ↦ hstab _ x hx fun k hk ↦ by
-        have h := hg k hk
-        rw [iteratedDeriv_fun_neg] at h
-        rw [iteratedDeriv_fun_neg, ← abs_neg]
-        convert h using 2
-        ring) hτ hε (half_pos hμ)
-  refine ⟨fun ℓ R ↦ -shapeChain δ η a h B N ℓ R, (contDiff_shapeChain fun i _ ↦ hB i).neg,
-    fun x hx ↦ ?_, fun x _ ↦ (monotone_shapeChain hh hη.le x.2).neg.deriv_nonpos, ⟨?_, ?_⟩, ?_,
-    fun R hR ↦ ?_, fun R hR ↦ ?_, fun x hx k hk ↦ ?_⟩
-  · -- The members satisfy the criterion over `R`, since the `-B i` stay above `μ / 2`.
-    obtain ⟨hJ, hBr⟩ := hr x.2 hx.2
-    have hμB (i : ℕ) : N * δ / 2 + δ ≤ -B i x.2 := by
-      obtain ⟨ℓ, hℓ, hd⟩ := (hBr i).2.2.2
-      have h₁ := (abs_lt.1 hd).2
-      have h₂ := hμK (ℓ, x.2) ⟨hℓ, hx.2⟩
-      have h₃ : (0 : ℝ) ≤ N * δ := by positivity
-      simp only at h₁ h₂
-      linarith
-    have h := isConvexShapeOverRAt_neg_shapeChain_neg (a := a) (A := fun i R ↦ -B i R) hδ hh
-      hη.le (fun i _ ↦ ((hB i).of_le (by norm_cast)).contDiffAt.neg)
-      (by simpa only [neg_neg] using hJ) (fun i _ ↦ (hBr i).1)
-      (fun i _ ↦ by convert (hBr (i + 1)).2.1 using 2; ring)
-      (fun i _ ↦ by rw [deriv.fun_neg, abs_neg]; exact (hBr i).2.2.1) (hδG.trans hx.2.1)
-      (fun i _ ↦ hμB i) x.1
-    simpa only [neg_neg] using h
-  · -- Flat near `a`.
-    filter_upwards [ha.1] with ℓ hℓ
-    simp only [hℓ]
-  · filter_upwards [ha.2] with R hR
-    simp only [hR, neg_neg]
-  · -- Flat near `b`.
-    filter_upwards [hb] with ℓ hℓ
-    simp only [hℓ]
-  · -- The last member lies at most `ε` below some member of `ρ`.
-    obtain ⟨ℓ, hℓ, h⟩ := hlast R hR
-    exact ⟨ℓ, hℓ, by simp only at h ⊢; linarith⟩
-  · -- The last member lies less than `ε` above `ρ b`.
-    have h := hlast' R hR
-    simp only at h ⊢
-    linarith
-  · -- On the band, the chain follows `ρ`.
-    have h := hband x hx k hk
-    rw [iteratedDeriv_fun_neg] at h
-    simp only
-    rw [iteratedDeriv_fun_neg, ← abs_neg]
-    convert h using 2
-    ring
 
 end SymplecticGeometry
 
