@@ -10,6 +10,7 @@ public import TauCeti.Analysis.Sobolev.Wkp.SmoothCoefficients
 public import TauCeti.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.Hom
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.BundleMap
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Topology
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Topology
 import SymplecticGeometry.Analysis.Sobolev.Wkp.SmoothMultiplicationBound
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.FrameTopology
@@ -73,7 +74,9 @@ section, and it lowers the order.
   chart readings on the chart images.
 * `TauCeti.SobolevSection.tendsto_bundleMapL`: continuity in the hom section.
 * `TauCeti.SobolevSection.tendsto_bundleMapL_of_tendsto`: continuity in the hom section for
-  the frame topology on smooth sections of the hom bundle.
+  the frame topology on smooth sections of the hom bundle;
+  `TauCeti.SobolevSection.tendsto_bundleMapL_of_tendsto_trivializationAt` is its case of the
+  frame topology of the preferred trivializations.
 
 ## References
 
@@ -391,6 +394,21 @@ theorem tendsto_bundleMapL_of_tendsto {κ : Type*}
   tendsto_bundleMapL (fun t ↦ (s t).contMDiff) s₀.contMDiff fun i _ _ ↦
     (tendstoUniformlyOn_iteratedFDeriv_coord_of_tendsto hcover hs (A.hom (𝕜 := ℝ) h) i
       (by exact_mod_cast le_top)).mono (image_hom (h := h) i).ge
+
+/-- **Continuity in the hom section for the frame topology of the preferred trivializations.** If
+smooth sections `s t` of the hom bundle tend to `s₀` along `l` in
+`ContMDiffSection.trivializationAtFrameTopology`, then the action of `s t` on `W^{k,p}`
+converges in operator norm to that of `s₀`. -/
+theorem tendsto_bundleMapL_of_tendsto_trivializationAt {ι : Type*} {l : Filter ι}
+    {s : ι → Cₛ^∞⟮𝓘(ℝ, E); F₁ →L[ℝ] F₂, fun x ↦ V₁ x →L[ℝ] V₂ x⟯}
+    {s₀ : Cₛ^∞⟮𝓘(ℝ, E); F₁ →L[ℝ] F₂, fun x ↦ V₁ x →L[ℝ] V₂ x⟯}
+    (hs : letI := ContMDiffSection.trivializationAtFrameTopology 𝓘(ℝ, E) (F₁ →L[ℝ] F₂)
+            (fun x ↦ V₁ x →L[ℝ] V₂ x) ∞
+      Filter.Tendsto s l (nhds s₀)) :
+    Filter.Tendsto (fun t ↦ bundleMapL A h (s t).contMDiff μ p k) l
+      (nhds (bundleMapL A h s₀.contMDiff μ p k)) := by
+  rw [ContMDiffSection.trivializationAtFrameTopology_def] at hs
+  exact tendsto_bundleMapL_of_tendsto (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) hs
 
 end SobolevSection
 

@@ -7,8 +7,8 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Topology
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Topology
 import TauCeti.Geometry.Manifold.VectorBundle.Section.Map.Topology
-import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # The `(0,1)`-projection as a smooth section of a hom bundle
@@ -51,7 +51,9 @@ Ceti's `ContMDiffSection.continuous_map_frameTopology` gives the continuity of t
 * `TauCeti.SmoothAlmostComplexStructure.topologicalSpaceTotalSpaceOneFormEnd`: the topology of
   the total space of the endomorphism bundle of the one-forms, named as an instance.
 * `TauCeti.SmoothAlmostComplexStructure.continuous_zeroOnePartSection`: it depends continuously
-  on the almost complex structure.
+  on the almost complex structure;
+  `TauCeti.SmoothAlmostComplexStructure.continuous_zeroOnePartSection_trivializationAt` is its
+  case of the frame topology of the preferred trivializations on sections.
 
 ## References
 
@@ -253,5 +255,23 @@ theorem continuous_zeroOnePartSection {ι : Type*}
   refine ContMDiffSection.ext fun x ↦ ?_
   simp only [Function.comp_apply, ContMDiffSection.map_apply, zeroOnePartSection_apply]
   exact zeroOnePartOfEnd_toEndomorphism (V := V) J x
+
+/-- The section of `(0,1)`-projections depends continuously on the almost complex structure, for
+the `C^∞` topology on smooth almost complex structures in frames `e`, `U` that cover `M` and
+`ContMDiffSection.trivializationAtFrameTopology` on sections of the endomorphism bundle of the
+`V`-valued one-forms. -/
+theorem continuous_zeroOnePartSection_trivializationAt {ι : Type*}
+    (e : ι → Trivialization (E →L[ℝ] E)
+      (π (E →L[ℝ] E) (fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x)))
+    [∀ i, MemTrivializationAtlas (e i)]
+    (U : ι → TopologicalSpace.Opens M) (hU : ∀ i, (U i : Set M) ⊆ (e i).baseSet)
+    (hcover : ∀ x, ∃ i, x ∈ U i) :
+    let _ := frameTopology e U hU
+    let _ := ContMDiffSection.trivializationAtFrameTopology I ((E →L[ℝ] F) →L[ℝ] E →L[ℝ] F)
+      (fun x ↦ (TangentSpace I x →L[ℝ] V x) →L[ℝ] TangentSpace I x →L[ℝ] V x) ∞
+    Continuous fun J : SmoothAlmostComplexStructure I M ↦
+      J.zeroOnePartSection (F := F) (V := V) := by
+  rw [ContMDiffSection.trivializationAtFrameTopology_def]
+  exact continuous_zeroOnePartSection e U hU hcover _ _ _
 
 end TauCeti.SmoothAlmostComplexStructure
