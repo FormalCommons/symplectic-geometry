@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.DeRham.Circle
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
 public import TauCeti.Geometry.Manifold.Instances.Torus
 import all TauCeti.Geometry.Manifold.Instances.Torus
+import SymplecticGeometry.Geometry.Manifold.Instances.EuclideanProd
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 import TauCeti.Geometry.Manifold.Instances.EuclideanProd
@@ -64,34 +65,18 @@ namespace SymplecticGeometry
 
 attribute [local instance] torusChartedSpace
 
-/-- `TauCeti.torusChartedSpace` makes `Circle × Circle` a `C^r` surface. Tau Ceti's charts are
-`TauCeti.prodEuclideanChartedSpace` for two circles, so this is
-`TauCeti.isManifold_prodEuclideanChartedSpace`. -/
-theorem _root_.TauCeti.isManifold_torusChartedSpace (r : WithTop ℕ∞) :
+/-- Tau Ceti's charts `TauCeti.torusChartedSpace` are `TauCeti.prodEuclideanChartedSpace` for two
+circles, so they make `Circle × Circle` a `C^r` surface. This is a local instance, since these
+charts are; it is not private, because the public statements below need it. -/
+local instance instIsManifoldTorusChartedSpace (r : WithTop ℕ∞) :
     IsManifold (𝓡 2) r (Circle × Circle) :=
   isManifold_prodEuclideanChartedSpace (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle) r
 
-attribute [local instance] isManifold_torusChartedSpace
-
 /-- The identity of `Circle × Circle`, from the charts `TauCeti.torusChartedSpace` to Mathlib's
 product charts, as a diffeomorphism. -/
-private def torusProdDiffeomorph :
+private abbrev torusProdDiffeomorph :
     (Circle × Circle) ≃ₘ^∞⟮𝓡 2, (𝓡 1).prod (𝓡 1)⟯ (Circle × Circle) :=
   prodEuclideanDiffeomorph (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle) ∞
-
-private theorem coe_torusProdDiffeomorph : ⇑torusProdDiffeomorph = id :=
-  coe_prodEuclideanDiffeomorph (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle) ∞
-
-private theorem coe_torusProdDiffeomorph_symm : ⇑torusProdDiffeomorph.symm = id :=
-  coe_prodEuclideanDiffeomorph_symm (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle) ∞
-
-private theorem fst_comp_torusProdDiffeomorph :
-    Prod.fst ∘ torusProdDiffeomorph = (Prod.fst : Circle × Circle → Circle) := by
-  rw [coe_torusProdDiffeomorph, Function.comp_id]
-
-private theorem snd_comp_torusProdDiffeomorph :
-    Prod.snd ∘ torusProdDiffeomorph = (Prod.snd : Circle × Circle → Circle) := by
-  rw [coe_torusProdDiffeomorph, Function.comp_id]
 
 /-- The **area form** `pr₁^* dθ ∧ pr₂^* dθ` of the torus `Circle × Circle`, charted by
 `TauCeti.torusChartedSpace`: the wedge of the pull-backs of the angular form
@@ -107,41 +92,20 @@ theorem torusAreaForm_def :
         (mpullback (𝓡 2) (𝓡 1) Prod.snd circleAngularForm) :=
   (rfl)
 
-private theorem contMDiff_fst_torusChartedSpace :
-    ContMDiff (𝓡 2) (𝓡 1) ∞ (Prod.fst : Circle × Circle → Circle) := by
-  simpa [coe_torusProdDiffeomorph] using contMDiff_fst.comp torusProdDiffeomorph.contMDiff
+/- `TauCeti.contMDiff_fst_prodEuclideanChartedSpace` and its sibling for two circles, with the
+model `EuclideanSpace ℝ (Fin (1 + 1))` of their statements written as `𝓡 2`. -/
+private theorem contMDiff_fst_torusChartedSpace {n : WithTop ℕ∞} :
+    ContMDiff (𝓡 2) (𝓡 1) n (Prod.fst : Circle × Circle → Circle) :=
+  contMDiff_fst_prodEuclideanChartedSpace (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle)
 
-private theorem contMDiff_snd_torusChartedSpace :
-    ContMDiff (𝓡 2) (𝓡 1) ∞ (Prod.snd : Circle × Circle → Circle) := by
-  simpa [coe_torusProdDiffeomorph] using contMDiff_snd.comp torusProdDiffeomorph.contMDiff
+private theorem contMDiff_snd_torusChartedSpace {n : WithTop ℕ∞} :
+    ContMDiff (𝓡 2) (𝓡 1) n (Prod.snd : Circle × Circle → Circle) :=
+  contMDiff_snd_prodEuclideanChartedSpace (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle)
 
 /-- The area form of the torus is smooth. -/
 theorem isSmoothForm_torusAreaForm : IsSmoothForm (𝓡 2) ∞ torusAreaForm :=
   (isSmoothForm_circleAngularForm.mpullback contMDiff_fst_torusChartedSpace).wedge
     (isSmoothForm_circleAngularForm.mpullback contMDiff_snd_torusChartedSpace)
-
-private theorem mfderiv_fst_torusChartedSpace_apply (x : Circle × Circle)
-    (v : TangentSpace (𝓡 2) x) :
-    mfderiv (𝓡 2) (𝓡 1) (Prod.fst : Circle × Circle → Circle) x v =
-      (mfderiv (𝓡 2) ((𝓡 1).prod (𝓡 1)) torusProdDiffeomorph x v).1 := by
-  have h := (hasMFDerivAt_fst (torusProdDiffeomorph x)).comp x
-    (torusProdDiffeomorph.contMDiff.mdifferentiableAt (by simp)).hasMFDerivAt
-  rw [fst_comp_torusProdDiffeomorph] at h
-  rw [h.mfderiv]
-  -- `TangentSpace ((𝓡 1).prod (𝓡 1)) _` is the product of the tangent spaces of the factors
-  -- only by unfolding, so the projection of `mfderiv_fst` is matched with `.1` by `rfl`
-  rfl
-
-private theorem mfderiv_snd_torusChartedSpace_apply (x : Circle × Circle)
-    (v : TangentSpace (𝓡 2) x) :
-    mfderiv (𝓡 2) (𝓡 1) (Prod.snd : Circle × Circle → Circle) x v =
-      (mfderiv (𝓡 2) ((𝓡 1).prod (𝓡 1)) torusProdDiffeomorph x v).2 := by
-  have h := (hasMFDerivAt_snd (torusProdDiffeomorph x)).comp x
-    (torusProdDiffeomorph.contMDiff.mdifferentiableAt (by simp)).hasMFDerivAt
-  rw [snd_comp_torusProdDiffeomorph] at h
-  rw [h.mfderiv]
-  -- as in `mfderiv_fst_torusChartedSpace_apply`
-  rfl
 
 /-- The area form of the torus vanishes nowhere. -/
 theorem torusAreaForm_ne_zero (x : Circle × Circle) : torusAreaForm x ≠ 0 := by
@@ -160,10 +124,16 @@ theorem torusAreaForm_ne_zero (x : Circle × Circle) : torusAreaForm x ≠ 0 := 
     rwa [← ContinuousLinearEquiv.coe_coe, Diffeomorph.mfderivToContinuousLinearEquiv_coe] at h
   obtain ⟨u, hu⟩ := hsurj (a, 0)
   obtain ⟨w, hw⟩ := hsurj (0, b)
+  have hfst := mfderiv_fst_prodEuclideanChartedSpace_apply
+    (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle)
+    (r := ∞) (by simp) x
+  have hsnd := mfderiv_snd_prodEuclideanChartedSpace_apply
+    (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle)
+    (r := ∞) (by simp) x
   intro h
   have h2 := congrArg (fun φ ↦ φ ![u, w]) h
   simp only [torusAreaForm_def, RoughForm.wedge_apply_one_one, mpullback_apply,
-    mfderiv_fst_torusChartedSpace_apply, mfderiv_snd_torusChartedSpace_apply] at h2
+    hfst, hsnd] at h2
   have e1 : (fun i ↦ (D (![u] i)).1) = ![a] := by
     ext i; fin_cases i; simp [hu]
   have e2 : (fun i ↦ (D (![w] i)).2) = ![b] := by
@@ -187,29 +157,29 @@ namespace ClosedConnectedOrientedSurface
 
 /-- The orientation of the torus is the one on which its area form `pr₁^* dθ ∧ pr₂^* dθ` is
 positive. -/
+@[simp]
 theorem torus_o :
     torus.o = Manifold.Orientation.ofTopForm finrank_euclideanSpace_fin torusAreaForm
       (isSmoothForm_torusAreaForm.of_le zero_le) torusAreaForm_ne_zero :=
   (rfl)
 
-/-- The first projection of the torus onto the circle is smooth. -/
-theorem contMDiff_fst_torus : ContMDiff (M := torus) (𝓡 2) (𝓡 1) ∞ Prod.fst :=
+/-- The first projection of the torus onto the circle is `C^n`. -/
+theorem contMDiff_fst_torus {n : WithTop ℕ∞} : ContMDiff (M := torus) (𝓡 2) (𝓡 1) n Prod.fst :=
   contMDiff_fst_torusChartedSpace
 
-/-- The second projection of the torus onto the circle is smooth. -/
-theorem contMDiff_snd_torus : ContMDiff (M := torus) (𝓡 2) (𝓡 1) ∞ Prod.snd :=
+/-- The second projection of the torus onto the circle is `C^n`. -/
+theorem contMDiff_snd_torus {n : WithTop ℕ∞} : ContMDiff (M := torus) (𝓡 2) (𝓡 1) n Prod.snd :=
   contMDiff_snd_torusChartedSpace
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] {n : ℕ∞}
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] {n : WithTop ℕ∞}
 
 /-- A pair of `C^n` maps `f g : M → Circle` is a `C^n` map `x ↦ (f x, g x)` into the torus. -/
 theorem contMDiff_prodMk_torus {f g : M → Circle} (hf : ContMDiff I (𝓡 1) n f)
     (hg : ContMDiff I (𝓡 1) n g) :
-    ContMDiff (M' := torus) I (𝓡 2) n (fun x ↦ (f x, g x)) := by
-  have h := (torusProdDiffeomorph.symm.contMDiff.of_le (by exact_mod_cast le_top)).comp
-    (hf.prodMk hg)
-  rwa [coe_torusProdDiffeomorph_symm, Function.id_comp] at h
+    ContMDiff (M' := torus) I (𝓡 2) n (fun x ↦ (f x, g x)) :=
+  contMDiff_prodMk_prodEuclideanChartedSpace
+    (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle) hf hg
 
 end ClosedConnectedOrientedSurface
 
