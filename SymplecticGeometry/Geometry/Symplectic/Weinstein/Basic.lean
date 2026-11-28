@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Manifold.Flow.Complete
 public import TauCeti.Geometry.Manifold.RegularValue.NormSq
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
+public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Examples.Sphere
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
@@ -506,15 +507,13 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-- **The closed unit ball is a Weinstein domain.** Let `V` be a real inner product space of
 dimension `n + 1` with a linear symplectic form `ω`. The closed unit ball `{x | ‖x‖ ^ 2 ≤ 1}`, a
-manifold with boundary for Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace`, with the
+manifold with boundary for Tau Ceti's atlas `TauCeti.normSqSublevelChartedSpace`, with the
 pull-back of the constant form `ω`, the pull-back of the radial field `x ↦ x / 2`, the function
 `x ↦ ‖x‖ ^ 2` and the level `1`, is a Weinstein domain; for instance the unit ball of `ℂⁿ`. -/
 theorem isWeinsteinDomain_norm_sq_le_one {n : ℕ} (hn : finrank ℝ V = n + 1)
     (ω : SymplecticForm V) :
-    letI := scalarRegularSublevelChartedSpace (contDiff_norm_sq ℝ).contMDiff
-      (isRegularValue_norm_sq (E := V) one_ne_zero) hn
-    haveI := isManifold_scalarRegularSublevel (isRegularValue_norm_sq (E := V) one_ne_zero) hn
-      (m := (⊤ : ℕ∞)) (by simp) (contDiff_norm_sq ℝ).contMDiff
+    letI := normSqSublevelChartedSpace (E := V) one_pos hn
+    haveI := isManifold_normSqSublevel (E := V) one_pos hn (m := (⊤ : ℕ∞)) (by simp)
     IsWeinsteinDomain
       (SmoothForm.mpullback Subtype.val (contMDiff_subtypeVal_scalarRegularSublevel
         (isRegularValue_norm_sq one_ne_zero) hn (m := (⊤ : ℕ∞)) (by simp)
