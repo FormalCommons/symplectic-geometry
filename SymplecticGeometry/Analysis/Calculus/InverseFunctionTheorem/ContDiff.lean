@@ -19,6 +19,12 @@ import TauCeti.Topology.Algebra.Module.FiniteDimension
 * `ContDiffAt.of_local_left_inverse_of_finrank_eq`: the same conclusion when `G` is
   finite-dimensional, `F` has the same dimension, and `g` is differentiable at `a`; the
   derivative of `f` is then invertible, and need not be assumed so.
+* `ContDiffAt.to_local_left_inverse`: the other orientation. With `G` complete, let `f : G → F`
+  be `C^n` at `a`, `n ≠ 0`, with derivative there a continuous linear equivalence, and let
+  `g (f x) = x` for `x` near `a`. Then `g` is `C^n` at `f a`. This is the `C^n` counterpart of
+  Mathlib's `HasStrictFDerivAt.to_local_left_inverse`, whose proof it follows: `g` agrees near
+  `f a` with the local inverse of `ContDiffAt.to_localInverse`, by
+  `HasStrictFDerivAt.localInverse_unique`.
 
 For the first, Mathlib's `ContDiffAt.to_localInverse` makes the local inverse of `f` at `g a`
 a `C^n` map at `f (g a) = a`, and `Filter.eventuallyEq_of_left_inv_of_right_inv` shows that it
@@ -74,6 +80,17 @@ theorem of_local_left_inverse_of_finrank_eq [FiniteDimensional 𝕂 G] {f : G �
   obtain ⟨L, hL⟩ := (f'.isInvertible_iff_surjective_of_finrank_eq hdim.symm).2 hsurj
   rw [← hL] at hf'
   exact of_local_left_inverse hf hf' hg.continuousAt hfg hn
+
+/-- **A local left inverse of a `C^n` map is `C^n`.** Let `G` be complete, let `f : G → F` be
+`C^n` at `a`, `n ≠ 0`, with derivative there a continuous linear equivalence `f'`, and let
+`g : F → G` satisfy `g (f x) = x` for all `x` near `a`. Then `g` is `C^n` at `f a`.
+This is the `C^n` counterpart of `HasStrictFDerivAt.to_local_left_inverse`. -/
+theorem to_local_left_inverse [CompleteSpace G] {f : G → F} {g : F → G} {a : G}
+    {n : WithTop ℕ∞} {f' : G ≃L[𝕂] F} (hf : ContDiffAt 𝕂 n f a)
+    (hf' : HasFDerivAt f (f' : G →L[𝕂] F) a) (hn : n ≠ 0) (hg : ∀ᶠ x in 𝓝 a, g (f x) = x) :
+    ContDiffAt 𝕂 n g (f a) :=
+  (hf.to_localInverse hf' hn).congr_of_eventuallyEq
+    ((hf.hasStrictFDerivAt hf' hn).localInverse_unique hg)
 
 end ContDiffAt
 

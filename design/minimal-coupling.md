@@ -270,9 +270,13 @@ lines, with the smoothness lemmas of `iccHomeoI` if Mathlib lacks them.
 - For a group: an action by such diffeomorphisms gives an equivariant
   Moser isotopy.
 
-It needs nothing of this part, and uses only the merged `Moser/Field.lean`
-and the library's `Geometry/Manifold/Flow/TimeDependent.lean`. About 200
-lines.
+It needs nothing of this part. Besides `Moser/Field.lean` and the library's
+`Geometry/Manifold/Flow/TimeDependent.lean`, it uses the relative primitive of
+`Moser/Relative.lean`, Tau Ceti's Moser theorem along the local flow
+(`Symplectic/Manifold/RelativeMoser.lean`), the invariant core
+(`Topology/Algebra/GroupAction/InvariantCore.lean`), the Haar average of forms
+(`DifferentialForm/Average.lean`, `GroupAction/InvariantPrimitive.lean`) and
+the library's and Tau Ceti's files on open subsets and local diffeomorphisms.
 
 ### `Geometry/Symplectic/Coupling/Uniqueness.lean`
 

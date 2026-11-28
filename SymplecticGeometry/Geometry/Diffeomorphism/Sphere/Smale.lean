@@ -160,11 +160,10 @@ theorem mem_roundDiffPlus_iff
 theorem map_diffPlus_diffCongr :
     diffPlus.map (Diffeomorph.diffCongr roundSphereDiffeomorph).toMonoidHom = roundDiffPlus := by
   have hn : (∞ : ℕ∞ω) ≠ 0 := by simp
-  have h2 : 2 * Module.finrank ℂ ℂ = 2 := by simp
   have hι : Fintype.card (Fin 2) = Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) := by simp
   set oS := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis.orientation.sphereOrientation
-  set oC := (complexManifoldOrientation ℂ (OnePoint ℂ)).reindex (finCongr h2)
-  rw [diffPlus_def, ← Diffeomorph.orientationPreservingSubgroup_reindex hn _ (finCongr h2),
+  set oC := complexCurveOrientation ℂ (OnePoint ℂ)
+  rw [diffPlus_eq_orientationPreservingSubgroup_complexCurveOrientation,
     Diffeomorph.map_orientationPreservingSubgroup_diffCongr hn oC roundSphereDiffeomorph hι,
     roundDiffPlus_def]
   -- On the connected Riemann sphere, `oC` is the orientation carried back from `oS`, or its
