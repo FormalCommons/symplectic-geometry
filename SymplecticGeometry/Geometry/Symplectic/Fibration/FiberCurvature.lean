@@ -80,8 +80,7 @@ theorem contMDiff_curvatureIn {k m : ℕ∞} [IsManifold IM (k + 1) M] [IsManifo
     ContMDiff IF IF.tangent m (T% (hD.curvatureIn IF e b v₁ v₂)) := by
   intro y
   have hy : e.fiberInclusionMap hb y ∈ e.source := e.fiberInclusionMap_mem_source hb y
-  have hpy : proj (e.fiberInclusionMap hb y) = b := by
-    simp [Trivialization.fiberInclusionMap_apply, e.proj_symm_apply' hb]
+  have hpy : proj (e.fiberInclusionMap hb y) = b := e.proj_fiberInclusionMap hb y
   -- The curvature field on `M`, read along the fibre inclusion over `b`.
   have hK : ContMDiffAt IF IM.tangent m
       (fun y ↦ (⟨e.fiberInclusionMap hb y, hD.curvature v₁ v₂ (e.fiberInclusionMap hb y)⟩ :
