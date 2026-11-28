@@ -28,9 +28,9 @@ bounded.
 
 ## Main declarations
 
-* `TauCeti.IsGradientLike.mem_source_and_norm_centeredExtChartAt_le_of_tendsto`: the energy
+* `IsGradientLike.mem_source_and_norm_centeredExtChartAt_le_of_tendsto`: the energy
   barrier, for given `s`, `r` and `c`.
-* `TauCeti.IsGradientLike.exists_forall_mem_source_and_norm_centeredExtChartAt_le`: at an isolated
+* `IsGradientLike.exists_forall_mem_source_and_norm_centeredExtChartAt_le`: at an isolated
   critical point, the radius `r₀` of a closed ball in the chart and, for each `r ≤ r₀`, the
   room `ε` in the values of `f` that confine to the ball of radius `r` the curves tending to `p`
   that start in the ball of radius `r / 2`.
@@ -58,9 +58,9 @@ public section
 
 open Filter Metric Set
 open scoped ContDiff Manifold Topology
-open SymplecticGeometry
+open TauCeti
 
-namespace TauCeti
+namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M]
@@ -241,6 +241,6 @@ theorem exists_forall_mem_source_and_norm_centeredExtChartAt_le (hX : IsGradient
 
 end IsGradientLike
 
-end TauCeti
+end SymplecticGeometry
 
 end

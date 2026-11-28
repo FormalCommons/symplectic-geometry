@@ -63,10 +63,10 @@ end `(-2δ, ∞) × ∂W`, where `dF(Ŷ) > 0`, so it is an interior point of `W`
 `f`, read through the local diffeomorphism from the interior of `W` (Tau Ceti's charted
 interior) to `Ŵ`. There `F` is generalized Morse by
 `TauCeti.isGeneralizedMorse_of_forall_exists_comp_eventuallyEq`. The gradient-like condition is
-local (`TauCeti.isGradientLike_of_forall_isGradientLikeAt`, on `Ŵ`, which is σ-compact as the domain
+local (`isGradientLike_of_forall_isGradientLikeAt`, on `Ŵ`, which is σ-compact as the domain
 of the proper map `F`): near the end it holds for any metric since `dF(Ŷ) > 0`
-(`TauCeti.isGradientLikeAt_of_mvfderiv_apply_pos`), and near the other points it is carried
-from the interior of `W` (`TauCeti.IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`).
+(`isGradientLikeAt_of_mvfderiv_apply_pos`), and near the other points it is carried
+from the interior of `W` (`IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`).
 
 ## References
 
