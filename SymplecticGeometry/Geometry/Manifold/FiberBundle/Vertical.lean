@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Algebra.Module.Equiv.Submodule
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 public import TauCeti.Analysis.Normed.Operator.Splitting.Basic
 public import TauCeti.Geometry.Manifold.Distribution.VectorBundle
@@ -46,6 +47,9 @@ structures that they give, used as local instances.
 
 * `Diffeomorph.coe_mfderivKerEquiv_apply` and `coe_mfderivProdMkKerEquiv_apply`: both maps are
   derivatives, read in the ambient tangent spaces.
+* `coe_mfderivFiberInclusionMapEquiv_trivAt_productAtlas_apply`: on a chart of the product
+  atlas, `Bundle.Trivialization.mfderivFiberInclusionMapEquiv` and `mfderivProdMkKerEquiv` give
+  the same tangent vectors of `B × F`.
 * `Diffeomorph.contMDiff_mfderivKerEquiv`: along a smooth section, the derivatives of a
   diffeomorphism over the base form a smooth map between the pull-backs of the vertical bundles.
 * `contMDiff_mfderivProdMkKerEquiv`: along the section `x ↦ (x, g x)` of a product, the maps
@@ -57,7 +61,9 @@ structures that they give, used as local instances.
 `mfderivProdMkKerEquiv` is built, as `Bundle.Trivialization.mfderivFiberInclusionMapEquiv` is,
 from `ContinuousLinearMap.kerEquivOfProd` for the derivatives of the two projections; the fibre
 inclusions of the product atlas are the maps `v ↦ (x, v)` only up to a propositional equality,
-and transporting the vertical spaces along it would add casts. The smoothness proofs follow that
+and transporting the vertical spaces along it would add casts. Read in the ambient tangent
+spaces, the two isomorphisms agree
+(`coe_mfderivFiberInclusionMapEquiv_trivAt_productAtlas_apply`). The smoothness proofs follow that
 in `TauCeti.MapFiber.Atlas.map_realFirstChernClass_vertical`: a map into a pull-back of a
 distribution is smooth when its lift to the tangent bundle is
 (`TauCeti.IsContMDiffDistribution.contMDiffAt_totalSpace_mk`).
@@ -229,6 +235,22 @@ theorem mfderivProdMkKerEquiv_symm_apply (x : B) (y : F)
     (u : (mfderiv (IB.prod IF) IB Prod.fst (x, y)).ker) :
     (mfderivProdMkKerEquiv IB IF x y).symm u = mfderiv (IB.prod IF) IF Prod.snd (x, y) u := by
   rw [mfderivProdMkKerEquiv_def, ContinuousLinearMap.kerEquivOfProd_symm_apply]
+
+open TauCeti.MapFiber.Atlas in
+/-- On a chart of the product atlas, the derivative at `y` of the fibre inclusion over `x`, as an
+isomorphism onto the vertical space, sends each tangent vector of `F` to the same tangent vector
+of `B × F` as `mfderivProdMkKerEquiv IB IF x y`: both are its image under the derivative of
+`v ↦ (x, v)` at `y`. -/
+theorem coe_mfderivFiberInclusionMapEquiv_trivAt_productAtlas_apply {b x : B}
+    (he : ((productAtlas B F).trivAt b).toOpenPartialHomeomorph.MDifferentiable
+      (IB.prod IF) (IB.prod IF))
+    (hx : x ∈ ((productAtlas B F).trivAt b).baseSet) (y : F)
+    (w : TangentSpace IF y) :
+    (Trivialization.mfderivFiberInclusionMapEquiv he hx y w :
+        TangentSpace (IB.prod IF) (((productAtlas B F).trivAt b).fiberInclusionMap hx y)) =
+      (mfderivProdMkKerEquiv IB IF x y w : TangentSpace (IB.prod IF) (x, y)) := by
+  rw [Trivialization.coe_mfderivFiberInclusionMapEquiv_apply, coe_mfderivProdMkKerEquiv_apply,
+    coe_fiberInclusionMap_trivAt_productAtlas]
 
 end Fiber
 
