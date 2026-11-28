@@ -19,10 +19,10 @@ import SymplecticGeometry.Geometry.Lie.Adjoint.Differential
 
 Let a Lie group `G` act smoothly on a manifold `M`, fixing `x`, and let `g : ℝ → G` be a curve
 in the stabilizer `G_x` with left-trivialized derivative `ξ` on a set `s` of times
-(`SymplecticGeometry.HasLeftTrivializedDerivOn`), each `ξ t` lying in the isotropy algebra
-`𝔤_x`. This file differentiates the curves of operators on `T_x M` that the tangent
-representation `h ↦ d(h • ·)_x` (Tau Ceti's `TauCeti.tangentRepresentation`) makes of `g`: in
-matrix notation, with `ρ` the tangent representation and `A` the linearized isotropy action
+(`SymplecticGeometry.HasLeftTrivializedDerivOn`). At a time `t` at which `ξ t` lies in the
+isotropy algebra `𝔤_x`, this file differentiates the curves of operators on `T_x M` that the
+tangent representation `h ↦ d(h • ·)_x` (Tau Ceti's `TauCeti.tangentRepresentation`) makes of
+`g`: in matrix notation, with `ρ` the tangent representation and `A` the linearized isotropy action
 `TauCeti.isotropyLinearization`, if `g⁻¹ g' = ξ` then `(ρ g)' = ρ g ∘ A_ξ` and
 `(ρ g⁻¹)' = -A_ξ ∘ ρ g⁻¹`.
 
@@ -134,22 +134,22 @@ private theorem hasDerivWithinAt_tangentCoord_apply {φ : ℝ → G} {t : ℝ}
     (one_smul ℝ η)
 
 /-- **The tangent representation along a curve in the stabilizer.** Let `g` have
-left-trivialized derivative `ξ` on `s`, with values in the stabilizer of `x` and each `ξ t` in
-the isotropy algebra `𝔤_x`. Then for `w ∈ T_x M` the curve `u ↦ d(g u • ·)_x w` has derivative
-`d(g t • ·)_x (A_{ξ t} w)` within `s` at each `t ∈ s`, where `A` is the linearized isotropy
-action. -/
+left-trivialized derivative `ξ` on `s` and take values in the stabilizer of `x` on `s`, and
+let `t ∈ s` with `ξ t` in the isotropy algebra `𝔤_x`. Then for `w ∈ T_x M` the curve
+`u ↦ d(g u • ·)_x w` has derivative `d(g t • ·)_x (A_{ξ t} w)` within `s` at `t`, where `A` is
+the linearized isotropy action. -/
 theorem HasLeftTrivializedDerivOn.hasDerivWithinAt_mfderiv_smul_apply
     (hg : HasLeftTrivializedDerivOn g ξ s) (hgx : ∀ t ∈ s, g t ∈ stabilizer G x)
-    (hξ : ∀ t ∈ s, ξ t ∈ (InfinitesimalAction.fundamental I G I' M).isotropy x) {t : ℝ}
-    (ht : t ∈ s) (w : E') :
+    {t : ℝ} (ht : t ∈ s) (hξ : ξ t ∈ (InfinitesimalAction.fundamental I G I' M).isotropy x)
+    (w : E') :
     HasDerivWithinAt (fun u ↦ (mfderiv I' I' (fun y : M ↦ g u • y) x : E' →L[ℝ] E') w)
       ((mfderiv I' I' (fun y : M ↦ g t • y) x : E' →L[ℝ] E')
-        (isotropyLinearization I' x ⟨ξ t, hξ t ht⟩ w)) s t := by
+        (isotropyLinearization I' x ⟨ξ t, hξ⟩ w)) s t := by
   have : LieGroup I 1 G := LieGroup.of_le (n := minSmoothness ℝ 3) (by norm_num)
   have hd (h : G) : MDifferentiableAt I' I' (fun y : M ↦ h • y) x :=
     (ContMDiffSMul.contMDiff_const_smul (I := I) (n := ∞) h x).mdifferentiableAt (by simp)
   have hk := hasDerivWithinAt_tangentCoord_apply (hg.hasMFDerivWithinAt_inv_mul ht)
-    (inv_mul_cancel _) (hξ t ht) w
+    (inv_mul_cancel _) hξ w
   let T : E' →L[ℝ] E' := mfderiv I' I' (fun y : M ↦ g t • y) x
   refine (T.hasFDerivAt.comp_hasDerivWithinAt t hk).congr_of_mem (fun u hu ↦ ?_) ht
   -- On `s`, `g u = g t * k u` with `k u = (g t)⁻¹ * g u` fixing `x`: the chain rule.
@@ -162,16 +162,16 @@ theorem HasLeftTrivializedDerivOn.hasDerivWithinAt_mfderiv_smul_apply
     (mfderiv_comp_apply_of_eq x (hd _) (hd _) (mem_stabilizer_iff.1 hku) w)
 
 /-- **The inverse tangent representation along a curve in the stabilizer.** Let `g` have
-left-trivialized derivative `ξ` on `s`, with values in the stabilizer of `x` and each `ξ t` in
-the isotropy algebra `𝔤_x`. Then for `w ∈ T_x M` the curve `u ↦ d((g u)⁻¹ • ·)_x w` has
-derivative `-A_{ξ t} (d((g t)⁻¹ • ·)_x w)` within `s` at each `t ∈ s`, where `A` is the
-linearized isotropy action. -/
+left-trivialized derivative `ξ` on `s` and take values in the stabilizer of `x` on `s`, and
+let `t ∈ s` with `ξ t` in the isotropy algebra `𝔤_x`. Then for `w ∈ T_x M` the curve
+`u ↦ d((g u)⁻¹ • ·)_x w` has derivative `-A_{ξ t} (d((g t)⁻¹ • ·)_x w)` within `s` at `t`,
+where `A` is the linearized isotropy action. -/
 theorem HasLeftTrivializedDerivOn.hasDerivWithinAt_mfderiv_inv_smul_apply
     (hg : HasLeftTrivializedDerivOn g ξ s) (hgx : ∀ t ∈ s, g t ∈ stabilizer G x)
-    (hξ : ∀ t ∈ s, ξ t ∈ (InfinitesimalAction.fundamental I G I' M).isotropy x) {t : ℝ}
-    (ht : t ∈ s) (w : E') :
+    {t : ℝ} (ht : t ∈ s) (hξ : ξ t ∈ (InfinitesimalAction.fundamental I G I' M).isotropy x)
+    (w : E') :
     HasDerivWithinAt (fun u ↦ (mfderiv I' I' (fun y : M ↦ (g u)⁻¹ • y) x : E' →L[ℝ] E') w)
-      (-isotropyLinearization I' x ⟨ξ t, hξ t ht⟩
+      (-isotropyLinearization I' x ⟨ξ t, hξ⟩
         ((mfderiv I' I' (fun y : M ↦ (g t)⁻¹ • y) x : E' →L[ℝ] E') w)) s t := by
   have : LieGroup I 1 G := LieGroup.of_le (n := minSmoothness ℝ 3) (by norm_num)
   have hd (h : G) : MDifferentiableAt I' I' (fun y : M ↦ h • y) x :=
@@ -181,10 +181,10 @@ theorem HasLeftTrivializedDerivOn.hasDerivWithinAt_mfderiv_inv_smul_apply
     ((hg.hasMFDerivWithinAt_inv_mul ht).inv_of_eq_one (inv_mul_cancel _)).congr_mfderiv
     -- The two sides differ in the tangent space, at `g t` or at `1`, in which they are read.
     (by ext; exact (smul_neg (1 : ℝ) (ξ t)).symm)
-  have hk := hasDerivWithinAt_tangentCoord_apply hφ (by simp) (neg_mem (hξ t ht))
+  have hk := hasDerivWithinAt_tangentCoord_apply hφ (by simp) (neg_mem hξ)
     ((mfderiv I' I' (fun y : M ↦ (g t)⁻¹ • y) x : E' →L[ℝ] E') w)
-  have hA : isotropyLinearization I' x ⟨-ξ t, neg_mem (hξ t ht)⟩ =
-      -isotropyLinearization I' x ⟨ξ t, hξ t ht⟩ := by
+  have hA : isotropyLinearization I' x ⟨-ξ t, neg_mem hξ⟩ =
+      -isotropyLinearization I' x ⟨ξ t, hξ⟩ := by
     rw [← map_neg]
     rfl
   rw [hA] at hk
