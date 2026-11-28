@@ -60,10 +60,8 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
 * `SymplecticGeometry.isComplexifiedAction_of_smul_eq_mulVec`: if `Gc` acts on `ℂⁿ⁺¹` through a
   smooth representation `ρ` with `dρ (C.cplx Z) = i • dρ Z`, and `G` through `ρ ∘ C.toHom`, the
   action of `Gc` on `ℂⁿ⁺¹` is a complexified action for multiplication by `i`. The generator of
-  `Z` at `w` is `dρ Z *ᵥ w` (`SymplecticGeometry.fundamentalVectorField_eq_mfderiv_mulVec`, the
-  chain rule for the orbit map `g ↦ ρ g *ᵥ w`, as in
-  `TauCeti.Lie.fundamentalVectorField_unitarySubgroup`), so the identity on `dρ` gives
-  `X_{iZ} = i X_Z`.
+  `Z` at `w` is `dρ Z *ᵥ w` (`TauCeti.Lie.fundamentalVectorField_eq_mfderiv_mulVec`), so the
+  identity on `dρ` gives `X_{iZ} = i X_Z`.
 * `SymplecticGeometry.projectivizationMoment I φ`: for `G` acting on `ℂⁿ⁺¹` through a
   homomorphism `φ` into the matrix unitary Lie group `unitarySubgroup (GL (Fin (n + 1)) ℂ)`, the
   map `x ↦ μ x ∘ dφ`, where `μ = SymplecticGeometry.unitaryProjectivizationMoment n` is half of
@@ -143,8 +141,8 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   §5.7.
 * [V. Georgoulas, J. W. Robbin, D. A. Salamon, *The moment-weight inequality and the
-  Hilbert–Mumford criterion*][GeorgoulasRobbinSalamon2021], Lemma 8.4, Theorem 8.5 and
-  Theorem 12.4.
+  Hilbert–Mumford criterion*][GeorgoulasRobbinSalamon2021], Lemma 8.4, Theorem 8.5,
+  Theorem 12.4 and Theorem 12.5.
 * [A. Cannas da Silva, *Lectures on Symplectic Geometry*][CannasdaSilva2001Lectures], Section 27.1
   (the unitary action on complex projective space and its moment map).
 -/
@@ -488,33 +486,6 @@ section Representation
 open TauCeti.Lie
 open scoped Matrix.Norms.Operator TauCeti.Lie.MatrixUnitary
 
-omit [CompleteSpace EC] [LieGroup IC ∞ Gc] [T2Space Gc] [BoundarylessManifold IC Gc]
-  [DistribMulAction G (Fin (n + 1) → ℂ)]
-  [SMulCommClass G ℂ (Fin (n + 1) → ℂ)] [SMulCommClass Gc ℂ (Fin (n + 1) → ℂ)]
-  [ContMDiffSMul IC 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ Gc (Fin (n + 1) → ℂ)] in
-/-- **Generators of a matrix representation.** If `Gc` acts on `ℂⁿ⁺¹` through a smooth
-homomorphism `ρ : Gc → GL(n + 1, ℂ)`, the fundamental vector field of `Z` takes at `w` the value
-`dρ Z *ᵥ w`, where `dρ` is the derivative at `1` of `g ↦ (ρ g : Matrix _ _ ℂ)`. -/
-theorem fundamentalVectorField_eq_mfderiv_mulVec
-    (ρ : ContMDiffMonoidMorphism IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) ∞ Gc
-      (GL (Fin (n + 1)) ℂ))
-    (hsmul : ∀ (g : Gc) (v : Fin (n + 1) → ℂ),
-      g • v = (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v)
-    (Z : GroupLieAlgebra IC Gc) (w : Fin (n + 1) → ℂ) :
-    (fundamentalVectorField 𝓘(ℝ, Fin (n + 1) → ℂ) Z w : Fin (n + 1) → ℂ) =
-      (show Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ from
-        mfderiv IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
-          (fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) 1 Z) *ᵥ w := by
-  -- The orbit map of `w` is `g ↦ (ρ g : Matrix _ _ ℂ)` followed by `A ↦ A *ᵥ w`.
-  let L : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ →L[ℝ] Fin (n + 1) → ℂ :=
-    LinearMap.toContinuousLinearMap ((Matrix.mulVecBilin ℝ ℝ).flip w)
-  have hL : (fun g : Gc ↦ g • w) = L ∘ fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :=
-    funext fun g ↦ by simp [L, hsmul]
-  rw [fundamentalVectorField_apply, hL,
-    mfderiv_comp 1 L.mdifferentiableAt (ρ.mdifferentiableAt_val (by simp)), L.mfderiv_eq]
-  -- Both sides apply `A ↦ A *ᵥ w` to `dρ Z`; the tangent spaces are those of the model spaces.
-  rfl
-
 omit [SMulCommClass G ℂ (Fin (n + 1) → ℂ)]
   [SMulCommClass Gc ℂ (Fin (n + 1) → ℂ)]
   [ContMDiffSMul IC 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ Gc (Fin (n + 1) → ℂ)] in
@@ -540,8 +511,9 @@ theorem isComplexifiedAction_of_smul_eq_mulVec {C : LieComplexification I G IC G
   toHom_smul u v := by rw [hsmul, hsmulG]
   fundamentalVectorField_cplx ξ w := by
     refine .trans ?_ (ofComplexManifold_apply (E := Fin (n + 1) → ℂ) w _).symm
-    rw [fundamentalVectorField_eq_mfderiv_mulVec ρ hsmul,
-      fundamentalVectorField_eq_mfderiv_mulVec ρ hsmul, hρ, smul_mulVec]
+    have hf := ρ.mdifferentiableAt_val (g := 1) (by simp)
+    rw [fundamentalVectorField_eq_mfderiv_mulVec hsmul hf,
+      fundamentalVectorField_eq_mfderiv_mulVec hsmul hf, hρ, smul_mulVec]
 
 end Representation
 
