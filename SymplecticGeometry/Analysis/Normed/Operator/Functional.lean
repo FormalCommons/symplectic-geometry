@@ -126,14 +126,16 @@ theorem eq_zero_iff_eq_zero_of_mul_le_apply {V : Type*} [NormedAddCommGroup V] [
     fun hv ↦ (norm_le_zero_iff (a := ℓ)).1 <| nonpos_of_mul_nonpos_right
       (by simpa [hv] using mul_opNorm_le_norm_of_mul_le_apply h) hc⟩
 
-/-- If `κ * (‖a‖² + (ℓ e)²) ≤ r` for every `e` with `‖e‖ ≤ 1`, where `κ ≥ 0`, then
+/-- If `κ * (‖a‖² + (ℓ e)²) ≤ r` for every `e` with `‖e‖ ≤ 1`, then
 `κ * (‖a‖² + ‖ℓ‖²) ≤ r`. -/
 theorem mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one {V F : Type*} [NormedAddCommGroup V]
-    [NormedSpace ℝ V] [SeminormedAddCommGroup F] {ℓ : V →L[ℝ] ℝ} {a : F} {κ r : ℝ} (hκ : 0 ≤ κ)
+    [NormedSpace ℝ V] [SeminormedAddCommGroup F] {ℓ : V →L[ℝ] ℝ} {a : F} {κ r : ℝ}
     (h : ∀ e : V, ‖e‖ ≤ 1 → κ * (‖a‖ ^ 2 + ℓ e ^ 2) ≤ r) :
     κ * (‖a‖ ^ 2 + ‖ℓ‖ ^ 2) ≤ r := by
-  rcases hκ.eq_or_lt with rfl | hκ
-  · simpa using h 0 (by simp)
+  rcases le_or_gt κ 0 with hκ | hκ
+  · have := h 0 (by simp)
+    simp only [map_zero] at this
+    nlinarith [sq_nonneg ‖ℓ‖]
   have hr : ‖a‖ ^ 2 ≤ r / κ := by
     rw [le_div_iff₀ hκ, mul_comm]
     simpa using h 0 (by simp)

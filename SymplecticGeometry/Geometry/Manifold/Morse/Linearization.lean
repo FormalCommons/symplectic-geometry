@@ -11,7 +11,6 @@ public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.Morse.Index
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import TauCeti.Geometry.Manifold.VectorField.Regularity
-import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
@@ -168,7 +167,7 @@ theorem exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv {p : M}
   -- The inequality at second order, for each `e` with `‖e‖ ≤ 1`.
   have hBe (v e : E) (he : ‖e‖ ≤ 1) : κ * (‖A v‖ ^ 2 + B v e ^ 2) ≤ B v (A v) :=
     hB.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually hD₀ hY hY₀ (hev e he) v
-  exact ⟨κ, hκ, fun v ↦ (B v).mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one hκ.le (hBe v)⟩
+  exact ⟨κ, hκ, fun v ↦ (B v).mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one (hBe v)⟩
 
 /-- **The gradient-like inequality at fourth order, along the kernel of the Hessian.** Let `X` be
 gradient-like for `f` near a critical point `p` of `f` (`TauCeti.IsGradientLikeAt`), let `f` be
@@ -217,7 +216,7 @@ theorem exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero {p : M}
     rw [hA.fderiv]
     exact (ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le hc₂ h₂).le he
   exact ⟨κ, hκ, fun w ↦
-    ContinuousLinearMap.mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one hκ.le fun e' he' ↦
+    ContinuousLinearMap.mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one fun e' he' ↦
       (hf.fderiv_right (m := 3) (by norm_num))
         |>.mul_norm_sq_add_sq_le_of_eventually_of_fderiv_apply_eq_zero
         hD₀ he hY hY₀ hYe (hev e' he') w⟩
