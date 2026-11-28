@@ -29,7 +29,7 @@ that function is the normal form `TauCeti.BirthDeathChart.normalForm`. These are
 `H = f̃' - f̃`, which cuts `t H` off without losing the gradient-like inequality, as in the proofs
 of Proposition 9.23 and Lemma 12.9 of [CieliebakEliashberg2012].
 
-The first two estimates are `TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`. They give
+The first two estimates are `TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂`. They give
 `c ‖X̃‖ ≤ ‖Df̃‖` and `c ‖Df̃'‖ ≤ ‖X̃‖`, hence `‖D(f̃' - f̃)‖ ≤ (1 + 1 / c²) ‖Df̃‖`
 (`ContinuousLinearMap.norm_sub_le_of_mul_le_apply`), and the mean value inequality along rays
 (`SymplecticGeometry.norm_le_mul_norm_mul_norm_fderiv_of_norm_fderiv_le`) gives the third.
@@ -89,21 +89,15 @@ theorem IsGradientLikeAt.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm
           fderiv ℝ (f' ∘ e.symm) z (mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z)))) ∧
       ∀ z ∈ ball (0 : E) r₀,
         |f' (e.symm z) - f (e.symm z)| ≤ A * ‖z‖ * ‖fderiv ℝ (f ∘ e.symm) z‖ := by
-  obtain ⟨r₁, hr₁, c₁, hc₁, hr₁t, h₁⟩ := hX.exists_mul_le_fderiv_comp_symm he hp
-  obtain ⟨r₂, hr₂, c₂, hc₂, -, h₂⟩ := hX'.exists_mul_le_fderiv_comp_symm he hp
-  rw [hep] at hr₁t h₁ h₂
+  obtain ⟨r₁, hr₁, c, hc, hr₁t, h⟩ := hX.exists_mul_le_fderiv_comp_symm₂ hX' he hp
+  rw [hep] at hr₁t h
   -- A ball around `0` that `e.symm` maps to where `f'` is differentiable.
   have hn : e.symm ⁻¹' {y | MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f' y} ∈ 𝓝 (0 : E) := by
     rw [← hep]
     exact (e.continuousAt_symm (e.map_source hp)).preimage_mem_nhds (by rwa [e.left_inv hp])
   obtain ⟨r₃, hr₃, hball⟩ := Metric.mem_nhds_iff.1 hn
-  set r₀ := min (min r₁ r₂) r₃
-  set c := min c₁ c₂
-  have hc : 0 < c := lt_min hc₁ hc₂
-  have hs₁ : ball (0 : E) r₀ ⊆ ball 0 r₁ := ball_subset_ball ((min_le_left _ _).trans
-    (min_le_left _ _))
-  have hs₂ : ball (0 : E) r₀ ⊆ ball 0 r₂ := ball_subset_ball ((min_le_left _ _).trans
-    (min_le_right _ _))
+  set r₀ := min r₁ r₃
+  have hs₁ : ball (0 : E) r₀ ⊆ ball 0 r₁ := ball_subset_ball (min_le_left _ _)
   have hs₃ : ball (0 : E) r₀ ⊆ ball 0 r₃ := ball_subset_ball (min_le_right _ _)
   have hst : ball (0 : E) r₀ ⊆ e.target := hs₁.trans hr₁t
   have he1 : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
@@ -117,19 +111,9 @@ theorem IsGradientLikeAt.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm
   have hdf' : DifferentiableOn ℝ (f' ∘ e.symm) (ball 0 r₀) := fun z hz ↦
     (mdifferentiableAt_iff_differentiableAt.1 ((hball (hs₃ hz)).comp z
       (mdifferentiableAt_symm_of_mem_maximalAtlas he1 (hst hz)))).differentiableWithinAt
-  have hle₁ : ∀ z ∈ ball (0 : E) r₀,
-      c * (‖mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z))‖ ^ 2 +
-          ‖fderiv ℝ (f ∘ e.symm) z‖ ^ 2) ≤
-        fderiv ℝ (f ∘ e.symm) z (mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z))) :=
-    fun z hz ↦ (mul_le_mul_of_nonneg_right (min_le_left _ _) (by positivity)).trans
-      (h₁ z (hs₁ hz))
-  have hle₂ : ∀ z ∈ ball (0 : E) r₀,
-      c * (‖mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z))‖ ^ 2 +
-          ‖fderiv ℝ (f' ∘ e.symm) z‖ ^ 2) ≤
-        fderiv ℝ (f' ∘ e.symm) z (mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z))) :=
-    fun z hz ↦ (mul_le_mul_of_nonneg_right (min_le_right _ _) (by positivity)).trans
-      (h₂ z (hs₂ hz))
-  refine ⟨r₀, lt_min (lt_min hr₁ hr₂) hr₃, c, hc, (1 + 1 / c ^ 2) * K, by positivity, hst, hdf,
+  have hle₁ (z : E) (hz : z ∈ ball (0 : E) r₀) := (h z (hs₁ hz)).1
+  have hle₂ (z : E) (hz : z ∈ ball (0 : E) r₀) := (h z (hs₁ hz)).2
+  refine ⟨r₀, lt_min hr₁ hr₃, c, hc, (1 + 1 / c ^ 2) * K, by positivity, hst, hdf,
     hdf', hle₁, hle₂, fun z hz ↦ ?_⟩
   -- The primitive estimate for `H = f̃' - f̃`.
   have hH0 : (f' ∘ e.symm - f ∘ e.symm) 0 = 0 := by

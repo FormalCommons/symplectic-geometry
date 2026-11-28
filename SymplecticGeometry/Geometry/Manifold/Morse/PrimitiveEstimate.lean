@@ -20,7 +20,7 @@ Let `X` be gradient-like near `p` both for `f` and for `f'`, two functions with 
 read everything in a chart `e` at `p`: `f̃ = f ∘ e.symm`, `f̃' = f' ∘ e.symm`, and `X̃` the field
 pushed forward by `de`. Near `e p`, both `f̃` and `f̃'` satisfy the gradient-like inequality
 `c (‖X̃‖² + ‖Df̃‖²) ≤ Df̃ (X̃)` for the norm of the model space, with one constant `c > 0`
-(`TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`). Two such inequalities for the same
+(`TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂`). Two such inequalities for the same
 vector give `c ‖X̃‖ ≤ ‖Df̃‖` and `c ‖Df̃'‖ ≤ ‖X̃‖`, so the difference `H = f̃' - f̃` has
 `‖DH‖ ≤ (1 + 1 / c²) ‖Df̃‖` (`ContinuousLinearMap.norm_sub_le_of_mul_le_apply`).
 
@@ -78,31 +78,21 @@ theorem IsGradientLikeAt.exists_norm_fderiv_sub_comp_symm_le {f f' : M → ℝ}
           ‖fderiv ℝ (f' ∘ e.symm) z‖ ^ 2) ≤
         fderiv ℝ (f' ∘ e.symm) z (mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z))) ∧
       ‖fderiv ℝ (f' ∘ e.symm - f ∘ e.symm) z‖ ≤ (1 + 1 / c ^ 2) * ‖fderiv ℝ (f ∘ e.symm) z‖ := by
-  obtain ⟨r₁, hr₁, c₁, hc₁, -, h₁⟩ := hX.exists_mul_le_fderiv_comp_symm he hp
-  obtain ⟨r₂, hr₂, c₂, hc₂, -, h₂⟩ := hX'.exists_mul_le_fderiv_comp_symm he hp
+  obtain ⟨r₁, hr₁, c, hc, ht, h⟩ := hX.exists_mul_le_fderiv_comp_symm₂ hX' he hp
   -- The points of the chart where `f` and `f'` are differentiable form a neighbourhood of `e p`.
-  have hcont := e.continuousAt_symm (e.map_source hp)
   have hD : e.symm ⁻¹' {y | MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f y ∧
       MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f' y} ∈ 𝓝 (e p) :=
-    hcont.preimage_mem_nhds (by rw [e.left_inv hp]; exact hf.and hf')
-  obtain ⟨r₀, hr₀, hball⟩ := Metric.mem_nhds_iff.1 (inter_mem (inter_mem (inter_mem
-    (ball_mem_nhds _ hr₁) (ball_mem_nhds _ hr₂)) hD)
-    (e.open_target.mem_nhds (e.map_source hp)))
+    (e.continuousAt_symm (e.map_source hp)).preimage_mem_nhds
+      (by rw [e.left_inv hp]; exact hf.and hf')
+  obtain ⟨r₀, hr₀, hball⟩ := Metric.mem_nhds_iff.1 (inter_mem (ball_mem_nhds _ hr₁) hD)
   have he₁ : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
     IsManifold.maximalAtlas_subset_of_le (by simp) he
-  -- The common constant.
-  set c := min c₁ c₂
-  have hc : 0 < c := lt_min hc₁ hc₂
-  refine ⟨r₀, hr₀, c, hc, fun z hz ↦ (hball hz).2, fun z hz ↦ ?_⟩
-  obtain ⟨⟨⟨hz₁, hz₂⟩, hfz, hf'z⟩, hzt⟩ := hball hz
-  have hsymm := mdifferentiableAt_symm_of_mem_maximalAtlas he₁ hzt
+  refine ⟨r₀, hr₀, c, hc, fun z hz ↦ ht (hball hz).1, fun z hz ↦ ?_⟩
+  obtain ⟨hz₁, hfz, hf'z⟩ := hball hz
+  have hsymm := mdifferentiableAt_symm_of_mem_maximalAtlas he₁ (ht hz₁)
   have hdf : DifferentiableAt ℝ (f ∘ e.symm) z := (hfz.comp z hsymm).differentiableAt
   have hdf' : DifferentiableAt ℝ (f' ∘ e.symm) z := (hf'z.comp z hsymm).differentiableAt
-  -- Shrinking the constant keeps the inequalities, whose right sides are at least the left.
-  have hmono {c' : ℝ} (hc' : c ≤ c') {a b : ℝ} (hab : c' * a ≤ b) (ha : 0 ≤ a) : c * a ≤ b :=
-    (mul_le_mul_of_nonneg_right hc' ha).trans hab
-  have i₁ := hmono (min_le_left _ _) (h₁ z hz₁) (by positivity)
-  have i₂ := hmono (min_le_right _ _) (h₂ z hz₂) (by positivity)
+  obtain ⟨i₁, i₂⟩ := h z hz₁
   refine ⟨hdf, hdf', i₁, i₂, ?_⟩
   rw [fderiv_sub hdf' hdf]
   exact ContinuousLinearMap.norm_sub_le_of_mul_le_apply hc i₁ i₂
