@@ -40,7 +40,8 @@ the first term being extended by zero off `W`.
 
 ## Implementation notes
 
-The smoothness of the first term is `TauCeti.isSmoothForm_fun_smul_of_mpullback_subtypeVal`.
+The form `τ'` is the blend `TauCeti.SmoothForm.blend` of `ψ^* τ`, smooth over `W`, and
+`pr₂^* σ` by the weight `(x, y) ↦ χ x`.
 Vertical closedness is the blending lemma
 `TauCeti.RoughForm.IsVerticallyClosedOn.smul_add_one_sub_smul_of_tsupport_subset`, for the
 weight `χ` supported in `W`. Its hypotheses hold: over `W`, `ψ^* τ` is vertically closed by
@@ -116,9 +117,7 @@ theorem MapFiber.Atlas.IsContMDiff.exists_isVerticallyClosed_eq_mpullback_patchM
     SmoothForm.mpullback Prod.snd contMDiff_snd σ
   set ν := νs.val
   have hWo : IsOpen W := e.isOpen_patchSet b₀
-  have hbφ : b ∈ φ.source := by rw [extChartAt_source]; exact hb.2
-  have hbW : φ b ∈ W :=
-    e.mem_patchSet_iff.2 ⟨φ.map_source hbφ, by rw [φ.left_inv hbφ]; exact hb.1⟩
+  have hbW : φ b ∈ W := e.extChartAt_mem_patchSet hb
   -- A bump function `χ` on `EB`, equal to `1` near `φ b` and supported in `W`.
   obtain ⟨ε, hε, hεW⟩ := Metric.isOpen_iff.1 hWo _ hbW
   let χ : ContDiffBump (φ b) := ⟨ε / 4, ε / 2, by positivity, by linarith⟩
@@ -134,12 +133,8 @@ theorem MapFiber.Atlas.IsContMDiff.exists_isVerticallyClosed_eq_mpullback_patchM
   -- The facts about the two forms that are blended.
   set WU : TopologicalSpace.Opens (EB × F) := ⟨W ×ˢ univ, hWo.prod isOpen_univ⟩
   have hμ := hA.contMDiffOn_mpullback_patchMap b' b₀ τ
-  have h₁ := isSmoothForm_fun_smul_of_mpullback_subtypeVal (W := WU) hg hgW
-    (isSmoothForm_mpullback_subtypeVal_of_contMDiffOn hμ)
-  have h₂ := νs.isSmoothForm.fun_smul ((contMDiff_const (c := (1 : ℝ))).sub hg)
-  let τ' : SmoothTwoForm (𝓘(ℝ, EB).prod IF) (EB × F) :=
-    ⟨fun z ↦ χ z.1 • μ z + (1 - χ z.1) • ν z, (h₁.add h₂).mem_smoothBundleForms⟩
-  have hτ' (z : EB × F) : τ'.val z = χ z.1 • μ z + (1 - χ z.1) • ν z := rfl
+  have hμW := isSmoothForm_mpullback_subtypeVal_of_contMDiffOn (U := WU) hμ
+  let τ' : SmoothTwoForm (𝓘(ℝ, EB).prod IF) (EB × F) := SmoothForm.blend _ hg hgW μ hμW νs
   have : Nonempty B := ⟨b⟩
   have hσc : σ.IsClosed := hτ.isClosed_of_restrictsTo hA hτσ
   have hνc : RoughForm.IsVerticallyClosedOn 𝓘(ℝ, EB) Prod.fst ν univ :=
@@ -157,23 +152,23 @@ theorem MapFiber.Atlas.IsContMDiff.exists_isVerticallyClosed_eq_mpullback_patchM
       fun hx ↦ by rw [← RoughForm.fiberComponent_apply, hfibμ hx]⟩
   have hχ0 {x : EB} (hx : x ∉ W) : χ x = 0 := image_eq_zero_of_notMem_tsupport fun h ↦ hx (hχW h)
   -- Over `U`, `χ = 1`, so `τ'` is `ψ^* τ`.
-  have hU {z : EB × F} (hz : z.1 ∈ Metric.ball (φ b) (ε / 4)) : τ'.val z = μ z := by
-    rw [hτ', χ.one_of_mem_closedBall (Metric.ball_subset_closedBall hz), one_smul, sub_self,
-      zero_smul, add_zero]
+  have hU {z : EB × F} (hz : z.1 ∈ Metric.ball (φ b) (ε / 4)) : τ'.val z = μ z :=
+    SmoothForm.blend_apply_of_eq_one hg hgW hμW νs
+      (χ.one_of_mem_closedBall (Metric.ball_subset_closedBall hz))
   refine ⟨Metric.ball (φ b) (ε / 4), Metric.isOpen_ball, Metric.mem_ball_self (by positivity),
     τ', fun x ↦ ?_, ?_, fun z hz ↦ hU hz.1, fun c hc hcU y ↦ ?_⟩
   · -- The fibre components.
-    have hval : τ'.val = (fun z ↦ χ z.1 • μ z) + fun z ↦ (1 - χ z.1) • ν z :=
-      funext fun z ↦ by rw [Pi.add_apply, hτ']
     refine Subtype.ext ?_
-    rw [SmoothTwoForm.coe_smoothFiberComponent, hval, RoughForm.fiberComponent_add,
-      RoughForm.fiberComponent_fun_smul_fst,
+    rw [SmoothTwoForm.coe_smoothFiberComponent, SmoothForm.coe_blend, RoughForm.fiberComponent_add]
+    simp only [Pi.smul_def', Pi.sub_apply, Pi.one_apply]
+    rw [RoughForm.fiberComponent_fun_smul_fst,
       RoughForm.fiberComponent_fun_smul_fst (f := fun x ↦ 1 - χ x), hfibν]
     by_cases hx : x ∈ W
     · rw [hfibμ hx, ← add_smul, add_sub_cancel, one_smul]
     · rw [hχ0 hx, zero_smul, zero_add, sub_zero, one_smul]
   · -- Vertical closedness.
-    rw [← SmoothTwoForm.isVerticallyClosedOn_univ_iff, show τ'.val = _ from funext hτ']
+    rw [← SmoothTwoForm.isVerticallyClosedOn_univ_iff, SmoothForm.coe_blend]
+    simp only [Pi.add_def, Pi.smul_def', Pi.sub_apply, Pi.one_apply]
     refine RoughForm.IsVerticallyClosedOn.smul_add_one_sub_smul_of_tsupport_subset (f := χ)
       (proj := Prod.fst) hχW continuous_fst
       (prod_univ (s := W) ▸

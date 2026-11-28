@@ -34,7 +34,8 @@ preserves the determinant; this carries the statement from `m` to `1 + m`. Path-
 For `SU(ι)`, the map `A ↦ A · diag(1, …, star (det A), …, 1)` is a retraction of `U(ι)` onto
 `SU(ι)` (Tau Ceti's `Matrix.UnitaryGroup.toSpecialUnitaryAt`).
 A loop in `SU(ι)` has constant determinant, so it is null-homotopic in `U(ι)` by injectivity on
-`π₁`, and the retraction carries this null-homotopy back into `SU(ι)`.
+`π₁`, and the retraction carries this null-homotopy back into `SU(ι)`. That `SU(ι)` is path
+connected is Tau Ceti's `Matrix.specialUnitaryGroup.instPathConnectedSpace`.
 
 For an empty index type both groups are a point, so the fundamental group of `U(ι)` is trivial and
 the determinant is not surjective on `π₁`: the hypothesis `Nonempty ι` cannot be dropped.
@@ -218,9 +219,6 @@ private theorem simplyConnectedSpace_specialUnitaryGroup_of_nonempty [Nonempty �
     Subtype.ext (toSpecialUnitaryAt_of_det_eq_one i₀ (mem_specialUnitaryGroup_iff.1 A.property).2)
   have hrs : r.comp s = ContinuousMap.id _ :=
     ContinuousMap.ext hret
-  have : PathConnectedSpace (specialUnitaryGroup ι ℂ) :=
-    Function.Surjective.pathConnectedSpace (f := r)
-      (fun A ↦ ⟨s A, hret A⟩) r.continuous
   -- A loop in `SU(ι)` becomes, in `U(ι)`, a loop with constant determinant, so it is trivial in
   -- `π_1(U(ι))`; the retraction brings it back.
   have : Subsingleton (HomotopyGroup (Fin 1) (specialUnitaryGroup ι ℂ) 1) := by
