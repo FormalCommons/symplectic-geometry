@@ -38,7 +38,7 @@ trivializing cover is used.
 If moreover `proj` is smooth, `B` is a Hausdorff `σ`-compact manifold modelled on a
 finite-dimensional space, and one of the degree-zero classes is the class of the constant
 function `1`, then the de Rham pull-back `proj^* : H^m_dR(B) → H^m_dR(M)` is injective for
-`m ≤ n` (`TopCat.deRhamCohomology_map_injective_of_lerayHirsch`).
+`m ≤ n` (`TauCeti.deRhamCohomology.map_injective_of_lerayHirsch`).
 
 ## Proof
 
@@ -117,6 +117,12 @@ theorem lerayHirsch_deRhamHom_bijective (hproj : Continuous proj) {κ : Type*} (
 
 end Bijective
 
+end TopCat
+
+open TopCat
+
+namespace TauCeti.deRhamCohomology
+
 section Injective
 
 variable {EB : Type} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
@@ -135,7 +141,7 @@ variable {EB : Type} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensi
 `σ`-compact manifold `B` modelled on a finite-dimensional space, if one of the degree-zero classes
 `c 0 i₀` is the class of the constant function `1`, then the pull-back
 `proj^* : H^m_dR(B) → H^m_dR(M)` is injective for every `m ≤ n`. -/
-theorem deRhamCohomology_map_injective_of_lerayHirsch (hproj : ContMDiff IM IB ∞ proj)
+theorem map_injective_of_lerayHirsch (hproj : ContMDiff IM IB ∞ proj)
     {κ : Type*} (s : Finset κ)
     (t : κ → Trivialization F proj) (hcover : ⋃ j ∈ s, (t j).baseSet = Set.univ)
     (ht : ∀ j ∈ s, ContMDiffOn (IB.prod IF) IM ∞ (t j).toOpenPartialHomeomorph.symm (t j).target)
@@ -162,4 +168,4 @@ theorem deRhamCohomology_map_injective_of_lerayHirsch (hproj : ContMDiff IM IB �
 
 end Injective
 
-end TopCat
+end TauCeti.deRhamCohomology
