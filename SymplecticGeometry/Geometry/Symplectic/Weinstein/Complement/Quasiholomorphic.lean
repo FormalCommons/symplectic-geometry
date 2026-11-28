@@ -7,7 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
+public import Mathlib.Analysis.InnerProductSpace.Dual
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.BoundedSMul
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Log
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
 
@@ -54,6 +58,14 @@ Giroux takes `κ ∈ [0, 1)`. The predicate is defined for every real `κ`; the 
   rank-one form `(dρ_x + i ρ(x) β_x) ⊗ u x`, and the norms of its two parts are half the norms of
   these two covectors (`TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_smulRight`,
   `TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_smulRight`).
+* `SymplecticGeometry.IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply`: the
+  pointwise estimate of the proof of Giroux's Lemma 12. With `φ = -log ‖s‖` and `X` the vector
+  dual, through the metric, to `-β_x ∘ J x`,
+  `(1 - κ²) (‖X‖² + ‖dφ_x‖²) ≤ 2 (1 + κ²) dφ_x X`. Since `dφ_x = -ρ(x)⁻¹ dρ_x` (by
+  `mvfderiv_log_comp`), dividing the previous inequality by `ρ(x)` gives
+  `‖dφ_x + β_x ∘ J x‖ ≤ κ ‖dφ_x - β_x ∘ J x‖`, and
+  `one_sub_sq_mul_le_real_inner_neg_of_norm_add_le_mul_norm_sub`, applied to the dual vectors
+  (`InnerProductSpace.toDual` is an isometry), gives the estimate.
 
 ## References
 
@@ -225,6 +237,58 @@ theorem IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add
   have h := hs x
   rw [hD, J.norm_zeroOnePart_smulRight hJ, J.norm_oneZeroPart_smulRight hJ, ha, hb, hu] at h
   linarith
+
+/-- **The pointwise estimate of Giroux's Lemma 12.** Let `s` be a `κ`-quasiholomorphic section
+of `PowerBundle P k`, differentiable at `x` with `s x ≠ 0`, and suppose that `J x` preserves the
+norm of the Riemannian metric at `x`. Let `φ = -log ‖s‖`, let `β_x v = ⟪i u x, D_k u x v⟫` for the
+unit section `u = ‖s‖⁻¹ • s`, as in `SymplecticGeometry.powerConnection_eq_smul_inv_norm_smul`,
+and let `X` be the tangent vector at `x` dual, through the Riemannian metric, to the covector
+`-β_x ∘ J x`, that is `⟪X, v⟫ = -β_x (J x v)`. Then
+`(1 - κ²) (‖X‖² + ‖dφ_x‖²) ≤ 2 (1 + κ²) dφ_x X`.
+
+For `0 ≤ κ < 1`, as Giroux takes it, this says that `dφ_x X` is at least
+`(1 - κ²) / (2 (1 + κ²))` times `‖X‖² + ‖dφ_x‖²`. -/
+theorem IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply [FiniteDimensional ℝ E]
+    (hs : IsQuasiholomorphic J α k κ s) {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hx : s x ≠ 0) :
+    (1 - κ ^ 2) * (‖-(InnerProductSpace.toDual ℝ (TangentSpace I x)).symm
+        ((innerSL ℝ (Complex.I • (‖s x‖⁻¹ • s x)) ∘L
+          powerConnection α k (fun y ↦ ‖s y‖⁻¹ • s y) x) ∘L J.toEndomorphism x)‖ ^ 2 +
+        ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
+      2 * (1 + κ ^ 2) * mvfderiv I (fun y ↦ -Real.log ‖s y‖) x
+        (-(InnerProductSpace.toDual ℝ (TangentSpace I x)).symm
+          ((innerSL ℝ (Complex.I • (‖s x‖⁻¹ • s x)) ∘L
+            powerConnection α k (fun y ↦ ‖s y‖⁻¹ • s y) x) ∘L J.toEndomorphism x)) := by
+  set dρ := mvfderiv I (fun y ↦ ‖s y‖) x
+  set B := (innerSL ℝ (Complex.I • (‖s x‖⁻¹ • s x)) ∘L
+    powerConnection α k (fun y ↦ ‖s y‖⁻¹ • s y) x) ∘L J.toEndomorphism x
+  set e := InnerProductSpace.toDual ℝ (TangentSpace I x)
+  have he (f : TangentSpace I x →L[ℝ] ℝ) (v : TangentSpace I x) : ⟪e.symm f, v⟫_ℝ = f v :=
+    InnerProductSpace.toDual_symm_apply
+  have h := hs.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add hJ hd hx
+  have hρ : 0 < ‖s x‖ := norm_pos_iff.2 hx
+  -- `dφ_x = -ρ(x)⁻¹ dρ_x`.
+  rw [show (fun y ↦ -Real.log ‖s y‖) = -fun y ↦ Real.log ‖s y‖ from rfl, mvfderiv_neg,
+    mvfderiv_log_comp (hd.norm_bundle hx) hρ.ne', ← neg_smul]
+  set ρ := ‖s x‖
+  -- `dφ_x + B = -ρ(x)⁻¹ (dρ_x - ρ(x) B)` and `dφ_x - B = -ρ(x)⁻¹ (dρ_x + ρ(x) B)`.
+  have hadd : e.symm (-ρ⁻¹ • dρ) + e.symm B = -ρ⁻¹ • e.symm (dρ - ρ • B) := by
+    simp only [map_sub, map_smul, map_neg, smul_sub, smul_smul, neg_mul, inv_mul_cancel₀ hρ.ne',
+      neg_smul, one_smul]
+    abel
+  have hsub : e.symm (-ρ⁻¹ • dρ) - e.symm B = -ρ⁻¹ • e.symm (dρ + ρ • B) := by
+    simp only [map_add, map_smul, map_neg, smul_add, smul_smul, neg_mul, inv_mul_cancel₀ hρ.ne',
+      neg_smul, one_smul]
+    abel
+  have key : ‖e.symm (-ρ⁻¹ • dρ) + e.symm B‖ ≤ κ * ‖e.symm (-ρ⁻¹ • dρ) - e.symm B‖ := by
+    rw [hadd, hsub, norm_smul, norm_smul, LinearIsometryEquiv.norm_map,
+      LinearIsometryEquiv.norm_map, mul_left_comm]
+    exact mul_le_mul_of_nonneg_left h (norm_nonneg _)
+  have := one_sub_sq_mul_le_real_inner_neg_of_norm_add_le_mul_norm_sub key
+  rw [add_comm] at this
+  simpa only [norm_neg, LinearIsometryEquiv.norm_map, map_neg, he, inner_neg_right] using this
 
 end SymplecticGeometry
 
