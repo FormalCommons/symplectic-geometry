@@ -43,6 +43,13 @@ second coordinate `v` on each tangent vector `v` at a point where `f` is differe
 (`TauCeti.Manifold.mfderiv_graph_swap_snd_apply`). This is the counterpart of Tau Ceti's
 `TauCeti.Manifold.mfderiv_graph_fst_apply` for `z ↦ (z, f z)`, with the same proof.
 
+For `Φ : M × M' → M''` differentiable at `(f x, g x)`, the derivative within a set of
+`u ↦ Φ (f u, g u)` is the sum of the partial derivatives of `Φ` composed with those of `f` and
+`g` (`MDifferentiableAt.hasMFDerivWithinAt_comp_prodMk`), and for curves the velocity is the sum
+of the partial derivatives applied to the two velocities
+(`MDifferentiableAt.hasMFDerivWithinAt_comp_prodMk_smulRight`). Both follow from Mathlib's
+`mfderiv_prod_eq_add_apply` and `HasMFDerivWithinAt.prodMk`.
+
 A tangent vector of `M × M'` is in the kernel of the differential of the first projection exactly
 when its first component is zero (`mem_ker_mfderiv_fst_iff`).
 The differentials of the two projections together form an isomorphism
@@ -87,6 +94,50 @@ theorem mfderiv_uncurry_apply_mk_zero
     mfderiv (I.prod I') I'' (Function.uncurry f) (x, y) (v, 0) =
       mfderiv I I'' (fun z ↦ f z y) x v :=
   (mfderiv_prod_eq_add_apply hf).trans <| (congrArg (_ + ·) (map_zero _)).trans (add_zero _)
+
+end MDifferentiableAt
+
+namespace MDifferentiableAt
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {G : Type*} [TopologicalSpace G]
+  {J : ModelWithCorners 𝕜 F G} {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
+  {Φ : M × M' → M''}
+
+/-- **Chain rule for a map on a product.** If `Φ : M × M' → M''` is differentiable at
+`(f x, g x)` and `f`, `g` have derivatives `f'`, `g'` within `s` at `x`, then
+`u ↦ Φ (f u, g u)` has derivative within `s` at `x` the sum of the partial derivatives of `Φ`
+composed with `f'` and `g'`. -/
+theorem hasMFDerivWithinAt_comp_prodMk {s : Set N} {x : N} {f : N → M} {g : N → M'}
+    {f' : TangentSpace J x →L[𝕜] TangentSpace I (f x)}
+    {g' : TangentSpace J x →L[𝕜] TangentSpace I' (g x)}
+    (hΦ : MDifferentiableAt (I.prod I') I'' Φ (f x, g x)) (hf : HasMFDerivWithinAt J I f s x f')
+    (hg : HasMFDerivWithinAt J I' g s x g') :
+    HasMFDerivWithinAt J I'' (fun u ↦ Φ (f u, g u)) s x
+      ((mfderiv I I'' (fun a ↦ Φ (a, g x)) (f x)).comp f' +
+        (mfderiv I' I'' (fun b ↦ Φ (f x, b)) (g x)).comp g') :=
+  (hΦ.hasMFDerivAt.comp_hasMFDerivWithinAt x (hf.prodMk hg)).congr_mfderiv
+    (ContinuousLinearMap.ext fun _ ↦ mfderiv_prod_eq_add_apply hΦ)
+
+/-- **Chain rule for a map on a product, along curves.** If `Φ : M × M' → M''` is differentiable
+at `(f t, g t)` and the curves `f`, `g` have velocities `v`, `w` within `s` at `t`, then the
+curve `u ↦ Φ (f u, g u)` has velocity within `s` at `t` the sum of the partial derivatives of
+`Φ` at `(f t, g t)` applied to `v` and `w`. -/
+theorem hasMFDerivWithinAt_comp_prodMk_smulRight {s : Set 𝕜} {t : 𝕜} {f : 𝕜 → M} {g : 𝕜 → M'}
+    {v : TangentSpace I (f t)} {w : TangentSpace I' (g t)}
+    (hΦ : MDifferentiableAt (I.prod I') I'' Φ (f t, g t))
+    (hf : HasMFDerivWithinAt 𝓘(𝕜) I f s t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight v))
+    (hg : HasMFDerivWithinAt 𝓘(𝕜) I' g s t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight w)) :
+    HasMFDerivWithinAt 𝓘(𝕜) I'' (fun u ↦ Φ (f u, g u)) s t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight
+      (mfderiv I I'' (fun a ↦ Φ (a, g t)) (f t) v + mfderiv I' I'' (fun b ↦ Φ (f t, b)) (g t) w)) :=
+  (hΦ.hasMFDerivWithinAt_comp_prodMk hf hg).congr_mfderiv <| by
+    refine ContinuousLinearMap.ext_ring ?_
+    -- Both sides at `1`, restated on the tangent spaces: the source of the curve is `𝕜` only up
+    -- to `TangentSpace 𝓘(𝕜) t`, so the lemmas on `smulRight` and `comp` do not apply as such.
+    change mfderiv I I'' (fun a ↦ Φ (a, g t)) (f t) ((1 : 𝕜) • v) +
+        mfderiv I' I'' (fun b ↦ Φ (f t, b)) (g t) ((1 : 𝕜) • w) =
+      (1 : 𝕜) • (mfderiv I I'' (fun a ↦ Φ (a, g t)) (f t) v +
+        mfderiv I' I'' (fun b ↦ Φ (f t, b)) (g t) w)
+    rw [one_smul, one_smul, one_smul]
 
 end MDifferentiableAt
 

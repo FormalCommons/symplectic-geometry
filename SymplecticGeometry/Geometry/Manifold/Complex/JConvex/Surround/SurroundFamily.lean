@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.BridgeLeaf
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.BridgeLeaf.Family
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CutoffLeaf
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ShapeFamily
 
@@ -16,13 +16,13 @@ import SymplecticGeometry.Topology.ContinuousOn
 # The glued family of special `i`-convex shapes over the cylinder
 
 The family of Cieliebak and Eliashberg's Proposition 4.27, glued from the families of
-`Surround/ShapeFamily.lean`, `Surround/CutoffLeaf.lean` and `Surround/BridgeLeaf.lean`.
+`Surround/ShapeFamily.lean`, `Surround/CutoffLeaf.lean` and `Surround/BridgeLeaf/Family.lean`.
 
 * `SymplecticGeometry.surroundFamily`: the family of Proposition 4.27 over the cylinder of
   radius `δ`, glued from four pieces along `ℓ`: `sqrtSubLeaf` for `ℓ ≤ 0`, the Struwe switch
   leaves `struweSwitchLeaf` (`Surround/CutoffLeaf.lean`) up to `7 δ`, the bridge family
-  `bridgeFamily` (`Surround/BridgeLeaf.lean`) up to `2 ℓ₀`, and a given family `F` beyond. On
-  `(δ, ∞)` neighbouring pieces agree at the junctions `0`, `7 δ` and `2 ℓ₀`
+  `bridgeFamily` (`Surround/BridgeLeaf/Family.lean`) up to `2 ℓ₀`, and a given family `F` beyond.
+  On `(δ, ∞)` neighbouring pieces agree at the junctions `0`, `7 δ` and `2 ℓ₀`
   (`SymplecticGeometry.surroundFamily_eq_struweSwitchLeaf`,
   `SymplecticGeometry.surroundFamily_eqOn_bridgeFamily`,
   `SymplecticGeometry.surroundFamily_eqOn_of_ge`). Where `ℓ < 0`, `δ < r` and `|ℓ| < 8 r`, the
