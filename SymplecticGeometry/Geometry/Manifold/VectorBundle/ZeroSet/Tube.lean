@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Metric
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 import TauCeti.Topology.Order.Sublevel
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.MorseBott
+import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 
 /-!
 # A thin tube around the zero set of a transverse section retracts onto it
@@ -125,8 +126,7 @@ theorem exists_pos_forall_retraction_sublevel_norm_sq [CompactSpace X] [T2Space 
   let i := SmoothEmbedding.ofTransverseSection hn hsm hs hE
   have hi : range i = {x | s x = 0} := SmoothEmbedding.range_ofTransverseSection hn hsm hs hE
   have : CompactSpace ↥{x : X | s x = 0} :=
-    isCompact_iff_compactSpace.1 (hi ▸ (SmoothEmbedding.isClosed_range_ofTransverseSection hn hsm hs
-      hE)).isCompact
+    VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hsm.continuous
   have : Nonempty ↥{x : X | s x = 0} := ⟨⟨x₀, hx₀⟩⟩
   have hcrit := SmoothEmbedding.isNondegenerateCriticalSubmanifold_norm_sq_ofTransverseSection
     hn hsm hs hE (by simp)

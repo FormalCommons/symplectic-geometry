@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
+import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import TauCeti.Analysis.Calculus.Morse.Index
 import TauCeti.Analysis.ODE.ExponentialDichotomy
@@ -259,19 +260,20 @@ theorem IsGradientLike.exists_pos_mul_norm_sq_le_hessian (hX : IsGradientLike f 
     (hX.isGradientLikeAt p) hp.mem_criticalPoints hp'.contDiffAt hXp rfl
   obtain ⟨L, hL⟩ := hp'.isInvertible
   replace hL : (L : E →L[ℝ] E →L[ℝ] ℝ) = B := hL
-  set C := ‖(L.symm : (E →L[ℝ] ℝ) →L[ℝ] E)‖
-  refine ⟨κ / (C + 1) ^ 2, by positivity, fun v ↦ ?_⟩
+  set A : E →L[ℝ] E := sectionLinearization (F := E) 𝓘(ℝ, E) id X p
+  refine ⟨κ / (‖(L.symm : (E →L[ℝ] ℝ) →L[ℝ] E)‖ + 1) ^ 2, by positivity, fun v ↦ ?_⟩
   rw [associated_hessianQuadraticForm hp'.contDiffAt]
   refine le_of_le_of_eq ?_ (B.toBilinForm_apply v _).symm
-  have hv : ‖v‖ ≤ C * ‖B v‖ := by
-    have h := (L.symm : (E →L[ℝ] ℝ) →L[ℝ] E).le_opNorm (L v)
-    rw [ContinuousLinearEquiv.coe_coe, L.symm_apply_apply] at h
-    rwa [← hL]
-  have hC : 0 ≤ C := norm_nonneg (L.symm : (E →L[ℝ] ℝ) →L[ℝ] E)
-  have hv' : ‖v‖ ≤ (C + 1) * ‖B v‖ := hv.trans (by nlinarith [norm_nonneg (B v)])
-  calc κ / (C + 1) ^ 2 * ‖v‖ ^ 2 ≤ κ / (C + 1) ^ 2 * ((C + 1) * ‖B v‖) ^ 2 := by gcongr
-    _ = κ * ‖B v‖ ^ 2 := by field_simp
-    _ ≤ _ := (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (sq_nonneg _)) hκ.le).trans (hκB v)
+  -- Move the coercivity of `w ↦ w (A (L.symm w))` back along `L`.
+  refine le_of_le_of_eq (L.mul_norm_sq_le_comp (q := fun w ↦ w (A (L.symm w))) hκ.le
+    (fun w ↦ ?_) v) ?_
+  · have h : κ * (‖A (L.symm w)‖ ^ 2 + ‖B (L.symm w)‖ ^ 2) ≤ B (L.symm w) (A (L.symm w)) :=
+      hκB (L.symm w)
+    rw [← hL, ContinuousLinearEquiv.coe_coe, L.apply_symm_apply] at h
+    nlinarith [sq_nonneg ‖A (L.symm w)‖]
+  · -- The two sides differ only in reading `A` as a map `E →L[ℝ] E` or between tangent spaces.
+    rw [L.symm_apply_apply, ← hL, ContinuousLinearEquiv.coe_coe]
+    rfl
 
 /-- **The gradient-like inequality at second order, for the second derivative.** Under the
 hypotheses of `TauCeti.IsGradientLike.exists_pos_mul_norm_sq_le_hessian`, with `A` the
