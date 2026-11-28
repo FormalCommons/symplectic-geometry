@@ -11,6 +11,7 @@ import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
+import SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic
 import SymplecticGeometry.FieldTheory.IsAlgClosed.Basic
 import TauCeti.Analysis.Normed.Operator.Exponential
 import TauCeti.Analysis.ODE.ExponentialDichotomy.Hyperbolic
@@ -35,8 +36,9 @@ subspace.
 
 If `A` is hyperbolic, in the real form of Tau Ceti's
 `ContinuousLinearMap.exists_projection_exponential_bounds` (no `v, w`, not both zero, with
-`A v = -ω • w` and `A w = ω • v`), then the spectral subspace for the imaginary axis is `⊥`, so
-the two half-plane spectral subspaces are complementary. So are the stable and unstable subspaces,
+`A v = -ω • w` and `A w = ω • v`), then the two half-plane spectral subspaces are complementary
+(`Module.End.isCompl_spectralSubspace_re_neg_re_pos`, in
+`SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic`). So are the stable and unstable subspaces,
 by the exponential dichotomy (`ContinuousLinearMap.isCompl_stableSubspace_unstableSubspace`, in
 `SymplecticGeometry.Analysis.ODE.ExponentialDichotomy`). Hence the two inclusions are equalities.
 
@@ -46,12 +48,8 @@ polynomial in `A` through a Bézout identity instead of through an idempotent.
 
 ## Main results
 
-* `Module.End.spectralSubspace_re_eq_zero_eq_bot`: a hyperbolic operator has no nonzero vector in
-  its spectral subspace for the imaginary axis.
 * `ContinuousLinearMap.spectralSubspace_re_neg_le_stableSubspace` and
   `ContinuousLinearMap.spectralSubspace_re_pos_le_unstableSubspace`: the inclusions.
-* `Module.End.isCompl_spectralSubspace_re_neg_re_pos`: for a hyperbolic operator, the two
-  half-plane spectral subspaces are complementary.
 * `ContinuousLinearMap.stableSubspace_eq_spectralSubspace_re_neg` and
   `ContinuousLinearMap.unstableSubspace_eq_spectralSubspace_re_pos`: the equalities for a
   hyperbolic operator, and `ContinuousLinearMap.finrank_stableSubspace_eq_finrank_spectralSubspace`.
@@ -65,35 +63,6 @@ polynomial in `A` through a Bézout identity instead of through an idempotent.
 public section
 
 open Polynomial NormedSpace Filter Topology
-
-namespace Module.End
-
-variable {E : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
-
-/-- If no pair `v, w`, not both zero, has `f v = -ω • w` and `f w = ω • v`, then the spectral
-subspace of `f` for the imaginary axis is `⊥`. -/
-theorem spectralSubspace_re_eq_zero_eq_bot {f : Module.End ℝ E}
-    (hf : ∀ (ω : ℝ) (v w : E), f v = -ω • w → f w = ω • v → v = 0 ∧ w = 0) :
-    f.spectralSubspace {z | z.re = 0} = ⊥ := by
-  refine eq_bot_iff.2 fun x hx => ?_
-  have hdisj := disjoint_spectralSubspace_maxGenEigenspace_aeval (A := f) (S := {z | z.re = 0})
-    (q := minpoly ℝ f) fun z hz => re_ne_zero_of_aeval_minpoly_eq_zero hf hz
-  refine Submodule.disjoint_def.1 hdisj x hx ((mem_maxGenEigenspace _ _ _).2 ⟨1, ?_⟩)
-  simp [minpoly.aeval]
-
-/-- If no pair `v, w`, not both zero, has `f v = -ω • w` and `f w = ω • v`, then the spectral
-subspaces of `f` for the open left and right half-planes are complementary. -/
-theorem isCompl_spectralSubspace_re_neg_re_pos {f : Module.End ℝ E}
-    (hf : ∀ (ω : ℝ) (v w : E), f v = -ω • w → f w = ω • v → v = 0 ∧ w = 0) :
-    IsCompl (f.spectralSubspace {z | z.re < 0}) (f.spectralSubspace {z | 0 < z.re}) := by
-  have h := f.isCompl_spectralSubspace_compl (S := {z | z.re < 0}) fun z hz => by simpa using hz
-  rwa [f.spectralSubspace_eq_sup (S := {z | z.re < 0}ᶜ) (T := {z | z.re = 0})
-      fun z hz => by simpa using hz,
-    show {z : ℂ | z.re < 0}ᶜ ∩ {z | z.re = 0} = {z | z.re = 0} by ext; simp; grind,
-    spectralSubspace_re_eq_zero_eq_bot hf, bot_sup_eq,
-    show {z : ℂ | z.re < 0}ᶜ \ {z | z.re = 0} = {z | 0 < z.re} by ext; simp; grind] at h
-
-end Module.End
 
 namespace ContinuousLinearMap
 
