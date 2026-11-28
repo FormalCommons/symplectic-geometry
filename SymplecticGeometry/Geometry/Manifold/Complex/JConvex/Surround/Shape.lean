@@ -79,7 +79,8 @@ the strict plurisubharmonicity of `f(s) + g(t)`.
   `σ = ∑ⱼ xⱼ v₁ⱼ` and `τ = ⟪w, v₂⟫ - i ∑ⱼ yⱼ v₁ⱼ`, which are the Wirtinger derivatives
   `∂s v` and `∂t v`.
 * `SymplecticGeometry.fderiv_comp_shape_ne_zero`: where `t > 0` and `∂ₜh ≠ 0`, the differential
-  of `h ∘ shape` does not vanish.
+  of `h ∘ shape` does not vanish; `SymplecticGeometry.fderiv_comp_shape_ne_zero_of_fst` is the
+  same where `s > 0` and `∂ₛh ≠ 0`.
 * `SymplecticGeometry.re_leviForm_comp_shape_apply_self_of_fderiv_eq_zero`: on a complex
   tangency `v` of a level of `h ∘ shape` at which `∂ₜh ≠ 0`, `τ = c σ` for the real `c` with
   `∂ₛh + c ∂ₜh = 0`, so that the real part of the Levi form is a multiple of `|σ|²` plus terms
@@ -531,6 +532,25 @@ theorem fderiv_comp_shape_ne_zero {H : ℝ × ℝ → ℝ}
     add_zero] at h2
   rw [hts] at h1
   exact hHt (by nlinarith)
+
+/-- Over a point with `s > 0`, the differential of `H ∘ shape` does not vanish where `∂H/∂s` does
+not: on the real part `ι₀ (π₀ p)` of `p` the derivative `ds` takes the value `2 s` and `dt` the
+value `0`. -/
+theorem fderiv_comp_shape_ne_zero_of_fst {H : ℝ × ℝ → ℝ}
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hH : DifferentiableAt ℝ H (shape p)) (hs : 0 < (shape p).1)
+    (hHs : fderiv ℝ H (shape p) (1, 0) ≠ 0) : fderiv ℝ (H ∘ shape) p ≠ 0 := by
+  intro h0
+  have h := fderiv_comp_shape_apply hH (modelDisc k m (modelDiscProj k m p))
+  rw [h0, zero_apply, fderiv_shape_fst_apply, fderiv_shape_snd_apply,
+    ContinuousLinearMap.apply_mk_eq_smul_add_smul, smul_eq_mul, smul_eq_mul] at h
+  have hss : ∑ j, (p.1 j).re * (p.1 j).re = (shape p).1 := by
+    rw [shape_fst]
+    simp only [← sq]
+  simp only [modelDisc_apply_fst_apply, modelDisc_apply_snd, modelDiscProj_apply,
+    ofReal_re, ofReal_im, mul_zero, Finset.sum_const_zero, inner_zero_right, zero_re,
+    add_zero, hss] at h
+  exact hHs (by nlinarith)
 
 /-- **The Levi form of a function of the shape coordinates.** Let `h : ℝ × ℝ → ℝ` be `C²` at
 `(s, t) = shape p`, with `p = (x + i y, w)`, and write `hₛ`, `hₜ` for its first and `hₛₛ`, `hₛₜ`,
