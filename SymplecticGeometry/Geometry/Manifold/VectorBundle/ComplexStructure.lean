@@ -14,6 +14,8 @@ public import TauCeti.Geometry.Symplectic.Prod.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Topology
 public import TauCeti.Topology.VectorBundle.Complex.Structure
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Topology
+public import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Data.Bundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Prod
@@ -53,13 +55,19 @@ bundle, in `TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/ContMDiff.lean` a
   underlying continuous structure, which makes `V` a complex vector bundle; for `n = 0` this is
   an equivalence (`continuousEquiv`).
 * `SymplecticGeometry.Bundle.ContMDiffComplexStructure.frameTopology`: the topology induced by
-  the compact-open `Cⁿ` topology on sections of the endomorphism bundle, in given frames.
+  the compact-open `Cⁿ` topology on sections of the endomorphism bundle, in given frames;
+  `trivializationAtFrameTopology` is its case for the preferred trivializations `trivializationAt`
+  of the endomorphism bundle, each over its base set, induced from the section topology
+  `ContMDiffSection.trivializationAtFrameTopology` (`trivializationAtFrameTopology_eq_induced`).
 * `SymplecticGeometry.Bundle.ContMDiffComplexStructure.tangentEquiv`: on the tangent bundle,
   these are exactly Tau Ceti's almost complex structures
   `TauCeti.ContMDiffAlmostComplexStructure`.
 * `SymplecticGeometry.Bundle.ContMDiffComplexStructure.tangentHomeomorph`: for `n = ⊤`, the same
   identification with `TauCeti.SmoothAlmostComplexStructure`, as a homeomorphism of frame
   topologies.
+* `TauCeti.SmoothAlmostComplexStructure.trivializationAtFrameTopology`: Tau Ceti's `C^∞` topology
+  `TauCeti.SmoothAlmostComplexStructure.frameTopology` on smooth almost complex structures, for
+  the preferred trivializations of the endomorphism bundle of `TM`.
 * `TauCeti.SmoothAlmostComplexStructure.pullbackComplexStructure`: the pull-back of a smooth
   almost complex structure along a smooth map `f`, a smooth complex structure on `f *ᵖ TM`.
 
@@ -68,7 +76,9 @@ bundle, in `TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/ContMDiff.lean` a
 * `isClosedEmbedding_toEndomorphism_frameTopology`: for covering frames, the complex structures
   form a closed subspace of the sections.
 * `frameTopology_eq_of_covers`: for a locally compact model of the base, the topology does not
-  depend on the covering frames.
+  depend on the covering frames; so it is `trivializationAtFrameTopology`
+  (`trivializationAtFrameTopology_eq_frameTopology`, and its tangent-bundle form
+  `TauCeti.SmoothAlmostComplexStructure.trivializationAtFrameTopology_eq_frameTopology`).
 * `toContinuousComplexStructure_tangentEquiv`: on the tangent bundle, the underlying continuous
   complex structure is the one Tau Ceti attaches to an almost complex structure.
 * `TauCeti.SmoothAlmostComplexStructure.even_finrank`: a nonempty manifold with an almost
@@ -848,6 +858,67 @@ theorem continuous_neg_frameTopology :
   simp only [neg_toEndomorphism]
   exact continuous_neg.comp (isEmbedding_toEndomorphism_frameTopology e U hU).continuous
 
+section TrivializationAt
+
+variable (I F V n) in
+/-- The frame topology on `Cⁿ` complex structures on `V` given by the preferred trivializations
+`trivializationAt` of the endomorphism bundle of `V`, each over its base set. -/
+@[instance_reducible]
+def trivializationAtFrameTopology : TopologicalSpace (ContMDiffComplexStructure I n F V) :=
+  frameTopology (I := I) (n := n) (trivializationAt (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x))
+    (fun x ↦ (trivializationAt (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x) x).baseSetOpens)
+    fun x ↦ (trivializationAt (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x) x).coe_baseSetOpens.subset
+
+variable (I F V n) in
+theorem trivializationAtFrameTopology_def :
+    trivializationAtFrameTopology I F V n =
+      frameTopology (I := I) (n := n) (trivializationAt (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x))
+        (fun x ↦ (trivializationAt (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x) x).baseSetOpens)
+        fun x ↦ (trivializationAt (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x) x).coe_baseSetOpens.subset :=
+  (rfl)
+
+variable (I F V n) in
+/-- The frame topology of the preferred trivializations on complex structures is induced by
+`toEndomorphism` from the frame topology of the preferred trivializations on sections of the
+endomorphism bundle. -/
+theorem trivializationAtFrameTopology_eq_induced :
+    trivializationAtFrameTopology I F V n =
+      (ContMDiffSection.trivializationAtFrameTopology I (F →L[ℝ] F)
+        (fun x ↦ V x →L[ℝ] V x) n).induced
+        (toEndomorphism : ContMDiffComplexStructure I n F V → _) := by
+  rw [trivializationAtFrameTopology_def, frameTopology_def,
+    ContMDiffSection.trivializationAtFrameTopology_def]
+
+/-- For the frame topology of the preferred trivializations, the complex structures form a closed
+subspace of the sections of the endomorphism bundle, with the frame topology in the same
+frames. -/
+theorem isClosedEmbedding_toEndomorphism_trivializationAtFrameTopology :
+    let _ := ContMDiffSection.trivializationAtFrameTopology I (F →L[ℝ] F)
+      (fun x ↦ V x →L[ℝ] V x) n
+    let _ := trivializationAtFrameTopology I F V n
+    IsClosedEmbedding (toEndomorphism : ContMDiffComplexStructure I n F V → _) := by
+  rw [trivializationAtFrameTopology_def, ContMDiffSection.trivializationAtFrameTopology_def]
+  exact isClosedEmbedding_toEndomorphism_frameTopology _ _ _
+    (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
+
+/-- The frame topology of the preferred trivializations on complex structures is Hausdorff. -/
+theorem t2Space_trivializationAtFrameTopology :
+    let _ := trivializationAtFrameTopology I F V n
+    T2Space (ContMDiffComplexStructure I n F V) := by
+  rw [trivializationAtFrameTopology_def]
+  exact t2Space_frameTopology _ _ _ (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
+
+/-- For a locally compact model of the base, the frame topology of the preferred trivializations
+on complex structures is the frame topology of any covering frame system. -/
+theorem trivializationAtFrameTopology_eq_frameTopology [LocallyCompactSpace EB]
+    (hcover : ∀ x, ∃ i, x ∈ U i) :
+    trivializationAtFrameTopology I F V n = frameTopology (I := I) (n := n) e U hU := by
+  rw [trivializationAtFrameTopology_def]
+  exact frameTopology_eq_of_covers _ _ _
+    (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) e U hU hcover
+
+end TrivializationAt
+
 end Topology
 
 /-! ### The tangent bundle -/
@@ -968,6 +1039,60 @@ end Tangent
 end ContMDiffComplexStructure
 
 end SymplecticGeometry.Bundle
+
+/-! ### The topology from the preferred trivializations -/
+
+namespace TauCeti.SmoothAlmostComplexStructure
+
+variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
+  {I : ModelWithCorners ℝ EB HB} {M : Type*} [TopologicalSpace M] [ChartedSpace HB M]
+  [IsManifold I ∞ M]
+
+variable (I M) in
+/-- The `C^∞` topology on smooth almost complex structures on `M` given by the preferred
+trivializations `trivializationAt` of the endomorphism bundle of `TM`, each over its base set. -/
+@[instance_reducible]
+def trivializationAtFrameTopology : TopologicalSpace (SmoothAlmostComplexStructure I M) :=
+  frameTopology (trivializationAt (EB →L[ℝ] EB)
+      (fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x))
+    (fun x ↦ (trivializationAt (EB →L[ℝ] EB)
+      (fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) x).baseSetOpens)
+    fun x ↦ (trivializationAt (EB →L[ℝ] EB)
+      (fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) x).coe_baseSetOpens.subset
+
+variable (I M) in
+theorem trivializationAtFrameTopology_def :
+    trivializationAtFrameTopology I M =
+      frameTopology (trivializationAt (EB →L[ℝ] EB)
+          (fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x))
+        (fun x ↦ (trivializationAt (EB →L[ℝ] EB)
+          (fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) x).baseSetOpens)
+        fun x ↦ (trivializationAt (EB →L[ℝ] EB)
+          (fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) x).coe_baseSetOpens.subset :=
+  (rfl)
+
+/-- The `C^∞` topology of the preferred trivializations on smooth almost complex structures is
+Hausdorff. -/
+theorem t2Space_trivializationAtFrameTopology :
+    let _ := trivializationAtFrameTopology I M
+    T2Space (SmoothAlmostComplexStructure I M) := by
+  rw [trivializationAtFrameTopology_def]
+  exact t2Space_frameTopology _ _ _ (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
+
+/-- For a locally compact model space, the `C^∞` topology of the preferred trivializations on
+smooth almost complex structures is the frame topology of any covering frame system of the
+endomorphism bundle of `TM`. -/
+theorem trivializationAtFrameTopology_eq_frameTopology [LocallyCompactSpace EB] {ι : Type*}
+    (e : ι → Trivialization (EB →L[ℝ] EB)
+      (π (EB →L[ℝ] EB) (fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x)))
+    [∀ i, MemTrivializationAtlas (e i)]
+    (U : ι → Opens M) (hU : ∀ i, (U i : Set M) ⊆ (e i).baseSet) (hcover : ∀ x, ∃ i, x ∈ U i) :
+    trivializationAtFrameTopology I M = frameTopology e U hU := by
+  rw [trivializationAtFrameTopology_def]
+  exact frameTopology_eq_of_covers _ _ _
+    (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _) e U hU hcover
+
+end TauCeti.SmoothAlmostComplexStructure
 
 /-! ### Pull-back of an almost complex structure along a smooth map -/
 
