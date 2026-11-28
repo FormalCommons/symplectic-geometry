@@ -134,7 +134,7 @@ change different lines.
 | `Geometry/Manifold/TubularNeighborhood/RelativePoincare.lean` | a primitive of the difference of two closed forms with the same pullback to `f(Q)`, as a smooth form on a tube around `f(Q)` | — |
 | `Geometry/Symplectic/Manifold/Darboux.lean` | Darboux charts with prescribed derivative, symplectic transitions, the milestone | 5 |
 | `Geometry/Symplectic/Manifold/Family.lean` | openness of nondegeneracy for families and segments of two-forms | 1 |
-| `Geometry/Symplectic/Manifold/Flat.lean` | the inverse flat map of a covector field with zero first jet | 1 |
+| `Geometry/Symplectic/Manifold/Flat.lean` | inverse flat maps of covector fields smooth only near a set | 1 |
 | `Geometry/Symplectic/Manifold/TwoForm.lean` | a smooth map whose differential at a point is a linear symplectomorphism for two nondegenerate two-forms pulls the second back to the first at that point (`TauCeti.SmoothTwoForm.coe_mpullback_apply_eq_of_mfderiv_eq`) | — |
 | `Geometry/Symplectic/Moser/Field.lean` | `moserField`, the cut-off Moser field of a family of two-forms | 3 |
 | `Geometry/Symplectic/Moser/Isotopy.lean` | the Moser isotopy fixing a compact submanifold, the milestone | 4 |
@@ -255,20 +255,6 @@ compatible forms under `IsNondegenerate` and `Compatible`.
 It imports `Geometry/Manifold/VectorBundle/Pullback.lean` of *Symplectic
 vector bundles*, which is merged, for the flat maps of a two-form along a
 smooth map as sections of the bundle of bilinear forms on the pull-back.
-
-- `hasFDerivAt_mpullbackWithin_interiorEquiv_symm`: let `σ` be a nondegenerate smooth
-  two-form, let `β : SmoothForm I M ℝ 1`, and let `x` be a point with
-  `β.val x = 0` at which the chart expression of `β` has zero derivative
-  (`HasFDerivAt (RoughForm.inChartAt β.val x) 0 (extChartAt I x x)`, the
-  form in which Tau Ceti's relative primitive states it). Then
-  `HasFDerivAt (VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm
-  (h.interiorEquiv.symm β) (range I)) 0 (extChartAt I x x)`. This gives the
-  hypothesis of Tau Ceti's `mfderiv_timeDependentFlowOf_eq_id_of_forall_eq_zero`
-  with no bridge through `FirstJetBundle.jet`.
-  The proof adapts Tau Ceti's private `hasFDerivAt_mpullbackWithin_moserField`
-  (`RelativeMoser.lean`). In the chart at `x`, the field is the inverse flat
-  map of the coordinate form applied to `β`. The inverse flat map is bounded
-  near `x`, and `β` is `o(‖z - x‖)`.
 
 These lemmas cover the inverse flat map of a covector field that is smooth
 only near a set. Each asks only that the flat map be invertible at a point,

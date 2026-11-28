@@ -262,13 +262,6 @@ lines, with the smoothness lemmas of `iccHomeoI` if Mathlib lacks them.
 - `mfderiv_moserField`: if a diffeomorphism $g$ of $M$ preserves the slices of
   the two-form $\sigma$ and of the one-form $\beta$ on `N × M` and the
   cutoff $\rho$, then `moserField σ β ρ` is $g$-related to itself.
-- `timeDependentFlowOf_moserField_comp`: its time-dependent flow then
-  commutes with $g$. The time-dependent flow is the flow of the suspended
-  field on `ℝ × M`, which is $(\mathrm{id}\times g)$-related to itself, so
-  Tau Ceti's naturality of flows under related maps
-  (`Geometry/Manifold/Flow/Related.lean`, `apply_flowOf`) applies.
-- For a group: an action by such diffeomorphisms gives an equivariant
-  Moser isotopy.
 
 It needs nothing of this part, and uses only the merged `Moser/Field.lean`
 and the library's `Geometry/Manifold/Flow/TimeDependent.lean`. About 200
