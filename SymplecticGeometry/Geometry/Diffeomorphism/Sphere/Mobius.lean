@@ -19,7 +19,6 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Pullback
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Automorphism
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import TauCeti.Geometry.Manifold.Complex.Analytic
-import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
 import TauCeti.Geometry.Diffeomorphism.LieGroup
 import TauCeti.Geometry.Manifold.Instances.OnePoint.DistinctTriples
 import TauCeti.Topology.Homotopy.Homotopic.Rel
@@ -93,13 +92,8 @@ namespace OnePoint
 /-- The Möbius action of `PSL(2, ℂ)` on the Riemann sphere, both regarded as real manifolds, is
 jointly `Cⁿ` for every `n`, since it is jointly analytic over `ℂ`. -/
 instance instContMDiffSMulPSLReal (n : ℕ∞ω) :
-    ContMDiffSMul 𝓘(ℝ, SpecialLinearGroup.Model (Fin 2) ℂ) 𝓘(ℝ, ℂ) n PSL(2, ℂ) (OnePoint ℂ) where
-  contMDiff_smul := by
-    have h := (contMDiff_smul (I := 𝓘(ℂ, SpecialLinearGroup.Model (Fin 2) ℂ)) (I' := 𝓘(ℂ))
-      (n := ω) (G := PSL(2, ℂ)) (M := OnePoint ℂ)).restrictScalars ℝ
-    rw [ModelWithCorners.restrictScalars_prod, modelWithCornersSelf_restrictScalars,
-      modelWithCornersSelf_restrictScalars] at h
-    exact h.of_le le_top
+    ContMDiffSMul 𝓘(ℝ, SpecialLinearGroup.Model (Fin 2) ℂ) 𝓘(ℝ, ℂ) n PSL(2, ℂ) (OnePoint ℂ) :=
+  (ContMDiffSMul.restrictScalars ℝ (𝕜' := ℂ) (n := ω) inferInstance).of_le le_top
 
 section GeneralLinear
 
@@ -110,13 +104,8 @@ attribute [local instance] Matrix.linftyOpTopologicalSpace
 /-- The Möbius action of `GL(2, ℂ)` on the Riemann sphere, both regarded as real manifolds, is
 jointly `Cⁿ` for every `n`, since it is jointly analytic over `ℂ`. -/
 instance instContMDiffSMulGLReal (n : ℕ∞ω) :
-    ContMDiffSMul 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) 𝓘(ℝ, ℂ) n (GL (Fin 2) ℂ) (OnePoint ℂ) where
-  contMDiff_smul := by
-    have h := (contMDiff_smul (I := 𝓘(ℂ, Matrix (Fin 2) (Fin 2) ℂ)) (I' := 𝓘(ℂ))
-      (n := ω) (G := GL (Fin 2) ℂ) (M := OnePoint ℂ)).restrictScalars ℝ
-    rw [ModelWithCorners.restrictScalars_prod, modelWithCornersSelf_restrictScalars,
-      modelWithCornersSelf_restrictScalars] at h
-    exact h.of_le le_top
+    ContMDiffSMul 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) 𝓘(ℝ, ℂ) n (GL (Fin 2) ℂ) (OnePoint ℂ) :=
+  (ContMDiffSMul.restrictScalars ℝ (𝕜' := ℂ) (n := ω) inferInstance).of_le le_top
 
 end GeneralLinear
 
