@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow
-import TauCeti.Topology.FiberBundle.Proper
+import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Topology.Maps.Proper.Basic
 
 /-!
@@ -85,15 +85,12 @@ theorem exists_trivialization_sublevel_diff [CompactSpace B] (hA : A.IsContMDiff
     (e : Trivialization Z p) (hae : f ⁻¹' Iic a \ ⋃ i, D i ⊆ e.baseSet)
     (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
     (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
-    (heK : ∀ y, ∀ x ∈ e.baseSet, x ∈ (A.trivAt y).baseSet →
-      ∃ g ∈ K, ⇑g = e.coordChange (A.trivAt y) x) :
+    (heK : e.CoordChangeMem A K) :
     ∃ e' : Trivialization Z p, f ⁻¹' Iic b \ ⋃ i, D i ⊆ e'.baseSet ∧
       ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
       ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
-      ∀ y, ∀ x ∈ e'.baseSet, x ∈ (A.trivAt y).baseSet →
-        ∃ g ∈ K, ⇑g = e'.coordChange (A.trivAt y) x := by
-  have hfp : IsProperMap p :=
-    TauCeti.isProperMap_of_forall_exists_trivialization fun y ↦ ⟨A.trivAt y, A.mem_baseSet_trivAt y⟩
+      e'.CoordChangeMem A K := by
+  have hfp : IsProperMap p := A.isProperMap_proj
   have := hfp.compactSpace
   have hW := forall_exists_subset_frontier_lt_iUnion (f := f) hDc hDfr
   have hcompact : IsCompact (f ⁻¹' Icc a b \ ⋃ i, D i) :=

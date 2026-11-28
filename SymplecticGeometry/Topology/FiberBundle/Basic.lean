@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.FiberBundle.Basic
 public import Mathlib.Topology.Sets.OpenCover
 public import TauCeti.Topology.FiberBundle.MapFiber
+public import TauCeti.Topology.FiberBundle.Proper
 public import SymplecticGeometry.Topology.FiberBundle.Trivialization
 public import TauCeti.Topology.FiberBundle.Trivialization
 
@@ -70,6 +71,8 @@ is trivial when it is isomorphic to `Prod.fst` with this atlas.
   atlas cover the base, as sets and as an open cover.
 * `TauCeti.MapFiber.Atlas.surjective_proj`: the projection of an atlas with a nonempty model
   fibre is surjective; the analogue of Mathlib's `FiberBundle.surjective_proj`.
+* `TauCeti.MapFiber.Atlas.isProperMap_proj`: the projection of an atlas with a compact model
+  fibre is proper; the analogue of Tau Ceti's `FiberBundle.isProperMap_proj`.
 * `TauCeti.MapFiber.Atlas.trivializationAt_fiberBundleOfHomeomorph_refl` and
   `TauCeti.MapFiber.Atlas.mem_trivializationAtlas_fiberBundleOfHomeomorph_refl_iff`: for an atlas
   of a bundle and the identity of its total space, the fibre bundle structure of Tau Ceti's
@@ -277,6 +280,11 @@ include A in
 /-- If the model fibre of an atlas of `proj` is nonempty, then `proj` is surjective. -/
 theorem surjective_proj [Nonempty F] : Function.Surjective proj :=
   fun b ↦ ((A.trivAt b).proj_surjOn_baseSet (A.mem_baseSet_trivAt b)).imp fun _ h ↦ h.2
+
+include A in
+/-- If the model fibre of an atlas of `proj` is compact, then `proj` is a proper map. -/
+theorem isProperMap_proj [CompactSpace F] : IsProperMap proj :=
+  isProperMap_of_forall_exists_trivialization fun b ↦ ⟨A.trivAt b, A.mem_baseSet_trivAt b⟩
 
 end Cover
 
