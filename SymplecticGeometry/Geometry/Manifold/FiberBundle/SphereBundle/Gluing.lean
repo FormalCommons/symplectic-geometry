@@ -275,13 +275,14 @@ theorem exists_diffeomorph_of_homotopic_clutching {ι : Type*} [Finite ι] {U : 
     rw [hkh i z hzb' hz, hh₀ i _ hxA, hh₁ i _ hxA,
       Subgroup.coe_mul, Subgroup.coe_inv, Diffeomorph.mul_apply, Diffeomorph.inv_apply,
       Diffeomorph.symm_apply_apply]
-  refine Bundle.Trivialization.exists_diffeomorph_of_disjoint_cover (hU.sdiff hCc)
+  obtain ⟨Φ, hΦ, -⟩ := Bundle.Trivialization.exists_diffeomorph_of_disjoint_cover (hU.sdiff hCc)
     (fun i ↦ (φ i).isOpenEmbedding.isOpenMap _
       (isOpen_lt continuous_subtypeVal.norm continuous_const))
     hV hdisj (sdiff_subset.trans he₀U) heD (sdiff_subset.trans he₀'U) he'D he₀ he₀_symm he
     he_symm he₀' he₀'_symm he' he'_symm (k := fun i x ↦ (k i x : TauCeti.Diff IF F N).toEquiv)
-    hks (fun i ↦ (hks' i).congr fun q _ ↦ ?_) hkU
-  simp only [Diffeomorph.toEquiv_coe_symm, Diffeomorph.inv_apply]
+    hks (fun i ↦ (hks' i).congr fun q _ ↦ by
+      simp only [Diffeomorph.toEquiv_coe_symm, Diffeomorph.inv_apply]) hkU
+  exact ⟨Φ, hΦ⟩
 
 end Clutching
 

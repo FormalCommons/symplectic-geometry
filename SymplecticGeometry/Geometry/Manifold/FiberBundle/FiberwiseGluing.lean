@@ -176,8 +176,8 @@ disjoint open sets `D i` cover `B`. Let `e₀`, `e₀'` be trivializations of `p
 over `W`, and `e i`, `e' i` trivializations over `D i`, all `C^n` with `C^n` inverses. Let
 `k i b : F ≃ F` have `C^n` maps `(b, v) ↦ k i b v` and `(b, v) ↦ (k i b)⁻¹ v` on `D i × F`, and
 suppose that `e₀'.coordChange (e' i) b = k i b ∘ e₀.coordChange (e i) b` for `b ∈ W ∩ D i`. Then
-some `C^n` diffeomorphism `Φ : M ≃ M'` lies over `B`: it reads as the identity through `e₀` and
-`e₀'` over `W`, and as `k i` through `e i` and `e' i` over `D i`. -/
+some `C^n` diffeomorphism `Φ : M ≃ M'` lies over `B`, reads as the identity through `e₀` and
+`e₀'` over `W`, and reads as `(b, v) ↦ (b, k i b v)` through `e i` and `e' i` over `D i`. -/
 theorem exists_diffeomorph_of_disjoint_cover {ι : Type*} {W : Set B} {D : ι → Set B}
     (hW : IsOpen W) (hD : ∀ i, IsOpen (D i)) (hcover : ∀ b, b ∈ W ∨ ∃ i, b ∈ D i)
     (hdisj : Pairwise fun i j ↦ Disjoint (D i) (D j))
@@ -200,7 +200,9 @@ theorem exists_diffeomorph_of_disjoint_cover {ι : Type*} {W : Set B} {D : ι �
       ContMDiffOn (IB.prod IF) IF n (fun q : B × F ↦ (k i q.1).symm q.2) (D i ×ˢ univ))
     (hk : ∀ i, ∀ b ∈ W ∩ D i, ∀ v,
       e₀'.coordChange (e' i) b v = k i b (e₀.coordChange (e i) b v)) :
-    ∃ Φ : M ≃ₘ^n⟮IM, IM'⟯ M', ∀ p, proj' (Φ p) = proj p := by
+    ∃ Φ : M ≃ₘ^n⟮IM, IM'⟯ M', (∀ p, proj' (Φ p) = proj p) ∧
+      (∀ p, proj p ∈ W → e₀' (Φ p) = (proj p, (e₀ p).2)) ∧
+      ∀ i p, proj p ∈ D i → e' i (Φ p) = (proj p, k i (proj p) (e i p).2) := by
   -- Glue over the cover indexed by `Option ι`: `none` for `W`, `some i` for `D i`.
   set V : Option ι → Set B := fun j ↦ j.elim W D
   have hV (b : B) : ∃ j, b ∈ V j :=
@@ -230,9 +232,13 @@ theorem exists_diffeomorph_of_disjoint_cover {ι : Type*} {W : Set B} {D : ι �
     (fun j ↦ by cases j; exacts [he₀, he _]) (fun j ↦ by cases j; exacts [he₀_symm, he_symm _])
     (fun j ↦ by cases j; exacts [he₀', he' _]) (fun j ↦ by cases j; exacts [he₀'_symm, he'_symm _])
     (fun j ↦ by cases j; exacts [contMDiffOn_snd, hks _])
-    (fun j ↦ by cases j; exacts [contMDiffOn_snd, hks_symm _]), fun p ↦ ?_⟩
-  rw [coe_glueFiberwiseDiffeomorph]
-  exact proj_glueFiberwise hV hVe' p
+    (fun j ↦ by cases j; exacts [contMDiffOn_snd, hks_symm _]), fun p ↦ ?_, fun p hp ↦ ?_,
+    fun i p hp ↦ ?_⟩ <;> rw [coe_glueFiberwiseDiffeomorph]
+  · exact proj_glueFiberwise hV hVe' p
+  · simpa only [E, E', κ, Option.elim_none, Equiv.refl_apply] using
+      apply_glueFiberwise hV hVe hVe' hκ (i := none) hp
+  · simpa only [E, E', κ, Option.elim_some] using
+      apply_glueFiberwise hV hVe hVe' hκ (i := some i) hp
 
 end DisjointCover
 
