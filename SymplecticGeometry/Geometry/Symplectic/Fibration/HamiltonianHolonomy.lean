@@ -724,7 +724,7 @@ theorem hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy [PreconnectedSpace
   -- One chart per point suffices; take the chart `A.trivAt b` at `b`.
   refine (hD.hasHamiltonianCurvature_iff_forall_exists (by simp) hA hG).2 fun b ↦
     ⟨b, A.mem_baseSet_trivAt b, fun V₁ V₂ hV₁ hV₂ ↦ ?_⟩
-  have := (A.trivAt b).compactSpace_of_isProperMap (A.mem_baseSet_trivAt b) hfp
+  have := A.compactSpace_of_isProperMap b hfp
   exact hS.exists_isHamiltonianVectorField_curvatureIn hA hG hσ (A.mem_baseSet_trivAt b) hV₁ hV₂
     fun c hc hcp ↦ hH.pathIntegral_interior_curvatureIn_eq_zero hσ hfp hA hG hS b hV₁ hV₂ hc hcp
 
@@ -764,7 +764,7 @@ theorem hasHamiltonianDiscHolonomy_tfae [CompactSpace M] [PreconnectedSpace F]
     -- connection two-form, for which the local condition holds.
     rcases isEmpty_or_nonempty B with hB | ⟨⟨b⟩⟩
     · exact (hasHamiltonianCurvature_def hD A σ).2 fun _ b ↦ isEmptyElim b
-    have := (A.trivAt b).compactSpace_of_isProperMap (A.mem_baseSet_trivAt b) hfp
+    have := A.compactSpace_of_isProperMap b hfp
     obtain ⟨τ, hτσ, hτv, rfl⟩ := hS.exists_restrictsTo_isVerticallyClosed hA hG hσ
     exact (hasHamiltonianCurvature_iff_local hD (by simp) hA hσ.isNondegenerate hτv hτσ bs).2
       (h τ hτσ hτv rfl)
