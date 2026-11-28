@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
 import SymplecticGeometry.Geometry.Symplectic.Fibration.SmallDisc
+import SymplecticGeometry.Geometry.Symplectic.Fibration.ContractedExtDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
@@ -119,6 +120,12 @@ curvature of [McDuffSalamon2017] is its negative.
   `TauCeti.continuousOn_parametric_intervalIntegral_of_continuousOn`), so `G(0) = 0`, and `G(0)`
   is the period of `ι_X σ` (`integral_chartDiscCurvatureIntegrand_zero`),
   since `1 - cos 2πt` has integral `1`.
+* `TauCeti.IsEhresmannConnection.hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy`: so a
+  symplectic connection on a proper map with a symplectic atlas and a preconnected fibre whose
+  holonomy around discs is Hamiltonian has Hamiltonian curvature. By
+  `hasHamiltonianCurvature_iff_forall_exists` it suffices to read the curvature at `b` in the
+  chart `A.trivAt b`; there the vanishing periods above make it Hamiltonian
+  (`IsSymplectic.exists_isHamiltonianVectorField_curvatureIn`).
 
 ## References
 
@@ -696,6 +703,22 @@ theorem HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero
     simp
   rw [hG_def] at hG0
   simpa only [hint0, intervalIntegral.integral_mul_const, hcos, one_mul] using hG0
+
+/-- **Hamiltonian holonomy around discs gives Hamiltonian curvature.** Let `D` be a smooth
+Ehresmann connection on a proper map `proj` with a smooth atlas `A` whose coordinate changes
+preserve a symplectic form `σ` on the preconnected model fibre `F`. If `D` is symplectic for `A`
+and `σ` and its holonomy around discs is Hamiltonian, then `D` has Hamiltonian curvature. -/
+theorem hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy [PreconnectedSpace F]
+    {σ : SmoothTwoForm IF F} (hσ : σ.IsSymplectic) (hfp : IsProperMap proj)
+    (hA : A.IsContMDiff ∞ IB IF IM)
+    (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hS : hD.IsSymplectic A σ)
+    (hH : hD.HasHamiltonianDiscHolonomy A σ) : hD.HasHamiltonianCurvature A σ := by
+  -- One chart per point suffices; take the chart `A.trivAt b` at `b`.
+  refine (hD.hasHamiltonianCurvature_iff_forall_exists (by simp) hA hG).2 fun b ↦
+    ⟨b, A.mem_baseSet_trivAt b, fun V₁ V₂ hV₁ hV₂ ↦ ?_⟩
+  have := (A.trivAt b).compactSpace_of_isProperMap (A.mem_baseSet_trivAt b) hfp
+  exact hS.exists_isHamiltonianVectorField_curvatureIn hA hG hσ (A.mem_baseSet_trivAt b) hV₁ hV₂
+    fun c hc hcp ↦ hH.pathIntegral_interior_curvatureIn_eq_zero hσ hfp hA hG hS b hV₁ hV₂ hc hcp
 
 end ChartDiscLimit
 

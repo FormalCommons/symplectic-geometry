@@ -925,12 +925,12 @@ private theorem mextDeriv_horizontalLiftField_const {y : F}
   have hV (a b c : EB × EF) (ha : a.1 = 0) (hb : b.1 = 0) : f ![a, b, c] = 0 :=
     RoughForm.isVerticallyClosedOn_iff.1 hτ (x, y) rfl a (mem_ker_mfderiv_fst_iff.2 ha) b
       (mem_ker_mfderiv_fst_iff.2 hb) c
+  have hV₀₂ (a b c : EB × EF) (ha : a.1 = 0) (hc : c.1 = 0) : f ![a, b, c] = 0 :=
+    hτ.mextDeriv_apply_eq_zero₀₂ rfl (mem_ker_mfderiv_fst_iff.2 ha) (mem_ker_mfderiv_fst_iff.2 hc) b
   have hsplit (A a B b c : EB × EF) (ha : a.1 = 0) (hb : b.1 = 0) (hc : c.1 = 0) :
       f ![A + a, B + b, c] = f ![A, B, c] := by
-    rw [f.vecCons_add, f.map_vecCons_rotate a, f.map_vecCons_rotate A, f.vecCons_add,
-      f.vecCons_add, hV b c A hb hc, hV b c a hb hc, f.map_vecCons_rotate B c a, hV c a B hc ha,
-      f.map_vecCons_rotate B c A, f.map_vecCons_rotate c A B]
-    simp
+    rw [f.vecCons_add, hV₀₂ a _ c ha hc, add_zero, f.map_vecCons_rotate A, f.vecCons_add,
+      hV b c A hb hc, add_zero, ← f.map_vecCons_rotate A]
   rw [horizontalLiftField_const_eq_add hD bs hσ i y, horizontalLiftField_const_eq_add hD bs hσ j y]
   exact hsplit _ _ _ _ _ rfl rfl rfl
 

@@ -62,6 +62,9 @@ and the moment weights.
   field of `C.lieMap ξ` for the action of `Gc` is that of `ξ` for the action of `G`.
 * `SymplecticGeometry.IsComplexifiedAction.fundamentalVectorField_cplx_lieMap`: the fundamental
   vector field of `C.cplx (C.lieMap ξ)` for the action of `Gc` is `J X_ξ`.
+* `SymplecticGeometry.IsComplexifiedAction.lieMap_mem_isotropy`,
+  `SymplecticGeometry.IsComplexifiedAction.cplx_lieMap_mem_isotropy`: `C.lieMap` and
+  `C.cplx ∘ C.lieMap` map the isotropy algebra of `x` for `G` into that for `Gc`.
 * `SymplecticGeometry.IsComplexifiedAction.fundamentalVectorField_eq_re_add_im`: the fundamental
   vector field of any `ζ` for the action of `Gc` is `X_{C.re ζ} + J X_{C.im ζ}`.
 * `SymplecticGeometry.IsComplexifiedAction.isMIntegralCurve_expI_smul`: the curve
@@ -333,6 +336,28 @@ theorem fundamentalVectorField_cplx_lieMap (h : IsComplexifiedAction C J)
     (ξ : GroupLieAlgebra I G) (x : M) :
     fundamentalVectorField I' (C.cplx (C.lieMap ξ)) x = J x (fundamentalVectorField I' ξ x) := by
   rw [h.fundamentalVectorField_cplx, h.fundamentalVectorField_lieMap]
+
+/-- For a complexified action, if `ξ` lies in the isotropy algebra of `x` for the action of `G`,
+then `C.lieMap ξ` lies in the isotropy algebra of `x` for the action of `Gc`. -/
+theorem lieMap_mem_isotropy [CompleteSpace E'] [ContMDiffSMul I I' ∞ G M]
+    (h : IsComplexifiedAction C J) {x : M}
+    (ξ : (InfinitesimalAction.fundamental I G I' M).isotropy x) :
+    C.lieMap ξ ∈ (InfinitesimalAction.fundamental IC Gc I' M).isotropy x := by
+  rw [InfinitesimalAction.mem_isotropy_iff, InfinitesimalAction.fundamental_apply,
+    h.fundamentalVectorField_lieMap, ← InfinitesimalAction.fundamental_apply]
+  exact (InfinitesimalAction.mem_isotropy_iff _ x).1 ξ.property
+
+/-- For a complexified action, if `ξ` lies in the isotropy algebra of `x` for the action of `G`,
+then `C.cplx (C.lieMap ξ)` lies in the isotropy algebra of `x` for the action of `Gc`. -/
+theorem cplx_lieMap_mem_isotropy [CompleteSpace E'] [ContMDiffSMul I I' ∞ G M]
+    (h : IsComplexifiedAction C J)
+    {x : M} (ξ : (InfinitesimalAction.fundamental I G I' M).isotropy x) :
+    C.cplx (C.lieMap ξ) ∈ (InfinitesimalAction.fundamental IC Gc I' M).isotropy x := by
+  have hξ := (InfinitesimalAction.mem_isotropy_iff _ x).1 ξ.property
+  rw [InfinitesimalAction.fundamental_apply] at hξ
+  rw [InfinitesimalAction.mem_isotropy_iff, InfinitesimalAction.fundamental_apply,
+    h.fundamentalVectorField_cplx_lieMap, hξ]
+  exact map_zero (J.toEndomorphism x)
 
 /-- For a complexified action, the fundamental vector field of any `ζ` in the Lie algebra of `Gc`
 is `X_{C.re ζ} + J X_{C.im ζ}`, where `X_{C.re ζ}` and `X_{C.im ζ}` are fundamental vector fields
