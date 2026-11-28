@@ -8,7 +8,7 @@ module
 public import Mathlib.Topology.Compactness.Compact
 
 /-!
-# The tube lemma for a compact subset
+# Compact subsets: the tube lemma and the gluing of local bounds
 
 For an open set `W ⊆ Λ × X` and a compact set `T ⊆ X`, the parameters `l` with
 `(l, x) ∈ W` for every `x ∈ T` form an open subset of `Λ`
@@ -19,13 +19,22 @@ Tau Ceti's `TauCeti.isOpen_forall_prodMk_mem` proves the same statement with the
 ranging over a continuous image of a compact space. The lemma here restates it for a compact
 subset, and its proof follows the proof of that lemma.
 
+Suppose that near each point of a compact set `K` some bound `ε > 0` works for a family of
+pointwise conditions that get weaker as `ε` grows. Then one open `V ⊇ K` and one `ε > 0` work on
+all of `V` (`IsCompact.exists_isOpen_forall_of_forall_exists_isOpen`). The proof is
+`IsCompact.induction_on`: two open sets glue with the smaller of their two bounds.
+
 ## Main results
 
 * `IsCompact.isOpen_setOfPred_forall_prodMk_mem`: the set of parameters whose slice over a
   compact set lies in a given open set of the product is open.
+* `IsCompact.exists_isOpen_forall_of_forall_exists_isOpen`: local uniform bounds near the points
+  of a compact set glue to a uniform bound on an open neighbourhood of it.
 -/
 
 public section
+
+open Set Topology
 
 variable {Λ X : Type*} [TopologicalSpace Λ] [TopologicalSpace X]
 
@@ -35,5 +44,30 @@ theorem IsCompact.isOpen_setOfPred_forall_prodMk_mem {T : Set X} (hT : IsCompact
     {W : Set (Λ × X)} (hW : IsOpen W) : IsOpen {l | ∀ x ∈ T, (l, x) ∈ W} :=
   isOpen_iff_eventually.2 fun _ hl ↦ hT.eventually_forall_of_forall_eventually
     (P := fun l x ↦ (l, x) ∈ W) fun x hx ↦ hW.mem_nhds (hl x hx)
+
+/-- **Gluing local uniform bounds along a compact set.** Let `A x ε i` be a condition on an index
+`i` at a point `x` that gets weaker as `ε` grows, and `C x i` a conclusion at `x`. Suppose each
+point of a compact set `K` has an open neighbourhood `W` and some `ε > 0` such that every `i`
+satisfying `A · ε i` on `W` satisfies `C · i` on `W`. Then there are one open `V ⊇ K` and one
+`ε > 0` such that every `i` satisfying `A · ε i` on `V` satisfies `C · i` on `V`. -/
+theorem IsCompact.exists_isOpen_forall_of_forall_exists_isOpen {α ι : Type*} [LinearOrder α]
+    [Zero α] [NoMaxOrder α] {K : Set X} (hK : IsCompact K) {A : X → α → ι → Prop}
+    {C : X → ι → Prop} (hA : ∀ x i ⦃ε ε' : α⦄, ε ≤ ε' → A x ε i → A x ε' i)
+    (h : ∀ y ∈ K, ∃ W, IsOpen W ∧ y ∈ W ∧ ∃ ε > 0,
+      ∀ i, (∀ x ∈ W, A x ε i) → ∀ x ∈ W, C x i) :
+    ∃ V, IsOpen V ∧ K ⊆ V ∧ ∃ ε > 0, ∀ i, (∀ x ∈ V, A x ε i) → ∀ x ∈ V, C x i := by
+  obtain ⟨ε₀, hε₀⟩ := exists_gt (0 : α)
+  refine hK.induction_on (p := fun S ↦ ∃ V, IsOpen V ∧ S ⊆ V ∧ ∃ ε > 0,
+      ∀ i, (∀ x ∈ V, A x ε i) → ∀ x ∈ V, C x i)
+    ⟨∅, isOpen_empty, subset_rfl, ε₀, hε₀, fun _ _ _ h ↦ h.elim⟩
+    (fun S T hST ⟨V, hV, hTV, hε⟩ ↦ ⟨V, hV, hST.trans hTV, hε⟩) ?_ fun y hy ↦ ?_
+  · rintro S T ⟨V₁, hV₁, hSV₁, ε₁, hε₁, H₁⟩ ⟨V₂, hV₂, hTV₂, ε₂, hε₂, H₂⟩
+    refine ⟨V₁ ∪ V₂, hV₁.union hV₂, union_subset_union hSV₁ hTV₂, min ε₁ ε₂, lt_min hε₁ hε₂,
+      fun i hi x hx ↦ ?_⟩
+    rcases hx with hx | hx
+    · exact H₁ i (fun z hz ↦ hA z i (min_le_left _ _) (hi z (.inl hz))) x hx
+    · exact H₂ i (fun z hz ↦ hA z i (min_le_right _ _) (hi z (.inr hz))) x hx
+  · obtain ⟨W, hW, hyW, H⟩ := h y hy
+    exact ⟨W, mem_nhdsWithin_of_mem_nhds (hW.mem_nhds hyW), W, hW, subset_rfl, H⟩
 
 end

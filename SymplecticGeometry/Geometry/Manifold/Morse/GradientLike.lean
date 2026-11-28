@@ -35,6 +35,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.NormedSpace
 import SymplecticGeometry.Algebra.Order.Field.Basic
 import SymplecticGeometry.Dynamics.Flow.OmegaLimit
 import SymplecticGeometry.Analysis.Convex.Mul
+import SymplecticGeometry.Topology.Compactness.Compact
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PullbackPartialDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -167,6 +168,11 @@ only a smaller constant. For one metric and one constant, the fibrewise conditio
 in the differential of the function, since the square is convex. For convex combinations of
 fields the same comparison of metrics applies, and the fibrewise condition is convex in the field,
 since `df` is linear in it and `v ↦ g(v, v)` is convex.
+
+Both small-perturbation results along a compact set `K` are first proved near each point of `K`,
+with one bound for every perturbation, apart at the points of `O` and off it. The library's
+`IsCompact.exists_isOpen_forall_of_forall_exists_isOpen` then gives one open `V ⊇ K` and one
+bound.
 
 For `IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`, the metric near `Φ y` is the
 metric of the field on `M'` pulled back along the local inverse `Ψ` of `Φ`, which is smooth and
@@ -1163,28 +1169,27 @@ theorem exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le
       (∀ y ∈ V ∩ O, mvfderiv 𝓘(ℝ, E) G y =
         (1 - s y) • mvfderiv 𝓘(ℝ, E) f₁ y + s y • mvfderiv 𝓘(ℝ, E) f₂ y) →
       ∀ y ∈ V, IsGradientLikeAt G X y := by
-  choose W hW h c hc ε hε H using fun y (hy : y ∈ K) ↦
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  refine (hK.exists_isOpen_forall_of_forall_exists_isOpen (ι := (M → ℝ) × (M → ℝ))
+    (A := fun y ε i ↦ i.2 y ∈ Icc (0 : ℝ) 1 ∧
+      ‖mvfderiv 𝓘(ℝ, E) i.1 y -
+        ((1 - i.2 y) • mvfderiv 𝓘(ℝ, E) f₁ y + i.2 y • mvfderiv 𝓘(ℝ, E) f₂ y)‖ ≤ ε ∧
+      (y ∈ O → mvfderiv 𝓘(ℝ, E) i.1 y =
+        (1 - i.2 y) • mvfderiv 𝓘(ℝ, E) f₁ y + i.2 y • mvfderiv 𝓘(ℝ, E) f₂ y))
+    (C := fun y i ↦ IsGradientLikeAt i.1 X y)
+    (fun _ _ _ _ hεε' h ↦ ⟨h.1, h.2.1.trans hεε', h.2.2⟩) fun y hy ↦ ?_).imp
+    fun V ⟨hV, hKV, ε, hε, H⟩ ↦ ⟨hV, hKV, ε, hε, fun G s hs hG hGO ↦
+      H (G, s) fun y hy ↦ ⟨hs y hy, hG y hy, fun hyO ↦ hGO y ⟨hy, hyO⟩⟩⟩
+  obtain ⟨W, hW, h, c, hc, ε, hε, H⟩ :=
     exists_nhds_forall_mul_le_mvfderiv_apply g hO (h₁ y hy) (h₂ y hy)
       fun hyO ↦ ⟨hX y ⟨hy, hyO⟩, hX₀ y ⟨hy, hyO⟩⟩
-  -- Finitely many of the neighbourhoods `W y` cover `K`.
-  obtain ⟨t, ht⟩ := hK.elim_nhds_subcover' (fun y hy ↦ interior (W y hy))
-    fun y hy ↦ interior_mem_nhds.2 (hW y hy)
-  set V := ⋃ y ∈ t, interior (W y y.prop)
-  have hV : IsOpen V := isOpen_biUnion fun _ _ ↦ isOpen_interior
-  -- A bound `ε₀ > 0` below each of the finitely many bounds `ε y`.
-  have hev : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ y ∈ t, δ ≤ ε y y.prop :=
-    (Filter.eventually_all_finset t).2 fun y _ ↦
-      Filter.mem_of_superset (Ioo_mem_nhdsGT (hε y y.prop)) fun _ hδ ↦ hδ.right.le
-  obtain ⟨ε₀, hε₀t, hε₀⟩ := (hev.and self_mem_nhdsWithin).exists
-  refine ⟨V, hV, ht, ε₀, hε₀, fun G s hs hG hGO x hx ↦ ?_⟩
-  obtain ⟨y, hyt, hxy⟩ := mem_iUnion₂.1 hx
-  refine (isGradientLikeAt_def G X x).2 ⟨_, Filter.inter_mem (isOpen_interior.mem_nhds hxy)
-    (hV.mem_nhds hx), h y y.prop, c y y.prop, hc y y.prop, fun z ⟨hzW, hzV⟩ ↦ ?_⟩
-  refine H y y.prop z (interior_subset hzW) G (s z) (hs z hzV) (fun v ↦ ?_)
-    fun hzO ↦ hGO z ⟨hzV, hzO⟩
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hv := ((ContinuousLinearMap.opNorm_le_iff hε₀.le).1 (hG z hzV) v).trans
-    (mul_le_mul_of_nonneg_right (hε₀t y hyt) (norm_nonneg v))
+  refine ⟨interior W, isOpen_interior, mem_interior_iff_mem_nhds.2 hW, ε, hε, fun i hi x hx ↦
+    (isGradientLikeAt_def i.1 X x).2 ⟨interior W, isOpen_interior.mem_nhds hx, h, c, hc,
+      fun z hz ↦ ?_⟩⟩
+  obtain ⟨hzs, hzG, hzO⟩ := hi z hz
+  refine H z (interior_subset hz) i.1 (i.2 z) hzs (fun v ↦ ?_) hzO
+  -- The bound on the operator norm gives the bound on each value.
+  have hv := (ContinuousLinearMap.opNorm_le_iff hε.le).1 hzG v
   rw [Real.norm_eq_abs] at hv
   rw [← g.norm_sq, ← mul_pow]
   exact (sq_abs _).symm.trans_le (pow_le_pow_left₀ (abs_nonneg _) hv 2)
@@ -1279,35 +1284,26 @@ theorem exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add
       ∀ Z : (x : M) → TangentSpace 𝓘(ℝ, E) x, (∀ x ∈ V, ‖Z x‖ ≤ ε) → (∀ x ∈ V ∩ O, Z x = 0) →
         ∀ x ∈ V, IsGradientLikeAt f (fun y ↦ (1 - s y) • X y + s y • X' y + Z y) x := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  refine hK.induction_on (p := fun S ↦ ∃ V, IsOpen V ∧ S ⊆ V ∧ ∃ ε > 0,
-      ∀ s : M → ℝ, (∀ x ∈ V, s x ∈ Icc (0 : ℝ) 1) →
-      ∀ Z : (x : M) → TangentSpace 𝓘(ℝ, E) x, (∀ x ∈ V, ‖Z x‖ ≤ ε) → (∀ x ∈ V ∩ O, Z x = 0) →
-        ∀ x ∈ V, IsGradientLikeAt f (fun y ↦ (1 - s y) • X y + s y • X' y + Z y) x)
-    ⟨∅, isOpen_empty, subset_rfl, 1, one_pos, fun _ _ _ _ _ _ h ↦ h.elim⟩
-    (fun S T hST ⟨V, hV, hTV, hε⟩ ↦ ⟨V, hV, hST.trans hTV, hε⟩) ?_ fun x hx ↦ ?_
-  · rintro S T ⟨V₁, hV₁, hSV₁, ε₁, hε₁, H₁⟩ ⟨V₂, hV₂, hTV₂, ε₂, hε₂, H₂⟩
-    refine ⟨V₁ ∪ V₂, hV₁.union hV₂, union_subset_union hSV₁ hTV₂, min ε₁ ε₂, lt_min hε₁ hε₂,
-      fun s hs Z hZ hZO x hx ↦ ?_⟩
-    rcases hx with hx | hx
-    · exact H₁ s (fun y hy ↦ hs y (.inl hy)) Z (fun y hy ↦ (hZ y (.inl hy)).trans (min_le_left _ _))
-        (fun y hy ↦ hZO y ⟨.inl hy.1, hy.2⟩) x hx
-    · exact H₂ s (fun y hy ↦ hs y (.inr hy)) Z
-        (fun y hy ↦ (hZ y (.inr hy)).trans (min_le_right _ _))
-        (fun y hy ↦ hZO y ⟨.inr hy.1, hy.2⟩) x hx
+  refine (hK.exists_isOpen_forall_of_forall_exists_isOpen
+    (ι := (M → ℝ) × ((x : M) → TangentSpace 𝓘(ℝ, E) x))
+    (A := fun x ε i ↦ i.1 x ∈ Icc (0 : ℝ) 1 ∧ ‖i.2 x‖ ≤ ε ∧ (x ∈ O → i.2 x = 0))
+    (C := fun x i ↦ IsGradientLikeAt f (fun y ↦ (1 - i.1 y) • X y + i.1 y • X' y + i.2 y) x)
+    (fun _ _ _ _ hεε' h ↦ ⟨h.1, h.2.1.trans hεε', h.2.2⟩) fun x hx ↦ ?_).imp
+    fun V ⟨hV, hKV, ε, hε, H⟩ ↦ ⟨hV, hKV, ε, hε, fun s hs Z hZ hZO ↦
+      H (s, Z) fun y hy ↦ ⟨hs y hy, hZ y hy, fun hyO ↦ hZO y ⟨hy, hyO⟩⟩⟩
   by_cases hxO : x ∈ O
   · -- Near a point of `O`, the field is not perturbed and the convex combinations suffice.
     obtain ⟨U, hU, g', c, hc, H⟩ := (hX x hx).exists_forall_one_sub_smul_add_smul_right (hX' x hx)
     obtain ⟨W, hWsub, hWo, hxW⟩ := mem_nhds_iff.1 (Filter.inter_mem hU (hO.mem_nhds hxO))
-    refine ⟨W, mem_nhdsWithin_of_mem_nhds (hWo.mem_nhds hxW), W, hWo, subset_rfl, 1, one_pos,
-      fun s hs Z _ hZO y hy ↦ (isGradientLikeAt_def _ _ y).2
-        ⟨W, hWo.mem_nhds hy, g', c, hc, fun p hp ↦ ?_⟩⟩
+    refine ⟨W, hWo, hxW, 1, one_pos, fun i hi y hy ↦ (isGradientLikeAt_def _ _ y).2
+      ⟨W, hWo.mem_nhds hy, g', c, hc, fun p hp ↦ ?_⟩⟩
     have hp' := hWsub hp
-    simpa only [hZO p ⟨hp, hp'.2⟩, add_zero] using H (s p) (hs p hp) p hp'.1
+    simpa only [(hi p hp).2.2 hp'.2, add_zero] using H (i.1 p) (hi p hp).1 p hp'.1
   · obtain ⟨W, hWo, hxW, ε, hε, H⟩ :=
       exists_isOpen_forall_isGradientLikeAt_add_of_notMem_criticalPoints g (hX x hx) (hX' x hx)
         (hf x ⟨hx, hxO⟩) (hcrit x ⟨hx, hxO⟩)
-    exact ⟨W, mem_nhdsWithin_of_mem_nhds (hWo.mem_nhds hxW), W, hWo, subset_rfl, ε, hε,
-      fun s hs Z hZ _ ↦ H s hs Z hZ⟩
+    exact ⟨W, hWo, hxW, ε, hε, fun i hi ↦
+      H i.1 (fun y hy ↦ (hi y hy).1) i.2 fun y hy ↦ (hi y hy).2.1⟩
 
 end Local
 
