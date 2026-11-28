@@ -76,7 +76,7 @@ theorem IsDistributionFrameOn.map_mfderiv_comp_section {X : ι → Π z : N, Tan
   · have hT : ContMDiffOn J I.tangent n (fun y ↦ (⟨σ y, X i (σ y)⟩ : TangentBundle I N))
         (V ∩ σ ⁻¹' U) :=
       (hX.contMDiffOn i).comp (hσ.mono inter_subset_left) fun _ hy ↦ hy.2
-    exact hq.contMDiffOn_mfderiv_section hnm hT fun y hy ↦ hqσ y hy.1
+    exact hT.contMDiffOn_mfderiv_section (fun _ _ ↦ hq.contMDiffAt) hnm fun y hy ↦ hqσ y hy.1
   · refine (hX.linearIndependent hy.2).map_injOn (mfderiv I J q (σ y)).toLinearMap ?_
     rw [hX.span_eq hy.2]
     exact hinj y hy

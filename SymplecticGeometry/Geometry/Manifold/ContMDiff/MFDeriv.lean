@@ -30,15 +30,16 @@ image vector is replaced by `z`. More generally, the base point may be any map `
 
 * `ContMDiffAt.fderiv_left`: the counterpart, for the first factor, of Tau Ceti's
   `ContMDiffAt.fderiv_right`, which differentiates in the second factor of `P × E`.
-* `ContMDiffAt.contMDiffAt_mk_mfderiv`: if `q` is `C^n` at `σ p`, `p ↦ (σ p, v p)` is `C^m` at
-  `p` and `q ∘ σ = f` near `p`, then `p ↦ (f p, dq_{σ p} (v p))` is `C^m` at `p`.
-* `ContMDiffAt.contMDiffAt_mfderiv_section`, `ContMDiff.contMDiffOn_mfderiv_section`,
+* `ContMDiffWithinAt.contMDiffWithinAt_mk_mfderiv`, `ContMDiffAt.contMDiffAt_mk_mfderiv`: if `q`
+  is `C^n` at `σ p`, `p ↦ (σ p, v p)` is `C^m` at `p`, within a set or not, and `q ∘ σ = f` near
+  `p`, then `p ↦ (f p, dq_{σ p} (v p))` is `C^m` at `p`, within the same set.
+* `ContMDiffAt.contMDiffAt_mfderiv_section`, `ContMDiffOn.contMDiffOn_mfderiv_section`,
   `ContMDiff.contMDiff_mfderiv_section`: the vector field `z ↦ dq_{σ z} (X (σ z))` is `C^m`.
 
 The proof of `ContMDiffAt.fderiv_left` swaps the two factors and applies
 `ContMDiffAt.fderiv_right`, as the proof of Tau Ceti's `ContMDiffAt.deriv_uncurry` does for a
-scalar parameter. The push-forward lemmas compose with Mathlib's
-`ContMDiffAt.contMDiffAt_tangentMap`.
+scalar parameter. The push-forward lemmas apply Tau Ceti's
+`ContMDiffWithinAt.mfderiv_apply_sectionAlong` and then change the base point of the image.
 -/
 
 public section
@@ -79,6 +80,23 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
 
 omit [IsManifold J 1 P] in
 /-- Let `q : N → M` be `C^n` at `σ p`, with `m + 1 ≤ n`, and let `p ↦ (σ p, v p)` be a map into
+the tangent bundle of `N` that is `C^m` within `s` at `p`. If `q (σ p') = f p'` for `p'` near `p`
+in `insert p s`, then `p ↦ (f p, dq_{σ p} (v p))` is a map into the tangent bundle of `M` that is
+`C^m` within `s` at `p`. -/
+theorem ContMDiffWithinAt.contMDiffWithinAt_mk_mfderiv {f : P → M} {σ : P → N}
+    {v : Π p : P, TangentSpace I (σ p)} {s : Set P} {p : P}
+    (hv : ContMDiffWithinAt J I.tangent m (fun p ↦ (⟨σ p, v p⟩ : TangentBundle I N)) s p)
+    (hq : ContMDiffAt I I' n q (σ p)) (hmn : m + 1 ≤ n)
+    (hqσ : ∀ᶠ p' in 𝓝[insert p s] p, q (σ p') = f p') :
+    ContMDiffWithinAt J I'.tangent m
+      (fun p ↦ (⟨f p, mfderiv I I' q (σ p) (v p)⟩ : TangentBundle I' M)) s p :=
+  (hv.mfderiv_apply_sectionAlong hq hmn).congr_of_eventuallyEq
+    ((hqσ.filter_mono (nhdsWithin_mono _ (Set.subset_insert _ _))).mono fun _ h ↦
+      TotalSpace.mk_cast h _)
+    (TotalSpace.mk_cast (hqσ.self_of_nhdsWithin (Set.mem_insert _ _)) _)
+
+omit [IsManifold J 1 P] in
+/-- Let `q : N → M` be `C^n` at `σ p`, with `m + 1 ≤ n`, and let `p ↦ (σ p, v p)` be a map into
 the tangent bundle of `N` that is `C^m` at `p`. If `q (σ p') = f p'` for `p'` near `p`, then
 `p ↦ (f p, dq_{σ p} (v p))` is a map into the tangent bundle of `M` that is `C^m` at `p`. -/
 theorem ContMDiffAt.contMDiffAt_mk_mfderiv {f : P → M} {σ : P → N}
@@ -88,8 +106,8 @@ theorem ContMDiffAt.contMDiffAt_mk_mfderiv {f : P → M} {σ : P → N}
     (hqσ : ∀ᶠ p' in 𝓝 p, q (σ p') = f p') :
     ContMDiffAt J I'.tangent m
       (fun p ↦ (⟨f p, mfderiv I I' q (σ p) (v p)⟩ : TangentBundle I' M)) p :=
-  ((hq.contMDiffAt_tangentMap (X := ⟨σ p, v p⟩) hmn).comp p hv).congr_of_eventuallyEq
-    (hqσ.mono fun p' h ↦ TotalSpace.mk_cast h (mfderiv I I' q (σ p') (v p')))
+  (hv.contMDiffWithinAt.contMDiffWithinAt_mk_mfderiv hq hmn
+    (hqσ.filter_mono nhdsWithin_le_nhds)).contMDiffAt univ_mem
 
 /-- Let `q : N → M` be `C^n` at `σ y`, with `m + 1 ≤ n`, let `σ` be a section of `q` near `y`, and
 let `X` be a vector field on `N` such that `z ↦ (σ z, X (σ z))` is `C^m` at `y`. Then the vector
@@ -102,18 +120,18 @@ theorem ContMDiffAt.contMDiffAt_mfderiv_section {σ : M → N} {X : Π x : N, Ta
       (fun z ↦ (⟨z, mfderiv I I' q (σ z) (X (σ z))⟩ : TangentBundle I' M)) y :=
   hq.contMDiffAt_mk_mfderiv hmn hX hqσ
 
-/-- Let `q : N → M` be `C^n`, with `m + 1 ≤ n`, let `σ` be a section of `q` over `s`, and let `X`
-be a vector field on `N` such that `z ↦ (σ z, X (σ z))` is `C^m` on `s`. Then the vector field
-`z ↦ dq_{σ z} (X (σ z))` on `M` is `C^m` on `s`. -/
-theorem ContMDiff.contMDiffOn_mfderiv_section {σ : M → N} {X : Π x : N, TangentSpace I x}
-    {s : Set M} (hq : ContMDiff I I' n q) (hmn : m + 1 ≤ n)
+/-- Let `σ` be a section over `s` of a map `q : N → M` that is `C^n` at each point `σ z` with
+`z ∈ s`, where `m + 1 ≤ n`, and let `X` be a vector field on `N` such that `z ↦ (σ z, X (σ z))`
+is `C^m` on `s`. Then the vector field `z ↦ dq_{σ z} (X (σ z))` on `M` is `C^m` on `s`. -/
+theorem ContMDiffOn.contMDiffOn_mfderiv_section {σ : M → N} {X : Π x : N, TangentSpace I x}
+    {s : Set M}
     (hX : ContMDiffOn I' I.tangent m (fun z ↦ (⟨σ z, X (σ z)⟩ : TangentBundle I N)) s)
+    (hq : ∀ z ∈ s, ContMDiffAt I I' n q (σ z)) (hmn : m + 1 ≤ n)
     (hqσ : ∀ z ∈ s, q (σ z) = z) :
     ContMDiffOn I' I'.tangent m
       (fun z ↦ (⟨z, mfderiv I I' q (σ z) (X (σ z))⟩ : TangentBundle I' M)) s := fun y hy ↦
-  ((hq.contMDiffAt.contMDiffAt_tangentMap (X := ⟨σ y, X (σ y)⟩) hmn).comp_contMDiffWithinAt y
-    (hX y hy)).congr (fun z hz ↦ TotalSpace.mk_cast (hqσ z hz) (mfderiv I I' q (σ z) (X (σ z))))
-    (TotalSpace.mk_cast (hqσ y hy) (mfderiv I I' q (σ y) (X (σ y))))
+  (hX y hy).contMDiffWithinAt_mk_mfderiv (hq y hy) hmn <|
+    eventually_nhdsWithin_of_forall fun z hz ↦ hqσ z (Set.insert_eq_of_mem hy ▸ hz)
 
 /-- Let `q : N → M` be `C^n`, with `m + 1 ≤ n`, let `σ` be a section of `q`, and let `X` be a
 vector field on `N` such that `z ↦ (σ z, X (σ z))` is `C^m`. Then the vector field
