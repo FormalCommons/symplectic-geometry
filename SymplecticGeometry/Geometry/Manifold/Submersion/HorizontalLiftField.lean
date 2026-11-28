@@ -75,7 +75,10 @@ each other only near a point, such as maps defined on a coordinate patch. So lif
   related fields.
 * `TauCeti.IsEhresmannConnection.contMDiffAt_horizontalLift` and
   `TauCeti.IsEhresmannConnection.contMDiff_horizontalLift`: horizontal lifts of tangent vectors
-  depend smoothly on their base point and on the vector.
+  depend smoothly on their base point and on the vector;
+  `TauCeti.IsEhresmannConnection.contMDiffAt_horizontalLift_of_le` and
+  `TauCeti.IsEhresmannConnection.contMDiff_horizontalLift_of_le` give them as `C^k` for a `C^n`
+  connection with `k ≤ n`.
 * `TauCeti.IsEhresmannConnection.contMDiff_horizontalLiftField` and
   `TauCeti.IsEhresmannConnection.contMDiff_horizontalLiftField_family`: the horizontal
   lift of a smooth vector field, or of a smooth family of them indexed by a manifold, such as a
@@ -392,6 +395,31 @@ theorem contMDiff_horizontalLift {g : Q → P} {w : Q → TangentBundle J B}
       (fun q ↦ (⟨g q, hD.horizontalLift (g q) (w q).snd⟩ : TangentBundle I P)) :=
   fun q ↦ hD.contMDiffAt_horizontalLift hgw (hf (g q)) (hg q) (hw q)
 
+/-- **Horizontal lifts depend `C^k`-smoothly on the data.** Let `D` be a `C^n` Ehresmann
+connection on `f` and `k ≤ n`, with `f` of class `C^(k+1)` at `g q₀`, and let `g : Q → P` and
+`w : Q → TB` be `C^k` at `q₀`, with `w q` a tangent vector at `f (g q)`. Then the horizontal lift
+of `w q` at `g q`, as a point of the tangent bundle of `P`, is `C^k` in `q` at `q₀`. -/
+theorem contMDiffAt_horizontalLift_of_le {k : ℕ∞ω} (hk : k ≤ n) {g : Q → P}
+    {w : Q → TangentBundle J B} (hgw : ∀ q, (w q).proj = f (g q)) {q₀ : Q}
+    (hf : ContMDiffAt I J (k + 1) f (g q₀)) (hg : ContMDiffAt IQ I k g q₀)
+    (hw : ContMDiffAt IQ J.tangent k w q₀) :
+    ContMDiffAt IQ I.tangent k
+      (fun q ↦ (⟨g q, hD.horizontalLift (g q) (w q).snd⟩ : TangentBundle I P)) q₀ := by
+  -- The lift is that of `D` seen as a `C^k` connection.
+  simpa only [hD.horizontalLift_of_le hk] using
+    (hD.of_le hk).contMDiffAt_horizontalLift hgw hf hg hw
+
+/-- **Horizontal lifts depend `C^k`-smoothly on the data.** Let `D` be a `C^n` Ehresmann
+connection on a `C^(k+1)` map `f`, with `k ≤ n`, and let `g : Q → P` and `w : Q → TB` be `C^k`,
+with `w q` a tangent vector at `f (g q)`. Then the horizontal lift of `w q` at `g q`, as a point
+of the tangent bundle of `P`, is `C^k` in `q`. -/
+theorem contMDiff_horizontalLift_of_le {k : ℕ∞ω} (hk : k ≤ n) {g : Q → P}
+    {w : Q → TangentBundle J B} (hgw : ∀ q, (w q).proj = f (g q)) (hf : ContMDiff I J (k + 1) f)
+    (hg : ContMDiff IQ I k g) (hw : ContMDiff IQ J.tangent k w) :
+    ContMDiff IQ I.tangent k
+      (fun q ↦ (⟨g q, hD.horizontalLift (g q) (w q).snd⟩ : TangentBundle I P)) :=
+  fun q ↦ hD.contMDiffAt_horizontalLift_of_le hk hgw (hf (g q)) (hg q) (hw q)
+
 /-- For a `C^n` Ehresmann connection on `f`, lifting a field `V` on `B` horizontally gives a field
 that is `C^n` at `x`, provided `f` is `C^(n+1)` at `x` and `V` is `C^n` at `f x`. -/
 theorem contMDiffAt_horizontalLiftField {V : Π b : B, TangentSpace J b} {x : P}
@@ -405,10 +433,9 @@ gives a field that is `C^k` at `x`, provided `f` is `C^(k+1)` at `x` and `V` is 
 theorem contMDiffAt_horizontalLiftField_of_le {k : ℕ∞ω} (hk : k ≤ n)
     {V : Π b : B, TangentSpace J b} {x : P} (hf : ContMDiffAt I J (k + 1) f x)
     (hV : ContMDiffAt J J.tangent k (T% V) (f x)) :
-    ContMDiffAt I I.tangent k (T% (hD.horizontalLiftField V)) x := by
-  -- The lift is that of `D` seen as a `C^k` connection.
-  rw [← hD.horizontalLiftField_of_le V hk]
-  exact (hD.of_le hk).contMDiffAt_horizontalLiftField hf hV
+    ContMDiffAt I I.tangent k (T% (hD.horizontalLiftField V)) x :=
+  hD.contMDiffAt_horizontalLift_of_le hk (g := id) (w := fun y ↦ ⟨f y, V (f y)⟩) (fun _ ↦ rfl) hf
+    contMDiffAt_id (hV.comp x (hf.of_le le_self_add))
 
 /-- For a `C^n` Ehresmann connection on `f`, with `1 ≤ n` and `f` of class `C^2` at `x`, the
 horizontal lift of a field that is `C^1` at `f x` is `C^1` at `x`. -/

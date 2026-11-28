@@ -12,7 +12,7 @@ public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ContractedExtDeriv
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCoupling
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Thurston
-import SymplecticGeometry.Topology.FiberBundle.Trivialization
+import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Geometry.Manifold.DeRham.SimplyConnected
 import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
 
@@ -40,8 +40,8 @@ closed and restricts to `σ`. For a symplectic form `β` on `B`, the form `τ + 
 symplectic for large `K`
 (`TauCeti.MapFiber.Atlas.exists_forall_ge_isSymplectic_add_smul_mpullback`).
 
-The model fibre is compact because `M` is: when `B` is nonempty, `proj` is a proper map with a
-trivialization over a nonempty base set (`Bundle.Trivialization.compactSpace_of_isProperMap`);
+The model fibre is compact because `M` is: when `B` is nonempty, `proj` is a proper map with an
+atlas over a nonempty base (`TauCeti.MapFiber.Atlas.compactSpace_of_isProperMap`);
 when `B` is empty, so is `M`, and the zero form will do. Likewise `B` is compact, being the image
 of `M` under `proj`, which is onto since `F` is nonempty
 (`TauCeti.MapFiber.Atlas.surjective_proj`).
@@ -120,7 +120,7 @@ theorem exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology [CompactSpa
     have : IsEmpty M := proj.isEmpty
     exact ⟨0, SmoothForm.isClosed_zero, restrictsTo_iff.2 fun b' ↦ isEmptyElim b'⟩
   have hp : IsProperMap proj := hA.contMDiff_proj.continuous.isProperMap
-  have : CompactSpace F := (A.trivAt b₀).compactSpace_of_isProperMap (A.mem_baseSet_trivAt b₀) hp
+  have : CompactSpace F := A.compactSpace_of_isProperMap b₀ hp
   -- `B` is compact, being the image of `M`.
   have : CompactSpace B := A.surjective_proj.compactSpace hA.contMDiff_proj.continuous
   -- A connection two-form, and its connection, which is symplectic.

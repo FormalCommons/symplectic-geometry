@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Cohomology.HomotopyInvariance
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.ProjectiveSpace
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.AlgebraicTopology.Cohomology.ProjectiveSpaceClassifying
 import SymplecticGeometry.Geometry.Manifold.Morse.CWModel
 
@@ -69,8 +70,8 @@ theorem exists_continuousMap_projectivization_pullback_eq_of_isManifold {N : ℕ
     (C := (univ : Set W)) (N := N) hW
     (TopCat.singularCohomologyMap (TopCat.ofHom e'.toFun) 2 b)
   refine ⟨F.comp e'.invFun, ?_⟩
-  rw [TopCat.ofHom_comp, TopCat.singularCohomologyMap_comp, ConcreteCategory.comp_apply, hF,
-    ← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp,
+  rw [TopCat.ofHom_comp, TopCat.singularCohomologyMap_comp_apply, hF,
+    ← TopCat.singularCohomologyMap_comp_apply,
     TopCat.Homotopy.congr_singularCohomologyMap
       (f := TopCat.ofHom e'.invFun ≫ TopCat.ofHom e'.toFun) (g := 𝟙 _) e'.right_inv.some _ ℤ _ 2,
     TopCat.singularCohomologyMap_id, ConcreteCategory.id_apply]

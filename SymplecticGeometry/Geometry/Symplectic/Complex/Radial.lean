@@ -286,8 +286,8 @@ theorem radialPotentialForm_apply_eq_zero {g : ℝ → ℝ} (hg : ContDiffOn ℝ
 
 /-- For `g = id` the radial potential form is the standard form `ω₀`, restricted to
 `(ι → ℂ) ∖ 0`. -/
-theorem radialPotentialForm_id (hg : ContDiffOn ℝ ∞ id (Ioi 0)) :
-    radialPotentialForm ι id hg = SmoothForm.mpullback Subtype.val contMDiff_subtypeVal
+theorem radialPotentialForm_id :
+    radialPotentialForm ι id contDiffOn_id = SmoothForm.mpullback Subtype.val contMDiff_subtypeVal
       (stdComplexPiSymplecticForm ι).constSmooth := by
   refine SmoothBundleForm.ext_eval₂ fun z v w ↦ ?_
   rw [radialPotentialForm_apply, SmoothForm.eval₂_mpullback,

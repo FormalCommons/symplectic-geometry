@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 /-!
 # The gradient-like inequality in local coordinates
 
-Let `X` be gradient-like for `f : M → ℝ` near a point `p` (`TauCeti.IsGradientLikeAt`), and let
+Let `X` be gradient-like for `f : M → ℝ` near a point `p` (`IsGradientLikeAt`), and let
 `e` be a chart of the maximal atlas at `p`. Read in `e`, with `f̃ = f ∘ e.symm` and `X̃` the field
 `X` pushed forward by `de`, the gradient-like inequality holds near `e p` with the norm of the model
 space `E` in place of the Riemannian metric:
@@ -31,14 +31,14 @@ inequality holds there for the new function and the new field.
 
 ## Main results
 
-* `TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`: the inequality in a chart.
-* `TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂`: the inequalities of two
+* `IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`: the inequality in a chart.
+* `IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂`: the inequalities of two
   gradient-like pairs in one chart, on one ball and with one constant.
-* `TauCeti.isGradientLikeAt_of_mul_le_fderiv_comp_symm`: its converse.
-* `TauCeti.IsGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm`: a function and a field,
+* `isGradientLikeAt_of_mul_le_fderiv_comp_symm`: its converse.
+* `IsGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm`: a function and a field,
   gradient-like for each other, stay so when both are changed on a closed set inside a chart
   where the chart inequality holds for the new pair.
-* `TauCeti.IsGradientLikeAt.exists_pos_eventually_mul_le`: on a normed space, the case of the
+* `IsGradientLikeAt.exists_pos_eventually_mul_le`: on a normed space, the case of the
   identity chart, with the norm of the space near the point.
 
 ## Implementation notes
@@ -62,15 +62,15 @@ public section
 
 open Bundle Set Metric
 open scoped ContDiff Manifold Topology
-open TauCeti.Manifold
+open TauCeti TauCeti.Manifold
 
-namespace TauCeti
+namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
 
 omit [FiniteDimensional ℝ E] in
-/-- The pointwise step of `TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`. Let `A : V → E`
+/-- The pointwise step of `IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`. Let `A : V → E`
 and `B : E → V` be mutually inverse, with `a ‖v‖ ≤ ‖A v‖ ≤ C ‖v‖`, and let `D = ⟪G, B ·⟫`. If
 `c (‖x‖ ^ 2 + ‖G‖ ^ 2) ≤ ⟪G, x⟫`, then the same inequality holds for `A x` and `D`, with the
 smaller constant `c / (C ^ 2 + 1 / a ^ 2 + 1)`. -/
@@ -107,7 +107,7 @@ private theorem mul_le_apply_of_forall_mul_norm_le {V : Type*} [NormedAddCommGro
     _ ≤ _ := h
 
 omit [FiniteDimensional ℝ E] in
-/-- The pointwise step of `TauCeti.isGradientLikeAt_of_mul_le_fderiv_comp_symm`, the converse of
+/-- The pointwise step of `isGradientLikeAt_of_mul_le_fderiv_comp_symm`, the converse of
 `mul_le_apply_of_forall_mul_norm_le`. Let `A : V → E` be a linear map with
 `a ‖v‖ ≤ ‖A v‖ ≤ C ‖v‖`, and let `D : E → ℝ` satisfy `D (A v) = ⟪G, v⟫`. If
 `c (‖A x‖ ^ 2 + ‖D‖ ^ 2) ≤ D (A x)`, then
@@ -149,7 +149,7 @@ let `e` be a chart of the maximal atlas whose source contains `p`. Write `f̃ = 
 `X̃ z = de_{e.symm z} (X (e.symm z))`. Then there are `r₀ > 0` and `c > 0` such that the ball of
 radius `r₀` around `e p` lies in the target of `e`, and
 `c * (‖X̃ z‖ ^ 2 + ‖df̃_z‖ ^ 2) ≤ df̃_z (X̃ z)` on it, for the norm of `E` and the operator norm.
-The converse is `TauCeti.isGradientLikeAt_of_mul_le_fderiv_comp_symm`. -/
+The converse is `isGradientLikeAt_of_mul_le_fderiv_comp_symm`. -/
 theorem IsGradientLikeAt.exists_mul_le_fderiv_comp_symm {f : M → ℝ}
     {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {p : M} (hX : IsGradientLikeAt f X p)
     {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M)
@@ -194,7 +194,7 @@ theorem IsGradientLikeAt.exists_mul_le_fderiv_comp_symm {f : M → ℝ}
 near `p` and `Y` gradient-like for `g` near `p`, and let `e` be a chart of the maximal atlas whose
 source contains `p`. Then one radius `r₀ > 0` and one constant `c > 0` serve both pairs: the ball
 of radius `r₀` around `e p` lies in the target of `e`, and at each `z` in it the inequality of
-`TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm` holds with the constant `c` both for
+`IsGradientLikeAt.exists_mul_le_fderiv_comp_symm` holds with the constant `c` both for
 `f ∘ e.symm` and the push-forward of `X`, and for `g ∘ e.symm` and the push-forward of `Y`. -/
 theorem IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂ {f g : M → ℝ}
     {X Y : (x : M) → TangentSpace 𝓘(ℝ, E) x} {p : M} (hX : IsGradientLikeAt f X p)
@@ -221,7 +221,7 @@ Hausdorff manifold, let `e` be a chart of the maximal atlas whose source contain
 `f̃ = f ∘ e.symm` and `X̃ z = de_{e.symm z} (X (e.symm z))`. If, for some `r > 0` and `c > 0`,
 `c * (‖X̃ z‖ ^ 2 + ‖df̃_z‖ ^ 2) ≤ df̃_z (X̃ z)` for every `z` in the ball of radius `r` around
 `e x`, for the norm of `E` and the operator norm, then `X` is gradient-like for `f` near `x`.
-This is the converse of `TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`. -/
+This is the converse of `IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`. -/
 theorem isGradientLikeAt_of_mul_le_fderiv_comp_symm [T2Space M] [SigmaCompactSpace M] {f : M → ℝ}
     {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {x : M} {e : OpenPartialHomeomorph M E}
     (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) (hx : x ∈ e.source) {r c : ℝ} (hr : 0 < r)
@@ -300,7 +300,7 @@ theorem IsGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm [T2Space M] [Sig
 /-- **The gradient-like inequality on a normed space.** If `X` is gradient-like for `f` near `x`
 on a finite-dimensional real normed space `E`, then `c * (‖X y‖ ^ 2 + ‖df_y‖ ^ 2) ≤ df_y (X y)`
 for some `c > 0` and every `y` near `x`, for the norm of `E` and the operator norm. The converse
-is `TauCeti.isGradientLikeAt_of_eventually_mul_le`. -/
+is `isGradientLikeAt_of_eventually_mul_le`. -/
 theorem IsGradientLikeAt.exists_pos_eventually_mul_le {f : E → ℝ} {X : E → E} {x : E}
     (hX : IsGradientLikeAt f (fun x ↦ X x : (x : E) → TangentSpace 𝓘(ℝ, E) x) x) :
     ∃ c > 0, ∀ᶠ y in 𝓝 x, c * (‖X y‖ ^ 2 + ‖fderiv ℝ f y‖ ^ 2) ≤ fderiv ℝ f y (X y) := by
@@ -316,4 +316,4 @@ theorem IsGradientLikeAt.exists_pos_eventually_mul_le {f : E → ℝ} {X : E →
   simpa only [chartAt_self_eq, OpenPartialHomeomorph.refl_symm, OpenPartialHomeomorph.refl_apply,
     Function.comp_id, id_eq, Set.mem_ofPred_eq] using h
 
-end TauCeti
+end SymplecticGeometry

@@ -620,39 +620,18 @@ theorem eventually_eq_of_shapeGraph_eq_zero {f : ℝ → ℝ} {φ : ℝ × ℝ �
   rw [shapeGraph_def, sub_eq_zero] at hz₀
   rwa [hz₀, Real.sq_sqrt hz₁.le, Real.sq_sqrt hz₂.le] at hz
 
-/-- The differential of `shapeGraph χ ∘ shape` at a point `p` over the point `(χ r ², r ²)` of the
-curve of the shape, for `χ r > 0`, `r > 0` and `χ` differentiable at `r`:
-`v ↦ -ds_p v / (2 χ r) + dt_p v χ'(r) / (2 r)`. -/
-theorem fderiv_shapeGraph_comp_shape_apply_of_shape_eq (hχ : DifferentiableAt ℝ χ r)
-    (hR : 0 < χ r) (hr : 0 < r) {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
-    (hp : shape p = (χ r ^ 2, r ^ 2)) (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-    fderiv ℝ (shapeGraph χ ∘ shape) p v =
-      -fderiv ℝ (fun q ↦ (shape q).1) p v / (2 * χ r) +
-        fderiv ℝ (fun q ↦ (shape q).2) p v * deriv χ r / (2 * r) := by
-  have hsr : √(r ^ 2) = r := Real.sqrt_sq hr.le
-  rw [fderiv_shapeGraph_comp_shape_apply (by rwa [hp, hsr]) (by rw [hp]; positivity)
-    (by rw [hp]; positivity), hp, Real.sqrt_sq hR.le, hsr]
-
 /-- At a point `p` over the point `(χ r ², r ²)` of the curve of the shape, for `χ r > 0`, `r > 0`
-and `χ` differentiable at `r`, the differential of `shapeGraph χ ∘ shape` does not vanish: it
-takes the value `-χ r` on the vector `((Re p₁ⱼ)ⱼ, 0)`. -/
+and `χ` differentiable at `r`, the differential of `shapeGraph χ ∘ shape` does not vanish, since
+there `s = χ r ² > 0` and `∂ₛ shapeGraph χ = -1 / (2 χ r) ≠ 0`. -/
 theorem fderiv_shapeGraph_comp_shape_ne_zero (hχ : DifferentiableAt ℝ χ r) (hR : 0 < χ r)
     (hr : 0 < r) {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
     (hp : shape p = (χ r ^ 2, r ^ 2)) : fderiv ℝ (shapeGraph χ ∘ shape) p ≠ 0 := by
-  intro h0
-  have h1 := fderiv_shapeGraph_comp_shape_apply_of_shape_eq hχ hR hr hp
-    (modelDisc k m (modelDiscProj k m p))
-  rw [h0, zero_apply, fderiv_shape_fst_apply, fderiv_shape_snd_apply] at h1
-  have hsum : ∑ j, (p.1 j).re * (p.1 j).re = χ r ^ 2 := by
-    have h2 : (shape p).1 = χ r ^ 2 := by rw [hp]
-    rw [shape_fst] at h2
-    rw [← h2]
-    exact Finset.sum_congr rfl fun j _ ↦ (sq _).symm
-  simp only [modelDisc_apply_fst_apply, modelDisc_apply_snd, modelDiscProj_apply,
-    ofReal_re, ofReal_im, mul_zero, Finset.sum_const_zero, inner_zero_right, zero_re, add_zero,
-    hsum] at h1
-  field_simp at h1
-  exact hR.ne' (by nlinarith [h1])
+  have hχ' : DifferentiableAt ℝ χ (√(r ^ 2)) := by rwa [Real.sqrt_sq hr.le]
+  refine fderiv_comp_shape_ne_zero_of_fst ?_ ?_ ?_ <;> rw [hp]
+  · exact differentiableAt_shapeGraph hχ' (by positivity) (by positivity)
+  · positivity
+  · rw [fderiv_shapeGraph_apply hχ' (by positivity) (by positivity), Real.sqrt_sq hR.le]
+    simp [hR.ne']
 
 /-- **The Levi form of an `i`-convex shape.** Let `χ` be `C²` at `r` and an `i`-convex shape
 there, and let `p ∈ ℂᵏ × ℂᵐ` lie on the hypersurface of the shape, `shape p = (χ r ², r ²)`. Then
@@ -834,20 +813,6 @@ theorem eventually_eq_of_shapeGraphOverR_eq_zero {ρ : ℝ → ℝ} {φ : ℝ ×
   filter_upwards [hswap.eventually h] with z hz hz₀
   rw [shapeGraphOverR_eq_neg_shapeGraph_swap, neg_eq_zero] at hz₀
   simpa only [Prod.swap_swap] using hz hz₀
-
-/-- The differential of `shapeGraphOverR ρ ∘ shape` at a point `p` over the point `(R ², ρ R ²)`
-of the curve `r = ρ (R)`, for `R > 0`, `ρ R > 0` and `ρ` differentiable at `R`:
-`v ↦ -ds_p v ρ'(R) / (2 R) + dt_p v / (2 ρ R)`. -/
-theorem fderiv_shapeGraphOverR_comp_shape_apply_of_shape_eq {ρ : ℝ → ℝ} {R : ℝ}
-    (hρ : DifferentiableAt ℝ ρ R) (hR : 0 < R) (hr : 0 < ρ R)
-    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : shape p = (R ^ 2, ρ R ^ 2))
-    (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-    fderiv ℝ (shapeGraphOverR ρ ∘ shape) p v =
-      -fderiv ℝ (fun q ↦ (shape q).1) p v * deriv ρ R / (2 * R) +
-        fderiv ℝ (fun q ↦ (shape q).2) p v / (2 * ρ R) := by
-  have hsR : √(R ^ 2) = R := Real.sqrt_sq hR.le
-  rw [fderiv_shapeGraphOverR_comp_shape_apply (by rwa [hp, hsR]) (by rw [hp]; positivity)
-    (by rw [hp]; positivity), hp, Real.sqrt_sq hr.le, hsR]
 
 /-- At a point `p` over the point `(R ², ρ R ²)` of the curve `r = ρ (R)`, for `R > 0`,
 `ρ R > 0` and `ρ` differentiable at `R`, the differential of `shapeGraphOverR ρ ∘ shape` does
