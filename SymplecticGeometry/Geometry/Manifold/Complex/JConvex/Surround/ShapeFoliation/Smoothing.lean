@@ -105,6 +105,16 @@ only weakly increasing in `ℓ` (`SymplecticGeometry.exists_monotone_shapeChain`
   each of them near its rectangle and `χ` near `{ℓ₀, ℓ₁} × [r₁, r₂]`
   (`SymplecticGeometry.exists_contDiff_forall_eventuallyEq_of_eventuallyEq_Icc`). The result
   is blended with `χ` near `r₂`.
+* `SymplecticGeometry.exists_shapeFoliation_bounded_below`: the assembly above, which for a
+  given `ε > 0` also bounds the new family from below by earlier members of `χ`, in value by the
+  members of label at most `ℓ - ε`, and in slope by those of label at most `min ℓ₁ (ℓ + ε)`, up
+  to `ε`. It takes `s ≤ ε / 4`, the error of the chain at most `ε / 4`, and the blend within
+  `ε / 2` of the glued family. Next to `ℓ₀` no member of label at most `ℓ - ε` exists, and the
+  slope is that of a member of label at most `ℓ₀ + s`; in the middle the chain carries both
+  bounds; next to `ℓ₁` the smoothed maximum lies above `C b` and has slope at least the smaller of
+  those of `C b` and of a member of label at most `ℓ₁ ≤ ℓ + s`. A member of label below `a` moves
+  by less than `ε / 4` in value from `χ a`. `SymplecticGeometry.exists_shapeFoliation` is its
+  case `ε = 1`, without the bounds.
 
 ## References
 
@@ -697,8 +707,14 @@ value and first two `r`-derivatives continuous in `(ℓ, r)` on `Q`; such that
 `χ ℓ r < χ ℓ₁ r` for `ℓ ∈ [ℓ₀, ℓ₁)` and `r ∈ [r₁, r₂]`; and such that on a neighbourhood `U`
 of `E` the family is smooth in `(ℓ, r)` with `∂χ/∂ℓ > 0`. Then there is a family `ψ`, smooth in
 `(ℓ, r)` on `Q`, whose members are `i`-convex shapes with `∂ψ/∂ℓ > 0` at each point of `Q`,
-and which equals `χ` on a neighbourhood of `E`. -/
-theorem exists_shapeFoliation {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ : ℝ} {U : Set (ℝ × ℝ)}
+and which equals `χ` on a neighbourhood of `E`.
+
+Moreover, for a given `ε > 0`, the family `ψ` lies above the earlier members of `χ` up to `ε`:
+`ψ ℓ r ≥ χ ℓ' r - ε` for every `ℓ' ∈ [ℓ₀, ℓ - ε]`, and the slope `deriv (ψ ℓ) r` is at least
+`μ - ε` for every `μ` that bounds from below the slopes `deriv (χ ℓ') r` of the members with
+`ℓ' ∈ [ℓ₀, min ℓ₁ (ℓ + ε)]`. -/
+theorem exists_shapeFoliation_bounded_below {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ ε : ℝ}
+    {U : Set (ℝ × ℝ)}
     (hr₁ : 0 < r₁) (hℓ : ℓ₀ < ℓ₁) (hr : r₁ < r₂)
     (hC2 : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, ContDiffAt ℝ 2 (χ x.1) x.2)
     (hc : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, IsConvexShapeAt (χ x.1) x.2)
@@ -707,12 +723,15 @@ theorem exists_shapeFoliation {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r�
     (htop : ∀ ℓ ∈ Ico ℓ₀ ℓ₁, ∀ r ∈ Icc r₁ r₂, χ ℓ r < χ ℓ₁ r)
     (hU : U ∈ 𝓝ˢ ({ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂ ∪ Icc ℓ₀ ℓ₁ ×ˢ {r₂}))
     (hsmooth : ContDiffOn ℝ ∞ (Function.uncurry χ) U)
-    (hmono : ∀ x ∈ U, 0 < deriv (fun ℓ' ↦ χ ℓ' x.2) x.1) :
+    (hmono : ∀ x ∈ U, 0 < deriv (fun ℓ' ↦ χ ℓ' x.2) x.1) (hε : 0 < ε) :
     ∃ ψ : ℝ → ℝ → ℝ, ContDiffOn ℝ ∞ (Function.uncurry ψ) (Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂) ∧
       (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, IsConvexShapeAt (ψ x.1) x.2) ∧
       (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, 0 < deriv (fun ℓ' ↦ ψ ℓ' x.2) x.1) ∧
       Function.uncurry ψ =ᶠ[𝓝ˢ ({ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂ ∪ Icc ℓ₀ ℓ₁ ×ˢ {r₂})]
-        Function.uncurry χ := by
+        Function.uncurry χ ∧
+      (∀ ℓ ∈ Icc ℓ₀ ℓ₁, ∀ ℓ' ∈ Icc ℓ₀ (ℓ - ε), ∀ r ∈ Icc r₁ r₂, χ ℓ' r - ε ≤ ψ ℓ r) ∧
+      (∀ ℓ ∈ Icc ℓ₀ ℓ₁, ∀ r ∈ Icc r₁ r₂, ∀ μ : ℝ,
+        (∀ ℓ' ∈ Icc ℓ₀ (min ℓ₁ (ℓ + ε)), μ ≤ deriv (χ ℓ') r) → μ - ε ≤ deriv (ψ ℓ) r) := by
   set Q := Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂
   -- An open `U' ⊆ U`, the band `[ℓ₀, ℓ₁] × [r₃, r₂]` inside it, and the cutoff `ρ` and
   -- tolerance `τ` of the blend there.
@@ -722,14 +741,20 @@ theorem exists_shapeFoliation {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r�
   have hmono' : ∀ x ∈ U', 0 < deriv (fun ℓ' ↦ χ ℓ' x.2) x.1 := fun x hx ↦ hmono x (hU'U hx)
   have hBQ : Icc ℓ₀ ℓ₁ ×ˢ Icc r₃ r₂ ⊆ Q := fun x hx ↦ ⟨hx.1, hr₁₃.trans hx.2.1, hx.2.2⟩
   obtain ⟨ρ, -, -, -, hρ0, τ, hτ, hblend⟩ := exists_blend_shapeFamily (r₁ := r₁) hr₃₂ hU'o hBU hsm'
-    (fun x hx ↦ hc x (hBQ hx)) (fun x hx ↦ hmono' x (hBU hx)) one_pos
+    (fun x hx ↦ hc x (hBQ hx)) (fun x hx ↦ hmono' x (hBU hx)) (half_pos hε)
   -- A step `w` in `ℓ` over which the value and first two `r`-derivatives of `χ` move by less
   -- than `τ / 4`.
   obtain ⟨w, hw, hu⟩ := isCompact_Icc.exists_pos_abs_iteratedDeriv_sub_lt_of_continuousOn
     (n := 2) hcont (by positivity : 0 < τ / 4)
+  -- A step `w₂` in `ℓ` over which the members move by less than `ε / 4`.
+  obtain ⟨w₂, hw₂, hu₂⟩ := isCompact_Icc.exists_pos_abs_iteratedDeriv_sub_lt_of_continuousOn
+    (n := 2) hcont (by positivity : 0 < ε / 4)
   -- The inner ends `a = ℓ₀ + s`, `b = ℓ₁ - s` of the pieces next to `ℓ₀` and `ℓ₁`, whose strips
-  -- lie in `U'`.
-  obtain ⟨s, ⟨hs0, hsw⟩, hs3, hLU, hRU⟩ := hstrip w hw
+  -- lie in `U'`, with `s` at most `w`, `w₂` and `ε / 4`.
+  obtain ⟨s, ⟨hs0, hsw'⟩, hs3, hLU, hRU⟩ := hstrip (min w (min w₂ (ε / 4))) (by positivity)
+  have hsw : s ≤ w := hsw'.trans (min_le_left _ _)
+  have hsw₂ : s ≤ w₂ := hsw'.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hsε : s ≤ ε / 4 := hsw'.trans ((min_le_right _ _).trans (min_le_right _ _))
   set a := ℓ₀ + s
   set b := ℓ₁ - s
   have hℓa : ℓ₀ < a := by linarith
@@ -764,13 +789,14 @@ theorem exists_shapeFoliation {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r�
   have hq₀ : q =ᶠ[𝓝 ℓ₀] fun _ ↦ 0 :=
     eventuallyEq_of_mem (Iic_mem_nhds (show ℓ₀ < a₀ by linarith)) hqa₀
   have hqb : 0 < q b := hqpos b (by linarith)
-  -- The chain over `[a, b]`, with error `ε` in its end.
-  set ε := min (q b / 2) (g / 4)
-  have hε0 : 0 < ε := by positivity
-  have hεq : ε < q b := (min_le_left _ _).trans_lt (by linarith)
-  have hεg : ε ≤ g / 4 := min_le_right _ _
+  -- The chain over `[a, b]`, with error `εc`.
+  set εc := min (min (q b / 2) (g / 4)) (ε / 4)
+  have hε0 : 0 < εc := by positivity
+  have hεq : εc < q b := ((min_le_left _ _).trans (min_le_left _ _)).trans_lt (by linarith)
+  have hεg : εc ≤ g / 4 := (min_le_left _ _).trans (min_le_right _ _)
+  have hεc : εc ≤ ε / 4 := min_le_right _ _
   have hab' : ∀ x ∈ Icc a b ×ˢ Icc r₁ r₂, x ∈ Q := fun x hx ↦ ⟨hMQ hx.1, hx.2⟩
-  obtain ⟨C, hCs, hCc, hCℓ, ⟨hCa, hCaχ⟩, hCb, hCbup, hCblow, hCclose, -, -⟩ :=
+  obtain ⟨C, hCs, hCc, hCℓ, ⟨hCa, hCaχ⟩, hCb, hCbup, hCblow, hCclose, hCval, hCslope⟩ :=
     exists_monotone_shapeChain (τ := τ / 4) hr₁ hab hr₁₃ (fun x hx ↦ hC2 x (hab' x hx))
       (fun x hx ↦ hc x (hab' x hx))
       (fun k hk ↦ (hcont k hk).mono fun x hx ↦ hab' x hx) hU'o
@@ -867,12 +893,105 @@ theorem exists_shapeFoliation {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r�
         exact (abs_sub_le _ (iteratedDeriv k (χ b) x.2) _).trans_lt (by linarith)
       · exact (hstep ℓ' (hRQ hℓ'm) ⟨by linarith [h1.2, hℓ'm.1], by linarith [h1.1, hℓ'm.2]⟩
           k hk).trans (by linarith)
-  -- The blend with `χ` near `r₂`; it is `χ` near `{ℓ₀, ℓ₁} × [r₁, r₂]`, where `ψ'` is.
-  obtain ⟨hψs, hψc, hψℓ, -, -⟩ := hblend ψ' hψ's hψ'c hψ'ℓ hclose
+  -- The bound in value: `ψ' ℓ` lies above the chain at `ℓ` or at `b`, which lies above the
+  -- members of `χ` of labels in `[a, ℓ - εc]`; and a member of label below `a` is within `ε / 4`
+  -- of `χ a`. Next to `ℓ₀` there is nothing to show, as `s < ε`.
+  have hval : ∀ x ∈ Q, ∀ ℓ' ∈ Icc ℓ₀ (x.1 - ε), χ ℓ' x.2 - ε / 2 ≤ ψ' x.1 x.2 := by
+    intro x hx ℓ' hℓ'
+    have hr' : x.2 ∈ Icc r₁ r₂ := hx.2
+    obtain ⟨ℓc, hℓc, hℓcx, hCle⟩ : ∃ ℓc ∈ Icc a b, x.1 - s ≤ ℓc ∧ C ℓc x.2 ≤ ψ' x.1 x.2 := by
+      rcases hloc' x hx with ⟨h1, -⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · linarith [hℓ'.1, hℓ'.2, h1.2]
+      · refine ⟨x.1, h1, by linarith, ?_⟩
+        rw [h2.uncurry_left.eq_of_nhds]
+        linarith [hq0 x.1]
+      · obtain ⟨ℓ'', -, -, hv₁, -⟩ := hT₁m x ⟨h1, hr'⟩
+        refine ⟨b, ⟨hab.le, le_rfl⟩, by linarith [hx.1.2], ?_⟩
+        rw [h2.uncurry_left.eq_of_nhds]
+        linarith [le_max_left (C b x.2 + q x.1) (χ ℓ'' x.2), hq0 x.1]
+    have hℓ'' : max a ℓ' ∈ Icc a (ℓc - εc) :=
+      ⟨le_max_left _ _, max_le (by linarith [hℓ'.1, hℓ'.2]) (by linarith [hℓ'.2])⟩
+    have hdist : |ℓ' - max a ℓ'| ≤ w₂ := by
+      refine (abs_le.2 ⟨?_, by linarith [le_max_right a ℓ']⟩).trans hsw₂
+      linarith [max_le (show a ≤ ℓ' + s by linarith [hℓ'.1]) (show ℓ' ≤ ℓ' + s by linarith)]
+    have h₁ := hCval ℓc hℓc (max a ℓ') hℓ'' x.2 hr'
+    have h₂ := (abs_lt.1 (hu₂ 0 (by norm_num) x.2 hr' (max a ℓ')
+      (hMQ ⟨hℓ''.1, hℓ''.2.trans (by linarith [hℓc.2])⟩) ℓ'
+      ⟨hℓ'.1, by linarith [hℓ'.2, hx.1.2]⟩ hdist)).2
+    simp only [iteratedDeriv_zero] at h₂
+    linarith
+  -- The bound in slope: at each point `ψ' ℓ` has the slope of a member of `χ` of label in
+  -- `[ℓ₀, a]`, or that of the chain, or at least the smaller of the slopes of `C b` and of a
+  -- member of label in `[b, ℓ₁]`; the chain has slope above that of a member up to `εc`.
+  have hslope : ∀ x ∈ Q, ∃ ℓ' ∈ Icc ℓ₀ (min ℓ₁ (x.1 + ε)),
+      deriv (χ ℓ') x.2 - ε / 2 ≤ deriv (ψ' x.1) x.2 := by
+    intro x hx
+    have hr' : x.2 ∈ Icc r₁ r₂ := hx.2
+    rcases hloc' x hx with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · obtain ⟨ℓ', hℓ'm, hT⟩ := hT₀m x ⟨h1, hr'⟩
+      refine ⟨ℓ', ⟨hℓ'm.1, le_min (by linarith [hℓ'm.2]) (by linarith [hℓ'm.2, h1.1])⟩, ?_⟩
+      rw [(h2.uncurry_left.trans hT).deriv_eq, deriv_add_const]
+      linarith
+    · obtain ⟨ℓ', hℓ', hd⟩ := hCslope x.1 h1 x.2 hr'
+      refine ⟨ℓ', ⟨by linarith [hℓ'.1], le_min (by linarith [hℓ'.2, min_le_left b (x.1 + εc)])
+        (by linarith [hℓ'.2, min_le_right b (x.1 + εc)])⟩, ?_⟩
+      rw [h2.uncurry_left.deriv_eq, hCq, deriv_add_const]
+      linarith
+    · obtain ⟨ℓ'', hℓ''m, -, -, -, hd₁, -⟩ := hT₁m x ⟨h1, hr'⟩
+      rw [h2.uncurry_left.deriv_eq]
+      rcases le_total (deriv (C b) x.2) (deriv (χ ℓ'') x.2) with h | h
+      · obtain ⟨ℓ', hℓ', hd⟩ := hCslope b ⟨hab.le, le_rfl⟩ x.2 hr'
+        rw [min_eq_left h] at hd₁
+        refine ⟨ℓ', ⟨by linarith [hℓ'.1], le_min (by linarith [hℓ'.2, min_le_left b (b + εc)])
+          (by linarith [hℓ'.2, min_le_left b (b + εc), h1.1])⟩, by linarith⟩
+      · rw [min_eq_right h] at hd₁
+        exact ⟨ℓ'', ⟨by linarith [hℓ''m.1], le_min hℓ''m.2 (by linarith [hℓ''m.2, h1.1])⟩,
+          by linarith⟩
+  -- The blend with `χ` near `r₂`; it is `χ` near `{ℓ₀, ℓ₁} × [r₁, r₂]`, where `ψ'` is, and it
+  -- moves `ψ'` by less than `ε / 2` in value and slope.
+  obtain ⟨hψs, hψc, hψℓ, hψv, hψd⟩ := hblend ψ' hψ's hψ'c hψ'ℓ hclose
   refine ⟨fun ℓ r ↦ ρ r * ψ' ℓ r + (1 - ρ r) * χ ℓ r, hψs.mono fun x hx ↦ ?_, hψc, hψℓ,
-    blend_eventuallyEq_nhdsSet_union hψ'E hρ0⟩
-  rcases lt_or_ge x.2 r₃ with h | h
-  · exact Or.inl ⟨mem_univ _, h⟩
-  · exact Or.inr (hBU ⟨hx.1, h, hx.2.2⟩)
+    blend_eventuallyEq_nhdsSet_union hψ'E hρ0, fun ℓ hℓ ℓ' hℓ' r hr' ↦ ?_,
+    fun ℓ hℓ r hr' μ hμ ↦ ?_⟩
+  · rcases lt_or_ge x.2 r₃ with h | h
+    · exact Or.inl ⟨mem_univ _, h⟩
+    · exact Or.inr (hBU ⟨hx.1, h, hx.2.2⟩)
+  · have h₁ := hval (ℓ, r) ⟨hℓ, hr'⟩ ℓ' hℓ'
+    have h₂ := (abs_lt.1 (hψv (ℓ, r) ⟨hℓ, hr'⟩)).1
+    simp only at h₁ h₂ ⊢
+    linarith
+  · obtain ⟨ℓ', hℓ', hd⟩ := hslope (ℓ, r) ⟨hℓ, hr'⟩
+    have h₂ := (abs_lt.1 (hψd (ℓ, r) ⟨hℓ, hr'⟩)).1
+    have h₃ := hμ ℓ' hℓ'
+    simp only at hd h₂ ⊢
+    linarith
+
+/-- **A strictly increasing smooth family of `i`-convex shapes with prescribed ends.** Let
+`Q = [ℓ₀, ℓ₁] × [r₁, r₂]` with `0 < r₁`, `ℓ₀ < ℓ₁` and `r₁ < r₂`, and let `E` be the part
+`{ℓ₀, ℓ₁} × [r₁, r₂] ∪ [ℓ₀, ℓ₁] × {r₂}` of its boundary. Let `χ : ℝ → ℝ → ℝ` be a family of
+functions such that at each point of `Q`, `χ ℓ` is `C²` and an `i`-convex shape at `r`, with
+value and first two `r`-derivatives continuous in `(ℓ, r)` on `Q`; such that
+`χ ℓ r < χ ℓ₁ r` for `ℓ ∈ [ℓ₀, ℓ₁)` and `r ∈ [r₁, r₂]`; and such that on a neighbourhood `U`
+of `E` the family is smooth in `(ℓ, r)` with `∂χ/∂ℓ > 0`. Then there is a family `ψ`, smooth in
+`(ℓ, r)` on `Q`, whose members are `i`-convex shapes with `∂ψ/∂ℓ > 0` at each point of `Q`,
+and which equals `χ` on a neighbourhood of `E`. -/
+theorem exists_shapeFoliation {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ : ℝ} {U : Set (ℝ × ℝ)}
+    (hr₁ : 0 < r₁) (hℓ : ℓ₀ < ℓ₁) (hr : r₁ < r₂)
+    (hC2 : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, ContDiffAt ℝ 2 (χ x.1) x.2)
+    (hc : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, IsConvexShapeAt (χ x.1) x.2)
+    (hcont : ∀ k ≤ 2, ContinuousOn (fun x : ℝ × ℝ ↦ iteratedDeriv k (χ x.1) x.2)
+      (Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂))
+    (htop : ∀ ℓ ∈ Ico ℓ₀ ℓ₁, ∀ r ∈ Icc r₁ r₂, χ ℓ r < χ ℓ₁ r)
+    (hU : U ∈ 𝓝ˢ ({ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂ ∪ Icc ℓ₀ ℓ₁ ×ˢ {r₂}))
+    (hsmooth : ContDiffOn ℝ ∞ (Function.uncurry χ) U)
+    (hmono : ∀ x ∈ U, 0 < deriv (fun ℓ' ↦ χ ℓ' x.2) x.1) :
+    ∃ ψ : ℝ → ℝ → ℝ, ContDiffOn ℝ ∞ (Function.uncurry ψ) (Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂) ∧
+      (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, IsConvexShapeAt (ψ x.1) x.2) ∧
+      (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, 0 < deriv (fun ℓ' ↦ ψ ℓ' x.2) x.1) ∧
+      Function.uncurry ψ =ᶠ[𝓝ˢ ({ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂ ∪ Icc ℓ₀ ℓ₁ ×ˢ {r₂})]
+        Function.uncurry χ := by
+  obtain ⟨ψ, hψs, hψc, hψℓ, hψE, -⟩ := exists_shapeFoliation_bounded_below hr₁ hℓ hr hC2 hc
+    hcont htop hU hsmooth hmono one_pos
+  exact ⟨ψ, hψs, hψc, hψℓ, hψE⟩
 
 end SymplecticGeometry
