@@ -74,7 +74,8 @@ below, for `δ = 1`. These estimates, and those of `Surround/BridgeLeaf/` and
   `[7, 11]` from `2 δ` on (`SymplecticGeometry.deriv_cutoffLeaf_mem_Icc`, by the shared estimate
   rescaled), so it is at most `11` there (`SymplecticGeometry.deriv_cutoffLeaf_le`), and at least
   `7` at every `r > δ` (`SymplecticGeometry.seven_le_deriv_cutoffLeaf`), being at least `8` below
-  `2 δ`.
+  `2 δ`. It is also at least the slope `1 / √(log (r / δ))` of Struwe's shapes at every `r > δ`
+  (`SymplecticGeometry.one_div_sqrt_log_le_deriv_cutoffLeaf`).
 
 Both `SymplecticGeometry.sqrtAddLeaf` below and `SymplecticGeometry.sqrtSubLeaf`, in
 `Surround/ShapeFamily.lean`, are cutoff leaves, and their API follows from that of `cutoffLeaf`.
@@ -553,6 +554,28 @@ theorem seven_le_deriv_cutoffLeaf {L b c r : ℝ}
     nlinarith
   exact (deriv_cutoffLeaf_mem_Icc hL hδ hb₀ hb hc₀ hc hr₂).1
 
+/-- The slope of the cutoff leaf with `0 ≤ b ≤ 8 δ` and `0 ≤ c ≤ 128 δ²`, for `δ > 0`, is at
+least the slope `1 / √(log (r / δ))` of Struwe's shapes at every `r > δ` when `L` is a cutoff
+scale: below `2 δ` it is `8 r / √(r² - δ²) ≥ √2 r / √(r² - δ²)`
+(`Real.one_div_sqrt_log_div_le`), and from `2 δ` on it is at least `7`, while
+`1 / √(log (r / δ)) ≤ 3 / 2` there. -/
+theorem one_div_sqrt_log_le_deriv_cutoffLeaf {L b c r : ℝ}
+    (hL : IsCutoffScale L) (hδ : 0 < δ) (hb₀ : 0 ≤ b)
+    (hb : b ≤ 8 * δ) (hc₀ : 0 ≤ c) (hc : c ≤ 128 * δ ^ 2) (hr : δ < r) :
+    1 / √(log (r / δ)) ≤ deriv (cutoffLeaf L δ b c) r := by
+  rcases lt_or_ge r (2 * δ) with hr₂ | hr₂
+  · rw [deriv_cutoffLeaf_of_lt (by linarith [hL.one_le]) hδ.le hr hr₂,
+      show 64 * r ^ 2 - 64 * δ ^ 2 = 8 ^ 2 * (r ^ 2 - δ ^ 2) by ring, sqrt_sq_mul,
+      abs_of_pos (by norm_num)]
+    have hw : 0 < √(r ^ 2 - δ ^ 2) := sqrt_pos.2 (by nlinarith)
+    have h8 : √2 ≤ 8 := sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
+    have hr₀ : 0 ≤ r := by linarith
+    refine (one_div_sqrt_log_div_le hδ hr).trans ?_
+    rw [div_le_div_iff₀ hw (by positivity)]
+    nlinarith [mul_nonneg (mul_nonneg hr₀ hw.le) (sub_nonneg.2 h8)]
+  linarith [one_div_sqrt_log_div_le_three_div_two hδ hr₂,
+    seven_le_deriv_cutoffLeaf hL hδ hb₀ hb hc₀ hc hr]
+
 /-! ### The leaves `sqrtAddLeaf` -/
 
 /-- The leaf `ℓ` of the family of cutoff leaves over the cylinder of radius `δ` that rises
@@ -730,21 +753,14 @@ theorem strictMonoOn_sqrtAddLeaf (L : ℝ) (hδ : 0 ≤ δ) {r : ℝ} (hr : δ <
   exact cutoffLeaf_lt_cutoffLeaf (by linarith) (by nlinarith) (by positivity) (by gcongr)
 
 /-- The slope of the leaf `sqrtAddLeaf L δ ℓ`, for `δ > 0` and `ℓ ∈ [0, 15 δ / 2]`, is at least
-the slope `1 / √(log (r / δ))` of Struwe's shapes at every `r > δ` when `L` is a cutoff scale:
-below `2 δ` it is `8 r / √(r² - δ²) ≥ √2 r / √(r² - δ²)` (`Real.one_div_sqrt_log_div_le`), and
-from `2 δ` on it is at least `7`, while `1 / √(log (r / δ)) ≤ 3 / 2` there. -/
+the slope `1 / √(log (r / δ))` of Struwe's shapes at every `r > δ` when `L` is a cutoff
+scale. -/
 theorem one_div_sqrt_log_le_deriv_sqrtAddLeaf {L ℓ r : ℝ}
     (hL : IsCutoffScale L) (hδ : 0 < δ) (hℓ : ℓ ∈ Icc 0 (15 * δ / 2))
     (hr : δ < r) : 1 / √(log (r / δ)) ≤ deriv (sqrtAddLeaf L δ ℓ) r := by
-  rcases lt_or_ge r (2 * δ) with hr₂ | hr₂
-  · rw [deriv_sqrtAddLeaf_of_lt (by linarith [hL.one_le]) hδ.le hr hr₂]
-    have hw : 0 < √(r ^ 2 - δ ^ 2) := sqrt_pos.2 (by nlinarith)
-    have h8 : √2 ≤ 8 := sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
-    have hr₀ : 0 ≤ r := by linarith
-    refine (one_div_sqrt_log_div_le hδ hr).trans ?_
-    gcongr
-  linarith [one_div_sqrt_log_div_le_three_div_two hδ hr₂,
-    seven_le_deriv_sqrtAddLeaf hL hδ hℓ hr]
+  obtain ⟨hℓ₀, hℓ₁⟩ := hℓ
+  exact one_div_sqrt_log_le_deriv_cutoffLeaf hL hδ (by positivity) (by linarith)
+    (by positivity) (by nlinarith) hr
 
 /-! ### The Struwe switch leaves -/
 
