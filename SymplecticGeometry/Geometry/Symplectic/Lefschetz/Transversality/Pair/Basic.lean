@@ -41,10 +41,12 @@ keeps a uniformly transverse pair uniformly transverse with constant `η - ε`
 (`SymplecticGeometry.IsUniformlyTransversePair.add_of_jetNorm_le`): the covariant derivative is
 additive on differentiable sections, the reciprocal of the least norm of a right inverse is
 `1`-Lipschitz (`ContinuousLinearMap.abs_inv_rightInverseNorm_add_sub_le`), and the `1`-jet norm
-bounds the rescaled `(1,0)`-part of each component, as in the proof of
-`SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`, which
+bounds the rescaled `(1,0)`-part of each component
+(`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm`).
 `SymplecticGeometry.RescaledUnitaryCharts.abs_pairTransversalityQuantity_add_sub_le_jetNorm`
-follows for pairs.
+follows the proof of
+`SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm` for
+pairs.
 
 Uniform transversality of each component of a pair is
 `SymplecticGeometry.IsUniformlyTransverse` for the sequences of components; it needs no
@@ -206,21 +208,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
 
-/-- **The `1`-jet norm bounds the rescaled `∂ s` at the centre of a chart.** Let the metric of
-`M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. If the reading of `s` in the
-chart centred at `x` is differentiable at `0`, then `(2π k)^(-1/2)` times the operator norm of
-the `(1,0)`-part of `D_k s` at `x` is at most the `1`-jet norm `D.jetNorm k 1 s x`. -/
-theorem rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm
-    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
-    {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
-    (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.oneZeroPart (powerConnection α k s x)‖ ≤
-      D.jetNorm k 1 s x := by
-  rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs, jetNorm_def]
-  refine (norm_modelDel_le _ _).trans ?_
-  rw [modelConnection_zero_eq_fderiv]
-  exact norm_fderiv_le_jetNormAt le_rfl _ _
-
 /-- **Stability of the transversality quantity of a pair.** Let the metric of `M` be
 `g(u, w) = σ(u, J w)`, `E` finite-dimensional, `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. Let `s` and
 `t` be pairs of sections of `PowerBundle P k` whose components are differentiable at `y`, as maps
@@ -244,8 +231,6 @@ theorem abs_pairTransversalityQuantity_add_sub_le_jetNorm [FiniteDimensional ℝ
     |pairTransversalityQuantity J α k (s + t) y - pairTransversalityQuantity J α k s y| ≤
       max (D.jetNorm k 1 (fun y ↦ (t y).1) y) (D.jetNorm k 1 (fun y ↦ (t y).2) y) := by
   have : FiniteDimensional ℝ (TangentSpace I y) := inferInstanceAs (FiniteDimensional ℝ E)
-  have : Nontrivial (PowerBundle P k y) :=
-    Module.nontrivial_of_finrank_eq_succ (PowerBundle.finrank_eq_one P (k : ℤ) y)
   rw [pairTransversalityQuantity_def, pairTransversalityQuantity_def,
     pairOneZeroPart_add hs₁ hs₂ ht₁ ht₂]
   refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le ?_ ?_)
