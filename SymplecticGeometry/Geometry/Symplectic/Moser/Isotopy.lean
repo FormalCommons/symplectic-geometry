@@ -109,10 +109,8 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq (f : SmoothEmbedding J I �
   set τ₀ := SmoothForm.mpullback (Subtype.val : W → M) contMDiff_subtypeVal σ₀
   set τ₁ := SmoothForm.mpullback (Subtype.val : W → M) contMDiff_subtypeVal σ₁
   have hdβW : mextDeriv βW.val = (τ₁ - τ₀).val := by
-    rw [SmoothForm.coe_mpullback, ← mpullback_inclusion_mextDeriv, hdβ₀,
-      ← SmoothForm.coe_mpullback _ (contMDiff_inclusion hWW₀), map_sub,
-      SmoothForm.mpullback_inclusion_mpullback_subtypeVal,
-      SmoothForm.mpullback_inclusion_mpullback_subtypeVal]
+    simpa only [map_sub] using
+      SmoothForm.mextDeriv_mpullback_inclusion_eq hWW₀ (η := σ₁ - σ₀) (by rwa [map_sub])
   -- The compact set `K` seen in `W`, at whose points `βW` vanishes.
   have hK'K : Subtype.val '' (Subtype.val ⁻¹' K : Set W) = K :=
     image_preimage_eq_of_subset (by rwa [Subtype.range_coe])
