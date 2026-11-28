@@ -6,10 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.Coupling
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCurvature
 import Mathlib.Geometry.Manifold.BumpFunction
 import SymplecticGeometry.Geometry.Symplectic.Fibration.LocalClosedForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 
 /-!
 # A two-form closed near a fibre, for a connection with Hamiltonian curvature
@@ -23,12 +26,23 @@ neighbourhood `V` of `b₀` and a smooth two-form `τ₁` on `M` whose exterior 
 over `V`, and which agrees with `τ` on every pair of vectors whose second member is vertical.
 This is the local step of the existence of the coupling form ([McDuffSalamon2017], §6.4, proof of
 Theorem 6.4.1, with [McDuffSalamon2019Errata]; [GuilleminLermanSternberg1996], §1.4), before
-the forms are normalized and glued.
+the forms are glued.
+
+When the fibre is moreover compact and Hausdorff without boundary and the atlas is symplectic,
+the form can be chosen normalized as well: applying
+`TauCeti.MapFiber.Atlas.normalizeTwoForm` (`Fibration/Coupling.lean`) to `τ₁` keeps it closed
+over `V` and keeps its values on pairs with a vertical vector, and makes its `fiberMean` vanish
+everywhere. The orientation hypothesis of the normalization comes from the symplectic atlas by
+`TauCeti.SmoothForm.diffeomorphStabilizer_le_orientationPreservingSubgroup`, and the hypotheses
+of `TauCeti.IsEhresmannConnection.fiberMean_normalizeTwoForm` from the fact that `τ₁ - τ` is
+semibasic (`TauCeti.RoughForm.isSemibasic_iff_of_degree_two`).
 
 ## Main results
 
 * `TauCeti.IsEhresmannConnection.HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber`:
   the existence of `V` and `τ₁`.
+* `HasHamiltonianCurvature.exists_mextDeriv_eq_zero_fiberMean_eq_zero_near_fiber`, in the same
+  namespace: the existence of `V` and of such a form with vanishing `fiberMean`.
 
 ## Implementation notes
 
@@ -200,6 +214,57 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber [T2Space B]
     rw [e.symm_apply_mk_proj hpe] at hτ'p
     rw [hτ₁, ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.smul_apply,
       ContinuousAlternatingMap.smul_apply, hμτ', hτ'p, ← add_smul, add_sub_cancel, one_smul]
+
+/-- **A normalized two-form closed near a fibre.** Let `A` be a smooth symplectic atlas of
+`proj : M → B` (its coordinate changes preserve `σ`) with compact, connected fibre `F`, over a
+Hausdorff base without boundary modelled on a finite-dimensional space, where `F` is Hausdorff,
+without boundary and modelled on a finite-dimensional space, and `σ` is nondegenerate on `F` of
+dimension `2 * k`. Let `τ` be a vertically closed two-form on `M` that restricts to `σ` on the
+fibres of `A`, and whose horizontal spaces form a `C^n` Ehresmann connection `hD`, `1 ≤ n`, with
+Hamiltonian curvature. Then every `b₀ : B` has an open neighbourhood `V` with a smooth two-form
+`τ₀` on `M` such that
+1. the exterior derivative of `τ₀` vanishes at every point over `V`;
+2. `τ₀` agrees with `τ` on every pair of vectors `u, v` at a point `p` with `d proj (v) = 0`;
+3. `hD.fiberMean A hσ hk τ₀` vanishes at every point of `B`.
+
+By 2, `τ₀` restricts to `σ` and has the horizontal distribution of `τ`. -/
+theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_fiberMean_eq_zero_near_fiber
+    [T2Space B] [ConnectedSpace F] [CompactSpace F] [T2Space F] [BoundarylessManifold IF F]
+    {τ : SmoothTwoForm IM M} {n : ℕ∞ω}
+    {hD : IsEhresmannConnection IM IB n proj (SmoothTwoForm.horizontalDistribution IB proj τ)}
+    {σ : SmoothTwoForm IF F} {k : ℕ} (hH : hD.HasHamiltonianCurvature A σ) (hn : 1 ≤ n)
+    (hA : A.IsContMDiff ∞ IB IF IM)
+    (hAσ : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
+    (hσ : σ.IsNondegenerate) (hk : Module.finrank ℝ EF = 2 * k)
+    (hτ : SmoothTwoForm.IsVerticallyClosed IB proj τ) (hτσ : A.RestrictsTo σ τ) (b₀ : B) :
+    ∃ V : Set B, IsOpen V ∧ b₀ ∈ V ∧ ∃ τ₀ : SmoothTwoForm IM M,
+      (∀ p ∈ proj ⁻¹' V, mextDeriv τ₀.val p = 0) ∧
+      (∀ (p : M) (u v : TangentSpace IM p), mfderiv IM IB proj p v = 0 →
+        τ₀.val p ![u, v] = τ.val p ![u, v]) ∧
+      ∀ (b : B) (w₁ w₂ : TangentSpace IB b), hD.fiberMean A hσ hk τ₀ b w₁ w₂ = 0 := by
+  obtain ⟨V, hV, hb₀V, τ₁, hτ₁d, hτ₁τ⟩ :=
+    hH.exists_mextDeriv_eq_zero_near_fiber hn hA hσ hτ hτσ b₀
+  have ho := hAσ.mono (SmoothForm.diffeomorphStabilizer_le_orientationPreservingSubgroup hσ hk)
+  -- `τ₁ - τ` vanishes on pairs with a vertical vector, so it is semibasic.
+  have hsb : RoughForm.IsSemibasic IB proj (τ₁ - τ).val :=
+    RoughForm.isSemibasic_iff_of_degree_two.2 fun p u v hv ↦ by
+      rw [Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply, hτ₁τ p u v hv,
+        sub_self]
+  have hτ₁ : τ₁ = τ + (τ₁ - τ) := (add_sub_cancel τ τ₁).symm
+  have hτ₁σ : A.RestrictsTo σ τ₁ := by
+    rw [hτ₁]
+    exact (MapFiber.Atlas.restrictsTo_add_iff hτσ _).2 fun b b' hb' ↦
+      (A.trivAt b).mpullback_fiberInclusionMap_eq_zero_of_isSemibasic hb' hsb
+  have hτ₁D : SmoothTwoForm.horizontalDistribution IB proj τ₁ =
+      SmoothTwoForm.horizontalDistribution IB proj τ := by
+    rw [hτ₁]
+    exact SmoothTwoForm.horizontalDistribution_add_of_isSemibasic hsb τ
+  refine ⟨V, hV, hb₀V, MapFiber.Atlas.normalizeTwoForm hA hσ hk ho τ₁, fun p hp ↦ ?_,
+    fun p u v hv ↦ ?_, fiberMean_normalizeTwoForm hD hA hσ hk ho hτ₁σ hτ₁D⟩
+  · exact MapFiber.Atlas.mextDeriv_normalizeTwoForm_apply_eq_zero hA hσ hk ho fun y hy ↦
+      hτ₁d y (by rw [Set.mem_preimage, hy]; exact hp)
+  · rw [MapFiber.Atlas.normalizeTwoForm_apply_of_mfderiv_eq_zero hA hσ hk ho τ₁ u hv,
+      hτ₁τ p u v hv]
 
 end IsEhresmannConnection
 
