@@ -93,9 +93,11 @@ the strict plurisubharmonicity of `f(s) + g(t)`.
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_shape`: with `u⁻ = min u 0`, if
   `f' + g' + 2 f''⁻ s + 2 g''⁻ t > 0` and, when `m ≠ 0`, `g' + 2 g''⁻ t > 0`, then
   `f(s) + g(t)` is strictly plurisubharmonic. The flat form is
-  `SymplecticGeometry.isStrictlyPlurisubharmonicAt_shape`, and its case `t - f(s)`, strictly
+  `SymplecticGeometry.isStrictlyPlurisubharmonicAt_shape`. Its case `t - f(s)`, strictly
   plurisubharmonic where `f' + 2 max(f'', 0) s < 1`, is
-  `SymplecticGeometry.isStrictlyPlurisubharmonicAt_shape_snd_sub`.
+  `SymplecticGeometry.isStrictlyPlurisubharmonicAt_shape_snd_sub`, and its case `g(t) - s`,
+  strictly plurisubharmonic where `g' + 2 min(g'', 0) t > 1`, is
+  `SymplecticGeometry.isStrictlyPlurisubharmonicAt_sub_shape_fst`.
 
 The Levi form of `h ∘ shape` comes from `TauCeti.re_leviForm_comp_prodMk_apply_self` and the Levi
 forms of `s` and `t`, which Tau Ceti's `TauCeti.leviForm_re_sq_comp_apply` and
@@ -872,6 +874,22 @@ theorem isStrictlyPlurisubharmonicAt_shape_snd_sub {f : ℝ → ℝ}
     hf.neg contDiffAt_id
     (by rw [hf₁, hg₁, hf₂, hg₂, hmin, min_self, mul_zero, zero_mul, add_zero]; linarith)
     (fun _ ↦ by rw [hg₁, hg₂, min_self, mul_zero, zero_mul, add_zero]; exact one_pos)
+  convert H using 2 with q
+  ring
+
+/-- If `g` is `C²` at `t = t p` and `1 < g' t + 2 min(g'' t, 0) t`, then
+`q ↦ g (t q) - s q`, in the shape coordinates `s` and `t`, is strictly plurisubharmonic at
+`p`. -/
+theorem isStrictlyPlurisubharmonicAt_sub_shape_fst {g : ℝ → ℝ}
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hg : ContDiffAt ℝ 2 g (shape p).2)
+    (h : 1 < deriv g (shape p).2 + 2 * min (iteratedDeriv 2 g (shape p).2) 0 * (shape p).2) :
+    IsStrictlyPlurisubharmonicAt (fun q ↦ g (shape q).2 - (shape q).1) p := by
+  have hf₁ (s : ℝ) : deriv (fun s : ℝ ↦ -s) s = -1 := by simp
+  have hf₂ (s : ℝ) : iteratedDeriv 2 (fun s : ℝ ↦ -s) s = 0 := by simp [iteratedDeriv_succ]
+  have H := isStrictlyPlurisubharmonicAt_shape (f := fun s ↦ -s) (g := g) (p := p)
+    (by fun_prop) hg (by rw [hf₁, hf₂, min_self, mul_zero, zero_mul, add_zero]; linarith)
+    (fun _ ↦ by linarith)
   convert H using 2 with q
   ring
 
