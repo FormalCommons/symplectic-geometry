@@ -106,8 +106,6 @@ The chart of the product atlas is Tau Ceti's `Homeomorph.toTrivialization` of
 
 * D. Husemoller, *Fibre Bundles*, 3rd ed., Graduate Texts in Mathematics 20, Springer, 1994,
   Chapter 4 (general fibre bundles).
-* [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
-  §6.2.
 -/
 
 public section

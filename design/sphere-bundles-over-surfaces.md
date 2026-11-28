@@ -389,7 +389,7 @@ About 450 lines; the issue may split the openness lemma off.
 
 - `OnePoint.circleAction`: the action of `Circle` on `OnePoint ℂ` by
   Möbius rotations, jointly smooth, by elements of `mobiusSubgroup`, and
-  fixing `0` and `∞`; `rotationLoop n : AddCircle (2 * π) → diffPlus`.
+  fixing `0` and `∞`; `rotationLoop n : AddCircle 1 → diffPlus`.
 - Gluing: for an atlas whose charts over an open `U` and over open discs
   differ on collars by smooth maps into `diffPlus`, smoothly homotopic
   clutching maps give isomorphic bundles over `S`
@@ -583,7 +583,7 @@ issue `n` of `design/symplectic-fibrations.md`; "P50" is the issue of
 | # | Issue | Files | Blocked by | Size |
 |---|---|---|---|---|
 | 1 | Smoothing families of diffeomorphisms | `Smoothing.lean` | — | 450 |
-| 2 | The product, the rotation action and gluing | `SphereBundle/Basic.lean` | P48-2; P46-1, P46-3, P46-7 | 350 |
+| 2 | The rotation action and gluing | `SphereBundle/Basic.lean` | P48-2; P46-1, P46-3, P46-7 | 350 |
 | 3 | Bundles across bands without critical points | `Clutching.lean` | 2 | 300 |
 | 4 | Handles of index 0 and 1; triviality away from the maxima | `Clutching.lean` | 1, 3; P46-9 | 350 |
 | 5 | Clutching loops and the finite-disc line bundle | `Clutching.lean` | 4 | 300 |
