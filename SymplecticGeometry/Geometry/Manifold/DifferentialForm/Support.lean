@@ -1,0 +1,70 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Geometry.Manifold.DifferentialForm.Smooth
+import TauCeti.Geometry.Manifold.DifferentialForm.Support
+
+/-!
+# Localizing continuous compactly supported forms
+
+Facts about the support of Tau Ceti's rough forms that Tau Ceti does not state.
+
+On a Hausdorff manifold, a continuous compactly supported form of any degree, with values in any
+normed space, is a finite sum of continuous compactly supported forms, each supported in a given
+neighbourhood of a point (`TauCeti.IsSmoothForm.exists_eq_sum_tsupport_subset`). The pieces are
+`ρ i • φ` for a continuous partition of unity `ρ` subordinate to a finite subcover of the support.
+The proof is that of Tau Ceti's `TauCeti.IntegrableTopForm.exists_eq_sum_tsupport_subset`, for
+continuous forms of any degree in place of integrable top forms.
+
+## Main results
+
+* `TauCeti.IsSmoothForm.exists_eq_sum_tsupport_subset`: a continuous compactly supported form on a
+  Hausdorff manifold is a finite sum of continuous compactly supported forms, each supported in a
+  given neighbourhood of a point.
+-/
+
+public section
+
+open Set Topology
+open scoped Manifold
+
+namespace TauCeti
+
+variable {E H B : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace B] [ChartedSpace H B] [IsManifold I 1 B]
+  [FiniteDimensional ℝ E] [T2Space B]
+
+/-- **A partition of unity localizes a compactly supported continuous form.** If every point `x`
+of a Hausdorff manifold has a neighbourhood `V x`, then a continuous compactly supported form `φ`
+is a finite sum of continuous compactly supported forms, indexed by the points `x` of a finite
+set, each supported in `V x`. -/
+theorem IsSmoothForm.exists_eq_sum_tsupport_subset {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace ℝ G] {k : ℕ} {n : WithTop ℕ∞} {φ : RoughForm I B G k} (hφ : IsSmoothForm I n φ)
+    (hc : IsCompact (_root_.tsupport (α := E [⋀^Fin k]→L[ℝ] G) φ)) (V : B → Set B)
+    (hV : ∀ x, V x ∈ 𝓝 x) :
+    ∃ (t : Finset B) (φ' : t → RoughForm I B G k), (∀ i, IsSmoothForm I 0 (φ' i)) ∧
+      (∀ i, IsCompact (_root_.tsupport (α := E [⋀^Fin k]→L[ℝ] G) (φ' i))) ∧
+      (∀ i, _root_.tsupport (α := E [⋀^Fin k]→L[ℝ] G) (φ' i) ⊆ V i) ∧ φ = ∑ i, φ' i := by
+  classical
+  have : LocallyCompactSpace H := I.locallyCompactSpace
+  have : LocallyCompactSpace B := ChartedSpace.locallyCompactSpace H B
+  obtain ⟨t, ht⟩ := hc.elim_finite_subcover (fun x ↦ interior (V x)) (fun _ ↦ isOpen_interior)
+    fun x _ ↦ mem_iUnion.mpr ⟨x, mem_interior_iff_mem_nhds.mpr (hV x)⟩
+  obtain ⟨ρ, hρ, -⟩ := PartitionOfUnity.exists_isSubordinate_of_locallyFinite_t2space
+    hc (fun x : t ↦ interior (V x)) (fun _ ↦ isOpen_interior) (locallyFinite_of_finite _)
+    fun x hx ↦ by
+      obtain ⟨i, hi, hxi⟩ := mem_iUnion₂.mp (ht hx)
+      exact mem_iUnion.mpr ⟨⟨i, hi⟩, hxi⟩
+  refine ⟨t, fun i x ↦ ρ i x • φ x, fun i ↦ hφ.fun_smul_of_continuous (ρ i).continuous,
+    fun i ↦ hc.of_isClosed_subset (isClosed_tsupport _) (tsupport_smul_subset_right _ _),
+    fun i ↦ (tsupport_smul_subset_left _ _).trans ((hρ i).trans interior_subset), ?_⟩
+  exact (φ.eq_sum_fun_smul (fun i : t ↦ ρ i) fun x hx ↦ by
+    rw [← finsum_eq_sum_of_fintype]; exact ρ.sum_eq_one hx).trans (Finset.sum_fn _ _).symm
+
+end TauCeti
+
+end
