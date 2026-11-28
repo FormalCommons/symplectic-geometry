@@ -108,7 +108,6 @@ open CategoryTheory MonoidalCategory
 
 attribute [local instance] MonoidalPreadditive.monoidalLinearInt
 
-
 variable {E H M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I ∞ M] [CompactSpace M] [T2Space M] [ConnectedSpace M]
