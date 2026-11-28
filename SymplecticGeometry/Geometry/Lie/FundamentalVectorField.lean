@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Lie.FundamentalVectorField
 public import TauCeti.Geometry.Lie.FundamentalVectorField.Right
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Fundamental vector fields under equivariant maps
@@ -85,10 +86,9 @@ bundle of `M`. Here `ξ` ranges over the model space `E` of `G`, which is what
 `GroupLieAlgebra I G` unfolds to, since the tangent space carries no norm of its own; Tau Ceti's
 `TauCeti.contMDiff_mulInvariantVectorField_modelSpace` is stated in the same way. Its proof
 pushes the field `(ξ, x) ↦ ((1, x), (ξ, 0))` forward along the action with
-`ContMDiffAt.contMDiffAt_mk_mfderiv`, and computes the derivative of the action at `(1, x)` as
-the proof of Tau Ceti's `TauCeti.contMDiff_fundamentalVectorField`, the case of a fixed `ξ`,
-does. Composing with a `C^m` map
-`ζ : N → E` gives `ContMDiff.contMDiff_prod_fundamentalVectorField`, the regularity of
+`ContMDiffAt.contMDiffAt_mk_mfderiv`, and reads the derivative of the action at `(1, x)` on
+`(ξ, 0)` as `ξ_M(x)` with `MDifferentiableAt.mfderiv_uncurry_apply_mk_zero`. Composing with a
+`C^m` map `ζ : N → E` gives `ContMDiff.contMDiff_prod_fundamentalVectorField`, the regularity of
 `(t, x) ↦ (ζ t)_M(x)`: for `N = ℝ`, a time-dependent vector field.
 -/
 
@@ -446,17 +446,11 @@ theorem contMDiff_prod_fundamentalVectorField [ContMDiffSMul I I' n G M] (hmn : 
         (contMDiff_tangentBundle_mk_zero contMDiff_snd))
   refine fun p ↦ ((hA _).contMDiffAt_mk_mfderiv hmn (hF p)
     (.of_forall fun p ↦ one_smul G p.2)).congr_of_eventuallyEq (.of_forall fun ⟨ξ, x⟩ ↦ ?_)
-  have hdiff : MDifferentiableAt (I.prod I') I' (fun q : G × M ↦ q.1 • q.2) (1, x) :=
+  have hdiff : MDifferentiableAt (I.prod I') I'
+      (Function.uncurry fun (g : G) (y : M) ↦ g • y) (1, x) :=
     (hA.of_le (le_add_self.trans hmn)).mdifferentiableAt one_ne_zero
-  have key : mfderiv (I.prod I') I' (fun q : G × M ↦ q.1 • q.2) (1, x) (ξ, 0) =
-      fundamentalVectorField (I := I) (G := G) I' ξ x := by
-    refine (mfderiv_prod_eq_add_apply (v := ((ξ, 0) : E × E')) hdiff).trans ?_
-    have h0 : mfderiv I' I' (fun z : M ↦ (1 : G) • z) x (0 : E') = 0 :=
-      ContinuousLinearMap.map_zero _
-    dsimp only
-    rw [h0, add_zero]
-    exact (fundamentalVectorField_apply (I' := I') (G := G) (M := M) ξ x).symm
-  exact congrArg (Bundle.TotalSpace.mk x) key.symm
+  exact congrArg (Bundle.TotalSpace.mk x) ((hdiff.mfderiv_uncurry_apply_mk_zero ξ).trans
+    (fundamentalVectorField_apply (I' := I') (G := G) (M := M) ξ x).symm).symm
 
 /-- **Fundamental vector fields of a varying Lie algebra element.** For a `C^n` action,
 `m + 1 ≤ n` and a `C^m` map `ζ : N → E` into the model space `E` of `G`, which is the Lie
