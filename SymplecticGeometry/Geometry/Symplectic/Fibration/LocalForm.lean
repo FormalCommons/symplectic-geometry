@@ -304,6 +304,18 @@ theorem mixedCurl_def (i j : ι) (x : EB) (y : F) (w : TangentSpace IF y) :
         fderiv ℝ (fun x' ↦ τ.mixedComponent bs i x' y ![w]) x (bs j) :=
   (rfl)
 
+/-- Two two-forms on `EB × F` that agree over an open set `U` of `EB` have the same mixed curl
+at every point of `U`. -/
+theorem mixedCurl_congr_of_eqOn {τ τ' : RoughForm (𝓘(ℝ, EB).prod IF) (EB × F) ℝ 2}
+    {U : Set EB} (hU : IsOpen U) (h : ∀ z ∈ U ×ˢ (Set.univ : Set F), τ z = τ' z) {x : EB}
+    (hx : x ∈ U) (i j : ι) (y : F) (w : TangentSpace IF y) :
+    τ.mixedCurl bs i j x y w = τ'.mixedCurl bs i j x y w := by
+  have hmix (k : ι) : (fun x' ↦ τ.mixedComponent bs k x' y ![w]) =ᶠ[nhds x]
+      fun x' ↦ τ'.mixedComponent bs k x' y ![w] :=
+    Filter.eventually_of_mem (hU.mem_nhds hx) fun x' hx' ↦ by
+      simp only [mixedComponent_apply, h (x', y) ⟨hx', Set.mem_univ y⟩]
+  rw [mixedCurl_def, mixedCurl_def, (hmix j).fderiv_eq, (hmix i).fderiv_eq]
+
 /-- The mixed curl is antisymmetric in `i` and `j`. -/
 theorem mixedCurl_swap (i j : ι) (x : EB) (y : F) (w : TangentSpace IF y) :
     τ.mixedCurl bs j i x y w = -τ.mixedCurl bs i j x y w := by
