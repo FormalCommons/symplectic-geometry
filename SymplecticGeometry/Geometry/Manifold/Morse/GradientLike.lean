@@ -29,6 +29,8 @@ import TauCeti.Topology.VectorBundle.Riemannian.Basic
 import TauCeti.Topology.VectorBundle.Riemannian.Comparison
 import TauCeti.Dynamics.Flow.Lyapunov
 import TauCeti.Topology.OmegaLimit
+import SymplecticGeometry.Analysis.Normed.Operator.Functional
+import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.NormedSpace
 import SymplecticGeometry.Algebra.Order.Field.Basic
 import SymplecticGeometry.Dynamics.Flow.OmegaLimit
@@ -756,25 +758,18 @@ theorem exists_nhds_mul_le_of_mvfderiv_apply_pos
       ∀ y ∈ U, c * (g.inner y (X y) (X y) + ‖mgradient 𝓘(ℝ, E) f y‖ ^ 2) ≤
         mvfderiv 𝓘(ℝ, E) f y (X y) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsManifold 𝓘(ℝ, E) (0 + 1) M := by rw [zero_add]; infer_instance
-  have hgrad : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 0
-      (fun y ↦ (⟨y, mgradient 𝓘(ℝ, E) f y⟩ : TangentBundle 𝓘(ℝ, E) M)) x :=
-    contMDiffAt_mgradient (n := 0) (by rwa [zero_add])
-  have hG := hgrad.continuousAt
+  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E)) (n := ∞)
+    (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
   have hX' := hX.continuousAt
   have hXX : ContinuousAt (fun y ↦ g.inner y (X y) (X y)) x :=
     g.toContinuousRiemannianMetric.continuousAt_inner (b := id) hX' hX'
-  have hGG : ContinuousAt
-      (fun y ↦ g.inner y (mgradient 𝓘(ℝ, E) f y) (mgradient 𝓘(ℝ, E) f y)) x :=
-    g.toContinuousRiemannianMetric.continuousAt_inner (b := id) hG hG
   have hP : ContinuousAt (fun y ↦ mvfderiv 𝓘(ℝ, E) f y (X y)) x :=
     (ContMDiffAt.comp (g := fun q : TangentBundle 𝓘(ℝ, E) M ↦ mvfderiv 𝓘(ℝ, E) f q.proj q.snd) x
       (ContMDiffAt.contMDiffAt_mvfderiv_apply (p := (⟨x, X x⟩ : TangentBundle 𝓘(ℝ, E) M))
         (m := 0) hf le_rfl) hX).continuousAt
   have hQ : ContinuousAt
       (fun y ↦ g.inner y (X y) (X y) + ‖mgradient 𝓘(ℝ, E) f y‖ ^ 2) x :=
-    (hXX.add hGG).congr (Filter.Eventually.of_forall fun y ↦ by
-      dsimp only [Pi.add_apply]; rw [g.norm_sq])
+    hXX.add (continuousAt_norm_sq_mgradient hf)
   set P₀ := mvfderiv 𝓘(ℝ, E) f x (X x)
   set Q₀ := g.inner x (X x) (X x) + ‖mgradient 𝓘(ℝ, E) f x‖ ^ 2
   have hQ₀ : 0 ≤ Q₀ :=
@@ -1008,34 +1003,6 @@ theorem IsGradientLike.one_sub_smul_add_smul_right [T2Space M] [SigmaCompactSpac
   isGradientLike_of_forall_isGradientLikeAt fun x ↦
     (h.isGradientLikeAt x).one_sub_smul_add_smul_right (h'.isGradientLikeAt x) hs
 
-/-- The pointwise step of
-`TauCeti.exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add`: if
-`c * (‖Y‖ ^ 2 + ‖grad f p‖ ^ 2) ≤ df_p Y` and `‖Z‖ ≤ δ * ‖grad f p‖` with `0 ≤ δ ≤ c / 4` and
-`δ ≤ 1 / 2`, then the same inequality holds for `Y + Z` with the constant `c / 2`. -/
-private theorem mul_le_mvfderiv_add_of_norm_le
-    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {p : M}
-    {Y Z : TangentSpace 𝓘(ℝ, E) p} {c δ : ℝ} (hδ : 0 ≤ δ) (hδc : δ ≤ c / 4) (hδ₁ : δ ≤ 1 / 2)
-    (hY : c * (‖Y‖ ^ 2 + ‖mgradient 𝓘(ℝ, E) f p‖ ^ 2) ≤ mvfderiv 𝓘(ℝ, E) f p Y)
-    (hZ : ‖Z‖ ≤ δ * ‖mgradient 𝓘(ℝ, E) f p‖) :
-    c / 2 * (‖Y + Z‖ ^ 2 + ‖mgradient 𝓘(ℝ, E) f p‖ ^ 2) ≤ mvfderiv 𝓘(ℝ, E) f p (Y + Z) := by
-  set G := mgradient 𝓘(ℝ, E) f p
-  have hG := norm_nonneg G
-  have hZ₀ := norm_nonneg Z
-  -- `df(Z) ≥ -‖G‖ ‖Z‖ ≥ -(c / 4) ‖G‖ ^ 2`, by Cauchy–Schwarz.
-  have hD : -(‖G‖ * ‖Z‖) ≤ mvfderiv 𝓘(ℝ, E) f p Z := by
-    rw [← inner_mgradient]
-    exact neg_le_of_abs_le (abs_real_inner_le_norm _ _)
-  have hDc : -(c / 4 * ‖G‖ ^ 2) ≤ mvfderiv 𝓘(ℝ, E) f p Z := by
-    nlinarith [mul_le_mul_of_nonneg_left hZ hG]
-  -- `‖Y + Z‖ ^ 2 ≤ 2 ‖Y‖ ^ 2 + 2 ‖Z‖ ^ 2` and `‖Z‖ ^ 2 ≤ ‖G‖ ^ 2 / 4`.
-  have hn : ‖Y + Z‖ ^ 2 ≤ 2 * ‖Y‖ ^ 2 + 2 * ‖Z‖ ^ 2 := by
-    nlinarith [norm_add_le Y Z, norm_nonneg (Y + Z), sq_nonneg (‖Y‖ - ‖Z‖)]
-  have hZ₄ : ‖Z‖ ^ 2 ≤ ‖G‖ ^ 2 / 4 := by
-    have : ‖Z‖ ≤ ‖G‖ / 2 := hZ.trans (by nlinarith)
-    nlinarith
-  rw [map_add]
-  nlinarith
-
 /-- The step at a point `y` off `O` of
 `TauCeti.exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add`: if `X` and `X'` are
 gradient-like for `f` near `y`, `f` is `C¹` at `y` and `y` is not a critical point of `f`, then
@@ -1060,20 +1027,16 @@ private theorem exists_isOpen_forall_isGradientLikeAt_add_of_notMem_criticalPoin
       g.toContinuousRiemannianMetric hKc
   simp only [ContMDiffRiemannianMetric.toContinuousRiemannianMetric_inner] at hgC
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g'.toRiemannianMetric⟩
-  -- The squared norm of the gradient for `g'` is continuous, and positive at `y`.
-  have hG : ContinuousAt
-      (fun x ↦ g'.inner x (mgradient 𝓘(ℝ, E) f x) (mgradient 𝓘(ℝ, E) f x)) y := by
-    have : IsManifold 𝓘(ℝ, E) (0 + 1) M := by rw [zero_add]; infer_instance
-    have hgrad := (contMDiffAt_mgradient (n := 0) (by rwa [zero_add]) :
-      ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 0
-        (fun x ↦ (⟨x, mgradient 𝓘(ℝ, E) f x⟩ : TangentBundle 𝓘(ℝ, E) M)) y).continuousAt
-    exact g'.toContinuousRiemannianMetric.continuousAt_inner (b := id) hgrad hgrad
-  have hGy : 0 < g'.inner y (mgradient 𝓘(ℝ, E) f y) (mgradient 𝓘(ℝ, E) f y) := by
-    rw [← g'.norm_sq, sq_pos_iff, norm_ne_zero_iff, Ne, mgradient_eq_zero_iff]
+  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E)) (n := ∞)
+    (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+  -- The squared norm of the gradient for `g'` is positive at `y`, and continuous there.
+  have hGy : 0 < ‖mgradient 𝓘(ℝ, E) f y‖ ^ 2 := by
+    rw [sq_pos_iff, norm_ne_zero_iff, Ne, mgradient_eq_zero_iff]
     exact fun h ↦ hy (mem_criticalPoints.2 h)
-  set q := g'.inner y (mgradient 𝓘(ℝ, E) f y) (mgradient 𝓘(ℝ, E) f y) / 2
-  obtain ⟨W, hWsub, hWo, hyW⟩ :=
-    mem_nhds_iff.1 (Filter.inter_mem hK (hG.eventually (lt_mem_nhds (half_lt_self hGy))))
+  set q := ‖mgradient 𝓘(ℝ, E) f y‖ ^ 2 / 2
+  obtain ⟨W, hWsub, hWo, hyW⟩ := mem_nhds_iff.1 (Filter.inter_mem hK
+    ((continuousAt_norm_sq_mgradient hf).eventually
+      (lt_mem_nhds (half_lt_self hGy))))
   set δ := min (c / 4) (1 / 2)
   have hδ : 0 < δ := lt_min (by positivity) (by norm_num)
   refine ⟨W, hWo, hyW, min 1 (δ ^ 2 * q / C), by positivity, fun s hs Z hZ x hx ↦ ?_⟩
@@ -1089,15 +1052,28 @@ private theorem exists_isOpen_forall_isGradientLikeAt_add_of_notMem_criticalPoin
   set G := mgradient 𝓘(ℝ, E) f p
   have hH := H (s p) (hs p hp) p (hKU hpK)
   have hZ' : ‖Z p‖ ^ 2 ≤ δ ^ 2 * ‖G‖ ^ 2 := by
-    rw [g'.norm_sq, g'.norm_sq]
+    rw [g'.norm_sq]
     calc g'.inner p (Z p) (Z p) ≤ C * g.inner p (Z p) (Z p) := (hgC p hpK (Z p)).2
       _ ≤ C * (δ ^ 2 * q / C) := by gcongr
       _ = δ ^ 2 * q := by field_simp
-      _ ≤ δ ^ 2 * g'.inner p G G := by gcongr; exact hpG.le
+      _ ≤ δ ^ 2 * ‖G‖ ^ 2 := by gcongr; exact hpG.le
   have hb : ‖Z p‖ ≤ δ * ‖G‖ :=
     pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero |>.1 (by rwa [mul_pow])
+  -- `df(Z) ≥ -‖Z‖ ‖G‖`, by Cauchy–Schwarz.
+  have hD : -(‖Z p‖ * ‖G‖) ≤ mvfderiv 𝓘(ℝ, E) f p (Z p) := by
+    rw [← inner_mgradient, mul_comm]
+    exact neg_le_of_abs_le (abs_real_inner_le_norm _ _)
+  -- `c ‖Z‖ ^ 2 ≤ (c / 4) ‖G‖ ^ 2` and `‖Z‖ ‖G‖ ≤ (c / 4) ‖G‖ ^ 2`.
+  have hδ₂ : δ ^ 2 ≤ 1 / 4 := by nlinarith [min_le_right (c / 4) (1 / 2)]
+  have he : c * ‖Z p‖ ^ 2 + ‖Z p‖ * ‖G‖ ≤ c / 2 * ‖G‖ ^ 2 := by
+    nlinarith [mul_le_mul_of_nonneg_right hb (norm_nonneg G),
+      mul_le_mul_of_nonneg_right (min_le_left (c / 4) (1 / 2)) (sq_nonneg ‖G‖),
+      mul_le_mul_of_nonneg_left hZ' hc.le,
+      mul_le_mul_of_nonneg_left hδ₂ (mul_nonneg hc.le (sq_nonneg ‖G‖))]
   rw [← g'.norm_sq] at hH ⊢
-  exact mul_le_mvfderiv_add_of_norm_le hδ.le (min_le_left _ _) (min_le_right _ _) hH hb
+  have := mul_le_apply_one_sub_smul_add_smul_add_of_le (φ := mvfderiv 𝓘(ℝ, E) f p) (s := 0)
+    hc.le ⟨le_rfl, zero_le_one⟩ hH hH hD he
+  simpa only [sub_zero, one_smul, zero_smul, add_zero] using this
 
 /-- **Small perturbations of convex combinations of fields along a compact set.** Let `K` be
 compact and `O` open, let `X` and `X'` be gradient-like for `f` near each point of `K`, and let
