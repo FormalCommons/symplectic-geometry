@@ -20,11 +20,11 @@ Let `P → B` be a smooth principal `Circle`-bundle, `α` a real one-form on its
 `k` an integer. This file treats sections of norm one of the complex line bundle
 `PowerBundle P k`, and the connection `D_k = powerConnection α k` on them.
 
-A smooth section `s` with no zero gives the smooth section `(‖s‖⁻¹ : ℂ) • s` of norm one. This
-needs nothing of `PowerBundle P k` beyond its smooth metric: the library's
+A smooth section `s` with no zero gives the smooth section `‖s‖⁻¹ • s` of norm one, for the
+real scalar `‖s‖⁻¹` (`SymplecticGeometry.contMDiff_inv_norm_smul_and_norm_eq_one`). This needs
+nothing of `PowerBundle P k` beyond its smooth metric: the library's
 `ContMDiff.inv_norm_smul_bundle` (`Geometry/Manifold/VectorBundle/Riemannian/Norm.lean`) gives
-the smoothness for every Riemannian bundle, and Mathlib's `norm_smul_inv_norm` the norm. The
-`example` below records the instance for `PowerBundle P k`.
+the smoothness for every Riemannian bundle, and Mathlib's `norm_smul_inv_norm` the norm.
 
 On a smooth section `u` of norm one, `D_k u = i β ⊗ u` for a smooth real one-form `β`
 (`SymplecticGeometry.exists_powerConnection_eq_smul_of_norm_eq_one`), when `α` is a connection
@@ -52,6 +52,8 @@ point. Hence a smooth section of `PowerBundle P k` with no zero makes `k F_α` e
 
 ## Main results
 
+* `SymplecticGeometry.contMDiff_inv_norm_smul_and_norm_eq_one`: a smooth section `s` with no
+  zero gives the smooth section `‖s‖⁻¹ • s` of norm one.
 * `SymplecticGeometry.powerConnection_eq_I_mul_real_inner_smul`: on a section `u` of norm one,
   `D_k u y v = (i ⟪i u y, D_k u y v⟫) • u y`.
 * `SymplecticGeometry.real_inner_I_smul_powerConnection_eq_frame`: the form `⟪i s, D_k s⟫` in a
@@ -93,17 +95,17 @@ attribute [local instance] finrank_real_complex_fact'
 
 variable (α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1) (k : ℤ)
 
+omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
 /-- A smooth section of `PowerBundle P k` with no zero, divided by its norm, is a smooth section
 of norm one. -/
-example {s : Π y, PowerBundle P k y}
+theorem contMDiff_inv_norm_smul_and_norm_eq_one {s : Π y, PowerBundle P k y}
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
     (h0 : ∀ y, s y ≠ 0) :
     ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (((‖s y‖⁻¹ : ℝ) : ℂ) • s y)) ∧
-      ∀ y, ‖((‖s y‖⁻¹ : ℝ) : ℂ) • s y‖ = 1 := by
-  simp_rw [Complex.coe_smul]
-  exact ⟨hs.inv_norm_smul_bundle h0, fun y ↦ norm_smul_inv_norm (𝕜 := ℝ) (h0 y)⟩
+        (fun y ↦ TotalSpace.mk' (PowerModel k) y (‖s y‖⁻¹ • s y)) ∧
+      ∀ y, ‖‖s y‖⁻¹ • s y‖ = 1 :=
+  ⟨hs.inv_norm_smul_bundle h0, fun y ↦ norm_smul_inv_norm (h0 y)⟩
 
 variable [∀ b, Nonempty (P b)]
 
@@ -317,14 +319,7 @@ theorem smul_curvature_mem_exactForms_of_ne_zero [CompleteSpace EB] [IB.Boundary
     (h0 : ∀ y, s y ≠ 0) :
     (k : ℝ) • hα.curvature ∈ exactForms IB B 2 := by
   -- Divide `s` by its norm, and take the one-form `β` of the unit section.
-  set u : Π y, PowerBundle P k y := fun y ↦ ((‖s y‖⁻¹ : ℝ) : ℂ) • s y
-  have hu : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) := by
-    simp_rw [u, Complex.coe_smul]
-    exact hs.inv_norm_smul_bundle h0
-  have hnorm (y : B) : ‖u y‖ = 1 := by
-    simp_rw [u, Complex.coe_smul]
-    exact norm_smul_inv_norm (𝕜 := ℝ) (h0 y)
+  obtain ⟨hu, hnorm⟩ := contMDiff_inv_norm_smul_and_norm_eq_one k hs h0
   obtain ⟨β, hβ⟩ := exists_powerConnection_eq_smul_of_norm_eq_one α k hα hu hnorm
   rw [exactForms_succ, LinearMap.mem_range]
   refine ⟨β, Subtype.ext ?_⟩
