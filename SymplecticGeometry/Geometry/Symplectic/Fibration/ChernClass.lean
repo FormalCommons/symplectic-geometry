@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Distribution.TwoForm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.RealChernClass
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.HorizontalDistribution
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Thurston
 
@@ -224,10 +225,10 @@ theorem map_realFirstChernClass_vertical [FiniteDimensional ℝ EF] [IF.Boundary
     (A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb'
   have hdj := hA.mdifferentiable_trivAt (by simp) b
   have hD := hA.isContMDiffDistribution_ker_mfderiv (m := ∞) le_rfl
-  let := hD.fiberBundle; let := hD.vectorBundle; let := hD.contMDiffVectorBundle
+  let := hD.fiberBundle; let := hD.vectorBundle; have := hD.contMDiffVectorBundle
+  have := hD.contMDiffVectorBundle_pullback (f := j) hj
   let k := finrank ℝ EM - finrank ℝ EB
   let V := fun x ↦ (mfderiv IM IB proj x).ker
-  have := _root_.Bundle.Pullback.contMDiffVectorBundle (F := Fin k → ℝ) (E := fun x ↦ V x) hj
   -- The derivative of `j` at `y` is an isomorphism from `T_y F` onto the vertical space at `j y`.
   let Φ (y : F) : TangentSpace IF y ≃L[ℝ] ((j : F → M) *ᵖ (fun x ↦ V x)) y :=
     Trivialization.mfderivFiberInclusionMapEquiv hdj hb' y

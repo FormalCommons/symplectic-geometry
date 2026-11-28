@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.AlmostComplex
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.ExceptionalClass
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.DimensionOne
 import SymplecticGeometry.Geometry.Manifold.Projectivization.ChernClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Multiple
@@ -141,8 +142,8 @@ theorem singularCohomologyMap_divisorRealEmbedding_blowdown {C : Type*}
     TopCat.singularCohomologyMap
         (TopCat.ofHom ⟨divisorRealEmbedding c, (divisorRealEmbedding c).isEmbedding.continuous⟩) m
         (TopCat.singularCohomologyMap (TopCat.ofHom (blowdown c)) m x) = 0 := by
-  rw [← CategoryTheory.ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp,
-    ← TopCat.ofHom_comp, TopCat.singularCohomologyMap_eq_zero_of_nullhomotopic _ hm]
+  rw [← TopCat.singularCohomologyMap_comp_apply, ← TopCat.ofHom_comp,
+    TopCat.singularCohomologyMap_eq_zero_of_nullhomotopic _ hm]
   · simp only [ModuleCat.hom_zero, LinearMap.zero_apply]
   have h : (blowdown c).comp
       ⟨divisorRealEmbedding c, (divisorRealEmbedding c).isEmbedding.continuous⟩ =

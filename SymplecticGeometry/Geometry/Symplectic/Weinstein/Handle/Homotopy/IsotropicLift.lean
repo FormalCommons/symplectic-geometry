@@ -92,10 +92,10 @@ it is gradient-like near the core for a function extending a given one.
   symmetric with `P(y, y - DY(x₀)ᵀ y) > 0` for `y ≠ 0` whenever `Y x₀ = 0`, the lift is
   gradient-like for `ψ̂` near `ι₀ x₀` (resp. on an open neighbourhood of `ι₀ '' K`). Neither the
   positivity of `P` nor the compactness of `K` is needed. Where `Y x₀ ≠ 0`, `dψ̂ (Ŷ) = dψ (Y) > 0`
-  at `ι₀ x₀`, and `TauCeti.isGradientLikeAt_of_mvfderiv_apply_pos` applies. At a zero `x₀`, the
+  at `ι₀ x₀`, and `isGradientLikeAt_of_mvfderiv_apply_pos` applies. At a zero `x₀`, the
   condition is read with the norms of the model spaces
-  (`TauCeti.IsGradientLikeAt.exists_pos_eventually_mul_le` and
-  `TauCeti.isGradientLikeAt_of_eventually_mul_le`): near `ι₀ x₀`,
+  (`IsGradientLikeAt.exists_pos_eventually_mul_le` and
+  `isGradientLikeAt_of_eventually_mul_le`): near `ι₀ x₀`,
   `dψ̂ (Ŷ) = dψ (Y) + 2 P (y, y - DY(x)ᵀ y) + ‖w‖ ^ 2`
   (`SymplecticGeometry.fderiv_isotropicLiftFunction_isotropicLiftField`), the middle term is at
   least a multiple of `‖y‖ ^ 2`, since `P` stays a uniform Lyapunov form of `I - DY(x)ᵀ` for `x`

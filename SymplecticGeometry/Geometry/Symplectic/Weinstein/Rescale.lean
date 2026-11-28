@@ -35,7 +35,7 @@ a Weinstein structure again, joined to `(ω, X, f)` by a Weinstein homotopy that
 The rescaled field is `X` times the smooth function `h / (h + dh(X))`, which takes values in
 `(0, 1]` when `h > 0` and `dh(X) ≥ 0`. So it is complete by
 `TauCeti.IsCompleteVectorField.smul_of_pos_of_le`, and gradient-like for `f` by
-`TauCeti.IsGradientLike.smul`. The rescaled form is symplectic and the rescaled field is
+`IsGradientLike.smul`. The rescaled form is symplectic and the rescaled field is
 Liouville for it by `SymplecticGeometry.isSymplectic_rescaledForm` and
 `SymplecticGeometry.isLiouvilleVectorField_rescaledField`. The field and the function `h` are
 bundled smooth objects, as `SymplecticGeometry.rescaledForm` asks; a Weinstein structure whose

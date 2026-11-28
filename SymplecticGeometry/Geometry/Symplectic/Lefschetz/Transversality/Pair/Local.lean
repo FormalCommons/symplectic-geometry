@@ -296,24 +296,14 @@ private theorem component_bounds {f : EuclideanSpace ℂ σ → EuclideanSpace �
     ContDiffAt ℝ 2 (fun y ↦ f y i) z ∧ ‖f z i‖ ≤ 1 ∧ ‖fderiv ℝ (fun y ↦ f y i) z‖ ≤ 1 ∧
       ‖conjWirtingerDeriv (fun y ↦ f y i) z‖ ≤ ε ∧
       ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv (fun y ↦ f y i) y b) z‖ ≤ ε * ‖b‖ := by
-  set P := EuclideanSpace.proj (𝕜 := ℂ) (ι := Fin 2) i
-  have hP (u : EuclideanSpace ℂ (Fin 2)) : ‖P u‖ ≤ ‖u‖ := PiLp.norm_apply_le u i
-  have hcomp : conjWirtingerDeriv (fun y ↦ f y i) z = P.comp (conjWirtingerDeriv f z) :=
-    P.conjWirtingerDeriv_comp_left (hz.differentiableAt two_ne_zero)
-  refine ⟨(contDiffAt_piLp 2).1 hz i, hP _ |>.trans hf01.1, ?_, ?_, fun b ↦ ?_⟩
-  · have hd : HasFDerivAt (fun y ↦ f y i) ((P.restrictScalars ℝ).comp (fderiv ℝ f z)) z :=
-      (P.restrictScalars ℝ).hasFDerivAt.comp z
-        (hz.differentiableAt two_ne_zero).hasFDerivAt
-    rw [hd.fderiv]
-    exact (opNorm_le_bound _ (norm_nonneg _) fun (v : EuclideanSpace ℂ σ) ↦
-      (hP (fderiv ℝ f z v)).trans ((fderiv ℝ f z).le_opNorm v)).trans hf01.2
-  · rw [hcomp]
-    exact (opNorm_le_bound _ (norm_nonneg _) fun (v : EuclideanSpace ℂ σ) ↦
-      (hP (conjWirtingerDeriv f z v)).trans ((conjWirtingerDeriv f z).le_opNorm v)).trans hdbar.1
-  · exact (opNorm_le_bound _ (norm_nonneg _) fun (v : EuclideanSpace ℂ σ) ↦ by
-      rw [← fderiv_conjWirtingerDeriv_euclidean_apply hz]
-      exact (PiLp.norm_apply_le _ i).trans
-        ((fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z).le_opNorm v)).trans (hdbar.2 b)
+  have hzd := hz.differentiableAt two_ne_zero
+  refine ⟨(contDiffAt_piLp 2).1 hz i, (PiLp.norm_apply_le _ i).trans hf01.1,
+    (EuclideanSpace.norm_fderiv_apply_le hzd i).trans hf01.2,
+    (EuclideanSpace.norm_conjWirtingerDeriv_apply_le hzd i).trans hdbar.1, fun b ↦ ?_⟩
+  exact (opNorm_le_bound _ (norm_nonneg _) fun (v : EuclideanSpace ℂ σ) ↦ by
+    rw [← fderiv_conjWirtingerDeriv_euclidean_apply hz]
+    exact (PiLp.norm_apply_le _ i).trans
+      ((fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z).le_opNorm v)).trans (hdbar.2 b)
 
 omit [Fintype σ] [DecidableEq σ] in
 private theorem rowCoeff_self (k : Fin 2) (x : EuclideanSpace ℂ (σ ⊕ Option σ)) :

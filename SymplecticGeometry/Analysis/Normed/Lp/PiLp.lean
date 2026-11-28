@@ -13,12 +13,17 @@ public import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 Mathlib's `LinearIsometryEquiv.piLpCongrLeft p 𝕜 E e` moves the coordinates of `Lᵖ(ι, E)` along an
 equivalence `e : ι ≃ ι'`. Tau Ceti shows that the identity of `ι` gives the identity
 (`LinearIsometryEquiv.piLpCongrLeft_refl`). This file adds the matching statement for
-composition.
+composition. It also bounds the operator norm of a coordinate projection `PiLp.proj p β i` by
+one, so that following a continuous semilinear map into `PiLp p β` by a coordinate projection
+does not increase its operator norm.
 
 ## Main results
 
 * `LinearIsometryEquiv.piLpCongrLeft_trans`: reindexing along `e` and then along `f` is
   reindexing along `e.trans f`.
+* `PiLp.norm_proj_le`: `‖PiLp.proj p β i‖ ≤ 1`.
+* `PiLp.norm_proj_comp_le`: `‖PiLp.proj p β i ∘L L‖ ≤ ‖L‖` for every continuous semilinear
+  map `L` into `PiLp p β`.
 -/
 
 public section
@@ -37,5 +42,25 @@ theorem piLpCongrLeft_trans (e : ι ≃ ι') (f : ι' ≃ ι'') :
   simp [piLpCongrLeft_apply, Equiv.piCongrLeft'_apply]
 
 end LinearIsometryEquiv
+
+namespace PiLp
+
+variable {p : ENNReal} [Fact (1 ≤ p)] {𝕜 ι : Type*} [NontriviallyNormedField 𝕜] [Fintype ι]
+  {β : ι → Type*} [∀ i, NormedAddCommGroup (β i)] [∀ i, NormedSpace 𝕜 (β i)]
+
+/-- A coordinate projection of `PiLp p β` has operator norm at most one. -/
+theorem norm_proj_le (i : ι) : ‖PiLp.proj p (𝕜 := 𝕜) β i‖ ≤ 1 :=
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ by
+    simpa using PiLp.norm_apply_le x i
+
+/-- Following a continuous semilinear map into `PiLp p β` by a coordinate projection does not
+increase its operator norm. -/
+theorem norm_proj_comp_le {𝕜₂ E : Type*} [NontriviallyNormedField 𝕜₂] [SeminormedAddCommGroup E]
+    [NormedSpace 𝕜₂ E] {σ : 𝕜₂ →+* 𝕜} [RingHomIsometric σ] (L : E →SL[σ] PiLp p β) (i : ι) :
+    ‖(PiLp.proj p (𝕜 := 𝕜) β i).comp L‖ ≤ ‖L‖ :=
+  ((PiLp.proj p (𝕜 := 𝕜) β i).opNorm_comp_le L).trans
+    (mul_le_of_le_one_left (norm_nonneg _) (norm_proj_le i))
+
+end PiLp
 
 end
