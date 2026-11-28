@@ -37,6 +37,9 @@ and both compositions keep differentiability, by Tau Ceti's
   injective.
 * `MDifferentiableAt.at_smul_of_map_smul`: differentiability of a `G`-equivariant map at `y`
   gives it at `g • y`.
+* `ContMDiffSMul.restrictScalars`: an action that is jointly `Cⁿ` over `𝕜'` is jointly `Cⁿ`
+  over a smaller field `𝕜`. It is the counterpart for joint smoothness of Tau Ceti's
+  `ContMDiffConstSMul.restrictScalars`, and its proof follows that one.
 -/
 
 public section
@@ -73,6 +76,26 @@ theorem constSmulHom_injective [FaithfulSMul G M] :
 end constSmulHom
 
 end Diffeomorph
+
+namespace ContMDiffSMul
+
+variable (𝕜 : Type*) {𝕜' : Type*} [NontriviallyNormedField 𝕜] [NontriviallyNormedField 𝕜']
+  [NormedAlgebra 𝕜 𝕜'] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace 𝕜' E]
+  [IsScalarTower 𝕜 𝕜' E] {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  [NormedSpace 𝕜' F] [IsScalarTower 𝕜 𝕜' F] {G M : Type*} [TopologicalSpace G]
+  [ChartedSpace E G] [TopologicalSpace M] [ChartedSpace F M] [SMul G M] {n : ℕ∞ω}
+
+/-- An action that is jointly `Cⁿ` over `𝕜'` is jointly `Cⁿ` over the smaller field `𝕜`, for
+the same charts. For instance, a jointly holomorphic action of a complex Lie group on a complex
+manifold is jointly `Cⁿ` on the underlying real manifolds. -/
+@[to_additive (dont_translate := 𝕜 𝕜') /-- An additive action that is jointly `Cⁿ` over `𝕜'` is
+jointly `Cⁿ` over the smaller field `𝕜`, for the same charts. -/]
+theorem restrictScalars (h : ContMDiffSMul 𝓘(𝕜', E) 𝓘(𝕜', F) n G M) :
+    ContMDiffSMul 𝓘(𝕜, E) 𝓘(𝕜, F) n G M :=
+  ⟨by simpa only [ModelWithCorners.restrictScalars_prod, modelWithCornersSelf_restrictScalars]
+    using h.contMDiff_smul.restrictScalars 𝕜⟩
+
+end ContMDiffSMul
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]

@@ -713,7 +713,8 @@ containing `ι '' closedBall 0 1`:
   `ℓ + d * r`, for `r ≤ ℓ * β` and `√(ℓ ^ 2 + a * r ^ 2)` for
   `ℓ * γ ≤ r`), `exists_convexShapeFamily_struweShape` (the leaves
   `ℓ ≥ ℓ₁`, below), and `exists_convexShapeFamily_surround`
-  (Proposition 4.27): for `0 < γ` and all small enough `δ ∈ Ioo 0 γ`, a
+  (Proposition 4.27): for `0 < γ`, every `N : ℝ` (the slope clause
+  below) and all small enough `δ ∈ Ioo 0 γ`, a
   family `χ : ℝ → ℝ → ℝ`, `ℓ ∈ Icc (-8 * δ) 1`, continuous in
   `(ℓ, r)` and smooth in `r` on `Ioi δ` for each `ℓ`, with every
   `χ ℓ` continuous and strictly increasing on `Ici δ` and a convex shape
@@ -734,6 +735,103 @@ containing `ι '' closedBall 0 1`:
   `r`-derivative `iteratedDeriv k (χ ℓ) r`, `χ` included, to be jointly
   continuous on `Icc (-8 * δ) 1 ×ˢ Ioi δ` (issue 14d6 uses `k ≤ 2`), and
   for smoothness in `ℓ` only on the low leaves, as above.
+  - The slope clause (for issue 14d7, whose curves `q u` leave the
+    cylinders flat and can cross a leaf, and get `w` above it, only where
+    that leaf is flat over `R`, its slope there being
+    `1 / deriv (χ ℓ) r`). It has two parts, both uniform in `ℓ`:
+    - near the cylinder, `1 / √(log (r / δ)) ≤ deriv (χ ℓ) r` for
+      `ℓ ∈ Icc (-8 * δ) 1` and `r ∈ Ioc δ (3 * δ)`; this is the slope of
+      every Struwe shape (`deriv_struweShape`), and it also makes the
+      vertical tangent uniform in `ℓ`;
+    - inside the existential on `r₀` above,
+      `2 / 3 ≤ deriv (χ ℓ) r` for `δ < r` and every
+      `ℓ ∈ Icc (-8 * δ) 1` with `χ ℓ δ ≤ N * (r₀ + δ)`: the leaves whose
+      corner is below that height have slope at most `3 / 2` over `R` at
+      every height. With `N = 16` this covers every leaf whose corner is
+      below `R_q = 8 * (r₀ + 2 * δ)` of issue 14d7;
+      #9193 may take a larger `N` if it raises `R_q u`.
+
+    The second part asks for no bound on the leaves near `F` away from
+    the cylinder, where nothing bounds their slope from below (the joins
+    of `exists_isConvexShapeAt_eq_struweShape_eq_linear` and of Lemma 4.26
+    give none, and the line `ℓ + d * r` has the small slope `d`). Instead
+    the base point is taken high: `ℓ₀ ≥ N * (3 + L) * δ ≥ N * (r₀ + δ)`
+    with `r₀ = (2 + L) * δ`, and every leaf `ℓ ≥ ℓ₀` has its corner
+    above `ℓ₀` (below), so a leaf with `χ ℓ δ ≤ N * (r₀ + δ)` has
+    `ℓ < ℓ₀`. The book has no such clause; it is a step of the
+    construction of §4.6 (`CieliebakEliashberg2012`). The check, piece by
+    piece, with `S = struweShape δ 4 0`, `P t = struweLineShape δ + t`,
+    and `min_deriv_le_deriv_smoothedMax` for every smoothed maximum: its
+    slope lies between those of its two arguments, whatever the width.
+    - `sqrtSubLeaf` and `sqrtAddLeaf` (`ℓ ∈ Icc (-8 * δ) (15 * δ / 2)`):
+      on `Ioc δ (2 * δ)` the slope is `8 * r / √(r ^ 2 - δ ^ 2)`, which
+      is above `1 / √(log (r / δ))` by
+      `deriv_struweShape_le_sqrt_two_mul_div`; on `Ici (2 * δ)` it is at
+      least `7`, by the bounds of `eventually_isConvexShapeAt_sqrtAddLeaf`.
+      Public bounds: `seven_le_deriv_cutoffLeaf` (for `IsCutoffScale L`,
+      `0 < δ`, `b` and `c` as in `isConvexShapeAt_cutoffLeaf`, `δ < r`),
+      beside `deriv_cutoffLeaf_le`, with the lower bound of the cutoff
+      estimate next to `deriv_le_of_cutoff_bounds`;
+      `seven_le_deriv_sqrtAddLeaf` and, in `Surround/ShapeFamily.lean`,
+      `seven_le_deriv_sqrtSubLeaf`. Since `1 / √(log (r / δ)) < 7` for
+      `r ≥ 2 * δ` (`log 2 > 1 / 49`), these leaves meet both parts.
+    - `struweSwitchLeaf` (`ℓ ∈ Icc 0 (7 * δ)`): for `ℓ ≤ 6 * δ` it is
+      `sqrtAddLeaf`. For `ℓ > 6 * δ` it is `sqrtAddLeaf` on
+      `Ici (2 * δ)` (`struweSwitchLeaf_of_two_mul_le`), and on
+      `Ioc δ (2 * δ)` a smoothed maximum of `A = sqrtAddLeaf L δ ℓ` and
+      `T = struweShape δ 1 _`, whose slope is at least
+      `min (deriv A r) (deriv T r) = deriv T r = 1 / √(log (r / δ))`,
+      which is at least `1` there as `log 2 < 1`. So the width `g / 200`,
+      which tends to `0` as `ℓ` tends to `6 * δ`, does not matter, nor do
+      the corner data, which change at `ℓ = 6 * δ`. Public bounds, in
+      `Surround/CutoffLeaf.lean`:
+      `one_div_sqrt_log_le_deriv_struweSwitchLeaf` (on `Ioc δ (3 * δ)`)
+      and `one_le_deriv_struweSwitchLeaf` (on `Ioi δ`).
+    - `struweLineShape`: its slope is `deriv S r` on `Ioo δ (7 * δ / 2)`
+      (`deriv_struweLineShape_of_lt`), `2` on `Ici (9 * δ / 2)`, and
+      between `deriv S r` and `2` in between; `deriv S r` is at least
+      `1 / √(log (9 / 2)) ≥ 2 / 3` on `Ioc δ (9 * δ / 2)`, as
+      `log (9 / 2) ≤ 9 / 4` (`Real.quadratic_le_exp_of_nonneg`). Public
+      bound, in `Surround/BridgeLeaf.lean`:
+      `two_div_three_le_deriv_struweLineShape` (on `Ioi δ`).
+    - The first bridge stage, `ℓ ∈ Icc (7 * δ) (15 * δ / 2)`: a smoothed
+      maximum of `sqrtAddLeaf L δ ℓ` and `P t`, so its slope is at least
+      `min 7 (2 / 3)` on `Ioi δ`, and at least the slope of `P t`, which
+      is `1 / √(log (r / δ))`, on `Ioc δ (3 * δ)`.
+    - The second stage, `ℓ ∈ Icc (15 * δ / 2) ℓ₀`: with
+      `t₁ = bridgeHeight L δ ℓ₀ ≥ 6 * ℓ₀ + 24 * δ`
+      (`add_le_bridgeHeight`) and `P t₁ ≥ 2 * r - 8 * δ + t₁`, the
+      standard leaf is within the width `η ≤ δ / 200` of `P t₁` or above
+      it only where `8 * r + ℓ ≥ 2 * r + 6 * ℓ₀ + 15 * δ`, so where
+      `r ≥ 5 * ℓ / 6`; there its slope `64 * r / √(64 * r ^ 2 + ℓ ^ 2)`
+      is at least `7`. Elsewhere the leaf is `P t₁` near `r`
+      (`bridgeLeaf_eq_right`). So the slope is at least `2 / 3` on
+      `Ioi δ`, and on `Ioc δ (3 * δ)`, below `5 * ℓ / 6`, it is the slope
+      of `P t₁`.
+    - The last stage, `ℓ ∈ Icc ℓ₀ ℓ₁`, and `F`, `ℓ ∈ Icc ℓ₁ 1`: on
+      `Ioo δ (7 * δ / 2)` each leaf is `S` plus a constant (for the last
+      stage, `F ℓ` plus `smoothedMax η₁ 0 (t - c₀)`, by `struweShape_add`
+      and `smoothedMax_add_add_right`, as in the proof of
+      `isConvexShapeAt_bridgeLeaf_of_eq_struweShape`; for `F`, its clause
+      on `Icc δ (9 * δ / 2)`), so its slope is `1 / √(log (r / δ))` there.
+      Their corners are high: `χ ℓ δ ≥ F ℓ δ > ℓ`, the smoothed maximum
+      being above its arguments; and the leaf `ℓ₀`, the last of the
+      second stage, has
+      `χ ℓ₀ δ ≥ S δ + t₁ ≥ 6 * ℓ₀ + 18 * δ` (`S δ ≥ -6 * δ`).
+      So `ℓ₀ < χ ℓ δ` for every `ℓ ∈ Icc ℓ₀ 1`.
+
+    Public bounds, in `Surround/BridgeLeaf.lean`:
+    `one_div_sqrt_log_le_deriv_bridgeFamily` (`ℓ ∈ Icc (7 * δ) ℓ₁`,
+    `r ∈ Ioc δ (3 * δ)`), `two_div_three_le_deriv_bridgeFamily`
+    (`ℓ ∈ Icc (7 * δ) ℓ₀`, `δ < r`) and `lt_bridgeFamily_self`
+    (`ℓ₀ < bridgeFamily L δ ℓ₀ M F ℓ δ` for `ℓ ∈ Icc ℓ₀ ℓ₁`); in
+    `Surround/ShapeFamily.lean`, the same three for `surroundFamily`,
+    from which the clause follows. A form over `R` is left to issue
+    14d7, which inverts the leaves anyway: these bounds are about
+    `deriv (χ ℓ)`, which every piece above gives directly.
+    Building issue, after the pieces are on main: these public bounds,
+    the raised base point, and the clause in
+    `exists_convexShapeFamily_surround` (about 300 lines).
   - `isConvexShapeAt_sqrt_sub` (in `Surround/SpecialShape.lean`, next to
     `isConvexShapeAt_sqrt`): for `1 < a`, `0 < r` and `c < a * r ^ 2`,
     `r ↦ √(a * r ^ 2 - c)` is a convex shape at `r`. With
@@ -1056,7 +1154,11 @@ containing `ι '' closedBall 0 1`:
     `γ' = min γ (1 / 16)` (a member standard for `ℓ * γ' ≤ r` is standard
     for `ℓ * γ ≤ r`), and this lemma with `K = exp (4 / d ^ 2)` (`4 < K`
     as `d < 1`) at the base point `ℓ₀ = C' * δ` in place of its `ℓ₁`,
-    where `C' = max C (max 24 (3 * K / (2 * γ')))`, for `δ` with
+    where `C' = max C (max 24 (3 * K / (2 * γ')))`, raised to at least
+    `N * (3 + L)` for the slope clause above (every conclusion holds for
+    each larger `C'`, as only lower bounds on it are used; so the lemma
+    that gives `F`, `exists_convexShapeFamily_struweShape_sqrt`, states
+    them for every `C'` above its constant), for `δ` with
     `2 * C' * δ ≤ 1`, `3 * K * δ / 2 ≤ γ` and the conditions of the other
     pieces. It fixes `ℓ₁ = 2 * ℓ₀ ∈ Icc (C * δ) 1`; the `F ℓ` with
     `ℓ ∈ Icc ℓ₀ ℓ₁` serve the last bridge leaves below. Its leaves
@@ -1359,6 +1461,134 @@ containing `ι '' closedBall 0 1`:
     smooths over `r` only above some `r_a > δ`, and writes the leaves
     near the cylinder as smoothed minima of curves over `R` that are
     already smooth.
+  - `exists_shapeFoliation_rel_boundary` (`Surround/ShapeFoliation/Smoothing.lean`):
+    the form of `exists_shapeFoliation` that keeps `χ` near the whole
+    boundary of `Q`. Write `∂Q` for
+    `({ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂) ∪ (Icc ℓ₀ ℓ₁ ×ˢ {r₁, r₂})`. Statement:
+
+    ```
+    theorem exists_shapeFoliation_rel_boundary {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ : ℝ}
+        {U : Set (ℝ × ℝ)} (hr₁ : 0 < r₁) (hℓ : ℓ₀ < ℓ₁) (hr : r₁ < r₂)
+        (hC2 : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, ContDiffAt ℝ 2 (χ x.1) x.2)
+        (hc : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, IsConvexShapeAt (χ x.1) x.2)
+        (hcont : ∀ k ≤ 2, ContinuousOn (fun x : ℝ × ℝ ↦ iteratedDeriv k (χ x.1) x.2)
+          (Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂))
+        (htop : ∀ ℓ ∈ Ico ℓ₀ ℓ₁, ∀ r ∈ Icc r₁ r₂, χ ℓ r < χ ℓ₁ r)
+        (hU : U ∈ 𝓝ˢ ({ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂ ∪ Icc ℓ₀ ℓ₁ ×ˢ {r₁, r₂}))
+        (hsmooth : ContDiffOn ℝ ∞ (Function.uncurry χ) U)
+        (hmono : ∀ x ∈ U, 0 < deriv (fun ℓ' ↦ χ ℓ' x.2) x.1) :
+        ∃ ψ : ℝ → ℝ → ℝ, ContDiffOn ℝ ∞ (Function.uncurry ψ) (Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂) ∧
+          (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, IsConvexShapeAt (ψ x.1) x.2) ∧
+          (∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, 0 < deriv (fun ℓ' ↦ ψ ℓ' x.2) x.1) ∧
+          Function.uncurry ψ =ᶠ[𝓝ˢ ({ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂ ∪ Icc ℓ₀ ℓ₁ ×ˢ {r₁, r₂})]
+            Function.uncurry χ
+    ```
+
+    The hypotheses are those of `exists_shapeFoliation` with `{r₂}`
+    replaced by `{r₁, r₂}` in `hU`. Neither statement implies the other:
+    this one asks for more (smoothness and `0 < ∂χ/∂ℓ` near the lower
+    edge) and gives more. So `exists_shapeFoliation` stays as its own
+    theorem: the present route of issue 14d7 applies it on
+    `Icc u₃ u₄ ×ˢ Icc r_a γ`, and `Surround/ShapeFoliation/OverR.lean`
+    follows its proof. The new form is for the route of #9193, which
+    smooths a family that is already explicit and smooth near its lower
+    edge `r = r_b`; which of the two issue 14d7 ends up using is for
+    #9193 to fix. Both are proved from the same two lemmas, so that the
+    assembly of step 5 is written once.
+
+    The route, against the five steps above. Steps 1–3 are used as they
+    are. Write `B = Icc r₁ r₄ ∪ Icc r₃ r₂` for the two bands, with
+    `r₁ < r₄ < r₃ < r₂`.
+    1. *The band of the chain becomes a compact set* (a refactor, its own
+       building issue). Everything step 4 asks of the band
+       `Icc r₃ r₂` is asked pointwise or through compactness, so the
+       band can be any compact `B ⊆ Icc r₁ r₂`:
+       `ContDiffOn.exists_contDiff_abs_iteratedDeriv_sub_lt` and
+       `…_of_contDiffAt` keep `f` near a compact `C ⊆ ℝ` instead of
+       `Icc c b` (their proof is already
+       `ContDiffOn.exists_contDiff_norm_iteratedFDeriv_sub_lt`, which
+       takes a compact `C`); `exists_contDiff_abs_iteratedDeriv_sub_lt_of_mem_Icc`
+       keeps `χ ℓ` near `B` and, for `ℓ = a`, near `Icc r₁ r₂ ⊇ B`;
+       `abs_iteratedDeriv_shapeChain_sub_lt_of_mem_band`,
+       `exists_shapeChain_of_deriv_pos`, `exists_monotone_shapeChain` and
+       `exists_antitone_shapeChain_overR` take `Icc a b ×ˢ B` for the
+       band, `{a} ×ˢ Icc r₁ r₂ ∪ Icc a b ×ˢ B ⊆ U` and `B ⊆ Icc r₁ r₂`
+       for `hr₁₃`. The rate `m` and the Lipschitz bound `L` come from
+       `IsCompact.exists_pos_mul_sub_le_sub_of_deriv_pos` and
+       `IsCompact.exists_abs_deriv_sub_le_mul`
+       (`Analysis/Calculus/Deriv/Rectangle.lean`), which already take a
+       compact set of `r`; the band lemma uses `B` only in `hAb`,
+       `hrate`, `hL`, `hu` and `hr`. The callers pass `B = Icc r₃ r₂`.
+       With `B` as above the chain is within `τ` of `χ` on both bands,
+       because its stand-ins `A i` equal `χ (t i)` near `B`, and
+       `χ` is increasing in `ℓ` on the lower band by `hmono`.
+    2. *The glued family and a blend with a given cutoff* (a refactor,
+       its own building issue). `exists_glued_shapeFamily`: the part of
+       the proof of `exists_shapeFoliation` before the blend. Its inputs
+       are the hypotheses `hr₁`–`htop` of that theorem, an open set `U'`
+       on which `χ` is smooth with `0 < ∂χ/∂ℓ`, a compact
+       `B ⊆ Icc r₁ r₂` with `Icc ℓ₀ ℓ₁ ×ˢ B ⊆ U'`, for each `w > 0` an
+       `s ∈ Ioc 0 w` with `3 * s ≤ ℓ₁ - ℓ₀` whose two strips lie in `U'`
+       (the conclusion of
+       `exists_isOpen_band_strips_subset_of_mem_nhdsSet`), and a `τ > 0`.
+       It gives a `ψ'` smooth on `ℝ²` whose members are convex shapes
+       with `0 < ∂ψ'/∂ℓ` on `Q`, equal to `χ` near
+       `{ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂`, and on `Icc ℓ₀ ℓ₁ ×ˢ B` within `τ` of
+       `χ` in value and first `r`-derivative and above `χ'' - τ` in
+       second. Its proof is the present one with `B` for `Icc r₃ r₂`:
+       the pieces near `ℓ₀` and `ℓ₁` and the bound `hT₁m` hold on all of
+       `[r₁, r₂]`, and the closeness of `C b` to `χ b` on `B` is the
+       chain's (point 1). `exists_blend_shapeFamily_of_cutoff`: the
+       blend lemma with the cutoff as an input, for a compact
+       `B ⊆ ℝ`, an open `V ⊇ Icc ℓ₀ ℓ₁ ×ˢ B` on which `χ` is smooth, with
+       convex shapes and `0 < ∂χ/∂ℓ` on `Icc ℓ₀ ℓ₁ ×ˢ B`, an open
+       `W ⊆ ℝ` with `Icc r₁ r₂ ⊆ W ∪ B`, and a smooth `ρ` with values in
+       `[0, 1]` and `EqOn ρ 1 W`; it gives `τ > 0` and, for every `ψ₀` as
+       in `exists_blend_shapeFamily` that is `τ`-close to `χ` on
+       `Icc ℓ₀ ℓ₁ ×ˢ B`, the conclusions of that lemma with
+       `univ ×ˢ W ∪ V` for the set of smoothness. Its hypotheses for
+       `exists_forall_isConvexShapeAt_mul_add_one_sub_mul_of_sub_lt_iteratedDeriv_two`
+       are checked on `K = Icc ℓ₀ ℓ₁ ×ˢ B`: compact; `χ` a convex shape
+       and smooth there, so its `r`-derivatives are jointly continuous
+       (`ContDiffAt.continuousAt_iteratedDeriv_prod_right`); `ρ` is `C²`
+       and `0 ≤ ρ`. At a point of `Q` with `r ∈ W` the blend is `ψ₀`
+       near `r`; otherwise `r ∈ B` and the blend lemma applies, and
+       `deriv_mul_add_one_sub_mul_pos` gives the `ℓ`-derivative, as now.
+       `contDiffOn_blend` takes `W` for `Iio r₃`, and
+       `blend_eventuallyEq_nhdsSet_union` a set `R` of heights with
+       `ρ =ᶠ[𝓝 r] 0` for `r ∈ R` in place of `{r₂}` (its proof is
+       already pointwise in `r`). `exists_blend_shapeFamily` is then the
+       case `W = Iio r₃`, `B = Icc r₃ r₂` with its present cutoff, and
+       `exists_shapeFoliation` is the glued family followed by it.
+    3. *The new theorem* (its own building issue, after the two above).
+       `exists_isOpen_bands_strips_subset_of_mem_nhdsSet`: for `U` a
+       neighbourhood of `∂Q`, an open `U' ⊆ U`, heights
+       `r₁ < r₄ < r₃ < r₂` with `Icc ℓ₀ ℓ₁ ×ˢ B ⊆ U'`, and the strips
+       of the present lemma. Its proof is that lemma's, with a
+       thickening by `d > 0` of the compact set `∂Q` inside `U'` giving
+       both bands: `r₄ = r₁ + e` and `r₃ = r₂ - e` with
+       `e = min d ((r₂ - r₁) / 4)`. The cutoff is a `ContDiffBump` (Mathlib)
+       centred at `(r₄ + r₃) / 2` with inner radius `(r₃ - r₄) / 2` and
+       outer radius below `(r₃ - r₄) / 2 + min (r₄ - r₁) (r₂ - r₃)`:
+       smooth, with values in `[0, 1]`, equal to `1` on `W = Ioo r₄ r₃`
+       and `0` near `r₁` and near `r₂`, and `Icc r₁ r₂ ⊆ W ∪ B`. Then
+       `exists_blend_shapeFamily_of_cutoff` with `V = U'` gives `τ`: its
+       hypotheses on `χ` are `hsmooth` and `hmono` on `U' ⊆ U`, and `hc`
+       on the bands, which lie in `Q`. `exists_glued_shapeFamily` with
+       that `τ`, `U'`, `B` and the strips gives `ψ'`, which is a `ψ₀` as
+       the blend lemma asks for, and the blend
+       `ρ r * ψ' ℓ r + (1 - ρ r) * χ ℓ r` is the `ψ` of the statement:
+       smooth on `univ ×ˢ W ∪ U' ⊇ Q`, convex shapes with
+       `0 < ∂ψ/∂ℓ` on `Q`, and equal to `χ` near
+       `{ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂` (where `ψ'` is) and near
+       `Icc ℓ₀ ℓ₁ ×ˢ {r₁, r₂}` (where `ρ` vanishes), by
+       `blend_eventuallyEq_nhdsSet_union` with `R = {r₁, r₂}`.
+    So a second blend near `r₁` goes through as the one near `r₂` does,
+    and the two are one blend by a cutoff that vanishes at both ends:
+    the closeness that the blend lemma needs is, on the lower band, the
+    same as on the upper one, from below only in the second
+    `r`-derivative near `ℓ₁`, and the lemma asks of the cutoff only that
+    it be `C²` and nonnegative, not that it be monotone.
   - `exists_contDiff_shapeLevel` (`Surround/ShapeFoliation/Level.lean`,
     the function of a foliation): a family
     as above, on `Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂` and with `0 < ∂χ/∂ℓ`, defines,
