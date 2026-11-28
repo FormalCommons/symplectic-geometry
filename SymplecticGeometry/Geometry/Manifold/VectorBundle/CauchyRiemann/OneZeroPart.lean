@@ -170,7 +170,6 @@ theorem oneZeroPart_complex_smul (c : ℂ) (η : TangentSpace I x →L[ℝ] V x)
     j.oneZeroPart (c • η) = c • j.oneZeroPart η := by
   simp only [oneZeroPart_eq_sub_zeroOnePart, zeroOnePart_complex_smul, smul_sub]
 
-
 section Prod
 
 variable {W : M → Type*} [∀ x, TopologicalSpace (W x)] [∀ x, AddCommGroup (W x)]
@@ -192,6 +191,7 @@ theorem oneZeroPart_prod (η : TangentSpace I x →L[ℝ] V x) (θ : TangentSpac
   ext v <;> simp [oneZeroPart_apply]
 
 end Prod
+
 section FiniteDimensional
 
 variable [FiniteDimensional ℝ E]
