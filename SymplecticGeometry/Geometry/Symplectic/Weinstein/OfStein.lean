@@ -60,7 +60,7 @@ complete.
 * `SymplecticGeometry.dCLiouvilleField_eq_mgradient`: for `φ` strictly plurisubharmonic at
   every point, the field is the gradient of `φ` for the metric of the compatible pair `(ω_φ, J)`.
 * `SymplecticGeometry.isGradientLike_dCLiouvilleField`: for `φ` strictly plurisubharmonic at
-  every point, the field is gradient-like for `φ`, by `TauCeti.isGradientLike_mgradient`.
+  every point, the field is gradient-like for `φ`, by `isGradientLike_mgradient`.
 * `SymplecticGeometry.mul_mvfderiv_dCLiouvilleField_comp`: the identity above, for any
   `ψ = g ∘ φ`.
 * `SymplecticGeometry.mvfderiv_dCLiouvilleField_exp_comp_mem_Icc`: `0 ≤ dφ(X) ≤ 1` for the

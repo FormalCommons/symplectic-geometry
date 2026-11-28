@@ -13,7 +13,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Tactic.Module
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Surface.LogCutoff.Ball
+import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
 
 /-!
 # A logarithmic cut-off keeps a field gradient-like
@@ -27,8 +27,8 @@ satisfies the gradient-like inequality on `B`, with constant `c / 2`, for every 
 `f + t β H` with `t ∈ [0, 1]`. The constant does not depend on `r`.
 
 The cut-off `β` is the one of
-`SymplecticGeometry.exists_contDiff_tsupport_subset_ball_norm_mul_norm_fderiv_le`, built from
-Tau Ceti's logarithmic profile, with `‖z‖ ‖Dβ(z)‖` small. The differential of `f + t β H` is
+`SymplecticGeometry.exists_contDiff_cutoff_infDist_mul_norm_fderiv_le` for the set `{0}`, whose
+distance function is the norm, so that `‖z‖ ‖Dβ(z)‖` is small. The differential of `f + t β H` is
 `(1 - tβ) Df + tβ D(f + H) + t H Dβ`. The first two terms satisfy the gradient-like inequality
 with the constant `c`, by convexity
 (`ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply`).
@@ -92,10 +92,14 @@ theorem exists_contDiff_tsupport_subset_ball_mul_norm_mul_norm_fderiv_le {c K r 
   set K' := max K 0
   set m := min (c ^ 2 / 4) 1
   have hm0 : 0 < m := lt_min (by positivity) one_pos
-  obtain ⟨β, hβc, hβI, hβ1, hβs, hβD⟩ :=
-    exists_contDiff_tsupport_subset_ball_norm_mul_norm_fderiv_le (E := E) hr
+  obtain ⟨β, hβc, hβI, ⟨δ, hδ, hβ1⟩, hβs, hβD⟩ :=
+    exists_contDiff_cutoff_infDist_mul_norm_fderiv_le ({0} : Set E) (half_pos hr)
       (div_pos hm0 (by positivity : 0 < K' + 1))
-  refine ⟨β, m, hβc, hβI, hβ1, hβs, ?_, fun z ↦ ?_⟩
+  simp only [cthickening_singleton _ hδ.le, cthickening_singleton _ (half_pos hr).le,
+    infDist_singleton, dist_zero_right] at hβ1 hβs hβD
+  refine ⟨β, m, hβc, hβI,
+    eventually_of_mem (closedBall_mem_nhds 0 hδ) fun z hz ↦ by simpa using hβ1 hz,
+    hβs.trans (closedBall_subset_ball (half_lt_self hr)), ?_, fun z ↦ ?_⟩
   · have h1 : m ≤ c ^ 2 / 4 := min_le_left _ _
     have h2 : m ≤ 1 := min_le_right _ _
     nlinarith
@@ -191,7 +195,7 @@ theorem exists_contDiff_tsupport_subset_ball_mul_le_fderiv_apply_add_smul {f H :
     rw [fderiv_mul hβz hHz, map_add, map_smul, map_smul, ← h₃ z hz₀]
     module
   rw [hY]
-  refine ContinuousLinearMap.mul_le_apply_one_sub_smul_add_smul_add hc
+  refine ContinuousLinearMap.mul_le_apply_one_sub_smul_add_smul_add hc.le
     (unitInterval.mul_mem ht (hβI z)) (h₁ z hz₀) (h₂ z hz₀) hm ?_
   -- The error term `t H J(Dβ)`.
   have hA : 0 ≤ A * ‖z‖ * ‖fderiv ℝ f z‖ := (abs_nonneg _).trans (h₅ z hz₀)

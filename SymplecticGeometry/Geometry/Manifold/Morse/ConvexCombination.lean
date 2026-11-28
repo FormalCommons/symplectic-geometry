@@ -16,7 +16,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 /-!
 # Critical points along a segment of functions with a common gradient-like field
 
-Let `X` be differentiable at `p` and gradient-like near `p` (`TauCeti.IsGradientLikeAt`)
+Let `X` be differentiable at `p` and gradient-like near `p` (`SymplecticGeometry.IsGradientLikeAt`)
 for two functions `f` and `g`, each with a metric and a constant of its own. If `p` is a
 nondegenerate critical point of `f` and `g` is of class `C²` in the chart at `p`, then `p` is
 a nondegenerate critical point of every function `(1 - s) • f + s • g` with `s ∈ [0, 1]`
@@ -28,7 +28,8 @@ The same holds for birth–death critical points. If `X` is `C³` at `p` and gra
 for `f` and for a function `g` that is smooth near `p`, and `f` has a birth–death chart at `p`
 (`TauCeti.BirthDeathChart`), then so does `g`
 (`TauCeti.BirthDeathChart.nonempty_of_isGradientLikeAt`). Since `X` is gradient-like for every
-`(1 - s) • f + s • g` with `s ∈ [0, 1]` (`TauCeti.IsGradientLikeAt.one_sub_smul_add_smul`), each
+`(1 - s) • f + s • g` with `s ∈ [0, 1]`
+(`SymplecticGeometry.IsGradientLikeAt.one_sub_smul_add_smul`), each
 of them has a birth–death chart at `p` (`TauCeti.BirthDeathChart.nonempty_one_sub_smul_add_smul`),
 and so does every function equal to one of them near `p`, by
 `TauCeti.BirthDeathChart.nonempty_of_eventuallyEq`.
@@ -41,7 +42,7 @@ segment, used for the homotopies of functions with a fixed Weinstein field.
 At `p` the inequality for `f` forces `X p = 0`, and then the inequality for `g` forces the
 gradient of `g` to vanish at `p`, so `p` is a critical point of `g` too. Write `A` for the
 linearization of `X` at `p`, and `B`, `B'` for the second derivatives of `f`, `g` in the chart
-at `p`. By `TauCeti.exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv`,
+at `p`. By `SymplecticGeometry.exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv`,
 `c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for some `c > 0`, and the same for `B'`. Such an
 inequality makes the form and the operator have the same kernel
 (`ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le`), so `ker A = ker B = 0`. Applied
@@ -56,7 +57,7 @@ In the birth–death case, read `f` and `g` in the chart at `p` as `F` and `G`, 
 `ker B = ker A = ker B'` (`ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le`), and
 `ker B` is a line `ℝ ∙ e` with `D³F e e e ≠ 0` (`TauCeti.nonempty_birthDeathChart_iff`). Along the
 parabolas `t ↦ t • e + t ^ 2 • w` the inequality holds at order `t ^ 4`
-(`TauCeti.exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero`), as
+(`SymplecticGeometry.exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero`), as
 `κ * (‖β‖ ^ 2 + ‖α‖ ^ 2) ≤ α β` with `α = B w + D³F e e / 2` and `β = A w + D²Y e e / 2`, and in
 the same way between `α' = B' w + D³G e e / 2` and the same `β`. The rest is linear algebra
 (`ContinuousLinearMap.apply_eq_zero_of_apply_eq_zero_of_mul_norm_sq_add_norm_sq_le`): if
@@ -74,7 +75,7 @@ terms of `dG` and of `Y` across `e` enter only through `w`, so no chart adapted 
 
 public section
 
-open Bundle Filter Set TauCeti.Manifold
+open Bundle Filter Set TauCeti.Manifold SymplecticGeometry
 open scoped ContDiff Manifold Topology
 
 namespace TauCeti
@@ -84,7 +85,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {f g : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
 
 /-- **Nondegeneracy along a segment of functions.** Let `X` be differentiable at `p` and
-gradient-like near `p` (`TauCeti.IsGradientLikeAt`) for `f` and for `g`. Let `p` be a
+gradient-like near `p` (`SymplecticGeometry.IsGradientLikeAt`) for `f` and for `g`. Let `p` be a
 nondegenerate critical point of `f`, and let `g` be of class `C²` in the chart at `p`. Then `p` is a
 nondegenerate critical point of `(1 - s) • f + s • g` for every `s ∈ [0, 1]`. -/
 theorem IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul {p : M}
@@ -151,7 +152,7 @@ theorem IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul {p : M}
 
 
 /-- **The birth–death type is fixed by a gradient-like field.** Let `X` be `C³` at `p` and
-gradient-like near `p` (`TauCeti.IsGradientLikeAt`) for `f` and for `g`. If `f` has a
+gradient-like near `p` (`SymplecticGeometry.IsGradientLikeAt`) for `f` and for `g`. If `f` has a
 birth–death chart at `p` and `g` is smooth near `p`, then `g` has a birth–death chart at `p`. -/
 theorem BirthDeathChart.nonempty_of_isGradientLikeAt {p : M} (φ : BirthDeathChart E f p)
     (hg : ∀ᶠ y in 𝓝 p, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) ∞ g y)
@@ -195,7 +196,7 @@ theorem BirthDeathChart.nonempty_of_isGradientLikeAt {p : M} (φ : BirthDeathCha
   rwa [smul_apply, smul_eq_mul, mul_eq_zero, or_iff_right (by norm_num)] at h
 
 /-- **The birth–death type along a segment of functions.** Let `X` be `C³` at `p` and
-gradient-like near `p` (`TauCeti.IsGradientLikeAt`) for `f` and for `g`, let `f` have a
+gradient-like near `p` (`SymplecticGeometry.IsGradientLikeAt`) for `f` and for `g`, let `f` have a
 birth–death chart at `p`, and let `g` be smooth near `p`. Then `(1 - s) • f + s • g` has a
 birth–death chart at `p` for every `s ∈ [0, 1]`. -/
 theorem BirthDeathChart.nonempty_one_sub_smul_add_smul {p : M} (φ : BirthDeathChart E f p)

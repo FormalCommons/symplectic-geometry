@@ -58,7 +58,7 @@ and the triple is a Weinstein structure.
 * `SymplecticGeometry.mvfderiv_modelHandle_modelHandleField`:
   `d(bt - as)_p (A p) = 2 a s + 4 b |y|² + b |w|²`.
 * `SymplecticGeometry.isGradientLike_modelHandle_modelHandleField`: the handle field is
-  gradient-like for the model handle function, by `TauCeti.isGradientLike_of_mul_le`, since the
+  gradient-like for the model handle function, by `isGradientLike_of_mul_le`, since the
   derivative above is a positive definite quadratic form in `p` while `A p` and `d(bt - as)_p`
   grow linearly in `p`. The differential of the model handle function and its bound,
   `SymplecticGeometry.fderiv_modelHandle_apply` and
