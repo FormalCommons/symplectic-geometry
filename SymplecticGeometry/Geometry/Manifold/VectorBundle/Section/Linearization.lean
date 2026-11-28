@@ -10,11 +10,12 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
-# The linearization of a section: continuity along zeros, charts of a boundaryless model
+# The linearization of a section: continuity along zeros, direct sums, boundaryless charts
 
 Let `s` be a `C^n` section, `1 ≤ n`, of a vector bundle `E' → X`, and let `g : Y → X` be a
 continuous map whose image lies in the zero set of `s`. On the pull-back along `g` of the tangent
@@ -39,6 +40,12 @@ which follows Tau Ceti's
 `Bundle.Trivialization.hasFDerivAt_comp_chartAt_transHomeomorph_symm_sectionLinearization_id`,
 stated there for the model `𝓘(𝕜, X)`).
 
+The linearization of a section of a direct sum `E₁ ×ᵇ E₂` is the pair of the linearizations of
+its two components, when their fibre coordinates are differentiable
+(`TauCeti.sectionLinearization_prod`): the preferred trivialization of `E₁ ×ᵇ E₂` is the product
+of those of `E₁` and `E₂` (Tau Ceti's `FiberBundle.trivializationAt_prod`), and the derivative of
+a pair of functions is the pair of their derivatives.
+
 ## Main results
 
 * `SymplecticGeometry.continuous_sectionLinearization_pullback`: the linearization of a section
@@ -49,6 +56,8 @@ stated there for the model `𝓘(𝕜, X)`).
 * `Bundle.Trivialization.hasFDerivAt_comp_extChartAt_transHomeomorph_symm_sectionLinearization_id`:
   in the chart of a boundaryless model followed by a linear equivalence that agrees with the
   linearization, the fibre coordinate of the section has derivative the identity at the zero.
+* `TauCeti.sectionLinearization_prod`: the linearization of a section of a direct sum is the
+  pair of the linearizations of its components.
 -/
 
 public section
@@ -190,5 +199,48 @@ theorem continuous_sectionLinearization_pullback (hn : 1 ≤ n)
     (ht _ (mem_baseSet_trivializationAt F' E' _)) hn).congr heq.symm
 
 end SymplecticGeometry
+
+namespace TauCeti
+
+variable {𝕜 EM HM M B F₁ F₂ : Type*} {E₁ E₂ : B → Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup EM] [NormedSpace 𝕜 EM] [TopologicalSpace HM] {IM : ModelWithCorners 𝕜 EM HM}
+  [TopologicalSpace M] [ChartedSpace HM M] [TopologicalSpace B]
+  [NormedAddCommGroup F₁] [NormedSpace 𝕜 F₁] [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂]
+  [∀ a, TopologicalSpace (E₁ a)] [TopologicalSpace (TotalSpace F₁ E₁)]
+  [∀ a, AddCommGroup (E₁ a)] [∀ a, Module 𝕜 (E₁ a)] [FiberBundle F₁ E₁] [VectorBundle 𝕜 F₁ E₁]
+  [∀ a, TopologicalSpace (E₂ a)] [TopologicalSpace (TotalSpace F₂ E₂)]
+  [∀ a, AddCommGroup (E₂ a)] [∀ a, Module 𝕜 (E₂ a)] [FiberBundle F₂ E₂] [VectorBundle 𝕜 F₂ E₂]
+  {b : M → B} {s : ∀ y, E₁ (b y) × E₂ (b y)} {x : M}
+
+/-- **The linearization of a section of a direct sum.** If the fibre coordinates of the two
+components of a section `s` of `E₁ ×ᵇ E₂` along `b`, in the preferred trivializations at `b x`,
+are differentiable at `x`, then the linearization of `s` at `x` is the pair of the linearizations
+of its components. -/
+theorem sectionLinearization_prod
+    (h₁ : MDifferentiableAt IM 𝓘(𝕜, F₁)
+      (fun y ↦ (trivializationAt F₁ E₁ (b x) ⟨b y, (s y).1⟩).2) x)
+    (h₂ : MDifferentiableAt IM 𝓘(𝕜, F₂)
+      (fun y ↦ (trivializationAt F₂ E₂ (b x) ⟨b y, (s y).2⟩).2) x) :
+    sectionLinearization (F := F₁ × F₂) (E := E₁ ×ᵇ E₂) IM b s x =
+      (sectionLinearization (F := F₁) IM b (fun y ↦ (s y).1) x).prod
+        (sectionLinearization (F := F₂) IM b (fun y ↦ (s y).2) x) := by
+  rw [sectionLinearization_def, sectionLinearization_def, sectionLinearization_def]
+  -- The preferred trivialization of `E₁ ×ᵇ E₂` reads the two components in their own preferred
+  -- trivializations; Mathlib states this only through the definition of
+  -- `Bundle.Trivialization.prod`.
+  have hcoord : (fun y ↦ (trivializationAt (F₁ × F₂) (E₁ ×ᵇ E₂) (b x) ⟨b y, s y⟩).2) =
+      fun y ↦ ((trivializationAt F₁ E₁ (b x) ⟨b y, (s y).1⟩).2,
+        (trivializationAt F₂ E₂ (b x) ⟨b y, (s y).2⟩).2) := rfl
+  ext v <;>
+  rw [ContinuousLinearMap.comp_apply, hcoord, h₁.mvfderiv_prodMk_apply h₂,
+    Trivialization.symmL_apply _ (mem_baseSet_trivializationAt _ _ _),
+    FiberBundle.trivializationAt_prod, Trivialization.prod_symm_apply' _ _
+      ⟨mem_baseSet_trivializationAt _ _ _, mem_baseSet_trivializationAt _ _ _⟩,
+    ContinuousLinearMap.prod_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.comp_apply,
+    Trivialization.symmL_apply _ (mem_baseSet_trivializationAt _ _ _),
+    Trivialization.symmL_apply _ (mem_baseSet_trivializationAt _ _ _)]
+
+end TauCeti
 
 end
