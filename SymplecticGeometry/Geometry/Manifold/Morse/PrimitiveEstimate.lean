@@ -22,9 +22,9 @@ Let `X` be gradient-like near `p` both for `f` and for `f'`, two functions with 
 read everything in a chart `e` at `p`: `f̃ = f ∘ e.symm`, `f̃' = f' ∘ e.symm`, and `X̃` the field
 pushed forward by `de`. Near `e p`, both `f̃` and `f̃'` satisfy the gradient-like inequality
 `c (‖X̃‖² + ‖Df̃‖²) ≤ Df̃ (X̃)` for the norm of the model space, with one constant `c > 0`
-(`TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂`). Two such inequalities for the same
-vector give `c ‖X̃‖ ≤ ‖Df̃‖` and `c ‖Df̃'‖ ≤ ‖X̃‖`, so the difference `H = f̃' - f̃` has
-`‖DH‖ ≤ (1 + 1 / c²) ‖Df̃‖` (`ContinuousLinearMap.norm_sub_le_of_mul_le_apply`).
+(`SymplecticGeometry.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂`). Two such inequalities
+for the same vector give `c ‖X̃‖ ≤ ‖Df̃‖` and `c ‖Df̃'‖ ≤ ‖X̃‖`, so the difference
+`H = f̃' - f̃` has `‖DH‖ ≤ (1 + 1 / c²) ‖Df̃‖` (`ContinuousLinearMap.norm_sub_le_of_mul_le_apply`).
 
 In a Morse–Bott chart (in particular a Morse chart, through `TauCeti.MorseChart.toMorseBottChart`),
 `f̃` is the quadratic normal form, and the radial estimate
@@ -42,8 +42,8 @@ Morse–Bott chart. This is the case `F = φ.quadratic`, `K = 1` of
 
 ## Main results
 
-* `TauCeti.IsGradientLikeAt.exists_norm_fderiv_sub_comp_symm_le`: the gradient-like inequalities
-  for `f̃` and `f̃'` and the bound on `DH`, in any chart of the maximal atlas.
+* `SymplecticGeometry.IsGradientLikeAt.exists_norm_fderiv_sub_comp_symm_le`: the gradient-like
+  inequalities for `f̃` and `f̃'` and the bound on `DH`, in any chart of the maximal atlas.
 * `TauCeti.MorseBottChart.exists_abs_sub_comp_symm_le`: in a Morse–Bott chart, the gradient-like
   inequalities and the primitive estimate `|H z| ≤ A ‖z‖ ‖Df̃ (z)‖`.
 * `TauCeti.MorseBottChart.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv`: in a Morse–Bott
@@ -60,12 +60,12 @@ public section
 
 open Set Metric Filter TopologicalSpace
 open scoped ContDiff Manifold Topology
-open TauCeti.Manifold
-
-namespace TauCeti
+open TauCeti TauCeti.Manifold SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+
+namespace SymplecticGeometry
 
 /-- **The gradient-like inequalities for two functions in a chart.** Let `X` be gradient-like
 near `p` for `f` and for `f'`, both differentiable near `p`, and let `e` be a chart of the
@@ -107,6 +107,10 @@ theorem IsGradientLikeAt.exists_norm_fderiv_sub_comp_symm_le {f f' : M → ℝ}
   refine ⟨hdf, hdf', i₁, i₂, ?_⟩
   rw [fderiv_sub hdf' hdf]
   exact ContinuousLinearMap.norm_sub_le_of_mul_le_apply hc i₁ i₂
+
+end SymplecticGeometry
+
+namespace TauCeti
 
 namespace MorseBottChart
 

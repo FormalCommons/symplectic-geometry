@@ -36,7 +36,7 @@ import TauCeti.Topology.Maps.Proper.Metric
 A *Weinstein structure* on a boundaryless manifold `M` is a triple `(ω, X, f)`: a symplectic
 form `ω`, a smooth complete Liouville vector field `X` of `ω` (so `L_X ω = ω`), and a proper
 generalized Morse function `f : M → ℝ`, bounded below, for which `X` is gradient-like in the
-quantitative sense of `TauCeti.IsGradientLike`. The primitive `λ = ι_X ω` is not part of the data:
+quantitative sense of `IsGradientLike`. The primitive `λ = ι_X ω` is not part of the data:
 it satisfies `dλ = ω` (`SymplecticGeometry.IsWeinsteinStructure.mextDeriv_interior`).
 
 A *Weinstein domain* `(W, σ, Y, f)` lives on a manifold `W` with boundary over the
@@ -93,7 +93,7 @@ naturality of the Lie derivative of a closed two-form,
 `X` to it (`Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`,
 `MDifferentiable.isCompleteVectorField_of_surjective`); the function and the field remain
 generalized Morse and gradient-like by `TauCeti.IsGeneralizedMorse.comp_diffeomorph`
-and `TauCeti.IsGradientLike.mpullback`.
+and `IsGradientLike.mpullback`.
 
 In the example, the radial field `x / 2` is Liouville for the constant form by
 `TauCeti.SymplecticForm.isLiouvilleVectorField_constSmooth` with `A = 2⁻¹ • id`, which satisfies
@@ -101,8 +101,8 @@ In the example, the radial field `x / 2` is Liouville for the constant form by
 nondegenerate, by `TauCeti.fderiv_norm_sq_eq_zero_iff` and
 `TauCeti.isNondegenerateCriticalPoint_norm_sq`. The
 field `x / 2` is a quarter of the gradient `2 x` of `‖x‖ ^ 2` for the flat metric
-`riemannianMetricVectorSpace`, so it is gradient-like by `TauCeti.isGradientLike_mgradient` and
-`TauCeti.IsGradientLike.smul`.
+`riemannianMetricVectorSpace`, so it is gradient-like by `isGradientLike_mgradient` and
+`IsGradientLike.smul`.
 
 For a Weinstein domain the interior of `W` is Tau Ceti's charted interior
 `(𝓡∂ (n + 1)).interior W` (`ModelWithCorners.instChartedSpaceInterior`), whose charts are the
@@ -119,7 +119,7 @@ For a regular sublevel `W = {f ≤ c}` of a Weinstein structure, Tau Ceti's
 `TauCeti.boundary_scalarRegularSublevel` and `TauCeti.interior_scalarRegularSublevel` identify
 `∂W` with the level and the interior with `{f < c}`. The level is regular, so `df ≠ 0` there and
 the gradient-like field increases `f` along it
-(`TauCeti.IsGradientLike.mvfderiv_apply_pos_of_isRegularValue`);
+(`IsGradientLike.mvfderiv_apply_pos_of_isRegularValue`);
 this gives the boundary condition and, through
 `SymplecticGeometry.isStrongFilling_scalarRegularSublevel`, the Liouville domain. On the interior,
 the inclusion into `M` is the inclusion into `W` after that of the interior, whose differential is
@@ -127,7 +127,7 @@ the identity (`ModelWithCorners.mfderiv_subtypeVal_interior`). So its differenti
 (`TauCeti.isInvertible_mfderiv_subtypeVal_scalarRegularSublevel`), it is a local diffeomorphism by
 the inverse function theorem `TauCeti.isLocalDiffeomorph_of_mfderiv_eq`, and the restricted
 function and field stay generalized Morse and gradient-like by
-`TauCeti.IsGeneralizedMorse.comp_isLocalDiffeomorph` and `TauCeti.IsGradientLike.mpullback`.
+`TauCeti.IsGeneralizedMorse.comp_isLocalDiffeomorph` and `IsGradientLike.mpullback`.
 
 ## References
 
