@@ -75,6 +75,10 @@ derivative, by Tau Ceti's `MDifferentiableAt.mfderiv_uncurry_apply_zero_mk`, as 
 a family of bijections that extends the diffeotopy: the trajectory on `[0, 1]` is the curve
 composed with the inclusion of the interval, whose derivative fixes the unit vector.
 
+`mfderiv_cylinderMap_curve` is the chain rule along the pair `(c, id)`, in the form
+`MDifferentiableAt.hasMFDerivAt_comp_prodMk`; its two partial derivatives are the differential of
+the time slice and, by `mfderiv_cylinderMap_time`, the velocity.
+
 For `apply_eq_of_mfderiv_eq_velocity`, no uniqueness theorem for differential equations is
 needed: the derivative `c' s` of the curve `c s = φ_s⁻¹ (γ s)` satisfies
 `dφ_s (c' s) = γ' s - X_s (γ s) = 0`, by the chain rule `mfderiv_cylinderMap_curve`,
@@ -233,22 +237,15 @@ theorem mfderiv_cylinderMap_curve {c : unitInterval → M} {s : unitInterval}
       @HAdd.hAdd E E E _ (mfderiv J J (Φ.timeSlice s) (c s) (mfderiv (𝓡∂ 1) J c s 1))
         (Φ.velocity s (Φ.cylinderMap (c s, s))) := by
   have hd := Φ.contMDiff_cylinderMap.mdifferentiableAt (x := (c s, s)) (by simp)
-  have hpd : mfderiv (𝓡∂ 1) (J.prod (𝓡∂ 1)) (fun s ↦ (c s, s)) s =
-      (mfderiv (𝓡∂ 1) J c s).prod (ContinuousLinearMap.id ℝ _) := by
-    rw [← mfderiv_id]
-    exact mfderiv_prodMk hc mdifferentiableAt_id
-  rw [← Function.comp_def Φ.cylinderMap (fun s ↦ (c s, s)),
-    mfderiv_comp_apply (f := fun s ↦ (c s, s)) s hd (hc.prodMk mdifferentiableAt_id), hpd,
-    mfderiv_prod_eq_add_apply hd, cylinderMap_apply, velocity_apply]
-  -- The components of `(c' s 1, 1)` are read off by `ContinuousLinearMap.prod_apply` up to
-  -- definitional unfolding: the tangent space of `M × I` is the product of the tangent spaces
-  -- by definition, and that lemma does not rewrite across the identification.
-  congr 1
-  · exact (MDifferentiableAt.mfderiv_uncurry_apply_mk_zero (f := fun x s ↦ Φ.cylinderMap (x, s))
-      hd _).symm.trans (Φ.mfderiv_cylinderMap_inl (by simp) _ _)
-  · exact (MDifferentiableAt.mfderiv_uncurry_apply_zero_mk
-      (f := fun x s ↦ Φ.cylinderMap (x, s)) hd _).symm
-
+  have h : HasMFDerivAt (𝓡∂ 1) J (fun s ↦ Φ.cylinderMap (c s, s)) s _ :=
+    hd.hasMFDerivAt_comp_prodMk (g := fun s ↦ s) hc.hasMFDerivAt (hasMFDerivAt_id s)
+  have hslice : (fun x ↦ Φ.cylinderMap (x, s)) = Φ.timeSlice s :=
+    funext fun x ↦ by rw [cylinderMap_apply, timeSlice_apply]
+  rw [h.mfderiv, add_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.id_apply, hslice, cylinderMap_apply, velocity_apply,
+    Φ.mfderiv_cylinderMap_time (by simp)]
+  exact congrArg (mfderiv J J (Φ.timeSlice s) (c s) (mfderiv (𝓡∂ 1) J c s 1) + ·)
+    (congrArg (fun F ↦ mfderiv (𝓡∂ 1) J F s 1) (funext fun t ↦ Φ.cylinderMap_apply (c s, t)))
 /-- **The trajectories of a diffeotopy are the solutions of its equation.** A differentiable
 curve `γ` on `[0, 1]` whose velocity at every time `t`, one-sided at the ends, is the velocity
 `X_t (γ t)` of the diffeotopy is the trajectory `t ↦ φ_t (γ 0)` of its initial point. -/

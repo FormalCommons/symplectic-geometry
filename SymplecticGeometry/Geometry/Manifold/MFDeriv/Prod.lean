@@ -45,10 +45,11 @@ second coordinate `v` on each tangent vector `v` at a point where `f` is differe
 
 For `Φ : M × M' → M''` differentiable at `(f x, g x)`, the derivative within a set of
 `u ↦ Φ (f u, g u)` is the sum of the partial derivatives of `Φ` composed with those of `f` and
-`g` (`MDifferentiableAt.hasMFDerivWithinAt_comp_prodMk`), and for curves the velocity is the sum
-of the partial derivatives applied to the two velocities
-(`MDifferentiableAt.hasMFDerivWithinAt_comp_prodMk_smulRight`). Both follow from Mathlib's
-`mfderiv_prod_eq_add_apply` and `HasMFDerivWithinAt.prodMk`.
+`g` (`MDifferentiableAt.hasMFDerivWithinAt_comp_prodMk`), and so is its derivative at a point
+(`MDifferentiableAt.hasMFDerivAt_comp_prodMk`). For curves the velocity is the sum of the partial
+derivatives applied to the two velocities
+(`MDifferentiableAt.hasMFDerivWithinAt_comp_prodMk_smulRight`). These follow from Mathlib's
+`mfderiv_prod_eq_add_apply` and `HasMFDerivWithinAt.prodMk`, or `HasMFDerivAt.prodMk`.
 
 A tangent vector of `M × M'` is in the kernel of the differential of the first projection exactly
 when its first component is zero (`mem_ker_mfderiv_fst_iff`).
@@ -116,6 +117,20 @@ theorem hasMFDerivWithinAt_comp_prodMk {s : Set N} {x : N} {f : N → M} {g : N 
       ((mfderiv I I'' (fun a ↦ Φ (a, g x)) (f x)).comp f' +
         (mfderiv I' I'' (fun b ↦ Φ (f x, b)) (g x)).comp g') :=
   (hΦ.hasMFDerivAt.comp_hasMFDerivWithinAt x (hf.prodMk hg)).congr_mfderiv
+    (ContinuousLinearMap.ext fun _ ↦ mfderiv_prod_eq_add_apply hΦ)
+
+/-- **Chain rule for a map on a product.** If `Φ : M × M' → M''` is differentiable at
+`(f x, g x)` and `f`, `g` have derivatives `f'`, `g'` at `x`, then `u ↦ Φ (f u, g u)` has
+derivative at `x` the sum of the partial derivatives of `Φ` composed with `f'` and `g'`. -/
+theorem hasMFDerivAt_comp_prodMk {x : N} {f : N → M} {g : N → M'}
+    {f' : TangentSpace J x →L[𝕜] TangentSpace I (f x)}
+    {g' : TangentSpace J x →L[𝕜] TangentSpace I' (g x)}
+    (hΦ : MDifferentiableAt (I.prod I') I'' Φ (f x, g x)) (hf : HasMFDerivAt J I f x f')
+    (hg : HasMFDerivAt J I' g x g') :
+    HasMFDerivAt J I'' (fun u ↦ Φ (f u, g u)) x
+      ((mfderiv I I'' (fun a ↦ Φ (a, g x)) (f x)).comp f' +
+        (mfderiv I' I'' (fun b ↦ Φ (f x, b)) (g x)).comp g') :=
+  (hΦ.hasMFDerivAt.comp x (hf.prodMk hg)).congr_mfderiv
     (ContinuousLinearMap.ext fun _ ↦ mfderiv_prod_eq_add_apply hΦ)
 
 /-- **Chain rule for a map on a product, along curves.** If `Φ : M × M' → M''` is differentiable
