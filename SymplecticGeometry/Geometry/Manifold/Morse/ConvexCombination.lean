@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 import TauCeti.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.OfCubic
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
+import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
 /-!
@@ -41,11 +42,14 @@ At `p` the inequality for `f` forces `X p = 0`, and then the inequality for `g` 
 gradient of `g` to vanish at `p`, so `p` is a critical point of `g` too. Write `A` for the
 linearization of `X` at `p`, and `B`, `B'` for the second derivatives of `f`, `g` in the chart
 at `p`. By `TauCeti.exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv`,
-`c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for some `c > 0`, and the same for `B'`. If `A v = 0`
-the first inequality gives `B v = 0`, so `v = 0` since `B` is invertible: `A` is injective. The
-second derivative `(1 - s) • B + s • B'` of the combination then satisfies
-`(1 - s) • B v (A v) + s • B' v (A v) ≥ min c c' * ‖A v‖ ^ 2`, so it is injective, hence
-invertible in finite dimension (`ContinuousLinearMap.isInvertible_of_injective`).
+`c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for some `c > 0`, and the same for `B'`. Such an
+inequality makes the form and the operator have the same kernel
+(`ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le`), so `ker A = ker B = 0`. Applied
+to the functionals `B v`, `B' v` at `A v`, with no error term,
+`ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply` shows that the second derivative
+`(1 - s) • B + s • B'` of the combination satisfies the inequality with the constant
+`min c c' / 2`. So its kernel is `ker A = 0`: it is injective, hence invertible in finite
+dimension (`ContinuousLinearMap.isInvertible_of_injective`).
 
 In the birth–death case, read `f` and `g` in the chart at `p` as `F` and `G`, with Hessians `B` and
 `B'`, and `X` as `Y`, with linearization `A`. The second-order inequality gives
@@ -106,14 +110,11 @@ theorem IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul {p : M}
     hf.mem_criticalPoints hf'.contDiffAt hXp (A := A) rfl
   obtain ⟨c', hc', hcB'⟩ := exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv hXg hgp hg hXp
     (A := A) rfl
-  -- The linearization `A` is injective, since `B` is.
-  have hA (v : E) (hv : A v = 0) : v = 0 := by
-    have h := hcB v
-    rw [hv, map_zero, norm_zero, zero_pow two_ne_zero, zero_add] at h
-    have hBv : B v = 0 := norm_eq_zero.1 <| pow_eq_zero_iff (n := 2) two_ne_zero |>.1 <|
-      le_antisymm (nonpos_of_mul_nonpos_right h hc) (sq_nonneg _)
+  -- The linearization `A` is injective, since `B` is and both have the same kernel.
+  have hA : A.ker = ⊥ := by
     obtain ⟨L, hL⟩ := hf'.isInvertible
-    exact L.injective (by rw [map_zero]; exact (congrArg (· v) hL).trans hBv)
+    rw [← ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le hc hcB, ← hL]
+    exact LinearMap.ker_eq_bot.2 L.injective
   -- The second derivative of the combination, in the chart.
   have hcomp : ((1 - s) • f + s • g) ∘ φ.symm = (1 - s) • (f ∘ φ.symm) + s • (g ∘ φ.symm) := by
     rw [Pi.add_comp, Pi.smul_comp, Pi.smul_comp]
@@ -133,20 +134,22 @@ theorem IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul {p : M}
       fderiv_const_smul h₂, hf'.fderiv_eq_zero,
       fderiv_comp_extChartAt_symm_eq_zero_of_mem_criticalPoints hgp, smul_zero, smul_zero,
       add_zero]
-  rw [hBs]
-  refine ContinuousLinearMap.isInvertible_of_injective ((injective_iff_map_eq_zero _).2
-    fun v hv ↦ hA v ?_)
-  have h := congrArg (· (A v)) hv
-  simp only [add_apply, smul_apply, smul_eq_mul, zero_apply] at h
+  -- The combination satisfies the inequality with the constant `min c c' / 2`, by
+  -- `ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply`, so it has the kernel of `A`,
+  -- which is trivial.
   have hm : 0 < min c c' := lt_min hc hc'
-  have h₁ : min c c' * ‖A v‖ ^ 2 ≤ B v (A v) := by
-    nlinarith [hcB v, min_le_left c c', sq_nonneg ‖A v‖, sq_nonneg ‖B v‖]
-  have h₂ : min c c' * ‖A v‖ ^ 2 ≤ B' v (A v) := by
-    nlinarith [hcB' v, min_le_right c c', sq_nonneg ‖A v‖, sq_nonneg ‖B' v‖]
-  have hAv : min c c' * ‖A v‖ ^ 2 ≤ 0 := by
-    nlinarith [mul_le_mul_of_nonneg_left h₁ (sub_nonneg.2 hs₁), mul_le_mul_of_nonneg_left h₂ hs₀]
-  exact norm_eq_zero.1 <| pow_eq_zero_iff (n := 2) two_ne_zero |>.1 <|
-    le_antisymm (nonpos_of_mul_nonpos_right hAv hm) (sq_nonneg _)
+  have hcBs (v : E) : min c c' / 2 * (‖A v‖ ^ 2 + ‖((1 - s) • B + s • B') v‖ ^ 2) ≤
+      ((1 - s) • B + s • B') v (A v) := by
+    simpa only [add_zero, smul_apply, add_apply] using
+      ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply (e := 0) (η := 0) hm
+        ⟨hs₀, hs₁⟩
+        ((mul_le_mul_of_nonneg_right (min_le_left c c') (by positivity)).trans (hcB v))
+        ((mul_le_mul_of_nonneg_right (min_le_right c c') (by positivity)).trans (hcB' v))
+        (by simpa using sq_nonneg _) (by simp)
+  rw [hBs]
+  refine ContinuousLinearMap.isInvertible_of_injective (LinearMap.ker_eq_bot.1 ?_)
+  rw [ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le (half_pos hm) hcBs]
+  exact hA
 
 
 /-- **The birth–death type is fixed by a gradient-like field.** Let `X` be `C³` at `p` and
