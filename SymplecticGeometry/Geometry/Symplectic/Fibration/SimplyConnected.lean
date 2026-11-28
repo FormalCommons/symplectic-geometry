@@ -43,12 +43,13 @@ symplectic for large `K`
 The model fibre is compact because `M` is: when `B` is nonempty, `proj` is a proper map with a
 trivialization over a nonempty base set (`Bundle.Trivialization.compactSpace_of_isProperMap`);
 when `B` is empty, so is `M`, and the zero form will do. Likewise `B` is compact, being the image
-of `M`, since every point of `B` lies in the base set of a chart and `F` is nonempty.
+of `M` under `proj`, which is onto since `F` is nonempty
+(`TauCeti.MapFiber.Atlas.surjective_proj`).
 
 ## Main results
 
-* `TauCeti.IsEhresmannConnection.IsSymplectic.hasHamiltonianCurvature_of_subsingleton`: a
-  symplectic connection whose model fibre has trivial first de Rham cohomology has Hamiltonian
+* `IsEhresmannConnection.IsSymplectic.hasHamiltonianCurvature_of_subsingleton_deRhamCohomology`:
+  a symplectic connection whose model fibre has trivial first de Rham cohomology has Hamiltonian
   curvature.
 * `TauCeti.MapFiber.Atlas.exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology`: a closed
   two-form restricting to `σ`, when the first de Rham cohomology of `F` is trivial.
@@ -87,7 +88,7 @@ curvature.** Let `A` be a smooth atlas of `proj` with compact model fibre `F`, w
 changes preserve a symplectic form `σ` on `F`, and suppose that `deRhamCohomology IF F 1` is
 trivial. Every smooth Ehresmann connection on `proj` that is symplectic for `A` and `σ` has
 Hamiltonian curvature. -/
-theorem IsEhresmannConnection.IsSymplectic.hasHamiltonianCurvature_of_subsingleton
+theorem IsEhresmannConnection.IsSymplectic.hasHamiltonianCurvature_of_subsingleton_deRhamCohomology
     [CompactSpace F] [Subsingleton (deRhamCohomology IF F 1)]
     {D : Π x : M, Submodule ℝ (TangentSpace IM x)} {hD : IsEhresmannConnection IM IB ∞ proj D}
     (hA : A.IsContMDiff ∞ IB IF IM)
@@ -117,23 +118,17 @@ theorem exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology [CompactSpa
   rcases isEmpty_or_nonempty B with hB | ⟨⟨b₀⟩⟩
   · -- Over an empty base, `M` is empty and every form will do.
     have : IsEmpty M := proj.isEmpty
-    exact ⟨0, (SmoothForm.isClosed_def _).2 (funext isEmptyElim),
-      restrictsTo_iff.2 fun b' ↦ isEmptyElim b'⟩
+    exact ⟨0, SmoothForm.isClosed_zero, restrictsTo_iff.2 fun b' ↦ isEmptyElim b'⟩
   have hp : IsProperMap proj := hA.contMDiff_proj.continuous.isProperMap
   have : CompactSpace F := (A.trivAt b₀).compactSpace_of_isProperMap (A.mem_baseSet_trivAt b₀) hp
   -- `B` is compact, being the image of `M`.
-  have : CompactSpace B := by
-    obtain ⟨y⟩ := (inferInstance : Nonempty F)
-    have hsurj : Function.Surjective proj := fun b ↦
-      ⟨(A.trivAt b).toOpenPartialHomeomorph.symm (b, y),
-        (A.trivAt b).proj_symm_apply' (A.mem_baseSet_trivAt b)⟩
-    exact ⟨by simpa [hsurj.range_eq] using isCompact_range hA.contMDiff_proj.continuous⟩
+  have : CompactSpace B := A.surjective_proj.compactSpace hA.contMDiff_proj.continuous
   -- A connection two-form, and its connection, which is symplectic.
   obtain ⟨τ, hτσ, hτv⟩ :=
     SmoothTwoForm.exists_restrictsTo_isVerticallyClosed hA hAσ hσ.isClosed
   have hS := (IsEhresmannConnection.isSymplectic_iff_isVerticallyClosed hA hσ hτσ).2 hτv
   obtain ⟨τ', hτ'⟩ := IsEhresmannConnection.exists_isCouplingTwoForm_of_hasHamiltonianCurvature
-    hA hAσ hσ hk hS (hS.hasHamiltonianCurvature_of_subsingleton hA hAσ hσ)
+    hA hAσ hσ hk hS (hS.hasHamiltonianCurvature_of_subsingleton_deRhamCohomology hA hAσ hσ)
   exact ⟨τ', hτ'.isClosed, hτ'.restrictsTo⟩
 
 /-- **Closed connection two-forms for simply connected fibres.** Let `A` be a smooth atlas of
