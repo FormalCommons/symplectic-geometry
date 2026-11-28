@@ -30,6 +30,8 @@ pullback is the restriction of a vector field to `U`.
   is the case of a local diffeomorphism.
 * `VectorField.mvfderiv_comp_apply_mpullback`: by the chain rule, the derivative of `g ∘ f`
   along the pulled-back field is the derivative of `g` along `V`.
+* `VectorField.mpullback_apply_eq_self_of_eventuallyEq_id`: a map that is the identity near `x`
+  does not change the value of a field at `x`.
 * `IsLocalDiffeomorph.contMDiffOn_mpullback`: if `f` is a `C^n` local diffeomorphism and `V` is
   `C^m` on a set `t`, with `m + 1 ≤ n`, then the pullback is `C^m` on `f ⁻¹' t`.
 * `IsLocalDiffeomorphAt.contMDiffAt_of_eventually_mfderiv_apply_eq`: conversely, a vector field
@@ -89,6 +91,17 @@ theorem mvfderiv_comp_apply_mpullback {F : Type*} [NormedAddCommGroup F] [Normed
     mvfderiv I (g ∘ f) x (VectorField.mpullback I J f V x) = mvfderiv J g (f x) (V (f x)) := by
   rw [mvfderiv_comp_apply x hg (mdifferentiableAt_of_isInvertible_mfderiv hf),
     mfderiv_apply_mpullback hf]
+
+/-- A map that is the identity near `x` pulls a vector field `V` back to a field with the same value
+as `V` at `x`. -/
+theorem mpullback_apply_eq_self_of_eventuallyEq_id {f : M → M} {x : M} (h : f =ᶠ[𝓝 x] id)
+    (V : Π y : M, TangentSpace I y) : VectorField.mpullback I I f V x = V x := by
+  have hd : mfderiv I I f x = tangentSpaceCast I x (f x) := by
+    rw [h.mfderiv_eq, mfderiv_id, ContinuousLinearMap.comp_id, id_eq]
+  rw [VectorField.mpullback_apply, hd, ContinuousLinearMap.inverse_equiv]
+  -- The inverse of `tangentSpaceCast I x (f x)` is `tangentSpaceCast I (f x) x`; both are the
+  -- identity of the model space, and `f x = x`.
+  exact congrArg (fun y ↦ tangentSpaceCast I y x (V y)) h.eq_of_nhds
 
 end VectorField
 
