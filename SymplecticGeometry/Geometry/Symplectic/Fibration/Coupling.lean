@@ -125,22 +125,22 @@ smooth atlas whose coordinate changes preserve the symplectic orientation of `F`
 normalization is asked for under those hypotheses. By `fiberIntegral_wedgePow_eq_zero_iff`, it
 says that `fiberMean τ` vanishes (`isCouplingTwoForm_iff_fiberMean`).
 
-Let `A` be a smooth atlas with connected model fibre `F` whose coordinate changes preserve the
-symplectic orientation of a nondegenerate `σ` on `F` of dimension `2 * k`. Then two coupling
-two-forms `τ` and `τ'` of one connection, for `A` and `σ`, are equal
-(`TauCeti.IsEhresmannConnection.IsCouplingTwoForm.unique`): by `eq_add_mpullback_of_isClosed`,
-`τ' = τ + proj^* β` for a two-form `β` on `B`, so by `fiberMean_add_mpullback`, `V • β = 0`, where
-the symplectic volume `V` of `F` is positive
-(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`). Hence `β = 0`.
-
-The same pointwise argument, run over a set `V` of points of `B` only, compares two forms that
-restrict to `σ`, have `D` as their horizontal distribution, are closed at every point over `V`,
-and whose `fiberMean` vanishes at every point of `V`
+Let `A` be a smooth atlas with connected model fibre `F`, `σ` a nondegenerate two-form on `F` of
+dimension `2 * k`, and `V` a set of points of `B`. Two forms that restrict to `σ`, have `D` as
+their horizontal distribution, are closed at every point over `V`, and whose `fiberMean`
+vanishes at every point of `V`, agree at every point over `V`
 (`TauCeti.IsEhresmannConnection.val_eq_of_fiberMean_eq_zero`). Over a point `b` of `V`, their
 difference takes the same value `c` on the horizontal lifts of `w₁` and `w₂` at every point of the
 fibre (`TauCeti.MapFiber.Atlas.apply_sub_eq_of_horizontalDistribution_eq`), so its `fiberMean`
-is `c` times the symplectic volume of `F`, which is positive; hence `c = 0`, and the two forms
-agree at every point over `V`.
+is `c` times the symplectic volume of `F`, which is positive
+(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`); hence `c = 0`. This
+needs no orientation hypothesis on `A`.
+
+If moreover the coordinate changes of `A` preserve the symplectic orientation of `σ`, two coupling
+two-forms `τ` and `τ'` of one connection, for `A` and `σ`, are equal
+(`TauCeti.IsEhresmannConnection.IsCouplingTwoForm.unique`): the orientation hypothesis is used
+only to read the normalization as the vanishing of `fiberMean` (`isCouplingTwoForm_iff_fiberMean`),
+and the previous result with `V = univ` concludes.
 
 ## Normalizing a form on `M`
 
@@ -659,33 +659,6 @@ theorem isCouplingTwoForm_iff_fiberMean (hA : A.IsContMDiff ∞ IB IF IM)
 
 variable {hD}
 
-/-- **Uniqueness of coupling two-forms.** For a smooth atlas `A` with connected model fibre `F`
-whose coordinate changes preserve the symplectic orientation of a nondegenerate `σ` on `F` of
-dimension `2 * k`, two coupling two-forms of the same Ehresmann connection are equal. -/
-theorem IsCouplingTwoForm.unique [FiniteDimensional ℝ EM] [IM.Boundaryless] [ConnectedSpace F]
-    (hA : A.IsContMDiff ∞ IB IF IM)
-    (hσ : σ.IsNondegenerate) (hk : finrank ℝ EF = 2 * k) {hn : (∞ : ℕ∞ω) ≠ 0}
-    (ho : A.HasStructureGroup
-      (Diffeomorph.orientationPreservingSubgroup hn (hσ.volumeOrientation hk)))
-    {τ τ' : SmoothTwoForm IM M} (h : hD.IsCouplingTwoForm A σ τ)
-    (h' : hD.IsCouplingTwoForm A σ τ') : τ = τ' := by
-  -- The two forms differ by the pull-back of a two-form `β` on `B`.
-  obtain ⟨β, ⟨-, hβ⟩, -⟩ := MapFiber.Atlas.eq_add_mpullback_of_isClosed hA hσ h.isClosed
-    h'.isClosed h.restrictsTo h'.restrictsTo
-    (h.horizontalDistribution_eq.trans h'.horizontalDistribution_eq.symm)
-  have hz := ((isCouplingTwoForm_iff_fiberMean hD hA hσ hk ho).1 h).2.2.2
-  have hz' := ((isCouplingTwoForm_iff_fiberMean hD hA hσ hk ho).1 h').2.2.2
-  have hV := hσ.integralTopForm_volumeForm_pos (M := F) hk
-  -- Adding the pull-back of `β` adds `V • β` to `fiberMean`, and the symplectic volume `V` of
-  -- `F` is positive, so `β` vanishes.
-  have hβ₀ : β = 0 := SmoothBundleForm.ext fun b v ↦ by
-    have hb := hz' b (v 0) (v 1)
-    rw [hβ, fiberMean_add_mpullback hD hA.contMDiff_proj, hz, zero_add] at hb
-    rw [show v = ![v 0, v 1] from (FinVec.etaExpand_eq v).symm,
-      (mul_eq_zero.1 hb).resolve_left hV.ne', SmoothBundleForm.zero_apply,
-      ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
-  rw [hβ, hβ₀, map_zero, add_zero]
-
 variable (hD) in
 omit [BoundarylessManifold IB B] [T2Space F] in
 /-- **Normalized forms closed over a set agree there.** Let `A` be a smooth atlas with connected,
@@ -755,6 +728,26 @@ theorem val_eq_of_fiberMean_eq_zero [FiniteDimensional ℝ EM] [IM.Boundaryless]
   rw [hc] at h
   simp only [Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply, sub_eq_zero] at h
   exact h.symm
+
+/-- **Uniqueness of coupling two-forms.** For a smooth atlas `A` with connected model fibre `F`
+whose coordinate changes preserve the symplectic orientation of a nondegenerate `σ` on `F` of
+dimension `2 * k`, two coupling two-forms of the same Ehresmann connection are equal. -/
+theorem IsCouplingTwoForm.unique [FiniteDimensional ℝ EM] [IM.Boundaryless] [ConnectedSpace F]
+    (hA : A.IsContMDiff ∞ IB IF IM)
+    (hσ : σ.IsNondegenerate) (hk : finrank ℝ EF = 2 * k) {hn : (∞ : ℕ∞ω) ≠ 0}
+    (ho : A.HasStructureGroup
+      (Diffeomorph.orientationPreservingSubgroup hn (hσ.volumeOrientation hk)))
+    {τ τ' : SmoothTwoForm IM M} (h : hD.IsCouplingTwoForm A σ τ)
+    (h' : hD.IsCouplingTwoForm A σ τ') : τ = τ' := by
+  -- The orientation hypothesis turns the normalization into vanishing `fiberMean`s.
+  have hz := ((isCouplingTwoForm_iff_fiberMean hD hA hσ hk ho).1 h).2.2.2
+  have hz' := ((isCouplingTwoForm_iff_fiberMean hD hA hσ hk ho).1 h').2.2.2
+  exact SmoothBundleForm.ext fun p v ↦ congrFun (congrArg DFunLike.coe <|
+    val_eq_of_fiberMean_eq_zero (V := Set.univ) hD hA hσ hk h.restrictsTo h'.restrictsTo
+      h.horizontalDistribution_eq h'.horizontalDistribution_eq
+      (fun p _ ↦ congrFun ((SmoothForm.isClosed_def τ).1 h.isClosed) p)
+      (fun p _ ↦ congrFun ((SmoothForm.isClosed_def τ').1 h'.isClosed) p)
+      (fun b _ ↦ hz b) (fun b _ ↦ hz' b) p (Set.mem_univ _)) v
 
 end TauCeti.IsEhresmannConnection
 

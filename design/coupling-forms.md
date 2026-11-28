@@ -356,7 +356,10 @@ turn.
   at any point over `b` (see *Decisions*), and it is unique because `π` is a
   surjective submersion when `F` is nonempty.
 - `IsCouplingTwoForm.unique`: two coupling two-forms of one connection are
-  equal (the `β` of the previous item has `V • β = 0`).
+  equal: the orientation hypothesis turns the normalization into vanishing
+  `fiberMean`s, and two forms with vanishing `fiberMean` agree, since their
+  difference has the same value at every point of a fibre and the symplectic
+  volume of `F` is positive.
 - `exists_isClosed_local` (local existence, in `Fibration/LocalClosedForm.lean`):
   in the setting of `LocalForm.lean`, over an open patch `U` over which `τ` is
   vertically closed, if each $\partial_i\alpha_j-\partial_j\alpha_i$ has a primitive
