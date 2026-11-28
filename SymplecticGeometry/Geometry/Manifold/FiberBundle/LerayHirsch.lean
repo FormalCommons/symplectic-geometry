@@ -7,9 +7,12 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import TauCeti.AlgebraicTopology.Cohomology.LerayHirsch.FiniteCover
+public import TauCeti.Geometry.Manifold.DeRham.DegreeZero
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 import SymplecticGeometry.Topology.Category.TopCat.Trivialization
 import SymplecticGeometry.LinearAlgebra.LinearIndependent
+import SymplecticGeometry.AlgebraicTopology.Cohomology.LerayHirsch.Bundle
+import SymplecticGeometry.Geometry.Manifold.SmoothSingular.DeRham.DegreeZero
 import TauCeti.Geometry.Manifold.SmoothSingular.DeRham.Equiv
 
 /-!
@@ -32,6 +35,11 @@ not be a sphere: besides the finiteness of its homology, it is only asked to be 
 `σ`-compact manifold modelled on a finite-dimensional space, and of the base only the finite
 trivializing cover is used.
 
+If moreover `proj` is smooth, `B` is a Hausdorff `σ`-compact manifold modelled on a
+finite-dimensional space, and one of the degree-zero classes is the class of the constant
+function `1`, then the de Rham pull-back `proj^* : H^m_dR(B) → H^m_dR(M)` is injective for
+`m ≤ n` (`TopCat.deRhamCohomology_map_injective_of_lerayHirsch`).
+
 ## Proof
 
 This is Tau Ceti's `TopCat.lerayHirsch_bijective_of_trivializations`, for the morphism of `TopCat`
@@ -39,6 +47,12 @@ given by `proj`. Its hypothesis on the fibre is moved from de Rham to singular c
 de Rham theorem on `F`, as the linear equivalence `TauCeti.deRhamEquiv`, and its naturality
 along the smooth fibre inclusions (`TauCeti.deRhamHom_map`); the continuous fibre inclusions are
 Tau Ceti's fibre inclusions in `TopCat` by `Bundle.Trivialization.ofHom_fiberInclusionMap`.
+
+For the injectivity, the singular pull-back is injective by
+`TopCat.singularCohomologyMap_injective_of_lerayHirsch_injective`, since the de Rham homomorphism
+sends the class of `1` to the unit (`TauCeti.deRhamHom_const_one`); the de Rham theorem on `B`
+(`TauCeti.bijective_deRhamHom`) and naturality (`TauCeti.deRhamHom_map`) carry this to de Rham
+classes.
 
 ## References
 
@@ -56,6 +70,8 @@ open CategoryTheory MonoidalCategory AlgebraicTopology Bundle TauCeti
 open scoped Manifold ContDiff
 
 namespace TopCat
+
+section Bijective
 
 variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*}
   [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type} [TopologicalSpace B]
@@ -98,5 +114,52 @@ theorem lerayHirsch_deRhamHom_bijective (hproj : Continuous proj) {κ : Type*} (
     (hc j hj b hb d hd)
   simp only [Function.comp_def, deRhamEquiv_apply, deRhamHom_map] at h
   exact h
+
+end Bijective
+
+section Injective
+
+variable {EB : Type} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type}
+  [TopologicalSpace B] [ChartedSpace HB B] [T2Space B] [SigmaCompactSpace B] [IsManifold IB ∞ B]
+  {EF : Type} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF] {HF : Type}
+  [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} {F : Type} [TopologicalSpace F]
+  [ChartedSpace HF F] [T2Space F] [SigmaCompactSpace F] [IsManifold IF ∞ F]
+  {EM : Type} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM] {HM : Type}
+  [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM} {M : Type} [TopologicalSpace M]
+  [ChartedSpace HM M] [T2Space M] [SigmaCompactSpace M] [IsManifold IM ∞ M]
+  {proj : M → B} {ι : ℕ → Type*}
+
+/-- **Injectivity of the de Rham pull-back from Leray–Hirsch.** Under the hypotheses of
+`TopCat.lerayHirsch_deRhamHom_bijective`, for a smooth `proj : M → B` to a Hausdorff
+`σ`-compact manifold `B` modelled on a finite-dimensional space, if one of the degree-zero classes
+`c 0 i₀` is the class of the constant function `1`, then the pull-back
+`proj^* : H^m_dR(B) → H^m_dR(M)` is injective for every `m ≤ n`. -/
+theorem deRhamCohomology_map_injective_of_lerayHirsch (hproj : ContMDiff IM IB ∞ proj)
+    {κ : Type*} (s : Finset κ)
+    (t : κ → Trivialization F proj) (hcover : ⋃ j ∈ s, (t j).baseSet = Set.univ)
+    (ht : ∀ j ∈ s, ContMDiffOn (IB.prod IF) IM ∞ (t j).toOpenPartialHomeomorph.symm (t j).target)
+    (n : ℕ) (hF : ∀ d ≤ n, Module.Finite ℝ (((singularHomologyFunctor (ModuleCat.{0} ℝ) d).obj
+      (𝟙_ (ModuleCat.{0} ℝ))).obj (of F)))
+    (c : ∀ d, ι d → deRhamCohomology IM M d)
+    (hc : ∀ j (hj : j ∈ s) b (hb : b ∈ (t j).baseSet), ∀ d ≤ n,
+      LinearIndependent ℝ (fun i ↦ deRhamCohomology.map ((t j).fiberInclusionMap hb)
+        ((t j).contMDiff_fiberInclusionMap (ht j hj) hb) d (c d i)) ∧
+      ⊤ ≤ Submodule.span ℝ (Set.range fun i ↦ deRhamCohomology.map ((t j).fiberInclusionMap hb)
+        ((t j).contMDiff_fiberInclusionMap (ht j hj) hb) d (c d i)))
+    (i₀ : ι 0) (hi₀ : c 0 i₀ = deRhamCohomology.const IM M 1) :
+    ∀ m ≤ n, Function.Injective (deRhamCohomology.map proj hproj m) := by
+  classical
+  intro m hm
+  -- The singular pull-back is injective, since the unit class is among the singular classes.
+  have hsing := singularCohomologyMap_injective_of_lerayHirsch_injective (k := ℝ)
+    (ofHom ⟨proj, hproj.continuous⟩) m (fun d i ↦ deRhamHom IM M d (c d i))
+    (lerayHirsch_deRhamHom_bijective hproj.continuous s t hcover ht n hF c hc m hm).1 i₀
+    (by rw [hi₀, deRhamHom_const_one])
+  -- The de Rham theorem on `M` and on `B` carries it to the de Rham pull-back.
+  refine fun a b hab ↦ (bijective_deRhamHom IB B m).1 (hsing ?_)
+  rw [← deRhamHom_map hproj, ← deRhamHom_map hproj, hab]
+
+end Injective
 
 end TopCat
