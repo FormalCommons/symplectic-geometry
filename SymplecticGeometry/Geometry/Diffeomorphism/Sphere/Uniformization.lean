@@ -477,7 +477,7 @@ section Family
 
 universe u
 
-open Bundle
+open _root_.Bundle
 open OnePoint (twistCore)
 open scoped VectorBundle.ComplexToReal
 

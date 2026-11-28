@@ -134,6 +134,19 @@ theorem Compatible.inner_riemannianBundle (hc : σ.Compatible J) :
     ∀ x (u w : TangentSpace I x), ⟪u, w⟫ = σ.eval₂ x u (J x w) :=
   hc.inner_eq_eval₂
 
+/-- A Riemannian metric on the tangent spaces whose inner product is `⟪u, w⟫ = σ(u, J w)` is the
+metric `TauCeti.SmoothTwoForm.Compatible.riemannianBundle` of the compatible pair `(σ, J)`. -/
+theorem Compatible.eq_riemannianBundle [g : RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hc : σ.Compatible J)
+    (hg : ∀ (y : M) (v w : TangentSpace I y), ⟪v, w⟫ = σ.eval₂ y v (J y w)) :
+    g = hc.riemannianBundle := by
+  obtain ⟨g⟩ := g
+  rw [hc.riemannianBundle_def]
+  congr 1
+  ext y v w
+  -- `toRiemannianMetric` keeps the inner product of `hc.metric`.
+  exact (hg y v w).trans (hc.metric_inner y v w).symm
+
 /-- The metric of a compatible pair, installed on the tangent spaces, is smooth. -/
 instance Compatible.isContMDiffRiemannianBundle (hc : σ.Compatible J) :
     letI := hc.riemannianBundle

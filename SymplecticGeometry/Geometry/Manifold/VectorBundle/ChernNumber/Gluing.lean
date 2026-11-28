@@ -626,8 +626,7 @@ private theorem exists_pushforward_eq_of_eq_frameTransition_trans (hr : 0 < r)
   set φ := CoordinateDisc.ofChart e hr hc he
   -- Over the image `W` of the disc of radius `1 + ε`, the frames `Φ₁` and `Φ₂ ∘ P`.
   set W := φ '' {z | ‖(z : ℂ)‖ < 1 + ε}
-  have hW : IsOpen W :=
-    φ.isOpenEmbedding.isOpenMap _ (isOpen_lt continuous_subtypeVal.norm continuous_const)
+  have hW : IsOpen W := φ.isOpen_image_ball (1 + ε)
   have hWU : W ⊆ U₁ ∩ U₂ := by
     rintro _ ⟨z, hz, rfl⟩
     by_cases h : ‖(z : ℂ)‖ ≤ 1

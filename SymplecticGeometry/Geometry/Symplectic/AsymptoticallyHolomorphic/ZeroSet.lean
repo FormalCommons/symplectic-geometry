@@ -15,6 +15,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metr
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.FundamentalClass
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 public import SymplecticGeometry.Topology.VectorBundle.ZeroSet
+public import SymplecticGeometry.Topology.VectorBundle.LineBundle
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
@@ -226,41 +227,41 @@ theorem normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt 
     (hE : finrank ℝ E' + finrank ℝ F = finrank ℝ E) {k : ℕ} (hk : finrank ℝ E' = 2 * k) :
     letI := transverseZeroSetChartedSpace (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     haveI := isManifold_transverseZeroSet (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     letI := (SmoothEmbedding.ofTransverseSection (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE).normalSpaceFiberBundle (P := F)
       (by simp) (Nat.eq_sub_of_add_eq' hE)
     letI := (SmoothEmbedding.ofTransverseSection (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE).normalSpaceVectorBundle (P := F)
       (by simp) (Nat.eq_sub_of_add_eq' hE)
     (SmoothEmbedding.ofTransverseSection (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE).normalOrientation (by simp)
         (Nat.eq_sub_of_add_eq' hE)
         ((hc.tames.isNondegenerate.volumeOrientation (n := k + 1)
           (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF]; ring)).reindex
             (finCongr (by rw [finrank_real_eq_two_mul_finrank_complex, hF]; ring)))
         ((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-          (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D hs hdom
+          (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
             hE).isNondegenerate_mpullback.volumeOrientation hk) =
       normalOrientationOfSection (by simp) hs
         (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-          (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+          (VectorBundle.finrank_eq_one ℂ F L hF) D
           (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE (Fintype.card_fin _)
         (VectorBundleOrientation.reindex
           (finCongr (finrank_real_eq_two_mul_finrank_complex (V := F)).symm)
           (VectorBundleOrientation.complex F L)) := by
-  have hL : ∀ x, finrank ℂ (L x) = 1 := fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF
+  have hL := VectorBundle.finrank_eq_one ℂ F L hF
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
@@ -345,47 +346,47 @@ theorem dualClass_zeroSet_of_norm_dbar_lt (hc : σ.Compatible J) (hF : finrank �
     (hE : finrank ℝ E' + finrank ℝ F = finrank ℝ E) {k : ℕ} (hk : finrank ℝ E' = 2 * k) :
     letI := transverseZeroSetChartedSpace (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     haveI := isManifold_transverseZeroSet (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     letI := (SmoothEmbedding.ofTransverseSection (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE).normalSpaceFiberBundle (P := F)
       (by simp) (Nat.eq_sub_of_add_eq' hE)
     letI := (SmoothEmbedding.ofTransverseSection (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE).normalSpaceVectorBundle (P := F)
       (by simp) (Nat.eq_sub_of_add_eq' hE)
     (SmoothEmbedding.ofTransverseSection (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE).dualClass (by simp)
         (Nat.eq_sub_of_add_eq' hE)
         (SmoothEmbedding.isClosed_range_ofTransverseSection (by simp) hs
           (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-            (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+            (VectorBundle.finrank_eq_one ℂ F L hF) D
             (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE)
         (VectorBundleOrientation.reindex
           (finCongr (by rw [finrank_real_eq_two_mul_finrank_complex, hF]))
           ((SmoothEmbedding.ofTransverseSection (by simp) hs
             (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-              (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF)
+              (VectorBundle.finrank_eq_one ℂ F L hF)
               D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE).normalOrientation
             (by simp) (Nat.eq_sub_of_add_eq' hE)
             ((hc.tames.isNondegenerate.volumeOrientation (n := k + 1)
               (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF]; ring)).reindex
                 (finCongr (by rw [finrank_real_eq_two_mul_finrank_complex, hF]; ring)))
             ((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-              (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D hs hdom
+              (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
                 hE).isNondegenerate_mpullback.volumeOrientation hk)))
         (by rw [finrank_real_eq_two_mul_finrank_complex, hF]) =
       complexEulerClass F L (r := 0) hF := by
-  have hL : ∀ x, finrank ℂ (L x) = 1 := fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF
+  have hL := VectorBundle.finrank_eq_one ℂ F L hF
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   rw [normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt hc hF D hs hdom hE
@@ -426,11 +427,11 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt [CompactS
     (hk : finrank ℝ E' = 2 * (j + 1)) :
     letI := transverseZeroSetChartedSpace (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     haveI := isManifold_transverseZeroSet (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     haveI : CompactSpace ↥{x : M | s x = 0} :=
       (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
@@ -443,11 +444,11 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt [CompactS
           (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF]; ring)).fundamentalClass
         (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF]; ring)) =
       (((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-          (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D hs hdom
+          (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
             hE).isNondegenerate_mpullback.volumeOrientation hk).toHomologicalOrientation
           (n := 2 * j + 1) (by omega)).mapFundamentalClass (by omega)
         ⟨Subtype.val, continuous_subtypeVal⟩ := by
-  have hL : ∀ x, finrank ℂ (L x) = 1 := fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF
+  have hL := VectorBundle.finrank_eq_one ℂ F L hF
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
@@ -489,11 +490,11 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt_of_finran
     (hE : finrank ℝ E' + finrank ℝ F = finrank ℝ E) (hk : finrank ℝ E' = 0) :
     letI := transverseZeroSetChartedSpace (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     haveI := isManifold_transverseZeroSet (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     haveI : CompactSpace ↥{x : M | s x = 0} :=
       (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
@@ -506,11 +507,11 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt_of_finran
           (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF])).fundamentalClass
         (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF])) =
       ((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-          (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D hs hdom
+          (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
             hE).isNondegenerate_mpullback.volumeOrientation (n := 0)
           hk).toHomologicalOrientationOfZeroDim.mapFundamentalClass hk
         ⟨Subtype.val, continuous_subtypeVal⟩ := by
-  have hL : ∀ x, finrank ℂ (L x) = 1 := fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF
+  have hL := VectorBundle.finrank_eq_one ℂ F L hF
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
@@ -572,64 +573,64 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
     (∀ x, s x = 0 → Surjective (sectionLinearization (F := F) I _root_.id s x)) ∧
     (letI := transverseZeroSetChartedSpace (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     hc.tames.isNondegenerate.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E')
       (SmoothEmbedding.ofTransverseSection (by simp) hs
         (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-          (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+          (VectorBundle.finrank_eq_one ℂ F L hF) D
           (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE)) ∧
     (∀ {k : ℕ} (hk : finrank ℝ E' = 2 * k),
       letI := transverseZeroSetChartedSpace (by simp) hs
         (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-          (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+          (VectorBundle.finrank_eq_one ℂ F L hF) D
           (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
       haveI := isManifold_transverseZeroSet (by simp) hs
         (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-          (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+          (VectorBundle.finrank_eq_one ℂ F L hF) D
           (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
       letI := (SmoothEmbedding.ofTransverseSection (by simp) hs
         (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-          (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+          (VectorBundle.finrank_eq_one ℂ F L hF) D
           (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE).normalSpaceFiberBundle (P := F)
         (by simp) (Nat.eq_sub_of_add_eq' hE)
       letI := (SmoothEmbedding.ofTransverseSection (by simp) hs
         (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-          (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+          (VectorBundle.finrank_eq_one ℂ F L hF) D
           (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE).normalSpaceVectorBundle (P := F)
         (by simp) (Nat.eq_sub_of_add_eq' hE)
       (SmoothEmbedding.ofTransverseSection (by simp) hs
         (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-          (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+          (VectorBundle.finrank_eq_one ℂ F L hF) D
           (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE).dualClass (by simp)
           (Nat.eq_sub_of_add_eq' hE)
           (SmoothEmbedding.isClosed_range_ofTransverseSection (by simp) hs
             (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-              (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+              (VectorBundle.finrank_eq_one ℂ F L hF) D
               (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE)
           (VectorBundleOrientation.reindex
             (finCongr (by rw [finrank_real_eq_two_mul_finrank_complex, hF]))
             ((SmoothEmbedding.ofTransverseSection (by simp) hs
               (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-                (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF)
+                (VectorBundle.finrank_eq_one ℂ F L hF)
                 D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE).normalOrientation
               (by simp) (Nat.eq_sub_of_add_eq' hE)
               ((hc.tames.isNondegenerate.volumeOrientation (n := k + 1)
                 (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF]; ring)).reindex
                   (finCongr (by rw [finrank_real_eq_two_mul_finrank_complex, hF]; ring)))
               ((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-                (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D hs hdom
+                (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
                   hE).isNondegenerate_mpullback.volumeOrientation hk)))
           (by rw [finrank_real_eq_two_mul_finrank_complex, hF]) =
         complexEulerClass F L (r := 0) hF) ∧
     (∀ {j : ℕ} (hk : finrank ℝ E' = 2 * (j + 1)),
       letI := transverseZeroSetChartedSpace (by simp) hs
         (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-          (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+          (VectorBundle.finrank_eq_one ℂ F L hF) D
           (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
       haveI := isManifold_transverseZeroSet (by simp) hs
         (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-          (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+          (VectorBundle.finrank_eq_one ℂ F L hF) D
           (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
       haveI : CompactSpace ↥{x : M | s x = 0} :=
         (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
@@ -642,18 +643,18 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
             (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF]; ring)).fundamentalClass
           (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF]; ring)) =
         (((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-            (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D hs hdom
+            (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
               hE).isNondegenerate_mpullback.volumeOrientation hk).toHomologicalOrientation
             (n := 2 * j + 1) (by omega)).mapFundamentalClass (by omega)
           ⟨Subtype.val, continuous_subtypeVal⟩) ∧
     ∀ hk : finrank ℝ E' = 0,
     letI := transverseZeroSetChartedSpace (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     haveI := isManifold_transverseZeroSet (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-        (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+        (VectorBundle.finrank_eq_one ℂ F L hF) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     haveI : CompactSpace ↥{x : M | s x = 0} :=
       (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
@@ -666,15 +667,15 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
           (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF])).fundamentalClass
         (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF])) =
       ((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-          (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D hs hdom
+          (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
             hE).isNondegenerate_mpullback.volumeOrientation (n := 0)
           hk).toHomologicalOrientationOfZeroDim.mapFundamentalClass hk
         ⟨Subtype.val, continuous_subtypeVal⟩ :=
   ⟨isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D
+    (VectorBundle.finrank_eq_one ℂ F L hF) D
       (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom,
     isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-      (fun x ↦ (VectorBundle.finrank_eq ℂ F L x).trans hF) D hs hdom hE,
+      (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom hE,
     dualClass_zeroSet_of_norm_dbar_lt hc hF D hs hdom hE,
     singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt hc hF D hs hdom hE,
     singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt_of_finrank_eq_zero hc hF D hs

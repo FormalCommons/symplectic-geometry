@@ -14,7 +14,8 @@ import TauCeti.Topology.Maps.Proper.CompactlyGenerated
 /-!
 # Proper maps into orders, and closed images of half-lines
 
-This file collects facts about proper maps and maps tending to infinity.
+This file collects facts about proper maps and maps tending to infinity. A continuous map that
+agrees with a proper map outside a compact set is proper (`IsProperMap.congr_cocompact`).
 
 ## Sublevel sets of proper maps bounded below
 
@@ -40,6 +41,22 @@ public section
 open Set
 
 variable {X α : Type*} [TopologicalSpace X] [TopologicalSpace α]
+
+/-- A continuous map into a Hausdorff space that agrees with a proper map outside a compact set is
+proper. -/
+theorem IsProperMap.congr_cocompact [T2Space α] {f g : X → α} (hf : IsProperMap f)
+    (hg : Continuous g) (hfg : g =ᶠ[Filter.cocompact X] f) : IsProperMap g := by
+  rw [isProperMap_iff_ultrafilter] at hf ⊢
+  refine ⟨hg, fun {𝒰 y} hy ↦ ?_⟩
+  obtain ⟨K, hK, hKs⟩ := Filter.mem_cocompact.1 hfg
+  -- An ultrafilter that contains `K` converges, since `K` is compact; one that contains `Kᶜ`
+  -- does, since `g = f` there and `f` is proper.
+  by_cases hKU : K ∈ 𝒰
+  · obtain ⟨x, -, hx⟩ := hK.ultrafilter_le_nhds 𝒰 (Filter.le_principal_iff.2 hKU)
+    exact ⟨x, tendsto_nhds_unique ((hg.tendsto x).comp hx) hy, hx⟩
+  · have hc : Kᶜ ∈ 𝒰 := Ultrafilter.compl_mem_iff_notMem.2 hKU
+    obtain ⟨x, -, hx⟩ := hf.2 (hy.congr' (Filter.eventually_of_mem hc fun z hz ↦ hKs hz))
+    exact ⟨x, tendsto_nhds_unique ((hg.tendsto x).comp hx) hy, hx⟩
 
 section Preorder
 

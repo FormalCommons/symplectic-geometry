@@ -979,6 +979,17 @@ theorem isAsymptoticallyHolomorphic_zero :
   rw [reading_zero, funext (D.dbarReading_zero k x)]
   exact ⟨contDiffAt_const, contDiffAt_const⟩
 
+variable {D} in
+/-- Asymptotic holomorphy depends only on the sections for `k` large: a sequence that agrees
+with an asymptotically holomorphic one for all large `k` is asymptotically holomorphic. -/
+theorem IsAsymptoticallyHolomorphic.congr {s t : ∀ k : ℕ, Π y, PowerBundle P k y}
+    (hs : D.IsAsymptoticallyHolomorphic s) (hst : ∀ᶠ k in Filter.atTop, s k = t k) :
+    D.IsAsymptoticallyHolomorphic t := by
+  rw [isAsymptoticallyHolomorphic_def] at hs ⊢
+  refine ⟨(hs.1.and hst).mono fun k ⟨hk, he⟩ ↦ he ▸ hk, fun r ↦ ?_⟩
+  obtain ⟨C, hC⟩ := hs.2 r
+  exact ⟨C, (hC.and hst).mono fun k ⟨hk, he⟩ ↦ he ▸ hk⟩
+
 /-- The negative of an asymptotically holomorphic sequence is asymptotically holomorphic. -/
 theorem IsAsymptoticallyHolomorphic.neg {s : ∀ k : ℕ, Π y, PowerBundle P k y}
     (hs : D.IsAsymptoticallyHolomorphic s) : D.IsAsymptoticallyHolomorphic fun k ↦ -s k := by
@@ -1427,6 +1438,15 @@ constant `η`. -/
 theorem IsUniformlyTransverse.of_le_norm {η : ℝ} {s : ∀ k : ℕ, Π y, PowerBundle P k y}
     (hs : ∀ᶠ k in Filter.atTop, ∀ x : M, η ≤ ‖s k x‖) : IsUniformlyTransverse J α η s :=
   hs.mono fun k hk x ↦ (hk x).trans (norm_le_transversalityQuantity k (s k) x)
+
+/-- Uniform transversality depends only on the sections for `k` large: a sequence that agrees
+with a uniformly transverse one for all large `k` is uniformly transverse with the same
+constant. -/
+theorem IsUniformlyTransverse.congr {η : ℝ} {s t : ∀ k : ℕ, Π y, PowerBundle P k y}
+    (hs : IsUniformlyTransverse J α η s) (hst : ∀ᶠ k in Filter.atTop, s k = t k) :
+    IsUniformlyTransverse J α η t := by
+  rw [isUniformlyTransverse_def] at hs ⊢
+  exact (hs.and hst).mono fun k ⟨hk, he⟩ ↦ he ▸ hk
 
 /-- Uniform transversality with a constant `η` gives it with every smaller constant. -/
 theorem IsUniformlyTransverse.mono {η η' : ℝ} {s : ∀ k : ℕ, Π y, PowerBundle P k y}
