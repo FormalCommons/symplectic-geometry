@@ -218,7 +218,7 @@ theorem exists_smoothedMax_family {χ : ℝ → ℝ → ℝ} {M q : ℝ → ℝ}
   have hδg₁ : δ < g₁ :=
     (min_le_right _ _).trans_lt ((min_le_right _ _).trans_lt (half_lt_self hg₁))
   refine ⟨δ, ⟨hδ, hδε⟩, fun ℓ r ↦ smoothedMax δ (M r + q ℓ) (χ' (L ℓ, r)),
-    (contDiff_smoothedMax δ).comp (hFM.prodMk hFA), ?_, ?_, ?_, ?_⟩
+    hFM.smoothedMax hFA δ, ?_, ?_, ?_, ?_⟩
   · -- The `ℓ`-derivative.
     intro x hx
     obtain ⟨⟨hb, hℓ⟩, hr'⟩ := hx

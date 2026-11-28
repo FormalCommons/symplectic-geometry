@@ -45,37 +45,37 @@ and the analysis of its stable discs build on these results.
 
 ## Main results
 
-* `TauCeti.exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv`: at any critical point `p` of a
+* `exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv`: at any critical point `p` of a
   function `f` that is `C²` in the chart, if `X` is differentiable at `p` and satisfies the
   gradient-like inequality near `p`, there is `c > 0` with
   `c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for every `v`.
-* `TauCeti.exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero`: at such a point, if
+* `exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero`: at such a point, if
   `f` is `C⁴` and `X` is `C³`, and `B e = 0`, the inequality read along the parabolas
   `t ↦ t • e + t ^ 2 • w` at order `t ^ 4`, in the same form
   `c * (‖β‖ ^ 2 + ‖α‖ ^ 2) ≤ α β`.
-* `TauCeti.IsGradientLike.exists_pos_mul_norm_sq_le_hessian`: for `X` gradient-like and `p`
+* `IsGradientLike.exists_pos_mul_norm_sq_le_hessian`: for `X` gradient-like and `p`
   nondegenerate, there is `c > 0` with `c * ‖v‖ ^ 2 ≤ H v (A v)` for every `v`, where `H` is the
   bilinear form of the Hessian in the chart.
-* `TauCeti.IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv`: the same bound for the second
+* `IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv`: the same bound for the second
   derivative `B`.
-* `TauCeti.IsGradientLike.exists_projection_exponential_bounds`: the flow of `A` has an
+* `IsGradientLike.exists_projection_exponential_bounds`: the flow of `A` has an
   exponential dichotomy.
-* `TauCeti.IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex` and
-  `TauCeti.IsGradientLike.finrank_range_eq_manifoldMorseIndex`: the stable subspace of `A`, which
+* `IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex` and
+  `IsGradientLike.finrank_range_eq_manifoldMorseIndex`: the stable subspace of `A`, which
   is the range of the projection of any such dichotomy, has dimension the Morse index of `f` at
   `p`.
-* `TauCeti.IsGradientLike.exists_continuousLinearEquiv_stableSubspace`: at a critical point of
+* `IsGradientLike.exists_continuousLinearEquiv_stableSubspace`: at a critical point of
   index `m`, a continuous linear equivalence `L` from `EuclideanSpace ℝ (Fin m)` onto the stable
   subspace of `A` with `-B (L u) (L u) = ‖u‖ ^ 2`.
-* `TauCeti.isGradientLikeAt_of_hasFDerivAt_of_le_apply`, on a normed space, and
-  `TauCeti.isGradientLikeAt_of_hasFDerivAt_mpullback_of_le_apply`, in the chart at `p` of a
+* `isGradientLikeAt_of_hasFDerivAt_of_le_apply`, on a normed space, and
+  `isGradientLikeAt_of_hasFDerivAt_mpullback_of_le_apply`, in the chart at `p` of a
   manifold: if the field vanishes at the critical point `p` and `c * ‖v‖ ^ 2 ≤ B v (A v)` for some
   `c > 0`, the field is gradient-like near `p`.
-* `TauCeti.isGradientLikeAt_apply_sub_of_le_apply` and
-  `TauCeti.isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub`: the case of a linear field
+* `isGradientLikeAt_apply_sub_of_le_apply` and
+  `isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub`: the case of a linear field
   `z ↦ A (z - p)`, on a normed space and read in the chart.
-* `TauCeti.isGradientLikeAt_add_apply_sub_apply_sub_div_two` and
-  `TauCeti.isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq`: the same
+* `isGradientLikeAt_add_apply_sub_apply_sub_div_two` and
+  `isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq`: the same
   linear field is gradient-like for the quadratic model `a + B (z - p) (z - p) / 2` of a symmetric
   `B`.
 
@@ -86,7 +86,7 @@ which carry no norm.
 ## Implementation notes
 
 The gradient-like inequality in the chart at `p`,
-`TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`, gives near `p` an inequality
+`IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`, gives near `p` an inequality
 `κ * (‖X u‖ ^ 2 + (df_u e) ^ 2) ≤ df_u (X u)` in the chart, with `κ > 0` independent of `e` for
 `‖e‖ ≤ 1`. It passes to second order by
 `HasFDerivAt.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually`, and the supremum over such
@@ -104,8 +104,8 @@ which is positive definite there by `ContinuousLinearMap.apply_self_neg_of_mem_s
 
 The converse is a first-order Taylor estimate of the derivative of `f` and of the field at `p`,
 `HasFDerivAt.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply`, after which
-`TauCeti.isGradientLikeAt_of_eventually_mul_le` and
-`TauCeti.isGradientLikeAt_of_mul_le_fderiv_comp_symm` turn the inequality of the normed space or
+`isGradientLikeAt_of_eventually_mul_le` and
+`isGradientLikeAt_of_mul_le_fderiv_comp_symm` turn the inequality of the normed space or
 of the chart into the gradient-like condition. The derivative of the quadratic model is
 `ContinuousLinearMap.fderiv_apply_sub_apply_sub_div_two`.
 
@@ -120,10 +120,10 @@ of the chart into the gradient-like condition. The derivative of the quadratic m
 
 public section
 
-open Bundle Filter Module NormedSpace Set TauCeti.Manifold
+open Bundle Filter Module NormedSpace Set TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold NNReal Topology
 
-namespace TauCeti
+namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
@@ -161,7 +161,7 @@ private theorem IsGradientLikeAt.exists_pos_eventually_mul_norm_sq_add_sq_le {p 
   exact le_trans (by gcongr) hu
 
 /-- **The gradient-like inequality at second order.** Let `X` be gradient-like for `f` near a
-critical point `p` of `f` (`TauCeti.IsGradientLikeAt`). Let `f` be `C²` in the chart
+critical point `p` of `f` (`IsGradientLikeAt`). Let `f` be `C²` in the chart
 at `p`, with second derivative `B` there, and let `X` be differentiable at `p`, with linearization
 `A`. Then there is `c' > 0` with `c' * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for every `v`. -/
 theorem exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv {p : M}
@@ -191,7 +191,7 @@ theorem exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv {p : M}
   exact ⟨κ, hκ, fun v ↦ (B v).mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one (hBe v)⟩
 
 /-- **The gradient-like inequality at fourth order, along the kernel of the Hessian.** Let `X` be
-gradient-like for `f` near a critical point `p` of `f` (`TauCeti.IsGradientLikeAt`), let `f` be
+gradient-like for `f` near a critical point `p` of `f` (`IsGradientLikeAt`), let `f` be
 `C⁴` in the chart at `p`, with derivatives `B = D²F` and `D³F` there, and let `X` be `C³` at `p`,
 with `Y` its expression in the chart. Let `B e = 0`. Then there is `c > 0` such that, for every
 `w`, with `α = B w + D³F e e / 2` and `β = DY w + D²Y e e / 2`,
@@ -276,7 +276,7 @@ theorem IsGradientLike.exists_pos_mul_norm_sq_le_hessian (hX : IsGradientLike f 
     rfl
 
 /-- **The gradient-like inequality at second order, for the second derivative.** Under the
-hypotheses of `TauCeti.IsGradientLike.exists_pos_mul_norm_sq_le_hessian`, with `A` the
+hypotheses of `IsGradientLike.exists_pos_mul_norm_sq_le_hessian`, with `A` the
 linearization of `X` at `p`, there is `c > 0` with `c * ‖v‖ ^ 2 ≤ D²(f ∘ φ⁻¹)(φ p) v (A v)` for
 every `v`, where `φ` is the chart at `p`. -/
 theorem IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv (hX : IsGradientLike f X) {p : M}
@@ -331,7 +331,7 @@ theorem IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex (hX : IsGrad
 /-- **The Morse index from an exponential dichotomy.** Let `X` be gradient-like for `f`, let `p` be
 a nondegenerate critical point of `f`, let `X` be differentiable at `p`, and let `A` be the
 linearization of `X` at `p`. For every exponential dichotomy `P` of `A`, as in
-`TauCeti.IsGradientLike.exists_projection_exponential_bounds`, the range of `P` has dimension the
+`IsGradientLike.exists_projection_exponential_bounds`, the range of `P` has dimension the
 Morse index of `f` at `p`. -/
 theorem IsGradientLike.finrank_range_eq_manifoldMorseIndex (hX : IsGradientLike f X) {p : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
@@ -503,6 +503,6 @@ theorem isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventually
   rw [hq.fderiv_eq, hD]
   simp
 
-end TauCeti
+end SymplecticGeometry
 
 end

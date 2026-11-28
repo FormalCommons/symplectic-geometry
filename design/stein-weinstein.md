@@ -192,8 +192,8 @@ fit Tau Ceti's without a change of sign.
 
 ### `Geometry/Manifold/Morse/GradientLike.lean`
 
-In `TauCeti`, since it is about Tau Ceti's and Mathlib's notions only,
-for a boundaryless `M` over `𝓘(ℝ, E)` with `E` finite-dimensional:
+In `SymplecticGeometry`, for a boundaryless `M` over `𝓘(ℝ, E)` with `E`
+finite-dimensional:
 
 - `IsGradientLike (f : M → ℝ) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) : Prop`,
   the existence of a metric `g` and a continuous `δ > 0` with
@@ -2723,7 +2723,7 @@ are set on compact manifolds. Three pieces are missing:
   `VectorBundle/Section/Linearization.lean`) and `H` the bilinear form of
   the Hessian (`hessianQuadraticForm`, by `associated_hessianQuadraticForm`)
   of `f` read in `extChartAt 𝓘(ℝ, E) p`:
-  `IsGradientLike.exists_pos_mul_norm_sq_le_hessian` (in `TauCeti`, a
+  `IsGradientLike.exists_pos_mul_norm_sq_le_hessian` (in `SymplecticGeometry`, a
   `c > 0` with $c\|v\|^2\le H(v,Av)$),
   `IsGradientLike.exists_projection_exponential_bounds` (the dichotomy) and
   `IsGradientLike.finrank_range_eq_manifoldMorseIndex` (for the projection
@@ -3302,15 +3302,15 @@ agree (forms pulled back by `Subtype.val`).
     and an open `O' ⊇ L`, `O' ⊆ O`, such that `χ` fixes the points of
     `K` and of `O'` at all times, fixes the points outside a compact
     subset of `V`, and `χ_1^* σ₁ = σ₀` near `K`. Proof: the relative
-    primitive `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub`
-    (`TubularNeighborhood/RelativePoincare.lean`), corrected near `L`
-    by the differential of a cut-off primitive of itself on `O`, so
-    that it vanishes near `L`; then
-    `TauCeti.SmoothTwoForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`
-    (`Moser/Family.lean`) with that primitive constant in time; its
-    Moser field vanishes where the primitive does, and a cut-off keeps
-    the support in `V`. Name:
-    `TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq_of_eqOn`.
+    primitive
+    `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn`
+    (`TubularNeighborhood/RelativePoincare.lean`), which vanishes near `L`;
+    then
+    `TauCeti.SmoothForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv`
+    (`Moser/Family.lean`) with that primitive constant in time, on its
+    domain intersected with `V ∪ O'`; its Moser field vanishes where the
+    primitive does. Name (the existing lemma, generalized):
+    `TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq`.
     In 18f, `g` is `ι` on `ball 0 r'`, `K = Δ` and `L` is a compact
     neighbourhood, inside `N`, of `ι '' sphere 0 1` and `p`. Expected
     size: 250 lines.

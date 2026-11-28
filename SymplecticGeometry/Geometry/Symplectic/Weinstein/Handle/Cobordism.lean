@@ -66,7 +66,7 @@ an overtwisted contact sphere, is not of this form.
 Cieliebak and Eliashberg call a cobordism elementary when no trajectory of `X` joins two critical
 points; the condition used here, that all critical points lie on one level, implies it, since `f`
 increases strictly along the nonconstant trajectories of a gradient-like field
-(`TauCeti.IsGradientLike.strictMono_comp`). It is the form in which elementary cobordisms are
+(`IsGradientLike.strictMono_comp`). It is the form in which elementary cobordisms are
 used for handle attachment.
 
 The critical points of `h ∘ f` for a reparametrization with `h' > 0` are those of `f`

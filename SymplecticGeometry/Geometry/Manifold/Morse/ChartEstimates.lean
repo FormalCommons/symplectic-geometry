@@ -30,7 +30,8 @@ that function is the normal form `TauCeti.BirthDeathChart.normalForm`. These are
 `H = f̃' - f̃`, which cuts `t H` off without losing the gradient-like inequality, as in the proofs
 of Proposition 9.23 and Lemma 12.9 of [CieliebakEliashberg2012].
 
-The first two estimates are `TauCeti.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂`. They give
+The first two estimates are
+`SymplecticGeometry.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂`. They give
 `c ‖X̃‖ ≤ ‖Df̃‖` and `c ‖Df̃'‖ ≤ ‖X̃‖`, hence `‖D(f̃' - f̃)‖ ≤ (1 + 1 / c²) ‖Df̃‖`
 (`ContinuousLinearMap.norm_sub_le_of_mul_le_apply`), and the mean value inequality along rays
 (`SymplecticGeometry.norm_le_mul_norm_mul_norm_fderiv_of_norm_fderiv_le`) gives the third.
@@ -44,8 +45,8 @@ radial control and the mean value inequality this gives `|H (e.symm z)| ≤ A �
 
 ## Main results
 
-* `TauCeti.IsGradientLikeAt.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm`: the three
-  estimates in a chart in which `f` has a model with a radially controlled derivative.
+* `SymplecticGeometry.IsGradientLikeAt.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm`:
+  the three estimates in a chart in which `f` has a model with a radially controlled derivative.
 * `TauCeti.BirthDeathChart.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm`: the three
   estimates in a birth–death chart.
 * `TauCeti.IsLiouvilleVectorField.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv`: for two
@@ -64,13 +65,13 @@ public section
 
 open Set Metric Filter TopologicalSpace
 open scoped ContDiff Manifold Topology
-open TauCeti.Manifold
-
-namespace TauCeti
+open TauCeti TauCeti.Manifold SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   {f f' : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {p : M}
+
+namespace SymplecticGeometry
 
 /-- **The gradient-like and primitive estimates in a chart.** Let `X` be gradient-like near `p`
 for `f` and for `f'`, with `f' p = f p` and `f'` differentiable near `p`, and let `e` be a chart of
@@ -140,6 +141,10 @@ theorem IsGradientLikeAt.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm
     (SymplecticGeometry.norm_fderiv_smul_le_mul_of_eqOn e.open_target hst hfF hz (hK z))
     (hdf'.sub hdf) hH0 hDH
   simpa [Real.norm_eq_abs] using this
+
+end SymplecticGeometry
+
+namespace TauCeti
 
 /-- **Two Liouville fields in a chart with a radially controlled model.** Let `σ` be a closed
 nondegenerate two-form on `M`, `X` a smooth Liouville field of `σ`, gradient-like for `f` near
