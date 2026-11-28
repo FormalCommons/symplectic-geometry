@@ -9,7 +9,7 @@ public import Mathlib.Topology.FiberBundle.Basic
 public import Mathlib.Topology.Sets.OpenCover
 public import TauCeti.Topology.FiberBundle.MapFiber
 public import SymplecticGeometry.Topology.FiberBundle.Trivialization
-import TauCeti.Topology.FiberBundle.Trivialization
+public import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
 # Fibre bundles read in their trivializations
@@ -25,6 +25,12 @@ A trivialization `e` whose base set contains `b` also gives the inclusion `f ↦
 the model fibre onto the fibre over `b` (`Bundle.Trivialization.fiberInclusionMap`). Read through
 two trivializations, these inclusions differ by the coordinate change.
 
+For topological spaces `B` and `F`, the first projection `Prod.fst : B × F → B` is trivialized
+over all of `B` by the identity of `B × F`. The atlas `TauCeti.MapFiber.Atlas.productAtlas B F`
+takes this trivialization as its chart at every point of `B`. It is the atlas of the trivial
+bundle with fibre `F` over `B`, against which the other bundles over `B` are compared: a bundle
+is trivial when it is isomorphic to `Prod.fst` with this atlas.
+
 ## Main definitions
 
 * `Bundle.Trivialization.fiberInclusionMap`: the inclusion of the model fibre onto the fibre over a
@@ -32,6 +38,8 @@ two trivializations, these inclusions differ by the coordinate change.
   `Bundle.Trivialization.fiberInclusion` is the same inclusion as a morphism of `TopCat`.
 * `Bundle.Trivialization.baseSetOpens`: the base set of a trivialization, as an open set of the
   base.
+* `TauCeti.MapFiber.Atlas.productAtlas B F`: the atlas of `Prod.fst : B × F → B` whose every chart
+  is the identity of `B × F`.
 
 ## Main results
 
@@ -67,6 +75,8 @@ two trivializations, these inclusions differ by the coordinate change.
   of a bundle and the identity of its total space, the fibre bundle structure of Tau Ceti's
   `TauCeti.MapFiber.Atlas.fiberBundleOfHomeomorph` has the trivializations of the atlas as its
   preferred trivializations and as its atlas.
+* `TauCeti.MapFiber.Atlas.coordChange_trivAt_productAtlas`: every coordinate change of the
+  product atlas is the identity of `F`.
 * `FiberBundle.iUnion_baseSet_trivializationAt`: the base sets of the preferred trivializations
   of a fibre bundle cover the base.
 * `FiberBundle.mem_baseSetOpens_trivializationAt`: each point `x` of the base lies in
@@ -88,6 +98,9 @@ two trivializations, these inclusions differ by the coordinate change.
 The proof is the trivialization argument of Tau Ceti's `TauCeti.isOpen_zeroSectionCompl`
 (`TauCeti/Topology/VectorBundle/ZeroSection.lean`): the preimage of `Prod.snd ⁻¹' t` under a
 trivialization is open in its source, by `OpenPartialHomeomorph.isOpen_inter_preimage`.
+
+The chart of the product atlas is Tau Ceti's `Homeomorph.toTrivialization` of
+`Homeomorph.refl (B × F)`.
 
 ## References
 
@@ -263,6 +276,60 @@ theorem surjective_proj [Nonempty F] : Function.Surjective proj :=
   fun b ↦ ((A.trivAt b).proj_surjOn_baseSet (A.mem_baseSet_trivAt b)).imp fun _ h ↦ h.2
 
 end Cover
+
+section Product
+
+open Set
+
+variable (B F : Type*) [TopologicalSpace B] [TopologicalSpace F]
+
+/-- The *product atlas* of the first projection `Prod.fst : B × F → B`: its chart at every point
+of `B` is the identity of `B × F`, a trivialization over all of `B`. -/
+def productAtlas : Atlas F (Prod.fst : B × F → B) where
+  trivAt _ := (Homeomorph.refl (B × F)).toTrivialization (proj := Prod.fst) fun _ ↦ by simp
+  mem_baseSet_trivAt _ := by simp
+
+theorem trivAt_productAtlas (b : B) :
+    (productAtlas B F).trivAt b =
+      (Homeomorph.refl (B × F)).toTrivialization (proj := Prod.fst) fun _ ↦ by simp :=
+  (rfl)
+
+variable {B F}
+
+/-- Every chart of the product atlas is the identity of `B × F`. -/
+@[simp]
+theorem coe_trivAt_productAtlas (b : B) : ⇑((productAtlas B F).trivAt b) = id := by
+  simp [trivAt_productAtlas]
+
+/-- The inverse of every chart of the product atlas is the identity of `B × F`. -/
+@[simp]
+theorem coe_trivAt_productAtlas_symm (b : B) :
+    ⇑((productAtlas B F).trivAt b).toOpenPartialHomeomorph.symm = id := by
+  simp [trivAt_productAtlas]
+
+/-- Every chart of the product atlas trivializes `Prod.fst` over all of `B`. -/
+@[simp]
+theorem baseSet_trivAt_productAtlas (b : B) : ((productAtlas B F).trivAt b).baseSet = univ := by
+  simp [trivAt_productAtlas]
+
+/-- Every chart of the product atlas is defined on all of `B × F`. -/
+@[simp]
+theorem source_trivAt_productAtlas (b : B) : ((productAtlas B F).trivAt b).source = univ := by
+  simp [Trivialization.source_eq]
+
+/-- Every chart of the product atlas has all of `B × F` as its image. -/
+@[simp]
+theorem target_trivAt_productAtlas (b : B) : ((productAtlas B F).trivAt b).target = univ := by
+  simp [Trivialization.target_eq]
+
+/-- Every coordinate change of the product atlas is the identity of `F`. -/
+@[simp]
+theorem coordChange_trivAt_productAtlas (b b' x : B) :
+    ((productAtlas B F).trivAt b).coordChange ((productAtlas B F).trivAt b') x = id := by
+  rw [trivAt_productAtlas B F b', ← trivAt_productAtlas B F b]
+  exact Trivialization.coordChange_same _ (by rw [baseSet_trivAt_productAtlas]; exact mem_univ x)
+
+end Product
 
 variable {B F : Type*} [TopologicalSpace B] [TopologicalSpace F] {E : B → Type*}
   [TopologicalSpace (TotalSpace F E)] [∀ b, TopologicalSpace (E b)]
