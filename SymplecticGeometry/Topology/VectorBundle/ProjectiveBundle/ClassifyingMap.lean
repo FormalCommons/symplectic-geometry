@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.VectorBundle.FiniteTrivializingCover
 public import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.Tautological
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FiberwiseEquiv
+import SymplecticGeometry.Topology.VectorBundle.LineBundle
 
 /-!
 # Classifying maps of line bundles to projective spaces
@@ -93,7 +94,7 @@ theorem exists_fiberwise_tautological_of_injective (hF : finrank 𝕜 F = 1)
   let e : ∀ b, E b ≃L[𝕜] F := VectorBundle.continuousLinearEquivAt 𝕜 F E
   have hrange : ∀ b, finrank 𝕜 (LinearMap.range (j b)) = 1 := fun b ↦
     (LinearEquiv.ofInjective (j b) (hj b)).finrank_eq.symm.trans
-      ((e b).toLinearEquiv.finrank_eq.trans hF)
+      (VectorBundle.finrank_eq_one 𝕜 F E hF b)
   let g₀ : B → ℙ 𝕜 V := fun b ↦ mk'' (LinearMap.range (j b)) (hrange b)
   -- The line `g₀ x` is spanned by the image of any nonzero vector of `E x`.
   have hg₀ : ∀ x (w : E x) (hw : w ≠ 0),

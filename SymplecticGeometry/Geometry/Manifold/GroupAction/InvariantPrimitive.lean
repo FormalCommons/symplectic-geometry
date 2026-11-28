@@ -23,9 +23,9 @@ for a right-invariant probability measure the average of an invariant form is th
 invariant (`TauCeti.SmoothForm.mpullback_smul_measureAverage_eq_self`). For a compact topological
 group the normalized Haar measure `TauCeti.haarProb` is such a measure.
 
-Tau Ceti's average of forms asks the model of `M` to have no boundary, so the averaging lemma
-keeps `[I.Boundaryless]`. The existence of an invariant primitive asks only that `M` itself be
-boundaryless, `[BoundarylessManifold I M]`: the forms are carried to the copy
+Tau Ceti's commutation of averaging with `d` asks the model of `M` to have no boundary, so the
+averaging lemma keeps `[I.Boundaryless]`. The existence of an invariant primitive asks only that
+`M` itself be boundaryless, `[BoundarylessManifold I M]`: the forms are carried to the copy
 `TauCeti.BoundarylessModel I M` with charts in the model vector space, along the inverse of the
 identity diffeomorphism `TauCeti.BoundarylessModel.interiorDiffeomorph`, which is equivariant
 (`SymplecticGeometry/Geometry/Manifold/GroupAction/BoundarylessModel.lean`); the primitive is
@@ -69,7 +69,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 on `G`, if `d β = α` and `α` is invariant under every element of `G`, then the average of `β`
 against `μ` is again a primitive of `α`, `d (avg β) = α`. The average is invariant by
 `TauCeti.SmoothForm.mpullback_smul_measureAverage_eq_self`. The model `I` has no boundary, since
-Tau Ceti's average `TauCeti.SmoothForm.measureAverage` is defined only for such a model. -/
+Tau Ceti's `TauCeti.SmoothForm.mextDerivₗ_measureAverage` asks for such a model. -/
 theorem mextDerivₗ_measureAverage_of_invariant [I.Boundaryless] [MeasurableSpace G]
     [OpensMeasurableSpace G] [MeasurableMul G] (μ : Measure G) [IsProbabilityMeasure μ]
     [μ.IsMulRightInvariant] {α : SmoothForm I M F (k + 1)} {β : SmoothForm I M F k}

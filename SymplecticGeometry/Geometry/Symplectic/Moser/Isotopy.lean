@@ -182,10 +182,7 @@ theorem exists_smoothIsotopy_fix_mpullback_eq (f : SmoothEmbedding J I ∞ Q M)
       ∃ (V : Opens M) (φ : U ≃ₘ⟮I, I⟯ V), ∀ x, (φ x : M) = g x := by
   -- `σ₁ - σ₀ = dσ`, so `σ₁` is closed and `f^*(σ₁ - σ₀) = d(f^*σ) = 0`.
   have hdσ : mextDerivₗ I 1 σ = σ₁ - σ₀ := Subtype.ext ((mextDerivₗ_apply _ _ _).trans hσ)
-  have h₁ : σ₁.IsClosed := by
-    have h : (σ₁ - σ₀).IsClosed := by
-      rw [SmoothForm.isClosed_def, ← hσ, SmoothForm.mextDeriv_mextDeriv]
-    simpa only [add_sub_cancel] using h₀.add h
+  have h₁ : σ₁.IsClosed := h₀.of_mextDeriv_eq_sub hσ
   have hf : SmoothForm.mpullback f f.contMDiff σ₁ = SmoothForm.mpullback f f.contMDiff σ₀ := by
     rw [← sub_eq_zero, ← map_sub, ← hdσ, ← SmoothForm.mextDerivₗ_mpullback, hfσ, map_zero]
   obtain ⟨Ψ, -, hΨf, hΨ⟩ := exists_diffeotopy_fix_eventually_mpullback_eq f h₀ h₁ hf hnd
