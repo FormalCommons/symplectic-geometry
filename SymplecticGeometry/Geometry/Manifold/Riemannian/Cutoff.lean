@@ -229,6 +229,7 @@ theorem exists_norm_mfderiv_indicator_comp_le (ψ : PartialDiffeomorph I 𝓘(�
         fderiv ℝ β y (mfderiv I 𝓘(ℝ, E) ψ (ψ.symm y) v) := by
       rw [h1.mfderiv_eq, mfderiv_comp _ hβd (ψ.mdifferentiableAt (by simp) hx), mfderiv_eq_fderiv]
       have hy' : ψ (ψ.symm y) = y := ψ.right_inv (hTψ hy)
+      -- The identifications of the tangent spaces of `E` and `ℝ` with `E` and `ℝ` are the identity.
       simp only [tangentSpaceCast, NormedSpace.fromTangentSpace, tangentSpaceCastModel]
       exact congrArg (fun z ↦ fderiv ℝ β z (mfderiv I 𝓘(ℝ, E) ψ (ψ.symm y) v)) hy'
     -- The chart differential `w` of `v` has norm at most `c⁻¹ * ‖v‖`, as `dψ⁻¹ w = v`.
@@ -261,7 +262,6 @@ theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E]
     ∃ β : M → ℝ, ContMDiff I 𝓘(ℝ) ∞ β ∧ (∀ x, β x ∈ Icc 0 1) ∧
       (∀ᶠ x in 𝓝ˢ K, β x = 1) ∧ HasCompactSupport β ∧ tsupport β ⊆ W ∧
       ∀ x (v : TangentSpace I x), |h x| * ‖mfderiv I 𝓘(ℝ) β x v‖ ≤ ε * ‖v‖ := by
-  classical
   -- The chart at `p`, as a partial diffeomorphism onto its (open) target.
   set ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞ := TauCeti.extChartPartialDiffeomorph I ∞ p
   have hl : ∀ x ∈ ψ.source, ψ.symm (ψ x) = x := fun x hx ↦ ψ.left_inv hx
