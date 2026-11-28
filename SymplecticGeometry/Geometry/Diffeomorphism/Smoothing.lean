@@ -14,6 +14,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.Injective
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.LocalDiffeomorph
+import SymplecticGeometry.Topology.Connected.LocallyConnected
 
 /-!
 # Smoothing families of diffeomorphisms
@@ -35,7 +36,8 @@ The proof: a map `f` near a diffeomorphism `Φ` is a local diffeomorphism
 (`ContMDiffMap.eventually_injective`), so its image is open, and compact hence closed.
 Evaluation is jointly continuous (Tau Ceti's `ContMDiffMap.continuous_eval_manifoldWeakWhitney`),
 the connected components of the manifold `N` are open, and `M` is compact; so, for `f` near
-enough to `Φ`, each `f x` lies in the component of `Φ x`. The clopen image of `f` then meets,
+enough to `Φ`, each `f x` lies in the component of `Φ x`
+(`ContinuousEval.eventually_forall_mem_connectedComponent`). The clopen image of `f` then meets,
 and so contains, every component of `N`. Mathlib's `IsLocalDiffeomorph.diffeomorphOfBijective`
 turns the bijective local diffeomorphism `f` into a diffeomorphism.
 
@@ -76,7 +78,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- Let `1 ≤ n`, `M` a compact boundaryless manifold modelled on a finite-dimensional real space
 and `N` a Hausdorff manifold. The `C^n` maps `M → N` that are `C^n` diffeomorphisms form an open
 subset of `C^n⟮I, M; J, N⟯` for the weak Whitney topology: a `C^n` map close enough to a
-diffeomorphism in the `C^1` sense is a diffeomorphism. -/
+diffeomorphism in the weak Whitney `C^n` topology is a diffeomorphism. -/
 theorem isOpen_range_toContMDiffMap (hn : 1 ≤ n) :
     IsOpen (range (toContMDiffMap : (M ≃ₘ^n⟮I, J⟯ N) → C^n⟮I, M; J, N⟯)) := by
   refine isOpen_iff_mem_nhds.2 ?_
@@ -86,22 +88,12 @@ theorem isOpen_range_toContMDiffMap (hn : 1 ≤ n) :
   have : LocallyConnectedSpace M := ChartedSpace.locallyConnectedSpace H M
   have : LocallyConnectedSpace N := Φ.toHomeomorph.symm.locallyConnectedSpace
   -- Near `Φ`, every map sends each `x` into the connected component of `Φ x`.
+  have : ContinuousEval C^n⟮I, M; J, N⟯ M N :=
+    ⟨ContMDiffMap.continuous_eval_manifoldWeakWhitney⟩
   have hcomp : ∀ᶠ f : C^n⟮I, M; J, N⟯ in 𝓝 Φ.toContMDiffMap,
       ∀ x, f x ∈ connectedComponent (Φ x) := by
-    have h := isCompact_univ.eventually_forall_of_forall_eventually (x₀ := Φ.toContMDiffMap)
-      (P := fun (f : C^n⟮I, M; J, N⟯) x ↦ f x ∈ connectedComponent (Φ x)) fun x _ ↦ by
-        have hC : connectedComponent (Φ x) ∈ 𝓝 (Φ x) :=
-          isOpen_connectedComponent.mem_nhds mem_connectedComponent
-        have hev : ∀ᶠ p : C^n⟮I, M; J, N⟯ × M in 𝓝 (Φ.toContMDiffMap, x),
-            p.1 p.2 ∈ connectedComponent (Φ x) :=
-          ContMDiffMap.continuous_eval_manifoldWeakWhitney.continuousAt.eventually_mem
-            (by simpa only [coe_toContMDiffMap] using hC)
-        have hΦ : ∀ᶠ p : C^n⟮I, M; J, N⟯ × M in 𝓝 (Φ.toContMDiffMap, x),
-            Φ p.2 ∈ connectedComponent (Φ x) :=
-          (Φ.continuous.comp continuous_snd).continuousAt.eventually_mem hC
-        filter_upwards [hev, hΦ] with p hp hΦp
-        rwa [connectedComponent_eq hΦp] at hp
-    filter_upwards [h] with f hf x using hf x (mem_univ x)
+    simpa only [coe_toContMDiffMap] using
+      ContinuousEval.eventually_forall_mem_connectedComponent Φ.toContMDiffMap
   have hΦinj : Function.Injective Φ.toContMDiffMap := by
     rw [coe_toContMDiffMap]
     exact Function.LeftInverse.injective Φ.symm_apply_apply
