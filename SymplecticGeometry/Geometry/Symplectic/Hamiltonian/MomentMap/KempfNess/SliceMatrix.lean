@@ -118,6 +118,8 @@ theorem IsComplexifiedAction.contMDiff_matrixOrthonormal_sliceRepresentation
     refine ((Φ i).toContinuousLinearMap.contDiff.contMDiff.comp
       (h.contMDiff_sliceRepresentation_apply (hμ := hμ) (hg := hg) (hJi := hJi) (hJG := hJG)
         (hx := hx) (hK := hK) (hσG := hσG) (b j))).congr fun g ↦ ?_
+    -- `rw` cannot match here: the operators of the `abbrev` `ContRepresentation.toRepresentation`
+    -- are those of the original only up to unfolding it.
     refine (Representation.coe_matrixOrthonormal_apply_apply _ b g i j).trans ?_
     rw [AlmostComplexStructure.complexInnerProductSpace_inner, Submodule.coe_inner,
       Submodule.coe_inner, coe_complexOrbitNormalAlmostComplex_apply]
