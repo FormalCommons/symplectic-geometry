@@ -170,9 +170,9 @@ fields the same comparison of metrics applies, and the fibrewise condition is co
 since `df` is linear in it and `v ↦ g(v, v)` is convex.
 
 Both small-perturbation results along a compact set `K` are first proved near each point of `K`,
-with one bound for every perturbation, apart at the points of `O` and off it. The library's
-`IsCompact.exists_isOpen_forall_of_forall_exists_isOpen` then gives one open `V ⊇ K` and one
-bound.
+with one bound for every perturbation, and with the points of `O` and those off `O` treated
+apart. The library's `IsCompact.exists_isOpen_forall_of_forall_exists_isOpen` then gives one
+open `V ⊇ K` and one bound.
 
 For `IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`, the metric near `Φ y` is the
 metric of the field on `M'` pulled back along the local inverse `Ψ` of `Φ`, which is smooth and
