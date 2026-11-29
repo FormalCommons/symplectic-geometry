@@ -22,9 +22,8 @@ standard leaf `√(R ^ 2 - u) / 8` for `u ≤ u₀ + η` and the clamped leaf ov
 
 * `SymplecticGeometry.contDiffOn_smoothedMin_ite_cylinderCurve`: `ρ` is `C^∞` in `(u, R)` at
   every point with `u < u₂`.
-* `SymplecticGeometry.exists_forall_smoothedMin_ite_cylinderCurve_eq` and
-  `SymplecticGeometry.max_leafOverR_eq_sqrt_of_le_of_lt`: the two forms of the leaf near the
-  switch, below a height `R_q + ε` and above `8 r₀`.
+* `SymplecticGeometry.exists_forall_smoothedMin_ite_cylinderCurve_eq`: below a height
+  `R_q + ε`, the leaf near the switch is the curve `q`.
 
 Before `u₀ + η` both curves are smooth, as `u < 0`; past it the two open sets of
 `exists_isOpen_smoothedMin_max_leafOverR_cover` (`CylinderLeaves/LocalForm.lean`) give the local
@@ -33,7 +32,7 @@ sides: before, `q u = c u + Q` (`cylinderCurve_eq_add_left`) and the leaf is tha
 `exists_forall_smoothedMin_sqrt_sq_sub_div_eight_add_eq` (`CylinderLeaves/NearBottom.lean`);
 past, `q u < δ - w` by `cylinderCurve_lt_sub_of_le_add` (`CylinderLeaves/BelowCrossing.lean`).
 Above `8 r₀ < R_q` the two choices of `ρ̂ u` agree for `u ≤ u₃'`, as `ψ u` is standard from `r₀`
-on (`max_leafOverR_eq_sqrt_of_sq_le`, `CylinderLeaves/StandardLeaves.lean`).
+on (`max_leafOverR_eq_sqrt_of_le_of_lt`, `CylinderLeaves/StandardLeaves.lean`).
 
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
@@ -108,18 +107,6 @@ theorem exists_forall_smoothedMin_ite_cylinderCurve_eq {ψ : ℝ → ℝ → ℝ
       (show R ≤ R_s u by linarith [hRp _ hu', hRs _ hu'])
     linarith [le_max_left δ (leafOverR ψ δ rₐ u₃' u R)]
 
-/-- For `u ≤ u₃' < 0` and a height `R > 8 r₀`, the clamped leaf over `R` is the standard leaf
-`√(R ^ 2 - u) / 8`, when `ψ u` is an `i`-convex shape at every radius above `δ ≥ 0` and standard
-from `r₀ > δ` on. -/
-theorem max_leafOverR_eq_sqrt_of_le_of_lt {ψ : ℝ → ℝ → ℝ} {δ rₐ r₀ u u₃' R : ℝ}
-    (hδ : 0 ≤ δ) (hr₀ : δ < r₀) (hu : u ≤ u₃') (hu₃'0 : u₃' < 0) (hR : 8 * r₀ < R)
-    (hconv : ∀ r', δ < r' → IsConvexShapeAt (ψ u) r')
-    (hstd : ∀ r, r₀ ≤ r → ψ u r = √(64 * r ^ 2 + u)) :
-    max δ (leafOverR ψ δ rₐ u₃' u R) = √(R ^ 2 - u) / 8 := by
-  have hcor : (if u ≤ u₃' then δ else rₐ) = δ := by simp only [hu, ↓reduceIte]
-  exact max_leafOverR_eq_sqrt_of_sq_le (γ := r₀) (fun r' hr' ↦ hconv r' (by rwa [hcor] at hr'))
-    (by rwa [hcor]) hstd hr₀.le (by linarith) (by nlinarith)
-
 /-- **The cylinder leaves are smooth across `u₀ + η`.** Let
 `q = cylinderCurve w_Q c V Q P_u`, with `P_u R = P (R - R_p u) + S (R - R_s u)`, be continuous,
 and `C^∞` on `(-∞, u₂) × ℝ`. Let `0 < δ ≤ rₐ`, `δ < r₀`, `R_q = 8 (r₀ + 2 δ)`, `0 < η`,
@@ -190,7 +177,7 @@ theorem contDiffOn_smoothedMin_ite_cylinderCurve {ψ : ℝ → ℝ → ℝ}
       replace hx₁ : x.1 < u₃' := hx₁
       split_ifs with hx
       · rfl
-      rw [max_leafOverR_eq_sqrt_of_le_of_lt hδ.le hr₀ hx₁.le hu₃'0 hx₂
+      rw [max_leafOverR_eq_sqrt_of_le_of_lt hδ.le hr₀ hx₁.le (hx₁.trans hu₃'0).le hx₂
         (fun r' hr' ↦ hconv ⟨x.1, r'⟩ (Or.inl ⟨⟨by linarith [not_le.1 hx], hx₁.le⟩, hr'⟩))
         (hstd _ ⟨by linarith [not_le.1 hx], hx₁.le⟩)]
   · -- Past the switch, the local forms.

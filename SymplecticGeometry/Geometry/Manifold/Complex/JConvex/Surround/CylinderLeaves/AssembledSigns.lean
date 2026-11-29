@@ -11,6 +11,7 @@ public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataSigns
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.LowerLeaves
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Profile
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.StandardLeaves
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Switch
 
 /-!
@@ -44,7 +45,8 @@ and past it that of `deriv_smoothedMin_max_leafOverR_nonneg_of_cylinderLeafData`
 agrees near `u` with one of the two forms. At `u₀ + η` itself, `ρ · R` agrees near `u₀ + η` with
 the curve `q · R` below a height `R_q + ε` (`exists_forall_smoothedMin_ite_cylinderCurve_eq`,
 `CylinderLeaves/Switch.lean`), which decreases in `u` (`deriv_cylinderCurve_neg`), and with the
-lower form above `8 r₀ < R_q` (`max_leafOverR_eq_sqrt_of_le_of_lt`).
+lower form above `8 r₀ < R_q` (`max_leafOverR_eq_sqrt_of_le_of_lt`,
+`CylinderLeaves/StandardLeaves.lean`).
 
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
