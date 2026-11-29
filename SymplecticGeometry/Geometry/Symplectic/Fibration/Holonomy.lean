@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
-public import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.HorizontalDistribution
 public import SymplecticGeometry.Geometry.Manifold.Submersion.Curvature
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Disc
@@ -16,6 +15,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import SymplecticGeometry.Analysis.Complex.Circle
+import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Period
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.CylinderVariation
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.SymplecticIsotopy
