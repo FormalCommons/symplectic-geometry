@@ -26,11 +26,11 @@ The quadratic part of the second derivative is that of the Morse–Bott chart,
 `TauCeti.MorseBottChart.fderiv_fderiv_quadratic_apply`; the cubic term adds the rest.
 
 The same data can then be read in any chart `q` at `x` of the `C³` maximal atlas
-(`TauCeti.BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton_of_mem_maximalAtlas`), in
+(`BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton_of_mem_maximalAtlas`), in
 particular in the preferred chart `extChartAt 𝓘(ℝ, E) x`
-(`TauCeti.BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton`). Near `q x`, `f` read in
-`q` is the normal form composed with the transition map `τ = q.symm.trans ψ` to the chart `ψ` of
-`φ`, which is `C³` with invertible derivative since both charts lie in the maximal atlas
+(`SymplecticGeometry.BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton`). Near `q x`, `f`
+read in `q` is the normal form composed with the transition map `τ = q.symm.trans ψ` to the chart
+`ψ` of `φ`, which is `C³` with invertible derivative since both charts lie in the maximal atlas
 (`TauCeti.contDiffAt_symm_trans_of_mem_maximalAtlas`, `TauCeti.exists_hasFDerivAt_symm_trans`).
 The chain rules `SymplecticGeometry.ker_fderiv_fderiv_comp_of_fderiv_eq_zero` and
 `SymplecticGeometry.fderiv_fderiv_fderiv_comp_apply_of_fderiv_eq_zero` carry the vanishing
@@ -39,20 +39,20 @@ differential, the one-dimensional kernel of the Hessian and the nonzero cubic te
 
 ## Main declarations
 
-* `TauCeti.BirthDeathChart.fderiv_fderiv_normalForm_apply`: the second derivative at `z` is
-  `(v, w) ↦ Σᵢ wᵢ (L v)ᵢ (L w)ᵢ + 2 (L z)_{i₀} (L v)_{i₀} (L w)_{i₀}`.
-* `TauCeti.BirthDeathChart.fderiv_fderiv_fderiv_normalForm_apply`: the third derivative at any
-  point is `(u, v, w) ↦ 2 (L u)_{i₀} (L v)_{i₀} (L w)_{i₀}`.
-* `TauCeti.BirthDeathChart.fderiv_normalForm_zero`,
-  `TauCeti.BirthDeathChart.fderiv_fderiv_normalForm_zero_apply`,
-  `TauCeti.BirthDeathChart.ker_fderiv_fderiv_normalForm_zero` and
-  `TauCeti.BirthDeathChart.fderiv_fderiv_fderiv_normalForm_zero_coord_symm_single`: the
+* `SymplecticGeometry.BirthDeathChart.fderiv_fderiv_normalForm_apply`: the second derivative at `z`
+  is `(v, w) ↦ Σᵢ wᵢ (L v)ᵢ (L w)ᵢ + 2 (L z)_{i₀} (L v)_{i₀} (L w)_{i₀}`.
+* `SymplecticGeometry.BirthDeathChart.fderiv_fderiv_fderiv_normalForm_apply`: the third derivative
+  at any point is `(u, v, w) ↦ 2 (L u)_{i₀} (L v)_{i₀} (L w)_{i₀}`.
+* `SymplecticGeometry.BirthDeathChart.fderiv_normalForm_zero`,
+  `SymplecticGeometry.BirthDeathChart.fderiv_fderiv_normalForm_zero_apply`,
+  `SymplecticGeometry.BirthDeathChart.ker_fderiv_fderiv_normalForm_zero` and
+  `SymplecticGeometry.BirthDeathChart.fderiv_fderiv_fderiv_normalForm_zero_coord_symm_single`: the
   derivatives at the origin.
-* `TauCeti.BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton_of_mem_maximalAtlas`: in
+* `BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton_of_mem_maximalAtlas`: in
   a chart at `x` of the `C³` maximal atlas, the differential of `f` vanishes, the kernel of its
   Hessian is a line `ℝ ∙ e`, and its third derivative is nonzero on `(e, e, e)`.
-* `TauCeti.BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton`: the same in the preferred
-  chart at `x`.
+* `SymplecticGeometry.BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton`: the same in the
+  preferred chart at `x`.
 
 ## References
 
@@ -65,8 +65,9 @@ public section
 
 open Filter Function Set Topology
 open scoped Manifold
+open TauCeti
 
-namespace TauCeti
+namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
@@ -260,6 +261,6 @@ end Chart
 
 end BirthDeathChart
 
-end TauCeti
+end SymplecticGeometry
 
 end
