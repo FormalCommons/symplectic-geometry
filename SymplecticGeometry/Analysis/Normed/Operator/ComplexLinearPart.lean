@@ -14,6 +14,7 @@ public import TauCeti.LinearAlgebra.Complex.LinearPart
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Topology.Instances.RealVectorSpace
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Algebra.Ring.Hom
 import TauCeti.Analysis.Normed.Module.RCLike.Basic
@@ -71,7 +72,12 @@ for `J` and `J'` (`TauCeti.isComplexLinear_complexLinearPartContinuousLinearMap`
 `TauCeti.isComplexAntilinear_complexAntilinearPart`),
 and each vanishes on the maps of the other kind
 (`TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_eq_zero`,
-`TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero`). When `J'` is
+`TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero`). Both parts commute
+with composition, on either side, with a map that is complex linear for the structures there
+(`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_comp`,
+`TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_comp` and their `_comp_right`
+companions, from `TauCeti.IsComplexLinear.complexLinearPart_comp` and its companions in
+`SymplecticGeometry.LinearAlgebra.Complex.LinearPart`). When `J'` is
 multiplication by `i` on a complex normed space `W`, the same holds with the almost complex
 structure `TauCeti.AlmostComplexStructure.ofComplexModule W` in place of `J'`
 (`TauCeti.isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap`,
@@ -510,6 +516,65 @@ theorem IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero {J : V 
       h.complexLinearPart_eq_zero
         (mul_self_map_of_mul_self_eq_neg_one ContinuousLinearMap.toLinearMapRingHom hJ'),
       ContinuousLinearMap.toLinearMap_zero]
+
+section Comp
+
+variable {U : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U] {J : V →L[ℝ] V} {J' : W →L[ℝ] W}
+  {J'' : U →L[ℝ] U}
+
+/-- Composing on the left with a complex-linear map commutes with taking the continuous
+complex-linear part: `∂(G ∘ F) = G ∘ ∂F`. -/
+theorem IsComplexLinear.complexLinearPartContinuousLinearMap_comp {G : W →L[ℝ] U}
+    (hG : IsComplexLinear (J' : W →ₗ[ℝ] W) (J'' : U →ₗ[ℝ] U) (G : W →ₗ[ℝ] U)) (F : V →L[ℝ] W) :
+    complexLinearPartContinuousLinearMap J J'' (G ∘L F) =
+      G ∘L complexLinearPartContinuousLinearMap J J' F :=
+  ContinuousLinearMap.coe_injective (by
+    rw [ContinuousLinearMap.toLinearMap_comp,
+      toLinearMap_complexLinearPartContinuousLinearMap_apply,
+      toLinearMap_complexLinearPartContinuousLinearMap_apply,
+      ContinuousLinearMap.toLinearMap_comp]
+    exact hG.complexLinearPart_comp (F : V →ₗ[ℝ] W))
+
+/-- Composing on the left with a complex-linear map commutes with taking the continuous
+complex-antilinear part: `∂̄(G ∘ F) = G ∘ ∂̄F`. -/
+theorem IsComplexLinear.complexAntilinearPartContinuousLinearMap_comp {G : W →L[ℝ] U}
+    (hG : IsComplexLinear (J' : W →ₗ[ℝ] W) (J'' : U →ₗ[ℝ] U) (G : W →ₗ[ℝ] U)) (F : V →L[ℝ] W) :
+    complexAntilinearPartContinuousLinearMap J J'' (G ∘L F) =
+      G ∘L complexAntilinearPartContinuousLinearMap J J' F :=
+  ContinuousLinearMap.coe_injective (by
+    rw [ContinuousLinearMap.toLinearMap_comp,
+      toLinearMap_complexAntilinearPartContinuousLinearMap_apply,
+      toLinearMap_complexAntilinearPartContinuousLinearMap_apply,
+      ContinuousLinearMap.toLinearMap_comp]
+    exact hG.complexAntilinearPart_comp (F : V →ₗ[ℝ] W))
+
+/-- Composing on the right with a complex-linear map commutes with taking the continuous
+complex-linear part: `∂(F ∘ T) = ∂F ∘ T`. -/
+theorem IsComplexLinear.complexLinearPartContinuousLinearMap_comp_right {T : U →L[ℝ] V}
+    (hT : IsComplexLinear (J'' : U →ₗ[ℝ] U) (J : V →ₗ[ℝ] V) (T : U →ₗ[ℝ] V)) (F : V →L[ℝ] W) :
+    complexLinearPartContinuousLinearMap J'' J' (F ∘L T) =
+      complexLinearPartContinuousLinearMap J J' F ∘L T :=
+  ContinuousLinearMap.coe_injective (by
+    rw [ContinuousLinearMap.toLinearMap_comp,
+      toLinearMap_complexLinearPartContinuousLinearMap_apply,
+      toLinearMap_complexLinearPartContinuousLinearMap_apply,
+      ContinuousLinearMap.toLinearMap_comp]
+    exact hT.complexLinearPart_comp_right (F : V →ₗ[ℝ] W))
+
+/-- Composing on the right with a complex-linear map commutes with taking the continuous
+complex-antilinear part: `∂̄(F ∘ T) = ∂̄F ∘ T`. -/
+theorem IsComplexLinear.complexAntilinearPartContinuousLinearMap_comp_right {T : U →L[ℝ] V}
+    (hT : IsComplexLinear (J'' : U →ₗ[ℝ] U) (J : V →ₗ[ℝ] V) (T : U →ₗ[ℝ] V)) (F : V →L[ℝ] W) :
+    complexAntilinearPartContinuousLinearMap J'' J' (F ∘L T) =
+      complexAntilinearPartContinuousLinearMap J J' F ∘L T :=
+  ContinuousLinearMap.coe_injective (by
+    rw [ContinuousLinearMap.toLinearMap_comp,
+      toLinearMap_complexAntilinearPartContinuousLinearMap_apply,
+      toLinearMap_complexAntilinearPartContinuousLinearMap_apply,
+      ContinuousLinearMap.toLinearMap_comp]
+    exact hT.complexAntilinearPart_comp_right (F : V →ₗ[ℝ] W))
+
+end Comp
 
 section SmulI
 

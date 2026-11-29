@@ -610,7 +610,7 @@ and the prerequisites, placed by topic.
   coordinates, $|\bar\partial G|$ is at most a constant times
   $\|\bar\partial f\|_{C^1}$, which the page's bound on
   $\|\bar\partial f\|_{C^2}$ controls. The avoidance step applies with a
-  constant depending on $n$.
+  constant depending on $A$ and $n$.
 - `GlobalTransversality.lean`: the local correction on one ball, by division
   by `peakSection` (`exists_local_correction`), and the iteration over
   colours (`exists_isUniformlyTransverse`, the milestone). The logarithms

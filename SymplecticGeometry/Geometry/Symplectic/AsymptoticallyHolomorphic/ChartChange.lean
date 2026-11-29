@@ -750,7 +750,7 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading [T2Sp
   filter_upwards [hB, Filter.eventually_ge_atTop k₀] with k hkB hk y hy z hz
   set r := D.reading k y (s k)
   have hzR : ‖z‖ ≤ η / (2 * (B + 1)) := (mem_ball_zero_iff.1 hz).le.trans (min_le_right _ _)
-  have hr : η ≤ ‖r 0‖ := by rw [norm_reading, D.chart_symm_zero hk y]; exact hy
+  have hr : η ≤ ‖r 0‖ := by rw [D.norm_reading_apply_zero hk]; exact hy
   -- `‖r z - r 0‖ ≤ B * ‖z‖ ≤ η / 2`.
   have hmv := hkB y z (ball_subset_ball (min_le_left _ _) hz) 0 (mem_ball_self one_pos)
   rw [sub_zero] at hmv
