@@ -17,7 +17,6 @@ public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 public import SymplecticGeometry.Topology.VectorBundle.Thom.LocalChart
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Sign
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
@@ -351,15 +350,14 @@ theorem hasFDerivAt_normalTubeChart (hΦ : f.IsNormalizedTube hn hdim Φ) :
       (((normalTubeChartDeriv Φ z).symm : P × E →L[ℝ] V).comp
         (ContinuousLinearEquiv.prodComm ℝ E P : E × P →L[ℝ] P × E))
       (extChartAt (I.prod 𝓘(ℝ, P)) p₀ p₀) := by
-    have h :=
-      ((Φ.isLocalDiffeomorph_subtypeVal_comp p₀).mdifferentiableAt (by simp)).hasMFDerivAt.2
-    rw [ModelWithCorners.range_eq_univ, hasFDerivWithinAt_univ] at h
-    convert h using 1
+    have hd := (Φ.isLocalDiffeomorph_subtypeVal_comp p₀).mdifferentiableAt (by simp)
+    have h := hd.differentiableAt_writtenInExtChartAt.hasFDerivAt
+    rw [hd.fderiv_writtenInExtChartAt] at h
+    refine h.congr_fderiv (Eq.symm ?_)
     refine ContinuousLinearMap.ext fun ⟨u, w⟩ ↦ ?_
     simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
       ContinuousLinearEquiv.prodComm_apply, Prod.swap_prod_mk]
-    rw [normalTubeChartDeriv_symm_apply]
-    rw [tangentSpaceCastModel_apply, tangentSpaceCastModel_symm_apply]
+    exact normalTubeChartDeriv_symm_apply ..
   have hψ : ContinuousLinearEquiv.prodComm ℝ P E (ψ (f z)) =
       extChartAt (I.prod 𝓘(ℝ, P)) p₀ p₀ := by
     have hzW :=
