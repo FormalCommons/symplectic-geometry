@@ -58,7 +58,7 @@ theorem exists_injective_norm_trivializationAt_le (x : B) :
   have h2 : ‖(c • T) (e ⟨y, v⟩).2‖ ≤ c * (‖T‖ * (C * ‖v‖)) := by
     rw [smul_apply, norm_smul, Real.norm_of_nonneg hc.le]
     gcongr
-    exact (T.le_opNorm _).trans (by gcongr)
+    exact T.le_opNorm_of_le h1
   have hT : c * (‖T‖ * C) ≤ 1 := by
     rw [inv_mul_le_iff₀ (by positivity)]
     nlinarith [norm_nonneg T]
