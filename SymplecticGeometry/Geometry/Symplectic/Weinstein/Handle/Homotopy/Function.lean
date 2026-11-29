@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Manifold.Morse.ConvexCombination
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalFunctionChange
-import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import TauCeti.Topology.Maps.Proper.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import TauCeti.Geometry.Manifold.Riemannian.Basic
@@ -59,11 +59,10 @@ equals `f` off the compact set `K` and has no critical point in `K` but `p`. Nea
 `SymplecticGeometry.BirthDeathChart.nonempty_one_sub_smul_add_smul`
 (`Morse/ConvexCombination.lean`).
 
-A regular value `c` of `f` outside `(f p - ε, f p + ε)` is not taken by `F t` on `K`, so it is a
-regular value of `F t` by `TauCeti.IsRegularValue.of_eqOn_compl`. The regular
-barrier of the homotopy is that of the constant family
-(`SymplecticGeometry.IsWeinsteinHomotopy.refl`), with its first terms dropped so that every term
-is at least `f p + ε`; it is constant in `t`.
+Since `F t` equals `f` off `K` and maps `K` into the bounded interval `(f p - ε, f p + ε)`,
+`SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl` makes it a
+Weinstein homotopy and gives the barrier condition: its regular barrier is that of the constant
+family, with the terms below the interval dropped.
 
 Near a compact set `K` the family is `G t = f + t β (f' - f)`, for a cut-off `β` equal to `1`
 near `K`.
@@ -134,12 +133,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhds [T2Space M]
         hU hpU hf' hX' hff' hε
     · exact hφ.some.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul hW.isGradientLike
         hf hU hpU hf' hX' hff' hε
-  -- Off `K`, each `F t` agrees with `f`; on `K` its values lie in the interval.
   have hFK' (t : unitInterval) : EqOn (F t) f Kᶜ := fun x hx ↦ hFK t x hx
-  have hreg (c : ℝ) (hc : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c)
-      (hcε : c ∉ Ioo (f p - ε) (f p + ε)) (t : unitInterval) :
-      IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c :=
-    hc.of_eqOn_compl hK.isClosed (hFK' t) fun h ↦ hcε (hFim t h)
   -- Each `(ω, X, F t)` is a Weinstein structure: its only critical point in `K` is `p`, near
   -- which `F t = (1 - t) • f + t • f'`.
   have hWt (t : unitInterval) : IsWeinsteinStructure ω X (F t) := by
@@ -156,15 +150,9 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhds [T2Space M]
         ((hW.contMDiff_field p).of_le (by simp)) t.property).some.nonempty_of_eventuallyEq
           (hFp t).symm)
       filter_upwards [hU.mem_nhds hpU] with y hy using hf'.contMDiffAt (hU.mem_nhds hy)
-  -- The regular barrier of the constant family, from the first term at least `f p + ε` on.
-  obtain ⟨c, hc⟩ := (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier
-  obtain ⟨N, hN⟩ := (hc.eventually_le (f p + ε)).exists_forall_of_atTop
-  refine ⟨K, hK, hKU, hpK, F, ⟨isSmoothFamily_const ω, hW.contMDiff_field.comp contMDiff_snd,
-    hFs, hWt, ⟨fun k ↦ c (k + N), fun k ↦ hc.contMDiff _, fun t ↦ ?_, fun C ↦ ?_,
-      fun k t ↦ ?_⟩⟩, hF0, hFK, hF1, hFim, hFcrit, hreg⟩
-  · exact (hc.strictMono t).comp (strictMono_id.add_const N)
-  · exact (tendsto_add_atTop_nat N).eventually (hc.eventually_le C)
-  · exact hreg _ (hc.isRegularValue _ t) (fun h ↦ h.2.not_ge (hN _ (by omega) t)) t
+  obtain ⟨hFW, hreg⟩ := hW.isWeinsteinHomotopy_of_eqOn_compl hFs hWt hK.isClosed hFK'
+    bddAbove_Ioo hFim
+  exact ⟨K, hK, hKU, hpK, F, hFW, hF0, hFK, hF1, hFim, hFcrit, hreg⟩
 
 /-- **Changing the function of a Weinstein structure near a compact set.** Let `(ω, X, f)` be a
 Weinstein structure on a Hausdorff manifold, `U` an open set, and `K ⊆ U` a compact set, such as
@@ -233,10 +221,6 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
       (fun x hx ↦ sub_eq_zero.2 (hf'K x hx)) hδ hWo hKW
   have hβU {x : M} (hx : x ∈ tsupport β) : x ∈ U := (hβW hx).2.1
   have hβa (x : M) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) β x := (hβs x).mdifferentiableAt (by simp)
-  have hdβ (x : M) (hx : x ∉ tsupport β) : mvfderiv 𝓘(ℝ, E) β x = 0 := by
-    rw [Filter.EventuallyEq.mvfderiv_eq (f := fun _ ↦ (0 : ℝ)) ?_, mvfderiv_const]
-    filter_upwards [(isClosed_tsupport β).isOpen_compl.mem_nhds hx] with y hy
-    exact image_eq_zero_of_notMem_tsupport hy
   have hk : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (β * (f' - f)) := contMDiff_of_tsupport fun x hx ↦
     (hβs x).mul (hha x (hβU (tsupport_mul_subset_left hx)))
   -- The family `G t = f + t β (f' - f)`.
@@ -268,7 +252,8 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
         mvfderiv_mul (hβa x) ((hf'a x hxU).sub (hfa x)), mvfderiv_sub (hf'a x hxU) (hfa x)]
       simp only [Pi.sub_apply]
       module
-    · rw [(hGeq t (.inl hx)).mvfderiv_eq, image_eq_zero_of_notMem_tsupport hx, hdβ x hx]
+    · rw [(hGeq t (.inl hx)).mvfderiv_eq, image_eq_zero_of_notMem_tsupport hx,
+        mvfderiv_of_notMem_tsupport hx]
       simp
   have hnorm (t : unitInterval) (x : M) :
       ‖(t * (f' x - f x)) • mvfderiv 𝓘(ℝ, E) β x‖ ≤ δ := by
@@ -291,7 +276,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
       · rw [hdG]
         by_cases hyβ : y ∈ tsupport β
         · simp [hf'O y ⟨hβU hyβ, hy.2⟩]
-        · simp [hdβ y hyβ]
+        · simp [mvfderiv_of_notMem_tsupport hyβ]
     · exact (hW.isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq
         (hGeq t (.inl fun h ↦ hx (hβW h).1.1.1))
   -- In the support of `β`, the critical points of `G t` are critical points of `f` in `O`, near
@@ -331,21 +316,10 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
     refine thickening_thickening_subset (ε / 2) (ε / 2) S (mem_thickening_iff.2 ⟨f x, hxW.1.2, ?_⟩)
     rw [Real.dist_eq, hGapp, add_sub_cancel_left]
     exact hle.trans_lt hh'
-  have hreg (c : ℝ) (hc : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c) (hcε : c ∉ thickening ε S)
-      (t : unitInterval) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (G t) c :=
-    hc.of_eqOn_compl (isClosed_tsupport β) (hGC t) fun h ↦ hcε (himg t h)
-  -- The regular barrier of the constant family, from the first term above the thickening on.
-  obtain ⟨B, hB⟩ := (hK.image hf.continuous).isBounded.thickening.bddAbove
-  obtain ⟨c, hc⟩ := (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier
-  obtain ⟨N, hN⟩ := (hc.eventually_le (B + 1)).exists_forall_of_atTop
-  refine ⟨G, ⟨isSmoothFamily_const ω, hW.contMDiff_field.comp contMDiff_snd, hGs, hWt,
-    ⟨fun k ↦ c (k + N), fun k ↦ hc.contMDiff _, fun t ↦ ?_, fun C ↦ ?_, fun k t ↦ ?_⟩⟩, ?_,
-    tsupport β, hβc, fun x hx ↦ hβU hx, hGC, hGO, ?_, himg,
+  obtain ⟨hGW, hreg⟩ := hW.isWeinsteinHomotopy_of_eqOn_compl hGs hWt (isClosed_tsupport β) hGC
+    (hK.image hf.continuous).isBounded.thickening.bddAbove himg
+  refine ⟨G, hGW, ?_, tsupport β, hβc, fun x hx ↦ hβU hx, hGC, hGO, ?_, himg,
     fun t x hx hxc ↦ (hcrit t x hx hxc).1, hreg⟩
-  · exact (hc.strictMono t).comp (strictMono_id.add_const N)
-  · exact (tendsto_add_atTop_nat N).eventually (hc.eventually_le C)
-  · exact hreg _ (hc.isRegularValue _ t)
-      (fun h ↦ by linarith [hB h, hN (k + N) (by omega) t]) t
   · funext x
     simp [hGapp]
   · filter_upwards [hβ1] with x hx
