@@ -26,7 +26,7 @@ not vanish is differentiable there (`MDifferentiableWithinAt.norm_bundle`,
 `MDifferentiableAt.norm_bundle`), by Mathlib's `MDifferentiableWithinAt.inner_bundle`, and
 dividing a section differentiable at such a point by its norm gives a section differentiable
 there (`MDifferentiableWithinAt.inv_norm_smul_bundle`, `MDifferentiableAt.inv_norm_smul_bundle`),
-by Mathlib's `MDifferentiableWithinAt.smul_section`.
+by Mathlib's `MDifferentiableWithinAt.inv` and `MDifferentiableWithinAt.smul_section`.
 Dividing such a map by its norm, where it does not vanish, gives a `C^n` map
 (`ContMDiffWithinAt.inv_norm_smul_bundle` and its variants), by Tau Ceti's
 `ContMDiffWithinAt.smul_totalSpace`.
@@ -154,17 +154,15 @@ theorem MDifferentiableWithinAt.inv_norm_smul_bundle
     (hy : t y ≠ 0) :
     MDifferentiableWithinAt IB (IB.prod 𝓘(ℝ, F))
       (fun y ↦ TotalSpace.mk' F y (‖t y‖⁻¹ • t y)) u y :=
-  ((differentiableAt_inv (norm_ne_zero_iff.2 hy)).mdifferentiableAt
-    |>.comp_mdifferentiableWithinAt y (ht.norm_bundle hy)).smul_section ht
+  ((ht.norm_bundle hy).inv (norm_ne_zero_iff.2 hy)).smul_section ht
 
 /-- Dividing a section of a Riemannian bundle that is differentiable at a point where it does not
 vanish by its norm gives a section that is differentiable there. -/
 theorem MDifferentiableAt.inv_norm_smul_bundle
     (ht : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (t y)) y)
     (hy : t y ≠ 0) :
-    MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (‖t y‖⁻¹ • t y)) y := by
-  rw [← mdifferentiableWithinAt_univ] at ht ⊢
-  exact ht.inv_norm_smul_bundle hy
+    MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (‖t y‖⁻¹ • t y)) y :=
+  ((ht.norm_bundle hy).inv (norm_ne_zero_iff.2 hy)).smul_section ht
 
 end MDifferentiable
 
