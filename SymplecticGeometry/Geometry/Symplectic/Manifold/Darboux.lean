@@ -38,6 +38,9 @@ derivatives preserve that form.
   derivative at every point.
 * `TauCeti.SmoothTwoForm.transAffine_darbouxChart`: so does following a Darboux chart by an affine
   map `z ↦ A (z - p)` whose linear part `A` preserves the constant form.
+* `TauCeti.SmoothTwoForm.isSymplecticMapOn_constSmooth_iff`: a map into `F` is a symplectic map
+  to the constant form `form₀` on a set exactly when the pointwise Darboux-chart identity holds
+  at each point of the set.
 * `TauCeti.SmoothTwoForm.isSymplecticMapOn_constSmooth_symm` and
   `TauCeti.SmoothTwoForm.mpullback_symm_apply_eq_constSmooth`: the inverse of a Darboux chart is
   a symplectic map from the constant form on its target, by Tau Ceti's
@@ -128,6 +131,17 @@ theorem transAffine_darbouxChart {F : Type*} [NormedAddCommGroup F] [NormedSpace
   rw [PartialDiffeomorph.transAffine_def]
   exact (trans_toDiffeomorph_darbouxChart hτ A hA).2.2.2 x (by simpa using hx) v w
 
+/-- A map `φ` into a finite-dimensional space `F` is a symplectic map from `σ` to the constant
+form `form₀` on a set `s` if and only if `σ_x v w = form₀ (dφ_x v) (dφ_x w)` at every point `x`
+of `s`, for all tangent vectors `v` and `w` at `x`. -/
+theorem isSymplecticMapOn_constSmooth_iff {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [FiniteDimensional ℝ F] {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F}
+    {φ : M → F} {s : Set M} :
+    σ.IsSymplecticMapOn form₀.constSmooth φ s ↔ ∀ x ∈ s, ∀ v w : TangentSpace I x,
+      σ.eval₂ x v w = form₀ (mvfderiv I φ x v) (mvfderiv I φ x w) := by
+  refine isSymplecticMapOn_iff.trans <| forall₂_congr fun x _ ↦ forall₂_congr fun v w ↦ ?_
+  rw [SymplecticForm.eval₂_constSmooth_mfderiv_eq, eq_comm]
+
 /-- If a chart `φ` into a finite-dimensional space `F` pulls the constant form `form₀` back to `σ`
 on its source, then its inverse is a symplectic map from `form₀` to `σ` on its target. -/
 theorem isSymplecticMapOn_constSmooth_symm {F : Type*} [NormedAddCommGroup F]
@@ -135,12 +149,8 @@ theorem isSymplecticMapOn_constSmooth_symm {F : Type*} [NormedAddCommGroup F]
     {φ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞}
     (hφ : ∀ x ∈ φ.source, ∀ v w : TangentSpace I x,
       σ.eval₂ x v w = form₀ (mvfderiv I φ x v) (mvfderiv I φ x w)) :
-    SmoothTwoForm.IsSymplecticMapOn form₀.constSmooth σ φ.symm φ.target := by
-  have h : σ.IsSymplecticMapOn form₀.constSmooth φ φ.source :=
-    isSymplecticMapOn_iff.2 fun x hx v w ↦ by
-      rw [hφ x hx, mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply]
-      exact SymplecticForm.constSmooth_apply form₀ _ _ _
-  exact φ.isSymplecticMapOn_symm h (by simp)
+    SmoothTwoForm.IsSymplecticMapOn form₀.constSmooth σ φ.symm φ.target :=
+  φ.isSymplecticMapOn_symm (isSymplecticMapOn_constSmooth_iff.2 hφ) (by simp)
 
 /-- If a chart `φ` into a finite-dimensional space `F` pulls the constant form `form₀` back to `σ`
 on its source, then its inverse pulls `σ` back to the constant form `form₀` at every point of
