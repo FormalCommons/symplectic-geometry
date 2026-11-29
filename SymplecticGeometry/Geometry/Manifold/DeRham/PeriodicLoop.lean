@@ -13,6 +13,7 @@ import SymplecticGeometry.Algebra.Order.Floor.Ring
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LoopClass
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
+import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
 
 /-!
 # Exactness of closed `1`-forms from their periods on periodic loops
@@ -156,9 +157,7 @@ theorem mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero_of_boundaryl
   rw [← deRhamCohomology.mk_eq_zero_iff I 1 ⟨φ, hφ⟩]
   refine deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero
     fun γ hγ hγp x q hq ↦ ?_
-  rw [deRhamCohomology.homologyPeriod_mk, homologyPeriodHom_loopClass,
-    pathClassIntegral_mk_eq_pathIntegral (φ.isSmoothForm.of_le (by simp))
-      ((mem_closedForms I _).mp hφ) (hγ.of_le (by simp)) hq]
+  rw [deRhamCohomology.homologyPeriod_mk_loopClass _ (hγ.of_le (by simp)) hq]
   exact h γ hγ hγp
 
 end Boundaryless

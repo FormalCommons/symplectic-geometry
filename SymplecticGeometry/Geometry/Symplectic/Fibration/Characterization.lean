@@ -237,8 +237,7 @@ theorem IsSymplectic.exists_isHamiltonian_of_lift [SigmaCompactSpace B]
   rw [hS.holonomyFlux_add_sum_wedge hfp hA hL hr hvc (fun k ↦ (b k).prop) hα hγ hγp hγ₀,
     ← holonomyFluxHom_loopClass hA hG hσ hL hτ hr hγ hγp hq, ← hg, AddMonoidHom.comp_apply,
     QuotientAddGroup.mk'_apply, ← QuotientAddGroup.mk_sub, hb]
-  simp only [homologyPeriodHom_loopClass,
-    pathClassIntegral_mk_eq_pathIntegral ((b _).val.isSmoothForm.of_le (by simp))
+  simp only [homologyPeriodHom_loopClass_eq_pathIntegral ((b _).val.isSmoothForm.of_le (by simp))
       ((mem_closedForms IB _).1 (b _).prop) (hγ.of_le (by simp)) hq, sub_self,
     QuotientAddGroup.mk_zero]
 

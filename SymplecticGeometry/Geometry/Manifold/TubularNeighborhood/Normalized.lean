@@ -878,7 +878,7 @@ theorem IsNormalizedTube.exists_hasMFDerivAt_apply_mk {f : SmoothEmbedding I J �
   have := f.normalSpaceVectorBundle hn hdim
   set e := trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) x
   have hx : x ∈ e.baseSet := mem_baseSet_trivializationAt P _ x
-  set ψ' := ψ.trans (e.continuousLinearEquivAt ℝ x hx)
+  set ψ' : P →L[ℝ] P := e.continuousLinearMapAt ℝ x ∘L (ψ : P →L[ℝ] _)
   set h : P → TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) := fun w ↦ TotalSpace.mk' P x
       (ψ w)
   have hh0 : h 0 = zeroSection P _ x := by
@@ -898,25 +898,16 @@ theorem IsNormalizedTube.exists_hasMFDerivAt_apply_mk {f : SmoothEmbedding I J �
   let L : P →L[ℝ] TangentSpace (I.prod 𝓘(ℝ, P))
       (zeroSection P (fun x ↦ f.isImmersion.NormalSpace x hn) x) :=
     ContinuousLinearMap.inr ℝ E P
-  have hhd : HasMFDerivAt 𝓘(ℝ, P) (I.prod 𝓘(ℝ, P)) h 0 (L.comp (ψ' : P →L[ℝ] P)) := by
-    have hh : h = (fun w ↦ TotalSpace.mk' P (E := fun x ↦ f.isImmersion.NormalSpace x hn) x
-        (e.symm x w)) ∘
-        ψ' :=
-      funext fun w ↦ by simp [h, ψ', e.symm_apply_apply_mk hx]
-    have h₀ : HasMFDerivAt 𝓘(ℝ, P) (I.prod 𝓘(ℝ, P))
-        (fun w ↦ TotalSpace.mk' P (E := fun x ↦ f.isImmersion.NormalSpace x hn) x (e.symm x w))
-            (ψ' 0) L := by
-      rw [map_zero]
-      exact Bundle.hasMFDerivAt_totalSpaceMk_trivializationAt_symm x 0
-    rw [hh]
-    exact h₀.comp 0 (ψ' : P →L[ℝ] P).hasMFDerivAt
+  have hhd : HasMFDerivAt 𝓘(ℝ, P) (I.prod 𝓘(ℝ, P)) h 0 (L.comp ψ') :=
+    Bundle.hasMFDerivAt_totalSpaceMk_comp (IB := I) (F := P)
+      (V := fun x ↦ f.isImmersion.NormalSpace x hn) x (ψ : P →L[ℝ] _) 0
   -- The chain rule through `Φ`, and the normal class of its derivative.
   set F : TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) → N := fun p ↦ (Φ p : N)
   have hF : HasMFDerivAt (I.prod 𝓘(ℝ, P)) J F (h 0)
       (mfderiv (I.prod 𝓘(ℝ, P)) J F (zeroSection P _ x)) := by
     rw [hh0]
     exact ((contMDiff_subtypeVal.comp Φ.contMDiff).mdifferentiableAt (by simp)).hasMFDerivAt
-  set A := (mfderiv (I.prod 𝓘(ℝ, P)) J F (zeroSection P _ x)).comp (L.comp (ψ' : P →L[ℝ] P))
+  set A := (mfderiv (I.prod 𝓘(ℝ, P)) J F (zeroSection P _ x)).comp (L.comp ψ')
   refine ⟨A, hF.comp 0 hhd, fun w ↦ ?_⟩
   simp only [A]
   refine (hΦ.normalClassL_mfderiv_zeroSection x (L (ψ' w))).trans ?_
@@ -924,7 +915,7 @@ theorem IsNormalizedTube.exists_hasMFDerivAt_apply_mk {f : SmoothEmbedding I J �
   -- `L v` is `(0, v)`, read in the tangent space `E × P`, which `simp` does not see through.
   have hL (v : P) : (L v).2 = v := rfl
   rw [hL]
-  simp [ψ', e.symm_apply_apply_mk hx]
+  simp [ψ', e.symm_linearMapAt (R := ℝ) hx]
 
 end TauCeti.SmoothEmbedding
 

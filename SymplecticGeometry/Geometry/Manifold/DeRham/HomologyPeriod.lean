@@ -60,6 +60,10 @@ classes then follow as before, the periods along the simplices being continuous 
   back to forms with the same periods.
 * `TauCeti.SmoothIsotopy.homologyPeriodHom_mpullback_eq`: the slices of a smooth isotopy are
   homotopic to its start, so they pull a closed one-form back to forms with the same periods.
+* `TauCeti.homologyPeriodHom_loopClass_eq_pathIntegral`,
+  `TauCeti.deRhamCohomology.homologyPeriod_mk_loopClass`: the period of a closed one-form, or of
+  its de Rham class, on the class of a loop given by a `C¹` curve `c` is the line integral along
+  `c` over `[0, 1]`.
 * `TauCeti.homologyPeriodHom_mpullback_loopClass`: the period of a pullback `f^* θ` on the class
   of a `C¹` loop `c` is the line integral of `θ` along `f ∘ c`.
 * `TauCeti.exists_closedForms_sum_homologyPeriodHom_smul`: on a path-connected σ-compact manifold,
@@ -132,6 +136,28 @@ theorem SmoothIsotopy.homologyPeriodHom_mpullback_eq {E' H' : Type*} [NormedAddC
   exact (homologyPeriodHom_mpullback_eq_of_homotopic (f₀.contMDiff.of_le (by simp))
     (hφt.of_le (by simp)) ⟨K⟩ hθ hcl).symm
 
+/-- **The period on the class of a `C¹` loop is a line integral.** Let `q` be a loop at `x` that
+agrees on `[0, 1]` with a `C¹` curve `c : ℝ → M`. For a closed `C¹` one-form `φ` on `M`, the period
+of `φ` on the class of `q` in `H₁(M; ℤ)` is the line integral of `φ` along `c` from `0` to `1`. -/
+theorem homologyPeriodHom_loopClass_eq_pathIntegral {φ : RoughForm I M F 1}
+    (hφ : IsSmoothForm I 1 φ) (hcl : mextDeriv φ = 0) {c : ℝ → M} (hc : ContMDiff 𝓘(ℝ) I 1 c)
+    {x : M} {q : Path x x} (hq : ∀ t : unitInterval, q t = c t) :
+    homologyPeriodHom φ (H₁AddEquivHomology ℤ (.of M) (loopClass ℤ (X := .of M) q)) =
+      pathIntegral φ c 0 1 := by
+  rw [homologyPeriodHom_loopClass, pathClassIntegral_mk_eq_pathIntegral hφ hcl hc hq]
+
+/-- **The period of a de Rham class on the class of a `C¹` loop is a line integral.** Let `q` be a
+loop at `x` that agrees on `[0, 1]` with a `C¹` curve `c : ℝ → M`. For a closed smooth real
+one-form `φ` on `M`, the period (`TauCeti.deRhamCohomology.homologyPeriod`) of the de Rham class
+of `φ` on the class of `q` in `H₁(M; ℤ)` is the line integral of `φ` along `c` from `0` to `1`. -/
+theorem deRhamCohomology.homologyPeriod_mk_loopClass (φ : closedForms I M 1) {c : ℝ → M}
+    (hc : ContMDiff 𝓘(ℝ) I 1 c) {x : M} {q : Path x x} (hq : ∀ t : unitInterval, q t = c t) :
+    homologyPeriod (deRhamCohomology.mk I 1 φ)
+        (H₁AddEquivHomology ℤ (.of M) (loopClass ℤ (X := .of M) q)) =
+      pathIntegral (φ.val : RoughForm I M ℝ 1) c 0 1 := by
+  rw [homologyPeriod_mk, homologyPeriodHom_loopClass_eq_pathIntegral
+    (φ.val.isSmoothForm.of_le (by simp)) ((mem_closedForms I _).mp φ.property) hc hq]
+
 /-- **The period of a pullback on the class of a loop.** Let `γ` be a loop in `P` that agrees on
 `[0, 1]` with a `C¹` curve `c : ℝ → P`. For a `C²` map `f : P → M` and a closed `C¹` one-form `θ`
 on `M`, the period of `f^* θ` on the class of `γ` in `H₁(P; ℤ)` is the line integral of `θ` along
@@ -146,8 +172,8 @@ theorem homologyPeriodHom_mpullback_loopClass {E' H' : Type*} [NormedAddCommGrou
         (H₁AddEquivHomology ℤ (.of P) (loopClass ℤ (X := .of P) γ)) =
       pathIntegral θ (f ∘ c) 0 1 := by
   rw [← homologyPeriodHom_singularHomologyMap hf hθ hcl,
-    ContinuousMap.singularHomologyMap_loopClass, homologyPeriodHom_loopClass]
-  refine pathClassIntegral_mk_eq_pathIntegral hθ hcl
+    ContinuousMap.singularHomologyMap_loopClass]
+  refine homologyPeriodHom_loopClass_eq_pathIntegral hθ hcl
     ((hf.of_le (by norm_num)).comp hc) fun t ↦ ?_
   simp [hγ]
 
