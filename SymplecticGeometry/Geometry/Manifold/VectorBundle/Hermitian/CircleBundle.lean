@@ -317,6 +317,11 @@ theorem frame_op_circle_smul_apply {x : B} (z : Circle) (φ : Fiber ℂ F E ℂ 
   rw [op_circle_smul_eq, Fiber.frame_smul_apply, unop_op,
     Unitary.continuousLinearMapCircleEquiv_symm_apply]
 
+/-- The action of `z : Circle` multiplies the unit vector `φ 1` of a frame by `z`. -/
+theorem frame_one_op_circle_smul {x : B} (z : Circle) (φ : Fiber ℂ F E ℂ x) :
+    (op z • φ).frame 1 = (z : ℂ) • φ.frame 1 := by
+  rw [frame_op_circle_smul_apply, mul_one, SymplecticGeometry.map_eq_smul_map_one]
+
 /-- On fibres that also carry a real inner product for the same norm, the action of `z : Circle`
 rotates by `z` the real coordinates of the unit vector of a frame: for every vector `u` of the
 fibre, `⟪u, (op z • φ) 1⟫ = re z * ⟪u, φ 1⟫ - im z * ⟪i • u, φ 1⟫`. -/
@@ -324,8 +329,7 @@ theorem real_inner_frame_one_op_circle_smul [∀ x, InnerProductSpace ℝ (E x)]
     [∀ x, IsScalarTower ℝ ℂ (E x)] {x : B} (z : Circle) (φ : Fiber ℂ F E ℂ x) (u : E x) :
     ⟪u, (op z • φ).frame 1⟫_ℝ =
       (z : ℂ).re * ⟪u, φ.frame 1⟫_ℝ - (z : ℂ).im * ⟪Complex.I • u, φ.frame 1⟫_ℝ := by
-  rw [frame_op_circle_smul_apply, mul_one, SymplecticGeometry.map_eq_smul_map_one,
-    SymplecticGeometry.real_inner_complex_smul_right]
+  rw [frame_one_op_circle_smul, SymplecticGeometry.real_inner_complex_smul_right]
 
 end TauCeti.OrthonormalFrameBundle.Fiber
 
