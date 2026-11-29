@@ -893,7 +893,7 @@ private theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_forall_eq [T2Space M
 /-- The linearization of a local Liouville field at a nondegenerate critical point, read in a
 chart where the form is constant: a step of the proof of
 `exists_isWeinsteinHomotopy_field_function_eq_nhds`. -/
-private theorem hasFDerivAt_and_coe_mem_hyperbolicLiouvilleEnds [T2Space M]
+private theorem hasFDerivAt_and_coe_mem_hyperbolicLiouvilleEnds
     (hW : IsWeinsteinStructure ω X f) {p : M} {U : TopologicalSpace.Opens M} (hp : p ∈ U)
     {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
     (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
