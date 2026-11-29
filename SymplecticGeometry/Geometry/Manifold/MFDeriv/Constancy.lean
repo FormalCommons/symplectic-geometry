@@ -29,6 +29,10 @@ The proof is the step that Tau Ceti's
 (in `TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/Curvature/LocallySymmetric.lean`)
 takes inline: near each point the map agrees with a constant map, whose differential is zero.
 
+The same argument gives `mfderiv_of_notMem_tsupport`, the manifold form of Mathlib's
+`fderiv_of_notMem_tsupport`: near a point outside its topological support a map is the
+constant `0`, so its differential vanishes there.
+
 In the other direction, `Convex.apply_eq_of_hasMFDerivWithinAt_zero`: a map from a convex subset
 of a real normed space to a manifold, whose derivative within that subset vanishes at each of its
 points, is constant on it. The subset need not be open, so this applies to curves on closed
@@ -63,6 +67,23 @@ theorem mfderiv_eq_zero (hf : IsLocallyConstant f) (x : M) : mfderiv I J f x = 0
   exact mfderiv_const
 
 end IsLocallyConstant
+
+section tsupport
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E F : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {H G : Type*} [TopologicalSpace H] [TopologicalSpace G]
+  {I : ModelWithCorners 𝕜 E H} {J : ModelWithCorners 𝕜 F G}
+  {M N : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [TopologicalSpace N] [ChartedSpace G N] [Zero N] {f : M → N} {x : M}
+
+/-- A map between manifolds, with values in a manifold that has a zero, has zero differential at
+every point outside its topological support. -/
+theorem mfderiv_of_notMem_tsupport (h : x ∉ tsupport f) : mfderiv I J f x = 0 :=
+  ((hasMFDerivAt_const (0 : N) x).congr_of_eventuallyEq
+    (notMem_tsupport_iff_eventuallyEq.1 h)).mfderiv
+
+end tsupport
 
 namespace Convex
 

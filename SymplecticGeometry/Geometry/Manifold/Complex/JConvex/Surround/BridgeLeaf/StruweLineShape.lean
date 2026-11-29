@@ -165,9 +165,8 @@ theorem struweLineShape_eq_linear (hδ : 0 < δ) {r : ℝ} (hr : 9 * δ / 2 ≤ 
 /-- For `δ > 0`, the Struwe/line shape is `Cⁿ` on `(δ, ∞)`, for every `n`. -/
 theorem contDiffOn_struweLineShape {n : ℕ∞} (hδ : 0 < δ) :
     ContDiffOn ℝ n (struweLineShape δ) (Ioi δ) := by
-  have h : ContDiffOn ℝ n (fun r ↦ (struweShape δ 4 0 r, 2 * r - 8 * δ)) (Ioi δ) :=
-    (contDiffOn_struweShape hδ (by norm_num) 0).prodMk (by fun_prop)
-  exact (contDiff_smoothedMax (δ / 4)).comp_contDiffOn h
+  exact (contDiffOn_struweShape hδ (by norm_num) 0).smoothedMax
+    (f := struweShape δ 4 0) (g := fun r ↦ 2 * r - 8 * δ) (by fun_prop) (δ / 4)
 
 /-- For `δ > 0`, the Struwe/line shape lies above Struwe's shape with value `0` at `4 δ`. -/
 theorem struweShape_le_struweLineShape (hδ : 0 < δ) (r : ℝ) :
@@ -216,11 +215,9 @@ theorem deriv_struweLineShape_le (hδ : 0 < δ) {r : ℝ} (hr : 2 * δ ≤ r) :
 /-- For `δ > 0`, the slope of the Struwe/line shape on `(δ, 7 δ / 2)` is the Struwe slope
 `1 / √(log (r / δ))`. -/
 theorem deriv_struweLineShape_of_lt (hδ : 0 < δ) {r : ℝ} (hr : δ < r) (hr₇ : r < 7 * δ / 2) :
-    deriv (struweLineShape δ) r = 1 / √(log (r / δ)) := by
-  rw [← deriv_struweShape hδ (by norm_num : (1 : ℝ) ≤ 4) 0 hr]
-  refine EventuallyEq.deriv_eq ?_
-  filter_upwards [Ioo_mem_nhds hr hr₇] with x hx
-  exact struweLineShape_eq_struweShape hδ ⟨hx.1.le, hx.2.le⟩
+    deriv (struweLineShape δ) r = 1 / √(log (r / δ)) :=
+  deriv_of_eqOn_struweShape hδ (K := 4) (c := 0) (by norm_num)
+    (fun _ hx ↦ struweLineShape_eq_struweShape hδ ⟨hx.1.le, hx.2.le⟩) ⟨hr, hr₇⟩
 
 /-- For `δ > 0`, the Struwe/line shape lies above the line `2 r - 8 δ`. -/
 theorem two_mul_sub_le_struweLineShape (hδ : 0 < δ) (r : ℝ) :

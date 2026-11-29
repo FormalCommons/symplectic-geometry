@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+import TauCeti.LinearAlgebra.End.Aeval
 import TauCeti.LinearAlgebra.Eigenspace.Aeval
 import TauCeti.LinearAlgebra.Eigenspace.Commute
 import Mathlib.FieldTheory.IsAlgClosed.Basic
@@ -49,10 +51,19 @@ complex conjugation.
 * `Module.End.spectralSubspace_union_of_eq_bot`: a conjugation-stable set whose spectral
   subspace is `⊥` can be added to `S` without changing its spectral subspace.
 * `Module.End.spectralSubspace_empty` and `Module.End.spectralSubspace_univ`.
+* `Module.End.spectralSubspace_aeval_le`: for a real polynomial `q` of positive degree, the
+  spectral subspace of `q(A)` for `T` lies in that of `A` for the preimage of `T` under `q`.
 * `Module.End.spectralSubspace_neg`: the spectral subspace of `-A` for `S` is that of `A` for `-S`;
   `Module.End.spectralSubspace_smul_one_sub`: the same for `c • 1 - A` and `c - S`. Both are
   cases of `Module.End.spectralSubspace_smul_add_smul_one`, for `a • A + c • 1` with real
   `a ≠ 0`, and the preimage of `S` under `z ↦ a * z + c`.
+* `Module.End.spectralSubspace_restrict`: for the restriction of `A` to an invariant submodule,
+  the spectral subspace is the preimage of that of `A`; in particular the restriction of `A` to
+  its spectral subspace for `S` has spectral subspace `⊤` for `S`
+  (`Module.End.spectralSubspace_restrict_spectralSubspace`).
+* `Module.End.spectralSubspace_conj`: conjugating `A` by a linear equivalence `e` maps its spectral
+  subspaces by `e`; hence `Module.End.spectralSubspace_toLin'_toMatrix` for the matrix of `A` in a
+  basis.
 
 The splitting uses Mathlib's `Polynomial.sup_ker_aeval_eq_ker_aeval_mul_of_coprime` and
 `Polynomial.disjoint_ker_aeval_of_isCoprime`, and the sorting of the irreducible factors of a
@@ -128,35 +139,43 @@ theorem spectralSubspace_mono (h : S ⊆ T) : A.spectralSubspace S ≤ A.spectra
     let ⟨p, hp, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
     mem_spectralSubspace_iff.2 ⟨p, hp, fun z hz => h (hpS z hz), hpx⟩
 
+/-- The spectral subspace of `q(A)` for `T`, for a real polynomial `q` of positive degree, lies
+in the spectral subspace of `A` for the set of `z` with `q(z) ∈ T`. -/
+theorem spectralSubspace_aeval_le (A : Module.End ℝ V) {q : ℝ[X]} (hq : q.natDegree ≠ 0)
+    (T : Set ℂ) :
+    (aeval A q).spectralSubspace T ≤ A.spectralSubspace ((fun z => aeval z q) ⁻¹' T) := by
+  intro x hx
+  obtain ⟨p, hp0, hpT, hpx⟩ := mem_spectralSubspace_iff.1 hx
+  refine mem_spectralSubspace_iff.2 ⟨p.comp q, fun h => hp0 ?_, fun z hz => ?_, ?_⟩
+  · exact (comp_eq_zero_iff.1 h).resolve_right fun h' =>
+      hq (by rw [h'.2]; exact natDegree_C _)
+  · exact hpT _ (by simpa [aeval_comp] using hz)
+  · simpa [aeval_comp] using hpx
+
 /-- For real `a ≠ 0` and `c`, the spectral subspace of `a • A + c • 1` for `S` is that of `A`
 for the set of `z` with `a * z + c ∈ S`. -/
 theorem spectralSubspace_smul_add_smul_one (A : Module.End ℝ V) {a : ℝ} (ha : a ≠ 0) (c : ℝ)
     (S : Set ℂ) :
     (a • A + c • 1).spectralSubspace S =
       A.spectralSubspace ((fun z => (a : ℂ) * z + c) ⁻¹' S) := by
-  have key (B : Module.End ℝ V) {a : ℝ} (ha : a ≠ 0) (c : ℝ) (T : Set ℂ) :
-      (a • B + c • 1).spectralSubspace T ≤
-        B.spectralSubspace ((fun z => (a : ℂ) * z + c) ⁻¹' T) := by
-    intro x hx
-    obtain ⟨p, hp0, hpT, hpx⟩ := mem_spectralSubspace_iff.1 hx
-    refine mem_spectralSubspace_iff.2
-      ⟨p.comp (C a * X + C c), fun h => hp0 ?_, fun z hz => ?_, ?_⟩
-    · refine (comp_eq_zero_iff.1 h).resolve_right fun h' => ha ?_
-      simpa using congrArg (fun q : ℝ[X] => q.coeff 1) h'.2
-    · exact hpT _ (by simpa [aeval_comp] using hz)
-    · simpa [aeval_comp, Algebra.algebraMap_eq_smul_one] using hpx
-  refine le_antisymm (key A ha c S) ?_
-  have hA : a⁻¹ • (a • A + c • 1) + (-(a⁻¹ * c)) • (1 : Module.End ℝ V) = A := by
-    match_scalars
-    · field_simp
-    · ring
-  have hS : (fun z => ((a⁻¹ : ℝ) : ℂ) * z + ((-(a⁻¹ * c) : ℝ) : ℂ)) ⁻¹'
-      ((fun z => (a : ℂ) * z + c) ⁻¹' S) = S := by
+  have hlin (B : Module.End ℝ V) (a c : ℝ) : a • B + c • 1 = aeval B (C a * X + C c) := by
+    simp [Algebra.algebraMap_eq_smul_one]
+  have hdeg {a : ℝ} (ha : a ≠ 0) (c : ℝ) : (C a * X + C c).natDegree ≠ 0 := by
+    rw [natDegree_linear ha]
+    exact one_ne_zero
+  refine le_antisymm ?_ ?_
+  · rw [hlin]
+    simpa using A.spectralSubspace_aeval_le (hdeg ha c) S
+  · have hA : a⁻¹ • (a • A + c • 1) + (-(a⁻¹ * c)) • (1 : Module.End ℝ V) = A := by
+      match_scalars
+      · field_simp
+      · ring
+    have h := (a • A + c • 1).spectralSubspace_aeval_le (hdeg (inv_ne_zero ha) (-(a⁻¹ * c)))
+      ((fun z => (a : ℂ) * z + c) ⁻¹' S)
+    rw [← hlin, hA] at h
+    refine h.trans_eq (congrArg _ (Set.ext fun z => ?_))
     have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 ha
-    ext z
     simp [← mul_assoc, mul_inv_cancel₀ ha', mul_add]
-  simpa only [hA, hS] using key (a • A + c • 1) (inv_ne_zero ha) (-(a⁻¹ * c))
-    ((fun z => (a : ℂ) * z + c) ⁻¹' S)
 
 /-- The spectral subspace of `c • 1 - A` for `S` is that of `A` for the set of `z` with
 `c - z ∈ S`. -/
@@ -187,6 +206,58 @@ theorem mapsTo_spectralSubspace_of_comm {f : Module.End ℝ V} (h : Commute A f)
 theorem apply_mem_spectralSubspace {x : V} (hx : x ∈ A.spectralSubspace S) :
     A x ∈ A.spectralSubspace S :=
   mapsTo_spectralSubspace_of_comm (Commute.refl A) S hx
+
+/-- The spectral subspace of the restriction of `A` to an invariant submodule `p` consists of the
+vectors of `p` that lie in the spectral subspace of `A`. -/
+theorem spectralSubspace_restrict (A : Module.End ℝ V) {p : Submodule ℝ V}
+    (hp : ∀ x ∈ p, A x ∈ p) (S : Set ℂ) :
+    spectralSubspace (A.restrict hp) S = (A.spectralSubspace S).comap p.subtype := by
+  ext x
+  simp only [Submodule.mem_comap, Submodule.subtype_apply, mem_spectralSubspace_iff]
+  refine exists_congr fun q => and_congr_right' (and_congr_right' ?_)
+  have h := LinearMap.congr_fun
+    (aeval_comp_of_comp_eq (f := p.subtype) (g := A.restrict hp) (g₂ := A)
+      (LinearMap.ext fun _ => by simp) q) x
+  simp only [LinearMap.comp_apply, Submodule.subtype_apply] at h
+  rw [h, Submodule.coe_eq_zero]
+
+/-- The restriction of `A` to its spectral subspace for `S` has spectral subspace `⊤` for `S`. -/
+@[simp]
+theorem spectralSubspace_restrict_spectralSubspace (A : Module.End ℝ V) (S : Set ℂ) :
+    spectralSubspace (A.restrict fun _ => apply_mem_spectralSubspace (S := S)) S = ⊤ := by
+  simp [spectralSubspace_restrict]
+
+variable {W : Type*} [AddCommGroup W] [Module ℝ W]
+
+/-- The spectral subspace of the conjugate `e ∘ A ∘ e⁻¹` of `A` by a linear equivalence `e` is the
+image under `e` of the spectral subspace of `A`. -/
+theorem spectralSubspace_conj (A : Module.End ℝ V) (e : V ≃ₗ[ℝ] W) (S : Set ℂ) :
+    spectralSubspace (e.conj A) S = (A.spectralSubspace S).map (e : V →ₗ[ℝ] W) := by
+  have hconj (q : ℝ[X]) : aeval (e.conj A) q = e.conj (aeval A q) := by
+    simpa only [AlgEquiv.coe_toAlgHom, LinearEquiv.conjAlgEquiv_apply, LinearEquiv.conj_apply,
+      LinearMap.comp_assoc] using
+      aeval_algHom_apply (e.conjAlgEquiv ℝ).toAlgHom A q
+  ext y
+  simp only [Submodule.mem_map_equiv, mem_spectralSubspace_iff, hconj,
+    LinearEquiv.conj_apply_apply, LinearEquiv.map_eq_zero_iff]
+
+/-- The spectral subspace of the matrix of `A` in a basis `b`, acting on coordinate vectors, is
+the image of the spectral subspace of `A` under the coordinate map of `b`. -/
+theorem spectralSubspace_toLin'_toMatrix {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : Basis ι ℝ V) (A : Module.End ℝ V) (S : Set ℂ) :
+    spectralSubspace (Matrix.toLin' (LinearMap.toMatrix b b A)) S =
+      (A.spectralSubspace S).map (b.equivFun : V →ₗ[ℝ] ι → ℝ) := by
+  rw [← spectralSubspace_conj]
+  congr 1
+  ext v i
+  simp [Matrix.toLin'_apply, LinearEquiv.conj_apply, LinearMap.toMatrix_apply]
+
+/-- The matrix of `A` in a basis `b` has spectral subspace `⊤` for `S` if and only if `A` has. -/
+theorem spectralSubspace_toLin'_toMatrix_eq_top_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : Basis ι ℝ V) (A : Module.End ℝ V) (S : Set ℂ) :
+    spectralSubspace (Matrix.toLin' (LinearMap.toMatrix b b A)) S = ⊤ ↔
+      A.spectralSubspace S = ⊤ := by
+  rw [spectralSubspace_toLin'_toMatrix, Submodule.map_eq_top_iff]
 
 /-- For a real `μ` with `μ ∈ S`, the generalized eigenspace of `A` at `μ` lies in the spectral
 subspace of `A` for `S`. -/

@@ -40,7 +40,8 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   `SymplecticGeometry.strictMonoOn_struweShape`), and smooth jointly in its value at `K δ` and
   in `r` (`SymplecticGeometry.contDiffOn_uncurry_struweShape`). A function that agrees with
   Struwe's shape on `(δ, u)` has the Struwe slope there
-  (`SymplecticGeometry.deriv_of_eqOn_struweShape`), with slope tending to `+∞` at `δ`
+  (`SymplecticGeometry.hasDerivAt_of_eqOn_struweShape`,
+  `SymplecticGeometry.deriv_of_eqOn_struweShape`), with slope tending to `+∞` at `δ`
   (`SymplecticGeometry.tendsto_deriv_of_eqOn_struweShape`), and one that is continuous on
   `(δ, ∞)` and agrees with it on `[δ, u)` is continuous on `[δ, ∞)`
   (`SymplecticGeometry.continuousOn_Ici_of_eqOn_struweShape`). For `δ ≠ 0` it is the shape of
@@ -144,6 +145,12 @@ theorem struweShape_def (δ K c r : ℝ) :
 theorem struweShape_add (δ K a c r : ℝ) :
     struweShape δ K (a + c) r = a + struweShape δ K c r := by
   rw [struweShape_def, struweShape_def, add_assoc]
+
+/-- A function that is `c` plus the Struwe shape with value `0` at `K δ` on a set `s` is equal
+on `s` to the Struwe shape with value `c` at `K δ`. -/
+theorem eqOn_struweShape_of_eq_add {δ K c : ℝ} {f : ℝ → ℝ} {s : Set ℝ}
+    (h : ∀ r ∈ s, f r = c + struweShape δ K 0 r) : EqOn f (struweShape δ K c) s :=
+  fun r hr ↦ by rw [h r hr, ← struweShape_add, add_zero]
 
 @[simp]
 theorem struweShape_apply_mul (δ K c : ℝ) : struweShape δ K c (K * δ) = c := by
@@ -332,14 +339,20 @@ theorem continuousOn_Ici_of_eqOn_struweShape (hδ : 0 < δ) {c u : ℝ} (hK : 1 
       (eventuallyEq_of_mem (Ico_mem_nhdsGE hu) h) (h ⟨le_rfl, hu⟩)
   · exact (hf.continuousAt (Ioi_mem_nhds hx)).continuousWithinAt
 
+/-- A function that is equal to a Struwe shape on `(δ, u)` has the derivative
+`1 / √(log (r / δ))` at every `r ∈ (δ, u)`. -/
+theorem hasDerivAt_of_eqOn_struweShape (hδ : 0 < δ) {c u r : ℝ} (hK : 1 ≤ K) {f : ℝ → ℝ}
+    (h : EqOn f (struweShape δ K c) (Ioo δ u)) (hr : r ∈ Ioo δ u) :
+    HasDerivAt f (1 / √(log (r / δ))) r :=
+  (hasDerivAt_struweShape hδ hK c hr.1).congr_of_eventuallyEq
+    (eventuallyEq_of_mem (Ioo_mem_nhds hr.1 hr.2) h)
+
 /-- A function that is equal to a Struwe shape on `(δ, u)` has the Struwe slope
 `1 / √(log (r / δ))` at every `r ∈ (δ, u)`. -/
 theorem deriv_of_eqOn_struweShape (hδ : 0 < δ) {c u r : ℝ} (hK : 1 ≤ K) {f : ℝ → ℝ}
     (h : EqOn f (struweShape δ K c) (Ioo δ u)) (hr : r ∈ Ioo δ u) :
-    deriv f r = 1 / √(log (r / δ)) := by
-  rw [← deriv_struweShape hδ hK c hr.1]
-  refine EventuallyEq.deriv_eq ?_
-  filter_upwards [Ioo_mem_nhds hr.1 hr.2] with x hx using h hx
+    deriv f r = 1 / √(log (r / δ)) :=
+  (hasDerivAt_of_eqOn_struweShape hδ hK h hr).deriv
 
 /-- The slope of a function that is equal to a Struwe shape on `(δ, u)`, for some `u > δ`,
 tends to `+∞` at `δ`. -/

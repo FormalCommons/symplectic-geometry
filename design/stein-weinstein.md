@@ -728,9 +728,9 @@ containing `ι '' closedBall 0 1`:
   at every `r > δ`,
   `χ (-8 * δ) r = √(64 * r ^ 2 - 64 * δ ^ 2)`, `χ ℓ r` equal to the
   standard `√(64 * r ^ 2 + ℓ * |ℓ|)` for `γ ≤ r`, and, for some
-  `r₀ ∈ Ioo δ γ`, for all `r ≥ r₀` when `ℓ` is near `-8 * δ` (as issue
-  14d7 needs; not for all `r > δ`, since for `-8 * δ < ℓ` the standard
-  leaf has a finite slope at `δ`),
+  `r₀ ∈ Ioo δ γ` with `3 * δ ≤ r₀`, for all `r ≥ r₀` when `ℓ` is near
+  `-8 * δ` (as issue 14d7 needs; not for all `r > δ`, since for
+  `-8 * δ < ℓ` the standard leaf has a finite slope at `δ`),
   for some `ℓ₃ ∈ Ioo (-8 * δ) 0` both
   `ContDiffOn ℝ ∞ (Function.uncurry χ) U` for some
   `U ∈ 𝓝ˢ (Icc (-8 * δ) ℓ₃ ×ˢ Ioi δ)` and
@@ -1750,7 +1750,7 @@ containing `ι '' closedBall 0 1`:
       where `m x y = -smoothedMax w_Q (-x) (-y)`. Its `u`-derivative is at
       most `c' + |V'| < 0`, as the partial derivatives of `smoothedMax`
       are nonnegative with sum `1`, and its `R`-derivative is
-      nonnegative. For `u ≤ u₀ + η`, `P (R - R_q) ≥ Q R - δ / 160`, as
+      nonnegative. For `u ≤ u₀ + η`, `P_u R ≥ Q R - δ / 160`, as
       `Q ≤ a ^ 2 / (4 * R_q) ≤ δ / 160` on `Icc R_q (R_q + a)`, and beyond
       `P_u' ≥ Q'` (`S` reaches `M₀` before `C_L + δ`); so the second
       argument exceeds the first by `w_Q` and `q u = c u + Q`: the
@@ -3302,15 +3302,15 @@ agree (forms pulled back by `Subtype.val`).
     and an open `O' ⊇ L`, `O' ⊆ O`, such that `χ` fixes the points of
     `K` and of `O'` at all times, fixes the points outside a compact
     subset of `V`, and `χ_1^* σ₁ = σ₀` near `K`. Proof: the relative
-    primitive `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub`
-    (`TubularNeighborhood/RelativePoincare.lean`), corrected near `L`
-    by the differential of a cut-off primitive of itself on `O`, so
-    that it vanishes near `L`; then
-    `TauCeti.SmoothTwoForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`
-    (`Moser/Family.lean`) with that primitive constant in time; its
-    Moser field vanishes where the primitive does, and a cut-off keeps
-    the support in `V`. Name:
-    `TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq_of_eqOn`.
+    primitive
+    `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn`
+    (`TubularNeighborhood/RelativePoincare.lean`), which vanishes near `L`;
+    then
+    `TauCeti.SmoothForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv`
+    (`Moser/Family.lean`) with that primitive constant in time, on its
+    domain intersected with `V ∪ O'`; its Moser field vanishes where the
+    primitive does. Name (the existing lemma, generalized):
+    `TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq`.
     In 18f, `g` is `ι` on `ball 0 r'`, `K = Δ` and `L` is a compact
     neighbourhood, inside `N`, of `ι '' sphere 0 1` and `p`. Expected
     size: 250 lines.
