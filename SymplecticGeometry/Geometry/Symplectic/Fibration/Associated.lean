@@ -677,12 +677,10 @@ theorem mpullback_proj_mpullback_fixedPointSection_associatedForm {σ : SmoothTw
           (associatedForm σ hμ hσG hA)) =
       SmoothForm.mapCoeff (momentMapCLM μ hμ.toIsMomentMap.contMDiff_of_neg v₀)
         (gaugeCurvature (GroupLieAlgebra.bracketL IG G) A) := by
-  rw [SmoothForm.mpullback_mpullback]
-  refine (SmoothForm.mpullback_congr _ (AssociatedBundle.contMDiff_chartedMk_left ∞ IB IF v₀)
-    (funext fun x ↦ ?_) _).trans (mpullback_chartedMk_left_associatedForm hμ hσG hA hv₀)
-  rw [Function.comp_apply, ManifoldTotalSpace.coe_projContMDiffMap,
-    AssociatedBundle.fixedPointSection_eq_mk hv₀ ((ManifoldTotalSpace.homeomorph G P).symm x).snd,
-    AssociatedBundle.chartedMk_apply]
+  rw [SmoothForm.mpullback_mpullback_of_comp_eq _ _ (contMDiff_id.prodMk contMDiff_const)
+    (AssociatedBundle.contMDiff_chartedMk ∞ IB IG IF)
+    (AssociatedBundle.fixedPointSection_comp_projContMDiffMap hv₀), SmoothForm.mpullback_mpullback]
+  exact mpullback_chartedMk_left_associatedForm hμ hσG hA hv₀
 
 /-- **Weinstein's construction.** Let `P` be a smooth principal `G`-bundle with a connection form
 `A`, and let `G` act on a manifold `F` preserving a closed two-form `σ`, with an equivariant moment
@@ -759,11 +757,7 @@ theorem IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm
         (AssociatedBundle.contMDiff_fixedPointSection ∞ IB IF hv₀)
         (associatedForm σ hμ hσG (isConnectionForm_mapCoeff_iff.2 hα)) =
       μ v₀ circleLieGenerator • hα.curvature := by
-  refine SmoothForm.mpullback_injective_of_surjective
-    (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff
-    (ManifoldTotalSpace.surjective_projContMDiffMap ∞ Circle P IB (𝓡 1))
-    ((ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1)).surjective_mfderiv
-      (by simp)) ?_
+  refine ManifoldTotalSpace.mpullback_projContMDiffMap_injective Circle P IB (𝓡 1) ?_
   rw [mpullback_proj_mpullback_fixedPointSection_associatedForm, hα.gaugeCurvature_mapCoeff,
     map_smul]
   refine SmoothBundleForm.ext fun x w ↦ ?_
