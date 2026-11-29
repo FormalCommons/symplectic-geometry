@@ -86,7 +86,7 @@ theorem exists_jetNormAt_conjWirtingerDeriv_div_le (r : ℕ) {A : ℝ} (hA : 0 <
       jetNormAt ℝ r (fun w ↦ f w / h w) z ≤ K * jetNormAt ℝ r f z := fun hf ↦
     hdivK hf hhr hhA hz
   have hdivC : ∀ {f : V → ℂ}, ContDiffAt ℝ r f z → ContDiffAt ℝ r (fun w ↦ f w / h w) z :=
-    fun {f} hf ↦ by simp_rw [div_eq_inv_mul, ← smul_eq_mul]; exact (hhr.inv hhz).smul hf
+    fun {f} hf ↦ by simp_rw [div_eq_inv_mul]; exact (hhr.inv hhz).mul hf
   have ha : ContDiffAt ℝ r (fun y ↦ Dg y / h y) z := hdivC hDgr
   have hq : ContDiffAt ℝ r (fun y ↦ g y / h y) z := hdivC hgr
   have hb : ContDiffAt ℝ r (fun y ↦ Dh y / h y) z := hdivC hDhr
