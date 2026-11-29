@@ -84,9 +84,13 @@ images of the tangent vectors has `(2π k)^(-1/2)` times its operator norm equal
 same way, for any function
 `f : M → ℂ`, the norm at `0` of the `∂̄` on the chart of its reading is
 `(2π k)^(-1/2)` times the operator norm of Tau Ceti's `∂̄` of `f` at `x`
-(`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFun_comp_chart_symm_zero`); its proof
-adapts that of `SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero`, for `∂`
-of the pencil quotient, to `∂̄` of any function. The
+(`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFun_comp_chart_symm_zero`), and that of the
+flat `∂` `SymplecticGeometry.flatDel` of its reading is `(2π k)^(-1/2)` times that of Tau Ceti's
+`∂` of `f` at `x` (`SymplecticGeometry.RescaledUnitaryCharts.norm_flatDel_comp_chart_symm_zero`).
+Both follow from the chain rule through the chart, which needs no differentiability of `f`
+(`PartialDiffeomorph.mvfderiv_apply_eq_fderiv_comp_symm`), and
+from the derivative of the chart carrying `J` to `J₀` there
+(`SymplecticGeometry.RescaledUnitaryCharts.mvfderiv_chart_apply_almostComplex`). The
 model `∂` is additive, and its norm is at most that of the model connection, which at `0` is the
 derivative of the reading, so `(2π k)^(-1/2) ‖∂ s(x)‖ ≤ D.jetNorm k 1 s x`
 (`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm`).
@@ -485,7 +489,7 @@ theorem exists_norm_zeroOnePart_powerConnection_le [FiniteDimensional ℝ E] [Co
   set a := ‖D.dbarReading k x (s k) 0‖
   have ha : a ≤ A * (k : ℝ) ^ (-1 / 2 : ℝ) := by
     have := (hk x).2
-    rw [dbarJetNorm_def, jetNormAt_zero] at this
+    rw [dbarJetNorm_zero] at this
     exact this.trans (by gcongr; exact le_max_left _ _)
   have hu : ‖u‖ ^ 2 ≤ 2 * Real.pi * k * B * ‖v‖ ^ 2 := by
     rw [← D.eval₂_apply_self_eq_norm_sq hk₀ x v, mul_assoc _ B]
@@ -634,40 +638,33 @@ theorem norm_dbarFun_comp_chart_symm_zero
     (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {f : M → ℂ} :
     ‖D.dbarFun k x (fun w ↦ f ((D.chart k x).symm w)) 0‖ =
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.dbarFunction f x‖ := by
-  have hz := D.zero_mem_chart_target hk x
-  have hx := D.chart_symm_zero hk x
-  -- `Φ` is the derivative of the inverse chart at the centre, a map into `T_x M`.
-  obtain ⟨Φ, hΦ⟩ : ∃ Φ : StdSpace ι →L[ℝ] TangentSpace I x,
-      Φ = mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm 0 := ⟨_, rfl⟩
-  -- The derivative of `f` at `x`, after `Φ`, is that of its reading at `0` (the chain rule).
-  have hd (u : StdSpace ι) :
-      mvfderiv I f x (Φ u) = fderiv ℝ (fun w ↦ f ((D.chart k x).symm w)) 0 u := by
-    have h : fderiv ℝ (fun w ↦ f ((D.chart k x).symm w)) 0 =
-        (mfderiv I 𝓘(ℝ, ℂ) f x).comp (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm 0) := by
-      have h := (D.chart k x).fderiv_comp_symm (by simp) f hz
-      rwa [hx] at h
-    rw [mvfderiv_apply_eq_mfderiv_apply, hΦ, h]
-    -- `ContinuousLinearMap.comp_apply`; it does not rewrite here, since `Φ` and the derivative of
-    -- the inverse chart differ in the base point of their tangent spaces.
-    rfl
-  -- At the centre, `Φ` carries `J₀` to `J`.
-  have hJ (u : StdSpace ι) : J x (Φ u) = Φ (stdComplexStructure ι u) := by
-    have h := J.mfderiv_symm_apply_chartPushforward_apply (D.chart k x) hz u
-    rw [D.chartPushforward_zero hk x, hx] at h
-    rw [hΦ]
-    exact h.symm
-  -- The derivative of the chart at its centre inverts `Φ`.
-  have hinv (v : TangentSpace I x) : Φ (mvfderiv I (D.chart k x) x v) = v := by
-    rw [hΦ]
-    exact D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x v
-  have hη (u : StdSpace ι) : J.dbarFunction f x (Φ u) =
-      D.dbarFun k x (fun w ↦ f ((D.chart k x).symm w)) 0 u := by
-    rw [J.dbarFunction_apply, hJ, hd, hd, dbarFun_apply, D.chartPushforward_zero hk x]
-    simp [smul_eq_mul]
-  have h (v : TangentSpace I x) : ‖J.dbarFunction f x v‖ =
-      ‖D.dbarFun k x (fun w ↦ f ((D.chart k x).symm w)) 0 (mvfderiv I (D.chart k x) x v)‖ := by
-    rw [← hη, hinv]
-  rw [D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0 h]
+  refine (D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0
+    (L := D.dbarFun k x (fun w ↦ f ((D.chart k x).symm w)) 0) fun v ↦ ?_).symm
+  rw [J.dbarFunction_apply,
+    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) (D.mem_source hk x) f v,
+    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) (D.mem_source hk x) f (J x v),
+    D.apply_self hk x, Function.comp_def,
+    D.mvfderiv_chart_apply_almostComplex hk, dbarFun_apply, D.chartPushforward_zero hk x,
+    smul_eq_mul]
+
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- **`∂` of a function at the centre of a chart.** Let the metric of `M` be
+`g(u, w) = σ(u, J w)` and `k₀ ≤ k` with `k ≠ 0`. For any function `f : M → ℂ`, the flat `∂`
+`SymplecticGeometry.flatDel` of its reading
+`w ↦ f ((D.chart k x).symm w)` in the chart centred at `x` has norm at `0` equal to
+`(2π k)^(-1/2)` times the operator norm of Tau Ceti's `∂` of `f` at `x`, `J.delFunction f x`. -/
+theorem norm_flatDel_comp_chart_symm_zero
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
+    (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {f : M → ℂ} :
+    ‖flatDel (fun w ↦ f ((D.chart k x).symm w)) 0‖ =
+      (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.delFunction f x‖ := by
+  refine (D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0
+    (L := flatDel (fun w ↦ f ((D.chart k x).symm w)) 0) fun v ↦ ?_).symm
+  rw [J.delFunction_apply,
+    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) (D.mem_source hk x) f v,
+    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) (D.mem_source hk x) f (J x v),
+    D.apply_self hk x, Function.comp_def,
+    D.mvfderiv_chart_apply_almostComplex hk, flatDel_apply, smul_eq_mul]
 
 variable [∀ y, Nonempty (P y)]
 

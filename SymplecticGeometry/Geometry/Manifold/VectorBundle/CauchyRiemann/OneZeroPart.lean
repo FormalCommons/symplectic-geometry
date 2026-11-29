@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
+public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
@@ -55,8 +56,11 @@ For a complex-valued one-form `η` and a vector `w` of the fibre, the two parts 
 `η ⊗ w = η.smulRight w` are `v ↦ ½ (η v ∓ i η (j v)) • w`
 (`TauCeti.SmoothAlmostComplexStructure.oneZeroPart_smulRight_apply`,
 `TauCeti.SmoothAlmostComplexStructure.zeroOnePart_smulRight_apply`). This is the computation inside
-Tau Ceti's proof of `TauCeti.SmoothAlmostComplexStructure.zeroOnePart_smulRight_eq_zero_iff`. In
-terms of the real one-forms `a = Re η + Im η ∘ j` and `b = Re η - Im η ∘ j` they are
+Tau Ceti's proof of `TauCeti.SmoothAlmostComplexStructure.zeroOnePart_smulRight_eq_zero_iff`. For
+the differential `η = dg_x` of a complex function `g`, the two parts are `∂g_x ⊗ w` and
+`∂̄g_x ⊗ w` (`TauCeti.SmoothAlmostComplexStructure.oneZeroPart_mvfderiv_smulRight`,
+`TauCeti.SmoothAlmostComplexStructure.zeroOnePart_mvfderiv_smulRight`). In terms of the real
+one-forms `a = Re η + Im η ∘ j` and `b = Re η - Im η ∘ j`, the two parts of `η ⊗ w` are
 `v ↦ ½ (a v - i a (j v)) • w` and `v ↦ ½ (b v + i b (j v)) • w`. If `j x` preserves the norms
 of a metric on `T_x M`, their operator norms are `‖a‖ ‖w‖ / 2` and `‖b‖ ‖w‖ / 2`
 (`TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_smulRight`,
@@ -212,6 +216,22 @@ theorem zeroOnePart_smulRight_apply (η : TangentSpace I x →L[ℝ] ℂ) (w : V
   simp only [smul_smul, ← add_smul]
   push_cast
   ring_nf
+
+/-- For a complex function `g`, the `(1,0)`-part of `dg_x ⊗ w` is `∂g_x ⊗ w`. -/
+theorem oneZeroPart_mvfderiv_smulRight (g : M → ℂ) (w : V x) :
+    j.oneZeroPart ((mvfderiv I g x).smulRight w) = (j.delFunction g x).smulRight w := by
+  ext v
+  rw [oneZeroPart_smulRight_apply, ContinuousLinearMap.smulRight_apply, j.delFunction_apply,
+    Complex.real_smul, smul_eq_mul]
+  simp
+
+/-- For a complex function `g`, the `(0,1)`-part of `dg_x ⊗ w` is `∂̄g_x ⊗ w`. -/
+theorem zeroOnePart_mvfderiv_smulRight (g : M → ℂ) (w : V x) :
+    j.zeroOnePart ((mvfderiv I g x).smulRight w) = (j.dbarFunction g x).smulRight w := by
+  ext v
+  rw [zeroOnePart_smulRight_apply, ContinuousLinearMap.smulRight_apply, j.dbarFunction_apply,
+    Complex.real_smul, smul_eq_mul]
+  simp
 
 /-- In terms of the real one-form `a = Re η + Im η ∘ j`, the `(1,0)`-part of `η ⊗ w` is
 `v ↦ ½ (a v - i a (j v)) • w`. -/

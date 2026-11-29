@@ -223,12 +223,9 @@ theorem image_annulus_subset_baseSet_clutchingLineBundle (i : ι) {r : ℝ} (hr 
         (clutchingLineBundle φ k hdisj).baseSet (some i) := by
   rw [baseSet_clutchingLineBundle_none, baseSet_clutchingLineBundle_some]
   rintro _ ⟨z, hz, rfl⟩
-  refine ⟨fun hzC ↦ ?_, (φ i).apply_mem_openDisc_iff.2 hz.2⟩
-  obtain ⟨j, w, hw : ‖(w : ℂ)‖ ≤ 1 / 2, hwz⟩ := mem_iUnion.1 hzC
-  obtain rfl := eq_of_mem_openDisc_of_mem_disc φ hdisj ((φ i).apply_mem_openDisc_iff.2 hz.2)
-    (hwz ▸ (φ j).apply_mem_disc_iff.2 (by linarith))
-  rw [(φ _).injective hwz] at hw
-  linarith [hz.1]
+  exact ⟨image_annulus_subset_compl_iUnion_image φ hdisj i hr
+    (mem_image_of_mem _ ⟨hz.1, hz.2.le⟩),
+    (φ i).apply_mem_openDisc_iff.2 hz.2⟩
 
 /-- The fibres of the clutching line bundle are complex vector spaces: they are `ℂ`. -/
 instance (x : M) : Module ℂ ((clutchingLineBundle φ k hdisj).Fiber x) :=
