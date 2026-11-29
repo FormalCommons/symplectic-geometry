@@ -49,8 +49,8 @@ the book has no counterpart of this step.
 
 ## Main results
 
-* `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData`: the
-  leaves `u ∈ [u_T, u₂)` satisfy the criterion over `R` at every `R > 0`.
+* `isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_mem_Ico`:
+  the leaves `u ∈ [u_T, u₂)` satisfy the criterion over `R` at every `R > 0`.
 
 ## References
 
@@ -75,7 +75,8 @@ height `R > 0`, the leaf `R ↦ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃
 `q = cylinderCurve w_Q c V Q P_u`, `P_u R = P (R - R_p u) + S (R - R_s u)`,
 `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` and
 `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`, satisfies the criterion over `R` at `R`. -/
-theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData (hδ : 0 < δ)
+theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_mem_Ico
+    (hδ : 0 < δ)
     (hχ₂ : ∀ ℓ ∈ Icc (-8 * δ) 1, ContDiffOn ℝ ∞ (χ ℓ) (Ioi δ))
     (hχ₅ : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r)
     (hχ₆ : ∀ r, χ (-8 * δ) r = √(64 * r ^ 2 - 64 * δ ^ 2))
