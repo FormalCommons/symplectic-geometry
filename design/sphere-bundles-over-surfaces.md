@@ -40,9 +40,11 @@ design files (`design/sphere-diffeomorphisms.md`,
   atlas exists. No structure bundles these data: statements take them as
   arguments, as part 48 does.
 - **Isomorphism over $B$.** Two bundles `π : M → S` and `π' : M' → S` are
-  isomorphic when some `Φ : M ≃ₘ⟮IM, IM'⟯ M'` has `π' ∘ Φ = π`. This is
-  written out where it is used, with no definition, since it has no API of
-  its own beyond `Diffeomorph.trans` and `Diffeomorph.symm`.
+  isomorphic when some `Φ : M ≃ₘ⟮IM, IM'⟯ M'` has `π' ∘ Φ = π`. When
+  `M` and `M'` are charted total spaces of fibre bundles over `S`, this is
+  `TauCeti.ManifoldTotalSpace.DiffeomorphicOver` (`FiberBundle/Basic.lean`),
+  with `refl`, `symm` and `trans`; for other bundles it is written out
+  where it is used.
 - **The product** is `Prod.fst : S × OnePoint ℂ → S`, with the atlas
   `productAtlas S (OnePoint ℂ)` whose every chart is the identity trivialization
   (`Topology/FiberBundle/Basic.lean`), with `isContMDiff_productAtlas`

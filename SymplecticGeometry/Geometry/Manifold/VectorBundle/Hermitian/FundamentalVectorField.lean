@@ -89,15 +89,15 @@ theorem alongMap_frame_one_rightFundamentalVectorField (cov : CovariantDerivativ
         (((h.symm φ).snd.frame : ℂ →L[ℂ] V (p φ)).restrictScalars ℝ)) ∘
         (fun z : Circle ↦ (z : ℂ)) := by
     funext z
-    -- The base point of `φ • z` is that of `φ` only propositionally, so generalize it.
-    have key : ∀ ψ : TotalSpace Circle (Fiber ℂ F V ℂ),
-        ψ = ⟨(h.symm φ).proj, op z • (h.symm φ).snd⟩ →
-        e.continuousLinearMapAt ℝ ψ.proj (ψ.snd.frame 1) =
-          e.continuousLinearMapAt ℝ (p φ) ((h.symm φ).snd.frame z) := by
-      rintro _ rfl
-      rw [Fiber.frame_op_circle_smul_apply, mul_one]
+    -- The base point of `φ • z` is that of `φ` only propositionally, so move along the point of
+    -- the total space, on which the reading does not depend in type.
     rw [Function.comp_apply, Function.comp_apply, sectionCoord_apply]
-    exact key _ (ManifoldTotalSpace.homeomorph_symm_smul _ _)
+    refine (congrArg (fun ψ : TotalSpace Circle (Fiber ℂ F V ℂ) ↦
+      e.continuousLinearMapAt ℝ ψ.proj (ψ.snd.frame 1))
+      (ManifoldTotalSpace.homeomorph_symm_smul _ _)).trans ?_
+    rw [Fiber.frame_op_circle_smul_apply, mul_one, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.coe_restrictScalars', ContinuousLinearEquiv.coe_coe,
+      LinearIsometryEquiv.coe_toContinuousLinearEquiv]
   have hcoe : MDifferentiableAt (𝓡 1) 𝓘(ℝ, ℂ) (fun z : Circle ↦ (z : ℂ)) 1 :=
     (contMDiff_coe_sphere (m := 1)).mdifferentiableAt one_ne_zero
   have hI : mvfderiv (𝓡 1) (fun z : Circle ↦ (z : ℂ)) 1 circleLieGenerator = Complex.I := by

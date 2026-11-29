@@ -7,9 +7,13 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
+public import SymplecticGeometry.Analysis.Calculus.FDeriv.RealTransverse
+public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
+import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 
 /-!
@@ -46,6 +50,35 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   connection reading minus the `∂̄` reading, and bounds the two terms by
   `SymplecticGeometry.exists_jetNormAt_modelConnection_le` and
   `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_dbarReading_le`.
+* `SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff`: where `J_z` is within
+  distance `1` of `J₀`, the reading of `∂ s` vanishes at `z` exactly when the `(1,0)`-part of
+  `D_k s` vanishes at `(D.chart k x).symm z`; the vectors `e_i` span for `J_z` there
+  (`SymplecticGeometry.eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero`).
+  Once `k` is large, this holds at every `z` with `‖z‖ ≤ 2`
+  (`RescaledUnitaryCharts.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one`).
+* `SymplecticGeometry.RescaledUnitaryCharts.norm_delReading_zero`: for the metric of `(σ, J)`,
+  the norm of the reading of `∂ s` at the centre is `(2π k)^(-1/2)` times the norm of the
+  `(1,0)`-part of `D_k s` at `x`, from
+  `SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq`, since
+  `J_0 = J₀` and the norm of a functional complex linear for `J₀` is that of its values on the
+  `e_i` (`SymplecticGeometry.norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single`).
+* `SymplecticGeometry.RescaledUnitaryCharts.delTransversalityQuantity`: for
+  `u = D.delReading k x s`, the larger of `‖u 0‖` and the reciprocal of the least norm of a right
+  inverse of `fderiv ℝ u 0` (`ContinuousLinearMap.rightInverseNorm`), and
+  `SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseDel η s`: for `k` large, `η` is at
+  most this quantity at every point.
+* `SymplecticGeometry.RescaledUnitaryCharts.le_delTransversalityQuantity_iff`: for `ι` nonempty,
+  `η` is at most the quantity exactly when `‖u 0‖ < η` forces
+  `η * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖` for every `v`, since source and target have the same real
+  dimension (`ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le`). So real
+  transversality of `u` at `0` (`SymplecticGeometry.IsRealTransverseOn`) bounds the quantity
+  below:
+  `SymplecticGeometry.RescaledUnitaryCharts.le_delTransversalityQuantity_of_isRealTransverseOn`.
+  In dimension zero the quantity is `0`
+  (`SymplecticGeometry.RescaledUnitaryCharts.delTransversalityQuantity_of_isEmpty`).
+* `SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseDel.of_isRealTransverseOn`: for
+  `ι` nonempty, if for `k` large the reading of `∂ (s k)` is real transverse to `0` with constant
+  `η` at the centre of every chart, then `s` is uniformly transverse in the sense of `∂`.
 
 ## References
 
@@ -250,6 +283,229 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
         gcongr
         nlinarith [mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ (A + ‖K'‖ * A) * J1)]
     _ = ‖T‖ * (A + ‖K'‖ * A + B) * (1 + ‖z‖) ^ 2 * J1 := by ring
+
+/-! ### Zeros and the value at the centre -/
+
+/-- **The reading of `∂ s` vanishes exactly where `∂ s` does.** For `k₀ ≤ k`, at a point `z` of
+the ball of radius `ρ₀ * √k` where the reading of `s` is differentiable and the structure `J_z`
+pushed forward by the chart is within distance `1` of `J₀` in operator norm, the reading of `∂ s`
+at `z` is zero if and only if the `(1,0)`-part `J.oneZeroPart` of `D_k s` vanishes at
+`(D.chart k x).symm z`. -/
+theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnectionForm α) {k : ℕ}
+    (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y} {z : StdSpace ι}
+    (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z)
+    (hJ : ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
+        LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1) :
+    D.delReading k x s z = 0 ↔
+      J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z)) = 0 := by
+  set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
+  set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+    (D.connectionReading k x s z)
+  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz
+  have hy : (D.chart k x).symm z ∈ (D.chart k x).source := (D.chart k x).map_target hzt
+  -- `J_z` squares to `-1`, so the complex-linear part `ℓ` is complex linear for `J_z`.
+  have hJJ (v : StdSpace ι) : Jz (Jz v) = -v := by
+    have hψ : MDifferentiableAt I 𝓘(ℝ, StdSpace ι) (D.chart k x) ((D.chart k x).symm z) :=
+      (D.chart k x).mdifferentiableAt (by simp) hy
+    have hψs : MDifferentiableAt 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z :=
+      (D.chart k x).symm.mdifferentiableAt (by simp) (by simpa using hzt)
+    have h := (J.toContMDiff ⊤).chartPushforward_apply_chartPushforward_apply
+      (D.chart k x).toOpenPartialHomeomorph hzt hψ hψs v
+    rwa [SmoothAlmostComplexStructure.toContMDiff_chartPushforward] at h
+  have hℓJ := isComplexLinear_complexLinearPartContinuousLinearMap
+    (ContinuousLinearMap.ext hJJ) (Complex.smulIEquiv_comp_smulIEquiv ℂ)
+    (D.connectionReading k x s z)
+  rw [Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at hℓJ
+  have hdi (i : ι) : D.delReading k x s z i =
+      ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
+    rw [delReading_def, PiLp.toLp_apply]
+  have hdel : D.delReading k x s z = 0 ↔ ℓ = 0 := by
+    refine ⟨fun h0 ↦ eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero hJ hℓJ
+      fun i ↦ ?_, fun h0 ↦ ?_⟩
+    · rw [← hdi, h0, PiLp.zero_apply]
+    · ext i
+      rw [hdi, h0, zero_apply, PiLp.zero_apply]
+  -- `ℓ` is `∂ s` read through the derivative of the inverse chart and the frame.
+  have hpart (v : StdSpace ι) :
+      J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z))
+          (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z v) =
+        AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
+          (PowerModel.toComplex.symm (ℓ v)) := by
+    rw [D.oneZeroPart_powerConnection_chart_symm_apply hα hk hz hs v,
+      complexLinearPartContinuousLinearMap_apply_apply,
+      Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+  rw [hdel]
+  constructor
+  · intro h0
+    ext u
+    rw [← (D.chart k x).mfderiv_symm_apply_mfderiv_apply_of_mem_target (by simp) hzt u]
+    have hmk (w : StdSpace ι) : AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
+        ((PowerModel.toComplex (k := k)).symm (ℓ w)) = 0 := by
+      rw [h0, zero_apply, map_zero, ← AssociatedBundle.mkLinearIsometryEquiv_apply (𝕜 := ℂ),
+        map_zero]
+    exact (hpart _).trans ((hmk _).trans (zero_apply _).symm)
+  · intro h0
+    ext v
+    have hv := hpart v
+    rw [h0, zero_apply, eq_comm, ← AssociatedBundle.mkLinearIsometryEquiv_apply (𝕜 := ℂ),
+      LinearIsometryEquiv.map_eq_zero_iff, LinearIsometryEquiv.map_eq_zero_iff] at hv
+    rw [hv, zero_apply]
+
+omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- For `ρ₀ > 0` and all `k` large enough, `k₀ ≤ k`, and every point `z` with `‖z‖ ≤ 2` lies in
+the ball of radius `ρ₀ * √k`, where the structure pushed forward by the chart centred at any `x`
+is within distance `1` of `J₀` in operator norm: the hypotheses of
+`SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff`. -/
+theorem eventually_mem_ball_and_norm_chartPushforward_sub_lt_one (hρ₀ : 0 < ρ₀) :
+    ∀ᶠ k : ℕ in Filter.atTop, k₀ ≤ k ∧ ∀ (x : M) {z : StdSpace ι}, ‖z‖ ≤ 2 →
+      z ∈ ball 0 (ρ₀ * √k) ∧ ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
+        LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1 := by
+  set C := max (D.bound 1) 0
+  have hC : 0 ≤ C := le_max_right _ _
+  have hsqrt : Filter.Tendsto (fun k : ℕ ↦ √(k : ℝ)) Filter.atTop Filter.atTop :=
+    Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [Filter.eventually_ge_atTop k₀,
+    hsqrt.eventually_gt_atTop (max (2 / ρ₀) (2 * C))] with k hk hk'
+  refine ⟨hk, fun x z hz ↦ ?_⟩
+  have h1 : 2 < √(k : ℝ) * ρ₀ := (div_lt_iff₀ hρ₀).1 ((le_max_left _ _).trans_lt hk')
+  have h2 : 2 * C < √(k : ℝ) := (le_max_right _ _).trans_lt hk'
+  have hzb : z ∈ ball 0 (ρ₀ * √k) := by
+    rw [mem_ball_zero_iff]
+    linarith
+  refine ⟨hzb, (D.norm_chartPushforward_sub_le hk x hzb).trans_lt ?_⟩
+  rw [div_lt_one (by linarith)]
+  nlinarith [norm_nonneg z]
+
+/-- **The reading of `∂ s` at the centre.** Let the metric of `M` be `g(u, w) = σ(u, J w)`,
+`k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. If the reading of `s` in the chart centred at `x` is
+differentiable at `0`, the norm of the reading of `∂ s` at `0` is `(2π k)^(-1/2)` times the
+operator norm of the `(1,0)`-part `J.oneZeroPart` of `D_k s` at `x`. -/
+theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [∀ y, Nonempty (P y)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
+    {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
+    ‖D.delReading k x s 0‖ =
+      (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.oneZeroPart (powerConnection α k s x)‖ := by
+  have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 =
+      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
+    ContinuousLinearMap.ext (D.chartPushforward_zero hk x)
+  have hdel : D.delReading k x s 0 = WithLp.toLp 2 fun i ↦ modelDel (D.reading k x s) 0
+      (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
+    ext i
+    rw [delReading_apply, hJ, LinearMap.coe_toContinuousLinearMap, PiLp.toLp_apply,
+      modelDel_apply_eq_complexLinearPart, connectionReading_def]
+  have hJ₀ := isComplexLinear_complexLinearPartContinuousLinearMap
+    (stdComplexStructure ι).toContinuousLinearMap_mul_self (Complex.smulIEquiv_comp_smulIEquiv ℂ)
+    (modelConnection (D.reading k x s) 0)
+  rw [← modelDel_def, LinearMap.coe_toContinuousLinearMap,
+    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at hJ₀
+  rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs,
+    norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single hJ₀, hdel]
+
+/-! ### The transversality quantity of `∂ s` -/
+
+/-- The **transversality quantity of `∂ s`** at `x`, read in the chart and the frame centred at
+`x`: `max ‖u 0‖ (rightInverseNorm (fderiv ℝ u 0))⁻¹` for `u = D.delReading k x s`, where
+`ContinuousLinearMap.rightInverseNorm` is the least norm of a right inverse, and its reciprocal
+is `0` when the derivative is not onto.
+
+The reciprocal is also `0` when `ι` is empty, since then `0` is a right inverse of the zero map
+between zero spaces: the quantity is then `0` (`delTransversalityQuantity_of_isEmpty`), and
+`le_delTransversalityQuantity_iff` takes `[Nonempty ι]`. -/
+noncomputable def delTransversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) : ℝ :=
+  max ‖D.delReading k x s 0‖
+    (ContinuousLinearMap.rightInverseNorm (fderiv ℝ (D.delReading k x s) 0))⁻¹
+
+theorem delTransversalityQuantity_def (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
+    D.delTransversalityQuantity k s x =
+      max ‖D.delReading k x s 0‖
+        (ContinuousLinearMap.rightInverseNorm (fderiv ℝ (D.delReading k x s) 0))⁻¹ :=
+  (rfl)
+
+/-- The norm of the reading of `∂ s` at the centre is at most the transversality quantity. -/
+theorem norm_le_delTransversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
+    ‖D.delReading k x s 0‖ ≤ D.delTransversalityQuantity k s x := by
+  rw [delTransversalityQuantity_def]
+  exact le_max_left _ _
+
+/-- The reciprocal of the least norm of a right inverse of the derivative at the centre of the
+reading of `∂ s` is at most the transversality quantity. -/
+theorem inv_rightInverseNorm_le_delTransversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y)
+    (x : M) :
+    (ContinuousLinearMap.rightInverseNorm (fderiv ℝ (D.delReading k x s) 0))⁻¹ ≤
+      D.delTransversalityQuantity k s x := by
+  rw [delTransversalityQuantity_def]
+  exact le_max_right _ _
+
+theorem delTransversalityQuantity_nonneg (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
+    0 ≤ D.delTransversalityQuantity k s x :=
+  (norm_nonneg _).trans (D.norm_le_delTransversalityQuantity k s x)
+
+/-- In dimension zero the transversality quantity of `∂ s` is `0`. -/
+theorem delTransversalityQuantity_of_isEmpty [IsEmpty ι] (k : ℕ) (s : Π y, PowerBundle P k y)
+    (x : M) : D.delTransversalityQuantity k s x = 0 := by
+  rw [delTransversalityQuantity_def, Subsingleton.elim (D.delReading k x s 0) 0, norm_zero,
+    ContinuousLinearMap.rightInverseNorm_eq_zero_of_subsingleton, inv_zero, max_self]
+
+/-- **The transversality quantity of `∂ s` and lower bounds.** For `ι` nonempty, `η` is at
+most the transversality quantity of `∂ s` at `x` exactly when, if the reading
+`u = D.delReading k x s` has `‖u 0‖ < η`, its derivative at `0` is bounded below by `η`:
+`η * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖` for every `v`. -/
+theorem le_delTransversalityQuantity_iff [Nonempty ι] {η : ℝ} (k : ℕ)
+    (s : Π y, PowerBundle P k y) (x : M) :
+    η ≤ D.delTransversalityQuantity k s x ↔
+      (‖D.delReading k x s 0‖ < η →
+        ∀ v, η * ‖v‖ ≤ ‖fderiv ℝ (D.delReading k x s) 0 v‖) := by
+  rw [delTransversalityQuantity_def, le_max_iff,
+    ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le
+      (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm,
+    ← not_le, or_iff_not_imp_left, not_le]
+
+/-- **Real transversality bounds the transversality quantity of `∂ s`.** For `ι` nonempty, if
+the reading of `∂ s` in the chart centred at `x` is real transverse to `0` with
+constant `η` at the centre, then `η` is at most the transversality quantity of `∂ s` at `x`. -/
+theorem le_delTransversalityQuantity_of_isRealTransverseOn [Nonempty ι] {η : ℝ} {k : ℕ}
+    {s : Π y, PowerBundle P k y} {x : M}
+    (h : IsRealTransverseOn η (D.delReading k x s) {0}) :
+    η ≤ D.delTransversalityQuantity k s x :=
+  (D.le_delTransversalityQuantity_iff k s x).2 fun hu ↦
+    isRealTransverseOn_singleton_iff.1 h hu.le
+
+/-- A sequence `s` of sections, `s k` of `PowerBundle P k`, is **uniformly transverse in the
+sense of `∂`** with constant `η` when, for `k` large, `η` is at most the transversality quantity
+of `∂ (s k)` at every point. -/
+def IsUniformlyTransverseDel (η : ℝ) (s : ∀ k : ℕ, Π y, PowerBundle P k y) : Prop :=
+  ∀ᶠ k in Filter.atTop, ∀ x : M, η ≤ D.delTransversalityQuantity k (s k) x
+
+theorem isUniformlyTransverseDel_def {η : ℝ} {s : ∀ k : ℕ, Π y, PowerBundle P k y} :
+    D.IsUniformlyTransverseDel η s ↔
+      ∀ᶠ k in Filter.atTop, ∀ x : M, η ≤ D.delTransversalityQuantity k (s k) x :=
+  Iff.rfl
+
+variable {D} in
+/-- Uniform transversality in the sense of `∂` with a constant `η` gives it with every smaller
+constant. -/
+theorem IsUniformlyTransverseDel.mono {η η' : ℝ} {s : ∀ k : ℕ, Π y, PowerBundle P k y}
+    (hs : D.IsUniformlyTransverseDel η s) (hη : η' ≤ η) : D.IsUniformlyTransverseDel η' s :=
+  Filter.Eventually.mono hs fun _ hk x ↦ hη.trans (hk x)
+
+variable {D} in
+/-- Uniform transversality in the sense of `∂` depends only on the sections for `k` large. -/
+theorem IsUniformlyTransverseDel.congr {η : ℝ} {s t : ∀ k : ℕ, Π y, PowerBundle P k y}
+    (hs : D.IsUniformlyTransverseDel η s) (hst : ∀ᶠ k in Filter.atTop, s k = t k) :
+    D.IsUniformlyTransverseDel η t :=
+  Filter.Eventually.mono (hs.and hst) fun _ ⟨hk, he⟩ ↦ he ▸ hk
+
+/-- **Real transversality gives uniform transversality in the sense of `∂`.** For `ι` nonempty,
+if for `k` large the reading of `∂ (s k)` in the chart centred at every `x` is real transverse to
+`0` with constant `η` at the centre, then `s` is uniformly transverse in the sense of `∂` with
+constant `η`. -/
+theorem IsUniformlyTransverseDel.of_isRealTransverseOn [Nonempty ι] {η : ℝ}
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y}
+    (h : ∀ᶠ k in Filter.atTop, ∀ x : M, IsRealTransverseOn η (D.delReading k x (s k)) {0}) :
+    D.IsUniformlyTransverseDel η s :=
+  h.mono fun _ hk x ↦ D.le_delTransversalityQuantity_of_isRealTransverseOn (hk x)
 
 end RescaledUnitaryCharts
 
