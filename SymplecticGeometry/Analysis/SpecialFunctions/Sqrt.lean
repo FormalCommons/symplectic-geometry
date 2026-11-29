@@ -18,6 +18,8 @@ import TauCeti.Analysis.Real.Sqrt
 
 * `Real.hasDerivAt_sqrt_sub` and `Real.deriv_sqrt_sub`: the map `r ↦ √(a r² - c)` has
   derivative `a r / √(a r² - c)` at each `r` with `a r² - c ≠ 0`.
+* `Real.hasDerivAt_sqrt_mul_sq_add` and `Real.deriv_sqrt_mul_sq_add`: the same for the map
+  `r ↦ √(a r² + c)`, with derivative `a r / √(a r² + c)` where `a r² + c ≠ 0`.
 * `Real.deriv_sqrt_mul_sq_add_le`: for `0 ≤ a` and `0 ≤ c`, the slope of `r ↦ √(a r² + c)` is at
   most `√a` at every `r`.
 * `Real.iteratedDeriv_two_sqrt_sub`: its second derivative is `-a c / √(a r² - c)³` at each
@@ -45,16 +47,29 @@ namespace Real
 
 open TauCeti
 
-/-- The map `r ↦ √(a r² - c)` has derivative `a r / √(a r² - c)` at each `r` with
-`a r² - c ≠ 0`. -/
-theorem hasDerivAt_sqrt_sub {a c r : ℝ} (h : a * r ^ 2 - c ≠ 0) :
-    HasDerivAt (fun r ↦ √(a * r ^ 2 - c)) (a * r / √(a * r ^ 2 - c)) r := by
-  have hq : HasDerivAt (fun r ↦ a * r ^ 2 - c) (a * (2 * r)) r := by
-    simpa using ((hasDerivAt_pow 2 r).const_mul a).sub_const c
+/-- The map `r ↦ √(a r² + c)` has derivative `a r / √(a r² + c)` at each `r` with
+`a r² + c ≠ 0`. -/
+theorem hasDerivAt_sqrt_mul_sq_add {a c r : ℝ} (h : a * r ^ 2 + c ≠ 0) :
+    HasDerivAt (fun r ↦ √(a * r ^ 2 + c)) (a * r / √(a * r ^ 2 + c)) r := by
+  have hq : HasDerivAt (fun r ↦ a * r ^ 2 + c) (a * (2 * r)) r := by
+    simpa using ((hasDerivAt_pow 2 r).const_mul a).add_const c
   convert hq.sqrt h using 1
   rcases h.lt_or_gt with h | h
   · simp [sqrt_eq_zero'.2 h.le]
   · field_simp
+
+/-- The derivative of `r ↦ √(a r² + c)` at each `r` with `a r² + c ≠ 0` is
+`a r / √(a r² + c)`. -/
+theorem deriv_sqrt_mul_sq_add {a c r : ℝ} (h : a * r ^ 2 + c ≠ 0) :
+    deriv (fun r ↦ √(a * r ^ 2 + c)) r = a * r / √(a * r ^ 2 + c) :=
+  (hasDerivAt_sqrt_mul_sq_add h).deriv
+
+/-- The map `r ↦ √(a r² - c)` has derivative `a r / √(a r² - c)` at each `r` with
+`a r² - c ≠ 0`. -/
+theorem hasDerivAt_sqrt_sub {a c r : ℝ} (h : a * r ^ 2 - c ≠ 0) :
+    HasDerivAt (fun r ↦ √(a * r ^ 2 - c)) (a * r / √(a * r ^ 2 - c)) r := by
+  simpa only [← sub_eq_add_neg] using
+    hasDerivAt_sqrt_mul_sq_add (c := -c) (by rwa [← sub_eq_add_neg])
 
 /-- The derivative of `r ↦ √(a r² - c)` at each `r` with `a r² - c ≠ 0` is
 `a r / √(a r² - c)`. -/
@@ -66,10 +81,7 @@ theorem deriv_sqrt_sub {a c r : ℝ} (h : a * r ^ 2 - c ≠ 0) :
 theorem deriv_sqrt_mul_sq_add_le {a c r : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) :
     deriv (fun r ↦ √(a * r ^ 2 + c)) r ≤ √a := by
   rcases (add_nonneg (mul_nonneg ha (sq_nonneg r)) hc).lt_or_eq with h | h
-  · have e : (fun r ↦ √(a * r ^ 2 + c)) = fun r ↦ √(a * r ^ 2 - -c) := by
-      simp only [sub_neg_eq_add]
-    rw [e, deriv_sqrt_sub (by rw [sub_neg_eq_add]; exact h.ne'), sub_neg_eq_add,
-      div_le_iff₀ (sqrt_pos.2 h), ← sqrt_mul ha]
+  · rw [deriv_sqrt_mul_sq_add h.ne', div_le_iff₀ (sqrt_pos.2 h), ← sqrt_mul ha]
     exact le_sqrt_of_sq_le (by nlinarith [mul_nonneg ha hc])
   · -- Where `a r² + c = 0` the map has a local minimum, so its slope there is `0`.
     have hmin : IsLocalMin (fun r ↦ √(a * r ^ 2 + c)) r :=
