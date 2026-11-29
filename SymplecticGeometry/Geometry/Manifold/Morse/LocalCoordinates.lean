@@ -126,8 +126,7 @@ private theorem mul_le_inner_of_forall_mul_norm_le {V : Type*} [NormedAddCommGro
   have h₂ : ‖G‖ ^ 2 ≤ C ^ 2 * ‖D‖ ^ 2 := by
     have hG : ‖G‖ ^ 2 ≤ ‖D‖ * (C * ‖G‖) := by
       calc ‖G‖ ^ 2 = D (A G) := by rw [hD, real_inner_self_eq_norm_sq]
-        _ ≤ ‖D‖ * ‖A G‖ := (le_abs_self _).trans (D.le_opNorm _)
-        _ ≤ _ := by gcongr; exact hup G
+        _ ≤ _ := (le_abs_self _).trans (D.le_opNorm_of_le (hup G))
     rcases (norm_nonneg G).eq_or_lt with h0 | h0
     · rw [← h0, zero_pow two_ne_zero]
       positivity
