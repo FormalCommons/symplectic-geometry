@@ -171,32 +171,31 @@ pull-back along the fibre inclusion `v ↦ e⁻¹ (b, v)` over some `b ∈ U` is
 Then on `W` the pull-back of `σ` along the fibre coordinate `x ↦ (e x).2` minus the restriction
 of `τ₀` is exact. -/
 theorem mpullback_snd_sub_mem_exactForms_of_map_eq [IsManifold IF ∞ F] [IsManifold IM ∞ M]
-    (he : ContMDiffOn IM (IB.prod IF) ∞ e e.source)
-    (he' : ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (he : e.IsContMDiff ∞ IB IF IM)
     {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ e.baseSet)
     (hUc : SymplecticGeometry.IsSmoothlyContractible IB U) {W : TopologicalSpace.Opens M}
     (hW : (W : Set M) ⊆ proj ⁻¹' U) {σ : SmoothForm IF F ℝ k} (hσ : σ.IsClosed)
     {τ₀ : SmoothForm IM M ℝ k} (hτ₀ : τ₀.IsClosed) {b : B} (hb : b ∈ U)
     (h : deRhamCohomology.map (e.fiberInclusionMap (hU hb))
-        (e.contMDiff_fiberInclusionMap he' (hU hb)) k
+        (e.contMDiff_fiberInclusionMap he.contMDiffOn_symm (hU hb)) k
         (deRhamCohomology.mk IM k ⟨τ₀, hτ₀.mem_closedForms⟩) =
       deRhamCohomology.mk IF k ⟨σ, hσ.mem_closedForms⟩) :
-    SmoothForm.mpullback _ (e.contMDiff_snd_subtypeVal he fun _ hx ↦
+    SmoothForm.mpullback _ (e.contMDiff_snd_subtypeVal he.contMDiffOn fun _ hx ↦
         e.mem_source.2 (hU (hW hx))) σ -
       SmoothForm.mpullback _ contMDiff_subtypeVal τ₀ ∈ exactForms IM W k := by
   obtain ⟨c, G, hG, hG₀, hG₁⟩ := SymplecticGeometry.isSmoothlyContractible_def.1 hUc
   have hWs : ∀ x : W, (x : M) ∈ e.source := fun x ↦
     e.mem_source.2 (hU (hW x.property))
   set p : W → F := fun x ↦ (e x).2
-  have hp : ContMDiff IM IF ∞ p := e.contMDiff_snd_subtypeVal he fun x hx ↦ hWs ⟨x, hx⟩
+  have hp : ContMDiff IM IF ∞ p := e.contMDiff_snd_subtypeVal he.contMDiffOn fun x hx ↦ hWs ⟨x, hx⟩
   -- The base coordinate of `e` on `W`, as a map to `U`.
   set q : W → U := fun x ↦ ⟨(e x).1, by rw [e.coe_fst (hWs x)]; exact hW x.property⟩
   have hq : ContMDiff IM IB ∞ q := by
     rw [← ContMDiff.subtypeVal_comp_iff]
-    exact (contMDiff_fst.comp_contMDiffOn he).comp_contMDiff contMDiff_subtypeVal hWs
-  have hsymm := e.contMDiff_symm_val_prod he' hU
+    exact (contMDiff_fst.comp_contMDiffOn he.contMDiffOn).comp_contMDiff contMDiff_subtypeVal hWs
+  have hsymm := e.contMDiff_symm_val_prod he.contMDiffOn_symm hU
   -- The fibre inclusion over the centre `c` of the contraction.
-  have hc := e.contMDiff_fiberInclusionMap he' (hU c.property)
+  have hc := e.contMDiff_fiberInclusionMap he.contMDiffOn_symm (hU c.property)
   -- Contracting the base coordinate is a homotopy from `j_c ∘ p` to the inclusion of `W`.
   have hH := deRhamCohomology.map_eq_of_homotopy (hc.comp hp) contMDiff_subtypeVal
     (hsymm.comp ((hG.comp (hq.prodMap contMDiff_id)).prodMk (hp.comp contMDiff_fst)))
@@ -204,7 +203,7 @@ theorem mpullback_snd_sub_mem_exactForms_of_map_eq [IsManifold IF ∞ F] [IsMani
     (fun x ↦ by simpa [hG₁, q, p] using e.toOpenPartialHomeomorph.left_inv (hWs x)) k
   -- Moving the base point from `c` to `b` along the contraction.
   have hH' := deRhamCohomology.map_eq_of_homotopy hc
-    (e.contMDiff_fiberInclusionMap he' (hU hb))
+    (e.contMDiff_fiberInclusionMap he.contMDiffOn_symm (hU hb))
     (hsymm.comp ((hG.comp ((contMDiff_const (c := (⟨b, hb⟩ : U))).prodMk
       contMDiff_snd)).prodMk contMDiff_fst))
     (fun v ↦ by simp [hG₀, e.coe_fiberInclusionMap])
@@ -264,7 +263,7 @@ theorem exists_isClosed_restricts_of_map_eq [IsManifold IB ∞ B] [FiniteDimensi
     TauCeti.mpullback IM IF (fun y ↦ (A.trivAt b y).2) σ.val
   -- Over `U b`, it differs from `τ₀` by the derivative of a form `η b`.
   have hex := fun b ↦ (A.trivAt b).mpullback_snd_sub_mem_exactForms_of_map_eq
-    (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hUe b) (hUc b) (W := W b)
+    (hA.isContMDiff_trivAt b) (hUe b) (hUc b) (W := W b)
     subset_rfl hσ hτ₀c (hbU b) (h b b _)
   simp only [exactForms_succ, LinearMap.mem_range] at hex
   choose η hη using hex
