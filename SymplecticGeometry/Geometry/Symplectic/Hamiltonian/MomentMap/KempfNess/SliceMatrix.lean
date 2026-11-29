@@ -379,19 +379,12 @@ theorem IsComplexifiedAction.mfderiv_sliceMatrix_one_cplx :
         sliceMatrixCLM b ∘ T :=
       funext fun g ↦ (h.coe_sliceMatrix_apply g).trans
         (h.matrixOrthonormal_sliceRepresentation_eq b hd g)
-    -- The chain rule, for `sliceMatrixCLM b` and for evaluation at `b j`. The derivative of a
-    -- continuous linear map is stated on the model spaces, and `rw` does not see through the
-    -- tangent spaces to them, hence `erw`.
-    have hcomp := mfderiv_comp_apply 1 (sliceMatrixCLM b).mdifferentiableAt hT W
-    erw [ContinuousLinearMap.mfderiv_eq] at hcomp
-    have happly := mfderiv_comp_apply 1 (ContinuousLinearMap.apply ℝ E'
-      ((b j : complexOrbitNormal I G J x) : TangentSpace I' x)).mdifferentiableAt hT W
-    erw [ContinuousLinearMap.mfderiv_eq] at happly
-    rw [hfun]
-    refine (congrArg (fun A : Matrix ι ι ℂ ↦ A i j) hcomp).trans ?_
-    refine (sliceMatrixCLM_apply_apply b _ i j).trans ?_
-    exact congrArg (sliceEntry b i)
-      (happly.symm.trans (mfderiv_tangentRepresentation_restrict_inclusion_apply_one hle dK hd W _))
+    rw [hfun, ((sliceMatrixCLM b).hasMFDerivAt.comp 1 hT.hasMFDerivAt).mfderiv]
+    refine (sliceMatrixCLM_apply_apply b _ i j).trans (congrArg (sliceEntry b i) ?_)
+    have happly := ((ContinuousLinearMap.apply ℝ E' ((b j : complexOrbitNormal I G J x) :
+        TangentSpace I' x)).hasMFDerivAt.comp 1 hT.hasMFDerivAt).mfderiv
+    exact (congrArg (· W) happly).symm.trans
+      (mfderiv_tangentRepresentation_restrict_inclusion_apply_one hle dK hd W _)
   have hA := h.isotropyLinearization_of_coe_eq_cplx (x := x)
     (ζ := ⟨Gc₀.subtype.groupLieAlgebraMap 𝓘(ℝ, EC₀) IC Z,
       dK.groupLieAlgebraMap_subtype_mem_isotropy_of_le (I' := I') hle Z⟩)
