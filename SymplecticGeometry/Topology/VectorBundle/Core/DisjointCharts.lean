@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Operator.Completeness
 public import Mathlib.Topology.VectorBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Core.TwoChart
 
