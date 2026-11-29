@@ -61,6 +61,8 @@ normed space fibre, packages the identification with the total space as a diffeo
   `a`.
 * `TauCeti.ManifoldTotalSpace.mpullback_add_mpullback_proj_apply`: the pull-back of `α + π^* a`
   along a section is the pull-back of `α` plus `a`.
+* `TauCeti.ManifoldTotalSpace.mpullback_projContMDiffMap_injective`: pull-back of smooth forms
+  along the projection is injective.
 * `TauCeti.ManifoldTotalSpace.compactSpace`: the charted total space is compact when the base and
   the model fibre are, as Tau Ceti's `FiberBundle.compactSpace_totalSpace` says of
   `Bundle.TotalSpace F E`.
@@ -325,6 +327,15 @@ theorem mpullback_add_mpullback_proj_apply
       TauCeti.mpullback IB (IB.prod IF) (fun b ↦ homeomorph F E ⟨b, τ b⟩) α.val x + a.val x := by
   rw [Submodule.coe_add, SmoothForm.coe_mpullback, mpullback_add, Pi.add_apply,
     mpullback_mpullback_proj_apply a.val hτ]
+
+variable (F E IB IF) in
+/-- Pull-back of smooth forms along the projection of the charted total space of a smooth fibre
+bundle with nonempty manifold fibre is injective: the projection is a surjective submersion. -/
+theorem mpullback_projContMDiffMap_injective [Nonempty F] :
+    Function.Injective (SmoothForm.mpullback (F := G) (k := k) (projContMDiffMap ∞ F E IB IF)
+      (projContMDiffMap ∞ F E IB IF).contMDiff) :=
+  SmoothForm.mpullback_injective_of_surjective _ (surjective_projContMDiffMap ∞ F E IB IF)
+    ((isSubmersion_projContMDiffMap ∞ F E IB IF).surjective_mfderiv (by simp))
 
 end Pullback
 
