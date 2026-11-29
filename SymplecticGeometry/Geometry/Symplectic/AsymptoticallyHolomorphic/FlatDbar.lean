@@ -123,9 +123,9 @@ In the same way the flat `∂` agrees with Tau Ceti's `delFunction` by
 and `delFunction_smul`.
 
 The model `∂̄` is `modelDbarWith` for the constant field `J₀`, and its API is the constant-`J₀`
-case of that of `modelDbarWith`. The model `∂` is Tau Ceti's
-`complexLinearPartContinuousLinearMap` applied to the model connection, and its linearity and
-Leibniz rule come from those of `modelConnection` and of `TauCeti.complexLinearPart`.
+case of that of `modelDbarWith`. The model `∂` is
+`TauCeti.complexLinearPartContinuousLinearMap` applied to the model connection, and its
+linearity and Leibniz rule come from those of `modelConnection` and of `TauCeti.complexLinearPart`.
 
 ## References
 
