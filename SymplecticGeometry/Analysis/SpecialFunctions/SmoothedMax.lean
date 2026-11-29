@@ -62,7 +62,8 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   `hasDerivAt_smoothedMax_left`, `hasDerivAt_smoothedMax_right`, monotonicity in each argument
   (`monotone_smoothedMax_left`, `monotone_smoothedMax_right`, `smoothedMax_le_smoothedMax`), its
   smoothness and monotonicity along smooth or monotone arguments (`ContDiff.smoothedMax`,
-  `Monotone.smoothedMax`), the
+  `ContDiffAt.smoothedMax`, `ContDiffWithinAt.smoothedMax`, `ContDiffOn.smoothedMax`,
+  `ContinuousOn.smoothedMax`, `Monotone.smoothedMax`), the
   first and second derivatives `hasDerivAt_smoothedMax`, `deriv_smoothedMax` and
   `iteratedDeriv_two_smoothedMax` of the smoothed maximum of two functions (the second one
   nonnegative where theirs are, `iteratedDeriv_two_smoothedMax_nonneg`, and at least the smaller
@@ -556,6 +557,32 @@ theorem _root_.ContDiff.smoothedMax {E : Type*} [NormedAddCommGroup E] [NormedSp
     ContDiff ℝ n fun x ↦ smoothedMax δ (f x) (g x) :=
   (contDiff_smoothedMax δ).comp (hf.prodMk hg)
 
+/-- The smoothed maximum of two functions that are `Cⁿ` within `s` at `x` is `Cⁿ` within `s` at
+`x`. -/
+theorem _root_.ContDiffWithinAt.smoothedMax {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {n : ℕ∞} {f g : E → ℝ} {s : Set E} {x : E} (hf : ContDiffWithinAt ℝ n f s x)
+    (hg : ContDiffWithinAt ℝ n g s x) (δ : ℝ) :
+    ContDiffWithinAt ℝ n (fun y ↦ smoothedMax δ (f y) (g y)) s x :=
+  (contDiff_smoothedMax δ).comp_contDiffWithinAt (hf.prodMk hg)
+
+/-- The smoothed maximum of two functions that are `Cⁿ` at `x` is `Cⁿ` at `x`. -/
+theorem _root_.ContDiffAt.smoothedMax {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {n : ℕ∞} {f g : E → ℝ} {x : E} (hf : ContDiffAt ℝ n f x) (hg : ContDiffAt ℝ n g x)
+    (δ : ℝ) : ContDiffAt ℝ n (fun y ↦ smoothedMax δ (f y) (g y)) x :=
+  (contDiff_smoothedMax δ).contDiffAt.comp x (hf.prodMk hg)
+
+/-- The smoothed maximum of two functions that are `Cⁿ` on `s` is `Cⁿ` on `s`. -/
+theorem _root_.ContDiffOn.smoothedMax {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {n : ℕ∞} {f g : E → ℝ} {s : Set E} (hf : ContDiffOn ℝ n f s) (hg : ContDiffOn ℝ n g s)
+    (δ : ℝ) : ContDiffOn ℝ n (fun y ↦ smoothedMax δ (f y) (g y)) s :=
+  (contDiff_smoothedMax δ).comp_contDiffOn (hf.prodMk hg)
+
+/-- The smoothed maximum of two functions that are continuous on `s` is continuous on `s`. -/
+theorem _root_.ContinuousOn.smoothedMax {α : Type*} [TopologicalSpace α] {f g : α → ℝ}
+    {s : Set α} (hf : ContinuousOn f s) (hg : ContinuousOn g s) (δ : ℝ) :
+    ContinuousOn (fun y ↦ smoothedMax δ (f y) (g y)) s :=
+  (contDiff_smoothedMax (n := 0) δ).continuous.comp_continuousOn (hf.prodMk hg)
+
 /-- The smoothed maximum of two monotone functions is monotone. -/
 theorem _root_.Monotone.smoothedMax {α : Type*} [Preorder α] {f g : α → ℝ} (hf : Monotone f)
     (hg : Monotone g) (δ : ℝ) : Monotone fun x ↦ smoothedMax δ (f x) (g x) := fun _ _ hxy ↦
@@ -696,8 +723,7 @@ theorem contDiffAt_smoothedMax {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     (hf : ContDiffAt ℝ n f x) (hg : ContDiffAt ℝ n g x) :
     ContDiffAt ℝ n (fun y ↦ smoothedMax (η y) (f y) (g y)) x := by
   -- Near `x` the width does not vanish, and the smoothed maximum is rescaled to width `1`.
-  refine (hη.mul ((contDiff_smoothedMax 1).contDiffAt.comp x
-    ((hf.div hη hη₀).prodMk (hg.div hη hη₀)))).congr_of_eventuallyEq ?_
+  refine (hη.mul ((hf.div hη hη₀).smoothedMax (hg.div hη hη₀) 1)).congr_of_eventuallyEq ?_
   filter_upwards [hη.continuousAt.eventually_ne hη₀] with y hy
   exact smoothedMax_eq_mul_smoothedMax_one hy _ _
 
@@ -961,8 +987,7 @@ theorem contDiffAt_smoothedMaxChain {n : ℕ∞} (δ : ℝ) (hA : ∀ j ≤ i, C
   | zero => rw [smoothedMaxChain_zero]; exact hA 0 le_rfl
   | succ i ih =>
     rw [smoothedMaxChain_succ]
-    exact (contDiff_smoothedMax δ).contDiffAt.comp r
-      ((ih fun j hj ↦ hA j (Nat.le_succ_of_le hj)).prodMk (hA (i + 1) le_rfl))
+    exact (ih fun j hj ↦ hA j (Nat.le_succ_of_le hj)).smoothedMax (hA (i + 1) le_rfl) δ
 
 /-- A member of the chain of smoothed maxima is as smooth as the functions it is built from. -/
 theorem contDiff_smoothedMaxChain {n : ℕ∞} (δ : ℝ) (hA : ∀ j ≤ i, ContDiff ℝ n (A j)) :

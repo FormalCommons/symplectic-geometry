@@ -99,7 +99,7 @@ need be compact, and `σ` need not be nondegenerate.
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §6.3
-  (Theorem 6.3.3 and the form (6.3.1)).
+  (Theorem 6.3.3 and equations (6.3.1)–(6.3.3)).
 * [A. Weinstein, *A universal phase space for particles in Yang–Mills fields*][Weinstein1978].
 -/
 
