@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.FunSMul
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Symplectic.Manifold.TwoForm
@@ -40,6 +41,8 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
   space of `L`.
 * `SymplecticGeometry.PowerBundle.spherePrimitive k hα`: the one-form `λ₀ = (r² / 2 - c) A_S` on
   `S × ℝ`, for `c = (2 π k)⁻¹`, with `S`, `r` and `A_S` as below.
+* `SymplecticGeometry.PowerBundle.discBundleOpens Q k`: the open set of the points `v` of the
+  total space of `L` with `π k ‖v‖² < 1`, the disc bundle of area `1/k`.
 
 ## Main results
 
@@ -73,6 +76,9 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.nondegenerate_bilinFormAt_modelForm_of_snd_ne_zero`: under the
   same hypotheses, the model form is nondegenerate at each nonzero vector `v` with
   `π k ‖v‖² ≠ 1` over whose base point `τ` is nondegenerate, in particular where `π k ‖v‖² < 1`.
+* `SymplecticGeometry.PowerBundle.isSymplectic_mpullback_subtypeVal_modelForm`: if moreover `τ` is
+  symplectic, the model form restricts to a symplectic form on the disc bundle
+  `PowerBundle.discBundleOpens Q k` of area `1/k`.
 
 ## Implementation notes
 
@@ -116,6 +122,9 @@ diffeomorphism `TauCeti.ManifoldTotalSpace.homeomorphDiffeomorph`, are a local d
 `(φ, ‖v‖)`, so their derivative is invertible there, and Tau Ceti's
 `TauCeti.SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_iff` moves nondegeneracy from the
 pull-back `d λ₀` at `(φ, ‖v‖)` to the model form at `v`.
+
+On the disc bundle of area `1/k` the two cases cover every point, and the model form is closed,
+so it is symplectic there by `TauCeti.SmoothForm.IsClosed.isSymplectic_mpullback_subtypeVal`.
 
 ## References
 
@@ -371,6 +380,32 @@ private theorem mpullback_prodMap_realLine_momentPairing :
     SmoothForm.mpullback_apply_one, mfderiv_fst_apply]
   simp [toSpanSingleton_circleLieGenerator_apply, realLine_apply]
   field_simp
+
+variable (Q k) in
+/-- The **disc bundle of area `1/k`** in `PowerBundle Q k`: the open set of the points `v` of the
+total space with `π k ‖v‖² < 1`. For `k ≤ 0` it is the whole total space. -/
+def discBundleOpens :
+    TopologicalSpace.Opens (ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)) where
+  carrier := (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm ⁻¹'
+    {v | π * k * ‖v.snd‖ ^ 2 < 1}
+  is_open' := (isOpen_lt (continuous_const.mul
+    ((ContinuousFiberNorm.continuous_norm (F := PowerModel k) (E := PowerBundle Q k)).pow 2))
+      continuous_const).preimage (ManifoldTotalSpace.homeomorph _ _).symm.continuous
+
+/-- A point of the total space lies in the disc bundle of area `1/k` exactly when `π k ‖v‖² < 1`
+for the vector `v` it represents. -/
+theorem mem_discBundleOpens {x : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)} :
+    x ∈ discBundleOpens Q k ↔
+      π * k * ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ ^ 2
+        < 1 :=
+  Iff.rfl
+
+/-- The point of the total space that a vector `v` of `PowerBundle Q k` represents lies in the
+disc bundle of area `1/k` exactly when `π k ‖v‖² < 1`. -/
+@[simp]
+theorem homeomorph_mem_discBundleOpens (v : TotalSpace (PowerModel k) (PowerBundle Q k)) :
+    ManifoldTotalSpace.homeomorph _ _ v ∈ discBundleOpens Q k ↔ π * k * ‖v.snd‖ ^ 2 < 1 := by
+  rw [mem_discBundleOpens, Homeomorph.symm_apply_apply]
 
 variable [∀ b, Nonempty (Q b)]
 
@@ -646,6 +681,30 @@ theorem nondegenerate_bilinFormAt_modelForm_of_snd_ne_zero (hk : k ≠ 0)
   rw [mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk hα hcurv, hpv] at key
   exact key.1 (nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive hk hα hcurv
     (hp2 ▸ norm_ne_zero_iff.2 hv) (hp2 ▸ hvk) (hp1 ▸ hτ))
+
+/-- **The model form is symplectic on the disc bundle of area `1/k`.** For `k ≠ 0`, a circle
+connection form `α` on `Q` and a symplectic form `τ` on `B` with `k F_α = -(2 π k) τ`, the model
+form `modelForm k τ _` restricts to a symplectic form on the open set `discBundleOpens Q k` of
+the points `v` of `PowerBundle Q k` with `π k ‖v‖² < 1`. -/
+theorem isSymplectic_mpullback_subtypeVal_modelForm (hk : k ≠ 0)
+    (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2} (hτ : SmoothTwoForm.IsSymplectic τ)
+    (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ) :
+    SmoothTwoForm.IsSymplectic
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens Q k → _) contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hα))) := by
+  refine (isClosed_modelForm hτ.isClosed _).isSymplectic_mpullback_subtypeVal fun x hx ↦ ?_
+  obtain ⟨v, rfl⟩ := (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).surjective x
+  rw [homeomorph_mem_discBundleOpens] at hx
+  have hτv := hτ.isNondegenerate.nondegenerate_bilinFormAt v.proj
+  by_cases hv : v.snd = 0
+  · -- `v` is the point `0_b` of the zero section.
+    obtain ⟨b, w⟩ := v
+    obtain rfl : w = 0 := hv
+    have h := nondegenerate_bilinFormAt_modelForm_zeroSection (k := k)
+      (isConnectionForm_mapCoeff_iff.2 hα) hτv
+    -- `Bundle.zeroSection _ _ b` is `⟨b, 0⟩` by definition.
+    rwa [ManifoldTotalSpace.zeroSection_def] at h
+  · exact nondegenerate_bilinFormAt_modelForm_of_snd_ne_zero hk hα hcurv hv hx.ne hτv
 
 end Polar
 
