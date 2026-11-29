@@ -55,6 +55,9 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.discBundleZeroSection IB Q k`: the zero section of `L`, as a
   smooth embedding of `B` into `discBundleOpens Q k`; `val_discBundleZeroSection_apply` says
   that it is `TauCeti.ManifoldTotalSpace.zeroSection`.
+* `SymplecticGeometry.PowerBundle.discBundleZeroSectionNormalEquiv IB Q k b`: the isomorphism from
+  the normal space at `b` of `discBundleZeroSection IB Q k` onto the fibre of `PowerBundle Q k`
+  over `b`; `discBundleZeroSectionNormalEquiv_symm_mk` gives its inverse on a class `[p, z]`.
 
 ## Main results
 
@@ -97,6 +100,11 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.hasSymplecticTangentImages_discBundleZeroSection`: under the
   same hypotheses, the zero section `discBundleZeroSection IB Q k` has symplectic tangent images
   for this restricted form.
+* `SymplecticGeometry.PowerBundle.symplecticNormalForm_discBundleZeroSection_symm_mk`: read
+  through `discBundleZeroSectionNormalEquiv`, the normal symplectic form of this zero section is
+  the area form of the model fibre, `σ(z, z')` on `[p, z]` and `[p, z']`;
+  `symplecticNormalForm_discBundleZeroSection_symm_pos`: it is positive on `ℓ` and `i • ℓ` for
+  every nonzero `ℓ`.
 
 ## Implementation notes
 
@@ -152,6 +160,18 @@ which is nondegenerate, so it has symplectic tangent images by Tau Ceti's
 model form is in general degenerate where `π k ‖v‖² = 1` for `k > 0`, so
 `TauCeti.SmoothTwoForm.IsNondegenerate.hasSymplecticTangentImages_codRestrict_iff` does not
 apply.
+
+The normal symplectic form is computed on `Q × ℂ` at a point `(q, 0)`, as
+`SymplecticGeometry.symplecticNormalForm_zeroSlice` does for a product. The class `[p, z]` comes
+from the vertical vector `(0, z)`: the vertical part of the velocity of the fibre inclusion
+`z' ↦ [p, z']` is `[p, z]`
+(`TauCeti.Bundle.zeroSectionVerticalPart_mfderiv_totalSpaceMk_comp`). A tangent vector of the
+zero section is the image of a horizontal vector `(u, 0)`, since the zero section composed with
+the projection of `Q` is `x ↦ [x, 0]`. The pull-back of the model form at `(q, 0)` has no cross
+term (`bilinFormAt_mpullback_chartedMk_modelForm_zero`), so the vertical vectors are
+symplectically orthogonal to the zero section, and Tau Ceti's
+`TauCeti.SmoothEmbedding.symplecticNormalForm_normalClass_normalClass` reduces the normal form
+to the model form on two vertical vectors, which is the area form (`mpullback_fiber_modelForm`).
 
 ## References
 
@@ -798,8 +818,9 @@ open Real
 
 omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [IB.Boundaryless]
   [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] in
-/-- The map from the disc bundle to the total space of `PowerBundle Q k` has invertible
-derivative. -/
+/-- The inclusion of the disc bundle `discBundleOpens Q k`, read in the total space of
+`PowerBundle Q k` through `TauCeti.ManifoldTotalSpace.homeomorph`, has an invertible derivative at
+every point: it is a local diffeomorphism. -/
 theorem isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal (x : discBundleOpens Q k) :
     (mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k))
       ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm ∘ Subtype.val)
@@ -811,6 +832,8 @@ theorem isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal (x : discBundleOpen
   rw [ManifoldTotalSpace.coe_homeomorphDiffeomorph_symm] at h
   exact h.isInvertible_mfderiv (by simp)
 
+/-- Followed by the inclusion of the disc bundle into the total space of `PowerBundle Q k`, the
+zero section `discBundleZeroSection IB Q k` is the zero section `Bundle.zeroSectionEmbedding`. -/
 theorem homeomorph_symm_comp_discBundleZeroSection :
     ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm ∘ Subtype.val) ∘
         discBundleZeroSection IB Q k =
@@ -819,7 +842,12 @@ theorem homeomorph_symm_comp_discBundleZeroSection :
   simp [Bundle.coe_zeroSectionEmbedding, ManifoldTotalSpace.zeroSection_def]
 
 variable (IB Q k) in
-/-- The normal bundle. -/
+/-- **The normal bundle of the zero section of the disc bundle is the line bundle.** The
+isomorphism from the normal space at `b` of the zero section `discBundleZeroSection IB Q k` of the
+disc bundle onto the fibre of `PowerBundle Q k` over `b`: the derivative of the inclusion of the
+disc bundle into the total space (`TauCeti.SmoothEmbedding.normalSpaceEquivOfComp`), followed by
+the identification `SymplecticGeometry.Bundle.normalSpaceZeroSectionEquiv` of the normal spaces of
+the zero section of a vector bundle with its fibres. -/
 def discBundleZeroSectionNormalEquiv (b : B) :
     (discBundleZeroSection IB Q k).isImmersion.NormalSpace b ENat.coe_top_ne_zero ≃L[ℝ]
       PowerBundle Q k b :=
@@ -830,6 +858,7 @@ def discBundleZeroSectionNormalEquiv (b : B) :
       homeomorph_symm_comp_discBundleZeroSection b).trans
     (Bundle.normalSpaceZeroSectionEquiv IB (PowerModel k) (PowerBundle Q k) (by simp) b)
 
+/-- `discBundleZeroSectionNormalEquiv` is the composite of the two identifications. -/
 theorem discBundleZeroSectionNormalEquiv_def (b : B) :
     discBundleZeroSectionNormalEquiv IB Q k b =
       ((discBundleZeroSection IB Q k).normalSpaceEquivOfComp
@@ -840,6 +869,8 @@ theorem discBundleZeroSectionNormalEquiv_def (b : B) :
         (Bundle.normalSpaceZeroSectionEquiv IB (PowerModel k) (PowerBundle Q k) (by simp) b) :=
   (rfl)
 
+/-- `discBundleZeroSectionNormalEquiv` sends the normal class of a tangent vector `w` at `0_b` to
+the vertical part of `w`, read in the total space of `PowerBundle Q k`. -/
 theorem discBundleZeroSectionNormalEquiv_normalClass (b : B)
     (w : TangentSpace (IB.prod 𝓘(ℝ, PowerModel k)) (discBundleZeroSection IB Q k b)) :
     discBundleZeroSectionNormalEquiv IB Q k b
@@ -860,7 +891,9 @@ theorem discBundleZeroSectionNormalEquiv_normalClass (b : B)
       (contMDiff_subtypeVal.mdifferentiableAt (n := 1) (by simp)),
     TauCeti.Manifold.mfderiv_subtype_val_apply]
 
-/-- The inverse of `discBundleZeroSectionNormalEquiv`. -/
+/-- The inverse of `discBundleZeroSectionNormalEquiv` sends the class `[p, z]` of the fibre over
+`b` to the normal class of the velocity at `0`, along `z`, of the fibre inclusion `z' ↦ [p, z']`
+through `p`. -/
 theorem discBundleZeroSectionNormalEquiv_symm_mk {b : B} (p : Q b) (z : PowerModel k) :
     (discBundleZeroSectionNormalEquiv IB Q k b).symm (AssociatedBundle.mk Circle p z) =
       (discBundleZeroSection IB Q k).isImmersion.normalClass b ENat.coe_top_ne_zero
@@ -1005,7 +1038,12 @@ private theorem eval₂_mpullback_modelForm_vertical_vertical (τ : SmoothForm I
 
 variable [∀ b, Nonempty (Q b)] {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1}
 
-/-- The normal form. -/
+/-- **The normal symplectic form of the zero section of the disc bundle is the area form.** For
+`k ≠ 0`, a circle connection form `α` on `Q` and a symplectic form `τ` on `B` with
+`k F_α = -(2 π k) τ`, the normal symplectic form at `b` of the zero section
+`discBundleZeroSection IB Q k`, for the restriction of the model form to the disc bundle, pairs the
+normal vectors that `discBundleZeroSectionNormalEquiv` sends to `[p, z]` and `[p, z']` to the area
+form `σ(z, z')` of the model fibre, for every `p` in the fibre of `Q` over `b`. -/
 theorem symplecticNormalForm_discBundleZeroSection_symm_mk (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2} (hτ : SmoothTwoForm.IsSymplectic τ)
     (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ) {b : B} (p : Q b)
@@ -1023,7 +1061,10 @@ theorem symplecticNormalForm_discBundleZeroSection_symm_mk (hk : k ≠ 0)
   exact (SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply _ _ _ _).trans
     (eval₂_mpullback_modelForm_tangent_vertical τ _ _ (by simp) u₀ z')
 
-/-- Positivity. -/
+/-- **The normal symplectic form of the zero section of the disc bundle is positive on complex
+lines.** Under the hypotheses of `symplecticNormalForm_discBundleZeroSection_symm_mk`, for every
+nonzero `ℓ` in the fibre of `PowerBundle Q k` over `b`, the normal symplectic form at `b` is
+positive on the normal vectors that `discBundleZeroSectionNormalEquiv` sends to `ℓ` and `i • ℓ`. -/
 theorem symplecticNormalForm_discBundleZeroSection_symm_pos (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2} (hτ : SmoothTwoForm.IsSymplectic τ)
     (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ) {b : B} {ℓ : PowerBundle Q k b}
