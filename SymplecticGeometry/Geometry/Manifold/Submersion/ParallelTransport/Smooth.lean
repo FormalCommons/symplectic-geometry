@@ -139,6 +139,8 @@ single curve is `TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_e
   conjugates the reading by the coordinate changes; changing only the start trivialization
   composes it with one coordinate change
   (`TauCeti.IsEhresmannConnection.parallelTransportIn_coordChange_left`).
+* `TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat`: transport along a
+  concatenation of two curves, read in trivializations, is the composite of the transports.
 * `TauCeti.IsEhresmannConnection.exists_periodic_parallelTransportIn_eq`: transport along a path
   `c`, read in trivializations, conjugates the holonomy of a loop `γ` at `c 1` to the holonomy of
   a periodic loop at `c 0`, which runs along `c`, around `γ` and back
@@ -771,6 +773,28 @@ theorem parallelTransportIn_parallelTransportIn (hn : 1 ≤ n) (hf : ContMDiff I
     hD.fiberInclusionMap_parallelTransportIn hn hf hfp hγ hs ht, e.fiberInclusionMap_apply hs,
     hD.parallelTransport_parallelTransport hn hf hfp hγ (e.proj_symm_apply' hs),
     parallelTransportIn_def]
+
+/-- **Transport along a concatenation, read in trivializations.** Let `D` be a `C^n` Ehresmann
+connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B`, and `γ₁ γ₂` two `C^(n+1)` curves in
+`B`, the first equal to `y` on `[1, ∞)` and the second equal to `y` on `(-∞, 0]`. Let `e` and `e'`
+be trivializations of `f` whose base sets contain `γ₁ 0` and `y`. For every trivialization `e''`,
+transport along the concatenation `TauCeti.curveConcat γ₁ γ₂` from `0` to `1`, read in `e` and
+`e''`, is transport along `γ₁` from `0` to `1` read in `e` and `e'`, followed by transport along
+`γ₂` from `0` to `1` read in `e'` and `e''`. -/
+theorem parallelTransportIn_curveConcat (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f) {γ₁ γ₂ : ℝ → B} (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ₁)
+    (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ₂) {y : B} (h₁ : ∀ t, 1 ≤ t → γ₁ t = y)
+    (h₂ : ∀ t ≤ 0, γ₂ t = y) {e e' : Trivialization Z f} (e'' : Trivialization Z f)
+    (hs : γ₁ 0 ∈ e.baseSet) (hy : y ∈ e'.baseSet) :
+    hD.parallelTransportIn e e'' (curveConcat γ₁ γ₂) 0 1 =
+      hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
+  have h0 : curveConcat γ₁ γ₂ 0 = γ₁ 0 := by rw [curveConcat_of_le (by norm_num), mul_zero]
+  have ht : γ₁ 1 ∈ e'.baseSet := (h₁ 1 le_rfl).symm ▸ hy
+  funext v
+  rw [comp_apply, hD.parallelTransportIn_def e' e'' γ₂, h₂ 0 le_rfl, ← h₁ 1 le_rfl,
+    ← e'.fiberInclusionMap_apply ht, hD.fiberInclusionMap_parallelTransportIn hn hf hfp hγ₁ hs ht,
+    e.fiberInclusionMap_apply hs, parallelTransportIn_def, h0,
+    hD.parallelTransport_curveConcat hn hf hfp hγ₁ hγ₂ h₁ h₂ (e.proj_symm_apply' hs)]
 
 /-- **Smoothness of transport in trivializations, in a family of curves and in its two times.**
 Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of
