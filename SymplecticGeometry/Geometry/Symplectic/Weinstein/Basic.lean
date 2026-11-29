@@ -31,7 +31,6 @@ import TauCeti.Geometry.Manifold.Riemannian.Gradient.NormedSpace
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 import TauCeti.Topology.Maps.Proper.Basic
 import TauCeti.Topology.Maps.Proper.Metric
-import TauCeti.Topology.Maps.Proper.Metric
 
 /-!
 # Weinstein structures
@@ -302,9 +301,7 @@ theorem of_forall_eventuallyEq [T2Space M] (hW : IsWeinsteinStructure ω X f)
   · -- Pointwise, `L_Y ω = ω` at `x` is `L_Z ω = ω` at `x` for a local model `Z`.
     refine isLiouvilleVectorField_iff.2 (funext fun x ↦ ?_)
     obtain ⟨Z, h, hZ, hYZ, -⟩ := hloc x
-    rw [mlieDerivForm_apply_congr_of_eventuallyEq ((ω.contMDiff _).of_le (by simp))
-      ((hZ.contMDiff_field x).of_le (by simp)) hYZ,
-      isLiouvilleVectorField_iff.1 hZ.isLiouvilleVectorField]
+    rw [hYZ.mlieDerivForm_apply_eq, isLiouvilleVectorField_iff.1 hZ.isLiouvilleVectorField]
   · exact hW.isProperMap.of_dist_le hgd.continuous fun x ↦ by
       rw [Real.dist_eq, abs_sub_comm]
       exact hg x

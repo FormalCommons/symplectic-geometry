@@ -65,6 +65,8 @@ neighbourhoods by continuity of the flow and the tube lemma
 * `TauCeti.IsCompleteVectorField.of_eqOn_compl`: a `C¹` field that agrees with a complete `C¹`
   field off a compact set is complete.
 * `IsMIntegralCurveOn.lt_sub_of_eqOn_diff`: the time needed to go from `K` out of `U`.
+* `TauCeti.IsCompleteVectorField.subset_of_forall_isMIntegralCurve`: a set whose trajectories
+  stay in `U` for times in `[0, 1]` lies in `U`.
 * `TauCeti.IsCompleteVectorField.of_eqOn_compl_iUnion`: a `C¹` field that agrees with a complete
   `C¹` field off the union of compact sets `K i ⊆ U i` as above is complete.
 * `TauCeti.eventually_forall_mem_of_eq_zero`: near a zero of a `C¹` field, integral curves stay in
@@ -290,6 +292,17 @@ theorem of_eqOn_compl [CompleteSpace E] {v w : (x : M) → TangentSpace I x}
     IsCompleteVectorField w :=
   hv.of_forall_exists_isCompact hvd hwd fun _ _ ↦ ⟨K, hK, fun _ _ ht ↦ hvw ht⟩
 
+/-- If every global integral curve of a complete `C¹` vector field `v` that starts in `K` lies in
+`U` for times in `[0, 1]`, then `K ⊆ U`: the integral curve through a point of `K` lies in `U` at
+time `0`. -/
+theorem subset_of_forall_isMIntegralCurve [CompleteSpace E] {v : (x : M) → TangentSpace I x}
+    (hv : IsCompleteVectorField v)
+    (hvd : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M))) {K U : Set M}
+    (hvU : ∀ δ : ℝ → M, IsMIntegralCurve δ v → δ 0 ∈ K → ∀ t ∈ Icc (0 : ℝ) 1, δ t ∈ U) :
+    K ⊆ U := fun y hy ↦ by
+  obtain ⟨δ, hδ0, hδ⟩ := hv.exists_isMIntegralCurve hvd y
+  exact hδ0 ▸ hvU δ hδ (hδ0 ▸ hy) 0 ⟨le_rfl, zero_le_one⟩
+
 /-- Let `v` be a complete `C¹` vector field, `U i` pairwise disjoint open sets and `K i` compact
 sets such that every global integral curve of `v` that starts in `K i` stays in `U i` for times in
 `[0, 1]`; in particular `K i ⊆ U i`. Then a `C¹` vector field `w` that agrees with `v` off
@@ -303,9 +316,7 @@ theorem of_eqOn_compl_iUnion [CompleteSpace E] {v w : (x : M) → TangentSpace I
     (hvU : ∀ i, ∀ δ : ℝ → M, IsMIntegralCurve δ v → δ 0 ∈ K i → ∀ t ∈ Icc (0 : ℝ) 1, δ t ∈ U i)
     (hvw : EqOn w v (⋃ i, K i)ᶜ) :
     IsCompleteVectorField w := by
-  have hKU : ∀ i, K i ⊆ U i := fun i y hy ↦ by
-    obtain ⟨δ, hδ0, hδ⟩ := hv.exists_isMIntegralCurve hvd y
-    exact hδ0 ▸ hvU i δ hδ (hδ0 ▸ hy) 0 ⟨le_rfl, zero_le_one⟩
+  have hKU : ∀ i, K i ⊆ U i := fun i ↦ hv.subset_of_forall_isMIntegralCurve hvd (hvU i)
   refine hv.of_forall_exists_isCompact hvd hwd fun x T ↦ ?_
   set J := maximalIntegralCurveInterval w x ∩ Icc (-T) T
   set γ := maximalIntegralCurve w x

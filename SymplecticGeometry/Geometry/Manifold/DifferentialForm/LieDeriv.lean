@@ -70,6 +70,8 @@ products of related fields (`TauCeti.mpullback_interior_at`) and with the exteri
   along the zero field.
 * `TauCeti.mlieDerivFormWithin_const_smul_left`, `TauCeti.mlieDerivForm_const_smul_left`:
   homogeneity in the field.
+* `Filter.EventuallyEq.mlieDerivForm_apply_eq`: at a point, the Lie derivative only depends on
+  the germ of the field there.
 * `TauCeti.mlieDerivForm_apply_of_eq_zero`: the Lie derivative at a zero of the field.
 * `TauCeti.SmoothForm.lieDeriv`: the Lie derivative of smooth forms along a smooth vector field,
   as a linear map.
@@ -82,8 +84,6 @@ products of related fields (`TauCeti.mpullback_interior_at`) and with the exteri
   related vector fields.
 * `TauCeti.mpullback_mlieDerivForm_apply_of_eventually_related`: the same at one point, for forms
   of any degree and fields related near that point.
-* `TauCeti.mlieDerivForm_apply_congr_of_eventuallyEq`: at a point, the Lie derivative only
-  depends on the field near that point (the case `Φ = id` of the previous statement).
 
 ## References
 
@@ -136,6 +136,28 @@ theorem mlieDerivForm_const_smul_left (c : ℝ) (V : (x : M) → TangentSpace I 
     mlieDerivForm (c • V) φ = c • mlieDerivForm V φ := by
   rw [← mlieDerivFormWithin_univ, ← mlieDerivFormWithin_univ]
   exact funext fun _ ↦ mlieDerivFormWithin_const_smul_left c V φ (uniqueMDiffWithinAt_univ I)
+
+/-- **The Lie derivative at a point only sees the field near that point.** If the vector fields
+`X` and `Y` agree near `x`, then `(L_Y σ)_x = (L_X σ)_x` for every form `σ`, of any degree. -/
+theorem _root_.Filter.EventuallyEq.mlieDerivForm_apply_eq {x : M} {σ : RoughForm I M F k}
+    {X Y : (y : M) → TangentSpace I y} (hXY : Y =ᶠ[𝓝 x] X) :
+    mlieDerivForm Y σ x = mlieDerivForm X σ x := by
+  -- The chart pullbacks of `Y` and `X` agree near the image of `x` in the chart.
+  have h : VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm Y (range I)
+      =ᶠ[𝓝 (extChartAt I x x)]
+        VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm X (range I) := by
+    filter_upwards [(continuousAt_extChartAt_symm x).preimage_mem_nhds
+      (by rwa [extChartAt_to_inv] :
+        {y | Y y = X y} ∈ 𝓝 ((extChartAt I x).symm (extChartAt I x x)))] with y hy
+    rw [VectorField.mpullbackWithin_apply, VectorField.mpullbackWithin_apply, hy]
+  -- In the chart, fields are functions `E → E`; the pullbacks are read as such.
+  have key {V W : E → E} (hVW : V =ᶠ[𝓝 (extChartAt I x x)] W) :
+      lieDerivFormWithin V (σ.inChartAt x) (range I) (extChartAt I x x) =
+        lieDerivFormWithin W (σ.inChartAt x) (range I) (extChartAt I x x) := by
+    rw [lieDerivFormWithin_def, lieDerivFormWithin_def, hVW.self_of_nhds,
+      hVW.fderivWithin_eq_of_nhds]
+  rw [mlieDerivForm_def, mlieDerivForm_def]
+  exact key h
 
 /-! ### The Lie derivative at a zero of the field -/
 
@@ -291,24 +313,6 @@ theorem mpullback_mlieDerivForm_of_related {Φ : M' → M} (hΦ : ContMDiff I' I
   funext fun x ↦ mpullback_mlieDerivForm_apply_of_eventually_related (hΦ x)
     (hσ.contMDiff (Φ x)) ((hσ.mpullback hΦ).contMDiff.mdifferentiable one_ne_zero x)
     (.of_forall fun _ ↦ rfl) (hX (Φ x)) (hY x) (.of_forall hXY)
-
-/-- **The Lie derivative at a point only sees the field near that point.** If the vector field `Y`
-agrees near `x` with a vector field `X` that is `C¹` at `x`, then `(L_Y σ)_x = (L_X σ)_x` for
-every form `σ` that is `C¹` at `x`, of any degree. -/
-theorem mlieDerivForm_apply_congr_of_eventuallyEq {x : M} {σ : RoughForm I M F k}
-    (hσ : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) 1
-      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) y (σ y)) x)
-    {X Y : (y : M) → TangentSpace I y}
-    (hX : ContMDiffAt I I.tangent 1 (fun y ↦ (X y : TangentBundle I M)) x)
-    (hXY : Y =ᶠ[𝓝 x] X) :
-    mlieDerivForm Y σ x = mlieDerivForm X σ x := by
-  have hY : MDifferentiableAt I I.tangent (fun y ↦ (Y y : TangentBundle I M)) x :=
-    (hX.mdifferentiableAt one_ne_zero).congr_of_eventuallyEq
-      (hXY.mono fun y hy ↦ by simp only [hy])
-  have h := mpullback_mlieDerivForm_apply_of_eventually_related (Φ := id) contMDiffAt_id hσ
-    (hσ.mdifferentiableAt one_ne_zero) (.of_forall fun _ ↦ by rw [mpullback_id]) hX hY
-    (hXY.mono fun y hy ↦ by rw [mfderiv_id]; exact hy)
-  rwa [mpullback_id, eq_comm] at h
 
 end Related
 
