@@ -44,7 +44,7 @@ The model fibre is compact because `M` is: when `B` is nonempty, `proj` is a pro
 atlas over a nonempty base (`TauCeti.MapFiber.Atlas.compactSpace_of_isProperMap`);
 when `B` is empty, so is `M`, and the zero form will do. Likewise `B` is compact, being the image
 of `M` under `proj`, which is onto since `F` is nonempty
-(`TauCeti.MapFiber.Atlas.surjective_proj`).
+(`TauCeti.MapFiber.Atlas.compactSpace_base`).
 
 ## Main results
 
@@ -121,7 +121,7 @@ theorem exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology [CompactSpa
   have hp : IsProperMap proj := hA.contMDiff_proj.continuous.isProperMap
   have : CompactSpace F := A.compactSpace_of_isProperMap b₀ hp
   -- `B` is compact, being the image of `M`.
-  have : CompactSpace B := A.surjective_proj.compactSpace hA.contMDiff_proj.continuous
+  have : CompactSpace B := A.compactSpace_base
   -- A connection two-form, and its connection, which is symplectic.
   obtain ⟨τ, hτσ, hτv⟩ :=
     SmoothTwoForm.exists_restrictsTo_isVerticallyClosed hA hAσ hσ.isClosed

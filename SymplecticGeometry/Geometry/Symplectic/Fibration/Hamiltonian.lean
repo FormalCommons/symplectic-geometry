@@ -688,8 +688,7 @@ theorem isHamiltonianFibration_of_hasStructureGroup_hamiltonianGroup [SigmaCompa
     ⟨glueForm A' ρ fun _ ↦ σ.val, (isSmoothForm_glueForm hA' hρ fun _ ↦ σ).mem_smoothBundleForms⟩
   have hτ : τ.val = glueForm A' ρ fun _ ↦ σ.val := rfl
   have hR' : A'.RestrictsTo σ τ := restrictsTo_glueForm hA' hS hρ hτ
-  have hD := (hR'.isVerticallyNondegenerate hA' hσ.isNondegenerate).isEhresmannConnection
-    (hA'.isSubmersion (by simp))
+  have hD := hR'.isEhresmannConnection hA' hσ.isNondegenerate
   -- The connection is Hamiltonian for `A'`. Since `τ` restricts to `σ` along the charts of `A`
   -- too, it is symplectic for `A`, hence Hamiltonian for `A`.
   exact ((hH.isHamiltonian_glueForm hσ.isClosed hρ hτ hD hfp hA').of_coordChangeMem hfp hA'
