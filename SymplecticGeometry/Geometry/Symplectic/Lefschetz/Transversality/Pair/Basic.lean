@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.B
 public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 
 /-!
 # Uniform transversality of pairs of sections
@@ -293,16 +294,16 @@ theorem inv_rightInverseNorm_prod_modelDel_sub_le
   set eI : PowerBundle P k y ≃ₗᵢ[ℂ] ℂ :=
     (AssociatedBundle.mkLinearIsometryEquiv ℂ Circle (D.frame k x y)).symm.trans
       PowerModel.toComplex
-  set e : PowerBundle P k y ≃L[ℝ] ℂ := eI.toContinuousLinearEquiv.restrictScalars ℝ
-  -- As for `hen`, `e` applies `eI` by definition.
+  set e : PowerBundle P k y ≃L[ℝ] ℂ := eI.toContinuousLinearEquiv.restrictScalars' ℝ
   have he (w : PowerModel k) :
       e (AssociatedBundle.mk Circle (D.frame k x y) w) = PowerModel.toComplex w := by
+    simp only [e, eI, ContinuousLinearEquiv.coe_restrictScalars',
+      LinearIsometryEquiv.coe_toContinuousLinearEquiv, LinearIsometryEquiv.trans_apply]
     rw [← AssociatedBundle.mkLinearIsometryEquiv_apply (𝕜 := ℂ)]
     exact congrArg PowerModel.toComplex
       ((AssociatedBundle.mkLinearIsometryEquiv ℂ Circle (D.frame k x y)).symm_apply_apply w)
-  -- `e` applies `eI` by definition of `ContinuousLinearEquiv.restrictScalars`, for which Mathlib
-  -- states no lemma.
-  have hen (w : PowerBundle P k y) : ‖e w‖ = ‖w‖ := eI.norm_map w
+  have hen (w : PowerBundle P k y) : ‖e w‖ = ‖w‖ := by
+    simp [e]
   set C := e.prodCongr e
   have hC : ‖(C : PowerBundle P k y × PowerBundle P k y →L[ℝ] ℂ × ℂ)‖ ≤ 1 :=
     ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w ↦ by
