@@ -736,13 +736,11 @@ theorem isConvexShapeOverRAt_smoothedMin_of_imp {ρ₁ ρ₂ : ℝ → ℝ} {δ 
       δ ≤ ρ₁ R ∧ δ ≤ ρ₂ R ∧ δ * (|deriv ρ₁ R| + |deriv ρ₂ R|) ≤ 2 * R) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R := by
   rcases lt_or_ge (ρ₁ R + δ) (ρ₂ R) with h | h
-  · refine (hc₁ (by linarith)).congr_of_eventuallyEq ?_
-    filter_upwards [(h₁.continuousAt.add continuousAt_const).eventually_lt h₂.continuousAt h]
-      with R' hR' using smoothedMin_eq_left hδ hR'.le
+  · exact (hc₁ (by linarith)).congr_of_eventuallyEq
+      (smoothedMin_eventuallyEq_left_of_continuousAt hδ h₁.continuousAt h₂.continuousAt h)
   rcases lt_or_ge (ρ₂ R + δ) (ρ₁ R) with h' | h'
-  · refine (hc₂ (by linarith)).congr_of_eventuallyEq ?_
-    filter_upwards [(h₂.continuousAt.add continuousAt_const).eventually_lt h₁.continuousAt h']
-      with R' hR' using smoothedMin_eq_right hδ hR'.le
+  · exact (hc₂ (by linarith)).congr_of_eventuallyEq
+      (smoothedMin_eventuallyEq_right_of_continuousAt hδ h₁.continuousAt h₂.continuousAt h')
   obtain ⟨hδ₁, hδ₂, hδR'⟩ := hδR (abs_le.2 ⟨by linarith, by linarith⟩)
   exact isConvexShapeOverRAt_smoothedMin h₁ h₂ hδ (hc₁ h') (hc₂ h) hδ₁ hδ₂ hδR'
 

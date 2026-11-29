@@ -16,6 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Defs
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
 
 /-!
 # The cylinder leaves near the bottom leaf
@@ -54,11 +55,12 @@ about one leaf, with `c = c u` a number, except for the derivative in `u`.
   (`SymplecticGeometry.isConvexShapeOverRAt_sqrt_sq_sub_div_eight`), with slope
   `R / √(R² - u) / 8` (`SymplecticGeometry.hasDerivAt_sqrt_sq_sub_div_eight`); `c + Q` does
   wherever it is at most `w` above it, which happens only before `R_e`: on the cylinder, and on
-  the bend and the straight part of `Q`, as its radius is at most `5 R_q / 8` there. Where the
+  the bend and the straight part of `Q`, as its radius is at most `5 R_q / 8` there
+  (`isConvexShapeOverRAt_of_le_of_iteratedDeriv_two_le_one_div_two_mul`, `Curve.lean`). Where the
   two are within `w` of each other, both are at least `w` and the slopes are small enough for
   `isConvexShapeOverRAt_smoothedMin_of_imp`.
 * `SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_add_nonneg` and
-  `SymplecticGeometry.deriv_smoothedMin_sqrt_sub_div_eight_add_neg`: the leaf is nondecreasing in
+  `SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_add_neg`: the leaf is nondecreasing in
   `R` on `[0, ∞)` where `Q' ≥ 0`, and decreasing in `u` where `c' < 0`, as the derivatives of the
   smoothed minimum are convex combinations of those of the two curves
   (`min_deriv_le_deriv_smoothedMin`, `deriv_smoothedMin_le_max`).
@@ -97,7 +99,7 @@ theorem isConvexShapeOverRAt_sqrt_sq_sub_div_eight {u R : ℝ} (hu : u < 0) (hR 
     ext s
     exact (((hasDerivAt_id s).sub_const u).div_const 64).deriv
   refine (isConvexShapeOverRAt_sqrt_comp_sq (T := fun s ↦ (s - u) / 64) (by fun_prop) hR
-    (by show 0 < (R ^ 2 - u) / 64; nlinarith) ?_).congr_of_eventuallyEq
+    (by nlinarith) ?_).congr_of_eventuallyEq
     (Eventually.of_forall e)
   rw [hd, iteratedDeriv_two, hd, deriv_const]
   norm_num
@@ -231,29 +233,15 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_add {δ w c u R_q
       refine isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos hR hc
         (by rw [iteratedDeriv_two]; simp) ?_ ?_ <;>
         simpa using hR
-    -- On the bend and the straight part of `Q`, `c + Q R ≤ 5 R_q / 8`.
+    -- On the bend and the straight part of `Q`, `c + Q R ≤ 5 R_q / 8 ≤ R_q`.
     have hRe' := hRe h
     have hmem : R ∈ Icc R_q (4 * R_q + 6 * δ) := ⟨hR', hRe'.le⟩
     obtain ⟨hd₀, hd₁⟩ := hQ' R hmem
-    have he : iteratedDeriv 2 g R = deriv (deriv Q) R := by
-      rw [hg_def, iteratedDeriv_const_add two_pos, iteratedDeriv_two]
-    have hr₀ : 0 < g R := by linarith [hQnn R]
-    have hr₁ : g R ≤ 5 * R_q / 8 := by linarith
-    refine isConvexShapeOverRAt_of_deriv_nonneg hR hr₀ (hdg ▸ hd₀) ?_ ?_
-    · rw [hdg, div_lt_div_iff₀ hR hr₀, one_mul]
-      nlinarith [hr₁]
-    · rw [he, hdg]
-      have h₁ : 8 / (5 * R_q) ≤ 1 / g R := by
-        rw [div_le_div_iff₀ (by positivity) hr₀]; linarith
-      have h₂ : deriv Q R ^ 3 / R ≤ 1 / (8 * R_q) := by
-        rw [div_le_div_iff₀ hR (by positivity)]
-        have : deriv Q R ^ 3 ≤ (1 / 2) ^ 3 := pow_le_pow_left₀ hd₀ hd₁ 3
-        nlinarith [pow_nonneg hd₀ 3]
-      have h₃ : 1 / (2 * R_q) + 1 / (8 * R_q) < 8 / (5 * R_q) := by
-        rw [div_add_div _ _ (by positivity) (by positivity),
-          div_lt_div_iff₀ (by positivity) (by positivity)]
-        nlinarith
-      linarith [hQ'' R hmem]
+    have hQ''R : iteratedDeriv 2 Q R ≤ 1 / (2 * R_q) := by
+      simpa only [iteratedDeriv_two] using hQ'' R hmem
+    refine isConvexShapeOverRAt_of_le_of_iteratedDeriv_two_le_one_div_two_mul (R_q := R_q)
+      (by linarith [hQnn R]) (by linarith) ?_ ?_ ?_ hR' <;>
+      simpa only [hg_def, deriv_const_add, iteratedDeriv_const_add two_pos]
   · -- The width hypotheses.
     obtain ⟨h₁, h₂⟩ := abs_le.1 h
     have hfw : 2 * w ≤ f R := by linarith
@@ -289,7 +277,7 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_add_nonneg {w c u R : ℝ} {Q : 
 /-- For `u < 0`, where the cylinder radius `c` is differentiable in `u` with `c' u < 0`, the
 smoothed minimum of the standard leaf `√(R² - u) / 8` and `c u + Q R` is decreasing in `u`: both
 curves are. -/
-theorem deriv_smoothedMin_sqrt_sub_div_eight_add_neg {w u R : ℝ} {c : ℝ → ℝ} {Q : ℝ → ℝ}
+theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_add_neg {w u R : ℝ} {c : ℝ → ℝ} {Q : ℝ → ℝ}
     (hu : u < 0) (hc : DifferentiableAt ℝ c u) (hc' : deriv c u < 0) :
     deriv (fun u ↦ smoothedMin w (√(R ^ 2 - u) / 8) (c u + Q R)) u < 0 := by
   have hpos : 0 < R ^ 2 - u := by nlinarith
