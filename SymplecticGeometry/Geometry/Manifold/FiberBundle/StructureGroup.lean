@@ -33,11 +33,11 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
 
 ## Main definitions
 
-* `TauCeti.MapFiber.Atlas.CoordChangeMem A A' H`: the coordinate changes from `A` to `A'` lie
-  in `H`.
-* `TauCeti.MapFiber.Atlas.HasStructureGroup A H`: the atlas `A` has structure group `H`.
 * `Bundle.Trivialization.CoordChangeMem e A H`: the coordinate changes from the trivialization `e`
   to the charts of `A` lie in `H`.
+* `TauCeti.MapFiber.Atlas.CoordChangeMem A A' H`: the coordinate changes from `A` to `A'` lie
+  in `H`, that is, every chart of `A` is compatible with `A'` through `H`.
+* `TauCeti.MapFiber.Atlas.HasStructureGroup A H`: the atlas `A` has structure group `H`.
 
 ## Main results
 
@@ -45,8 +45,8 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
   of all `C^n` diffeomorphisms.
 * `TauCeti.MapFiber.Atlas.CoordChangeMem.symm` and `TauCeti.MapFiber.Atlas.CoordChangeMem.trans`:
   compatibility through `H` is symmetric and transitive.
-* `TauCeti.MapFiber.Atlas.coordChangeMem_iff_forall_coordChangeMem_trivAt`: two atlases are
-  compatible through `H` exactly when each chart of the first is compatible with the second.
+* `Bundle.Trivialization.CoordChangeMem.exists_mem_coe_eq_coordChange_trivAt`: if `e` is
+  compatible with `A` through `H`, so are the coordinate changes from the charts of `A` to `e`.
 * `Bundle.Trivialization.CoordChangeMem.disjointUnion`: the gluing of two trivializations with
   disjoint base sets that are compatible with `A` through `H` is compatible with `A` through `H`.
 * `TauCeti.MapFiber.Atlas.hasStructureGroup_productAtlas`: the product atlas of `Prod.fst` has
@@ -81,63 +81,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
   {B : Type*} [TopologicalSpace B] {M : Type*} [TopologicalSpace M] {proj : M → B}
   {A A' A'' : Atlas F proj} {H K : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)}
 
-/-! ### Compatibility through a subgroup -/
-
-/-- Two atlases `A` and `A'` of `proj` are *compatible through* a subgroup `H` of the `C^n`
-diffeomorphisms of the fibre when, for all charts `A.trivAt b` and `A'.trivAt b'` and every point
-`x` of both base sets, the coordinate change from the first to the second over `x` is an element
-of `H`. -/
-def CoordChangeMem (A A' : Atlas F proj) (H : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)) : Prop :=
-  ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A'.trivAt b').baseSet →
-    ∃ φ ∈ H, ⇑φ = (A.trivAt b).coordChange (A'.trivAt b') x
-
-theorem coordChangeMem_iff :
-    A.CoordChangeMem A' H ↔ ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A'.trivAt b').baseSet →
-      ∃ φ ∈ H, ⇑φ = (A.trivAt b).coordChange (A'.trivAt b') x :=
-  Iff.rfl
-
-/-- An atlas `A` *has structure group* `H` when its coordinate changes are elements of `H`. -/
-def HasStructureGroup (A : Atlas F proj) (H : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)) : Prop :=
-  A.CoordChangeMem A H
-
-theorem hasStructureGroup_iff :
-    A.HasStructureGroup H ↔ ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
-      ∃ φ ∈ H, ⇑φ = (A.trivAt b).coordChange (A.trivAt b') x :=
-  Iff.rfl
-
-theorem hasStructureGroup_iff_coordChangeMem : A.HasStructureGroup H ↔ A.CoordChangeMem A H :=
-  Iff.rfl
-
-/-- Compatibility through `H` passes to a larger subgroup. -/
-theorem CoordChangeMem.mono (h : A.CoordChangeMem A' H) (hHK : H ≤ K) : A.CoordChangeMem A' K :=
-  fun b b' x hb hb' ↦ (h b b' x hb hb').imp fun _ hφ ↦ ⟨hHK hφ.1, hφ.2⟩
-
-/-- An atlas with structure group `H` has every larger structure group. -/
-theorem HasStructureGroup.mono (h : A.HasStructureGroup H) (hHK : H ≤ K) :
-    A.HasStructureGroup K :=
-  hasStructureGroup_iff_coordChangeMem.2 (hasStructureGroup_iff_coordChangeMem.1 h |>.mono hHK)
-
-/-- Compatibility through `H` is symmetric: the coordinate changes from `A'` to `A` are the
-inverses of those from `A` to `A'`. -/
-theorem CoordChangeMem.symm (h : A.CoordChangeMem A' H) : A'.CoordChangeMem A H := by
-  intro b' b x hb' hb
-  obtain ⟨φ, hφH, hφ⟩ := h b b' x hb hb'
-  refine ⟨φ⁻¹, inv_mem hφH, funext fun v ↦ ?_⟩
-  rw [Diffeomorph.coe_inv, ← φ.symm_apply_apply ((A'.trivAt b').coordChange (A.trivAt b) x v), hφ,
-    Trivialization.coordChange_coordChange _ _ _ hb' hb,
-    Trivialization.coordChange_same_apply _ hb']
-
-/-- Compatibility through `H` is transitive: a coordinate change from `A` to `A''` over `x` is the
-composite of those through the chart of `A'` at `x`. -/
-theorem CoordChangeMem.trans (h : A.CoordChangeMem A' H) (h' : A'.CoordChangeMem A'' H) :
-    A.CoordChangeMem A'' H := by
-  intro b b'' x hb hb''
-  obtain ⟨φ, hφH, hφ⟩ := h b x x hb (A'.mem_baseSet_trivAt x)
-  obtain ⟨ψ, hψH, hψ⟩ := h' x b'' x (A'.mem_baseSet_trivAt x) hb''
-  refine ⟨ψ * φ, mul_mem hψH hφH, funext fun v ↦ ?_⟩
-  rw [Diffeomorph.coe_mul, comp_apply, hφ, hψ,
-    Trivialization.coordChange_coordChange _ _ _ hb (A'.mem_baseSet_trivAt x)]
-
 /-! ### Trivializations compatible with an atlas through a subgroup -/
 
 section Trivialization
@@ -162,16 +105,18 @@ theorem _root_.Bundle.Trivialization.CoordChangeMem.mono (h : e.CoordChangeMem A
     (hHK : H ≤ K) : e.CoordChangeMem A K :=
   fun b x hx hb ↦ (h b x hx hb).imp fun _ hφ ↦ ⟨hHK hφ.1, hφ.2⟩
 
-/-- Two atlases are compatible through `H` exactly when every chart of the first is compatible
-with the second through `H`. -/
-theorem coordChangeMem_iff_forall_coordChangeMem_trivAt :
-    A.CoordChangeMem A' H ↔ ∀ b, (A.trivAt b).CoordChangeMem A' H :=
-  ⟨fun h b b' x hb hb' ↦ h b b' x hb hb', fun h b b' x hb hb' ↦ h b b' x hb hb'⟩
-
-/-- Every chart of an atlas with structure group `H` is compatible with the atlas through `H`. -/
-theorem HasStructureGroup.coordChangeMem_trivAt (h : A.HasStructureGroup H) (b : B) :
-    (A.trivAt b).CoordChangeMem A H :=
-  coordChangeMem_iff_forall_coordChangeMem_trivAt.1 (hasStructureGroup_iff_coordChangeMem.1 h) b
+/-- If a trivialization `e` is compatible with an atlas `A` through `H`, then so are the
+coordinate changes in the other direction: over every point `x` of both base sets, the coordinate
+change from the chart `A.trivAt b` to `e` is an element of `H`, the inverse of the one from `e` to
+`A.trivAt b`. -/
+theorem _root_.Bundle.Trivialization.CoordChangeMem.exists_mem_coe_eq_coordChange_trivAt
+    (h : e.CoordChangeMem A H) (b : B) {x : B} (hb : x ∈ (A.trivAt b).baseSet)
+    (he : x ∈ e.baseSet) : ∃ φ ∈ H, ⇑φ = (A.trivAt b).coordChange e x := by
+  obtain ⟨φ, hφH, hφ⟩ := h b x he hb
+  refine ⟨φ⁻¹, inv_mem hφH, funext fun v ↦ ?_⟩
+  rw [Diffeomorph.coe_inv, ← φ.symm_apply_apply ((A.trivAt b).coordChange e x v), hφ,
+    Trivialization.coordChange_coordChange _ _ _ hb he,
+    Trivialization.coordChange_same_apply _ hb]
 
 /-- If two trivializations of `proj` with disjoint base sets are compatible with `A` through `H`,
 so is their gluing `Bundle.Trivialization.disjointUnion` over the union of the base sets. -/
@@ -185,6 +130,68 @@ theorem _root_.Bundle.Trivialization.CoordChangeMem.disjointUnion {e' : Triviali
     exact he' b x hx hb
 
 end Trivialization
+
+/-! ### Compatibility through a subgroup -/
+
+/-- Two atlases `A` and `A'` of `proj` are *compatible through* a subgroup `H` of the `C^n`
+diffeomorphisms of the fibre when every chart `A.trivAt b` of the first is compatible with the
+second through `H`: for all charts `A.trivAt b` and `A'.trivAt b'` and every point `x` of both base
+sets, the coordinate change from the first to the second over `x` is an element of `H`. -/
+def CoordChangeMem (A A' : Atlas F proj) (H : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)) : Prop :=
+  ∀ b, (A.trivAt b).CoordChangeMem A' H
+
+/-- Two atlases are compatible through `H` exactly when every chart of the first is compatible
+with the second through `H`. -/
+theorem coordChangeMem_iff_forall_coordChangeMem_trivAt :
+    A.CoordChangeMem A' H ↔ ∀ b, (A.trivAt b).CoordChangeMem A' H :=
+  Iff.rfl
+
+theorem coordChangeMem_iff :
+    A.CoordChangeMem A' H ↔ ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A'.trivAt b').baseSet →
+      ∃ φ ∈ H, ⇑φ = (A.trivAt b).coordChange (A'.trivAt b') x :=
+  Iff.rfl
+
+/-- An atlas `A` *has structure group* `H` when its coordinate changes are elements of `H`. -/
+def HasStructureGroup (A : Atlas F proj) (H : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)) : Prop :=
+  A.CoordChangeMem A H
+
+theorem hasStructureGroup_iff :
+    A.HasStructureGroup H ↔ ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
+      ∃ φ ∈ H, ⇑φ = (A.trivAt b).coordChange (A.trivAt b') x :=
+  Iff.rfl
+
+theorem hasStructureGroup_iff_coordChangeMem : A.HasStructureGroup H ↔ A.CoordChangeMem A H :=
+  Iff.rfl
+
+/-- Compatibility through `H` passes to a larger subgroup. -/
+theorem CoordChangeMem.mono (h : A.CoordChangeMem A' H) (hHK : H ≤ K) : A.CoordChangeMem A' K :=
+  fun b ↦ (h b).mono hHK
+
+/-- An atlas with structure group `H` has every larger structure group. -/
+theorem HasStructureGroup.mono (h : A.HasStructureGroup H) (hHK : H ≤ K) :
+    A.HasStructureGroup K :=
+  hasStructureGroup_iff_coordChangeMem.2 (hasStructureGroup_iff_coordChangeMem.1 h |>.mono hHK)
+
+/-- Compatibility through `H` is symmetric: the coordinate changes from `A'` to `A` are the
+inverses of those from `A` to `A'`. -/
+theorem CoordChangeMem.symm (h : A.CoordChangeMem A' H) : A'.CoordChangeMem A H :=
+  fun b' b _ hb' hb ↦ (h b).exists_mem_coe_eq_coordChange_trivAt b' hb' hb
+
+/-- Compatibility through `H` is transitive: a coordinate change from `A` to `A''` over `x` is the
+composite of those through the chart of `A'` at `x`. -/
+theorem CoordChangeMem.trans (h : A.CoordChangeMem A' H) (h' : A'.CoordChangeMem A'' H) :
+    A.CoordChangeMem A'' H := by
+  intro b b'' x hb hb''
+  obtain ⟨φ, hφH, hφ⟩ := h b x x hb (A'.mem_baseSet_trivAt x)
+  obtain ⟨ψ, hψH, hψ⟩ := h' x b'' x (A'.mem_baseSet_trivAt x) hb''
+  refine ⟨ψ * φ, mul_mem hψH hφH, funext fun v ↦ ?_⟩
+  rw [Diffeomorph.coe_mul, comp_apply, hφ, hψ,
+    Trivialization.coordChange_coordChange _ _ _ hb (A'.mem_baseSet_trivAt x)]
+
+/-- Every chart of an atlas with structure group `H` is compatible with the atlas through `H`. -/
+theorem HasStructureGroup.coordChangeMem_trivAt (h : A.HasStructureGroup H) (b : B) :
+    (A.trivAt b).CoordChangeMem A H :=
+  coordChangeMem_iff_forall_coordChangeMem_trivAt.1 (hasStructureGroup_iff_coordChangeMem.1 h) b
 
 /-! ### Smooth atlases -/
 

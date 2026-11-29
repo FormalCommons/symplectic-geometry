@@ -32,6 +32,25 @@ minimum `m x y = -smoothedMax w (-x) (-y)` of width `w`, a height `c u`, a step 
 * `SymplecticGeometry.monotone_cylinderCurve`: `q u` is nondecreasing in `R` when `Q` and `P u`
   are; so its `R`-derivative is nonnegative (`Monotone.deriv_nonneg`).
 
+Its values where one smoothed minimum or both take an argument, by `smoothedMax_eq_left`,
+`smoothedMax_eq_right` and `smoothedMax_add_add_right`:
+
+* `SymplecticGeometry.cylinderCurve_eq_add_left`: `q u R = c u + Q R` where `2 w ≤ V u` and
+  `Q R + 2 w ≤ P u R + V u`.
+* `SymplecticGeometry.cylinderCurve_eq_of_eq_zero`: `q u R = c u` where `Q R = 0 = P u R`.
+* `SymplecticGeometry.cylinderCurve_eq_of_step_eq_zero`: where `V u = 0`,
+  `q u R = c u + m (Q R + w) (P u R)`; so `q u R = c u + P u R` where moreover `P u R ≤ Q R`
+  (`SymplecticGeometry.cylinderCurve_eq_add_right`), and `q u R = c u` where `P u R = 0 ≤ Q R`
+  (`SymplecticGeometry.cylinderCurve_eq_of_step_eq_zero_of_eq_zero`).
+
+Its upper bounds, from `neg_smoothedMax_neg_le_min` and `min_sub_le_neg_smoothedMax_neg`:
+
+* `SymplecticGeometry.cylinderCurve_le`: `q u R ≤ c u + P u R + max (V u - w) 0 + w / 2`.
+* `SymplecticGeometry.cylinderCurve_lt_sub`: the bound below the bend, `q u R < δ - w'` where
+  `c u ≤ δ / 32`, `V u ≤ 2 w + δ / 160` and `P u R ≤ 7 δ / 8`, for `0 < w ≤ w' / 1000` and
+  `w' ≤ δ / 16`. The term `max (V u - w) 0` can reach `w + δ / 160`, so the bound holds with
+  `δ / 32 + 7 δ / 8 + δ / 160 + 3 w / 2`, and not in general with `δ / 32 + 7 δ / 8 + 3 w`.
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
@@ -123,6 +142,79 @@ theorem monotone_cylinderCurve (w : ℝ) (c V : ℝ → ℝ) {Q : ℝ → ℝ} {
     gcongr
     exacts [hQ h, hP h]
   linarith
+
+/-! ### Values of the curve -/
+
+/-- Where the step is at least `2 w` and the second argument of the first smoothed minimum
+exceeds the first by at least `w`, the curve is `c u + Q R`: both smoothed minima take their
+first argument. -/
+theorem cylinderCurve_eq_add_left {w : ℝ} (hw : 0 < w) (c : ℝ → ℝ) {V Q : ℝ → ℝ}
+    {P : ℝ → ℝ → ℝ} {u R : ℝ} (hV : 2 * w ≤ V u) (h : Q R + 2 * w ≤ P u R + V u) :
+    cylinderCurve w c V Q P u R = c u + Q R := by
+  rw [cylinderCurve_def, smoothedMax_eq_left hw (by linarith),
+    smoothedMax_eq_left hw (by linarith)]
+  ring
+
+/-- Where `Q R = 0` and `P u R = 0`, the two smoothed minima of the curve agree, and it is the
+height `c u`. -/
+theorem cylinderCurve_eq_of_eq_zero (w : ℝ) (c V : ℝ → ℝ) {Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ} {u R : ℝ}
+    (hQ : Q R = 0) (hP : P u R = 0) : cylinderCurve w c V Q P u R = c u := by
+  rw [cylinderCurve_def, hQ, hP, zero_add, zero_add, add_sub_cancel_right]
+
+/-- Where the step `V u` vanishes, the curve is `c u + m (Q R + w) (P u R)`, with
+`m x y = -smoothedMax w (-x) (-y)` the smoothed minimum of width `w`. -/
+theorem cylinderCurve_eq_of_step_eq_zero {w : ℝ} (hw : 0 < w) (c : ℝ → ℝ) {V Q : ℝ → ℝ}
+    {P : ℝ → ℝ → ℝ} {u R : ℝ} (hV : V u = 0) :
+    cylinderCurve w c V Q P u R = c u + -smoothedMax w (-(Q R + w)) (-P u R) := by
+  have h₁ : smoothedMax w (-(Q R + 2 * w)) (-(P u R + 0 + w)) =
+      smoothedMax w (-(Q R + w)) (-P u R) + -w := by
+    rw [← smoothedMax_add_add_right]
+    ring_nf
+  rw [cylinderCurve_def, hV, h₁, zero_add,
+    smoothedMax_eq_right (a := -(2 * w)) (b := -w) hw (by linarith)]
+  ring
+
+/-- Where the step `V u` vanishes and `P u R ≤ Q R`, the curve is `c u + P u R`. -/
+theorem cylinderCurve_eq_add_right {w : ℝ} (hw : 0 < w) (c : ℝ → ℝ) {V Q : ℝ → ℝ}
+    {P : ℝ → ℝ → ℝ} {u R : ℝ} (hV : V u = 0) (h : P u R ≤ Q R) :
+    cylinderCurve w c V Q P u R = c u + P u R := by
+  rw [cylinderCurve_eq_of_step_eq_zero hw c hV, smoothedMax_eq_right hw (by linarith), neg_neg]
+
+/-- Where the step `V u` vanishes, `P u R = 0` and `0 ≤ Q R`, the curve is the height `c u`. -/
+theorem cylinderCurve_eq_of_step_eq_zero_of_eq_zero {w : ℝ} (hw : 0 < w) (c : ℝ → ℝ)
+    {V Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ} {u R : ℝ} (hV : V u = 0) (hP : P u R = 0) (hQ : 0 ≤ Q R) :
+    cylinderCurve w c V Q P u R = c u := by
+  rw [cylinderCurve_eq_add_right hw c hV (hP.trans_le hQ), hP, add_zero]
+
+/-! ### Upper bounds -/
+
+/-- The curve is at most `c u + P u R + max (V u - w) 0 + w / 2`: the first smoothed minimum is
+at most its second argument, and the second one is at least `min (2 w) (V u + w) - w / 2`. -/
+theorem cylinderCurve_le {w : ℝ} (hw : 0 < w) (c V Q : ℝ → ℝ) (P : ℝ → ℝ → ℝ) (u R : ℝ) :
+    cylinderCurve w c V Q P u R ≤ c u + P u R + max (V u - w) 0 + w / 2 := by
+  have h₁ := (neg_smoothedMax_neg_le_min hw (Q R + 2 * w) (P u R + V u + w)).trans
+    (min_le_right _ _)
+  have h₂ := min_sub_le_neg_smoothedMax_neg hw (2 * w) (V u + w)
+  rw [cylinderCurve_def]
+  rcases le_total w (V u) with h | h
+  · rw [min_eq_left (by linarith)] at h₂
+    linarith [le_max_left (V u - w) 0]
+  · rw [min_eq_right (by linarith)] at h₂
+    linarith [le_max_right (V u - w) 0]
+
+/-- Where `c u ≤ δ / 32`, `V u ≤ 2 w_Q + δ / 160` and `P u R ≤ 7 δ / 8`, the curve of width
+`w_Q` is below `δ - w`, for `0 < w_Q ≤ w / 1000` and `w ≤ δ / 16`: by `cylinderCurve_le`, it is
+at most `δ / 32 + 7 δ / 8 + δ / 160 + 3 w_Q / 2`. -/
+theorem cylinderCurve_lt_sub {w_Q w δ : ℝ} (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000)
+    (hwδ : w ≤ δ / 16) {c V Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ} {u R : ℝ} (hc : c u ≤ δ / 32)
+    (hV : V u ≤ 2 * w_Q + δ / 160) (hP : P u R ≤ 7 * δ / 8) :
+    cylinderCurve w_Q c V Q P u R < δ - w := by
+  have := cylinderCurve_le hw_Q c V Q P u R
+  rcases le_total (V u - w_Q) 0 with h | h
+  · rw [max_eq_right h] at this
+    linarith
+  · rw [max_eq_left h] at this
+    linarith
 
 end SymplecticGeometry
 

@@ -18,17 +18,18 @@ the preferred chart at `x` as `F = f ∘ (extChartAt 𝓘(ℝ, E) x).symm` near
 `u = extChartAt 𝓘(ℝ, E) x x`. If `u` is a critical point of `F`, the kernel of the Hessian of `F`
 at `u` is a line `ℝ ∙ e`, and the third derivative `D³F(u)(e, e, e)` is nonzero, then `x` is the
 centre of a birth–death chart of `f`
-(`TauCeti.nonempty_birthDeathChart_of_ker_eq_span_singleton`). With the converse,
-`TauCeti.BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton`, these three conditions
-characterize the centres of birth–death charts (`TauCeti.nonempty_birthDeathChart_iff`).
+(`SymplecticGeometry.nonempty_birthDeathChart_of_ker_eq_span_singleton`). With the converse,
+`SymplecticGeometry.BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton`, these three
+conditions characterize the centres of birth–death charts
+(`SymplecticGeometry.nonempty_birthDeathChart_iff`).
 
 ## Main results
 
-* `TauCeti.nonempty_birthDeathChart_of_ker_eq_span_singleton`: a critical point whose Hessian
-  has a one-dimensional kernel along which the cubic term does not vanish has a birth–death
+* `SymplecticGeometry.nonempty_birthDeathChart_of_ker_eq_span_singleton`: a critical point whose
+  Hessian has a one-dimensional kernel along which the cubic term does not vanish has a birth–death
   chart.
-* `TauCeti.nonempty_birthDeathChart_iff`: `f` has a birth–death chart at `x` if and only if `u`
-  is a critical point of `F`, the Hessian of `F` at `u` has a line `ℝ ∙ e` as kernel, and
+* `SymplecticGeometry.nonempty_birthDeathChart_iff`: `f` has a birth–death chart at `x` if and only
+  if `u` is a critical point of `F`, the Hessian of `F` at `u` has a line `ℝ ∙ e` as kernel, and
   `D³F(u)(e, e, e) ≠ 0`.
 
 ## Implementation notes
@@ -55,8 +56,9 @@ public section
 
 open Function Set Filter Topology Module
 open scoped ContDiff Manifold
+open TauCeti
 
-namespace TauCeti
+namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
@@ -178,4 +180,4 @@ theorem nonempty_birthDeathChart_iff (hf : ∀ᶠ y in 𝓝 x, ContMDiffAt 𝓘(
   ⟨fun ⟨φ⟩ ↦ φ.exists_ker_fderiv_fderiv_eq_span_singleton,
     fun ⟨_, _, hc, hker, h3⟩ ↦ nonempty_birthDeathChart_of_ker_eq_span_singleton hf hc hker h3⟩
 
-end TauCeti
+end SymplecticGeometry

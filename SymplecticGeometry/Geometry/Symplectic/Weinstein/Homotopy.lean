@@ -79,11 +79,11 @@ is then uniform, as `[0, 1]` is compact, and the predicate asks for the uniform 
 
 For a single Weinstein structure, the regular values `c k ∈ (k, k + 1)` exist because a proper
 generalized Morse function has finitely many critical values in each compact interval
-(`TauCeti.IsGeneralizedMorse.exists_isRegularValue_mem_Ioo`). On a compact manifold the functions
-`f t` are bounded above, uniformly in `t`, by some `B`, and the constants `B + k + 1` are values
-outside their ranges, so they are regular values (`TauCeti.isRegularValue_of_notMem_range`). The
-field pulled back along a diffeomorphism `Φ` is the image of `X t` under the tangent map of `Φ⁻¹`
-(`Diffeomorph.tangentMap_symm_mk`), so it stays jointly smooth. Along a diffeotopy `Φ`, the
+(`SymplecticGeometry.IsGeneralizedMorse.exists_isRegularValue_mem_Ioo`). On a compact manifold the
+functions `f t` are bounded above, uniformly in `t`, by some `B`, and the constants `B + k + 1` are
+values outside their ranges, so they are regular values (`TauCeti.isRegularValue_of_notMem_range`).
+The field pulled back along a diffeomorphism `Φ` is the image of `X t` under the tangent map of
+`Φ⁻¹` (`Diffeomorph.tangentMap_symm_mk`), so it stays jointly smooth. Along a diffeotopy `Φ`, the
 field at time `t` is the image of `X t` under the tangent map of the time slice of the inverse
 diffeotopy, and these tangent maps are jointly smooth in `t` by Tau Ceti's
 `ContMDiff.contMDiff_tangentMap_family`.
