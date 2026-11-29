@@ -24,6 +24,7 @@ import SymplecticGeometry.Topology.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.FunSMul
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
@@ -998,7 +999,7 @@ theorem discBundleZeroSectionNormalEquiv_normalClass_mfderiv {P : Type*} [Normed
   exact (discBundleZeroSectionNormalEquiv_normalClass b _).trans ((congrArg _
     ((mfderiv_comp_apply_of_eq 0 ((ManifoldTotalSpace.contMDiff_homeomorph_symm (IB := IB) ∞
       (PowerModel k) (PowerBundle Q k) _).mdifferentiableAt (by simp)) hγ h0 z).symm.trans
-      ((DFunLike.congr_fun hL.mfderiv_eq z).trans (tangentSpaceCast_apply _ _ _)))).trans
+      (hL.mfderiv_apply_eq z))).trans
     (TauCeti.Bundle.zeroSectionVerticalPart_mfderiv_totalSpaceMk_comp (IB := IB) b L z))
 
 /-- The inverse of `discBundleZeroSectionNormalEquiv` sends the class `[p, z]` of the fibre over
