@@ -372,7 +372,7 @@ theorem le_inv_rightInverseNorm_iff_forall_mul_norm_le [Nontrivial F]
     calc c * ‖v‖ = c * ‖g (f v)‖ := by rw [hgf]
       _ ≤ c * (c⁻¹ * ‖f v‖) := by
         gcongr
-        exact (g.le_opNorm _).trans (by gcongr)
+        exact g.le_of_opNorm_le hgc _
       _ = ‖f v‖ := by rw [← mul_assoc, mul_inv_cancel₀ hc.ne', one_mul]
   · intro h
     have hle (v : E) : ‖v‖ ≤ c⁻¹ * ‖f v‖ := by

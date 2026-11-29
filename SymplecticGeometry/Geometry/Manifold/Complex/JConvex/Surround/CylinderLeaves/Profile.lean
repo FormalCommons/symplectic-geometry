@@ -7,10 +7,14 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
+import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Defs
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
@@ -52,6 +56,9 @@ bend profile `SymplecticGeometry.exists_bendProfile`.
 * `SymplecticGeometry.cylinderProfile_eq_of_le`: below `R_s u`, `P_u R = P (R - R_p u)`, as `S`
   vanishes on `(-∞, 0]`; `SymplecticGeometry.cylinderProfile_eventuallyEq_of_lt`: the same near
   each `R < R_s u`, as derivatives of `P_u` need.
+* `SymplecticGeometry.deriv_cylinderProfile_of_lt`,
+  `SymplecticGeometry.iteratedDeriv_two_cylinderProfile_of_lt`: hence below `R_s u`, the first
+  and second `R`-derivatives of `P_u` are those of `P` at `R - R_p u`.
 * `SymplecticGeometry.cylinderProfile_le_of_le_add`: up to `R_p u + a`, and below `R_s u`, `P_u`
   is at most `P a`.
 * `SymplecticGeometry.cylinderProfile_nonneg_of_le`: below `R_s u`, `P_u` is nonnegative when `P`
@@ -213,6 +220,21 @@ theorem cylinderProfile_eventuallyEq_of_lt {P S : ℝ → ℝ} {R_p R_s R : ℝ}
     (fun R' ↦ P (R' - R_p) + S (R' - R_s)) =ᶠ[𝓝 R] fun R' ↦ P (R' - R_p) := by
   filter_upwards [Iio_mem_nhds hRs] with R' hR'
   exact cylinderProfile_eq_of_le hS (mem_Iio.1 hR').le
+
+/-- Where `S` vanishes on `(-∞, 0]`, the `R`-derivative of the profile
+`P (R - R_p) + S (R - R_s)` at `R < R_s` is `P' (R - R_p)`. -/
+theorem deriv_cylinderProfile_of_lt {P S : ℝ → ℝ} {R_p R_s R : ℝ} (hS : EqOn S 0 (Iic 0))
+    (hRs : R < R_s) :
+    deriv (fun R' ↦ P (R' - R_p) + S (R' - R_s)) R = deriv P (R - R_p) := by
+  rw [(cylinderProfile_eventuallyEq_of_lt hS hRs).deriv_eq, deriv_comp_sub_const]
+
+/-- Where `S` vanishes on `(-∞, 0]`, the second `R`-derivative of the profile
+`P (R - R_p) + S (R - R_s)` at `R < R_s` is `P'' (R - R_p)`. -/
+theorem iteratedDeriv_two_cylinderProfile_of_lt {P S : ℝ → ℝ} {R_p R_s R : ℝ}
+    (hS : EqOn S 0 (Iic 0)) (hRs : R < R_s) :
+    iteratedDeriv 2 (fun R' ↦ P (R' - R_p) + S (R' - R_s)) R = deriv (deriv P) (R - R_p) := by
+  rw [(cylinderProfile_eventuallyEq_of_lt hS hRs).iteratedDeriv_eq, iteratedDeriv_comp_sub_const,
+    iteratedDeriv_two]
 
 /-- For `P` nondecreasing and `S` vanishing on `(-∞, 0]`, the profile
 `P (R - R_p) + S (R - R_s)` is at most `P a` when `R ≤ R_p + a` and `R ≤ R_s`. -/
