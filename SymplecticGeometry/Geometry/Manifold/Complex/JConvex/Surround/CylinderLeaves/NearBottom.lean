@@ -65,8 +65,8 @@ about one leaf, with `c = c u` a number, except for the derivative in `u`.
 
 The section on the standard leaf also has these facts for the smoothed minimum of the standard
 leaf and an arbitrary curve `g`, which the later leaves use
-(`CylinderLeaves/HandOver.lean`): `SymplecticGeometry.sqrt_sq_sub_div_eight_le` and
-`SymplecticGeometry.deriv_sqrt_sq_sub_div_eight_lt` bound the standard leaf and its slope;
+(`CylinderLeaves/HandOver.lean`): `SymplecticGeometry.sqrt_sq_sub_div_eight_le` bounds the
+standard leaf;
 `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_le`,
 `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_eq_of_le`,
 `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq` and
@@ -171,16 +171,6 @@ theorem smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq_of_le {δ w w_Q u R a b
     smoothedMin w (√(R ^ 2 - u) / 8) (smoothedMin w_Q a b) = √(R ^ 2 - u) / 8 :=
   smoothedMin_sqrt_sq_sub_div_eight_eq_of_le (by linarith) hδ hu hR hγ (fun hR' ↦ by
     linarith [min_sub_le_smoothedMin hw_Q a b, le_min (hab hR').1 (hab hR').2]) h
-
-/-- For `u < 0`, the slope `R / √(R² - u) / 8` of the standard leaf is below
-`1 / 8`. -/
-theorem deriv_sqrt_sq_sub_div_eight_lt {u R : ℝ} (hu : u < 0) :
-    deriv (fun R ↦ √(R ^ 2 - u) / 8) R < 1 / 8 := by
-  have hpos : 0 < R ^ 2 - u := by nlinarith
-  have hRs : R < √(R ^ 2 - u) := lt_sqrt_of_sq_lt (by linarith)
-  rw [(hasDerivAt_sqrt_sq_sub_div_eight hpos.ne').deriv]
-  have : R / √(R ^ 2 - u) < 1 := (div_lt_one (sqrt_pos.2 hpos)).2 hRs
-  linarith
 
 /-- **The width hypotheses for the leaf.** Let `u < 0`, `0 < w`, `16 w ≤ √(-u)` and `0 ≤ R`.
 Where `g` is within `w` of the standard leaf, with `0 ≤ g' R` and `w g' R ≤ R`, the width
