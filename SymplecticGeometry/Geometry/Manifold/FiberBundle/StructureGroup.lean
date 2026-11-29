@@ -49,6 +49,8 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
   compatible with `A` through `H`, so are the coordinate changes from the charts of `A` to `e`.
 * `Bundle.Trivialization.CoordChangeMem.disjointUnion`: the gluing of two trivializations with
   disjoint base sets that are compatible with `A` through `H` is compatible with `A` through `H`.
+* `Bundle.Trivialization.CoordChangeMem.glueOfEqOn`: so is the gluing of two compatible
+  trivializations over open sets on whose overlap they agree.
 * `Bundle.Trivialization.CoordChangeMem.restrOpen`: so is the restriction of a compatible
   trivialization to an open set of the base.
 * `TauCeti.MapFiber.Atlas.hasStructureGroup_productAtlas`: the product atlas of `Prod.fst` has
@@ -130,6 +132,21 @@ theorem _root_.Bundle.Trivialization.CoordChangeMem.disjointUnion {e' : Triviali
     exact he b x hx hb
   · rw [e.coordChange_disjointUnion_right e' hdisj _ hx]
     exact he' b x hx hb
+
+/-- If two trivializations of `proj` are compatible with `A` through `H`, so is their gluing
+`Bundle.Trivialization.glueOfEqOn` over open sets of their base sets on whose overlap they
+agree. -/
+theorem _root_.Bundle.Trivialization.CoordChangeMem.glueOfEqOn {e' : Trivialization F proj}
+    {U U' : Set B} (hU : IsOpen U) (hU' : IsOpen U') (hUe : U ⊆ e.baseSet)
+    (hUe' : U' ⊆ e'.baseSet) (heq : EqOn e e' (proj ⁻¹' (U ∩ U'))) (he : e.CoordChangeMem A H)
+    (he' : e'.CoordChangeMem A H) : (e.glueOfEqOn e' hU hU' hUe hUe' heq).CoordChangeMem A H := by
+  intro b x hx hb
+  rw [Trivialization.glueOfEqOn_baseSet] at hx
+  rcases hx with hx | hx
+  · rw [e.coordChange_glueOfEqOn_left e' hU hU' hUe hUe' heq _ hx]
+    exact he b x (hUe hx) hb
+  · rw [e.coordChange_glueOfEqOn_right e' hU hU' hUe hUe' heq _ hx]
+    exact he' b x (hUe' hx) hb
 
 /-- If a trivialization is compatible with `A` through `H`, so is its restriction to an open set
 of the base. -/
