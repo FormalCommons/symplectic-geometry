@@ -315,19 +315,8 @@ theorem diffeomorphicOver_clutchingSphere_add_two (n : ℤ)
   obtain ⟨H, hH₀, hH₁, -, hH, hH'⟩ := exists_homotopy_circleMobiusHom_zpow_add_two n
   -- The collar `1 / 2 < ‖z‖ < 1` lies in both charts, and the phase of `φ` is smooth there.
   set A := φ '' {z | 1 / 2 < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1}
-  have hAt (k : ℤ) : A ⊆
-      (clutchingLineBundle (fun _ : Unit ↦ φ) (fun _ ↦ k) Subsingleton.pairwise).baseSet
-        (some ()) := by
-    rintro _ ⟨z, hz, rfl⟩
-    rw [baseSet_clutchingLineBundle_some]
-    exact φ.apply_mem_openDisc_iff.2 hz.2
-  have hAf (k : ℤ) : A ⊆
-      (clutchingLineBundle (fun _ : Unit ↦ φ) (fun _ ↦ k) Subsingleton.pairwise).baseSet none := by
-    rintro _ ⟨z, hz, rfl⟩
-    rw [baseSet_clutchingLineBundle_none, iUnion_const]
-    rintro ⟨w, hw, hwz⟩
-    rw [φ.injective hwz] at hw
-    exact absurd hz.1 (not_lt.2 hw)
+  have hA (k : ℤ) := image_annulus_subset_baseSet_clutchingLineBundle (fun _ : Unit ↦ φ)
+    (fun _ ↦ k) Subsingleton.pairwise () le_rfl
   have hphase : ContMDiffOn 𝓘(ℝ, EM) (𝓡 1) ∞ φ.phase A :=
     (φ.contMDiffOn_phase hφ).mono (φ.image_annulus_subset_coord_ne_zero (by norm_num))
   have hg : ContMDiffOn ((𝓘(ℝ, ℝ).prod 𝓘(ℝ, EM)).prod 𝓘(ℝ, ℂ))
@@ -370,13 +359,14 @@ theorem diffeomorphicOver_clutchingSphere_add_two (n : ℤ)
     (fun _ ↦ hH'.comp_contMDiffOn hg) (fun _ x hx v ↦ ?_) (fun _ x hx v ↦ ?_)
   · by_cases hx : x ∈ φ.openDisc
     · exact Or.inr ⟨(), φ.openDisc_def ▸ hx⟩
-    · refine Or.inl fun ⟨z, hz, hzx⟩ ↦ hx (hzx ▸ φ.apply_mem_openDisc_iff.2 ?_)
-      linarith [show ‖(z : ℂ)‖ ≤ 1 / 2 from hz]
+    · exact Or.inl fun hxC ↦ hx <| by
+        simpa using iUnion_image_norm_le_half_subset_iUnion_openDisc (fun _ : Unit ↦ φ)
+          (mem_iUnion.2 ⟨(), hxC⟩)
   -- On the collar, the coordinate changes are the rotations by `e^{inθ}` and `e^{i(n+2)θ}`.
-  · rw [coordChange_clutchingSphereTrivialization_eq_circleMobiusHom _ _ _ (hAt n hx.2)
-      (hAf n hx.2), hH₀]
-  · rw [coordChange_clutchingSphereTrivialization_eq_circleMobiusHom _ _ _ (hAt (n + 2) hx.2)
-      (hAf (n + 2) hx.2), hH₁]
+  · rw [coordChange_clutchingSphereTrivialization_eq_circleMobiusHom _ _ _ (hA n hx.2).2
+      (hA n hx.2).1, hH₀]
+  · rw [coordChange_clutchingSphereTrivialization_eq_circleMobiusHom _ _ _ (hA (n + 2) hx.2).2
+      (hA (n + 2) hx.2).1, hH₁]
 
 /-- **The sphere bundles of clutching line bundles whose numbers have the same parity are
 isomorphic.** Let the coordinate of the coordinate disc `φ` be smooth on its range, and give every
