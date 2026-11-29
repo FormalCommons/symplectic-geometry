@@ -327,7 +327,6 @@ theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x :
   set ρ : B → ℝ := fun y ↦ ‖s y‖
   set u : Π y, PowerBundle P k y := fun y ↦ ‖s y‖⁻¹ • s y
   have hρ : MDifferentiableAt IB 𝓘(ℝ) ρ x := hs.norm_bundle hx
-  have hρx : ρ x ≠ 0 := norm_ne_zero_iff.2 hx
   have hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x :=
     hs.inv_norm_smul_bundle hx
