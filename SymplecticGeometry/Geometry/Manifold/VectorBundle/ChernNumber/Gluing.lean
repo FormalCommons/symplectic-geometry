@@ -449,17 +449,18 @@ theorem symplecticChernNumber_clutchingLineBundle (hn : finrank ℝ EM = 2) {n :
 
 variable {φ} in
 /-- **The first Chern number of the clutching line bundle**, as a complex line bundle: for a
-coordinate disc `φ` of a compact surface with a homological orientation `o`, whose coordinate is
-`Cⁿ` on its range, and an integer `k`, the clutching line bundle has first Chern number `k`. -/
-theorem chernNumber_clutchingLineBundle (hn : finrank ℝ EM = 2) {n : ℕ∞}
-    (hφ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) n φ.coord (range φ)) :
+coordinate disc `φ` of a compact surface with a homological orientation `o`, and an integer `k`,
+the clutching line bundle has first Chern number `k`. -/
+theorem chernNumber_clutchingLineBundle (hn : finrank ℝ EM = 2) :
     chernNumber o hn ℂ (clutchingLineBundle φ k).Fiber = k := by
   have : Fact (finrank ℝ ℂ = 2 * finrank ℂ ℂ) := ⟨by simp⟩
-  -- The form of the metric is compatible with multiplication by `i`.
-  rw [← chernNumber_ofComplexModule o hn ℂ n, ← symplecticChernNumber_eq_chernNumber o hn ℂ
-    (ContMDiffComplexStructure.compatible_compatibleForm (clutchingMetric φ k n) _).tames]
-  exact symplecticChernNumber_clutchingLineBundle k hn hφ ℂ
-
+  -- The form of the metric is compatible with multiplication by `i`. The number does not depend
+  -- on the order of smoothness, so take the metric of order `0`, for which the coordinate of `φ`
+  -- need only be continuous on its range.
+  rw [← chernNumber_ofComplexModule o hn ℂ 0, ← symplecticChernNumber_eq_chernNumber o hn ℂ
+    (ContMDiffComplexStructure.compatible_compatibleForm (clutchingMetric φ k 0) _).tames]
+  exact symplecticChernNumber_clutchingLineBundle k hn
+    (contMDiffOn_zero_iff.2 φ.continuousOn_coord) ℂ
 
 /-! ### Isomorphisms from equal Maslov indices -/
 
