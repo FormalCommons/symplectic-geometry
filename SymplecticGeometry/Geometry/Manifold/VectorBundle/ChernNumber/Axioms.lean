@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.Degree.Collapse
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 import TauCeti.Geometry.Symplectic.Manifold.Sphere
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Existence
 import TauCeti.Topology.VectorBundle.FiniteDimensional
 
 /-!

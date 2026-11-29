@@ -470,15 +470,15 @@ section Homotopy
 open SymplecticGeometry
 
 variable [IF.Boundaryless] [FiniteDimensional ℝ EF] {F : Type} [TopologicalSpace F]
-  [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F] [CompactSpace F] [PreconnectedSpace F]
+  [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F] [CompactSpace F]
   {proj : M → B} {A : MapFiber.Atlas F proj} {σ : closedForms IF F 2} {τ : SmoothTwoForm IM M}
   {hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ)}
 
 /-- **Loops that bound discs have no holonomy flux, for a closed form.** Let `A` be a smooth atlas
-with a closed preconnected fibre `F`, whose coordinate changes preserve a symplectic form `σ`, and
-that has symplectic trivializations along loops, and let `τ` be a closed two-form on `M` that
-restricts to `σ` on the fibres of `A`, with connection `hD`. A smooth `1`-periodic loop `γ` that
-bounds a smooth disc has zero holonomy flux, read in any chart at `γ 0`. -/
+with a closed fibre `F`, connected or not, whose coordinate changes preserve a symplectic form
+`σ`, and that has symplectic trivializations along loops, and let `τ` be a closed two-form on `M`
+that restricts to `σ` on the fibres of `A`, with connection `hD`. A smooth `1`-periodic loop `γ`
+that bounds a smooth disc has zero holonomy flux, read in any chart at `γ 0`. -/
 theorem holonomyFlux_eq_zero_of_boundsSmoothDisc (hA : A.IsContMDiff ∞ IB IF IM)
     (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ.val))
     (hσ : SmoothTwoForm.IsSymplectic σ.val)
@@ -565,7 +565,7 @@ variable {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimens
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
   {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless]
   {F : Type} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
-  [CompactSpace F] [PreconnectedSpace F]
+  [CompactSpace F]
   {proj : M → B} {A : MapFiber.Atlas F proj} {σ : closedForms IF F 2} {τ : SmoothTwoForm IM M}
   {hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ)}
 

@@ -37,7 +37,7 @@ real derivative of vector- and operator-valued maps are
 * `TauCeti.norm_conjWirtingerDeriv_prodMk_le`: for a pair `y ↦ (F₁ y, F₂ y)`, `‖\bar∂(F₁, F₂)(x)‖`
   is at most the larger of `‖\bar∂F₁(x)‖` and `‖\bar∂F₂(x)‖`, by
   `TauCeti.conjWirtingerDeriv_prodMk_apply`, `\bar∂(F₁, F₂) v = (\bar∂F₁ v, \bar∂F₂ v)`. The
-  library's `SymplecticGeometry.norm_fderiv_prodMk_le` is the same bound for the derivative,
+  library's `norm_fderiv_prodMk_le` is the same bound for the derivative,
   and Mathlib's `DifferentiableAt.prodMk` gives the differentiability of the pair.
 * `EuclideanSpace.norm_conjWirtingerDeriv_clm_prod_le`: for `T` into the operators from
   `EuclideanSpace ℂ ι` to pairs of a vector and an endomorphism of `EuclideanSpace ℂ σ`, a bound

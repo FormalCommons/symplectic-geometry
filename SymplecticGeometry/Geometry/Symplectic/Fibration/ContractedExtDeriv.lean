@@ -54,7 +54,7 @@ pull-back of `γ` to the fibre. Since `d(dg) = 0` (Tau Ceti's
 symplectic connection, the vertically closed `τ` is the one that
 `TauCeti.IsEhresmannConnection.IsSymplectic.exists_restrictsTo_isVerticallyClosed` gives.
 
-On a preconnected fibre, a symplectic vector field whose contraction with `σ` has vanishing
+On a fibre without boundary, a symplectic vector field whose contraction with `σ` has vanishing
 integrals along smooth `1`-periodic loops is Hamiltonian
 (`TauCeti.SmoothTwoForm.exists_isHamiltonianVectorField_of_forall_periodic_pathIntegral_eq_zero`).
 So, for a symplectic connection, the curvature on a fibre is Hamiltonian as soon as these periods
@@ -89,7 +89,7 @@ the exterior derivative through the pull-back.
   same for a symplectic connection, whose curvature on each fibre is thus a symplectic vector
   field of `σ`.
 * `TauCeti.IsEhresmannConnection.IsSymplectic.exists_isHamiltonianVectorField_curvatureIn`: on a
-  preconnected fibre, if the integrals of that closed one-form along all smooth `1`-periodic
+  fibre without boundary, if the integrals of that closed one-form along all smooth `1`-periodic
   loops vanish, the curvature on the fibre is a Hamiltonian vector field of a smooth function.
 
 ## References
@@ -319,14 +319,26 @@ theorem IsSymplectic.smoothCurvatureIn_mem_symplecticVectorFields
   exact hS.mextDeriv_interior_curvatureIn_eq_zero hA hH hσ hb (hv₁.of_le (by simp))
     (hv₂.of_le (by simp))
 
+end Symplectic
+
+end Fiber
+
+section HamiltonianCurvature
+
+variable {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] {HF : Type*} [TopologicalSpace HF]
+  {IF : ModelWithCorners ℝ EF HF} {F : Type} [TopologicalSpace F] [ChartedSpace HF F]
+  [IsManifold IF ∞ F]
+  [FiniteDimensional ℝ EM] [IM.Boundaryless] [T2Space M] [FiniteDimensional ℝ EB]
+  [IsManifold IB ∞ B] [IB.Boundaryless] [T2Space B] [CompactSpace F]
+
 /-- **Vanishing periods make the curvature Hamiltonian.** In the setting of
 `TauCeti.IsEhresmannConnection.IsSymplectic.smoothCurvatureIn_mem_symplecticVectorFields`, let the
-compact model fibre `F` be preconnected. If the contraction of `σ` with the curvature on the fibre
-over `b`, read in the chart `A.trivAt b'`, has integral zero over `[0, 1]` along every smooth
-`1`-periodic curve in `F`, then that curvature is the Hamiltonian vector field of a smooth
-function on `F`. -/
+compact model fibre `F` have no boundary; it need not be connected. If the contraction of `σ`
+with the curvature on the fibre over `b`, read in the chart `A.trivAt b'`, has integral zero
+over `[0, 1]` along every smooth `1`-periodic curve in `F`, then that curvature is the
+Hamiltonian vector field of a smooth function on `F`. -/
 theorem IsSymplectic.exists_isHamiltonianVectorField_curvatureIn [FiniteDimensional ℝ EF]
-    [T2Space F] [PreconnectedSpace F] {hD : IsEhresmannConnection IM IB ∞ proj D}
+    [T2Space F] [BoundarylessManifold IF F] {hD : IsEhresmannConnection IM IB ∞ proj D}
     {A : MapFiber.Atlas F proj} (hA : A.IsContMDiff ∞ IB IF IM) {σ : SmoothTwoForm IF F}
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsSymplectic)
     (hS : hD.IsSymplectic A σ) {b' b : B} (hb : b ∈ (A.trivAt b').baseSet)
@@ -343,8 +355,6 @@ theorem IsSymplectic.exists_isHamiltonianVectorField_curvatureIn [FiniteDimensio
       rw [coe_smoothCurvatureIn]
       exact hper c hc hcp
 
-end Symplectic
-
-end Fiber
+end HamiltonianCurvature
 
 end TauCeti.IsEhresmannConnection
