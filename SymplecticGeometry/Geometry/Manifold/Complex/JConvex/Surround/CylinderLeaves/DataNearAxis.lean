@@ -85,7 +85,8 @@ theorem exists_leavesNearAxis_of_cylinderLeafData
             else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
           (cylinderCurve w_Q c V Q (fun u R ↦
             P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-            S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u)) u R) ^ 2 =
+            S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u))
+              u R) ^ 2 =
           T u (R ^ 2)) ∧
       (∀ u ∈ Icc (-64 * δ ^ 2) u₂', ∀ s ∈ Ico 0 σ, 0 < T u s ∧
         0 ≤ deriv (T u) s ∧
@@ -95,15 +96,16 @@ theorem exists_leavesNearAxis_of_cylinderLeafData
   have hq : ∀ u R, R ≤ R_q →
       cylinderCurve w_Q c V Q (fun u R ↦
         P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u)) u R = c u := by
+        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u))
+          u R = c u := by
     intro u R hR
-    have hp : R_q ≤ if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-        else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) := by
-      split_ifs
-      · exact (hR₀I u).1
-      · exact (hR₀I u).1.trans (le_smoothedMax_left hw_R _ _)
-    have hs := le_smoothedMax_right hw_R C_L ((if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-      else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a + 6 * δ / 5)
+    have hp : R_q ≤ cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u := by
+      rcases le_or_gt u (-64 * δ ^ 2 + η / 2) with h | h
+      · exact (cylinderBendRadius_of_le h).symm ▸ (hR₀I u).1
+      · exact (cylinderBendRadius_of_lt h).symm ▸ (hR₀I u).1.trans (le_smoothedMax_left hw_R _ _)
+    have hs := cylinderBendRadius_add_le_cylinderSlopeStepRadius (R₀ := R₀) (ψ := ψ)
+      (rₐ := 5 * δ / 4) (a := a) (m := -64 * δ ^ 2 + η / 2) (u := u) (C_L := C_L) (δ := δ)
+      (by linarith) hw_R
     exact cylinderCurve_eq_of_eq_zero w_Q c V (hQ0 (mem_Iic.2 hR))
       (cylinderProfile_eq_zero_of_le hP0 (fun x hx ↦ hS0 hx) (by linarith) (by linarith))
   obtain ⟨σ, hσ, hσR, hσu, T, hT, hρT, hTs⟩ := exists_leavesNearAxis
