@@ -48,6 +48,16 @@ one (`TauCeti.IsLiouvilleVectorField.contMDiff_and_mpullback_inclusion`).
 The proof applies the naturality of the Lie derivative along related fields,
 `TauCeti.mpullback_mlieDerivForm_of_related`: `Φ^* (L_X σ) = L_Y (Φ^* σ)`.
 
+Liouville fields also move forward along local diffeomorphisms
+(`TauCeti.IsLiouvilleVectorField.exists_mfderiv_apply_eq_of_isLocalDiffeomorphAt`). Let `ψ` be a
+local diffeomorphism at `p` and `X'` a smooth Liouville field, on an open set `U ∋ p`, of a form
+`σ'` that equals `ψ^* σ` near `p`. A partial diffeomorphism that agrees with `ψ` near `p`
+(Tau Ceti's `IsLocalDiffeomorphAt.exists_partialDiffeomorph_eqOn`) is a diffeomorphism `D`
+between open sets (`PartialDiffeomorph.toDiffeomorphSourceTarget`), and the pull-back of `X'`
+along `D⁻¹` is a smooth Liouville field of the restriction of `σ` near `ψ p`, into which `dψ`
+carries `X'`. That the pulled-back form is the restriction of `σ` is the chain rule for pull-backs
+of forms, `TauCeti.mpullback_comp_at`.
+
 At a zero `p` of a Liouville vector field `Z` of a two-form `σ`, the condition `L_Z σ = σ`, read
 at `p`, says that the linearization `A` of `Z` (Tau Ceti's `TauCeti.sectionLinearization`)
 satisfies `σ_p (A u, v) + σ_p (u, A v) = σ_p (u, v)`
@@ -122,7 +132,9 @@ before. On `O` the form vanishes, so `K` is locally constant there (Tau Ceti's
   by the linearized flow in the proof of Proposition 11.9 (a). The radial field of
   Example 11.12 (1) and the field of Example 11.18 are linear Liouville fields. The local
   Hamiltonian of the difference of two Liouville fields is the first step of the proof of
-  Lemma 12.9, and the fields `X + t • Z`, with `Z` Hamiltonian, are those of its cut-off step
+  Lemma 12.9, and the fields `X + t • Z`, with `Z` Hamiltonian, are those of its cut-off step.
+  Moving a local Liouville field forward along a change of chart is a step of the proof of
+  Proposition 12.12
 -/
 
 public section
@@ -189,6 +201,103 @@ theorem IsLiouvilleVectorField.contMDiff_and_mpullback_inclusion {n : ℕ∞ω} 
         fun x ↦ X (TopologicalSpace.Opens.inclusion h x) :=
   ⟨Manifold.contMDiff_tangentBundle_comp_inclusion h hX,
     hXσ.mpullback_inclusion h (hX.of_le hn)⟩
+
+section LocalDiffeomorph
+
+/-! ### Pushing a local Liouville field forward along a local diffeomorphism -/
+
+open TopologicalSpace Filter
+open scoped Topology
+
+/-- **Pushing a local Liouville field forward along a local diffeomorphism.** Let
+`ψ : M → M'` be a smooth local diffeomorphism at `p`, `σ` a smooth two-form on `M'`, `U ∋ p` an
+open subset of `M` and `σ'` a smooth two-form on `U` that equals `ψ^* σ` near `p`. Let `X'` be a
+smooth vector field on `U` that is a Liouville vector field of `σ'`. Then there are an open set
+`U₁ ∋ ψ p` of `M'` and a smooth vector field `X₁` on `U₁` that is a Liouville vector field of the
+restriction of `σ` to `U₁`, such that for every `y` of `U` near `p`, `ψ y` lies in `U₁` and
+`dψ_y (X' y) = X₁ (ψ y)`. The field `X₁` is the pull-back of `X'` along a local inverse of `ψ`. -/
+theorem IsLiouvilleVectorField.exists_mfderiv_apply_eq_of_isLocalDiffeomorphAt [CompleteSpace E']
+    {ψ : M → M'} {p : M} (hψ : IsLocalDiffeomorphAt I I' ∞ ψ p) {σ : SmoothForm I' M' ℝ 2}
+    {U : Opens M} (hp : p ∈ U) {σ' : SmoothForm I U ℝ 2}
+    (hσ' : ∀ᶠ y : U in 𝓝 ⟨p, hp⟩, TauCeti.mpullback I I' ψ σ.val y = σ'.val y)
+    {X' : (x : U) → TangentSpace I x} (hX' : ContMDiff I I.tangent ∞ (T% X'))
+    (hX'σ' : IsLiouvilleVectorField σ'.val X') :
+    ∃ U₁ : Opens M', ψ p ∈ U₁ ∧ ∃ X₁ : (x : U₁) → TangentSpace I' x,
+      ContMDiff I' I'.tangent ∞ (T% X₁) ∧
+      IsLiouvilleVectorField
+        (SmoothForm.mpullback (Subtype.val : U₁ → M') contMDiff_subtypeVal σ).val X₁ ∧
+      ∀ᶠ y : U in 𝓝 ⟨p, hp⟩, ∃ h : ψ y ∈ U₁, mfderiv I I' ψ y (X' y) = X₁ ⟨ψ y, h⟩ := by
+  -- A partial diffeomorphism `Φ` that agrees with `ψ` on its source, inside the part of `U`
+  -- where `ψ^* σ = σ'`, read as a diffeomorphism `D` from its source onto its target.
+  obtain ⟨T, hTσ, hT, hpT⟩ := eventually_nhds_iff.1 hσ'
+  obtain ⟨Φ, hpΦ, hΦT, hψΦ⟩ :=
+    hψ.exists_partialDiffeomorph_eqOn (U.isOpen.isOpenMap_subtypeVal T hT) ⟨_, hpT, rfl⟩
+  set U₀ : Opens M := ⟨Φ.source, Φ.open_source⟩
+  set U₁ : Opens M' := ⟨Φ.target, Φ.open_target⟩
+  have hU₀ : U₀ ≤ U := fun x hx ↦ Subtype.coe_image_subset _ _ (hΦT hx)
+  set D : U₀ ≃ₘ^∞⟮I, I'⟯ U₁ := Φ.toDiffeomorphSourceTarget
+  -- The restriction `X₀` of `X'` to `U₀`, and its pull-back `X₁` along `D⁻¹`.
+  set X₀ : (x : U₀) → TangentSpace I x := fun x ↦ X' (Opens.inclusion hU₀ x)
+  have hX₀ : ContMDiff I I.tangent ∞ (T% X₀) :=
+    Manifold.contMDiff_tangentBundle_comp_inclusion hU₀ hX'
+  set X₁ := VectorField.mpullback I' I D.symm X₀
+  have hX₁ : ContMDiff I' I'.tangent ∞ (T% X₁) := by
+    have h := D.symm.isLocalDiffeomorph.contMDiffOn_mpullback (t := Set.univ)
+      hX₀.contMDiffOn (by simp)
+    rwa [Set.preimage_univ, contMDiffOn_univ] at h
+  have hL := (hX'σ'.mpullback (contMDiff_inclusion hU₀) (hX'.of_le (by simp)) (Y := X₀)
+    (hX₀.mdifferentiable (by simp)) fun x ↦ Manifold.mfderiv_inclusion_apply hU₀ x _).mpullback
+    D.symm.contMDiff (hX₀.of_le (by simp)) (hX₁.mdifferentiable (by simp))
+    (D.symm.mfderiv_apply_mpullback (by simp) X₀)
+  refine ⟨U₁, by rw [hψΦ hpΦ]; exact Φ.map_source hpΦ, X₁, hX₁, ?_, ?_⟩
+  · -- The restriction of `σ` to `U₁` is the pull-back of `σ'` along `D⁻¹`, read in `U`.
+    have hψd (x : U₀) : MDifferentiableAt I I' ψ x :=
+      (Φ.mdifferentiableAt (by simp) x.property).congr_of_eventuallyEq
+        (Filter.eventuallyEq_of_mem (Φ.open_source.mem_nhds x.property) hψΦ)
+    have hcomp :
+        (Subtype.val : U₁ → M') = (ψ ∘ Subtype.val) ∘ (Opens.inclusion hU₀ ∘ D.symm) :=
+      funext fun y ↦ ((hψΦ (Φ.map_target y.property)).trans (Φ.right_inv y.property)).symm.trans
+        (congrArg ψ (Φ.toDiffeomorphSourceTarget_symm_apply_coe y)).symm
+    have hinc : MDifferentiable I' I (Opens.inclusion hU₀ ∘ D.symm) :=
+      ((contMDiff_inclusion hU₀).comp D.symm.contMDiff).mdifferentiable (by simp)
+    have hval : MDifferentiable I I (Subtype.val : U → M) :=
+      (contMDiff_subtypeVal (n := 1)).mdifferentiable one_ne_zero
+    have hform : (SmoothForm.mpullback (Subtype.val : U₁ → M') contMDiff_subtypeVal σ).val =
+        (SmoothForm.mpullback D.symm D.symm.contMDiff (SmoothForm.mpullback
+          (Opens.inclusion hU₀) (contMDiff_inclusion hU₀) σ')).val := by
+      simp only [SmoothForm.coe_mpullback]
+      funext y
+      rw [hcomp]
+      obtain ⟨z, hzT, hz⟩ := hΦT (D.symm y).property
+      have hzy : Opens.inclusion hU₀ (D.symm y) = z :=
+        Subtype.ext ((Set.coe_inclusion _ _).trans hz.symm)
+      rw [mpullback_comp_at (hinc y) ((hψd (D.symm y)).comp (Opens.inclusion hU₀ (D.symm y))
+          (hval _)), ← mpullback_comp_at
+        (D.symm.mdifferentiable (by simp) y)
+        ((contMDiff_inclusion (n := 1) hU₀).mdifferentiableAt one_ne_zero)]
+      refine mpullback_apply_congr ?_
+      rw [Function.comp_apply, hzy, mpullback_comp_at (hval z)
+        (hψd ⟨z, hz ▸ (D.symm y).property⟩), mpullback_subtype_val_apply]
+      exact hTσ z hzT
+    rw [hform]
+    exact hL
+  · filter_upwards [(U₀.isOpen.preimage continuous_subtypeVal).mem_nhds hpΦ] with y hy
+    set x : U₀ := ⟨y, hy⟩
+    -- The differential of `ψ` at `y` is that of `D` at `x`, and `X₁` is `D`-related to `X₀`.
+    have key (w : U₁) (hw : D x = w) : mfderiv I I' ψ y (X' y) = X₁ w := by
+      subst hw
+      refine ((VectorField.mpullback_apply_eq_iff (D.symm.isInvertible_mfderiv (by simp)) X₀
+        _).2 ?_).symm
+      -- `X₀ x` is `X' y`, the point `x` being `y` read in `U₀`.
+      have hd : mfderiv I I' ψ y (X' y) = mfderiv I I' D x (X₀ x) :=
+        (Manifold.mfderiv_apply_of_subtype_val_comp_eq (f := D) (x := x)
+          (funext fun x ↦ (Φ.toDiffeomorphSourceTarget_apply_coe x).trans
+            (hψΦ x.property).symm) _).symm
+      rw [hd, D.mfderiv_symm_apply_mfderiv_apply (by simp), D.symm_apply_apply]
+    exact ⟨hψΦ hy ▸ Φ.map_source hy,
+      key _ (Subtype.ext ((Φ.toDiffeomorphSourceTarget_apply_coe x).trans (hψΦ hy).symm))⟩
+
+end LocalDiffeomorph
 
 section Linearization
 
