@@ -249,10 +249,10 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc {χ ψ 
   obtain ⟨hu₁, hu₂⟩ := hu
   have hu₀ : -64 * δ ^ 2 < u := by linarith
   have huu₃' : u ≤ u₃' := hu₂.trans hu_T
-  -- The leaf `ψ u` is the leaf `signedSqrt u` of `χ`.
-  have hℓ := signedSqrt_mem_Icc_neg_eight_mul hδ.le ⟨hu₀.le, huu₃'.trans hu₃'⟩
-  have hψu : ψ u = χ (signedSqrt u) := by
-    rw [hkeep u huu₃', gluedLeafFamily_of_le_one (huu₃'.trans hu₃')]
+  have hu₀1 : u ∈ Icc (-64 * δ ^ 2) 1 := ⟨hu₀.le, huu₃'.trans hu₃'⟩
+  -- The leaf `ψ u` is a leaf of `χ`.
+  obtain ⟨ℓ, hℓ, hψu⟩ := gluedLeafFamily_mem_image (χ := χ) hδ.le hu₀1
+  rw [← hkeep u huu₃'] at hψu
   have hRp : smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) = R₀ u := hR₀eq ⟨hu₀.le, hu₂⟩
   refine smoothedMin_max_leafOverR_cylinderCurve_eq_sqrt_of_le (r₀ := r₀) hw_Q hw_Qw hw_Qδ hwδ
     ha.le haδ (by linarith [hr₀.1]) (by linarith) hPm (hP.differentiable (by simp)) hP' hP₀
@@ -265,12 +265,12 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc {χ ψ 
   · linarith [le_smoothedMax_right hw_R (R₀ u) (ψ u (5 * δ / 4) - a)]
   · linarith [le_smoothedMax_right hw_R C_L
       (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5)]
-  · rw [hψu]
-    exact (hχ₃ _ hℓ).mono (Ici_subset_Ici.2 (by linarith))
+  · rw [← hψu]
+    exact (hχ₃ ℓ hℓ).mono (Ici_subset_Ici.2 (by linarith))
   · intro r' hr'
     simp only [huu₃', ↓reduceIte] at hr'
-    rw [hψu]
-    exact hχ₅ _ hℓ r' hr'
+    rw [hkeep u huu₃']
+    exact isConvexShapeAt_gluedLeafFamily hδ.le hχ₅ hu₀1 hr'
 
 end SymplecticGeometry
 
