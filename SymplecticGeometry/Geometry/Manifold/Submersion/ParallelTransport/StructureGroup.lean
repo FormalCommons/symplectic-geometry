@@ -41,10 +41,18 @@ transitive and holds on such intervals. It then holds between any two times, by
 `Continuous.induction₂_of_mapsTo_nhds`, as in the proof of
 `TauCeti.IsEhresmannConnection.exists_diffeomorph_eqOn_parallelTransport`.
 
+Only the step over one interval uses that `H` is open. So the argument is stated for any
+structure group, with that step as a hypothesis
+(`TauCeti.IsEhresmannConnection.parallelTransportInDiffeomorph_mem_of_forall_mapsTo`); this is
+what a structure group that is not open, such as a group of Hamiltonian diffeomorphisms, needs.
+
 ## Main results
 
 * `TauCeti.IsEhresmannConnection.continuous_parallelTransportInDiffeomorph`: transport read in
   trivializations is continuous in its final time for the weak Whitney topology.
+* `TauCeti.IsEhresmannConnection.parallelTransportInDiffeomorph_mem_of_forall_mapsTo`: transport
+  read in two charts of an atlas with structure group `H` lies in `H` if it does over every
+  interval that `γ` maps into the base set of one chart, read in that chart.
 * `TauCeti.IsEhresmannConnection.parallelTransportInDiffeomorph_mem`: transport read in two
   charts of an atlas with an open structure group `H` lies in `H`.
 
@@ -155,17 +163,24 @@ private theorem parallelTransportInDiffeomorph_mem_of_mapsTo_baseSet (hn : 1 ≤
   have h := hloc.apply_eq_of_isPreconnected hpre (x := ⟨s, hmaps hs⟩) (y := ⟨t, hmaps ht⟩) hs ht
   exact (eq_iff_iff.1 h).1 (by simp [hTr])
 
-/-- **Parallel transport stays in an open structure group.** Let `D` be a `C^n` Ehresmann
-connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional boundaryless
-Hausdorff manifolds, `γ` a `C^(n+1)` curve in `B`, and `A` a `C^n` atlas of `f` with compact
-fibre `Z` and structure group `K`, a subgroup of the `C^n` diffeomorphisms of `Z` that is open
-for the weak Whitney topology. If `γ s` and `γ t` lie in the base sets of the charts
-`A.trivAt b` and `A.trivAt b'`, transport along `γ` from `s` to `t`, read in these charts, is an
-element of `K`. -/
-theorem parallelTransportInDiffeomorph_mem (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
-    (hfp : IsProperMap f) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ)
-    (hAK : A.HasStructureGroup K) (hK : IsOpen (K : Set (Z ≃ₘ^n⟮IZ, IZ⟯ Z))) {b b' : B}
-    {s t : ℝ} (hs : γ s ∈ (A.trivAt b).baseSet) (ht : γ t ∈ (A.trivAt b').baseSet) :
+omit [CompactSpace Z] [IsManifold IZ n Z] in
+/-- **Parallel transport stays in a structure group, from a local hypothesis.** Let `D` be a
+`C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional
+boundaryless Hausdorff manifolds, `γ` a `C^(n+1)` curve in `B`, and `A` a `C^n` atlas of `f` with
+fibre `Z` and structure group `K`, any subgroup of the `C^n` diffeomorphisms of `Z`.
+Suppose that whenever `γ` maps an interval `[a, c]` into the base set of a chart `A.trivAt b₀`,
+transport along `γ` between any two times of `[a, c]`, read in `A.trivAt b₀` at both ends, lies in
+`K`. If `γ s` and `γ t` lie in the base sets of the charts `A.trivAt b` and `A.trivAt b'`,
+transport along `γ` from `s` to `t`, read in these charts, is then an element of `K`. -/
+theorem parallelTransportInDiffeomorph_mem_of_forall_mapsTo (hn : 1 ≤ n)
+    (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f) {γ : ℝ → B}
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (hAK : A.HasStructureGroup K)
+    (hloc : ∀ (b₀ : B) (a c : ℝ) (hmaps : MapsTo γ (Icc a c) (A.trivAt b₀).baseSet) (s t : ℝ)
+      (hs : s ∈ Icc a c) (ht : t ∈ Icc a c),
+      hD.parallelTransportInDiffeomorph (A.trivAt b₀) (A.trivAt b₀) γ s t hn hf hfp hγ
+        (hA.contMDiffOn_trivAt b₀) (hA.contMDiffOn_trivAt_symm b₀) (hA.contMDiffOn_trivAt b₀)
+        (hA.contMDiffOn_trivAt_symm b₀) (hmaps hs) (hmaps ht) ∈ K)
+    {b b' : B} {s t : ℝ} (hs : γ s ∈ (A.trivAt b).baseSet) (ht : γ t ∈ (A.trivAt b').baseSet) :
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b') γ s t hn hf hfp hγ
       (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b')
       (hA.contMDiffOn_trivAt_symm b') hs ht ∈ K := by
@@ -187,11 +202,29 @@ theorem parallelTransportInDiffeomorph_mem (hn : 1 ≤ n) (hf : ContMDiff I J (n
   -- coordinate changes lie in `K`.
   obtain ⟨φ, hφK, hφ⟩ := MapFiber.Atlas.hasStructureGroup_iff.1 hAK b b₀ (γ s) hs (hmaps hs')
   obtain ⟨φ', hφ'K, hφ'⟩ := MapFiber.Atlas.hasStructureGroup_iff.1 hAK b₀ b' (γ t) (hmaps ht') ht
-  convert mul_mem (mul_mem hφ'K (hD.parallelTransportInDiffeomorph_mem_of_mapsTo_baseSet hA hn
-    hf hfp hγ hK hmaps hs' ht')) hφK using 1
+  convert mul_mem (mul_mem hφ'K (hloc b₀ a c hmaps s t hs' ht')) hφK using 1
   ext v
   simp only [coe_parallelTransportInDiffeomorph, Diffeomorph.mul_apply, hφ, hφ',
     hD.parallelTransportIn_coordChange hn hf hfp hγ (hmaps hs') hs (hmaps ht')]
+
+/-- **Parallel transport stays in an open structure group.** Let `D` be a `C^n` Ehresmann
+connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional boundaryless
+Hausdorff manifolds, `γ` a `C^(n+1)` curve in `B`, and `A` a `C^n` atlas of `f` with compact
+fibre `Z` and structure group `K`, a subgroup of the `C^n` diffeomorphisms of `Z` that is open
+for the weak Whitney topology. If `γ s` and `γ t` lie in the base sets of the charts
+`A.trivAt b` and `A.trivAt b'`, transport along `γ` from `s` to `t`, read in these charts, is an
+element of `K`. -/
+theorem parallelTransportInDiffeomorph_mem (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ)
+    (hAK : A.HasStructureGroup K) (hK : IsOpen (K : Set (Z ≃ₘ^n⟮IZ, IZ⟯ Z))) {b b' : B}
+    {s t : ℝ} (hs : γ s ∈ (A.trivAt b).baseSet) (ht : γ t ∈ (A.trivAt b').baseSet) :
+    hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b') γ s t hn hf hfp hγ
+      (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b')
+      (hA.contMDiffOn_trivAt_symm b') hs ht ∈ K :=
+  hD.parallelTransportInDiffeomorph_mem_of_forall_mapsTo hA hn hf hfp hγ hAK
+    (fun _ _ _ hmaps _ _ hs ht ↦
+      hD.parallelTransportInDiffeomorph_mem_of_mapsTo_baseSet hA hn hf hfp hγ hK hmaps hs ht)
+    hs ht
 
 end IsEhresmannConnection
 

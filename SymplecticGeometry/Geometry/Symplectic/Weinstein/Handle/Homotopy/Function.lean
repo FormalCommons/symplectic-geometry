@@ -62,8 +62,8 @@ equals `f` off the compact set `K` and has no critical point in `K` but `p`. Nea
 
 Since `F t` equals `f` off `K` and maps `K` into the bounded interval `(f p - ε, f p + ε)`,
 `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl` makes it a
-Weinstein homotopy and gives the barrier condition: its regular barrier is that of the constant
-family, with the terms below the interval dropped.
+Weinstein homotopy and gives the barrier condition: its regular barrier is a time-independent
+sequence of regular values of `f` above the interval.
 
 Near a compact set `K` the family is `G t = f + t β (f' - f)`, for a cut-off `β` equal to `1`
 near `K`.

@@ -9,6 +9,9 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.P
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.FundamentalVectorField
 
 /-!
@@ -41,6 +44,16 @@ form, the last term is smooth by `contMDiffAt_connectionCovector`, so the form i
 smooth (`PowerBundle.isSmoothForm_sphereConnectionFormAt`): this is
 `PowerBundle.sphereConnectionForm hα k`.
 
+The right action of `z : Circle` on frames fixes the base point, and with it the differential of
+the projection (`TauCeti.PrincipalBundle.proj_comp_op_smul`,
+`TauCeti.PrincipalBundle.mfderiv_projContMDiffMap_op_smul`), and multiplies the unit vector of a
+frame by `z`, which rotates its real coordinates by `z`
+(`TauCeti.OrthonormalFrameBundle.Fiber.real_inner_frame_one_op_circle_smul`). In the local
+formula above, it rotates `(a, b)` by the angle of `z` and leaves the last term unchanged, so the
+form is invariant under the action, for every real one-form `α`
+(`PowerBundle.sphereConnectionFormAt_op_smul_apply_mfderiv`,
+`PowerBundle.mpullback_op_smul_sphereConnectionForm`).
+
 On the fundamental vector field of `circleLieGenerator`, the derivative `D_k V` is `i φ 1` for any
 connection (`CovariantDerivative.alongMap_frame_one_rightFundamentalVectorField`, in
 `Geometry/Manifold/VectorBundle/Hermitian/FundamentalVectorField.lean`), so the form takes the
@@ -60,6 +73,9 @@ value `‖φ 1‖ ^ 2 = 1` there
   `α`, the form `sphereConnectionFormAt α k` is smooth.
 * `SymplecticGeometry.PowerBundle.mpullback_sphereConnectionForm_apply`: along a section `τ` of
   `S`, the connection form pulls back to `⟪i u, D_k u⟫`, for the unit section `u = τ 1`.
+* `SymplecticGeometry.PowerBundle.sphereConnectionFormAt_op_smul_apply_mfderiv`,
+  `SymplecticGeometry.PowerBundle.mpullback_op_smul_sphereConnectionForm`: the form is invariant
+  under the right action of `Circle` on frames.
 * `SymplecticGeometry.PowerBundle.sphereConnectionFormAt_apply_rightFundamentalVectorField`: the
   form takes the value `1` on the fundamental vector field of `circleLieGenerator`, for every
   `α`.
@@ -73,7 +89,7 @@ public section
 
 noncomputable section
 
-open Bundle Set Manifold TauCeti TauCeti.Manifold OrthonormalFrameBundle
+open Bundle Set Manifold MulOpposite TauCeti TauCeti.Manifold OrthonormalFrameBundle
 open scoped Manifold ContDiff InnerProductSpace Topology
 
 namespace SymplecticGeometry
@@ -390,6 +406,77 @@ theorem mpullback_sphereConnectionForm_apply (hα : IsCircleConnectionForm α)
   congr 1
   funext i
   rw [Subsingleton.elim i 0, Matrix.cons_val_zero, Matrix.cons_val_zero]
+
+variable (α) in
+/-- **The form `sphereConnectionFormAt α k` is invariant under the circle action**, for every
+real one-form `α`: for `z : Circle`, its value at the frame `op z • φ` on the image of `ξ` under
+the differential of `ψ ↦ op z • ψ` is its value at `φ` on `ξ`. -/
+theorem sphereConnectionFormAt_op_smul_apply_mfderiv (z : Circle)
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ))
+    (ξ : TangentSpace (IB.prod (𝓡 1)) φ) :
+    sphereConnectionFormAt α k (op z • φ)
+        ![mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (fun ψ ↦ op z • ψ) φ ξ] =
+      sphereConnectionFormAt α k φ ![ξ] := by
+  set p := fun ψ ↦ ((ManifoldTotalSpace.homeomorph Circle
+    (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)).symm ψ).proj
+  set g := fun ψ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+    op z • ψ
+  obtain ⟨U, hU, hx₀, τ, hτ⟩ := Bundle.exists_contMDiffOn_circleFiber (I := IB) (n := ∞)
+    (F := PowerModel k) (V := PowerBundle Q k) (p φ)
+  have hpg : p ∘ g = p := by
+    simpa using PrincipalBundle.proj_comp_op_smul (IB := IB) (IG := 𝓡 1) (n := ∞) z
+  have hφ' : p (g φ) ∈ U := by rwa [← Function.comp_apply (f := p), hpg]
+  rw [sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hφ',
+    sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hx₀]
+  set a := fun ψ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+    ⟪(τ ((ManifoldTotalSpace.homeomorph _ _).symm ψ).proj).frame 1,
+    ((ManifoldTotalSpace.homeomorph _ _).symm ψ).snd.frame 1⟫_ℝ with ha_def
+  set b := fun ψ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+    ⟪Complex.I • (τ ((ManifoldTotalSpace.homeomorph _ _).symm ψ).proj).frame 1,
+    ((ManifoldTotalSpace.homeomorph _ _).symm ψ).snd.frame 1⟫_ℝ with hb_def
+  -- The action multiplies the unit vector of a frame by `z`, so it rotates `(a, b)` by `z`.
+  have hag (ψ) : a (g ψ) = (z : ℂ).re * a ψ - (z : ℂ).im * b ψ := by
+    simp only [ha_def, hb_def, g]
+    rw [ManifoldTotalSpace.homeomorph_symm_smul, Fiber.real_inner_frame_one_op_circle_smul]
+  have hbg (ψ) : b (g ψ) = (z : ℂ).re * b ψ + (z : ℂ).im * a ψ := by
+    simp only [ha_def, hb_def, g]
+    rw [ManifoldTotalSpace.homeomorph_symm_smul, Fiber.real_inner_frame_one_op_circle_smul,
+      smul_smul, Complex.I_mul_I, neg_one_smul, inner_neg_left]
+    ring
+  have hp : ContMDiff (IB.prod (𝓡 1)) IB ∞ p := ManifoldTotalSpace.contMDiff_proj _ _ _ IB (𝓡 1)
+  have hdiff {ψ} (hψ : p ψ ∈ U) {c : ℂ} : MDifferentiableAt (IB.prod (𝓡 1)) 𝓘(ℝ)
+      (fun ψ ↦ ⟪c • (τ (p ψ)).frame 1,
+        ((ManifoldTotalSpace.homeomorph _ _).symm ψ).snd.frame 1⟫_ℝ) ψ :=
+    ((Bundle.contMDiffOn_real_inner_smul_frame_one hU hτ c).contMDiffAt
+      ((hU.preimage hp.continuous).mem_nhds hψ)).mdifferentiableAt (by simp)
+  have hβ : ∀ x y : B, x = y → ∀ w : EB,
+      connectionCovector α k (fun x ↦ (τ x).frame 1) x w =
+        connectionCovector α k (fun x ↦ (τ x).frame 1) y w := by
+    rintro x _ rfl w
+    rfl
+  -- The action preserves the differential of the projection.
+  have hdp := PrincipalBundle.mfderiv_projContMDiffMap_op_smul (IB := IB) (n := ∞) z φ ξ
+  rw [ManifoldTotalSpace.coe_projContMDiffMap] at hdp
+  -- `a` and `b` are the coefficients that `sphereConnectionFormAt_apply_eq_of_contMDiffOn` writes
+  -- out, at `g φ` on the left and at `φ` on the right.
+  change a (g φ) * _ - b (g φ) * _ + _ = a φ * _ - b φ * _ + _
+  rw [mul_mvfderiv_sub_mul_mvfderiv_comp_of_rotation (Circle.re_sq_add_im_sq z)
+    ((contMDiff_const_smul (op z)).mdifferentiableAt (n := ∞) (by simp))
+    (by simpa using hdiff hφ' (c := 1))
+    (hdiff hφ') hag hbg, hdp]
+  linear_combination hβ (p (g φ)) _ (congrFun hpg φ) (mfderiv (IB.prod (𝓡 1)) IB p φ ξ)
+
+/-- **The connection form of the frame bundle is invariant under the circle action**: its
+pull-back by `ψ ↦ op z • ψ` is itself, for every `z : Circle`. -/
+theorem mpullback_op_smul_sphereConnectionForm (hα : IsCircleConnectionForm α) (z : Circle) :
+    SmoothForm.mpullback
+        (fun ψ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+          op z • ψ)
+        (contMDiff_const_smul (op z)) (sphereConnectionForm hα k) =
+      sphereConnectionForm hα k :=
+  Subtype.ext (funext fun φ ↦ ContinuousAlternatingMap.ext_fin_one fun w ↦ by
+    rw [SmoothForm.mpullback_apply_one, sphereConnectionForm_val,
+      sphereConnectionFormAt_op_smul_apply_mfderiv])
 
 end PowerBundle
 
