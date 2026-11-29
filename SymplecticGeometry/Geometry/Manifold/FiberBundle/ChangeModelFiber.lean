@@ -38,9 +38,12 @@ diffeomorphisms of the model fibre, given as a homeomorphism of `U × F` over `U
   with its fibre changed to `Z` is `C^n` on its source.
 * `Bundle.Trivialization.contMDiffOn_transFiberHomeomorph_mapFiberHomeomorph_symm`: its inverse is
   `C^n` on its target.
+* `Bundle.Trivialization.isContMDiff_transFiberHomeomorph_mapFiberHomeomorph`: both together, for
+  `e` with `Bundle.Trivialization.IsContMDiff`.
 * `Bundle.Trivialization.contMDiffOn_transFiberHomeomorph_toHomeomorph`,
   `Bundle.Trivialization.contMDiffOn_transFiberHomeomorph_toHomeomorph_symm`: changing the fibre
-  of a `C^n` trivialization with `C^n` inverse by a `C^n` diffeomorphism keeps both properties.
+  of a `C^n` trivialization with `C^n` inverse by a `C^n` diffeomorphism keeps both properties;
+  together they give `Bundle.Trivialization.IsContMDiff.transFiberHomeomorph_toHomeomorph`.
 * `Bundle.Trivialization.contMDiffOn_transFiberwiseHomeomorph`,
   `Bundle.Trivialization.contMDiffOn_transFiberwiseHomeomorph_symm`: the same for the change of
   fibre coordinate by a `C^n` family over an open set `U` of the base set, given by a
@@ -117,6 +120,20 @@ theorem contMDiffOn_transFiberHomeomorph_mapFiberHomeomorph_symm {g : B × P →
     fun p hp ↦ ⟨(mem_target _).1 hp, mem_univ _⟩
   simpa using hTg p.1 hp.1 ⟨_, e.proj_symm_apply' hb₀⟩
 
+/-- Let `T` be a trivialization of `f` with model fibre the fibre of `f` over `b₀`, which followed
+by the inclusion of that fibre into `P` is `C^n` on its source, and whose inverse is the
+restriction of a map `g : B × P → P` that is `C^n` on `T.baseSet ×ˢ f ⁻¹' {b₀}`. If a
+trivialization `e` with model fibre `Z` is `C^n` with `C^n` inverse and `b₀ ∈ e.baseSet`, then
+`T` with its fibre identified with `Z` by `e` is `C^n` with `C^n` inverse. -/
+theorem isContMDiff_transFiberHomeomorph_mapFiberHomeomorph
+    (hT : ContMDiffOn I (J.prod I) n (fun x ↦ ((T x).1, ((T x).2 : P))) T.source)
+    {g : B × P → P} (hg : ContMDiffOn (J.prod I) I n g (T.baseSet ×ˢ (f ⁻¹' {b₀})))
+    (hTg : ∀ b ∈ T.baseSet, ∀ x : MapFiber f b₀, T.toOpenPartialHomeomorph.symm (b, x) = g (b, x))
+    (he : e.IsContMDiff n J IZ I) :
+    (T.transFiberHomeomorph (e.mapFiberHomeomorph hb₀)).IsContMDiff n J IZ I :=
+  ⟨T.contMDiffOn_transFiberHomeomorph_mapFiberHomeomorph hb₀ hT he.contMDiffOn,
+    T.contMDiffOn_transFiberHomeomorph_mapFiberHomeomorph_symm hb₀ hg hTg he.contMDiffOn_symm⟩
+
 section Diffeomorph
 
 variable {EF : Type*} [NormedAddCommGroup EF] [NormedSpace 𝕜 EF]
@@ -149,6 +166,14 @@ theorem contMDiffOn_transFiberHomeomorph_toHomeomorph_symm
     exact e.mem_target.2 hp.1
   · rw [transFiberHomeomorph_symm_apply, Diffeomorph.coe_toHomeomorph_symm]
     rfl
+
+/-- Changing the fibre of a `C^n` trivialization with `C^n` inverse by a `C^n` diffeomorphism
+`F ≃ F'` gives a `C^n` trivialization with `C^n` inverse. -/
+theorem IsContMDiff.transFiberHomeomorph_toHomeomorph (he : e.IsContMDiff n J IF I)
+    (φ : F ≃ₘ^n⟮IF, IF'⟯ F') :
+    (e.transFiberHomeomorph φ.toHomeomorph).IsContMDiff n J IF' I :=
+  ⟨e.contMDiffOn_transFiberHomeomorph_toHomeomorph he.contMDiffOn φ,
+    e.contMDiffOn_transFiberHomeomorph_toHomeomorph_symm he.contMDiffOn_symm φ⟩
 
 end Diffeomorph
 
