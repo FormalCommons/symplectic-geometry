@@ -1750,7 +1750,7 @@ containing `ι '' closedBall 0 1`:
       where `m x y = -smoothedMax w_Q (-x) (-y)`. Its `u`-derivative is at
       most `c' + |V'| < 0`, as the partial derivatives of `smoothedMax`
       are nonnegative with sum `1`, and its `R`-derivative is
-      nonnegative. For `u ≤ u₀ + η`, `P (R - R_q) ≥ Q R - δ / 160`, as
+      nonnegative. For `u ≤ u₀ + η`, `P_u R ≥ Q R - δ / 160`, as
       `Q ≤ a ^ 2 / (4 * R_q) ≤ δ / 160` on `Icc R_q (R_q + a)`, and beyond
       `P_u' ≥ Q'` (`S` reaches `M₀` before `C_L + δ`); so the second
       argument exceeds the first by `w_Q` and `q u = c u + Q`: the

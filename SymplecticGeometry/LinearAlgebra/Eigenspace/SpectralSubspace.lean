@@ -51,6 +51,8 @@ complex conjugation.
 * `Module.End.spectralSubspace_union_of_eq_bot`: a conjugation-stable set whose spectral
   subspace is `⊥` can be added to `S` without changing its spectral subspace.
 * `Module.End.spectralSubspace_empty` and `Module.End.spectralSubspace_univ`.
+* `Module.End.spectralSubspace_aeval_le`: for a real polynomial `q` of positive degree, the
+  spectral subspace of `q(A)` for `T` lies in that of `A` for the preimage of `T` under `q`.
 * `Module.End.spectralSubspace_neg`: the spectral subspace of `-A` for `S` is that of `A` for `-S`;
   `Module.End.spectralSubspace_smul_one_sub`: the same for `c • 1 - A` and `c - S`. Both are
   cases of `Module.End.spectralSubspace_smul_add_smul_one`, for `a • A + c • 1` with real
@@ -137,35 +139,43 @@ theorem spectralSubspace_mono (h : S ⊆ T) : A.spectralSubspace S ≤ A.spectra
     let ⟨p, hp, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
     mem_spectralSubspace_iff.2 ⟨p, hp, fun z hz => h (hpS z hz), hpx⟩
 
+/-- The spectral subspace of `q(A)` for `T`, for a real polynomial `q` of positive degree, lies
+in the spectral subspace of `A` for the set of `z` with `q(z) ∈ T`. -/
+theorem spectralSubspace_aeval_le (A : Module.End ℝ V) {q : ℝ[X]} (hq : q.natDegree ≠ 0)
+    (T : Set ℂ) :
+    (aeval A q).spectralSubspace T ≤ A.spectralSubspace ((fun z => aeval z q) ⁻¹' T) := by
+  intro x hx
+  obtain ⟨p, hp0, hpT, hpx⟩ := mem_spectralSubspace_iff.1 hx
+  refine mem_spectralSubspace_iff.2 ⟨p.comp q, fun h => hp0 ?_, fun z hz => ?_, ?_⟩
+  · exact (comp_eq_zero_iff.1 h).resolve_right fun h' =>
+      hq (by rw [h'.2]; exact natDegree_C _)
+  · exact hpT _ (by simpa [aeval_comp] using hz)
+  · simpa [aeval_comp] using hpx
+
 /-- For real `a ≠ 0` and `c`, the spectral subspace of `a • A + c • 1` for `S` is that of `A`
 for the set of `z` with `a * z + c ∈ S`. -/
 theorem spectralSubspace_smul_add_smul_one (A : Module.End ℝ V) {a : ℝ} (ha : a ≠ 0) (c : ℝ)
     (S : Set ℂ) :
     (a • A + c • 1).spectralSubspace S =
       A.spectralSubspace ((fun z => (a : ℂ) * z + c) ⁻¹' S) := by
-  have key (B : Module.End ℝ V) {a : ℝ} (ha : a ≠ 0) (c : ℝ) (T : Set ℂ) :
-      (a • B + c • 1).spectralSubspace T ≤
-        B.spectralSubspace ((fun z => (a : ℂ) * z + c) ⁻¹' T) := by
-    intro x hx
-    obtain ⟨p, hp0, hpT, hpx⟩ := mem_spectralSubspace_iff.1 hx
-    refine mem_spectralSubspace_iff.2
-      ⟨p.comp (C a * X + C c), fun h => hp0 ?_, fun z hz => ?_, ?_⟩
-    · refine (comp_eq_zero_iff.1 h).resolve_right fun h' => ha ?_
-      simpa using congrArg (fun q : ℝ[X] => q.coeff 1) h'.2
-    · exact hpT _ (by simpa [aeval_comp] using hz)
-    · simpa [aeval_comp, Algebra.algebraMap_eq_smul_one] using hpx
-  refine le_antisymm (key A ha c S) ?_
-  have hA : a⁻¹ • (a • A + c • 1) + (-(a⁻¹ * c)) • (1 : Module.End ℝ V) = A := by
-    match_scalars
-    · field_simp
-    · ring
-  have hS : (fun z => ((a⁻¹ : ℝ) : ℂ) * z + ((-(a⁻¹ * c) : ℝ) : ℂ)) ⁻¹'
-      ((fun z => (a : ℂ) * z + c) ⁻¹' S) = S := by
+  have hlin (B : Module.End ℝ V) (a c : ℝ) : a • B + c • 1 = aeval B (C a * X + C c) := by
+    simp [Algebra.algebraMap_eq_smul_one]
+  have hdeg {a : ℝ} (ha : a ≠ 0) (c : ℝ) : (C a * X + C c).natDegree ≠ 0 := by
+    rw [natDegree_linear ha]
+    exact one_ne_zero
+  refine le_antisymm ?_ ?_
+  · rw [hlin]
+    simpa using A.spectralSubspace_aeval_le (hdeg ha c) S
+  · have hA : a⁻¹ • (a • A + c • 1) + (-(a⁻¹ * c)) • (1 : Module.End ℝ V) = A := by
+      match_scalars
+      · field_simp
+      · ring
+    have h := (a • A + c • 1).spectralSubspace_aeval_le (hdeg (inv_ne_zero ha) (-(a⁻¹ * c)))
+      ((fun z => (a : ℂ) * z + c) ⁻¹' S)
+    rw [← hlin, hA] at h
+    refine h.trans_eq (congrArg _ (Set.ext fun z => ?_))
     have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 ha
-    ext z
     simp [← mul_assoc, mul_inv_cancel₀ ha', mul_add]
-  simpa only [hA, hS] using key (a • A + c • 1) (inv_ne_zero ha) (-(a⁻¹ * c))
-    ((fun z => (a : ℂ) * z + c) ⁻¹' S)
 
 /-- The spectral subspace of `c • 1 - A` for `S` is that of `A` for the set of `z` with
 `c - z ∈ S`. -/

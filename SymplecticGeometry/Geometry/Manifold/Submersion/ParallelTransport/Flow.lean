@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.
 import SymplecticGeometry.Topology.FiberBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.Basic
-import TauCeti.Topology.FiberBundle.Proper
+import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # Moving trivializations along a flow of the base
@@ -66,15 +66,12 @@ theorem exists_trivialization_flow_preimage [SigmaCompactSpace M] (hA : A.IsCont
     (hφ : ContMDiff (𝓘(ℝ, ℝ).prod J) J ∞ (fun p : ℝ × B ↦ φ p.1 p.2)) (T : ℝ)
     (e : Trivialization Z p) (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
     (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
-    (heK : ∀ y, ∀ x ∈ e.baseSet, x ∈ (A.trivAt y).baseSet →
-      ∃ g ∈ K, ⇑g = e.coordChange (A.trivAt y) x) :
+    (heK : e.CoordChangeMem A K) :
     ∃ e' : Trivialization Z p, e'.baseSet = φ T ⁻¹' e.baseSet ∧
       ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
       ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
-      ∀ y, ∀ x ∈ e'.baseSet, x ∈ (A.trivAt y).baseSet →
-        ∃ g ∈ K, ⇑g = e'.coordChange (A.trivAt y) x := by
-  have hfp : IsProperMap p :=
-    TauCeti.isProperMap_of_forall_exists_trivialization fun y ↦ ⟨A.trivAt y, A.mem_baseSet_trivAt y⟩
+      e'.CoordChangeMem A K := by
+  have hfp : IsProperMap p := A.isProperMap_proj
   obtain ⟨D, hD⟩ := (hA.isSubmersion (by exact_mod_cast le_top)).exists_isEhresmannConnection
     (m := ⊤) (by exact_mod_cast le_rfl)
   have hn : (1 : ℕ∞) ≤ ⊤ := le_top
@@ -94,7 +91,8 @@ theorem exists_trivialization_flow_preimage [SigmaCompactSpace M] (hA : A.IsCont
     exact φ.toHomeomorph_apply T x
   refine ⟨e', e.compHomeomorphOver_baseSet _ _ hΦ,
     e.contMDiffOn_compHomeomorphOver hΦ he Φ.contMDiff hψ_symm,
-    e.contMDiffOn_compHomeomorphOver_symm hΦ he_symm Φ.symm.contMDiff hψ, fun y x hx hxy ↦ ?_⟩
+    e.contMDiffOn_compHomeomorphOver_symm hΦ he_symm Φ.symm.contMDiff hψ,
+    Trivialization.coordChangeMem_iff.2 fun y x hx hxy ↦ ?_⟩
   rw [e.compHomeomorphOver_baseSet _ _ hΦ] at hx
   -- The trajectory through `φ T x`, which reaches `x` at time `-T`.
   set γ : ℝ → B := fun u ↦ φ u (φ T x)
@@ -105,7 +103,7 @@ theorem exists_trivialization_flow_preimage [SigmaCompactSpace M] (hA : A.IsCont
   have hx' : γ 0 ∈ e.baseSet := hγ0 ▸ hx
   have h0 : γ 0 ∈ (A.trivAt (γ 0)).baseSet := A.mem_baseSet_trivAt _
   have hxy' : γ (-T) ∈ (A.trivAt y).baseSet := hγT ▸ hxy
-  obtain ⟨g₀, hg₀K, hg₀⟩ := heK (γ 0) (γ 0) hx' h0
+  obtain ⟨g₀, hg₀K, hg₀⟩ := Trivialization.coordChangeMem_iff.1 heK (γ 0) (γ 0) hx' h0
   refine ⟨hD.parallelTransportInDiffeomorph (A.trivAt (γ 0)) (A.trivAt y) γ 0 (-T) hn hp hfp hγ
       (hA.contMDiffOn_trivAt _) (hA.contMDiffOn_trivAt_symm _) (hA.contMDiffOn_trivAt y)
       (hA.contMDiffOn_trivAt_symm y) h0 hxy' * g₀,
