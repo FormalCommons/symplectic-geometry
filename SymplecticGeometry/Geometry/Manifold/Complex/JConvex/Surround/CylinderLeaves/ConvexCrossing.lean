@@ -9,7 +9,6 @@ public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
-import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.BelowCrossing
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Crossing
 
@@ -250,8 +249,7 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_eq {M₀
   have hRa : ∀ R', R_p u + a < R' → ψ u rₐ < R' := fun R' h ↦ hR_a ▸ h
   have hs₁ : ∀ r, rₐ < r → ContDiffAt ℝ 1 (ψ u) r := fun r h ↦ (hs r h).of_le one_le_two
   -- Above `rₐ`, the leaf `ψ u` is a convex shape, so it is continuous and strictly increasing.
-  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
-  have hconv' : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r' := fun r' h ↦ hconv r' (hκ.trans_lt h)
+  have hconv' := forall_isConvexShapeAt_of_ite hδ hconv
   have hcont := IsConvexShapeAt.continuousOn_Ici hconv' hψc
   have hmono := strictMonoOn_Ici_of_isConvexShapeAt hcont hconv'
   -- With slope at least `14 / 15`, `ψ u (3 δ) ≥ ψ u rₐ + 49 δ / 30`, past the crossing.
