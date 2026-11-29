@@ -19,7 +19,7 @@ charts of `A` preserve `σ`, so as to cover a neighbourhood of the 1-skeleton of
 of `B`.
 
 The first step is a condition on coordinate changes. For two symplectic trivializations `e` and
-`e'`, connected open sets `V` and `W` inside their base sets, and two points `q`, `q'` of
+`e'`, preconnected open sets `V` and `W` inside their base sets, and two points `q`, `q'` of
 `V ∩ W`, let `g x` be the coordinate change from `e` to `e'` over `x`. Then
 `(g q')⁻¹ * g q` lies in the isotopy stabilizer of `σ`
 (`TauCeti.MapFiber.Atlas.coordChange_inv_mul_mem_isotopyStabilizer`). Indeed, join `q` to `q'`
@@ -36,7 +36,7 @@ of the second one's (Tau Ceti's `TauCeti.SmoothForm.mul_mul_inv_mem_isotopyStabi
 ## Main results
 
 * `TauCeti.MapFiber.Atlas.coordChange_inv_mul_mem_isotopyStabilizer`: the coordinate changes
-  between two symplectic trivializations at two points joined inside connected open subsets of
+  between two symplectic trivializations at two points joined inside preconnected open subsets of
   both base sets differ by an element of the isotopy stabilizer of `σ`.
 
 ## References
@@ -91,25 +91,15 @@ theorem coordChange_inv_mul_mem_isotopyStabilizer {σ : SmoothTwoForm IF F}
     (loopConcat_periodic _ _)
   have hγ₀ : γ 0 = q := by rw [hγ_def, loopConcat_zero, h₁₀ 0 le_rfl]
   have hγ₁' : γ 1 = q := by rw [hγ_def, loopConcat_one, h₁₀ 0 le_rfl]
-  have hγh : γ (1 / 2) = q' := by
-    rw [hγ_def, loopConcat_of_le _ _ (by norm_num) le_rfl,
-      Real.smoothTransition.one_of_one_le (by norm_num), h₁₁ 1 le_rfl]
+  have hγh : γ (1 / 2) = q' := by rw [hγ_def, loopConcat_half, h₁₁ 1 le_rfl]
   -- The first half of the loop runs in `V`, the second half in `W`.
   have hV' : γ '' uIcc 0 (1 / 2) ⊆ e.baseSet := by
-    rintro _ ⟨t, ht, rfl⟩
-    rw [uIcc_of_le (by norm_num)] at ht
-    rw [hγ_def, loopConcat_of_le _ _ ht.1 ht.2]
-    exact hVe (h₁V _)
+    rw [uIcc_of_le (by norm_num), image_subset_iff]
+    exact fun t ht ↦ hVe (range_subset_iff.2 h₁V (mapsTo_loopConcat_Icc_zero_half γ₁ γ₂ ht))
   have hW' : γ '' uIcc (1 / 2) 1 ⊆ e'.baseSet := by
-    rintro _ ⟨t, ht, rfl⟩
-    rw [uIcc_of_le (by norm_num)] at ht
-    refine hWe ?_
-    rcases ht.1.eq_or_lt with rfl | ht₀
-    · exact hγh ▸ hq'.2
-    rcases ht.2.lt_or_eq with ht₁ | rfl
-    · rw [hγ_def, loopConcat_of_lt _ _ ht₀ ht₁]
-      exact h₂W _
-    · exact hγ₁' ▸ hq.2
+    rw [uIcc_of_le (by norm_num), image_subset_iff]
+    exact fun t ht ↦ hWe (range_subset_iff.2 h₂W (mapsTo_loopConcat_Icc_half_one
+      ((h₁₁ 1 le_rfl).trans (h₂₀ 0 le_rfl).symm) ((h₂₁ 1 le_rfl).trans (h₁₀ 0 le_rfl).symm) ht))
   have h₀ : γ 0 ∈ e.baseSet := hγ₀ ▸ hVe hq.1
   have h₁ : γ 1 ∈ e.baseSet := hγ₁' ▸ hVe hq.1
   have h₁' : γ 1 ∈ e'.baseSet := hγ₁' ▸ hWe hq.2

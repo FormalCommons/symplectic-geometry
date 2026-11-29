@@ -202,7 +202,7 @@ theorem exists_contMDiff_curve_symm {n : WithTop ℕ∞} {x y : M}
   refine ⟨γ ∘ fun s ↦ 1 - s, hγ.comp (by fun_prop : ContDiff ℝ n fun s : ℝ ↦ 1 - s).contMDiff,
     ?_, ?_⟩ <;> simp [h₀, h₁]
 
-/-- **Smooth curves inside a connected open set.** Two points of a preconnected open set `U` of
+/-- **Smooth curves inside a preconnected open set.** Two points of a preconnected open set `U` of
 a `C^n` manifold are joined by a `C^n` curve `γ : ℝ → M` with values in `U`, which is constant on
 `(-∞, 0]` and on `[1, ∞)`: Tau Ceti's `TauCeti.exists_contMDiff_curve` on `U` as a manifold. -/
 theorem exists_contMDiff_curve_of_isOpen [IsManifold I n M] {U : Set M} (hU : IsOpen U)
@@ -307,6 +307,25 @@ theorem loopConcat_zero (γ₁ γ₂ : ℝ → X) : loopConcat γ₁ γ₂ 0 = �
 @[simp]
 theorem loopConcat_one (γ₁ γ₂ : ℝ → X) : loopConcat γ₁ γ₂ 1 = γ₁ 0 :=
   (loopConcat_periodic γ₁ γ₂).eq.trans (loopConcat_zero γ₁ γ₂)
+
+/-- Halfway through, the loop concatenation of two curves is where the first one ends. -/
+theorem loopConcat_half (γ₁ γ₂ : ℝ → X) : loopConcat γ₁ γ₂ (1 / 2) = γ₁ 1 := by
+  rw [loopConcat_of_le _ _ (by norm_num) le_rfl, Real.smoothTransition.one_of_one_le (by norm_num)]
+
+/-- On `[0, 1/2]`, the loop concatenation of two curves takes values of the first one. -/
+theorem mapsTo_loopConcat_Icc_zero_half (γ₁ γ₂ : ℝ → X) :
+    MapsTo (loopConcat γ₁ γ₂) (Icc 0 (1 / 2)) (range γ₁) := fun _ ht ↦ by
+  rw [loopConcat_of_le _ _ ht.1 ht.2]
+  exact mem_range_self _
+
+/-- On `[1/2, 1]`, the loop concatenation of two curves `γ₁`, `γ₂` with `γ₁ 1 = γ₂ 0` and
+`γ₂ 1 = γ₁ 0` takes values of the second one. -/
+theorem mapsTo_loopConcat_Icc_half_one {γ₁ γ₂ : ℝ → X} (h₁ : γ₁ 1 = γ₂ 0) (h₂ : γ₂ 1 = γ₁ 0) :
+    MapsTo (loopConcat γ₁ γ₂) (Icc (1 / 2) 1) (range γ₂) := by
+  rintro t ⟨ht₀, ht₁⟩
+  rw [loopConcat_def, loopwiseTrans_eq_right (fun _ ↦ h₁) (fun _ ↦ h₂)
+    (z := (0, t)) ⟨by linarith, ht₁⟩]
+  exact mem_range_self _
 
 /-- Every value of the loop concatenation of two curves is a value of one of them at a time in
 `[0, 1]`. -/
