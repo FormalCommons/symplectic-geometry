@@ -11,7 +11,6 @@ public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearMap
-import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.LinearAlgebra.Matrix.Cramer
 import Mathlib.LinearAlgebra.Matrix.SchurComplement

@@ -18,7 +18,9 @@ composition. It also bounds the operator norm of a coordinate projection `PiLp.p
 one, so that following a continuous semilinear map into `PiLp p β` by a coordinate projection
 does not increase its operator norm. From Tau Ceti's `PiLp.norm_le_sum_norm`, a vector
 whose coordinates all have norm at most `B` has norm at most `card ι * B`. When the coordinates
-lie in normed star groups, applying `star` to every coordinate preserves the norm, for every `p`.
+lie in normed star groups, applying `star` to every coordinate preserves the norm, for every `p`;
+the proof compares the two norms both ways with Tau Ceti's `PiLp.norm_mono`, as Tau Ceti's
+`PiLp.norm_norm` does.
 
 ## Main results
 
@@ -84,11 +86,8 @@ normed star group: `‖toLp p (star f)‖ = ‖toLp p f‖`. -/
 @[simp]
 theorem norm_toLp_star {β : ι → Type*} [∀ i, SeminormedAddCommGroup (β i)]
     [∀ i, StarAddMonoid (β i)] [∀ i, NormedStarGroup (β i)] (f : ∀ i, β i) :
-    ‖WithLp.toLp p (star f)‖ = ‖WithLp.toLp p f‖ := by
-  rcases p.trichotomy with rfl | rfl | h
-  · simp [PiLp.norm_eq_card]
-  · simp [PiLp.norm_eq_ciSup]
-  · simp [PiLp.norm_eq_sum h]
+    ‖WithLp.toLp p (star f)‖ = ‖WithLp.toLp p f‖ :=
+  le_antisymm (norm_mono fun i ↦ by simp) (norm_mono fun i ↦ by simp)
 
 /-- The vector whose coordinates are the conjugates `starRingEnd R (f i)` of those of `f` has the
 `Lᵖ` norm of `f`. This is `PiLp.norm_toLp_star` with the conjugation written coordinatewise. -/
