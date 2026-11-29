@@ -1195,9 +1195,7 @@ open scoped ContMDiffHermitianMetric VectorBundle.ComplexToReal
 
 /-- **The product is the sphere bundle of the trivial clutching line bundle.** The product
 `Prod.fst : S × OnePoint ℂ → S` is diffeomorphic over `S` to `P₀ ×_{S¹} OnePoint ℂ`, for `P₀` the
-unitary frame bundle of the clutching line bundle of `ruledSurfaceDisc S` with exponent `0`: the
-product is glued from the identity trivializations, whose coordinate change is the rotation loop
-`rotationLoop 0 = 1`. -/
+unitary frame bundle of the clutching line bundle of `ruledSurfaceDisc S` with exponent `0`. -/
 theorem exists_diffeomorph_prod_associatedBundle_clutchingLineBundle_zero :
     ∃ Φ : (S × OnePoint ℂ) ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯
         ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ ℂ
@@ -1226,10 +1224,7 @@ variable {S}
 /-- **A trivial associated sphere bundle has even Chern number.** Let `V` be a complex line
 bundle with a smooth Hermitian metric over `S` and `P` its principal `Circle`-bundle of unitary
 frames. If `P ×_{S¹} OnePoint ℂ` is diffeomorphic over `S` to the product `S × OnePoint ℂ`, then
-the first Chern number of `V` is even: the vertical Chern number along the section through `∞` is
-that number (`verticalChernNumber_poleSection`), its parity is kept by the diffeomorphism
-(`verticalChernNumber_modEq_of_diffeomorph`), and every section of the product has even vertical
-Chern number (`even_verticalChernNumber_prod`). -/
+the first Chern number of `V` is even. -/
 theorem even_chernNumber_of_diffeomorph_prod
     (Φ : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
       ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ))
@@ -1297,10 +1292,7 @@ variable {EM : Type} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensi
 
 /-- **Oriented sphere bundles over a surface are trivial or the ruled surface.** Every oriented
 `S²`-bundle `proj : M → S` (a smooth atlas with fibre `OnePoint ℂ` and coordinate changes in
-`diffPlus`) is diffeomorphic over `S` to the product `S × OnePoint ℂ` or to `ruledSurface S`. It
-is clutched by rotation loops (`exists_rotationClutching`), so it is the associated sphere bundle
-of a clutching line bundle (`rotationClutching_iso_associated`), and that bundle depends only on
-the parity of its Chern number. -/
+`diffPlus`) is diffeomorphic over `S` to the product `S × OnePoint ℂ` or to `ruledSurface S`. -/
 theorem exists_diffeomorph_prod_or_ruledSurface (hA : A.IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, ℂ) IM)
     (hH : A.HasStructureGroup diffPlus) :
     (∃ Φ : M ≃ₘ⟮IM, (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ), ∀ y, (Φ y).1 = proj y) ∨
@@ -1340,8 +1332,7 @@ theorem exists_diffeomorph_prod_or_ruledSurface (hA : A.IsContMDiff ∞ (𝓡 2)
       (ManifoldTotalSpace.isOverBase_iff.1 hΨ (Φ y)).trans (hΦ y)⟩
 
 /-- **The ruled surface is not the product.** No diffeomorphism over `S` carries `ruledSurface S`
-onto the product `S × OnePoint ℂ`: the clutching line bundle of the ruled surface has Chern
-number `1`, which is odd (`even_chernNumber_of_diffeomorph_prod`). -/
+onto the product `S × OnePoint ℂ`. -/
 theorem not_exists_diffeomorph_ruledSurface_prod :
     ¬∃ Φ : ruledSurface S ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ),
       ∀ y, (Φ y).1 = ruledSurface.proj S y := by
@@ -1357,9 +1348,10 @@ theorem not_exists_diffeomorph_ruledSurface_prod :
 /-- **Classification of oriented sphere bundles over a surface.** Every oriented `S²`-bundle
 `proj : M → S` over a closed connected oriented surface, given by a smooth atlas with fibre
 `OnePoint ℂ` and coordinate changes in `diffPlus`, is diffeomorphic over `S` to exactly one of
-the product `Prod.fst : S × OnePoint ℂ → S` and the ruled surface `ruledSurface S`. That the
-associated sphere bundle of a circle bundle is trivial exactly when its Euler number is even is
-`exists_diffeomorph_prod_iff_even_chernNumber`.
+the product `Prod.fst : S × OnePoint ℂ → S` and the ruled surface `ruledSurface S`. By
+`exists_diffeomorph_prod_iff_even_chernNumber`, the sphere bundle associated with the unitary
+frames of a Hermitian line bundle is diffeomorphic over `S` to the product exactly when the first
+Chern number of the line bundle is even.
 
 Milestone: *Classification of oriented 2-sphere bundles over surfaces*. -/
 theorem exists_diffeomorph_prod_xor_ruledSurface (hA : A.IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, ℂ) IM)
