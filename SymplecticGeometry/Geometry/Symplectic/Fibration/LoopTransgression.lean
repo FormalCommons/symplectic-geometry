@@ -48,6 +48,11 @@ forms `dβ` to exact forms, `T (dβ) = -d (h (Ψ^* β))`. So `T` induces a linea
   additive and homogeneous in `τ`, as a linear map.
 * `IsSymplecticTrivializationAlong.mextDeriv_transgressionForm`: the transgression form of a
   closed form is closed.
+* `IsSymplecticTrivializationAlong.transgressionForm_mem_closedForms_of_isVerticallyClosed`: so
+  is the transgression form of a vertically closed form, which need not be closed. Here
+  `h (Ψ^* dτ)` vanishes, since its integrand evaluates `dτ` on two derivatives of a slice
+  `v ↦ Φ (t, v)`, which are vertical
+  (`IsSymplecticTrivializationAlong.mfderiv_slice_mem_ker`).
 * `IsSymplecticTrivializationAlong.transgressionForm_mextDerivₗ`: the transgression form of an
   exact form `dβ` is `-d (h (Ψ^* β))`, so it is exact
   (`IsSymplecticTrivializationAlong.transgressionForm_mextDeriv_mem_exactForms`).
@@ -68,13 +73,10 @@ forms `dβ` to exact forms, `T (dβ) = -d (h (Ψ^* β))`. So `T` induces a linea
 * `IsSymplecticTrivializationAlong.coe_transgressionForm_eq_neg_eulerianFluxForm`: integrating
   this over `t ∈ [0, 1]`, the transgression form of `τ` is minus Tau Ceti's
   `TauCeti.Diffeotopy.eulerianFluxForm` of the transport diffeotopy.
-* `IsSymplecticTrivializationAlong.transgressionForm_mem_closedForms_of_isVerticallyClosed`: so
-  for a vertically closed `τ`, which need not be closed, the transgression form is closed, as
-  Tau Ceti's `TauCeti.Diffeotopy.mextDeriv_eulerianFluxForm_eq_zero` shows for a symplectic
-  isotopy; the transport diffeotopy is one, since the connection of `τ` is symplectic
-  (`TauCeti.SmoothTwoForm.IsVerticallyClosed.isSymplectic`).
-* `IsSymplecticTrivializationAlong.flux_transportDiffeotopy`: for such `τ`, the flux of the
-  transport diffeotopy is minus the de Rham class of the transgression form of `τ`, by Tau Ceti's
+* `IsSymplecticTrivializationAlong.flux_transportDiffeotopy`: for a vertically closed `τ` with
+  these hypotheses, the transport diffeotopy is a symplectic isotopy
+  (`TauCeti.SmoothTwoForm.IsVerticallyClosed.isSymplectic`), and its flux is minus the de Rham
+  class of the transgression form of `τ`, by Tau Ceti's
   `TauCeti.Diffeotopy.flux_eq_mk_eulerianFluxForm`.
 
 The results on line integrals and periods follow the proofs of
@@ -159,6 +161,59 @@ theorem transgressionForm_mem_closedForms {τ : SmoothForm IM M ℝ 2}
     mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ_eq_zero (k := 1)
       hΦ.contMDiff_cylinder (fun v ↦ by simpa using (hΦ.periodic 0 v).symm) τ
   rwa [hτ, map_zero, map_zero, add_zero, ← hΦ.transgressionForm_def] at h
+
+/-- **The transgression form of a vertically closed form is closed.** Let `τ` be a vertically
+closed two-form on `M`, for a smooth atlas `A`. Then the transgression form of `τ` along `Φ`
+is closed, though `τ` itself need not be. -/
+theorem transgressionForm_mem_closedForms_of_isVerticallyClosed {τ : SmoothTwoForm IM M}
+    (hA : A.IsContMDiff ∞ IB IF IM) (hvc : SmoothTwoForm.IsVerticallyClosed IB proj τ) :
+    hΦ.transgressionForm τ ∈ closedForms IF F 1 := by
+  -- The homotopy operator of the pull-back of `dτ` vanishes: its integrand is `dτ` on the time
+  -- derivative of `Φ` followed by two derivatives of a slice, which are vertical.
+  have hd : SmoothForm.homotopyOperator
+      (SmoothForm.mpullback _ hΦ.contMDiff_cylinder (mextDerivₗ IM 2 τ)) = 0 := by
+    refine Subtype.ext (funext fun v ↦ ContinuousAlternatingMap.ext fun w ↦ ?_)
+    have hβ := (SmoothForm.mpullback _ hΦ.contMDiff_cylinder (mextDerivₗ IM 2 τ)).isSmoothForm
+    rw [SmoothForm.coe_mpullback] at hβ
+    rw [SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback]
+    refine (homotopyOperator_apply_apply (hβ.of_le (by simp)) v w).trans ?_
+    simp only [ZeroMemClass.coe_zero, Pi.zero_apply, ContinuousAlternatingMap.coe_zero]
+    refine (intervalIntegral.integral_congr (g := fun _ ↦ (0 : ℝ)) fun s _ ↦ ?_).trans
+      intervalIntegral.integral_zero
+    set t := projIcc 0 1 zero_le_one s
+    have hΦd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v) :=
+      hΦ.contMDiff.mdifferentiableAt (by simp)
+    -- The derivative of the cylinder map on `(u, 0)` is that of the slice at time `t`.
+    have hD (u : EF) : mfderiv (IF.prod (𝓡∂ 1)) IM (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1))
+        (v, t) ((u : EF), (0 : EuclideanSpace ℝ (Fin 1))) =
+          mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v u := by
+      have h := hΦd.mfderiv_comp_swap_subtypeVal_Icc (z := (v, t)) u 0
+      rw [zero_smul] at h
+      exact h.trans (hΦd.mfderiv_uncurry_apply_zero_mk (f := Function.curry Φ) u)
+    have hv : (fun i ↦ mfderiv (IF.prod (𝓡∂ 1)) IM (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1))
+        (v, t) (Matrix.vecCons ((0 : EF), (1 : TangentSpace (𝓡∂ 1) t))
+          (fun i ↦ ((w i : EF), (0 : EuclideanSpace ℝ (Fin 1)))) i)) =
+        ![mfderiv (IF.prod (𝓡∂ 1)) IM (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1)) (v, t)
+            ((0 : EF), (1 : TangentSpace (𝓡∂ 1) t)),
+          mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v (w 0),
+          mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v (w 1)] := by
+      funext i
+      -- The entries of the `Matrix.vecCons` vectors reduce by definition; their evaluation
+      -- lemmas do not rewrite, since the vectors live in tangent-space type synonyms.
+      refine Fin.cases rfl (fun j ↦ ?_) i
+      refine Fin.cases (hD (w 0)) (fun k ↦ ?_) j
+      rw [Fin.fin_one_eq_zero k]
+      exact hD (w 1)
+    have hk (u : EF) := hΦ.mfderiv_slice_mem_ker (t := t) (v := v)
+      (hA.contMDiff_proj.mdifferentiableAt (by simp)) u
+    rw [mpullback_apply, hv, mextDerivₗ_apply]
+    exact hvc.mextDeriv_apply_eq_zero₁₂ (hk (w 0)) (hk (w 1)) _
+  rw [mem_closedForms_iff_mextDerivₗ_eq_zero]
+  open SmoothForm in
+  have h :=
+    mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ_eq_zero (k := 1)
+      hΦ.contMDiff_cylinder (fun v ↦ by simpa using (hΦ.periodic 0 v).symm) τ
+  rwa [hd, add_zero, ← hΦ.transgressionForm_def] at h
 
 /-- **The transgression form of a closed form is closed.** -/
 theorem mextDeriv_transgressionForm {τ : SmoothForm IM M ℝ 2} (hτ : mextDeriv τ.val = 0) :
@@ -288,18 +343,11 @@ theorem interior_velocity_transportDiffeotopy_apply (hτ : A.RestrictsTo σ τ) 
     hΦ.contMDiff.mdifferentiableAt (by simp)
   -- `Φ` is `Function.uncurry (Function.curry Φ)` by definition.
   have hS (u : EF) : P (0, u) = S u := hΦd.mfderiv_uncurry_apply_zero_mk (f := Function.curry Φ) u
-  -- A slice lies in the fibre over `γ t`, so its derivative is vertical.
-  have hSd : MDifferentiableAt IF IM (fun u ↦ Φ ((t : ℝ), u)) v :=
-    hΦd.comp v (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
-  have hvert (u : EF) : S u ∈ (mfderiv IM IB proj x).ker := by
-    have h := mfderiv_comp_apply v (hA.contMDiff_proj.mdifferentiableAt (by simp)) hSd u
-    rw [show proj ∘ (fun u ↦ Φ ((t : ℝ), u)) = fun _ ↦ γ t from
-      funext fun u ↦ hΦ.proj_apply t u, mfderiv_const] at h
-    exact h.symm
   -- `∂ₜ Φ + dΦ_t X` is horizontal, so `τ` pairs it to zero with the vertical `dΦ_t (w 0)`.
   have h0 : τ.val x ![P (1, X), S (w 0)] = 0 :=
     SmoothTwoForm.val_eq_zero_of_mem_horizontalDistribution_of_mem_ker
-      (hΦ.mfderiv_one_velocity_transportDiffeotopy_mem hD hfp hA hγ t v) (hvert (w 0))
+      (hΦ.mfderiv_one_velocity_transportDiffeotopy_mem hD hfp hA hγ t v)
+      (hΦ.mfderiv_slice_mem_ker (hA.contMDiff_proj.mdifferentiableAt (by simp)) (w 0))
   have hP : P (1, 0) = P (1, X) - S X :=
     (congrArg P (Prod.ext (sub_zero 1).symm (sub_self X).symm :
       ((1, 0) : ℝ × EF) = (1, X) - (0, X))).trans
@@ -353,21 +401,6 @@ theorem coe_transgressionForm_eq_neg_eulerianFluxForm (hτ : A.RestrictsTo σ τ
   -- the unit time vector followed by those vectors.
   rfl
 
-include hD hfp hA hγ in
-/-- **The transgression form of a vertically closed form is closed.** Let `τ` be vertically closed
-and restrict to `σ` along a smooth atlas, with horizontal spaces `horizontalDistribution IB proj τ`
-forming a smooth Ehresmann connection. Then the transgression form of `τ` along `Φ` is closed,
-though `τ` itself need not be: it is minus the Eulerian flux form of a symplectic isotopy. -/
-theorem transgressionForm_mem_closedForms_of_isVerticallyClosed (hτ : A.RestrictsTo σ τ)
-    (hvc : SmoothTwoForm.IsVerticallyClosed IB proj τ) :
-    hΦ.transgressionForm τ ∈ closedForms IF F 1 := by
-  have : Nonempty B := ⟨γ 0⟩
-  rw [mem_closedForms, hΦ.coe_transgressionForm_eq_neg_eulerianFluxForm hD hfp hA hγ hτ,
-    mextDeriv_neg,
-    Diffeotopy.mextDeriv_eulerianFluxForm_eq_zero _ (hvc.isClosed_of_restrictsTo hA hτ)
-      (hΦ.timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer hD hfp hA hγ
-        (hvc.isSymplectic hfp hA hD hτ)), neg_zero]
-
 /-- **The flux of the transport diffeotopy is minus the class of the transgression form.** Let
 `τ` be vertically closed and restrict to `σ` along a smooth atlas `A`, with horizontal spaces
 `horizontalDistribution IB proj τ` forming a smooth Ehresmann connection. Then `σ` is closed
@@ -381,7 +414,7 @@ theorem flux_transportDiffeotopy (hτ : A.RestrictsTo σ τ)
     (hfin : (hΦ.transportDiffeotopy hD hfp hA hγ).final ∈ SmoothForm.diffeomorphStabilizer σ) :
     (hΦ.transportDiffeotopy hD hfp hA hγ).flux ⟨σ, hσ⟩ hfin =
       -deRhamCohomology.mk IF 1 ⟨hΦ.transgressionForm τ,
-        hΦ.transgressionForm_mem_closedForms_of_isVerticallyClosed hD hfp hA hγ hτ hvc⟩ := by
+        hΦ.transgressionForm_mem_closedForms_of_isVerticallyClosed hA hvc⟩ := by
   rw [Diffeotopy.flux_eq_mk_eulerianFluxForm _ ⟨σ, hσ⟩
     (hΦ.timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer hD hfp hA hγ
       (hvc.isSymplectic hfp hA hD hτ)), ← map_neg]
