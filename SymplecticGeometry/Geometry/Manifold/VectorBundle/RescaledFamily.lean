@@ -329,7 +329,8 @@ theorem vectorBundleRescaledFamily_zero_eq_mfderiv [IB.Boundaryless] [T2Space B]
       fderiv ℝ W (c, 0) v := by
     intro v
     rw [hψψ', Manifold.mfderiv_comp_subtype_val_apply, ← hψ'.fderiv_writtenInExtChartAt, hc]
-    -- `W` is a local abbreviation of the chart reading that the rewrite produced
+    -- the tangent spaces at `0_x` and at its image are the model space `EB × F`, and `W`
+    -- abbreviates the chart reading, so the two sides agree definitionally
     rfl
   -- the fibre coordinate of `ψ'` along the fibre over `x`, and its derivative at `0`
   have hg : HasFDerivAt (fun w ↦ (W (c, w)).2)
