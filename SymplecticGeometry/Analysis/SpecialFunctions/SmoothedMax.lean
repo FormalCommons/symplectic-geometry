@@ -80,7 +80,8 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   continuous there within it (`smoothedMax_eventuallyEq_left_of_continuousWithinAt`,
   `smoothedMax_eventuallyEq_right_of_continuousWithinAt`), on an interval `[a, u)` for arguments
   continuous at `a` within `[a, ∞)` (`exists_eqOn_smoothedMax_right`), `max_le_smoothedMax`,
-  `smoothedMax_le_max_add` and `one_div_smoothedMax_le`.
+  `le_smoothedMax_left`, `le_smoothedMax_right`, `smoothedMax_le_max_add` and
+  `one_div_smoothedMax_le`.
 * `SymplecticGeometry.smoothedSign_eq_smoothedSign_one`,
   `SymplecticGeometry.smoothedAbs_eq_mul_smoothedAbs_one` and
   `SymplecticGeometry.smoothedMax_eq_mul_smoothedMax_one`: for `δ ≠ 0`, each is its width-`1`
@@ -823,6 +824,14 @@ theorem exists_eqOn_smoothedMax_right {a : ℝ} {f g : ℝ → ℝ} (hδ : 0 < �
 theorem max_le_smoothedMax (hδ : 0 < δ) (a b : ℝ) : max a b ≤ smoothedMax δ a b := by
   rw [smoothedMax_def]
   linarith [abs_le_smoothedAbs hδ (a - b), max_sub_min_eq_abs' a b, min_add_max a b]
+
+/-- For `δ > 0`, the smoothed maximum of `a` and `b` lies above `a`. -/
+theorem le_smoothedMax_left (hδ : 0 < δ) (a b : ℝ) : a ≤ smoothedMax δ a b :=
+  (le_max_left a b).trans (max_le_smoothedMax hδ a b)
+
+/-- For `δ > 0`, the smoothed maximum of `a` and `b` lies above `b`. -/
+theorem le_smoothedMax_right (hδ : 0 < δ) (a b : ℝ) : b ≤ smoothedMax δ a b :=
+  (le_max_right a b).trans (max_le_smoothedMax hδ a b)
 
 /-- For `δ > 0`, the smoothed maximum lies below `max a b + δ / 2`. -/
 theorem smoothedMax_le_max_add (hδ : 0 < δ) (a b : ℝ) :
