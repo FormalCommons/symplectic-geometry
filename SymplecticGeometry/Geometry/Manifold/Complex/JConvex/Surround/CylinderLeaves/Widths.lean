@@ -33,7 +33,7 @@ between them that the leafwise lemmas of `Surround/CylinderLeaves/` take as hypo
   is at least `√((3 R_q)² - u) / 8 + w` for `u ∈ [u₀, u₀ + η / 3]`, at most `√(-u) / 8 - w` for
   `u ∈ [u₀ + η / 2, u₀ + η]`, at most `δ / 32` from `u₀ + η` on, and at least `w_Q` up to `u₂`.
   The shift `V` is `2 w_Q + δ / 160` up to `u₀ + η` and `0` from `u_V` on. When the height
-  `R_a u = ψ u r_a` of the bend is at most `7 δ` below `u₃`, the radius
+  `R_a u = ψ u r_a` of the bend is less than `8 r₀` for `u < u₃`, the radius
   `R_p u = smoothedMax w_R (R₀ u) (R_a u - a)` is `R₀ u` up to `u_T`.
 
 The width `w_Q` must lie below `c u₂`, while the level of `V` depends on `w_Q`; so `c` and `V` are
@@ -52,11 +52,55 @@ namespace SymplecticGeometry
 open Set
 open scoped ContDiff
 
+/-- A step of `exists_cylinderLeafData`: `exists_cylinderRadius_shift` for the level
+`2 * w₀ + d`, followed by a width `w_Q ≤ w₀` below `c u₂` and the shift `V` scaled down to the level
+`2 * w_Q + d`. -/
+private lemma exists_cylinderRadius_shift_scaled {x₁ x₂ x₃ x₄ u₂ w₀ d A B : ℝ} (h₁₂ : x₁ < x₂)
+    (h₁₃ : x₁ ≤ x₃) (h₃₄ : x₃ < x₄) (hw₀ : 0 < w₀) (hd : 0 ≤ d) (hB : 2 * (2 * w₀ + d) < B)
+    (hBA : B ≤ A) :
+    ∃ w_Q : ℝ, ∃ c V : ℝ → ℝ, (0 < w_Q ∧ w_Q ≤ w₀) ∧
+      (ContDiff ℝ ∞ c ∧ (∀ u, deriv c u < 0) ∧ (∀ u ≤ x₁, A ≤ c u) ∧
+        (∀ u, x₂ ≤ u → c u ≤ B) ∧ ∀ u ≤ u₂, w_Q ≤ c u) ∧
+      (ContDiff ℝ ∞ V ∧ Antitone V ∧ (∀ u, V u ∈ Icc 0 (2 * w_Q + d)) ∧
+        (∀ u ≤ x₃, V u = 2 * w_Q + d) ∧ (∀ u, x₄ ≤ u → V u = 0) ∧
+        ∀ u, |deriv V u| ≤ -deriv c u / 2) := by
+  set h₀ := 2 * w₀ + d
+  have hh₀ : 0 < h₀ := by positivity
+  obtain ⟨c, V₀, hc, hV₀, hc', hcA, hcB, hc₀, hV₀m, hV₀h, hV₀0, hV₀c⟩ :=
+    exists_cylinderRadius_shift (x₅ := max u₂ x₂ + 1) (h := h₀) h₁₂ h₁₃ h₃₄
+      (by linarith [le_max_right u₂ x₂]) hh₀.le hB hBA
+  -- The width `w_Q` lies below `c u₂`, and `V` is `V₀` scaled to the level of `w_Q`.
+  set w_Q := min w₀ (c u₂)
+  have hw_Q : 0 < w_Q := lt_min hw₀ (hc₀ u₂ (by linarith [le_max_left u₂ x₂]))
+  have hw_Q₀ : w_Q ≤ w₀ := min_le_left _ _
+  set h := 2 * w_Q + d
+  have hh : 0 < h := by positivity
+  set k := h / h₀
+  have hk₀ : 0 < k := div_pos hh hh₀
+  have hk₁ : k ≤ 1 := (div_le_one hh₀).2 (by simp only [h, h₀]; linarith)
+  have hkh₀ : k * h₀ = h := div_mul_cancel₀ h hh₀.ne'
+  have hV₀nn : ∀ u, 0 ≤ V₀ u := fun u ↦ by
+    rw [← hV₀0 (max u x₄) (le_max_right _ _)]; exact hV₀m (le_max_left _ _)
+  have hV₀le : ∀ u, V₀ u ≤ h₀ := fun u ↦ by
+    rw [← hV₀h (min u x₃) (min_le_right _ _)]; exact hV₀m (min_le_left _ _)
+  refine ⟨w_Q, c, fun u ↦ k * V₀ u, ⟨hw_Q, hw_Q₀⟩,
+    ⟨hc, hc', hcA, hcB,
+      fun u hu ↦ (min_le_right _ _).trans ((strictAnti_of_deriv_neg hc').antitone hu)⟩,
+    ⟨contDiff_const.mul hV₀, fun u v huv ↦ mul_le_mul_of_nonneg_left (hV₀m huv) hk₀.le,
+      fun u ↦ ⟨mul_nonneg hk₀.le (hV₀nn u), ?_⟩, fun u hu ↦ by beta_reduce; rw [hV₀h u hu, hkh₀],
+      fun u hu ↦ by simp [hV₀0 u hu], fun u ↦ ?_⟩⟩
+  · calc k * V₀ u ≤ k * h₀ := mul_le_mul_of_nonneg_left (hV₀le u) hk₀.le
+      _ = h := hkh₀
+  · rw [deriv_const_mul k ((hV₀.differentiable (by simp)) u), abs_mul, abs_of_pos hk₀]
+    calc k * |deriv V₀ u| ≤ 1 * |deriv V₀ u| :=
+          mul_le_mul_of_nonneg_right hk₁ (abs_nonneg _)
+      _ ≤ -deriv c u / 2 := by rw [one_mul]; exact hV₀c u
+
 /-- The constants and profiles of the cylinder leaves of `exists_shapeFoliation_cylinder` near the
 bottom leaf `u₀ = -64 δ²` and past `u₀ + η`: given `δ > 0`, `r₀ ≥ 0`, `u₀ < u₃`, `u₃' < 0`, any
 `u₂`, `7 / 4 ≤ M₀` (the construction takes `r₀ ≥ 3 δ`, `u₃ < u₃'`, `u₂ > 1` and `M₀ ≥ 2`), the
 radii `R_q = 8 (r₀ + 2 δ)`, `C_L = 6 R_q`, `R_T = 5 R_q`, and a height
-`R_a` of the bend that is at most `7 δ` below `u₃`, there are
+`R_a` of the bend that is less than `8 r₀` for `u < u₃`, there are
 
 * `η > 0` with `η ≤ 32 δ²` and `u₀ + η < u₃`;
 * widths `0 < w ≤ δ / 16` with `w ≤ √(-u₃') / 16`, `0 < w_Q ≤ min (w / 1000) (δ / 1000)` and
@@ -77,7 +121,7 @@ theorem exists_cylinderLeafData {δ r₀ u₀ u₃ u₃' u₂ M₀ R_q C_L R_T :
     (hδ : 0 < δ) (hr₀ : 0 ≤ r₀) (hu₀ : u₀ = -(64 * δ ^ 2)) (hu₀₃ : u₀ < u₃)
     (hu₃' : u₃' < 0) (hM₀ : 7 / 4 ≤ M₀)
     (hR_q : R_q = 8 * (r₀ + 2 * δ)) (hC_L : C_L = 6 * R_q) (hR_T : R_T = 5 * R_q)
-    (hR_a : ∀ u < u₃, R_a u ≤ 7 * δ) :
+    (hR_a : ∀ u < u₃, R_a u < 8 * r₀) :
     ∃ η w w_Q w_R u_V u_T : ℝ, ∃ Q P S R₀ c V : ℝ → ℝ, ∃ a : ℝ,
       (0 < η ∧ η ≤ 32 * δ ^ 2 ∧ u₀ + η < u₃) ∧
       (0 < w ∧ w ≤ δ / 16 ∧ w ≤ √(-u₃') / 16) ∧
@@ -136,57 +180,34 @@ theorem exists_cylinderLeafData {δ r₀ u₀ u₃ u₃' u₂ M₀ R_q C_L R_T :
   obtain ⟨R₀, hR₀, hR₀m, hR₀V, hR₀T, hR₀I⟩ :=
     exists_cylinderBendRadius (u_V := u_V) (u_T := u_T) (show R_q ≤ R_T by rw [hR_T]; linarith)
       (by simp only [u_V, u_T]; linarith)
-  -- The radius `c` and the shift `V₀`, for the level `h₀` that the largest `w_Q` would give.
+  -- The radius `c`, the width `w_Q` and the shift `V`.
   set w₀ := min (w / 1000) (δ / 1000)
   have hw₀ : 0 < w₀ := lt_min (by positivity) (by positivity)
   have hw₀δ : w₀ ≤ δ / 1000 := min_le_right _ _
-  set h₀ := 2 * w₀ + δ / 160
-  have hh₀ : 0 < h₀ := by positivity
   have h8δ : 8 * δ ≤ √((3 * R_q) ^ 2 - u₀) :=
     (Real.le_sqrt (by positivity) (by rw [hu₀]; nlinarith [sq_nonneg (3 * R_q)])).2
       (by rw [hu₀]; nlinarith [sq_nonneg (3 * R_q)])
-  obtain ⟨c, V₀, hc, hV₀, hc', hcA, hcB, hc₀, hV₀m, hV₀h, hV₀0, hV₀c⟩ :=
-    exists_cylinderRadius_shift (x₁ := u₀ + η / 3) (x₂ := u₀ + η / 2) (x₃ := u₀ + η)
-      (x₄ := u_V) (x₅ := max u₂ 0 + 1) (h := h₀) (A := √((3 * R_q) ^ 2 - u₀) / 8 + w)
-      (B := δ / 32) (by linarith) (by linarith) (by simp only [u_V]; linarith)
-      (by linarith [le_max_right u₂ 0, sq_nonneg δ]) hh₀.le (by simp only [h₀]; linarith)
-      (by linarith)
-  have hcanti : StrictAnti c :=
-    strictAnti_of_deriv_neg hc'
-  -- The width `w_Q` lies below `c u₂`, and `V` is `V₀` scaled to the level of `w_Q`.
-  set w_Q := min w₀ (c u₂)
-  have hw_Q : 0 < w_Q := lt_min hw₀ (hc₀ u₂ (by linarith [le_max_left u₂ 0]))
-  have hw_Q₀ : w_Q ≤ w₀ := min_le_left _ _
-  set h := 2 * w_Q + δ / 160
-  have hh : 0 < h := by positivity
-  have hhh₀ : h ≤ h₀ := by simp only [h, h₀]; linarith
-  set k := h / h₀
-  have hk₀ : 0 < k := div_pos hh hh₀
-  have hk₁ : k ≤ 1 := (div_le_one hh₀).2 hhh₀
-  have hdV : ∀ u, deriv (fun u ↦ k * V₀ u) u = k * deriv V₀ u := fun u ↦
-    deriv_const_mul k ((hV₀.differentiable (by simp)) u)
-  have hV₀nn : ∀ u, 0 ≤ V₀ u := fun u ↦ by
-    rw [← hV₀0 (max u u_V) (le_max_right _ _)]; exact hV₀m (le_max_left _ _)
-  have hV₀le : ∀ u, V₀ u ≤ h₀ := fun u ↦ by
-    rw [← hV₀h (min u (u₀ + η)) (min_le_right _ _)]; exact hV₀m (min_le_left _ _)
-  have hkh₀ : k * h₀ = h := div_mul_cancel₀ h hh₀.ne'
-  refine ⟨η, w, w_Q, δ / 100, u_V, u_T, Q, P, S, R₀, c, fun u ↦ k * V₀ u, a,
+  obtain ⟨w_Q, c, V, ⟨hw_Q, hw_Q₀⟩, ⟨hc, hc', hcA, hcB, hcw⟩, hV⟩ :=
+    exists_cylinderRadius_shift_scaled (x₁ := u₀ + η / 3) (x₂ := u₀ + η / 2) (x₃ := u₀ + η)
+      (x₄ := u_V) (u₂ := u₂) (d := δ / 160) (A := √((3 * R_q) ^ 2 - u₀) / 8 + w)
+      (B := δ / 32) (by linarith) (by linarith) (by simp only [u_V]; linarith) hw₀
+      (by positivity) (by linarith) (by linarith)
+  set w_R := min (δ / 100) a
+  refine ⟨η, w, w_Q, w_R, u_V, u_T, Q, P, S, R₀, c, V, a,
     ⟨hη, hη₁, by linarith⟩, ⟨hw, hwδ, hwu⟩,
-    ⟨hw_Q, hw_Q₀.trans (min_le_left _ _), hw_Q₀.trans hw₀δ⟩, ⟨by positivity, le_rfl⟩,
+    ⟨hw_Q, hw_Q₀.trans (min_le_left _ _), hw_Q₀.trans hw₀δ⟩,
+    ⟨lt_min (by positivity) ha₀, min_le_left _ _⟩,
     ⟨by simp only [u_V]; linarith, by simp only [u_V, u_T]; linarith,
       by simp only [u_T]; linarith⟩, hQ,
     ⟨hP, hP0, hPm, hPnn, hdPm, hdP0, hdPa, ha₀, haδ, hPa₁, hPa₂, hddP, ?_⟩, hS,
-    ⟨hR₀, hR₀m, hR₀V, hR₀T, hR₀I, fun u hu ↦ ?_⟩,
-    ⟨hc, hc', fun u hu ↦ ?_, fun u hu ↦ ?_, fun u hu ↦ hcB u (by linarith),
-      fun u hu ↦ (min_le_right _ _).trans (hcanti.antitone hu)⟩,
-    ⟨contDiff_const.mul hV₀, fun u v huv ↦ mul_le_mul_of_nonneg_left (hV₀m huv) hk₀.le,
-      fun u ↦ ⟨mul_nonneg hk₀.le (hV₀nn u), ?_⟩, fun u hu ↦ by beta_reduce; rw [hV₀h u hu, hkh₀],
-      fun u hu ↦ by simp [hV₀0 u hu], fun u ↦ ?_⟩⟩
+    ⟨hR₀, hR₀m, hR₀V, hR₀T, hR₀I, ?_⟩,
+    ⟨hc, hc', fun u hu ↦ ?_, fun u hu ↦ ?_, fun u hu ↦ hcB u (by linarith), hcw⟩, hV⟩
   · rw [hC_L, hR_T, hR_q]; linarith
-  · -- Below `u₃` the bend height `R_a u` is far below `R_q ≤ R₀ u`.
-    refine smoothedMax_eq_left (by positivity) ?_
-    have hu' : u < u₃ := lt_of_le_of_lt (mem_Iic.1 hu) (by simp only [u_T]; linarith)
-    linarith [hR_a u hu', (hR₀I u).1]
+  · -- Below `u₃` the bend height `R_a u` is below `8 r₀ < R_q ≤ R₀ u`.
+    refine smoothedMax_sub_eqOn_Iic (lt_min (by positivity) ha₀) (min_le_right _ _)
+      (fun u ↦ (hR₀I u).1) fun u hu ↦ ?_
+    have hu' : u < u₃ := lt_of_le_of_lt hu (by simp only [u_T]; linarith)
+    linarith [hR_a u hu']
   · -- `√((3 R_q)² - u)` decreases in `u`, and `u₀ ≤ u ≤ u₀ + η / 3`.
     have := Real.sqrt_le_sqrt (show (3 * R_q) ^ 2 - u ≤ (3 * R_q) ^ 2 - u₀ by linarith [hu.1])
     linarith [hcA u hu.2]
@@ -195,12 +216,6 @@ theorem exists_cylinderLeafData {δ r₀ u₀ u₃ u₃' u₂ M₀ R_q C_L R_T :
       (Real.le_sqrt (by positivity) (by rw [hu₀] at hu; nlinarith [hu.2])).2
         (by rw [hu₀] at hu; nlinarith [hu.2])
     linarith [hcB u hu.1]
-  · calc k * V₀ u ≤ k * h₀ := mul_le_mul_of_nonneg_left (hV₀le u) hk₀.le
-      _ = h := hkh₀
-  · rw [hdV, abs_mul, abs_of_pos hk₀]
-    calc k * |deriv V₀ u| ≤ 1 * |deriv V₀ u| :=
-          mul_le_mul_of_nonneg_right hk₁ (abs_nonneg _)
-      _ ≤ -deriv c u / 2 := by rw [one_mul]; exact hV₀c u
 
 end SymplecticGeometry
 
