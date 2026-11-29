@@ -70,8 +70,8 @@ theorem ContMDiff.contMDiffAt_comp_arg {n : WithTop ℕ∞} {g : ℝ → M}
 theorem Function.Periodic.apply_arg_circleExp_div {α : Type*} {g : ℝ → α} (h : Periodic g 1)
     (t : ℝ) : g (arg (Circle.exp (2 * π * t)) / (2 * π)) = g t := by
   have hπ : (2 * π) ≠ 0 := by positivity
-  have h' : Periodic (fun a ↦ g (a / (2 * π))) (2 * π) := fun a ↦ by
-    simpa only [add_div, div_self hπ] using h (a / (2 * π))
+  have h' : Periodic (fun a ↦ g (a / (2 * π))) (2 * π) := by
+    simpa only [one_mul] using h.div_const (2 * π)
   rw [Circle.coe_exp, arg_exp_mul_I, ← self_sub_toIocDiv_zsmul, h'.sub_zsmul_eq,
     mul_div_cancel_left₀ _ hπ]
 

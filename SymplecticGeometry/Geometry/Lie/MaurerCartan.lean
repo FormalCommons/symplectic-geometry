@@ -75,9 +75,8 @@ theorem leftMaurerCartanForm_eq_leftInvariantSmoothForm :
     leftMaurerCartanForm I G = leftInvariantSmoothForm I G E 1
       (ContinuousAlternatingMap.ofSubsingleton ℝ (GroupLieAlgebra I G) E 0
         (ContinuousLinearMap.id ℝ E)) := by
-  refine SmoothBundleForm.ext fun g u ↦ ?_
-  have hu : u = ![u 0] := (FinVec.etaExpand_eq u).symm
-  rw [leftInvariantSmoothForm_val, leftInvariantForm_apply, hu, leftMaurerCartanForm_apply]
+  refine SmoothBundleForm.ext_eval₁ fun g u ↦ ?_
+  rw [leftInvariantSmoothForm_val, leftInvariantForm_apply, leftMaurerCartanForm_apply]
   -- The identity of `E` applied to the translated vector is that vector, by definition.
   rfl
 
@@ -95,10 +94,9 @@ theorem mpullback_mul_right_leftMaurerCartanForm (h : G) :
     SmoothForm.mpullback (· * h) contMDiff_mul_right (leftMaurerCartanForm I G) =
       SmoothForm.mapCoeff (F := E) (G := E) (adjointContinuousLinearMap (I := I) h⁻¹)
         (leftMaurerCartanForm I G) := by
-  refine SmoothBundleForm.ext fun g v ↦ ?_
-  have hv : v = ![v 0] := (FinVec.etaExpand_eq v).symm
-  rw [hv, SmoothForm.mpullback_apply_one]
-  refine (leftMaurerCartanForm_apply_mfderiv_mul_right g h (v 0)).trans ?_
+  refine SmoothBundleForm.ext_eval₁ fun g v ↦ ?_
+  rw [SmoothForm.mpullback_apply_one]
+  refine (leftMaurerCartanForm_apply_mfderiv_mul_right g h v).trans ?_
   -- `Ad(h⁻¹)` is typed on `GroupLieAlgebra I G`, so `rw` cannot match `mapCoeff (F := E)`.
   exact ((DFunLike.congr_fun (congrFun (SmoothForm.coe_mapCoeff (F := E) (G := E)
     (adjointContinuousLinearMap (I := I) h⁻¹) (leftMaurerCartanForm I G)) g) _).trans

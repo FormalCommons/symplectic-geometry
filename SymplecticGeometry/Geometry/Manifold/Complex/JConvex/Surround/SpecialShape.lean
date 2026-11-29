@@ -1047,10 +1047,9 @@ theorem exists_isConvexShapeAt_eq_linear_eq_sqrt {a γ : ℝ} (ha : 1 < a) (hγ 
       convert h using 1
       simp only [iteratedDeriv_succ, iteratedDeriv_zero]
       ring
-    refine antitoneOn_of_deriv_nonpos (convex_Ici 0) (HasDerivAt.continuousOn fun r _ ↦ hg r)
-      (fun r _ ↦ (hg r).differentiableAt.differentiableWithinAt) fun r hr ↦ ?_
+    refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
+      (HasDerivAt.continuousOn fun r _ ↦ hg r) (fun r _ ↦ (hg r).hasDerivWithinAt) fun r hr ↦ ?_
     rw [interior_Ici, mem_Ioi] at hr
-    rw [(hg r).deriv]
     nlinarith [hψ₂ r]
   -- Beyond `γ`, `ψ - r ψ'` is `1 / √(1 + a r²) > 0`.
   set t := max r γ + 1

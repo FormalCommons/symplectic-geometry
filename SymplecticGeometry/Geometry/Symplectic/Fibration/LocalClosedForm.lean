@@ -141,9 +141,8 @@ theorem exists_contMDiffOn_mvfderiv_eq_mixedCurl {U : Set EB} (hU : IsOpen U) {i
     rw [mextDerivₗ_apply]
     funext y
     rw [mextDeriv_ofFunction]
-    ext v
-    rw [ContinuousAlternatingMap.ofSubsingleton_apply_apply, show v = ![v 0] from
-      funext fun k ↦ by fin_cases k; rfl, hη, mvfderiv_fun_sub
+    refine ContinuousAlternatingMap.ext_fin_one fun v ↦ ?_
+    rw [ContinuousAlternatingMap.ofSubsingleton_apply_apply, hη, mvfderiv_fun_sub
       ((hfx t).mdifferentiableAt (by simp)) (hg.mdifferentiableAt (by simp)), sub_apply, hdg,
       mixedCurl_eq_mvfderiv_baseComponent_sub_mextDeriv]
     abel
