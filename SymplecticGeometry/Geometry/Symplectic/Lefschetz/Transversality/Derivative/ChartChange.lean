@@ -12,7 +12,6 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.C
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
-import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 
 /-!
@@ -71,11 +70,14 @@ Let `q` be the reading in the chart at `x`, `z` a point with `‖z‖ ≤ 1` and
 `y = (D.chart k x)⁻¹ z`. Through the transition `τ'` from the chart at `x` to that at `y`,
 which sends `z` to `0`, the derivative `dq_z` is `dq^y_0 ∘ dτ'_z`, and `dτ'_z` is complex
 linear from `J_x(z)` to `J₀`. So the complex-linear part of `dq_z` for `J_x(z)` is the flat `∂`
-of the reading at `y` at `0` composed with `dτ'_z`, whose norm is at most `√2` on a comparison
-radius, and the flat `∂` of `q` at `z`, for `J₀`, differs from it by at most
+of the reading at `y` at `0` composed with `dτ'_z`
+(`SymplecticGeometry.RescaledUnitaryCharts.flatDelWith_quotientReading_eq_comp`, which holds
+between any two charts, by the chain rule `SymplecticGeometry.flatDelWith_comp`), whose
+norm is at most `√2` on a comparison radius
+(`SymplecticGeometry.RescaledUnitaryCharts.norm_flatDelWith_quotientReading_le`), and the flat
+`∂` of `q` at `z`, for `J₀`, differs from it by at most
 `½ ‖dq_z‖ ‖J_x(z) - J₀‖`
-(`TauCeti.IsComplexLinear.complexLinearPart_comp_right` and
-`TauCeti.norm_complexLinearPart_apply_sub_complexLinearPart_apply_le`). This is the pointwise
+(`TauCeti.norm_complexLinearPart_apply_sub_complexLinearPart_apply_le`). This is the pointwise
 bound `SymplecticGeometry.RescaledUnitaryCharts.norm_flatDel_quotientReading_le`. The error term
 is `O(k ^ (-1/2))` where the readings of the pair have bounded `1`-jets and that of the first
 component is bounded below, which gives
@@ -84,6 +86,22 @@ in the coordinates of `TauCeti.complexToRealEuclideanIsometry ι` where
 `SymplecticGeometry.quotientDel` lives. The argument adapts the proof of
 `SymplecticGeometry.RescaledUnitaryCharts.norm_delReading_le_mul_norm_delReading_chart_symm_zero`
 for the reading of `∂` of a section, with the additive term from the change of structure.
+
+The derivative at `0` of the flat `∂` of the reading at `y` is read through the chart at `x` in
+`RescaledUnitaryCharts.exists_norm_fderiv_flatDelWith_quotientReading_zero_sub_le`. Let `τ` be the
+transition from the chart at `y` to that at `x`, so `τ 0 = z`, and `ℓ` the flat `∂` of `q` for
+`J_x`. Near `0` the flat `∂` of the reading at `y` is `w ↦ ℓ (τ w) ∘ dτ_w`, whose derivative at
+`0` in the direction `v` is `dℓ_z (T v) ∘ T + ℓ z ∘ d²τ_0 (v, ·)` for `T = dτ_0`
+(`SymplecticGeometry.RescaledUnitaryCharts.fderiv_flatDelWith_quotientReading_apply`, at any
+point of the source of a transition). The first term
+is the complex-linear part of `d²q_z (T v)` for `J_x(z)`, composed with `T`, up to
+`½ ‖dq_z‖ ‖dJ_x(z)‖` (`SymplecticGeometry.norm_fderiv_flatDelWith_apply_sub_le`), where
+`‖dJ_x(z)‖` is `O(k ^ (-1/2))`, and `J_x(z)` is within `O(k ^ (-1/2))` of `J₀`, which moves the
+complex-linear part by `O(k ^ (-1/2))`
+(`TauCeti.norm_complexLinearPartContinuousLinearMap_sub_le`); the second is bounded by `‖ℓ z‖`,
+so by the reading of `∂` of the quotient at the centre `y`, times the bound on the second
+derivatives of the transitions
+(`RescaledUnitaryCharts.exists_forall_norm_iteratedFDeriv_chartTransition_le`).
 
 ## References
 
@@ -307,6 +325,102 @@ theorem quotientReading_eventuallyEq_comp_chartTransition {k : ℕ} {x y : M}
   exact congrArg (pencilQuotient k s) ((D.chart k x).left_inv
     (D.mem_chartTransition_source_iff.1 hw').2).symm
 
+/-- **The flat `∂` of the quotient reading under a change of chart.** At a point `w` of the source
+of the transition `τ` from the chart centred at `y` to the chart centred at `x`, where the reading
+`q` of the pencil quotient in the chart at `x` is differentiable at `τ w`, the flat `∂` of the
+reading in the chart at `y`, for `J` read in that chart, is at `w` the flat `∂` of `q` at `τ w`,
+for `J` read in the chart at `x`, composed with `dτ_w`: `dτ_w` is complex linear for the two
+structures. -/
+theorem flatDelWith_quotientReading_eq_comp {k : ℕ} {x y : M}
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) {w : StdSpace ι}
+    (hw : w ∈ (D.chartTransition k x y).source)
+    (hq : DifferentiableAt ℝ (D.quotientReading k x s) (D.chartTransition k x y w)) :
+    flatDelWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
+        (D.quotientReading k y s) w =
+      flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+          (D.quotientReading k x s) (D.chartTransition k x y w) ∘L
+        fderiv ℝ (D.chartTransition k x y) w := by
+  rw [flatDelWith_congr_of_eventuallyEq (D.quotientReading_eventuallyEq_comp_chartTransition s hw)]
+  exact flatDelWith_comp hq (D.differentiableAt_chartTransition hw)
+    (D.isComplexLinear_fderiv_chartTransition hw)
+
+/-- **The derivative of the flat `∂` of the quotient reading under a change of chart.** Let `τ`
+be the transition from the chart centred at `y` to the chart centred at `x`, `w` a point of its
+source, and `ℓ` the flat `∂` of the quotient reading `q` in the chart at `x`, for `J` read in that
+chart. If `q` is `C²` at `τ w`, then the derivative at `w`, in the direction `v`, of the flat `∂`
+of the quotient reading in the chart at `y`, for `J` read in that chart, is
+`ℓ (τ w) ∘L d²τ_w v + dℓ_{τ w} (dτ_w v) ∘L dτ_w`. -/
+theorem fderiv_flatDelWith_quotientReading_apply [I.Boundaryless] {k : ℕ} {x y : M}
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) {w : StdSpace ι}
+    (hw : w ∈ (D.chartTransition k x y).source)
+    (hq : ContDiffAt ℝ 2 (D.quotientReading k x s) (D.chartTransition k x y w)) (v : StdSpace ι) :
+    fderiv ℝ (flatDelWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
+        (D.quotientReading k y s)) w v =
+      flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+          (D.quotientReading k x s) (D.chartTransition k x y w) ∘L
+          fderiv ℝ (fderiv ℝ (D.chartTransition k x y)) w v +
+        fderiv ℝ (flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+            (D.quotientReading k x s)) (D.chartTransition k x y w)
+            (fderiv ℝ (D.chartTransition k x y) w v) ∘L
+          fderiv ℝ (D.chartTransition k x y) w := by
+  set τ := D.chartTransition k x y
+  set ℓ := flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+    (D.quotientReading k x s)
+  have hτw : τ w ∈ (D.chart k x).target := by
+    rw [chartTransition_apply]
+    exact (D.chart k x).map_source (D.mem_chartTransition_source_iff.1 hw).2
+  -- Near `w`, the flat `∂` of the reading in the chart at `y` is `w' ↦ ℓ (τ w') ∘L dτ_w'`.
+  have hev : flatDelWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
+      (D.quotientReading k y s) =ᶠ[𝓝 w] fun w' ↦ ℓ (τ w') ∘L fderiv ℝ τ w' := by
+    have hqev : ∀ᶠ w' in 𝓝 (τ w), DifferentiableAt ℝ (D.quotientReading k x s) w' :=
+      (hq.eventually (by simp)).mono fun w' hw' ↦ hw'.differentiableAt (by norm_num)
+    filter_upwards [τ.open_source.mem_nhds hw,
+      (D.differentiableAt_chartTransition hw).continuousAt.tendsto.eventually hqev] with w' hw' hqw
+    exact D.flatDelWith_quotientReading_eq_comp s hw' hqw
+  have hℓ : HasFDerivAt ℓ (fderiv ℝ ℓ (τ w)) (τ w) :=
+    (hasFDerivAt_flatDelWith
+      ((J.contDiffAt_chartPushforward (D.chart k x) hτw).differentiableAt (by simp))
+      ((hq.fderiv_right (m := 1) (by norm_num)).differentiableAt
+        (by norm_num))).differentiableAt.hasFDerivAt
+  have hτ' : HasFDerivAt (fderiv ℝ τ) (fderiv ℝ (fderiv ℝ τ) w) w :=
+    (((D.contDiffAt_chartTransition (n := 2) hw).fderiv_right (m := 1)
+      (by norm_num)).differentiableAt (by norm_num)).hasFDerivAt
+  have hτ : DifferentiableAt ℝ τ w := D.differentiableAt_chartTransition hw
+  rw [(((hℓ.comp w hτ.hasFDerivAt).clm_comp hτ').congr_of_eventuallyEq hev).fderiv]
+  simp only [add_apply, coe_comp, Function.comp_apply, compL_apply, flip_apply]
+
+/-- **The flat `∂` of the quotient at `z` for `J` read in the chart, against the centre `y`.** Let
+`k ≥ k₀`, `ρ₁ ≤ ρ₀` a comparison radius for the chart centred at `x` (`IsComparisonRadius`), `z` a
+point of the ball of radius `ρ₁ * √k`, `y = (D.chart k x)⁻¹ z`, and `s` a pair whose quotient
+reading `q` in the chart at `x` is differentiable at `z`. Then the flat `∂` of `q` at `z`, for `J`
+read in the chart at `x`, has norm at most `√2` times that of the flat `∂` of the quotient reading
+in the chart at `y` at `0`. -/
+theorem norm_flatDelWith_quotientReading_le {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ₀) {k : ℕ} (hk : k₀ ≤ k)
+    {x : M} (hcmp : D.IsComparisonRadius k x ρ₁) {z : StdSpace ι}
+    (hz : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k)) {s : Π y, PowerBundle P k y × PowerBundle P k y}
+    (hq : DifferentiableAt ℝ (D.quotientReading k x s) z) :
+    ‖flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+        (D.quotientReading k x s) z‖ ≤
+      √2 * ‖flatDel (D.quotientReading k ((D.chart k x).symm z) s) 0‖ := by
+  set y := (D.chart k x).symm z
+  set τ' := D.chartTransition k y x
+  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz
+  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz₀
+  -- The transitions `τ` from the chart at `y` and `τ'` back to it.
+  have h0 : 0 ∈ (D.chartTransition k x y).source :=
+    D.zero_mem_chartTransition_source hk ((D.chart k x).map_target hzt)
+  have hzs : z ∈ τ'.source := D.mem_chartTransition_source_iff.2 ⟨hzt, D.mem_source hk y⟩
+  have hτ'z : τ' z = 0 := D.chartTransition_chart_symm_apply_self hk x z
+  have hqy : DifferentiableAt ℝ (D.quotientReading k y s) (τ' z) := by
+    rw [hτ'z]
+    refine DifferentiableAt.congr_of_eventuallyEq ?_
+      (D.quotientReading_eventuallyEq_comp_chartTransition s h0)
+    exact (D.chartTransition_symm_zero hk hzt ▸ hq).comp 0 (D.differentiableAt_chartTransition h0)
+  rw [D.flatDelWith_quotientReading_eq_comp s hzs hqy, hτ'z, flatDelWith_def,
+    D.chartPushforward_zero_eq hk y, ← flatDel_eq, mul_comm]
+  exact (opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_left
+    (D.norm_fderiv_chartTransition_chart_symm_le hk hcmp hzt hz) (norm_nonneg _))
+
 /-- **The flat `∂` of the quotient at `z` is bounded by its reading at the centre `y`.** Let
 `k ≥ k₀`, `ρ₁ ≤ ρ₀` a comparison radius for the chart centred at `x` (`IsComparisonRadius`), `z` a
 point of the ball of radius `ρ₁ * √k`, `y = (D.chart k x)⁻¹ z`, and `s` a pair whose quotient
@@ -323,56 +437,14 @@ theorem norm_flatDel_quotientReading_le {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ₀)
         2⁻¹ * (‖fderiv ℝ (D.quotientReading k x s) z‖ *
           ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
             stdComplexStructureCLM ι‖) := by
-  set y := (D.chart k x).symm z
-  set q := D.quotientReading k x s
-  set qy := D.quotientReading k y s
-  set τ' := D.chartTransition k y x
-  set Jx := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
-  set J₀ := stdComplexStructureCLM ι
-  set J' := (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
-  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz
-  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz₀
-  -- The transitions `τ` from the chart at `y` and `τ'` back to it.
-  have h0 : 0 ∈ (D.chartTransition k x y).source :=
-    D.zero_mem_chartTransition_source hk ((D.chart k x).map_target hzt)
-  have hzs : z ∈ τ'.source := D.mem_chartTransition_source_iff.2 ⟨hzt, D.mem_source hk y⟩
-  have hτ'z : τ' z = 0 := D.chartTransition_chart_symm_apply_self hk x z
-  have hqy : DifferentiableAt ℝ qy (τ' z) := by
-    rw [hτ'z]
-    refine DifferentiableAt.congr_of_eventuallyEq ?_
-      (D.quotientReading_eventuallyEq_comp_chartTransition s h0)
-    exact (D.chartTransition_symm_zero hk hzt ▸ hq).comp 0 (D.differentiableAt_chartTransition h0)
-  -- The chain rule through `τ'`: `dq_z = dqy_0 ∘ dτ'_z`.
-  set T := fderiv ℝ τ' z
-  have hLT : fderiv ℝ q z = fderiv ℝ qy 0 ∘L T := by
-    rw [(D.quotientReading_eventuallyEq_comp_chartTransition s hzs).fderiv_eq,
-      fderiv_comp z hqy (D.differentiableAt_chartTransition hzs), hτ'z]
-  -- `dτ'_z` is complex linear from `J_x(z)` to `J₀`, the structure at the centre of the chart at
-  -- `y`, so the complex-linear part of `dq_z` for `J_x(z)` is the flat `∂` of `qy` at `0`
-  -- composed with `dτ'_z`.
-  have hT := D.isComplexLinear_fderiv_chartTransition hzs
-  rw [hτ'z, D.chartPushforward_zero_eq hk y, coe_stdComplexStructureCLM] at hT
-  have hcov : complexLinearPart (Jx : StdSpace ι →ₗ[ℝ] StdSpace ι) J'
-      (fderiv ℝ q z : StdSpace ι →ₗ[ℝ] ℂ) =
-        (flatDel qy 0 : StdSpace ι →ₗ[ℝ] ℂ) ∘ₗ (T : StdSpace ι →ₗ[ℝ] StdSpace ι) := by
-    rw [hLT, ContinuousLinearMap.toLinearMap_comp, hT.complexLinearPart_comp_right,
-      toLinearMap_flatDel]
-  have hJ' (w : ℂ) : ‖J' w‖ ≤ ‖w‖ := by simp [J', AlmostComplexStructure.ofComplexModule_apply]
-  have hT2 : ‖T‖ ≤ √2 := D.norm_fderiv_chartTransition_chart_symm_le hk hcmp hzt hz
-  rw [mul_comm √2, ← mul_assoc]
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-  -- The flat `∂` of `q` at `z`, for `J₀`, differs from the complex-linear part for `J_x(z)` by
-  -- the change of structure.
-  have hchange := norm_complexLinearPart_apply_sub_complexLinearPart_apply_le J₀ Jx hJ'
-    (fderiv ℝ q z) v
-  rw [coe_stdComplexStructureCLM, ← toLinearMap_flatDel, hcov, norm_sub_rev J₀] at hchange
-  have h₁ : ‖flatDel qy 0 (T v)‖ ≤ ‖flatDel qy 0‖ * √2 * ‖v‖ :=
-    mul_assoc ‖flatDel qy 0‖ √2 ‖v‖ ▸
-      (flatDel qy 0).le_opNorm_of_le ((T.le_opNorm v).trans (by gcongr))
-  have h := norm_le_norm_add_norm_sub' (flatDel q z v) (flatDel qy 0 (T v))
-  simp only [ContinuousLinearMap.coe_coe, LinearMap.coe_comp, Function.comp_apply] at hchange
-  rw [add_mul, mul_assoc 2⁻¹]
-  linarith [norm_sub_rev (flatDel q z v) (flatDel qy 0 (T v))]
+  have hℓ := D.norm_flatDelWith_quotientReading_le hρ₁ hk hcmp hz hq
+  have h := norm_complexLinearPartContinuousLinearMap_sub_le (stdComplexStructureCLM ι)
+    (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z)
+    (J' := (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)) (by simp) (fderiv ℝ (D.quotientReading k x s) z)
+  rw [← flatDel_eq, ← flatDelWith_def, norm_sub_rev (stdComplexStructureCLM ι)] at h
+  linarith [norm_le_norm_add_norm_sub' (flatDel (D.quotientReading k x s) z)
+    (flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+      (D.quotientReading k x s) z)]
 
 /-- **The flat `∂` of the quotient at `z` is bounded by the reading at the centre `y`.** For
 rescaled unitary charts of radius `ρ₀ > 0`, `c > 0` and `B`, there is `C ≥ 0` with the following
@@ -449,6 +521,144 @@ theorem exists_norm_quotientDel_le_norm_quotientDelReading_chart_symm_zero [Deci
   have := mul_le_mul_of_nonneg_right hC₁ (norm_nonneg (flatDel (D.quotientReading k
     ((D.chart k x).symm z) s) 0))
   linarith
+
+/-- **The derivative at the centre of `∂` of the quotient, read through the chart at `x`.** On a
+boundaryless manifold, for `J` compatible with `σ`, rescaled unitary charts of radius `ρ₀ > 0`,
+`c > 0` and `B`, there is `C ≥ 0` with the following property, for all large `k`. Let `x` be a
+point, `z` a point with `‖z‖ ≤ 1`, `y = (D.chart k x)⁻¹ z`, `τ` the transition from the chart at
+`y` to the chart at `x` (so `τ 0 = z`) and `T = dτ_0`, and let `s` be a pair whose components have
+readings `r₀` and `r₁` in the chart at `x` that are `C²` at `z`, with `2`-jet norms at most `B`
+there and `c ≤ ‖r₀ z‖`, and `q` the reading of its quotient in the chart at `x`. Then, for every
+`v`, the derivative at `0` in the direction `v` of the flat `∂` of the quotient reading in the
+chart at `y`, for `J` read in that chart, differs from the complex-linear part for `J₀` of
+`d²q_z (T v)`, composed with `T`, by at most `C` times the sum of the norm of the reading of `∂`
+of the quotient in the chart at `y` at `0` and `k ^ (-1/2)`, times `‖v‖`. -/
+theorem exists_norm_fderiv_flatDelWith_quotientReading_zero_sub_le [I.Boundaryless]
+    [DecidableEq ι] (hJ : σ.Compatible J) (hρ₀ : 0 < ρ₀) {c : ℝ} (hc : 0 < c) (B : ℝ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (z : StdSpace ι), ‖z‖ ≤ 1 →
+      ∀ s : Π y, PowerBundle P k y × PowerBundle P k y,
+      ContDiffAt ℝ 2 (D.reading k x fun y ↦ (s y).1) z →
+      ContDiffAt ℝ 2 (D.reading k x fun y ↦ (s y).2) z →
+      jetNormAt ℝ 2 (D.reading k x fun y ↦ (s y).1) z ≤ B →
+      jetNormAt ℝ 2 (D.reading k x fun y ↦ (s y).2) z ≤ B →
+      c ≤ ‖D.reading k x (fun y ↦ (s y).1) z‖ → ∀ v : StdSpace ι,
+      ‖fderiv ℝ (flatDelWith
+            (J.chartPushforward (D.chart k ((D.chart k x).symm z)).toOpenPartialHomeomorph)
+            (D.quotientReading k ((D.chart k x).symm z) s)) 0 v -
+          complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+            (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+            (fderiv ℝ (fderiv ℝ (D.quotientReading k x s)) z
+              (fderiv ℝ (D.chartTransition k x ((D.chart k x).symm z)) 0 v)) ∘L
+            fderiv ℝ (D.chartTransition k x ((D.chart k x).symm z)) 0‖ ≤
+        C * (‖D.quotientDelReading k ((D.chart k x).symm z) s 0‖ + (k : ℝ) ^ (-1 / 2 : ℝ)) *
+          ‖v‖ := by
+  obtain ⟨Q, hQ⟩ := exists_jetNormAt_div_le (E := StdSpace ι) (𝕜' := ℂ) 2 hc B
+  obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
+  obtain ⟨Cτ, hCτ, hCττ⟩ := D.exists_forall_norm_iteratedFDeriv_chartTransition_le hJ 2 √2
+  set Q' := max Q 0
+  set C₀ := max (D.bound 1) 0
+  have hQ' : 0 ≤ Q' := le_max_right _ _
+  have hC₀ : 0 ≤ C₀ := le_max_right _ _
+  refine ⟨√2 * Cτ + 2 * Q' * C₀, by positivity, ?_⟩
+  filter_upwards [Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₁]
+    with k hk hk1 x z hz s h₀ h₁ hB₀ hB₁ hc₀ v
+  set y := (D.chart k x).symm z
+  set τ := D.chartTransition k x y
+  set T := fderiv ℝ τ 0
+  set Jx := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
+  set q := D.quotientReading k x s
+  set ℓ := flatDelWith Jx q
+  set A := complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+    (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+  set N := ‖D.quotientDelReading k y s 0‖
+  set K := (k : ℝ) ^ (-1 / 2 : ℝ)
+  have hK : 0 ≤ K := by positivity
+  have hKs : (√k)⁻¹ = K := Real.inv_sqrt_eq_rpow _
+  have hz₁ : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hk1)
+  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz₁
+  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz₀
+  have hy : y ∈ (D.chart k x).source := (D.chart k x).map_target hzt
+  have h0 : 0 ∈ τ.source := D.zero_mem_chartTransition_source hk hy
+  have hτ0 : τ 0 = z := D.chartTransition_symm_zero hk hzt
+  -- The quotient reading `q` and the structure `J_x` at `z`.
+  have hqfun : q = fun w ↦ (D.reading k x fun y ↦ (s y).2) w / (D.reading k x fun y ↦ (s y).1) w :=
+    funext (D.quotientReading_def k x s)
+  have hq : ContDiffAt ℝ 2 q z :=
+    D.contDiffAt_quotientReading h₀ h₁ (norm_pos_iff.1 (hc.trans_le hc₀))
+  have hqQ : jetNormAt ℝ 2 q z ≤ Q' := by
+    rw [hqfun]; exact (hQ h₁ h₀ hB₁ hB₀ hc₀).trans (le_max_left _ _)
+  have hdq : ‖fderiv ℝ q z‖ ≤ Q' := (norm_fderiv_le_jetNormAt (by norm_num) q z).trans hqQ
+  have hd2q : ‖fderiv ℝ (fderiv ℝ q) z‖ ≤ Q' := by
+    rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]
+    exact (norm_iteratedFDeriv_le_jetNormAt le_rfl q z).trans hqQ
+  have hqd : DifferentiableAt ℝ (fderiv ℝ q) z :=
+    (hq.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+  have hJxd : DifferentiableAt ℝ Jx z :=
+    (J.contDiffAt_chartPushforward (D.chart k x) hzt).differentiableAt (by simp)
+  have hdJ : ‖fderiv ℝ Jx z‖ ≤ C₀ * K := by
+    have h := D.iteratedFDeriv_jStruct_le hk one_ne_zero x z hz₀
+    rw [norm_iteratedFDeriv_one, hKs] at h
+    exact h.trans (by gcongr; exact le_max_left _ _)
+  have hJz : ‖Jx z - stdComplexStructureCLM ι‖ ≤ C₀ * K := by
+    refine (D.norm_chartPushforward_sub_le hk x hz₀).trans ?_
+    rw [← hKs, ← div_eq_mul_inv]
+    exact div_le_div_of_nonneg_right (mul_le_of_le_one_right hC₀ hz) (Real.sqrt_nonneg _)
+  -- The transition `τ` at `0`.
+  have hT : ‖T‖ ≤ √2 :=
+    D.norm_fderiv_chartTransition_zero_le hk (hcmp hk x) hy
+      (by rw [show D.chart k x y = z from (D.chart k x).right_inv hzt]; exact hz₁)
+  have hd2τ : ‖fderiv ℝ (fderiv ℝ τ) 0‖ ≤ Cτ := by
+    rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]
+    exact hCττ hk (D.zero_mem_chartTransitionDomain hk x hz₀) hT 2 (by norm_num) le_rfl
+  have hℓz : ‖ℓ z‖ ≤ √2 * N := by
+    rw [show N = ‖flatDel (D.quotientReading k y s) 0‖ from
+      D.norm_quotientDelReading_zero_eq_norm_flatDel hk y s]
+    exact D.norm_flatDelWith_quotientReading_le hρ₁₀ hk (hcmp hk x) hz₁
+      (hq.differentiableAt (by norm_num))
+  -- The derivative is `ℓ z ∘L d²τ_0 v + dℓ_z (T v) ∘L T`.
+  rw [D.fderiv_flatDelWith_quotientReading_apply s h0 (by rw [hτ0]; exact hq) v, hτ0]
+  -- Two terms, and the change from `J_x(z)` to `J₀`.
+  have h₁ : ‖ℓ z ∘L fderiv ℝ (fderiv ℝ τ) 0 v‖ ≤ √2 * N * Cτ * ‖v‖ := by
+    refine (opNorm_comp_le _ _).trans ?_
+    rw [mul_assoc (√2 * N)]
+    gcongr
+    exact (le_opNorm _ _).trans (by gcongr)
+  have hTv : ‖T v‖ ≤ √2 * ‖v‖ := (le_opNorm _ _).trans (by gcongr)
+  have hd2qTv : ‖fderiv ℝ (fderiv ℝ q) z (T v)‖ ≤ Q' * (√2 * ‖v‖) :=
+    (le_opNorm _ _).trans (by gcongr)
+  set A' := complexLinearPartContinuousLinearMap (Jx z) (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+  have h₂ : ‖(fderiv ℝ ℓ z (T v) - A' (fderiv ℝ (fderiv ℝ q) z (T v))) ∘L T‖ ≤
+      Q' * C₀ * K * ‖v‖ := by
+    refine (opNorm_comp_le _ _).trans ?_
+    have h := norm_fderiv_flatDelWith_apply_sub_le hJxd hqd (T v)
+    have h' : ‖fderiv ℝ Jx z (T v)‖ ≤ C₀ * K * (√2 * ‖v‖) :=
+      (le_opNorm _ _).trans (by gcongr)
+    calc _ ≤ 2⁻¹ * Q' * (C₀ * K * (√2 * ‖v‖)) * √2 := by
+          gcongr
+          exact h.trans (by gcongr)
+      _ = Q' * C₀ * K * ‖v‖ * (2⁻¹ * (√2 * √2)) := by ring
+      _ = Q' * C₀ * K * ‖v‖ := by rw [Real.mul_self_sqrt zero_le_two]; ring
+  have h₃ : ‖(A' (fderiv ℝ (fderiv ℝ q) z (T v)) - A (fderiv ℝ (fderiv ℝ q) z (T v))) ∘L T‖ ≤
+      Q' * C₀ * K * ‖v‖ := by
+    refine (opNorm_comp_le _ _).trans ?_
+    have h := norm_complexLinearPartContinuousLinearMap_sub_le (Jx z) (stdComplexStructureCLM ι)
+      (J' := (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)) (by simp) (fderiv ℝ (fderiv ℝ q) z (T v))
+    calc _ ≤ 2⁻¹ * (Q' * (√2 * ‖v‖) * (C₀ * K)) * √2 := by
+          gcongr
+          exact h.trans (by gcongr)
+      _ = Q' * C₀ * K * ‖v‖ * (2⁻¹ * (√2 * √2)) := by ring
+      _ = Q' * C₀ * K * ‖v‖ := by rw [Real.mul_self_sqrt zero_le_two]; ring
+  have hsplit : ℓ z ∘L fderiv ℝ (fderiv ℝ τ) 0 v + fderiv ℝ ℓ z (T v) ∘L T -
+      A (fderiv ℝ (fderiv ℝ q) z (T v)) ∘L T =
+      ℓ z ∘L fderiv ℝ (fderiv ℝ τ) 0 v +
+        (fderiv ℝ ℓ z (T v) - A' (fderiv ℝ (fderiv ℝ q) z (T v))) ∘L T +
+        (A' (fderiv ℝ (fderiv ℝ q) z (T v)) - A (fderiv ℝ (fderiv ℝ q) z (T v))) ∘L T := by
+    simp only [sub_comp]; abel
+  rw [hsplit]
+  refine (norm_add₃_le).trans ?_
+  have hN : 0 ≤ N := norm_nonneg _
+  nlinarith [mul_nonneg (mul_nonneg hQ' hC₀) (mul_nonneg hN (norm_nonneg v)),
+    mul_nonneg (mul_nonneg (Real.sqrt_nonneg 2) hCτ) (mul_nonneg hK (norm_nonneg v))]
 
 /-! ### Adding a pair small in `C²` -/
 

@@ -96,7 +96,9 @@ operator and with the derivative of the endomorphisms in that direction
 (`HasFDerivAt.complexLinearPartContinuousLinearMap`). Changing the endomorphism of the source
 from `J₂` to `J₁` moves the value at `v` of Tau Ceti's `TauCeti.complexLinearPart` of a continuous
 operator `F` by at most `½ ‖F‖ ‖J₁ - J₂‖ ‖v‖`, when the endomorphism of the target does not increase
-norms (`TauCeti.norm_complexLinearPart_apply_sub_complexLinearPart_apply_le`).
+norms (`TauCeti.norm_complexLinearPart_apply_sub_complexLinearPart_apply_le`), and so moves
+`TauCeti.complexLinearPartContinuousLinearMap J₂ J' F` by at most `½ ‖F‖ ‖J₁ - J₂‖` in operator
+norm (`TauCeti.norm_complexLinearPartContinuousLinearMap_sub_le`).
 
 For topological complex modules whose real structure is compatible with the complex one, the
 setting of Tau Ceti's versions for real scalars, both parts commute with complex scalars
@@ -708,6 +710,19 @@ theorem TauCeti.norm_complexLinearPart_apply_sub_complexLinearPart_apply_le
   calc ‖J' (F ((J₁ - J₂) v))‖ ≤ ‖F‖ * ‖(J₁ - J₂) v‖ := (hJ' _).trans (F.le_opNorm _)
     _ ≤ ‖F‖ * (‖J₁ - J₂‖ * ‖v‖) := by gcongr; exact (J₁ - J₂).le_opNorm v
     _ = ‖F‖ * ‖J₁ - J₂‖ * ‖v‖ := by ring
+
+/-- Replacing the endomorphism `J₂` of the source by `J₁` moves the continuous complex-linear part
+`TauCeti.complexLinearPartContinuousLinearMap J J' F` of `F` by at most `½ ‖F‖ ‖J₁ - J₂‖` in
+operator norm, when `J'` does not increase norms. -/
+theorem TauCeti.norm_complexLinearPartContinuousLinearMap_sub_le {V W : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W]
+    (J₁ J₂ : V →L[ℝ] V) {J' : W →L[ℝ] W} (hJ' : ∀ w, ‖J' w‖ ≤ ‖w‖) (F : V →L[ℝ] W) :
+    ‖complexLinearPartContinuousLinearMap J₁ J' F - complexLinearPartContinuousLinearMap J₂ J' F‖ ≤
+      2⁻¹ * (‖F‖ * ‖J₁ - J₂‖) := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+  rw [sub_apply, complexLinearPartContinuousLinearMap_apply_apply,
+    complexLinearPartContinuousLinearMap_apply_apply, mul_assoc 2⁻¹]
+  exact norm_complexLinearPart_apply_sub_complexLinearPart_apply_le J₁ J₂ hJ' F v
 
 end ChangeOfStructure
 
