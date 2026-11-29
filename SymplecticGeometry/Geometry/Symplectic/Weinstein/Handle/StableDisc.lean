@@ -31,6 +31,7 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.Graph
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Analysis.ODE.ExponentialDichotomy
+import TauCeti.Analysis.Calculus.TangentCone.Basic
 import Mathlib.Analysis.ODE.Transform
 import TauCeti.Geometry.Symplectic.Liouville.Scaling
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Stable
@@ -1215,7 +1216,7 @@ theorem mfderiv_apply_eq_of_forall_image_closedBall_eq {p : M}
     (isOpen_ball.mem_nhds (mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt hr))) hιp
   have hu : UniqueMDiffWithinAt 𝓘(ℝ, F) (closedBall (0 : F) 1) z :=
     uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.2
-      (uniqueDiffOn_convex (convex_closedBall 0 1) (by simp [interior_closedBall]) z hz)
+      (TauCeti.uniqueDiffOn_closedBall 0 one_pos z hz)
   rw [← hv]
   exact UniqueMDiffWithinAt.mfderiv_apply_eq_of_eqOn_comp hu hz (hΦ _ ⟨z, hz, rfl⟩)
     hιz.hasMFDerivAt.hasMFDerivWithinAt hιz.hasMFDerivAt.hasMFDerivWithinAt
