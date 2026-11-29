@@ -82,7 +82,7 @@ private theorem exists_le_apply_eq (hc : rₐ < c)
 `√(64 r² + u)` from `γ` on. Then there is `M₀ ≥ 2` that bounds the slope of every leaf over `R`,
 `leafOverR ψ δ rₐ u₃' u` for `u ∈ [u₀, u₂]`, at every height `R ≥ ψ u c`. These are the heights
 where the leaf over `R` takes values at least `c`: it inverts `ψ u` above `rₐ`
-(`leafOverR_apply_apply_of_mem_Icc`), and `ψ u` increases there. -/
+(`leafOverR_apply_apply`), and `ψ u` increases there. -/
 theorem exists_deriv_leafOverR_le (hδ : δ ≤ rₐ) (hc : rₐ < c)
     (hψ : ContDiffOn ℝ 1 (Function.uncurry ψ) (Icc u₀ u₂ ×ˢ Ioi rₐ))
     (hconv : ∀ x ∈ Icc u₀ u₃' ×ˢ Ioi δ ∪ Icc u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
@@ -106,7 +106,9 @@ theorem exists_deriv_leafOverR_le (hδ : δ ≤ rₐ) (hc : rₐ < c)
   obtain ⟨r, hr, rfl⟩ := exists_le_apply_eq hc hψ hstd hu hR
   have hs : ContDiffAt ℝ 1 (ψ u) r :=
     (hψ.uncurry_left u hu).contDiffAt (Ioi_mem_nhds (hc.trans_le hr))
-  rw [deriv_leafOverR_of_contDiffAt hδ hconv (Or.inr ⟨hu, hc.trans_le hr⟩) hs]
+  obtain ⟨hc', hr'⟩ := forall_isConvexShapeAt_and_lt_of_mem_union hδ hconv
+    (Or.inr ⟨hu, hc.trans_le hr⟩) (fun _ h ↦ h.2) fun _ h ↦ ⟨h.1.1, h.2⟩
+  rw [deriv_leafOverR_of_contDiffAt hc' hr' hs]
   exact (inv_anti₀ hm4 (hlow u hu r hr)).trans (le_max_right _ _)
 
 end SymplecticGeometry
