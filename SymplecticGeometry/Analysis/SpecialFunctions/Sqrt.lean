@@ -43,6 +43,8 @@ import TauCeti.Analysis.Real.Sqrt
 * `Real.abs_sqrt_sub_sqrt_div_mul_le`: for `a` and `b` at least `c > 0`,
   `|√a - √b| / (√a √b) ≤ |a - b| / (2 c √c)`, from Tau Ceti's
   `Real.abs_sqrt_sub_sqrt_mul_sqrt_add_sqrt`.
+* `Real.inv_sqrt_natCast_le_one`: `(√k)⁻¹ ≤ 1` for every natural number `k`, the case `k = 0`
+  included, since `(√0)⁻¹ = 0`.
 -/
 
 public section
@@ -203,6 +205,11 @@ theorem abs_sqrt_sub_sqrt_div_mul_le {a b c : ℝ} (hc : 0 < c) (ha : c ≤ a) (
     exact mul_le_mul (by linarith) hab (by positivity) (by positivity)
   calc |√a - √b| * (2 * c * √c) ≤ |√a - √b| * ((√a + √b) * (√a * √b)) := by gcongr
     _ = |√a - √b| * (√a + √b) * (√a * √b) := by ring
+
+/-- For every natural number `k`, `(√k)⁻¹ ≤ 1`, also at `k = 0`, where `(√0)⁻¹ = 0`. -/
+theorem inv_sqrt_natCast_le_one (k : ℕ) : (√(k : ℝ))⁻¹ ≤ 1 := by
+  rw [← Real.sqrt_inv]
+  exact Real.sqrt_le_one.mpr (Nat.cast_inv_le_one k)
 
 end Real
 

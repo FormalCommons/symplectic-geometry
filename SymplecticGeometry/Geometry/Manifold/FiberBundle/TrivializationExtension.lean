@@ -190,11 +190,9 @@ private theorem exists_coordChange_family {EN : Type*} [NormedAddCommGroup EN]
       ContMDiffOn (IN.prod IZ) IZ ∞ (fun q : N × Z ↦ g q.1 q.2) (V ×ˢ univ) := by
   classical
   set e₀ := A.trivAt b₀
-  have he₀ := hA.contMDiffOn_trivAt b₀
-  have he₀_symm := hA.contMDiffOn_trivAt_symm b₀
+  have he₀ := hA.isContMDiff_trivAt b₀
   let g : N → Z ≃ₘ⟮IZ, IZ⟯ Z := fun z ↦ if hz : z ∈ V then
-    e₀.coordChangeDiffeomorph e he₀ he₀_symm he.contMDiffOn he.contMDiffOn_symm (hσV hz).1
-      (hσV hz).2 else 1
+    e₀.coordChangeDiffeomorph e he₀ he.isContMDiff (hσV hz).1 (hσV hz).2 else 1
   have hg (z : N) (hz : z ∈ V) : ⇑(g z) = e₀.coordChange e (σ z) := by
     simp only [g, hz, ↓reduceDIte, Trivialization.coe_coordChangeDiffeomorph]
   refine ⟨g, hg, fun z hz ↦ ?_, ?_⟩
@@ -204,7 +202,8 @@ private theorem exists_coordChange_family {EN : Type*} [NormedAddCommGroup EN]
     exact hk
   · have h₁ : ContMDiffOn (IN.prod IZ) (J.prod IZ) ∞ (fun q : N × Z ↦ (σ q.1, q.2)) (V ×ˢ univ) :=
       (hσ.comp contMDiffOn_fst fun q (hq : q ∈ V ×ˢ univ) ↦ hq.1).prodMk contMDiffOn_snd
-    refine ((e₀.contMDiffOn_coordChange_uncurry e he₀_symm he.contMDiffOn).comp h₁
+    refine ((e₀.contMDiffOn_coordChange_uncurry e he₀.contMDiffOn_symm
+      he.isContMDiff.contMDiffOn).comp h₁
       fun q hq ↦ ⟨hσV hq.1, mem_univ _⟩).congr fun q hq ↦ ?_
     simp only [comp_apply, hg q.1 hq.1]
 
