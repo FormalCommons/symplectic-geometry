@@ -15,7 +15,8 @@ equivalence `e : ι ≃ ι'`. Tau Ceti shows that the identity of `ι` gives the
 (`LinearIsometryEquiv.piLpCongrLeft_refl`). This file adds the matching statement for
 composition. It also bounds the operator norm of a coordinate projection `PiLp.proj p β i` by
 one, so that following a continuous semilinear map into `PiLp p β` by a coordinate projection
-does not increase its operator norm.
+does not increase its operator norm. Finally, from Tau Ceti's `PiLp.norm_le_sum_norm`, a vector
+whose coordinates all have norm at most `B` has norm at most `card ι * B`.
 
 ## Main results
 
@@ -24,6 +25,7 @@ does not increase its operator norm.
 * `PiLp.norm_proj_le`: `‖PiLp.proj p β i‖ ≤ 1`.
 * `PiLp.norm_proj_comp_le`: `‖PiLp.proj p β i ∘L L‖ ≤ ‖L‖` for every continuous semilinear
   map `L` into `PiLp p β`.
+* `PiLp.norm_le_card_mul_of_norm_apply_le`: `‖x‖ ≤ card ι * B` when `‖x i‖ ≤ B` for every `i`.
 -/
 
 public section
@@ -60,6 +62,12 @@ theorem norm_proj_comp_le {𝕜₂ E : Type*} [NontriviallyNormedField 𝕜₂] 
     ‖(PiLp.proj p (𝕜 := 𝕜) β i).comp L‖ ≤ ‖L‖ :=
   ((PiLp.proj p (𝕜 := 𝕜) β i).opNorm_comp_le L).trans
     (mul_le_of_le_one_left (norm_nonneg _) (norm_proj_le i))
+
+/-- For `p ≥ 1`, a vector of `PiLp p γ` whose coordinates all have norm at most `B` has norm at
+most `card ι * B`. -/
+theorem norm_le_card_mul_of_norm_apply_le {γ : ι → Type*} [∀ i, SeminormedAddCommGroup (γ i)]
+    {x : PiLp p γ} {B : ℝ} (h : ∀ i, ‖x i‖ ≤ B) : ‖x‖ ≤ Fintype.card ι * B :=
+  (norm_le_sum_norm x).trans <| (Finset.sum_le_sum fun i _ ↦ h i).trans_eq <| by simp
 
 end PiLp
 
