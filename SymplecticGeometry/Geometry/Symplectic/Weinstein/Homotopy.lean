@@ -83,7 +83,9 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   time-independent one above that set.
   `SymplecticGeometry.IsWeinsteinHomotopy.exists_fin_of_isRegularValue` glues finitely many such
   homotopies, by induction on their number, into one whose time slices are time slices of the
-  pieces.
+  pieces. `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem` is the case
+  of two homotopies with the form fixed, each fixed off a set that its functions map into `S`,
+  and keeps track of where the concatenation is fixed and of the values of its functions.
 * `SymplecticGeometry.AreWeinsteinHomotopic`: two Weinstein structures joined by a Weinstein
   homotopy, with `SymplecticGeometry.AreWeinsteinHomotopic.refl` and `.symm`, and
   `SymplecticGeometry.IsWeinsteinHomotopy.areWeinsteinHomotopic_trans`: the start of one Weinstein
@@ -522,6 +524,61 @@ theorem IsWeinsteinHomotopy.trans_of_isRegularValue
     fun c hc hcS t ↦ ?_⟩
   obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq f f' t <;> rw [hs]
   exacts [hreg c hc hcS s, hreg' c hc hcS s]
+
+/-- **Concatenation of two Weinstein homotopies fixed off given sets.** Let `t ↦ (ω, X t, f t)`
+and `t ↦ (ω, X' t, f' t)` be Weinstein homotopies with the form fixed, the second starting where
+the first ends, the first equal to its start off a set `C` and the second off a set `K`. Let
+`S ⊆ ℝ` be bounded above, with every `f t` mapping `C`, and every `f' t` mapping `K`, into `S`,
+and every regular value of `f 0` outside `S` a regular value of every `f t` and every `f' t`.
+
+Then the concatenation `t ↦ (ω, collaredConcat X X' t, collaredConcat f f' t)` is a Weinstein
+homotopy; each of its time slices is `(X s, f s)` or `(X' s, f' s)` for some `s`; at every time it
+equals `(X 0, f 0)` off `C ∪ K`; each of its functions maps `C ∪ K` into `S`; and every regular
+value of `f 0` outside `S` is a regular value of each of its functions. -/
+theorem IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem {ω : SmoothTwoForm 𝓘(ℝ, E) M}
+    {X X' : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x} {f f' : unitInterval → M → ℝ}
+    {C K : Set M} (h : IsWeinsteinHomotopy (fun _ ↦ ω) X f)
+    (h' : IsWeinsteinHomotopy (fun _ ↦ ω) X' f') (hX : X 1 = X' 0) (hf : f 1 = f' 0)
+    (hS : BddAbove S) (hC : ∀ t, ∀ x ∉ C, X t x = X 0 x ∧ f t x = f 0 x)
+    (hK : ∀ t, ∀ x ∉ K, X' t x = X' 0 x ∧ f' t x = f' 0 x) (hCS : ∀ t, f t '' C ⊆ S)
+    (hKS : ∀ t, f' t '' K ⊆ S)
+    (hreg : ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f 0) c → c ∉ S →
+      ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f t) c)
+    (hreg' : ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f 0) c → c ∉ S →
+      ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f' t) c) :
+    IsWeinsteinHomotopy (fun _ ↦ ω) (collaredConcat X X') (collaredConcat f f') ∧
+      (∀ t, (∃ s, collaredConcat X X' t = X s ∧ collaredConcat f f' t = f s) ∨
+        ∃ s, collaredConcat X X' t = X' s ∧ collaredConcat f f' t = f' s) ∧
+      (∀ t, ∀ x ∉ C ∪ K, collaredConcat X X' t x = X 0 x ∧ collaredConcat f f' t x = f 0 x) ∧
+      (∀ t, collaredConcat f f' t '' (C ∪ K) ⊆ S) ∧
+      ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f 0) c → c ∉ S →
+        ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (collaredConcat f f' t) c := by
+  have hW := h.isWeinsteinStructure 0
+  obtain ⟨hH, hHreg⟩ := h.trans_of_isRegularValue h' rfl hX hf hW.isGeneralizedMorse
+    hW.isProperMap hS hreg hreg'
+  rw [collaredConcat_const] at hH
+  -- Each time slice of the concatenation is one of the first or of the second homotopy.
+  have hsl (t : unitInterval) : (∃ s, collaredConcat X X' t = X s ∧ collaredConcat f f' t = f s) ∨
+      ∃ s, collaredConcat X X' t = X' s ∧ collaredConcat f f' t = f' s := by
+    simp only [collaredConcat_def]
+    split_ifs
+    exacts [.inl ⟨_, rfl, rfl⟩, .inr ⟨_, rfl, rfl⟩]
+  refine ⟨hH, hsl, fun t x hx ↦ ?_, fun t ↦ ?_, hHreg⟩
+  · rw [mem_union, not_or] at hx
+    obtain ⟨s, h₁, h₂⟩ | ⟨s, h₁, h₂⟩ := hsl t <;> rw [h₁, h₂]
+    · exact hC s x hx.1
+    · rw [(hK s x hx.2).1, (hK s x hx.2).2, ← hX, ← hf]
+      exact hC 1 x hx.1
+  · rintro _ ⟨x, hx, rfl⟩
+    obtain ⟨s, -, h₂⟩ | ⟨s, -, h₂⟩ := hsl t <;> rw [h₂]
+    · by_cases hxC : x ∈ C
+      · exact hCS s ⟨x, hxC, rfl⟩
+      · rw [(hC s x hxC).2, ← (hC 1 x hxC).2, hf]
+        exact hKS 0 ⟨x, hx.resolve_left hxC, rfl⟩
+    · by_cases hxK : x ∈ K
+      · exact hKS s ⟨x, hxK, rfl⟩
+      · rw [(hK s x hxK).2, ← hf]
+        exact hCS 1 ⟨x, hx.resolve_right hxK, rfl⟩
 
 /-- **Gluing finitely many Weinstein homotopies at the barriers of a fixed function.** Let
 `f₀` be a proper generalized Morse function and `S ⊆ ℝ` a set bounded above. Let

@@ -43,7 +43,10 @@ inverse.
   strictly increasing on `[u₀, u₂]`.
 * `SymplecticGeometry.leafOverR`: the leaf `ψ u` as a curve over `R`, and
   `SymplecticGeometry.leafOverR_apply_apply`: it inverts `ψ u` above its corner, as soon as
-  that one leaf is an `i`-convex shape there; `SymplecticGeometry.deriv_leafOverR_of_contDiffAt`:
+  that one leaf is an `i`-convex shape there; `SymplecticGeometry.lt_leafOverR`,
+  `SymplecticGeometry.lt_leafOverR_of_le`, `SymplecticGeometry.le_leafOverR_of_apply_le`: at a
+  height that `ψ u` takes above its corner, the leaf over `R` lies above that corner, so above
+  `δ`, and is at least `rₐ` from `ψ u rₐ` on; `SymplecticGeometry.deriv_leafOverR_of_contDiffAt`:
   its slope `(∂ψ/∂r)⁻¹`, with `ψ u` only `C¹` in `r`. These are stated leaf by leaf, so that
   they hold for the end leaves `u₀` and `u₂` too;
   `SymplecticGeometry.forall_isConvexShapeAt_and_lt_of_mem_union` gives their hypotheses at the
@@ -118,6 +121,36 @@ theorem leafOverR_apply_apply {u r : ℝ}
   rw [leafOverR_def]
   exact (StrictMonoOn.of_forall_deriv_pos (convex_Ioi _) fun r' hr' ↦
     (hconv r' hr').deriv_pos).injOn.leftInvOn_invFunOn hr
+
+/-- At a height `R` that the leaf `ψ u` takes above its corner (`δ` for `u ≤ u₃'`, `rₐ`
+beyond), the leaf over `R` lies above that corner. -/
+theorem lt_leafOverR {u R : ℝ} (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ)) :
+    (if u ≤ u₃' then δ else rₐ) < leafOverR ψ δ rₐ u₃' u R := by
+  rw [leafOverR_def]
+  exact Function.invFunOn_mem hR
+
+/-- At a height `R` that the leaf `ψ u` takes above its corner, the leaf over `R` is above `δ`,
+for `δ ≤ rₐ`. -/
+theorem lt_leafOverR_of_le (hδ : δ ≤ rₐ) {u R : ℝ}
+    (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ)) : δ < leafOverR ψ δ rₐ u₃' u R := by
+  refine lt_of_le_of_lt ?_ (lt_leafOverR hR)
+  split_ifs
+  exacts [le_rfl, hδ]
+
+/-- **The leaf over `R` from `ψ u rₐ` on.** Let the leaf `ψ u` be an `i`-convex shape above its
+corner (`δ` for `u ≤ u₃'`, `rₐ` beyond). At a height `R ≥ ψ u rₐ` that `ψ u` takes above its
+corner, the leaf over `R` is at least `rₐ`. -/
+theorem le_leafOverR_of_apply_le {u R : ℝ}
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ)) (hRₐ : ψ u rₐ ≤ R) :
+    rₐ ≤ leafOverR ψ δ rₐ u₃' u R := by
+  obtain ⟨r, hr, rfl⟩ := hR
+  rw [leafOverR_apply_apply hconv hr]
+  by_contra! h
+  -- Then `rₐ` lies above the corner, where `ψ u` is strictly increasing.
+  have hmono := StrictMonoOn.of_forall_deriv_pos (convex_Ioi _) fun r' hr' ↦
+    (hconv r' hr').deriv_pos
+  linarith [hmono hr (hr.trans h) h]
 
 /-- Under the hypotheses of `leafOverR_apply_apply`, `leafOverR ψ δ rₐ u₃' u` inverts `ψ u` on
 a neighbourhood of `r`. -/

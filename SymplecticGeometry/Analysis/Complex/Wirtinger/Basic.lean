@@ -39,6 +39,8 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   function `fun y ↦ F y i`.
   `TauCeti.conjWirtingerDeriv_euclidean_apply` and `TauCeti.wirtingerDeriv_euclidean_apply` are
   the same identities applied to a vector.
+* `TauCeti.fderiv_apply_eq_sum_wirtingerDeriv_add_sum_conjWirtingerDeriv`: on
+  `EuclideanSpace ℂ σ`, `Dg(z) v = ∑ⱼ vⱼ ∂g/∂zⱼ (z) + ∑ⱼ v̄ⱼ ∂g/∂z̄ⱼ (z)`.
 * `TauCeti.wirtingerDeriv_sub_const_sub_sum_mul`: on `EuclideanSpace ℂ σ`, subtracting an affine
   function `c + Σ_j a_j z_j` subtracts `Σ_j a_j dz_j` from `∂f`.
 * `TauCeti.proj_comp_wirtingerDeriv_sub_const_sub_sum_mul`: the same for a map into
@@ -129,6 +131,20 @@ theorem wirtingerDeriv_euclidean_apply {ι : Type*} [Fintype ι]
     {F : V → EuclideanSpace ℂ ι} {x : V} (hF : DifferentiableAt ℝ F x) (v : V) (i : ι) :
     wirtingerDeriv F x v i = wirtingerDeriv (fun y ↦ F y i) x v := by
   rw [← proj_comp_wirtingerDeriv hF, ContinuousLinearMap.comp_apply, PiLp.proj_apply]
+
+open ComplexConjugate in
+/-- On `EuclideanSpace ℂ σ`, the real derivative of `g` at `z` on `v` is
+`∑ⱼ vⱼ ∂g/∂zⱼ (z) + ∑ⱼ v̄ⱼ ∂g/∂z̄ⱼ (z)`, with the Wirtinger derivatives in the coordinate
+directions. -/
+theorem fderiv_apply_eq_sum_wirtingerDeriv_add_sum_conjWirtingerDeriv {σ : Type*} [Fintype σ]
+    [DecidableEq σ] (g : EuclideanSpace ℂ σ → W) (z v : EuclideanSpace ℂ σ) :
+    fderiv ℝ g z v = ∑ j, v j • wirtingerDeriv g z (EuclideanSpace.single j 1) +
+      ∑ j, conj (v j) • conjWirtingerDeriv g z (EuclideanSpace.single j 1) := by
+  have hv : v = ∑ j, v j • EuclideanSpace.single j (1 : ℂ) := by
+    simpa using ((EuclideanSpace.basisFun σ ℂ).toBasis.sum_repr v).symm
+  rw [← wirtingerDeriv_add_conjWirtingerDeriv]
+  conv_lhs => rw [hv]
+  simp only [map_sum, map_smul, map_smulₛₗ]
 
 /-- The Wirtinger derivative of `f - c - Σ_j a_j z_j` on `EuclideanSpace ℂ σ` is
 `∂f - Σ_j a_j dz_j`. -/

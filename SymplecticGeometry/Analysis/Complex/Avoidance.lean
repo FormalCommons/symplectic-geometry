@@ -32,6 +32,11 @@ first step compares such a map with a polynomial map on polydiscs.
   coordinate directions bounded by `ε` on the polydisc `closedBall c ρ` is, on the polydisc of a
   quarter of the radius, within `K * (ρ * ε + (1 + d) * (M + ρ * ε) / 2 ^ d)` of a polynomial
   map of degree at most `d` in `z - c`, with `K = card ι * 4 * 2 ^ card σ`.
+* `SymplecticGeometry.exists_mvPolynomial_norm_sub_eval_ofLp_le`: the same for a map on
+  `EuclideanSpace ℂ σ`, with the polydiscs read in the coordinates `z.ofLp`.
+* `SymplecticGeometry.exists_finset_polydisc_cover`: a compact set of `EuclideanSpace ℂ σ` is
+  covered by finitely many polydiscs `closedBall c (ρ / 4)` whose polydiscs `closedBall c ρ` lie
+  in `thickening r S`, when `card σ * ρ < r`.
 * `SymplecticGeometry.exists_infDist_iUnion_image_ge`: the avoidance estimate for finitely many
   maps. For `card ι = card σ + 1`, compact sets `S k` of `EuclideanSpace ℂ σ`, `k` in a finite
   type, not all empty, and `r > 0`, there are `c > 0` and `δ₀ > 0` such that, for `0 < δ < δ₀`
@@ -155,11 +160,38 @@ theorem exists_mvPolynomial_norm_sub_eval_le {G : (σ → ℂ) → EuclideanSpac
     _ ≤ ∑ _i : ι, B := Finset.sum_le_sum fun i _ ↦ by simpa [x] using hcomp i
     _ = _ := by simp [B, mul_assoc]
 
+/-- `exists_mvPolynomial_norm_sub_eval_le` for a map `G : EuclideanSpace ℂ σ → EuclideanSpace ℂ ι`,
+with the polydiscs read in the coordinates `z.ofLp`: if `G` is `C¹`, `‖G‖ ≤ M` and its conjugate
+Wirtinger derivatives in the coordinate directions are bounded by `ε` at the points `z` with
+`z.ofLp ∈ closedBall c ρ`, then for every `d` there are polynomials `P i` of total degree at most
+`d` with `‖G z - (P i (z.ofLp - c))_i‖ ≤ K * (ρ * ε + (1 + d) * (M + ρ * ε) / 2 ^ d)` when
+`z.ofLp ∈ closedBall c (ρ / 4)`, where `K = card ι * 4 * 2 ^ card σ`. -/
+theorem exists_mvPolynomial_norm_sub_eval_ofLp_le {G : EuclideanSpace ℂ σ → EuclideanSpace ℂ ι}
+    {c : σ → ℂ} {ρ ε M : ℝ} (hε : 0 ≤ ε)
+    (hG : ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall c ρ → ContDiffAt ℝ 1 G z)
+    (hM : ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall c ρ → ‖G z‖ ≤ M)
+    (hdG : ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall c ρ → ∀ j,
+      ‖conjWirtingerDeriv G z (EuclideanSpace.single j 1)‖ ≤ ε) (d : ℕ) :
+    ∃ P : ι → MvPolynomial σ ℂ, (∀ i, (P i).totalDegree ≤ d) ∧
+      ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall c (ρ / 4) →
+        ‖G z - WithLp.toLp 2 (fun i ↦ MvPolynomial.eval (z.ofLp - c) (P i))‖ ≤
+          Fintype.card ι * 4 * 2 ^ Fintype.card σ *
+            (ρ * ε + (1 + d) * (M + ρ * ε) / 2 ^ d) := by
+  set e := (PiLp.continuousLinearEquiv 2 ℂ (fun _ : σ ↦ ℂ)).symm
+  obtain ⟨P, hPd, hP⟩ := exists_mvPolynomial_norm_sub_eval_le (G := G ∘ e) hε
+    (fun z hz ↦ (hG _ hz).comp z
+      (PiLp.continuousLinearEquiv 2 ℝ (fun _ : σ ↦ ℂ)).symm.contDiff.contDiffAt)
+    (fun z hz ↦ by simpa [e] using hM _ hz)
+    (fun z hz j ↦ by
+      rw [conjWirtingerDeriv_comp_continuousLinearEquiv]
+      simpa [e, PiLp.toLp_single] using hdG _ hz j) d
+  exact ⟨P, hPd, fun z hz ↦ by simpa [e] using hP z.ofLp hz⟩
+
 omit [DecidableEq σ] in
 /-- A compact set `S` of `EuclideanSpace ℂ σ` is covered by finitely many polydiscs
 `closedBall c (ρ / 4)` whose concentric polydiscs `closedBall c ρ` lie in `thickening r S`, when
 `card σ * ρ < r`. -/
-private theorem exists_finset_polydisc_cover {S : Set (EuclideanSpace ℂ σ)} (hS : IsCompact S)
+theorem exists_finset_polydisc_cover {S : Set (EuclideanSpace ℂ σ)} (hS : IsCompact S)
     {r ρ : ℝ} (hρ : 0 < ρ) (hρr : Fintype.card σ * ρ < r) :
     ∃ T : Finset (σ → ℂ), (∀ c ∈ T, ∀ z ∈ closedBall c ρ, WithLp.toLp 2 z ∈ thickening r S) ∧
       ∀ z ∈ S, ∃ c ∈ T, z.ofLp ∈ closedBall c (ρ / 4) := by
@@ -198,20 +230,15 @@ private theorem exists_zeroLocus_near_image (hι : Fintype.card ι = Fintype.car
         MvPolynomial.eval y.ofLp Q = 0 ∧
         dist (G z) y ≤ Fintype.card ι * 4 * 2 ^ Fintype.card σ *
           (ρ * ε + (1 + d) * (1 + ρ * ε) / 2 ^ d) := by
-  set e := (PiLp.continuousLinearEquiv 2 ℂ (fun _ : σ ↦ ℂ)).symm
   have hP : ∀ c ∈ T, ∃ P : ι → MvPolynomial σ ℂ, (∀ i, (P i).totalDegree ≤ d) ∧
-      ∀ z ∈ closedBall c (ρ / 4),
-        ‖(G ∘ e) z - WithLp.toLp 2 (fun i ↦ MvPolynomial.eval (z - c) (P i))‖ ≤
+      ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall c (ρ / 4) →
+        ‖G z - WithLp.toLp 2 (fun i ↦ MvPolynomial.eval (z.ofLp - c) (P i))‖ ≤
           Fintype.card ι * 4 * 2 ^ Fintype.card σ *
             (ρ * ε + (1 + d) * (1 + ρ * ε) / 2 ^ d) := fun c hc ↦
-    exists_mvPolynomial_norm_sub_eval_le hε
-      (fun z hz ↦ (hG _ (hT c hc z hz)).comp z
-        (PiLp.continuousLinearEquiv 2 ℝ (fun _ : σ ↦ ℂ)).symm.contDiff.contDiffAt)
-      (fun z hz ↦ hM _ (hT c hc z hz))
-      (fun z hz j ↦ by
-        rw [← PiLp.coe_symm_continuousLinearEquiv (𝕜 := ℂ),
-          conjWirtingerDeriv_comp_continuousLinearEquiv]
-        simpa [e, PiLp.toLp_single] using hdG _ (hT c hc z hz) j) d
+    exists_mvPolynomial_norm_sub_eval_ofLp_le hε
+      (fun z hz ↦ hG _ (by simpa using hT c hc _ hz))
+      (fun z hz ↦ hM _ (by simpa using hT c hc _ hz))
+      (fun z hz ↦ hdG _ (by simpa using hT c hc _ hz)) d
   choose! P hPd hPG using hP
   have hQ : ∀ c ∈ T, ∃ Q : MvPolynomial ι ℂ, Q ≠ 0 ∧
       Q.totalDegree ≤ (Fintype.card σ + 1).factorial * d ^ Fintype.card σ ∧
@@ -228,7 +255,7 @@ private theorem exists_zeroLocus_near_image (hι : Fintype.card ι = Fintype.car
   · rw [map_prod]
     exact Finset.prod_eq_zero hc (hQe c hc _)
   · rw [dist_eq_norm]
-    simpa [e] using hPG c hc _ hzc
+    exact hPG c hc _ hzc
 
 /-- The choice of the degree in the avoidance estimate: for `1 < L`, the degree `d = ⌈3 L⌉₊` is
 positive, at most `4 L`, and `2 ^ d` is at least `exp (2 L)`. -/
