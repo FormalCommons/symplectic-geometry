@@ -50,6 +50,9 @@ section whose antiholomorphic derivative is dominated by its holomorphic derivat
   the kernel orientation for any form `F v = ω x v + i ω y v` with `ω x y ≠ 0` (with
   `0 < ω x y` for the orientation), on any real vector space `V` with a symplectic form
   (finite-dimensional for the last two), with no norm, inner product or `J`.
+* `TauCeti.SymplecticForm.exists_pos_apply_of_apply_eq`: for such a form with `0 < ω x y` and
+  `z ≠ 0`, vectors `u`, `w` with `F u = z`, `F w = i z`, `w` in the symplectic complement of the
+  kernel, and `0 < ω u w`.
 * `TauCeti.SymplecticForm.map_orientation_restrict_eq_complex_orientation`: on a symplectic plane
   containing `x` and `y`, such a form carries the symplectic orientation to that of `ℂ`.
 * `TauCeti.SymplecticForm.isSymplectic_ker_of_norm_lt`: the kernel of `F` is symplectic.
@@ -65,6 +68,9 @@ section whose antiholomorphic derivative is dominated by its holomorphic derivat
 * `TauCeti.SymplecticForm.ofExact_orientation_ker_of_norm_complexAntilinearPart_lt`: the same,
   read the other way: the symplectic orientation of the kernel, followed by the complex orientation
   of `W` (`Orientation.ofExact`), is the symplectic orientation of `V`.
+* `TauCeti.SymplecticForm.exists_pos_apply_of_norm_complexAntilinearPart_lt`: for such a map and
+  `ℓ ≠ 0` in `W`, vectors `u`, `w` with `F u = ℓ`, `F w = i • ℓ`, `w` in the symplectic
+  complement of the kernel, and `0 < ω u w`.
 
 The kernel and orientation results are proved directly rather than by deforming `A + t B`: the
 Riesz vectors `a`, `b` of the real parts of `A` and `B` give `x = -J (a + b)` and `y = a - b`,
@@ -124,6 +130,41 @@ theorem surjective_of_apply_eq {F : V →ₗ[ℝ] ℂ} {x y : V} (hF : ∀ v, F 
   simp only [self_eq_zero, hyx, Complex.sub_re, Complex.smul_re, Complex.sub_im, Complex.smul_im,
     smul_eq_mul]
   constructor <;> field_simp <;> ring
+
+/-- Let `F : V → ℂ` be a real-linear form that reads `F v = ω x v + i ω y v`, with `0 < ω x y`.
+For every nonzero `z : ℂ` there are `u` and `w`, with `w` in the symplectic complement of the
+kernel of `F`, such that `F u = z`, `F w = i z` and `0 < ω u w`. -/
+theorem exists_pos_apply_of_apply_eq {F : V →ₗ[ℝ] ℂ} {x y : V}
+    (hF : ∀ v, F v = ⟨ω x v, ω y v⟩) (hxy : 0 < ω x y) {z : ℂ} (hz : z ≠ 0) :
+    ∃ u w, F u = z ∧ F w = I * z ∧ w ∈ ω.orthogonal (LinearMap.ker F) ∧ 0 < ω u w := by
+  have hc0 : ω x y ≠ 0 := hxy.ne'
+  have hyx : ω y x = -ω x y := (ω.neg_eq x y).symm
+  refine ⟨(-z.im / ω x y) • x + (z.re / ω x y) • y, (-z.re / ω x y) • x + (-z.im / ω x y) • y,
+    ?_, ?_, ?_, ?_⟩
+  · rw [map_add, map_smul, map_smul, hF, hF, Complex.ext_iff]
+    simp only [self_eq_zero, hyx, Complex.add_re, Complex.smul_re, Complex.add_im,
+      Complex.smul_im, smul_eq_mul]
+    constructor <;> field_simp <;> ring
+  · rw [map_add, map_smul, map_smul, hF, hF, Complex.ext_iff]
+    simp only [self_eq_zero, hyx, Complex.add_re, Complex.smul_re, Complex.add_im,
+      Complex.smul_im, smul_eq_mul, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im]
+    constructor <;> field_simp <;> ring
+  · rw [mem_orthogonal_iff']
+    intro k hk
+    rw [LinearMap.mem_ker, hF, Complex.ext_iff] at hk
+    simp only [Complex.zero_re, Complex.zero_im] at hk
+    simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hk.1, hk.2,
+      smul_zero, add_zero]
+  · rw [ω.apply_smul_add_smul]
+    have hn : 0 < z.re * z.re + z.im * z.im := by
+      rw [← Complex.normSq_apply]
+      exact Complex.normSq_pos.2 hz
+    have : (-z.im / ω x y * (-z.im / ω x y) - z.re / ω x y * (-z.re / ω x y)) * ω x y =
+        (z.re * z.re + z.im * z.im) / ω x y := by
+      field_simp
+      ring
+    rw [this]
+    exact div_pos hn hxy
 
 variable [FiniteDimensional ℝ V]
 
@@ -453,6 +494,41 @@ theorem SymplecticForm.ofExact_orientation_ker_of_norm_complexAntilinearPart_lt
   obtain rfl : r = 2 := by rw [← hWr, finrank_real_eq_two_mul_finrank_complex, hW]
   rw [← Orientation.kerOfExact_eq_iff]
   exact orientation_ker_eq_of_norm_complexAntilinearPart_lt hg hW h hV hm
+
+/-- **A positive pair over a complex line.** Let the inner product of `V` be the metric
+`ω(·, J ·)`, let `W` be a complex normed space of dimension one, and let `F : V →L[ℝ] W` be a
+real-linear map whose complex-antilinear part, for `J` and multiplication by `i` on `W`, has
+smaller operator norm than its complex-linear part. For every nonzero `ℓ : W` there are `u` and
+`w`, with `w` in the symplectic complement of the kernel of `F`, such that `F u = ℓ`,
+`F w = i • ℓ` and `0 < ω u w`. -/
+theorem SymplecticForm.exists_pos_apply_of_norm_complexAntilinearPart_lt
+    (hg : ∀ v w, ω v (J w) = ⟪v, w⟫_ℝ) (hW : finrank ℂ W = 1) {F : V →L[ℝ] W}
+    (h : ‖complexAntilinearPartContinuousLinearMap (LinearMap.toContinuousLinearMap J.toLinearMap)
+        (smulIEquiv W : W →L[ℝ] W) F‖ <
+      ‖complexLinearPartContinuousLinearMap (LinearMap.toContinuousLinearMap J.toLinearMap)
+        (smulIEquiv W : W →L[ℝ] W) F‖)
+    {ℓ : W} (hℓ : ℓ ≠ 0) :
+    ∃ u w, F u = ℓ ∧ F w = I • ℓ ∧ w ∈ ω.orthogonal (LinearMap.ker (F : V →ₗ[ℝ] W)) ∧
+      0 < ω u w := by
+  obtain ⟨φ, hφ⟩ := exists_norm_complexAntilinearPart_comp_lt hW h
+  set G := (φ.toLinearEquiv.restrictScalars ℝ : W →ₗ[ℝ] ℂ) ∘ₗ (F : V →ₗ[ℝ] W)
+  obtain ⟨x, y, hxy, hxyG⟩ := exists_apply_eq_of_norm_lt hg
+    (isComplexLinear_complexLinearPart J.square_neg
+      (AlmostComplexStructure.ofComplexModule ℂ).square_neg _)
+    (isComplexAntilinear_complexAntilinearPart J.square_neg
+      (AlmostComplexStructure.ofComplexModule ℂ).square_neg _) hφ
+  have hG (v : V) : G v = ⟨ω x v, ω y v⟩ := by
+    rw [← hxyG v, add_apply, LinearMap.coe_toContinuousLinearMap',
+      LinearMap.coe_toContinuousLinearMap', ← LinearMap.add_apply,
+      complexLinearPart_add_complexAntilinearPart]
+  have hker : LinearMap.ker G = LinearMap.ker (F : V →ₗ[ℝ] W) :=
+    (φ.toLinearEquiv.restrictScalars ℝ).ker_comp _
+  have hGv (v : V) : G v = φ (F v) := by simp [G]
+  obtain ⟨u, w, hu, hw, hwK, hpos⟩ :=
+    exists_pos_apply_of_apply_eq (z := φ ℓ) hG hxy (by simpa using hℓ)
+  refine ⟨u, w, φ.injective ?_, φ.injective ?_, hker ▸ hwK, hpos⟩
+  · rw [← hGv, hu]
+  · rw [← hGv, hw, φ.map_smul, smul_eq_mul]
 
 end Line
 
