@@ -202,7 +202,7 @@ theorem IsMorse.exists_superlevel_coordinateDiscs [CompactSpace M] (hE : Module.
   refine ⟨φ, r, fun p q hpq ↦ by simpa [hdisc] using hdisj hpq, fun p ↦ ?_⟩
   refine ⟨hr p, ?_, CoordinateDisc.contMDiffOn_coord_of_apply_eq (hφ p) (hr p) (hc p)
     (by rw [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]; exact (ψ p).contMDiffOn),
-    CoordinateDisc.contMDiff_of_apply_eq (hφ p) (hr p) (hc p) ?_, fun z ↦ ?_,
+    CoordinateDisc.contMDiff_of_apply_eq (hφ p) (hr p) (.mono ?_ (hc p)), fun z ↦ ?_,
     by rw [hopen, hdisc], by rw [hdisc]; exact hDU p, by rw [hopen]; exact hgt p,
     by rw [hopen]; exact hfr p, by rw [hdisc]; exact hcrit p⟩
   · -- `p` is `ψ⁻¹ v` for a `v` of the ball, and `v = ψ p = 0`.
