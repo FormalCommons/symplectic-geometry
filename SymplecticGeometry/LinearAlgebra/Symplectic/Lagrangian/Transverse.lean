@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Action
 public import TauCeti.LinearAlgebra.SymplecticGroup
 import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
+import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 
 /-!
 # Chart points and transverse pairs of Lagrangians
@@ -326,11 +327,7 @@ private theorem toEuclideanLin_shear {S : Matrix ι ι ℝ} (hS : S.IsSymm) (z :
       StdSpace.y
         (toEuclideanLin ((shear hS : GL (ι ⊕ ι) ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) z) =
         z.y := by
-  have hy : z.y = fun i ↦ z (Sum.inr i) := funext (StdSpace.y_apply z)
-  simp only [shear, GLSymplectic.coe_mulEquivSymplecticGroup_symm_apply,
-    GLSymplectic.coe_ofSymplecticGroup]
-  constructor <;> ext i <;>
-    simp [StdSpace.x_apply, StdSpace.y_apply, fromBlocks_mulVec, hy, Function.comp_def]
+  simp [shear]
 
 private theorem shear_smul_horizontal {S : Matrix ι ι ℝ} (hS : S.IsSymm) :
     shear hS • horizontal ι = horizontal ι := by
