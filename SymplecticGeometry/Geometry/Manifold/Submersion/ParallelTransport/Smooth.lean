@@ -717,6 +717,19 @@ theorem parallelTransportIn_comp (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
   rw [parallelTransportIn_def, parallelTransportIn_def, hD.parallelTransport_comp hn hf hfp hγ hφ,
     comp_apply]
 
+/-- **Transport along a segment, run forth and back.** Let `h` be a `C²` function with `h 0 = 0`
+and `h (1 / 2) = 1`. Transport from `0` to `1 / 2` along `t ↦ γ (a + (c - a) * h t)`, read in two
+trivializations, is transport along `γ` from `a` to `c`, read in the same trivializations. -/
+theorem parallelTransportIn_comp_add_mul_half (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) {h : ℝ → ℝ}
+    (hh : ContDiff ℝ 2 h) (h₀ : h 0 = 0) (h₁ : h (1 / 2) = 1) (a c : ℝ)
+    (e e' : Trivialization Z f) :
+    hD.parallelTransportIn e e' (fun t ↦ γ (a + (c - a) * h t)) 0 (1 / 2) =
+      hD.parallelTransportIn e e' γ a c := by
+  have := hD.parallelTransportIn_comp hn hf hfp hγ (φ := fun t ↦ a + (c - a) * h t)
+    (contDiff_const.add (contDiff_const.mul hh)) e e' 0 (1 / 2)
+  rwa [comp_def, h₀, h₁, mul_zero, add_zero, mul_one, add_sub_cancel] at this
+
 omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space P] [FiniteDimensional ℝ F]
   [IsManifold J ∞ B] [J.Boundaryless] [T2Space B] in
 /-- Transport from a time to itself, read twice in the same trivialization, is the identity. -/
