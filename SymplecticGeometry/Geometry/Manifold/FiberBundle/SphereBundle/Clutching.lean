@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Basic
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints

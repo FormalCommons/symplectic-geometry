@@ -11,7 +11,8 @@ public import TauCeti.Geometry.Manifold.Orientation.AddCircle
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 public import SymplecticGeometry.Geometry.Manifold.Gluing.CapDiscs.Basic
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
+public import SymplecticGeometry.Geometry.Manifold.Orientation.Complex
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Chart
 import SymplecticGeometry.Geometry.Manifold.Gluing.CapDiscs.Topology
 import SymplecticGeometry.Geometry.Manifold.Orientation.Glue
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Orientation

@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 import SymplecticGeometry.AlgebraicTopology.Singular.DisjointCircles
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.HolomorphicZero
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Constructions
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import SymplecticGeometry.Analysis.Complex.RadialProjection
 import TauCeti.Topology.Circle.Normalize

@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.VectorBundle.Core.DisjointCharts
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import TauCeti.Analysis.Matrix.SymplecticGroup.Maslov
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiscComplement.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Chart
 public import SymplecticGeometry.Topology.VectorBundle.Core.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Clutching
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Basic
@@ -22,6 +23,8 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.DiscFrame
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Core.DisjointCharts
 import SymplecticGeometry.Geometry.Manifold.Instances.SymplecticGroup.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.CoordinateDisc
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Constructions
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Existence
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 
 /-!
