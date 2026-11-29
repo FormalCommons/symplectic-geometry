@@ -518,10 +518,11 @@ The existence of `Φ` over an open set around $B_1$
   `SymplecticGeometry.exists_trivialization_union_of_inter_finite`, the
   gluing step of Decision 9 for any structure group `K`. Hypotheses: those
   of `exists_trivialization_union_square` without `hKc`, `hKp` and the
-  chart `φ`; a closed `S ⊆ e.baseSet`; a compact `C` in
-  `(A.trivAt b).baseSet` with `(S ∩ C).Finite`; and, for the family `g` of
-  coordinate changes from `A.trivAt b` to `e`
-  (`exists_coe_eq_coordChange_contMDiffOn`) and all `q, q' ∈ S ∩ C`, a
+  chart `φ`, with `B` also finite dimensional, σ-compact, smooth and
+  without boundary; a closed `S ⊆ e.baseSet`; a compact `C` in
+  `(A.trivAt b).baseSet` with `(S ∩ C).Finite`; and, for a family
+  `g : B → K` equal on `S ∩ C` to the coordinate changes from
+  `A.trivAt b` to `e`, and all `q, q' ∈ S ∩ C`, a
   diffeotopy whose time slices lie in `K` and whose final map is
   `(g q')⁻¹ * g q`. Conclusion: a trivialization `e'` with
   `S ∪ C ⊆ e'.baseSet` and `e'.IsContMDiffCoordChangeMem I J A K`.
