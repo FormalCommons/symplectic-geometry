@@ -49,9 +49,9 @@ pairs the generalized eigenvectors of `A` for eigenvalues `λ` and `μ` to zero 
   `TauCeti.SymplecticForm.isInternal_spectralSubspace_re`: if `A` has no eigenvalue on the
   imaginary axis, it has none of real part `1`, and the three spectral subspaces form an internal
   direct sum.
-* `TauCeti.SymplecticForm.hyperbolicLiouvilleEnds ω k`: the endomorphisms `A` with `A - ½ • 1` in
-  the symplectic Lie algebra of `ω`, no eigenvalue on the imaginary axis, and a spectral subspace
-  of dimension `k` for real part `< 0`;
+* `TauCeti.SymplecticForm.hyperbolicLiouvilleEnds ω k`: for finite-dimensional `V`, the
+  endomorphisms `A` with `A - ½ • 1` in the symplectic Lie algebra of `ω`, no eigenvalue on the
+  imaginary axis, and a spectral subspace of dimension `k` for real part `< 0`;
   `TauCeti.SymplecticForm.IsSymplectomorphism.conj_mem_hyperbolicLiouvilleEnds_iff`: conjugation
   by a linear symplectomorphism maps this set for one form onto the set for the other.
 
@@ -283,14 +283,17 @@ section HyperbolicLiouville
 variable {W : Type*} [AddCommGroup W] [Module ℝ W] {ω' : SymplecticForm W}
 
 variable (ω) in
-/-- The hyperbolic linear Liouville fields of index `k` of `(V, ω)`: the endomorphisms `A` of `V`
-with `A - ½ • 1` in the symplectic Lie algebra of `ω`, with no eigenvalue on the imaginary axis
-(no `v, w`, not both zero, with `A v = -b • w` and `A w = b • v`), and whose spectral subspace for
-real part `< 0` has dimension `k`. -/
-def hyperbolicLiouvilleEnds (k : ℕ) : Set (Module.End ℝ V) :=
+/-- The hyperbolic linear Liouville fields of index `k` of a finite-dimensional `(V, ω)`: the
+endomorphisms `A` of `V` with `A - ½ • 1` in the symplectic Lie algebra of `ω`, with no eigenvalue
+on the imaginary axis (no `v, w`, not both zero, with `A v = -b • w` and `A w = b • v`), and whose
+spectral subspace for real part `< 0` has dimension `k`. -/
+@[nolint unusedArguments]
+def hyperbolicLiouvilleEnds [FiniteDimensional ℝ V] (k : ℕ) : Set (Module.End ℝ V) :=
   {A | A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm ∧
     (∀ (b : ℝ) (v w : V), A v = -b • w → A w = b • v → v = 0 ∧ w = 0) ∧
     Module.finrank ℝ (A.spectralSubspace {z | z.re < 0}) = k}
+
+variable [FiniteDimensional ℝ V] [FiniteDimensional ℝ W]
 
 /-- Membership in `hyperbolicLiouvilleEnds ω k`, unfolded. -/
 theorem mem_hyperbolicLiouvilleEnds_iff {k : ℕ} :

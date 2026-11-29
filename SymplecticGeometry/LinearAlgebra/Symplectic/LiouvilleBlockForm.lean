@@ -300,7 +300,7 @@ theorem exists_isSymplectomorphism_conj_eq_symplecticSum
   simp [h₁, h₃, A₁, A₂, A₃, LinearEquiv.conj_apply_apply]
 
 /-- The hyperbolic linear Liouville matrices of index `k` on `StdSpace (Fin k ⊕ Fin m)`: the real
-matrices whose map on `StdSpace (Fin k ⊕ Fin m)` lies in
+matrices whose map `A` on `StdSpace (Fin k ⊕ Fin m)` lies in
 `(stdForm (Fin k ⊕ Fin m)).hyperbolicLiouvilleEnds k`, that is, has `A - ½ • 1` in the symplectic
 Lie algebra of `stdForm`, has no eigenvalue on the imaginary axis (no `v, w`, not both zero, with
 `A v = -b • w` and `A w = b • v`), and has a spectral subspace of dimension `k` for real
