@@ -181,20 +181,7 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
   have hU₀ : U₀ ≤ U := inf_le_left
   have hU₀S {x : M} (hx : x ∈ U₀) : f x ∈ thickening ε S := hx.2
   have hΔU₀ : Δ ⊆ U₀ := fun x hx ↦ ⟨hΔU hx, self_subset_thickening hε S ⟨x, hx, rfl⟩⟩
-  let X'₀ : (x : U₀) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ X' (Opens.inclusion hU₀ x)
-  have hX'₀ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'₀) :=
-    contMDiff_tangentBundle_comp_inclusion hU₀ hX'
-  have hX'₀ω : IsLiouvilleVectorField
-      (SmoothForm.mpullback (Subtype.val : U₀ → M) contMDiff_subtypeVal ω).val X'₀ :=
-    hX'ω.mpullback_inclusion hU₀ (hX'.of_le (by simp))
-  -- `Y'` is smooth at the points of `U`.
-  have hY's (x : M) (hx : x ∈ U) :
-      ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞)
-        (fun y ↦ (⟨y, Y' y⟩ : TangentBundle 𝓘(ℝ, E) M)) x := by
-    rw [← contMDiffAt_subtype_iff (U := U) (x := ⟨x, hx⟩)]
-    refine (contMDiffAt_tangentBundle_opens_iff.1 (hX' ⟨x, hx⟩)).congr_of_eventuallyEq
-      (Eventually.of_forall fun q ↦ ?_)
-    simp only [hY'X' q q.property]
+  obtain ⟨hX'₀, hX'₀ω⟩ := hX'ω.contMDiff_and_mpullback_inclusion (by simp) hU₀ hX'
   -- The disc meets no critical point of `f` outside `N`.
   have hcrit (x : M) (hx : x ∈ Δ) (hxN : x ∉ N) : x ∉ criticalPoints 𝓘(ℝ, E) f :=
     hW.notMem_criticalPoints_of_mem_stableSet (hΔp hx) fun h ↦ hxN (h ▸ hpN)
@@ -204,7 +191,7 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
     · refine (hW.isGradientLike.isGradientLikeAt x).congr_field ?_
       filter_upwards [U.isOpen.inter hN |>.mem_nhds ⟨hΔU hx, hxN⟩] with y hy using hY'N y hy
     · refine isGradientLikeAt_of_mvfderiv_apply_pos ((hf x).of_le (by simp))
-        ((hY's x (hΔU hx)).of_le (by simp)) ?_
+        ((contMDiffAt_tangentBundle_of_forall_eq hY'X' (hΔU hx) (hX' _)).of_le (by simp)) ?_
       rw [hY'Δ x hx]
       exact hW.isGradientLike.mvfderiv_apply_pos (hcrit x hx hxN)
   -- Step 1: the field, with `f` fixed.

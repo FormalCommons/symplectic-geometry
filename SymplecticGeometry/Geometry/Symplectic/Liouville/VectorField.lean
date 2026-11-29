@@ -42,7 +42,8 @@ every `x`, then `Y` is a Liouville vector field of `Φ^* σ`
 for instance to the inclusion of a regular sublevel set, a manifold with boundary, into the
 ambient manifold. In particular, a `C¹` Liouville field of the restriction of `σ` to an open
 set restricts to one on every smaller open set
-(`TauCeti.IsLiouvilleVectorField.mpullback_inclusion`).
+(`TauCeti.IsLiouvilleVectorField.mpullback_inclusion`), and a `C^n` one, with `1 ≤ n`, to a `C^n`
+one (`TauCeti.IsLiouvilleVectorField.contMDiff_and_mpullback_inclusion`).
 
 The proof applies the naturality of the Lie derivative along related fields,
 `TauCeti.mpullback_mlieDerivForm_of_related`: `Φ^* (L_X σ) = L_Y (Φ^* σ)`.
@@ -171,6 +172,23 @@ theorem IsLiouvilleVectorField.mpullback_inclusion {U U₀ : TopologicalSpace.Op
     ((Manifold.contMDiff_tangentBundle_comp_inclusion h hX).mdifferentiable one_ne_zero)
     fun x ↦ Manifold.mfderiv_inclusion_apply h x _
   rwa [SmoothForm.mpullback_inclusion_mpullback_subtypeVal] at h'
+
+/-- **Smooth Liouville fields restrict to smaller open sets.** Let `U₀ ≤ U` be open subsets of
+`M`, `σ` a smooth two-form on `M`, and `X` a `C^n` vector field on `U`, with `1 ≤ n`, that is a
+Liouville vector field of the restriction of `σ` to `U`. Then the restriction `x ↦ X x` of `X`
+to `U₀` is `C^n`, and is a Liouville vector field of the restriction of `σ` to `U₀`. -/
+theorem IsLiouvilleVectorField.contMDiff_and_mpullback_inclusion {n : ℕ∞ω} (hn : 1 ≤ n)
+    {U U₀ : TopologicalSpace.Opens M} (h : U₀ ≤ U) {σ : SmoothForm I M ℝ 2}
+    {X : (x : U) → TangentSpace I x} (hX : ContMDiff I I.tangent n (T% X))
+    (hXσ : IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ).val X) :
+    ContMDiff I I.tangent n
+        (fun x : U₀ ↦ (⟨x, X (TopologicalSpace.Opens.inclusion h x)⟩ : TangentBundle I U₀)) ∧
+      IsLiouvilleVectorField
+        (SmoothForm.mpullback (Subtype.val : U₀ → M) contMDiff_subtypeVal σ).val
+        fun x ↦ X (TopologicalSpace.Opens.inclusion h x) :=
+  ⟨Manifold.contMDiff_tangentBundle_comp_inclusion h hX,
+    hXσ.mpullback_inclusion h (hX.of_le hn)⟩
 
 section Linearization
 
