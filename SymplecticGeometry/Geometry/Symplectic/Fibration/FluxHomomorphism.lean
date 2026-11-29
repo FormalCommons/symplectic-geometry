@@ -11,7 +11,7 @@ public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.HomologyLift
 public import TauCeti.Geometry.Symplectic.Flux.Endpoint
 import SymplecticGeometry.AlgebraicTopology.Singular.LoopClass
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
-import SymplecticGeometry.Geometry.Symplectic.Fibration.BoundsSmoothDisc
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.BoundsSmoothDisc
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianHolonomy
 import SymplecticGeometry.Geometry.Symplectic.Flux.FluxGroup
