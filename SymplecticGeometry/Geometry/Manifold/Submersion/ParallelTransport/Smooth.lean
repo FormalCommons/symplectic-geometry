@@ -136,7 +136,9 @@ single curve is `TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_e
   transports compose, in the same namespace
   (`parallelTransportInDiffeomorph_mul_parallelTransportInDiffeomorph`).
 * `TauCeti.IsEhresmannConnection.parallelTransportIn_coordChange`: a change of trivializations
-  conjugates the reading by the coordinate changes.
+  conjugates the reading by the coordinate changes; changing only the start trivialization
+  composes it with one coordinate change
+  (`TauCeti.IsEhresmannConnection.parallelTransportIn_coordChange_left`).
 * `TauCeti.IsEhresmannConnection.exists_periodic_parallelTransportIn_eq`: transport along a path
   `c`, read in trivializations, conjugates the holonomy of a loop `γ` at `c 1` to the holonomy of
   a periodic loop at `c 0`, which runs along `c`, around `γ` and back
@@ -721,6 +723,16 @@ theorem parallelTransportIn_self {e : Trivialization Z f} {γ : ℝ → B} {s : 
     (hs : γ s ∈ e.baseSet) (v : Z) : hD.parallelTransportIn e e γ s s v = v := by
   rw [parallelTransportIn_def, parallelTransport_self, e.apply_symm_apply' hs]
 
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [FiniteDimensional ℝ F]
+  [J.Boundaryless] [T2Space B] in
+/-- Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a `C²` map `f : P → B`. Transport along
+the constant curve at a point `b` of the base set of `e`, read twice in `e`, is the identity. -/
+theorem parallelTransportIn_const (hn : 1 ≤ n) (hf : ContMDiff I J 2 f) {e : Trivialization Z f}
+    {b : B} (hb : b ∈ e.baseSet) (s t : ℝ) (v : Z) :
+    hD.parallelTransportIn e e (fun _ ↦ b) s t v = v := by
+  rw [parallelTransportIn_def, hD.parallelTransport_const (mod_cast hn) hf,
+    e.apply_symm_apply' hb]
+
 /-- Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B`, and
 `γ` a `C^(n+1)` curve in `B`. The transport along `γ` from `s` to `t` of a point over `γ s` lies
 in the source of every trivialization of `f` whose base set contains `γ t`. -/
@@ -992,6 +1004,17 @@ theorem parallelTransportIn_coordChange (hn : 1 ≤ n) (hf : ContMDiff I J (n + 
     e₂.fiberInclusionMap_coordChange e hs₂ hs, e₂.fiberInclusionMap_apply hs₂]
   have hy := hD.apply_parallelTransport hn hf hfp hγ (e₂.proj_symm_apply' (x := v) hs₂) t
   rw [← hy, e'.coordChange_apply_snd e₂' (hy ▸ ht), parallelTransportIn_def]
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space P] [FiniteDimensional ℝ F]
+  [IsManifold J ∞ B] [J.Boundaryless] [T2Space B] in
+/-- **Change of the start trivialization.** For any curve `γ` with `γ s` in the base sets of `e`
+and `e₂`, transport along `γ` from `s` to `t` read in `e₂` and `e'` is the coordinate change from
+`e₂` to `e` at `γ s` followed by transport read in `e` and `e'`. -/
+theorem parallelTransportIn_coordChange_left {γ : ℝ → B} {e e' e₂ : Trivialization Z f}
+    {s t : ℝ} (hs : γ s ∈ e.baseSet) (hs₂ : γ s ∈ e₂.baseSet) (v : Z) :
+    hD.parallelTransportIn e₂ e' γ s t v =
+      hD.parallelTransportIn e e' γ s t (e₂.coordChange e (γ s) v) := by
+  rw [parallelTransportIn_def, parallelTransportIn_def, e₂.symm_apply_mk_coordChange e hs₂ hs]
 
 /-- **Holonomy conjugated by a path.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a
 proper `C^(n+1)` map `f : P → B`, `γ` a `C^m` curve in `B`, `n + 1 ≤ m`, with `γ 1 = γ 0`, and

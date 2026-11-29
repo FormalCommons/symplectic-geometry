@@ -270,9 +270,9 @@ theorem IsSymplectic.fiberClass_self (h : hD.IsSymplectic A σ) (hfp : IsProperM
   rw [h.fiberClass_eq hfp hA hL c _ contMDiff_const rfl rfl]
   refine (LinearMap.congr_fun
     (deRhamCohomology.map_congr _ contMDiff_id (funext fun v ↦ ?_) k) c).trans ?_
-  · rw [coe_parallelTransportInDiffeomorph, parallelTransportIn_def,
-      hD.parallelTransport_const (by simp) (hA.contMDiff_proj.of_le (by simp)),
-      (A.trivAt b₀).apply_symm_apply' (A.mem_baseSet_trivAt b₀), id]
+  · rw [coe_parallelTransportInDiffeomorph, id,
+      hD.parallelTransportIn_const (by simp) (hA.contMDiff_proj.of_le (by simp))
+        (A.mem_baseSet_trivAt b₀)]
   · rw [deRhamCohomology.map_id, LinearMap.id_apply]
 
 omit [CompleteSpace EF] [BoundarylessManifold IF F] in
@@ -291,16 +291,13 @@ theorem IsSymplectic.fiberClass_coordChange (h : hD.IsSymplectic A σ) (hfp : Is
         (Diffeomorph.contMDiff _) k (h.fiberClass hfp hA b₀ c p' b hb') := by
   by_cases hex : ∃ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ γ 0 = b ∧ γ 1 = b₀
   · set γ := hex.choose
-    obtain ⟨hγ, h₀, h₁⟩ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ γ 0 = b ∧ γ 1 = b₀ := hex.choose_spec
-    have hf : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj := hA.contMDiff_proj.of_le (by simp)
+    have h₀ : γ 0 = b := hex.choose_spec.2.1
     simp only [h.fiberClass_def, hex, ↓reduceDIte]
     rw [← LinearMap.comp_apply, ← deRhamCohomology.map_comp]
     refine LinearMap.congr_fun (deRhamCohomology.map_congr _ _ (funext fun v ↦ ?_) k) c
-    have hb₀ : γ 1 ∈ (A.trivAt b₀).baseSet := h₁ ▸ A.mem_baseSet_trivAt b₀
     rw [comp_apply, coe_parallelTransportInDiffeomorph, coe_parallelTransportInDiffeomorph,
       Bundle.Trivialization.coe_coordChangeDiffeomorph,
-      hD.parallelTransportIn_coordChange le_top hf hfp (hγ.of_le (by simp)) (h₀ ▸ hb')
-        (h₀ ▸ hb) hb₀, (A.trivAt b₀).coordChange_same_apply hb₀, h₀]
+      hD.parallelTransportIn_coordChange_left (γ := γ) (h₀ ▸ hb') (h₀ ▸ hb), h₀]
   · rw [h.fiberClass_of_not_exists hfp hA c hb hex,
       h.fiberClass_of_not_exists hfp hA c hb' hex, map_zero]
 
