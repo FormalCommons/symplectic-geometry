@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.De
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
+import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
@@ -29,6 +30,10 @@ dominates `∂̄` where the pair is small and uniformly transverse.
   at every point `y` with `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, the rescaled `∂̄` of the pencil
   quotient, `(2π k)^(-1/2) * ‖J.dbarFunction (pencilQuotient k (s k)) y‖`, is at most
   `C * k ^ (-1/2)`.
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_dbarFun_quotientReading_le`: under
+  the same hypotheses, with `q` the reading of the pencil quotient in the chart centred at `y`,
+  the derivative at `0` of the `∂̄` of `q` on the chart has norm at most `C * k ^ (-1/2)`, and
+  that of `q` norm at most `C`.
 * `SymplecticGeometry.IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`:
   if the pair is moreover uniformly transverse with constant `η > 0`, then for every `κ > 0` and
   `k` large, at every point `y` with `‖s k y‖ < η`, `(s k y).1 ≠ 0` and
@@ -47,6 +52,18 @@ centre, `f⁰(0) • ∂̄q(0) = ∂̄f¹(0) - q(0) • ∂̄f⁰(0)`. The `∂�
 `(2π k)^(-1/2)` times the operator norm of `∂̄` of the pencil quotient at `y`
 (`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFun_comp_chart_symm_zero`), which gives
 the bound.
+
+## Proof of the bound on the derivative
+
+Near the centre, `∂̄q = (f⁰)⁻¹ • (∂̄f¹ - q • ∂̄f⁰)`
+(`SymplecticGeometry.RescaledUnitaryCharts.dbarFun_quotientReading_eventuallyEq`). The
+derivative at `0` of a function is at most its `1`-jet norm there
+(`SymplecticGeometry.norm_fderiv_le_jetNormAt`). The Leibniz bound
+`SymplecticGeometry.jetNormAt_fun_smul_le` for jet norms, and the bound
+`SymplecticGeometry.exists_jetNormAt_div_le` for the jets of the quotients `q = f¹ / f⁰` and
+`1 / f⁰` where `|f⁰(0)| ≥ η / 4`, reduce both bounds to the `1`-jet bounds of asymptotic
+holomorphy: those of `f⁰` and `f¹` are bounded, and those of `∂̄f⁰` and `∂̄f¹` are
+`O(k^(-1/2))`.
 
 ## Proof of the domination where the pair is small
 
@@ -89,6 +106,100 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+
+/-- **The derivative of `∂̄` of the pencil quotient reading at the centre is `O(k^(-1/2))`.**
+Let `s = (s⁰, s¹)` be a pair of asymptotically holomorphic sequences of sections and `η > 0`.
+There is a constant `C` such that, for `k` large, at every point `y` with
+`η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, the reading `q` of the pencil quotient in the chart centred
+at `y` has `‖fderiv ℝ (D.dbarFun k y q) 0‖ ≤ C * k ^ (-1/2)` and `‖fderiv ℝ q 0‖ ≤ C`. -/
+theorem exists_norm_fderiv_dbarFun_quotientReading_le {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
+    ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
+      ‖fderiv ℝ (D.dbarFun k y (D.quotientReading k y (s k))) 0‖ ≤
+          C * (k : ℝ) ^ (-1 / 2 : ℝ) ∧
+        ‖fderiv ℝ (D.quotientReading k y (s k)) 0‖ ≤ C := by
+  rw [isAsymptoticallyHolomorphic_def] at hs₀ hs₁
+  obtain ⟨A₀, hA₀⟩ := hs₀.2 1
+  obtain ⟨A₁, hA₁⟩ := hs₁.2 1
+  -- `K` bounds the `1`-jets of the quotient reading and of the reciprocal of `f⁰`.
+  obtain ⟨K, hK⟩ := exists_jetNormAt_div_le (E := StdSpace ι) (𝕜' := ℂ) 1
+    (by positivity : (0 : ℝ) < η / 4) (max (max A₀ A₁) 1)
+  set K' := max K 0
+  set B₀ := max A₀ 0
+  set B₁ := max A₁ 0
+  refine ⟨2 * K' * (B₁ + 2 * K' * B₀) + K', ?_⟩
+  filter_upwards [hs₀.1, hs₁.1, hA₀, hA₁, Filter.eventually_ge_atTop k₀] with
+    k h₀ h₁ hk₀ hk₁ hk y hy hy₁
+  set f₀ := D.reading k y (fun y ↦ (s k y).1)
+  set f₁ := D.reading k y (fun y ↦ (s k y).2)
+  set R₀ := D.dbarReading k y (fun y ↦ (s k y).1)
+  set R₁ := D.dbarReading k y (fun y ↦ (s k y).2)
+  set q := D.quotientReading k y (s k)
+  have h1 : ((1 : ℕ) : WithTop ℕ∞) ≤ ∞ := by exact_mod_cast le_top
+  -- The first component is at least `η / 4` at `y`.
+  have hf₀ : ‖f₀ 0‖ = ‖(s k y).1‖ := by rw [norm_reading, D.chart_symm_zero hk y]
+  have hη₀ : η / 4 ≤ ‖f₀ 0‖ := by rw [hf₀]; linarith
+  have hne : f₀ 0 ≠ 0 := norm_pos_iff.1 (by linarith)
+  have hq : ContDiffAt ℝ ∞ q 0 := D.contDiffAt_quotientReading (h₀ y).1 (h₁ y).1 hne
+  -- The `1`-jet bounds.
+  have hJ₀ : jetNormAt ℝ 1 f₀ 0 ≤ max (max A₀ A₁) 1 :=
+    (D.jetNorm_def k 1 _ y ▸ (hk₀ y).1).trans ((le_max_left _ _).trans (le_max_left _ _))
+  have hJ₁ : jetNormAt ℝ 1 f₁ 0 ≤ max (max A₀ A₁) 1 :=
+    (D.jetNorm_def k 1 _ y ▸ (hk₁ y).1).trans ((le_max_right _ _).trans (le_max_left _ _))
+  have hqK : jetNormAt ℝ 1 q 0 ≤ K' := by
+    rw [show q = fun w ↦ f₁ w / f₀ w from funext (D.quotientReading_def k y (s k))]
+    exact (hK ((h₁ y).1.of_le h1) ((h₀ y).1.of_le h1) hJ₁ hJ₀ hη₀).trans (le_max_left _ _)
+  have hinvK : jetNormAt ℝ 1 (fun w ↦ (f₀ w)⁻¹) 0 ≤ K' := by
+    have h := hK contDiffAt_const ((h₀ y).1.of_le h1)
+      ((jetNormAt_const 1 (1 : ℂ) 0).trans_le (by rw [norm_one]; exact le_max_right _ _))
+      hJ₀ hη₀
+    simp only [one_div] at h
+    exact h.trans (le_max_left _ _)
+  have : 0 ≤ (k : ℝ) ^ (-1 / 2 : ℝ) := Real.rpow_nonneg (Nat.cast_nonneg k) _
+  have hR₀ : jetNormAt ℝ 1 R₀ 0 ≤ B₀ * (k : ℝ) ^ (-1 / 2 : ℝ) :=
+    (D.dbarJetNorm_def k 1 _ y ▸ (hk₀ y).2).trans (by gcongr; exact le_max_left _ _)
+  have hR₁ : jetNormAt ℝ 1 R₁ 0 ≤ B₁ * (k : ℝ) ^ (-1 / 2 : ℝ) :=
+    (D.dbarJetNorm_def k 1 _ y ▸ (hk₁ y).2).trans (by gcongr; exact le_max_left _ _)
+  refine ⟨?_, (norm_fderiv_le_jetNormAt le_rfl q 0).trans (hqK.trans ?_)⟩
+  swap
+  · have : 0 ≤ K' := le_max_right _ _
+    have : 0 ≤ 2 * K' * (B₁ + 2 * K' * B₀) :=
+      mul_nonneg (by positivity) (add_nonneg (le_max_right _ _)
+        (mul_nonneg (by positivity) (le_max_right _ _)))
+    linarith
+  -- Near the centre, `∂̄q = (f⁰)⁻¹ • G` with `G = ∂̄f¹ - q • ∂̄f⁰`.
+  have heq := D.dbarFun_quotientReading_eventuallyEq
+    (ContDiffAt.eventually_differentiableAt (h₀ y).1 (by simp))
+    (ContDiffAt.eventually_differentiableAt (h₁ y).1 (by simp)) hne
+  set G := R₁ - fun z ↦ q z • R₀ z
+  -- The `1`-jet of `(f⁰)⁻¹ • G` bounds the derivative at the centre.
+  have hG : ContDiffAt ℝ 1 G 0 :=
+    ((h₁ y).2.of_le h1).sub ((hq.of_le h1).smul ((h₀ y).2.of_le h1))
+  have hJG : jetNormAt ℝ 1 G 0 ≤ (B₁ + 2 * K' * B₀) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+    refine (jetNormAt_sub_le ((h₁ y).2.of_le h1)
+      ((hq.of_le h1).smul ((h₀ y).2.of_le h1))).trans ?_
+    have hsm : jetNormAt ℝ 1 (q • R₀) 0 ≤ 2 ^ 1 * jetNormAt ℝ 1 q 0 * jetNormAt ℝ 1 R₀ 0 :=
+      jetNormAt_fun_smul_le (hq.of_le h1) ((h₀ y).2.of_le h1)
+    refine (add_le_add le_rfl hsm).trans ?_
+    have := jetNormAt_nonneg (𝕜 := ℝ) 1 R₀ 0
+    calc jetNormAt ℝ 1 R₁ 0 + 2 ^ 1 * jetNormAt ℝ 1 q 0 * jetNormAt ℝ 1 R₀ 0
+        ≤ B₁ * (k : ℝ) ^ (-1 / 2 : ℝ) + 2 ^ 1 * K' * (B₀ * (k : ℝ) ^ (-1 / 2 : ℝ)) := by
+          gcongr
+      _ = (B₁ + 2 * K' * B₀) * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
+  rw [heq.fderiv_eq]
+  refine (norm_fderiv_le_jetNormAt le_rfl _ _).trans
+    ((jetNormAt_fun_smul_le (((h₀ y).1.of_le h1).inv hne) hG).trans ?_)
+  have := jetNormAt_nonneg (𝕜 := ℝ) 1 G 0
+  calc 2 ^ 1 * jetNormAt ℝ 1 (fun w ↦ (f₀ w)⁻¹) 0 * jetNormAt ℝ 1 G 0
+      ≤ 2 ^ 1 * K' * ((B₁ + 2 * K' * B₀) * (k : ℝ) ^ (-1 / 2 : ℝ)) := by
+        gcongr
+    _ = 2 * K' * (B₁ + 2 * K' * B₀) * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
+    _ ≤ (2 * K' * (B₁ + 2 * K' * B₀) + K') * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+        have : 0 ≤ K' := le_max_right _ _
+        gcongr
+        linarith
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
