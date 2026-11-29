@@ -241,3 +241,28 @@ Each entry has this form:
   the constants for `min γ ((a - 1)/(a + 1)²)` (both in
   `Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`).
 - **Issue:** #6628.
+
+### The local normal form needs forms of the same orientation
+
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, Proposition 12.12 (hyperbolic case), in the form that issue 18d of
+  `design/stein-weinstein.md` gave it.
+- **Error:** that form asks, for any local structure `(ω', X', f')` near a
+  nondegenerate critical point `p` with the same value and Morse index, for
+  a Weinstein homotopy from `(ω, X, f)` ending at `(ω', X', f')` near `p`,
+  with no condition relating `ω'` to `ω` at `p`. Along a Weinstein
+  homotopy every `ω t` is nondegenerate at `p`, so the sign of `(ω t)ⁿ`
+  relative to `ωⁿ` there, `2n` being the dimension, cannot change. On `ℝ²`
+  take `ω = dx ∧ dy`, `X = ½ (x ∂ₓ + y ∂_y)`, `f = x² + y²` and `p = 0`:
+  then `(-ω, X, f)` is a local structure with the same critical point,
+  value and index (`L_X(-ω) = -ω`, and `X` is gradient-like for `f`), but
+  `(-ω)¹ = -ω¹`, so no Weinstein homotopy from `(ω, X, f)` ends at it.
+- **Fix:**
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoint`
+  (`Geometry/Symplectic/Weinstein/Handle/Homotopy/CriticalPoint.lean`)
+  assumes that the symplectic orientation of `ω'` at `p` is that of `ω`.
+  This holds when `ω' = ω` near `p`, the case of Corollary 12.13
+  (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`)
+  and of `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`.
+  The counterexample is recorded in the theorem's docstring.
+- **Issue:** #8720.

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakSection
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.CentreSum
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LinearCombination
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
@@ -61,7 +62,8 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
   (`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_peakSection_mul₂_le`,
   `SymplecticGeometry.RescaledUnitaryCharts.exists_dbarJetNorm_peakSection_mul₂_le`), through
   `RescaledUnitaryCharts.exists_jetNorm_sum_smul_le_of_forall_jetNorm_le` and
-  `RescaledUnitaryCharts.exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le`.
+  `RescaledUnitaryCharts.exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le`, in
+  `LinearCombination.lean`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_quadraticPeakSection_le`,
   `RescaledUnitaryCharts.exists_jetNorm_sum_quadraticPeakSection_le_of_subset`,
   `RescaledUnitaryCharts.exists_jetNorm_sum_erase_quadraticPeakSection_le` and
