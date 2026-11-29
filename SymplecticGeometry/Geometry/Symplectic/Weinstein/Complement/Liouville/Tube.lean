@@ -103,7 +103,8 @@ zero section to `f b`, is a symplectic map from the restriction of the model for
 source, and its differential at `0_b` sends the symplectic representative of the normal vector
 of the zero section corresponding to `(√(c b))⁻¹ • ℓ` (by `discBundleZeroSectionNormalEquiv`) to
 the symplectic representative of `N⁻¹ ℓ`. -/
-theorem exists_partialDiffeomorph_discBundle [Nonempty B] (hk : k ≠ 0) (hα : IsCircleConnectionForm α)
+theorem exists_partialDiffeomorph_discBundle [Nonempty B] (hk : k ≠ 0)
+    (hα : IsCircleConnectionForm α)
     (hσ : σ.IsSymplectic) (hτ : SmoothTwoForm.IsSymplectic τ)
     (hcurv : (k : ℝ) • hα.curvature = -(2 * Real.pi * k) • τ)
     {f : SmoothEmbedding IB I ∞ B M} (hf : hσ.isNondegenerate.HasSymplecticTangentImages IB f)
@@ -183,7 +184,7 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] (hk : k ≠ 0) (hα : 
       (by rw [f.finrank_normalSpace_eq hn hN₀ b, h2]) hBalt
       (f.symplecticNormalForm hf b hn).isAlt (hNpos b ℓ hℓ) hpos hvw
     rwa [hBf] at this
-  obtain ⟨c, hcs, hc0, -, U, hU, Ψ', hΨ'U, hfΨ', hΨ'σ⟩ :=
+  obtain ⟨c, hcs, hc0, -, -, -, Ψ', -, hfΨ', hΨ'σ⟩ :=
     hf.exists_partialDiffeomorph_of_finrank_eq_two hσ hσ₁ h₁ (Diffeomorph.refl IB B ∞)
       (by
         rw [mpullback_discBundleZeroSection_modelForm, hfτ]
