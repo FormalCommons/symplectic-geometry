@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.ConvexHandOver
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Relabel
 
 /-!
 # The leaves of the hand-over are convex shapes over `R`, from the data
@@ -100,9 +99,8 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData
   have hconv : ∀ r', (if u ≤ u₃' then δ else 5 * δ / 4) < r' → IsConvexShapeAt (ψ u) r' := by
     intro r' hr'
     rw [ite_eq_left hu₃'] at hr'
-    have hu1 : u ≤ 1 := by linarith
-    rw [hkeep u hu₃', gluedLeafFamily_of_le_one hu1]
-    exact hχ _ (signedSqrt_mem_Icc_neg_eight_mul hδ.le ⟨hu₀, hu1⟩) r' hr'
+    rw [hkeep u hu₃']
+    exact isConvexShapeAt_gluedLeafFamily hδ.le hχ ⟨hu₀, by linarith⟩ hr'
   have hstd : ∀ r, r₀ ≤ r → ψ u r = √(64 * r ^ 2 + u) := fun r hr ↦ by
     rw [hkeep u hu₃']
     exact hvstd u ⟨hu₀, by linarith⟩ r hr
