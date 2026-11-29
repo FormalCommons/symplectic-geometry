@@ -154,6 +154,13 @@ lemma fiberInclusionMap_apply (e : Trivialization F proj) {b : B} (hb : b ∈ e.
     e.fiberInclusionMap hb f = e.toOpenPartialHomeomorph.symm (b, f) :=
   (rfl)
 
+/-- The fibre inclusion of a trivialization over `b` depends only on `b`, not on the proof that
+`b` lies in the base set. -/
+lemma fiberInclusionMap_congr (e : Trivialization F proj) {b b' : B} (hb : b ∈ e.baseSet)
+    (hb' : b' ∈ e.baseSet) (h : b = b') : e.fiberInclusionMap hb = e.fiberInclusionMap hb' := by
+  subst h
+  rfl
+
 /-- The inclusion of the fibre over `b` lands in the fibre over `b`. -/
 lemma proj_fiberInclusionMap (e : Trivialization F proj) {b : B} (hb : b ∈ e.baseSet) (f : F) :
     proj (e.fiberInclusionMap hb f) = b :=
