@@ -25,10 +25,10 @@ Bounds on the jet norms `SymplecticGeometry.jetNormAt` of the conjugate Wirtinge
   `y ↦ \bar∂(g / h)(y) v` is at most `C` times the larger of the `r`-jet norms at `z` of
   `y ↦ \bar∂g(y) v` and `y ↦ \bar∂h(y) v`. Near `z` the quotient rule
   `TauCeti.conjWirtingerDeriv_div_apply` writes `\bar∂(g / h) v` as
-  `\bar∂g v / h - (g / h) (\bar∂h v / h)`, and `SymplecticGeometry.jetNormAt_div_le`,
-  `SymplecticGeometry.jetNormAt_fun_smul_le` and `SymplecticGeometry.jetNormAt_add_le` bound each
+  `\bar∂g v / h - (g / h) (\bar∂h v / h)`, and `SymplecticGeometry.exists_jetNormAt_div_le_mul`,
+  `SymplecticGeometry.jetNormAt_fun_mul_le` and `SymplecticGeometry.jetNormAt_sub_le` bound each
   term; the bound is linear in the jets of `\bar∂g v` and `\bar∂h v` because that of
-  `jetNormAt_div_le` is linear in the jet of the numerator.
+  `exists_jetNormAt_div_le_mul` is linear in the jet of the numerator.
 
 This is the routine estimate behind the bounds on `\bar∂` of quotients of approximately
 holomorphic functions in Donaldson's and Auroux's constructions.
@@ -61,12 +61,9 @@ theorem exists_jetNormAt_conjWirtingerDeriv_div_le (r : ℕ) {A : ℝ} (hA : 0 <
       jetNormAt ℝ r (fun y ↦ conjWirtingerDeriv h y v) z ≤ ε →
       ContDiffAt ℝ r (fun y ↦ conjWirtingerDeriv (fun y ↦ g y / h y) y v) z ∧
         jetNormAt ℝ r (fun y ↦ conjWirtingerDeriv (fun y ↦ g y / h y) y v) z ≤ C * ε := by
-  open scoped Nat in
-  -- `K` bounds the `r`-jet norm of `w ↦ f w / h w` by `K` times that of `f`.
-  set K : ℝ := 2 ^ r * ((r + 1)! * (∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / A⁻¹ ^ (j + 1)) *
-    max 1 A ^ r) with hK_def
   have hc : 0 < A⁻¹ := inv_pos.2 hA
-  have hK : 0 ≤ K := by positivity
+  -- `K` bounds the `r`-jet norm of `w ↦ f w / h w` by `K` times that of `f`.
+  obtain ⟨K, hK, hdivK⟩ := exists_jetNormAt_div_le_mul (E := V) (𝕜' := ℂ) r hc A
   refine ⟨K + 2 ^ r * (K * A) * K, fun {g h z} v {ε} hg hh hgA hhA hz hDg hDh ↦ ?_⟩
   have hhz : h z ≠ 0 := norm_pos_iff.1 (hc.trans_le hz)
   set Dg := fun y ↦ conjWirtingerDeriv g y v
@@ -85,12 +82,9 @@ theorem exists_jetNormAt_conjWirtingerDeriv_div_le (r : ℕ) {A : ℝ} (hA : 0 <
     rw [conjWirtingerDeriv_div_apply hgy hhy hy]
     field_simp
     ring
-  have hJmax : max 1 (jetNormAt ℝ r h z) ≤ max 1 A := max_le_max le_rfl hhA
-  -- The `r`-jet norm of `w ↦ f w / h w` is at most `K` times that of `f`.
   have hdiv : ∀ {f : V → ℂ}, ContDiffAt ℝ r f z →
-      jetNormAt ℝ r (fun w ↦ f w / h w) z ≤ K * jetNormAt ℝ r f z := fun {f} hf ↦
-    (jetNormAt_div_le hc hf hhr hz).trans
-      (by have := jetNormAt_nonneg (𝕜 := ℝ) r f z; rw [hK_def]; gcongr)
+      jetNormAt ℝ r (fun w ↦ f w / h w) z ≤ K * jetNormAt ℝ r f z := fun hf ↦
+    hdivK hf hhr hhA hz
   have hdivC : ∀ {f : V → ℂ}, ContDiffAt ℝ r f z → ContDiffAt ℝ r (fun w ↦ f w / h w) z :=
     fun {f} hf ↦ by simp_rw [div_eq_inv_mul, ← smul_eq_mul]; exact (hhr.inv hhz).smul hf
   have ha : ContDiffAt ℝ r (fun y ↦ Dg y / h y) z := hdivC hDgr
@@ -99,9 +93,6 @@ theorem exists_jetNormAt_conjWirtingerDeriv_div_le (r : ℕ) {A : ℝ} (hA : 0 <
   have hqb : ContDiffAt ℝ r (fun y ↦ g y / h y * (Dh y / h y)) z := hq.mul hb
   refine ⟨(ha.sub hqb).congr_of_eventuallyEq heq, ?_⟩
   rw [jetNormAt_congr_of_eventuallyEq r heq]
-  have hsub : (fun y ↦ Dg y / h y - g y / h y * (Dh y / h y)) =
-      (fun y ↦ Dg y / h y) + -fun y ↦ g y / h y * (Dh y / h y) := by
-    ext y; simp [sub_eq_add_neg]
   have hJa : jetNormAt ℝ r (fun y ↦ Dg y / h y) z ≤ K * ε :=
     (hdiv hDgr).trans (mul_le_mul_of_nonneg_left hDg hK)
   have hJb : jetNormAt ℝ r (fun y ↦ Dh y / h y) z ≤ K * ε :=
@@ -109,14 +100,10 @@ theorem exists_jetNormAt_conjWirtingerDeriv_div_le (r : ℕ) {A : ℝ} (hA : 0 <
   have hJq : jetNormAt ℝ r (fun y ↦ g y / h y) z ≤ K * A :=
     (hdiv hgr).trans (mul_le_mul_of_nonneg_left hgA hK)
   have hJqb : jetNormAt ℝ r (fun y ↦ g y / h y * (Dh y / h y)) z ≤ 2 ^ r * (K * A) * (K * ε) := by
-    have h2 := jetNormAt_fun_smul_le hq hb
-    simp only [smul_eq_mul] at h2
-    refine h2.trans ?_
+    refine (jetNormAt_fun_mul_le hq hb).trans ?_
     have := jetNormAt_nonneg (𝕜 := ℝ) r (fun y ↦ Dh y / h y) z
     gcongr
-  rw [hsub]
-  refine (jetNormAt_add_le (g := -fun y ↦ g y / h y * (Dh y / h y)) ha hqb.neg).trans ?_
-  rw [jetNormAt_neg]
+  refine (jetNormAt_sub_le (f := fun y ↦ Dg y / h y) ha hqb).trans ?_
   linarith
 
 end SymplecticGeometry
