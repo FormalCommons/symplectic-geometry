@@ -345,12 +345,8 @@ theorem fderiv_delReading_apply_eq_frameChange_smul [I.Boundaryless]
     (hs.eventually (by simp)).mono fun u hu ↦ hu.differentiableAt (by norm_num)
   -- Near `w`, the reading of `∂ s` in the chart at `y` is `e • T (ℓ ∘ τ ∘L dτ)`.
   have hu : D.delReading k y s =ᶠ[𝓝 w] fun w' ↦
-      D.frameChange k x y w' • T (ℓ (τ w') ∘L fderiv ℝ τ w') := by
-    filter_upwards [D.delReading_eventuallyEq_frameChange_smul_comp hα hk hw hsy] with w' hw'
-    rw [hw']
-    ext i
-    rw [PiLp.toLp_apply, PiLp.smul_apply, stdFrameCoords_apply_apply, smul_eq_mul,
-      ContinuousLinearMap.comp_apply]
+      D.frameChange k x y w' • T (ℓ (τ w') ∘L fderiv ℝ τ w') :=
+    D.delReading_eventuallyEq_frameChange_smul_comp hα hk hw hsy
   have hdτ : DifferentiableAt ℝ (fderiv ℝ τ) w :=
     ((D.contDiffAt_chartTransition (n := 2) hws).fderiv_right (m := 1) (by norm_num)
       ).differentiableAt one_ne_zero
