@@ -360,11 +360,13 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   [T2Space M]
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
   {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless]
-  {F : Type} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
-  [CompactSpace F]
-  {proj : M → B} {A : MapFiber.Atlas F proj} {σ : SmoothTwoForm IF F}
+  {proj : M → B}
 
-omit [T2Space F] [CompactSpace F] in
+section Stabilizer
+
+variable {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F]
+  {A : MapFiber.Atlas F proj} {σ : SmoothTwoForm IF F}
+
 open Set in
 /-- **The velocity of transport in a chart, for the glued connection.** Let `A` be a smooth atlas
 of a proper map `proj` whose coordinate changes preserve a two-form `σ`, and let `τ` be the
@@ -436,7 +438,14 @@ theorem interiorₗ_smoothVelocity_transportDiffeotopy_glueForm
   have hψt : ⇑(ψ i t) = fun u ↦ G i ((t : ℝ), u) := funext (hψG i hi')
   rw [SmoothForm.mpullback_apply, SmoothTwoForm.coe_interiorₗ, RoughForm.interior_apply,
     TauCeti.mpullback_apply, hEu, hψG i hi' v,
-    hGt.mfderiv_comp_swap_subtypeVal_Icc_vecCons (z := (v, t)) w, hψt]
+    hGt.mfderiv_comp_swap_subtypeVal_Icc_vecCons w, hψt]
+
+end Stabilizer
+
+section Hamiltonian
+
+variable {F : Type} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
+  [CompactSpace F] {A : MapFiber.Atlas F proj} {σ : SmoothTwoForm IF F}
 
 open Set in
 /-- **Transport in a chart of a Hamiltonian atlas is a Hamiltonian isotopy.** Let `A` be a smooth
@@ -485,6 +494,8 @@ theorem isHamiltonian_transportDiffeotopy_glueForm
   have := closedForms.mpullback_mem_exactForms (ψ i t) (ψ i t).contMDiff 1
     ⟨_, exactForms_le_closedForms IF 1 hex⟩ hex
   rwa [closedForms.coe_mpullback] at this
+
+end Hamiltonian
 
 end MapFiber.Atlas.HasStructureGroup
 

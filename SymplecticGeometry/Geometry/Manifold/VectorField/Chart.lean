@@ -9,15 +9,22 @@ public import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Geometry.Manifold.VectorField.Regularity
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
-# The coordinate field of a vector field at the centre of its chart
+# The coordinate field of a vector field in a chart of the maximal atlas
 
-Let `V` be a vector field on a manifold with a boundaryless model `I`, and let `e` be the
-extended chart at `x`. The coordinate field of `V` in `e` is the pullback
-`VectorField.mpullback 𝓘(𝕜, E) I e.symm V`, a vector field on the model space `E`. This file
-gives its first-order data at the chart image `e x`:
+Let `V` be a vector field on a manifold modelled on `I`, and let `e` be an extended chart: the
+extended chart at a point, or more generally `e.extend I` for a chart `e` of the maximal atlas.
+The coordinate field of `V` in it is the pullback `VectorField.mpullback 𝓘(𝕜, E) I e.symm V`, a
+vector field on the model space `E`. This file gives its value at each point of the chart's
+target, how it changes from one chart to another, and its first-order data at the image of a
+point where `V` is differentiable.
+
+For the extended chart `e` at `x`, on a boundaryless model, the first-order data at the chart
+image `e x` are:
 
 * `VectorField.mpullback_extChartAt_symm_self`: its value at `e x` is `V x`;
 * `ContMDiffAt.contDiffAt_mpullback_extChartAt_symm`: it is `C^n` at `e x` when `V`, as a section
@@ -39,8 +46,15 @@ source, Tau Ceti's `VectorField.mpullback_extChartAt_symm_apply_eq_mfderiv` give
 the coordinate field through the derivative of `e`;
 `VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv` is its form at a point of the chart's
 target, with `mvfderiv`. On a manifold modelled on `E` itself,
-`VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas` gives the same value for any
-chart of the `C¹` maximal atlas, such as a Darboux chart, which need not be the chart at a point.
+`MDifferentiableAt.hasFDerivAt_mpullback_chartAt_symm` is
+`MDifferentiableAt.hasFDerivAt_mpullback_extChartAt_symm` for the chart at `x`, which is there its
+own extended chart, and `VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas` gives
+the value of the coordinate field for any chart of the `C¹` maximal atlas, such as a Darboux
+chart, which need not be the chart at a point; it is the case of the model `E` of
+`VectorField.mpullback_extend_symm_apply_eq_mfderiv` below. For such a chart `e`,
+`VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback` says that
+a field which agrees on an open `U ⊆ e.source` with the pullback of a field `Z` on `E` along
+`e|U` has coordinate field equal to `Z` near the image of each point of `U`.
 
 For a chart `e` of the maximal atlas over any model with corners, at a point whose image has the
 model range as a neighbourhood, `VectorField.mpullback_extend_symm_apply_eq_mfderiv` is Tau Ceti's
@@ -269,14 +283,50 @@ theorem VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas
     (V : (x : M') → TangentSpace 𝓘(𝕜, E) x) {e : OpenPartialHomeomorph M' E}
     (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M') {z : E} (hz : z ∈ e.target) :
     mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm V z = mvfderiv 𝓘(𝕜, E) e (e.symm z) (V (e.symm z)) := by
-  -- The derivatives of `e.symm` at `z` and of `e` at `e.symm z` are mutually inverse.
-  rw [mpullback_apply, ContinuousLinearMap.inverse_eq
-    (ContinuousLinearMap.ext (e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he hz))
-    (ContinuousLinearMap.ext (e.mfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he hz)),
-    mvfderiv_apply_eq_mfderiv_apply]
+  -- For the model `E` itself, `e.extend 𝓘(𝕜, E)` is `e`.
+  have h := mpullback_extend_symm_apply_eq_mfderiv V he (e.map_target hz)
+    (by simp)
+  rw [e.extend_modelWithCornersSelf, OpenPartialHomeomorph.coe_toPartialEquiv, e.right_inv hz] at h
+  rw [mvfderiv_apply_eq_mfderiv_apply]
   -- The two sides differ only in typing `de` with tangent spaces or with `E`, which agree.
-  rfl
+  exact h
+
+/-- On a manifold modelled on `E`, if the vector field `V` is differentiable at `x` as a section of
+the tangent bundle, its coordinate field in the chart at `x` has, at the image of `x`, the
+derivative `TauCeti.sectionLinearization 𝓘(𝕜, E) id V x`, the linearization of `V` at `x`. -/
+theorem MDifferentiableAt.hasFDerivAt_mpullback_chartAt_symm [IsManifold 𝓘(𝕜, E) 1 M']
+    {V : (x : M') → TangentSpace 𝓘(𝕜, E) x} {x : M'}
+    (hV : MDifferentiableAt 𝓘(𝕜, E) 𝓘(𝕜, E).tangent
+      (fun y ↦ (⟨y, V y⟩ : TangentBundle 𝓘(𝕜, E) M')) x) :
+    HasFDerivAt (mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) (chartAt E x).symm V)
+      (TauCeti.sectionLinearization (F := E) 𝓘(𝕜, E) id V x) (chartAt E x x) := by
+  rw [← TauCeti.extChartAt_model_symm_eq_chartAt_symm (𝕜 := 𝕜),
+    ← TauCeti.extChartAt_model_apply_eq_chartAt_apply (𝕜 := 𝕜)]
+  exact hV.hasFDerivAt_mpullback_extChartAt_symm
+
+/-- Let `e` be a chart of the `C¹` maximal atlas of a manifold modelled on `E`, `U ⊆ e.source`
+open, and `Z` a vector field on `E`. If the vector field `V` agrees on `U` with the pullback of
+`Z` along the restriction of `e` to `U`, then the coordinate field of `V` in `e` equals `Z` near
+`e x`, for every `x ∈ U`. -/
+theorem VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback [IsManifold 𝓘(𝕜, E) 1 M']
+    {V : (x : M') → TangentSpace 𝓘(𝕜, E) x} {e : OpenPartialHomeomorph M' E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M') {U : TopologicalSpace.Opens M'}
+    (hU : (U : Set M') ⊆ e.source) (Z : (z : E) → TangentSpace 𝓘(𝕜, E) z)
+    (hV : ∀ x (hx : x ∈ U), V x = mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) (fun y : U ↦ e y) Z ⟨x, hx⟩)
+    {x : M'} (hx : x ∈ U) :
+    mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm V =ᶠ[𝓝 (e x)] Z := by
+  have hΦ : IsLocalDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜, E) 1 (fun y : U ↦ e y) :=
+    IsLocalDiffeomorphOn.comp_subtypeVal fun y ↦
+      e.isLocalDiffeomorphAt_of_mem_maximalAtlas he (hU y.property)
+  filter_upwards [e.tendsto_symm (hU hx) (U.isOpen.mem_nhds hx),
+    e.open_target.mem_nhds (e.map_source (hU hx))] with z hz hzt
+  have h := (hΦ ⟨_, hz⟩).mfderiv_apply_mpullback one_ne_zero Z
+  rw [e.right_inv hzt] at h
+  rw [mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas V he hzt,
+    mvfderiv_apply_eq_mfderiv_apply, hV _ hz]
+  exact (TauCeti.Manifold.mfderiv_comp_subtype_val_apply (U := U) (f := e) _).symm.trans h
 
 end MaximalAtlas
+
 
 end
