@@ -512,6 +512,7 @@ theorem verticalEquivZero_def (b : B) :
 
 /-- `SymplecticGeometry.PowerBundle.verticalEquivZero` sends `[p, e]` to the derivative at `0` of
 `w ↦ [p, w]` applied to `e`, for every frame `p`. -/
+@[simp]
 theorem verticalEquivZero_mk {b : B} (p : P b) (e : PowerModel (-1)) :
     verticalEquivZero IB P b (AssociatedBundle.mk Circle p e) =
       AssociatedBundle.mfderivMkEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_zero p
@@ -543,6 +544,7 @@ theorem verticalEquivInfty_def (b : B) :
 
 /-- `SymplecticGeometry.PowerBundle.verticalEquivInfty` sends `[p, e]` to the derivative at `∞`
 of `w ↦ [p, w]` applied to `e`, for every frame `p`. -/
+@[simp]
 theorem verticalEquivInfty_mk {b : B} (p : P b) (e : PowerModel 1) :
     verticalEquivInfty IB P b (AssociatedBundle.mk Circle p e) =
       AssociatedBundle.mfderivMkEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_infty p

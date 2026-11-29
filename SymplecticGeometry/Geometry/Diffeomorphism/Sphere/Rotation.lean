@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Manifold.Instances.AddCircle
 import SymplecticGeometry.Geometry.Diffeomorphism.LieGroup
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
+import TauCeti.Geometry.Manifold.Instances.OnePoint.FirstJet
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Deriv
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
@@ -82,9 +83,11 @@ Tau Ceti's `Diffeomorph.smulContinuousMonoidHom`, as for the library's
 by the inclusion `rotationSubgroup_le_mobiusSubgroup`.
 
 The derivative at `0` is Tau Ceti's `OnePoint.mfderiv_smul_coe_apply` for the matrix
-`diag(u⁻¹, 1)`. The proof of the derivative at `∞` follows that of Tau Ceti's
-`OnePoint.mfderiv_pglFixingZeroInftyEquiv_symm_infty`, over `ℂ`, and passes to the real
-derivative by Tau Ceti's `MDifferentiableAt.mfderiv_modelWithCornersSelf_restrictScalars_apply`.
+`diag(u⁻¹, 1)`. The derivative at `∞` is Tau Ceti's
+`OnePoint.mfderiv_pglFixingZeroInftyEquiv_symm_infty`, applied to the unit `u⁻¹`, over `ℂ`, since
+the rotation by `u` is the transformation `pglFixingZeroInftyEquiv.symm u⁻¹`; it passes to
+the real derivative by Tau Ceti's
+`MDifferentiableAt.mfderiv_modelWithCornersSelf_restrictScalars_apply`.
 
 The rotation loop is parametrized by `AddCircle 1`, the circle of the smoothing of homotopies
 that the clutching argument uses, and `AddCircle.toCircle` sends `θ` to `e^{2πiθ}`.
@@ -163,15 +166,18 @@ theorem mfderiv_circle_smul_infty_apply (u : Circle) (v : ℂ) :
       funext (circle_smul_def u)]
     exact (contMDiff_const_smul (I := 𝓘(ℂ)) (n := 1) (circleToGL u)).mdifferentiableAt
       one_ne_zero
+  have h : (u • · : OnePoint ℂ → OnePoint ℂ) =
+      fun x ↦ (pglFixingZeroInftyEquiv.symm ((Circle.toUnits u)⁻¹) : PGL(2, ℂ)) • x := by
+    funext x
+    induction x using OnePoint.rec with
+    | infty => rw [pglFixingZeroInftyEquiv_symm_smul_infty]; simp
+    | coe z => rw [pglFixingZeroInftyEquiv_symm_smul_coe, circle_smul_coe]; simp [mul_comm]
   rw [hf.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ]
-  refine (hf.continuousAt.mfderiv_apply_eq_of_hasDerivWithinAt (φ := fun w ↦ (u : ℂ) * w)
-    (Filter.Eventually.of_forall fun w ↦ ?_)
-    (((hasDerivAt_id _).const_mul (u : ℂ)).congr_deriv (mul_one _)).hasDerivWithinAt v).trans
-    (mul_comm v _)
-  simp only [writtenInExtChartAt, extChartAt_coe, modelWithCornersSelf_coe, Function.comp_apply]
-  by_cases hw : w = 0
-  · simp [hw]
-  · simp [hw, invChart_symm_of_ne_zero, mul_comm]
+  have := mfderiv_pglFixingZeroInftyEquiv_symm_infty ((Circle.toUnits u)⁻¹) v
+  rw [← h] at this
+  -- After `simp` the two sides differ only in the type of the product, the tangent space at the
+  -- image of `∞` on the left, which is `ℂ` by definition.
+  exact this.trans (by simp; rfl)
 
 section Smooth
 
