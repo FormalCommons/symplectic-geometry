@@ -34,7 +34,8 @@ the constant factor with `TauCeti.fderiv_fderiv_const_smul`.
 For `f : E → F` and `g : E → G`, `fderiv_fderiv_prodMk_apply` computes the second derivative of
 `y ↦ (f y, g y)` componentwise, in the `fderiv (fderiv ·)` form of Tau Ceti's Levi form API. It
 is the case `i = 2` of Mathlib's `iteratedFDeriv_prodMk`, read through `iteratedFDeriv_two_apply`.
-For the first derivative, see `norm_fderiv_prodMk_le` in `Analysis/Calculus/FDeriv/ProdMk.lean`.
+For the first derivative, see `norm_fderiv_prodMk_le` in
+`Analysis/Calculus/FDeriv/Prod/Norm.lean`.
 -/
 
 public section
