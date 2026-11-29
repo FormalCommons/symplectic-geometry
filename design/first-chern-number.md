@@ -984,7 +984,7 @@ issues, in an order where each issue's blockers come before it.
    any `P`.
    Done when this API is proved and applied to the circle bundle of 3.
 5. **Coordinate discs.**
-   `AlgebraicTopology/Singular/LocalHomology/CoordinateDisc.lean`, beside
+   `AlgebraicTopology/Singular/LocalHomology/CoordinateDisc/`, beside
    Tau Ceti's homological orientations and winding numbers:
    `structure SymplecticGeometry.CoordinateDisc (o : TauCeti.HomologicalOrientation M E 2)`,
    an open embedding `CoordinateDisc.ball → M`, from the ball
@@ -1001,7 +1001,8 @@ issues, in an order where each issue's blockers come before it.
    smoothly oriented surface (through `o.toHomologicalOrientation`), and
    `exists_coordinateDisc` (one centred at any point) and
    `exists_coordinateDisc_pairwise_disjoint` (finitely many at distinct
-   points, with disjoint images). `CoordinateDisc.lean` imports
+   points, with disjoint images), in `Existence.lean`; `ofChart` is in
+   `Chart.lean` and the rest in `Basic.lean`. These files import
    supporting files of this part, each beside the Mathlib or Tau Ceti
    file it adds to: `LinearAlgebra/Complex/Orientation.lean`,
    `AlgebraicTopology/Singular/LocalHomology/Orientation/Smooth.lean`, and
@@ -1202,7 +1203,7 @@ issues, in an order where each issue's blockers come before it.
      up to the boundary class, it is the sum of `Circle.degree` of `u` along
      them).
    - `AlgebraicTopology/Singular/LocalHomology/HolomorphicZero.lean`, beside
-     `BoundaryDegree.lean`, which it imports with `CoordinateDisc.lean`, for
+     `BoundaryDegree.lean`, which it imports with `CoordinateDisc/Basic.lean`, for
      the local step of item 6:
      `SymplecticGeometry.boundaryDegree_eq_one_of_hasDerivAt`, a map
      `G : X → ℂ` whose only zero lies in a coordinate disc `ψ` of `M`, where

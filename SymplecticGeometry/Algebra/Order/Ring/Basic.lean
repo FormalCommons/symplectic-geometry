@@ -32,6 +32,9 @@ Supplements to `Mathlib.Algebra.Order.Ring.Defs`.
 * `SymplecticGeometry.one_add_mul_add_mul_add_mul_pos_of_abs_le`: `0 < 1 + H' p + H B + H D`
   when `|H| ≤ η`, `H' ∈ [-η, 1 + η]`, `|p| + |B| + |D| ≤ M`, `η M < m`, `m ≤ 1` and
   `m ≤ 1 + p`: a perturbation of `1 + H' p` with `H'` near `[0, 1]`, by terms of size `η`.
+* `SymplecticGeometry.sq_le_sq_of_sq_le_mul`: `a ^ 2 ≤ b * a` implies `a ^ 2 ≤ b ^ 2`, for `a`
+  and `b` of any sign. It turns a bound `‖v‖ ^ 2 ≤ C * ‖v‖` into `‖v‖ ^ 2 ≤ C ^ 2` with no case
+  split on `‖v‖ = 0`.
 -/
 
 public section
@@ -106,6 +109,16 @@ theorem one_add_mul_add_mul_add_mul_pos_of_abs_le {α : Type*} [CommRing α] [Li
     rw [abs_mul]; exact mul_le_mul_of_nonneg_right hH (abs_nonneg _)
   have k4 : η * (|p| + |B| + |D|) ≤ η * M := mul_le_mul_of_nonneg_left hM hη
   linarith [neg_abs_le (H * B), neg_abs_le (H * D)]
+
+/-- If `a ^ 2 ≤ b * a`, then `a ^ 2 ≤ b ^ 2`, for `a` and `b` of any sign. -/
+theorem sq_le_sq_of_sq_le_mul {α : Type*} [Ring α] [LinearOrder α] [IsStrictOrderedRing α]
+    {a b : α} (h : a ^ 2 ≤ b * a) : a ^ 2 ≤ b ^ 2 := by
+  rw [sq] at h
+  rcases lt_trichotomy a 0 with ha | rfl | ha
+  · have : b ≤ a := (mul_le_mul_right_of_neg ha).1 h
+    simpa [neg_sq] using pow_le_pow_left₀ (neg_nonneg.2 ha.le) (neg_le_neg this) 2
+  · simp [sq_nonneg]
+  · exact pow_le_pow_left₀ ha.le (le_of_mul_le_mul_right h ha) 2
 
 end SymplecticGeometry
 

@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Basic
 public import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.LineBundle
 public import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.FiberwiseEquiv
 public import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.Trivial

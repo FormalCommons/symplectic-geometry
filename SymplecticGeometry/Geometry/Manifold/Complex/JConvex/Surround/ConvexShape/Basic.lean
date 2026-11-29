@@ -1042,6 +1042,12 @@ theorem isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos (hR : 0 < R) (hr : 0 < 
       rwa [sub_pos, div_lt_div_iff₀ hR hr, one_mul]
     linarith
 
+/-- A positive constant `ρ = c` satisfies the criterion over `R` at every `R > 0`. -/
+theorem isConvexShapeOverRAt_const {c : ℝ} (hR : 0 < R) (hc : 0 < c) :
+    IsConvexShapeOverRAt (fun _ ↦ c) R :=
+  isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos hR hc (by simp [iteratedDeriv_const])
+    (by simpa using hR) (by simpa using hR)
+
 /-- The criterion over `R` for a leaf `t = T s` in the shape coordinates, that is for
 `ρ R = √(T (R²))`, at `R > 0` with `T (R²) > 0` and `T` `C²` at `R²`: with `s = R²` it holds if
 and only if `T' s < 1`, `0 < T s (1 - T' s - 2 s T'' s) + s T' s ² (1 - T' s)` and

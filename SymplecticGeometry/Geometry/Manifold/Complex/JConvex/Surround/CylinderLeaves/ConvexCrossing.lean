@@ -211,8 +211,7 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_mem_Icc
     (fun R' h ↦ isConvexShapeOverRAt_max_leafOverR_of_apply_lt hδ hconv hψc htop hs (hRa R' h))
     (fun R' h ↦ max_le (by linarith [hR_p.1]) (hle R' (hRa R' h))) (fun R' h ↦ ?_) hR
   rw [abs_of_pos (deriv_max_leafOverR_pos_of_apply_lt hδ hconv hψc htop hs₁ (hRa R' h)),
-    deriv_max_leafOverR_of_apply_lt hδ hconv hψc htop hs₁ (hRa R' h),
-    ← deriv_leafOverR_of_apply_lt hδ hconv hψc htop hs₁ (hRa R' h)]
+    deriv_max_leafOverR_of_apply_lt hδ hconv hψc htop hs₁ (hRa R' h)]
   linarith [hd R' (hRa R' h)]
 
 /-- **The leaf with the clamped leaf over `R`, second case.** Let the widths, the constants, `P`,
@@ -250,11 +249,6 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_eq {M₀
   have hr₃ : rₐ < 3 * δ := by linarith
   have hRa : ∀ R', R_p u + a < R' → ψ u rₐ < R' := fun R' h ↦ hR_a ▸ h
   have hs₁ : ∀ r, rₐ < r → ContDiffAt ℝ 1 (ψ u) r := fun r h ↦ (hs r h).of_le one_le_two
-  -- Past the crossing, the clamped leaf over `R` has the slope of the leaf over `R`.
-  have hdeq : ∀ R', R_p u + a < R' → deriv (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) R' =
-      deriv (leafOverR ψ δ rₐ u₃' u) R' := fun R' h ↦ by
-    rw [deriv_max_leafOverR_of_apply_lt hδ hconv hψc htop hs₁ (hRa R' h),
-      deriv_leafOverR_of_apply_lt hδ hconv hψc htop hs₁ (hRa R' h)]
   -- Above `rₐ`, the leaf `ψ u` is a convex shape, so it is continuous and strictly increasing.
   have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
   have hconv' : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r' := fun r' h ↦ hconv r' (hκ.trans_lt h)
@@ -271,9 +265,11 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_eq {M₀
       deriv (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) R' ≤ 15 / 14 ∧
         0 < deriv (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) R' := by
     intro R' h h'
-    obtain ⟨r, hr, hrR, he⟩ := exists_lt_apply_eq_leafOverR_of_apply_lt hδ hconv hψc htop (hRa R' h)
+    obtain ⟨r, hr, -, hrR, he⟩ :=
+      exists_lt_apply_eq_leafOverR_of_apply_lt hδ hconv hψc htop (hRa R' h)
     refine ⟨?_, deriv_max_leafOverR_pos_of_apply_lt hδ hconv hψc htop hs₁ (hRa R' h)⟩
-    rw [deriv_max_leafOverR_of_apply_lt hδ hconv hψc htop hs₁ (hRa R' h), he]
+    rw [deriv_max_leafOverR_of_apply_lt hδ hconv hψc htop hs₁ (hRa R' h),
+      deriv_leafOverR_of_apply_lt hδ hconv hψc htop hs₁ (hRa R' h), he]
     rw [← hrR] at h'
     have hr' := (hmono.lt_iff_lt (mem_Ici.2 hr.le) (mem_Ici.2 hr₃.le)).1 h'
     exact (inv_anti₀ (by norm_num) (hd₁ r ⟨hr, hr'⟩)).trans_eq (by norm_num)
@@ -293,14 +289,14 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_eq {M₀
   · -- Up to `R₃`, the slope is at most `7 / 4`.
     have h₀ : R_p u + a < R' := by linarith [h.1]
     rcases hlow with hlow | hlow
-    · rw [hdeq R' h₀]
+    · rw [deriv_max_leafOverR_of_apply_lt hδ hconv hψc htop hs₁ (hRa R' h₀)]
       linarith [hlow R' (hRa R' h₀)]
     · linarith [(hlt R' h₀ (h.2.trans_le (max_le le_rfl (by linarith)))).1]
   · -- From `R₃ ≥ ψ u (3 δ)` on, the slope is at most `M₀`.
-    rw [hdeq R' (by linarith)]
+    rw [deriv_max_leafOverR_of_apply_lt hδ hconv hψc htop hs₁ (hRa R' (by linarith))]
     exact hM₀ R' ((le_max_left _ _).trans h')
   · -- At `R_p u + a + 23 δ / 20`, the leaf over `R` is at most `rₐ + 15 / 14 (23 δ / 20)`.
-    obtain ⟨r, hr, hrR, he⟩ :=
+    obtain ⟨r, hr, -, hrR, he⟩ :=
       exists_lt_apply_eq_leafOverR_of_apply_lt hδ hconv hψc htop
         (hRa (R_p u + a + 23 * δ / 20) (by linarith))
     have hr' : r < 3 * δ :=

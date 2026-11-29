@@ -164,14 +164,9 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_le_add {w_Q δ a : ℝ} (hw_Q : 0 
     IsConvexShapeOverRAt
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R := by
   -- Near `R`, the profile is `P (· - R_p u)`, as `S` vanishes below `R_s u`.
-  have he := cylinderProfile_eventuallyEq_of_lt (P := P) (R_p := R_p u) hS hRs
   have hSR := cylinderProfile_eq_of_le (P := P) (R_p := R_p u) hS hRs.le
-  have hd : deriv (fun R' ↦ P (R' - R_p u) + S (R' - R_s u)) R = deriv P (R - R_p u) := by
-    rw [he.deriv_eq, deriv_comp_sub_const]
-  have hdd : iteratedDeriv 2 (fun R' ↦ P (R' - R_p u) + S (R' - R_s u)) R =
-      deriv (deriv P) (R - R_p u) := by
-    rw [he.iteratedDeriv_eq, iteratedDeriv_comp_sub_const, iteratedDeriv_succ,
-      iteratedDeriv_one]
+  have hd := deriv_cylinderProfile_of_lt (P := P) (R_p := R_p u) hS hRs
+  have hdd := iteratedDeriv_two_cylinderProfile_of_lt (P := P) (R_p := R_p u) hS hRs
   refine isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_le (δ := δ) hw_Q c hV h hc hcδ
     ?_ ?_ ?_ ?_ ?_ hR₄₀
   · simpa [hSR] using hP₀ (R - R_p u)

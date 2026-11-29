@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
 import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.SmoothLoop
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Gluing
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Basic
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints

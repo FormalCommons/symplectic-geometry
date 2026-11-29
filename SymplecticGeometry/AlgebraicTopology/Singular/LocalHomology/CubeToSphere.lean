@@ -7,7 +7,8 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import TauCeti.Geometry.Manifold.Orientation.Sphere
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Constructions
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Existence
 public import SymplecticGeometry.Topology.Circle.Degree.Square
 public import SymplecticGeometry.Topology.Homotopy.CubeToSphere
 import TauCeti.Geometry.Sphere.Connected
