@@ -55,6 +55,8 @@ symmetric, with no correction by conjugate derivatives.
 ## Main results
 
 * `SymplecticGeometry.quotientDel_apply_of_differentiableAt`: `∂ᵢ (f / h) = ∂ᵢf / h - f ∂ᵢh / h²`.
+* `SymplecticGeometry.quotientDel_div_eventuallyEq`: a common factor of `f` and `h` that does not
+  vanish near a point does not change `quotientDel f h` there.
 * `SymplecticGeometry.quotientDelJet_snd_apply_single_apply`: the entry `∂ⱼ ∂ᵢ (f / h)` in terms
   of `f`, `h` and their first and second Wirtinger derivatives.
 * `SymplecticGeometry.quotientDel_sub`, `SymplecticGeometry.quotientDelJet_sub`: `quotientDel`
@@ -147,6 +149,17 @@ theorem quotientDel_apply_of_differentiableAt (hf : DifferentiableAt ℝ f y)
       f y * wirtingerDeriv h y (EuclideanSpace.single i 1) / h y ^ 2 := by
   rw [quotientDel_apply, wirtingerDeriv_div_apply hf hh hy]
   field_simp
+
+/-- Dividing the numerator and the denominator by a common factor `G` does not change
+`quotientDel` near a point where `G` does not vanish. -/
+theorem quotientDel_div_eventuallyEq {G : EuclideanSpace ℂ σ → ℂ} (hG : ∀ᶠ w in 𝓝 z, G w ≠ 0) :
+    quotientDel (fun w ↦ f w / G w) (fun w ↦ h w / G w) =ᶠ[𝓝 z] quotientDel f h := by
+  filter_upwards [hG.eventually_nhds] with y hy
+  ext i
+  simp only [quotientDel_apply]
+  rw [Filter.EventuallyEq.wirtingerDeriv_eq]
+  filter_upwards [hy] with w hw
+  exact div_div_div_cancel_right₀ hw _ _
 
 /-- Where `f` and `h` are `C^(m+1)` and `h` does not vanish, `quotientDel f h` is `C^m`. -/
 theorem contDiffAt_quotientDel {m n : WithTop ℕ∞} (hf : ContDiffAt ℝ n f z)
