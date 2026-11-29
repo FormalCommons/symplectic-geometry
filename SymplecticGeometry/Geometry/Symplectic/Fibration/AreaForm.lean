@@ -160,7 +160,8 @@ theorem exists_restricts_isPositive_area [T2Space B] [SigmaCompactSpace B] [T2Sp
   obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ
     (fun i ↦ (A.trivAt i).baseSet) (fun i ↦ (A.trivAt i).open_baseSet)
     A.iUnion_baseSet_trivAt.ge
-  refine ⟨⟨_, (isSmoothForm_glueForm hA hρ σ₀).mem_smoothBundleForms⟩, fun b b' hb' ↦ ?_⟩
+  refine ⟨⟨_, (isSmoothForm_glueForm hA hρ fun _ ↦ σ₀).mem_smoothBundleForms⟩,
+    fun b b' hb' ↦ ?_⟩
   -- On the fibre over `b'`, the glued form combines the pull-backs of `σ₀` along the coordinate
   -- changes over `b'`, which are orientation-preserving diffeomorphisms `φ i`.
   have hφ : ∀ i, ∃ φ : F ≃ₘ⟮IF, IF⟯ F, i ∈ ρ.finsupport b' →

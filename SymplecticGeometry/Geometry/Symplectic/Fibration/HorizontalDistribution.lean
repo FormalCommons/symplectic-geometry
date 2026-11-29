@@ -767,14 +767,14 @@ private theorem isVerticallyClosed_glueForm [IsManifold IB ∞ B]
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsClosed)
     {ρ : SmoothPartitionOfUnity B IB B univ}
     (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet) {τ : SmoothTwoForm IM M}
-    (hτ : τ.val = MapFiber.Atlas.glueForm A ρ σ.val) : IsVerticallyClosed IB proj τ := by
+    (hτ : τ.val = MapFiber.Atlas.glueForm A ρ fun _ ↦ σ.val) : IsVerticallyClosed IB proj τ := by
   refine isVerticallyClosed_iff.2 fun x η₁ hη₁ η₂ hη₂ v ↦ ?_
   have hproj : ContMDiff IM IB ∞ proj := hA.contMDiff_proj
   set θ : B → RoughForm IM M ℝ 2 := fun i ↦
     TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) σ.val
   set dρ : B → RoughForm IM M ℝ (0 + 1) := fun i ↦
     mextDeriv (RoughForm.ofFunction IM (ρ i ∘ proj))
-  rw [hτ, funext (MapFiber.Atlas.glueForm_apply ρ σ.val),
+  rw [hτ, funext (MapFiber.Atlas.glueForm_apply ρ fun _ ↦ σ.val),
     mextDeriv_sum_finsupport_smul_mpullback_apply hρ
     (fun i ↦ (A.trivAt i).open_baseSet) hproj (g := fun i y ↦ (A.trivAt i y).2)
     (fun _ _ ↦ hA.contMDiffAt_snd_trivAt)
@@ -810,8 +810,8 @@ theorem exists_restrictsTo_isVerticallyClosed [IsManifold IB ∞ B] [FiniteDimen
     (fun i ↦ (A.trivAt i).baseSet) (fun i ↦ (A.trivAt i).open_baseSet)
     A.iUnion_baseSet_trivAt.ge
   let τ : SmoothTwoForm IM M :=
-    ⟨MapFiber.Atlas.glueForm A ρ σ.val,
-      (MapFiber.Atlas.isSmoothForm_glueForm hA hρ σ).mem_smoothBundleForms⟩
+    ⟨MapFiber.Atlas.glueForm A ρ fun _ ↦ σ.val,
+      (MapFiber.Atlas.isSmoothForm_glueForm hA hρ fun _ ↦ σ).mem_smoothBundleForms⟩
   exact ⟨τ, MapFiber.Atlas.restrictsTo_glueForm hA hH hρ rfl,
     isVerticallyClosed_glueForm hA hH hσ hρ rfl⟩
 

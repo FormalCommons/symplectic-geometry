@@ -174,18 +174,13 @@ theorem iteratedDeriv_two_leafContinuation (hχ : ContDiffAt ℝ 2 χ₁ r)
     iteratedDeriv 2 (leafContinuation χ₁ u) r = iteratedDeriv 2 χ₁ r +
       64 * u / √(64 * r ^ 2 + u) ^ 3 - 64 / √(64 * r ^ 2 + 1) ^ 3 := by
   have h1 : (0 : ℝ) < 64 * r ^ 2 + 1 := by positivity
-  have hs (c : ℝ) (hc : 0 < 64 * r ^ 2 + c) :
-      iteratedDeriv 2 (fun r ↦ √(64 * r ^ 2 + c)) r = 64 * c / √(64 * r ^ 2 + c) ^ 3 := by
-    have := iteratedDeriv_two_sqrt_sub (a := 64) (c := -c) (r := r) (by rwa [sub_neg_eq_add])
-    simp only [sub_neg_eq_add] at this
-    rw [this]
-    ring
   have hsu : ContDiffAt ℝ 2 (fun r ↦ √(64 * r ^ 2 + u)) r :=
     ContDiffAt.sqrt (by fun_prop) h.ne'
   have hs1 : ContDiffAt ℝ 2 (fun r ↦ √(64 * r ^ 2 + 1)) r :=
     ContDiffAt.sqrt (by fun_prop) h1.ne'
   rw [leafContinuation_eq_fun, iteratedDeriv_fun_sub (hχ.add hsu) hs1,
-    iteratedDeriv_fun_add hχ hsu, hs u h, hs 1 h1, mul_one]
+    iteratedDeriv_fun_add hχ hsu, iteratedDeriv_two_sqrt_mul_sq_add h,
+    iteratedDeriv_two_sqrt_mul_sq_add h1, mul_one]
 
 /-- For `0 < r` and `0 ≤ u`, the second derivative of the leaf `u` of the continuation differs
 from that of `χ₁` by at most `|u - 1| / (8 r³)`, where `χ₁` is `C²`. -/

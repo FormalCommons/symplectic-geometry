@@ -808,12 +808,11 @@ theorem parallelTransportIn_curveConcat (hn : 1 ≤ n) (hf : ContMDiff I J (n + 
     (hs : γ₁ 0 ∈ e.baseSet) (hy : y ∈ e'.baseSet) :
     hD.parallelTransportIn e e'' (curveConcat γ₁ γ₂) 0 1 =
       hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
-  have h0 : curveConcat γ₁ γ₂ 0 = γ₁ 0 := by rw [curveConcat_of_le (by norm_num), mul_zero]
   have ht : γ₁ 1 ∈ e'.baseSet := (h₁ 1 le_rfl).symm ▸ hy
   funext v
   rw [comp_apply, hD.parallelTransportIn_def e' e'' γ₂, h₂ 0 le_rfl, ← h₁ 1 le_rfl,
     ← e'.fiberInclusionMap_apply ht, hD.fiberInclusionMap_parallelTransportIn hn hf hfp hγ₁ hs ht,
-    e.fiberInclusionMap_apply hs, parallelTransportIn_def, h0,
+    e.fiberInclusionMap_apply hs, parallelTransportIn_def, curveConcat_zero,
     hD.parallelTransport_curveConcat hn hf hfp hγ₁ hγ₂ h₁ h₂ (e.proj_symm_apply' hs)]
 
 /-- **Transport along two joined curves, flattened at their ends, read in trivializations.** Let
