@@ -314,13 +314,11 @@ theorem exists_norm_conjWirtingerDeriv_badParameterMap_le {A : ℝ} (hA : 1 ≤ 
   simp only [ContinuousLinearMap.comp_apply]
   have hv : ‖v.1‖ ≤ ‖v‖ := norm_fst_le v
   have h₁ : ‖conjWirtingerDeriv (quotientDelJet g h) p.1 v.1‖ ≤ C₃ * ε * ‖v‖ :=
-    ((conjWirtingerDeriv (quotientDelJet g h) p.1).le_opNorm _).trans
-      (mul_le_mul (hUc.trans (by gcongr; exact le_max_left _ _)) hv (norm_nonneg _)
-        (by positivity))
+    (conjWirtingerDeriv (quotientDelJet g h) p.1).le_of_opNorm_le_of_le
+      (hUc.trans (by gcongr; exact le_max_left _ _)) hv
   have h₂ : ‖conjWirtingerDeriv L p.1 v.1‖ ≤ C₁ * ε * ‖v‖ :=
-    ((conjWirtingerDeriv L p.1).le_opNorm _).trans
-      (mul_le_mul (hLc.trans (by gcongr; exact le_max_left _ _)) hv (norm_nonneg _)
-        (by positivity))
+    (conjWirtingerDeriv L p.1).le_of_opNorm_le_of_le
+      (hLc.trans (by gcongr; exact le_max_left _ _)) hv
   calc _ ≤ ‖L p.1‖ * ‖conjWirtingerDeriv (quotientDelJet g h) p.1 v.1‖ +
         ‖conjWirtingerDeriv L p.1 v.1‖ * ‖V p‖ :=
         (norm_add_le _ _).trans (add_le_add ((L p.1).le_opNorm _)
@@ -433,8 +431,7 @@ theorem exists_norm_sub_badParameterMap_le_and_norm_conjWirtingerDeriv_le {A : �
       exact max_le this.1 this.2
     rw [show (fun x ↦ badParameterMap g h a (Φ a x)) = badParameterMap g h a ∘ Φ a from rfl,
       conjWirtingerDeriv_comp_continuousLinearEquiv, ContinuousLinearMap.comp_apply]
-    calc _ ≤ CR * ε * 1 := (ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul hd' hj
-          (norm_nonneg _) ((norm_nonneg _).trans hd'))
+    calc _ ≤ CR * ε * 1 := ContinuousLinearMap.le_of_opNorm_le_of_le _ hd' hj
       _ ≤ max CN (max CR 0) * ε := by
         rw [mul_one]
         exact mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) hε
