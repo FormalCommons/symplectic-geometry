@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Normed.Operator.Prod
 import TauCeti.Analysis.Calculus.SecondDerivative
 
 /-!
@@ -34,6 +35,8 @@ the constant factor with `TauCeti.fderiv_fderiv_const_smul`.
 For `f : E → F` and `g : E → G`, `fderiv_fderiv_prodMk_apply` computes the second derivative of
 `y ↦ (f y, g y)` componentwise, in the `fderiv (fderiv ·)` form of Tau Ceti's Levi form API. It
 is the case `i = 2` of Mathlib's `iteratedFDeriv_prodMk`, read through `iteratedFDeriv_two_apply`.
+For the first derivative, `norm_fderiv_prodMk_le` bounds its norm by the larger
+of the norms of the derivatives of `f` and `g`.
 -/
 
 public section
@@ -115,6 +118,15 @@ theorem fderiv_fderiv_prodMk_apply (hf : ContDiffAt 𝕜 2 f x) (hg : ContDiffAt
       (fderiv 𝕜 (fderiv 𝕜 f) x u w, fderiv 𝕜 (fderiv 𝕜 g) x u w) := by
   simpa [iteratedFDeriv_two_apply] using
     congr($(iteratedFDeriv_prodMk hf hg le_rfl) ![u, w])
+
+/-- The derivative of a pair `y ↦ (f y, g y)` has norm at most the larger of the norms of the
+derivatives of `f` and `g`. -/
+theorem norm_fderiv_prodMk_le :
+    ‖fderiv 𝕜 (fun y ↦ (f y, g y)) x‖ ≤ max ‖fderiv 𝕜 f x‖ ‖fderiv 𝕜 g x‖ := by
+  by_cases h : DifferentiableAt 𝕜 f x ∧ DifferentiableAt 𝕜 g x
+  · rw [h.1.fderiv_prodMk h.2, ContinuousLinearMap.opNorm_prod, Prod.norm_def]
+  · rw [fderiv_zero_of_not_differentiableAt fun hp ↦ h ⟨hp.fst, hp.snd⟩, norm_zero]
+    positivity
 
 end ProdMk
 
