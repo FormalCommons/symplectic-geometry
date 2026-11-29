@@ -653,9 +653,7 @@ theorem toLinearMap_modelDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
       complexLinearPart (stdComplexStructure ι).toLinearMap
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
-  rw [modelDel_def, modelDelWith_def,
-    toLinearMap_complexLinearPartContinuousLinearMap_smulIEquiv_apply,
-    LinearMap.coe_toContinuousLinearMap]
+  rw [modelDel_def, toLinearMap_modelDelWith, LinearMap.coe_toContinuousLinearMap]
 
 /-- The model `∂` of `f` at `z`, evaluated on `v`, is the complex-linear part
 `TauCeti.complexLinearPart` of the model connection of `f` at `z`, for `J₀` and multiplication

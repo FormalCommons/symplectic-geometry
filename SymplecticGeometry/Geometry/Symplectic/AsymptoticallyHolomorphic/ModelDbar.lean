@@ -475,6 +475,17 @@ theorem modelDbarWith_apply (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace 
     TauCeti.complexAntilinearPart_apply, coe_coe, ContinuousLinearEquiv.coe_coe,
     Complex.smulIEquiv_apply, smul_eq_mul]
 
+/-- As a real-linear map, the model `∂̄` of `f` at `z` for `J` is Tau Ceti's complex-antilinear
+part `TauCeti.complexAntilinearPart` of the model connection of `f` at `z`, for `J z` and
+multiplication by `i`. -/
+theorem toLinearMap_modelDbarWith (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    (modelDbarWith J f z : StdSpace ι →ₗ[ℝ] ℂ) =
+      complexAntilinearPart (J z : StdSpace ι →ₗ[ℝ] StdSpace ι)
+        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+        (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
+  rw [modelDbarWith_def, toLinearMap_complexAntilinearPartContinuousLinearMap_smulIEquiv_apply]
+
 /-- **Change of structure in the model `∂̄`.** For two fields `J` and `J'` of real-linear
 endomorphisms of `StdSpace ι`, the model `∂̄` of `f` for `J` at `z` is that for `J'` plus
 `(i / 2) L ∘ (J z - J' z)`, for `L` the model connection of `f` at `z`. -/
@@ -608,8 +619,7 @@ theorem toLinearMap_modelDelWith (J : StdSpace ι → StdSpace ι →L[ℝ] StdS
       complexLinearPart (J z : StdSpace ι →ₗ[ℝ] StdSpace ι)
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
-  rw [modelDelWith_def, toLinearMap_complexLinearPartContinuousLinearMap_apply,
-    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+  rw [modelDelWith_def, toLinearMap_complexLinearPartContinuousLinearMap_smulIEquiv_apply]
 
 theorem modelDelWith_apply (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ)
     (z v : StdSpace ι) :
