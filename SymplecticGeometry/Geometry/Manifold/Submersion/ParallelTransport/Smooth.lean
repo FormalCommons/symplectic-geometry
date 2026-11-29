@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Basic
 public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 public import SymplecticGeometry.Topology.FiberBundle.Basic
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import Mathlib.Dynamics.Flow
 public import TauCeti.Geometry.Diffeomorphism.Group
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
@@ -87,8 +88,8 @@ is the inverse of the lift at `T`. Both are smooth because transport along curve
 For trivializations `e e' : Bundle.Trivialization Z f` with fibre `Z`, transport is read in the
 model fibre as `TauCeti.IsEhresmannConnection.parallelTransportIn`: a point `v` goes to the
 second coordinate in `e'` of the transport of the point with coordinates `(γ s, v)` in `e`. When
-`e` and `e'` are `C^n` with `C^n` inverses, in the form of the fields of Tau Ceti's
-`TauCeti.MapFiber.Atlas.IsContMDiff`, this reading is a `C^n` diffeomorphism of `Z`; for a loop
+`e` and `e'` are `C^n` with `C^n` inverses (`Bundle.Trivialization.IsContMDiff`), this
+reading is a `C^n` diffeomorphism of `Z`; for a loop
 and `e = e'` it is the holonomy of the loop read in `e`. Its smoothness is the case of a constant
 family of curves of the smoothness of the reading in a family and in its two times
 (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param_times`), which composes
@@ -996,10 +997,8 @@ Hausdorff manifolds, `γ` a `C^(n+1)` curve in `B`, and `e`, `e'` trivialization
 `e = e'`, it is the holonomy of the loop read in `e`. -/
 def parallelTransportInDiffeomorph (e e' : Trivialization Z f) (γ : ℝ → B) (s t : ℝ)
     (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
-    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (he : ContMDiffOn I (J.prod IZ) n e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
-    (he' : ContMDiffOn I (J.prod IZ) n e' e'.source)
-    (he'_symm : ContMDiffOn (J.prod IZ) I n e'.toOpenPartialHomeomorph.symm e'.target)
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (he : e.IsContMDiff n J IZ I)
+    (he' : e'.IsContMDiff n J IZ I)
     (hs : γ s ∈ e.baseSet) (ht : γ t ∈ e'.baseSet) : Z ≃ₘ^n⟮IZ, IZ⟯ Z where
   toFun := hD.parallelTransportIn e e' γ s t
   invFun := hD.parallelTransportIn e' e γ t s
@@ -1009,19 +1008,19 @@ def parallelTransportInDiffeomorph (e e' : Trivialization Z f) (γ : ℝ → B) 
   right_inv v := by
     rw [hD.parallelTransportIn_parallelTransportIn hn hf hfp hγ e' ht hs,
       parallelTransportIn_self _ ht]
-  contMDiff_toFun := hD.contMDiff_parallelTransportIn hn hf hfp hγ he_symm he' hs ht
-  contMDiff_invFun := hD.contMDiff_parallelTransportIn hn hf hfp hγ he'_symm he ht hs
+  contMDiff_toFun :=
+    hD.contMDiff_parallelTransportIn hn hf hfp hγ he.contMDiffOn_symm he'.contMDiffOn hs ht
+  contMDiff_invFun :=
+    hD.contMDiff_parallelTransportIn hn hf hfp hγ he'.contMDiffOn_symm he.contMDiffOn ht hs
 
 /-- The diffeomorphism `parallelTransportInDiffeomorph` is the map `parallelTransportIn`. -/
 @[simp]
 theorem coe_parallelTransportInDiffeomorph (e e' : Trivialization Z f) (γ : ℝ → B) (s t : ℝ)
     (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
-    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (he : ContMDiffOn I (J.prod IZ) n e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
-    (he' : ContMDiffOn I (J.prod IZ) n e' e'.source)
-    (he'_symm : ContMDiffOn (J.prod IZ) I n e'.toOpenPartialHomeomorph.symm e'.target)
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (he : e.IsContMDiff n J IZ I)
+    (he' : e'.IsContMDiff n J IZ I)
     (hs : γ s ∈ e.baseSet) (ht : γ t ∈ e'.baseSet) :
-    ⇑(hD.parallelTransportInDiffeomorph e e' γ s t hn hf hfp hγ he he_symm he' he'_symm hs ht) =
+    ⇑(hD.parallelTransportInDiffeomorph e e' γ s t hn hf hfp hγ he he' hs ht) =
       hD.parallelTransportIn e e' γ s t :=
   (rfl)
 
@@ -1030,13 +1029,11 @@ read in `e'` and `e`. -/
 @[simp]
 theorem symm_parallelTransportInDiffeomorph (e e' : Trivialization Z f) (γ : ℝ → B) (s t : ℝ)
     (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
-    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (he : ContMDiffOn I (J.prod IZ) n e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
-    (he' : ContMDiffOn I (J.prod IZ) n e' e'.source)
-    (he'_symm : ContMDiffOn (J.prod IZ) I n e'.toOpenPartialHomeomorph.symm e'.target)
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (he : e.IsContMDiff n J IZ I)
+    (he' : e'.IsContMDiff n J IZ I)
     (hs : γ s ∈ e.baseSet) (ht : γ t ∈ e'.baseSet) :
-    (hD.parallelTransportInDiffeomorph e e' γ s t hn hf hfp hγ he he_symm he' he'_symm hs ht).symm =
-      hD.parallelTransportInDiffeomorph e' e γ t s hn hf hfp hγ he' he'_symm he he_symm ht hs :=
+    (hD.parallelTransportInDiffeomorph e e' γ s t hn hf hfp hγ he he' hs ht).symm =
+      hD.parallelTransportInDiffeomorph e' e γ t s hn hf hfp hγ he' he ht hs :=
   (rfl)
 
 /-- A set of diffeomorphisms of the model fibre contains some diffeomorphism whose underlying map
@@ -1044,13 +1041,11 @@ is transport from `s` to `t` read in `e` and `e'` exactly when it contains the d
 `parallelTransportInDiffeomorph`. -/
 theorem exists_mem_coe_eq_parallelTransportIn_iff (e e' : Trivialization Z f) (γ : ℝ → B)
     (s t : ℝ) (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
-    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (he : ContMDiffOn I (J.prod IZ) n e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
-    (he' : ContMDiffOn I (J.prod IZ) n e' e'.source)
-    (he'_symm : ContMDiffOn (J.prod IZ) I n e'.toOpenPartialHomeomorph.symm e'.target)
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (he : e.IsContMDiff n J IZ I)
+    (he' : e'.IsContMDiff n J IZ I)
     (hs : γ s ∈ e.baseSet) (ht : γ t ∈ e'.baseSet) (S : Set (Z ≃ₘ^n⟮IZ, IZ⟯ Z)) :
     (∃ φ ∈ S, ⇑φ = hD.parallelTransportIn e e' γ s t) ↔
-      hD.parallelTransportInDiffeomorph e e' γ s t hn hf hfp hγ he he_symm he' he'_symm hs ht ∈
+      hD.parallelTransportInDiffeomorph e e' γ s t hn hf hfp hγ he he' hs ht ∈
         S :=
   ⟨fun ⟨_, hφ, h⟩ ↦
       DFunLike.coe_injective (h.trans (coe_parallelTransportInDiffeomorph ..).symm) ▸ hφ,
@@ -1061,10 +1056,9 @@ diffeomorphism of the model fibre. -/
 @[simp]
 theorem parallelTransportInDiffeomorph_self (e : Trivialization Z f) (γ : ℝ → B) (s : ℝ)
     (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
-    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (he : ContMDiffOn I (J.prod IZ) n e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (he : e.IsContMDiff n J IZ I)
     (hs : γ s ∈ e.baseSet) :
-    hD.parallelTransportInDiffeomorph e e γ s s hn hf hfp hγ he he_symm he he_symm hs hs = 1 :=
+    hD.parallelTransportInDiffeomorph e e γ s s hn hf hfp hγ he he hs hs = 1 :=
   DFunLike.ext _ _ (hD.parallelTransportIn_self hs)
 
 /-- Transport from `s` to `t` read in `e` and `e'`, followed by transport from `t` to `u` read in
@@ -1074,16 +1068,13 @@ model fibre. -/
 theorem parallelTransportInDiffeomorph_mul_parallelTransportInDiffeomorph
     (e e' e'' : Trivialization Z f) (γ : ℝ → B) (s t u : ℝ) (hn : 1 ≤ n)
     (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f) (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ)
-    (he : ContMDiffOn I (J.prod IZ) n e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
-    (he' : ContMDiffOn I (J.prod IZ) n e' e'.source)
-    (he'_symm : ContMDiffOn (J.prod IZ) I n e'.toOpenPartialHomeomorph.symm e'.target)
-    (he'' : ContMDiffOn I (J.prod IZ) n e'' e''.source)
-    (he''_symm : ContMDiffOn (J.prod IZ) I n e''.toOpenPartialHomeomorph.symm e''.target)
+    (he : e.IsContMDiff n J IZ I)
+    (he' : e'.IsContMDiff n J IZ I)
+    (he'' : e''.IsContMDiff n J IZ I)
     (hs : γ s ∈ e.baseSet) (ht : γ t ∈ e'.baseSet) (hu : γ u ∈ e''.baseSet) :
-    hD.parallelTransportInDiffeomorph e' e'' γ t u hn hf hfp hγ he' he'_symm he'' he''_symm ht hu *
-        hD.parallelTransportInDiffeomorph e e' γ s t hn hf hfp hγ he he_symm he' he'_symm hs ht =
-      hD.parallelTransportInDiffeomorph e e'' γ s u hn hf hfp hγ he he_symm he'' he''_symm hs hu :=
+    hD.parallelTransportInDiffeomorph e' e'' γ t u hn hf hfp hγ he' he'' ht hu *
+        hD.parallelTransportInDiffeomorph e e' γ s t hn hf hfp hγ he he' hs ht =
+      hD.parallelTransportInDiffeomorph e e'' γ s u hn hf hfp hγ he he'' hs hu :=
   DFunLike.ext _ _ (hD.parallelTransportIn_parallelTransportIn hn hf hfp hγ e'' hs ht u)
 
 /-- **Change of trivializations.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper
