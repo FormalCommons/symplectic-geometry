@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import TauCeti.Geometry.Diffeomorphism.Topology
 import SymplecticGeometry.Geometry.Diffeomorphism.Smoothing
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
