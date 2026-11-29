@@ -61,6 +61,8 @@ only through Tau Ceti.
 * `SymplecticGeometry.isClosed_ruledForm`, `SymplecticGeometry.hasFiberIntegralOne_ruledForm`:
   the normalized Weinstein form is closed and has fibre integral `1` for the complex orientation
   of the Riemann sphere.
+* `SymplecticGeometry.mpullback_poleSection_ruledForm`: its pull-back along the pole section
+  through a fixed point `z` is the value of the moment map at `z` times the curvature of `α`.
 * `SymplecticGeometry.mpullback_poleSection_zero_ruledForm`,
   `SymplecticGeometry.mpullback_poleSection_infty_ruledForm`: its pull-backs along the pole
   sections are `0` and `-(2π)⁻¹` times the curvature of `α`.
@@ -84,7 +86,9 @@ variable (S : ClosedConnectedOrientedSurface)
 
 /-- **The coefficients of a degree-two class on the ruled surface.** For a de Rham class `a` of
 degree two on `ruledSurface S`, the pair of integrals over `S`, for its orientation `S.o`, of the
-pull-backs of `a` along the pole section through `0` and along the pole section through `∞`. -/
+pull-backs of `a` along the pole section through `0` and along the pole section through `∞`.
+The first component is McDuff–Salamon's `μ₋`, for the section `B_{-1}` through `0`, and the
+second is `μ₊`, for the section `B_{+1}` through `∞`. -/
 noncomputable def ruledCoefficients :
     deRhamCohomology ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2 →ₗ[ℝ] ℝ × ℝ :=
   (deRhamCohomology.integral S.o ∘ₗ deRhamCohomology.map
@@ -95,8 +99,8 @@ noncomputable def ruledCoefficients :
       (contMDiff_poleSection S OnePoint.circle_smul_infty) 2)
 
 /-- The coefficients of a class `a` are the integrals over `S` of its pull-backs along the pole
-section through `0` (first component) and along the pole section through `∞` (second
-component). -/
+section through `0` (first component, `μ₋`, for `B_{-1}`) and along the pole section through `∞`
+(second component, `μ₊`, for `B_{+1}`). -/
 theorem ruledCoefficients_apply (a : deRhamCohomology ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2) :
     ruledCoefficients S a =
       (deRhamCohomology.integral S.o (deRhamCohomology.map
@@ -108,8 +112,8 @@ theorem ruledCoefficients_apply (a : deRhamCohomology ((𝓡 2).prod 𝓘(ℝ, �
   (rfl)
 
 /-- The coefficients of the class of a closed two-form `φ` on the ruled surface are the integrals
-over `S` of the pull-backs of `φ` along the pole section through `0` (first component) and along
-the pole section through `∞` (second component). -/
+over `S` of the pull-backs of `φ` along the pole section through `0` (first component, `μ₋`, for
+`B_{-1}`) and along the pole section through `∞` (second component, `μ₊`, for `B_{+1}`). -/
 @[simp]
 theorem ruledCoefficients_mk (φ : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2) :
     ruledCoefficients S (deRhamCohomology.mk _ 2 φ) =
@@ -200,16 +204,23 @@ theorem hasFiberIntegralOne_ruledForm (hα : IsCircleConnectionForm α) :
           (isContMDiff_ruledSurfaceAtlas S), complexCurveOrientation_def]
       exact OnePoint.integralTopForm_fubiniStudyForm
 
+/-- The pull-back of the normalized Weinstein form along the pole section through a fixed point
+`z` of the circle action is the value of the moment map `OnePoint.circleMomentMap z` on
+`circleLieGenerator` times the curvature of `α`. -/
+theorem mpullback_poleSection_ruledForm (hα : IsCircleConnectionForm α) {z : OnePoint ℂ}
+    (hz : ∀ u : Circle, u • z = z) :
+    SmoothForm.mpullback (poleSection S z hz) (contMDiff_poleSection S hz) (ruledForm S hα).val =
+      OnePoint.circleMomentMap z circleLieGenerator • hα.curvature := by
+  refine (SmoothForm.mpullback_congr _ (AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2)
+      𝓘(ℝ, ℂ) hz) (funext (poleSection_def S _ hz)) _).trans ?_
+  rw [ruledForm_val, hα.mpullback_fixedPointSection_associatedForm]
+
 /-- The pull-back of the normalized Weinstein form along the pole section through `0` vanishes,
 since the moment map vanishes at `0`. -/
 theorem mpullback_poleSection_zero_ruledForm (hα : IsCircleConnectionForm α) :
     SmoothForm.mpullback (poleSection S ((0 : ℂ) : OnePoint ℂ) OnePoint.circle_smul_zero)
       (contMDiff_poleSection S OnePoint.circle_smul_zero) (ruledForm S hα).val = 0 := by
-  refine (SmoothForm.mpullback_congr _ (AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2)
-      𝓘(ℝ, ℂ) OnePoint.circle_smul_zero)
-      (funext (poleSection_def S _ OnePoint.circle_smul_zero)) _).trans ?_
-  rw [ruledForm_val, hα.mpullback_fixedPointSection_associatedForm, OnePoint.circleMomentMap_zero]
-  simp
+  simp [mpullback_poleSection_ruledForm, OnePoint.circleMomentMap_zero]
 
 /-- The pull-back of the normalized Weinstein form along the pole section through `∞` is
 `-(2π)⁻¹` times the curvature of `α`, since the height is `1` at `∞`. -/
@@ -217,15 +228,12 @@ theorem mpullback_poleSection_infty_ruledForm (hα : IsCircleConnectionForm α) 
     SmoothForm.mpullback (poleSection S OnePoint.infty OnePoint.circle_smul_infty)
       (contMDiff_poleSection S OnePoint.circle_smul_infty) (ruledForm S hα).val =
       (-(2 * π)⁻¹) • hα.curvature := by
-  refine (SmoothForm.mpullback_congr _ (AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2)
-      𝓘(ℝ, ℂ) OnePoint.circle_smul_infty)
-      (funext (poleSection_def S _ OnePoint.circle_smul_infty)) _).trans ?_
-  rw [ruledForm_val, hα.mpullback_fixedPointSection_associatedForm,
-    OnePoint.circleMomentMap_apply_circleLieGenerator, OnePoint.fubiniStudyHeight_infty,
-    neg_div, one_div]
+  rw [mpullback_poleSection_ruledForm, OnePoint.circleMomentMap_apply_circleLieGenerator,
+    OnePoint.fubiniStudyHeight_infty, neg_div, one_div]
 
 /-- **The coefficients of the normalized Weinstein form** are `0` along the pole section through
-`0` and `1` along the pole section through `∞`. The second is `-(2π)⁻¹` times the integral of
+`0` and `1` along the pole section through `∞`: `μ₋ = 0` for `B_{-1}` (first component) and
+`μ₊ = 1` for `B_{+1}` (second component). The second is `-(2π)⁻¹` times the integral of
 the curvature of `α`, which is the Chern number `1` of the clutching line bundle
 (`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`). It has priority over
 `ruledCoefficients_mk`, which also matches its left side. -/
