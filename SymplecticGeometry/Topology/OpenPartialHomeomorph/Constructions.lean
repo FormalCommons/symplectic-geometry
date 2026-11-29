@@ -43,26 +43,27 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] (e e' : OpenPar
 
 /-- The partial equivalence underlying the disjoint union of two open partial homeomorphisms is
 the disjoint union of their partial equivalences. -/
+@[simp]
 theorem disjointUnion_toPartialEquiv :
     (e.disjointUnion e' Hs Ht).toPartialEquiv =
       e.toPartialEquiv.disjointUnion e'.toPartialEquiv Hs Ht :=
   (rfl)
 
-@[simp]
 theorem disjointUnion_source : (e.disjointUnion e' Hs Ht).source = e.source ∪ e'.source := by
   rw [disjointUnion_toPartialEquiv, PartialEquiv.disjointUnion_source]
 
-@[simp]
 theorem disjointUnion_target : (e.disjointUnion e' Hs Ht).target = e.target ∪ e'.target := by
   rw [disjointUnion_toPartialEquiv, PartialEquiv.disjointUnion_target]
 
 /-- The disjoint union of `e` and `e'` is `e` on the source of `e` and `e'` elsewhere. -/
+@[simp]
 theorem coe_disjointUnion : ⇑(e.disjointUnion e' Hs Ht) = e.source.piecewise e e' := by
   rw [← coe_toPartialEquiv, disjointUnion_toPartialEquiv, PartialEquiv.disjointUnion_apply,
     coe_toPartialEquiv, coe_toPartialEquiv]
 
 /-- The inverse of the disjoint union of `e` and `e'` is the inverse of `e` on the target of `e`
 and that of `e'` elsewhere. -/
+@[simp]
 theorem coe_disjointUnion_symm :
     ⇑(e.disjointUnion e' Hs Ht).symm = e.target.piecewise e.symm e'.symm := by
   rw [← coe_toPartialEquiv_symm, disjointUnion_toPartialEquiv,
