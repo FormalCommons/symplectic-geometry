@@ -538,6 +538,17 @@ theorem toLinearMap_modelDbarWith (J : StdSpace ι → StdSpace ι →L[ℝ] Std
         (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
   rw [modelDbarWith_def, toLinearMap_complexAntilinearPartContinuousLinearMap_smulIEquiv_apply]
 
+/-- The model `∂̄` of `f` at `z` for `J`, evaluated on `v`, is Tau Ceti's complex-antilinear part
+`TauCeti.complexAntilinearPart` of the model connection of `f` at `z`, for `J z` and
+multiplication by `i`, evaluated on `v`. -/
+theorem modelDbarWith_apply_eq_complexAntilinearPart
+    (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
+    modelDbarWith J f z v =
+      complexAntilinearPart (J z : StdSpace ι →ₗ[ℝ] StdSpace ι)
+        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+        (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) v := by
+  rw [← toLinearMap_modelDbarWith, ContinuousLinearMap.coe_coe]
+
 /-- **Change of structure in the model `∂̄`.** For two fields `J` and `J'` of real-linear
 endomorphisms of `StdSpace ι`, the model `∂̄` of `f` for `J` at `z` is that for `J'` plus
 `(i / 2) L ∘ (J z - J' z)`, for `L` the model connection of `f` at `z`. -/
@@ -672,6 +683,17 @@ theorem toLinearMap_modelDelWith (J : StdSpace ι → StdSpace ι →L[ℝ] StdS
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
   rw [modelDelWith_def, toLinearMap_complexLinearPartContinuousLinearMap_smulIEquiv_apply]
+
+/-- The model `∂` of `f` at `z` for `J`, evaluated on `v`, is Tau Ceti's complex-linear part
+`TauCeti.complexLinearPart` of the model connection of `f` at `z`, for `J z` and multiplication
+by `i`, evaluated on `v`. -/
+theorem modelDelWith_apply_eq_complexLinearPart (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
+    modelDelWith J f z v =
+      complexLinearPart (J z : StdSpace ι →ₗ[ℝ] StdSpace ι)
+        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+        (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) v := by
+  rw [← toLinearMap_modelDelWith, ContinuousLinearMap.coe_coe]
 
 theorem modelDelWith_apply (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ)
     (z v : StdSpace ι) :

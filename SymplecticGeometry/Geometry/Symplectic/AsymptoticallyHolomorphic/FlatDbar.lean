@@ -663,7 +663,7 @@ theorem modelDel_apply_eq_complexLinearPart (f : StdSpace ι → ℂ) (z v : Std
       complexLinearPart (stdComplexStructure ι).toLinearMap
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) v := by
-  rw [← toLinearMap_modelDel, ContinuousLinearMap.coe_coe]
+  rw [modelDel_def, modelDelWith_apply_eq_complexLinearPart, coe_stdComplexStructureCLM]
 
 theorem modelDel_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
     modelDel f z v = (2⁻¹ : ℝ) •
