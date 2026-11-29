@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Conv
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Calculus.MeanValue
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.NearBottom
 
@@ -164,11 +164,9 @@ theorem sqrt_sq_sub_div_eight_add_le_const_add_right {δ w u x a R_p R_s R_T R :
   have hPx : 7 / 4 * (R - R_p - a) ≤ P (R - R_p) := by
     rcases le_total (R - R_p) a with h | h
     · nlinarith [hP₀ (R - R_p)]
-    have := (convex_Ici a).mul_sub_le_image_sub_of_le_deriv hP.continuous.continuousOn
-      (fun y _ ↦ (hP y).differentiableWithinAt) (fun y hy ↦ by
-        rw [interior_Ici] at hy
-        exact (hP' (mem_Ici.2 hy.out.le)).ge) a (mem_Ici.2 le_rfl) (R - R_p) (mem_Ici.2 h) h
-    linarith [hP₀ a]
+    linarith [hP₀ a,
+      add_mul_sub_le_of_le_deriv_Ioi hP.continuous.continuousOn hP.differentiableOn
+        (fun y hy ↦ (hP' (mem_Ici_of_Ioi hy)).ge) h]
   linarith [hS (R - R_s)]
 
 /-! ### The leaf over `R` -/
