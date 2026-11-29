@@ -13,6 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 * `Real.eventually_lt_rpow`: for every `R` and every exponent `a > 0`, `R < k ^ a` for all
   large natural numbers `k`.
+* `Real.eventually_lt_sqrt`: for every `R`, `R < √k` for all large natural numbers `k`.
 * `Real.eventually_lt_mul_sqrt`: for every `R` and every `ρ > 0`, `R < ρ * √k` for all large
   natural numbers `k`, so that a ball of fixed radius `R` eventually lies in the ball of radius
   `ρ * √k` on which rescaled charts are defined.
@@ -37,6 +38,10 @@ namespace Real
 theorem eventually_lt_rpow (R : ℝ) {a : ℝ} (ha : 0 < a) :
     ∀ᶠ k : ℕ in Filter.atTop, R < (k : ℝ) ^ a :=
   ((tendsto_rpow_atTop ha).comp tendsto_natCast_atTop_atTop).eventually_gt_atTop R
+
+/-- For every `R`, `R < √k` for all large natural numbers `k`. -/
+theorem eventually_lt_sqrt (R : ℝ) : ∀ᶠ k : ℕ in Filter.atTop, R < √k :=
+  (tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).eventually_gt_atTop R
 
 /-- For every `R` and every `ρ > 0`, `R < ρ * √k` for all large natural numbers `k`. -/
 theorem eventually_lt_mul_sqrt (R : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
