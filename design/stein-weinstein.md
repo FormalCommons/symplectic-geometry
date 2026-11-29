@@ -3622,8 +3622,8 @@ sign of *Liouville structures*.
   (`IsCircleConnectionForm`) and its curvature `k • F_α`, so that
   `IsCircleConnectionForm.mpullback_curvature` gives
   $dA=\pi^*(k F_\alpha)$; the curvature comes from
-  `mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul` for the
-  tautological section `φ ↦ φ 1` over `S`. Also the transport of the fibre metric
+  `mextDeriv_connectionCovector_apply` for the unit section `τ 1` of a
+  smooth local section `τ` of `S`. Also the transport of the fibre metric
   of `ι *ᵖ PowerBundle P k` to the normal bundle of a transverse zero set
   along `normalSpaceEquivOfTransverseSection`, and the identification of
   `PowerBundle (ι *ᵖ P) k` with `ι *ᵖ PowerBundle P k` (Tau Ceti's
