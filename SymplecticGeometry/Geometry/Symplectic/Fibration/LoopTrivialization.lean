@@ -9,6 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.OfContMDiff
+import SymplecticGeometry.Geometry.Diffeomorphism.SmoothFamily
 import TauCeti.Algebra.Order.ToIntervalMod
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
@@ -39,6 +41,10 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
   trivialization along `γ`.
 * `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.diffeomorph`: the slice of `Φ` at time
   `t` read in a chart of `A`, as a diffeomorphism of `F`.
+* `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.diffeomorphIn`: the slice of `Φ` at
+  time `t` read in a trivialization `e` of `proj` whose coordinate changes with the charts of `A`
+  preserve `σ`, as a diffeomorphism of `F`; when the coordinate changes of `A` preserve `σ`,
+  for a chart of `A` it is `diffeomorph` (`diffeomorphIn_trivAt`).
 * `TauCeti.MapFiber.Atlas.HasSymplecticTrivializationsAlongLoops A IB IM σ`: every smooth
   `1`-periodic loop of `B` has a symplectic trivialization along it.
 * `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.transportBack`: transport along `γ`
@@ -65,6 +71,14 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
 * `HasStructureGroup.exists_family_coordChange`: along a smooth curve inside one base set of a
   smooth atlas with structure group `G`, the coordinate changes into another chart are a family
   in `G`, jointly smooth on the open set of times where they are defined.
+* `IsSymplecticTrivializationAlong.diffeomorphIn_mem`,
+  `IsSymplecticTrivializationAlong.contMDiffOn_diffeomorphIn`,
+  `IsSymplecticTrivializationAlong.contMDiffOn_inv_diffeomorphIn`: the readings in `e` preserve
+  `σ`, and they and their inverses are jointly smooth on the open set of times `t` with
+  `γ t ∈ e.baseSet`.
+* `IsSymplecticTrivializationAlong.diffeomorphIn_mul_inv_mem_isotopyStabilizer`: if `γ` maps the
+  interval between `s` and `t` into the base set of `e`, the reading at `t` times the inverse of
+  the reading at `s` lies in the isotopy stabilizer of `σ`.
 * `ContMDiff.contMDiff_periodic_range_subset_comp_add_mul`: a segment of a curve inside a set,
   run forth and back by `t ↦ γ (a + (c - a) * h t)`, is a loop inside that set; by
   `TauCeti.IsEhresmannConnection.parallelTransportIn_comp_add_mul_half`, transport along it up
@@ -97,6 +111,11 @@ argument. This follows the proof of
 `TauCeti.IsEhresmannConnection.mfderiv_transportedCylinder_one_apply`. Its image under `Φ` is a
 transport curve (`apply_transportBack_symm`), which is horizontal, and the chain rule gives the
 claim.
+
+`contMDiffOn_inv_diffeomorphIn` applies the library's
+`Diffeomorph.contMDiffOn_inv_apply_of_isOpen` to the readings, over the open set of times at
+which `γ` lies in the base set of `e`. `diffeomorphIn_mul_inv_mem_isotopyStabilizer` applies the
+library's `TauCeti.SmoothForm.mul_inv_mem_isotopyStabilizer_of_contMDiffOn` to the readings.
 
 ## References
 
@@ -423,6 +442,122 @@ theorem HasStructureGroup.exists_family_coordChange {G : Subgroup (F ≃ₘ⟮IF
     fun s hs ↦ ⟨(g (γ s)).property, (hg _ ⟨hγb (mem_range_self s), hs⟩).1⟩, ?_⟩
   exact hgs.comp ((hγ.comp contMDiff_fst).prodMk contMDiff_snd).contMDiffOn
     fun q hq ↦ ⟨⟨hγb (mem_range_self _), hq.1⟩, mem_univ _⟩
+
+namespace IsSymplecticTrivializationAlong
+
+/-! ### Readings in a symplectic trivialization over an open set -/
+
+variable {A} {σ : SmoothTwoForm IF F} {γ : ℝ → B} {Φ : ℝ × F → M}
+  (hΦ : A.IsSymplecticTrivializationAlong IM σ γ Φ) {e : Bundle.Trivialization F proj}
+include hΦ
+
+/-- Read in a trivialization `e` whose coordinate changes with the charts of `A` preserve `σ`,
+the slice of `Φ` at a time `t` with `γ t` in the base set of `e` is a diffeomorphism of `F`
+preserving `σ`. -/
+theorem exists_mem_diffeomorphStabilizer_apply_snd
+    (he : e.CoordChangeMem A (SmoothForm.diffeomorphStabilizer σ)) {t : ℝ}
+    (ht : γ t ∈ e.baseSet) :
+    ∃ φ ∈ SmoothForm.diffeomorphStabilizer σ, ∀ v, (e (Φ (t, v))).2 = φ v := by
+  have hb := A.mem_baseSet_trivAt (γ t)
+  obtain ⟨ψ, hψ, hψe⟩ := he.exists_mem_coe_eq_coordChange_trivAt (γ t) hb ht
+  refine ⟨ψ * hΦ.diffeomorph t (γ t) hb, mul_mem hψ (hΦ.diffeomorph_mem t (γ t) hb), fun v ↦ ?_⟩
+  rw [Diffeomorph.coe_mul, comp_apply, hψe, diffeomorph_apply, ← hΦ.proj_apply t v,
+    Bundle.Trivialization.coordChange_apply_snd _ _ (hΦ.proj_apply t v ▸ hb)]
+
+/-- The slice of a symplectic trivialization `Φ` at time `t`, read in a trivialization `e` of
+`proj` whose coordinate changes with the charts of `A` preserve `σ` and whose base set contains
+`γ t`, as a diffeomorphism of the model fibre: `v ↦ (e (Φ (t, v))).2` (`coe_diffeomorphIn`).
+For a chart `A.trivAt b` of an atlas with structure group preserving `σ`, it is
+`hΦ.diffeomorph t b hb` (`diffeomorphIn_trivAt`). -/
+def diffeomorphIn (he : e.CoordChangeMem A (SmoothForm.diffeomorphStabilizer σ)) (t : ℝ)
+    (ht : γ t ∈ e.baseSet) : F ≃ₘ⟮IF, IF⟯ F :=
+  (hΦ.exists_mem_diffeomorphStabilizer_apply_snd he ht).choose
+
+variable (he : e.CoordChangeMem A (SmoothForm.diffeomorphStabilizer σ))
+
+/-- The reading `hΦ.diffeomorphIn he t ht` is the slice of `Φ` at time `t` read in `e`. -/
+theorem coe_diffeomorphIn (t : ℝ) (ht : γ t ∈ e.baseSet) :
+    ⇑(hΦ.diffeomorphIn he t ht) = fun v ↦ (e (Φ (t, v))).2 :=
+  funext fun v ↦ ((hΦ.exists_mem_diffeomorphStabilizer_apply_snd he ht).choose_spec.2 v).symm
+
+/-- The reading `hΦ.diffeomorphIn he t ht` sends `v` to the coordinate of `Φ (t, v)` in `e`. -/
+@[simp]
+theorem diffeomorphIn_apply (t : ℝ) (ht : γ t ∈ e.baseSet) (v : F) :
+    hΦ.diffeomorphIn he t ht v = (e (Φ (t, v))).2 := by
+  rw [hΦ.coe_diffeomorphIn]
+
+/-- The readings of a symplectic trivialization in `e` preserve `σ`. -/
+theorem diffeomorphIn_mem (t : ℝ) (ht : γ t ∈ e.baseSet) :
+    hΦ.diffeomorphIn he t ht ∈ SmoothForm.diffeomorphStabilizer σ :=
+  (hΦ.exists_mem_diffeomorphStabilizer_apply_snd he ht).choose_spec.1
+
+omit he in
+/-- For an atlas whose coordinate changes preserve `σ`, the reading of `Φ` in a chart
+`A.trivAt b` is the slice `hΦ.diffeomorph t b hb`. -/
+theorem diffeomorphIn_trivAt (hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
+    (t : ℝ) (b : B) (hb : γ t ∈ (A.trivAt b).baseSet) :
+    hΦ.diffeomorphIn (hS.coordChangeMem_trivAt b) t hb = hΦ.diffeomorph t b hb :=
+  DFunLike.coe_injective (by rw [coe_diffeomorphIn, coe_diffeomorph])
+
+omit he in
+/-- **The readings are jointly smooth.** For a smooth trivialization `e` compatible with `A`
+through the diffeomorphisms preserving `σ`, the map `(t, v) ↦ (e (Φ (t, v))).2`, which at each
+time `t` with `γ t ∈ e.baseSet` is `hΦ.diffeomorphIn _ t _`, is smooth on the set of such times
+times `F`. -/
+theorem contMDiffOn_diffeomorphIn
+    (he : e.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ)) :
+    ContMDiffOn (𝓘(ℝ, ℝ).prod IF) IF ∞ (fun p : ℝ × F ↦ (e (Φ p)).2)
+      ((γ ⁻¹' e.baseSet) ×ˢ univ) :=
+  contMDiff_snd.comp_contMDiffOn (he.isContMDiff.contMDiffOn.comp hΦ.contMDiff.contMDiffOn
+    fun p hp ↦ e.mem_source.2 (hΦ.proj_apply p.1 p.2 ▸ hp.1))
+
+omit he in
+/-- **The inverse readings are jointly smooth.** For a smooth trivialization `e` compatible with
+`A` through the diffeomorphisms preserving `σ`, and any family `ψ` of diffeomorphisms of `F` that
+is the reading of `Φ` in `e` at each time `t` with `γ t ∈ e.baseSet`, the map
+`(t, w) ↦ (ψ t)⁻¹ w` is smooth on the set of such times times `F`. -/
+theorem contMDiffOn_inv_diffeomorphIn [CompleteSpace EF] [BoundarylessManifold IF F]
+    (he : e.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ))
+    {ψ : ℝ → F ≃ₘ⟮IF, IF⟯ F}
+    (hψ : ∀ t (ht : γ t ∈ e.baseSet), ψ t = hΦ.diffeomorphIn he.coordChangeMem t ht) :
+    ContMDiffOn (𝓘(ℝ, ℝ).prod IF) IF ∞ (fun p : ℝ × F ↦ (ψ p.1)⁻¹ p.2)
+      ((γ ⁻¹' e.baseSet) ×ˢ univ) := by
+  rcases isEmpty_or_nonempty F with hF | ⟨⟨v₀⟩⟩
+  · exact fun p _ ↦ isEmptyElim p.2
+  -- The set of times over the base set of `e` is the slice of `Φ ⁻¹' e.source` at `v₀`.
+  have hopen : IsOpen (γ ⁻¹' e.baseSet) := by
+    have h : γ ⁻¹' e.baseSet = (fun t ↦ (t, v₀)) ⁻¹' (Φ ⁻¹' e.source) := by
+      ext t
+      simp [e.mem_source, hΦ.proj_apply]
+    rw [h]
+    exact (e.open_source.preimage hΦ.contMDiff.continuous).preimage (by fun_prop)
+  refine Diffeomorph.contMDiffOn_inv_apply_of_isOpen hopen (by simp) ?_
+  exact (hΦ.contMDiffOn_diffeomorphIn he).congr fun p hp ↦ by simp [hψ _ hp.1]
+
+omit he in
+/-- **The isotopy condition over an interval.** If `γ` maps the interval between `s` and `t`
+into the base set of a smooth trivialization `e` compatible with `A` through the diffeomorphisms
+preserving `σ`, then the reading of `Φ` in `e` at `t`, times the inverse of the reading at `s`,
+lies in the isotopy stabilizer of `σ`. -/
+theorem diffeomorphIn_mul_inv_mem_isotopyStabilizer [CompleteSpace EF] [BoundarylessManifold IF F]
+    (he : e.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ)) {s t : ℝ}
+    (hst : γ '' uIcc s t ⊆ e.baseSet) (hs : γ s ∈ e.baseSet) (ht : γ t ∈ e.baseSet) :
+    hΦ.diffeomorphIn he.coordChangeMem t ht * (hΦ.diffeomorphIn he.coordChangeMem s hs)⁻¹ ∈
+      SmoothForm.isotopyStabilizer σ := by
+  classical
+  let φ : ℝ → F ≃ₘ⟮IF, IF⟯ F := fun r ↦
+    if h : γ r ∈ e.baseSet then hΦ.diffeomorphIn he.coordChangeMem r h else 1
+  have hφ (r : ℝ) (h : γ r ∈ e.baseSet) : φ r = hΦ.diffeomorphIn he.coordChangeMem r h :=
+    dite_eq_left h
+  rw [← hφ t ht, ← hφ s hs]
+  refine SmoothForm.mul_inv_mem_isotopyStabilizer_of_contMDiffOn ?_ fun r hr ↦ ?_
+  · refine ((hΦ.contMDiffOn_diffeomorphIn he).mono
+      (prod_mono (image_subset_iff.1 hst) subset_rfl)).congr fun p hp ↦ ?_
+    rw [hφ p.1 (hst (mem_image_of_mem γ hp.1)), diffeomorphIn_apply]
+  · rw [hφ r (hst (mem_image_of_mem γ hr))]
+    exact hΦ.diffeomorphIn_mem _ _ _
+
+end IsSymplecticTrivializationAlong
 
 section Transport
 
