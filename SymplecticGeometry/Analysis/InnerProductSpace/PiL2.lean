@@ -10,7 +10,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.InnerProductSpace.Dual
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
-import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod
+import SymplecticGeometry.Analysis.Calculus.FDeriv.ProdMk
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
@@ -96,7 +96,7 @@ basis is nonzero.
   `EuclideanSpace 𝕜 ι` to pairs of a vector and an endomorphism of `EuclideanSpace 𝕜 σ`, a
   bound on `‖DT(x) v‖` from bounds on the derivatives of the coordinates and the matrix entries
   of its columns, by the two bounds above and the library's
-  `SymplecticGeometry.norm_fderiv_prodMk_le`.
+  `norm_fderiv_prodMk_le`.
 -/
 
 public section
@@ -420,7 +420,7 @@ theorem norm_fderiv_clm_prod_apply_le {c : ℝ} (hc : 0 ≤ c)
   refine ContinuousLinearMap.le_of_opNorm_le _ (hT.trans ?_) v
   refine (Finset.sum_le_card_nsmul _ _ ((Fintype.card σ + Fintype.card σ * Fintype.card σ) * c)
     fun k _ ↦ ?_).trans (by simp)
-  refine SymplecticGeometry.norm_fderiv_prodMk_le.trans (max_le ?_ ?_)
+  refine norm_fderiv_prodMk_le.trans (max_le ?_ ?_)
   · refine norm_fderiv_le_sum_norm_fderiv_apply.trans ?_
     refine (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ h₁ k i).trans ?_
     simp only [nsmul_eq_mul, Finset.card_univ]
