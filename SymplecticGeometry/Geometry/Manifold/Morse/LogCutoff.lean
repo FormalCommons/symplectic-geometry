@@ -208,7 +208,7 @@ theorem exists_contDiff_tsupport_subset_ball_mul_le_fderiv_apply_add_smul {f H :
         gcongr
         · exact ht.2
         · exact h₅ z hz₀
-        · exact (J z).le_opNorm_of_le le_rfl |>.trans (by gcongr; exact h₄ z hz₀)
+        · exact (J z).le_of_opNorm_le (h₄ z hz₀) _
     _ = A * B * (‖z‖ * ‖fderiv ℝ β z‖) * ‖fderiv ℝ f z‖ := by ring
     _ ≤ m * ‖fderiv ℝ f z‖ := by gcongr; exact hβD z
 

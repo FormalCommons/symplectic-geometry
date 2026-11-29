@@ -124,12 +124,11 @@ theorem image_annulus_subset_compl_iUnion_image (hφ : Pairwise (Disjoint on fun
   rw [(φ _).injective hwz] at hw
   linarith [hz.1]
 
-/-- The closed discs `φ j '' {‖z‖ ≤ 1 / 2}` of radius `1 / 2` lie in the union of the open
-discs. -/
-theorem iUnion_image_norm_le_half_subset_iUnion_openDisc :
-    ⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ 1 / 2} ⊆ ⋃ i, (φ i).openDisc :=
-  iUnion_mono fun i ↦ image_subset_iff.2 fun _ hz ↦
-    (φ i).apply_mem_openDisc_iff.2 (lt_of_le_of_lt hz (by norm_num))
+/-- For `ρ < 1`, the closed discs `φ j '' {‖z‖ ≤ ρ}` of radius `ρ` lie in the union of the
+open discs. -/
+theorem iUnion_image_norm_le_subset_iUnion_openDisc {ρ : ℝ} (hρ : ρ < 1) :
+    ⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ ρ} ⊆ ⋃ i, (φ i).openDisc :=
+  iUnion_mono fun i ↦ (φ i).image_norm_le_subset_openDisc hρ
 
 /-- If the closed discs are pairwise disjoint, so are the open discs. -/
 theorem pairwise_disjoint_openDisc (hφ : Pairwise (Disjoint on fun i ↦ (φ i).disc)) :

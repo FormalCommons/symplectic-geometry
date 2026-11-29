@@ -22,7 +22,6 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.ExtendOverDisc
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.DiscFrame
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Core.DisjointCharts
 import SymplecticGeometry.Geometry.Manifold.Instances.SymplecticGroup.Basic
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.CoordinateDisc
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Constructions
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Existence
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
@@ -199,7 +198,7 @@ abbrev clutchingLineBundle : VectorBundleCore ℝ M ℂ (Option ι) :=
           (φ j).scale (1 / 2) (by norm_num) (by norm_num)).isOpen)
     (fun i ↦ (φ i).isOpen_openDisc) (pairwise_disjoint_openDisc φ hdisj)
     (univ_subset_iff.1 ((compl_union_self _).symm.subset.trans
-      (union_subset_union_right _ (iUnion_image_norm_le_half_subset_iUnion_openDisc φ))))
+      (union_subset_union_right _ (iUnion_image_norm_le_subset_iUnion_openDisc φ (by norm_num)))))
     (fun i ↦ by exact contMDiffOn_zero_iff.1 (contMDiffOn_lsmul_phase_zpow k i
       (contMDiffOn_zero_iff.2 (φ i).continuousOn_coord)))
 
@@ -713,8 +712,7 @@ private theorem exists_pushforward_eq_of_eq_frameTransition_trans (hr : 0 < r)
       exact Or.inl ⟨z, show ‖(z : ℂ)‖ < 1 + ε by linarith, rfl⟩
     · have hxc : x ∈ discComplement (fun _ : Unit ↦ φ) := (mem_discComplement_iff _).2 fun _ ↦ hx
       refine Or.inr ⟨⟨hDU₁' hxc, hDU₂' hxc⟩, ?_⟩
-      rintro ⟨z, hz, rfl⟩
-      exact hx (φ.apply_mem_openDisc_iff.2 (by linarith [show ‖(z : ℂ)‖ ≤ 1 - ε / 2 from hz]))
+      exact fun hx' ↦ hx (φ.image_norm_le_subset_openDisc (by linarith) hx')
   -- On the overlap, `P = T₂ ∘ T₁⁻¹`, so the frames of both bundles have the same transition.
   have htrans : ∀ x ∈ W ∩ U', frameTransition Φ₁' Φ₁ x =
       frameTransition Φ₂' (fun x ↦ (P x).trans (Φ₂ x)) x := by

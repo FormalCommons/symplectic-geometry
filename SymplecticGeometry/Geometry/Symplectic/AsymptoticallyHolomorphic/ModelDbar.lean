@@ -492,7 +492,7 @@ theorem norm_fderiv_flatDelWith_apply_sub_le {f : StdSpace ι → ℂ} {z : StdS
   simp only [compL_apply, coe_comp, Function.comp_apply, ContinuousLinearEquiv.coe_coe,
     Complex.smulIEquiv_apply, norm_smul, Complex.norm_I, one_mul]
   rw [mul_assoc]
-  exact (le_opNorm _ _).trans (by gcongr; exact le_opNorm _ _)
+  exact le_opNorm_of_le _ (le_opNorm _ _)
 
 /-- **Jets of the flat `∂`.** At a point `z` where `J` is `C^r` and `f` is `C^(r + 1)`, the
 `r`-jet norm at `z` of the flat `∂` of `f` for `J` is at most `2 ^ r` times the `(r + 1)`-jet norm

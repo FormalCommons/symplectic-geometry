@@ -56,15 +56,14 @@ theorem fderiv_comp_symm_apply (h : σ.IsMomentMap a μ)
   -- `chart (chart.symm z)` where one at `z` is expected, so only the left side is rewritten.
   conv_lhs => erw [chart.right_inv hz]
   set u := mfderiv 𝓘(ℝ, V × V) I' chart.symm z w
-  have h1 := congrArg (· w) (chart.fderiv_comp_symm (by simp) (fun x ↦ μ x Z) hz)
-  have h4 := mvfderiv_apply_eq_mfderiv_apply (𝕜 := ℝ) (I := I') (fun x ↦ μ x Z) (chart.symm z) u
+  have h1 := chart.fderiv_comp_symm_apply (by simp) (fun x ↦ μ x Z) hz w
   have h5 := h.eval₂_apply Z (chart.symm z) u
   have h6 := hform (a Z (chart.symm z)) u
   have h7 : mvfderiv I' chart (chart.symm z) u = w := by
     rw [mvfderiv_apply_eq_mfderiv_apply]
     exact chart.mfderiv_apply_mfderiv_symm_apply (by simp) hz w
   rw [h7, mvfderiv_apply_eq_mfderiv_apply] at h6
-  exact h1.trans (h4.symm.trans (h5.symm.trans h6))
+  exact h1.trans (h5.symm.trans h6)
 
 end TauCeti.SmoothTwoForm.IsMomentMap
 

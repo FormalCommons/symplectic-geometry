@@ -248,9 +248,7 @@ theorem exists_isCircleConnectionForm_of_collar_eq_zpow_smul {ι : Type*} [Finit
   have hUC : U ⊆ C := fun x hx i h ↦ by
     refine (mem_iInter.1 hx i) ⟨0, ?_, h.symm⟩
     simpa [CoordinateDisc.coe_zero] using ha.le.trans hab
-  have hKD (i : ι) : K i ⊆ (φ i).openDisc := by
-    rintro _ ⟨z, hz, rfl⟩
-    exact (φ i).apply_mem_openDisc_iff.2 (lt_of_le_of_lt hz hb)
+  have hKD (i : ι) : K i ⊆ (φ i).openDisc := (φ i).image_norm_le_subset_openDisc hb
   have hcover (x : M) (hx : x ∉ U) : ∃ i, x ∈ (φ i).openDisc := by
     simp only [hU, mem_iInter, mem_compl_iff, not_forall, not_not] at hx
     obtain ⟨i, hi⟩ := hx

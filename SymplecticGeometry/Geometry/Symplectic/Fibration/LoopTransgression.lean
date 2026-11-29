@@ -233,13 +233,8 @@ theorem transgressionForm_mem_closedForms_of_mextDeriv_apply_eq_zero {τ : Smoot
           Fin 3 → TangentSpace IM (Φ ((t : ℝ), v))) =
         ![mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v) (1, 0),
           mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v (w 0),
-          mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v (w 1)] := by
-      funext i
-      -- The entries of the `Matrix.vecCons` vectors reduce by definition; their evaluation
-      -- lemmas do not rewrite, since the vectors live in tangent-space type synonyms.
-      refine Fin.cases rfl (fun j ↦ Fin.cases rfl (fun k ↦ ?_) j) i
-      rw [Fin.fin_one_eq_zero k]
-      rfl
+          mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v (w 1)] :=
+      (FinVec.etaExpand_eq _).symm
     rw [hΦd.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons, hw, mextDerivₗ_apply]
     exact h t t.property v (w 0) (w 1)
   rw [mem_closedForms_iff_mextDerivₗ_eq_zero]
@@ -396,12 +391,7 @@ theorem transgressionForm_wedge_mpullback_apply [IsManifold IB 1 B]
     · exact congrArg _ (MDifferentiableAt.curveVelocity_eq_mfderiv_uncurry_apply_mk_zero
         (f := Function.curry Φ) (g := id) hΦd (hasDerivAt_id _))
     · exact hΦd.comp t (mdifferentiableAt_id.prodMk mdifferentiableAt_const)
-  have hw : (fun i ↦ S (w i)) = ![S (w 0)] := by
-    funext i
-    rw [Fin.fin_one_eq_zero i]
-    -- The entry of `![S (w 0)]` reduces by definition; its evaluation lemma does not rewrite,
-    -- since the vector lives in a tangent-space type synonym.
-    rfl
+  have hw : (fun i ↦ S (w i)) = ![S (w 0)] := (FinVec.etaExpand_eq _).symm
   -- `proj^* b` vanishes on the vertical vector `S (w 0)`, and pairs with `P (1, 0)` to give
   -- `b` on the velocity of `γ`.
   rw [SmoothForm.coe_wedge, RoughForm.wedge_apply_one_one,
@@ -410,9 +400,7 @@ theorem transgressionForm_wedge_mpullback_apply [IsManifold IB 1 B]
     SmoothForm.coe_mpullback, mpullback_apply, mpullback_apply, hγ']
   have e1 : (fun i : Fin 1 ↦ mfderiv IM IB proj (Φ (t, v)) (![P (1, 0)] i)) =
       fun _ ↦ mfderiv IM IB proj (Φ (t, v)) (P (1, 0)) :=
-    -- The entries of the vectors reduce by definition; their evaluation lemmas do not rewrite,
-    -- since the vectors live in tangent-space type synonyms.
-    funext fun i ↦ by rw [Fin.fin_one_eq_zero i]; rfl
+    funext fun i ↦ congrArg _ (Matrix.cons_val_fin_one _ _ i)
   rw [e1, ← hw, hΦ.proj_apply]
 
 /-- **The transgression form of `proj^* b ∧ α` is closed.** Let `b` be a closed one-form on the
@@ -514,13 +502,7 @@ theorem interior_velocity_transportDiffeotopy_apply (hτ : A.RestrictsTo σ τ) 
   have hσ : τ.val x ![S X, S (w 0)] = σ.val v ![X, w 0] :=
     (mpullback_apply_pair _ _ _ X (w 0)).symm.trans
       (DFunLike.congr_fun (congrFun (hΦ.mpullback_slice_eq hA hτ t) v) ![X, w 0])
-  have hX : (Matrix.vecCons X w : Fin 2 → EF) = ![X, w 0] := by
-    funext i
-    -- The entries of `Matrix.vecCons` reduce by definition; their evaluation lemmas do not
-    -- rewrite, since the vectors live in tangent-space type synonyms.
-    refine Fin.cases rfl (fun j ↦ ?_) i
-    rw [Fin.fin_one_eq_zero j]
-    rfl
+  have hX : (Matrix.vecCons X w : Fin 2 → EF) = ![X, w 0] := (FinVec.etaExpand_eq _).symm
   rw [RoughForm.interior_apply, hP, ContinuousAlternatingMap.map_vecCons_sub, h0, hσ, zero_sub,
     neg_neg]
   exact congrArg (σ.val v) hX

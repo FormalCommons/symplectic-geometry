@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
@@ -12,10 +13,11 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
 /-!
-# Jet norms of conjugate Wirtinger derivatives
+# Jet norms and Wirtinger derivatives
 
-Bounds on the jet norms `SymplecticGeometry.jetNormAt` of the conjugate Wirtinger derivative
-`\bar∂` of maps built from others, in terms of the jet norms of the `\bar∂` of those maps.
+Bounds on the Wirtinger derivatives of a map by its jet norms `SymplecticGeometry.jetNormAt`, and
+bounds on the jet norms of the conjugate Wirtinger derivative `\bar∂` of maps built from others,
+in terms of the jet norms of the `\bar∂` of those maps.
 
 ## Main results
 
@@ -29,12 +31,24 @@ Bounds on the jet norms `SymplecticGeometry.jetNormAt` of the conjugate Wirtinge
   `SymplecticGeometry.jetNormAt_fun_mul_le` and `SymplecticGeometry.jetNormAt_sub_le` bound each
   term; the bound is linear in the jets of `\bar∂g v` and `\bar∂h v` because that of
   `exists_jetNormAt_div_le_mul` is linear in the jet of the numerator.
+* `SymplecticGeometry.norm_wirtingerDeriv_single_le_of_jetNormAt_le`: on `ℂⁿ`, the value of `f`
+  and its Wirtinger derivatives `∂ᵢ f` and `∂ⱼ ∂ᵢ f` along the coordinate vectors are bounded by
+  the `2`-jet norm of `f`.
+* `SymplecticGeometry.norm_conjWirtingerDeriv_single_le_of_jetNormAt_le`: for `f` of class `C³`,
+  `\bar∂ⱼ f`, `\bar∂ⱼ ∂ᵢ f` and `\bar∂ₖ ∂ⱼ ∂ᵢ f` are bounded by the `2`-jet norms of the
+  `y ↦ \bar∂f(y) eₖ`; `ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_apply_apply_le` and
+  `ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_apply_le` move the
+  `\bar∂` inside.
 
-This is the routine estimate behind the bounds on `\bar∂` of quotients of approximately
-holomorphic functions in Donaldson's and Auroux's constructions.
+These two turn a bound on `2`-jets into pointwise bounds on the Wirtinger jet of `f`, as in the
+local transversality step of Giroux's construction.
+
+The quotient bound is the routine estimate behind the bounds on `\bar∂` of quotients of
+approximately holomorphic functions in Donaldson's and Auroux's constructions.
 
 ## References
 
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017]
 * [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999]
 * [D. Auroux, *Symplectic 4-manifolds as branched coverings of ℂℙ²*][Auroux2000], Proposition 2
 -/
@@ -105,6 +119,50 @@ theorem exists_jetNormAt_conjWirtingerDeriv_div_le (r : ℕ) {A : ℝ} (hA : 0 <
     gcongr
   refine (jetNormAt_sub_le (f := fun y ↦ Dg y / h y) ha hqb).trans ?_
   linarith
+
+section EuclideanSpace
+
+variable {σ : Type*} [Fintype σ] [DecidableEq σ]
+
+/-- At a point `z` where `f : ℂⁿ → ℂ` is real `C²` with `2`-jet norm at most `A`, the value of `f`
+and its Wirtinger derivatives `∂ᵢ f` and `∂ⱼ ∂ᵢ f` along the coordinate vectors have norm at
+most `A`. -/
+theorem norm_wirtingerDeriv_single_le_of_jetNormAt_le {f : EuclideanSpace ℂ σ → ℂ}
+    {z : EuclideanSpace ℂ σ} {A : ℝ} (hf : ContDiffAt ℝ 2 f z) (hA : jetNormAt ℝ 2 f z ≤ A) :
+    ‖f z‖ ≤ A ∧ (∀ i, ‖wirtingerDeriv f z (EuclideanSpace.single i 1)‖ ≤ A) ∧
+      ∀ i j, ‖wirtingerDeriv (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) z
+        (EuclideanSpace.single j 1)‖ ≤ A := by
+  refine ⟨(norm_le_jetNormAt 2 f z).trans hA, fun i ↦ ?_, fun i j ↦ ?_⟩
+  · exact (norm_wirtingerDeriv_apply_single_le f z i).trans
+      ((norm_fderiv_le_jetNormAt (by norm_num) f z).trans hA)
+  · have h := hf.norm_wirtingerDeriv_wirtingerDeriv_apply_le (EuclideanSpace.single i (1 : ℂ))
+      (EuclideanSpace.single j 1)
+    rw [PiLp.norm_single, PiLp.norm_single, norm_one, mul_one, mul_one] at h
+    exact h.trans ((norm_iteratedFDeriv_le_jetNormAt le_rfl f z).trans hA)
+
+/-- At a point `z` where `f : ℂⁿ → ℂ` is real `C³` and each `y ↦ \bar∂ⱼ f(y)` has `2`-jet norm at
+most `ε` at `z`, the derivatives `\bar∂ⱼ f`, `\bar∂ⱼ ∂ᵢ f` and `\bar∂ₖ ∂ⱼ ∂ᵢ f` along the
+coordinate vectors have norm at most `ε` at `z`. -/
+theorem norm_conjWirtingerDeriv_single_le_of_jetNormAt_le {f : EuclideanSpace ℂ σ → ℂ}
+    {z : EuclideanSpace ℂ σ} {ε : ℝ} (hf : ContDiffAt ℝ 3 f z)
+    (hε : ∀ j, jetNormAt ℝ 2 (fun y ↦ conjWirtingerDeriv f y (EuclideanSpace.single j 1)) z ≤ ε) :
+    (∀ j, ‖conjWirtingerDeriv f z (EuclideanSpace.single j 1)‖ ≤ ε) ∧
+      (∀ i j, ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) z
+        (EuclideanSpace.single j 1)‖ ≤ ε) ∧
+      ∀ i j k, ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv
+        (fun y' ↦ wirtingerDeriv f y' (EuclideanSpace.single i 1)) y
+          (EuclideanSpace.single j 1)) z (EuclideanSpace.single k 1)‖ ≤ ε := by
+  refine ⟨fun j ↦ (norm_le_jetNormAt 2 _ z).trans (hε j), fun i j ↦ ?_, fun i j k ↦ ?_⟩
+  · have h := ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_apply_apply_le
+      (hf.of_le (by norm_num)) (EuclideanSpace.single i (1 : ℂ)) (EuclideanSpace.single j 1)
+    rw [PiLp.norm_single, norm_one, mul_one] at h
+    exact h.trans ((norm_fderiv_le_jetNormAt (by norm_num) _ z).trans (hε j))
+  · have h := hf.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_apply_le
+      (EuclideanSpace.single i (1 : ℂ)) (EuclideanSpace.single j 1) (EuclideanSpace.single k 1)
+    rw [PiLp.norm_single, PiLp.norm_single, norm_one, mul_one, mul_one] at h
+    exact h.trans ((norm_iteratedFDeriv_le_jetNormAt le_rfl _ z).trans (hε k))
+
+end EuclideanSpace
 
 end SymplecticGeometry
 
