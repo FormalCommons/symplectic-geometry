@@ -330,7 +330,7 @@ Flat families of fibre classes and one-forms that represent them (Decision
 The homomorphism $f_\tau$ (Decision 2), and the Hamiltonian criterion. About
 400 lines.
 
-- `IsSymplectic.holonomyFlux hD e₀ γ :
+- `IsEhresmannConnection.holonomyFlux hD σ e₀ γ :
   TauCeti.deRhamCohomology IF F 1 ⧸ fluxGroup σ`: the endpoint flux of the
   holonomy of `γ` read in `e₀`. It is defined by cases on membership in
   `isotopyStabilizer`, so that it needs no proof as an argument, with
