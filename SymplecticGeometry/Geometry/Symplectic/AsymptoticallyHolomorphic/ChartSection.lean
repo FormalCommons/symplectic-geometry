@@ -334,7 +334,7 @@ theorem exists_jetNormAt_dbarReading_le [I.Boundaryless] (r : ℕ) :
           jetNormAt ℝ r (modelDbar (D.reading k x s)) z +
             C * (√k)⁻¹ * (1 + ‖z‖) ^ 2 * jetNormAt ℝ (r + 1) (D.reading k x s) z := by
   set J₀ : StdSpace ι →L[ℝ] StdSpace ι :=
-    LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
+    stdComplexStructureCLM ι
   obtain ⟨A₁, hA₁0, hA₁⟩ := exists_jetNormAt_modelDbarWith_sub_le (ι := ι) r
   obtain ⟨A₂, hA₂0, hA₂⟩ := D.exists_jetNormAt_chartPushforward_sub_le r
   refine ⟨A₁ * A₂, by positivity, fun {k} hk x s z hz hs ↦ ?_⟩

@@ -242,7 +242,7 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
   obtain ⟨A, hA0, hA⟩ := exists_jetNormAt_modelConnection_le (ι := ι) r
   obtain ⟨B, hB0, hB⟩ := D.exists_jetNormAt_dbarReading_le r
   set K' := complexAntilinearPartContinuousLinearMap
-    (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+    (stdComplexStructureCLM ι)
     (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
   set T := stdFrameCoords ι
   refine ⟨‖T‖ * (A + ‖K'‖ * A + B), by positivity, fun {k} hk x s z hz hs ↦ ?_⟩
@@ -299,7 +299,7 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
     (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y} {z : StdSpace ι}
     (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z)
     (hJ : ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
-        LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1) :
+        stdComplexStructureCLM ι‖ < 1) :
     D.delReading k x s z = 0 ↔
       J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z)) = 0 := by
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
@@ -354,7 +354,7 @@ is within distance `1` of `J₀` in operator norm: the hypotheses of
 theorem eventually_mem_ball_and_norm_chartPushforward_sub_lt_one (hρ₀ : 0 < ρ₀) :
     ∀ᶠ k : ℕ in Filter.atTop, k₀ ≤ k ∧ ∀ (x : M) {z : StdSpace ι}, ‖z‖ ≤ 2 →
       z ∈ ball 0 (ρ₀ * √k) ∧ ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
-        LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1 := by
+        stdComplexStructureCLM ι‖ < 1 := by
   set C := max (D.bound 1) 0
   have hC : 0 ≤ C := le_max_right _ _
   filter_upwards [Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 2 hρ₀,
@@ -378,19 +378,18 @@ theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
     ‖D.delReading k x s 0‖ =
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.oneZeroPart (powerConnection α k s x)‖ := by
-  have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 =
-      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
-    ContinuousLinearMap.ext (D.chartPushforward_zero hk x)
+  have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 = stdComplexStructureCLM ι :=
+    ContinuousLinearMap.ext fun w ↦ by
+      rw [D.chartPushforward_zero hk x w, stdComplexStructureCLM_apply]
   have hdel : D.delReading k x s 0 = WithLp.toLp 2 fun i ↦ modelDel (D.reading k x s) 0
       (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
     ext i
-    rw [delReading_apply, hJ, LinearMap.coe_toContinuousLinearMap, PiLp.toLp_apply,
+    rw [delReading_apply, hJ, coe_stdComplexStructureCLM, PiLp.toLp_apply,
       modelDel_apply_eq_complexLinearPart, connectionReading_def]
   have hJ₀ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
-    (stdComplexStructure ι).toContinuousLinearMap_mul_self (modelConnection (D.reading k x s) 0)
-  rw [← modelDelWith_def
-      (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap),
-    ← modelDel_def, LinearMap.coe_toContinuousLinearMap] at hJ₀
+    stdComplexStructureCLM_mul_self (modelConnection (D.reading k x s) 0)
+  rw [← modelDelWith_def (fun _ ↦ stdComplexStructureCLM ι),
+    ← modelDel_def, coe_stdComplexStructureCLM] at hJ₀
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs,
     norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single hJ₀, hdel]
 

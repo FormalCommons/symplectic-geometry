@@ -130,7 +130,7 @@ theorem delReading_mul_gaussian [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
     with k hk hkρ x s q hsq z hz hq
   set Jx := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
   set J₀ : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι :=
-    fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
+    fun _ ↦ stdComplexStructureCLM ι
   set g : StdSpace ι → ℂ := fun y ↦ q y * Real.exp (-‖y‖ ^ 2 / 4)
   have hz2 : ‖z‖ < 2 := mem_ball_zero_iff.1 hz
   have hzb : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (hz2.trans hkρ)

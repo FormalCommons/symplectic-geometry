@@ -376,10 +376,11 @@ theorem norm_oneZeroPart_powerConnection_apply [∀ y, Nonempty (P y)]
     (mvfderiv I (D.chart k x) x v)
   -- At the centre, the structure pushed forward by the chart is `J₀`.
   have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 =
-      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
-    ContinuousLinearMap.ext (D.chartPushforward_zero hk x)
+      stdComplexStructureCLM ι :=
+    ContinuousLinearMap.ext fun w ↦ by
+      rw [D.chartPushforward_zero hk x w, stdComplexStructureCLM_apply]
   rw [D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x, D.chart_symm_zero hk x, hJ,
-    LinearMap.coe_toContinuousLinearMap] at h
+    coe_stdComplexStructureCLM] at h
   rw [h, modelDel_apply_eq_complexLinearPart, connectionReading_def]
 
 /-! ### The `(1,0)`-part of the connection away from the centre of a chart -/
@@ -397,14 +398,14 @@ theorem norm_complexLinearPart_sub_modelDel_apply_le {k : ℕ} (hk : k₀ ≤ k)
           (D.connectionReading k x s z : StdSpace ι →ₗ[ℝ] ℂ) u -
         modelDel (D.reading k x s) z u‖ ≤
       2⁻¹ * (max (D.bound 1) 0 * ‖z‖ / √k) * ‖D.connectionReading k x s z‖ * ‖u‖ := by
-  set J₀ := LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
   rw [modelDel_apply_eq_complexLinearPart, ← connectionReading_def, norm_sub_rev]
-  have h := norm_complexLinearPart_apply_sub_complexLinearPart_apply_le J₀ Jz
+  have h := norm_complexLinearPart_apply_sub_complexLinearPart_apply_le
+    (stdComplexStructureCLM ι) Jz
     (J' := (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap)
     (fun w ↦ by simp [AlmostComplexStructure.ofComplexModule_apply])
     (D.connectionReading k x s z) u
-  rw [LinearMap.coe_toContinuousLinearMap, norm_sub_rev J₀] at h
+  rw [coe_stdComplexStructureCLM, norm_sub_rev (stdComplexStructureCLM ι)] at h
   have := mul_le_mul_of_nonneg_left (D.norm_chartPushforward_sub_le hk x hz)
     (mul_nonneg (norm_nonneg (D.connectionReading k x s z)) (norm_nonneg u))
   linarith

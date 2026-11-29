@@ -501,14 +501,14 @@ differs from `stdComplexStructure ι` by at most `D.bound 1 * |c|⁻¹ * ‖z‖
 theorem norm_chartPushforward_rescaledChart_sub_le [I.Boundaryless] {z : StdSpace ι}
     (hz : z ∈ ball 0 (|(c : ℝ)| * D.radius)) :
     ‖J.chartPushforward (D.rescaledChart c x).toOpenPartialHomeomorph z -
-        LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ ≤
+        stdComplexStructureCLM ι‖ ≤
       D.bound 1 * |(c : ℝ)|⁻¹ * ‖z‖ := by
   set ψ := (D.chart x).toOpenPartialHomeomorph
   have hz' : (c : ℝ)⁻¹ • z ∈ ball (0 : StdSpace ι) D.radius :=
     (inv_smul_mem_ball_zero_iff c.ne_zero).2 (by rwa [Real.norm_eq_abs])
-  have h0 : J.chartPushforward ψ 0 =
-      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap := by
-    exact ContinuousLinearMap.ext (D.chartPushforward_zero x)
+  have h0 : J.chartPushforward ψ 0 = stdComplexStructureCLM ι :=
+    ContinuousLinearMap.ext fun w ↦ by
+      rw [D.chartPushforward_zero x w, stdComplexStructureCLM_apply]
   have hdiff : ∀ y ∈ ball (0 : StdSpace ι) D.radius, DifferentiableAt ℝ (J.chartPushforward ψ) y :=
     fun y hy ↦ (J.contDiffAt_chartPushforward (D.chart x)
       (D.ball_subset_target x hy)).differentiableAt (by simp)
@@ -720,7 +720,7 @@ structure RescaledUnitaryCharts (σ : SmoothTwoForm I M) (J : SmoothAlmostComple
         -(stdForm ι).radialPrimitive.val z ![v]
   jStruct_sub_le {k : ℕ} (hk : k₀ ≤ k) (x : M) : ∀ z ∈ ball (0 : StdSpace ι) (ρ₀ * √k),
     ‖J.chartPushforward (chart k x).toOpenPartialHomeomorph z -
-        LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ ≤
+        stdComplexStructureCLM ι‖ ≤
       bound 1 * (√k)⁻¹ * ‖z‖
   iteratedFDeriv_jStruct_le {k : ℕ} (hk : k₀ ≤ k) {r : ℕ} (hr : r ≠ 0) (x : M) :
     ∀ z ∈ ball (0 : StdSpace ι) (ρ₀ * √k),
@@ -890,7 +890,7 @@ theorem abs_eval₂_apply_sub_norm_sq_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {y 
     |2 * Real.pi * k * σ.eval₂ y v (J y v) - ‖mvfderiv I (D.chart k x) y v‖ ^ 2| ≤
       D.bound 1 * (√k)⁻¹ * ‖D.chart k x y‖ * ‖mvfderiv I (D.chart k x) y v‖ ^ 2 := by
   set A := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph (D.chart k x y) -
-    LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
+    stdComplexStructureCLM ι
   have hJv : mvfderiv I (D.chart k x) y (J y v) =
       stdComplexStructure ι (mvfderiv I (D.chart k x) y v) + A (mvfderiv I (D.chart k x) y v) := by
     have h : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph (D.chart k x y)
@@ -899,7 +899,7 @@ theorem abs_eval₂_apply_sub_norm_sq_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {y 
       rw [J.chartPushforward_toOpenPartialHomeomorph]
       exact (D.chart k x).pushforwardEndomorphism_mfderiv_apply J hy v
     rw [mvfderiv_apply_eq_mfderiv_apply, ← h, ← mvfderiv_apply_eq_mfderiv_apply]
-    simp only [A, sub_apply, LinearMap.coe_toContinuousLinearMap', add_sub_cancel]
+    simp only [A, sub_apply, stdComplexStructureCLM_apply, add_sub_cancel]
   rw [D.eval₂_eq hk x y hy, hJv]
   set u := mvfderiv I (D.chart k x) y v
   have hsplit : stdForm ι u (stdComplexStructure ι u + A u) = ‖u‖ ^ 2 + stdForm ι u (A u) := by
@@ -955,7 +955,7 @@ theorem sqrt_eval₂_apply_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {y : M}
 theorem norm_chartPushforward_sub_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {z : StdSpace ι}
     (hz : z ∈ ball 0 (ρ₀ * √k)) :
     ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
-        LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ ≤
+        stdComplexStructureCLM ι‖ ≤
       max (D.bound 1) 0 * ‖z‖ / √k := by
   refine (D.jStruct_sub_le hk x z hz).trans ?_
   simp only [div_eq_mul_inv, mul_right_comm _ (√(k : ℝ))⁻¹]

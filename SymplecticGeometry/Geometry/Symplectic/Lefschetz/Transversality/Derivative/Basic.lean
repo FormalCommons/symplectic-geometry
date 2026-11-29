@@ -369,7 +369,7 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
     (h₁ : DifferentiableAt ℝ (D.reading k x (fun y ↦ (s y).2)) z)
     (hne : D.reading k x (fun y ↦ (s y).1) z ≠ 0)
     (hJ : ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
-        LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1) :
+        stdComplexStructureCLM ι‖ < 1) :
     D.quotientDelReading k x s z = 0 ↔
       J.delFunction (pencilQuotient k s) ((D.chart k x).symm z) = 0 := by
   set f := D.quotientReading k x s
@@ -424,9 +424,9 @@ theorem quotientDelReading_zero_apply [DecidableEq ι] {k : ℕ} (hk : k₀ ≤ 
     D.quotientDelReading k x s 0 i =
       flatDel (D.quotientReading k x s) 0
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
-  have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 =
-      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
-    ContinuousLinearMap.ext (D.chartPushforward_zero hk x)
+  have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 = stdComplexStructureCLM ι :=
+    ContinuousLinearMap.ext fun w ↦ by
+      rw [D.chartPushforward_zero hk x w, stdComplexStructureCLM_apply]
   rw [quotientDelReading_def, PiLp.toLp_apply, flatDelWith_def, hJ, flatDel_eq]
 
 /-- The reading of `∂` of the pencil quotient at the centre of the chart has the operator norm of
@@ -499,7 +499,7 @@ noncomputable def quotientDelTransversalityQuantity [DecidableEq ι] (k : ℕ)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) : ℝ :=
   ContinuousLinearMap.maxNormInvRightInverseNorm (D.quotientDelReading k x s 0)
     (complexLinearPartContinuousLinearMap
-      (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+      (stdComplexStructureCLM ι)
       (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
         EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
       (fderiv ℝ (D.quotientDelReading k x s) 0))
@@ -509,7 +509,7 @@ theorem quotientDelTransversalityQuantity_def [DecidableEq ι] (k : ℕ)
     D.quotientDelTransversalityQuantity k s x =
       ContinuousLinearMap.maxNormInvRightInverseNorm (D.quotientDelReading k x s 0)
         (complexLinearPartContinuousLinearMap
-          (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+          (stdComplexStructureCLM ι)
           (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
             EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
           (fderiv ℝ (D.quotientDelReading k x s) 0)) :=
@@ -529,7 +529,7 @@ theorem inv_rightInverseNorm_le_quotientDelTransversalityQuantity [DecidableEq �
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
     (ContinuousLinearMap.rightInverseNorm
       (complexLinearPartContinuousLinearMap
-        (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+        (stdComplexStructureCLM ι)
         (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
           EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
         (fderiv ℝ (D.quotientDelReading k x s) 0)))⁻¹ ≤
@@ -557,7 +557,7 @@ theorem le_quotientDelTransversalityQuantity_iff [DecidableEq ι] [Nonempty ι] 
     η ≤ D.quotientDelTransversalityQuantity k s x ↔
       (‖D.quotientDelReading k x s 0‖ < η → ∀ v, η * ‖v‖ ≤
         ‖complexLinearPartContinuousLinearMap
-          (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+          (stdComplexStructureCLM ι)
           (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
             EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
           (fderiv ℝ (D.quotientDelReading k x s) 0) v‖) :=

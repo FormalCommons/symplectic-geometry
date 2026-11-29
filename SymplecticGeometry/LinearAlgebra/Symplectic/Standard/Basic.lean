@@ -21,6 +21,7 @@ public import TauCeti.Geometry.Symplectic.SymplecticTransport
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import TauCeti.Geometry.Symplectic.Transport
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
+import TauCeti.Geometry.Symplectic.AlmostComplex.Topology
 import SymplecticGeometry.LinearAlgebra.Symplectic.InnerProductSpace
 import SymplecticGeometry.LinearAlgebra.Symplectic.Prod
 
@@ -41,6 +42,7 @@ structures.
   (`isSymplectomorphism_complexToRealEuclidean`).
 * `SymplecticGeometry.stdComplexStructure ι` is `J₀`, the transport of multiplication by `I`,
   so that `x (J₀ z) = -y z` and `y (J₀ z) = x z`; it is the map of `Matrix.J ι ℝ`.
+  `SymplecticGeometry.stdComplexStructureCLM ι` is `J₀` as a continuous linear map.
 * The isometry `TauCeti.complexToRealEuclideanIsometry ι` (of
   `SymplecticGeometry.Analysis.Complex.Euclidean.Space`) identifies `EuclideanSpace ℂ ι`
   with `StdSpace ι` by real and imaginary parts (`x_complexToRealEuclideanIsometry`,
@@ -410,6 +412,34 @@ theorem stdComplexStructure_apply_inr (z : StdSpace ι) (i : ι) :
     stdComplexStructure ι z (Sum.inr i) = z (Sum.inl i) := by
   rw [← y_apply, stdComplexStructure_y]
   rfl
+
+variable (ι) in
+/-- The standard complex structure `J₀` of `StdSpace ι` as a continuous real-linear map. -/
+noncomputable def stdComplexStructureCLM : StdSpace ι →L[ℝ] StdSpace ι :=
+  LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
+
+theorem stdComplexStructureCLM_def :
+    stdComplexStructureCLM ι =
+      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
+  (rfl)
+
+@[simp]
+theorem stdComplexStructureCLM_apply (z : StdSpace ι) :
+    stdComplexStructureCLM ι z = stdComplexStructure ι z :=
+  (rfl)
+
+/-- The underlying linear map of `stdComplexStructureCLM ι` is `J₀`. -/
+@[simp]
+theorem coe_stdComplexStructureCLM :
+    (stdComplexStructureCLM ι : StdSpace ι →ₗ[ℝ] StdSpace ι) =
+      (stdComplexStructure ι).toLinearMap :=
+  (rfl)
+
+/-- `J₀ ∘ J₀ = -1`, for `J₀` as a continuous linear map. -/
+theorem stdComplexStructureCLM_mul_self :
+    stdComplexStructureCLM ι * stdComplexStructureCLM ι = -1 := by
+  rw [stdComplexStructureCLM_def]
+  exact (stdComplexStructure ι).toContinuousLinearMap_mul_self
 
 /-- `complexToRealEuclideanIsometry ι` carries multiplication by `I` on `ℂⁿ` to `J₀`. -/
 theorem stdComplexStructure_complexToRealEuclideanIsometry (v : EuclideanSpace ℂ ι) :

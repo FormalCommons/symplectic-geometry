@@ -334,14 +334,13 @@ has norm at most `‖J₀‖ + |D.bound 1| * ρ₀` at `w`. -/
 theorem norm_chartPushforward_le_of_mem_ball {k : ℕ} (hk : k₀ ≤ k) (x : M)
     {w : StdSpace ι} (hw : w ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) :
     ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph w‖ ≤
-      ‖LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ +
+      ‖stdComplexStructureCLM ι‖ +
         |D.bound 1| * ρ₀ := by
   have hk0 : 0 < √k := (Real.sqrt_nonneg _).lt_of_ne fun h ↦ by
     simpa [← h] using pos_of_mem_ball hw
   have ht : (√k)⁻¹ * ‖w‖ ≤ ρ₀ :=
     (inv_mul_le_iff₀ hk0).2 (by linarith [mem_ball_zero_iff.1 hw])
-  refine (norm_le_norm_add_norm_sub' _ (LinearMap.toContinuousLinearMap
-      (stdComplexStructure ι).toLinearMap)).trans (add_le_add_right ?_ _)
+  refine (norm_le_norm_add_norm_sub' _ (stdComplexStructureCLM ι)).trans (add_le_add_right ?_ _)
   calc _ ≤ D.bound 1 * (√k)⁻¹ * ‖w‖ := D.jStruct_sub_le hk x w hw
     _ = D.bound 1 * ((√k)⁻¹ * ‖w‖) := mul_assoc _ _ _
     _ ≤ |D.bound 1| * ((√k)⁻¹ * ‖w‖) := by gcongr; exact le_abs_self _
@@ -353,7 +352,7 @@ that depends neither on `k`, nor on `x`, nor on `w`. -/
 theorem norm_associatedBilinFormInChart_le_of_mem_ball {k : ℕ} (hk : k₀ ≤ k) (x : M)
     {w : StdSpace ι} (hw : w ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) :
     ‖D.associatedBilinFormInChart k x w‖ ≤
-      ‖LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ +
+      ‖stdComplexStructureCLM ι‖ +
         |D.bound 1| * ρ₀ :=
   (D.norm_associatedBilinFormInChart_le k x w).trans
     (D.norm_chartPushforward_le_of_mem_ball hk x hw)
@@ -384,7 +383,7 @@ the structure `J` read in the chart centred at `x` and `J₀ = stdComplexStructu
 theorem exists_jetNormAt_chartPushforward_sub_le [I.Boundaryless] (r : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {k : ℕ}, k₀ ≤ k → ∀ (x : M) {z : StdSpace ι}, z ∈ ball 0 (ρ₀ * √k) →
       jetNormAt ℝ r (fun w ↦ J.chartPushforward (D.chart k x).toOpenPartialHomeomorph w -
-          LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap) z ≤
+          stdComplexStructureCLM ι) z ≤
         C * (√k)⁻¹ * (1 + ‖z‖) := by
   set S : ℝ := ∑ j ∈ Finset.range r, |D.bound (j + 1)|
   have : 0 ≤ S := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
@@ -393,7 +392,7 @@ theorem exists_jetNormAt_chartPushforward_sub_le [I.Boundaryless] (r : ℕ) :
     J.contDiffAt_chartPushforward (D.chart k x) (D.ball_subset_target hk x hz)
   have hS : ∀ j < r, ‖iteratedFDeriv ℝ (j + 1) (fun w ↦
       J.chartPushforward (D.chart k x).toOpenPartialHomeomorph w -
-        LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap) z‖ ≤
+        stdComplexStructureCLM ι) z‖ ≤
       S * (√k)⁻¹ := by
     intro j hj
     rw [fun_iteratedFDeriv_sub_apply (hJJ.of_le (by exact_mod_cast le_top)) contDiffAt_const,
@@ -421,7 +420,7 @@ theorem exists_jetNormAt_chartPushforward_le [I.Boundaryless] (r : ℕ) :
       jetNormAt ℝ r (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) z ≤ C := by
   obtain ⟨C₁, hC₁0, hC₁⟩ := D.exists_jetNormAt_chartPushforward_sub_le r
   set J₀ : StdSpace ι →L[ℝ] StdSpace ι :=
-    LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
+    stdComplexStructureCLM ι
   refine ⟨C₁ * (1 + ρ₀) + ‖J₀‖, fun {k} hk x z hz ↦ ?_⟩
   set Jp := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
   have hJc : ContDiffAt ℝ r Jp z :=
@@ -543,7 +542,7 @@ the ball of radius `ρ₀ * √k`, the inverse of `g_{k,x}(w)` has norm at most
 theorem norm_inverse_associatedBilinFormInChart_le_of_mem_ball {k : ℕ} (hk : k₀ ≤ k) (x : M)
     {w : StdSpace ι} (hw : w ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) :
     ‖(D.associatedBilinFormInChart k x w).inverse‖ ≤
-      ‖LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ +
+      ‖stdComplexStructureCLM ι‖ +
         |D.bound 1| * ρ₀ :=
   (D.norm_inverse_associatedBilinFormInChart_le (D.ball_subset_target hk x hw)).trans
     (D.norm_chartPushforward_le_of_mem_ball hk x hw)
@@ -601,7 +600,7 @@ theorem exists_norm_iteratedFDeriv_christoffelSecondKind_associatedBilinFormInCh
         C * (√k)⁻¹ := by
   -- A bound on the `i`-th derivative of the inverses, valid on the balls for all `k ≥ 1`.
   let A : ℕ → ℝ := fun i ↦ if i = 0 then
-    |‖LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ + |D.bound 1| * ρ₀|
+    |‖stdComplexStructureCLM ι‖ + |D.bound 1| * ρ₀|
     else |D.bound i|
   have hA0 (i : ℕ) : 0 ≤ A i := by simp only [A]; split_ifs <;> positivity
   let M₁ := ∑ i ∈ Finset.range (r + 1), A i

@@ -444,7 +444,7 @@ noncomputable def quotientDelTransversalityQuantity (k : ℕ)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) : ℝ :=
   ContinuousLinearMap.maxNormInvRightInverseNorm (D.quotientDelReading k x s 0)
     (complexLinearPartContinuousLinearMap
-      (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+      (stdComplexStructureCLM ι)
       (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
         EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
       (fderiv ℝ (D.quotientDelReading k x s) 0))

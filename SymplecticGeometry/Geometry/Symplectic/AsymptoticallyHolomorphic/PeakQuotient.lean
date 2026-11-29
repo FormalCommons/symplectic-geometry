@@ -135,9 +135,9 @@ theorem flatDbar_mul_exp_eq (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace 
     flatDbar (fun y ↦ f y * Real.exp (‖y‖ ^ 2 / 4)) w =
       (Real.exp (‖w‖ ^ 2 / 4) : ℂ) • (modelDbarWith J f w -
         (((2⁻¹ : ℂ) * Complex.I) • modelConnection f w).comp
-          (J w - LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)) := by
+          (J w - stdComplexStructureCLM ι)) := by
   rw [flatDbar_mul_exp_eq_smul_modelDbar hf, modelDbarWith_eq_add J
-    (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap) f w,
+    (fun _ ↦ stdComplexStructureCLM ι) f w,
     ← modelDbar_def, add_sub_cancel_right]
 
 /-- **The model `∂` of a product with the Gaussian.** For `q` differentiable at `z` and
@@ -224,12 +224,12 @@ theorem exists_jetNormAt_flatDbar_div_peakFunction_le (r : ℕ) (R : ℝ) :
       jetNormAt ℝ r (flatDbar fun y ↦ f y / peakFunction k y) z ≤
         C * (jetNormAt ℝ r (modelDbarWith J f) z +
           jetNormAt ℝ r (fun w ↦ J w -
-              LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap) z *
+              stdComplexStructureCLM ι) z *
             jetNormAt ℝ (r + 1) f z) := by
   obtain ⟨A, hA0, hA⟩ := exists_jetNormAt_le_of_isCompact
     (contDiff_ofReal_exp_norm_sq_div_four (E := StdSpace ι) (n := r)) (isCompact_closedBall 0 R)
   obtain ⟨C₁, hC₁0, hC₁⟩ := exists_jetNormAt_modelDbarWith_sub_le (ι := ι) r
-  set J₀ := LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
+  set J₀ := stdComplexStructureCLM ι
   set K := C₁ * (1 + |R|)
   have hK : 0 ≤ K := by positivity
   refine ⟨2 ^ r * A * (1 + K), by positivity, fun k J f z hz hk hf hJ ↦ ?_⟩
@@ -325,7 +325,7 @@ theorem exists_jetNormAt_flatDbar_reading_div_peakFunction_le (hρ₀ : 0 < ρ�
   set a := jetNormAt ℝ r (D.dbarReading k x s) z
   set b := jetNormAt ℝ (r + 1) (D.reading k x s) z
   set j := jetNormAt ℝ r (fun w ↦ J.chartPushforward (D.chart k x).toOpenPartialHomeomorph w -
-    LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap) z
+    stdComplexStructureCLM ι) z
   set t := (k : ℝ) ^ (-1 / 2 : ℝ)
   have ha : 0 ≤ a := jetNormAt_nonneg _ _ _
   have hb : 0 ≤ b := jetNormAt_nonneg _ _ _
