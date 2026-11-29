@@ -32,8 +32,8 @@ by at most a multiple of the size of the coefficients everywhere.
   `ε / 8 - C₂ * δ * exp (-c₂ * R ^ 2)` near the centres for `ε = δ / log (1 / δ) ^ p`.
 
 The proof is that of the scalar statement, with the same steps, applied to the two components.
-The changes of chart (`exists_forall_jetNormAt_le_jetNorm_of_mem_ball`) turn the global bounds on
-each component into the hypotheses of the local correction for pairs
+Applied to each component, the scalar lemma `exists_forall_jetNormAt_le_of_forall_jetNorm_le`
+turns the global bounds into the hypotheses of the local correction for pairs
 `SymplecticGeometry.RescaledUnitaryCharts.exists_local_correction_pair` at every centre. Near a
 centre `x ∈ T`, the corrections of each component at the other centres form a Gaussian tail
 (`exists_jetNorm_sum_erase_affinePeakSection_le`), and at every point the whole correction of each
@@ -116,49 +116,17 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
               (∑ x' ∈ T, D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w x' (0, j)) y,
                 ∑ x' ∈ T, D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w x' (1, j)) y)) y := by
   classical
-  obtain ⟨C₃, hC₃, h₃⟩ :=
-    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) 2
-  obtain ⟨C₄, hC₄, h₄⟩ :=
-    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) 1
-  set B' := max (C₃ * B) (C₄ * B)
+  obtain ⟨B', HB'⟩ := D.exists_forall_jetNormAt_le_of_forall_jetNorm_le hg hJ hα hρ₀ B
   obtain ⟨p, hp, δ₀, hδ₀, H⟩ := D.exists_local_correction_pair hg hα hρ₀ B'
   obtain ⟨C, c, -, Hsum⟩ := D.exists_jetNorm_sum_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1
   obtain ⟨C₂, c₂, hc₂, Htail⟩ :=
     D.exists_jetNorm_sum_erase_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1 2
   refine ⟨p, hp, δ₀, hδ₀, max C 0, C₂, c₂, hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
   filter_upwards [H δ hδ hδδ₀, Hsum, Htail, Filter.eventually_ge_atTop k₀,
-    Filter.eventually_ne_atTop 0, D.eventually_forall_rescaledDist_symm_le hg hρ₀ (11 / 10),
-    h₃, h₄,
+    Filter.eventually_ne_atTop 0, D.eventually_forall_rescaledDist_symm_le_two hg hρ₀, HB',
     D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀,
     D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection hρ₀]
-    with k hloc hsum htail hk hk0 hd h₃ h₄ hsm₁ hsm T R hR hT hsep s hs₁ hs₂ hsB₁ hsB₂
-  -- Points of the ball of radius `11 / 10` lie at rescaled distance at most `2` from the centre.
-  have hdist (x : M) {z : StdSpace ι} (hz : ‖z‖ < 11 / 10) :
-      rescaledDist I k x ((D.chart k x).symm z) ≤ 2 := by
-    refine (hd x z (mem_ball_zero_iff.2 hz)).trans ?_
-    have h32 : √(3 / 2 : ℝ) ≤ 5 / 4 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
-    nlinarith [norm_nonneg z]
-  -- The hypotheses of the local correction hold at every centre, for each component.
-  have hhyp (u : Π y, PowerBundle P k y)
-      (hu : ∀ y, ContDiffAt ℝ 2 (D.reading k y u) 0 ∧ ContDiffAt ℝ 1 (D.dbarReading k y u) 0)
-      (huB : ∀ y, D.jetNorm k 2 u y ≤ B ∧ D.dbarJetNorm k 1 u y ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ))
-      (x : M) : ∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ 2 (D.reading k x u) z ∧
-        jetNormAt ℝ 2 (D.reading k x u) z ≤ B' ∧
-        jetNormAt ℝ 1 (D.dbarReading k x u) z ≤ B' * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-    intro z hz
-    set y := (D.chart k x).symm z
-    have hdiff : ∀ᶠ v in 𝓝 0, DifferentiableAt ℝ (D.reading k y u) v :=
-      ((hu y).1.eventually (by simp)).mono fun _ hv ↦ hv.differentiableAt (by simp)
-    obtain ⟨hc, -, hb, -⟩ := h₃ x z hz u
-    obtain ⟨-, -, -, hdb⟩ := h₄ x z hz u
-    refine ⟨hc (hu y).1, ?_, ?_⟩
-    · calc _ ≤ C₃ * D.jetNorm k 2 u y := hb (hu y).1
-        _ ≤ C₃ * B := by gcongr; exact (huB y).1
-        _ ≤ B' := le_max_left _ _
-    · calc _ ≤ C₄ * D.dbarJetNorm k 1 u y := hdb hdiff (hu y).2
-        _ ≤ C₄ * (B * (k : ℝ) ^ (-1 / 2 : ℝ)) := by gcongr; exact (huB y).2
-        _ = C₄ * B * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
-        _ ≤ B' * (k : ℝ) ^ (-1 / 2 : ℝ) := by gcongr; exact le_max_right _ _
+    with k hloc hsum htail hk hk0 hdist hhyp hsm₁ hsm T R hR hT hsep s hs₁ hs₂ hsB₁ hsB₂
   choose w hw hwQ using fun x ↦ hloc x s (hhyp _ hs₁ hsB₁ x) (hhyp _ hs₂ hsB₂ x)
   -- The coefficients of the two components.
   set w₀ : M → EuclideanSpace ℂ (Option ι) := fun x ↦ WithLp.toLp 2 fun j ↦ w x (0, j)
@@ -175,7 +143,8 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
     rw [reading_neg]
     exact ((hsm S v y).1.of_le (by simp)).neg
   refine ⟨w, fun x _ ↦ hw x, fun x hx z hz ↦ ?_, fun y ↦ ?_⟩
-  · have hz1 : ‖z‖ < 11 / 10 := (mem_closedBall_zero_iff.1 hz).trans_lt (by norm_num)
+  · have hz1 : z ∈ ball (0 : StdSpace ι) (11 / 10) :=
+      mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt (by norm_num))
     set y := (D.chart k x).symm z
     -- The pair corrected at `x` alone, and the corrections at the other centres.
     set a : Π y, PowerBundle P k y × PowerBundle P k y := s - fun y ↦
@@ -206,8 +175,8 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
       (s := a) (t := b) (y := y) (hmd ha₁) (hmd ha₂) (hmd hb₁) (hmd hb₂)
       (hb₁.differentiableAt (by simp)) (hb₂.differentiableAt (by simp))
     rw [← heq] at hstab
-    have htail₀ := htail T R hR hT hsep x hx y (hdist x hz1) δ w₀ hδ.le fun x' _ ↦ hw₀ x'
-    have htail₁ := htail T R hR hT hsep x hx y (hdist x hz1) δ w₁ hδ.le fun x' _ ↦ hw₁ x'
+    have htail₀ := htail T R hR hT hsep x hx y (hdist x z hz1) δ w₀ hδ.le fun x' _ ↦ hw₀ x'
+    have htail₁ := htail T R hR hT hsep x hx y (hdist x z hz1) δ w₁ hδ.le fun x' _ ↦ hw₁ x'
     have hmax : max (D.jetNorm k 1 (fun y ↦ (b y).1) y) (D.jetNorm k 1 (fun y ↦ (b y).2) y) ≤
         C₂ * δ * Real.exp (-c₂ * R ^ 2) := by
       refine max_le ?_ ?_

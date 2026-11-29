@@ -192,7 +192,8 @@ from `PartialDiffeomorph.ofReal_le_mul_riemannianEDist_of_notMem`). So every `y`
   `RescaledUnitaryCharts.rescaledDist_symm_le`.
 * `SymplecticGeometry.RescaledUnitaryCharts.eventually_forall_rescaledDist_symm_le`: for every
   radius `R` and all large `k`, `d_k` from any `x` to the point with image `z` is at most
-  `√(3 / 2) * ‖z‖` for every `z` in the ball of radius `R`.
+  `√(3 / 2) * ‖z‖` for every `z` in the ball of radius `R`; on the ball of radius `11 / 10` it
+  is at most `2` (`RescaledUnitaryCharts.eventually_forall_rescaledDist_symm_le_two`).
 * `SymplecticGeometry.RescaledUnitaryCharts.ofReal_le_rescaledEDist_of_notMem` and
   `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_lt_symm_eq_of_rescaledEDist_lt`:
   the points outside the image of the ball of radius `ρ₁ * √k` are at rescaled distance at least
@@ -1275,6 +1276,20 @@ theorem eventually_forall_rescaledDist_symm_le
       hρ₁).eventually_gt_atTop R, Filter.eventually_ge_atTop k₀] with k hkR hk x z hz
   exact D.rescaledDist_symm_le hg hρ₁₀ hk x (hcmp hk x)
     (mem_ball_zero_iff.2 ((mem_ball_zero_iff.1 hz).trans hkR))
+
+/-- **Distances from the centre on the ball of radius `11 / 10`.** Let `M` carry a Riemannian
+metric whose inner product is `g_J(u, w) = σ(u, J w)`, and let `ρ₀ > 0`. For all large `k`, every
+point `x` and every `z` with `‖z‖ < 11 / 10`, the rescaled distance from `x` to
+`(D.chart k x).symm z` is at most `2`. -/
+theorem eventually_forall_rescaledDist_symm_le_two
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hρ₀ : 0 < ρ₀) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M), ∀ z ∈ ball (0 : StdSpace ι) (11 / 10),
+      rescaledDist I k x ((D.chart k x).symm z) ≤ 2 := by
+  filter_upwards [D.eventually_forall_rescaledDist_symm_le hg hρ₀ (11 / 10)] with k hd x z hz
+  refine (hd x z hz).trans ?_
+  have h32 : √(3 / 2 : ℝ) ≤ 5 / 4 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
+  nlinarith [norm_nonneg z, mem_ball_zero_iff.1 hz]
 
 /-- **Points far from the centre in the chart are far for `d_k`.** Let `M` be Hausdorff, with a
 Riemannian metric whose inner product is `⟪u, w⟫ = σ(u, J w)`, let `k ≥ k₀`, let `x` be a point,
