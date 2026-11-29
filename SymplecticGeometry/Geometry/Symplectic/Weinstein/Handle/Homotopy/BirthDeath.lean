@@ -386,15 +386,15 @@ theorem exists_isWeinsteinHomotopy_isMorse (hW : IsWeinsteinStructure ω X f) {b
     rintro _ ⟨⟨k, rfl⟩, hc⟩
     exact ⟨k, not_le.1 fun hk ↦ (hN k hk).not_ge hc, rfl⟩
   have hwin (p : M) (hp : p ∈ P) :
-      ∃ w > 0, w ≤ ε / 2 ∧ ∀ k, b k ∉ Ioo (f p - w) (f p + w) := by
+      ∃ w > 0, w ≤ ε / 4 ∧ ∀ k, b k ∉ Ioo (f p - w) (f p + w) := by
     obtain ⟨δ, hδ, hδs⟩ := Metric.isOpen_iff.1 (hbfin (f p + 1)).isClosed.isOpen_compl (f p)
       fun h ↦ by
         obtain ⟨k, hk⟩ := h.1
         exact isRegularValue_iff_notMem_image_criticalPoints.1 (hbf k) ⟨p, hPc hp, hk.symm⟩
-    have h₁ := min_le_left (min δ 1) (ε / 2)
+    have h₁ := min_le_left (min δ 1) (ε / 4)
     have h₂ := min_le_left δ 1
     have h₃ := min_le_right δ 1
-    refine ⟨min (min δ 1) (ε / 2), lt_min (lt_min hδ one_pos) (half_pos hε), min_le_right _ _,
+    refine ⟨min (min δ 1) (ε / 4), lt_min (lt_min hδ one_pos) (by positivity), min_le_right _ _,
       fun k hk ↦ hδs ?_ ⟨⟨k, rfl⟩, mem_Iic.2 (by linarith [hk.2])⟩⟩
     rw [mem_ball, Real.dist_eq, abs_sub_lt_iff]
     constructor <;> linarith [hk.1, hk.2]
@@ -426,7 +426,7 @@ theorem exists_isWeinsteinHomotopy_isMorse (hW : IsWeinsteinStructure ω X f) {b
     ⟨mem_interior_iff_mem_nhds.2 (hflow i), hpV i⟩ (hw i i.property)
   choose K hK hKV hpK Xi Fi hi hXi0 hFi0 hXi hFi hFiK hcrit hcrit1 hreg using hloc
   have hKV' (i : P) : K i ⊆ V i := (hKV i).trans inter_subset_right
-  have hFlt (i : P) (t : unitInterval) (x : M) : |Fi i t x - f x| < ε := by
+  have hFlt (i : P) (t : unitInterval) (x : M) : |Fi i t x - f x| < ε / 2 := by
     by_cases hx : x ∈ K i
     · have h1 := hFiK i t ⟨x, hx, rfl⟩
       have h2 := (hKV' i hx).1.2
@@ -434,61 +434,28 @@ theorem exists_isWeinsteinHomotopy_isMorse (hW : IsWeinsteinStructure ω X f) {b
       rw [abs_sub_lt_iff]
       constructor <;> linarith [hwε i i.property]
     · rw [hFi i t x hx, sub_self, abs_zero]
-      exact hε
-  obtain ⟨Xt, Ft, hH, hon, hoff, hbreg⟩ := hW.exists_isWeinsteinHomotopy_of_locallyFinite
-    (U := V) hVo hVd hK (hVlf.subset hKV')
-    (fun i γ hγ h0 t ht ↦ interior_subset (hKV i h0).1 γ hγ rfl t ht) hi hXi hFi
-    (fun i t x ↦ (hFlt i t x).le) hb hb' hbf
-    (fun i k t ↦ hreg i (b k) (hbf k) (hbw i i.property k) t)
-  -- Where the glued family agrees with a local one, and where with `f`.
-  have hKcl : IsClosed (⋃ i, K i) :=
-    (hVlf.subset hKV').isClosed_iUnion fun i ↦ (hK i).isClosed
-  have hFV (i : P) (t : unitInterval) {x : M} (hx : x ∈ K i) : Ft t =ᶠ[𝓝 x] Fi i t := by
-    filter_upwards [(hVo i).mem_nhds (hKV' i hx)] with y hy
-    by_cases hyK : y ∈ K i
-    · exact (hon i t y hyK).2
-    · rw [(hoff t y fun h ↦ ?_).2, hFi i t y hyK]
-      obtain ⟨j, hj⟩ := mem_iUnion.1 h
-      have hji : j ≠ i := fun hji ↦ hyK (hji ▸ hj)
-      exact Set.disjoint_left.1 (hVd hji) (hKV' j hj) hy
-  have hFf (t : unitInterval) {x : M} (hx : x ∉ ⋃ i, K i) : Ft t =ᶠ[𝓝 x] f := by
-    filter_upwards [hKcl.isOpen_compl.mem_nhds hx] with y hy using (hoff t y hy).2
+      exact half_pos hε
+  obtain ⟨Xt, Ft, hH, -, hoff, hFV, hFf, hX0, hF0, hFbd, hbreg⟩ :=
+    hW.exists_isWeinsteinHomotopy_of_locallyFinite (U := V) hVo hVd hK (hVlf.subset hKV')
+      (fun i γ hγ h0 t ht ↦ interior_subset (hKV i h0).1 γ hγ rfl t ht) hi hXi hFi
+      (fun i t x ↦ (hFlt i t x).le) hb hb' hbf
+      (fun i k t ↦ hreg i (b k) (hbf k) (hbw i i.property k) t)
   have hUK {x : M} (hx : x ∉ U) : x ∉ ⋃ i, K i := fun h ↦ by
     obtain ⟨i, hi⟩ := mem_iUnion.1 h
     exact hx (hKV' i hi).1.1
-  refine ⟨Xt, Ft, hH, ?_, ?_, fun t x hx ↦ hoff t x (hUK hx), fun t x ↦ ?_, hbreg,
-    fun t x hx ↦ ?_, ?_⟩
-  · funext x
-    by_cases hx : x ∈ ⋃ i, K i
-    · obtain ⟨i, hi⟩ := mem_iUnion.1 hx
-      rw [(hon i 0 x hi).1, hXi0 i]
-    · exact (hoff 0 x hx).1
-  · funext x
-    by_cases hx : x ∈ ⋃ i, K i
-    · obtain ⟨i, hi⟩ := mem_iUnion.1 hx
-      rw [(hon i 0 x hi).2, hFi0 i]
-    · exact (hoff 0 x hx).2
-  · by_cases hx : x ∈ ⋃ i, K i
-    · obtain ⟨i, hi⟩ := mem_iUnion.1 hx
-      rw [(hon i t x hi).2]
-      exact hFlt i t x
-    · rw [(hoff t x hx).2, sub_self, abs_zero]
-      exact hε
+  refine ⟨Xt, Ft, hH, hX0 0 hXi0, hF0 0 hFi0, fun t x hx ↦ hoff t x (hUK hx),
+    fun t x ↦ (hFbd t x).trans_lt (max_lt (half_lt_self hε) hε), hbreg, fun t x hx ↦ ?_,
+    (hH.isWeinsteinStructure 1).isGeneralizedMorse.isMorse fun x ⟨φ⟩ ↦ ?_⟩
   · by_cases hxK : x ∈ ⋃ i, K i
     · obtain ⟨i, hi⟩ := mem_iUnion.1 hxK
-      rw [hcrit i t x hi ((hFV i t hi).mem_criticalPoints_iff.1 hx)]
+      rw [hcrit i t x hi ((hFV i t x hi).mem_criticalPoints_iff.1 hx)]
       exact hPc i.property
-    · exact (hFf t hxK).mem_criticalPoints_iff.1 hx
-  · refine isMorseOn_univ.1 (isMorseOn_iff_criticalPoints.2
-      ⟨(hH.isWeinsteinStructure 1).isGeneralizedMorse.contMDiff.contMDiffOn, fun x _ hx ↦ ?_⟩)
-    by_cases hxK : x ∈ ⋃ i, K i
+    · exact (hFf t x hxK).mem_criticalPoints_iff.1 hx
+  · by_cases hxK : x ∈ ⋃ i, K i
     · obtain ⟨i, hi⟩ := mem_iUnion.1 hxK
-      exact (hcrit1 i x hi ((hFV i 1 hi).mem_criticalPoints_iff.1 hx)).elim
-    · have hxf := (hFf 1 hxK).mem_criticalPoints_iff.1 hx
-      rcases hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty hxf with
-        hnd | hbd
-      · exact hnd.congr_of_eventuallyEq (hFf 1 hxK).symm
-      · exact (hxK (mem_iUnion.2 ⟨⟨x, hbd⟩, interior_subset (hpK ⟨x, hbd⟩)⟩)).elim
+      exact hcrit1 i x hi ((hFV i 1 x hi).mem_criticalPoints_iff.1 φ.mem_criticalPoints)
+    · exact hxK (mem_iUnion.2 ⟨⟨x, φ.nonempty_of_eventuallyEq (hFf 1 x hxK)⟩,
+        interior_subset (hpK _)⟩)
 
 end IsWeinsteinStructure
 

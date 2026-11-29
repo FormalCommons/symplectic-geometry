@@ -450,7 +450,7 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
     rw [hdiff, norm_neg, ← hℓ0]
     refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
     gcongr
-    exact (ContinuousLinearMap.le_opNorm _ _).trans (by gcongr)
+    exact (fderiv ℝ Jy 0).le_of_opNorm_le hJ' b
   rw [hvec] at hmain
   have hc : 0 ≤ c := by positivity
   have hB : 0 ≤ B := abs_nonneg _

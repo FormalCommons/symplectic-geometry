@@ -46,7 +46,6 @@ component:
 * `SymplecticGeometry.norm_conjWirtingerDeriv_transversalityMap_le`: the bound on `∂̄G`.
 * `SymplecticGeometry.norm_transversalityMap_sub_le`: the bound on `|G - w|` by the perturbed
   function and its Wirtinger derivative.
-* `SymplecticGeometry.exists_pos_forall_mul_div_log_pow_le`: the choice of constants.
 
 Two steps of the last two estimates hold for any domain and codomain, and the estimates for maps
 to `ℂ²` use them too:
@@ -58,16 +57,16 @@ to `ℂ²` use them too:
 
 ## Implementation notes
 
-The estimate is deduced from Auroux's avoidance estimate
-`SymplecticGeometry.exists_infDist_image_ge`, applied to `K⁻¹ G` for the map
-`G = (f - Σ_j z_j ∂_j f, ∂_1 f, …, ∂_n f) : ℂⁿ → ℂⁿ⁺¹`, where `K = 3 n + 1` bounds `|G|` on the
-ball, with the parameter `δ / K`. For `f` of class `C²` the mixed Wirtinger derivatives
+The estimate is deduced from Auroux's avoidance estimate in the form
+`SymplecticGeometry.exists_norm_le_lt_infDist_image_of_norm_le`, for maps bounded by a
+constant, applied with the constant `3 n + 2` to the map
+`G = (f - Σ_j z_j ∂_j f, ∂_1 f, …, ∂_n f) : ℂⁿ → ℂⁿ⁺¹`, whose norm is at most `3 n + 1` on the
+ball. For `f` of class `C²` the mixed Wirtinger derivatives
 commute (`TauCeti.wirtingerDeriv_conjWirtingerDeriv_comm`), so `∂̄(∂_j f)` is `∂_j` of
 `∂̄f(·) v`, and the `C¹` bound on `∂̄f` bounds `∂̄G` by `(3 n + 1) ε`.
 For a point `w` far from `G` of the unit ball, the identity
 `G - w = (f_w - Σ_j z_j ∂_j f_w, ∂_1 f_w, …, ∂_n f_w)` bounds `|G - w|` by `(n + 2)` times
-`max |f_w| ‖∂f_w‖`. The exponent is `p = p₀ + 1` for the exponent `p₀` of the avoidance
-estimate; the extra power of `log (1 / δ)` absorbs the constants.
+`max |f_w| ‖∂f_w‖`, which is therefore at least `ε`.
 
 Only the first derivatives of `∂̄f` enter, so the hypothesis on `∂̄f` is a `C¹` bound, weaker
 than the `C²` bound one might ask for.
@@ -231,42 +230,6 @@ theorem norm_transversalityMap_sub_le {f : EuclideanSpace ℂ σ → ℂ}
     _ ≤ 2 * m + ∑ _j : σ, m := add_le_add hnone (Finset.sum_le_sum fun j _ ↦ hsome j)
     _ = (Fintype.card σ + 2) * m := by simp; ring
 
-/-- The choice of constants: for small `δ`, the bound `C δ / (log (1 / δ)) ^ (p + 1)` is below the
-avoidance width `c (δ / K) / (log (K / δ)) ^ p` at the parameter `δ / K`. -/
-theorem exists_pos_forall_mul_div_log_pow_le {c δ₁ K C : ℝ} (hc : 0 < c) (hδ₁ : 0 < δ₁)
-    (hK : 1 ≤ K) (p : ℕ) :
-    ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ → δ / K < δ₁ ∧ 0 < Real.log (1 / δ) ∧
-      C * (δ / Real.log (1 / δ) ^ (p + 1)) ≤ c * (δ / K) / Real.log (1 / (δ / K)) ^ p := by
-  set M := max (max (Real.log K) (C * K * 2 ^ p / c)) 1
-  have hK0 : 0 < K := by linarith
-  refine ⟨min (K * δ₁) (Real.exp (-M)), by positivity, fun δ hδ hδ₀ ↦ ?_⟩
-  have hL : M < Real.log (1 / δ) := by
-    have := Real.log_lt_log hδ (hδ₀.trans_le (min_le_right _ _))
-    rw [Real.log_exp] at this
-    rw [one_div, Real.log_inv]
-    linarith
-  set L := Real.log (1 / δ)
-  have hL1 : 1 < L := (le_max_right _ _).trans_lt hL
-  have hLK : Real.log K < L := ((le_max_left _ _).trans (le_max_left _ _)).trans_lt hL
-  have hLC : C * K * 2 ^ p < c * L := by
-    have := ((le_max_right _ _).trans (le_max_left _ _)).trans_lt hL
-    rw [div_lt_iff₀ hc] at this
-    linarith
-  have hlogK : 0 ≤ Real.log K := Real.log_nonneg hK
-  have hL' : Real.log (1 / (δ / K)) = Real.log K + L := by
-    rw [show 1 / (δ / K) = K * (1 / δ) by field_simp, Real.log_mul hK0.ne' (by positivity)]
-  refine ⟨(div_lt_iff₀ hK0).2 (by linarith [min_le_left (K * δ₁) (Real.exp (-M))]),
-    by linarith, ?_⟩
-  rw [hL']
-  calc C * (δ / L ^ (p + 1)) = C * K * 2 ^ p * (δ / (K * 2 ^ p * L ^ p * L)) := by
-        field_simp; ring
-    _ ≤ c * L * (δ / (K * 2 ^ p * L ^ p * L)) :=
-        mul_le_mul_of_nonneg_right hLC.le (by positivity)
-    _ = c * (δ / K) / (2 * L) ^ p := by field_simp; ring
-    _ ≤ c * (δ / K) / (Real.log K + L) ^ p :=
-        div_le_div_of_nonneg_left (by positivity) (by positivity)
-          (pow_le_pow_left₀ (by positivity) (by linarith) p)
-
 omit [DecidableEq σ] in
 /-- **Local quantitative transversality.** There are an exponent `p > 0`, depending only on
 `n = card σ`, and `δ₀ > 0` such that the following holds for `0 < δ < δ₀`, with
@@ -291,66 +254,37 @@ theorem exists_norm_le_max_ge_of_dbar_le :
               ‖wirtingerDeriv (fun y ↦ f y - w none - ∑ j, w (some j) * y j) z‖ := by
   classical
   set n := Fintype.card σ
-  set p₀ := 2 * n * Fintype.card (Option σ)
-  obtain ⟨c, hc, δ₁, hδ₁, havoid⟩ :=
-    exists_infDist_image_ge (σ := σ) (ι := Option σ) (Fintype.card_option) (R := 11 / 10)
-      (by norm_num)
-  set K : ℝ := 3 * n + 1
-  have hK : 1 ≤ K := by simp only [K]; linarith [n.cast_nonneg (α := ℝ)]
-  have hK0 : 0 < K := by linarith
-  obtain ⟨δ₀, hδ₀, hsmall⟩ :=
-    exists_pos_forall_mul_div_log_pow_le (C := 3 * n + 2) hc hδ₁ hK p₀
-  refine ⟨p₀ + 1, Nat.succ_pos _, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hf01 hdbar ↦ ?_⟩
-  obtain ⟨hδK, hL, hε⟩ := hsmall δ hδ hδδ₀
-  set ε := δ / Real.log (1 / δ) ^ (p₀ + 1)
-  set η := c * (δ / K) / Real.log (1 / (δ / K)) ^ p₀
-  have hε0 : 0 ≤ ε := by positivity
-  set G : EuclideanSpace ℂ σ → EuclideanSpace ℂ (Option σ) :=
-    ((K : ℂ)⁻¹) • transversalityMap f
-  have hG (z : EuclideanSpace ℂ σ) : G z = ((K : ℂ)⁻¹) • transversalityMap f z :=
-    Pi.smul_apply _ _ _
-  have hKn : ‖((K : ℂ)⁻¹)‖ = K⁻¹ := by
-    rw [norm_inv, Complex.norm_real, Real.norm_of_nonneg hK0.le]
+  have hn : (0 : ℝ) ≤ n := n.cast_nonneg
+  obtain ⟨p, hp, δ₀, hδ₀, -, havoid⟩ := exists_norm_le_lt_infDist_image_of_norm_le (σ := σ)
+    (ι := Option σ) Fintype.card_option (R := 11 / 10) (by norm_num) (3 * n + 2)
+  refine ⟨p, hp, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hf01 hdbar ↦ ?_⟩
+  obtain ⟨hL, havoid⟩ := havoid δ hδ hδδ₀
+  set ε := δ / Real.log (1 / δ) ^ p
+  have hε0 : 0 ≤ ε := (div_pos hδ (pow_pos hL _)).le
   have hz2 {z : EuclideanSpace ℂ σ} (hz : z ∈ ball 0 (11 / 10)) : ‖z‖ ≤ 2 := by
     rw [mem_ball_zero_iff] at hz; linarith
-  obtain ⟨w', hw', hdist⟩ := havoid (δ / K) (by positivity) hδK G
-    (fun z hz ↦ (contDiffAt_transversalityMap (hf z hz)).const_smul ((K : ℂ)⁻¹))
-    (fun z hz ↦ by
-      rw [hG, norm_smul, hKn,
-        inv_mul_le_iff₀ hK0, mul_one]
-      exact norm_transversalityMap_le (hf01 z hz).1 (hf01 z hz).2 (hz2 hz))
+  obtain ⟨w, hw, hdist⟩ := havoid (transversalityMap f)
+    (fun z hz ↦ contDiffAt_transversalityMap (hf z hz))
+    (fun z hz ↦ (norm_transversalityMap_le (hf01 z hz).1 (hf01 z hz).2 (hz2 hz)).trans
+      (by linarith))
     (fun z hz j ↦ by
-      rw [conjWirtingerDeriv_const_smul, smul_apply, norm_smul, hKn]
       have h := norm_conjWirtingerDeriv_transversalityMap_le (hf z hz) (hdbar z hz).1
         (hdbar z hz).2 (hz2 hz) (EuclideanSpace.single j 1)
       simp only [PiLp.norm_single, norm_one, mul_one] at h
-      calc _ ≤ 1 * ((3 * n + 1) * ε) :=
-            mul_le_mul (inv_le_one_of_one_le₀ hK) h (norm_nonneg _) zero_le_one
-        _ ≤ η := by nlinarith)
-  refine ⟨(K : ℂ) • w', ?_, fun z hz ↦ ?_⟩
-  · rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hK0.le]
-    calc K * ‖w'‖ ≤ K * (δ / K) := mul_le_mul_of_nonneg_left hw' hK0.le
-      _ = δ := by field_simp
+      exact h.trans (mul_le_mul_of_nonneg_right (by linarith) hε0))
+  refine ⟨w, hw, fun z hz ↦ ?_⟩
   have hzB : z ∈ ball (0 : EuclideanSpace ℂ σ) (11 / 10) :=
     closedBall_subset_ball (by norm_num) hz
-  have h1 : η ≤ ‖G z - w'‖ := by
+  have h1 : infDist w (transversalityMap f '' closedBall 0 1) ≤ ‖transversalityMap f z - w‖ := by
     rw [← dist_eq_norm']
-    exact hdist.trans (infDist_le_dist_of_mem (Set.mem_image_of_mem G hz))
-  have h2 : ‖G z - w'‖ = K⁻¹ * ‖transversalityMap f z - (K : ℂ) • w'‖ := by
-    rw [← hKn, ← norm_smul, smul_sub, smul_smul, inv_mul_cancel₀ (by exact_mod_cast hK0.ne'),
-      one_smul, hG]
-  have h3 := norm_transversalityMap_sub_le ((hf z hzB).differentiableAt two_ne_zero)
-    (mem_closedBall_zero_iff.1 hz) ((K : ℂ) • w')
-  have h4 : ‖G z - w'‖ ≤ ‖transversalityMap f z - (K : ℂ) • w'‖ := by
-    rw [h2]
-    exact mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀ hK)
-  have hn : (0 : ℝ) ≤ n := n.cast_nonneg
-  set m := max ‖f z - ((K : ℂ) • w') none - ∑ j, ((K : ℂ) • w') (some j) * z j‖
-    ‖wirtingerDeriv (fun y ↦ f y - ((K : ℂ) • w') none -
-      ∑ j, ((K : ℂ) • w') (some j) * y j) z‖
+    exact infDist_le_dist_of_mem (Set.mem_image_of_mem _ hz)
+  have h2 := norm_transversalityMap_sub_le ((hf z hzB).differentiableAt two_ne_zero)
+    (mem_closedBall_zero_iff.1 hz) w
+  set m := max ‖f z - w none - ∑ j, w (some j) * z j‖
+    ‖wirtingerDeriv (fun y ↦ f y - w none - ∑ j, w (some j) * y j) z‖
   have hm : 0 ≤ m := (norm_nonneg _).trans (le_max_left _ _)
-  -- The chain is `(3 n + 2) ε ≤ η ≤ ‖G z - w'‖ ≤ ‖transversalityMap f z - K w'‖ ≤ (n + 2) m`
-  -- (`hε`, `h1`, `h4`, `h3`), and `(n + 2) ε ≤ (3 n + 2) ε` since `ε ≥ 0`.
+  -- The chain is `(3 n + 2) ε < ‖transversalityMap f z - w‖ ≤ (n + 2) m`
+  -- (`hdist`, `h1`, `h2`), and `(n + 2) m < (3 n + 2) ε` if `m < ε`.
   nlinarith [hn, hm, hε0]
 
 /-- **Rescaling the hypotheses of the estimate.** If `f : E → F` is `C²` on `s`, with `‖f‖ ≤ A`
