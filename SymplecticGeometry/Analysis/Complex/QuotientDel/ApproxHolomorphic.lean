@@ -41,7 +41,9 @@ transversality argument of Donaldson [Donaldson1999] and Auroux [Auroux2000, Pro
 The conjugate derivatives are computed through Tau Ceti's
 `TauCeti.wirtingerDeriv_conjWirtingerDeriv_comm`: `\bar∂` commutes with `∂` on `C²` maps, so on
 the coordinate vectors the conjugate derivatives of `∂ᵢh` and `∂ⱼ∂ᵢh` are first and second
-Wirtinger derivatives of the functions `y ↦ \bar∂h(y) eₖ`, which their `2`-jets bound. For the
+Wirtinger derivatives of the functions `y ↦ \bar∂h(y) eₖ`, which their `2`-jets bound; for the
+second ones this bound is
+`ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_apply_le`. For the
 inverse, `TauCeti.norm_conjWirtingerDeriv_inv_le` bounds `\bar∂(h⁻¹)` by `‖h⁻¹‖² ‖\bar∂h‖`.
 
 ## Main results
@@ -112,9 +114,8 @@ theorem norm_conjWirtingerDeriv_wirtingerDeriv_apply_le {g : EuclideanSpace ℂ 
     ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv g y u) z‖ ≤ Fintype.card σ * ε * ‖u‖ := by
   refine (ContinuousLinearMap.opNorm_le_sum_norm_apply_single _).trans ?_
   calc ∑ k, ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv g y u) z (EuclideanSpace.single k 1)‖
-      ≤ ∑ _k : σ, ε * ‖u‖ := Finset.sum_le_sum fun k _ ↦ by
-        rw [← wirtingerDeriv_conjWirtingerDeriv_comm hg]
-        exact (norm_wirtingerDeriv_apply_le _ _ _).trans
+      ≤ ∑ _k : σ, ε * ‖u‖ := Finset.sum_le_sum fun k _ ↦
+        (hg.norm_conjWirtingerDeriv_wirtingerDeriv_apply_apply_le u _).trans
           (mul_le_mul_of_nonneg_right (hb k) (norm_nonneg _))
     _ = Fintype.card σ * ε * ‖u‖ := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_assoc]
@@ -129,26 +130,12 @@ theorem norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le
       (fun y ↦ conjWirtingerDeriv g y (EuclideanSpace.single k 1)) z‖ ≤ ε) :
     ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv (fun y ↦ wirtingerDeriv g y u) y v) z‖ ≤
       Fintype.card σ * ε * ‖u‖ * ‖v‖ := by
-  have hu : ContDiffAt ℝ 2 (fun y ↦ wirtingerDeriv g y u) z :=
-    hg.wirtingerDeriv_apply (by norm_num) u
   refine (ContinuousLinearMap.opNorm_le_sum_norm_apply_single _).trans ?_
   calc ∑ k, ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv (fun y ↦ wirtingerDeriv g y u) y v) z
         (EuclideanSpace.single k 1)‖
-      ≤ ∑ _k : σ, ε * ‖u‖ * ‖v‖ := Finset.sum_le_sum fun k _ ↦ by
-        set e := EuclideanSpace.single k (1 : ℂ)
-        -- Near `z`, `\bar∂ (∂g(·) u)(y) e = ∂(\bar∂g(·) e)(y) u`, since `g` is `C²` there.
-        have hev : (fun y ↦ conjWirtingerDeriv (fun y ↦ wirtingerDeriv g y u) y e) =ᶠ[nhds z]
-            fun y ↦ wirtingerDeriv (fun y ↦ conjWirtingerDeriv g y e) y u :=
-          (hg.eventually (by simp)).mono fun y hy ↦
-            (wirtingerDeriv_conjWirtingerDeriv_comm (hy.of_le (by norm_num)) e u).symm
-        have hbk : ContDiffAt ℝ 2 (fun y ↦ conjWirtingerDeriv g y e) z :=
-          hg.conjWirtingerDeriv_apply (by norm_num) e
-        rw [← wirtingerDeriv_conjWirtingerDeriv_comm hu, hev.wirtingerDeriv_eq]
-        refine (norm_wirtingerDeriv_apply_le _ _ _).trans ?_
-        refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-        refine (hbk.norm_fderiv_wirtingerDeriv_apply_le u).trans ?_
-        refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-        exact hb k
+      ≤ ∑ _k : σ, ε * ‖u‖ * ‖v‖ := Finset.sum_le_sum fun k _ ↦
+        (hg.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_apply_le u v _).trans
+          (by gcongr; exact hb k)
     _ = Fintype.card σ * ε * ‖u‖ * ‖v‖ := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
         ring
@@ -229,8 +216,7 @@ theorem exists_norm_conjWirtingerDeriv_wirtingerDeriv_apply_le (A : ℝ) :
     (norm_iteratedFDeriv_le_jetNormAt (by omega) h z).trans hJ
   refine ⟨(h3.wirtingerDeriv_apply (m := 1) (by norm_num) _).differentiableAt one_ne_zero,
     ?_, ?_, ?_⟩
-  · refine ((norm_wirtingerDeriv_apply_le h z _).trans ?_).trans hAC
-    rw [PiLp.norm_single, norm_one, mul_one]
+  · refine ((norm_wirtingerDeriv_apply_single_le h z i).trans ?_).trans hAC
     simpa using hD 1 (by norm_num)
   · refine ((h2.norm_fderiv_wirtingerDeriv_apply_le _).trans ?_).trans hAC
     rw [PiLp.norm_single, norm_one, mul_one]
@@ -281,8 +267,7 @@ theorem exists_norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le (A
     exact (norm_iteratedFDeriv_le_jetNormAt (by omega) h z).trans hJ
   refine ⟨(hu.wirtingerDeriv_apply (m := 1) (by norm_num) _).differentiableAt one_ne_zero,
     ?_, ?_, ?_⟩
-  · refine ((norm_wirtingerDeriv_apply_le _ z _).trans ?_).trans hAC
-    rw [PiLp.norm_single, norm_one, mul_one]
+  · refine ((norm_wirtingerDeriv_apply_single_le _ z j).trans ?_).trans hAC
     simpa using hD 1 (by norm_num)
   · refine ((hu.norm_fderiv_wirtingerDeriv_apply_le _).trans ?_).trans hAC
     rw [PiLp.norm_single, norm_one, mul_one]

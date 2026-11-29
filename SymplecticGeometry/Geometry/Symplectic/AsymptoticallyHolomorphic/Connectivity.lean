@@ -22,6 +22,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Metric
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartHessian
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.MorseBott
@@ -301,16 +302,9 @@ private theorem criticalHessian_add_criticalHessian_eq [I.Boundaryless]
         (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x w)
         (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x w) := by
     rw [(D.chart k x).criticalHessian_apply_eq_fderiv_fderiv (by simp) hsrc hg hcrit, hfg, hx0]
-  have hJv : stdComplexStructure ι (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x v) =
-      mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x (J x v) := by
-    have h : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph (D.chart k x x)
-        (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x v) =
-          mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x (J x v) := by
-      rw [J.chartPushforward_toOpenPartialHomeomorph]
-      exact (D.chart k x).pushforwardEndomorphism_mfderiv_apply J hsrc v
-    rw [hx0] at h
-    exact (D.chartPushforward_zero hk x _).symm.trans h
-  rw [hH, hH, hJv]
+  have hJv := D.mvfderiv_chart_apply_almostComplex hk x v
+  rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply] at hJv
+  rw [hH, hH, ← hJv]
 
 omit [FiniteDimensional ℝ E] [CompactSpace M] [∀ x, Nonempty (P x)]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -338,14 +332,9 @@ private theorem chartError_le (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀
   have hdF := (norm_fderiv_le_jetNormAt le_rfl _ _).trans hjet
   have hball : (0 : StdSpace ι) ∈ Metric.ball 0 (ρ₀ * √k) :=
     Metric.mem_ball_self (by positivity)
-  have hJ1 := D.iteratedFDeriv_jStruct_le hk one_ne_zero x 0 hball
-  rw [Real.inv_sqrt_eq_rpow] at hJ1
-  -- Read off the sign from the iterated form: the norm on the space of bilinear maps that the
-  -- form with `fderiv` has takes instance search past its default limit.
-  have hbt : 0 ≤ D.bound 1 * t := hJ1.trans' (norm_nonneg _)
-  have hdJ : ‖fderiv ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0‖ ≤
-      D.bound 1 * t := by
-    rwa [norm_iteratedFDeriv_one] at hJ1
+  have hdJ := D.norm_fderiv_chartPushforward_le hk x hball
+  rw [Real.inv_sqrt_eq_rpow] at hdJ
+  have hbt : 0 ≤ D.bound 1 * t := hdJ.trans' (ContinuousLinearMap.opNorm_nonneg _)
   have hCt : 0 ≤ C * t := hG0.trans' (norm_nonneg _)
   have hC0 : 0 ≤ C := hdF.trans' (norm_nonneg _)
   have h₁ := div_le_div₀ hCt hdG hη hFη

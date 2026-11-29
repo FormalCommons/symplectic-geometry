@@ -596,9 +596,8 @@ theorem exists_norm_fderiv_flatDelWith_quotientReading_zero_sub_le [I.Boundaryle
   have hJxd : DifferentiableAt ℝ Jx z :=
     (J.contDiffAt_chartPushforward (D.chart k x) hzt).differentiableAt (by simp)
   have hdJ : ‖fderiv ℝ Jx z‖ ≤ C₀ * K := by
-    have h := D.iteratedFDeriv_jStruct_le hk one_ne_zero x z hz₀
-    rw [norm_iteratedFDeriv_one, hKs] at h
-    exact h.trans (by gcongr; exact le_max_left _ _)
+    rw [← hKs]
+    exact (D.norm_fderiv_chartPushforward_le hk x hz₀).trans (by gcongr; exact le_max_left _ _)
   have hJz : ‖Jx z - stdComplexStructureCLM ι‖ ≤ C₀ * K := by
     refine (D.norm_chartPushforward_sub_le hk x hz₀).trans ?_
     rw [← hKs, ← div_eq_mul_inv]
@@ -622,17 +621,17 @@ theorem exists_norm_fderiv_flatDelWith_quotientReading_zero_sub_le [I.Boundaryle
     refine (opNorm_comp_le _ _).trans ?_
     rw [mul_assoc (√2 * N)]
     gcongr
-    exact (le_opNorm _ _).trans (by gcongr)
-  have hTv : ‖T v‖ ≤ √2 * ‖v‖ := (le_opNorm _ _).trans (by gcongr)
+    exact le_of_opNorm_le _ hd2τ v
+  have hTv : ‖T v‖ ≤ √2 * ‖v‖ := T.le_of_opNorm_le hT v
   have hd2qTv : ‖fderiv ℝ (fderiv ℝ q) z (T v)‖ ≤ Q' * (√2 * ‖v‖) :=
-    (le_opNorm _ _).trans (by gcongr)
+    le_of_opNorm_le_of_le _ hd2q hTv
   set A' := complexLinearPartContinuousLinearMap (Jx z) (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
   have h₂ : ‖(fderiv ℝ ℓ z (T v) - A' (fderiv ℝ (fderiv ℝ q) z (T v))) ∘L T‖ ≤
       Q' * C₀ * K * ‖v‖ := by
     refine (opNorm_comp_le _ _).trans ?_
     have h := norm_fderiv_flatDelWith_apply_sub_le hJxd hqd (T v)
     have h' : ‖fderiv ℝ Jx z (T v)‖ ≤ C₀ * K * (√2 * ‖v‖) :=
-      (le_opNorm _ _).trans (by gcongr)
+      le_of_opNorm_le_of_le _ hdJ hTv
     calc _ ≤ 2⁻¹ * Q' * (C₀ * K * (√2 * ‖v‖)) * √2 := by
           gcongr
           exact h.trans (by gcongr)
