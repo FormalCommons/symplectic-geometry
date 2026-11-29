@@ -28,6 +28,8 @@ vectors `e_i` form a complex basis, and so do they for a real-linear map `J` clo
 * `SymplecticGeometry.norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single`: the
   operator norm of a functional `ℓ : StdSpace ι →L[ℝ] ℂ` that is complex linear for `J₀` is the
   Euclidean norm of the vector `(ℓ e_i)ᵢ`.
+* `SymplecticGeometry.stdFrameCoords`: the real-linear map sending `ℓ : StdSpace ι →L[ℝ] ℂ` to the
+  vector `(ℓ e_i)ᵢ` of `EuclideanSpace ℂ ι`, with `SymplecticGeometry.norm_stdFrameCoords_le`.
 -/
 
 public section
@@ -135,6 +137,40 @@ theorem norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single
     ContinuousLinearMap.norm_restrictScalars, innerSL_apply_norm, EuclideanSpace.norm_eq,
     EuclideanSpace.norm_eq]
   simp [b, a]
+
+variable (ι) in
+/-- **The coordinates of a functional on the vectors `e_i`.** The continuous real-linear map
+sending `ℓ : StdSpace ι →L[ℝ] ℂ` to the vector `(ℓ e_i)ᵢ` of `EuclideanSpace ℂ ι`, for
+`e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
+noncomputable def stdFrameCoords : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] EuclideanSpace ℂ ι :=
+  ((PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℂ).symm : (ι → ℂ) →L[ℝ] EuclideanSpace ℂ ι).comp
+    (ContinuousLinearMap.pi fun i ↦ ContinuousLinearMap.apply ℝ ℂ
+      (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))
+
+theorem stdFrameCoords_apply (ℓ : StdSpace ι →L[ℝ] ℂ) :
+    stdFrameCoords ι ℓ = WithLp.toLp 2 fun i ↦
+      ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) :=
+  (rfl)
+
+@[simp]
+theorem stdFrameCoords_apply_apply (ℓ : StdSpace ι →L[ℝ] ℂ) (i : ι) :
+    stdFrameCoords ι ℓ i = ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
+  rw [stdFrameCoords_apply, PiLp.toLp_apply]
+
+variable (ι) in
+/-- The coordinates on the vectors `e_i` have operator norm at most `√(card ι)`: each coordinate
+of `stdFrameCoords ι ℓ` has norm at most `‖ℓ‖`, since each `e_i` is a unit vector. -/
+theorem norm_stdFrameCoords_le : ‖stdFrameCoords ι‖ ≤ √(Fintype.card ι) := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun ℓ ↦ ?_
+  rw [EuclideanSpace.norm_eq, ← Real.sqrt_sq (norm_nonneg ℓ), ← Real.sqrt_mul (Nat.cast_nonneg _)]
+  refine Real.sqrt_le_sqrt ?_
+  calc ∑ i, ‖stdFrameCoords ι ℓ i‖ ^ 2 ≤ ∑ _i : ι, ‖ℓ‖ ^ 2 := by
+        refine Finset.sum_le_sum fun i _ ↦ ?_
+        rw [stdFrameCoords_apply_apply]
+        gcongr
+        refine ℓ.unit_le_opNorm _ (le_of_eq ?_)
+        rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one]
+    _ = Fintype.card ι * ‖ℓ‖ ^ 2 := by simp
 
 end SymplecticGeometry
 

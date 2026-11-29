@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTra
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
-import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
+public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 
@@ -279,6 +279,17 @@ theorem quotientDelReading_def [DecidableEq ι] (k : ℕ) (x : M)
           (D.quotientReading k x s) z
           (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) :=
   (rfl)
+
+/-- The reading of `∂` of the pencil quotient is the flat `∂` `SymplecticGeometry.flatDelWith` of
+`D.quotientReading k x s`, for the structure `J` pushed forward by the chart, followed by the
+coordinates `SymplecticGeometry.stdFrameCoords` on the vectors
+`complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
+theorem quotientDelReading_eq_comp [DecidableEq ι] (k : ℕ) (x : M)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) :
+    D.quotientDelReading k x s = stdFrameCoords ι ∘
+      flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+        (D.quotientReading k x s) :=
+  funext fun z ↦ (D.quotientDelReading_def k x s z).trans (stdFrameCoords_apply _).symm
 
 /-- The `i`-th coordinate of the reading of `∂` of the pencil quotient at `z` is the value of Tau
 Ceti's complex-linear part `TauCeti.complexLinearPart` of `fderiv ℝ (D.quotientReading k x s) z`,
@@ -629,11 +640,7 @@ theorem exists_forall_jetNormAt_quotientDelReading_le [I.Boundaryless] [Decidabl
       jetNormAt ℝ 2 (D.quotientDelReading k x s) z ≤ C := by
   obtain ⟨Jb, hJb⟩ := D.exists_jetNormAt_chartPushforward_le 2
   obtain ⟨Q, hQ⟩ := exists_jetNormAt_div_le (E := StdSpace ι) (𝕜' := ℂ) 3 hc B
-  -- The coordinates on the vectors `e_i`, as a continuous linear map.
-  set T : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] EuclideanSpace ℂ ι :=
-    ((PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℂ).symm : (ι → ℂ) →L[ℝ] EuclideanSpace ℂ ι).comp
-      (ContinuousLinearMap.pi fun i ↦ ContinuousLinearMap.apply ℝ ℂ
-        (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))
+  set T := stdFrameCoords ι
   refine ⟨‖T‖ * (2 ^ 2 * Q * max 1 Jb), fun {k} hk x s z hz h₀ h₁ hB₀ hB₁ hcz ↦ ?_⟩
   set q := D.quotientReading k x s
   set Jp := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
@@ -644,11 +651,7 @@ theorem exists_forall_jetNormAt_quotientDelReading_le [I.Boundaryless] [Decidabl
     rwa [← funext (D.quotientReading_def k x s)] at h
   have hJc : ContDiffAt ℝ 2 Jp z :=
     (J.contDiffAt_chartPushforward (D.chart k x) (D.ball_subset_target hk x hz)).of_le (by simp)
-  have heq : D.quotientDelReading k x s = T ∘ flatDelWith Jp q := by
-    funext w
-    ext i
-    simp [T, D.quotientDelReading_def, q, Jp]
-  rw [heq]
+  rw [quotientDelReading_eq_comp]
   refine (jetNormAt_comp_left_le T (contDiffAt_flatDelWith hJc (by exact_mod_cast hq))).trans ?_
   gcongr
   refine (jetNormAt_flatDelWith_le hJc hq).trans ?_
