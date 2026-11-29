@@ -547,9 +547,8 @@ private theorem isPinned_wirtingerDeriv_wirtingerDeriv (hh : JetBounded A h) (i 
   have h2 (y) (hy : y ∈ ball (0 : EuclideanSpace ℂ σ) 1) : ContDiffAt ℝ 2 h y :=
     (hh y hy).1.of_le (by norm_num)
   refine ⟨?_, ?_⟩
-  · refine ((h2 z hz).norm_wirtingerDeriv_wirtingerDeriv_apply_le _ _).trans ?_
-    rw [PiLp.norm_single, PiLp.norm_single, norm_one, mul_one, mul_one]
-    exact (norm_iteratedFDeriv_le_jetNormAt (by norm_num) h z).trans (hh z hz).2.1
+  · exact ((h2 z hz).norm_wirtingerDeriv_wirtingerDeriv_apply_single_le i j).trans
+      ((norm_iteratedFDeriv_le_jetNormAt (by norm_num) h z).trans (hh z hz).2.1)
   · refine (norm_wirtingerDeriv_apply_sub_le z 0 _).trans ?_
     rw [PiLp.norm_single, norm_one, mul_one]
     refine (norm_fderiv_wirtingerDeriv_apply_sub_le (h2 z hz) (h2 0 h₀) _).trans ?_

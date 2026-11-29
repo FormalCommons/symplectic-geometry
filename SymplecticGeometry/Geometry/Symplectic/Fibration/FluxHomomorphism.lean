@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
 public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.HomologyLift
 public import TauCeti.Geometry.Symplectic.Flux.Endpoint
 import SymplecticGeometry.AlgebraicTopology.Singular.LoopClass
-import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
+public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.BoundsSmoothDisc
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianHolonomy
@@ -142,6 +142,9 @@ For a closed connection two-form, in the namespace `TauCeti.IsEhresmannConnectio
   the class of a smooth loop is its holonomy flux.
 * `holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero`: a smooth loop based anywhere has
   zero holonomy flux exactly when `holonomyFluxHom` at `b₀` vanishes on its class.
+* `loopTransgression_mk_mem_fluxGroup_iff_mem_ker`: so the loop transgression of `[τ]` along a
+  symplectic trivialization over such a loop lies in `Γ_σ` exactly when its class lies in the
+  kernel of `holonomyFluxHom`.
 * `isHamiltonian_iff_holonomyFluxHom_eq_zero`: the connection is Hamiltonian exactly when
   `holonomyFluxHom` vanishes.
 
@@ -647,6 +650,29 @@ theorem holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero
     hS.holonomyFlux_eq_zero_iff_exists_mem_hamiltonianGroup hfp hA hL hσ.isNondegenerate hδ hδp
       (hδb₀ ▸ A.mem_baseSet_trivAt b₀)]
   exact hiff
+
+/-- **The loop transgression of a smooth loop through the flux homomorphism.** Under the
+hypotheses of `holonomyFluxHom`, over a path-connected base, let `γ` be a smooth `1`-periodic
+loop based anywhere, `q` a loop at `γ 0` that agrees with `γ` on `[0, 1]`, and `Φ` a symplectic
+trivialization along `γ`. The loop transgression of the class `[τ]` along `Φ` lies in `Γ_σ`
+exactly when the class of `q` in `H₁(B; ℤ)` lies in the kernel of the flux homomorphism at any
+base point `b₀`. -/
+theorem loopTransgression_mk_mem_fluxGroup_iff_mem_ker (hA : A.IsContMDiff ∞ IB IF IM)
+    (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ.val))
+    (hσ : SmoothTwoForm.IsSymplectic σ.val)
+    (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ.val) (hτ : τ.IsClosed)
+    (hr : A.RestrictsTo σ.val τ) (b₀ : B) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
+    (hγp : Periodic γ 1) {q : Path (γ 0) (γ 0)} (hq : ∀ t : unitInterval, q t = γ t)
+    {Φ : ℝ × F → M} (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ) :
+    hΦ.loopTransgression
+        (deRhamCohomology.mk IM 2 ⟨τ, (SmoothForm.isClosed_iff_mem_closedForms τ).1 hτ⟩) ∈
+      fluxGroup σ ↔
+    HurewiczOne.H₁AddEquivHomology ℤ (TopCat.of B) (HurewiczOne.loopClass ℤ q) ∈
+      (hD.holonomyFluxHom hA hG hσ hL hτ hr b₀).ker := by
+  have hb := A.mem_baseSet_trivAt (γ 0)
+  rw [loopTransgression_mk_mem_fluxGroup_iff hD hr A.isProperMap_proj hA hγ hγp hΦ hb,
+    holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero hA hG hσ hL hτ hr b₀ hγ hγp hq hb,
+    AddMonoidHom.mem_ker]
 
 /-- **The Hamiltonian criterion for a closed form.** Let `τ` be a closed two-form on `M` that
 restricts to `σ` on the fibres of `A`, under the hypotheses of `holonomyFluxHom`, over a
