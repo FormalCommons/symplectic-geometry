@@ -434,7 +434,7 @@ theorem mdifferentiableAt_pencilQuotient {k : ℕ} (hk : k₀ ≤ k)
     MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) y := by
   have hx := D.chart_symm_zero hk y
   have hne' : D.reading k y (fun y ↦ (s y).1) 0 ≠ 0 := by
-    rw [← norm_pos_iff, norm_reading, hx]
+    rw [← norm_pos_iff, D.norm_reading_apply_zero hk]
     exact norm_pos_iff.2 hne
   rw [← hx]
   exact D.mdifferentiableAt_pencilQuotient_chart_symm (D.zero_mem_chart_target hk y)

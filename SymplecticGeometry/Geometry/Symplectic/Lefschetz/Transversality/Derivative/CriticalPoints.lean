@@ -267,7 +267,7 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
   set q := D.quotientReading k y (s k)
   have hx := D.chart_symm_zero hk y
   -- The first component is at least `η / 4` at `y`.
-  have hf₀ : ‖f₀ 0‖ = ‖(s k y).1‖ := by rw [norm_reading, hx]
+  have hf₀ : ‖f₀ 0‖ = ‖(s k y).1‖ := by rw [D.norm_reading_apply_zero hk]
   have hη₀ : η / 4 ≤ ‖f₀ 0‖ := by rw [hf₀]; linarith
   have hne : f₀ 0 ≠ 0 := norm_pos_iff.1 (by linarith)
   have hgw (w : StdSpace ι) : pencilQuotient k (s k) ((D.chart k y).symm w) = q w :=
