@@ -725,8 +725,8 @@ theorem abs_transversalityQuantity_add_sub_le_jetNorm
   refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le ?_ ?_)
   · rw [Pi.add_apply]
     refine (abs_norm_sub_norm_le _ _).trans ?_
-    rw [add_sub_cancel_left, ← D.jetNorm_zero hk t y]
-    exact D.jetNorm_mono k t y zero_le_one
+    rw [add_sub_cancel_left]
+    exact D.norm_le_jetNorm hk 1 t y
   · refine (abs_norm_sub_norm_le _ _).trans ?_
     rw [add_sub_cancel_left, ← D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 ht]
     exact D.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm hg hα hρ₀ hk hk0 ht
