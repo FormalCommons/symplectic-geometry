@@ -30,6 +30,16 @@ transport along `γ` is a diffeotopy preserving `σ` that ends at the holonomy
 (`TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.final_transportDiffeotopy`), so
 `holonomyFlux` is the class of its flux.
 
+The holonomy flux depends only on the loop on `[0, 1]` (`holonomyFlux_congr`), and not on its
+parametrization (`holonomyFlux_reparam`, from
+`TauCeti.IsEhresmannConnection.parallelTransportIn_comp`). Since `TauCeti.endpointFlux σ` is a
+homomorphism, a curve whose holonomy is the composite of two holonomies in `G_σ` has the sum of
+their holonomy fluxes. The holonomy around the loop concatenation
+`SymplecticGeometry.loopConcat γ₁ γ₂` of two loops is such a composite
+(`TauCeti.IsEhresmannConnection.parallelTransportIn_loopConcat`), so for a symplectic
+connection with symplectic trivializations along loops its holonomy flux is the sum of those of
+`γ₁` and `γ₂`.
+
 On a closed fibre with `σ` symplectic, the kernel of the endpoint flux is the Hamiltonian group
 (`TauCeti.ker_endpointFlux'`). So `holonomyFlux` vanishes exactly when the holonomy is
 Hamiltonian, and a symplectic connection is Hamiltonian exactly when `holonomyFlux` vanishes on
@@ -48,6 +58,15 @@ all smooth `1`-periodic loops; over a connected base the loops at one point suff
 * `TauCeti.IsEhresmannConnection.IsSymplectic.holonomyFlux_eq`: through a symplectic
   trivialization along `γ` that starts at the chart, it is the class of the flux of the transport
   diffeotopy.
+* `TauCeti.IsEhresmannConnection.holonomyFlux_reparam`: a reparametrization `γ ∘ φ` with
+  `φ 0 = 0` and `φ 1 = 1` has the holonomy flux of `γ`.
+* `TauCeti.IsEhresmannConnection.holonomyFlux_eq_add_of_parallelTransportIn_eq_comp`: when two
+  holonomies lie in the isotopy stabilizer, a curve whose holonomy is their composite has the sum
+  of their holonomy fluxes.
+* `TauCeti.IsEhresmannConnection.IsSymplectic.holonomyFlux_concat`: for a symplectic connection
+  with symplectic trivializations along loops, the loop concatenation
+  `SymplecticGeometry.loopConcat γ₁ γ₂` of two smooth `1`-periodic loops at one point has the sum
+  of their holonomy fluxes.
 * `TauCeti.IsEhresmannConnection.holonomyFlux_eq_zero_iff`: on a closed fibre with `σ`
   nondegenerate, it vanishes exactly when the holonomy is a Hamiltonian diffeomorphism;
   `IsSymplectic.holonomyFlux_eq_zero_iff_exists_mem_hamiltonianGroup` is the form for a smooth
@@ -123,6 +142,34 @@ theorem holonomyFlux_of_mem (hD : IsEhresmannConnection IM IB n proj D) {σ : cl
   exact (DFunLike.coe_injective.comp Subtype.val_injective).extend_apply
     (fun ψ : SmoothForm.isotopyStabilizer σ.val ↦ Multiplicative.toAdd (endpointFlux σ ψ)) 0 ⟨φ, hφ⟩
 
+/-- The holonomy flux of `γ` depends only on `γ` on `[0, 1]`. -/
+theorem holonomyFlux_congr (hD : IsEhresmannConnection IM IB n proj D) (σ : closedForms IF F 2)
+    (e₀ : Bundle.Trivialization F proj) {γ₁ γ₂ : ℝ → B} (h : Set.EqOn γ₁ γ₂ (Set.Icc 0 1)) :
+    hD.holonomyFlux σ e₀ γ₁ = hD.holonomyFlux σ e₀ γ₂ := by
+  rw [holonomyFlux_def, holonomyFlux_def,
+    hD.parallelTransportIn_congr (h.mono (Set.uIcc_of_le zero_le_one).subset)]
+
+/-- **Composed holonomies add their fluxes.** Let `γ₁` and `γ₂` be curves whose holonomies read
+in `e₀` are diffeomorphisms `φ₁` and `φ₂` in the isotopy stabilizer of `σ`. If the holonomy of a
+curve `c` read in `e₀` is that of `γ₁` followed by that of `γ₂`, then the holonomy flux of `c` is
+the sum of those of `γ₁` and of `γ₂`. -/
+theorem holonomyFlux_eq_add_of_parallelTransportIn_eq_comp
+    (hD : IsEhresmannConnection IM IB n proj D) {σ : closedForms IF F 2}
+    {e₀ : Bundle.Trivialization F proj} {c γ₁ γ₂ : ℝ → B} {φ₁ φ₂ : F ≃ₘ⟮IF, IF⟯ F}
+    (hφ₁ : φ₁ ∈ SmoothForm.isotopyStabilizer σ.val)
+    (hφ₂ : φ₂ ∈ SmoothForm.isotopyStabilizer σ.val)
+    (e₁ : ⇑φ₁ = hD.parallelTransportIn e₀ e₀ γ₁ 0 1)
+    (e₂ : ⇑φ₂ = hD.parallelTransportIn e₀ e₀ γ₂ 0 1)
+    (hc : hD.parallelTransportIn e₀ e₀ c 0 1 =
+      hD.parallelTransportIn e₀ e₀ γ₂ 0 1 ∘ hD.parallelTransportIn e₀ e₀ γ₁ 0 1) :
+    hD.holonomyFlux σ e₀ c = hD.holonomyFlux σ e₀ γ₁ + hD.holonomyFlux σ e₀ γ₂ := by
+  have hmul : ⇑(φ₂ * φ₁) = hD.parallelTransportIn e₀ e₀ c 0 1 := by
+    rw [Diffeomorph.coe_mul, e₁, e₂, hc]
+  have hsub : (⟨φ₂ * φ₁, mul_mem hφ₂ hφ₁⟩ : SmoothForm.isotopyStabilizer σ.val) =
+      ⟨φ₂, hφ₂⟩ * ⟨φ₁, hφ₁⟩ := Subtype.ext (Subgroup.coe_mul _ ⟨φ₂, hφ₂⟩ ⟨φ₁, hφ₁⟩).symm
+  rw [hD.holonomyFlux_of_mem (mul_mem hφ₂ hφ₁) hmul, hD.holonomyFlux_of_mem hφ₁ e₁,
+    hD.holonomyFlux_of_mem hφ₂ e₂, hsub, map_mul, toAdd_mul, add_comm]
+
 end Definition
 
 section Kernel
@@ -181,6 +228,49 @@ theorem IsSymplectic.holonomyFlux_eq {hD : IsEhresmannConnection IM IB ∞ proj 
     endpointFlux_apply _ hT rfl, toAdd_ofAdd]
 
 end Smooth
+
+section Concat
+
+variable {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F]
+  {proj : M → B} {D : Π x : M, Submodule ℝ (TangentSpace IM x)}
+
+/-- **Reparametrization does not change the holonomy flux.** Let `D` be a `C^n` Ehresmann
+connection, `1 ≤ n`, on a proper `C^(n+1)` map, `γ` a `C^(n+1)` curve in the base and `φ : ℝ → ℝ`
+a `C²` map with `φ 0 = 0` and `φ 1 = 1`. Then `γ ∘ φ` and `γ` have the same holonomy flux. -/
+theorem holonomyFlux_reparam {n : ℕ∞} (hD : IsEhresmannConnection IM IB n proj D) (hn : 1 ≤ n)
+    (hf : ContMDiff IM IB (n + 1) proj) (hfp : IsProperMap proj) {γ : ℝ → B}
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) IB (n + 1) γ) {φ : ℝ → ℝ} (hφ : ContDiff ℝ 2 φ) (h₀ : φ 0 = 0)
+    (h₁ : φ 1 = 1) (σ : closedForms IF F 2) (e₀ : Bundle.Trivialization F proj) :
+    hD.holonomyFlux σ e₀ (γ ∘ φ) = hD.holonomyFlux σ e₀ γ := by
+  rw [holonomyFlux_def, holonomyFlux_def, hD.parallelTransportIn_comp hn hf hfp hγ hφ, h₀, h₁]
+
+variable [CompleteSpace EF] [BoundarylessManifold IF F] {A : MapFiber.Atlas F proj}
+
+/-- **The holonomy flux of the concatenation of two loops is the sum.** Let `D` be a smooth
+symplectic Ehresmann connection on a proper map with a smooth atlas `A` that has symplectic
+trivializations along loops, and `γ₁ γ₂` smooth `1`-periodic loops at the same point, which lies
+in the base set of the chart `A.trivAt b`. Read in `A.trivAt b`, the holonomy flux of their loop
+concatenation `SymplecticGeometry.loopConcat γ₁ γ₂`, a smooth `1`-periodic loop at that point
+(`ContMDiff.loopConcat`, `SymplecticGeometry.loopConcat_periodic`,
+`SymplecticGeometry.loopConcat_zero`), is the sum of those of `γ₁` and of `γ₂`. -/
+theorem IsSymplectic.holonomyFlux_concat {hD : IsEhresmannConnection IM IB ∞ proj D}
+    {σ : closedForms IF F 2} (h : hD.IsSymplectic A σ.val) (hfp : IsProperMap proj)
+    (hA : A.IsContMDiff ∞ IB IF IM) (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ.val)
+    {γ₁ γ₂ : ℝ → B} (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₁) (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₂)
+    (hγ₁p : Periodic γ₁ 1) (hγ₂p : Periodic γ₂ 1) (h₀ : γ₁ 0 = γ₂ 0) {b : B}
+    (hb : γ₁ 0 ∈ (A.trivAt b).baseSet) :
+    hD.holonomyFlux σ (A.trivAt b) (SymplecticGeometry.loopConcat γ₁ γ₂) =
+      hD.holonomyFlux σ (A.trivAt b) γ₁ + hD.holonomyFlux σ (A.trivAt b) γ₂ := by
+  have hb₂ : γ₂ 0 ∈ (A.trivAt b).baseSet := h₀ ▸ hb
+  have hf : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj := hA.contMDiff_proj.of_le (by simp)
+  exact hD.holonomyFlux_eq_add_of_parallelTransportIn_eq_comp
+    (h.parallelTransportInDiffeomorph_mem_isotopyStabilizer hfp hA hL hγ₁ hγ₁p hb)
+    (h.parallelTransportInDiffeomorph_mem_isotopyStabilizer hfp hA hL hγ₂ hγ₂p hb₂)
+    (coe_parallelTransportInDiffeomorph ..) (coe_parallelTransportInDiffeomorph ..)
+    (hD.parallelTransportIn_loopConcat le_top hf hfp (hγ₁.of_le (by simp)) (hγ₂.of_le (by simp))
+      (by rw [hγ₁p.eq, h₀]) (by rw [hγ₂p.eq, h₀]) _ hb hb₂)
+
+end Concat
 
 section Criterion
 

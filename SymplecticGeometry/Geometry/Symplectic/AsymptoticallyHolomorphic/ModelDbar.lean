@@ -27,8 +27,8 @@ operators built from it and from `df`, for a field `J` of real-linear endomorphi
   for the same structures.
 
 The readings of `RescaledUnitaryCharts` are these at the structure `J` pushed forward by the
-chart, and the model operators of the peak functions are these at the constant structure
-`J₀ = stdComplexStructure ι`.
+chart, and the model operators `SymplecticGeometry.modelDbar` and `SymplecticGeometry.modelDel`
+are these at the constant structure `J₀ = stdComplexStructure ι`.
 
 ## Main results
 

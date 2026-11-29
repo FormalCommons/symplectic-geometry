@@ -38,6 +38,8 @@ pullback is the restriction of a vector field to `U`.
   does not change the value of a field at `x`.
 * `VectorField.mpullback_symm_mpullback` and `VectorField.mpullback_symm_mpullback_apply`:
   pulling back along a diffeomorphism and then along its inverse gives the field back.
+* `VectorField.mpullback_eventuallyEq_of_tendsto`: if `f` tends to `y` at `x`, fields that agree
+  near `y` have pullbacks that agree near `x`.
 * `IsLocalDiffeomorph.contMDiffOn_mpullback`: if `f` is a `C^n` local diffeomorphism and `V` is
   `C^m` on a set `t`, with `m + 1 ≤ n`, then the pullback is `C^m` on `f ⁻¹' t`.
 * `IsLocalDiffeomorphAt.contMDiffAt_of_eventually_mfderiv_apply_eq`: conversely, a vector field
@@ -130,6 +132,7 @@ theorem mpullback_apply_eq_self_of_eventuallyEq_id {f : M → M} {x : M} (h : f 
 
 /-- Pulling a vector field `V` back along a `C^n` diffeomorphism `φ`, `n ≠ 0`, and then along
 its inverse gives the value of `V` back at each point. -/
+@[simp]
 theorem mpullback_symm_mpullback_apply (φ : M ≃ₘ^n⟮I, J⟯ N) (hn : n ≠ 0)
     (V : Π y : N, TangentSpace J y) (y : N) :
     VectorField.mpullback J I φ.symm (VectorField.mpullback I J φ V) y = V y := by
@@ -140,10 +143,19 @@ theorem mpullback_symm_mpullback_apply (φ : M ≃ₘ^n⟮I, J⟯ N) (hn : n ≠
 
 /-- Pulling a vector field `V` back along a `C^n` diffeomorphism `φ`, `n ≠ 0`, and then along
 its inverse gives `V` back. -/
+@[simp]
 theorem mpullback_symm_mpullback (φ : M ≃ₘ^n⟮I, J⟯ N) (hn : n ≠ 0)
     (V : Π y : N, TangentSpace J y) :
     VectorField.mpullback J I φ.symm (VectorField.mpullback I J φ V) = V :=
   funext (mpullback_symm_mpullback_apply φ hn V)
+
+/-- If `f` tends to `y` at `x`, then vector fields that agree near `y` have pullbacks along `f`
+that agree near `x`. -/
+theorem mpullback_eventuallyEq_of_tendsto {x : M} {y : N} {V W : Π z : N, TangentSpace J z}
+    (hf : Tendsto f (𝓝 x) (𝓝 y)) (h : V =ᶠ[𝓝 y] W) :
+    VectorField.mpullback I J f V =ᶠ[𝓝 x] VectorField.mpullback I J f W := by
+  filter_upwards [hf h.eventually_nhds] with z hz
+  rw [VectorField.mpullback_apply, VectorField.mpullback_apply, hz.self_of_nhds]
 
 end VectorField
 
