@@ -339,6 +339,24 @@ theorem contDiffAt_quotientDelReading [I.Boundaryless] [DecidableEq ι] {n : ℕ
   rw [quotientDelReading_def]
   exact (stdFrameCoords ι).contDiff.contDiffAt.comp z hℓ
 
+/-- At a point `z` of the target of the chart `D.chart k x` where the reading of the pencil
+quotient is differentiable, the pencil quotient is differentiable at `(D.chart k x).symm z`. -/
+theorem mdifferentiableAt_pencilQuotient_chart_symm {k : ℕ} {x : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {z : StdSpace ι}
+    (hz : z ∈ (D.chart k x).target) (hf : DifferentiableAt ℝ (D.quotientReading k x s) z) :
+    MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) ((D.chart k x).symm z) := by
+  have hy : (D.chart k x).symm z ∈ (D.chart k x).source := (D.chart k x).map_target hz
+  -- Near `(D.chart k x).symm z`, the pencil quotient is the reading composed with the chart.
+  have hev : D.quotientReading k x s ∘ D.chart k x =ᶠ[nhds ((D.chart k x).symm z)]
+      pencilQuotient k s := by
+    filter_upwards [(D.chart k x).open_source.mem_nhds hy] with y hy'
+    rw [Function.comp_apply, D.quotientReading_eq_pencilQuotient]
+    exact congrArg (pencilQuotient k s) ((D.chart k x).left_inv hy')
+  have hf' : DifferentiableAt ℝ (D.quotientReading k x s) (D.chart k x ((D.chart k x).symm z)) :=
+    by convert hf using 1; exact (D.chart k x).right_inv hz
+  exact (hf'.mdifferentiableAt.comp _
+    ((D.chart k x).mdifferentiableAt (by simp) hy)).congr_of_eventuallyEq hev.symm
+
 /-- **The chain rule in the chart.** At a point `z` of the target of the chart `D.chart k x`
 where the reading of the pencil quotient is differentiable, its derivative is the derivative of
 the pencil quotient at `(D.chart k x).symm z` composed with that of the inverse chart at `z`. -/
@@ -348,21 +366,10 @@ theorem fderiv_quotientReading {k : ℕ} {x : M} {s : Π y, PowerBundle P k y ×
     fderiv ℝ (D.quotientReading k x s) z =
       (mfderiv I 𝓘(ℝ, ℂ) (pencilQuotient k s) ((D.chart k x).symm z)).comp
         (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z) := by
-  have hy : (D.chart k x).symm z ∈ (D.chart k x).source := (D.chart k x).map_target hz
   have hfeq : D.quotientReading k x s = pencilQuotient k s ∘ (D.chart k x).symm :=
     funext (D.quotientReading_eq_pencilQuotient k x s)
-  -- Near `(D.chart k x).symm z`, the pencil quotient is the reading composed with the chart.
-  have hev : D.quotientReading k x s ∘ D.chart k x =ᶠ[nhds ((D.chart k x).symm z)]
-      pencilQuotient k s := by
-    filter_upwards [(D.chart k x).open_source.mem_nhds hy] with y hy'
-    rw [Function.comp_apply, D.quotientReading_eq_pencilQuotient]
-    exact congrArg (pencilQuotient k s) ((D.chart k x).left_inv hy')
-  have hf' : DifferentiableAt ℝ (D.quotientReading k x s) (D.chart k x ((D.chart k x).symm z)) :=
-    by convert hf using 1; exact (D.chart k x).right_inv hz
-  have hp : MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) ((D.chart k x).symm z) :=
-    (hf'.mdifferentiableAt.comp _
-      ((D.chart k x).mdifferentiableAt (by simp) hy)).congr_of_eventuallyEq hev.symm
-  have h := mfderiv_comp z hp ((D.chart k x).symm.mdifferentiableAt (by simp) hz)
+  have h := mfderiv_comp z (D.mdifferentiableAt_pencilQuotient_chart_symm hz hf)
+    ((D.chart k x).symm.mdifferentiableAt (by simp) hz)
   rw [← hfeq, mfderiv_eq_fderiv] at h
   exact h
 
