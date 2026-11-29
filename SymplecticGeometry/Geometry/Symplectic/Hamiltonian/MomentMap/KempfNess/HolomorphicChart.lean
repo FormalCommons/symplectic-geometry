@@ -77,6 +77,8 @@ chart of the atlas, and the derivative of the average is computed at every point
 * `SymplecticGeometry.expI_smul_chart_symm`: in such a chart, `C.expI (t • η)` acts on
   `e.symm v` as the linear flow `exp (t • J x ∘ A_η)` acts on `v`, while that flow stays in the
   chart.
+* `SymplecticGeometry.tendsto_expI_smul_chart_symm`: so `C.expI (t • η) • e.symm v` tends to `x`
+  if that flow stays in the chart for `t ≥ 0` and tends to `0`.
 * `SymplecticGeometry.mfderiv_expI_smul_eq_exp`: in such a chart, the differential at `x` of
   `C.expI η • ·` is `exp (J x ∘ A_η)`.
 * `ContMDiffOn.mfderiv_integral_apply_inv_smul_apply_eq`: the equivariant average of a map whose
@@ -357,6 +359,30 @@ theorem expI_smul_chart_symm {C : LieComplexification I G IC Gc}
   exact h₁.eqOn_of_isPreconnected h₂ isPreconnected_uIcc left_mem_uIcc
     (fun _ _ ↦ contMDiff_fundamentalVectorField (I := IC) (n := ∞) (by norm_cast) _ _) (by simp)
     right_mem_uIcc
+
+/-- **Limits of imaginary one-parameter subgroups in a holomorphic linearizing chart.** In the
+setting of `SymplecticGeometry.expI_smul_chart_symm`, with `T = J x ∘ A_ξ`, let `exp (s • T) v`
+lie in the target of `e` for every `s ≥ 0` and tend to `0` as `s → ∞`. Then
+`C.expI (t • ξ) • e.symm v` tends to `x` as `t → ∞`. -/
+theorem tendsto_expI_smul_chart_symm {C : LieComplexification I G IC Gc}
+    {J : SmoothAlmostComplexStructure I' M} (hC : IsComplexifiedAction C J) {x : M}
+    (e : LinearizingChart G I' x)
+    (hJ : ∀ z ∈ e.chart.source, ∀ v : TangentSpace I' z,
+      mfderiv I' 𝓘(ℝ, E') e.chart z (J z v) = J x (mfderiv I' 𝓘(ℝ, E') e.chart z v))
+    (ξ : (InfinitesimalAction.fundamental I G I' M).isotropy x) {v : E'}
+    (hv : ∀ s : ℝ, 0 ≤ s → NormedSpace.exp
+      (s • (J.toEndomorphism x ∘L isotropyLinearization I' x ξ : E' →L[ℝ] E')) v ∈
+        e.chart.target)
+    (htend : Tendsto (fun s : ℝ ↦ NormedSpace.exp
+      (s • (J.toEndomorphism x ∘L isotropyLinearization I' x ξ : E' →L[ℝ] E')) v) atTop (𝓝 0)) :
+    Tendsto (fun t : ℝ ↦ C.expI (t • (ξ : GroupLieAlgebra I G)) • e.chart.symm v) atTop (𝓝 x) := by
+  have hc := (e.chart.continuousAt_symm e.zero_mem_target).tendsto
+  rw [e.symm_zero] at hc
+  refine (hc.comp htend).congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  refine (expI_smul_chart_symm hC e hJ ξ fun s hs ↦ hv s ?_).symm
+  rw [uIcc_of_le ht] at hs
+  exact hs.1
 
 /-- **The differential of an imaginary exponential in a holomorphic linearizing chart.** Let the
 action of the complexification `Gc` on `M` be a complexified action of that of `G` for `C` and
