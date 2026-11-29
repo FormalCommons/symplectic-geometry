@@ -388,8 +388,7 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
   -- does, since `J_z` squares to `-1` and is close to `J₀`.
   rw [quotientDelReading_def, Function.comp_apply]
   simp only [flatDelWith_def]
-  rw [
-  stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff
+  rw [stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff
     (J.chartPushforward_mul_self _ hz) hJ]
   set f := D.quotientReading k x s
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z

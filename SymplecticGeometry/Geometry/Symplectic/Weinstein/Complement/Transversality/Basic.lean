@@ -297,8 +297,7 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
   -- reading does, since `J_z` squares to `-1` and is close to `J₀`.
   rw [delReading_def, Function.comp_apply]
   simp only [modelDelWith_def, ← connectionReading_def]
-  rw [
-  stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff
+  rw [stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff
     (J.chartPushforward_mul_self _ hzt) hJ]
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
   set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
