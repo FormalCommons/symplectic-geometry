@@ -38,7 +38,7 @@ minimum `m = smoothedMin w` of width `w`, a height `c u`, a step `V u`, a profil
 * `SymplecticGeometry.deriv_smoothedMin_cylinderCurve_nonneg` and
   `SymplecticGeometry.deriv_smoothedMin_cylinderCurve_neg`: for `ρ u R = m' (g u R) (q u R)`,
   with `m'` a smoothed minimum of any width, `∂ρ/∂R ≥ 0` and `∂ρ/∂u < 0` wherever `g` has the same
-  signs, by `min_deriv_le_deriv_smoothedMin` and `deriv_smoothedMin_le_max`.
+  signs, by `deriv_smoothedMin_nonneg` and `deriv_smoothedMin_neg`.
 
 Its values where one smoothed minimum or both take an argument, by `smoothedMin_eq_left`,
 `smoothedMin_eq_right` and `smoothedMin_add_add_right`:
@@ -178,29 +178,27 @@ theorem differentiableAt_cylinderCurve (w : ℝ) {c V Q : ℝ → ℝ} {P : ℝ 
 nondecreasing, let `cylinderCurve w_Q c V Q P u` be differentiable at `R`, and let `g` be
 differentiable at `R` with `0 ≤ g' R`. Then `R ↦ smoothedMin w (g R) (cylinderCurve … u R)` has
 nonnegative derivative at `R`: the curve is nondecreasing (`monotone_cylinderCurve`), and the
-slope of the smoothed minimum is at least the smaller slope (`min_deriv_le_deriv_smoothedMin`). -/
+slope of the smoothed minimum is then nonnegative too (`deriv_smoothedMin_nonneg`). -/
 theorem deriv_smoothedMin_cylinderCurve_nonneg {w_Q w : ℝ} {c V Q g : ℝ → ℝ} {P : ℝ → ℝ → ℝ}
     {u R : ℝ} (hQ : Monotone Q) (hP : Monotone (P u))
     (hq : DifferentiableAt ℝ (cylinderCurve w_Q c V Q P u) R)
     (hg : DifferentiableAt ℝ g R) (hg' : 0 ≤ deriv g R) :
     0 ≤ deriv (fun R ↦ smoothedMin w (g R) (cylinderCurve w_Q c V Q P u R)) R :=
-  (le_min hg' (monotone_cylinderCurve w_Q c V u hQ hP).deriv_nonneg).trans
-    (min_deriv_le_deriv_smoothedMin hg hq)
+  deriv_smoothedMin_nonneg hg hq hg' (monotone_cylinderCurve w_Q c V u hQ hP).deriv_nonneg
 
 /-- **A smoothed minimum with the curve is decreasing in `u`.** Let `c` and `V` be
 differentiable at `u` with `c' u < 0` and `|V' u| ≤ -c' u / 2`, let `P · R` be differentiable at
-`u` with nonpositive derivative, and let `g · R` be differentiable at `u` with negative
-derivative. Then `u ↦ smoothedMin w (g u R) (cylinderCurve w_Q c V Q P u R)` has negative
-derivative at `u`: the slope of the smoothed minimum is at most the larger slope
-(`deriv_smoothedMin_le_max`), and that of the curve is negative (`deriv_cylinderCurve_neg`). -/
+`u` with nonpositive derivative, and let `g · R` have negative derivative at `u`. Then
+`u ↦ smoothedMin w (g u R) (cylinderCurve w_Q c V Q P u R)` has negative derivative at `u`:
+that of the curve is negative (`deriv_cylinderCurve_neg`), so that of the smoothed minimum is
+too (`deriv_smoothedMin_neg`). -/
 theorem deriv_smoothedMin_cylinderCurve_neg {w_Q w : ℝ} {c V Q : ℝ → ℝ} {P g : ℝ → ℝ → ℝ}
     {u R : ℝ} (hc : DifferentiableAt ℝ c u) (hV : DifferentiableAt ℝ V u)
     (hc' : deriv c u < 0) (hV' : |deriv V u| ≤ -deriv c u / 2)
     (hPu : DifferentiableAt ℝ (P · R) u) (hP' : deriv (P · R) u ≤ 0)
-    (hg : DifferentiableAt ℝ (g · R) u) (hg' : deriv (g · R) u < 0) :
+    (hg' : deriv (g · R) u < 0) :
     deriv (fun u ↦ smoothedMin w (g u R) (cylinderCurve w_Q c V Q P u R)) u < 0 :=
-  (deriv_smoothedMin_le_max hg (differentiableAt_cylinderCurve w_Q hc hV hPu)).trans_lt
-    (max_lt hg' (deriv_cylinderCurve_neg w_Q hc hV hPu hP' hc' hV'))
+  deriv_smoothedMin_neg hg' (deriv_cylinderCurve_neg w_Q hc hV hPu hP' hc' hV')
 
 /-! ### Values of the curve -/
 
