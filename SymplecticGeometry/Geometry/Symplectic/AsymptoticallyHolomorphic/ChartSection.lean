@@ -26,10 +26,10 @@ When the closed support of `f` lies in `B`, it is compact, and the section vanis
 image `K` under the inverse of the chart, a compact and so, in a Hausdorff `M`, closed set. So at a
 point `y ∉ K` its readings and `∂̄` readings in the chart at `y` vanish near `0`, and so do all its
 jet norms at `y`. At a point `y ∈ K`, the transition from the chart at `y` to the chart at `x` is
-defined near `0` with values in `B`, and there the reading at `y` is the change of frame times `f`
-composed with the transition
-(`SymplecticGeometry.RescaledUnitaryCharts.reading_eq_frameChange_mul`); the change of frame and the
-transition are smooth. So, when `f` is moreover smooth on `B`, the readings at every point are
+defined near `0` with values in `B`, where the reading at `x` is `f`; so the reading at `y` is `C^n`
+at `0` when `f` is `C^n` on `B`, since the change of frame and the transition are smooth
+(`SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_of_mem_chartTransitionDomain`). So,
+when `f` is moreover smooth on `B`, the readings at every point are
 smooth at `0`, and so are, on a boundaryless manifold, the `∂̄` readings
 (`SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_dbarReading`): this is the smoothness that
 `SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic` asks for.
@@ -282,17 +282,10 @@ theorem contDiffAt_reading_sectionOfReading [T2Space M] {n : ℕ∞} {k : ℕ} (
   by_cases hy : y ∈ (D.chart k x).symm '' tsupport f
   · obtain ⟨z, hz, rfl⟩ := hy
     have h0W := D.zero_mem_chartTransitionDomain hk x (hfb hz)
-    -- In the chart at `y`, the section is the change of frame times `f` composed with the
-    -- transition `τ` to the chart at `x`.
-    have hτ := D.contDiffAt_chartTransition (n := n)
-      (D.chartTransitionDomain_subset_source k x _ h0W)
-    have hfτ : ContDiffAt ℝ n f (D.chartTransition k x ((D.chart k x).symm z) 0) :=
-      hfs.contDiffAt (isOpen_ball.mem_nhds (D.mem_chartTransitionDomain_iff.1 h0W).2.2)
-    refine ((D.contDiffAt_frameChange hk h0W).mul (hfτ.comp 0 hτ)).congr_of_eventuallyEq ?_
-    filter_upwards [(D.isOpen_chartTransitionDomain k x _).mem_nhds h0W] with w hw
-    rw [D.reading_eq_frameChange_mul (D.chartTransitionDomain_subset_source k x _ hw),
-      D.reading_sectionOfReading hk x f (D.mem_chartTransitionDomain_iff.1 hw).2.2,
-      Function.comp_apply]
+    -- On the ball, the reading in the chart at `x` is `f`, so it is `C^n` at `τ 0`.
+    exact D.contDiffAt_reading_of_mem_chartTransitionDomain hk h0W
+      ((hfs.congr (D.reading_sectionOfReading hk x f)).contDiffAt
+        (isOpen_ball.mem_nhds (D.mem_chartTransitionDomain_iff.1 h0W).2.2))
   · exact contDiffAt_const.congr_of_eventuallyEq
       (D.reading_sectionOfReading_eventuallyEq_zero hk hfb hy)
 
