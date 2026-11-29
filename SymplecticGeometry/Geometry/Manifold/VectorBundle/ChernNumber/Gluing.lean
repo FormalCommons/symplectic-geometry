@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Complex.Circle
-public import SymplecticGeometry.Topology.VectorBundle.Core.TwoChart
+public import SymplecticGeometry.Topology.VectorBundle.Core.DisjointCharts
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import TauCeti.Analysis.Matrix.SymplecticGroup.Maslov
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiscComplement.Basic
@@ -19,7 +19,7 @@ import TauCeti.Topology.VectorBundle.RestrictScalars
 import SymplecticGeometry.Analysis.Matrix.SymplecticGroup.Maslov
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.ExtendOverDisc
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.DiscFrame
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Core.TwoChart
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Core.DisjointCharts
 import SymplecticGeometry.Geometry.Manifold.Instances.SymplecticGroup.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.CoordinateDisc
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
@@ -27,23 +27,26 @@ import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 /-!
 # Bundles from clutching data, and isomorphisms from equal Maslov indices
 
-Let `φ` be a coordinate disc of a surface `M` (`SymplecticGeometry.CoordinateDisc`) and `k` an
-integer. This file builds the complex line bundle over `M` obtained by clutching two trivial line
-bundles with the map `e^{ikθ}`, and proves that its first Chern number is `k`. Together with the
-trivial bundles, these line bundles realize every value of the first Chern number.
+Let `φ i`, for `i` in a finite type `ι`, be coordinate discs of a surface `M`
+(`SymplecticGeometry.CoordinateDisc`) with pairwise disjoint closed discs, and `k i` integers.
+This file builds the complex line bundle over `M` obtained by clutching the trivial line bundle
+over the complement of the discs with the trivial line bundles over the discs, by the maps
+`e^{ik_iθ}`, and proves that its first Chern number is `∑ i, k i`. With one disc (`ι = Unit`) and
+the trivial bundles, these line bundles realize every value of the first Chern number.
 
-The bundle `clutchingLineBundle φ k` is a Mathlib `VectorBundleCore` with fibre `ℂ` and two
-charts: the open disc `φ '' {‖z‖ < 1}` (the chart `true`) and the complement of the closed disc
-`φ '' {‖z‖ ≤ 1 / 2}` (the chart `false`). On the annulus where they overlap, the coordinate change
-from the second chart to the first is multiplication by `e^{ikθ}`, where `e^{iθ}` is the angular
-coordinate `φ.phase` of `φ` (`CoordinateDisc.phase`): `w / ‖w‖` for the coordinate
-`w = φ.coord x`. The coordinate changes are complex linear, so the bundle is a complex vector
-bundle, and they are smooth as soon as the coordinate of `φ` is
-(`isContMDiff_clutchingLineBundle`), which holds for the coordinate discs of the charts of the
-maximal atlas (`CoordinateDisc.contMDiffOn_coord_ofChart`). They have modulus one, so the real
-part of the standard Hermitian product of `ℂ` is a smooth metric `clutchingMetric φ k n`,
-invariant under multiplication by `Complex.I`. Its symplectic form is, as for every Hermitian
-bundle, `(ContMDiffComplexStructure.ofComplexModule …).compatibleForm g` (`Hermitian/Basic.lean`).
+The bundle `clutchingLineBundle φ k hdisj` is a Mathlib `VectorBundleCore` with fibre `ℂ`, an
+outer chart, the complement of the closed discs `φ i '' {‖z‖ ≤ 1 / 2}` (the chart `none`), and one
+chart for each open disc `φ i '' {‖z‖ < 1}` (the chart `some i`). On the annulus where the outer
+chart meets the chart `some i`, the coordinate change from the first to the second is
+multiplication by `e^{ik_iθ}`, where `e^{iθ}` is the angular coordinate `(φ i).phase` of `φ i`
+(`CoordinateDisc.phase`): `w / ‖w‖` for the coordinate `w = (φ i).coord x`. The coordinate
+changes are complex linear, so the bundle is a complex vector bundle, and they are smooth as soon
+as the coordinates of the discs are (`isContMDiff_clutchingLineBundle`), which holds for the
+coordinate discs of the charts of the maximal atlas (`CoordinateDisc.contMDiffOn_coord_ofChart`).
+They have modulus one, so the real part of the standard Hermitian product of `ℂ` is a smooth metric
+`clutchingMetric φ k hdisj n`, invariant under multiplication by `Complex.I`. Its symplectic form
+is, as for every Hermitian bundle, `(ContMDiffComplexStructure.ofComplexModule …).compatibleForm g`
+(`Hermitian/Basic.lean`).
 
 Conversely, two symplectic bundles `(V₁, ω₁)` and `(V₂, ω₂)` of the same rank are isomorphic if
 they have frames over a coordinate disc and over the complement of its open disc whose transition
@@ -54,25 +57,26 @@ clutching formula, this is the case when their first Chern numbers agree
 
 ## Main definitions
 
-* `SymplecticGeometry.Bundle.clutchingLineBundle`: the clutching line bundle, the two-chart core
-  `twoChartCore` for the action `Circle.lsmul` of the circle on `ℂ` and the map `e^{ikθ}`, with
-  its complex structure (`VectorBundle ℂ ℂ`) and fibres of complex dimension one
-  (`finrank_clutchingLineBundle`). Its fibres are identified with `ℂ` by
-  `VectorBundleCore.fiberEquiv`.
-* `SymplecticGeometry.Bundle.clutchingFrame`: the frames of the two charts, from the standard
+* `SymplecticGeometry.Bundle.clutchingLineBundle`: the clutching line bundle, the core
+  `disjointChartsCore` of an outer chart and pairwise disjoint charts, for the action
+  `Circle.lsmul` of the circle on `ℂ` and the maps `e^{ik_iθ}`, with its complex structure
+  (`VectorBundle ℂ ℂ`) and fibres of complex dimension one (`finrank_clutchingLineBundle`). Its
+  fibres are identified with `ℂ` by `VectorBundleCore.fiberEquiv`.
+* `SymplecticGeometry.Bundle.clutchingFrame`: the frames of the charts, from the standard
   plane `StdSpace (Fin 1)`.
 * `SymplecticGeometry.Bundle.clutchingMetric`: its Hermitian metric.
 
 ## Main results
 
 * `SymplecticGeometry.Bundle.isContMDiff_clutchingLineBundle`: the bundle is `Cⁿ` when the
-  coordinate of `φ` is.
+  coordinates of the discs are.
 * `SymplecticGeometry.Bundle.clutchingMetric_inner_I_smul`: the metric is Hermitian.
 * `SymplecticGeometry.Bundle.bilinFormAt_clutchingFrame`: the frames of the charts are symplectic.
 * `SymplecticGeometry.Bundle.symplecticChernNumber_clutchingLineBundle`: over a compact surface,
-  the first Chern number of the bundle with the symplectic form of its metric is `k`.
+  the first Chern number of the bundle with the symplectic form of its metric is `∑ i, k i`.
 * `SymplecticGeometry.Bundle.chernNumber_clutchingLineBundle`: so the first Chern number of the
-  bundle as a complex line bundle is `k` (`SymplecticGeometry.Bundle.chernNumber_ofComplexModule`).
+  bundle as a complex line bundle is `∑ i, k i`
+  (`SymplecticGeometry.Bundle.chernNumber_ofComplexModule`).
 * `SymplecticGeometry.Bundle.exists_pushforward_eq_of_maslovIndex_eq`: two symplectic bundles
   with frames over a coordinate disc and over its complement whose transition loops have the same
   Maslov index are isomorphic.
@@ -83,13 +87,13 @@ clutching formula, this is the case when their first Chern numbers agree
 ## Proof
 
 The disc clutching formula `symplecticChernNumber_eq_sum_maslovIndex_clutching`
-(`ChernNumber/Clutching.lean`) is applied to one coordinate disc, `z ↦ φ (3 z / 4)`, whose closed
-disc lies in the first chart and the complement of whose open disc lies in the second. The two
-charts give frames there, read on the standard symplectic plane `StdSpace (Fin 1)` through
-`(x, y) ↦ x + i y` (`StdSpace.equivComplex`). They are symplectic, since the coordinate changes
-have modulus one, and on the boundary circle they differ by `ζ ↦ ζ ^ k`, the realification of a
-loop of `1 × 1` unitary matrices (`circlePowLoop k`), whose Maslov index is `k`
-(`maslovIndex_toBasedLoop_circlePowLoop`).
+(`ChernNumber/Clutching.lean`) is applied to the coordinate discs `z ↦ φ i (3 z / 4)`, whose
+closed discs lie in the charts `some i` and the complement of whose open discs lies in the outer
+chart. The charts give frames there, read on the standard symplectic plane `StdSpace (Fin 1)`
+through `(x, y) ↦ x + i y` (`StdSpace.equivComplex`). They are symplectic, since the coordinate
+changes have modulus one, and on the `i`-th boundary circle they differ by `ζ ↦ ζ ^ k i`, the
+realification of a loop of `1 × 1` unitary matrices (`circlePowLoop (k i)`), whose Maslov index
+is `k i` (`maslovIndex_toBasedLoop_circlePowLoop`).
 
 For `exists_pushforward_eq_of_maslovIndex_eq`, let `Tₖ = Φₖ⁻¹ ∘ Φₖ'` be the transitions of the
 two bundles, defined near the boundary circle, on the image of an annulus `1 - ε < ‖z‖ < 1 + ε` of
@@ -140,104 +144,127 @@ namespace Bundle
 
 variable {M : Type} [TopologicalSpace M] [T2Space M] {EM : Type} [NormedAddCommGroup EM]
   [NormedSpace ℝ EM] [FiniteDimensional ℝ EM] [ChartedSpace EM M]
-  {o : HomologicalOrientation M EM 2} (φ : CoordinateDisc o) (k : ℤ)
+  {o : HomologicalOrientation M EM 2} {ι : Type} (φ : ι → CoordinateDisc o)
+  (k : ι → ℤ) (hdisj : Pairwise (Disjoint on fun i ↦ (φ i).disc))
 
 /-! ### The line bundle -/
 
-/-- The overlap of the two charts of the clutching line bundle lies in the range of `φ`, off the
-centre: there the coordinate of `φ` does not vanish. -/
-private theorem inter_subset_coord_ne_zero :
-    φ.openDisc ∩ (φ '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ ⊆ {x ∈ range φ | φ.coord x ≠ 0} := by
-  rintro x ⟨h₁, h₂⟩
-  obtain ⟨z, hz, rfl⟩ := φ.mem_openDisc_iff.1 h₁
-  have hz' : 1 / 2 < ‖(z : ℂ)‖ := lt_of_not_ge fun h ↦ h₂ ⟨z, h, rfl⟩
+/-- The overlap of the outer chart of the clutching line bundle with the chart of the disc `i`
+lies in the range of `φ i`, off the centre: there the coordinate of `φ i` does not vanish. -/
+private theorem inter_subset_coord_ne_zero (i : ι) :
+    (⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ ∩ (φ i).openDisc ⊆
+      {x ∈ range (φ i) | (φ i).coord x ≠ 0} := by
+  rintro x ⟨h₂, h₁⟩
+  obtain ⟨z, hz, rfl⟩ := (φ i).mem_openDisc_iff.1 h₁
+  have hz' : 1 / 2 < ‖(z : ℂ)‖ :=
+    lt_of_not_ge fun h ↦ h₂ (mem_iUnion.2 ⟨i, z, h, rfl⟩)
   exact ⟨mem_range_self z, by rw [CoordinateDisc.coord_apply]; exact norm_pos_iff.1 (by linarith)⟩
 
-/-- The two charts of the clutching line bundle cover `M`. -/
-private theorem openDisc_union_compl_image :
-    φ.openDisc ∪ (φ '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ = univ := by
-  refine eq_univ_of_forall fun x ↦ or_iff_not_imp_left.2 fun hx ↦ ?_
-  rintro ⟨z, hz, rfl⟩
-  exact hx (φ.apply_mem_openDisc_iff.2 (by linarith [show ‖(z : ℂ)‖ ≤ 1 / 2 from hz]))
+/-- The outer chart and the charts of the discs of the clutching line bundle cover `M`. -/
+private theorem compl_iUnion_image_union_iUnion_openDisc :
+    (⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ ∪ ⋃ i, (φ i).openDisc = univ := by
+  refine eq_univ_of_forall fun x ↦ or_iff_not_imp_right.2 fun hx ↦ ?_
+  rintro hx'
+  obtain ⟨i, z, hz, rfl⟩ := mem_iUnion.1 hx'
+  exact hx (mem_iUnion.2 ⟨i, (φ i).apply_mem_openDisc_iff.2
+    (by linarith [show ‖(z : ℂ)‖ ≤ 1 / 2 from hz])⟩)
 
 variable {φ} in
-/-- On the overlap of the two charts the multiplication by `e^{ikθ}` is `Cⁿ` if the coordinate
-of `φ` is. -/
-private theorem contMDiffOn_lsmul_phase_zpow {n : WithTop ℕ∞}
-    (hφ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) n φ.coord (range φ)) :
-    ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ →L[ℝ] ℂ) n (fun x ↦ Circle.lsmul (φ.phase x ^ k))
-      (φ.openDisc ∩ (φ '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ) := by
+/-- If the closed discs are pairwise disjoint, so are the open discs. -/
+private theorem pairwise_disjoint_openDisc (hdisj : Pairwise (Disjoint on fun i ↦ (φ i).disc)) :
+    Pairwise (Disjoint on fun i ↦ (φ i).openDisc) :=
+  hdisj.mono fun _ _ h ↦ h.mono (φ _).openDisc_subset_disc (φ _).openDisc_subset_disc
+
+variable {φ} in
+/-- On the overlap of the outer chart with the chart of the disc `i`, the multiplication by
+`e^{ik_iθ}` is `Cⁿ` if the coordinate of `φ i` is. -/
+private theorem contMDiffOn_lsmul_phase_zpow {n : WithTop ℕ∞} (i : ι)
+    (hφ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) n (φ i).coord (range (φ i))) :
+    ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ →L[ℝ] ℂ) n (fun x ↦ Circle.lsmul ((φ i).phase x ^ k i))
+      ((⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ ∩ (φ i).openDisc) := by
   simp only [Circle.lsmul_def]
   have := finrank_real_complex_fact'
   refine (ContinuousLinearMap.lsmul ℝ ℂ : ℂ →L[ℝ] ℂ →L[ℝ] ℂ).contMDiff.comp_contMDiffOn
     ((contMDiff_coe_sphere (E := ℂ) (n := 1)).comp_contMDiffOn ?_)
-  exact ((TauCeti.contMDiff_zpow _).comp_contMDiffOn (φ.contMDiffOn_phase hφ)).mono
-    (inter_subset_coord_ne_zero φ)
+  exact ((TauCeti.contMDiff_zpow _).comp_contMDiffOn ((φ i).contMDiffOn_phase hφ)).mono
+    (inter_subset_coord_ne_zero φ i)
 
-/-- **The clutching line bundle** of a coordinate disc `φ` and an integer `k`: the complex line
-bundle glued from the trivial bundles with fibre `ℂ` over the open disc `φ '' {‖z‖ < 1}` (the
-chart `true`) and over the complement of `φ '' {‖z‖ ≤ 1 / 2}` (the chart `false`), with
-transition `v ↦ e^{ikθ} v` from the second to the first on the annulus where they overlap, `θ`
-being the angle of the coordinate of `φ`. It is a real vector bundle core; its fibres are `ℂ`,
-and the coordinate changes are complex linear. It is the two-chart core `twoChartCore` for the
-action `Circle.lsmul` of the circle on `ℂ` and the map `x ↦ e^{ikθ}`. -/
-abbrev clutchingLineBundle : VectorBundleCore ℝ M ℂ Bool :=
-  twoChartCore φ.openDisc (φ '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ Circle.lsmul (fun x ↦ φ.phase x ^ k)
-    φ.isOpen_openDisc (φ.isCompact_image_closedBall (by norm_num)).isClosed.isOpen_compl
-    (by exact openDisc_union_compl_image φ)
-    (by exact contMDiffOn_zero_iff.1 (contMDiffOn_lsmul_phase_zpow k
-      (contMDiffOn_zero_iff.2 φ.continuousOn_coord)))
+variable [Finite ι]
 
-/-- The base set of the chart `true` of the clutching line bundle is the open disc of `φ`. -/
-theorem baseSet_clutchingLineBundle_true :
-    (clutchingLineBundle φ k).baseSet true = φ.openDisc :=
-  baseSet_twoChartCore_true _ _ _ _ _ _ _ _
+/-- The outer chart of the clutching line bundle is open. -/
+private theorem isOpen_compl_iUnion_image :
+    IsOpen (⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ :=
+  (isClosed_iUnion_of_finite fun j ↦
+    ((φ j).isCompact_image_closedBall (by norm_num)).isClosed).isOpen_compl
 
-/-- The base set of the chart `false` of the clutching line bundle is the complement of
-`φ '' {‖z‖ ≤ 1 / 2}`. -/
-theorem baseSet_clutchingLineBundle_false :
-    (clutchingLineBundle φ k).baseSet false = (φ '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ :=
-  baseSet_twoChartCore_false _ _ _ _ _ _ _ _
+/-- **The clutching line bundle** of a finite family `φ` of coordinate discs with pairwise
+disjoint closed discs, and integers `k i`: the complex line bundle glued from the trivial bundles
+with fibre `ℂ` over the complement of the closed discs `φ i '' {‖z‖ ≤ 1 / 2}` (the chart `none`)
+and over each open disc `φ i '' {‖z‖ < 1}` (the chart `some i`), with transition
+`v ↦ e^{ik_iθ} v` from the first to the second on the annulus where they overlap, `θ` being the
+angle of the coordinate of `φ i`. It is a real vector bundle core; its fibres are `ℂ`, and the
+coordinate changes are complex linear. It is the core `disjointChartsCore` for the action
+`Circle.lsmul` of the circle on `ℂ` and the maps `x ↦ e^{ik_iθ}`. One disc is the case
+`ι = Unit`. -/
+abbrev clutchingLineBundle : VectorBundleCore ℝ M ℂ (Option ι) :=
+  disjointChartsCore (⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ (fun i ↦ (φ i).openDisc)
+    Circle.lsmul (fun i x ↦ (φ i).phase x ^ k i) (by exact isOpen_compl_iUnion_image φ)
+    (fun i ↦ (φ i).isOpen_openDisc) (by exact pairwise_disjoint_openDisc hdisj)
+    (by exact compl_iUnion_image_union_iUnion_openDisc φ)
+    (fun i ↦ by exact contMDiffOn_zero_iff.1 (contMDiffOn_lsmul_phase_zpow k i
+      (contMDiffOn_zero_iff.2 (φ i).continuousOn_coord)))
+
+/-- The base set of the chart `none` of the clutching line bundle is the complement of the closed
+discs `φ i '' {‖z‖ ≤ 1 / 2}`. -/
+theorem baseSet_clutchingLineBundle_none :
+    (clutchingLineBundle φ k hdisj).baseSet none = (⋃ i, φ i '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ :=
+  baseSet_disjointChartsCore_none _ _ _ _ _ _ _ _ _
+
+/-- The base set of the chart `some i` of the clutching line bundle is the open disc of
+`φ i`. -/
+theorem baseSet_clutchingLineBundle_some (i : ι) :
+    (clutchingLineBundle φ k hdisj).baseSet (some i) = (φ i).openDisc :=
+  baseSet_disjointChartsCore_some _ _ _ _ _ _ _ _ _ i
 
 /-- The fibres of the clutching line bundle are complex vector spaces: they are `ℂ`. -/
-instance (x : M) : Module ℂ ((clutchingLineBundle φ k).Fiber x) :=
+instance (x : M) : Module ℂ ((clutchingLineBundle φ k hdisj).Fiber x) :=
   inferInstanceAs (Module ℂ ℂ)
 
-instance (x : M) : IsScalarTower ℝ ℂ ((clutchingLineBundle φ k).Fiber x) :=
+instance (x : M) : IsScalarTower ℝ ℂ ((clutchingLineBundle φ k hdisj).Fiber x) :=
   inferInstanceAs (IsScalarTower ℝ ℂ ℂ)
 
-instance (x : M) : ContinuousConstSMul ℂ ((clutchingLineBundle φ k).Fiber x) :=
+instance (x : M) : ContinuousConstSMul ℂ ((clutchingLineBundle φ k hdisj).Fiber x) :=
   inferInstanceAs (ContinuousConstSMul ℂ ℂ)
 
 /-- The fibres of the clutching line bundle are complex lines. -/
 theorem finrank_clutchingLineBundle (x : M) :
-    finrank ℂ ((clutchingLineBundle φ k).Fiber x) = 1 :=
+    finrank ℂ ((clutchingLineBundle φ k hdisj).Fiber x) = 1 :=
   Module.finrank_self ℂ
 
 /-- The charts of the clutching line bundle are complex linear: its coordinate changes are
 multiplications by complex scalars. -/
-instance (i : Bool) : ((clutchingLineBundle φ k).localTriv i).IsLinear ℂ where
+instance (a : Option ι) : ((clutchingLineBundle φ k hdisj).localTriv a).IsLinear ℂ where
   linear x _ :=
-    ⟨fun v w ↦ map_add ((clutchingLineBundle φ k).coordChange _ i x) v w,
+    ⟨fun v w ↦ map_add ((clutchingLineBundle φ k hdisj).coordChange _ a x) v w,
       fun c v ↦ by
-        simp only [VectorBundleCore.localTriv_apply, coordChange_twoChartCore]
+        simp only [VectorBundleCore.localTriv_apply, coordChange_disjointChartsCore]
         exact (Circle.lsmul_apply _ _).trans ((mul_left_comm _ c (v : ℂ)).trans
           (congrArg (c * ·) (Circle.lsmul_apply _ _).symm))⟩
 
 /-- The clutching line bundle is a complex vector bundle. -/
-instance : VectorBundle ℂ ℂ (clutchingLineBundle φ k).Fiber :=
-  VectorBundle.ofLinear ℝ ℂ ℂ _ fun _ ⟨i, h⟩ ↦
-    h ▸ inferInstanceAs (((clutchingLineBundle φ k).localTriv i).IsLinear ℂ)
+instance : VectorBundle ℂ ℂ (clutchingLineBundle φ k hdisj).Fiber :=
+  VectorBundle.ofLinear ℝ ℂ ℂ _ fun _ ⟨a, h⟩ ↦
+    h ▸ inferInstanceAs (((clutchingLineBundle φ k hdisj).localTriv a).IsLinear ℂ)
 
 variable {φ} in
-/-- **Smoothness of the clutching line bundle.** If the coordinate of `φ` is `Cⁿ` on the range of
-`φ`, for instance for the coordinate disc `CoordinateDisc.ofChart` of a chart of the maximal
-atlas (`CoordinateDisc.contMDiffOn_coord_ofChart`), then the coordinate changes of the clutching
-line bundle are `Cⁿ`. -/
+/-- **Smoothness of the clutching line bundle.** If the coordinate of each `φ i` is `Cⁿ` on the
+range of `φ i`, for instance for the coordinate discs `CoordinateDisc.ofChart` of charts of the
+maximal atlas (`CoordinateDisc.contMDiffOn_coord_ofChart`), then the coordinate changes of the
+clutching line bundle are `Cⁿ`. -/
 theorem isContMDiff_clutchingLineBundle {n : WithTop ℕ∞}
-    (hφ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) n φ.coord (range φ)) :
-    (clutchingLineBundle φ k).IsContMDiff 𝓘(ℝ, EM) n :=
-  isContMDiff_twoChartCore _ _ _ _ _ (contMDiffOn_lsmul_phase_zpow k hφ)
+    (hφ : ∀ i, ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) n (φ i).coord (range (φ i))) :
+    (clutchingLineBundle φ k hdisj).IsContMDiff 𝓘(ℝ, EM) n :=
+  isContMDiff_disjointChartsCore _ _ _ _ _ _ fun i ↦ contMDiffOn_lsmul_phase_zpow k i (hφ i)
 
 /-! ### The Hermitian metric and the symplectic form -/
 
@@ -245,9 +272,9 @@ theorem isContMDiff_clutchingLineBundle {n : WithTop ℕ∞}
 with `ℂ` is complex linear. -/
 @[simp]
 theorem fiberEquiv_clutchingLineBundle_smul (x : M) (c : ℂ)
-    (v : (clutchingLineBundle φ k).Fiber x) :
-    (clutchingLineBundle φ k).fiberEquiv x (c • v) =
-      c * (clutchingLineBundle φ k).fiberEquiv x v := by
+    (v : (clutchingLineBundle φ k hdisj).Fiber x) :
+    (clutchingLineBundle φ k hdisj).fiberEquiv x (c • v) =
+      c * (clutchingLineBundle φ k hdisj).fiberEquiv x v := by
   simp only [VectorBundleCore.fiberEquiv_def]
   -- The action of `ℂ` on the fibre is, by the instance above, multiplication in `ℂ`.
   rfl
@@ -257,10 +284,11 @@ theorem fiberEquiv_clutchingLineBundle_smul (x : M) (c : ℂ)
 multiplications by complex numbers of modulus one, so it is constant in every chart, hence
 smooth. -/
 def clutchingMetric (n : WithTop ℕ∞) :
-    ContMDiffRiemannianMetric 𝓘(ℝ, EM) n ℂ (clutchingLineBundle φ k).Fiber where
+    ContMDiffRiemannianMetric 𝓘(ℝ, EM) n ℂ (clutchingLineBundle φ k hdisj).Fiber where
   inner x :=
-    (ContinuousLinearMap.precomp ℝ ((clutchingLineBundle φ k).fiberEquiv x : _ →L[ℝ] ℂ)).comp
-      ((innerSL ℝ).comp ((clutchingLineBundle φ k).fiberEquiv x : _ →L[ℝ] ℂ))
+    (ContinuousLinearMap.precomp ℝ
+        ((clutchingLineBundle φ k hdisj).fiberEquiv x : _ →L[ℝ] ℂ)).comp
+      ((innerSL ℝ).comp ((clutchingLineBundle φ k hdisj).fiberEquiv x : _ →L[ℝ] ℂ))
   symm _ v w := by
     simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.precomp_apply,
       innerSL_apply_apply, ContinuousLinearEquiv.coe_coe]
@@ -273,7 +301,8 @@ def clutchingMetric (n : WithTop ℕ∞) :
     have h := ((innerSL ℝ : ℂ →L[ℝ] ℂ →L[ℝ] ℝ).isVonNBounded_setOf_lt_one_of_pos fun v hv ↦ by
       rw [innerSL_apply_apply]
       exact real_inner_self_pos.2 hv).image
-        (((clutchingLineBundle φ k).fiberEquiv x).symm : ℂ →L[ℝ] (clutchingLineBundle φ k).Fiber x)
+        (((clutchingLineBundle φ k hdisj).fiberEquiv x).symm :
+          ℂ →L[ℝ] (clutchingLineBundle φ k hdisj).Fiber x)
     rw [ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.image_symm_eq_preimage,
       Set.preimage_ofPred_eq] at h
     simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.precomp_apply,
@@ -287,7 +316,7 @@ def clutchingMetric (n : WithTop ℕ∞) :
       simp only [Trivial.eq_trivialization M ℝ, Trivial.linearMapAt_trivialization,
         LinearMap.id_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.precomp_apply,
         ContinuousLinearEquiv.coe_coe, VectorBundleCore.fiberEquiv_trivializationAt_symm _ hx,
-        coordChange_twoChartCore, Circle.lsmul_apply,
+        coordChange_disjointChartsCore, Circle.lsmul_apply,
         innerSL_apply_apply]
       rw [← rotation_apply, ← rotation_apply, LinearIsometryEquiv.inner_map_map]
       exact (innerSL_apply_apply ℝ v w).symm
@@ -295,19 +324,19 @@ def clutchingMetric (n : WithTop ℕ∞) :
 /-- The metric `clutchingMetric` is the real inner product of `ℂ` on every fibre. -/
 @[simp]
 theorem clutchingMetric_inner (n : WithTop ℕ∞) (x : M)
-    (v w : (clutchingLineBundle φ k).Fiber x) :
-    (clutchingMetric φ k n).inner x v w =
-      inner ℝ ((clutchingLineBundle φ k).fiberEquiv x v)
-        ((clutchingLineBundle φ k).fiberEquiv x w) := by
+    (v w : (clutchingLineBundle φ k hdisj).Fiber x) :
+    (clutchingMetric φ k hdisj n).inner x v w =
+      inner ℝ ((clutchingLineBundle φ k hdisj).fiberEquiv x v)
+        ((clutchingLineBundle φ k hdisj).fiberEquiv x w) := by
   simp only [clutchingMetric, ContinuousLinearMap.comp_apply, ContinuousLinearMap.precomp_apply,
     innerSL_apply_apply, ContinuousLinearEquiv.coe_coe]
 
 /-- Multiplication by `Complex.I` preserves the metric `clutchingMetric`: it is a Hermitian
 metric. -/
 theorem clutchingMetric_inner_I_smul (n : WithTop ℕ∞) (x : M)
-    (v w : (clutchingLineBundle φ k).Fiber x) :
-    (clutchingMetric φ k n).inner x (Complex.I • v) (Complex.I • w) =
-      (clutchingMetric φ k n).inner x v w := by
+    (v w : (clutchingLineBundle φ k hdisj).Fiber x) :
+    (clutchingMetric φ k hdisj n).inner x (Complex.I • v) (Complex.I • w) =
+      (clutchingMetric φ k hdisj n).inner x v w := by
   rw [clutchingMetric_inner, clutchingMetric_inner, fiberEquiv_clutchingLineBundle_smul,
     fiberEquiv_clutchingLineBundle_smul]
   simp [Complex.inner]
@@ -315,39 +344,55 @@ theorem clutchingMetric_inner_I_smul (n : WithTop ℕ∞) (x : M)
 /-! ### The first Chern number -/
 
 open CoordinateDisc in
-/-- The coordinate disc `z ↦ φ (3 z / 4)`: its closed disc lies in the inner chart of the
-clutching line bundle, and the complement of its open disc in the outer chart. -/
-private def clutchingDisc : CoordinateDisc o :=
-  φ.comp (affineBall 0 (r := 3 / 4) (add_mul_mem_ball (by norm_num) (by norm_num)))
+/-- The coordinate disc `z ↦ φ i (3 z / 4)`: its closed disc lies in the chart `some i` of the
+clutching line bundle, and the complement of the open discs of all of them in the outer chart. -/
+private def clutchingDisc (i : ι) : CoordinateDisc o :=
+  (φ i).comp (affineBall 0 (r := 3 / 4) (add_mul_mem_ball (by norm_num) (by norm_num)))
     (isOpenEmbedding_affineBall _ _ (by norm_num))
     (comap_affineBall_complexHomologicalOrientation _ _ (by norm_num))
 
-private theorem clutchingDisc_apply (z : CoordinateDisc.ball) :
-    clutchingDisc φ z = φ (CoordinateDisc.affineBall 0 (r := 3 / 4)
+omit [Finite ι] in
+private theorem clutchingDisc_apply (i : ι) (z : CoordinateDisc.ball) :
+    clutchingDisc φ i z = φ i (CoordinateDisc.affineBall 0 (r := 3 / 4)
       (CoordinateDisc.add_mul_mem_ball (by norm_num) (by norm_num)) z) :=
-  φ.comp_apply _ _ _ z
+  (φ i).comp_apply _ _ _ z
 
-private theorem disc_clutchingDisc_subset :
-    (clutchingDisc φ).disc ⊆ (clutchingLineBundle φ k).baseSet true := by
+omit [Finite ι] in
+private theorem disc_clutchingDisc_subset_openDisc (i : ι) :
+    (clutchingDisc φ i).disc ⊆ (φ i).openDisc := by
   intro x hx
-  obtain ⟨z, hz, rfl⟩ := (clutchingDisc φ).mem_disc_iff.1 hx
-  rw [baseSet_clutchingLineBundle_true, clutchingDisc_apply]
-  refine φ.apply_mem_openDisc_iff.2 ?_
+  obtain ⟨z, hz, rfl⟩ := (clutchingDisc φ i).mem_disc_iff.1 hx
+  rw [clutchingDisc_apply]
+  refine (φ i).apply_mem_openDisc_iff.2 ?_
   rw [CoordinateDisc.coe_affineBall_apply, zero_add, norm_mul, Complex.norm_real,
     Real.norm_of_nonneg (by norm_num)]
   linarith
 
+private theorem disc_clutchingDisc_subset (i : ι) :
+    (clutchingDisc φ i).disc ⊆ (clutchingLineBundle φ k hdisj).baseSet (some i) := by
+  rw [baseSet_clutchingLineBundle_some]
+  exact disc_clutchingDisc_subset_openDisc φ i
+
+omit [Finite ι] in
+variable {φ} in
+private theorem pairwise_disjoint_disc_clutchingDisc
+    (hdisj : Pairwise (Disjoint on fun i ↦ (φ i).disc)) :
+    Pairwise (Disjoint on fun i ↦ (clutchingDisc φ i).disc) :=
+  hdisj.mono fun i j h ↦ h.mono
+    ((disc_clutchingDisc_subset_openDisc φ i).trans (φ i).openDisc_subset_disc)
+    ((disc_clutchingDisc_subset_openDisc φ j).trans (φ j).openDisc_subset_disc)
+
 private theorem discComplement_clutchingDisc_subset :
-    discComplement (fun _ : Unit ↦ clutchingDisc φ) ⊆
-      (clutchingLineBundle φ k).baseSet false := by
-  rw [baseSet_clutchingLineBundle_false]
-  rintro x hx ⟨w, hw, rfl⟩
+    discComplement (clutchingDisc φ) ⊆ (clutchingLineBundle φ k hdisj).baseSet none := by
+  rw [baseSet_clutchingLineBundle_none]
+  intro x hx hx'
+  obtain ⟨i, w, hw, rfl⟩ := mem_iUnion.1 hx'
   have hw' : ‖(w : ℂ)‖ ≤ 1 / 2 := hw
   have hb : (4 / 3 : ℂ) * w ∈ (CoordinateDisc.ball : Set ℂ) := by
     rw [SetLike.mem_coe, CoordinateDisc.mem_ball_iff, norm_mul]
     norm_num
     linarith
-  refine (mem_discComplement_iff _).1 hx () ((clutchingDisc φ).mem_openDisc_iff.2
+  refine (mem_discComplement_iff _).1 hx i ((clutchingDisc φ i).mem_openDisc_iff.2
     ⟨⟨(4 / 3 : ℂ) * w, hb⟩, ?_, ?_⟩)
   · rw [norm_mul]
     norm_num
@@ -358,78 +403,82 @@ private theorem discComplement_clutchingDisc_subset :
     rw [CoordinateDisc.coe_affineBall_apply, zero_add, ← mul_assoc]
     norm_num
 
-private theorem phase_boundaryCircle_clutchingDisc (ζ : Circle) :
-    φ.phase ((clutchingDisc φ).boundaryCircle ζ) = ζ := by
+omit [Finite ι] in
+private theorem phase_boundaryCircle_clutchingDisc (i : ι) (ζ : Circle) :
+    (φ i).phase ((clutchingDisc φ i).boundaryCircle ζ) = ζ := by
   rw [CoordinateDisc.boundaryCircle_apply, clutchingDisc_apply]
-  exact φ.phase_apply_of_coe_eq_mul (r := 3 / 4) (by norm_num)
+  exact (φ i).phase_apply_of_coe_eq_mul (r := 3 / 4) (by norm_num)
     (by rw [CoordinateDisc.coe_affineBall_apply, zero_add])
 
 /-! ### The frames of the charts -/
 
 open StdSpace
 
-/-- The frame of the chart `i` of the clutching line bundle at a point `x` of its base set:
+/-- The frame of the chart `a` of the clutching line bundle at a point `x` of its base set:
 the standard plane `StdSpace (Fin 1)`, read as `ℂ` through `(x, y) ↦ x + i y`, followed by the
 inverse of the chart at `x`. -/
-def clutchingFrame (i : Bool) (x : M) (hx : x ∈ (clutchingLineBundle φ k).baseSet i) :
-    StdSpace (Fin 1) ≃L[ℝ] (clutchingLineBundle φ k).Fiber x :=
+def clutchingFrame (a : Option ι) (x : M) (hx : x ∈ (clutchingLineBundle φ k hdisj).baseSet a) :
+    StdSpace (Fin 1) ≃L[ℝ] (clutchingLineBundle φ k hdisj).Fiber x :=
   (equivComplex (Fin 1)).toContinuousLinearEquiv.trans
-    (((clutchingLineBundle φ k).localTriv i).continuousLinearEquivAt ℝ x hx).symm
+    (((clutchingLineBundle φ k hdisj).localTriv a).continuousLinearEquivAt ℝ x hx).symm
 
-theorem clutchingFrame_apply (i : Bool) {x : M} (hx : x ∈ (clutchingLineBundle φ k).baseSet i)
-    (v : StdSpace (Fin 1)) :
-    clutchingFrame φ k i x hx v =
-      ((clutchingLineBundle φ k).localTriv i).symm x (equivComplex (Fin 1) v) :=
-  congrFun (((clutchingLineBundle φ k).localTriv i).continuousLinearEquivAt_symm_apply ℝ x hx) _
+theorem clutchingFrame_apply (a : Option ι) {x : M}
+    (hx : x ∈ (clutchingLineBundle φ k hdisj).baseSet a) (v : StdSpace (Fin 1)) :
+    clutchingFrame φ k hdisj a x hx v =
+      ((clutchingLineBundle φ k hdisj).localTriv a).symm x (equivComplex (Fin 1) v) :=
+  congrFun
+    (((clutchingLineBundle φ k hdisj).localTriv a).continuousLinearEquivAt_symm_apply ℝ x hx) _
 
-/-- Read in `ℂ`, the frame of the chart `i` at `x` is `v ↦ e^{ik(j - i)θ} v`, where `j` is the
-chart that the core assigns to `x`. -/
-theorem fiberEquiv_clutchingFrame (i : Bool) {x : M}
-    (hx : x ∈ (clutchingLineBundle φ k).baseSet i) (v : StdSpace (Fin 1)) :
-    (clutchingLineBundle φ k).fiberEquiv x (clutchingFrame φ k i x hx v) =
-      (↑(twoChartCocycle (fun x ↦ φ.phase x ^ k) i ((clutchingLineBundle φ k).indexAt x) x) : ℂ) *
-        equivComplex (Fin 1) v := by
-  rw [clutchingFrame_apply, VectorBundleCore.fiberEquiv_localTriv_symm _ i hx,
-    coordChange_twoChartCore, Circle.lsmul_apply]
+/-- Read in `ℂ`, the frame of the chart `a` at `x` is the multiplication by the cocycle
+`disjointChartsCocycle` from `a` to the chart `b` that the core assigns to `x`. -/
+theorem fiberEquiv_clutchingFrame (a : Option ι) {x : M}
+    (hx : x ∈ (clutchingLineBundle φ k hdisj).baseSet a) (v : StdSpace (Fin 1)) :
+    (clutchingLineBundle φ k hdisj).fiberEquiv x (clutchingFrame φ k hdisj a x hx v) =
+      (↑(disjointChartsCocycle (fun i x ↦ (φ i).phase x ^ k i) a
+        ((clutchingLineBundle φ k hdisj).indexAt x) x) : ℂ) * equivComplex (Fin 1) v := by
+  rw [clutchingFrame_apply, VectorBundleCore.fiberEquiv_localTriv_symm _ a hx,
+    coordChange_disjointChartsCore, Circle.lsmul_apply]
 
-/-- On the overlap of the charts of the clutching line bundle, the vector that the chart `true`
-reads as `v` is `e^{-ikθ}` times the one that the chart `false` reads as `v`. -/
-theorem clutchingLineBundle_localTriv_true_symm {x : M}
-    (ht : x ∈ (clutchingLineBundle φ k).baseSet true)
-    (hf : x ∈ (clutchingLineBundle φ k).baseSet false) (v : ℂ) :
-    ((clutchingLineBundle φ k).localTriv true).symm x v =
-      (((φ.phase x ^ k)⁻¹ : Circle) : ℂ) •
-        ((clutchingLineBundle φ k).localTriv false).symm x v := by
-  refine ((clutchingLineBundle φ k).fiberEquiv x).injective ?_
-  rw [fiberEquiv_clutchingLineBundle_smul, VectorBundleCore.fiberEquiv_localTriv_symm _ _ ht,
-    VectorBundleCore.fiberEquiv_localTriv_symm _ _ hf, coordChange_twoChartCore,
-    coordChange_twoChartCore, Circle.lsmul_apply, Circle.lsmul_apply,
-    ← twoChartCocycle_mul _ true false, twoChartCocycle_true_false, Circle.coe_mul]
+/-- On the overlap of the outer chart of the clutching line bundle with the chart `some i`, the
+vector that the chart `some i` reads as `v` is `e^{-ik_iθ}` times the one that the outer chart
+reads as `v`. -/
+theorem clutchingLineBundle_localTriv_some_symm {i : ι} {x : M}
+    (hi : x ∈ (clutchingLineBundle φ k hdisj).baseSet (some i))
+    (hn : x ∈ (clutchingLineBundle φ k hdisj).baseSet none) (v : ℂ) :
+    ((clutchingLineBundle φ k hdisj).localTriv (some i)).symm x v =
+      ((((φ i).phase x ^ k i)⁻¹ : Circle) : ℂ) •
+        ((clutchingLineBundle φ k hdisj).localTriv none).symm x v := by
+  refine ((clutchingLineBundle φ k hdisj).fiberEquiv x).injective ?_
+  rw [fiberEquiv_clutchingLineBundle_smul, VectorBundleCore.fiberEquiv_localTriv_symm _ _ hi,
+    VectorBundleCore.fiberEquiv_localTriv_symm _ _ hn, coordChange_disjointChartsCore,
+    coordChange_disjointChartsCore, Circle.lsmul_apply, Circle.lsmul_apply,
+    ← disjointChartsCocycle_mul _ (some i) none, disjointChartsCocycle_some_none, Circle.coe_mul]
   ring
 
 /-- The frames of the charts are symplectic for the form of the Hermitian metric
-`clutchingMetric φ k n`: they carry the standard form of the plane to it. -/
-theorem bilinFormAt_clutchingFrame (n : ℕ∞) (i : Bool) {x : M}
-    (hx : x ∈ (clutchingLineBundle φ k).baseSet i) (v w : StdSpace (Fin 1)) :
+`clutchingMetric φ k hdisj n`: they carry the standard form of the plane to it. -/
+theorem bilinFormAt_clutchingFrame (n : ℕ∞) (a : Option ι) {x : M}
+    (hx : x ∈ (clutchingLineBundle φ k hdisj).baseSet a) (v w : StdSpace (Fin 1)) :
     ((ContMDiffComplexStructure.ofComplexModule 𝓘(ℝ, EM) n ℂ
-        (clutchingLineBundle φ k).Fiber).compatibleForm (clutchingMetric φ k n)).bilinFormAt x
-        (clutchingFrame φ k i x hx v) (clutchingFrame φ k i x hx w) =
+        (clutchingLineBundle φ k hdisj).Fiber).compatibleForm
+          (clutchingMetric φ k hdisj n)).bilinFormAt x
+        (clutchingFrame φ k hdisj a x hx v) (clutchingFrame φ k hdisj a x hx w) =
       stdForm (Fin 1) v w := by
   rw [ContMDiffTwoForm.bilinFormAt_apply,
     ContMDiffComplexStructure.compatibleForm_ofComplexModule_apply _
-      (clutchingMetric_inner_I_smul φ k n), clutchingMetric_inner,
+      (clutchingMetric_inner_I_smul φ k hdisj n), clutchingMetric_inner,
     fiberEquiv_clutchingLineBundle_smul,
     fiberEquiv_clutchingFrame, fiberEquiv_clutchingFrame,
     stdForm_apply_eq_inner_equivComplex, mul_left_comm, ← rotation_apply, ← rotation_apply,
     LinearIsometryEquiv.inner_map_map]
 
-/-- The frames of the chart `i` over a subset `S` of its base set form a continuous map
+/-- The frames of the chart `a` over a subset `S` of its base set form a continuous map
 `S × StdSpace (Fin 1) → TotalSpace`. -/
-theorem continuous_clutchingFrame (i : Bool) {S : Set M}
-    (hS : S ⊆ (clutchingLineBundle φ k).baseSet i) :
+theorem continuous_clutchingFrame (a : Option ι) {S : Set M}
+    (hS : S ⊆ (clutchingLineBundle φ k hdisj).baseSet a) :
     Continuous fun q : S × StdSpace (Fin 1) ↦
-      TotalSpace.mk' ℂ (q.1 : M) (clutchingFrame φ k i q.1 (hS q.1.property) q.2) := by
-  refine (((clutchingLineBundle φ k).localTriv i).continuousOn_symm.comp_continuous
+      TotalSpace.mk' ℂ (q.1 : M) (clutchingFrame φ k hdisj a q.1 (hS q.1.property) q.2) := by
+  refine (((clutchingLineBundle φ k hdisj).localTriv a).continuousOn_symm.comp_continuous
     ((continuous_subtypeVal.comp continuous_fst).prodMk
       ((equivComplex (Fin 1)).continuous.comp continuous_snd))
     fun q ↦ ⟨hS q.1.property, trivial⟩).congr fun q ↦ ?_
@@ -441,52 +490,56 @@ variable [CompactSpace M] [IsManifold 𝓘(ℝ, EM) ((⊤ : ℕ∞) : WithTop �
 
 open TauCeti.GLSymplectic in
 variable {φ} in
-/-- **The first Chern number of the clutching line bundle.** Let `φ` be a coordinate disc of a
-compact surface `M` with a homological orientation `o`, whose coordinate is `Cⁿ` on its range,
-and `k` an integer. With the symplectic form `ω = (ofComplexModule …).compatibleForm g` of its
-Hermitian metric `g = clutchingMetric φ k n`, the clutching line bundle has first Chern number
-`k`. -/
-theorem symplecticChernNumber_clutchingLineBundle (hn : finrank ℝ EM = 2) {n : ℕ∞}
-    (hφ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) n φ.coord (range φ))
+/-- **The first Chern number of the clutching line bundle.** Let `φ i`, for `i` in a finite type,
+be coordinate discs with pairwise disjoint closed discs of a compact surface `M` with a
+homological orientation `o`, whose coordinates are `Cⁿ` on their ranges, and `k i` integers.
+With the symplectic form `ω = (ofComplexModule …).compatibleForm g` of its Hermitian metric
+`g = clutchingMetric φ k hdisj n`, the clutching line bundle has first Chern number
+`∑ i, k i`. -/
+theorem symplecticChernNumber_clutchingLineBundle [Fintype ι] (hn : finrank ℝ EM = 2)
+    {n : ℕ∞} (hφ : ∀ i, ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) n (φ i).coord (range (φ i)))
     (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
     [Fact (finrank ℝ ℂ = 2 * finrank ℂ G)] :
     symplecticChernNumber o hn G
       ((ContMDiffComplexStructure.ofComplexModule 𝓘(ℝ, EM) n ℂ
-        (clutchingLineBundle φ k).Fiber).compatibleForm (clutchingMetric φ k n)) = k := by
-  have := isContMDiff_clutchingLineBundle k hφ
-  rw [symplecticChernNumber_eq_sum_maslovIndex_clutching (φ := fun _ : Unit ↦ clutchingDisc φ)
-    (Subsingleton.pairwise)
-    (Φ := fun _ x ↦ clutchingFrame φ k true x (disc_clutchingDisc_subset φ k x.property))
-    (Φout := fun x ↦ clutchingFrame φ k false x
-      (discComplement_clutchingDisc_subset φ k x.property))
-    (fun _ ↦ continuous_clutchingFrame φ k true (disc_clutchingDisc_subset φ k))
-    (continuous_clutchingFrame φ k false (discComplement_clutchingDisc_subset φ k)) G hn
-    (fun _ _ ↦ bilinFormAt_clutchingFrame φ k n true _)
-    (fun _ ↦ bilinFormAt_clutchingFrame φ k n false _) (fun _ ↦ circlePowLoop k) ?_,
-    Fintype.sum_unique, maslovIndex_toBasedLoop_circlePowLoop]
-  -- On the boundary circle the frames differ by `ζ ↦ ζ ^ k`.
-  intro _ ζ v
-  apply ((clutchingLineBundle φ k).fiberEquiv _).injective
+        (clutchingLineBundle φ k hdisj).Fiber).compatibleForm (clutchingMetric φ k hdisj n)) =
+      ∑ i, k i := by
+  have := isContMDiff_clutchingLineBundle k hdisj hφ
+  rw [symplecticChernNumber_eq_sum_maslovIndex_clutching (φ := clutchingDisc φ)
+    (pairwise_disjoint_disc_clutchingDisc hdisj)
+    (Φ := fun i x ↦ clutchingFrame φ k hdisj (some i) x
+      (disc_clutchingDisc_subset φ k hdisj i x.property))
+    (Φout := fun x ↦ clutchingFrame φ k hdisj none x
+      (discComplement_clutchingDisc_subset φ k hdisj x.property))
+    (fun i ↦ continuous_clutchingFrame φ k hdisj (some i) (disc_clutchingDisc_subset φ k hdisj i))
+    (continuous_clutchingFrame φ k hdisj none (discComplement_clutchingDisc_subset φ k hdisj)) G
+    hn (fun _ _ ↦ bilinFormAt_clutchingFrame φ k hdisj n _ _)
+    (fun _ ↦ bilinFormAt_clutchingFrame φ k hdisj n none _) (fun i ↦ circlePowLoop (k i)) ?_]
+  · simp only [maslovIndex_toBasedLoop_circlePowLoop]
+  -- On the boundary circle of the disc `i` the frames differ by `ζ ↦ ζ ^ k i`.
+  intro i ζ v
+  apply ((clutchingLineBundle φ k hdisj).fiberEquiv _).injective
   rw [fiberEquiv_clutchingFrame, fiberEquiv_clutchingFrame,
     coe_circlePowLoop_apply, equivComplex_toEuclideanLin_realify_diagonal,
-    ← twoChartCocycle_mul _ false true, twoChartCocycle_false_true,
+    ← disjointChartsCocycle_mul _ none (some i), disjointChartsCocycle_none_some,
     phase_boundaryCircle_clutchingDisc, Circle.coe_mul, Circle.coe_zpow]
   ring
 
 variable {φ} in
 /-- **The first Chern number of the clutching line bundle**, as a complex line bundle: for a
-coordinate disc `φ` of a compact surface with a homological orientation `o`, and an integer `k`,
-the clutching line bundle has first Chern number `k`. -/
-theorem chernNumber_clutchingLineBundle (hn : finrank ℝ EM = 2) :
-    chernNumber o hn ℂ (clutchingLineBundle φ k).Fiber = k := by
+finite family `φ` of coordinate discs with pairwise disjoint closed discs of a compact surface
+with a homological orientation `o`, and integers `k i`, the clutching line bundle has first Chern
+number `∑ i, k i`. -/
+theorem chernNumber_clutchingLineBundle [Fintype ι] (hn : finrank ℝ EM = 2) :
+    chernNumber o hn ℂ (clutchingLineBundle φ k hdisj).Fiber = ∑ i, k i := by
   have : Fact (finrank ℝ ℂ = 2 * finrank ℂ ℂ) := ⟨by simp⟩
   -- The form of the metric is compatible with multiplication by `i`. The number does not depend
-  -- on the order of smoothness, so take the metric of order `0`, for which the coordinate of `φ`
-  -- need only be continuous on its range.
+  -- on the order of smoothness, so take the metric of order `0`, for which the coordinates of
+  -- the discs need only be continuous on their ranges.
   rw [← chernNumber_ofComplexModule o hn ℂ 0, ← symplecticChernNumber_eq_chernNumber o hn ℂ
-    (ContMDiffComplexStructure.compatible_compatibleForm (clutchingMetric φ k 0) _).tames]
-  exact symplecticChernNumber_clutchingLineBundle k hn
-    (contMDiffOn_zero_iff.2 φ.continuousOn_coord) ℂ
+    (ContMDiffComplexStructure.compatible_compatibleForm (clutchingMetric φ k hdisj 0) _).tames]
+  exact symplecticChernNumber_clutchingLineBundle k hdisj hn
+    (fun i ↦ contMDiffOn_zero_iff.2 (φ i).continuousOn_coord) ℂ
 
 /-! ### Isomorphisms from equal Maslov indices -/
 
