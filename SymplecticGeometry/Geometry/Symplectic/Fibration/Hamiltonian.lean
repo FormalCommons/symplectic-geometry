@@ -495,7 +495,8 @@ theorem interiorₗ_smoothVelocity_transportDiffeotopy_glueForm
     hΦ.contMDiff_cylinder.mdifferentiableAt (by simp)
   have hp : proj (Φ ((t : ℝ), v)) = γ t := hΦ.proj_apply _ _
   rw [SmoothTwoForm.coe_interiorₗ, Diffeotopy.coe_smoothVelocity,
-    hΦ.interior_velocity_transportDiffeotopy_apply hD hfp hA hγ hR, hτ,
+    hΦ.interior_velocity_transportDiffeotopy_apply hD hfp hA hγ hR,
+    ← hΦ.mpullback_cylinder_apply_vecCons, hτ,
     mpullback_glueForm_apply hA (by simp) hρ _ hcyl]
   simp only [hp, Submodule.coe_neg, Submodule.coe_sum, Submodule.coe_smul, Pi.neg_apply,
     Finset.sum_apply, Pi.smul_apply, ContinuousAlternatingMap.neg_apply,
