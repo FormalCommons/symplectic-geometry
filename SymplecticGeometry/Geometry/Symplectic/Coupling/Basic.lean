@@ -480,12 +480,7 @@ theorem mk_sub_mk_eq_neg_smul_realFirstChernClass (h : IsCouplingForm σ τ) (t 
   have hβ := add_left_cancel hγ
   -- so `τ t - τ s = c F + d γ`, by injectivity of the pull-back along `π`
   have hτ : τ t - τ s = c • hα.curvature + mextDerivₗ IB 1 γ := by
-    refine SmoothForm.mpullback_injective_of_surjective
-      (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff
-      (ManifoldTotalSpace.surjective_projContMDiffMap ∞ Circle P IB (𝓡 1))
-      ((ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1)).surjective_mfderiv
-        (by simp))
-      ?_
+    refine ManifoldTotalSpace.mpullback_projContMDiffMap_injective Circle P IB (𝓡 1) ?_
     rw [← mextDerivₗ_primitive h, map_add, map_smul, hα.mpullback_curvature,
       ← SmoothForm.mextDerivₗ_mpullback, ← hβ]
     simp [β, map_sub, map_smul]

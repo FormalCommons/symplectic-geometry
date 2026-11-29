@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.UpperLeaves
 
 /-!
-# The standard clause of the cylinder leaves `u ≥ u_T`, from the data
+# The standard clause of the cylinder leaves past `u₀ + η`, from the data
 
 A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write `u₀ = -64 δ²`,
 `rₐ = 5 δ / 4`, `ψ̂ u = leafOverR ψ δ rₐ u₃' u` for the leaf over `R`
@@ -29,7 +29,9 @@ the data of `eventually_exists_cylinderLeafData` (`CylinderLeaves/Data.lean`). F
 `u ∈ [u_T, u₂)`, this file proves the standard clause of
 `ρ u R = smoothedMin w (max δ (ψ̂ u R)) (q u R)`: if `γ ≤ ρ u R` or `64 γ ^ 2 + u ≤ R ^ 2`, at a
 height `R ≥ 0`, then `ρ u R = √(R ^ 2 - u) / 8`. It asks `104 δ < γ`, which is not a clause of
-the data but holds for all small `δ`.
+the data but holds for all small `δ`. Joined with
+`smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc`, which covers the hand-over
+leaves `u ∈ (u₀ + η, u_T]`, this gives the standard clause for every leaf `u ∈ (u₀ + η, u₂)`.
 
 The route is `smoothedMin_max_leafOverR_eq_sqrt_of_or` (`CylinderLeaves/UpperLeaves.lean`),
 whose remaining hypothesis is that the leaf `smoothedMin w (ψ̂ u R) (q u R)` is `ψ̂ u R` at the
@@ -52,6 +54,11 @@ The slope bound `14 / 15` of `ψ u` on `(rₐ, 3 δ]` comes from the clause `15 
   for one leaf, by the case split on `ψ u rₐ - a ≤ R_T + w_R`.
 * `SymplecticGeometry.smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData`: the standard clause
   for `u ∈ [u_T, u₂)`, from the data.
+* `SymplecticGeometry.smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo`: the
+  standard clause for every `u ∈ (u₀ + η, u₂)`, from the data, by joining the previous result
+  with the one for the hand-over leaves `u ∈ (u₀ + η, u_T]`,
+  `SymplecticGeometry.smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc`
+  (`CylinderLeaves/UpperLeaves.lean`).
 
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
@@ -387,6 +394,77 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ)
     exacts [Or.inl ⟨⟨hu₀, h'⟩, hr'⟩, Or.inr ⟨⟨hu₀, hu.2⟩, hr'⟩]
   · rcases le_or_gt u (uB - ε) with h' | h'
     exacts [Or.inl (hM₃ u ⟨hu₀, h'⟩), Or.inr (hht u h')]
+
+/-- **The standard clause of the cylinder leaves past `u₀ + η`, from the data.** Let
+`u₀ = -64 δ²` and `rₐ = 5 δ / 4`, let the data satisfy the clauses of
+`eventually_exists_cylinderLeafData` that are hypotheses here, with `u_T ≤ u₃' ≤ v` and
+`u₃' ≤ 1`, and let `104 δ < γ`. For `u₀ + η < u < u₂` and every height `R ≥ 0`, write `ρ u R`
+for `smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R)) (q u R)`, with
+`q = cylinderCurve w_Q c V Q P_u`, `P_u R = P (R - R_p u) + S (R - R_s u)`,
+`R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` and
+`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`. If `γ ≤ ρ u R` or
+`64 γ ^ 2 + u ≤ R ^ 2`, then `ρ u R = √(R ^ 2 - u) / 8`.
+
+The leaves `u ≤ u_T` are those of
+`smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc`, the others those of
+`smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData`. -/
+theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo (hδ : 0 < δ)
+    (hγδ : 104 * δ < γ)
+    (hχ₃ : ∀ ℓ ∈ Icc (-8 * δ) 1, ContinuousOn (χ ℓ) (Ici δ))
+    (hχ : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r)
+    (hχ₀ : ∀ r, χ (-8 * δ) r = √(64 * r ^ 2 - 64 * δ ^ 2)) (hr₀ : r₀ ∈ Ioo δ (γ / 8))
+    (hr₀δ : 3 * δ ≤ r₀) (hu₃' : u₃' ≤ 1) (hu₃'v : u₃' ≤ v)
+    (hvstd : ∀ u ∈ Icc (-64 * δ ^ 2) v, ∀ r, r₀ ≤ r → gluedLeafFamily χ u r = √(64 * r ^ 2 + u))
+    (hψ₂ : ContDiffOn ℝ ∞ (Function.uncurry ψ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ici (5 * δ / 4)))
+    (hψ₃ : ∀ x ∈ Icc (-64 * δ ^ 2) u₂ ×ˢ Ici (5 * δ / 4), 0 < deriv (fun u' ↦ ψ u' x.2) x.1)
+    (hψ₅ : ∀ x ∈ Icc (-64 * δ ^ 2) u₂ ×ˢ Ioi (5 * δ / 4), IsConvexShapeAt (ψ x.1) x.2)
+    (hψ₆ : ∀ u, -64 * δ ^ 2 ≤ u → ∀ r, γ ≤ r → ψ u r = √(64 * r ^ 2 + u))
+    (hkeep : ∀ u ≤ u₃', ψ u = gluedLeafFamily χ u)
+    (hht : ∀ u, uB - ε < u → 100 * (r₀ + δ) - 2 * δ ≤ ψ u (5 * δ / 4))
+    (hM₁ : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, ψ u (3 * δ) ≤ R →
+      deriv (leafOverR ψ δ (5 * δ / 4) u₃' u) R ≤ M₀)
+    (hM₂ : ∀ u ∈ Ioo (-64 * δ ^ 2) u₂, ∀ R, ψ u (5 * δ / 4) < R → R ≤ ψ u (3 * δ) →
+      deriv (leafOverR ψ δ (5 * δ / 4) u₃' u) R ≤ 15 / 14)
+    (hM₃ : ∀ u ∈ Ioc (-64 * δ ^ 2) (uB - ε), ∀ R, ψ u (5 * δ / 4) < R →
+      deriv (leafOverR ψ δ (5 * δ / 4) u₃' u) R < 1.55)
+    (hR_q : R_q = 8 * (r₀ + 2 * δ)) (hC_L : C_L = 6 * R_q) (hR_T : R_T = 5 * R_q)
+    (hη : 0 < η) (hwδ : w ≤ δ / 16) (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000)
+    (hw_Qδ : w_Q ≤ δ / 1000) (hw_R : 0 < w_R) (hw_Rδ : w_R ≤ δ / 100)
+    (hu_V : -64 * δ ^ 2 + η < u_V) (hu_VT : u_V < u_T) (hu_T : u_T ≤ u₃')
+    (hQ : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
+    (hP : ContDiff ℝ ∞ P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P) (hP₀ : ∀ x, 0 ≤ P x)
+    (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (ha : 0 < a)
+    (haδ : a ≤ δ) (hPa' : 3 * δ / 5 ≤ P a) (hPa : P a ≤ 7 * δ / 8)
+    (hS : ContDiff ℝ ∞ S) (hS0 : EqOn S (fun _ ↦ 0) (Iic 0))
+    (hdS : EqOn (deriv S) (fun _ ↦ M₀ - 7 / 4) (Ici (δ / 5)))
+    (hdSI : ∀ x, deriv S x ∈ Icc 0 (M₀ - 7 / 4)) (hS₀ : ∀ x, 0 ≤ S x)
+    (hR₀T : EqOn R₀ (fun _ ↦ R_T) (Ici u_T)) (hR₀I : ∀ u, R₀ u ∈ Icc R_q R_T)
+    (hR₀eq : EqOn (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) R₀
+      (Icc (-64 * δ ^ 2) u_T))
+    (hcδ : ∀ u, -64 * δ ^ 2 + η ≤ u → c u ≤ δ / 32) (hcw : ∀ u ≤ u₂, w_Q ≤ c u)
+    (hVI : ∀ u, V u ∈ Icc 0 (2 * w_Q + δ / 160)) (hV0 : ∀ u, u_V ≤ u → V u = 0)
+    (hu : u ∈ Ioo (-64 * δ ^ 2 + η) u₂) (hR : 0 ≤ R)
+    (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
+        (cylinderCurve w_Q c V Q (fun u R ↦
+          P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
+          S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
+            6 * δ / 5))) u R) ∨
+      64 * γ ^ 2 + u ≤ R ^ 2) :
+    smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
+      (cylinderCurve w_Q c V Q (fun u R ↦
+        P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
+        S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
+          6 * δ / 5))) u R) =
+      √(R ^ 2 - u) / 8 := by
+  rcases le_or_gt u u_T with hT | hT
+  · exact smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc
+      hδ hχ₃ hχ hr₀ hu₃' hψ₆ hkeep hR_q hR_T hη hwδ hw_Q hw_Qw
+      hw_Qδ hw_R hu_T hQ hP hPm hP₀ hdPa ha haδ hPa hS0 hS₀ hR₀I hR₀eq hcδ hcw hVI hγδ
+      ⟨hu.1, hT⟩ hu.2.le hR h
+  · exact smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData hδ hγδ hχ hχ₀ hr₀.2 hr₀δ
+      (by linarith) hu₃' hu₃'v hvstd hψ₂ hψ₃ hψ₅ hψ₆ hkeep hht hM₁ hM₂ hM₃ hR_q hC_L hR_T hη hwδ
+      hw_Q hw_Qw hw_R hw_Rδ hu_V hu_VT hQ hQ0 hP hP0 hPm hdP hdPa ha haδ hPa' hPa hS hS0 hdS hdSI
+      hR₀T hcδ hcw hV0 ⟨hT.le, hu.2⟩ hR h
 
 end SymplecticGeometry
 

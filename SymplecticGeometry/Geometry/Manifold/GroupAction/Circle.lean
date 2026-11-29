@@ -49,6 +49,9 @@ group by `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow`, in
   Lie algebra of `Circle` is its coordinate along `ξ₁` times `ξ₁`.
 * `SymplecticGeometry.circlePeriodOneCoord_circleLieGenerator`: the coordinate of
   `circleLieGenerator` along `ξ₁` is `(2π)⁻¹`.
+* `SymplecticGeometry.fundamentalVectorField_eq_circlePeriodOneCoord_smul`: for a circle action,
+  the fundamental vector field of `ξ` is `ξ₁*(ξ) X_{ξ₁}`, where `ξ₁*` is the coordinate along
+  `ξ₁`.
 * `SymplecticGeometry.rightFundamentalVectorField_circlePeriodOneGenerator`: for a right circle
   action, the fundamental vector field of `ξ₁` is `2π` times that of `circleLieGenerator`.
 * `SymplecticGeometry.mulInvariantExp_smul_circlePeriodOneGenerator`: the one-parameter subgroup
@@ -211,6 +214,14 @@ end RightAction
 variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H' M] [MulAction Circle M]
+
+/-- For an action of `Circle`, the fundamental vector field of `ξ` is its coordinate along
+`circlePeriodOneGenerator` times the fundamental vector field of that generator. -/
+theorem fundamentalVectorField_eq_circlePeriodOneCoord_smul (ξ : GroupLieAlgebra (𝓡 1) Circle) :
+    fundamentalVectorField (M := M) I' ξ =
+      circlePeriodOneCoord ξ • fundamentalVectorField I' circlePeriodOneGenerator := by
+  conv_lhs => rw [← circlePeriodOneCoord_smul_circlePeriodOneGenerator ξ]
+  exact fundamentalVectorField_smul _ _
 
 section Flow
 

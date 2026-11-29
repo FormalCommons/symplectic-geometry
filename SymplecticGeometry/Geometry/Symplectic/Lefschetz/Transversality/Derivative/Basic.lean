@@ -181,6 +181,11 @@ at most `ε / 64` (`RescaledUnitaryCharts.abs_quotientDelCutQuantity_add_sub_le_
 `ε ≤ ‖s y‖ ≤ 3 * ‖(s y).1‖`, a lower bound of the cut-off quantity is one of the transversality
 quantity
 (`RescaledUnitaryCharts.le_quotientDelTransversalityQuantity_of_le_quotientDelCutQuantity`).
+If `‖s x‖ < 3 * ε / 4` or `‖(s x).1‖ < ‖s x‖ / 5`, and the readings of the components in the
+chart at `x` have `1`-jet norms at most `B` on the ball of radius `11 / 10`, the mean value
+inequality keeps one of the first two terms at least `ε / 16` on a ball of radius depending only
+on `ε` and `B`, so the cut-off quantity is `ε / 16` there
+(`RescaledUnitaryCharts.exists_forall_quotientDelCutQuantity_eq_of_norm_lt`).
 
 ## References
 
@@ -434,7 +439,7 @@ theorem mdifferentiableAt_pencilQuotient {k : ℕ} (hk : k₀ ≤ k)
     MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) y := by
   have hx := D.chart_symm_zero hk y
   have hne' : D.reading k y (fun y ↦ (s y).1) 0 ≠ 0 := by
-    rw [← norm_pos_iff, norm_reading, hx]
+    rw [← norm_pos_iff, D.norm_reading_apply_zero hk]
     exact norm_pos_iff.2 hne
   rw [← hx]
   exact D.mdifferentiableAt_pencilQuotient_chart_symm (D.zero_mem_chart_target hk y)
@@ -735,7 +740,7 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
     fun {k} hk hk0 y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ hcs ht₁c ht₂c ↦ ?_⟩
   simp only [jetNorm_def] at hB₁ hB₂ ht₁c ht₂c ⊢
   have hcz : c ≤ ‖D.reading k y (fun y ↦ (s y).1) 0‖ := by
-    rw [norm_reading, D.chart_symm_zero hk y]
+    rw [D.norm_reading_apply_zero hk]
     exact hcs
   have hr₁ : D.reading k y (fun y ↦ ((s + t) y).1) =
       D.reading k y (fun y ↦ (s y).1) + D.reading k y (fun y ↦ (t y).1) := by
@@ -864,6 +869,71 @@ theorem le_quotientDelTransversalityQuantity_of_le_quotientDelCutQuantity [Decid
   have := D.quotientDelTransversalityQuantity_nonneg k s y
   exact (hb.trans (min_le_right _ _)).trans
     (max_le (max_le (by linarith) (by linarith)) le_rfl)
+
+/-- **The cut-off quantity near a centre where the pair is small.** For `ε > 0` and `B` there
+is a radius `r ∈ (0, 1]`, depending only on `ε` and `B`, with the following property. Let
+`k₀ ≤ k`, let the readings in the chart centred at `x` of both components of the pair `s` be
+differentiable on the ball of radius `11 / 10` with `1`-jet norms at most `B` there, and let
+either `‖s x‖ < 3 * ε / 4` or `‖(s x).1‖ < ‖s x‖ / 5`. Then the cut-off quantity is `ε / 16`
+at every point of the image under the inverse chart of the closed ball of radius `r`. -/
+theorem exists_forall_quotientDelCutQuantity_eq_of_norm_lt [DecidableEq ι] {ε : ℝ}
+    (hε : 0 < ε) (B : ℝ) :
+    ∃ r > 0, r ≤ 1 ∧ ∀ {k : ℕ}, k₀ ≤ k →
+      ∀ (x : M) (s : Π y, PowerBundle P k y × PowerBundle P k y),
+      (∀ z ∈ Metric.ball (0 : StdSpace ι) (11 / 10),
+        ContDiffAt ℝ 1 (D.reading k x fun y ↦ (s y).1) z ∧
+          jetNormAt ℝ 1 (D.reading k x fun y ↦ (s y).1) z ≤ B) →
+      (∀ z ∈ Metric.ball (0 : StdSpace ι) (11 / 10),
+        ContDiffAt ℝ 1 (D.reading k x fun y ↦ (s y).2) z ∧
+          jetNormAt ℝ 1 (D.reading k x fun y ↦ (s y).2) z ≤ B) →
+      (‖s x‖ < 3 * ε / 4 ∨ ‖(s x).1‖ < ‖s x‖ / 5) →
+      ∀ z ∈ Metric.closedBall (0 : StdSpace ι) r,
+        D.quotientDelCutQuantity ε k s ((D.chart k x).symm z) = ε / 16 := by
+  set B' := max B 1
+  have hB' : 0 < B' := lt_max_of_lt_right one_pos
+  refine ⟨min 1 (ε / (20 * B')), lt_min one_pos (by positivity), min_le_left _ _,
+    fun {k} hk x s h₁ h₂ hs z hz ↦ ?_⟩
+  have hz' : z ∈ Metric.ball (0 : StdSpace ι) (11 / 10) :=
+    Metric.closedBall_subset_ball (by linarith [min_le_left 1 (ε / (20 * B'))]) hz
+  have hzr : B' * ‖z‖ ≤ ε / 20 := by
+    rw [mem_closedBall_zero_iff] at hz
+    calc B' * ‖z‖ ≤ B' * (ε / (20 * B')) := by gcongr; exact hz.trans (min_le_right _ _)
+      _ = ε / 20 := by field_simp
+  -- Each component moves by at most `ε / 20` from the centre, by the mean value inequality.
+  have hmv (f : StdSpace ι → ℂ)
+      (hf : ∀ w ∈ Metric.ball (0 : StdSpace ι) (11 / 10),
+        ContDiffAt ℝ 1 f w ∧ jetNormAt ℝ 1 f w ≤ B) : |‖f z‖ - ‖f 0‖| ≤ ε / 20 := by
+    refine (abs_norm_sub_norm_le _ _).trans ?_
+    have h := (convex_ball (0 : StdSpace ι) (11 / 10)).norm_image_sub_le_of_norm_fderiv_le
+      (fun w hw ↦ ((hf w hw).1.differentiableAt one_ne_zero))
+      (fun w hw ↦ (norm_fderiv_le_jetNormAt le_rfl f w).trans
+        ((hf w hw).2.trans (le_max_left B 1)))
+      (Metric.mem_ball_self (by norm_num)) hz'
+    rw [sub_zero] at h
+    exact h.trans hzr
+  have e₁ := hmv _ h₁
+  have e₂ := hmv _ h₂
+  rw [D.norm_reading_apply_zero hk] at e₁ e₂
+  rw [D.norm_reading] at e₁ e₂
+  set y := (D.chart k x).symm z
+  rw [Prod.norm_def] at hs
+  rw [quotientDelCutQuantity_def, Prod.norm_def]
+  refine min_eq_left (le_max_of_le_left ?_)
+  obtain ⟨e₁l, e₁r⟩ := abs_le.1 e₁
+  obtain ⟨e₂l, e₂r⟩ := abs_le.1 e₂
+  have := le_max_left ‖(s x).1‖ ‖(s x).2‖
+  have := le_max_right ‖(s x).1‖ ‖(s x).2‖
+  have := le_max_left ‖(s y).1‖ ‖(s y).2‖
+  have := le_max_right ‖(s y).1‖ ‖(s y).2‖
+  have hmax : max ‖(s y).1‖ ‖(s y).2‖ ≤ max ‖(s x).1‖ ‖(s x).2‖ + ε / 20 :=
+    max_le (by linarith) (by linarith)
+  have hmax' : max ‖(s x).1‖ ‖(s x).2‖ ≤ max ‖(s y).1‖ ‖(s y).2‖ + ε / 20 :=
+    max_le (by linarith) (by linarith)
+  rcases hs with hs | hs
+  · exact le_max_of_le_left (by linarith)
+  · rcases lt_or_ge (max ‖(s x).1‖ ‖(s x).2‖) (3 * ε / 4) with h | h
+    · exact le_max_of_le_left (by linarith)
+    · exact le_max_of_le_right (by linarith)
 
 /-- **Stability of the cut-off quantity.** On a boundaryless manifold, for `ρ₀ > 0`, `ε > 0` and
 `B` there is a constant `C`, independent of `k ≥ k₀` with `k ≠ 0`, of the point `y` and of the

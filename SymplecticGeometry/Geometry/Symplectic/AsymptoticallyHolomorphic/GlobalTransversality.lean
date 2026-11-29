@@ -457,7 +457,7 @@ theorem exists_local_correction [I.Boundaryless] [RiemannianBundle (fun x : M �
           δ / Real.log (1 / δ) ^ p / 4 ≤
             transversalityQuantity J α k (s - D.affinePeakSection k x w)
               ((D.chart k x).symm z) := by
-  obtain ⟨A, -, C, hC⟩ := D.exists_forall_norm_reading_div_peakFunction_le hρ₀ B
+  obtain ⟨A, C, hC⟩ := D.exists_forall_norm_reading_div_peakFunction_le hρ₀ B
   obtain ⟨p, hp, δ₀, hδ₀, H⟩ := exists_norm_le_max_ge_of_flatDbar_le (ι := ι) A
   refine ⟨p, hp, min δ₀ (1 / 2), lt_min hδ₀ (by norm_num), fun δ hδ hδδ₀ ↦ ?_⟩
   have hδ1 : δ < 1 / 2 := hδδ₀.trans_le (min_le_right _ _)
