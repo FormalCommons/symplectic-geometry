@@ -66,7 +66,9 @@ and the moment weights.
   `SymplecticGeometry.IsComplexifiedAction.cplx_lieMap_mem_isotropy`: `C.lieMap` and
   `C.cplx ∘ C.lieMap` map the isotropy algebra of `x` for `G` into that for `Gc`.
 * `SymplecticGeometry.IsComplexifiedAction.fundamentalVectorField_eq_re_add_im`: the fundamental
-  vector field of any `ζ` for the action of `Gc` is `X_{C.re ζ} + J X_{C.im ζ}`.
+  vector field of any `ζ` for the action of `Gc` is `X_{C.re ζ} + J X_{C.im ζ}`, so that of
+  `C.cplx ζ` is `J X_ζ`
+  (`SymplecticGeometry.IsComplexifiedAction.fundamentalVectorField_cplx_apply`).
 * `SymplecticGeometry.IsComplexifiedAction.isMIntegralCurve_expI_smul`: the curve
   `t ↦ C.expI (t • ξ) • p` is an integral curve of `x ↦ J x (X_ξ x)`.
 * `SymplecticGeometry.IsComplexifiedAction.expI_smul_smul_eq_self_iff`:
@@ -369,6 +371,17 @@ theorem fundamentalVectorField_eq_re_add_im [FiniteDimensional ℝ E]
   conv_lhs => rw [← C.lieMap_re_add_cplx_lieMap_im ζ]
   rw [fundamentalVectorField_add, Pi.add_apply, h.fundamentalVectorField_cplx_lieMap,
     h.fundamentalVectorField_lieMap]
+
+/-- For a complexified action, the fundamental vector field of `C.cplx ζ` is `J` applied to that
+of `ζ`, for every `ζ` in the Lie algebra of `Gc`: `X_{iζ} = J X_ζ`. -/
+theorem fundamentalVectorField_cplx_apply [FiniteDimensional ℝ E]
+    (h : IsComplexifiedAction C J) (ζ : GroupLieAlgebra IC Gc) (x : M) :
+    fundamentalVectorField I' (C.cplx ζ) x = J x (fundamentalVectorField I' ζ x) := by
+  rw [h.fundamentalVectorField_eq_re_add_im, h.fundamentalVectorField_eq_re_add_im ζ,
+    LieComplexification.re_cplx, LieComplexification.im_cplx, fundamentalVectorField_neg,
+    Pi.neg_apply]
+  simp only [map_add, SmoothAlmostComplexStructure.apply_apply]
+  abel
 
 /-- **The imaginary one-parameter subgroups move points along `J X_ξ`.** For a complexified
 action, the curve `t ↦ C.expI (t • ξ) • p` is an integral curve of the vector field

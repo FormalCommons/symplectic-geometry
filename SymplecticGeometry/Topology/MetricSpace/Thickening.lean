@@ -21,6 +21,10 @@ pairwise disjoint images after a small closed thickening of each. With every map
 this is a closed-thickening, eventual form of Tau Ceti's
 `TauCeti.exists_thickenings_pairwiseDisjoint`, whose pair-by-pair proof the one here follows.
 
+In a pseudometric space, a point of the closed `δ`-thickening of a set, with `δ ≥ 0`, is at
+distance at most `δ` from it. Unlike Tau Ceti's `TauCeti.mem_cthickening_iff_infDist_le`, this
+direction needs no nonemptiness hypothesis, since `infDist x ∅ = 0`.
+
 In a proper pseudometric space, a point close to a subset `K` of a set `Z` has a nearest point
 in `closure Z`, and that point is itself close to `K`.
 
@@ -31,6 +35,8 @@ in `closure Z`, and that point is itself close to `K`.
   `f '' cthickening δ K ⊆ O` when `f '' K ⊆ O`, with `K` compact and `O` open.
 * `Metric.eventually_pairwise_disjoint_image_cthickening`: for `δ` near `0`, the sets
   `f i '' cthickening δ (K i)` are pairwise disjoint when the sets `f i '' K i` are.
+* `Metric.infDist_le_of_mem_cthickening`: `infDist x s ≤ δ` for `x ∈ cthickening δ s` and
+  `0 ≤ δ`.
 * `Metric.exists_mem_closure_dist_eq_infDist_of_mem_thickening`: a point within `δ` of `K ⊆ Z`
   has a nearest point `z` of `closure Z` with `dist x z = infDist x Z < δ`, and `z` lies within
   `2 * δ` of `K`.
@@ -78,6 +84,12 @@ theorem eventually_pairwise_disjoint_image_cthickening {ι Z : Type*} {X : ι �
   filter_upwards [eventually_image_cthickening_subset (hf i) (hK i) hU hKU,
     eventually_image_cthickening_subset (hf j) (hK j) hV hKV] with δ hδU hδV
   exact hUV.mono hδU hδV
+
+/-- A point of the closed `δ`-thickening of a set `s`, with `δ ≥ 0`, lies at distance at most `δ`
+from `s`. The set `s` may be empty. -/
+theorem infDist_le_of_mem_cthickening {α : Type*} [PseudoMetricSpace α] {s : Set α} {δ : ℝ}
+    (hδ : 0 ≤ δ) {x : α} (hx : x ∈ cthickening δ s) : infDist x s ≤ δ :=
+  ENNReal.toReal_le_of_le_ofReal hδ (mem_cthickening_iff.1 hx)
 
 /-- Near a set `K ⊆ Z`, a point `x` has a nearest point `z` of `closure Z` that is close to `K`:
 if `x` lies within `δ` of `K`, then `dist x z = infDist x Z < δ` and `z` lies within `2 * δ`

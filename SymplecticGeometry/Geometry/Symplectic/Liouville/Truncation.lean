@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
+import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 
 /-!
 # Truncations of the completion of a strong filling
@@ -49,10 +51,21 @@ Here the proofs go through `SymplecticGeometry.IsStrongFilling.endCoordComp`, sm
 completion by construction, and the manifold structure of the sublevel comes from Tau Ceti's
 regular sublevel atlas `TauCeti.scalarRegularSublevelChartedSpace`.
 
+The boundary of `{f ≤ T}` is the slice `{T} × ∂W` of the end, so `x ↦ (T, x)` is a bijection
+from `∂W` onto it. It is smooth because its composite with the inclusion of the boundary into the
+completion is (`TauCeti.contMDiff_iff_comp_coe_boundary_scalarRegularSublevel`). Its inverse is
+the second coordinate of the inverse of the end map, which is smooth on the image of the end
+since the end map is an injective local diffeomorphism there
+(`TauCeti.IsLocalDiffeomorphOn.contMDiffOn_invFunOn`).
+
 ## Main definitions
 
 * `SymplecticGeometry.IsStrongFilling.completionHeight`: a smooth function on the completion,
   equal to the end coordinate on `[-ε / 4, ∞) × ∂W`.
+* `SymplecticGeometry.IsStrongFilling.truncationBoundaryDiffeomorph`: for `T ≥ 0`, the
+  diffeomorphism from `∂W` onto the boundary of the truncation `{f ≤ T}` sending `x` to the
+  point `(T, x)` of the end
+  (`SymplecticGeometry.IsStrongFilling.coe_truncationBoundaryDiffeomorph_apply`).
 
 ## Main results
 
@@ -63,6 +76,16 @@ regular sublevel atlas `TauCeti.scalarRegularSublevelChartedSpace`.
   (`SymplecticGeometry.IsStrongFilling.mvfderiv_completionHeight_of_eq`).
 * `SymplecticGeometry.IsStrongFilling.isStrongFilling_setOf_completionHeight_le`: for `T ≥ 0`,
   the sublevel `{f ≤ T}` is a strong filling.
+* `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_le`,
+  `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_lt`,
+  `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_eq`: for `T ≥ 0`, the sets
+  `{f ≤ T}`, `{f < T}` and `{f = T}` in terms of `W`, its interior and the end, and
+  `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_nonpos`: `{f ≤ 0}` is the image of
+  `W`.
+* `SymplecticGeometry.IsStrongFilling.interior_setOf_completionHeight_le`,
+  `SymplecticGeometry.IsStrongFilling.boundary_setOf_completionHeight_le`: the charted interior
+  of the truncation is the part over `{f < T}`, and its boundary the part over the slice
+  `{T} × ∂W` of the end.
 
 ## References
 
@@ -176,6 +199,173 @@ theorem isRegularValue_completionHeight {T : ℝ} (hT : 0 ≤ T) :
   isRegularValue_iff.2 fun z hz ↦
     isRegularPoint_iff_mvfderiv_ne_zero.2 fun h0 ↦ by
       simpa [h0] using mvfderiv_completionHeight_of_eq hT hz
+
+/-- For `c ≥ -ε / 4`, the level `c` of `completionHeight` is the slice `{c} × ∂W` of the end. -/
+theorem setOf_completionHeight_eq {c : ℝ} (hc : -h.collarWidth / 4 ≤ c) :
+    {z | h.completionHeight z = c} = h.completionEnd '' ({c} ×ˢ univ) := by
+  ext z
+  rw [mem_ofPred_eq]
+  refine ⟨fun hz ↦ ?_, ?_⟩
+  · obtain ⟨x, hx⟩ := exists_completionEnd_eq_of_le_completionHeight (h := h)
+      (hc.trans_eq hz.symm)
+    exact ⟨(c, x), ⟨rfl, trivial⟩, by rw [← hx, hz]⟩
+  · rintro ⟨q, ⟨hq, -⟩, rfl⟩
+    exact (completionHeight_completionEnd (hc.trans_eq hq.symm)).trans hq
+
+/-- The sublevel `{f ≤ 0}` of `f = completionHeight` is the image of `W`. -/
+theorem setOf_completionHeight_nonpos :
+    {z | h.completionHeight z ≤ 0} = range h.toCompletion := by
+  have hab : -h.collarWidth / 2 < -h.collarWidth / 4 := by linarith [h.collarWidth_pos]
+  have hc : -h.collarWidth / 4 ≤ 0 := by linarith [h.collarWidth_pos]
+  rw [completionHeight_def]
+  exact h.setOf_endCoordComp_nonpos fun _ _ ↦ by
+    rw [le_iff_lt_or_eq, le_iff_lt_or_eq, smoothLowerTruncation_lt_iff hab hc,
+      smoothLowerTruncation_eq_iff hab hc]
+
+/-- On the image of `W`, the function `completionHeight` is at most `0`. -/
+theorem completionHeight_toCompletion_nonpos (p : W) :
+    h.completionHeight (h.toCompletion p) ≤ 0 :=
+  (setOf_completionHeight_nonpos (h := h)).ge (mem_range_self p)
+
+/-- At the image of an interior point of `W`, the function `completionHeight` is negative. -/
+theorem completionHeight_toCompletion_neg {p : W} (hp : p ∈ (𝓡∂ (n + 1)).interior W) :
+    h.completionHeight (h.toCompletion p) < 0 := by
+  refine (completionHeight_toCompletion_nonpos p).lt_of_ne fun h0 ↦ ?_
+  obtain ⟨q, ⟨hq, -⟩, hqp⟩ :=
+    (setOf_completionHeight_eq (h := h) (by linarith [h.collarWidth_pos])).subset h0
+  have hq0 : q.1 = 0 := mem_singleton_iff.1 hq
+  obtain ⟨-, rfl⟩ := (h.completionEnd_eq_toCompletion_iff (by linarith [h.collarWidth_pos])).1 hqp
+  exact h.fst_ne_zero_of_collarFlow_mem_interior hp hq0
+
+/-- **The truncation as a set.** For `T ≥ 0`, the sublevel `{f ≤ T}` of
+`f = completionHeight` is the image of `W` together with the slab `[0, T] × ∂W` of the end. -/
+theorem setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
+    {z | h.completionHeight z ≤ T} =
+      range h.toCompletion ∪ h.completionEnd '' (Icc 0 T ×ˢ univ) := by
+  ext z
+  refine ⟨fun hz ↦ ?_, ?_⟩
+  · rcases (h.range_toCompletion_union.symm ▸ mem_univ z :
+      z ∈ range h.toCompletion ∪ h.completionEnd '' (Ioi 0 ×ˢ univ)) with hz' | ⟨q, ⟨hq, -⟩, rfl⟩
+    · exact Or.inl hz'
+    · rw [mem_ofPred_eq,
+        completionHeight_completionEnd (by linarith [h.collarWidth_pos, mem_Ioi.1 hq])] at hz
+      exact Or.inr ⟨q, ⟨⟨(mem_Ioi.1 hq).le, hz⟩, trivial⟩, rfl⟩
+  · rintro (⟨p, rfl⟩ | ⟨q, ⟨hq, -⟩, rfl⟩)
+    · exact (completionHeight_toCompletion_nonpos p).trans hT
+    · rw [mem_ofPred_eq, completionHeight_completionEnd (by linarith [h.collarWidth_pos, hq.1])]
+      exact hq.2
+
+/-- For `T ≥ 0`, the strict sublevel `{f < T}` of `f = completionHeight` is the image of the
+interior of `W` together with the slab `[0, T) × ∂W` of the end. -/
+theorem setOf_completionHeight_lt {T : ℝ} (hT : 0 ≤ T) :
+    {z | h.completionHeight z < T} =
+      h.toCompletion '' (𝓡∂ (n + 1)).interior W ∪ h.completionEnd '' (Ico 0 T ×ˢ univ) := by
+  have hε := h.collarWidth_pos
+  ext z
+  refine ⟨fun hz ↦ ?_, ?_⟩
+  · rcases h.exists_completionEnd_or_toCompletion z with ⟨q, ⟨hq, -⟩, rfl⟩ | hp
+    · rcases lt_or_ge q.1 0 with hq0 | hq0
+      · exact Or.inl ⟨h.collarFlow q, h.collarFlow_mem_interior ⟨hq, hq0⟩ q.2,
+          (h.completionEnd_eq_toCompletion ⟨hq, hq0.le⟩ q.2).symm⟩
+      · rw [mem_ofPred_eq, completionHeight_completionEnd (by linarith)] at hz
+        exact Or.inr ⟨q, ⟨⟨hq0, hz⟩, trivial⟩, rfl⟩
+    · exact Or.inl hp
+  · rintro (⟨p, hp, rfl⟩ | ⟨q, ⟨hq, -⟩, rfl⟩)
+    · exact (completionHeight_toCompletion_neg hp).trans_le hT
+    · rw [mem_ofPred_eq, completionHeight_completionEnd (by linarith [hq.1])]
+      exact hq.2
+
+/-- For `T ≥ 0`, the charted interior of the truncation `{f ≤ T}`, `f = completionHeight`, with
+Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace`, consists of its points in the image
+of the interior of `W` or in the slab `[0, T) × ∂W` of the end. -/
+theorem interior_setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
+    letI := scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
+      (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+    (𝓡∂ (n + 1)).interior {z | h.completionHeight z ≤ T} =
+      Subtype.val ⁻¹'
+        (h.toCompletion '' (𝓡∂ (n + 1)).interior W ∪ h.completionEnd '' (Ico 0 T ×ˢ univ)) := by
+  rw [interior_scalarRegularSublevel (isRegularValue_completionHeight hT)
+    finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight,
+    ← setOf_completionHeight_lt hT, preimage_ofPred_eq]
+
+/-- For `T ≥ 0`, the boundary of the truncation `{f ≤ T}`, `f = completionHeight`, with Tau
+Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace`, consists of its points in the slice
+`{T} × ∂W` of the end. -/
+theorem boundary_setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
+    letI := scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
+      (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+    (𝓡∂ (n + 1)).boundary {z | h.completionHeight z ≤ T} =
+      Subtype.val ⁻¹' (h.completionEnd '' ({T} ×ˢ univ)) := by
+  rw [boundary_scalarRegularSublevel (isRegularValue_completionHeight hT)
+    finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight,
+    ← setOf_completionHeight_eq (by linarith [h.collarWidth_pos]), preimage_ofPred_eq]
+
+/-- For `T ≥ 0`, the point `(T, x)` of the end, as a point of the truncation `{f ≤ T}`,
+`f = completionHeight`, lies on its boundary. -/
+private theorem completionEnd_mem_boundary_setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T)
+    (x : (𝓡∂ (n + 1)).boundary W) :
+    letI := scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
+      (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+    (⟨h.completionEnd (T, x), (completionHeight_completionEnd
+        (by simp only; linarith [h.collarWidth_pos])).le⟩ : {z | h.completionHeight z ≤ T}) ∈
+      (𝓡∂ (n + 1)).boundary {z | h.completionHeight z ≤ T} := by
+  rw [boundary_setOf_completionHeight_le hT]
+  exact ⟨(T, x), ⟨rfl, trivial⟩, rfl⟩
+
+variable (h) in
+/-- **The boundary of a truncation is `∂W`.** For `T ≥ 0`, the boundary of the truncation
+`{f ≤ T}` of the completion, `f = completionHeight`, with Tau Ceti's atlas
+`TauCeti.scalarRegularSublevelChartedSpace` and the boundary atlas, is diffeomorphic to the
+boundary `∂W` of `W` by the map sending `x` to the point `(T, x)` of the end. -/
+noncomputable def truncationBoundaryDiffeomorph {T : ℝ} (hT : 0 ≤ T) :
+    letI := scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
+      (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+    (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, 𝓡 n⟯ (𝓡∂ (n + 1)).boundary {z | h.completionHeight z ≤ T} :=
+  letI := scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
+    (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+  have hε := h.collarWidth_pos
+  have hreg := isRegularValue_completionHeight (h := h) hT
+  have hS (x : (𝓡∂ (n + 1)).boundary W) : (T, x) ∈ Ioi (-h.collarWidth) ×ˢ univ :=
+    ⟨by simp only [mem_Ioi]; linarith, trivial⟩
+  let g : (𝓡∂ (n + 1)).boundary W → (𝓡∂ (n + 1)).boundary {z | h.completionHeight z ≤ T} :=
+    fun x ↦ ⟨_, completionEnd_mem_boundary_setOf_completionHeight_le hT x⟩
+  have hbij : Bijective g := by
+    refine ⟨fun x y hxy ↦ ?_, fun z ↦ ?_⟩
+    · have := Subtype.ext_iff.1 (Subtype.ext_iff.1 hxy)
+      exact congrArg Prod.snd (h.injOn_completionEnd (hS x) (hS y) this)
+    · obtain ⟨⟨s, x⟩, ⟨hs, -⟩, hx⟩ := (boundary_setOf_completionHeight_le hT).le z.property
+      obtain rfl : s = T := hs
+      exact ⟨x, Subtype.ext (Subtype.ext hx)⟩
+  let e := Equiv.ofBijective g hbij
+  { toEquiv := e
+    contMDiff_toFun := by
+      refine (contMDiff_iff_comp_coe_boundary_scalarRegularSublevel hreg finrank_euclideanSpace_fin
+        (by simp) h.contMDiff_completionHeight le_rfl).2 ?_
+      exact h.contMDiffOn_completionEnd.comp_contMDiff (contMDiff_const.prodMk contMDiff_id) hS
+    contMDiff_invFun := by
+      rcases isEmpty_or_nonempty ((𝓡∂ (n + 1)).boundary W) with hW | hW
+      · exact fun z ↦ isEmptyElim (e.symm z)
+      have hι := (isSmoothEmbedding_coe_boundary_scalarRegularSublevel hreg
+        finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight).contMDiff
+      have hinv := h.isLocalDiffeomorphOn_completionEnd.contMDiffOn_invFunOn
+        (isOpen_Ioi.prod isOpen_univ) h.injOn_completionEnd
+      have key := contMDiff_snd.comp (hinv.comp_contMDiff hι fun z ↦ by
+        obtain ⟨x, rfl⟩ := e.surjective z
+        exact ⟨(T, x), hS x, rfl⟩)
+      convert key using 1
+      funext z
+      obtain ⟨x, rfl⟩ := e.surjective z
+      rw [comp_apply, comp_apply, e.symm_apply_apply]
+      exact (congrArg Prod.snd (h.injOn_completionEnd.leftInvOn_invFunOn (hS x))).symm }
+
+/-- The diffeomorphism `truncationBoundaryDiffeomorph` sends `x` to the point `(T, x)` of the
+end. -/
+@[simp]
+theorem coe_truncationBoundaryDiffeomorph_apply {T : ℝ} (hT : 0 ≤ T)
+    (x : (𝓡∂ (n + 1)).boundary W) :
+    ((h.truncationBoundaryDiffeomorph hT x : {z | h.completionHeight z ≤ T}) : h.Completion) =
+      h.completionEnd (T, x) :=
+  (rfl)
 
 /-- **The truncations of the completion are strong fillings.** For a strong filling
 `(W, σ, Y)` with `U = univ` and compact boundary, and `T ≥ 0`, the sublevel `{f ≤ T}` of the

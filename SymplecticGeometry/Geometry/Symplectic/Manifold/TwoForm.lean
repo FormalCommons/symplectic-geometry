@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Opens
 
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import TauCeti.Geometry.Symplectic.ExistsCompatible
 
 /-!
 # Pull-back of a nondegenerate two-form by a map with symplectic differential
@@ -46,6 +47,9 @@ a vector space.
 * `TauCeti.SmoothTwoForm.injective_mfderiv_of_mpullback_apply_eq`.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.symplecticFormAt_mfderiv_mfderiv`: the symplectic form
   of `ω₁` at `f x₀` on two differentials of `f` is the pull-back `f^* ω₁` at `x₀`.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.even_finrank`: a nonempty manifold with a nondegenerate
+  two-form has a model space of even dimension, by Tau Ceti's `TauCeti.SymplecticForm.even_finrank`
+  at any point.
 * `TauCeti.SymplecticForm.mpullback_constSmooth_apply_eq_iff`: between two vector spaces with
   constant symplectic forms, a map pulls one form back to the other at a point if and only if its
   derivative there carries the first form to the second.
@@ -144,6 +148,14 @@ theorem IsNondegenerate.symplecticFormAt_mfderiv_mfderiv {ω₁ : SmoothTwoForm 
     hω₁.symplecticFormAt (f x₀) (mfderiv I₀ I₁ f x₀ v) (mfderiv I₀ I₁ f x₀ w) =
       (SmoothForm.mpullback f hf ω₁).bilinFormAt x₀ v w := by
   simp [IsNondegenerate.symplecticFormAt_apply]
+
+/-- The model space of a nonempty manifold that carries a nondegenerate two-form has even
+dimension. When the model space is infinite-dimensional, its `Module.finrank` is `0`. -/
+theorem IsNondegenerate.even_finrank [Nonempty M₀] {ω₀ : SmoothTwoForm I₀ M₀}
+    (hω₀ : ω₀.IsNondegenerate) : Even (Module.finrank ℝ E₀) := by
+  by_cases hE : FiniteDimensional ℝ E₀
+  · exact (hω₀.symplecticFormAt (Classical.arbitrary M₀)).even_finrank
+  · simp [Module.finrank_of_infinite_dimensional hE]
 
 end TauCeti.SmoothTwoForm
 

@@ -25,10 +25,11 @@ push-forward of `X`. On a ball `B(0, r₀)` there are then constants `c > 0` and
 
 provided that `f̃` agrees on the target of `e` with a differentiable function whose derivative
 grows at most by a constant factor towards the origin. This holds in a birth–death chart, where
-that function is the normal form `TauCeti.BirthDeathChart.normalForm`. These are the hypotheses of
+that function is the normal form `SymplecticGeometry.BirthDeathChart.normalForm`. These are the
+hypotheses of
 `SymplecticGeometry.exists_contDiff_tsupport_subset_ball_mul_le_fderiv_add_smul_mul_apply`, with
-`H = f̃' - f̃`, which cuts `t H` off without losing the gradient-like inequality, as in the proofs
-of Proposition 9.23 and Lemma 12.9 of [CieliebakEliashberg2012].
+`H = f̃' - f̃`, which cuts `t H` off without losing the gradient-like inequality, as in the
+proofs of Proposition 9.23 and Lemma 12.9 of [CieliebakEliashberg2012].
 
 The first two estimates are
 `SymplecticGeometry.IsGradientLikeAt.exists_mul_le_fderiv_comp_symm₂`. They give
@@ -47,13 +48,13 @@ radial control and the mean value inequality this gives `|H (e.symm z)| ≤ A �
 
 * `SymplecticGeometry.IsGradientLikeAt.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm`:
   the three estimates in a chart in which `f` has a model with a radially controlled derivative.
-* `TauCeti.BirthDeathChart.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm`: the three
-  estimates in a birth–death chart.
+* `SymplecticGeometry.BirthDeathChart.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm`: the
+  three estimates in a birth–death chart.
 * `TauCeti.IsLiouvilleVectorField.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv`: for two
   Liouville fields, the gradient-like inequalities, the Hamiltonian reading of their difference,
   and the estimate on its Hamiltonian, in a chart where `f` has a radially controlled model.
-* `TauCeti.BirthDeathChart.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv`: the same in a
-  birth–death chart.
+* `SymplecticGeometry.BirthDeathChart.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv`: the same in
+  a birth–death chart.
 
 ## References
 
@@ -207,6 +208,10 @@ theorem IsLiouvilleVectorField.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv
     (fun w hw ↦ (h w hw).2.2.2.2.2.trans (by gcongr; exact le_max_left _ _))
   rwa [Real.norm_eq_abs, Function.comp_apply] at this
 
+end TauCeti
+
+namespace SymplecticGeometry
+
 /-- **The gradient-like and primitive estimates in a birth–death chart.** Let `X` be gradient-like
 near `p` for `f` and for `f'`, with `f' p = f p` and `f'` differentiable near `p`, and let `φ` be a
 birth–death chart for `f` at `p`, with chart `e`. Write `f̃ = f ∘ e.symm`, `f̃' = f' ∘ e.symm` and
@@ -304,6 +309,6 @@ theorem BirthDeathChart.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv [T2Spac
   have := φ.eqOn_normalForm (e.map_target hz)
   rwa [Function.comp_apply, e.right_inv hz] at this
 
-end TauCeti
+end SymplecticGeometry
 
 end

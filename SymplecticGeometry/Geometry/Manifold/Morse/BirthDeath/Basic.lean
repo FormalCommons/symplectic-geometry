@@ -33,55 +33,56 @@ maximal atlas centred at `x` and after a linear change of coordinates `L`, the f
 This is Cerf's normal form at the parameter where a pair of nondegenerate critical points of
 adjacent indices is born or dies; its cubic term is Tau Ceti's `TauCeti.birthDeathPotential 0`,
 and its quadratic part has the normalization of `TauCeti.MorseChart`. A
-`TauCeti.BirthDeathChart` records such a chart. Rather than repeating the fields of a centred
+`BirthDeathChart` records such a chart. Rather than repeating the fields of a centred
 chart, it holds a `TauCeti.MorseBottChart` of the quadratic part of `f`, in which the cubic
 coordinate `i₀` is the only coordinate of weight `0`, so that the chart calculus of Morse–Bott
 charts applies to it.
 
-A *generalized Morse function* (`TauCeti.IsGeneralizedMorse`) is a smooth function each of whose
+A *generalized Morse function* (`IsGeneralizedMorse`) is a smooth function each of whose
 critical points is nondegenerate or of birth–death type, as in Cieliebak–Eliashberg. These are the
 functions that appear along a generic one-parameter family of functions, and in particular along a
 Weinstein homotopy.
 
 ## Main declarations
 
-* `TauCeti.BirthDeathChart`: a chart centred at a critical point in which the function is in
-  birth–death normal form; `TauCeti.BirthDeathChart.restr` restricts it to an open neighbourhood
+In this list, names without the prefix `TauCeti.` are in the namespace `SymplecticGeometry`.
+
+* `BirthDeathChart`: a chart centred at a critical point in which the function is in
+  birth–death normal form; `BirthDeathChart.restr` restricts it to an open neighbourhood
   of the centre.
-* `TauCeti.BirthDeathChart.mfderiv_eq_zero_iff`: the centre is the only critical point in the
+* `BirthDeathChart.mfderiv_eq_zero_iff`: the centre is the only critical point in the
   source of the chart.
-* `TauCeti.BirthDeathChart.comp`: a birth–death chart for `f` gives one for `h ∘ f`, with the same
+* `BirthDeathChart.comp`: a birth–death chart for `f` gives one for `h ∘ f`, with the same
   coordinates, weights and cubic coordinate, when `h` is smooth with `h' > 0`.
-* `TauCeti.BirthDeathChart.pullback`: along a smooth local diffeomorphism `Φ : M' → M` at `y`,
+* `BirthDeathChart.pullback`: along a smooth local diffeomorphism `Φ : M' → M` at `y`,
   where `M'` and `M` may be modelled on different spaces, a birth–death chart for `f` at `Φ y`
-  gives one for `f ∘ Φ` at `y`, of the same index (`TauCeti.BirthDeathChart.index_pullback`).
-* `TauCeti.BirthDeathChart.congr`: a birth–death chart for `f` is one for any function that agrees
+  gives one for `f ∘ Φ` at `y`, of the same index (`BirthDeathChart.index_pullback`).
+* `BirthDeathChart.congr`: a birth–death chart for `f` is one for any function that agrees
   with `f` on its source, so that having one depends only on the germ of the function
-  (`TauCeti.BirthDeathChart.nonempty_of_eventuallyEq`).
-* `TauCeti.BirthDeathChart.nonempty_of_comp_eventuallyEq`: if `f ∘ Φ` agrees near `y` with a
+  (`BirthDeathChart.nonempty_of_eventuallyEq`).
+* `BirthDeathChart.nonempty_of_comp_eventuallyEq`: if `f ∘ Φ` agrees near `y` with a
   function that has a birth–death chart at `y`, for a smooth local diffeomorphism `Φ` at `y`, then
   `f` has one at `Φ y`.
-* `TauCeti.IsGeneralizedMorse`: smooth, with nondegenerate or birth–death critical points;
-  `TauCeti.IsMorse.isGeneralizedMorse`, `TauCeti.IsGeneralizedMorse.isClosed_criticalPoints`,
-  `TauCeti.IsGeneralizedMorse.isDiscrete_criticalPoints`,
-  `TauCeti.IsGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic`,
-  `TauCeti.IsGeneralizedMorse.exists_isRegularValue_mem_Ioo`,
-  `TauCeti.IsGeneralizedMorse.comp`, `TauCeti.IsGeneralizedMorse.comp_isLocalDiffeomorph` and its
-  special case `TauCeti.IsGeneralizedMorse.comp_diffeomorph`.
-* `TauCeti.IsGeneralizedMorse.of_forall_eventuallyEq` and its special case
-  `TauCeti.IsGeneralizedMorse.of_eqOn_compl`: a smooth function that agrees with a generalized
+* `IsGeneralizedMorse`: smooth, with nondegenerate or birth–death critical points;
+  `TauCeti.IsMorse.isGeneralizedMorse`, `IsGeneralizedMorse.isClosed_criticalPoints`,
+  `IsGeneralizedMorse.isDiscrete_criticalPoints`,
+  `IsGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic`,
+  `IsGeneralizedMorse.exists_isRegularValue_mem_Ioo`,
+  `IsGeneralizedMorse.comp`, `IsGeneralizedMorse.comp_isLocalDiffeomorph` and its
+  special case `IsGeneralizedMorse.comp_diffeomorph`.
+* `IsGeneralizedMorse.of_forall_eventuallyEq` and its special case
+  `IsGeneralizedMorse.of_eqOn_compl`: a smooth function that agrees with a generalized
   Morse function near its critical points outside a set, or off a closed set, and whose other
   critical points are nondegenerate or birth–death, is generalized Morse.
-* `TauCeti.isGeneralizedMorse_of_forall_exists_comp_eventuallyEq`: a smooth function is
+* `isGeneralizedMorse_of_forall_exists_comp_eventuallyEq`: a smooth function is
   generalized Morse when near each of its critical points it is, through a local diffeomorphism,
   a generalized Morse function on another manifold.
-* `TauCeti.isGeneralizedMorse_birthDeathPotential` and `TauCeti.not_isMorse_birthDeathPotential`:
+* `isGeneralizedMorse_birthDeathPotential` and `TauCeti.not_isMorse_birthDeathPotential`:
   the cubic on the line is generalized Morse and not Morse.
 
 ## Implementation notes
 
-The declarations are in the namespace `TauCeti`, since they concern only Tau Ceti's notions. The
-chart `TauCeti.BirthDeathChart.comp` is built as Tau Ceti's
+The chart `BirthDeathChart.comp` is built as Tau Ceti's
 `TauCeti.IsManifoldNondegenerateCriticalPoint.nonempty_morseChart` builds a Morse chart: by
 composing the old chart with a local diffeomorphism of the model given by the inverse function
 theorem. In the chart, `h ∘ f - h (f x)` is the normal form of `f` times a smooth positive
@@ -89,23 +90,23 @@ function `a` (Hadamard's lemma, `ContDiff.exists_contDiff_sub_eq_sub_smul`), and
 diffeomorphism rescales the coordinates of weight `±1` by `√a` and the cubic one by `∛a`
 (`SymplecticGeometry.exists_openPartialHomeomorph_pi_mul_rpow`).
 
-`TauCeti.IsGeneralizedMorse.exists_isRegularValue_mem_Ioo` follows Tau Ceti's
+`IsGeneralizedMorse.exists_isRegularValue_mem_Ioo` follows Tau Ceti's
 `TauCeti.IsMorse.exists_isRegularValue_mem_Ioo`, with the finiteness of critical points of a
 generalized Morse function in compact sets in place of that of a Morse function.
 
-The chart `TauCeti.BirthDeathChart.pullback` is built on the pull-back of the Morse–Bott chart of
+The chart `BirthDeathChart.pullback` is built on the pull-back of the Morse–Bott chart of
 the quadratic part (`TauCeti.MorseBottChart.pullback`), whose chart is `A⁻¹ ∘ ψ ∘ Φ` near `y` for
 a linear equivalence `A : E' ≃L[ℝ] E` of the models. The quadratic part of `f ∘ Φ` agrees with
 that of `f` after `Φ` only on the source, so the Morse–Bott chart is moved to it by
 `TauCeti.MorseBottChart.congr`. Nondegenerate critical points pull back by
 `IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp`.
 
-The birth–death chart of `TauCeti.BirthDeathChart.nonempty_of_comp_eventuallyEq` is the pull-back
+The birth–death chart of `BirthDeathChart.nonempty_of_comp_eventuallyEq` is the pull-back
 of the chart of `g` along the chosen local inverse `Ψ` of `Φ`, a chart for `g ∘ Ψ` at `Φ y`, moved
-to `f` by `TauCeti.BirthDeathChart.congr` after restricting it to where `g ∘ Ψ = f`. In
-`TauCeti.isGeneralizedMorse_of_forall_exists_comp_eventuallyEq`, critical points and nondegeneracy
+to `f` by `BirthDeathChart.congr` after restricting it to where `g ∘ Ψ = f`. In
+`isGeneralizedMorse_of_forall_exists_comp_eventuallyEq`, critical points and nondegeneracy
 go from `g` to `F ∘ Φ` by their germ invariance (`Filter.EventuallyEq.mem_criticalPoints_iff`,
-`IsManifoldNondegenerateCriticalPoint.congr_of_eventuallyEq`), and then to `F` by
+`TauCeti.IsManifoldNondegenerateCriticalPoint.congr_of_eventuallyEq`), and then to `F` by
 `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff` and
 `IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_of_comp`.
 
@@ -125,8 +126,9 @@ public section
 
 open Function Set Filter Topology
 open scoped ContDiff Manifold
+open TauCeti
 
-namespace TauCeti
+namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
@@ -527,7 +529,7 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
 
 namespace BirthDeathChart
 
-/-- The quadratic part of `TauCeti.BirthDeathChart.pullback`: `f ∘ Φ` minus the cubic term of the
+/-- The quadratic part of `BirthDeathChart.pullback`: `f ∘ Φ` minus the cubic term of the
 pulled-back coordinates. -/
 private noncomputable def pullbackQuadraticPart (z : M') : ℝ :=
   f (Φ z) - birthDeathPotential 0 ((φ.toMorseBottChart.pullback hΦ A).coord
@@ -629,7 +631,7 @@ section Congr
 variable (φ : BirthDeathChart E f x) {g : M → ℝ}
   (h : EqOn g f φ.toMorseBottChart.toChart.source)
 
-/-- The quadratic part of `TauCeti.BirthDeathChart.congr`: `g` minus the cubic term of `φ`. -/
+/-- The quadratic part of `BirthDeathChart.congr`: `g` minus the cubic term of `φ`. -/
 private noncomputable def congrQuadraticPart (g : M → ℝ) (z : M) : ℝ :=
   g z - birthDeathPotential 0
     (φ.toMorseBottChart.coord (φ.toMorseBottChart.toChart z) φ.cubicIndex)
@@ -899,7 +901,8 @@ theorem isGeneralizedMorse_of_forall_exists_comp_eventuallyEq [IsManifold 𝓘(�
   · exact .inr (hbd.some.nonempty_of_comp_eventuallyEq hΦ hFg)
 
 /-- A Morse function is a generalized Morse function. -/
-theorem IsMorse.isGeneralizedMorse (hf : IsMorse 𝓘(ℝ, E) f) : IsGeneralizedMorse E f :=
+theorem _root_.TauCeti.IsMorse.isGeneralizedMorse (hf : IsMorse 𝓘(ℝ, E) f) :
+    IsGeneralizedMorse E f :=
   ⟨hf.contMDiff, fun _ hx ↦ .inl (hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hx)⟩
 
 /-! ### The cubic on the line -/
@@ -937,12 +940,13 @@ theorem isGeneralizedMorse_birthDeathPotential :
 
 /-- The cubic `t ↦ t³ / 3` on the line is not a Morse function: its critical point `0` is
 degenerate. -/
-theorem not_isMorse_birthDeathPotential : ¬IsMorse 𝓘(ℝ, ℝ) (birthDeathPotential 0) := fun h ↦
+theorem _root_.TauCeti.not_isMorse_birthDeathPotential :
+    ¬IsMorse 𝓘(ℝ, ℝ) (birthDeathPotential 0) := fun h ↦
   not_isNondegenerateCriticalPoint_birthDeathPotential_zero <|
     isManifoldNondegenerateCriticalPoint_modelSpace_iff.1 <|
       h.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
         birthDeathChartBirthDeathPotential.mem_criticalPoints
 
-end TauCeti
+end SymplecticGeometry
 
 end
