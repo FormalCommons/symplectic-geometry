@@ -824,7 +824,7 @@ private theorem norm_wirtingerDeriv_quotientDel_comp_le [DecidableEq ι] {f h : 
     LinearIsometryEquiv.coe_toContinuousLinearEquiv, hI]
   rw [← stdFrameCoords_smul, ← map_sub, norm_smul, norm_inv, Complex.norm_two]
   gcongr
-  exact (stdFrameCoords ι ℂ).le_of_opNorm_le (norm_stdFrameCoords_le ι ℂ) _
+  exact norm_stdFrameCoords_apply_le ι ℂ _
 
 /-- The linear step of `exists_norm_wirtingerDeriv_quotientDel_le`: if `H v'` is
 `A (M2 (T v')) ∘L T` up to `a * ‖v'‖`, and `T` sends `S w` to `w` and `J₀ (S w)` to `Jz w`, then
