@@ -14,6 +14,7 @@ import Mathlib.Topology.LocallyConstant.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.Linear
+import SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import TauCeti.Analysis.InnerProductSpace.LyapunovForm.Hyperbolic
 import TauCeti.Analysis.InnerProductSpace.LyapunovForm.Inertia
@@ -284,14 +285,10 @@ theorem exists_le_apply_iff_forall_eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul
   let e : X ≃L[ℝ] F := .ofFinrankEq (finrank_euclideanSpace_fin (𝕜 := ℝ)).symm
   obtain ⟨S, hS, c, hc, hcS⟩ := hasLyapunovForm_iff.1 <|
     (hasLyapunovForm_iff_forall_eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul
-      (A := e.conjContinuousAlgEquiv A)).2 fun ω u w hu hw ↦ by
-        rw [ContinuousLinearEquiv.conjContinuousAlgEquiv_apply_apply] at hu hw
-        have hu' : A (e.symm u) = -ω • e.symm w := by
-          rw [← map_smul, ← hu, e.symm_apply_apply]
-        have hw' : A (e.symm w) = ω • e.symm u := by
-          rw [← map_smul, ← hw, e.symm_apply_apply]
-        obtain ⟨h₁, h₂⟩ := h ω _ _ hu' hw'
-        exact ⟨e.symm.map_eq_zero_iff.1 h₁, e.symm.map_eq_zero_iff.1 h₂⟩
+      (A := e.conjContinuousAlgEquiv A)).2 fun ω u w hu hw ↦
+        e.toLinearEquiv.eq_zero_of_conj_apply_eq_neg_smul_of_conj_apply_eq_smul
+          (f := (A : X →ₗ[ℝ] X)) h ω u w (by simpa [LinearEquiv.conj_apply_apply] using hu)
+          (by simpa [LinearEquiv.conj_apply_apply] using hw)
   -- The form `⟪S (e ·), e ·⟫` is a Lyapunov bilinear form of `A`.
   let B : X →L[ℝ] X →L[ℝ] ℝ :=
     ((innerSL ℝ : F →L[ℝ] F →L[ℝ] ℝ) ∘L S).bilinearComp (e : X →L[ℝ] F) (e : X →L[ℝ] F)
