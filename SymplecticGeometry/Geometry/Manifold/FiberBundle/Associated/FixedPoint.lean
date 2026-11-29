@@ -14,6 +14,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
@@ -303,20 +304,15 @@ theorem mfderivMkEquiv_smul_apply (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {
       ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G (op g • p) w⟩) =
       (fun w : F ↦ ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩) ∘ h :=
     funext fun w ↦ by rw [Function.comp_apply, Diffeomorph.smul_apply, mk_smul]
-  -- The derivative of `w ↦ [p, w]` at `g • v`, which is `v`, is that at `v`.
-  have key : ∀ x, x = v → ∀ u : TangentSpace IF v,
-      mfderiv IF (IB.prod IF) (fun w : F ↦
-        ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩) x u =
-      mfderiv IF (IB.prod IF) (fun w : F ↦
-        ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩) v u := by
-    rintro _ rfl _
-    rfl
   refine Subtype.ext ((coe_mfderivMkEquiv_apply hn hv _ w).trans
     (Eq.trans ?_ (coe_mfderivMkEquiv_apply hn hv p _).symm))
   rw [hc, h.mfderiv_comp_diffeomorph hn]
   -- `h` is `w ↦ g • w` by definition, and `ContinuousLinearMap.comp_apply` does not match, since
   -- the tangent spaces of `F` at `v` and at `h v` agree only by definition.
-  exact key _ (hv g) _
+  -- The derivative of `w ↦ [p, w]` at `g • v`, which is `v`, is that at `v`.
+  exact apply_eq_of_tangentSpaceCast (fun x u ↦ mfderiv IF (IB.prod IF) (fun w : F ↦
+    ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩) x u) (hv g)
+    (tangentSpaceCast_apply _ _ _)
 
 end TauCeti.AssociatedBundle
 
@@ -478,17 +474,14 @@ theorem coe_fixedPointVerticalEquiv_apply_of_mem (hn : n ≠ 0) (hv : ∀ g : G,
   rw [← Function.comp_assoc, (Diffeomorph.smul IG IF n g).mfderiv_comp_diffeomorph hn,
     mfderiv_comp (Diffeomorph.smul IG IF n g v) hf
       (mdifferentiableAt_const.prodMk mdifferentiableAt_id)]
-  -- The derivative of `f` at `(b, g • v)`, which is `(b, v)`, is that at `(b, v)`.
-  have key : ∀ y, y = v → ∀ u : TangentSpace (IB.prod IF) (b, v),
-      mfderiv (IB.prod IF) (IB.prod IF) f (b, y) u =
-        mfderiv (IB.prod IF) (IB.prod IF) f (b, v) u := by
-    rintro _ rfl _
-    rfl
   -- `ContinuousLinearMap.comp_apply` does not match the left side, whose tangent spaces agree
   -- with those of the factors only by definition; the diffeomorphism is `w ↦ g • w` by
   -- definition.
   exact (congrArg (mfderiv (IB.prod IF) (IB.prod IF) f (b, g • v))
-    (mfderiv_prodMk_right_apply _)).trans (key _ (hv g) _)
+    (mfderiv_prodMk_right_apply _)).trans
+    -- The derivative of `f` at `(b, g • v)`, which is `(b, v)`, is that at `(b, v)`.
+    (apply_eq_of_tangentSpaceCast (fun y u ↦ mfderiv (IB.prod IF) (IB.prod IF) f y u)
+      (congrArg (Prod.mk b) (hv g)) (tangentSpaceCast_apply _ _ _))
 
 end TauCeti.AssociatedBundle
 
