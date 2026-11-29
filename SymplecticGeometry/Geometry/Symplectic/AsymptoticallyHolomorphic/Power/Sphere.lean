@@ -1,0 +1,375 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
+public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap.Basic
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
+import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+
+/-!
+# The connection form on the unit circle bundle of a power of a principal circle bundle
+
+Let `Q → B` be a smooth principal `Circle`-bundle and `k` an integer. The unit circle bundle of
+the complex line bundle `PowerBundle Q k` is its bundle of unitary frames
+`S = ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)`, the smooth
+principal `Circle`-bundle of `Bundle.contMDiffFiberBundle_circleFiber`
+(`Geometry/Manifold/VectorBundle/Hermitian/CircleBundle.lean`); a frame `φ` stands for its unit
+vector `φ 1`, as in `Bundle.circleBundleDiffeomorph`. Polar coordinates on the fibres,
+`Bundle.sphereScale`, are in `Geometry/Manifold/VectorBundle/Hermitian/Polar.lean`.
+
+For a real one-form `α` on the total space of `Q`, this file defines the one-form
+`PowerBundle.sphereConnectionFormAt α k` on `S`. Along the projection `p : S → B`, the frames
+carry the tautological vector `V = (φ ↦ φ 1)`; differentiating it along `p` with the connection
+`D_k = powerConnection α k`, by Tau Ceti's `CovariantDerivative.alongMap`, gives at each frame `φ`
+a linear map from the tangent space at `φ` to the fibre of `φ`, and the form is
+`ξ ↦ ⟪i φ 1, D_k V ξ⟫` for the real inner product. No separate notion of vertical part is needed.
+Along a section `τ` of `S` over `B` with unit vectors `u = τ 1`, it pulls back to `⟪i u, D_k u⟫`,
+the connection covector `connectionCovector α k u`
+(`PowerBundle.sphereConnectionFormAt_apply_mfderiv`), by Tau Ceti's
+`CovariantDerivative.alongMap_comp` and `CovariantDerivative.alongMap_id`. Over the domain `U` of
+a smooth local section, `u` and `i u` are a real orthonormal frame of the fibres, so
+`V = a • u + b • i u` along `p` with smooth real functions `a`, `b`
+(`Bundle.contMDiffOn_real_inner_smul_frame_one`) such that `a² + b² = 1`, and the form is
+`a db - b da + p^* ⟪i u, D_k u⟫` there
+(`PowerBundle.sphereConnectionFormAt_apply_eq_of_contMDiffOn`). When `α` is a connection
+form, the last term is smooth by `contMDiffAt_connectionCovector`, so the form is
+smooth (`PowerBundle.isSmoothForm_sphereConnectionFormAt`): this is
+`PowerBundle.sphereConnectionForm hα k`.
+
+## Main definitions
+
+* `SymplecticGeometry.PowerBundle.sphereConnectionFormAt`: the one-form `ξ ↦ ⟪i φ 1, D_k V ξ⟫`
+  on `S`.
+* `SymplecticGeometry.PowerBundle.sphereConnectionForm`: the same form, as a smooth form, for a
+  connection form `α`.
+
+## Main results
+
+* `SymplecticGeometry.PowerBundle.isSmoothForm_sphereConnectionFormAt`: for a connection form
+  `α`, the form `sphereConnectionFormAt α k` is smooth.
+* `SymplecticGeometry.PowerBundle.mpullback_sphereConnectionForm_apply`: along a section `τ` of
+  `S`, the connection form pulls back to `⟪i u, D_k u⟫`, for the unit section `u = τ 1`.
+
+## References
+
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A.
+-/
+
+public section
+
+noncomputable section
+
+open Bundle Set Manifold TauCeti TauCeti.Manifold OrthonormalFrameBundle
+open scoped Manifold ContDiff InnerProductSpace Topology
+
+namespace SymplecticGeometry
+
+namespace PowerBundle
+
+attribute [local instance] finrank_real_complex_fact' Bundle.contMDiffFiberBundle_circleFiber
+
+variable {B : Type*} [TopologicalSpace B] {Q : B → Type*}
+  [TopologicalSpace (TotalSpace Circle Q)] [∀ b, TopologicalSpace (Q b)] [FiberBundle Circle Q]
+  [∀ b, MulAction Circleᵐᵒᵖ (Q b)] [PrincipalBundle Circle Q]
+  {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
+  {IB : ModelWithCorners ℝ EB HB} [ChartedSpace HB B] [IsManifold IB ∞ B]
+  [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] [∀ b, Nonempty (Q b)]
+  (α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1) (k : ℤ)
+
+/-- The real one-form on the bundle `S` of unitary frames of `PowerBundle Q k` that sends a
+tangent vector `ξ` at a frame `φ` to `⟪i φ 1, D_k V ξ⟫`. Here `V` is the tautological vector
+`φ ↦ φ 1` along the projection `p : S → B`, and `D_k V` its covariant derivative along `p` for
+`D_k = powerConnection α k` (Tau Ceti's `CovariantDerivative.alongMap`), whose value on `ξ` lies
+in the fibre of `φ`. For a connection form `α` it is the smooth form
+`PowerBundle.sphereConnectionForm`. -/
+def sphereConnectionFormAt
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) :
+    TangentSpace (IB.prod (𝓡 1)) φ [⋀^Fin 1]→L[ℝ] ℝ :=
+  ContinuousAlternatingMap.ofSubsingleton ℝ _ ℝ (0 : Fin 1)
+    ((innerSL ℝ (Complex.I • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)).comp
+      ((powerConnection α k).alongMap (IB.prod (𝓡 1))
+        (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+        (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1) φ))
+
+/-- The value of `sphereConnectionFormAt` at a frame `φ` on a tangent vector `v`:
+`⟪i φ 1, D_k V v⟫`, for the covariant derivative of `V = (φ ↦ φ 1)` along the projection. -/
+theorem sphereConnectionFormAt_apply
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ))
+    (v : TangentSpace (IB.prod (𝓡 1)) φ) :
+    sphereConnectionFormAt α k φ ![v] =
+      ⟪Complex.I • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1,
+        (powerConnection α k).alongMap (IB.prod (𝓡 1))
+          (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+          (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1) φ v⟫_ℝ := by
+  simp [sphereConnectionFormAt]
+
+/-- Let `τ` be a section of the frame bundle `S` over `B`, differentiable at `y`, and
+`u = (x ↦ (τ x) 1)` the unit section of `PowerBundle Q k` that it gives. On the image of `v`
+under the differential of `τ`, `sphereConnectionFormAt` is the connection covector
+`connectionCovector α k u y v = ⟪i u y, D_k u y v⟫`. -/
+theorem sphereConnectionFormAt_apply_mfderiv
+    {τ : ∀ x, Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ x} {y : B}
+    (hτ : MDifferentiableAt IB (IB.prod (𝓡 1))
+      (fun x ↦ ManifoldTotalSpace.homeomorph _ _ (⟨x, τ x⟩ : TotalSpace Circle _)) y)
+    (v : TangentSpace IB y) :
+    sphereConnectionFormAt α k (ManifoldTotalSpace.homeomorph _ _ ⟨y, τ y⟩)
+        ![mfderiv IB (IB.prod (𝓡 1))
+          (fun x ↦ ManifoldTotalSpace.homeomorph _ _ (⟨x, τ x⟩ : TotalSpace Circle _)) y v] =
+      connectionCovector α k (fun x ↦ (τ x).frame 1) y v := by
+  set h := ManifoldTotalSpace.homeomorph Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)
+  -- The section `τ` read back in the total space is `x ↦ ⟨x, τ x⟩`.
+  have hg : (fun x ↦ h.symm (h ⟨x, τ x⟩)) = fun x ↦ ⟨x, τ x⟩ :=
+    funext fun x ↦ h.symm_apply_apply _
+  have hV := Bundle.contMDiff_circleFiber_frame_one (I := IB) (n := 1) (F := PowerModel k)
+    (V := PowerBundle Q k)
+  have hσ : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
+      (fun x ↦ TotalSpace.mk' (PowerModel k) x ((τ x).frame 1)) y := by
+    have key : ∀ g : B → TotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ),
+        g = (fun x ↦ ⟨x, τ x⟩) → MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
+          (fun x ↦ TotalSpace.mk' (PowerModel k) (g x).proj ((g x).snd.frame 1)) y →
+        MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
+          (fun x ↦ TotalSpace.mk' (PowerModel k) x ((τ x).frame 1)) y := by
+      rintro g rfl hg
+      exact hg
+    exact key _ hg ((hV.mdifferentiableAt one_ne_zero).comp y hτ)
+  -- Along `τ`, the projection is the identity and `V` is `u`.
+  have hid : ∀ g : B → TotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ),
+      g = (fun x ↦ ⟨x, τ x⟩) → (powerConnection α k).alongMap IB (fun x ↦ (g x).proj)
+        (fun x ↦ (g x).snd.frame 1) y = powerConnection α k (fun x ↦ (τ x).frame 1) y := by
+    rintro g rfl
+    exact (powerConnection α k).alongMap_id hσ
+  have hc := (powerConnection α k).alongMap_comp (J := IB.prod (𝓡 1))
+    (fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+      (h.symm φ).proj) (fun φ ↦ (h.symm φ).snd.frame 1) (K := IB) hτ
+    ((ManifoldTotalSpace.contMDiff_proj 1 _ _ IB (𝓡 1) _).mdifferentiableAt one_ne_zero)
+    (mdifferentiableAt_sectionCoord _ _ (hV _ |>.mdifferentiableAt one_ne_zero)
+      (mem_baseSet_trivializationAt _ _ _))
+  rw [sphereConnectionFormAt_apply, ← ContinuousLinearMap.comp_apply, ← hc,
+    Homeomorph.symm_apply_apply]
+  rw [connectionCovector_apply]
+  exact congrArg (fun L : TangentSpace IB y →L[ℝ] PowerBundle Q k y ↦ ⟪_, L v⟫_ℝ) (hid _ hg)
+
+/-- **The connection form of the frame bundle in a local frame.** Let `τ` be a smooth section of
+the frame bundle `S` over an open set `U`, `u = (x ↦ (τ x) 1)` the unit section it gives, and
+write `V = a • u + b • i u` along the projection `p`, with the real functions
+`a = ⟪u ∘ p, V⟫` and `b = ⟪i u ∘ p, V⟫`. Over `U`, `sphereConnectionFormAt` is
+`a db - b da + p^* ⟪i u, D_k u⟫`, the last term being the connection covector of `u` at `p φ`
+applied to the differential of `p`. -/
+theorem sphereConnectionFormAt_apply_eq_of_contMDiffOn {U : Set B} (hU : IsOpen U)
+    {τ : ∀ x, Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ x}
+    (hτ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
+      (fun x ↦ ManifoldTotalSpace.homeomorph _ _ (⟨x, τ x⟩ : TotalSpace Circle _)) U)
+    {φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)}
+    (hφ : ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj ∈ U)
+    (ξ : TangentSpace (IB.prod (𝓡 1)) φ) :
+    sphereConnectionFormAt α k φ ![ξ] =
+      ⟪(τ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj).frame 1,
+          ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ *
+          mvfderiv (IB.prod (𝓡 1)) (fun φ ↦
+            ⟪Complex.I • (τ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj).frame 1,
+              ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ) φ ξ -
+        ⟪Complex.I • (τ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj).frame 1,
+          ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ *
+          mvfderiv (IB.prod (𝓡 1)) (fun φ ↦
+            ⟪(τ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj).frame 1,
+              ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ) φ ξ +
+        connectionCovector α k (fun x ↦ (τ x).frame 1)
+          ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+          (mfderiv (IB.prod (𝓡 1)) IB
+            (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj) φ ξ) := by
+  set p := fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+    ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+  set V : ∀ φ, PowerBundle Q k (p φ) :=
+    fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1 with hV_def
+  set u : ∀ x, PowerBundle Q k x := fun x ↦ (τ x).frame 1 with hu_def
+  have ha := Bundle.contMDiffOn_real_inner_smul_frame_one hU hτ 1
+  have hb := Bundle.contMDiffOn_real_inner_smul_frame_one hU hτ Complex.I
+  simp only [one_smul] at ha
+  set a := fun φ ↦ ⟪u (p φ), V φ⟫_ℝ
+  set b := fun φ ↦ ⟪Complex.I • u (p φ), V φ⟫_ℝ
+  have hp : ContMDiff (IB.prod (𝓡 1)) IB ∞ p := ManifoldTotalSpace.contMDiff_proj _ _ _ IB (𝓡 1)
+  have hpU : p ⁻¹' U ∈ 𝓝 φ := (hU.preimage hp.continuous).mem_nhds hφ
+  have hu : ContMDiffOn IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun x ↦ TotalSpace.mk' (PowerModel k) x (u x)) U :=
+    (Bundle.contMDiffOn_circleFiber_iff (b := id) hU τ).1 hτ
+  have hIu : ContMDiffOn IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun x ↦ TotalSpace.mk' (PowerModel k) x (Complex.I • u x)) U :=
+    contMDiffOn_const.smul_totalSpace hu
+  have hun (x : B) : ‖u x‖ = 1 := by simp [hu_def]
+  have hcoord {W : ∀ x, PowerBundle Q k x}
+      (hW : ContMDiffOn IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+        (fun x ↦ TotalSpace.mk' (PowerModel k) x (W x)) U) :
+      MDifferentiableAt (IB.prod (𝓡 1)) 𝓘(ℝ, PowerModel k)
+        (sectionCoord ℝ (F := PowerModel k) p (fun φ ↦ W (p φ)) (p φ)) φ :=
+    mdifferentiableAt_sectionCoord _ _
+      (((hW.comp hp.contMDiffOn fun _ h ↦ h).contMDiffAt hpU).mdifferentiableAt (by simp))
+      (mem_baseSet_trivializationAt _ _ _)
+  have hcoord'
+      {c : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) → ℝ}
+      (hc : ContMDiffOn (IB.prod (𝓡 1)) 𝓘(ℝ) ∞ c (p ⁻¹' U))
+      {W : ∀ x, PowerBundle Q k x}
+      (hW : ContMDiffOn IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+        (fun x ↦ TotalSpace.mk' (PowerModel k) x (W x)) U) :
+      MDifferentiableAt (IB.prod (𝓡 1)) 𝓘(ℝ, PowerModel k)
+        (sectionCoord ℝ (F := PowerModel k) p (fun φ ↦ c φ • W (p φ)) (p φ)) φ :=
+    mdifferentiableAt_sectionCoord _ _
+      (((hc.smul_totalSpace (hW.comp hp.contMDiffOn fun _ h ↦ h)).contMDiffAt
+        hpU).mdifferentiableAt (by simp))
+      (mem_baseSet_trivializationAt _ _ _)
+  have hdiff {W : ∀ x, PowerBundle Q k x}
+      (hW : ContMDiffOn IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+        (fun x ↦ TotalSpace.mk' (PowerModel k) x (W x)) U) :
+      MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
+        (fun x ↦ TotalSpace.mk' (PowerModel k) x (W x)) (p φ) :=
+    (hW.contMDiffAt (hU.mem_nhds hφ)).mdifferentiableAt (by simp)
+  -- In the real basis `u, i u` of each fibre, `V = a • u + b • i u` along `p`.
+  have hdec : V = fun φ ↦ a φ • u (p φ) + b φ • (Complex.I • u (p φ)) :=
+    funext fun φ ↦ eq_real_inner_smul_add_real_inner_I_smul_smul
+      (PowerBundle.finrank_eq_one Q k _) (hun _) (V φ)
+  -- The Leibniz rule along `p`, and `D_k (i u) = i D_k u`.
+  have hA : (powerConnection α k).alongMap (IB.prod (𝓡 1)) p V φ =
+      a φ • (powerConnection α k u (p φ)).comp (mfderiv (IB.prod (𝓡 1)) IB p φ) +
+        (mvfderiv (IB.prod (𝓡 1)) a φ).smulRight (u (p φ)) +
+      (b φ • (Complex.I • (powerConnection α k u (p φ))).comp
+          (mfderiv (IB.prod (𝓡 1)) IB p φ) +
+        (mvfderiv (IB.prod (𝓡 1)) b φ).smulRight (Complex.I • u (p φ))) := by
+    have hpφ : MDifferentiableAt (IB.prod (𝓡 1)) IB p φ := hp.mdifferentiableAt (by simp)
+    rw [hdec, CovariantDerivative.alongMap_fun_add _ _ _ _ (hcoord' ha hu) (hcoord' hb hIu),
+      CovariantDerivative.alongMap_fun_smul _ _ _ _
+        ((ha.contMDiffAt hpU).mdifferentiableAt (by simp)) (hcoord hu),
+      CovariantDerivative.alongMap_fun_smul _ _ _ _
+        ((hb.contMDiffAt hpU).mdifferentiableAt (by simp)) (hcoord hIu),
+      (powerConnection α k).alongMap_pullback p hpφ (hdiff hu),
+      show (fun φ ↦ Complex.I • u (p φ)) = fun φ ↦ (Complex.I • u) (p φ) from
+        funext fun _ ↦ (Pi.smul_apply _ _ _).symm,
+      (powerConnection α k).alongMap_pullback (X := Complex.I • u) p hpφ (hdiff hIu),
+      powerConnection_const_smul α k _ (hdiff hu)]
+  -- `D_k u = (i β) • u` for the unit section `u`, and `i • i • u = -u`.
+  have hD : powerConnection α k u (p φ) (mfderiv (IB.prod (𝓡 1)) IB p φ ξ) =
+      connectionCovector α k u (p φ) (mfderiv (IB.prod (𝓡 1)) IB p φ ξ) • Complex.I • u (p φ) := by
+    have h := powerConnection_eq_I_mul_connectionCovector_smul α k (hdiff hu) (.of_forall hun)
+      (mfderiv (IB.prod (𝓡 1)) IB p φ ξ)
+    rwa [mul_comm, ← smul_smul, Complex.coe_smul] at h
+  set β := connectionCovector α k u (p φ) (mfderiv (IB.prod (𝓡 1)) IB p φ ξ)
+  have hII : Complex.I • Complex.I • u (p φ) = -u (p φ) := by
+    rw [smul_smul, Complex.I_mul_I, neg_one_smul]
+  have hVφ : V φ = a φ • u (p φ) + b φ • Complex.I • u (p φ) := congrFun hdec φ
+  have hnV : ‖V φ‖ = 1 := by simp [hV_def]
+  -- `a ^ 2 + b ^ 2 = ‖i • V‖ ^ 2 = 1`.
+  have hab : a φ ^ 2 + b φ ^ 2 = 1 := by
+    have h := real_inner_I_smul_smul_add_smul (u (p φ)) (a φ) (b φ) (-b φ) (a φ)
+    rw [show -b φ • u (p φ) + a φ • Complex.I • u (p φ) =
+        Complex.I • (a φ • u (p φ) + b φ • Complex.I • u (p φ)) by
+      rw [smul_add, smul_comm Complex.I (a φ), smul_comm Complex.I (b φ), hII]; module,
+      ← hVφ, real_inner_self_eq_norm_sq, norm_smul, Complex.norm_I, one_mul, hnV, hun] at h
+    linear_combination -h
+  have hform : sphereConnectionFormAt α k φ ![ξ] =
+      ⟪Complex.I • V φ, (powerConnection α k).alongMap (IB.prod (𝓡 1)) p V φ ξ⟫_ℝ :=
+    sphereConnectionFormAt_apply α k φ ξ
+  rw [hform, hA, hVφ]
+  simp only [add_apply, smul_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.smulRight_apply]
+  rw [hD, show a φ • β • Complex.I • u (p φ) + mvfderiv (IB.prod (𝓡 1)) a φ ξ • u (p φ) +
+      (b φ • Complex.I • β • Complex.I • u (p φ) +
+        mvfderiv (IB.prod (𝓡 1)) b φ ξ • Complex.I • u (p φ)) =
+      (mvfderiv (IB.prod (𝓡 1)) a φ ξ - b φ * β) • u (p φ) +
+        (mvfderiv (IB.prod (𝓡 1)) b φ ξ + a φ * β) • Complex.I • u (p φ) by
+    rw [smul_comm Complex.I β, hII]; module, real_inner_I_smul_smul_add_smul, hun]
+  linear_combination β * hab
+
+variable {α} in
+/-- **The connection form of the frame bundle is smooth**, for a connection form `α`. Near a
+frame, it is the smooth form `a db - b da + p^* ⟪i u, D_k u⟫` of
+`sphereConnectionFormAt_apply_eq_of_contMDiffOn`, for a smooth local section `τ` of the frame
+bundle (`Bundle.exists_contMDiffOn_circleFiber`), whose last term is smooth by
+`contMDiffAt_connectionCovector`. -/
+theorem isSmoothForm_sphereConnectionFormAt (hα : IsCircleConnectionForm α) :
+    IsSmoothForm (IB.prod (𝓡 1)) ∞ (sphereConnectionFormAt α k) := by
+  rw [isSmoothForm_def]
+  intro φ₀
+  set p := fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+    ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+  obtain ⟨U, hU, hx₀, τ, hτ⟩ := Bundle.exists_contMDiffOn_circleFiber (I := IB) (n := ∞)
+    (F := PowerModel k) (V := PowerBundle Q k) (p φ₀)
+  have hp : ContMDiff (IB.prod (𝓡 1)) IB ∞ p := ManifoldTotalSpace.contMDiff_proj _ _ _ IB (𝓡 1)
+  have hx₀' := (hU.preimage hp.continuous).mem_nhds hx₀
+  have ha := (Bundle.contMDiffOn_real_inner_smul_frame_one hU hτ 1).contMDiffAt hx₀'
+  have hb := (Bundle.contMDiffOn_real_inner_smul_frame_one hU hτ Complex.I).contMDiffAt hx₀'
+  simp only [one_smul] at ha
+  -- `∞ + 1 = ∞`, so smooth functions have smooth differentials.
+  have htop : (∞ : ℕ∞ω) + 1 = ∞ := rfl
+  have hβ := contMDiffAt_connectionCovector α k hα le_rfl
+    (htop ▸ ((Bundle.contMDiffOn_circleFiber_iff (b := id) hU τ).1 hτ).contMDiffAt
+      (hU.mem_nhds hx₀)) (.of_forall fun x ↦ by simp)
+  have hab := (ha.smul_section (htop ▸ hb).contMDiffAt_totalSpaceMk_mvfderiv).sub_section
+    (hb.smul_section (htop ▸ ha).contMDiffAt_totalSpaceMk_mvfderiv)
+  refine ((contMDiffAt_ofSubsingleton_iff.2 hab).add_section
+    (hβ.mpullback_form (hp φ₀) (by rw [htop]))).congr_of_eventuallyEq ?_
+  filter_upwards [hx₀'] with φ hφ
+  simp only [TotalSpace.mk_inj]
+  refine ContinuousAlternatingMap.ext fun w ↦ ?_
+  have hw : w = ![w 0] := funext fun i ↦ by rw [Matrix.cons_val_fin_one, Subsingleton.elim i 0]
+  rw [hw, sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hφ]
+  simp only [Pi.add_apply, ContinuousAlternatingMap.add_apply,
+    ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero,
+    TauCeti.mpullback_apply, Pi.sub_apply,
+    sub_apply, Pi.smul_apply', smul_apply, smul_eq_mul, p]
+
+variable {α} in
+/-- **The connection form of the frame bundle of a power.** For a connection form `α` on `Q` and
+`k : ℤ`, the smooth real one-form on the bundle `S` of unitary frames of `PowerBundle Q k` whose
+value at a frame `φ` on `ξ` is `⟪i φ 1, D_k V ξ⟫`, for the covariant derivative of the
+tautological vector `V = (φ ↦ φ 1)` along the projection, with `D_k = powerConnection α k`. -/
+def sphereConnectionForm (hα : IsCircleConnectionForm α) (k : ℤ) :
+    SmoothForm (IB.prod (𝓡 1))
+      (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) ℝ 1 :=
+  ⟨sphereConnectionFormAt α k, (isSmoothForm_sphereConnectionFormAt k hα).mem_smoothBundleForms⟩
+
+variable {α}
+
+/-- The underlying form of `sphereConnectionForm` is `sphereConnectionFormAt`. -/
+@[simp]
+theorem sphereConnectionForm_val (hα : IsCircleConnectionForm α) :
+    (sphereConnectionForm hα k).val = sphereConnectionFormAt α k :=
+  (rfl)
+
+/-- The value of the connection form of the frame bundle at a frame `φ` on a tangent vector `v`:
+`⟪i φ 1, D_k V v⟫`, for the covariant derivative of `V = (φ ↦ φ 1)` along the projection. -/
+theorem sphereConnectionForm_apply (hα : IsCircleConnectionForm α)
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ))
+    (v : TangentSpace (IB.prod (𝓡 1)) φ) :
+    (sphereConnectionForm hα k).val φ ![v] =
+      ⟪Complex.I • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1,
+        (powerConnection α k).alongMap (IB.prod (𝓡 1))
+          (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+          (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1) φ v⟫_ℝ := by
+  rw [sphereConnectionForm_val, sphereConnectionFormAt_apply]
+
+/-- **The pull-back of the connection form along a local section.** Let `τ` be a section of the
+frame bundle over `B`, differentiable at `y`, and `u = (x ↦ (τ x) 1)` the unit section of
+`PowerBundle Q k` that it gives. The pull-back of `sphereConnectionForm hα k` along `τ` is
+the connection covector `connectionCovector α k u y v = ⟪i u y, D_k u y v⟫` at `y`. -/
+theorem mpullback_sphereConnectionForm_apply (hα : IsCircleConnectionForm α)
+    {τ : ∀ x, Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ x} {y : B}
+    (hτ : MDifferentiableAt IB (IB.prod (𝓡 1))
+      (fun x ↦ ManifoldTotalSpace.homeomorph _ _ (⟨x, τ x⟩ : TotalSpace Circle _)) y)
+    (v : TangentSpace IB y) :
+    TauCeti.mpullback IB (IB.prod (𝓡 1))
+        (fun x ↦ ManifoldTotalSpace.homeomorph _ _ (⟨x, τ x⟩ : TotalSpace Circle _))
+        (sphereConnectionForm hα k).val y ![v] =
+      connectionCovector α k (fun x ↦ (τ x).frame 1) y v := by
+  rw [TauCeti.mpullback_apply, sphereConnectionForm_val,
+    ← sphereConnectionFormAt_apply_mfderiv α k hτ]
+  congr 1
+  funext i
+  rw [Subsingleton.elim i 0, Matrix.cons_val_zero, Matrix.cons_val_zero]
+
+end PowerBundle
+
+end SymplecticGeometry
+
+end
