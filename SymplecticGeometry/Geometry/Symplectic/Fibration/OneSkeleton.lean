@@ -170,15 +170,12 @@ theorem IsSymplecticTrivializationAlong.transgressionForm_loopConcat {Θ : B × 
           mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (t, v) (0, w 0)] := by
     rw [h.transgressionForm_apply]
     refine intervalIntegral.integral_congr fun t _ ↦ ?_
-    congr 1
-    funext i
-    -- The entries of the `Matrix.vecCons` vectors reduce by definition; their evaluation lemmas
-    -- do not rewrite, since the vectors live in tangent-space type synonyms.
-    refine Fin.cases rfl (fun j ↦ ?_) i
-    rw [Fin.fin_one_eq_zero j]
     -- `Ψ` is `Function.uncurry (Function.curry Ψ)` by definition.
-    exact (MDifferentiableAt.mfderiv_uncurry_apply_zero_mk
-      (h.contMDiff.mdifferentiableAt (by simp)) (f := Function.curry Ψ) (w 0)).symm
+    have hS : mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (t, v) (0, w 0) =
+        mfderiv IF IM (fun u ↦ Ψ (t, u)) v (w 0) :=
+      (h.contMDiff.mdifferentiableAt (by simp)).mfderiv_uncurry_apply_zero_mk
+        (f := Function.curry Ψ) (w 0)
+    rw [hS]
   rw [Submodule.coe_add, Pi.add_apply, ContinuousAlternatingMap.add_apply, hT hc, hT h₁, hT h₂]
   -- On `[0, 1/2]` the concatenation runs through `γ₁` reparametrized by `β (6 t - 1)`, and on
   -- `[1/2, 1]` through `γ₂` reparametrized by `β (6 t - 4)`, where `β = Real.smoothTransition`.

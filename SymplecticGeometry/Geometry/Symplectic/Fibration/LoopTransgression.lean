@@ -177,27 +177,6 @@ theorem coe_transgressionForm (τ : SmoothForm IM M ℝ 2) :
       (mpullback (IF.prod (𝓡∂ 1)) IM (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1)) τ.val) := by
   rw [transgressionForm_def, SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback]
 
-omit [IsManifold IM ∞ M] in
-/-- The pull-back of a two-form `τ` along the cylinder map `(v, t) ↦ Φ (t, v)` at `(v, t)`,
-evaluated on the unit time vector followed by `(w 0, 0)`, is `τ` at `Φ (t, v)` on the time
-derivative `∂ₜ Φ (t, v)` followed by the derivative of the slice `Φ (t, ·)` at `v` on `w 0`. -/
-theorem mpullback_cylinder_apply_vecCons (τ : RoughForm IM M ℝ 2) (t : Icc (0 : ℝ) 1) (v : F)
-    (w : Fin 1 → TangentSpace IF v) :
-    mpullback (IF.prod (𝓡∂ 1)) IM (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1)) τ (v, t)
-        (Matrix.vecCons ((0 : EF), (1 : TangentSpace (𝓡∂ 1) t))
-          fun i ↦ ((w i : EF), (0 : EuclideanSpace ℝ (Fin 1)))) =
-      τ (Φ ((t : ℝ), v)) ![mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v) (1, 0),
-        mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v (w 0)] := by
-  rw [mpullback_apply,
-    (hΦ.contMDiff.mdifferentiableAt (by simp)).mfderiv_comp_swap_subtypeVal_Icc_vecCons w]
-  congr 1
-  funext i
-  -- The entries of the `Matrix.vecCons` vectors reduce by definition; their evaluation lemmas do
-  -- not rewrite, since the vectors live in tangent-space type synonyms.
-  refine Fin.cases rfl (fun j ↦ ?_) i
-  rw [Fin.fin_one_eq_zero j]
-  rfl
-
 /-- The transgression form along `Φ` at `v`, evaluated on a tangent vector `w 0` of `F`, is
 `∫₀¹ τ (∂ₜ Φ (t, v), ∂_v Φ (t, v) (w 0)) dt`, where `∂ₜ Φ (t, v)` is the derivative of `Φ` at
 `(t, v)` along `(1, 0)` and `∂_v Φ (t, v)` that of the slice `Φ (t, ·)` at `v`. -/
@@ -211,8 +190,11 @@ theorem transgressionForm_apply (τ : SmoothForm IM M ℝ 2) (v : F) (w : Fin 1 
   refine (homotopyOperator_apply_apply (hβ.of_le (by simp)) v w).trans
     (intervalIntegral.integral_congr fun t ht ↦ ?_)
   rw [uIcc_of_le zero_le_one] at ht
-  rw [projIcc_of_mem zero_le_one ht]
-  exact hΦ.mpullback_cylinder_apply_vecCons τ.val ⟨t, ht⟩ v w
+  have hΦd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Φ (((⟨t, ht⟩ : Icc (0 : ℝ) 1) : ℝ), v) :=
+    hΦ.contMDiff.mdifferentiableAt (by simp)
+  rw [projIcc_of_mem zero_le_one ht, hΦd.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons]
+  exact congrArg (fun u ↦ τ.val _ (Matrix.vecCons _ u)) (funext fun i ↦
+    (congrArg _ (congrArg w (Subsingleton.elim i 0))).trans (Matrix.cons_val_fin_one _ _ i).symm)
 
 /-- The transgression form is additive in the two-form. -/
 theorem transgressionForm_add (τ τ' : SmoothForm IM M ℝ 2) :
@@ -248,8 +230,6 @@ theorem transgressionForm_mem_closedForms_of_mextDeriv_apply_eq_zero {τ : Smoot
     set t := projIcc 0 1 zero_le_one s
     have hΦd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v) :=
       hΦ.contMDiff.mdifferentiableAt (by simp)
-    -- The derivatives of the cylinder map on the unit time vector and on the `(w i, 0)`.
-    have hv := hΦd.mfderiv_comp_swap_subtypeVal_Icc_vecCons w
     have hw : (Matrix.vecCons (mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v) (1, 0))
         (fun i ↦ mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v (w i)) :
           Fin 3 → TangentSpace IM (Φ ((t : ℝ), v))) =
@@ -262,7 +242,7 @@ theorem transgressionForm_mem_closedForms_of_mextDeriv_apply_eq_zero {τ : Smoot
       refine Fin.cases rfl (fun j ↦ Fin.cases rfl (fun k ↦ ?_) j) i
       rw [Fin.fin_one_eq_zero k]
       rfl
-    rw [mpullback_apply, hv, hw, mextDerivₗ_apply]
+    rw [hΦd.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons, hw, mextDerivₗ_apply]
     exact h t t.property v (w 0) (w 1)
   rw [mem_closedForms_iff_mextDerivₗ_eq_zero]
   open SmoothForm in
@@ -564,7 +544,12 @@ theorem coe_transgressionForm_eq_neg_eulerianFluxForm (hτ : A.RestrictsTo σ τ
   refine Eq.trans ?_ (congrArg Neg.neg
     (hΦ.interior_velocity_transportDiffeotopy_apply hD hfp hA hγ hτ _ v w).symm)
   refine Eq.trans ?_ (neg_neg _).symm
-  refine Eq.trans ?_ (hΦ.mpullback_cylinder_apply_vecCons τ.val _ v w)
+  have hΦd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Φ ((projIcc 0 1 zero_le_one t : ℝ), v) :=
+    hΦ.contMDiff.mdifferentiableAt (by simp)
+  refine Eq.trans ?_ ((hΦd.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons τ.val w).trans
+    (congrArg (fun u ↦ τ.val _ (Matrix.vecCons _ u)) (funext fun i ↦
+      (congrArg _ (congrArg w (Subsingleton.elim i 0))).trans
+        (Matrix.cons_val_fin_one _ _ i).symm)))
   -- The curried form on the unit time vector, evaluated on the included vectors, is the form on
   -- the unit time vector followed by those vectors.
   rfl

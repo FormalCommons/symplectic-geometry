@@ -494,9 +494,16 @@ theorem interiorₗ_smoothVelocity_transportDiffeotopy_glueForm
       (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1)) (v, t) :=
     hΦ.contMDiff_cylinder.mdifferentiableAt (by simp)
   have hp : proj (Φ ((t : ℝ), v)) = γ t := hΦ.proj_apply _ _
+  have hΦd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v) :=
+    hΦ.contMDiff.mdifferentiableAt (by simp)
+  -- The integrand of `transgressionForm_apply` is that of the pull-back along the cylinder map,
+  -- on which `mpullback_glueForm_apply` computes.
+  have hpb := (hΦd.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons τ.val w).trans
+    (congrArg (fun u ↦ τ.val _ (Matrix.vecCons _ u)) (funext fun i ↦
+      (congrArg _ (congrArg w (Subsingleton.elim i 0))).trans
+        (Matrix.cons_val_fin_one _ ![] i).symm))
   rw [SmoothTwoForm.coe_interiorₗ, Diffeotopy.coe_smoothVelocity,
-    hΦ.interior_velocity_transportDiffeotopy_apply hD hfp hA hγ hR,
-    ← hΦ.mpullback_cylinder_apply_vecCons, hτ,
+    hΦ.interior_velocity_transportDiffeotopy_apply hD hfp hA hγ hR, ← hpb, hτ,
     mpullback_glueForm_apply hA (by simp) hρ _ hcyl]
   simp only [hp, Submodule.coe_neg, Submodule.coe_sum, Submodule.coe_smul, Pi.neg_apply,
     Finset.sum_apply, Pi.smul_apply, ContinuousAlternatingMap.neg_apply,
@@ -517,8 +524,7 @@ theorem interiorₗ_smoothVelocity_transportDiffeotopy_glueForm
         (hGt.hasMFDerivAt.congr_of_eventuallyEq (hev i hi')).mfderiv)
   have hψt : ⇑(ψ i t) = fun u ↦ G i ((t : ℝ), u) := funext (hψG i hi')
   rw [SmoothForm.mpullback_apply, SmoothTwoForm.coe_interiorₗ, RoughForm.interior_apply,
-    TauCeti.mpullback_apply, hEu, hψG i hi' v,
-    hGt.mfderiv_comp_swap_subtypeVal_Icc_vecCons w, hψt]
+    hGt.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons, hEu, hψG i hi' v, hψt]
 
 end Stabilizer
 

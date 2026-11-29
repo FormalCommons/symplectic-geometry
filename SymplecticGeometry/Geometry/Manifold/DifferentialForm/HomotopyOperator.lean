@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import TauCeti.Geometry.Manifold.DifferentialForm.Squared
 
 /-!
@@ -66,6 +67,9 @@ on a smooth manifold `M` possibly with boundary or corners. Smoothness of `h φ`
   times `t`, of `‖φ (Φ (x, t))‖ ‖DΦ (x, t) ∂ₜ‖ ‖DΦ (x, t) ∘ inl‖ ^ k`. Its proof follows Tau Ceti's
   `TauCeti.norm_cylinderHomotopy_pullback_le`, the same bound for the flat cylinder homotopy
   operator on `E × ℝ`.
+* `MDifferentiableAt.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons`: for `f : ℝ × M → N`,
+  the integrand of `h` of the pull-back of a form along `(q, u) ↦ f (u, q)` is the form on the
+  time derivative of `f` followed by derivatives of the slices `f (s, ·)`.
 * `TauCeti.eventually_homotopyOperator_mpullback_eq_zero`: for a continuous
   `Φ : M × [0, 1] → N` mapping `S × [0, 1]` into an open set on which `φ` vanishes, with `S`
   compact, `h (Φ^* φ)` vanishes on a neighbourhood of `S`.
@@ -297,6 +301,32 @@ theorem norm_homotopyOperator_mpullback_apply_le {E' H' N : Type*} [NormedAddCom
         exact mul_le_mul_of_nonneg_right (h t) (by positivity)
 
 end Norm
+
+section Integrand
+
+variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
+
+/-- Let `f : ℝ × M → N` be differentiable at `(s, p)`, with `s ∈ [x, y]`, and let `φ` be a
+`(k + 1)`-form on `N`. The pull-back of `φ` along `(q, u) ↦ f (u, q)` on `M × [x, y]` at `(p, s)`,
+evaluated on the unit time vector followed by the vectors `(w i, 0)`, is `φ` at `f (s, p)` on the
+derivative of `f` along `(1, 0)` followed by the derivatives of the slice `f (s, ·)` at `p` on the
+`w i`. For `[x, y] = [0, 1]` this is the integrand of the homotopy operator of the pull-back. -/
+theorem _root_.MDifferentiableAt.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons
+    {x y : ℝ} [Fact (x < y)] {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N]
+    [ChartedSpace H' N] {f : ℝ × M → N} {p : M} {s : Icc x y}
+    (hf : MDifferentiableAt (𝓘(ℝ, ℝ).prod I) I' f ((s : ℝ), p)) (φ : RoughForm I' N F (k + 1))
+    (w : Fin k → TangentSpace I p) :
+    mpullback (I.prod (𝓡∂ 1)) I' (fun q : M × Icc x y ↦ f (q.2, q.1)) φ (p, s)
+        (Matrix.vecCons ((0 : E), (1 : TangentSpace (𝓡∂ 1) s))
+          fun i ↦ ((w i : E), (0 : EuclideanSpace ℝ (Fin 1)))) =
+      φ (f ((s : ℝ), p)) (Matrix.vecCons (mfderiv (𝓘(ℝ, ℝ).prod I) I' f ((s : ℝ), p) (1, 0))
+        fun i ↦ mfderiv I I' (fun u ↦ f ((s : ℝ), u)) p (w i)) := by
+  rw [mpullback_apply, hf.mfderiv_comp_swap_subtypeVal_Icc_vecCons w]
+
+end Integrand
 
 section Vanishing
 
