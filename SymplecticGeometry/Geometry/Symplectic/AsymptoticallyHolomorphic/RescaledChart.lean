@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TransAffine
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.LinearAlgebra.Symplectic.UnitaryNormalForm
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
+import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.LocalSection
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Distance
@@ -1271,8 +1272,8 @@ theorem eventually_forall_rescaledDist_symm_le
     ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M), ∀ z ∈ ball (0 : StdSpace ι) R,
       rescaledDist I k x ((D.chart k x).symm z) ≤ √(3 / 2) * ‖z‖ := by
   obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
-  filter_upwards [((Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop
-      hρ₁).eventually_gt_atTop R, Filter.eventually_ge_atTop k₀] with k hkR hk x z hz
+  filter_upwards [Real.eventually_lt_mul_sqrt R hρ₁, Filter.eventually_ge_atTop k₀]
+    with k hkR hk x z hz
   exact D.rescaledDist_symm_le hg hρ₁₀ hk x (hcmp hk x)
     (mem_ball_zero_iff.2 ((mem_ball_zero_iff.1 hz).trans hkR))
 
