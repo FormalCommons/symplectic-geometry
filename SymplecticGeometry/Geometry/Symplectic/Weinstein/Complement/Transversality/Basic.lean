@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
+import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
@@ -118,8 +119,7 @@ theorem delReading_apply_eq_smul_sub (k : ℕ) (x : M) (s : Π y, PowerBundle P 
         Complex.I * D.connectionReading k x s z
           (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
             (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))) := by
-  rw [delReading_apply, complexLinearPart_apply]
-  simp
+  rw [delReading_def, PiLp.toLp_apply, modelDelWith_apply, connectionReading_def]
 
 /-- **`∂ = ∇ - ∂̄` in the chart.** The `i`-th coordinate of the reading of `∂ s` at `z` is the
 connection read in the chart minus the `∂̄` reading, both evaluated on
@@ -137,17 +137,15 @@ theorem delReading_add {k : ℕ} {x : M} {s t : Π y, PowerBundle P k y} {z : St
     (hs : DifferentiableAt ℝ (D.reading k x s) z) (ht : DifferentiableAt ℝ (D.reading k x t) z) :
     D.delReading k x (s + t) z = D.delReading k x s z + D.delReading k x t z := by
   ext i
-  simp only [delReading_def, modelDelWith_def, ← connectionReading_def,
-    D.connectionReading_add hs ht, map_add, add_apply,
-    PiLp.toLp_apply, PiLp.add_apply]
+  simp only [delReading_def, reading_add, modelDelWith_add hs ht, add_apply, PiLp.toLp_apply,
+    PiLp.add_apply]
 
 @[simp]
 theorem delReading_smul (k : ℕ) (x : M) (c : ℂ) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
     D.delReading k x (c • s) z = c • D.delReading k x s z := by
   ext i
-  simp only [delReading_apply_eq_smul_sub, connectionReading_smul, smul_apply,
-    smul_eq_mul, PiLp.smul_apply, Complex.real_smul]
-  ring
+  simp only [delReading_def, reading_smul, modelDelWith_smul, smul_apply, PiLp.toLp_apply,
+    PiLp.smul_apply]
 
 @[simp]
 theorem delReading_neg (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
@@ -175,11 +173,9 @@ theorem contDiffAt_delReading [I.Boundaryless] {n : ℕ∞} {k : ℕ} {x : M}
     {s : Π y, PowerBundle P k y} {z : StdSpace ι} (hz : z ∈ (D.chart k x).target)
     (hs : ContDiffAt ℝ (n + 1) (D.reading k x s) z) :
     ContDiffAt ℝ n (D.delReading k x s) z := by
-  refine contDiffAt_piLp' 2 fun i ↦ ?_
-  have h := ((D.contDiffAt_connectionReading hs).sub (D.contDiffAt_dbarReading hz hs)).clm_apply
-    (contDiffAt_const (c := complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))
-  refine h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦ ?_)
-  simp only [D.delReading_apply_eq_sub, sub_apply]
+  have hJ : ContDiffAt ℝ n (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) z :=
+    (J.contDiffAt_chartPushforward (D.chart k x) hz).of_le (by exact_mod_cast le_top)
+  exact contDiffAt_piLp' 2 fun i ↦ (contDiffAt_modelDelWith hJ hs).clm_apply contDiffAt_const
 
 /-- **Jets of the reading of `∂ s`.** On a boundaryless manifold, for every order `r` there is a
 constant `C ≥ 0`, independent of `k ≥ k₀`, of the centre `x` and of the section `s`, such that at
@@ -220,7 +216,7 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
     rw [hM]
     exact (jetNormAt_comp_left_le K' (contDiffAt_modelConnection hs')).trans
       (by gcongr; exact hA f hs)
-  have hk1 : (√k)⁻¹ ≤ 1 := inv_sqrt_le_one_of_mem_ball hz
+  have hk1 : (√k)⁻¹ ≤ 1 := Real.inv_sqrt_natCast_le_one k
   have h1 : 1 + ‖z‖ ≤ (1 + ‖z‖) ^ 2 := by nlinarith [norm_nonneg z]
   have : 0 ≤ ‖T‖ := norm_nonneg T
   have : 0 ≤ ‖K'‖ := norm_nonneg K'

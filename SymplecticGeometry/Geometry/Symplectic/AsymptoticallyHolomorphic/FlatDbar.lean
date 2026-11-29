@@ -650,9 +650,7 @@ theorem modelDel_apply_eq_complexLinearPart (f : StdSpace ι → ℂ) (z v : Std
 theorem modelDel_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
     modelDel f z v = (2⁻¹ : ℝ) •
       (modelConnection f z v - Complex.I * modelConnection f z (stdComplexStructure ι v)) := by
-  rw [modelDel_def, modelDelWith_def, complexLinearPartContinuousLinearMap_apply_apply,
-    complexLinearPart_apply]
-  simp
+  rw [modelDel_def, modelDelWith_apply, LinearMap.coe_toContinuousLinearMap']
 
 /-- The model connection of `f` at `z` is the sum of its model `∂` and its model `∂̄`. -/
 theorem modelDel_add_modelDbar (f : StdSpace ι → ℂ) (z : StdSpace ι) :
@@ -663,40 +661,31 @@ theorem modelDel_add_modelDbar (f : StdSpace ι → ℂ) (z : StdSpace ι) :
 @[simp]
 theorem modelDel_smul (c : ℂ) (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     modelDel (c • f) z = c • modelDel f z := by
-  apply ContinuousLinearMap.coe_injective
-  rw [toLinearMap_modelDel, ContinuousLinearMap.toLinearMap_smul, toLinearMap_modelDel,
-    modelConnection_smul, ContinuousLinearMap.toLinearMap_smul, complexLinearPart_complex_smul]
+  simp only [modelDel_def, modelDelWith_smul]
 
 /-- The model `∂` is additive on functions differentiable at `z`. -/
 theorem modelDel_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
     (hg : DifferentiableAt ℝ g z) : modelDel (f + g) z = modelDel f z + modelDel g z := by
-  apply ContinuousLinearMap.coe_injective
-  rw [toLinearMap_modelDel, modelConnection_add hf hg, ContinuousLinearMap.toLinearMap_add,
-    complexLinearPart_add, ContinuousLinearMap.toLinearMap_add, toLinearMap_modelDel,
-    toLinearMap_modelDel]
+  simp only [modelDel_def, modelDelWith_add hf hg]
 
 @[simp]
 theorem modelDel_neg (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     modelDel (-f) z = -modelDel f z := by
-  rw [modelDel_def, modelDel_def, modelDelWith_def, modelDelWith_def,
-    modelConnection_neg, map_neg]
+  simp only [modelDel_def, modelDelWith_neg]
 
 /-- The model `∂` at `z` depends only on the germ of `f` at `z`. -/
 theorem modelDel_congr_of_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
     (h : f =ᶠ[nhds z] g) : modelDel f z = modelDel g z := by
-  rw [modelDel_def, modelDel_def, modelDelWith_def, modelDelWith_def,
-    modelConnection_congr_of_eventuallyEq h]
+  simp only [modelDel_def, modelDelWith_congr_of_eventuallyEq h]
 
 /-- Near `z`, the model `∂` of `f` depends only on the germ of `f` at `z`. -/
 theorem modelDel_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
     (h : f =ᶠ[nhds z] g) : modelDel f =ᶠ[nhds z] modelDel g :=
-  h.eventually_nhds.mono fun _ hw ↦ modelDel_congr_of_eventuallyEq hw
+  (modelDelWith_eventuallyEq h).mono fun w hw ↦ by rw [modelDel_def, modelDel_def, hw]
 
 @[simp]
 theorem modelDel_zero (z : StdSpace ι) : modelDel (0 : StdSpace ι → ℂ) z = 0 := by
-  apply ContinuousLinearMap.coe_injective
-  rw [toLinearMap_modelDel, modelConnection_zero, ContinuousLinearMap.toLinearMap_zero,
-    complexLinearPart_zero]
+  simp only [modelDel_def, modelDelWith_zero]
 
 /-- The model `∂` of `f` at `z` has operator norm at most that of the model connection of `f` at
 `z`, since `J₀` and multiplication by `i` preserve norms. -/

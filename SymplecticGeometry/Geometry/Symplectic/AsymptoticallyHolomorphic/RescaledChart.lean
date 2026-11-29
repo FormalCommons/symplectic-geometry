@@ -662,15 +662,6 @@ end ModelFrame
 
 /-! ### Rescaled unitary charts -/
 
-/-- A ball of radius `ρ * √k`, for a natural number `k`, is empty when `k = 0`; so `(√k)⁻¹ ≤ 1`
-as soon as it has a point. -/
-theorem inv_sqrt_le_one_of_mem_ball {X : Type*} [PseudoMetricSpace X] {c z : X} {ρ : ℝ} {k : ℕ}
-    (hz : z ∈ ball c (ρ * √k)) : (√k)⁻¹ ≤ 1 := by
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    simp at hz
-  exact inv_le_one_of_one_le₀ (Real.one_le_sqrt.2 (by exact_mod_cast Nat.one_le_iff_ne_zero.2 hk0))
-
 section RescaledUnitaryCharts
 
 open Bundle MulOpposite

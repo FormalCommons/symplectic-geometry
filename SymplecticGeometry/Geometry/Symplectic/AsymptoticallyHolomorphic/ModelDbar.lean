@@ -470,6 +470,40 @@ theorem modelDelWith_add_modelDbarWith (J : StdSpace ι → StdSpace ι →L[ℝ
     modelDelWith J f z + modelDbarWith J f z = modelConnection f z :=
   complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply _ _ _
 
+/-- The model `∂` is additive on functions differentiable at `z`. -/
+theorem modelDelWith_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
+    (hg : DifferentiableAt ℝ g z) :
+    modelDelWith J (f + g) z = modelDelWith J f z + modelDelWith J g z := by
+  rw [modelDelWith_def, modelConnection_add hf hg, map_add, modelDelWith_def, modelDelWith_def]
+
+@[simp]
+theorem modelDelWith_neg (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    modelDelWith J (-f) z = -modelDelWith J f z := by
+  rw [modelDelWith_def, modelConnection_neg, map_neg, modelDelWith_def]
+
+/-- The model `∂` commutes with complex scalars. -/
+@[simp]
+theorem modelDelWith_smul (c : ℂ) (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    modelDelWith J (c • f) z = c • modelDelWith J f z := by
+  ext v
+  simp only [modelDelWith_apply, modelConnection_smul, smul_apply, smul_eq_mul,
+    Complex.real_smul]
+  ring
+
+@[simp]
+theorem modelDelWith_zero (z : StdSpace ι) : modelDelWith J (0 : StdSpace ι → ℂ) z = 0 := by
+  rw [modelDelWith_def, modelConnection_zero, map_zero]
+
+/-- The model `∂` at `z` depends only on the germ of `f` at `z`. -/
+theorem modelDelWith_congr_of_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
+    (h : f =ᶠ[𝓝 z] g) : modelDelWith J f z = modelDelWith J g z := by
+  rw [modelDelWith_def, modelDelWith_def, modelConnection_congr_of_eventuallyEq h]
+
+/-- Functions with the same germ at `z` have model `∂` with the same germ at `z`. -/
+theorem modelDelWith_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
+    (h : f =ᶠ[𝓝 z] g) : modelDelWith J f =ᶠ[𝓝 z] modelDelWith J g :=
+  h.eventually_nhds.mono fun _ hw ↦ modelDelWith_congr_of_eventuallyEq hw
+
 /-- The model `∂` of `f` is `C^n` at a point where `f` is `C^(n + 1)` and `J` is `C^n`. -/
 theorem contDiffAt_modelDelWith {n : ℕ∞} {f : StdSpace ι → ℂ} {z : StdSpace ι}
     (hJ : ContDiffAt ℝ n J z) (hf : ContDiffAt ℝ (n + 1) f z) :
