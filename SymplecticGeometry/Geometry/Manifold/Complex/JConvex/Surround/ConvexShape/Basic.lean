@@ -39,8 +39,9 @@ Eliashberg describe the hypersurfaces of their model handle by curves `R = χ(r)
   (`SymplecticGeometry.IsConvexShapeAt.deriv_pos`), a function that is an `i`-convex shape at
   every `r > δ` and continuous on `[δ, ∞)` is strictly increasing there
   (`SymplecticGeometry.strictMonoOn_Ici_of_isConvexShapeAt`). If it is only continuous from the
-  right at `δ` but tends to `∞`, it takes every value above `χ δ` at some `r > δ`
-  (`SymplecticGeometry.IsConvexShapeAt.Ioi_subset_image_Ioi`).
+  right at `δ`, it is continuous on `[δ, ∞)`
+  (`SymplecticGeometry.IsConvexShapeAt.continuousOn_Ici`), and if it tends to `∞`, it takes every
+  value above `χ δ` at some `r > δ` (`SymplecticGeometry.IsConvexShapeAt.Ioi_subset_image_Ioi`).
 * `SymplecticGeometry.isConvexShapeAt_of_iteratedDeriv_two_nonpos`: a sufficient condition for
   a shape with `χ'' ≤ 0`. `SymplecticGeometry.IsConvexShapeAt.add_const` and
   `SymplecticGeometry.IsConvexShapeAt.rescale`: `χ + c` for `c ≥ 0`, and `ℓ χ (· / ℓ)` at `ℓ r`
@@ -202,18 +203,24 @@ theorem deriv_pos (h : IsConvexShapeAt χ r) : 0 < deriv χ r :=
   (div_pos_iff_of_pos_right h.pos).1
     ((one_div_pos.2 h.pos_value).trans h.one_div_lt_deriv_div)
 
+open Set in
+/-- **A shape past a point is continuous up to it.** Let `f` be an `i`-convex shape at every
+`r > a`, continuous from the right at `a`. Then `f` is continuous on `[a, ∞)`. -/
+theorem continuousOn_Ici {f : ℝ → ℝ} {a : ℝ} (hconv : ∀ r, a < r → IsConvexShapeAt f r)
+    (hc : ContinuousWithinAt f (Ici a) a) : ContinuousOn f (Ici a) := fun r hr ↦ by
+  rcases (mem_Ici.1 hr).eq_or_lt with rfl | hr
+  · exact hc
+  · exact (differentiableAt_of_deriv_ne_zero
+      (hconv r hr).deriv_pos.ne').continuousAt.continuousWithinAt
+
 open Set Filter in
 /-- **The values of a shape past a point.** Let `f` be an `i`-convex shape at every `r > a`,
 continuous from the right at `a`, with `f r → ∞` as `r → ∞`. Then `f` takes every value above
 `f a` at some `r > a`. -/
 theorem Ioi_subset_image_Ioi {f : ℝ → ℝ} {a : ℝ} (hconv : ∀ r, a < r → IsConvexShapeAt f r)
     (hc : ContinuousWithinAt f (Ici a) a) (htop : Tendsto f atTop atTop) :
-    Ioi (f a) ⊆ f '' Ioi a := fun _ hR ↦ by
-  refine intermediate_value_Ioi (fun r hr ↦ ?_) htop hR
-  rcases (mem_Ici.1 hr).eq_or_lt with rfl | hr
-  · exact hc
-  · exact (differentiableAt_of_deriv_ne_zero
-      (hconv r hr).deriv_pos.ne').continuousAt.continuousWithinAt
+    Ioi (f a) ⊆ f '' Ioi a := fun _ hR ↦
+  intermediate_value_Ioi (continuousOn_Ici hconv hc) htop hR
 
 /-- The case `σ = r`, `u = 0` of (4.4): `1 / χ r < χ'' r + χ' r ³ / r`. -/
 theorem one_div_lt_iteratedDeriv_add (h : IsConvexShapeAt χ r) :
