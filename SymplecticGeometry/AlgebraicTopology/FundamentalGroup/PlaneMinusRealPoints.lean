@@ -946,7 +946,7 @@ private theorem ofPath_trans (p : Path z w) (q : Path w u) :
 @[simp]
 private theorem ofPath_refl (z : ↥(range fun i ↦ (c i : ℂ))ᶜ) : ofPath h0 (Path.refl z) = 1 := by
   have h := ofPath_trans h0 (Path.refl z) (Path.refl z)
-  rw [ofPath_congr h0 ⟨Path.Homotopy.transRefl _⟩] at h
+  rw [ofPath_congr h0 (Path.Homotopic.trans_refl _)] at h
   exact mul_eq_left.1 h.symm
 
 @[simp]

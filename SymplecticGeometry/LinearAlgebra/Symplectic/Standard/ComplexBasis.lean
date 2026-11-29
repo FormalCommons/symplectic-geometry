@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
+public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 
@@ -33,6 +35,9 @@ vectors `e_i` form a complex basis, and so do they for a real-linear map `J` clo
 * `SymplecticGeometry.norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single`: the
   operator norm of a functional `ℓ : StdSpace ι →L[ℝ] ℂ` that is complex linear for `J₀` is the
   Euclidean norm of the vector `(ℓ e_i)ᵢ`.
+* If `J ∘L J = -1` and `‖J - J₀‖ < 1`, the complex-linear part of a real-linear map `L` for `J`
+  and multiplication by `i` is zero exactly when the vector of its values on the `e_i` is:
+`toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff`.
 * `SymplecticGeometry.stdFrameCoords`: the real-linear map sending `ℓ : StdSpace ι →L[ℝ] ℂ` to the
   vector `(ℓ e_i)ᵢ` of `EuclideanSpace ℂ ι`, with `SymplecticGeometry.norm_stdFrameCoords_le`.
 -/
@@ -164,6 +169,28 @@ theorem norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single
     ring
   rw [← ℓ.opNorm_comp_linearIsometryEquiv (complexToRealEuclideanIsometry ι), hcomp,
     ContinuousLinearMap.norm_restrictScalars, innerSL_apply_norm, PiLp.norm_toLp_star]
+
+/-- **The complex-linear part of a map vanishes exactly when it does on the `e_i`.** Let `J` be
+a real-linear map with `J ∘L J = -1` and `‖J - J₀‖ < 1`, and `L` a real-linear map to a complex
+normed space `F`. The complex-linear part `ℓ` of `L` for `J` and multiplication by `i` is zero
+if and only if the vector `(ℓ e_i)ᵢ` is zero, for
+`e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
+theorem
+  toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] {J : StdSpace ι →L[ℝ] StdSpace ι}
+    (hJJ : J ∘L J = -1)
+    (hJ : ‖J - LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1)
+    (L : StdSpace ι →L[ℝ] F) :
+    (WithLp.toLp 2 fun i ↦ complexLinearPartContinuousLinearMap J
+        (Complex.smulIEquiv F : F →L[ℝ] F) L
+        (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) :
+        PiLp 2 fun _ : ι ↦ F) = 0 ↔
+      complexLinearPartContinuousLinearMap J (Complex.smulIEquiv F : F →L[ℝ] F) L = 0 := by
+  refine ⟨fun h ↦ eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero hJ
+    (isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap hJJ L)
+    fun i ↦ by simpa using congrArg (· i) h, fun h ↦ ?_⟩
+  ext i
+  simp [h]
 
 variable (ι) in
 /-- **The coordinates of a functional on the vectors `e_i`.** The continuous real-linear map

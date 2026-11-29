@@ -207,7 +207,7 @@ theorem eventually_div_eight_le_pairTransversalityQuantity_of_mul_gaussian
       rw [← hT, norm_smul, Real.norm_of_nonneg hG0.le] at h
       nlinarith
     have hup := D.inv_rightInverseNorm_prod_modelDel_sub_le hg hα hk hzb hs₁ hs₂
-    rw [pairTransversalityQuantity_def]
+    rw [pairTransversalityQuantity_eq_max]
     refine le_trans ?_ (le_max_right _ _)
     set X := (2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
       (ContinuousLinearMap.rightInverseNorm (pairOneZeroPart J α k s ((D.chart k x).symm z)))⁻¹

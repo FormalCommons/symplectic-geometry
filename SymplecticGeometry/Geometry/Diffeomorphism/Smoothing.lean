@@ -80,10 +80,9 @@ the ends with a family in `S` over the whole plane whose uncurried map and that 
 are smooth. A family that is jointly smooth on an open set is continuous there
 (`ContMDiffOn.continuousOn_diffeomorphWeakWhitney`), so
 `IsPathConnected.exists_continuous_eventuallyEq_nhdsSet_ends` extends it continuously, and
-`ContinuousMap.exists_contMDiff_uncurry_homotopyRel_diff` smooths the extension relative to a
-closed neighbourhood of the ends. The smoothing homotopy starts in `S` and `S` is clopen, so it
-ends in `S`. The inverses are smooth by Tau Ceti's `Diffeomorph.contMDiff_symm_family`. This is
-the step of attaching a handle of index one in Milnor's handle induction.
+`ContinuousMap.exists_contMDiff_uncurry_mem_eqOn` smooths the extension inside `S`, with smooth
+inverses, leaving it unchanged on a closed neighbourhood of the ends. This is the step
+of attaching a handle of index one in Milnor's handle induction.
 
 ## References
 
@@ -271,13 +270,11 @@ theorem exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends {S : Set (TauCeti.Dif
       (U ×ˢ univ) :=
     (hg.mono (prod_mono (fun x hx ↦ (hUγ hx).2) subset_rfl)).congr fun q hq ↦ by
       rw [(hUγ hq.1).1]
-  obtain ⟨γ', hγ', ⟨H⟩⟩ := γ.exists_contMDiff_uncurry_homotopyRel_diff isClosed_closure
-    (hUo.mem_nhdsSet.2 hOU) hsm
-  refine ⟨γ', hγ', contMDiff_symm_family hγ' (by simp), fun x ↦ ?_, ?_⟩
-  · -- `γ' x` is joined to `γ x ∈ S` by a path, and `S` is clopen.
-    simpa using H.toHomotopy.apply_mem hS.pathComponent_subset (hγS x) 1
-  · filter_upwards [hOo.mem_nhdsSet.2 hQO] with x hx
-    rw [← H.fst_eq_snd (subset_closure hx), (hUγ (hOU (subset_closure hx))).1]
+  obtain ⟨γ', hγ', hγ'inv, hγ'S, hγ'γ⟩ := γ.exists_contMDiff_uncurry_mem_eqOn hS hγS
+    isClosed_closure (hUo.mem_nhdsSet.2 hOU) hsm
+  refine ⟨γ', hγ', hγ'inv, hγ'S, ?_⟩
+  filter_upwards [hOo.mem_nhdsSet.2 hQO] with x hx
+  rw [hγ'γ (subset_closure hx), (hUγ (hOU (subset_closure hx))).1]
 
 end Diffeomorph
 

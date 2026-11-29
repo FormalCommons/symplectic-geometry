@@ -223,8 +223,8 @@ theorem apply_fderiv_mpullback_symm_add_of_mlieDerivForm_apply_eq
     exact (e.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas he hz).mfderiv_apply_mpullback
       (by simp) X
   -- Read in the chart, `Y` is a Liouville field of the constant form at `e p`.
-  have hL := (hf.mlieDerivForm_apply_eq_iff (σ := σ) (η := ω₀.constSmooth) hσω₀ hY hX' hYX
-    (ψ := σ.val)).1 (by rw [hp]; exact hXσ)
+  have hL := (hf.mlieDerivForm_apply_eq_iff (by simp) ((σ.contMDiff _).of_le (by simp))
+    (ω₀.constSmooth.mdifferentiableAt _) hσω₀ hY hX' hYX (ψ := σ.val)).1 (by rw [hp]; exact hXσ)
   rw [hσω₀.self_of_nhds] at hL
   have hY0 : Y (e p) = 0 :=
     (VectorField.mpullback_apply_eq_zero_iff (hf.isInvertible_mfderiv (by simp)) X).2
@@ -274,8 +274,8 @@ theorem IsLiouvilleVectorField.mlieDerivForm_apply_eq_of_forall_eq {U : Opens M}
     Filter.Eventually.of_forall fun y ↦ by
       rw [Manifold.mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe,
         Manifold.tangentSpaceOpenEquiv_apply, hYX' y y.property]
-  refine (hval.mlieDerivForm_apply_eq_iff (σ := σ)
-    (η := SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ)
+  refine (hval.mlieDerivForm_apply_eq_iff (by simp) ((σ.contMDiff _).of_le (by simp))
+    ((SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ).mdifferentiableAt _)
     (Filter.Eventually.of_forall fun y ↦ by rw [SmoothForm.coe_mpullback]) hX' hY hXY
     (ψ := σ.val)).2 ?_
   rw [isLiouvilleVectorField_iff.1 hX'σ, SmoothForm.coe_mpullback]
