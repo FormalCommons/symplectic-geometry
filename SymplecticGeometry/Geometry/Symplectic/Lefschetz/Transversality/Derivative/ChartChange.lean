@@ -104,6 +104,23 @@ so by the reading of `∂` of the quotient at the centre `y`, times the bound on
 derivatives of the transitions
 (`RescaledUnitaryCharts.exists_forall_norm_iteratedFDeriv_chartTransition_le`).
 
+This comparison gives `RescaledUnitaryCharts.exists_norm_wirtingerDeriv_quotientDel_le`: the
+Wirtinger derivative at `e⁻¹ z` of the vector `u` of Wirtinger derivatives of the quotient, in the
+coordinates of `e = complexToRealEuclideanIsometry ι`, is bounded by the complex-linear part `A`
+of the derivative at `0` of the reading of `∂` of the quotient in the chart at `y`, evaluated at
+`dτ'_z (e v)` for the transition `τ'` from the chart at `x` to that at `y`, up to
+`C (‖u_y(0)‖ + k ^ (-1/2)) ‖v‖`. The coordinates of that derivative are half those of
+`A (d²q_z (e v)) - i • A (d²q_z (J₀ e v))`. Since `dτ_0 ∘ dτ'_z = id` and `dτ_0` sends `J₀` to
+`J_x(z)`, the comparison above, applied at `dτ'_z (e v)` and `J₀ dτ'_z (e v)`, writes this,
+composed with `dτ_0`, as the same expression for the reading at `y`, up to the error terms and a
+change from `J_x(z)` to `J₀`. Composing with `dτ'_z`, of norm at most `√2`, removes `dτ_0`. Last,
+the reading at `y` is complex linear for `J_y`, which is `J₀` at `0`, so the derivative at `0` of
+its flat `∂` fails to be complex linear for `J₀` by a multiple of its value there
+(`RescaledUnitaryCharts.norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le`), and its norm
+is controlled by its coordinates on the vectors `e_i`, as in the proof of
+`SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_modelDelWith_zero_apply_le` for the
+model `∂` of a section, which that lemma adapts.
+
 ## References
 
 * [D. Auroux, *Asymptotically holomorphic families of symplectic submanifolds*][Auroux1997]
@@ -973,9 +990,8 @@ theorem exists_norm_wirtingerDeriv_quotientDel_le [I.Boundaryless] [DecidableEq 
     have h := norm_wirtingerDeriv_quotientDel_comp_le (f := r₁) (h := r₀) (hqfun ▸ hqd) v
     rwa [← hqfun] at h
   -- `X ∘L T` against `H (S w) - i • H (J₀ (S w))`.
-  have hE (v' : StdSpace ι) : ‖H v' - A (M2 (T v')) ∘L T‖ ≤ C₁ * (N + K) * ‖v'‖ := by
-    have h := hk₁ x z hz s h₀ h₁ (hB₀.trans' le_rfl) (hB₁.trans' le_rfl) hc₀ v'
-    exact h
+  have hE (v' : StdSpace ι) : ‖H v' - A (M2 (T v')) ∘L T‖ ≤ C₁ * (N + K) * ‖v'‖ :=
+    hk₁ x z hz s h₀ h₁ hB₀ hB₁ hc₀ v'
   have hP : ‖X ∘L T‖ ≤ 2 * ‖At (S w)‖ + γ * ((N + K) * ‖v‖) := by
     have hSw : ‖S w‖ ≤ √2 * ‖v‖ := (le_opNorm _ _).trans (by rw [hw]; gcongr)
     have h0 := norm_comp_sub_I_smul_le hA hE hTw hTJ
