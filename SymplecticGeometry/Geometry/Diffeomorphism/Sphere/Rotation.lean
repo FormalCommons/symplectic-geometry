@@ -11,6 +11,7 @@ public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Mobius
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
+import SymplecticGeometry.Analysis.Matrix.LinftyOpNorm
 import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 import SymplecticGeometry.Geometry.Diffeomorphism.LieGroup
 import TauCeti.Analysis.Complex.Circle.Basic
@@ -207,10 +208,14 @@ theorem contMDiff_circleToGL :
     ContMDiff (𝓡 1) 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) ω circleToGL := by
   apply ContMDiff.of_comp_isOpenEmbedding Units.isOpenEmbedding_val
   have hc : ContMDiff (𝓡 1) 𝓘(ℝ, ℂ) ω (fun w : Circle ↦ (w : ℂ)) := contMDiff_coe_sphere
-  -- On the circle `u⁻¹ = conj u`, so the matrix is a real affine function of `u`.
-  have hA : ContDiff ℝ ω fun z : ℂ ↦
-      (starRingEnd ℂ z) • !![(1 : ℂ), 0; 0, 0] + !![(0 : ℂ), 0; 0, 1] :=
-    (Complex.conjCLE.contDiff.smul contDiff_const).add contDiff_const
+  -- On the circle `u⁻¹ = conj u`, so each entry is a real affine function of `u`.
+  have hconj : ContDiff ℝ ω fun z : ℂ ↦ starRingEnd ℂ z := Complex.conjCLE.contDiff
+  have hA : ContDiff ℝ ω fun z : ℂ ↦ !![starRingEnd ℂ z, 0; 0, 1] := by
+    rw [Matrix.contDiff_linftyOp_iff]
+    intro i j
+    fin_cases i <;> fin_cases j
+    · simpa using hconj
+    all_goals simpa using contDiff_const
   refine (hA.comp_contMDiff hc).congr fun u ↦ ?_
   ext i j
   fin_cases i <;> fin_cases j <;> simp [← Circle.coe_inv_eq_conj]
@@ -277,14 +282,15 @@ private theorem contMDiff_rotationJoin :
     Complex.ofRealCLM.contDiff.comp contDiff_fst
   have h2 : ContDiff ℝ ω fun p : ℝ × ℂ ↦ starRingEnd ℂ p.2 :=
     Complex.conjCLE.contDiff.comp contDiff_snd
-  -- The matrix is a combination of the four matrix units with smooth coefficients.
   have hA : ContDiff ℝ ω fun p : ℝ × ℂ ↦
-      ((p.1 : ℂ) * starRingEnd ℂ p.2) • !![(1 : ℂ), 0; 0, 0] +
-        (-(1 - p.1 : ℂ)) • !![(0 : ℂ), 1; 0, 0] + (1 - p.1 : ℂ) • !![(0 : ℂ), 0; 1, 0] +
-        ((p.1 : ℂ) * p.2) • !![(0 : ℂ), 0; 0, 1] :=
-    ((((h1.mul h2).smul contDiff_const).add ((contDiff_const.sub h1).neg.smul
-      contDiff_const)).add ((contDiff_const.sub h1).smul contDiff_const)).add
-      ((h1.mul contDiff_snd).smul contDiff_const)
+      !![(p.1 : ℂ) * starRingEnd ℂ p.2, -(1 - p.1 : ℂ); (1 - p.1 : ℂ), (p.1 : ℂ) * p.2] := by
+    rw [Matrix.contDiff_linftyOp_iff]
+    intro i j
+    fin_cases i <;> fin_cases j
+    · simpa using h1.mul h2
+    · simpa using (contDiff_const.sub h1).neg
+    · simpa using contDiff_const.sub h1
+    · simpa using h1.mul contDiff_snd
   refine (hA.comp_contMDiff hc).congr fun p ↦ ?_
   ext i j
   fin_cases i <;> fin_cases j <;> simp [coe_rotationJoin]
