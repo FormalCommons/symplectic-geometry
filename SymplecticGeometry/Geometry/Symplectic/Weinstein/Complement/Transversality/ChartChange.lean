@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.F
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 
 /-!
 # Changes of chart for the reading of `∂ s`
@@ -429,15 +430,16 @@ theorem fderiv_delReading_apply_eq_frameChange_smul [I.Boundaryless]
     ((D.contDiffAt_chartTransition (n := 2) hws).fderiv_right (m := 1) (by norm_num)
       ).differentiableAt one_ne_zero
   have hτ : DifferentiableAt ℝ τ w := D.differentiableAt_chartTransition hws
-  have hL := (hℓ.hasFDerivAt.comp w hτ.hasFDerivAt).clm_comp hdτ.hasFDerivAt
+  have hL := (differentiableAt_comp_clm_comp_fderiv hℓ hτ hdτ).hasFDerivAt
   have hg := (D.differentiableAt_frameChange hk hw).hasFDerivAt.smul (T.hasFDerivAt.comp w hL)
-  -- `hg` is about `e • (T ∘ (ℓ ∘ τ) ∘L dτ)`; restate it for the pointwise form of `hu`.
+  -- `hg` is about `e • (T ∘ fun w' ↦ ℓ (τ w') ∘L dτ_w')`; restate it for the pointwise form of
+  -- `hu`.
   replace hg : HasFDerivAt (fun w' ↦ D.frameChange k x y w' • T (ℓ (τ w') ∘L fderiv ℝ τ w')) _ w :=
     hg
   rw [hu.fderiv_eq, hg.fderiv]
   simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply,
-    ContinuousLinearMap.comp_apply, ContinuousLinearMap.compL_apply,
-    ContinuousLinearMap.flip_apply, Function.comp_apply]
+    ContinuousLinearMap.comp_apply, Function.comp_apply]
+  rw [fderiv_comp_clm_comp_fderiv_apply hℓ hτ hdτ]
 
 /-- **The derivative of `∂ s` at `z` read through the chart at the centre.** On a boundaryless
 manifold, let `α` be a connection form, `J` compatible with `σ` and `ρ₀ > 0`. There is `K ≥ 0`

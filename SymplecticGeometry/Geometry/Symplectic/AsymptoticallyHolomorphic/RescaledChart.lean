@@ -24,6 +24,7 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.RadialPrimitive
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
 import Mathlib.Algebra.Order.Star.Real
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import TauCeti.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Centred Darboux charts with uniform bounds, their rescalings, and rescaled unitary charts
@@ -171,7 +172,8 @@ from `PartialDiffeomorph.ofReal_le_mul_riemannianEDist_of_notMem`). So every `y`
   `ρ₀ * √k`; `SymplecticGeometry.RescaledUnitaryCharts.sqrt_eval₂_mfderiv_chart_symm_apply_le`
   is the same bound for the image of `u` under the derivative of the inverse chart, and
   `SymplecticGeometry.RescaledUnitaryCharts.norm_chartPushforward_sub_le` bounds `J_z - J₀` by
-  `max (bound 1) 0 * ‖z‖ / √k`, and
+  `max (bound 1) 0 * ‖z‖ / √k`, so by `max (bound 1) 0 * k ^ (-1/2)` where `‖z‖ ≤ 1`
+  (`SymplecticGeometry.RescaledUnitaryCharts.norm_chartPushforward_sub_le_of_norm_le_one`), and
   `SymplecticGeometry.RescaledUnitaryCharts.norm_fderiv_chartPushforward_le` bounds the derivative
   of `J_z` by `bound 1 / √k`.
 * `SymplecticGeometry.RescaledUnitaryCharts.mul_norm_mfderiv_symm_le` and
@@ -977,6 +979,19 @@ theorem norm_chartPushforward_sub_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {z : St
   simp only [div_eq_mul_inv, mul_right_comm _ (√(k : ℝ))⁻¹]
   gcongr
   exact le_max_left _ _
+
+/-- At a point `z` of norm at most `1` of the ball of radius `ρ₀ * √k`, the structure `J_z` pushed
+forward by the chart centred at `x` differs from the standard structure `J₀` by at most
+`C * k ^ (-1/2)` in operator norm, for `C = max (D.bound 1) 0`. -/
+theorem norm_chartPushforward_sub_le_of_norm_le_one {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k)) (hz₁ : ‖z‖ ≤ 1) :
+    ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
+        stdComplexStructureCLM ι‖ ≤
+      max (D.bound 1) 0 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+  refine (D.norm_chartPushforward_sub_le hk x hz).trans ?_
+  rw [← Real.inv_sqrt_eq_rpow, ← div_eq_mul_inv]
+  exact div_le_div_of_nonneg_right (mul_le_of_le_one_right (le_max_right _ _) hz₁)
+    (Real.sqrt_nonneg _)
 
 /-- On the ball of radius `ρ₀ * √k`, the derivative of the structure `J_z` pushed forward by the
 chart centred at `x` has operator norm at most `D.bound 1 / √k`. -/

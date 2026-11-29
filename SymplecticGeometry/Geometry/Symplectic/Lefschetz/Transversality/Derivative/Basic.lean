@@ -61,7 +61,11 @@ subtracting a section `t` from the second component.
 By `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_quotientReading`, the reading is as
 smooth as the readings of the components where that of the first is nonzero, and by
 `SymplecticGeometry.RescaledUnitaryCharts.differentiableAt_quotientReading` it is differentiable
-where they are. The pencil quotient is then differentiable at the corresponding point of `M`
+where they are. Its `r`-jet is bounded, uniformly in `k`, the centre and the pair, where the
+readings of the components have `r`-jets bounded by `B` and that of the first has norm at least
+`c > 0` (`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_quotientReading_le`, from
+`SymplecticGeometry.exists_jetNormAt_div_le`). The pencil quotient is then differentiable at the
+corresponding point of `M`
 (`SymplecticGeometry.RescaledUnitaryCharts.mdifferentiableAt_pencilQuotient_chart_symm`, by Tau
 Ceti's `IsLocalDiffeomorphAt.mdifferentiableAt_comp_iff`); at the centre of the chart this says
 that it is differentiable at `y` where the readings of the components are and `(s y).1 ≠ 0`
@@ -139,7 +143,8 @@ to the flat `∂` of the reading of the quotient for the pushed-forward structur
 `SymplecticGeometry.jetNormAt_flatDelWith_le`, its `2`-jet is bounded by the `3`-jet of the
 quotient and the `2`-jet of `J_w`. The first is bounded, where the readings of both components
 have `3`-jet at most `B` and that of the first has norm at least `c > 0`, by the uniform bound on
-the jets of a quotient `SymplecticGeometry.exists_jetNormAt_div_le`; the
+the jets of the quotient reading
+`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_quotientReading_le`; the
 second is bounded on the ball of radius `ρ₀ * √k`, uniformly in `k ≥ k₀`, by
 `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_chartPushforward_le`. This gives
 `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_jetNormAt_quotientDelReading_le`. The
@@ -295,6 +300,25 @@ theorem differentiableAt_quotientReading {k : ℕ} {x : M}
     DifferentiableAt ℝ (D.quotientReading k x s) z :=
   (h₁.mul (h₀.inv hne)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦
     (D.quotientReading_def k x s w).trans (div_eq_mul_inv _ _))
+
+/-- **The jets of the reading of the pencil quotient.** For an order `r`, `c > 0` and `B`, there
+is `Q ≥ 0`, independent of `k`, of the centre `x`, of the pair `s` and of the point `z`, such that
+the `r`-jet norm of `D.quotientReading k x s` at `z` is at most `Q` wherever the readings of both
+components are `C^r` at `z` with `r`-jet norms at most `B` there, and that of the first has norm
+at least `c` at `z`. -/
+theorem exists_jetNormAt_quotientReading_le (r : ℕ) {c : ℝ} (hc : 0 < c) (B : ℝ) :
+    ∃ Q : ℝ, 0 ≤ Q ∧ ∀ {k : ℕ} {x : M} {s : Π y, PowerBundle P k y × PowerBundle P k y}
+      {z : StdSpace ι},
+      ContDiffAt ℝ r (D.reading k x fun y ↦ (s y).1) z →
+      ContDiffAt ℝ r (D.reading k x fun y ↦ (s y).2) z →
+      jetNormAt ℝ r (D.reading k x fun y ↦ (s y).1) z ≤ B →
+      jetNormAt ℝ r (D.reading k x fun y ↦ (s y).2) z ≤ B →
+      c ≤ ‖D.reading k x (fun y ↦ (s y).1) z‖ →
+      jetNormAt ℝ r (D.quotientReading k x s) z ≤ Q := by
+  obtain ⟨Q, hQ⟩ := exists_jetNormAt_div_le (E := StdSpace ι) (𝕜' := ℂ) r hc B
+  refine ⟨max Q 0, le_max_right _ _, fun {k x s z} h₀ h₁ hB₀ hB₁ hc₀ ↦ ?_⟩
+  rw [funext (D.quotientReading_def k x s)]
+  exact (hQ h₁ h₀ hB₁ hB₀ hc₀).trans (le_max_left _ _)
 
 /-- The **reading of `∂` of the pencil quotient** in the chart `D.chart k x`: the vector of
 `EuclideanSpace ℂ ι` whose coordinates at `z` are the values of the flat `∂`
@@ -625,23 +649,20 @@ theorem exists_forall_jetNormAt_quotientDelReading_le [I.Boundaryless] [Decidabl
       c ≤ ‖D.reading k x (fun y ↦ (s y).1) z‖ →
       jetNormAt ℝ 2 (D.quotientDelReading k x s) z ≤ C := by
   obtain ⟨Jb, hJb⟩ := D.exists_jetNormAt_chartPushforward_le 2
-  obtain ⟨Q, hQ⟩ := exists_jetNormAt_div_le (E := StdSpace ι) (𝕜' := ℂ) 3 hc B
+  obtain ⟨Q, hQ0, hQ⟩ := D.exists_jetNormAt_quotientReading_le 3 hc B
   set T := stdFrameCoords ι ℂ
   refine ⟨‖T‖ * (2 ^ 2 * Q * max 1 Jb), fun {k} hk x s z hz h₀ h₁ hB₀ hB₁ hcz ↦ ?_⟩
   set q := D.quotientReading k x s
   set Jp := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
   have hne : D.reading k x (fun y ↦ (s y).1) z ≠ 0 := norm_pos_iff.1 (hc.trans_le hcz)
   have hq : ContDiffAt ℝ (2 + 1 : ℕ) q z := D.contDiffAt_quotientReading h₀ h₁ hne
-  have hjq : jetNormAt ℝ 3 q z ≤ Q := by
-    have h := hQ h₁ h₀ hB₁ hB₀ hcz
-    rwa [← funext (D.quotientReading_def k x s)] at h
+  have hjq : jetNormAt ℝ 3 q z ≤ Q := hQ h₀ h₁ hB₀ hB₁ hcz
   have hJc : ContDiffAt ℝ 2 Jp z :=
     (J.contDiffAt_chartPushforward (D.chart k x) (D.ball_subset_target hk x hz)).of_le (by simp)
   rw [quotientDelReading_def]
   refine (jetNormAt_comp_left_le T (contDiffAt_flatDelWith hJc (by exact_mod_cast hq))).trans ?_
   gcongr
   refine (jetNormAt_flatDelWith_le hJc hq).trans ?_
-  have := (jetNormAt_nonneg (𝕜 := ℝ) _ _ _).trans hjq
   gcongr
   exact hJb hk x hz
 
