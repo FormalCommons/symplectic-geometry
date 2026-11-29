@@ -136,9 +136,10 @@ The sets `{t ≤ γ², s ≤ (1 + γ)²}` are the handles of width `γ` around `
   and `TauCeti.Analysis.Calculus.Morse.NormSq` then give: its only critical point is `0`
   (`SymplecticGeometry.criticalPoints_modelHandle`, from
   `TauCeti.criticalPoints_neg_norm_sq_add_norm_sq` through Tau Ceti's
-  `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff`), it is a Morse function
+  `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff`), it is nondegenerate
+  (`SymplecticGeometry.isNondegenerateCriticalPoint_modelHandle_zero`), so it is a Morse function
   (`SymplecticGeometry.isMorse_modelHandle`), and its Morse index at `0` is `k`
-  (`SymplecticGeometry.manifoldMorseIndex_modelHandle`). The last two proofs follow that of Tau
+  (`SymplecticGeometry.manifoldMorseIndex_modelHandle`). The last three proofs follow that of Tau
   Ceti's `TauCeti.isMorse_neg_norm_sq_add_norm_sq`, through the change of coordinates
   `TauCeti.IsNondegenerateCriticalPoint.comp` and `TauCeti.morseIndex_comp`. Its differential
   at `p = (x + i y, w)` is `v ↦ 2 b (∑ⱼ yⱼ Im v₁ⱼ + Re ⟪w, v₂⟫) - 2 a ∑ⱼ xⱼ Re v₁ⱼ`
@@ -1288,6 +1289,25 @@ theorem criticalPoints_modelHandle {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   rw [modelHandle_eq_comp ha hb, h]
   simp
 
+/-- The point `0` is a nondegenerate critical point of Tau Ceti's quadratic model
+`(u, v) ↦ -‖u‖² + ‖v‖²`, written at the image of `0` under the splitting. -/
+private theorem isNondegenerateCriticalPoint_modelHandleSplitting_zero {a b : ℝ} (ha : 0 < a)
+    (hb : 0 < b) :
+    IsNondegenerateCriticalPoint (fun z : EuclideanSpace ℝ (Fin k) ×
+      WithLp 2 (EuclideanSpace ℝ (Fin k) × EuclideanSpace ℂ (Fin m)) ↦ -‖z.1‖ ^ 2 + ‖z.2‖ ^ 2)
+      (modelHandleSplitting ha hb 0) := by
+  rw [map_zero]
+  exact isNondegenerateCriticalPoint_neg_norm_sq_add_norm_sq
+
+/-- For `0 < a` and `0 < b`, the point `0` is a nondegenerate critical point of the model handle
+function `b t - a s` on `ℂᵏ × ℂᵐ`. -/
+theorem isNondegenerateCriticalPoint_modelHandle_zero {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    IsNondegenerateCriticalPoint (modelHandle k m a b) 0 := by
+  rw [modelHandle_eq_comp ha hb]
+  exact (isNondegenerateCriticalPoint_modelHandleSplitting_zero ha hb).comp
+    (modelHandleSplitting ha hb).contDiff.contDiffAt
+    (isInvertible_fderiv_modelHandleSplitting ha hb 0)
+
 /-- For `0 < a` and `0 < b`, the model handle function `b t - a s` is a Morse function on
 `ℂᵏ × ℂᵐ`: its only critical point, `0`, is nondegenerate. -/
 theorem isMorse_modelHandle {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
@@ -1302,22 +1322,14 @@ theorem isMorse_modelHandle {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
       simpa [criticalPoints_modelHandle ha hb] using
         (mem_criticalPoints_iff_fderiv_eq_zero (f := modelHandle k m a b)).2 hp
     subst hp0
-    rw [modelHandle_eq_comp ha hb]
-    refine IsNondegenerateCriticalPoint.comp ?_ (modelHandleSplitting ha hb).contDiff.contDiffAt
-      (isInvertible_fderiv_modelHandleSplitting ha hb 0)
-    rw [map_zero]
-    exact isNondegenerateCriticalPoint_neg_norm_sq_add_norm_sq
+    exact isNondegenerateCriticalPoint_modelHandle_zero ha hb
 
 /-- For `0 < a` and `0 < b`, the critical point `0` of the model handle function `b t - a s` on
 `ℂᵏ × ℂᵐ` has Morse index `k`. -/
 theorem manifoldMorseIndex_modelHandle {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     manifoldMorseIndex 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       (modelHandle k m a b) 0 = k := by
-  have hq : IsNondegenerateCriticalPoint (fun z : EuclideanSpace ℝ (Fin k) ×
-      WithLp 2 (EuclideanSpace ℝ (Fin k) × EuclideanSpace ℂ (Fin m)) ↦ -‖z.1‖ ^ 2 + ‖z.2‖ ^ 2)
-      (modelHandleSplitting ha hb 0) := by
-    rw [map_zero]
-    exact isNondegenerateCriticalPoint_neg_norm_sq_add_norm_sq
+  have hq := isNondegenerateCriticalPoint_modelHandleSplitting_zero (k := k) (m := m) ha hb
   rw [manifoldMorseIndex_modelSpace, modelHandle_eq_comp ha hb,
     morseIndex_comp hq.contDiffAt (modelHandleSplitting ha hb).contDiff.contDiffAt
       hq.fderiv_eq_zero (isInvertible_fderiv_modelHandleSplitting ha hb 0),

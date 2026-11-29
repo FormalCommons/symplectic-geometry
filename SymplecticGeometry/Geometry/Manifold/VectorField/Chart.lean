@@ -53,7 +53,9 @@ chart, which need not be the chart at a point; it is the case of the model `E` o
 `VectorField.mpullback_extend_symm_apply_eq_mfderiv` below. For such a chart `e`,
 `VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback` says that
 a field which agrees on an open `U ⊆ e.source` with the pullback of a field `Z` on `E` along
-`e|U` has coordinate field equal to `Z` near the image of each point of `U`.
+`e|U` has coordinate field equal to `Z` near the image of each point of `U`; extending that
+pullback by `0` gives such a field on the whole manifold
+(`VectorField.exists_forall_eq_mpullback_and_mpullback_symm_eventuallyEq`).
 
 For a chart `e` of the maximal atlas over any model with corners, at a point whose image has the
 model range as a neighbourhood, `VectorField.mpullback_extend_symm_apply_eq_mfderiv` is Tau Ceti's
@@ -343,6 +345,26 @@ theorem VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback [IsManifo
   rw [mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas V he hzt,
     mvfderiv_apply_eq_mfderiv_apply, hV _ hz]
   exact (TauCeti.Manifold.mfderiv_comp_subtype_val_apply (U := U) (f := e) _).symm.trans h
+
+/-- On a manifold modelled on `E`, let `e` be a chart of the `C¹` maximal atlas, `U` an open subset
+of its source, and `Z` a vector field on `E`. Then some vector field `V` on the manifold, such as
+the extension by `0` of the pullback of `Z` along `e|U`, agrees on `U` with that pullback, and its
+coordinate field in `e` equals `Z` near the image of each point of `U`. -/
+theorem VectorField.exists_forall_eq_mpullback_and_mpullback_symm_eventuallyEq
+    [IsManifold 𝓘(𝕜, E) 1 M'] {e : OpenPartialHomeomorph M' E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M') {U : TopologicalSpace.Opens M'}
+    (hU : (U : Set M') ⊆ e.source) (Z : (z : E) → TangentSpace 𝓘(𝕜, E) z) :
+    ∃ V : (x : M') → TangentSpace 𝓘(𝕜, E) x,
+      (∀ x (hx : x ∈ U), V x = mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) (fun y : U ↦ e y) Z ⟨x, hx⟩) ∧
+      ∀ x ∈ U, mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm V =ᶠ[𝓝 (e x)] Z := by
+  classical
+  -- The extension by `0` of the pullback of `Z` along `e|U`.
+  set V : (x : M') → TangentSpace 𝓘(𝕜, E) x := fun x ↦
+    if hx : x ∈ U then mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) (fun y : U ↦ e y) Z ⟨x, hx⟩ else 0
+  have hV (x : M') (hx : x ∈ U) :
+      V x = mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) (fun y : U ↦ e y) Z ⟨x, hx⟩ :=
+    dite_eq_left hx
+  exact ⟨V, hV, fun x hx ↦ mpullback_symm_eventuallyEq_of_forall_eq_mpullback he hU Z hV hx⟩
 
 end MaximalAtlas
 

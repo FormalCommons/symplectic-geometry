@@ -514,9 +514,8 @@ only uses `J_x(w)² = -1`, not the compatibility of `J` with `σ`. -/
 theorem isInvertible_associatedBilinFormInChart {k : ℕ} {x : M} {w : StdSpace ι}
     (hw : w ∈ (D.chart k x).target) : (D.associatedBilinFormInChart k x w).IsInvertible := by
   rw [associatedBilinFormInChart_def]
-  exact isInvertible_stdFormCompRightL_apply fun u ↦ by
-    rw [J.chartPushforward_toOpenPartialHomeomorph]
-    exact (D.chart k x).pushforwardEndomorphism_apply_pushforwardEndomorphism J hw u
+  exact isInvertible_stdFormCompRightL_apply fun u ↦
+    J.chartPushforward_apply_chartPushforward_apply _ hw u
 
 /-- **The inverse of the forms read in the charts.** At a point `w` of the target of the chart
 centred at `x`, the inverse of `g_{k,x}(w)` is `stdFormCompRightInverseL ι` applied to `J_x(w)`: it
@@ -526,9 +525,8 @@ theorem inverse_associatedBilinFormInChart {k : ℕ} {x : M} {w : StdSpace ι}
     (D.associatedBilinFormInChart k x w).inverse =
       stdFormCompRightInverseL ι (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph w) := by
   rw [associatedBilinFormInChart_def]
-  exact inverse_stdFormCompRightL_apply fun u ↦ by
-    rw [J.chartPushforward_toOpenPartialHomeomorph]
-    exact (D.chart k x).pushforwardEndomorphism_apply_pushforwardEndomorphism J hw u
+  exact inverse_stdFormCompRightL_apply fun u ↦
+    J.chartPushforward_apply_chartPushforward_apply _ hw u
 
 /-- The norm of the inverse of `g_{k,x}(w)`, at a point `w` of the target of the chart centred
 at `x`, is at most the norm of `J_x(w)`. -/
