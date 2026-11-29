@@ -154,7 +154,7 @@ theorem contDiff_ite_bendRadius
         ((if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) + a + 6 * δ / 5)) := by
   have hp : ContDiff ℝ ∞
       (fun u ↦ if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) :=
-    contDiff_ite_le_of_eqOn hR₀
+    contDiff_ite_le_of_eqOn (fun _ _ ↦ hR₀.contDiffAt)
       (fun u hu ↦ ContDiffAt.smoothedMax (δ := w_R) hR₀.contDiffAt
         ((contDiffAt_apply_of_cylinderLeafData hψ₁ hψ₂ hu₄ hu₄₂ hu).sub contDiffAt_const))
       (fun u hu ↦ hR₀eq (Ioo_subset_Icc_self hu)) hm
