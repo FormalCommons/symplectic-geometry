@@ -101,6 +101,11 @@ forms `dβ` to exact forms, `T (dβ) = -d (h (Ψ^* β))`. So `T` induces a linea
   (`TauCeti.SmoothTwoForm.IsVerticallyClosed.isSymplectic`), and its flux is minus the de Rham
   class of the transgression form of `τ`, by Tau Ceti's
   `TauCeti.Diffeotopy.flux_eq_mk_eulerianFluxForm`.
+* `IsSymplecticTrivializationAlong.flux_transportDiffeotopy_add_wedge`: adding to `τ` a finite
+  sum `∑ k, proj^* (b k) ∧ α k`, with closed one-forms `b k` on the base and one-forms `α k` whose
+  pull-backs along the slices of `Φ` all have the class `c k` and whose exterior derivatives vanish
+  on vertical pairs, subtracts `∑ k, (∫_γ b k) • c k` from the flux. The transgression form is
+  linear, and `mk_transgressionForm_wedge_mpullback` gives the class of each added term.
 
 The results on line integrals and periods follow the proofs of
 `TauCeti.Diffeotopy.pathIntegral_fluxForm` and
@@ -599,9 +604,9 @@ theorem homologyPeriod_loopTransgression (τ : closedForms IM M 2) {c : ℝ → 
 base, and `α` a one-form on `M` whose pull-back along every slice `Φ_t = Φ (t, ·)` is closed with
 de Rham class `c`. Then the class of the transgression form of `proj^* b ∧ α` along `Φ` (closed by
 `transgressionForm_wedge_mpullback_mem_closedForms`) is `(∫_γ b) • c`, the line integral of `b`
-along `γ` over `[0, 1]` times `c`. The model of the fibre is boundaryless, as the comparison of
+along `γ` over `[0, 1]` times `c`. The fibre is a boundaryless manifold, as the comparison of
 periods that the proof uses requires. -/
-theorem mk_transgressionForm_wedge_mpullback [IsManifold IB 2 B] [IF.Boundaryless]
+theorem mk_transgressionForm_wedge_mpullback [IsManifold IB 2 B] [BoundarylessManifold IF F]
     (hproj : ContMDiff IM IB ∞ proj) {b : SmoothForm IB B ℝ 1} (hb : b ∈ closedForms IB B 1)
     {α : SmoothForm IM M ℝ 1} {c : deRhamCohomology IF F 1}
     (hα : ∀ t, ∃ hαt : SmoothForm.mpullback (fun v ↦ Φ (t, v))
@@ -665,6 +670,65 @@ theorem mk_transgressionForm_wedge_mpullback [IsManifold IB 2 B] [IF.Boundaryles
   obtain ⟨hβt, hct⟩ := hα t
   rw [Submodule.coe_smul, homologyPeriodHom_smul, AddMonoidHom.smul_apply, smul_eq_mul, ← hct,
     deRhamCohomology.homologyPeriod_mk]
+
+end IsSymplecticTrivializationAlong
+
+/-! ### The shift of the flux under adding wedges with closed one-forms from the base -/
+
+namespace IsSymplecticTrivializationAlong
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [IB.Boundaryless]
+  [T2Space B]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M] [IM.Boundaryless]
+  [T2Space M]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
+  {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless]
+  {F : Type} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
+  {proj : M → B} {A : Atlas F proj} {σ : SmoothTwoForm IF F} {γ : ℝ → B} {Φ : ℝ × F → M}
+  (hΦ : A.IsSymplecticTrivializationAlong IM σ γ Φ) {τ : SmoothTwoForm IM M}
+  (hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ))
+  (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
+
+/-- **The shift of the flux under adding wedges with closed one-forms from the base.** Let `τ` be
+vertically closed and restrict to `σ` along a smooth atlas `A`, with horizontal spaces forming a
+smooth Ehresmann connection, and let `Φ` be a symplectic trivialization along `γ`. Let `b k` be
+finitely many closed one-forms on the base, and `α k` one-forms on `M` whose exterior derivatives
+vanish on every pair of vertical vectors and whose pull-backs along every slice `Φ (t, ·)` are
+closed with the same de Rham class `c k` for all `t`. Then `τ' = τ + ∑ k, proj^* (b k) ∧ α k`
+also restricts to `σ` and is vertically closed, and if its horizontal spaces form a smooth
+Ehresmann connection too, the flux of its transport diffeotopy along `γ` read in `Φ` is that of
+`τ` minus `∑ k, (∫_γ b k) • c k`. Here `∫_γ b k` is `pathIntegral (b k).val γ 0 1`, the integral
+of `b k` along `γ` over `[0, 1]` in increasing time. The statement holds for any proofs `hσ` of
+the closedness of `σ` and `hfin`, `hfin'` of the invariance of `σ` under the two final maps. -/
+theorem flux_transportDiffeotopy_add_wedge (hτ : A.RestrictsTo σ τ)
+    (hvc : SmoothTwoForm.IsVerticallyClosed IB proj τ) (hσ : σ ∈ closedForms IF F 2)
+    (hfin : (hΦ.transportDiffeotopy hD hfp hA hγ).final ∈ SmoothForm.diffeomorphStabilizer σ)
+    (hproj : ContMDiff IM IB ∞ proj) {ι : Type*} [Fintype ι] {b : ι → SmoothForm IB B ℝ 1}
+    (hb : ∀ k, b k ∈ closedForms IB B 1) {α : ι → SmoothForm IM M ℝ 1}
+    {c : ι → deRhamCohomology IF F 1}
+    (hα : ∀ k t, ∃ hαt : SmoothForm.mpullback (fun v ↦ Φ (t, v))
+        (hΦ.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)) (α k) ∈ closedForms IF F 1,
+      deRhamCohomology.mk IF 1 ⟨_, hαt⟩ = c k)
+    (hdα : ∀ k x, ∀ η₁ ∈ (mfderiv IM IB proj x).ker, ∀ η₂ ∈ (mfderiv IM IB proj x).ker,
+      mextDeriv (α k).val x ![η₁, η₂] = 0)
+    (hD' : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj
+      (τ + ∑ k, SmoothForm.wedge (SmoothForm.mpullback proj hproj (b k)) (α k))))
+    (hfin' : (hΦ.transportDiffeotopy hD' hfp hA hγ).final ∈ SmoothForm.diffeomorphStabilizer σ) :
+    (hΦ.transportDiffeotopy hD' hfp hA hγ).flux ⟨σ, hσ⟩ hfin' =
+      (hΦ.transportDiffeotopy hD hfp hA hγ).flux ⟨σ, hσ⟩ hfin -
+        ∑ k, pathIntegral (b k).val γ 0 1 • c k := by
+  rw [hΦ.flux_transportDiffeotopy hD' hfp hA hγ
+      (hτ.add_sum_wedge_mpullback one_ne_zero hproj Finset.univ b α)
+      (hvc.add_sum_wedge_mpullback hproj Finset.univ b fun k _ ↦ hdα k) hσ hfin',
+    hΦ.flux_transportDiffeotopy hD hfp hA hγ hτ hvc hσ hfin, sub_eq_add_neg, ← neg_add, neg_inj]
+  rw [← Finset.sum_congr rfl fun k _ ↦
+    hΦ.mk_transgressionForm_wedge_mpullback hproj (hb k) (hα k), ← map_sum, ← map_add]
+  refine congrArg _ (Subtype.ext (Subtype.ext ?_))
+  simp only [map_add, map_sum, Submodule.coe_add, Submodule.coe_sum]
 
 end IsSymplecticTrivializationAlong
 

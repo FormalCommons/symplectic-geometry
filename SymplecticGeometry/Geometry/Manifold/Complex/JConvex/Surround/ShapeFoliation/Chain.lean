@@ -439,7 +439,7 @@ theorem smoothedMaxChain_le_shapeChain (hδ : 0 < δ) (hh : 0 < h) (hη : 0 ≤ 
   · calc smoothedMaxChain δ A j r ≤ shapeChain δ η a h A N (a + j * h) r := by
           rw [shapeChain_eq_smoothedMaxPath hδ hh hJ hj ⟨le_rfl, by nlinarith⟩,
             smoothedMaxPath_def]
-          exact (le_max_left _ _).trans (max_le_smoothedMax hδ _ _)
+          exact le_smoothedMax_left hδ _ _
       _ ≤ shapeChain δ η a h A N ℓ r := monotone_shapeChain hh hη r hℓ
   · exact (shapeChain_eq_smoothedMaxChain hδ hh hJ hℓ).ge
 

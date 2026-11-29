@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Complex.Avoidance
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
-import TauCeti.Analysis.Normed.Lp.PiLp.Basic
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 
 /-!
@@ -93,24 +93,19 @@ private theorem norm_gaussianDel_sub_model_le (c : ℝ) (f : EuclideanSpace ℂ 
     ‖gaussianDel c f z - WithLp.toLp 2 (fun i ↦ q₁ i - c * conj (z i) * q₀)‖ ≤
       (Fintype.card σ + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) := by
   set n : ℝ := (Fintype.card σ : ℝ)
-  calc _ ≤ ∑ i, ‖(gaussianDel c f z - WithLp.toLp 2 (fun i ↦ q₁ i - c * conj (z i) * q₀)) i‖ :=
-        PiLp.norm_le_sum_norm _
-    _ ≤ ∑ _i : σ, (e + |c| * ‖z‖ * e) := Finset.sum_le_sum fun i _ ↦ by
-        rw [PiLp.sub_apply, gaussianDel_apply,
-          show wirtingerDeriv f z (EuclideanSpace.single i 1) - c * conj (z i) * f z -
-              (q₁ i - c * conj (z i) * q₀) =
-            (wirtingerDeriv f z (EuclideanSpace.single i 1) - q₁ i) -
-              c * conj (z i) * (f z - q₀) by ring]
-        refine (norm_sub_le _ _).trans (add_le_add (h₁ i) ?_)
-        rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, RCLike.norm_conj]
-        gcongr
-        exact PiLp.norm_apply_le z i
-    _ = n * (e + |c| * ‖z‖ * e) := by
-        simp only [n, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
-    _ ≤ _ := by
-        have : 0 ≤ (n + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) -
-            n * (e + |c| * ‖z‖ * e) := by ring_nf; positivity
-        linarith
+  refine (PiLp.norm_le_card_mul_of_norm_apply_le (B := e + |c| * ‖z‖ * e) fun i ↦ ?_).trans ?_
+  · rw [PiLp.sub_apply, gaussianDel_apply,
+      show wirtingerDeriv f z (EuclideanSpace.single i 1) - c * conj (z i) * f z -
+          (q₁ i - c * conj (z i) * q₀) =
+        (wirtingerDeriv f z (EuclideanSpace.single i 1) - q₁ i) -
+          c * conj (z i) * (f z - q₀) by ring]
+    refine (norm_sub_le _ _).trans (add_le_add (h₁ i) ?_)
+    rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, RCLike.norm_conj]
+    gcongr
+    exact PiLp.norm_apply_le z i
+  · have : 0 ≤ (n + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) -
+        n * (e + |c| * ‖z‖ * e) := by ring_nf; positivity
+    linarith
 
 /-- The `i`-th component of the derivative part of the model at one point: with the jet within
 `e` of `q₀`, `q₁`, `q₂` and its conjugate derivatives bounded by `ε`, the `i`-th component of
@@ -182,20 +177,12 @@ private theorem norm_fderiv_gaussianDel_sub_model_le (c : ℝ) {f : EuclideanSpa
         c * (conj (v i) * q₀ + conj (z i) * ∑ j, v j * q₁ j))‖ ≤
       (Fintype.card σ + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) * ‖v‖ := by
   set n : ℝ := (Fintype.card σ : ℝ)
-  calc _ ≤ ∑ i, ‖(fderiv ℝ (gaussianDel c f) z v - WithLp.toLp 2 (fun i ↦
-        ∑ j, v j * q₂ i j - c * (conj (v i) * q₀ + conj (z i) * ∑ j, v j * q₁ j))) i‖ :=
-        PiLp.norm_le_sum_norm _
-    _ ≤ ∑ _i : σ, (n * (‖v‖ * e) + |c| * (‖v‖ * e + ‖z‖ * (n * (‖v‖ * e))) +
-        (n * (‖v‖ * ε) + |c| * ‖z‖ * (n * (‖v‖ * ε)))) := Finset.sum_le_sum fun i _ ↦
-        norm_fderiv_gaussianDel_apply_sub_model_apply_le c hf q₀ q₁ q₂ h₀ h₁ h₂ hd₁ hd₂ v i
-    _ = n * (n * (‖v‖ * e) + |c| * (‖v‖ * e + ‖z‖ * (n * (‖v‖ * e))) +
-        (n * (‖v‖ * ε) + |c| * ‖z‖ * (n * (‖v‖ * ε)))) := by
-        simp only [n, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
-    _ ≤ _ := by
-        have : 0 ≤ (n + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) * ‖v‖ -
-            n * (n * (‖v‖ * e) + |c| * (‖v‖ * e + ‖z‖ * (n * (‖v‖ * e))) +
-              (n * (‖v‖ * ε) + |c| * ‖z‖ * (n * (‖v‖ * ε)))) := by ring_nf; positivity
-        linarith
+  refine (PiLp.norm_le_card_mul_of_norm_apply_le
+    (norm_fderiv_gaussianDel_apply_sub_model_apply_le c hf q₀ q₁ q₂ h₀ h₁ h₂ hd₁ hd₂ v)).trans ?_
+  have : 0 ≤ (n + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) * ‖v‖ -
+      n * (n * (‖v‖ * e) + |c| * (‖v‖ * e + ‖z‖ * (n * (‖v‖ * e))) +
+        (n * (‖v‖ * ε) + |c| * ‖z‖ * (n * (‖v‖ * ε)))) := by ring_nf; positivity
+  linarith
 
 /-- **The polynomial model of `gaussianDel` on a polydisc.** Let `f` be `C³` on the polydisc
 `closedBall a ρ` (read in the coordinates `z.ofLp`), with its jet `f`, `∂ᵢf`, `∂ⱼ∂ᵢf` bounded by

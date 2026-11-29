@@ -8,7 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 public import SymplecticGeometry.LinearAlgebra.Symplectic.LiouvilleBlockForm
+import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Analysis.ODE.SpectralSubspace
+import SymplecticGeometry.LinearAlgebra.Symplectic.Darboux
 
 /-!
 # Linear Liouville fields on the handle model
@@ -44,6 +46,19 @@ the symplectomorphism `StdSpace.complexProdEquiv (Fin k) (Fin m)`
   `SymplecticGeometry.isPathConnected_hyperbolicLiouvilleFields`: the set contains the handle
   field and is path-connected, as the image of the path-connected set of matrices
   (`SymplecticGeometry.isPathConnected_hyperbolicLiouvilleMatrices`).
+
+For any linear symplectic form `σ` on a finite-dimensional real normed space `E`:
+
+* `TauCeti.SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_iff`: a continuous linear map lies in
+  `σ.hyperbolicLiouvilleEnds k` if and only if `σ (A u) v + σ u (A v) = σ u v`, it has no
+  eigenvalue on the imaginary axis, and its stable subspace has dimension `k`;
+  `TauCeti.SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_of_le_apply`: a Lyapunov form
+  (`c * ‖v‖ ^ 2 ≤ B v (A v)`) gives the condition on eigenvalues.
+* `TauCeti.SymplecticForm.joinedIn_hyperbolicLiouvilleEnds`: any two such maps are joined by a
+  path of such maps. A linear Darboux basis
+  (`SymplecticGeometry.exists_isSymplectomorphism_stdForm`) followed by
+  `StdSpace.complexProdEquiv` gives a linear symplectomorphism from the handle model to `(E, σ)`,
+  and conjugation by it carries `hyperbolicLiouvilleFields k m` onto this set.
 
 ## References
 
@@ -184,5 +199,73 @@ theorem isPathConnected_hyperbolicLiouvilleFields :
   exact (isPathConnected_hyperbolicLiouvilleMatrices k m).image L.continuous_of_finiteDimensional
 
 end SymplecticGeometry
+
+namespace TauCeti.SymplecticForm
+
+open SymplecticGeometry StdSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {σ : SymplecticForm E} {k : ℕ}
+
+/-- A continuous linear map `A` of a finite-dimensional real normed space is a hyperbolic linear
+Liouville field of index `k` of `σ` if and only if `σ (A u) v + σ u (A v) = σ u v` for all `u`,
+`v`, no `v, w`, not both zero, have `A v = -b • w` and `A w = b • v`, and the stable subspace
+of `A` (`ContinuousLinearMap.stableSubspace`) has dimension `k`. -/
+theorem coe_mem_hyperbolicLiouvilleEnds_iff {A : E →L[ℝ] E} :
+    (A : E →ₗ[ℝ] E) ∈ σ.hyperbolicLiouvilleEnds k ↔
+      (∀ u v, σ (A u) v + σ u (A v) = σ u v) ∧
+      (∀ (b : ℝ) (v w : E), A v = -b • w → A w = b • v → v = 0 ∧ w = 0) ∧
+      Module.finrank ℝ A.stableSubspace = k := by
+  rw [mem_hyperbolicLiouvilleEnds_iff, sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff]
+  simp only [ContinuousLinearMap.coe_coe]
+  refine and_congr_right' (and_congr_right fun hhyp => ?_)
+  rw [ContinuousLinearMap.finrank_stableSubspace_eq_finrank_spectralSubspace hhyp]
+
+/-- **A Lyapunov form makes a linear Liouville field hyperbolic.** If
+`σ (A u) v + σ u (A v) = σ u v` for all `u`, `v`, a symmetric bilinear form `B` and `c > 0`
+satisfy `c * ‖v‖ ^ 2 ≤ B v (A v)` for all `v`, and the stable subspace of `A` has dimension `k`,
+then `A` is a hyperbolic linear Liouville field of index `k` of `σ`. -/
+theorem coe_mem_hyperbolicLiouvilleEnds_of_le_apply {A : E →L[ℝ] E}
+    (hA : ∀ u v, σ (A u) v + σ u (A v) = σ u v) {B : E →L[ℝ] E →L[ℝ] ℝ}
+    (hB : ∀ u v, B u v = B v u) {c : ℝ} (hc : 0 < c) (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v))
+    (hk : Module.finrank ℝ A.stableSubspace = k) :
+    (A : E →ₗ[ℝ] E) ∈ σ.hyperbolicLiouvilleEnds k :=
+  coe_mem_hyperbolicLiouvilleEnds_iff.2 ⟨hA, fun _ _ _ hv hw =>
+    ContinuousLinearMap.eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul_of_le_apply hB hc hcB hv hw,
+    hk⟩
+
+/-- **Joining hyperbolic linear Liouville fields.** On a finite-dimensional real normed space with
+a linear symplectic form `σ`, any two continuous linear maps that are hyperbolic linear Liouville
+fields of index `k` of `σ` are joined by a path of such maps. -/
+theorem joinedIn_hyperbolicLiouvilleEnds {A A' : E →L[ℝ] E}
+    (hA : (A : E →ₗ[ℝ] E) ∈ σ.hyperbolicLiouvilleEnds k)
+    (hA' : (A' : E →ₗ[ℝ] E) ∈ σ.hyperbolicLiouvilleEnds k) :
+    JoinedIn {B : E →L[ℝ] E | (B : E →ₗ[ℝ] E) ∈ σ.hyperbolicLiouvilleEnds k} A A' := by
+  -- A linear symplectomorphism `Ψ` from the handle model `ℂᵏ × ℂᵐ` onto `(E, σ)`.
+  obtain ⟨n, hn, -⟩ := exists_isSymplectomorphism_stdForm_fin σ
+  have hkn : k ≤ n := by
+    have := two_mul_le_finrank_of_mem_hyperbolicLiouvilleEnds hA
+    omega
+  obtain ⟨e, he⟩ := exists_isSymplectomorphism_stdForm (ι := Fin k ⊕ Fin (n - k)) σ
+    (by rw [hn, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin, Nat.add_sub_cancel' hkn])
+  let Ψ := (complexProdEquiv (Fin k) (Fin (n - k))).trans e.toContinuousLinearEquiv
+  have hΨ : _ := (isSymplectomorphism_complexProdEquiv (Fin k) (Fin (n - k))).trans he
+  -- Conjugation by `Ψ` is a continuous map of the spaces of operators, which carries the
+  -- hyperbolic linear Liouville fields of the model onto those of `σ`.
+  let L := Ψ.arrowCongr Ψ
+  have hL (B) : ((L B : E →L[ℝ] E) : E →ₗ[ℝ] E) =
+      ((complexProdEquiv (Fin k) (Fin (n - k))).toLinearEquiv.trans e).conj B := by
+    ext; simp [L, Ψ, LinearEquiv.conj_apply]
+  have hmem (B) : L B ∈ {B : E →L[ℝ] E | (B : E →ₗ[ℝ] E) ∈ σ.hyperbolicLiouvilleEnds k} ↔
+      B ∈ hyperbolicLiouvilleFields k (n - k) := by
+    rw [Set.mem_ofPred_eq, hL, hΨ.conj_mem_hyperbolicLiouvilleEnds_iff,
+      mem_hyperbolicLiouvilleFields_iff]
+  have h := (isPathConnected_hyperbolicLiouvilleFields k (n - k)).joinedIn _
+    ((hmem (L.symm A)).1 (by rwa [L.apply_symm_apply])) _
+    ((hmem (L.symm A')).1 (by rwa [L.apply_symm_apply]))
+  have h' := (h.map L.continuous.continuousOn).mono (by rintro _ ⟨B, hB, rfl⟩; exact (hmem B).2 hB)
+  rwa [L.apply_symm_apply, L.apply_symm_apply] at h'
+
+end TauCeti.SymplecticForm
 
 end
