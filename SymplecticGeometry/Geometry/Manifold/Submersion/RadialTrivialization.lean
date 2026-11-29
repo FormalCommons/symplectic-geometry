@@ -609,7 +609,7 @@ theorem exists_trivialization_fiberInclusionMap_eq_parallelTransport [Preconnect
     rw [hγeq (Set.left_mem_Icc.2 zero_le_one)]
     simp only [zero_smul, add_zero, extChartAt_to_inv]
   -- The curve `q`: along `p`, then along the ray `γ`.
-  obtain ⟨q, hq, hq0, -, hqT⟩ :=
+  obtain ⟨q, hq, hq0, -, hqT, -⟩ :=
     hD.exists_parallelTransport_eq_parallelTransport_parallelTransport le_top hf hfp le_top hp hγ
       (by rw [p.extend_one, hγ0])
   rw [p.extend_zero] at hq0

@@ -149,7 +149,8 @@ single curve is `TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_e
   (`TauCeti.IsEhresmannConnection.parallelTransportIn_loopConcat`).
 * `TauCeti.IsEhresmannConnection.exists_periodic_parallelTransportIn_eq`: transport along a path
   `c`, read in trivializations, conjugates the holonomy of a loop `γ` at `c 1` to the holonomy of
-  a periodic loop at `c 0`, which runs along `c`, around `γ` and back
+  a periodic loop at `c 0`, which runs along `c`, around `γ` and back, and is homotopic to
+  `p.trans (g.trans p.symm)` for paths `p` and `g` that agree with `c` and `γ`
   (`TauCeti.IsEhresmannConnection.exists_periodic_parallelTransport_eq`).
 
 ## References
@@ -1118,26 +1119,32 @@ proper `C^(n+1)` map `f : P → B`, `γ` a `C^m` curve in `B`, `n + 1 ≤ m`, wi
 `c` a `C^m` curve with `c 1 = γ 0`. For trivializations `e` and `e'` whose base sets contain
 `c 0` and `γ 0`, there is a `C^m` curve `δ`, `1`-periodic with `δ 0 = c 0`, such that transport
 along `c` from `0` to `1`, read in `e` and `e'`, takes the holonomy of `δ` read in `e` to the
-holonomy of `γ` read in `e'`: `δ` runs along `c`, around `γ` and back along `c`. -/
+holonomy of `γ` read in `e'`: `δ` runs along `c`, around `γ` and back along `c`. Up to homotopy it
+is that loop: a loop that agrees with `δ` on `[0, 1]` is homotopic, relative to its endpoints, to
+`p.trans (g.trans p.symm)` for paths `p` and `g` that agree with `c` and with `γ` on `[0, 1]`. -/
 theorem exists_periodic_parallelTransportIn_eq (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
     (hfp : IsProperMap f) {m : ℕ∞} (hnm : n + 1 ≤ m) {c γ : ℝ → B}
     (hc : ContMDiff 𝓘(ℝ, ℝ) J m c) (hγ : ContMDiff 𝓘(ℝ, ℝ) J m γ) (hγ₁ : γ 1 = γ 0)
     (hcγ : c 1 = γ 0) {e e' : Trivialization Z f} (he : c 0 ∈ e.baseSet)
     (he' : γ 0 ∈ e'.baseSet) :
     ∃ δ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) J m δ ∧ Periodic δ 1 ∧ δ 0 = c 0 ∧
-      ∀ v, hD.parallelTransportIn e e' c 0 1 (hD.parallelTransportIn e e δ 0 1 v) =
-        hD.parallelTransportIn e' e' γ 0 1 (hD.parallelTransportIn e e' c 0 1 v) := by
+      (∀ v, hD.parallelTransportIn e e' c 0 1 (hD.parallelTransportIn e e δ 0 1 v) =
+        hD.parallelTransportIn e' e' γ 0 1 (hD.parallelTransportIn e e' c 0 1 v)) ∧
+      ∀ {b₀ b₁ : B} {p : Path b₀ b₁} {g : Path b₁ b₁} {r : Path b₀ b₀},
+        (∀ t : unitInterval, p t = c t) → (∀ t : unitInterval, g t = γ t) →
+          (∀ t : unitInterval, r t = δ t) → r.Homotopic (p.trans (g.trans p.symm)) := by
   have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
   have hc' := hc.of_le hnm'
   have hγ' := hγ.of_le hnm'
-  obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ :=
+  obtain ⟨δ, hδ, hδp, hδ0, hδT, hδH⟩ :=
     hD.exists_periodic_parallelTransport_parallelTransport_eq hn hf hfp hnm hc hγ hγ₁ hcγ
   have hδ1 : δ 1 = c 0 := by simpa using (hδp 0).trans hδ0
   have hδe0 : δ 0 ∈ e.baseSet := hδ0 ▸ he
   have hδe1 : δ 1 ∈ e.baseSet := hδ1 ▸ he
   have hc1 : c 1 ∈ e'.baseSet := hcγ ▸ he'
   have hγ1 : γ 1 ∈ e'.baseSet := hγ₁ ▸ he'
-  refine ⟨δ, hδ, hδp, hδ0, fun v ↦ (e'.leftInverse_snd_fiberInclusionMap hγ1).injective ?_⟩
+  refine ⟨δ, hδ, hδp, hδ0, fun v ↦ (e'.leftInverse_snd_fiberInclusionMap hγ1).injective ?_,
+    hδH⟩
   calc e'.fiberInclusionMap hγ1
         (hD.parallelTransportIn e e' c 0 1 (hD.parallelTransportIn e e δ 0 1 v))
       = hD.parallelTransport c 0 1

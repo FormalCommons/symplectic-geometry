@@ -41,6 +41,12 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
   ends and concatenated, give a smooth curve.
 * `TauCeti.exists_contMDiff_curve_trans`, `TauCeti.exists_contMDiff_curve_symm`: transitivity and
   symmetry of being joined by a `C^n` curve.
+* `TauCeti.curveConcat_comp_smoothTransition_apply_eq_reparam_trans`,
+  `TauCeti.homotopic_trans_of_apply_eq_curveConcat_comp_smoothTransition`: on `[0, 1]`, two curves
+  flattened and concatenated as above are the concatenation of paths that agree with them,
+  reparametrized by Tau Ceti's `Path.transReparam id id`, so as a path it is homotopic to that
+  concatenation. The case analysis follows the private lemma `trans_reparam_apply` of Tau Ceti's
+  `TauCeti/Geometry/Symplectic/Floer/Cap/Area.lean` and `Path.collaredTrans_apply_of_lt`.
 * `SymplecticGeometry.loopConcat`: the `1`-periodic concatenation of two curves that form a loop,
   with `loopConcat_periodic`, `loopConcat_zero`, `loopConcat_one`, `eqOn_loopConcat` (on
   `[0, 1]` it is a concatenation of reparametrizations of `γ₁` and `γ₂`) and
@@ -49,7 +55,9 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
   two curves is the collared concatenation `Path.collaredTrans` of paths that agree with them, so
   as a based loop it is homotopic to their concatenation. The case analysis follows the private
   lemma `loopwiseTrans_apply` of Tau Ceti's `TauCeti/Geometry/Symplectic/Floer/Cap/Area.lean`,
-  stated there for smooth based homotopies.
+  stated there for smooth based homotopies. Hence a loop that agrees with a loop concatenation
+  on `[0, 1]` is homotopic to the concatenation of the two paths
+  (`SymplecticGeometry.homotopic_trans_of_apply_eq_loopConcat`).
 * `Path.exists_homotopic_contMDiff_periodic`: every loop in a Hausdorff boundaryless manifold is
   homotopic to the restriction to `[0, 1]` of a `C^n` `1`-periodic curve: the loop concatenation
   of a smooth representative from Tau Ceti's `Path.exists_homotopic_contMDiff_extend` with a
@@ -78,6 +86,62 @@ theorem curveConcat_zero (γ₁ γ₂ : ℝ → X) : curveConcat γ₁ γ₂ 0 =
 theorem curveConcat_one (γ₁ γ₂ : ℝ → X) : curveConcat γ₁ γ₂ 1 = γ₂ 1 := by
   rw [curveConcat_of_lt (by norm_num)]
   norm_num
+
+/-- On `[0, 1]`, the concatenation of two curves `γ₁` and `γ₂` flattened at their ends by
+`Real.smoothTransition` is the concatenation `p₁.trans p₂` of paths that agree with them on
+`[0, 1]`, reparametrized by Tau Ceti's `Path.transReparam id id`. -/
+theorem curveConcat_comp_smoothTransition_apply_eq_reparam_trans [TopologicalSpace X]
+    {x y z : X} {γ₁ γ₂ : ℝ → X} {p₁ : Path x y} {p₂ : Path y z}
+    (hp₁ : ∀ t : unitInterval, p₁ t = γ₁ t) (hp₂ : ∀ t : unitInterval, p₂ t = γ₂ t)
+    (t : unitInterval) :
+    curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition) t =
+      (p₁.trans p₂).reparam (Path.transReparam id id)
+        (Path.continuous_transReparam continuous_id continuous_id (fun _ h ↦ h) fun _ h ↦ h)
+        (Path.transReparam_zero le_rfl) (Path.transReparam_one le_rfl) t := by
+  have hext₁ (r : ℝ) (hr : r ∈ Icc (0 : ℝ) 1) : γ₁ r = p₁.extend r := by
+    rw [Path.extend_apply _ hr, hp₁]
+  have hext₂ (r : ℝ) (hr : r ∈ Icc (0 : ℝ) 1) : γ₂ r = p₂.extend r := by
+    rw [Path.extend_apply _ hr, hp₂]
+  have hβ (r : ℝ) : Real.smoothTransition r ∈ Icc (0 : ℝ) 1 :=
+    ⟨Real.smoothTransition.nonneg r, Real.smoothTransition.le_one r⟩
+  have hs := (Path.transReparam id id t).property
+  rw [Path.coe_reparam, comp_apply, Path.trans_apply]
+  rcases le_or_gt (t : ℝ) (1 / 2) with ht | ht
+  · have hc : (Path.transReparam id id t : ℝ) ≤ 1 / 2 := by
+      rw [Path.coe_transReparam_of_le ht, id]
+      linarith [(hβ (3 * (t : ℝ))).2]
+    rw [dite_eq_left hc, curveConcat_of_le (by linarith), comp_apply, hext₁ _ (hβ _),
+      ← Path.extend_apply _ ⟨by linarith [hs.1], by linarith⟩]
+    congr 1
+    rw [Path.coe_transReparam_of_le ht, id]
+    ring
+  · rw [curveConcat_of_lt (by linarith), comp_apply, hext₂ _ (hβ _)]
+    split_ifs with hc
+    · rw [Path.coe_transReparam_of_lt ht, id] at hc
+      have hz : Real.smoothTransition (3 * (t : ℝ) - 2) = 0 := by
+        linarith [(hβ (3 * (t : ℝ) - 2)).1]
+      have h1 : (⟨2 * (Path.transReparam id id t : ℝ), by linarith [hs.1], by linarith⟩ :
+          unitInterval) = 1 :=
+        Subtype.ext <| by
+          simp only [Icc.coe_one, Path.coe_transReparam_of_lt ht, id, hz]; norm_num
+      rw [hz, Path.extend_zero, h1, Path.target]
+    · rw [← Path.extend_apply _ ⟨by linarith, by linarith [hs.2]⟩]
+      congr 1
+      rw [Path.coe_transReparam_of_lt ht, id]
+      ring
+
+/-- A path `r` that agrees on `[0, 1]` with the concatenation of two curves `γ₁` and `γ₂`
+flattened at their ends by `Real.smoothTransition` is homotopic, relative to its endpoints, to
+the concatenation `p₁.trans p₂` of paths that agree with `γ₁` and `γ₂` on `[0, 1]`. -/
+theorem homotopic_trans_of_apply_eq_curveConcat_comp_smoothTransition [TopologicalSpace X]
+    {x y z : X} {γ₁ γ₂ : ℝ → X} {p₁ : Path x y} {p₂ : Path y z} {r : Path x z}
+    (hp₁ : ∀ t : unitInterval, p₁ t = γ₁ t) (hp₂ : ∀ t : unitInterval, p₂ t = γ₂ t)
+    (hr : ∀ t : unitInterval,
+      r t = curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition) t) :
+    r.Homotopic (p₁.trans p₂) := by
+  obtain rfl : r = _ := Path.ext <| funext fun t ↦
+    (hr t).trans (curveConcat_comp_smoothTransition_apply_eq_reparam_trans hp₁ hp₂ t)
+  exact ⟨(Path.Homotopy.reparam _ _ _ _ _).symm⟩
 
 end Concat
 
@@ -190,6 +254,17 @@ theorem loopConcat_apply_eq_collaredTrans [TopologicalSpace X] {x y : X} {γ₁ 
       comp_apply, hext₂ _ (hβ _)]
   · rw [show t = 1 from Subtype.ext ht₁, Path.target, Set.Icc.coe_one, loopConcat_one,
       hext₁ 0 ⟨le_rfl, zero_le_one⟩, Path.extend_zero]
+
+/-- A loop `r` that agrees on `[0, 1]` with the loop concatenation of two curves `γ₁` and `γ₂` is
+homotopic, relative to its endpoints, to the concatenation `p₁.trans p₂` of paths that agree with
+`γ₁` and `γ₂` on `[0, 1]`. -/
+theorem homotopic_trans_of_apply_eq_loopConcat [TopologicalSpace X] {x y : X} {γ₁ γ₂ : ℝ → X}
+    {p₁ : Path x y} {p₂ : Path y x} {r : Path x x} (hp₁ : ∀ t : unitInterval, p₁ t = γ₁ t)
+    (hp₂ : ∀ t : unitInterval, p₂ t = γ₂ t)
+    (hr : ∀ t : unitInterval, r t = loopConcat γ₁ γ₂ t) : r.Homotopic (p₁.trans p₂) := by
+  obtain rfl : r = p₁.collaredTrans p₂ := Path.ext <| funext fun t ↦
+    (hr t).trans (loopConcat_apply_eq_collaredTrans hp₁ hp₂ t)
+  exact Path.Homotopic.Quotient.eq.1 (Path.Homotopic.Quotient.mk_collaredTrans p₁ p₂)
 
 end Loop
 
