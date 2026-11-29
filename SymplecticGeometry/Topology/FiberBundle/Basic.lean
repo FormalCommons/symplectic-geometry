@@ -73,6 +73,9 @@ is trivial when it is isomorphic to `Prod.fst` with this atlas.
   fibre is surjective; the analogue of Mathlib's `FiberBundle.surjective_proj`.
 * `TauCeti.MapFiber.Atlas.continuous_proj`: the projection of an atlas is continuous; the
   analogue of Mathlib's `FiberBundle.continuous_proj`.
+* `TauCeti.MapFiber.Atlas.t2Space`: the total space of an atlas is Hausdorff when its base and
+  model fibre are. Its proof adapts that of Tau Ceti's `TauCeti.FiberBundle.t2Space_totalSpace`
+  (`Topology/FiberBundle/Separation.lean`) from fibre bundles to atlases, with the same steps.
 * `TauCeti.MapFiber.Atlas.compactSpace_base` and `TauCeti.MapFiber.Atlas.connectedSpace_base`: the
   base of an atlas with a nonempty model fibre is compact, or connected, when its total space is.
 * `TauCeti.MapFiber.Atlas.isProperMap_proj`: the projection of an atlas with a compact model
@@ -299,6 +302,22 @@ include A in
 continuous on its open source; the analogue of Mathlib's `FiberBundle.continuous_proj`. -/
 theorem continuous_proj : Continuous proj :=
   continuous_of_forall_exists_trivialization fun b ↦ ⟨A.trivAt b, A.mem_baseSet_trivAt b⟩
+
+include A in
+/-- The total space of an atlas is Hausdorff when its base and its model fibre are. Two points
+over distinct base points are separated through the projection; two points over the same base
+point lie in the source of one trivialization, which is injective and continuous there into the
+Hausdorff space `B × F`. -/
+theorem t2Space [T2Space B] [T2Space F] : T2Space Z := by
+  refine t2Space_iff_disjoint_nhds.2 fun x y hxy ↦ ?_
+  by_cases h : proj x = proj y
+  · let e := A.trivAt (proj x)
+    have hx : x ∈ e.source := e.mem_source.2 (A.mem_baseSet_trivAt _)
+    have hy : y ∈ e.source := e.mem_source.2 (h ▸ A.mem_baseSet_trivAt _)
+    exact (e.continuousAt hx).tendsto.disjoint
+      (disjoint_nhds_nhds.2 fun hexy ↦ hxy (e.injOn hx hy hexy)) (e.continuousAt hy).tendsto
+  · exact (A.continuous_proj.tendsto x).disjoint (disjoint_nhds_nhds.2 h)
+      (A.continuous_proj.tendsto y)
 
 include A in
 /-- If the total space of an atlas with a nonempty model fibre is compact, then so is the base,

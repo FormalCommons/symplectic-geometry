@@ -21,6 +21,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Circle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.FixedPoint
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.ClutchingLineBundle
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Clutching
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Existence
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Vertical
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
@@ -32,7 +33,7 @@ import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 import TauCeti.Geometry.Manifold.FiberBundle.Associated.Principal
 
 /-!
-# Oriented sphere bundles over a surface: the vertical Chern number and the ruled surface
+# Oriented sphere bundles over a surface: vertical Chern number, ruled surface, classification
 
 Let `proj : M → S` be an oriented `S²`-bundle over a closed connected oriented surface `S`: a
 smooth atlas `A` of `proj` with model fibre `OnePoint ℂ` whose coordinate changes lie in
@@ -71,6 +72,16 @@ ruled surface `SymplecticGeometry.ruledSurface S` is the case where `P` is the u
 of the clutching line bundle `Bundle.clutchingLineBundle` of `ChernNumber/Gluing.lean`, with
 its metric `Bundle.clutchingMetric`, for one coordinate disc `φ` of `S` chosen once and `k = 1`;
 it is the model of McDuff–Salamon, Exercise 6.2.4.
+
+The last section proves the classification, McDuff–Salamon, Lemma 6.2.3. By
+`SymplecticGeometry.exists_rotationClutching` and
+`SymplecticGeometry.rotationClutching_iso_associated` of `SphereBundle/Clutching.lean`, every
+oriented `S²`-bundle over `S` is the associated sphere bundle of a clutching line bundle, and by
+`SymplecticGeometry.associatedSphereBundle_iso_of_chernNumber_modEq` only the parity of its Chern
+number matters. With exponent `0` that bundle is the product, glued from identity
+trivializations; with exponent `1` it is the ruled surface. The vertical Chern number along the
+section through `∞` tells the two apart: it is the Chern number of the line bundle, and it is even
+on the product.
 
 ## Main definitions
 
@@ -163,6 +174,19 @@ it is the model of McDuff–Salamon, Exercise 6.2.4.
   numbers are congruent modulo `2` have diffeomorphic sphere bundles
   (`SymplecticGeometry.Bundle.diffeomorphicOver_clutchingSphere_of_modEq` of
   `SphereBundle/ClutchingLineBundle.lean`).
+* `SymplecticGeometry.exists_diffeomorph_prod_associatedBundle_clutchingLineBundle_zero`: the
+  product `S × OnePoint ℂ` is diffeomorphic over `S` to the associated sphere bundle of the
+  clutching line bundle of `ruledSurfaceDisc S` with exponent `0`.
+* `SymplecticGeometry.even_chernNumber_of_diffeomorph_prod` and
+  `SymplecticGeometry.exists_diffeomorph_prod_iff_even_chernNumber`: the associated sphere bundle
+  of the unitary frames of a Hermitian line bundle is diffeomorphic over `S` to the product
+  exactly when the first Chern number of the line bundle is even.
+* `SymplecticGeometry.exists_diffeomorph_prod_or_ruledSurface` and
+  `SymplecticGeometry.not_exists_diffeomorph_ruledSurface_prod`: every oriented `S²`-bundle over
+  `S` is diffeomorphic over `S` to the product or to the ruled surface, and those two are not
+  diffeomorphic over `S`.
+* `SymplecticGeometry.exists_diffeomorph_prod_xor_ruledSurface`: every oriented `S²`-bundle over
+  `S` is diffeomorphic over `S` to exactly one of the product and the ruled surface.
 
 ## Implementation notes
 
@@ -183,7 +207,7 @@ of `SymplecticGeometry.Bundle.ContMDiffHermitianMetric` nor those of
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
-  §6.2 (Lemma 6.2.3, and Exercise 6.2.4 for the ruled surface).
+  §6.2 (Lemma 6.2.3 for the classification, and Exercise 6.2.4 for the ruled surface).
 -/
 
 public section
@@ -1161,6 +1185,199 @@ theorem associatedSphereBundle_iso_of_chernNumber_modEq
   exact (h₁.trans h₂).trans h₃
 
 end ModEqChernNumber
+
+/-! ### The classification -/
+
+section Classification
+
+open OrthonormalFrameBundle
+open scoped ContMDiffHermitianMetric VectorBundle.ComplexToReal
+
+/-- **The product is the sphere bundle of the trivial clutching line bundle.** The product
+`Prod.fst : S × OnePoint ℂ → S` is diffeomorphic over `S` to `P₀ ×_{S¹} OnePoint ℂ`, for `P₀` the
+unitary frame bundle of the clutching line bundle of `ruledSurfaceDisc S` with exponent `0`: the
+product is glued from the identity trivializations, whose coordinate change is the rotation loop
+`rotationLoop 0 = 1`. -/
+theorem exists_diffeomorph_prod_associatedBundle_clutchingLineBundle_zero :
+    ∃ Φ : (S × OnePoint ℂ) ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯
+        ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ ℂ
+          (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 0)
+            Subsingleton.pairwise).Fiber ℂ) (OnePoint ℂ)),
+      ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj = y.1 := by
+  have hA := MapFiber.Atlas.isContMDiff_productAtlas (n := ∞) (IB := 𝓡 2) (IF := 𝓘(ℝ, ℂ))
+    (B := S) (F := OnePoint ℂ)
+  exact rotationClutching_iso_associated (I := (𝓡 2).prod 𝓘(ℝ, ℂ)) (p := Prod.fst)
+    (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 0) (fun _ ↦ contMDiffOn_coord_ruledSurfaceDisc S)
+    Subsingleton.pairwise (a := 0) one_pos
+    (e₀ := (MapFiber.Atlas.productAtlas S (OnePoint ℂ)).trivAt (Classical.arbitrary S))
+    (e := fun _ ↦ (MapFiber.Atlas.productAtlas S (OnePoint ℂ)).trivAt (Classical.arbitrary S))
+    (by simp) (fun _ ↦ by simp) (hA.isContMDiff_trivAt _) (fun _ ↦ hA.isContMDiff_trivAt _)
+    fun _ x _ v ↦ by simp [rotationLoop_zero]
+
+variable {S}
+  {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
+  [IsScalarTower ℝ ℂ F] [Fact (finrank ℂ F = 1)]
+  {V : S → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
+  [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
+  [ContMDiffVectorBundle ∞ F V (𝓡 2)] [ContMDiffHermitianMetric (𝓡 2) ∞ F V]
+
+/-- **A trivial associated sphere bundle has even Chern number.** Let `V` be a complex line
+bundle with a smooth Hermitian metric over `S` and `P` its principal `Circle`-bundle of unitary
+frames. If `P ×_{S¹} OnePoint ℂ` is diffeomorphic over `S` to the product `S × OnePoint ℂ`, then
+the first Chern number of `V` is even: the vertical Chern number along the section through `∞` is
+that number (`verticalChernNumber_poleSection`), its parity is kept by the diffeomorphism
+(`verticalChernNumber_modEq_of_diffeomorph`), and every section of the product has even vertical
+Chern number (`even_verticalChernNumber_prod`). -/
+theorem even_chernNumber_of_diffeomorph_prod
+    (Φ : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
+      ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ))
+    (hΦ : ∀ y, (Φ y).1 = ((ManifoldTotalSpace.homeomorph _ _).symm y).proj) :
+    Even (chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+      (finrank_euclideanSpace_fin (n := 2)) F V) := by
+  set s : S → ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ)
+      (OnePoint ℂ)) := fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
+    (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
+    ⟨x, AssociatedBundle.fixedPointSection Circle _ OnePoint.circle_smul_infty x⟩ with hs_def
+  have hs : ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞ s :=
+    AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ) OnePoint.circle_smul_infty
+  have h := verticalChernNumber_modEq_of_diffeomorph ManifoldTotalSpace.isContMDiff_mapFiberAtlas
+    (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ))
+    MapFiber.Atlas.isContMDiff_productAtlas (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus)
+    Φ (funext hΦ) s hs
+  rw [(verticalChernNumber_poleSection (F := F) (V := V)).2] at h
+  -- The image of the section is the section `x ↦ (x, g x)` of the product.
+  set g : S → OnePoint ℂ := fun x ↦ (Φ (s x)).2
+  have hg : ContMDiff (𝓡 2) 𝓘(ℝ, ℂ) ∞ g := contMDiff_snd.comp (Φ.contMDiff.comp hs)
+  have heq : verticalChernNumber MapFiber.Atlas.isContMDiff_productAtlas
+      (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus) (Φ ∘ s) (Φ.contMDiff.comp hs) =
+    verticalChernNumber MapFiber.Atlas.isContMDiff_productAtlas
+      (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus) (fun x ↦ (x, g x))
+      (contMDiff_id.prodMk hg) := by
+    congr 1
+    exact funext fun x ↦ Prod.ext
+      (by rw [Function.comp_apply, hΦ, hs_def, Homeomorph.symm_apply_apply]) rfl
+  rw [heq] at h
+  have := Int.even_iff.1 (even_verticalChernNumber_prod g hg)
+  unfold Int.ModEq at h
+  exact Int.even_iff.2 (by omega)
+
+/-- **The associated sphere bundle is trivial exactly when the Chern number is even.** Let `V` be
+a complex line bundle with a smooth Hermitian metric over `S` and `P` its principal
+`Circle`-bundle of unitary frames. Then `P ×_{S¹} OnePoint ℂ` is diffeomorphic over `S` to the
+product `S × OnePoint ℂ` if and only if the first Chern number of `V` is even. -/
+theorem exists_diffeomorph_prod_iff_even_chernNumber :
+    (∃ Φ : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
+        ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ),
+      ∀ y, (Φ y).1 = ((ManifoldTotalSpace.homeomorph _ _).symm y).proj) ↔
+    Even (chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+      (finrank_euclideanSpace_fin (n := 2)) F V) := by
+  refine ⟨fun ⟨Φ, hΦ⟩ ↦ even_chernNumber_of_diffeomorph_prod Φ hΦ, fun h ↦ ?_⟩
+  have h0 : chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+      (finrank_euclideanSpace_fin (n := 2)) F V ≡
+    chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+      (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle
+        (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 0) Subsingleton.pairwise).Fiber [ZMOD 2] := by
+    rw [chernNumber_clutchingLineBundle, Fintype.sum_unique]
+    have := Int.even_iff.1 h
+    unfold Int.ModEq
+    omega
+  obtain ⟨Ψ, hΨ⟩ := ManifoldTotalSpace.diffeomorphicOver_iff.1
+    (associatedSphereBundle_iso_of_chernNumber_modEq h0)
+  obtain ⟨Φ₀, hΦ₀⟩ := exists_diffeomorph_prod_associatedBundle_clutchingLineBundle_zero S
+  refine ⟨Ψ.trans Φ₀.symm, fun y ↦ ?_⟩
+  rw [Diffeomorph.coe_trans, Function.comp_apply, ← hΦ₀, Diffeomorph.apply_symm_apply]
+  exact ManifoldTotalSpace.isOverBase_iff.1 hΨ y
+
+variable {EM : Type} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM} [IM.Boundaryless]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M]
+  {proj : M → S} {A : MapFiber.Atlas (OnePoint ℂ) proj}
+
+/-- **Oriented sphere bundles over a surface are trivial or the ruled surface.** Every oriented
+`S²`-bundle `proj : M → S` (a smooth atlas with fibre `OnePoint ℂ` and coordinate changes in
+`diffPlus`) is diffeomorphic over `S` to the product `S × OnePoint ℂ` or to `ruledSurface S`. It
+is clutched by rotation loops (`exists_rotationClutching`), so it is the associated sphere bundle
+of a clutching line bundle (`rotationClutching_iso_associated`), and that bundle depends only on
+the parity of its Chern number. -/
+theorem exists_diffeomorph_prod_or_ruledSurface (hA : A.IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, ℂ) IM)
+    (hH : A.HasStructureGroup diffPlus) :
+    (∃ Φ : M ≃ₘ⟮IM, (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ), ∀ y, (Φ y).1 = proj y) ∨
+      ∃ Φ : M ≃ₘ⟮IM, (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ ruledSurface S,
+        ∀ y, ruledSurface.proj S (Φ y) = proj y := by
+  have : T2Space M := A.t2Space
+  obtain ⟨ι, _, φ, ε, a, -, ha1, hcoord, -, hdisj, -, e₀, e, he₀b, heb, he₀, he, hrot⟩ :=
+    exists_rotationClutching (finrank_euclideanSpace_fin (n := 2))
+      (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2))) hA hH
+  have := isContMDiff_clutchingLineBundle (n := ∞) ε hdisj hcoord
+  let : ContMDiffHermitianMetric (𝓡 2) ∞ ℂ (clutchingLineBundle φ ε hdisj).Fiber :=
+    ⟨clutchingMetric _ _ _ ∞, clutchingMetric_inner_I_smul _ _ _ ∞⟩
+  obtain ⟨Φ, hΦ⟩ := rotationClutching_iso_associated φ ε hcoord hdisj ha1 he₀b
+    (fun i ↦ (heb i).ge) he₀.isContMDiff (fun i ↦ (he i).isContMDiff) hrot
+  have := Fintype.ofFinite ι
+  have hc := chernNumber_clutchingLineBundle ε hdisj (finrank_euclideanSpace_fin (n := 2))
+  rcases Int.even_or_odd (∑ i, ε i) with hev | hodd
+  · obtain ⟨Ψ, hΨ⟩ := (exists_diffeomorph_prod_iff_even_chernNumber (F := ℂ)
+      (V := (clutchingLineBundle φ ε hdisj).Fiber)).2 (hc ▸ hev)
+    exact Or.inl ⟨Φ.trans Ψ, fun y ↦ (hΨ (Φ y)).trans (hΦ y)⟩
+  · have h1 : chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+        (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle φ ε hdisj).Fiber ≡
+      chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+        (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle
+          (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1) Subsingleton.pairwise).Fiber
+        [ZMOD 2] := by
+      rw [hc, chernNumber_clutchingLineBundle,
+        Fintype.sum_unique (fun _ : Unit ↦ (1 : ℤ))]
+      have := Int.odd_iff.1 hodd
+      unfold Int.ModEq
+      omega
+    obtain ⟨Ψ, hΨ⟩ := ManifoldTotalSpace.diffeomorphicOver_iff.1
+      (associatedSphereBundle_iso_of_chernNumber_modEq h1)
+    -- `ruledSurface S` is by definition the charted total space of the associated bundle of the
+    -- clutching line bundle with exponent `1`, and `ruledSurface.proj S` its projection.
+    exact Or.inr ⟨Φ.trans Ψ, fun y ↦
+      (ManifoldTotalSpace.isOverBase_iff.1 hΨ (Φ y)).trans (hΦ y)⟩
+
+/-- **The ruled surface is not the product.** No diffeomorphism over `S` carries `ruledSurface S`
+onto the product `S × OnePoint ℂ`: the clutching line bundle of the ruled surface has Chern
+number `1`, which is odd (`even_chernNumber_of_diffeomorph_prod`). -/
+theorem not_exists_diffeomorph_ruledSurface_prod :
+    ¬∃ Φ : ruledSurface S ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ),
+      ∀ y, (Φ y).1 = ruledSurface.proj S y := by
+  rintro ⟨Φ, hΦ⟩
+  -- `ruledSurface S` is by definition the charted total space of the associated bundle of the
+  -- clutching line bundle with exponent `1`, and `ruledSurface.proj S` its projection.
+  have h := even_chernNumber_of_diffeomorph_prod (F := ℂ)
+    (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
+      Subsingleton.pairwise).Fiber) Φ hΦ
+  rw [chernNumber_clutchingLineBundle, Fintype.sum_unique] at h
+  exact Int.not_even_one h
+
+/-- **Classification of oriented sphere bundles over a surface.** Every oriented `S²`-bundle
+`proj : M → S` over a closed connected oriented surface, given by a smooth atlas with fibre
+`OnePoint ℂ` and coordinate changes in `diffPlus`, is diffeomorphic over `S` to exactly one of
+the product `Prod.fst : S × OnePoint ℂ → S` and the ruled surface `ruledSurface S`. That the
+associated sphere bundle of a circle bundle is trivial exactly when its Euler number is even is
+`exists_diffeomorph_prod_iff_even_chernNumber`.
+
+Milestone: *Classification of oriented 2-sphere bundles over surfaces*. -/
+theorem exists_diffeomorph_prod_xor_ruledSurface (hA : A.IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, ℂ) IM)
+    (hH : A.HasStructureGroup diffPlus) :
+    Xor (∃ Φ : M ≃ₘ⟮IM, (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ), ∀ y, (Φ y).1 = proj y)
+      (∃ Φ : M ≃ₘ⟮IM, (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ ruledSurface S,
+        ∀ y, ruledSurface.proj S (Φ y) = proj y) := by
+  have hboth : ¬((∃ Φ : M ≃ₘ⟮IM, (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ), ∀ y, (Φ y).1 = proj y) ∧
+      ∃ Φ : M ≃ₘ⟮IM, (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ ruledSurface S,
+        ∀ y, ruledSurface.proj S (Φ y) = proj y) := by
+    rintro ⟨⟨Φ₁, hΦ₁⟩, ⟨Φ₂, hΦ₂⟩⟩
+    refine not_exists_diffeomorph_ruledSurface_prod ⟨Φ₂.symm.trans Φ₁, fun y ↦ ?_⟩
+    rw [Diffeomorph.coe_trans, Function.comp_apply, hΦ₁, ← hΦ₂, Diffeomorph.apply_symm_apply]
+  rcases exists_diffeomorph_prod_or_ruledSurface hA hH with h | h
+  · exact Or.inl ⟨h, fun h' ↦ hboth ⟨h, h'⟩⟩
+  · exact Or.inr ⟨h, fun h' ↦ hboth ⟨h', h⟩⟩
+
+end Classification
 
 end SymplecticGeometry
 
