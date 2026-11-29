@@ -112,12 +112,16 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   separation applies the uniqueness of the zero in the chart centred at a point of `Δ k`, where
   `η ≤ ‖s k a‖` by the contrapositive above, and
   `exists_eventually_le_rescaledDist_of_chart_symm_mem`; the covering takes the zero in the
-  chart centred at `y`, read at a point `z` so close to `0` that the uniform Lipschitz bound on
-  the readings of the components (`exists_eventually_norm_reading_sub_reading_le`) puts its
-  image in `Δ k`, and applies `eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem`.
+  chart centred at `y`, read at a point `z` so close to `0` that its image lies in `Δ k`, and
+  applies `eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem`.
   These follow the proofs of
   `IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPart_eq_zero` and
   `IsUniformlyTransverseDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart`.
+  That the image lies in `Δ k` is
+  `IsAsymptoticallyHolomorphic.exists_eventually_norm_le_two_mul_norm_fst_chart_symm`: near a
+  centre where `η ≤ ‖s k y‖` and the first component dominates, it keeps at least half of the
+  norm, since by `exists_eventually_abs_norm_chart_symm_sub_norm_le` the norm of each component
+  moves at most linearly in the chart.
 
 ## Proof of the bound
 
@@ -867,6 +871,40 @@ variable (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ 
   (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2))
   (ht₁ : IsUniformlyTransversePair J α η s) (ht : D.IsUniformlyTransverseQuotientDel η η' s)
 
+omit [FiniteDimensional ℝ E] [CompactSpace M] [DecidableEq ι] [∀ x, Nonempty (P x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+include hg hJ hα hρ₀ hη hs₀ hs₁ in
+/-- **The first component keeps a fixed share of the norm near a point where it dominates.**
+Let `M` be Hausdorff and boundaryless, with the metric `g(v, w) = σ(v, J w)` of a compatible pair,
+`α` a connection form and `ρ₀ > 0`, and let `s` be a pair of asymptotically holomorphic sequences.
+For `η > 0` there is `R > 0` such that, for `k` large, at every centre `y` with `η ≤ ‖s k y‖` and
+`‖(s k y).2‖ ≤ ‖(s k y).1‖`, and every `z` in the open ball of radius `R`, the point
+`x = (D.chart k y).symm z` has `(s k x).1 ≠ 0` and `‖s k x‖ ≤ 2 * ‖(s k x).1‖`. -/
+theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_le_two_mul_norm_fst_chart_symm :
+    ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖s k y‖ → ‖(s k y).2‖ ≤ ‖(s k y).1‖ →
+      ∀ z ∈ Metric.ball (0 : StdSpace ι) R, (s k ((D.chart k y).symm z)).1 ≠ 0 ∧
+        ‖s k ((D.chart k y).symm z)‖ ≤ 2 * ‖(s k ((D.chart k y).symm z)).1‖ := by
+  obtain ⟨B₀, hB₀, hB₀k⟩ :=
+    hs₀.exists_eventually_abs_norm_chart_symm_sub_norm_le D hg hJ hα hρ₀ 1
+  obtain ⟨B₁, hB₁, hB₁k⟩ :=
+    hs₁.exists_eventually_abs_norm_chart_symm_sub_norm_le D hg hJ hα hρ₀ 1
+  refine ⟨min 1 (η / (2 * (B₀ + B₁ + 1))), lt_min one_pos (div_pos hη (by linarith)), ?_⟩
+  filter_upwards [hB₀k, hB₁k] with k hL₀ hL₁ y hyη hy₁ z hz
+  have hz1 := Metric.ball_subset_ball (min_le_left _ _) hz
+  have hBz : (B₀ + B₁ + 1) * ‖z‖ ≤ η / 2 :=
+    calc (B₀ + B₁ + 1) * ‖z‖ ≤ (B₀ + B₁ + 1) * (η / (2 * (B₀ + B₁ + 1))) := by
+          gcongr
+          exact (mem_ball_zero_iff.1 hz).le.trans (min_le_right _ _)
+      _ = η / 2 := by field_simp
+  -- The norms of the components move by at most `Bᵢ * ‖z‖` from the centre.
+  have h₀ := (abs_le.1 (hL₀ y z hz1)).1
+  have h₁ := (abs_le.1 (hL₁ y z hz1)).2
+  have hy : ‖s k y‖ ≤ ‖(s k y).1‖ := norm_prod_le_iff.2 ⟨le_rfl, hy₁⟩
+  have := mul_nonneg hB₀ (norm_nonneg z)
+  have := mul_nonneg hB₁ (norm_nonneg z)
+  have := norm_nonneg z
+  exact ⟨norm_pos_iff.1 (by linarith), norm_prod_le_iff.2 ⟨by linarith, by linarith⟩⟩
+
 include hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht
 
 /-- **The zeros of `∂` of the pencil quotient are uniformly separated.** Let `M` be closed,
@@ -945,8 +983,9 @@ theorem IsUniformlyTransverseQuotientDel.eventually_exists_rescaledDist_lt_of_le
       hρ₀ hη hη' hκ hs₀ hs₁ ht
   obtain ⟨C, hC⟩ :=
     IsAsymptoticallyHolomorphic.exists_norm_quotientDelReading_zero_le D hg hη hs₀ hs₁
-  obtain ⟨B₀, hB₀, hB₀k⟩ := hs₀.exists_eventually_norm_reading_sub_reading_le D hg hJ hα hρ₀ 1
-  obtain ⟨B₁, hB₁, hB₁k⟩ := hs₁.exists_eventually_norm_reading_sub_reading_le D hg hJ hα hρ₀ 1
+  obtain ⟨R, hR, hΔ⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_norm_le_two_mul_norm_fst_chart_symm D hg hJ hα
+      hρ₀ hη hs₀ hs₁
   have hnear := D.eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem hg hρ₀
     (S := fun k ↦ {y | (s k y).1 ≠ 0 ∧ ‖(s k y).2‖ ≤ ‖(s k y).1‖ ∧
       κ * ‖J.delFunction (pencilQuotient k (s k)) y‖ ≤
@@ -955,14 +994,14 @@ theorem IsUniformlyTransverseQuotientDel.eventually_exists_rescaledDist_lt_of_le
       J.delFunction (pencilQuotient k (s k)) a = 0}) (fun ε hε ↦ by
       -- The zero is read at a point `z` so close to `0` that the conditions on the components
       -- carry over from `y` to it.
-      set ε' := min ε (min 1 (η / (2 * (B₀ + B₁ + 1))))
-      have hε' : 0 < ε' := lt_min hε (lt_min one_pos (div_pos hη (by linarith)))
-      filter_upwards [hU, hC, hB₀k, hB₁k,
+      set ε' := min ε R
+      have hε' : 0 < ε' := lt_min hε hR
+      filter_upwards [hU, hC, hΔ,
         IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le D hJ hα hρ₀ hη hκ
-          hs₀ hs₁ ht₁, Filter.eventually_ge_atTop k₀,
+          hs₀ hs₁ ht₁,
         Real.eventually_mul_rpow_neg_half_lt (κ⁻¹ * C)
           (lt_min (by positivity : 0 < η' / 2 * r / 2) (by positivity : 0 < η' / 2 * ε' / 2))]
-        with k hUk hCk hL₀ hL₁ hηk hk₀ hsmall y ⟨hne, hy₁, hd⟩
+        with k hUk hCk hΔk hηk hsmall y ⟨hne, hy₁, hd⟩
       have hy : ‖s k y‖ ≤ ‖(s k y).1‖ := norm_prod_le_iff.2 ⟨le_rfl, hy₁⟩
       have hy₂ : ‖s k y‖ ≤ 2 * ‖(s k y).1‖ := hy.trans (by linarith [norm_nonneg (s k y).1])
       have hyη : η ≤ ‖s k y‖ := hηk y hne hy₂ hd
@@ -975,30 +1014,8 @@ theorem IsUniformlyTransverseQuotientDel.eventually_exists_rescaledDist_lt_of_le
               gcongr
               exact hu.trans_le (min_le_right _ _)
           _ = ε' := by field_simp
-      have hz1 : z ∈ Metric.ball (0 : StdSpace ι) 1 :=
-        mem_ball_zero_iff.2 (hzε.trans_le ((min_le_right _ _).trans (min_le_left _ _)))
-      have hBz : (B₀ + B₁ + 1) * ‖z‖ ≤ η / 2 :=
-        calc (B₀ + B₁ + 1) * ‖z‖ ≤ (B₀ + B₁ + 1) * (η / (2 * (B₀ + B₁ + 1))) := by
-              gcongr
-              exact hzε.le.trans ((min_le_right _ _).trans (min_le_right _ _))
-          _ = η / 2 := by field_simp
-      -- The readings of the components move by at most `Bᵢ * ‖z‖` from the centre.
-      have h₀ := hL₀ y z hz1 0 (Metric.mem_ball_self one_pos)
-      have h₁ := hL₁ y z hz1 0 (Metric.mem_ball_self one_pos)
-      have h₀' := norm_sub_norm_le (D.reading k y (fun y ↦ (s k y).1) 0)
-        (D.reading k y (fun y ↦ (s k y).1) z)
-      have h₁' := norm_sub_norm_le (D.reading k y (fun y ↦ (s k y).2) z)
-        (D.reading k y (fun y ↦ (s k y).2) 0)
-      rw [norm_sub_rev] at h₀'
-      simp only [D.norm_reading_apply_zero hk₀] at h₀' h₁'
-      simp only [norm_reading, sub_zero] at h₀ h₁ h₀' h₁'
-      have hB := mul_nonneg hB₀ (norm_nonneg z)
-      have hB₁z := mul_nonneg hB₁ (norm_nonneg z)
-      have hyη₁ := hyη.trans hy
-      refine ⟨z, hzε.trans_le (min_le_left _ _),
-        norm_pos_iff.1 (by linarith [hyη₁, norm_nonneg z]), ?_, hz0⟩
-      exact norm_prod_le_iff.2 ⟨by linarith [hyη₁, norm_nonneg (s k ((D.chart k y).symm z)).1],
-        by linarith [hyη₁, hB, hB₁z, norm_nonneg z]⟩) hρ
+      obtain ⟨h₀, h₂⟩ := hΔk y hyη hy₁ z (mem_ball_zero_iff.2 (hzε.trans_le (min_le_right _ _)))
+      exact ⟨z, hzε.trans_le (min_le_left _ _), h₀, h₂, hz0⟩) hρ
   filter_upwards [hnear] with k hk y hne hy₁ hd
   obtain ⟨a, ⟨ha₀, ha₁, ha⟩, hay⟩ := hk y ⟨hne, hy₁, hd⟩
   exact ⟨a, ha₀, ha₁, ha, hay⟩

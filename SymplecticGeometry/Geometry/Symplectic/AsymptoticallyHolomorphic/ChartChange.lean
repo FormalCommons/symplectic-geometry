@@ -105,6 +105,10 @@ sequence the bounds at the centres become bounds on balls of fixed radius.
   for an asymptotically holomorphic sequence `s` and a radius `R` there is `B ≥ 0` such that for
   large `k` the reading `f` of `s k` in every chart satisfies `‖f z - f w‖ ≤ B * ‖z - w‖` on the
   ball of radius `R`, by the previous bound for `r = 1` and the mean value inequality.
+* `IsAsymptoticallyHolomorphic.exists_eventually_abs_norm_chart_symm_sub_norm_le`: for an
+  asymptotically holomorphic sequence `s` and a radius `R` there is `B ≥ 0` such that for large
+  `k`, every centre `y` and every `z` in the ball of radius `R`,
+  `|‖s k ((D.chart k y).symm z)‖ - ‖s k y‖| ≤ B * ‖z‖`, by the previous bound at `w = 0`.
 * `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`:
   for an asymptotically holomorphic sequence `s` and `η > 0` there is `R > 0` such that for
   large `k`, at every centre `y` with `η ≤ ‖s k y‖`, the reading of `s k` has norm at least
@@ -731,6 +735,27 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_reading_sub_reading_l
     (f := D.reading k y (s k)) (C := B)
     (fun v hv ↦ (hkB y v hv).1.differentiableAt (by simp))
     (fun v hv ↦ (norm_fderiv_le_jetNormAt le_rfl _ v).trans (hkB y v hv).2.2.1) hw hz
+
+/-- **The norm of an asymptotically holomorphic sequence varies at most linearly in the
+rescaled charts.** Let `M` be a Hausdorff boundaryless manifold with the metric
+`g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form and `ρ₀ > 0`. For an
+asymptotically holomorphic sequence `s` and a radius `R` there is `B ≥ 0` such that, for `k`
+large, every centre `y` and every `z` in the open ball of radius `R`,
+`|‖s k ((D.chart k y).symm z)‖ - ‖s k y‖| ≤ B * ‖z‖`. -/
+theorem IsAsymptoticallyHolomorphic.exists_eventually_abs_norm_chart_symm_sub_norm_le [T2Space M]
+    [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) (R : ℝ) :
+    ∃ B ≥ 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, ∀ z ∈ ball (0 : StdSpace ι) R,
+      |‖s k ((D.chart k y).symm z)‖ - ‖s k y‖| ≤ B * ‖z‖ := by
+  obtain ⟨B, hB0, hB⟩ := hs.exists_eventually_norm_reading_sub_reading_le D hg hJ hα hρ₀ R
+  refine ⟨B, hB0, ?_⟩
+  filter_upwards [hB, Filter.eventually_ge_atTop k₀] with k hkB hk y z hz
+  have h := hkB y z hz 0 (mem_ball_self (pos_of_mem_ball hz))
+  rw [sub_zero] at h
+  rw [← D.norm_reading k y (s k) z, ← D.norm_reading_apply_zero hk y (s k)]
+  exact (abs_norm_sub_norm_le _ _).trans h
 
 /-- **The reading of a section stays away from zero on a ball of fixed radius.** Let `M` be a
 Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
