@@ -412,104 +412,6 @@ open Metric
 
 variable {A : ℝ}
 
-omit [DecidableEq σ] in
-/-- The linear coefficients of `w` and the entries of `quadraticPerturbationMatrix w` have norm at
-most `2` for `‖w‖ ≤ 1`. -/
-private theorem norm_apply_le_two {w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)} (hw : ‖w‖ ≤ 1)
-    (k : σ ⊕ Sym2 σ) : ‖w k‖ ≤ 2 :=
-  (PiLp.norm_apply_le w k).trans (hw.trans one_le_two)
-
-private theorem norm_quadraticPerturbationMatrix_apply_le_two
-    {w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)} (hw : ‖w‖ ≤ 1) (i j : σ) :
-    ‖quadraticPerturbationMatrix w i j‖ ≤ 2 :=
-  (norm_quadraticPerturbationMatrix_apply_le w i j).trans (by linarith)
-
-private theorem exists_quotientDelJetMap_fst_of_closure (K : ℝ) :
-    ∃ C, ∀ P : ℝ → (EuclideanSpace ℂ σ → ℂ) → Prop,
-      (∀ c : ℂ, ‖c‖ ≤ 2 → P 2 fun _ ↦ c) →
-      (∀ j, P 1 fun z ↦ z j) →
-      (∀ a b f g, P a f → P b g → P (a + b) fun z ↦ f z + g z) →
-      (∀ a b f g, P a f → P b g → P (a + b) fun z ↦ f z - g z) →
-      (∀ a b f g, P a f → P b g → P (2 * a * b) fun z ↦ f z * g z) →
-      (∀ (a : σ → ℝ) (f : σ → EuclideanSpace ℂ σ → ℂ), (∀ i, P (a i) (f i)) →
-        P (∑ i, a i) fun z ↦ ∑ i, f i z) →
-      ∀ h : EuclideanSpace ℂ σ → ℂ, P K (fun z ↦ (h z)⁻¹) →
-        (∀ i, P K fun z ↦ wirtingerDeriv h z (EuclideanSpace.single i 1)) →
-        ∀ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ 1 →
-          ∀ i, P C fun z ↦ (quotientDelJetMap h z w).1 i := by
-  apply Exists.intro
-  · intro P hc hz hadd hsub hmul hsum h hk hd w hw i
-    simp only [quotientDelJetMap_apply_fst_apply,
-      quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix, div_eq_mul_inv, sq, mul_inv]
-    repeat' first
-      | exact hk | exact hd _ | exact hz _
-      | apply hadd | apply hsub | apply hmul | (apply hsum; intro _) | apply hc
-    all_goals first
-      | exact norm_apply_le_two hw _ | exact norm_quadraticPerturbationMatrix_apply_le_two hw _ _
-      | norm_num
-
-private theorem exists_quotientDelJetMap_snd_of_closure (K : ℝ) :
-    ∃ C, ∀ P : ℝ → (EuclideanSpace ℂ σ → ℂ) → Prop,
-      (∀ c : ℂ, ‖c‖ ≤ 2 → P 2 fun _ ↦ c) →
-      (∀ j, P 1 fun z ↦ z j) →
-      (∀ a b f g, P a f → P b g → P (a + b) fun z ↦ f z + g z) →
-      (∀ a b f g, P a f → P b g → P (a + b) fun z ↦ f z - g z) →
-      (∀ a b f g, P a f → P b g → P (2 * a * b) fun z ↦ f z * g z) →
-      (∀ (a : σ → ℝ) (f : σ → EuclideanSpace ℂ σ → ℂ), (∀ i, P (a i) (f i)) →
-        P (∑ i, a i) fun z ↦ ∑ i, f i z) →
-      ∀ h : EuclideanSpace ℂ σ → ℂ, P K (fun z ↦ (h z)⁻¹) →
-        (∀ i, P K fun z ↦ wirtingerDeriv h z (EuclideanSpace.single i 1)) →
-        (∀ i j, P K fun z ↦ wirtingerDeriv
-          (fun y ↦ wirtingerDeriv h y (EuclideanSpace.single i 1)) z
-            (EuclideanSpace.single j 1)) →
-        ∀ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ 1 →
-          ∀ i j, P C fun z ↦ (quotientDelJetMap h z w).2 (EuclideanSpace.single j 1) i := by
-  apply Exists.intro
-  · intro P hc hz hadd hsub hmul hsum h hk hd hH w hw i j
-    simp only [quotientDelJetMap_apply_snd_apply_single_apply,
-      quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix, div_eq_mul_inv, sq,
-      pow_three, mul_inv]
-    repeat' first
-      | exact hk | exact hd _ | exact hH _ _ | exact hz _
-      | apply hadd | apply hsub | apply hmul | (apply hsum; intro _) | apply hc
-    all_goals first
-      | exact norm_apply_le_two hw _ | exact norm_quadraticPerturbationMatrix_apply_le_two hw _ _
-      | norm_num
-
-/-- **The entries of the jet map from its building blocks.** For every `K` there is a constant
-`C`, depending only on `K` and `σ`, with the following property. Let `P C f` be a property of a
-constant `C` and a function `f : EuclideanSpace ℂ σ → ℂ` that is monotone in `C`, holds with
-`C = 2` for the constants of norm at most `2` and with `C = 1` for the coordinate functions, and
-passes from `f` and `g` with constants `a` and `b` to `f + g` and `f - g` with `a + b`, to
-`f * g` with `2 * a * b`, and to sums over `σ` with the sum of the constants. If `P K` holds for
-`z ↦ (h z)⁻¹`, for the Wirtinger derivatives `z ↦ ∂ᵢh z` and for the second Wirtinger
-derivatives `z ↦ ∂ⱼ∂ᵢh z`, then `P C` holds for every coordinate and every matrix entry of
-`z ↦ quotientDelJetMap h z w`, for every `w` with `‖w‖ ≤ 1`. -/
-theorem exists_quotientDelJetMap_entries_of_closure (K : ℝ) :
-    ∃ C, ∀ P : ℝ → (EuclideanSpace ℂ σ → ℂ) → Prop,
-      (∀ a b f, P a f → a ≤ b → P b f) →
-      (∀ c : ℂ, ‖c‖ ≤ 2 → P 2 fun _ ↦ c) →
-      (∀ j, P 1 fun z ↦ z j) →
-      (∀ a b f g, P a f → P b g → P (a + b) fun z ↦ f z + g z) →
-      (∀ a b f g, P a f → P b g → P (a + b) fun z ↦ f z - g z) →
-      (∀ a b f g, P a f → P b g → P (2 * a * b) fun z ↦ f z * g z) →
-      (∀ (a : σ → ℝ) (f : σ → EuclideanSpace ℂ σ → ℂ), (∀ i, P (a i) (f i)) →
-        P (∑ i, a i) fun z ↦ ∑ i, f i z) →
-      ∀ h : EuclideanSpace ℂ σ → ℂ, P K (fun z ↦ (h z)⁻¹) →
-        (∀ i, P K fun z ↦ wirtingerDeriv h z (EuclideanSpace.single i 1)) →
-        (∀ i j, P K fun z ↦ wirtingerDeriv
-          (fun y ↦ wirtingerDeriv h y (EuclideanSpace.single i 1)) z
-            (EuclideanSpace.single j 1)) →
-        ∀ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ 1 →
-          (∀ i, P C fun z ↦ (quotientDelJetMap h z w).1 i) ∧
-            ∀ i j, P C fun z ↦ (quotientDelJetMap h z w).2 (EuclideanSpace.single j 1) i := by
-  obtain ⟨C₁, hC₁⟩ := exists_quotientDelJetMap_fst_of_closure (σ := σ) K
-  obtain ⟨C₂, hC₂⟩ := exists_quotientDelJetMap_snd_of_closure (σ := σ) K
-  exact ⟨max C₁ C₂, fun P hm hc hz hadd hsub hmul hsum h hk hd hH w hw ↦
-    ⟨fun i ↦ hm _ _ _ (hC₁ P hc hz hadd hsub hmul hsum h hk hd w hw i) (le_max_left _ _),
-      fun i j ↦ hm _ _ _ (hC₂ P hc hz hadd hsub hmul hsum h hk hd hH w hw i j)
-        (le_max_right _ _)⟩⟩
-
 section Pinned
 
 omit [DecidableEq σ]
@@ -647,6 +549,104 @@ private theorem isPinned_wirtingerDeriv_wirtingerDeriv (hh : JetBounded A h) (i 
     simpa only [iteratedFDeriv_succ_eq_comp_right, iteratedFDeriv_zero_eq_comp,
       Function.comp_apply, ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map] using
       norm_iteratedFDeriv_sub_le hh (k := 2) (by norm_num) hz
+
+omit [DecidableEq σ] in
+/-- The linear coefficients of `w` and the entries of `quadraticPerturbationMatrix w` have norm at
+most `2` for `‖w‖ ≤ 1`. -/
+private theorem norm_apply_le_two {w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)} (hw : ‖w‖ ≤ 1)
+    (k : σ ⊕ Sym2 σ) : ‖w k‖ ≤ 2 :=
+  (PiLp.norm_apply_le w k).trans (hw.trans one_le_two)
+
+private theorem norm_quadraticPerturbationMatrix_apply_le_two
+    {w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)} (hw : ‖w‖ ≤ 1) (i j : σ) :
+    ‖quadraticPerturbationMatrix w i j‖ ≤ 2 :=
+  (norm_quadraticPerturbationMatrix_apply_le w i j).trans (by linarith)
+
+private theorem exists_quotientDelJetMap_fst_of_closure (K : ℝ) :
+    ∃ C, ∀ P : ℝ → (EuclideanSpace ℂ σ → ℂ) → Prop,
+      (∀ c : ℂ, ‖c‖ ≤ 2 → P 2 fun _ ↦ c) →
+      (∀ j, P 1 fun z ↦ z j) →
+      (∀ a b f g, P a f → P b g → P (a + b) fun z ↦ f z + g z) →
+      (∀ a b f g, P a f → P b g → P (a + b) fun z ↦ f z - g z) →
+      (∀ a b f g, P a f → P b g → P (2 * a * b) fun z ↦ f z * g z) →
+      (∀ (a : σ → ℝ) (f : σ → EuclideanSpace ℂ σ → ℂ), (∀ i, P (a i) (f i)) →
+        P (∑ i, a i) fun z ↦ ∑ i, f i z) →
+      ∀ h : EuclideanSpace ℂ σ → ℂ, P K (fun z ↦ (h z)⁻¹) →
+        (∀ i, P K fun z ↦ wirtingerDeriv h z (EuclideanSpace.single i 1)) →
+        ∀ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ 1 →
+          ∀ i, P C fun z ↦ (quotientDelJetMap h z w).1 i := by
+  apply Exists.intro
+  · intro P hc hz hadd hsub hmul hsum h hk hd w hw i
+    simp only [quotientDelJetMap_apply_fst_apply,
+      quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix, div_eq_mul_inv, sq, mul_inv]
+    repeat' first
+      | exact hk | exact hd _ | exact hz _
+      | apply hadd | apply hsub | apply hmul | (apply hsum; intro _) | apply hc
+    all_goals first
+      | exact norm_apply_le_two hw _ | exact norm_quadraticPerturbationMatrix_apply_le_two hw _ _
+      | norm_num
+
+private theorem exists_quotientDelJetMap_snd_of_closure (K : ℝ) :
+    ∃ C, ∀ P : ℝ → (EuclideanSpace ℂ σ → ℂ) → Prop,
+      (∀ c : ℂ, ‖c‖ ≤ 2 → P 2 fun _ ↦ c) →
+      (∀ j, P 1 fun z ↦ z j) →
+      (∀ a b f g, P a f → P b g → P (a + b) fun z ↦ f z + g z) →
+      (∀ a b f g, P a f → P b g → P (a + b) fun z ↦ f z - g z) →
+      (∀ a b f g, P a f → P b g → P (2 * a * b) fun z ↦ f z * g z) →
+      (∀ (a : σ → ℝ) (f : σ → EuclideanSpace ℂ σ → ℂ), (∀ i, P (a i) (f i)) →
+        P (∑ i, a i) fun z ↦ ∑ i, f i z) →
+      ∀ h : EuclideanSpace ℂ σ → ℂ, P K (fun z ↦ (h z)⁻¹) →
+        (∀ i, P K fun z ↦ wirtingerDeriv h z (EuclideanSpace.single i 1)) →
+        (∀ i j, P K fun z ↦ wirtingerDeriv
+          (fun y ↦ wirtingerDeriv h y (EuclideanSpace.single i 1)) z
+            (EuclideanSpace.single j 1)) →
+        ∀ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ 1 →
+          ∀ i j, P C fun z ↦ (quotientDelJetMap h z w).2 (EuclideanSpace.single j 1) i := by
+  apply Exists.intro
+  · intro P hc hz hadd hsub hmul hsum h hk hd hH w hw i j
+    simp only [quotientDelJetMap_apply_snd_apply_single_apply,
+      quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix, div_eq_mul_inv, sq,
+      pow_three, mul_inv]
+    repeat' first
+      | exact hk | exact hd _ | exact hH _ _ | exact hz _
+      | apply hadd | apply hsub | apply hmul | (apply hsum; intro _) | apply hc
+    all_goals first
+      | exact norm_apply_le_two hw _ | exact norm_quadraticPerturbationMatrix_apply_le_two hw _ _
+      | norm_num
+
+/-- **The entries of the jet map from its building blocks.** For every `K` there is a constant
+`C`, depending only on `K` and `σ`, with the following property. Let `P C f` be a property of a
+constant `C` and a function `f : EuclideanSpace ℂ σ → ℂ` that is monotone in `C`, holds with
+`C = 2` for the constants of norm at most `2` and with `C = 1` for the coordinate functions, and
+passes from `f` and `g` with constants `a` and `b` to `f + g` and `f - g` with `a + b`, to
+`f * g` with `2 * a * b`, and to sums over `σ` with the sum of the constants. If `P K` holds for
+`z ↦ (h z)⁻¹`, for the Wirtinger derivatives `z ↦ ∂ᵢh z` and for the second Wirtinger
+derivatives `z ↦ ∂ⱼ∂ᵢh z`, then `P C` holds for every coordinate and every matrix entry of
+`z ↦ quotientDelJetMap h z w`, for every `w` with `‖w‖ ≤ 1`. -/
+theorem exists_quotientDelJetMap_entries_of_closure (K : ℝ) :
+    ∃ C, ∀ P : ℝ → (EuclideanSpace ℂ σ → ℂ) → Prop,
+      (∀ a b f, P a f → a ≤ b → P b f) →
+      (∀ c : ℂ, ‖c‖ ≤ 2 → P 2 fun _ ↦ c) →
+      (∀ j, P 1 fun z ↦ z j) →
+      (∀ a b f g, P a f → P b g → P (a + b) fun z ↦ f z + g z) →
+      (∀ a b f g, P a f → P b g → P (a + b) fun z ↦ f z - g z) →
+      (∀ a b f g, P a f → P b g → P (2 * a * b) fun z ↦ f z * g z) →
+      (∀ (a : σ → ℝ) (f : σ → EuclideanSpace ℂ σ → ℂ), (∀ i, P (a i) (f i)) →
+        P (∑ i, a i) fun z ↦ ∑ i, f i z) →
+      ∀ h : EuclideanSpace ℂ σ → ℂ, P K (fun z ↦ (h z)⁻¹) →
+        (∀ i, P K fun z ↦ wirtingerDeriv h z (EuclideanSpace.single i 1)) →
+        (∀ i j, P K fun z ↦ wirtingerDeriv
+          (fun y ↦ wirtingerDeriv h y (EuclideanSpace.single i 1)) z
+            (EuclideanSpace.single j 1)) →
+        ∀ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ 1 →
+          (∀ i, P C fun z ↦ (quotientDelJetMap h z w).1 i) ∧
+            ∀ i j, P C fun z ↦ (quotientDelJetMap h z w).2 (EuclideanSpace.single j 1) i := by
+  obtain ⟨C₁, hC₁⟩ := exists_quotientDelJetMap_fst_of_closure (σ := σ) K
+  obtain ⟨C₂, hC₂⟩ := exists_quotientDelJetMap_snd_of_closure (σ := σ) K
+  exact ⟨max C₁ C₂, fun P hm hc hz hadd hsub hmul hsum h hk hd hH w hw ↦
+    ⟨fun i ↦ hm _ _ _ (hC₁ P hc hz hadd hsub hmul hsum h hk hd w hw i) (le_max_left _ _),
+      fun i j ↦ hm _ _ _ (hC₂ P hc hz hadd hsub hmul hsum h hk hd hH w hw i j)
+        (le_max_right _ _)⟩⟩
 
 /-- **Bounds on the jet map.** For `1 ≤ A` there is a constant `C`, depending only on `A` and the
 index type `σ`, such that for every `h` that is `C³` on the unit ball of `EuclideanSpace ℂ σ`
