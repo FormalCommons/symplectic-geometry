@@ -38,6 +38,16 @@ after the action of the coordinate of `p`, so the isomorphism is the library's
 `F`. Since `[op g • p, w] = [p, g • w]`, replacing `p` by `op g • p` precomposes it with the
 derivative of `w ↦ g • w` at `v`.
 
+If moreover `G` acts linearly on a normed space `E` and `L : E ≃L[𝕜] T_v F` intertwines that
+action with the derivatives at `v` of the action on `F`, then `[p, e] ↦ (mfderivMkEquiv p) (L e)`
+does not depend on `p`, by the last rule, and identifies the associated vector bundle `P ×_G E`
+fibrewise with the vertical spaces along the section. Over the base set of a trivialization of
+`P` at `b₀`, the image of a vector of coordinate `c` is the derivative at `(b, v)` of the inverse
+of the trivialization at `b₀` of `P ×_G F`, applied to `(0, L c)`; so these maps form a smooth map
+into the pull-back of the vertical bundle along the section, as the derivatives of `v ↦ (x, v)`
+do for a product in `SymplecticGeometry.contMDiff_mfderivProdMkKerEquiv`, whose proof the
+smoothness proof here follows.
+
 ## Main definitions
 
 * `TauCeti.AssociatedBundle.fixedPointSection G P hv`: the section `b ↦ [p, v]` through a fixed
@@ -46,6 +56,9 @@ derivative of `w ↦ g • w` at `v`.
 * `TauCeti.AssociatedBundle.mfderivMkEquiv IB IG hn hv p`: the derivative at `v` of
   `w ↦ [p, w]`, as a continuous linear isomorphism from the tangent space of `F` at `v` onto the
   vertical space at `fixedPointSection G P hv b`.
+* `TauCeti.AssociatedBundle.fixedPointVerticalEquiv IB IG hn hv L b`: for a linear model `E` and
+  an isomorphism `L` from `E` onto the tangent space of `F` at `v`, the isomorphism from the fibre
+  of `P ×_G E` over `b` onto the vertical space at `fixedPointSection G P hv b`.
 
 ## Main results
 
@@ -53,6 +66,8 @@ derivative of `w ↦ g • w` at `v`.
   point `p` of the fibre of `P` over `b`.
 * `TauCeti.AssociatedBundle.trivializationAt_fixedPointSection_snd`: it reads as `v` in the
   trivialization of the associated bundle at any point whose base set contains `b`.
+* `TauCeti.AssociatedBundle.trivializationAt_symm_fixedPointSection`: the inverse of that
+  trivialization sends `(b, v)` to the value of the section at `b`.
 * `TauCeti.AssociatedBundle.continuous_fixedPointSection` and
   `TauCeti.AssociatedBundle.contMDiff_fixedPointSection`: it is continuous, and `C^n` into the
   charted total space.
@@ -62,6 +77,13 @@ derivative of `w ↦ g • w` at `v`.
 * `TauCeti.AssociatedBundle.coe_mfderivMkEquiv_apply`: `mfderivMkEquiv` is that derivative.
 * `TauCeti.AssociatedBundle.mfderivMkEquiv_smul_apply`: the isomorphism at `op g • p` is that at
   `p` after the derivative at `v` of `w ↦ g • w`.
+* `TauCeti.AssociatedBundle.fixedPointVerticalEquiv_mk`: for an intertwining `L`, it sends
+  `[p, e]` to `mfderivMkEquiv` at `p` of `L e`, for every `p`.
+* `TauCeti.AssociatedBundle.coe_fixedPointVerticalEquiv_apply_of_mem`: its form in a
+  trivialization.
+* `TauCeti.AssociatedBundle.contMDiff_fixedPointVerticalEquiv`: these isomorphisms form a `C^m`
+  map from `P ×_G E` to the pull-back of the vertical bundle along the section, in the form that
+  `SymplecticGeometry.Bundle.symplecticChernNumber_congr` takes.
 
 ## References
 
@@ -418,6 +440,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜
   [DistribMulAction G E] [SMulCommClass G 𝕜 E] [ContinuousSMul G E]
   [ContMDiffSMul IG IF n G F] [ContMDiffSMul IG 𝓘(𝕜, E) n G E] [ContMDiffFiberBundle n G P IB IG]
 
+-- The instance `ContMDiffFiberBundle 1` of `P ×_G F` makes its charted total space a `C^1`
+-- manifold, as the statement of `hD` needs; `TauCeti.AssociatedBundle.contMDiffFiberBundle` is
+-- not an instance.
 /-- **The vertical bundle along a fixed-point section is associated to a linear model.** Let `L`
 identify a normed space `E`, on which `G` acts linearly and `C^n`, with the tangent space of `F`
 at a fixed point `v`, intertwining the action on `E` with the derivative at `v` of the action on
