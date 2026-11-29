@@ -183,6 +183,12 @@ theorem zeroSection_def [∀ b, Zero (E b)] (b : B) :
     zeroSection F E b = homeomorph F E (Bundle.zeroSection F E b) :=
   (rfl)
 
+/-- Back in the bundle's total space, the zero section is Mathlib's `Bundle.zeroSection`. -/
+@[simp]
+theorem homeomorph_symm_zeroSection [∀ b, Zero (E b)] (b : B) :
+    (homeomorph F E).symm (zeroSection F E b) = Bundle.zeroSection F E b := by
+  simp [zeroSection_def]
+
 variable {n : ℕ∞ω} {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*} [TopologicalSpace HB]
   {IB : ModelWithCorners 𝕜 EB HB} [TopologicalSpace B] [ChartedSpace HB B]

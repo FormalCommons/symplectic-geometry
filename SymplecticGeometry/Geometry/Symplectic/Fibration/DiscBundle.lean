@@ -45,9 +45,8 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 The vanishing of the pull-back of `ω_A` along the zero section is checked on `Q`: the zero section
 composed with the projection of `Q` is the composite of `q ↦ (q, 0)` with the quotient map
 `Q × ℂ → L`, so the pull-back to `Q` is that of Weinstein's form along `q ↦ (q, 0)`, which
-vanishes since `μ 0 = 0` and the fundamental vector fields vanish at `0`
-(`SymplecticGeometry.mpullback_prodMk_weinsteinForm_eq_zero`). The projection of `Q` is
-a surjective submersion, so pulling back along it is injective.
+vanishes since `μ 0 = 0` (`SymplecticGeometry.mpullback_prodMk_weinsteinForm_eq_zero`).
+The projection of `Q` is a surjective submersion, so pulling back along it is injective.
 
 ## References
 
@@ -139,8 +138,7 @@ theorem mpullback_zeroSection_modelForm (τ : SmoothForm IB B ℝ 2)
       (contMDiff_id.prodMk contMDiff_const) (AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _)
       AssociatedBundle.zeroSection_comp_projContMDiffMap, mpullback_chartedMk_associatedForm]
     exact mpullback_prodMk_weinsteinForm_eq_zero
-      (PowerModel.isEquivariantMomentMap_neg_momentMap k) A
-      (PowerModel.fundamentalVectorField_zero k) (PowerModel.momentMap_zero k)
+      (PowerModel.isEquivariantMomentMap_neg_momentMap k) A (PowerModel.momentMap_zero k)
   rw [modelForm_def, map_add, hω, add_zero, SmoothForm.mpullback_mpullback,
     SmoothForm.mpullback_eq_self_of_eq_id _ ManifoldTotalSpace.projContMDiffMap_comp_zeroSection]
 
