@@ -10,8 +10,10 @@ public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
+import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
@@ -69,6 +71,10 @@ functions.
   `SymplecticGeometry.norm_wirtingerDeriv_comp_complexToRealEuclideanIsometry`), and so do those
   of the derivatives of the two `∂̄` in a fixed direction
   (`SymplecticGeometry.norm_fderiv_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`).
+* `SymplecticGeometry.wirtingerDeriv_comp_complexToRealEuclideanIsometry_euclidean_apply`,
+  `SymplecticGeometry.norm_adjoint_wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`: for
+  a map `g : StdSpace ι → ℂ^κ`, coordinate `i` of `∂(g ∘ e)` is the flat `∂` of `g_i` read through
+  `e`, and the norm of `∂(g ∘ e)(u)† y` is that of the covector `Σ_i conj (y_i) ∂g_i(e u)`.
 
 ## Implementation notes
 
@@ -404,6 +410,43 @@ theorem norm_wirtingerDeriv_comp_complexToRealEuclideanIsometry (f : StdSpace ι
     ext v
     simp [wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply]
   rw [← (wirtingerDeriv _ u).norm_restrictScalars (𝕜' := ℝ), h]
+  exact ContinuousLinearMap.opNorm_comp_linearIsometryEquiv _ _
+
+/-- For the isometry `e = complexToRealEuclideanIsometry ι` and a map `g : StdSpace ι → ℂ^κ`
+differentiable at `e u`, coordinate `i` of the Wirtinger derivative of `g ∘ e` at `u`, applied to
+`v`, is the flat `∂` of the component `g_i = fun x ↦ g x i` at `e u`, applied to `e v`. -/
+theorem wirtingerDeriv_comp_complexToRealEuclideanIsometry_euclidean_apply {κ : Type*}
+    [Fintype κ] {g : StdSpace ι → EuclideanSpace ℂ κ} {u : EuclideanSpace ℂ ι}
+    (hg : DifferentiableAt ℝ g (complexToRealEuclideanIsometry ι u)) (v : EuclideanSpace ℂ ι)
+    (i : κ) :
+    wirtingerDeriv (g ∘ complexToRealEuclideanIsometry ι) u v i =
+      flatDel (fun x ↦ g x i) (complexToRealEuclideanIsometry ι u)
+        (complexToRealEuclideanIsometry ι v) := by
+  rw [wirtingerDeriv_euclidean_apply
+    (hg.comp u (complexToRealEuclideanIsometry ι).differentiableAt)]
+  exact wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply (fun x ↦ g x i) u v
+
+/-- For the isometry `e = complexToRealEuclideanIsometry ι` and a map `g : StdSpace ι → ℂ^κ`
+differentiable at `e u`, the adjoint of the Wirtinger derivative of `g ∘ e` at `u`, applied to `y`,
+has the norm of the covector `Σ_i conj (y_i) ∂g_i(e u)` on `StdSpace ι`, for the flat `∂` of the
+components `g_i`. -/
+theorem norm_adjoint_wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply {κ : Type*}
+    [Fintype κ] {g : StdSpace ι → EuclideanSpace ℂ κ} {u : EuclideanSpace ℂ ι}
+    (hg : DifferentiableAt ℝ g (complexToRealEuclideanIsometry ι u)) (y : EuclideanSpace ℂ κ) :
+    ‖ContinuousLinearMap.adjoint (wirtingerDeriv (g ∘ complexToRealEuclideanIsometry ι) u) y‖ =
+      ‖∑ i, starRingEnd ℂ (y i) •
+        flatDel (fun x ↦ g x i) (complexToRealEuclideanIsometry ι u)‖ := by
+  set e := complexToRealEuclideanIsometry ι
+  set T := wirtingerDeriv (g ∘ e) u
+  have hT (i : κ) (v : EuclideanSpace ℂ ι) : T v i = flatDel (fun x ↦ g x i) (e u) (e v) :=
+    wirtingerDeriv_comp_complexToRealEuclideanIsometry_euclidean_apply hg v i
+  have hS : ((innerSL ℂ y).comp T).restrictScalars ℝ =
+      (∑ i, starRingEnd ℂ (y i) • flatDel (fun x ↦ g x i) (e u)) ∘L
+        (e.toContinuousLinearEquiv : EuclideanSpace ℂ ι →L[ℝ] StdSpace ι) := by
+    ext1 v
+    simp [PiLp.inner_apply, hT, mul_comm]
+  rw [← innerSL_apply_norm ℂ, ← ContinuousLinearMap.innerSL_apply_comp,
+    ← ((innerSL ℂ y).comp T).norm_restrictScalars (𝕜' := ℝ), hS]
   exact ContinuousLinearMap.opNorm_comp_linearIsometryEquiv _ _
 
 end Wirtinger
