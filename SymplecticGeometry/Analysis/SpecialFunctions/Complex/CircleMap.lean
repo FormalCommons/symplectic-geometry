@@ -8,8 +8,9 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleMap
 public import Mathlib.Topology.Path
 
+public import TauCeti.Topology.Homotopy.AddCircle
+
 import TauCeti.Analysis.SpecialFunctions.Complex.CircleMap
-import TauCeti.Topology.Homotopy.AddCircle
 
 /-!
 # Circles as loops, and the halves of a circle
@@ -32,6 +33,7 @@ the second.
 
 ## Main results
 
+* `circlePath_def`: `circlePath z₀ r θ` is `Function.Periodic.loop` of `circleMap z₀ r` at `θ`.
 * `circlePath_apply`: `circlePath z₀ r θ t = circleMap z₀ r (θ + 2πt)`.
 * `im_le_circleMap_im`: for `θ ∈ [0, π]`, `z₀.im ≤ (circleMap z₀ r θ).im`.
 * `circleMap_im_le_im`: for `θ ∈ [π, 2π]`, `(circleMap z₀ r θ).im ≤ z₀.im`.
@@ -48,10 +50,19 @@ noncomputable def circlePath (z₀ : ℂ) (r θ : ℝ) :
   (periodic_circleMap z₀ r).loop
     ((TauCeti.continuous_circleMap_uncurry z₀).comp (f := fun θ : ℝ ↦ (r, θ)) (by fun_prop)) θ
 
+/-- `circlePath z₀ r θ` is the loop that `Function.Periodic.loop` builds from the `2π`-periodic
+curve `circleMap z₀ r` at the angle `θ`, for any proof `hγ` that `circleMap z₀ r` is
+continuous. -/
+theorem circlePath_def (z₀ : ℂ) (r θ : ℝ) (hγ : Continuous (circleMap z₀ r)) :
+    circlePath z₀ r θ = (periodic_circleMap z₀ r).loop hγ θ :=
+  (rfl)
+
 @[simp]
 theorem circlePath_apply (z₀ : ℂ) (r θ : ℝ) (t : unitInterval) :
     circlePath z₀ r θ t = circleMap z₀ r (θ + 2 * π * t) := by
-  simp [circlePath, mul_comm]
+  simp [circlePath_def z₀ r θ
+    ((TauCeti.continuous_circleMap_uncurry z₀).comp (f := fun θ : ℝ ↦ (r, θ)) (by fun_prop)),
+    mul_comm]
 
 /-- Between the angles `0` and `π`, a circle of radius `r ≥ 0` lies on or above its centre. -/
 theorem im_le_circleMap_im {z₀ : ℂ} {r θ : ℝ} (hr : 0 ≤ r) (hθ : θ ∈ Icc 0 π) :
