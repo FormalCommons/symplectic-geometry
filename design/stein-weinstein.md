@@ -1749,7 +1749,8 @@ containing `ι '' closedBall 0 1`:
       `u₀ + η < u_V < u_T < u₃`, let `R₀` be smooth and nondecreasing,
       `R_q` on `Iic u_V` and `R_T` on `Ici u_T`, and
       `R_p u = smoothedMax w_R (R₀ u) (R_a u - a)`; on `Iic u_T` this is
-      `R₀ u`, as `R_a u ≤ 7 * δ` there. Let
+      `R₀ u`, as there `R_a u < χ̃ u r₀ < 8 * r₀ < R_q ≤ R₀ u` (`ψ u = χ̃ u`
+      below `u₃`, and `r_a < r₀`). Let
       `R_s u = smoothedMax w_R C_L (R_p u + a + 6 * δ / 5)` and
       `P_u R = P (R - R_p u) + S (R - R_s u)`. `R_p` and `R_s` are smooth
       and nondecreasing, so `∂P_u/∂u ≤ 0`.
