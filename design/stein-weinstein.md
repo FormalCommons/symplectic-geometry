@@ -4337,15 +4337,15 @@ same sets. Steps:
    `k` and `y`, by the `3`-jet bound of asymptotic holomorphy carried
    over the ball (`IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`)
    and the bounds on the pushed-forward structure.
-3. Lemma 16 (`exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq`,
-   #10133), with `δ = η`, the radius `min 1 (η / (2 * c))` and
+3. Lemma 16 (#10133), in the form `exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq`,
+   with `δ = η`, a radius `0 < r ≤ 1` that depends only on `c` and `η`, and
    `finrank ℝ (StdSpace ι) = finrank ℝ (EuclideanSpace ℂ ι)`, gives a
    zero `z_a` with `‖z_a‖ ≤ 2 η⁻¹ κ⁻¹ C k ^ (-1/2)`; `a =
    (D.chart k y).symm z_a` is a zero of $\nabla's$ by
    `delReading_eq_zero_iff`, and `rescaledDist I k a y < ρ` for `k`
    large (`eventually_forall_rescaledDist_symm_le`).
 4. Separation: at a zero `a`, the same lemma in the chart at `a` makes
-   `0` the only zero in the ball of radius `min 1 (η / (2 * c))`; a zero
+   `0` the only zero in the ball of radius `r`; a zero
    `b` with `rescaledDist I k a b < 2 * ρ₁` lies in the image of that
    ball for `ρ₁` small, by the comparison of distances of
    `RescaledChart.lean` (`IsComparisonRadius`,
