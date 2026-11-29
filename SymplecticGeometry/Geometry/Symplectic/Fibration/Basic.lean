@@ -157,14 +157,12 @@ nondegenerate, then its pull-back along each fibre inclusion of `e` is a nondege
 model fibre. -/
 theorem IsVerticallyNondegenerate.isNondegenerate_mpullback_fiberInclusionMap
     (hτ : IsVerticallyNondegenerate IB proj τ)
-    {e : Trivialization F proj} (he : ContMDiffOn IM (IB.prod IF) ∞ e e.source)
-    (he_symm : ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target) {b : B}
-    (hb : b ∈ e.baseSet) :
+    {e : Trivialization F proj} (he : e.IsContMDiff ∞ IB IF IM) {b : B} (hb : b ∈ e.baseSet) :
     IsNondegenerate
       (SmoothForm.mpullback (e.fiberInclusionMap hb)
-        (e.contMDiff_fiberInclusionMap he_symm hb) τ) := by
+        (e.contMDiff_fiberInclusionMap he.contMDiffOn_symm hb) τ) := by
   have hd : e.toOpenPartialHomeomorph.MDifferentiable IM (IB.prod IF) :=
-    ⟨he.mdifferentiableOn (by simp), he_symm.mdifferentiableOn (by simp)⟩
+    he.mdifferentiable (by simp)
   rw [isNondegenerate_iff_separatingLeft]
   intro v u hu
   exact (e.nondegenerate_restrict_ker_mfderiv_iff_separatingLeft hd hb _ τ v).1

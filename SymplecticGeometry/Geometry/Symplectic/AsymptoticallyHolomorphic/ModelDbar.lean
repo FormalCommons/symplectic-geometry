@@ -53,6 +53,10 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `SymplecticGeometry.contDiffAt_modelDbarWith`: where `f` is `C^(n + 1)` and `J` is `C^n`, all
   three are `C^n`, and so are the flat and the model `∂`
   (`SymplecticGeometry.contDiffAt_flatDelWith`, `SymplecticGeometry.contDiffAt_modelDelWith`).
+* `SymplecticGeometry.jetNormAt_flatDelWith_le`: there, for `n = r`, the `r`-jet norm of the
+  flat `∂` of `f` at `z` is at most `2 ^ r` times the `(r + 1)`-jet norm of `f` times
+  `max 1 (jetNormAt ℝ r J z)` (from `SymplecticGeometry.jetNormAt_bilinear_le` applied to
+  `ContinuousLinearMap.compL`).
 * `SymplecticGeometry.exists_jetNormAt_modelConnection_le`: since `ω₀(z, ·)` is linear in `z`,
   the `r`-jet norm of `modelConnection f` at `z` is at most a constant, depending only on `r`,
   times `1 + ‖z‖` and the `(r + 1)`-jet norm of `f` at `z`
@@ -403,6 +407,48 @@ theorem contDiffAt_flatDelWith {n : ℕ∞} {f : StdSpace ι → ℂ} {z : StdSp
     (hJ : ContDiffAt ℝ n J z) (hf : ContDiffAt ℝ (n + 1) f z) :
     ContDiffAt ℝ n (flatDelWith J f) z :=
   hJ.complexLinearPartContinuousLinearMap _ (hf.fderiv_right le_rfl)
+
+/-- **Jets of the flat `∂`.** At a point `z` where `J` is `C^r` and `f` is `C^(r + 1)`, the
+`r`-jet norm at `z` of the flat `∂` of `f` for `J` is at most `2 ^ r` times the `(r + 1)`-jet norm
+of `f` at `z` times `max 1 (jetNormAt ℝ r J z)`. -/
+theorem jetNormAt_flatDelWith_le {r : ℕ} {f : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hJ : ContDiffAt ℝ r J z) (hf : ContDiffAt ℝ (r + 1 : ℕ) f z) :
+    jetNormAt ℝ r (flatDelWith J f) z ≤
+      2 ^ r * jetNormAt ℝ (r + 1) f z * max 1 (jetNormAt ℝ r J z) := by
+  set B := compL ℝ (StdSpace ι) (StdSpace ι) ℂ
+  -- The flat `∂` is `½ (df - i (df ∘ J))`, and `(ℓ, A) ↦ ℓ ∘ A` is bilinear.
+  have heq : flatDelWith J f =
+      (2⁻¹ : ℝ) • (fderiv ℝ f + (-Complex.I) • fun w ↦ B (fderiv ℝ f w) (J w)) := by
+    funext w
+    ext v
+    simp [flatDelWith_apply, B, sub_eq_add_neg]
+  have hf' : ContDiffAt ℝ ((r : ℕ∞) + 1) f z := by exact_mod_cast hf
+  have hd : ContDiffAt ℝ r (fderiv ℝ f) z := hf'.fderiv_right le_rfl
+  have hc : ContDiffAt ℝ r (fun w ↦ B (fderiv ℝ f w) (J w)) z :=
+    (contDiffAt_const.clm_apply hd).clm_apply hJ
+  set F := jetNormAt ℝ (r + 1) f z
+  set M := max 1 (jetNormAt ℝ r J z)
+  have hdF : jetNormAt ℝ r (fderiv ℝ f) z ≤ F := by
+    have := jetNormAt_succ (𝕜 := ℝ) r f z
+    linarith [norm_nonneg (f z)]
+  have hF : 0 ≤ F := jetNormAt_nonneg _ _ _
+  have hM : 1 ≤ M := le_max_left _ _
+  have hJM : jetNormAt ℝ r J z ≤ M := le_max_right _ _
+  have h2 : (1 : ℝ) ≤ 2 ^ r := one_le_pow₀ (by norm_num)
+  have hB : jetNormAt ℝ r (fun w ↦ B (fderiv ℝ f w) (J w)) z ≤ 2 ^ r * F * M := by
+    refine (jetNormAt_bilinear_le B hd hJ).trans (le_of_le_of_eq (b := 2 ^ r * 1 * F * M) ?_
+      (by ring))
+    have := jetNormAt_nonneg (𝕜 := ℝ) r J z
+    have := jetNormAt_nonneg (𝕜 := ℝ) r (fderiv ℝ f) z
+    gcongr
+    exact norm_compL_le ℝ _ _ _
+  rw [heq, jetNormAt_smul]
+  refine (mul_le_mul_of_nonneg_left (jetNormAt_add_le hd (g := (-Complex.I) • _)
+    (hc.const_smul (-Complex.I)))
+    (norm_nonneg _)).trans ?_
+  rw [jetNormAt_smul, norm_neg, Complex.norm_I, one_mul, Real.norm_of_nonneg (by norm_num)]
+  nlinarith [mul_le_mul_of_nonneg_left hM hF, mul_le_mul_of_nonneg_right h2 (mul_nonneg hF
+    (zero_le_one.trans hM))]
 
 /-! ### The model `∂̄` for a field of structures -/
 
