@@ -4027,8 +4027,11 @@ derivative more, which peak sections and the sections of part 64 have.
    needed) with `‖gaussianDel c f z - U z‖` and
    `‖fderiv ℝ (gaussianDel c f) z - L z‖` at most `C * (ε + ε')` there,
    `ε'` the bound on the conjugate derivatives of the jet and `C`
-   depending on `c`, `n` and `r₀`, since `L` drops the conjugate terms
-   (`exists_finset_mvPolynomial_model_gaussianDel`).
+   depending on `c`, `n` and `r₀`, since `L` drops the conjugate terms.
+   The cover is fixed before `δ` and `f` (`exists_finset_polydisc_cover`),
+   so that the number of models depends only on `c` and `n`, and
+   `exists_mvPolynomial_model_gaussianDel` gives the models on each of
+   its polydiscs.
 5. *The bad parameters are near a rational image.* Call `w` bad at `z`
    for `(U, L)` if `U z = W_w z` and `(L z - DW_w z) v = 0` for a unit
    `v`, where `W_w = gaussianDel c (quadraticPerturbation w)`; both are

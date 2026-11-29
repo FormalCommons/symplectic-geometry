@@ -88,34 +88,60 @@ private theorem model_error_le {n : ℕ} {c ρ ε t : ℝ} (d : ℕ) (hρ0 : 0 �
         linarith
     _ = _ := by ring
 
+/-- A parameter `w` that is not nearly bad at `z` in direction `v`: if the values `U` and
+`L` of a model of `gaussianDel c f` and of its derivative are within `e` of them, and no
+`(e + η)`-perturbation of the model makes `w` bad, then at a point where
+`gaussianDel c f - gaussianDel c (quadraticPerturbation w)` is `η`-small its derivative is at
+least `η` on `v`. -/
+private theorem le_norm_fderiv_gaussianDel_sub {c e η : ℝ} {f : EuclideanSpace ℂ σ → ℂ}
+    {w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)} {z v U L : EuclideanSpace ℂ σ}
+    (hf : DifferentiableAt ℝ (gaussianDel c f) z)
+    (hU : ‖gaussianDel c f z - U‖ ≤ e) (hL : ‖fderiv ℝ (gaussianDel c f) z v - L‖ ≤ e)
+    (hz : ‖(gaussianDel c f - gaussianDel c (quadraticPerturbation w)) z‖ ≤ η)
+    (hbad : ‖U - gaussianDel c (quadraticPerturbation w) z‖ ≤ e + η →
+      ‖L - fderiv ℝ (gaussianDel c (quadraticPerturbation w)) z v‖ ≤ e + η → False) :
+    η ≤ ‖fderiv ℝ (gaussianDel c f - gaussianDel c (quadraticPerturbation w)) z v‖ := by
+  rw [fderiv_sub hf (differentiable_gaussianDel_quadraticPerturbation c w z),
+    sub_apply]
+  rw [Pi.sub_apply] at hz
+  refine le_of_not_gt fun hlt ↦ hbad ?_ ?_
+  · exact (norm_sub_le_norm_sub_add_norm_sub _ (gaussianDel c f z) _).trans
+      (add_le_add ((norm_sub_rev _ _).trans_le hU) hz)
+  · exact (norm_sub_le_norm_sub_add_norm_sub _ (fderiv ℝ (gaussianDel c f) z v) _).trans
+      (add_le_add ((norm_sub_rev _ _).trans_le hL) hlt.le)
+
+/-- The comparison of constants: if `δ / (C₂ d' ^ a)` is at most `C₁` times the defect
+`K (η + (d + 1) / 2 ^ d) + η`, where `d' = (D₀ + 1) (d + 1)`, then `δ` is at most a constant
+times `(d + 1) ^ a (η + (d + 1) / 2 ^ d)`. -/
+private theorem le_mul_pow_mul_add_div_two_pow {C₁ C₂ K η δ : ℝ} {D₀ d a : ℕ} (hC₂ : 0 < C₂)
+    (hK : 0 ≤ K) (hη : 0 ≤ η)
+    (h : δ / (C₂ * (((D₀ + 1) * (d + 1) : ℕ) : ℝ) ^ a) ≤
+      C₁ * (K * (η + ((d : ℝ) + 1) / 2 ^ d) + η)) :
+    δ ≤ C₂ * ((D₀ : ℝ) + 1) ^ a * |C₁| * (K + 1) * ((d : ℝ) + 1) ^ a *
+      (η + ((d : ℝ) + 1) / 2 ^ d) := by
+  set X := ((d : ℝ) + 1) / 2 ^ d
+  have hX : 0 ≤ X := by positivity
+  have hd' : (((D₀ + 1) * (d + 1) : ℕ) : ℝ) = ((D₀ : ℝ) + 1) * ((d : ℝ) + 1) := by push_cast; ring
+  rw [hd'] at h
+  have hpos : 0 < C₂ * (((D₀ : ℝ) + 1) * ((d : ℝ) + 1)) ^ a := by positivity
+  rw [div_le_iff₀' hpos] at h
+  calc δ ≤ C₂ * (((D₀ : ℝ) + 1) * ((d : ℝ) + 1)) ^ a * (|C₁| * ((K + 1) * (η + X))) := by
+        refine h.trans (mul_le_mul_of_nonneg_left ?_ hpos.le)
+        exact (mul_le_mul_of_nonneg_right (le_abs_self C₁) (by nlinarith)).trans
+          (mul_le_mul_of_nonneg_left (by nlinarith) (abs_nonneg C₁))
+    _ = _ := by rw [mul_pow]; ring
+
 variable (σ) in
-/-- **The local step of Giroux's Lemma 14.** For every `c : ℝ` there are `r₀ > 0`, `p > 0` and
-`δ₀ > 0`, depending only on `c` and `n = card σ`, with the following property. Let `0 < δ < δ₀`
-and `η = δ / log (1 / δ) ^ p`, and let `f : ℂⁿ → ℂ` be real `C³` with `2`-jet norm at most `1` at
-every point of the unit ball, where also each conjugate Wirtinger derivative
-`y ↦ ∂̄ⱼ f(y)` has `2`-jet norm at most `η`. Then some `w` with `‖w‖ ≤ δ` makes
-`gaussianDel c (f - quadraticPerturbation w)` real transverse to `0` with constant `η` on
-`closedBall 0 r₀`. -/
-theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
-    ∃ r₀ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
-      ∀ f : EuclideanSpace ℂ σ → ℂ,
-        (∀ z ∈ ball 0 1, ContDiffAt ℝ 3 f z ∧ jetNormAt ℝ 2 f z ≤ 1) →
-        (∀ z ∈ ball 0 1, ∀ j,
-          jetNormAt ℝ 2 (fun y ↦ conjWirtingerDeriv f y (EuclideanSpace.single j 1)) z ≤
-            δ / Real.log (1 / δ) ^ p) →
-        ∃ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ δ ∧
-          IsRealTransverseOn (δ / Real.log (1 / δ) ^ p)
-          (gaussianDel c (fun y ↦ f y - quadraticPerturbation w y)) (closedBall 0 r₀) := by
+omit [DecidableEq σ] in
+/-- A radius `0 < r₀ ≤ 1 / 8` with `4 (n + 1) (|c| + 1) r₀ ≤ 1`, as the rational images ask, and
+a finite cover of `closedBall 0 r₀` by polydiscs of radius `ρ / 4`, for some `0 < ρ ≤ 1`,
+whose concentric polydiscs of radius `ρ` lie in the unit ball. -/
+private theorem exists_radius_polydisc_cover (c : ℝ) :
+    ∃ r₀ > 0, 4 * (Fintype.card σ + 1) * (|c| + 1) * r₀ ≤ 1 ∧ r₀ ≤ 1 / 8 ∧
+      ∃ ρ > 0, ρ ≤ 1 ∧ ∃ T : Finset (σ → ℂ),
+        (∀ a ∈ T, ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall a ρ → z ∈ ball 0 1) ∧
+        ∀ z ∈ closedBall (0 : EuclideanSpace ℂ σ) r₀, ∃ a ∈ T, z.ofLp ∈ closedBall a (ρ / 4) := by
   set n := Fintype.card σ
-  -- If `σ` is empty, every vector is `0`.
-  by_cases hσ : n = 0
-  · refine ⟨1, one_pos, 1, one_pos, 1, one_pos, fun δ hδ _ f _ _ ↦
-      ⟨0, norm_zero.trans_le hδ.le, ?_⟩⟩
-    have : IsEmpty σ := Fintype.card_eq_zero_iff.1 hσ
-    rw [isRealTransverseOn_iff]
-    intro z _ _ v
-    simp [EuclideanSpace.norm_eq]
-  -- The radius, the polydiscs and their cover, which depend only on `c` and `n`.
   set r₀ : ℝ := 1 / (8 * (n + 1) * (|c| + 1))
   have hr₀ : 0 < r₀ := by positivity
   have hr₀c : 4 * (n + 1) * (|c| + 1) * r₀ ≤ 1 := by
@@ -140,6 +166,35 @@ theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
   have hTball : thickening (1 / 2) (closedBall (0 : EuclideanSpace ℂ σ) r₀) ⊆ ball 0 1 := by
     rw [thickening_closedBall (by norm_num) hr₀.le]
     exact ball_subset_ball (by linarith)
+  exact ⟨r₀, hr₀, hr₀c, hr₀1, ρ, hρ, hρ1, T, fun a ha z hz ↦ hTball (by simpa using hT a ha _ hz),
+    hcov⟩
+
+variable (σ) in
+/-- **The local step of Giroux's Lemma 14.** For every `c : ℝ` there are `r₀ > 0`, `p > 0` and
+`δ₀ > 0`, depending only on `c` and `n = card σ`, with the following property. Let `0 < δ < δ₀`
+and `η = δ / log (1 / δ) ^ p`, and let `f : ℂⁿ → ℂ` be real `C³` with `2`-jet norm at most `1` at
+every point of the unit ball, where also each conjugate Wirtinger derivative
+`y ↦ ∂̄ⱼ f(y)` has `2`-jet norm at most `η`. Then some `w` with `‖w‖ ≤ δ` makes
+`gaussianDel c (f - quadraticPerturbation w)` real transverse to `0` with constant `η` on
+`closedBall 0 r₀`. -/
+theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
+    ∃ r₀ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
+      ∀ f : EuclideanSpace ℂ σ → ℂ,
+        (∀ z ∈ ball 0 1, ContDiffAt ℝ 3 f z ∧ jetNormAt ℝ 2 f z ≤ 1) →
+        (∀ z ∈ ball 0 1, ∀ j,
+          jetNormAt ℝ 2 (fun y ↦ conjWirtingerDeriv f y (EuclideanSpace.single j 1)) z ≤
+            δ / Real.log (1 / δ) ^ p) →
+        ∃ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ δ ∧
+          IsRealTransverseOn (δ / Real.log (1 / δ) ^ p)
+          (gaussianDel c (fun y ↦ f y - quadraticPerturbation w y)) (closedBall 0 r₀) := by
+  set n := Fintype.card σ
+  -- If `σ` is empty, every vector is `0`.
+  by_cases hσ : n = 0
+  · have : IsEmpty σ := Fintype.card_eq_zero_iff.1 hσ
+    exact ⟨1, one_pos, 1, one_pos, 1, one_pos, fun δ hδ _ f _ _ ↦
+      ⟨0, norm_zero.trans_le hδ.le, .of_subsingleton⟩⟩
+  -- The radius, the polydiscs and their cover, which depend only on `c` and `n`.
+  obtain ⟨r₀, hr₀, hr₀c, hr₀1, ρ, hρ, hρ1, T, hmem, hcov⟩ := exists_radius_polydisc_cover σ c
   -- The rational images of nearly bad parameters, and real avoidance for them.
   obtain ⟨C₁, D₀, b, hb, hRI⟩ := exists_forall_dist_eval_div_le_of_norm_sub_le σ
   -- The space of parameters has real dimension `n ^ 2 + 3 n`, one more than the charts.
@@ -168,15 +223,12 @@ theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
   have hη1 : η ≤ 1 :=
     (div_le_self hδ.le (one_le_pow₀ hL1.le)).trans hδ1.le
   -- The polynomial models on the polydiscs.
-  have hmem {a' : σ → ℂ} (ha : a' ∈ T) {z : EuclideanSpace ℂ σ} (hz : z.ofLp ∈ closedBall a' ρ) :
-      z ∈ ball 0 1 :=
-    hTball (by simpa using hT a' ha z.ofLp hz)
   have hmodel (a' : T) := exists_mvPolynomial_model_gaussianDel c (a := a'.val) (M := 1) hη0
-    (fun z hz ↦ (hf z (hmem a'.prop hz)).1)
+    (fun z hz ↦ (hf z (hmem _ a'.prop z hz)).1)
     (fun z hz ↦ norm_wirtingerDeriv_single_le_of_jetNormAt_le
-      ((hf z (hmem a'.prop hz)).1.of_le (by norm_num)) (hf z (hmem a'.prop hz)).2)
+      ((hf z (hmem _ a'.prop z hz)).1.of_le (by norm_num)) (hf z (hmem _ a'.prop z hz)).2)
     (fun z hz ↦ norm_conjWirtingerDeriv_single_le_of_jetNormAt_le
-      (hf z (hmem a'.prop hz)).1 (hdf z (hmem a'.prop hz))) d
+      (hf z (hmem _ a'.prop z hz)).1 (hdf z (hmem _ a'.prop z hz))) d
   choose P₀ P₁ P₂ hP₀ hP₁ hP₂ hP using hmodel
   choose N q hN hq hNq using fun a' : T ↦ hRI c a'.val d (P₀ a') (P₁ a') (P₂ a') (hP₀ a')
     (hP₁ a') (hP₂ a')
@@ -189,7 +241,6 @@ theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
   set w := (complexToRealEuclideanIsometry (σ ⊕ Sym2 σ)).symm w'
   refine ⟨w, (LinearIsometryEquiv.norm_map _ _).trans_le hw'δ, ?_⟩
   set W := gaussianDel c (quadraticPerturbation w)
-  have hW : Differentiable ℝ W := differentiable_gaussianDel_quadraticPerturbation c w
   have hball : closedBall (0 : EuclideanSpace ℂ σ) r₀ ⊆ ball 0 1 :=
     closedBall_subset_ball (by linarith)
   have hGf {z : EuclideanSpace ℂ σ} (hz : z ∈ ball 0 1) :
@@ -203,49 +254,19 @@ theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
     exact gaussianDel_sub c ((hf y hy).1.differentiableAt (by norm_num))
       ((differentiable_quadraticPerturbation w).restrictScalars ℝ y)
   refine IsRealTransverseOn.of_forall_norm_eq_one fun z hz hzη v' hv' ↦ ?_
-  have hD : fderiv ℝ (gaussianDel c f - W) z = fderiv ℝ (gaussianDel c f) z - fderiv ℝ W z :=
-    fderiv_sub (hGf (hball hz)) (hW z)
-  -- By contradiction.
-  by_contra hlt
-  have hDv' : ‖fderiv ℝ (gaussianDel c f) z v' - fderiv ℝ W z v'‖ < η := by
-    simpa [hD] using not_le.1 hlt
   -- The polydisc of `z` and the model there.
   obtain ⟨a', ha', hza⟩ := hcov z hz
   set A : T := ⟨a', ha'⟩
   have hz0 : ‖z‖ ≤ r₀ := by simpa using hz
   obtain ⟨hU, hL⟩ := hP A z hza
-  have hB := model_error_le (n := n) (c := c) d hρ.le hρ1 hη0 hη1
-    (hz0.trans (by linarith))
-  set η' := K * (η + ((d : ℝ) + 1) / 2 ^ d) + η
-  have hB' : (n + 1 : ℝ) ^ 2 * (1 + |c|) * (1 + ‖z‖) *
-      (4 * 2 ^ n * (ρ * η + (1 + d) * (1 + ρ * η) / 2 ^ d) + η) + η ≤ η' :=
-    add_le_add hB le_rfl
-  have hU' := ((norm_sub_le_norm_sub_add_norm_sub _ (gaussianDel c f z) _).trans
-    (add_le_add ((norm_sub_rev _ _).trans_le hU) hzη)).trans hB'
-  have hL' := ((norm_sub_le_norm_sub_add_norm_sub _ (fderiv ℝ (gaussianDel c f) z v') _).trans
-    (add_le_add ((norm_sub_rev _ _).trans_le ((hL v').trans_eq (by rw [hv', mul_one])))
-      hDv'.le)).trans hB'
-  obtain ⟨l, x, hbx, hdist⟩ := hNq A η' w z v' (hr₀c.trans' (by gcongr)) hv' hU' hL'
+  have hB := model_error_le (n := n) (c := c) d hρ.le hρ1 hη0 hη1 (hz0.trans (by linarith))
+  refine le_norm_fderiv_gaussianDel_sub (hGf (hball hz)) (hU.trans hB)
+    ((hL v').trans (by rw [hv', mul_one]; exact hB)) hzη fun hU' hL' ↦ ?_
+  -- Then `w` is close to a rational image, but avoidance keeps it far from them.
+  obtain ⟨l, x, hbx, hdist⟩ := hNq A _ w z v' (hr₀c.trans' (by gcongr)) hv' hU' hL'
   have hfar := hw' (A, l) x (ne_of_gt (hb.trans_le hbx))
   simp only [w, LinearIsometryEquiv.apply_symm_apply] at hdist
-  -- The two bounds are incompatible.
-  have hd'pos : (0 : ℝ) < C₂ * (d' : ℝ) ^ a := by
-    have : (0 : ℝ) < d' := by positivity
-    positivity
-  have h1 : δ ≤ C₂ * (d' : ℝ) ^ a * (|C₁| * η') := by
-    rw [← div_le_iff₀' hd'pos]
-    exact hfar.trans (hdist.trans (mul_le_mul_of_nonneg_right (le_abs_self C₁) (by positivity)))
-  have h2 : η' ≤ (K + 1) * (η + ((d : ℝ) + 1) / 2 ^ d) := by
-    have : 0 ≤ ((d : ℝ) + 1) / 2 ^ d := by positivity
-    simp only [η']
-    nlinarith
-  have h3 : C₂ * (d' : ℝ) ^ a * (|C₁| * η') ≤
-      C₂ * ((D₀ : ℝ) + 1) ^ a * |C₁| * (K + 1) * ((d : ℝ) + 1) ^ a *
-        (η + ((d : ℝ) + 1) / 2 ^ d) := by
-    have hd'c : (d' : ℝ) = ((D₀ : ℝ) + 1) * ((d : ℝ) + 1) := by push_cast [d']; ring
-    calc C₂ * (d' : ℝ) ^ a * (|C₁| * η')
-        ≤ C₂ * (d' : ℝ) ^ a * (|C₁| * ((K + 1) * (η + ((d : ℝ) + 1) / 2 ^ d))) := by gcongr
-      _ = _ := by rw [hd'c, mul_pow]; ring
+  have := le_mul_pow_mul_add_div_two_pow hC₂ (by positivity) hη0 (hfar.trans hdist)
   linarith
 
 end SymplecticGeometry

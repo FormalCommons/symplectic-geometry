@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 import Mathlib.Analysis.Calculus.FDeriv.Congr
 import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.Normed.Module.RCLike.Basic
 
 /-!
 # Quantitative real transversality to zero
@@ -38,7 +39,7 @@ which it is used.
   `η`-small value on `K`; `SymplecticGeometry.IsRealTransverseOn.of_forall_le_norm_fderiv`:
   it holds when the derivative is bounded below by `η` on all of `K`;
   `SymplecticGeometry.IsRealTransverseOn.of_forall_norm_eq_one`: it suffices to bound it on unit
-  vectors.
+  vectors; `SymplecticGeometry.IsRealTransverseOn.of_subsingleton`: it holds on a trivial space.
 * `ContinuousLinearMap.isRealTransverseOn`: a continuous linear map that is bounded below by
   `η` satisfies it on every set.
 
@@ -98,7 +99,7 @@ theorem IsRealTransverseOn.of_forall_norm_eq_one
   rcases eq_or_ne v 0 with rfl | hv
   · simp
   have hv0 : 0 < ‖v‖ := norm_pos_iff.2 hv
-  have := h z hz hu (‖v‖⁻¹ • v) (by rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hv0.ne'])
+  have := h z hz hu ((‖v‖⁻¹ : ℝ) • v) (norm_smul_inv_norm hv)
   rwa [map_smul, norm_smul, norm_inv, norm_norm, le_inv_mul_iff₀ hv0,
     mul_comm] at this
 
@@ -106,6 +107,10 @@ theorem IsRealTransverseOn.of_forall_norm_eq_one
 theorem IsRealTransverseOn.of_forall_lt_norm (h : ∀ z ∈ K, η < ‖u z‖) :
     IsRealTransverseOn η u K :=
   fun z hz hu ↦ absurd hu (h z hz).not_ge
+
+/-- The predicate holds on a trivial space, where every vector is `0`. -/
+theorem IsRealTransverseOn.of_subsingleton [Subsingleton E] : IsRealTransverseOn η u K :=
+  fun _ _ _ v ↦ by simp [Subsingleton.elim v 0]
 
 /-- The predicate holds for every nonpositive constant. -/
 theorem IsRealTransverseOn.of_nonpos (hη : η ≤ 0) : IsRealTransverseOn η u K :=
