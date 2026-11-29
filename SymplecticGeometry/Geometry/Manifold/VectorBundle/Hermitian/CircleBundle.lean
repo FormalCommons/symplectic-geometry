@@ -20,6 +20,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermi
 public import TauCeti.Topology.FiberBundle.ModelFiber
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Topology.FiberBundle.Principal.ChangeGroup
 import SymplecticGeometry.Topology.VectorBundle.LineBundle
@@ -104,7 +105,13 @@ sends a frame to its unit vector is itself smooth
 (`SymplecticGeometry.Bundle.contMDiffOn_real_inner_smul_frame_one`). Hence the normalization
 `s / ‖s‖` of a smooth section `s` with no zero on an open set, as the family of
 frames `SymplecticGeometry.Bundle.normalizedFrame (s x)`, is smooth there
-(`SymplecticGeometry.Bundle.contMDiffOn_normalizedFrame`), and every point of the base has a
+(`SymplecticGeometry.Bundle.contMDiffOn_normalizedFrame`). The same normalization applied to a
+family of maps `σ x : Q x → V (f x)` from the fibres of another bundle `Q` over a map `f` gives a
+map of total spaces, `SymplecticGeometry.Bundle.normalizedFrameMap f σ`, which lies over `f`
+(`SymplecticGeometry.Bundle.projContMDiffMap_comp_normalizedFrameMap`), is smooth when `σ` is smooth
+without zeros (`SymplecticGeometry.Bundle.contMDiff_normalizedFrameMap`), and is equivariant when
+`σ` has no zero and `σ (q · z) = χ z • σ q` for a map `χ : Circle → Circle`
+(`SymplecticGeometry.Bundle.normalizedFrameMap_op_smul`). Every point of the base has a
 smooth local section of the circle bundle
 (`SymplecticGeometry.Bundle.exists_contMDiffOn_circleFiber`). For a
 finite-dimensional base without boundary, `circleBundleHomeomorph` is a diffeomorphism onto the
@@ -128,6 +135,8 @@ and its inverse are computed by `SymplecticGeometry.Bundle.circleBundleDiffeomor
   diffeomorphism onto the unit vectors with their regular-level smooth structure.
 * `SymplecticGeometry.Bundle.normalizedFrame`: the unitary frame `z ↦ (z / ‖v‖) • v` of a nonzero
   vector `v` of a fibre.
+* `SymplecticGeometry.Bundle.normalizedFrameMap`: the map `q ↦ normalizedFrame (σ q)` from the total
+  space of a bundle over `B'` to the unitary frames, over a map `f : B' → B`.
 
 ## References
 
@@ -410,6 +419,87 @@ instance instPrincipalBundleCircleFiber : PrincipalBundle Circle (Fiber ℂ F E 
 
 end Principal
 
+/-! ### The normalized frames of a family of vectors over a map -/
+
+section NormalizedFrameMap
+
+variable {B B' F G : Type*} [TopologicalSpace B] [NormedAddCommGroup F] [NormedSpace ℂ F]
+  {E : B → Type*} [∀ x, NormedAddCommGroup (E x)] [∀ x, InnerProductSpace ℂ (E x)]
+  [TopologicalSpace (TotalSpace F E)] [FiberBundle F E] [VectorBundle ℂ F E]
+  [Fact (finrank ℂ F = 1)] {Q : B' → Type*} [TopologicalSpace (TotalSpace G Q)]
+
+/-- The **normalized frames of a family of vectors over a map.** For a map `f : B' → B` and maps
+`σ x : Q x → E (f x)` from the fibres of a bundle `Q` over `B'` to the fibres of a complex line
+bundle `E` over `B`, the map of charted total spaces that sends a point `q` of `Q` over `x` to the
+unitary frame `normalizedFrame (σ x q)` of `E (f x)`. Where `σ x q ≠ 0`, the unit vector of this
+frame is `σ x q / ‖σ x q‖`. Over the identity of `B`, for `Q` with model fibre `Circle`, it is
+the fibrewise map of the normalizations (`SymplecticGeometry.Bundle.normalizedFrameMap_id`). -/
+def normalizedFrameMap (f : B' → B) (σ : ∀ x, Q x → E (f x)) :
+    ManifoldTotalSpace G Q → ManifoldTotalSpace Circle (Fiber ℂ F E ℂ) := fun q ↦
+  ManifoldTotalSpace.homeomorph _ _
+    ⟨f ((ManifoldTotalSpace.homeomorph G Q).symm q).proj,
+      normalizedFrame (σ _ ((ManifoldTotalSpace.homeomorph G Q).symm q).snd)⟩
+
+theorem normalizedFrameMap_def (f : B' → B) (σ : ∀ x, Q x → E (f x)) :
+    normalizedFrameMap (F := F) (G := G) f σ = fun q ↦
+      ManifoldTotalSpace.homeomorph _ _
+        ⟨f ((ManifoldTotalSpace.homeomorph G Q).symm q).proj,
+          normalizedFrame (σ _ ((ManifoldTotalSpace.homeomorph G Q).symm q).snd)⟩ :=
+  (rfl)
+
+/-- At a point `p` of the total space of `Q`, `normalizedFrameMap f σ` is the frame
+`normalizedFrame (σ _ p.snd)` over `f p.proj`. -/
+@[simp]
+theorem normalizedFrameMap_homeomorph (f : B' → B) (σ : ∀ x, Q x → E (f x))
+    (p : TotalSpace G Q) :
+    normalizedFrameMap (F := F) f σ (ManifoldTotalSpace.homeomorph G Q p) =
+      ManifoldTotalSpace.homeomorph _ _ ⟨f p.proj, normalizedFrame (σ _ p.snd)⟩ := by
+  rw [normalizedFrameMap_def]
+  beta_reduce
+  rw [Homeomorph.symm_apply_apply]
+
+/-- Read in the total space of the frame bundle, `normalizedFrameMap f σ` sends `q` over `x` to
+the frame `normalizedFrame (σ x q)` over `f x`. -/
+@[simp]
+theorem homeomorph_symm_normalizedFrameMap (f : B' → B) (σ : ∀ x, Q x → E (f x))
+    (q : ManifoldTotalSpace G Q) :
+    (ManifoldTotalSpace.homeomorph _ _).symm (normalizedFrameMap (F := F) f σ q) =
+      ⟨f ((ManifoldTotalSpace.homeomorph G Q).symm q).proj,
+        normalizedFrame (σ _ ((ManifoldTotalSpace.homeomorph G Q).symm q).snd)⟩ := by
+  rw [normalizedFrameMap_def]
+  beta_reduce
+  rw [Homeomorph.symm_apply_apply]
+
+/-- Over the identity of `B`, `normalizedFrameMap` is Tau Ceti's fibrewise map
+`ManifoldTotalSpace.fiberwiseMap` of the normalizations `q ↦ normalizedFrame (σ x q)`, for a
+bundle `Q` over `B` with model fibre `Circle`. -/
+theorem normalizedFrameMap_id {Q : B → Type*} [TopologicalSpace (TotalSpace Circle Q)]
+    (σ : ∀ x, Q x → E x) :
+    normalizedFrameMap (F := F) (G := Circle) id σ =
+      ManifoldTotalSpace.fiberwiseMap fun x q ↦ normalizedFrame (σ x q) := by
+  funext q
+  obtain ⟨p, rfl⟩ := (ManifoldTotalSpace.homeomorph Circle Q).surjective q
+  -- The two sides differ by `id` on the base point, which `id_eq` cannot rewrite under the
+  -- dependent pair.
+  rw [normalizedFrameMap_homeomorph, ManifoldTotalSpace.fiberwiseMap_homeomorph]
+  rfl
+
+/-- **`normalizedFrameMap` is equivariant with the weight of `σ`.** If `Circleᵐᵒᵖ` acts on the
+fibres of `Q`, and `σ` has no zero and satisfies `σ x (q · z) = χ z • σ x q` for a map
+`χ : Circle → Circle`, then `normalizedFrameMap f σ (q · z)` is `normalizedFrameMap f σ q · χ z`.
+-/
+theorem normalizedFrameMap_op_smul [∀ x, SMul Circleᵐᵒᵖ (Q x)] {f : B' → B}
+    {σ : ∀ x, Q x → E (f x)} (χ : Circle → Circle) (hσ₀ : ∀ x q, σ x q ≠ 0)
+    (hσ : ∀ (z : Circle) x (q : Q x), σ x (op z • q) = (χ z : ℂ) • σ x q) (z : Circle)
+    (q : ManifoldTotalSpace G Q) :
+    normalizedFrameMap (F := F) f σ (op z • q) = op (χ z) • normalizedFrameMap (F := F) f σ q := by
+  obtain ⟨p, rfl⟩ := (ManifoldTotalSpace.homeomorph G Q).surjective q
+  rw [ManifoldTotalSpace.smul_homeomorph, normalizedFrameMap_homeomorph,
+    normalizedFrameMap_homeomorph, ManifoldTotalSpace.smul_homeomorph, hσ,
+    normalizedFrame_circle_smul _ (hσ₀ _ _)]
+
+end NormalizedFrameMap
+
 end SymplecticGeometry.Bundle
 
 /-! ### The trivializations of the principal `Circle`-bundle -/
@@ -681,6 +771,40 @@ theorem contMDiffOn_normalizedFrame {b : M → B} {s : ∀ m, V (b m)} {U : Set 
   refine (contMDiffOn_circleFiber_iff hU _).2 ((hs.inv_norm_smul_bundle h0).congr fun m hm ↦ ?_)
   rw [frame_normalizedFrame_one (h0 m hm), ← Complex.ofReal_inv, ← Complex.coe_algebraMap,
     algebraMap_smul]
+
+section NormalizedFrameMap
+
+variable {B' : Type*} [TopologicalSpace B'] [ChartedSpace HM B']
+  {EG HG G : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG] [TopologicalSpace HG]
+  {IG : ModelWithCorners ℝ EG HG} [TopologicalSpace G] [ChartedSpace HG G]
+  {Q : B' → Type*} [TopologicalSpace (TotalSpace G Q)] [∀ x, TopologicalSpace (Q x)]
+  [FiberBundle G Q]
+
+/-- **The normalized frames of a smooth family of nonzero vectors are smooth.** If the map
+`q ↦ σ x q ∈ V (f x)`, for `q` in the fibre of `Q` over `x`, is `C^n` from the total space of `Q`
+to that of `V` and has no zero, then `normalizedFrameMap f σ` is `C^n` from the total space of `Q`
+to the smooth principal `Circle`-bundle of `contMDiffFiberBundle_circleFiber`. -/
+theorem contMDiff_normalizedFrameMap {f : B' → B} {σ : ∀ x, Q x → V (f x)}
+    (hσ : ContMDiff (IM.prod IG) (I.prod 𝓘(ℝ, F)) n fun q : ManifoldTotalSpace G Q ↦
+      (⟨f ((ManifoldTotalSpace.homeomorph G Q).symm q).proj,
+        σ _ ((ManifoldTotalSpace.homeomorph G Q).symm q).snd⟩ : TotalSpace F V))
+    (hσ₀ : ∀ x q, σ x q ≠ 0) :
+    ContMDiff (IM.prod IG) (I.prod (𝓡 1)) n (normalizedFrameMap (F := F) (G := G) f σ) := by
+  rw [← contMDiffOn_univ, normalizedFrameMap_def]
+  exact contMDiffOn_normalizedFrame isOpen_univ hσ.contMDiffOn fun q _ ↦ hσ₀ _ _
+
+omit [NormedSpace ℝ F] [IsScalarTower ℝ ℂ F] [∀ x, InnerProductSpace ℝ (V x)]
+  [∀ x, IsScalarTower ℝ ℂ (V x)] in
+/-- **`normalizedFrameMap f σ` lies over `f`**: followed by the projection of the frame bundle to
+`B`, it is the projection of `Q` to `B'` followed by `f`. -/
+theorem projContMDiffMap_comp_normalizedFrameMap (m : ℕ∞ω) (f : B' → B)
+    (σ : ∀ x, Q x → V (f x)) :
+    ManifoldTotalSpace.projContMDiffMap m Circle (Fiber ℂ F V ℂ) I (𝓡 1) ∘
+        normalizedFrameMap (F := F) (G := G) f σ =
+      f ∘ ManifoldTotalSpace.projContMDiffMap m G Q IM IG :=
+  funext fun q ↦ by simp
+
+end NormalizedFrameMap
 
 /-- **Every point has a smooth local section of the circle bundle.** Every point `x₀` of the base
 has an open neighbourhood `U` with a family `σ` of unitary frames, `C^n` on `U` as a map into the
