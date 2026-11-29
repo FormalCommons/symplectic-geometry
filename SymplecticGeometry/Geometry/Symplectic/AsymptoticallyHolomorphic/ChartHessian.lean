@@ -82,10 +82,8 @@ private theorem norm_two_smul_add_two_smul_sub_le (DG : StdSpace ι →L[ℝ] St
   have hJv : ‖J v‖ = ‖v‖ := norm_stdComplexStructure v
   have h₁ := DG.le_opNorm₂ v v
   have h₂ := DG.le_opNorm₂ (J v) (J v)
-  have h₃ := (L.le_opNorm (DJ v v)).trans
-    (mul_le_mul_of_nonneg_left (DJ.le_opNorm₂ v v) (norm_nonneg _))
-  have h₄ := (L.le_opNorm (DJ (J v) (J v))).trans
-    (mul_le_mul_of_nonneg_left (DJ.le_opNorm₂ (J v) (J v)) (norm_nonneg _))
+  have h₃ := L.le_opNorm_of_le (DJ.le_opNorm₂ v v)
+  have h₄ := L.le_opNorm_of_le (DJ.le_opNorm₂ (J v) (J v))
   rw [hJv] at h₂ h₄
   calc _ ≤ 2 * ‖DG v v‖ + 2 * ‖DG (J v) (J v)‖ + (‖L (DJ v v)‖ + ‖L (DJ (J v) (J v))‖) := by
         refine (norm_sub_le _ _).trans ?_
