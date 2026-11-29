@@ -151,15 +151,7 @@ theorem chernNumber_eq_sum_of_collar_eq_zpow_smul [Fintype ι] [CompactSpace M]
     rintro j ⟨z, hz, rfl⟩
     exact (mem_discComplement_iff φ).1 hx j
       ((φ j).apply_mem_openDisc_iff.2 (hz.trans_lt hρ))
-  · -- The half-open annulus of the `i`-th disc misses the images of the discs of radius `ρ`.
-    rintro _ ⟨z, hz, rfl⟩
-    simp only [mem_compl_iff, mem_iUnion, not_exists]
-    rintro j ⟨w, hw : ‖(w : ℂ)‖ ≤ ρ, hwz⟩
-    obtain rfl | hij := eq_or_ne j i
-    · rw [(φ j).injective hwz] at hw
-      exact (lt_irrefl _ (hz.1.trans_le hw)).elim
-    · exact (hφ hij).ne_of_mem ((φ j).apply_mem_disc_iff.2 (hw.trans hρ.le))
-        ((φ i).apply_mem_disc_iff.2 hz.2) hwz
+  · exact image_annulus_subset_compl_iUnion_image φ hφ i le_rfl
 
 end ChernNumber
 
