@@ -93,6 +93,8 @@ is `SymplecticGeometry.smoothedMax`.
   (`SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_iff`).
   `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_of_imp` adds, as over `r`, the points
   where the two functions are more than the width apart.
+  `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_of_lt_add`: where the smoothed minimum is
+  less than `w` above a curve `σ`, it needs the criterion only for a function below `σ + 2 w`.
 
 ## References
 
@@ -743,6 +745,24 @@ theorem isConvexShapeOverRAt_smoothedMin_of_imp {ρ₁ ρ₂ : ℝ → ℝ} {δ 
       (smoothedMin_eventuallyEq_right_of_continuousAt hδ h₁.continuousAt h₂.continuousAt h')
   obtain ⟨hδ₁, hδ₂, hδR'⟩ := hδR (abs_le.2 ⟨by linarith, by linarith⟩)
   exact isConvexShapeOverRAt_smoothedMin h₁ h₂ hδ (hc₁ h') (hc₂ h) hδ₁ hδ₂ hδR'
+
+/-- **The smoothed minimum of two shapes over `R` near a third curve.** Let `ρ₁`, `ρ₂` be `C²` at
+`R`, and `0 < δ` with `3 δ / 2 ≤ w`. Suppose that each `ρᵢ` satisfies the criterion over `R` at
+`R` if `ρᵢ R < σ R + 2 w`, and that `δ ≤ ρ₁ R`, `δ ≤ ρ₂ R` and `δ (|ρ₁' R| + |ρ₂' R|) ≤ 2 R` if
+`|ρ₁ R - ρ₂ R| ≤ δ`. If `smoothedMin δ (ρ₁ R) (ρ₂ R) < σ R + w`, the smoothed minimum satisfies
+the criterion over `R` at `R`: a function that matters for it lies below `σ R + 2 w`. -/
+theorem isConvexShapeOverRAt_smoothedMin_of_lt_add {ρ₁ ρ₂ σ : ℝ → ℝ} {δ w : ℝ}
+    (h₁ : ContDiffAt ℝ 2 ρ₁ R) (h₂ : ContDiffAt ℝ 2 ρ₂ R) (hδ : 0 < δ) (hδw : 3 * δ / 2 ≤ w)
+    (hc₁ : ρ₁ R < σ R + 2 * w → IsConvexShapeOverRAt ρ₁ R)
+    (hc₂ : ρ₂ R < σ R + 2 * w → IsConvexShapeOverRAt ρ₂ R)
+    (hδR : |ρ₁ R - ρ₂ R| ≤ δ →
+      δ ≤ ρ₁ R ∧ δ ≤ ρ₂ R ∧ δ * (|deriv ρ₁ R| + |deriv ρ₂ R|) ≤ 2 * R)
+    (hq : smoothedMin δ (ρ₁ R) (ρ₂ R) < σ R + w) :
+    IsConvexShapeOverRAt (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R := by
+  have hm := min_sub_le_smoothedMin hδ (ρ₁ R) (ρ₂ R)
+  refine isConvexShapeOverRAt_smoothedMin_of_imp h₁ h₂ hδ (fun h ↦ hc₁ ?_) (fun h ↦ hc₂ ?_) hδR
+  · linarith [le_min (show ρ₁ R - δ ≤ ρ₁ R by linarith) (show ρ₁ R - δ ≤ ρ₂ R by linarith)]
+  · linarith [le_min (show ρ₂ R - δ ≤ ρ₁ R by linarith) (show ρ₂ R - δ ≤ ρ₂ R by linarith)]
 
 /-- The pointwise step of `exists_pos_forall_isConvexShapeOverRAt_smoothedMin`: at `R`, the
 smoothed minimum `smoothedMin δ (ρ₁ R) (ρ₂ R)` of two shapes over `R` is one, given a common
