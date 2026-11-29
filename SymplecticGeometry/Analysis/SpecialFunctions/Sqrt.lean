@@ -43,6 +43,8 @@ import TauCeti.Analysis.Real.Sqrt
 * `Real.abs_sqrt_sub_sqrt_div_mul_le`: for `a` and `b` at least `c > 0`,
   `|√a - √b| / (√a √b) ≤ |a - b| / (2 c √c)`, from Tau Ceti's
   `Real.abs_sqrt_sub_sqrt_mul_sqrt_add_sqrt`.
+* `Real.tendsto_atTop_of_eq_sqrt_mul_sq_add`: for `0 < a`, a function equal to `√(a r² + c)` at
+  every `r ≥ γ` tends to `+∞` at `+∞`.
 * `Real.inv_sqrt_natCast_le_one`: `(√k)⁻¹ ≤ 1` for every natural number `k`, the case `k = 0`
   included, since `(√0)⁻¹ = 0`.
 -/
@@ -210,6 +212,15 @@ theorem abs_sqrt_sub_sqrt_div_mul_le {a b c : ℝ} (hc : 0 < c) (ha : c ≤ a) (
 theorem inv_sqrt_natCast_le_one (k : ℕ) : (√(k : ℝ))⁻¹ ≤ 1 := by
   rw [← Real.sqrt_inv]
   exact Real.sqrt_le_one.mpr (Nat.cast_inv_le_one k)
+
+open Filter in
+/-- For `0 < a`, a function that equals `√(a r² + c)` at every `r ≥ γ` tends to `+∞` at
+`+∞`. -/
+theorem tendsto_atTop_of_eq_sqrt_mul_sq_add {f : ℝ → ℝ} {a c γ : ℝ} (ha : 0 < a)
+    (h : ∀ r, γ ≤ r → f r = √(a * r ^ 2 + c)) : Tendsto f atTop atTop :=
+  (tendsto_sqrt_atTop.comp (tendsto_atTop_add_const_right _ c
+    ((tendsto_pow_atTop two_ne_zero).const_mul_atTop ha))).congr'
+    ((eventually_ge_atTop γ).mono fun r hr ↦ (h r hr).symm)
 
 end Real
 

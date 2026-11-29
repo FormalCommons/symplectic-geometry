@@ -10,9 +10,11 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Continuation
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DerivSign
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Smoothing
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
-import Mathlib.Order.Monotone.Union
-import TauCeti.Order.Interval.Set.Piecewise
+import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
+import SymplecticGeometry.Order.Interval.Set.Piecewise
 
 /-!
 # The signs of the derivatives of the cylinder leaves past `u₀ + η`, from the data
@@ -32,15 +34,18 @@ The hypotheses on `ψ` alone are `isConvexShapeAt_of_cylinderLeafData` (the leav
 shapes on the set of `CylinderLeaves/OverR.lean`), `contDiffAt_apply_of_cylinderLeafData` and
 `monotoneOn_apply_of_cylinderLeafData` (the height `u ↦ ψ u rₐ` is smooth and nondecreasing
 past `u₀`: inside `[u₀, u₂]` by the clauses of the smoothing, and past `u₄`, where `ψ` is the
-continuation of the top leaf).
+continuation of the top leaf, `eq_leafContinuation_of_lt`). That the leaves tend to `∞` comes
+from their standard form far out (`Real.tendsto_atTop_of_eq_sqrt_mul_sq_add`).
 
 The lemmas of `DerivSign.lean` ask `R_p` and `R_s` to be `C¹` and monotone on the whole line,
 while nothing in the data controls `ψ u` below `u₀`. But `R_p = R₀` on `[u₀, u_T]`, which
 contains `u₀ + η`. So the lemmas are applied to the radius `R₀` below a point `m` of
-`(u₀, u₀ + η)` and `R_p` past it, which is smooth (`contDiff_ite_le_of_eqOn`,
-`contDiff_ite_bendRadius`) and monotone (`monotone_ite_le`), and the leaves past `m` are the
-same (`cylinderCurve_ite_bendRadius_eq`). The height `u ↦ ψ u rₐ` past `u₄` is given by
-`apply_eq_leafContinuation_of_lt`.
+`(u₀, u₀ + η)` and `R_p` past it. This radius and the matching `R_s` are smooth
+(`contDiff_ite_bendRadius`, from `contDiff_ite_le_of_eqOn`) and monotone
+(`monotone_ite_bendRadius`, from `Set.monotone_ite_le`), they satisfy the two bounds that
+`DerivSign.lean` asks past `m` (`apply_le_ite_bendRadius_add`, `ite_bendRadius_add_le`), and
+the leaves past `m` are the same, since the curve `q u` depends only on the profile at `u`
+(`cylinderCurve_congr`).
 
 ## Main results
 
@@ -62,32 +67,6 @@ open scoped ContDiff
 
 namespace SymplecticGeometry
 
-/-! ### Gluing two functions that agree on an interval -/
-
-/-- If `g` is `Cⁿ`, `f` is `Cⁿ` at every point past `a`, and `f = g` on `(a, b)`, then for
-`m ∈ (a, b)` the function that is `g` up to `m` and `f` beyond is `Cⁿ`. -/
-theorem contDiff_ite_le_of_eqOn {n : WithTop ℕ∞} {f g : ℝ → ℝ} {a m b : ℝ}
-    (hg : ContDiff ℝ n g) (hf : ∀ u, a < u → ContDiffAt ℝ n f u) (hfg : EqOn f g (Ioo a b))
-    (hm : m ∈ Ioo a b) : ContDiff ℝ n fun u ↦ if u ≤ m then g u else f u := by
-  refine contDiff_iff_contDiffAt.2 fun x ↦ ?_
-  rcases lt_or_ge x b with hx | hx
-  · refine hg.contDiffAt.congr_of_eventuallyEq ?_
-    filter_upwards [eventually_lt_nhds hx] with y hy
-    split_ifs with h
-    · rfl
-    · exact hfg ⟨hm.1.trans (not_le.1 h), hy⟩
-  · refine (hf x (hm.1.trans (hm.2.trans_le hx))).congr_of_eventuallyEq ?_
-    filter_upwards [eventually_gt_nhds (hm.2.trans_le hx)] with y hy
-    exact ite_eq_right hy.not_ge
-
-/-- If `g` is monotone, `f` is monotone on `[a, ∞)`, and `g m = f m` for some `m ≥ a`, then the
-function that is `g` up to `m` and `f` beyond is monotone. -/
-theorem monotone_ite_le {f g : ℝ → ℝ} {a m : ℝ} (hg : Monotone g)
-    (hf : MonotoneOn f (Ici a)) (ham : a ≤ m) (hgf : g m = f m) :
-    Monotone fun u ↦ if u ≤ m then g u else f u :=
-  MonotoneOn.Iic_union_Ici (a := m) ((hg.monotoneOn _).congr fun _ hu ↦ (ite_eq_left hu).symm)
-    ((hf.mono (Ici_subset_Ici.2 ham)).congr (eqOn_ite_le_Ici hgf).symm)
-
 variable {χ ψ : ℝ → ℝ → ℝ} {δ γ u₃ u₃' u₄ u₂ rₐ : ℝ}
 
 /-! ### The hypotheses on `ψ` -/
@@ -108,31 +87,21 @@ theorem isConvexShapeAt_of_cylinderLeafData (hδ : 0 ≤ δ)
     exact hχ _ (signedSqrt_mem_Icc_neg_eight_mul hδ ⟨hu₀.le, hu1⟩) r hr
   · exact hψ _ ⟨Ioo_subset_Icc_self hu, hr⟩
 
-/-- **The height of the leaves at `rₐ` past `u₄`.** If `ψ` is the glued family outside
-`[u₃, u₄] × [rₐ, γ]`, with `1 < u₄`, then for `u > u₄` the height `ψ u rₐ` is that of the
-continuation of the top leaf `χ 1`. -/
-theorem apply_eq_leafContinuation_of_lt (hψ : ∀ x ∉ Icc u₃ u₄ ×ˢ Icc rₐ γ,
-      ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2)
-    (hu₄ : 1 < u₄) {u : ℝ} (hu : u₄ < u) :
-    ψ u rₐ = χ 1 rₐ + √(64 * rₐ ^ 2 + u) - √(64 * rₐ ^ 2 + 1) := by
-  rw [hψ (u, rₐ) fun h ↦ hu.not_ge h.1.2, gluedLeafFamily_of_one_le (hu₄.trans hu).le,
-    leafContinuation_def]
-
 /-- **The height of the leaves at `rₐ` is smooth past `u₀`.** If `ψ` is smooth on
 `[-64 δ², u₂] × [rₐ, ∞)` and is the glued family outside `[u₃, u₄] × [rₐ, γ]`, with
-`1 < u₄ < u₂`, then `u ↦ ψ u rₐ` is smooth at every `u > -64 δ²`. -/
+`1 ≤ u₄ < u₂`, then `u ↦ ψ u rₐ` is smooth at every `u > -64 δ²`. -/
 theorem contDiffAt_apply_of_cylinderLeafData
     (hψ₁ : ∀ x ∉ Icc u₃ u₄ ×ˢ Icc rₐ γ, ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2)
     (hψ₂ : ContDiffOn ℝ ∞ (Function.uncurry ψ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ici rₐ))
-    (hu₄ : 1 < u₄) (hu₄₂ : u₄ < u₂) {u : ℝ} (hu : -64 * δ ^ 2 < u) :
+    (hu₄ : 1 ≤ u₄) (hu₄₂ : u₄ < u₂) {u : ℝ} (hu : -64 * δ ^ 2 < u) :
     ContDiffAt ℝ ∞ (fun u ↦ ψ u rₐ) u := by
   rcases lt_or_ge u u₂ with h | h
   · exact (hψ₂.uncurry_right rₐ self_mem_Ici).contDiffAt (Icc_mem_nhds hu h)
-  · have hlt : u₄ < u := hu₄₂.trans_le h
+  · -- Past `u₄`, the height is that of the continuation of the top leaf.
     have hev : (fun u ↦ ψ u rₐ) =ᶠ[𝓝 u]
         fun u ↦ χ 1 rₐ + √(64 * rₐ ^ 2 + u) - √(64 * rₐ ^ 2 + 1) := by
-      filter_upwards [eventually_gt_nhds hlt] with u' hu'
-      exact apply_eq_leafContinuation_of_lt hψ₁ hu₄ hu'
+      filter_upwards [eventually_gt_nhds (hu₄₂.trans_le h)] with u' hu'
+      rw [eq_leafContinuation_of_lt hψ₁ hu₄ hu', leafContinuation_def]
     refine ContDiffAt.congr_of_eventuallyEq ?_ hev
     refine (contDiffAt_const.add (ContDiffAt.sqrt (by fun_prop) ?_)).sub contDiffAt_const
     have : 0 ≤ 64 * rₐ ^ 2 := by positivity
@@ -140,16 +109,16 @@ theorem contDiffAt_apply_of_cylinderLeafData
 
 /-- **The height of the leaves at `rₐ` is nondecreasing past `u₀`.** If `u ↦ ψ u rₐ` is strictly
 increasing on `[-64 δ², u₂]` and `ψ` is the glued family outside `[u₃, u₄] × [rₐ, γ]`, with
-`1 < u₄ < u₂`, then `u ↦ ψ u rₐ` is nondecreasing on `[-64 δ², ∞)`. -/
+`1 ≤ u₄ < u₂`, then `u ↦ ψ u rₐ` is nondecreasing on `[-64 δ², ∞)`. -/
 theorem monotoneOn_apply_of_cylinderLeafData
     (hψ₁ : ∀ x ∉ Icc u₃ u₄ ×ˢ Icc rₐ γ, ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2)
     (hψ₄ : StrictMonoOn (fun u ↦ ψ u rₐ) (Icc (-64 * δ ^ 2) u₂))
-    (hu₄ : 1 < u₄) (hu₄₂ : u₄ < u₂) :
+    (hu₄ : 1 ≤ u₄) (hu₄₂ : u₄ < u₂) :
     MonotoneOn (fun u ↦ ψ u rₐ) (Ici (-64 * δ ^ 2)) := by
   -- Past `u₄`, the height is that of the continuation, which increases.
   have hcont : ∀ x y, u₄ < x → x ≤ y → ψ x rₐ ≤ ψ y rₐ := fun x y hx hxy ↦ by
-    rw [apply_eq_leafContinuation_of_lt hψ₁ hu₄ hx,
-      apply_eq_leafContinuation_of_lt hψ₁ hu₄ (hx.trans_le hxy)]
+    rw [eq_leafContinuation_of_lt hψ₁ hu₄ hx, eq_leafContinuation_of_lt hψ₁ hu₄ (hx.trans_le hxy),
+      leafContinuation_def, leafContinuation_def]
     gcongr
   intro x hx y hy hxy
   rcases le_or_gt y u₂ with h | h
@@ -165,26 +134,26 @@ theorem monotoneOn_apply_of_cylinderLeafData
       _ ≤ ψ y rₐ := hcont z y (by linarith) (hz₂.trans h.le)
   · exact hcont x y (hu₄₂.trans h') hxy
 
-/-! ### The signs of the derivatives -/
+/-! ### The bend radii, modified below a point `m` -/
 
 variable {η w w_Q w_R u_T a C_L R_q : ℝ} {Q P S R₀ c V : ℝ → ℝ}
 
-/-- **The bend radii, made smooth below `u₀`.** Under the clauses of the data that are
-hypotheses here, for `m ∈ (-64 δ², u_T)` the radius that is `R₀` up to `m` and
-`R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond, and the matching
+/-- **The bend radii, made smooth below `u₀`.** Let `ψ` be smooth on `[-64 δ², u₂] × [rₐ, ∞)`
+and the glued family outside `[u₃, u₄] × [rₐ, γ]`, with `1 ≤ u₄ < u₂`, let `R₀` be smooth, and
+let `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` equal `R₀ u` for `u ∈ [-64 δ², u_T]`. Then for
+`m ∈ (-64 δ², u_T)` the radius that is `R₀` up to `m` and `R_p` beyond, and the matching
 `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`, are smooth. -/
 theorem contDiff_ite_bendRadius
-    (hψ₁ : ∀ x ∉ Icc u₃ u₄ ×ˢ Icc (5 * δ / 4) γ, ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2)
-    (hψ₂ : ContDiffOn ℝ ∞ (Function.uncurry ψ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ici (5 * δ / 4)))
-    (hu₄ : 1 < u₄) (hu₄₂ : u₄ < u₂) (hR₀ : ContDiff ℝ ∞ R₀)
-    (hR₀eq : EqOn (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) R₀
-      (Icc (-64 * δ ^ 2) u_T)) {m : ℝ} (hm : m ∈ Ioo (-64 * δ ^ 2) u_T) :
-    ContDiff ℝ ∞ (fun u ↦ if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
-    ∧ ContDiff ℝ ∞ (fun u ↦ smoothedMax w_R C_L
-      ((if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a + 6 * δ / 5))
-    := by
+    (hψ₁ : ∀ x ∉ Icc u₃ u₄ ×ˢ Icc rₐ γ, ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2)
+    (hψ₂ : ContDiffOn ℝ ∞ (Function.uncurry ψ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ici rₐ))
+    (hu₄ : 1 ≤ u₄) (hu₄₂ : u₄ < u₂) (hR₀ : ContDiff ℝ ∞ R₀)
+    (hR₀eq : EqOn (fun u ↦ smoothedMax w_R (R₀ u) (ψ u rₐ - a)) R₀ (Icc (-64 * δ ^ 2) u_T))
+    {m : ℝ} (hm : m ∈ Ioo (-64 * δ ^ 2) u_T) :
+    ContDiff ℝ ∞ (fun u ↦ if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) ∧
+      ContDiff ℝ ∞ (fun u ↦ smoothedMax w_R C_L
+        ((if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) + a + 6 * δ / 5)) := by
   have hp : ContDiff ℝ ∞
-      (fun u ↦ if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) :=
+      (fun u ↦ if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) :=
     contDiff_ite_le_of_eqOn hR₀
       (fun u hu ↦ ContDiffAt.smoothedMax (δ := w_R) hR₀.contDiffAt
         ((contDiffAt_apply_of_cylinderLeafData hψ₁ hψ₂ hu₄ hu₄₂ hu).sub contDiffAt_const))
@@ -192,19 +161,39 @@ theorem contDiff_ite_bendRadius
   exact ⟨hp, ContDiff.smoothedMax (δ := w_R) contDiff_const
     ((hp.add contDiff_const).add contDiff_const)⟩
 
-/-- Past `m`, the curve `q` of the bend radius that is `R₀` up to `m` and `R_p` beyond is
-that of `R_p`. -/
-theorem cylinderCurve_ite_bendRadius_eq {m u : ℝ} (hu : m < u) (R : ℝ) :
-    cylinderCurve w_Q c V Q (fun u R ↦
-      P (R - if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-      S (R - smoothedMax w_R C_L
-        ((if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a +
-          6 * δ / 5))) u R =
-    cylinderCurve w_Q c V Q (fun u R ↦
-      P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-      S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
-          6 * δ / 5))) u R := by
-  simp only [cylinderCurve_def, ite_eq_right hu.not_ge]
+/-- **The bend radii, made monotone below `u₀`.** Let `R₀` be monotone, let `u ↦ ψ u rₐ` be
+nondecreasing on `[u₀, ∞)`, and let `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` equal `R₀` at
+a point `m ≥ u₀`. Then the radius that is `R₀` up to `m` and `R_p` beyond, and the matching
+`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`, are monotone. -/
+theorem monotone_ite_bendRadius {u₀ m : ℝ} (hR₀ : Monotone R₀)
+    (hψ : MonotoneOn (fun u ↦ ψ u rₐ) (Ici u₀)) (hm : u₀ ≤ m)
+    (hR₀m : smoothedMax w_R (R₀ m) (ψ m rₐ - a) = R₀ m) :
+    Monotone (fun u ↦ if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) ∧
+      Monotone (fun u ↦ smoothedMax w_R C_L
+        ((if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) + a + 6 * δ / 5)) := by
+  have hp : Monotone fun u ↦ if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a) :=
+    monotone_ite_le (hR₀.monotoneOn _) (fun x hx y hy hxy ↦ smoothedMax_le_smoothedMax
+      (hR₀ hxy) (sub_le_sub_right (hψ (hm.trans hx) (hm.trans hy) hxy) a)) hR₀m.symm
+  exact ⟨hp, fun x y hxy ↦ smoothedMax_le_smoothedMax le_rfl (by linarith [hp hxy])⟩
+
+/-- Past `m`, the radius that is `R₀` up to `m` and `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)`
+beyond is at least `ψ u rₐ - a`, for `w_R > 0`. -/
+theorem apply_le_ite_bendRadius_add (hw_R : 0 < w_R) {m u : ℝ} (hu : m < u) :
+    ψ u rₐ ≤ (if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) + a := by
+  rw [ite_eq_right hu.not_ge]
+  linarith [le_smoothedMax_right hw_R (R₀ u) (ψ u rₐ - a)]
+
+/-- For `δ ≥ 0` and `w_R > 0`, the radius `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)` is
+at least `R_p u + a`, for `R_p` the radius that is `R₀` up to `m` and
+`smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond. -/
+theorem ite_bendRadius_add_le (hδ : 0 ≤ δ) (hw_R : 0 < w_R) (m u : ℝ) :
+    (if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) + a ≤
+      smoothedMax w_R C_L
+        ((if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) + a + 6 * δ / 5) := by
+  linarith [le_smoothedMax_right hw_R C_L
+    ((if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) + a + 6 * δ / 5)]
+
+/-! ### The signs of the derivatives -/
 
 /-- **The cylinder leaves past `u₀ + η` increase in `R`, from the data.** Let `u₀ = -64 δ²` and
 `rₐ = 5 δ / 4`, and let the data satisfy the clauses of `eventually_exists_cylinderLeafData` that
@@ -241,7 +230,7 @@ theorem deriv_smoothedMin_max_leafOverR_nonneg_of_cylinderLeafData (hδ : 0 < δ
     ⟨-64 * δ ^ 2 + η / 2, by linarith, by linarith⟩
   have hm : m ∈ Ioo (-64 * δ ^ 2) u_T := ⟨by linarith, by linarith⟩
   have hmu : m < u := by linarith [hu.1]
-  obtain ⟨hRp, hRs⟩ := contDiff_ite_bendRadius (C_L := C_L) hψ₁ hψ₂ hu₄ hu₄₂ hR₀ hR₀eq hm
+  obtain ⟨hRp, hRs⟩ := contDiff_ite_bendRadius (C_L := C_L) hψ₁ hψ₂ hu₄.le hu₄₂ hR₀ hR₀eq hm
   have h := deriv_smoothedMin_max_leafOverR_nonneg (u₂ := u₂) (u₃' := u₃') (ψ := ψ)
     (by linarith : δ ≤ 5 * δ / 4) hη.le hw_Q hw_Qw hwδ (hc.of_le (by simp))
     (hV.of_le (by simp)) (hQ.of_le (by simp)) (hP.of_le (by simp)) (hS.of_le (by simp))
@@ -249,21 +238,14 @@ theorem deriv_smoothedMin_max_leafOverR_nonneg_of_cylinderLeafData (hδ : 0 < δ
     (monotone_of_deriv_nonneg (hQ.differentiable (by simp)) fun x ↦
       (hQ0 (mem_Iic.2 (min_le_right x R_q))).symm.le.trans (hQ' (min_le_left x R_q)))
     hPm hSm (fun x hx ↦ hS0 hx) hPa (fun u hu ↦ hcδ u hu.le) (fun u _ ↦ (hVI u).2)
-    (fun v hv ↦ ?_)
+    (fun v _ ↦ ite_bendRadius_add_le hδ.le hw_R m v)
     (isConvexShapeAt_of_cylinderLeafData hδ.le hχ hu₃' hψ₅ hkeep)
-    (fun u hu ↦ (Real.tendsto_sqrt_atTop.comp (tendsto_atTop_add_const_right _ u
-      ((tendsto_pow_atTop two_ne_zero).const_mul_atTop (by norm_num)))).congr'
-      ((eventually_ge_atTop γ).mono fun r hr ↦ (hψ₆ u hu.1.le r hr).symm))
+    (fun u hu ↦ Real.tendsto_atTop_of_eq_sqrt_mul_sq_add (by norm_num) (hψ₆ u hu.1.le))
     ((hψ₂.mono (prod_mono Ioo_subset_Icc_self subset_rfl)).of_le (by simp))
-    (fun v hv ↦ ?_) hu R
-  · simpa only [cylinderCurve_ite_bendRadius_eq hmu] using h
-  · have hvm : ¬ v ≤ m := not_le.2 (by linarith [hv])
-    simp only [hvm, ↓reduceIte]
-    linarith [le_smoothedMax_right hw_R C_L
-      (smoothedMax w_R (R₀ v) (ψ v (5 * δ / 4) - a) + a + 6 * δ / 5)]
-  · have hvm : ¬ v ≤ m := not_le.2 (by linarith [hv.1])
-    simp only [hvm, ↓reduceIte]
-    linarith [le_smoothedMax_right hw_R (R₀ v) (ψ v (5 * δ / 4) - a)]
+    (fun v hv ↦ apply_le_ite_bendRadius_add hw_R (by linarith [hv.1])) hu R
+  -- Past `m` the leaves are those of the data.
+  refine h.trans_eq (congrArg (deriv · R) (funext fun R' ↦ congrArg (smoothedMin w _)
+    (congrFun (cylinderCurve_congr (by simp only [ite_eq_right hmu.not_ge])) R')))
 
 /-- **The cylinder leaves past `u₀ + η` decrease in `u`, from the data.** Let `u₀ = -64 δ²` and
 `rₐ = 5 δ / 4`, and let the data satisfy the clauses of `eventually_exists_cylinderLeafData` that
@@ -302,41 +284,26 @@ theorem deriv_smoothedMin_max_leafOverR_left_neg_of_cylinderLeafData (hδ : 0 < 
   obtain ⟨m, hm₁, hm₂⟩ : ∃ m, -64 * δ ^ 2 < m ∧ m < -64 * δ ^ 2 + η :=
     ⟨-64 * δ ^ 2 + η / 2, by linarith, by linarith⟩
   have hm : m ∈ Ioo (-64 * δ ^ 2) u_T := ⟨hm₁, by linarith⟩
-  obtain ⟨hRp, hRs⟩ := contDiff_ite_bendRadius (C_L := C_L) hψ₁ hψ₂ hu₄ hu₄₂ hR₀ hR₀eq hm
-  -- The modified bend radii are monotone.
-  have hht := monotoneOn_apply_of_cylinderLeafData hψ₁ (hψ₄ _ le_rfl) hu₄ hu₄₂
-  have hRpm : Monotone fun u ↦
-      if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) :=
-    monotone_ite_le hR₀m (fun x hx y hy hxy ↦ smoothedMax_le_smoothedMax (hR₀m hxy)
-      (sub_le_sub_right (hht hx hy hxy) a)) hm₁.le (hR₀eq (Ioo_subset_Icc_self hm)).symm
-  have hRsm : Monotone fun u ↦ smoothedMax w_R C_L
-      ((if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a +
-        6 * δ / 5) := fun x y hxy ↦
-    smoothedMax_le_smoothedMax le_rfl (by linarith [hRpm hxy])
+  obtain ⟨hRp, hRs⟩ := contDiff_ite_bendRadius (C_L := C_L) hψ₁ hψ₂ hu₄.le hu₄₂ hR₀ hR₀eq hm
+  obtain ⟨hRpm, hRsm⟩ := monotone_ite_bendRadius (C_L := C_L) (δ := δ) hR₀m
+    (monotoneOn_apply_of_cylinderLeafData hψ₁ (hψ₄ _ le_rfl) hu₄.le hu₄₂) hm₁.le
+    (hR₀eq (Ioo_subset_Icc_self hm))
   have h := deriv_smoothedMin_max_leafOverR_left_neg (u₂ := u₂) (u₃' := u₃') (ψ := ψ)
     (by linarith : δ ≤ 5 * δ / 4) hη.le hw_Q hw_Qw hwδ (hc.of_le (by simp))
     (hV.of_le (by simp)) (hQ.of_le (by simp)) (hP.of_le (by simp)) (hS.of_le (by simp))
     (hRp.of_le (by simp)) (hRs.of_le (by simp))
     hPm hSm hRpm hRsm (fun x hx ↦ hS0 hx) hPa (fun u hu ↦ hcδ u hu.le) (fun u _ ↦ (hVI u).2)
-    (fun v hv ↦ ?_) (fun u _ ↦ hc' u) (fun u _ ↦ hV' u)
+    (fun v _ ↦ ite_bendRadius_add_le hδ.le hw_R m v) (fun u _ ↦ hc' u) (fun u _ ↦ hV' u)
     (isConvexShapeAt_of_cylinderLeafData hδ.le hχ hu₃' hψ₅ hkeep)
-    (fun u hu ↦ (Real.tendsto_sqrt_atTop.comp (tendsto_atTop_add_const_right _ u
-      ((tendsto_pow_atTop two_ne_zero).const_mul_atTop (by norm_num)))).congr'
-      ((eventually_ge_atTop γ).mono fun r hr ↦ (hψ₆ u hu.1.le r hr).symm))
+    (fun u hu ↦ Real.tendsto_atTop_of_eq_sqrt_mul_sq_add (by norm_num) (hψ₆ u hu.1.le))
     ((hψ₂.mono (prod_mono Ioo_subset_Icc_self subset_rfl)).of_le (by simp))
     (fun x hx ↦ hψ₃ x ⟨Ioo_subset_Icc_self hx.1, mem_Ici.2 (mem_Ioi.1 hx.2).le⟩)
-    (fun v hv ↦ ?_) hu R
-  · -- Past `m` the leaves are those of the data.
-    refine lt_of_eq_of_lt (EventuallyEq.deriv_eq ?_) h
-    filter_upwards [eventually_gt_nhds (hm₂.trans hu.1)] with u' hu'
-    rw [cylinderCurve_ite_bendRadius_eq hu']
-  · have hvm : ¬ v ≤ m := not_le.2 (by linarith [hv])
-    simp only [hvm, ↓reduceIte]
-    linarith [le_smoothedMax_right hw_R C_L
-      (smoothedMax w_R (R₀ v) (ψ v (5 * δ / 4) - a) + a + 6 * δ / 5)]
-  · have hvm : ¬ v ≤ m := not_le.2 (by linarith [hv.1])
-    simp only [hvm, ↓reduceIte]
-    linarith [le_smoothedMax_right hw_R (R₀ v) (ψ v (5 * δ / 4) - a)]
+    (fun v hv ↦ apply_le_ite_bendRadius_add hw_R (by linarith [hv.1])) hu R
+  -- Past `m` the leaves are those of the data.
+  refine lt_of_eq_of_lt (EventuallyEq.deriv_eq ?_) h
+  filter_upwards [eventually_gt_nhds (hm₂.trans hu.1)] with u' hu'
+  exact congrArg (smoothedMin w _)
+    (congrFun (cylinderCurve_congr (by simp only [ite_eq_right hu'.not_ge])) R)
 
 end SymplecticGeometry
 
