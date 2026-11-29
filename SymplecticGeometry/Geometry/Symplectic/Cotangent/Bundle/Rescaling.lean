@@ -148,8 +148,10 @@ theorem vectorBundleRescaledFamily_zero_eq_self [IsManifold J ∞ L] [J.Boundary
   rw [vectorBundleRescaledFamily_zero_eq_mfderiv hz (hψ0 x hz)
     (hψ.mdifferentiableAt (by simp))]
   congr 1
-  -- the goal, with `D` for the differential of `ψ` at `p`
-  change (T (D (T.symm (0, a)))).2 = a
+  -- the goal, with `D` for the differential of `ψ` at `p` (the tangent spaces at `p` and at
+  -- `ψ p = 0_x` are both the model space) and `T` for the splitting at `0_x`
+  change Bundle.zeroSectionVerticalPart J _ _ x (D (T.symm (0, a))) = a
+  rw [Bundle.zeroSectionVerticalPart_apply]
   -- `ψ` extended by the identity outside `U`
   set ψ' : CotangentBundle J L → CotangentBundle J L := Subtype.val.extend ψ id
   have hD : ∀ v, D v =

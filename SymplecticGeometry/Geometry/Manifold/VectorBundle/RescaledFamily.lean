@@ -7,13 +7,13 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Topology.Sets.Opens
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 public import TauCeti.Geometry.Manifold.VectorBundle.FiberScaling
 public import TauCeti.Geometry.Manifold.VectorBundle.ZeroSection
 public import TauCeti.Topology.VectorBundle.Radial
 
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
-import SymplecticGeometry.Analysis.Calculus.FiberRescale
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiberRescale
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
@@ -64,8 +64,8 @@ with parameters.
   `SymplecticGeometry.vectorBundleRescaledFamily_zero_eq`: the slices tend to the fibre
   derivative of `ψ` as `t → 0⁺`, which is the slice at `t = 0`.
 * `SymplecticGeometry.vectorBundleRescaledFamily_zero_eq_mfderiv`: over a base without boundary,
-  the slice at `t = 0` is the vertical part of the differential of `ψ` at the zero section, read
-  in Tau Ceti's splitting `TauCeti.Bundle.zeroSectionTangentEquiv`.
+  the slice at `t = 0` is the vertical part `TauCeti.Bundle.zeroSectionVerticalPart` of the
+  differential of `ψ` at the zero section.
 * `SymplecticGeometry.vectorBundleRescaledFamily_zeroSection`: the slices fix every point of the
   zero section that `ψ` fixes.
 * `SymplecticGeometry.contMDiffOn_vectorBundleRescaledFamily`: the rescaled family is smooth on
@@ -296,18 +296,19 @@ theorem vectorBundleRescaledFamily_of_pos (ψ : U → TotalSpace F V) {t : Icc (
 
 /-- **The slice at `t = 0` through the differential.** Let `ψ` fix the point `0_x` of the zero
 section and be differentiable there, the base being a Hausdorff manifold without boundary. Then the
-rescaled family sends `(a, 0)`, for `a` in the fibre over `x`, to the vertical part of `dψ` at
-`0_x` applied to `a`: the fibre component, in the splitting
-`TauCeti.Bundle.zeroSectionTangentEquiv x` of the tangent space at `0_x` as `T_x B × V_x`, of
-the image under `dψ` of the vertical vector `(0, a)`. -/
+rescaled family sends `(a, 0)`, for `a` in the fibre over `x`, to the vertical part
+`TauCeti.Bundle.zeroSectionVerticalPart` at `x` of the image under `dψ` of the vertical vector
+`(0, a)` of the splitting `TauCeti.Bundle.zeroSectionTangentEquiv x`. -/
 theorem vectorBundleRescaledFamily_zero_eq_mfderiv [IB.Boundaryless] [T2Space B]
     {ψ : U → TotalSpace F V} {x : B} (h0 : zeroSection F V x ∈ U)
     (hψ0 : ψ ⟨_, h0⟩ = zeroSection F V x)
     (hψ : MDifferentiableAt (IB.prod 𝓘(ℝ, F)) (IB.prod 𝓘(ℝ, F)) ψ ⟨_, h0⟩) (a : V x) :
     vectorBundleRescaledFamily ψ (⟨x, a⟩, 0) =
-      ⟨x, (Bundle.zeroSectionTangentEquiv (I := IB) x
+      ⟨x, Bundle.zeroSectionVerticalPart IB F V x
         (mfderiv (IB.prod 𝓘(ℝ, F)) (IB.prod 𝓘(ℝ, F)) ψ ⟨_, h0⟩
-          ((Bundle.zeroSectionTangentEquiv (I := IB) x).symm (0, a)))).2⟩ := by
+          ((Bundle.zeroSectionTangentEquiv (I := IB) x).symm (0, a)))⟩ := by
+  -- the differential lands in the tangent space at `ψ ⟨0_x, h0⟩`, which is that at `0_x`
+  erw [Bundle.zeroSectionVerticalPart_apply]
   set e := trivializationAt F V x
   have hx : x ∈ e.baseSet := mem_baseSet_trivializationAt F V x
   have hxs : x ∈ (extChartAt IB x).source := mem_extChartAt_source x
@@ -397,7 +398,8 @@ private theorem contMDiffWithinAt_vectorBundleRescaledFamily_of_ne_zero
 Near a point `(z₀, 0)`, read `ψ` in the preferred chart `Φ` of the total space at `z₀` and the
 trivialization `e` at the base point of `z₀`: its fibre coordinate `chartFiber IB ψ' z₀` is
 smooth on the open set `chartDomain U IB ψ' z₀`, and vanishes on the zero section. In these
-coordinates the rescaled family is `fiberRescale` of that fibre coordinate. Here `ψ'` is `ψ`
+coordinates the rescaled family is `fiberRescale` of that fibre coordinate, which is smooth by
+`Bundle.Trivialization.contDiffAt_fiberRescale_snd_comp`. Here `ψ'` is `ψ`
 extended to the whole total space. -/
 
 variable {U' : Set (TotalSpace F V)} {ψ : U → TotalSpace F V} {ψ' : TotalSpace F V → TotalSpace F V}
@@ -429,27 +431,8 @@ private theorem isOpen_chartDomain [IsManifold IB ∞ B]
 private theorem contDiffOn_chartFiber [IsManifold IB ∞ B]
     [ContMDiffVectorBundle ∞ F V IB] [IB.Boundaryless]
     (hψ' : ContMDiffOn (IB.prod 𝓘(ℝ, F)) (IB.prod 𝓘(ℝ, F)) ∞ ψ' U) :
-    ContDiffOn ℝ ∞ (chartFiber IB ψ' z₀) (chartDomain U IB ψ' z₀) := by
-  refine ContMDiffOn.contDiffOn fun y hy ↦ ?_
-  have : ContMDiffAt 𝓘(ℝ, EB × F) (IB.prod 𝓘(ℝ, F)) ∞
-      (fun y ↦ ψ' ((extChartAt (IB.prod 𝓘(ℝ, F)) z₀).symm y)) y :=
-    (hψ'.contMDiffAt (U.isOpen.mem_nhds hy.2.1)).comp y
-      ((contMDiffOn_extChartAt_symm (n := ∞) z₀).contMDiffAt
-        ((isOpen_extChartAt_target z₀).mem_nhds hy.1))
-  exact (((trivializationAt F V z₀.proj).contMDiffAt_iff
-    (f := fun y ↦ ψ' ((extChartAt (IB.prod 𝓘(ℝ, F)) z₀).symm y)) hy.2.2).1 this).2.contMDiffWithinAt
-
-private theorem chartFiber_zero
-    (hψ0 : ∀ x (hx : zeroSection F V x ∈ U), ψ ⟨_, hx⟩ = zeroSection F V x)
-    (hψψ' : ∀ z (hz : z ∈ U), ψ' z = ψ ⟨z, hz⟩) {p : EB}
-    (hp : (p, (0 : F)) ∈ chartDomain U IB ψ' z₀) : chartFiber IB ψ' z₀ (p, 0) = 0 := by
-  have hp' := hp.1
-  rw [FiberBundle.extChartAt_target] at hp'
-  have hb : (extChartAt IB z₀.proj).symm p ∈ (trivializationAt F V z₀.proj).baseSet := hp'.1.2
-  have hz0 := Bundle.extChartAt_symm_apply_zero_of_mem_baseSet z₀ hb
-  have hU0 : zeroSection F V ((extChartAt IB z₀.proj).symm p) ∈ U := hz0 ▸ hp.2.1
-  simp only [chartFiber, hz0, hψψ' _ hU0, hψ0]
-  rw [(trivializationAt F V z₀.proj).zeroSection ℝ hb]
+    ContDiffOn ℝ ∞ (chartFiber IB ψ' z₀) (chartDomain U IB ψ' z₀) :=
+  (trivializationAt F V z₀.proj).contDiffOn_snd_comp (contMDiffOn_extChartAt_symm z₀) hψ'
 
 private theorem extChartAt_mk_zero_mem_chartDomain
     (hstar : ∀ z ∈ U', ∀ t, vectorBundleFiberScaling F V (z, t) ∈ (U : Set (TotalSpace F V)))
@@ -561,9 +544,21 @@ private theorem contMDiffAt_fiberRescale_chartFiber [IsManifold IB ∞ B]
   have hW : ((extChartAt (IB.prod 𝓘(ℝ, F)) z₀ z₀).1, (0 : F)) ∈ W := by
     rw [Bundle.extChartAt_apply_of_mem_baseSet (IB := IB) z₀ hb₀]
     exact extChartAt_mk_zero_mem_chartDomain (IB := IB) (z₀ := z₀) hstar hψ0 hψψ' hz₀ hb₀ hs₀
-  exact ((contDiffAt_fiberRescale_zero (n := ⊤) (isOpen_chartDomain hψ')
-    (by simpa using contDiffOn_chartFiber hψ') (fun p hp ↦ chartFiber_zero hψ0 hψψ' hp)
-    hW).contMDiffAt.comp (z₀, 0) hκ)
+  obtain ⟨hWt, hWU, hWe⟩ := hW
+  have hn1 : ((⊤ : ℕ∞) : WithTop ℕ∞) + 1 ≤ ∞ := by exact_mod_cast (le_top : (⊤ : ℕ∞) + 1 ≤ ⊤)
+  have : ContMDiffVectorBundle ((⊤ : ℕ∞) + 1) F V IB := ContMDiffVectorBundle.of_le hn1
+  -- the fibre coordinate of `ψ'` vanishes along the slice `F = 0` of the chart, which is the
+  -- zero section
+  have hs0 : ∀ y, (y, (0 : F)) ∈ (extChartAt (IB.prod 𝓘(ℝ, F)) z₀).target →
+      (extChartAt (IB.prod 𝓘(ℝ, F)) z₀).symm (y, 0) ∈ U →
+      (ψ' ((extChartAt (IB.prod 𝓘(ℝ, F)) z₀).symm (y, 0))).snd = 0 := fun y hy hU ↦ by
+    rw [FiberBundle.extChartAt_target] at hy
+    rw [Bundle.extChartAt_symm_apply_zero_of_mem_baseSet z₀ hy.1.2] at hU ⊢
+    rw [hψψ' _ hU, hψ0, zeroSection_snd]
+  exact ((trivializationAt F V z₀.proj).contDiffAt_fiberRescale_snd_comp (n := ⊤)
+    (isOpen_extChartAt_target z₀) ((contMDiffOn_extChartAt_symm z₀).of_le hn1) U.isOpen
+    (hψ'.of_le hn1) hs0 hWt hWU 
+    ((trivializationAt F V z₀.proj).mem_source.1 hWe)).contMDiffAt.comp (z₀, 0) hκ
 
 /-- Near `t = 0` the rescaled family is smooth: read in the preferred chart at `z₀`, it is the
 rescaling `fiberRescale` of the fibre coordinate of `ψ`. -/
