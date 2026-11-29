@@ -165,7 +165,8 @@ theorem exists_jetNormAt_modelDbar_peakFunction_mul₂_le (r : ℕ) :
   | h i j =>
     rw [peakFunction_mul₂_mk]
     exact (jetNormAt_modelDbar_coord_smul_le
-      ((contDiff_peakFunction_mul (n := 1) k j).differentiable one_ne_zero)
+      (.of_forall fun _ ↦
+        ((contDiff_peakFunction_mul (n := 1) k j).differentiable one_ne_zero).differentiableAt)
       (contDiff_modelDbar_peakFunction_mul k j).contDiffAt i (h k hk j z)).trans_eq (by ring)
 
 end Function

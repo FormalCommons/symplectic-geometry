@@ -703,22 +703,21 @@ theorem exists_jetNormAt_modelDbar_peakFunction_le (r : ℕ) :
           (by positivity)
     _ = _ := by ring_nf
 
-/-- **A coordinate factor in a Gaussian bound on the model `∂̄`.** If `g` is differentiable, the
-model `∂̄` of `g` is `C^r` at `z`, and its `r`-jet norm at `z` is at most
+/-- **A coordinate factor in a Gaussian bound on the model `∂̄`.** If `g` is differentiable near
+`z`, the model `∂̄` of `g` is `C^r` at `z`, and its `r`-jet norm at `z` is at most
 `C * (1 + ‖z‖) ^ N * exp (-c * ‖z‖ ^ 2)`, then the `r`-jet norm at `z` of the model `∂̄` of the
 `i`-th complex coordinate `z_i` times `g` is at most
 `2 ^ r * C * (1 + ‖z‖) ^ (N + 1) * exp (-c * ‖z‖ ^ 2)`. -/
 theorem jetNormAt_modelDbar_coord_smul_le {r : ℕ} {g : StdSpace ι → ℂ} {z : StdSpace ι}
-    (hg : Differentiable ℝ g) (hdg : ContDiffAt ℝ r (modelDbar g) z) (i : ι) {C c : ℝ} {N : ℕ}
+    (hg : ∀ᶠ y in 𝓝 z, DifferentiableAt ℝ g y) (hdg : ContDiffAt ℝ r (modelDbar g) z) (i : ι)
+    {C c : ℝ} {N : ℕ}
     (h : jetNormAt ℝ r (modelDbar g) z ≤ C * (1 + ‖z‖) ^ N * Real.exp (-c * ‖z‖ ^ 2)) :
     jetNormAt ℝ r (modelDbar fun y ↦ complexToRealEuclideanCoord ι i y • g y) z ≤
       2 ^ r * C * (1 + ‖z‖) ^ (N + 1) * Real.exp (-c * ‖z‖ ^ 2) := by
-  have hEq : modelDbar (fun y ↦ complexToRealEuclideanCoord ι i y • g y) =
-      fun y ↦ complexToRealEuclideanCoord ι i y • modelDbar g y := by
-    ext y : 1
-    simpa only [complexToRealEuclideanCoord_apply, smul_eq_mul] using
-      modelDbar_coord_mul (hg y) i
-  rw [hEq]
+  have hEq : modelDbar (fun y ↦ complexToRealEuclideanCoord ι i y • g y) =ᶠ[𝓝 z]
+      fun y ↦ complexToRealEuclideanCoord ι i y • modelDbar g y := hg.mono fun y hy ↦ by
+    simpa only [complexToRealEuclideanCoord_apply, smul_eq_mul] using modelDbar_coord_mul hy i
+  rw [jetNormAt_congr_of_eventuallyEq r hEq]
   exact jetNormAt_coord_smul_le hdg i h
 
 /-- The **model `∂̄` bound** for the coordinates times the cut-off Gaussians: for every order `r`
@@ -732,7 +731,9 @@ theorem exists_jetNormAt_modelDbar_peakFunction_mul_le (r : ℕ) :
   refine ⟨2 ^ r * C, N + 1, c, hc, fun k hk j z ↦ ?_⟩
   rw [peakFunction_mul_eq]
   exact (jetNormAt_modelDbar_coord_smul_le
-    ((contDiff_peakFunction (E := StdSpace ι) (n := 1) k).differentiable one_ne_zero)
+    (.of_forall fun _ ↦
+      ((contDiff_peakFunction (E := StdSpace ι) (n := 1) k).differentiable
+        one_ne_zero).differentiableAt)
     (contDiff_modelDbar_peakFunction k).contDiffAt j (h k hk z)).trans_eq (by ring)
 
 end SymplecticGeometry
