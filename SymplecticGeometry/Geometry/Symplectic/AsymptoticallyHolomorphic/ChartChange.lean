@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FrameChange
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.Calculus.MeanValue
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
 /-!
@@ -727,10 +726,8 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_reading_sub_reading_l
     IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs R 1
   refine ⟨B, hB0, ?_⟩
   filter_upwards [hB] with k hkB y z hz w hw
-  exact (convex_ball (0 : StdSpace ι) R).norm_image_sub_le_of_norm_fderiv_le
-    (f := D.reading k y (s k)) (C := B)
-    (fun v hv ↦ (hkB y v hv).1.differentiableAt (by simp))
-    (fun v hv ↦ (norm_fderiv_le_jetNormAt le_rfl _ v).trans (hkB y v hv).2.2.1) hw hz
+  exact (convex_ball (0 : StdSpace ι) R).norm_image_sub_le_of_jetNormAt_le le_rfl
+    (fun v hv ↦ (hkB y v hv).1.differentiableAt (by simp)) (fun v hv ↦ (hkB y v hv).2.2.1) hw hz
 
 /-- **The reading of a section stays away from zero on a ball of fixed radius.** Let `M` be a
 Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
