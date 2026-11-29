@@ -63,6 +63,9 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive`: `d λ₀` is
   nondegenerate at `(φ, r)` when `r ≠ 0`, `π k r² ≠ 1` and `τ` is nondegenerate at the base point
   of `φ`.
+* `SymplecticGeometry.PowerBundle.nondegenerate_bilinFormAt_modelForm_of_snd_ne_zero`: under the
+  same hypotheses, the model form is nondegenerate at each nonzero vector `v` with
+  `π k ‖v‖² ≠ 1` over whose base point `τ` is nondegenerate, in particular where `π k ‖v‖² < 1`.
 
 ## Implementation notes
 
@@ -90,6 +93,12 @@ Nondegeneracy is checked on the radical, with the fundamental vector field `X` o
 `A_S` is `1` and `dp` vanishes. A vector `(u, s)` in the radical pairs with `(X, 0)` to `r s`, so
 `s = 0`; with `(u', 0)` to `(1 - π k r²) τ(dp u, dp u')`, so `dp u = 0`, since `dp` is onto, and
 `u = a X`; and with `(0, 1)` to `-r a`, so `a = 0`.
+
+Off the zero section, nondegeneracy of the model form follows from that of `d λ₀`: at a nonzero
+vector `v`, the polar coordinates `Bundle.sphereScalePartialDiffeomorph` are a local
+diffeomorphism at `(φ, ‖v‖)`, so their derivative is invertible there, and Tau Ceti's
+`TauCeti.SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_iff` moves nondegeneracy from the
+pull-back `d λ₀` at `(φ, ‖v‖)` to the model form at `v`.
 
 ## References
 
@@ -476,6 +485,52 @@ theorem nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
   -- The tangent space of `S × ℝ` is the product of those of `S` and `ℝ`, with the zero of the
   -- product, only by definition.
   exact Prod.ext (ha.trans (by rw [ha0, zero_smul]; rfl)) h2
+
+/-- **The model form is nondegenerate off the zero section and the critical radius.** For
+`k ≠ 0`, a circle connection form `α` on `Q` and a two-form `τ` on `B` with
+`k F_α = -(2 π k) τ`, the model form `modelForm k τ _` is nondegenerate at every nonzero vector
+`v` of `PowerBundle Q k` with `π k ‖v‖² ≠ 1` over whose base point `τ` is nondegenerate. This
+holds in particular inside the disc bundle `π k ‖v‖² < 1`. -/
+theorem nondegenerate_bilinFormAt_modelForm_of_snd_ne_zero (hk : k ≠ 0)
+    (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ)
+    {v : TotalSpace (PowerModel k) (PowerBundle Q k)} (hv : v.snd ≠ 0)
+    (hvk : π * k * ‖v.snd‖ ^ 2 ≠ 1) (hτ : (τ.bilinFormAt v.proj).Nondegenerate) :
+    ((modelForm k τ (isConnectionForm_mapCoeff_iff.2 hα)).bilinFormAt
+      (ManifoldTotalSpace.homeomorph _ _ v)).Nondegenerate := by
+  set Φ := Bundle.sphereScalePartialDiffeomorph (PowerModel k) (PowerBundle Q k) IB ∞
+  have hvt : v ∈ Φ.target := by simpa [Φ, mem_zeroSectionCompl] using hv
+  -- the polar coordinates `(φ, r)` of `v`, with `r = ‖v‖`
+  set p := Φ.toPartialEquiv.symm v
+  have hpv : Bundle.sphereScale p = v :=
+    (congrFun (Bundle.coe_sphereScalePartialDiffeomorph _ _ IB ∞) p).symm.trans (Φ.right_inv hvt)
+  have hp1 : projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1) p.1 =
+      v.proj := by
+    simp [p, Φ]
+  have hp2 : p.2 = ‖v.snd‖ := by simp [p, Φ]
+  -- The polar coordinates followed by `homeomorph` are a local diffeomorphism at `p`.
+  let H : TotalSpace (PowerModel k) (PowerBundle Q k) ≃ₘ^∞⟮IB.prod 𝓘(ℝ, PowerModel k),
+      IB.prod 𝓘(ℝ, PowerModel k)⟯ ManifoldTotalSpace (PowerModel k) (PowerBundle Q k) :=
+    { toEquiv := (ManifoldTotalSpace.homeomorph _ _).toEquiv
+      contMDiff_toFun := ManifoldTotalSpace.contMDiff_homeomorph ∞ _ _ IB
+      contMDiff_invFun := ManifoldTotalSpace.contMDiff_homeomorph_symm ∞ _ _ IB }
+  have hloc : IsLocalDiffeomorphAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun q : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+        ManifoldTotalSpace.homeomorph _ _ (Bundle.sphereScale q)) p := by
+    convert IsLocalDiffeomorphAt.comp (hg := H.isLocalDiffeomorph _)
+      (hf := PartialDiffeomorph.isLocalDiffeomorphAt _ _ _ Φ (Φ.map_target hvt)) using 1
+    funext q
+    simp [H, Φ, ← Diffeomorph.coe_toEquiv]
+  have hinv := hloc.isInvertible_mfderiv (by simp)
+  -- So nondegeneracy at `v` is that of the pull-back `d λ₀` at `p`.
+  have key := SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_iff
+    (p := fun q : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+      ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k) (Bundle.sphereScale q))
+    ((ManifoldTotalSpace.contMDiff_homeomorph ∞ _ _ IB).comp (Bundle.contMDiff_sphereScale IB ∞))
+    (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hα)) ⟨hinv.injective, hinv.surjective⟩
+  rw [mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk hα hcurv, hpv] at key
+  exact key.1 (nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive hk hα hcurv
+    (hp2 ▸ norm_ne_zero_iff.2 hv) (hp2 ▸ hvk) (hp1 ▸ hτ))
 
 end Polar
 
