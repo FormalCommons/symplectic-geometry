@@ -225,7 +225,7 @@ theorem exists_trivialization_mpullback_fiberInclusionMap_eq [T2Space B]
         (Diffeomorph.orientationPreservingSubgroup (n := ∞) (by simp) o) := by
   set e := A.trivAt b
   have he := hA.isContMDiffCoordChangeMem_trivAt hH b
-  have he_symm := he.contMDiffOn_symm
+  have he_symm := he.isContMDiff.contMDiffOn_symm
   set U : TopologicalSpace.Opens B := e.baseSetOpens
   have hU : (U : Set B) ⊆ e.baseSet := e.coe_baseSetOpens.subset
   -- The fibre forms `σ_p` over `U` are the slices of one form on `U × F`, and Moser's theorem
@@ -280,7 +280,7 @@ theorem exists_symplecticAtlas_of_oriented [T2Space B] [BoundarylessManifold IB 
     exists_trivialization_mpullback_fiberInclusionMap_eq hA hH hσ₀ b (hτ b)
   let A' : Atlas F proj := ⟨e, fun b ↦ hbase b ▸ A.mem_baseSet_trivAt b⟩
   have hA' : A'.IsContMDiff ∞ IB IF IM :=
-    ⟨fun b ↦ (he b).contMDiffOn, fun b ↦ (he b).contMDiffOn_symm⟩
+    isContMDiff_iff_forall_isContMDiff_trivAt.2 fun b ↦ (he b).isContMDiff
   have hτ' : A'.RestrictsTo σ₀ τ := restrictsTo_iff.2 hτe
   exact ⟨A', hA', hτ'.hasStructureGroup hA', hτ',
     (coordChangeMem_iff_forall_coordChangeMem_trivAt.2 fun b ↦ (he b).coordChangeMem).symm, hbase⟩

@@ -142,6 +142,24 @@ public section
 open Bundle Filter Module NormedSpace Set TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold NNReal Topology
 
+namespace TauCeti.IsManifoldNondegenerateCriticalPoint
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M]
+  [ChartedSpace E M] {f : M → ℝ}
+
+/-- At a nondegenerate critical point `p` of `f`, the second derivative of `f` read in a chart
+`e` of the maximal atlas at `p` is symmetric at `e p`. -/
+theorem isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) (hpe : p ∈ e.source) :
+    IsSymmSndFDerivAt ℝ (f ∘ e.symm) (e p) := by
+  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
+    (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hp
+  rw [e.extend_modelWithCornersSelf] at hp'
+  exact hp'.contDiffAt.isSymmSndFDerivAt (by simp)
+
+end TauCeti.IsManifoldNondegenerateCriticalPoint
+
 namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -384,13 +402,12 @@ theorem IsGradientLikeAt.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_max
     (hA : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X) A (e p)) :
     finrank ℝ A.stableSubspace = manifoldMorseIndex 𝓘(ℝ, E) f p := by
   have he₂ := IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he
-  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas he₂ hpe).1 hp
-  rw [e.extend_modelWithCornersSelf] at hp'
   obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hp he hpe hA
-  have hB := hp'.contDiffAt.isSymmSndFDerivAt (by simp)
+  have hB := hp.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas he hpe
   rw [manifoldMorseIndex_eq_morseIndex_of_mem_maximalAtlas he₂ hpe hp.contMDiffAt
-      (mem_criticalPoints.1 hp.mem_criticalPoints), e.extend_modelWithCornersSelf, morseIndex_def,
-    hessianQuadraticForm_def,
+      (mem_criticalPoints.1 hp.mem_criticalPoints), e.extend_modelWithCornersSelf,
+    OpenPartialHomeomorph.coe_toPartialEquiv, OpenPartialHomeomorph.coe_toPartialEquiv_symm,
+    morseIndex_def, hessianQuadraticForm_def,
     ContinuousLinearMap.sigNeg_toQuadraticMap_eq_finrank_stableSubspace hB hc hcB]
 
 /-- **The stable dimension of the linearization is the Morse index.** Let `X` be gradient-like
@@ -585,23 +602,5 @@ theorem isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventually
   simp
 
 end SymplecticGeometry
-
-namespace TauCeti.IsManifoldNondegenerateCriticalPoint
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M]
-  [ChartedSpace E M] {f : M → ℝ}
-
-/-- At a nondegenerate critical point `p` of `f`, the second derivative of `f` read in a chart
-`e` of the maximal atlas at `p` is symmetric at `e p`. -/
-theorem isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas {p : M}
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {e : OpenPartialHomeomorph M E}
-    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) (hpe : p ∈ e.source) :
-    IsSymmSndFDerivAt ℝ (f ∘ e.symm) (e p) := by
-  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
-    (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hp
-  rw [e.extend_modelWithCornersSelf] at hp'
-  exact hp'.contDiffAt.isSymmSndFDerivAt (by simp)
-
-end TauCeti.IsManifoldNondegenerateCriticalPoint
 
 end

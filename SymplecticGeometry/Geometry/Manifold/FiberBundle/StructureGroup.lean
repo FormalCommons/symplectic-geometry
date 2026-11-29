@@ -23,7 +23,7 @@ An atlas *has structure group `H`* when it is compatible with itself through `H`
 A trivialization `e` of `proj` is compatible with `A` through `H` when its coordinate changes
 to the charts of `A` lie in `H`; every chart of an atlas with structure group `H` is.
 Over `ℝ` and for smooth maps, `Bundle.Trivialization.IsContMDiffCoordChangeMem` adds to this that
-`e` is smooth on its source and its inverse smooth on its target.
+`e` is smooth with a smooth inverse (`Bundle.Trivialization.IsContMDiff`).
 
 Compatibility through `H` is symmetric and transitive, so it is an equivalence relation on the
 atlases with structure group `H`. Any two `C^n` atlases are compatible through the whole group.
@@ -42,7 +42,8 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
   in `H`, that is, every chart of `A` is compatible with `A'` through `H`.
 * `TauCeti.MapFiber.Atlas.HasStructureGroup A H`: the atlas `A` has structure group `H`.
 * `Bundle.Trivialization.IsContMDiffCoordChangeMem I J e A K`: the trivialization `e` is smooth
-  on its source, its inverse is smooth on its target, and it is compatible with `A` through `K`.
+  with a smooth inverse (`Bundle.Trivialization.IsContMDiff`), and it is compatible with `A`
+  through `K`.
 
 ## Main results
 
@@ -227,9 +228,9 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*}
 `C^n` atlases are `C^n` diffeomorphisms of the fibre. -/
 theorem coordChangeMem_top (hA : A.IsContMDiff n IB IF IM) (hA' : A'.IsContMDiff n IB IF IM) :
     A.CoordChangeMem A' (⊤ : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)) := fun b b' _ hb hb' ↦
-  ⟨(A.trivAt b).coordChangeDiffeomorph (A'.trivAt b') (hA.contMDiffOn_trivAt b)
-      (hA.contMDiffOn_trivAt_symm b) (hA'.contMDiffOn_trivAt b') (hA'.contMDiffOn_trivAt_symm b')
-      hb hb', Subgroup.mem_top _, Trivialization.coe_coordChangeDiffeomorph ..⟩
+  ⟨(A.trivAt b).coordChangeDiffeomorph (A'.trivAt b') (hA.isContMDiff_trivAt b)
+      (hA'.isContMDiff_trivAt b') hb hb', Subgroup.mem_top _,
+    Trivialization.coe_coordChangeDiffeomorph ..⟩
 
 /-- A `C^n` atlas has the group of all `C^n` diffeomorphisms of the fibre as structure group. -/
 theorem IsContMDiff.hasStructureGroup_top (hA : A.IsContMDiff n IB IF IM) :
@@ -293,37 +294,32 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {p : M → B} {A : TauCeti.MapFiber.Atlas Z p} {K : Subgroup (Z ≃ₘ⟮IZ, IZ⟯ Z)}
 
 /-- A trivialization `e` of `p` is *smooth and compatible with `A` through `K`* when it is smooth
-on its source, its inverse is smooth on its target, and its coordinate changes with the charts of
-`A` lie in `K` (`Bundle.Trivialization.CoordChangeMem`). The models with corners `I` of the total
-space and `J` of the base are explicit; that of the fibre is the one of `K`. -/
+on its source with a smooth inverse on its target (`Bundle.Trivialization.IsContMDiff`), and its
+coordinate changes with the charts of `A` lie in `K` (`Bundle.Trivialization.CoordChangeMem`).
+The models with corners `I` of the total space and `J` of the base are explicit; that of the
+fibre is the one of `K`. -/
 structure Bundle.Trivialization.IsContMDiffCoordChangeMem (I : ModelWithCorners ℝ E H)
     (J : ModelWithCorners ℝ F G) (e : Trivialization Z p) (A : TauCeti.MapFiber.Atlas Z p)
     (K : Subgroup (Z ≃ₘ⟮IZ, IZ⟯ Z)) : Prop where
-  /-- The trivialization is smooth on its source. -/
-  contMDiffOn : ContMDiffOn I (J.prod IZ) ∞ e e.source
-  /-- The inverse of the trivialization is smooth on its target. -/
-  contMDiffOn_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target
+  /-- The trivialization is smooth on its source, with a smooth inverse on its target. -/
+  isContMDiff : e.IsContMDiff ∞ J IZ I
   /-- The coordinate changes with the charts of `A` lie in `K`. -/
   coordChangeMem : e.CoordChangeMem A K
 
 variable {e : Trivialization Z p}
 
-/-- A trivialization is smooth and compatible with `A` through `K` exactly when it is smooth on
-its source, its inverse is smooth on its target, and its coordinate changes with `A` lie in `K`. -/
+/-- A trivialization is smooth and compatible with `A` through `K` exactly when it is smooth with
+a smooth inverse and its coordinate changes with `A` lie in `K`. -/
 theorem Bundle.Trivialization.isContMDiffCoordChangeMem_iff :
-    e.IsContMDiffCoordChangeMem I J A K ↔ ContMDiffOn I (J.prod IZ) ∞ e e.source ∧
-      ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target ∧
-      e.CoordChangeMem A K :=
-  ⟨fun h ↦ ⟨h.contMDiffOn, h.contMDiffOn_symm, h.coordChangeMem⟩,
-    fun h ↦ ⟨h.1, h.2.1, h.2.2⟩⟩
+    e.IsContMDiffCoordChangeMem I J A K ↔ e.IsContMDiff ∞ J IZ I ∧ e.CoordChangeMem A K :=
+  ⟨fun h ↦ ⟨h.isContMDiff, h.coordChangeMem⟩, fun h ↦ ⟨h.1, h.2⟩⟩
 
 /-- The restriction of a smooth trivialization compatible with `A` through `K` to an open set of
 the base is again smooth and compatible with `A` through `K`. -/
 theorem Bundle.Trivialization.IsContMDiffCoordChangeMem.restrOpen
     (he : e.IsContMDiffCoordChangeMem I J A K) {s : Set B} (hs : IsOpen s) :
     (e.restrOpen s hs).IsContMDiffCoordChangeMem I J A K :=
-  ⟨e.contMDiffOn_restrOpen hs he.contMDiffOn, e.contMDiffOn_restrOpen_symm hs he.contMDiffOn_symm,
-    he.coordChangeMem.restrOpen hs⟩
+  ⟨he.isContMDiff.restrOpen hs, he.coordChangeMem.restrOpen hs⟩
 
 /-- The gluing `Bundle.Trivialization.glueOfEqOn` of two smooth trivializations compatible with
 `A` through `K`, over open sets of their base sets on whose overlap they agree, is again smooth
@@ -334,9 +330,7 @@ theorem Bundle.Trivialization.IsContMDiffCoordChangeMem.glueOfEqOn
     (heq : EqOn e e' (p ⁻¹' (U ∩ U'))) (he : e.IsContMDiffCoordChangeMem I J A K)
     (he' : e'.IsContMDiffCoordChangeMem I J A K) :
     (e.glueOfEqOn e' hU hU' hUe hUe' heq).IsContMDiffCoordChangeMem I J A K :=
-  ⟨e.contMDiffOn_glueOfEqOn e' hU hU' hUe hUe' heq he.contMDiffOn he'.contMDiffOn,
-    e.contMDiffOn_glueOfEqOn_symm e' hU hU' hUe hUe' heq he.contMDiffOn_symm
-      he'.contMDiffOn_symm,
+  ⟨he.isContMDiff.glueOfEqOn hU hU' hUe hUe' heq he'.isContMDiff,
     he.coordChangeMem.glueOfEqOn hU hU' hUe hUe' heq he'.coordChangeMem⟩
 
 /-- Let `e` be a smooth trivialization compatible with `A` through `K`, `U` an open subset of its
@@ -352,8 +346,7 @@ theorem Bundle.Trivialization.IsContMDiffCoordChangeMem.transFiberwiseHomeomorph
     (hΦ_symm : ContMDiff (J.prod IZ) (J.prod IZ) ∞ Φ.symm) :
     (e.transFiberwiseHomeomorph hU Φ.symm
       (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hχ)).IsContMDiffCoordChangeMem I J A K := by
-  refine ⟨e.contMDiffOn_transFiberwiseHomeomorph hU Φ.symm _ he.contMDiffOn hΦ_symm,
-    e.contMDiffOn_transFiberwiseHomeomorph_symm hU Φ.symm _ he.contMDiffOn_symm hΦ,
+  refine ⟨he.isContMDiff.transFiberwiseHomeomorph hU Φ.symm _ hΦ_symm hΦ,
     Trivialization.coordChangeMem_iff.2 fun y x hx hy ↦ ?_⟩
   rw [Trivialization.transFiberwiseHomeomorph_baseSet] at hx
   obtain ⟨k, hk, hk'⟩ := Trivialization.coordChangeMem_iff.1 he.coordChangeMem y x (hU hx) hy
@@ -367,7 +360,7 @@ with the atlas through `K`. -/
 theorem TauCeti.MapFiber.Atlas.IsContMDiff.isContMDiffCoordChangeMem_trivAt
     (hA : A.IsContMDiff ∞ J IZ I) (hAK : A.HasStructureGroup K) (b : B) :
     (A.trivAt b).IsContMDiffCoordChangeMem I J A K :=
-  ⟨hA.contMDiffOn_trivAt b, hA.contMDiffOn_trivAt_symm b, hAK.coordChangeMem_trivAt b⟩
+  ⟨hA.isContMDiff_trivAt b, hAK.coordChangeMem_trivAt b⟩
 
 end IsContMDiffCoordChangeMem
 

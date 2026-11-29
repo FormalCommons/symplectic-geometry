@@ -63,11 +63,8 @@ latter, and that peak sections at any sequence of centres are asymptotically hol
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_affinePeakSection_le`,
   `SymplecticGeometry.RescaledUnitaryCharts.exists_dbarJetNorm_affinePeakSection_le`: the same
   Gaussian decay for `affinePeakSection k x w`, with constants uniform in `w` and a factor `‖w‖`.
-  They combine the bounds for the `n + 1` peak sections with
-  `Real.exists_forall_le_one_add_pow_mul_exp_neg_mul_sq`, through
-  `SymplecticGeometry.RescaledUnitaryCharts.affinePeakSection_eq_sum` and the triangle
-  inequalities `SymplecticGeometry.RescaledUnitaryCharts.jetNorm_sum_le` and
-  `SymplecticGeometry.RescaledUnitaryCharts.dbarJetNorm_sum_le`.
+  They are the two bounds above for the family of the `n + 1` peak sections indexed by
+  `Option ι`, through `SymplecticGeometry.RescaledUnitaryCharts.affinePeakSection_eq_sum`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_le_of_forall_jetNorm_le`: for any
   family `F k x w` of sections, indexed by centres `x` and coefficients `w` in a seminormed
   group, with such Gaussian bounds at each centre, linear in `‖w‖`, and with smooth readings, a
@@ -504,41 +501,16 @@ theorem exists_jetNorm_affinePeakSection_le [T2Space M] [I.Boundaryless]
         D.jetNorm k r (D.affinePeakSection k x w) y ≤
           C * ‖w‖ * (1 + rescaledDist I k x y) ^ N *
             Real.exp (-c * rescaledDist I k x y ^ 2) := by
-  have hb : ∀ j : Option ι, ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ p : M × M,
-      D.jetNorm k r (j.elim (D.peakSection k p.1) (D.peakSection_mul k p.1)) p.2 ≤
-        C * 1 * (1 + rescaledDist I k p.1 p.2) ^ N *
-          Real.exp (-c * rescaledDist I k p.1 p.2 ^ 2) := by
-    rintro (_ | j)
-    · obtain ⟨C, N, c, hc, h⟩ := D.exists_jetNorm_peakSection_le hg hJ hα hρ₀ r
-      exact ⟨C, N, c, hc, h.mono fun k h p ↦ by simpa using h p.1 p.2⟩
-    · obtain ⟨C, N, c, hc, h⟩ := D.exists_jetNorm_peakSection_mul_le hg hJ hα hρ₀ r j
-      exact ⟨C, N, c, hc, h.mono fun k h p ↦ by simpa using h p.1 p.2⟩
-  obtain ⟨C, -, N, c, hc, h⟩ := Real.exists_forall_le_one_add_pow_mul_exp_neg_mul_sq
-    (w := fun _ _ ↦ 1) (fun k (p : M × M) ↦ rescaledDist_nonneg I k p.1 p.2)
-    (fun _ _ ↦ zero_le_one) hb
-  refine ⟨C * Fintype.card (Option ι), N, c, hc, ?_⟩
-  filter_upwards [h, D.eventually_contDiffAt_reading_and_dbarReading_peakSection hρ₀,
-    D.eventually_contDiffAt_reading_and_dbarReading_peakSection_mul hρ₀] with k h h₀ h₁ x y w
-  set W := (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)
-  have hs : ∀ j : Option ι,
-      ContDiffAt ℝ ∞ (D.reading k y (j.elim (D.peakSection k x) (D.peakSection_mul k x))) 0
-    | none => (h₀ x y).1
-    | some j => (h₁ x y j).1
-  rw [affinePeakSection_eq_sum]
-  refine (D.jetNorm_sum_le fun j _ ↦ ?_).trans ?_
-  · rw [reading_smul]
-    exact ((hs j).of_le (m := r) (by simp)).const_smul (w j)
-  · calc ∑ j : Option ι, D.jetNorm k r
-            (w j • j.elim (D.peakSection k x) (D.peakSection_mul k x)) y
-        ≤ ∑ _j : Option ι, ‖w‖ * (C * W) := by
-          refine Finset.sum_le_sum fun j _ ↦ ?_
-          rw [jetNorm_smul]
-          exact mul_le_mul (PiLp.norm_apply_le w j) ((h j (x, y)).trans_eq (by ring))
-            (D.jetNorm_nonneg _ _ _ _) (norm_nonneg _)
-      _ = C * Fintype.card (Option ι) * ‖w‖ * W := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-          ring
-      _ = _ := by simp only [W]; ring
+  simp only [affinePeakSection_eq_sum]
+  refine D.exists_jetNorm_sum_smul_le_of_forall_jetNorm_le ?_ ?_
+  · filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_peakSection hρ₀,
+      D.eventually_contDiffAt_reading_and_dbarReading_peakSection_mul hρ₀] with k h₀ h₁
+    rintro x y (_ | j)
+    · exact (h₀ x y).1.of_le (by simp)
+    · exact (h₁ x y j).1.of_le (by simp)
+  · rintro (_ | j)
+    · exact D.exists_jetNorm_peakSection_le hg hJ hα hρ₀ r
+    · exact D.exists_jetNorm_peakSection_mul_le hg hJ hα hρ₀ r j
 
 /-- **Gaussian decay of `∂̄` of the affine combinations of peak sections, linear in the
 coefficients.** Under the hypotheses of
@@ -555,46 +527,18 @@ theorem exists_dbarJetNorm_affinePeakSection_le [T2Space M] [I.Boundaryless]
         D.dbarJetNorm k r (D.affinePeakSection k x w) y ≤
           C * ‖w‖ * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + rescaledDist I k x y) ^ N *
             Real.exp (-c * rescaledDist I k x y ^ 2) := by
-  have hb : ∀ j : Option ι, ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ p : M × M,
-      D.dbarJetNorm k r (j.elim (D.peakSection k p.1) (D.peakSection_mul k p.1)) p.2 ≤
-        C * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + rescaledDist I k p.1 p.2) ^ N *
-          Real.exp (-c * rescaledDist I k p.1 p.2 ^ 2) := by
-    rintro (_ | j)
-    · obtain ⟨C, N, c, hc, h⟩ := D.exists_dbarJetNorm_peakSection_le hg hJ hα hρ₀ r
-      exact ⟨C, N, c, hc, h.mono fun k h p ↦ by simpa using h p.1 p.2⟩
-    · obtain ⟨C, N, c, hc, h⟩ := D.exists_dbarJetNorm_peakSection_mul_le hg hJ hα hρ₀ r j
-      exact ⟨C, N, c, hc, h.mono fun k h p ↦ by simpa using h p.1 p.2⟩
-  obtain ⟨C, -, N, c, hc, h⟩ := Real.exists_forall_le_one_add_pow_mul_exp_neg_mul_sq
-    (w := fun _ (k : ℕ) ↦ (k : ℝ) ^ (-1 / 2 : ℝ))
-    (fun k (p : M × M) ↦ rescaledDist_nonneg I k p.1 p.2) (fun _ _ ↦ by positivity) hb
-  refine ⟨C * Fintype.card (Option ι), N, c, hc, ?_⟩
-  filter_upwards [h, D.eventually_contDiffAt_reading_and_dbarReading_peakSection hρ₀,
-    D.eventually_contDiffAt_reading_and_dbarReading_peakSection_mul hρ₀] with k h h₀ h₁ x y w
-  set W := (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)
-  have hs : ∀ j : Option ι,
-      ContDiffAt ℝ ∞ (D.reading k y (j.elim (D.peakSection k x) (D.peakSection_mul k x))) 0 ∧
-        ContDiffAt ℝ ∞
-          (D.dbarReading k y (j.elim (D.peakSection k x) (D.peakSection_mul k x))) 0
-    | none => h₀ x y
-    | some j => h₁ x y j
-  rw [affinePeakSection_eq_sum]
-  refine (D.dbarJetNorm_sum_le (fun j _ ↦ ?_) (fun j _ ↦ ?_)).trans ?_
-  · rw [reading_smul]
-    exact ((hs j).1.eventually_differentiableAt (by exact_mod_cast le_top)).mono
-      fun z hz ↦ hz.const_smul _
-  · rw [funext (D.dbarReading_smul k y (w j) _)]
-    exact ((hs j).2.of_le (m := r) (by simp)).const_smul (w j)
-  · calc ∑ j : Option ι, D.dbarJetNorm k r
-            (w j • j.elim (D.peakSection k x) (D.peakSection_mul k x)) y
-        ≤ ∑ _j : Option ι, ‖w‖ * (C * (k : ℝ) ^ (-1 / 2 : ℝ) * W) := by
-          refine Finset.sum_le_sum fun j _ ↦ ?_
-          rw [dbarJetNorm_smul]
-          exact mul_le_mul (PiLp.norm_apply_le w j) ((h j (x, y)).trans_eq (by ring))
-            (D.dbarJetNorm_nonneg _ _ _ _) (norm_nonneg _)
-      _ = C * Fintype.card (Option ι) * ‖w‖ * (k : ℝ) ^ (-1 / 2 : ℝ) * W := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-          ring
-      _ = _ := by simp only [W]; ring
+  simp only [affinePeakSection_eq_sum]
+  refine D.exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le ?_ ?_
+  · filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_peakSection hρ₀,
+      D.eventually_contDiffAt_reading_and_dbarReading_peakSection_mul hρ₀] with k h₀ h₁
+    rintro x y (_ | j)
+    · exact ⟨(h₀ x y).1.eventually_differentiableAt (by exact_mod_cast le_top),
+        (h₀ x y).2.of_le (by simp)⟩
+    · exact ⟨(h₁ x y j).1.eventually_differentiableAt (by exact_mod_cast le_top),
+        (h₁ x y j).2.of_le (by simp)⟩
+  · rintro (_ | j)
+    · exact D.exists_dbarJetNorm_peakSection_le hg hJ hα hρ₀ r
+    · exact D.exists_dbarJetNorm_peakSection_mul_le hg hJ hα hρ₀ r j
 
 /-! ### Sums of families with Gaussian bounds at each centre
 
