@@ -442,13 +442,12 @@ on the source and multiplication by `i` on the target
 ```lean
 noncomputable def quotientDelTransversalityQuantity (k : ℕ)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) : ℝ :=
-  max ‖D.quotientDelReading k x s 0‖
-    (ContinuousLinearMap.rightInverseNorm
-      (complexLinearPartContinuousLinearMap
-        (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
-        (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
-          EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
-        (fderiv ℝ (D.quotientDelReading k x s) 0)))⁻¹
+  ContinuousLinearMap.transversalityQuantity (D.quotientDelReading k x s 0)
+    (complexLinearPartContinuousLinearMap
+      (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+      (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+        EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+      (fderiv ℝ (D.quotientDelReading k x s) 0))
 
 def IsUniformlyTransverseQuotientDel (ε η : ℝ)
     (s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y) : Prop :=
