@@ -21,6 +21,7 @@ import SymplecticGeometry.Topology.VectorBundle.DetBundle.Frame
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.Radial
 import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Radial.Cone
+import SymplecticGeometry.Data.Set.Pairwise.Index
 
 /-!
 # The disc clutching formula for the first Chern number
@@ -277,30 +278,31 @@ private theorem outSection_boundaryCircle (i : ι) (ζ : Circle) :
   rw [outSection, discSection, clutchingDet_apply, clutchingTransition_def]
   exact DetBundle.ofFrame_eq_det_smul _ _
 
-open Classical in
 /-- The clutching section: the radial extension of `clutchingDet` times the determinant section of
 `Φ i` on the `i`-th open disc, and the determinant section of `Φout` elsewhere. -/
 private def clutchingSection (x : M) : DetBundle ℂ G E x :=
-  if h : ∃ i, x ∈ (φ i).openDisc then
-    radialCoeff hφ hΦ hΦout h.choose x •
-      discSection Φ h.choose ⟨x, (φ _).openDisc_subset_disc h.choose_spec⟩
-  else outSection Φout ⟨x, (mem_discComplement_iff φ).2 fun i hi ↦ h ⟨i, hi⟩⟩
+  match h : Set.indexOf (fun i ↦ (φ i).openDisc) x with
+  | some i => radialCoeff hφ hΦ hΦout i x •
+      discSection Φ i ⟨x, (φ i).openDisc_subset_disc
+        (Set.mem_of_indexOf_eq_some (K := fun j ↦ (φ j).openDisc) h)⟩
+  | none => outSection Φout ⟨x, (mem_discComplement_iff φ).2 fun i hi ↦
+      Set.indexOf_eq_none_iff.1 h (mem_iUnion.2 ⟨i, hi⟩)⟩
 
 private theorem clutchingSection_of_mem_discComplement {x : M} (hx : x ∈ discComplement φ) :
     clutchingSection hφ hΦ hΦout x = outSection Φout ⟨x, hx⟩ := by
-  rw [clutchingSection, dite_eq_right fun ⟨i, hi⟩ ↦ (mem_discComplement_iff φ).1 hx i hi]
+  rw [clutchingSection]
+  split
+  · next i h => exact absurd (Set.mem_of_indexOf_eq_some h) ((mem_discComplement_iff φ).1 hx i)
+  · rfl
 
 private theorem clutchingSection_of_mem_openDisc {i : ι} {x : M} (hx : x ∈ (φ i).openDisc) :
     clutchingSection hφ hΦ hΦout x = radialCoeff hφ hΦ hΦout i x •
       discSection Φ i ⟨x, (φ i).openDisc_subset_disc hx⟩ := by
-  have key : ∀ j (hj : x ∈ (φ j).openDisc), radialCoeff hφ hΦ hΦout j x •
-      discSection Φ j ⟨x, (φ j).openDisc_subset_disc hj⟩ = radialCoeff hφ hΦ hΦout i x •
-      discSection Φ i ⟨x, (φ i).openDisc_subset_disc hx⟩ := by
-    intro j hj
-    obtain rfl := eq_of_mem_openDisc_of_mem_disc φ hφ hj ((φ i).openDisc_subset_disc hx)
-    rfl
-  rw [clutchingSection, dite_eq_left ⟨i, hx⟩]
-  exact key _ (Exists.choose_spec (⟨i, hx⟩ : ∃ j, x ∈ (φ j).openDisc))
+  have hi := Set.indexOf_of_mem (pairwise_disjoint_openDisc φ hφ) hx
+  rw [clutchingSection]
+  split
+  · next j h => obtain rfl := Option.some.inj (h.symm.trans hi); rfl
+  · next h => exact absurd (h.symm.trans hi) (Option.some_ne_none i).symm
 
 /-- On the whole closed `i`-th disc, the clutching section is the radial extension of
 `clutchingDet` times the determinant section of `Φ i`. -/
