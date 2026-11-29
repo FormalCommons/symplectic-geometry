@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+public import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Complex-linear parts and composition with complex-linear maps
@@ -22,6 +23,14 @@ and `J'` is multiplication by `i` (`TauCeti.AlmostComplexStructure.ofComplexModu
 parts of a real-linear map `F : V → W` also commute with complex scalars, for any endomorphism
 `J` of `V`. Tau Ceti's `TauCeti.complexLinearPart_smul` covers only real scalars.
 
+If moreover `V` and `W` carry real inner products and `F` preserves the forms
+`ω(v, w) = ⟪i v, w⟫_ℝ`, the complex-linear part of `F` for multiplication by `i` on both sides
+vanishes only at `0`: from `∂F v = 0` we get `F v = i • F (i • v)`, and then the positive number
+`ω(v, i v) = ‖i v‖²` would equal `ω(F v, F (i v)) = -‖F (i v)‖² ≤ 0`. Tau Ceti's
+`ContinuousLinearMap.complexLinearPart_injective` is this fact for complex inner product spaces,
+where the real inner product is the real part of the complex one; here the real inner products
+need not come from complex ones.
+
 ## Main results
 
 * `TauCeti.IsComplexLinear.complexLinearPart_comp`: `∂(G ∘ F) = G ∘ ∂F`.
@@ -30,11 +39,15 @@ parts of a real-linear map `F : V → W` also commute with complex scalars, for 
 * `TauCeti.IsComplexLinear.complexAntilinearPart_comp_right`: `∂̄(F ∘ T) = ∂̄F ∘ T`.
 * `TauCeti.complexLinearPart_complex_smul`: `∂(c • F) = c • ∂F` for `c : ℂ`.
 * `TauCeti.complexAntilinearPart_complex_smul`: `∂̄(c • F) = c • ∂̄F` for `c : ℂ`.
+* `TauCeti.complexLinearPart_apply_ne_zero`: the complex-linear part of a real-linear map
+  preserving the forms `⟪i v, w⟫_ℝ` vanishes only at `0`.
 
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   §2.2.
+* [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
+  §2.6.
 -/
 
 public section
@@ -106,6 +119,33 @@ theorem complexAntilinearPart_complex_smul (J : V →ₗ[ℝ] V) (c : ℂ) (F : 
     smul_add]
 
 end ComplexScalars
+
+section Inner
+
+variable {V W : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Module ℂ V]
+  [IsScalarTower ℝ ℂ V] [NormedAddCommGroup W] [InnerProductSpace ℝ W] [Module ℂ W]
+  [IsScalarTower ℝ ℂ W]
+
+/-- **The complex-linear part of a symplectic map vanishes only at `0`.** If a real-linear map
+`F` between complex modules with real inner products preserves the forms `ω(v, w) = ⟪i v, w⟫_ℝ`,
+then its complex-linear part for multiplication by `i` on both sides is nonzero at each
+`v ≠ 0`. -/
+theorem complexLinearPart_apply_ne_zero {F : V →ₗ[ℝ] W}
+    (hF : ∀ v w, inner ℝ (Complex.I • F v) (F w) = inner ℝ (Complex.I • v) w) {v : V}
+    (hv : v ≠ 0) :
+    complexLinearPart (AlmostComplexStructure.ofComplexModule V).toLinearMap
+      (AlmostComplexStructure.ofComplexModule W).toLinearMap F v ≠ 0 := by
+  rw [complexLinearPart_apply]
+  refine smul_ne_zero (by norm_num) fun h ↦ ?_
+  simp only [AlmostComplexStructure.ofComplexModule_apply] at h
+  have hIv : Complex.I • v ≠ 0 := smul_ne_zero Complex.I_ne_zero hv
+  have h1 := hF v (Complex.I • v)
+  rw [sub_eq_zero.1 h, smul_smul, Complex.I_mul_I, neg_one_smul, inner_neg_left,
+    real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq] at h1
+  have := pow_pos (norm_pos_iff.2 hIv) 2
+  nlinarith [sq_nonneg ‖F (Complex.I • v)‖]
+
+end Inner
 
 end TauCeti
 

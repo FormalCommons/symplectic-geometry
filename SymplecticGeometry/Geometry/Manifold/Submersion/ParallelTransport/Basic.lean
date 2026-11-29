@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Flow.TimeDependent
 public import TauCeti.Geometry.Manifold.ContMDiff.Curve
 public import Mathlib.Algebra.Ring.Periodic
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
+public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Algebra.Order.Monoid.NatCast
 import Mathlib.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.Distribution.Horizontal
@@ -19,7 +20,6 @@ import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Topology.FiberBundle.Basic
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 
@@ -99,12 +99,14 @@ at `1 / 2`, is transport along `γ₁` and then along `γ₂`. Composing a curve
 `Real.smoothTransition` makes it constant outside `[0, 1]` without changing its transport from `0`
 to `1`. So any two smooth curves with `γ₁ 1 = γ₂ 0`, flattened in this way and then concatenated,
 give a smooth curve from `γ₁ 0` to `γ₂ 1` whose transport from `0` to `1` is the composite of
-theirs. Applied to a first curve and the reverse of a second with the same ends, and made
-periodic with `TauCeti.collaredSmoothTransition` and `Int.fract`
-(`TauCeti.contMDiff_comp_collaredSmoothTransition_fract`), this gives a smooth `1`-periodic loop
-whose transport from `0` to `1` is transport along the first curve followed by transport back
-along the second, since transport along the periodization of a closed curve is transport along
-the curve (`TauCeti.eqOn_comp_collaredSmoothTransition_fract`). These proofs follow, for
+theirs. Transport from `0` to `1` along a closed curve made periodic with
+`TauCeti.collaredSmoothTransition` and `Int.fract` is transport along the curve
+(`TauCeti.eqOn_comp_collaredSmoothTransition_fract`). On `[0, 1]` the loop concatenation
+`SymplecticGeometry.loopConcat γ₁ γ₂` of two curves that form a loop is a concatenation of
+reparametrizations of them (`SymplecticGeometry.eqOn_loopConcat`), so its transport from `0` to
+`1` is again the composite of theirs. Applied to a first curve and the reverse of a second with
+the same ends, this gives a smooth `1`-periodic loop whose transport from `0` to `1` is transport
+along the first curve followed by transport back along the second. These proofs follow, for
 transport instead of integrals of `1`-forms, Tau Ceti's `TauCeti.pathIntegral_curveConcat`
 (restriction to the two halves and reparametrization by `3 t` and `3 t - 2`) and
 `TauCeti.exists_contMDiff_loop_pathIntegral_eq_sub` (the loop built from the first curve and the
@@ -152,6 +154,9 @@ second one run backwards).
 * `TauCeti.IsEhresmannConnection.parallelTransport_comp_collaredSmoothTransition_fract`: for a
   proper map, transport from `0` to `1` along the periodization of a closed curve is transport
   along the curve.
+* `TauCeti.IsEhresmannConnection.parallelTransport_loopConcat`: for a proper map, transport from
+  `0` to `1` around the loop concatenation of two curves is the composite of the transports along
+  them.
 * `TauCeti.IsEhresmannConnection.exists_periodic_parallelTransport_eq`:
   for a proper map, two curves with the same ends give a smooth periodic loop whose transport
   from `0` to `1` is transport along the first curve followed by transport back along the second.
@@ -936,6 +941,30 @@ theorem parallelTransport_comp_collaredSmoothTransition_fract (hn : 1 ≤ n)
     hD.parallelTransport_comp hn hf hfp hγ (contDiff_collaredSmoothTransition (by norm_cast)),
     collaredSmoothTransition_zero, collaredSmoothTransition_one]
 
+/-- **Transport around a loop concatenation.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`,
+on a proper `C^(n+1)` map `f : P → B`, and `γ₁ γ₂` two `C^(n+1)` curves in `B` with
+`γ₁ 1 = γ₂ 0` and `γ₂ 1 = γ₁ 0`. On the fibre over `γ₁ 0`, parallel transport from `0` to `1`
+along the loop concatenation `SymplecticGeometry.loopConcat γ₁ γ₂` is transport along `γ₁` from
+`0` to `1` followed by transport along `γ₂` from `0` to `1`. -/
+theorem parallelTransport_loopConcat (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f) {γ₁ γ₂ : ℝ → B} (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ₁)
+    (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ₂) (h₁ : γ₁ 1 = γ₂ 0) (h₂ : γ₂ 1 = γ₁ 0) {x : P}
+    (hx : f x = γ₁ 0) :
+    hD.parallelTransport (SymplecticGeometry.loopConcat γ₁ γ₂) 0 1 x =
+      hD.parallelTransport γ₂ 0 1 (hD.parallelTransport γ₁ 0 1 x) := by
+  have hφ₁ {k : ℕ∞} : ContDiff ℝ k fun r : ℝ ↦ Real.smoothTransition (2 * r - 1) :=
+    Real.smoothTransition.contDiff.comp (by fun_prop)
+  have hφ₂ {k : ℕ∞} : ContDiff ℝ k fun r : ℝ ↦ Real.smoothTransition (2 * r) :=
+    Real.smoothTransition.contDiff.comp (by fun_prop)
+  rw [hD.parallelTransport_congr
+      ((SymplecticGeometry.eqOn_loopConcat h₂).mono (uIcc_of_le zero_le_one).subset),
+    hD.parallelTransport_curveConcat hn hf hfp (hγ₁.comp hφ₁.contMDiff) (hγ₂.comp hφ₂.contMDiff)
+      (y := γ₁ 1) (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.one_of_one_le (by linarith)])
+      (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.zero_of_nonpos (by linarith), h₁])
+      (by rwa [comp_apply, Real.smoothTransition.zero_of_nonpos (by norm_num)]),
+    hD.parallelTransport_comp hn hf hfp hγ₁ hφ₁, hD.parallelTransport_comp hn hf hfp hγ₂ hφ₂]
+  norm_num [Real.smoothTransition.zero_of_nonpos, Real.smoothTransition.one_of_one_le]
+
 /-- **The loop of two paths.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper
 `C^(n+1)` map `f : P → B`, and `γ₁ γ₂` two `C^m` curves in `B`, `n + 1 ≤ m`, with the same values
 at `0` and at `1`. There is a `C^m` curve `δ` in `B`, `1`-periodic, with `δ 0 = γ₁ 0`, such that on
@@ -950,20 +979,16 @@ theorem exists_periodic_parallelTransport_eq (hn : 1 ≤ n)
         hD.parallelTransport δ 0 1 x =
           hD.parallelTransport γ₂ 1 0 (hD.parallelTransport γ₁ 0 1 x) := by
   have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
-  -- Join `γ₁` to `γ₂` run backwards, which ends at `γ₁ 0`.
+  -- The loop concatenation of `γ₁` and of `γ₂` run backwards.
   have hr : ContDiff ℝ ∞ fun t : ℝ ↦ 1 - t := by fun_prop
-  obtain ⟨c, hc, hc0, hc1, hcT⟩ :=
-    hD.exists_parallelTransport_eq_parallelTransport_parallelTransport
-    hn hf hfp hnm hγ₁ (hγ₂.comp ((hr.of_le (mod_cast le_top)).contMDiff))
-    (by rw [comp_apply, sub_zero, h₁])
-  rw [comp_apply, sub_self, ← h₀] at hc1
-  -- Make it periodic.
-  refine ⟨fun t ↦ c (collaredSmoothTransition (Int.fract t)),
-    contMDiff_comp_collaredSmoothTransition_fract (mod_cast le_top) hc (hc0.trans hc1.symm),
-    (Int.fract_periodic ℝ).comp fun s ↦ c (collaredSmoothTransition s), ?_, fun x hx ↦ ?_⟩
-  · simp only [Int.fract_zero, collaredSmoothTransition_zero, hc0]
-  rw [hD.parallelTransport_comp_collaredSmoothTransition_fract hn hf hfp (hc.of_le hnm')
-      (hc0.trans hc1.symm), hcT x hx,
+  have hγ₂' : ContMDiff 𝓘(ℝ, ℝ) J m (γ₂ ∘ fun t ↦ 1 - t) :=
+    hγ₂.comp (hr.of_le (mod_cast le_top)).contMDiff
+  have hj₁ : γ₁ 1 = (γ₂ ∘ fun t ↦ 1 - t) 0 := by rw [comp_apply, sub_zero, h₁]
+  have hj₂ : (γ₂ ∘ fun t ↦ 1 - t) 1 = γ₁ 0 := by rw [comp_apply, sub_self, h₀]
+  refine ⟨SymplecticGeometry.loopConcat γ₁ (γ₂ ∘ fun t ↦ 1 - t), hγ₁.loopConcat hγ₂' hj₁ hj₂,
+    SymplecticGeometry.loopConcat_periodic _ _, SymplecticGeometry.loopConcat_zero _ _,
+    fun x hx ↦ ?_⟩
+  rw [hD.parallelTransport_loopConcat hn hf hfp (hγ₁.of_le hnm') (hγ₂'.of_le hnm') hj₁ hj₂ hx,
     hD.parallelTransport_comp (φ := fun t ↦ 1 - t) hn hf hfp (hγ₂.of_le hnm')
       (hr.of_le (by norm_cast)),
     sub_zero, sub_self]
