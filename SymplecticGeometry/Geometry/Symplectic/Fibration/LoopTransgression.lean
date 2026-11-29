@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.HomotopyOper
 public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DeRham.HomologyPeriod
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
+public import TauCeti.Geometry.Symplectic.Flux.Eulerian
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
@@ -64,6 +65,17 @@ forms `dβ` to exact forms, `T (dβ) = -d (h (Ψ^* β))`. So `T` induces a linea
   a smooth Ehresmann connection, and let `X_t` be the velocity of the transport diffeotopy read
   in `Φ`. Then `ι(X_t) σ` at `v` is minus the integrand of the homotopy operator of the pull-back
   of `τ` to the cylinder at `(v, t)`: `σ_v (X_t v, w) = -τ (∂ₜ Φ (t, v), ∂_v Φ (t, v) w)`.
+* `IsSymplecticTrivializationAlong.coe_transgressionForm_eq_neg_eulerianFluxForm`: integrating
+  this over `t ∈ [0, 1]`, the transgression form of `τ` is minus Tau Ceti's
+  `TauCeti.Diffeotopy.eulerianFluxForm` of the transport diffeotopy.
+* `IsSymplecticTrivializationAlong.transgressionForm_mem_closedForms_of_isVerticallyClosed`: so
+  for a vertically closed `τ`, which need not be closed, the transgression form is closed, as
+  Tau Ceti's `TauCeti.Diffeotopy.mextDeriv_eulerianFluxForm_eq_zero` shows for a symplectic
+  isotopy; the transport diffeotopy is one, since the connection of `τ` is symplectic
+  (`TauCeti.SmoothTwoForm.IsVerticallyClosed.isSymplectic`).
+* `IsSymplecticTrivializationAlong.flux_transportDiffeotopy`: for such `τ`, the flux of the
+  transport diffeotopy is minus the de Rham class of the transgression form of `τ`, by Tau Ceti's
+  `TauCeti.Diffeotopy.flux_eq_mk_eulerianFluxForm`.
 
 The results on line integrals and periods follow the proofs of
 `TauCeti.Diffeotopy.pathIntegral_fluxForm` and
@@ -319,6 +331,63 @@ theorem interior_velocity_transportDiffeotopy_apply (hτ : A.RestrictsTo σ τ) 
   rw [RoughForm.interior_apply, mpullback_apply, hargs, hP,
     ContinuousAlternatingMap.map_vecCons_sub, h0, hσ, zero_sub, neg_neg]
   exact congrArg (σ.val v) hX
+
+/-- **The transgression form is minus the Eulerian flux form of the transport diffeotopy.** Let
+`τ` restrict to `σ` along a smooth atlas, with horizontal spaces `horizontalDistribution IB proj τ`
+forming a smooth Ehresmann connection. Then the transgression form of `τ` along `Φ` is minus the
+time integral `∫₀¹ ι(X_t) σ dt` of the contractions of `σ` with the velocity `X_t` of the
+transport diffeotopy (`TauCeti.Diffeotopy.eulerianFluxForm`). -/
+theorem coe_transgressionForm_eq_neg_eulerianFluxForm (hτ : A.RestrictsTo σ τ) :
+    (hΦ.transgressionForm τ).val =
+      -(hΦ.transportDiffeotopy hD hfp hA hγ).eulerianFluxForm σ := by
+  funext v
+  rw [coe_transgressionForm, homotopyOperator_apply, Pi.neg_apply,
+    Diffeotopy.eulerianFluxForm_apply]
+  refine (intervalIntegral.integral_congr fun t _ ↦ ContinuousAlternatingMap.ext fun w ↦ ?_).trans
+    intervalIntegral.integral_neg
+  refine Eq.trans ?_ (ContinuousAlternatingMap.neg_apply _ w).symm
+  refine Eq.trans ?_ (congrArg Neg.neg
+    (hΦ.interior_velocity_transportDiffeotopy_apply hD hfp hA hγ hτ _ v w).symm)
+  refine Eq.trans ?_ (neg_neg _).symm
+  -- The curried form on the unit time vector, evaluated on the included vectors, is the form on
+  -- the unit time vector followed by those vectors.
+  rfl
+
+include hD hfp hA hγ in
+/-- **The transgression form of a vertically closed form is closed.** Let `τ` be vertically closed
+and restrict to `σ` along a smooth atlas, with horizontal spaces `horizontalDistribution IB proj τ`
+forming a smooth Ehresmann connection. Then the transgression form of `τ` along `Φ` is closed,
+though `τ` itself need not be: it is minus the Eulerian flux form of a symplectic isotopy. -/
+theorem transgressionForm_mem_closedForms_of_isVerticallyClosed (hτ : A.RestrictsTo σ τ)
+    (hvc : SmoothTwoForm.IsVerticallyClosed IB proj τ) :
+    hΦ.transgressionForm τ ∈ closedForms IF F 1 := by
+  have : Nonempty B := ⟨γ 0⟩
+  rw [mem_closedForms, hΦ.coe_transgressionForm_eq_neg_eulerianFluxForm hD hfp hA hγ hτ,
+    mextDeriv_neg,
+    Diffeotopy.mextDeriv_eulerianFluxForm_eq_zero _ (hvc.isClosed_of_restrictsTo hA hτ)
+      (hΦ.timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer hD hfp hA hγ
+        (hvc.isSymplectic hfp hA hD hτ)), neg_zero]
+
+/-- **The flux of the transport diffeotopy is minus the class of the transgression form.** Let
+`τ` be vertically closed and restrict to `σ` along a smooth atlas `A`, with horizontal spaces
+`horizontalDistribution IB proj τ` forming a smooth Ehresmann connection. Then `σ` is closed
+(`TauCeti.SmoothTwoForm.IsVerticallyClosed.isClosed_of_restrictsTo`), the transport diffeotopy
+along `γ` read in a symplectic trivialization `Φ` is a symplectic isotopy, and its flux
+(`TauCeti.Diffeotopy.flux`) is minus the de Rham class of the transgression form of `τ` along `Φ`.
+The statement holds for any proofs `hσ` and `hfin` of the closedness of `σ` and of the
+invariance of `σ` under the final map. -/
+theorem flux_transportDiffeotopy (hτ : A.RestrictsTo σ τ)
+    (hvc : SmoothTwoForm.IsVerticallyClosed IB proj τ) (hσ : σ ∈ closedForms IF F 2)
+    (hfin : (hΦ.transportDiffeotopy hD hfp hA hγ).final ∈ SmoothForm.diffeomorphStabilizer σ) :
+    (hΦ.transportDiffeotopy hD hfp hA hγ).flux ⟨σ, hσ⟩ hfin =
+      -deRhamCohomology.mk IF 1 ⟨hΦ.transgressionForm τ,
+        hΦ.transgressionForm_mem_closedForms_of_isVerticallyClosed hD hfp hA hγ hτ hvc⟩ := by
+  rw [Diffeotopy.flux_eq_mk_eulerianFluxForm _ ⟨σ, hσ⟩
+    (hΦ.timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer hD hfp hA hγ
+      (hvc.isSymplectic hfp hA hD hτ)), ← map_neg]
+  refine congrArg _ (Subtype.ext (Subtype.ext ?_))
+  rw [Submodule.coe_neg, Submodule.coe_neg,
+    hΦ.coe_transgressionForm_eq_neg_eulerianFluxForm hD hfp hA hγ hτ, neg_neg]
 
 end Transport
 

@@ -74,6 +74,8 @@ symplectomorphism between these fibre forms.
   trivialization by the short-interval case, so `Continuous.induction₂_of_mapsTo_nhds` gives
   it for all times, as in
   `TauCeti.IsEhresmannConnection.exists_diffeomorph_eqOn_parallelTransport`.
+* `TauCeti.SmoothTwoForm.IsVerticallyClosed.isSymplectic`: if moreover `τ` restricts to `σ` on
+  the fibres of `A`, its connection is symplectic for `A` and `σ`.
 * `TauCeti.IsEhresmannConnection.IsSymplectic.mextDeriv_apply_eq_zero`: for a proper map with a
   smooth atlas `A`, and a two-form `τ` that restricts to `σ` on the fibres of `A` and whose
   horizontal spaces form a symplectic connection, `dτ(η₁, η₂, v) = 0` at each `x` for vertical
@@ -87,7 +89,7 @@ symplectomorphism between these fibre forms.
 * `TauCeti.IsEhresmannConnection.isSymplectic_iff_isVerticallyClosed`: for a smooth atlas with
   compact model fibre, a symplectic `σ`, and a two-form `τ` that restricts to `σ` on the fibres,
   the connection of `τ` is symplectic exactly when `τ` is vertically closed (McDuff–Salamon,
-  Lemma 6.3.5). One direction is `IsVerticallyClosed.mpullback_parallelTransportIn`; the other
+  Lemma 6.3.5). One direction is `IsVerticallyClosed.isSymplectic`; the other
   is `IsSymplectic.mextDeriv_apply_eq_zero` with
   `TauCeti.SmoothTwoForm.isVerticallyClosed_iff_forall_mem_horizontalDistribution`. Compactness
   of `F` makes `proj` proper (`TauCeti.MapFiber.Atlas.isProperMap_proj`).
@@ -457,6 +459,19 @@ theorem IsVerticallyClosed.mpullback_parallelTransportIn
       h.mpullback_parallelTransportIn_of_mapsTo_baseSet hfp hA hD hf hγ' _ hmaps hu hv)
     s t b₁ b₂ hs₁ ht₂
 
+/-- **The connection of a vertically closed form is symplectic.** Let `A` be a smooth atlas of a
+proper map `proj`, and `τ` a vertically closed two-form on `M` that restricts to `σ` on the
+fibres of `A` and whose horizontal spaces form a smooth Ehresmann connection `hD`. Then `hD` is
+symplectic for `A` and `σ`. -/
+theorem IsVerticallyClosed.isSymplectic {σ : SmoothTwoForm IF F} (hfp : IsProperMap proj)
+    (hA : A.IsContMDiff ∞ IB IF IM) (h : IsVerticallyClosed IB proj τ)
+    (hD : IsEhresmannConnection IM IB ∞ proj (horizontalDistribution IB proj τ))
+    (hτ : A.RestrictsTo σ τ) : hD.IsSymplectic A σ :=
+  (IsEhresmannConnection.isSymplectic_def hD A σ).2 fun _ hγ _ _ _ _ hs ht ↦ by
+    -- Transport carries the fibre forms of `τ`, which are `σ`, to one another.
+    have hT := h.mpullback_parallelTransportIn hfp hA hD hγ hs ht
+    rwa [MapFiber.Atlas.restrictsTo_iff.1 hτ, MapFiber.Atlas.restrictsTo_iff.1 hτ] at hT
+
 /-- **A symplectic connection makes `dτ` vanish on two vertical vectors and a horizontal one.**
 Let `A` be a smooth atlas of a proper map `proj`, and `τ` a two-form on `M` that restricts to `σ`
 on the fibres of `A` and whose horizontal spaces form a smooth Ehresmann connection `hD`. If `hD`
@@ -522,14 +537,10 @@ theorem _root_.TauCeti.IsEhresmannConnection.isSymplectic_iff_isVerticallyClosed
       IsVerticallyClosed IB proj τ := by
   have hfp : IsProperMap proj := A.isProperMap_proj
   set hnd := hτ.isVerticallyNondegenerate hA hσ.isNondegenerate
-  refine ⟨fun hS ↦ ?_, fun h γ hγ s t b b' hs ht ↦ ?_⟩
-  · -- `dτ` vanishes on two vertical vectors and a horizontal one, which suffices.
-    exact (isVerticallyClosed_iff_forall_mem_horizontalDistribution hA hτ hσ.isClosed hnd).2
-      fun x η₁ hη₁ η₂ hη₂ v hv ↦ hS.mextDeriv_apply_eq_zero hfp hA hτ hη₁ hη₂ hv
-  · -- Transport carries the fibre forms of `τ`, which are `σ`, to one another.
-    have hT := h.mpullback_parallelTransportIn hfp hA
-      (hnd.isEhresmannConnection (hA.isSubmersion ENat.LEInfty.out)) hγ hs ht
-    rwa [MapFiber.Atlas.restrictsTo_iff.1 hτ, MapFiber.Atlas.restrictsTo_iff.1 hτ] at hT
+  refine ⟨fun hS ↦ ?_, fun h ↦ h.isSymplectic hfp hA _ hτ⟩
+  -- `dτ` vanishes on two vertical vectors and a horizontal one, which suffices.
+  exact (isVerticallyClosed_iff_forall_mem_horizontalDistribution hA hτ hσ.isClosed hnd).2
+    fun x η₁ hη₁ η₂ hη₂ v hv ↦ hS.mextDeriv_apply_eq_zero hfp hA hτ hη₁ hη₂ hv
 
 /-- **Symplectic connections come from connection two-forms.** Let `A` be a smooth atlas of
 `proj` with compact model fibre `F`, whose coordinate changes preserve a symplectic form `σ` on
