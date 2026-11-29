@@ -74,6 +74,8 @@ times these defects.
 * `SymplecticGeometry.gaussianDel_quadraticPerturbation_add`, `…_smul`,
   `SymplecticGeometry.fderiv_gaussianDel_quadraticPerturbation_add`, `…_smul`: both are complex
   linear in `w`.
+* `SymplecticGeometry.badParameterDeriv_add`, `SymplecticGeometry.badParameterDeriv_smul`: the left
+  side of the second equation is complex linear in `w`.
 * `SymplecticGeometry.fderiv_gaussianDel_quadraticPerturbation_apply_smul`: `DW_w(z) (λ • u)` is
   `λ` times `badParameterDeriv c (conj λ / λ) w z u`.
 * `SymplecticGeometry.quadraticPerturbation_mul_one_sub_eq_of_gaussianDel_eq`: the first
@@ -95,6 +97,12 @@ times these defects.
   `SymplecticGeometry.badParameterDeriv_badParameterSolution`: it solves them.
 * `SymplecticGeometry.eq_badParameterSolution`: it is the only parameter that does so and agrees
   with `w` outside these coordinates.
+  These, and `SymplecticGeometry.badParameterSolution_eq_add`, need only `c ‖z‖ ^ 2 ≠ 1`,
+  `det M ≠ 0` and `u k = 1`.
+* `SymplecticGeometry.norm_badParameterColumn_zero_le`,
+  `SymplecticGeometry.norm_quadraticPerturbationMatrix_badParameterSolution_zero_apply_le`,
+  `SymplecticGeometry.norm_toLp_badParameterSolution_zero_inl_le`,
+  `SymplecticGeometry.norm_badParameterSolution_zero_le`: the bounds on the solution from `0`.
 * `SymplecticGeometry.norm_badParameterSolution_sub_le`,
   `SymplecticGeometry.exists_forall_exists_gaussianDel_eq_badParameterDeriv_eq`: its distance to
   `w` is at most a constant depending on `card σ` times the defects of `w`.
@@ -717,6 +725,30 @@ theorem badParameterDeriv_add (c : ℝ) (μ : ℂ) (w w' : EuclideanSpace ℂ (�
     quadraticPerturbation_add, Matrix.add_apply, PiLp.add_apply, add_mul, Finset.sum_add_distrib]
   ring
 
+/-- The left side of the second equation of bad parameters is complex homogeneous in the
+parameter `w`. -/
+theorem badParameterDeriv_smul (c : ℝ) (μ a : ℂ) (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
+    (z u : EuclideanSpace ℂ σ) :
+    badParameterDeriv c μ (a • w) z u = a • badParameterDeriv c μ w z u := by
+  funext i
+  have h₁ (j : σ) : ∑ l, quadraticPerturbationMatrix (a • w) j l * z l =
+      a * ∑ l, quadraticPerturbationMatrix w j l * z l := by
+    simp only [quadraticPerturbationMatrix_smul, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum,
+      mul_assoc]
+  have h₂ : ∑ j, ((a • w) (.inl j) + ∑ l, quadraticPerturbationMatrix (a • w) j l * z l) * u j =
+      a * ∑ j, (w (.inl j) + ∑ l, quadraticPerturbationMatrix w j l * z l) * u j := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [h₁, PiLp.smul_apply, smul_eq_mul]
+    ring
+  have h₃ : ∑ j, quadraticPerturbationMatrix (a • w) i j * u j =
+      a * ∑ j, quadraticPerturbationMatrix w i j * u j := by
+    simp only [quadraticPerturbationMatrix_smul, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum,
+      mul_assoc]
+  rw [Pi.smul_apply, badParameterDeriv_apply, badParameterDeriv_apply, smul_eq_mul]
+  simp only [h₂, h₃, quadraticPerturbation_smul, Pi.smul_apply, smul_eq_mul]
+  ring
+
 omit [Fintype σ] in
 /-- The holomorphic Hessian with its `k`-th row and column replaced by zero depends only on the
 coordinates `w (.inr e)` with `k ∉ e`. -/
@@ -880,43 +912,46 @@ theorem mul_norm_sq_ne_one_of_four_mul_le
   intro h'
   linarith
 
-/-- **The second equation of bad parameters holds at `badParameterSolution`.** If
-`4 (card σ + 1) (|c| + 1) ‖z‖ ≤ 1`, `u k = 1`, `‖uⱼ‖ ≤ 1` for all `j` and `‖μ‖ ≤ 1`, then
-`badParameterDeriv c μ w' z u = q` for `w' = badParameterSolution c z u μ k p q w`. -/
-theorem badParameterDeriv_badParameterSolution
+/-- If `4 (card σ + 1) (|c| + 1) ‖z‖ ≤ 1`, `u k = 1`, `‖uⱼ‖ ≤ 1` for all `j` and `‖μ‖ ≤ 1`, then
+`badParameterMatrix c z u μ k` has nonzero determinant. -/
+theorem det_badParameterMatrix_ne_zero
     (hz : 4 * (Fintype.card σ + 1) * (|c| + 1) * ‖z‖ ≤ 1) (hk : u k = 1) (hu : ∀ j, ‖u j‖ ≤ 1)
-    (hμ : ‖μ‖ ≤ 1) (p : EuclideanSpace ℂ σ) (q : σ → ℂ) (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    (hμ : ‖μ‖ ≤ 1) : (badParameterMatrix c z u μ k).det ≠ 0 :=
+  norm_pos_iff.1 (zero_lt_one.trans_le (one_le_norm_det_badParameterMatrix hz hk hu hμ))
+
+/-- **The second equation of bad parameters holds at `badParameterSolution`.** If
+`c ‖z‖ ^ 2 ≠ 1`, `det (badParameterMatrix c z u μ k) ≠ 0` and `u k = 1`, then
+`badParameterDeriv c μ w' z u = q` for `w' = badParameterSolution c z u μ k p q w`. -/
+theorem badParameterDeriv_badParameterSolution (hz : c * ‖z‖ ^ 2 ≠ 1)
+    (hdet : (badParameterMatrix c z u μ k).det ≠ 0) (hk : u k = 1) (p : EuclideanSpace ℂ σ)
+    (q : σ → ℂ) (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
     badParameterDeriv c μ (badParameterSolution c z u μ k p q w) z u = q := by
-  have hz' := mul_norm_sq_ne_one_of_four_mul_le hz
   funext i
-  rw [badParameterDeriv_eq_badParameterMatrix_mulVec_add hz' hk
-      (gaussianDel_badParameterSolution hz' u μ k p q w) i,
+  rw [badParameterDeriv_eq_badParameterMatrix_mulVec_add hz hk
+      (gaussianDel_badParameterSolution hz u μ k p q w) i,
     funext (badParameterSolution_apply_inr_mk_left c z u μ k p q w),
     of_ite_quadraticPerturbationMatrix_congr
       fun e he ↦ badParameterSolution_apply_inr_of_notMem c z u μ p q w he,
-    badParameterColumn_def, (badParameterMatrix_mulVec_inv_det_smul_cramer hz hk hu hμ _).1]
+    badParameterColumn_def, mulVec_inv_det_smul_cramer _ _ hdet]
   simp
 
 /-- **The equations of bad parameters determine the changed coordinates.** If
-`4 (card σ + 1) (|c| + 1) ‖z‖ ≤ 1`, `u k = 1`, `‖uⱼ‖ ≤ 1` for all `j` and `‖μ‖ ≤ 1`, then every
-`v` that agrees with `w` at the coordinates `.inr e` with `k ∉ e` and solves the equations of bad
+`c ‖z‖ ^ 2 ≠ 1`, `det (badParameterMatrix c z u μ k) ≠ 0` and `u k = 1`, then every `v` that
+agrees with `w` at the coordinates `.inr e` with `k ∉ e` and solves the equations of bad
 parameters with targets `p` and `q` is `badParameterSolution c z u μ k p q w`. -/
-theorem eq_badParameterSolution (hz : 4 * (Fintype.card σ + 1) * (|c| + 1) * ‖z‖ ≤ 1)
-    (hk : u k = 1) (hu : ∀ j, ‖u j‖ ≤ 1) (hμ : ‖μ‖ ≤ 1) {v w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)}
-    {p : EuclideanSpace ℂ σ} {q : σ → ℂ} (hvw : ∀ e, k ∉ e → v (.inr e) = w (.inr e))
+theorem eq_badParameterSolution (hz : c * ‖z‖ ^ 2 ≠ 1)
+    (hdet : (badParameterMatrix c z u μ k).det ≠ 0) (hk : u k = 1)
+    {v w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)} {p : EuclideanSpace ℂ σ} {q : σ → ℂ}
+    (hvw : ∀ e, k ∉ e → v (.inr e) = w (.inr e))
     (hp : gaussianDel c (quadraticPerturbation v) z = p) (hq : badParameterDeriv c μ v z u = q) :
     v = badParameterSolution c z u μ k p q w := by
-  have hz' := mul_norm_sq_ne_one_of_four_mul_le hz
   have hcol : (fun j ↦ v (.inr s(k, j))) = badParameterColumn c z u μ k p q w := by
-    have hdet := one_le_norm_det_badParameterMatrix hz hk hu hμ
-    have hunit : IsUnit (badParameterMatrix c z u μ k) :=
-      (isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 (norm_pos_iff.1
-        (zero_lt_one.trans_le hdet)))
-    refine mulVec_injective_iff_isUnit.2 hunit ?_
-    rw [badParameterColumn_def, (badParameterMatrix_mulVec_inv_det_smul_cramer hz hk hu hμ _).1,
+    refine mulVec_injective_iff_isUnit.2
+      ((isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdet)) ?_
+    rw [badParameterColumn_def, mulVec_inv_det_smul_cramer _ _ hdet,
       ← of_ite_quadraticPerturbationMatrix_congr hvw]
     funext i
-    rw [Pi.sub_apply, ← hq, badParameterDeriv_eq_badParameterMatrix_mulVec_add hz' hk hp i]
+    rw [Pi.sub_apply, ← hq, badParameterDeriv_eq_badParameterMatrix_mulVec_add hz hk hp i]
     ring
   have hinr (e : Sym2 σ) : v (.inr e) = badParameterSolution c z u μ k p q w (.inr e) := by
     by_cases he : k ∈ e
@@ -938,7 +973,7 @@ theorem eq_badParameterSolution (hz : 4 * (Fintype.card σ + 1) * (|c| + 1) * �
       rw [hp] at h
       linear_combination -h
     rw [← h₁, ← mul_apply_eq_comp,
-      one_add_smul_rankOne_conj_div_mul_one_sub_smul_rankOne_conj hz',
+      one_add_smul_rankOne_conj_div_mul_one_sub_smul_rankOne_conj hz,
       one_apply_eq_self]
   ext (i | e)
   · exact congrFun (congrArg WithLp.ofLp hb) i
@@ -946,19 +981,19 @@ theorem eq_badParameterSolution (hz : 4 * (Fintype.card σ + 1) * (|c| + 1) * �
 
 /-- The parameter `badParameterSolution c z u μ k p q w` is `w` plus the solution, from `0`, of
 the equations of bad parameters whose targets are the defects `p - W_w z` and
-`q - badParameterDeriv c μ w z u` of `w`. -/
-theorem badParameterSolution_eq_add (hz : 4 * (Fintype.card σ + 1) * (|c| + 1) * ‖z‖ ≤ 1)
-    (hk : u k = 1) (hu : ∀ j, ‖u j‖ ≤ 1) (hμ : ‖μ‖ ≤ 1) (p : EuclideanSpace ℂ σ) (q : σ → ℂ)
-    (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+`q - badParameterDeriv c μ w z u` of `w`, if `c ‖z‖ ^ 2 ≠ 1`,
+`det (badParameterMatrix c z u μ k) ≠ 0` and `u k = 1`. -/
+theorem badParameterSolution_eq_add (hz : c * ‖z‖ ^ 2 ≠ 1)
+    (hdet : (badParameterMatrix c z u μ k).det ≠ 0) (hk : u k = 1) (p : EuclideanSpace ℂ σ)
+    (q : σ → ℂ) (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
     badParameterSolution c z u μ k p q w = w + badParameterSolution c z u μ k
       (p - gaussianDel c (quadraticPerturbation w) z) (q - badParameterDeriv c μ w z u) 0 := by
-  have hz' := mul_norm_sq_ne_one_of_four_mul_le hz
-  refine (eq_badParameterSolution hz hk hu hμ (fun e he ↦ ?_) ?_ ?_).symm
+  refine (eq_badParameterSolution hz hdet hk (fun e he ↦ ?_) ?_ ?_).symm
   · rw [PiLp.add_apply, badParameterSolution_apply_inr_of_notMem _ _ _ _ _ _ _ he,
       PiLp.zero_apply, add_zero]
   · rw [gaussianDel_quadraticPerturbation_add, Pi.add_apply,
-      gaussianDel_badParameterSolution hz', add_sub_cancel]
-  · rw [badParameterDeriv_add, badParameterDeriv_badParameterSolution hz hk hu hμ,
+      gaussianDel_badParameterSolution hz, add_sub_cancel]
+  · rw [badParameterDeriv_add, badParameterDeriv_badParameterSolution hz hdet hk,
       add_sub_cancel]
 
 omit [DecidableEq σ] in
@@ -999,6 +1034,99 @@ theorem norm_badParameterConst_zero_apply_le
   rw [norm_neg]
   linarith
 
+/-- If `4 (n + 1) (|c| + 1) ‖z‖ ≤ 1`, with `n = card σ`, `u k = 1`, `‖uⱼ‖ ≤ 1` for all `j` and
+`‖μ‖ ≤ 1`, then the column `badParameterColumn c z u μ k p q 0` has sup norm at most
+`n! 3 ^ n (‖q‖ + (n + 1) ‖p‖)`, with the sup norm on `q`. -/
+theorem norm_badParameterColumn_zero_le
+    (hz : 4 * (Fintype.card σ + 1) * (|c| + 1) * ‖z‖ ≤ 1) (hk : u k = 1) (hu : ∀ j, ‖u j‖ ≤ 1)
+    (hμ : ‖μ‖ ≤ 1) (p : EuclideanSpace ℂ σ) (q : σ → ℂ) :
+    ‖badParameterColumn c z u μ k p q 0‖ ≤ (Fintype.card σ).factorial * 3 ^ Fintype.card σ *
+      (‖q‖ + (Fintype.card σ + 1) * ‖p‖) := by
+  -- with `w = 0`, the Hessian with its `k`-th row and column replaced by zero is `0`
+  have hB : (of fun i j ↦ if i = k ∨ j = k then 0 else
+      quadraticPerturbationMatrix (0 : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) i j : Matrix σ σ ℂ) = 0 := by
+    ext i j
+    simp
+  have hy : ‖q - badParameterConst c z u μ p 0‖ ≤ ‖q‖ + (Fintype.card σ + 1) * ‖p‖ := by
+    refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ ?_
+    rw [Pi.sub_apply]
+    exact (norm_sub_le _ _).trans
+      (add_le_add (norm_le_pi_norm q i) (norm_badParameterConst_zero_apply_le hz hu hμ p i))
+  rw [badParameterColumn_def, hB]
+  exact (badParameterMatrix_mulVec_inv_det_smul_cramer hz hk hu hμ _).2.trans
+    (mul_le_mul_of_nonneg_left hy (by positivity))
+
+/-- Each entry of the holomorphic Hessian of `badParameterSolution c z u μ k p q 0` has norm at
+most twice the sup norm of the column `badParameterColumn c z u μ k p q 0`. -/
+theorem norm_quadraticPerturbationMatrix_badParameterSolution_zero_apply_le (c : ℝ)
+    (z u : EuclideanSpace ℂ σ) (μ : ℂ) (k : σ) (p : EuclideanSpace ℂ σ) (q : σ → ℂ) (i j : σ) :
+    ‖quadraticPerturbationMatrix (badParameterSolution c z u μ k p q 0) i j‖ ≤
+      2 * ‖badParameterColumn c z u μ k p q 0‖ := by
+  set x := badParameterColumn c z u μ k p q 0
+  simp only [quadraticPerturbationMatrix_badParameterSolution_apply,
+    quadraticPerturbationMatrix_zero, Matrix.zero_apply, ite_self, zero_add]
+  have h₁ : ‖(if j = k then x i else 0)‖ ≤ ‖x‖ := by
+    split_ifs <;> simp [norm_le_pi_norm x i]
+  have h₂ : ‖(if i = k then x j else 0)‖ ≤ ‖x‖ := by
+    split_ifs <;> simp [norm_le_pi_norm x j]
+  linarith [norm_add_le (if j = k then x i else 0) (if i = k then x j else 0)]
+
+omit [DecidableEq σ] in
+/-- If `4 (n + 1) (|c| + 1) ‖z‖ ≤ 1`, with `n = card σ`, and every entry of `A` has norm at most
+`2 a`, then each coordinate of `p - A z + c z̄ ½ zᵀ A z` has norm at most `‖p‖ + (n + n ^ 2) a`,
+where `z̄` has the coordinates `conj (z j)`. -/
+theorem norm_sub_sum_mul_sub_mul_conj_le
+    (hz : 4 * (Fintype.card σ + 1) * (|c| + 1) * ‖z‖ ≤ 1) {A : Matrix σ σ ℂ} {a : ℝ}
+    (ha : 0 ≤ a) (hA : ∀ i j, ‖A i j‖ ≤ 2 * a) (p : EuclideanSpace ℂ σ) (i : σ) :
+    ‖p i - (∑ j, A i j * z j - c * conj (z i) * (2⁻¹ * ∑ j, ∑ l, A j l * z j * z l))‖ ≤
+      ‖p‖ + (Fintype.card σ + Fintype.card σ ^ 2) * a := by
+  obtain ⟨-, hr4, hcr, -⟩ := abs_mul_norm_sq_le_and_norm_le_of_four_mul_le hz
+  set n : ℝ := (Fintype.card σ : ℝ)
+  set r := ‖z‖
+  have hr : 0 ≤ r := norm_nonneg z
+  have hn : 0 ≤ n := Nat.cast_nonneg _
+  have hc := abs_nonneg c
+  have hzj (j : σ) : ‖z j‖ ≤ r := PiLp.norm_apply_le z j
+  -- the bounds on `A z` and on `zᵀ A z`
+  have h₁ : ‖∑ j, A i j * z j‖ ≤ n * (2 * a * r) := by
+    simpa using norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hA i j) (hzj j)
+  have h₂ : ‖∑ j, ∑ l, A j l * z j * z l‖ ≤ n * (n * (2 * a * r * r)) := by
+    simpa using norm_sum_le_of_le Finset.univ fun j _ ↦ norm_sum_le_of_le Finset.univ
+      fun l _ ↦ norm_mul_le_of_le (norm_mul_le_of_le (hA j l) (hzj j)) (hzj l)
+  have h₃ : n * (2 * a * r) ≤ n * a := mul_le_mul_of_nonneg_left (by nlinarith) hn
+  have h₄ : n * (n * (2 * a * r * r)) ≤ n * (n * a) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+      (by nlinarith [mul_le_mul_of_nonneg_left (mul_le_mul hr4 hr4 hr (by norm_num)) ha]) hn) hn
+  -- the term `c z̄ᵢ ½ zᵀ A z`, using `|c| ‖zᵢ‖ ≤ 1`
+  have h₅ : ‖c * conj (z i) * (2⁻¹ * ∑ j, ∑ l, A j l * z j * z l)‖ ≤ n ^ 2 * a := by
+    rw [norm_mul, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_conj,
+      norm_inv, Complex.norm_ofNat]
+    have h₆ : |c| * ‖z i‖ ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_left (hzj i) hc]
+    have h₇ : 2⁻¹ * ‖∑ j, ∑ l, A j l * z j * z l‖ ≤ n ^ 2 * a := by nlinarith
+    calc |c| * ‖z i‖ * (2⁻¹ * ‖∑ j, ∑ l, A j l * z j * z l‖) ≤ 1 * (n ^ 2 * a) :=
+          mul_le_mul h₆ h₇ (by positivity) zero_le_one
+      _ = n ^ 2 * a := one_mul _
+  refine (norm_sub_le _ _).trans ?_
+  refine add_le_add (PiLp.norm_apply_le p i) ((norm_sub_le _ _).trans ?_)
+  nlinarith
+
+/-- If `4 (n + 1) (|c| + 1) ‖z‖ ≤ 1`, with `n = card σ`, then the linear coefficients of
+`badParameterSolution c z u μ k p q 0` have norm at most `2 n (‖p‖ + (n + n ^ 2) ‖x‖)`, where
+`x = badParameterColumn c z u μ k p q 0`. -/
+theorem norm_toLp_badParameterSolution_zero_inl_le
+    (hz : 4 * (Fintype.card σ + 1) * (|c| + 1) * ‖z‖ ≤ 1) (p : EuclideanSpace ℂ σ) (q : σ → ℂ) :
+    ‖(WithLp.toLp 2 fun i ↦ badParameterSolution c z u μ k p q 0 (.inl i) :
+        EuclideanSpace ℂ σ)‖ ≤
+      2 * (Fintype.card σ * (‖p‖ + (Fintype.card σ + Fintype.card σ ^ 2) *
+        ‖badParameterColumn c z u μ k p q 0‖)) := by
+  rw [toLp_badParameterSolution_inl]
+  exact (norm_one_add_smul_rankOne_conj_div_apply_le_two_mul
+    (abs_mul_norm_sq_le_and_norm_le_of_four_mul_le hz).1 _).trans
+      (mul_le_mul_of_nonneg_left (PiLp.norm_le_card_mul_of_norm_apply_le fun i ↦
+        norm_sub_sum_mul_sub_mul_conj_le hz (norm_nonneg _)
+          (norm_quadraticPerturbationMatrix_badParameterSolution_zero_apply_le c z u μ k p q)
+          p i) zero_le_two)
+
 /-- **A bound on the solution from `0` of the equations of bad parameters.** If
 `4 (n + 1) (|c| + 1) ‖z‖ ≤ 1`, with `n = card σ`, `u k = 1`, `‖uⱼ‖ ≤ 1` for all `j` and
 `‖μ‖ ≤ 1`, then the parameter `badParameterSolution c z u μ k p q 0` has norm at most
@@ -1011,82 +1139,23 @@ theorem norm_badParameterSolution_zero_le
       (2 * Fintype.card σ + (2 * Fintype.card σ * (Fintype.card σ + Fintype.card σ ^ 2) + 2) *
         ((Fintype.card σ).factorial * 3 ^ Fintype.card σ * (Fintype.card σ + 1))) *
       (‖p‖ + ‖q‖) := by
-  obtain ⟨hcz, hr4, hcr, hnr⟩ := abs_mul_norm_sq_le_and_norm_le_of_four_mul_le hz
   set n : ℝ := (Fintype.card σ : ℝ)
-  set r := ‖z‖
-  have hr : 0 ≤ r := norm_nonneg z
   have hn : 0 ≤ n := Nat.cast_nonneg _
-  have hc := abs_nonneg c
-  have hzj (j : σ) : ‖z j‖ ≤ r := PiLp.norm_apply_le z j
-  have hpj (j : σ) : ‖p j‖ ≤ ‖p‖ := PiLp.norm_apply_le p j
   set K : ℝ := (Fintype.card σ).factorial * 3 ^ Fintype.card σ
   have hK : 0 ≤ K := by positivity
   set x := badParameterColumn c z u μ k p q 0
-  have hconst := norm_badParameterConst_zero_apply_le hz hu hμ p
-  have hX : ‖x‖ ≤ K * (‖q‖ + (n + 1) * ‖p‖) := by
-    have hB : (of fun i j ↦ if i = k ∨ j = k then 0 else
-        quadraticPerturbationMatrix (0 : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) i j : Matrix σ σ ℂ) =
-          0 := by
-      ext i j
-      simp
-    have hy : ‖q - badParameterConst c z u μ p 0‖ ≤ ‖q‖ + (n + 1) * ‖p‖ := by
-      refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ ?_
-      rw [Pi.sub_apply]
-      exact (norm_sub_le _ _).trans (add_le_add (norm_le_pi_norm q i) (hconst i))
-    have h := (badParameterMatrix_mulVec_inv_det_smul_cramer hz hk hu hμ
-      (q - badParameterConst c z u μ p 0)).2
-    rw [← hB] at h hy
-    rw [← badParameterColumn_def] at h
-    exact h.trans (mul_le_mul_of_nonneg_left hy hK)
-  have hX₀ : 0 ≤ ‖x‖ := norm_nonneg x
-  -- the holomorphic Hessian
-  set A := quadraticPerturbationMatrix (badParameterSolution c z u μ k p q 0)
-  have hA (i j : σ) : ‖A i j‖ ≤ 2 * ‖x‖ := by
-    simp only [A, quadraticPerturbationMatrix_badParameterSolution_apply,
-      quadraticPerturbationMatrix_zero, Matrix.zero_apply, ite_self, zero_add]
-    have h₁ : ‖(if j = k then x i else 0)‖ ≤ ‖x‖ := by
-      split_ifs <;> simp [norm_le_pi_norm x i]
-    have h₂ : ‖(if i = k then x j else 0)‖ ≤ ‖x‖ := by
-      split_ifs <;> simp [norm_le_pi_norm x j]
-    linarith [norm_add_le (if j = k then x i else 0) (if i = k then x j else 0)]
-  have ht (i : σ) : ‖p i - (∑ j, A i j * z j - c * conj (z i) *
-      (2⁻¹ * ∑ j, ∑ l, A j l * z j * z l))‖ ≤ ‖p‖ + (n + n ^ 2) * ‖x‖ := by
-    have h₁ : ‖∑ j, A i j * z j‖ ≤ n * (2 * ‖x‖ * r) := by
-      simpa using norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hA i j) (hzj j)
-    have h₂ : ‖∑ j, ∑ l, A j l * z j * z l‖ ≤ n * (n * (2 * ‖x‖ * r * r)) := by
-      simpa using norm_sum_le_of_le Finset.univ fun j _ ↦ norm_sum_le_of_le Finset.univ
-        fun l _ ↦ norm_mul_le_of_le (norm_mul_le_of_le (hA j l) (hzj j)) (hzj l)
-    have h₃ : n * (2 * ‖x‖ * r) ≤ n * ‖x‖ :=
-      mul_le_mul_of_nonneg_left (by nlinarith) hn
-    have h₄ : n * (n * (2 * ‖x‖ * r * r)) ≤ n * (n * ‖x‖) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-        (by nlinarith [mul_le_mul_of_nonneg_left (mul_le_mul hr4 hr4 hr (by norm_num)) hX₀]) hn) hn
-    have h₅ : ‖c * conj (z i) * (2⁻¹ * ∑ j, ∑ l, A j l * z j * z l)‖ ≤ n ^ 2 * ‖x‖ := by
-      rw [norm_mul, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_conj,
-        norm_inv, Complex.norm_ofNat]
-      have h₆ : |c| * ‖z i‖ ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_left (hzj i) hc]
-      have h₇ : 2⁻¹ * ‖∑ j, ∑ l, A j l * z j * z l‖ ≤ n ^ 2 * ‖x‖ := by nlinarith
-      calc |c| * ‖z i‖ * (2⁻¹ * ‖∑ j, ∑ l, A j l * z j * z l‖) ≤ 1 * (n ^ 2 * ‖x‖) :=
-            mul_le_mul h₆ h₇ (by positivity) zero_le_one
-        _ = n ^ 2 * ‖x‖ := one_mul _
-    refine (norm_sub_le _ _).trans ?_
-    refine add_le_add (hpj i) ((norm_sub_le _ _).trans ?_)
-    nlinarith
-  -- the linear coefficients
-  have hb : ‖(WithLp.toLp 2 fun i ↦ badParameterSolution c z u μ k p q 0 (.inl i) :
-      EuclideanSpace ℂ σ)‖ ≤ 2 * (n * (‖p‖ + (n + n ^ 2) * ‖x‖)) := by
-    rw [toLp_badParameterSolution_inl]
-    refine (norm_one_add_smul_rankOne_conj_div_apply_le_two_mul hcz _).trans
-      (mul_le_mul_of_nonneg_left (PiLp.norm_le_card_mul_of_norm_apply_le fun i ↦ ?_)
-        zero_le_two)
-    exact ht i
+  have hX : ‖x‖ ≤ K * (‖q‖ + (n + 1) * ‖p‖) := norm_badParameterColumn_zero_le hz hk hu hμ p q
+  have hA := norm_quadraticPerturbationMatrix_badParameterSolution_zero_apply_le c z u μ k p q
+  have hb := norm_toLp_badParameterSolution_zero_inl_le (u := u) (μ := μ) (k := k) hz p q
+  -- every coordinate of the solution is at most `a`
   set a := 2 * n * ‖p‖ + (2 * n * (n + n ^ 2) + 2) * ‖x‖
   have hinl (i : σ) : ‖badParameterSolution c z u μ k p q 0 (.inl i)‖ ≤ a := by
     refine (PiLp.norm_apply_le (WithLp.toLp 2 fun i ↦
       badParameterSolution c z u μ k p q 0 (.inl i) : EuclideanSpace ℂ σ) i).trans ?_
-    nlinarith
-  have hA' (i j : σ) : ‖A i j‖ ≤ a := by
-    nlinarith [hA i j, norm_nonneg p, mul_nonneg hn (add_nonneg hn (sq_nonneg n))]
+    nlinarith [norm_nonneg x]
+  have hA' (i j : σ) :
+      ‖quadraticPerturbationMatrix (badParameterSolution c z u μ k p q 0) i j‖ ≤ a := by
+    nlinarith [hA i j, norm_nonneg p, norm_nonneg x, mul_nonneg hn (add_nonneg hn (sq_nonneg n))]
   refine (norm_le_of_forall_norm_quadraticPerturbationMatrix_apply_le hinl hA').trans ?_
   rw [mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
@@ -1107,7 +1176,8 @@ theorem norm_badParameterSolution_sub_le
       (2 * Fintype.card σ + (2 * Fintype.card σ * (Fintype.card σ + Fintype.card σ ^ 2) + 2) *
         ((Fintype.card σ).factorial * 3 ^ Fintype.card σ * (Fintype.card σ + 1))) *
       (‖p - gaussianDel c (quadraticPerturbation w) z‖ + ‖q - badParameterDeriv c μ w z u‖) := by
-  rw [badParameterSolution_eq_add hz hk hu hμ, add_sub_cancel_left]
+  rw [badParameterSolution_eq_add (mul_norm_sq_ne_one_of_four_mul_le hz)
+    (det_badParameterMatrix_ne_zero hz hk hu hμ) hk, add_sub_cancel_left]
   exact norm_badParameterSolution_zero_le hz hk hu hμ _ _
 
 /-- **The equations of bad parameters have a bounded right inverse.** There is `C` such that,
@@ -1127,7 +1197,8 @@ theorem exists_forall_exists_gaussianDel_eq_badParameterDeriv_eq (c : ℝ) :
   ⟨_, fun _ hz _ _ _ hk hu hμ w p q ↦ ⟨badParameterSolution c _ _ _ _ p q w,
     fun _ he ↦ badParameterSolution_apply_inr_of_notMem c _ _ _ p q w he,
     gaussianDel_badParameterSolution (mul_norm_sq_ne_one_of_four_mul_le hz) _ _ _ p q w,
-    badParameterDeriv_badParameterSolution hz hk hu hμ p q w,
+    badParameterDeriv_badParameterSolution (mul_norm_sq_ne_one_of_four_mul_le hz)
+      (det_badParameterMatrix_ne_zero hz hk hu hμ) hk p q w,
     norm_badParameterSolution_sub_le hz hk hu hμ p q w⟩⟩
 
 end Solution
