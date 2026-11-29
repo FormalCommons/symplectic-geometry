@@ -54,7 +54,7 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
 * `SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff`: where `J_z` is within
   distance `1` of `J₀`, the reading of `∂ s` vanishes at `z` exactly when the `(1,0)`-part of
   `D_k s` vanishes at `(D.chart k x).symm z`; the vectors `e_i` span for `J_z` there
-  (`SymplecticGeometry.eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero`).
+  (`SymplecticGeometry.toLp_complexLinearPartContinuousLinearMap_apply_single_eq_zero_iff`).
   Once `k` is large, this holds at every `z` with `‖z‖ ≤ 2`
   (`RescaledUnitaryCharts.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one`).
 * `SymplecticGeometry.RescaledUnitaryCharts.norm_delReading_zero`: for the metric of `(σ, J)`,
@@ -296,24 +296,17 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
         LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1) :
     D.delReading k x s z = 0 ↔
       J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z)) = 0 := by
+  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz
+  -- The reading of `∂ s` vanishes exactly when the complex-linear part `ℓ` of the connection
+  -- reading does, since `J_z` squares to `-1` and is close to `J₀`.
+  rw [delReading_def]
+  simp only [modelDelWith_def, ← connectionReading_def]
+  rw [toLp_complexLinearPartContinuousLinearMap_apply_single_eq_zero_iff
+    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hzt ▸
+      ((D.chart k x).pushforwardAt J hzt).toContinuousLinearMap_mul_self) hJ]
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
   set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
     (D.connectionReading k x s z)
-  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz
-  -- `J_z` squares to `-1`, so the complex-linear part `ℓ` is complex linear for `J_z`.
-  have hℓJ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
-    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hzt ▸
-      ((D.chart k x).pushforwardAt J hzt).toContinuousLinearMap_mul_self)
-    (D.connectionReading k x s z)
-  have hdi (i : ι) : D.delReading k x s z i =
-      ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
-    rw [delReading_def, PiLp.toLp_apply, modelDelWith_def, ← connectionReading_def]
-  have hdel : D.delReading k x s z = 0 ↔ ℓ = 0 := by
-    refine ⟨fun h0 ↦ eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero hJ hℓJ
-      fun i ↦ ?_, fun h0 ↦ ?_⟩
-    · rw [← hdi, h0, PiLp.zero_apply]
-    · ext i
-      rw [hdi, h0, zero_apply, PiLp.zero_apply]
   -- `ℓ` is `∂ s` read through the derivative of the inverse chart and the frame.
   have hpart (v : StdSpace ι) :
       J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z))
@@ -323,7 +316,6 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
     rw [D.oneZeroPart_powerConnection_chart_symm_apply hα hk hz hs v,
       complexLinearPartContinuousLinearMap_apply_apply,
       Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
-  rw [hdel]
   constructor
   · intro h0
     ext u
