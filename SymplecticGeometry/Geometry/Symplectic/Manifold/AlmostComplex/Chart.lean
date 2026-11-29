@@ -20,9 +20,10 @@ structure `J` on `M` forward along a chart `ψ : M → G` into a normed space: a
 Ceti's `ContMDiffAlmostComplexStructure.chartPushforward_apply`. For a smooth chart
 `ψ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞` it identifies the chart pushforward with Tau Ceti's
 `PartialDiffeomorph.pushforwardEndomorphism`, whose lemmas then apply to it, and adds the facts
-that the derivative of the inverse of `ψ` intertwines the pushforward with `J`, that the
-derivative of the transition between two smooth charts intertwines the pushforwards along them,
-and that the pushforward is smooth on the target of `ψ` when `M` has no boundary. Tau Ceti's
+that the pushforward squares to `-1` on the target of `ψ`, that the derivative of the
+inverse of `ψ` intertwines the pushforward with `J`, that the derivative of the transition
+between two smooth charts intertwines the pushforwards along them, and that the pushforward is
+smooth on the target of `ψ` when `M` has no boundary. Tau Ceti's
 `PartialDiffeomorph.pushforwardAt`, the pushforward at a point of the target as an almost complex
 structure on `G`, then depends continuously on the point in the operator norm; and if `ψ` pulls a
 symplectic form `σ₀` on `G` back to a two-form compatible with `J`, then `σ₀` is compatible with
@@ -33,6 +34,15 @@ it.
 * `TauCeti.SmoothAlmostComplexStructure.chartPushforward_apply`: the value of the pushforward.
 * `TauCeti.SmoothAlmostComplexStructure.chartPushforward_toOpenPartialHomeomorph`: along a smooth
   chart, the pushforward is `PartialDiffeomorph.pushforwardEndomorphism`.
+* `TauCeti.SmoothAlmostComplexStructure.chartPushforward_apply_chartPushforward_apply`: along a
+  smooth chart, the pushforward squares to `-1` on its target, evaluated at a vector; the
+  smooth-chart counterpart of Tau Ceti's
+  `ContMDiffAlmostComplexStructure.chartPushforward_apply_chartPushforward_apply`, proved from
+  Tau Ceti's `PartialDiffeomorph.pushforwardEndomorphism_apply_pushforwardEndomorphism`.
+* `TauCeti.SmoothAlmostComplexStructure.chartPushforward_mul_self`: the same as an equation of
+  continuous linear maps; Tau Ceti's
+  `ContMDiffAlmostComplexStructure.chartPushforward_mul_self_of_contMDiffOn` applied to the
+  smoothness of the chart and of its inverse.
 * `TauCeti.SmoothAlmostComplexStructure.mfderiv_symm_apply_chartPushforward_apply`: the
   derivative of the inverse of a smooth chart intertwines the pushforward with `J`.
 * `TauCeti.SmoothAlmostComplexStructure.chartPushforward_symm_trans_comp_fderiv`: the derivative
@@ -86,6 +96,25 @@ theorem chartPushforward_toOpenPartialHomeomorph (ψ : PartialDiffeomorph I 𝓘
   ext w
   rw [chartPushforward_apply, ψ.coe_toOpenPartialHomeomorph_symm, ψ.toFun'_toOpenPartialHomeomorph]
   exact (ψ.pushforwardEndomorphism_apply J p w).symm
+
+/-- On the target of a smooth chart `ψ` into a normed space, the pushforward of `J` along `ψ`
+squares to `-1`: `(ψ_* J)_p ((ψ_* J)_p w) = -w`. -/
+theorem chartPushforward_apply_chartPushforward_apply (ψ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞)
+    {p : G} (hp : p ∈ ψ.target) (w : G) :
+    J.chartPushforward ψ.toOpenPartialHomeomorph p
+        (J.chartPushforward ψ.toOpenPartialHomeomorph p w) = -w := by
+  rw [chartPushforward_toOpenPartialHomeomorph]
+  exact ψ.pushforwardEndomorphism_apply_pushforwardEndomorphism J hp w
+
+/-- On the target of a smooth chart `ψ` into a normed space, the pushforward of `J` along `ψ`
+squares to `-1` as a continuous linear map: `(ψ_* J)_p * (ψ_* J)_p = -1`. -/
+theorem chartPushforward_mul_self (ψ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞) {p : G}
+    (hp : p ∈ ψ.target) :
+    J.chartPushforward ψ.toOpenPartialHomeomorph p *
+        J.chartPushforward ψ.toOpenPartialHomeomorph p = -1 := by
+  rw [← toContMDiff_chartPushforward J 1]
+  exact (J.toContMDiff 1).chartPushforward_mul_self_of_contMDiffOn _ ψ.contMDiffOn
+    ψ.symm.contMDiffOn (by simp) hp
 
 /-- The derivative of the inverse of a smooth chart `ψ` into a normed space intertwines the
 pushforward of `J` along `ψ` with `J`: `dψ⁻¹_p ((ψ_* J)_p w) = J (dψ⁻¹_p w)` at every point `p`
