@@ -34,6 +34,8 @@ For a chart `e` of the maximal atlas of a manifold modelled on `E`, the derivati
 space, differentiable or not: `e.symm` is a local diffeomorphism at each point of the target
 (Tau Ceti's `OpenPartialHomeomorph.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas`), so this is
 Tau Ceti's chain rule `IsLocalDiffeomorphAt.mfderiv_comp`.
+The same holds for the inverse of a partial diffeomorphism `Φ` from any manifold into a normed
+space, since `Φ.symm` is a local diffeomorphism at each point of the target of `Φ`.
 
 For two `C^n` partial diffeomorphisms `Φ` and `Ψ` from a manifold into normed spaces, the
 transition `Ψ ∘ Φ⁻¹` is `C^n` on its source and, for `n ≠ 0`, differentiable there, with the
@@ -62,6 +64,9 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
 * `OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas`: for a chart `e` of the
   `C^n` maximal atlas, `n ≠ 0`, and any `f` into a normed space, the derivative of `f ∘ e.symm` is
   the differential of `f` composed with that of `e.symm`.
+* `PartialDiffeomorph.fderiv_comp_symm`: for a partial diffeomorphism `Φ` from `M` into a normed
+  space, `n ≠ 0`, and any `g` from `M` into a normed space, the derivative of `g ∘ Φ.symm` is the
+  differential of `g` composed with that of `Φ.symm`.
 * `PartialDiffeomorph.contDiffOn_symm_trans_chartAt`,
   `PartialDiffeomorph.contDiffOn_chartAt_symm_trans`,
   `PartialDiffeomorph.det_fderiv_symm_trans_chartAt_ne_zero` and
@@ -143,6 +148,25 @@ theorem toContinuousLinearMap_mfderivSymmEquiv_symm (Φ : PartialDiffeomorph I J
   (rfl)
 
 end MFDerivSymmEquiv
+
+section CompSymm
+
+variable {F G : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedAddCommGroup G]
+  [NormedSpace 𝕜 G]
+
+/-- **The derivative of a map read through a partial diffeomorphism.** For a partial
+diffeomorphism `Φ` from `M` into a normed space `F`, of nonzero regularity, and `w` in its target,
+the derivative of `g ∘ Φ.symm` at `w` is the differential of `g` at `Φ.symm w` composed with that
+of `Φ.symm` at `w`, for any map `g` from `M` into a normed space, differentiable or not. -/
+theorem fderiv_comp_symm (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n) (hn : n ≠ 0) (g : M → G)
+    {w : F} (hw : w ∈ Φ.target) :
+    fderiv 𝕜 (g ∘ Φ.symm) w =
+      (mfderiv I 𝓘(𝕜, G) g (Φ.symm w)).comp (mfderiv 𝓘(𝕜, F) I Φ.symm w) := by
+  have h := (Φ.symm.isLocalDiffeomorphAt _ _ _ (by simpa using hw)).mfderiv_comp (I' := 𝓘(𝕜, G))
+    hn g
+  rwa [mfderiv_eq_fderiv] at h
+
+end CompSymm
 
 section ChartInverse
 
