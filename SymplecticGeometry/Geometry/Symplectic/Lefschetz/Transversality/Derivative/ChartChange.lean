@@ -43,6 +43,13 @@ its complex-linear part
   at `y` and the readings of both in the chart centred at `y` are `C²` at `0` with `1`-jet norms
   at most `B`, a lower bound `θ` on the transversality quantity of `∂` of the quotient of `s` at
   `y` gives the lower bound `θ / C` on that of the swapped pair.
+* `RescaledUnitaryCharts.exists_le_quotientDelTransversalityQuantity_of_flat`: for `ι` nonempty,
+  `c > 0` and `B` there is `C ≥ 1` such that, for `k` large, `‖z‖ ≤ 1` and readings in the chart
+  at `x` with `2`-jets at most `B` at `z` and denominator at least `c` there, a lower bound `θ`
+  on the value or on the Wirtinger derivative of the vector `u` of Wirtinger derivatives of the
+  quotient, in the coordinates of `complexToRealEuclideanIsometry ι` and after dividing both
+  readings by a common factor that does not vanish, gives the lower bound
+  `θ / C - C * k ^ (-1/2)` on the transversality quantity at `y = (D.chart k x)⁻¹ z`.
 * `RescaledUnitaryCharts.exists_isUniformlyTransverseQuotientDel_add_of_jetNorm_le`:
   given a bound `B` on the `2`-jets of the readings of the components of `s k`, there is `C ≥ 1`
   such that adding `t` whose components have `2`-jet norms at most `δ ≤ ε / C` turns uniform
@@ -130,6 +137,19 @@ its flat `∂` fails to be complex linear for `J₀` by a multiple of its value 
 is controlled by its coordinates on the vectors `e_i`, as in the proof of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_modelDelWith_zero_apply_le` for the
 model `∂` of a section, which that lemma adapts.
+
+These bounds give `RescaledUnitaryCharts.exists_le_quotientDelTransversalityQuantity_of_flat`.
+A common factor of the two readings, such as a Gaussian, does not change `u` near `e⁻¹ z`
+(`SymplecticGeometry.quotientDel_div_eventuallyEq`). If `θ ≤ ‖u (e⁻¹ z)‖`, the first bound gives
+`θ / C ≤ ‖u_y(0)‖ + k ^ (-1/2)`, and `‖u_y(0)‖` is at most the quantity. If instead
+`θ ‖v‖ ≤ ‖du(e⁻¹ z) v‖` for all `v`, take `v = e⁻¹ (dτ_0 w)` for a vector `w`, so that
+`dτ'_z (e v) = w`
+(`RescaledUnitaryCharts.fderiv_chartTransition_apply_fderiv_chartTransition_zero_apply`)
+and `‖w‖ ≤ √2 ‖v‖`. The second bound then bounds the complex-linear part at `0` of the derivative
+of the reading at `y` below by `θ / C - C * k ^ (-1/2)` wherever `‖u_y(0)‖` is smaller than that,
+which is the lower bound on the quantity by
+`RescaledUnitaryCharts.le_quotientDelTransversalityQuantity_iff`. In dimension zero the second
+alternative holds for every `θ`, while the quantity is `0`, so `ι` must be nonempty there.
 
 ## References
 
@@ -861,10 +881,7 @@ private theorem norm_comp_sub_I_smul_le {T S Jz : StdSpace ι →L[ℝ] StdSpace
   have h3 : ‖A (M2 (Jz w - J₀ w)) ∘L T‖ ≤ ‖M2‖ * (‖Jz - J₀‖ * ‖w‖) * ‖T‖ := by
     refine (opNorm_comp_le _ _).trans ?_
     gcongr
-    refine (hA _).trans ((le_opNorm _ _).trans ?_)
-    gcongr
-    rw [← sub_apply]
-    exact le_opNorm _ _
+    exact (hA _).trans (le_opNorm_of_le _ (by rw [← sub_apply]; exact le_opNorm _ _))
   rw [hXT]
   refine (norm_add_le _ _).trans ?_
   refine (add_le_add ((norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)) le_rfl).trans
@@ -1040,6 +1057,125 @@ theorem exists_norm_wirtingerDeriv_quotientDel_le [I.Boundaryless] [DecidableEq 
   have hs : 0 ≤ c' * √2 := by positivity
   nlinarith [mul_nonneg hs hα, mul_nonneg hs hβ, mul_nonneg (mul_nonneg hs hγ) hα,
     mul_nonneg (mul_nonneg hs hγ) hβ]
+
+/-- **From the flat alternative at `z` to the transversality quantity at `y`.** On a boundaryless
+manifold, for `J` compatible with `σ`, `ι` nonempty, rescaled unitary charts of radius `ρ₀ > 0`,
+`c > 0` and `B`, there is a constant `C ≥ 1`, chosen before `k` and `θ`, with the following
+property, for all large `k`. Let `x` be a point, `z` a point with `‖z‖ ≤ 1`,
+`y = (D.chart k x)⁻¹ z`, and `s` a pair whose components have readings `r₀` and `r₁` in the chart
+at `x` that are `C²` at `z`, with `2`-jet norms at most `B` there and `c ≤ ‖r₀ z‖`. Let
+`e = complexToRealEuclideanIsometry ι`, `G` a function that does not vanish near `e⁻¹ z`, such
+as a Gaussian, and `u` the vector of Wirtinger derivatives of `(r₁ ∘ e / G) / (r₀ ∘ e / G)`
+(`SymplecticGeometry.quotientDel`). If `θ ≤ ‖u (e⁻¹ z)‖`, or `θ * ‖v‖` is at most the norm of
+the Wirtinger derivative of `u` at `e⁻¹ z` in the direction `v` for every `v`, then
+`θ / C - C * k ^ (-1/2)` is at most the transversality quantity of `∂` of the pencil quotient of
+`s` at `y`.
+
+In dimension zero the second alternative always holds, so `ι` must be nonempty. -/
+theorem exists_le_quotientDelTransversalityQuantity_of_flat [I.Boundaryless] [DecidableEq ι]
+    [Nonempty ι] (hJ : σ.Compatible J) (hρ₀ : 0 < ρ₀) {c : ℝ} (hc : 0 < c) (B : ℝ) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (z : StdSpace ι), ‖z‖ ≤ 1 →
+      ∀ s : Π y, PowerBundle P k y × PowerBundle P k y,
+      ContDiffAt ℝ 2 (D.reading k x fun y ↦ (s y).1) z →
+      ContDiffAt ℝ 2 (D.reading k x fun y ↦ (s y).2) z →
+      jetNormAt ℝ 2 (D.reading k x fun y ↦ (s y).1) z ≤ B →
+      jetNormAt ℝ 2 (D.reading k x fun y ↦ (s y).2) z ≤ B →
+      c ≤ ‖D.reading k x (fun y ↦ (s y).1) z‖ →
+      ∀ G : EuclideanSpace ℂ ι → ℂ,
+      (∀ᶠ w in 𝓝 ((complexToRealEuclideanIsometry ι).symm z), G w ≠ 0) → ∀ θ : ℝ,
+      (let u := quotientDel
+          (fun w ↦ D.reading k x (fun y ↦ (s y).2) (complexToRealEuclideanIsometry ι w) / G w)
+          (fun w ↦ D.reading k x (fun y ↦ (s y).1) (complexToRealEuclideanIsometry ι w) / G w);
+        θ ≤ ‖u ((complexToRealEuclideanIsometry ι).symm z)‖ ∨
+          ∀ v, θ * ‖v‖ ≤ ‖wirtingerDeriv u ((complexToRealEuclideanIsometry ι).symm z) v‖) →
+      θ / C - C * (k : ℝ) ^ (-1 / 2 : ℝ) ≤
+        D.quotientDelTransversalityQuantity k s ((D.chart k x).symm z) := by
+  obtain ⟨C₁, -, hC₁k⟩ :=
+    D.exists_norm_quotientDel_le_norm_quotientDelReading_chart_symm_zero hρ₀ hc B
+  obtain ⟨C₂, -, hC₂k⟩ := D.exists_norm_wirtingerDeriv_quotientDel_le hJ hρ₀ hc B
+  obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
+  set C₂' := max C₂ 1
+  have hC₂' : 0 < C₂' := lt_of_lt_of_le one_pos (le_max_right _ _)
+  set C := max C₁ 1 + 3 * C₂'
+  have hC1 : 1 ≤ C := by linarith [le_max_right C₁ 1]
+  have hCC₁ : C₁ ≤ C := by linarith [le_max_left C₁ 1]
+  have hCC₂ : 3 * C₂' ≤ C := by linarith [le_max_right C₁ 1]
+  refine ⟨C, hC1, ?_⟩
+  filter_upwards [hC₁k, hC₂k, Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₁]
+    with k hk₁ hk₂ hk hk1 x z hz s h₀ h₁ hB₀ hB₁ hc₀ G hG θ halt
+  set e := complexToRealEuclideanIsometry ι
+  set y := (D.chart k x).symm z
+  set N := ‖D.quotientDelReading k y s 0‖
+  set K := (k : ℝ) ^ (-1 / 2 : ℝ)
+  have hK : 0 ≤ K := by positivity
+  have hKC : K ≤ C * K := le_mul_of_one_le_left hK hC1
+  have hQ0 := D.quotientDelTransversalityQuantity_nonneg k s y
+  -- The common factor `G` cancels near `e⁻¹ z`.
+  have hu : quotientDel (fun w ↦ D.reading k x (fun y ↦ (s y).2) (e w) / G w)
+      (fun w ↦ D.reading k x (fun y ↦ (s y).1) (e w) / G w) =ᶠ[𝓝 (e.symm z)]
+      quotientDel (D.reading k x (fun y ↦ (s y).2) ∘ e) (D.reading k x (fun y ↦ (s y).1) ∘ e) :=
+    quotientDel_div_eventuallyEq hG
+  dsimp only at halt
+  rw [hu.eq_of_nhds, hu.wirtingerDeriv_eq] at halt
+  rcases le_or_gt θ 0 with hθ | hθ
+  · have : θ / C ≤ 0 := div_nonpos_of_nonpos_of_nonneg hθ (by linarith)
+    linarith
+  rcases halt with h | h
+  · -- The value: `θ ≤ C₁ (N + K)`, and `N` is at most the quantity.
+    have h1 := hk₁ x z hz s (h₀.of_le (by norm_num)) (h₁.of_le (by norm_num))
+      ((jetNormAt_mono _ z (by norm_num : (1 : ℕ) ≤ 2)).trans hB₀)
+      ((jetNormAt_mono _ z (by norm_num : (1 : ℕ) ≤ 2)).trans hB₁) hc₀
+    have h2 : θ / C ≤ N + K := by
+      rw [div_le_iff₀ (by linarith)]
+      nlinarith [norm_nonneg (D.quotientDelReading k y s 0)]
+    linarith [D.norm_le_quotientDelTransversalityQuantity k s y]
+  -- The derivative: a lower bound for the complex-linear part `A` at `0` of the reading at `y`.
+  rw [D.le_quotientDelTransversalityQuantity_iff]
+  intro hN w
+  have hz₁ : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hk1)
+  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz₁
+  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz₀
+  set T := fderiv ℝ (D.chartTransition k x y) 0
+  set S := fderiv ℝ (D.chartTransition k y x) z
+  have hS : ‖S‖ ≤ √2 := D.norm_fderiv_chartTransition_chart_symm_le hk (hcmp hk x) hzt hz₁
+  -- The direction `v = e⁻¹ (T w)`, sent by `S ∘ e` to `w`.
+  set v := e.symm (T w)
+  have hSv : S (e v) = w := by
+    rw [LinearIsometryEquiv.apply_symm_apply]
+    exact D.fderiv_chartTransition_apply_fderiv_chartTransition_zero_apply hk hzt w
+  have hw : ‖w‖ ≤ √2 * ‖v‖ := by
+    rw [← hSv, ← e.norm_map v]
+    exact S.le_of_opNorm_le hS (e v)
+  have h2 := hk₂ x z hz s h₀ h₁ hB₀ hB₁ hc₀ v
+  rw [hSv] at h2
+  have h3 := (h v).trans h2
+  set a := ‖complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+    (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+    (fderiv ℝ (D.quotientDelReading k y s) 0) w‖
+  set η := θ / C - C * K
+  have ha : 0 ≤ a := norm_nonneg _
+  rcases le_or_gt η 0 with hη | hη
+  · nlinarith [norm_nonneg w]
+  have hNn : 0 ≤ N := norm_nonneg _
+  have hvn : 0 ≤ ‖v‖ := norm_nonneg _
+  -- `θ ‖v‖ ≤ C₂' (a + (N + K) ‖v‖)`, with `3 θ / C ≤ θ / C₂'` and `N < η`.
+  have h4 : θ / C₂' * ‖v‖ ≤ a + (N + K) * ‖v‖ := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ hC₂']
+    have : C₂ ≤ C₂' := le_max_left _ _
+    nlinarith [mul_nonneg hNn hvn, mul_nonneg hK hvn]
+  have h5 : 3 * θ / C ≤ θ / C₂' := by
+    rw [div_le_div_iff₀ (by linarith) hC₂']
+    nlinarith
+  have h6 : √2 * η ≤ θ / C₂' - N - K := by
+    have : √2 ≤ 2 := by
+      rw [Real.sqrt_le_left (by norm_num)]
+      norm_num
+    have h7 : 3 * θ / C = 3 * (θ / C) := mul_div_assoc _ _ _
+    nlinarith
+  calc η * ‖w‖ ≤ η * (√2 * ‖v‖) := by gcongr
+    _ = √2 * η * ‖v‖ := by ring
+    _ ≤ (θ / C₂' - N - K) * ‖v‖ := by gcongr
+    _ ≤ a := by nlinarith
 
 /-! ### Adding a pair small in `C²` -/
 
