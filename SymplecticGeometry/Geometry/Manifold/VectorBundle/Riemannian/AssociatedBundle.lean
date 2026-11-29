@@ -25,7 +25,10 @@ bundle: the two topologies are equal, but not at instance reducibility, and with
 replacement the fibre bundle instance of the core would not be found for the topology of the
 norm. Read in `F` through `VectorBundleCore.fiberEquiv`, a fibre keeps its norm and its inner
 product (`IsQuotientCoveringMap.norm_associatedCore_fiberEquiv`,
-`IsQuotientCoveringMap.inner_associatedCore_fiberEquiv`).
+`IsQuotientCoveringMap.inner_associatedCore_fiberEquiv`). For a representation by isometries,
+the charts of the bundle then preserve the norms of the fibres
+(`IsQuotientCoveringMap.norm_localTriv_associatedCore_snd`,
+`IsQuotientCoveringMap.norm_trivializationAt_associatedCore_snd`).
 
 ## Main results
 
@@ -85,6 +88,26 @@ theorem inner_associatedCore_fiberEquiv {x : X} (v w : (hp.associatedCore ρ).Fi
     ⟪(hp.associatedCore ρ).fiberEquiv x v, (hp.associatedCore ρ).fiberEquiv x w⟫_ℝ = ⟪v, w⟫_ℝ := by
   rw [VectorBundleCore.fiberEquiv_def]
   rfl
+
+/-- If the values of `ρ` preserve the norm of `F`, the chart `localTriv e` of the bundle
+associated with `ρ` preserves the norms of the fibres: the fibre component of the image of `q` has
+the norm of `q.snd`. -/
+theorem norm_localTriv_associatedCore_snd (hρ : ∀ g v, ‖(ρ g : F →L[ℝ] F) v‖ = ‖v‖) (e : E)
+    (q : TotalSpace F (hp.associatedCore ρ).Fiber) :
+    ‖((hp.associatedCore ρ).localTriv e q).2‖ = ‖q.snd‖ := by
+  have h := hp.norm_associatedCore_fiberEquiv ρ q.snd
+  rw [VectorBundleCore.fiberEquiv_def] at h
+  rw [VectorBundleCore.localTriv_apply, associatedCore_coordChange]
+  -- `localTriv_apply` reads `q.snd` in `F`, as the identity `fiberEquiv` does.
+  exact (hρ _ _).trans h
+
+/-- If the values of `ρ` preserve the norm of `F`, the trivialization `trivializationAt F _ x` of
+the bundle associated with `ρ` preserves the norms of the fibres. -/
+theorem norm_trivializationAt_associatedCore_snd (hρ : ∀ g v, ‖(ρ g : F →L[ℝ] F) v‖ = ‖v‖)
+    (x : X) (q : TotalSpace F (hp.associatedCore ρ).Fiber) :
+    ‖(trivializationAt F (hp.associatedCore ρ).Fiber x q).2‖ = ‖q.snd‖ := by
+  rw [VectorBundleCore.trivializationAt]
+  exact hp.norm_localTriv_associatedCore_snd ρ hρ _ q
 
 /-- If the values of `ρ` preserve the norm of `F`, then the inner products of `F` on the fibres
 of the associated bundle vary smoothly: it is a `C^n` Riemannian bundle, for every model of the
