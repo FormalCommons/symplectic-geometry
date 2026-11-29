@@ -342,8 +342,8 @@ nondegenerate of Morse index `0` or `1`. Then a trivialization of `p` over a set
 `{f ≤ a - ε} \ ⋃ i, D i`, smooth with a smooth inverse and with coordinate changes with the
 charts of `A` in `K`, gives one with the same properties over a set containing
 `{f ≤ a + ε} \ ⋃ i, D i`. -/
-theorem exists_trivialization_sublevel_diff_of_critical [FiniteDimensional ℝ EB] [CompactSpace B]
-    [IsManifold 𝓘(ℝ, EB) ∞ B] [T2Space B] (hdim : Module.finrank ℝ EB = 2)
+theorem exists_trivialization_sublevel_diff_of_critical [CompactSpace B] [IsManifold 𝓘(ℝ, EB) ∞ B]
+    [T2Space B] (hdim : Module.finrank ℝ EB = 2)
     (hA : A.IsContMDiff ∞ 𝓘(ℝ, EB) IZ I) (hAK : A.HasStructureGroup K)
     (hKc : IsClopen (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z))) (hKp : IsPathConnected (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z)))
     (hf : ContMDiff 𝓘(ℝ, EB) 𝓘(ℝ) ∞ f) {ι : Type*} {D : ι → Set B} {c : ι → ℝ}
@@ -353,14 +353,11 @@ theorem exists_trivialization_sublevel_diff_of_critical [FiniteDimensional ℝ E
       f x = a ∧ x ∉ closure (⋃ i, D i) ∧ IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, EB) f x ∧
         (manifoldMorseIndex 𝓘(ℝ, EB) f x = 0 ∨ manifoldMorseIndex 𝓘(ℝ, EB) f x = 1))
     (e : Trivialization Z p) (hae : f ⁻¹' Iic (a - ε) \ ⋃ i, D i ⊆ e.baseSet)
-    (he : ContMDiffOn I (𝓘(ℝ, EB).prod IZ) ∞ e e.source)
-    (he_symm : ContMDiffOn (𝓘(ℝ, EB).prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
-    (heK : e.CoordChangeMem A K) :
+    (he : e.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A K) :
     ∃ e' : Trivialization Z p, f ⁻¹' Iic (a + ε) \ ⋃ i, D i ⊆ e'.baseSet ∧
-      ContMDiffOn I (𝓘(ℝ, EB).prod IZ) ∞ e' e'.source ∧
-      ContMDiffOn (𝓘(ℝ, EB).prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
-      e'.CoordChangeMem A K := by
+      e'.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A K := by
   classical
+  have : FiniteDimensional ℝ EB := Module.finite_of_finrank_pos (by rw [hdim]; norm_num)
   have := A.isProperMap_proj.compactSpace
   have hK : IsOpen (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z)) := hKc.isOpen
   set W := ⋃ i, D i
@@ -383,7 +380,7 @@ theorem exists_trivialization_sublevel_diff_of_critical [FiniteDimensional ℝ E
   set Q := {q : P // manifoldMorseIndex 𝓘(ℝ, EB) f q = 1}
   have hs (q : P) : IsOpen ((A.trivAt q).baseSet ∩ (closure W)ᶜ) :=
     (A.trivAt q).open_baseSet.inter isClosed_closure.isOpen_compl
-  choose ψ hψs hψ hψ_symm hfψ ρ hρ hρt hcell using fun q : Q ↦
+  choose ψ hψs _ _ hψ hψ_symm hfψ ρ hρ hρt hcell using fun q : Q ↦
     (φ q.val).exists_saddleChart_subset_image_closedBall_negativeExtend hdim q.prop (hs q.val)
       ⟨A.mem_baseSet_trivAt q.val, (hP q.val).2.1⟩
   obtain ⟨ρ₀, hρ₀, hρ₀ρ⟩ : ∃ ρ₀ > 0, ∀ q, ρ₀ ≤ ρ q := by
@@ -398,12 +395,12 @@ theorem exists_trivialization_sublevel_diff_of_critical [FiniteDimensional ℝ E
   have hδρ (q : Q) : δ ≤ ρ q ^ 2 := hδρ₀.le.trans (pow_le_pow_left₀ hρ₀.le (hρ₀ρ q) 2)
   obtain ⟨hT, hO⟩ := hδ₀' δ hδ (min_le_left _ _)
   -- The band step from `a - ε` to `a - δ`.
-  obtain ⟨e₁, he₁b, he₁, he₁_symm, he₁K⟩ := exists_trivialization_sublevel_diff hA hAK hK hf hD
+  obtain ⟨e₁, he₁b, he₁⟩ := exists_trivialization_sublevel_diff hA hAK hK hf hD
     hDc hDfr (a := a - ε) (b := a - δ) (by linarith [min_le_left δ₀ (ρ₀ ^ 2 / 2)])
-    (fun x hx h₁ h₂ hd ↦ by linarith [(hcrit x hx h₁ (by linarith) hd).1]) e hae he he_symm heK
+    (fun x hx h₁ h₂ hd ↦ by linarith [(hcrit x hx h₁ (by linarith) hd).1]) e hae he
   -- The index-`1` step, adding the descending arcs.
   set arc : Q → Set B := fun q ↦ (ψ q).source ∩ ψ q ⁻¹' {u | ‖u‖ ^ 2 ≤ δ ∧ u 1 = 0}
-  obtain ⟨e₂, he₂b, he₂, he₂_symm, he₂K⟩ := exists_trivialization_union_descendingArcs hA hAK
+  obtain ⟨e₂, he₂b, he₂⟩ := exists_trivialization_union_descendingArcs hA hAK
     hKc hKp ψ hψ hψ_symm
     (fun q q' hqq' ↦ (hdisj fun h ↦ hqq' (Subtype.ext h)).mono
       (((hψs q).trans inter_subset_left).trans subset_closure)
@@ -413,7 +410,7 @@ theorem exists_trivialization_sublevel_diff_of_critical [FiniteDimensional ℝ E
     hδ hρ₀ hδρ₀ (fun q ↦ (Metric.closedBall_subset_closedBall (hρ₀ρ q)).trans (hρt q))
     (fun q y hy ↦ by rw [hfψ q y hy, mem_singleton_iff.1 q.val.prop.2.1])
     (b := fun q ↦ q.val.val) (fun q ↦ (hψs q).trans (inter_subset_right.trans inter_subset_left))
-    e₁ he₁b he₁ he₁_symm he₁K
+    e₁ he₁b he₁
   -- The index-`0` step, adding the minima; the set it extends from is closed.
   have harc (q : Q) : IsClosed (arc q) := by
     have hsub : {u : EuclideanSpace ℝ (Fin 2) | ‖u‖ ^ 2 ≤ δ ∧ u 1 = 0} ⊆
@@ -426,10 +423,10 @@ theorem exists_trivialization_sublevel_diff_of_critical [FiniteDimensional ℝ E
       (hsub.trans (hρt q))).symm]
     exact ((isCompact_closedBall 0 (ρ q)).of_isClosed_subset hcl hsub).image_of_continuousOn
       ((ψ q).continuousOn_symm.mono (hsub.trans (hρt q))) |>.isClosed
-  obtain ⟨e₃, he₃b, he₃, he₃_symm, he₃K⟩ := exists_trivialization_union_of_finite hA hAK
+  obtain ⟨e₃, he₃b, he₃⟩ := exists_trivialization_union_of_finite hA hAK
     (((isClosed_Iic.preimage hf.continuous).sdiff hWo).union (isClosed_iUnion_of_finite harc))
     (finite_range fun q : {q : P // manifoldMorseIndex 𝓘(ℝ, EB) f q = 0} ↦ (q.val : B))
-    e₂ he₂b he₂ he₂_symm he₂K
+    e₂ he₂b he₂
   -- The flow carries `{f ≤ a + ε} \ W` into the new base set, which contains every cell.
   obtain ⟨T₀, -, hT₀⟩ := hO e₃.baseSet e₃.open_baseSet (fun y hy ↦ he₃b (Or.inl (Or.inl hy)))
     fun q ↦ by
@@ -439,9 +436,8 @@ theorem exists_trivialization_sublevel_diff_of_critical [FiniteDimensional ℝ E
         exact he₃b (Or.inr ⟨⟨q, h0⟩, rfl⟩)
       · exact (hcell ⟨q, h1⟩ δ hδ.le (hδρ _) (hT q)).trans_subset fun y hy ↦
           he₃b (Or.inl (Or.inr (mem_iUnion.2 ⟨⟨q, h1⟩, hy⟩)))
-  obtain ⟨e', he'b, he', he'_symm, he'K⟩ :=
-    exists_trivialization_flow_preimage hA hAK hK Φ hΦ T₀ e₃ he₃ he₃_symm he₃K
-  exact ⟨e', fun x hx ↦ he'b ▸ hT₀ hx, he', he'_symm, he'K⟩
+  obtain ⟨e', he'b, he'⟩ := exists_trivialization_flow_preimage hA hAK hK Φ hΦ T₀ e₃ he₃
+  exact ⟨e', fun x hx ↦ he'b ▸ hT₀ hx, he'⟩
 
 end CriticalLevel
 
