@@ -38,7 +38,8 @@ norms `‖iteratedFDeriv 𝕜 j f z‖` of the derivatives of `f` at `z`.
 * `SymplecticGeometry.jetNormAt_congr_of_eventuallyEq`: the jet norm at `z` depends only on the
   germ of the function at `z`.
 * `SymplecticGeometry.jetNormAt_add_le`: the triangle inequality, for functions that are `C^r`
-  at `z`, from Mathlib's `iteratedFDeriv_add_apply`.
+  at `z`, from Mathlib's `iteratedFDeriv_add_apply`, and its form for a difference
+  `SymplecticGeometry.jetNormAt_sub_le`.
 * `SymplecticGeometry.jetNormAt_smul`: the jet norm of `c • f` is `‖c‖` times that of `f`, for every
   `f`.
 * `SymplecticGeometry.jetNormAt_succ`: the `(r + 1)`-jet norm of `f` is `‖f z‖` plus the `r`-jet
@@ -71,7 +72,8 @@ norms `‖iteratedFDeriv 𝕜 j f z‖` of the derivatives of `f` at `z`.
   point).
 * `SymplecticGeometry.jetNormAt_fun_smul_le`: the Leibniz bound on the jet norm of a product
   `fun y ↦ f y • g y` of functions that are `C^r` at `z`, from `jetNormAt_bilinear_le` applied to
-  `ContinuousLinearMap.lsmul`.
+  `ContinuousLinearMap.lsmul`, and its form `SymplecticGeometry.jetNormAt_fun_mul_le` for a
+  product `fun y ↦ f y * g y` in a normed algebra, from `ContinuousLinearMap.mul`.
 * `SymplecticGeometry.jetNormAt_inv`: on `ℝ` or `ℂ`, the real `r`-jet norm of `y ↦ y⁻¹` at
   `w ≠ 0` is `∑ j ≤ r, j! / ‖w‖ ^ (j + 1)`, from Tau Ceti's `TauCeti.norm_iteratedFDeriv_real_inv`.
 * `SymplecticGeometry.jetNormAt_inv_comp_le`: if `h` is `C^r` at `z` and `c ≤ ‖h z‖` with
@@ -79,9 +81,11 @@ norms `‖iteratedFDeriv 𝕜 j f z‖` of the derivatives of `f` at `z`.
   `r`-jet norm of `h` at `z`, from `jetNormAt_comp_le` and `jetNormAt_inv`, and so is that of
   `w ↦ g w / h w` in terms of the jets of `g` and `h`
   (`SymplecticGeometry.jetNormAt_div_le`, from `jetNormAt_fun_smul_le`). So a bound on the jets
-  of `g` and `h` and a lower bound on `‖h z‖` give a bound on the jets of the quotient
-  (`SymplecticGeometry.exists_jetNormAt_div_le`), and bounds on the jets of perturbations of `g`
-  and `h` bound linearly the jets of the change of the quotient
+  of `h` and a lower bound on `‖h z‖` give a bound on the jets of the quotient that is linear in
+  those of `g` (`SymplecticGeometry.exists_jetNormAt_div_le_mul`), so a bound on the jets of the
+  quotient if those of `g` are bounded too (`SymplecticGeometry.exists_jetNormAt_div_le`), and
+  bounds on the jets of perturbations of `g` and `h` bound linearly the jets of the change of the
+  quotient
   (`SymplecticGeometry.exists_jetNormAt_add_div_add_sub_div_le`).
 
 ## References
@@ -197,6 +201,14 @@ theorem jetNormAt_add_le {r : ℕ} {f g : E → F} {z : E} (hf : ContDiffAt 𝕜
     exact_mod_cast Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
   rw [iteratedFDeriv_add_apply (hf.of_le hjr) (hg.of_le hjr)]
   exact norm_add_le _ _
+
+/-- The **triangle inequality for jet norms** of a difference, for functions of class `C^r` at
+`z`. -/
+theorem jetNormAt_sub_le {r : ℕ} {f g : E → F} {z : E} (hf : ContDiffAt 𝕜 r f z)
+    (hg : ContDiffAt 𝕜 r g z) :
+    jetNormAt 𝕜 r (f - g) z ≤ jetNormAt 𝕜 r f z + jetNormAt 𝕜 r g z := by
+  rw [sub_eq_add_neg, ← jetNormAt_neg r g z]
+  exact jetNormAt_add_le hf hg.neg
 
 /-- The **triangle inequality for jet norms** over a finite sum of functions of class `C^r` at
 `z`. -/
@@ -396,6 +408,25 @@ theorem jetNormAt_fun_smul_le {𝕜' : Type*} [NormedField 𝕜'] [NormedAlgebra
         exact ContinuousLinearMap.opNorm_lsmul_le
     _ = 2 ^ r * jetNormAt 𝕜 r f z * jetNormAt 𝕜 r g z := by ring
 
+/-- The **Leibniz bound for jet norms of a product**: for functions `f` and `g` with values in a
+normed algebra over `𝕜` that are `C^r` at `z`, the `r`-jet norm of `fun y ↦ f y * g y` at `z` is
+at most `2 ^ r` times the product of the `r`-jet norms of `f` and `g`. -/
+theorem jetNormAt_fun_mul_le {A : Type*} [NonUnitalNormedRing A] [NormedSpace 𝕜 A]
+    [IsScalarTower 𝕜 A A] [SMulCommClass 𝕜 A A] {r : ℕ} {f g : E → A} {z : E}
+    (hf : ContDiffAt 𝕜 r f z) (hg : ContDiffAt 𝕜 r g z) :
+    jetNormAt 𝕜 r (fun y ↦ f y * g y) z ≤ 2 ^ r * jetNormAt 𝕜 r f z * jetNormAt 𝕜 r g z := by
+  have h := jetNormAt_bilinear_le (ContinuousLinearMap.mul 𝕜 A) hf hg
+  simp only [ContinuousLinearMap.mul_apply'] at h
+  refine h.trans ?_
+  have := jetNormAt_nonneg (𝕜 := 𝕜) r f z
+  have := jetNormAt_nonneg (𝕜 := 𝕜) r g z
+  -- The bilinear map `mul` has norm at most `1`.
+  calc 2 ^ r * ‖ContinuousLinearMap.mul 𝕜 A‖ * jetNormAt 𝕜 r f z * jetNormAt 𝕜 r g z
+      ≤ 2 ^ r * 1 * jetNormAt 𝕜 r f z * jetNormAt 𝕜 r g z := by
+        gcongr
+        exact ContinuousLinearMap.opNorm_mul_le 𝕜 A
+    _ = 2 ^ r * jetNormAt 𝕜 r f z * jetNormAt 𝕜 r g z := by ring
+
 section Inv
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {𝕜' : Type*} [RCLike 𝕜']
@@ -436,6 +467,20 @@ theorem jetNormAt_div_le {r : ℕ} {g h : E → 𝕜'} {z : E} {c : ℝ} (hc : 0
   gcongr
   exact jetNormAt_inv_comp_le hc hh hz
 
+/-- The **uniform linear jet bound for a quotient**: for `0 < c` and `A`, there is a constant
+`K ≥ 0` such that, for all `g, h : E → 𝕜'`, with `𝕜' = ℝ` or `ℂ`, and every point `z` where both
+are `C^r`, the `r`-jet norm of `h` is at most `A` and `c ≤ ‖h z‖`, the `r`-jet norm of
+`w ↦ g w / h w` at `z` is at most `K` times that of `g`. -/
+theorem exists_jetNormAt_div_le_mul (r : ℕ) {c : ℝ} (hc : 0 < c) (A : ℝ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {g h : E → 𝕜'} {z : E}, ContDiffAt ℝ r g z → ContDiffAt ℝ r h z →
+      jetNormAt ℝ r h z ≤ A → c ≤ ‖h z‖ →
+      jetNormAt ℝ r (fun w ↦ g w / h w) z ≤ K * jetNormAt ℝ r g z := by
+  refine ⟨2 ^ r * ((r + 1)! * (∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / c ^ (j + 1)) *
+      max 1 A ^ r), by positivity,
+    fun {g} _ {z} hg hh hhA hz ↦ (jetNormAt_div_le hc hg hh hz).trans ?_⟩
+  have := jetNormAt_nonneg (𝕜 := ℝ) r g z
+  gcongr
+
 /-- The **uniform jet bound for a quotient**: for `0 < c` and `A`, there is a constant `C` such
 that, for all `g, h : E → 𝕜'`, with `𝕜' = ℝ` or `ℂ`, and every point `z` where both are `C^r` with
 `r`-jet norms at most `A` and `c ≤ ‖h z‖`, the `r`-jet norm of `w ↦ g w / h w` at `z` is at most
@@ -444,10 +489,8 @@ theorem exists_jetNormAt_div_le (r : ℕ) {c : ℝ} (hc : 0 < c) (A : ℝ) :
     ∃ C : ℝ, ∀ {g h : E → 𝕜'} {z : E}, ContDiffAt ℝ r g z → ContDiffAt ℝ r h z →
       jetNormAt ℝ r g z ≤ A → jetNormAt ℝ r h z ≤ A → c ≤ ‖h z‖ →
       jetNormAt ℝ r (fun w ↦ g w / h w) z ≤ C := by
-  refine ⟨2 ^ r * ((r + 1)! * (∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / c ^ (j + 1)) *
-      max 1 A ^ r) * A, fun {g} _ {z} hg hh hgA hhA hz ↦ (jetNormAt_div_le hc hg hh hz).trans ?_⟩
-  have := jetNormAt_nonneg (𝕜 := ℝ) r g z
-  gcongr
+  obtain ⟨K, hK, hdiv⟩ := exists_jetNormAt_div_le_mul (E := E) (𝕜' := 𝕜') r hc A
+  exact ⟨K * A, fun hg hh hgA hhA hz ↦ (hdiv hg hh hhA hz).trans (by gcongr)⟩
 
 /-- The **jet norm of a perturbed quotient**: for `0 < c` and `B`, there is a constant `C` such
 that, for all `g, h, g', h' : E → 𝕜'`, with `𝕜' = ℝ` or `ℂ`, and every point `z` where all four
@@ -465,9 +508,8 @@ theorem exists_jetNormAt_add_div_add_sub_div_le (r : ℕ) {c : ℝ} (hc : 0 < c)
   set c' := c / 2 * c
   have hc' : 0 < c' := by positivity
   set A := 2 ^ r * (B + c / 2) * B with hA
-  refine ⟨2 ^ r * ((r + 1)! * (∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / c' ^ (j + 1)) *
-      max 1 A ^ r) * (2 ^ (r + 1) * B),
-    fun {g h g' h'} {z} hg hh hg' hh' hgB hhB hcz hh'c ↦ ?_⟩
+  obtain ⟨K, hK, hdiv⟩ := exists_jetNormAt_div_le_mul (E := E) (𝕜' := 𝕜') r hc' A
+  refine ⟨K * (2 ^ (r + 1) * B), fun {g h g' h'} {z} hg hh hg' hh' hgB hhB hcz hh'c ↦ ?_⟩
   set m := max (jetNormAt ℝ r g' z) (jetNormAt ℝ r h' z)
   have hB : 0 ≤ B := (jetNormAt_nonneg _ _ _).trans hgB
   have hhz : h z ≠ 0 := norm_pos_iff.1 (hc.trans_le hcz)
@@ -486,20 +528,11 @@ theorem exists_jetNormAt_add_div_add_sub_div_le (r : ℕ) {c : ℝ} (hc : 0 < c)
     field_simp
     ring
   -- The jets of the numerator and of the denominator.
-  have hmul {a b : E → 𝕜'} (ha : ContDiffAt ℝ r a z) (hb : ContDiffAt ℝ r b z) :
-      jetNormAt ℝ r (fun w ↦ a w * b w) z ≤ 2 ^ r * jetNormAt ℝ r a z * jetNormAt ℝ r b z := by
-    simpa only [smul_eq_mul] using jetNormAt_fun_smul_le (𝕜 := ℝ) ha hb
   have hN : jetNormAt ℝ r (fun w ↦ g' w * h w - g w * h' w) z ≤ 2 ^ (r + 1) * B * m := by
-    have h₁ := hmul hg' hh
-    have h₂ := hmul hg hh'
-    have hs : (fun w ↦ g' w * h w - g w * h' w) =
-        (fun w ↦ g' w * h w) + -fun w ↦ g w * h' w := by
-      funext w
-      simp [sub_eq_add_neg]
-    rw [hs]
-    refine (jetNormAt_add_le (f := fun w ↦ g' w * h w) (g := -fun w ↦ g w * h' w)
-      (hg'.mul hh) (hg.mul hh').neg).trans ?_
-    rw [jetNormAt_neg]
+    have h₁ := jetNormAt_fun_mul_le hg' hh
+    have h₂ := jetNormAt_fun_mul_le hg hh'
+    refine (jetNormAt_sub_le (f := fun w ↦ g' w * h w) (g := fun w ↦ g w * h' w)
+      (hg'.mul hh) (hg.mul hh')).trans ?_
     have := jetNormAt_nonneg (𝕜 := ℝ) r g' z
     have := jetNormAt_nonneg (𝕜 := ℝ) r h' z
     have hg'm : jetNormAt ℝ r g' z ≤ m := le_max_left _ _
@@ -512,7 +545,7 @@ theorem exists_jetNormAt_add_div_add_sub_div_le (r : ℕ) {c : ℝ} (hc : 0 < c)
     rw [pow_succ]
     linarith
   have hD : jetNormAt ℝ r (fun w ↦ (h w + h' w) * h w) z ≤ A := by
-    refine (hmul (hh.add hh') hh).trans ?_
+    refine (jetNormAt_fun_mul_le (hh.add hh') hh).trans ?_
     have := jetNormAt_nonneg (𝕜 := ℝ) r h z
     have hs : jetNormAt ℝ r (fun w ↦ h w + h' w) z ≤ B + c / 2 :=
       (jetNormAt_add_le (f := h) (g := h') hh hh').trans (add_le_add hhB hh'c)
@@ -523,11 +556,8 @@ theorem exists_jetNormAt_add_div_add_sub_div_le (r : ℕ) {c : ℝ} (hc : 0 < c)
     rw [norm_mul]
     exact mul_le_mul hc2 hcz hc.le (norm_nonneg _)
   rw [jetNormAt_congr_of_eventuallyEq r heq]
-  refine (jetNormAt_div_le hc' ((hg'.mul hh).sub (hg.mul hh')) ((hh.add hh').mul hh)
-    hcD).trans ?_
-  have := jetNormAt_nonneg (𝕜 := ℝ) r (fun w ↦ g' w * h w - g w * h' w) z
-  calc _ ≤ 2 ^ r * ((r + 1)! * (∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / c' ^ (j + 1)) *
-        max 1 A ^ r) * (2 ^ (r + 1) * B * m) := by gcongr
+  refine (hdiv ((hg'.mul hh).sub (hg.mul hh')) ((hh.add hh').mul hh) hD hcD).trans ?_
+  calc _ ≤ K * (2 ^ (r + 1) * B * m) := by gcongr
     _ = _ := by ring
 
 end Inv

@@ -223,14 +223,12 @@ theorem exists_jetNormAt_modelConnection_le (r : ℕ) :
   have hRjet := jetNormAt_bilinear_le R Ω.contDiff.contDiffAt hIc
   have hd : jetNormAt ℝ r (fderiv ℝ g) z ≤ J1 :=
     (le_add_of_nonneg_left (norm_nonneg (g z))).trans_eq (jetNormAt_succ r g z).symm
-  have hadd := jetNormAt_add_le (hs'.fderiv_right le_rfl)
-    ((R.contDiff.contDiffAt.comp z Ω.contDiff.contDiffAt).clm_apply hIc).neg
-  have hL : modelConnection g = fderiv ℝ g + -fun w ↦ R (Ω w) (Complex.I * g w) := by
+  have hL : modelConnection g = fderiv ℝ g - fun w ↦ R (Ω w) (Complex.I * g w) := by
     funext w
-    simp only [modelConnection_eq, Pi.add_apply, Pi.neg_apply, sub_eq_add_neg, Ω, R, smul_apply]
+    simp only [modelConnection_eq, Pi.sub_apply, Ω, R, smul_apply]
   rw [hL]
-  refine (hadd.trans_eq (congrArg _
-    (jetNormAt_neg r (fun w ↦ R (Ω w) (Complex.I * g w)) z))).trans ?_
+  refine (jetNormAt_sub_le (hs'.fderiv_right le_rfl)
+    ((R.contDiff.contDiffAt.comp z Ω.contDiff.contDiffAt).clm_apply hIc)).trans ?_
   have : 0 ≤ ‖R‖ := ContinuousLinearMap.opNorm_nonneg R
   have : 0 ≤ ‖Ω‖ := Ω.opNorm_nonneg
   have : 0 ≤ jetNormAt ℝ r Ω z := jetNormAt_nonneg _ _ _
