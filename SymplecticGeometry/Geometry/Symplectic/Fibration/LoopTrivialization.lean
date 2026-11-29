@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
 import TauCeti.Algebra.Order.ToIntervalMod
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
+import TauCeti.Geometry.Manifold.MFDeriv.Slice
 
 /-!
 # Symplectic trivializations along loops
@@ -223,6 +224,28 @@ theorem injective_slice (t : ℝ) : Injective fun v ↦ Φ (t, v) := fun v w h �
     rw [hΦ.coe_diffeomorph]
     exact congrArg (fun y ↦ ((A.trivAt (γ t)) y).2) h
   exact (hΦ.diffeomorph t (γ t) hb).injective h'
+
+/-- The slices `v ↦ Φ (t, v)` of a symplectic trivialization are smooth. -/
+theorem contMDiff_slice (t : ℝ) : ContMDiff IF IM ∞ fun v ↦ Φ (t, v) :=
+  hΦ.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)
+
+/-- The derivatives of a slice `v ↦ Φ (t, v)` are vertical: the slice lies in the fibre over
+`γ t`, so the derivative of `proj` kills them. -/
+theorem mfderiv_proj_mfderiv_slice (t : ℝ) (v : F) (w : TangentSpace IF v) :
+    mfderiv IM IB proj (Φ (t, v)) (mfderiv IF IM (fun u ↦ Φ (t, u)) v w) = 0 :=
+  mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
+    (.of_forall fun u ↦ hΦ.proj_apply t u) w
+
+/-- The curve `γ` is the projection of the curve `t ↦ Φ (t, v)`, for every `v`. -/
+theorem eq_proj_comp (v : F) : γ = proj ∘ fun t ↦ Φ (t, v) :=
+  funext fun t ↦ (hΦ.proj_apply t v).symm
+
+/-- If `proj` is smooth and the model fibre is nonempty, the curve `γ` under a symplectic
+trivialization is smooth, as the projection of a curve `t ↦ Φ (t, v)` (`eq_proj_comp`). -/
+theorem contMDiff_curve [Nonempty F] (hproj : ContMDiff IM IB ∞ proj) :
+    ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ := by
+  rw [hΦ.eq_proj_comp (Classical.arbitrary F)]
+  exact hproj.comp (hΦ.contMDiff.comp (contMDiff_id.prodMk contMDiff_const))
 
 /-- **The slices pull back a restricting form to `σ`.** If a two-form `τ` on `M` restricts to
 `σ` along a smooth atlas `A`, then its pull-back along each slice `v ↦ Φ (t, v)` of a symplectic
