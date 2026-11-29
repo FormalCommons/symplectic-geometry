@@ -17,6 +17,8 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Chart
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LinearPath
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LiouvilleField
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
@@ -815,6 +817,241 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback_eventuallyEq_apply_sub [
     · have hFf : F 1 =ᶠ[𝓝 x] f :=
         Filter.mem_of_superset (hK.isClosed.isOpen_compl.mem_nhds hxK) fun y hy ↦ hFK 1 y hy
       exact h0 x hx (hW.isGradientLike.eq_zero_iff.2 (hFf.mem_criticalPoints_iff.1 hcrit))
+
+/-- The case `f' = f` on `U` of `exists_isWeinsteinHomotopy_field_function_eq_nhds`: the field
+alone moves, with `f` fixed. -/
+private theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_forall_eq [T2Space M]
+    (hW : IsWeinsteinStructure ω X f) {p : M}
+    (hpf : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {U : TopologicalSpace.Opens M}
+    (hp : p ∈ U) (h0 : ∀ x ∈ U, X x = 0 → x = p) {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
+    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
+    (hX'ω : IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val X')
+    {Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hY'X' : ∀ x (hx : x ∈ U), Y' x = X' ⟨x, hx⟩)
+    {f' : M → ℝ} (hff : ∀ x ∈ U, f' x = f x) (hY'f' : IsGradientLikeAt f' Y' p) {ε : ℝ}
+    (hε : 0 < ε) :
+    ∃ K : Set M, IsCompact K ∧ K ⊆ U ∧
+      ∃ Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x,
+        IsWeinsteinHomotopy (fun _ ↦ ω) Xt (fun _ ↦ f) ∧ Xt 0 = X ∧
+        (∀ t, ∀ x ∉ K, Xt t x = X x) ∧ (∀ t, ∀ x ∈ U, Xt t x = 0 → x = p) ∧
+        (∀ᶠ x in 𝓝 p, Xt 1 x = Y' x) ∧ f '' K ⊆ Ioo (f p - ε) (f p + ε) := by
+  have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
+  have hfc := hW.isGeneralizedMorse.contMDiff
+  -- The part `V` of `U` where `f` takes values within `ε` of `f p`, and `X'` restricted to it.
+  let V : TopologicalSpace.Opens M :=
+    U ⊓ ⟨f ⁻¹' Ioo (f p - ε) (f p + ε), isOpen_Ioo.preimage hfc.continuous⟩
+  have hVU : V ≤ U := inf_le_left
+  have hpV : p ∈ V := ⟨hp, by simp [hε]⟩
+  let X'₀ : (x : V) → TangentSpace 𝓘(ℝ, E) x :=
+    fun x ↦ X' (TopologicalSpace.Opens.inclusion hVU x)
+  have hX'₀ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'₀) :=
+    Manifold.contMDiff_tangentBundle_comp_inclusion hVU hX'
+  have hX'₀ω : IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : V → M) contMDiff_subtypeVal ω).val X'₀ :=
+    hX'ω.mpullback_inclusion hVU (hX'.of_le (by simp))
+  have hff' : f =ᶠ[𝓝 p] f' :=
+    Filter.mem_of_superset (U.isOpen.mem_nhds hp) fun x hx ↦ (hff x hx).symm
+  obtain ⟨Y, hYW, hY0, ⟨C, hC, hCV, hCX⟩, hY1⟩ :=
+    hW.exists_isWeinsteinHomotopy_field_eq_nhds (.inl hpf) hpV hX'₀ hX'₀ω
+      (fun x hx ↦ hY'X' x (hVU hx)) (hY'f'.congr_of_eventuallyEq hff')
+  refine ⟨C, hC, hCV.trans hVU, Y, hYW, hY0, fun t x hx ↦ hCX t hx,
+    fun t x hx hx0 ↦ h0 x hx ?_, hY1, ?_⟩
+  · -- Every field of the family is gradient-like for `f`, so its zeros are those of `X`.
+    exact hW.isGradientLike.eq_zero_iff.2
+      ((hYW.isWeinsteinStructure t).isGradientLike.eq_zero_iff.1 hx0)
+  · rintro _ ⟨x, hx, rfl⟩
+    exact (hCV hx).2
+
+/-- The linearization of a local Liouville field at a nondegenerate critical point, read in a
+chart where the form is constant: a step of the proof of
+`exists_isWeinsteinHomotopy_field_function_eq_nhds`. -/
+private theorem hasFDerivAt_and_coe_mem_hyperbolicLiouvilleEnds [T2Space M]
+    (hW : IsWeinsteinStructure ω X f) {p : M} {U : TopologicalSpace.Opens M} (hp : p ∈ U)
+    {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
+    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
+    (hX'ω : IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val X')
+    {Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hY'X' : ∀ x (hx : x ∈ U), Y' x = X' ⟨x, hx⟩)
+    {f' : M → ℝ} (hpf' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f' p)
+    (hY'f' : IsGradientLikeAt f' Y' p) {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) (⊤ : ℕ∞) M) (hpe : p ∈ e.source)
+    {σ : SymplecticForm E}
+    (hσ : ∀ᶠ z in 𝓝 (e p), mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm ω.val z = σ.constSmooth.val z) :
+    HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y')
+      (fderiv ℝ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y') (e p)) (e p) ∧
+      ((fderiv ℝ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y') (e p) : E →L[ℝ] E) :
+        E →ₗ[ℝ] E) ∈ σ.hyperbolicLiouvilleEnds (manifoldMorseIndex 𝓘(ℝ, E) f' p) ∧
+      (∀ u v, fderiv ℝ (fderiv ℝ (f' ∘ e.symm)) (e p) u v =
+        fderiv ℝ (fderiv ℝ (f' ∘ e.symm)) (e p) v u) ∧
+      ∃ c > 0, ∀ v, c * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ (f' ∘ e.symm)) (e p) v
+        (fderiv ℝ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y') (e p) v) := by
+  set A' := fderiv ℝ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y') (e p)
+  have hY's : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% Y') p :=
+    Manifold.contMDiffAt_tangentBundle_of_forall_eq hY'X' hp (hX' _)
+  have hY'p : Y' p = 0 := hY'f'.eq_zero_iff.2 hpf'.mem_criticalPoints
+  have hA' : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y') A' (e p) := by
+    have h := (hY's.mdifferentiableAt (by simp)).hasFDerivAt_mpullback_extend_symm (by simp) he hpe
+    rw [e.extend_modelWithCornersSelf] at h
+    exact h
+  -- `L_{Y'} ω = ω` at `p`, so `A'` is a linear Liouville field of `σ`.
+  have hdω : mextDeriv ω.val p = 0 :=
+    (SmoothForm.isClosed_iff_forall_mextDeriv_apply_eq_zero _).1 hW.isSymplectic.isClosed p
+  have hσA' : ∀ u v, σ (A' u) v + σ u (A' v) = σ u v :=
+    apply_fderiv_mpullback_symm_add_of_mlieDerivForm_apply_eq (hY's.of_le (by simp))
+      (hX'ω.mlieDerivForm_apply_eq_of_forall_eq hY'X' hp ((hX' _).of_le (by simp)) hdω) hY'p he
+      hpe hσ
+  -- The Hessian of `f'` in `e` is a symmetric Lyapunov form of `A'`.
+  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
+    (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hpf'
+  rw [e.extend_modelWithCornersSelf] at hp'
+  have hBs := hp'.contDiffAt.isSymmSndFDerivAt (by simp)
+  obtain ⟨c, hc, hcB⟩ := hY'f'.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hpf' he
+    hpe hA'
+  exact ⟨hA', SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_of_le_apply hσA' hBs hc hcB
+    (hY'f'.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas hpf' he hpe hA'),
+    hBs, c, hc, hcB⟩
+
+/-- The normal form at a nondegenerate critical point, with the form fixed, through the linear
+models: a step of the proof of `exists_isWeinsteinHomotopy_field_function_eq_nhds`. -/
+private theorem exists_isWeinsteinHomotopy_eq_nhds_of_linear [T2Space M]
+    (hW : IsWeinsteinStructure ω X f) {p : M}
+    (hpf : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {U : TopologicalSpace.Opens M}
+    (hp : p ∈ U) (h0 : ∀ x ∈ U, X x = 0 → x = p) {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
+    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
+    (hX'ω : IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val X')
+    {Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hY'X' : ∀ x (hx : x ∈ U), Y' x = X' ⟨x, hx⟩)
+    {f' : M → ℝ} (hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f' U)
+    (hpf' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f' p) (hff' : f' p = f p)
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f' p = manifoldMorseIndex 𝓘(ℝ, E) f p)
+    (hY'f' : IsGradientLikeAt f' Y' p) {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : Set M, IsCompact K ∧ K ⊆ U ∧
+      ∃ (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ),
+        IsWeinsteinHomotopy (fun _ ↦ ω) Xt ft ∧ Xt 0 = X ∧ ft 0 = f ∧
+        (∀ t, ∀ x ∉ K, Xt t x = X x ∧ ft t x = f x) ∧
+        (∀ t, ∀ x ∈ U, Xt t x = 0 → x = p) ∧
+        (∀ᶠ x in 𝓝 p, Xt 1 x = Y' x ∧ ft 1 x = f' x) ∧
+        (∀ t, ft t '' K ⊆ Ioo (f p - ε) (f p + ε)) ∧
+        ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo (f p - ε) (f p + ε) →
+          ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c := by
+  -- A chart `e` at `p` in which `ω` is a constant form `σ`.
+  obtain ⟨e, he, σ, hpe, -, -, hσ⟩ :=
+    hW.isSymplectic.exists_mem_maximalAtlas_mpullback_symm_eq_constSmooth p Filter.univ_mem
+  have hσe : ∀ᶠ z in 𝓝 (e p), mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm ω.val z = σ.constSmooth.val z :=
+    Filter.mem_of_superset (e.open_target.mem_nhds (e.map_source hpe)) hσ
+  have hω : ∀ᶠ x in 𝓝 p,
+      mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm ω.val (e x) = σ.constSmooth.val (e x) :=
+    Filter.mem_of_superset (e.open_source.mem_nhds hpe) fun x hx ↦ hσ _ (e.map_source hx)
+  -- Step 1: from `(X, f)` to its linear model `(A, B)` near `p`.
+  obtain ⟨K₁, hK₁, hK₁U, X₁, f₁, hH₁, hX₁0, hf₁0, hK₁eq, -, hf₁e, him₁, hreg₁, hzero₁, hσA, hkA,
+    c, hc, hcB⟩ :=
+    hW.exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub hpf hp he hpe hσe rfl rfl
+      hε
+  have hBs : ∀ u v, fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p) u v =
+      fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p) v u := by
+    have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
+      (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hpf
+    rw [e.extend_modelWithCornersSelf] at hp'
+    exact hp'.contDiffAt.isSymmSndFDerivAt (by simp)
+  -- A path `γ` of hyperbolic linear Liouville fields of `σ` from `A` to the linearization `A'`
+  -- of `Y'`.
+  obtain ⟨hA', hmem', hB's, c', hc', hcB'⟩ := hasFDerivAt_and_coe_mem_hyperbolicLiouvilleEnds hW
+    hp hX' hX'ω hY'X' hpf' hY'f' he hpe hσe
+  obtain ⟨γ, hγ⟩ := SymplecticForm.joinedIn_hyperbolicLiouvilleEnds
+    (SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_of_le_apply hσA hBs hc hcB hkA)
+    (hk ▸ hmem')
+  have hγ' (t : unitInterval) := SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_iff.1 (hγ t)
+  -- Step 2: along `γ`, to the linear model `(A', B')`.
+  have hW₁ := hH₁.isWeinsteinStructure 1
+  have hp₁ : f₁ 1 p = f p := by simpa using hf₁e.self_of_nhds
+  obtain ⟨K₂, hK₂, hK₂U, X₂, f₂, hH₂, hX₂0, hf₂0, hK₂eq, hzero₂, -, hX₂e, hf₂e, him₂, hreg₂⟩ :=
+    hW₁.exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_continuous hp
+      (fun x hx hx' ↦ hzero₁ h0 1 x hx (hW₁.isGradientLike.eq_zero_iff.2 hx')) he hpe hω hBs
+      (by rw [hp₁]; exact hf₁e) γ.continuous (fun t ↦ (hγ' t).1) (fun t ↦ (hγ' t).2.1) hc
+      (by rw [γ.source]; exact hcB) hB's hc' (by rw [γ.target]; exact hcB') hε
+  rw [hp₁] at hf₂e him₂ hreg₂
+  rw [γ.target] at hX₂e
+  -- Step 3: from `(A', B')` to `(Y', f')`.
+  have hW₂ := hH₂.isWeinsteinStructure 1
+  have hp₂ : f₂ 1 p = f p := by simpa using hf₂e.self_of_nhds
+  obtain ⟨K₃, hK₃, hK₃U, X₃, f₃, hH₃, hX₃0, hf₃0, hK₃eq, hX₃1, him₃, hreg₃, hzero₃⟩ :=
+    hW₂.exists_isWeinsteinHomotopy_eq_nhds_of_mpullback_eventuallyEq_apply_sub hp he
+      hpe hX' hX'ω hY'X' hf' hpf' (hff'.trans hp₂.symm) hY'f' hA' hX₂e hε
+  rw [hp₂] at him₃ hreg₃
+  -- Glue the three at the barriers of `f`.
+  obtain ⟨hH₁₂, hsl₁₂, hK₁₂, him₁₂, hreg₁₂⟩ := hH₁.trans_of_isRegularValue_of_notMem hH₂
+    hX₂0.symm hf₂0.symm bddAbove_Ioo (by rwa [hX₁0, hf₁0]) (by rwa [hX₂0, hf₂0]) him₁ him₂
+    (by rwa [hf₁0]) fun c hc hcS ↦ hreg₂ c (hreg₁ c (by rwa [hf₁0] at hc) hcS 1) hcS
+  obtain ⟨hH, hsl, hKeq, him, hreg⟩ := hH₁₂.trans_of_isRegularValue_of_notMem hH₃
+    (by rw [collaredConcat_one, hX₃0]) (by rw [collaredConcat_one, hf₃0]) bddAbove_Ioo
+    (by rwa [collaredConcat_zero, collaredConcat_zero])
+    (by rwa [hX₃0, hf₃0]) him₁₂ him₃ (by rwa [collaredConcat_zero]) fun c hc hcS ↦ hreg₃ c
+      (by simpa only [collaredConcat_one] using
+        hreg₁₂ c (by rwa [collaredConcat_zero] at hc) hcS 1) hcS
+  refine ⟨K₁ ∪ K₂ ∪ K₃, (hK₁.union hK₂).union hK₃, union_subset (union_subset hK₁U hK₂U) hK₃U,
+    collaredConcat (collaredConcat X₁ X₂) X₃, collaredConcat (collaredConcat f₁ f₂) f₃, hH,
+    by rw [collaredConcat_zero, collaredConcat_zero, hX₁0],
+    by rw [collaredConcat_zero, collaredConcat_zero, hf₁0], fun t x hx ↦ ?_,
+    fun t x hx hx0 ↦ ?_, ?_, him, fun c hc hcS ↦ hreg c
+      (by simp only [collaredConcat_zero, hf₁0]; exact hc) hcS⟩
+  · simpa only [collaredConcat_zero, hX₁0, hf₁0] using hKeq t x hx
+  · obtain ⟨s, h, -⟩ | ⟨s, h, -⟩ := hsl t <;> rw [h] at hx0
+    · obtain ⟨s', h', -⟩ | ⟨s', h', -⟩ := hsl₁₂ s <;> rw [h'] at hx0
+      exacts [hzero₁ h0 s' x hx hx0, hzero₂ s' x hx hx0]
+    · exact hzero₃ (hzero₂ 1) s x hx hx0
+  · rw [collaredConcat_one, collaredConcat_one]
+    exact hX₃1
+
+/-- **The normal form of a Weinstein structure at a nondegenerate critical point, with the form
+fixed.** Let `(ω, X, f)` be a Weinstein structure on a Hausdorff manifold, `p` a nondegenerate
+critical point of `f`, and `U ∋ p` an open set in which `p` is the only zero of `X`. Let `X'` be
+a smooth Liouville field, on `U`, of the restriction of `ω` to `U`, and `Y'` a field on `M` equal
+to `X'` on `U`. Let `f'` be smooth on `U`, with `p` a nondegenerate critical point of `f'` of value
+`f p` and of the same Morse index as for `f`, and `Y'` gradient-like for `f'` near `p`. Then for
+every `ε > 0` there are a compact `K ⊆ U` and a Weinstein homotopy `(ω, X t, f t)` with the form
+fixed such that
+
+* it starts at `(X, f)` and equals it at every time outside `K`;
+* `p` is the only zero of each `X t` in `U`;
+* `(X 1, f 1)` equals `(Y', f')` near `p`;
+* every `f t` maps `K` into `(f p - ε, f p + ε)`, and every regular value of `f` outside that
+  interval is a regular value of every `f t`;
+* if `f' = f` on `U`, then `f t = f` for every `t`. -/
+theorem exists_isWeinsteinHomotopy_field_function_eq_nhds [T2Space M]
+    (hW : IsWeinsteinStructure ω X f) {p : M}
+    (hpf : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {U : TopologicalSpace.Opens M}
+    (hp : p ∈ U) (h0 : ∀ x ∈ U, X x = 0 → x = p) {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
+    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
+    (hX'ω : IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val X')
+    {Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hY'X' : ∀ x (hx : x ∈ U), Y' x = X' ⟨x, hx⟩)
+    {f' : M → ℝ} (hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f' U)
+    (hpf' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f' p) (hff' : f' p = f p)
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f' p = manifoldMorseIndex 𝓘(ℝ, E) f p)
+    (hY'f' : IsGradientLikeAt f' Y' p) {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : Set M, IsCompact K ∧ K ⊆ U ∧
+      ∃ (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ),
+        IsWeinsteinHomotopy (fun _ ↦ ω) Xt ft ∧ Xt 0 = X ∧ ft 0 = f ∧
+        (∀ t, ∀ x ∉ K, Xt t x = X x ∧ ft t x = f x) ∧
+        (∀ t, ∀ x ∈ U, Xt t x = 0 → x = p) ∧
+        (∀ᶠ x in 𝓝 p, Xt 1 x = Y' x ∧ ft 1 x = f' x) ∧
+        (∀ t, ft t '' K ⊆ Ioo (f p - ε) (f p + ε)) ∧
+        (∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo (f p - ε) (f p + ε) →
+          ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c) ∧
+        ((∀ x ∈ U, f' x = f x) → ∀ t, ft t = f) := by
+  by_cases hff : ∀ x ∈ U, f' x = f x
+  · obtain ⟨K, hK, hKU, Xt, hH, hX0, hKeq, hzero, hX1, him⟩ :=
+      hW.exists_isWeinsteinHomotopy_field_eq_nhds_of_forall_eq hpf hp h0 hX' hX'ω hY'X' hff hY'f'
+        hε
+    refine ⟨K, hK, hKU, Xt, fun _ ↦ f, hH, hX0, rfl, fun t x hx ↦ ⟨hKeq t x hx, rfl⟩, hzero, ?_,
+      fun _ ↦ him, fun c hc _ _ ↦ hc, fun _ _ ↦ rfl⟩
+    filter_upwards [hX1, U.isOpen.mem_nhds hp] with x hx hxU
+    exact ⟨hx, (hff x hxU).symm⟩
+  · obtain ⟨K, hK, hKU, Xt, ft, h⟩ :=
+      hW.exists_isWeinsteinHomotopy_eq_nhds_of_linear hpf hp h0 hX' hX'ω hY'X' hf' hpf' hff' hk
+        hY'f' hε
+    exact ⟨K, hK, hKU, Xt, ft, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1,
+      h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2, fun h' ↦ absurd h' hff⟩
 
 end IsWeinsteinStructure
 
