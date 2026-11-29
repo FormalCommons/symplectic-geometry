@@ -33,9 +33,9 @@ function `c`; with `a = c u` the clauses in `s` concern one leaf.
   is `Cⁿ` in `(u, s)` on the open set `{p | p.1 < p.2}` where `s - u > 0`.
 * `SymplecticGeometry.deriv_smoothedMin_sqrt_sub_div_eight_sq_nonneg` and
   `deriv_add_two_mul_max_iteratedDeriv_two_smoothedMin_sqrt_sub_div_eight_sq_lt`: for `u < s`
-  and a nonnegative radius `m s`, `0 ≤ T'`; and for `u ≤ 0 ≤ s`, `u < s` and both curves above
-  `w / 2`, `T' + 2 s max T'' 0 < 1`. In that case `m s > 0`, hence `T > 0`, by
-  `min_sub_le_smoothedMin`. Writing `F s = √(s - u) / 8`, the slope `m'` lies
+  and a nonnegative radius `m s`, `0 ≤ T'`; and for `u ≤ 0 ≤ s`, `u < s` and a nonnegative
+  radius, `T' + 2 s max T'' 0 < 1`. The radius is positive, hence `T > 0`, when both curves are
+  above `w / 2`, by `min_sub_le_smoothedMin`. Writing `F s = √(s - u) / 8`, the slope `m'` lies
   between `0` and `F' = 1 / (128 F)` (`min_deriv_le_deriv_smoothedMin`,
   `deriv_smoothedMin_le_max`), and `m'' ≤ max F'' 0 = 0`
   (`iteratedDeriv_two_smoothedMin_le_max`), so `T' = 2 m m' ≤ 1 / 64` and
@@ -45,8 +45,8 @@ function `c`; with `a = c u` the clauses in `s` concern one leaf.
 * `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_const`: over the
   radius `R`, `T u (R²)` is by definition the square of the leaf
   `R ↦ smoothedMin w (√(R² - u) / 8) a`, which is its nonnegative square root by `Real.sqrt_sq`
-  where the radius is nonnegative; for `R > 0` that leaf satisfies the criterion over `R`, by
-  `isConvexShapeOverRAt_sqrt_comp_sq`.
+  where the radius is nonnegative; for `R > 0` and a positive radius that leaf satisfies the
+  criterion over `R`, by `isConvexShapeOverRAt_sqrt_comp_sq`.
 
 The leaves of larger label are the cylinders `T u s = c u ²`, where these clauses need no lemma
 of their own: `deriv_const` and `iteratedDeriv_const` give `T' = T'' = 0`, `deriv_fun_pow` gives
@@ -93,18 +93,10 @@ theorem hasDerivAt_sqrt_sub_div_eight {u s : ℝ} (h : s - u ≠ 0) :
 theorem iteratedDeriv_two_sqrt_sub_div_eight_nonpos {u s : ℝ} (h : u < s) :
     iteratedDeriv 2 (fun s ↦ √(s - u) / 8) s ≤ 0 := by
   have hsu : 0 < s - u := sub_pos.2 h
-  have e : (fun s ↦ √(s - u)) = (√·) ∘ fun s ↦ s - u := rfl
-  rw [iteratedDeriv_div_const, e, iteratedDeriv_comp_two (f := fun s ↦ s - u)
-    (contDiffAt_sqrt hsu.ne') (by fun_prop), iteratedDeriv_two_sqrt hsu]
-  have h₂ : iteratedDeriv 2 (fun s : ℝ ↦ s - u) s = 0 := by
-    simp [iteratedDeriv_succ]
-  rw [h₂, mul_zero, add_zero]
-  have : 0 < √(s - u) := sqrt_pos.2 hsu
-  have : -1 / (4 * (s - u) * √(s - u)) ≤ 0 :=
-    div_nonpos_of_nonpos_of_nonneg (by norm_num) (by positivity)
-  have : 0 ≤ deriv (fun s : ℝ ↦ s - u) s ^ 2 := sq_nonneg _
-  have := mul_nonpos_of_nonpos_of_nonneg ‹-1 / (4 * (s - u) * √(s - u)) ≤ 0› this
-  linarith
+  rw [iteratedDeriv_div_const, iteratedDeriv_comp_sub_const (f := (√·)) (s := u)]
+  simp only [iteratedDeriv_two_sqrt hsu]
+  exact div_nonpos_of_nonpos_of_nonneg
+    (div_nonpos_of_nonpos_of_nonneg (by norm_num) (by positivity)) (by norm_num)
 
 /-- The slope in `s` of the smoothed minimum `m s = smoothedMin w (√(s - u) / 8) a`, at `u < s`,
 lies between `0` and the slope `1 / (16 √(s - u))` of the standard leaf. -/
@@ -136,12 +128,12 @@ theorem deriv_smoothedMin_sqrt_sub_div_eight_sq_nonneg {w u s a : ℝ} (h : u < 
   positivity
 
 /-- **The leaves near the axis satisfy the criterion in the shape coordinates.** Let `0 < w`,
-`u ≤ 0 ≤ s` with `u < s`, and let the standard leaf `√(s - u) / 8` and the number `a` both be
-above `w / 2`. Then `T = fun s ↦ smoothedMin w (√(s - u) / 8) a ^ 2` has
+`u ≤ 0 ≤ s` with `u < s`, and let the radius `smoothedMin w (√(s - u) / 8) a` be nonnegative.
+Then `T = fun s ↦ smoothedMin w (√(s - u) / 8) a ^ 2` has
 `T' s + 2 s max (T'' s) 0 < 1`. -/
 theorem deriv_add_two_mul_max_iteratedDeriv_two_smoothedMin_sqrt_sub_div_eight_sq_lt
     {w u s a : ℝ} (hw : 0 < w) (hu : u ≤ 0) (hs : 0 ≤ s) (h : u < s)
-    (hF : w / 2 < √(s - u) / 8) (ha : w / 2 < a) :
+    (hm : 0 ≤ smoothedMin w (√(s - u) / 8) a) :
     deriv (fun s ↦ smoothedMin w (√(s - u) / 8) a ^ 2) s +
       2 * s * max (iteratedDeriv 2 (fun s ↦ smoothedMin w (√(s - u) / 8) a ^ 2) s) 0 < 1 := by
   set m := fun s ↦ smoothedMin w (√(s - u) / 8) a
@@ -150,8 +142,6 @@ theorem deriv_add_two_mul_max_iteratedDeriv_two_smoothedMin_sqrt_sub_div_eight_s
   have hF2 : ContDiffAt ℝ 2 (fun s ↦ √(s - u) / 8) s :=
     ((contDiffAt_sqrt hsu.ne').comp s (contDiffAt_id.sub contDiffAt_const)).div_const 8
   have hm2 : ContDiffAt ℝ 2 m s := hF2.smoothedMin contDiffAt_const w
-  have hm₀ : 0 < m s := by
-    linarith [min_sub_le_smoothedMin hw (√(s - u) / 8) a, lt_min hF ha]
   have hmF : m s ≤ √(s - u) / 8 := (smoothedMin_le_min hw _ a).trans (min_le_left _ _)
   obtain ⟨hd₀, hd₁⟩ := deriv_smoothedMin_sqrt_sub_div_eight_mem_Icc (w := w) (a := a) h
   -- `m'' ≤ max F'' 0 = 0`.
@@ -193,7 +183,7 @@ theorem deriv_add_two_mul_max_iteratedDeriv_two_smoothedMin_sqrt_sub_div_eight_s
   have := mul_le_mul_of_nonneg_left hmax (by positivity : 0 ≤ 2 * s)
   linarith
 
-/-- **The leaves near the axis decrease in their label.** Let `0 < w`, `u < s`, let `c` be
+/-- **The leaves near the axis decrease in their label.** Let `u < s`, let `c` be
 differentiable at `u` with `c' u < 0`, and let the radius
 `smoothedMin w (√(s - u) / 8) (c u)` be positive. Then
 `T u s = smoothedMin w (√(s - u) / 8) (c u) ^ 2` is decreasing in `u` at `u`. -/
@@ -220,20 +210,19 @@ theorem deriv_smoothedMin_sqrt_sub_div_eight_sq_neg {w u s : ℝ} {c : ℝ → �
   simpa using this
 
 /-- **The leaves near the axis are shapes over `R`.** Let `0 < w`, `u ≤ 0`, `0 < R`, and let the
-standard leaf `√(R² - u) / 8` and the number `a` both be above `w / 2`. Then
+radius `smoothedMin w (√(R² - u) / 8) a` be positive. Then
 `R ↦ smoothedMin w (√(R² - u) / 8) a` satisfies the criterion over `R` at `R`. -/
 theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_const {w u a R : ℝ}
-    (hw : 0 < w) (hu : u ≤ 0) (hR : 0 < R) (hF : w / 2 < √(R ^ 2 - u) / 8) (ha : w / 2 < a) :
+    (hw : 0 < w) (hu : u ≤ 0) (hR : 0 < R)
+    (hm : 0 < smoothedMin w (√(R ^ 2 - u) / 8) a) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8) a) R := by
   have hsu : u < R ^ 2 := by nlinarith
   have hT : ContDiffAt ℝ 2 (fun s ↦ smoothedMin w (√(s - u) / 8) a ^ 2) (R ^ 2) :=
     ((((contDiffAt_sqrt (sub_pos.2 hsu).ne').comp (R ^ 2)
       (contDiffAt_id.sub contDiffAt_const)).div_const 8).smoothedMin contDiffAt_const w).pow 2
-  have hm : 0 < smoothedMin w (√(R ^ 2 - u) / 8) a := by
-    linarith [min_sub_le_smoothedMin hw (√(R ^ 2 - u) / 8) a, lt_min hF ha]
   refine (isConvexShapeOverRAt_sqrt_comp_sq hT hR (by positivity)
     (deriv_add_two_mul_max_iteratedDeriv_two_smoothedMin_sqrt_sub_div_eight_sq_lt hw hu
-      (sq_nonneg R) hsu hF ha)).congr_of_eventuallyEq ?_
+      (sq_nonneg R) hsu hm.le)).congr_of_eventuallyEq ?_
   -- Near `R`, the radius stays positive, so it is the square root of its square.
   have hcont : ContinuousAt (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8) a) R :=
     ((contDiff_smoothedMin (n := 0) w).continuous.continuousAt).comp
