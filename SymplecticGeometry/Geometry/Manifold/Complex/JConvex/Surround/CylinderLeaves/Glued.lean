@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Relabel
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Prod
 import SymplecticGeometry.Topology.Constructions.SumProd
+import SymplecticGeometry.Topology.ContinuousOn
 
 /-!
 # The glued family of leaves
@@ -141,13 +142,10 @@ theorem continuousOn_iteratedDeriv_gluedLeafFamily {k : ℕ} {u₄ r₁ r₂ : �
       le_rfl).mono (prod_mono subset_rfl hsub)
     exact (contDiffOn_leafContinuation h1).contDiffAt
       ((isOpen_Ioi.prod isOpen_Ioi).mem_nhds ⟨(zero_lt_one.trans_le hq.1.1 : (0 : ℝ) < q.1), hq.2⟩)
-  rcases le_or_gt u₄ 1 with h | _
+  rcases le_or_gt u₄ 1 with h | h
   · exact hlow.mono (prod_mono (Icc_subset_Icc_right h) subset_rfl)
-  · refine (hlow.union_of_isClosed hhigh (isClosed_Icc.prod isClosed_Icc)
-      (isClosed_Icc.prod isClosed_Icc)).mono fun q hq ↦ ?_
-    rcases le_or_gt q.1 1 with h' | h'
-    · exact Or.inl ⟨⟨hq.1.1, h'⟩, hq.2⟩
-    · exact Or.inr ⟨⟨h'.le, hq.1.2⟩, hq.2⟩
+  · rw [← Icc_union_Icc_eq_Icc (by nlinarith) h.le]
+    exact hlow.union_prod_of_isClosed hhigh isClosed_Icc isClosed_Icc
 
 /-- If the leaves `ℓ ∈ [-8 δ, 1]` of `χ` lie below the top leaf `χ 1` on `(δ, ∞)`, then for
 `1 < u₄` every leaf `u ∈ [-64 δ², u₄)` of the glued family lies strictly below the leaf `u₄`
@@ -166,14 +164,15 @@ theorem gluedLeafFamily_lt {u₄ : ℝ} (hδ : 0 ≤ δ)
       (show -(64 * r ^ 2) ≤ u by nlinarith [sq_nonneg r])
       (show -(64 * r ^ 2) ≤ u₄ by nlinarith [sq_nonneg r]) hu.2
 
-/-- **The edges of the rectangle.** Let `χ` be a family whose leaves `ℓ ∈ [-8 δ, 1]` are smooth
-on `(δ, ∞)` and standard from `γ` on, which is smooth in `(ℓ, r)` on a neighbourhood `V` of
-`[-8 δ, ℓ₃] × (δ, ∞)` and increasing in `ℓ` there, for some `ℓ₃ ∈ (-8 δ, 0)`. Then for
+/-- **The edges of the rectangle.** Let `χ` be a family whose top leaf `χ 1` is smooth on
+`(δ, ∞)`, whose leaves `ℓ ∈ [-8 δ, 1]` are standard from `γ` on, and which is smooth in
+`(ℓ, r)` on a neighbourhood `V` of `[-8 δ, ℓ₃] × (δ, ∞)` and increasing in `ℓ` there, for
+some `ℓ₃ ∈ (-8 δ, 0)`. Then for
 `-64 δ² < u₃ < -ℓ₃²`, `1 < u₄`, `δ < r₁` and `γ < r₂` there is an open set `U`, containing the
 edges `{u₃, u₄} × [r₁, r₂]` and `[u₃, u₄] × {r₂}`, on which the glued family is smooth in
 `(u, r)` and has positive derivative in `u`. -/
 theorem exists_isOpen_gluedLeafFamily {γ ℓ₃ u₃ u₄ r₁ r₂ : ℝ}
-    (hχ : ∀ ℓ ∈ Icc (-8 * δ) 1, ContDiffOn ℝ ∞ (χ ℓ) (Ioi δ))
+    (h1 : ContDiffOn ℝ ∞ (χ 1) (Ioi δ))
     (hstd : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, γ ≤ r → χ ℓ r = √(64 * r ^ 2 + ℓ * |ℓ|))
     (hℓ₃ : ℓ₃ ∈ Ioo (-8 * δ) 0) {V : Set (ℝ × ℝ)} (hV : V ∈ 𝓝ˢ (Icc (-8 * δ) ℓ₃ ×ˢ Ioi δ))
     (hVχ : ContDiffOn ℝ ∞ (Function.uncurry χ) V)
@@ -210,7 +209,7 @@ theorem exists_isOpen_gluedLeafFamily {γ ℓ₃ u₃ u₄ r₁ r₂ : ℝ}
     · have hx1 : x.1 < 1 := hx.2.1.2.trans (hℓ₃0.trans zero_lt_one)
       exact ((hV'χ.contDiffAt (mem_interior_iff_mem_nhds.1 hx.1)).congr_of_eventuallyEq
         (uncurry_gluedLeafFamily_eventuallyEq_of_lt_one hx1))
-    · refine ((contDiffOn_leafContinuation (hχ 1 ⟨by linarith, le_rfl⟩)).contDiffAt
+    · refine ((contDiffOn_leafContinuation h1).contDiffAt
         ((isOpen_Ioi.prod isOpen_Ioi).mem_nhds ⟨zero_lt_one.trans hx.1.out, hx.2⟩)
         ).congr_of_eventuallyEq (uncurry_gluedLeafFamily_eventuallyEq_of_one_lt hx.1)
     · have hs : ContDiffAt ℝ ∞ (fun p : ℝ × ℝ ↦ √(64 * p.2 ^ 2 + p.1)) x :=
@@ -281,7 +280,7 @@ theorem eventually_gluedLeafFamily_hypotheses {γ ℓ₃ u₃ r₁ r₂ : ℝ}
       (prod_mono (Icc_subset_Icc_left hu₃.1.le) subset_rfl)
   · exact gluedLeafFamily_lt hδ.le htop hu₄.1 ⟨hu₃.1.le.trans hu.1, hu.2⟩ (hsub hr)
   · obtain ⟨U, hUo, hU, hUχ, hUpos⟩ :=
-      exists_isOpen_gluedLeafFamily hχ hstd hℓ₃ hV hVχ hpos hu₃ hu₄.1 hr₁ hr₂ hr
+      exists_isOpen_gluedLeafFamily (hχ 1 h1) hstd hℓ₃ hV hVχ hpos hu₃ hu₄.1 hr₁ hr₂ hr
     exact ⟨U, hUo.mem_nhdsSet.2 hU, hUχ, hUpos⟩
 
 end SymplecticGeometry
