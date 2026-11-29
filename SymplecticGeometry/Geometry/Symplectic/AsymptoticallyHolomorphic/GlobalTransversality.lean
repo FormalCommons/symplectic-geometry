@@ -769,22 +769,12 @@ theorem exists_isUniformlyTransverse [CompactSpace M] [T2Space M] [I.Boundaryles
     obtain ⟨x, hx, z, hz, rfl⟩ := hcover y
     exact (hbanti hNN₀).trans (hlow x hx z hz)
   -- Choose the centres and the coefficients for each `k`.
-  obtain ⟨k₁, hk₁⟩ := Filter.eventually_atTop.1 hgood
-  have hch (k : ℕ) : ∃ (S : Finset M) (w : M → EuclideanSpace ℂ (Option ι)), k₁ ≤ k →
-      (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
-        ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) ∧
-      (∀ x ∈ S, ‖w x‖ ≤ 1) ∧
-        ∀ y, b N₀ ≤ transversalityQuantity J α k (-∑ x ∈ S, D.affinePeakSection k x (w x)) y := by
-    by_cases hk : k₁ ≤ k
-    · obtain ⟨S, hS, w, hw, h⟩ := hk₁ k hk
-      exact ⟨S, w, fun _ ↦ ⟨hS, hw, h⟩⟩
-    · exact ⟨∅, 0, fun h ↦ absurd h hk⟩
-  choose S w hSw using hch
-  refine ⟨fun k ↦ -∑ x ∈ S k, D.affinePeakSection k x (w k x),
+  obtain ⟨S, hSw⟩ := hgood.choice
+  obtain ⟨w, hw⟩ := (hSw.mono fun _ h ↦ h.2).choice
+  exact ⟨fun k ↦ -∑ x ∈ S k, D.affinePeakSection k x (w k x),
     (D.isAsymptoticallyHolomorphic_sum_affinePeakSection hg hJ hα hρ₀ S w zero_le_one
-      (Filter.eventually_atTop.2 ⟨k₁, fun k hk ↦ (hSw k hk).1⟩)
-      (Filter.eventually_atTop.2 ⟨k₁, fun k hk ↦ (hSw k hk).2.1⟩)).neg, b N₀, hb N₀,
-    isUniformlyTransverse_def.2 (Filter.eventually_atTop.2 ⟨k₁, fun k hk ↦ (hSw k hk).2.2⟩)⟩
+      (hSw.mono fun _ h ↦ h.1) (hw.mono fun _ h ↦ h.1)).neg, b N₀, hb N₀,
+    isUniformlyTransverse_def.2 (hw.mono fun _ h ↦ h.2)⟩
 
 end Iteration
 

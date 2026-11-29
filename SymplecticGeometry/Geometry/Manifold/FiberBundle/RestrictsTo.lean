@@ -549,35 +549,6 @@ theorem isSmoothForm_glueForm (hA : A.IsContMDiff ∞ IB IF IM)
         (preimage_mono (hρ i)))
       (fun _ hx ↦ hA.contMDiffAt_snd_trivAt hx) (by simp) (σ i).isSmoothForm
 
-omit [IsManifold IF 1 F] [IsManifold IM 1 M] in
-/-- **The glued form on a fibre.** Along a smooth atlas, for a partition of unity `ρ` of the base
-subordinate to the base sets of the charts, the pull-back of the glued form along the fibre
-inclusion of `A.trivAt b` over `b'` is the sum over `i` of `ρ i b'` times the pull-back of
-`σ i` along the coordinate change from `A.trivAt b` to `A.trivAt i` over `b'`. -/
-theorem mpullback_fiberInclusionMap_glueForm (hA : A.IsContMDiff ∞ IB IF IM)
-    {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
-    (σ : B → TauCeti.RoughForm IF F V k) {b b' : B} (hb' : b' ∈ (A.trivAt b).baseSet) :
-    TauCeti.mpullback IF IM ((A.trivAt b).fiberInclusionMap hb') (glueForm A ρ σ) =
-      ∑ i ∈ ρ.finsupport b',
-        ρ i b' • TauCeti.mpullback IF IF ((A.trivAt b).coordChange (A.trivAt i) b') (σ i) := by
-  set ι := (A.trivAt b).fiberInclusionMap hb'
-  -- Each term of the sum is the pull-back along a coordinate change.
-  have hterm : ∀ i ∈ ρ.finsupport b',
-      TauCeti.mpullback IF IM ι (TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) (σ i)) =
-        TauCeti.mpullback IF IF ((A.trivAt b).coordChange (A.trivAt i) b') (σ i) :=
-      fun i hi ↦ by
-    have hi' : b' ∈ (A.trivAt i).baseSet := hρ.mem_of_mem_finsupport hi
-    have he := hA.mdifferentiable_trivAt (by simp) i
-    rw [(A.trivAt b).mpullback_fiberInclusionMap_eq_mpullback_coordChange he hb' hi'
-      (((A.trivAt b).contMDiff_coordChange (A.trivAt i) (hA.contMDiffOn_trivAt_symm b)
-        (hA.contMDiffOn_trivAt i) hb' hi').mdifferentiable (by simp)),
-      (A.trivAt i).mpullback_fiberInclusionMap_mpullback_snd he hi']
-  rw [funext (glueForm_apply ρ σ), TauCeti.mpullback_sum_smul]
-  funext v
-  rw [(A.trivAt b).proj_fiberInclusionMap hb' v, Finset.sum_apply]
-  refine Finset.sum_congr rfl fun i hi ↦ ?_
-  rw [Pi.smul_apply, ← hterm i hi]
-
 section Pullback
 
 variable {EX : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX] {HX : Type*}
@@ -631,6 +602,24 @@ theorem mpullback_glueForm_apply_eq_sum_coordChange {n : WithTop ℕ∞}
   rw [hev.mpullback_eq]
 
 end Pullback
+
+omit [IsManifold IF 1 F] [IsManifold IM 1 M] in
+/-- **The glued form on a fibre.** Along a smooth atlas, for a partition of unity `ρ` of the base
+subordinate to the base sets of the charts, the pull-back of the glued form along the fibre
+inclusion of `A.trivAt b` over `b'` is the sum over `i` of `ρ i b'` times the pull-back of
+`σ i` along the coordinate change from `A.trivAt b` to `A.trivAt i` over `b'`. -/
+theorem mpullback_fiberInclusionMap_glueForm (hA : A.IsContMDiff ∞ IB IF IM)
+    {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
+    (σ : B → TauCeti.RoughForm IF F V k) {b b' : B} (hb' : b' ∈ (A.trivAt b).baseSet) :
+    TauCeti.mpullback IF IM ((A.trivAt b).fiberInclusionMap hb') (glueForm A ρ σ) =
+      ∑ i ∈ ρ.finsupport b',
+        ρ i b' • TauCeti.mpullback IF IF ((A.trivAt b).coordChange (A.trivAt i) b') (σ i) := by
+  funext v
+  rw [mpullback_glueForm_apply_eq_sum_coordChange hA (by simp) hρ σ
+    ((A.trivAt b).mdifferentiable_fiberInclusionMap (hA.mdifferentiable_trivAt (by simp) b) hb' v)
+    ((A.trivAt b).fiberInclusionMap_mem_source hb' v), Finset.sum_apply]
+  simp only [(A.trivAt b).proj_fiberInclusionMap hb', (A.trivAt b).apply_fiberInclusionMap hb',
+    Pi.smul_apply]
 
 /-- **Weighted sums of fibre coordinates restrict to `σ`.** Along a smooth atlas whose coordinate
 changes preserve `σ`, let `ρ` be a partition of unity of the base subordinate to the base sets of
