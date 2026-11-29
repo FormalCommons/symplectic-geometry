@@ -23,7 +23,7 @@ and letting `s → 0` gives `K * (‖A v‖ ^ 2 + (B v e) ^ 2) ≤ B v (A v)`
 operator norms `‖D u‖` and `‖B v‖` in place of the values at `e`, the inequality gives
 `K * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)`
 (`HasFDerivAt.mul_norm_sq_add_opNorm_sq_le_apply_apply_of_eventually`), for every real `K`. Both
-second-order inequalities and the fourth-order one below pass to the limit along a rescaled curve
+second-order inequalities and the fourth-order ones below pass to the limit along a rescaled curve
 (`Filter.Tendsto.mul_norm_sq_add_sq_apply_le_apply_of_tendsto_smul` and
 `Filter.Tendsto.mul_norm_sq_add_opNorm_sq_le_apply_of_tendsto_smul`).
 
@@ -33,7 +33,9 @@ sides vanish to fourth order along the parabola `u = x₀ + s • e₀ + s ^ 2 �
 `β = A w + D²Y(x₀) e₀ e₀ / 2` (`ContDiffAt.tendsto_inv_sq_smul_add_smul_add_sq_smul`, from
 Tau Ceti's Taylor expansion `ContDiffAt.isBigO_sub_taylor_two`), so
 `K * (‖β‖ ^ 2 + (α e) ^ 2) ≤ α β`
-(`ContDiffAt.mul_norm_sq_add_sq_le_of_eventually_of_fderiv_apply_eq_zero`).
+(`ContDiffAt.mul_norm_sq_add_sq_le_of_eventually_of_fderiv_apply_eq_zero`), and with the operator
+norms in place of the values at `e`, `K * (‖β‖ ^ 2 + ‖α‖ ^ 2) ≤ α β`
+(`ContDiffAt.mul_norm_sq_add_opNorm_sq_le_of_eventually_of_fderiv_apply_eq_zero`).
 
 Conversely, if `c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and every `v`, then
 `K * (‖Y u‖ ^ 2 + ‖D u‖ ^ 2) ≤ D u (Y u)` for some `K > 0` and every `u` near `x₀`
@@ -196,6 +198,27 @@ theorem ContDiffAt.mul_norm_sq_add_sq_le_of_eventually_of_fderiv_apply_eq_zero
     have : Continuous fun t : ℝ ↦ x₀ + t • e + t ^ 2 • w := by fun_prop
     simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
   exact hγ.mul_norm_sq_add_sq_apply_le_apply_of_tendsto_smul
+    (hD.tendsto_inv_sq_smul_add_smul_add_sq_smul hD₀ hDe w)
+    (hY.tendsto_inv_sq_smul_add_smul_add_sq_smul hY₀ hYe w) h
+
+/-- **An inequality between vanishing derivatives, at fourth order, in operator norm.** Let
+`D : E → F →L[ℝ] ℝ` and `Y : E → F` be `C³` at `x₀` and vanish there, and let `e` lie in the
+kernels of their derivatives there. If `K * (‖Y u‖ ^ 2 + ‖D u‖ ^ 2) ≤ D u (Y u)` for every `u`
+near `x₀`, then for every `w`, with `α = DD(x₀) w + D²D(x₀) e e / 2` and
+`β = DY(x₀) w + D²Y(x₀) e e / 2`, `K * (‖β‖ ^ 2 + ‖α‖ ^ 2) ≤ α β`. -/
+theorem ContDiffAt.mul_norm_sq_add_opNorm_sq_le_of_eventually_of_fderiv_apply_eq_zero
+    {D : E → F →L[ℝ] ℝ} {Y : E → F} {x₀ e : E} (hD : ContDiffAt ℝ 3 D x₀) (hD₀ : D x₀ = 0)
+    (hDe : fderiv ℝ D x₀ e = 0) (hY : ContDiffAt ℝ 3 Y x₀) (hY₀ : Y x₀ = 0)
+    (hYe : fderiv ℝ Y x₀ e = 0) {K : ℝ}
+    (h : ∀ᶠ u in 𝓝 x₀, K * (‖Y u‖ ^ 2 + ‖D u‖ ^ 2) ≤ D u (Y u)) (w : E) :
+    K * (‖fderiv ℝ Y x₀ w + (2⁻¹ : ℝ) • fderiv ℝ (fderiv ℝ Y) x₀ e e‖ ^ 2 +
+      ‖fderiv ℝ D x₀ w + (2⁻¹ : ℝ) • fderiv ℝ (fderiv ℝ D) x₀ e e‖ ^ 2) ≤
+      (fderiv ℝ D x₀ w + (2⁻¹ : ℝ) • fderiv ℝ (fderiv ℝ D) x₀ e e)
+        (fderiv ℝ Y x₀ w + (2⁻¹ : ℝ) • fderiv ℝ (fderiv ℝ Y) x₀ e e) := by
+  have hγ : Tendsto (fun t : ℝ ↦ x₀ + t • e + t ^ 2 • w) (𝓝[≠] 0) (𝓝 x₀) := by
+    have : Continuous fun t : ℝ ↦ x₀ + t • e + t ^ 2 • w := by fun_prop
+    simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
+  exact hγ.mul_norm_sq_add_opNorm_sq_le_apply_of_tendsto_smul
     (hD.tendsto_inv_sq_smul_add_smul_add_sq_smul hD₀ hDe w)
     (hY.tendsto_inv_sq_smul_add_smul_add_sq_smul hY₀ hYe w) h
 
