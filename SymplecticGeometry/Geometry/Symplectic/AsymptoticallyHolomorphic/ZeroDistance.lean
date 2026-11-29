@@ -27,8 +27,8 @@ large. Hence a lower bound `η` on `‖s k a‖` keeps `a` at rescaled distance 
 ## Main results
 
 * In the namespace `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`,
-  `exists_eventually_norm_sub_norm_le_mul_rescaledDist`: there are `L ≥ 0` and `δ > 0` such that, for `k` large, `‖s k a‖ - ‖s k b‖ ≤ L * d_k(a, b)`
-  whenever `d_k(a, b) < δ`.
+  `exists_eventually_norm_sub_norm_le_mul_rescaledDist`: there are `L ≥ 0` and `δ > 0`
+  such that, for `k` large, `‖s k a‖ - ‖s k b‖ ≤ L * d_k(a, b)` whenever `d_k(a, b) < δ`.
 * `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_le_rescaledDist_of_le_norm`:
   for every `η > 0` there is `c > 0` such that, for `k` large, `c ≤ d_k(a, b)` whenever
   `η ≤ ‖s k a‖` and `s k b = 0`.
