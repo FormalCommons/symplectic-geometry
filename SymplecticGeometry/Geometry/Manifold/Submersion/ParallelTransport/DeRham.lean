@@ -19,7 +19,7 @@ inverse, and `γ` a smooth curve in `B` that stays in the base set of `e` betwee
 and `t`. Then transport along `γ` from `s` to `t`, read in `e` at both ends
 (`TauCeti.IsEhresmannConnection.parallelTransportInDiffeomorph`), induces the identity on the de
 Rham cohomology of `Z` in every degree
-(`TauCeti.IsEhresmannConnection.deRhamCohomology_map_parallelTransportInDiffeomorph_self`).
+(`TauCeti.IsEhresmannConnection.deRhamCohomology_map_parallelTransportInDiffeomorph_eq_id`).
 
 The reason is that the transports read in `e` from `s` to the intermediate times
 `s + u * (t - s)`, `u ∈ [0, 1]`, form a smooth homotopy from the identity of `Z` to the transport
@@ -31,7 +31,7 @@ That homotopy is smooth because transport read in trivializations is smooth in a
 
 ## Main results
 
-* `TauCeti.IsEhresmannConnection.deRhamCohomology_map_parallelTransportInDiffeomorph_self`:
+* `TauCeti.IsEhresmannConnection.deRhamCohomology_map_parallelTransportInDiffeomorph_eq_id`:
   transport inside the base set of one trivialization, read in it, acts trivially on the de Rham
   cohomology of the fibre.
 
@@ -72,7 +72,7 @@ Hausdorff manifolds, `e` a trivialization of `f` with fibre `Z`, smooth on its s
 smooth inverse on its target, and `γ` a smooth curve in `B` that maps `[[s, t]]` into the base
 set of `e`. Then transport along `γ` from `s` to `t`, read in `e` at both ends, induces the
 identity on `H^k_dR(Z)`, for every degree `k`. -/
-theorem deRhamCohomology_map_parallelTransportInDiffeomorph_self (e : Trivialization Z f)
+theorem deRhamCohomology_map_parallelTransportInDiffeomorph_eq_id (e : Trivialization Z f)
     (γ : ℝ → B) (s t : ℝ) (hf : ContMDiff I J ∞ f) (hfp : IsProperMap f)
     (hγ : ContMDiff 𝓘(ℝ, ℝ) J ∞ γ) (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
     (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
