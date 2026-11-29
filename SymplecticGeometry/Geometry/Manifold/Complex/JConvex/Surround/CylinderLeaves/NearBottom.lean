@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Defs
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
@@ -404,7 +405,7 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_add_of_monotone_d
     {δ w c u u₃' R_q R : ℝ} {Q : ℝ → ℝ} (hδ : 0 < δ) (hw : 0 < w) (hwδ : w ≤ δ / 16)
     (hR_q : 16 * δ ≤ R_q) (hu₀ : -(64 * δ ^ 2) ≤ u) (hu : u ≤ u₃') (hwu : w ≤ √(-u₃') / 16)
     (hc : 0 < c) (hQ : ContDiff ℝ 2 Q) (hQ₀ : EqOn Q (fun _ ↦ 0) (Iic R_q))
-    (hQm : Monotone (deriv Q)) (hQ'₀ : EqOn (deriv Q) (fun _ ↦ 0) (Iic R_q))
+    (hQm : Monotone (deriv Q))
     (hQ'₁ : EqOn (deriv Q) (fun _ ↦ 1 / 2) (Icc (3 * R_q) (6 * R_q + δ)))
     (hQ'' : ∀ x ≤ 6 * R_q + δ, deriv (deriv Q) x ≤ 1 / (2 * R_q))
     (hQge : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hQnn : ∀ x, 0 ≤ Q x) (hR : 0 < R) :
@@ -412,19 +413,20 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_add_of_monotone_d
   have hu₃ : 0 < -u₃' := sqrt_pos.1 (by linarith)
   have hwu' : 16 * w ≤ √(-u) := by linarith [sqrt_le_sqrt (show -u₃' ≤ -u by linarith)]
   have hmax : deriv Q (6 * R_q + δ) = 1 / 2 := hQ'₁ ⟨by linarith, le_rfl⟩
+  have hQmono := monotone_of_eqOn_Iic_of_monotone_deriv (hQ.differentiable (by norm_num)) hQ₀ hQm
   refine isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_add hδ hw hwδ hR_q hu₀
     (by linarith) hwu' hc hQ hQ₀ hQnn hQge (fun x hx ↦
-      ⟨(hQ'₀ (le_refl R_q)).symm.le.trans (hQm hx.1), hmax ▸ hQm (by linarith [hx.2])⟩)
+      ⟨hQmono.deriv_nonneg, hmax ▸ hQm (by linarith [hx.2])⟩)
     (fun x hx ↦ hQ'' x (by linarith [hx.2])) hR
 
 /-- **The leaves near the bottom are nondecreasing over `R`.** For `u < 0` and `0 ≤ R`, if `Q`
-is differentiable with monotone derivative that vanishes on `(-∞, R_q]`, then
+is differentiable at `R` and has a monotone derivative that vanishes on `(-∞, R_q]`, then
 `R ↦ smoothedMin w (√(R² - u) / 8) (c + Q R)` has nonnegative derivative at `R`. -/
 theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_add_nonneg {w c u R_q R : ℝ} {Q : ℝ → ℝ}
-    (hu : u < 0) (hR : 0 ≤ R) (hQ : Differentiable ℝ Q) (hQm : Monotone (deriv Q))
+    (hu : u < 0) (hR : 0 ≤ R) (hQ : DifferentiableAt ℝ Q R) (hQm : Monotone (deriv Q))
     (hQ'₀ : EqOn (deriv Q) (fun _ ↦ 0) (Iic R_q)) :
     0 ≤ deriv (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8) (c + Q R)) R :=
-  deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg hu hR ((hQ R).const_add c)
+  deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg hu hR (hQ.const_add c)
     (by
       rw [deriv_const_add]
       rcases le_total R R_q with h | h
@@ -441,18 +443,18 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_add_neg {w u R : ℝ} {c Q : ℝ
     (hc.add_const (Q R)) (by rw [deriv_add_const]; exact hc')
 
 /-- **The leaves near the bottom are the curve near the cylinder.** Let `0 < δ`, `0 < w`,
-`16 δ ≤ R_q`, and let `Q` be continuous and zero on `(-∞, R_q]`. There is `ε > 0` such that for
-every `u` with `-64 δ² ≤ u ≤ 0` and every `c ≤ √(-u) / 8 - w`, the smoothed minimum of the
+`16 δ ≤ R_q`, and let `Q` be continuous at `R_q` and zero on `(-∞, R_q]`. There is `ε > 0` such
+that for every `u` with `-64 δ² ≤ u ≤ 0` and every `c ≤ √(-u) / 8 - w`, the smoothed minimum of the
 standard leaf and `c + Q` is `c + Q` on `(-∞, R_q + ε)`. The same `ε` serves every such leaf. -/
 theorem exists_forall_smoothedMin_sqrt_sq_sub_div_eight_add_eq {δ w R_q : ℝ} {Q : ℝ → ℝ}
-    (hδ : 0 < δ) (hw : 0 < w) (hR_q : 16 * δ ≤ R_q) (hQ : Continuous Q)
+    (hδ : 0 < δ) (hw : 0 < w) (hR_q : 16 * δ ≤ R_q) (hQ : ContinuousAt Q R_q)
     (hQ₀ : EqOn Q (fun _ ↦ 0) (Iic R_q)) :
     ∃ ε > 0, ∀ u c R, -(64 * δ ^ 2) ≤ u → u ≤ 0 → c ≤ √(-u) / 8 - w → R < R_q + ε →
       smoothedMin w (√(R ^ 2 - u) / 8) (c + Q R) = c + Q R := by
   have hRq : 0 < R_q := by linarith
   have h₀ : Q R_q < R_q / 16 := by rw [hQ₀ (le_refl R_q)]; positivity
   obtain ⟨ε, hε, hQε⟩ := Metric.eventually_nhds_iff.1
-    ((hQ.continuousAt (x := R_q)).eventually (gt_mem_nhds h₀))
+    (hQ.eventually (gt_mem_nhds h₀))
   refine ⟨ε, hε, fun u c R hu₀ hu hc hR ↦ ?_⟩
   rcases le_or_gt R R_q with h | h
   · rw [smoothedMin_sqrt_sq_sub_div_eight_add_eq_of_le_sqrt_neg hw hQ₀ hc h, hQ₀ h, add_zero]
@@ -463,24 +465,24 @@ theorem exists_forall_smoothedMin_sqrt_sq_sub_div_eight_add_eq {δ w R_q : ℝ} 
   have h₂ : R ≤ √(R ^ 2 - u) := le_sqrt_of_sq_le (by linarith)
   linarith
 
-/-- **The leaves near the bottom are standard far from the axis.** Let `0 ≤ r₀`, `0 < δ`,
+/-- **The leaves near the bottom are standard far from the axis.** Let `0 ≤ r₀`, `0 ≤ δ`,
 `R_q = 8 (r₀ + 2 δ)`, `r₀ < γ / 8` and `δ < γ / 20`, and let `0 < w ≤ 5 δ / 4`,
 `-64 δ² ≤ u`, `0 < c` and `(x - 3 R_q) / 2 ≤ Q x` for every `x`. At every `R ≥ 0` where the
 smoothed minimum `ρ` of the standard leaf and `c + Q` has `γ ≤ ρ`, or where
 `64 γ² + u ≤ R²`, it is the standard leaf. -/
 theorem smoothedMin_sqrt_sq_sub_div_eight_add_eq_of_le_or_le {r₀ δ w c u R_q R γ : ℝ}
-    {Q : ℝ → ℝ} (hr₀ : 0 ≤ r₀) (hδ : 0 < δ) (hR_q : R_q = 8 * (r₀ + 2 * δ)) (hr₀γ : r₀ < γ / 8)
+    {Q : ℝ → ℝ} (hr₀ : 0 ≤ r₀) (hδ : 0 ≤ δ) (hR_q : R_q = 8 * (r₀ + 2 * δ)) (hr₀γ : r₀ < γ / 8)
     (hδγ : δ < γ / 20) (hw : 0 < w) (hwδ : w ≤ 5 * δ / 4) (hu : -(64 * δ ^ 2) ≤ u) (hc : 0 < c)
     (hQ : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hR : 0 ≤ R)
     (h : γ ≤ smoothedMin w (√(R ^ 2 - u) / 8) (c + Q R) ∨ 64 * γ ^ 2 + u ≤ R ^ 2) :
     smoothedMin w (√(R ^ 2 - u) / 8) (c + Q R) = √(R ^ 2 - u) / 8 := by
   have hR_q₀ : 0 ≤ R_q := by rw [hR_q]; positivity
   rcases h with h | h
-  · exact smoothedMin_sqrt_sq_sub_div_eight_add_eq_of_le_smoothedMin hδ.le hu hc hw hwδ hR_q₀
+  · exact smoothedMin_sqrt_sq_sub_div_eight_add_eq_of_le_smoothedMin hδ hu hc hw hwδ hR_q₀
       hQ (by rw [hR_q]; linarith) hR h
   · -- Here `R² ≥ 64 (γ² - δ²) > (15 γ / 2)²` and `15 γ / 2 > 4 R_q + 6 δ`: the crossing has
     -- ended.
-    refine smoothedMin_sqrt_sq_sub_div_eight_add_eq_of_le_add hδ.le hu hc hw hwδ hR_q₀ hQ ?_
+    refine smoothedMin_sqrt_sq_sub_div_eight_add_eq_of_le_add hδ hu hc hw hwδ hR_q₀ hQ ?_
     have h₁ : 4 * R_q + 6 * δ < 15 * γ / 2 := by rw [hR_q]; linarith
     have h₂ : (15 * γ / 2) ^ 2 < R ^ 2 := by nlinarith
     exact (h₁.trans (lt_of_pow_lt_pow_left₀ 2 hR h₂)).le
