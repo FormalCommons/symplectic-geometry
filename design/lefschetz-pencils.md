@@ -442,7 +442,7 @@ on the source and multiplication by `i` on the target
 ```lean
 noncomputable def quotientDelTransversalityQuantity (k : ℕ)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) : ℝ :=
-  ContinuousLinearMap.transversalityQuantity (D.quotientDelReading k x s 0)
+  ContinuousLinearMap.maxNormInvRightInverseNorm (D.quotientDelReading k x s 0)
     (complexLinearPartContinuousLinearMap
       (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
       (Complex.smulIEquiv (EuclideanSpace ℂ ι) :

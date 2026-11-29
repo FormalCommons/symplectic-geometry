@@ -3985,7 +3985,7 @@ does for pairs, with `ContinuousLinearMap.rightInverseNorm`:
 ```lean
 noncomputable def delTransversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y)
     (x : M) : ℝ :=
-  ContinuousLinearMap.transversalityQuantity (D.delReading k x s 0)
+  ContinuousLinearMap.maxNormInvRightInverseNorm (D.delReading k x s 0)
     (fderiv ℝ (D.delReading k x s) 0)
 
 def IsUniformlyTransverseDel (η : ℝ) (s : ∀ k : ℕ, Π y, PowerBundle P k y) :
