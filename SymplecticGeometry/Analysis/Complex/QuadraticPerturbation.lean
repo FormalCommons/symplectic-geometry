@@ -44,6 +44,10 @@ isometry, and the file compares the two sizes in both directions.
 * `SymplecticGeometry.quadraticPerturbation_add`, `quadraticPerturbation_smul`,
   `quadraticPerturbationMatrix_add`, `quadraticPerturbationMatrix_smul`: both are ℂ-linear in
   `w`.
+* `SymplecticGeometry.quadraticPerturbationDilate_add`, `quadraticPerturbationDilate_smul`,
+  `quadraticPerturbationDilate_one`, `quadraticPerturbationDilate_quadraticPerturbationDilate`:
+  the dilation is ℂ-linear in `w`, dilating by `1` does nothing, and dilating by `d` and then by
+  `c` is dilating by `c * d`.
 * `SymplecticGeometry.quadraticPerturbation_quadraticPerturbationDilate`,
   `SymplecticGeometry.norm_quadraticPerturbationDilate_le`: the dilated parameter gives
   `z ↦ quadraticPerturbation w (c • z)`, and for `1 ≤ ‖c‖` it has norm at most `‖c‖ ^ 2 * ‖w‖`.
@@ -164,6 +168,35 @@ theorem quadraticPerturbationDilate_apply_inl (c : ℂ) (w : EuclideanSpace ℂ 
 @[simp]
 theorem quadraticPerturbationDilate_apply_inr (c : ℂ) (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
     (e : Sym2 σ) : quadraticPerturbationDilate c w (.inr e) = c ^ 2 * w (.inr e) := (rfl)
+
+@[simp]
+theorem quadraticPerturbationDilate_zero (c : ℂ) :
+    quadraticPerturbationDilate c (0 : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) = 0 := by
+  ext (i | e) <;> simp
+
+@[simp]
+theorem quadraticPerturbationDilate_add (c : ℂ) (w w' : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    quadraticPerturbationDilate c (w + w') =
+      quadraticPerturbationDilate c w + quadraticPerturbationDilate c w' := by
+  ext (i | e) <;> simp [mul_add]
+
+@[simp]
+theorem quadraticPerturbationDilate_smul (c a : ℂ) (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    quadraticPerturbationDilate c (a • w) = a • quadraticPerturbationDilate c w := by
+  ext (i | e) <;> simp [mul_left_comm]
+
+@[simp]
+theorem quadraticPerturbationDilate_one (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    quadraticPerturbationDilate 1 w = w := by
+  ext (i | e) <;> simp
+
+@[simp]
+theorem quadraticPerturbationDilate_quadraticPerturbationDilate (c d : ℂ)
+    (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    quadraticPerturbationDilate c (quadraticPerturbationDilate d w) =
+      quadraticPerturbationDilate (c * d) w := by
+  ext (i | e) <;> simp only [quadraticPerturbationDilate_apply_inl,
+    quadraticPerturbationDilate_apply_inr] <;> ring
 
 section Fintype
 
