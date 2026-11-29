@@ -110,7 +110,7 @@ family of maps `σ x : Q x → V (f x)` from the fibres of another bundle `Q` ov
 map of total spaces, `SymplecticGeometry.Bundle.normalizedFrameMap f σ`, which lies over `f`
 (`SymplecticGeometry.Bundle.projContMDiffMap_comp_normalizedFrameMap`), is smooth when `σ` is smooth
 without zeros (`SymplecticGeometry.Bundle.contMDiff_normalizedFrameMap`), and is equivariant when
-`σ (q · z) = χ z • σ q` for a map `χ : Circle → Circle`
+`σ` has no zero and `σ (q · z) = χ z • σ q` for a map `χ : Circle → Circle`
 (`SymplecticGeometry.Bundle.normalizedFrameMap_op_smul`). Every point of the base has a
 smooth local section of the circle bundle
 (`SymplecticGeometry.Bundle.exists_contMDiffOn_circleFiber`). For a
@@ -432,8 +432,8 @@ variable {B B' F G : Type*} [TopologicalSpace B] [NormedAddCommGroup F] [NormedS
 `σ x : Q x → E (f x)` from the fibres of a bundle `Q` over `B'` to the fibres of a complex line
 bundle `E` over `B`, the map of charted total spaces that sends a point `q` of `Q` over `x` to the
 unitary frame `normalizedFrame (σ x q)` of `E (f x)`. Where `σ x q ≠ 0`, the unit vector of this
-frame is `σ x q / ‖σ x q‖`. Over the identity of `B` it is the fibrewise map of the normalizations
-(`SymplecticGeometry.Bundle.normalizedFrameMap_id`). -/
+frame is `σ x q / ‖σ x q‖`. Over the identity of `B`, for `Q` with model fibre `Circle`, it is
+the fibrewise map of the normalizations (`SymplecticGeometry.Bundle.normalizedFrameMap_id`). -/
 def normalizedFrameMap (f : B' → B) (σ : ∀ x, Q x → E (f x)) :
     ManifoldTotalSpace G Q → ManifoldTotalSpace Circle (Fiber ℂ F E ℂ) := fun q ↦
   ManifoldTotalSpace.homeomorph _ _
