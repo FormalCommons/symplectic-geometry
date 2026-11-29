@@ -296,6 +296,22 @@ theorem eventually_contDiffAt_reading_and_dbarReading_elim_peakSection [T2Space 
   cases j
   exacts [h₀ x y, h₁ x y _]
 
+/-- **Smoothness of the readings of linear combinations of a finite family.** Let `s k x j`, for
+`j` in a finite type `κ`, be sections of `PowerBundle P k` whose readings and `∂̄` readings in
+every chart are smooth at `0` for large `k`. Then for large `k`, at every point `y`, the reading
+and the `∂̄` reading in the chart at `y` of every combination `∑ j, w j • s k x j` are smooth at
+`0`. -/
+theorem eventually_contDiffAt_reading_and_dbarReading_sum_smul {κ : Type*} [Fintype κ]
+    {s : (k : ℕ) → M → κ → Π y, PowerBundle P k y}
+    (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (j : κ),
+      ContDiffAt ℝ ∞ (D.reading k y (s k x j)) 0 ∧
+        ContDiffAt ℝ ∞ (D.dbarReading k y (s k x j)) 0) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : EuclideanSpace ℂ κ),
+      ContDiffAt ℝ ∞ (D.reading k y (∑ j, w j • s k x j)) 0 ∧
+        ContDiffAt ℝ ∞ (D.dbarReading k y (∑ j, w j • s k x j)) 0 :=
+  hs.mono fun _ h x y w ↦ D.contDiffAt_reading_and_dbarReading_sum fun j _ ↦
+    D.contDiffAt_reading_and_dbarReading_const_smul (h x y j) (w j)
+
 /-- On a Hausdorff boundaryless manifold with `ρ₀ > 0`, for large `k`, at every point `y`, the
 reading and the `∂̄` reading in the chart at `y` of `D.affinePeakSection k x w` are smooth at `0`,
 for every centre `x` and all coefficients `w`. -/
@@ -304,11 +320,10 @@ theorem eventually_contDiffAt_reading_and_dbarReading_affinePeakSection [T2Space
     ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : EuclideanSpace ℂ (Option ι)),
       ContDiffAt ℝ ∞ (D.reading k y (D.affinePeakSection k x w)) 0 ∧
         ContDiffAt ℝ ∞ (D.dbarReading k y (D.affinePeakSection k x w)) 0 := by
-  filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀]
-    with k h x y w
+  filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_sum_smul
+    (D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀)] with k h x y w
   rw [affinePeakSection_eq_sum]
-  exact D.contDiffAt_reading_and_dbarReading_sum fun j _ ↦
-    D.contDiffAt_reading_and_dbarReading_const_smul (h x y j) (w j)
+  exact h x y w
 
 /-- **Smoothness of the readings of sums of a family.** Let `F k x w` be sections of
 `PowerBundle P k`, indexed by centres `x` and coefficients `w` in any type `V`, whose readings and
@@ -437,8 +452,8 @@ theorem exists_dbarJetNorm_peakSection_mul_le [T2Space M] [I.Boundaryless]
     ⟨A', N', c', hc', Filter.eventually_ge_atTop 1 |>.mono fun k hk ↦ h' k hk j⟩
 
 /-- **Gaussian decay of linear combinations of a finite family of sections.** Let `s k x j`, for
-`j` in a finite type `κ`, be sections of `PowerBundle P k` whose readings in every chart are
-`C^r` at `0` for large `k`, and whose `r`-jet norms at `y` each have a bound
+`j` in a finite type `κ`, be sections of `PowerBundle P k` whose readings and `∂̄` readings in
+every chart are smooth at `0` for large `k`, and whose `r`-jet norms at `y` each have a bound
 `C * (1 + d) ^ N * exp (-c * d ^ 2)`, for `d` the rescaled distance `√(2π k) · d_g(x, y)`. Then
 there are `C`, `N` and `c > 0` such that for large `k`, all points `x` and `y` and all
 coefficients `w`, the `r`-jet norm at `y` of `∑ j, w j • s k x j` is at most
@@ -446,7 +461,8 @@ coefficients `w`, the `r`-jet norm at `y` of `∑ j, w j • s k x j` is at most
 theorem exists_jetNorm_sum_smul_le_of_forall_jetNorm_le {κ : Type*} [Fintype κ] {r : ℕ}
     {s : (k : ℕ) → M → κ → Π y, PowerBundle P k y}
     (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (j : κ),
-      ContDiffAt ℝ r (D.reading k y (s k x j)) 0)
+      ContDiffAt ℝ ∞ (D.reading k y (s k x j)) 0 ∧
+        ContDiffAt ℝ ∞ (D.dbarReading k y (s k x j)) 0)
     (hb : ∀ j : κ, ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ x y : M,
       D.jetNorm k r (s k x j) y ≤
         C * (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)) :
@@ -463,7 +479,7 @@ theorem exists_jetNorm_sum_smul_le_of_forall_jetNorm_le {κ : Type*} [Fintype κ
   set W := (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)
   refine (D.jetNorm_sum_le fun j _ ↦ ?_).trans ?_
   · rw [reading_smul]
-    exact (hs x y j).const_smul (w j)
+    exact ((hs x y j).1.of_le (by simp)).const_smul (w j)
   · calc ∑ j, D.jetNorm k r (w j • s k x j) y
         ≤ ∑ _j : κ, ‖w‖ * (C * W) := by
           refine Finset.sum_le_sum fun j _ ↦ ?_
@@ -476,8 +492,8 @@ theorem exists_jetNorm_sum_smul_le_of_forall_jetNorm_le {κ : Type*} [Fintype κ
       _ = _ := by simp only [W]; ring
 
 /-- **Gaussian decay of `∂̄` of linear combinations of a finite family of sections.** Let
-`s k x j`, for `j` in a finite type `κ`, be sections of `PowerBundle P k` whose readings in every
-chart are differentiable near `0` and whose `∂̄` readings are `C^r` at `0`, for large `k`, and the
+`s k x j`, for `j` in a finite type `κ`, be sections of `PowerBundle P k` whose readings and `∂̄`
+readings in every chart are smooth at `0` for large `k`, and the
 `r`-jet norms at `y` of whose `∂̄` each have a bound
 `C * k ^ (-1 / 2) * (1 + d) ^ N * exp (-c * d ^ 2)`, for `d` the rescaled distance
 `√(2π k) · d_g(x, y)`. Then there are `C`, `N` and `c > 0` such that for large `k`, all points
@@ -486,8 +502,8 @@ at most `C * ‖w‖ * k ^ (-1 / 2) * (1 + d) ^ N * exp (-c * d ^ 2)`. -/
 theorem exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le {κ : Type*} [Fintype κ]
     {r : ℕ} {s : (k : ℕ) → M → κ → Π y, PowerBundle P k y}
     (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (j : κ),
-      (∀ᶠ z in 𝓝 0, DifferentiableAt ℝ (D.reading k y (s k x j)) z) ∧
-        ContDiffAt ℝ r (D.dbarReading k y (s k x j)) 0)
+      ContDiffAt ℝ ∞ (D.reading k y (s k x j)) 0 ∧
+        ContDiffAt ℝ ∞ (D.dbarReading k y (s k x j)) 0)
     (hb : ∀ j : κ, ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ x y : M,
       D.dbarJetNorm k r (s k x j) y ≤
         C * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + rescaledDist I k x y) ^ N *
@@ -507,9 +523,10 @@ theorem exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le {κ : Type*} [Fi
   set W := (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)
   refine (D.dbarJetNorm_sum_le (fun j _ ↦ ?_) (fun j _ ↦ ?_)).trans ?_
   · rw [reading_smul]
-    exact (hs x y j).1.mono fun z hz ↦ hz.const_smul _
+    exact ((hs x y j).1.eventually_differentiableAt (by exact_mod_cast le_top)).mono
+      fun z hz ↦ hz.const_smul _
   · rw [funext (D.dbarReading_smul k y (w j) _)]
-    exact (hs x y j).2.const_smul (w j)
+    exact ((hs x y j).2.of_le (by simp)).const_smul (w j)
   · calc ∑ j, D.dbarJetNorm k r (w j • s k x j) y
         ≤ ∑ _j : κ, ‖w‖ * (C * (k : ℝ) ^ (-1 / 2 : ℝ) * W) := by
           refine Finset.sum_le_sum fun j _ ↦ ?_
@@ -536,12 +553,11 @@ theorem exists_jetNorm_affinePeakSection_le [T2Space M] [I.Boundaryless]
           C * ‖w‖ * (1 + rescaledDist I k x y) ^ N *
             Real.exp (-c * rescaledDist I k x y ^ 2) := by
   simp only [affinePeakSection_eq_sum]
-  refine D.exists_jetNorm_sum_smul_le_of_forall_jetNorm_le ?_ ?_
-  · exact (D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀).mono
-      fun k h x y j ↦ (h x y j).1.of_le (by simp)
-  · rintro (_ | j)
-    · exact D.exists_jetNorm_peakSection_le hg hJ hα hρ₀ r
-    · exact D.exists_jetNorm_peakSection_mul_le hg hJ hα hρ₀ r j
+  refine D.exists_jetNorm_sum_smul_le_of_forall_jetNorm_le
+    (D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀) ?_
+  rintro (_ | j)
+  · exact D.exists_jetNorm_peakSection_le hg hJ hα hρ₀ r
+  · exact D.exists_jetNorm_peakSection_mul_le hg hJ hα hρ₀ r j
 
 /-- **Gaussian decay of `∂̄` of the affine combinations of peak sections, linear in the
 coefficients.** Under the hypotheses of
@@ -559,13 +575,11 @@ theorem exists_dbarJetNorm_affinePeakSection_le [T2Space M] [I.Boundaryless]
           C * ‖w‖ * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + rescaledDist I k x y) ^ N *
             Real.exp (-c * rescaledDist I k x y ^ 2) := by
   simp only [affinePeakSection_eq_sum]
-  refine D.exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le ?_ ?_
-  · exact (D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀).mono
-      fun k h x y j ↦ ⟨(h x y j).1.eventually_differentiableAt (by exact_mod_cast le_top),
-        (h x y j).2.of_le (by simp)⟩
-  · rintro (_ | j)
-    · exact D.exists_dbarJetNorm_peakSection_le hg hJ hα hρ₀ r
-    · exact D.exists_dbarJetNorm_peakSection_mul_le hg hJ hα hρ₀ r j
+  refine D.exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le
+    (D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀) ?_
+  rintro (_ | j)
+  · exact D.exists_dbarJetNorm_peakSection_le hg hJ hα hρ₀ r
+  · exact D.exists_dbarJetNorm_peakSection_mul_le hg hJ hα hρ₀ r j
 
 /-! ### Sums of families with Gaussian bounds at each centre
 
