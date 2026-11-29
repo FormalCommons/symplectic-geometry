@@ -274,6 +274,20 @@ theorem eventually_contDiffAt_reading_and_dbarReading_peakSection_mul [T2Space M
   exact D.contDiffAt_reading_and_dbarReading_sectionOfReading hk x (hf j)
     (contDiff_peakFunction_mul k j).contDiffOn y
 
+/-- On a Hausdorff boundaryless manifold with `ρ₀ > 0`, for large `k`, the peak sections
+`D.peakSection k x` and `D.peakSection_mul k x j`, indexed together by `Option ι`, have smooth
+readings and `∂̄` readings at `0` in the chart at every point `y`. -/
+theorem eventually_contDiffAt_reading_and_dbarReading_elim_peakSection [T2Space M]
+    [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (j : Option ι),
+      ContDiffAt ℝ ∞ (D.reading k y (j.elim (D.peakSection k x) (D.peakSection_mul k x))) 0 ∧
+        ContDiffAt ℝ ∞
+          (D.dbarReading k y (j.elim (D.peakSection k x) (D.peakSection_mul k x))) 0 := by
+  filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_peakSection hρ₀,
+    D.eventually_contDiffAt_reading_and_dbarReading_peakSection_mul hρ₀] with k h₀ h₁ x y j
+  cases j
+  exacts [h₀ x y, h₁ x y _]
+
 /-- On a Hausdorff boundaryless manifold with `ρ₀ > 0`, for large `k`, at every point `y`, the
 reading and the `∂̄` reading in the chart at `y` of `D.affinePeakSection k x w` are smooth at `0`,
 for every centre `x` and all coefficients `w`. -/
@@ -282,13 +296,11 @@ theorem eventually_contDiffAt_reading_and_dbarReading_affinePeakSection [T2Space
     ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : EuclideanSpace ℂ (Option ι)),
       ContDiffAt ℝ ∞ (D.reading k y (D.affinePeakSection k x w)) 0 ∧
         ContDiffAt ℝ ∞ (D.dbarReading k y (D.affinePeakSection k x w)) 0 := by
-  filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_peakSection hρ₀,
-    D.eventually_contDiffAt_reading_and_dbarReading_peakSection_mul hρ₀] with k h₀ h₁ x y w
+  filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀]
+    with k h x y w
   rw [affinePeakSection_eq_sum]
-  refine D.contDiffAt_reading_and_dbarReading_sum fun j _ ↦
-    D.contDiffAt_reading_and_dbarReading_const_smul ?_ (w j)
-  cases j
-  exacts [h₀ x y, h₁ x y _]
+  exact D.contDiffAt_reading_and_dbarReading_sum fun j _ ↦
+    D.contDiffAt_reading_and_dbarReading_const_smul (h x y j) (w j)
 
 /-- On a Hausdorff boundaryless manifold with `ρ₀ > 0`, for large `k`, at every point `y`, the
 reading and the `∂̄` reading in the chart at `y` of a finite sum of affine combinations of peak
@@ -503,11 +515,8 @@ theorem exists_jetNorm_affinePeakSection_le [T2Space M] [I.Boundaryless]
             Real.exp (-c * rescaledDist I k x y ^ 2) := by
   simp only [affinePeakSection_eq_sum]
   refine D.exists_jetNorm_sum_smul_le_of_forall_jetNorm_le ?_ ?_
-  · filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_peakSection hρ₀,
-      D.eventually_contDiffAt_reading_and_dbarReading_peakSection_mul hρ₀] with k h₀ h₁
-    rintro x y (_ | j)
-    · exact (h₀ x y).1.of_le (by simp)
-    · exact (h₁ x y j).1.of_le (by simp)
+  · exact (D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀).mono
+      fun k h x y j ↦ (h x y j).1.of_le (by simp)
   · rintro (_ | j)
     · exact D.exists_jetNorm_peakSection_le hg hJ hα hρ₀ r
     · exact D.exists_jetNorm_peakSection_mul_le hg hJ hα hρ₀ r j
@@ -529,13 +538,9 @@ theorem exists_dbarJetNorm_affinePeakSection_le [T2Space M] [I.Boundaryless]
             Real.exp (-c * rescaledDist I k x y ^ 2) := by
   simp only [affinePeakSection_eq_sum]
   refine D.exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le ?_ ?_
-  · filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_peakSection hρ₀,
-      D.eventually_contDiffAt_reading_and_dbarReading_peakSection_mul hρ₀] with k h₀ h₁
-    rintro x y (_ | j)
-    · exact ⟨(h₀ x y).1.eventually_differentiableAt (by exact_mod_cast le_top),
-        (h₀ x y).2.of_le (by simp)⟩
-    · exact ⟨(h₁ x y j).1.eventually_differentiableAt (by exact_mod_cast le_top),
-        (h₁ x y j).2.of_le (by simp)⟩
+  · exact (D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀).mono
+      fun k h x y j ↦ ⟨(h x y j).1.eventually_differentiableAt (by exact_mod_cast le_top),
+        (h x y j).2.of_le (by simp)⟩
   · rintro (_ | j)
     · exact D.exists_dbarJetNorm_peakSection_le hg hJ hα hρ₀ r
     · exact D.exists_dbarJetNorm_peakSection_mul_le hg hJ hα hρ₀ r j
