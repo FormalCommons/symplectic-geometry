@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.NormalBundle
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # The complex structure on the normal bundle of a `J`-invariant submanifold
@@ -170,7 +169,7 @@ theorem normalSpaceEquivOfComp_normalComplexStructureAt (f' : SmoothEmbedding I'
     hvJ.mfderiv_apply_commute]
   -- Transport of `J` between the equal points `v (f' x)` and `f x`.
   exact congrArg _ ((apply_eq_of_tangentSpaceCast (fun y u ↦ tangentSpaceCast I y (f x) (J y u))
-    (congrFun h x) (tangentSpaceCast_apply _ _ _)).trans (tangentSpaceCast_self _))
+    (congrFun h x) rfl).trans (tangentSpaceCast_self _))
 
 end Comp
 

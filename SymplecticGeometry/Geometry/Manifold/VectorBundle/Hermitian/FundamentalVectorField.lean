@@ -96,9 +96,8 @@ theorem alongMap_frame_one_rightFundamentalVectorField (cov : CovariantDerivativ
       e.continuousLinearMapAt ℝ ψ.proj (ψ.snd.frame 1))
       (ManifoldTotalSpace.homeomorph_symm_smul _ _)).trans ?_
     rw [Fiber.frame_op_circle_smul_apply, mul_one, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.coe_restrictScalars']
-    -- What is left is the projection of a pair, and the coercions of `frame`.
-    rfl
+      ContinuousLinearMap.coe_restrictScalars', ContinuousLinearEquiv.coe_coe,
+      LinearIsometryEquiv.coe_toContinuousLinearEquiv]
   have hcoe : MDifferentiableAt (𝓡 1) 𝓘(ℝ, ℂ) (fun z : Circle ↦ (z : ℂ)) 1 :=
     (contMDiff_coe_sphere (m := 1)).mdifferentiableAt one_ne_zero
   have hI : mvfderiv (𝓡 1) (fun z : Circle ↦ (z : ℂ)) 1 circleLieGenerator = Complex.I := by
