@@ -303,7 +303,7 @@ end BoundsSmoothDisc
 /-- Each loop `t ↦ Δ (s, t)` of a smooth disc `Δ` is smooth. -/
 theorem _root_.TauCeti.IsSmoothDisc.contMDiff_slice {x : B} {γ : Path x x} {Δ : ℝ × ℝ → B}
     (hΔ : TauCeti.IsSmoothDisc IB γ Δ) (s : ℝ) : ContMDiff 𝓘(ℝ, ℝ) IB ∞ fun t ↦ Δ (s, t) :=
-  hΔ.contMDiff.comp (contDiff_const.prodMk contDiff_id).contMDiff
+  hΔ.contMDiff.comp (contDiff_prodMk_right _).contMDiff
 
 end Disc
 
@@ -689,7 +689,7 @@ theorem isHorizontalMap_transportedCylinder (hn : 1 ≤ n) (hf : ContMDiff IM IB
     IsHorizontalMap 𝓘(ℝ, ℝ) D fun t ↦ hD.transportedCylinder e Δ c (s, t, θ) := by
   simp only [transportedCylinder_def]
   exact hD.isHorizontalMap_parallelTransport hn hf hfp
-    (hΔ.comp (contDiff_const.prodMk contDiff_id).contMDiff) (e.proj_symm_apply' hs)
+    (hΔ.comp (contDiff_prodMk_right _).contMDiff) (e.proj_symm_apply' hs)
 
 /-- For a `C^n` connection, `1 ≤ n`, on a proper `C^(n+1)` map and a `C^(n+1)` family `Δ`, the
 transported cylinder at `(s, t, θ)` lies over `Δ (s, t)` when `Δ (s, 0)` is in the base set of
@@ -699,7 +699,7 @@ theorem proj_transportedCylinder (hn : 1 ≤ n) (hf : ContMDiff IM IB (n + 1) pr
     (hs : Δ (s, 0) ∈ e.baseSet) (t θ : ℝ) :
     proj (hD.transportedCylinder e Δ c (s, t, θ)) = Δ (s, t) := by
   rw [transportedCylinder_def]
-  exact hD.apply_parallelTransport hn hf hfp (hΔ.comp (contDiff_const.prodMk contDiff_id).contMDiff)
+  exact hD.apply_parallelTransport hn hf hfp (hΔ.comp (contDiff_prodMk_right _).contMDiff)
     (e.proj_symm_apply' hs) t
 
 /-- **The derivative of the transported cylinder in `t` is horizontal.** For a `C^n` connection

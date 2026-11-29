@@ -321,7 +321,7 @@ theorem contMDiff_kempfNessFunction (hμ : ∀ ξ, ContMDiff I' 𝓘(ℝ) ∞ fu
     contDiff_moment_expI_neg_smul_smul_apply C μ p hμ
   -- Its integral over `[0, 1]`, a smooth function of `ξ`, composed with `g ↦ (C.polar.symm g).1`.
   have hΦ := (intervalIntegral.contDiff_parametric_primitive_of_contDiff hF 0).comp
-    (contDiff_id.prodMk (contDiff_const (c := (1 : ℝ))))
+    (contDiff_prodMk_left (1 : ℝ))
   refine (hΦ.contMDiff.comp (contMDiff_fst.comp C.polar.symm.contMDiff)).congr fun g ↦ ?_
   rw [kempfNessFunction_def]
   -- The sides differ only in the type of `(C.polar.symm g).1`: the model space `E` on the left,

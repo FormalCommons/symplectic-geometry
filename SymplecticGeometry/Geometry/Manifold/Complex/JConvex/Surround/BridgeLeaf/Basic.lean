@@ -257,7 +257,7 @@ theorem isConvexShapeAt_bridgeLeaf_sqrtAddLeaf {L ℓ t r : ℝ}
     rcases lt_or_ge r (2 * δ) with h2 | h2
     · -- Below `2 δ`, the slopes are at most `8 r / w` and `√2 r / w`, and `w ≥ δ / 40`.
       have hdA : deriv (sqrtAddLeaf L δ ℓ) r = 8 * r / w :=
-        deriv_sqrtAddLeaf_of_lt (by linarith) hδ.le hr h2
+        deriv_sqrtAddLeaf_of_lt (by linarith) hδ.le h2
       have hdP : deriv (fun x ↦ struweLineShape δ x + t) r ≤ √2 * r / w := by
         rw [deriv_add_const, deriv_struweLineShape_of_lt hδ hr (by linarith)]
         exact Real.one_div_sqrt_log_div_le hδ hr

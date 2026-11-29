@@ -208,9 +208,9 @@ theorem exists_smoothedMax_family {χ : ℝ → ℝ → ℝ} {M q : ℝ → ℝ}
   have hFA : ContDiff ℝ ∞ fun x : ℝ × ℝ ↦ χ' (L x.1, x.2) :=
     hχ'.comp ((hLs.comp contDiff_fst).prodMk contDiff_snd)
   have hA2 : ∀ p : ℝ, ContDiff ℝ 2 fun r ↦ χ' (L p, r) := fun p ↦
-    (hFA.comp (contDiff_const.prodMk contDiff_id)).of_le (by simp)
+    (hFA.comp (contDiff_prodMk_right _)).of_le (by simp)
   have hM2 : ∀ p : ℝ, ContDiff ℝ 2 fun r ↦ M r + q p := fun p ↦
-    (hFM.comp (contDiff_const.prodMk contDiff_id)).of_le (by simp)
+    (hFM.comp (contDiff_prodMk_right _)).of_le (by simp)
   set δ := min ε (min (g₀ / 2) (g₁ / 2))
   have hδ : 0 < δ := lt_min hε (lt_min (half_pos hg₀) (half_pos hg₁))
   have hδε : δ ≤ ε := min_le_left _ _
@@ -347,7 +347,7 @@ theorem exists_smoothedMax_shapeFamily {χ : ℝ → ℝ → ℝ} {M q : ℝ →
   obtain ⟨δ₀, hδ₀, hconv⟩ := exists_forall_isConvexShapeAt_smoothedMax
     (K := Icc b ℓ₁ ×ˢ Icc b ℓ₁) (isCompact_Icc.prod isCompact_Icc)
     (M := fun p r ↦ M r + q p.1) (A := fun p r ↦ χ p.2 r) (r₁ := r₁) (r₂ := r₂)
-    (fun p _ _ _ ↦ ((hFM.comp (contDiff_const.prodMk contDiff_id)).of_le (by simp)).contDiffAt)
+    (fun p _ _ _ ↦ ((hFM.comp (contDiff_prodMk_right _)).of_le (by simp)).contDiffAt)
     (fun p hp r hr' ↦ (hAx p hp r hr').uncurry_left.of_le (by simp))
     (fun p hp r hr' ↦ (hMc r hr').add_const (hqb.trans (hqm hp.1.1)))
     (fun p hp r hr' ↦ hχc (p.2, r) ⟨hp.2, hr'⟩)
@@ -809,7 +809,7 @@ theorem exists_shapeFoliation_bounded_below {χ : ℝ → ℝ → ℝ} {ℓ₀ �
       (fun x hx ↦ hc x ⟨hLQ hx.1, hx.2⟩) (fun x hx ↦ hmono' x (hLU hx)) hq hqm hq₀
       fun ℓ hℓ' ↦ hq' ℓ ⟨by linarith [hℓ'.1], by linarith [hℓ'.2]⟩
   -- The piece next to `ℓ₁`, on top of `C b`.
-  have hCbs : ContDiff ℝ ∞ (C b) := hCs.comp (contDiff_const.prodMk contDiff_id)
+  have hCbs : ContDiff ℝ ∞ (C b) := hCs.comp (contDiff_prodMk_right _)
   obtain ⟨δ, ⟨-, hδτ⟩, T₁, hT₁s, hT₁c, hT₁ℓ, hT₁b, hT₁ℓ₁, hT₁m⟩ :=
     exists_smoothedMax_shapeFamily (ε := τ / 4) hbc hcℓ.le hU'o hRU hsm'
       (fun x hx ↦ hc x ⟨hRQ hx.1, hx.2⟩) (fun x hx ↦ hmono' x (hRU hx)) hCbs
@@ -856,7 +856,7 @@ theorem exists_shapeFoliation_bounded_below {χ : ℝ → ℝ → ℝ} {ℓ₀ �
       exact hT₀ℓ x ⟨h1, hx.2⟩
     · rw [h2.uncurry_right.deriv_eq]
       have hCd : DifferentiableAt ℝ (fun ℓ ↦ C ℓ x.2) x.1 :=
-        ((hCs.comp (contDiff_id.prodMk contDiff_const)).differentiable (by simp)) x.1
+        ((hCs.comp (contDiff_prodMk_left _)).differentiable (by simp)) x.1
       have hqd : DifferentiableAt ℝ q x.1 := (hq.differentiable (by simp)) x.1
       simp only [hCq]
       rw [deriv_fun_add hCd hqd]

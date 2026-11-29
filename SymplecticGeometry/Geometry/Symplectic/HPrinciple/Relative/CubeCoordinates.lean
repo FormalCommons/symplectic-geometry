@@ -321,7 +321,7 @@ theorem contDiff_formalPrimitive_val_mpullback_chart (c : BandCore I g a₀ a b)
   (c.contDiff_formalPrimitive_mpullback_chart i (isSmoothFamily_const (J := 𝓘(ℝ, ℝ)) σ)
     (isSmoothFamily_const (J := 𝓘(ℝ, ℝ)) α)
     (isSmoothFamily_const (J := 𝓘(ℝ, ℝ)) β)).comp
-    ((contDiff_const (c := (0 : ℝ))).prodMk contDiff_id)
+    (contDiff_prodMk_right (0 : ℝ))
 
 variable {P S : Type*} [TopologicalSpace P] [NormedAddCommGroup S] [NormedSpace ℝ S]
 

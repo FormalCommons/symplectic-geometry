@@ -94,7 +94,7 @@ theorem exists_isotopy_mapsTo_of_diffeotopy {ε₀ : ℝ} (hε₀ : 0 < ε₀) (
     exists_cubeCompression (E := E) (F := F) hε₀ hε₀₁ hδ'
   set c : I → E × F → E × F := fun s ↦ prodFiberScaling fun u ↦ ψ ((s : ℝ), u) with hc
   have hψs (s : I) : ContDiff ℝ ∞ fun u : E ↦ ψ ((s : ℝ), u) :=
-    hψ.comp (contDiff_const.prodMk contDiff_id)
+    hψ.comp (contDiff_prodMk_right _)
   have hHmk (t : I) (l : L) (y : E × F) : (l, (H (t, (l, y))).2) = H (t, (l, y)) :=
     Prod.ext (hH t (l, y)).symm rfl
   -- every time slice of `H` maps the points with `‖p.2‖ ≤ 1` among themselves

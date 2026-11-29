@@ -644,7 +644,7 @@ private theorem exists_contDiff_eqOn_ball_taylorExtension_bounds {N : ℕ}
             C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ (N - 1)) := by
   set e := complexEuclideanEquivRealProd ι'
   have hofR : ContDiff ℝ ∞ fun y : EuclideanSpace ℝ ι' ↦ e.symm (y, 0) :=
-    e.symm.contDiff.comp (contDiff_id.prodMk contDiff_const)
+    e.symm.contDiff.comp (contDiff_prodMk_left _)
   obtain ⟨f, hf, -, hfh⟩ := ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional (n := ⊤)
     (hh.comp hofR.contDiffOn fun _ hy ↦ hy)
     (hofR.continuous.continuousAt.preimage_mem_nhds (hS.mem_nhds hx₀))
