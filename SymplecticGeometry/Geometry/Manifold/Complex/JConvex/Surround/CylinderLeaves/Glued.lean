@@ -41,6 +41,9 @@ This file proves that, on a rectangle `[u₃, u₄] × [r₁, r₂]` with `-64 �
 * `SymplecticGeometry.gluedLeafFamily_eq_sqrt`: the leaves are standard wherever those of `χ` are.
 * `SymplecticGeometry.isConvexShapeAt_gluedLeafFamily`: the leaves `u ∈ [-64 δ², 1]` are convex
   shapes on `(δ, ∞)` when the leaves of `χ` are.
+* `SymplecticGeometry.monotoneOn_gluedLeafFamily`,
+  `SymplecticGeometry.strictMonoOn_gluedLeafFamily`: the leaves `u ∈ [-64 δ², 1]` are
+  (strictly) monotone on `[δ, ∞)` when the leaves of `χ` are.
 * `SymplecticGeometry.eventually_isConvexShapeAt_gluedLeafFamily`: for `u₂ > 1` close enough to
   `1`, the leaves `u ∈ [-64 δ², u₂]` are convex shapes on `[r₁, ∞)` for any `r₁ > δ`.
 * `SymplecticGeometry.exists_isOpen_gluedLeafFamily`: an open set on which the glued family is
@@ -188,6 +191,24 @@ theorem isConvexShapeAt_gluedLeafFamily (hδ : 0 ≤ δ)
     IsConvexShapeAt (gluedLeafFamily χ u) r := by
   rw [gluedLeafFamily_of_le_one hu.2]
   exact hχ _ (signedSqrt_mem_Icc_neg_eight_mul hδ hu) r hr
+
+/-- If the leaves `ℓ ∈ [-8 δ, 1]` of `χ` are monotone on `[δ, ∞)`, then so are the leaves
+`u ∈ [-64 δ², 1]` of the glued family, which are the leaves `signedSqrt u` of `χ`. -/
+theorem monotoneOn_gluedLeafFamily (hδ : 0 ≤ δ)
+    (hmono : ∀ ℓ ∈ Icc (-8 * δ) 1, MonotoneOn (χ ℓ) (Ici δ))
+    (hu : u ∈ Icc (-64 * δ ^ 2) 1) :
+    MonotoneOn (gluedLeafFamily χ u) (Ici δ) := by
+  rw [gluedLeafFamily_of_le_one hu.2]
+  exact hmono _ (signedSqrt_mem_Icc_neg_eight_mul hδ hu)
+
+/-- If the leaves `ℓ ∈ [-8 δ, 1]` of `χ` are strictly monotone on `[δ, ∞)`, then so are the
+leaves `u ∈ [-64 δ², 1]` of the glued family. -/
+theorem strictMonoOn_gluedLeafFamily (hδ : 0 ≤ δ)
+    (hmono : ∀ ℓ ∈ Icc (-8 * δ) 1, StrictMonoOn (χ ℓ) (Ici δ))
+    (hu : u ∈ Icc (-64 * δ ^ 2) 1) :
+    StrictMonoOn (gluedLeafFamily χ u) (Ici δ) := by
+  rw [gluedLeafFamily_of_le_one hu.2]
+  exact hmono _ (signedSqrt_mem_Icc_neg_eight_mul hδ hu)
 
 /-- If the top leaf `χ 1` is `C²` on `(δ, ∞)`, the leaves `ℓ ∈ [-8 δ, 1]` of `χ` are convex
 shapes on `(δ, ∞)` and standard from `γ` on, and `δ < r₁`, then for every `u₂ > 1` close enough

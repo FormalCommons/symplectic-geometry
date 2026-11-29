@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 public import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
 public import TauCeti.Geometry.Manifold.Flow.Eulerian
+import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.SmoothTransition
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
 import TauCeti.Geometry.Manifold.Instances.Icc
@@ -48,6 +49,13 @@ and its time-dependent flows use, and a `TauCeti.Diffeotopy`, a level-preserving
   jointly smooth.
 * `TauCeti.Diffeotopy.timeDependentFlowOf_eulerianField_smoothTransitionFamily`: its
   time-dependent flow from time `u` to time `u'` is `φ_{s(u')} ∘ φ_{s(u)}⁻¹`.
+* `TauCeti.Diffeotopy.contMDiff_smoothTransitionFamily_comp`,
+  `TauCeti.Diffeotopy.contMDiff_smoothTransitionFamily_symm_comp`: for a smooth `θ : N → ℝ`, the
+  family `x ↦ φ_{s(θ x)}` over a manifold `N` and its inverses are jointly smooth.
+* `TauCeti.Diffeotopy.exists_contMDiff_family_eqOn_final`: for disjoint closed sets `s` and `t`
+  of `N`, a smooth family of time slices of `Φ` over `N` that is the identity on `s` and `Φ.final`
+  on `t`; it is `x ↦ φ_{s(θ x)}` for a smooth `θ` equal to `0` on `s` and `1` on `t`, given by
+  `exists_contMDiffMap_zero_one_of_isClosed`.
 
 Time derivatives of a diffeotopy are taken, as in Tau Ceti's `TauCeti.Diffeotopy.HasHamiltonian`,
 through `Φ.cylinderMap` on the vector `∂ₜ = (0, 1)` at `(x, t)`, where `1` is the unit tangent
@@ -280,6 +288,43 @@ theorem timeDependentFlowOf_eulerianField_smoothTransitionFamily
       (contMDiff_id.prodMk contMDiff_const)).mdifferentiable (by simp))
     (Φ.contMDiff_eulerianField_smoothTransitionFamily.of_le (by simp)) u u' y
 
+
+section Family
+
+variable {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
+  {IN : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N] {θ : N → ℝ}
+
+/-- For a smooth `θ : N → ℝ`, the family `x ↦ φ_{s(θ x)}` over `N` of a diffeotopy `Φ`,
+`s = Real.smoothTransition`, is jointly smooth in `(x, y)`. -/
+theorem contMDiff_smoothTransitionFamily_comp (hθ : ContMDiff IN 𝓘(ℝ, ℝ) ∞ θ) :
+    ContMDiff (IN.prod I) I ∞ (fun p : N × M ↦ Φ.smoothTransitionFamily (θ p.1) p.2) :=
+  Φ.contMDiff_smoothTransitionFamily.comp ((hθ.comp contMDiff_fst).prodMk contMDiff_snd)
+
+/-- For a smooth `θ : N → ℝ`, the inverses of the family `x ↦ φ_{s(θ x)}` over `N` of a
+diffeotopy `Φ`, `s = Real.smoothTransition`, are jointly smooth in `(x, y)`. -/
+theorem contMDiff_smoothTransitionFamily_symm_comp (hθ : ContMDiff IN 𝓘(ℝ, ℝ) ∞ θ) :
+    ContMDiff (IN.prod I) I ∞ (fun p : N × M ↦ (Φ.smoothTransitionFamily (θ p.1)).symm p.2) :=
+  Φ.contMDiff_smoothTransitionFamily_symm.comp ((hθ.comp contMDiff_fst).prodMk contMDiff_snd)
+
+/-- For disjoint closed sets `s` and `t` of a Hausdorff σ-compact finite-dimensional manifold `N`,
+a diffeotopy `Φ` has a family `ψ : N → M ≃ₘ M` of time slices, jointly smooth with its inverses,
+that is the identity on `s` and the final map `Φ.final` on `t`. -/
+theorem exists_contMDiff_family_eqOn_final [FiniteDimensional ℝ EN] [IsManifold IN ∞ N]
+    [T2Space N] [SigmaCompactSpace N] {s t : Set N} (hs : IsClosed s) (ht : IsClosed t)
+    (hd : Disjoint s t) :
+    ∃ ψ : N → M ≃ₘ⟮I, I⟯ M,
+      ContMDiff (IN.prod I) I ∞ (fun p : N × M ↦ ψ p.1 p.2) ∧
+      ContMDiff (IN.prod I) I ∞ (fun p : N × M ↦ (ψ p.1).symm p.2) ∧
+      EqOn ψ 1 s ∧ EqOn ψ (fun _ ↦ Φ.final) t ∧ ∀ x, ∃ τ, ψ x = Φ.timeSlice τ := by
+  obtain ⟨θ, hθs, hθt, -⟩ := exists_contMDiffMap_zero_one_of_isClosed IN (n := ⊤) hs ht hd
+  refine ⟨fun x ↦ Φ.smoothTransitionFamily (θ x), Φ.contMDiff_smoothTransitionFamily_comp
+    θ.contMDiff, Φ.contMDiff_smoothTransitionFamily_symm_comp θ.contMDiff, fun x hx ↦ ?_,
+    fun x hx ↦ Φ.smoothTransitionFamily_of_one_le (hθt hx).ge,
+    fun x ↦ ⟨_, Φ.smoothTransitionFamily_def _⟩⟩
+  rw [Pi.one_apply, Diffeomorph.one_def]
+  exact Φ.smoothTransitionFamily_of_nonpos (hθs hx).le
+
+end Family
 end SmoothTransition
 
 end TauCeti.Diffeotopy

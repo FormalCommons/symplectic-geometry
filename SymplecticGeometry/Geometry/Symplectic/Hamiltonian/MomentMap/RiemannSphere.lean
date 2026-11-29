@@ -10,6 +10,8 @@ public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.FubiniStudy
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Circle
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Rotation
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 
@@ -109,20 +111,10 @@ theorem fundamentalVectorField_circlePeriodOneGenerator (x : OnePoint ℂ) :
     rw [rotationVectorField_infty, smul_zero]
     exact fundamentalVectorField_eq_zero_of_forall_smul_eq circle_smul_infty _
   | coe z =>
-    -- The orbit `t ↦ exp (t ξ₁) • z` is an integral curve of the fundamental vector field; compare
-    -- its velocity at time zero with that of `t ↦ e^{-2πit} z`, read in the affine chart.
-    have hγ : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, ℂ) (fun t : ℝ ↦ mulInvariantExp (I := 𝓡 1) (G := Circle)
-        (t • circlePeriodOneGenerator) • (z : OnePoint ℂ)) 0
-        ((1 : ℝ →L[ℝ] ℝ).smulRight
-          (fundamentalVectorField 𝓘(ℝ, ℂ) circlePeriodOneGenerator (z : OnePoint ℂ))) := by
-      have h := isMIntegralCurve_mulInvariantExp_smul_smul (I' := 𝓘(ℝ, ℂ))
-        circlePeriodOneGenerator (z : OnePoint ℂ) 0
-      beta_reduce at h
-      generalize hy : mulInvariantExp (I := 𝓡 1) (G := Circle)
-        ((0 : ℝ) • circlePeriodOneGenerator) • (z : OnePoint ℂ) = y at h
-      rw [zero_smul, mulInvariantExp_zero, one_smul] at hy
-      subst hy
-      exact h
+    -- The velocity at time zero of the orbit `t ↦ exp (t ξ₁) • z` is the fundamental vector field;
+    -- compare it with the velocity of `t ↦ e^{-2πit} z`, read in the affine chart.
+    have hγ := hasMFDerivAt_mulInvariantExp_smul_smul_zero (I' := 𝓘(ℝ, ℂ))
+      circlePeriodOneGenerator (z : OnePoint ℂ)
     have horbit : (fun t : ℝ ↦ mulInvariantExp (I := 𝓡 1) (G := Circle)
         (t • circlePeriodOneGenerator) • (z : OnePoint ℂ)) =
         fun t : ℝ ↦ ((Complex.exp ((t : ℂ) * (-(2 * π) * Complex.I)) * z : ℂ) : OnePoint ℂ) := by
@@ -161,9 +153,8 @@ coordinate along `circlePeriodOneGenerator` and `R` is the infinitesimal rotatio
 theorem fundamentalVectorField_circle (ξ : GroupLieAlgebra (𝓡 1) Circle) (x : OnePoint ℂ) :
     fundamentalVectorField 𝓘(ℝ, ℂ) ξ x =
       (-(2 * π) * circlePeriodOneCoord ξ) • rotationVectorField x := by
-  conv_lhs => rw [← circlePeriodOneCoord_smul_circlePeriodOneGenerator ξ,
-    fundamentalVectorField_smul, Pi.smul_apply, fundamentalVectorField_circlePeriodOneGenerator]
-  rw [smul_smul, mul_comm]
+  rw [fundamentalVectorField_eq_circlePeriodOneCoord_smul, Pi.smul_apply,
+    fundamentalVectorField_circlePeriodOneGenerator, smul_smul, mul_comm]
 
 /-! ### The moment map -/
 
@@ -171,15 +162,11 @@ theorem fundamentalVectorField_circle (ξ : GroupLieAlgebra (𝓡 1) Circle) (x 
 is the infinitesimal rotation, is the Hamiltonian vector field of the height
 `h = |z|² / (1 + |z|²)` for `ω_FS`, with the convention `ι_{X_f} σ = df`. This is Tau Ceti's
 `OnePoint.isHamiltonianVectorField_rotationVectorField`, for `-2π ω_FS`, with the factor `-2π`
-moved to the vector field. -/
+moved to the vector field by `TauCeti.SmoothTwoForm.isHamiltonianVectorField_smul_iff`. -/
 theorem isHamiltonianVectorField_neg_two_pi_smul_rotationVectorField :
     fubiniStudyForm.IsHamiltonianVectorField fubiniStudyHeight
-      ((-(2 * π)) • rotationVectorField) := by
-  refine SmoothTwoForm.isHamiltonianVectorField_iff.2 fun x v ↦ ?_
-  rw [Pi.smul_apply, SmoothBundleForm.eval₂_smul_left, smul_eq_mul, ← smul_eq_mul,
-    ← SmoothForm.eval₂_smul]
-  exact SmoothTwoForm.isHamiltonianVectorField_iff.1
-    isHamiltonianVectorField_rotationVectorField x v
+      ((-(2 * π)) • rotationVectorField) :=
+  SmoothTwoForm.isHamiltonianVectorField_smul_iff.1 isHamiltonianVectorField_rotationVectorField
 
 /-- The **moment map of the rotations** of the Riemann sphere: `z ↦ -h(z) · ξ₁*`, where `h` is
 Tau Ceti's height `|z|² / (1 + |z|²)` (`OnePoint.fubiniStudyHeight`) and `ξ₁*` is the coordinate

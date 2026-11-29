@@ -589,7 +589,7 @@ each direction `b` are bounded at `e u` by `ε` and `ε ‖b‖`, then those of 
 derivative of `f ∘ e` at `u` are bounded by `2 ε` and `2 ε ‖b‖`. -/
 private theorem conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_bounds
     {f : StdSpace ι → EuclideanSpace ℂ (Fin 2)} {u : EuclideanSpace ℂ ι}
-    (hu : ContDiffAt ℝ 2 (f ∘ complexToRealEuclideanIsometry ι) u) {ε : ℝ} (hε : 0 ≤ ε)
+    (hu : ContDiffAt ℝ 2 (f ∘ complexToRealEuclideanIsometry ι) u) {ε : ℝ}
     (hdbar : ∀ i, ‖flatDbar (fun x ↦ f x i) (complexToRealEuclideanIsometry ι u)‖ ≤ ε ∧
       ∀ b, ‖fderiv ℝ (fun y ↦ flatDbar (fun x ↦ f x i) y b)
         (complexToRealEuclideanIsometry ι u)‖ ≤ ε * ‖b‖) :
@@ -598,6 +598,7 @@ private theorem conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_bounds
         2 * ε * ‖b‖ := by
   set e := complexToRealEuclideanIsometry ι
   set F := f ∘ e
+  have hε : 0 ≤ ε := (norm_nonneg _).trans (hdbar 0).1
   have hFi (i : Fin 2) : (fun x ↦ F x i) = (fun z ↦ f z i) ∘ e := rfl
   refine ⟨opNorm_le_bound _ (by positivity) fun v ↦ ?_,
     fun b ↦ opNorm_le_bound _ (by positivity) fun v ↦ ?_⟩
@@ -644,12 +645,11 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_sum_smul_flatDel_of_flatDbar_le
     exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le (σ := ι) A 2
   refine ⟨p, hp, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hfA hdbar ↦ ?_⟩
   set ε := δ / Real.log (1 / δ) ^ p
-  have hε0 : 0 ≤ ε := (norm_nonneg _).trans (hdbar 0 (mem_ball_self (by norm_num)) 0).1
   set e := complexToRealEuclideanIsometry ι
   obtain ⟨hF, hFA⟩ := bounds_comp_linearIsometryEquiv e hf hfA
   -- The estimate on `EuclideanSpace ℂ ι` applies to `f ∘ e`, whose `∂̄` is bounded by `2 ε`.
   obtain ⟨w, hw, hwz⟩ := H δ hδ hδδ₀ (f ∘ e) hF hFA fun u hu ↦
-    conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_bounds (hF u hu) hε0
+    conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_bounds (hF u hu)
       (hdbar (e u) (by simpa using hu))
   refine ⟨w, hw, fun z hz ↦ ?_⟩
   set u := e.symm z
