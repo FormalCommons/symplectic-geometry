@@ -230,7 +230,7 @@ These settle the points that `DESIGN.md` leaves to this file.
      (`chartBall`) whose closure lies in both base sets, the closures
      pairwise disjoint, and the ball `N_q` of half the radius. A smooth
      map `ρ_q : B → O_q`, the identity on `N_q` and the constant `q`
-     outside `O_q`, built from `chartRay`, makes
+     outside `O_q`, built in a chart, makes
      `x ↦ g (ρ_q x) * (g q)⁻¹` a smooth family in `K` on all of `B`.
      It equals `g x * (g q)⁻¹` on `N_q` and is the identity away from
      `O_q`. A smooth family `ψ` in `K` with `ψ = g q` on each `O_q`, for
@@ -502,11 +502,11 @@ The existence of `Φ` over an open set around $B_1$
 
 - In `Geometry/Manifold/IsManifold/ChartBall.lean`,
   `SymplecticGeometry.exists_contMDiff_eqOn_id_chartBall`: for
-  `x : M` and `r > 0` such that the closed ball of radius `2 * r` lies in
+  `x : M` and `r > 0` such that the open ball of radius `2 * r` lies in
   the target of `extChartAt I x`, a smooth `ρ : M → M` that is the
   identity on `chartBall x r`, equals `x` outside `chartBall x (2 * r)`,
-  and maps `M` into `chartBall x (2 * r)`. It moves each point along its
-  `chartRay` by a smooth bump of the chart coordinates.
+  and maps `M` into `chartBall x (2 * r)`. In the chart it moves each
+  point towards `x` by a smooth bump of the chart coordinates.
 - In `Geometry/Diffeomorphism/Diffeotopy/Real.lean`,
   `TauCeti.Diffeotopy.exists_contMDiff_family_eqOn_final`: for a
   diffeotopy `Θ` of `Z` and disjoint closed sets `s` and `t` of a manifold
@@ -542,12 +542,11 @@ The existence of `Φ` over an open set around $B_1$
   `(g q')⁻¹ * g q ∈ isotopyStabilizer σ`. The loop of Decision 9 is a
   `loopConcat` of two flattened curves from `exists_contMDiff_curve`.
 - In the library's `AlgebraicTopology/SimplicialComplex/Realization/Skeleton.lean`,
-  `AbstractSimplicialComplex.exists_finite_cover_image_skeleton_one`: for a
-  finite `K`, a continuous injective `f : Realization K → X` into a
-  Hausdorff space, and open sets `O x ∋ x` for each `x : X`, a finite set
-  `P` of compact connected subsets of `X`, each inside some `O x`,
-  pairwise meeting in finite sets, whose union is
-  `f '' range (realizationMap (K.skeleton_le 1))`.
+  `AbstractSimplicialComplex.exists_finite_cover_image_skeleton_one`: for
+  `K` on a finite vertex type, a continuous injective `f : Realization K → X`,
+  and open sets `O i` covering `f '' range (realizationMap (K.skeleton_le 1))`,
+  a finite set `P` of compact connected subsets of `X`, each inside some
+  `O i`, pairwise meeting in finite sets, whose union is that image.
 - `TauCeti.MapFiber.Atlas.exists_trivialization_sUnion`: under `hA`, `hS`
   and `hL`, for a finite set `P` of compact connected subsets of `B`, each
   in the base set of a chart of `A`, pairwise meeting in finite sets, with

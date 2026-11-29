@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart
-import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Combinatorics.SeparatedSet
 import SymplecticGeometry.Combinatorics.SimpleGraph.GreedyColoring
 import TauCeti.Analysis.Normed.Module.CoveringNumber
@@ -60,8 +59,8 @@ colouring is the greedy one of `Finset.exists_coloring_le_of_card_le_mul_pow`, f
   if, for all large `k`, the image of a ball of fixed radius of the chart centred at any point of
   `S k` meets `Z k` at most in its centre, then the points of `S k` are at `d_k` at least a fixed
   `2 * ρ₁ > 0` from the other points of `Z k`, on a preconnected manifold, by
-  `RescaledUnitaryCharts.exists_norm_lt_symm_eq_of_rescaledEDist_lt`. With `S = Z`, the sets
-  `Z k` are uniformly separated.
+  `RescaledUnitaryCharts.eventually_exists_norm_le_symm_eq_of_rescaledDist_lt`. With `S = Z`, the
+  sets `Z k` are uniformly separated.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_card_filter_rescaledEDist_le`: on a
   compact manifold, at most `C * (1 + r) ^ dim` of its points lie in a `d_k`-ball of radius `r`,
   with `C` independent of `k`, of the ball and of `r`; `exists_forall_card_filter_rescaledDist_le`
@@ -326,21 +325,16 @@ theorem exists_eventually_le_rescaledDist_of_chart_symm_mem [T2Space M] [Preconn
       (D.chart k a).symm w ∈ Z k → w = 0) :
     ∃ ρ₁ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a ∈ S k, ∀ b ∈ Z k, a ≠ b →
       2 * ρ₁ ≤ rescaledDist I k a b := by
-  obtain ⟨ρc, hρc, hρc₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
   have h2 : √2 ≤ 2 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
   refine ⟨r / 4, by positivity, ?_⟩
-  filter_upwards [hZ, Real.eventually_lt_mul_sqrt r hρc, Filter.eventually_ge_atTop k₀]
-    with k hZk hsqk hk₀ a ha b hb hab
+  filter_upwards [hZ, D.eventually_exists_norm_le_symm_eq_of_rescaledDist_lt hg hρ₀ (2 * (r / 4)),
+    Filter.eventually_ge_atTop k₀] with k hZk hzk hk₀ a ha b hb hab
   by_contra hlt
   rw [not_le] at hlt
   -- `b` lies in the image of the ball of radius `r` of the chart centred at `a`.
-  have hR : 2 * (r / 4) ≤ (√2)⁻¹ * (ρc * √k) := by
-    have h3 : (2 : ℝ)⁻¹ ≤ (√2)⁻¹ := inv_anti₀ (by positivity) h2
-    nlinarith [hsqk.le]
-  obtain ⟨z, hz, rfl⟩ := D.exists_norm_lt_symm_eq_of_rescaledEDist_lt hg hρc₀ hk₀ a
-    (hcmp hk₀ a) hR
-    (by rwa [← ofReal_rescaledDist, ENNReal.ofReal_lt_ofReal_iff (by positivity)])
-  have hzr : z ∈ closedBall (0 : StdSpace ι) r := mem_closedBall_zero_iff.2 (by nlinarith)
+  obtain ⟨z, hz, rfl⟩ := hzk a b hlt
+  have hzr : z ∈ closedBall (0 : StdSpace ι) r :=
+    mem_closedBall_zero_iff.2 (by nlinarith [rescaledDist_nonneg I k a ((D.chart k a).symm z)])
   exact hab (by rw [hZk a ha z hzr hb, D.chart_symm_zero hk₀])
 
 include D in
