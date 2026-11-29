@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Classification
 public import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
+import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 
 /-!
 # The coefficients of a degree-two class on the ruled surface
@@ -33,6 +34,9 @@ only through Tau Ceti.
 * `SymplecticGeometry.ruledCoefficients_map_proj`: a class `y` pulled back from `S` along the
   projection has both coefficients equal to the integral of `y`, since each pole section is a
   section of the projection.
+* `SymplecticGeometry.ruledCoefficients_mk_mpullback_proj`: its case for the class of the
+  pull-back of a closed two-form `β` on `S`, in `simp` normal form: both coefficients are
+  `∫_S β`.
 
 ## References
 
@@ -92,21 +96,25 @@ theorem ruledCoefficients_mk (φ : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (r
 /-- **The coefficients of a class pulled back from the base.** A class `y` of degree two on `S`,
 pulled back to the ruled surface along its projection, has both coefficients equal to the
 integral of `y` over `S`: each pole section followed by the projection is the identity of `S`.
-For `y` the class of a closed two-form `β`, both are `∫_S β` (`deRhamCohomology.integral_mk`). -/
+For the class of a closed two-form, see `ruledCoefficients_mk_mpullback_proj`. -/
 @[simp]
 theorem ruledCoefficients_map_proj (y : deRhamCohomology (𝓡 2) S 2) :
     ruledCoefficients S (deRhamCohomology.map (ruledSurface.proj S)
         (isContMDiff_ruledSurfaceAtlas S).contMDiff_proj 2 y) =
       (deRhamCohomology.integral S.o y, deRhamCohomology.integral S.o y) := by
-  have key {z : OnePoint ℂ} (hz : ∀ u : Circle, u • z = z) :
-      deRhamCohomology.map (poleSection S z hz) (contMDiff_poleSection S hz) 2
-        (deRhamCohomology.map (ruledSurface.proj S)
-          (isContMDiff_ruledSurfaceAtlas S).contMDiff_proj 2 y) = y := by
-    rw [← LinearMap.comp_apply, ← deRhamCohomology.map_comp,
-      deRhamCohomology.map_congr (f := ruledSurface.proj S ∘ poleSection S z hz) _ contMDiff_id
-        (funext (ruledSurface.proj_poleSection S hz)),
-      deRhamCohomology.map_id, LinearMap.id_apply]
-  rw [ruledCoefficients_apply, key, key]
+  simp [ruledCoefficients_apply, deRhamCohomology.map_map_of_leftInverse _ _
+    (ruledSurface.proj_poleSection S _)]
+
+/-- **The coefficients of a closed form pulled back from the base.** For a closed two-form `β` on
+`S`, both coefficients of the class of its pull-back `π^* β` along the projection of the ruled
+surface are `∫_S β`. It has priority over `ruledCoefficients_mk`, which also matches its left
+side but leaves the pull-backs along the pole sections unsimplified. -/
+@[simp high]
+theorem ruledCoefficients_mk_mpullback_proj (β : closedForms (𝓡 2) S 2) :
+    ruledCoefficients S (deRhamCohomology.mk _ 2 (closedForms.mpullback (ruledSurface.proj S)
+        (isContMDiff_ruledSurfaceAtlas S).contMDiff_proj 2 β)) =
+      (integralTopForm S.o β.val.val, integralTopForm S.o β.val.val) := by
+  rw [← deRhamCohomology.map_mk, ruledCoefficients_map_proj, deRhamCohomology.integral_mk]
 
 end SymplecticGeometry
 
