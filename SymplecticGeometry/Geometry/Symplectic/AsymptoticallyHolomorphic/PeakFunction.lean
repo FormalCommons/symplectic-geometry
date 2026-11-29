@@ -18,6 +18,7 @@ import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Gaussian
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.InnerProductSpace.SquaredDistance
+import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
 
 /-!
 # Cut-off Gaussians, their uniform jet bounds and their model `∂̄`
@@ -45,7 +46,9 @@ The model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
   is the model connection of the Gaussian `exp (-‖z‖ ^ 2 / 4)` at `z` divided by its value
   (`SymplecticGeometry.modelConnection_gaussian`). It is complex linear for `J₀`
   (`SymplecticGeometry.isComplexLinear_gaussianConnectionForm`) and has operator norm at most
-  `‖z‖ / 2` (`SymplecticGeometry.norm_gaussianConnectionForm_le`).
+  `‖z‖ / 2` (`SymplecticGeometry.norm_gaussianConnectionForm_le`). Read through
+  `TauCeti.complexToRealEuclideanIsometry`, it is `-⟪u, v⟫ / 2`, with the Hermitian product of
+  `ℂⁿ` (`SymplecticGeometry.gaussianConnectionForm_complexToRealEuclideanIsometry`).
 
 ## Main results
 
@@ -469,6 +472,15 @@ theorem gaussianConnectionForm_apply_stdComplexStructure (z v : StdSpace ι) :
     inner_stdComplexStructure_stdComplexStructure]
   push_cast
   linear_combination (2⁻¹ * (inner ℝ (stdComplexStructure ι z) v : ℂ)) * Complex.I_sq
+
+/-- Read through the isometry `e = complexToRealEuclideanIsometry ι`, the connection form of the
+Gaussian is minus half the Hermitian product: `μ (e u) (e v) = -⟪u, v⟫ / 2`, for
+`μ = gaussianConnectionForm`. -/
+theorem gaussianConnectionForm_complexToRealEuclideanIsometry (u v : EuclideanSpace ℂ ι) :
+    gaussianConnectionForm (complexToRealEuclideanIsometry ι u)
+        (complexToRealEuclideanIsometry ι v) = -2⁻¹ * inner ℂ u v := by
+  rw [gaussianConnectionForm_apply, stdForm_apply_eq_im_inner, LinearIsometryEquiv.inner_map_map,
+    EuclideanSpace.real_inner_eq_re_inner, mul_comm Complex.I, Complex.re_add_im]
 
 /-- The connection form of the Gaussian is complex linear for `J₀` and multiplication by `i`. -/
 theorem isComplexLinear_gaussianConnectionForm (z : StdSpace ι) :
