@@ -89,9 +89,7 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve
     (hC_L' : 7 * (R_T + a) / 4 + 3 * δ ≤ 13 * C_L / 8) (hR : R_q ≤ R) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8)
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
-  have hw : 0 < w := by linarith
   have hδ : 0 < δ := by linarith
-  have hu : u < 0 := by linarith [Real.sqrt_pos.1 (by linarith : 0 < √(-u))]
   obtain ⟨k₁, hk₁, k₂, hk₂, hq⟩ := cylinderCurve_eq_smoothedMin_add hw_Q (by linarith) c V Q
     (fun u R ↦ P (R - R_p u) + S (R - R_s u)) hV₀ hV
   simp only [hq]
@@ -107,13 +105,12 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve
     have h₂ : √(R ^ 2 - u) / 8 + 2 * w ≤ c u + k₂ + (P (R - R_p u) + S (R - R_s u)) :=
       sqrt_sq_sub_div_eight_add_le_const_add_right (hP.differentiable (by norm_num)) hdPa hP₀
         hS₀ hR_p (by linarith [hk₂.1]) hδ.le hwδ hu₀ (by linarith) ha hR_T
-    have hm := min_sub_le_smoothedMin hw_Q (c u + Q R + k₁)
-      (c u + (P (R - R_p u) + S (R - R_s u)) + k₂)
-    have hm' := le_min (show √(R ^ 2 - u) / 8 + 2 * w ≤ c u + Q R + k₁ by linarith)
-      (show √(R ^ 2 - u) / 8 + 2 * w ≤ c u + (P (R - R_p u) + S (R - R_s u)) + k₂ by linarith)
+    have hm : √(R ^ 2 - u) / 8 + 2 * w - w_Q / 2 ≤
+        smoothedMin w_Q (c u + Q R + k₁) (c u + (P (R - R_p u) + S (R - R_s u)) + k₂) :=
+      le_smoothedMin_of_add_le hw_Q (by linarith) (by linarith)
     refine isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_smoothedMin
       (a := fun R ↦ c u + Q R + k₁) (b := fun R ↦ c u + (P (R - R_p u) + S (R - R_s u)) + k₂)
-      hu hw hwu (by linarith) hw_Q (by linarith) hca hcb (fun h ↦ ?_) (fun h ↦ ?_)
+      hwu (by linarith) hw_Q (by linarith) hca hcb (fun h ↦ ?_) (fun h ↦ ?_)
       (fun h _ ↦ ?_) (fun h ↦ ?_)
     all_goals beta_reduce at h
     · exact absurd h (by linarith)
@@ -142,7 +139,7 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve
     rw [deriv_add_const, deriv_const_add]
   refine isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_smoothedMin
     (a := fun R ↦ c u + Q R + k₁) (b := fun R ↦ c u + (P (R - R_p u) + S (R - R_s u)) + k₂)
-    hu hw hwu (by linarith) hw_Q (by linarith) hca hcb (fun h ↦ ?_) (fun h ↦ ?_)
+    hwu (by linarith) hw_Q (by linarith) hca hcb (fun h ↦ ?_) (fun h ↦ ?_)
     (fun _ _ ↦ ?_) (fun _ ↦ ⟨?_, ?_, ?_, ?_⟩)
   · -- The gentle bend `c u + Q + k₁`.
     beta_reduce at h
@@ -217,11 +214,7 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_eqOn_sqrt {g : ℝ →
         (cylinderProfile_eq_zero_of_le hP0 hS0 (by linarith [mem_Iio.1 hR'])
           (by linarith [mem_Iio.1 hR']))]
       exact smoothedMin_eq_right hw (by linarith [hg R'])
-    refine (isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos hR hc₀ ?_ ?_ ?_).congr_of_eventuallyEq
-      he
-    · simp [iteratedDeriv_const]
-    · simpa using hR
-    · simpa using hR
+    exact (isConvexShapeOverRAt_const hR hc₀).congr_of_eventuallyEq he
   · -- From `R_q` on, the leaf is the smoothed minimum with the standard leaf near `R`.
     refine (isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve hwδ hw_Q hw_Qw
       hu₀ hwu hQ hdQ hdQ₀ hdQ₁ hddQ hQ₃ hQ₀ hP hPm hP₀ hdP hdPa hPa hddP hS hS0

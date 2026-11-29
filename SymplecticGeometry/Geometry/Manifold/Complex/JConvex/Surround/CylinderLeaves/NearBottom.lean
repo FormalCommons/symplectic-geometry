@@ -176,8 +176,8 @@ theorem smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq_of_le {δ w w_Q u R a b
     (hab : C_L ≤ R → √(R ^ 2 - u) / 8 + 2 * w ≤ a ∧ √(R ^ 2 - u) / 8 + 2 * w ≤ b)
     (h : γ ≤ smoothedMin w (√(R ^ 2 - u) / 8) (smoothedMin w_Q a b)) :
     smoothedMin w (√(R ^ 2 - u) / 8) (smoothedMin w_Q a b) = √(R ^ 2 - u) / 8 :=
-  smoothedMin_sqrt_sq_sub_div_eight_eq_of_le (by linarith) hδ hu hR hγ (fun hR' ↦ by
-    linarith [min_sub_le_smoothedMin hw_Q a b, le_min (hab hR').1 (hab hR').2]) h
+  smoothedMin_sqrt_sq_sub_div_eight_eq_of_le (by linarith) hδ hu hR hγ (fun hR' ↦
+    le_smoothedMin_of_add_le hw_Q (by linarith [(hab hR').1]) (by linarith [(hab hR').2])) h
 
 /-- **The width hypotheses for the leaf.** Let `u < 0`, `0 < w`, `16 w ≤ √(-u)` and `0 ≤ R`.
 Where `g` is within `w` of the standard leaf, with `0 ≤ g' R` and `w g' R ≤ R`, the width
@@ -357,11 +357,8 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_add {δ w c u R_q
     hR (contDiffAt_const.add hQ.contDiffAt) (fun h ↦ ?_) (fun h ↦ ?_)
   · rcases lt_or_ge R R_q with hR' | hR'
     · -- On the cylinder, `c + Q` is the constant `c` near `R`.
-      refine IsConvexShapeOverRAt.congr_of_eventuallyEq (ρ := fun _ ↦ c) ?_
+      exact (isConvexShapeOverRAt_const hR hc).congr_of_eventuallyEq
         ((hQloc hR').mono fun x hx ↦ by simpa using hx)
-      refine isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos hR hc
-        (by rw [iteratedDeriv_two]; simp) ?_ ?_ <;>
-        simpa using hR
     -- On the bend and the straight part of `Q`.
     have hmem : R ∈ Icc R_q (4 * R_q + 6 * δ) := ⟨hR', (hRe h).le⟩
     obtain ⟨hd₀, hd₁⟩ := hQ' R hmem

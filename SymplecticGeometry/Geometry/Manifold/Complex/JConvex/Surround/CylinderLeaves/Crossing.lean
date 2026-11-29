@@ -311,10 +311,9 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_lt_of_lt {w_Q : ℝ} (hw_Q : 0 < w
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R := by
   rw [cylinderCurve_eq_add_right hw_Q c hV hPQ.self_of_nhds] at hq
   -- Near `R`, the profile is `P (· - R_p u)`, and its slope is `7 / 4`.
-  have he := cylinderProfile_eventuallyEq_of_lt (P := P) (R_p := R_p u) hS hRs
   have hd : deriv (fun R' ↦ P (R' - R_p u) + S (R' - R_s u)) =ᶠ[𝓝 R] fun _ ↦ 7 / 4 := by
-    filter_upwards [he.eventuallyEq_nhds, Ioi_mem_nhds hRa] with R' h₁ h₂
-    rw [h₁.deriv_eq, deriv_comp_sub_const, hdPa (mem_Ici.2 (by linarith [mem_Ioi.1 h₂]))]
+    filter_upwards [Iio_mem_nhds hRs, Ioi_mem_nhds hRa] with R' h₁ h₂
+    rw [deriv_cylinderProfile_of_lt hS h₁, hdPa (mem_Ici.2 (by linarith [mem_Ioi.1 h₂]))]
   have hq₀ : 0 ≤ P (R - R_p u) + S (R - R_s u) :=
     cylinderProfile_nonneg_of_le (le_of_eqOn_Iic_of_monotone_deriv hP hP0 hdP) hS hRs.le
   refine isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_nonpos_right hw_Q c hV hPQ
@@ -829,11 +828,11 @@ theorem smoothedMin_cylinderCurve_eq_of_add_add_div_le {w_Q w M₀ R₃ : ℝ} (
 
 /-- **The leaf is a shape over `R` past `R_a u`, in the second case.** Under the hypotheses of
 `smoothedMin_cylinderCurve_eq_of_add_add_div_le` on `P`, `S`, `Q`, the widths and the slopes and
-the value at `R_p u + a + 23 δ / 20` of `g`, with `0 < c u`, let the curve `q u`, and `g`,
-be `C²` at every `R > R_p u + a`, and let `g` satisfy the criterion over `R` there, with
-`g R ≤ R / 8 + r₀ + δ`, and with `δ ≤ g R` and `|g' R| ≤ 31 / 20` for `R < R_p u + a + 6 δ / 5`.
-Then the leaf `R ↦ smoothedMin w (g R) (q u R)` satisfies the criterion over `R` at every
-`R > R_p u + a`: before `R_p u + a + 6 δ / 5` by
+the value at `R_p u + a + 23 δ / 20` of `g`, with `0 < c u`, let `g` be `C²` at every
+`R' > R_p u + a`, with `g R' ≤ R' / 8 + r₀ + δ` there. Let `R > R_p u + a` be a point where the
+curve `q u` is `C²` and `g` satisfies the criterion over `R`, with `δ ≤ g R` and
+`|g' R| ≤ 31 / 20` if `R < R_p u + a + 6 δ / 5`. Then the leaf `R ↦ smoothedMin w (g R) (q u R)`
+satisfies the criterion over `R` at `R`: before `R_p u + a + 6 δ / 5` by
 `isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_lt_add_add_div`, and past
 `R_p u + a + 23 δ / 20` as there it is `g`, by `smoothedMin_cylinderCurve_eq_of_add_add_div_le`.
 -/
@@ -848,13 +847,12 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_add_lt {w_Q w M₀ R�
     (hRs : R_p u + a + 6 * δ / 5 ≤ R_s u) (hV : V u = 0) (hc : 0 < c u)
     (hPa : 3 * δ / 5 ≤ P a) (hw : 0 < w) (hw_Qw : w_Q ≤ w) (hwδ : w ≤ δ / 16)
     (hR₃ : R_s u + δ / 5 ≤ R₃)
-    (hq : ∀ R, R_p u + a < R →
-      ContDiffAt ℝ 2 (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R)
-    (hg : ∀ R, R_p u + a < R → ContDiffAt ℝ 2 g R)
-    (hgc : ∀ R, R_p u + a < R → IsConvexShapeOverRAt g R)
+    (hq : ContDiffAt ℝ 2
+      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R)
+    (hg : ∀ R, R_p u + a < R → ContDiffAt ℝ 2 g R) (hgc : IsConvexShapeOverRAt g R)
     (hgR : ∀ R, R_p u + a < R → g R ≤ R / 8 + r₀ + δ)
-    (hgδ : ∀ R, R_p u + a < R → R < R_p u + a + 6 * δ / 5 → δ ≤ g R)
-    (hdg₀ : ∀ R, R_p u + a < R → R < R_p u + a + 6 * δ / 5 → |deriv g R| ≤ 31 / 20)
+    (hgδ : R < R_p u + a + 6 * δ / 5 → δ ≤ g R)
+    (hdg₀ : R < R_p u + a + 6 * δ / 5 → |deriv g R| ≤ 31 / 20)
     (hdg : ∀ R ∈ Ioo (R_p u + a + 23 * δ / 20) R₃, deriv g R ≤ 7 / 4)
     (hdg' : ∀ R, R_p u + a + 23 * δ / 20 < R → R₃ ≤ R → deriv g R ≤ M₀)
     (hy : g (R_p u + a + 23 * δ / 20) ≤ 5 * δ / 4 + 15 / 14 * (23 * δ / 20))
@@ -863,11 +861,11 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_add_lt {w_Q w M₀ R�
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
   rcases lt_or_ge R (R_p u + a + 6 * δ / 5) with h | h
   · exact isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_lt_add_add_div hw_Q hr₀ ha₀ ha hR_p
-      hP hP0 hdP hdPa hS hQ hQ0 hRs hV hc hw (by linarith) hR h (hq R hR) (hg R hR) (hgc R hR)
-      (hgδ R hR h) (hgR R hR) (hdg₀ R hR h)
+      hP hP0 hdP hdPa hS hQ hQ0 hRs hV hc hw (by linarith) hR h hq (hg R hR) hgc (hgδ h)
+      (hgR R hR) (hdg₀ h)
   -- Past `R_p u + a + 23 δ / 20`, the leaf is `g`, so it is `g` near `R`.
   have h₀ : R_p u + a < R_p u + a + 23 * δ / 20 := by linarith
-  refine (hgc R hR).congr_of_eventuallyEq ?_
+  refine hgc.congr_of_eventuallyEq ?_
   filter_upwards [Ici_mem_nhds (by linarith : R_p u + a + 23 * δ / 20 < R)] with R' hR'
   exact smoothedMin_cylinderCurve_eq_of_add_add_div_le hw_Q hr₀ ha₀ ha hR_p hP hP0 hdP hdPa hS hSd
     hS0 hS' hQ hQ0 hRs hV hc.le hPa hw hw_Qw hwδ hR₃

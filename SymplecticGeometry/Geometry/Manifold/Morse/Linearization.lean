@@ -16,7 +16,6 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
-import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import TauCeti.Analysis.Calculus.Morse.Index
@@ -299,13 +298,8 @@ theorem exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero {p : M}
     have hA : HasFDerivAt Y A (φ p) := hXd.hasFDerivAt_mpullback_extChartAt_symm
     rw [hA.fderiv]
     exact (ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le hc₂ h₂).le he
-  exact ⟨κ, hκ, fun w ↦
-    ContinuousLinearMap.mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one fun e' he' ↦
-      (hf.fderiv_right (m := 3) (by norm_num))
-        |>.mul_norm_sq_add_sq_le_of_eventually_of_fderiv_apply_eq_zero
-        hD₀ he hY hY₀ hYe (hev.mono fun _ hu ↦
-          ContinuousLinearMap.mul_norm_sq_add_sq_apply_le_of_mul_norm_sq_add_opNorm_sq_le
-            hκ.le hu he') w⟩
+  exact ⟨κ, hκ, (hf.fderiv_right (m := 3) (by norm_num))
+    |>.mul_norm_sq_add_opNorm_sq_le_of_eventually_of_fderiv_apply_eq_zero hD₀ he hY hY₀ hYe hev⟩
 
 /-- **The gradient-like inequality at second order, in a chart.** Let `X` be gradient-like for
 `f` near a nondegenerate critical point `p` of `f` (`IsGradientLikeAt`), and let `e` be a chart

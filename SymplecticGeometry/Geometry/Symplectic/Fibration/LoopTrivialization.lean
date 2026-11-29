@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 import TauCeti.Algebra.Order.ToIntervalMod
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
@@ -52,7 +53,10 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
 * `IsSymplecticTrivializationAlong.normalize`, `IsSymplecticTrivializationAlong.comp_add_const`,
   `IsSymplecticTrivializationAlong.of_eqOn_Ico`: a trivialization can be made to start at a given
   chart, shifted in time, and only depends on a periodic loop through its values on `[0, 1)`.
-* `HasStructureGroup.isSymplecticTrivializationAlong_trivAt`: for a smooth atlas whose
+* `isSymplecticTrivializationAlong_of_trivialization`: a smooth `1`-periodic loop in the base
+  set of a smooth trivialization `Φ` whose coordinate changes with the charts of the atlas
+  preserve `σ` (a symplectic trivialization over its base set) is trivialized by `Φ`;
+  `HasStructureGroup.isSymplecticTrivializationAlong_trivAt`: for a smooth atlas whose
   coordinate changes preserve `σ`, a loop inside one base set is trivialized by that chart;
   `IsSymplecticTrivializationAlong.coe_diffeomorph_eq_coordChange`: read in another chart, the
   slices of such a trivialization are coordinate changes.
@@ -342,6 +346,29 @@ theorem diffeomorph_eq_one {b : B}
 
 end IsSymplecticTrivializationAlong
 
+variable {A} in
+/-- **Loops in the base set of a symplectic trivialization.** Let `Φ` be a trivialization of
+`proj`, smooth with a smooth inverse, whose coordinate changes with the charts of the atlas `A`
+preserve `σ` (a symplectic trivialization over its base set). Then every smooth `1`-periodic loop
+`γ` whose range lies in the base set of `Φ` has the symplectic trivialization
+`(t, v) ↦ Φ⁻¹ (γ t, v)` along it. The trivialization `Φ` is a hypothesis: this does not say
+that one exists. -/
+theorem isSymplecticTrivializationAlong_of_trivialization {σ : SmoothTwoForm IF F}
+    {Φ : Bundle.Trivialization F proj}
+    (hΦ : Φ.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ))
+    {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1)
+    (hγΦ : range γ ⊆ Φ.baseSet) :
+    A.IsSymplecticTrivializationAlong IM σ γ
+      fun p ↦ Φ.toOpenPartialHomeomorph.symm (γ p.1, p.2) where
+  contMDiff := Φ.contMDiff_symm_comp_prodMap hΦ.isContMDiff.contMDiffOn_symm hγ hγΦ
+  periodic t v := by rw [hγp t]
+  proj_apply t v := Φ.proj_symm_apply' (hγΦ (mem_range_self t))
+  mem_diffeomorphStabilizer t b hb := by
+    obtain ⟨φ, hφ, hφe⟩ :=
+      Bundle.Trivialization.coordChangeMem_iff.1 hΦ.coordChangeMem b (γ t)
+        (hγΦ (mem_range_self t)) hb
+    exact ⟨φ, hφ, fun v ↦ by rw [hφe, Bundle.Trivialization.coordChange]⟩
+
 /-- **Chart trivializations.** Let `A` be a smooth atlas whose coordinate changes preserve `σ`,
 and `γ` a smooth `1`-periodic loop whose range lies in the base set of a chart `A.trivAt b`. Then
 the map sending `(t, v)` to the point with coordinates `(γ t, v)` in that chart is a symplectic
@@ -352,13 +379,9 @@ theorem HasStructureGroup.isSymplecticTrivializationAlong_trivAt {σ : SmoothTwo
     (hA : A.IsContMDiff ∞ IB IF IM) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
     (hγp : Periodic γ 1) {b : B} (hγb : range γ ⊆ (A.trivAt b).baseSet) :
     A.IsSymplecticTrivializationAlong IM σ γ
-      fun p ↦ (A.trivAt b).toOpenPartialHomeomorph.symm (γ p.1, p.2) where
-  contMDiff := (A.trivAt b).contMDiff_symm_comp_prodMap (hA.contMDiffOn_trivAt_symm b) hγ hγb
-  periodic t v := by rw [hγp t]
-  proj_apply t v := (A.trivAt b).proj_symm_apply' (hγb (mem_range_self t))
-  mem_diffeomorphStabilizer t b' hb' := by
-    obtain ⟨φ, hφ, hφe⟩ := hasStructureGroup_iff.1 hS b b' (γ t) (hγb (mem_range_self t)) hb'
-    exact ⟨φ, hφ, fun v ↦ by rw [hφe, Bundle.Trivialization.coordChange]⟩
+      fun p ↦ (A.trivAt b).toOpenPartialHomeomorph.symm (γ p.1, p.2) :=
+  isSymplecticTrivializationAlong_of_trivialization (hA.isContMDiffCoordChangeMem_trivAt hS b) hγ
+    hγp hγb
 
 variable {A} in
 omit [IsManifold IF ∞ F] in

@@ -555,8 +555,7 @@ Milestone: *Symplectic connections correspond to vertically closed 2-forms*. -/
 theorem _root_.TauCeti.IsEhresmannConnection.isSymplectic_iff_isVerticallyClosed [CompactSpace F]
     {σ : SmoothTwoForm IF F} (hA : A.IsContMDiff ∞ IB IF IM) (hσ : σ.IsSymplectic)
     (hτ : A.RestrictsTo σ τ) :
-    ((hτ.isVerticallyNondegenerate hA hσ.isNondegenerate).isEhresmannConnection
-        (hA.isSubmersion ENat.LEInfty.out)).IsSymplectic A σ ↔
+    (hτ.isEhresmannConnection hA hσ.isNondegenerate).IsSymplectic A σ ↔
       IsVerticallyClosed IB proj τ := by
   have hfp : IsProperMap proj := A.isProperMap_proj
   set hnd := hτ.isVerticallyNondegenerate hA hσ.isNondegenerate

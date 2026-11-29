@@ -183,16 +183,16 @@ theorem width_smoothedMin_const_add_add_const {w_Q c k₁ k₂ R : ℝ} {Q P : �
   rw [deriv_add_const, deriv_const_add, deriv_add_const, deriv_const_add]
   nlinarith [mul_le_mul_of_nonneg_left (add_le_add hQ' hP') hw_Q]
 
-/-- **The leaf is a shape over `R`.** Let `u < 0`, `0 < w`, `16 w ≤ √(-u)`, `2 w ≤ R` and
-`0 < w_Q` with `3 w_Q / 2 < w`, and let `a`, `b` be `C²` at `R`. Suppose that each of `a`, `b`
-satisfies the criterion over `R` at `R` if it is below `√(R² - u) / 8 + 2 w` there, that the
-width hypotheses of `isConvexShapeOverRAt_smoothedMin` for the width `w_Q` hold for `a` and `b`
-if `|a R - b R| ≤ w_Q` and the curve `q = smoothedMin w_Q a b` is at most
-`√(R² - u) / 8 + w` at `R`, and that `a' R` and `b' R` lie in `[0, 7 / 4]` if `q` is within
-`w` of `√(R² - u) / 8` at `R`. Then the leaf
+/-- **The leaf is a shape over `R`.** Let `0 < w_Q` with `3 w_Q / 2 < w`, so that `0 < w`,
+let `16 w ≤ √(-u)`, so that `u < 0`, and let `2 w ≤ R`. Let `a`, `b` be `C²` at `R`. Suppose
+that each of `a`, `b` satisfies the criterion over `R` at `R` if it is below
+`√(R² - u) / 8 + 2 w` there, that the width hypotheses of `isConvexShapeOverRAt_smoothedMin` for
+the width `w_Q` hold for `a` and `b` if `|a R - b R| ≤ w_Q` and the curve
+`q = smoothedMin w_Q a b` is at most `√(R² - u) / 8 + w` at `R`, and that `a' R` and `b' R`
+lie in `[0, 7 / 4]` if `q` is within `w` of `√(R² - u) / 8` at `R`. Then the leaf
 `R ↦ smoothedMin w (√(R² - u) / 8) (q R)` satisfies the criterion over `R` at `R`. -/
 theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_smoothedMin {w w_Q u R : ℝ}
-    {a b : ℝ → ℝ} (hu : u < 0) (hw : 0 < w) (hwu : 16 * w ≤ √(-u)) (hR : 2 * w ≤ R)
+    {a b : ℝ → ℝ} (hwu : 16 * w ≤ √(-u)) (hR : 2 * w ≤ R)
     (hw_Q : 0 < w_Q) (hw_Qw : 3 * w_Q / 2 < w) (ha : ContDiffAt ℝ 2 a R)
     (hb : ContDiffAt ℝ 2 b R) (hca : a R < √(R ^ 2 - u) / 8 + 2 * w → IsConvexShapeOverRAt a R)
     (hcb : b R < √(R ^ 2 - u) / 8 + 2 * w → IsConvexShapeOverRAt b R)
@@ -202,6 +202,8 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_smoothedMin {w w_
       0 ≤ deriv a R ∧ deriv a R ≤ 7 / 4 ∧ 0 ≤ deriv b R ∧ deriv b R ≤ 7 / 4) :
     IsConvexShapeOverRAt
       (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8) (smoothedMin w_Q (a R) (b R))) R := by
+  have hw : 0 < w := by linarith
+  have hu : u < 0 := by linarith [Real.sqrt_pos.1 (by linarith : 0 < √(-u))]
   have hda := ha.differentiableAt two_ne_zero
   have hdb := hb.differentiableAt two_ne_zero
   refine isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight hu hw hwu (by linarith)

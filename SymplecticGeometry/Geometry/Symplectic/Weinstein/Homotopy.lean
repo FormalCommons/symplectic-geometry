@@ -10,8 +10,10 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
+import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
+import SymplecticGeometry.Topology.LocallyFinite
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 
@@ -86,12 +88,30 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   pieces. `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem` is the case
   of two homotopies, each fixed off a set that its functions map into `S`, and keeps track of
   where the concatenation is fixed and of the values of its functions.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite`: Weinstein
+  homotopies of `(ω, X, f)`, with the form fixed, each changing `(X, f)` only on one set of a
+  locally finite family of compact sets `K i`, and changing `f` by at most a fixed constant, glue
+  into one Weinstein homotopy, provided that the flow of `X` keeps each `K i` inside one of pairwise
+  disjoint open sets `U i` for a unit of time. A fixed sequence of common regular values is
+  its barrier.
 * `SymplecticGeometry.AreWeinsteinHomotopic`: two Weinstein structures joined by a Weinstein
   homotopy, with `SymplecticGeometry.AreWeinsteinHomotopic.refl` and `.symm`, and
   `SymplecticGeometry.IsWeinsteinHomotopy.areWeinsteinHomotopic_trans`: the start of one Weinstein
   homotopy and the end of the next are joined by their concatenation.
 
 ## Implementation notes
+
+The gluing of infinitely many local Weinstein homotopies picks at each point the homotopy whose set
+`K i` contains it, or the constant one. Since the `K i` are locally finite and pairwise disjoint,
+each point has a neighbourhood that meets at most one of them, and there the glued family is one
+of the given homotopies (`LocallyFinite.eventually_eq_or_exists_eventually_eq`). So smoothness,
+the Liouville condition, the generalized Morse condition, the gradient-like condition and
+regular values pass to the glued family, by
+`SymplecticGeometry.IsWeinsteinStructure.of_forall_eventuallyEq` for each time and by germ
+invariance. Completeness is not local; it is
+`TauCeti.IsCompleteVectorField.of_eqOn_compl_iUnion`, which is why the integral curves of `X`
+must stay in the `U i`. Properness and the lower bound follow from the uniform bound on the
+changes of the functions.
 
 The forms are a smooth family in the sense of `SymplecticGeometry.IsSmoothFamily`, over
 `unitInterval` with the model `𝓡∂ 1`. The fields are jointly smooth as sections of the tangent
@@ -694,6 +714,119 @@ theorem IsWeinsteinHomotopy.areWeinsteinHomotopic_trans
     (h.trans h' hω hX hf hc hc' hcc').areWeinsteinHomotopic
 
 end AreWeinsteinHomotopic
+
+section Glue
+
+open Function
+open scoped Topology
+
+variable [T2Space M] {ω₀ : SmoothTwoForm 𝓘(ℝ, E) M} {X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+  {f₀ : M → ℝ}
+
+/-- **Gluing Weinstein homotopies with disjoint supports.** Let `(ω₀, X₀, f₀)` be a Weinstein
+structure on a Hausdorff manifold, `U i` pairwise disjoint open sets and `K i` a locally finite
+family of compact sets such that every integral curve of `X₀` that starts in `K i` stays in `U i`
+for times in `[0, 1]`.
+For each `i`, let `(ω₀, Xi i t, Fi i t)` be a Weinstein homotopy, with the form fixed, equal to
+`(X₀, f₀)` off `K i`, with `|Fi i t - f₀| ≤ C`. Let `b` be strictly increasing and tend to
+infinity, with each `b k` a regular value of `f₀` and of every `Fi i t`. Then the family
+`(X t, f t)` equal to `(Xi i t, Fi i t)` on each `K i` and to `(X₀, f₀)` off `⋃ i, K i` is a
+Weinstein homotopy with the form `ω₀` fixed, and each `b k` is a regular value of every `f t`. -/
+theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite
+    (hW : IsWeinsteinStructure ω₀ X₀ f₀) {ι : Type*} {U K : ι → Set M}
+    (hU : ∀ i, IsOpen (U i)) (hUd : Pairwise (Disjoint on U)) (hK : ∀ i, IsCompact (K i))
+    (hKlf : LocallyFinite K)
+    (hXU : ∀ i, ∀ δ : ℝ → M, IsMIntegralCurve δ X₀ → δ 0 ∈ K i → ∀ t ∈ Icc (0 : ℝ) 1, δ t ∈ U i)
+    {Xi : ι → unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x} {Fi : ι → unitInterval → M → ℝ}
+    (hi : ∀ i, IsWeinsteinHomotopy (fun _ ↦ ω₀) (Xi i) (Fi i))
+    (hXi : ∀ i t, ∀ x ∉ K i, Xi i t x = X₀ x) (hFi : ∀ i t, ∀ x ∉ K i, Fi i t x = f₀ x)
+    {C : ℝ} (hFf : ∀ i t x, |Fi i t x - f₀ x| ≤ C) {b : ℕ → ℝ} (hb : StrictMono b)
+    (hb' : Tendsto b atTop atTop) (hbf : ∀ k, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ (b k))
+    (hbi : ∀ i k t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (Fi i t) (b k)) :
+    ∃ (X : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (f : unitInterval → M → ℝ),
+      IsWeinsteinHomotopy (fun _ ↦ ω₀) X f ∧
+      (∀ i t, ∀ x ∈ K i, X t x = Xi i t x ∧ f t x = Fi i t x) ∧
+      (∀ t, ∀ x ∉ ⋃ i, K i, X t x = X₀ x ∧ f t x = f₀ x) ∧
+      ∀ k t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f t) (b k) := by
+  classical
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  -- The local models: `none` is the constant homotopy, `some i` the `i`-th one.
+  set Y : Option ι → unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x :=
+    fun o ↦ o.elim (fun _ ↦ X₀) Xi with hY
+  set G : Option ι → unitInterval → M → ℝ := fun o ↦ o.elim (fun _ ↦ f₀) Fi with hG
+  have hYG (o : Option ι) : IsWeinsteinHomotopy (fun _ ↦ ω₀) (Y o) (G o) := by
+    cases o
+    exacts [IsWeinsteinHomotopy.refl hW, hi _]
+  -- The sets `K i` are pairwise disjoint, since `K i ⊆ U i`.
+  have hKd : Pairwise (Disjoint on K) := fun i j hij ↦ (hUd hij).mono
+    (hW.isCompleteVectorField.subset_of_forall_isMIntegralCurve
+      (hW.contMDiff_field.of_le (by simp)) zero_le_one (hXU i))
+    (hW.isCompleteVectorField.subset_of_forall_isMIntegralCurve
+      (hW.contMDiff_field.of_le (by simp)) zero_le_one (hXU j))
+  -- The index of the model at each point.
+  set c : M → Option ι := fun x ↦ if h : ∃ i, x ∈ K i then some h.choose else none with hc
+  have hc_of_mem {i : ι} {x : M} (hx : x ∈ K i) : c x = some i := by
+    simp only [hc]
+    split
+    · next h =>
+      rw [Option.some.injEq]
+      by_contra hne
+      exact (hKd hne).ne_of_mem h.choose_spec hx rfl
+    · next h => exact absurd ⟨i, hx⟩ h
+  have hc_of_notMem {x : M} (hx : x ∉ ⋃ i, K i) : c x = none := by
+    simp only [hc]
+    split
+    · next h => exact absurd (mem_iUnion.2 ⟨_, h.choose_spec⟩) hx
+    · rfl
+  -- Near each point, the glued family is one of the models, since `K` is locally finite.
+  have hloc (x : M) : ∃ o, ∀ᶠ y in 𝓝 x, ∀ t,
+      Y (c y) t y = Y o t y ∧ G (c y) t y = G o t y := by
+    rcases hKlf.eventually_eq_or_exists_eventually_eq (fun i ↦ (hK i).isClosed) hKd
+      (β := fun y ↦ unitInterval → TangentSpace 𝓘(ℝ, E) y × ℝ)
+      (f₀ := fun y t ↦ (Y none t y, G none t y))
+      (f := fun i y t ↦ (Y (some i) t y, G (some i) t y))
+      (g := fun y t ↦ (Y (c y) t y, G (c y) t y))
+      (fun i y hy ↦ funext fun t ↦ Prod.ext (hXi i t y hy) (hFi i t y hy))
+      (fun i y hy ↦ by simp only [hc_of_mem hy])
+      (fun y hy ↦ by simp only [hc_of_notMem hy]) x with h | ⟨i, h⟩
+    · exact ⟨none, h.mono fun y hy t ↦ Prod.ext_iff.1 (congrFun hy t)⟩
+    · exact ⟨some i, h.mono fun y hy t ↦ Prod.ext_iff.1 (congrFun hy t)⟩
+  have hXj : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ, E).tangent (⊤ : ℕ∞)
+      fun p : unitInterval × M ↦ (⟨p.2, Y (c p.2) p.1 p.2⟩ : TangentBundle 𝓘(ℝ, E) M) :=
+    fun p ↦ by
+    obtain ⟨o, ho⟩ := hloc p.2
+    exact ((hYG o).contMDiff_field p).congr_of_eventuallyEq
+      ((continuous_snd.tendsto p).eventually ho |>.mono fun q hq ↦ by dsimp only; rw [(hq q.1).1])
+  have hWt (t : unitInterval) :
+      IsWeinsteinStructure ω₀ (fun x ↦ Y (c x) t x) (fun x ↦ G (c x) t x) := by
+    refine hW.of_forall_eventuallyEq (fun x ↦ ?_) ?_ (C := max C 0) fun x ↦ ?_
+    · obtain ⟨o, ho⟩ := hloc x
+      exact ⟨Y o t, G o t, (hYG o).isWeinsteinStructure t, ho.mono fun y hy ↦ (hy t).1,
+        ho.mono fun y hy ↦ (hy t).2⟩
+    · exact hW.isCompleteVectorField.of_eqOn_compl_iUnion (hW.contMDiff_field.of_le (by simp))
+        ((hXj.comp (contMDiff_const.prodMk contMDiff_id)).of_le (by simp)) hU hUd hK hXU
+        fun x hx ↦ by rw [hc_of_notMem hx]; rfl
+    · cases c x with
+      | none => simp [hG]
+      | some i => exact le_max_of_le_left (hFf i t x)
+  have hreg (k : ℕ) (t : unitInterval) :
+      IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (fun x ↦ G (c x) t x) (b k) := by
+    refine isRegularValue_iff.2 fun x hx ↦ ?_
+    obtain ⟨o, ho⟩ := hloc x
+    have hfe : (fun y ↦ G (c y) t y) =ᶠ[𝓝 x] G o t := ho.mono fun y hy ↦ (hy t).2
+    have hGb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (G o t) (b k) := by
+      cases o
+      exacts [hbf k, hbi _ k t]
+    exact (isRegularValue_iff.1 hGb x (hfe.self_of_nhds.symm.trans hx)).congr_of_eventuallyEq hfe
+  refine ⟨fun t x ↦ Y (c x) t x, fun t x ↦ G (c x) t x, ⟨isSmoothFamily_const ω₀, hXj,
+    fun p ↦ ?_, hWt, ⟨_, isRegularBarrier_const hb hb' hreg⟩⟩, fun i t x hx ↦ by
+    simp only [hc_of_mem hx, hY, hG, Option.elim_some, and_self], fun t x hx ↦ by
+    simp [hc_of_notMem hx, hY, hG], hreg⟩
+  obtain ⟨o, ho⟩ := hloc p.2
+  exact ((hYG o).contMDiff_function p).congr_of_eventuallyEq
+    ((continuous_snd.tendsto p).eventually ho |>.mono fun q hq ↦ (hq q.1).2)
+
+end Glue
 
 end SymplecticGeometry
 

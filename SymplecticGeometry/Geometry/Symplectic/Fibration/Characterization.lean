@@ -122,7 +122,7 @@ variable {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimens
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
   {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless]
   {F : Type} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
-  [CompactSpace F] [ConnectedSpace F]
+  [CompactSpace F]
   {proj : M → B} {A : MapFiber.Atlas F proj} {σ : closedForms IF F 2}
   {D : Π x : M, Submodule ℝ (TangentSpace IM x)} {hD : IsEhresmannConnection IM IB ∞ proj D}
 
@@ -133,7 +133,7 @@ symplectic trivializations along loops. If a smooth Ehresmann connection `hD` on
 Hamiltonian for `A` and `σ`, then it has a coupling two-form `τ`; this `τ` is closed, restricts
 to `σ` on the fibres, has `D` as its horizontal distribution, and for every `b₀ : B` the flux
 homomorphism `H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` of its connection, based at `b₀`, is zero. -/
-theorem IsHamiltonian.exists_closed_holonomyFluxHom_eq_zero [CompactSpace M]
+theorem IsHamiltonian.exists_closed_holonomyFluxHom_eq_zero [CompactSpace M] [ConnectedSpace F]
     (h : hD.IsHamiltonian A σ.val) (hA : A.IsContMDiff ∞ IB IF IM)
     (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ.val))
     (hσ : SmoothTwoForm.IsSymplectic σ.val)
@@ -155,7 +155,7 @@ section Lift
 variable {τ : SmoothTwoForm IM M}
   {hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ)}
 
-omit [PathConnectedSpace B] [CompactSpace F] [ConnectedSpace F] in
+omit [PathConnectedSpace B] [CompactSpace F] in
 /-- **Wedges with closed one-forms from the base shift the holonomy flux.** Let `τ` be vertically
 closed and restrict to `σ` along a smooth atlas `A` that has symplectic trivializations along
 loops, with a symplectic connection `hD`. Let `b k` be finitely many closed one-forms on `B`, and
@@ -197,7 +197,7 @@ theorem IsSymplectic.holonomyFlux_add_sum_wedge (h : hD.IsSymplectic A σ.val)
 
 /-- **A lift of the flux homomorphism gives a Hamiltonian connection.** Let `A` be a smooth atlas
 of `proj : M → B`, over a path-connected σ-compact base, whose coordinate changes preserve a
-symplectic form `σ` on the compact connected model fibre `F`, and which has symplectic
+symplectic form `σ` on the compact model fibre `F`, and which has symplectic
 trivializations along loops. Let `τ` be a closed two-form on `M` that restricts to `σ` on the
 fibres, with connection `hD`, and `b₀ : B`. If the flux homomorphism
 `H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` of `hD` at `b₀` lifts to a homomorphism `g : H₁(B; ℤ) → H¹_dR(F)`,
@@ -224,8 +224,7 @@ theorem IsSymplectic.exists_isHamiltonian_of_lift [SigmaCompactSpace B]
   -- `τ'` is a symplectic Ehresmann connection.
   have hr' := hr.add_sum_wedge_mpullback one_ne_zero hA.contMDiff_proj Finset.univ
     (fun k ↦ (b k).val) α
-  have hD' := (hr'.isVerticallyNondegenerate hA hσ.isNondegenerate).isEhresmannConnection
-    (hA.isSubmersion ENat.LEInfty.out)
+  have hD' := hr'.isEhresmannConnection hA hσ.isNondegenerate
   have hS' := hD'.isSymplectic_add_sum_wedge hA hfp hr hvc fun k x ↦
     (hα k (proj x) (proj x) (A.mem_baseSet_trivAt (proj x))).1
   refine (MapFiber.Atlas.isHamiltonianFibration_def ..).2 ⟨_, hD',
@@ -245,7 +244,7 @@ theorem IsSymplectic.exists_isHamiltonian_of_lift [SigmaCompactSpace B]
 
 /-- **A lift of the flux homomorphism puts torsion loop transgressions in the flux group.** Let
 `A` be a smooth atlas of `proj : M → B`, over a path-connected base, whose coordinate changes
-preserve a symplectic form `σ` on the compact connected model fibre `F`, and which has symplectic
+preserve a symplectic form `σ` on the compact model fibre `F`, and which has symplectic
 trivializations along loops. Let `τ` be a closed two-form on `M` that restricts to `σ` on the
 fibres, with connection `hD`, and `b₀ : B`, and suppose that the flux homomorphism
 `H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` of `hD` at `b₀` lifts to a homomorphism
@@ -276,7 +275,7 @@ theorem loopTransgression_mem_fluxGroup_of_lift (hA : A.IsContMDiff ∞ IB IF IM
 
 /-- **Torsion loop transgressions in the flux group give a lift of the flux homomorphism.** Let
 `A` be a smooth atlas of `proj : M → B`, over a compact path-connected base, whose coordinate
-changes preserve a symplectic form `σ` on the compact connected model fibre `F`, and which has
+changes preserve a symplectic form `σ` on the compact model fibre `F`, and which has
 symplectic trivializations along loops, and let `b₀ : B`. Let `a ∈ H²_dR(M)` pull back to `[σ]`
 along the inclusion of every fibre read in every chart of `A`, and suppose that for every smooth
 `1`-periodic loop `γ` that agrees on `[0, 1]` with a loop `q` whose class in `H₁(B; ℤ)` is
@@ -310,8 +309,7 @@ theorem exists_closed_of_torsion_loopTransgression [CompactSpace B]
   obtain ⟨τ, hτ, hr, rfl⟩ := A.exists_isClosed_restricts_of_map_eq hA hG
     ((SmoothForm.isClosed_iff_mem_closedForms _).2 σ.prop) ha
   refine ⟨τ, hτ, hr, rfl, ?_⟩
-  have hD := (hr.isVerticallyNondegenerate hA hσ.isNondegenerate).isEhresmannConnection
-    (hA.isSubmersion ENat.LEInfty.out)
+  have hD := hr.isEhresmannConnection hA hσ.isNondegenerate
   -- The flux homomorphism vanishes on torsion: every class is that of a smooth loop at `b₀`.
   have hker : AddCommGroup.torsion _ ≤ (hD.holonomyFluxHom hA hG hσ hL hτ hr b₀).ker := by
     intro x hx
@@ -381,7 +379,7 @@ theorem isHamiltonianFibration_tfae [ConnectedSpace M] (hA : A.IsContMDiff ∞ I
           A.CoordChangeMem A' (SmoothForm.diffeomorphStabilizer σ.val),
       -- The flux homomorphism is defined over a path-connected base, which `B` is, as the
       -- image of the connected `M`.
-      haveI : ConnectedSpace B := A.surjective_proj.connectedSpace hA.contMDiff_proj.continuous
+      haveI : ConnectedSpace B := A.connectedSpace_base
       haveI : PathConnectedSpace B := IB.pathConnectedSpace B
       ∃ (τ : SmoothTwoForm IM M) (hτ : τ.IsClosed) (hr : A.RestrictsTo σ.val τ)
         (g : ((singularChains ℤ).obj (TopCat.of B)).homology 1 →+ deRhamCohomology IF F 1),
@@ -401,15 +399,13 @@ theorem isHamiltonianFibration_tfae [ConnectedSpace M] (hA : A.IsContMDiff ∞ I
           ∀ {Φ : ℝ × F → M} (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ),
             hΦ.loopTransgression a ∈ fluxGroup σ] := by
   -- `B` is the image of `M`, as the fibre is nonempty, so it is compact and path-connected.
-  have hproj := hA.contMDiff_proj.continuous
-  have : CompactSpace B := A.surjective_proj.compactSpace hproj
-  have : ConnectedSpace B := A.surjective_proj.connectedSpace hproj
+  have : CompactSpace B := A.compactSpace_base
+  have : ConnectedSpace B := A.connectedSpace_base
   have : PathConnectedSpace B := IB.pathConnectedSpace B
   have hfp : IsProperMap proj := A.isProperMap_proj
   -- The connection of a closed form that restricts to `σ`.
   have hD {τ : SmoothTwoForm IM M} (hr : A.RestrictsTo σ.val τ) :=
-    (hr.isVerticallyNondegenerate hA hσ.isNondegenerate).isEhresmannConnection
-      (hA.isSubmersion ENat.LEInfty.out)
+    hr.isEhresmannConnection hA hσ.isNondegenerate
   tfae_have 1 → 2 := fun h ↦ by
     obtain ⟨D, hD, h⟩ := (isHamiltonianFibration_def ..).1 h
     exact h.exists_reduction hfp hA

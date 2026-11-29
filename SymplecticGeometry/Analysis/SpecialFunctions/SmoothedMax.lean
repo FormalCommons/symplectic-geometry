@@ -105,8 +105,11 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   maximum. It
   lies in `[min a b - δ / 2, min a b]` (`min_sub_le_smoothedMin`, `smoothedMin_le_min`), so it
   is at most `a` and at most `b` (`smoothedMin_le_left`, `smoothedMin_le_right`). So it
-  is at least `c / 2` for a common lower bound `c ≥ δ` of `a` and `b`
-  (`div_two_le_smoothedMin`), and for `δ ≤ a, b` its reciprocal is at least `1 / a` and `1 / b`
+  is at least `c` when `a` and `b` are at least `c + δ / 2` (`le_smoothedMin_of_add_le`); a
+  smoothed minimum of width `δ` of `s` and of a smoothed minimum of width `ε` of two values at
+  least `s + δ + ε / 2` is `s` (`smoothedMin_smoothedMin_eq_left`); it is at least
+  `c / 2` for a common lower bound `c ≥ δ` of `a` and `b` (`div_two_le_smoothedMin`); and for
+  `δ ≤ a, b` its reciprocal is at least `1 / a` and `1 / b`
   (`one_div_le_one_div_smoothedMin_left`, `one_div_le_one_div_smoothedMin_right`). Its first
   derivative along two functions is again a weighted average (`hasDerivAt_smoothedMin_weighted`,
   `deriv_smoothedMin_weighted`), so it lies between theirs (`min_deriv_le_deriv_smoothedMin`,
@@ -1039,11 +1042,24 @@ theorem min_sub_le_smoothedMin (hδ : 0 < δ) (a b : ℝ) : min a b - δ / 2 ≤
   rw [smoothedMin_def]
   linarith
 
+/-- For `δ > 0`, the smoothed minimum of `a` and `b` is at least `c` when `a` and `b` are both
+at least `c + δ / 2`. -/
+theorem le_smoothedMin_of_add_le (hδ : 0 < δ) {a b c : ℝ} (ha : c + δ / 2 ≤ a)
+    (hb : c + δ / 2 ≤ b) : c ≤ smoothedMin δ a b := by
+  linarith [min_sub_le_smoothedMin hδ a b, le_min ha hb]
+
+/-- For `δ > 0` and `ε > 0`, the smoothed minimum of width `δ` of `s` and of the smoothed minimum
+of width `ε` of `a` and `b` is `s` when `a` and `b` are both at least `s + δ + ε / 2`. -/
+theorem smoothedMin_smoothedMin_eq_left (hδ : 0 < δ) {ε : ℝ} (hε : 0 < ε) {s a b : ℝ}
+    (ha : s + δ + ε / 2 ≤ a) (hb : s + δ + ε / 2 ≤ b) :
+    smoothedMin δ s (smoothedMin ε a b) = s :=
+  smoothedMin_eq_left hδ (le_smoothedMin_of_add_le hε ha hb)
+
 /-- For `δ > 0` and a common lower bound `c ≥ δ` of `a` and `b`, the smoothed minimum is at least
 `c / 2`. -/
 theorem div_two_le_smoothedMin (hδ : 0 < δ) {a b c : ℝ} (hc : δ ≤ c) (ha : c ≤ a)
     (hb : c ≤ b) : c / 2 ≤ smoothedMin δ a b := by
-  linarith [min_sub_le_smoothedMin hδ a b, le_min ha hb]
+  exact le_smoothedMin_of_add_le hδ (by linarith) (by linarith)
 
 /-- For `δ > 0` with `δ ≤ a` and `δ ≤ b`, the reciprocal of the smoothed minimum is at least
 `1 / a`. -/
