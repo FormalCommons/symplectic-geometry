@@ -56,7 +56,8 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
   with `loopConcat_periodic`, `loopConcat_zero`, `loopConcat_one`, `eqOn_loopConcat` (on
   `[0, 1]` it is a concatenation of reparametrizations of `γ₁` and `γ₂`),
   `loopConcat_of_le` and `loopConcat_of_lt` (its values on the two halves of `[0, 1]`),
-  `range_loopConcat_subset` (its values are values of `γ₁` or of `γ₂` on `[0, 1]`) and
+  `range_loopConcat_subset` (its values are values of `γ₁` or of `γ₂` on `[0, 1]`),
+  `apply_loopConcat` (it commutes with applying a map, from `TauCeti.apply_loopwiseTrans`) and
   `ContMDiff.loopConcat`.
 * `SymplecticGeometry.loopConcat_apply_eq_collaredTrans`: on `[0, 1]`, the loop concatenation of
   two curves is the collared concatenation `Path.collaredTrans` of paths that agree with them, so
@@ -294,6 +295,12 @@ theorem range_loopConcat_subset (γ₁ γ₂ : ℝ → X) :
   rintro _ ⟨t, rfl⟩
   exact loopwiseTrans_mem (fun r hr ↦ Or.inl (mem_image_of_mem γ₁ hr))
     fun r hr ↦ Or.inr (mem_image_of_mem γ₂ hr)
+
+/-- A map applied to the loop concatenation of two curves is the loop concatenation of the two
+curves followed by the map. -/
+theorem apply_loopConcat {Y : Type*} (f : X → Y) (γ₁ γ₂ : ℝ → X) (t : ℝ) :
+    f (loopConcat γ₁ γ₂ t) = loopConcat (fun s ↦ f (γ₁ s)) (fun s ↦ f (γ₂ s)) t :=
+  apply_loopwiseTrans f _ _ (0, t)
 
 /-- For two curves with `γ₂ 1 = γ₁ 0`, on `[0, 1]` their loop concatenation is the concatenation
 of `γ₁ ∘ fun r ↦ β (2 r - 1)` and `γ₂ ∘ fun r ↦ β (2 r)`, where `β = Real.smoothTransition`. -/
