@@ -9,9 +9,16 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Coordi
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import TauCeti.Geometry.Diffeomorphism.Group
 public import Mathlib.Topology.FiberBundle.Trivialization
+public import TauCeti.Geometry.Manifold.Instances.AddCircle
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import TauCeti.Geometry.Manifold.ContMDiff.Subtype
+import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Radial
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.FiberwiseGluing
 import SymplecticGeometry.Geometry.Diffeomorphism.SmoothFamily
+import SymplecticGeometry.Geometry.Manifold.Instances.AddCircle
+import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 
 /-!
 # Bundles with homotopic clutching maps are isomorphic
@@ -47,10 +54,30 @@ closed discs of a radius inside the collar, and as the cut-off `k` over each dis
 agree on the overlaps, and `Bundle.Trivialization.glueFiberwiseDiffeomorph`
 (`FiberBundle/FiberwiseGluing.lean`) glues them to a diffeomorphism over `M`.
 
+To compare a coordinate change `g : M → K` on the collar with a loop in `K`, the file deforms
+`g` radially (`SymplecticGeometry.CoordinateDisc.exists_contMDiffOn_radial_homotopy`): for a
+radius `r₀` of the annulus, `h t (φ z) = g (φ (((1 - s t) + s t r₀ / ‖z‖) • z))`, where `s` is
+a smooth step that is `0` up to `t = 1 / 3` and `1` from `t = 2 / 3` on. The new point stays in
+the annulus, since its radius `(1 - s t) ‖z‖ + s t r₀` lies between `‖z‖` and `r₀`, and it
+depends smoothly on `z ≠ 0`, so `h` is smooth when `φ` is, and not only its coordinate. At
+`t = 1` it is `g` read on the circle of radius `r₀` through the phase of `x`. It is the
+straight-line homotopy of Tau Ceti's `StarConvex.radialHomotopy`, there a continuous homotopy
+onto a sphere, run here in the coordinate with a smooth step in time. The loop
+`θ ↦ g (φ (r₀ • AddCircle.toCircle θ))` on `AddCircle 1` is smooth
+(`SymplecticGeometry.CoordinateDisc.contMDiff_loop_of_eq_smul_toCircle`), and so is the angle
+of the phase in `AddCircle 1`, through Tau Ceti's diffeomorphism `AddCircle.diffeomorphCircle`
+(`SymplecticGeometry.CoordinateDisc.contMDiffOn_homeomorphCircle_symm_phase`).
+
 ## Main results
 
 * `SymplecticGeometry.CoordinateDisc.exists_contMDiffOn_cutoff_homotopy`: the cut-off of a
   homotopy of `K`-valued maps along the collar of a coordinate disc.
+* `SymplecticGeometry.CoordinateDisc.exists_contMDiffOn_radial_homotopy`: a `K`-valued map on
+  the collar is smoothly homotopic to the map that reads it on one circle through the phase.
+* `SymplecticGeometry.CoordinateDisc.contMDiff_loop_of_eq_smul_toCircle`: that map, read on a
+  circle of the collar, is a smooth loop.
+* `SymplecticGeometry.CoordinateDisc.contMDiffOn_homeomorphCircle_symm_phase`: the phase, as an
+  angle in `AddCircle 1`, is smooth away from the centre.
 * `SymplecticGeometry.exists_diffeomorph_of_homotopic_clutching`: smoothly homotopic clutching
   maps along the collars of disjoint coordinate discs give bundles that are isomorphic over the
   base.
@@ -182,6 +209,176 @@ theorem exists_contMDiffOn_cutoff_homotopy (φ : CoordinateDisc o)
       (g := fun x ↦ (h (χ x) x : TauCeti.Diff IF F N)⁻¹) h0s hχs').congr fun q hq ↦ ?_
     rw [hkA q.1 hq.1, mul_inv_rev, inv_inv, Subgroup.coe_mul, Subgroup.coe_inv]
   · rw [hkA _ ⟨z, ⟨by linarith, hz₂⟩, rfl⟩, hχ1 z hz₁]
+
+/-! ### Reading a map on the collar as a loop -/
+
+/-- **A map on the collar is homotopic to a loop read through the phase.** Let `φ` be a
+coordinate disc that is `Cⁿ`, with a `Cⁿ` coordinate on its range, let `0 ≤ a < r₀ < b` with
+`r₀ < 2`, and let `g : M → K` be a map into a subgroup `K` of the diffeomorphisms of `F` whose
+uncurried maps `(x, v) ↦ g x v` and `(x, v) ↦ (g x)⁻¹ v` are `Cⁿ` on `A × F`, for the image `A`
+of the annulus `a < ‖z‖ < b`. Then some `h : ℝ → M → K` has `Cⁿ` uncurried maps
+`(t, x, v) ↦ h t x v` and `(t, x, v) ↦ (h t x)⁻¹ v` on `ℝ × A × F`, is constant in `t` for
+`t ≤ 1 / 3` and for `2 / 3 ≤ t`, and on `A` is `g` at `t = 0` and, at `t = 1`, is `g` at the
+point `φ w` of radius `r₀` with the phase of `x`: `w = r₀ • φ.phase x`. -/
+theorem exists_contMDiffOn_radial_homotopy (φ : CoordinateDisc o)
+    (hφ : ContMDiffOn I 𝓘(ℝ, ℂ) n φ.coord (range φ)) (hφ' : ContMDiff 𝓘(ℝ, ℂ) I n φ)
+    {a r₀ b : ℝ} (ha : 0 ≤ a) (har : a < r₀) (hrb : r₀ < b) (hr₀ : r₀ < 2) {g : M → K}
+    (hg : ContMDiffOn (I.prod IF) IF n (fun p : M × F ↦ (g p.1 : TauCeti.Diff IF F N) p.2)
+      ((φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}) ×ˢ univ))
+    (hg' : ContMDiffOn (I.prod IF) IF n
+      (fun p : M × F ↦ ((g p.1)⁻¹ : TauCeti.Diff IF F N) p.2)
+      ((φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}) ×ˢ univ)) :
+    ∃ h : ℝ → M → K,
+      ContMDiffOn ((𝓘(ℝ, ℝ).prod I).prod IF) IF n
+        (fun p : (ℝ × M) × F ↦ (h p.1.1 p.1.2 : TauCeti.Diff IF F N) p.2)
+        ((univ ×ˢ (φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b})) ×ˢ univ) ∧
+      ContMDiffOn ((𝓘(ℝ, ℝ).prod I).prod IF) IF n
+        (fun p : (ℝ × M) × F ↦ ((h p.1.1 p.1.2)⁻¹ : TauCeti.Diff IF F N) p.2)
+        ((univ ×ˢ (φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b})) ×ˢ univ) ∧
+      (∀ t ≤ 1 / 3, h t = h 0) ∧ (∀ t, 2 / 3 ≤ t → h t = h 1) ∧
+      (∀ x ∈ φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}, h 0 x = g x) ∧
+      ∀ x ∈ φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}, ∀ w : ball,
+        (w : ℂ) = r₀ • (φ.phase x : ℂ) → h 1 x = g (φ w) := by
+  set A := φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}
+  have hAr : A ⊆ range φ := image_subset_range _ _
+  have hr₀0 : 0 ≤ r₀ := ha.trans har.le
+  -- `φ`, extended to `ℂ`, is `Cⁿ` on the ball.
+  set Φ : ℂ → M := Subtype.val.extend φ fun _ ↦ φ 0
+  have hΦ (z : ball) : Φ z = φ z := Subtype.val_injective.extend_apply _ _ z
+  have hΦs : ContMDiffOn 𝓘(ℝ, ℂ) I n Φ ball := fun z hz ↦
+    ((hφ' ⟨z, hz⟩).extend_subtypeVal _).contMDiffWithinAt
+  -- The time, reparametrized by a smooth step that is `0` up to `1 / 3` and `1` from `2 / 3` on.
+  set s : ℝ → ℝ := fun t ↦ Real.smoothTransition (3 * t - 1)
+  have hs : ContDiff ℝ n s :=
+    Real.smoothTransition.contDiff.comp ((contDiff_const.mul contDiff_id).sub contDiff_const)
+  have hs01 (t : ℝ) : s t ∈ Icc (0 : ℝ) 1 :=
+    ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩
+  have hs0 {t : ℝ} (ht : t ≤ 1 / 3) : s t = 0 :=
+    Real.smoothTransition.zero_of_nonpos (by linarith)
+  have hs1 {t : ℝ} (ht : 2 / 3 ≤ t) : s t = 1 :=
+    Real.smoothTransition.one_of_one_le (by linarith)
+  -- The radial deformation in the coordinate.
+  set q : ℝ × ℂ → ℂ := fun p ↦ ((1 - s p.1) + s p.1 * (r₀ / ‖p.2‖)) • p.2
+  have hq : ContDiffOn ℝ n q (univ ×ˢ {0}ᶜ) := fun p hp ↦ by
+    have hp0 : p.2 ≠ 0 := hp.2
+    have hn : ContDiffAt ℝ n (fun p : ℝ × ℂ ↦ ‖p.2‖) p :=
+      (contDiffAt_norm ℝ hp0).comp _ contDiffAt_snd
+    exact (((contDiffAt_const.sub (hs.contDiffAt.comp _ contDiffAt_fst)).add
+      ((hs.contDiffAt.comp _ contDiffAt_fst).mul (contDiffAt_const.div hn
+        (norm_ne_zero_iff.2 hp0)))).smul contDiffAt_snd).contDiffWithinAt
+  set y : ℝ → M → ℂ := fun t x ↦ q (t, φ.coord x)
+  have hyz (t : ℝ) (z : ball) (hz : z ∈ {z : ball | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}) :
+      ∃ w : ball, (w : ℂ) = y t (φ z) ∧ w ∈ {z : ball | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b} := by
+    have hz0 : (z : ℂ) ≠ 0 := norm_pos_iff.1 (ha.trans_lt hz.1)
+    obtain ⟨h₀, h₁⟩ := hs01 t
+    have hz0' : 0 < ‖(z : ℂ)‖ := norm_pos_iff.2 hz0
+    have hnorm : ‖y t (φ z)‖ = (1 - s t) * ‖(z : ℂ)‖ + s t * r₀ := by
+      have hc : 0 ≤ (1 - s t) + s t * (r₀ / ‖(z : ℂ)‖) :=
+        add_nonneg (sub_nonneg.2 h₁) (mul_nonneg h₀ (div_nonneg hr₀0 hz0'.le))
+      simp only [y, q, coord_apply, norm_smul, Real.norm_of_nonneg hc]
+      field_simp
+    have hz2 : ‖(z : ℂ)‖ < 2 := mem_ball_iff.1 z.property
+    -- The new radius lies between `‖z‖` and `r₀`.
+    have hlo : min ‖(z : ℂ)‖ r₀ ≤ ‖y t (φ z)‖ := by
+      rw [hnorm]
+      nlinarith [mul_le_mul_of_nonneg_left (min_le_left ‖(z : ℂ)‖ r₀) (sub_nonneg.2 h₁),
+        mul_le_mul_of_nonneg_left (min_le_right ‖(z : ℂ)‖ r₀) h₀]
+    have hhi : ‖y t (φ z)‖ ≤ max ‖(z : ℂ)‖ r₀ := by
+      rw [hnorm]
+      nlinarith [mul_le_mul_of_nonneg_left (le_max_left ‖(z : ℂ)‖ r₀) (sub_nonneg.2 h₁),
+        mul_le_mul_of_nonneg_left (le_max_right ‖(z : ℂ)‖ r₀) h₀]
+    exact ⟨⟨y t (φ z), mem_ball_iff.2 (hhi.trans_lt (max_lt hz2 hr₀))⟩, rfl,
+      (lt_min hz.1 har).trans_le hlo, hhi.trans_lt (max_lt hz.2 hrb)⟩
+  have hhA (t : ℝ) (x : M) (hx : x ∈ A) :
+      ∃ w : ball, (w : ℂ) = y t x ∧ φ w ∈ A := by
+    obtain ⟨z, hz, rfl⟩ := hx
+    obtain ⟨w, hw, hwA⟩ := hyz t z hz
+    exact ⟨w, hw, mem_image_of_mem _ hwA⟩
+  have hY : ContMDiffOn (𝓘(ℝ, ℝ).prod I) I n (fun p : ℝ × M ↦ Φ (y p.1 p.2)) (univ ×ˢ A) := by
+    refine hΦs.comp (hq.contMDiffOn.comp (contMDiffOn_fst.prodMk_space
+      (hφ.comp contMDiffOn_snd fun p (hp : p ∈ univ ×ˢ A) ↦ hAr hp.2)) fun p hp ↦ ⟨trivial, ?_⟩)
+      fun p hp ↦ ?_
+    · obtain ⟨z, hz, hzp⟩ := hp.2
+      simp only [mem_compl_singleton_iff, ← hzp, coord_apply]
+      exact norm_pos_iff.1 (ha.trans_lt hz.1)
+    · obtain ⟨w, hw, -⟩ := hhA p.1 p.2 hp.2
+      rw [mem_preimage, ← hw]
+      exact w.property
+  have hYA (p : ℝ × M) (hp : p ∈ univ ×ˢ A) : Φ (y p.1 p.2) ∈ A := by
+    obtain ⟨w, hw, hwA⟩ := hhA p.1 p.2 hp.2
+    rwa [← hw, hΦ]
+  have hcomp : ContMDiffOn ((𝓘(ℝ, ℝ).prod I).prod IF) (I.prod IF) n
+      (fun p : (ℝ × M) × F ↦ (Φ (y p.1.1 p.1.2), p.2)) ((univ ×ˢ A) ×ˢ univ) :=
+    (hY.comp contMDiffOn_fst fun p (hp : p ∈ (univ ×ˢ A) ×ˢ univ) ↦ hp.1).prodMk contMDiffOn_snd
+  have hmaps : MapsTo (fun p : (ℝ × M) × F ↦ (Φ (y p.1.1 p.1.2), p.2)) ((univ ×ˢ A) ×ˢ univ)
+      (A ×ˢ univ) := fun p hp ↦ ⟨hYA p.1 hp.1, trivial⟩
+  -- The family `h t x = g (φ (y t x))`.
+  set h : ℝ → M → K := fun t x ↦ g (Φ (y t x))
+  have hyc {t t' : ℝ} (htt' : s t = s t') : h t = h t' := by
+    simp only [h, y, q, htt']
+  refine ⟨h, hg.comp hcomp hmaps, hg'.comp hcomp hmaps, fun t ht ↦ hyc (by rw [hs0 ht,
+    hs0 (by norm_num)]), fun t ht ↦ hyc (by rw [hs1 ht, hs1 (by norm_num)]), ?_, ?_⟩
+  · rintro _ ⟨z, -, rfl⟩
+    simp only [h, y, q, hs0 (show (0 : ℝ) ≤ 1 / 3 by norm_num), coord_apply, sub_zero, zero_mul,
+      add_zero, one_smul, hΦ]
+  · rintro _ ⟨z, hz, rfl⟩ w hw
+    have hz0 : (z : ℂ) ≠ 0 := norm_pos_iff.1 (ha.trans_lt hz.1)
+    have hwz : (w : ℂ) = y 1 (φ z) := by
+      rw [hw, coe_phase_apply φ hz0]
+      simp only [y, q, hs1 (show (2 / 3 : ℝ) ≤ 1 by norm_num), coord_apply, sub_self, zero_add,
+        one_mul, Complex.real_smul, Complex.ofReal_div]
+      ring
+    simp only [h, ← hwz, hΦ]
+
+/-- **The loop read on a circle of the collar is smooth.** Let `φ` be a `Cⁿ` coordinate disc,
+let `a < r₀ < b` with `0 ≤ r₀ < 2`, and let `g : M → K` have `Cⁿ` uncurried maps
+`(x, v) ↦ g x v` and `(x, v) ↦ (g x)⁻¹ v` on `A × F`, for the image `A` of the annulus
+`a < ‖z‖ < b`. If `γ : AddCircle 1 → K` is `g` on the circle of radius `r₀`,
+`γ θ = g (φ (r₀ • AddCircle.toCircle θ))`, then the uncurried maps `(θ, v) ↦ γ θ v` and
+`(θ, v) ↦ (γ θ)⁻¹ v` are `Cⁿ`. -/
+theorem contMDiff_loop_of_eq_smul_toCircle (φ : CoordinateDisc o)
+    (hφ' : ContMDiff 𝓘(ℝ, ℂ) I n φ) {a r₀ b : ℝ} (har : a < r₀) (hrb : r₀ < b) (hr₀ : 0 ≤ r₀)
+    (hr₂ : r₀ < 2) {g : M → K}
+    (hg : ContMDiffOn (I.prod IF) IF n (fun p : M × F ↦ (g p.1 : TauCeti.Diff IF F N) p.2)
+      ((φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}) ×ˢ univ))
+    (hg' : ContMDiffOn (I.prod IF) IF n
+      (fun p : M × F ↦ ((g p.1)⁻¹ : TauCeti.Diff IF F N) p.2)
+      ((φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}) ×ˢ univ))
+    {γ : AddCircle (1 : ℝ) → K}
+    (hγ : ∀ θ (w : ball), (w : ℂ) = r₀ • (AddCircle.toCircle θ : ℂ) → γ θ = g (φ w)) :
+    ContMDiff (𝓘(ℝ).prod IF) IF n
+        (fun p : AddCircle (1 : ℝ) × F ↦ (γ p.1 : TauCeti.Diff IF F N) p.2) ∧
+      ContMDiff (𝓘(ℝ).prod IF) IF n
+        (fun p : AddCircle (1 : ℝ) × F ↦ ((γ p.1)⁻¹ : TauCeti.Diff IF F N) p.2) := by
+  -- The circle of radius `r₀`, as a map to the ball.
+  have hnorm (θ : AddCircle (1 : ℝ)) : ‖r₀ • (AddCircle.toCircle θ : ℂ)‖ = r₀ := by
+    rw [norm_smul, Circle.norm_coe, mul_one, Real.norm_of_nonneg hr₀]
+  set c : AddCircle (1 : ℝ) → ball := fun θ ↦ ⟨_, mem_ball_iff.2 ((hnorm θ).trans_lt hr₂)⟩
+  have hc : ContMDiff 𝓘(ℝ) 𝓘(ℝ, ℂ) n c := (TauCeti.ContMDiff.subtypeVal_comp_iff ball c).1
+    ((contDiff_const_smul r₀).comp_contMDiff (AddCircle.contMDiff_coe_toCircle n))
+  have hcomp : ContMDiff (𝓘(ℝ).prod IF) (I.prod IF) n
+      (fun p : AddCircle (1 : ℝ) × F ↦ (φ (c p.1), p.2)) :=
+    ((hφ'.comp hc).comp contMDiff_fst).prodMk contMDiff_snd
+  have hmaps : MapsTo (fun p : AddCircle (1 : ℝ) × F ↦ (φ (c p.1), p.2)) univ
+      ((φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}) ×ˢ univ) := fun p _ ↦
+    ⟨⟨c p.1, by simp only [c, mem_ofPred_eq, hnorm]; exact ⟨har, hrb⟩, rfl⟩, trivial⟩
+  have hγc (θ : AddCircle (1 : ℝ)) : γ θ = g (φ (c θ)) := hγ θ (c θ) rfl
+  refine ⟨contMDiffOn_univ.1 ((hg.comp hcomp.contMDiffOn hmaps).congr fun p _ ↦ ?_),
+    contMDiffOn_univ.1 ((hg'.comp hcomp.contMDiffOn hmaps).congr fun p _ ↦ ?_)⟩ <;>
+    simp only [hγc, Function.comp_apply]
+
+/-- **A smooth angle on the collar.** If the coordinate of a coordinate disc `φ` is `Cⁿ` on the
+range of `φ`, then the angle `x ↦ θ x` in `AddCircle 1` with `AddCircle.toCircle (θ x) =
+φ.phase x`, the inverse of Mathlib's `AddCircle.homeomorphCircle` applied to the phase, is `Cⁿ`
+on the points of that range where the coordinate does not vanish. -/
+theorem contMDiffOn_homeomorphCircle_symm_phase (φ : CoordinateDisc o)
+    (hφ : ContMDiffOn I 𝓘(ℝ, ℂ) n φ.coord (range φ)) :
+    ContMDiffOn I 𝓘(ℝ) n (fun x ↦ (AddCircle.homeomorphCircle one_ne_zero).symm (φ.phase x))
+      {x ∈ range φ | φ.coord x ≠ 0} := by
+  have h := (AddCircle.diffeomorphCircle (1 : ℝ) n).symm.contMDiff.comp_contMDiffOn
+    ((Circle.contMDiffOn_exp_arg (n := n)).comp (hφ.mono (sep_subset _ _)) fun _ hx ↦ hx.2)
+  exact h.congr fun x _ ↦ by
+    simp only [Function.comp_apply, AddCircle.coe_diffeomorphCircle_symm, phase_def]
 
 end CoordinateDisc
 
