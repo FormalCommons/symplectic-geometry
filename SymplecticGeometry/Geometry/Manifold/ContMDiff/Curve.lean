@@ -24,6 +24,8 @@ of Tau Ceti's `TauCeti.exists_contMDiff_curve`, preceded by the flattening.
 
 ## Main results
 
+* `TauCeti.curveConcat_zero`, `TauCeti.curveConcat_one`: a concatenation of two curves starts
+  where the first one starts and ends where the second one ends.
 * `ContMDiff.curveConcat_comp_smoothTransition`: two smooth curves that meet, flattened at their
   ends and concatenated, give a smooth curve.
 * `TauCeti.exists_contMDiff_curve_trans`, `TauCeti.exists_contMDiff_curve_symm`: transitivity and
@@ -41,18 +43,15 @@ section Concat
 
 variable {X : Type*}
 
-/-- The concatenation of `γ₁ ∘ Real.smoothTransition` and `γ₂ ∘ Real.smoothTransition` starts at
-`γ₁ 0`. -/
-theorem curveConcat_comp_smoothTransition_zero (γ₁ γ₂ : ℝ → X) :
-    curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition) 0 = γ₁ 0 := by
-  rw [curveConcat_of_le (by norm_num), mul_zero, comp_apply, Real.smoothTransition.zero]
+/-- The concatenation of two curves takes at `0` the value of the first curve at `0`. -/
+theorem curveConcat_zero (γ₁ γ₂ : ℝ → X) : curveConcat γ₁ γ₂ 0 = γ₁ 0 := by
+  rw [curveConcat_of_le (by norm_num), mul_zero]
 
-/-- The concatenation of `γ₁ ∘ Real.smoothTransition` and `γ₂ ∘ Real.smoothTransition` ends at
-`γ₂ 1`. -/
-theorem curveConcat_comp_smoothTransition_one (γ₁ γ₂ : ℝ → X) :
-    curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition) 1 = γ₂ 1 := by
-  rw [curveConcat_of_lt (by norm_num), comp_apply, show (3 * 1 - 2 : ℝ) = 1 by norm_num,
-    Real.smoothTransition.one]
+/-- The concatenation of two curves takes at `1` the value of the second curve at `1`. -/
+@[simp]
+theorem curveConcat_one (γ₁ γ₂ : ℝ → X) : curveConcat γ₁ γ₂ 1 = γ₂ 1 := by
+  rw [curveConcat_of_lt (by norm_num)]
+  norm_num
 
 end Concat
 
@@ -79,12 +78,11 @@ theorem exists_contMDiff_curve_trans {x y z : M}
   obtain ⟨γ₁, hγ₁, h₁₀, h₁₁⟩ := h₁
   obtain ⟨γ₂, hγ₂, h₂₀, h₂₁⟩ := h₂
   exact ⟨_, hγ₁.curveConcat_comp_smoothTransition hγ₂ (h₁₁.trans h₂₀.symm),
-    (curveConcat_comp_smoothTransition_zero γ₁ γ₂).trans h₁₀,
-    (curveConcat_comp_smoothTransition_one γ₁ γ₂).trans h₂₁⟩
+    by simp [h₁₀], by simp [h₂₁]⟩
 
 /-- **Joining by smooth curves is symmetric.** If a `C^n` curve runs from `x` at time `0` to `y`
 at time `1`, then a `C^n` curve runs from `y` to `x`: the same curve run backwards. -/
-theorem exists_contMDiff_curve_symm {x y : M}
+theorem exists_contMDiff_curve_symm {n : WithTop ℕ∞} {x y : M}
     (h : ∃ γ : ℝ → M, ContMDiff 𝓘(ℝ, ℝ) I n γ ∧ γ 0 = x ∧ γ 1 = y) :
     ∃ γ : ℝ → M, ContMDiff 𝓘(ℝ, ℝ) I n γ ∧ γ 0 = y ∧ γ 1 = x := by
   obtain ⟨γ, hγ, h₀, h₁⟩ := h

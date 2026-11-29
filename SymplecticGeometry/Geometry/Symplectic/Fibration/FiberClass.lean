@@ -386,10 +386,12 @@ theorem IsSymplectic.eventually_fiberClass_eq (h : hD.IsSymplectic A σ) (hfp : 
       hη (hA.contMDiffOn_trivAt p) (hA.contMDiffOn_trivAt_symm p) hηe k
   -- Join `η` to a curve `δ` from `b` to `b₀`: transport along the result is the composite.
   obtain ⟨δ, hδ, hδ0, hδ1⟩ := hex
+  have h₀ : curveConcat (η ∘ Real.smoothTransition) (δ ∘ Real.smoothTransition) 0 = b' := by
+    simp [hη₀]
+  have h₁ : curveConcat (η ∘ Real.smoothTransition) (δ ∘ Real.smoothTransition) 1 = b₀ := by
+    simp [hδ1]
   rw [h.fiberClass_eq hfp hA hL c hb'
-      (hη.curveConcat_comp_smoothTransition hδ (hη₁.trans hδ0.symm))
-      ((curveConcat_comp_smoothTransition_zero η δ).trans hη₀)
-      ((curveConcat_comp_smoothTransition_one η δ).trans hδ1),
+      (hη.curveConcat_comp_smoothTransition hδ (hη₁.trans hδ0.symm)) h₀ h₁,
     h.fiberClass_eq hfp hA hL c hb hδ hδ0 hδ1]
   refine LinearMap.congr_fun (deRhamCohomology.map_eq_of_eq_comp_of_map_eq_id Tη.contMDiff _ _
     (funext fun v ↦ ?_) hid) c
