@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianHolonomy
 import SymplecticGeometry.Geometry.Symplectic.Flux.FluxGroup
 import SymplecticGeometry.Geometry.Symplectic.Flux.Kernel
 import TauCeti.Topology.Homotopy.AddCircle
+import SymplecticGeometry.Topology.Path
 
 /-!
 # The flux of the holonomy of a symplectic connection
@@ -664,7 +665,8 @@ theorem isHamiltonian_iff_holonomyFluxHom_eq_zero (hA : A.IsContMDiff ∞ IB IF 
     fun hz γ hγ hγp hγ0 ↦ ?_⟩
   · obtain ⟨γ, hγ, hγp, q, hq, rfl⟩ := exists_contMDiff_periodic_rep (J := IB) ⊤ g
     rw [holonomyFluxLoopHom_apply hA hG hσ hL hτ hr hγ hγp hq, toAdd_ofAdd,
-      hz γ hγ hγp (by simpa using (hq 0).symm), AddMonoidHom.zero_apply]
+      hz γ hγ hγp (Path.apply_zero_eq_source_of_forall_apply_eq hq),
+      AddMonoidHom.zero_apply]
   · -- The loop at `b₀` traced by `γ` over the period `[0, 1]`.
     rw [← holonomyFluxHom_loopClass hA hG hσ hL hτ hr hγ hγp
       (q := (hγp.loop hγ.continuous 0).cast hγ0.symm hγ0.symm) fun _ ↦ by simp, hz,

@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
 import SymplecticGeometry.GroupTheory.TorsionLift
 import TauCeti.Geometry.Manifold.DeRham.FiniteDimensional
 import TauCeti.Topology.Homotopy.AddCircle
+import SymplecticGeometry.Topology.Path
 
 /-!
 # The characterization of Hamiltonian fibrations over loops
@@ -289,7 +290,7 @@ theorem forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker
   obtain ⟨γ, hγ, hγp, q, hq, rfl⟩ :=
     FundamentalGroup.exists_contMDiff_periodic_rep (J := IB) ⊤ g
   rw [HurewiczOne.hurewiczHomologyAddEquiv_ofMul_of_mk] at hx ⊢
-  obtain rfl : γ 0 = b₀ := by simpa using (hq 0).symm
+  obtain rfl : γ 0 = b₀ := Path.apply_zero_eq_source_of_forall_apply_eq hq
   obtain ⟨Φ, hΦ⟩ := (MapFiber.Atlas.hasSymplecticTrivializationsAlongLoops_def ..).1 hL γ hγ hγp
   exact (key hγ hγp hq hΦ).1 (ht hγ hγp hq hx hΦ)
 

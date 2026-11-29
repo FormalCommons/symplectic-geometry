@@ -23,6 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.BoundsSmoothDisc
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Continuity
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
+import SymplecticGeometry.Topology.Path
 
 /-!
 # Symplectic trivializations over an open set of the base
@@ -289,7 +290,7 @@ theorem loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc
   obtain ⟨τ, rfl⟩ := deRhamCohomology.mk_surjective IM 2 a
   refine deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero
     fun c hc _ x q hq ↦ ?_
-  have hc₀ : c 0 = x := by simpa using (hq 0).symm
+  have hc₀ : c 0 = x := Path.apply_zero_eq_source_of_forall_apply_eq hq
   have hc₁ : c 1 = x := by simpa using (hq 1).symm
   rw [IsSymplecticTrivializationAlong.homologyPeriod_loopTransgression _ τ (hc.of_le (by simp)) hq,
     neg_eq_zero]
@@ -516,7 +517,7 @@ theorem transgressionHom_mem_fluxGroup_iff (hA : A.IsContMDiff ∞ IB IF IM)
     FundamentalGroup.exists_contMDiff_periodic_rep (J := IB) ⊤ g
   rw [HurewiczOne.hurewiczHomologyAddEquiv_ofMul_of_mk,
     ContinuousMap.singularHomologyMap_loopClass]
-  obtain rfl : γ 0 = b₀ := by simpa using (hq 0).symm
+  obtain rfl : γ 0 = b₀ := Path.apply_zero_eq_source_of_forall_apply_eq hq
   have hγ' : ContMDiff 𝓘(ℝ, ℝ) IB ∞ (Subtype.val ∘ γ) := contMDiff_subtypeVal.comp hγ
   have hb := A.mem_baseSet_trivAt ((γ 0 : U) : B)
   rw [Bundle.Trivialization.transgressionHom_loopClass hΦ hU _ hγ hγp hq,
