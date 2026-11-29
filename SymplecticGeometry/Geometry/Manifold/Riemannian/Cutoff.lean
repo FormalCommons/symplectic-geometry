@@ -8,11 +8,9 @@ module
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Geometry.Manifold.Riemannian.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-public import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Geometry.Manifold.Algebra.Structures
 import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import Mathlib.Topology.Separation.Basic
-import TauCeti.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
 import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
@@ -43,7 +41,8 @@ and vanishes to first order on `K`. Read in the chart, `h` is `C²`
 The Euclidean cut-off `b` of the `δ`-thickening of `K̃`
 (`SymplecticGeometry.exists_contDiff_cutoff_cthickening`) is supported where `d ≤ 3 δ` and has
 `‖db‖ ≤ 1 / δ`, so `|h| * ‖db‖ ≤ 9 A δ`
-(`SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`). Pulled back by `ψ`
+(`SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`, in
+`SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening`). Pulled back by `ψ`
 and extended by `0`, its differential is at most a constant times `‖db‖`, the constant depending
 only on `ψ` and a compact set of the chart containing the support, since the differential of `ψ`
 is bounded there for the Riemannian
@@ -58,8 +57,6 @@ on which `h` vanishes to first order.
 * `IsCompact.exists_cutoff_of_forall_subset_chart_source`: if every compact subset of `K` inside
   the source of a chart has cut-offs whose differential is as small as wanted against `h`, so has
   `K`.
-* `SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`: the Euclidean
-  estimate `|f| * ‖db‖ ≤ 9 A δ` for `|f| ≤ A d²` and a cut-off `b` of the `δ`-thickening.
 * `IsCompact.exists_cutoff_of_subset_chart_source`: the cut-off for a compact set inside the
   source of one chart of a boundaryless manifold, when `h` is `C²` near `K` and `h` and `dh`
   vanish on `K`.
@@ -193,35 +190,6 @@ theorem IsCompact.exists_cutoff_of_forall_subset_chart_source {h : M → ℝ} {K
   gcongr
   rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
   nlinarith
-
-/-! ### The Euclidean estimate -/
-
-namespace SymplecticGeometry
-
-/-- Let `b : E → ℝ` be supported in the closed `3 δ`-thickening of `K`, with derivative of norm at
-most `1 / δ`, and let `|f| ≤ A d²` on that thickening, `d` the distance to `K` and `A ≥ 0`. Then
-`|f| * ‖db‖ ≤ 9 A δ` everywhere. -/
-theorem abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening {f b : E → ℝ} {K : Set E}
-    {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) (hb : tsupport b ⊆ Metric.cthickening (3 * δ) K)
-    (hbd : ∀ y, ‖fderiv ℝ b y‖ ≤ 1 / δ)
-    (hf : ∀ y ∈ Metric.cthickening (3 * δ) K, |f y| ≤ A * Metric.infDist y K ^ 2) (y : E) :
-    |f y| * ‖fderiv ℝ b y‖ ≤ 9 * A * δ := by
-  by_cases hyb : y ∈ tsupport b
-  · have hy3 := hb hyb
-    have hKne : K.Nonempty := by
-      by_contra hne
-      rw [not_nonempty_iff_eq_empty.1 hne, Metric.cthickening_empty] at hy3
-      exact hy3
-    have hdist : Metric.infDist y K ≤ 3 * δ :=
-      (TauCeti.mem_cthickening_iff_infDist_le hKne (by positivity)).1 hy3
-    have hfy : |f y| ≤ A * (3 * δ) ^ 2 :=
-      (hf y hy3).trans (by gcongr; exact Metric.infDist_nonneg)
-    calc |f y| * ‖fderiv ℝ b y‖ ≤ A * (3 * δ) ^ 2 * (1 / δ) := by gcongr; exact hbd y
-      _ = 9 * A * δ := by field_simp; ring
-  · rw [fderiv_of_notMem_tsupport ℝ hyb, norm_zero, mul_zero]
-    positivity
-
-end SymplecticGeometry
 
 /-! ### The cut-off inside one chart -/
 
