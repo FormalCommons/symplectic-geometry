@@ -25,7 +25,10 @@ Struwe's shapes away from the cylinder: `√(log (r / δ))` is at least `2 / 3` 
 `log 2 > 4 / 9` (`Real.two_div_three_le_sqrt_log_div`), so that the slope is at most `3 / 2`
 there (`Real.one_div_sqrt_log_div_le_three_div_two`); it is at most `1` up to `2 δ`, as
 `log 2 < 1` (`Real.sqrt_log_div_le_one`), and at most `13 / 10` up to `9 δ / 2`, as
-`log (9 / 2) ≤ 169 / 100` (`Real.sqrt_log_div_le_thirteen_div_ten`).
+`log (9 / 2) ≤ 169 / 100` (`Real.sqrt_log_div_le_thirteen_div_ten`). Up to `3 δ`,
+`log (r / δ)` is at most `11 / 10`, as `3 < exp (11 / 10)` (`Real.log_div_le_eleven_div_ten`), so
+that the slope is at least `20 / 21` there
+(`Real.twenty_div_twenty_one_le_one_div_sqrt_log_div`).
 
 ## References
 
@@ -101,6 +104,23 @@ theorem sqrt_log_div_le_thirteen_div_ten {δ r : ℝ} (hδ : 0 < δ) (hr : 0 < r
     nlinarith
   rw [sqrt_le_left (by norm_num)]
   linarith
+
+/-- For `0 < δ` and `0 < r ≤ 3 δ`, `log (r / δ) ≤ 11 / 10`, since `3 < exp (11 / 10)`. -/
+theorem log_div_le_eleven_div_ten {δ r : ℝ} (hδ : 0 < δ) (hr : 0 < r) (hr₃ : r ≤ 3 * δ) :
+    log (r / δ) ≤ 11 / 10 := by
+  rw [log_le_iff_le_exp (div_pos hr hδ), div_le_iff₀ hδ,
+    show (11 / 10 : ℝ) = 1 + 1 / 10 by norm_num, exp_add]
+  have hq := quadratic_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 10)
+  have : (3 : ℝ) ≤ exp 1 * exp (1 / 10) := by nlinarith [exp_one_gt_d9, exp_pos 1]
+  nlinarith
+
+/-- For `0 < δ < r ≤ 3 δ`, `20 / 21 ≤ 1 / √(log (r / δ))`, since `log (r / δ) ≤ 11 / 10`. -/
+theorem twenty_div_twenty_one_le_one_div_sqrt_log_div {δ r : ℝ} (hδ : 0 < δ) (hr : δ < r)
+    (hr₃ : r ≤ 3 * δ) : 20 / 21 ≤ 1 / √(log (r / δ)) := by
+  have hL : 0 < log (r / δ) := log_pos ((one_lt_div hδ).2 hr)
+  have hL' := log_div_le_eleven_div_ten hδ (hδ.trans hr) hr₃
+  rw [le_div_iff₀ (sqrt_pos.2 hL)]
+  nlinarith [sq_sqrt hL.le, sqrt_nonneg (log (r / δ))]
 
 end Real
 
