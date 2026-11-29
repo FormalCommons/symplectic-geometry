@@ -100,10 +100,9 @@ theorem two_div_three_le_deriv_gluedLeafFamily {u : ℝ} (hδ : 0 ≤ δ)
     (hslope : ∀ ℓ ∈ Icc (-8 * δ) 1, χ ℓ δ ≤ N * (r₀ + δ) → ∀ r, δ < r → 2 / 3 ≤ deriv (χ ℓ) r)
     (hu : u ∈ Icc (-64 * δ ^ 2) 1) (hrₐ : δ ≤ rₐ) (hle : gluedLeafFamily χ u rₐ ≤ N * (r₀ + δ))
     {r : ℝ} (hr : δ < r) : 2 / 3 ≤ deriv (gluedLeafFamily χ u) r := by
-  have hδu := (monotoneOn_gluedLeafFamily hδ hmono hu (mem_Ici.2 le_rfl) (mem_Ici.2 hrₐ) hrₐ).trans
-    hle
-  rw [gluedLeafFamily_of_le_one hu.2] at hδu ⊢
-  exact hslope _ (signedSqrt_mem_Icc_neg_eight_mul hδ hu) hδu r hr
+  obtain ⟨ℓ, hℓ, hℓu⟩ := gluedLeafFamily_mem_image hδ hu
+  rw [← hℓu] at hle ⊢
+  exact hslope ℓ hℓ ((hmono ℓ hℓ (mem_Ici.2 le_rfl) (mem_Ici.2 hrₐ) hrₐ).trans hle) r hr
 
 variable {ψ : ℝ → ℝ → ℝ} {u₃ u₃' u₄ r₂ uB ε : ℝ}
 
