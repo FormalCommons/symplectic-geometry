@@ -89,7 +89,11 @@ For multiplication by `i` on complex normed spaces,
 For fields of endomorphisms and of operators that are `C^n` at a point, the
 fields of their complex-antilinear and complex-linear parts are `C^n` there
 (`ContDiffAt.complexAntilinearPartContinuousLinearMap`,
-`ContDiffAt.complexLinearPartContinuousLinearMap`). Changing the endomorphism of the source
+`ContDiffAt.complexLinearPartContinuousLinearMap`), and where the two fields are differentiable,
+the derivative of the field of complex-linear parts at `x` sends `a` to the complex-linear part
+of the derivative of the operators in the direction `a`, minus half of `J'` composed with the
+operator and with the derivative of the endomorphisms in that direction
+(`HasFDerivAt.complexLinearPartContinuousLinearMap`). Changing the endomorphism of the source
 from `J₂` to `J₁` moves the value at `v` of Tau Ceti's `TauCeti.complexLinearPart` of a continuous
 operator `F` by at most `½ ‖F‖ ‖J₁ - J₂‖ ‖v‖`, when the endomorphism of the target does not increase
 norms (`TauCeti.norm_complexLinearPart_apply_sub_complexLinearPart_apply_le`).
@@ -641,6 +645,28 @@ theorem _root_.ContDiffAt.complexLinearPartContinuousLinearMap {X : Type*}
   refine h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y ↦ ?_)
   ext v
   simp [complexLinearPart_apply]
+
+/-- **Derivative of the complex-linear part for varying structures.** For a field `J` of
+continuous endomorphisms of `V` with derivative `J₁` at `x` and a field `F` of operators
+`V →L[ℝ] W` with derivative `F₁` at `x`, the field of complex-linear parts
+`y ↦ TauCeti.complexLinearPartContinuousLinearMap (J y) J' (F y)` has derivative at `x` sending `a`
+to the complex-linear part of `F₁ a` for `J x` minus `½ J' ∘L F x ∘L J₁ a`. -/
+theorem _root_.HasFDerivAt.complexLinearPartContinuousLinearMap {X : Type*}
+    [NormedAddCommGroup X] [NormedSpace ℝ X] {J : X → V →L[ℝ] V} {J₁ : X →L[ℝ] V →L[ℝ] V}
+    {F : X → V →L[ℝ] W} {F₁ : X →L[ℝ] V →L[ℝ] W} {x : X} (J' : W →L[ℝ] W)
+    (hJ : HasFDerivAt J J₁ x) (hF : HasFDerivAt F F₁ x) :
+    HasFDerivAt (fun y ↦ complexLinearPartContinuousLinearMap (J y) J' (F y))
+      (complexLinearPartContinuousLinearMap (J x) J' ∘L F₁ -
+        (2⁻¹ : ℝ) • (ContinuousLinearMap.compL ℝ V V W (J' ∘L F x) ∘L J₁)) x := by
+  -- The field is `½ (F - (J' ∘L F) ∘L J)`; differentiate the two compositions.
+  have h := (hF.sub ((hasFDerivAt_const J' x).clm_comp hF |>.clm_comp hJ)).const_smul (2⁻¹ : ℝ)
+  convert h using 1
+  · funext y
+    ext v
+    simp [complexLinearPart_apply]
+  · ext a v
+    simp [complexLinearPart_apply, smul_sub]
+    abel
 
 end TauCeti
 
