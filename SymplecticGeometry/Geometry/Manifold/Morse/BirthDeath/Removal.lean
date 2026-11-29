@@ -85,7 +85,7 @@ theorem exists_comp_fderiv_eq_zero_and_apply_eq_one
   -- The inequality passes to the linearizations at `0`.
   have hAB (v : E) : c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v) :=
     hB.mul_norm_sq_add_opNorm_sq_le_apply_apply_of_eventually φ.fderiv_normalForm_zero
-      hV.hasFDerivAt hV0 hc.le h v
+      hV.hasFDerivAt hV0 h v
   have hBv₀ : B v₀ = 0 := by
     rw [← ContinuousLinearMap.coe_coe B, ← LinearMap.mem_ker, ker_fderiv_fderiv_normalForm_zero]
     exact Submodule.mem_span_singleton_self v₀

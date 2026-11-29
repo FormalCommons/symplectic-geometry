@@ -224,7 +224,7 @@ theorem exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas 
   have hD₀ : fderiv ℝ (f ∘ e.symm) (e p) = 0 :=
     (mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero he₁ hpe).1
       (mem_criticalPoints.1 hp)
-  exact ⟨κ, hκ, hB.mul_norm_sq_add_opNorm_sq_le_apply_apply_of_eventually hD₀ hA hY₀ hκ.le hev⟩
+  exact ⟨κ, hκ, hB.mul_norm_sq_add_opNorm_sq_le_apply_apply_of_eventually hD₀ hA hY₀ hev⟩
 
 /-- **The gradient-like inequality at second order.** Let `X` be gradient-like for `f` near a
 critical point `p` of `f` (`IsGradientLikeAt`). Let `f` be `C²` in the chart
