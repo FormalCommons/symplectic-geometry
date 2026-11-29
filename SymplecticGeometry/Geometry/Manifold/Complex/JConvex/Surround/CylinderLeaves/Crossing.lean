@@ -55,9 +55,9 @@ On the straight part `[R_p u + a, R_x]` of `c u + P_u`, where the slope of `P` i
 * `SymplecticGeometry.monotoneOn_cylinderCurve_sub`: `q u - g` is monotone there for every curve
   `g` of slope at most `s₀`, such as the leaf over `R`, whose slope is below `1.55`
   (`deriv_leafOverR_lt_of_le_sub`).
-* `SymplecticGeometry.add_two_mul_le_cylinderCurve`: at `R_x` the curve is at least
-  `R_x / 8 + r₀ + 2 δ`, so at least `y + 2 w` for each `y ≤ R_x / 8 + r₀ + δ`, such as the value
-  of the leaf over `R` there (`leafOverR_le`, `CylinderLeaves/RadiusBound.lean`).
+* `SymplecticGeometry.div_add_add_two_mul_le_cylinderCurve`: at `R_x` the curve is at least
+  `R_x / 8 + r₀ + 2 δ`, which is `δ` above the bound `R_x / 8 + r₀ + δ` on the leaf over `R`
+  there (`leafOverR_le`, `CylinderLeaves/RadiusBound.lean`).
 * `SymplecticGeometry.isConvexShapeOverRAt_cylinderCurve_of_lt_add`: the criterion over `R` at
   each `R ∈ (R_p u + a, R_x)` where `q u R < R / 8 + r₀ + 2 δ`, by
   `isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_nonpos_right`. Up to `R_p u + a`,
@@ -232,19 +232,19 @@ theorem monotoneOn_cylinderCurve_sub {w_Q : ℝ} (hw_Q : 0 < w_Q) {c V Q P S R_p
 
 /-- **The curve at `R_x`.** Under the hypotheses of `cylinderCurve_eq_add_of_le_div`, with
 `0 ≤ c u` and `P` nonnegative, the curve at
-`R_x = (7 / 4 (R_p u + a) + r₀ + 2 δ) / (7 / 4 - 1 / 8)` is at least `y + 2 w` for every
-`y ≤ R_x / 8 + r₀ + δ` and `w ≤ δ / 16`: there `P_u R_x ≥ 7 / 4 (R_x - R_p u - a)`, which is
-`R_x / 8 + r₀ + 2 δ`. -/
-theorem add_two_mul_le_cylinderCurve {w_Q w y : ℝ} (hw_Q : 0 < w_Q) {c V Q P S R_p R_s : ℝ → ℝ}
-    {u : ℝ} (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a) (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
+`R_x = (7 / 4 (R_p u + a) + r₀ + 2 δ) / (7 / 4 - 1 / 8)` is at least `R_x / 8 + r₀ + 2 δ`:
+there `P_u R_x ≥ 7 / 4 (R_x - R_p u - a)`, which is `R_x / 8 + r₀ + 2 δ`. -/
+theorem div_add_add_two_mul_le_cylinderCurve {w_Q : ℝ} (hw_Q : 0 < w_Q)
+    {c V Q P S R_p R_s : ℝ → ℝ} {u : ℝ} (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a) (ha : a ≤ δ)
+    (hw_R : w_R ≤ δ / 100)
     (hR_p : R_p u ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
     (hP : Differentiable ℝ P) (hP0 : EqOn P 0 (Iic 0)) (hdP : Monotone (deriv P))
     (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (hP₀ : ∀ x, 0 ≤ P x) (hS : EqOn S 0 (Iic 0))
     (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
-    (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u) (hV : V u = 0) (hc : 0 ≤ c u) (hw : w ≤ δ / 16)
-    (hy : y ≤ (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8) / 8 + r₀ + δ) :
-    y + 2 * w ≤ cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u
-      ((7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) := by
+    (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u) (hV : V u = 0) (hc : 0 ≤ c u) :
+    (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8) / 8 + r₀ + 2 * δ ≤
+      cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u
+        ((7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) := by
   have hx := div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p
   rw [cylinderCurve_eq_add_of_le_div hw_Q hr₀ ha₀ ha hw_R hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs hV
     le_rfl, hS (mem_Iic.2 (by linarith [hx.2])), Pi.zero_apply, add_zero]
