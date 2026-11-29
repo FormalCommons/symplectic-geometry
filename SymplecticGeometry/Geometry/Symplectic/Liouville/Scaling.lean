@@ -146,8 +146,7 @@ theorem mpullback_apply_eq_symplectization_of_isMIntegralCurveOn
   let Z' : (y : BoundarylessModel I M) → TangentSpace 𝓘(ℝ, E) y :=
     VectorField.mpullback 𝓘(ℝ, E) I h.symm Z
   have hZ' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (T% Z') :=
-    hZ.mpullback_vectorField h.symm.contMDiff
-      (fun _ ↦ h.symm.isInvertible_mfderiv (by simp)) le_rfl
+    h.symm.isLocalDiffeomorph.contMDiff_mpullback hZ le_rfl
   let α' : SmoothForm 𝓘(ℝ, E) (BoundarylessModel I M) ℝ 1 :=
     SmoothForm.mpullback h.symm h.symm.contMDiff α
   have hα' : α'.val = mpullback 𝓘(ℝ, E) I h.symm α.val := SmoothForm.coe_mpullback _ _ _
