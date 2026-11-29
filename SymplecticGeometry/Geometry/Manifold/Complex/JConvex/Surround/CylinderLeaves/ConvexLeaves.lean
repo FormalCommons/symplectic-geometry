@@ -135,8 +135,8 @@ theorem isConvexShapeOverRAt_smoothedMin_ite_cylinderCurve_of_cylinderLeafData
   rcases le_or_gt u (-64 * δ ^ 2 + η) with hη₁ | hη₁
   · -- The leaves up to `u₀ + η`: both radii are those of the bottom leaf.
     simp only [ite_eq_left hη₁]
-    have hRp := cylinderBendRadius_eq_of_mem_Icc (ψ := ψ) (a := a) (w_R := w_R) hR₀eq hR₀V hu_V
-      hu_VT (-64 * δ ^ 2 + η / 2) ⟨hu₀, hη₁⟩
+    have hRp := cylinderBendRadius_eq_of_mem_Icc hR₀eq hR₀V hu_V hu_VT (-64 * δ ^ 2 + η / 2)
+      ⟨hu₀, hη₁⟩
     have hRs := cylinderSlopeStepRadius_eq_of_mem_Icc hR₀eq hR₀V hu_V hu_VT hw_R₀ hw_R ha
       (by linarith) hR_q hC_L (-64 * δ ^ 2 + η / 2) ⟨hu₀, hη₁⟩
     subst hC_L

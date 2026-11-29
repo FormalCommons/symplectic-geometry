@@ -104,8 +104,7 @@ theorem smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData_of_mem_Icc (h�
       √(R ^ 2 - u) / 8 := by
   subst hC_L
   have huη : u ≤ -64 * δ ^ 2 + η := by linarith [hu'.2, hη.1]
-  have hRp := cylinderBendRadius_eq_of_mem_Icc (ψ := ψ) (a := a) (w_R := w_R) hR₀eq hR₀V hu.1 hu.2.1
-    (-64 * δ ^ 2 + η / 2)
+  have hRp := cylinderBendRadius_eq_of_mem_Icc hR₀eq hR₀V hu.1 hu.2.1 (-64 * δ ^ 2 + η / 2)
     ⟨hu'.1, huη⟩
   rw [ite_eq_left huη]
   refine smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq_of_le (M₀ := M₀)
@@ -189,8 +188,7 @@ theorem smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ)
   rcases le_or_gt u (-64 * δ ^ 2 + η) with huη | huη
   · -- Up to `u₀ + η`, the leaves of `CylinderLeaves/LowerLeaves.lean`.
     subst hC_L
-    have hRp := cylinderBendRadius_eq_of_mem_Icc (ψ := ψ) (a := a) (w_R := w_R) hR₀eq hR₀V hu.1
-      hu.2.1 (-64 * δ ^ 2 + η / 2)
+    have hRp := cylinderBendRadius_eq_of_mem_Icc hR₀eq hR₀V hu.1 hu.2.1 (-64 * δ ^ 2 + η / 2)
       ⟨hu'.1, huη⟩
     rw [ite_eq_left huη] at h ⊢
     refine smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq_of_le_or_le (M₀ := M₀)
