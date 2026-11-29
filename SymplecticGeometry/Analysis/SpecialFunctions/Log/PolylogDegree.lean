@@ -20,10 +20,9 @@ a power of `d + 1`, which is only a power of `log (1 / δ)`. This file compares 
 
 * `Real.one_div_sq_le_two_pow_natCeil_three_mul_log`: for every `δ > 0`,
   `1 / δ ^ 2 ≤ 2 ^ ⌈3 * log (1 / δ)⌉₊`, since `3 * log 2 ≥ 2`.
-* `Real.exists_forall_mul_pow_mul_add_div_two_pow_lt`: for every constant `C` and every
-  exponent `a`, there are `p > 0` and `δ₀ > 0` such that, with `L = log (1 / δ)` and
-  `d = ⌈3 * L⌉₊`, every `0 < δ < δ₀` has `1 < L` and
-  `C * (d + 1) ^ a * (δ / L ^ p + (d + 1) / 2 ^ d) < δ`. One may take `p = a + 1`, since
+* `Real.eventually_mul_pow_mul_add_div_two_pow_lt`: for every constant `C` and all exponents
+  `a < p`, with `L = log (1 / δ)` and `d = ⌈3 * L⌉₊`, every `δ > 0` close enough to `0` has
+  `1 < L` and `C * (d + 1) ^ a * (δ / L ^ p + (d + 1) / 2 ^ d) < δ`. This holds since
   `(d + 1) ^ (a + 1) / 2 ^ d` is at most a power of `L` times `δ ^ 2`.
 
 ## References
@@ -55,13 +54,14 @@ theorem one_div_sq_le_two_pow_natCeil_three_mul_log {δ : ℝ} (hδ : 0 < δ) :
     _ ≤ exp (⌈3 * L⌉₊ * log 2) := exp_le_exp.2 hle
     _ = 2 ^ ⌈3 * L⌉₊ := by rw [exp_natCast_mul, exp_log two_pos]
 
-/-- For every constant `C` and every exponent `a`, there are `p > 0` and `δ₀ > 0` such that,
-with `L = log (1 / δ)` and `d = ⌈3 * L⌉₊`, every `0 < δ < δ₀` has `1 < L` and
+/-- For every constant `C` and all exponents `a < p`, with `L = log (1 / δ)` and
+`d = ⌈3 * L⌉₊`, every `δ > 0` close enough to `0` has `1 < L` and
 `C * (d + 1) ^ a * (δ / L ^ p + (d + 1) / 2 ^ d) < δ`. -/
-theorem exists_forall_mul_pow_mul_add_div_two_pow_lt (C : ℝ) (a : ℕ) :
-    ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ → 1 < log (1 / δ) ∧
+theorem eventually_mul_pow_mul_add_div_two_pow_lt (C : ℝ) {a p : ℕ} (hap : a < p) :
+    ∀ᶠ δ in 𝓝[>] (0 : ℝ), 1 < log (1 / δ) ∧
       C * ((⌈3 * log (1 / δ)⌉₊ : ℝ) + 1) ^ a * (δ / log (1 / δ) ^ p +
         ((⌈3 * log (1 / δ)⌉₊ : ℝ) + 1) / 2 ^ ⌈3 * log (1 / δ)⌉₊) < δ := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hap
   set K := |C| * 5 ^ a
   set M := max 1 (2 * K)
   set θ := 1 / (2 * (5 * K + 1))
@@ -72,9 +72,7 @@ theorem exists_forall_mul_pow_mul_add_div_two_pow_lt (C : ℝ) (a : ℕ) :
       (((tendsto_log_atTop.comp tendsto_inv_nhdsGT_zero).eventually_gt_atTop M).and
       (((tendsto_pow_log_div_mul_add_atTop 1 0 (a + 1) one_ne_zero).comp
         tendsto_inv_nhdsGT_zero).eventually_lt_const (by positivity)))
-  obtain ⟨δ₀, hδ₀, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 hev
-  refine ⟨a + 1, a.succ_pos, δ₀, hδ₀, fun δ hδ hδδ₀ ↦ ?_⟩
-  obtain ⟨-, hML, hLθ⟩ := hsub ⟨hδ, hδδ₀⟩
+  filter_upwards [hev] with δ ⟨hδ, hML, hLθ⟩
   rw [← one_div] at hML hLθ
   rw [one_mul, add_zero, div_div_eq_mul_div, div_one] at hLθ
   set L := log (1 / δ)
@@ -94,12 +92,14 @@ theorem exists_forall_mul_pow_mul_add_div_two_pow_lt (C : ℝ) (a : ℕ) :
     rw [← mul_pow]
     gcongr
   -- The first term is at most `δ / 2`, the second less than `δ / 2`.
-  have h₁ : K * L ^ a * (δ / L ^ (a + 1)) ≤ δ / 2 := by
-    rw [show K * L ^ a * (δ / L ^ (a + 1)) = K / L * δ by field_simp; ring]
+  have h₁ : K * L ^ a * (δ / L ^ (a + k + 1)) ≤ δ / 2 := by
+    rw [show K * L ^ a * (δ / L ^ (a + k + 1)) = K / L * (δ / L ^ k) by field_simp; ring]
+    have hk : δ / L ^ k ≤ δ := div_le_self hδ.le (one_le_pow₀ hL1.le)
     have : K / L ≤ 1 / 2 := by
       rw [div_le_iff₀ hL0]
       linarith
-    nlinarith
+    calc K / L * (δ / L ^ k) ≤ K / L * δ := by gcongr
+      _ ≤ δ / 2 := by nlinarith
   have h₂ : K * L ^ a * (((d : ℝ) + 1) / 2 ^ d) < δ / 2 := by
     calc K * L ^ a * (((d : ℝ) + 1) / 2 ^ d) = K * L ^ a * ((d + 1) * (1 / 2 ^ d)) := by ring
       _ ≤ K * L ^ a * (5 * L * δ ^ 2) := by gcongr
@@ -111,12 +111,12 @@ theorem exists_forall_mul_pow_mul_add_div_two_pow_lt (C : ℝ) (a : ℕ) :
           rw [mul_one_div, div_lt_div_iff₀ (by positivity) two_pos]
           linarith
         nlinarith
-  calc C * ((d : ℝ) + 1) ^ a * (δ / L ^ (a + 1) + ((d : ℝ) + 1) / 2 ^ d)
-      ≤ |C| * ((d : ℝ) + 1) ^ a * (δ / L ^ (a + 1) + ((d : ℝ) + 1) / 2 ^ d) := by
+  calc C * ((d : ℝ) + 1) ^ a * (δ / L ^ (a + k + 1) + ((d : ℝ) + 1) / 2 ^ d)
+      ≤ |C| * ((d : ℝ) + 1) ^ a * (δ / L ^ (a + k + 1) + ((d : ℝ) + 1) / 2 ^ d) := by
         gcongr
         exact le_abs_self C
-    _ ≤ |C| * (5 ^ a * L ^ a) * (δ / L ^ (a + 1) + ((d : ℝ) + 1) / 2 ^ d) := by gcongr
-    _ = K * L ^ a * (δ / L ^ (a + 1)) + K * L ^ a * (((d : ℝ) + 1) / 2 ^ d) := by ring
+    _ ≤ |C| * (5 ^ a * L ^ a) * (δ / L ^ (a + k + 1) + ((d : ℝ) + 1) / 2 ^ d) := by gcongr
+    _ = K * L ^ a * (δ / L ^ (a + k + 1)) + K * L ^ a * (((d : ℝ) + 1) / 2 ^ d) := by ring
     _ < δ := by linarith
 
 end Real
