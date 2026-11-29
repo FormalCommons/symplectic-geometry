@@ -23,7 +23,8 @@ local section, is stated for its composite with that homeomorphism, while contin
 stated in `Bundle.TotalSpace F E` itself. This file relates the two, pulls differential forms
 on the total space back along such sections, names the fibre coordinate of a trivialization as a
 map on the charted total space, and records its smoothness, in particular for the trivialization
-of a principal bundle given by a local section.
+of a principal bundle given by a local section. Finally it names the maps between charted total
+spaces that lie over the base, and the relation of being diffeomorphic over the base.
 
 ## Main results
 
@@ -60,6 +61,10 @@ of a principal bundle given by a local section.
 * `TauCeti.ManifoldTotalSpace.t2Space`: the charted total space is Hausdorff when the base and
   the model fibre are, as Tau Ceti's `TauCeti.FiberBundle.t2Space_totalSpace` says of
   `Bundle.TotalSpace F E`.
+* `TauCeti.ManifoldTotalSpace.IsOverBase`: a map between charted total spaces of bundles over
+  the same base commutes with the projections; it is closed under composition and right inverses.
+* `TauCeti.ManifoldTotalSpace.DiffeomorphicOver`: two bundles over the same base are `C^n`
+  diffeomorphic over it, with `DiffeomorphicOver.refl`, `.symm` and `.trans`.
 * `Bundle.Trivialization.manifoldSnd`: the fibre coordinate of a trivialization, as a map on the
   charted total space, for any trivialization; for `trivializationAt F E b₀` it is Tau Ceti's
   `TauCeti.ManifoldTotalSpace.fiberCoord F E b₀`
@@ -286,6 +291,93 @@ instance t2Space {B F : Type*} {E : B → Type*} [TopologicalSpace B] [Topologic
     [TopologicalSpace (TotalSpace F E)] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
     [T2Space B] [T2Space F] : T2Space (ManifoldTotalSpace F E) :=
   (homeomorph F E).t2Space
+
+/-! ### Maps and diffeomorphisms over the base -/
+
+section OverBase
+
+variable {B F F' F'' : Type*} {E : B → Type*} {E' : B → Type*} {E'' : B → Type*}
+  [TopologicalSpace (TotalSpace F E)] [TopologicalSpace (TotalSpace F' E')]
+  [TopologicalSpace (TotalSpace F'' E'')]
+
+/-- A map between the charted total spaces of two bundles over the same base `B` lies over `B`
+when it commutes with the projections to `B`: it sends the fibre over each `b` into the fibre
+over `b`. -/
+def IsOverBase (f : ManifoldTotalSpace F E → ManifoldTotalSpace F' E') : Prop :=
+  ∀ y, ((homeomorph F' E').symm (f y)).proj = ((homeomorph F E).symm y).proj
+
+theorem isOverBase_iff {f : ManifoldTotalSpace F E → ManifoldTotalSpace F' E'} :
+    IsOverBase f ↔ ∀ y, ((homeomorph F' E').symm (f y)).proj = ((homeomorph F E).symm y).proj :=
+  Iff.rfl
+
+/-- The identity lies over the base. -/
+theorem isOverBase_id : IsOverBase (id : ManifoldTotalSpace F E → ManifoldTotalSpace F E) :=
+  fun _ ↦ rfl
+
+/-- A composite of maps over the base lies over the base. -/
+theorem IsOverBase.comp {g : ManifoldTotalSpace F' E' → ManifoldTotalSpace F'' E''}
+    {f : ManifoldTotalSpace F E → ManifoldTotalSpace F' E'} (hg : IsOverBase g)
+    (hf : IsOverBase f) : IsOverBase (g ∘ f) :=
+  fun y ↦ (hg (f y)).trans (hf y)
+
+/-- A right inverse of a map over the base lies over the base; in particular so does the inverse
+of a bijection over the base. -/
+theorem IsOverBase.of_rightInverse {f : ManifoldTotalSpace F E → ManifoldTotalSpace F' E'}
+    {g : ManifoldTotalSpace F' E' → ManifoldTotalSpace F E} (hf : IsOverBase f)
+    (h : Function.RightInverse g f) : IsOverBase g :=
+  fun y ↦ by rw [← hf (g y), h y]
+
+end OverBase
+
+section DiffeomorphicOver
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {HB : Type*} [TopologicalSpace HB]
+  {HF : Type*} [TopologicalSpace HF] {HF' : Type*} [TopologicalSpace HF']
+  {HF'' : Type*} [TopologicalSpace HF'']
+  {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G] {G' : Type*} [NormedAddCommGroup G']
+  [NormedSpace 𝕜 G'] {G'' : Type*} [NormedAddCommGroup G''] [NormedSpace 𝕜 G'']
+  (J : ModelWithCorners 𝕜 G (ModelProd HB HF)) (J' : ModelWithCorners 𝕜 G' (ModelProd HB HF'))
+  {J'' : ModelWithCorners 𝕜 G'' (ModelProd HB HF'')} (n : ℕ∞ω)
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+  (F : Type*) [TopologicalSpace F] [ChartedSpace HF F] (E : B → Type*)
+  [TopologicalSpace (TotalSpace F E)] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
+  (F' : Type*) [TopologicalSpace F'] [ChartedSpace HF' F'] (E' : B → Type*)
+  [TopologicalSpace (TotalSpace F' E')] [∀ b, TopologicalSpace (E' b)] [FiberBundle F' E']
+  {F'' : Type*} [TopologicalSpace F''] [ChartedSpace HF'' F''] {E'' : B → Type*}
+  [TopologicalSpace (TotalSpace F'' E'')] [∀ b, TopologicalSpace (E'' b)] [FiberBundle F'' E'']
+
+/-- Two fibre bundles over the same base `B` are `C^n` diffeomorphic over `B` when some `C^n`
+diffeomorphism between their charted total spaces, for the models `J` and `J'` (typically
+`IB.prod IF` and `IB.prod IF'`), lies over `B`. -/
+def DiffeomorphicOver : Prop :=
+  ∃ Φ : ManifoldTotalSpace F E ≃ₘ^n⟮J, J'⟯ ManifoldTotalSpace F' E', IsOverBase Φ
+
+variable {J J' n F E F' E'}
+
+theorem diffeomorphicOver_iff :
+    DiffeomorphicOver J J' n F E F' E' ↔
+      ∃ Φ : ManifoldTotalSpace F E ≃ₘ^n⟮J, J'⟯ ManifoldTotalSpace F' E', IsOverBase Φ :=
+  Iff.rfl
+
+variable (J n F E) in
+/-- Every fibre bundle is diffeomorphic over the base to itself. -/
+theorem DiffeomorphicOver.refl : DiffeomorphicOver J J n F E F E :=
+  ⟨Diffeomorph.refl J _ n, isOverBase_id⟩
+
+/-- Being diffeomorphic over the base is symmetric. -/
+theorem DiffeomorphicOver.symm (h : DiffeomorphicOver J J' n F E F' E') :
+    DiffeomorphicOver J' J n F' E' F E :=
+  let ⟨Φ, hΦ⟩ := h
+  ⟨Φ.symm, hΦ.of_rightInverse Φ.apply_symm_apply⟩
+
+/-- Being diffeomorphic over the base is transitive. -/
+theorem DiffeomorphicOver.trans (h : DiffeomorphicOver J J' n F E F' E')
+    (h' : DiffeomorphicOver J' J'' n F' E' F'' E'') : DiffeomorphicOver J J'' n F E F'' E'' :=
+  let ⟨Φ, hΦ⟩ := h
+  let ⟨Φ', hΦ'⟩ := h'
+  ⟨Φ.trans Φ', by rw [Diffeomorph.coe_trans]; exact hΦ'.comp hΦ⟩
+
+end DiffeomorphicOver
 
 end TauCeti.ManifoldTotalSpace
 
