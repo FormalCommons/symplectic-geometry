@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Descent
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed
+public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
@@ -34,7 +35,8 @@ stabilizer as structure group.
 
 The forms that restrict to `σ` form an affine space: `τ + β` restricts to `σ` exactly when `β`
 pulls back to zero on every fibre, as the pull-back `proj^* β` of a form of positive degree on the
-base does. This gives Thurston's forms `τ + K proj^* β`.
+base does. This gives Thurston's forms `τ + K proj^* β`, and also the forms `τ + proj^* b ∧ α`,
+whose added wedge pulls back to zero on every fibre too.
 
 ## Main definitions
 
@@ -114,6 +116,9 @@ base does. This gives Thurston's forms `τ + K proj^* β`.
   restrict to `σ`. In degree two, `TauCeti.MapFiber.Atlas.RestrictsTo.of_apply_eq`: a form that
   agrees with one that restricts to `σ` on every pair whose second vector is vertical restricts
   to `σ` too.
+* `TauCeti.MapFiber.Atlas.RestrictsTo.add_wedge_mpullback` and
+  `TauCeti.MapFiber.Atlas.RestrictsTo.add_sum_wedge_mpullback`: adding `proj^* b ∧ α`, or a finite
+  sum of such wedges, with `b` of positive degree on the base, keeps a form restricting to `σ`.
 
 ## Implementation notes
 
@@ -699,6 +704,34 @@ theorem RestrictsTo.add_mpullback [IsManifold IB 1 B] (hτ : A.RestrictsTo σ τ
   refine (restrictsTo_add_iff hτ _).2 fun b b' hb' ↦ ?_
   rw [Submodule.coe_smul, SmoothForm.coe_mpullback, TauCeti.mpullback_smul,
     (A.trivAt b).mpullback_fiberInclusionMap_mpullback_eq_zero hb' hk, smul_zero]
+
+/-- **Adding a wedge with a form from the base.** If `τ` restricts to `σ`, `p ≠ 0` and `proj` is
+smooth, then `τ + proj^* b ∧ α` restricts to `σ` for every form `b` of degree `p` on the base and
+every form `α` of degree `q` on `M`: the pull-back of `proj^* b` to each fibre is zero. -/
+theorem RestrictsTo.add_wedge_mpullback [IsManifold IB 1 B] {p q : ℕ}
+    {σ : SmoothForm IF F ℝ (p + q)} {τ : SmoothForm IM M ℝ (p + q)} (hτ : A.RestrictsTo σ τ)
+    (hp : p ≠ 0) (hproj : ContMDiff IM IB ∞ proj) (b : SmoothForm IB B ℝ p)
+    (α : SmoothForm IM M ℝ q) :
+    A.RestrictsTo σ (τ + SmoothForm.wedge (SmoothForm.mpullback proj hproj b) α) := by
+  refine (restrictsTo_add_iff hτ _).2 fun b₀ b' hb' ↦ ?_
+  rw [SmoothForm.coe_wedge, TauCeti.mpullback_wedge, SmoothForm.coe_mpullback,
+    (A.trivAt b₀).mpullback_fiberInclusionMap_mpullback_eq_zero hb' hp, RoughForm.wedge_zero_left]
+
+/-- **Adding a sum of wedges with forms from the base.** If `τ` restricts to `σ`, `p ≠ 0` and
+`proj` is smooth, then `τ + ∑ k ∈ s, proj^* (b k) ∧ α k` restricts to `σ` for every finite family
+of forms `b k` of degree `p` on the base and `α k` of degree `q` on `M`. -/
+theorem RestrictsTo.add_sum_wedge_mpullback [IsManifold IB 1 B] {p q : ℕ}
+    {σ : SmoothForm IF F ℝ (p + q)} {τ : SmoothForm IM M ℝ (p + q)} (hτ : A.RestrictsTo σ τ)
+    (hp : p ≠ 0) (hproj : ContMDiff IM IB ∞ proj) {ι : Type*} (s : Finset ι)
+    (b : ι → SmoothForm IB B ℝ p) (α : ι → SmoothForm IM M ℝ q) :
+    A.RestrictsTo σ
+      (τ + ∑ k ∈ s, SmoothForm.wedge (SmoothForm.mpullback proj hproj (b k)) (α k)) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using hτ
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, ← add_assoc, add_right_comm]
+    exact ih.add_wedge_mpullback hp hproj (b a) (α a)
 
 /-- **Convexity.** The forms that restrict to `σ` along an atlas form a convex set. -/
 theorem convex_setOfPred_restrictsTo (A : Atlas F proj) (σ : SmoothForm IF F ℝ k) :
