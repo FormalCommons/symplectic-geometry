@@ -24,6 +24,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.AreaForm
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.ChernClass
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.ChernNumber
 import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 
 /-!
@@ -56,7 +57,12 @@ them the vertical bundle is a power of `P` (`Power/Basic.lean`): the rotation by
 derivative `u⁻¹` at `0` and, in the coordinate `z⁻¹`, `u` at `∞`, so the isomorphisms
 `TauCeti.AssociatedBundle.fixedPointVerticalEquiv` of the model `ℂ` identify
 `SymplecticGeometry.PowerBundle P (-1)` with the vertical bundle along the section through `0`, and
-`PowerBundle P 1` with the one along the section through `∞`. The
+`PowerBundle P 1` with the one along the section through `∞`. For the unitary frames `P` of a
+complex line bundle `V` with a smooth Hermitian metric, these isomorphisms carry a form positive on
+the fibres to a form taming multiplication by `i`, and `PowerBundle P k` has first Chern number
+`k` times that of `V` (`SymplecticGeometry.PowerBundle.chernNumber_power` of
+`Power/ChernNumber.lean`); so the vertical Chern numbers along the two pole sections are `-c₁(V)`
+and `c₁(V)`. The
 ruled surface `SymplecticGeometry.ruledSurface S` is the case where `P` is the unitary frame bundle
 of the clutching line bundle `Bundle.clutchingLineBundle φ 1` of `ChernNumber/Gluing.lean`, with
 its metric `Bundle.clutchingMetric`, for a coordinate disc `φ` of `S` chosen once; it is the model
@@ -120,11 +126,18 @@ of McDuff–Salamon, Exercise 6.2.4.
   the rotations preserve the complex orientation (`OnePoint.isOrientationPreservingAt_circle_smul`),
   and a form positive for it is positive on `(v, i v)`
   (`SymplecticGeometry.apply_pos_of_isPositiveAt_complexCurveOrientation`).
+* `SymplecticGeometry.verticalChernNumber_fixedPointSection`: the vertical Chern number along the
+  section through a fixed point where the circle acts with weight `k` is `k * c₁(V)`.
+* `SymplecticGeometry.verticalChernNumber_poleSection`: along the sections through `0` and `∞`,
+  the vertical Chern numbers are `-c₁(V)` and `c₁(V)`.
 * `SymplecticGeometry.isContMDiff_ruledSurfaceAtlas`,
   `SymplecticGeometry.hasStructureGroup_ruledSurfaceAtlas`: the ruled surface is an oriented
   `S²`-bundle over `S`.
 * `SymplecticGeometry.contMDiff_poleSection`, `SymplecticGeometry.ruledSurface.proj_poleSection`:
   its pole sections are smooth sections.
+* `SymplecticGeometry.verticalChernNumber_poleSection_ruledSurface`: the clutching line bundle of
+  the ruled surface has first Chern number `1` (`Bundle.chernNumber_clutchingLineBundle`), so the
+  vertical Chern numbers of its pole sections are `-1` and `1`.
 
 ## Implementation notes
 
@@ -714,6 +727,122 @@ theorem bilinFormAt_verticalEquivInfty_I_smul_pos
 
 end PowerBundle
 
+/-! ### The vertical Chern numbers of the pole sections -/
+
+section PoleSection
+
+open OrthonormalFrameBundle
+open scoped ContMDiffHermitianMetric VectorBundle.ComplexToReal
+
+attribute [local instance] finrank_real_complex_fact'
+
+variable {S : ClosedConnectedOrientedSurface}
+  {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
+  [IsScalarTower ℝ ℂ F] [Fact (finrank ℂ F = 1)]
+  {V : S → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
+  [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
+  [ContMDiffVectorBundle ∞ F V (𝓡 2)] [ContMDiffHermitianMetric (𝓡 2) ∞ F V]
+
+/-- **The vertical Chern number along a section through a fixed point.** Let `V` be a complex
+line bundle with a smooth Hermitian metric over `S`, and `P` its principal `Circle`-bundle of
+unitary frames. Let `z` be a point of `OnePoint ℂ` fixed by the rotations, at which
+`PowerModel.toTangentSpace k z` intertwines the action of weight `k` with the derivatives of the
+rotations. Then the vertical Chern number of `P ×_{S¹} OnePoint ℂ` along the section through `z`
+is `k` times the first Chern number of `V`. -/
+theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
+    (hz : ∀ u : Circle, u • z = z)
+    (hL : ∀ (u : Circle) (e : PowerModel k), PowerModel.toTangentSpace k z (u • e) =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) z
+        (PowerModel.toTangentSpace k z e)) :
+    verticalChernNumber ManifoldTotalSpace.isContMDiff_mapFiberAtlas
+        (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ))
+        (fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
+          (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
+          ⟨x, AssociatedBundle.fixedPointSection Circle _ hz x⟩)
+        (AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ) hz) =
+      k * chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+        (finrank_euclideanSpace_fin (n := 2)) F V := by
+  set P := Fiber ℂ F V ℂ
+  have hA := ManifoldTotalSpace.isContMDiff_mapFiberAtlas (n := ∞) (IB := 𝓡 2)
+    (IF := 𝓘(ℝ, ℂ)) (F := OnePoint ℂ) (E := AssociatedBundle Circle P (OnePoint ℂ))
+  have hH := hasStructureGroup_mapFiberAtlas_circle (B := S) (P := P)
+  have hs := AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ) (P := P) hz
+  have hD := hA.isContMDiffDistribution_ker_mfderiv (m := ∞) le_rfl
+  let := hD.fiberBundle; let := hD.vectorBundle
+  let σ : C(S, ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))) :=
+    ⟨_, hs.continuous⟩
+  have := hD.contMDiffVectorBundle_pullback (f := σ) hs
+  have : Nonempty (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))) :=
+    ⟨σ (Classical.arbitrary S)⟩
+  have := fact_finrank_vertical_eq hA
+  have : Fact (finrank ℝ (PowerModel k) = 2 * finrank ℂ (PowerModel k)) :=
+    ⟨finrank_real_of_complex _⟩
+  -- A form positive on the fibres, restricted to the vertical bundle along the section.
+  obtain ⟨τ, hτ⟩ := exists_isPositive_complexCurveOrientation_mpullback hA hH
+  have hτv := MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive hA hτ
+  let β := (hD.restrictTwoForm τ).pullback σ hs
+  have hβ : β.IsNondegenerate :=
+    ((SmoothTwoForm.isNondegenerate_restrictTwoForm_ker_iff hD).2 hτv).pullback _ hs
+  -- Its pull-back `η` to `PowerBundle P k` along the vertical isomorphisms `Ψ`.
+  let Ψ (b : S) : PowerBundle P k b ≃L[ℝ] ((σ : S → _) *ᵖ fun y ↦ (mfderiv ((𝓡 2).prod 𝓘(ℝ, ℂ))
+      (𝓡 2) (fun y ↦ ((ManifoldTotalSpace.homeomorph (OnePoint ℂ)
+        (AssociatedBundle Circle P (OnePoint ℂ))).symm y).proj) y).ker) b :=
+    AssociatedBundle.fixedPointVerticalEquiv (𝓡 2) (𝓡 1) (n := ∞) (by simp) hz
+      (PowerModel.toTangentSpace k z) b
+  have hΨ : ContMDiff _ _ ∞ _ := AssociatedBundle.contMDiff_fixedPointVerticalEquiv (n := ∞)
+    (m := ∞) (IG := 𝓡 1) (by simp) le_rfl hz _ hL hD
+  let η := (ContMDiffTwoForm.pushforward Ψ hΨ).symm β
+  have hηβ := (ContMDiffTwoForm.pushforward_eq_iff Ψ hΨ).1 (LinearEquiv.apply_symm_apply _ β)
+  have hη : η.IsNondegenerate := by
+    rw [← ContMDiffTwoForm.isNondegenerate_pushforward_iff Ψ hΨ, LinearEquiv.apply_symm_apply]
+    exact hβ
+  -- `η` tames multiplication by `i`.
+  have hJ : η.Tames
+      (ContMDiffComplexStructure.ofComplexModule (𝓡 2) ⊤ (PowerModel k) (PowerBundle P k)) := by
+    rw [ContMDiffTwoForm.tames_def]
+    intro b e he
+    rw [ContMDiffComplexStructure.ofComplexModule_apply, ← hηβ,
+      ContMDiffTwoForm.bilinFormAt_pullback, IsContMDiffDistribution.bilinFormAt_restrictTwoForm]
+    exact PowerBundle.bilinFormAt_fixedPointVerticalEquiv_I_smul_pos hz hL (hτ b) he
+  rw [verticalChernNumber_eq_symplecticChernNumber hA hH hτ,
+    symplecticChernNumber_verticalSymplecticSurfaceBundle hA τ hτv _ hs hD (Fin 1 → ℂ),
+    symplecticChernNumber_congr _ _ (PowerModel k) (Fin 1 → ℂ) hη Ψ hΨ hηβ,
+    symplecticChernNumber_eq_chernNumber _ _ _ hJ, chernNumber_ofComplexModule,
+    PowerBundle.chernNumber_power]
+
+/-- **The vertical Chern numbers of the pole sections.** Let `V` be a complex line bundle with a
+smooth Hermitian metric over `S`, and `P` its principal `Circle`-bundle of unitary frames, the
+circle acting on `OnePoint ℂ` by `u • z = u⁻¹ * z`. The vertical Chern number of
+`P ×_{S¹} OnePoint ℂ` along the section through `0` is minus the first Chern number of `V`, and
+along the section through `∞` it is the first Chern number of `V`: the vertical bundles along
+them are `PowerBundle P (-1)` and `PowerBundle P 1`. -/
+theorem verticalChernNumber_poleSection :
+    verticalChernNumber ManifoldTotalSpace.isContMDiff_mapFiberAtlas
+        (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ))
+        (fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
+          (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
+          ⟨x, AssociatedBundle.fixedPointSection Circle _ OnePoint.circle_smul_zero x⟩)
+        (AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ)
+          OnePoint.circle_smul_zero) =
+      -chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+        (finrank_euclideanSpace_fin (n := 2)) F V ∧
+    verticalChernNumber ManifoldTotalSpace.isContMDiff_mapFiberAtlas
+        (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ))
+        (fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
+          (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
+          ⟨x, AssociatedBundle.fixedPointSection Circle _ OnePoint.circle_smul_infty x⟩)
+        (AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ)
+          OnePoint.circle_smul_infty) =
+      chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+        (finrank_euclideanSpace_fin (n := 2)) F V := by
+  rw [verticalChernNumber_fixedPointSection _ PowerModel.toTangentSpace_smul_zero,
+    verticalChernNumber_fixedPointSection _ PowerModel.toTangentSpace_smul_infty]
+  exact ⟨neg_one_mul _, one_mul _⟩
+
+end PoleSection
+
 /-! ### The ruled surface -/
 
 variable (S : ClosedConnectedOrientedSurface)
@@ -838,6 +967,23 @@ theorem contMDiff_poleSection {z : OnePoint ℂ} (hz : ∀ u : Circle, u • z =
     ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞ (poleSection S z hz) := by
   simp_rw [funext (poleSection_def S z hz)]
   exact AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ) hz
+
+/-- **The vertical Chern numbers of the pole sections of the ruled surface**: `-1` along the
+section through `0`, and `1` along the section through `∞`. -/
+theorem verticalChernNumber_poleSection_ruledSurface :
+    verticalChernNumber (isContMDiff_ruledSurfaceAtlas S) (hasStructureGroup_ruledSurfaceAtlas S)
+        (poleSection S ((0 : ℂ) : OnePoint ℂ) OnePoint.circle_smul_zero)
+        (contMDiff_poleSection S OnePoint.circle_smul_zero) = -1 ∧
+      verticalChernNumber (isContMDiff_ruledSurfaceAtlas S)
+        (hasStructureGroup_ruledSurfaceAtlas S) (poleSection S OnePoint.infty
+          OnePoint.circle_smul_infty) (contMDiff_poleSection S OnePoint.circle_smul_infty) = 1 := by
+  have h := verticalChernNumber_poleSection (S := S) (F := ℂ)
+    (V := (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber)
+  rw [chernNumber_clutchingLineBundle 1 _] at h
+  -- The ruled surface, its atlas and its pole sections are those of the associated bundle by
+  -- definition; `ruledSurfaceAtlas_def` and `poleSection_def` cannot rewrite them here, inside the
+  -- arguments of `verticalChernNumber` on which its smoothness proofs depend.
+  exact h
 
 end SymplecticGeometry
 
