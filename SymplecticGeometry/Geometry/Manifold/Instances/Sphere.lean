@@ -40,7 +40,9 @@ derivative being injective by Mathlib's `injective_mvfderiv_subtypeVal_sphere` a
 Next, it shows that `Circle.exp : ℝ → S¹` is an analytic local diffeomorphism
 (`isLocalDiffeomorph_circleExp`), by Tau Ceti's inverse function theorem for manifolds
 (`TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv`) and Tau Ceti's computation that the
-derivative of `Circle.exp` is injective (`TauCeti.injective_mfderiv_circleExp`), and that the
+derivative of `Circle.exp` is injective (`TauCeti.injective_mfderiv_circleExp`). Hence, for
+`n ≠ 0`, so is the power map `z ↦ z ^ n` of the circle (`Circle.isLocalDiffeomorph_npow`), since
+`exp t ^ n = exp (n t)` and `t ↦ n t` is a diffeomorphism of `ℝ`. It also shows that the
 direction `z ↦ z / ‖z‖ = exp (i arg z)` is a smooth map from `ℂ \ {0}` to the circle
 (`Circle.contMDiffOn_exp_arg`), by Tau Ceti's `Complex.contDiffOn_div_norm_pow`.
 
@@ -125,6 +127,24 @@ theorem isLocalDiffeomorph_circleExp (n : ℕ∞ω) :
     (by simp) (TauCeti.injective_mfderiv_circleExp t) (by simp)) le_top
 
 end SymplecticGeometry
+
+/-- The power map `z ↦ z ^ n` of the circle, for `n ≠ 0`, is a `C^m` local diffeomorphism, for
+every `m`, analytic ones included. -/
+theorem Circle.isLocalDiffeomorph_npow {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :
+    IsLocalDiffeomorph (𝓡 1) (𝓡 1) m (· ^ n : Circle → Circle) := by
+  have hmul : IsLocalDiffeomorph 𝓘(ℝ) 𝓘(ℝ) m (fun t : ℝ ↦ (n : ℝ) * t) := by
+    intro t
+    let A := ContinuousLinearEquiv.unitsEquivAut ℝ (Units.mk0 (n : ℝ) (by exact_mod_cast hn))
+    convert (A.toPartialDiffeomorph (n := m)).isLocalDiffeomorphAt _ _ _ (x := t) (by simp)
+      using 1
+    ext t
+    simp [A, mul_comm]
+  have hcomp : (· ^ n : Circle → Circle) ∘ Circle.exp = Circle.exp ∘ fun t : ℝ ↦ (n : ℝ) * t :=
+    funext fun t ↦ (Circle.exp_natCast_mul t n).symm
+  have hexp := SymplecticGeometry.isLocalDiffeomorph_circleExp m
+  intro z
+  obtain ⟨t, rfl⟩ := Circle.exp_surjective z
+  exact IsLocalDiffeomorphAt.of_comp_right (hcomp ▸ (hmul t).comp (hg := hexp _)) (hexp t)
 
 /-- The direction `z / ‖z‖ = exp (i arg z)` is a smooth map from `ℂ \ {0}` to the circle. -/
 theorem Circle.contMDiffOn_exp_arg {n : ℕ∞ω} :
