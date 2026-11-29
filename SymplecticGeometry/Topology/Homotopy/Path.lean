@@ -40,7 +40,7 @@ exists; here the track `δ` is given, so that it can be identified.
   a homotopy with fixed ends from `γ₀ · δ` to `δ · γ₁`.
 * `Path.Homotopic.Quotient.mk_collaredTrans`: the collared concatenation `Path.collaredTrans` of
   two paths of Tau Ceti, a reparametrization of their concatenation, has the class of that
-  concatenation.
+  concatenation; `Path.Homotopic.collaredTrans` states it as a homotopy.
 
 ## References
 
@@ -106,6 +106,12 @@ theorem Homotopic.Quotient.mk_collaredTrans {z : X} (p : Path x y) (q : Path y z
   rw [← Homotopic.Quotient.mk_trans, collaredTrans_def]
   exact Homotopic.Quotient.eq.2 (Homotopic.symm ⟨Homotopy.reparam _ _
     continuous_collaredTransReparam collaredTransReparam_zero collaredTransReparam_one⟩)
+
+/-- The collared concatenation of two paths is homotopic, relative to its endpoints, to their
+concatenation. -/
+theorem Homotopic.collaredTrans {z : X} (p : Path x y) (q : Path y z) :
+    (p.collaredTrans q).Homotopic (p.trans q) :=
+  Homotopic.Quotient.eq.1 (Homotopic.Quotient.mk_collaredTrans p q)
 
 end Path
 

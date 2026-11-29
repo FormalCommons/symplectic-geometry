@@ -4217,7 +4217,7 @@ same sets. Steps:
    `b` with `rescaledDist I k a b < 2 * ρ₁` lies in the image of that
    ball for `ρ₁` small, by the comparison of distances of
    `RescaledChart.lean` (`IsComparisonRadius`,
-   `norm_le_sqrt_two_mul_rescaledDist_symm`), so `b = a`.
+   `exists_norm_lt_symm_eq_of_rescaledEDist_lt`), so `b = a`.
 5. Finiteness: a set whose distinct points are at rescaled distance at
    least `2 * ρ₁` in a compact `M` is finite, by the counting of
    `SeparatedNet.lean` (`exists_forall_card_le_of_le_rescaledDist`).

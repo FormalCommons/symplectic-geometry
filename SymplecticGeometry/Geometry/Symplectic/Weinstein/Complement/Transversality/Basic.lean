@@ -10,6 +10,7 @@ public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 public import SymplecticGeometry.Analysis.Calculus.FDeriv.RealTransverse
 public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
+import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
@@ -352,13 +353,10 @@ theorem eventually_mem_ball_and_norm_chartPushforward_sub_lt_one (hρ₀ : 0 < �
         LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1 := by
   set C := max (D.bound 1) 0
   have hC : 0 ≤ C := le_max_right _ _
-  have hsqrt : Filter.Tendsto (fun k : ℕ ↦ √(k : ℝ)) Filter.atTop Filter.atTop :=
-    Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [Filter.eventually_ge_atTop k₀,
-    hsqrt.eventually_gt_atTop (max (2 / ρ₀) (2 * C))] with k hk hk'
+  filter_upwards [Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 2 hρ₀,
+    Real.eventually_lt_mul_sqrt (2 * C) one_pos] with k hk h1 h2
+  rw [one_mul] at h2
   refine ⟨hk, fun x z hz ↦ ?_⟩
-  have h1 : 2 < √(k : ℝ) * ρ₀ := (div_lt_iff₀ hρ₀).1 ((le_max_left _ _).trans_lt hk')
-  have h2 : 2 * C < √(k : ℝ) := (le_max_right _ _).trans_lt hk'
   have hzb : z ∈ ball 0 (ρ₀ * √k) := by
     rw [mem_ball_zero_iff]
     linarith
