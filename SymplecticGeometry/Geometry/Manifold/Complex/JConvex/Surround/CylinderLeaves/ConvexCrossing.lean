@@ -254,12 +254,8 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_eq {M₀
   have hconv' : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r' := fun r' h ↦ hconv r' (hκ.trans_lt h)
   have hcont := IsConvexShapeAt.continuousOn_Ici hconv' hψc
   have hmono := strictMonoOn_Ici_of_isConvexShapeAt hcont hconv'
-  -- With slope at least `14 / 15`, each `r ∈ (rₐ, 3 δ]` is reached at a height at least
-  -- `ψ u rₐ + 14 / 15 (r - rₐ)`; so `ψ u (3 δ) ≥ ψ u rₐ + 49 δ / 30`, past the crossing.
-  have hlin : ∀ r ∈ Ioc rₐ (3 * δ), ψ u rₐ + 14 / 15 * (r - rₐ) ≤ ψ u r := fun r hr ↦
-    add_mul_sub_le_apply_of_le hr.1 hconv' (hcont.mono Icc_subset_Ici_self)
-      (fun x hx ↦ hd₁ x ⟨hx.1, hx.2.trans_le hr.2⟩) le_rfl
-  have h₃ := hlin (3 * δ) ⟨hr₃, le_rfl⟩
+  -- With slope at least `14 / 15`, `ψ u (3 δ) ≥ ψ u rₐ + 49 δ / 30`, past the crossing.
+  have h₃ := add_mul_sub_le_apply_of_le hr₃ hconv' (hcont.mono Icc_subset_Ici_self) hd₁ le_rfl
   -- Below `ψ u (3 δ)`, the clamped leaf over `R` has slope in `(0, 15 / 14]`.
   have hlt : ∀ R', R_p u + a < R' → R' < ψ u (3 * δ) →
       deriv (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) R' ≤ 15 / 14 ∧
@@ -296,13 +292,9 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_eq {M₀
     rw [deriv_max_leafOverR_of_apply_lt hδ hconv hψc htop hs₁ (hRa R' (by linarith))]
     exact hM₀ R' ((le_max_left _ _).trans h')
   · -- At `R_p u + a + 23 δ / 20`, the leaf over `R` is at most `rₐ + 15 / 14 (23 δ / 20)`.
-    obtain ⟨r, hr, -, hrR, he⟩ :=
-      exists_lt_apply_eq_leafOverR_of_apply_lt hδ hconv hψc htop
-        (hRa (R_p u + a + 23 * δ / 20) (by linarith))
-    have hr' : r < 3 * δ :=
-      (hmono.lt_iff_lt (mem_Ici.2 hr.le) (mem_Ici.2 hr₃.le)).1 (by rw [hrR]; linarith)
-    have := hlin r ⟨hr, hr'.le⟩
-    rw [he, max_eq_right (hδ.trans hr.le)]
+    obtain ⟨hr, -, hle'⟩ := leafOverR_mem_Ioc_and_le_add_div (R := R_p u + a + 23 * δ / 20) hδ
+      (by norm_num) hconv (hcont.mono Icc_subset_Ici_self) hd₁ ⟨by linarith, by linarith⟩
+    rw [max_eq_right (hδ.trans hr.1.le)]
     linarith
 
 /-- **The leaves at the crossing are shapes over `R`.** Let `0 < w_R ≤ δ / 100`, `100 ≤ N`, and
