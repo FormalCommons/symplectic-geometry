@@ -11,6 +11,7 @@ public import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
+import TauCeti.Analysis.Calculus.ContDiff.Prod
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Analysis.Calculus.JointImplicitFunction
 
@@ -105,7 +106,7 @@ has the strict derivative `(∂f/∂r (u, r))⁻¹` at `f u r`. -/
 theorem hasStrictDerivAt_right_to_local_left_inverse (hf : ContDiffAt 𝕂 n (uncurry f) (u, r))
     (hn : n ≠ 0) (hr : deriv (f u) r ≠ 0) (hg : ∀ᶠ p in 𝓝 (u, r), g p.1 (f p.1 p.2) = p.2) :
     HasStrictDerivAt (g u) (deriv (f u) r)⁻¹ (f u r) :=
-  (hf.comp r (contDiffAt_const.prodMk contDiffAt_id)).hasStrictDerivAt_to_local_left_inverse hn hr
+  hf.uncurry_left.hasStrictDerivAt_to_local_left_inverse hn hr
     ((continuousAt_const.prodMk continuousAt_id).eventually hg)
 
 /-- Under the hypotheses of `ContDiffAt.uncurry_to_local_left_inverse`, with `E` not necessarily

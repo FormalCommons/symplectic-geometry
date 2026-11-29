@@ -31,6 +31,8 @@ and its time-dependent flows use, and a `TauCeti.Diffeotopy`, a level-preserving
 
 ## Main results
 
+* `TauCeti.Diffeotopy.velocity_ofReal`: the velocity of `ofReal ψ hψ h₀` at time `t` is the
+  Eulerian field of `ψ` at time `t`.
 * `TauCeti.Diffeotopy.mfderiv_cylinderMap_ofReal`: the time derivative of `ofReal ψ hψ h₀` at
   `(x, t)` is the Eulerian field of `ψ` at time `t` and at the point `ψ_t x`.
 * `TauCeti.Diffeotopy.timeDependentFlowDiffeotopy_eq_ofReal`: the diffeotopy of a time-dependent
@@ -54,8 +56,9 @@ velocity of the trajectory `s ↦ Φ (s, x)`, by `TauCeti.Diffeotopy.mfderiv_cyl
 The inverse of `ofReal` is smooth by `Diffeomorph.contMDiff_symm_family`, and the time-dependent
 flow is a jointly smooth family by `TauCeti.contMDiff_timeDependentFlowDiffeomorph`.
 
-`mfderiv_cylinderMap_ofReal` reads Tau Ceti's velocity of the diffeotopy as the Eulerian field
-of `ψ`, by `TauCeti.Diffeotopy.velocity_apply` and `TauCeti.Diffeotopy.velocity_eq_eulerianField`.
+`velocity_ofReal` reads Tau Ceti's velocity of the diffeotopy as the Eulerian field of `ψ`, by
+`TauCeti.Diffeotopy.velocity_eq_eulerianField`, and `mfderiv_cylinderMap_ofReal` follows from it
+by `TauCeti.Diffeotopy.velocity_apply`.
 The proof of `eulerianField_smoothTransitionFamily_apply` follows Tau Ceti's
 `TauCeti.Diffeotopy.mfderiv_cylinderMap_globalFlowDiffeotopy_time`, which reads the time
 derivative of the motion on a trajectory and differentiates through the inclusion of the interval.
@@ -127,20 +130,23 @@ theorem symm_ofReal_apply (p : unitInterval × M) : (ofReal ψ hψ h₀).symm p 
 theorem final_ofReal : (ofReal ψ hψ h₀).final = ψ 1 := by
   rw [final_def, timeSlice_ofReal, Set.Icc.coe_one]
 
+/-- The velocity of the restriction `ofReal ψ hψ h₀` at time `t` is the Eulerian field of `ψ` at
+time `t`. -/
+theorem velocity_ofReal (t : unitInterval) :
+    (ofReal ψ hψ h₀).velocity t = eulerianField I (fun u ↦ (ψ u).toEquiv) t := by
+  funext y
+  have hd : MDifferentiableAt 𝓘(ℝ) I
+      (fun u ↦ (ψ u).toEquiv ((ψ (t : ℝ)).toEquiv.symm y)) t :=
+    (hψ.comp (contMDiff_id.prodMk contMDiff_const)).mdifferentiableAt (by simp)
+  exact velocity_eq_eulerianField _ (by simp) (fun s y ↦ (ofReal_apply ψ hψ h₀ (s, y)).symm) hd
+
 /-- The time derivative of the restriction `ofReal ψ hψ h₀` at `(x, t)` is the Eulerian field of
 `ψ` at time `t` and at the point `ψ_t x`. -/
 theorem mfderiv_cylinderMap_ofReal (x : M) (t : unitInterval) :
     mfderiv (I.prod (𝓡∂ 1)) I (ofReal ψ hψ h₀).cylinderMap (x, t)
       ((0 : E), (1 : TangentSpace (𝓡∂ 1) t)) =
       eulerianField I (fun u ↦ (ψ u).toEquiv) t (ψ t x) := by
-  have hγ : MDifferentiableAt 𝓘(ℝ) I (fun u ↦ ψ u x) t :=
-    (hψ.comp (contMDiff_id.prodMk contMDiff_const)).mdifferentiableAt (by simp)
-  have hd : MDifferentiableAt 𝓘(ℝ) I
-      (fun u ↦ (ψ u).toEquiv ((ψ (t : ℝ)).toEquiv.symm (ψ t x))) t := by
-    simpa only [Diffeomorph.toEquiv_coe_symm, Diffeomorph.coe_toEquiv,
-      Diffeomorph.symm_apply_apply] using hγ
-  rw [← velocity_apply, ofReal_apply]
-  exact velocity_eq_eulerianField _ (by simp) (fun s y ↦ (ofReal_apply ψ hψ h₀ (s, y)).symm) hd
+  rw [← velocity_apply, ofReal_apply, velocity_ofReal]
 
 end OfReal
 

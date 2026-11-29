@@ -1276,7 +1276,7 @@ containing `ι '' closedBall 0 1`:
       `ℓ ≥ 0`, `η ∈ Ioc 0 (δ / 200)`, `t` with
       `3 * ℓ + 30 * δ ≤ S δ + t` and `δ < r`,
       `r ↦ smoothedMax η (√(64 * r ^ 2 + ℓ ^ 2)) (P t r)` is a convex
-      shape at `r` (`isConvexShapeAt_sqrt`; where `P t` is used it is
+      shape at `r` (`isConvexShapeAt_sqrt_mul_sq_add`; where `P t` is used it is
       above `8 * r - δ`; the two meet only where
       `√(64 * r ^ 2 + ℓ ^ 2) ≥ 3 * ℓ + 29 * δ`, so at `r > 7 * δ / 2`,
       where the slopes are at most `8` and `2`).
