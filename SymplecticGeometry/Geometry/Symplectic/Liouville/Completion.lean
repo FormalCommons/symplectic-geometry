@@ -761,8 +761,8 @@ theorem mlieDerivForm_completionField_completionEnd {q : ℝ × (𝓡∂ (n + 1)
   exact ((h.isLocalDiffeomorphOn_completionEnd ⟨q, hq⟩).mlieDerivForm_apply_eq_iff
     (h.eventually_mpullback_completionEnd_completionForm hq)
     (Manifold.contMDiff_prodVectorField_constVectorField_zero 1 q)
-    ((h.contMDiff_completionField _).of_le (by simp)) (h.eventually_mfderiv_completionEnd_apply hq)
-    (congrFun ((SmoothForm.isClosed_def _).1 h.isSymplectic_completionForm.isClosed) _)).2
+    ((h.contMDiff_completionField _).of_le (by simp))
+    (h.eventually_mfderiv_completionEnd_apply hq)).2
     (by rw [h.mpullback_completionEnd_completionForm q hq]; exact hL)
 
 /-- The field `Ŷ` of the completion satisfies `L_Ŷ ω̂ = ω̂` at each point of the image of the set
@@ -778,8 +778,7 @@ theorem mlieDerivForm_completionField_of_mem {z : h.Completion}
       (Filter.Eventually.of_forall h.mpullback_toCompletion_completionForm_apply)
       ((h.isOutwardPointingField.contMDiff p).of_le (by simp))
       ((h.contMDiff_completionField _).of_le (by simp))
-      (Filter.Eventually.of_forall h.mfderiv_toCompletion_apply)
-      (congrFun ((SmoothForm.isClosed_def _).1 h.isSymplectic_completionForm.isClosed) _)).2
+      (Filter.Eventually.of_forall h.mfderiv_toCompletion_apply)).2
       (by rw [h.mpullback_toCompletion_completionForm_apply]; exact h.mlieDerivForm_eq p hp')
   · exact absurd hpE (Set.disjoint_left.1 h.disjoint_range_toCompletion_completionEnd_image
       ⟨p, rfl⟩)
