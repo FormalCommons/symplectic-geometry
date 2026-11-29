@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Analysis.Normed.Module.ContinuousInverse
 import TauCeti.Analysis.Normed.Operator.Bilinear
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import TauCeti.Geometry.Manifold.MFDeriv.Localized
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
@@ -43,6 +44,12 @@ Morse and birth–death charts of `TauCeti.MorseChart` are.
 * `TauCeti.SmoothTwoForm.continuousOn_flatInChart`,
   `TauCeti.SmoothTwoForm.IsNondegenerate.continuousOn_inverseFlatInChart`: both depend
   continuously on `z` in the chart target.
+* `IsNondegenerate.exists_hasCompactSupport_mvfderiv_hamiltonianVectorField_eq`:
+  a smooth function, compactly supported in a given neighbourhood of a point `p` of the chart
+  source, whose Hamiltonian vector field read in the chart is continuous on the chart target and
+  takes a prescribed value at `e p`. It is Tau Ceti's
+  `TauCeti.exists_contMDiff_hasCompactSupport_mvfderiv_eq` with the differential at `p` chosen by
+  the flat map of `σ`.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.exists_ball_norm_inverseFlatInChart_le`: on a ball
   around `e p`, `‖J z‖ ≤ B` and `‖ℓ‖ ≤ B' * ‖J z ℓ‖`.
 
@@ -194,6 +201,35 @@ theorem IsNondegenerate.continuousOn_inverseFlatInChart (hσ : σ.IsNondegenerat
   (continuousOn_flatInChart σ he z hz).clm_inverse_of_eventually_isInvertible
     (hσ.isInvertible_flatInChart he hz)
     (eventually_nhdsWithin_of_forall fun _ hy ↦ hσ.isInvertible_flatInChart he hy)
+
+/-- **A compactly supported Hamiltonian with prescribed field at a point, read in a chart.** Let
+`σ` be nondegenerate on a Hausdorff manifold, `e` a chart of the `C^1` maximal atlas, `p` a point
+of its source, `U` a neighbourhood of `p` and `v` a vector of the model space. There is a smooth
+function `G`, compactly supported in `U ∩ e.source`, whose Hamiltonian vector field read in `e`,
+`z ↦ de (X_G (e.symm z))`, is continuous on the chart target and takes the value `v` at `e p`. -/
+theorem IsNondegenerate.exists_hasCompactSupport_mvfderiv_hamiltonianVectorField_eq [T2Space M]
+    (hσ : σ.IsNondegenerate) (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) {p : M}
+    (hp : p ∈ e.source) {U : Set M} (hU : U ∈ 𝓝 p) (v : E) :
+    ∃ G : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ G ∧ HasCompactSupport G ∧ tsupport G ⊆ U ∩ e.source ∧
+      ContinuousOn (fun z ↦ mvfderiv 𝓘(ℝ, E) e (e.symm z)
+        (σ.hamiltonianVectorField G (e.symm z))) e.target ∧
+      mvfderiv 𝓘(ℝ, E) e (e.symm (e p)) (σ.hamiltonianVectorField G (e.symm (e p))) = v := by
+  have hpt := e.map_source hp
+  have hU' : U ∩ e.source ∈ 𝓝 (e.symm (e p)) := by
+    rw [e.left_inv hp]
+    exact Filter.inter_mem hU (e.open_source.mem_nhds hp)
+  obtain ⟨G, hG, hGc, hGU, -, hGd⟩ := exists_contMDiff_hasCompactSupport_mvfderiv_eq
+    (I := 𝓘(ℝ, E)) (e.symm (e p)) (0 : ℝ)
+    (σ.flat (e.symm (e p)) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (e p) v)) hU'
+  refine ⟨G, hG, hGc, hGU, ?_, ?_⟩
+  · have hGe : ContDiffOn ℝ 1 (G ∘ e.symm) e.target :=
+      ((hG.of_le (by simp)).comp_contMDiffOn (contMDiffOn_symm_of_mem_maximalAtlas he)).contDiffOn
+    exact ((hσ.continuousOn_inverseFlatInChart he).clm_apply
+      (hGe.continuousOn_fderiv_of_isOpen e.open_target le_rfl)).congr
+        fun z hz ↦ hσ.mvfderiv_hamiltonianVectorField he hz G
+  · rw [hamiltonianVectorField_def, hGd, (hσ.isInvertible_flat _).inverse_apply_self,
+      mvfderiv_apply_eq_mfderiv_apply]
+    exact e.mfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he hpt v
 
 /-- **Local bounds for the inverse flat map in a chart.** For a nondegenerate `σ`, a chart `e` of
 the `C^1` maximal atlas and `p` in its source, there are `r > 0`, `B` and `B'` such that the ball
