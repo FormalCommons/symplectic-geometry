@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.CompatibleMetri
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 public import TauCeti.Geometry.Manifold.Riemannian.AlmostComplex
 public import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
+public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 import TauCeti.Topology.VectorBundle.Riemannian.Comparison
 
 /-!
@@ -63,6 +64,8 @@ For any `RiemannianBundle` metric on `TM` with `⟪u, v⟫ = σ(u, J v)`, the hy
 * `TauCeti.SmoothAlmostComplexStructure.inner_apply_left_eq_neg`: `J` is skew-adjoint.
 * `TauCeti.SmoothAlmostComplexStructure.apply_eq_mgradient_of_eval₂_eq`: if `σ(X, ·) = df_x`,
   then `J X` is the gradient of `f` at `x`.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.norm_hamiltonianVectorField`: for nondegenerate `σ`,
+  `‖X_f(x)‖ = ‖df_x‖`.
 * `TauCeti.SmoothTwoForm.val_eq_alternatingFormEquiv_kahlerForm`: at each point, `σ` is the
   Kähler form of `J`.
 
@@ -291,6 +294,21 @@ theorem apply_eq_mgradient_of_eval₂_eq (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval�
 end SmoothAlmostComplexStructure
 
 namespace SmoothTwoForm
+
+/-- If `⟪u, v⟫ = σ(u, J v)` and `σ` is nondegenerate, then the Hamiltonian vector field of `f`
+has the norm of the differential of `f`: `‖X_f(x)‖ = ‖df_x‖`. -/
+theorem IsNondegenerate.norm_hamiltonianVectorField (h : σ.IsNondegenerate)
+    (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v)) (f : M → ℝ) (x : M) :
+    ‖σ.hamiltonianVectorField f x‖ = ‖mvfderiv I f x‖ := by
+  -- `J` is orthogonal and carries `X_f` to the gradient of `f`.
+  have h' := SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hJ x
+    (σ.hamiltonianVectorField f x) (σ.hamiltonianVectorField f x)
+  rw [real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq,
+    SmoothAlmostComplexStructure.apply_eq_mgradient_of_eval₂_eq hJ
+      (h.eval₂_hamiltonianVectorField f x),
+    Manifold.norm_mgradient_eq_norm_mvfderiv] at h'
+  exact ((pow_left_inj₀ (ContinuousLinearMap.opNorm_nonneg _) (norm_nonneg _)
+    two_ne_zero).1 h').symm
 
 /-- If `⟪u, v⟫ = σ(u, J v)`, then at each point `x` the form `σ` is the Kähler form
 `(u, w) ↦ ⟪J u, w⟫` of the linear complex structure `J x`: the alternating form of its Kähler
