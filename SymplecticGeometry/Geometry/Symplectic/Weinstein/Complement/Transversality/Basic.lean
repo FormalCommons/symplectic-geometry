@@ -271,7 +271,7 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
 the ball of radius `ρ₀ * √k` where the reading of `s` is differentiable and the structure `J_z`
 pushed forward by the chart is within distance `1` of `J₀` in operator norm, the reading of `∂ s`
 at `z` is zero if and only if the `(1,0)`-part `J.oneZeroPart` of `D_k s` vanishes at
-`(D.chart k x).symm z`. The vectors `e_i` then form a complex basis for `J_z`. -/
+`(D.chart k x).symm z`. -/
 theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnectionForm α) {k : ℕ}
     (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y} {z : StdSpace ι}
     (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z)
