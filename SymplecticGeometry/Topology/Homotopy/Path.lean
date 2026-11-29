@@ -22,7 +22,7 @@ homotopic through loops, the base point being allowed to move:
 between based and free homotopy classes of loops; Tau Ceti's
 `Path.exists_trans_homotopic_trans_of_homotopicWith` and `Path.homotopicWith_trans_trans_symm`
 give the rest. Read as maps from the circle through Tau Ceti's `Path.toCircle`, such loops are
-freely homotopic, by Tau Ceti's `Path.Homotopic.joined_toCircle` and Mathlib's
+freely homotopic, by Tau Ceti's `Path.Homotopic.joined_toCircle` and
 `ContinuousMap.homotopic_iff_joined`. In particular a loop that is homotopic with fixed ends to
 the constant loop is null-homotopic as a map from the circle, since `Path.toCircle` sends the
 constant loop to a constant map (`Path.toCircle_refl`).
