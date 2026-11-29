@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Cutoff
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
@@ -399,10 +400,9 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
     have hpos : 0 < |H x| := abs_pos.2 h0
     rw [mul_comm, ← le_div_iff₀ hpos]
     refine ContinuousLinearMap.opNorm_le_bound _ (div_nonneg hε.le hpos.le) fun v ↦ ?_
-    rw [div_mul_eq_mul_div, le_div_iff₀ hpos, mul_comm, mvfderiv_apply_eq_mfderiv_apply]
-    have h := hβH x v
-    rw [norm_tangentSpace_vectorSpace] at h
-    exact h
+    rw [div_mul_eq_mul_div, le_div_iff₀ hpos, mul_comm,
+      ← norm_mfderiv_apply_eq_norm_mvfderiv_apply]
+    exact hβH x v
   -- Every `X + t Z` is gradient-like for `f`.
   have hYgl (t : unitInterval) : IsGradientLike f (X + (t : ℝ) • Z) := by
     refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
