@@ -114,11 +114,11 @@ of McDuff–Salamon, Exercise 6.2.4.
 * `SymplecticGeometry.PowerBundle.bilinFormAt_verticalEquivZero_I_smul_pos`,
   `SymplecticGeometry.PowerBundle.bilinFormAt_verticalEquivInfty_I_smul_pos`: for a two-form `τ`
   whose pull-backs to the fibres are positive for the complex orientation of `OnePoint ℂ`,
-  `τ(Φ e, Φ (i e)) > 0` for these isomorphisms `Φ` and every nonzero `e`, so the pull-back of `τ`
-  tames multiplication by `i` on the power bundle. The pull-back of `τ` along `w ↦ [p, w]` is
-  positive (`TauCeti.AssociatedBundle.isPositive_mpullback_mk`), since the rotations preserve the
-  complex orientation (`OnePoint.isOrientationPreservingAt_circle_smul`), and a form positive for
-  it is positive on `(v, i v)`
+  `τ(Φ e, Φ (i e)) > 0` for these isomorphisms `Φ` and every nonzero `e`: this is what taming
+  asks of the pull-back of `τ` to the power bundle, for multiplication by `i`. The pull-back of
+  `τ` along `w ↦ [p, w]` is positive (`TauCeti.AssociatedBundle.isPositive_mpullback_mk`), since
+  the rotations preserve the complex orientation (`OnePoint.isOrientationPreservingAt_circle_smul`),
+  and a form positive for it is positive on `(v, i v)`
   (`SymplecticGeometry.apply_pos_of_isPositiveAt_complexCurveOrientation`).
 * `SymplecticGeometry.isContMDiff_ruledSurfaceAtlas`,
   `SymplecticGeometry.hasStructureGroup_ruledSurfaceAtlas`: the ruled surface is an oriented
@@ -671,8 +671,7 @@ theorem bilinFormAt_fixedPointVerticalEquiv_I_smul_pos {k : ℤ} {z : OnePoint �
 /-- **Along the section through `0`, `i` goes to the complex orientation.** For a two-form `τ` on
 `P ×_{S¹} OnePoint ℂ` that pulls back along the fibre inclusion over `b` of the chart at `b` to a
 form positive for the complex orientation of `OnePoint ℂ`, and every nonzero `e` in the fibre over
-`b` of `PowerBundle P (-1)`, `τ(Φ e, Φ (i e)) > 0` for `Φ = verticalEquivZero IB P b`. So the
-pull-back of `τ` along these isomorphisms tames multiplication by `i` on `PowerBundle P (-1)`. -/
+`b` of `PowerBundle P (-1)`, `τ(Φ e, Φ (i e)) > 0` for `Φ = verticalEquivZero IB P b`. -/
 theorem bilinFormAt_verticalEquivZero_I_smul_pos
     {τ : SmoothTwoForm (IB.prod 𝓘(ℝ, ℂ))
       (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))} {b : B}
@@ -694,8 +693,7 @@ theorem bilinFormAt_verticalEquivZero_I_smul_pos
 /-- **Along the section through `∞`, `i` goes to the complex orientation.** For a two-form `τ` on
 `P ×_{S¹} OnePoint ℂ` that pulls back along the fibre inclusion over `b` of the chart at `b` to a
 form positive for the complex orientation of `OnePoint ℂ`, and every nonzero `e` in the fibre over
-`b` of `PowerBundle P 1`, `τ(Φ e, Φ (i e)) > 0` for `Φ = verticalEquivInfty IB P b`. So the
-pull-back of `τ` along these isomorphisms tames multiplication by `i` on `PowerBundle P 1`. -/
+`b` of `PowerBundle P 1`, `τ(Φ e, Φ (i e)) > 0` for `Φ = verticalEquivInfty IB P b`. -/
 theorem bilinFormAt_verticalEquivInfty_I_smul_pos
     {τ : SmoothTwoForm (IB.prod 𝓘(ℝ, ℂ))
       (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))} {b : B}
