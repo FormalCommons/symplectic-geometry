@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import Mathlib.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
@@ -33,6 +34,12 @@ left multiplication, evaluated at a tangent vector.
 hypothesis on the function. It is the form for subtraction of Tau Ceti's
 `TauCeti.mvfderiv_add_const`, from which it follows, and the manifold version of Mathlib's
 `fderiv_sub_const`.
+
+`norm_mfderiv_apply_eq_norm_mvfderiv_apply` says that, for a function with values in a real
+inner product space `F`, the differential `mfderiv I 𝓘(ℝ, F) f x v`, measured with the standard
+Riemannian metric on the tangent spaces of `F`, has the norm of `mvfderiv I f x v` in `F`. It
+follows from Mathlib's `norm_tangentSpace_vectorSpace`; Tau Ceti states the same comparison
+for inner products as `TauCeti.Manifold.inner_mfderiv_eq_inner_mvfderiv`.
 
 `mfderiv_apply_mem_ker_of_const_line` says that if `g ∘ f` is constant along the line through
 `z` in the direction `w`, for a map `f` on a normed space and a map `g` differentiable at `f z`,
@@ -108,6 +115,25 @@ theorem mvfderiv_sub_const (g : M → F) (c : F) (x : M) :
   exact TauCeti.mvfderiv_add_const g (-c) x
 
 end SubConst
+
+section Norm
+
+open Bundle
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+
+/-- For a function `f` with values in a real inner product space `F`, the norm of
+`mfderiv I 𝓘(ℝ, F) f x v`, for the standard Riemannian metric on the tangent spaces of `F`, is the
+norm of `mvfderiv I f x v` in `F`. For `F = ℝ` this norm is `|mvfderiv I f x v|`. -/
+theorem norm_mfderiv_apply_eq_norm_mvfderiv_apply (f : M → F) (x : M) (v : TangentSpace I x) :
+    ‖mfderiv I 𝓘(ℝ, F) f x v‖ = ‖mvfderiv I f x v‖ := by
+  rw [norm_tangentSpace_vectorSpace, mvfderiv, ContinuousLinearMap.comp_apply,
+    ContinuousLinearEquiv.coe_coe]
+
+end Norm
 
 section ConstLine
 
