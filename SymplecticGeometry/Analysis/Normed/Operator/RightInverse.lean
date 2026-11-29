@@ -31,6 +31,9 @@ right inverse of norm at most `c⁻¹`.
   `‖g‖⁻¹ ≤ (rightInverseNorm f)⁻¹`, and
   `ContinuousLinearMap.le_inv_rightInverseNorm_of_norm_le`: on a nontrivial target, a right
   inverse of norm at most `c⁻¹` gives `c ≤ (rightInverseNorm f)⁻¹`.
+* `ContinuousLinearMap.inv_rightInverseNorm_comp_le`: composing `f` with `A` on the source and a
+  continuous linear equivalence `C` on the target multiplies `(rightInverseNorm f)⁻¹` by at most
+  `‖A‖ ‖C‖`.
 * `ContinuousLinearMap.le_inv_rightInverseNorm_iff`: in finite dimension,
   `c ≤ (rightInverseNorm f)⁻¹` exactly when `f` has a right inverse of norm at most `c⁻¹`.
 * `ContinuousLinearMap.inv_norm_sub_norm_le_inv_rightInverseNorm_add`: for a complete target and a
@@ -139,6 +142,54 @@ theorem le_inv_rightInverseNorm_of_norm_le [Nontrivial F] {f : E →L[𝕜] F} {
   · exact hc.trans (inv_nonneg.2 (rightInverseNorm_nonneg f))
   have hgpos : 0 < ‖g‖ := (rightInverseNorm_pos ⟨g, hg⟩).trans_le (rightInverseNorm_le hg)
   exact ((le_inv_comm₀ hc hgpos).2 hgc).trans (inv_norm_le_inv_rightInverseNorm hg)
+
+/-- **Right inverses under a change of source and of target.** For `A : E' →L[𝕜] E` and a
+continuous linear equivalence `C : F ≃L[𝕜] F'`, the reciprocal of the least norm of a right
+inverse of `C ∘L f ∘L A` is at most `‖A‖ ‖C‖` times that of `f`: a right inverse `h` of
+`C ∘L f ∘L A` gives the right inverse `A ∘L h ∘L C` of `f`. -/
+theorem inv_rightInverseNorm_comp_le {E' F' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+    [NormedAddCommGroup F'] [NormedSpace 𝕜 F'] (C : F ≃L[𝕜] F') (f : E →L[𝕜] F)
+    (A : E' →L[𝕜] E) :
+    (rightInverseNorm ((C : F →L[𝕜] F') ∘L f ∘L A))⁻¹ ≤
+      ‖A‖ * ‖(C : F →L[𝕜] F')‖ * (rightInverseNorm f)⁻¹ := by
+  set f' := (C : F →L[𝕜] F') ∘L f ∘L A
+  have hR : 0 ≤ ‖A‖ * ‖(C : F →L[𝕜] F')‖ * (rightInverseNorm f)⁻¹ := by
+    have := rightInverseNorm_nonneg f
+    positivity
+  rcases subsingleton_or_nontrivial F with hF | hF
+  · have : Subsingleton F' := C.symm.toEquiv.subsingleton
+    rwa [rightInverseNorm_eq_zero_of_subsingleton, inv_zero]
+  by_cases hf' : ∃ h : F' →L[𝕜] E', f' ∘L h = ContinuousLinearMap.id 𝕜 F'
+  swap
+  · push Not at hf'
+    rwa [rightInverseNorm_eq_zero_of_forall_ne hf', inv_zero]
+  set K := ‖A‖ * ‖(C : F →L[𝕜] F')‖
+  -- Each right inverse `h` of `f'` gives the right inverse `A ∘L h ∘L C` of `f`.
+  have hg {h : F' →L[𝕜] E'} (hh : f' ∘L h = ContinuousLinearMap.id 𝕜 F') :
+      f ∘L (A ∘L h ∘L (C : F →L[𝕜] F')) = ContinuousLinearMap.id 𝕜 F := by
+    ext v
+    have := congrArg (fun g : F' →L[𝕜] F' ↦ C.symm (g (C v))) hh
+    simpa [f'] using this
+  have hle {h : F' →L[𝕜] E'} (hh : f' ∘L h = ContinuousLinearMap.id 𝕜 F') :
+      rightInverseNorm f ≤ K * ‖h‖ :=
+    (rightInverseNorm_le (hg hh)).trans <| (opNorm_comp_le _ _).trans <| by
+      calc ‖A‖ * ‖h ∘L (C : F →L[𝕜] F')‖ ≤ ‖A‖ * (‖h‖ * ‖(C : F →L[𝕜] F')‖) := by
+            gcongr; exact opNorm_comp_le _ _
+        _ = K * ‖h‖ := by ring
+  obtain ⟨h₀, hh₀⟩ := hf'
+  have hpos : 0 < rightInverseNorm f := rightInverseNorm_pos ⟨_, hg hh₀⟩
+  have hK : 0 < K := by
+    by_contra hK
+    have := (hle hh₀).trans (mul_nonpos_of_nonpos_of_nonneg (not_lt.1 hK) (norm_nonneg h₀))
+    exact hpos.not_ge this
+  have h' : rightInverseNorm f / K ≤ rightInverseNorm f' := by
+    rw [rightInverseNorm_def]
+    refine (le_infDist ⟨h₀, hh₀⟩).2 fun h (hh : f' ∘L h = _) ↦ ?_
+    rw [dist_zero_left, div_le_iff₀' hK]
+    exact hle hh
+  calc (rightInverseNorm f')⁻¹ ≤ (rightInverseNorm f / K)⁻¹ :=
+        inv_anti₀ (div_pos hpos hK) h'
+    _ = K * (rightInverseNorm f)⁻¹ := by rw [inv_div, div_eq_mul_inv]
 
 section CompleteSpace
 
