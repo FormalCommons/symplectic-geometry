@@ -891,11 +891,10 @@ theorem one_div_smoothedMax_le (hδ : 0 < δ) {a b : ℝ} (ha : 0 < a) (hb : 0 <
     1 / smoothedMax δ a b ≤
       (1 + smoothedSign δ (a - b)) / 2 * (1 / a) + (1 - smoothedSign δ (a - b)) / 2 * (1 / b) := by
   have hs := abs_le.1 (abs_smoothedSign_le_one δ (a - b))
-  have hm := max_le_smoothedMax hδ a b
   have h₁ : 1 / smoothedMax δ a b ≤ 1 / a :=
-    one_div_le_one_div_of_le ha ((le_max_left _ _).trans hm)
+    one_div_le_one_div_of_le ha (le_smoothedMax_left hδ a b)
   have h₂ : 1 / smoothedMax δ a b ≤ 1 / b :=
-    one_div_le_one_div_of_le hb ((le_max_right _ _).trans hm)
+    one_div_le_one_div_of_le hb (le_smoothedMax_right hδ a b)
   nlinarith [mul_le_mul_of_nonneg_left h₁ (by linarith : 0 ≤ (1 + smoothedSign δ (a - b)) / 2),
     mul_le_mul_of_nonneg_left h₂ (by linarith : 0 ≤ (1 - smoothedSign δ (a - b)) / 2)]
 
