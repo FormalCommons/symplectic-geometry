@@ -200,7 +200,7 @@ theorem exists_norm_contDiffOnCLMApplyL_le (k : ℕ) (b : Basis ι ℝ F) (b' : 
     · exact mul_le_mul_of_nonneg_left (norm_le_pi_norm u l) (by positivity)
   refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun m => ?_
   rw [contDiffOnCLMApplyL_apply]
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun l _ => hentry m l).trans ?_)
+  refine (norm_sum_le_of_le _ fun l _ => hentry m l).trans ?_
   have hK : ∑ l, ‖L m l‖ ≤ K :=
     Finset.single_le_sum (f := fun m => ∑ l, ‖L m l‖) (fun m _ => by positivity)
       (Finset.mem_univ m)
