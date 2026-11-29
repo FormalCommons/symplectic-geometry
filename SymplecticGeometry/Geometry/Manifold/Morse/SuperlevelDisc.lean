@@ -7,8 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
-import SymplecticGeometry.Geometry.Manifold.RegularValue.ChartBall
-import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.Ball
 
 /-!
 # Superlevel discs around the local maxima of a Morse function
@@ -31,7 +30,7 @@ The charts are those of Tau Ceti's `TauCeti.exists_pairwise_disjoint_normalized_
 taken inside neighbourhoods of the maxima that contain no other critical point
 (`TauCeti.IsMorse.eventually_eq_of_mem_criticalPoints`). The closure and the frontier of
 the image of a ball under the inverse of a chart come from the library's
-`OpenPartialHomeomorph.closure_symm_image_of_isCompact` and
+`OpenPartialHomeomorph.closure_symm_image_ball` and
 `OpenPartialHomeomorph.frontier_symm_image_ball`.
 
 ## Main declarations
@@ -114,10 +113,8 @@ theorem IsMorse.exists_superlevel_discs [T2Space M] [CompactSpace M] (hf : IsMor
     rw [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph] at h
     rw [hform p _ ((ψ p).toOpenPartialHomeomorph.map_target (hrt p hv)), h]
   have hcl (p : P) : closure ((ψ p).toOpenPartialHomeomorph.symm '' ball 0 (r p)) =
-      (ψ p).toOpenPartialHomeomorph.symm '' closedBall 0 (r p) := by
-    rw [(ψ p).toOpenPartialHomeomorph.closure_symm_image_of_isCompact
-      (by rw [closure_ball _ (hr p).ne']; exact isCompact_closedBall _ _)
-      (by rw [closure_ball _ (hr p).ne']; exact hrt p), closure_ball _ (hr p).ne']
+      (ψ p).toOpenPartialHomeomorph.symm '' closedBall 0 (r p) :=
+    (ψ p).toOpenPartialHomeomorph.closure_symm_image_ball (hr p).ne' (hrt p)
   have hcls (p : P) :
       closure ((ψ p).toOpenPartialHomeomorph.symm '' ball 0 (r p)) ⊆ (ψ p).source := by
     rw [hcl p]
