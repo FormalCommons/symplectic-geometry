@@ -148,10 +148,10 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
   -- The bounds on the `∂̄` readings and on the quotient at the centre.
   have hb₀ : ‖D.dbarReading k y (fun y ↦ (s k y).1) 0‖ ≤ C₀ * (k : ℝ) ^ (-1 / 2 : ℝ) := by
     have := (hk₀ y).2
-    rwa [dbarJetNorm_def, jetNormAt_zero] at this
+    rwa [dbarJetNorm_zero] at this
   have hb₁ : ‖D.dbarReading k y (fun y ↦ (s k y).2) 0‖ ≤ C₁ * (k : ℝ) ^ (-1 / 2 : ℝ) := by
     have := (hk₁ y).2
-    rwa [dbarJetNorm_def, jetNormAt_zero] at this
+    rwa [dbarJetNorm_zero] at this
   have hq0 : ‖q 0‖ ≤ 2 := by
     rw [← hgw, hx]
     exact norm_pencilQuotient_le ((norm_snd_le (s k y)).trans hy₁) hne₀

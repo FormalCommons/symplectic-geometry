@@ -113,8 +113,8 @@ metric `σ(·, J ·)` the derivative of the chart at its centre is `√(2π k)` 
 this norm is `(2π k)^(-1/2)` times the operator norm of `∂` of the pencil quotient at `x`,
 `TauCeti.SmoothAlmostComplexStructure.delFunction`
 (`SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero`, from
-`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_opNorm_eq_of_norm_apply_eq`, as for the
-reading of a section).
+`SymplecticGeometry.RescaledUnitaryCharts.norm_flatDel_comp_chart_symm_zero`, the same statement
+for the reading of any function).
 
 ## Uniform transversality of `∂` of the quotient
 
@@ -479,39 +479,9 @@ theorem norm_quotientDelReading_zero [DecidableEq ι]
     {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {s : Π y, PowerBundle P k y × PowerBundle P k y} :
     ‖D.quotientDelReading k x s 0‖ =
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.delFunction (pencilQuotient k s) x‖ := by
-  set f := D.quotientReading k x s
-  have hz := D.zero_mem_chart_target hk x
-  have hx := D.chart_symm_zero hk x
-  -- `Φ` is the derivative of the inverse chart at the centre, a map into `T_x M`.
-  obtain ⟨Φ, hΦ⟩ : ∃ Φ : StdSpace ι →L[ℝ] TangentSpace I x,
-      Φ = mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm 0 := ⟨_, rfl⟩
-  -- The derivative of the pencil quotient at `x`, after `Φ`, is `df_0`.
-  have hd (u : StdSpace ι) : mvfderiv I (pencilQuotient k s) x (Φ u) = fderiv ℝ f 0 u := by
-    have h := D.fderiv_quotientReading (s := s) hz
-    rw [hx] at h
-    rw [mvfderiv_apply_eq_mfderiv_apply, hΦ, h]
-    -- `ContinuousLinearMap.comp_apply`; it does not rewrite here, since `Φ` and the derivative of
-    -- the inverse chart differ in the base point of their tangent spaces.
-    rfl
-  -- At the centre, `Φ` carries `J₀` to `J`.
-  have hJ (u : StdSpace ι) : J x (Φ u) = Φ (stdComplexStructure ι u) := by
-    have h := J.mfderiv_symm_apply_chartPushforward_apply (D.chart k x) hz u
-    rw [D.chartPushforward_zero hk x, hx] at h
-    rw [hΦ]
-    exact h.symm
-  -- The derivative of the chart at its centre inverts `Φ`.
-  have hinv (v : TangentSpace I x) : Φ (mvfderiv I (D.chart k x) x v) = v := by
-    rw [hΦ]
-    exact D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x v
-  have hη (u : StdSpace ι) :
-      J.delFunction (pencilQuotient k s) x (Φ u) =
-        flatDel f 0 u := by
-    rw [J.delFunction_apply, hJ, hd, hd, flatDel_apply, smul_eq_mul]
-  have h (v : TangentSpace I x) : ‖J.delFunction (pencilQuotient k s) x v‖ =
-      ‖flatDel f 0 (mvfderiv I (D.chart k x) x v)‖ := by
-    rw [← hη, hinv]
   rw [D.norm_quotientDelReading_zero_eq_norm_flatDel hk,
-    D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0 h]
+    ← D.norm_flatDel_comp_chart_symm_zero hg hk hk0]
+  simp_rw [← D.quotientReading_eq_pencilQuotient]
 
 /-- The **transversality quantity of `∂` of the pencil quotient** of a pair `s` at `x`: the
 larger of the norm of the reading `u = D.quotientDelReading k x s` at the centre `0` and the

@@ -501,6 +501,12 @@ theorem dbarJetNorm_def (k r : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
     D.dbarJetNorm k r s x = jetNormAt ℝ r (D.dbarReading k x s) 0 :=
   (rfl)
 
+/-- The `0`-jet norm of `∂̄ s` at `x` is the norm of the `∂̄` reading of `s` at the centre. -/
+@[simp]
+theorem dbarJetNorm_zero (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
+    D.dbarJetNorm k 0 s x = ‖D.dbarReading k x s 0‖ := by
+  rw [dbarJetNorm_def, jetNormAt_zero]
+
 theorem dbarJetNorm_nonneg (k r : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
     0 ≤ D.dbarJetNorm k r s x := by
   rw [dbarJetNorm_def]
