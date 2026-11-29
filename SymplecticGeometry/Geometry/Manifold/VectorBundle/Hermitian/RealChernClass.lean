@@ -27,11 +27,14 @@ along `f` of that of `V` (`Bundle.ContMDiffRiemannianMetric.realFirstChernClass_
 
 They rest on `SymplecticGeometry.Bundle.realFirstChernClass_eq_map_of_equivariant`. Given a
 smooth map `σ` from a principal `Circle`-bundle `Q` over `B'` to the nonzero vectors of `V`,
-covering `f` and commuting with the action of `Circle`, the map sending `q` to the `g`-unitary
-frame `normalizedFrame (σ q)`, whose unit vector is `σ q / ‖σ q‖_g`, is a smooth map of circle
-bundles over `f` (by `SymplecticGeometry.Bundle.contMDiffOn_normalizedFrame`) that commutes with the
-action (`SymplecticGeometry.Bundle.normalizedFrame_circle_smul`). So the naturality of the real
-first Chern class, `SymplecticGeometry.realFirstChernClass_map`, applies. It is applied once, in
+covering `f` and commuting with the action of `Circle`, the map
+`SymplecticGeometry.Bundle.normalizedFrameMap f σ`, sending `q` to the `g`-unitary frame
+`normalizedFrame (σ q)` whose unit vector is `σ q / ‖σ q‖_g`, is a smooth map of circle bundles
+(`SymplecticGeometry.Bundle.contMDiff_normalizedFrameMap`) over `f`
+(`SymplecticGeometry.Bundle.projContMDiffMap_comp_normalizedFrameMap`) that commutes with the
+action (`SymplecticGeometry.Bundle.normalizedFrameMap_op_smul`, with weight one). So the
+naturality of the real first Chern class, `SymplecticGeometry.realFirstChernClass_map`, applies.
+It is applied once, in
 `Bundle.ContMDiffRiemannianMetric.realFirstChernClass_eq_map_of_equiv`: for a Hermitian line
 bundle `(V', g')` over `B'` and smooth `ℂ`-linear isomorphisms `e x : V' x ≃ V (f x)`, `σ` sends a
 `g'`-unitary frame `φ` over `x` to `e x (φ 1)`. The independence of the metric and the invariance
@@ -188,22 +191,9 @@ theorem realFirstChernClass_eq_map_of_equivariant {Q : B' → Type*}
     realFirstChernClass IB' Q = deRhamCohomology.map f hf 2 (g.realFirstChernClass hI) := by
   rw [ContMDiffRiemannianMetric.realFirstChernClass_def]
   let : ContMDiffHermitianMetric IB ∞ F V := ⟨g, hI⟩
-  let h := ManifoldTotalSpace.homeomorph Circle Q
-  let Φ : ManifoldTotalSpace Circle Q → ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) := fun q ↦
-    ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F V ℂ)
-      ⟨f (h.symm q).proj, normalizedFrame (F := F) (σ _ (h.symm q).snd)⟩
-  have hΦ : ContMDiff (IB'.prod (𝓡 1)) (IB.prod (𝓡 1)) ∞ Φ := by
-    rw [← contMDiffOn_univ]
-    exact contMDiffOn_normalizedFrame isOpen_univ hσ.contMDiffOn fun q _ ↦ hσ₀ _ _
-  have hΦh (p : TotalSpace Circle Q) : Φ (h p) = ManifoldTotalSpace.homeomorph Circle
-      (Fiber ℂ F V ℂ) ⟨f p.proj, normalizedFrame (F := F) (σ _ p.snd)⟩ := by
-    simp only [Φ]
-    rw [h.symm_apply_apply]
-  have hΦz (z : Circle) (q : ManifoldTotalSpace Circle Q) : Φ (op z • q) = op z • Φ q := by
-    obtain ⟨p, rfl⟩ := h.surjective q
-    rw [ManifoldTotalSpace.smul_homeomorph, hΦh, hΦh, ManifoldTotalSpace.smul_homeomorph, hσz,
-      normalizedFrame_circle_smul z (hσ₀ _ _)]
-  exact realFirstChernClass_map hf hΦ hΦz (funext fun q ↦ by simp [Φ, h])
+  exact realFirstChernClass_map hf (contMDiff_normalizedFrameMap hσ hσ₀)
+    (normalizedFrameMap_op_smul (fun z ↦ z) hσ₀ hσz)
+    (projContMDiffMap_comp_normalizedFrameMap ∞ f σ)
 
 open scoped ContMDiffHermitianMetric in
 /-- **A complex-linear isomorphism of Hermitian line bundles over a smooth map pulls back the real
