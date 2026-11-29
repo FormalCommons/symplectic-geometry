@@ -77,8 +77,8 @@ injective (`TauCeti.riemannianJacobian_pos`), and continuous
   bounded by a constant, depending only on `ψ` and `T`, times its derivative.
 * `PartialDiffeomorph.exists_forall_contMDiff_indicator_comp_and_norm_mfderiv_le`: the same
   pull-back of a `C^n` function on `E` supported in `T` is `C^n`, with compact support in the
-  image under `ψ.symm` of the support, and its differential at each point `x` of `ψ.source` is
-  bounded by that constant times the derivative at `ψ x`.
+  image under `ψ.symm` of the support, and its differential vanishes off `ψ.source` and at each
+  point `x` is bounded by that constant times the derivative at `ψ x`.
 * `PartialDiffeomorph.exists_mul_norm_le_norm_mvfderiv_le`: two-sided bounds for the differential
   of `ψ` on a compact subset of `ψ.source`.
 * `PartialDiffeomorph.riemannianJacobian_symm_pos` and
@@ -340,9 +340,9 @@ theorem exists_norm_mfderiv_indicator_comp_le [T2Space M] [FiniteDimensional ℝ
 continuous Riemannian metric onto an open subset of a finite-dimensional real normed space, and
 `T ⊆ ψ.target` compact. There is a constant `C ≥ 0` such that every `C^n` function `β` on the
 model space supported in `T`, pulled back by `ψ` and extended by `0` off the source of `ψ`, gives
-a `C^n` function with compact support inside `ψ.symm '' tsupport β`, whose differential at each
-point `x` of the source has norm at most `C * ‖fderiv ℝ β (ψ x)‖`, the norm on tangent vectors
-being the Riemannian one. -/
+a `C^n` function with compact support inside `ψ.symm '' tsupport β`, whose differential vanishes
+off the source of `ψ` and at every point `x` has norm at most `C * ‖fderiv ℝ β (ψ x)‖`, the norm
+on tangent vectors being the Riemannian one. -/
 theorem exists_forall_contMDiff_indicator_comp_and_norm_mfderiv_le [T2Space M]
     [FiniteDimensional ℝ E] (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E n) (hn : n ≠ 0) {T : Set E}
     (hT : IsCompact T) (hTψ : T ⊆ ψ.target) :
@@ -350,7 +350,8 @@ theorem exists_forall_contMDiff_indicator_comp_and_norm_mfderiv_le [T2Space M]
       ContMDiff I 𝓘(ℝ) n (ψ.source.indicator (β ∘ ψ)) ∧
       HasCompactSupport (ψ.source.indicator (β ∘ ψ)) ∧
       tsupport (ψ.source.indicator (β ∘ ψ)) ⊆ ψ.symm '' tsupport β ∧
-      ∀ x ∈ ψ.source, ∀ v : TangentSpace I x,
+      (∀ x ∉ ψ.source, mfderiv I 𝓘(ℝ) (ψ.source.indicator (β ∘ ψ)) x = 0) ∧
+      ∀ x, ∀ v : TangentSpace I x,
         ‖mfderiv I 𝓘(ℝ) (ψ.source.indicator (β ∘ ψ)) x v‖ ≤ C * ‖fderiv ℝ β (ψ x)‖ * ‖v‖ := by
   obtain ⟨C, hC0, hC⟩ := ψ.exists_norm_mfderiv_indicator_comp_le hn hT hTψ
   refine ⟨C, hC0, fun β hβ hβT ↦ ?_⟩
@@ -359,7 +360,9 @@ theorem exists_forall_contMDiff_indicator_comp_and_norm_mfderiv_le [T2Space M]
   obtain ⟨hz, hd⟩ := hC β (hβ.differentiable hn) hβT
   refine ⟨ψ.symm.contMDiff_indicator_comp_symm hβ.contMDiff hβc hβψ,
     ψ.symm.hasCompactSupport_indicator_comp_symm hβc hβψ,
-    ψ.symm.tsupport_indicator_comp_symm_subset hβc hβψ, fun x hx v ↦ ?_⟩
+    ψ.symm.tsupport_indicator_comp_symm_subset hβc hβψ, fun x hx ↦ hz x ?_, fun x v ↦ ?_⟩
+  · rintro ⟨y, hy, rfl⟩
+    exact hx (ψ.map_target (hTψ hy))
   by_cases hxT : x ∈ ψ.symm '' T
   · obtain ⟨y, hy, rfl⟩ := hxT
     rw [ψ.right_inv (hTψ hy)]

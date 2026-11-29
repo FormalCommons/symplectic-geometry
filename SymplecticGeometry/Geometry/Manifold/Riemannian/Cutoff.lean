@@ -14,7 +14,6 @@ import Mathlib.Topology.Separation.Basic
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 
@@ -280,7 +279,7 @@ theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E]
       (hD.mono ((Metric.thickening_subset_cthickening _ _).trans hrO)) hD0
       (by positivity : 0 < ε / (C + 1))
   have hbT := hbs.trans (Metric.thickening_subset_cthickening _ _)
-  obtain ⟨hβ, hβc, hβs, hβd⟩ := hC b hb hbT
+  obtain ⟨hβ, hβc, hβs, hβ0, hβd⟩ := hC b hb hbT
   -- The cut-off read on `M`: `b ∘ ψ` on the source of `ψ`, and `0` off it.
   refine ⟨ψ.source.indicator (b ∘ ψ), hβ, fun x ↦ ?_,
     (ψ.eventually_indicator_comp_eq hb1).filter_mono
@@ -293,7 +292,7 @@ theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E]
     exact (hsymmO z (hrO (hbT hz))).1.2
   by_cases hx : x ∈ ψ.source
   · calc |h x| * ‖mfderiv I 𝓘(ℝ) (ψ.source.indicator (b ∘ ψ)) x v‖
-        ≤ |h x| * (C * ‖fderiv ℝ b (ψ x)‖ * ‖v‖) := by gcongr; exact hβd x hx v
+        ≤ |h x| * (C * ‖fderiv ℝ b (ψ x)‖ * ‖v‖) := by gcongr; exact hβd x v
       _ = C * (‖(h ∘ ψ.symm) (ψ x)‖ * ‖fderiv ℝ b (ψ x)‖) * ‖v‖ := by
           rw [Function.comp_apply, hl x hx, Real.norm_eq_abs]
           ring
@@ -302,11 +301,7 @@ theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E]
           gcongr
           rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
           nlinarith
-  · -- Off the source, the cut-off vanishes near `x`.
-    have hxs : x ∉ tsupport (ψ.source.indicator (b ∘ ψ)) := fun hx' ↦ by
-      obtain ⟨z, hz, rfl⟩ := hβs hx'
-      exact hx (ψ.map_target (hOt (hrO (hbT hz))))
-    rw [mfderiv_of_notMem_tsupport hxs, zero_apply, norm_zero, mul_zero]
+  · rw [hβ0 x hx, zero_apply, norm_zero, mul_zero]
     positivity
 
 /-! ### The cut-off near a compact set -/
