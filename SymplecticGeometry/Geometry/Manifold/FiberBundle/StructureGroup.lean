@@ -19,6 +19,8 @@ Let `A` and `A'` be atlases of a map `proj : M → B` with model fibre a manifol
 `F`. The two atlases are *compatible through `H`* when every coordinate change from a chart of `A`
 to a chart of `A'`, over a point of both base sets, is (the underlying map of) an element of `H`.
 An atlas *has structure group `H`* when it is compatible with itself through `H`.
+A trivialization `e` of `proj` is compatible with `A` through `H` when its coordinate changes
+to the charts of `A` lie in `H`; every chart of an atlas with structure group `H` is.
 
 Compatibility through `H` is symmetric and transitive, so it is an equivalence relation on the
 atlases with structure group `H`. Any two `C^n` atlases are compatible through the whole group.
@@ -34,6 +36,8 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
 * `TauCeti.MapFiber.Atlas.CoordChangeMem A A' H`: the coordinate changes from `A` to `A'` lie
   in `H`.
 * `TauCeti.MapFiber.Atlas.HasStructureGroup A H`: the atlas `A` has structure group `H`.
+* `Bundle.Trivialization.CoordChangeMem e A H`: the coordinate changes from the trivialization `e`
+  to the charts of `A` lie in `H`.
 
 ## Main results
 
@@ -41,6 +45,8 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
   of all `C^n` diffeomorphisms.
 * `TauCeti.MapFiber.Atlas.CoordChangeMem.symm` and `TauCeti.MapFiber.Atlas.CoordChangeMem.trans`:
   compatibility through `H` is symmetric and transitive.
+* `TauCeti.MapFiber.Atlas.coordChangeMem_iff_forall_coordChangeMem_trivAt`: two atlases are
+  compatible through `H` exactly when each chart of the first is compatible with the second.
 * `TauCeti.MapFiber.Atlas.hasStructureGroup_productAtlas`: the product atlas of `Prod.fst` has
   structure group `H` for every subgroup `H`, since its coordinate changes are the identity.
 * `TauCeti.AssociatedBundle.hasStructureGroup_mapFiberAtlas`: the atlas of an associated bundle
@@ -129,6 +135,43 @@ theorem CoordChangeMem.trans (h : A.CoordChangeMem A' H) (h' : A'.CoordChangeMem
   refine ⟨ψ * φ, mul_mem hψH hφH, funext fun v ↦ ?_⟩
   rw [Diffeomorph.coe_mul, comp_apply, hφ, hψ,
     Trivialization.coordChange_coordChange _ _ _ hb (A'.mem_baseSet_trivAt x)]
+
+/-! ### Trivializations compatible with an atlas through a subgroup -/
+
+section Trivialization
+
+variable {e : Trivialization F proj}
+
+/-- A trivialization `e` of `proj` is *compatible with* an atlas `A` of `proj` through a subgroup
+`H` of the `C^n` diffeomorphisms of the fibre when, for every chart `A.trivAt b` and every point
+`x` of both base sets, the coordinate change from `e` to that chart over `x` is an element of
+`H`. -/
+def _root_.Bundle.Trivialization.CoordChangeMem (e : Trivialization F proj) (A : Atlas F proj)
+    (H : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)) : Prop :=
+  ∀ b, ∀ x ∈ e.baseSet, x ∈ (A.trivAt b).baseSet → ∃ φ ∈ H, ⇑φ = e.coordChange (A.trivAt b) x
+
+theorem _root_.Bundle.Trivialization.coordChangeMem_iff :
+    e.CoordChangeMem A H ↔ ∀ b, ∀ x ∈ e.baseSet, x ∈ (A.trivAt b).baseSet →
+      ∃ φ ∈ H, ⇑φ = e.coordChange (A.trivAt b) x :=
+  Iff.rfl
+
+/-- Compatibility of a trivialization with an atlas through `H` passes to a larger subgroup. -/
+theorem _root_.Bundle.Trivialization.CoordChangeMem.mono (h : e.CoordChangeMem A H)
+    (hHK : H ≤ K) : e.CoordChangeMem A K :=
+  fun b x hx hb ↦ (h b x hx hb).imp fun _ hφ ↦ ⟨hHK hφ.1, hφ.2⟩
+
+/-- Two atlases are compatible through `H` exactly when every chart of the first is compatible
+with the second through `H`. -/
+theorem coordChangeMem_iff_forall_coordChangeMem_trivAt :
+    A.CoordChangeMem A' H ↔ ∀ b, (A.trivAt b).CoordChangeMem A' H :=
+  ⟨fun h b b' x hb hb' ↦ h b b' x hb hb', fun h b b' x hb hb' ↦ h b b' x hb hb'⟩
+
+/-- Every chart of an atlas with structure group `H` is compatible with the atlas through `H`. -/
+theorem HasStructureGroup.coordChangeMem_trivAt (h : A.HasStructureGroup H) (b : B) :
+    (A.trivAt b).CoordChangeMem A H :=
+  coordChangeMem_iff_forall_coordChangeMem_trivAt.1 (hasStructureGroup_iff_coordChangeMem.1 h) b
+
+end Trivialization
 
 /-! ### Smooth atlases -/
 

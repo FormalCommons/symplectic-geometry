@@ -30,9 +30,9 @@ itself.
   `Q'' ≤ 1 / (2 R_q)` up to `C_L + δ`, `Q x ≤ (x - R_q) ^ 2 / (4 R_q)` up to `C_L + δ`, and
   `(x - 3 R_q) / 2 ≤ Q x` and `0 ≤ Q x` everywhere. It is the sum of two ramps, one of slope
   `1 / 2` on `[R_q, 3 R_q]` and one of slope `M₀ - 1 / 2` on `[C_L + δ, C_L + 2 δ]`.
-* `SymplecticGeometry.exists_cylinderSlopeStep`: for `0 < δ` and `s₀ ≤ M₀`, a smooth nonnegative
-  `S` that vanishes on `(-∞, 0]`, whose slope is monotone with values in `[0, M₀ - s₀]`, `0` on
-  `(-∞, 0]` and `M₀ - s₀` on `[δ / 5, ∞)`.
+* `SymplecticGeometry.exists_cylinderSlopeStep`: for `0 < δ` and `s₀ ≤ M₀`, a smooth,
+  nondecreasing and nonnegative `S` that vanishes on `(-∞, 0]`, whose slope is monotone with values
+  in `[0, M₀ - s₀]`, `0` on `(-∞, 0]` and `M₀ - s₀` on `[δ / 5, ∞)`.
 * `SymplecticGeometry.exists_cylinderBendRadius`: for `R_q ≤ R_T` and `u_V < u_T`, a smooth
   nondecreasing `R₀` with values in `[R_q, R_T]` that is `R_q` on `(-∞, u_V]` and `R_T` on
   `[u_T, ∞)`.
@@ -119,18 +119,19 @@ theorem exists_cylinderLeafProfile {δ R_q C_L M₀ : ℝ} (hR : 0 < R_q) (hRC :
   · linarith [hfge x, hgnn x]
   · linarith [hfnn x, hgnn x]
 
-/-- For `0 < δ` and `s₀ ≤ M₀` there is a smooth nonnegative function `S` that vanishes on
-`(-∞, 0]`, whose slope is monotone with values in `[0, M₀ - s₀]`, `0` on `(-∞, 0]` and `M₀ - s₀`
-on `[δ / 5, ∞)`. It is the ramp `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le` on
+/-- For `0 < δ` and `s₀ ≤ M₀` there is a smooth, nondecreasing and nonnegative function `S` that
+vanishes on `(-∞, 0]`, whose slope is monotone with values in `[0, M₀ - s₀]`, `0` on `(-∞, 0]`
+and `M₀ - s₀` on `[δ / 5, ∞)`. It is the ramp `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le` on
 `[0, δ / 5]`. -/
 theorem exists_cylinderSlopeStep {δ M₀ s₀ : ℝ} (hδ : 0 < δ) (hs : s₀ ≤ M₀) :
     ∃ S : ℝ → ℝ, ContDiff ℝ ∞ S ∧ EqOn S (fun _ ↦ 0) (Iic 0) ∧ Monotone (deriv S) ∧
       EqOn (deriv S) (fun _ ↦ 0) (Iic 0) ∧ EqOn (deriv S) (fun _ ↦ M₀ - s₀) (Ici (δ / 5)) ∧
-      (∀ x, deriv S x ∈ Icc 0 (M₀ - s₀)) ∧ ∀ x, 0 ≤ S x := by
+      (∀ x, deriv S x ∈ Icc 0 (M₀ - s₀)) ∧ Monotone S ∧ ∀ x, 0 ≤ S x := by
   obtain ⟨S, hS, hS0, hSm, hS', hSb, hSI, -, hSnn, -, -, -⟩ :=
     Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (s := M₀ - s₀)
       (show (0 : ℝ) < δ / 5 by positivity) (sub_nonneg.2 hs)
-  exact ⟨S, hS, hS0, hSm, hS', hSb, hSI, hSnn⟩
+  exact ⟨S, hS, hS0, hSm, hS', hSb, hSI,
+    monotone_of_deriv_nonneg (hS.differentiable (by simp)) fun x ↦ (hSI x).1, hSnn⟩
 
 open TauCeti in
 /-- For `R_q ≤ R_T` and `u_V < u_T` there is a smooth nondecreasing function `R₀` that is `R_q`
