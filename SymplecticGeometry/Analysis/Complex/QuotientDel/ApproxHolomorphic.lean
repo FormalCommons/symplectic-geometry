@@ -7,13 +7,17 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
+public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
+import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Mul
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Approximate holomorphy of the building blocks of the jet map
+# Approximate holomorphy of the jet map and of its building blocks
 
 The coefficients of `SymplecticGeometry.quotientDelJetMap h z` are polynomials in the coordinates
 of `z` and in three families of scalar functions of `z`: `(h z)⁻¹`, the Wirtinger derivatives
@@ -23,8 +27,10 @@ with `3`-jet norm at most `A` there (and `‖h‖ ≥ A⁻¹` for the inverse), 
 functions `y ↦ \bar∂h(y) eₖ` are at most `ε`, then each function of the three families is real
 differentiable on the ball, its value and its derivative are bounded by a constant `C` that
 depends only on `A` and `card σ`, and its conjugate Wirtinger derivative is bounded by `C * ε`.
-This is a step of the proof that the jet map is approximately holomorphic, in the quantitative
-transversality argument of Donaldson [Donaldson1999] and Auroux [Auroux2000, Proposition 2].
+From these it follows that `z ↦ quotientDelJetMap h z` itself is approximately holomorphic on
+the ball, with a derivative bounded by `C` and a conjugate Wirtinger derivative bounded by
+`C * ε`. This is a step of the quantitative transversality argument of Donaldson [Donaldson1999]
+and Auroux [Auroux2000, Proposition 2].
 
 The conjugate derivatives are computed through Tau Ceti's
 `TauCeti.wirtingerDeriv_conjWirtingerDeriv_comm`: `\bar∂` commutes with `∂` on `C²` maps, so on
@@ -44,6 +50,17 @@ inverse, `TauCeti.norm_conjWirtingerDeriv_inv_le` bounds `\bar∂(h⁻¹)` by `�
   `SymplecticGeometry.exists_norm_conjWirtingerDeriv_wirtingerDeriv_apply_le`,
   `SymplecticGeometry.exists_norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le`: the
   three families on the unit ball, each with a constant `C` depending only on `A` and `card σ`.
+* `SymplecticGeometry.exists_norm_conjWirtingerDeriv_quotientDelJetMap_le`: the jet map on the
+  unit ball, with a constant `C` depending only on `A` and `σ`. Its entries, given by
+  `quotientDelJetMap_apply_fst_apply` and `quotientDelJetMap_apply_snd_apply_single_apply`, are
+  sums of products of the three families, of constants and of coordinates, and a private
+  predicate closed under sums and products bounds them, as `exists_norm_quotientDelJetMap_le`
+  bounds their values; Tau Ceti's `TauCeti.conjWirtingerDeriv_fun_mul` is the Leibniz rule for
+  `\bar∂`. `EuclideanSpace.norm_fderiv_clm_prod_apply_le` and
+  `EuclideanSpace.norm_conjWirtingerDeriv_clm_prod_le` then pass from the entries to the map.
+  The derivative is bounded on each vector, `‖Df(z) v‖ ≤ C ‖v‖`: instance search finds no norm
+  on the real-linear maps into the complex-linear maps into
+  `EuclideanSpace ℂ σ × (EuclideanSpace ℂ σ →L[ℂ] EuclideanSpace ℂ σ)`.
 
 ## References
 
@@ -255,6 +272,209 @@ theorem exists_norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le (A
     exact le_add_of_nonneg_left hA₀
 
 end Ball
+
+/-! ### The jet map -/
+
+section JetMap
+
+/-- On the unit ball, `f` is real differentiable, its value and its derivative have norm at most
+`C`, and its conjugate Wirtinger derivative has norm at most `C * ε`: the bookkeeping of the
+proof of `exists_norm_conjWirtingerDeriv_quotientDelJetMap_le`, closed under sums and
+products. -/
+private def IsApproxHol (ε C : ℝ) (f : EuclideanSpace ℂ σ → ℂ) : Prop :=
+  ∀ z ∈ ball (0 : EuclideanSpace ℂ σ) 1, DifferentiableAt ℝ f z ∧ ‖f z‖ ≤ C ∧
+    ‖fderiv ℝ f z‖ ≤ C ∧ ‖conjWirtingerDeriv f z‖ ≤ C * ε
+
+namespace IsApproxHol
+
+omit [DecidableEq σ]
+
+variable {ε a b : ℝ} {f₁ f₂ : EuclideanSpace ℂ σ → ℂ}
+
+private theorem nonneg (hf : IsApproxHol ε a f₁) : 0 ≤ a :=
+  (norm_nonneg _).trans (hf 0 (mem_ball_self one_pos)).2.1
+
+private theorem mono (hε : 0 ≤ ε) (hf : IsApproxHol ε a f₁) (hab : a ≤ b) :
+    IsApproxHol ε b f₁ := fun z hz ↦
+  ⟨(hf z hz).1, (hf z hz).2.1.trans hab, (hf z hz).2.2.1.trans hab,
+    (hf z hz).2.2.2.trans (mul_le_mul_of_nonneg_right hab hε)⟩
+
+private theorem const (hε : 0 ≤ ε) {c : ℂ} (hc : ‖c‖ ≤ 2) :
+    IsApproxHol (σ := σ) ε 2 fun _ ↦ c := fun _ _ ↦ by
+  refine ⟨differentiableAt_const _, hc, by simp, ?_⟩
+  rw [(differentiableAt_const (𝕜 := ℂ) c).conjWirtingerDeriv_eq_zero, norm_zero]
+  positivity
+
+private theorem coord (hε : 0 ≤ ε) (j : σ) :
+    IsApproxHol ε 1 fun z : EuclideanSpace ℂ σ ↦ z j := fun z hz ↦ by
+  have hF : HasFDerivAt (fun y : EuclideanSpace ℂ σ ↦ y j)
+      (EuclideanSpace.proj j : EuclideanSpace ℂ σ →L[ℂ] ℂ) z :=
+    (EuclideanSpace.proj j : EuclideanSpace ℂ σ →L[ℂ] ℂ).hasFDerivAt
+  have hL := hF.differentiableAt
+  refine ⟨hL.restrictScalars ℝ, (PiLp.norm_apply_le z j).trans (mem_ball_zero_iff.1 hz).le,
+    ?_, by rw [hL.conjWirtingerDeriv_eq_zero, norm_zero]; positivity⟩
+  rw [hL.fderiv_restrictScalars ℝ, ContinuousLinearMap.norm_restrictScalars, hF.fderiv]
+  exact PiLp.norm_proj_le j
+
+private theorem add (hf : IsApproxHol ε a f₁) (hg : IsApproxHol ε b f₂) :
+    IsApproxHol ε (a + b) fun z ↦ f₁ z + f₂ z := fun z hz ↦ by
+  obtain ⟨hd₁, hv₁, hD₁, hc₁⟩ := hf z hz
+  obtain ⟨hd₂, hv₂, hD₂, hc₂⟩ := hg z hz
+  refine ⟨hd₁.add hd₂, (norm_add_le _ _).trans (add_le_add hv₁ hv₂), ?_, ?_⟩
+  · rw [fderiv_fun_add hd₁ hd₂]
+    exact (norm_add_le _ _).trans (add_le_add hD₁ hD₂)
+  · rw [← Pi.add_def, conjWirtingerDeriv_add hd₁ hd₂, add_mul]
+    exact (norm_add_le _ _).trans (add_le_add hc₁ hc₂)
+
+private theorem sub (hf : IsApproxHol ε a f₁) (hg : IsApproxHol ε b f₂) :
+    IsApproxHol ε (a + b) fun z ↦ f₁ z - f₂ z := fun z hz ↦ by
+  obtain ⟨hd₁, hv₁, hD₁, hc₁⟩ := hf z hz
+  obtain ⟨hd₂, hv₂, hD₂, hc₂⟩ := hg z hz
+  refine ⟨hd₁.sub hd₂, (norm_sub_le _ _).trans (add_le_add hv₁ hv₂), ?_, ?_⟩
+  · rw [fderiv_fun_sub hd₁ hd₂]
+    exact (norm_sub_le _ _).trans (add_le_add hD₁ hD₂)
+  · rw [conjWirtingerDeriv_fun_sub hd₁ hd₂, add_mul]
+    exact (norm_sub_le _ _).trans (add_le_add hc₁ hc₂)
+
+private theorem mul (hf : IsApproxHol ε a f₁) (hg : IsApproxHol ε b f₂) :
+    IsApproxHol ε (2 * a * b) fun z ↦ f₁ z * f₂ z := fun z hz ↦ by
+  have ha := hf.nonneg
+  have hb := hg.nonneg
+  obtain ⟨hd₁, hv₁, hD₁, hc₁⟩ := hf z hz
+  obtain ⟨hd₂, hv₂, hD₂, hc₂⟩ := hg z hz
+  have hab : ‖f₁ z‖ * ‖f₂ z‖ ≤ a * b := mul_le_mul hv₁ hv₂ (norm_nonneg _) ha
+  refine ⟨hd₁.mul hd₂, ?_, ?_, ?_⟩
+  · rw [norm_mul]
+    nlinarith [mul_nonneg ha hb]
+  · refine (norm_fderiv_mul_le hd₁ hd₂).trans ?_
+    nlinarith [mul_le_mul hv₁ hD₂ (norm_nonneg _) ha, mul_le_mul hv₂ hD₁ (norm_nonneg _) hb]
+  · rw [conjWirtingerDeriv_fun_mul hd₁ hd₂]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_smul, norm_smul]
+    nlinarith [mul_le_mul hv₁ hc₂ (norm_nonneg _) ha, mul_le_mul hv₂ hc₁ (norm_nonneg _) hb]
+
+private theorem sum {ι : Type*} (s : Finset ι) {a : ι → ℝ} {f : ι → EuclideanSpace ℂ σ → ℂ}
+    (h : ∀ i ∈ s, IsApproxHol ε (a i) (f i)) :
+    IsApproxHol ε (∑ i ∈ s, a i) fun z ↦ ∑ i ∈ s, f i z := fun z hz ↦ by
+  have hd (i) (hi : i ∈ s) : DifferentiableAt ℝ (f i) z := (h i hi z hz).1
+  refine ⟨DifferentiableAt.fun_sum hd, norm_sum_le_of_le _ fun i hi ↦ (h i hi z hz).2.1, ?_, ?_⟩
+  · rw [fderiv_fun_sum hd]
+    exact norm_sum_le_of_le _ fun i hi ↦ (h i hi z hz).2.2.1
+  · rw [conjWirtingerDeriv_fun_sum hd, Finset.sum_mul]
+    exact norm_sum_le_of_le _ fun i hi ↦ (h i hi z hz).2.2.2
+
+end IsApproxHol
+
+variable {A : ℝ}
+
+/-- The hypotheses on `h` and `ε` of `exists_norm_conjWirtingerDeriv_quotientDelJetMap_le`. -/
+private abbrev ApproxHolHyp (A ε : ℝ) (h : EuclideanSpace ℂ σ → ℂ) : Prop :=
+  0 ≤ ε ∧ (∀ z ∈ ball 0 1, ContDiffAt ℝ 3 h z ∧ jetNormAt ℝ 3 h z ≤ A ∧ A⁻¹ ≤ ‖h z‖) ∧
+    ∀ z ∈ ball 0 1, ∀ j,
+      jetNormAt ℝ 2 (fun y ↦ conjWirtingerDeriv h y (EuclideanSpace.single j 1)) z ≤ ε
+
+/-- The three families of building blocks of the jet map, with one constant. -/
+private theorem exists_isApproxHol_blocks (hA : 1 ≤ A) :
+    ∃ C, ∀ (h : EuclideanSpace ℂ σ → ℂ) (ε : ℝ), ApproxHolHyp A ε h →
+      IsApproxHol ε C (fun z ↦ (h z)⁻¹) ∧
+      (∀ i, IsApproxHol ε C fun z ↦ wirtingerDeriv h z (EuclideanSpace.single i 1)) ∧
+      ∀ i j, IsApproxHol ε C fun z ↦ wirtingerDeriv
+        (fun y ↦ wirtingerDeriv h y (EuclideanSpace.single i 1)) z (EuclideanSpace.single j 1) := by
+  obtain ⟨C₁, hC₁⟩ := exists_norm_conjWirtingerDeriv_inv_le (σ := σ) hA
+  obtain ⟨C₂, hC₂⟩ := exists_norm_conjWirtingerDeriv_wirtingerDeriv_apply_le (σ := σ) A
+  obtain ⟨C₃, hC₃⟩ := exists_norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le
+    (σ := σ) A
+  refine ⟨max (max C₁ C₂) C₃, fun h ε ⟨hε, hh, hb⟩ ↦ ?_⟩
+  have hh' (z) (hz : z ∈ ball (0 : EuclideanSpace ℂ σ) 1) :=
+    And.intro (hh z hz).1 (hh z hz).2.1
+  refine ⟨IsApproxHol.mono hε (hC₁ h ε hε hh hb) ((le_max_left _ _).trans (le_max_left _ _)),
+    fun i ↦ IsApproxHol.mono hε (fun z hz ↦ hC₂ h ε hε hh' hb z hz i)
+      ((le_max_right _ _).trans (le_max_left _ _)),
+    fun i j ↦ IsApproxHol.mono hε (fun z hz ↦ hC₃ h ε hε hh' hb z hz i j) (le_max_right _ _)⟩
+
+private theorem exists_isApproxHol_quotientDelJetMap_fst (hA : 1 ≤ A) :
+    ∃ C, ∀ (h : EuclideanSpace ℂ σ → ℂ) (ε : ℝ), ApproxHolHyp A ε h →
+      ∀ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ 1 →
+        ∀ i, IsApproxHol ε C fun z ↦ (quotientDelJetMap h z w).1 i := by
+  obtain ⟨C₀, hC₀⟩ := exists_isApproxHol_blocks (σ := σ) hA
+  apply Exists.intro
+  · intro h ε hh w hw i
+    obtain ⟨hk, hd, -⟩ := hC₀ h ε hh
+    have hε := hh.1
+    simp only [quotientDelJetMap_apply_fst_apply,
+      quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix, div_eq_mul_inv, sq, mul_inv]
+    repeat' first
+      | exact hk | exact hd _ | exact IsApproxHol.coord hε _
+      | apply IsApproxHol.add | apply IsApproxHol.sub | apply IsApproxHol.mul
+      | (apply IsApproxHol.sum; intro _ _) | apply IsApproxHol.const hε
+    all_goals first
+      | exact (PiLp.norm_apply_le w _).trans (hw.trans one_le_two)
+      | exact (norm_quadraticPerturbationMatrix_apply_le w _ _).trans (by linarith)
+      | norm_num
+
+private theorem exists_isApproxHol_quotientDelJetMap_snd (hA : 1 ≤ A) :
+    ∃ C, ∀ (h : EuclideanSpace ℂ σ → ℂ) (ε : ℝ), ApproxHolHyp A ε h →
+      ∀ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ 1 →
+        ∀ i j, IsApproxHol ε C fun z ↦
+          (quotientDelJetMap h z w).2 (EuclideanSpace.single j 1) i := by
+  obtain ⟨C₀, hC₀⟩ := exists_isApproxHol_blocks (σ := σ) hA
+  apply Exists.intro
+  · intro h ε hh w hw i j
+    obtain ⟨hk, hd, hH⟩ := hC₀ h ε hh
+    have hε := hh.1
+    simp only [quotientDelJetMap_apply_snd_apply_single_apply,
+      quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix, div_eq_mul_inv, sq,
+      pow_three, mul_inv]
+    repeat' first
+      | exact hk | exact hd _ | exact hH _ _ | exact IsApproxHol.coord hε _
+      | apply IsApproxHol.add | apply IsApproxHol.sub | apply IsApproxHol.mul
+      | (apply IsApproxHol.sum; intro _ _) | apply IsApproxHol.const hε
+    all_goals first
+      | exact (PiLp.norm_apply_le w _).trans (hw.trans one_le_two)
+      | exact (norm_quadraticPerturbationMatrix_apply_le w _ _).trans (by linarith)
+      | norm_num
+
+/-- **Approximate holomorphy of the jet map.** For `1 ≤ A` there is a constant `C`, depending
+only on `A` and `σ`, such that the following holds for every `h` and every `0 ≤ ε`. If on the
+unit ball of `EuclideanSpace ℂ σ` the function `h` is `C³` with `3`-jet norm at most `A` and
+`‖h‖ ≥ A⁻¹`, and the `2`-jet norms of the functions `y ↦ \bar∂h(y) eⱼ` are at most `ε`, then at
+every point `z` of the ball the map `y ↦ quotientDelJetMap h y` is real differentiable, its
+derivative at `z` has operator norm at most `C` (stated as `‖D(z) v‖ ≤ C ‖v‖` for every `v`), and
+its conjugate Wirtinger derivative at `z` has norm at most `C * ε`. Its value is bounded by
+`exists_norm_quotientDelJetMap_le`. -/
+theorem exists_norm_conjWirtingerDeriv_quotientDelJetMap_le (hA : 1 ≤ A) :
+    ∃ C, ∀ (h : EuclideanSpace ℂ σ → ℂ) (ε : ℝ), 0 ≤ ε →
+      (∀ z ∈ ball 0 1, ContDiffAt ℝ 3 h z ∧ jetNormAt ℝ 3 h z ≤ A ∧ A⁻¹ ≤ ‖h z‖) →
+      (∀ z ∈ ball 0 1, ∀ j,
+        jetNormAt ℝ 2 (fun y ↦ conjWirtingerDeriv h y (EuclideanSpace.single j 1)) z ≤ ε) →
+      ∀ z ∈ ball 0 1, DifferentiableAt ℝ (quotientDelJetMap h) z ∧
+        (∀ v, ‖fderiv ℝ (quotientDelJetMap h) z v‖ ≤ C * ‖v‖) ∧
+        ‖conjWirtingerDeriv (quotientDelJetMap h) z‖ ≤ C * ε := by
+  obtain ⟨C₁, hC₁⟩ := exists_isApproxHol_quotientDelJetMap_fst (σ := σ) hA
+  obtain ⟨C₂, hC₂⟩ := exists_isApproxHol_quotientDelJetMap_snd (σ := σ) hA
+  set C := max (max C₁ C₂) 0
+  have hC : 0 ≤ C := le_max_right _ _
+  refine ⟨Fintype.card (σ ⊕ Sym2 σ) *
+    ((Fintype.card σ + Fintype.card σ * Fintype.card σ) * C), fun h ε hε hh hb z hz ↦ ?_⟩
+  have hp : ApproxHolHyp A ε h := ⟨hε, hh, hb⟩
+  have hw (k : σ ⊕ Sym2 σ) : ‖EuclideanSpace.single k (1 : ℂ)‖ ≤ 1 := by simp
+  have e₁ (k : σ ⊕ Sym2 σ) (i : σ) :=
+    IsApproxHol.mono hε (hC₁ h ε hp _ (hw k) i) ((le_max_left C₁ C₂).trans (le_max_left _ 0)) z hz
+  have e₂ (k : σ ⊕ Sym2 σ) (i j : σ) :=
+    IsApproxHol.mono hε (hC₂ h ε hp _ (hw k) i j) ((le_max_right C₁ C₂).trans (le_max_left _ 0))
+      z hz
+  refine ⟨EuclideanSpace.differentiableAt_clm_iff.2 fun k ↦
+      ((differentiableAt_piLp 2).2 fun i ↦ (e₁ k i).1).prodMk
+        (EuclideanSpace.differentiableAt_clm_iff.2 fun j ↦
+          (differentiableAt_piLp 2).2 fun i ↦ (e₂ k i j).1),
+    EuclideanSpace.norm_fderiv_clm_prod_apply_le hC (fun k i ↦ (e₁ k i).2.2.1)
+      fun k i j ↦ (e₂ k i j).2.2.1,
+    ?_⟩
+  simpa only [mul_assoc] using
+    EuclideanSpace.norm_conjWirtingerDeriv_clm_prod_le (T := quotientDelJetMap h)
+      (x := z) (mul_nonneg hC hε) (fun k i ↦ (e₁ k i).2.2.2) fun k i j ↦ (e₂ k i j).2.2.2
+
+end JetMap
 
 end SymplecticGeometry
 

@@ -39,8 +39,8 @@ on the two arguments of `q u` is what `sqrt_sq_sub_div_eight_add_le_const_add_le
 shift `x + Q` of the gentle bend satisfies the criterion over `R`
 (`SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left`); and,
 given `0 ≤ ∂q/∂R` and `∂q/∂u < 0`, also `0 ≤ ∂ρ/∂R` and `∂ρ/∂u < 0`
-(`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg` and
-`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_neg`). The width hypotheses for
+(`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg`, and
+`SymplecticGeometry.deriv_smoothedMin_sqrt_sub_div_eight_neg` at `s = R²`). The width hypotheses for
 `st u` and `q u` need no later step: the criterion for the leaf below gets them, from bounds on
 the slopes of the two arguments of `q u`, through
 `isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight`.
