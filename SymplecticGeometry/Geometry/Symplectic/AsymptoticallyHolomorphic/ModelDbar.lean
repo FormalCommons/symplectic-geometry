@@ -63,7 +63,9 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   (`SymplecticGeometry.contDiffAt_flatDelWith`, `SymplecticGeometry.contDiffAt_modelDelWith`).
 * `SymplecticGeometry.modelDelWith_comp_eq_I_smul`: where `J z` squares to `-1`, the model `∂`
   at `z` is complex linear for `J z`, and so is the flat `∂`
-  (`SymplecticGeometry.flatDelWith_comp_eq_I_smul`). For any field `ℓ` of real-linear maps that
+  (`SymplecticGeometry.flatDelWith_comp_eq_I_smul`); in the form of Tau Ceti's
+  `TauCeti.IsComplexLinear`, these are `SymplecticGeometry.isComplexLinear_modelDelWith` and
+  `SymplecticGeometry.isComplexLinear_flatDelWith`. For any field `ℓ` of real-linear maps that
   is complex linear for `J` near `z`, the derivative of `ℓ` at `z` in the direction `b` fails to
   be complex linear for `J z` by `-(ℓ z ∘L dJ_z b)`
   (`SymplecticGeometry.fderiv_apply_comp_sub_I_smul_eq_neg_comp_fderiv_apply`), of norm at most
@@ -385,6 +387,16 @@ theorem flatDelWith_comp_eq_I_smul {J : StdSpace ι → StdSpace ι →L[ℝ] St
     (flatDelWith J f z).comp (J z) = Complex.I • flatDelWith J f z := by
   rw [flatDelWith_def]
   exact complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul hJ _
+
+/-- Where `J z` squares to `-1`, the flat `∂` of `f` at `z` is complex linear for `J z` and
+multiplication by `i` on `ℂ`. -/
+theorem isComplexLinear_flatDelWith {J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι}
+    {z : StdSpace ι} (hJ : J z ∘L J z = -1) (f : StdSpace ι → ℂ) :
+    IsComplexLinear (J z : StdSpace ι →ₗ[ℝ] StdSpace ι)
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+      (flatDelWith J f z : StdSpace ι →ₗ[ℝ] ℂ) := by
+  rw [flatDelWith_def]
+  exact isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap hJ _
 
 /-- The flat `∂` is additive on functions differentiable at `z`. -/
 theorem flatDelWith_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
@@ -876,6 +888,16 @@ theorem modelDelWith_comp_eq_I_smul {J : StdSpace ι → StdSpace ι →L[ℝ] S
     (modelDelWith J f z).comp (J z) = Complex.I • modelDelWith J f z := by
   rw [modelDelWith_def]
   exact complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul hJ _
+
+/-- Where `J z` squares to `-1`, the model `∂` of `f` at `z` is complex linear for `J z` and
+multiplication by `i` on `ℂ`. -/
+theorem isComplexLinear_modelDelWith {J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι}
+    {z : StdSpace ι} (hJ : J z ∘L J z = -1) (f : StdSpace ι → ℂ) :
+    IsComplexLinear (J z : StdSpace ι →ₗ[ℝ] StdSpace ι)
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+      (modelDelWith J f z : StdSpace ι →ₗ[ℝ] ℂ) := by
+  rw [modelDelWith_def]
+  exact isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap hJ _
 
 section ComplexLinearField
 
