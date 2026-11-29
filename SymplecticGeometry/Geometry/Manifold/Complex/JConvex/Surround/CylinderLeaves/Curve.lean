@@ -34,7 +34,8 @@ minimum `m = smoothedMin w` of width `w`, a height `c u`, a step `V u`, a profil
 * `SymplecticGeometry.monotone_cylinderCurve`: `q u` is nondecreasing in `R` when `Q` and `P u`
   are; so its `R`-derivative is nonnegative (`Monotone.deriv_nonneg`).
 * `SymplecticGeometry.differentiableAt_cylinderCurve`: `q · R` is differentiable at `u` when `c`,
-  `V` and `P · R` are.
+  `V` and `P · R` are; `differentiableAt_cylinderCurve_right`: `q u` is differentiable at `R`
+  when `Q` and `P u` are.
 * `SymplecticGeometry.deriv_smoothedMin_cylinderCurve_nonneg` and
   `SymplecticGeometry.deriv_smoothedMin_cylinderCurve_neg`: for `ρ u R = m' (g u R) (q u R)`,
   with `m'` a smoothed minimum of any width, `∂ρ/∂R ≥ 0` and `∂ρ/∂u < 0` wherever `g` has the same
@@ -174,6 +175,18 @@ theorem differentiableAt_cylinderCurve (w : ℝ) {c V Q : ℝ → ℝ} {P : ℝ 
     ((hP.hasDerivAt.add hV.hasDerivAt).add_const w)).differentiableAt).sub
     (hasDerivAt_smoothedMin_weighted (δ := w) (hasDerivAt_const u (2 * w))
       (hV.hasDerivAt.add_const w)).differentiableAt
+
+/-- Where `Q` and `P u` are differentiable at `R`, so is `cylinderCurve w c V Q P u`, as a
+function of `R`. -/
+theorem differentiableAt_cylinderCurve_right (w : ℝ) {c V Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ} {u R : ℝ}
+    (hQ : DifferentiableAt ℝ Q R) (hP : DifferentiableAt ℝ (P u) R) :
+    DifferentiableAt ℝ (cylinderCurve w c V Q P u) R := by
+  have e : cylinderCurve w c V Q P u = fun R ↦ c u + smoothedMin w (Q R + 2 * w)
+      (P u R + V u + w) - smoothedMin w (2 * w) (V u + w) :=
+    funext fun R ↦ cylinderCurve_def _ _ _ _ _ _ _
+  rw [e]
+  exact ((hasDerivAt_smoothedMin_weighted (δ := w) (hQ.hasDerivAt.add_const (2 * w))
+    ((hP.hasDerivAt.add_const (V u)).add_const w)).differentiableAt.const_add _).sub_const _
 
 /-- **A smoothed minimum with the curve is nondecreasing in `R`.** Let `Q` and `P u` be
 nondecreasing, let `cylinderCurve w_Q c V Q P u` be differentiable at `R`, and let `g` be
