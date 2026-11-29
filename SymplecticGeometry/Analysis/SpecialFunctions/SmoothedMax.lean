@@ -97,6 +97,9 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   `ContinuousOn.smoothedMin`), monotonicity (`monotone_smoothedMin_left`,
   `monotone_smoothedMin_right`, `smoothedMin_le_smoothedMin`, `Monotone.smoothedMin`),
   `smoothedMin_comm`, `smoothedMin_eq_min`, `smoothedMin_eq_left`, `smoothedMin_eq_right`,
+  their versions near a point for arguments continuous there
+  (`smoothedMin_eventuallyEq_left_of_continuousAt`,
+  `smoothedMin_eventuallyEq_right_of_continuousAt`),
   `smoothedMin_add_add_right`, and `smoothedMax_add_smoothedMin`, its sum with the smoothed
   maximum. It
   lies in `[min a b - δ / 2, min a b]` (`min_sub_le_smoothedMin`, `smoothedMin_le_min`). So it
@@ -969,6 +972,22 @@ theorem smoothedMin_eq_left (hδ : 0 < δ) {a b : ℝ} (h : a + δ ≤ b) : smoo
 /-- For `δ > 0`, the smoothed minimum of `a` and `b` is `b` when `b + δ ≤ a`. -/
 theorem smoothedMin_eq_right (hδ : 0 < δ) {a b : ℝ} (h : b + δ ≤ a) : smoothedMin δ a b = b := by
   rw [smoothedMin_def, smoothedMax_eq_right hδ (by linarith), neg_neg]
+
+/-- For `δ > 0` and `f` and `g` continuous at `x` with `f x + δ < g x`, the smoothed minimum
+of `f` and `g` equals `f` near `x`. -/
+theorem smoothedMin_eventuallyEq_left_of_continuousAt {X : Type*} [TopologicalSpace X]
+    {f g : X → ℝ} {x : X} (hδ : 0 < δ) (hf : ContinuousAt f x) (hg : ContinuousAt g x)
+    (h : f x + δ < g x) : (fun y ↦ smoothedMin δ (f y) (g y)) =ᶠ[𝓝 x] f := by
+  filter_upwards [(hf.add continuousAt_const).eventually_lt hg h] with y hy
+  exact smoothedMin_eq_left hδ hy.le
+
+/-- For `δ > 0` and `f` and `g` continuous at `x` with `g x + δ < f x`, the smoothed minimum
+of `f` and `g` equals `g` near `x`. -/
+theorem smoothedMin_eventuallyEq_right_of_continuousAt {X : Type*} [TopologicalSpace X]
+    {f g : X → ℝ} {x : X} (hδ : 0 < δ) (hf : ContinuousAt f x) (hg : ContinuousAt g x)
+    (h : g x + δ < f x) : (fun y ↦ smoothedMin δ (f y) (g y)) =ᶠ[𝓝 x] g := by
+  filter_upwards [(hg.add continuousAt_const).eventually_lt hf h] with y hy
+  exact smoothedMin_eq_right hδ hy.le
 
 /-- For `δ > 0`, the smoothed minimum is symmetric in its two arguments. -/
 theorem smoothedMin_comm (hδ : 0 < δ) (a b : ℝ) : smoothedMin δ a b = smoothedMin δ b a := by
