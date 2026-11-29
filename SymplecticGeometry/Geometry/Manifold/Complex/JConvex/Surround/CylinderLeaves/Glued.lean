@@ -192,10 +192,9 @@ theorem eventually_isConvexShapeAt_gluedLeafFamily {γ r₁ : ℝ} (hδ : 0 ≤ 
   · rw [gluedLeafFamily_of_one_le h.le]
     exact hη' _ (by rw [abs_of_pos (by linarith)]; linarith [hu.2, hu₂.2]) _ ⟨hr, h'⟩
   · refine IsConvexShapeAt.congr_of_eventuallyEq
-      (isConvexShapeAt_sqrt_sub (a := 64) (c := -u) (by norm_num) (hδ.trans_lt hδr)
+      (isConvexShapeAt_sqrt_mul_sq_add (a := 64) (c := u) (by norm_num) (hδ.trans_lt hδr)
         (by nlinarith [hu.1])) ?_
     filter_upwards [Ioi_mem_nhds ((le_max_left γ r₁).trans_lt h')] with r' hr'
-    rw [sub_neg_eq_add]
     exact gluedLeafFamily_eq_sqrt hδ hstd hu.1 hr'.out.le
 
 /-- **Where the glued family is smooth in `(u, r)`.** Let `χ` be a family whose top leaf `χ 1`

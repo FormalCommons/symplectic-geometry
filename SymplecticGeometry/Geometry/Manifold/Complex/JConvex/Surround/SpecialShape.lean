@@ -57,7 +57,8 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   `(δ, K δ]`, has slope at most `d` at `K δ`, takes at `δ` a value in `[1 + d δ, 1 + d K δ)`,
   and has slope tending to `+∞` at `δ`.
 * `SymplecticGeometry.isConvexShapeAt_sqrt_sub`: the shape `√(a r² - c)` for `a > 1`, at each
-  `r > 0` with `c < a r²`; `√(ℓ² + a r²)` is its case `c = -ℓ²`. Its derivative
+  `r > 0` with `c < a r²`, and `SymplecticGeometry.isConvexShapeAt_sqrt_mul_sq_add` its form for
+  `√(a r² + c)` where `0 < a r² + c`; `√(ℓ² + a r²)` is its case `c = ℓ²`. Its derivative
   `a r / √(a r² - c)` is `Real.deriv_sqrt_sub` (with `Real.hasDerivAt_sqrt_sub`), and its
   second derivative,
   `-a c / √(a r² - c)³`, is `Real.iteratedDeriv_two_sqrt_sub`.
@@ -719,15 +720,19 @@ theorem isConvexShapeAt_sqrt_sub {a c r : ℝ} (ha : 1 < a) (hr : 0 < r) (hc : c
     have : a * r ^ 2 - c < a ^ 3 * r ^ 2 - a * c := by nlinarith
     nlinarith
 
+/-- **The shape `√(a r² + c)`.** For `1 < a`, `0 < r` and `0 < a r² + c`, `r ↦ √(a r² + c)` is an
+`i`-convex shape at `r`. -/
+theorem isConvexShapeAt_sqrt_mul_sq_add {a c r : ℝ} (ha : 1 < a) (hr : 0 < r)
+    (hc : 0 < a * r ^ 2 + c) : IsConvexShapeAt (fun r ↦ √(a * r ^ 2 + c)) r := by
+  simpa only [sub_neg_eq_add] using isConvexShapeAt_sqrt_sub (c := -c) ha hr (by linarith)
+
 /-- **The shape `√(ℓ² + a r²)`.** For `1 < a` and any `ℓ`, `r ↦ √(ℓ² + a r²)` is an `i`-convex
 shape at every `r > 0`. -/
 theorem isConvexShapeAt_sqrt {a ℓ r : ℝ} (ha : 1 < a) (hr : 0 < r) :
     IsConvexShapeAt (fun r ↦ √(ℓ ^ 2 + a * r ^ 2)) r := by
-  have e : (fun r ↦ √(ℓ ^ 2 + a * r ^ 2)) = fun r ↦ √(a * r ^ 2 - -ℓ ^ 2) := by
-    ext r
-    ring_nf
-  rw [e]
-  exact isConvexShapeAt_sqrt_sub ha hr (by nlinarith [sq_nonneg ℓ])
+  simp only [add_comm (ℓ ^ 2)]
+  exact isConvexShapeAt_sqrt_mul_sq_add ha hr
+    (by nlinarith [sq_nonneg ℓ, mul_pos (by linarith : (0 : ℝ) < a) (pow_pos hr 2)])
 
 /-- **The shape `ℓ + b r + c r² / (2 ℓ)`.** For `0 < ℓ`, `0 ≤ b` and `1 < c`,
 `r ↦ ℓ + b r + c r² / (2 ℓ)` is an `i`-convex shape at every `r > 0`. -/
@@ -1055,12 +1060,12 @@ theorem exists_isConvexShapeAt_eq_linear_eq_sqrt {a γ : ℝ} (ha : 1 < a) (hγ 
   set t := max r γ + 1
   have hrt : r ≤ t := by linarith [le_max_left r γ]
   have ht : γ < t := by linarith [le_max_right r γ]
-  have hQ : 0 < a * t ^ 2 - -1 := by nlinarith
-  have hS : ψ =ᶠ[𝓝 t] fun r ↦ √(a * r ^ 2 - -1) := by
+  have hQ : 0 < a * t ^ 2 + 1 := by nlinarith
+  have hS : ψ =ᶠ[𝓝 t] fun r ↦ √(a * r ^ 2 + 1) := by
     filter_upwards [lt_mem_nhds ht] with r hr
-    rw [hψS' r hr.le, sub_neg_eq_add, add_comm]
-  have hd : deriv ψ t = a * t / √(a * t ^ 2 - -1) := by
-    rw [hS.deriv_eq, deriv_sqrt_sub hQ.ne']
+    rw [hψS' r hr.le, add_comm]
+  have hd : deriv ψ t = a * t / √(a * t ^ 2 + 1) := by
+    rw [hS.deriv_eq, deriv_sqrt_mul_sq_add hQ.ne']
   have hpos : 0 < ψ t - t * deriv ψ t := by
     have hRR := sq_sqrt hQ.le
     rw [hd, hS.eq_of_nhds, sub_pos, mul_div_assoc', div_lt_iff₀ (by positivity)]
