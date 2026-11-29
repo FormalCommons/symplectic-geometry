@@ -40,6 +40,10 @@ enough to `Φ`, each `f x` lies in the component of `Φ x`
 and so contains, every component of `N`. Mathlib's `IsLocalDiffeomorph.diffeomorphOfBijective`
 turns the bijective local diffeomorphism `f` into a diffeomorphism.
 
+`ContMDiffOn.continuousOn_diffeomorphWeakWhitney`: a family of diffeomorphisms that is jointly
+`C^n` over an open set of parameters is continuous there for the weak Whitney topology. It is
+Tau Ceti's `ContMDiff.continuous_diffeomorphWeakWhitney` read on that open set, seen as a manifold.
+
 ## References
 
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Graduate Texts in Mathematics 33,
@@ -105,6 +109,35 @@ with the weak Whitney topology, to `C^n⟮I, M; J, N⟯` is an open embedding. -
 theorem isOpenEmbedding_toContMDiffMap (hn : 1 ≤ n) :
     IsOpenEmbedding (toContMDiffMap : (M ≃ₘ^n⟮I, J⟯ N) → C^n⟮I, M; J, N⟯) :=
   ⟨isEmbedding_toContMDiffMap, isOpen_range_toContMDiffMap hn⟩
+
+end Diffeomorph
+
+namespace Diffeomorph
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
+  {P : Type*} [TopologicalSpace P] [ChartedSpace H' P]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {G : Type*} [TopologicalSpace G] {J : ModelWithCorners 𝕜 F G}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
+  {n : ℕ∞ω} [CompactSpace M] [IsManifold I n M] [IsManifold J n N] [IsManifold I' n P]
+
+/-- A family of diffeomorphisms whose uncurried map `(p, x) ↦ f p x` is `C^n` on `s ×ˢ univ`, for
+an open set `s` of the parameter manifold, is continuous on `s` for the weak Whitney topology. This
+is Tau Ceti's `ContMDiff.continuous_diffeomorphWeakWhitney` on an open set. -/
+theorem _root_.ContMDiffOn.continuousOn_diffeomorphWeakWhitney {f : P → M ≃ₘ^n⟮I, J⟯ N}
+    {s : Set P} (hs : IsOpen s)
+    (hf : ContMDiffOn (I'.prod I) J n (fun z : P × M ↦ f z.1 z.2) (s ×ˢ univ)) :
+    ContinuousOn f s := by
+  obtain ⟨s, rfl⟩ : ∃ s' : TopologicalSpace.Opens P, (s' : Set P) = s := ⟨⟨s, hs⟩, rfl⟩
+  have h : ContMDiff (I'.prod I) J n (fun z : s × M ↦ f z.1 z.2) :=
+    hf.comp_contMDiff (contMDiff_subtypeVal.prodMap contMDiff_id) fun z ↦ ⟨z.1.property, trivial⟩
+  have h' : Continuous fun p : s ↦ f p := h.continuous_diffeomorphWeakWhitney
+  exact continuousOn_iff_continuous_domRestrict.2 h'
 
 end Diffeomorph
 

@@ -9,13 +9,16 @@ public import TauCeti.Geometry.Diffeomorphism.Topology
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Comp
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.WithSeminorms
+import TauCeti.Geometry.Manifold.Diffeomorph.Family
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Euclidean
 import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
 import TauCeti.Topology.Compactness.Compact
+import TauCeti.Topology.PathComponent
 import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
 import SymplecticGeometry.Geometry.Diffeomorphism.Topology
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.CodRestrict
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.FamilySmoothing
+import SymplecticGeometry.Topology.Connected.PathConnected
 
 /-!
 # Smoothing families of diffeomorphisms
@@ -63,12 +66,28 @@ A clopen set contains the path component of each of its points (Tau Ceti's
 `diffPlus` stays in `diffPlus` (Tau Ceti's `ContinuousMap.Homotopy.apply_mem`) and is a
 homotopy of maps into `diffPlus` (`ContinuousMap.Homotopy.codRestrict`).
 
+## Extending a smooth family across a band
+
+`Diffeomorph.exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends`: let `S` be a path-connected
+clopen set of diffeomorphisms of `F`, such as `diffPlus`, and `g` a family over the plane that lies
+in `S` and is jointly smooth near the two ends `{±1} × [-1, 1]` of the square. Then `g` agrees near
+the ends with a family in `S` over the whole plane whose uncurried map and that of its inverses
+are smooth. A family that is jointly smooth on an open set is continuous there
+(`ContMDiffOn.continuousOn_diffeomorphWeakWhitney`), so
+`IsPathConnected.exists_continuous_eventuallyEq_nhdsSet_ends` extends it continuously, and
+`ContinuousMap.exists_contMDiff_uncurry_homotopyRel_diff` smooths the extension relative to a
+closed neighbourhood of the ends. The smoothing homotopy starts in `S` and `S` is clopen, so it
+ends in `S`. The inverses are smooth by Tau Ceti's `Diffeomorph.contMDiff_symm_family`. This is
+the step of attaching a handle of index one in Milnor's handle induction.
+
 ## References
 
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Graduate Texts in Mathematics 33,
   Springer, 1976, Chapter 2, §1 (the weak topology).
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., GTM 218, Springer, 2013,
   Theorem 6.26 (Whitney approximation, whose proof is adapted here).
+* J. Milnor, *Morse theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+  §3 (attaching a handle).
 -/
 
 public section
@@ -191,5 +210,50 @@ theorem exists_contMDiff_uncurry_homotopyRel_diff (γ : C(K, TauCeti.Diff IF F �
     prop' := fun _ k hk ↦ hH_eq (by simp [seg, hgC.self_of_nhdsSet k hk]) }⟩⟩
 
 end ContinuousMap
+
+
+namespace Diffeomorph
+
+variable {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
+  {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless]
+  {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
+  [CompactSpace F]
+
+/-- **Extending a smooth family of diffeomorphisms across a band.** Let `F` be a compact Hausdorff
+manifold with a boundaryless finite-dimensional model and `S` a path-connected clopen set of
+diffeomorphisms of `F`, such as `diffPlus`. Let `g : ℝ × ℝ → TauCeti.Diff IF F ∞` send an open set
+`V` containing the two ends `{±1} × [-1, 1]` of the square `[-1, 1]²` into `S`, with uncurried map
+`(x, v) ↦ g x v` smooth on `V × F`. Then some family `g'` of elements of `S`, defined on the whole
+plane, has smooth uncurried map, has smooth uncurried inverse `(x, v) ↦ (g' x)⁻¹ v`, and agrees
+with `g` on a neighbourhood of the two ends. -/
+theorem exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends {S : Set (TauCeti.Diff IF F ∞)}
+    (hS : IsClopen S) (hS' : IsPathConnected S) {V : Set (ℝ × ℝ)} (hV : IsOpen V)
+    (hends : ({-1, 1} : Set ℝ) ×ˢ Icc (-1 : ℝ) 1 ⊆ V) {g : ℝ × ℝ → TauCeti.Diff IF F ∞}
+    (hg : ContMDiffOn (𝓘(ℝ, ℝ × ℝ).prod IF) IF ∞ (fun q : (ℝ × ℝ) × F ↦ g q.1 q.2) (V ×ˢ univ))
+    (hgS : MapsTo g V S) :
+    ∃ g' : ℝ × ℝ → TauCeti.Diff IF F ∞,
+      ContMDiff (𝓘(ℝ, ℝ × ℝ).prod IF) IF ∞ (fun q : (ℝ × ℝ) × F ↦ g' q.1 q.2) ∧
+      ContMDiff (𝓘(ℝ, ℝ × ℝ).prod IF) IF ∞ (fun q : (ℝ × ℝ) × F ↦ (g' q.1).symm q.2) ∧
+      (∀ x, g' x ∈ S) ∧ g' =ᶠ[𝓝ˢ (({-1, 1} : Set ℝ) ×ˢ Icc (-1 : ℝ) 1)] g := by
+  -- A continuous family `γ` in `S`, equal to `g` on an open set `U ⊆ V` around the ends.
+  obtain ⟨γ, hγS, hγg⟩ := hS'.exists_continuous_eventuallyEq_nhdsSet_ends hV hends
+    (hg.continuousOn_diffeomorphWeakWhitney hV) hgS
+  obtain ⟨U, hUo, hQU, hUγ⟩ := mem_nhdsSet_iff_exists.1 (hγg.and (hV.mem_nhdsSet.2 hends))
+  -- A closed neighbourhood `C ⊆ U` of the ends, and the smoothing of `γ` relative to `C`.
+  obtain ⟨O, hOo, hQO, hOU, -⟩ := exists_open_between_and_isCompact_closure
+    ((Set.toFinite ({-1, 1} : Set ℝ)).isCompact.prod isCompact_Icc) hUo hQU
+  have hsm : ContMDiffOn (𝓘(ℝ, ℝ × ℝ).prod IF) IF ∞ (fun q : (ℝ × ℝ) × F ↦ γ q.1 q.2)
+      (U ×ˢ univ) :=
+    (hg.mono (prod_mono (fun x hx ↦ (hUγ hx).2) subset_rfl)).congr fun q hq ↦ by
+      rw [(hUγ hq.1).1]
+  obtain ⟨γ', hγ', ⟨H⟩⟩ := γ.exists_contMDiff_uncurry_homotopyRel_diff isClosed_closure
+    (hUo.mem_nhdsSet.2 hOU) hsm
+  refine ⟨γ', hγ', contMDiff_symm_family hγ' (by simp), fun x ↦ ?_, ?_⟩
+  · -- `γ' x` is joined to `γ x ∈ S` by a path, and `S` is clopen.
+    simpa using hS.pathComponent_subset _ (hγS x) ((H.toHomotopy.evalAt x).mem_pathComponent 1)
+  · filter_upwards [hOo.mem_nhdsSet.2 hQO] with x hx
+    rw [← H.fst_eq_snd (subset_closure hx), (hUγ (hOU (subset_closure hx))).1]
+
+end Diffeomorph
 
 end
