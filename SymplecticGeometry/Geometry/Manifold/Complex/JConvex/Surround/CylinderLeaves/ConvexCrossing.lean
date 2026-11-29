@@ -56,6 +56,12 @@ and of slope `(∂ψ/∂r)⁻¹ > 0` (`deriv_leafOverR_of_contDiffAt`).
   `u > u_B - ε`, by `smoothedMax_eq_add_add_div`). Below `ψ u (3 δ) ≥ R_a u + 49 δ / 30`, the leaf
   over `R` is below `3 δ` and has slope at most `15 / 14`; in the second alternative `S` has its
   full slope from `R_s u + δ / 5 ≤ R_a u + 7 δ / 5` on, before that height.
+* `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve`: both cases
+  at once, for `R_p u = smoothedMax w_R R_T (R_a u - a)` and
+  `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`, given either a slope below `1.55` past
+  `R_a u` or `N (r₀ + δ) - 2 δ ≤ R_a u` (the alternative that
+  `exists_pos_forall_le_apply_of_sub_lt` gives for the leaves `u > u_B - ε`). The case is chosen
+  by `R_a u - a ≤ R_T + w_R`.
 
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
@@ -320,6 +326,67 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_eq {M₀
     have := hlin r ⟨hr, hr'.le⟩
     rw [hmax]
     linarith
+
+/-- **The leaves at the crossing are shapes over `R`.** Let `0 < w_R ≤ δ / 100`, `100 ≤ N`, and
+let the radii of the profile be `R_p u = smoothedMax w_R (40 (r₀ + 2 δ)) (ψ u rₐ - a)` and
+`R_s u = smoothedMax w_R (48 (r₀ + 2 δ)) (R_p u + a + 6 δ / 5)`. Let the widths, `r₀`, `a`, `P`,
+`S`, `Q`, `V u`, `c u` and the curve `q u` be as in
+`isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_pos_of_add_add_div_le`, and the leaf `ψ u` as
+in `isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_eq`, with `rₐ ≤ 5 δ / 4`,
+slope at least `14 / 15` on `(rₐ, 3 δ)`, and the leaf over `R`, `ψ̂ u = leafOverR ψ δ rₐ u₃' u`,
+at most `R / 8 + r₀ + δ` past `ψ u rₐ` and of slope at most `M₀` from `ψ u (3 δ)` on. Let either
+the slope of `ψ̂ u` be below `1.55` past `ψ u rₐ`, or `N (r₀ + δ) - 2 δ ≤ ψ u rₐ`. Then the leaf
+`R ↦ smoothedMin w (max δ (ψ̂ u R)) (q u R)` satisfies the criterion over `R` at every `R > 0`.
+
+If `ψ u rₐ - a ≤ 40 (r₀ + 2 δ) + w_R`, this is the first case, where the second alternative
+fails (`lt_mul_add_sub_of_sub_le_add`); otherwise `R_p u + a = ψ u rₐ`, and in the second
+alternative `R_s u = R_p u + a + 6 δ / 5` (`smoothedMax_eq_add_add_div`). -/
+theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve {M₀ N : ℝ}
+    (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000) (hwδ : w ≤ δ / 16) (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a)
+    (ha : a ≤ δ) (hw_R₀ : 0 < w_R) (hw_R : w_R ≤ δ / 100) (hN : 100 ≤ N)
+    (hR_p : R_p u = smoothedMax w_R (40 * (r₀ + 2 * δ)) (ψ u rₐ - a))
+    (hRs : R_s u = smoothedMax w_R (48 * (r₀ + 2 * δ)) (R_p u + a + 6 * δ / 5))
+    (hP : Differentiable ℝ P) (hPm : Monotone P) (hP0 : EqOn P 0 (Iic 0))
+    (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a))
+    (hPa : P a ≤ 7 * δ / 8) (hPa' : 3 * δ / 5 ≤ P a)
+    (hddP : ∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x)))
+    (hS : EqOn S 0 (Iic 0)) (hSd : Differentiable ℝ S) (hS0 : ∀ x, 0 ≤ deriv S x)
+    (hS' : ∀ x, δ / 5 ≤ x → M₀ - 7 / 4 ≤ deriv S x)
+    (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
+    (hV : V u = 0) (hc : 0 < c u) (hcδ : c u ≤ δ / 32)
+    (hq : ContDiff ℝ 2 (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u))
+    (hδ : δ ≤ rₐ) (hrₐ : rₐ ≤ 5 * δ / 4)
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hψc : ContinuousWithinAt (ψ u) (Ici rₐ) rₐ) (htop : Tendsto (ψ u) atTop atTop)
+    (hs : ∀ r, rₐ < r → ContDiffAt ℝ 2 (ψ u) r)
+    (hd₁ : ∀ r ∈ Ioo rₐ (3 * δ), 14 / 15 ≤ deriv (ψ u) r)
+    (hle : ∀ R, ψ u rₐ < R → leafOverR ψ δ rₐ u₃' u R ≤ R / 8 + r₀ + δ)
+    (hM₀ : ∀ R, ψ u (3 * δ) ≤ R → deriv (leafOverR ψ δ rₐ u₃' u) R ≤ M₀)
+    (hB : (∀ R, ψ u rₐ < R → deriv (leafOverR ψ δ rₐ u₃' u) R < 1.55) ∨
+      N * (r₀ + δ) - 2 * δ ≤ ψ u rₐ) (hR : 0 < R) :
+    IsConvexShapeOverRAt (fun R ↦ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
+      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
+  have hδ₀ : 0 < δ := by linarith
+  rcases le_or_gt (ψ u rₐ - a) (40 * (r₀ + 2 * δ) + w_R) with h | h
+  · -- The first case: the leaf is below `u_B - ε`, so its slope over `R` is below `1.55`.
+    have hIcc := smoothedMax_mem_Icc_of_sub_le_add hw_R₀ h
+    rw [← hR_p] at hIcc
+    have hR_a : ψ u rₐ ≤ R_p u + a := by
+      rw [hR_p]
+      linarith [le_smoothedMax_right hw_R₀ (40 * (r₀ + 2 * δ)) (ψ u rₐ - a)]
+    exact isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_mem_Icc hw_Q hw_Qw hwδ
+      hr₀ ha₀ ha hw_R hIcc hP hPm hP0 hdP hdPa hPa hddP hS hSd hS0 hQ hQ0
+      (hRs ▸ le_smoothedMax_left hw_R₀ _ _) hV hc hcδ hq hδ hconv hψc htop hs hR_a hle
+      (hB.resolve_right (lt_mul_add_sub_of_sub_le_add hr₀ hδ₀ ha hw_R hN h).not_ge) hR
+  · -- The second case: the straight part of the bend starts at `ψ u rₐ`.
+    have hRp : R_p u = ψ u rₐ - a := by
+      rw [hR_p]
+      exact smoothedMax_eq_right hw_R₀ h.le
+    refine isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_eq hw_Q hw_Qw hwδ hr₀
+      ha₀ ha (by linarith) hP hPm hP0 hdP hdPa hPa hPa' hddP hS hSd hS0 hS' hQ hQ0
+      (hRs ▸ le_smoothedMax_right hw_R₀ _ _) hV hc hcδ hq hδ hrₐ hconv hψc htop hs
+      (by rw [hRp]; ring) hd₁ hle hM₀ (hB.imp_right fun h' ↦ le_of_eq ?_) hR
+    rw [hRs, smoothedMax_eq_add_add_div hr₀ hw_R₀ hw_R hN (by rw [hRp]; linarith)]
 
 end LeafOverR
 
