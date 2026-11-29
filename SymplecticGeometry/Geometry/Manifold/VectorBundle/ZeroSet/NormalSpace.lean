@@ -221,7 +221,7 @@ theorem sectionLinearization_tangentSpaceCast_mfderiv_eq_zero_of_mem_tangentRang
     (hw : letI := transverseZeroSetChartedSpace hm hsm hs hE
       w ∈ j.isImmersion.tangentRange z hn) :
     sectionLinearization (F := F') J _root_.id s (ofTransverseSection hm hsm hs hE z)
-      (tangentSpaceCast J (Φ (j z)) (ofTransverseSection hm hsm hs hE (_root_.id z))
+      (tangentSpaceCast J (Φ (j z)) (ofTransverseSection hm hsm hs hE z)
         (mfderiv I' J Φ (j z) w)) = 0 := by
   let := transverseZeroSetChartedSpace hm hsm hs hE
   have h := j.tangentRange_le_comap_mfderiv (ofTransverseSection hm hsm hs hE) (u := _root_.id)
@@ -243,7 +243,7 @@ theorem sectionLinearization_tangentSpaceCast_mfderiv (hn : n ≠ 0)
     (w : TangentSpace I' (j z)) :
     letI := transverseZeroSetChartedSpace hm hsm hs hE
     sectionLinearization (F := F') J _root_.id s (ofTransverseSection hm hsm hs hE z)
-        (tangentSpaceCast J (Φ (j z)) (ofTransverseSection hm hsm hs hE (_root_.id z))
+        (tangentSpaceCast J (Φ (j z)) (ofTransverseSection hm hsm hs hE z)
           (mfderiv I' J Φ (j z) w)) =
       normalSpaceEquivOfTransverseSection hm hsm hs hE z
         (j.normalMap (ofTransverseSection hm hsm hs hE) (u := _root_.id) hn hm hΦ
