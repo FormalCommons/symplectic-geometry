@@ -11,8 +11,8 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.LieDeriv
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Flow.TimeDependent
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.TimeDependent
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Topology.Connected.Clopen
