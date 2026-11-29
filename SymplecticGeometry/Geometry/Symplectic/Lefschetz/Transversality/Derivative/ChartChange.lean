@@ -542,12 +542,8 @@ theorem exists_norm_quotientDel_le_norm_quotientDelReading_chart_symm_zero [Deci
     (hq.differentiableAt one_ne_zero)
   -- The vector of Wirtinger derivatives has the norm of the flat `∂` of `q` at `z`.
   have hlhs : ‖quotientDel (r₁ ∘ e) (r₀ ∘ e) (e.symm z)‖ = ‖flatDel q z‖ := by
-    have hJ₀ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
-      stdComplexStructureCLM_comp_self (fderiv ℝ q z)
-    rw [← flatDel_eq, coe_stdComplexStructureCLM] at hJ₀
     rw [quotientDel_comp_complexToRealEuclideanIsometry, ← hqfun, Function.comp_apply,
-      Function.comp_apply, LinearIsometryEquiv.apply_symm_apply,
-      norm_stdFrameCoords_of_isComplexLinear hJ₀]
+      Function.comp_apply, LinearIsometryEquiv.apply_symm_apply, norm_stdFrameCoords_flatDel]
   rw [hlhs, D.norm_quotientDelReading_zero_eq_norm_flatDel hk]
   have hC₁ : √2 ≤ C := le_max_left _ _
   have hC₂ : Q * C₀ ≤ C := le_max_right _ _

@@ -300,6 +300,21 @@ theorem toLinearMap_flatDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
   rw [flatDel_eq, toLinearMap_complexLinearPartContinuousLinearMap_smulIEquiv_apply,
     coe_stdComplexStructureCLM]
 
+/-- The flat `∂` of `f` at `z` is complex linear for `J₀` and multiplication by `i` on `ℂ`. -/
+theorem isComplexLinear_flatDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+      (flatDel f z : StdSpace ι →ₗ[ℝ] ℂ) := by
+  rw [flatDel_eq, ← coe_stdComplexStructureCLM]
+  exact isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
+    stdComplexStructureCLM_comp_self _
+
+/-- The coordinates `stdFrameCoords ι ℂ` of the flat `∂` of `f` at `z` have its operator norm,
+since the flat `∂` is complex linear for `J₀`. -/
+theorem norm_stdFrameCoords_flatDel [DecidableEq ι] (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    ‖stdFrameCoords ι ℂ (flatDel f z)‖ = ‖flatDel f z‖ :=
+  norm_stdFrameCoords_of_isComplexLinear (isComplexLinear_flatDel f z)
+
 theorem flatDel_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
     flatDel f z v =
       (2⁻¹ : ℝ) • (fderiv ℝ f z v - Complex.I * fderiv ℝ f z (stdComplexStructure ι v)) := by
@@ -654,6 +669,21 @@ theorem toLinearMap_modelDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
   rw [modelDel_def, toLinearMap_modelDelWith, coe_stdComplexStructureCLM]
+
+/-- The model `∂` of `f` at `z` is complex linear for `J₀` and multiplication by `i` on `ℂ`. -/
+theorem isComplexLinear_modelDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+      (modelDel f z : StdSpace ι →ₗ[ℝ] ℂ) := by
+  rw [modelDel_def, modelDelWith_def, ← coe_stdComplexStructureCLM]
+  exact isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
+    stdComplexStructureCLM_comp_self _
+
+/-- The coordinates `stdFrameCoords ι ℂ` of the model `∂` of `f` at `z` have its operator norm,
+since the model `∂` is complex linear for `J₀`. -/
+theorem norm_stdFrameCoords_modelDel [DecidableEq ι] (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    ‖stdFrameCoords ι ℂ (modelDel f z)‖ = ‖modelDel f z‖ :=
+  norm_stdFrameCoords_of_isComplexLinear (isComplexLinear_modelDel f z)
 
 /-- The model `∂` of `f` at `z`, evaluated on `v`, is the complex-linear part
 `TauCeti.complexLinearPart` of the model connection of `f` at `z`, for `J₀` and multiplication
