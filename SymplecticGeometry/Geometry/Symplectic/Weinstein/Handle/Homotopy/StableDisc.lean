@@ -11,10 +11,10 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LiouvilleField
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
 
 /-!
@@ -128,17 +128,11 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
   have hU₀S {x : M} (hx : x ∈ U₀) : f x ∈ thickening ε S := hx.2
   have hΔU₀ : Δ ⊆ U₀ := fun x hx ↦ ⟨hΔU hx, self_subset_thickening hε S ⟨x, hx, rfl⟩⟩
   let X'₀ : (x : U₀) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ X' (Opens.inclusion hU₀ x)
-  have hX'₀ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'₀) := fun x ↦
-    contMDiffAt_tangentBundle_opens_iff.2 ((contMDiffAt_tangentBundle_opens_iff
-      (g := Opens.inclusion hU₀) (V := X'₀)).1 ((hX' _).comp x (contMDiff_inclusion hU₀ x)))
+  have hX'₀ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'₀) :=
+    contMDiff_tangentBundle_comp_inclusion hU₀ hX'
   have hX'₀ω : IsLiouvilleVectorField
-      (SmoothForm.mpullback (Subtype.val : U₀ → M) contMDiff_subtypeVal ω).val X'₀ := by
-    have h := hX'ω.mpullback (contMDiff_inclusion hU₀) (hX'.of_le (by simp))
-      (hX'₀.mdifferentiable (by simp)) fun x ↦ mfderiv_inclusion_apply hU₀ x _
-    have hval : (Subtype.val : U → M) ∘ Opens.inclusion hU₀ = Subtype.val :=
-      Set.val_comp_inclusion hU₀
-    rwa [SmoothForm.mpullback_mpullback,
-      SmoothForm.mpullback_congr _ contMDiff_subtypeVal hval] at h
+      (SmoothForm.mpullback (Subtype.val : U₀ → M) contMDiff_subtypeVal ω).val X'₀ :=
+    hX'ω.mpullback_inclusion hU₀ (hX'.of_le (by simp))
   -- `Y'` is smooth at the points of `U`.
   have hY's (x : M) (hx : x ∈ U) :
       ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞)
@@ -196,16 +190,14 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
   have hH := hY.trans hG rfl rfl hG0.symm (hbar fun k _ ↦ hc.isRegularValue _ 0)
     (hbar fun k t ↦ hreg _ (hc.isRegularValue _ 0)
       (fun h ↦ by linarith [hB h, hN₀ (k + N₀) (by omega) 0]) t) fun _ ↦ rfl
-  have hω : collaredConcat (fun _ : unitInterval ↦ ω) (fun _ ↦ ω) = fun _ ↦ ω :=
-    funext fun _ ↦ by simp [collaredConcat_def]
-  rw [hω] at hH
+  rw [collaredConcat_const] at hH
   set Xt := collaredConcat Y fun _ ↦ Y 1
   set ft := collaredConcat (fun _ ↦ f) G
-  have hcases (t : unitInterval) :
-      (∃ s, Xt t = Y s ∧ ft t = f) ∨ (Xt t = Y 1 ∧ ∃ s, ft t = G s) := by
-    simp only [Xt, ft, collaredConcat_def]
-    split_ifs
-    exacts [.inl ⟨_, rfl, rfl⟩, .inr ⟨rfl, _, rfl⟩]
+  -- Every `Xt t` is some `Y s`, and every `ft t` is `f` or some `G s`.
+  have hXt (t : unitInterval) : ∃ s, Xt t = Y s :=
+    (exists_collaredConcat_eq Y (fun _ ↦ Y 1) t).elim id fun ⟨_, h⟩ ↦ ⟨1, h⟩
+  have hft (t : unitInterval) : ft t = f ∨ ∃ s, ft t = G s :=
+    (exists_collaredConcat_eq (fun _ ↦ f) G t).imp (fun ⟨_, h⟩ ↦ h) id
   have hCU₀ : C₁ ∪ C₂ ⊆ U₀ := union_subset hC₁U fun x hx ↦ (hC₂U hx).1
   refine ⟨Xt, ft, hH, by simp [Xt, hY0], by simp [ft], C₁ ∪ C₂, hC₁.union hC₂,
     hCU₀.trans hU₀, fun t ↦ ?_, O' ∩ N, hO'.inter hN,
@@ -213,22 +205,27 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
     fun c hc hcε t ↦ ?_⟩
   · have hC₁' : (C₁ ∪ C₂)ᶜ ⊆ C₁ᶜ := compl_subset_compl.2 subset_union_left
     have hC₂' : (C₁ ∪ C₂)ᶜ ⊆ C₂ᶜ := compl_subset_compl.2 subset_union_right
-    rcases hcases t with ⟨s, hX, hf⟩ | ⟨hX, s, hf⟩ <;> rw [hX, hf]
-    exacts [⟨(hC₁X s).mono hC₁', eqOn_refl _ _⟩, ⟨(hC₁X 1).mono hC₁', (hGC s).mono hC₂'⟩]
-  · rcases hcases t with ⟨s, hX, hf⟩ | ⟨hX, s, hf⟩ <;> rw [hX, hf]
-    exacts [⟨(hO'X s).mono inter_subset_left, eqOn_refl _ _⟩,
-      ⟨(hO'X 1).mono inter_subset_left, hGO s⟩]
+    obtain ⟨s, hX⟩ := hXt t
+    rw [hX]
+    refine ⟨(hC₁X s).mono hC₁', ?_⟩
+    rcases hft t with hf | ⟨s', hf⟩ <;> rw [hf]
+    exacts [eqOn_refl _ _, (hGC s').mono hC₂']
+  · obtain ⟨s, hX⟩ := hXt t
+    rw [hX]
+    refine ⟨(hO'X s).mono inter_subset_left, ?_⟩
+    rcases hft t with hf | ⟨s', hf⟩ <;> rw [hf]
+    exacts [eqOn_refl _ _, hGO s']
   · filter_upwards [hY1, hG1] with x hx hx'
     simp only [Xt, ft, collaredConcat_one]
     exact ⟨hx, hx'⟩
   · rintro _ ⟨x, hx, rfl⟩
-    rcases hcases t with ⟨s, -, hf⟩ | ⟨-, s, hf⟩ <;> rw [hf]
+    rcases hft t with hf | ⟨s, hf⟩ <;> rw [hf]
     · exact hU₀S (hCU₀ hx)
     · by_cases hx₂ : x ∈ C₂
       · exact himg s ⟨x, hx₂, rfl⟩
       · rw [hGC s hx₂]
         exact hU₀S (hCU₀ hx)
-  · rcases hcases t with ⟨s, -, hf⟩ | ⟨-, s, hf⟩ <;> rw [hf]
+  · rcases hft t with hf | ⟨s, hf⟩ <;> rw [hf]
     exacts [hc, hreg c hc hcε s]
 
 end IsWeinsteinStructure

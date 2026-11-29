@@ -23,6 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.MFDeriv.Constancy
@@ -38,7 +39,9 @@ every `x`, then `Y` is a Liouville vector field of `Φ^* σ`
 (`TauCeti.IsLiouvilleVectorField.mpullback`). The form need not be closed, the differential of
 `Φ` need not be invertible, and the models are arbitrary models with corners, so this applies
 for instance to the inclusion of a regular sublevel set, a manifold with boundary, into the
-ambient manifold.
+ambient manifold. In particular, a `C¹` Liouville field of the restriction of `σ` to an open
+set restricts to one on every smaller open set
+(`TauCeti.IsLiouvilleVectorField.mpullback_inclusion`).
 
 The proof applies the naturality of the Lie derivative along related fields,
 `TauCeti.mpullback_mlieDerivForm_of_related`: `Φ^* (L_X σ) = L_Y (Φ^* σ)`.
@@ -146,6 +149,28 @@ theorem IsLiouvilleVectorField.mpullback {Φ : M' → M} (hΦ : ContMDiff I' I �
   rw [isLiouvilleVectorField_iff, SmoothForm.coe_mpullback,
     ← mpullback_mlieDerivForm_of_related (k := 2) (hΦ.of_le (by simp))
       (σ.isSmoothForm.of_le (by simp)) hX hY hXY, isLiouvilleVectorField_iff.mp hXσ]
+
+/-- **Liouville fields restrict to smaller open sets.** Let `U₀ ≤ U` be open subsets of `M`, `σ`
+a smooth two-form on `M`, and `X` a `C¹` vector field on `U` that is a Liouville vector field of
+the restriction of `σ` to `U`. Then the restriction `x ↦ X x` of `X` to `U₀` is a Liouville
+vector field of the restriction of `σ` to `U₀`. -/
+theorem IsLiouvilleVectorField.mpullback_inclusion {U U₀ : TopologicalSpace.Opens M}
+    (h : U₀ ≤ U) {σ : SmoothForm I M ℝ 2} {X : (x : U) → TangentSpace I x}
+    (hX : ContMDiff I I.tangent 1 (T% X))
+    (hXσ : IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ).val X) :
+    IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : U₀ → M) contMDiff_subtypeVal σ).val
+      fun x ↦ X (TopologicalSpace.Opens.inclusion h x) := by
+  -- Name the restricted field, so that rewriting the form keeps its type `(x : U₀) → T_x U₀`.
+  set Y : (x : U₀) → TangentSpace I x := fun x ↦ X (TopologicalSpace.Opens.inclusion h x)
+  have h' := hXσ.mpullback (contMDiff_inclusion h) hX (Y := Y)
+    ((Manifold.contMDiff_tangentBundle_comp_inclusion h hX).mdifferentiable one_ne_zero)
+    fun x ↦ Manifold.mfderiv_inclusion_apply h x _
+  have hval : (Subtype.val : U → M) ∘ TopologicalSpace.Opens.inclusion h = Subtype.val :=
+    Set.val_comp_inclusion h
+  rwa [SmoothForm.mpullback_mpullback,
+    SmoothForm.mpullback_congr _ contMDiff_subtypeVal hval] at h'
 
 section Linearization
 
