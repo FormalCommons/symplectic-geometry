@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.R
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 public import SymplecticGeometry.Analysis.Calculus.FDeriv.RealTransverse
 public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
-import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic

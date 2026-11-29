@@ -16,7 +16,6 @@ import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
-import Mathlib.Analysis.Calculus.ContDiff.WithLp
 
 /-!
 # The quotient of the two components of a pair, and its derivative
