@@ -7,8 +7,11 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Icc
 public import TauCeti.Geometry.Lie.Exponential.Circle
+public import TauCeti.Geometry.Lie.Tangent.Differential
+import TauCeti.Geometry.Lie.Exponential.CommutativeGroup.Character
 import TauCeti.Geometry.Lie.Exponential.Derivative.Basic
 import TauCeti.Geometry.Manifold.Instances.Sphere
+import TauCeti.Topology.Algebra.ContinuousMonoidHom.Basic
 
 /-!
 # The generator of the Lie algebra of the circle
@@ -34,6 +37,11 @@ under Tau Ceti's `leftInvariantDerivationEquivGroupLieAlgebra`.
   `circleExpGenerator` corresponds to `circleLieGenerator`.
 * `SymplecticGeometry.mulInvariantExp_smul_circleLieGenerator`: the one-parameter subgroup of
   `circleLieGenerator` is `Circle.exp`.
+* `Circle.groupLieAlgebraMap_zpowGroupHom`: the differential at `1` of `g ↦ g ^ k` is
+  multiplication by `k`. It is read off from Tau Ceti's weights of circle characters:
+  `ContinuousMonoidHom.lieWeight_zpow` and `ContinuousMonoidHom.lieWeight_id_circle` give the
+  Lie map of `g ↦ g ^ k`, and `leftInvariantDerivationLieEquivGroupLieAlgebra_lieMap` turns it
+  into the differential at `1`.
 
 ## References
 
@@ -92,6 +100,35 @@ attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField in
     mulInvariantExp (I := 𝓡 1) (G := Circle) (t • circleLieGenerator) = Circle.exp t := by
   rw [← leftInvariantDerivationEquivGroupLieAlgebra_circleExpGenerator, ← map_smul,
     ← lieExp_eq_mulInvariantExp, lieExp_circleExpGenerator]
+
+
+/-- **The differential of `g ↦ g ^ k` on `Circle`.** At the identity, the derivative of the power
+map `g ↦ g ^ k` of `Circle` is multiplication by `k` on the Lie algebra of `Circle`. -/
+theorem _root_.Circle.groupLieAlgebraMap_zpowGroupHom (k : ℤ) :
+    (zpowGroupHom k : Circle →* Circle).groupLieAlgebraMap (𝓡 1) (𝓡 1) =
+      (k : ℝ) • ContinuousLinearMap.id ℝ (GroupLieAlgebra (𝓡 1) Circle) := by
+  -- The power map is the character `χ = id ^ k`, whose weight is `k` times that of `id`.
+  set χ : Circle →ₜ* Circle := ContinuousMonoidHom.id Circle ^ k
+  have hχ : ⇑(χ.toContMDiffMonoidMorphism (𝓡 1) (𝓡 1)) = ⇑(zpowGroupHom k : Circle →* Circle) := by
+    funext g
+    rw [ContinuousMonoidHom.coe_toContMDiffMonoidMorphism, zpowGroupHom_apply,
+      ContinuousMonoidHom.zpow_apply, ContinuousMonoidHom.coe_id, id_eq]
+  refine ContinuousLinearMap.ext fun ξ ↦ ?_
+  obtain ⟨X, rfl⟩ := (leftInvariantDerivationLieEquivGroupLieAlgebra
+    (ContMDiffMul.isInteriorPoint (I := 𝓡 1) (n := ∞) (by simp) (1 : Circle))).surjective ξ
+  have hlie : ContinuousMonoidHom.lieMap (I := 𝓡 1) (I' := 𝓡 1) χ X = (k : ℝ) • X := by
+    apply circleLieAlgebraEquiv.injective
+    rw [← ContinuousMonoidHom.lieWeight_apply, ContinuousMonoidHom.lieWeight_zpow,
+      ContinuousMonoidHom.lieWeight_id_circle, map_smul, LinearMap.smul_apply, LinearEquiv.coe_coe,
+      Int.cast_smul_eq_zsmul]
+  have h := leftInvariantDerivationLieEquivGroupLieAlgebra_lieMap
+    (χ.toContMDiffMonoidMorphism (𝓡 1) (𝓡 1)) X
+  rw [← ContinuousMonoidHom.lieMap_def, hχ, hlie, map_smul] at h
+  rw [MonoidHom.groupLieAlgebraMap_apply]
+  -- `h` reads the differential in the tangent space at `1 ^ k` rather than at `1`; both are the
+  -- model space of `Circle`, so `trans` accepts it.
+  refine h.symm.trans ?_
+  simp
 
 end SymplecticGeometry
 
