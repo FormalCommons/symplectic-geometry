@@ -74,8 +74,9 @@ For a smooth loop `γ` based anywhere, transport along a smooth path `p` from `b
 conjugates the holonomy of `γ` to that of a loop `δ` at `b₀` homotopic to `p · γ · p⁻¹`
 (`TauCeti.IsEhresmannConnection.exists_periodic_parallelTransportIn_eq`), by a diffeomorphism
 preserving `σ`; conjugation by it keeps the Hamiltonian group
-(`TauCeti.SmoothForm.mul_mul_inv_mem_hamiltonianGroup`), as in the proof of
-`TauCeti.IsEhresmannConnection.IsHamiltonian.of_forall_loop_at`. Since `δ` and `γ` have the same
+(`TauCeti.SmoothForm.exists_mem_hamiltonianGroup_coe_eq_iff_of_comp_eq`). Both steps together are
+`TauCeti.IsEhresmannConnection.IsSymplectic.exists_loop_at_and_exists_mem_hamiltonianGroup_iff`.
+Since `δ` and `γ` have the same
 class in `H₁(B; ℤ)` (`TauCeti.HurewiczOne.loopClass_trans_trans_symm`), the holonomy flux of `γ`
 vanishes exactly when the flux homomorphism at `b₀` vanishes on its class.
 

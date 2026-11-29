@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
+public import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.HorizontalDistribution
 public import SymplecticGeometry.Geometry.Manifold.Submersion.Curvature
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Disc
@@ -111,9 +112,6 @@ variation of holonomy, `TauCeti.IsEhresmannConnection.period_interior_velocity_h
   smooth disc `D` bounds a smooth disc.
 * `TauCeti.IsEhresmannConnection.hasHamiltonianDiscHolonomy_iff`: the definition, with the
   holonomy as the diffeomorphism `parallelTransportInDiffeomorph`.
-* `TauCeti.SmoothForm.exists_mem_hamiltonianGroup_coe_eq_iff_of_comp_eq`: if `T' ∘ P = P ∘ T` for
-  a diffeomorphism `P` preserving `σ`, then `T` is a Hamiltonian diffeomorphism exactly when `T'`
-  is.
 * `TauCeti.IsEhresmannConnection.exists_mem_hamiltonianGroup_parallelTransportIn_of_coordChange`:
   a change of trivialization whose coordinate change at the base point of a loop preserves `σ`
   conjugates the holonomy by that coordinate change, so it keeps the holonomy Hamiltonian, the
@@ -317,32 +315,6 @@ end Disc
 end SymplecticGeometry
 
 namespace TauCeti
-
-namespace SmoothForm
-
-/-- **Hamiltonian maps under conjugation.** Let `P` be a diffeomorphism of `M` that preserves a
-two-form `σ`, and `T T' : M → M` maps with `T' ∘ P = P ∘ T`. Then `T` is a Hamiltonian
-diffeomorphism of `σ` exactly when `T'` is: if `T = φ`, then `T' = P * φ * P⁻¹`, and if
-`T' = φ'`, then `T = P⁻¹ * φ' * P`. -/
-theorem exists_mem_hamiltonianGroup_coe_eq_iff_of_comp_eq {E H M : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [TopologicalSpace H] {J : ModelWithCorners ℝ E H} [TopologicalSpace M]
-    [ChartedSpace H M] [IsManifold J ∞ M] {σ : SmoothTwoForm J M} {P : M ≃ₘ⟮J, J⟯ M}
-    (hP : P ∈ diffeomorphStabilizer σ) {T T' : M → M} (h : T' ∘ P = P ∘ T) :
-    (∃ φ ∈ hamiltonianGroup σ, ⇑φ = T) ↔ ∃ φ ∈ hamiltonianGroup σ, ⇑φ = T' := by
-  -- One direction, for any `P` preserving `σ`; the other is the case of `P⁻¹`.
-  have key : ∀ {P : M ≃ₘ⟮J, J⟯ M}, P ∈ diffeomorphStabilizer σ → ∀ {T T' : M → M},
-      T' ∘ P = P ∘ T → (∃ φ ∈ hamiltonianGroup σ, ⇑φ = T) →
-        ∃ φ ∈ hamiltonianGroup σ, ⇑φ = T' := by
-    rintro P hP T T' h ⟨φ, hφ, rfl⟩
-    refine ⟨P * φ * P⁻¹, mul_mul_inv_mem_hamiltonianGroup hP hφ, funext fun u ↦ ?_⟩
-    rw [Diffeomorph.coe_mul, Diffeomorph.coe_mul, comp_apply, comp_apply,
-      ← comp_apply (f := P) (g := φ), ← h, comp_apply, Diffeomorph.coe_inv, P.apply_symm_apply]
-  refine ⟨key hP h, key (inv_mem hP) (funext fun u ↦ ?_)⟩
-  have hu := congrFun h (P.symm u)
-  rw [comp_apply, comp_apply, P.apply_symm_apply] at hu
-  rw [comp_apply, comp_apply, Diffeomorph.coe_inv, hu, P.symm_apply_apply]
-
-end SmoothForm
 
 namespace IsEhresmannConnection
 
