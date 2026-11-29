@@ -29,7 +29,8 @@ vectors `e_i` form a complex basis, and so do they for a real-linear map `J` clo
   `complexToRealEuclideanIsometry ι` is `∑ᵢ (re wᵢ • e_i + im wᵢ • J₀ e_i)`.
 * `SymplecticGeometry.stdFrameCoords`: the real-linear map sending `ℓ : StdSpace ι →L[ℝ] F`, for
   a real normed space `F`, to the vector `(ℓ e_i)ᵢ` of `PiLp 2 fun _ : ι ↦ F`, with
-  `SymplecticGeometry.norm_stdFrameCoords_le`.
+  `SymplecticGeometry.norm_stdFrameCoords_le`; for a complex normed `F` it is complex linear for
+  multiplication by `i` on both sides (`SymplecticGeometry.isComplexLinear_stdFrameCoords`).
 * `SymplecticGeometry.mul_norm_le_norm_stdFrameCoords`: for a map `ℓ` to a complex normed space
   that is complex linear for `J`, `(1 - ‖J - J₀‖) * ‖ℓ‖` is at most `‖stdFrameCoords ι F ℓ‖`.
 * `SymplecticGeometry.mul_norm_le_norm_stdFrameCoords_add`: if `J ∘L J = -1`, the same bound
@@ -102,6 +103,22 @@ theorem stdFrameCoords_smul {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ 
     (ℓ : StdSpace ι →L[ℝ] G) : stdFrameCoords ι G (c • ℓ) = c • stdFrameCoords ι G ℓ := by
   ext i
   simp
+
+variable (ι) in
+/-- For a complex normed target, the coordinates on the vectors `e_i` are complex linear for
+multiplication by `i` on the maps `StdSpace ι →L[ℝ] G` and on `PiLp 2 fun _ : ι ↦ G`. -/
+theorem isComplexLinear_stdFrameCoords (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] :
+    IsComplexLinear
+      ((Complex.smulIEquiv (StdSpace ι →L[ℝ] G) :
+          (StdSpace ι →L[ℝ] G) →L[ℝ] StdSpace ι →L[ℝ] G) :
+        (StdSpace ι →L[ℝ] G) →ₗ[ℝ] StdSpace ι →L[ℝ] G)
+      ((Complex.smulIEquiv (PiLp 2 fun _ : ι ↦ G) :
+          (PiLp 2 fun _ : ι ↦ G) →L[ℝ] PiLp 2 fun _ : ι ↦ G) :
+        (PiLp 2 fun _ : ι ↦ G) →ₗ[ℝ] PiLp 2 fun _ : ι ↦ G)
+      (stdFrameCoords ι G : (StdSpace ι →L[ℝ] G) →ₗ[ℝ] PiLp 2 fun _ : ι ↦ G) :=
+  isComplexLinear_of_apply fun ℓ ↦ by
+    simp only [ContinuousLinearMap.coe_coe, ContinuousLinearEquiv.coe_coe,
+      Complex.smulIEquiv_apply, stdFrameCoords_smul]
 
 variable (ι F) in
 /-- The coordinates on the vectors `e_i` have operator norm at most `√(card ι)`: each coordinate
