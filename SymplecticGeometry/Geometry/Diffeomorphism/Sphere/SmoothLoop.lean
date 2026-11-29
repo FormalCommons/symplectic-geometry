@@ -8,9 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
 import SymplecticGeometry.Geometry.Diffeomorphism.Smoothing
 import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.FundamentalGroup
-import SymplecticGeometry.Geometry.Diffeomorphism.Topology
-import TauCeti.Geometry.Manifold.Diffeomorph.Family
-import TauCeti.Topology.Homotopy.Homotopic.PathComponent
 
 /-!
 # Smooth loops in `Diff⁺(S²)` up to smooth homotopy
@@ -29,15 +26,14 @@ uses (the hypotheses of `SymplecticGeometry.exists_diffeomorph_of_homotopic_clut
 ## Implementation notes
 
 A jointly smooth family of diffeomorphisms is continuous for the weak Whitney topology
-(`ContMDiffOn.continuousOn_diffeomorphWeakWhitney`), so
+(Tau Ceti's `ContMDiff.continuous_diffeomorphWeakWhitney`), so
 `SymplecticGeometry.exists_homotopic_mul_rotationLoop` gives a continuous homotopy from `γ` to
 `θ ↦ γ 0 * rotationLoop ε θ`. Reparametrized in time so that it is constant for `t ≤ 1/3` and
-for `t ≥ 2/3`, it is a continuous family over `ℝ × AddCircle 1` that is jointly smooth near
-`(Iic 0 ∪ Ici 1) × AddCircle 1`, and `ContinuousMap.exists_contMDiff_uncurry_homotopyRel_diff`
-smooths it relative to that set. The smoothing homotopy starts in `diffPlus`, which is clopen
-(`SymplecticGeometry.isClopen_diffPlus`), so it ends there, and the inverses are smooth by Tau
-Ceti's `Diffeomorph.contMDiff_symm_family`. The same steps prove
-`Diffeomorph.exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends` for families over a band.
+for `t ≥ 2/3`, it is a continuous family over `ℝ × AddCircle 1` in `diffPlus` that is jointly
+smooth near `(Iic 0 ∪ Ici 1) × AddCircle 1`. Since `diffPlus` is clopen
+(`SymplecticGeometry.isClopen_diffPlus`), `ContinuousMap.exists_contMDiff_uncurry_mem_eqOn`
+replaces it by a family in `diffPlus` that agrees with it on that set and is jointly smooth
+together with its inverses.
 
 ## References
 
@@ -69,8 +65,7 @@ theorem exists_contMDiff_homotopy_mul_rotationLoop {γ : AddCircle (1 : ℝ) →
         (fun p : (ℝ × AddCircle (1 : ℝ)) × OnePoint ℂ ↦
           ((h p.1.1 p.1.2)⁻¹ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) p.2) := by
   -- A continuous homotopy from `γ` to a translated rotation loop.
-  have hγc : Continuous γ := continuous_induced_rng.2 <| continuousOn_univ.1 <|
-    (hγ.contMDiffOn (s := univ ×ˢ univ)).continuousOn_diffeomorphWeakWhitney isOpen_univ
+  have hγc : Continuous γ := continuous_induced_rng.2 hγ.continuous_diffeomorphWeakWhitney
   obtain ⟨ε, hε, ⟨H⟩⟩ := exists_homotopic_mul_rotationLoop ⟨γ, hγc⟩
   -- Reparametrized in time, it is constant for `t ≤ 1/3` and for `t ≥ 2/3`.
   let ρ : ℝ → I := fun t ↦ projIcc 0 1 zero_le_one (3 * t - 1)
@@ -109,19 +104,16 @@ theorem exists_contMDiff_homotopy_mul_rotationLoop {γ : AddCircle (1 : ℝ) →
       filter_upwards [(isOpen_Ioi.preimage (continuous_fst.comp continuous_fst)).mem_nhds hq]
         with q' hq'
       simp [hG1 hq']
-  -- Smooth it relative to the ends; the smoothing stays in the clopen set `diffPlus`.
-  obtain ⟨γ', hγ', ⟨K⟩⟩ := G.exists_contMDiff_uncurry_homotopyRel_diff hC
-    (hUo.mem_nhdsSet.2 hCU) hGU
-  have hmem (p : ℝ × AddCircle (1 : ℝ)) : γ' p ∈ diffPlus := by
-    simpa using K.toHomotopy.apply_mem isClopen_diffPlus.pathComponent_subset
-      (H (ρ p.1, p.2)).property 1
+  -- Smooth it relative to the ends, inside the clopen set `diffPlus`.
+  obtain ⟨γ', hγ', hγ'', hmem, hγ'G⟩ := G.exists_contMDiff_uncurry_mem_eqOn isClopen_diffPlus
+    (fun p ↦ (H (ρ p.1, p.2)).property) hC (hUo.mem_nhdsSet.2 hCU) hGU
   have hγ'0 (θ : AddCircle (1 : ℝ)) : γ' (0, θ) = γ θ :=
-    (K.fst_eq_snd (show ((0 : ℝ), θ) ∈ C by simp [C])).symm.trans (hG0 (by norm_num))
+    (hγ'G (show ((0 : ℝ), θ) ∈ C by simp [C])).trans (hG0 (by norm_num))
   have hγ'1 (θ : AddCircle (1 : ℝ)) : γ' (1, θ) = (γ 0 * rotationLoop ε θ : diffPlus) :=
-    (K.fst_eq_snd (show ((1 : ℝ), θ) ∈ C by simp [C])).symm.trans (hG1 (by norm_num))
+    (hγ'G (show ((1 : ℝ), θ) ∈ C by simp [C])).trans (hG1 (by norm_num))
   refine ⟨ε, fun t θ ↦ ⟨γ' (t, θ), hmem _⟩, hε, funext fun θ ↦ Subtype.ext (hγ'0 θ),
     fun θ ↦ Subtype.ext (hγ'1 θ), by simpa using hγ', ?_⟩
-  simpa [Diffeomorph.inv_apply] using Diffeomorph.contMDiff_symm_family hγ' (by simp)
+  simpa [Diffeomorph.inv_apply] using hγ''
 
 end SymplecticGeometry
 
