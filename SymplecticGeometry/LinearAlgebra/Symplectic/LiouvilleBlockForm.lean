@@ -188,22 +188,12 @@ private theorem sub_mem_sp_and_spectralSubspace_eq_top
     D - (1 / 2 : ℝ) • 1 ∈ LieAlgebra.Symplectic.sp (Fin m) ℝ ∧
       Module.End.spectralSubspace (toLin' (D - (1 / 2 : ℝ) • 1))
         {z | z.re ∈ Set.Ioo (-1 / 2) (1 / 2)} = ⊤ := by
-  have hφ' (a b : StdSpace (Fin m)) : stdForm (Fin m) a b = ω (φ a) (φ b) := by
-    rw [← hφ.apply a b, SymplecticForm.restrict_apply]
   refine ⟨?_, ?_⟩
-  · rw [← toEuclideanLin_mem_skewAdjointLieSubalgebra_iff]
-    refine (LinearMap.mem_skewAdjointSubmodule _).2 fun v w => ?_
-    have hB : toEuclideanLin (D - (1 / 2 : ℝ) • 1) =
-        φ.symm.conj (A.restrict fun _ => Module.End.apply_mem_spectralSubspace) -
-          (1 / 2 : ℝ) • LinearMap.id := by
-      rw [map_sub, map_smul, hD, toLpLin_one]
-    have hskew := (LinearMap.mem_skewAdjointSubmodule _).1 hA (φ v : V) (φ w : V)
-    rw [hB]
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, map_sub, map_smul,
-      Pi.neg_apply, one_apply_eq_self, map_neg, hφ', LinearEquiv.conj_apply_apply,
-      LinearEquiv.symm_symm, LinearEquiv.apply_symm_apply, LinearMap.coe_restrict_apply,
-      smul_eq_mul, Submodule.coe_neg, Submodule.coe_sub, Submodule.coe_smul] at hskew ⊢
-    linarith
+  · rw [← toEuclideanLin_mem_skewAdjointLieSubalgebra_iff, map_sub, map_smul, toLpLin_one,
+      ← Module.End.one_eq_id, hD]
+    refine hφ.symm.conj_sub_smul_one_mem_skewAdjointLieSubalgebra ?_
+    rw [SymplecticForm.sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff] at hA ⊢
+    exact fun u v => hA u v
   · have h₁ : toLin' (D - (1 / 2 : ℝ) • 1) = (1 : ℝ) • toLin' D + (-1 / 2 : ℝ) • 1 := by
       rw [map_sub, map_smul, toLin'_one, one_smul, Module.End.one_eq_id]
       module

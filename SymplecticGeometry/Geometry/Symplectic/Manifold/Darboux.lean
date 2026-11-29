@@ -42,6 +42,8 @@ derivatives preserve that form.
   `TauCeti.SmoothTwoForm.mpullback_symm_apply_eq_constSmooth`: the inverse of a Darboux chart is
   a symplectic map from the constant form on its target, by Tau Ceti's
   `PartialDiffeomorph.isSymplecticMapOn_symm`, so it pulls `σ` back to that form.
+* `TauCeti.SmoothTwoForm.exists_darbouxChart_source_subset`: a Darboux chart can be shrunk, keeping
+  its values, so that its source lies in a given neighbourhood of a point of it.
 * `TauCeti.SymplecticForm.apply_fderiv_transition_eq`: the derivatives of transition maps between
   two Darboux charts for the same constant form preserve that form.
 * `TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint`: Darboux charts with
@@ -149,6 +151,27 @@ theorem mpullback_symm_apply_eq_constSmooth {F : Type*} [NormedAddCommGroup F]
     {z : F} (hz : z ∈ φ.target) :
     mpullback 𝓘(ℝ, F) I φ.symm σ.val z = form₀.constSmooth.val z :=
   (isSymplecticMapOn_constSmooth_symm hφ).mpullback_apply hz
+
+/-- If a chart `φ` into `F` pulls the constant form `form₀` back to `σ` on its source, and `s` is
+a neighbourhood of a point `p` of that source, then there is a chart `ψ` with the same values as
+`φ`, with `p ∈ ψ.source ⊆ s`, which still pulls `form₀` back to `σ` on its source. It is the
+restriction of `φ` to the interior of `s`. -/
+theorem exists_darbouxChart_source_subset {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F} {φ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞}
+    (hφ : ∀ x ∈ φ.source, ∀ v w : TangentSpace I x,
+      σ.eval₂ x v w = form₀ (mvfderiv I φ x v) (mvfderiv I φ x w))
+    {p : M} (hp : p ∈ φ.source) {s : Set M} (hs : s ∈ 𝓝 p) :
+    ∃ ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞, p ∈ ψ.source ∧ ψ.source ⊆ s ∧ ⇑ψ = ⇑φ ∧
+      ∀ x ∈ ψ.source, ∀ v w : TangentSpace I x,
+        σ.eval₂ x v w = form₀ (mvfderiv I ψ x v) (mvfderiv I ψ x w) := by
+  refine ⟨φ.restrOpen (interior s) isOpen_interior, ?_, ?_, φ.coe_restrOpen _, fun x hx ↦ ?_⟩
+  · rw [PartialDiffeomorph.restrOpen_source]
+    exact ⟨hp, mem_interior_iff_mem_nhds.2 hs⟩
+  · rw [PartialDiffeomorph.restrOpen_source]
+    exact Set.inter_subset_right.trans interior_subset
+  · rw [PartialDiffeomorph.restrOpen_source] at hx
+    rw [PartialDiffeomorph.coe_restrOpen]
+    exact hφ x hx.1
 
 end SmoothTwoForm
 
@@ -272,16 +295,8 @@ theorem IsSymplectic.exists_darbouxChart_stdForm [BoundarylessManifold I M] {ι 
     (SymplecticGeometry.stdForm ι) e.symm.toContinuousLinearEquiv fun v w ↦ by
       rw [← hσ.isNondegenerate.symplecticFormAt_apply, ← he.apply]
       simp
-  -- Restricting `chart` to the interior of `s` keeps its map and shrinks its source into `s`.
-  refine ⟨chart.restrOpen (interior s) isOpen_interior, ?_, ?_, ?_, fun x hx ↦ ?_⟩
-  · rw [PartialDiffeomorph.restrOpen_source]
-    exact ⟨hp, mem_interior_iff_mem_nhds.2 hs⟩
-  · rw [PartialDiffeomorph.restrOpen_source]
-    exact Set.inter_subset_right.trans interior_subset
-  · rwa [PartialDiffeomorph.coe_restrOpen]
-  · rw [PartialDiffeomorph.restrOpen_source] at hx
-    rw [PartialDiffeomorph.coe_restrOpen]
-    exact hchart x hx.1
+  obtain ⟨ψ, hpψ, hψs, hψ, hψpull⟩ := exists_darbouxChart_source_subset hchart hp hs
+  exact ⟨ψ, hpψ, hψs, by rw [hψ, hp0], hψpull⟩
 
 end SmoothTwoForm
 
@@ -301,21 +316,12 @@ theorem IsSymplectic.exists_mem_maximalAtlas_mpullback_symm_eq_constSmooth
       p ∈ e.source ∧ e.source ⊆ s ∧ e p = 0 ∧
         ∀ z ∈ e.target, mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm σ.val z = form₀.constSmooth.val z := by
   obtain ⟨χ, form₀, hp, hp0, hχ⟩ := hσ.exists_darbouxChart p
-  -- Restricting `χ` to the interior of `s` keeps its map and shrinks its source into `s`.
-  let φ := χ.restrOpen (interior s) isOpen_interior
-  have hφ : ∀ x ∈ φ.source, ∀ v w : TangentSpace 𝓘(ℝ, E) x,
-      σ.eval₂ x v w = form₀ (mvfderiv 𝓘(ℝ, E) φ x v) (mvfderiv 𝓘(ℝ, E) φ x w) := by
-    intro x hx
-    rw [PartialDiffeomorph.restrOpen_source] at hx
-    rw [PartialDiffeomorph.coe_restrOpen]
-    exact hχ x hx.1
+  obtain ⟨φ, hpφ, hφs, hφχ, hφ⟩ := exists_darbouxChart_source_subset hχ hp hs
   refine ⟨_, φ.toOpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn φ.contMDiffOn_toFun
     φ.contMDiffOn_invFun, form₀, ?_, ?_, ?_, fun z hz ↦ ?_⟩
-  · rw [φ.toOpenPartialHomeomorph_source, PartialDiffeomorph.restrOpen_source]
-    exact ⟨hp, mem_interior_iff_mem_nhds.2 hs⟩
-  · rw [φ.toOpenPartialHomeomorph_source, PartialDiffeomorph.restrOpen_source]
-    exact Set.inter_subset_right.trans interior_subset
-  · rwa [φ.toFun'_toOpenPartialHomeomorph, PartialDiffeomorph.coe_restrOpen]
+  · rwa [φ.toOpenPartialHomeomorph_source]
+  · rwa [φ.toOpenPartialHomeomorph_source]
+  · rwa [φ.toFun'_toOpenPartialHomeomorph, hφχ]
   · rw [φ.toOpenPartialHomeomorph_target] at hz
     rw [φ.coe_toOpenPartialHomeomorph_symm]
     exact mpullback_symm_apply_eq_constSmooth hφ hz
