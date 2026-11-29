@@ -100,7 +100,6 @@ The statements take `[∀ b, Nonempty (P b)]`, since `localSection`, through Mat
 * `SymplecticGeometry.powerConnection_apply_frame`: for a connection form `α` and a local section
   `σ` of `P`, smooth on an open set `U`, the derivative of a section reading `[σ, f]` on `U` is
   `[σ x, df_x + i k (σ^* α)_x f(x)]` at a point `x ∈ U` where `f` is differentiable.
-* `SymplecticGeometry.powerConnection_fun_smul`: the Leibniz rule for complex functions.
 * `SymplecticGeometry.powerConnection_const_smul`,
   `SymplecticGeometry.isComplexLinearOperator_powerConnection`: `D_k` is complex linear, in the
   form of Tau Ceti's `TauCeti.IsComplexLinearOperator` and of the hypothesis of
@@ -341,48 +340,6 @@ theorem powerConnection_const_smul (c : ℂ) {s : Π x, PowerBundle P k x} {x : 
   rw [powerConnection_apply_trivializationAt α k hcf hcs v, smul_apply,
     powerConnection_apply_of_mdifferentiableAt α k hs v, ← AssociatedBundle.mk_smul_scalar,
     mvfderiv_const_smul hf c, smul_apply, smul_add, smul_smul, smul_smul, mul_comm]
-
-/-- **Leibniz rule for complex functions.** For a complex function `g` and a section `s` of
-`PowerBundle P k`, both differentiable at `x`, `D_k (g • s) = g x • D_k s + dg_x ⊗ s x` at `x`.
-The proof follows that of Tau Ceti's `TauCeti.IsRealCauchyRiemannOperator.leibniz_complex`:
-split `g` into its real and imaginary parts and use the real Leibniz rule and the complex
-linearity `SymplecticGeometry.powerConnection_const_smul`. -/
-theorem powerConnection_fun_smul {g : B → ℂ} {s : Π x, PowerBundle P k x} {x : B}
-    (hg : MDifferentiableAt IB 𝓘(ℝ, ℂ) g x)
-    (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
-    powerConnection α k (g • s) x =
-      g x • powerConnection α k s x + (mvfderiv IB g x).smulRight (s x) := by
-  set a : B → ℝ := Complex.reCLM ∘ g
-  set b : B → ℝ := Complex.imCLM ∘ g
-  have ha : MDifferentiableAt IB 𝓘(ℝ, ℝ) a x :=
-    Complex.reCLM.differentiableAt.comp_mdifferentiableAt hg
-  have hb : MDifferentiableAt IB 𝓘(ℝ, ℝ) b x :=
-    Complex.imCLM.differentiableAt.comp_mdifferentiableAt hg
-  have hda (v : TangentSpace IB x) : mvfderiv IB a x v = (mvfderiv IB g x v).re :=
-    Complex.reCLM.mvfderiv_comp_apply hg v
-  have hdb (v : TangentSpace IB x) : mvfderiv IB b x v = (mvfderiv IB g x v).im :=
-    Complex.imCLM.mvfderiv_comp_apply hg v
-  have hIs := hs.const_smul_section Complex.I
-  have hsplit : g • s = a • s + b • (Complex.I • s) := by
-    ext y
-    simp only [Pi.smul_apply', Pi.add_apply, Pi.smul_apply, a, b, Function.comp_apply,
-      Complex.reCLM_apply, Complex.imCLM_apply]
-    conv_lhs => rw [← Complex.re_add_im (g y)]
-    rw [add_smul, mul_smul, RCLike.real_smul_eq_coe_smul (K := ℂ),
-      RCLike.real_smul_eq_coe_smul (K := ℂ) (g y).im]
-    rfl
-  have hcov := (powerConnection α k).isCovariantDerivativeOnUniv
-  ext v
-  rw [hsplit, hcov.add (ha.smul_section hs) (hb.smul_section hIs) (Set.mem_univ x),
-    add_apply, hcov.leibniz_apply hs ha, hcov.leibniz_apply hIs hb,
-    powerConnection_const_smul α k Complex.I hs]
-  simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply, hda, hdb, Pi.smul_apply]
-  conv_rhs => rw [← Complex.re_add_im (g x), ← Complex.re_add_im (mvfderiv IB g x v)]
-  simp only [RCLike.real_smul_eq_coe_smul (K := ℂ) (E := PowerBundle P k x), a, b,
-    Function.comp_apply, Complex.reCLM_apply, Complex.imCLM_apply]
-  module
-
 
 /-- `D_k` is complex linear: on sections differentiable at a point it is additive and commutes
 with real constants and with multiplication by `i`. -/

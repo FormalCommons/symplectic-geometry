@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTra
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
 
 /-!
@@ -36,7 +37,9 @@ the map `y ↦ [s⁰ y : s¹ y]` of Donaldson's pencil is this quotient.
   `pencilQuotient k s y • (s y).1 = (s y).2`.
 * `SymplecticGeometry.pencilQuotient_swap`: the quotient of the swapped pair is the inverse of
   the quotient.
-* `SymplecticGeometry.norm_pencilQuotient`: the norm of the quotient is `‖(s y).2‖ / ‖(s y).1‖`.
+* `SymplecticGeometry.norm_pencilQuotient`: the norm of the quotient is `‖(s y).2‖ / ‖(s y).1‖`;
+  `SymplecticGeometry.norm_pencilQuotient_le` bounds it by `c` where `(s y).1 ≠ 0` and
+  `‖(s y).2‖ ≤ c * ‖(s y).1‖`.
 
 They follow from the facts on inner product spaces of dimension one
 `inner_div_norm_sq_smul_of_finrank_eq_one`, `inner_div_norm_sq_eq_inv_of_finrank_eq_one` and
@@ -57,7 +60,11 @@ subtracting a section `t` from the second component.
 By `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_quotientReading`, the reading is as
 smooth as the readings of the components where that of the first is nonzero, and by
 `SymplecticGeometry.RescaledUnitaryCharts.differentiableAt_quotientReading` it is differentiable
-where they are.
+where they are. The pencil quotient is then differentiable at the corresponding point of `M`
+(`SymplecticGeometry.RescaledUnitaryCharts.mdifferentiableAt_pencilQuotient_chart_symm`, by Tau
+Ceti's `IsLocalDiffeomorphAt.mdifferentiableAt_comp_iff`); at the centre of the chart this says
+that it is differentiable at `y` where the readings of the components are and `(s y).1 ≠ 0`
+(`SymplecticGeometry.RescaledUnitaryCharts.mdifferentiableAt_pencilQuotient`).
 
 ## The reading of `∂` of the quotient
 
@@ -217,6 +224,12 @@ components (both are `0` where `s⁰ y = 0`). -/
 theorem norm_pencilQuotient (y : M) : ‖pencilQuotient k s y‖ = ‖(s y).2‖ / ‖(s y).1‖ :=
   norm_inner_div_norm_sq_of_finrank_eq_one (PowerBundle.finrank_eq_one P k y) _ _
 
+/-- Where the first component of the pair is nonzero and `‖(s y).2‖ ≤ c * ‖(s y).1‖`, the
+pencil quotient has norm at most `c`. -/
+theorem norm_pencilQuotient_le {c : ℝ} (h : ‖(s y).2‖ ≤ c * ‖(s y).1‖) (hne : (s y).1 ≠ 0) :
+    ‖pencilQuotient k s y‖ ≤ c := by
+  rwa [norm_pencilQuotient, div_le_iff₀ (norm_pos_iff.2 hne)]
+
 namespace RescaledUnitaryCharts
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
@@ -345,17 +358,25 @@ theorem mdifferentiableAt_pencilQuotient_chart_symm {k : ℕ} {x : M}
     {s : Π y, PowerBundle P k y × PowerBundle P k y} {z : StdSpace ι}
     (hz : z ∈ (D.chart k x).target) (hf : DifferentiableAt ℝ (D.quotientReading k x s) z) :
     MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) ((D.chart k x).symm z) := by
-  have hy : (D.chart k x).symm z ∈ (D.chart k x).source := (D.chart k x).map_target hz
-  -- Near `(D.chart k x).symm z`, the pencil quotient is the reading composed with the chart.
-  have hev : D.quotientReading k x s ∘ D.chart k x =ᶠ[nhds ((D.chart k x).symm z)]
-      pencilQuotient k s := by
-    filter_upwards [(D.chart k x).open_source.mem_nhds hy] with y hy'
-    rw [Function.comp_apply, D.quotientReading_eq_pencilQuotient]
-    exact congrArg (pencilQuotient k s) ((D.chart k x).left_inv hy')
-  have hf' : DifferentiableAt ℝ (D.quotientReading k x s) (D.chart k x ((D.chart k x).symm z)) :=
-    by convert hf using 1; exact (D.chart k x).right_inv hz
-  exact (hf'.mdifferentiableAt.comp _
-    ((D.chart k x).mdifferentiableAt (by simp) hy)).congr_of_eventuallyEq hev.symm
+  rw [funext (D.quotientReading_eq_pencilQuotient k x s)] at hf
+  exact (((D.chart k x).symm.isLocalDiffeomorphAt _ _ _ hz).mdifferentiableAt_comp_iff
+    (by simp)).1 hf.mdifferentiableAt
+
+/-- **The pencil quotient is differentiable where the first component does not vanish.** For
+`k₀ ≤ k`, if the readings of both components of the pair `s` in the chart centred at `y` are
+differentiable at `0` and `(s y).1 ≠ 0`, then the pencil quotient is differentiable at `y`. -/
+theorem mdifferentiableAt_pencilQuotient {k : ℕ} (hk : k₀ ≤ k)
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M}
+    (h₀ : DifferentiableAt ℝ (D.reading k y (fun y ↦ (s y).1)) 0)
+    (h₁ : DifferentiableAt ℝ (D.reading k y (fun y ↦ (s y).2)) 0) (hne : (s y).1 ≠ 0) :
+    MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) y := by
+  have hx := D.chart_symm_zero hk y
+  have hne' : D.reading k y (fun y ↦ (s y).1) 0 ≠ 0 := by
+    rw [← norm_pos_iff, norm_reading, hx]
+    exact norm_pos_iff.2 hne
+  rw [← hx]
+  exact D.mdifferentiableAt_pencilQuotient_chart_symm (D.zero_mem_chart_target hk y)
+    (D.differentiableAt_quotientReading h₀ h₁ hne')
 
 /-- **The chain rule in the chart.** At a point `z` of the target of the chart `D.chart k x`
 where the reading of the pencil quotient is differentiable, its derivative is the derivative of
