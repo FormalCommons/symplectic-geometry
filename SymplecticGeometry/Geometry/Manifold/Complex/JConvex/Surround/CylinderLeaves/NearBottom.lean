@@ -131,7 +131,7 @@ leaf and any `g` is at most `C_L / 8 + δ` at `R`. -/
 theorem smoothedMin_sqrt_sq_sub_div_eight_le {δ w u g C_L R : ℝ} (hw : 0 < w) (hδ : 0 ≤ δ)
     (hu : -(64 * δ ^ 2) ≤ u) (hR₀ : 0 ≤ R) (hR : R ≤ C_L) :
     smoothedMin w (√(R ^ 2 - u) / 8) g ≤ C_L / 8 + δ := by
-  linarith [(smoothedMin_le_min hw (√(R ^ 2 - u) / 8) g).trans (min_le_left _ _),
+  linarith [smoothedMin_le_left hw (√(R ^ 2 - u) / 8) g,
     sqrt_sq_sub_div_eight_le hδ hu hR₀]
 
 /-- **The leaf is standard where it is far from the axis.** Let `0 < w`, `0 ≤ δ`,
