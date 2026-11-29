@@ -51,12 +51,22 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
 * `IsSymplecticTrivializationAlong.normalize`, `IsSymplecticTrivializationAlong.comp_add_const`,
   `IsSymplecticTrivializationAlong.of_eqOn_Ico`: a trivialization can be made to start at a given
   chart, shifted in time, and only depends on a periodic loop through its values on `[0, 1)`.
+* `HasStructureGroup.isSymplecticTrivializationAlong_trivAt`: for a smooth atlas whose
+  coordinate changes preserve `σ`, a loop inside one base set is trivialized by that chart;
+  `IsSymplecticTrivializationAlong.coe_diffeomorph_eq_coordChange`: read in another chart, the
+  slices of such a trivialization are coordinate changes.
+* `ContMDiff.contMDiff_periodic_range_subset_comp_add_mul`: a segment of a curve inside a set,
+  run forth and back by `t ↦ γ (a + (c - a) * h t)`, is a loop inside that set; by
+  `TauCeti.IsEhresmannConnection.parallelTransportIn_comp_add_mul_half`, transport along it up
+  to time `1 / 2` is transport along the segment.
 * `IsSymplecticTrivializationAlong.apply_transportBack_symm`,
   `IsSymplecticTrivializationAlong.apply_transportDiffeotopy`: the inverses of the transports
   back, and so the transport diffeotopy, move `Φ (0, v)` along the horizontal lift of `γ`.
 * `IsSymplecticTrivializationAlong.mfderiv_one_velocity_transportDiffeotopy_mem`: the derivative
   of `Φ` at `(t, v)` sends `(1, X_t v)` into `D`, where `X_t` is the velocity of the transport
   diffeotopy.
+* `IsSymplecticTrivializationAlong.timeSlice_transportDiffeotopy_of_eq_trivAt_symm`: for a chart
+  trivialization, the slices of the transport diffeotopy are transport read in that chart.
 * `IsSymplecticTrivializationAlong.timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer`: for
   a symplectic connection, its slices preserve `σ`.
 * `IsSymplecticTrivializationAlong.final_transportDiffeotopy`: for a trivialization starting at
@@ -88,6 +98,28 @@ public noncomputable section
 
 open Set Function
 open scoped Manifold ContDiff
+
+/-- **Segments as loops.** Let `γ` be a `C^n` curve that maps `[[a, c]]` into a set `s`, and `h`
+a `C^n` `1`-periodic function with values in `[0, 1]`. Then the loop `t ↦ γ (a + (c - a) * h t)`
+is `C^n` and `1`-periodic, and its range lies in `s`. Transport along it from `0` to `1 / 2` is
+transport along `γ` from `a` to `c` when `h 0 = 0` and `h (1 / 2) = 1`
+(`TauCeti.IsEhresmannConnection.parallelTransportIn_comp_add_mul_half`). -/
+theorem ContMDiff.contMDiff_periodic_range_subset_comp_add_mul {EB : Type*}
+    [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*} [TopologicalSpace HB]
+    {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+    {n : ℕ∞ω} {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB n γ) {h : ℝ → ℝ} (hh : ContDiff ℝ n h)
+    (hhp : Periodic h 1) (hh01 : ∀ t, h t ∈ Icc (0 : ℝ) 1) {a c : ℝ} {s : Set B}
+    (hγs : γ '' uIcc a c ⊆ s) :
+    ContMDiff 𝓘(ℝ, ℝ) IB n (fun t ↦ γ (a + (c - a) * h t)) ∧
+      Periodic (fun t ↦ γ (a + (c - a) * h t)) 1 ∧ range (fun t ↦ γ (a + (c - a) * h t)) ⊆ s := by
+  refine ⟨hγ.comp (contMDiff_iff_contDiff.2 (contDiff_const.add (contDiff_const.mul hh))),
+    fun t ↦ by simp only [hhp t], ?_⟩
+  rintro _ ⟨t, rfl⟩
+  refine hγs (mem_image_of_mem γ ?_)
+  obtain ⟨h0, h1⟩ := hh01 t
+  rcases le_total a c with hac | hac
+  · exact mem_uIcc_of_le (by nlinarith) (by nlinarith)
+  · exact mem_uIcc_of_ge (by nlinarith) (by nlinarith)
 
 namespace TauCeti
 
@@ -262,7 +294,45 @@ theorem of_eqOn_Ico {γ' : ℝ → B} (hγ : Periodic γ 1) (hγ' : Periodic γ'
     (h : EqOn γ γ' (Ico 0 1)) : A.IsSymplecticTrivializationAlong IM σ γ' Φ :=
   hγ.eq_of_eqOn_Ico hγ' one_pos 0 (by simpa using h) ▸ hΦ
 
+/-- **The slices of a chart trivialization are coordinate changes.** If `Φ (t, v)` is the point
+with coordinates `(γ t, v)` in the chart `A.trivAt b`, then the slice of `Φ` at time `t`, read in a
+chart `A.trivAt b'` whose base set contains `γ t`, is the coordinate change from `A.trivAt b` to
+`A.trivAt b'` over `γ t`. -/
+theorem coe_diffeomorph_eq_coordChange {b : B}
+    (hΦb : ∀ p, Φ p = (A.trivAt b).toOpenPartialHomeomorph.symm (γ p.1, p.2)) (t : ℝ) (b' : B)
+    (hb' : γ t ∈ (A.trivAt b').baseSet) :
+    ⇑(hΦ.diffeomorph t b' hb') = (A.trivAt b).coordChange (A.trivAt b') (γ t) := by
+  funext v
+  rw [hΦ.diffeomorph_apply, hΦb, Bundle.Trivialization.coordChange]
+
+/-- The slice of a chart trivialization of `A.trivAt b` at time `t`, read in the same chart, is
+the identity. -/
+theorem diffeomorph_eq_one {b : B}
+    (hΦb : ∀ p, Φ p = (A.trivAt b).toOpenPartialHomeomorph.symm (γ p.1, p.2)) (t : ℝ)
+    (hb : γ t ∈ (A.trivAt b).baseSet) : hΦ.diffeomorph t b hb = 1 :=
+  DFunLike.ext _ _ fun v ↦ by
+    rw [hΦ.coe_diffeomorph_eq_coordChange hΦb, Bundle.Trivialization.coordChange_same_apply _ hb,
+      Diffeomorph.one_apply]
+
 end IsSymplecticTrivializationAlong
+
+/-- **Chart trivializations.** Let `A` be a smooth atlas whose coordinate changes preserve `σ`,
+and `γ` a smooth `1`-periodic loop whose range lies in the base set of a chart `A.trivAt b`. Then
+the map sending `(t, v)` to the point with coordinates `(γ t, v)` in that chart is a symplectic
+trivialization along `γ`. Its slices, read in other charts, are coordinate changes
+(`IsSymplecticTrivializationAlong.coe_diffeomorph_eq_coordChange`). -/
+theorem HasStructureGroup.isSymplecticTrivializationAlong_trivAt {σ : SmoothTwoForm IF F}
+    (hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
+    (hA : A.IsContMDiff ∞ IB IF IM) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
+    (hγp : Periodic γ 1) {b : B} (hγb : range γ ⊆ (A.trivAt b).baseSet) :
+    A.IsSymplecticTrivializationAlong IM σ γ
+      fun p ↦ (A.trivAt b).toOpenPartialHomeomorph.symm (γ p.1, p.2) where
+  contMDiff := (A.trivAt b).contMDiff_symm_comp_prodMap (hA.contMDiffOn_trivAt_symm b) hγ hγb
+  periodic t v := by rw [hγp t]
+  proj_apply t v := (A.trivAt b).proj_symm_apply' (hγb (mem_range_self t))
+  mem_diffeomorphStabilizer t b' hb' := by
+    obtain ⟨φ, hφ, hφe⟩ := hasStructureGroup_iff.1 hS b b' (γ t) (hγb (mem_range_self t)) hb'
+    exact ⟨φ, hφ, fun v ↦ by rw [hφe, Bundle.Trivialization.coordChange]⟩
 
 section Transport
 
@@ -393,6 +463,34 @@ theorem transportDiffeotopy_apply (p : unitInterval × F) {b : B}
     hΦ.transportDiffeotopy hD hfp hA hγ p = (hΦ.diffeomorph p.1 b hb).symm
       ((A.trivAt b) (hD.parallelTransport γ 0 p.1 (Φ (0, p.2)))).2 := by
   rw [← hΦ.apply_transportDiffeotopy, ← hΦ.diffeomorph_apply p.1 b hb, Diffeomorph.symm_apply_apply]
+
+/-- **Transport inside one chart is a slice of a transport diffeotopy.** If `Φ (t, v)` is the
+point with coordinates `(γ t, v)` in the chart `A.trivAt b`, then at a time `t` with `γ t` in the
+base set of that chart, the transport diffeotopy of `Φ` sends `v` to the transport along `γ` from
+`0` to `t` of `v`, read in that chart at both ends. -/
+theorem transportDiffeotopy_apply_of_eq_trivAt_symm {b : B}
+    (hΦb : ∀ p, Φ p = (A.trivAt b).toOpenPartialHomeomorph.symm (γ p.1, p.2))
+    (p : unitInterval × F) (hb : γ p.1 ∈ (A.trivAt b).baseSet) :
+    hΦ.transportDiffeotopy hD hfp hA hγ p =
+      hD.parallelTransportIn (A.trivAt b) (A.trivAt b) γ 0 p.1 p.2 := by
+  rw [hΦ.transportDiffeotopy_apply hD hfp hA hγ p hb, hΦ.diffeomorph_eq_one hΦb _ hb, hΦb (0, p.2),
+    ← Diffeomorph.inv_def, inv_one, Diffeomorph.one_apply,
+    IsEhresmannConnection.parallelTransportIn_def]
+
+/-- **Transport inside one chart is a slice of a transport diffeotopy**, as diffeomorphisms: for
+the chart trivialization `Φ` of `A.trivAt b` along `γ`, the slice at `t` of the transport
+diffeotopy of `Φ` is transport along `γ` from `0` to `t`, read in `A.trivAt b` at both ends. -/
+theorem timeSlice_transportDiffeotopy_of_eq_trivAt_symm {b : B}
+    (hΦb : ∀ p, Φ p = (A.trivAt b).toOpenPartialHomeomorph.symm (γ p.1, p.2))
+    (t : unitInterval) (hb₀ : γ 0 ∈ (A.trivAt b).baseSet) (hb : γ t ∈ (A.trivAt b).baseSet) :
+    (hΦ.transportDiffeotopy hD hfp hA hγ).timeSlice t =
+      hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ 0 t le_top
+        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b)
+        (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
+        (hA.contMDiffOn_trivAt_symm b) hb₀ hb :=
+  DFunLike.ext _ _ fun v ↦ by
+    rw [Diffeotopy.timeSlice_apply, IsEhresmannConnection.coe_parallelTransportInDiffeomorph,
+      hΦ.transportDiffeotopy_apply_of_eq_trivAt_symm hD hfp hA hγ hΦb (t, v) hb]
 
 /-- **The velocity of the transport diffeotopy, pushed by `Φ`, is horizontal.** Let `X_t` be the
 velocity of the transport diffeotopy at time `t ∈ [0, 1]`, ends included. The derivative of `Φ`
