@@ -32,7 +32,7 @@ coordinates of negative weight (the other coordinates being `0`), and assume tha
 the target of the chart. The continuous linear map `TauCeti.MorseChart.negativeExtendL` sends
 coordinates `c` in this Euclidean space to the vector of the model space with coordinates `c` of
 negative weight and `0` of positive weight. The set `B` is the descending cell
-`TauCeti.MorseChart.descendingCell φ ρ`. We show:
+`TauCeti.MorseChart.descendingCell φ ρ` (`Morse/DescendingCell.lean`). We show:
 
 * `TauCeti.MorseChart.globalFlow_toChart_symm_negativeExtend_of_norm_le`: in backward time the
   flow moves the points of `B` radially: for `t ≤ 0`, `Φ t` sends the point with coordinates `c`
