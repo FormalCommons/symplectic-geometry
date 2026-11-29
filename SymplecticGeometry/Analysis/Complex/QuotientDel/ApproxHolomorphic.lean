@@ -124,7 +124,6 @@ theorem norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le
         refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
         refine (hbk.norm_fderiv_wirtingerDeriv_apply_le u).trans ?_
         refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-        rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]
         exact hb k
     _ = Fintype.card σ * ε * ‖u‖ * ‖v‖ := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
@@ -210,8 +209,7 @@ theorem exists_norm_conjWirtingerDeriv_wirtingerDeriv_apply_le (A : ℝ) :
     rw [PiLp.norm_single, norm_one, mul_one]
     simpa using hD 1 (by norm_num)
   · refine ((h2.norm_fderiv_wirtingerDeriv_apply_le _).trans ?_).trans hAC
-    rw [PiLp.norm_single, norm_one, mul_one, ← norm_iteratedFDeriv_one,
-      norm_iteratedFDeriv_fderiv]
+    rw [PiLp.norm_single, norm_one, mul_one]
     exact hD 2 le_rfl
   · refine (norm_conjWirtingerDeriv_wirtingerDeriv_apply_le h2 _ fun k ↦
       (norm_fderiv_le_jetNormAt (by norm_num) _ z).trans (hb z hz k)).trans ?_
@@ -263,8 +261,7 @@ theorem exists_norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le (A
     rw [PiLp.norm_single, norm_one, mul_one]
     simpa using hD 1 (by norm_num)
   · refine ((hu.norm_fderiv_wirtingerDeriv_apply_le _).trans ?_).trans hAC
-    rw [PiLp.norm_single, norm_one, mul_one, ← norm_iteratedFDeriv_one,
-      norm_iteratedFDeriv_fderiv]
+    rw [PiLp.norm_single, norm_one, mul_one]
     exact hD 2 le_rfl
   · refine (norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le h3 _ _ fun k ↦
       (norm_iteratedFDeriv_le_jetNormAt le_rfl _ z).trans (hb z hz k)).trans ?_

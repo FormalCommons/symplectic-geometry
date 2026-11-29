@@ -412,9 +412,9 @@ The page's form of statement 4. About 400 lines. Waits for the other files.
 - A symplectic trivialization over an open set `U ⊆ B` is a trivialization
   `Φ : Bundle.Trivialization F π` with base set `U`, smooth with smooth
   inverse, whose coordinate changes with every chart of `A` lie in
-  `diffeomorphStabilizer σ`. It is written out, with no definition:
-  each coordinate change, at each point of `U` and of a base set of `A`,
-  is equal to some element of that group.
+  `diffeomorphStabilizer σ`. It gets no new definition: it is
+  `Φ.IsContMDiffCoordChangeMem IM IB A (diffeomorphStabilizer σ)`
+  (`StructureGroup.lean`), with `U = Φ.baseSet`.
   Each smooth loop in `U` inherits a symplectic trivialization along it
   (`isSymplecticTrivializationAlong_of_trivialization`).
 - `Bundle.Trivialization.transgressionHom`: for `U` path connected, the
