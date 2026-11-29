@@ -23,22 +23,20 @@ import SymplecticGeometry.Topology.MetricSpace.Thickening
 # Local quantitative transversality for maps to `ℂ²`
 
 A map `f : ℂⁿ → ℂ²` on the ball of radius `11 / 10` that is bounded in `C¹` by a constant
-`A ≥ 1` and whose `∂̄f` is small in `C¹` can be perturbed by a small affine map `z ↦ w₀ + W z`
+`A` and whose `∂̄f` is small in `C¹` can be perturbed by a small affine map `z ↦ w₀ + W z`
 so that, at every point of the closed unit ball, either the perturbed map `f_w` is not small or
 its Wirtinger derivative `∂f_w(z) : ℂⁿ → ℂ²` is quantitatively onto: its adjoint is bounded
 below. The size of the perturbation is `δ` and both lower bounds are
 `ε = δ / (log (1 / δ)) ^ p`. This is the rank-two form of
-`SymplecticGeometry.exists_norm_le_max_ge_of_dbar_le_of_one_le`.
+`SymplecticGeometry.exists_norm_le_max_ge_of_dbar_le`.
 
 ## Main results
 
-* `SymplecticGeometry.exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le_of_one_le`: the
-  estimate for maps bounded in `C¹` by any `A ≥ 1`, with an exponent `p` and a threshold on `δ`
-  depending only on `A` and `n`.
-* `SymplecticGeometry.exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le`: the case
-  `A = 1`, with `p` depending only on `n` and all `δ` small enough.
+* `SymplecticGeometry.exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le`: the estimate
+  for maps bounded in `C¹` by any real `A` whose `∂̄` is bounded by `c ε`, with an exponent `p`
+  and a threshold on `δ` depending only on `A`, `c` and `n`.
 * `SymplecticGeometry.exists_norm_le_forall_le_norm_or_le_norm_sum_smul_flatDel_of_flatDbar_le`:
-  the estimate with a `C¹` bound `A ≥ 1` for maps `f : StdSpace ι → ℂ²`, with hypotheses on the
+  the estimate with a `C¹` bound `A` for maps `f : StdSpace ι → ℂ²`, with hypotheses on the
   flat `∂̄` `SymplecticGeometry.flatDbar` of the two components and the complex coordinates
   `TauCeti.complexToRealEuclideanCoord`. The adjoint of `∂f_w(z)` at `y` is replaced by the
   covector `Σ_i conj (y_i) ∂(f_w)_i(z)`, for the flat `∂` `SymplecticGeometry.flatDel`, which has
@@ -47,8 +45,8 @@ below. The size of the perturbation is `δ` and both lower bounds are
   It is the previous estimate for `f ∘ e`, for the isometry
   `e = TauCeti.complexToRealEuclideanIsometry ι`, as in the proof of
   `SymplecticGeometry.exists_norm_le_max_ge_of_flatDbar_le`; bounding the conjugate Wirtinger
-  derivative of `f ∘ e` by those of its components costs a factor `2`, absorbed by one more
-  power of `log (1 / δ)`.
+  derivative of `f ∘ e` by those of its components costs a factor `2`, the constant `c` of the
+  previous estimate.
 
 ## Implementation notes
 
@@ -64,11 +62,11 @@ is the scalar map `SymplecticGeometry.transversalityMap` of the component `f_i`,
 holomorphic map that subtracts the row `i` of the rank-one matrix from the derivative, is
 approximately holomorphic. The avoidance estimate for finitely many maps bounded by a constant,
 `SymplecticGeometry.exists_norm_le_lt_infDist_iUnion_image_of_norm_le`, applied to the two maps
-`G_k` on the compact set `‖z‖ ≤ 1`, `|λ|, |v_j| ≤ A + 1`, with a constant `C` depending only on
-`A` and `n`, gives a small `w` at distance more than `C ε` from both images. At a point where
-both `|f_w z|` and `‖∂f_w(z)† y‖ / ‖y‖` were smaller than `ε`, the scalar bound
-`SymplecticGeometry.norm_transversalityMap_sub_le`, row by row, would put `G_k(z, λ, v)` within
-`C ε` of `w` for the `λ` and the row `v` of `∂f_w(z)` above.
+`G_k` on the compact set `‖z‖ ≤ 1`, `|λ|, |v_j| ≤ M + 1` for `M = max (max A c) 1`, with a
+constant `C` depending only on `A`, `c` and `n`, gives a small `w` at distance more than `C ε`
+from both images. At a point where both `|f_w z|` and `‖∂f_w(z)† y‖ / ‖y‖` were smaller
+than `ε`, the scalar bound `SymplecticGeometry.norm_transversalityMap_sub_le`, row by row, would
+put `G_k(z, λ, v)` within `C ε` of `w` for the `λ` and the row `v` of `∂f_w(z)` above.
 
 ## References
 
@@ -470,23 +468,22 @@ private theorem transPart_sub_holoPart_bounds
       (fun i ↦ (hcomp i).2.2.2.2) hz2 (EuclideanSpace.single d 1)
 
 omit [DecidableEq σ] in
-/-- **Local quantitative transversality for maps to `ℂ²` with a `C¹` bound `A`.** For every
-`A ≥ 1` there are an exponent `p > 0` and `δ₀ > 0`, depending only on `A` and `n = card σ`, such
-that the following holds for `0 < δ < δ₀`, with `ε = δ / (log (1 / δ)) ^ p`. Let `f : ℂⁿ → ℂ²` be
-`C²` on the ball of radius `11 / 10`, with `|f| ≤ A` and `‖Df‖ ≤ A` there, and with `‖∂̄f‖ ≤ ε` and
-`‖D(∂̄f(·) b)‖ ≤ ε ‖b‖` for all `b` there. Then some `w ∈ ℂ^(2 × (n + 1))`, indexed by
+/-- **Local quantitative transversality for maps to `ℂ²`.** For all reals `A` and `c` there are
+an exponent `p > 0` and `δ₀ > 0`, depending only on `A`, `c` and `n = card σ`, such that the
+following holds for `0 < δ < δ₀`, with `ε = δ / (log (1 / δ)) ^ p`. Let `f : ℂⁿ → ℂ²` be `C²` on
+the ball of radius `11 / 10`, with `|f| ≤ A` and `‖Df‖ ≤ A` there, and with `‖∂̄f‖ ≤ c ε` and
+`‖D(∂̄f(·) b)‖ ≤ c ε ‖b‖` for all `b` there. Then some `w ∈ ℂ^(2 × (n + 1))`, indexed by
 `Fin 2 × Option σ`, has `‖w‖ ≤ δ` and, for
 `f_w(z)_i = f(z)_i - w (i, none) - Σ_j w (i, some j) z_j`, at every point `z` of the closed unit
 ball either `ε ≤ |f_w z|` or `ε ‖y‖ ≤ ‖∂f_w(z)† y‖` for every `y ∈ ℂ²`. -/
-theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le_of_one_le {A : ℝ}
-    (hA : 1 ≤ A) :
+theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le (A c : ℝ) :
     ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
       ∀ f : EuclideanSpace ℂ σ → EuclideanSpace ℂ (Fin 2),
         (∀ z ∈ ball 0 (11 / 10), ContDiffAt ℝ 2 f z) →
         (∀ z ∈ ball 0 (11 / 10), ‖f z‖ ≤ A ∧ ‖fderiv ℝ f z‖ ≤ A) →
-        (∀ z ∈ ball 0 (11 / 10), ‖conjWirtingerDeriv f z‖ ≤ δ / Real.log (1 / δ) ^ p ∧
+        (∀ z ∈ ball 0 (11 / 10), ‖conjWirtingerDeriv f z‖ ≤ c * (δ / Real.log (1 / δ) ^ p) ∧
           ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤
-            δ / Real.log (1 / δ) ^ p * ‖b‖) →
+            c * (δ / Real.log (1 / δ) ^ p) * ‖b‖) →
         ∃ w : EuclideanSpace ℂ (Fin 2 × Option σ), ‖w‖ ≤ δ ∧ ∀ z ∈ closedBall 0 1,
           δ / Real.log (1 / δ) ^ p ≤
               ‖f z - WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * z j)‖ ∨
@@ -494,37 +491,46 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le_of_one_le {A
               ‖adjoint (wirtingerDeriv (fun u ↦ f u -
                 WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * u j)) z) y‖ := by
   classical
-  -- The constants: the avoidance estimate for two maps on the parameter set `paramSet (A + 1)`,
-  -- with the bound `C`, which bounds `|G_k|` and absorbs the other constants, gives `p` and `δ₀`.
+  -- The constants: the avoidance estimate for two maps on the parameter set `paramSet (M + 1)`,
+  -- for `M = max (max A c) 1`, with the bound `C`, which bounds `|G_k|` and absorbs the other
+  -- constants, gives `p` and `δ₀`.
   set n := Fintype.card σ
+  set M := max (max A c) 1
+  have hM1 : 1 ≤ M := le_max_right _ _
+  have hAM : A ≤ M := (le_max_left _ _).trans (le_max_left _ _)
+  have hcM : c ≤ M := (le_max_right _ _).trans (le_max_left _ _)
   have hι : Fintype.card (Fin 2 × Option σ) = Fintype.card (σ ⊕ Option σ) + 1 := by
     simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_sum, Fintype.card_option]
     ring
-  have hR : 1 ≤ A + 1 := by linarith
-  have hS₀ : (⋃ _k : Fin 2, paramSet (σ := σ) (A + 1)).Nonempty :=
+  have hR : 1 ≤ M + 1 := by linarith
+  have hS₀ : (⋃ _k : Fin 2, paramSet (σ := σ) (M + 1)).Nonempty :=
     ⟨0, Set.mem_iUnion.2 ⟨0, by simp [paramSet]; linarith⟩⟩
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg _
-  set C : ℝ := 2 * (n + 1) * ((3 * n + 1) * A + (n + 1) * (A + 1 + 1) ^ 3 + 2 * (n + 2))
+  set C : ℝ := 2 * (n + 1) * ((3 * n + 1) * M + (n + 1) * (M + 1 + 1) ^ 3 + 2 * (n + 2))
   obtain ⟨p, hp, δ₀, hδ₀, hδ₀1, havoid⟩ := exists_norm_le_lt_infDist_iUnion_image_of_norm_le hι
-    (κ := Fin 2) (S := fun _ ↦ paramSet (A + 1)) (fun _ ↦ isCompact_paramSet hR) hS₀
+    (κ := Fin 2) (S := fun _ ↦ paramSet (M + 1)) (fun _ ↦ isCompact_paramSet hR) hS₀
     (r := 1 / 20) (by norm_num) C
   refine ⟨p, hp, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hfA hdbar ↦ ?_⟩
   have hδ1 : δ < 1 := hδδ₀.trans_le hδ₀1
   obtain ⟨hL, havoid⟩ := havoid δ hδ hδδ₀
   set ε := δ / Real.log (1 / δ) ^ p
   have hε0 : 0 < ε := div_pos hδ (pow_pos hL _)
+  have hfM : ∀ z ∈ ball (0 : EuclideanSpace ℂ σ) (11 / 10), ‖f z‖ ≤ M ∧ ‖fderiv ℝ f z‖ ≤ M :=
+    fun z hz ↦ ⟨(hfA z hz).1.trans hAM, (hfA z hz).2.trans hAM⟩
   have hcomp {z : EuclideanSpace ℂ σ} (hz : z ∈ ball 0 (11 / 10)) (i : Fin 2) :=
-    component_bounds (hf z hz) (hfA z hz) (hdbar z hz) i
-  have hA3 : 0 ≤ (n + 1) * (A + 1 + 1) ^ 3 := by positivity
+    component_bounds (hf z hz) (hfM z hz) (hdbar z hz) i
+  have hA3 : 0 ≤ (n + 1) * (M + 1 + 1) ^ 3 := by positivity
   -- The avoidance estimate for the two maps `G_k` gives `w`.
   obtain ⟨w, hw, hdist⟩ := havoid (fun k ↦ transPart f - holoPart k)
-    (fun k x hx ↦ (transPart_sub_holoPart_bounds hR hf hfA hdbar k hx).1)
-    (fun k x hx ↦ (transPart_sub_holoPart_bounds hR hf hfA hdbar k hx).2.1.trans
+    (fun k x hx ↦ (transPart_sub_holoPart_bounds hR hf hfM hdbar k hx).1)
+    (fun k x hx ↦ (transPart_sub_holoPart_bounds hR hf hfM hdbar k hx).2.1.trans
       (by simp only [C]; nlinarith [hn]))
-    (fun k x hx d ↦ ((transPart_sub_holoPart_bounds hR hf hfA hdbar k hx).2.2 d).trans <| by
-      have : (3 * n + 1) * ε ≤
-          ((3 * n + 1) * A + (n + 1) * (A + 1 + 1) ^ 3 + 2 * (n + 2)) * ε :=
-        mul_le_mul_of_nonneg_right (by nlinarith) hε0.le
+    (fun k x hx d ↦ ((transPart_sub_holoPart_bounds hR hf hfM hdbar k hx).2.2 d).trans <| by
+      have : (3 * n + 1) * (c * ε) ≤
+          ((3 * n + 1) * M + (n + 1) * (M + 1 + 1) ^ 3 + 2 * (n + 2)) * ε := by
+        have : (3 * n + 1) * (c * ε) ≤ (3 * n + 1) * (M * ε) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hcM hε0.le) (by positivity)
+        nlinarith
       simp only [C]
       nlinarith)
   refine ⟨w, hw, fun z hz ↦ ?_⟩
@@ -555,8 +561,8 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le_of_one_le {A
       exact hdist.trans_le (infDist_le_dist_of_mem
         (Set.mem_iUnion.2 ⟨a, Set.mem_image_of_mem _ hxS⟩))
     have hCε : 2 * (n + 1) * ((n + 2) * (2 * ε)) ≤ C * ε := by
-      have : 0 ≤ ((3 * n + 1) * A + (n + 1) * (A + 1 + 1) ^ 3) * ε := by
-        have : 0 ≤ A := by linarith
+      have : 0 ≤ ((3 * n + 1) * M + (n + 1) * (M + 1 + 1) ^ 3) * ε := by
+        have : 0 ≤ M := by linarith
         positivity
       simp only [C]
       nlinarith
@@ -565,30 +571,6 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le_of_one_le {A
   · exact hlt 0 1 (by decide) h
   · exact hlt 1 0 (by decide) h
 
-omit [DecidableEq σ] in
-/-- **Local quantitative transversality for maps to `ℂ²`.** There are an exponent `p > 0`,
-depending only on `n = card σ`, and `δ₀ > 0` such that the following holds for `0 < δ < δ₀`, with
-`ε = δ / (log (1 / δ)) ^ p`. Let `f : ℂⁿ → ℂ²` be `C²` on the ball of radius `11 / 10`, with
-`|f| ≤ 1` and `‖Df‖ ≤ 1` there, and with `‖∂̄f‖ ≤ ε` and `‖D(∂̄f(·) b)‖ ≤ ε ‖b‖` for all `b`
-there. Then some `w ∈ ℂ^(2 × (n + 1))`, indexed by `Fin 2 × Option σ`, has `‖w‖ ≤ δ` and, for
-`f_w(z)_i = f(z)_i - w (i, none) - Σ_j w (i, some j) z_j`, at every point `z` of the closed unit
-ball either `ε ≤ |f_w z|` or `ε ‖y‖ ≤ ‖∂f_w(z)† y‖` for every `y ∈ ℂ²`. -/
-theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le :
-    ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
-      ∀ f : EuclideanSpace ℂ σ → EuclideanSpace ℂ (Fin 2),
-        (∀ z ∈ ball 0 (11 / 10), ContDiffAt ℝ 2 f z) →
-        (∀ z ∈ ball 0 (11 / 10), ‖f z‖ ≤ 1 ∧ ‖fderiv ℝ f z‖ ≤ 1) →
-        (∀ z ∈ ball 0 (11 / 10), ‖conjWirtingerDeriv f z‖ ≤ δ / Real.log (1 / δ) ^ p ∧
-          ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤
-            δ / Real.log (1 / δ) ^ p * ‖b‖) →
-        ∃ w : EuclideanSpace ℂ (Fin 2 × Option σ), ‖w‖ ≤ δ ∧ ∀ z ∈ closedBall 0 1,
-          δ / Real.log (1 / δ) ^ p ≤
-              ‖f z - WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * z j)‖ ∨
-            ∀ y, δ / Real.log (1 / δ) ^ p * ‖y‖ ≤
-              ‖adjoint (wirtingerDeriv (fun u ↦ f u -
-                WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * u j)) z) y‖ :=
-  exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le_of_one_le le_rfl
-
 /-! ### The estimate on `StdSpace ι`
 
 Read through the real isometry `e = complexToRealEuclideanIsometry ι`, the estimate holds for maps
@@ -596,7 +578,7 @@ Read through the real isometry `e = complexToRealEuclideanIsometry ι`, the esti
 Wirtinger derivative of `f`, and the complex coordinates `(complexToRealEuclidean ι).symm z j`.
 The adjoint of `∂f_w(z)` at `y` has the norm of the covector `Σ_i conj (y_i) ∂(f_w)_i(z)`, for the
 flat `∂` of the components. Bounding `∂̄f` by those of its two components costs a factor `2`, which
-one more power of `log (1 / δ)` absorbs.
+the estimate on `EuclideanSpace ℂ ι` takes as its constant `c`.
 -/
 
 variable {ι : Type*} [Fintype ι]
@@ -633,7 +615,7 @@ private theorem conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_bounds
       ← LinearIsometryEquiv.norm_map e b]
     exact (hdbar i).2 (e b)
 
-/-- **Local quantitative transversality for maps to `ℂ²` on `StdSpace ι`.** For every `A ≥ 1`
+/-- **Local quantitative transversality for maps to `ℂ²` on `StdSpace ι`.** For every real `A`
 there are an exponent `p > 0` and `δ₀ > 0`, depending only on `A` and `n = card ι`, such that the
 following holds for `0 < δ < δ₀`, with `ε = δ / (log (1 / δ)) ^ p`. Let `f : StdSpace ι → ℂ²` be
 `C²` on the ball of radius `11 / 10`, with `|f| ≤ A` and `‖Df‖ ≤ A` there, and such that each
@@ -643,8 +625,7 @@ component `f_i` has `‖∂̄f_i‖ ≤ ε` and `‖D(∂̄f_i(·) b)‖ ≤ ε 
 `z_j = (complexToRealEuclidean ι).symm z j`, at every point `z` of the closed unit ball either
 `ε ≤ |f_w z|` or `ε ‖y‖ ≤ ‖Σ_i conj (y_i) ∂(f_w)_i(z)‖` for every `y ∈ ℂ²`, for the flat `∂`
 `SymplecticGeometry.flatDel`. -/
-theorem exists_norm_le_forall_le_norm_or_le_norm_sum_smul_flatDel_of_flatDbar_le {A : ℝ}
-    (hA : 1 ≤ A) :
+theorem exists_norm_le_forall_le_norm_or_le_norm_sum_smul_flatDel_of_flatDbar_le (A : ℝ) :
     ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
       ∀ f : StdSpace ι → EuclideanSpace ℂ (Fin 2),
         (∀ z ∈ ball 0 (11 / 10), ContDiffAt ℝ 2 f z) →
@@ -659,24 +640,18 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_sum_smul_flatDel_of_flatDbar_le
             ∀ y : EuclideanSpace ℂ (Fin 2), δ / Real.log (1 / δ) ^ p * ‖y‖ ≤
               ‖∑ i, starRingEnd ℂ (y i) • flatDel (fun u ↦ f u i - w (i, none) -
                 ∑ j, w (i, some j) * (complexToRealEuclidean ι).symm u j) z‖ := by
-  obtain ⟨p, -, δ₁, hδ₁, H⟩ :=
-    exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le_of_one_le (σ := ι) hA
-  obtain ⟨δ₀, hδ₀, hsmall⟩ :=
-    exists_pos_forall_mul_div_log_pow_le (c := 1) (C := 2) (K := 2) one_pos hδ₁ one_le_two p
-  refine ⟨p + 1, Nat.succ_pos _, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hfA hdbar ↦ ?_⟩
-  obtain ⟨hδ2, hL, hε⟩ := hsmall δ hδ hδδ₀
-  simp only [one_mul] at hε
-  set ε := δ / Real.log (1 / δ) ^ (p + 1)
-  have hε0 : 0 ≤ ε := div_nonneg hδ.le (pow_nonneg hL.le _)
+  obtain ⟨p, hp, δ₀, hδ₀, H⟩ :=
+    exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le (σ := ι) A 2
+  refine ⟨p, hp, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hfA hdbar ↦ ?_⟩
+  set ε := δ / Real.log (1 / δ) ^ p
+  have hε0 : 0 ≤ ε := (norm_nonneg _).trans (hdbar 0 (mem_ball_self (by norm_num)) 0).1
   set e := complexToRealEuclideanIsometry ι
   obtain ⟨hF, hFA⟩ := bounds_comp_linearIsometryEquiv e hf hfA
-  -- The estimate on `EuclideanSpace ℂ ι` applies to `f ∘ e` with the parameter `δ / 2`.
-  obtain ⟨w, hw, hwz⟩ := H (δ / 2) (by positivity) hδ2 (f ∘ e) hF hFA
-    (fun u hu ↦ by
-      obtain ⟨h0, h1⟩ := conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_bounds
-        (hF u hu) hε0 (hdbar (e u) (by simpa using hu))
-      exact ⟨h0.trans hε, fun b ↦ (h1 b).trans (mul_le_mul_of_nonneg_right hε (norm_nonneg b))⟩)
-  refine ⟨w, hw.trans (by linarith), fun z hz ↦ ?_⟩
+  -- The estimate on `EuclideanSpace ℂ ι` applies to `f ∘ e`, whose `∂̄` is bounded by `2 ε`.
+  obtain ⟨w, hw, hwz⟩ := H δ hδ hδδ₀ (f ∘ e) hF hFA fun u hu ↦
+    conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_bounds (hF u hu) hε0
+      (hdbar (e u) (by simpa using hu))
+  refine ⟨w, hw, fun z hz ↦ ?_⟩
   set u := e.symm z
   have hu : u ∈ closedBall (0 : EuclideanSpace ℂ ι) 1 := by
     rwa [mem_closedBall_zero_iff, LinearIsometryEquiv.norm_map, ← mem_closedBall_zero_iff]
@@ -690,8 +665,7 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_sum_smul_flatDel_of_flatDbar_le
     simp [g, e]
   rcases hwz u hu with h | h
   · left
-    rw [congrFun hge u, Function.comp_apply, heu] at h
-    linarith
+    rwa [congrFun hge u, Function.comp_apply, heu] at h
   right
   intro y
   have hdg : DifferentiableAt ℝ g z :=
@@ -704,10 +678,7 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_sum_smul_flatDel_of_flatDbar_le
   have h' := h y
   rw [hge, norm_adjoint_wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply (heu ▸ hdg),
     heu] at h'
-  simp only [hgi] at h'
-  calc ε * ‖y‖ ≤ (δ / 2 / Real.log (1 / (δ / 2)) ^ p) * ‖y‖ :=
-        mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
-    _ ≤ _ := h'
+  simpa only [hgi] using h'
 
 end SymplecticGeometry
 
