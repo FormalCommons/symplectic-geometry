@@ -565,11 +565,8 @@ theorem exists_jetNorm_sum_erase_affinePeakSection_le [T2Space M] [I.Boundaryles
     have h2 := rescaledDist_triangle (I := I) k x y x'
     rw [rescaledDist_comm (I := I) k y x'] at h2
     linarith
-  have hcount (ρ : ℝ) (hρ : 0 ≤ ρ) :
-      (((T.erase x).filter fun x' ↦ rescaledDist I k x' y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m :=
-    le_trans (by exact_mod_cast Finset.card_le_card (Finset.filter_subset_filter _
-      (Finset.erase_subset x T))) (hT y ρ hρ)
-  have htail := (hsum y (T.erase x) hcount δ w hδ fun x' hx' ↦
+  have htail := (hsum y (T.erase x)
+    (card_filter_rescaledDist_le_of_subset (Finset.erase_subset x T) (hT y)) δ w hδ fun x' hx' ↦
     hw x' (Finset.mem_of_mem_erase hx')).2.2 R' (le_max_right _ _)
   rw [hfar] at htail
   refine htail.trans ?_
@@ -675,7 +672,7 @@ private theorem exists_forall_le_transversalityQuantity_of_coloring [∀ y, None
         ContDiffAt ℝ ∞ (D.dbarReading k y (∑ x ∈ U, D.affinePeakSection k x (w x))) 0)
     (hB : ∀ U ⊆ S, ∀ w : M → EuclideanSpace ℂ (Option ι), (∀ x ∈ U, ‖w x‖ ≤ 1) → ∀ y,
       D.jetNorm k 2 (∑ x ∈ U, D.affinePeakSection k x (w x)) y ≤ B ∧
-        D.dbarJetNorm k 1 (∑ x ∈ U, D.affinePeakSection k x (w x)) y ≤
+        D.dbarJetNorm k 2 (∑ x ∈ U, D.affinePeakSection k x (w x)) y ≤
           B * (k : ℝ) ^ (-1 / 2 : ℝ))
     (hcorr : ∀ j < N, ∀ T ⊆ S, (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
       ∀ s : Π y, PowerBundle P k y,
@@ -709,7 +706,10 @@ private theorem exists_forall_le_transversalityQuantity_of_coloring [∀ y, None
         (fun y ↦
           have h := D.contDiffAt_reading_and_dbarReading_neg (hsm _ w y)
           ⟨h.1.of_le (by simp), h.2.of_le (by simp)⟩)
-        (fun y ↦ by rw [jetNorm_neg, dbarJetNorm_neg]; exact hB _ hUS w hw y)
+        (fun y ↦ by
+          rw [jetNorm_neg, dbarJetNorm_neg]
+          have h := hB _ hUS w hw y
+          exact ⟨h.1, (D.dbarJetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans h.2⟩)
       refine ⟨w', fun x hx ↦ (hw' x hx).trans (hδ j), fun x hx y hy ↦ ?_, fun x _ y _ ↦ ?_⟩
       · obtain ⟨z, hz, rfl⟩ := hy
         rw [hneg, hneg, ← sub_eq_add_neg]
@@ -773,15 +773,10 @@ theorem exists_eventually_forall_le_of_coloring [CompactSpace M] [T2Space M]
   obtain ⟨S, -, hcover, hcount, hcol⟩ := hnet hk
   obtain ⟨N, hN, c, hc⟩ := hcol hR
   have hNN₀ : N ≤ N₀ := by exact_mod_cast hN.trans (Nat.le_ceil _)
-  have hcount' (y : M) (ρ : ℝ) (hρ : 0 ≤ ρ) :
-      ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤
-        C₀ * (1 + ρ) ^ Module.finrank ℝ (StdSpace ι) :=
-    hcount y hρ
-  obtain ⟨w, hw, hlow⟩ := hiterk S hcount' N hNN₀ c hc fun j hj T hT hsep ↦
+  obtain ⟨w, hw, hlow⟩ := hiterk S hcount N hNN₀ c hc fun j hj T hT hsep ↦
     hΦk ⟨j, hj.trans_le hNN₀⟩ T
-      (fun y ρ hρ ↦ le_trans (by exact_mod_cast (Finset.card_le_card
-        (Finset.filter_subset_filter _ hT))) (hcount y hρ)) hsep
-  refine ⟨S, hcount', w, hw, fun y ↦ ?_⟩
+      (fun y ↦ card_filter_rescaledDist_le_of_subset hT (hcount y)) hsep
+  refine ⟨S, hcount, w, hw, fun y ↦ ?_⟩
   obtain ⟨x, hx, z, hz, rfl⟩ := hcover y
   exact (hbanti hNN₀).trans (hlow x hx z hz)
 
@@ -816,8 +811,7 @@ theorem exists_isUniformlyTransverse [CompactSpace M] [T2Space M] [I.Boundaryles
         hρ₀] with k hBk hsm S hS N hN c hc hcorr
       exact exists_forall_le_transversalityQuantity_of_coloring D c (fun j ↦ (hδ j).2.2) hold
         (fun j hj ↦ hnew j (Nat.lt_ceil.1 (hj.trans_le hN))) hc hsm
-        (fun U hU w hw y ↦ have h := hBk S hS U hU w hw y
-          ⟨h.1, (D.dbarJetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans h.2⟩) hcorr)
+        (hBk S hS) hcorr)
   -- Choose the centres and the coefficients for each `k`.
   obtain ⟨S, hSw⟩ := hgood.choice
   obtain ⟨w, hw⟩ := (hSw.mono fun _ h ↦ h.2).choice
