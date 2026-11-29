@@ -9,11 +9,14 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 public import SymplecticGeometry.Geometry.Manifold.Orientation.EulerCharacteristic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Gluing
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ComplexOrientation
 public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Genus
 public import TauCeti.Geometry.Manifold.Morse.CWModel
 public import TauCeti.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Geometry.Manifold.Degree.Collapse
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 import TauCeti.Geometry.Symplectic.Manifold.Sphere
 import TauCeti.Topology.VectorBundle.FiniteDimensional
@@ -33,9 +36,10 @@ assignment that does.
 * `SymplecticGeometry.Bundle.SymplecticSurfaceBundle S`: a smooth vector bundle over `S` with a
   smooth nondegenerate two-form, as bundled data, with its symplectic isomorphisms
   `SymplecticSurfaceBundle.Iso`, and the pull-back `SymplecticSurfaceBundle.pullback`, the direct
-  sum `SymplecticSurfaceBundle.whitneySum`, the trivial bundle `SymplecticSurfaceBundle.trivial`
-  and the tangent bundle with an area form `SymplecticSurfaceBundle.tangent`, each the
-  construction of the unbundled files packaged.
+  sum `SymplecticSurfaceBundle.whitneySum`, the trivial bundle `SymplecticSurfaceBundle.trivial`,
+  the tangent bundle with an area form `SymplecticSurfaceBundle.tangent` and a complex bundle with
+  a smooth Hermitian metric `SymplecticSurfaceBundle.hermitian`, with the form `g(i v, w)`, each
+  the construction of the unbundled files packaged.
 * `SymplecticGeometry.Bundle.SymplecticSurfaceBundle.symplecticChernNumber`: the first Chern
   number of such a bundle.
 * `SymplecticGeometry.Bundle.ChernNumberAxioms c`: naturality, functoriality, additivity and
@@ -55,6 +59,8 @@ assignment that does.
   which has number `0` (`SymplecticSurfaceBundle.symplecticChernNumber_trivial`), and an
   isomorphism with the trivial bundle is a global symplectic frame
   (`SymplecticSurfaceBundle.Iso.isSymplecticFrameOn_trans_symm_toFun`).
+* `SymplecticSurfaceBundle.symplecticChernNumber_hermitian`: the first Chern number of
+  `SymplecticSurfaceBundle.hermitian` is the first Chern number of the complex bundle.
 * `chernNumberAxioms_symplecticChernNumber`: the first Chern number satisfies the axioms.
 * `eq_symplecticChernNumber_of_chernNumberAxioms`: every assignment satisfying the axioms is the
   first Chern number.
@@ -366,6 +372,52 @@ pulled-back form. -/
   form := ContMDiffTwoForm.tangentEquiv.symm σ
   isNondegenerate := ContMDiffTwoForm.isNondegenerate_tangentEquiv_symm_iff.2 hσ
 
+section Hermitian
+
+open scoped ContMDiffHermitianMetric VectorBundle.ComplexToReal
+
+variable (S) (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
+  [IsScalarTower ℝ ℂ F] [FiniteDimensional ℝ F] [FiniteDimensional ℂ F]
+  (V : S → Type) [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
+  [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
+  [ContMDiffVectorBundle ∞ F V (𝓡 2)] [ContMDiffHermitianMetric (𝓡 2) ∞ F V]
+
+/-- The **symplectic bundle of a Hermitian bundle**: a smooth complex vector bundle `V` over `S`
+with a smooth Hermitian metric `g`, of complex rank `finrank ℂ F`, with the form
+`ω(v, w) = g(i v, w)` of `g` and of multiplication by `i`. -/
+@[reducible, expose] noncomputable def hermitian : SymplecticSurfaceBundle S where
+  n := finrank ℂ F
+  F := F
+  finrank_eq := by rw [← Module.finrank_mul_finrank ℝ ℂ F, Complex.finrank_real_complex]
+  V := V
+  form := (ContMDiffComplexStructure.ofComplexModule (𝓡 2) ⊤ F V).compatibleForm
+    (ContMDiffHermitianMetric.metric (I := 𝓡 2) (F := F) (V := V))
+  isNondegenerate := (ContMDiffComplexStructure.compatible_compatibleForm _ _).isNondegenerate
+
+omit [FiniteDimensional ℂ F] in
+/-- The complex rank of `hermitian S F V` is that of the model fibre `F`. -/
+theorem hermitian_n : (hermitian S F V).n = finrank ℂ F :=
+  (rfl)
+
+omit [FiniteDimensional ℂ F] in
+/-- The form of `hermitian S F V` is the form of the metric and of multiplication by `i`. -/
+theorem hermitian_form :
+    (hermitian S F V).form = (ContMDiffComplexStructure.ofComplexModule (𝓡 2) ⊤ F V).compatibleForm
+      (ContMDiffHermitianMetric.metric (I := 𝓡 2) (F := F) (V := V)) :=
+  (rfl)
+
+/-- The form of `hermitian S F V` is `ω(v, w) = ⟪i v, w⟫_ℝ`, for the real inner products of the
+metric. -/
+theorem hermitian_form_apply (x : S) (v w : V x) :
+    (hermitian S F V).form x ![v, w] = inner ℝ (Complex.I • v) w := by
+  rw [hermitian_form, ContMDiffHermitianMetric.real_inner_eq,
+    ContMDiffComplexStructure.compatibleForm_ofComplexModule_apply _
+      ContMDiffHermitianMetric.inner_I_smul]
+
+end Hermitian
+
 /-! #### The rank and the first Chern number -/
 
 variable {E E' : SymplecticSurfaceBundle S}
@@ -429,6 +481,34 @@ theorem symplecticChernNumber_tangent (S : ClosedConnectedOrientedSurface)
   have : Fact (finrank ℝ (EuclideanSpace ℝ (Fin 2)) = 2 * finrank ℂ (Fin (tangent S σ hσ).n → ℂ)) :=
     fact_finrank_eq (tangent S σ hσ)
   Bundle.symplecticChernNumber_tangent _ _ _ hσ ho
+
+section Hermitian
+
+open scoped ContMDiffHermitianMetric VectorBundle.ComplexToReal
+
+variable (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
+  [IsScalarTower ℝ ℂ F] [FiniteDimensional ℝ F] [FiniteDimensional ℂ F]
+  (V : S → Type) [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
+  [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
+  [ContMDiffVectorBundle ∞ F V (𝓡 2)] [ContMDiffHermitianMetric (𝓡 2) ∞ F V]
+
+/-- The first Chern number of the symplectic bundle `hermitian S F V` of a Hermitian bundle is
+the first Chern number of the complex bundle `V`. -/
+theorem symplecticChernNumber_hermitian :
+    (hermitian S F V).symplecticChernNumber =
+      chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+        (finrank_euclideanSpace_fin (n := 2)) F V := by
+  have : Fact (finrank ℝ F = 2 * finrank ℂ (Fin (finrank ℂ F) → ℂ)) := ⟨by
+    rw [← Module.finrank_mul_finrank ℝ ℂ F, Complex.finrank_real_complex,
+      Module.finrank_fin_fun]⟩
+  rw [symplecticChernNumber_def, hermitian_form]
+  exact (symplecticChernNumber_eq_chernNumber _ _ _
+    (ContMDiffComplexStructure.compatible_compatibleForm _ _).tames).trans
+    (chernNumber_ofComplexModule _ _ (Fin (finrank ℂ F) → ℂ) _)
+
+end Hermitian
 
 /-- The canonical isomorphism `φ* (S × ℝ²ⁿ) ≅ S' × ℝ²ⁿ`: the pull-back of a trivial bundle is
 trivial, by the identity of each fibre. -/

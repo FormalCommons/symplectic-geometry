@@ -104,6 +104,7 @@ structures of the bundle by `example`s.
 
 * `SymplecticGeometry.PowerBundle.mk_op_smul`: `[p · g, z] = (g : ℂ) ^ k • [p, z]`.
 * `SymplecticGeometry.PowerBundle.mk_eq_smul_mk`: `[p, x] = (g ^ k * x) • [p₀, 1]` for `p = p₀ · g`.
+* `SymplecticGeometry.PowerBundle.mk_one_ne_zero`: `[p, 1] ≠ 0`.
 * `SymplecticGeometry.PowerBundle.finrank_eq_one`: the fibres are complex lines.
 * `SymplecticGeometry.PowerBundle.contMDiffVectorBundle`: for a smooth principal bundle, a smooth
   vector bundle.
@@ -276,6 +277,11 @@ theorem mk_eq_smul_mk {b : B} (p₀ p : P b) (x : PowerModel k) :
   congr 2
   apply PowerModel.toComplex.injective
   simp
+
+/-- The class `[p, 1]` in a fibre of `PowerBundle P k` is nonzero. -/
+theorem mk_one_ne_zero {b : B} (p : P b) :
+    (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle P k b) ≠ 0 :=
+  norm_ne_zero_iff.1 (by simp)
 
 variable (P k) in
 /-- The fibres of `PowerBundle P k` are complex lines. -/
