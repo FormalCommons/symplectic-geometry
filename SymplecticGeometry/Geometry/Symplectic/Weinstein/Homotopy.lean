@@ -734,7 +734,10 @@ For each `i`, let `(ω₀, Xi i t, Fi i t)` be a Weinstein homotopy, with the fo
 `(X₀, f₀)` off `K i`, with `|Fi i t - f₀| ≤ C`. Let `b` be strictly increasing and tend to
 infinity, with each `b k` a regular value of `f₀` and of every `Fi i t`. Then the family
 `(X t, f t)` equal to `(Xi i t, Fi i t)` on each `K i` and to `(X₀, f₀)` off `⋃ i, K i` is a
-Weinstein homotopy with the form `ω₀` fixed, and each `b k` is a regular value of every `f t`. -/
+Weinstein homotopy with the form `ω₀` fixed. Moreover `f t` agrees with `Fi i t` near each point of
+`K i` and with `f₀` near each point off `⋃ i, K i`; `X t = X₀` when every `Xi i t` is `X₀`, and
+`f t = f₀` when every `Fi i t` is `f₀`; `|f t - f₀| ≤ max C 0`; and each `b k` is a regular value
+of every `f t`. -/
 theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite
     (hW : IsWeinsteinStructure ω₀ X₀ f₀) {ι : Type*} {U K : ι → Set M}
     (hU : ∀ i, IsOpen (U i)) (hUd : Pairwise (Disjoint on U)) (hK : ∀ i, IsCompact (K i))
@@ -750,6 +753,9 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite
       IsWeinsteinHomotopy (fun _ ↦ ω₀) X f ∧
       (∀ i t, ∀ x ∈ K i, X t x = Xi i t x ∧ f t x = Fi i t x) ∧
       (∀ t, ∀ x ∉ ⋃ i, K i, X t x = X₀ x ∧ f t x = f₀ x) ∧
+      (∀ i t, ∀ x ∈ K i, f t =ᶠ[𝓝 x] Fi i t) ∧ (∀ t, ∀ x ∉ ⋃ i, K i, f t =ᶠ[𝓝 x] f₀) ∧
+      (∀ t, (∀ i, Xi i t = X₀) → X t = X₀) ∧ (∀ t, (∀ i, Fi i t = f₀) → f t = f₀) ∧
+      (∀ t x, |f t x - f₀ x| ≤ max C 0) ∧
       ∀ k t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f t) (b k) := by
   classical
   have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
@@ -789,18 +795,19 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite
     obtain ⟨o, ho⟩ := hloc p.2
     exact ((hYG o).contMDiff_field p).congr_of_eventuallyEq
       ((continuous_snd.tendsto p).eventually ho |>.mono fun q hq ↦ by dsimp only; rw [(hq q.1).1])
+  have hbd (t : unitInterval) (x : M) : |G (c x) t x - f₀ x| ≤ max C 0 := by
+    cases c x with
+    | none => simp [hG]
+    | some i => exact le_max_of_le_left (hFf i t x)
   have hWt (t : unitInterval) :
       IsWeinsteinStructure ω₀ (fun x ↦ Y (c x) t x) (fun x ↦ G (c x) t x) := by
-    refine hW.of_forall_eventuallyEq (fun x ↦ ?_) ?_ (C := max C 0) fun x ↦ ?_
+    refine hW.of_forall_eventuallyEq (fun x ↦ ?_) ?_ (hbd t)
     · obtain ⟨o, ho⟩ := hloc x
       exact ⟨Y o t, G o t, (hYG o).isWeinsteinStructure t, ho.mono fun y hy ↦ (hy t).1,
         ho.mono fun y hy ↦ (hy t).2⟩
     · exact hW.isCompleteVectorField.of_eqOn_compl_iUnion (hW.contMDiff_field.of_le (by simp))
         ((hXj.comp (contMDiff_const.prodMk contMDiff_id)).of_le (by simp)) hU hUd hK hXU
         fun x hx ↦ by rw [hc_of_notMem hx]; rfl
-    · cases c x with
-      | none => simp [hG]
-      | some i => exact le_max_of_le_left (hFf i t x)
   have hreg (k : ℕ) (t : unitInterval) :
       IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (fun x ↦ G (c x) t x) (b k) := by
     refine isRegularValue_iff.2 fun x hx ↦ ?_
@@ -810,13 +817,24 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite
       cases o
       exacts [hbf k, hbi _ k t]
     exact (isRegularValue_iff.1 hGb x (hfe.self_of_nhds.symm.trans hx)).congr_of_eventuallyEq hfe
+  have hon (i : ι) (t : unitInterval) (x : M) (hx : x ∈ K i) :
+      Y (c x) t x = Xi i t x ∧ G (c x) t x = Fi i t x := by
+    simp only [hc_of_mem hx, hY, hG, Option.elim_some, and_self]
+  have hoff (t : unitInterval) (x : M) (hx : x ∉ ⋃ i, K i) :
+      Y (c x) t x = X₀ x ∧ G (c x) t x = f₀ x := by
+    simp [hc_of_notMem hx, hY, hG]
   refine ⟨fun t x ↦ Y (c x) t x, fun t x ↦ G (c x) t x, ⟨isSmoothFamily_const ω₀, hXj,
-    fun p ↦ ?_, hWt, ⟨_, isRegularBarrier_const hb hb' hreg⟩⟩, fun i t x hx ↦ by
-    simp only [hc_of_mem hx, hY, hG, Option.elim_some, and_self], fun t x hx ↦ by
-    simp [hc_of_notMem hx, hY, hG], hreg⟩
-  obtain ⟨o, ho⟩ := hloc p.2
-  exact ((hYG o).contMDiff_function p).congr_of_eventuallyEq
-    ((continuous_snd.tendsto p).eventually ho |>.mono fun q hq ↦ (hq q.1).2)
+    fun p ↦ ?_, hWt, ⟨_, isRegularBarrier_const hb hb' hreg⟩⟩, hon, hoff,
+    fun i t x hx ↦ hKlf.eventually_eq_of_mem (fun i ↦ (hK i).isClosed) hKd (hFi · t)
+      (fun i y hy ↦ (hon i t y hy).2) (fun y hy ↦ (hoff t y hy).2) hx,
+    fun t x hx ↦ ?_, fun t h ↦ funext fun x ↦ ?_, fun t h ↦ funext fun x ↦ ?_, hbd, hreg⟩
+  · obtain ⟨o, ho⟩ := hloc p.2
+    exact ((hYG o).contMDiff_function p).congr_of_eventuallyEq
+      ((continuous_snd.tendsto p).eventually ho |>.mono fun q hq ↦ (hq q.1).2)
+  · exact hKlf.eventually_eq_of_notMem_iUnion (fun i ↦ (hK i).isClosed)
+      (fun y hy ↦ (hoff t y hy).2) hx
+  · rcases hcx : c x with _ | i <;> simp [hcx, hY, h]
+  · rcases hcx : c x with _ | i <;> simp [hcx, hG, h]
 
 end Glue
 

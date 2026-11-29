@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Topology.MetricSpace.Thickening
 public import Mathlib.Topology.Separation.Hausdorff
 
@@ -28,6 +29,9 @@ direction needs no nonemptiness hypothesis, since `infDist x ∅ = 0`.
 In a proper pseudometric space, a point close to a subset `K` of a set `Z` has a nearest point
 in `closure Z`, and that point is itself close to `K`.
 
+A `1`-Lipschitz map into a seminormed group whose norm is at most `B` on a set has norm less than
+`B + r` on the open `r`-thickening of that set.
+
 ## Main results
 
 * `Metric.thickening_prod`: `thickening r (s ×ˢ t) = thickening r s ×ˢ thickening r t`.
@@ -40,6 +44,8 @@ in `closure Z`, and that point is itself close to `K`.
 * `Metric.exists_mem_closure_dist_eq_infDist_of_mem_thickening`: a point within `δ` of `K ⊆ Z`
   has a nearest point `z` of `closure Z` with `dist x z = infDist x Z < δ`, and `z` lies within
   `2 * δ` of `K`.
+* `LipschitzWith.norm_lt_of_mem_thickening`: `‖f x‖ < B + r` on `thickening r s` for a
+  `1`-Lipschitz `f` with `‖f y‖ ≤ B` on `s`.
 -/
 
 public section
@@ -105,5 +111,21 @@ theorem exists_mem_closure_dist_eq_infDist_of_mem_thickening {α : Type*}
   linarith [dist_triangle z x k, dist_comm x z]
 
 end Metric
+
+namespace LipschitzWith
+
+open Metric
+
+/-- If a `1`-Lipschitz map `f` into a seminormed group has norm at most `B` on a set `s`, then it
+has norm less than `B + r` on the open `r`-thickening of `s`. -/
+theorem norm_lt_of_mem_thickening {E F : Type*} [PseudoMetricSpace E] [SeminormedAddGroup F]
+    {f : E → F} (hf : LipschitzWith 1 f) {s : Set E} {B r : ℝ} (hs : ∀ y ∈ s, ‖f y‖ ≤ B) {x : E}
+    (hx : x ∈ thickening r s) : ‖f x‖ < B + r := by
+  obtain ⟨y, hy, hxy⟩ := mem_thickening_iff.1 hx
+  have h := hf.dist_le_mul x y
+  rw [NNReal.coe_one, one_mul] at h
+  linarith [norm_le_norm_add_const_of_dist_le h, hs y hy]
+
+end LipschitzWith
 
 end

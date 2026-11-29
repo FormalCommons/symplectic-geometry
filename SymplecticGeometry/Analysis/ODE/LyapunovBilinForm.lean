@@ -181,10 +181,9 @@ theorem eventually_nhds_half_mul_norm_sq_le_apply (hc : 0 < c)
           linarith
       _ = c / 2 := by field_simp
   have herr : |B v ((A' - A) v)| ≤ c / 2 * ‖v‖ ^ 2 :=
-    calc |B v ((A' - A) v)| ≤ ‖B‖ * ‖v‖ * ‖(A' - A) v‖ := by
+    calc |B v ((A' - A) v)| ≤ ‖B‖ * ‖v‖ * (‖A' - A‖ * ‖v‖) := by
           rw [← Real.norm_eq_abs]
-          exact B.le_opNorm₂ _ _
-      _ ≤ ‖B‖ * ‖v‖ * (‖A' - A‖ * ‖v‖) := by gcongr; exact le_opNorm _ _
+          exact B.le_of_opNorm₂_le_of_le le_rfl le_rfl (le_opNorm _ _)
       _ = ‖B‖ * ‖A' - A‖ * ‖v‖ ^ 2 := by ring
       _ ≤ c / 2 * ‖v‖ ^ 2 := by gcongr
   have hsplit : B v (A' v) = B v (A v) + B v ((A' - A) v) := by simp

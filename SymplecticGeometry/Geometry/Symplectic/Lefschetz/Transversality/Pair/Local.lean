@@ -17,6 +17,7 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LocalTransversality
 import TauCeti.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import SymplecticGeometry.Topology.MetricSpace.Thickening
 
 /-!
 # Local quantitative transversality for maps to `ℂ²`
@@ -62,13 +63,13 @@ or `k = 1`.
 For each `k`, the map `(z, λ, v) ↦ G_k(z, λ, v)`, from `ℂ^(2n+1)` to `ℂ^(2(n+1))`, whose row `i`
 is the scalar map `SymplecticGeometry.transversalityMap` of the component `f_i`, minus the
 holomorphic map that subtracts the row `i` of the rank-one matrix from the derivative, is
-approximately holomorphic. The avoidance estimate for finitely many maps,
-`SymplecticGeometry.exists_infDist_iUnion_image_ge`, applied to the two maps `K⁻¹ G_k` on the
-compact set `‖z‖ ≤ 1`, `|λ|, |v_j| ≤ 2`, gives a small `w` far from both images. At a point where
+approximately holomorphic. The avoidance estimate for finitely many maps bounded by a constant,
+`SymplecticGeometry.exists_norm_le_lt_infDist_iUnion_image_of_norm_le`, applied to the two maps
+`G_k` on the compact set `‖z‖ ≤ 1`, `|λ|, |v_j| ≤ 2`, with a constant `C` depending only on `n`,
+gives a small `w` at distance more than `C ε` from both images. At a point where
 both `|f_w z|` and `‖∂f_w(z)† y‖ / ‖y‖` were smaller than `ε`, the scalar bound
-`SymplecticGeometry.norm_transversalityMap_sub_le`, row by row, would put `G_k(z, λ, v)` close to
-`w` for the `λ` and the row `v` of `∂f_w(z)` above. The exponent is `p = p₀ + 1` as in the scalar
-case.
+`SymplecticGeometry.norm_transversalityMap_sub_le`, row by row, would put `G_k(z, λ, v)` within
+`C ε` of `w` for the `λ` and the row `v` of `∂f_w(z)` above.
 
 ## References
 
@@ -252,15 +253,14 @@ omit [DecidableEq σ] in
 private theorem bounds_of_mem_thickening {x : EuclideanSpace ℂ (σ ⊕ Option σ)}
     (hx : x ∈ thickening (1 / 20) paramSet) :
     zPart x ∈ ball 0 (11 / 10) ∧ ∀ d, ‖x d‖ ≤ 3 := by
-  refine ⟨?_, fun d ↦ (PiLp.norm_apply_lt_of_mem_thickening
-    (fun _ hy ↦ norm_apply_le_of_mem_paramSet hy d) hx).le.trans (by norm_num)⟩
-  obtain ⟨s, hs, hxs⟩ := mem_thickening_iff.1 hx
-  rw [dist_eq_norm] at hxs
-  rw [mem_ball_zero_iff]
-  have h1 : zPart x = zPart s + zPart (x - s) := by rw [← map_add, add_sub_cancel]
-  calc ‖zPart x‖ ≤ ‖zPart s‖ + ‖zPart (x - s)‖ := h1 ▸ norm_add_le _ _
-    _ ≤ 1 + ‖x - s‖ := add_le_add hs.1 (norm_zPart_le _)
-    _ < 11 / 10 := by linarith
+  have hz : LipschitzWith 1 (zPart (σ := σ)) :=
+    AddMonoidHomClass.lipschitz_of_bound_nnNorm zPart 1 fun x ↦ by
+      simpa [← NNReal.coe_le_coe] using norm_zPart_le x
+  exact ⟨mem_ball_zero_iff.2 ((hz.norm_lt_of_mem_thickening (s := paramSet) (B := 1)
+      (fun _ hy ↦ hy.1) hx).trans_le (by norm_num)),
+    fun d ↦ ((PiLp.lipschitzWith_apply d).norm_lt_of_mem_thickening
+      (fun _ hy ↦ norm_apply_le_of_mem_paramSet hy d) hx).le.trans (by norm_num)⟩
+
 /-! ### The estimate -/
 
 omit [DecidableEq σ] in
@@ -482,60 +482,35 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le :
               ‖adjoint (wirtingerDeriv (fun u ↦ f u -
                 WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * u j)) z) y‖ := by
   classical
-  -- The constants: the avoidance estimate for two maps on the parameter set gives `c`, `δ₁` and
-  -- the exponent `p₀`; `K` bounds `|G_k|` and `C` absorbs the other constants.
+  -- The constants: the avoidance estimate for two maps on the parameter set, with the bound
+  -- `C`, which bounds `|G_k|` and absorbs the other constants, gives `p` and `δ₀`.
   set n := Fintype.card σ
   have hι : Fintype.card (Fin 2 × Option σ) = Fintype.card (σ ⊕ Option σ) + 1 := by
     simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_sum, Fintype.card_option]
     ring
-  set p₀ := 2 * Fintype.card (σ ⊕ Option σ) * Fintype.card (Fin 2 × Option σ)
   have hS₀ : (⋃ _k : Fin 2, paramSet (σ := σ)).Nonempty :=
     ⟨0, Set.mem_iUnion.2 ⟨0, by simp [paramSet]⟩⟩
-  obtain ⟨c, hc, δ₁, hδ₁, havoid⟩ := exists_infDist_iUnion_image_ge hι (κ := Fin 2)
-    (S := fun _ ↦ paramSet) (fun _ ↦ isCompact_paramSet) hS₀ (r := 1 / 20) (by norm_num)
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg _
-  set K : ℝ := 20 * (n + 1) * (3 * n + 1)
-  have hK : 1 ≤ K := by simp only [K]; nlinarith [hn]
-  have hK0 : 0 < K := by linarith
-  set C : ℝ := 4 * (n + 1) * (3 * n + 2)
-  obtain ⟨δ₂, hδ₂, hsmall⟩ := exists_pos_forall_mul_div_log_pow_le (C := C) hc hδ₁ hK p₀
-  refine ⟨p₀ + 1, Nat.succ_pos _, min δ₂ 1, by positivity, fun δ hδ hδδ₀ f hf hf01 hdbar ↦ ?_⟩
-  obtain ⟨hδK, hL, hε⟩ := hsmall δ hδ (hδδ₀.trans_le (min_le_left _ _))
-  have hδ1 : δ ≤ 1 := (hδδ₀.trans_le (min_le_right _ _)).le
-  set ε := δ / Real.log (1 / δ) ^ (p₀ + 1)
-  set η := c * (δ / K) / Real.log (1 / (δ / K)) ^ p₀
-  have hε0 : 0 < ε := by positivity
-  have hKn : ‖((K : ℂ)⁻¹)‖ = K⁻¹ := by
-    rw [norm_inv, Complex.norm_real, Real.norm_of_nonneg hK0.le]
+  set C : ℝ := 20 * (n + 1) * (3 * n + 2)
+  obtain ⟨p, hp, δ₀, hδ₀, hδ₀1, havoid⟩ := exists_norm_le_lt_infDist_iUnion_image_of_norm_le hι
+    (κ := Fin 2) (S := fun _ ↦ paramSet) (fun _ ↦ isCompact_paramSet) hS₀ (r := 1 / 20)
+    (by norm_num) C
+  refine ⟨p, hp, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hf01 hdbar ↦ ?_⟩
+  have hδ1 : δ < 1 := hδδ₀.trans_le hδ₀1
+  obtain ⟨hL, havoid⟩ := havoid δ hδ hδδ₀
+  set ε := δ / Real.log (1 / δ) ^ p
+  have hε0 : 0 < ε := div_pos hδ (pow_pos hL _)
   have hcomp {z : EuclideanSpace ℂ σ} (hz : z ∈ ball 0 (11 / 10)) (i : Fin 2) :=
     component_bounds (hf z hz) (hf01 z hz) (hdbar z hz) i
-  -- The avoidance estimate for the two maps `K⁻¹ G_k` gives `w'`, and the perturbation is `K w'`.
-  set G : Fin 2 → EuclideanSpace ℂ (σ ⊕ Option σ) → EuclideanSpace ℂ (Fin 2 × Option σ) :=
-    fun k ↦ ((K : ℂ)⁻¹) • (transPart f - holoPart k)
-  have hGc (k : Fin 2) (x) (hx : x ∈ thickening (1 / 20) paramSet) :
-      ContDiffAt ℝ 1 (G k) x :=
-    (transPart_sub_holoPart_bounds hf hf01 hdbar k hx).1.const_smul ((K : ℂ)⁻¹)
-  have hGn (k : Fin 2) (x) (hx : x ∈ thickening (1 / 20) paramSet) : ‖G k x‖ ≤ 1 := by
-    simp only [G, Pi.smul_apply, Pi.sub_apply]
-    rw [norm_smul, hKn, inv_mul_le_iff₀ hK0, mul_one]
-    exact (transPart_sub_holoPart_bounds hf hf01 hdbar k hx).2.1
-  have hGd (k : Fin 2) (x) (hx : x ∈ thickening (1 / 20) paramSet) (d : σ ⊕ Option σ) :
-      ‖conjWirtingerDeriv (G k) x (EuclideanSpace.single d 1)‖ ≤ η := by
-    simp only [G]
-    rw [conjWirtingerDeriv_const_smul, smul_apply, norm_smul, hKn]
-    calc _ ≤ 1 * (2 * (n + 1) * ((3 * n + 1) * ε)) :=
-          mul_le_mul (inv_le_one_of_one_le₀ hK)
-            ((transPart_sub_holoPart_bounds hf hf01 hdbar k hx).2.2 d) (norm_nonneg _)
-            zero_le_one
-      _ ≤ C * ε := by simp only [C]; nlinarith
-      _ ≤ η := hε
-  obtain ⟨w', hw', hdist⟩ := havoid (δ / K) (by positivity) hδK G hGc hGn hGd
-  have hKw : ‖(K : ℂ) • w'‖ ≤ δ := by
-    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hK0.le]
-    calc K * ‖w'‖ ≤ K * (δ / K) := mul_le_mul_of_nonneg_left hw' hK0.le
-      _ = δ := by field_simp
-  refine ⟨(K : ℂ) • w', hKw, fun z hz ↦ ?_⟩
-  set w := (K : ℂ) • w' with hw_def
+  -- The avoidance estimate for the two maps `G_k` gives `w`.
+  obtain ⟨w, hw, hdist⟩ := havoid (fun k ↦ transPart f - holoPart k)
+    (fun k x hx ↦ (transPart_sub_holoPart_bounds hf hf01 hdbar k hx).1)
+    (fun k x hx ↦ (transPart_sub_holoPart_bounds hf hf01 hdbar k hx).2.1.trans
+      (by simp only [C]; nlinarith))
+    (fun k x hx d ↦ ((transPart_sub_holoPart_bounds hf hf01 hdbar k hx).2.2 d).trans <| by
+      simp only [C]
+      nlinarith [mul_nonneg hn hε0.le, mul_nonneg (mul_nonneg hn hn) hε0.le])
+  refine ⟨w, hw, fun z hz ↦ ?_⟩
   have hzB : z ∈ ball (0 : EuclideanSpace ℂ σ) (11 / 10) :=
     closedBall_subset_ball (by norm_num) hz
   have hdfi (i : Fin 2) : DifferentiableAt ℝ (fun y ↦ f y i) z :=
@@ -553,22 +528,15 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le :
       (f z - WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * z j)) i).trans_lt h1
     rw [PiLp.sub_apply, PiLp.toLp_apply, ← sub_sub] at this
     linarith
-  -- Then, for the index `b` where `|y|` is larger, `G_a` comes within `C ε < η` of `w`, against
-  -- the choice of `w'`.
+  -- Then, for the index `b` where `|y|` is larger, `G_a` comes within `C ε` of `w`, against
+  -- the choice of `w`.
   have hlt : ∀ a b : Fin 2, a ≠ b → ‖y a‖ ≤ ‖y b‖ → False := fun a b hab hyab ↦ by
     obtain ⟨x, hxS, hx⟩ := exists_mem_paramSet_norm_sub_lt (mem_closedBall_zero_iff.1 hz) hdfi
-      (fun i ↦ (hcomp hzB i).2.2.1) (hKw.trans hδ1) hfw _ hA hy hab hyab
-    have h1' : η ≤ ‖G a x - w'‖ := by
+      (fun i ↦ (hcomp hzB i).2.2.1) (hw.trans hδ1.le) hfw _ hA hy hab hyab
+    have h1' : C * ε < ‖transPart f x - holoPart a x - w‖ := by
       rw [← dist_eq_norm']
-      exact hdist.trans (infDist_le_dist_of_mem
+      exact hdist.trans_le (infDist_le_dist_of_mem
         (Set.mem_iUnion.2 ⟨a, Set.mem_image_of_mem _ hxS⟩))
-    have h2' : ‖G a x - w'‖ ≤ ‖transPart f x - holoPart a x - w‖ := by
-      have hKc : (K : ℂ) ≠ 0 := by exact_mod_cast hK0.ne'
-      have : G a x - w' = ((K : ℂ)⁻¹) • (transPart f x - holoPart a x - w) := by
-        simp only [G, Pi.smul_apply, Pi.sub_apply, hw_def, smul_sub, smul_smul,
-          inv_mul_cancel₀ hKc, one_smul]
-      rw [this, norm_smul, hKn]
-      exact mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀ hK)
     have hCε : 2 * (n + 1) * ((n + 2) * (2 * ε)) ≤ C * ε := by
       have : 0 ≤ n * (n + 1) * ε := by positivity
       simp only [C]

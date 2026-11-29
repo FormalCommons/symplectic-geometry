@@ -13,6 +13,7 @@ import SymplecticGeometry.Analysis.Complex.QuotientDel.Bounds
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import SymplecticGeometry.Topology.MetricSpace.Thickening
 
 /-!
 # Bad parameters lie near the images of approximately holomorphic maps
@@ -404,20 +405,22 @@ theorem exists_norm_sub_badParameterMap_le_and_norm_conjWirtingerDeriv_le {A : �
       exact ⟨mem_closedBall_zero_iff.1 hz, hyB⟩
     · rw [ContinuousLinearEquiv.apply_symm_apply, badParameterMap_def]
       exact hwy.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hθ)
-  · -- regularity on the thickening
-    obtain ⟨s, ⟨hs₁, -⟩, hxs⟩ := mem_thickening_iff.1 hx
-    have hxs' : ‖x - s‖ < min 1 (rR / 2) := by rwa [← dist_eq_norm]
-    have hd := hΦ a (x - s)
-    rw [map_sub, Prod.fst_sub, Prod.snd_sub] at hd
-    have hp₁ : (Φ a x).1 ∈ closedBall (0 : EuclideanSpace ℂ σ) rR := by
-      rw [mem_closedBall_zero_iff]
-      have := norm_le_insert' (Φ a x).1 (Φ a s).1
-      linarith [min_le_right rN (rR / 2), min_le_right 1 (rR / 2)]
-    have hΦ₂ (y : EuclideanSpace ℂ ρ) (i) : (Φ a y).2 i = y ((e a).symm (.inr i)) := by
-      simp [Φ, LinearIsometryEquiv.piLpCongrLeft_apply]
+  · -- regularity on the thickening: both parts of `Φ a` are `1`-Lipschitz
+    have hL₁ : LipschitzWith 1 fun y ↦ (Φ a y).1 :=
+      AddMonoidHomClass.lipschitz_of_bound_nnNorm
+        ((ContinuousLinearMap.fst ℂ _ _).comp (Φ a).toContinuousLinearMap) 1 fun v ↦ by
+          simpa [← NNReal.coe_le_coe] using (hΦ a v).1
+    have hL₂ : LipschitzWith 1 fun y ↦ (Φ a y).2 :=
+      AddMonoidHomClass.lipschitz_of_bound_nnNorm
+        ((ContinuousLinearMap.snd ℂ _ _).comp (Φ a).toContinuousLinearMap) 1 fun v ↦ by
+          simpa [← NNReal.coe_le_coe] using (hΦ a v).2
+    have hp₁ : (Φ a x).1 ∈ closedBall (0 : EuclideanSpace ℂ σ) rR :=
+      mem_closedBall_zero_iff.2 ((hL₁.norm_lt_of_mem_thickening (s := S a) (fun _ hy ↦ hy.1)
+        hx).le.trans (by linarith [min_le_right rN (rR / 2), min_le_right 1 (rR / 2)]))
     have hp₂ (i) : ‖(Φ a x).2 i‖ ≤ B + 1 := by
-      rw [hΦ₂]
-      exact (PiLp.norm_apply_lt_of_mem_thickening (fun y hy ↦ hΦ₂ y i ▸ hy.2 i) hx).le.trans
+      have hL : LipschitzWith 1 fun y ↦ (Φ a y).2 i := by
+        simpa [Function.comp_def] using (PiLp.lipschitzWith_apply i).comp hL₂
+      exact (hL.norm_lt_of_mem_thickening (s := S a) (fun _ hy ↦ hy.2 i) hx).le.trans
         (by linarith [min_le_left 1 (rR / 2)])
     obtain ⟨hc, hn, hd'⟩ := hCR g h ε hε hgh hb a (Φ a x) hp₁ hp₂
     refine ⟨hc.comp x ((Φ a).contDiff.restrict_scalars ℝ).contDiffAt,
