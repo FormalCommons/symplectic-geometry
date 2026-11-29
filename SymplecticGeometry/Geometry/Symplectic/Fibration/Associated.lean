@@ -5,8 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.FixedPoint
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Principal
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Circle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Curvature
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed
 public import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
@@ -79,6 +82,18 @@ on every fibre: this is Weinstein's construction.
   fibre inclusion `v ↦ [x, v]`.
 * `SymplecticGeometry.eq_associatedForm_iff`: the associated form is the only two-form on
   `P ×_G F` whose pull-back to `P × F` is Weinstein's form.
+* `SymplecticGeometry.restrictsTo_associatedForm`: the associated form restricts to `σ` along the
+  atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas`: it pulls back to `σ` along the fibre
+  inclusion of each chart over each point of its base set, which is `v ↦ [x, g⁻¹ • v]` for some
+  `x` and `g`.
+* `SymplecticGeometry.mpullback_chartedMk_left_associatedForm`,
+  `SymplecticGeometry.mpullback_proj_mpullback_fixedPointSection_associatedForm`: for a point `v₀`
+  fixed by `G`, the associated form pulls back along `x ↦ [x, v₀]`, and along the projection of
+  `P` followed by the section `b ↦ [p, v₀]`, to `μ(v₀)(F_A)`.
+* `SymplecticGeometry.IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm`: for
+  `G = Circle` and a circle connection form `α`, the associated form pulls back along the section
+  through `v₀` to `μ(v₀)(ξ₀)` times the curvature of `α` on the base, `ξ₀` being
+  `SymplecticGeometry.circleLieGenerator`.
 * `SymplecticGeometry.exists_isClosed_mpullback_eq_weinsteinForm`: Weinstein's construction.
 
 ## Implementation notes
@@ -582,6 +597,93 @@ theorem mpullback_associatedForm_fiber {σ : SmoothTwoForm IF F}
   rw [← momentMapCLM_apply μ hμ.toIsMomentMap.contMDiff_of_neg, map_zero]
   simp
 
+/-! ### The associated form along the atlas fibres and along fixed-point sections -/
+
+/-- The associated form **restricts to `σ` on the fibres of the atlas**
+`TauCeti.ManifoldTotalSpace.mapFiberAtlas`: its pull-back along the fibre inclusion of each chart,
+over each point of the chart's base set, is `σ`. That inclusion is `v ↦ [p, g⁻¹ • v]` for a point
+`p` over that point and its coordinate `g` in the chart of `P`, and `σ` is invariant. -/
+theorem restrictsTo_associatedForm {σ : SmoothTwoForm IF F}
+    {μ : F → Module.Dual ℝ (GroupLieAlgebra IG G)} (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
+    (hσG : ∀ g : G, SmoothForm.mpullback (fun v : F ↦ g • v)
+      (ContMDiffSMul.contMDiff_const_smul (I := IG) g) σ = σ)
+    {A : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) EG 1}
+    (hA : IsConnectionForm A) :
+    (ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).RestrictsTo σ
+      (associatedForm σ hμ hσG hA) := by
+  refine MapFiber.Atlas.restrictsTo_iff.2 fun b b' hb' ↦ ?_
+  obtain ⟨⟨_, p⟩, rfl⟩ := FiberBundle.surjective_proj G P b'
+  set g := (trivializationAt G P b ⟨_, p⟩).2
+  set x := ManifoldTotalSpace.homeomorph G P ⟨_, p⟩
+  have hg := ContMDiffSMul.contMDiff_const_smul (I := IG) (I' := IF) (n := ∞) (M := F) g⁻¹
+  have hx := AssociatedBundle.contMDiff_chartedMk_right ∞ IB IG IF (F := F) x
+  -- The fibre inclusion is `v ↦ [p, g⁻¹ • v]`.
+  have hc : ⇑(((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt
+        b).fiberInclusionMap hb') =
+      (fun v : F ↦ AssociatedBundle.chartedMk G F P (x, v)) ∘ fun v : F ↦ g⁻¹ • v :=
+    funext fun v ↦ by
+      rw [Function.comp_apply, AssociatedBundle.chartedMk_homeomorph,
+        ← AssociatedBundle.fiberInclusionMap_trivAt_mapFiberAtlas_smul hb' p, smul_inv_smul]
+  rw [hc, ← SmoothForm.mpullback_eq_iff (hx.comp hg), ← SmoothForm.mpullback_mpullback _ _ hg hx,
+    mpullback_associatedForm_fiber, hσG]
+
+/-- The associated form **along a fixed point**, read on `P`: for a point `v₀` of `F` fixed by `G`,
+the pull-back of the associated form along `x ↦ [x, v₀]` is `μ(v₀)(F_A)`, the curvature `F_A` of
+`A` paired with `μ(v₀)`. The fundamental vector fields vanish at `v₀`, so only the curvature term
+of Weinstein's form is left (`weinsteinForm_apply`). -/
+theorem mpullback_chartedMk_left_associatedForm {σ : SmoothTwoForm IF F}
+    {μ : F → Module.Dual ℝ (GroupLieAlgebra IG G)} (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
+    (hσG : ∀ g : G, SmoothForm.mpullback (fun v : F ↦ g • v)
+      (ContMDiffSMul.contMDiff_const_smul (I := IG) g) σ = σ)
+    {A : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) EG 1}
+    (hA : IsConnectionForm A) {v₀ : F} (hv₀ : ∀ g : G, g • v₀ = v₀) :
+    SmoothForm.mpullback (fun x : ManifoldTotalSpace G P ↦ AssociatedBundle.chartedMk G F P (x, v₀))
+        (AssociatedBundle.contMDiff_chartedMk_left ∞ IB IF v₀) (associatedForm σ hμ hσG hA) =
+      SmoothForm.mapCoeff (momentMapCLM μ hμ.toIsMomentMap.contMDiff_of_neg v₀)
+        (gaugeCurvature (GroupLieAlgebra.bracketL IG G) A) := by
+  have h := SmoothForm.mpullback_mpullback (fun x : ManifoldTotalSpace G P ↦ (x, v₀))
+    (AssociatedBundle.chartedMk G F P) (contMDiff_id.prodMk contMDiff_const)
+    (AssociatedBundle.contMDiff_chartedMk ∞ IB IG IF) (associatedForm σ hμ hσG hA)
+  rw [mpullback_chartedMk_associatedForm] at h
+  refine h.symm.trans ?_
+  refine SmoothBundleForm.ext_eval₂ fun x a b ↦ ?_
+  rw [SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_apply, SmoothForm.coe_mpullback,
+    TauCeti.mpullback_apply_pair, weinsteinForm_apply hμ,
+    Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left,
+    Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left]
+  -- The fundamental vector fields vanish at the fixed point `v₀`. The values of `A` lie in the
+  -- model space `EG`, which is the Lie algebra by definition.
+  have hX (ξ : EG) : fundamentalVectorField (I := IG) (G := G) IF ξ v₀ = 0 :=
+    fundamentalVectorField_eq_zero_of_forall_smul_eq hv₀ ξ
+  dsimp only
+  rw [hX, hX, add_zero, (σ.val v₀).map_coord_zero 0 rfl, zero_add, SmoothForm.coe_mapCoeff,
+    RoughForm.mapCoeff_apply, momentMapCLM_apply]
+
+/-- The associated form **along the section through a fixed point**: for a point `v₀` of `F`
+fixed by `G`, the pull-back of the associated form along the section `b ↦ [p, v₀]`
+(`TauCeti.AssociatedBundle.fixedPointSection`), pulled back further to the total space of `P`, is
+`μ(v₀)(F_A)`, the curvature `F_A` of `A` paired with `μ(v₀)`. -/
+theorem mpullback_proj_mpullback_fixedPointSection_associatedForm {σ : SmoothTwoForm IF F}
+    {μ : F → Module.Dual ℝ (GroupLieAlgebra IG G)} (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
+    (hσG : ∀ g : G, SmoothForm.mpullback (fun v : F ↦ g • v)
+      (ContMDiffSMul.contMDiff_const_smul (I := IG) g) σ = σ)
+    {A : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) EG 1}
+    (hA : IsConnectionForm A) {v₀ : F} (hv₀ : ∀ g : G, g • v₀ = v₀) :
+    SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG)
+        (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG).contMDiff
+        (SmoothForm.mpullback (fun b ↦ ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
+            ⟨b, AssociatedBundle.fixedPointSection G P hv₀ b⟩)
+          (AssociatedBundle.contMDiff_fixedPointSection ∞ IB IF hv₀)
+          (associatedForm σ hμ hσG hA)) =
+      SmoothForm.mapCoeff (momentMapCLM μ hμ.toIsMomentMap.contMDiff_of_neg v₀)
+        (gaugeCurvature (GroupLieAlgebra.bracketL IG G) A) := by
+  rw [SmoothForm.mpullback_mpullback]
+  refine (SmoothForm.mpullback_congr _ (AssociatedBundle.contMDiff_chartedMk_left ∞ IB IF v₀)
+    (funext fun x ↦ ?_) _).trans (mpullback_chartedMk_left_associatedForm hμ hσG hA hv₀)
+  rw [Function.comp_apply, ManifoldTotalSpace.coe_projContMDiffMap,
+    AssociatedBundle.fixedPointSection_eq_mk hv₀ ((ManifoldTotalSpace.homeomorph G P).symm x).snd,
+    AssociatedBundle.chartedMk_apply]
+
 /-- **Weinstein's construction.** Let `P` be a smooth principal `G`-bundle with a connection form
 `A`, and let `G` act on a manifold `F` preserving a closed two-form `σ`, with an equivariant moment
 map `μ` (in the sign convention `⟨dμ, ξ⟩ = -ι_{X_ξ} σ`, so that `-μ` is a moment map in Tau Ceti's
@@ -622,6 +724,57 @@ theorem exists_isClosed_mpullback_eq_weinsteinForm {σ : SmoothTwoForm IF F} (h�
   ⟨associatedForm σ hμ hσG hA, isClosed_associatedForm hσ hμ hσG hA,
     mpullback_chartedMk_associatedForm hμ hσG hA, mpullback_associatedForm_fiber hμ hσG hA,
     weinsteinForm_apply hμ A⟩
+
+end SymplecticGeometry
+
+/-! ### Circle bundles -/
+
+namespace SymplecticGeometry
+
+variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} [IB.Boundaryless] [TopologicalSpace B]
+  [ChartedSpace HB B] [IsManifold IB ∞ B]
+  {P : B → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ b, TopologicalSpace (P b)]
+  [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)]
+  {EF HF F : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
+  [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless] [TopologicalSpace F]
+  [ChartedSpace HF F] [IsManifold IF ∞ F] [MulAction Circle F] [ContinuousSMul Circle F]
+  [ContMDiffSMul (𝓡 1) IF ∞ Circle F]
+  [ContMDiffFiberBundle ∞ F (AssociatedBundle Circle P F) IB IF]
+
+/-- **The associated form along a fixed-point section of a circle bundle.** For a circle
+connection form `α` on a principal `Circle`-bundle and a point `v₀` of `F` fixed by `Circle`, the
+pull-back of the associated form of `α ξ₀`, for `ξ₀ = circleLieGenerator`, along the section
+`b ↦ [p, v₀]` is `μ(v₀)(ξ₀)` times the curvature `hα.curvature` of `α` on the base. -/
+theorem IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm
+    {σ : SmoothTwoForm IF F} {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
+    (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
+    (hσG : ∀ g : Circle, SmoothForm.mpullback (fun v : F ↦ g • v)
+      (ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) g) σ = σ)
+    {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+    (hα : IsCircleConnectionForm α) {v₀ : F} (hv₀ : ∀ g : Circle, g • v₀ = v₀) :
+    SmoothForm.mpullback (fun b ↦ ManifoldTotalSpace.homeomorph F (AssociatedBundle Circle P F)
+          ⟨b, AssociatedBundle.fixedPointSection Circle P hv₀ b⟩)
+        (AssociatedBundle.contMDiff_fixedPointSection ∞ IB IF hv₀)
+        (associatedForm σ hμ hσG (isConnectionForm_mapCoeff_iff.2 hα)) =
+      μ v₀ circleLieGenerator • hα.curvature := by
+  refine SmoothForm.mpullback_injective_of_surjective
+    (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff
+    (ManifoldTotalSpace.surjective_projContMDiffMap ∞ Circle P IB (𝓡 1))
+    ((ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1)).surjective_mfderiv
+      (by simp)) ?_
+  rw [mpullback_proj_mpullback_fixedPointSection_associatedForm, hα.gaugeCurvature_mapCoeff,
+    map_smul]
+  refine SmoothBundleForm.ext fun x w ↦ ?_
+  simp only [ManifoldTotalSpace.coe_projContMDiffMap, SmoothForm.coe_mapCoeff,
+    SmoothForm.coe_mpullback, RoughForm.mapCoeff_mapCoeff, RoughForm.mapCoeff_apply,
+    mpullback_apply, ContinuousLinearMap.comp_apply, momentMapCLM_apply,
+    SmoothBundleForm.smul_apply, ContinuousAlternatingMap.coe_smul, Pi.smul_apply, smul_eq_mul]
+  -- `toSpanSingleton ℝ ξ₀ c` is `c • ξ₀` for the scalar action of the model space
+  -- `EuclideanSpace ℝ (Fin 1)`, seen through the synonym `GroupLieAlgebra`, so `simp` does not
+  -- apply `map_smul` to it.
+  exact ((μ v₀).map_smul _ circleLieGenerator).trans (mul_comm _ _)
 
 end SymplecticGeometry
 

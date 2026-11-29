@@ -12,7 +12,6 @@ import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.ConvexCrossing
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataSigns
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.RadiusBound
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.StruweSlope
 
 /-!
@@ -36,9 +35,8 @@ Its hypotheses on the leaf come from the data:
   (`Real.tendsto_atTop_of_eq_sqrt_mul_sq_add`);
 * its slope is at least `14 / 15` on `(rₐ, 3 δ)`
   (`fourteen_div_fifteen_le_deriv_of_eq_gluedLeafFamily`, `CylinderLeaves/StruweSlope.lean`);
-* the leaf over `R` lies below `R / 8 + r₀ + δ` past `ψ u rₐ` (`leafOverR_le`,
-  `CylinderLeaves/RadiusBound.lean`), for which the lowest leaf `ψ u₀`, the leaf
-  `χ (-8 δ) = √(64 r² - 64 δ²)`, is nonnegative;
+* the leaf over `R` lies below `R / 8 + r₀ + δ` past `ψ u rₐ`
+  (`leafOverR_le_of_cylinderLeafData`, `CylinderLeaves/DataSigns.lean`);
 * its slope is at most `M₀` from `ψ u (3 δ)` on, and either below `1.55` past `ψ u rₐ` (the
   leaves `u ≤ u_B - ε`) or `100 (r₀ + δ) - 2 δ ≤ ψ u rₐ` (the leaves `u > u_B - ε`), by the
   clauses of the data.
@@ -133,16 +131,6 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData (hδ 
   have hconvu := (forall_isConvexShapeAt_and_lt_of_mem_union (u := u) (r := 5 * δ / 4 + 1)
     hδrₐ.le hconv (Or.inr ⟨⟨hu₀, hu.2⟩, by simp⟩) (fun _ h ↦ h.2) fun _ h ↦ ⟨h.1.1, h.2⟩).1
   have hψu := hψ₂.uncurry_left u huc
-  -- The lowest leaf is `χ (-8 δ)`, which is nonnegative.
-  have h₀ : ∀ r, 5 * δ / 4 ≤ r → 0 ≤ ψ (-64 * δ ^ 2) r := fun r _ ↦ by
-    have hs : signedSqrt (-64 * δ ^ 2) = -8 * δ := by
-      rw [← signedSqrt_mul_abs (-8 * δ), abs_of_neg (by linarith)]
-      ring_nf
-    rw [hkeep _ (by linarith), gluedLeafFamily_of_le_one (by nlinarith), hs, hχ₆]
-    exact Real.sqrt_nonneg _
-  have hstd : ∀ u' ∈ Icc (-64 * δ ^ 2) u₃, ∀ r, r₀ ≤ r → ψ u' r = √(64 * r ^ 2 + u') :=
-    fun u' hu' r hr ↦ by
-      rw [hkeep u' (by linarith [hu'.2]), hvstd u' ⟨hu'.1, by linarith [hu'.2]⟩ r hr]
   -- The radius `R₀ u` is `R_T` from `u_T` on.
   have hRu : R₀ u = 5 * (8 * (r₀ + 2 * δ)) := hR₀T (mem_Ici.2 hu.1)
   -- The curve `q u` is smooth in `R`: it is the curve of the profile of the leaf `u` alone.
@@ -175,8 +163,8 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData (hδ 
       ((hχ₂ 1 ⟨by linarith, le_rfl⟩).differentiableOn (by simp)) hχ₉ hu₃₀.le hδrₐ.le
       (by linarith [hr₀.2]) hu₃'u₂ hu₄₂.le hu₂δ (hε.trans (min_le_left _ _)) hψ₁ hψ₁₀ hkeep
       (Or.inr ⟨huc, hr.1, hr.2.le⟩))
-    (fun R' hR' ↦ leafOverR_le hδ.le hδrₐ hψ₂ hψ₃ hconv hstd h₀ le_rfl hu₃₀.le
-      (by linarith) ⟨hu₀, hu.2⟩ hR'.le fun _ ↦ hR')
+    (fun R' hR' ↦ leafOverR_le_of_cylinderLeafData hδ hχ₅ hχ₆ hr₀δ (by linarith) (by linarith)
+      hu₃'v.le hvstd hψ₂ hψ₃ hψ₅ hkeep ⟨hu₀, hu.2⟩ hR')
     (hM₁ u huc) ?_ hR
   rcases le_or_gt u (uB - ε) with h | h
   · exact Or.inl (hM₃ u ⟨hu₀, h⟩)
