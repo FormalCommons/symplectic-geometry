@@ -187,6 +187,13 @@ theorem norm_reading (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpa
     ‖D.reading k x s z‖ = ‖s ((D.chart k x).symm z)‖ := by
   rw [reading_def, LinearIsometryEquiv.norm_map, LinearIsometryEquiv.norm_map]
 
+/-- The reading preserves inner products: at `z`, the inner product of the readings of `s` and
+`t` is that of the values of `s` and `t` at `(D.chart k x).symm z`. -/
+theorem inner_reading (k : ℕ) (x : M) (s t : Π y, PowerBundle P k y) (z : StdSpace ι) :
+    inner ℂ (D.reading k x s z) (D.reading k x t z) =
+      inner ℂ (s ((D.chart k x).symm z)) (t ((D.chart k x).symm z)) := by
+  simp only [reading_def, LinearIsometryEquiv.inner_map_map]
+
 /-- The **`r`-jet norm at `x`** of a section `s` of `PowerBundle P k`: the jet norm
 `SymplecticGeometry.jetNormAt ℝ r` at `0` of the reading of `s` in the chart and the frame
 centred at `x`, that is, the sum over the orders `j ≤ r` of the norms of its `j`-th derivatives

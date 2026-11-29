@@ -410,8 +410,9 @@ matching `zeroOnePart`.
 
 **The reading.** `D.quotientReading k x s : StdSpace ι → ℂ` is the quotient
 of the readings, `D.reading k x (fun y ↦ (s y).2) z / D.reading k x (fun y ↦ (s y).1) z`.
-The frame cancels: `quotientReading_eq_pencilQuotient` (for `k₀ ≤ k`, it is
-`pencilQuotient k s ((D.chart k x).symm z)`, from `apply_eq_mk_reading_chart`).
+The frame cancels: `quotientReading_eq_pencilQuotient` (for every `z`, it is
+`pencilQuotient k s ((D.chart k x).symm z)`, from `inner_reading` and
+`norm_reading`).
 The Gaussian cancels too: where the readings are `qᵢ * exp (-‖·‖ ^ 2 / 4)`,
 as in `Pair/PeakQuotient.lean`, the reading is `q₁ / q₀`, so the local step
 needs no counterpart of 25k's `delReading_mul_gaussian`.
