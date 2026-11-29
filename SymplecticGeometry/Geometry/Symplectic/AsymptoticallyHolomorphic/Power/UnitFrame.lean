@@ -161,6 +161,13 @@ theorem connectionCovector_of_eq_zero {u : Π y, PowerBundle P k y} {y : B} (hy 
   ext v
   simp [connectionCovector_apply, hy]
 
+/-- The connection covector is even in the section: `u` and `-u` have the same covector. -/
+@[simp]
+theorem connectionCovector_neg (u : Π y, PowerBundle P k y) (y : B) :
+    connectionCovector α k (-u) y = connectionCovector α k u y := by
+  ext v
+  simp [connectionCovector_apply]
+
 /-- On a section `u` of `PowerBundle P k` that is differentiable at `y` and has norm one near
 `y`, the connection `D_k` acts at `y` by an imaginary multiple of `u y`:
 `D_k u y v = (i β_y v) • u y`, for the connection covector `β_y v = ⟪i u y, D_k u y v⟫`. -/

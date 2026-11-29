@@ -198,6 +198,16 @@ theorem powerConnection_apply (s : Π x, PowerBundle P k x) (x : B) :
     powerConnection α k s x = powerConnectionAt α k x s x :=
   CovariantDerivative.ofIsCovariantDerivativeOnOfMem_apply _ _ s x
 
+/-- `D_k` commutes with negation, on every section: the flat derivative of the preferred frame
+negates the derivatives of the coefficients, which needs no differentiability. -/
+@[simp]
+theorem powerConnection_neg (s : Π x, PowerBundle P k x) (x : B) :
+    powerConnection α k (-s) x = -powerConnection α k s x := by
+  ext v
+  simp only [powerConnection_apply, powerConnectionAt_def, add_apply, neg_apply,
+    frameCovariantDerivative_apply, powerConnectionForm_apply, Pi.neg_apply, map_neg,
+    mvfderiv_neg, neg_smul, Finset.sum_neg_distrib, neg_add]
+
 /-- **The connection in the preferred frame.** If a section `s` of `PowerBundle P k` reads
 `[σ_x, f]` near `x`, where `σ_x` is the preferred local section of `P` at `x`, and `f` is
 differentiable at `x`, then `D_k s` at `x` is `[σ_x x, df_x + i k (σ_x^* α)_x f(x)]`. -/
