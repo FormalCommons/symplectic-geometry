@@ -21,8 +21,10 @@ homotopic through loops, the base point being allowed to move:
 `(γ : C(I, X)).HomotopicWith γ' fun p ↦ p 0 = p 1`. This is the easy half of the comparison
 between based and free homotopy classes of loops; Tau Ceti's
 `Path.exists_trans_homotopic_trans_of_homotopicWith` and `Path.homotopicWith_trans_trans_symm`
-give the rest. In particular a loop that is homotopic with fixed ends to the constant loop is
-null-homotopic as a map from the circle, through Tau Ceti's `Path.toCircle`, which sends the
+give the rest. Read as maps from the circle through Tau Ceti's `Path.toCircle`, such loops are
+freely homotopic, by Tau Ceti's `Path.Homotopic.joined_toCircle` and
+`ContinuousMap.homotopic_iff_joined`. In particular a loop that is homotopic with fixed ends to
+the constant loop is null-homotopic as a map from the circle, since `Path.toCircle` sends the
 constant loop to a constant map (`Path.toCircle_refl`).
 
 Conversely, a homotopy of loops whose base point runs along a known path `δ` gives a homotopy
@@ -34,6 +36,8 @@ exists; here the track `δ` is given, so that it can be identified.
 ## Main results
 
 * `Path.Homotopic.homotopicWith`: a homotopy with fixed ends is a homotopy through loops.
+* `Path.Homotopic.toCircle`: loops homotopic with fixed ends are freely homotopic as maps from
+  the circle.
 * `Path.Homotopic.nullhomotopic_toCircle`: a loop homotopic to the constant loop is
   null-homotopic as a map from the circle.
 * `Path.trans_homotopic_trans_of_homotopy`: a homotopy of loops whose ends both follow `δ` gives
@@ -63,12 +67,16 @@ theorem homotopicWith {γ γ' : Path x x} (h : γ.Homotopic γ') :
   obtain ⟨F⟩ := h
   exact ⟨{ toHomotopy := F.toHomotopy, prop' := fun s ↦ by simp }⟩
 
+/-- Loops at `x` that are homotopic with fixed ends are freely homotopic as maps from the circle
+(`Path.toCircle`). -/
+theorem toCircle {γ γ' : Path x x} (h : γ.Homotopic γ') : γ.toCircle.Homotopic γ'.toCircle :=
+  ContinuousMap.homotopic_iff_joined.2 h.joined_toCircle
+
 /-- A loop at `x` that is homotopic with fixed ends to the constant loop is null-homotopic as a
 map from the circle (`Path.toCircle`). -/
 theorem nullhomotopic_toCircle {γ : Path x x} (h : γ.Homotopic (Path.refl x)) :
-    γ.toCircle.Nullhomotopic := by
-  refine ⟨x, ContinuousMap.homotopic_iff_joined.2 ?_⟩
-  simpa only [Path.toCircle_refl] using h.joined_toCircle
+    γ.toCircle.Nullhomotopic :=
+  ⟨x, by simpa only [Path.toCircle_refl] using h.toCircle⟩
 
 end Path.Homotopic
 
