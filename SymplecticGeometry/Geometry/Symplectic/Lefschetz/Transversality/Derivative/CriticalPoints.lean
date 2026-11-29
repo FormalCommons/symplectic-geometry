@@ -10,11 +10,11 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.B
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
+import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
-import TauCeti.Analysis.Holder.MeanValue
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 
@@ -72,8 +72,8 @@ point `y` where `∂̄` dominates, the counterparts for the pencil quotient of t
   `IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading` (in
   `AsymptoticallyHolomorphic/ChartChange.lean`) keeps the reading of the
   first component above `η / 2` on the ball of radius `2 * R`, so
-  `exists_forall_jetNormAt_quotientDelReading_le` bounds the `2`-jet of `u` there, and Tau Ceti's
-  `Convex.holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le` concludes. This follows the
+  `exists_forall_jetNormAt_quotientDelReading_le` bounds the `2`-jet of `u` there, and
+  `Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le` concludes. This follows the
   proof of `IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le`, as the first two
   follow `IsAsymptoticallyHolomorphic.exists_norm_delReading_zero_le` and
   `IsUniformlyTransverseDel.eventually_mul_norm_le_norm_fderiv_delReading`.
@@ -662,7 +662,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le
   set u := D.quotientDelReading k y (s k)
   -- On the ball of radius `2 * R`, `u` is `C²` with second derivative at most `C`.
   have hf : ∀ z ∈ Metric.ball (0 : StdSpace ι) (2 * R),
-      ContDiffAt ℝ 2 u z ∧ ‖iteratedFDeriv ℝ 2 u z‖ ≤ (max C 0).toNNReal := by
+      ContDiffAt ℝ 2 u z ∧ ‖iteratedFDeriv ℝ 2 u z‖ ≤ max C 0 := by
     intro z hz
     have hz1 : z ∈ Metric.ball (0 : StdSpace ι) 1 := Metric.ball_subset_ball (by linarith) hz
     have hzk : z ∈ Metric.ball (0 : StdSpace ι) (ρ₀ * √k) := Metric.ball_subset_ball hkρ.le hz1
@@ -672,7 +672,6 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le
     refine ⟨D.contDiffAt_quotientDelReading (n := 2) (D.ball_subset_target hk y hzk)
       (hc₀.of_le (by simp)) (hc₁.of_le (by simp))
       (norm_pos_iff.1 ((half_pos hη).trans_le hz2)), ?_⟩
-    refine le_trans ?_ (Real.le_coe_toNNReal _)
     calc ‖iteratedFDeriv ℝ 2 u z‖ ≤ jetNormAt ℝ 2 u z :=
           norm_iteratedFDeriv_le_jetNormAt le_rfl u z
       _ ≤ C := hC hk y (s k) hzk (hc₀.of_le (by simp)) (hc₁.of_le (by simp))
@@ -682,11 +681,10 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le
   have hz2 : z ∈ Metric.ball (0 : StdSpace ι) (2 * R) :=
     Metric.closedBall_subset_ball (by linarith) hz
   refine ⟨(hf z hz2).1.differentiableAt (by norm_num), ?_⟩
-  have hL := Convex.holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le (convex_ball 0 (2 * R))
-    (α := 1) le_rfl subset_rfl (fun w hw ↦ (hf w hw).1) (fun w hw ↦ (hf w hw).2)
-  have h := hL.dist_le hz2 (Metric.mem_ball_self (by positivity))
-  simp [dist_eq_norm] at h
-  refine h.trans ?_
+  refine ((convex_ball (0 : StdSpace ι) (2 * R)).norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le
+    (fun w hw ↦ (hf w hw).1) (fun w hw ↦ (hf w hw).2)
+    (Metric.mem_ball_self (by positivity)) hz2).trans ?_
+  rw [sub_zero]
   gcongr
   linarith
 

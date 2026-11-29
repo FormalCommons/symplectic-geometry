@@ -104,6 +104,13 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   for `g` real `C³` at `x`, `‖\bar∂_w ∂_v ∂_u g(x)‖` is at most `‖D²(\bar∂_w g)(x)‖ ‖u‖ ‖v‖`, since
   `TauCeti.wirtingerDeriv_conjWirtingerDeriv_comm`, applied at `x` and near it, moves `\bar∂_w`
   inside both `∂`.
+* `ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_single_le`,
+  `ContDiffAt.norm_fderiv_wirtingerDeriv_apply_single_le`,
+  `ContDiffAt.norm_wirtingerDeriv_wirtingerDeriv_apply_single_le`,
+  `ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_apply_single_apply_le`,
+  `ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_single_apply_le`: on
+  `EuclideanSpace ℂ σ`, the bounds above with coordinate vectors `eᵢ`, `eⱼ` in place of `u`, `v`,
+  where the factors `‖eᵢ‖ = ‖eⱼ‖ = 1` drop out.
 * `TauCeti.fderiv_complexAntilinearPartL_fderiv`,
   `TauCeti.norm_fderiv_complexAntilinearPartL_fderiv`: at every point, the derivative of
   `y ↦ complexAntilinearPartL (Dg(y))`, a map into the real-linear operators, is that of `\bar∂g`
@@ -489,6 +496,16 @@ theorem _root_.ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le {x : V} {k
     (fun Ψ ↦ by simpa [L, mul_comm] using Ψ.norm_complexLinearPart_apply_le u)
     (hg.fderiv_right (by norm_cast)) le_rfl
 
+/-- On `EuclideanSpace ℂ σ`, for `g` real `C^(k+1)` at `x`, the `k`-th derivative at `x` of
+`y ↦ ∂g(y) eᵢ`, for the coordinate vector `eᵢ`, has norm at most `‖D^(k+1)g(x)‖`. -/
+theorem _root_.ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_single_le {σ : Type*}
+    [Fintype σ] [DecidableEq σ] {g : EuclideanSpace ℂ σ → W} {x : EuclideanSpace ℂ σ} {k : ℕ}
+    (hg : ContDiffAt ℝ (k + 1) g x) (i : σ) :
+    ‖iteratedFDeriv ℝ k (fun y ↦ wirtingerDeriv g y (EuclideanSpace.single i 1)) x‖ ≤
+      ‖iteratedFDeriv ℝ (k + 1) g x‖ := by
+  simpa only [PiLp.norm_single, norm_one, mul_one] using
+    hg.norm_iteratedFDeriv_wirtingerDeriv_apply_le (EuclideanSpace.single i (1 : ℂ))
+
 /-- For `g` real `C²` at `x`, the derivative at `x` of `y ↦ ∂g(y) u` has norm at most
 `‖D²g(x)‖ ‖u‖`: the case `k = 1` of
 `ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le`. -/
@@ -498,6 +515,17 @@ theorem _root_.ContDiffAt.norm_fderiv_wirtingerDeriv_apply_le {x : V} (hg : Cont
   simpa only [norm_iteratedFDeriv_one] using
     hg.norm_iteratedFDeriv_wirtingerDeriv_apply_le (k := 1) u
 
+/-- On `EuclideanSpace ℂ σ`, for `g` real `C²` at `x`, the derivative at `x` of
+`y ↦ ∂g(y) eᵢ`, for the coordinate vector `eᵢ`, has norm at most `‖D²g(x)‖`: the case `k = 1`
+of `ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_single_le`. -/
+theorem _root_.ContDiffAt.norm_fderiv_wirtingerDeriv_apply_single_le {σ : Type*} [Fintype σ]
+    [DecidableEq σ] {g : EuclideanSpace ℂ σ → W} {x : EuclideanSpace ℂ σ}
+    (hg : ContDiffAt ℝ 2 g x) (i : σ) :
+    ‖fderiv ℝ (fun y ↦ wirtingerDeriv g y (EuclideanSpace.single i 1)) x‖ ≤
+      ‖iteratedFDeriv ℝ 2 g x‖ := by
+  simpa only [norm_iteratedFDeriv_one] using
+    hg.norm_iteratedFDeriv_wirtingerDeriv_apply_single_le (k := 1) i
+
 /-- For `g` real `C²` at `x`, the second Wirtinger derivative `∂_v ∂_u g` at `x` has norm at most
 `‖D²g(x)‖ ‖u‖ ‖v‖`. -/
 theorem _root_.ContDiffAt.norm_wirtingerDeriv_wirtingerDeriv_apply_le {x : V}
@@ -506,6 +534,17 @@ theorem _root_.ContDiffAt.norm_wirtingerDeriv_wirtingerDeriv_apply_le {x : V}
       ‖iteratedFDeriv ℝ 2 g x‖ * ‖u‖ * ‖v‖ :=
   (norm_wirtingerDeriv_apply_le _ x v).trans
     (mul_le_mul_of_nonneg_right (hg.norm_fderiv_wirtingerDeriv_apply_le u) (norm_nonneg v))
+
+/-- On `EuclideanSpace ℂ σ`, for `g` real `C²` at `x`, the second Wirtinger derivative `∂ⱼ ∂ᵢ g`
+at `x`, along the coordinate vectors `eᵢ` and `eⱼ`, has norm at most `‖D²g(x)‖`. -/
+theorem _root_.ContDiffAt.norm_wirtingerDeriv_wirtingerDeriv_apply_single_le {σ : Type*}
+    [Fintype σ] [DecidableEq σ] {g : EuclideanSpace ℂ σ → W} {x : EuclideanSpace ℂ σ}
+    (hg : ContDiffAt ℝ 2 g x) (i j : σ) :
+    ‖wirtingerDeriv (fun y ↦ wirtingerDeriv g y (EuclideanSpace.single i 1)) x
+      (EuclideanSpace.single j 1)‖ ≤ ‖iteratedFDeriv ℝ 2 g x‖ := by
+  simpa only [PiLp.norm_single, norm_one, mul_one] using
+    hg.norm_wirtingerDeriv_wirtingerDeriv_apply_le (EuclideanSpace.single i (1 : ℂ))
+      (EuclideanSpace.single j 1)
 
 /-- For `g` real `C²` at `x`, the derivative `\bar∂_w ∂_u g` at `x` has norm at most
 `‖D(\bar∂_w g)(x)‖ ‖u‖`, where `\bar∂_w g = fun y ↦ \bar∂g(y) w`: the mixed Wirtinger
@@ -517,6 +556,17 @@ theorem _root_.ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_apply_apply_le 
       ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv g y w) x‖ * ‖u‖ := by
   rw [← wirtingerDeriv_conjWirtingerDeriv_comm hg]
   exact norm_wirtingerDeriv_apply_le _ x u
+
+/-- On `EuclideanSpace ℂ σ`, for `g` real `C²` at `x`, the derivative `\bar∂_w ∂ᵢ g` at `x`, along
+the coordinate vector `eᵢ`, has norm at most `‖D(\bar∂_w g)(x)‖`, where
+`\bar∂_w g = fun y ↦ \bar∂g(y) w`. -/
+theorem _root_.ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_apply_single_apply_le
+    {σ : Type*} [Fintype σ] [DecidableEq σ] {g : EuclideanSpace ℂ σ → W}
+    {x : EuclideanSpace ℂ σ} (hg : ContDiffAt ℝ 2 g x) (i : σ) (w : EuclideanSpace ℂ σ) :
+    ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv g y (EuclideanSpace.single i 1)) x w‖ ≤
+      ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv g y w) x‖ := by
+  simpa only [PiLp.norm_single, norm_one, mul_one] using
+    hg.norm_conjWirtingerDeriv_wirtingerDeriv_apply_apply_le (EuclideanSpace.single i (1 : ℂ)) w
 
 /-- For `g` real `C³` at `x`, the derivative `\bar∂_w ∂_v ∂_u g` at `x` has norm at most
 `‖D²(\bar∂_w g)(x)‖ ‖u‖ ‖v‖`, where `\bar∂_w g = fun y ↦ \bar∂g(y) w`: the mixed Wirtinger
@@ -536,6 +586,20 @@ theorem _root_.ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_
   have hw : ContDiffAt ℝ 2 (fun y ↦ conjWirtingerDeriv g y w) x :=
     hg.conjWirtingerDeriv_apply (m := 2) le_rfl w
   exact hw.norm_wirtingerDeriv_wirtingerDeriv_apply_le u v
+
+/-- On `EuclideanSpace ℂ σ`, for `g` real `C³` at `x`, the derivative `\bar∂_w ∂ⱼ ∂ᵢ g` at `x`,
+along the coordinate vectors `eᵢ` and `eⱼ`, has norm at most `‖D²(\bar∂_w g)(x)‖`, where
+`\bar∂_w g = fun y ↦ \bar∂g(y) w`. -/
+theorem
+    _root_.ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_single_apply_le
+    {σ : Type*} [Fintype σ] [DecidableEq σ] {g : EuclideanSpace ℂ σ → W}
+    {x : EuclideanSpace ℂ σ} (hg : ContDiffAt ℝ 3 g x) (i j : σ) (w : EuclideanSpace ℂ σ) :
+    ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv
+      (fun y' ↦ wirtingerDeriv g y' (EuclideanSpace.single i 1)) y (EuclideanSpace.single j 1))
+        x w‖ ≤ ‖iteratedFDeriv ℝ 2 (fun y ↦ conjWirtingerDeriv g y w) x‖ := by
+  simpa only [PiLp.norm_single, norm_one, mul_one] using
+    hg.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_apply_le
+      (EuclideanSpace.single i (1 : ℂ)) (EuclideanSpace.single j 1) w
 
 /-- For `g` real `C²` at `x` and at `y`, the derivatives of `z ↦ ∂g(z) u` at `x` and `y` differ
 by at most `‖D²g(x) - D²g(y)‖ ‖u‖`, where `D²g` is `iteratedFDeriv ℝ 2 g`. -/
