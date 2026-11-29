@@ -291,20 +291,11 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
   set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
     (D.connectionReading k x s z)
   have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz
-  have hy : (D.chart k x).symm z ∈ (D.chart k x).source := (D.chart k x).map_target hzt
   -- `J_z` squares to `-1`, so the complex-linear part `ℓ` is complex linear for `J_z`.
-  have hJJ (v : StdSpace ι) : Jz (Jz v) = -v := by
-    have hψ : MDifferentiableAt I 𝓘(ℝ, StdSpace ι) (D.chart k x) ((D.chart k x).symm z) :=
-      (D.chart k x).mdifferentiableAt (by simp) hy
-    have hψs : MDifferentiableAt 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z :=
-      (D.chart k x).symm.mdifferentiableAt (by simp) (by simpa using hzt)
-    have h := (J.toContMDiff ⊤).chartPushforward_apply_chartPushforward_apply
-      (D.chart k x).toOpenPartialHomeomorph hzt hψ hψs v
-    rwa [SmoothAlmostComplexStructure.toContMDiff_chartPushforward] at h
-  have hℓJ := isComplexLinear_complexLinearPartContinuousLinearMap
-    (ContinuousLinearMap.ext hJJ) (Complex.smulIEquiv_comp_smulIEquiv ℂ)
+  have hℓJ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
+    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hzt ▸
+      ((D.chart k x).pushforwardAt J hzt).toContinuousLinearMap_mul_self)
     (D.connectionReading k x s z)
-  rw [Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at hℓJ
   have hdi (i : ι) : D.delReading k x s z i =
       ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
     rw [delReading_def, PiLp.toLp_apply, modelDelWith_def, ← connectionReading_def]
@@ -384,13 +375,11 @@ theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     ext i
     rw [delReading_apply, hJ, LinearMap.coe_toContinuousLinearMap, PiLp.toLp_apply,
       modelDel_apply_eq_complexLinearPart, connectionReading_def]
-  have hJ₀ := isComplexLinear_complexLinearPartContinuousLinearMap
-    (stdComplexStructure ι).toContinuousLinearMap_mul_self (Complex.smulIEquiv_comp_smulIEquiv ℂ)
-    (modelConnection (D.reading k x s) 0)
+  have hJ₀ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
+    (stdComplexStructure ι).toContinuousLinearMap_mul_self (modelConnection (D.reading k x s) 0)
   rw [← modelDelWith_def
       (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap),
-    ← modelDel_def, LinearMap.coe_toContinuousLinearMap,
-    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at hJ₀
+    ← modelDel_def, LinearMap.coe_toContinuousLinearMap] at hJ₀
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs,
     norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single hJ₀, hdel]
 

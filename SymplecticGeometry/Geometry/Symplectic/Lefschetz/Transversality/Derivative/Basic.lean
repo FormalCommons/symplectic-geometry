@@ -334,14 +334,9 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
     (fderiv ℝ f z)
   have hf : DifferentiableAt ℝ f z := D.differentiableAt_quotientReading h₀ h₁ hne
   -- `J_z` squares to `-1`, so the complex-linear part `ℓ` is complex linear for `J_z`.
-  have hJJ (v : StdSpace ι) : Jz (Jz v) = -v := by
-    have h := (D.chart k x).pushforwardEndomorphism_apply_pushforwardEndomorphism J hz v
-    rw [← J.chartPushforward_toOpenPartialHomeomorph] at h
-    -- `h` negates in `TangentSpace 𝓘(ℝ, StdSpace ι) z`, which is `StdSpace ι` by definition.
-    exact h
-  have hℓJ := isComplexLinear_complexLinearPartContinuousLinearMap
-    (ContinuousLinearMap.ext hJJ) (Complex.smulIEquiv_comp_smulIEquiv ℂ) (fderiv ℝ f z)
-  rw [Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at hℓJ
+  have hℓJ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
+    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hz ▸
+      ((D.chart k x).pushforwardAt J hz).toContinuousLinearMap_mul_self) (fderiv ℝ f z)
   have hdi (i : ι) : D.quotientDelReading k x s z i =
       ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
     rw [quotientDelReading_def, PiLp.toLp_apply]

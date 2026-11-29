@@ -10,6 +10,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Analysis.Normed.Operator.ComplexLinearPart
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+public import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Topology.Instances.RealVectorSpace
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
@@ -62,8 +63,13 @@ for `J` and `J'` (`TauCeti.isComplexLinear_complexLinearPartContinuousLinearMap`
 `TauCeti.isComplexAntilinear_complexAntilinearPart`),
 and each vanishes on the maps of the other kind
 (`TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_eq_zero`,
-`TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero`). For multiplication by
-`i` on complex normed spaces, `TauCeti.complexAntilinearPartContinuousLinearMap` is Tau Ceti's
+`TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero`). When `J'` is
+multiplication by `i` on a complex normed space `W`, the same holds with the almost complex
+structure `TauCeti.AlmostComplexStructure.ofComplexModule W` in place of `J'`
+(`TauCeti.isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap`,
+`TauCeti.isComplexAntilinear_ofComplexModule_complexAntilinearPartContinuousLinearMap`).
+For multiplication by `i` on complex normed spaces,
+`TauCeti.complexAntilinearPartContinuousLinearMap` is Tau Ceti's
 `ContinuousLinearMap.complexAntilinearPartL`
 (`ContinuousLinearMap.complexAntilinearPartL_eq_complexAntilinearPartContinuousLinearMap`).
 For fields of endomorphisms and of operators that are `C^n` at a point, the
@@ -428,6 +434,38 @@ theorem IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero {J : V 
       h.complexLinearPart_eq_zero
         (mul_self_map_of_mul_self_eq_neg_one ContinuousLinearMap.toLinearMapRingHom hJ'),
       ContinuousLinearMap.toLinearMap_zero]
+
+section SmulI
+
+variable [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W]
+
+/-- For multiplication by `i` on a complex normed space `W`, the value at `F` of
+`TauCeti.complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W)` is complex linear for `J`
+and the almost complex structure `TauCeti.AlmostComplexStructure.ofComplexModule W`, when `J`
+squares to `-1`. -/
+theorem isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap {J : V →L[ℝ] V}
+    (hJ : J ∘L J = -1) (F : V →L[ℝ] W) :
+    IsComplexLinear (J : V →ₗ[ℝ] V) (AlmostComplexStructure.ofComplexModule W).toLinearMap
+      (complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F :
+        V →ₗ[ℝ] W) := by
+  rw [← Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+  exact isComplexLinear_complexLinearPartContinuousLinearMap hJ
+    (Complex.smulIEquiv_comp_smulIEquiv W) F
+
+/-- For multiplication by `i` on a complex normed space `W`, the value at `F` of
+`TauCeti.complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W)` is complex antilinear
+for `J` and the almost complex structure `TauCeti.AlmostComplexStructure.ofComplexModule W`, when
+`J` squares to `-1`. -/
+theorem isComplexAntilinear_ofComplexModule_complexAntilinearPartContinuousLinearMap
+    {J : V →L[ℝ] V} (hJ : J ∘L J = -1) (F : V →L[ℝ] W) :
+    IsComplexAntilinear (J : V →ₗ[ℝ] V) (AlmostComplexStructure.ofComplexModule W).toLinearMap
+      (complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F :
+        V →ₗ[ℝ] W) := by
+  rw [← Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+  exact isComplexAntilinear_complexAntilinearPartContinuousLinearMap hJ
+    (Complex.smulIEquiv_comp_smulIEquiv W) F
+
+end SmulI
 
 /-- For a field `J` of continuous endomorphisms of `V` and a field `F` of operators `V →L[ℝ] W`,
 both `C^n` at `x`, the field of complex-antilinear parts
