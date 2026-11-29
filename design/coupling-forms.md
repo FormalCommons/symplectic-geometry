@@ -197,7 +197,7 @@ Holonomy around loops that bound discs. About 450 lines.
   `hasHamiltonianDiscHolonomy_iff_forall_exists`: for a symplectic atlas
   one chart per loop suffices, by `parallelTransportIn_coordChange` and Tau
   Ceti's `TauCeti.SmoothForm.mul_mul_inv_mem_hamiltonianGroup`.
-- `TauCeti.IsEhresmannConnection.holonomyDiffeotopy hD hf hfp he he_symm hΔ hx`,
+- `TauCeti.IsEhresmannConnection.holonomyDiffeotopy hD hf hfp he hΔ hx`,
   for `π` smooth and proper, a smooth disc `Δ` with centre `x` and a smooth
   trivialization `e` with `x ∈ e.baseSet`: the
   diffeotopy `TauCeti.Diffeotopy IF ∞ F` whose slice at `s` is

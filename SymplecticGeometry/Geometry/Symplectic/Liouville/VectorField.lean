@@ -40,10 +40,11 @@ every `x`, then `Y` is a Liouville vector field of `Φ^* σ`
 (`TauCeti.IsLiouvilleVectorField.mpullback`). The form need not be closed, the differential of
 `Φ` need not be invertible, and the models are arbitrary models with corners, so this applies
 for instance to the inclusion of a regular sublevel set, a manifold with boundary, into the
-ambient manifold. In particular, a `C¹` Liouville field of the restriction of `σ` to an open
-set restricts to one on every smaller open set
-(`TauCeti.IsLiouvilleVectorField.mpullback_inclusion`), and a `C^n` one, with `1 ≤ n`, to a `C^n`
-one (`TauCeti.IsLiouvilleVectorField.contMDiff_and_mpullback_inclusion`).
+ambient manifold. In particular, a `C¹` Liouville field of any smooth two-form on an open set
+restricts to one, of the restricted form, on every smaller open set
+(`TauCeti.IsLiouvilleVectorField.mpullback_inclusion`), and a `C^n` Liouville field of the
+restriction of `σ`, with `1 ≤ n`, to a `C^n` one
+(`TauCeti.IsLiouvilleVectorField.contMDiff_and_mpullback_inclusion`).
 
 The proof applies the naturality of the Lie derivative along related fields,
 `TauCeti.mpullback_mlieDerivForm_of_related`: `Φ^* (L_X σ) = L_Y (Φ^* σ)`.
@@ -167,24 +168,19 @@ theorem IsLiouvilleVectorField.mpullback {Φ : M' → M} (hΦ : ContMDiff I' I �
     ← mpullback_mlieDerivForm_of_related (k := 2) (hΦ.of_le (by simp))
       (σ.isSmoothForm.of_le (by simp)) hX hY hXY, isLiouvilleVectorField_iff.mp hXσ]
 
-/-- **Liouville fields restrict to smaller open sets.** Let `U₀ ≤ U` be open subsets of `M`, `σ`
-a smooth two-form on `M`, and `X` a `C¹` vector field on `U` that is a Liouville vector field of
-the restriction of `σ` to `U`. Then the restriction `x ↦ X x` of `X` to `U₀` is a Liouville
-vector field of the restriction of `σ` to `U₀`. -/
+/-- **Liouville fields restrict to smaller open sets.** Let `U₀ ≤ U` be open subsets of `M`, `σ'`
+a smooth two-form on `U`, and `X` a `C¹` vector field on `U` that is a Liouville vector field of
+`σ'`. Then the restriction `x ↦ X x` of `X` to `U₀` is a Liouville vector field of the
+restriction of `σ'` to `U₀`. -/
 theorem IsLiouvilleVectorField.mpullback_inclusion {U U₀ : TopologicalSpace.Opens M}
-    (h : U₀ ≤ U) {σ : SmoothForm I M ℝ 2} {X : (x : U) → TangentSpace I x}
-    (hX : ContMDiff I I.tangent 1 (T% X))
-    (hXσ : IsLiouvilleVectorField
-      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ).val X) :
+    (h : U₀ ≤ U) {σ' : SmoothForm I U ℝ 2} {X : (x : U) → TangentSpace I x}
+    (hX : ContMDiff I I.tangent 1 (T% X)) (hXσ' : IsLiouvilleVectorField σ'.val X) :
     IsLiouvilleVectorField
-      (SmoothForm.mpullback (Subtype.val : U₀ → M) contMDiff_subtypeVal σ).val
-      fun x ↦ X (TopologicalSpace.Opens.inclusion h x) := by
-  -- Name the restricted field, so that rewriting the form keeps its type `(x : U₀) → T_x U₀`.
-  set Y : (x : U₀) → TangentSpace I x := fun x ↦ X (TopologicalSpace.Opens.inclusion h x)
-  have h' := hXσ.mpullback (contMDiff_inclusion h) hX (Y := Y)
+      (SmoothForm.mpullback (TopologicalSpace.Opens.inclusion h) (contMDiff_inclusion h) σ').val
+      fun x ↦ X (TopologicalSpace.Opens.inclusion h x) :=
+  hXσ'.mpullback (contMDiff_inclusion h) hX
     ((Manifold.contMDiff_tangentBundle_comp_inclusion h hX).mdifferentiable one_ne_zero)
     fun x ↦ Manifold.mfderiv_inclusion_apply h x _
-  rwa [SmoothForm.mpullback_inclusion_mpullback_subtypeVal] at h'
 
 /-- **Smooth Liouville fields restrict to smaller open sets.** Let `U₀ ≤ U` be open subsets of
 `M`, `σ` a smooth two-form on `M`, and `X` a `C^n` vector field on `U`, with `1 ≤ n`, that is a
@@ -200,8 +196,9 @@ theorem IsLiouvilleVectorField.contMDiff_and_mpullback_inclusion {n : ℕ∞ω} 
       IsLiouvilleVectorField
         (SmoothForm.mpullback (Subtype.val : U₀ → M) contMDiff_subtypeVal σ).val
         fun x ↦ X (TopologicalSpace.Opens.inclusion h x) :=
-  ⟨Manifold.contMDiff_tangentBundle_comp_inclusion h hX,
-    hXσ.mpullback_inclusion h (hX.of_le hn)⟩
+  ⟨Manifold.contMDiff_tangentBundle_comp_inclusion h hX, by
+    simpa only [SmoothForm.mpullback_inclusion_mpullback_subtypeVal] using
+      hXσ.mpullback_inclusion h (hX.of_le hn)⟩
 
 section LocalDiffeomorph
 
@@ -244,12 +241,9 @@ theorem IsLiouvilleVectorField.exists_mfderiv_apply_eq_of_isLocalDiffeomorphAt [
   have hX₀ : ContMDiff I I.tangent ∞ (T% X₀) :=
     Manifold.contMDiff_tangentBundle_comp_inclusion hU₀ hX'
   set X₁ := VectorField.mpullback I' I D.symm X₀
-  have hX₁ : ContMDiff I' I'.tangent ∞ (T% X₁) := by
-    have h := D.symm.isLocalDiffeomorph.contMDiffOn_mpullback (t := Set.univ)
-      hX₀.contMDiffOn (by simp)
-    rwa [Set.preimage_univ, contMDiffOn_univ] at h
-  have hL := (hX'σ'.mpullback (contMDiff_inclusion hU₀) (hX'.of_le (by simp)) (Y := X₀)
-    (hX₀.mdifferentiable (by simp)) fun x ↦ Manifold.mfderiv_inclusion_apply hU₀ x _).mpullback
+  have hX₁ : ContMDiff I' I'.tangent ∞ (T% X₁) :=
+    D.symm.isLocalDiffeomorph.contMDiff_mpullback hX₀ (by simp)
+  have hL := (hX'σ'.mpullback_inclusion hU₀ (hX'.of_le (by simp))).mpullback
     D.symm.contMDiff (hX₀.of_le (by simp)) (hX₁.mdifferentiable (by simp))
     (D.symm.mfderiv_apply_mpullback (by simp) X₀)
   refine ⟨U₁, by rw [hψΦ hpΦ]; exact Φ.map_source hpΦ, X₁, hX₁, ?_, ?_⟩
