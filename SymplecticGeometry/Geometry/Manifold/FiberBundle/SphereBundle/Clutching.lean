@@ -9,6 +9,8 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
 import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.SmoothLoop
+import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Smale
+import SymplecticGeometry.Geometry.Diffeomorphism.Smoothing
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Gluing
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
@@ -557,7 +559,7 @@ variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [I.Boundaryless] [T2Spac
 smooth atlas `A` with compact fibre `Z` and structure group `K`, a path-connected clopen set of
 diffeomorphisms of `Z` for the weak Whitney topology, such as `SymplecticGeometry.diffPlus` for
 an oriented $S^2$-bundle, over a nonempty compact surface `B` with a homological orientation `o`.
-Then there are finitely many coordinate discs `φ i` for `o`, whose coordinates are smooth on
+Then there are finitely many smooth coordinate discs `φ i` for `o`, whose coordinates are smooth on
 their images and whose closed discs are pairwise disjoint, points `b i` such that the closed disc
 of `φ i` lies in the base set of the chart `A.trivAt (b i)`, and a trivialization of `p` over a
 set containing the complement of the open discs, smooth with a smooth inverse for the smooth
@@ -571,6 +573,7 @@ theorem exists_coordinateDiscs_trivialization_compl {EB B : Type} [NormedAddComm
     (hKp : IsPathConnected (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z))) :
     ∃ (ι : Type) (_ : Finite ι) (φ : ι → CoordinateDisc o) (b : ι → B),
       (∀ i, ContMDiffOn 𝓘(ℝ, EB) 𝓘(ℝ, ℂ) ∞ (φ i).coord (range (φ i))) ∧
+      (∀ i, ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, EB) ∞ (φ i)) ∧
       Pairwise (Disjoint on fun i ↦ (φ i).disc) ∧ (∀ i, (φ i).disc ⊆ (A.trivAt (b i)).baseSet) ∧
       ∃ e₀ : Trivialization Z p, (⋃ i, (φ i).openDisc)ᶜ ⊆ e₀.baseSet ∧
         e₀.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A K := by
@@ -578,7 +581,7 @@ theorem exists_coordinateDiscs_trivialization_compl {EB B : Type} [NormedAddComm
   obtain ⟨φ, r, hdisj, hφ⟩ := hf.exists_superlevel_coordinateDiscs hdim o
     (U := fun x ↦ (A.trivAt x).baseSet)
     fun x ↦ (A.trivAt x).open_baseSet.mem_nhds (A.mem_baseSet_trivAt x)
-  choose _ hφ0 hcoord _ hcl hU hgt hfr hcrit using hφ
+  choose _ hφ0 hcoord hsmooth _ hcl hU hgt hfr hcrit using hφ
   have : Finite ↥(criticalPoints 𝓘(ℝ, EB) f ∩
       {q | manifoldMorseIndex 𝓘(ℝ, EB) f q = Module.finrank ℝ EB}) :=
     (hf.finite_criticalPoints.subset inter_subset_left).to_subtype
@@ -597,7 +600,7 @@ theorem exists_coordinateDiscs_trivialization_compl {EB B : Type} [NormedAddComm
   obtain ⟨e₀, he₀b, he₀⟩ := exists_trivialization_compl_discs hdim hA hAK hKc hKp hf
     (D := fun i ↦ (φ i).openDisc) (fun i ↦ (φ i).isOpen_openDisc) hgt
     (fun i z hz ↦ (hfr i z hz).le) hcrit'
-  exact ⟨_, inferInstance, φ, fun i ↦ i, hcoord, hdisj, hU, e₀, he₀b, he₀⟩
+  exact ⟨_, inferInstance, φ, fun i ↦ i, hcoord, hsmooth, hdisj, hU, e₀, he₀b, he₀⟩
 
 end CoordinateDiscs
 
@@ -711,6 +714,177 @@ theorem CoordinateDisc.exists_contMDiffOn_homotopy_mul_rotationLoop {S : Type}
       h₂1]
 
 end RotationLoop
+
+section RotationClutching
+
+open TauCeti
+open scoped TauCeti.ComplexManifold
+
+/-- **Making a clutching map a rotation loop near the edge of a disc.** Let `p : M → B` be a map
+to a surface with a smooth atlas `A` of fibre the Riemann sphere `OnePoint ℂ`, let `φ` be a
+smooth coordinate disc of `B` with a smooth coordinate on its range, and let `0 ≤ a < a' < 1`.
+Let `e₀` and `e₁` be trivializations of `p`, smooth with smooth inverses and with coordinate
+changes with the charts of `A` in `diffPlus`, such that the base set of `e₀` contains the image
+of the annulus `a < ‖z‖ < 1` and that of `e₁` contains the open disc of `φ`. Then for `ε = 0` or
+`ε = 1` there is a trivialization `e` over the open disc of `φ`, with the same properties, whose
+coordinate change with `e₀` over each point `x` of the image of `a' < ‖z‖ < 1` in the base set of
+`e₀` is the rotation `rotationLoop ε (φ.angle x)`. -/
+theorem CoordinateDisc.exists_trivialization_coordChange_eq_rotationLoop {EB B : Type}
+    [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB] [TopologicalSpace B]
+    [T2Space B] [ChartedSpace EB B] {o : HomologicalOrientation B EB 2} {p : M → B}
+    {A : TauCeti.MapFiber.Atlas (OnePoint ℂ) p} (φ : CoordinateDisc o)
+    (hφ : ContMDiffOn 𝓘(ℝ, EB) 𝓘(ℝ, ℂ) ∞ φ.coord (range φ))
+    (hφ' : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, EB) ∞ φ) {a a' : ℝ} (ha : 0 ≤ a) (haa' : a < a')
+    (ha' : a' < 1) {e₀ e₁ : Trivialization (OnePoint ℂ) p}
+    (he₀ : e₀.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A diffPlus)
+    (he₁ : e₁.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A diffPlus)
+    (he₀A : φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1} ⊆ e₀.baseSet)
+    (he₁D : φ.openDisc ⊆ e₁.baseSet) :
+    ∃ (ε : ℤ) (e : Trivialization (OnePoint ℂ) p), (ε = 0 ∨ ε = 1) ∧
+      e.baseSet = φ.openDisc ∧ e.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A diffPlus ∧
+      ∀ x ∈ e₀.baseSet ∩ φ '' {z | a' < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1}, ∀ v,
+        e₀.coordChange e x v = (rotationLoop ε (φ.angle x) : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) v := by
+  set C := φ '' {z : ball | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1}
+  have hCD : C ⊆ φ.openDisc := by
+    rw [openDisc_def]
+    exact image_mono fun z hz ↦ hz.2
+  have hC : C ⊆ e₀.baseSet ∩ e₁.baseSet := fun x hx ↦ ⟨he₀A hx, he₁D (hCD hx)⟩
+  -- The coordinate change from `e₀` to `e₁`, as a family in `diffPlus`.
+  have hg : ∀ x, ∃ k : diffPlus, x ∈ e₀.baseSet ∩ e₁.baseSet →
+      ⇑(k : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) = e₀.coordChange e₁ x := fun x ↦ by
+    by_cases hx : x ∈ e₀.baseSet ∩ e₁.baseSet
+    · obtain ⟨k, hk, hk'⟩ := he₀.coordChangeMem.exists_mem_coe_eq_coordChange he₁.coordChangeMem
+        hx.1 hx.2
+      exact ⟨⟨k, hk⟩, fun _ ↦ hk'⟩
+    · exact ⟨1, fun h ↦ absurd h hx⟩
+  choose g hg using hg
+  have hg' (x : B) (hx : x ∈ e₀.baseSet ∩ e₁.baseSet) :
+      ⇑((g x)⁻¹ : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) = e₁.coordChange e₀ x := by
+    rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
+    exact Trivialization.symm_eq_coordChange_of_eq_coordChange hx.1 hx.2
+      (by rw [Diffeomorph.coe_toEquiv, hg x hx])
+  have hgs : ContMDiffOn (𝓘(ℝ, EB).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+      (fun q : B × OnePoint ℂ ↦ (g q.1 : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) q.2) (C ×ˢ univ) :=
+    ((e₀.contMDiffOn_coordChange_uncurry e₁ he₀.isContMDiff.contMDiffOn_symm
+      he₁.isContMDiff.contMDiffOn).mono (prod_mono hC subset_rfl)).congr fun q hq ↦ by
+        rw [hg q.1 (hC hq.1)]
+  have hgs' : ContMDiffOn (𝓘(ℝ, EB).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+      (fun q : B × OnePoint ℂ ↦ ((g q.1)⁻¹ : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) q.2) (C ×ˢ univ) :=
+    ((e₁.contMDiffOn_coordChange_uncurry e₀ he₁.isContMDiff.contMDiffOn_symm
+      he₀.isContMDiff.contMDiffOn).mono
+        (prod_mono (hC.trans (inter_comm _ _).subset) subset_rfl)).congr fun q hq ↦ by
+          rw [hg' q.1 (hC hq.1)]
+  -- A homotopy from `g` to `g₀ * rotationLoop ε`, cut off along the collar.
+  obtain ⟨ε, g₀, h, hε, hhs, hhs', hh0, hh1⟩ :=
+    φ.exists_contMDiffOn_homotopy_mul_rotationLoop (b := 1) hφ hφ' ha (by linarith) one_le_two hgs
+      hgs'
+  have hIcc : (Icc (0 : ℝ) 1 ×ˢ C) ×ˢ (univ : Set (OnePoint ℂ)) ⊆ (univ ×ˢ C) ×ˢ univ :=
+    prod_mono (prod_mono (subset_univ _) subset_rfl) subset_rfl
+  obtain ⟨k, hks, hks', -, hkh⟩ := φ.exists_contMDiffOn_cutoff_homotopy (n := ⊤) hφ (a := a)
+    (a' := (a + a') / 2) (b' := a') (b := 1) (by linarith) (by linarith) (by linarith)
+    (hhs.mono hIcc) (hhs'.mono hIcc)
+  -- Twist the restriction of `e₁` to the open disc by `g₀⁻¹ * k`.
+  set e₂ := e₁.restrOpen φ.openDisc φ.isOpen_openDisc
+  have he₂b : e₂.baseSet = φ.openDisc := by
+    rw [Trivialization.restrOpen_baseSet, inter_eq_right.2 he₁D]
+  have he₂D : e₂.baseSet ×ˢ (univ : Set (OnePoint ℂ)) ⊆ (φ '' {z | ‖(z : ℂ)‖ < 1}) ×ˢ univ := by
+    rw [he₂b, openDisc_def]
+  have hg₀ : ContMDiffOn (𝓘(ℝ, EB).prod 𝓘(ℝ, ℂ)) (𝓘(ℝ, EB).prod 𝓘(ℝ, ℂ)) ∞
+      (fun q : B × OnePoint ℂ ↦ (q.1, (g₀ : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) q.2))
+      (e₂.baseSet ×ˢ univ) :=
+    contMDiffOn_fst.prodMk
+      ((g₀ : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞).contMDiff.comp_contMDiffOn contMDiffOn_snd)
+  obtain ⟨e, heb, heapp, he⟩ := exists_trivialization_twist e₂ (he₁.restrOpen _)
+    (fun x ↦ g₀⁻¹ * k x)
+    ((((g₀⁻¹ : diffPlus) : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞).contMDiff.comp_contMDiffOn
+      (hks.mono he₂D)).congr fun q _ ↦ by
+        simp only [Subgroup.coe_mul, Diffeomorph.mul_apply, Function.comp_apply])
+    (((hks'.mono he₂D).comp hg₀ fun q (hq : q ∈ e₂.baseSet ×ˢ univ) ↦
+      ⟨hq.1, mem_univ _⟩).congr fun q _ ↦ by
+        simp only [mul_inv_rev, inv_inv, Subgroup.coe_mul, Subgroup.coe_inv,
+          Diffeomorph.mul_apply, Function.comp_apply])
+  refine ⟨ε, e, hε, heb.trans he₂b, he, ?_⟩
+  rintro x ⟨hx₀, z, hz, rfl⟩ v
+  have hxD : φ z ∈ e.baseSet := by
+    rw [heb, he₂b, openDisc_def]
+    exact ⟨z, hz.2, rfl⟩
+  have hxC : φ z ∈ C := ⟨z, ⟨by linarith [hz.1], hz.2⟩, rfl⟩
+  -- On the collar, `g₀⁻¹ * k = g₀⁻¹ * (h 1 * (h 0)⁻¹)` and `h 0 = g`.
+  have hrot : g₀⁻¹ * k (φ z) * g (φ z) = rotationLoop ε (φ.angle (φ z)) := by
+    rw [hkh z (by linarith [hz.1]) hz.2, hh0 _ hxC, hh1]
+    group
+  have hy := e₀.proj_symm_apply' (x := v) hx₀
+  have hye : e₀.toOpenPartialHomeomorph.symm (φ z, v) ∈ e.source := by
+    rw [e.mem_source, hy]
+    exact hxD
+  rw [Trivialization.coordChange, heapp _ hye, hy, ← hrot]
+  simp only [Subgroup.coe_mul, Diffeomorph.mul_apply]
+  rw [hg _ (hC hxC), ← Trivialization.coordChange_restrOpen_right e₁ φ.isOpen_openDisc e₀,
+    Trivialization.coordChange]
+
+variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [I.Boundaryless] [T2Space M]
+
+/-- **Oriented sphere bundles over a surface are clutched by rotation loops.** Let `p : M → B`
+be a map to a nonempty compact surface `B` with a homological orientation `o`, with a smooth
+atlas `A` of fibre the Riemann sphere `OnePoint ℂ` and structure group `diffPlus`, as for an
+oriented $S^2$-bundle. Then there are finitely many smooth coordinate discs `φ i` for `o`, with
+smooth coordinates on their images and pairwise disjoint open discs, exponents `ε i = 0` or `1`,
+a radius `0 ≤ a < 1`, a trivialization `e₀` of `p` over a set containing the complement of the
+open discs and trivializations `e i` over the open discs, all smooth with smooth inverses and
+with coordinate changes with the charts of `A` in `diffPlus`, such that over each point `x` of
+the image of the annulus `a < ‖z‖ < 1` of `φ i` in the base set of `e₀`, the coordinate change
+from `e₀` to `e i` is the rotation `rotationLoop (ε i) ((φ i).angle x)`. So `p` is the bundle
+glued from products over the complement of the discs and over the discs by these rotations. -/
+theorem exists_rotationClutching {EB B : Type} [NormedAddCommGroup EB]
+    [InnerProductSpace ℝ EB] [FiniteDimensional ℝ EB] [TopologicalSpace B] [ChartedSpace EB B]
+    [CompactSpace B] [IsManifold 𝓘(ℝ, EB) ∞ B] [T2Space B] [Nonempty B]
+    (hdim : Module.finrank ℝ EB = 2) (o : HomologicalOrientation B EB 2) {p : M → B}
+    {A : TauCeti.MapFiber.Atlas (OnePoint ℂ) p} (hA : A.IsContMDiff ∞ 𝓘(ℝ, EB) 𝓘(ℝ, ℂ) I)
+    (hAK : A.HasStructureGroup diffPlus) :
+    ∃ (ι : Type) (_ : Finite ι) (φ : ι → CoordinateDisc o) (ε : ι → ℤ) (a : ℝ), 0 ≤ a ∧ a < 1 ∧
+      (∀ i, ContMDiffOn 𝓘(ℝ, EB) 𝓘(ℝ, ℂ) ∞ (φ i).coord (range (φ i))) ∧
+      (∀ i, ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, EB) ∞ (φ i)) ∧
+      Pairwise (Disjoint on fun i ↦ (φ i).openDisc) ∧ (∀ i, ε i = 0 ∨ ε i = 1) ∧
+      ∃ (e₀ : Trivialization (OnePoint ℂ) p) (e : ι → Trivialization (OnePoint ℂ) p),
+        (⋃ i, (φ i).openDisc)ᶜ ⊆ e₀.baseSet ∧ (∀ i, (e i).baseSet = (φ i).openDisc) ∧
+        e₀.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A diffPlus ∧
+        (∀ i, (e i).IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A diffPlus) ∧
+        ∀ i, ∀ x ∈ e₀.baseSet ∩ φ i '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1}, ∀ v,
+          e₀.coordChange (e i) x v =
+            (rotationLoop (ε i) ((φ i).angle x) : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) v := by
+  obtain ⟨ι, hι, φ, b, hcoord, hsmooth, hdisj, hb, e₀, he₀b, he₀⟩ :=
+    exists_coordinateDiscs_trivialization_compl hdim o hA hAK isClopen_diffPlus
+      (isPathConnected_iff_pathConnectedSpace.2 pathConnectedSpace_diffPlus)
+  -- Each boundary circle misses the open discs, so it lies in the base set of `e₀`.
+  have hcirc (i : ι) (ζ : Circle) : (φ i).boundaryCircle ζ ∈ e₀.baseSet := by
+    refine he₀b fun hx ↦ ?_
+    obtain ⟨j, hj⟩ := mem_iUnion.1 hx
+    by_cases hij : i = j
+    · subst hij
+      exact (φ i).boundaryCircle_notMem_openDisc ζ hj
+    · exact (hdisj hij).ne_of_mem ((φ i).boundaryCircle_mem_disc ζ)
+        ((φ j).openDisc_subset_disc hj) rfl
+  -- So does a collar `1 - δ < ‖z‖ < 1` of each disc, for one `δ` for all discs.
+  choose δ hδ0 hδ hδe using fun i ↦ (φ i).exists_image_annulus_subset e₀.open_baseSet (hcirc i)
+  obtain ⟨δ₀, hδ₀, hδ₀2, hδ₀le⟩ : ∃ δ₀ : ℝ, 0 < δ₀ ∧ δ₀ ≤ 1 / 2 ∧ ∀ i, δ₀ ≤ δ i := by
+    rcases isEmpty_or_nonempty ι with hι | hι
+    · exact ⟨1 / 2, one_half_pos, le_rfl, fun i ↦ isEmptyElim i⟩
+    · obtain ⟨i₀, hi₀⟩ := Finite.exists_min δ
+      exact ⟨δ i₀, hδ0 i₀, hδ i₀, hi₀⟩
+  have hcollar (i : ι) :
+      φ i '' {z | 1 - δ₀ < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1} ⊆ e₀.baseSet := by
+    rintro _ ⟨z, hz, rfl⟩
+    exact hδe i z (by linarith [hδ₀le i, hz.1]) (by linarith [hδ0 i, hz.2])
+  choose ε e hε heb he hrot using fun i ↦
+    (φ i).exists_trivialization_coordChange_eq_rotationLoop (hcoord i) (hsmooth i)
+      (a' := 1 - δ₀ / 2) (by linarith) (by linarith) (by linarith) he₀
+      (hA.isContMDiffCoordChangeMem_trivAt hAK (b i)) (hcollar i)
+      ((φ i).openDisc_subset_disc.trans (hb i))
+  exact ⟨ι, hι, φ, ε, 1 - δ₀ / 2, by linarith, by linarith, hcoord, hsmooth,
+    fun i j hij ↦ (hdisj hij).mono (φ i).openDisc_subset_disc (φ j).openDisc_subset_disc, hε,
+    e₀, e, he₀b, heb, he₀, he, hrot⟩
+
+end RotationClutching
 
 end SymplecticGeometry
 
