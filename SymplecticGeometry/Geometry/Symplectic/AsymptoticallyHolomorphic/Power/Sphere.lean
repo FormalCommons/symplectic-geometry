@@ -505,6 +505,7 @@ theorem isCircleConnectionForm_sphereConnectionForm (hα : IsCircleConnectionFor
 /-- **The curvature of the connection form of the frame bundle of a power.** For a connection
 form `α` on `Q` with curvature `F_α` and `k : ℤ`, the curvature of `sphereConnectionForm hα k`,
 a two-form on the base `B`, is `k F_α`. -/
+@[simp]
 theorem curvature_sphereConnectionForm [CompleteSpace EB] [IB.Boundaryless]
     (hα : IsCircleConnectionForm α) :
     (isCircleConnectionForm_sphereConnectionForm k hα).curvature = (k : ℝ) • hα.curvature := by
