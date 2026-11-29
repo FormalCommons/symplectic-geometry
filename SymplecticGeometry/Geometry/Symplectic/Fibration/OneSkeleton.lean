@@ -15,6 +15,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.FluxHomomorphism
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Naturality
+import Mathlib.Tactic.TFAE
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Characterization
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Skeleton
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedExtension
@@ -61,6 +62,15 @@ the fundamental group of `U`, and over a path-connected `U` Tau Ceti's
 homomorphism of [McDuffSalamon2017], Theorem 6.5.3, given by the pull-back of a class on `M`
 along `Φ`.
 
+For a closed form `τ` restricting to `σ`, this homomorphism sends a class of `H₁(U; ℤ)` into
+`Γ_σ = TauCeti.fluxGroup σ` exactly when the flux homomorphism of the connection of `τ` vanishes
+on its image in `H₁(B; ℤ)`. Given a triangulation `f : Realization K ≃ₜ B` with `U` containing
+the image `B₁` of the `1`-skeleton, every class of `H₁(B; ℤ)` comes from `B₁`, so the condition
+of statement 4 of `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae` can be read on
+`H₁(B₁; ℤ)` through `Φ`: this is the form of the characterization of Hamiltonian fibrations in
+[McDuffSalamon2017], Theorem 6.5.3, with the trivialization over the `1`-skeleton read as one
+over an open neighbourhood of it. The triangulation need not be smooth.
+
 ## Main definitions
 
 * `Bundle.Trivialization.transgressionLoopHom`: for a class `a ∈ H²_dR(M)`, the loop
@@ -83,6 +93,16 @@ along `Φ`.
   same for the loop transgressions `H²(M) → H¹(F)`.
 * `TauCeti.MapFiber.Atlas.loopTransgression_trivialization_eq_of_homotopic`: loops in `U` that
   are homotopic in `U` as based loops have the same loop transgression along `Φ`.
+* `TauCeti.IsEhresmannConnection.transgressionHom_mem_fluxGroup_iff`: for a closed `τ`
+  restricting to `σ`, the transgression homomorphism of `[τ]` sends a class of `H₁(U; ℤ)` into
+  `Γ_σ` exactly when the flux homomorphism vanishes on its image in `H₁(B; ℤ)`.
+* `TauCeti.MapFiber.Atlas.isHamiltonianFibration_iff_oneSkeleton`: for `U` containing the image
+  `B₁` of the `1`-skeleton of a triangulation, the condition on loop transgressions along loops
+  with torsion class is equivalent to the transgression homomorphism sending into `Γ_σ` the
+  image of every class of `H₁(B₁; ℤ)` whose image in `H₁(B; ℤ)` is torsion.
+* `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_oneSkeleton`: the characterization of
+  Hamiltonian fibrations with that form of the fourth statement, for the given `Φ` and for every
+  such trivialization.
 
 ## Implementation notes
 
@@ -122,6 +142,21 @@ which is additive (`loopTransgression_loopConcat_subtypeVal`) and vanishes on lo
 smooth disc in `U` (`loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc`). The
 holonomy flux homomorphism `TauCeti.IsEhresmannConnection.holonomyFluxLoopHom`
 (`Fibration/FluxHomomorphism.lean`) is built the same way.
+
+`transgressionHom_mem_fluxGroup_iff` writes a class of `H₁(U; ℤ)` as the Hurewicz class of a
+smooth loop in `U` (`FundamentalGroup.exists_contMDiff_periodic_rep` on the manifold `U`), and
+then combines `TauCeti.IsEhresmannConnection.loopTransgression_mk_mem_fluxGroup_iff` with
+`TauCeti.IsEhresmannConnection.holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero`.
+`isHamiltonianFibration_iff_oneSkeleton` takes a closed `τ` in the class `a`
+(`TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_map_eq`); both sides then say that the
+flux homomorphism of its connection vanishes on torsion, the left side by
+`TauCeti.IsEhresmannConnection.forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker` and the
+right side since `H₁(B₁; ℤ) → H₁(B; ℤ)` is surjective
+(`AbstractSimplicialComplex.surjective_singularHomologyMap_image_range_realizationMap_skeleton`).
+The transgression homomorphism is defined on a path-connected `U`. Over a path-connected base
+this costs nothing: `B₁` is then path connected
+(`AbstractSimplicialComplex.isPathConnected_image_range_realizationMap_skeleton`), so in any open
+neighbourhood of `B₁` its path component is a path-connected open neighbourhood.
 
 ## References
 
@@ -425,7 +460,6 @@ theorem transgressionHom_loopClass
 
 end Bundle.Trivialization
 
-
 /-! ### The transgression homomorphism and the flux homomorphism -/
 
 namespace TauCeti.IsEhresmannConnection
@@ -488,7 +522,6 @@ theorem transgressionHom_mem_fluxGroup_iff (hA : A.IsContMDiff ∞ IB IF IM)
       (hγp.comp _) (q := q.map continuous_subtypeVal) (fun t ↦ by simp [hq]) hb]
 
 end TauCeti.IsEhresmannConnection
-
 
 /-! ### The characterization over the `1`-skeleton -/
 
@@ -567,6 +600,95 @@ theorem isHamiltonianFibration_iff_oneSkeleton [PathConnectedSpace B] [SigmaComp
   have := (transgressionHom_mem_fluxGroup_iff (hD := hD) hA hG hσ hL hτ hr b₀ hΦ hU b₀ _).1
     (h z hx)
   rwa [hj] at this
+
+/-- **The characterization of Hamiltonian fibrations, with a trivialization over the
+`1`-skeleton.** Let `A` be a smooth atlas of `proj : M → B`, with compact connected total space,
+whose coordinate changes preserve a symplectic form `σ` on the compact connected model fibre `F`,
+and which has symplectic trivializations along loops. Let `f : Realization K ≃ₜ B` be a
+triangulation of `B` (it need not be smooth), with `B₁` the image of the realization of the
+`1`-skeleton of `K`, and let `Φ` be a symplectic trivialization over its base set, given here and
+not constructed, with a path-connected open set `U` such that `B₁ ⊆ U ⊆ Φ.baseSet`, and
+`b₀ ∈ U`. The following are equivalent:
+1. `A` is a Hamiltonian fibration for `σ`;
+2. the structure group reduces to the Hamiltonian group: some smooth atlas `A'` of `proj` has
+   coordinate changes in `SmoothForm.hamiltonianGroup σ` and differs from `A` by
+   diffeomorphisms in `SmoothForm.diffeomorphStabilizer σ`;
+3. some closed two-form `τ` on `M` restricts to `σ` on the fibres, and the flux homomorphism
+   `H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` at `b₀` of the connection of `τ` lifts to a homomorphism
+   `g : H₁(B; ℤ) → H¹_dR(F)`;
+4. some class `a ∈ H²_dR(M)` pulls back to `[σ]` along the inclusion of every fibre read in
+   every chart of `A`, and the transgression homomorphism `H₁(U; ℤ) → H¹_dR(F)` of `a` along `Φ`
+   sends into `Γ_σ` the image of every class of `H₁(B₁; ℤ)` whose image in `H₁(B; ℤ)` is torsion;
+5. some class `a` as in 4 has this property for every such `Φ`, `U` and `b₀`.
+
+Milestone: *Characterization of Hamiltonian fibrations*. -/
+theorem isHamiltonianFibration_tfae_oneSkeleton [CompactSpace M] [ConnectedSpace M]
+    [ConnectedSpace F] (hA : A.IsContMDiff ∞ IB IF IM)
+    (hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ.val))
+    (hσ : SmoothTwoForm.IsSymplectic σ.val)
+    (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ.val) (f : Realization K ≃ₜ B)
+    (hΦ : Φ.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ.val))
+    (hU : (U : Set B) ⊆ Φ.baseSet) (hK : f '' range (realizationMap (K.skeleton_le 1)) ⊆ U)
+    (b₀ : U) :
+    List.TFAE [
+      A.IsHamiltonianFibration IM IB σ.val,
+      ∃ A' : MapFiber.Atlas F proj, A'.IsContMDiff ∞ IB IF IM ∧
+        A'.HasStructureGroup (SmoothForm.hamiltonianGroup σ.val) ∧
+          A.CoordChangeMem A' (SmoothForm.diffeomorphStabilizer σ.val),
+      -- The flux homomorphism is defined over a path-connected base, which `B` is, as the
+      -- image of the connected `M`.
+      haveI : ConnectedSpace B := A.connectedSpace_base
+      haveI : PathConnectedSpace B := IB.pathConnectedSpace B
+      ∃ (τ : SmoothTwoForm IM M) (hτ : τ.IsClosed) (hr : A.RestrictsTo σ.val τ)
+        (g : ((singularChains ℤ).obj (TopCat.of B)).homology 1 →+ deRhamCohomology IF F 1),
+        ∀ hD : IsEhresmannConnection IM IB ∞ proj
+            (SmoothTwoForm.horizontalDistribution IB proj τ),
+          (QuotientAddGroup.mk' (fluxGroup σ)).comp g =
+            hD.holonomyFluxHom hA hS hσ hL hτ hr b₀,
+      ∃ a : deRhamCohomology IM M 2,
+        (∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
+          deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
+              ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') 2 a =
+            deRhamCohomology.mk IF 2 σ) ∧
+        ∀ z : ((singularChains ℤ).obj
+            (TopCat.of (f '' range (realizationMap (K.skeleton_le 1))))).homology 1,
+          ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z ∈
+              AddCommGroup.torsion _ →
+            Φ.transgressionHom hΦ hU a b₀
+                (ContinuousMap.singularHomologyMap ℤ 1 ⟨inclusion hK, continuous_inclusion hK⟩
+                  z) ∈
+              fluxGroup σ,
+      ∃ a : deRhamCohomology IM M 2,
+        (∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
+          deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
+              ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') 2 a =
+            deRhamCohomology.mk IF 2 σ) ∧
+        ∀ (Φ' : Bundle.Trivialization F proj)
+          (hΦ' : Φ'.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ.val))
+          (U' : TopologicalSpace.Opens B) [PathConnectedSpace U'] (hU' : (U' : Set B) ⊆ Φ'.baseSet)
+          (hK' : f '' range (realizationMap (K.skeleton_le 1)) ⊆ U') (b₀' : U')
+          (z : ((singularChains ℤ).obj
+            (TopCat.of (f '' range (realizationMap (K.skeleton_le 1))))).homology 1),
+          ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z ∈
+              AddCommGroup.torsion _ →
+            Φ'.transgressionHom hΦ' hU' a b₀'
+                (ContinuousMap.singularHomologyMap ℤ 1 ⟨inclusion hK', continuous_inclusion hK'⟩
+                  z) ∈
+              fluxGroup σ] := by
+  have : CompactSpace B := A.compactSpace_base
+  have : ConnectedSpace B := A.connectedSpace_base
+  have : PathConnectedSpace B := IB.pathConnectedSpace B
+  have h := isHamiltonianFibration_tfae hA hS hσ hL (b₀ : B)
+  tfae_have 1 ↔ 2 := h.out 1 2
+  tfae_have 1 ↔ 3 := h.out 1 3
+  tfae_have 1 ↔ 4 := (h.out 1 4).trans <| exists_congr fun _ ↦ and_congr_right fun ha ↦
+    isHamiltonianFibration_iff_oneSkeleton hA hS hσ hL f hΦ hU hK b₀ ha
+  tfae_have 1 → 5 := fun h₁ ↦ by
+    obtain ⟨a, ha, ht⟩ := (h.out 1 4).1 h₁
+    exact ⟨a, ha, fun _ hΦ' _ _ hU' hK' b₀' ↦
+      (isHamiltonianFibration_iff_oneSkeleton hA hS hσ hL f hΦ' hU' hK' b₀' ha).1 ht⟩
+  tfae_have 5 → 4 := fun ⟨a, ha, ht⟩ ↦ ⟨a, ha, ht Φ hΦ U hU hK b₀⟩
+  tfae_finish
 
 end TauCeti.MapFiber.Atlas
 
