@@ -8,10 +8,10 @@ module
 public import TauCeti.Geometry.Manifold.Morse.Deformation
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.NormalizedMetric
 public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
+public import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Core.Compression
-import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
 import TauCeti.Geometry.Manifold.Flow.Complete
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
@@ -43,7 +43,9 @@ Across one critical level `c` the band can no longer be pushed below `c`: the fl
 cells of the critical points of level `c` off `W`, for every small `δ > 0`
 (`exists_morseChart_flow_mapsTo_sublevel_union_cells`, on a compact manifold modelled on an inner
 product space `E`, the critical points of the band off `W` being nondegenerate). The cells are
-the closed balls of radius `√(2δ)` in the coordinates of negative weight of Morse charts `φ p`.
+the sets `(φ p).descendingCell √(2δ)` of Morse charts `φ p`
+(`TauCeti.MorseChart.descendingCell`): the closed balls of radius `√(2δ)` in the coordinates of
+negative weight.
 The flow is that of half the negative gradient `X` for a metric which is Euclidean in the
 normalized coordinates of these charts (Tau Ceti's
 `IsCompact.exists_contMDiffRiemannianMetric_isNormalizedEuclidean`), so that `X` is the linear
@@ -52,7 +54,7 @@ field of each chart; the setup of this metric and of `X` follows the proof of Ta
 `{f ≤ c + ε} \ W` is forward invariant, and its ω-limit set lies in `{f ≤ c - δ}` together with the
 parts above `c - δ` of the unstable sets of the critical points of level `c`
 (`TauCeti.omegaLimit_globalFlow_subset_union_unstableSet`), which lie in the cells
-(`TauCeti.MorseChart.unstableSet_inter_lt_subset_image_closedBall`). So a late time map of the
+(`TauCeti.MorseChart.unstableSet_inter_lt_subset_descendingCell`). So a late time map of the
 flow carries the set into the neighbourhood
 (`TauCeti.eventually_mapsTo_globalFlow_of_unstableSet_subset`, `Morse/Core/Compression.lean`).
 
@@ -191,9 +193,7 @@ theorem exists_morseChart_flow_mapsTo_sublevel_union_cells (hf : ContMDiff 𝓘(
           (∀ p, ∀ v : EuclideanSpace ℝ {i // (φ p).weight i < 0}, ‖v‖ ≤ √(2 * δ) →
             (φ p).negativeExtend v.ofLp ∈ (φ p).toChart.target) ∧
           ∀ O : Set M, IsOpen O → f ⁻¹' Iic (c - δ) \ W ⊆ O →
-            (∀ p, (fun v : EuclideanSpace ℝ {i // (φ p).weight i < 0} ↦
-              (φ p).toChart.symm ((φ p).negativeExtend v.ofLp)) ''
-                Metric.closedBall 0 √(2 * δ) ⊆ O) →
+            (∀ p, (φ p).descendingCell √(2 * δ) ⊆ O) →
             ∃ T, 0 ≤ T ∧ MapsTo (Φ T) (f ⁻¹' Iic (c + ε) \ W) O := by
   set K := f ⁻¹' {c} \ W
   have hK : IsCompact K :=
@@ -264,7 +264,7 @@ theorem exists_morseChart_flow_mapsTo_sublevel_union_cells (hf : ContMDiff 𝓘(
     (hfinK.subset fun x hx ↦ ⟨hx.1.1, hx.1.2, hx.2.2⟩) hO
     (fun y hy ↦ hsub ⟨hy.2, hy.1.2⟩) fun p hp y ⟨hyu, hya⟩ ↦ by
       have hpK : p ∈ criticalPoints 𝓘(ℝ, E) f ∩ K := ⟨hp.1.1, hp.1.2, hp.2.2⟩
-      refine hcells ⟨p, hpK⟩ ((φ ⟨p, hpK⟩).unstableSet_inter_lt_subset_image_closedBall hX1 hXc
+      refine hcells ⟨p, hpK⟩ ((φ ⟨p, hpK⟩).unstableSet_inter_lt_subset_descendingCell hX1 hXc
         (hXφ ⟨p, hpK⟩) (Real.sqrt_pos.2 (by linarith)) (htarget ⟨p, hpK⟩) hfd hgX ⟨hyu, ?_⟩)
       rw [mem_preimage, mem_Ioi] at hya
       rw [mem_ofPred_eq, hsqrt, mem_singleton_iff.1 hp.1.2]
