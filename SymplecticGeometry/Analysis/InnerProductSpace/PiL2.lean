@@ -44,6 +44,8 @@ is nonzero exactly when one of its coordinates in an orthonormal basis is nonzer
 * `Matrix.norm_star_dotProduct_sq_le`: Cauchy–Schwarz for the Hermitian product,
   `‖star z ⬝ᵥ v‖² ≤ (∑ᵢ ‖zᵢ‖²) (∑ᵢ ‖vᵢ‖²)`, from Mathlib's `norm_inner_le_norm`.
 * `Matrix.norm_dotProduct_le`: Cauchy–Schwarz for the bilinear form, `‖u ⬝ᵥ v‖ ≤ ‖u‖ ‖v‖`.
+* `EuclideanSpace.norm_sum_smul_le`: the same bound with vector coefficients,
+  `‖∑ᵢ wᵢ • aᵢ‖ ≤ ‖w‖ ‖(aᵢ)ᵢ‖` for `a : ι → F`, with the `L²` norm on the right.
 * `Matrix.star_dotProduct_self`: `star z ⬝ᵥ z = ∑ᵢ ‖zᵢ‖²` for `z : ι → 𝕜`, Tau Ceti's
   `EuclideanSpace.star_dotProduct_self_eq_norm_sq` written for plain coordinate vectors.
 * `Matrix.re_star_dotProduct_self`: `Re (star z ⬝ᵥ z) = ∑ᵢ ‖zᵢ‖²` for `z : ι → ℂ`.
@@ -151,6 +153,17 @@ theorem re_star_dotProduct_self {ι : Type*} [Fintype ι] (z : ι → ℂ) :
 end Matrix
 
 namespace EuclideanSpace
+
+/-- **Cauchy–Schwarz with vector coefficients.** For `w : EuclideanSpace 𝕜 ι` and vectors
+`a : ι → F` in a normed space over `𝕜`, `‖∑ᵢ wᵢ • aᵢ‖ ≤ ‖w‖ ‖(aᵢ)ᵢ‖`, where `(aᵢ)ᵢ` has the
+`L²` norm of `PiLp 2`. -/
+theorem norm_sum_smul_le {𝕜 ι F : Type*} [RCLike 𝕜] [Fintype ι] [SeminormedAddCommGroup F]
+    [NormedSpace 𝕜 F] (w : EuclideanSpace 𝕜 ι) (a : ι → F) :
+    ‖∑ i, w i • a i‖ ≤ ‖w‖ * ‖(WithLp.toLp 2 a : PiLp 2 fun _ : ι ↦ F)‖ := by
+  rw [EuclideanSpace.norm_eq, PiLp.norm_eq_of_L2]
+  refine (norm_sum_le _ _).trans ?_
+  simpa only [norm_smul] using
+    Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (fun i ↦ ‖w i‖) fun i ↦ ‖a i‖
 
 /-- A standard basis vector of `EuclideanSpace 𝕜 ι` lies on the unit sphere. -/
 theorem single_one_mem_sphere {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι] (i : ι) :

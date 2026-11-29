@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Complex-linear functionals on the standard space and the vectors `e_i`
@@ -89,16 +90,8 @@ theorem mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single {F : T
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     simp only [imPart, Complex.ofReal_re, Complex.ofReal_im, zero_smul, add_zero,
       hT, sub_apply, map_sub, hℓJ, LinearMap.coe_toContinuousLinearMap', a]
-    have hw : w i • a i = (w i).re • a i + (w i).im • Complex.I • a i := by
-      rw [← Complex.coe_smul, ← Complex.coe_smul, smul_smul, ← add_smul, Complex.re_add_im]
-    rw [hw, smul_sub]
+    rw [← Complex.re_smul_add_im_smul (w i) (a i), smul_sub]
     abel
-  have hsum (w : EuclideanSpace ℂ ι) :
-      ‖∑ i, w i • a i‖ ≤ ‖w‖ * ‖(WithLp.toLp 2 a : PiLp 2 fun _ : ι ↦ F)‖ := by
-    rw [EuclideanSpace.norm_eq, PiLp.norm_eq_of_L2]
-    refine (norm_sum_le _ _).trans ?_
-    simpa only [norm_smul] using
-      Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (fun i ↦ ‖w i‖) fun i ↦ ‖a i‖
   have himPart (w : EuclideanSpace ℂ ι) : ‖imPart w‖ ≤ ‖w‖ := by
     rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
     refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun i _ ↦ ?_)
@@ -114,7 +107,7 @@ theorem mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single {F : T
       _ ≤ ‖w‖ * ‖(WithLp.toLp 2 a : PiLp 2 fun _ : ι ↦ F)‖ +
             ‖ℓ‖ * (‖T‖ * ‖complexToRealEuclideanIsometry ι (imPart w)‖) := by
           gcongr
-          · exact hsum w
+          · exact EuclideanSpace.norm_sum_smul_le w a
           · exact ℓ.le_opNorm_of_le (T.le_opNorm _)
       _ ≤ ‖w‖ * ‖(WithLp.toLp 2 a : PiLp 2 fun _ : ι ↦ F)‖ + ‖ℓ‖ * (‖T‖ * ‖w‖) := by
           rw [LinearIsometryEquiv.norm_map]; gcongr; exact himPart w
