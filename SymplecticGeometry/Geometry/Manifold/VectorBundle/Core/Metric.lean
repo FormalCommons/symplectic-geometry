@@ -23,8 +23,7 @@ of the bundle of bilinear forms for every model of the base and every `n`
 The proof follows Tau Ceti's `TauCeti.AssociatedBundle.instIsContMDiffRiemannianBundle`
 (`Geometry/Manifold/VectorBundle/Associated/Metric.lean`), which reads the metric of a bundle
 associated with a principal bundle in a chart, where it is constant, and goes through
-`TauCeti.contMDiff_hom_bundle_of_inCoordinates_eq_const`, as the library's
-`SymplecticGeometry.Bundle.clutchingMetric` does for the clutching line bundle.
+`TauCeti.contMDiff_hom_bundle_of_inCoordinates_eq_const`.
 
 ## References
 
