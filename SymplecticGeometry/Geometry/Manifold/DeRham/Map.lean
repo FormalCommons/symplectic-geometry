@@ -31,7 +31,9 @@ smooth map that pulls a closed form `α` back to a closed form `β` sends the cl
 of `β`; in particular, a diffeomorphism in the stabilizer of a closed form fixes its class,
 `TauCeti.deRhamCohomology.map_mk_of_mem_diffeomorphStabilizer`. Two maps that differ by a
 self-map inducing the identity on cohomology induce the same map,
-`TauCeti.deRhamCohomology.map_eq_of_eq_comp_of_map_eq_id`.
+`TauCeti.deRhamCohomology.map_eq_of_eq_comp_of_map_eq_id`; in particular, pulling a class
+back along a map and then along a section of it gives the class back,
+`TauCeti.deRhamCohomology.map_map_of_leftInverse`.
 
 Finally, products `U × N` whose first factor `U` contracts smoothly to a point `c`: the map
 `(u, y) ↦ (c, y)` induces the identity on de Rham cohomology,
@@ -182,6 +184,18 @@ theorem map_eq_of_eq_comp_of_map_eq_id {E' H' : Type*} [NormedAddCommGroup E']
     (hg₂ : ContMDiff I I' ∞ g₂) (hg : g₁ = g₂ ∘ f) {k : ℕ} (h : map f hf k = LinearMap.id) :
     map g₁ hg₁ k = map g₂ hg₂ k := by
   rw [map_congr hg₁ (hg₂.comp hf) hg, map_comp f g₂ hf hg₂ k, h, LinearMap.id_comp]
+
+/-- **Pulling back along a map and then along a section.** If `s : M → M'` is a section of a
+smooth map `f : M' → M`, that is `f ∘ s = id`, then pulling a class on `M` back along `f` and
+then along `s` gives the class back. -/
+theorem map_map_of_leftInverse {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} {M' : Type*} [TopologicalSpace M']
+    [ChartedSpace H' M'] [IsManifold I' 2 M'] {f : M' → M} {s : M → M'}
+    (hf : ContMDiff I' I ∞ f) (hs : ContMDiff I I' ∞ s) (hfs : Function.LeftInverse f s)
+    {k : ℕ} (c : deRhamCohomology I M k) :
+    map s hs k (map f hf k c) = c := by
+  rw [← LinearMap.comp_apply, ← map_comp, map_congr (f := f ∘ s) _ contMDiff_id (funext hfs),
+    map_id, LinearMap.id_apply]
 
 section ProdContraction
 
