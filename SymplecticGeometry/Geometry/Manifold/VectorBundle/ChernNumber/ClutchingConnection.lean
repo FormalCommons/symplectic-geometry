@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Basic
 public import SymplecticGeometry.Geometry.Manifold.DeRham.RadialAngularForm
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CircleConnection
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Circle
