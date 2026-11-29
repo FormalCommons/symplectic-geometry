@@ -104,9 +104,8 @@ theorem exists_isothermal_partialDiffeomorph (J : SmoothAlmostComplexStructure I
   have hx : x ∈ Φ.source := by simp [Φ]
   -- `J` pushed forward along `Φ`, a smooth field of operators squaring to `-1` on `Φ.target`.
   set A := J.chartPushforward Φ.toOpenPartialHomeomorph with hA_def
-  have hA (p : ℂ) (hp : p ∈ Φ.target) (w : ℂ) : A p (A p w) = -w := by
-    rw [hA_def, J.chartPushforward_toOpenPartialHomeomorph]
-    exact Φ.pushforwardEndomorphism_apply_pushforwardEndomorphism J hp w
+  have hA (p : ℂ) (hp : p ∈ Φ.target) (w : ℂ) : A p (A p w) = -w :=
+    J.chartPushforward_apply_chartPushforward_apply Φ hp w
   -- A smooth planar isothermal chart for `A` at `Φ x`.
   obtain ⟨e, hxe, -, -, hes, hesymm, hlin⟩ :=
     Beltrami.exists_centered_smooth_isothermal_chart

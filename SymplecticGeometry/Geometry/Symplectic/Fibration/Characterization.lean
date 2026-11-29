@@ -140,8 +140,7 @@ theorem IsSymplectic.holonomyFlux_add_sum_wedge (h : hD.IsSymplectic A σ.val)
     hD'.holonomyFlux σ (A.trivAt b₀) γ = hD.holonomyFlux σ (A.trivAt b₀) γ -
       ((∑ k, pathIntegral (b k).val γ 0 1 • c k : deRhamCohomology IF F 1) :
         deRhamCohomology IF F 1 ⧸ fluxGroup σ) := by
-  have hcl (k) (x : M) := (SmoothForm.isClosed_iff_mem_closedForms _).2
-    (hα k (proj x) (proj x) (A.mem_baseSet_trivAt (proj x))).1
+  have hcl (k) (x : M) := (hα k (proj x) (proj x) (A.mem_baseSet_trivAt (proj x))).1
   have h' := hD'.isSymplectic_add_sum_wedge hA hfp hr hvc hcl
   have hb₀ : γ 0 ∈ (A.trivAt b₀).baseSet := hγ₀ ▸ A.mem_baseSet_trivAt b₀
   obtain ⟨Φ, hΦ⟩ := (MapFiber.Atlas.hasSymplecticTrivializationsAlongLoops_def ..).1 hL γ hγ hγp
@@ -151,7 +150,8 @@ theorem IsSymplectic.holonomyFlux_add_sum_wedge (h : hD.IsSymplectic A σ.val)
       (SmoothForm.final_mem_diffeomorphStabilizer
         (hΨ.timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer hD hfp hA hγ h))
       hA.contMDiff_proj hb (fun k t ↦ hΨ.mk_mpullback_eq h hfp hA hL hγ hγ₀ h₀ (hα k) t)
-      (fun k x _ hη₁ _ hη₂ ↦ A.mextDeriv_apply_eq_zero_of_isClosed hA (hcl k x)
+      (fun k x _ hη₁ _ hη₂ ↦ A.mextDeriv_apply_eq_zero_of_isClosed hA
+        ((SmoothForm.isClosed_iff_mem_closedForms _).2 (hcl k x))
         (Fin.forall_fin_two.2 ⟨hη₁, hη₂⟩)) hD',
     QuotientAddGroup.mk_sub]
 
@@ -187,8 +187,7 @@ theorem IsSymplectic.exists_isHamiltonian_of_lift [SigmaCompactSpace B]
   have hD' := (hr'.isVerticallyNondegenerate hA hσ.isNondegenerate).isEhresmannConnection
     (hA.isSubmersion ENat.LEInfty.out)
   have hS' := hD'.isSymplectic_add_sum_wedge hA hfp hr hvc fun k x ↦
-    (SmoothForm.isClosed_iff_mem_closedForms _).2
-      (hα k (proj x) (proj x) (A.mem_baseSet_trivAt (proj x))).1
+    (hα k (proj x) (proj x) (A.mem_baseSet_trivAt (proj x))).1
   refine (MapFiber.Atlas.isHamiltonianFibration_def ..).2 ⟨_, hD',
     (hS'.isHamiltonian_iff_forall_loop_at_holonomyFlux_eq_zero hfp hA hL hσ.isNondegenerate b₀).2
       fun γ hγ hγp hγ₀ ↦ ?_⟩
