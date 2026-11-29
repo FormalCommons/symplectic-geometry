@@ -14,6 +14,7 @@ public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
@@ -331,8 +332,8 @@ normalizes `(σ, J)` at `p₀` on the ball of radius `δ`. The form `σ` itself 
 theorem exists_isNormalizedAt [T2Space M] [SigmaCompactSpace M] (hσ : σ.IsSymplectic) (p₀ : M) :
     ∃ (J : SmoothAlmostComplexStructure 𝓘(ℝ, Fin (n + 1) → ℂ) M) (δ : ℝ)
       (ψ₀ : StdSpace (Fin (n + 1)) → M), IsNormalizedAt σ J p₀ δ ψ₀ := by
-  have hE : Module.finrank ℝ (Fin (n + 1) → ℂ) = 2 * Fintype.card (Fin (n + 1)) := by
-    simp [Module.finrank_pi_fintype, mul_comm]
+  have hE : Module.finrank ℝ (Fin (n + 1) → ℂ) = 2 * Fintype.card (Fin (n + 1)) :=
+    Complex.finrank_real_pi _
   -- A Darboux chart `χ` onto `StdSpace (Fin (n + 1))` centred at `p₀`, and a closed ball `B(δ)`
   -- inside its target. The inverse of `χ` is a symplectic embedding of `B(δ)`.
   obtain ⟨χ, hp, -, hp0, hχ⟩ := hσ.exists_darbouxChart_stdForm hE (s := univ) Filter.univ_mem
