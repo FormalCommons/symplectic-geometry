@@ -27,12 +27,14 @@ is `1` at `1`: the map is constant near the origin, where the polar angle is not
 from it smooth by `ContMDiff.contMDiffAt_comp_prodMk_arg`.
 
 In a Hausdorff boundaryless manifold modelled on a finite-dimensional real space, a smooth
-`1`-periodic loop `γ` bounds a smooth disc as soon as it is null-homotopic. A homotopy from its
-based loop to the constant loop is a path in the loop space, and Tau Ceti's smoothing of such
-paths between smooth periodic loops (`TauCeti.exists_contMDiff_periodic_homotopic`) gives a smooth
-map of the plane, `1`-periodic in `t`, that is `γ` at `s = 0` and constant at `s = 1`. Run
-backwards in `s`, it is a smooth disc in the sense of Tau Ceti, and its loop at `s = 1`, which is
-`γ`, bounds a smooth disc by the converse above.
+`1`-periodic loop `γ` bounds a smooth disc as soon as it is null-homotopic. The proof is adapted
+from two Tau Ceti proofs: `TauCeti.exists_isLoopCylinder_of_homotopic`, for the step that reads a
+homotopy of `γ` to the constant loop as a path in the loop space (`Path.joined_iff_homotopic`), and
+`TauCeti.Floer.RawCap.exists_isSmoothBasedCap_homotopyClass_eq`, for making that path smooth with
+`TauCeti.exists_contMDiff_periodic_homotopic`, taking the constant curve as the far end, and reading
+off the fields of the disc from the result. Here the parameter `s` is reversed, so that the disc
+`(s, t) ↦ u (1 - s, t)` starts at the constant loop as `TauCeti.IsSmoothDisc` asks and ends at
+`γ`; the converse above, at `s = 1`, then shows that `γ` bounds a smooth disc.
 
 For the homotopy invariance of a function `f` on smooth loops that is additive and vanishes on
 loops bounding discs, let `γ₃` be `γ₂` run backwards. A loop homotopic to `γ₂`, followed by `γ₃`,
