@@ -462,7 +462,7 @@ theorem sphereConnectionFormAt_op_smul_apply_mfderiv (z : Circle)
   change a (g φ) * _ - b (g φ) * _ + _ = a φ * _ - b φ * _ + _
   rw [mul_mvfderiv_sub_mul_mvfderiv_comp_of_rotation (Circle.re_sq_add_im_sq z)
     ((contMDiff_const_smul (op z)).mdifferentiableAt (n := ∞) (by simp))
-    (by simpa using hdiff hx₀ (c := 1)) (hdiff hx₀) (by simpa using hdiff hφ' (c := 1))
+    (by simpa using hdiff hφ' (c := 1))
     (hdiff hφ') hag hbg, hdp]
   linear_combination hβ (p (g φ)) _ (congrFun hpg φ) (mfderiv (IB.prod (𝓡 1)) IB p φ ξ)
 
