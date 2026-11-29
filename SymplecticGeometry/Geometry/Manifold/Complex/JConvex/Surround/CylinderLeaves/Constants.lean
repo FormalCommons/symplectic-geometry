@@ -13,7 +13,6 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.SlopeBound
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Smoothing
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.StruweSlope
-import TauCeti.Topology.Order.IntermediateValue
 
 /-!
 # The family, its smoothing and their constants
@@ -61,7 +60,7 @@ write `u₀ = -64 δ²` and `rₐ = 5 δ / 4`. There are
   `γ / 8` and `N = 100` (that on the leaves near `-8 δ` in the form below, through `v`), its
   radius `r₀ ∈ (δ, γ / 8)` with `3 δ ≤ r₀`, and its label `ℓ₃ ∈ (-8 δ, 0)` below which it is
   smooth in `(ℓ, r)` with `∂χ/∂ℓ > 0`;
-* leaves `u₀ < u₃ < u₃' < v < 0` with `u₃ < -ℓ₃²`, such that the leaves `u ∈ [u₀, v]` of the
+* leaves `u₀ < u₃ < u₃' < v < 0` with `u₃' < -ℓ₃²`, such that the leaves `u ∈ [u₀, v]` of the
   glued family are standard from `r₀` on;
 * the leaf `u_B ∈ (u₃, 1)` at which `u ↦ gluedLeafFamily χ u rₐ` first reaches `100 (r₀ + δ)`,
   and a leaf `u₁ ∈ (u_B, 1)`;
@@ -96,7 +95,7 @@ theorem eventually_exists_smoothed_convexShapeFamily_surround {γ : ℝ} (hγ : 
       (∃ U ∈ 𝓝ˢ (Icc (-8 * δ) ℓ₃ ×ˢ Ioi δ), ContDiffOn ℝ ∞ (Function.uncurry χ) U) ∧
       (∀ ℓ ∈ Icc (-8 * δ) ℓ₃, ∀ r, δ < r → 0 < deriv (fun ℓ' ↦ χ ℓ' r) ℓ) ∧
       -- The leaves `u₃ < u₃' < v` and the standard low leaves.
-      ∃ u₃ u₃' v : ℝ, -64 * δ ^ 2 < u₃ ∧ u₃ < -ℓ₃ ^ 2 ∧ u₃ < u₃' ∧ u₃' < v ∧ v < 0 ∧
+      ∃ u₃ u₃' v : ℝ, -64 * δ ^ 2 < u₃ ∧ u₃ < u₃' ∧ u₃' < -ℓ₃ ^ 2 ∧ u₃' < v ∧ v < 0 ∧
       (∀ u ∈ Icc (-64 * δ ^ 2) v, ∀ r, r₀ ≤ r → gluedLeafFamily χ u r = √(64 * r ^ 2 + u)) ∧
       -- The leaves `u_B` and `u₁`.
       ∃ uB ∈ Ioo u₃ 1, gluedLeafFamily χ uB (5 * δ / 4) = 100 * (r₀ + δ) ∧
@@ -191,8 +190,10 @@ theorem eventually_exists_smoothed_convexShapeFamily_surround {γ : ℝ} (hγ : 
   have hu₄2 : u₄ < u₂ := by linarith [hu₂.1]
   obtain ⟨ψ, hglued, hψs, hψpos, hψconv, hψstd, hkeepev, htopband, hval, hψslope⟩ :=
     hu₂s u₄ ⟨hu₄1, hu₄2⟩ ε hε0
-  -- The kept strip `[u₃, u₃']`, below `v`.
-  obtain ⟨u₃', hkeep, hu₃'⟩ := (hkeepev.and (Ioo_mem_nhdsGT hu₃v)).exists
+  -- The kept strip `[u₃, u₃']`, below `-ℓ₃²` and `v`.
+  obtain ⟨u₃', hkeep, hu₃'m⟩ := (hkeepev.and (Ioo_mem_nhdsGT hu₃m)).exists
+  have hu₃'ℓ : u₃' < -ℓ₃ ^ 2 := hu₃'m.2.trans_le (min_le_left _ _)
+  have hu₃' : u₃' ∈ Ioo u₃ v := ⟨hu₃'m.1, hu₃'m.2.trans_le (min_le_right _ _)⟩
   have hu₃'2 : u₃' ≤ u₂ := by linarith [hu₃'.2, hv.2, hu₂.1]
   have hψ1 : ContDiffOn ℝ 1 (Function.uncurry ψ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ici (5 * δ / 4)) :=
     hψs.of_le (by simp)
@@ -220,7 +221,7 @@ theorem eventually_exists_smoothed_convexShapeFamily_surround {γ : ℝ} (hγ : 
   refine ⟨χ, hcont, hsm, hcont₁, hmono, hconv, hbot,
     fun ℓ hℓ r hr ↦ hstd ℓ hℓ r (by linarith), htend, hstruwe, htop, h1, by linarith,
     r₀, ⟨hr₀.1, hr₀γ⟩, hr₀δ, hslope, ℓ₃, hℓ₃, ⟨U, hU, hUs⟩, hpos,
-    u₃, u₃', v, hu₃₀, hu₃ℓ, hu₃'.1, hu₃'.2, hv.2, hvstd', uB, huB, hBeq, hBlt, u₁, hu₁,
+    u₃, u₃', v, hu₃₀, hu₃'.1, hu₃'ℓ, hu₃'.2, hv.2, hvstd', uB, huB, hBeq, hBlt, u₁, hu₁,
     ε, hε0, hεm, u₄, u₂, hu₄1, hu₄2, hu₂γ, hu₂δ, ψ, hglued, hψs, hψpos, hψmono, hψconv,
     hψstd, hkeep, htopband, hval, hψslope,
     hε₂b ε hεε₂ hεδ ψ u₄ γ hu₄1.le (by linarith) hglued hval,
