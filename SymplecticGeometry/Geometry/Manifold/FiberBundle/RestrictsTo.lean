@@ -14,7 +14,6 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartitionOfU
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
-import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.PartitionOfUnity
 
 /-!
 # Forms that restrict to the fibre forms
@@ -41,9 +40,9 @@ base does. This gives Thurston's forms `τ + K proj^* β`.
 
 * `TauCeti.MapFiber.Atlas.RestrictsTo A σ τ`: the form `τ` on `M` pulls back to `σ` along every
   fibre inclusion of the atlas `A`.
-* `TauCeti.MapFiber.Atlas.glueForm A ρ σ`: the form on `M` glued from the pull-backs of a form `σ`
-  on `F` along the fibre coordinates of the charts `A.trivAt i`, with the weights `ρ i ∘ proj` of
-  a partition of unity `ρ` of the base.
+* `TauCeti.MapFiber.Atlas.glueForm A ρ σ`: the form on `M` glued from the pull-backs of a family
+  of forms `σ i` on `F`, one for each index `i`, along the fibre coordinates of the charts
+  `A.trivAt i`, with the weights `ρ i ∘ proj` of a partition of unity `ρ` of the base.
 
 ## Main results
 
@@ -91,24 +90,25 @@ base does. This gives Thurston's forms `τ + K proj^* β`.
   `C¹` form of positive degree semibasic for `proj` vanishes on tuples of vertical vectors, as
   its pull-back to each fibre is zero.
 * `TauCeti.MapFiber.Atlas.isSmoothForm_glueForm`: along a smooth atlas, with `ρ` subordinate to
-  the base sets of the charts, the glued form of a smooth form is smooth.
+  the base sets of the charts, the glued form of a family of smooth forms is smooth.
 * `TauCeti.MapFiber.Atlas.glueForm_eq_glueForms`: with `ρ` subordinate to the base sets, the glued
-  form is the gluing `SmoothPartitionOfUnity.glueForms` of the pull-backs of `σ`, restricted to
-  the sources of the charts.
+  form is the gluing `SmoothPartitionOfUnity.glueForms` of the pull-backs of the `σ i`, restricted
+  to the sources of the charts.
 * `TauCeti.MapFiber.Atlas.mextDeriv_glueForm_apply_of_mem_ker`: on tuples of vertical vectors, the
-  exterior derivative of the glued form of `σ` is the glued form of `dσ`.
+  exterior derivative of the glued form of the `σ i` is the glued form of the `dσ i`.
 * `TauCeti.MapFiber.Atlas.mpullback_fiberInclusionMap_glueForm`: along a smooth atlas, the glued
   form pulls back to the fibre over `b'` of a chart as the combination, with the weights at `b'`,
-  of the pull-backs of `σ` along the coordinate changes over `b'`.
+  of the pull-backs of the `σ i` along the coordinate changes over `b'`.
 * `TauCeti.MapFiber.Atlas.mpullback_glueForm_apply`: the pull-back of the glued form along a map
-  `Φ` is, at each point, the combination with the weights at its image of the pull-backs of `σ`
-  along the fibre coordinates composed with `Φ`; in
+  `Φ` is, at each point, the combination with the weights at its image of the pull-backs of the
+  `σ i` along the fibre coordinates composed with `Φ`; in
   `TauCeti.MapFiber.Atlas.mpullback_glueForm_apply_eq_sum_coordChange`, each term is read in a
   chart `A.trivAt b` around the image, as a pull-back along a coordinate change.
 * `TauCeti.MapFiber.Atlas.restrictsTo_of_apply_eq_sum`: when the coordinate changes preserve `σ`,
   a form that on vertical vectors is a sum of the pull-backs of `σ` along the fibre coordinates of
   the charts, with the weights of a subordinate partition of unity of the base, restricts to `σ`.
-  The glued form is one, which gives `TauCeti.MapFiber.Atlas.restrictsTo_glueForm`.
+  The glued form of the constant family `σ` is one, which gives
+  `TauCeti.MapFiber.Atlas.restrictsTo_glueForm`.
 * `TauCeti.MapFiber.Atlas.restrictsTo_add_iff`, `TauCeti.MapFiber.Atlas.RestrictsTo.add_mpullback`
   and `TauCeti.MapFiber.Atlas.convex_setOfPred_restrictsTo`: the affine structure of the forms that
   restrict to `σ`. In degree two, `TauCeti.MapFiber.Atlas.RestrictsTo.of_apply_eq`: a form that
@@ -121,10 +121,11 @@ The predicate is stated with Tau Ceti's rough pull-back `TauCeti.mpullback`, so 
 proof that the fibre inclusions are smooth. The results that compare two fibre inclusions use the
 chain rule, and so take the smoothness of the atlas as a hypothesis.
 
-The glued form is smooth by Tau Ceti's `TauCeti.isSmoothForm_sum_finsupport_smul_mpullback`. Its
-derivative on vertical vectors comes from the library's
-`SmoothPartitionOfUnity.mextDeriv_glueForms_apply_of_mem_ker`, and the naturality of the exterior
-derivative, Tau Ceti's `TauCeti.mpullback_mextDeriv_at`.
+The glued form is smooth by the library's
+`SmoothPartitionOfUnity.isSmoothForm_sum_finsupport_smul`, each term being smooth by
+`TauCeti.isSmoothForm_fun_smul_mpullback`. Its derivative on vertical vectors comes from the
+library's `SmoothPartitionOfUnity.mextDeriv_glueForms_apply_of_mem_ker`, and the naturality of the
+exterior derivative, Tau Ceti's `TauCeti.mpullback_mextDeriv_at`.
 
 ## References
 
@@ -462,31 +463,32 @@ section GlueForm
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 variable (A) in
-/-- The form on `M` glued from a form `σ` on the model fibre by a partition of unity `ρ` of the
-base: at `x`, the sum over `i` of `ρ i (proj x)` times the pull-back of `σ` along the fibre
-coordinate `y ↦ (A.trivAt i y).2` of the chart `A.trivAt i`. -/
+/-- The form on `M` glued from a family of forms `σ i` on the model fibre, one for each index
+`i`, by a partition of unity `ρ` of the base: at `x`, the sum over `i` of `ρ i (proj x)` times the
+pull-back of `σ i` along the fibre coordinate `y ↦ (A.trivAt i y).2` of the chart `A.trivAt i`.
+For a single form `σ`, take the constant family `fun _ ↦ σ`. -/
 noncomputable def glueForm (ρ : SmoothPartitionOfUnity B IB B univ)
-    (σ : TauCeti.RoughForm IF F V k) : TauCeti.RoughForm IM M V k :=
+    (σ : B → TauCeti.RoughForm IF F V k) : TauCeti.RoughForm IM M V k :=
   fun x ↦ ∑ i ∈ ρ.finsupport (proj x),
-    ρ i (proj x) • TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) σ x
+    ρ i (proj x) • TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) (σ i) x
 
 omit [IsManifold IF 1 F] [IsManifold IM 1 M] in
 theorem glueForm_apply (ρ : SmoothPartitionOfUnity B IB B univ)
-    (σ : TauCeti.RoughForm IF F V k) (x : M) :
+    (σ : B → TauCeti.RoughForm IF F V k) (x : M) :
     glueForm A ρ σ x = ∑ i ∈ ρ.finsupport (proj x),
-      ρ i (proj x) • TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) σ x :=
+      ρ i (proj x) • TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) (σ i) x :=
   (rfl)
 
 omit [IsManifold IF 1 F] [IsManifold IM 1 M] in
 /-- **The glued form as a gluing of forms on open sets.** For a partition of unity `ρ` of the
-base subordinate to the base sets of the charts, the glued form of `σ` is the gluing
-`ρ.glueForms proj` of the restrictions of the pull-backs of `σ` along the fibre coordinates to
-the sources of the charts. -/
+base subordinate to the base sets of the charts, the glued form of the `σ i` is the gluing
+`ρ.glueForms proj` of the restrictions of the pull-backs of the `σ i` along the fibre coordinates
+to the sources of the charts. -/
 theorem glueForm_eq_glueForms {ρ : SmoothPartitionOfUnity B IB B univ}
-    (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet) (σ : TauCeti.RoughForm IF F V k) :
+    (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet) (σ : B → TauCeti.RoughForm IF F V k) :
     glueForm A ρ σ = ρ.glueForms proj (fun i ↦ ⟨(A.trivAt i).source, (A.trivAt i).open_source⟩)
       fun i ↦ TauCeti.mpullback IM IM Subtype.val
-        (TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) σ) := by
+        (TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) (σ i)) := by
   funext x
   rw [glueForm_apply, SmoothPartitionOfUnity.glueForms_apply]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
@@ -495,51 +497,57 @@ theorem glueForm_eq_glueForms {ρ : SmoothPartitionOfUnity B IB B univ}
     TauCeti.mpullback_subtype_val_apply]
 
 /-- **The derivative of the glued form on vertical vectors.** Along a smooth atlas, for a
-partition of unity `ρ` of the base subordinate to the base sets of the charts and a smooth real
-form `σ` on the fibre, the exterior derivative of the glued form of `σ` agrees, on tuples of
-tangent vectors in the kernel of the differential of `proj`, with the glued form of `dσ`. -/
+partition of unity `ρ` of the base subordinate to the base sets of the charts and a family of
+smooth real forms `σ i` on the fibre, the exterior derivative of the glued form of the `σ i`
+agrees, on tuples of tangent vectors in the kernel of the differential of `proj`, with the glued
+form of the `dσ i`. -/
 theorem mextDeriv_glueForm_apply_of_mem_ker [IsManifold IF 2 F] [IsManifold IM 2 M]
     (hA : A.IsContMDiff ∞ IB IF IM)
     {ρ : SmoothPartitionOfUnity B IB B univ}
-    (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet) (σ : SmoothForm IF F ℝ k) (x : M)
+    (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet) (σ : B → SmoothForm IF F ℝ k) (x : M)
     {v : Fin (k + 1) → TangentSpace IM x} (hv : ∀ j, v j ∈ (mfderiv IM IB proj x).ker) :
-    TauCeti.mextDeriv (glueForm A ρ σ.val) x v = glueForm A ρ (TauCeti.mextDeriv σ.val) x v := by
+    TauCeti.mextDeriv (glueForm A ρ fun i ↦ (σ i).val) x v =
+      glueForm A ρ (fun i ↦ TauCeti.mextDeriv (σ i).val) x v := by
   have hθ : ∀ i, ∀ y, proj y ∈ (A.trivAt i).baseSet → ContMDiffAt IM
       (IM.prod 𝓘(ℝ, EM [⋀^Fin k]→L[ℝ] ℝ)) ∞ (fun z ↦ TotalSpace.mk' (EM [⋀^Fin k]→L[ℝ] ℝ) z
-        (TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) σ.val z)) y := fun i y hy ↦
-    (σ.contMDiff _).mpullback_form (hA.contMDiffAt_snd_trivAt hy) (by simp)
+        (TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) (σ i).val z)) y := fun i y hy ↦
+    ((σ i).contMDiff _).mpullback_form (hA.contMDiffAt_snd_trivAt hy) (by simp)
   rw [glueForm_eq_glueForms hρ, SmoothPartitionOfUnity.mextDeriv_glueForms_apply_of_mem_ker
     (hA.contMDiff_proj.of_le (by simp)) (fun i y hy ↦ (A.trivAt i).mem_source.2 (hρ i hy))
     (fun i ↦ TauCeti.isSmoothForm_mpullback_subtypeVal_of_contMDiffOn fun y hy ↦
       ((hθ i y ((A.trivAt i).mem_source.1 hy)).of_le (by simp)).contMDiffWithinAt) x hv,
     glueForm_apply, ContinuousAlternatingMap.sum_apply]
   calc _ = ∑ i ∈ (ρ.fintsupport (proj x)).attach, ρ i.val (proj x) *
-        TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i.val y).2) (TauCeti.mextDeriv σ.val) x v :=
+        TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i.val y).2)
+          (TauCeti.mextDeriv (σ i.val).val) x v :=
       Finset.sum_congr rfl fun i _ ↦ by
         have hi := hρ i.val ((ρ.mem_fintsupport_iff _ i.val).1 i.property)
         rw [← TauCeti.mpullback_subtypeVal_mextDeriv, TauCeti.mpullback_subtype_val_apply,
           TauCeti.mpullback_mextDeriv_at ((hA.contMDiffAt_snd_trivAt hi).of_le (by simp))
-            ((σ.contMDiff _).of_le (by simp))]
+            (((σ i.val).contMDiff _).of_le (by simp))]
         -- The two sides differ only in the point `↑⟨x, _⟩`, which is `x` by definition.
         rfl
     _ = ∑ i ∈ ρ.fintsupport (proj x), ρ i (proj x) *
-        TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) (TauCeti.mextDeriv σ.val) x v :=
+        TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) (TauCeti.mextDeriv (σ i).val) x v :=
       Finset.sum_attach _ fun i ↦ ρ i (proj x) *
-        TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) (TauCeti.mextDeriv σ.val) x v
+        TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) (TauCeti.mextDeriv (σ i).val) x v
     _ = _ := by
       refine (Finset.sum_subset (ρ.finsupport_subset_fintsupport _) fun i _ hi ↦ ?_).symm.trans
         (Finset.sum_congr rfl fun i _ ↦ by rw [ContinuousAlternatingMap.smul_apply, smul_eq_mul])
       rw [show ρ i (proj x) = 0 by simpa [ρ.mem_finsupport] using hi, zero_mul]
 
 /-- **The glued form is smooth.** Along a smooth atlas, for a partition of unity of the base
-subordinate to the base sets of the charts, the form glued from a smooth form on the fibre is
-smooth. -/
-theorem isSmoothForm_glueForm [IsManifold IB ∞ B] [IsManifold IF ∞ F] [IsManifold IM ∞ M]
-    (hA : A.IsContMDiff ∞ IB IF IM) {ρ : SmoothPartitionOfUnity B IB B univ}
-    (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet) (σ : SmoothForm IF F V k) :
-    TauCeti.IsSmoothForm IM ∞ (glueForm A ρ σ.val) :=
-  TauCeti.isSmoothForm_sum_finsupport_smul_mpullback hρ (fun i ↦ (A.trivAt i).open_baseSet)
-    hA.contMDiff_proj (fun _ _ ↦ hA.contMDiffAt_snd_trivAt) σ
+subordinate to the base sets of the charts, the form glued from a family of smooth forms on the
+fibre is smooth. -/
+theorem isSmoothForm_glueForm (hA : A.IsContMDiff ∞ IB IF IM)
+    {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
+    (σ : B → SmoothForm IF F V k) : TauCeti.IsSmoothForm IM ∞ (glueForm A ρ fun i ↦ (σ i).val) :=
+  SmoothPartitionOfUnity.isSmoothForm_sum_finsupport_smul hA.contMDiff_proj.continuous fun i ↦
+    TauCeti.isSmoothForm_fun_smul_mpullback ((ρ i).contMDiff.comp hA.contMDiff_proj)
+      ((A.trivAt i).open_baseSet.preimage hA.contMDiff_proj.continuous)
+      ((tsupport_comp_subset_preimage _ hA.contMDiff_proj.continuous).trans
+        (preimage_mono (hρ i)))
+      (fun _ hx ↦ hA.contMDiffAt_snd_trivAt hx) (by simp) (σ i).isSmoothForm
 
 section Pullback
 
@@ -550,15 +558,15 @@ variable {EX : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX] {HX : Type*}
 omit [IsManifold IF 1 F] [IsManifold IM 1 M] in
 /-- **The pull-back of the glued form along a map.** Along a `C^n` atlas with `n ≠ 0`, for a
 partition of unity `ρ` of the base subordinate to the base sets of the charts and a map
-`Φ : X → M` differentiable at `p`, the pull-back of the glued form of `σ` along `Φ` at `p` is the
-sum over `i` of `ρ i (proj (Φ p))` times the pull-back of `σ` at `p` along
+`Φ : X → M` differentiable at `p`, the pull-back of the glued form of the `σ i` along `Φ` at `p`
+is the sum over `i` of `ρ i (proj (Φ p))` times the pull-back of `σ i` at `p` along
 `q ↦ (A.trivAt i (Φ q)).2`. -/
 theorem mpullback_glueForm_apply {n : WithTop ℕ∞} (hA : A.IsContMDiff n IB IF IM) (hn : n ≠ 0)
     {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
-    (σ : TauCeti.RoughForm IF F V k) {Φ : X → M} {p : X} (hΦ : MDifferentiableAt IX IM Φ p) :
+    (σ : B → TauCeti.RoughForm IF F V k) {Φ : X → M} {p : X} (hΦ : MDifferentiableAt IX IM Φ p) :
     TauCeti.mpullback IX IM Φ (glueForm A ρ σ) p =
       ∑ i ∈ ρ.finsupport (proj (Φ p)),
-        ρ i (proj (Φ p)) • TauCeti.mpullback IX IF (fun q ↦ (A.trivAt i (Φ q)).2) σ p := by
+        ρ i (proj (Φ p)) • TauCeti.mpullback IX IF (fun q ↦ (A.trivAt i (Φ q)).2) (σ i) p := by
   rw [funext (glueForm_apply ρ σ), TauCeti.mpullback_sum_smul]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   rw [← TauCeti.mpullback_comp_at hΦ
@@ -569,17 +577,19 @@ theorem mpullback_glueForm_apply {n : WithTop ℕ∞} (hA : A.IsContMDiff n IB I
 omit [IsManifold IF 1 F] [IsManifold IM 1 M] in
 /-- **The pull-back of the glued form along a map, in a chart.** Under the hypotheses of
 `mpullback_glueForm_apply`, if moreover `Φ p` lies in the source of the chart `A.trivAt b`, the
-pull-back of the glued form of `σ` along `Φ` at `p` is the sum over `i` of `ρ i (proj (Φ p))`
-times the pull-back of `σ` at `p` along `q ↦ g_i (proj (Φ q)) (A.trivAt b (Φ q)).2`, where `g_i`
-is the coordinate change from `A.trivAt b` to `A.trivAt i`. -/
+pull-back of the glued form of the `σ i` along `Φ` at `p` is the sum over `i` of
+`ρ i (proj (Φ p))` times the pull-back of `σ i` at `p` along
+`q ↦ g_i (proj (Φ q)) (A.trivAt b (Φ q)).2`, where `g_i` is the coordinate change from
+`A.trivAt b` to `A.trivAt i`. -/
 theorem mpullback_glueForm_apply_eq_sum_coordChange {n : WithTop ℕ∞}
     (hA : A.IsContMDiff n IB IF IM) (hn : n ≠ 0) {ρ : SmoothPartitionOfUnity B IB B univ}
-    (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet) (σ : TauCeti.RoughForm IF F V k)
+    (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet) (σ : B → TauCeti.RoughForm IF F V k)
     {Φ : X → M} {p : X} (hΦ : MDifferentiableAt IX IM Φ p) {b : B}
     (hp : Φ p ∈ (A.trivAt b).source) :
     TauCeti.mpullback IX IM Φ (glueForm A ρ σ) p =
       ∑ i ∈ ρ.finsupport (proj (Φ p)), ρ i (proj (Φ p)) • TauCeti.mpullback IX IF
-        (fun q ↦ (A.trivAt b).coordChange (A.trivAt i) (proj (Φ q)) (A.trivAt b (Φ q)).2) σ p := by
+        (fun q ↦ (A.trivAt b).coordChange (A.trivAt i) (proj (Φ q)) (A.trivAt b (Φ q)).2)
+        (σ i) p := by
   rw [mpullback_glueForm_apply hA hn hρ σ hΦ]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   -- Near `p`, `Φ q` stays in the source of `A.trivAt b`, where the coordinate change from
@@ -596,14 +606,14 @@ end Pullback
 omit [IsManifold IF 1 F] [IsManifold IM 1 M] in
 /-- **The glued form on a fibre.** Along a smooth atlas, for a partition of unity `ρ` of the base
 subordinate to the base sets of the charts, the pull-back of the glued form along the fibre
-inclusion of `A.trivAt b` over `b'` is the sum over `i` of `ρ i b'` times the pull-back of `σ`
-along the coordinate change from `A.trivAt b` to `A.trivAt i` over `b'`. -/
+inclusion of `A.trivAt b` over `b'` is the sum over `i` of `ρ i b'` times the pull-back of
+`σ i` along the coordinate change from `A.trivAt b` to `A.trivAt i` over `b'`. -/
 theorem mpullback_fiberInclusionMap_glueForm (hA : A.IsContMDiff ∞ IB IF IM)
     {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
-    (σ : TauCeti.RoughForm IF F V k) {b b' : B} (hb' : b' ∈ (A.trivAt b).baseSet) :
+    (σ : B → TauCeti.RoughForm IF F V k) {b b' : B} (hb' : b' ∈ (A.trivAt b).baseSet) :
     TauCeti.mpullback IF IM ((A.trivAt b).fiberInclusionMap hb') (glueForm A ρ σ) =
       ∑ i ∈ ρ.finsupport b',
-        ρ i b' • TauCeti.mpullback IF IF ((A.trivAt b).coordChange (A.trivAt i) b') σ := by
+        ρ i b' • TauCeti.mpullback IF IF ((A.trivAt b).coordChange (A.trivAt i) b') (σ i) := by
   funext v
   rw [mpullback_glueForm_apply_eq_sum_coordChange hA (by simp) hρ σ
     ((A.trivAt b).mdifferentiable_fiberInclusionMap (hA.mdifferentiable_trivAt (by simp) b) hb' v)
@@ -642,11 +652,11 @@ theorem restrictsTo_of_apply_eq_sum (hA : A.IsContMDiff ∞ IB IF IM)
 
 /-- **The glued form restricts to `σ`.** Along a smooth atlas whose coordinate changes preserve
 `σ`, for a partition of unity of the base subordinate to the base sets of the charts, a form
-whose values are those of the glued form of `σ` restricts to `σ`. -/
+whose values are those of the glued form of the constant family `σ` restricts to `σ`. -/
 theorem restrictsTo_glueForm (hA : A.IsContMDiff ∞ IB IF IM)
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
     {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
-    (hτ : τ.val = glueForm A ρ σ.val) : A.RestrictsTo σ τ :=
+    (hτ : τ.val = glueForm A ρ fun _ ↦ σ.val) : A.RestrictsTo σ τ :=
   restrictsTo_of_apply_eq_sum hA hH hρ fun x u _ ↦ by
     rw [hτ, glueForm_apply, ContinuousAlternatingMap.sum_apply]
     refine Finset.sum_subset (ρ.finsupport_subset_fintsupport _) (fun c _ hc ↦ ?_)
