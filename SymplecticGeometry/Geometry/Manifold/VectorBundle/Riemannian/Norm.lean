@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.ContMDiffMap
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.ContMDiff.Log
 import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
@@ -25,9 +26,10 @@ says that the inner product of two `C^n` maps into the total space over a common
 In the same way, for a `C^1` metric, the norm of a map differentiable at a point where it does
 not vanish is differentiable there (`MDifferentiableWithinAt.norm_bundle`,
 `MDifferentiableAt.norm_bundle`), by Mathlib's `MDifferentiableWithinAt.inner_bundle`, and
-dividing a section differentiable at such a point by its norm gives a section differentiable
-there (`MDifferentiableWithinAt.inv_norm_smul_bundle`, `MDifferentiableAt.inv_norm_smul_bundle`),
-by Mathlib's `MDifferentiableWithinAt.inv` and `MDifferentiableWithinAt.smul_section`.
+dividing such a map by its norm gives a map differentiable there
+(`MDifferentiableWithinAt.inv_norm_smul_bundle`, `MDifferentiableAt.inv_norm_smul_bundle`),
+by Mathlib's `MDifferentiableWithinAt.inv` and `MDifferentiableWithinAt.smul_totalSpace` from
+`SymplecticGeometry.Geometry.Manifold.VectorBundle.Scalar`.
 Dividing such a map by its norm, where it does not vanish, gives a `C^n` map
 (`ContMDiffWithinAt.inv_norm_smul_bundle` and its variants), by Tau Ceti's
 `ContMDiffWithinAt.smul_totalSpace`.
@@ -147,25 +149,23 @@ theorem MDifferentiableAt.norm_bundle
   rw [← mdifferentiableWithinAt_univ] at hv ⊢
   exact hv.norm_bundle hx
 
-variable {t : Π y, E y} {u : Set B} {y : B}
-
-/-- Dividing a section of a Riemannian bundle that is differentiable within a set at a point
-where it does not vanish by its norm gives a section that is differentiable within that set
-there. -/
+/-- Dividing a map into a Riemannian bundle that is differentiable within a set at a point where
+it does not vanish by its norm gives a map that is differentiable within that set there. -/
 theorem MDifferentiableWithinAt.inv_norm_smul_bundle
-    (ht : MDifferentiableWithinAt IB (IB.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (t y)) u y)
-    (hy : t y ≠ 0) :
-    MDifferentiableWithinAt IB (IB.prod 𝓘(ℝ, F))
-      (fun y ↦ TotalSpace.mk' F y (‖t y‖⁻¹ • t y)) u y :=
-  ((ht.norm_bundle hy).inv (norm_ne_zero_iff.2 hy)).smul_section ht
+    (hv : MDifferentiableWithinAt IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F E)) s x)
+    (hx : v x ≠ 0) :
+    MDifferentiableWithinAt IM (IB.prod 𝓘(ℝ, F))
+      (fun m ↦ ((‖v m‖⁻¹ • v m : E (b m)) : TotalSpace F E)) s x :=
+  ((hv.norm_bundle hx).inv (norm_ne_zero_iff.2 hx)).smul_totalSpace hv
 
-/-- Dividing a section of a Riemannian bundle that is differentiable at a point where it does not
-vanish by its norm gives a section that is differentiable there. -/
+/-- Dividing a map into a Riemannian bundle that is differentiable at a point where it does not
+vanish by its norm gives a map that is differentiable there. -/
 theorem MDifferentiableAt.inv_norm_smul_bundle
-    (ht : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (t y)) y)
-    (hy : t y ≠ 0) :
-    MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (‖t y‖⁻¹ • t y)) y :=
-  ((ht.norm_bundle hy).inv (norm_ne_zero_iff.2 hy)).smul_section ht
+    (hv : MDifferentiableAt IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F E)) x)
+    (hx : v x ≠ 0) :
+    MDifferentiableAt IM (IB.prod 𝓘(ℝ, F))
+      (fun m ↦ ((‖v m‖⁻¹ • v m : E (b m)) : TotalSpace F E)) x :=
+  ((hv.norm_bundle hx).inv (norm_ne_zero_iff.2 hx)).smul_totalSpace hv
 
 end MDifferentiable
 

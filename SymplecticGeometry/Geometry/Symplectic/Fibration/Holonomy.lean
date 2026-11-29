@@ -450,9 +450,8 @@ def holonomyDiffeotopy (hD : IsEhresmannConnection IM IB ∞ proj D)
     (by simpa only [coe_parallelTransportInDiffeomorph] using
       hD.contMDiff_parallelTransportIn_isSmoothDisc hf hfp he he_symm hΔ hx)
     fun v ↦ by
-      simp only [coe_parallelTransportInDiffeomorph, Set.Icc.coe_zero, hΔ.apply_zero_eq,
-        parallelTransportIn_def]
-      rw [hD.parallelTransport_const (by simp) (hf.of_le (by simp)), e.apply_symm_apply' hx]
+      simp only [coe_parallelTransportInDiffeomorph, Set.Icc.coe_zero, hΔ.apply_zero_eq]
+      exact hD.parallelTransportIn_const (by simp) (hf.of_le (by simp)) hx 0 1 v
 
 variable {hD : IsEhresmannConnection IM IB ∞ proj D} {hf : ContMDiff IM IB ∞ proj}
   {hfp : IsProperMap proj} {he : ContMDiffOn IM (IB.prod IF) ∞ e e.source}

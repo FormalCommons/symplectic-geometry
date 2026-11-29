@@ -14,17 +14,18 @@ import TauCeti.Analysis.Real.Sqrt
 /-!
 # Consequences of the mean value theorem on the real line
 
-A real function that has a positive derivative at each point of a convex set `D ⊆ ℝ` is strictly
-increasing on `D` (`StrictMonoOn.of_forall_hasDerivAt_pos`). The derivative is only asked to exist
-pointwise, as `∃ d, 0 < d ∧ HasDerivAt f d x`, which is the form in which constructions by the
-chain rule usually give it. This is Mathlib's mean value theorem `strictMonoOn_of_deriv_pos`, to
-which the proof reduces.
+A real function `f` with `0 < deriv f x` at every point of a convex set `D ⊆ ℝ` is strictly
+increasing on `D` (`StrictMonoOn.of_forall_deriv_pos`), and one with `deriv f x < 0` there is
+strictly decreasing (`StrictAntiOn.of_forall_deriv_neg`). These are Mathlib's mean value theorems
+`strictMonoOn_of_deriv_pos` and `strictAntiOn_of_deriv_neg`, without their continuity hypothesis:
+a nonzero `deriv f x` already makes `f` differentiable at `x`
+(`differentiableAt_of_deriv_ne_zero`).
 
-The same holds with the derivative written as `deriv f`: if `0 < deriv f x` at every point of
-`D`, then `f` is strictly increasing on `D` (`StrictMonoOn.of_forall_deriv_pos`), and if
-`deriv f x < 0` there, strictly decreasing (`StrictAntiOn.of_forall_deriv_neg`). Unlike Mathlib's
-`strictMonoOn_of_deriv_pos`, these ask for no continuity: a nonzero `deriv f x` already makes `f`
-differentiable at `x` (`differentiableAt_of_deriv_ne_zero`).
+As corollaries, the same holds when the derivative is given pointwise, as
+`∃ d, 0 < d ∧ HasDerivAt f d x` (`StrictMonoOn.of_forall_hasDerivAt_pos`) or
+`∃ d < 0, HasDerivAt f d x` (`StrictAntiOn.of_forall_hasDerivAt_neg`), which is the form in which
+constructions by the chain rule usually give it: `HasDerivAt.deriv` turns it into a statement
+about `deriv f x`.
 
 A real function that is bounded below on `[a, ∞)`, and whose derivative there is at most `c`,
 has `0 ≤ c` (`nonneg_of_bddBelow_of_hasDerivAt_le`): for `c < 0`, Mathlib's
@@ -37,16 +38,6 @@ rule for `√f`; the proof applies the mean value theorem to `√(f + ε)` and l
 -/
 
 public section
-
-/-- A function `f : ℝ → ℝ` that has a positive derivative at every point of a convex set `D` is
-strictly increasing on `D`. -/
-theorem StrictMonoOn.of_forall_hasDerivAt_pos {D : Set ℝ} (hD : Convex ℝ D) {f : ℝ → ℝ}
-    (h : ∀ x ∈ D, ∃ d, 0 < d ∧ HasDerivAt f d x) : StrictMonoOn f D := by
-  refine strictMonoOn_of_deriv_pos hD (fun x hx ↦ ?_) fun x hx ↦ ?_
-  · obtain ⟨d, -, hd⟩ := h x hx
-    exact hd.continuousAt.continuousWithinAt
-  · obtain ⟨d, hd0, hd⟩ := h x (interior_subset hx)
-    rwa [hd.deriv]
 
 /-- A function `f : ℝ → ℝ` with `0 < deriv f x` at every point `x` of a convex set `D` is
 strictly increasing on `D`. -/
@@ -63,6 +54,18 @@ theorem StrictAntiOn.of_forall_deriv_neg {D : Set ℝ} (hD : Convex ℝ D) {f : 
   strictAntiOn_of_deriv_neg hD
     (fun x hx ↦ (differentiableAt_of_deriv_ne_zero (hf' x hx).ne).continuousAt.continuousWithinAt)
     fun x hx ↦ hf' x (interior_subset hx)
+
+/-- A function `f : ℝ → ℝ` that has a positive derivative at every point of a convex set `D` is
+strictly increasing on `D`. -/
+theorem StrictMonoOn.of_forall_hasDerivAt_pos {D : Set ℝ} (hD : Convex ℝ D) {f : ℝ → ℝ}
+    (h : ∀ x ∈ D, ∃ d, 0 < d ∧ HasDerivAt f d x) : StrictMonoOn f D :=
+  .of_forall_deriv_pos hD fun x hx ↦ let ⟨_, hd0, hd⟩ := h x hx; hd.deriv ▸ hd0
+
+/-- A function `f : ℝ → ℝ` that has a negative derivative at every point of a convex set `D` is
+strictly decreasing on `D`. -/
+theorem StrictAntiOn.of_forall_hasDerivAt_neg {D : Set ℝ} (hD : Convex ℝ D) {f : ℝ → ℝ}
+    (h : ∀ x ∈ D, ∃ d < 0, HasDerivAt f d x) : StrictAntiOn f D :=
+  .of_forall_deriv_neg hD fun x hx ↦ let ⟨_, hd0, hd⟩ := h x hx; hd.deriv ▸ hd0
 
 open Set in
 /-- If `f : ℝ → ℝ` is bounded below on `[a, ∞)` and has a derivative `f' t ≤ c` at every
