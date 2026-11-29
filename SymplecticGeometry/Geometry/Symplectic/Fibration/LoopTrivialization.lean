@@ -48,8 +48,6 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
 
 * `IsSymplecticTrivializationAlong.mpullback_slice_eq`: for a form `τ` on `M` that restricts to
   `σ` along a smooth atlas, the pull-back of `τ` along each slice `v ↦ Φ (t, v)` is `σ`.
-* `IsSymplecticTrivializationAlong.mfderiv_slice_mem_ker`: the derivative of each slice is
-  vertical.
 * `IsSymplecticTrivializationAlong.normalize`, `IsSymplecticTrivializationAlong.comp_add_const`,
   `IsSymplecticTrivializationAlong.of_eqOn_Ico`: a trivialization can be made to start at a given
   chart, shifted in time, and only depends on a periodic loop through its values on `[0, 1)`.
@@ -183,20 +181,6 @@ theorem injective_slice (t : ℝ) : Injective fun v ↦ Φ (t, v) := fun v w h �
     rw [hΦ.coe_diffeomorph]
     exact congrArg (fun y ↦ ((A.trivAt (γ t)) y).2) h
   exact (hΦ.diffeomorph t (γ t) hb).injective h'
-
-/-- **The slices are vertical.** Each slice `v ↦ Φ (t, v)` of a symplectic trivialization lies
-in the fibre over `γ t`, so where `proj` is differentiable its derivative takes values in the
-kernel of the derivative of `proj`. -/
-theorem mfderiv_slice_mem_ker {t : ℝ} {v : F}
-    (hproj : MDifferentiableAt IM IB proj (Φ (t, v))) (u : TangentSpace IF v) :
-    mfderiv IF IM (fun w ↦ Φ (t, w)) v u ∈ (mfderiv IM IB proj (Φ (t, v))).ker := by
-  have hS : MDifferentiableAt IF IM (fun w ↦ Φ (t, w)) v :=
-    (hΦ.contMDiff.mdifferentiableAt (by simp)).comp v
-      (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
-  have h := mfderiv_comp_apply v hproj hS u
-  rw [show proj ∘ (fun w ↦ Φ (t, w)) = fun _ ↦ γ t from funext fun w ↦ hΦ.proj_apply t w,
-    mfderiv_const] at h
-  exact h.symm
 
 /-- **The slices pull back a restricting form to `σ`.** If a two-form `τ` on `M` restricts to
 `σ` along a smooth atlas `A`, then its pull-back along each slice `v ↦ Φ (t, v)` of a symplectic
