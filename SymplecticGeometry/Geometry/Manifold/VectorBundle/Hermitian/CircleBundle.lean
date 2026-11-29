@@ -279,6 +279,12 @@ theorem frame_normalizedFrame_one {x : B} {v : E x} (hv : v ≠ 0) :
     (normalizedFrame (F := F) v).frame 1 = (‖v‖ : ℂ)⁻¹ • v := by
   rw [frame_normalizedFrame_apply hv, one_div]
 
+/-- The normalization of a vector `v` of norm one is the frame `z ↦ z • v`. -/
+theorem frame_normalizedFrame_apply_of_norm_eq_one {x : B} {v : E x} (hv : ‖v‖ = 1) (z : ℂ) :
+    (normalizedFrame (F := F) v).frame z = z • v := by
+  rw [frame_normalizedFrame_apply (norm_ne_zero_iff.1 (by simp [hv])), hv]
+  simp
+
 /-- `circleBundleHomeomorph` turns the right action of `unitary (ℂ →L[ℂ] ℂ)` on frames into the
 action of `Circle` on unit vectors, along `Unitary.continuousLinearMapCircleEquiv`. -/
 theorem circleBundleHomeomorph_smul (u : unitary (ℂ →L[ℂ] ℂ)) {x : B} (φ : Fiber ℂ F E ℂ x) :
