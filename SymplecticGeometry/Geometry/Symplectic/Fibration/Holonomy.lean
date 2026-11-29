@@ -365,8 +365,7 @@ theorem hasHamiltonianDiscHolonomy_iff {hD : IsEhresmannConnection IM IB ∞ pro
       ∀ γ : ℝ → B, ∀ hγ : BoundsSmoothDisc IB γ, ∀ b : B, ∀ hb : γ 0 ∈ (A.trivAt b).baseSet,
         hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ 0 1 le_top
             (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.contMDiff.of_le (by simp))
-            (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
-            (hA.contMDiffOn_trivAt_symm b) hb (hγ.apply_one ▸ hb) ∈
+            (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b) hb (hγ.apply_one ▸ hb) ∈
           SmoothForm.hamiltonianGroup σ := by
   refine (hasHamiltonianDiscHolonomy_def hD A σ).trans <| forall_congr' fun γ ↦
     forall_congr' fun hγ ↦ forall_congr' fun b ↦ forall_congr' fun hb ↦ ?_
@@ -457,8 +456,8 @@ def holonomyDiffeotopy (hD : IsEhresmannConnection IM IB ∞ proj D)
   Diffeotopy.ofContMDiff
     (fun s ↦ hD.parallelTransportInDiffeomorph e e (fun t ↦ Δ (s, t)) 0 1 le_top
       (hf.of_le (by simp)) hfp
-      ((hΔ.contMDiff_slice _).of_le (by simp)) he he_symm he
-      he_symm ((hΔ.apply_seam s).symm ▸ hx) ((hΔ.apply_seam_one s).symm ▸ hx))
+      ((hΔ.contMDiff_slice _).of_le (by simp)) ⟨he, he_symm⟩ ⟨he, he_symm⟩
+        ((hΔ.apply_seam s).symm ▸ hx) ((hΔ.apply_seam_one s).symm ▸ hx))
     (by simpa only [coe_parallelTransportInDiffeomorph] using
       hD.contMDiff_parallelTransportIn_isSmoothDisc hf hfp he he_symm hΔ hx)
     fun v ↦ by
@@ -485,8 +484,8 @@ theorem timeSlice_holonomyDiffeotopy (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e
     (hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx).timeSlice s =
       hD.parallelTransportInDiffeomorph e e (fun t ↦ Δ (s, t)) 0 1 le_top
         (hf.of_le (by simp)) hfp
-        ((hΔ.contMDiff_slice _).of_le (by simp)) he he_symm he
-        he_symm ((hΔ.apply_seam s).symm ▸ hx) ((hΔ.apply_seam_one s).symm ▸ hx) :=
+        ((hΔ.contMDiff_slice _).of_le (by simp)) ⟨he, he_symm⟩ ⟨he, he_symm⟩
+        ((hΔ.apply_seam s).symm ▸ hx) ((hΔ.apply_seam_one s).symm ▸ hx) :=
   by rw [holonomyDiffeotopy, Diffeotopy.timeSlice_ofContMDiff]
 
 /-- **The holonomy diffeotopy ends at the holonomy.** The final map of the holonomy diffeotopy of
@@ -496,8 +495,8 @@ diffeomorphism. -/
 theorem final_holonomyDiffeotopy (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e.baseSet) :
     (hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx).final =
       hD.parallelTransportInDiffeomorph e e (fun t ↦ Δ (1, t)) 0 1 le_top (hf.of_le (by simp))
-        hfp ((hΔ.contMDiff_slice _).of_le (by simp)) he
-        he_symm he he_symm ((hΔ.apply_seam 1).symm ▸ hx) ((hΔ.apply_seam_one 1).symm ▸ hx) := by
+        hfp ((hΔ.contMDiff_slice _).of_le (by simp)) ⟨he, he_symm⟩ ⟨he, he_symm⟩
+        ((hΔ.apply_seam 1).symm ▸ hx) ((hΔ.apply_seam_one 1).symm ▸ hx) := by
   rw [Diffeotopy.final_def, timeSlice_holonomyDiffeotopy]
   simp only [Set.Icc.coe_one]
 
