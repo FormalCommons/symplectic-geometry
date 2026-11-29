@@ -539,18 +539,14 @@ theorem hasDerivAt_smoothedMax_right (δ a b : ℝ) :
 /-- The smoothed maximum is monotone in its first argument, since its partial derivative
 `(1 + smoothedSign δ (a - b)) / 2` is nonnegative. -/
 theorem monotone_smoothedMax_left (δ b : ℝ) : Monotone fun a ↦ smoothedMax δ a b :=
-  monotone_of_deriv_nonneg (fun a ↦ (hasDerivAt_smoothedMax_left δ b a).differentiableAt)
-    fun a ↦ by
-      rw [(hasDerivAt_smoothedMax_left δ b a).deriv]
-      linarith [(abs_le.1 (abs_smoothedSign_le_one δ (a - b))).1]
+  monotone_of_hasDerivAt_nonneg (hasDerivAt_smoothedMax_left δ b) fun a ↦ by
+    rw [Pi.zero_apply]; linarith [(abs_le.1 (abs_smoothedSign_le_one δ (a - b))).1]
 
 /-- The smoothed maximum is monotone in its second argument, since its partial derivative
 `(1 - smoothedSign δ (a - b)) / 2` is nonnegative. -/
 theorem monotone_smoothedMax_right (δ a : ℝ) : Monotone fun b ↦ smoothedMax δ a b :=
-  monotone_of_deriv_nonneg (fun b ↦ (hasDerivAt_smoothedMax_right δ a b).differentiableAt)
-    fun b ↦ by
-      rw [(hasDerivAt_smoothedMax_right δ a b).deriv]
-      linarith [(abs_le.1 (abs_smoothedSign_le_one δ (a - b))).2]
+  monotone_of_hasDerivAt_nonneg (hasDerivAt_smoothedMax_right δ a) fun b ↦ by
+    rw [Pi.zero_apply]; linarith [(abs_le.1 (abs_smoothedSign_le_one δ (a - b))).2]
 
 /-- The smoothed maximum is monotone in both arguments together. -/
 @[gcongr]

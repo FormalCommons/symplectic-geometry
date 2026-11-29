@@ -80,6 +80,8 @@ Chapter 12; Gragg–Tapia 1974].
 
 public section
 
+namespace SymplecticGeometry
+
 open Metric Set Function Module
 open scoped NNReal
 
@@ -164,8 +166,6 @@ theorem eq_of_apply_eq_zero_of_norm_fderiv_sub_le {f : E → F} {a : E} {ρ c δ
     (fun x hx ↦ (hf x hx).hasFDerivAt.hasFDerivWithinAt) hf' hfa hcρ
   exact ((hfix x).2 hfx).eq_of_two_mul_mul_dist_le ((hfix y).2 hfy) hG (hGa.trans h2) hx hy
 
-namespace SymplecticGeometry
-
 omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 /-- If `‖f a‖ ≤ δ ρ / 2` with `δ > 0`, and `f` has a zero `x` with `‖x - a‖ ≤ 2 δ⁻¹ ‖f a‖` such
 that every zero of `f` in `closedBall a ρ` is `x`, then `f` has a unique zero in
@@ -210,8 +210,6 @@ theorem existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt [CompleteSpace 
   existsUnique_mem_closedBall_eq_zero_of_exists hδ hfa
     (exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt hc hδ hsurj hbelow hf hf' hfa hcρ)
 
-end SymplecticGeometry
-
 /-- Let `E` be complete and `f : E → F` differentiable at every point of `closedBall a ρ`, with
 `‖Df(x) - Df(a)‖ ≤ c ‖x - a‖` there. If `Df(a)` is onto with `δ ‖v‖ ≤ ‖Df(a) v‖` for all `v`,
 where `δ > 0`, and `‖f a‖ ≤ δ ρ / 2` and `c ρ ≤ δ`, then `f` has a zero `x` with
@@ -223,7 +221,7 @@ theorem exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le [CompleteSpace E] {f
     (hf' : ∀ x ∈ closedBall a ρ, ‖fderiv ℝ f x - fderiv ℝ f a‖ ≤ c * ‖x - a‖)
     (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
     ∃ x ∈ closedBall a (2 * δ⁻¹ * ‖f a‖), f x = 0 ∧ ∀ y ∈ closedBall a ρ, f y = 0 → y = x :=
-  SymplecticGeometry.exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt (f' := fderiv ℝ f) hc hδ
+  exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt (f' := fderiv ℝ f) hc hδ
     hsurj hbelow (fun x hx ↦ (hf x hx).hasFDerivAt.hasFDerivWithinAt) hf' hfa hcρ
 
 /-- Let `E` be complete and `f : E → F` differentiable at every point of `closedBall a ρ`, with
@@ -237,10 +235,8 @@ theorem existsUnique_mem_closedBall_eq_zero_of_norm_fderiv_sub_le [CompleteSpace
     (hf' : ∀ x ∈ closedBall a ρ, ‖fderiv ℝ f x - fderiv ℝ f a‖ ≤ c * ‖x - a‖)
     (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
     ∃! x ∈ closedBall a ρ, f x = 0 :=
-  SymplecticGeometry.existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt (f' := fderiv ℝ f)
+  existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt (f' := fderiv ℝ f)
     hc hδ hsurj hbelow (fun x hx ↦ (hf x hx).hasFDerivAt.hasFDerivWithinAt) hf' hfa hcρ
-
-namespace SymplecticGeometry
 
 /-- Let `E` and `F` be finite-dimensional of the same dimension, and let `f' x` be a derivative
 of `f : E → F` within `closedBall a ρ` at each point `x` of that ball, with
@@ -279,8 +275,6 @@ theorem existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt_of_finrank_eq
     (exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt_of_finrank_eq hEF hc hδ hbelow hf hf' hfa
       hcρ)
 
-end SymplecticGeometry
-
 /-- Let `E` and `F` be finite-dimensional of the same dimension and `f : E → F` differentiable at
 every point of `closedBall a ρ`, with `‖Df(x) - Df(a)‖ ≤ c ‖x - a‖` there. If
 `δ ‖v‖ ≤ ‖Df(a) v‖` for all `v`, where `δ > 0`, and `‖f a‖ ≤ δ ρ / 2` and `c ρ ≤ δ`, then `f` has a
@@ -295,7 +289,7 @@ theorem exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq
     (hf' : ∀ x ∈ closedBall a ρ, ‖fderiv ℝ f x - fderiv ℝ f a‖ ≤ c * ‖x - a‖)
     (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
     ∃ x ∈ closedBall a (2 * δ⁻¹ * ‖f a‖), f x = 0 ∧ ∀ y ∈ closedBall a ρ, f y = 0 → y = x :=
-  SymplecticGeometry.exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt_of_finrank_eq
+  exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt_of_finrank_eq
     (f' := fderiv ℝ f) hEF hc hδ hbelow (fun x hx ↦ (hf x hx).hasFDerivAt.hasFDerivWithinAt) hf'
     hfa hcρ
 
@@ -313,11 +307,9 @@ theorem existsUnique_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq
     (hf' : ∀ x ∈ closedBall a ρ, ‖fderiv ℝ f x - fderiv ℝ f a‖ ≤ c * ‖x - a‖)
     (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
     ∃! x ∈ closedBall a ρ, f x = 0 :=
-  SymplecticGeometry.existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt_of_finrank_eq
+  existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt_of_finrank_eq
     (f' := fderiv ℝ f) hEF hc hδ hbelow (fun x hx ↦ (hf x hx).hasFDerivAt.hasFDerivWithinAt) hf'
     hfa hcρ
-
-namespace SymplecticGeometry
 
 /-- Let `E` and `F` be finite-dimensional of the same dimension, and let `f : E → F` be `C²` on
 the closed unit ball `B = closedBall 0 1`, with second derivative within `B` bounded by `c` on

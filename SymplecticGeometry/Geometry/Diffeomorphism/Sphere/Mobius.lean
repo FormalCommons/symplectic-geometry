@@ -52,6 +52,8 @@ as a topological group, and deformation retracts it onto the rotations.
 * `SymplecticGeometry.pullback_ofComplexManifold_onePoint_eq_self_iff`: a diffeomorphism `φ` of
   the sphere has `φ^* i = i` exactly when it is `mobiusHom g` for some `g`.
 * `SymplecticGeometry.mobiusSubgroup_eq_range`: so `mobiusSubgroup` is the range of `mobiusHom`.
+  It contains the Möbius transformation of every element of `GL(2, ℂ)`
+  (`SymplecticGeometry.diffeomorphSmul_GL_mem_mobiusSubgroup`).
 * `SymplecticGeometry.mobiusSubgroup_le_diffPlus`: Möbius transformations preserve the
   orientation, and `SymplecticGeometry.complexStructureMap_inclusion_mul`: left multiplication by
   a Möbius transformation does not change the pull-back `φ^* i` of an element `φ` of `diffPlus`.
@@ -231,6 +233,22 @@ theorem isEmbedding_mobiusHom : Topology.IsEmbedding mobiusHom := by
 @[simp]
 theorem mobiusHom_mem_mobiusSubgroup (g : PSL(2, ℂ)) : mobiusHom g ∈ mobiusSubgroup :=
   mobiusSubgroup_eq_range ▸ ⟨g, rfl⟩
+
+section GeneralLinear
+
+open scoped Matrix.Norms.Operator
+
+attribute [local instance] Matrix.linftyOpTopologicalSpace
+
+/-- The Möbius transformation `x ↦ g • x` of an invertible matrix `g` lies in `mobiusSubgroup`:
+since `ℂ` is algebraically closed, `g` acts on the sphere as an element of `PSL(2, ℂ)`. -/
+theorem diffeomorphSmul_GL_mem_mobiusSubgroup (g : GL (Fin 2) ℂ) :
+    Diffeomorph.smul 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) 𝓘(ℝ, ℂ) ∞ g ∈ mobiusSubgroup := by
+  obtain ⟨h, hh⟩ := Matrix.GeneralLinearGroup.exists_psl_forall_smul_eq_smul g
+  rw [mobiusSubgroup_eq_range]
+  exact ⟨h, Diffeomorph.ext fun x ↦ by rw [mobiusHom_apply, hh, Diffeomorph.smul_apply]⟩
+
+end GeneralLinear
 
 /-- **The Möbius group as a topological group.** `PSL(2, ℂ)`, with its quotient topology, is
 isomorphic as a topological group to `mobiusSubgroup`, the stabilizer of `i` among the
