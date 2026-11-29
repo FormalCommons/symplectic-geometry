@@ -30,10 +30,11 @@ imaginary part of `z i`. Products such as `conj (z i) * P(z)` are themselves pol
   `P(z)` and `P(conj z)`, with `P : MvPolynomial σ ℂ`.
 * `MvPolynomial.exists_eval_eq_normSq_eval_ofReal`: at real points `x`, `|Q(x)|²` is the value of
   a real polynomial of total degree at most twice that of `Q : MvPolynomial κ ℂ`.
-* `MvPolynomial.exists_re_im_eval_div_eval_ofReal` and
-  `MvPolynomial.exists_re_im_eval_div_eval_ofReal_single`: at real points, the real and imaginary
-  parts of quotients `P(x) / Q(x)` of complex polynomials are quotients of real polynomials with
-  the denominator `|Q(x)|²`, with bounds on the total degrees.
+* `MvPolynomial.exists_re_im_eval_div_eval_ofReal`: at real points, the real and imaginary parts
+  of a quotient `P(x) / Q(x)` of complex polynomials are quotients of real polynomials with the
+  denominator `|Q(x)|²`, with bounds on the total degrees.
+* `MvPolynomial.exists_forall_re_im_eval_div_eval_ofReal`: the same for a family of quotients
+  `P i (x) / Q(x)` with a common denominator.
 * `MvPolynomial.exists_complexToRealEuclidean_eval_div_eval_ofReal`: the same for the real
   coordinates of a vector of such quotients with a common denominator.
 
@@ -145,8 +146,8 @@ theorem exists_eval_eq_normSq_eval_ofReal (Q : MvPolynomial κ ℂ) :
 /-- At a real point `x`, the real and imaginary parts of the quotients `P i (x) / Q(x)` of complex
 polynomials are quotients of real polynomials with the common denominator `|Q(x)|²`. The
 numerators have total degree at most `(P i).totalDegree + Q.totalDegree`, and the denominator at
-most `2 * Q.totalDegree`. -/
-theorem exists_re_im_eval_div_eval_ofReal {ι : Type*} (P : ι → MvPolynomial κ ℂ)
+most `2 * Q.totalDegree`. There is no hypothesis on `Q`: where `Q(x) = 0`, both sides are `0`. -/
+theorem exists_forall_re_im_eval_div_eval_ofReal {ι : Type*} (P : ι → MvPolynomial κ ℂ)
     (Q : MvPolynomial κ ℂ) :
     ∃ (N₁ N₂ : ι → MvPolynomial κ ℝ) (D : MvPolynomial κ ℝ),
       (∀ i, (N₁ i).totalDegree ≤ (P i).totalDegree + Q.totalDegree) ∧
@@ -178,7 +179,7 @@ theorem exists_re_im_eval_div_eval_ofReal {ι : Type*} (P : ι → MvPolynomial 
 polynomials are quotients of real polynomials with the denominator `|Q(x)|²`. The numerators have
 total degree at most `P.totalDegree + Q.totalDegree`, and the denominator at most
 `2 * Q.totalDegree`. -/
-theorem exists_re_im_eval_div_eval_ofReal_single (P Q : MvPolynomial κ ℂ) :
+theorem exists_re_im_eval_div_eval_ofReal (P Q : MvPolynomial κ ℂ) :
     ∃ N₁ N₂ D : MvPolynomial κ ℝ,
       N₁.totalDegree ≤ P.totalDegree + Q.totalDegree ∧
       N₂.totalDegree ≤ P.totalDegree + Q.totalDegree ∧ D.totalDegree ≤ 2 * Q.totalDegree ∧
@@ -187,7 +188,7 @@ theorem exists_re_im_eval_div_eval_ofReal_single (P Q : MvPolynomial κ ℂ) :
             eval x N₁ / eval x D ∧
           (eval (fun j ↦ (x j : ℂ)) P / eval (fun j ↦ (x j : ℂ)) Q).im =
             eval x N₂ / eval x D := by
-  obtain ⟨N₁, N₂, D, h₁, h₂, hD, h⟩ := exists_re_im_eval_div_eval_ofReal (fun _ : Unit ↦ P) Q
+  obtain ⟨N₁, N₂, D, h₁, h₂, hD, h⟩ := exists_forall_re_im_eval_div_eval_ofReal (fun _ : Unit ↦ P) Q
   exact ⟨N₁ (), N₂ (), D, h₁ (), h₂ (), hD, fun x ↦ ⟨(h x).1, (h x).2 ()⟩⟩
 
 /-- At a real point `x`, the real coordinates `TauCeti.complexToRealEuclidean ι` of the vector of
@@ -204,7 +205,7 @@ theorem exists_complexToRealEuclidean_eval_div_eval_ofReal {ι : Type*} [Fintype
         ∀ k, TauCeti.complexToRealEuclidean ι
             (fun i ↦ eval (fun j ↦ (x j : ℂ)) (P i) / eval (fun j ↦ (x j : ℂ)) Q) k =
           eval x (N k) / eval x D := by
-  obtain ⟨N₁, N₂, D, h₁, h₂, hD, h⟩ := exists_re_im_eval_div_eval_ofReal P Q
+  obtain ⟨N₁, N₂, D, h₁, h₂, hD, h⟩ := exists_forall_re_im_eval_div_eval_ofReal P Q
   refine ⟨Sum.elim N₁ N₂, D, fun k ↦ ?_, hD, fun x ↦ ⟨(h x).1, fun k ↦ ?_⟩⟩
   · cases k with
     | inl i => exact h₁ i
