@@ -11,6 +11,7 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 
 /-!
@@ -25,11 +26,6 @@ estimates for scalar functions.
 
 ## Main results
 
-* `ContinuousLinearMap.opNorm_le_sum_norm_apply_single`: a continuous semilinear map on
-  `EuclideanSpace 𝕜 σ`, complex-antilinear ones included, has operator norm at most
-  `∑ⱼ ‖L eⱼ‖`. The proof is that of Tau Ceti's
-  `ContinuousLinearMap.opNorm_le_sum_norm_apply_orthonormalBasis`, which states it for linear
-  maps, for the standard basis.
 * `EuclideanSpace.norm_conjWirtingerDeriv_le_sum_norm_conjWirtingerDeriv_apply`: for `F` into
   `EuclideanSpace ℂ ι`, `‖\bar∂F(x)‖ ≤ ∑ᵢ ‖\bar∂Fᵢ(x)‖`, the analogue of the bound
   `EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply` on the real derivative.
@@ -57,32 +53,6 @@ from that of the coordinates.
 public section
 
 open EuclideanSpace
-
-section OpNorm
-
-namespace ContinuousLinearMap
-
-/-- A continuous semilinear map on `EuclideanSpace 𝕜 σ` has operator norm at most the sum of the
-norms of its values on the standard basis vectors. This covers the complex-antilinear maps, for
-which Tau Ceti's `ContinuousLinearMap.opNorm_le_sum_norm_apply_orthonormalBasis` does not
-apply. -/
-theorem opNorm_le_sum_norm_apply_single {𝕜 𝕜₂ σ G : Type*} [RCLike 𝕜] [NontriviallyNormedField 𝕜₂]
-    [Fintype σ] [DecidableEq σ] [SeminormedAddCommGroup G] [NormedSpace 𝕜₂ G] {τ : 𝕜 →+* 𝕜₂}
-    [RingHomIsometric τ] (L : EuclideanSpace 𝕜 σ →SL[τ] G) :
-    ‖L‖ ≤ ∑ j, ‖L (EuclideanSpace.single j 1)‖ := by
-  refine L.opNorm_le_bound (by positivity) fun v ↦ ?_
-  -- Expand the argument in the standard basis and use semilinearity.
-  conv_lhs => rw [← (EuclideanSpace.basisFun σ 𝕜).sum_repr v]
-  rw [map_sum, Finset.sum_mul]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
-  rw [map_smulₛₗ, norm_smul, RingHomIsometric.norm_map, mul_comm, EuclideanSpace.basisFun_apply,
-    EuclideanSpace.basisFun_repr]
-  gcongr
-  exact PiLp.norm_apply_le v j
-
-end ContinuousLinearMap
-
-end OpNorm
 
 section Euclidean
 
