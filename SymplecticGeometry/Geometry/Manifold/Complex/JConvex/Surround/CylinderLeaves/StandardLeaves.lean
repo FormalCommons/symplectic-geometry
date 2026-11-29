@@ -132,7 +132,7 @@ theorem sq_le_of_lt_apply_of_le_leafOverR (hδ : δ ≤ rₐ) (hc : ContinuousOn
     (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
     (hrₐ : rₐ < γ) (hstd : ψ u γ = √(64 * γ ^ 2 + u)) (hR : ψ u rₐ < R)
     (hγ : γ ≤ leafOverR ψ δ rₐ u₃' u R) : 64 * γ ^ 2 + u ≤ R ^ 2 := by
-  have hcor : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
+  have hcor : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := ite_le_of_le hδ
   by_contra! h
   -- Then `R < ψ u γ`, so `R = ψ u r` for some `r ∈ (rₐ, γ)`, and the leaf over `R` is `r`.
   have hRγ : R < ψ u γ := hstd ▸ Real.lt_sqrt_of_sq_lt h

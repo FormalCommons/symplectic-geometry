@@ -115,8 +115,8 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_mem_Icc
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
         √(R ^ 2 - u) / 8 := by
   have hw : 0 < w := by linarith
-  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
-  have hconv' : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r' := fun r' h ↦ hconv r' (hκ.trans_lt h)
+  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := ite_le_of_le hδ
+  have hconv' := forall_isConvexShapeAt_of_ite hδ hconv
   have hcont := IsConvexShapeAt.continuousOn_Ici hconv' hψc
   have hdiff : ∀ R', ψ u rₐ < R' →
       DifferentiableAt ℝ (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) R' := fun R' h ↦
@@ -183,8 +183,8 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_eq {M₀ : ℝ}
   have hw : 0 < w := by linarith
   have hr₃ : rₐ < 3 * δ := by linarith
   have hrγ : rₐ < γ := by linarith
-  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
-  have hconv' : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r' := fun r' h ↦ hconv r' (hκ.trans_lt h)
+  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := ite_le_of_le hδ
+  have hconv' := forall_isConvexShapeAt_of_ite hδ hconv
   have hcont := IsConvexShapeAt.continuousOn_Ici hconv' hψc
   -- The slope of `ψ u` is at least `14 / 15` on `(rₐ, 3 δ]`.
   have hd₁ : ∀ r ∈ Ioo rₐ (3 * δ), 14 / 15 ≤ deriv (ψ u) r := fun r hr ↦ by

@@ -144,6 +144,19 @@ theorem leafOverR_of_lt {u : ℝ} (hu : u₃' < u) :
     leafOverR ψ δ rₐ u₃' u = Function.invFunOn (ψ u) (Ioi rₐ) := by
   rw [leafOverR_def, ite_eq_right hu.not_ge]
 
+/-- **The corner of a leaf is at most `rₐ`.** For `δ ≤ rₐ`, the corner of the leaf `u`, `δ` for
+`u ≤ u₃'` and `rₐ` for `u > u₃'`, is at most `rₐ`. -/
+theorem ite_le_of_le (hδ : δ ≤ rₐ) {u : ℝ} : (if u ≤ u₃' then δ else rₐ) ≤ rₐ :=
+  (ite_le_sup δ rₐ _).trans (sup_le hδ le_rfl)
+
+/-- **A leaf that is convex above its corner is convex above `rₐ`.** For `δ ≤ rₐ`, if the leaf
+`ψ u` is an `i`-convex shape at every radius above its corner, `δ` for `u ≤ u₃'` and `rₐ` for
+`u > u₃'`, then it is an `i`-convex shape at every radius above `rₐ`. -/
+theorem forall_isConvexShapeAt_of_ite (hδ : δ ≤ rₐ) {u : ℝ}
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r') :
+    ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r' := fun r' h ↦
+  hconv r' ((ite_le_of_le hδ).trans_lt h)
+
 /-- **`leafOverR` inverts each leaf above its corner.** Let the leaf `ψ u` be an `i`-convex shape
 at every radius above its corner, `δ` for `u ≤ u₃'` and `rₐ` for `u > u₃'`. Then
 `leafOverR ψ δ rₐ u₃' u (ψ u r) = r` for every radius `r` above the corner. This holds for each
@@ -207,7 +220,7 @@ theorem leafOverR_mem_Ioc_and_le_add_div {u m r₂ R : ℝ} (hδ : δ ≤ rₐ) 
     (hR : R ∈ Ioc (ψ u rₐ) (ψ u rₐ + m * (r₂ - rₐ))) :
     leafOverR ψ δ rₐ u₃' u R ∈ Ioc rₐ r₂ ∧ ψ u (leafOverR ψ δ rₐ u₃' u R) = R ∧
       leafOverR ψ δ rₐ u₃' u R ≤ rₐ + (R - ψ u rₐ) / m := by
-  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
+  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := ite_le_of_le hδ
   obtain ⟨r, hr, rfl, hle⟩ := exists_mem_Ioc_eq_and_le_add_div hm hc hd hR
   rw [leafOverR_apply_apply hconv (hκ.trans_lt hr.1)]
   exact ⟨hr, rfl, hle⟩
@@ -459,9 +472,9 @@ theorem exists_lt_apply_eq_leafOverR_of_apply_lt (hδ : δ ≤ rₐ) {u R : ℝ}
     (hR : ψ u rₐ < R) :
     ∃ r, rₐ < r ∧ (if u ≤ u₃' then δ else rₐ) < r ∧ ψ u r = R ∧
       leafOverR ψ δ rₐ u₃' u R = r := by
-  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
+  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := ite_le_of_le hδ
   obtain ⟨r, hr, rfl⟩ := IsConvexShapeAt.Ioi_subset_image_Ioi
-    (fun r hr ↦ hconv r (hκ.trans_lt hr)) hψc htop hR
+    (forall_isConvexShapeAt_of_ite hδ hconv) hψc htop hR
   exact ⟨r, hr, hκ.trans_lt hr, rfl, leafOverR_apply_apply hconv (hκ.trans_lt hr)⟩
 
 /-- **One clamped leaf over `R` is smooth past `ψ u rₐ`.** Under the hypotheses of
@@ -511,8 +524,8 @@ theorem inv_le_deriv_of_deriv_leafOverR_le (hδ : δ ≤ rₐ) {u m r₂ r : ℝ
     (hs : ∀ r, rₐ < r → ContDiffAt ℝ 1 (ψ u) r)
     (hd : ∀ R, ψ u rₐ < R → R ≤ ψ u r₂ → deriv (leafOverR ψ δ rₐ u₃' u) R ≤ m)
     (hr : r ∈ Ioc rₐ r₂) : m⁻¹ ≤ deriv (ψ u) r := by
-  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
-  have hconv' : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r' := fun r' h ↦ hconv r' (hκ.trans_lt h)
+  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := ite_le_of_le hδ
+  have hconv' := forall_isConvexShapeAt_of_ite hδ hconv
   have hmono := strictMonoOn_Ici_of_isConvexShapeAt
     (IsConvexShapeAt.continuousOn_Ici hconv' hψc) hconv'
   have hR : ψ u rₐ < ψ u r := hmono (mem_Ici.2 le_rfl) (mem_Ici.2 hr.1.le) hr.1
