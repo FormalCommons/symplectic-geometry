@@ -73,7 +73,7 @@ theorem strictMono_mul_apply_smul (hτ : Differentiable ℝ τ)
       (hτ (s • u)).hasFDerivAt.comp_hasDerivAt s h1
     convert (hasDerivAt_id' s).mul h2 using 1
     simp [map_smul]
-  exact strictMono_of_deriv_pos fun s ↦ (hder s).deriv ▸ hd _
+  exact strictMono_of_hasDerivAt_pos hder fun _ ↦ hd _
 
 /-- If `τ` is differentiable and `0 < τ y + dτ_y y` for every `y`, then `τ` is positive. -/
 theorem pos_of_forall_add_fderiv_pos (hτ : Differentiable ℝ τ)
