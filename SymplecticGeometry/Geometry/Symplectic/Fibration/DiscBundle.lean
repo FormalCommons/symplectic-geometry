@@ -95,8 +95,9 @@ Nondegeneracy is checked on the radical, with the fundamental vector field `X` o
 `u = a X`; and with `(0, 1)` to `-r a`, so `a = 0`.
 
 Off the zero section, nondegeneracy of the model form follows from that of `d λ₀`: at a nonzero
-vector `v`, the polar coordinates `Bundle.sphereScalePartialDiffeomorph` are a local
-diffeomorphism at `(φ, ‖v‖)`, so their derivative is invertible there, and Tau Ceti's
+vector `v`, the polar coordinates `Bundle.sphereScalePartialDiffeomorph`, followed by the
+diffeomorphism `TauCeti.ManifoldTotalSpace.homeomorphDiffeomorph`, are a local diffeomorphism at
+`(φ, ‖v‖)`, so their derivative is invertible there, and Tau Ceti's
 `TauCeti.SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_iff` moves nondegeneracy from the
 pull-back `d λ₀` at `(φ, ‖v‖)` to the model form at `v`.
 
@@ -503,18 +504,14 @@ theorem nondegenerate_bilinFormAt_modelForm_of_snd_ne_zero (hk : k ≠ 0)
     simp [p, Φ]
   have hp2 : p.2 = ‖v.snd‖ := by simp [p, Φ]
   -- The polar coordinates followed by `homeomorph` are a local diffeomorphism at `p`.
-  let H : TotalSpace (PowerModel k) (PowerBundle Q k) ≃ₘ^∞⟮IB.prod 𝓘(ℝ, PowerModel k),
-      IB.prod 𝓘(ℝ, PowerModel k)⟯ ManifoldTotalSpace (PowerModel k) (PowerBundle Q k) :=
-    { toEquiv := (ManifoldTotalSpace.homeomorph _ _).toEquiv
-      contMDiff_toFun := ManifoldTotalSpace.contMDiff_homeomorph ∞ _ _ IB
-      contMDiff_invFun := ManifoldTotalSpace.contMDiff_homeomorph_symm ∞ _ _ IB }
   have hloc : IsLocalDiffeomorphAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun q : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
         ManifoldTotalSpace.homeomorph _ _ (Bundle.sphereScale q)) p := by
-    convert IsLocalDiffeomorphAt.comp (hg := H.isLocalDiffeomorph _)
+    convert IsLocalDiffeomorphAt.comp
+      (hg := (ManifoldTotalSpace.homeomorphDiffeomorph ∞ IB _ _).isLocalDiffeomorph _)
       (hf := PartialDiffeomorph.isLocalDiffeomorphAt _ _ _ Φ (Φ.map_target hvt)) using 1
     funext q
-    simp [H, Φ, ← Diffeomorph.coe_toEquiv]
+    simp [Φ]
   have hinv := hloc.isInvertible_mfderiv (by simp)
   -- So nondegeneracy at `v` is that of the pull-back `d λ₀` at `p`.
   have key := SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_iff
