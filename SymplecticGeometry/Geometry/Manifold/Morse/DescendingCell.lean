@@ -33,11 +33,11 @@ squares of the Morse index `λ`.
   smooth with a smooth inverse, in which `f = f x - u₀² + u₁²` and in which the
   descending cell of radius `√(2δ)` is the arc `{‖u‖² ≤ δ, u₁ = 0}`. These are the charts of
   `SymplecticGeometry.exists_trivialization_union_descendingArcs`.
-* `TauCeti.MorseChart.exists_saddleChart_subset_image_closedBall_negativeExtend`: such a chart,
+* `TauCeti.MorseChart.exists_saddleChart_subset_descendingCell`: such a chart,
   still centred at `x`, with its source inside a given open neighbourhood of `x`, and a radius
   `ρ` such that the description of the cell holds for `δ ≤ ρ²`.
 
-The proof of `TauCeti.MorseChart.exists_saddleChart_image_closedBall_negativeExtend` follows that
+The proof of `TauCeti.MorseChart.exists_saddleChart_descendingCell` follows that
 of Tau Ceti's
 `TauCeti.IsManifoldNondegenerateCriticalPoint.exists_saddle_chart_of_finrank_eq_two` for the
 normal form; that theorem gives a saddle chart, but not one attached to a given Morse chart.
@@ -251,7 +251,7 @@ omit [FiniteDimensional ℝ E] in
 `0 ≤ δ ≤ ρ²` such that the ball of radius `√(2δ)` in the coordinates of negative weight lies
 in the target of `φ`, the descending cell of `φ` of that radius is the arc
 `{‖u‖² ≤ δ, u₁ = 0}`. -/
-theorem exists_saddleChart_subset_image_closedBall_negativeExtend
+theorem exists_saddleChart_subset_descendingCell
     (hdim : Module.finrank ℝ E = 2) (hindex : manifoldMorseIndex 𝓘(ℝ, E) f x = 1) {s : Set M}
     (hs : IsOpen s) (hx : x ∈ s) :
     ∃ ψ : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin 2)),
@@ -262,11 +262,9 @@ theorem exists_saddleChart_subset_image_closedBall_negativeExtend
       ∃ ρ > 0, Metric.closedBall 0 ρ ⊆ ψ.target ∧ ∀ δ, 0 ≤ δ → δ ≤ ρ ^ 2 →
         (∀ v : EuclideanSpace ℝ {i // φ.weight i < 0}, ‖v‖ ≤ √(2 * δ) →
           φ.negativeExtend v.ofLp ∈ φ.toChart.target) →
-        (fun v : EuclideanSpace ℝ {i // φ.weight i < 0} ↦
-          φ.toChart.symm (φ.negativeExtend v.ofLp)) '' Metric.closedBall 0 √(2 * δ) =
-          ψ.source ∩ ψ ⁻¹' {u | ‖u‖ ^ 2 ≤ δ ∧ u 1 = 0} := by
+        φ.descendingCell √(2 * δ) = ψ.source ∩ ψ ⁻¹' {u | ‖u‖ ^ 2 ≤ δ ∧ u 1 = 0} := by
   obtain ⟨ψ₀, hsrc, hx0, hψ₀, hψ₀_symm, hfψ₀, -, hcell⟩ :=
-    φ.exists_saddleChart_image_closedBall_negativeExtend hdim hindex
+    φ.exists_saddleChart_descendingCell hdim hindex
   have hxs : x ∈ ψ₀.source := hsrc ▸ φ.mem_source
   -- The chart points over `s` form an open set `U` around `ψ₀ x = 0`.
   set U := ψ₀.target ∩ ψ₀.symm ⁻¹' s
