@@ -434,7 +434,7 @@ theorem mdifferentiableAt_pencilQuotient {k : ℕ} (hk : k₀ ≤ k)
     MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) y := by
   have hx := D.chart_symm_zero hk y
   have hne' : D.reading k y (fun y ↦ (s y).1) 0 ≠ 0 := by
-    rw [← norm_pos_iff, norm_reading, hx]
+    rw [← norm_pos_iff, D.norm_reading_apply_zero hk]
     exact norm_pos_iff.2 hne
   rw [← hx]
   exact D.mdifferentiableAt_pencilQuotient_chart_symm (D.zero_mem_chart_target hk y)
@@ -735,7 +735,7 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
     fun {k} hk hk0 y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ hcs ht₁c ht₂c ↦ ?_⟩
   simp only [jetNorm_def] at hB₁ hB₂ ht₁c ht₂c ⊢
   have hcz : c ≤ ‖D.reading k y (fun y ↦ (s y).1) 0‖ := by
-    rw [norm_reading, D.chart_symm_zero hk y]
+    rw [D.norm_reading_apply_zero hk]
     exact hcs
   have hr₁ : D.reading k y (fun y ↦ ((s + t) y).1) =
       D.reading k y (fun y ↦ (s y).1) + D.reading k y (fun y ↦ (t y).1) := by

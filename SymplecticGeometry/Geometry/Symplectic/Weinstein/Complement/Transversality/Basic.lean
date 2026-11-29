@@ -55,7 +55,8 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   `D_k s` vanishes at `(D.chart k x).symm z`; the vectors `e_i` span for `J_z` there, by
   `stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff`.
   Once `k` is large, this holds at every `z` with `‖z‖ ≤ 2`
-  (`RescaledUnitaryCharts.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one`).
+  (`RescaledUnitaryCharts.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one`, in
+  `AsymptoticallyHolomorphic/RescaledChart.lean`).
 * `SymplecticGeometry.RescaledUnitaryCharts.norm_delReading_zero`: for the metric of `(σ, J)`,
   the norm of the reading of `∂ s` at the centre is `(2π k)^(-1/2)` times the norm of the
   `(1,0)`-part of `D_k s` at `x`, from
@@ -332,27 +333,6 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
     rw [h0, zero_apply, eq_comm, ← AssociatedBundle.mkLinearIsometryEquiv_apply (𝕜 := ℂ),
       LinearIsometryEquiv.map_eq_zero_iff, LinearIsometryEquiv.map_eq_zero_iff] at hv
     rw [hv, zero_apply]
-
-omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- For `ρ₀ > 0` and all `k` large enough, `k₀ ≤ k`, and every point `z` with `‖z‖ ≤ 2` lies in
-the ball of radius `ρ₀ * √k`, where the structure pushed forward by the chart centred at any `x`
-is within distance `1` of `J₀` in operator norm: the hypotheses of
-`SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff`. -/
-theorem eventually_mem_ball_and_norm_chartPushforward_sub_lt_one (hρ₀ : 0 < ρ₀) :
-    ∀ᶠ k : ℕ in Filter.atTop, k₀ ≤ k ∧ ∀ (x : M) {z : StdSpace ι}, ‖z‖ ≤ 2 →
-      z ∈ ball 0 (ρ₀ * √k) ∧ ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
-        stdComplexStructureCLM ι‖ < 1 := by
-  set C := max (D.bound 1) 0
-  have hC : 0 ≤ C := le_max_right _ _
-  filter_upwards [Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 2 hρ₀,
-    Real.eventually_lt_sqrt (2 * C)] with k hk h1 h2
-  refine ⟨hk, fun x z hz ↦ ?_⟩
-  have hzb : z ∈ ball 0 (ρ₀ * √k) := by
-    rw [mem_ball_zero_iff]
-    linarith
-  refine ⟨hzb, (D.norm_chartPushforward_sub_le hk x hzb).trans_lt ?_⟩
-  rw [div_lt_one (by linarith)]
-  nlinarith [norm_nonneg z]
 
 omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- At the centre of the chart at `x` the structure pushed forward by the chart is `J₀`, so for

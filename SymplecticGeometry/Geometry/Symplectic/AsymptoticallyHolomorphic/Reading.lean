@@ -187,6 +187,12 @@ theorem norm_reading (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpa
     ‖D.reading k x s z‖ = ‖s ((D.chart k x).symm z)‖ := by
   rw [reading_def, LinearIsometryEquiv.norm_map, LinearIsometryEquiv.norm_map]
 
+/-- At the centre `0`, the reading has the norm of the section at `x`. -/
+theorem norm_reading_apply_zero {k : ℕ} (hk : k₀ ≤ k) (x : M) (s : Π y, PowerBundle P k y) :
+    ‖D.reading k x s 0‖ = ‖s x‖ :=
+  (D.norm_reading k x s 0).trans <|
+    congrArg (fun y ↦ ‖s y‖) (D.chart_symm_zero hk x)
+
 /-- The reading preserves inner products: at `z`, the inner product of the readings of `s` and
 `t` is that of the values of `s` and `t` at `(D.chart k x).symm z`. -/
 theorem inner_reading (k : ℕ) (x : M) (s t : Π y, PowerBundle P k y) (z : StdSpace ι) :
@@ -218,7 +224,7 @@ theorem jetNorm_mono (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
 /-- The jet norm of order `0` is the norm of the section at the centre. -/
 theorem jetNorm_zero {k : ℕ} (hk : k₀ ≤ k) (s : Π y, PowerBundle P k y) (x : M) :
     D.jetNorm k 0 s x = ‖s x‖ := by
-  rw [jetNorm_def, jetNormAt_zero, norm_reading, D.chart_symm_zero hk x]
+  rw [jetNorm_def, jetNormAt_zero, D.norm_reading_apply_zero hk]
 
 /-- The norm of a section at the centre is at most its jet norm there, of any order. -/
 theorem norm_le_jetNorm {k : ℕ} (hk : k₀ ≤ k) (r : ℕ) (s : Π y, PowerBundle P k y) (x : M) :

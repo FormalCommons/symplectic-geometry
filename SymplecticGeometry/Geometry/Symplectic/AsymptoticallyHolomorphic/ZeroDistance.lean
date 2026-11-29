@@ -88,7 +88,7 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_sub_norm_le_mul_resca
   obtain ⟨z, hzn, hzb⟩ := hzk a b hab
   have hz1 : z ∈ ball (0 : StdSpace ι) 1 :=
     mem_ball_zero_iff.2 (hzn.trans_lt (by nlinarith [Real.sqrt_nonneg 2]))
-  have hf0 : ‖f 0‖ = ‖s k a‖ := by rw [D.norm_reading, D.chart_symm_zero hk]
+  have hf0 : ‖f 0‖ = ‖s k a‖ := by rw [D.norm_reading_apply_zero hk]
   have hfz : ‖f z‖ = ‖s k b‖ := by rw [D.norm_reading, hzb]
   calc ‖s k a‖ - ‖s k b‖ = ‖f 0‖ - ‖f z‖ := by rw [hf0, hfz]
     _ ≤ ‖f z - f 0‖ := by rw [norm_sub_rev]; exact norm_sub_norm_le _ _
