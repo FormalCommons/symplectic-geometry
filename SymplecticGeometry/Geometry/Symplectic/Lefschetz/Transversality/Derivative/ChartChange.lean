@@ -306,8 +306,8 @@ theorem le_quotientDelTransversalityQuantity_swap [I.Boundaryless] [DecidableEq 
   set u := D.quotientDelReading k y s
   set w := D.quotientDelReading k y fun y ↦ (s y).swap
   have hz := D.zero_mem_chart_target hk y
-  have hn₁ : ‖r₁ 0‖ = ‖(s y).1‖ := by rw [norm_reading, D.chart_symm_zero hk y]
-  have hn₂ : ‖r₂ 0‖ = ‖(s y).2‖ := by rw [norm_reading, D.chart_symm_zero hk y]
+  have hn₁ : ‖r₁ 0‖ = ‖(s y).1‖ := by rw [D.norm_reading_apply_zero hk]
+  have hn₂ : ‖r₂ 0‖ = ‖(s y).2‖ := by rw [D.norm_reading_apply_zero hk]
   have hne₁ : r₁ 0 ≠ 0 := norm_pos_iff.1 (by rw [hn₁]; linarith)
   have hne₂ : r₂ 0 ≠ 0 := norm_pos_iff.1 (by rw [hn₂]; linarith)
   have hb₁ : ‖r₁ 0‖ ≤ b := (norm_le_jetNormAt 1 r₁ 0).trans (hB₁.trans (le_max_left _ _))
