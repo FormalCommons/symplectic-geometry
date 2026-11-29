@@ -70,6 +70,11 @@ corresponding point of `M`
 Ceti's `IsLocalDiffeomorphAt.mdifferentiableAt_comp_iff`); at the centre of the chart this says
 that it is differentiable at `y` where the readings of the components are and `(s y).1 ≠ 0`
 (`SymplecticGeometry.RescaledUnitaryCharts.mdifferentiableAt_pencilQuotient`).
+Near a point where the readings of the components are differentiable and that of the first is
+nonzero, `SymplecticGeometry.RescaledUnitaryCharts.dbarFun_quotientReading_eventuallyEq` writes
+the `∂̄` of the reading of the quotient through the `∂̄` readings of the components, by the
+Leibniz rule `SymplecticGeometry.RescaledUnitaryCharts.dbarReading_fun_smul_eventuallyEq` for
+`s¹ = q • s⁰`.
 
 ## The reading of `∂` of the quotient
 
@@ -186,7 +191,7 @@ quantity
 public section
 
 open Bundle TauCeti
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 
 namespace SymplecticGeometry
 
@@ -319,6 +324,39 @@ theorem exists_jetNormAt_quotientReading_le (r : ℕ) {c : ℝ} (hc : 0 < c) (B 
   refine ⟨max Q 0, le_max_right _ _, fun {k x s z} h₀ h₁ hB₀ hB₁ hc₀ ↦ ?_⟩
   rw [funext (D.quotientReading_def k x s)]
   exact (hQ h₁ h₀ hB₁ hB₀ hc₀).trans (le_max_left _ _)
+
+/-- **`∂̄` of the reading of the pencil quotient.** Near a point `z₀` where the readings `f⁰`,
+`f¹` of the components are differentiable nearby and `f⁰ z₀ ≠ 0`, the `∂̄` on the chart of the
+reading `q` of the pencil quotient is `(f⁰)⁻¹ • (∂̄f¹ - q • ∂̄f⁰)`, where `∂̄fⁱ` are the `∂̄`
+readings of the components: the connection terms of the two components cancel. -/
+theorem dbarFun_quotientReading_eventuallyEq {k : ℕ} {x : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {z₀ : StdSpace ι}
+    (h₀ : ∀ᶠ z in 𝓝 z₀, DifferentiableAt ℝ (D.reading k x (fun y ↦ (s y).1)) z)
+    (h₁ : ∀ᶠ z in 𝓝 z₀, DifferentiableAt ℝ (D.reading k x (fun y ↦ (s y).2)) z)
+    (hne : D.reading k x (fun y ↦ (s y).1) z₀ ≠ 0) :
+    D.dbarFun k x (D.quotientReading k x s) =ᶠ[𝓝 z₀] fun z ↦
+      (D.reading k x (fun y ↦ (s y).1) z)⁻¹ • (D.dbarReading k x (fun y ↦ (s y).2) z -
+        D.quotientReading k x s z • D.dbarReading k x (fun y ↦ (s y).1) z) := by
+  have hc := h₀.self_of_nhds.continuousAt.eventually_ne hne
+  have hgq : (fun w ↦ pencilQuotient k s ((D.chart k x).symm w)) = D.quotientReading k x s :=
+    funext fun w ↦ (D.quotientReading_eq_pencilQuotient k x s w).symm
+  -- Near `z₀`, the reading of `q • s⁰` is that of `s¹`.
+  have hev : D.reading k x (fun y ↦ pencilQuotient k s y • (s y).1) =ᶠ[𝓝 z₀]
+      D.reading k x (fun y ↦ (s y).2) := by
+    filter_upwards [hc] with w hw
+    rw [reading_fun_smul]
+    dsimp only
+    rw [← D.quotientReading_eq_pencilQuotient, D.quotientReading_def, smul_eq_mul,
+      div_mul_cancel₀ _ hw]
+  have hL := D.dbarReading_fun_smul_eventuallyEq (g := pencilQuotient k s) (s := fun y ↦ (s y).1)
+    (by
+      rw [hgq]
+      filter_upwards [h₀, h₁, hc] with z hz₀ hz₁ hz
+      exact D.differentiableAt_quotientReading hz₀ hz₁ hz)
+    h₀
+  filter_upwards [hL, D.dbarReading_eventuallyEq hev, hc] with z hz₁ hz₂ hz
+  rw [hgq, ← D.quotientReading_eq_pencilQuotient] at hz₁
+  rw [← hz₂, hz₁, add_sub_cancel_left, smul_smul, inv_mul_cancel₀ hz, one_smul]
 
 /-- The **reading of `∂` of the pencil quotient** in the chart `D.chart k x`: the vector of
 `EuclideanSpace ℂ ι` whose coordinates at `z` are the values of the flat `∂`
