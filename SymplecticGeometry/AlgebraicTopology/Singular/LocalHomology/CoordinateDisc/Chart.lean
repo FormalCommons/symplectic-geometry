@@ -95,24 +95,6 @@ variable {M : Type} [TopologicalSpace M] [T2Space M] {E : Type} [NormedAddCommGr
   [NormedSpace ℝ E] [FiniteDimensional ℝ E] [ChartedSpace E M] {o : HomologicalOrientation M E 2}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- For `s ≤ 2`, the points of the ball of radius `2` of norm less than `s` form, in `ℂ`, the
-ball of radius `s` about `0`. -/
-theorem image_val_setOf_norm_lt {s : ℝ} (hs : s ≤ 2) :
-    ((↑) : ball → ℂ) '' {z | ‖(z : ℂ)‖ < s} = Metric.ball 0 s := by
-  ext w
-  refine ⟨fun ⟨z, hz, h⟩ ↦ h ▸ mem_ball_zero_iff.2 hz, fun hw ↦ ?_⟩
-  have hw := mem_ball_zero_iff.1 hw
-  exact ⟨⟨w, mem_ball_iff.2 (hw.trans_le hs)⟩, hw, rfl⟩
-
-/-- For `s < 2`, the points of the ball of radius `2` of norm at most `s` form, in `ℂ`, the
-closed ball of radius `s` about `0`. -/
-theorem image_val_setOf_norm_le {s : ℝ} (hs : s < 2) :
-    ((↑) : ball → ℂ) '' {z | ‖(z : ℂ)‖ ≤ s} = Metric.closedBall 0 s := by
-  ext w
-  refine ⟨fun ⟨z, hz, h⟩ ↦ h ▸ mem_closedBall_zero_iff.2 hz, fun hw ↦ ?_⟩
-  have hw := mem_closedBall_zero_iff.1 hw
-  exact ⟨⟨w, mem_ball_iff.2 (hw.trans_lt hs)⟩, hw, rfl⟩
-
 /-- For a linear isometry `L : ℂ ≃ₗᵢ[ℝ] F` and `r > 0`, the map `w ↦ c + r • L w` sends each
 point of the ball of radius `2` into the ball of radius `2 * r` about `c`. -/
 theorem add_smul_mem_ball_two_mul (L : ℂ ≃ₗᵢ[ℝ] F) (c : F) {r : ℝ} (hr : 0 < r) (z : ball) :
