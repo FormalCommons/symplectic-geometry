@@ -18,6 +18,7 @@ import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import TauCeti.Analysis.Calculus.Morse.Index
+import TauCeti.Geometry.Manifold.Morse.Hessian
 import TauCeti.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Analysis.InnerProductSpace.Ellipsoid
@@ -50,6 +51,9 @@ and the analysis of its stable discs build on these results.
   function `f` that is `C²` in the chart, if `X` is differentiable at `p` and satisfies the
   gradient-like inequality near `p`, there is `c > 0` with
   `c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for every `v`.
+* `exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas`: the same bound in
+  any chart `e` of the maximal atlas whose source contains `p`, with `B` the second derivative
+  of `f ∘ e.symm` at `e p` and `A` the derivative there of the field read in `e`.
 * `exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero`: at such a point, if
   `f` is `C⁴` and `X` is `C³`, and `B e = 0`, the inequality read along the parabolas
   `t ↦ t • e + t ^ 2 • w` at order `t ^ 4`, in the same form
@@ -58,13 +62,15 @@ and the analysis of its stable discs build on these results.
   nondegenerate, there is `c > 0` with `c * ‖v‖ ^ 2 ≤ H v (A v)` for every `v`, where `H` is the
   bilinear form of the Hessian in the chart.
 * `IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv`: the same bound for the second
-  derivative `B`.
+  derivative `B`; in any chart of the maximal atlas, this is
+  `IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas`.
 * `IsGradientLike.exists_projection_exponential_bounds`: the flow of `A` has an
   exponential dichotomy.
 * `IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex` and
   `IsGradientLike.finrank_range_eq_manifoldMorseIndex`: the stable subspace of `A`, which
   is the range of the projection of any such dichotomy, has dimension the Morse index of `f` at
-  `p`.
+  `p`; `IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas` gives
+  the same for the linearization read in any chart of the maximal atlas.
 * `IsGradientLike.exists_continuousLinearEquiv_stableSubspace`: at a critical point of
   index `m`, a continuous linear equivalence `L` from `EuclideanSpace ℝ (Fin m)` onto the stable
   subspace of `A` with `-B (L u) (L u) = ‖u‖ ^ 2`.
@@ -80,13 +86,15 @@ and the analysis of its stable discs build on these results.
   linear field is gradient-like for the quadratic model `a + B (z - p) (z - p) / 2` of a symmetric
   `B`.
 
-In the statements at a nondegenerate critical point, `A : E →L[ℝ] E` comes with a hypothesis
+In the statements in the chart at `p`, `A : E →L[ℝ] E` comes with a hypothesis
 `A = sectionLinearization …`, since the linearization itself is a map between tangent spaces,
-which carry no norm.
+which carry no norm. The statements in a chart `e` of the maximal atlas, such as a Darboux chart,
+take instead the derivative `A` at `e p` of the field read in `e`; the statements in the chart
+at `p` are their case `e = chartAt E p`.
 
 ## Implementation notes
 
-The gradient-like inequality in the chart at `p`,
+The gradient-like inequality in a chart of the maximal atlas, such as the chart at `p`,
 `IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`, gives near `p` an inequality
 `κ * (‖X u‖ ^ 2 + (df_u e) ^ 2) ≤ df_u (X u)` in the chart, with `κ > 0` independent of `e` for
 `‖e‖ ≤ 1`. It passes to second order by
@@ -94,7 +102,11 @@ The gradient-like inequality in the chart at `p`,
 `e` gives the bound with the norm of `B v`
 (`ContinuousLinearMap.mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one`). Nondegeneracy is not
 needed for this; at a nondegenerate critical point, the invertibility of the Hessian then bounds
-`‖v‖` by `‖B v‖`.
+`‖v‖` by `‖B v‖`. In a chart `e` other than the chart at `p`, the nondegeneracy of `p` and its
+Morse index are read off `f ∘ e.symm` by Tau Ceti's
+`isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas` and
+`manifoldMorseIndex_eq_morseIndex_of_mem_maximalAtlas`, so that the argument runs in `e` itself,
+with no change of chart for `A` or `B`.
 
 With `B` a symmetric bilinear Lyapunov form for `A`, the dichotomy and the index come from
 `ContinuousLinearMap.exists_projection_exponential_bounds_of_le_apply` and
@@ -132,41 +144,73 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   {f : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
 
-/-- The gradient-like inequality near `p` in the chart at `p`, read against a vector `e` of the
-chart with `‖e‖ ≤ 1`: with `Y` the field in the chart and a constant `κ > 0` that does not depend
-on `e`, `κ * (‖Y u‖ ^ 2 + (df_u e) ^ 2) ≤ df_u (Y u)` near the image of `p`. -/
+/-- The gradient-like inequality near `p` in a chart `e` of the maximal atlas, read against a
+vector `w` with `‖w‖ ≤ 1`: with `Y` the field read in `e` and a constant `κ > 0` that does not
+depend on `w`, `κ * (‖Y u‖ ^ 2 + (df_u w) ^ 2) ≤ df_u (Y u)` near `e p`, where `f` is read in
+`e`. -/
 private theorem IsGradientLikeAt.exists_pos_eventually_mul_norm_sq_add_sq_le {p : M}
-    (hX : IsGradientLikeAt f X p) {Y : E → E}
-    (hY : Y = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm X) :
-    ∃ κ > 0, ∀ e : E, ‖e‖ ≤ 1 → ∀ᶠ u in 𝓝 (extChartAt 𝓘(ℝ, E) p p),
-      κ * (‖Y u‖ ^ 2 + fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm) u e ^ 2) ≤
-        fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm) u (Y u) := by
-  obtain ⟨r₀, hr₀, c, hc, hball, h⟩ := hX.exists_mul_le_fderiv_comp_symm
-    (IsManifold.chart_mem_maximalAtlas (I := 𝓘(ℝ, E)) p) (mem_chart_source E p)
-  refine ⟨c, hc, fun e he ↦ ?_⟩
-  set φ := extChartAt 𝓘(ℝ, E) p
-  have hφ : (φ : M → E) = chartAt E p := by simp [φ]
-  have hφs : (φ.symm : E → M) = (chartAt E p).symm := by simp [φ]
-  have hball' : Metric.ball (φ p) r₀ ∈ 𝓝 (φ p) := Metric.ball_mem_nhds _ hr₀
-  filter_upwards [hball'] with u hu
-  rw [hφ] at hu
-  have hu' : u ∈ φ.target := by simpa [φ] using hball hu
-  -- The field in the chart is the image of `X (φ.symm u)` by the differential of the chart.
-  have hXY : Y u = mvfderiv 𝓘(ℝ, E) φ (φ.symm u) (X (φ.symm u)) := by
+    (hX : IsGradientLikeAt f X p) {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) (hp : p ∈ e.source) {Y : E → E}
+    (hY : Y = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X) :
+    ∃ κ > 0, ∀ w : E, ‖w‖ ≤ 1 → ∀ᶠ u in 𝓝 (e p),
+      κ * (‖Y u‖ ^ 2 + fderiv ℝ (f ∘ e.symm) u w ^ 2) ≤ fderiv ℝ (f ∘ e.symm) u (Y u) := by
+  obtain ⟨r₀, hr₀, c, hc, hball, h⟩ := hX.exists_mul_le_fderiv_comp_symm he hp
+  refine ⟨c, hc, fun w hw ↦ ?_⟩
+  filter_upwards [Metric.ball_mem_nhds _ hr₀] with u hu
+  -- The field in the chart is the image of `X (e.symm u)` by the differential of the chart.
+  have hXY : Y u = mvfderiv 𝓘(ℝ, E) e (e.symm u) (X (e.symm u)) := by
     rw [hY]
-    exact VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv X hu'
+    exact VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas X
+      (IsManifold.maximalAtlas_subset_of_le (by simp) he) (hball hu)
   have hu := h u hu
-  rw [← hφ, ← hφs, ← hXY] at hu
-  have hDe : fderiv ℝ (f ∘ φ.symm) u e ^ 2 ≤ ‖fderiv ℝ (f ∘ φ.symm) u‖ ^ 2 := by
+  rw [← hXY] at hu
+  have hDw : fderiv ℝ (f ∘ e.symm) u w ^ 2 ≤ ‖fderiv ℝ (f ∘ e.symm) u‖ ^ 2 := by
     rw [← sq_abs, ← Real.norm_eq_abs]
     gcongr
-    exact (ContinuousLinearMap.le_opNorm _ e).trans (mul_le_of_le_one_right (norm_nonneg _) he)
+    exact (ContinuousLinearMap.le_opNorm _ w).trans (mul_le_of_le_one_right (norm_nonneg _) hw)
   exact le_trans (by gcongr) hu
+
+/-- **The gradient-like inequality at second order, in a chart.** Let `X` be gradient-like for
+`f` near a critical point `p` of `f` (`IsGradientLikeAt`), and let `e` be a chart of the maximal
+atlas whose source contains `p`. Let `f ∘ e.symm` be `C²` at `e p`, with second derivative `B`
+there, and let the field `Y` that `X` pulls back to in `e` have derivative `A` at `e p`. Then
+there is `c > 0` with `c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for every `v`. -/
+theorem exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas {p : M}
+    (hX : IsGradientLikeAt f X p) (hp : p ∈ criticalPoints 𝓘(ℝ, E) f)
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M)
+    (hpe : p ∈ e.source) (hf : ContDiffAt ℝ 2 (f ∘ e.symm) (e p)) {A : E →L[ℝ] E}
+    (hA : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X) A (e p)) :
+    ∃ c > 0, ∀ v : E, c * (‖A v‖ ^ 2 + ‖fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p) v‖ ^ 2) ≤
+      fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p) v (A v) := by
+  have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
+  -- At the critical point `p`, the inequality forces `X p = 0`, so the field read in `e`
+  -- vanishes at `e p`.
+  have hY₀ : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X (e p) = 0 := by
+    rw [VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas X he₁ (e.map_source hpe),
+      e.left_inv hpe, hX.eq_zero_iff.2 hp, map_zero]
+    -- The two zeros lie in `E` and in the tangent space at `e p`, which is `E`.
+    rfl
+  set Y : E → E := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X
+  set B := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)
+  obtain ⟨κ, hκ, hev⟩ := hX.exists_pos_eventually_mul_norm_sq_add_sq_le he hpe (Y := Y) rfl
+  have hB : HasFDerivAt (fderiv ℝ (f ∘ e.symm)) B (e p) := hf.hasFDerivAt_fderiv le_rfl
+  have hext : (e.extend 𝓘(ℝ, E) : M → E) = e := by ext; simp
+  have hext' : ((e.extend 𝓘(ℝ, E)).symm : E → M) = e.symm := by ext; simp
+  have hD₀ : fderiv ℝ (f ∘ e.symm) (e p) = 0 := by
+    have h := (mvfderiv_eq_zero_iff_fderiv_comp_extend_symm_eq_zero he₁ hpe).1
+      (mem_criticalPoints.1 hp)
+    rwa [hext, hext'] at h
+  -- The inequality at second order, for each `w` with `‖w‖ ≤ 1`.
+  have hBw (v w : E) (hw : ‖w‖ ≤ 1) : κ * (‖A v‖ ^ 2 + B v w ^ 2) ≤ B v (A v) :=
+    hB.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually hD₀ hA hY₀ (hev w hw) v
+  exact ⟨κ, hκ, fun v ↦ (B v).mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one (hBw v)⟩
 
 /-- **The gradient-like inequality at second order.** Let `X` be gradient-like for `f` near a
 critical point `p` of `f` (`IsGradientLikeAt`). Let `f` be `C²` in the chart
 at `p`, with second derivative `B` there, and let `X` be differentiable at `p`, with linearization
-`A`. Then there is `c' > 0` with `c' * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for every `v`. -/
+`A`. Then there is `c' > 0` with `c' * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for every `v`. This is
+`exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas` for the chart at
+`p`. -/
 theorem exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv {p : M}
     (hX : IsGradientLikeAt f X p) (hp : p ∈ criticalPoints 𝓘(ℝ, E) f)
     (hf : ContDiffAt ℝ 2 (f ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p))
@@ -176,22 +220,12 @@ theorem exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv {p : M}
     ∃ c > 0, ∀ v : E, c * (‖A v‖ ^ 2 +
       ‖fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p) v‖ ^ 2) ≤
       fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p) v (A v) := by
-  -- At the critical point `p`, the inequality forces `X p = 0`.
-  have hX₀ : X p = 0 := hX.eq_zero_iff.2 hp
-  set φ := extChartAt 𝓘(ℝ, E) p
-  set Y : E → E := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm X
-  set B := fderiv ℝ (fderiv ℝ (f ∘ φ.symm)) (φ p)
-  obtain ⟨κ, hκ, hev⟩ :=
-    hX.exists_pos_eventually_mul_norm_sq_add_sq_le (Y := Y) rfl
-  have hB : HasFDerivAt (fderiv ℝ (f ∘ φ.symm)) B (φ p) := hf.hasFDerivAt_fderiv le_rfl
-  have hD₀ : fderiv ℝ (f ∘ φ.symm) (φ p) = 0 :=
-    fderiv_comp_extChartAt_symm_eq_zero_of_mem_criticalPoints hp
-  have hY : HasFDerivAt Y A (φ p) := hA ▸ hXp.hasFDerivAt_mpullback_extChartAt_symm
-  have hY₀ : Y (φ p) = 0 := (VectorField.mpullback_extChartAt_symm_self X p).trans hX₀
-  -- The inequality at second order, for each `e` with `‖e‖ ≤ 1`.
-  have hBe (v e : E) (he : ‖e‖ ≤ 1) : κ * (‖A v‖ ^ 2 + B v e ^ 2) ≤ B v (A v) :=
-    hB.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually hD₀ hY hY₀ (hev e he) v
-  exact ⟨κ, hκ, fun v ↦ (B v).mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one (hBe v)⟩
+  have h : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm X) A
+      (extChartAt 𝓘(ℝ, E) p p) := hA ▸ hXp.hasFDerivAt_mpullback_extChartAt_symm
+  simp only [extChartAt_coe, extChartAt_coe_symm, modelWithCornersSelf_coe,
+    modelWithCornersSelf_coe_symm, Function.id_comp, Function.comp_id] at hf h ⊢
+  exact exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hX hp
+    (IsManifold.chart_mem_maximalAtlas p) (mem_chart_source E p) hf h
 
 /-- **The gradient-like inequality at fourth order, along the kernel of the Hessian.** Let `X` be
 gradient-like for `f` near a critical point `p` of `f` (`IsGradientLikeAt`), let `f` be
@@ -224,8 +258,16 @@ theorem exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero {p : M}
   have hX₀ : X p = 0 := hX.eq_zero_iff.2 hp
   set φ := extChartAt 𝓘(ℝ, E) p
   set Y : E → E := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm X
-  obtain ⟨κ, hκ, hev⟩ :=
-    hX.exists_pos_eventually_mul_norm_sq_add_sq_le (Y := Y) rfl
+  obtain ⟨κ, hκ, hev⟩ := hX.exists_pos_eventually_mul_norm_sq_add_sq_le
+    (IsManifold.chart_mem_maximalAtlas p) (mem_chart_source E p) (Y := Y)
+    (by
+      simp only [Y, φ, extChartAt_coe_symm, modelWithCornersSelf_coe_symm, Function.comp_id]
+      -- The two sides differ only in the instances on the tangent spaces, which are those of `E`.
+      rfl)
+  have hφs : ((chartAt E p).symm : E → M) = φ.symm := by
+    simp only [φ, extChartAt_coe_symm, modelWithCornersSelf_coe_symm, Function.comp_id]
+  have hφp : chartAt E p p = φ p := by simp [φ]
+  rw [hφs, hφp] at hev
   have hXd := hXp.mdifferentiableAt (by norm_num)
   have hY : ContDiffAt ℝ 3 Y (φ p) := hXp.contDiffAt_mpullback_extChartAt_symm
   have hY₀ : Y (φ p) = 0 := (VectorField.mpullback_extChartAt_symm_self X p).trans hX₀
@@ -245,6 +287,57 @@ theorem exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero {p : M}
         |>.mul_norm_sq_add_sq_le_of_eventually_of_fderiv_apply_eq_zero
         hD₀ he hY hY₀ hYe (hev e' he') w⟩
 
+/-- **The gradient-like inequality at second order, in a chart.** Let `X` be gradient-like for
+`f`, let `p` be a nondegenerate critical point of `f`, and let `e` be a chart of the maximal atlas
+whose source contains `p`. Let the field that `X` pulls back to in `e` have derivative `A` at
+`e p`. Then there is `c > 0` with `c * ‖v‖ ^ 2 ≤ D²(f ∘ e.symm)(e p) v (A v)` for every `v`. -/
+theorem IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas
+    (hX : IsGradientLike f X) {p : M} (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M)
+    (hpe : p ∈ e.source) {A : E →L[ℝ] E}
+    (hA : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X) A (e p)) :
+    ∃ c > 0, ∀ v : E, c * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p) v (A v) := by
+  -- In `e`, `p` is a nondegenerate critical point of `f ∘ e.symm`.
+  have hext : (e.extend 𝓘(ℝ, E) : M → E) = e := by ext; simp
+  have hext' : ((e.extend 𝓘(ℝ, E)).symm : E → M) = e.symm := by ext; simp
+  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
+    (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hp
+  rw [hext, hext'] at hp'
+  set B := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)
+  obtain ⟨κ, hκ, hκB⟩ := exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas
+    (hX.isGradientLikeAt p) hp.mem_criticalPoints he hpe hp'.contDiffAt hA
+  obtain ⟨L, hL⟩ := hp'.isInvertible
+  replace hL : (L : E →L[ℝ] E →L[ℝ] ℝ) = B := hL
+  refine ⟨κ / (‖(L.symm : (E →L[ℝ] ℝ) →L[ℝ] E)‖ + 1) ^ 2, by positivity, fun v ↦ ?_⟩
+  -- Move the coercivity of `w ↦ w (A (L.symm w))` back along `L`.
+  refine le_of_le_of_eq (L.mul_norm_sq_le_comp (q := fun w ↦ w (A (L.symm w))) hκ.le
+    (fun w ↦ ?_) v) ?_
+  · have h : κ * (‖A (L.symm w)‖ ^ 2 + ‖B (L.symm w)‖ ^ 2) ≤ B (L.symm w) (A (L.symm w)) :=
+      hκB (L.symm w)
+    rw [← hL, ContinuousLinearEquiv.coe_coe, L.apply_symm_apply] at h
+    nlinarith [sq_nonneg ‖A (L.symm w)‖]
+  · rw [L.symm_apply_apply, ← hL, ContinuousLinearEquiv.coe_coe]
+
+/-- **The gradient-like inequality at second order, for the second derivative.** Let `X` be
+gradient-like for `f`, let `p` be a nondegenerate critical point of `f`, and let `X` be
+differentiable at `p`, with linearization `A`. Then there is `c > 0` with
+`c * ‖v‖ ^ 2 ≤ D²(f ∘ φ⁻¹)(φ p) v (A v)` for every `v`, where `φ` is the chart at `p`. This is
+`IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas` for the chart at
+`p`. -/
+theorem IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv (hX : IsGradientLike f X) {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hXp : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent
+      (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p)
+    {A : E →L[ℝ] E} (hA : A = sectionLinearization (F := E) 𝓘(ℝ, E) id X p) :
+    ∃ c > 0, ∀ v : E, c * ‖v‖ ^ 2 ≤
+      fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p) v (A v) := by
+  have h : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm X) A
+      (extChartAt 𝓘(ℝ, E) p p) := hA ▸ hXp.hasFDerivAt_mpullback_extChartAt_symm
+  simp only [extChartAt_coe, extChartAt_coe_symm, modelWithCornersSelf_coe,
+    modelWithCornersSelf_coe_symm, Function.id_comp, Function.comp_id] at h ⊢
+  exact hX.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hp
+    (IsManifold.chart_mem_maximalAtlas p) (mem_chart_source E p) h
+
 /-- **The gradient-like inequality at second order.** Let `X` be gradient-like for `f`, let `p` be
 a nondegenerate critical point of `f`, and let `X` be differentiable at `p`. Write `H` for the
 bilinear form of the Hessian of `f` read in the chart at `p`, and `A` for the linearization of `X`
@@ -256,44 +349,11 @@ theorem IsGradientLike.exists_pos_mul_norm_sq_le_hessian (hX : IsGradientLike f 
     ∃ c > 0, ∀ v : E, c * ‖v‖ ^ 2 ≤
       QuadraticMap.associated (hessianQuadraticForm (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)
         (extChartAt 𝓘(ℝ, E) p p)) v (sectionLinearization (F := E) 𝓘(ℝ, E) id X p v) := by
-  have hp' := (isManifoldNondegenerateCriticalPoint_iff _).1 hp
-  set φ := extChartAt 𝓘(ℝ, E) p
-  set B := fderiv ℝ (fderiv ℝ (f ∘ φ.symm)) (φ p)
-  obtain ⟨κ, hκ, hκB⟩ := exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv
-    (hX.isGradientLikeAt p) hp.mem_criticalPoints hp'.contDiffAt hXp rfl
-  obtain ⟨L, hL⟩ := hp'.isInvertible
-  replace hL : (L : E →L[ℝ] E →L[ℝ] ℝ) = B := hL
-  set A : E →L[ℝ] E := sectionLinearization (F := E) 𝓘(ℝ, E) id X p
-  refine ⟨κ / (‖(L.symm : (E →L[ℝ] ℝ) →L[ℝ] E)‖ + 1) ^ 2, by positivity, fun v ↦ ?_⟩
-  rw [associated_hessianQuadraticForm hp'.contDiffAt]
-  refine le_of_le_of_eq ?_ (B.toBilinForm_apply v _).symm
-  -- Move the coercivity of `w ↦ w (A (L.symm w))` back along `L`.
-  refine le_of_le_of_eq (L.mul_norm_sq_le_comp (q := fun w ↦ w (A (L.symm w))) hκ.le
-    (fun w ↦ ?_) v) ?_
-  · have h : κ * (‖A (L.symm w)‖ ^ 2 + ‖B (L.symm w)‖ ^ 2) ≤ B (L.symm w) (A (L.symm w)) :=
-      hκB (L.symm w)
-    rw [← hL, ContinuousLinearEquiv.coe_coe, L.apply_symm_apply] at h
-    nlinarith [sq_nonneg ‖A (L.symm w)‖]
-  · -- The two sides differ only in reading `A` as a map `E →L[ℝ] E` or between tangent spaces.
-    rw [L.symm_apply_apply, ← hL, ContinuousLinearEquiv.coe_coe]
-    rfl
-
-/-- **The gradient-like inequality at second order, for the second derivative.** Under the
-hypotheses of `IsGradientLike.exists_pos_mul_norm_sq_le_hessian`, with `A` the
-linearization of `X` at `p`, there is `c > 0` with `c * ‖v‖ ^ 2 ≤ D²(f ∘ φ⁻¹)(φ p) v (A v)` for
-every `v`, where `φ` is the chart at `p`. -/
-theorem IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv (hX : IsGradientLike f X) {p : M}
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
-    (hXp : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent
-      (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p)
-    {A : E →L[ℝ] E} (hA : A = sectionLinearization (F := E) 𝓘(ℝ, E) id X p) :
-    ∃ c > 0, ∀ v : E, c * ‖v‖ ^ 2 ≤
-      fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p) v (A v) := by
-  subst hA
-  obtain ⟨c, hc, h⟩ := hX.exists_pos_mul_norm_sq_le_hessian hp hXp
+  obtain ⟨c, hc, h⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv hp hXp rfl
   rw [associated_hessianQuadraticForm
-    ((isManifoldNondegenerateCriticalPoint_iff _).1 hp).contDiffAt] at h
-  exact ⟨c, hc, fun v ↦ (h v).trans_eq (ContinuousLinearMap.toBilinForm_apply _ _ _)⟩
+    ((isManifoldNondegenerateCriticalPoint_iff _).1 hp).contDiffAt]
+  exact ⟨c, hc, fun v ↦ (h v).trans_eq (ContinuousLinearMap.toBilinForm_apply _ _ _).symm⟩
+
 
 /-! ### The exponential dichotomy and the Morse index -/
 
@@ -315,21 +375,47 @@ theorem IsGradientLike.exists_projection_exponential_bounds (hX : IsGradientLike
     (by simp)
   exact ContinuousLinearMap.exists_projection_exponential_bounds_of_le_apply hB hc hcB
 
+/-- **The stable dimension of the linearization is the Morse index, in a chart.** Let `X` be
+gradient-like for `f`, let `p` be a nondegenerate critical point of `f`, and let `e` be a chart of
+the maximal atlas whose source contains `p`. Let the field that `X` pulls back to in `e` have
+derivative `A` at `e p`. Then the stable subspace of `A` has dimension the Morse index of `f` at
+`p`. -/
+theorem IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas
+    (hX : IsGradientLike f X) {p : M} (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M)
+    (hpe : p ∈ e.source) {A : E →L[ℝ] E}
+    (hA : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X) A (e p)) :
+    finrank ℝ A.stableSubspace = manifoldMorseIndex 𝓘(ℝ, E) f p := by
+  have he₂ := IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he
+  have hext : (e.extend 𝓘(ℝ, E) : M → E) = e := by ext; simp
+  have hext' : ((e.extend 𝓘(ℝ, E)).symm : E → M) = e.symm := by ext; simp
+  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas he₂ hpe).1 hp
+  rw [hext, hext'] at hp'
+  obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hp he hpe hA
+  have hB := hp'.contDiffAt.isSymmSndFDerivAt (by simp)
+  rw [manifoldMorseIndex_eq_morseIndex_of_mem_maximalAtlas he₂ hpe hp.contMDiffAt
+      (mem_criticalPoints.1 hp.mem_criticalPoints), hext, hext', morseIndex_def,
+    hessianQuadraticForm_def,
+    ContinuousLinearMap.sigNeg_toQuadraticMap_eq_finrank_stableSubspace hB hc hcB]
+
 /-- **The stable dimension of the linearization is the Morse index.** Let `X` be gradient-like
 for `f`, let `p` be a nondegenerate critical point of `f`, let `X` be differentiable at `p`, and
 let `A` be the linearization of `X` at `p`. Then the stable subspace of `A` has dimension the Morse
-index of `f` at `p`. -/
+index of `f` at `p`. This is
+`IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas` for the chart
+at `p`. -/
 theorem IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex (hX : IsGradientLike f X)
     {p : M} (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hXp : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent
       (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p)
     {A : E →L[ℝ] E} (hA : A = sectionLinearization (F := E) 𝓘(ℝ, E) id X p) :
     finrank ℝ A.stableSubspace = manifoldMorseIndex 𝓘(ℝ, E) f p := by
-  obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv hp hXp hA
-  have hB := ((isManifoldNondegenerateCriticalPoint_iff _).1 hp).contDiffAt.isSymmSndFDerivAt
-    (by simp)
-  rw [manifoldMorseIndex_def, morseIndex_def, hessianQuadraticForm_def,
-    ContinuousLinearMap.sigNeg_toQuadraticMap_eq_finrank_stableSubspace hB hc hcB]
+  have h : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm X) A
+      (extChartAt 𝓘(ℝ, E) p p) := hA ▸ hXp.hasFDerivAt_mpullback_extChartAt_symm
+  simp only [extChartAt_coe, extChartAt_coe_symm, modelWithCornersSelf_coe,
+    modelWithCornersSelf_coe_symm, Function.id_comp, Function.comp_id] at h
+  exact hX.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas hp
+    (IsManifold.chart_mem_maximalAtlas p) (mem_chart_source E p) h
 
 /-- **The Morse index from an exponential dichotomy.** Let `X` be gradient-like for `f`, let `p` be
 a nondegenerate critical point of `f`, let `X` be differentiable at `p`, and let `A` be the
