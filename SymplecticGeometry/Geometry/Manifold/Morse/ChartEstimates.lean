@@ -255,14 +255,11 @@ theorem BirthDeathChart.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm
       ∀ z ∈ ball (0 : E) r₀,
         |f' (φ.toMorseBottChart.toChart.symm z) - f (φ.toMorseBottChart.toChart.symm z)| ≤
           A * ‖z‖ * ‖fderiv ℝ (f ∘ φ.toMorseBottChart.toChart.symm) z‖ := by
-  set e := φ.toMorseBottChart.toChart
   obtain ⟨K, hK0, hK⟩ := φ.exists_norm_fderiv_normalForm_smul_le
   refine hX.exists_abs_sub_le_mul_norm_mul_norm_fderiv_comp_symm hX' hf' hff'
     φ.toMorseBottChart.mem_maximalAtlas φ.toMorseBottChart.mem_source
     φ.toMorseBottChart.apply_self (φ.contDiff_normalForm.differentiable (by simp))
-    (fun z hz ↦ ?_) hK0 hK
-  have := φ.eqOn_normalForm (e.map_target hz)
-  rwa [Function.comp_apply, e.right_inv hz] at this
+    (fun z hz ↦ φ.eqOn_comp_symm_normalForm hz) hK0 hK
 
 /-- **The gradient-like inequality for the normal form, in a birth–death chart.** Let `X` be
 gradient-like for `f` near `p`, and let `φ` be a birth–death chart for `f` at `p`, with chart `e`
@@ -382,13 +379,10 @@ theorem BirthDeathChart.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv [T2Spac
         ‖σ.inverseFlatInChart φ.toMorseBottChart.toChart z‖ ≤ B ∧
         |H (φ.toMorseBottChart.toChart.symm z)| ≤
           A * ‖z‖ * ‖fderiv ℝ (f ∘ φ.toMorseBottChart.toChart.symm) z‖ := by
-  set e := φ.toMorseBottChart.toChart
   obtain ⟨K, -, hK⟩ := φ.exists_norm_fderiv_normalForm_smul_le
   refine hXσ.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv hσ hσn hX hXf hp hX' hX'σ hYX' hYf
     φ.toMorseBottChart.mem_maximalAtlas φ.toMorseBottChart.mem_source
-    φ.toMorseBottChart.apply_self (fun z hz ↦ ?_) hK
-  have := φ.eqOn_normalForm (e.map_target hz)
-  rwa [Function.comp_apply, e.right_inv hz] at this
+    φ.toMorseBottChart.apply_self (fun z hz ↦ φ.eqOn_comp_symm_normalForm hz) hK
 
 end SymplecticGeometry
 
