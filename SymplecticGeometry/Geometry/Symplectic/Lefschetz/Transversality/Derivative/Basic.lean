@@ -6,10 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
+public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
+import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
+import Mathlib.Analysis.Calculus.ContDiff.WithLp
 
 /-!
-# The quotient of the two components of a pair
+# The quotient of the two components of a pair, and its derivative
 
 A pair `s = (s⁰, s¹)` of sections of the same line bundle `PowerBundle P k` has a quotient
 `s¹ / s⁰`, which is a complex function on the base: where `s⁰ y ≠ 0`, it is the scalar `c` with
@@ -45,6 +49,23 @@ reading at `z` with the pencil quotient at `(D.chart k x).symm z`, for every `z`
 reading is complex linear,
 `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_sub_snd` computes the effect of
 subtracting a section `t` from the second component.
+By `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_quotientReading`, the reading is as
+smooth as the readings of the components where that of the first is nonzero.
+
+## The reading of `∂` of the quotient
+
+`D.quotientDelReading k x s : StdSpace ι → EuclideanSpace ℂ ι` reads the `(1,0)`-part of the
+derivative of the quotient: at `z`, it is the vector of values of the complex-linear part
+`TauCeti.complexLinearPartContinuousLinearMap` of `fderiv ℝ (D.quotientReading k x s) z`, for the
+structure `J` pushed forward by the chart at `z` and multiplication by `i` on `ℂ`, on the real
+images `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` of the complex basis
+vectors (`SymplecticGeometry.RescaledUnitaryCharts.quotientDelReading_apply` gives the coordinates
+by Tau Ceti's `TauCeti.complexLinearPart`). On a boundaryless manifold it loses one order of
+smoothness: where the readings of both components are `C^(n + 1)` and that of the first is
+nonzero, it is `C^n`
+(`SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_quotientDelReading`), since the pushed-forward
+structure is smooth on the target of the chart and the complex-linear part of a smooth field of
+operators is smooth (`ContDiffAt.complexLinearPartContinuousLinearMap`).
 
 ## References
 
@@ -141,6 +162,73 @@ theorem quotientReading_sub_snd (k : ℕ) (x : M)
       D.quotientReading k x s z - D.reading k x t z / D.reading k x (fun y ↦ (s y).1) z := by
   simp only [quotientReading_def]
   rw [← Pi.sub_def, reading_sub, Pi.sub_apply, sub_div]
+
+/-- At a point where the readings of both components of the pair are `C^n` and the reading of
+the first is nonzero, the reading of the pencil quotient is `C^n`. -/
+theorem contDiffAt_quotientReading {n : WithTop ℕ∞} {k : ℕ} {x : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {z : StdSpace ι}
+    (h₀ : ContDiffAt ℝ n (D.reading k x (fun y ↦ (s y).1)) z)
+    (h₁ : ContDiffAt ℝ n (D.reading k x (fun y ↦ (s y).2)) z)
+    (hne : D.reading k x (fun y ↦ (s y).1) z ≠ 0) :
+    ContDiffAt ℝ n (D.quotientReading k x s) z :=
+  (h₁.mul (h₀.inv hne)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦
+    (D.quotientReading_def k x s w).trans (div_eq_mul_inv _ _))
+
+/-- The **reading of `∂` of the pencil quotient** in the chart `D.chart k x`: the vector of
+`EuclideanSpace ℂ ι` whose coordinates at `z` are the values of the complex-linear part `ℓ_z` of
+`fderiv ℝ (D.quotientReading k x s) z`, for the structure `J` pushed forward by the chart at `z`
+and multiplication by `i` on `ℂ`, on the images
+`complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` of the complex basis vectors. -/
+noncomputable def quotientDelReading [DecidableEq ι] (k : ℕ) (x : M)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (z : StdSpace ι) : EuclideanSpace ℂ ι :=
+  WithLp.toLp 2 fun i ↦ complexLinearPartContinuousLinearMap
+    (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z) (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+    (fderiv ℝ (D.quotientReading k x s) z)
+    (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
+
+theorem quotientDelReading_def [DecidableEq ι] (k : ℕ) (x : M)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (z : StdSpace ι) :
+    D.quotientDelReading k x s z =
+      WithLp.toLp 2 fun i ↦ complexLinearPartContinuousLinearMap
+        (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z)
+        (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (fderiv ℝ (D.quotientReading k x s) z)
+        (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) :=
+  (rfl)
+
+/-- The `i`-th coordinate of the reading of `∂` of the pencil quotient at `z` is the value of Tau
+Ceti's complex-linear part `TauCeti.complexLinearPart` of `fderiv ℝ (D.quotientReading k x s) z`,
+for the structure `J` pushed forward by the chart at `z` and multiplication by `i` on `ℂ`, at
+`complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
+theorem quotientDelReading_apply [DecidableEq ι] (k : ℕ) (x : M)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (z : StdSpace ι) (i : ι) :
+    D.quotientDelReading k x s z i =
+      complexLinearPart
+        (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z : StdSpace ι →ₗ[ℝ] StdSpace ι)
+        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+        (fderiv ℝ (D.quotientReading k x s) z : StdSpace ι →ₗ[ℝ] ℂ)
+        (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
+  rw [quotientDelReading_def, PiLp.toLp_apply, complexLinearPartContinuousLinearMap_apply_apply,
+    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+
+/-- On a boundaryless manifold, at a point `z` of the target of the chart where the readings of
+both components of the pair are `C^(n + 1)` and the reading of the first is nonzero, the reading
+of `∂` of the pencil quotient is `C^n`. -/
+theorem contDiffAt_quotientDelReading [I.Boundaryless] [DecidableEq ι] {n : ℕ∞} {k : ℕ} {x : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {z : StdSpace ι}
+    (hz : z ∈ (D.chart k x).target)
+    (h₀ : ContDiffAt ℝ (n + 1) (D.reading k x (fun y ↦ (s y).1)) z)
+    (h₁ : ContDiffAt ℝ (n + 1) (D.reading k x (fun y ↦ (s y).2)) z)
+    (hne : D.reading k x (fun y ↦ (s y).1) z ≠ 0) :
+    ContDiffAt ℝ n (D.quotientDelReading k x s) z := by
+  have hq : ContDiffAt ℝ (n + 1) (D.quotientReading k x s) z :=
+    D.contDiffAt_quotientReading h₀ h₁ hne
+  have hJ : ContDiffAt ℝ n (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) z :=
+    (J.contDiffAt_chartPushforward (D.chart k x) hz).of_le (by exact_mod_cast le_top)
+  have hℓ := hJ.complexLinearPartContinuousLinearMap (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+    (hq.fderiv_right le_rfl)
+  rw [funext (D.quotientDelReading_def k x s)]
+  exact contDiffAt_piLp' _ fun i ↦ by
+    simpa only [PiLp.toLp_apply] using hℓ.clm_apply contDiffAt_const
 
 end RescaledUnitaryCharts
 

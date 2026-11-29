@@ -41,6 +41,9 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   the same identities applied to a vector.
 * `TauCeti.fderiv_apply_eq_sum_wirtingerDeriv_add_sum_conjWirtingerDeriv`: on
   `EuclideanSpace ℂ σ`, `Dg(z) v = ∑ⱼ vⱼ ∂g/∂zⱼ (z) + ∑ⱼ v̄ⱼ ∂g/∂z̄ⱼ (z)`.
+* `TauCeti.wirtingerDeriv_const_add_sum_mul`, `TauCeti.conjWirtingerDeriv_const_add_sum_mul`: on
+  `EuclideanSpace ℂ σ`, the affine function `c + Σ_j a_j z_j` has `∂ = Σ_j a_j dz_j` and
+  `\bar∂ = 0`.
 * `TauCeti.wirtingerDeriv_sub_const_sub_sum_mul`: on `EuclideanSpace ℂ σ`, subtracting an affine
   function `c + Σ_j a_j z_j` subtracts `Σ_j a_j dz_j` from `∂f`.
 * `TauCeti.proj_comp_wirtingerDeriv_sub_const_sub_sum_mul`: the same for a map into
@@ -145,6 +148,28 @@ theorem fderiv_apply_eq_sum_wirtingerDeriv_add_sum_conjWirtingerDeriv {σ : Type
   rw [← wirtingerDeriv_add_conjWirtingerDeriv]
   conv_lhs => rw [hv]
   simp only [map_sum, map_smul, map_smulₛₗ]
+
+/-- The Wirtinger derivative of the affine function `c + Σ_j a_j z_j` on `EuclideanSpace ℂ σ` is
+`Σ_j a_j dz_j`, at every point. -/
+theorem wirtingerDeriv_const_add_sum_mul {σ : Type*} [Fintype σ] (c : ℂ) (a : σ → ℂ)
+    (z : EuclideanSpace ℂ σ) :
+    wirtingerDeriv (fun y : EuclideanSpace ℂ σ ↦ c + ∑ j, a j * y j) z =
+      ∑ j, a j • EuclideanSpace.proj j := by
+  set L : EuclideanSpace ℂ σ →L[ℂ] ℂ := ∑ j, a j • EuclideanSpace.proj j
+  have hfun : (fun y : EuclideanSpace ℂ σ ↦ c + ∑ j, a j * y j) = fun y ↦ c + L y := by
+    funext y; simp [L]
+  have hh : DifferentiableAt ℂ (fun y ↦ c + L y) z :=
+    (differentiableAt_const _).add L.differentiableAt
+  rw [hfun, hh.wirtingerDeriv_eq_fderiv, fderiv_const_add, L.fderiv]
+
+/-- The affine function `c + Σ_j a_j z_j` on `EuclideanSpace ℂ σ` is holomorphic: its conjugate
+Wirtinger derivative vanishes at every point. -/
+theorem conjWirtingerDeriv_const_add_sum_mul {σ : Type*} [Fintype σ] (c : ℂ) (a : σ → ℂ)
+    (z : EuclideanSpace ℂ σ) :
+    conjWirtingerDeriv (fun y : EuclideanSpace ℂ σ ↦ c + ∑ j, a j * y j) z = 0 :=
+  ((differentiableAt_const _).add (DifferentiableAt.fun_sum fun j _ ↦
+    (differentiableAt_const _).mul
+      (EuclideanSpace.proj (𝕜 := ℂ) j).differentiableAt)).conjWirtingerDeriv_eq_zero
 
 /-- The Wirtinger derivative of `f - c - Σ_j a_j z_j` on `EuclideanSpace ℂ σ` is
 `∂f - Σ_j a_j dz_j`. -/

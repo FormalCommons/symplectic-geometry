@@ -67,8 +67,9 @@ and each vanishes on the maps of the other kind
 `ContinuousLinearMap.complexAntilinearPartL`
 (`ContinuousLinearMap.complexAntilinearPartL_eq_complexAntilinearPartContinuousLinearMap`).
 For fields of endomorphisms and of operators that are `C^n` at a point, the
-field of their complex-antilinear parts is `C^n` there
-(`ContDiffAt.complexAntilinearPartContinuousLinearMap`). Changing the endomorphism of the source
+fields of their complex-antilinear and complex-linear parts are `C^n` there
+(`ContDiffAt.complexAntilinearPartContinuousLinearMap`,
+`ContDiffAt.complexLinearPartContinuousLinearMap`). Changing the endomorphism of the source
 from `J₂` to `J₁` moves the value at `v` of Tau Ceti's `TauCeti.complexLinearPart` of a continuous
 operator `F` by at most `½ ‖F‖ ‖J₁ - J₂‖ ‖v‖`, when the endomorphism of the target does not increase
 norms (`TauCeti.norm_complexLinearPart_apply_sub_complexLinearPart_apply_le`).
@@ -440,6 +441,19 @@ theorem _root_.ContDiffAt.complexAntilinearPartContinuousLinearMap {X : Type*}
   refine h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y ↦ ?_)
   ext v
   simp [complexAntilinearPart_apply]
+
+/-- For a field `J` of continuous endomorphisms of `V` and a field `F` of operators `V →L[ℝ] W`,
+both `C^n` at `x`, the field of complex-linear parts
+`y ↦ TauCeti.complexLinearPartContinuousLinearMap (J y) J' (F y)` is `C^n` at `x`. -/
+theorem _root_.ContDiffAt.complexLinearPartContinuousLinearMap {X : Type*}
+    [NormedAddCommGroup X] [NormedSpace ℝ X] {n : WithTop ℕ∞} {J : X → V →L[ℝ] V}
+    {F : X → V →L[ℝ] W} {x : X} (J' : W →L[ℝ] W) (hJ : ContDiffAt ℝ n J x)
+    (hF : ContDiffAt ℝ n F x) :
+    ContDiffAt ℝ n (fun y ↦ complexLinearPartContinuousLinearMap (J y) J' (F y)) x := by
+  have h := (hF.sub ((contDiffAt_const (c := J')).clm_comp (hF.clm_comp hJ))).const_smul (2⁻¹ : ℝ)
+  refine h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y ↦ ?_)
+  ext v
+  simp [complexLinearPart_apply]
 
 end TauCeti
 
