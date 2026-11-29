@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Geometry.Manifold.Instances.AddCircle
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 
 /-!
 # Rectangle integrals of closed two-forms as periods

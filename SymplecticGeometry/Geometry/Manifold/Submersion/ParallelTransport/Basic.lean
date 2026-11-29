@@ -20,6 +20,7 @@ import TauCeti.Geometry.Manifold.IntegralCurve.Interval
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 
 /-!
 # Horizontal lifts of curves and parallel transport
@@ -879,8 +880,7 @@ theorem parallelTransport_comp_collaredSmoothTransition_fract (hn : 1 ≤ n)
   rw [hD.parallelTransport_congr ((eqOn_comp_collaredSmoothTransition_fract h).mono
       (uIcc_of_le zero_le_one).subset),
     hD.parallelTransport_comp hn hf hfp hγ (contDiff_collaredSmoothTransition (by norm_cast)),
-    collaredSmoothTransition_eq_zero_of_le (by norm_num),
-    collaredSmoothTransition_eq_one_of_ge (by norm_num)]
+    collaredSmoothTransition_zero, collaredSmoothTransition_one]
 
 /-- **The loop of two paths.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper
 `C^(n+1)` map `f : P → B`, and `γ₁ γ₂` two `C^m` curves in `B`, `n + 1 ≤ m`, with the same values
@@ -920,9 +920,7 @@ theorem exists_periodic_parallelTransport_eq (hn : 1 ≤ n)
   refine ⟨fun t ↦ c (collaredSmoothTransition (Int.fract t)),
     contMDiff_comp_collaredSmoothTransition_fract hm hc (hc0.trans hc1.symm),
     (Int.fract_periodic ℝ).comp fun s ↦ c (collaredSmoothTransition s), ?_, fun x hx ↦ ?_⟩
-  · simp only [Int.fract_zero,
-      collaredSmoothTransition_eq_zero_of_le (by norm_num : (0 : ℝ) ≤ 1 / 4),
-      hc0]
+  · simp only [Int.fract_zero, collaredSmoothTransition_zero, hc0]
   rw [hD.parallelTransport_comp_collaredSmoothTransition_fract hn hf hfp (hc.of_le hnm')
       (hc0.trans hc1.symm),
     hD.parallelTransport_curveConcat hn hf hfp (hc₁.of_le hnm') (hc₂.of_le hnm') hy₁ hy₂

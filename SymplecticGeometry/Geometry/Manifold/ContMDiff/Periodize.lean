@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Geometry.Manifold.ContMDiff.Fract
+import SymplecticGeometry.Algebra.Order.Floor.Ring
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 
 /-!
 # Smooth periodization of curves with equal endpoints
@@ -22,10 +24,6 @@ just below `0`.
 
 * `TauCeti.contMDiff_comp_collaredSmoothTransition_fract`: the periodization
   `t ↦ γ (ρ (fract t))` of a `C^n` curve `γ` with `γ 0 = γ 1` is `C^n`.
-* `TauCeti.collaredSmoothTransition_zero`, `TauCeti.collaredSmoothTransition_one`: `ρ 0 = 0` and
-  `ρ 1 = 1`.
-* `TauCeti.eqOn_comp_collaredSmoothTransition_fract_Ico`: on `[0, 1)` the periodization of any
-  map `γ` agrees with `γ ∘ ρ`.
 * `TauCeti.eqOn_comp_collaredSmoothTransition_fract`: on `[0, 1]` the periodization of a map `γ`
   with `γ 0 = γ 1` agrees with `γ ∘ ρ`.
 -/
@@ -36,23 +34,6 @@ open scoped Manifold ContDiff
 
 namespace TauCeti
 
-/-- The collared smooth transition vanishes at `0`. -/
-@[simp]
-theorem collaredSmoothTransition_zero : collaredSmoothTransition 0 = 0 :=
-  collaredSmoothTransition_eq_zero_of_le (by norm_num)
-
-/-- The collared smooth transition is `1` at `1`. -/
-@[simp]
-theorem collaredSmoothTransition_one : collaredSmoothTransition 1 = 1 :=
-  collaredSmoothTransition_eq_one_of_ge (by norm_num)
-
-/-- For any map `γ : ℝ → X`, the periodization `t ↦ γ (ρ (fract t))`, `ρ` the collared smooth
-transition, agrees with `γ ∘ ρ` on `[0, 1)`. -/
-theorem eqOn_comp_collaredSmoothTransition_fract_Ico {X : Type*} (γ : ℝ → X) :
-    Set.EqOn (fun t ↦ γ (collaredSmoothTransition (Int.fract t))) (γ ∘ collaredSmoothTransition)
-      (Set.Ico 0 1) := fun t ht ↦ by
-  simp only [Function.comp_apply, Int.fract_eq_self.2 ht]
-
 /-- For a map `γ : ℝ → X` with `γ 0 = γ 1`, the periodization `t ↦ γ (ρ (fract t))`, `ρ` the
 collared smooth transition, agrees with `γ ∘ ρ` on `[0, 1]`. -/
 theorem eqOn_comp_collaredSmoothTransition_fract {X : Type*} {γ : ℝ → X} (h : γ 0 = γ 1) :
@@ -60,7 +41,7 @@ theorem eqOn_comp_collaredSmoothTransition_fract {X : Type*} {γ : ℝ → X} (h
       (Set.Icc 0 1) := by
   intro t ht
   rcases ht.2.lt_or_eq with h' | rfl
-  · exact eqOn_comp_collaredSmoothTransition_fract_Ico γ ⟨ht.1, h'⟩
+  · exact Int.eqOn_comp_fract_Ico (γ ∘ collaredSmoothTransition) ⟨ht.1, h'⟩
   · simp [h]
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]

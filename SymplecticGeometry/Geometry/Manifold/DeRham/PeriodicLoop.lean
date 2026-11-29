@@ -8,6 +8,8 @@ module
 public import TauCeti.Geometry.Manifold.DeRham.PathIntegral
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
+import SymplecticGeometry.Algebra.Order.Floor.Ring
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 
 /-!
 # Exactness of closed `1`-forms from their periods on periodic loops
@@ -58,8 +60,10 @@ theorem pathIntegral_comp_collaredSmoothTransition_fract [IsManifold I 1 M]
     pathIntegral φ (fun t ↦ γ (collaredSmoothTransition (Int.fract t))) 0 1 =
       pathIntegral φ γ 0 1 := by
   have hρ : ContDiff ℝ 1 collaredSmoothTransition := contDiff_collaredSmoothTransition (by simp)
-  have hfr := (eqOn_comp_collaredSmoothTransition_fract_Ico γ).mono
-    ((uIoo_of_le zero_le_one).trans_subset Ioo_subset_Ico_self)
+  have hfr : EqOn (fun t ↦ γ (collaredSmoothTransition (Int.fract t)))
+      (γ ∘ collaredSmoothTransition) (uIoo 0 1) :=
+    (Int.eqOn_comp_fract_Ico (γ ∘ collaredSmoothTransition)).mono
+      ((uIoo_of_le zero_le_one).trans_subset Ioo_subset_Ico_self)
   rw [pathIntegral_congr_of_eqOn_uIoo hfr,
     pathIntegral_comp hφ hγ (σ' := deriv collaredSmoothTransition)
       (fun t _ ↦ (hρ.differentiable one_ne_zero t).hasDerivAt)
