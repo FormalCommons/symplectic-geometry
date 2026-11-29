@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.Morse.Index
-import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.NearFixedPoint
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -205,28 +204,21 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback [T2Space M]
       Φ.timeSlice t x ∈ S :=
     ((Φ.timeSlice t).injective.apply_mem_iff_of_eq_self
       (fun y hy ↦ (Φ.timeSlice_apply t y).trans (hΦK t y hy)) hS x).2 hx
-  -- Each time slice is the identity near every point outside `K`.
-  have hid (t : unitInterval) {x : M} (hx : x ∉ K) : (Φ.timeSlice t : M → M) =ᶠ[𝓝 x] id :=
-    Diffeotopy.timeSlice_eventuallyEq_id hK.isClosed.isOpen_compl (fun t y hy ↦ hΦK t y hy) t hx
   -- Near `p`, read in `U`, the final map equals `ψ` near each point.
   have hnear : ∀ᶠ y : U in 𝓝 ⟨p, hp⟩, (Φ.timeSlice 1 : M → M) =ᶠ[𝓝 (y : M)] ψ := by
     have h := hΦψ.eventuallyEq_nhds
     rw [Diffeotopy.final_def] at h
     exact (continuous_subtypeVal.continuousAt (x := (⟨p, hp⟩ : U))).eventually h
-  have hid0 : (Φ.timeSlice 0 : M → M) = id := by simp
   refine ⟨K, hK, hKV.trans inter_subset_left,
     fun t ↦ SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff ω,
     fun t ↦ VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice t) X,
     fun t ↦ f ∘ Φ.timeSlice t, hW.isWeinsteinHomotopy_diffeotopy Φ, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_⟩
-  · exact SmoothForm.mpullback_eq_self_of_eq_id _ hid0 ω
-  · funext x
-    exact VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (.of_eq hid0) X
-  · simp only [hid0, Function.comp_id]
-  · intro t x hx
-    refine ⟨SmoothForm.mpullback_apply_eq_self_of_eventuallyEq_id _ (hid t hx) ω,
-      VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (hid t hx) X, ?_⟩
-    simp [(hid t hx).eq_of_nhds]
+  · exact (mpullback_diffeotopy_zero Φ ω X f).1
+  · exact (mpullback_diffeotopy_zero Φ ω X f).2.1
+  · exact (mpullback_diffeotopy_zero Φ ω X f).2.2
+  · exact fun t x hx ↦
+      mpullback_diffeotopy_apply_of_mem Φ hK.isClosed.isOpen_compl hΦK ω X f t hx
   · filter_upwards [hnear, hω', hX', hf'] with y hy hyω hyX hyf
     have hψy : Φ.timeSlice 1 (y : M) = ψ y := hy.eq_of_nhds
     refine ⟨?_, ?_, ?_⟩
