@@ -117,11 +117,11 @@ second, the curve stays at least `w` above the leaf over `R`, so the leaf `ρ u`
 `R` from there on:
 
 * `SymplecticGeometry.add_le_cylinderCurve_of_monotoneOn`: where `V u = 0`, the curve is at least
-  `c u + min (Q + w_Q) P_u - w_Q / 2`; so it is `w` above `g` from `R₀` on if both
-  `c u + Q` and `c u + P_u` are, the second as it starts `w + w_Q / 2` above `g` and its gap
-  to `g` grows.
-* `SymplecticGeometry.add_le_add_add_div`: `Q` is above `g + w` from `40 (r₀ + 2 δ)` on, for
-  `g ≤ R / 8 + r₀ + δ`, as `Q R - g R ≥ 3 R / 8 - 3 R_q / 2 - r₀ - δ`.
+  `c u + min (Q + w_Q) P_u - w_Q / 2`; so at `R ≥ R₀` it is `w` above `g` if both
+  `c u + Q` and `c u + P_u` are there, the second as it starts `w + w_Q / 2` above `g` at `R₀`
+  and its gap to `g` grows.
+* `SymplecticGeometry.add_le_add_add_div`: at `R ≥ 40 (r₀ + 2 δ)`, `Q` is above `g + w` if
+  `g R ≤ R / 8 + r₀ + δ`, as `Q R - g R ≥ 3 R / 8 - 3 R_q / 2 - r₀ - δ`.
 * `SymplecticGeometry.monotoneOn_add_cylinderProfile_sub`: the gap `c u + P_u - g` grows past
   `R_p u + a` while the slope of `g` is at most `7 / 4`, and past `R_s u + δ / 5`, where `S`
   has its full slope, while it is at most `M₀`.
@@ -676,19 +676,19 @@ to `g` grows. -/
 
 /-- **The curve above `g + w`.** Where the step `V u` vanishes, let `R₀ ≤ R`, let
 `R ↦ c u + P u R - g R` be monotone on `[R₀, ∞)` with `g R₀ + w + w_Q / 2 ≤ c u + P u R₀`, and let
-`g + w ≤ c u + Q + w_Q / 2` on `[R₀, ∞)`. Then `g R + w` is at most the curve of width `w_Q` at
+`g R + w ≤ c u + Q R + w_Q / 2`. Then `g R + w` is at most the curve of width `w_Q` at
 `R`, which is at least `c u + min (Q R + w_Q) (P u R) - w_Q / 2`. -/
 theorem add_le_cylinderCurve_of_monotoneOn {w_Q w R₀ R : ℝ} (hw_Q : 0 < w_Q)
     {c V Q g : ℝ → ℝ} {P : ℝ → ℝ → ℝ} {u : ℝ} (hV : V u = 0)
     (hmono : MonotoneOn (fun R ↦ c u + P u R - g R) (Ici R₀))
     (h₀ : g R₀ + w + w_Q / 2 ≤ c u + P u R₀)
-    (hQ : ∀ R, R₀ ≤ R → g R + w ≤ c u + Q R + w_Q / 2) (hR : R₀ ≤ R) :
+    (hQ : g R + w ≤ c u + Q R + w_Q / 2) (hR : R₀ ≤ R) :
     g R + w ≤ cylinderCurve w_Q c V Q P u R := by
   rw [cylinderCurve_eq_of_step_eq_zero hw_Q c hV]
   have h₁ := min_sub_le_smoothedMin hw_Q (Q R + w_Q) (P u R)
   have h₂ : c u + P u R₀ - g R₀ ≤ c u + P u R - g R :=
     hmono (mem_Ici.2 le_rfl) (mem_Ici.2 hR) hR
-  rcases min_cases (Q R + w_Q) (P u R) with h | h <;> linarith [hQ R hR, h.1]
+  rcases min_cases (Q R + w_Q) (P u R) with h | h <;> linarith [hQ, h.1]
 
 /-- **The gap to a gentler curve grows past the bend.** Let `P` be differentiable with slope
 `7 / 4` on `[a, ∞)`, and `S` differentiable with nonnegative slope, at least `M₀ - 7 / 4` on
@@ -719,15 +719,14 @@ theorem monotoneOn_add_cylinderProfile_sub {P S g : ℝ → ℝ} {c M₀ R_p R_s
     · linarith [hdg' x hx h, hS' (x - R_s) (by linarith)]
 
 /-- **`Q` above the leaf over `R`.** For `0 ≤ r₀`, `0 ≤ δ`, `0 ≤ c`, `0 ≤ w_Q` and `2 w ≤ δ`,
-let `(x - 3 (8 (r₀ + 2 δ))) / 2 ≤ Q x` for every `x`, and let `g R ≤ R / 8 + r₀ + δ` for
-`R ≥ R₀`, where `R₀ ≥ 40 (r₀ + 2 δ)`. Then `g R + w ≤ c + Q R + w_Q / 2` for `R ≥ R₀`: the gap
-`Q R - g R` is at least `3 R / 8 - 3 R_q / 2 - r₀ - δ ≥ 2 r₀ + 5 δ`, with `R_q = 8 (r₀ + 2 δ)`. -/
-theorem add_le_add_add_div {w_Q w R₀ c : ℝ} {Q g : ℝ → ℝ} (hr₀ : 0 ≤ r₀)
-    (hδ : 0 ≤ δ) (hR₀ : 40 * (r₀ + 2 * δ) ≤ R₀) (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x)
-    (hc : 0 ≤ c) (hw_Q : 0 ≤ w_Q) (hwδ : 2 * w ≤ δ)
-    (hgR : ∀ R, R₀ ≤ R → g R ≤ R / 8 + r₀ + δ) (R : ℝ) (hR : R₀ ≤ R) :
+let `R ≥ 40 (r₀ + 2 δ)`, `(R - 3 (8 (r₀ + 2 δ))) / 2 ≤ Q R` and `g R ≤ R / 8 + r₀ + δ`. Then
+`g R + w ≤ c + Q R + w_Q / 2`: the gap `Q R - g R` is at least
+`3 R / 8 - 3 R_q / 2 - r₀ - δ ≥ 2 r₀ + 5 δ`, with `R_q = 8 (r₀ + 2 δ)`. -/
+theorem add_le_add_add_div {w_Q w R c : ℝ} {Q g : ℝ → ℝ} (hr₀ : 0 ≤ r₀)
+    (hδ : 0 ≤ δ) (hR : 40 * (r₀ + 2 * δ) ≤ R) (hQ : (R - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q R)
+    (hc : 0 ≤ c) (hw_Q : 0 ≤ w_Q) (hwδ : 2 * w ≤ δ) (hgR : g R ≤ R / 8 + r₀ + δ) :
     g R + w ≤ c + Q R + w_Q / 2 := by
-  nlinarith [hgR R hR, hQ R]
+  linarith
 
 /-- **The leaf after the crossing, first case.** Under the hypotheses of
 `div_add_add_two_mul_le_cylinderCurve`, let `S` be differentiable with nonnegative slope, let
@@ -765,7 +764,8 @@ theorem smoothedMin_cylinderCurve_eq_of_div_le {w_Q w : ℝ} (hw_Q : 0 < w_Q)
     (R₃ := max R_x (R_s u + δ / 5)) hP hdPa hSd hS0 (fun x _ ↦ by linarith [hS0 x]) hx.1
     (le_max_right _ _) hg hg' (fun R hR ↦ hdg R hR.1) fun R hR _ ↦ hdg R hR
   refine smoothedMin_eq_left hw (add_le_cylinderCurve_of_monotoneOn hw_Q hV hmono ?_
-    (add_le_add_add_div hr₀ (ha₀.trans ha) (by linarith [hx.1, hR_p.1]) hQ hc hw_Q.le hwδ hgR) hR)
+    (add_le_add_add_div hr₀ (ha₀.trans ha) (by linarith [hx.1, hR_p.1]) (hQ R) hc hw_Q.le hwδ
+      (hgR R hR)) hR)
   linarith [hgR R_x le_rfl]
 
 /-- **The radius `R_s u` of a high leaf.** For `0 ≤ r₀`, `0 < w_R ≤ δ / 100` and
@@ -820,7 +820,7 @@ theorem smoothedMin_cylinderCurve_eq_of_add_add_div_le {w_Q w M₀ R₃ : ℝ} (
   have hmono := monotoneOn_add_cylinderProfile_sub (c := c u) (R_p := R_p u) (R_s := R_s u) hP hdPa
     hSd hS0 hS' (by linarith) hR₃ hg hg' hdg hdg'
   refine smoothedMin_eq_left hw (add_le_cylinderCurve_of_monotoneOn hw_Q hV hmono ?_
-    (add_le_add_add_div hr₀ hδ (by linarith) hQ hc hw_Q.le (by linarith) hgR) hR)
+    (add_le_add_add_div hr₀ hδ (by linarith) (hQ R) hc hw_Q.le (by linarith) (hgR R hR)) hR)
   linarith
 
 end SymplecticGeometry
