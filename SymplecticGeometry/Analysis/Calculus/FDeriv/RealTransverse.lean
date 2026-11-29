@@ -154,8 +154,8 @@ theorem IsRealTransverseOn.comp_linearIsometryEquiv {E' : Type*} [NormedAddCommG
     IsRealTransverseOn η (u ∘ e) (e ⁻¹' K) := fun z hz hu v ↦ by
   have := h (e z) hz hu (e v)
   rw [LinearIsometryEquiv.norm_map] at this
-  rw [← e.coe_toContinuousLinearEquiv, e.toContinuousLinearEquiv.comp_right_fderiv]
-  exact this
+  rwa [← e.coe_toContinuousLinearEquiv, e.toContinuousLinearEquiv.comp_right_fderiv,
+    ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe]
 
 /-- Multiplication by a real function bounded below. If `g : E → ℝ` satisfies `m ≤ |g z|` and
 `‖fderiv ℝ g z‖ ≤ L` at the points `z` of `K`, where `g` and `u` are differentiable, and `u` is
