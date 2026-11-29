@@ -816,22 +816,6 @@ section NormalBundle
 
 open Real
 
-omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [IB.Boundaryless]
-  [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] in
-/-- The inclusion of the disc bundle `discBundleOpens Q k`, read in the total space of
-`PowerBundle Q k` through `TauCeti.ManifoldTotalSpace.homeomorph`, has an invertible derivative at
-every point. -/
-theorem isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal (x : discBundleOpens Q k) :
-    (mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k))
-      ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm ∘ Subtype.val)
-        x).IsInvertible := by
-  have h := IsLocalDiffeomorphAt.comp
-    (hg := (ManifoldTotalSpace.homeomorphDiffeomorph ∞ IB (PowerModel k)
-      (PowerBundle Q k)).symm.isLocalDiffeomorph (x : ManifoldTotalSpace _ _))
-    (hf := isLocalDiffeomorph_subtype_val (n := ∞) x)
-  rw [ManifoldTotalSpace.coe_homeomorphDiffeomorph_symm] at h
-  exact h.isInvertible_mfderiv (by simp)
-
 /-- Followed by the inclusion of the disc bundle into the total space of `PowerBundle Q k`, the
 zero section `discBundleZeroSection IB Q k` is the zero section `Bundle.zeroSectionEmbedding`. -/
 theorem homeomorph_symm_comp_discBundleZeroSection :
@@ -854,7 +838,7 @@ def discBundleZeroSectionNormalEquiv (b : B) :
   ((discBundleZeroSection IB Q k).normalSpaceEquivOfComp
       (Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (by simp))
       ENat.coe_top_ne_zero ENat.coe_top_ne_zero
-      (fun b ↦ isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)
+      (fun b ↦ ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)
       homeomorph_symm_comp_discBundleZeroSection b).trans
     (Bundle.normalSpaceZeroSectionEquiv IB (PowerModel k) (PowerBundle Q k) (by simp) b)
 
@@ -864,7 +848,7 @@ theorem discBundleZeroSectionNormalEquiv_def (b : B) :
       ((discBundleZeroSection IB Q k).normalSpaceEquivOfComp
           (Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (by simp))
           ENat.coe_top_ne_zero ENat.coe_top_ne_zero
-          (fun b ↦ isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)
+          (fun b ↦ ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)
           homeomorph_symm_comp_discBundleZeroSection b).trans
         (Bundle.normalSpaceZeroSectionEquiv IB (PowerModel k) (PowerBundle Q k) (by simp) b) :=
   (rfl)
@@ -882,11 +866,8 @@ theorem discBundleZeroSectionNormalEquiv_normalClass (b : B)
   rw [discBundleZeroSectionNormalEquiv_def, ContinuousLinearEquiv.trans_apply,
     SmoothEmbedding.normalSpaceEquivOfComp_normalClass]
   refine (Bundle.normalSpaceZeroSectionEquiv_normalClass _ b _).trans (congrArg _ ?_)
-  -- `tangentSpaceCast` between the two names of the point `0_b` is the identity of the model
-  -- space.
-  change mfderiv _ _ ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm ∘
-    Subtype.val) (discBundleZeroSection IB Q k b) w = _
-  rw [mfderiv_comp_apply _ ((ManifoldTotalSpace.contMDiff_homeomorph_symm (IB := IB) ∞
+  rw [tangentSpaceCast_apply,
+    mfderiv_comp_apply _ ((ManifoldTotalSpace.contMDiff_homeomorph_symm (IB := IB) ∞
       (PowerModel k) (PowerBundle Q k) _).mdifferentiableAt (by simp))
       (contMDiff_subtypeVal.mdifferentiableAt (n := 1) (by simp)),
     TauCeti.Manifold.mfderiv_subtype_val_apply]
@@ -1079,16 +1060,10 @@ theorem symplecticNormalForm_discBundleZeroSection_symm_pos (hk : k ≠ 0)
   have hz : z ≠ 0 := by rintro rfl; exact hℓ (map_zero _)
   rw [AssociatedBundle.mkContinuousLinearEquiv_apply, ← AssociatedBundle.mk_smul_scalar,
     symplecticNormalForm_discBundleZeroSection_symm_mk hk hα hτ hcurv]
-  erw [PowerModel.areaForm_apply]
-  -- `NormedSpace.fromTangentSpace 0` is the identity of the model space.
-  change 0 < (starRingEnd ℂ (PowerModel.toComplex z) * PowerModel.toComplex (Complex.I • z)).im
-  have hw : PowerModel.toComplex z ≠ 0 := PowerModel.toComplex.map_ne_zero_iff.2 hz
-  have h := Complex.normSq_pos.2 hw
-  rw [Complex.normSq_apply] at h
-  rw [_root_.map_smul]
-  simp only [smul_eq_mul, Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.I_re,
-    Complex.I_im, Complex.mul_re]
-  nlinarith
+  rw [PowerModel.areaForm_def]
+  erw [SymplecticForm.fromTangentSpace_constSmooth_apply, NormedSpace.fromTangentSpace_apply,
+    NormedSpace.fromTangentSpace_apply, ← AlmostComplexStructure.ofComplexModule_apply]
+  exact ((SymplecticForm.compatible_iff _ _).1 imInnerSymplecticForm_compatible).2 z hz
 
 
 end NormalBundle
