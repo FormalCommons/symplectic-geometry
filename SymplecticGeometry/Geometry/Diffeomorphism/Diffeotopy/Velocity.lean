@@ -67,7 +67,7 @@ built from the zero section and a smooth vector of the other factor, is pushed f
 tangent map of a smooth map.
 
 `mfderiv_cylinderMap_time` reads the derivative of the motion on `(0, ∂ₜ)` as a partial
-derivative, by Tau Ceti's `MDifferentiableAt.mfderiv_uncurry_apply_zero_mk`, as Tau Ceti's
+derivative, by `MDifferentiableAt.mfderiv_apply_zero_mk`, as Tau Ceti's
 `TauCeti.Diffeotopy.mfderiv_cylinderMap_globalFlowDiffeotopy_time` does for a flow.
 
 `velocity_apply_eq_mfderiv` follows the proof of Tau Ceti's
@@ -113,8 +113,7 @@ theorem mfderiv_cylinderMap_time (hn : 1 ≤ n) (p : M × unitInterval) :
   have h : (fun s ↦ Φ.cylinderMap (p.1, s)) = fun s ↦ Φ (s, p.1) :=
     funext fun s ↦ Φ.cylinderMap_apply (p.1, s)
   have hd := Φ.contMDiff_cylinderMap.mdifferentiableAt (x := p) (zero_lt_one.trans_le hn).ne'
-  exact (MDifferentiableAt.mfderiv_uncurry_apply_zero_mk (f := fun x s ↦ Φ.cylinderMap (x, s))
-      (x := p.1) (y := p.2) hd _).trans
+  exact (MDifferentiableAt.mfderiv_apply_zero_mk (x := p.1) (y := p.2) hd _).trans
     (congrArg (fun f ↦ mfderiv (𝓡∂ 1) J f p.2 (1 : TangentSpace (𝓡∂ 1) p.2)) h)
 
 /-- **The velocity through an extension past the ends.** Let `g : ℝ → M` be a curve that agrees

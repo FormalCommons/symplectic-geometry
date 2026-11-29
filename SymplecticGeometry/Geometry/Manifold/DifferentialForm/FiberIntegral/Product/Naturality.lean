@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegra
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 public import TauCeti.Geometry.Manifold.Orientation.Preserving
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
@@ -176,8 +177,7 @@ theorem prodFiberIntegrand_mpullback_of_fst_eq [FiniteDimensional ℝ E'] {Φ : 
   have h2 (w : TangentSpace J y) : (mfderiv (I.prod J) (I.prod J) Φ (b, y) (0, w)).2 =
       mfderiv J J (fun y ↦ (Φ (b, y)).2) y w :=
     ((hd y).mfderiv_snd_apply _).symm.trans
-      (MDifferentiableAt.mfderiv_uncurry_apply_zero_mk (f := fun b y ↦ (Φ (b, y)).2)
-        (hd y).snd w)
+      ((hd y).snd.mfderiv_apply_zero_mk w)
   rw [prodFiberIntegrand_apply, mpullback_apply, mpullback_apply, prodFiberIntegrand_apply]
   -- The vertical vectors at `Φ (b, y)` form a subspace of dimension at most `m`.
   let V : Submodule ℝ (TangentSpace (I.prod J) (Φ (b, y))) :=

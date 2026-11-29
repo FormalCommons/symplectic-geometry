@@ -22,6 +22,12 @@ the counterpart, for the first factor, of Tau Ceti's
 stated in the same form, and has the proof of Tau Ceti's lemma with the two summands of Mathlib's
 `mfderiv_prod_eq_add_apply` exchanged.
 
+For a map `Ψ : M × M' → M''` on the product itself, rather than an uncurried family, the
+derivative on a vertical vector `(0, v)` is that of the slice `u ↦ Ψ (x, u)` on `v`
+(`MDifferentiableAt.mfderiv_apply_zero_mk`), so that its uses need not read `Ψ` as
+`Function.uncurry (Function.curry Ψ)`. Its proof is that of Tau Ceti's
+`MDifferentiableAt.mfderiv_uncurry_apply_zero_mk`.
+
 The differentiability hypothesis cannot be dropped: if `Function.uncurry f` is not differentiable
 at `(x, y)`, its `mfderiv` is `0`, while a slice can still be differentiable with a nonzero
 derivative.
@@ -102,6 +108,13 @@ theorem mfderiv_uncurry_apply_mk_zero
     mfderiv (I.prod I') I'' (Function.uncurry f) (x, y) (v, 0) =
       mfderiv I I'' (fun z ↦ f z y) x v :=
   (mfderiv_prod_eq_add_apply hf).trans <| (congrArg (_ + ·) (map_zero _)).trans (add_zero _)
+
+/-- The differential of a map `Ψ : M × M' → M''`, differentiable at `(x, y)`, on a vertical
+tangent vector `(0, v)` is the differential of the slice `u ↦ Ψ (x, u)` at `y` on `v`. -/
+theorem mfderiv_apply_zero_mk {Ψ : M × M' → M''}
+    (hΨ : MDifferentiableAt (I.prod I') I'' Ψ (x, y)) (v : TangentSpace I' y) :
+    mfderiv (I.prod I') I'' Ψ (x, y) (0, v) = mfderiv I' I'' (fun u ↦ Ψ (x, u)) y v :=
+  (mfderiv_prod_eq_add_apply hΨ).trans ((congrArg (· + _) (map_zero _)).trans (zero_add _))
 
 end MDifferentiableAt
 
