@@ -86,6 +86,32 @@ The signs `∂ρ/∂R ≥ 0` and `∂ρ/∂u < 0`, at every `R` and wherever `g`
 (`CylinderLeaves/Curve.lean`), with `monotone_cylinderProfile` and `antitone_cylinderProfile`
 for the profile.
 
+The slope, the criterion and the width hypotheses on the straight part need only
+`R_p u + a < R < R_s u`, `40 (r₀ + 2 δ) ≤ R_p u` and `P_u ≤ Q` near `R`; they are
+`SymplecticGeometry.hasDerivAt_cylinderCurve_of_lt_of_lt`,
+`SymplecticGeometry.isConvexShapeOverRAt_cylinderCurve_of_lt_of_lt` and
+`SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_lt_of_lt`, and the first
+case's lemmas above are their instances up to `R_x`.
+
+In the second case, `R_a u - a > R_T + w_R`, `smoothedMax_eq_right` gives `R_p u = R_a u - a`,
+so the straight part starts at `R_a u`, and `S` starts only at
+`R_s u ≥ R_p u + a + 6 δ / 5` (`le_smoothedMax_right`). Up to `R_p u + a + 6 δ / 5`:
+
+* `SymplecticGeometry.cylinderProfile_le_of_le_add_add_div` and
+  `SymplecticGeometry.eventually_cylinderProfile_le_of_lt_add_add_div`: `P_u ≤ Q`, as
+  `R_p u ≥ 40 (r₀ + 2 δ)`; so `SymplecticGeometry.cylinderCurve_eq_add_of_le_add_add_div`:
+  `q u R = c u + P (R - R_p u)`.
+* `SymplecticGeometry.add_add_mul_sub_le_cylinderCurve`: the curve is at least
+  `c u + P a + 7 / 4 (R - R_a u)`; with `3 δ / 5 ≤ P a`,
+  `SymplecticGeometry.add_two_mul_le_cylinderCurve`: from `R_a u + 23 δ / 20` on it is `2 w`
+  above every `y ≤ 5 δ / 4 + 15 / 14 (R - R_a u)`. The leaf over `R` is such a `y` up to
+  `R_a u + 49 δ / 30`, where it stays in `(5 δ / 4, 3 δ]`: this is
+  `leafOverR_mem_Ioc_and_le_add_div` (`CylinderLeaves/OverR.lean`) with the slope `14 / 15` of
+  `fourteen_div_fifteen_le_deriv_of_eq_gluedLeafFamily` (`CylinderLeaves/StruweSlope.lean`).
+* `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_lt_add_add_div`: on
+  `(R_a u, R_p u + a + 6 δ / 5)` the leaf satisfies the criterion over `R`, for `g` as in the
+  first case.
+
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
 
