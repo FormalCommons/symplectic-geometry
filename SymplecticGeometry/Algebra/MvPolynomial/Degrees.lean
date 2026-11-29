@@ -6,11 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.MvPolynomial.Degrees
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
+import TauCeti.Algebra.MvPolynomial.Degrees
 
 /-!
 # Total degree of multivariate polynomials
 
-Two facts about the total degree of a multivariate polynomial.
+Facts about the total degree of multivariate polynomials.
 
 * `MvPolynomial.totalDegree_ne_zero_of_eval_eq_zero`: a nonzero polynomial that vanishes at some
   point has positive total degree. A polynomial of total degree zero is a constant `C r`, by
@@ -19,6 +21,9 @@ Two facts about the total degree of a multivariate polynomial.
   arbitrary ones, possibly in another semiring, does not raise the total degree.
 * `MvPolynomial.totalDegree_addMonoidAlgebra_map_le`: neither does mapping the coefficients along
   an additive monoid homomorphism.
+* `MvPolynomial.totalDegree_cramer_apply_le`: the entries of `cramer A b` have total degree at
+  most the size of `A` times a bound on the degrees of the entries of `A` and `b`, from Tau
+  Ceti's `MvPolynomial.totalDegree_det_le`.
 -/
 
 public section
@@ -48,6 +53,19 @@ theorem totalDegree_addMonoidAlgebra_map_le {σ R S : Type*} [CommSemiring R] [C
   refine Finset.sup_mono fun d hd ↦ ?_
   simp only [mem_support_iff] at hd ⊢
   exact fun h ↦ hd (by simp [AddMonoidAlgebra.coeff_map, h])
+
+
+/-- If the entries of a square matrix `A` and of a vector `b` of polynomials have total degree at
+most `d`, then each entry of `cramer A b` has total degree at most `d` times the size of `A`. -/
+theorem totalDegree_cramer_apply_le {σ R n : Type*} [CommRing R] [Fintype n] [DecidableEq n]
+    {A : Matrix n n (MvPolynomial σ R)} {b : n → MvPolynomial σ R} {d : ℕ}
+    (hA : ∀ i j, (A i j).totalDegree ≤ d) (hb : ∀ i, (b i).totalDegree ≤ d) (j : n) :
+    (Matrix.cramer A b j).totalDegree ≤ Fintype.card n * d := by
+  rw [Matrix.cramer_apply]
+  refine totalDegree_det_le fun i l ↦ ?_
+  rw [Matrix.updateCol_apply]
+  split_ifs
+  exacts [hb i, hA i l]
 
 end MvPolynomial
 
