@@ -166,7 +166,7 @@ theorem badParameterColumn_eq_inv_det_smul_cramer_smul {r : ℂ} (hr : r ≠ 0)
     badParameterColumn c z u μ k p q w =
       (r • badParameterMatrix c z u μ k).det⁻¹ • cramer (r • badParameterMatrix c z u μ k)
         (r • (q - badParameterConst c z u μ p
-          (of fun i j ↦ if i = k ∨ j = k then 0 else quadraticPerturbationMatrix w i j))) := by
+          (quadraticPerturbationMatrixErase w k))) := by
   rw [badParameterColumn_def, inv_det_smul_cramer_smul_smul _ _ hr]
 
 /-- **The solution of the equations of bad parameters as a quotient.** If `D = 1 - c ‖z‖ ^ 2`
@@ -183,15 +183,14 @@ theorem badParameterSolution_eq_badParameterNumerator_div (hz : c * ‖z‖ ^ 2 
     badParameterSolution c z u μ k p q w e' =
       badParameterNumerator (c : ℂ) k (1 - c * ‖z‖ ^ 2 : ℂ) (r • badParameterMatrix c z u μ k).det
           (fun j ↦ z j) (fun j ↦ conj (z j)) (fun j ↦ p j)
-          (of fun i j ↦ if i = k ∨ j = k then 0 else quadraticPerturbationMatrix w i j)
+          (quadraticPerturbationMatrixErase w k)
           (cramer (r • badParameterMatrix c z u μ k)
             (r • (q - badParameterConst c z u μ p
-              (of fun i j ↦ if i = k ∨ j = k then 0 else quadraticPerturbationMatrix w i j))))
+              (quadraticPerturbationMatrixErase w k))))
           (fun e ↦ w (.inr e)) e' /
         ((1 - c * ‖z‖ ^ 2 : ℂ) * (r • badParameterMatrix c z u μ k).det) := by
   set M := badParameterMatrix c z u μ k
-  set B : Matrix σ σ ℂ :=
-    of fun i j ↦ if i = k ∨ j = k then 0 else quadraticPerturbationMatrix w i j
+  set B := quadraticPerturbationMatrixErase w k
   set D : ℂ := 1 - c * ‖z‖ ^ 2 with hD_def
   set d := (r • M).det with hd_def
   set X := cramer (r • M) (r • (q - badParameterConst c z u μ p B))
@@ -201,11 +200,11 @@ theorem badParameterSolution_eq_badParameterNumerator_div (hz : c * ‖z‖ ^ 2 
     badParameterColumn_eq_inv_det_smul_cramer_smul hr p q w
   rcases e' with i | e
   · rw [badParameterNumerator_inl]
-    have hA (i j : σ) : (if i = k ∨ j = k then 0 else quadraticPerturbationMatrix w i j) +
+    have hA (i j : σ) : quadraticPerturbationMatrixErase w k i j +
         ((if j = k then d⁻¹ * X i else 0) + if i = k then d⁻¹ * X j else 0) =
           d⁻¹ * clearedBadParameterHessian k d B X i j := by
       rw [clearedBadParameterHessian_apply]
-      simp only [B, of_apply]
+      simp only [B, quadraticPerturbationMatrixErase_apply]
       split_ifs <;> field_simp <;> ring
     have hv (i : σ) : p i - (∑ j, d⁻¹ * clearedBadParameterHessian k d B X i j * z j -
         c * conj (z i) * (2⁻¹ * ∑ j, ∑ l, d⁻¹ * clearedBadParameterHessian k d B X j l *
@@ -247,8 +246,7 @@ theorem two_inv_mul_norm_pow_le_norm_mul_det_smul_badParameterMatrix
     (hμ : ‖μ‖ ≤ 1) (r : ℂ) :
     2⁻¹ * ‖r‖ ^ Fintype.card σ ≤
       ‖(1 - c * ‖z‖ ^ 2 : ℂ) * (r • badParameterMatrix c z u μ k).det‖ := by
-  have hD :=
-    two_inv_le_norm_one_sub_mul_norm_sq (abs_mul_norm_sq_le_and_norm_le_of_four_mul_le hz).1
+  have hD := two_inv_le_norm_one_sub_mul_norm_sq (abs_mul_norm_sq_le_of_four_mul_le hz)
   have hM := one_le_norm_det_badParameterMatrix hz hk hu hμ
   rw [det_smul, norm_mul, norm_mul, norm_pow]
   calc 2⁻¹ * ‖r‖ ^ Fintype.card σ = 2⁻¹ * (‖r‖ ^ Fintype.card σ * 1) := by rw [mul_one]
