@@ -8,6 +8,8 @@ module
 public import TauCeti.Geometry.Manifold.DeRham.PathIntegral
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
+import SymplecticGeometry.Algebra.Order.Floor.Ring
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 
 /-!
 # Exactness of closed `1`-forms from their periods on periodic loops
@@ -59,15 +61,14 @@ theorem pathIntegral_comp_collaredSmoothTransition_fract [IsManifold I 1 M]
       pathIntegral φ γ 0 1 := by
   have hρ : ContDiff ℝ 1 collaredSmoothTransition := contDiff_collaredSmoothTransition (by simp)
   have hfr : EqOn (fun t ↦ γ (collaredSmoothTransition (Int.fract t)))
-      (γ ∘ collaredSmoothTransition) (uIoo 0 1) := fun t ht ↦ by
-    rw [uIoo_of_le zero_le_one] at ht
-    simp [Int.fract_eq_self.2 ⟨ht.1.le, ht.2⟩]
+      (γ ∘ collaredSmoothTransition) (uIoo 0 1) :=
+    (Int.eqOn_comp_fract_Ico (γ ∘ collaredSmoothTransition)).mono
+      ((uIoo_of_le zero_le_one).trans_subset Ioo_subset_Ico_self)
   rw [pathIntegral_congr_of_eqOn_uIoo hfr,
     pathIntegral_comp hφ hγ (σ' := deriv collaredSmoothTransition)
       (fun t _ ↦ (hρ.differentiable one_ne_zero t).hasDerivAt)
       (hρ.continuous_deriv le_rfl).continuousOn,
-    collaredSmoothTransition_eq_zero_of_le (by norm_num),
-    collaredSmoothTransition_eq_one_of_ge (by norm_num)]
+    collaredSmoothTransition_zero, collaredSmoothTransition_one]
 
 /-- **Periodic loops detect exactness.** A closed smooth real `1`-form on a preconnected manifold
 is exact exactly when its integral over `[0, 1]` along every smooth `1`-periodic curve vanishes. -/
