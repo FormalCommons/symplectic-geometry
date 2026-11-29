@@ -124,10 +124,7 @@ theorem delReading_mul_gaussian [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
   obtain ⟨B, hB0, hB⟩ := exists_jetNormAt_le_of_isCompact
     (contDiff_ofReal_gaussian (E := StdSpace ι) (n := 2)) (isCompact_closedBall 0 2)
   set e := complexToRealEuclideanIsometry ι
-  -- The coordinates on the vectors `e_i`, as a continuous linear map.
-  set T : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] EuclideanSpace ℂ ι :=
-    ((PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℂ).symm : (ι → ℂ) →L[ℝ] EuclideanSpace ℂ ι).comp
-      (ContinuousLinearMap.pi fun i ↦ ContinuousLinearMap.apply ℝ ℂ (e (EuclideanSpace.single i 1)))
+  set T := stdFrameCoords ι
   refine ⟨‖T‖ * A * C₀ * B * 36, by positivity, ?_⟩
   filter_upwards [Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 2 hρ₀]
     with k hk hkρ x s q hsq z hz hq
@@ -145,12 +142,8 @@ theorem delReading_mul_gaussian [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
     ext i
     rw [D.delReading_sub_smul_gaussianDel_apply
       (Filter.eventually_of_mem (isOpen_ball.mem_nhds hw) hsq)
-      (hqw.differentiableAt (by norm_num)) i, modelDel_def]
-    simp only [Function.comp_apply, T, ContinuousLinearMap.comp_apply,
-      ContinuousLinearEquiv.coe_coe, PiLp.continuousLinearEquiv_symm_apply,
-      ContinuousLinearMap.pi_apply, ContinuousLinearMap.apply_apply, PiLp.toLp_apply]
-    -- The two sides differ only by the local abbreviations `Jx`, `J₀`, `g` and `e`.
-    rfl
+      (hqw.differentiableAt (by norm_num)) i, modelDel_def, Function.comp_apply,
+      stdFrameCoords_apply_apply]
   have hJx : ContDiffAt ℝ 1 Jx z :=
     (J.contDiffAt_chartPushforward (D.chart k x) (D.ball_subset_target hk x hzb)).of_le
       (by exact_mod_cast le_top)

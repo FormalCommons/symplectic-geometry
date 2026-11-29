@@ -93,7 +93,7 @@ orientation of a complex manifold, gives
 *Uniqueness.* Let `c` satisfy the axioms, and fix `S`. By naturality `c` is constant on
 isomorphism classes. A trivial bundle is isomorphic to its pull-back along a constant map, which
 has degree `0` (`TauCeti.degree_const`), so `c` vanishes on it; a bundle of rank `0` is trivial.
-Over a coordinate disc of `S` the clutching line bundles `L_k` (`clutchingLineBundle`) have
+Over one coordinate disc of `S` the clutching line bundles `L_k` (`clutchingLineBundle`) have
 number `k` (`symplecticChernNumber_clutchingLineBundle`). By naturality for the first Chern
 number, a bundle of rank `n ≥ 1` and number `k` is isomorphic to `L_k ⊕ ℝ^(2n-2)`, and
 `L_a ⊕ L_b` to `L_(a+b) ⊕ ℝ²`. So `c` is determined by `h k = c L_k`, and `h` is additive.
@@ -644,25 +644,28 @@ section Uniqueness
 variable {S : ClosedConnectedOrientedSurface}
   {φ : CoordinateDisc (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))}
 
-/-- The clutching line bundle `clutchingLineBundle φ k`, with the symplectic form of its
-Hermitian metric, as a bundle of rank one over `S`. -/
+/-- The clutching line bundle `clutchingLineBundle` of the one disc `φ` and the integer `k`, with
+the symplectic form of its Hermitian metric, as a bundle of rank one over `S`. -/
 private noncomputable def lineBundle
     (hφ : ContMDiffOn (𝓡 2) 𝓘(ℝ, ℂ) ∞ φ.coord (Set.range φ)) (k : ℤ) :
     SymplecticSurfaceBundle S :=
-  have := isContMDiff_clutchingLineBundle k hφ
+  have := isContMDiff_clutchingLineBundle (fun _ : Unit ↦ k) Subsingleton.pairwise fun _ ↦ hφ
   { n := 1
     F := ℂ
     finrank_eq := Complex.finrank_real_complex
-    V := (clutchingLineBundle φ k).Fiber
+    V := (clutchingLineBundle (fun _ : Unit ↦ φ) (fun _ ↦ k) Subsingleton.pairwise).Fiber
     form := (ContMDiffComplexStructure.ofComplexModule (𝓡 2) ⊤ ℂ
-      (clutchingLineBundle φ k).Fiber).compatibleForm (clutchingMetric φ k ((⊤ : ℕ∞) : WithTop ℕ∞))
+      (clutchingLineBundle (fun _ : Unit ↦ φ) (fun _ ↦ k)
+        Subsingleton.pairwise).Fiber).compatibleForm
+        (clutchingMetric _ _ Subsingleton.pairwise ((⊤ : ℕ∞) : WithTop ℕ∞))
     isNondegenerate := (ContMDiffComplexStructure.compatible_compatibleForm _ _).isNondegenerate }
 
 private theorem symplecticChernNumber_lineBundle
     (hφ : ContMDiffOn (𝓡 2) 𝓘(ℝ, ℂ) ∞ φ.coord (Set.range φ)) (k : ℤ) :
     (lineBundle hφ k).symplecticChernNumber = k :=
   have : Fact (finrank ℝ ℂ = 2 * finrank ℂ (Fin 1 → ℂ)) := fact_finrank_eq (lineBundle hφ k)
-  symplecticChernNumber_clutchingLineBundle k (finrank_euclideanSpace_fin (n := 2)) hφ (Fin 1 → ℂ)
+  (symplecticChernNumber_clutchingLineBundle (fun _ : Unit ↦ k) Subsingleton.pairwise
+    (finrank_euclideanSpace_fin (n := 2)) (fun _ ↦ hφ) (Fin 1 → ℂ)).trans (Fintype.sum_unique _)
 
 variable {c : ∀ S : ClosedConnectedOrientedSurface, SymplecticSurfaceBundle S → ℤ}
 

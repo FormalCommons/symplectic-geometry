@@ -73,7 +73,7 @@ notes of the reviews of #2280 and #2445.
 1. **The model of $X_B$.** The nontrivial bundle is
    `ruledSurface S := TauCeti.AssociatedBundle Circle P₁ (OnePoint ℂ)`,
    charted by `TauCeti.ManifoldTotalSpace`, for `P₁` the unitary frame
-   bundle of the merged `Bundle.clutchingLineBundle φ 1` of
+   bundle of the merged `Bundle.clutchingLineBundle` (one disc, `k = 1`) of
    `ChernNumber/Gluing.lean` with its metric `clutchingMetric`, for a
    coordinate disc `φ` of `S` fixed once (`CoordinateDisc.ofChart`). Its
    first Chern number is `1` (`Gluing.lean`). This is the model of
@@ -142,7 +142,7 @@ notes of the reviews of #2280 and #2445.
      $\sum_i\varepsilon_i$ by the merged disc clutching formula
      `Bundle.chernNumber_eq_sum_degree_clutching`, which allows finitely
      many discs. By `symplecticChernNumber_nonempty_iso_iff` the circle
-     bundle is that of `clutchingLineBundle φ n`, $n=\sum_i\varepsilon_i$.
+     bundle is that of `clutchingLineBundle` of one disc and $n=\sum_i\varepsilon_i$.
    So neither one maximum nor maxima above the other critical values
    is needed of the Morse function.
 4. **Continuous homotopies made smooth.** A new file
@@ -417,9 +417,9 @@ About 350 lines.
   and over the discs `D i` by `rotationLoop (ε i)`.
 - `rotationClutching_iso_associated`: Decision 3, third step: that bundle
   is `TauCeti.AssociatedBundle Circle P (OnePoint ℂ)` for the circle bundle
-  `P` of the line bundle clutched by $e^{i\varepsilon_i\theta}$, a
-  finite-disc version of `clutchingLineBundle` added here (the merged one
-  has one disc), with first Chern number $\sum_i\varepsilon_i$.
+  `P` of the line bundle clutched by $e^{i\varepsilon_i\theta}$, the
+  `clutchingLineBundle` of `ChernNumber/Gluing.lean` for the discs `D i`,
+  with first Chern number $\sum_i\varepsilon_i$.
 
 About 900 lines over three issues.
 

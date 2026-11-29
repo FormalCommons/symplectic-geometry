@@ -67,9 +67,9 @@ the fibres to a form taming multiplication by `i`, and `PowerBundle P k` has fir
 `Power/ChernNumber.lean`); so the vertical Chern numbers along the two pole sections are `-c₁(V)`
 and `c₁(V)`. The
 ruled surface `SymplecticGeometry.ruledSurface S` is the case where `P` is the unitary frame bundle
-of the clutching line bundle `Bundle.clutchingLineBundle φ 1` of `ChernNumber/Gluing.lean`, with
-its metric `Bundle.clutchingMetric`, for a coordinate disc `φ` of `S` chosen once; it is the model
-of McDuff–Salamon, Exercise 6.2.4.
+of the clutching line bundle `Bundle.clutchingLineBundle` of `ChernNumber/Gluing.lean`, with
+its metric `Bundle.clutchingMetric`, for one coordinate disc `φ` of `S` chosen once and `k = 1`;
+it is the model of McDuff–Salamon, Exercise 6.2.4.
 
 ## Main definitions
 
@@ -969,54 +969,62 @@ theorem contMDiffOn_coord_ruledSurfaceDisc :
     ContMDiffOn (𝓡 2) 𝓘(ℝ, ℂ) ∞ (ruledSurfaceDisc S).coord (Set.range (ruledSurfaceDisc S)) :=
   (CoordinateDisc.exists_contMDiffOn_coord S.o (Classical.arbitrary S)).choose_spec.2
 
-/-- The clutching line bundles of `ruledSurfaceDisc S` are smooth. -/
-instance (k : ℤ) : (clutchingLineBundle (ruledSurfaceDisc S) k).IsContMDiff (𝓡 2) ∞ :=
-  isContMDiff_clutchingLineBundle k (contMDiffOn_coord_ruledSurfaceDisc S)
+/-- The clutching line bundles of the one disc `ruledSurfaceDisc S` are smooth. -/
+instance (k : ℤ) : (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ k)
+    Subsingleton.pairwise).IsContMDiff (𝓡 2) ∞ :=
+  isContMDiff_clutchingLineBundle _ _ fun _ ↦ contMDiffOn_coord_ruledSurfaceDisc S
 
-/-- The Hermitian metric `clutchingMetric` of the clutching line bundles of `ruledSurfaceDisc S`,
-as the class `ContMDiffHermitianMetric`. -/
+/-- The Hermitian metric `clutchingMetric` of the clutching line bundles of the one disc
+`ruledSurfaceDisc S`, as the class `ContMDiffHermitianMetric`. -/
 instance (k : ℤ) :
-    ContMDiffHermitianMetric (𝓡 2) ∞ ℂ (clutchingLineBundle (ruledSurfaceDisc S) k).Fiber :=
-  ⟨clutchingMetric _ k ∞, clutchingMetric_inner_I_smul _ k ∞⟩
+    ContMDiffHermitianMetric (𝓡 2) ∞ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
+      (fun _ ↦ k) Subsingleton.pairwise).Fiber :=
+  ⟨clutchingMetric _ _ _ ∞, clutchingMetric_inner_I_smul _ _ _ ∞⟩
 
 open scoped ContMDiffHermitianMetric
 
 /-- **The ruled surface** over `S`: the sphere bundle `P₁ ×_{S¹} OnePoint ℂ` associated with the
-unitary frame bundle `P₁` of the clutching line bundle `clutchingLineBundle φ 1`, with its metric
-`clutchingMetric`, for the coordinate disc `φ = ruledSurfaceDisc S`, the circle acting by the
-rotations `u • z = u⁻¹ * z`. It is the charted total space of that bundle, a smooth four-manifold
-over `S`. -/
+unitary frame bundle `P₁` of the clutching line bundle `clutchingLineBundle`, with its metric
+`clutchingMetric`, for the one coordinate disc `φ = ruledSurfaceDisc S` and `k = 1`, the circle
+acting by the rotations `u • z = u⁻¹ * z`. It is the charted total space of that bundle, a smooth
+four-manifold over `S`. -/
 @[expose] def ruledSurface : Type :=
   ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
-    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
+      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))
 
 instance : TopologicalSpace (ruledSurface S) :=
   inferInstanceAs (TopologicalSpace (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
-    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
+      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))))
 
 instance : ChartedSpace (ModelProd (EuclideanSpace ℝ (Fin 2)) ℂ) (ruledSurface S) :=
   inferInstanceAs (ChartedSpace (ModelProd (EuclideanSpace ℝ (Fin 2)) ℂ)
     (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
-    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
+      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))))
 
 instance : IsManifold ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞ (ruledSurface S) :=
   inferInstanceAs (IsManifold ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞
     (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
-    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
+      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))))
 
 /-- The projection of the ruled surface onto `S`. -/
 @[expose] def ruledSurface.proj : ruledSurface S → S :=
   fun x ↦ ((ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
-    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
+      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))).symm x).proj
 
 theorem ruledSurface.proj_def (x : ruledSurface S) :
     ruledSurface.proj S x = ((ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
-    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
+      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))).symm x).proj :=
   (rfl)
 
@@ -1024,12 +1032,14 @@ theorem ruledSurface.proj_def (x : ruledSurface S) :
 associated bundle (`TauCeti.ManifoldTotalSpace.mapFiberAtlas`). -/
 def ruledSurfaceAtlas : MapFiber.Atlas (OnePoint ℂ) (ruledSurface.proj S) :=
   ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ) (AssociatedBundle Circle
-    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
+      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))
 
 theorem ruledSurfaceAtlas_def :
     ruledSurfaceAtlas S = ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ) (AssociatedBundle Circle
-    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
+      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ)) :=
   (rfl)
 
@@ -1052,12 +1062,14 @@ rotations, that is `z = 0` (`OnePoint.circle_smul_zero`) or `z = ∞`
 frame `p` over `x` (`TauCeti.AssociatedBundle.fixedPointSection`). -/
 def poleSection (z : OnePoint ℂ) (hz : ∀ u : Circle, u • z = z) : S → ruledSurface S :=
   fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
-    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
+      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ)) ⟨x, AssociatedBundle.fixedPointSection Circle _ hz x⟩
 
 theorem poleSection_def (z : OnePoint ℂ) (hz : ∀ u : Circle, u • z = z) (x : S) :
     poleSection S z hz x = ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
-    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber ℂ)
+    (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
+      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))
       ⟨x, AssociatedBundle.fixedPointSection Circle _ hz x⟩ :=
   (rfl)
@@ -1088,8 +1100,9 @@ theorem verticalChernNumber_poleSection_ruledSurface :
         (hasStructureGroup_ruledSurfaceAtlas S) (poleSection S OnePoint.infty
           OnePoint.circle_smul_infty) (contMDiff_poleSection S OnePoint.circle_smul_infty) = 1 := by
   have h := verticalChernNumber_poleSection (S := S) (F := ℂ)
-    (V := (clutchingLineBundle (ruledSurfaceDisc S) 1).Fiber)
-  rw [chernNumber_clutchingLineBundle 1 _] at h
+    (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
+      Subsingleton.pairwise).Fiber)
+  rw [chernNumber_clutchingLineBundle, Fintype.sum_unique] at h
   -- The ruled surface, its atlas and its pole sections are those of the associated bundle by
   -- definition; `ruledSurfaceAtlas_def` and `poleSection_def` cannot rewrite them here, inside the
   -- arguments of `verticalChernNumber` on which its smoothness proofs depend.
@@ -1133,15 +1146,15 @@ theorem associatedSphereBundle_iso_of_chernNumber_modEq
       (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F' V' ℂ) (OnePoint ℂ)) := by
   -- Pass to the clutching line bundles of `ruledSurfaceDisc S` with the same numbers.
   have h₁ := diffeomorphicOver_associatedBundle_of_chernNumber_eq (F := F) (V := V)
-    (F' := ℂ) (V' := (clutchingLineBundle (ruledSurfaceDisc S) (chernNumber
+    (F' := ℂ) (V' := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ chernNumber
       (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
-      (finrank_euclideanSpace_fin (n := 2)) F V)).Fiber)
-    (chernNumber_clutchingLineBundle _ _).symm
+      (finrank_euclideanSpace_fin (n := 2)) F V) Subsingleton.pairwise).Fiber)
+    (by rw [chernNumber_clutchingLineBundle, Fintype.sum_unique])
   have h₃ := diffeomorphicOver_associatedBundle_of_chernNumber_eq (F' := F') (V' := V')
-    (F := ℂ) (V := (clutchingLineBundle (ruledSurfaceDisc S) (chernNumber
+    (F := ℂ) (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ chernNumber
       (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
-      (finrank_euclideanSpace_fin (n := 2)) F' V')).Fiber)
-    (chernNumber_clutchingLineBundle _ _)
+      (finrank_euclideanSpace_fin (n := 2)) F' V') Subsingleton.pairwise).Fiber)
+    (by rw [chernNumber_clutchingLineBundle, Fintype.sum_unique])
   have h₂ := Bundle.diffeomorphicOver_clutchingSphere_of_modEq (ruledSurfaceDisc S)
     (contMDiffOn_coord_ruledSurfaceDisc S) h
   exact (h₁.trans h₂).trans h₃
