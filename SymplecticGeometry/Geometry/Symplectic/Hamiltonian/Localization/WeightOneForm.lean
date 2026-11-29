@@ -14,7 +14,6 @@ public import TauCeti.Geometry.Symplectic.Liouville.Radial.Basic
 public import TauCeti.Topology.Algebra.Module.Alternating.Wedge.Pow.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Volume
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import Mathlib.Data.Fin.Tuple.Reflection
 
 /-!
 # The one-form of a family of weights on the standard model
