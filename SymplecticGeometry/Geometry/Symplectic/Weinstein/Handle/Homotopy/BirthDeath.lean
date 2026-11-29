@@ -15,16 +15,18 @@ import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Perturbation
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
+import SymplecticGeometry.Geometry.Manifold.Flow.Complete
+import SymplecticGeometry.Topology.Compactness.Paracompact
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-!
-# Removing one birth–death point of a Weinstein structure
+# Removing the birth–death points of a Weinstein structure
 
 Let `(ω, X, f)` be a Weinstein structure on a Hausdorff manifold `M` and `φ` a birth–death chart
-of `f` at `p`, with chart `e`, normal form `N` and cubic coordinate vector `v₀`. This file builds
-a Weinstein homotopy `t ↦ (ω, X t, f t)` that starts at `(ω, X, f)`, changes the field and the
-function only on a compact neighbourhood `K` of `p` inside a given open set, keeps the values of
-`f t` on `K` within `ε` of `f p`, has no critical point in `K` other than `p`, and none at all
+of `f` at `p`, with chart `e`, normal form `N` and cubic coordinate vector `v₀`. This file first
+builds a Weinstein homotopy `t ↦ (ω, X t, f t)` that starts at `(ω, X, f)`, changes the field and
+the function only on a compact neighbourhood `K` of `p` inside a given open set, keeps the values
+of `f t` on `K` within `ε` of `f p`, has no critical point in `K` other than `p`, and none at all
 in `K` at `t = 1`.
 
 The construction perturbs the field and the function together, with the form fixed:
@@ -57,6 +59,16 @@ that removes one such point. It does not follow the embryonic case of Propositio
 [CieliebakEliashberg2012], which brings the structure to a model through a stable half-disc:
 it perturbs the given field and function directly.
 
+All birth–death points are removed at once by applying this step at each of them and gluing the
+local homotopies (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite`). The points
+are critical points of `f`, and these are isolated, so their singletons are a locally finite
+family (`IsGeneralizedMorse.locallyFinite_singleton_criticalPoints`), and
+`LocallyFinite.exists_isOpen_superset_pairwise_disjoint` gives them pairwise disjoint, locally
+finite open neighbourhoods, which are cut down to windows of values that miss the given barrier
+and to sets that the flow of `X` does not leave within a unit of time
+(`TauCeti.eventually_forall_mem_of_eq_zero`). At the end, every critical point lies off the
+changed sets, where the function is `f`, and is a nondegenerate critical point of `f`.
+
 ## Main results
 
 All are in the namespace `SymplecticGeometry`.
@@ -65,6 +77,8 @@ All are in the namespace `SymplecticGeometry`.
   perturbation near a birth–death point, with its properties.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_notMem_criticalPoints_of_birthDeathChart`:
   the removal of a birth–death point.
+* `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse`: the removal of all birth–death
+  points, ending at a Morse function.
 
 ## References
 
@@ -340,6 +354,141 @@ theorem exists_isWeinsteinHomotopy_notMem_criticalPoints_of_birthDeathChart
   rw [
       SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport (fun h ↦ hx (hGK h)),
       smul_zero, add_zero]
+
+/-- **Removing the birth–death points of a Weinstein structure.** Let `(ω, X, f)` be a Weinstein
+structure on a Hausdorff manifold, `b` a strictly increasing sequence of regular values of `f`
+tending to infinity, `U` an open set containing every birth–death point of `f`, and `ε > 0`.
+There is a Weinstein homotopy `t ↦ (ω, X t, f t)` with `X 0 = X` and `f 0 = f`, such that every
+`X t` equals `X` and every `f t` equals `f` off `U`, `|f t - f| < ε`, each `b k` is a regular
+value of every `f t`, every critical point of an `f t` is one of `f`, and `f 1` is a Morse
+function. -/
+theorem exists_isWeinsteinHomotopy_isMorse (hW : IsWeinsteinStructure ω X f) {b : ℕ → ℝ}
+    (hb : StrictMono b) (hb' : Tendsto b atTop atTop)
+    (hbf : ∀ k, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f (b k)) {U : Set M} (hU : IsOpen U)
+    (hPU : ∀ p, Nonempty (BirthDeathChart E f p) → p ∈ U) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (Ft : unitInterval → M → ℝ),
+      IsWeinsteinHomotopy (fun _ ↦ ω) Xt Ft ∧ Xt 0 = X ∧ Ft 0 = f ∧
+      (∀ t, ∀ x ∉ U, Xt t x = X x ∧ Ft t x = f x) ∧ (∀ t x, |Ft t x - f x| < ε) ∧
+      (∀ k t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (Ft t) (b k)) ∧
+      (∀ t, criticalPoints 𝓘(ℝ, E) (Ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
+      IsMorse 𝓘(ℝ, E) (Ft 1) := by
+  have := hW.isProperMap.sigmaCompactSpace
+  have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional 𝓘(ℝ, E)
+  have hfc := hW.isGeneralizedMorse.contMDiff.continuous
+  -- The birth–death points, which are critical points.
+  set P : Set M := {p | Nonempty (BirthDeathChart E f p)}
+  have hPc : P ⊆ criticalPoints 𝓘(ℝ, E) f := fun p ⟨φ⟩ ↦ φ.mem_criticalPoints
+  -- The barrier has finitely many terms below each level, and none at a critical value, so a
+  -- window around the value at each point misses it.
+  have hbfin (c : ℝ) : (range b ∩ Iic c).Finite := by
+    obtain ⟨N, hN⟩ := eventually_atTop.1 (hb'.eventually_gt_atTop c)
+    refine ((finite_Iio N).image b).subset ?_
+    rintro _ ⟨⟨k, rfl⟩, hc⟩
+    exact ⟨k, not_le.1 fun hk ↦ (hN k hk).not_ge hc, rfl⟩
+  have hwin (p : M) (hp : p ∈ P) :
+      ∃ w > 0, w ≤ ε / 2 ∧ ∀ k, b k ∉ Ioo (f p - w) (f p + w) := by
+    obtain ⟨δ, hδ, hδs⟩ := Metric.isOpen_iff.1 (hbfin (f p + 1)).isClosed.isOpen_compl (f p)
+      fun h ↦ by
+        obtain ⟨k, hk⟩ := h.1
+        exact isRegularValue_iff_notMem_image_criticalPoints.1 (hbf k) ⟨p, hPc hp, hk.symm⟩
+    have h₁ := min_le_left (min δ 1) (ε / 2)
+    have h₂ := min_le_left δ 1
+    have h₃ := min_le_right δ 1
+    refine ⟨min (min δ 1) (ε / 2), lt_min (lt_min hδ one_pos) (half_pos hε), min_le_right _ _,
+      fun k hk ↦ hδs ?_ ⟨⟨k, rfl⟩, mem_Iic.2 (by linarith [hk.2])⟩⟩
+    rw [mem_ball, Real.dist_eq, abs_sub_lt_iff]
+    constructor <;> linarith [hk.1, hk.2]
+  choose! w hw hwε hbw using hwin
+  -- Pairwise disjoint, locally finite open sets around the points, inside `U` and the windows.
+  have hlf : LocallyFinite fun i : P ↦ ({(i : M)} : Set M) :=
+    hW.isGeneralizedMorse.locallyFinite_singleton_criticalPoints.comp_injective
+      (inclusion_injective hPc)
+  obtain ⟨O, hOo, hOp, hOd, -, hOlf⟩ := hlf.exists_isOpen_superset_pairwise_disjoint
+    (fun _ ↦ isClosed_singleton)
+    (fun i j hij ↦ disjoint_singleton.2 (Subtype.coe_injective.ne hij)) isClosed_empty
+    (fun _ ↦ disjoint_empty _)
+  set V : P → Set M := fun i ↦ U ∩ f ⁻¹' Ioo (f i - w i) (f i + w i) ∩ O i
+  have hVo (i : P) : IsOpen (V i) := (hU.inter (isOpen_Ioo.preimage hfc)).inter (hOo i)
+  have hpV (i : P) : (i : M) ∈ V i :=
+    ⟨⟨hPU _ i.property, by simpa using hw i i.property⟩, hOp i rfl⟩
+  have hVd : Pairwise fun i j ↦ Disjoint (V i) (V j) := fun i j hij ↦
+    (hOd hij).mono inter_subset_right inter_subset_right
+  have hVlf : LocallyFinite V := hOlf.subset fun i ↦ inter_subset_right
+  -- Near each point, the integral curves of `X` stay in its open set for a unit of time.
+  have hflow (i : P) : ∀ᶠ y in 𝓝 (i : M), ∀ γ : ℝ → M, IsMIntegralCurve γ X → γ 0 = y →
+      ∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ V i :=
+    eventually_forall_mem_of_eq_zero (hW.contMDiff_field.of_le (by simp))
+      (hW.isGradientLike.eq_zero_iff.2 (hPc i.property)) ((hVo i).mem_nhds (hpV i))
+      isCompact_Icc
+  -- Remove each point.
+  have hloc (i : P) := hW.exists_isWeinsteinHomotopy_notMem_criticalPoints_of_birthDeathChart
+    i.property.some (isOpen_interior.inter (hVo i))
+    ⟨mem_interior_iff_mem_nhds.2 (hflow i), hpV i⟩ (hw i i.property)
+  choose K hK hKV hpK Xi Fi hi hXi0 hFi0 hXi hFi hFiK hcrit hcrit1 hreg using hloc
+  have hKV' (i : P) : K i ⊆ V i := (hKV i).trans inter_subset_right
+  have hFlt (i : P) (t : unitInterval) (x : M) : |Fi i t x - f x| < ε := by
+    by_cases hx : x ∈ K i
+    · have h1 := hFiK i t ⟨x, hx, rfl⟩
+      have h2 := (hKV' i hx).1.2
+      simp only [mem_preimage, mem_Ioo] at h1 h2
+      rw [abs_sub_lt_iff]
+      constructor <;> linarith [hwε i i.property]
+    · rw [hFi i t x hx, sub_self, abs_zero]
+      exact hε
+  obtain ⟨Xt, Ft, hH, hon, hoff, hbreg⟩ := hW.exists_isWeinsteinHomotopy_of_locallyFinite
+    (U := V) hVo hVd hK (hVlf.subset hKV')
+    (fun i γ hγ h0 t ht ↦ interior_subset (hKV i h0).1 γ hγ rfl t ht) hi hXi hFi
+    (fun i t x ↦ (hFlt i t x).le) hb hb' hbf
+    (fun i k t ↦ hreg i (b k) (hbf k) (hbw i i.property k) t)
+  -- Where the glued family agrees with a local one, and where with `f`.
+  have hKcl : IsClosed (⋃ i, K i) :=
+    (hVlf.subset hKV').isClosed_iUnion fun i ↦ (hK i).isClosed
+  have hFV (i : P) (t : unitInterval) {x : M} (hx : x ∈ K i) : Ft t =ᶠ[𝓝 x] Fi i t := by
+    filter_upwards [(hVo i).mem_nhds (hKV' i hx)] with y hy
+    by_cases hyK : y ∈ K i
+    · exact (hon i t y hyK).2
+    · rw [(hoff t y fun h ↦ ?_).2, hFi i t y hyK]
+      obtain ⟨j, hj⟩ := mem_iUnion.1 h
+      have hji : j ≠ i := fun hji ↦ hyK (hji ▸ hj)
+      exact Set.disjoint_left.1 (hVd hji) (hKV' j hj) hy
+  have hFf (t : unitInterval) {x : M} (hx : x ∉ ⋃ i, K i) : Ft t =ᶠ[𝓝 x] f := by
+    filter_upwards [hKcl.isOpen_compl.mem_nhds hx] with y hy using (hoff t y hy).2
+  have hUK {x : M} (hx : x ∉ U) : x ∉ ⋃ i, K i := fun h ↦ by
+    obtain ⟨i, hi⟩ := mem_iUnion.1 h
+    exact hx (hKV' i hi).1.1
+  refine ⟨Xt, Ft, hH, ?_, ?_, fun t x hx ↦ hoff t x (hUK hx), fun t x ↦ ?_, hbreg,
+    fun t x hx ↦ ?_, ?_⟩
+  · funext x
+    by_cases hx : x ∈ ⋃ i, K i
+    · obtain ⟨i, hi⟩ := mem_iUnion.1 hx
+      rw [(hon i 0 x hi).1, hXi0 i]
+    · exact (hoff 0 x hx).1
+  · funext x
+    by_cases hx : x ∈ ⋃ i, K i
+    · obtain ⟨i, hi⟩ := mem_iUnion.1 hx
+      rw [(hon i 0 x hi).2, hFi0 i]
+    · exact (hoff 0 x hx).2
+  · by_cases hx : x ∈ ⋃ i, K i
+    · obtain ⟨i, hi⟩ := mem_iUnion.1 hx
+      rw [(hon i t x hi).2]
+      exact hFlt i t x
+    · rw [(hoff t x hx).2, sub_self, abs_zero]
+      exact hε
+  · by_cases hxK : x ∈ ⋃ i, K i
+    · obtain ⟨i, hi⟩ := mem_iUnion.1 hxK
+      rw [hcrit i t x hi ((hFV i t hi).mem_criticalPoints_iff.1 hx)]
+      exact hPc i.property
+    · exact (hFf t hxK).mem_criticalPoints_iff.1 hx
+  · refine isMorseOn_univ.1 (isMorseOn_iff_criticalPoints.2
+      ⟨(hH.isWeinsteinStructure 1).isGeneralizedMorse.contMDiff.contMDiffOn, fun x _ hx ↦ ?_⟩)
+    by_cases hxK : x ∈ ⋃ i, K i
+    · obtain ⟨i, hi⟩ := mem_iUnion.1 hxK
+      exact (hcrit1 i x hi ((hFV i 1 hi).mem_criticalPoints_iff.1 hx)).elim
+    · have hxf := (hFf 1 hxK).mem_criticalPoints_iff.1 hx
+      rcases hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty hxf with
+        hnd | hbd
+      · exact hnd.congr_of_eventuallyEq (hFf 1 hxK).symm
+      · exact (hxK (mem_iUnion.2 ⟨⟨x, hbd⟩, interior_subset (hpK ⟨x, hbd⟩)⟩)).elim
 
 end IsWeinsteinStructure
 
