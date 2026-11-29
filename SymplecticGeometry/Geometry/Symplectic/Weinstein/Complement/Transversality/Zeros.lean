@@ -44,16 +44,19 @@ separated for the rescaled distance, and every point where `∂̄ (s k)` dominat
   uniformly there (`IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`); Tau Ceti's
   `Convex.holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le`, with exponent `1`, concludes.
 * `IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zero`: the inverse
-  function theorem applied with these estimates. There is `0 < r ≤ 1` such that, for `k` large,
-  at every point where `∂̄ (s k)` dominates and `‖u 0‖ ≤ η * r / 2`, `∂ (s k)` has a zero in the
-  chart, at chart distance at most `2 * η⁻¹ * ‖u 0‖` from the centre, and no other zero in the
-  image of the closed ball of radius `r`.
+  function theorem applied with these estimates, in the form with a radius that depends only on
+  the constants (`exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq`). There is
+  `0 < r ≤ 1` such that, for `k` large, at every point where `∂̄ (s k)` dominates and
+  `‖u 0‖ ≤ η * r / 2`, `∂ (s k)` has a zero in the chart, at chart distance at most
+  `2 * η⁻¹ * ‖u 0‖` from the centre, and no other zero in the image of the closed ball of
+  radius `r`.
 * `IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPart_eq_zero` and
   `IsUniformlyTransverseDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart`: the
   zeros are uniformly separated for the rescaled distance, by uniqueness in the chart centred at
-  a zero and the comparison of distances of `RescaledChart.lean`
-  (`RescaledUnitaryCharts.exists_norm_lt_symm_eq_of_rescaledEDist_lt`), and every point where
-  `∂̄ (s k)` dominates is close to one, by `eventually_forall_rescaledDist_symm_le`.
+  a zero (`RescaledUnitaryCharts.exists_eventually_le_rescaledDist_of_chart_symm_mem`), and
+  every point where `∂̄ (s k)` dominates is close to one, since the zero in the chart centred at
+  it reads as a vector of norm `O(k ^ (-1/2))`
+  (`RescaledUnitaryCharts.eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem`).
 * `IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`: Giroux's Lemma 15.
   If `s` is uniformly transverse in the sense of `∂` with constant `η > 0` and `κ > 0`, there
   is `ρ₁ > 0` such that for every `ρ > 0` and `k` large the zeros of `∂ (s k)` form a finite
@@ -233,15 +236,11 @@ theorem IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zer
   obtain ⟨c, hc, hcL⟩ :=
     IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le D hg hJ hα hρ₀ hs
   obtain ⟨B, -, hB⟩ := IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs 2 0
-  set r := min 1 (η / (2 * c))
-  have hr1 : r ≤ 1 := min_le_left _ _
-  have hcr : c * r ≤ η := by
-    calc c * r ≤ c * (η / (2 * c)) := by gcongr; exact min_le_right _ _
-      _ = η / 2 := by field_simp
-      _ ≤ η := by linarith
   have hEF : Module.finrank ℝ (StdSpace ι) = Module.finrank ℝ (EuclideanSpace ℂ ι) :=
     (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm
-  refine ⟨r, lt_min one_pos (by positivity), hr1, ?_⟩
+  obtain ⟨r, hr, hr1, hball⟩ :=
+    exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq hEF one_pos hc.le hη
+  refine ⟨r, hr, hr1, ?_⟩
   filter_upwards [hcL, IsUniformlyTransverseDel.eventually_mul_norm_le_norm_fderiv_delReading D hg
       hJ hα hρ₀ hη hκ hs ht, hB, D.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one hρ₀]
     with k hLk hDk hBk hJk x hx h0
@@ -253,12 +252,8 @@ theorem IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zer
     have hz1 := mem_closedBall_zero_iff.1 hz
     exact D.delReading_eq_zero_iff hα hJk.1 (hJk.2 x hz2).1
       ((hBk x z (mem_ball_zero_iff.2 (by linarith))).1.differentiableAt (by simp)) (hJk.2 x hz2).2
-  obtain ⟨z, hz, hz0, huniq⟩ :=
-    exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq hEF hc.le hη
-      (hDk x hx) (fun z hz ↦ (hLk x z (closedBall_subset_closedBall hr1 hz)).1)
-      (fun z hz ↦ by
-        rw [sub_zero]
-        exact (hLk x z (closedBall_subset_closedBall hr1 hz)).2) h0 hcr
+  obtain ⟨z, hz, hz0, huniq⟩ := hball _ 0 (hDk x hx) (fun z hz ↦ (hLk x z hz).1)
+    (fun z hz ↦ by simpa only [sub_zero] using (hLk x z hz).2) h0
   have hzr : z ∈ closedBall (0 : StdSpace ι) r := by
     refine closedBall_subset_closedBall ?_ hz
     calc 2 * η⁻¹ * ‖D.delReading k x (s k) 0‖ ≤ 2 * η⁻¹ * (η * r / 2) := by gcongr
@@ -277,32 +272,22 @@ theorem IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPar
   obtain ⟨r, hr, -, hU⟩ :=
     IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zero D hg hJ hα hρ₀ hη
       one_pos hs ht
-  obtain ⟨ρc, hρc, hρc₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
-  have h2 : √2 ≤ 2 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
-  refine ⟨r / 4, by positivity, ?_⟩
-  filter_upwards [hU, Real.eventually_lt_mul_sqrt r hρc, Filter.eventually_ge_atTop k₀,
-    ((D.isAsymptoticallyHolomorphic_def s).1 hs).1, Filter.eventually_ne_atTop 0]
-    with k hUk hsqk hk₀ hsk hk0 a b ha hb hab
-  by_contra hlt
-  rw [not_le] at hlt
-  -- `b` lies in the image of the ball of radius `r` of the chart centred at `a`.
-  have hR : 2 * (r / 4) ≤ (√2)⁻¹ * (ρc * √k) := by
-    have h3 : (2 : ℝ)⁻¹ ≤ (√2)⁻¹ := inv_anti₀ (by positivity) h2
-    nlinarith [hsqk.le]
-  obtain ⟨z, hz, rfl⟩ := D.exists_norm_lt_symm_eq_of_rescaledEDist_lt hg hρc₀ hk₀ a
-    (hcmp hk₀ a) hR
-    (by rwa [← ofReal_rescaledDist, ENNReal.ofReal_lt_ofReal_iff (by positivity)])
-  have hzr : z ∈ closedBall (0 : StdSpace ι) r := mem_closedBall_zero_iff.2 (by nlinarith)
-  -- In that chart, `0` is the only point of the ball where `∂ (s k)` vanishes.
-  have h0 : ‖D.delReading k a (s k) 0‖ = 0 := by
-    rw [D.norm_delReading_zero hg hα hρ₀ hk₀ hk0 ((hsk a).1.differentiableAt (by simp)), ha,
-      ContinuousLinearMap.opNorm_zero, mul_zero]
-  obtain ⟨w, -, -, huniq⟩ := hUk a (by
-    rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
-    exact ContinuousLinearMap.opNorm_nonneg _) (by rw [h0]; positivity)
-  have hz0 : z = 0 := (huniq z hzr hb).trans
-    (huniq 0 (mem_closedBall_self hr.le) (by rwa [D.chart_symm_zero hk₀])).symm
-  exact hab (by rw [hz0, D.chart_symm_zero hk₀])
+  obtain ⟨ρ₁, hρ₁, hsep⟩ := D.exists_eventually_le_rescaledDist_of_chart_symm_mem hg hρ₀
+    (Z := fun k ↦ {a | J.oneZeroPart (powerConnection α k (s k) a) = 0}) hr (by
+      filter_upwards [hU, Filter.eventually_ge_atTop k₀,
+        ((D.isAsymptoticallyHolomorphic_def s).1 hs).1, Filter.eventually_ne_atTop 0]
+        with k hUk hk₀ hsk hk0 a ha z hzr hb
+      -- In the chart centred at a zero `a`, `0` is the only point of the ball where `∂ (s k)`
+      -- vanishes.
+      have h0 : ‖D.delReading k a (s k) 0‖ = 0 := by
+        rw [D.norm_delReading_zero hg hα hρ₀ hk₀ hk0 ((hsk a).1.differentiableAt (by simp)),
+          ha, ContinuousLinearMap.opNorm_zero, mul_zero]
+      obtain ⟨w, -, -, huniq⟩ := hUk a (by
+        rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
+        exact ContinuousLinearMap.opNorm_nonneg _) (by rw [h0]; positivity)
+      exact (huniq z hzr hb).trans
+        (huniq 0 (mem_closedBall_self hr.le) (by rwa [D.chart_symm_zero hk₀])).symm)
+  exact ⟨ρ₁, hρ₁, by filter_upwards [hsep] with k hk a b ha hb hab using hk a ha b hb hab⟩
 
 omit [PreconnectedSpace M] in
 /-- **A zero of `∂ s` near every point where `∂̄ s` dominates.** Under the hypotheses of
@@ -314,31 +299,25 @@ theorem IsUniformlyTransverseDel.eventually_exists_rescaledDist_lt_of_le_norm_ze
     ∀ᶠ k : ℕ in Filter.atTop, ∀ y, κ * ‖J.oneZeroPart (powerConnection α k (s k) y)‖ ≤
         ‖J.zeroOnePart (powerConnection α k (s k) y)‖ →
       ∃ a, J.oneZeroPart (powerConnection α k (s k) a) = 0 ∧ rescaledDist I k a y < ρ := by
-  obtain ⟨r, hr, hr1, hU⟩ :=
+  obtain ⟨r, hr, -, hU⟩ :=
     IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zero D hg hJ hα hρ₀ hη
       hκ hs ht
   obtain ⟨C, hC⟩ := IsAsymptoticallyHolomorphic.exists_norm_delReading_zero_le D hg hJ hα hρ₀ hs
-  have h32 : √(3 / 2 : ℝ) ≤ 5 / 4 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
-  filter_upwards [hU, hC, D.eventually_forall_rescaledDist_symm_le hg hρ₀ 2,
-    Real.eventually_mul_rpow_neg_half_lt (κ⁻¹ * C)
-      (lt_min (by positivity : 0 < η * r / 2) (by positivity : 0 < η * ρ / 3))]
-    with k hUk hCk hdk hsmall y hy
-  have hu := (hCk y hκ hy).trans_lt hsmall
-  obtain ⟨z, hz, hz0, -⟩ := hUk y hy (hu.le.trans (min_le_left _ _))
-  -- The zero is at chart distance less than `2 * ρ / 3` from the centre.
-  have hηz : η * ‖z‖ ≤ 2 * ‖D.delReading k y (s k) 0‖ := by
-    calc η * ‖z‖ ≤ η * (2 * η⁻¹ * ‖D.delReading k y (s k) 0‖) := by
-          gcongr
-          exact mem_closedBall_zero_iff.1 hz
-      _ = 2 * ‖D.delReading k y (s k) 0‖ := by field_simp
-  have hu1 := hu.trans_le (min_le_left _ _)
-  have hu2 := hu.trans_le (min_le_right _ _)
-  have hzr : ‖z‖ ≤ r := le_of_mul_le_mul_left (by linarith) hη
-  have hzρ : ‖z‖ < 2 * ρ / 3 := lt_of_mul_lt_mul_left (by linarith) hη.le
-  refine ⟨(D.chart k y).symm z, hz0, ?_⟩
-  rw [rescaledDist_comm]
-  refine (hdk y z (mem_ball_zero_iff.2 (by linarith))).trans_lt ?_
-  nlinarith [norm_nonneg z, Real.sqrt_nonneg (3 / 2 : ℝ)]
+  -- The zero given by the chart centred at `y` reads as a point of norm less than any `ε`.
+  have hnear := D.eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem hg hρ₀
+    (S := fun k ↦ {y | κ * ‖J.oneZeroPart (powerConnection α k (s k) y)‖ ≤
+      ‖J.zeroOnePart (powerConnection α k (s k) y)‖})
+    (Z := fun k ↦ {a | J.oneZeroPart (powerConnection α k (s k) a) = 0}) (fun ε hε ↦ by
+      filter_upwards [hU, hC, Real.eventually_mul_rpow_neg_half_lt (κ⁻¹ * C)
+          (lt_min (by positivity : 0 < η * r / 2) (by positivity : 0 < η * ε / 2))]
+        with k hUk hCk hsmall y hy
+      have hu := (hCk y hκ hy).trans_lt hsmall
+      obtain ⟨z, hz, hz0, -⟩ := hUk y hy (hu.le.trans (min_le_left _ _))
+      refine ⟨z, ?_, hz0⟩
+      calc ‖z‖ ≤ 2 * η⁻¹ * ‖D.delReading k y (s k) 0‖ := mem_closedBall_zero_iff.1 hz
+        _ < 2 * η⁻¹ * (η * ε / 2) := by gcongr; exact hu.trans_le (min_le_right _ _)
+        _ = ε := by field_simp) hρ
+  filter_upwards [hnear] with k hk y hy using hk y hy
 
 /-- **Giroux's Lemma 15: the zeros of `∂ s`.** Let `M` be closed, Hausdorff and preconnected,
 with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form and
