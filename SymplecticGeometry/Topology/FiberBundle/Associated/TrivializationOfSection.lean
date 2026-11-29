@@ -32,12 +32,15 @@ proof of continuity of the inverse of `TauCeti.AssociatedBundle.prodHomeomorphOf
 
 ## Main results
 
-* `TauCeti.AssociatedBundle.trivializationOfSection_mk`,
+* `TauCeti.AssociatedBundle.trivializationOfSection_mk'`,
+  `TauCeti.AssociatedBundle.trivializationOfSection_mk`,
   `TauCeti.AssociatedBundle.trivializationOfSection_symm_apply`: the trivialization sends
-  `[σ b, v]` to `(b, v)`, and its inverse sends `(b, v)` to `[σ b, v]`.
-* `TauCeti.AssociatedBundle.ofBijective_mk_symm_eq_inv_smul`,
-  `TauCeti.AssociatedBundle.trivializationOfSection_snd_eq_inv_smul`: the representative of a
-  point in a frame, and the fibre coordinate, in terms of the preferred trivializations.
+  `[p, v]` to `(b, division G (σ b) p • v)`, in particular `[σ b, v]` to `(b, v)`, and its
+  inverse sends `(b, v)` to `[σ b, v]`.
+* `TauCeti.AssociatedBundle.trivializationOfSection_snd_eq_iff`: the fibre coordinate of `y` is
+  the `v` with `[σ b, v] = y`.
+* `TauCeti.AssociatedBundle.trivializationOfSection_snd_eq_inv_smul`: the fibre coordinate in
+  terms of the preferred trivializations.
 * `TauCeti.AssociatedBundle.coordChange_trivializationOfSection`,
   `TauCeti.AssociatedBundle.coordChange_trivializationOfSection_of_eq_smul`: the coordinate
   change between the trivializations of two local sections.
@@ -46,8 +49,8 @@ proof of continuity of the inverse of `TauCeti.AssociatedBundle.prodHomeomorphOf
 
 * I. Kolář, P. W. Michor, J. Slovák, *Natural Operations in Differential Geometry*, Springer,
   1993, §10.7 (associated bundles and their trivializations).
-* N. Steenrod, *The Topology of Fibre Bundles*, Princeton University Press, 1951, §8 (the bundle
-  associated with a coordinate bundle and a new fibre).
+* N. Steenrod, *The Topology of Fibre Bundles*, Princeton University Press, 1951, §9 (associated
+  bundles).
 -/
 
 public section
@@ -64,7 +67,7 @@ variable {B G F : Type*} [TopologicalSpace B] [Group G] [TopologicalSpace G]
 /-- The representative of a point `w` of a fibre in a frame `p`, the `v : F` with `[p, v] = w`, is
 `g⁻¹ • u`, where `g` and `u` are the coordinates of `p` and of `w` in the preferred trivializations
 of `P` and of `P ×_G F` at a point `b'` whose base set contains the base point. -/
-theorem ofBijective_mk_symm_eq_inv_smul {b' b : B}
+private theorem ofBijective_mk_symm_eq_inv_smul {b' b : B}
     (hb : b ∈ (trivializationAt G P b').baseSet) (p : P b) (w : AssociatedBundle G P F b) :
     (Equiv.ofBijective _ (mk_bijective (G := G) (F := F) p)).symm w =
       (trivializationAt G P b' ⟨b, p⟩).2⁻¹ •
@@ -133,10 +136,16 @@ theorem trivializationOfSection_fst (y : TotalSpace F (AssociatedBundle G P F)) 
   (rfl)
 
 /-- The trivialization given by `σ` sends the class `[σ b, v]` to `(b, v)`. -/
-@[simp]
 theorem trivializationOfSection_mk (b : B) (v : F) :
     trivializationOfSection σ hU hσ ⟨b, mk G (σ b) v⟩ = (b, v) :=
   Prod.ext rfl (Equiv.ofBijective_symm_apply_apply _ _ v)
+
+/-- The trivialization given by `σ` sends the class `[p, v]` over `b` to
+`(b, division G (σ b) p • v)`, where `division G (σ b) p` is the `g` with `p = σ b • g`. -/
+@[simp]
+theorem trivializationOfSection_mk' {b : B} (p : P b) (v : F) :
+    trivializationOfSection σ hU hσ ⟨b, mk G p v⟩ = (b, division G (σ b) p • v) := by
+  rw [← trivializationOfSection_mk σ hU hσ b, ← mk_smul, smul_division]
 
 /-- Every point `y` is the class of `σ` at its base point and of its fibre coordinate in the
 trivialization given by `σ`. -/
@@ -144,6 +153,13 @@ trivialization given by `σ`. -/
 theorem mk_trivializationOfSection_snd (y : TotalSpace F (AssociatedBundle G P F)) :
     mk G (σ y.proj) (trivializationOfSection σ hU hσ y).2 = y.snd :=
   Equiv.ofBijective_apply_symm_apply _ _ y.snd
+
+/-- The fibre coordinate of `y` in the trivialization given by `σ` is the unique `v` with
+`[σ b, v] = y`, where `b` is the base point of `y`. -/
+theorem trivializationOfSection_snd_eq_iff (y : TotalSpace F (AssociatedBundle G P F)) (v : F) :
+    (trivializationOfSection σ hU hσ y).2 = v ↔ mk G (σ y.proj) v = y.snd := by
+  rw [← mk_trivializationOfSection_snd σ hU hσ y]
+  exact (mk_bijective (G := G) (F := F) (σ y.proj)).1.eq_iff.symm.trans eq_comm
 
 /-- Over the base set of the preferred trivialization of `P` at `b'`, the fibre coordinate of a
 point `y` in the trivialization given by `σ` is `g⁻¹ • w`, where `w` is the fibre coordinate of
@@ -165,10 +181,7 @@ map `division G (σ' b) (σ b)`, the element `g` of `G` with `σ b = σ' b • g
 theorem coordChange_trivializationOfSection (b : B) (v : F) :
     (trivializationOfSection σ hU hσ).coordChange (trivializationOfSection σ' hU' hσ') b v =
       division G (σ' b) (σ b) • v := by
-  have h : mk G (σ b) v = mk G (σ' b) (division G (σ' b) (σ b) • v) := by
-    rw [← mk_smul, smul_division]
-  rw [Trivialization.coordChange, trivializationOfSection_symm_apply, h,
-    trivializationOfSection_mk]
+  rw [Trivialization.coordChange, trivializationOfSection_symm_apply, trivializationOfSection_mk']
 
 /-- If `σ' b = σ b • g`, the coordinate change at `b` from the trivialization given by `σ` to the
 one given by `σ'` is `v ↦ g⁻¹ • v`. -/
