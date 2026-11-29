@@ -35,7 +35,7 @@ a smooth local section, `u` and `i u` are a real orthonormal frame of the fibres
 (`PowerBundle.contMDiffOn_real_inner_smul_frame_one`) such that `a² + b² = 1`, and the form is
 `a db - b da + p^* ⟪i u, D_k u⟫` there
 (`PowerBundle.sphereConnectionFormAt_apply_eq_of_contMDiffOn`). When `α` is a connection
-form, the last term is smooth by `contMDiffAt_real_inner_I_smul_powerConnection`, so the form is
+form, the last term is smooth by `contMDiffAt_connectionCovector`, so the form is
 smooth (`PowerBundle.isSmoothForm_sphereConnectionFormAt`): this is
 `PowerBundle.sphereConnectionForm hα k`.
 
@@ -272,9 +272,9 @@ theorem sphereConnectionFormAt_apply_eq_of_contMDiffOn {U : Set B} (hU : IsOpen 
   have hD : powerConnection α k u (p φ) (mfderiv (IB.prod (𝓡 1)) IB p φ ξ) =
       ⟪Complex.I • u (p φ), powerConnection α k u (p φ) (mfderiv (IB.prod (𝓡 1)) IB p φ ξ)⟫_ℝ •
         Complex.I • u (p φ) := by
-    have h := powerConnection_eq_I_mul_real_inner_smul α k (hdiff hu) (.of_forall hun)
+    have h := powerConnection_eq_I_mul_connectionCovector_smul α k (hdiff hu) (.of_forall hun)
       (mfderiv (IB.prod (𝓡 1)) IB p φ ξ)
-    rwa [mul_comm, ← smul_smul, Complex.coe_smul] at h
+    rwa [connectionCovector_apply, mul_comm, ← smul_smul, Complex.coe_smul] at h
   set β := ⟪Complex.I • u (p φ), powerConnection α k u (p φ) (mfderiv (IB.prod (𝓡 1)) IB p φ ξ)⟫_ℝ
   have hII : Complex.I • Complex.I • u (p φ) = -u (p φ) := by
     rw [smul_smul, Complex.I_mul_I, neg_one_smul]
@@ -307,7 +307,7 @@ variable {α} in
 frame, it is the smooth form `a db - b da + p^* ⟪i u, D_k u⟫` of
 `sphereConnectionFormAt_apply_eq_of_contMDiffOn`, for a smooth local section `τ` of the frame
 bundle (`Bundle.exists_contMDiffOn_circleFiber`), whose last term is smooth by
-`contMDiffAt_real_inner_I_smul_powerConnection`. -/
+`contMDiffAt_connectionCovector`. -/
 theorem isSmoothForm_sphereConnectionFormAt (hα : IsCircleConnectionForm α) :
     IsSmoothForm (IB.prod (𝓡 1)) ∞ (sphereConnectionFormAt α k) := by
   rw [isSmoothForm_def]
@@ -323,7 +323,7 @@ theorem isSmoothForm_sphereConnectionFormAt (hα : IsCircleConnectionForm α) :
   simp only [one_smul] at ha
   -- `∞ + 1 = ∞`, so smooth functions have smooth differentials.
   have htop : (∞ : ℕ∞ω) + 1 = ∞ := rfl
-  have hβ := contMDiffAt_real_inner_I_smul_powerConnection α k hα le_rfl
+  have hβ := contMDiffAt_connectionCovector α k hα le_rfl
     (htop ▸ ((Bundle.contMDiffOn_circleFiber_iff (b := id) hU τ).1 hτ).contMDiffAt
       (hU.mem_nhds hx₀)) (.of_forall fun x ↦ by simp)
   have hab := (ha.smul_section (htop ▸ hb).contMDiffAt_totalSpaceMk_mvfderiv).sub_section
@@ -337,7 +337,7 @@ theorem isSmoothForm_sphereConnectionFormAt (hα : IsCircleConnectionForm α) :
   rw [hw, sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hφ]
   simp only [Pi.add_apply, ContinuousAlternatingMap.add_apply,
     ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero,
-    ContinuousLinearMap.comp_apply, innerSL_apply_apply, TauCeti.mpullback_apply, Pi.sub_apply,
+    connectionCovector_apply, TauCeti.mpullback_apply, Pi.sub_apply,
     sub_apply, Pi.smul_apply', smul_apply, smul_eq_mul, p]
 
 variable {α} in
