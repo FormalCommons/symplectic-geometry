@@ -165,11 +165,10 @@ theorem exists_foliatedChart (𝓕 : Foliation I ∞ M k) (h₁ : finrank ℝ F�
     (ball_prod_same (0 : F₁) (0 : F₂) 1).symm ▸ hball
   refine ⟨U, hxU, Ψ, hΨ0, fun u v ↦ ?_, fun u u' huu' ↦ ?_⟩
   · -- `Ψ` is `Φ` on `U`, read in the tangent spaces of `F₁ × F₂`.
-    have hcomp : ∀ g : U → F₁ × F₂, g = Φ ∘ Subtype.val →
-        (mfderiv I 𝓘(ℝ, F₁ × F₂) g u v : F₁ × F₂) = mfderiv I 𝓘(ℝ, F₁ × F₂) Φ u v := by
-      rintro g rfl
-      exact mfderiv_comp_subtype_val_apply v
-    rw [hcomp _ (funext hΨ)]
+    have hcomp := mfderiv_comp_subtype_val_apply (I := 𝓘(ℝ, F₁ × F₂)) (f := Φ) v
+    rw [show (Φ ∘ Subtype.val : U → F₁ × F₂) = fun u ↦ (Ψ u : F₁ × F₂) from
+      funext fun u ↦ (hΨ u).symm] at hcomp
+    rw [hcomp]
     exact hflat u (huΦ u).1 v
   -- The segment from `Φ u` to `Φ u'` lies in the product of balls, and is flat.
   have hseg : segment ℝ (Φ u) (Φ u') ⊆ Φ.target :=

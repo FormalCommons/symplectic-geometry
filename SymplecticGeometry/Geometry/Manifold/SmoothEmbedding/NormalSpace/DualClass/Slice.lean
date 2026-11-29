@@ -870,19 +870,20 @@ theorem singularCohomologyMap_normalSlice_transDiffeomorph {f : SmoothEmbedding 
   have hφ : HasMFDerivAt J J φ (g' 0) (mfderiv J J φ (g' 0)) :=
     (φ.contMDiff.mdifferentiableAt (by simp)).hasMFDerivAt
   -- On normal classes, `dφ` at the point `f' x` is `ℓ`.
-  have hdφ : ∀ (y : X') (_ : y = f.transDiffeomorph φ.symm x) (D : TangentSpace J y),
-      f.isImmersion.normalClassL x hn (mfderiv J J φ y D) =
+  have hdφ (D : TangentSpace J (f.transDiffeomorph φ.symm x)) :
+      f.isImmersion.normalClassL x hn (mfderiv J J φ (f.transDiffeomorph φ.symm x) D) =
         ℓ ((f.transDiffeomorph φ.symm).isImmersion.normalClassL x hn D) := by
-    rintro _ rfl D
     have h := f.transDiffeomorphNormalSpaceEquiv_normalClass hn φ x D
     rw [tangentSpaceCast_apply] at h
     rw [Manifold.IsImmersion.normalClassL_apply (hf := (f.transDiffeomorph φ.symm).isImmersion)]
     exact (Manifold.IsImmersion.normalClassL_apply _ _ _ _).trans h.symm
   set A := (mfderiv J J φ (g' 0)).comp (A' : P →L[ℝ] TangentSpace J (g' 0))
   have hA (w : P) : f.isImmersion.normalClassL x hn (A w) = m w := by
-    refine (hdφ _ hg0' (A' w)).trans ?_
-    rw [hA']
-    simp [ψ]
+    -- `A' w` is a tangent vector at `g' 0`, which is `f' x` only propositionally.
+    refine (apply_eq_of_tangentSpaceCast
+      (fun y D ↦ f.isImmersion.normalClassL x hn (mfderiv J J φ y D)) hg0'
+      (tangentSpaceCast_apply _ _ _)).trans ((hdφ _).trans ?_)
+    exact (congrArg ℓ (hA' w)).trans (by simp [ψ])
   have h1 := singularCohomologyMap_slice_eq_of_hasFDerivAt hΦ x m Filter.univ_mem hgc hg0 hgf
     (hφ.comp 0 hg') hA c
   -- Read on `(univ, univ ∖ {0})` through `ψ = ℓ⁻¹ ∘ m`, the normal slice of `Φ'` followed by `φ`

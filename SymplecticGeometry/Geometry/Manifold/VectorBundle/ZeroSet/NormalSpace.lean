@@ -114,13 +114,10 @@ theorem tangentRange_ofTransverseSection (z : ↥{x : X | s x = 0}) :
       (sectionLinearization (F := F') J _root_.id s (ofTransverseSection hm hsm hs hE z)).ker := by
   let := transverseZeroSetChartedSpace hm hsm hs hE
   -- `range_mfderiv_coe_transverseZeroSet` is stated for `Subtype.val`, the coercion of `f`.
-  have key : ∀ g : ↥{x : X | s x = 0} → X, g = Subtype.val →
-      (mfderiv 𝓘(𝕜, E) J g z).range = (sectionLinearization (F := F') J _root_.id s (g z)).ker := by
-    rintro g rfl
-    exact range_mfderiv_coe_transverseZeroSet hm hsm hs hE z
+  have h := range_mfderiv_coe_transverseZeroSet hm hsm hs hE z
+  rw [← coe_ofTransverseSection hm hsm hs hE] at h
   ext v
-  rw [Manifold.IsImmersion.mem_tangentRange_iff, ← key _ (coe_ofTransverseSection hm hsm hs hE),
-      LinearMap.mem_range]
+  rw [Manifold.IsImmersion.mem_tangentRange_iff, ← h, LinearMap.mem_range]
   simp only [ContinuousLinearMap.coe_coe]
 
 end TauCeti.SmoothEmbedding
