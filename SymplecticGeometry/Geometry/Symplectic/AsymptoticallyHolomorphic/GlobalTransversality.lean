@@ -12,7 +12,6 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LocalTra
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.SeparatedNet
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Recurrence
-import SymplecticGeometry.Analysis.SpecialFunctions.Gaussian.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 
@@ -50,6 +49,10 @@ Gaussian (`RescaledUnitaryCharts.reading_affinePeakSection`).
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_erase_affinePeakSection_le`: near
   a centre `x` of such a set `T`, the peak sections at the other centres of `T` have jet norm
   `O(δ * exp (-c * R ^ 2))`.
+  It is the case `F = affinePeakSection` of
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`
+  in `PeakSection.lean`, for any family `F k x w` of sections with Gaussian bounds at each
+  centre, linear in `‖w‖`.
 * `SymplecticGeometry.exists_forall_le_sum_of_coloring`: the iteration over colours, for any
   pointwise quantity `Q` of a sum of corrections at the centres of a coloured finite set. If
   every colour class can be corrected, after any earlier partial sum, so that `Q` is at least
@@ -80,9 +83,8 @@ For one colour, the changes of chart of `ChartChange.lean` turn the global bound
 hypotheses of the local correction at each centre
 (`exists_forall_jetNormAt_le_of_forall_jetNorm_le`). Near a centre `x ∈ T`, the corrections at the
 other centres are at rescaled distance at least `R - 2` and form a Gaussian tail
-(`exists_jetNorm_sum_affinePeakSection_le`, then `Real.exp_neg_mul_max_sub_sq_le`, in
-`exists_jetNorm_sum_erase_affinePeakSection_le`), and at every point the whole sum has `1`-jet norm
-`O(δ)`.
+(`exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`, in `PeakSection.lean`), and at every point
+the whole sum has `1`-jet norm `O(δ)`.
 Both effects on the transversality quantity are bounded by
 `abs_transversalityQuantity_add_sub_le_jetNorm`.
 
@@ -552,29 +554,11 @@ theorem exists_jetNorm_sum_erase_affinePeakSection_le [T2Space M] [I.Boundaryles
       ∀ x ∈ T, ∀ y : M, rescaledDist I k x y ≤ a →
       ∀ (δ : ℝ) (w : M → EuclideanSpace ℂ (Option ι)), 0 ≤ δ → (∀ x ∈ T, ‖w x‖ ≤ δ) →
         D.jetNorm k r (∑ x' ∈ T.erase x, D.affinePeakSection k x' (w x')) y ≤
-          C * δ * Real.exp (-c * R ^ 2) := by
-  obtain ⟨C, c, hc, Hsum⟩ := D.exists_jetNorm_sum_affinePeakSection_le hg hJ hα hρ₀ C₀ m r
-  refine ⟨max C 0 * Real.exp (c * a ^ 2), c / 2, half_pos hc, ?_⟩
-  filter_upwards [Hsum] with k hsum T R hR hT hsep x hx y hy δ w hδ hw
-  -- The other centres of `T` lie at rescaled distance at least `R - a` from `y`.
-  set R' := max (R - a) 0
-  have hfar : (T.erase x).filter (fun x' ↦ R' ≤ rescaledDist I k x' y) = T.erase x := by
-    refine Finset.filter_true_of_mem fun x' hx' ↦ max_le ?_ (rescaledDist_nonneg I k x' y)
-    obtain ⟨hne, hx'T⟩ := Finset.mem_erase.1 hx'
-    have h1 := hsep x hx x' hx'T (Ne.symm hne)
-    have h2 := rescaledDist_triangle (I := I) k x y x'
-    rw [rescaledDist_comm (I := I) k y x'] at h2
-    linarith
-  have htail := (hsum y (T.erase x)
-    (card_filter_rescaledDist_le_of_subset (Finset.erase_subset x T) (hT y)) δ w hδ fun x' hx' ↦
-    hw x' (Finset.mem_of_mem_erase hx')).2.2 R' (le_max_right _ _)
-  rw [hfar] at htail
-  refine htail.trans ?_
-  calc C * δ * Real.exp (-c * R' ^ 2) ≤ max C 0 * δ * Real.exp (-c * R' ^ 2) := by
-        gcongr; exact le_max_left _ _
-    _ ≤ max C 0 * δ * (Real.exp (c * a ^ 2) * Real.exp (-(c / 2) * R ^ 2)) := by
-        gcongr; exact Real.exp_neg_mul_max_sub_sq_le hc.le hR
-    _ = _ := by ring
+          C * δ * Real.exp (-c * R ^ 2) :=
+  D.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le
+    (D.exists_jetNorm_affinePeakSection_le hg hJ hα hρ₀ r)
+    ((D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀).mono
+      fun _ h x y w ↦ (h x y w).1) C₀ m a
 
 /-- **Correcting one colour of a separated set of centres.** Let `M` be preconnected, Hausdorff and
 boundaryless, with the metric `σ(·, J ·)`, let `α` be a connection form and `ρ₀ > 0`. For every

@@ -21,7 +21,6 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LiouvilleField
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
-import TauCeti.Data.Set.Function
 import TauCeti.Geometry.Manifold.Morse.Hessian
 
 /-!
@@ -239,8 +238,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback [T2Space M]
   -- Each time slice fixes `Kᶜ`, so it maps every set containing `K` into itself.
   have hmaps (t : unitInterval) {S : Set M} (hS : K ⊆ S) {x : M} (hx : x ∈ S) :
       Φ.timeSlice t x ∈ S :=
-    ((Φ.timeSlice t).injective.apply_mem_iff_of_eq_self
-      (fun y hy ↦ (Φ.timeSlice_apply t y).trans (hΦK t y hy)) hS x).2 hx
+    Diffeotopy.mapsTo_timeSlice_of_forall_notMem (fun y hy ↦ hΦK t y (hy ∘ @hS y)) hx
   -- Near `p`, read in `U`, the final map equals `ψ` near each point.
   have hnear : ∀ᶠ y : U in 𝓝 ⟨p, hp⟩, (Φ.timeSlice 1 : M → M) =ᶠ[𝓝 (y : M)] ψ := by
     have h := hΦψ.eventuallyEq_nhds
