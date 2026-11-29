@@ -111,10 +111,14 @@ variation of holonomy, `TauCeti.IsEhresmannConnection.period_interior_velocity_h
   smooth disc `D` bounds a smooth disc.
 * `TauCeti.IsEhresmannConnection.hasHamiltonianDiscHolonomy_iff`: the definition, with the
   holonomy as the diffeomorphism `parallelTransportInDiffeomorph`.
+* `TauCeti.IsEhresmannConnection.exists_mem_hamiltonianGroup_parallelTransportIn_of_coordChange`:
+  a change of trivialization whose coordinate change at the base point of a loop preserves `σ`
+  conjugates the holonomy by that coordinate change, so it keeps the holonomy Hamiltonian, the
+  Hamiltonian group being normal in the group of diffeomorphisms preserving `σ`
+  (`TauCeti.SmoothForm.mul_mul_inv_mem_hamiltonianGroup`).
 * `TauCeti.IsEhresmannConnection.hasHamiltonianDiscHolonomy_iff_forall_exists`: for an atlas whose
-  coordinate changes preserve `σ`, one chart per loop suffices, since a change of charts
-  conjugates the holonomy by a diffeomorphism preserving `σ`, and the Hamiltonian group is normal
-  in the group of such diffeomorphisms.
+  coordinate changes preserve `σ`, one chart per loop suffices, by the change of trivialization
+  above.
 * `TauCeti.IsEhresmannConnection.contMDiff_parallelTransportIn_isSmoothDisc`: the holonomies of
   the loops of a smooth disc depend smoothly on the loop.
 * `TauCeti.IsEhresmannConnection.final_holonomyDiffeotopy`: the holonomy diffeotopy of a disc
@@ -369,6 +373,31 @@ theorem hasHamiltonianDiscHolonomy_iff {hD : IsEhresmannConnection IM IB ∞ pro
   simp only [← SetLike.mem_coe]
   exact exists_mem_coe_eq_parallelTransportIn_iff ..
 
+/-- **Hamiltonian holonomy under a change of trivialization.** Let `D` be a `C^n` Ehresmann
+connection, `1 ≤ n`, on a proper `C^(n+1)` map `proj`, `γ` a `C^(n+1)` curve with `γ 1 = γ 0`, and
+`e`, `e₂` trivializations whose base sets contain `γ 0`. If the coordinate change from `e₂` to `e`
+at `γ 0` is a diffeomorphism `ψ` that preserves `σ`, and the holonomy of `γ` read in `e` is a
+Hamiltonian diffeomorphism `φ` of `σ`, then the holonomy of `γ` read in `e₂` is a Hamiltonian
+diffeomorphism of `σ` too, namely `ψ⁻¹ * φ * ψ`. -/
+theorem exists_mem_hamiltonianGroup_parallelTransportIn_of_coordChange (hn : 1 ≤ n)
+    (hf : ContMDiff IM IB (n + 1) proj) (hfp : IsProperMap proj) {γ : ℝ → B}
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) IB (n + 1) γ) (hγ₁ : γ 1 = γ 0) {e e₂ : Trivialization F proj}
+    (he : γ 0 ∈ e.baseSet) (he₂ : γ 0 ∈ e₂.baseSet) {ψ : F ≃ₘ⟮IF, IF⟯ F}
+    (hψ : ψ ∈ SmoothForm.diffeomorphStabilizer σ) (hψe : ⇑ψ = e₂.coordChange e (γ 0))
+    {φ : F ≃ₘ⟮IF, IF⟯ F} (hφ : φ ∈ SmoothForm.hamiltonianGroup σ)
+    (hφe : ⇑φ = hD.parallelTransportIn e e γ 0 1) :
+    ∃ φ' ∈ SmoothForm.hamiltonianGroup σ, ⇑φ' = hD.parallelTransportIn e₂ e₂ γ 0 1 := by
+  -- The inverse of `ψ` is the coordinate change back.
+  have hψi : ⇑ψ⁻¹ = e.coordChange e₂ (γ 0) := by
+    rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
+    exact Trivialization.symm_eq_coordChange_of_eq_coordChange he₂ he
+      (by rw [Diffeomorph.coe_toEquiv, hψe])
+  have hmem : ψ⁻¹ * φ * ψ ∈ SmoothForm.hamiltonianGroup σ := by
+    simpa using SmoothForm.mul_mul_inv_mem_hamiltonianGroup (inv_mem hψ) hφ
+  refine ⟨ψ⁻¹ * φ * ψ, hmem, funext fun v ↦ ?_⟩
+  rw [hD.parallelTransportIn_coordChange hn hf hfp hγ he he₂ (hγ₁ ▸ he) v, Diffeomorph.coe_mul,
+    Diffeomorph.coe_mul, comp_apply, comp_apply, hψi, hφe, hψe, hγ₁]
+
 /-- **One chart per loop suffices.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a
 proper map `proj` with a smooth atlas `A` whose coordinate changes preserve `σ`. Then `D` has
 Hamiltonian holonomy around discs exactly when the holonomy of every loop that bounds a smooth
@@ -385,18 +414,8 @@ theorem hasHamiltonianDiscHolonomy_iff_forall_exists (hn : 1 ≤ n) (hfp : IsPro
   obtain ⟨b, hb, φ, hφ, hφe⟩ := h γ hγ
   obtain ⟨ψ, hψ, hψe⟩ := MapFiber.Atlas.hasStructureGroup_iff.1 hH b₂ b (γ 0) hb₂ hb
   have hn' : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
-  -- The inverse of `ψ` is the coordinate change back.
-  have hψi : ⇑ψ⁻¹ = (A.trivAt b).coordChange (A.trivAt b₂) (γ 0) := by
-    rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
-    exact Trivialization.symm_eq_coordChange_of_eq_coordChange hb₂ hb
-      (by rw [Diffeomorph.coe_toEquiv, hψe])
-  have hmem : ψ⁻¹ * φ * ψ ∈ SmoothForm.hamiltonianGroup σ := by
-    simpa using SmoothForm.mul_mul_inv_mem_hamiltonianGroup (inv_mem hψ) hφ
-  refine ⟨ψ⁻¹ * φ * ψ, hmem, ?_⟩
-  funext v
-  rw [hD.parallelTransportIn_coordChange hn (hA.contMDiff_proj.of_le hn') hfp
-    (hγ.contMDiff.of_le hn') hb hb₂ (hγ.apply_one ▸ hb) v, Diffeomorph.coe_mul,
-    Diffeomorph.coe_mul, comp_apply, comp_apply, hψi, hφe, hψe, hγ.apply_one]
+  exact hD.exists_mem_hamiltonianGroup_parallelTransportIn_of_coordChange hn
+    (hA.contMDiff_proj.of_le hn') hfp (hγ.contMDiff.of_le hn') hγ.apply_one hb hb₂ hψ hψe hφ hφe
 
 section HolonomyDiffeotopy
 
