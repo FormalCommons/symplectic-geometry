@@ -1,0 +1,211 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.TrivializationOfSection
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Gluing
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
+import SymplecticGeometry.Topology.FiberBundle.Basic
+import SymplecticGeometry.Topology.FiberBundle.Trivialization
+import TauCeti.Topology.VectorBundle.Trivialization
+
+/-!
+# The sphere bundle of a clutching line bundle, read over the disc and over its complement
+
+Let `φ` be a coordinate disc of a surface `M`, `k` an integer, and `V = clutchingLineBundle φ k`
+the line bundle glued from the trivial bundles over the open disc (the chart `true`) and over the
+complement of the closed disc of radius `1 / 2` (the chart `false`), by `v ↦ e^{ikθ} v` from the
+second chart to the first. Suppose that `V` is smooth, as it is when the coordinate of `φ` is
+smooth on its range (`SymplecticGeometry.Bundle.isContMDiff_clutchingLineBundle`). Give `V` a
+smooth Hermitian metric, such as `clutchingMetric φ k ∞`, let `P` be its principal
+`Circle`-bundle of unitary frames, and let the circle act on `OnePoint ℂ` by the rotations
+`u • z = u⁻¹ * z` (`OnePoint.circleAction`).
+
+The vector of `V x` that the chart `i` reads as `1`, normalized for the metric, is a unitary frame
+(`SymplecticGeometry.Bundle.clutchingUnitFrame φ k i`); it is a smooth local section of `P` over
+the base set of the chart (`SymplecticGeometry.Bundle.contMDiffOn_clutchingUnitFrame`, from
+`SymplecticGeometry.Bundle.contMDiffOn_normalizedFrame`). The trivialization of
+`P ×_{S¹} OnePoint ℂ` that it gives (`TauCeti.AssociatedBundle.trivializationOfSection`), read on
+the charted total space, is `SymplecticGeometry.Bundle.clutchingSphereTrivialization φ k i`; it
+and its inverse are smooth. On the overlap of the charts the frame of the chart `true` is the
+frame of the chart `false` turned by `e^{-ikθ}`
+(`SymplecticGeometry.Bundle.clutchingUnitFrame_true_eq_smul`), so the coordinate change from the
+trivialization over the complement to the one over the disc is the rotation by `e^{ikθ}`
+(`SymplecticGeometry.Bundle.coordChange_clutchingSphereTrivialization`). These are the
+trivializations and the clutching map that `exists_diffeomorph_of_homotopic_clutching` of
+`SphereBundle/Gluing.lean` takes.
+
+## Main definitions
+
+* `SymplecticGeometry.Bundle.clutchingUnitFrame φ k i x`: the unitary frame of `V x` given by the
+  chart `i`.
+* `SymplecticGeometry.Bundle.clutchingSphereTrivialization φ k i`: the trivialization, with fibre
+  `OnePoint ℂ`, of `P ×_{S¹} OnePoint ℂ` over the base set of the chart `i`, given by that frame.
+
+## Main results
+
+* `SymplecticGeometry.Bundle.contMDiffOn_clutchingSphereTrivialization`,
+  `SymplecticGeometry.Bundle.contMDiffOn_clutchingSphereTrivialization_symm`: these
+  trivializations are smooth on their sources, with smooth inverses on their targets.
+* `SymplecticGeometry.Bundle.coordChange_clutchingSphereTrivialization`: over the overlap of the
+  charts, the coordinate change from the chart `false` to the chart `true` is
+  `v ↦ (φ.phase x ^ k) • v`.
+
+## References
+
+* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.7
+  (bundles over a surface described by trivializations over a disc and over its complement) and
+  §6.2 (the sphere bundles `P ×_{S¹} S²`).
+-/
+
+public section
+
+noncomputable section
+
+open Bundle Module MulOpposite Set TauCeti TauCeti.OrthonormalFrameBundle
+open scoped Manifold ContDiff VectorBundle.ComplexToReal
+
+namespace SymplecticGeometry.Bundle
+
+open scoped ContMDiffHermitianMetric
+
+attribute [local instance] finrank_real_complex_fact'
+
+variable {M : Type} [TopologicalSpace M] [T2Space M] {EM : Type} [NormedAddCommGroup EM]
+  [NormedSpace ℝ EM] [FiniteDimensional ℝ EM] [ChartedSpace EM M]
+  {o : HomologicalOrientation M EM 2} (φ : CoordinateDisc o) (k : ℤ)
+
+/-- On the overlap of the charts of the clutching line bundle, the vector that the chart `true`
+reads as `1` is `e^{-ikθ}` times the one that the chart `false` reads as `1`. -/
+theorem clutchingLineBundle_localTriv_true_symm_one {x : M}
+    (ht : x ∈ (clutchingLineBundle φ k).baseSet true)
+    (hf : x ∈ (clutchingLineBundle φ k).baseSet false) :
+    ((clutchingLineBundle φ k).localTriv true).symm x 1 =
+      (((φ.phase x ^ k)⁻¹ : Circle) : ℂ) •
+        ((clutchingLineBundle φ k).localTriv false).symm x 1 := by
+  refine ((clutchingLineBundle φ k).fiberEquiv x).injective ?_
+  rw [fiberEquiv_clutchingLineBundle_smul, VectorBundleCore.fiberEquiv_localTriv_symm _ _ ht,
+    VectorBundleCore.fiberEquiv_localTriv_symm _ _ hf, coordChange_twoChartCore,
+    coordChange_twoChartCore, Circle.lsmul_apply, Circle.lsmul_apply,
+    ← twoChartCocycle_mul _ true false, twoChartCocycle_true_false, Circle.coe_mul]
+  ring
+
+variable [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ k).Fiber]
+
+/-- The unitary frame of the fibre of the clutching line bundle at `x` given by the chart `i`: the
+normalization, for the Hermitian metric, of the vector that the chart reads as `1`. -/
+def clutchingUnitFrame (i : Bool) (x : M) : Fiber ℂ ℂ (clutchingLineBundle φ k).Fiber ℂ x :=
+  normalizedFrame (F := ℂ) (((clutchingLineBundle φ k).localTriv i).symm x 1)
+
+theorem clutchingUnitFrame_def (i : Bool) (x : M) :
+    clutchingUnitFrame φ k i x =
+      normalizedFrame (F := ℂ) (((clutchingLineBundle φ k).localTriv i).symm x 1) :=
+  (rfl)
+
+/-- On the overlap of the charts of the clutching line bundle, the unitary frame of the chart
+`true` is that of the chart `false` turned by `e^{-ikθ}`. -/
+theorem clutchingUnitFrame_true_eq_smul {x : M}
+    (ht : x ∈ (clutchingLineBundle φ k).baseSet true)
+    (hf : x ∈ (clutchingLineBundle φ k).baseSet false) :
+    clutchingUnitFrame φ k true x = op (φ.phase x ^ k)⁻¹ • clutchingUnitFrame φ k false x := by
+  rw [clutchingUnitFrame_def, clutchingUnitFrame_def,
+    clutchingLineBundle_localTriv_true_symm_one φ k ht hf]
+  exact normalizedFrame_circle_smul _
+    ((((clutchingLineBundle φ k).localTriv false).symm_apply_ne_zero_iff ℝ hf).2 one_ne_zero)
+
+variable [IsManifold 𝓘(ℝ, EM) ∞ M] [(clutchingLineBundle φ k).IsContMDiff 𝓘(ℝ, EM) ∞]
+
+/-- The unitary frames of a chart of the clutching line bundle form a smooth local section of its
+principal `Circle`-bundle of unitary frames, over the base set of the chart. -/
+theorem contMDiffOn_clutchingUnitFrame (i : Bool) :
+    ContMDiffOn 𝓘(ℝ, EM) (𝓘(ℝ, EM).prod (𝓡 1)) ∞
+      (fun x ↦ ManifoldTotalSpace.homeomorph Circle
+        (Fiber ℂ ℂ (clutchingLineBundle φ k).Fiber ℂ) ⟨x, clutchingUnitFrame φ k i x⟩)
+      ((clutchingLineBundle φ k).baseSet i) := by
+  have : MemTrivializationAtlas ((clutchingLineBundle φ k).localTriv i) := ⟨⟨i, rfl⟩⟩
+  have hs : ContMDiffOn 𝓘(ℝ, EM) (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) ∞
+      (fun x ↦ (⟨x, ((clutchingLineBundle φ k).localTriv i).symm x 1⟩ :
+        TotalSpace ℂ (clutchingLineBundle φ k).Fiber))
+      ((clutchingLineBundle φ k).baseSet i) := by
+    refine (((clutchingLineBundle φ k).localTriv i).contMDiffOn_symm.comp
+      (contMDiffOn_id.prodMk (contMDiffOn_const (c := (1 : ℂ)))) fun x hx ↦ ?_).congr fun x hx ↦ ?_
+    · exact ((clutchingLineBundle φ k).localTriv i).mem_target.2 hx
+    · exact ((clutchingLineBundle φ k).localTriv i).mk_symm hx 1
+  exact contMDiffOn_normalizedFrame (b := id) ((clutchingLineBundle φ k).isOpen_baseSet i) hs
+    fun x hx ↦ (((clutchingLineBundle φ k).localTriv i).symm_apply_ne_zero_iff ℝ hx).2 one_ne_zero
+
+/-- The unitary frames of a chart of the clutching line bundle form a continuous local section of
+its principal `Circle`-bundle of unitary frames, over the base set of the chart. -/
+theorem continuousOn_clutchingUnitFrame (i : Bool) :
+    ContinuousOn (fun x ↦ TotalSpace.mk' Circle x (clutchingUnitFrame φ k i x))
+      ((clutchingLineBundle φ k).baseSet i) :=
+  ((ManifoldTotalSpace.homeomorph Circle _).symm.continuous.comp_continuousOn
+    (contMDiffOn_clutchingUnitFrame φ k i).continuousOn).congr fun _ _ ↦
+      ((ManifoldTotalSpace.homeomorph Circle _).symm_apply_apply _).symm
+
+/-- **The trivialization of the sphere bundle of a clutching line bundle over a chart.** For the
+principal `Circle`-bundle `P` of unitary frames of `clutchingLineBundle φ k` with its Hermitian
+metric, the trivialization, with fibre `OnePoint ℂ`, of the projection of the charted total space
+of `P ×_{S¹} OnePoint ℂ` over the base set of the chart `i`, that sends
+`[clutchingUnitFrame φ k i x, v]` to `(x, v)`. -/
+def clutchingSphereTrivialization (i : Bool) :
+    Trivialization (OnePoint ℂ) (fun y : ManifoldTotalSpace (OnePoint ℂ)
+      (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k).Fiber ℂ) (OnePoint ℂ)) ↦
+        ((ManifoldTotalSpace.homeomorph _ _).symm y).proj) :=
+  (AssociatedBundle.trivializationOfSection (clutchingUnitFrame φ k i)
+    ((clutchingLineBundle φ k).isOpen_baseSet i)
+    (continuousOn_clutchingUnitFrame φ k i)).compHomeomorph (ManifoldTotalSpace.homeomorph _ _).symm
+
+theorem clutchingSphereTrivialization_def (i : Bool) :
+    clutchingSphereTrivialization φ k i =
+      (AssociatedBundle.trivializationOfSection (clutchingUnitFrame φ k i)
+        ((clutchingLineBundle φ k).isOpen_baseSet i)
+        (continuousOn_clutchingUnitFrame φ k i)).compHomeomorph
+        (ManifoldTotalSpace.homeomorph _ _).symm :=
+  (rfl)
+
+@[simp]
+theorem baseSet_clutchingSphereTrivialization (i : Bool) :
+    (clutchingSphereTrivialization φ k i).baseSet = (clutchingLineBundle φ k).baseSet i := by
+  rw [clutchingSphereTrivialization_def, Trivialization.compHomeomorph_baseSet,
+    AssociatedBundle.baseSet_trivializationOfSection]
+
+/-- The trivialization of the sphere bundle of a clutching line bundle over a chart is smooth on
+its source. -/
+theorem contMDiffOn_clutchingSphereTrivialization (i : Bool) :
+    ContMDiffOn (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) ∞
+      (clutchingSphereTrivialization φ k i) (clutchingSphereTrivialization φ k i).source := by
+  rw [clutchingSphereTrivialization_def]
+  exact AssociatedBundle.contMDiffOn_trivializationOfSection (contMDiffOn_clutchingUnitFrame φ k i)
+
+/-- The inverse of the trivialization of the sphere bundle of a clutching line bundle over a chart
+is smooth on its target. -/
+theorem contMDiffOn_clutchingSphereTrivialization_symm (i : Bool) :
+    ContMDiffOn (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) ∞
+      (clutchingSphereTrivialization φ k i).toOpenPartialHomeomorph.symm
+      (clutchingSphereTrivialization φ k i).target := by
+  rw [clutchingSphereTrivialization_def]
+  exact AssociatedBundle.contMDiffOn_trivializationOfSection_symm
+    (contMDiffOn_clutchingUnitFrame φ k i)
+
+/-- **The clutching map of the sphere bundle of a clutching line bundle.** Over the overlap of the
+charts, the coordinate change from the trivialization over the complement of the disc (the chart
+`false`) to the one over the disc (the chart `true`) is the rotation by `e^{ikθ}`,
+`v ↦ (φ.phase x ^ k) • v`. -/
+theorem coordChange_clutchingSphereTrivialization {x : M}
+    (ht : x ∈ (clutchingLineBundle φ k).baseSet true)
+    (hf : x ∈ (clutchingLineBundle φ k).baseSet false) (v : OnePoint ℂ) :
+    (clutchingSphereTrivialization φ k false).coordChange (clutchingSphereTrivialization φ k true)
+      x v = (φ.phase x ^ k) • v := by
+  rw [clutchingSphereTrivialization_def, clutchingSphereTrivialization_def,
+    Trivialization.coordChange_compHomeomorph,
+    AssociatedBundle.coordChange_trivializationOfSection_of_eq_smul (hg :=
+      clutchingUnitFrame_true_eq_smul φ k ht hf), inv_inv]
+
+end SymplecticGeometry.Bundle
+
+end
