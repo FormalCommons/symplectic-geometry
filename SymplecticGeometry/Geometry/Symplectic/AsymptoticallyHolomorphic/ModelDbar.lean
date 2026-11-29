@@ -621,15 +621,7 @@ theorem norm_complexAntilinearPart_fderiv_stdFrameCoords_flatDelWith_le [Decidab
   rw [((stdFrameCoords ι ℂ).hasFDerivAt.comp z
     (hasFDerivAt_flatDelWith hJ hdf).differentiableAt.hasFDerivAt).fderiv]
   -- Taking coordinates on the `e_i` commutes with multiplication by `i`.
-  have hcomm : complexAntilinearPartContinuousLinearMap (stdComplexStructureCLM ι)
-      (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
-      (stdFrameCoords ι ℂ ∘L fderiv ℝ (flatDelWith J f) z) =
-      stdFrameCoords ι ℂ ∘L complexAntilinearPartContinuousLinearMap (stdComplexStructureCLM ι)
-        (Complex.smulIEquiv (StdSpace ι →L[ℝ] ℂ) : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] _)
-        (fderiv ℝ (flatDelWith J f) z) := by
-    ext a i
-    simp [complexAntilinearPartContinuousLinearMap_smulIEquiv_eq]
-  rw [hcomm]
+  rw [(isComplexLinear_stdFrameCoords ι ℂ).complexAntilinearPartContinuousLinearMap_comp]
   refine (opNorm_comp_le _ _).trans ?_
   gcongr
   · exact norm_stdFrameCoords_le ι ℂ
