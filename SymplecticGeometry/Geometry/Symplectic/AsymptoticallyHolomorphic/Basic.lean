@@ -13,7 +13,6 @@ public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
@@ -1146,9 +1145,7 @@ theorem norm_oneZeroPart_powerConnection_apply [∀ y, Nonempty (P y)]
     ContinuousLinearMap.ext (D.chartPushforward_zero hk x)
   rw [D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x, D.chart_symm_zero hk x, hJ,
     LinearMap.coe_toContinuousLinearMap] at h
-  rw [h, modelDel_def, complexLinearPartContinuousLinearMap_apply_apply,
-    LinearMap.coe_toContinuousLinearMap, Complex.toLinearMap_smulIEquiv_eq_ofComplexModule,
-    connectionReading_def]
+  rw [h, modelDel_apply_eq_complexLinearPart, connectionReading_def]
 
 /-! ### The `(1,0)`-part of the connection away from the centre of a chart -/
 
@@ -1167,9 +1164,7 @@ theorem norm_complexLinearPart_sub_modelDel_apply_le {k : ℕ} (hk : k₀ ≤ k)
       2⁻¹ * (max (D.bound 1) 0 * ‖z‖ / √k) * ‖D.connectionReading k x s z‖ * ‖u‖ := by
   set J₀ := LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
-  rw [modelDel_def, complexLinearPartContinuousLinearMap_apply_apply,
-    LinearMap.coe_toContinuousLinearMap, Complex.toLinearMap_smulIEquiv_eq_ofComplexModule,
-    ← connectionReading_def, norm_sub_rev]
+  rw [modelDel_apply_eq_complexLinearPart, ← connectionReading_def, norm_sub_rev]
   have h := norm_complexLinearPart_apply_sub_complexLinearPart_apply_le J₀ Jz
     (J' := (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap)
     (fun w ↦ by simp [AlmostComplexStructure.ofComplexModule_apply])
