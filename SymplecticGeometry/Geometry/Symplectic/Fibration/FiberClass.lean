@@ -100,8 +100,6 @@ cohomology (`TauCeti.deRhamCohomology.map_eq_of_homotopy`).
 * `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.mk_mpullback_eq`: such a form pulls back
   along every slice of a symplectic trivialization that starts at the chart at `b₀` to a closed
   form in the class `c`.
-* `TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat`: transport along a
-  concatenation of two curves, read in trivializations, is the composite of the transports.
 
 ## References
 
@@ -134,31 +132,6 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   [BoundarylessManifold IF F]
   {proj : M → B} {D : Π x : M, Submodule ℝ (TangentSpace IM x)} {A : MapFiber.Atlas F proj}
   {σ : SmoothTwoForm IF F}
-
-omit [CompleteSpace EF] [BoundarylessManifold IF F] in
-/-- **Transport along a concatenation, read in trivializations.** Let `γ₁` and `γ₂` be smooth
-curves in `B`, the first equal to `y` on `[1, ∞)` and the second equal to `y` on `(-∞, 0]`, and
-let `e` and `e'` be trivializations of `proj` whose base sets contain `γ₁ 0` and `y`. For every
-trivialization `e''`, transport along the concatenation `TauCeti.curveConcat γ₁ γ₂` from `0` to
-`1`, read in `e` and `e''`, is transport along `γ₁` from `0` to `1` read in `e` and `e'`, followed
-by transport along `γ₂` from `0` to `1` read in `e'` and `e''`. -/
-theorem parallelTransportIn_curveConcat (hD : IsEhresmannConnection IM IB ∞ proj D)
-    (hf : ContMDiff IM IB ∞ proj) (hfp : IsProperMap proj) {γ₁ γ₂ : ℝ → B}
-    (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₁) (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₂) {y : B}
-    (h₁ : ∀ t, 1 ≤ t → γ₁ t = y) (h₂ : ∀ t ≤ 0, γ₂ t = y) {e e' : Bundle.Trivialization F proj}
-    (e'' : Bundle.Trivialization F proj) (hs : γ₁ 0 ∈ e.baseSet) (hy : y ∈ e'.baseSet) :
-    hD.parallelTransportIn e e'' (curveConcat γ₁ γ₂) 0 1 =
-      hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
-  have hf' : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj := hf.of_le (by simp)
-  have h0 : curveConcat γ₁ γ₂ 0 = γ₁ 0 := by rw [curveConcat_of_le (by norm_num), mul_zero]
-  have ht : γ₁ 1 ∈ e'.baseSet := (h₁ 1 le_rfl).symm ▸ hy
-  funext v
-  rw [comp_apply, hD.parallelTransportIn_def e' e'' γ₂, h₂ 0 le_rfl, ← h₁ 1 le_rfl,
-    ← e'.fiberInclusionMap_apply ht,
-    hD.fiberInclusionMap_parallelTransportIn le_top hf' hfp (hγ₁.of_le (by simp)) hs ht,
-    e.fiberInclusionMap_apply hs, parallelTransportIn_def, h0,
-    hD.parallelTransport_curveConcat le_top hf' hfp (hγ₁.of_le (by simp)) (hγ₂.of_le (by simp))
-      h₁ h₂ (e.proj_symm_apply' hs)]
 
 /-- **Transport on the cohomology of the fibre does not depend on the path.** Let `D` be a
 symplectic smooth Ehresmann connection on a proper map with a smooth atlas `A`, such that every
@@ -399,8 +372,8 @@ theorem IsSymplectic.eventually_fiberClass_eq (h : hD.IsSymplectic A σ) (hfp : 
   refine LinearMap.congr_fun (key _ _ (funext fun v ↦ ?_)) c
   rw [comp_apply, hTη, coe_parallelTransportInDiffeomorph, coe_parallelTransportInDiffeomorph,
     coe_parallelTransportInDiffeomorph,
-    parallelTransportIn_curveConcat hD hA.contMDiff_proj hfp hη hc₂ hη₁ hc₂₀ _
-      (hηe left_mem_uIcc) hb, comp_apply,
+    hD.parallelTransportIn_curveConcat le_top hf hfp (hη.of_le (by simp)) (hc₂.of_le (by simp))
+      hη₁ hc₂₀ _ (hηe left_mem_uIcc) hb, comp_apply,
     hD.parallelTransportIn_comp le_top hf hfp (hδ.of_le (by simp))
       Real.smoothTransition.contDiff, Real.smoothTransition.zero, Real.smoothTransition.one]
 
