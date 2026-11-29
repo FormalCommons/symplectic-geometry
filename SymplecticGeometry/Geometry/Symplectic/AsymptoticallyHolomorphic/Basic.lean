@@ -73,7 +73,11 @@ At the centre `x` itself the pushed-forward structure is `J₀`, so the norm of
 `J.oneZeroPart (powerConnection α k s x) v` is that of the model `∂` of the reading at `0` on the
 image of `v` (`SymplecticGeometry.RescaledUnitaryCharts.norm_oneZeroPart_powerConnection_apply`).
 For the metric `σ(·, J ·)`, the derivative of the chart at its centre is `√(2π k)` times an
-isometry (`SymplecticGeometry.RescaledUnitaryCharts.norm_mvfderiv_chart_apply_self`), so
+isometry (`SymplecticGeometry.RescaledUnitaryCharts.norm_mvfderiv_chart_apply_self`). Hence a
+continuous linear map on `T_x M` whose values have the norms of those of a map `L` on the
+images of the tangent vectors has `(2π k)^(-1/2)` times its operator norm equal to `‖L‖`
+(`SymplecticGeometry.RescaledUnitaryCharts.opNorm_eq_sqrt_mul_opNorm_of_norm_apply_eq` and
+`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_opNorm_eq_of_norm_apply_eq`), so
 `(2π k)^(-1/2) ‖∂ s(x)‖` is the operator norm of that model `∂`
 (`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq`). The
 model `∂` is additive, and its norm is at most that of the model connection, which at `0` is the
@@ -565,6 +569,53 @@ theorem norm_mvfderiv_chart_apply_self
   rw [← Real.sqrt_sq (norm_nonneg _), ← D.eval₂_apply_self_eq_norm_sq hk x v, ← hg,
     real_inner_self_eq_norm_sq, Real.sqrt_mul (by positivity), Real.sqrt_sq (norm_nonneg _)]
 
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- **Operator norms through the derivative of a chart at its centre.** Let the metric of `M` be
+`g(u, w) = σ(u, J w)` and `k₀ ≤ k`. If a continuous linear map `A` on `T_x M` and a continuous
+linear map `L` on `StdSpace ι` satisfy `‖A v‖ = ‖L (d v)‖` for every tangent vector `v`, where `d`
+is the derivative at `x` of the chart centred at `x`, then `‖A‖ = √(2π k) * ‖L‖`. -/
+theorem opNorm_eq_sqrt_mul_opNorm_of_norm_apply_eq {F G : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
+    (hk : k₀ ≤ k) {x : M} {A : TangentSpace I x →L[ℝ] F} {L : StdSpace ι →L[ℝ] G}
+    (h : ∀ v, ‖A v‖ = ‖L (mvfderiv I (D.chart k x) x v)‖) :
+    ‖A‖ = √(2 * Real.pi * k) * ‖L‖ := by
+  have hsurj := ((D.chart k x).bijective_mvfderiv (by simp) (D.mem_source hk x)).surjective
+  refine le_antisymm ?_ ?_
+  · refine A.opNorm_le_bound (by positivity) fun v ↦ ?_
+    calc ‖A v‖ = ‖L (mvfderiv I (D.chart k x) x v)‖ := h v
+      _ ≤ ‖L‖ * ‖mvfderiv I (D.chart k x) x v‖ := L.le_opNorm _
+      _ = _ := by rw [D.norm_mvfderiv_chart_apply_self hg hk]; ring
+  · have hc : ‖√(2 * Real.pi * k)‖ = √(2 * Real.pi * k) :=
+      Real.norm_of_nonneg (Real.sqrt_nonneg _)
+    rw [← hc, ← norm_smul]
+    refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg A) fun u ↦ ?_
+    obtain ⟨v, rfl⟩ := hsurj u
+    rw [smul_apply, norm_smul, hc, ← h v,
+      D.norm_mvfderiv_chart_apply_self hg hk]
+    calc √(2 * Real.pi * k) * ‖A v‖ ≤ √(2 * Real.pi * k) * (‖A‖ * ‖v‖) := by
+          gcongr; exact A.le_opNorm v
+      _ = _ := by ring
+
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- **Rescaled operator norms through the derivative of a chart at its centre.** Let the metric of
+`M` be `g(u, w) = σ(u, J w)` and `k₀ ≤ k` with `k ≠ 0`. If a continuous linear map `A` on `T_x M`
+and a continuous linear map `L` on `StdSpace ι` satisfy `‖A v‖ = ‖L (d v)‖` for every tangent
+vector `v`, where `d` is the derivative at `x` of the chart centred at `x`, then
+`(2π k)^(-1/2) * ‖A‖ = ‖L‖`. -/
+theorem rpow_mul_opNorm_eq_of_norm_apply_eq {F G : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
+    (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {A : TangentSpace I x →L[ℝ] F}
+    {L : StdSpace ι →L[ℝ] G} (h : ∀ v, ‖A v‖ = ‖L (mvfderiv I (D.chart k x) x v)‖) :
+    (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖A‖ = ‖L‖ := by
+  have hkpos : (0 : ℝ) < 2 * Real.pi * k := by
+    have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
+    positivity
+  rw [D.opNorm_eq_sqrt_mul_opNorm_of_norm_apply_eq hg hk h, Real.sqrt_eq_rpow, ← mul_assoc,
+    ← Real.rpow_add hkpos]
+  norm_num
+
 variable [∀ y, Nonempty (P y)]
 
 /-- **The rescaled `∂ s` at the centre of a chart, for the metric of `(σ, J)`.** Let the metric
@@ -578,25 +629,9 @@ theorem rpow_mul_norm_oneZeroPart_powerConnection_eq
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
     {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
     (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.oneZeroPart (powerConnection α k s x)‖ =
-      ‖modelDel (D.reading k x s) 0‖ := by
-  have hkpos : (0 : ℝ) < 2 * Real.pi * k := by
-    have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
-    positivity
-  have hp : (2 * Real.pi * k) ^ (-1 / 2 : ℝ) = (√(2 * Real.pi * k))⁻¹ := by
-    rw [Real.sqrt_eq_rpow, ← Real.rpow_neg hkpos.le]
-    norm_num
-  refine le_antisymm ?_ ?_
-  · rw [hp, inv_mul_le_iff₀ (Real.sqrt_pos.2 hkpos)]
-    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-    rw [D.norm_oneZeroPart_powerConnection_apply hα hρ₀ hk hk0 hs]
-    calc _ ≤ ‖modelDel (D.reading k x s) 0‖ * ‖mvfderiv I (D.chart k x) x v‖ :=
-          ContinuousLinearMap.le_opNorm _ _
-      _ = _ := by rw [D.norm_mvfderiv_chart_apply_self hg hk]; ring
-  · have hz : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) :=
-      mem_ball_self (by positivity)
-    have h := D.norm_modelDel_reading_le_of_inner_eq hg hα hk hz hs
-    rwa [D.chart_symm_zero hk x, norm_zero, mul_zero, zero_div, add_zero, one_mul, mul_zero,
-      zero_mul, add_zero] at h
+      ‖modelDel (D.reading k x s) 0‖ :=
+  D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0
+    (D.norm_oneZeroPart_powerConnection_apply hα hρ₀ hk hk0 hs)
 
 /-- **The `1`-jet norm bounds the rescaled `∂ s` at the centre of a chart.** Let the metric of
 `M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. If the reading of `s` in the
