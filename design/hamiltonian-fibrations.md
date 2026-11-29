@@ -311,13 +311,13 @@ runs over, 2 ⇒ 1 moves to `Geometry/Symplectic/Fibration/HamiltonianAtlas.lean
 Flat families of fibre classes and one-forms that represent them (Decision
 6). About 350 lines.
 
-- `IsSymplectic.fiberClass hD e₀ c e b hb`: for a symplectic connection
-  under `HasSymplecticTrivializationsAlongLoops`, `c ∈ H¹(F)` and a chart `e`
-  of `A` at `b`, the class in `H¹(F)` read in `e` that transport along a
-  path from `b₀` carries `c` to. With `fiberClass_eq` (its value for any
-  path), `fiberClass_coordChange` (two charts differ by the coordinate
-  change), `isLocallyConstant_fiberClass` on the base set, and
-  `fiberClass_e₀_b₀` (it is `c` at `b₀` in `e₀`).
+- `IsSymplectic.fiberClass h hfp hA b₀ c p b hb`: for a symplectic connection `h`
+  under `HasSymplecticTrivializationsAlongLoops`, `c ∈ Hᵏ(F)` read in
+  `A.trivAt b₀` and a chart `A.trivAt p` at `b`, the class in `Hᵏ(F)` read in
+  `A.trivAt p` that transport along a path from `b₀` carries `c` to. With
+  `fiberClass_eq` (its value for any path), `fiberClass_coordChange` (two
+  charts differ by the coordinate change), `isLocallyConstant_fiberClass` on
+  the base set, and `fiberClass_self` (it is `c` at `b₀` in `A.trivAt b₀`).
 - `IsSymplectic.exists_oneForm_fiberClass`: a smooth one-form `α` on `M`
   whose pull-back along `e.fiberInclusionMap hb` is closed and in the class
   `fiberClass … e b hb` for every chart and point. As a consequence
