@@ -329,8 +329,8 @@ theorem IsGradientLikeAt.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalA
 gradient-like for `f`, let `p` be a nondegenerate critical point of `f`, and let `X` be
 differentiable at `p`, with linearization `A`. Then there is `c > 0` with
 `c * ‖v‖ ^ 2 ≤ D²(f ∘ φ⁻¹)(φ p) v (A v)` for every `v`, where `φ` is the chart at `p`. This is
-`IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas` for the chart at
-`p`. -/
+`IsGradientLikeAt.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas`, applied to
+`hX.isGradientLikeAt p` and the chart at `p`. -/
 theorem IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv (hX : IsGradientLike f X) {p : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hXp : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent
@@ -406,8 +406,8 @@ theorem IsGradientLikeAt.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_max
 for `f`, let `p` be a nondegenerate critical point of `f`, let `X` be differentiable at `p`, and
 let `A` be the linearization of `X` at `p`. Then the stable subspace of `A` has dimension the Morse
 index of `f` at `p`. This is
-`IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas` for the chart
-at `p`. -/
+`IsGradientLikeAt.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas`, applied to
+`hX.isGradientLikeAt p` and the chart at `p`. -/
 theorem IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex (hX : IsGradientLike f X)
     {p : M} (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hXp : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent
