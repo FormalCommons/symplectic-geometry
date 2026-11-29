@@ -244,6 +244,13 @@ theorem jetNorm_sum_le {κ : Type*} {k r : ℕ} {x : M} {t : Finset κ}
     D.jetNorm k r (∑ i ∈ t, s i) x ≤ ∑ i ∈ t, D.jetNorm k r (s i) x := by
   simpa only [jetNorm_def, reading_sum] using jetNormAt_sum_le hs
 
+/-- The **triangle inequality for jet norms** over a finite sum of sections whose readings are
+smooth at `0`. -/
+theorem jetNorm_sum_le_of_contDiffAt_infty {κ : Type*} {k r : ℕ} {x : M} {t : Finset κ}
+    {s : κ → Π y, PowerBundle P k y} (hs : ∀ i ∈ t, ContDiffAt ℝ ∞ (D.reading k x (s i)) 0) :
+    D.jetNorm k r (∑ i ∈ t, s i) x ≤ ∑ i ∈ t, D.jetNorm k r (s i) x :=
+  D.jetNorm_sum_le fun i hi ↦ contDiffAt_infty.1 (hs i hi) r
+
 /-- The jet norm of a complex multiple `c • s` is `‖c‖` times that of `s`. -/
 @[simp]
 theorem jetNorm_smul (k r : ℕ) (s : Π y, PowerBundle P k y) (x : M) (c : ℂ) :
@@ -556,6 +563,16 @@ theorem dbarJetNorm_sum_le {κ : Type*} {k r : ℕ} {x : M} {t : Finset κ}
         rw [reading_add]; exact hz.1.add hz.2,
       (hu.2.add hv.2).congr_of_eventuallyEq (D.dbarReading_add_eventuallyEq hu.1 hv.1)⟩)
     s fun i hi ↦ ⟨hs i hi, hs' i hi⟩
+
+/-- The **triangle inequality for jet norms of `∂̄`** over a finite sum of sections whose
+readings and `∂̄` readings are smooth at `0`. -/
+theorem dbarJetNorm_sum_le_of_contDiffAt_infty {κ : Type*} {k r : ℕ} {x : M} {t : Finset κ}
+    {s : κ → Π y, PowerBundle P k y}
+    (hs : ∀ i ∈ t, ContDiffAt ℝ ∞ (D.reading k x (s i)) 0 ∧
+      ContDiffAt ℝ ∞ (D.dbarReading k x (s i)) 0) :
+    D.dbarJetNorm k r (∑ i ∈ t, s i) x ≤ ∑ i ∈ t, D.dbarJetNorm k r (s i) x :=
+  D.dbarJetNorm_sum_le (fun i hi ↦ (hs i hi).1.eventually_differentiableAt (by simp))
+    fun i hi ↦ contDiffAt_infty.1 (hs i hi).2 r
 
 /-! ### Smoothness and germs of the readings -/
 
