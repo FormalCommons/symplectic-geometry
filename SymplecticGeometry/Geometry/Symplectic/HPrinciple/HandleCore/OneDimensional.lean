@@ -190,7 +190,7 @@ theorem exists_homotopy_exact_of_closed_near_attaching_fin_one {K : Set L} (hK :
       ψ (q.1.2, q.2)) (hψ.contMDiff.comp
         ((contMDiff_subtypeVal_Icc.comp (contMDiff_snd.comp contMDiff_fst)).prodMk_space
           contMDiff_snd)))
-    (fun p x ↦ (isLocalDiffeomorph_prodFiberScaling (hψ.comp (contDiff_const.prodMk contDiff_id))
+    (fun p x ↦ (isLocalDiffeomorph_prodFiberScaling (hψ.comp (contDiff_prodMk_right _))
       (fun u ↦ (hψpos _).1.ne')).isInvertible_mfderiv (by simp) x)
     (fun _ x ↦ hψ0 x) (fun p ↦ hψQ p.2) hU (fun x hx ↦ ⟨hAT hx, ?_⟩) (fun p x hx ↦ hψA _ x hx.2)
     (fun l hl x hx ↦ ?_) (fun l hl x hx ↦ ?_)
