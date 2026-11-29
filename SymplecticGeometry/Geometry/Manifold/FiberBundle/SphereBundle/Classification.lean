@@ -405,9 +405,8 @@ theorem verticalChernNumber_eq_symplecticChernNumber_pushforward_symm {τ : Smoo
     (⟨s, hs.continuous⟩ : C(S, M)) hs
   rw [verticalChernNumber_eq_symplecticChernNumber hA hH hτ,
     symplecticChernNumber_verticalSymplecticSurfaceBundle hA τ hτv s hs hD (Fin 1 → ℂ)]
-  refine symplecticChernNumber_congr _ _ G (Fin 1 → ℂ) ?_ Ψ hΨ
-    ((ContMDiffTwoForm.pushforward_eq_iff Ψ hΨ).1 (LinearEquiv.apply_symm_apply _ _))
-  rwa [← ContMDiffTwoForm.isNondegenerate_pushforward_iff Ψ hΨ, LinearEquiv.apply_symm_apply]
+  exact symplecticChernNumber_congr _ _ G (Fin 1 → ℂ) (hβ.pushforward_symm Ψ hΨ) Ψ hΨ
+    fun x u v ↦ (ContMDiffTwoForm.bilinFormAt_pushforward_symm_apply Ψ hΨ _ x u v).symm
 
 /-! ### Sections of the product -/
 
@@ -437,9 +436,9 @@ theorem even_verticalChernNumber_prod (g : S → OnePoint ℂ) (hg : ContMDiff (
     (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus)
   have hτv := MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive hA hτ
   have hη : ((ContMDiffTwoForm.pushforward Ψ hΨ).symm
-      ((hD.restrictTwoForm τ).pullback σ (contMDiff_id.prodMk hg))).IsNondegenerate := by
-    rw [← ContMDiffTwoForm.isNondegenerate_pushforward_iff Ψ hΨ, LinearEquiv.apply_symm_apply]
-    exact ((SmoothTwoForm.isNondegenerate_restrictTwoForm_ker_iff hD).2 hτv).pullback _ _
+      ((hD.restrictTwoForm τ).pullback σ (contMDiff_id.prodMk hg))).IsNondegenerate :=
+    (((SmoothTwoForm.isNondegenerate_restrictTwoForm_ker_iff hD).2 hτv).pullback _ _
+      ).pushforward_symm Ψ hΨ
   rw [verticalChernNumber_eq_symplecticChernNumber_pushforward_symm hA _ hτ _ _ hD ℂ Ψ hΨ]
   exact even_symplecticChernNumber_pullback_tangent Complex.finrank_real_complex ℂ
     OnePoint.isSymplectic_fubiniStudyForm.isNondegenerate
@@ -480,17 +479,13 @@ theorem verticalChernNumber_modEq_of_diffeomorph (hA' : A'.IsContMDiff ∞ (𝓡
   have hΨ := Φ.contMDiff_mfderivKerEquiv (m := ∞) (by simp) h (by simp) hD hD' σ hs
   have := hD'.contMDiffVectorBundle_pullback
     (f := (⟨Φ ∘ σ, Φ.continuous.comp σ.continuous⟩ : C(S, M'))) (Φ.contMDiff.comp hs)
-  have hΨ' := (TauCeti.contMDiff_hom_bundle_iff fun p ↦ (Ψ p).symm.toContinuousLinearMap).1
-    (contMDiff_hom_bundle_symm Ψ hΨ)
+  have hΨ' := TauCeti.contMDiff_bundle_symm Ψ hΨ
   have : Nonempty M' := ⟨Φ (s (Classical.arbitrary S))⟩
   have := fact_finrank_vertical_eq hA'
   rw [verticalChernNumber_eq_symplecticChernNumber_pushforward_symm hA hH hτ s hs hD (Fin 1 → ℂ)
     (fun p ↦ (Ψ p).symm) hΨ']
   refine (symplecticChernNumber_modEq_verticalChernNumber hA' hH' (Φ ∘ s) (Φ.contMDiff.comp hs)
-    hD' (Fin 1 → ℂ) _ ?_).symm
-  rw [← ContMDiffTwoForm.isNondegenerate_pushforward_iff (fun p ↦ (Ψ p).symm) hΨ',
-    LinearEquiv.apply_symm_apply]
-  exact hω
+    hD' (Fin 1 → ℂ) _ (hω.pushforward_symm (fun p ↦ (Ψ p).symm) hΨ')).symm
 
 end Diffeomorph
 
@@ -835,7 +830,7 @@ theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
     rw [ContMDiffTwoForm.tames_def]
     intro b e he
     rw [ContMDiffComplexStructure.ofComplexModule_apply,
-      ← (ContMDiffTwoForm.pushforward_eq_iff Ψ hΨ).1 (LinearEquiv.apply_symm_apply _ _),
+      ContMDiffTwoForm.bilinFormAt_pushforward_symm_apply,
       ContMDiffTwoForm.bilinFormAt_pullback, IsContMDiffDistribution.bilinFormAt_restrictTwoForm]
     exact PowerBundle.bilinFormAt_fixedPointVerticalEquiv_I_smul_pos hz hL (hτ b) he
   rw [verticalChernNumber_eq_symplecticChernNumber_pushforward_symm hA hH hτ _ hs hD

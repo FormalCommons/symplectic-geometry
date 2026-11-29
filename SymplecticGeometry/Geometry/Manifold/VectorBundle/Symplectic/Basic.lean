@@ -609,6 +609,23 @@ theorem IsNondegenerate.pushforward {ω : ContMDiffTwoForm I n F₁ V₁} (h : �
     (ContMDiffTwoForm.pushforward Φ hΦ ω).IsNondegenerate :=
   (isNondegenerate_pushforward_iff Φ hΦ).2 h
 
+/-- The pull-back `ω(Φ ·, Φ ·)` of a two-form along an isomorphism of bundles takes on `u`, `v`
+the value of `ω` on `Φ_x u`, `Φ_x v`. -/
+theorem bilinFormAt_pushforward_symm_apply (ω : ContMDiffTwoForm I n F₂ V₂) (x : M)
+    (u v : V₁ x) :
+    ((pushforward Φ hΦ).symm ω).bilinFormAt x u v = ω.bilinFormAt x (Φ x u) (Φ x v) :=
+  ((pushforward_eq_iff Φ hΦ).1 (LinearEquiv.apply_symm_apply _ _) x u v).symm
+
+/-- A two-form is nondegenerate exactly when its pull-back along an isomorphism of bundles is. -/
+theorem isNondegenerate_pushforward_symm_iff {ω : ContMDiffTwoForm I n F₂ V₂} :
+    ((pushforward Φ hΦ).symm ω).IsNondegenerate ↔ ω.IsNondegenerate := by
+  rw [← isNondegenerate_pushforward_iff Φ hΦ, LinearEquiv.apply_symm_apply]
+
+/-- Pull-back along an isomorphism of bundles preserves nondegeneracy. -/
+theorem IsNondegenerate.pushforward_symm {ω : ContMDiffTwoForm I n F₂ V₂}
+    (h : ω.IsNondegenerate) : ((ContMDiffTwoForm.pushforward Φ hΦ).symm ω).IsNondegenerate :=
+  (isNondegenerate_pushforward_symm_iff Φ hΦ).2 h
+
 omit [FiniteDimensional ℝ F₁] in
 /-- Transport along the identity is the identity. -/
 @[simp]
