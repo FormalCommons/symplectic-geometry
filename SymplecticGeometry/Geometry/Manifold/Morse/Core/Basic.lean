@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
 public import TauCeti.Geometry.Manifold.SmoothIsotopy.Diffeotopy
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Flow
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Geometry.Manifold.Flow.BandCrossing
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Basic
@@ -120,8 +121,7 @@ theorem exists_diffeotopy_mapsTo_of_sublevel_subset (hf : ContMDiff I 𝓘(ℝ) 
       (hY0 x (show f x < c from hx).le) t
   -- A point of `{f ≤ b}` whose orbit stayed in the band `f⁻¹[d, b]` would descend at unit
   -- speed for the time `b - a`, ending below `a`.
-  rw [Diffeotopy.final_apply, compactlySupportedFlowDiffeotopy_apply, Set.Icc.coe_one, mul_one,
-    ← globalFlow_apply hY1 hcomplete]
+  rw [Diffeotopy.final_compactlySupportedFlowDiffeotopy]
   have hx0 : f (globalFlow Y hY1 hcomplete 0 x) ≤ b := by
     rw [Flow.map_zero_apply]
     exact hx

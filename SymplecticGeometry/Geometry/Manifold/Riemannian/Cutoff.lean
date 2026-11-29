@@ -15,6 +15,7 @@ import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 
 /-!
@@ -138,12 +139,8 @@ combine into the cut-off `1 - (1 - β₁) * (1 - β₂)` for `K₁ ∪ K₂` ins
 theorem union (hβ₁ : IsSmallCutoff I h K₁ W ε₁ β₁) (hβ₂ : IsSmallCutoff I h K₂ W ε₂ β₂) :
     IsSmallCutoff I h (K₁ ∪ K₂) W (ε₁ + ε₂) fun y ↦ 1 - (1 - β₁ y) * (1 - β₂ y) := by
   set β : M → ℝ := fun y ↦ 1 - (1 - β₁ y) * (1 - β₂ y) with hβ
-  have hsupp : tsupport β ⊆ tsupport β₁ ∪ tsupport β₂ := by
-    rw [tsupport, tsupport, tsupport, ← closure_union]
-    refine closure_mono fun x hx ↦ ?_
-    by_contra hx'
-    simp only [mem_union, Function.mem_support, not_or, not_not] at hx'
-    exact hx (by simp [hβ, hx'.1, hx'.2])
+  have hsupp : tsupport β ⊆ tsupport β₁ ∪ tsupport β₂ :=
+    tsupport_binop_subset (fun a b : ℝ ↦ 1 - (1 - a) * (1 - b)) (by simp) β₁ β₂
   refine ⟨contMDiff_const.sub ((contMDiff_const.sub hβ₁.contMDiff).mul
       (contMDiff_const.sub hβ₂.contMDiff)), fun x ↦ ?_, ?_,
     (hβ₁.hasCompactSupport.union hβ₂.hasCompactSupport).of_isClosed_subset
@@ -157,9 +154,6 @@ theorem union (hβ₁ : IsSmallCutoff I h K₁ W ε₁ β₁) (hβ₂ : IsSmallC
       hβ₂.eventually_eq_one.mono fun x hx ↦ by simp [hβ, hx]⟩
   · obtain ⟨a₁, b₁⟩ := hβ₁.mem_Icc x
     obtain ⟨a₂, b₂⟩ := hβ₂.mem_Icc x
-    -- The norm of a differential of a real function is the absolute value of `mvfderiv`.
-    have hn : ∀ f : M → ℝ, ‖mfderiv I 𝓘(ℝ) f x v‖ = |mvfderiv I f x v| := fun f ↦ by
-      simp [norm_tangentSpace_vectorSpace, mvfderiv]
     have hD₁ : MDifferentiableAt I 𝓘(ℝ) β₁ x := hβ₁.contMDiff.mdifferentiableAt (by simp)
     have hD₂ : MDifferentiableAt I 𝓘(ℝ) β₂ x := hβ₂.contMDiff.mdifferentiableAt (by simp)
     have h₁ : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ 1 - β₁ y) x := mdifferentiableAt_const.sub hD₁
@@ -175,9 +169,10 @@ theorem union (hβ₁ : IsSmallCutoff I h K₁ W ε₁ β₁) (hβ₂ : IsSmallC
       ring
     have hle : ‖mfderiv I 𝓘(ℝ) β x v‖ ≤
         ‖mfderiv I 𝓘(ℝ) β₁ x v‖ + ‖mfderiv I 𝓘(ℝ) β₂ x v‖ := by
-      rw [hn, hn, hn, hdβ]
-      refine (abs_add_le _ _).trans (add_le_add ?_ ?_) <;>
-        rw [abs_mul, abs_of_nonneg (by linarith)] <;>
+      rw [norm_mfderiv_apply_eq_norm_mvfderiv_apply, norm_mfderiv_apply_eq_norm_mvfderiv_apply,
+        norm_mfderiv_apply_eq_norm_mvfderiv_apply, hdβ]
+      refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;>
+        rw [norm_mul, Real.norm_of_nonneg (by linarith)] <;>
         exact mul_le_of_le_one_left (abs_nonneg _) (by linarith)
     calc |h x| * ‖mfderiv I 𝓘(ℝ) β x v‖
         ≤ |h x| * ‖mfderiv I 𝓘(ℝ) β₁ x v‖ + |h x| * ‖mfderiv I 𝓘(ℝ) β₂ x v‖ := by
