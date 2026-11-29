@@ -59,7 +59,8 @@ below, for `δ = 1`. These estimates, and those of `Surround/BridgeLeaf/` and
   `δ = 1` with coefficients `b / δ` and `c / δ²`, rescaled
   (`SymplecticGeometry.cutoffLeaf_eq_mul_cutoffLeaf_one`); it is the bottom leaf raised by `b`
   up to `2 δ` (`SymplecticGeometry.cutoffLeaf_of_le`), so that its slope there is that of the
-  bottom leaf (`SymplecticGeometry.deriv_cutoffLeaf_of_lt`) and tends to `+∞` at `δ`
+  bottom leaf (`SymplecticGeometry.deriv_cutoffLeaf_of_lt`, or `8 r / √(r² - δ²)` in
+  `SymplecticGeometry.deriv_cutoffLeaf_eq_eight_mul_div_of_lt`) and tends to `+∞` at `δ`
   (`SymplecticGeometry.tendsto_deriv_cutoffLeaf`), and `√(64 r² - 64 δ² + c)` from `(2 + L) δ` on
   (`SymplecticGeometry.cutoffLeaf_of_ge`).
 * Where its radicand does not vanish, for instance where `δ² < r²` and `0 < 64 (r² - δ²) + c`
@@ -404,6 +405,16 @@ theorem deriv_cutoffLeaf_of_lt {L b c r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ) (
     filter_upwards [gt_mem_nhds hr₂] with x hx using cutoffLeaf_of_le hL hδ hx.le
   rw [he.deriv_eq, deriv_add_const, deriv_sqrt_sub (by nlinarith)]
 
+/-- Between `δ` and `2 δ`, the slope of the cutoff leaf is `8 r / √(r² - δ²)`. -/
+theorem deriv_cutoffLeaf_eq_eight_mul_div_of_lt {L b c r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ)
+    (hr : δ < r) (hr₂ : r < 2 * δ) :
+    deriv (cutoffLeaf L δ b c) r = 8 * r / √(r ^ 2 - δ ^ 2) := by
+  rw [deriv_cutoffLeaf_of_lt hL hδ hr hr₂,
+    show 64 * r ^ 2 - 64 * δ ^ 2 = 8 ^ 2 * (r ^ 2 - δ ^ 2) by ring, sqrt_sq_mul,
+    abs_of_pos (by norm_num)]
+  field_simp
+  ring
+
 /-- The slope of every cutoff leaf tends to `+∞` at `δ`, where it meets the cylinder. -/
 theorem tendsto_deriv_cutoffLeaf {L : ℝ} (hL : 0 ≤ L) (hδ : 0 < δ) (b c : ℝ) :
     Tendsto (deriv (cutoffLeaf L δ b c)) (𝓝[>] δ) atTop := by
@@ -564,15 +575,11 @@ theorem one_div_sqrt_log_le_deriv_cutoffLeaf {L b c r : ℝ}
     (hb : b ≤ 8 * δ) (hc₀ : 0 ≤ c) (hc : c ≤ 128 * δ ^ 2) (hr : δ < r) :
     1 / √(log (r / δ)) ≤ deriv (cutoffLeaf L δ b c) r := by
   rcases lt_or_ge r (2 * δ) with hr₂ | hr₂
-  · rw [deriv_cutoffLeaf_of_lt (by linarith [hL.one_le]) hδ.le hr hr₂,
-      show 64 * r ^ 2 - 64 * δ ^ 2 = 8 ^ 2 * (r ^ 2 - δ ^ 2) by ring, sqrt_sq_mul,
-      abs_of_pos (by norm_num)]
-    have hw : 0 < √(r ^ 2 - δ ^ 2) := sqrt_pos.2 (by nlinarith)
-    have h8 : √2 ≤ 8 := sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
+  · rw [deriv_cutoffLeaf_eq_eight_mul_div_of_lt (by linarith [hL.one_le]) hδ.le hr hr₂]
     have hr₀ : 0 ≤ r := by linarith
     refine (one_div_sqrt_log_div_le hδ hr).trans ?_
-    rw [div_le_div_iff₀ hw (by positivity)]
-    nlinarith [mul_nonneg (mul_nonneg hr₀ hw.le) (sub_nonneg.2 h8)]
+    gcongr
+    exact sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
   linarith [one_div_sqrt_log_div_le_three_div_two hδ hr₂,
     seven_le_deriv_cutoffLeaf hL hδ hb₀ hb hc₀ hc hr]
 
@@ -736,11 +743,8 @@ theorem continuous_sqrtAddLeaf (L δ ℓ : ℝ) : Continuous (sqrtAddLeaf L δ �
 theorem deriv_sqrtAddLeaf_of_lt {L ℓ r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ) (hr : δ < r)
     (hr₂ : r < 2 * δ) :
     deriv (sqrtAddLeaf L δ ℓ) r = 8 * r / √(r ^ 2 - δ ^ 2) := by
-  rw [sqrtAddLeaf_eq_cutoffLeaf, deriv_cutoffLeaf_of_lt hL hδ hr hr₂,
-    show 64 * r ^ 2 - 64 * δ ^ 2 = 8 ^ 2 * (r ^ 2 - δ ^ 2) by ring, sqrt_sq_mul,
-    abs_of_pos (by norm_num)]
-  field_simp
-  ring
+  rw [sqrtAddLeaf_eq_cutoffLeaf]
+  exact deriv_cutoffLeaf_eq_eight_mul_div_of_lt hL hδ hr hr₂
 
 /-- For `0 ≤ δ`, at each `r > δ`, the leaves `ℓ ≥ 0` are strictly increasing in `ℓ`: both
 terms of `sqrtAddLeaf` are nondecreasing in `ℓ ≥ 0`, the first strictly where the cutoff is
