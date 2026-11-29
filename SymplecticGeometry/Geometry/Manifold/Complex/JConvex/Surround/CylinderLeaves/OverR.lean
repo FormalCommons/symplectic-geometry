@@ -46,7 +46,9 @@ inverse.
   that one leaf is an `i`-convex shape there; `SymplecticGeometry.lt_leafOverR`,
   `SymplecticGeometry.lt_leafOverR_of_le`, `SymplecticGeometry.le_leafOverR_of_apply_le`: at a
   height that `ψ u` takes above its corner, the leaf over `R` lies above that corner, so above
-  `δ`, and is at least `rₐ` from `ψ u rₐ` on; `SymplecticGeometry.deriv_leafOverR_of_contDiffAt`:
+  `δ`, and is at least `rₐ` from `ψ u rₐ` on; `SymplecticGeometry.leafOverR_mem_Ioc_and_le_add_div`:
+  just past `ψ u rₐ`, for `u > u₃'`, a slope at least `m` of `ψ u` bounds the leaf over `R` by
+  `rₐ + (R - ψ u rₐ) / m`; `SymplecticGeometry.deriv_leafOverR_of_contDiffAt`:
   its slope `(∂ψ/∂r)⁻¹`, with `ψ u` only `C¹` in `r`. These are stated leaf by leaf, so that
   they hold for the end leaves `u₀` and `u₂` too;
   `SymplecticGeometry.forall_isConvexShapeAt_and_lt_of_mem_union` gives their hypotheses at the
@@ -151,6 +153,22 @@ theorem le_leafOverR_of_apply_le {u R : ℝ}
   have hmono := StrictMonoOn.of_forall_deriv_pos (convex_Ioi _) fun r' hr' ↦
     (hconv r' hr').deriv_pos
   linarith [hmono hr (hr.trans h) h]
+
+/-- **The leaf over `R` just past `ψ u rₐ`.** For `u > u₃'`, let the leaf `ψ u` be an `i`-convex
+shape at every radius above `rₐ`, continuous on `[rₐ, r₂]`, with slope at least `m > 0` on
+`(rₐ, r₂)`. Then at every height `R ∈ (ψ u rₐ, ψ u rₐ + m (r₂ - rₐ)]` the leaf over `R` takes a
+value `r ∈ (rₐ, r₂]` with `ψ u r = R` and `r ≤ rₐ + (R - ψ u rₐ) / m`. The height `ψ u rₐ`
+itself is left out, as `leafOverR` is the inverse of `ψ u` on `(rₐ, ∞)` only. -/
+theorem leafOverR_mem_Ioc_and_le_add_div {u m r₂ R : ℝ} (hu : u₃' < u) (hm : 0 < m)
+    (hconv : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r') (hc : ContinuousOn (ψ u) (Icc rₐ r₂))
+    (hd : ∀ r ∈ Ioo rₐ r₂, m ≤ deriv (ψ u) r)
+    (hR : R ∈ Ioc (ψ u rₐ) (ψ u rₐ + m * (r₂ - rₐ))) :
+    leafOverR ψ δ rₐ u₃' u R ∈ Ioc rₐ r₂ ∧ ψ u (leafOverR ψ δ rₐ u₃' u R) = R ∧
+      leafOverR ψ δ rₐ u₃' u R ≤ rₐ + (R - ψ u rₐ) / m := by
+  obtain ⟨r, hr, rfl, hle⟩ := exists_mem_Ioc_eq_and_le_add_div hm hc hd hR
+  rw [leafOverR_apply_apply (fun r' h ↦ hconv r' (by rwa [ite_eq_right hu.not_ge] at h))
+    (by rw [ite_eq_right hu.not_ge]; exact hr.1)]
+  exact ⟨hr, rfl, hle⟩
 
 /-- Under the hypotheses of `leafOverR_apply_apply`, `leafOverR ψ δ rₐ u₃' u` inverts `ψ u` on
 a neighbourhood of `r`. -/

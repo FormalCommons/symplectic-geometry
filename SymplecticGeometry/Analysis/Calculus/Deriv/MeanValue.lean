@@ -40,6 +40,11 @@ A function `f : ℝ → ℝ`, nonnegative on `[a, b]`, whose derivative there is
 with `0 ≤ K`, has a square root that grows on `[a, b]` at most like `K` times the elapsed time
 (`Real.sqrt_le_sqrt_add_mul_of_hasDerivAt_le`). Away from the zeros of `f` this is the chain
 rule for `√f`; the proof applies the mean value theorem to `√(f + ε)` and lets `ε` tend to `0`.
+
+A function continuous on `[x₀, x₁]` whose slope on `(x₀, x₁)` is at least `m > 0` takes every
+value `y` in `(f x₀, f x₀ + m (x₁ - x₀)]`, at a point at most `(y - f x₀) / m` past `x₀`
+(`exists_mem_Ioc_eq_and_le_add_div`), by the intermediate value theorem and Mathlib's
+`Convex.mul_sub_le_image_sub_of_le_deriv`.
 -/
 
 public section
@@ -150,5 +155,31 @@ theorem Real.sqrt_le_sqrt_add_mul_of_hasDerivAt_le {f f' : ℝ → ℝ} {K a b :
       gcongr
       exact (Real.sqrt_add_le_add_sqrt _ _).trans_eq (by rw [Real.sqrt_sq hδ.le])
     _ = √(f a) + K * (b - a) + δ := by ring
+
+open Set in
+/-- **A value of a function of slope at least `m`.** Let `f` be continuous on `[x₀, x₁]`, with
+`m ≤ f'` on `(x₀, x₁)` for some `m > 0`. Then every `y ∈ (f x₀, f x₀ + m (x₁ - x₀)]` is the value
+of `f` at some `x ∈ (x₀, x₁]` with `x ≤ x₀ + (y - f x₀) / m`. -/
+theorem exists_mem_Ioc_eq_and_le_add_div {f : ℝ → ℝ} {x₀ x₁ m y : ℝ} (hm : 0 < m)
+    (hf : ContinuousOn f (Icc x₀ x₁)) (hf' : ∀ x ∈ Ioo x₀ x₁, m ≤ deriv f x)
+    (hy : y ∈ Ioc (f x₀) (f x₀ + m * (x₁ - x₀))) :
+    ∃ x ∈ Ioc x₀ x₁, f x = y ∧ x ≤ x₀ + (y - f x₀) / m := by
+  have hx : x₀ ≤ x₁ := by
+    by_contra h
+    linarith [mul_neg_of_pos_of_neg hm (sub_neg.2 (not_le.1 h)), hy.1, hy.2]
+  -- A slope at least `m > 0` makes `f` differentiable, so the mean value theorem applies.
+  have hmv := (convex_Icc x₀ x₁).mul_sub_le_image_sub_of_le_deriv hf
+    (fun x hx ↦ (differentiableAt_of_deriv_ne_zero
+      (hm.trans_le (hf' x (by rwa [interior_Icc] at hx))).ne').differentiableWithinAt)
+    (fun x hx ↦ hf' x (by rwa [interior_Icc] at hx))
+  obtain ⟨x, hxI, rfl⟩ := intermediate_value_Icc hx hf
+    ⟨hy.1.le, hy.2.trans (by linarith [hmv x₀ ⟨le_rfl, hx⟩ x₁ ⟨hx, le_rfl⟩ hx])⟩
+  refine ⟨x, ⟨lt_of_le_of_ne hxI.1 ?_, hxI.2⟩, rfl, ?_⟩
+  · rintro rfl
+    exact lt_irrefl _ hy.1
+  · have : x - x₀ ≤ (f x - f x₀) / m := by
+      rw [le_div_iff₀ hm]
+      linarith [hmv x₀ ⟨le_rfl, hx⟩ x hxI hxI.1]
+    linarith
 
 end
