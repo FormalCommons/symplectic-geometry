@@ -145,6 +145,9 @@ second one run backwards).
 * `TauCeti.IsEhresmannConnection.exists_periodic_parallelTransport_eq`:
   for a proper map, two curves with the same ends give a smooth periodic loop whose transport
   from `0` to `1` is transport along the first curve followed by transport back along the second.
+* `TauCeti.IsEhresmannConnection.exists_periodic_parallelTransport_parallelTransport_eq`:
+  for a proper map, transport along a curve conjugates the holonomy of a loop at its end point to
+  that of a smooth periodic loop at its starting point.
 
 ## References
 
@@ -931,6 +934,52 @@ theorem exists_periodic_parallelTransport_eq (hn : 1 ≤ n)
     hD.parallelTransport_comp (φ := fun t ↦ Real.smoothTransition (1 - t)) hn hf hfp
       (hγ₂.of_le hnm') (hψ.of_le (by norm_cast))]
   norm_num [Real.smoothTransition.zero, Real.smoothTransition.one]
+
+/-- **Holonomy conjugated by a path.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a
+proper `C^(n+1)` map `f : P → B`, `γ` a `C^m` curve in `B`, `n + 1 ≤ m`, with `γ 1 = γ 0`, and
+`c` a `C^m` curve with `c 1 = γ 0`. There is a `C^m` curve `δ`, `1`-periodic with `δ 0 = c 0`,
+such that on the fibre over `c 0`, transport along `δ` from `0` to `1` followed by transport along
+`c` from `0` to `1` is transport along `c` from `0` to `1` followed by transport along `γ` from
+`0` to `1`: `δ` runs along `c`, around `γ` and back along `c`. -/
+theorem exists_periodic_parallelTransport_parallelTransport_eq (hn : 1 ≤ n)
+    (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f) {m : ℕ∞} (hnm : n + 1 ≤ m)
+    {c γ : ℝ → B} (hc : ContMDiff 𝓘(ℝ, ℝ) J m c) (hγ : ContMDiff 𝓘(ℝ, ℝ) J m γ)
+    (hγ₁ : γ 1 = γ 0) (hcγ : c 1 = γ 0) :
+    ∃ δ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) J m δ ∧ Periodic δ 1 ∧ δ 0 = c 0 ∧
+      ∀ x, f x = c 0 →
+        hD.parallelTransport c 0 1 (hD.parallelTransport δ 0 1 x) =
+          hD.parallelTransport γ 0 1 (hD.parallelTransport c 0 1 x) := by
+  have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
+  have hc' := hc.of_le hnm'
+  have hγ' := hγ.of_le hnm'
+  -- The curve `c` followed by `γ`, both flattened at their ends.
+  set c₁ := c ∘ Real.smoothTransition with hc₁_def
+  set c₂ := γ ∘ Real.smoothTransition with hc₂_def
+  have hc₁ : ContMDiff 𝓘(ℝ, ℝ) J m c₁ := hc.comp Real.smoothTransition.contDiff.contMDiff
+  have hc₂ : ContMDiff 𝓘(ℝ, ℝ) J m c₂ := hγ.comp Real.smoothTransition.contDiff.contMDiff
+  have hy₁ : ∀ t, 1 ≤ t → c₁ t = γ 0 := fun t ht ↦ by
+    rw [hc₁_def, comp_apply, Real.smoothTransition.one_of_one_le ht, hcγ]
+  have hy₂ : ∀ t ≤ 0, c₂ t = γ 0 := fun t ht ↦ by
+    rw [hc₂_def, comp_apply, Real.smoothTransition.zero_of_nonpos ht]
+  have hc₁0 : c₁ 0 = c 0 := by rw [hc₁_def, comp_apply, Real.smoothTransition.zero]
+  have hcc0 : curveConcat c₁ c₂ 0 = c 0 := by
+    rw [curveConcat_of_le (by norm_num), mul_zero, hc₁0]
+  have hcc1 : curveConcat c₁ c₂ 1 = c 1 := by
+    rw [curveConcat_of_lt (by norm_num), hc₂_def, comp_apply,
+      show (3 * 1 - 2 : ℝ) = 1 by norm_num, Real.smoothTransition.one, hγ₁, hcγ]
+  -- The loop `δ`: along `c`, around `γ`, and back along `c`.
+  obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ := hD.exists_periodic_parallelTransport_eq hn hf hfp hnm
+    (hc₁.curveConcat hc₂ hy₁ hy₂) hc hcc0 hcc1
+  refine ⟨δ, hδ, hδp, hδ0.trans hcc0, fun x hx ↦ ?_⟩
+  have hy : f (hD.parallelTransport c 0 1 x) = γ 0 :=
+    (hD.apply_parallelTransport hn hf hfp hc' hx 1).trans hcγ
+  have hz : f (hD.parallelTransport γ 0 1 (hD.parallelTransport c 0 1 x)) = c 1 :=
+    (hD.apply_parallelTransport hn hf hfp hγ' hy 1).trans (hγ₁.trans hcγ.symm)
+  rw [hδT x (hx.trans hcc0.symm), hD.parallelTransport_curveConcat hn hf hfp
+      (hc₁.of_le hnm') (hc₂.of_le hnm') hy₁ hy₂ (hx.trans hc₁0.symm),
+    hD.parallelTransport_comp_smoothTransition hn hf hfp hc',
+    hD.parallelTransport_comp_smoothTransition hn hf hfp hγ',
+    hD.parallelTransport_parallelTransport hn hf hfp hc' hz, parallelTransport_self]
 
 end Proper
 
