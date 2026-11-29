@@ -69,11 +69,12 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   set where their values stay bounded above, is a Weinstein homotopy; a time-independent barrier
   of regular values of the fixed function above that bound is one for the family.
 * `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`: two Weinstein homotopies whose
-  functions keep every regular value of a fixed Weinstein function outside a set bounded above
-  concatenate without given barriers, and keep that property; its barrier is the time-independent
-  one above that set. `SymplecticGeometry.IsWeinsteinHomotopy.exists_fin_of_isRegularValue` glues
-  finitely many such homotopies, by induction on their number, into one whose time slices are
-  time slices of the pieces.
+  functions keep every regular value of a fixed proper generalized Morse function outside a set
+  bounded above concatenate without given barriers, and keep that property; its barrier is the
+  time-independent one above that set.
+  `SymplecticGeometry.IsWeinsteinHomotopy.exists_fin_of_isRegularValue` glues finitely many such
+  homotopies, by induction on their number, into one whose time slices are time slices of the
+  pieces.
 * `SymplecticGeometry.AreWeinsteinHomotopic`: two Weinstein structures joined by a Weinstein
   homotopy, with `SymplecticGeometry.AreWeinsteinHomotopic.refl` and `.symm`, and
   `SymplecticGeometry.IsWeinsteinHomotopy.areWeinsteinHomotopic_trans`: the start of one Weinstein
@@ -441,21 +442,20 @@ theorem IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl {ω : SmoothTwoFo
 
 section FixedBarrier
 
-variable {ω₀ : SmoothTwoForm 𝓘(ℝ, E) M} {X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f₀ : M → ℝ}
-  {S : Set ℝ}
+variable {f₀ : M → ℝ} {S : Set ℝ}
 
-/-- **Concatenation at the barriers of a fixed function.** Let `(ω₀, X₀, f₀)` be a Weinstein
-structure and `S ⊆ ℝ` a set bounded above. Two Weinstein homotopies, the second starting where the
-first ends, such that every regular value of `f₀` outside `S` is a regular value of each of their
-functions, concatenate to a Weinstein homotopy `t ↦ (collaredConcat ω ω' t, collaredConcat X X' t,
-collaredConcat f f' t)`, and every regular value of `f₀` outside `S` is a regular value of each of
-its functions. -/
+/-- **Concatenation at the barriers of a fixed function.** Let `f₀` be a proper generalized
+Morse function and `S ⊆ ℝ` a set bounded above. Two Weinstein homotopies, the second starting
+where the first ends, such that every regular value of `f₀` outside `S` is a regular value of each
+of their functions, concatenate to a Weinstein homotopy
+`t ↦ (collaredConcat ω ω' t, collaredConcat X X' t, collaredConcat f f' t)`, and every regular
+value of `f₀` outside `S` is a regular value of each of its functions. -/
 theorem IsWeinsteinHomotopy.trans_of_isRegularValue
     {ω' : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M}
     {X' : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x} {f' : unitInterval → M → ℝ}
     (h : IsWeinsteinHomotopy ω X f) (h' : IsWeinsteinHomotopy ω' X' f')
-    (hω : ω 1 = ω' 0) (hX : X 1 = X' 0) (hf : f 1 = f' 0) (hW : IsWeinsteinStructure ω₀ X₀ f₀)
-    (hS : BddAbove S)
+    (hω : ω 1 = ω' 0) (hX : X 1 = X' 0) (hf : f 1 = f' 0) (hf₀ : IsGeneralizedMorse E f₀)
+    (hp : IsProperMap f₀) (hS : BddAbove S)
     (hreg : ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ c → c ∉ S →
       ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f t) c)
     (hreg' : ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ c → c ∉ S →
@@ -466,17 +466,16 @@ theorem IsWeinsteinHomotopy.trans_of_isRegularValue
   -- A time-independent barrier of regular values of `f₀` above `S` serves both halves.
   obtain ⟨B, hB⟩ := hS
   obtain ⟨b, hb, hb', hbB, hbreg⟩ :=
-    hW.isGeneralizedMorse.exists_strictMono_isRegularValue_gt hW.isProperMap B
+    hf₀.exists_strictMono_isRegularValue_gt hp B
   have hbS (k : ℕ) : b k ∉ S := fun h ↦ (hbB k).not_ge (hB h)
   refine ⟨h.trans h' hω hX hf (isRegularBarrier_const hb hb' fun k ↦ hreg _ (hbreg k) (hbS k))
     (isRegularBarrier_const hb hb' fun k ↦ hreg' _ (hbreg k) (hbS k)) fun _ ↦ rfl,
     fun c hc hcS t ↦ ?_⟩
-  rw [collaredConcat_def]
-  split_ifs
-  exacts [hreg c hc hcS _, hreg' c hc hcS _]
+  obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq f f' t <;> rw [hs]
+  exacts [hreg c hc hcS s, hreg' c hc hcS s]
 
 /-- **Gluing finitely many Weinstein homotopies at the barriers of a fixed function.** Let
-`(ω₀, X₀, f₀)` be a Weinstein structure and `S ⊆ ℝ` a set bounded above. Let
+`f₀` be a proper generalized Morse function and `S ⊆ ℝ` a set bounded above. Let
 `(ω i, X i, f i)`, `i = 0, …, N`, be Weinstein homotopies, each starting where the previous one
 ends, such that every regular value of `f₀` outside `S` is a regular value of each of their
 functions. Then there is a Weinstein homotopy `(ω', X', f')` starting at the start of the first and
@@ -488,8 +487,8 @@ theorem IsWeinsteinHomotopy.exists_fin_of_isRegularValue {N : ℕ}
     {X : Fin (N + 1) → unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x}
     {f : Fin (N + 1) → unitInterval → M → ℝ} (h : ∀ i, IsWeinsteinHomotopy (ω i) (X i) (f i))
     (hω : ∀ i : Fin N, ω i.castSucc 1 = ω i.succ 0) (hX : ∀ i : Fin N, X i.castSucc 1 = X i.succ 0)
-    (hf : ∀ i : Fin N, f i.castSucc 1 = f i.succ 0) (hW : IsWeinsteinStructure ω₀ X₀ f₀)
-    (hS : BddAbove S)
+    (hf : ∀ i : Fin N, f i.castSucc 1 = f i.succ 0) (hf₀ : IsGeneralizedMorse E f₀)
+    (hp : IsProperMap f₀) (hS : BddAbove S)
     (hreg : ∀ i c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ c → c ∉ S →
       ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f i t) c) :
     ∃ (ω' : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
@@ -513,7 +512,7 @@ theorem IsWeinsteinHomotopy.exists_fin_of_isRegularValue {N : ℕ}
     obtain ⟨hH, hHreg⟩ := h'.trans_of_isRegularValue (h (Fin.last (N + 1)))
       (h1ω.trans (Fin.succ_last N ▸ hω (Fin.last N)))
       (h1X.trans (Fin.succ_last N ▸ hX (Fin.last N)))
-      (h1f.trans (Fin.succ_last N ▸ hf (Fin.last N))) hW hS hreg' (hreg _)
+      (h1f.trans (Fin.succ_last N ▸ hf (Fin.last N))) hf₀ hp hS hreg' (hreg _)
     refine ⟨_, _, _, hH, ?_, ?_, ?_, collaredConcat_one _ _, collaredConcat_one _ _,
       collaredConcat_one _ _, hHreg, fun t ↦ ?_⟩
     · rw [collaredConcat_zero, h0ω, Fin.castSucc_zero]
