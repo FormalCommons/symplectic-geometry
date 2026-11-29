@@ -22,7 +22,7 @@ as it vanishes on the torsion subgroup of `G`: the quotient of `G` by its torsio
 generated torsion-free abelian group, hence a free `ℤ`-module, and a free module lifts along a
 surjection. The main case is the reduction `V → V ⧸ Λ` modulo a subgroup `Λ`.
 
-Conversely, a homomorphism into a torsion-free group is trivial on torsion, since it sends
+Conversely, a homomorphism into a torsion-free monoid is trivial on torsion, since it sends
 torsion elements to torsion elements. So when `V` has no torsion, the reduction modulo `Λ` of a
 homomorphism `G →+ V` vanishes on torsion. The statement `CommGroup.torsion_le_ker` is the group
 counterpart of Tau Ceti's `LinearMap.torsion_le_ker`, which is about modules over a domain.
@@ -32,7 +32,7 @@ This is used for the flux homomorphism of a Hamiltonian fibration, whose target 
 
 ## Main results
 
-* `CommGroup.torsion_le_ker`: a homomorphism into a torsion-free group is trivial on the torsion
+* `CommGroup.torsion_le_ker`: a homomorphism into a torsion-free monoid is trivial on the torsion
   subgroup of its source; its additive form is `AddCommGroup.torsion_le_ker`.
 * `AddMonoidHom.exists_comp_eq_of_torsion_le_ker`: a homomorphism from a finitely generated
   abelian group that vanishes on torsion lifts through any surjective homomorphism.
@@ -50,11 +50,11 @@ public section
 
 namespace CommGroup
 
-variable {G H : Type*} [CommGroup G] [Group H]
+variable {G H : Type*} [CommGroup G] [Monoid H]
 
-/-- A homomorphism into a torsion-free group is trivial on the torsion subgroup of its
+/-- A homomorphism into a torsion-free monoid is trivial on the torsion subgroup of its
 source. -/
-@[to_additive /-- A homomorphism into a torsion-free additive group vanishes on the torsion
+@[to_additive /-- A homomorphism into a torsion-free additive monoid vanishes on the torsion
 subgroup of its source. -/]
 theorem torsion_le_ker [IsMulTorsionFree H] (g : G →* H) : torsion G ≤ g.ker :=
   fun x hx ↦ (isOfFinOrder_iff_eq_one (g x)).mp (g.isOfFinOrder hx)
