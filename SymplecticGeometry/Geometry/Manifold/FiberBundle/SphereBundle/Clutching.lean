@@ -59,7 +59,7 @@ descending flow of `SymplecticGeometry.exists_morseChart_flow_mapsTo_sublevel_un
 carries `{f ≤ a + ε} \ ⋃ i, D i` into any open set containing `{f ≤ a - δ} \ ⋃ i, D i` and the
 descending cells, for small `δ`. The band step reaches `a - δ`, the index-`1` step adds the
 arcs of saddle charts chosen inside the charts of `A` and away from the closure of `⋃ i, D i`
-(`TauCeti.MorseChart.exists_saddleChart_subset_image_closedBall_negativeExtend`), the index-`0`
+(`TauCeti.MorseChart.exists_saddleChart_subset_descendingCell`), the index-`0`
 step adds the minima, whose cells are points, and the flow pulls the result back
 (`SymplecticGeometry.exists_trivialization_sublevel_diff_of_critical`).
 
@@ -381,7 +381,7 @@ theorem exists_trivialization_sublevel_diff_of_critical [CompactSpace B] [IsMani
   have hs (q : P) : IsOpen ((A.trivAt q).baseSet ∩ (closure W)ᶜ) :=
     (A.trivAt q).open_baseSet.inter isClosed_closure.isOpen_compl
   choose ψ hψs _ _ hψ hψ_symm hfψ ρ hρ hρt hcell using fun q : Q ↦
-    (φ q.val).exists_saddleChart_subset_image_closedBall_negativeExtend hdim q.prop (hs q.val)
+    (φ q.val).exists_saddleChart_subset_descendingCell hdim q.prop (hs q.val)
       ⟨A.mem_baseSet_trivAt q.val, (hP q.val).2.1⟩
   obtain ⟨ρ₀, hρ₀, hρ₀ρ⟩ : ∃ ρ₀ > 0, ∀ q, ρ₀ ≤ ρ q := by
     rcases isEmpty_or_nonempty Q with h | h
@@ -431,7 +431,7 @@ theorem exists_trivialization_sublevel_diff_of_critical [CompactSpace B] [IsMani
   obtain ⟨T₀, -, hT₀⟩ := hO e₃.baseSet e₃.open_baseSet (fun y hy ↦ he₃b (Or.inl (Or.inl hy)))
     fun q ↦ by
       rcases (hP q).2.2.2 with h0 | h1
-      · rw [(φ q).image_closedBall_negativeExtend_of_manifoldMorseIndex_eq_zero h0
+      · rw [(φ q).descendingCell_eq_singleton_of_manifoldMorseIndex_eq_zero h0
           (Real.sqrt_nonneg _), singleton_subset_iff]
         exact he₃b (Or.inr ⟨⟨q, h0⟩, rfl⟩)
       · exact (hcell ⟨q, h1⟩ δ hδ.le (hδρ _) (hT q)).trans_subset fun y hy ↦
