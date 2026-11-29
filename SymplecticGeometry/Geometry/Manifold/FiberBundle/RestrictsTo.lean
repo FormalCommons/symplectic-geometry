@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Closed
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.PartitionOfUnity
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
 
@@ -123,9 +124,9 @@ chain rule, and so take the smoothness of the atlas as a hypothesis.
 
 The glued form is smooth by the library's
 `SmoothPartitionOfUnity.isSmoothForm_sum_finsupport_smul`, each term being smooth by
-`TauCeti.isSmoothForm_fun_smul_mpullback`. Its derivative on vertical vectors comes from the
-library's `SmoothPartitionOfUnity.mextDeriv_glueForms_apply_of_mem_ker`, and the naturality of the
-exterior derivative, Tau Ceti's `TauCeti.mpullback_mextDeriv_at`.
+`SmoothPartitionOfUnity.isSmoothForm_fun_smul_mpullback`. Its derivative on vertical vectors comes
+from the library's `SmoothPartitionOfUnity.mextDeriv_glueForms_apply_of_mem_ker`, and the
+naturality of the exterior derivative, Tau Ceti's `TauCeti.mpullback_mextDeriv_at`.
 
 ## References
 
@@ -543,11 +544,9 @@ theorem isSmoothForm_glueForm (hA : A.IsContMDiff ∞ IB IF IM)
     {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
     (σ : B → SmoothForm IF F V k) : TauCeti.IsSmoothForm IM ∞ (glueForm A ρ fun i ↦ (σ i).val) :=
   SmoothPartitionOfUnity.isSmoothForm_sum_finsupport_smul hA.contMDiff_proj.continuous fun i ↦
-    TauCeti.isSmoothForm_fun_smul_mpullback ((ρ i).contMDiff.comp hA.contMDiff_proj)
-      ((A.trivAt i).open_baseSet.preimage hA.contMDiff_proj.continuous)
-      ((tsupport_comp_subset_preimage _ hA.contMDiff_proj.continuous).trans
-        (preimage_mono (hρ i)))
-      (fun _ hx ↦ hA.contMDiffAt_snd_trivAt hx) (by simp) (σ i).isSmoothForm
+    SmoothPartitionOfUnity.isSmoothForm_fun_smul_mpullback hρ (fun i ↦ (A.trivAt i).open_baseSet)
+      hA.contMDiff_proj i (fun _ hx ↦ hA.contMDiffAt_snd_trivAt hx) le_rfl (by simp)
+      (σ i).isSmoothForm
 
 section Pullback
 
