@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Order.AbsoluteValue.Basic
+public import Mathlib.Analysis.Normed.Field.Basic
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
 import TauCeti.LinearAlgebra.Matrix.AbsoluteValue
 
 /-!
@@ -25,6 +27,7 @@ when `det A ≠ 0`.
 ## Main results
 
 * `Matrix.abv_cramer_apply_le`: the bound above.
+* `Matrix.norm_cramer_apply_le`: the same bound for the norm of a normed field.
 * `Matrix.mulVec_inv_det_smul_cramer`: Cramer's rule in the form `A ((det A)⁻¹ • cramer A b) = b`.
 -/
 
@@ -49,6 +52,14 @@ theorem abv_cramer_apply_le {A : Matrix n n R} {b : n → R} {abv : AbsoluteValu
     · simpa [updateCol_ne hj, hj] using hA l j
   · rw [Finset.prod_update_of_mem (Finset.mem_univ i), Finset.prod_const,
       Finset.card_sdiff_of_subset (by simp), Finset.card_singleton, Finset.card_univ]
+
+/-- If the entries of `A` have norm at most `x` and those of `b` at most `y`, then each entry of
+`cramer A b` has norm at most `n! * (y * x ^ (n - 1))`, where `n` is the size of `A`. -/
+theorem norm_cramer_apply_le {K : Type*} [NormedField K] {A : Matrix n n K} {b : n → K} {x y : ℝ}
+    (hA : ∀ i j, ‖A i j‖ ≤ x) (hb : ∀ j, ‖b j‖ ≤ y) (i : n) :
+    ‖cramer A b i‖ ≤ (Fintype.card n).factorial * (y * x ^ (Fintype.card n - 1)) := by
+  simpa [NormedField.toAbsoluteValue_apply] using
+    abv_cramer_apply_le (abv := NormedField.toAbsoluteValue K) hA hb i
 
 /-- **Cramer's rule.** If `det A ≠ 0`, then `x = (det A)⁻¹ • cramer A b` solves `A x = b`. -/
 theorem mulVec_inv_det_smul_cramer {K : Type*} [Field K] (A : Matrix n n K) (b : n → K)

@@ -12,7 +12,6 @@ public import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearMap
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
-import SymplecticGeometry.Analysis.Normed.Ring.Basic
 import SymplecticGeometry.LinearAlgebra.Matrix.Cramer
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
@@ -65,7 +64,7 @@ least `1` and the entries of `M` are at most `3`, so Cramer's rule solves `M x =
 * `SymplecticGeometry.gaussianDel_quadraticPerturbation_add`, `…_smul`,
   `SymplecticGeometry.fderiv_gaussianDel_quadraticPerturbation_add`, `…_smul`: both are complex
   linear in `w`.
-* `SymplecticGeometry.fderiv_gaussianDel_quadraticPerturbation_smul_apply`: `DW_w(z) (λ • u)` is
+* `SymplecticGeometry.fderiv_gaussianDel_quadraticPerturbation_apply_smul`: `DW_w(z) (λ • u)` is
   `λ` times `badParameterDeriv c (conj λ / λ) w z u`.
 * `SymplecticGeometry.quadraticPerturbation_mul_one_sub_eq_of_gaussianDel_eq`: the first
   equation determines `Q_w(z) (1 - c ‖z‖ ^ 2)` from its target and `A`.
@@ -341,7 +340,7 @@ theorem badParameterConst_apply (c : ℝ) (z u : EuclideanSpace ℂ σ) (μ : �
 `A = quadraticPerturbationMatrix w`. -/
 theorem quadraticPerturbation_mul_one_sub_eq_of_gaussianDel_eq
     {w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)} {p : EuclideanSpace ℂ σ}
-    (hw : ∀ i, gaussianDel c (quadraticPerturbation w) z i = p i) :
+    (hw : gaussianDel c (quadraticPerturbation w) z = p) :
     quadraticPerturbation w z * (1 - c * ‖z‖ ^ 2) = ∑ j, p j * z j -
       2⁻¹ * ∑ j, ∑ l, quadraticPerturbationMatrix w j l * z j * z l := by
   have hp : ∑ j, p j * z j = ∑ j, w (.inl j) * z j +
@@ -381,7 +380,7 @@ theorem badParameterDeriv_apply (c : ℝ) (μ : ℂ) (w : EuclideanSpace ℂ (σ
 
 /-- For `l ≠ 0`, the real derivative of `W_w = gaussianDel c (quadraticPerturbation w)` at `z`
 in the direction `l • u` is `l` times `badParameterDeriv c (conj l / l) w z u`. -/
-theorem fderiv_gaussianDel_quadraticPerturbation_smul_apply {l : ℂ} (hl : l ≠ 0)
+theorem fderiv_gaussianDel_quadraticPerturbation_apply_smul {l : ℂ} (hl : l ≠ 0)
     (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (z u : EuclideanSpace ℂ σ) (i : σ) :
     fderiv ℝ (gaussianDel c (quadraticPerturbation w)) z (l • u) i =
       l * badParameterDeriv c (conj l / l) w z u i := by
@@ -402,7 +401,7 @@ theorem fderiv_gaussianDel_quadraticPerturbation_smul_apply {l : ℂ} (hl : l �
 parameters is `∑ⱼ Aᵢⱼ uⱼ - c z̄ᵢ ∑ⱼ pⱼ uⱼ - γᵢ Q_w(z)`, with `A = quadraticPerturbationMatrix w`,
 `Q_w = quadraticPerturbation w` and `γ = badParameterVector c z u μ`. -/
 theorem badParameterDeriv_eq_of_gaussianDel_eq {w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)}
-    {p : EuclideanSpace ℂ σ} (hw : ∀ i, gaussianDel c (quadraticPerturbation w) z i = p i)
+    {p : EuclideanSpace ℂ σ} (hw : gaussianDel c (quadraticPerturbation w) z = p)
     (i : σ) :
     badParameterDeriv c μ w z u i =
       ∑ j, quadraticPerturbationMatrix w i j * u j - c * conj (z i) * ∑ j, p j * u j -
@@ -428,7 +427,7 @@ second equation is `M x + badParameterConst c z u μ p B`, where `M = badParamet
 `A`, and `B` is `A` with its `k`-th row and column replaced by zero. -/
 theorem badParameterDeriv_eq_badParameterMatrix_mulVec_add (hz : c * ‖z‖ ^ 2 ≠ 1)
     (hu : u k = 1) {w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)} {p : EuclideanSpace ℂ σ}
-    (hw : ∀ i, gaussianDel c (quadraticPerturbation w) z i = p i) (i : σ) :
+    (hw : gaussianDel c (quadraticPerturbation w) z = p) (i : σ) :
     badParameterDeriv c μ w z u i =
       (badParameterMatrix c z u μ k *ᵥ fun j ↦ w (.inr s(k, j))) i +
         badParameterConst c z u μ p
@@ -541,8 +540,8 @@ theorem norm_badParameterVector_apply_le
   have hc := abs_nonneg c
   have hzj (j : σ) : ‖z j‖ ≤ r := PiLp.norm_apply_le z j
   have hS : ‖∑ l, conj (z l) * u l‖ ≤ n * r := by
-    simpa using norm_sum_mul_le_card_mul (f := fun l ↦ conj (z l)) hr
-      (fun l ↦ (Complex.norm_conj _).trans_le (hzj l)) hu
+    simpa using norm_sum_le_of_le Finset.univ fun l _ ↦
+      norm_mul_le_of_le ((Complex.norm_conj _).trans_le (hzj l)) (hu l)
   rw [badParameterVector_apply]
   refine (norm_add_le _ _).trans ?_
   simp only [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, Complex.norm_conj, sq_abs]
@@ -585,8 +584,10 @@ theorem one_le_norm_det_badParameterMatrix
   have key : ‖(badParameterMatrix c z u μ k).det - 2‖ ≤ 3 / 4 := by
     rw [det_badParameterMatrix hk, add_sub_cancel_left, norm_div, norm_mul,
       div_le_iff₀ hD₀]
-    have h₁ := norm_sum_mul_le_card_mul hr hzj hγ
-    have h₂ := norm_sum_mul_le_card_mul zero_le_one hu hγ
+    have h₁ : ‖∑ j, z j * γ j‖ ≤ n * (r * (2 * (|c| + 1))) := by
+      simpa using norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hzj j) (hγ j)
+    have h₂ : ‖∑ j, u j * γ j‖ ≤ n * (1 * (2 * (|c| + 1))) := by
+      simpa using norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hu j) (hγ j)
     have h₃ : ‖2 * ∑ j, z j * γ j - z k * ∑ j, u j * γ j‖ ≤ 6 * n * r * (|c| + 1) := by
       refine (norm_sub_le _ _).trans ?_
       rw [norm_mul, norm_mul, Complex.norm_ofNat]
@@ -669,12 +670,8 @@ theorem badParameterMatrix_mulVec_inv_det_smul_cramer
   rw [norm_smul, norm_inv]
   refine (mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀ hdet)).trans ?_
   refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ ?_
-  -- the norm of `ℂ`, as an absolute value: its coercion to a function is `norm` by definition,
-  -- so the bounds in norm are bounds in this absolute value
-  have := abv_cramer_apply_le (abv := IsAbsoluteValue.toAbsoluteValue (norm : ℂ → ℝ))
-    (A := M) (b := y) (x := 3) (y := ‖y‖)
-    (norm_badParameterMatrix_apply_le hz hu hμ) (norm_le_pi_norm y) i
-  refine this.trans ?_
+  refine (norm_cramer_apply_le (norm_badParameterMatrix_apply_le hz hu hμ)
+    (norm_le_pi_norm y) i).trans ?_
   rw [mul_comm (‖y‖), ← mul_assoc]
   gcongr
   exacts [by norm_num, Nat.sub_le _ _]
