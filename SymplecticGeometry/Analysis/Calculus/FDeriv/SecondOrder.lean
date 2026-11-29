@@ -11,6 +11,7 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import TauCeti.Analysis.Calculus.SecondOrderExpansion
 
 /-!
@@ -21,9 +22,12 @@ Let `D : E → F →L[ℝ] ℝ` (typically the derivative of a function, read on
 derivatives `B` and `A`. Both sides of an inequality `K * (‖Y u‖ ^ 2 + (D u e) ^ 2) ≤ D u (Y u)`,
 for `u` near `x₀`, vanish to second order at `x₀`; dividing by `s ^ 2` along `u = x₀ + s • v`
 and letting `s → 0` gives `K * (‖A v‖ ^ 2 + (B v e) ^ 2) ≤ B v (A v)`
-(`HasFDerivAt.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually`). Both this and the fourth
-order below pass to the limit along a rescaled curve in the same way
-(`Filter.Tendsto.mul_norm_sq_add_sq_apply_le_apply_of_tendsto_smul`).
+(`HasFDerivAt.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually`). For `0 ≤ K`, the same holds
+with the operator norms `‖D u‖` and `‖B v‖` in place of the values at `e`
+(`HasFDerivAt.mul_norm_sq_add_opNorm_sq_le_apply_apply_of_eventually`), by taking the supremum over
+`‖e‖ ≤ 1` (`ContinuousLinearMap.mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one`). The
+second-order inequality and the fourth-order one below pass to the limit along a rescaled curve
+in the same way (`Filter.Tendsto.mul_norm_sq_add_sq_apply_le_apply_of_tendsto_smul`).
 
 If moreover `D` and `Y` are `C³` at `x₀` and a vector `e₀` lies in the kernels of `B` and `A`, both
 sides vanish to fourth order along the parabola `u = x₀ + s • e₀ + s ^ 2 • w`: there
@@ -93,6 +97,20 @@ theorem HasFDerivAt.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually {D : E
     have := hℓ.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds (s := {0}ᶜ))
     rwa [hℓ₀] at this
   exact hℓt.mul_norm_sq_add_sq_apply_le_apply_of_tendsto_smul hDℓ hYℓ h
+
+/-- **An inequality between vanishing derivatives, at second order, in operator norm.** Let
+`D : E → F →L[ℝ] ℝ` and `Y : E → F` vanish at `x₀`, with derivatives `B` and `A` there, and let
+`0 ≤ K`. If `K * (‖Y u‖ ^ 2 + ‖D u‖ ^ 2) ≤ D u (Y u)` for every `u` near `x₀`, then
+`K * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for every `v`. -/
+theorem HasFDerivAt.mul_norm_sq_add_opNorm_sq_le_apply_apply_of_eventually
+    {D : E → F →L[ℝ] ℝ} {Y : E → F} {x₀ : E} {B : E →L[ℝ] F →L[ℝ] ℝ} {A : E →L[ℝ] F}
+    (hD : HasFDerivAt D B x₀) (hD₀ : D x₀ = 0) (hY : HasFDerivAt Y A x₀) (hY₀ : Y x₀ = 0)
+    {K : ℝ} (hK : 0 ≤ K) (h : ∀ᶠ u in 𝓝 x₀, K * (‖Y u‖ ^ 2 + ‖D u‖ ^ 2) ≤ D u (Y u)) (v : E) :
+    K * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v) :=
+  (B v).mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one fun _ he ↦
+    hD.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually hD₀ hY hY₀
+      (h.mono fun _ hu ↦
+        ContinuousLinearMap.mul_norm_sq_add_sq_apply_le_of_mul_norm_sq_add_opNorm_sq_le hK hu he) v
 
 
 /-! ### Fourth order, along a kernel direction -/

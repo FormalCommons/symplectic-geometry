@@ -28,8 +28,7 @@ along `v₀` is `(L z)_{i₀}² + s`. This is the first step of removing a birth
 gradient-like field together with the critical point of the function.
 
 The proof that `v₀` misses the range of `A = DV 0` passes the inequality to second order at `0`
-with `HasFDerivAt.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually` and
-`ContinuousLinearMap.mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one`: with `B` the Hessian of
+with `HasFDerivAt.mul_norm_sq_add_opNorm_sq_le_apply_apply_of_eventually`: with `B` the Hessian of
 `N` at `0`, `c (‖A v‖² + ‖B v‖²) ≤ B v (A v)` for every `v`. Since the kernel of `B` is the line
 through `v₀` (`BirthDeathChart.ker_fderiv_fderiv_normalForm_zero`), `B v₀ = 0`. If `A u = v₀`,
 then `c ‖B u‖² ≤ B u v₀ = B v₀ u = 0` by the symmetry of `B`, so `B u = 0`, and the inequality
@@ -84,17 +83,9 @@ theorem exists_comp_fderiv_eq_zero_and_apply_eq_one
   have hB : HasFDerivAt (fderiv ℝ φ.normalForm) B 0 :=
     φ.contDiff_normalForm.contDiffAt.hasFDerivAt_fderiv (by simp)
   -- The inequality passes to the linearizations at `0`.
-  have hAB (v : E) : c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v) := by
-    refine (B v).mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one fun e he ↦ ?_
-    refine hB.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually φ.fderiv_normalForm_zero
-      hV.hasFDerivAt hV0 ?_ v
-    filter_upwards [h] with z hz
-    have hle : fderiv ℝ φ.normalForm z e ^ 2 ≤ ‖fderiv ℝ φ.normalForm z‖ ^ 2 := by
-      rw [← sq_abs, ← Real.norm_eq_abs]
-      exact pow_le_pow_left₀ (norm_nonneg _)
-        (((fderiv ℝ φ.normalForm z).le_opNorm e).trans (mul_le_of_le_one_right (norm_nonneg _)
-          he)) 2
-    nlinarith
+  have hAB (v : E) : c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v) :=
+    hB.mul_norm_sq_add_opNorm_sq_le_apply_apply_of_eventually φ.fderiv_normalForm_zero
+      hV.hasFDerivAt hV0 hc.le h v
   have hBv₀ : B v₀ = 0 := by
     rw [← ContinuousLinearMap.coe_coe B, ← LinearMap.mem_ker, ker_fderiv_fderiv_normalForm_zero]
     exact Submodule.mem_span_singleton_self v₀
