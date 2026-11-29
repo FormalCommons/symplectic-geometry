@@ -293,16 +293,10 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
     have h := (J.toContMDiff ⊤).chartPushforward_apply_chartPushforward_apply
       (D.chart k x).toOpenPartialHomeomorph hzt hψ hψs v
     rwa [SmoothAlmostComplexStructure.toContMDiff_chartPushforward] at h
-  have hℓ (v : StdSpace ι) : ℓ v = (2⁻¹ : ℝ) • (D.connectionReading k x s z v -
-      Complex.I * D.connectionReading k x s z (Jz v)) := by
-    rw [complexLinearPartContinuousLinearMap_apply_apply, complexLinearPart_apply]
-    simp
-  have hℓJ (v : StdSpace ι) : ℓ (Jz v) = Complex.I • ℓ v := by
-    rw [hℓ, hℓ, hJJ, map_neg, smul_eq_mul]
-    simp only [Complex.real_smul]
-    ring_nf
-    rw [Complex.I_sq]
-    ring
+  have hℓJ := isComplexLinear_complexLinearPartContinuousLinearMap
+    (ContinuousLinearMap.ext hJJ) (Complex.smulIEquiv_comp_smulIEquiv ℂ)
+    (D.connectionReading k x s z)
+  rw [Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at hℓJ
   have hdi (i : ι) : D.delReading k x s z i =
       ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
     rw [delReading_def, PiLp.toLp_apply]
@@ -325,13 +319,7 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
   constructor
   · intro h0
     ext u
-    -- The derivative of the inverse chart at `z` is onto.
-    have hleft : ∀ q, (D.chart k x) ((D.chart k x).symm z) = q →
-        mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm q
-          (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) ((D.chart k x).symm z) u) = u := by
-      rintro q rfl
-      exact (D.chart k x).mfderiv_symm_apply_mfderiv_apply (by simp) hy u
-    rw [← hleft z ((D.chart k x).right_inv hzt)]
+    rw [← (D.chart k x).mfderiv_symm_apply_mfderiv_apply_of_mem_target (by simp) hzt u]
     have hmk (w : StdSpace ι) : AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
         ((PowerModel.toComplex (k := k)).symm (ℓ w)) = 0 := by
       rw [h0, zero_apply, map_zero, ← AssociatedBundle.mkLinearIsometryEquiv_apply (𝕜 := ℂ),
@@ -388,14 +376,11 @@ theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     ext i
     rw [delReading_apply, hJ, LinearMap.coe_toContinuousLinearMap, PiLp.toLp_apply,
       modelDel_apply_eq_complexLinearPart, connectionReading_def]
-  -- The model `∂` is complex linear for `J₀`.
-  have hJ₀ (v : StdSpace ι) : modelDel (D.reading k x s) 0 (stdComplexStructure ι v) =
-      Complex.I * modelDel (D.reading k x s) 0 v := by
-    rw [modelDel_apply, modelDel_apply, AlmostComplexStructure.apply_apply, map_neg]
-    simp only [Complex.real_smul]
-    ring_nf
-    rw [Complex.I_sq]
-    ring
+  have hJ₀ := isComplexLinear_complexLinearPartContinuousLinearMap
+    (stdComplexStructure ι).toContinuousLinearMap_mul_self (Complex.smulIEquiv_comp_smulIEquiv ℂ)
+    (modelConnection (D.reading k x s) 0)
+  rw [← modelDel_def, LinearMap.coe_toContinuousLinearMap,
+    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at hJ₀
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs,
     norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single hJ₀, hdel]
 
