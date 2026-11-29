@@ -34,10 +34,11 @@ The holonomy flux depends only on the loop on `[0, 1]` (`holonomyFlux_congr`), a
 parametrization (`holonomyFlux_reparam`, from
 `TauCeti.IsEhresmannConnection.parallelTransportIn_comp`). Since `TauCeti.endpointFlux σ` is a
 homomorphism, a curve whose holonomy is the composite of two holonomies in `G_σ` has the sum of
-their holonomy fluxes. The holonomy around the loop concatenation `TauCeti.loopConcat γ₁ γ₂` of
-two loops is such a composite (`TauCeti.IsEhresmannConnection.parallelTransportIn_loopConcat`),
-so for a symplectic connection with symplectic trivializations along loops its holonomy flux is
-the sum of those of `γ₁` and `γ₂`.
+their holonomy fluxes. The holonomy around the loop concatenation
+`SymplecticGeometry.loopConcat γ₁ γ₂` of two loops is such a composite
+(`TauCeti.IsEhresmannConnection.parallelTransportIn_loopConcat`), so for a symplectic
+connection with symplectic trivializations along loops its holonomy flux is the sum of those of
+`γ₁` and `γ₂`.
 
 On a closed fibre with `σ` symplectic, the kernel of the endpoint flux is the Hamiltonian group
 (`TauCeti.ker_endpointFlux'`). So `holonomyFlux` vanishes exactly when the holonomy is
@@ -63,8 +64,9 @@ all smooth `1`-periodic loops; over a connected base the loops at one point suff
   holonomies lie in the isotopy stabilizer, a curve whose holonomy is their composite has the sum
   of their holonomy fluxes.
 * `TauCeti.IsEhresmannConnection.IsSymplectic.holonomyFlux_concat`: for a symplectic connection
-  with symplectic trivializations along loops, the loop concatenation `TauCeti.loopConcat γ₁ γ₂`
-  of two smooth `1`-periodic loops at one point has the sum of their holonomy fluxes.
+  with symplectic trivializations along loops, the loop concatenation
+  `SymplecticGeometry.loopConcat γ₁ γ₂` of two smooth `1`-periodic loops at one point has the sum
+  of their holonomy fluxes.
 * `TauCeti.IsEhresmannConnection.holonomyFlux_eq_zero_iff`: on a closed fibre with `σ`
   nondegenerate, it vanishes exactly when the holonomy is a Hamiltonian diffeomorphism;
   `IsSymplectic.holonomyFlux_eq_zero_iff_exists_mem_hamiltonianGroup` is the form for a smooth
@@ -248,16 +250,16 @@ variable [CompleteSpace EF] [BoundarylessManifold IF F] {A : MapFiber.Atlas F pr
 symplectic Ehresmann connection on a proper map with a smooth atlas `A` that has symplectic
 trivializations along loops, and `γ₁ γ₂` smooth `1`-periodic loops at the same point, which lies
 in the base set of the chart `A.trivAt b`. Read in `A.trivAt b`, the holonomy flux of their loop
-concatenation `TauCeti.loopConcat γ₁ γ₂`, a smooth `1`-periodic loop at that point
-(`ContMDiff.loopConcat`, `TauCeti.loopConcat_periodic`, `TauCeti.loopConcat_zero`), is the sum
-of those of `γ₁` and of `γ₂`. -/
+concatenation `SymplecticGeometry.loopConcat γ₁ γ₂`, a smooth `1`-periodic loop at that point
+(`ContMDiff.loopConcat`, `SymplecticGeometry.loopConcat_periodic`,
+`SymplecticGeometry.loopConcat_zero`), is the sum of those of `γ₁` and of `γ₂`. -/
 theorem IsSymplectic.holonomyFlux_concat {hD : IsEhresmannConnection IM IB ∞ proj D}
     {σ : closedForms IF F 2} (h : hD.IsSymplectic A σ.val) (hfp : IsProperMap proj)
     (hA : A.IsContMDiff ∞ IB IF IM) (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ.val)
     {γ₁ γ₂ : ℝ → B} (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₁) (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₂)
     (hγ₁p : Periodic γ₁ 1) (hγ₂p : Periodic γ₂ 1) (h₀ : γ₁ 0 = γ₂ 0) {b : B}
     (hb : γ₁ 0 ∈ (A.trivAt b).baseSet) :
-    hD.holonomyFlux σ (A.trivAt b) (loopConcat γ₁ γ₂) =
+    hD.holonomyFlux σ (A.trivAt b) (SymplecticGeometry.loopConcat γ₁ γ₂) =
       hD.holonomyFlux σ (A.trivAt b) γ₁ + hD.holonomyFlux σ (A.trivAt b) γ₂ := by
   have hb₂ : γ₂ 0 ∈ (A.trivAt b).baseSet := h₀ ▸ hb
   have hf : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj := hA.contMDiff_proj.of_le (by simp)
