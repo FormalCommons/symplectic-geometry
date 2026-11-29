@@ -16,6 +16,8 @@ whose `else` branch is the larger value (`ite_le_of_le`).
 
 public section
 
+namespace SymplecticGeometry
+
 variable {α : Type*} [Preorder α]
 
 /-- If `a ≤ b`, then `if p then a else b` is at most `b`, whichever branch is taken. -/
@@ -24,5 +26,7 @@ theorem ite_le_of_le {p : Prop} [Decidable p] {a b : α} (h : a ≤ b) :
   by_cases hp : p
   · rw [ite_eq_left hp]; exact h
   · rw [ite_eq_right hp]
+
+end SymplecticGeometry
 
 end
