@@ -454,7 +454,7 @@ There are a compact `K ⊆ U` with `p` in its interior and a Weinstein homotopy
 `t ↦ (ω, X t, f t)` with `X 0 = X` and `f 0 = f`, such that every `X t` equals `X` and every
 `f t` equals `f` off `K`, the values of every `f t` on `K` lie within `ε` of `f p`, the only
 critical point of any `f t` in `K` is `p`, `f 1` has no critical point in `K`, and every regular
-value of `f` farther than `ε` from `f p` is a regular value of every `f t`. -/
+value of `f` at distance at least `ε` from `f p` is a regular value of every `f t`. -/
 theorem exists_isWeinsteinHomotopy_notMem_criticalPoints_of_birthDeathChart
     (hW : IsWeinsteinStructure ω X f) {p : M} (φ : BirthDeathChart E f p) {U : Set M}
     (hU : IsOpen U) (hpU : p ∈ U) {ε : ℝ} (hε : 0 < ε) :
