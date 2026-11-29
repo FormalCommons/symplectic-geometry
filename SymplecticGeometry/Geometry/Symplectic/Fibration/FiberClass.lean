@@ -162,11 +162,11 @@ theorem IsSymplectic.deRhamCohomology_map_parallelTransportInDiffeomorph_eq
   set e₀ := A.trivAt b₀
   set e := A.trivAt b
   set T₁ := hD.parallelTransportInDiffeomorph e₀ e γ₁ 0 1 le_top
-    (hA.contMDiff_proj.of_le (by simp)) hfp (hγ₁.of_le (by simp)) (hA.isContMDiff_trivAt b₀) (hA.isContMDiff_trivAt b)
-    hs₁ ht₁
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hγ₁.of_le (by simp)) (hA.isContMDiff_trivAt b₀)
+    (hA.isContMDiff_trivAt b) hs₁ ht₁
   set T₂ := hD.parallelTransportInDiffeomorph e₀ e γ₂ 0 1 le_top
-    (hA.contMDiff_proj.of_le (by simp)) hfp (hγ₂.of_le (by simp)) (hA.isContMDiff_trivAt b₀) (hA.isContMDiff_trivAt b)
-    hs₂ ht₂
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hγ₂.of_le (by simp)) (hA.isContMDiff_trivAt b₀)
+    (hA.isContMDiff_trivAt b) hs₂ ht₂
   -- The loop of the two paths, and its holonomy read in `e₀`.
   obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ := hD.exists_periodic_parallelTransport_eq le_top hf hfp le_rfl
     hγ₁ hγ₂ h₀ h₁
@@ -222,7 +222,8 @@ theorem IsSymplectic.fiberClass_def {hD : IsEhresmannConnection IM IB ∞ proj D
         deRhamCohomology.map
           (hD.parallelTransportInDiffeomorph (A.trivAt p) (A.trivAt b₀) hγ.choose 0 1 le_top
             (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.choose_spec.1.of_le (by simp))
-            (hA.isContMDiff_trivAt p) (hA.isContMDiff_trivAt b₀) (by rw [hγ.choose_spec.2.1]; exact hb)
+            (hA.isContMDiff_trivAt p) (hA.isContMDiff_trivAt b₀)
+            (by rw [hγ.choose_spec.2.1]; exact hb)
             (by rw [hγ.choose_spec.2.2]; exact A.mem_baseSet_trivAt b₀))
           (Diffeomorph.contMDiff _) k c
       else 0 :=
@@ -243,7 +244,8 @@ theorem IsSymplectic.fiberClass_eq (h : hD.IsSymplectic A σ) (hfp : IsProperMap
       deRhamCohomology.map
         (hD.parallelTransportInDiffeomorph (A.trivAt p) (A.trivAt b₀) γ 0 1 le_top
           (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp))
-          (hA.isContMDiff_trivAt p) (hA.isContMDiff_trivAt b₀) (h₀ ▸ hb) (h₁ ▸ A.mem_baseSet_trivAt b₀))
+          (hA.isContMDiff_trivAt p) (hA.isContMDiff_trivAt b₀) (h₀ ▸ hb)
+          (h₁ ▸ A.mem_baseSet_trivAt b₀))
         (Diffeomorph.contMDiff _) k c := by
   have hex : ∃ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ γ 0 = b ∧ γ 1 = b₀ := ⟨γ, hγ, h₀, h₁⟩
   simp only [fiberClass_def, hex, ↓reduceDIte]
@@ -329,8 +331,8 @@ theorem IsSymplectic.eventually_fiberClass_eq (h : hD.IsSymplectic A σ) (hfp : 
   have hη₁ : η 1 = b := h₀ _ (by norm_num)
   have hηe : MapsTo η (uIcc 0 1) (A.trivAt p).baseSet := fun t _ ↦ hγe _
   set Tη := hD.parallelTransportInDiffeomorph (A.trivAt p) (A.trivAt p) η 0 1 le_top
-    (hA.contMDiff_proj.of_le (by simp)) hfp (hη.of_le (by simp)) (hA.isContMDiff_trivAt p) (hA.isContMDiff_trivAt p)
-    (hηe left_mem_uIcc) (hηe right_mem_uIcc) with hTη
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hη.of_le (by simp)) (hA.isContMDiff_trivAt p)
+    (hA.isContMDiff_trivAt p) (hηe left_mem_uIcc) (hηe right_mem_uIcc) with hTη
   have hid : deRhamCohomology.map Tη Tη.contMDiff k = LinearMap.id :=
     hD.deRhamCohomology_map_parallelTransportInDiffeomorph_eq_id _ η 0 1 hA.contMDiff_proj hfp
       hη (hA.isContMDiff_trivAt p) hηe k

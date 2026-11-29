@@ -456,8 +456,8 @@ def holonomyDiffeotopy (hD : IsEhresmannConnection IM IB ∞ proj D)
   Diffeotopy.ofContMDiff
     (fun s ↦ hD.parallelTransportInDiffeomorph e e (fun t ↦ Δ (s, t)) 0 1 le_top
       (hf.of_le (by simp)) hfp
-      ((hΔ.contMDiff_slice _).of_le (by simp)) he he_symm he
-      he_symm ((hΔ.apply_seam s).symm ▸ hx) ((hΔ.apply_seam_one s).symm ▸ hx))
+      ((hΔ.contMDiff_slice _).of_le (by simp)) ⟨he, he_symm⟩ ⟨he, he_symm⟩
+        ((hΔ.apply_seam s).symm ▸ hx) ((hΔ.apply_seam_one s).symm ▸ hx))
     (by simpa only [coe_parallelTransportInDiffeomorph] using
       hD.contMDiff_parallelTransportIn_isSmoothDisc hf hfp he he_symm hΔ hx)
     fun v ↦ by
@@ -484,8 +484,8 @@ theorem timeSlice_holonomyDiffeotopy (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e
     (hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx).timeSlice s =
       hD.parallelTransportInDiffeomorph e e (fun t ↦ Δ (s, t)) 0 1 le_top
         (hf.of_le (by simp)) hfp
-        ((hΔ.contMDiff_slice _).of_le (by simp)) he he_symm he
-        he_symm ((hΔ.apply_seam s).symm ▸ hx) ((hΔ.apply_seam_one s).symm ▸ hx) :=
+        ((hΔ.contMDiff_slice _).of_le (by simp)) ⟨he, he_symm⟩ ⟨he, he_symm⟩
+        ((hΔ.apply_seam s).symm ▸ hx) ((hΔ.apply_seam_one s).symm ▸ hx) :=
   by rw [holonomyDiffeotopy, Diffeotopy.timeSlice_ofContMDiff]
 
 /-- **The holonomy diffeotopy ends at the holonomy.** The final map of the holonomy diffeotopy of
@@ -495,8 +495,8 @@ diffeomorphism. -/
 theorem final_holonomyDiffeotopy (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e.baseSet) :
     (hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx).final =
       hD.parallelTransportInDiffeomorph e e (fun t ↦ Δ (1, t)) 0 1 le_top (hf.of_le (by simp))
-        hfp ((hΔ.contMDiff_slice _).of_le (by simp)) he
-        he_symm he he_symm ((hΔ.apply_seam 1).symm ▸ hx) ((hΔ.apply_seam_one 1).symm ▸ hx) := by
+        hfp ((hΔ.contMDiff_slice _).of_le (by simp)) ⟨he, he_symm⟩ ⟨he, he_symm⟩
+        ((hΔ.apply_seam 1).symm ▸ hx) ((hΔ.apply_seam_one 1).symm ▸ hx) := by
   rw [Diffeotopy.final_def, timeSlice_holonomyDiffeotopy]
   simp only [Set.Icc.coe_one]
 
