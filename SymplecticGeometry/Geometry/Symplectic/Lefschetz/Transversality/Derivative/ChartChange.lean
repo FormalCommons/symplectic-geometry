@@ -774,11 +774,12 @@ theorem norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le [I.Boundaryle
     _ = _ := by ring
 
 /-- The step of `exists_norm_wirtingerDeriv_quotientDel_le` on the side of `quotientDel`: for
-`e = complexToRealEuclideanIsometry ι`, `q = f / h` and `M2 = d²q_z`, the vector of Wirtinger
-derivatives of `(f ∘ e) / (h ∘ e)` has, at `e⁻¹ z` in the direction `v`, the coordinates of half
-of `A (M2 (e v)) - i • A (M2 (J₀ (e v)))`, for `A` the complex-linear part for `J₀`, since its
-coordinates are the values of the flat `∂` of `q`
-(`wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`). -/
+`e = complexToRealEuclideanIsometry ι`, `q = f / h`, `M2 = d²q_z` and `A` the complex-linear part
+for `J₀`, the Wirtinger derivative at `e⁻¹ z`, in the direction `v`, of the vector of Wirtinger
+derivatives of `(f ∘ e) / (h ∘ e)` has norm at most `√(card ι) / 2` times that of
+`A (M2 (e v)) - i • A (M2 (J₀ (e v)))`: that vector is the coordinates of the flat `∂` of `q`
+(`wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`), so its Wirtinger derivative is half
+the coordinates of that map. -/
 private theorem norm_wirtingerDeriv_quotientDel_comp_le [DecidableEq ι] {f h : StdSpace ι → ℂ}
     {z : StdSpace ι} (hd : DifferentiableAt ℝ (fderiv ℝ (fun w ↦ f w / h w)) z)
     (v : EuclideanSpace ℂ ι) :
