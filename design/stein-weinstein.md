@@ -3476,9 +3476,9 @@ agree (forms pulled back by `Subtype.val`).
     completeness after changes near infinitely many points. Let `v` be a
     complete `C¹` field, under the hypotheses of
     `TauCeti.IsCompleteVectorField.of_eqOn_compl`, `U i` pairwise
-    disjoint open sets and `K i ⊆ U i` compact sets, locally finite, such
+    disjoint open sets and `K i ⊆ U i` compact sets such
     that every integral curve of `v` that starts in `K i` stays in `U i`
-    for `|t| ≤ 1`. Then every `C¹` field `w` equal to `v` off `⋃ i, K i`
+    for `t ∈ [0, 1]`. Then every `C¹` field `w` equal to `v` off `⋃ i, K i`
     is complete. Proof: a maximal integral curve of `w` defined on
     `[0, T)` passes from one `K i` to another only after following `v`
     out of `U i`, which takes time more than `1`; so it meets finitely
@@ -3488,10 +3488,10 @@ agree (forms pulled back by `Subtype.val`).
     whose complement has finite length, and large on them, is not
     complete.
     The companion lemma: near a zero `p` of `v`, every integral curve
-    stays in a given neighbourhood of `p` for `|t| ≤ 1`, by continuity of
+    stays in a given neighbourhood of `p` for `t` in a given compact set, by continuity of
     the flow. Names:
     `TauCeti.IsCompleteVectorField.of_eqOn_compl_iUnion` and
-    `TauCeti.IsCompleteVectorField.eventually_forall_mem_of_eq_zero`.
+    `TauCeti.eventually_forall_mem_of_eq_zero`.
     Expected size: 250 lines.
   - **18g4** (`Weinstein/Homotopy.lean`, existing): gluing local
     homotopies with disjoint supports. For `hW`, sets `U i`, `K i` as in
@@ -4337,15 +4337,15 @@ same sets. Steps:
    `k` and `y`, by the `3`-jet bound of asymptotic holomorphy carried
    over the ball (`IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`)
    and the bounds on the pushed-forward structure.
-3. Lemma 16 (`exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq`,
-   #10133), with `δ = η`, the radius `min 1 (η / (2 * c))` and
+3. Lemma 16 (#10133), in the form `exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq`,
+   with `δ = η`, a radius `0 < r ≤ 1` that depends only on `c` and `η`, and
    `finrank ℝ (StdSpace ι) = finrank ℝ (EuclideanSpace ℂ ι)`, gives a
    zero `z_a` with `‖z_a‖ ≤ 2 η⁻¹ κ⁻¹ C k ^ (-1/2)`; `a =
    (D.chart k y).symm z_a` is a zero of $\nabla's$ by
    `delReading_eq_zero_iff`, and `rescaledDist I k a y < ρ` for `k`
    large (`eventually_forall_rescaledDist_symm_le`).
 4. Separation: at a zero `a`, the same lemma in the chart at `a` makes
-   `0` the only zero in the ball of radius `min 1 (η / (2 * c))`; a zero
+   `0` the only zero in the ball of radius `r`; a zero
    `b` with `rescaledDist I k a b < 2 * ρ₁` lies in the image of that
    ball for `ρ₁` small, by the comparison of distances of
    `RescaledChart.lean` (`IsComparisonRadius`,

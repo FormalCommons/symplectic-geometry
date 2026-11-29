@@ -8,9 +8,8 @@ module
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import TauCeti.Analysis.Complex.Euclidean.Space
 import Mathlib.Algebra.MvPolynomial.CommRing
-import TauCeti.Algebra.MvPolynomial.Complex
 import TauCeti.Algebra.MvPolynomial.Degrees
-import SymplecticGeometry.Algebra.MvPolynomial.Degrees
+import SymplecticGeometry.Algebra.MvPolynomial.Complex
 
 /-!
 # Complex polynomials in real coordinates
@@ -39,8 +38,8 @@ imaginary part of `z i`. Products such as `conj (z i) * P(z)` are themselves pol
   coordinates of a vector of such quotients with a common denominator.
 
 The substitution `z = x + y I`, `conj z = x - y I` follows the proof of Tau Ceti's
-`TauCeti.isSemialgebraic_setOf_eval_sumElim_star_eq_zero`; the coefficientwise real and imaginary
-parts are those of `MvPolynomial.re_eval_ofReal` and `MvPolynomial.im_eval_ofReal`.
+`TauCeti.isSemialgebraic_setOf_eval_sumElim_star_eq_zero`; the real polynomials are then the
+coefficientwise real and imaginary parts `MvPolynomial.rePart` and `MvPolynomial.imPart`.
 The real polynomial for `|Q(x)|²` is the one that the proof of Tau Ceti's
 `MvPolynomial.measure_setOf_eval_ofReal_eq_zero` builds; the quotients then follow from
 `Complex.div_re` and `Complex.div_im`.
@@ -91,10 +90,9 @@ theorem exists_re_im_eval_sumElim_conj [Fintype σ] (q : MvPolynomial (σ ⊕ σ
     rw [← hQ_def, ← hLz]
     simp only [← coe_aeval_eq_eval]
     exact (comp_aeval_apply L (aeval _) q).symm
-  refine ⟨_, _, totalDegree_sum_monomial_le Q (fun d ↦ (Q.coeff d).re) |>.trans hQ,
-    totalDegree_sum_monomial_le Q (fun d ↦ (Q.coeff d).im) |>.trans hQ, fun z ↦ ?_⟩
-  rw [heval, re_eval_ofReal, im_eval_ofReal]
-  exact ⟨rfl, rfl⟩
+  exact ⟨rePart Q, imPart Q, (totalDegree_rePart_le Q).trans hQ,
+    (totalDegree_imPart_le Q).trans hQ, fun z ↦ by
+      rw [heval]; exact ⟨(eval_rePart Q _).symm, (eval_imPart Q _).symm⟩⟩
 
 /-- The real and imaginary parts of `P(z)`, for a complex polynomial `P` in `z : σ → ℂ`, are real
 polynomials of total degree at most that of `P` in the real coordinates
@@ -135,12 +133,11 @@ of a real polynomial of total degree at most twice that of `Q`. -/
 theorem exists_eval_eq_normSq_eval_ofReal (Q : MvPolynomial κ ℂ) :
     ∃ D : MvPolynomial κ ℝ, D.totalDegree ≤ 2 * Q.totalDegree ∧
       ∀ x : κ → ℝ, eval x D = Complex.normSq (eval (fun j ↦ (x j : ℂ)) Q) := by
-  refine ⟨(∑ d ∈ Q.support, monomial d (Q.coeff d).re) ^ 2 +
-    (∑ d ∈ Q.support, monomial d (Q.coeff d).im) ^ 2, ?_, fun x ↦ ?_⟩
+  refine ⟨rePart Q ^ 2 + imPart Q ^ 2, ?_, fun x ↦ ?_⟩
   · exact (totalDegree_add _ _).trans <| max_le
-      ((totalDegree_pow _ _).trans (Nat.mul_le_mul_left 2 (totalDegree_sum_monomial_le _ _)))
-      ((totalDegree_pow _ _).trans (Nat.mul_le_mul_left 2 (totalDegree_sum_monomial_le _ _)))
-  · simp only [map_add, map_pow, Complex.normSq_apply, ← re_eval_ofReal, ← im_eval_ofReal]
+      ((totalDegree_pow _ _).trans (Nat.mul_le_mul_left 2 (totalDegree_rePart_le _)))
+      ((totalDegree_pow _ _).trans (Nat.mul_le_mul_left 2 (totalDegree_imPart_le _)))
+  · simp only [map_add, map_pow, Complex.normSq_apply, eval_rePart, eval_imPart]
     ring
 
 /-- At a real point `x`, the real and imaginary parts of the quotients `P i (x) / Q(x)` of complex
@@ -158,21 +155,19 @@ theorem exists_forall_re_im_eval_div_eval_ofReal {ι : Type*} (P : ι → MvPoly
             eval x (N₁ i) / eval x D ∧
           (eval (fun j ↦ (x j : ℂ)) (P i) / eval (fun j ↦ (x j : ℂ)) Q).im =
             eval x (N₂ i) / eval x D := by
-  -- The polynomials of the real and imaginary parts of the coefficients.
-  let re' (R : MvPolynomial κ ℂ) : MvPolynomial κ ℝ := ∑ d ∈ R.support, monomial d (R.coeff d).re
-  let im' (R : MvPolynomial κ ℂ) : MvPolynomial κ ℝ := ∑ d ∈ R.support, monomial d (R.coeff d).im
-  have hmul (R S : MvPolynomial κ ℂ) (a b : (κ →₀ ℕ) → ℝ) :
-      ((∑ d ∈ R.support, monomial d (a d)) * ∑ d ∈ S.support, monomial d (b d)).totalDegree ≤
-        R.totalDegree + S.totalDegree :=
-    (totalDegree_mul _ _).trans
-      (add_le_add (totalDegree_sum_monomial_le _ _) (totalDegree_sum_monomial_le _ _))
+  have hmul {f g : MvPolynomial κ ℂ → MvPolynomial κ ℝ}
+      (hf : ∀ R, (f R).totalDegree ≤ R.totalDegree) (hg : ∀ R, (g R).totalDegree ≤ R.totalDegree)
+      (R S : MvPolynomial κ ℂ) : (f R * g S).totalDegree ≤ R.totalDegree + S.totalDegree :=
+    (totalDegree_mul _ _).trans (add_le_add (hf R) (hg S))
+  have hre := totalDegree_rePart_le (σ := κ)
+  have him := totalDegree_imPart_le (σ := κ)
   obtain ⟨D, hD, hDx⟩ := exists_eval_eq_normSq_eval_ofReal Q
-  refine ⟨fun i ↦ re' (P i) * re' Q + im' (P i) * im' Q,
-    fun i ↦ im' (P i) * re' Q - re' (P i) * im' Q, D,
-    fun i ↦ (totalDegree_add _ _).trans <| max_le (hmul _ _ _ _) (hmul _ _ _ _),
-    fun i ↦ (totalDegree_sub _ _).trans <| max_le (hmul _ _ _ _) (hmul _ _ _ _),
+  refine ⟨fun i ↦ rePart (P i) * rePart Q + imPart (P i) * imPart Q,
+    fun i ↦ imPart (P i) * rePart Q - rePart (P i) * imPart Q, D,
+    fun i ↦ (totalDegree_add _ _).trans <| max_le (hmul hre hre _ _) (hmul him him _ _),
+    fun i ↦ (totalDegree_sub _ _).trans <| max_le (hmul him hre _ _) (hmul hre him _ _),
     hD, fun x ↦ ⟨hDx x, fun i ↦ ?_⟩⟩
-  simp only [re', im', map_add, map_sub, map_mul, ← re_eval_ofReal, ← im_eval_ofReal, hDx,
+  simp only [map_add, map_sub, map_mul, eval_rePart, eval_imPart, hDx,
     Complex.div_re, Complex.div_im, add_div, sub_div, and_self]
 
 /-- At a real point `x`, the real and imaginary parts of the quotient `P(x) / Q(x)` of complex
