@@ -14,7 +14,6 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
@@ -311,8 +310,7 @@ theorem mfderivMkEquiv_smul_apply (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {
   -- the tangent spaces of `F` at `v` and at `h v` agree only by definition.
   -- The derivative of `w ↦ [p, w]` at `g • v`, which is `v`, is that at `v`.
   exact apply_eq_of_tangentSpaceCast (fun x u ↦ mfderiv IF (IB.prod IF) (fun w : F ↦
-    ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩) x u) (hv g)
-    (tangentSpaceCast_apply _ _ _)
+    ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩) x u) (hv g) rfl
 
 end TauCeti.AssociatedBundle
 
@@ -481,7 +479,7 @@ theorem coe_fixedPointVerticalEquiv_apply_of_mem (hn : n ≠ 0) (hv : ∀ g : G,
     (mfderiv_prodMk_right_apply _)).trans
     -- The derivative of `f` at `(b, g • v)`, which is `(b, v)`, is that at `(b, v)`.
     (apply_eq_of_tangentSpaceCast (fun y u ↦ mfderiv (IB.prod IF) (IB.prod IF) f y u)
-      (congrArg (Prod.mk b) (hv g)) (tangentSpaceCast_apply _ _ _))
+      (congrArg (Prod.mk b) (hv g)) rfl)
 
 end TauCeti.AssociatedBundle
 
