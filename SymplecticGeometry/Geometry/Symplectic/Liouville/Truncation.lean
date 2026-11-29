@@ -217,8 +217,7 @@ theorem completionHeight_toCompletion_neg {p : W} (hp : p ∈ (𝓡∂ (n + 1)).
     (setOf_completionHeight_eq (h := h) (by linarith [h.collarWidth_pos])).subset h0
   have hq0 : q.1 = 0 := mem_singleton_iff.1 hq
   obtain ⟨-, rfl⟩ := (h.completionEnd_eq_toCompletion_iff (by linarith [h.collarWidth_pos])).1 hqp
-  rw [show q = (0, q.2) from Prod.ext hq0 rfl, collarFlow_zero] at hp
-  exact (𝓡∂ (n + 1)).disjoint_interior_boundary.notMem_of_mem_left hp q.2.property
+  exact h.fst_ne_zero_of_collarFlow_mem_interior hp hq0
 
 /-- **The truncation as a set.** For `T ≥ 0`, the sublevel `{f ≤ T}` of
 `f = completionHeight` is the image of `W` together with the slab `[0, T] × ∂W` of the end. -/
