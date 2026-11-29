@@ -740,6 +740,7 @@ theorem complexAntilinearPartContinuousLinearMap_smulIEquiv_eq (J : V →L[ℝ] 
 
 /-- For multiplication by `i` on a complex normed space `W`, the continuous complex-linear
 part for `J` commutes with complex scalars: the part of `c • F` is `c •` the part of `F`. -/
+@[simp]
 theorem complexLinearPartContinuousLinearMap_smulIEquiv_complex_smul (J : V →L[ℝ] V) (c : ℂ)
     (F : V →L[ℝ] W) :
     complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) (c • F) =
@@ -750,6 +751,7 @@ theorem complexLinearPartContinuousLinearMap_smulIEquiv_complex_smul (J : V →L
 
 /-- For multiplication by `i` on a complex normed space `W`, the continuous complex-antilinear
 part for `J` commutes with complex scalars: the part of `c • F` is `c •` the part of `F`. -/
+@[simp]
 theorem complexAntilinearPartContinuousLinearMap_smulIEquiv_complex_smul (J : V →L[ℝ] V)
     (c : ℂ) (F : V →L[ℝ] W) :
     complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) (c • F) =
