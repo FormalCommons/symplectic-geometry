@@ -676,10 +676,8 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
       have h1 : ‖P‖ * (ρ / (‖P‖ + 1)) < ρ := by
         rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
         nlinarith [norm_nonneg P]
-      calc ‖P (Y 0)‖ ≤ ‖P‖ * ‖Y 0‖ := P.le_opNorm _
-        _ ≤ ‖P‖ * (ρ / (‖P‖ + 1)) := by
-          rw [hY0]
-          exact mul_le_mul_of_nonneg_left (hxb.le.trans (min_le_right _ _)) (norm_nonneg _)
+      calc ‖P (Y 0)‖ ≤ ‖P‖ * (ρ / (‖P‖ + 1)) :=
+            P.le_opNorm_of_le (by rw [hY0]; exact hxb.le.trans (min_le_right _ _))
         _ < ρ := h1
     have hw := hgraph Y hYi (fun t ht ↦ mem_closedBall_zero_iff.2 (hcx t ht).2) hPY.le
     refine ⟨Q (Y 0), by simpa [hQP] using hPY, ?_⟩

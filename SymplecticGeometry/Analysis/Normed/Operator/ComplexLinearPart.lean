@@ -144,7 +144,7 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [SeminormedAddCommGro
 `A + B` is bounded below by `c - b`. -/
 theorem sub_mul_norm_le_norm_add_apply {A B : E →L[𝕜] F} {c b : ℝ}
     (hA : ∀ v, c * ‖v‖ ≤ ‖A v‖) (hB : ‖B‖ ≤ b) (v : E) : (c - b) * ‖v‖ ≤ ‖(A + B) v‖ := by
-  have hBv := (B.le_opNorm v).trans (mul_le_mul_of_nonneg_right hB (norm_nonneg v))
+  have hBv := B.le_of_opNorm_le hB v
   have := norm_sub_le_norm_add (A v) (B v)
   rw [add_apply]
   linarith [hA v]
@@ -758,8 +758,8 @@ theorem TauCeti.norm_complexLinearPart_apply_sub_complexLinearPart_apply_le
     module
   rw [h, norm_smul, norm_neg, Real.norm_of_nonneg (by norm_num)]
   gcongr
-  calc ‖J' (F ((J₁ - J₂) v))‖ ≤ ‖F‖ * ‖(J₁ - J₂) v‖ := (hJ' _).trans (F.le_opNorm _)
-    _ ≤ ‖F‖ * (‖J₁ - J₂‖ * ‖v‖) := by gcongr; exact (J₁ - J₂).le_opNorm v
+  calc ‖J' (F ((J₁ - J₂) v))‖ ≤ ‖F‖ * (‖J₁ - J₂‖ * ‖v‖) :=
+        (hJ' _).trans (F.le_opNorm_of_le ((J₁ - J₂).le_opNorm v))
     _ = ‖F‖ * ‖J₁ - J₂‖ * ‖v‖ := by ring
 
 /-- Replacing the endomorphism `J₂` of the source by `J₁` moves the continuous complex-linear part
