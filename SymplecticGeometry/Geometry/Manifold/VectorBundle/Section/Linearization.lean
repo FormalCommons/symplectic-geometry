@@ -34,7 +34,11 @@ In a trivialization `e` of `E'`, the fibre coordinate of `L_x v` at a zero `x` i
 at `x` of the fibre coordinate of `s` in `e` (Tau Ceti's
 `TauCeti.continuousLinearMapAt_comp_sectionLinearization`), and the differentials of a function
 that is `C^1` at a point are continuous there on the pulled-back tangent bundle
-(`Bundle.Pullback.continuousAt_mfderiv_apply`).
+(`Bundle.Pullback.continuousAt_mfderiv_apply`). The fibre coordinate of `L_x v` is
+`TauCeti.snd_trivialization_sectionLinearization_apply`. For a `C^m` section of a `C^m` bundle
+and a `C^k` map `g`, with `k + 1 ≤ m`, the same argument with
+`Bundle.Pullback.contMDiffAt_mfderiv_apply` in place of the continuity lemma shows that the map
+is `C^k` (`SymplecticGeometry.contMDiff_sectionLinearization_pullback`).
 
 On a manifold whose model `I` has no boundary, the fibre coordinate of a section near a zero can
 also be read in the extended chart of `I`: its derivative there is the linearization read in the
@@ -82,6 +86,10 @@ second factor.
 
 * `SymplecticGeometry.continuous_sectionLinearization_pullback`: the linearization of a section
   along a continuous map into its zero set is continuous on the pulled-back tangent bundle.
+* `SymplecticGeometry.contMDiff_sectionLinearization_pullback`: along a `C^k` map into the zero
+  set of a `C^m` section, `k + 1 ≤ m`, it is `C^k` there.
+* `TauCeti.snd_trivialization_sectionLinearization_apply`: at a zero, the linearization read in
+  a trivialization is the derivative of the fibre coordinate of the section.
 * `TauCeti.hasFDerivAt_comp_extChartAt_symm_sectionLinearization`: at a zero, the fibre
   coordinate of a section read in the extended chart of a boundaryless model has derivative the
   linearization read in the trivialization.
@@ -120,6 +128,21 @@ variable {𝕜 EM HM M B F : Type*} {E : B → Type*} [NontriviallyNormedField �
   [∀ a, TopologicalSpace (E a)] [TopologicalSpace (TotalSpace F E)]
   [∀ a, AddCommGroup (E a)] [∀ a, Module 𝕜 (E a)] [FiberBundle F E] [VectorBundle 𝕜 F E]
   {e : Trivialization F (π F E)} [MemTrivializationAtlas e]
+
+omit [I.Boundaryless] in
+/-- At a zero `x` of a section `s` along `b`, the fibre coordinate in a trivialization `e` of the
+linearization of `s` applied to a tangent vector `w` is the derivative at `x`, applied to `w`, of
+the fibre coordinate of `s` in `e`. -/
+theorem snd_trivialization_sectionLinearization_apply {b : M → B} {s : ∀ y, E (b y)} {x : M}
+    (hb : ContinuousAt b x) (he : b x ∈ e.baseSet)
+    (hs : MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (e ⟨b y, s y⟩).2) x) (hzero : s x = 0)
+    (w : TangentSpace I x) :
+    (e ⟨b x, sectionLinearization (F := F) I b s x w⟩).2 =
+      mfderiv I 𝓘(𝕜, F) (fun y ↦ (e ⟨b y, s y⟩).2) x w := by
+  have hL := DFunLike.congr_fun (continuousLinearMapAt_comp_sectionLinearization hb he hs hzero) w
+  rwa [ContinuousLinearMap.comp_apply, e.continuousLinearMapAt_apply_of_mem 𝕜 he, mvfderiv,
+    ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    NormedSpace.fromTangentSpace_apply] at hL
 
 /-- On a manifold with a boundaryless model `I`, the fibre coordinates of a section along `b` at a
 zero `x`, read in the extended chart of `I` at `x`, have Fréchet derivative the linearization of
@@ -289,23 +312,52 @@ theorem continuous_sectionLinearization_pullback (hn : 1 ≤ n)
   have ht (x : X) (hx : x ∈ e.baseSet) : ContMDiffAt J 𝓘(𝕜, F') n t x :=
     ((e.contMDiffAt_iff (f := fun y ↦ TotalSpace.mk' F' y (s y)) (e.mem_source.2 hx)).1
       (hs x)).2
-  have key (y : Y) (hy : g y ∈ e.baseSet) (w : TangentSpace J (g y)) :
-      (e (TotalSpace.mk' F' (g y) (sectionLinearization (F := F') J _root_.id s (g y) w))).2 =
-        mfderiv J 𝓘(𝕜, F') t (g y) w := by
-    have hL := DFunLike.congr_fun (continuousLinearMapAt_comp_sectionLinearization
-      (b := _root_.id) (s := s) continuousAt_id hy ((ht _ hy).mdifferentiableAt
-        (zero_lt_one.trans_le hn).ne') (hgs y)) w
-    rwa [ContinuousLinearMap.comp_apply,
-      e.continuousLinearMapAt_apply_of_mem 𝕜 (b := _root_.id (g y)) hy, mvfderiv,
-      ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-      NormedSpace.fromTangentSpace_apply] at hL
   have heq : (fun p : TotalSpace V (g *ᵖ (TangentSpace J)) ↦ (e (TotalSpace.mk' F'
       (g p.proj) (sectionLinearization (F := F') J _root_.id s (g p.proj) p.snd))).2) =ᶠ[𝓝 p₀]
       fun p ↦ mfderiv J 𝓘(𝕜, F') t (g p.proj) p.snd := by
     filter_upwards [hproj.continuousAt.eventually_mem_baseSet_trivializationAt F' E'] with p hp
-    exact key p.proj hp p.snd
+    exact snd_trivialization_sectionLinearization_apply (b := _root_.id) continuousAt_id hp
+      ((ht _ hp).mdifferentiableAt (zero_lt_one.trans_le hn).ne') (hgs _) p.snd
   exact (Pullback.continuousAt_mfderiv_apply g
     (ht _ (mem_baseSet_trivializationAt F' E' _)) hn).congr heq.symm
+
+/-- **The linearization of a section along its zeros is smooth.** For a `C^m` section `s` of a
+`C^m` vector bundle `E'` over `X` and a `C^k` map `g : Y → X` into the zero set of `s`, with
+`k + 1 ≤ m`, the map `(y, v) ↦ (g y, L_{g y} v)` from the pull-back along `g` of the tangent
+bundle of `X` to the total space of `E'` is `C^k`, where `L_x` is the linearization of `s` at
+`x`. -/
+theorem contMDiff_sectionLinearization_pullback {EY HY K : Type*} [NormedAddCommGroup EY]
+    [NormedSpace 𝕜 EY] [TopologicalSpace HY] {IY : ModelWithCorners 𝕜 EY HY} [ChartedSpace HY Y]
+    [FunLike K Y X] [ContinuousMapClass K Y X] {k m : ℕ∞ω} [ContMDiffVectorBundle m F' E' J]
+    (hkm : k + 1 ≤ m) (hs : ContMDiff J (J.prod 𝓘(𝕜, F')) m fun x ↦ TotalSpace.mk' F' x (s x))
+    (g : K) (hg : ContMDiff IY J k g) (hgs : ∀ y, s (g y) = 0) :
+    ContMDiff (IY.prod 𝓘(𝕜, V)) (J.prod 𝓘(𝕜, F')) k
+      fun p : TotalSpace V ((g : Y → X) *ᵖ (TangentSpace J)) ↦
+        TotalSpace.mk' F' (g p.proj)
+          (sectionLinearization (F := F') J _root_.id s (g p.proj) p.snd) := by
+  have hm : m ≠ 0 := (lt_of_lt_of_le (by simp) hkm).ne'
+  intro p₀
+  have hproj : ContMDiff (IY.prod 𝓘(𝕜, V)) J k
+      fun p : TotalSpace V ((g : Y → X) *ᵖ (TangentSpace J)) ↦ g p.proj :=
+    hg.comp (contMDiff_proj _)
+  rw [contMDiffAt_totalSpace_iff]
+  refine ⟨hproj p₀, ?_⟩
+  set e := trivializationAt F' E' (g p₀.proj)
+  -- In `e`, the fibre coordinate of `L_x v` is the derivative at `x` of the fibre coordinate `t`
+  -- of `s`, a `C^m` function on the base set of `e`.
+  set t : X → F' := fun x ↦ (e ⟨x, s x⟩).2
+  have ht (x : X) (hx : x ∈ e.baseSet) : ContMDiffAt J 𝓘(𝕜, F') m t x :=
+    ((e.contMDiffAt_iff (f := fun y ↦ TotalSpace.mk' F' y (s y)) (e.mem_source.2 hx)).1
+      (hs x)).2
+  have heq : (fun p : TotalSpace V ((g : Y → X) *ᵖ (TangentSpace J)) ↦ (e (TotalSpace.mk' F'
+      (g p.proj) (sectionLinearization (F := F') J _root_.id s (g p.proj) p.snd))).2) =ᶠ[𝓝 p₀]
+      fun p ↦ mfderiv J 𝓘(𝕜, F') t (g p.proj) p.snd := by
+    filter_upwards [(hproj p₀).continuousAt.eventually_mem_baseSet_trivializationAt F' E']
+      with p hp
+    exact snd_trivialization_sectionLinearization_apply (b := _root_.id) continuousAt_id hp
+      ((ht _ hp).mdifferentiableAt hm) (hgs _) p.snd
+  exact (Pullback.contMDiffAt_mfderiv_apply g (hg p₀.proj)
+    (ht _ (mem_baseSet_trivializationAt F' E' _)) hkm).congr_of_eventuallyEq heq
 
 end SymplecticGeometry
 
