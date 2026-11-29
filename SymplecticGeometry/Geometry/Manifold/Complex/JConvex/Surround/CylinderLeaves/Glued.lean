@@ -35,6 +35,8 @@ This file proves that, on a rectangle `[u₃, u₄] × [r₁, r₂]` with `-64 �
   `(δ, ∞)` as the leaves of `χ`.
 * `SymplecticGeometry.continuousOn_iteratedDeriv_gluedLeafFamily`: the `r`-derivatives are jointly
   continuous on `[-64 δ², u₄] × [r₁, r₂]`, across `u = 1`.
+* `SymplecticGeometry.continuousOn_gluedLeafFamily_apply`: for `δ < r`, the map
+  `u ↦ gluedLeafFamily χ u r` is continuous on `[-64 δ², 1]`.
 * `SymplecticGeometry.gluedLeafFamily_lt`: below `u₄ > 1`, every leaf lies below the leaf `u₄`.
 * `SymplecticGeometry.gluedLeafFamily_eq_sqrt`: the leaves are standard wherever those of `χ` are.
 * `SymplecticGeometry.eventually_isConvexShapeAt_gluedLeafFamily`: for `u₂ > 1` close enough to
@@ -150,6 +152,15 @@ theorem continuousOn_iteratedDeriv_gluedLeafFamily {k : ℕ} {u₄ r₁ r₂ : �
   · rw [← Icc_union_Icc_eq_Icc (by nlinarith) h.le]
     exact hlow.union_prod_of_isClosed hhigh isClosed_Icc isClosed_Icc
 
+/-- If `χ` is continuous on `[-8 δ, 1] × (δ, ∞)`, then for `δ < r` the glued family at the radius
+`r`, `u ↦ gluedLeafFamily χ u r`, is continuous on `[-64 δ², 1]`. -/
+theorem continuousOn_gluedLeafFamily_apply (hδ : 0 ≤ δ)
+    (hcont : ContinuousOn (Function.uncurry χ) (Icc (-8 * δ) 1 ×ˢ Ioi δ)) (hr : δ < r) :
+    ContinuousOn (fun u ↦ gluedLeafFamily χ u r) (Icc (-64 * δ ^ 2) 1) := by
+  refine (hcont.comp ((continuous_signedSqrt.prodMk continuous_const).continuousOn)
+    fun u hu ↦ ⟨signedSqrt_mem_Icc_neg_eight_mul hδ hu, hr⟩).congr fun u hu ↦ ?_
+  simp [gluedLeafFamily_of_le_one hu.2]
+
 /-- If the leaves `ℓ ∈ [-8 δ, 1]` of `χ` lie below the top leaf `χ 1` on `(δ, ∞)`, then for
 `1 < u₄` every leaf `u ∈ [-64 δ², u₄)` of the glued family lies strictly below the leaf `u₄`
 there. -/
@@ -192,10 +203,9 @@ theorem eventually_isConvexShapeAt_gluedLeafFamily {γ r₁ : ℝ} (hδ : 0 ≤ 
   · rw [gluedLeafFamily_of_one_le h.le]
     exact hη' _ (by rw [abs_of_pos (by linarith)]; linarith [hu.2, hu₂.2]) _ ⟨hr, h'⟩
   · refine IsConvexShapeAt.congr_of_eventuallyEq
-      (isConvexShapeAt_sqrt_sub (a := 64) (c := -u) (by norm_num) (hδ.trans_lt hδr)
+      (isConvexShapeAt_sqrt_mul_sq_add (a := 64) (c := u) (by norm_num) (hδ.trans_lt hδr)
         (by nlinarith [hu.1])) ?_
     filter_upwards [Ioi_mem_nhds ((le_max_left γ r₁).trans_lt h')] with r' hr'
-    rw [sub_neg_eq_add]
     exact gluedLeafFamily_eq_sqrt hδ hstd hu.1 hr'.out.le
 
 /-- **Where the glued family is smooth in `(u, r)`.** Let `χ` be a family whose top leaf `χ 1`
