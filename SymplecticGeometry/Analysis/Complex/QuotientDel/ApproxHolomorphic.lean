@@ -218,9 +218,7 @@ theorem exists_norm_conjWirtingerDeriv_wirtingerDeriv_apply_le (A : ℝ) :
     ?_, ?_, ?_⟩
   · refine ((norm_wirtingerDeriv_apply_single_le h z i).trans ?_).trans hAC
     simpa using hD 1 (by norm_num)
-  · refine ((h2.norm_fderiv_wirtingerDeriv_apply_le _).trans ?_).trans hAC
-    rw [PiLp.norm_single, norm_one, mul_one]
-    exact hD 2 le_rfl
+  · exact ((h2.norm_fderiv_wirtingerDeriv_apply_single_le _).trans (hD 2 le_rfl)).trans hAC
   · refine (norm_conjWirtingerDeriv_wirtingerDeriv_apply_le h2 _ fun k ↦
       (norm_fderiv_le_jetNormAt (by norm_num) _ z).trans (hb z hz k)).trans ?_
     rw [PiLp.norm_single, norm_one, mul_one, mul_comm _ ε, mul_comm _ ε]
@@ -269,9 +267,7 @@ theorem exists_norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le (A
     ?_, ?_, ?_⟩
   · refine ((norm_wirtingerDeriv_apply_single_le _ z j).trans ?_).trans hAC
     simpa using hD 1 (by norm_num)
-  · refine ((hu.norm_fderiv_wirtingerDeriv_apply_le _).trans ?_).trans hAC
-    rw [PiLp.norm_single, norm_one, mul_one]
-    exact hD 2 le_rfl
+  · exact ((hu.norm_fderiv_wirtingerDeriv_apply_single_le _).trans (hD 2 le_rfl)).trans hAC
   · refine (norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le h3 _ _ fun k ↦
       (norm_iteratedFDeriv_le_jetNormAt le_rfl _ z).trans (hb z hz k)).trans ?_
     rw [PiLp.norm_single, norm_one, mul_one, PiLp.norm_single, norm_one, mul_one,

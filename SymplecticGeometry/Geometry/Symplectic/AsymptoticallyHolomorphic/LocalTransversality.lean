@@ -154,9 +154,7 @@ theorem norm_conjWirtingerDeriv_transversalityMap_le {f : EuclideanSpace ℂ σ 
   have hsome (j : σ) : ‖conjWirtingerDeriv
       (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single j 1)) z v‖ ≤ ε * ‖v‖ := by
     -- `∂̄` of `∂_j f` is `∂_j` of `∂̄f(·) v`, which the `C¹` bound on `∂̄f` controls.
-    simpa using (hf.norm_conjWirtingerDeriv_wirtingerDeriv_apply_apply_le
-      (EuclideanSpace.single j (1 : ℂ)) v).trans
-      (mul_le_mul_of_nonneg_right (hε1 v) (norm_nonneg _))
+    exact (hf.norm_conjWirtingerDeriv_wirtingerDeriv_apply_single_apply_le j v).trans (hε1 v)
   have hnone : ‖conjWirtingerDeriv (fun y ↦ transversalityMap f y none) z v‖ ≤
       (1 + 2 * Fintype.card σ) * ε * ‖v‖ := by
     have hsum : DifferentiableAt ℝ
