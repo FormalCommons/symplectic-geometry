@@ -143,7 +143,10 @@ The sets `{t ≤ γ², s ≤ (1 + γ)²}` are the handles of width `γ` around `
   `TauCeti.IsNondegenerateCriticalPoint.comp` and `TauCeti.morseIndex_comp`. Its differential
   at `p = (x + i y, w)` is `v ↦ 2 b (∑ⱼ yⱼ Im v₁ⱼ + Re ⟪w, v₂⟫) - 2 a ∑ⱼ xⱼ Re v₁ⱼ`
   (`SymplecticGeometry.fderiv_modelHandle_apply`), of norm at most `(2 |a| + 4 |b|) ‖p‖`
-  (`SymplecticGeometry.norm_fderiv_modelHandle_le`).
+  (`SymplecticGeometry.norm_fderiv_modelHandle_le`). This differential is linear in `p`:
+  `SymplecticGeometry.modelHandleBilin k m a b` is the symmetric bilinear form with
+  `B u v = d(bt - as)_u v` (`SymplecticGeometry.modelHandleBilin_comm`), and the function is
+  `z ↦ B z z / 2` (`SymplecticGeometry.modelHandleBilin_apply_self`).
 * `SymplecticGeometry.modelLevel k m`: the model level `φ₀ = 1 - s + 2 t`, which is `1` plus the
   model handle function with `a = 1` and `b = 2` (`SymplecticGeometry.modelLevel_eq`), from which
   its smoothness, its differential, its Levi form and its strict plurisubharmonicity follow,
@@ -1124,6 +1127,62 @@ theorem norm_fderiv_modelHandle_le (a b : ℝ)
         · exact h₃.trans hpv₂
         · exact h₁.trans hpv₁
     _ = (2 * |a| + 4 * |b|) * ‖p‖ * ‖v‖ := by ring
+
+section Bilin
+
+open scoped InnerProductSpace
+
+variable (k m) in
+/-- The **bilinear form of the model handle function**: `B u v` is the derivative of
+`b t - a s` at `u` in the direction `v`. The function is the quadratic form `z ↦ B z z / 2`
+(`SymplecticGeometry.modelHandleBilin_apply_self`). -/
+def modelHandleBilin (a b : ℝ) :
+    (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) →L[ℝ]
+      (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) →L[ℝ] ℝ :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fderiv ℝ (modelHandle k m a b)
+      map_add' := fun u v ↦ ContinuousLinearMap.ext fun w ↦ by
+        rw [add_apply, fderiv_modelHandle_apply, fderiv_modelHandle_apply,
+          fderiv_modelHandle_apply]
+        simp only [Prod.fst_add, Prod.snd_add, PiLp.add_apply, Complex.add_im, Complex.add_re,
+          inner_add_left, add_mul, Finset.sum_add_distrib, Complex.add_re]
+        ring
+      map_smul' := fun c u ↦ ContinuousLinearMap.ext fun w ↦ by
+        have hw : (⟪c • u.2, w.2⟫_ℂ).re = c * (⟪u.2, w.2⟫_ℂ).re := by
+          rw [RCLike.real_smul_eq_coe_smul (K := ℂ), inner_smul_left, RCLike.conj_ofReal,
+            ← RCLike.re_to_complex, RCLike.re_ofReal_mul, RCLike.re_to_complex]
+        rw [smul_apply, fderiv_modelHandle_apply, fderiv_modelHandle_apply, Prod.smul_snd, hw]
+        simp only [Prod.smul_fst, PiLp.smul_apply, Complex.smul_im, Complex.smul_re, smul_eq_mul,
+          RingHom.id_apply, mul_assoc, ← Finset.mul_sum]
+        ring }
+
+/-- The bilinear form of the model handle function is its derivative. -/
+theorem modelHandleBilin_apply (a b : ℝ)
+    (u v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    modelHandleBilin k m a b u v = fderiv ℝ (modelHandle k m a b) u v :=
+  (rfl)
+
+/-- The bilinear form of the model handle function is symmetric. -/
+theorem modelHandleBilin_comm (a b : ℝ)
+    (u v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    modelHandleBilin k m a b u v = modelHandleBilin k m a b v u := by
+  simp only [modelHandleBilin_apply, fderiv_modelHandle_apply, mul_comm (u.1 _).im,
+    mul_comm (u.1 _).re]
+  rw [← RCLike.re_to_complex, ← RCLike.re_to_complex, inner_re_symm]
+
+/-- The model handle function is half the quadratic form of its bilinear form:
+`B z z = 2 (b t - a s)`. -/
+theorem modelHandleBilin_apply_self (a b : ℝ)
+    (z : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    modelHandleBilin k m a b z z = 2 * modelHandle k m a b z := by
+  rw [modelHandleBilin_apply, fderiv_modelHandle_apply, modelHandle_def, shape_fst, shape_snd]
+  have h : (⟪z.2, z.2⟫_ℂ).re = ‖z.2‖ ^ 2 := by
+    rw [← RCLike.re_to_complex, inner_self_eq_norm_sq]
+  rw [h]
+  simp only [← sq]
+  ring
+
+end Bilin
 
 open scoped InnerProductSpace in
 /-- The Levi form of the model handle function `b t - a s` on `ℂᵏ × ℂᵐ` is
