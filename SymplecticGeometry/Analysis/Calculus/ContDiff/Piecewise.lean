@@ -15,12 +15,12 @@ Let `g` be `Cⁿ` on `ℝ`, let `f` be `Cⁿ` at every point past `a`, and let `
 For a cut `m ∈ (a, b)`, the function `fun x ↦ if x ≤ m then g x else f x` is then `Cⁿ` on all of
 `ℝ`: near each point left of `b` it is `g`, and near each point right of `a` it is `f`
 (`Set.EqOn.eventuallyEq_ite_le_left`, `Set.EqOn.eventuallyEq_ite_le_right`). The same holds at a
-single point, and on an open set where `g` is `Cⁿ` left of `b` and `f` right of `a`.
+single point, and on any set where `g` is `Cⁿ` left of `b` and `f` right of `a`.
 
 ## Main results
 
 * `contDiffAt_ite_le_of_eqOn`: the glued function is `Cⁿ` at a point.
-* `contDiffOn_ite_le_of_eqOn`: the glued function is `Cⁿ` on an open set.
+* `contDiffOn_ite_le_of_eqOn`: the glued function is `Cⁿ` on a set.
 * `contDiff_ite_le_of_eqOn`: the glued function is `Cⁿ`.
 -/
 
@@ -41,15 +41,22 @@ theorem contDiffAt_ite_le_of_eqOn {n : WithTop ℕ∞} {f g : ℝ → E} {a m b 
   · have hax : a < x := hm.1.trans (hm.2.trans_le hx)
     exact (hf hax).congr_of_eventuallyEq (hfg.symm.eventuallyEq_ite_le_right hm.2 hax)
 
-/-- Let `s` be open, `g` be `Cⁿ` on the part of `s` left of `b`, `f` be `Cⁿ` on the part of `s`
-right of `a`, and `f = g` on `(a, b)`. Then for `m ∈ (a, b)` the function that is `g` up to `m`
-and `f` beyond is `Cⁿ` on `s`. -/
+/-- Let `g` be `Cⁿ` on the part of `s` left of `b`, `f` be `Cⁿ` on the part of `s` right of `a`,
+and `f = g` on `(a, b)`. Then for `m ∈ (a, b)` the function that is `g` up to `m` and `f` beyond
+is `Cⁿ` on `s`. -/
 theorem contDiffOn_ite_le_of_eqOn {n : WithTop ℕ∞} {f g : ℝ → E} {a m b : ℝ} {s : Set ℝ}
-    (hs : IsOpen s) (hg : ContDiffOn ℝ n g (s ∩ Iio b)) (hf : ContDiffOn ℝ n f (s ∩ Ioi a))
+    (hg : ContDiffOn ℝ n g (s ∩ Iio b)) (hf : ContDiffOn ℝ n f (s ∩ Ioi a))
     (hfg : EqOn f g (Ioo a b)) (hm : m ∈ Ioo a b) :
-    ContDiffOn ℝ n (fun x ↦ if x ≤ m then g x else f x) s := fun _ hx ↦
-  (contDiffAt_ite_le_of_eqOn (fun h ↦ hg.contDiffAt ((hs.inter isOpen_Iio).mem_nhds ⟨hx, h⟩))
-    (fun h ↦ hf.contDiffAt ((hs.inter isOpen_Ioi).mem_nhds ⟨hx, h⟩)) hfg hm).contDiffWithinAt
+    ContDiffOn ℝ n (fun x ↦ if x ≤ m then g x else f x) s := by
+  intro x hx
+  rcases lt_or_ge x b with h | h
+  · have e := hfg.symm.eventuallyEq_ite_le_left hm.1.le h
+    exact ((contDiffWithinAt_inter (isOpen_Iio.mem_nhds h)).1
+      (hg x ⟨hx, h⟩)).congr_of_eventuallyEq (e.filter_mono nhdsWithin_le_nhds) e.eq_of_nhds
+  · have hax : a < x := hm.1.trans (hm.2.trans_le h)
+    have e := hfg.symm.eventuallyEq_ite_le_right hm.2 hax
+    exact ((contDiffWithinAt_inter (isOpen_Ioi.mem_nhds hax)).1
+      (hf x ⟨hx, hax⟩)).congr_of_eventuallyEq (e.filter_mono nhdsWithin_le_nhds) e.eq_of_nhds
 
 /-- If `g` is `Cⁿ`, `f` is `Cⁿ` at every point past `a`, and `f = g` on `(a, b)`, then for
 `m ∈ (a, b)` the function that is `g` up to `m` and `f` beyond is `Cⁿ`. -/

@@ -1134,7 +1134,7 @@ theorem exists_isConvexShapeAt_eq_struweShape_eq_linear {δ K d ℓ : ℝ} (hd :
     (hSJ.mono Ioo_subset_Icc_self).eventuallyEq_ite_le_left (by linarith) hx
   have hGJ : ∀ x, K * δ / 4 < x → G =ᶠ[𝓝 x] J := fun x hx ↦
     (hSJ.mono Ioo_subset_Icc_self).eventuallyEq_ite_le_right (by linarith) hx
-  refine ⟨G, contDiffOn_ite_le_of_eqOn isOpen_Ioi
+  refine ⟨G, contDiffOn_ite_le_of_eqOn
     ((contDiffOn_struweShape hδ hK₁.le _).mono inter_subset_left) hJs.contDiffOn
     (hSJ.symm.mono Ioo_subset_Icc_self) ⟨by linarith, by linarith⟩, fun r hr ↦ ?_, hGS,
     fun r hr ↦ ?_⟩
@@ -1187,7 +1187,7 @@ theorem exists_convexShape_surround {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
     filter_upwards [hχG x (by nlinarith), Iio_mem_nhds hx] with y hy (hy' : y < 3 * K * δ / 4)
     rw [hy, hGS y hy'.le]
   have hχs : ContDiffOn ℝ ∞ χ (Ioi δ) :=
-    contDiffOn_ite_le_of_eqOn isOpen_Ioi (hGs.mono inter_subset_left) hψs.contDiffOn hGψ.symm
+    contDiffOn_ite_le_of_eqOn (hGs.mono inter_subset_left) hψs.contDiffOn hGψ.symm
       ⟨by linarith, hδβ⟩
   have hu : δ < 3 * K * δ / 4 := by nlinarith
   have hχS' : EqOn χ S (Ico δ (3 * K * δ / 4)) := fun x hx ↦ (hχS x hx.2).eq_of_nhds
