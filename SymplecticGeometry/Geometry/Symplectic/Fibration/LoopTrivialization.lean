@@ -56,7 +56,7 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
   `IsSymplecticTrivializationAlong.coe_diffeomorph_eq_coordChange`: read in another chart, the
   slices of such a trivialization are coordinate changes.
 * `ContMDiff.contMDiff_periodic_range_subset_comp_add_mul`: a segment of a curve inside a set,
-  run forth and back by `t ↦ γ (a + (c - a) * h t)`, is a smooth loop inside that set; by
+  run forth and back by `t ↦ γ (a + (c - a) * h t)`, is a loop inside that set; by
   `TauCeti.IsEhresmannConnection.parallelTransportIn_comp_add_mul_half`, transport along it up
   to time `1 / 2` is transport along the segment.
 * `IsSymplecticTrivializationAlong.apply_transportBack_symm`,
