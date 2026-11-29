@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
+public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.LeftInverse
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
@@ -15,6 +16,7 @@ import TauCeti.Analysis.Complex.Wirtinger.Holder
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
 
 /-!
 # The derivative of a quotient perturbed by a quadratic polynomial
@@ -79,6 +81,17 @@ symmetric, with no correction by conjugate derivatives.
   `SymplecticGeometry.norm_quotientDelJetMapZeroEquiv_symm_le_of_jetNormAt_le`: `‖π‖` is at most
   `card (σ ⊕ Sym2 σ)`, and the inverse of `π ∘L M 0` has norm at most
   `3 * card (σ ⊕ Sym2 σ) * A` when `jetNormAt ℝ r h 0 ≤ A` for some `r ≥ 1`.
+* `SymplecticGeometry.exists_isInvertible_symmetrizedJetProj_comp_quotientDelJetMap`,
+  `SymplecticGeometry.exists_leftInverseAlong_quotientDelJetMap_comp_self`: under the
+  hypotheses of `exists_norm_quotientDelJetMap_le`, there are `0 < r₀ < 1` and `C`, depending
+  only on `A` and `σ`, such that on `closedBall 0 r₀` the map `π ∘L M z` is invertible with
+  inverse of norm at most `C`, and Tau Ceti's
+  `ContinuousLinearMap.leftInverseAlong (M z) π = (π ∘L M z)⁻¹ ∘L π` is a left inverse of
+  `M z` whose norm is bounded in the same way (`norm_leftInverseAlong_quotientDelJetMap_le`).
+  Since `‖π ∘L M z - π ∘L M 0‖ ≤ ‖π‖ * C' * ‖z‖`, this is a perturbation of the inverse at `0`,
+  through Tau Ceti's
+  `ContinuousLinearMap.IsInvertible.of_mul_norm_sub_lt` and
+  `ContinuousLinearMap.IsInvertible.norm_inverse_le_of_mul_norm_sub_lt` (the Neumann series).
 
 ## References
 
@@ -856,6 +869,91 @@ theorem norm_quotientDelJetMapZeroEquiv_symm_le_of_jetNormAt_le {h : EuclideanSp
   linarith
 
 end Projection
+
+/-! ### The left inverse of the jet map near the origin -/
+
+section LeftInverse
+
+open Metric ContinuousLinearMap
+
+/-- The left inverse `leftInverseAlong (quotientDelJetMap h z) symmetrizedJetProj`, that is
+`(π ∘L M z)⁻¹ ∘L π`, has norm at most `card (σ ⊕ Sym2 σ)` times that of the inverse of
+`symmetrizedJetProj ∘L quotientDelJetMap h z`. -/
+theorem norm_leftInverseAlong_quotientDelJetMap_le (h : EuclideanSpace ℂ σ → ℂ)
+    (z : EuclideanSpace ℂ σ) :
+    ‖leftInverseAlong (quotientDelJetMap h z) symmetrizedJetProj‖ ≤
+      ‖(symmetrizedJetProj ∘L quotientDelJetMap h z).inverse‖ * Fintype.card (σ ⊕ Sym2 σ) := by
+  rw [leftInverseAlong_def]
+  grw [opNorm_comp_le, norm_symmetrizedJetProj_le]
+
+/-- **The projected jet map is invertible near the origin, with a bounded inverse.** For
+`1 ≤ A` there are `0 < r₀ < 1` and `C`, depending only on `A` and the index type `σ`, such that
+for every `h` that is `C³` on the unit ball of `EuclideanSpace ℂ σ` with `3`-jet norm at most
+`A` and `‖h‖ ≥ A⁻¹` there, `symmetrizedJetProj ∘L quotientDelJetMap h z` is invertible for
+`z ∈ closedBall 0 r₀`, and its inverse has norm at most `C`. -/
+theorem exists_isInvertible_symmetrizedJetProj_comp_quotientDelJetMap {A : ℝ} (hA : 1 ≤ A) :
+    ∃ r₀, 0 < r₀ ∧ r₀ < 1 ∧ ∃ C, ∀ h : EuclideanSpace ℂ σ → ℂ,
+      (∀ z ∈ ball 0 1, ContDiffAt ℝ 3 h z ∧ jetNormAt ℝ 3 h z ≤ A ∧ A⁻¹ ≤ ‖h z‖) →
+        ∀ z ∈ closedBall 0 r₀, (symmetrizedJetProj ∘L quotientDelJetMap h z).IsInvertible ∧
+          ‖(symmetrizedJetProj ∘L quotientDelJetMap h z).inverse‖ ≤ C := by
+  obtain ⟨C₁, hC₁⟩ := exists_norm_quotientDelJetMap_le (σ := σ) hA
+  set N : ℝ := (Fintype.card (σ ⊕ Sym2 σ) : ℝ)
+  set K : ℝ := 3 * N * A + 1
+  set D : ℝ := N * max C₁ 0 + 1
+  have hK : 0 < K := by positivity
+  have hD : 0 < D := by positivity
+  refine ⟨min (1 / 2) (1 / (8 * K * D)), by positivity,
+    (min_le_left _ _).trans_lt (by norm_num), 2 * K, fun h hh z hz ↦ ?_⟩
+  have hz₁ : z ∈ ball (0 : EuclideanSpace ℂ σ) 1 :=
+    closedBall_subset_ball ((min_le_left _ _).trans_lt (by norm_num)) hz
+  obtain ⟨-, hA₀, hh₀⟩ := hh 0 (mem_ball_self one_pos)
+  have h0 : h 0 ≠ 0 := norm_pos_iff.1 <| (inv_pos.2 (zero_lt_one.trans_le hA)).trans_le hh₀
+  -- `π ∘L M 0` is invertible, and its inverse has norm at most `K`.
+  have hP₀ : (symmetrizedJetProj ∘L quotientDelJetMap h 0).IsInvertible := by
+    rw [← coe_quotientDelJetMapZeroEquiv h h0]
+    exact isInvertible_equiv
+  have he : ‖(symmetrizedJetProj ∘L quotientDelJetMap h 0).inverse‖ ≤ K := by
+    rw [← coe_quotientDelJetMapZeroEquiv h h0, inverse_equiv]
+    exact (norm_quotientDelJetMapZeroEquiv_symm_le_of_jetNormAt_le h0 (by norm_num) hA₀).trans
+      (le_add_of_nonneg_right zero_le_one)
+  -- `π ∘L M z` is within `1 / (8 K)` of `π ∘L M 0`.
+  have hPe : K * ‖symmetrizedJetProj ∘L quotientDelJetMap h z -
+      symmetrizedJetProj ∘L quotientDelJetMap h 0‖ ≤ 1 / 8 := by
+    have hnz : ‖z‖ ≤ 1 / (8 * K * D) := by
+      simpa using (mem_closedBall_zero_iff.1 hz).trans (min_le_right _ _)
+    rw [← comp_sub]
+    calc _ ≤ K * (N * (max C₁ 0 * ‖z‖)) := by
+          grw [opNorm_comp_le, norm_symmetrizedJetProj_le, (hC₁ h hh z hz₁).2,
+            ← le_max_left C₁ 0]
+      _ ≤ K * (D * (1 / (8 * K * D))) := by rw [← mul_assoc N]; gcongr; linarith
+      _ = 1 / 8 := by field_simp
+  have hlt := hPe.trans_lt (by norm_num : (1 / 8 : ℝ) < 1)
+  refine ⟨hP₀.of_mul_norm_sub_lt he hlt, (hP₀.norm_inverse_le_of_mul_norm_sub_lt he hlt).trans ?_⟩
+  rw [div_le_iff₀ (by linarith)]
+  nlinarith
+
+/-- **A bounded left inverse of the jet map near the origin.** For `1 ≤ A` there are
+`0 < r₀ < 1` and `C`, depending only on `A` and the index type `σ`, such that for every `h` that
+is `C³` on the unit ball of `EuclideanSpace ℂ σ` with `3`-jet norm at most `A` and `‖h‖ ≥ A⁻¹`
+there, for `z ∈ closedBall 0 r₀` the map
+`leftInverseAlong (quotientDelJetMap h z) symmetrizedJetProj` is a left inverse of
+`quotientDelJetMap h z` with norm at most `C`. -/
+theorem exists_leftInverseAlong_quotientDelJetMap_comp_self {A : ℝ} (hA : 1 ≤ A) :
+    ∃ r₀, 0 < r₀ ∧ r₀ < 1 ∧ ∃ C, ∀ h : EuclideanSpace ℂ σ → ℂ,
+      (∀ z ∈ ball 0 1, ContDiffAt ℝ 3 h z ∧ jetNormAt ℝ 3 h z ≤ A ∧ A⁻¹ ≤ ‖h z‖) →
+        ∀ z ∈ closedBall 0 r₀,
+          leftInverseAlong (quotientDelJetMap h z) symmetrizedJetProj ∘L quotientDelJetMap h z =
+              .id ℂ _ ∧
+            ‖leftInverseAlong (quotientDelJetMap h z) symmetrizedJetProj‖ ≤ C := by
+  obtain ⟨r₀, hr₀, hr₁, C, hC⟩ :=
+    exists_isInvertible_symmetrizedJetProj_comp_quotientDelJetMap (σ := σ) hA
+  refine ⟨r₀, hr₀, hr₁, C * Fintype.card (σ ⊕ Sym2 σ), fun h hh z hz ↦ ?_⟩
+  obtain ⟨hu, hn⟩ := hC h hh z hz
+  exact ⟨leftInverseAlong_comp_self hu,
+    (norm_leftInverseAlong_quotientDelJetMap_le h z).trans <|
+      mul_le_mul_of_nonneg_right hn (Nat.cast_nonneg _)⟩
+
+end LeftInverse
 
 end SymplecticGeometry
 
