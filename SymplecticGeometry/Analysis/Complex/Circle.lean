@@ -29,7 +29,9 @@ Two rational charts cover the unit circle in `ℂ`: a unit complex number `μ` i
 `s = 1` (`Complex.eq_one_sub_sq_add_two_mul_I_div_im_div_one_add_re`), and `|t| ≤ 1` when
 `0 ≤ re μ` (`Complex.abs_im_div_one_add_re_le_one`). The real and imaginary parts of the chart
 are `(1 - t²) / (1 + t²)` and `2 t / (1 + t²)`
-(`Complex.re_one_sub_sq_add_two_mul_I_div`, `Complex.im_one_sub_sq_add_two_mul_I_div`).
+(`Complex.re_one_sub_sq_add_two_mul_I_div`, `Complex.im_one_sub_sq_add_two_mul_I_div`), and
+its values have norm one (`Complex.norm_one_sub_sq_add_two_mul_I_div`,
+`Complex.norm_mul_one_sub_sq_add_two_mul_I_div`).
 -/
 
 public section
@@ -76,6 +78,22 @@ theorem im_one_sub_sq_add_two_mul_I_div (t : ℝ) :
     ((1 - t ^ 2 + 2 * t * I) / (1 + t ^ 2) : ℂ).im = 2 * t / (1 + t ^ 2) := by
   rw [show (1 + t ^ 2 : ℂ) = ((1 + t ^ 2 : ℝ) : ℂ) by push_cast; ring, div_ofReal_im]
   simp [← ofReal_pow]
+
+/-- The rational chart of the unit circle takes its values on the unit circle:
+`‖((1 - t²) + 2 t i) / (1 + t²)‖ = 1`. -/
+theorem norm_one_sub_sq_add_two_mul_I_div (t : ℝ) :
+    ‖(1 - t ^ 2 + 2 * t * I) / (1 + t ^ 2 : ℂ)‖ = 1 := by
+  refine (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 ?_
+  rw [← normSq_eq_norm_sq, normSq_apply, re_one_sub_sq_add_two_mul_I_div,
+    im_one_sub_sq_add_two_mul_I_div]
+  field_simp
+  ring
+
+/-- Multiplying by a value of the rational chart of the unit circle does not change the norm:
+`‖s ((1 - t²) + 2 t i) / (1 + t²)‖ = ‖s‖`. -/
+theorem norm_mul_one_sub_sq_add_two_mul_I_div (s : ℂ) (t : ℝ) :
+    ‖s * (1 - t ^ 2 + 2 * t * I) / (1 + t ^ 2)‖ = ‖s‖ := by
+  rw [mul_div_assoc, norm_mul, norm_one_sub_sq_add_two_mul_I_div, mul_one]
 
 /-- The stereographic projection from `-1` inverts the rational chart of the unit circle: a unit
 complex number `μ ≠ -1` is `((1 - t²) + 2 t i) / (1 + t²)` for `t = im μ / (1 + re μ)`. -/

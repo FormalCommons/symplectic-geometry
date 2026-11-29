@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Morse.Bott.Chart.Basic
+import SymplecticGeometry.Logic.Equiv.PartialEquiv
 
 /-!
 # Morse–Bott charts read on the chart's target
@@ -40,9 +41,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- On the target of a Morse–Bott chart `φ` for `f`, the reading `f ∘ φ.toChart.symm` of `f` is
 the quadratic normal form of `φ`. -/
 theorem eqOn_comp_symm_quadratic :
-    EqOn (f ∘ φ.toChart.symm) φ.quadratic φ.toChart.target := fun z hz ↦ by
-  have := φ.eqOn_quadratic (φ.toChart.map_target hz)
-  rwa [comp_apply, φ.toChart.right_inv hz] at this
+    EqOn (f ∘ φ.toChart.symm) φ.quadratic φ.toChart.target :=
+  φ.toChart.toPartialEquiv.eqOn_comp_symm_of_eqOn φ.eqOn_quadratic
 
 end MorseBottChart
 

@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
+import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LeftInverseAlong
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Mul
@@ -34,8 +35,8 @@ the ball, with a derivative bounded by `C` and a conjugate Wirtinger derivative 
 `C * ε`. On the closed ball `closedBall 0 r₀` on which the composition
 `symmetrizedJetProj ∘L quotientDelJetMap h z` is invertible, the left inverse
 `(quotientDelJetMap h z).leftInverseAlong symmetrizedJetProj` is then approximately holomorphic
-too. This is a step of the quantitative transversality argument of Donaldson [Donaldson1999]
-and Auroux [Auroux2000, Proposition 2].
+too. Both maps are moreover `C^m` where `h` is `C^(m+2)`. This is a step of the quantitative
+transversality argument of Donaldson [Donaldson1999] and Auroux [Auroux2000, Proposition 2].
 
 The conjugate derivatives are computed through Tau Ceti's
 `TauCeti.wirtingerDeriv_conjWirtingerDeriv_comm`: `\bar∂` commutes with `∂` on `C²` maps, so on
@@ -75,6 +76,14 @@ inverse, `TauCeti.norm_conjWirtingerDeriv_inv_le` bounds `\bar∂(h⁻¹)` by `�
   `DifferentiableAt.norm_fderiv_leftInverseAlong_of_complex_apply_le` and
   `TauCeti.norm_conjWirtingerDeriv_leftInverseAlong_le`.
   As for the jet map, its derivative is bounded on each vector.
+* `SymplecticGeometry.contDiffAt_quotientDelJetMap`,
+  `SymplecticGeometry.contDiffAt_leftInverseAlong_quotientDelJetMap`: where `h` is `C^(m+2)` and
+  `h z ≠ 0`, the jet map is `C^m` at `z`, and so is its left inverse along `symmetrizedJetProj`
+  where `symmetrizedJetProj ∘L quotientDelJetMap h z` is invertible. The entries of the jet map
+  are `C^m` by `exists_quotientDelJetMap_entries_of_closure`, applied to `ContDiffAt`, and
+  `EuclideanSpace.contDiffAt_clm_iff` passes from the entries to the map; the left inverse
+  follows by `ContDiffAt.leftInverseAlong_of_complex`, from Tau Ceti's
+  `ContDiffAt.leftInverseAlong`.
 
 ## References
 
@@ -450,6 +459,27 @@ theorem exists_norm_conjWirtingerDeriv_quotientDelJetMap_le (hA : 1 ≤ A) :
     EuclideanSpace.norm_conjWirtingerDeriv_clm_prod_le (T := quotientDelJetMap h)
       (x := z) (mul_nonneg hC hε) (fun k i ↦ (e₁ k i).2.2.2) fun k i j ↦ (e₂ k i j).2.2.2
 
+
+/-- **Regularity of the jet map.** Where `h` is `C^(m+2)` and does not vanish, the map
+`y ↦ quotientDelJetMap h y` is `C^m`. -/
+theorem contDiffAt_quotientDelJetMap {h : EuclideanSpace ℂ σ → ℂ} {z : EuclideanSpace ℂ σ}
+    {m n : WithTop ℕ∞} (hh : ContDiffAt ℝ n h z) (hz : h z ≠ 0) (hmn : m + 2 ≤ n) :
+    ContDiffAt ℝ m (quotientDelJetMap h) z := by
+  have h₁ : m + 1 ≤ n := le_trans (by gcongr; norm_num) hmn
+  have h₂ : m + 1 + 1 ≤ n := by rwa [add_assoc, one_add_one_eq_two]
+  obtain ⟨_, hC⟩ := exists_quotientDelJetMap_entries_of_closure (σ := σ) 0
+  have he := hC (fun _ f ↦ ContDiffAt ℝ m f z) (fun _ _ _ hf _ ↦ hf)
+    (fun _ _ ↦ contDiffAt_const) (fun _ ↦ contDiffAt_piLp_apply 2)
+    (fun _ _ _ _ hf hg ↦ hf.add hg) (fun _ _ _ _ hf hg ↦ hf.sub hg)
+    (fun _ _ _ _ hf hg ↦ hf.mul hg) (fun _ _ hf ↦ ContDiffAt.sum fun i _ ↦ hf i) h
+    ((hh.of_le (le_trans le_self_add hmn)).inv hz) (fun i ↦ hh.wirtingerDeriv_apply h₁ _)
+    (fun i j ↦ (hh.wirtingerDeriv_apply h₂ _).wirtingerDeriv_apply le_rfl _)
+  have hw (k : σ ⊕ Sym2 σ) : ‖EuclideanSpace.single k (1 : ℂ)‖ ≤ 1 := by simp
+  exact EuclideanSpace.contDiffAt_clm_iff.2 fun k ↦
+    ((contDiffAt_piLp 2).2 fun i ↦ (he _ (hw k)).1 i).prodMk
+      (EuclideanSpace.contDiffAt_clm_iff.2 fun j ↦
+        (contDiffAt_piLp 2).2 fun i ↦ (he _ (hw k)).2 i j)
+
 end JetMap
 
 /-! ### The left inverse of the jet map -/
@@ -509,6 +539,16 @@ theorem exists_norm_conjWirtingerDeriv_leftInverseAlong_quotientDelJetMap_le (hA
           mul_le_mul hL₂ (hc.trans (by gcongr; exact le_max_left _ _)) (by positivity)
             (by positivity)
       _ ≤ (K + K ^ 2 * max C₂ 0) * ε := by nlinarith
+
+
+/-- **Regularity of the left inverse of the jet map.** Where `h` is `C^(m+2)` and does not
+vanish, and `symmetrizedJetProj ∘L quotientDelJetMap h z` is invertible, the map
+`y ↦ (quotientDelJetMap h y).leftInverseAlong symmetrizedJetProj` is `C^m` at `z`. -/
+theorem contDiffAt_leftInverseAlong_quotientDelJetMap {h : EuclideanSpace ℂ σ → ℂ}
+    {z : EuclideanSpace ℂ σ} {m n : WithTop ℕ∞} (hh : ContDiffAt ℝ n h z) (hz : h z ≠ 0)
+    (hmn : m + 2 ≤ n) (hinv : (symmetrizedJetProj ∘L quotientDelJetMap h z).IsInvertible) :
+    ContDiffAt ℝ m (fun y ↦ (quotientDelJetMap h y).leftInverseAlong symmetrizedJetProj) z :=
+  (contDiffAt_quotientDelJetMap hh hz hmn).leftInverseAlong_of_complex hinv
 
 end LeftInverse
 
