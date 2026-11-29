@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 import Mathlib.Analysis.Calculus.FDeriv.Congr
 import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.Normed.Module.RCLike.Basic
 
 /-!
 # Quantitative real transversality to zero
@@ -36,7 +37,9 @@ which it is used.
   the predicate passes to smaller sets and to smaller constants.
 * `SymplecticGeometry.IsRealTransverseOn.of_forall_lt_norm`: it holds when `u` has no
   `η`-small value on `K`; `SymplecticGeometry.IsRealTransverseOn.of_forall_le_norm_fderiv`:
-  it holds when the derivative is bounded below by `η` on all of `K`.
+  it holds when the derivative is bounded below by `η` on all of `K`;
+  `SymplecticGeometry.IsRealTransverseOn.of_forall_norm_eq_one`: it suffices to bound it on unit
+  vectors; `SymplecticGeometry.IsRealTransverseOn.of_subsingleton`: it holds on a trivial space.
 * `ContinuousLinearMap.isRealTransverseOn`: a continuous linear map that is bounded below by
   `η` satisfies it on every set.
 
@@ -88,10 +91,26 @@ theorem IsRealTransverseOn.of_forall_le_norm_fderiv
     (h : ∀ z ∈ K, ∀ v, η * ‖v‖ ≤ ‖fderiv ℝ u z v‖) : IsRealTransverseOn η u K :=
   fun z hz _ ↦ h z hz
 
+/-- The predicate holds when, at the `η`-small points of `K`, the derivative is at least `η` on
+unit vectors. -/
+theorem IsRealTransverseOn.of_forall_norm_eq_one
+    (h : ∀ z ∈ K, ‖u z‖ ≤ η → ∀ v, ‖v‖ = 1 → η ≤ ‖fderiv ℝ u z v‖) :
+    IsRealTransverseOn η u K := fun z hz hu v ↦ by
+  rcases eq_or_ne v 0 with rfl | hv
+  · simp
+  have hv0 : 0 < ‖v‖ := norm_pos_iff.2 hv
+  have := h z hz hu ((‖v‖⁻¹ : ℝ) • v) (norm_smul_inv_norm hv)
+  rwa [map_smul, norm_smul, norm_inv, norm_norm, le_inv_mul_iff₀ hv0,
+    mul_comm] at this
+
 /-- The predicate holds when `u` has no `η`-small value on `K`. -/
 theorem IsRealTransverseOn.of_forall_lt_norm (h : ∀ z ∈ K, η < ‖u z‖) :
     IsRealTransverseOn η u K :=
   fun z hz hu ↦ absurd hu (h z hz).not_ge
+
+/-- The predicate holds on a trivial space, where every vector is `0`. -/
+theorem IsRealTransverseOn.of_subsingleton [Subsingleton E] : IsRealTransverseOn η u K :=
+  fun _ _ _ v ↦ by simp [Subsingleton.elim v 0]
 
 /-- The predicate holds for every nonpositive constant. -/
 theorem IsRealTransverseOn.of_nonpos (hη : η ≤ 0) : IsRealTransverseOn η u K :=
