@@ -56,7 +56,10 @@ structure and no finite dimension, `TauCeti.complexLinearPartContinuousLinearMap
 `TauCeti.complexLinearPart J J'` and `TauCeti.complexAntilinearPart J J'`, as continuous
 real-linear operators `F ↦ ½ (F ∓ J' ∘L F ∘L J)` on the continuous real-linear maps. They add up
 to the identity
-(`TauCeti.complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap`).
+(`TauCeti.complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap`), so
+an operator whose complex-linear part is bounded below by `c` and whose complex-antilinear part
+has operator norm at most `b` is bounded below by `c - b`
+(`TauCeti.sub_mul_norm_le_norm_apply_of_complexLinearPartContinuousLinearMap`).
 When `J` and `J'` do not increase norms, the complex-linear part does not increase operator norms
 (`TauCeti.norm_complexLinearPartContinuousLinearMap_le`).
 When `J ∘L J = -1` and `J' ∘L J' = -1`, their values are complex linear and complex antilinear
@@ -417,6 +420,24 @@ theorem complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuous
   rw [← add_apply,
     complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap,
     one_apply_eq_self]
+
+/-- If the continuous complex-linear part of `F` is bounded below by `c`, so that
+`c * ‖v‖ ≤ ‖complexLinearPartContinuousLinearMap J J' F v‖` for all `v`, and its continuous
+complex-antilinear part has operator norm at most `b`, then `F` is bounded below by `c - b`. -/
+theorem sub_mul_norm_le_norm_apply_of_complexLinearPartContinuousLinearMap {J : V →L[ℝ] V}
+    {J' : W →L[ℝ] W} {F : V →L[ℝ] W} {c b : ℝ}
+    (hc : ∀ v, c * ‖v‖ ≤ ‖complexLinearPartContinuousLinearMap J J' F v‖)
+    (hb : ‖complexAntilinearPartContinuousLinearMap J J' F‖ ≤ b) (v : V) :
+    (c - b) * ‖v‖ ≤ ‖F v‖ := by
+  have hF := congrArg (· v)
+    (complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply J J' F)
+  simp only [add_apply] at hF
+  have hA := ((complexAntilinearPartContinuousLinearMap J J' F).le_opNorm v).trans
+    (mul_le_mul_of_nonneg_right hb (norm_nonneg v))
+  have := norm_sub_norm_le (complexLinearPartContinuousLinearMap J J' F v)
+    (-complexAntilinearPartContinuousLinearMap J J' F v)
+  rw [sub_neg_eq_add, hF, norm_neg] at this
+  linarith [hc v]
 
 /-- When `J` and `J'` do not increase norms, the continuous complex-linear part
 `TauCeti.complexLinearPartContinuousLinearMap J J' F` has operator norm at most `‖F‖`. -/
