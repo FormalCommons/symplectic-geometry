@@ -451,11 +451,9 @@ theorem eventually_mem_ball_and_mul_le (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 
   set B' := max B 0
   set c' := max c 0
   have hC : 0 ≤ C := le_max_right _ _
-  have hsqrt := Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
   filter_upwards [Filter.eventually_ge_atTop k₀,
-    Real.eventually_lt_mul_sqrt 1 hρ₀, hsqrt.eventually_gt_atTop (4 * C),
-    hsqrt.eventually_gt_atTop (c' * C * B' / ε)] with k hk hkρ hk4 hkc
-  simp only [Function.comp_apply] at hk4 hkc
+    Real.eventually_lt_mul_sqrt 1 hρ₀, Real.eventually_lt_sqrt (4 * C),
+    Real.eventually_lt_sqrt (c' * C * B' / ε)] with k hk hkρ hk4 hkc
   refine ⟨hk, fun z hz N hN0 hN ↦ ?_⟩
   have hk0 : 0 < √(k : ℝ) := hC.trans_lt (by linarith)
   have hz0 : 0 ≤ ‖z‖ := norm_nonneg _
