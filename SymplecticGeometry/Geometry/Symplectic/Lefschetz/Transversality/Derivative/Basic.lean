@@ -112,7 +112,7 @@ reading of a section).
 
 The `i`-th coordinate of the reading of `∂` at `w` is `½ (ℓ eᵢ - i ℓ (J_w eᵢ))`, for `ℓ` the
 derivative of the reading of the quotient at `w` and `J_w` the pushed-forward structure
-(`SymplecticGeometry.RescaledUnitaryCharts.quotientDelReading_apply_eq_two_inv_smul`). So its
+(`SymplecticGeometry.flatDelWith_apply`). So its
 `2`-jet is bounded by the `3`-jet of the quotient and the `2`-jet of `J_w`. The first is bounded,
 where the readings of both components have `3`-jet at most `B` and that of the first has norm at
 least `c > 0`, by the bound on the jets of a quotient `SymplecticGeometry.jetNormAt_div_le`; the
@@ -467,22 +467,6 @@ theorem norm_quotientDelReading_zero [DecidableEq ι]
 
 /-! ### Jets of the reading of `∂` of the quotient -/
 
-/-- The `i`-th coordinate of the reading of `∂` of the pencil quotient at `w` is
-`½ (ℓ eᵢ - i ℓ (J_w eᵢ))`, for `ℓ = fderiv ℝ (D.quotientReading k x s) w`, `J_w` the structure `J`
-pushed forward by the chart at `w` and
-`eᵢ = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
-theorem quotientDelReading_apply_eq_two_inv_smul [DecidableEq ι] (k : ℕ) (x : M)
-    (s : Π y, PowerBundle P k y × PowerBundle P k y) (w : StdSpace ι) (i : ι) :
-    D.quotientDelReading k x s w i = (2⁻¹ : ℝ) •
-      (fderiv ℝ (D.quotientReading k x s) w
-          (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) -
-        Complex.I • fderiv ℝ (D.quotientReading k x s) w
-          (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph w
-            (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))) := by
-  rw [quotientDelReading_def, PiLp.toLp_apply, complexLinearPartContinuousLinearMap_apply_apply,
-    complexLinearPart_apply]
-  simp
-
 /-- **The `2`-jet of the reading of `∂` of the quotient.** On a boundaryless manifold, for `c > 0`
 and `B` there is a constant `C`, independent of `k ≥ k₀`, of the centre `x` and of the pair `s`,
 such that at every point `z` of the ball of radius `ρ₀ * √k` where the readings of both
@@ -530,14 +514,14 @@ theorem exists_forall_jetNormAt_quotientDelReading_le [I.Boundaryless] [Decidabl
   have hdqc : ContDiffAt ℝ 2 (fderiv ℝ q) z := hqd.fderiv_right (by norm_num)
   have hJc : ContDiffAt ℝ 2 Jp z :=
     (J.contDiffAt_chartPushforward (D.chart k x) (D.ball_subset_target hk x hz)).of_le (by simp)
-  -- The coordinates, by `quotientDelReading_apply_eq_two_inv_smul`.
+  -- The coordinates, by `flatDelWith_apply`.
   set cf : ι → StdSpace ι → ℂ := fun i ↦
     (2⁻¹ : ℝ) • ((A i ∘ fderiv ℝ q) +
       -(Complex.I • fun w ↦ Bid (fderiv ℝ q w) ((A' i ∘ Jp) w)))
   have hu : D.quotientDelReading k x s = L ∘ ∑ i, Si i ∘ cf i := by
     funext w
     ext i
-    simp [L, Si, cf, A, A', Bid, e, D.quotientDelReading_apply_eq_two_inv_smul, Finset.sum_apply,
+    simp [L, Si, cf, A, A', Bid, e, D.quotientDelReading_def, flatDelWith_apply, Finset.sum_apply,
       Pi.single_apply, sub_eq_add_neg, q, Jp]
   have hA (i : ι) : ContDiffAt ℝ 2 (A i ∘ fderiv ℝ q) z :=
     (A i).contDiff.contDiffAt.comp z hdqc
