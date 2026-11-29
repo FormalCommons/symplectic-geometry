@@ -383,7 +383,8 @@ theorem exists_jetNorm_quadraticPeakSection_le [T2Space M] [I.Boundaryless]
             Real.exp (-c * rescaledDist I k x y ^ 2) := by
   simp only [quadraticPeakSection_eq_sum]
   refine D.exists_jetNorm_sum_smul_le_of_forall_jetNorm_le
-    (D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection_mul₂ hρ₀) ?_
+    ((D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection_mul₂ hρ₀).mono
+      fun _ h x y j ↦ (h x y j).1) ?_
   rintro (i | e)
   exacts [D.exists_jetNorm_peakSection_mul_le hg hJ hα hρ₀ r i,
     D.exists_jetNorm_peakSection_mul₂_le hg hJ hα hρ₀ r e]

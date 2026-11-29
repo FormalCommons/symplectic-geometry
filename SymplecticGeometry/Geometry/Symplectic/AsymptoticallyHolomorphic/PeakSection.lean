@@ -452,8 +452,8 @@ theorem exists_dbarJetNorm_peakSection_mul_le [T2Space M] [I.Boundaryless]
     ⟨A', N', c', hc', Filter.eventually_ge_atTop 1 |>.mono fun k hk ↦ h' k hk j⟩
 
 /-- **Gaussian decay of linear combinations of a finite family of sections.** Let `s k x j`, for
-`j` in a finite type `κ`, be sections of `PowerBundle P k` whose readings and `∂̄` readings in
-every chart are smooth at `0` for large `k`, and whose `r`-jet norms at `y` each have a bound
+`j` in a finite type `κ`, be sections of `PowerBundle P k` whose readings in every chart
+are smooth at `0` for large `k`, and whose `r`-jet norms at `y` each have a bound
 `C * (1 + d) ^ N * exp (-c * d ^ 2)`, for `d` the rescaled distance `√(2π k) · d_g(x, y)`. Then
 there are `C`, `N` and `c > 0` such that for large `k`, all points `x` and `y` and all
 coefficients `w`, the `r`-jet norm at `y` of `∑ j, w j • s k x j` is at most
@@ -461,8 +461,7 @@ coefficients `w`, the `r`-jet norm at `y` of `∑ j, w j • s k x j` is at most
 theorem exists_jetNorm_sum_smul_le_of_forall_jetNorm_le {κ : Type*} [Fintype κ] {r : ℕ}
     {s : (k : ℕ) → M → κ → Π y, PowerBundle P k y}
     (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (j : κ),
-      ContDiffAt ℝ ∞ (D.reading k y (s k x j)) 0 ∧
-        ContDiffAt ℝ ∞ (D.dbarReading k y (s k x j)) 0)
+      ContDiffAt ℝ ∞ (D.reading k y (s k x j)) 0)
     (hb : ∀ j : κ, ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ x y : M,
       D.jetNorm k r (s k x j) y ≤
         C * (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)) :
@@ -479,7 +478,7 @@ theorem exists_jetNorm_sum_smul_le_of_forall_jetNorm_le {κ : Type*} [Fintype κ
   set W := (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)
   refine (D.jetNorm_sum_le fun j _ ↦ ?_).trans ?_
   · rw [reading_smul]
-    exact ((hs x y j).1.of_le (by simp)).const_smul (w j)
+    exact ((hs x y j).of_le (by simp)).const_smul (w j)
   · calc ∑ j, D.jetNorm k r (w j • s k x j) y
         ≤ ∑ _j : κ, ‖w‖ * (C * W) := by
           refine Finset.sum_le_sum fun j _ ↦ ?_
@@ -554,7 +553,8 @@ theorem exists_jetNorm_affinePeakSection_le [T2Space M] [I.Boundaryless]
             Real.exp (-c * rescaledDist I k x y ^ 2) := by
   simp only [affinePeakSection_eq_sum]
   refine D.exists_jetNorm_sum_smul_le_of_forall_jetNorm_le
-    (D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀) ?_
+    ((D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀).mono
+      fun _ h x y j ↦ (h x y j).1) ?_
   rintro (_ | j)
   · exact D.exists_jetNorm_peakSection_le hg hJ hα hρ₀ r
   · exact D.exists_jetNorm_peakSection_mul_le hg hJ hα hρ₀ r j
