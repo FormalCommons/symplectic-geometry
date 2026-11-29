@@ -68,7 +68,11 @@ but the norms need not vary smoothly or even continuously with `x`. The pointwis
 statements are `TauCeti.AlmostComplexStructure.surjective_of_norm_complexAntilinearPart_lt`,
 `TauCeti.SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt` and
 `TauCeti.SymplecticForm.orientation_ker_eq_of_norm_complexAntilinearPart_lt`, applied on
-`(T_x M, σ_x, J_x, g_J)`; the tangent space of the zero set at `x` is the kernel of the
+`(T_x M, σ_x, J_x, g_J)`, after
+`SymplecticGeometry.norm_complexAntilinearPart_sectionLinearization_lt_iff` has moved the
+hypothesis on `D s(x)` to the linearization and `J_x`, and with
+`TauCeti.SmoothTwoForm.Compatible.symplecticFormAt_almostComplexStructureAt` for
+`σ_x(u, J_x v) = g_J(u, v)`; the tangent space of the zero set at `x` is the kernel of the
 linearization (`SymplecticGeometry.range_mfderiv_coe_transverseZeroSet`). The results up to the
 dual class are local: `M` need not be compact, and `σ` need not be closed.
 
@@ -139,6 +143,27 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [FiberBundle F L] [VectorBundle ℝ F L] [ContMDiffVectorBundle ∞ F L I]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M} {s : Π x, L x}
 
+/-- At a zero `x` of a section `s` that is differentiable at `x`, the complex-antilinear part of
+`D s(x)` with respect to `J x` has smaller operator norm than its complex-linear part if and only
+if the same holds for the intrinsic linearization of `s` at `x` with respect to the pointwise almost
+complex structure `J.almostComplexStructureAt x`. The norms are those of `L_x` and of a Riemannian
+metric `g` on `T_x M`. -/
+theorem norm_complexAntilinearPart_sectionLinearization_lt_iff
+    [g : RiemannianBundle (fun x : M ↦ TangentSpace I x)] (D : CovariantDerivative I F L) {x : M}
+    (hsx : MDifferentiableAt I (I.prod 𝓘(ℝ, F)) (fun x ↦ TotalSpace.mk' F x (s x)) x)
+    (hx : s x = 0) :
+    ‖complexAntilinearPartContinuousLinearMap
+          (J.almostComplexStructureAt x).toLinearMap.toContinuousLinearMap
+          (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (sectionLinearization (F := F) I id s x)‖ <
+        ‖complexLinearPartContinuousLinearMap
+          (J.almostComplexStructureAt x).toLinearMap.toContinuousLinearMap
+          (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (sectionLinearization (F := F) I id s x)‖ ↔
+      ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (D s x)‖ <
+        ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (D s x)‖ := by
+  rw [J.toContinuousLinearMap_almostComplexStructureAt, D.apply_eq_sectionLinearization hsx hx]
+
 /-- **Sections with dominant holomorphic derivative are transverse.** Let the fibres of `L` be
 complex lines, and let `D` be a covariant derivative on `L`. If a section `s`, differentiable at
 each of its zeros `x`, has there a complex-antilinear part of `D s(x)` of smaller operator norm
@@ -156,11 +181,9 @@ theorem isTransverse_of_norm_dbar_lt [g : RiemannianBundle (fun x : M ↦ Tangen
           (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (D s x)‖) :
     ∀ x, s x = 0 → Surjective (sectionLinearization (F := F) I _root_.id s x) := by
   intro x hx
-  have hd := hdom x hx
-  rw [← J.toContinuousLinearMap_almostComplexStructureAt] at hd
-  rw [← D.apply_eq_sectionLinearization (hs x hx) hx]
   exact AlmostComplexStructure.surjective_of_norm_complexAntilinearPart_lt
-    (J := J.almostComplexStructureAt x) (hL x) hd
+    (J := J.almostComplexStructureAt x) (hL x)
+    ((norm_complexAntilinearPart_sectionLinearization_lt_iff D (hs x hx) hx).2 (hdom x hx))
 
 /-- **Zero sets of sections with dominant holomorphic derivative are symplectic.** Let `σ` be
 compatible with `J`, let the fibres of `L` be complex lines, and let `D` be a covariant derivative
@@ -197,14 +220,11 @@ theorem isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt [I.Boundaryless
   have hrange := range_mfderiv_coe_transverseZeroSet (by simp) hs
     (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
       hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE z
-  rw [← D.apply_eq_sectionLinearization ((hs z).mdifferentiableAt (by simp)) z.property] at hrange
-  have hd := hdom z z.property
-  rw [← J.toContinuousLinearMap_almostComplexStructureAt] at hd
-  have hk := SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt
-    («ω» := hc.tames.isNondegenerate.symplecticFormAt z) (J := J.almostComplexStructureAt z)
-    (fun v w ↦ by simp [hc.inner_riemannianBundle z v w]) (hL z) hd
-  rw [SmoothEmbedding.coe_ofTransverseSection]
-  exact hrange ▸ hk
+  rw [SmoothEmbedding.coe_ofTransverseSection, hrange]
+  exact SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt
+    (hc.symplecticFormAt_almostComplexStructureAt z) (hL z)
+    ((norm_complexAntilinearPart_sectionLinearization_lt_iff D
+      ((hs z).mdifferentiableAt (by simp)) z.property).2 (hdom z z.property))
 
 open scoped InnerProductSpace in
 /-- **The normal form of a symplectic zero set is positive on complex lines.** In the setting of
@@ -250,12 +270,9 @@ theorem symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt [I.Boundaryless]
   set f := SmoothEmbedding.ofTransverseSection hm hs hT hE
   have hz0 : s (f z) = 0 := SmoothEmbedding.ofTransverseSection_apply_eq_zero hm hs hT hE z
   let := hc.riemannianBundle
-  have hd := hdom (f z) hz0
-  rw [← J.toContinuousLinearMap_almostComplexStructureAt] at hd
-  rw [D.apply_eq_sectionLinearization ((hs (f z)).mdifferentiableAt (by simp)) hz0] at hd
-  have hg : ∀ v w, hc.tames.isNondegenerate.symplecticFormAt (f z) v
-      (J.almostComplexStructureAt (f z) w) = ⟪v, w⟫_ℝ := fun v w ↦ by
-    simp [hc.inner_riemannianBundle (f z) v w]
+  have hd := (norm_complexAntilinearPart_sectionLinearization_lt_iff D
+    ((hs (f z)).mdifferentiableAt (by simp)) hz0).2 (hdom (f z) hz0)
+  have hg := hc.symplecticFormAt_almostComplexStructureAt (f z)
   obtain ⟨u, w, hu, hw, hwK, hpos⟩ :=
     SymplecticForm.exists_pos_apply_of_norm_complexAntilinearPart_lt hg (hL (f z)) hd hℓ
   rw [← hw, ← hu, normalSpaceEquivOfTransverseSection_symm_apply,
@@ -338,12 +355,9 @@ theorem normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt 
   set f := SmoothEmbedding.ofTransverseSection hm hs hT hE
   have hz0 : s (f z) = 0 := SmoothEmbedding.ofTransverseSection_apply_eq_zero hm hs hT hE z
   let := hc.riemannianBundle
-  have hd := hdom (f z) hz0
-  rw [← J.toContinuousLinearMap_almostComplexStructureAt] at hd
-  rw [D.apply_eq_sectionLinearization ((hs (f z)).mdifferentiableAt (by simp)) hz0] at hd
-  have hg : ∀ v w, hc.tames.isNondegenerate.symplecticFormAt (f z) v
-      (J.almostComplexStructureAt (f z) w) = ⟪v, w⟫_ℝ := fun v w ↦ by
-    simp [hc.inner_riemannianBundle (f z) v w]
+  have hd := (norm_complexAntilinearPart_sectionLinearization_lt_iff D
+    ((hs (f z)).mdifferentiableAt (by simp)) hz0).2 (hdom (f z) hz0)
+  have hg := hc.symplecticFormAt_almostComplexStructureAt (f z)
   rw [VectorBundleOrientation.reindex_apply, VectorBundleOrientation.complex_apply,
     Manifold.Orientation.orientationAt_reindex,
     SmoothTwoForm.IsNondegenerate.orientationAt_volumeOrientation,
