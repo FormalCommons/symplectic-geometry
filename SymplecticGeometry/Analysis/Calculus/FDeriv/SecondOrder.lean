@@ -206,9 +206,7 @@ theorem HasFDerivAt.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply {D : 
     ring
   have he₁ : |B w (Y u - A w)| ≤ b * ‖w‖ * (ε * ‖w‖) := by
     rw [← Real.norm_eq_abs]
-    refine (B w).le_of_opNorm_le_of_le ((B.le_opNorm w).trans ?_) hYu
-    simp only [b]
-    linarith
+    exact (B w).le_of_opNorm_le_of_le (B.le_of_opNorm_le (lt_add_one _).le w) hYu
   have he₂ : |(D u - B w) (Y u)| ≤ ε * ‖w‖ * (a * ‖w‖) := by
     rw [← Real.norm_eq_abs]
     exact (D u - B w).le_of_opNorm_le_of_le hDu hYn
