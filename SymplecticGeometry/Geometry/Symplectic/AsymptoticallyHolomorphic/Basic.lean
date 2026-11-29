@@ -662,6 +662,21 @@ theorem dbarJetNorm_add_le {k r : ℕ} {s t : Π y, PowerBundle P k y} {x : M}
   rw [dbarJetNorm_def, jetNormAt_congr_of_eventuallyEq r (D.dbarReading_add_eventuallyEq hs ht)]
   exact jetNormAt_add_le hs' ht'
 
+/-- The jet bounds of `s + t` at `x`, for readings and `∂̄` readings smooth at `0`: `r`-jet norm
+at most `A + B` and `r'`-jet norm of `∂̄` at most `(A + B) * k ^ (-1/2)`, if those of `s` are at
+most `A`, `A * k ^ (-1/2)` and those of `t` at most `B`, `B * k ^ (-1/2)`. -/
+theorem jetNorm_and_dbarJetNorm_add_le_add {k r r' : ℕ} {x : M} {s t : Π y, PowerBundle P k y}
+    {A B : ℝ} (hs : ContDiffAt ℝ ∞ (D.reading k x s) 0 ∧ ContDiffAt ℝ ∞ (D.dbarReading k x s) 0)
+    (ht : ContDiffAt ℝ ∞ (D.reading k x t) 0 ∧ ContDiffAt ℝ ∞ (D.dbarReading k x t) 0)
+    (hA : D.jetNorm k r s x ≤ A ∧ D.dbarJetNorm k r' s x ≤ A * (k : ℝ) ^ (-1 / 2 : ℝ))
+    (hB : D.jetNorm k r t x ≤ B ∧ D.dbarJetNorm k r' t x ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) :
+    D.jetNorm k r (s + t) x ≤ A + B ∧
+      D.dbarJetNorm k r' (s + t) x ≤ (A + B) * (k : ℝ) ^ (-1 / 2 : ℝ) :=
+  ⟨(D.jetNorm_add_le (contDiffAt_infty.1 hs.1 r) (contDiffAt_infty.1 ht.1 r)).trans
+    (add_le_add hA.1 hB.1), (D.dbarJetNorm_add_le (hs.1.eventually_differentiableAt (by simp))
+    (ht.1.eventually_differentiableAt (by simp)) (contDiffAt_infty.1 hs.2 r')
+    (contDiffAt_infty.1 ht.2 r')).trans (by rw [add_mul]; exact add_le_add hA.2 hB.2)⟩
+
 /-- The **triangle inequality for jet norms of `∂̄`** over a finite sum of sections whose
 readings are differentiable near `0` and whose `∂̄` readings are `C^r` at `0`. -/
 theorem dbarJetNorm_sum_le {κ : Type*} {k r : ℕ} {x : M} {t : Finset κ}
@@ -1020,18 +1035,8 @@ theorem IsAsymptoticallyHolomorphic.add {s t : ∀ k : ℕ, Π y, PowerBundle P 
     D.contDiffAt_reading_and_dbarReading_add (hks x) (hkt x), fun r ↦ ?_⟩
   obtain ⟨Cs, hCs⟩ := hs.2 r
   obtain ⟨Ct, hCt⟩ := ht.2 r
-  refine ⟨Cs + Ct,
-    (((hCs.and hCt).and hs.1).and ht.1).mono fun k ⟨⟨⟨hks, hkt⟩, hks'⟩, hkt'⟩ x ↦ ?_⟩
-  obtain ⟨hf, hdf⟩ := hks' x
-  obtain ⟨hh, hdh⟩ := hkt' x
-  have hr : (r : WithTop ℕ∞) ≤ ∞ := by exact_mod_cast le_top
-  constructor
-  · exact (D.jetNorm_add_le (hf.of_le hr) (hh.of_le hr)).trans (add_le_add (hks x).1 (hkt x).1)
-  · refine (D.dbarJetNorm_add_le ?_ ?_ (hdf.of_le hr) (hdh.of_le hr)).trans ?_
-    · exact hf.eventually_differentiableAt (by exact_mod_cast le_top)
-    · exact hh.eventually_differentiableAt (by exact_mod_cast le_top)
-    · rw [add_mul]
-      exact add_le_add (hks x).2 (hkt x).2
+  exact ⟨Cs + Ct, (((hCs.and hCt).and hs.1).and ht.1).mono fun k ⟨⟨⟨hks, hkt⟩, hks'⟩, hkt'⟩ x ↦
+    D.jetNorm_and_dbarJetNorm_add_le_add (hks' x) (hkt' x) (hks x) (hkt x)⟩
 
 /-- The **product of an asymptotically holomorphic sequence with a sequence of bounded
 functions**: let `g k : M → ℂ` be functions whose readings `G = g k ∘ (D.chart k x).symm` and

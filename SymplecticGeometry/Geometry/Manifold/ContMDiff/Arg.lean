@@ -26,6 +26,8 @@ argument `arg z / 2π`, the form in which a loop `ℝ → M` of period `1` meets
 
 ## Main results
 
+* `ContMDiff.contMDiffAt_comp_prodMk_arg`: a smooth map of a parameter and the argument,
+  `2π`-periodic in the argument, is smooth away from the origin wherever the parameter is.
 * `ContMDiff.contMDiffAt_comp_arg`: a smooth `2π`-periodic map of the argument is smooth away
   from the origin.
 * `Function.Periodic.apply_arg_circleExp_div`: a `1`-periodic function takes the same value at
@@ -40,18 +42,28 @@ open scoped Manifold ContDiff Real
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
 
+/-- A smooth map `G : F × ℝ → M`, `2π`-periodic in its second argument, gives a map
+`w ↦ G (r w, arg w)` that is smooth at every nonzero complex number `z` at which `r : ℂ → F` is
+smooth. -/
+theorem ContMDiff.contMDiffAt_comp_prodMk_arg {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {n : WithTop ℕ∞} {G : F × ℝ → M} (hG : ContMDiff 𝓘(ℝ, F × ℝ) I n G)
+    (hper : ∀ p a, G (p, a + 2 * π) = G (p, a)) {r : ℂ → F} {z : ℂ} (hr : ContDiffAt ℝ n r z)
+    (hz : z ≠ 0) : ContMDiffAt 𝓘(ℝ, ℂ) I n (fun w ↦ G (r w, arg w)) z := by
+  rcases mem_slitPlane_or_neg_mem_slitPlane hz with h | h
+  · exact hG.contMDiffAt.comp z (hr.prodMk (contDiffAt_arg h)).contMDiffAt
+  · have h' : ContDiffAt ℝ n (fun w : ℂ ↦ (r w, arg (-w) + π)) z :=
+      hr.prodMk (((contDiffAt_arg h).comp z contDiff_neg.contDiffAt).add contDiffAt_const)
+    refine (hG.contMDiffAt.comp z h'.contMDiffAt).congr_of_eventuallyEq ?_
+    filter_upwards [isOpen_ne.mem_nhds hz] with w hw
+    exact Periodic.apply_arg_eq_apply_arg_neg_add_pi (g := fun a ↦ G (r w, a)) (hper _) hw
+
 /-- A smooth `2π`-periodic map `g` from `ℝ` to a manifold gives a map `w ↦ g (arg w)` that is
 smooth at every nonzero complex number. -/
 theorem ContMDiff.contMDiffAt_comp_arg {n : WithTop ℕ∞} {g : ℝ → M}
     (hg : ContMDiff 𝓘(ℝ, ℝ) I n g) (hper : Periodic g (2 * π)) {z : ℂ} (hz : z ≠ 0) :
-    ContMDiffAt 𝓘(ℝ, ℂ) I n (fun w ↦ g (arg w)) z := by
-  rcases mem_slitPlane_or_neg_mem_slitPlane hz with h | h
-  · exact hg.contMDiffAt.comp z (contDiffAt_arg h).contMDiffAt
-  · have h' : ContDiffAt ℝ n (fun w : ℂ ↦ arg (-w) + π) z :=
-      ((contDiffAt_arg h).comp z contDiff_neg.contDiffAt).add contDiffAt_const
-    refine (hg.contMDiffAt.comp z h'.contMDiffAt).congr_of_eventuallyEq ?_
-    filter_upwards [isOpen_ne.mem_nhds hz] with w hw
-    exact hper.apply_arg_eq_apply_arg_neg_add_pi hw
+    ContMDiffAt 𝓘(ℝ, ℂ) I n (fun w ↦ g (arg w)) z :=
+  ContMDiff.contMDiffAt_comp_prodMk_arg (G := fun q : ℝ × ℝ ↦ g q.2) (r := fun _ ↦ (0 : ℝ))
+    (hg.comp contDiff_snd.contMDiff) (fun _ ↦ hper) contDiffAt_const hz
 
 /-- A `1`-periodic function `g` on `ℝ` takes the same value at `t` and at the normalized argument
 `arg (exp (2πit)) / 2π` of the point `exp (2πit)` of the circle. -/
