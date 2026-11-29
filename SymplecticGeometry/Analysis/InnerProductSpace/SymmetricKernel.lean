@@ -11,7 +11,11 @@ public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
+import SymplecticGeometry.Analysis.CStarAlgebra.Matrix
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Data.Matrix.Mul
+import SymplecticGeometry.LinearAlgebra.Matrix.Symmetric
+import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
 # Complex symmetric matrices with a nearly null vector
@@ -42,27 +46,23 @@ If `v ≠ 0` and `|v a|` is largest among the coordinates of `v`, then with `u =
 
 ## Main results
 
-* `Matrix.norm_dotProduct_le`, `Matrix.norm_toEuclideanCLM_vecMulVec_le`,
-  `Matrix.norm_toEuclideanCLM_one_sub_vecMulVec_le`, `Matrix.norm_toEuclideanCLM_le_sum_norm_apply`,
-  `Matrix.norm_apply_le_norm_toEuclideanCLM`: bounds for the bilinear form `u ⬝ᵥ v`, for `u vᵀ`
-  and `1 - u vᵀ`, and between the operator norm and the entries.
-* `Matrix.one_sub_vecMulVec_single_mulVec`,
-  `Matrix.transpose_one_sub_vecMulVec_single_mul_mul_congr`,
-  `Matrix.IsSymm.sub_transpose_one_sub_vecMulVec_mul_mul`: for `P = 1 - u eₐᵀ` with `u a = 1`,
-  `P u = 0` and `Pᵀ X P` only sees the entries of `X` off row and column `a`; for symmetric `X`
-  and any `P = 1 - u vᵀ`, the formula for `X - Pᵀ X P`.
 * `SymplecticGeometry.symmKernelChart_isSymm`, `SymplecticGeometry.symmKernelChart_mulVec`,
   `SymplecticGeometry.symmKernelChart_apply_of_ne`: the values of the chart are symmetric, have
   `symmKernelChartVec a y` in their kernel, and have the entries `y (.inr s(i, j))` off row and
   column `a`.
 * `SymplecticGeometry.eq_symmKernelChart`: every symmetric matrix with such a null vector and such
   entries is the value of the chart.
-* `SymplecticGeometry.card_symmKernelChart_add_one`: the chart has one variable fewer than
-  `Sym2 σ` has elements.
+* `Fintype.card_sum_sym2_subtype_ne_add_one`: the chart has one variable fewer than `Sym2 σ`
+  has elements.
 * `SymplecticGeometry.contDiff_toEuclideanCLM_symmKernelChart` and
   `SymplecticGeometry.norm_toEuclideanCLM_symmKernelChart_le`: the chart is holomorphic, and
   bounded where its variables are.
 * `SymplecticGeometry.exists_norm_toEuclideanCLM_sub_symmKernelChart_le`: the estimate above.
+
+The proof uses the general lemmas on `1 - u eₐᵀ` in `SymplecticGeometry.Data.Matrix.Mul` and
+`SymplecticGeometry.LinearAlgebra.Matrix.Symmetric`, the operator norm bounds in
+`SymplecticGeometry.Analysis.CStarAlgebra.Matrix`, and Tau Ceti's
+`Matrix.norm_apply_le_l2_opNorm` for the entries.
 
 ## References
 
@@ -78,117 +78,21 @@ public section
 
 open WithLp
 
-namespace Matrix
+namespace Fintype
 
-section RCLike
-
-variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n]
-
-/-- Cauchy–Schwarz for the bilinear form `u ⬝ᵥ v` (without conjugation) on `n → 𝕜`. -/
-theorem norm_dotProduct_le (u v : n → 𝕜) : ‖u ⬝ᵥ v‖ ≤ ‖toLp 2 u‖ * ‖toLp 2 v‖ := by
-  have h := norm_inner_le_norm (𝕜 := 𝕜) (toLp 2 (star u)) (toLp 2 v)
-  have hs : ‖toLp 2 (star u)‖ = ‖toLp 2 u‖ := by simp [EuclideanSpace.norm_eq]
-  rwa [EuclideanSpace.inner_eq_star_dotProduct, ofLp_toLp, ofLp_toLp, dotProduct_comm, star_star,
-    hs] at h
-
-variable [DecidableEq n]
-
-/-- The rank-one matrix `u vᵀ` has operator norm at most `‖u‖ ‖v‖` on `EuclideanSpace 𝕜 n`. -/
-theorem norm_toEuclideanCLM_vecMulVec_le (u v : n → 𝕜) :
-    ‖toEuclideanCLM (n := n) (𝕜 := 𝕜) (vecMulVec u v)‖ ≤ ‖toLp 2 u‖ * ‖toLp 2 v‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x ↦ ?_
-  rw [← toLp_ofLp 2 x, toEuclideanCLM_toLp, vecMulVec_mulVec, op_smul_eq_smul, toLp_smul,
-    norm_smul]
-  calc ‖v ⬝ᵥ ofLp x‖ * ‖toLp 2 u‖ ≤ ‖toLp 2 v‖ * ‖toLp 2 (ofLp x)‖ * ‖toLp 2 u‖ := by
-        gcongr; exact norm_dotProduct_le v _
-    _ = ‖toLp 2 u‖ * ‖toLp 2 v‖ * ‖toLp 2 (ofLp x)‖ := by ring
-
-/-- The operator norm of a matrix on `EuclideanSpace 𝕜 n` is at most the sum of the norms of its
-entries. -/
-theorem norm_toEuclideanCLM_le_sum_norm_apply (M : Matrix n n 𝕜) :
-    ‖toEuclideanCLM (n := n) (𝕜 := 𝕜) M‖ ≤ ∑ i, ∑ j, ‖M i j‖ := by
-  conv_lhs => rw [matrix_eq_sum_single M]
-  simp only [map_sum]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ (norm_sum_le _ _).trans
-    (Finset.sum_le_sum fun j _ ↦ ?_))
-  rw [← mul_one (M i j), ← smul_eq_mul, ← smul_single, map_smul, norm_smul, smul_eq_mul,
-    mul_one, single_eq_single_vecMulVec_single]
-  refine mul_le_of_le_one_right (norm_nonneg _) ((norm_toEuclideanCLM_vecMulVec_le _ _).trans ?_)
-  rw [PiLp.toLp_single, PiLp.toLp_single, PiLp.norm_single,
-    PiLp.norm_single, norm_one, mul_one]
-
-
-/-- An entry of a matrix has norm at most the operator norm of the matrix on
-`EuclideanSpace 𝕜 n`. -/
-theorem norm_apply_le_norm_toEuclideanCLM (M : Matrix n n 𝕜) (i j : n) :
-    ‖M i j‖ ≤ ‖toEuclideanCLM (n := n) (𝕜 := 𝕜) M‖ := by
-  have h := (toEuclideanCLM (n := n) (𝕜 := 𝕜) M).le_opNorm (toLp 2 (Pi.single j 1))
-  rw [PiLp.toLp_single, PiLp.norm_single, norm_one, mul_one] at h
-  refine le_trans (le_of_eq ?_) ((PiLp.norm_apply_le _ i).trans h)
-  rw [← PiLp.toLp_single, toEuclideanCLM_toLp, PiLp.toLp_apply, mulVec_single_one, col_apply]
-
-/-- The norm of `1 - u vᵀ` on `EuclideanSpace 𝕜 n` is at most `1 + ‖u‖ ‖v‖`. -/
-theorem norm_toEuclideanCLM_one_sub_vecMulVec_le (u v : n → 𝕜) :
-    ‖toEuclideanCLM (n := n) (𝕜 := 𝕜) (1 - vecMulVec u v)‖ ≤ 1 + ‖toLp 2 u‖ * ‖toLp 2 v‖ := by
-  rw [map_sub, map_one]
-  exact (norm_sub_le _ _).trans
-    (add_le_add ContinuousLinearMap.norm_id_le (norm_toEuclideanCLM_vecMulVec_le u v))
-
-end RCLike
-
-section OneSubVecMulVec
-
-variable {R m : Type*} [CommRing R] [DecidableEq m] {a : m} {u : m → R}
-
-/-- Row `a` of `1 - u eₐᵀ` vanishes when `u a = 1`. -/
-theorem one_sub_vecMulVec_single_apply_self (hu : u a = 1) (j : m) :
-    (1 - vecMulVec u (Pi.single a 1) : Matrix m m R) a j = 0 := by
-  by_cases h : j = a
-  · subst h; simp [vecMulVec_apply, hu]
-  · simp [vecMulVec_apply, hu, h, Ne.symm h]
-
-variable [Fintype m]
-
-/-- `u` lies in the kernel of `1 - u eₐᵀ` when `u a = 1`. -/
-theorem one_sub_vecMulVec_single_mulVec (hu : u a = 1) :
-    (1 - vecMulVec u (Pi.single a 1) : Matrix m m R) *ᵥ u = 0 := by
-  rw [sub_mulVec, one_mulVec, vecMulVec_mulVec, single_dotProduct, one_mul, hu,
-    MulOpposite.op_one, one_smul, sub_self]
-
-/-- For `P = 1 - u eₐᵀ` with `u a = 1`, the matrix `Pᵀ X P` only depends on the entries of `X` off
-row and column `a`. -/
-theorem transpose_one_sub_vecMulVec_single_mul_mul_congr (hu : u a = 1) {X Y : Matrix m m R}
-    (h : ∀ i j, i ≠ a → j ≠ a → X i j = Y i j) :
-    (1 - vecMulVec u (Pi.single a 1))ᵀ * X * (1 - vecMulVec u (Pi.single a 1)) =
-      (1 - vecMulVec u (Pi.single a 1))ᵀ * Y * (1 - vecMulVec u (Pi.single a 1)) := by
-  refine Matrix.ext fun i j ↦ ?_
-  simp only [Matrix.mul_apply, transpose_apply]
-  refine Finset.sum_congr rfl fun l _ ↦ ?_
-  by_cases hl : l = a
-  · rw [hl, one_sub_vecMulVec_single_apply_self hu, mul_zero, mul_zero]
-  congr 1
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  by_cases hk : k = a
-  · rw [hk, one_sub_vecMulVec_single_apply_self hu, zero_mul, zero_mul]
-  rw [h k l hk hl]
-
-/-- For a symmetric `X`, `P = 1 - u vᵀ` and `w = X u`:
-`X - Pᵀ X P = w vᵀ + v wᵀ - (u ⬝ w) v vᵀ`. -/
-theorem IsSymm.sub_transpose_one_sub_vecMulVec_mul_mul {X : Matrix m m R} (hX : X.IsSymm)
-    (u v : m → R) :
-    X - (1 - vecMulVec u v)ᵀ * X * (1 - vecMulVec u v) =
-      vecMulVec (X *ᵥ u) v + vecMulVec v (X *ᵥ u) - (u ⬝ᵥ X *ᵥ u) • vecMulVec v v := by
-  have hvec : u ᵥ* X = X *ᵥ u := by rw [← mulVec_transpose, hX.eq]
-  rw [transpose_sub, transpose_one, transpose_vecMulVec, sub_mul, one_mul, vecMulVec_mul, hvec,
-    mul_sub, mul_one, sub_mul, mul_vecMulVec, vecMulVec_mul_vecMulVec, dotProduct_comm (X *ᵥ u) u]
-  refine Matrix.ext fun i j ↦ ?_
-  simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, vecMulVec_apply,
-    Pi.smul_apply, smul_eq_mul]
+/-- For `a : σ` and `τ = {i // i ≠ a}`, the sum type `τ ⊕ Sym2 τ` has one element fewer than
+`Sym2 σ`. It is the number of variables of the chart `SymplecticGeometry.symmKernelChart a`,
+`n (n + 1) / 2 - 1` for `n = card σ`, one fewer than the dimension of the symmetric matrices. -/
+theorem card_sum_sym2_subtype_ne_add_one {σ : Type*} [Fintype σ] [DecidableEq σ] (a : σ) :
+    card ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a}) + 1 = card (Sym2 σ) := by
+  have hσ : card σ = card {i // i ≠ a} + 1 := by
+    rw [card_subtype_compl, card_subtype_eq]
+    have := card_pos_iff.2 ⟨a⟩
+    omega
+  rw [card_sum, Sym2.card, Sym2.card, hσ, Nat.choose_succ_succ (_ + 1), Nat.choose_one_right]
   ring
 
-end OneSubVecMulVec
-
-end Matrix
+end Fintype
 
 namespace SymplecticGeometry
 
@@ -207,6 +111,7 @@ theorem symmKernelChartVec_self (a : σ)
     (y : EuclideanSpace ℂ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a})) : symmKernelChartVec a y a = 1 := by
   simp [symmKernelChartVec]
 
+@[simp]
 theorem symmKernelChartVec_of_ne {a i : σ} (h : i ≠ a)
     (y : EuclideanSpace ℂ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a})) :
     symmKernelChartVec a y i = y (.inl ⟨i, h⟩) := by
@@ -265,6 +170,7 @@ theorem symmKernelChart_mulVec (a : σ)
     one_sub_vecMulVec_single_mulVec (symmKernelChartVec_self a y), mulVec_zero]
 
 /-- The entries of the chart off row and column `a` are the coordinates `y (.inr s(i, j))`. -/
+@[simp]
 theorem symmKernelChart_apply_of_ne {a i j : σ} (hi : i ≠ a) (hj : j ≠ a)
     (y : EuclideanSpace ℂ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a})) :
     symmKernelChart a y i j = y (.inr s(⟨i, hi⟩, ⟨j, hj⟩)) := by
@@ -278,6 +184,7 @@ theorem symmKernelChart_apply_of_ne {a i j : σ} (hi : i ≠ a) (hj : j ≠ a)
       (fun k _ hk ↦ by rw [transpose_apply, hR k i hi, Matrix.one_apply_ne hk, zero_mul])
       (by simp), transpose_apply, hR i i hi, Matrix.one_apply_eq, one_mul, of_apply,
     dite_eq_left_of_eq_true (eq_true ⟨hi, hj⟩)]
+
 /-- A symmetric matrix `S` with `symmKernelChartVec a y` in its kernel, whose entries off row and
 column `a` are the coordinates `y (.inr s(i, j))`, is the value of the chart at `y`. -/
 theorem eq_symmKernelChart {a : σ} {y : EuclideanSpace ℂ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a})}
@@ -290,19 +197,6 @@ theorem eq_symmKernelChart {a : σ} {y : EuclideanSpace ℂ ({i // i ≠ a} ⊕ 
   rw [symmKernelChart_def,
     transpose_one_sub_vecMulVec_single_mul_mul_congr (symmKernelChartVec_self a y) (Y := S)
       fun i j hi hj ↦ by simp [hi, hj, hy i j hi hj], ← h]
-
-
-/-- The chart has `n (n + 1) / 2 - 1` variables, one fewer than `Sym2 σ` has elements, where
-`n = card σ`. -/
-theorem card_symmKernelChart_add_one (a : σ) :
-    Fintype.card ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a}) + 1 = Fintype.card (Sym2 σ) := by
-  have hσ : Fintype.card σ = Fintype.card {i // i ≠ a} + 1 := by
-    rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq]
-    have := Fintype.card_pos_iff.2 ⟨a⟩
-    omega
-  rw [Fintype.card_sum, Sym2.card, Sym2.card, hσ, Nat.choose_succ_succ (_ + 1),
-    Nat.choose_one_right]
-  ring
 
 /-- The chart is holomorphic: `y ↦ symmKernelChart a y`, as a map into the continuous linear
 endomorphisms of `EuclideanSpace ℂ σ`, is complex smooth. -/
@@ -337,17 +231,9 @@ theorem contDiff_toEuclideanCLM_symmKernelChart (a : σ) {k : WithTop ℕ∞} :
         symmKernelChart a y i j := by
     simp only [symmKernelChart_def, Matrix.mul_apply, transpose_apply]
     exact ContDiff.sum fun l _ ↦ (ContDiff.sum fun m _ ↦ (hR m i).mul (hT m l)).mul (hR l j)
-  have hsum (M : Matrix σ σ ℂ) :
-      toEuclideanCLM (n := σ) (𝕜 := ℂ) M =
-        ∑ i, ∑ j, M i j • toEuclideanCLM (n := σ) (𝕜 := ℂ) (single i j 1) := by
-    conv_lhs => rw [matrix_eq_sum_single M]
-    simp only [map_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [← map_smul, smul_single, smul_eq_mul, mul_one]
-  rw [show (fun y ↦ toEuclideanCLM (n := σ) (𝕜 := ℂ) (symmKernelChart a y)) = _ from
-    funext fun y ↦ hsum (symmKernelChart a y)]
-  exact ContDiff.sum fun i _ ↦ ContDiff.sum fun j _ ↦ (hentry i j).smul contDiff_const
-
+  rw [← coe_toEuclideanCLMContinuousLinearEquiv]
+  exact toEuclideanCLMContinuousLinearEquiv.contDiff.comp
+    (contDiff_pi.2 fun i ↦ contDiff_pi.2 fun j ↦ hentry i j)
 
 /-- The chart is bounded where its variables are: if all coordinates of `y` have norm at most
 `B ≥ 1`, then `symmKernelChart a y` has operator norm at most `(1 + √n B)² n² B`, where
@@ -392,6 +278,7 @@ theorem norm_toEuclideanCLM_symmKernelChart_le {a : σ}
         · exact hR.trans h1
     _ = _ := by ring
 
+open scoped Matrix.Norms.L2Operator in
 /-- **Nearly degenerate complex symmetric matrices.** Let `S` be a complex symmetric matrix
 (`Sᵀ = S`) and `v ≠ 0` with `‖S v‖ ≤ θ ‖v‖`, and let `a` be an index at which `‖v a‖` is largest.
 Then the chart `symmKernelChart a` at the point `y` given by `u = (v a)⁻¹ v` (its null vector) and
@@ -407,12 +294,13 @@ theorem exists_norm_toEuclideanCLM_sub_symmKernelChart_le {S : Matrix σ σ ℂ}
       ‖toEuclideanCLM (n := σ) (𝕜 := ℂ) S -
           toEuclideanCLM (n := σ) (𝕜 := ℂ) (symmKernelChart a y)‖ ≤
         (2 + √(Fintype.card σ)) * √(Fintype.card σ) * θ := by
-  have hva : v a ≠ 0 := by
-    contrapose hv
-    ext j
-    simpa [hv] using ha j
+  obtain ⟨u', hu'a, hu'1, hvu'⟩ := EuclideanSpace.exists_eq_smul_of_forall_norm_apply_le hv ha
+  have hva : v a ≠ 0 := fun h ↦ hv (by rw [hvu', h, zero_smul])
+  have hu' : u' = (v a)⁻¹ • v := (eq_inv_smul_iff₀ hva).2 hvu'.symm
   set u : σ → ℂ := (v a)⁻¹ • ofLp v with hu_def
-  have hua : u a = 1 := by simp [hu_def, hva]
+  have hvau : toLp 2 u = u' := by rw [hu', hu_def, toLp_smul, toLp_ofLp]
+  have hu_apply (j : σ) : u j = u' j := by rw [← hvau, PiLp.toLp_apply]
+  have hua : u a = 1 := (hu_apply a).trans hu'a
   set y : EuclideanSpace ℂ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a}) :=
     toLp 2 (Sum.elim (fun i ↦ u i) (Sym2.lift ⟨fun i j ↦ S i j, fun i j ↦ (hS.apply i j).symm⟩))
   have hyu : symmKernelChartVec a y = u := symmKernelChartVec_eq hua fun i ↦ by simp [y]
@@ -421,11 +309,10 @@ theorem exists_norm_toEuclideanCLM_sub_symmKernelChart_le {S : Matrix σ σ ℂ}
   have hyB (i) : ‖y i‖ ≤ max 1 ‖toEuclideanCLM (n := σ) (𝕜 := ℂ) S‖ := by
     rcases i with i | e
     · refine le_max_of_le_left ?_
-      simp only [y, Sum.elim_inl, hu_def, Pi.smul_apply, smul_eq_mul, norm_mul, norm_inv]
-      exact inv_mul_le_one_of_le₀ (ha i) (norm_nonneg _)
+      simpa [y, hu_apply] using hu'1 i
     · refine le_max_of_le_right ?_
       induction e using Sym2.ind with
-      | h i j => simpa [y] using norm_apply_le_norm_toEuclideanCLM S i j
+      | h i j => simpa [y, l2_opNorm_toEuclideanCLM] using norm_apply_le_l2_opNorm S i j
   refine ⟨y, hyu, hyS, hyB, ?_⟩
   have hchart : symmKernelChart a y =
       (1 - vecMulVec u (Pi.single a 1))ᵀ * S * (1 - vecMulVec u (Pi.single a 1)) := by
@@ -438,14 +325,11 @@ theorem exists_norm_toEuclideanCLM_sub_symmKernelChart_le {S : Matrix σ σ ℂ}
   have hθ0 : 0 ≤ θ := by
     have : 0 < ‖v‖ := norm_pos_iff.2 hv
     nlinarith [norm_nonneg (toEuclideanCLM (n := σ) (𝕜 := ℂ) S v)]
-  have hvau : toLp 2 u = (v a)⁻¹ • v := by rw [hu_def, toLp_smul, toLp_ofLp]
   have hu : ‖toLp 2 u‖ ≤ √(Fintype.card σ) := by
-    refine (EuclideanSpace.norm_le_sqrt_card_mul_of_norm_apply_le (B := 1) fun j ↦ ?_).trans_eq
-      (mul_one _)
-    simp only [hu_def, Pi.smul_apply, smul_eq_mul, norm_mul, norm_inv]
-    exact inv_mul_le_one_of_le₀ (ha j) (norm_nonneg _)
+    rw [hvau]
+    exact (EuclideanSpace.norm_le_sqrt_card_mul_of_norm_apply_le hu'1).trans_eq (mul_one _)
   have hw : ‖toLp 2 (S *ᵥ u)‖ ≤ √(Fintype.card σ) * θ := by
-    rw [← toEuclideanCLM_toLp, hvau, map_smul, norm_smul, norm_inv]
+    rw [← toEuclideanCLM_toLp, hvau, hu', map_smul, norm_smul, norm_inv]
     have hpos : 0 < ‖v a‖ := norm_pos_iff.2 hva
     rw [inv_mul_le_iff₀ hpos]
     calc _ ≤ θ * ‖v‖ := hθ
@@ -457,14 +341,10 @@ theorem exists_norm_toEuclideanCLM_sub_symmKernelChart_le {S : Matrix σ σ ℂ}
   refine (norm_sub_le _ _).trans ?_
   rw [norm_smul]
   grw [norm_add_le]
-  have h1 := norm_toEuclideanCLM_vecMulVec_le (S *ᵥ u) (Pi.single a 1)
-  have h2 := norm_toEuclideanCLM_vecMulVec_le (Pi.single a 1) (S *ᵥ u)
-  have h3 := norm_toEuclideanCLM_vecMulVec_le ((Pi.single a 1 : σ → ℂ)) (Pi.single a 1)
-  have h4 := norm_dotProduct_le u (S *ᵥ u)
-  rw [he] at h1 h2 h3
-  calc _ ≤ ‖toLp 2 (S *ᵥ u)‖ * 1 + 1 * ‖toLp 2 (S *ᵥ u)‖ +
-        ‖toLp 2 u‖ * ‖toLp 2 (S *ᵥ u)‖ * (1 * 1) := by gcongr
-    _ = (2 + ‖toLp 2 u‖) * ‖toLp 2 (S *ᵥ u)‖ := by ring
+  rw [norm_toEuclideanCLM_vecMulVec, norm_toEuclideanCLM_vecMulVec,
+    norm_toEuclideanCLM_vecMulVec, he]
+  grw [norm_dotProduct_le u (S *ᵥ u)]
+  calc _ = (2 + ‖toLp 2 u‖) * ‖toLp 2 (S *ᵥ u)‖ := by ring
     _ ≤ (2 + √(Fintype.card σ)) * (√(Fintype.card σ) * θ) := by gcongr
     _ = _ := by ring
 
