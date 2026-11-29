@@ -303,6 +303,124 @@ theorem exists_norm_conjWirtingerDeriv_badParameterMap_le {A : ℝ} (hA : 1 ≤ 
     _ ≤ C₁ * (C₃ * ε * ‖v‖) + C₁ * ε * ‖v‖ * C₂ := by gcongr
     _ = C₁ * (C₂ + C₃) * ε * ‖v‖ := by ring
 
+variable {ρ : Type*} [Fintype ρ] [DecidableEq ρ]
+
+/-- **Bad parameters lie near the images of finitely many approximately holomorphic maps.** For
+`1 ≤ A` there are `r₀ > 0`, `B ≥ 1`, `C` and `r > 0`, depending only on `A`, `σ` and `ρ`, with
+the following property. Fix, for each `a : σ`, an equivalence `e a` of `ρ` with
+`σ ⊕ (τ ⊕ Sym2 τ)`, `τ = {i // i ≠ a}`, and split `x : EuclideanSpace ℂ ρ` along it into
+`Φ a x = (z, y)`. Let `S a` be the set of the `x` with `‖z‖ ≤ r₀` and coordinates of `y` of norm
+at most `B`, and `G a = badParameterMap g h a ∘ Φ a`. Then each `S a` is compact, and for `g` and
+`h` that are `C³` on the unit ball with `3`-jet norms at most `A` and `‖h‖ ≥ A⁻¹` there:
+* if at `z ∈ closedBall 0 r₀` the function `u = quotientDel (g - quadraticPerturbation w) h`,
+  for `‖w‖ ≤ 1`, has `‖u z‖ ≤ θ` and `‖wirtingerDeriv u z v‖ ≤ θ * ‖v‖` for some `v ≠ 0`, then
+  `w` is within `C * θ` of `G a x` for some `a` and some `x ∈ S a`;
+* if `0 ≤ ε` bounds the `2`-jet norms on the unit ball of the functions `y ↦ \bar∂g(y) eⱼ` and
+  `y ↦ \bar∂h(y) eⱼ`, then on `thickening r (S a)` each `G a` is `C¹`, of norm at most `C`, with
+  conjugate Wirtinger derivatives at most `C * ε` along the coordinate vectors. -/
+theorem exists_norm_sub_badParameterMap_le_and_norm_conjWirtingerDeriv_le {A : ℝ} (hA : 1 ≤ A) :
+    ∃ r₀, 0 < r₀ ∧ ∃ B, 1 ≤ B ∧ ∃ C, ∃ r, 0 < r ∧
+      ∀ e : ∀ a : σ, ρ ≃ σ ⊕ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a}),
+      let Φ a := (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (e a)).toContinuousLinearEquiv.trans
+        EuclideanSpace.sumEquivProd
+      let S a := {x : EuclideanSpace ℂ ρ | ‖(Φ a x).1‖ ≤ r₀ ∧ ∀ i, ‖(Φ a x).2 i‖ ≤ B}
+      (∀ a, IsCompact (S a)) ∧
+      ∀ g h : EuclideanSpace ℂ σ → ℂ,
+        (∀ z ∈ ball 0 1, ContDiffAt ℝ 3 g z ∧ ContDiffAt ℝ 3 h z ∧
+          jetNormAt ℝ 3 g z ≤ A ∧ jetNormAt ℝ 3 h z ≤ A ∧ A⁻¹ ≤ ‖h z‖) →
+        (∀ z ∈ closedBall 0 r₀, ∀ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ 1 → ∀ θ : ℝ,
+          ‖quotientDel (fun y ↦ g y - quadraticPerturbation w y) h z‖ ≤ θ →
+          ∀ v : EuclideanSpace ℂ σ, v ≠ 0 →
+          ‖wirtingerDeriv (quotientDel (fun y ↦ g y - quadraticPerturbation w y) h) z v‖ ≤
+            θ * ‖v‖ →
+          ∃ a, ∃ x ∈ S a, ‖w - badParameterMap g h a (Φ a x)‖ ≤ C * θ) ∧
+        ∀ ε : ℝ, 0 ≤ ε →
+          (∀ z ∈ ball 0 1, ∀ j,
+            jetNormAt ℝ 2 (fun y ↦ conjWirtingerDeriv g y (EuclideanSpace.single j 1)) z ≤ ε ∧
+              jetNormAt ℝ 2 (fun y ↦ conjWirtingerDeriv h y (EuclideanSpace.single j 1)) z ≤
+                ε) →
+          ∀ a, ∀ x ∈ thickening r (S a),
+            ContDiffAt ℝ 1 (fun x ↦ badParameterMap g h a (Φ a x)) x ∧
+              ‖badParameterMap g h a (Φ a x)‖ ≤ C ∧
+              ∀ j, ‖conjWirtingerDeriv (fun x ↦ badParameterMap g h a (Φ a x)) x
+                (EuclideanSpace.single j 1)‖ ≤ C * ε := by
+  obtain ⟨rN, hrN, -, B, hB, CN, hCN⟩ :=
+    exists_norm_sub_leftInverseAlong_quotientDelJet_sub_symmKernelChart_le (σ := σ) hA
+  obtain ⟨rR, hrR, -, CR, hCR⟩ :=
+    exists_norm_conjWirtingerDeriv_badParameterMap_le (σ := σ) hA (B := B + 1) (by linarith)
+  set r₀ := min rN (rR / 2)
+  have hr₀ : 0 < r₀ := lt_min hrN (by positivity)
+  refine ⟨r₀, hr₀, B, hB, max CN (max CR 0), min 1 (rR / 2), lt_min one_pos (by positivity),
+    fun e ↦ ?_⟩
+  intro Φ S
+  -- both parts of `Φ a v` have norm at most `‖v‖`
+  have hΦ (a : σ) (v : EuclideanSpace ℂ ρ) : ‖(Φ a v).1‖ ≤ ‖v‖ ∧ ‖(Φ a v).2‖ ≤ ‖v‖ := by
+    have h := EuclideanSpace.norm_sq_sumEquivProd
+      (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (e a) v)
+    rw [LinearIsometryEquiv.norm_map] at h
+    set q := EuclideanSpace.sumEquivProd (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (e a) v)
+    -- `Φ a v` is `q`, by definition of `Φ`
+    change ‖q.1‖ ≤ ‖v‖ ∧ ‖q.2‖ ≤ ‖v‖
+    constructor <;>
+    · refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
+      nlinarith [sq_nonneg ‖q.1‖, sq_nonneg ‖q.2‖]
+  refine ⟨fun a ↦ ?_, fun g h hgh ↦ ⟨fun z hz w hw θ hu v hv hv' ↦ ?_, fun ε hε hb a x hx ↦ ?_⟩⟩
+  · -- `S a` is the preimage under `Φ a` of a product of compact sets
+    have hY : IsCompact {y : EuclideanSpace ℂ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a}) |
+        ∀ i, ‖y i‖ ≤ B} :=
+      Metric.isCompact_of_isClosed_isBounded
+        (by
+          rw [Set.ofPred_forall]
+          exact isClosed_iInter fun i ↦ isClosed_le (by fun_prop) continuous_const)
+        (isBounded_iff_forall_norm_le.2 ⟨_, fun y hy ↦
+          EuclideanSpace.norm_le_sqrt_card_mul_of_norm_apply_le hy⟩)
+    have hS : S a = Φ a ⁻¹' (closedBall 0 r₀ ×ˢ
+        {y : EuclideanSpace ℂ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a}) | ∀ i, ‖y i‖ ≤ B}) := by
+      ext x
+      simp [S]
+    rw [hS]
+    exact (Φ a).toHomeomorph.isCompact_preimage.2 ((isCompact_closedBall 0 r₀).prod hY)
+  · -- the bad parameters
+    obtain ⟨a, y, hyB, hwy⟩ := hCN g h hgh z (closedBall_subset_closedBall (min_le_left _ _) hz)
+      w hw θ hu v hv hv'
+    have hθ : 0 ≤ θ := (norm_nonneg _).trans hu
+    refine ⟨a, (Φ a).symm (z, y), ?_, ?_⟩
+    · simp only [S, Set.mem_ofPred_eq, ContinuousLinearEquiv.apply_symm_apply]
+      exact ⟨mem_closedBall_zero_iff.1 hz, hyB⟩
+    · rw [ContinuousLinearEquiv.apply_symm_apply, badParameterMap_def]
+      exact hwy.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hθ)
+  · -- regularity on the thickening
+    obtain ⟨s, ⟨hs₁, hs₂⟩, hxs⟩ := mem_thickening_iff.1 hx
+    have hxs' : ‖x - s‖ < min 1 (rR / 2) := by rwa [← dist_eq_norm]
+    have hd := hΦ a (x - s)
+    rw [map_sub, Prod.fst_sub, Prod.snd_sub] at hd
+    have hp₁ : (Φ a x).1 ∈ closedBall (0 : EuclideanSpace ℂ σ) rR := by
+      rw [mem_closedBall_zero_iff]
+      have := norm_le_insert' (Φ a x).1 (Φ a s).1
+      linarith [min_le_right rN (rR / 2), min_le_right 1 (rR / 2)]
+    have hp₂ (i) : ‖(Φ a x).2 i‖ ≤ B + 1 := by
+      have := norm_le_insert' ((Φ a x).2 i) ((Φ a s).2 i)
+      have hi : ‖(Φ a x).2 i - (Φ a s).2 i‖ ≤ ‖(Φ a x).2 - (Φ a s).2‖ := by
+        rw [← PiLp.sub_apply]
+        exact PiLp.norm_apply_le _ i
+      linarith [hs₂ i, min_le_left 1 (rR / 2)]
+    obtain ⟨hc, hn, hd'⟩ := hCR g h ε hε hgh hb a (Φ a x) hp₁ hp₂
+    refine ⟨hc.comp x ((Φ a).contDiff.restrict_scalars ℝ).contDiffAt,
+      hn.trans ((le_max_left _ _).trans
+      (le_max_right _ _)), fun j ↦ ?_⟩
+    have hj : ‖Φ a (EuclideanSpace.single j 1)‖ ≤ 1 := by
+      rw [Prod.norm_def]
+      have := hΦ a (EuclideanSpace.single j 1)
+      rw [show ‖EuclideanSpace.single j (1 : ℂ)‖ = 1 by simp] at this
+      exact max_le this.1 this.2
+    rw [show (fun x ↦ badParameterMap g h a (Φ a x)) = badParameterMap g h a ∘ Φ a from rfl,
+      conjWirtingerDeriv_comp_continuousLinearEquiv, ContinuousLinearMap.comp_apply]
+    calc _ ≤ CR * ε * 1 := (ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul hd' hj
+          (norm_nonneg _) ((norm_nonneg _).trans hd'))
+      _ ≤ max CN (max CR 0) * ε := by
+        rw [mul_one]
+        exact mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) hε
+
 end Map
 
 end SymplecticGeometry
