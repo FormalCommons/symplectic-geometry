@@ -162,9 +162,9 @@ theorem mul_add_le_of_sq_le {r₀ : ℝ} (hR : 0 ≤ R) (hu : -(64 * δ ^ 2) ≤
   linarith
 
 /-- **The hand-over leaves at the standard heights.** Let `0 < w_Q ≤ min (w / 2) (δ / 1000)`,
-`0 < w ≤ δ / 16`, `0 ≤ δ`, `0 ≤ a`, `0 ≤ r₀`, `-64 δ ^ 2 ≤ u`, and let the profile be built from
+`w ≤ δ / 16`, `0 ≤ δ`, `0 ≤ a ≤ δ`, `0 ≤ r₀`, `-64 δ ^ 2 ≤ u`, and let the profile be built from
 `P`, differentiable, nonnegative and of slope `7 / 4` on `[a, ∞)`, and `S ≥ 0`, with
-`R_p u ≤ 40 (r₀ + 2 δ)`. Let `(R' - 24 (r₀ + 2 δ)) / 2 ≤ Q R'` and `0 ≤ Q R'` for all `R'`,
+`R_p u ≤ 40 (r₀ + 2 δ)`. Let `(R' - 24 (r₀ + 2 δ)) / 2 ≤ Q R'` for all `R'`,
 `0 ≤ c u` and `0 ≤ V u ≤ 2 w_Q + δ / 160`. At a height `R ≥ 48 (r₀ + 2 δ)` where
 `g R = √(R ^ 2 - u) / 8`, the leaf `smoothedMin w (g R) (q u R)` is `g R`. -/
 theorem smoothedMin_cylinderCurve_eq_of_sqrt_of_le {w_Q w r₀ a : ℝ} (hw_Q : 0 < w_Q)
