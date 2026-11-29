@@ -97,10 +97,18 @@ latter, and that peak sections at any sequence of centres are asymptotically hol
   It, `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_affinePeakSection_le_mul_sum`
   and its `∂̄` version are the case `F = affinePeakSection` of the bounds above. For large `k`
   the readings of such sums are smooth
-  (`RescaledUnitaryCharts.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection`).
+  (`RescaledUnitaryCharts.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection`,
+  the case `F = affinePeakSection` of
+  `RescaledUnitaryCharts.eventually_contDiffAt_reading_and_dbarReading_sum`, which gives smooth
+  readings for the finite sums of any family whose members have them).
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_affinePeakSection_le_of_subset`:
   with coefficients of norm at most `1`, one bound on the jet norms and on the `∂̄` jet norms holds
   for the sums over all subsets of such a set `S`.
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_erase_affinePeakSection_le`: near
+  a centre `x` of a set `T` as above whose distinct points are at rescaled distance at least
+  `R`, the sum of affine combinations of peak sections at the other centres of `T` has jet norm
+  `O(δ * exp (-c * R ^ 2))`; the case `F = affinePeakSection` of
+  `RescaledUnitaryCharts.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`.
 * `SymplecticGeometry.RescaledUnitaryCharts.isAsymptoticallyHolomorphic_peakSection`,
   `SymplecticGeometry.RescaledUnitaryCharts.isAsymptoticallyHolomorphic_peakSection_mul`: peak
   sections at a sequence of centres are asymptotically holomorphic.
@@ -274,6 +282,20 @@ theorem eventually_contDiffAt_reading_and_dbarReading_peakSection_mul [T2Space M
   exact D.contDiffAt_reading_and_dbarReading_sectionOfReading hk x (hf j)
     (contDiff_peakFunction_mul k j).contDiffOn y
 
+/-- On a Hausdorff boundaryless manifold with `ρ₀ > 0`, for large `k`, the peak sections
+`D.peakSection k x` and `D.peakSection_mul k x j`, indexed together by `Option ι`, have smooth
+readings and `∂̄` readings at `0` in the chart at every point `y`. -/
+theorem eventually_contDiffAt_reading_and_dbarReading_elim_peakSection [T2Space M]
+    [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (j : Option ι),
+      ContDiffAt ℝ ∞ (D.reading k y (j.elim (D.peakSection k x) (D.peakSection_mul k x))) 0 ∧
+        ContDiffAt ℝ ∞
+          (D.dbarReading k y (j.elim (D.peakSection k x) (D.peakSection_mul k x))) 0 := by
+  filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_peakSection hρ₀,
+    D.eventually_contDiffAt_reading_and_dbarReading_peakSection_mul hρ₀] with k h₀ h₁ x y j
+  cases j
+  exacts [h₀ x y, h₁ x y _]
+
 /-- On a Hausdorff boundaryless manifold with `ρ₀ > 0`, for large `k`, at every point `y`, the
 reading and the `∂̄` reading in the chart at `y` of `D.affinePeakSection k x w` are smooth at `0`,
 for every centre `x` and all coefficients `w`. -/
@@ -282,13 +304,26 @@ theorem eventually_contDiffAt_reading_and_dbarReading_affinePeakSection [T2Space
     ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : EuclideanSpace ℂ (Option ι)),
       ContDiffAt ℝ ∞ (D.reading k y (D.affinePeakSection k x w)) 0 ∧
         ContDiffAt ℝ ∞ (D.dbarReading k y (D.affinePeakSection k x w)) 0 := by
-  filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_peakSection hρ₀,
-    D.eventually_contDiffAt_reading_and_dbarReading_peakSection_mul hρ₀] with k h₀ h₁ x y w
+  filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀]
+    with k h x y w
   rw [affinePeakSection_eq_sum]
-  refine D.contDiffAt_reading_and_dbarReading_sum fun j _ ↦
-    D.contDiffAt_reading_and_dbarReading_const_smul ?_ (w j)
-  cases j
-  exacts [h₀ x y, h₁ x y _]
+  exact D.contDiffAt_reading_and_dbarReading_sum fun j _ ↦
+    D.contDiffAt_reading_and_dbarReading_const_smul (h x y j) (w j)
+
+/-- **Smoothness of the readings of sums of a family.** Let `F k x w` be sections of
+`PowerBundle P k`, indexed by centres `x` and coefficients `w` in any type `V`, whose readings and
+`∂̄` readings in every chart are smooth at `0` for large `k`. Then for large `k`, at every point
+`y`, the reading and the `∂̄` reading in the chart at `y` of every finite sum
+`∑ x ∈ S, F k x (w x)` are smooth at `0`. -/
+theorem eventually_contDiffAt_reading_and_dbarReading_sum {V : Type*}
+    {F : ∀ k : ℕ, M → V → Π y, PowerBundle P k y}
+    (hF : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
+      ContDiffAt ℝ ∞ (D.reading k y (F k x w)) 0 ∧
+        ContDiffAt ℝ ∞ (D.dbarReading k y (F k x w)) 0) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ (S : Finset M) (w : M → V) (y : M),
+      ContDiffAt ℝ ∞ (D.reading k y (∑ x ∈ S, F k x (w x))) 0 ∧
+        ContDiffAt ℝ ∞ (D.dbarReading k y (∑ x ∈ S, F k x (w x))) 0 :=
+  hF.mono fun _ h _ w y ↦ D.contDiffAt_reading_and_dbarReading_sum fun x _ ↦ h x y (w x)
 
 /-- On a Hausdorff boundaryless manifold with `ρ₀ > 0`, for large `k`, at every point `y`, the
 reading and the `∂̄` reading in the chart at `y` of a finite sum of affine combinations of peak
@@ -297,10 +332,9 @@ theorem eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection [T2S
     [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ (S : Finset M) (w : M → EuclideanSpace ℂ (Option ι)) (y : M),
       ContDiffAt ℝ ∞ (D.reading k y (∑ x ∈ S, D.affinePeakSection k x (w x))) 0 ∧
-        ContDiffAt ℝ ∞ (D.dbarReading k y (∑ x ∈ S, D.affinePeakSection k x (w x))) 0 := by
-  filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀]
-    with k h S w y
-  exact D.contDiffAt_reading_and_dbarReading_sum fun x _ ↦ h x y (w x)
+        ContDiffAt ℝ ∞ (D.dbarReading k y (∑ x ∈ S, D.affinePeakSection k x (w x))) 0 :=
+  D.eventually_contDiffAt_reading_and_dbarReading_sum
+    (D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀)
 
 /-! ### The estimates -/
 
@@ -503,11 +537,8 @@ theorem exists_jetNorm_affinePeakSection_le [T2Space M] [I.Boundaryless]
             Real.exp (-c * rescaledDist I k x y ^ 2) := by
   simp only [affinePeakSection_eq_sum]
   refine D.exists_jetNorm_sum_smul_le_of_forall_jetNorm_le ?_ ?_
-  · filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_peakSection hρ₀,
-      D.eventually_contDiffAt_reading_and_dbarReading_peakSection_mul hρ₀] with k h₀ h₁
-    rintro x y (_ | j)
-    · exact (h₀ x y).1.of_le (by simp)
-    · exact (h₁ x y j).1.of_le (by simp)
+  · exact (D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀).mono
+      fun k h x y j ↦ (h x y j).1.of_le (by simp)
   · rintro (_ | j)
     · exact D.exists_jetNorm_peakSection_le hg hJ hα hρ₀ r
     · exact D.exists_jetNorm_peakSection_mul_le hg hJ hα hρ₀ r j
@@ -529,13 +560,9 @@ theorem exists_dbarJetNorm_affinePeakSection_le [T2Space M] [I.Boundaryless]
             Real.exp (-c * rescaledDist I k x y ^ 2) := by
   simp only [affinePeakSection_eq_sum]
   refine D.exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le ?_ ?_
-  · filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_peakSection hρ₀,
-      D.eventually_contDiffAt_reading_and_dbarReading_peakSection_mul hρ₀] with k h₀ h₁
-    rintro x y (_ | j)
-    · exact ⟨(h₀ x y).1.eventually_differentiableAt (by exact_mod_cast le_top),
-        (h₀ x y).2.of_le (by simp)⟩
-    · exact ⟨(h₁ x y j).1.eventually_differentiableAt (by exact_mod_cast le_top),
-        (h₁ x y j).2.of_le (by simp)⟩
+  · exact (D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection hρ₀).mono
+      fun k h x y j ↦ ⟨(h x y j).1.eventually_differentiableAt (by exact_mod_cast le_top),
+        (h x y j).2.of_le (by simp)⟩
   · rintro (_ | j)
     · exact D.exists_dbarJetNorm_peakSection_le hg hJ hα hρ₀ r
     · exact D.exists_dbarJetNorm_peakSection_mul_le hg hJ hα hρ₀ r j
@@ -877,6 +904,33 @@ theorem exists_jetNorm_sum_affinePeakSection_le_of_subset [T2Space M] [I.Boundar
     (D.exists_jetNorm_affinePeakSection_le hg hJ hα hρ₀ r)
     (D.exists_dbarJetNorm_affinePeakSection_le hg hJ hα hρ₀ r)
     (D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀) C₀ m
+
+/-- **Peak sections at the other centres of a separated set.** Let `M` be preconnected, Hausdorff
+and boundaryless, with the metric `σ(·, J ·)`. For every counting constant `C₀`, exponent `m`,
+order `r` and radius `a` there are `C` and `c > 0` such that for all large `k`: let `T` be a finite
+set of centres with at most `C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from any
+point, for every `ρ ≥ 0`, whose distinct points are at rescaled distance at least `R ≥ 0`. Then
+for `x ∈ T`, every point `y` at rescaled distance at most `a` from `x` and coefficients `w` of
+norm at most `δ ≥ 0` on `T`, the `r`-jet norm at `y` of the sum of
+`D.affinePeakSection k x' (w x')` over `x' ∈ T.erase x` is at most `C * δ * exp (-c * R ^ 2)`. -/
+theorem exists_jetNorm_sum_erase_affinePeakSection_le [T2Space M] [I.Boundaryless]
+    [PreconnectedSpace M] [DecidableEq M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (C₀ : ℝ) (m r : ℕ)
+    (a : ℝ) :
+    ∃ C c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (T : Finset M) (R : ℝ), 0 ≤ R →
+      (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+        ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
+      (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
+      ∀ x ∈ T, ∀ y : M, rescaledDist I k x y ≤ a →
+      ∀ (δ : ℝ) (w : M → EuclideanSpace ℂ (Option ι)), 0 ≤ δ → (∀ x ∈ T, ‖w x‖ ≤ δ) →
+        D.jetNorm k r (∑ x' ∈ T.erase x, D.affinePeakSection k x' (w x')) y ≤
+          C * δ * Real.exp (-c * R ^ 2) :=
+  D.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le
+    (D.exists_jetNorm_affinePeakSection_le hg hJ hα hρ₀ r)
+    ((D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀).mono
+      fun _ h x y w ↦ (h x y w).1) C₀ m a
 
 /-- **Peak sections are asymptotically holomorphic.** Under the hypotheses of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_peakSection_le`, for every sequence of

@@ -80,6 +80,15 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
 * `SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseDel.of_isRealTransverseOn`: for
   `ι` nonempty, if for `k` large the reading of `∂ (s k)` is real transverse to `0` with constant
   `η` at the centre of every chart, then `s` is uniformly transverse in the sense of `∂`.
+* `RescaledUnitaryCharts.exists_abs_delTransversalityQuantity_add_sub_le_jetNorm`:
+  adding `t` to `s` changes the quantity at `x` by at most `C * D.jetNorm k 2 t x`, for a
+  constant `C` independent of `k`, `x` and the sections. The value and the derivative at `0` of
+  the reading of `∂ t` are bounded by its `1`-jet norm there, hence by the `2`-jet norm of the
+  reading of `t` (`exists_jetNormAt_delReading_le`), and the reciprocal of the right inverse norm
+  is `1`-Lipschitz (`ContinuousLinearMap.abs_inv_rightInverseNorm_add_sub_le`). The proof follows
+  `SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`.
+  So the predicate survives perturbations small in `C²`:
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverseDel_add_of_jetNorm_le`.
 
 ## References
 
@@ -486,6 +495,63 @@ theorem IsUniformlyTransverseDel.of_isRealTransverseOn [Nonempty ι] {η : ℝ}
     (h : ∀ᶠ k in Filter.atTop, ∀ x : M, IsRealTransverseOn η (D.delReading k x (s k)) {0}) :
     D.IsUniformlyTransverseDel η s :=
   h.mono fun _ hk x ↦ D.le_delTransversalityQuantity_of_isRealTransverseOn (hk x)
+
+/-- **Stability of the transversality quantity of `∂ s`.** On a boundaryless manifold with
+`ρ₀ > 0`, there is a constant `C ≥ 0`, independent of `k ≥ k₀` with `k ≠ 0`, of the centre `x`
+and of the sections, such that whenever the readings of `s` and `t` in the chart centred at `x`
+are `C²` at `0`, adding `t` to `s` changes the transversality quantity of `∂ s` at `x` by at most
+`C` times the `2`-jet norm `D.jetNorm k 2 t x`. -/
+theorem exists_abs_delTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless]
+    (hρ₀ : 0 < ρ₀) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {k : ℕ}, k₀ ≤ k → k ≠ 0 → ∀ {x : M} {s t : Π y, PowerBundle P k y},
+      ContDiffAt ℝ 2 (D.reading k x s) 0 → ContDiffAt ℝ 2 (D.reading k x t) 0 →
+      |D.delTransversalityQuantity k (s + t) x - D.delTransversalityQuantity k s x| ≤
+        C * D.jetNorm k 2 t x := by
+  obtain ⟨C, hC0, hC⟩ := D.exists_jetNormAt_delReading_le 1
+  refine ⟨C, hC0, fun {k} hk hk0 x s t hs ht ↦ ?_⟩
+  have hz : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) :=
+    mem_ball_self (mul_pos hρ₀ (Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero hk0)))
+  have h0 : (0 : StdSpace ι) ∈ (D.chart k x).target := D.ball_subset_target hk x hz
+  -- Near `0` both readings are differentiable, so the reading of `∂` is additive there.
+  have hadd : D.delReading k x (s + t) =ᶠ[nhds 0] D.delReading k x s + D.delReading k x t := by
+    filter_upwards [hs.eventually (by simp), ht.eventually (by simp)] with w hsw htw
+    exact D.delReading_add (hsw.differentiableAt (by simp)) (htw.differentiableAt (by simp))
+  have hus : DifferentiableAt ℝ (D.delReading k x s) 0 :=
+    (D.contDiffAt_delReading (n := 1) h0 hs).differentiableAt one_ne_zero
+  have hut : DifferentiableAt ℝ (D.delReading k x t) 0 :=
+    (D.contDiffAt_delReading (n := 1) h0 ht).differentiableAt one_ne_zero
+  have hJ : jetNormAt ℝ 1 (D.delReading k x t) 0 ≤ C * D.jetNorm k 2 t x := by
+    have h := hC hk x t hz (by exact_mod_cast ht)
+    rwa [norm_zero, add_zero, one_pow, mul_one, ← jetNorm_def] at h
+  rw [delTransversalityQuantity_def, delTransversalityQuantity_def, hadd.eq_of_nhds,
+    hadd.fderiv_eq, Pi.add_apply, fderiv_add hus hut]
+  refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le ?_ ?_)
+  · refine (abs_norm_sub_norm_le _ _).trans ?_
+    rw [add_sub_cancel_left]
+    exact (norm_le_jetNormAt 1 _ _).trans hJ
+  · exact (ContinuousLinearMap.abs_inv_rightInverseNorm_add_sub_le _ _).trans
+      ((norm_fderiv_le_jetNormAt le_rfl _ _).trans hJ)
+
+/-- **Adding a section small in `C²` keeps uniform transversality in the sense of `∂`.** On a
+boundaryless manifold with `ρ₀ > 0`, there is a constant `C ≥ 0` such that, whenever `s` is
+uniformly transverse in the sense of `∂` with constant `η` and, for `k` large and every `x`, the
+readings of `s k` and `t k` in the chart centred at `x` are `C²` at `0` and the `2`-jet norm
+`D.jetNorm k 2 (t k) x` is at most `ε`, the sum `s + t` is uniformly transverse in the sense of
+`∂` with constant `η - C * ε`. -/
+theorem exists_isUniformlyTransverseDel_add_of_jetNorm_le [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {η ε : ℝ} {s t : ∀ k : ℕ, Π y, PowerBundle P k y},
+      D.IsUniformlyTransverseDel η s →
+      (∀ᶠ k in Filter.atTop, ∀ x : M, ContDiffAt ℝ 2 (D.reading k x (s k)) 0) →
+      (∀ᶠ k in Filter.atTop, ∀ x : M, ContDiffAt ℝ 2 (D.reading k x (t k)) 0) →
+      (∀ᶠ k in Filter.atTop, ∀ x : M, D.jetNorm k 2 (t k) x ≤ ε) →
+      D.IsUniformlyTransverseDel (η - C * ε) (s + t) := by
+  obtain ⟨C, hC0, hC⟩ := D.exists_abs_delTransversalityQuantity_add_sub_le_jetNorm hρ₀
+  refine ⟨C, hC0, fun {η ε s t} hs hsd htd hε ↦ ?_⟩
+  filter_upwards [hs, hsd, htd, hε, Filter.eventually_ge_atTop k₀,
+    Filter.eventually_ne_atTop 0] with k hk hsk htk hεk hk₀ hk0 x
+  have h := hC hk₀ hk0 (hsk x) (htk x)
+  rw [Pi.add_apply]
+  nlinarith [(abs_le.1 h).1, hk x, hεk x, mul_le_mul_of_nonneg_left (hεk x) hC0]
 
 end RescaledUnitaryCharts
 
