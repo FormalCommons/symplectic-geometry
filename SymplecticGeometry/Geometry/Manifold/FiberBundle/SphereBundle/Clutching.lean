@@ -221,7 +221,7 @@ theorem exists_trivialization_insert [RegularSpace B] (hA : A.IsContMDiff ∞ J 
   · exact Or.inl ⟨hSe hy, fun hyC ↦ (hCsub hyC).2 hy⟩
 
 /-- **Adding finitely many points to the base set of a trivialization.** Let `p` have a smooth
-atlas `A` with structure group `K`, over a `T₁` regular space `B`, and let `e` be a trivialization
+atlas `A` with structure group `K`, over a regular space `B`, and let `e` be a trivialization
 of `p` over a set containing a closed set `S`, smooth with a smooth inverse and with coordinate
 changes with the charts of `A` in `K`. Then for every finite set `T` there is a trivialization
 with the same properties over a set containing `S ∪ T`.
@@ -229,7 +229,7 @@ with the same properties over a set containing `S ∪ T`.
 This is the index-`0` step of the handle induction: for `S = {f ≤ c - ε} \ ⋃ i, D i`, with `f`
 continuous and the `D i` open, and `T` the local minima of `f` at level `c`, the new base set is
 an open neighbourhood of each of these minima. -/
-theorem exists_trivialization_union_of_finite [T1Space B] [RegularSpace B]
+theorem exists_trivialization_union_of_finite [RegularSpace B]
     (hA : A.IsContMDiff ∞ J IZ I) (hAK : A.HasStructureGroup K) {S : Set B} (hS : IsClosed S)
     {T : Set B} (hT : T.Finite) (e : Trivialization Z p) (hSe : S ⊆ e.baseSet)
     (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
@@ -243,9 +243,14 @@ theorem exists_trivialization_union_of_finite [T1Space B] [RegularSpace B]
   | empty => exact ⟨e, by rwa [union_empty], he, he_symm, heK⟩
   | @insert x T _ hT ih =>
     obtain ⟨e₁, h₁, he₁, he₁_symm, he₁K⟩ := ih
+    -- In a regular space the closure of the finite set `T` stays in the open set `e₁.baseSet`.
+    have h₁' : S ∪ closure T ⊆ e₁.baseSet := union_subset (subset_union_left.trans h₁)
+      (hT.isCompact.closure_subset_of_isOpen e₁.open_baseSet (subset_union_right.trans h₁))
     obtain ⟨e₂, h₂, he₂, he₂_symm, he₂K⟩ :=
-      exists_trivialization_insert hA hAK (hS.union hT.isClosed) x e₁ h₁ he₁ he₁_symm he₁K
-    exact ⟨e₂, by rwa [union_insert], he₂, he₂_symm, he₂K⟩
+      exists_trivialization_insert hA hAK (hS.union isClosed_closure) x e₁ h₁' he₁ he₁_symm he₁K
+    refine ⟨e₂, ?_, he₂, he₂_symm, he₂K⟩
+    rw [union_insert]
+    exact (insert_subset_insert (union_subset_union_right S subset_closure)).trans h₂
 
 end Points
 

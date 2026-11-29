@@ -496,25 +496,21 @@ variable {B F Z : Type*} [TopologicalSpace B] [TopologicalSpace F] [TopologicalS
   {proj : Z → B} (e : Trivialization F proj) {s : Set B} (hs : IsOpen s)
 
 @[simp]
-theorem restrOpen_source : (e.restrOpen s hs).source = e.source ∩ proj ⁻¹' s := by
-  rw [source_eq, restrOpen_baseSet, preimage_inter, source_eq]
+theorem restrOpen_source : (e.restrOpen s hs).source = e.source ∩ proj ⁻¹' s := (rfl)
 
 @[simp]
-theorem restrOpen_target : (e.restrOpen s hs).target = e.target ∩ s ×ˢ univ := by
-  rw [target_eq, restrOpen_baseSet, target_eq, prod_inter_prod, inter_univ]
+theorem restrOpen_target : (e.restrOpen s hs).target = e.target ∩ s ×ˢ univ := (rfl)
 
 /-- The coordinate change from the restriction of `e` to an open set of the base is that
 from `e`. -/
+@[simp]
 theorem coordChange_restrOpen_left (e₂ : Trivialization F proj) (b : B) :
-    (e.restrOpen s hs).coordChange e₂ b = e.coordChange e₂ b := by
-  ext v
-  rw [coordChange, coordChange, coe_restrOpen_symm]
+    (e.restrOpen s hs).coordChange e₂ b = e.coordChange e₂ b := (rfl)
 
 /-- The coordinate change to the restriction of `e` to an open set of the base is that to `e`. -/
+@[simp]
 theorem coordChange_restrOpen_right (e₁ : Trivialization F proj) (b : B) :
-    e₁.coordChange (e.restrOpen s hs) b = e₁.coordChange e b := by
-  ext v
-  rw [coordChange, coordChange, coe_restrOpen]
+    e₁.coordChange (e.restrOpen s hs) b = e₁.coordChange e b := (rfl)
 
 end restrOpen
 
