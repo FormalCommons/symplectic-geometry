@@ -33,7 +33,7 @@ its complex-linear part
   at `y` and the readings of both in the chart centred at `y` are `C²` at `0` with `1`-jet norms
   at most `B`, a lower bound `θ` on the transversality quantity of `∂` of the quotient of `s` at
   `y` gives the lower bound `θ / C` on that of the swapped pair.
-* `SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseQuotientDel.add_of_jetNorm_le`:
+* `RescaledUnitaryCharts.exists_isUniformlyTransverseQuotientDel_add_of_jetNorm_le`:
   given a bound `B` on the `2`-jets of the readings of the components of `s k`, there is `C ≥ 1`
   such that adding `t` whose components have `2`-jet norms at most `δ ≤ ε / C` turns uniform
   transversality with constants `ε` and `η` into uniform transversality of `s + t` with
@@ -260,10 +260,10 @@ theorem le_quotientDelTransversalityQuantity_swap [I.Boundaryless] [DecidableEq 
 
 /-! ### Adding a pair small in `C²` -/
 
-/-- The step of `IsUniformlyTransverseQuotientDel.add_of_jetNorm_le` at one point `y`, for the
-first component: where `2 * ε ≤ ‖(s + t) y‖ ≤ 2 * ‖((s + t) y).1‖`, the first component of `s` has
-norm at least `ε / 2`, and the lower bound comes from that for `s` or, where the second component
-of `s` dominates, from that for the swapped pair through
+/-- The step of `exists_isUniformlyTransverseQuotientDel_add_of_jetNorm_le` at one point `y`, for
+the first component: where `2 * ε ≤ ‖(s + t) y‖ ≤ 2 * ‖((s + t) y).1‖`, the first component of
+`s` has norm at least `ε / 2`, and the lower bound comes from that for `s` or, where the second
+component of `s` dominates, from that for the swapped pair through
 `le_quotientDelTransversalityQuantity_swap`. -/
 private theorem exists_le_quotientDelTransversalityQuantity_add [I.Boundaryless]
     [DecidableEq ι] (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 < ε) (B : ℝ) :
@@ -353,8 +353,8 @@ every `y`, the readings in the chart centred at `y` of the components of `s k` a
 at `0`, those of `s k` with `2`-jet norms at most `B` and those of `t k` with `2`-jet norms at
 most `δ`, where `δ ≤ ε / C`. Then `s + t` is uniformly transverse in the sense of `∂` of the
 pencil quotient with constants `2 * ε` and `η / C - C * δ`. -/
-theorem IsUniformlyTransverseQuotientDel.add_of_jetNorm_le [I.Boundaryless] [DecidableEq ι]
-    (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 < ε) (B : ℝ) :
+theorem exists_isUniformlyTransverseQuotientDel_add_of_jetNorm_le [I.Boundaryless]
+    [DecidableEq ι] (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 < ε) (B : ℝ) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ {η δ : ℝ} {s t : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y},
       D.IsUniformlyTransverseQuotientDel ε η s →
       (∀ᶠ k in Filter.atTop, ∀ y : M,
