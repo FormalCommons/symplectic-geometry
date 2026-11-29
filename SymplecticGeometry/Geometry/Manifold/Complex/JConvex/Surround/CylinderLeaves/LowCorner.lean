@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
-import SymplecticGeometry.Topology.Order.IntermediateValue
+import TauCeti.Topology.Order.IntermediateValue
 
 /-!
 # The leaves with a low corner, and their slope over `R`
@@ -80,7 +80,19 @@ theorem exists_gluedLeafFamily_apply_eq_forall_lt {u₃ : ℝ} (hδ : 0 < δ)
   have hhigh : N * (r₀ + δ) < gluedLeafFamily χ 1 rₐ := by
     rw [gluedLeafFamily_one]
     exact hN1.trans_lt (h1.trans_le (hmono 1 h1mem (mem_Ici.2 le_rfl) (mem_Ici.2 hrₐ.le) hrₐ.le))
-  exact hc.exists_mem_Ioo_eq_forall_lt (hu₃.2.trans zero_le_one) hlow hhigh
+  -- The first crossing: Tau Ceti's first-crossing lemma, applied to `-χ̃ · rₐ`.
+  have hu₃1 : u₃ < 1 := hu₃.2.trans_lt zero_lt_one
+  obtain ⟨uB, huB, heq, hgt⟩ := (hc.neg.mono Ioo_subset_Icc_self).exists_mem_Ioo_eq_and_forall_gt
+    (c := -(N * (r₀ + δ)))
+    ((((hc u₃ (left_mem_Icc.2 hu₃1.le)).mono_of_mem_nhdsWithin
+      (Icc_mem_nhdsGT hu₃1)).eventually (eventually_lt_nhds hlow)).mono fun _ h ↦ neg_lt_neg h)
+    (by
+      obtain ⟨u, hu, hu'⟩ := intermediate_value_Ioo hu₃1.le hc ⟨hlow, hhigh⟩
+      exact ⟨u, hu, by simp [hu']⟩)
+  refine ⟨uB, huB, neg_injective heq, fun u hu ↦ ?_⟩
+  rcases hu.1.eq_or_lt with rfl | h
+  · exact hlow
+  · exact neg_lt_neg_iff.1 (hgt u ⟨h, hu.2⟩)
 
 /-- **The leaves with a low corner are steep.** Let the leaves `ℓ ∈ [-8 δ, 1]` of `χ` be
 nondecreasing on `[δ, ∞)`, with slope at least `2 / 3` on `(δ, ∞)` wherever
