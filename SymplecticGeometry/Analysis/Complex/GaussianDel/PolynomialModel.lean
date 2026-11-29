@@ -76,15 +76,6 @@ theorem fderiv_gaussianDel_apply_eq_sum (c : ℝ) {f : EuclideanSpace ℂ σ →
   simp only [smul_eq_mul]
   ring
 
-omit [DecidableEq σ] in
-/-- `‖∑ⱼ wⱼ xⱼ‖ ≤ card σ * (a * b)` when `‖wⱼ‖ ≤ a` and `‖xⱼ‖ ≤ b` for all `j`. -/
-private theorem norm_sum_mul_le {w x : σ → ℂ} {a b : ℝ} (ha : 0 ≤ a) (hw : ∀ j, ‖w j‖ ≤ a)
-    (hx : ∀ j, ‖x j‖ ≤ b) : ‖∑ j, w j * x j‖ ≤ Fintype.card σ * (a * b) := by
-  calc ‖∑ j, w j * x j‖ ≤ ∑ j, ‖w j * x j‖ := norm_sum_le _ _
-    _ ≤ ∑ _j : σ, a * b := Finset.sum_le_sum fun j _ ↦ by
-        rw [norm_mul]; exact mul_le_mul (hw j) (hx j) (norm_nonneg _) ha
-    _ = _ := by simp
-
 /-- The value part of the model at one point: if `q₀` and `q₁ i` are within `e` of `f z` and
 `∂ᵢf(z)`, then `gaussianDel c f z` is within the bound of the model `(q₁ i - c z̄ᵢ q₀)ᵢ`. -/
 private theorem norm_gaussianDel_sub_model_le (c : ℝ) (f : EuclideanSpace ℂ σ → ℂ)
@@ -148,18 +139,21 @@ private theorem norm_fderiv_gaussianDel_apply_sub_model_apply_le (c : ℝ)
     ring
   rw [hrw]
   refine (norm_add_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (add_le_add
-    (norm_sum_mul_le hV hvj fun j ↦ h₂ i j) ?_)) ((norm_sub_le _ _).trans (add_le_add
-    (norm_sum_mul_le hV hvj' fun j ↦ hd₂ i j) ?_)))
+    ?_ ?_)) ((norm_sub_le _ _).trans (add_le_add ?_ ?_)))
+  · simpa using norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hvj j) (h₂ i j)
   · rw [norm_mul, hcn]
     gcongr
     refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
     · rw [norm_mul]; exact mul_le_mul (hvj' i) h₀ (norm_nonneg _) hV
     · rw [norm_mul]
-      exact mul_le_mul hzi (norm_sum_mul_le hV hvj fun j ↦ h₁ j) (norm_nonneg _) hZ
+      refine mul_le_mul hzi ?_ (norm_nonneg _) hZ
+      simpa using norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hvj j) (h₁ j)
+  · simpa using norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hvj' j) (hd₂ i j)
   · rw [norm_mul, hcn, mul_assoc]
     gcongr
     rw [norm_mul]
-    exact mul_le_mul hzi (norm_sum_mul_le hV hvj' hd₁) (norm_nonneg _) hZ
+    refine mul_le_mul hzi ?_ (norm_nonneg _) hZ
+    simpa using norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hvj' j) (hd₁ j)
 
 /-- The derivative part of the model at one point: with the jet within `e` of `q₀`, `q₁`, `q₂`
 and its conjugate derivatives bounded by `ε`, `D(gaussianDel c f)(z) v` is within the bound times
