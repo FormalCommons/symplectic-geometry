@@ -64,7 +64,7 @@ namespace SymplecticGeometry
 
 namespace BadParameterChartVar
 
-variable {σ : Type*} {k : σ}
+variable {σ R : Type*} [CommRing R] [Algebra ℂ R] {k : σ}
 
 /-! ### The readings of the variables -/
 
@@ -84,18 +84,18 @@ theorem totalDegree_readZbar_X_le (j : σ) :
   exact (totalDegree_add _ _).trans <| max_le (TauCeti.totalDegree_X_le _)
       ((totalDegree_smul_le _ _).trans (TauCeti.totalDegree_X_le _))
 
-theorem aeval_readZ_X [Fintype σ] (x : BadParameterChartVar k → ℝ) (j : σ) :
-    aeval (fun i ↦ (x i : ℂ))
-      (readZ (X : BadParameterChartVar k → MvPolynomial (BadParameterChartVar k) ℂ) j) =
-        pointZ x j := by
-  rw [map_readZ, pointZ_apply]
+@[simp]
+theorem aeval_readZ_X (y : BadParameterChartVar k → R) (j : σ) :
+    aeval y (readZ (X : BadParameterChartVar k → MvPolynomial (BadParameterChartVar k) ℂ) j) =
+      readZ y j := by
+  rw [map_readZ]
   exact congrArg (readZ · j) (funext (aeval_X _))
 
-theorem aeval_readZbar_X [Fintype σ] (x : BadParameterChartVar k → ℝ) (j : σ) :
-    aeval (fun i ↦ (x i : ℂ))
-      (readZbar (X : BadParameterChartVar k → MvPolynomial (BadParameterChartVar k) ℂ) j) =
-        conj (pointZ x j) := by
-  rw [map_readZbar, ← readZbar_ofReal]
+@[simp]
+theorem aeval_readZbar_X (y : BadParameterChartVar k → R) (j : σ) :
+    aeval y (readZbar (X : BadParameterChartVar k → MvPolynomial (BadParameterChartVar k) ℂ) j) =
+      readZbar y j := by
+  rw [map_readZbar]
   exact congrArg (readZbar · j) (funext (aeval_X _))
 
 variable [DecidableEq σ]
@@ -127,21 +127,22 @@ theorem totalDegree_readW_X_le (e : Sym2 σ) :
     exact (totalDegree_add _ _).trans <| max_le (TauCeti.totalDegree_X_le _)
       ((totalDegree_smul_le _ _).trans (TauCeti.totalDegree_X_le _))
 
-theorem aeval_readU_X (x : BadParameterChartVar k → ℝ) (j : σ) :
-    aeval (fun i ↦ (x i : ℂ))
-      (readU (X : BadParameterChartVar k → MvPolynomial (BadParameterChartVar k) ℂ) j) =
-        pointU x j := by
-  rw [map_readU, pointU_apply]
+@[simp]
+theorem aeval_readU_X (y : BadParameterChartVar k → R) (j : σ) :
+    aeval y (readU (X : BadParameterChartVar k → MvPolynomial (BadParameterChartVar k) ℂ) j) =
+      readU y j := by
+  rw [map_readU]
   exact congrArg (readU · j) (funext (aeval_X _))
 
-theorem aeval_readUbar_X (x : BadParameterChartVar k → ℝ) (j : σ) :
-    aeval (fun i ↦ (x i : ℂ))
-      (readUbar (X : BadParameterChartVar k → MvPolynomial (BadParameterChartVar k) ℂ) j) =
-        conj (pointU x j) := by
-  rw [map_readUbar, ← readUbar_ofReal]
+@[simp]
+theorem aeval_readUbar_X (y : BadParameterChartVar k → R) (j : σ) :
+    aeval y (readUbar (X : BadParameterChartVar k → MvPolynomial (BadParameterChartVar k) ℂ) j) =
+      readUbar y j := by
+  rw [map_readUbar]
   exact congrArg (readUbar · j) (funext (aeval_X _))
 
-theorem aeval_readW_X (y : BadParameterChartVar k → ℂ) (e : Sym2 σ) :
+@[simp]
+theorem aeval_readW_X (y : BadParameterChartVar k → R) (e : Sym2 σ) :
     aeval y (readW (X : BadParameterChartVar k → MvPolynomial (BadParameterChartVar k) ℂ) e) =
       readW y e := by
   rw [map_readW]
@@ -204,10 +205,12 @@ theorem totalDegree_polyOneSubMulNormSq_le [Fintype σ] (c : ℝ) :
   exact totalDegree_finsetSum_le fun j _ ↦ (totalDegree_mul _ _).trans
     (add_le_add (totalDegree_readZ_X_le j) (totalDegree_readZbar_X_le j))
 
+@[simp]
 theorem aeval_polyOneAddSqT (y : BadParameterChartVar k → ℂ) :
     aeval y polyOneAddSqT = 1 + y t ^ 2 := by
   simp [polyOneAddSqT_def]
 
+@[simp]
 theorem aeval_polyCircleNum (y : BadParameterChartVar k → ℂ) (s : ℂ) :
     aeval y (polyCircleNum s) = s * (1 - y t ^ 2 + 2 * y t * Complex.I) := by
   simp only [polyCircleNum_def, map_mul, map_add, map_sub, map_one, map_pow, aeval_C, aeval_X,
@@ -225,7 +228,8 @@ theorem aeval_polyOneSubMulNormSq [Fintype σ] (x : BadParameterChartVar k → �
     -- The two norms differ only in the type of the coordinate, `ℂ` or `(fun _ ↦ ℂ) j`.
     rfl
   simp only [polyOneSubMulNormSq_def, map_sub, map_one, map_mul, map_sum, aeval_C,
-    Algebra.algebraMap_self, RingHom.id_apply, aeval_readZ_X, aeval_readZbar_X, h]
+    Algebra.algebraMap_self, RingHom.id_apply, aeval_readZ_X, aeval_readZbar_X, ← pointZ_apply,
+    readZbar_ofReal, h]
 
 /-- At a real point, `T = 1 + t²` does not vanish. -/
 theorem aeval_polyOneAddSqT_ne_zero (x : BadParameterChartVar k → ℝ) :
@@ -288,21 +292,23 @@ theorem totalDegree_polyModelValue_le {d : ℕ} (c : ℝ) (a : σ → ℂ) {P₀
   rw [totalDegree_C, zero_add]
   exact totalDegree_readZbar_X_le i
 
+@[simp]
 theorem aeval_polyEvalSub [Fintype σ] (x : BadParameterChartVar k → ℝ) (a : σ → ℂ)
     (P : MvPolynomial σ ℂ) :
     aeval (fun i ↦ (x i : ℂ)) (polyEvalSub a P) = eval ((pointZ x).ofLp - a) P := by
   rw [polyEvalSub_def, ← AlgHom.comp_apply, comp_aeval, ← coe_aeval_eq_eval]
   refine congrArg (fun y ↦ aeval y P) (funext fun j ↦ ?_)
-  rw [map_sub, aeval_readZ_X, aeval_C, Algebra.algebraMap_self, RingHom.id_apply]
+  rw [map_sub, aeval_readZ_X, ← pointZ_apply, aeval_C, Algebra.algebraMap_self, RingHom.id_apply]
   rfl
 
+@[simp]
 theorem aeval_polyModelValue [Fintype σ] (x : BadParameterChartVar k → ℝ) (c : ℝ) (a : σ → ℂ)
     (P₀ : MvPolynomial σ ℂ) (P₁ : σ → MvPolynomial σ ℂ) (i : σ) :
     aeval (fun i ↦ (x i : ℂ)) (polyModelValue c a P₀ P₁ i) =
       eval ((pointZ x).ofLp - a) (P₁ i) -
         c * conj (pointZ x i) * eval ((pointZ x).ofLp - a) P₀ := by
   rw [polyModelValue_def, map_sub, map_mul, map_mul, aeval_C, aeval_polyEvalSub,
-    aeval_polyEvalSub, aeval_readZbar_X, Algebra.algebraMap_self, RingHom.id_apply]
+    aeval_polyEvalSub, aeval_readZbar_X, readZbar_ofReal, Algebra.algebraMap_self, RingHom.id_apply]
 
 variable [DecidableEq σ]
 
@@ -500,7 +506,8 @@ theorem aeval_polyBadParameterVector (x : BadParameterChartVar k → ℝ) (c : �
         (s * (1 - (x t : ℂ) ^ 2 + 2 * x t * Complex.I) / (1 + (x t : ℂ) ^ 2)) i := by
   simp only [polyBadParameterVector_def, map_add, map_mul, map_sum, aeval_C,
     Algebra.algebraMap_self, RingHom.id_apply, aeval_polyOneAddSqT, aeval_polyCircleNum_eq_mul,
-    aeval_readZbar_X, aeval_readU_X, aeval_readUbar_X, badParameterVector_apply]
+    aeval_readZbar_X, aeval_readU_X, aeval_readUbar_X, readZbar_ofReal, ← pointU_apply,
+    readUbar_ofReal, badParameterVector_apply]
   ring
 
 /-- **The cleared matrix of the second equation of bad parameters.** At a real point `x` with
@@ -516,7 +523,8 @@ theorem aeval_polyBadParameterMatrix (x : BadParameterChartVar k → ℝ) {c : �
   have hD : (1 - c * ‖pointZ x‖ ^ 2 : ℂ) ≠ 0 := sub_ne_zero.2 (by exact_mod_cast hz.symm)
   rw [Matrix.smul_apply, badParameterMatrix_apply, smul_eq_mul, polyBadParameterMatrix_def]
   simp only [map_add, map_mul, apply_ite (aeval _), map_one, map_zero, aeval_polyOneAddSqT,
-    aeval_polyOneSubMulNormSq, aeval_polyBadParameterVector, aeval_readZ_X, aeval_readU_X]
+    aeval_polyOneSubMulNormSq, aeval_polyBadParameterVector, aeval_readZ_X, aeval_readU_X,
+    ← pointZ_apply, ← pointU_apply]
   field_simp
 
 /-- **The cleared right side of the second equation of bad parameters.** At a real point `x`
@@ -549,7 +557,7 @@ theorem aeval_polyBadParameterRhs (x : BadParameterChartVar k → ℝ) {c : ℝ}
     RingHom.id_apply, aeval_polyOneAddSqT, aeval_polyOneSubMulNormSq, aeval_polyCircleNum_eq_mul,
     aeval_polyBadParameterVector, aeval_polyEvalSub, aeval_polyModelValue,
     aeval_polyHessianErase x hw, aeval_readZ_X, aeval_readZbar_X, aeval_readU_X,
-    aeval_readUbar_X]
+    aeval_readUbar_X, ← pointZ_apply, readZbar_ofReal, ← pointU_apply, readUbar_ofReal]
   set μ := s * (1 - (x t : ℂ) ^ 2 + 2 * x t * Complex.I) / (1 + (x t : ℂ) ^ 2)
   field_simp
   ring
