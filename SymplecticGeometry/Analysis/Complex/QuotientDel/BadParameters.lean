@@ -537,9 +537,7 @@ private theorem isPinned_wirtingerDeriv_wirtingerDeriv (hh : JetBounded A h) (i 
     rw [PiLp.norm_single, norm_one, mul_one]
     refine (norm_fderiv_wirtingerDeriv_apply_sub_le (h2 z hz) (h2 0 h₀) _).trans ?_
     rw [PiLp.norm_single, norm_one, mul_one]
-    simpa only [iteratedFDeriv_succ_eq_comp_right, iteratedFDeriv_zero_eq_comp,
-      Function.comp_apply, ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map] using
-      norm_iteratedFDeriv_sub_le hh (k := 2) (by norm_num) hz
+    exact norm_iteratedFDeriv_sub_le hh (k := 2) (by norm_num) hz
 
 omit [DecidableEq σ] in
 /-- The linear coefficients of `w` and the entries of `quadraticPerturbationMatrix w` have norm at
