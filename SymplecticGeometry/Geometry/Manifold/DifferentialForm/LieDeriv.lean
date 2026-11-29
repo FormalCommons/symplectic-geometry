@@ -82,6 +82,8 @@ products of related fields (`TauCeti.mpullback_interior_at`) and with the exteri
   related vector fields.
 * `TauCeti.mpullback_mlieDerivForm_apply_of_eventually_related`: the same at one point, for forms
   of any degree and fields related near that point.
+* `TauCeti.mlieDerivForm_apply_congr_of_eventuallyEq`: at a point, the Lie derivative only
+  depends on the field near that point (the case `Φ = id` of the previous statement).
 
 ## References
 
@@ -289,6 +291,24 @@ theorem mpullback_mlieDerivForm_of_related {Φ : M' → M} (hΦ : ContMDiff I' I
   funext fun x ↦ mpullback_mlieDerivForm_apply_of_eventually_related (hΦ x)
     (hσ.contMDiff (Φ x)) ((hσ.mpullback hΦ).contMDiff.mdifferentiable one_ne_zero x)
     (.of_forall fun _ ↦ rfl) (hX (Φ x)) (hY x) (.of_forall hXY)
+
+/-- **The Lie derivative at a point only sees the field near that point.** If the vector field `Y`
+agrees near `x` with a vector field `X` that is `C¹` at `x`, then `(L_Y σ)_x = (L_X σ)_x` for
+every form `σ` that is `C¹` at `x`, of any degree. -/
+theorem mlieDerivForm_apply_congr_of_eventuallyEq {x : M} {σ : RoughForm I M F k}
+    (hσ : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) 1
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) y (σ y)) x)
+    {X Y : (y : M) → TangentSpace I y}
+    (hX : ContMDiffAt I I.tangent 1 (fun y ↦ (X y : TangentBundle I M)) x)
+    (hXY : Y =ᶠ[𝓝 x] X) :
+    mlieDerivForm Y σ x = mlieDerivForm X σ x := by
+  have hY : MDifferentiableAt I I.tangent (fun y ↦ (Y y : TangentBundle I M)) x :=
+    (hX.mdifferentiableAt one_ne_zero).congr_of_eventuallyEq
+      (hXY.mono fun y hy ↦ by simp only [hy])
+  have h := mpullback_mlieDerivForm_apply_of_eventually_related (Φ := id) contMDiffAt_id hσ
+    (hσ.mdifferentiableAt one_ne_zero) (.of_forall fun _ ↦ by rw [mpullback_id]) hX hY
+    (hXY.mono fun y hy ↦ by rw [mfderiv_id]; exact hy)
+  rwa [mpullback_id, eq_comm] at h
 
 end Related
 

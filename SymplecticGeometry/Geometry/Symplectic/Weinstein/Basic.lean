@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import Mathlib.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Topology.Maps.Proper
@@ -28,6 +29,8 @@ import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 import TauCeti.Geometry.Manifold.Flow.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.NormedSpace
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
+import TauCeti.Topology.Maps.Proper.Basic
+import TauCeti.Topology.Maps.Proper.Metric
 import TauCeti.Topology.Maps.Proper.Metric
 
 /-!
@@ -59,6 +62,10 @@ results that need it take.
   for a smooth `g` that equals `f` off a compact set, for which `X` is gradient-like, and whose
   critical points in that set are nondegenerate or birth–death; properness off the compact set is
   `IsProperMap.congr_cocompact`.
+* `SymplecticGeometry.IsWeinsteinStructure.of_forall_eventuallyEq`: a complete field and a
+  function, within a uniform distance of `f`, that agree near each point with a Weinstein
+  structure with the form `ω` make one with `ω`; each condition but completeness is local or
+  follows from the bound (`IsProperMap.of_dist_le`).
 * `SymplecticGeometry.IsWeinsteinStructure.pullback`: a diffeomorphism `Φ : M' → M` pulls a
   Weinstein structure `(ω, X, f)` back to `(Φ^* ω, Φ^* X, f ∘ Φ)`.
 * `SymplecticGeometry.isWeinsteinStructure_constSmooth_norm_sq`: a linear symplectic form on a real
@@ -272,6 +279,48 @@ theorem pullback (hW : IsWeinsteinStructure ω X f) {M' : Type*} [TopologicalSpa
       (Φ.symm.contMDiff.mdifferentiable (by simp)) Φ.symm.surjective
       (Φ.mfderiv_symm_apply_eq_of_mfderiv_apply_eq (by simp) hΦX) hW.isCompleteVectorField
   · simpa [range_comp] using hW.bddBelow
+
+open scoped Topology in
+/-- **Weinstein structures from local ones.** Let `(ω, X, f)` be a Weinstein structure on a
+Hausdorff manifold, and `(Y, g)` a field and a function that agree near each point with the field
+and the function of some Weinstein structure with the form `ω`. If `Y` is complete and `g` lies
+within a uniform distance `C` of `f`, then `(ω, Y, g)` is a Weinstein structure. -/
+theorem of_forall_eventuallyEq [T2Space M] (hW : IsWeinsteinStructure ω X f)
+    {Y : (x : M) → TangentSpace 𝓘(ℝ, E) x} {g : M → ℝ}
+    (hloc : ∀ x, ∃ (Z : (x : M) → TangentSpace 𝓘(ℝ, E) x) (h : M → ℝ),
+      IsWeinsteinStructure ω Z h ∧ Y =ᶠ[𝓝 x] Z ∧ g =ᶠ[𝓝 x] h)
+    (hY : IsCompleteVectorField Y) {C : ℝ} (hg : ∀ x, |g x - f x| ≤ C) :
+    IsWeinsteinStructure ω Y g := by
+  have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
+  have hYd : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% Y) := fun x ↦ by
+    obtain ⟨Z, h, hZ, hYZ, -⟩ := hloc x
+    exact (hZ.contMDiff_field x).congr_of_eventuallyEq (hYZ.mono fun y hy ↦ by simp only [hy])
+  have hgd : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) g := fun x ↦ by
+    obtain ⟨Z, h, hZ, -, hgh⟩ := hloc x
+    exact ((isGeneralizedMorse_iff.1 hZ.isGeneralizedMorse).1 x).congr_of_eventuallyEq hgh
+  refine ⟨hW.isSymplectic, hYd, ?_, hY, ?_, ?_, ?_, ?_⟩
+  · -- Pointwise, `L_Y ω = ω` at `x` is `L_Z ω = ω` at `x` for a local model `Z`.
+    refine isLiouvilleVectorField_iff.2 (funext fun x ↦ ?_)
+    obtain ⟨Z, h, hZ, hYZ, -⟩ := hloc x
+    rw [mlieDerivForm_apply_congr_of_eventuallyEq ((ω.contMDiff _).of_le (by simp))
+      ((hZ.contMDiff_field x).of_le (by simp)) hYZ,
+      isLiouvilleVectorField_iff.1 hZ.isLiouvilleVectorField]
+  · exact hW.isProperMap.of_dist_le hgd.continuous fun x ↦ by
+      rw [Real.dist_eq, abs_sub_comm]
+      exact hg x
+  · obtain ⟨m, hm⟩ := hW.bddBelow
+    refine ⟨m - C, ?_⟩
+    rintro _ ⟨x, rfl⟩
+    linarith [hm (mem_range_self x), (abs_le.1 (hg x)).1]
+  · refine isGeneralizedMorse_iff.2 ⟨hgd, fun x hx ↦ ?_⟩
+    obtain ⟨Z, h, hZ, -, hgh⟩ := hloc x
+    rcases (isGeneralizedMorse_iff.1 hZ.isGeneralizedMorse).2 x
+      (hgh.mem_criticalPoints_iff.1 hx) with hnd | hbd
+    · exact .inl (hnd.congr_of_eventuallyEq hgh.symm)
+    · exact .inr (hbd.some.nonempty_of_eventuallyEq hgh.symm)
+  · refine isGradientLike_iff_forall_isGradientLikeAt.2 fun x ↦ ?_
+    obtain ⟨Z, h, hZ, hYZ, hgh⟩ := hloc x
+    exact ((hZ.isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq hgh).congr_field hYZ
 
 end IsWeinsteinStructure
 
