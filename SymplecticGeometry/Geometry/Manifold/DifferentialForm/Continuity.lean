@@ -8,6 +8,7 @@ module
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
@@ -133,16 +134,13 @@ theorem IsSmoothForm.intervalIntegral_apply_mfderiv_prod_comp_prodMap (hφ : IsS
   have hd (c : ℝ × E) : mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ' (t, x) c =
       mfderiv (𝓘(ℝ, ℝ).prod I) I' (Ψ ∘ Prod.map g id) (t, x) c := by
     rw [hev.mfderiv_eq]
-    -- `tangentSpaceCast` is the identity of the model space, by definition; Mathlib states no
-    -- evaluation lemma for it.
-    rfl
+    exact tangentSpaceCast_apply _ _ _
   -- Near `x`, the slice `Ψ' (t, ·)` agrees with the slice `Ψ (g t, ·)`.
   have hs : mfderiv I I' (fun u ↦ Ψ' (t, u)) x v = mfderiv I I' (fun u ↦ Ψ (g t, u)) x v := by
     have hs' : (fun u ↦ Ψ' (t, u)) =ᶠ[𝓝 x] fun u ↦ Ψ (g t, u) :=
       ((continuous_const.prodMk continuous_id).tendsto x).eventually hev
     rw [hs'.mfderiv_eq]
-    -- As for `hd`.
-    rfl
+    exact tangentSpaceCast_apply _ _ _
   rw [hd, hs, (hg' t).mfderiv_comp_prodMap_id_apply rfl hΨt, mul_one,
     Function.comp_apply, hev.eq_of_nhds]
   generalize mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ (g t, x) = L
