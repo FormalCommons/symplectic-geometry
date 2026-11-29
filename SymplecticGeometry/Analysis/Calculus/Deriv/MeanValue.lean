@@ -36,6 +36,10 @@ is nondecreasing (`monotone_of_eqOn_Iic_of_monotone_deriv`), hence at least `c` 
 (`le_of_eqOn_Iic_of_monotone_deriv`): its derivative vanishes below `a`, so by monotonicity it is
 nonnegative everywhere, and Mathlib's `monotone_of_deriv_nonneg` applies.
 
+If `f` and `g` are continuous on a convex set `D ⊆ ℝ` and differentiable on its interior, where
+the slope of `g` is at most that of `f`, then `f - g` is monotone on `D`
+(`monotoneOn_sub_of_deriv_le`), by Mathlib's `monotoneOn_of_deriv_nonneg`.
+
 A real function, continuous on `[a, ∞)` and differentiable on `(a, ∞)` with derivative at least
 `C` there, is at least `f a + C (x - a)` at every `x ≥ a` (`add_mul_sub_le_of_le_deriv_Ioi`), by
 Mathlib's `Convex.mul_sub_le_image_sub_of_le_deriv` on `[a, ∞)`.
@@ -127,6 +131,18 @@ theorem le_of_eqOn_Iic_of_monotone_deriv {f : ℝ → ℝ} {a c : ℝ} (hf : Dif
   rcases le_total x a with hx | hx
   · exact (hfa (mem_Iic.2 hx)).ge
   · simpa [hfa (mem_Iic.2 le_rfl)] using monotone_of_eqOn_Iic_of_monotone_deriv hf hfa hdf hx
+
+/-- If `f g : ℝ → ℝ` are continuous on a convex set `D ⊆ ℝ` and differentiable on its interior,
+with `deriv g x ≤ deriv f x` there, then `f - g` is monotone on `D`. -/
+theorem monotoneOn_sub_of_deriv_le {D : Set ℝ} (hD : Convex ℝ D) {f g : ℝ → ℝ}
+    (hf : ContinuousOn f D) (hf' : DifferentiableOn ℝ f (interior D))
+    (hg : ContinuousOn g D) (hg' : DifferentiableOn ℝ g (interior D))
+    (hfg : ∀ x ∈ interior D, deriv g x ≤ deriv f x) :
+    MonotoneOn (fun x ↦ f x - g x) D :=
+  monotoneOn_of_deriv_nonneg hD (hf.sub hg) (hf'.sub hg') fun x hx ↦ by
+    have hx' := isOpen_interior.mem_nhds hx
+    rw [deriv_fun_sub (hf'.differentiableAt hx') (hg'.differentiableAt hx')]
+    exact sub_nonneg.2 (hfg x hx)
 
 open Set in
 /-- A function `f : ℝ → ℝ`, continuous on `[a, ∞)` and differentiable on `(a, ∞)` with slope at
