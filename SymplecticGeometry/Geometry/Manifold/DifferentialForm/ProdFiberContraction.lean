@@ -207,7 +207,7 @@ theorem mextDerivₗ_homotopyOperator_mpullback_prodFiberContraction [FiniteDime
   -- The projection onto the core factors through `E`.
   have hfst : ContMDiff 𝓘(ℝ, E × F) 𝓘(ℝ, E) ∞ (Prod.fst : E × F → E) := contDiff_fst.contMDiff
   have hinl : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E × F) ∞ (fun u : E ↦ ((u, 0) : E × F)) :=
-    (contDiff_id.prodMk contDiff_const).contMDiff
+    (contDiff_prodMk_left _).contMDiff
   have hg := hinl.comp hfst
   have hg₀ : SmoothForm.mpullback _ hg τ = 0 := by
     rw [← SmoothForm.mpullback_mpullback _ _ hfst hinl,

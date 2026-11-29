@@ -323,7 +323,7 @@ theorem exists_oneForm_of_cubes (c : BandCore I g a₀ a b) {S : Type*}
   -- The extension by zero of the correction of cube `i`.
   let ext (i : c.ι) (q : S) : SmoothForm I M ℝ 1 :=
     TauCeti.SmoothForm.extendByZeroAlong (c.chartPartialDiffeomorph i) (fun z ↦ corr i (q, z))
-      ((hcorr i).comp (contDiff_const.prodMk contDiff_id))
+      ((hcorr i).comp (contDiff_prodMk_right _))
       ((hC i).of_isClosed_subset (isClosed_tsupport _) (hsupp i q)) (htgt i)
   have hext (i : c.ι) (q : S) : (ext i q).val =
       TauCeti.RoughForm.extendByZeroAlong (c.chartPartialDiffeomorph i) fun z ↦ corr i (q, z) :=
@@ -462,7 +462,7 @@ theorem exists_isOpen_nondegenerate_of_cubes (c : BandCore I g a₀ a b) {Λ S :
         (y := z) (by simp)
       rwa [chartPartialDiffeomorph_symm_apply] at h
     have hdiffc : DifferentiableAt ℝ (fun w ↦ corr i (s l, w)) z :=
-      ((hcorr i).comp (contDiff_const.prodMk contDiff_id)).differentiable (by simp) z
+      ((hcorr i).comp (contDiff_prodMk_right _)).differentiable (by simp) z
     have hform : τ l + r • (α l + mextDerivₗ I 1 (B' (s l)) - τ l) =
         τ l + r • (α l + mextDerivₗ I 1 (B (s l)) - τ l) +
           r • (mextDerivₗ I 1 (B' (s l)) - mextDerivₗ I 1 (B (s l))) := by
@@ -736,7 +736,7 @@ private theorem exists_approximation_family_of_chart (c : BandCore I g a₀ a b)
   rintro ⟨l, z⟩ hp hl hz r hr
   have hz2 : z ∈ closedBall 0 2 := ball_subset_closedBall hz
   refine nondegenerate_mpullback_add_smul_extDeriv (c.isSmoothEmbedding_chart i).contMDiff
-    (corr := fun x ↦ f' (l, x) - f (l, x)) ((hf'.sub hf).comp (contDiff_const.prodMk contDiff_id))
+    (corr := fun x ↦ f' (l, x) - f (l, x)) ((hf'.sub hf).comp (contDiff_prodMk_right _))
     (hmargin l hl z hz2) ?_ hr
   -- The derivative of the approximation is within `2 * r₀ / 5` of the formal primitive.
   have h₂ := (happrox (l, z) hp).2
@@ -883,7 +883,7 @@ private theorem exists_approximation_continuous_family_of_chart (c : BandCore I 
     fun l ↦ formalPrimitive (SmoothForm.mpullback (c.chart i) hφ (τ l - α l)).val
       (SmoothForm.mpullback (c.chart i) hφ (B₀ (s₀ l))).val
   have hf (l : P) : ContDiff ℝ ∞ (f l) :=
-    (c.contDiff_mpullback_chart i hB₀).comp (contDiff_const.prodMk contDiff_id)
+    (c.contDiff_mpullback_chart i hB₀).comp (contDiff_prodMk_right _)
   have hG (l : P) : ContDiff ℝ ∞ (G l) :=
     c.contDiff_formalPrimitive_val_mpullback_chart i (τ l) (α l) (B₀ (s₀ l))
   have hdf := c.continuous_fderiv_mpullback_chart i hB₀ hs₀
@@ -925,7 +925,7 @@ private theorem exists_approximation_continuous_family_of_chart (c : BandCore I 
   rintro ⟨l, z⟩ hp hz r hr
   have hz2 : z ∈ closedBall 0 2 := ball_subset_closedBall hz
   refine nondegenerate_mpullback_add_smul_extDeriv (c.isSmoothEmbedding_chart i).contMDiff
-    (corr := fun x ↦ corr (σ l, x)) (hcorr.comp (contDiff_const.prodMk contDiff_id))
+    (corr := fun x ↦ corr (σ l, x)) (hcorr.comp (contDiff_prodMk_right _))
     (hmargin l (mem_univ l) z hz2) ?_ hr
   -- The derivative of the approximation is within `2 * r₀ / 5` of the formal primitive.
   have h₂ := (happrox (l, z) hp).2

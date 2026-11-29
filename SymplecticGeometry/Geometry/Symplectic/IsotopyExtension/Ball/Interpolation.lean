@@ -137,7 +137,7 @@ private theorem exists_contDiff_path_mpullback_eq [FiniteDimensional ℝ E]
     simp only [hκ, hslice]
     exact (ContinuousAlternatingMap.apply ℝ (ℝ × StdSpace (Fin n)) ℝ ![(0, v), (0, w)]
       ).contDiff.comp
-      (hΓ.comp_contDiff (contDiff_id.prodMk contDiff_const) fun s ↦ ⟨mem_univ _, h0O⟩)
+      (hΓ.comp_contDiff (contDiff_prodMk_left _) fun s ↦ ⟨mem_univ _, h0O⟩)
   have hskew (s : ℝ) (v w : StdSpace (Fin n)) : κ s v w = -κ s w v := by
     rw [hκ, hκ]
     exact ContinuousAlternatingMap.apply_vecCons_swap _ w v
