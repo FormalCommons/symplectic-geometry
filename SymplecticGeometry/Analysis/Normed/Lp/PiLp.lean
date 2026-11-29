@@ -111,8 +111,13 @@ theorem isCompact_setOf_forall_norm_apply_le [∀ i, ProperSpace (β i)] (B : �
   exact (homeomorph p β).isCompact_preimage.2
     (isCompact_univ_pi fun _ ↦ isCompact_closedBall _ _)
 
+end PiLp
+
+namespace PiLp
+
 /-- For `p ≥ 1`, each coordinate map `x ↦ x i` of `PiLp p β` is `1`-Lipschitz. -/
-theorem lipschitzWith_apply [Fact (1 ≤ p)] [Fintype ι] (i : ι) :
+theorem lipschitzWith_apply {p : ENNReal} {ι : Type*} {β : ι → Type*}
+    [∀ i, PseudoEMetricSpace (β i)] [Fact (1 ≤ p)] [Fintype ι] (i : ι) :
     LipschitzWith 1 fun x : PiLp p β ↦ x i := by
   simpa [Function.comp_def] using (LipschitzWith.eval i).comp (lipschitzWith_ofLp p β)
 

@@ -253,8 +253,9 @@ omit [DecidableEq σ] in
 private theorem bounds_of_mem_thickening {x : EuclideanSpace ℂ (σ ⊕ Option σ)}
     (hx : x ∈ thickening (1 / 20) paramSet) :
     zPart x ∈ ball 0 (11 / 10) ∧ ∀ d, ‖x d‖ ≤ 3 := by
-  have hz : LipschitzWith 1 (zPart (σ := σ)) := LipschitzWith.of_dist_le_mul fun v w ↦ by
-    simpa [dist_eq_norm, ← map_sub] using norm_zPart_le (v - w)
+  have hz : LipschitzWith 1 (zPart (σ := σ)) :=
+    AddMonoidHomClass.lipschitz_of_bound_nnNorm zPart 1 fun x ↦ by
+      simpa [← NNReal.coe_le_coe] using norm_zPart_le x
   exact ⟨mem_ball_zero_iff.2 ((hz.norm_lt_of_mem_thickening (s := paramSet) (B := 1)
       (fun _ hy ↦ hy.1) hx).trans_le (by norm_num)),
     fun d ↦ ((PiLp.lipschitzWith_apply d).norm_lt_of_mem_thickening

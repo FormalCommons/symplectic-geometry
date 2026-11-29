@@ -406,12 +406,14 @@ theorem exists_norm_sub_badParameterMap_le_and_norm_conjWirtingerDeriv_le {A : �
     · rw [ContinuousLinearEquiv.apply_symm_apply, badParameterMap_def]
       exact hwy.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hθ)
   · -- regularity on the thickening: both parts of `Φ a` are `1`-Lipschitz
-    have hL₁ : LipschitzWith 1 fun y ↦ (Φ a y).1 := LipschitzWith.of_dist_le_mul fun v w ↦ by
-      rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm, ← Prod.fst_sub, ← map_sub]
-      exact (hΦ a (v - w)).1
-    have hL₂ : LipschitzWith 1 fun y ↦ (Φ a y).2 := LipschitzWith.of_dist_le_mul fun v w ↦ by
-      rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm, ← Prod.snd_sub, ← map_sub]
-      exact (hΦ a (v - w)).2
+    have hL₁ : LipschitzWith 1 fun y ↦ (Φ a y).1 :=
+      AddMonoidHomClass.lipschitz_of_bound_nnNorm
+        ((ContinuousLinearMap.fst ℂ _ _).comp (Φ a).toContinuousLinearMap) 1 fun v ↦ by
+          simpa [← NNReal.coe_le_coe] using (hΦ a v).1
+    have hL₂ : LipschitzWith 1 fun y ↦ (Φ a y).2 :=
+      AddMonoidHomClass.lipschitz_of_bound_nnNorm
+        ((ContinuousLinearMap.snd ℂ _ _).comp (Φ a).toContinuousLinearMap) 1 fun v ↦ by
+          simpa [← NNReal.coe_le_coe] using (hΦ a v).2
     have hp₁ : (Φ a x).1 ∈ closedBall (0 : EuclideanSpace ℂ σ) rR :=
       mem_closedBall_zero_iff.2 ((hL₁.norm_lt_of_mem_thickening (s := S a) (fun _ hy ↦ hy.1)
         hx).le.trans (by linarith [min_le_right rN (rR / 2), min_le_right 1 (rR / 2)]))
