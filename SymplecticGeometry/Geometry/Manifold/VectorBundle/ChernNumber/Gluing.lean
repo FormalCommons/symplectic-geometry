@@ -188,12 +188,12 @@ abbrev clutchingLineBundle : VectorBundleCore ℝ M ℂ Bool :=
     (by exact contMDiffOn_zero_iff.1 (contMDiffOn_lsmul_phase_zpow k
       (contMDiffOn_zero_iff.2 φ.continuousOn_coord)))
 
-/-- The chart `true` of the clutching line bundle lies over the open disc of `φ`. -/
+/-- The base set of the chart `true` of the clutching line bundle is the open disc of `φ`. -/
 theorem baseSet_clutchingLineBundle_true :
     (clutchingLineBundle φ k).baseSet true = φ.openDisc :=
   baseSet_twoChartCore_true _ _ _ _ _ _ _ _
 
-/-- The chart `false` of the clutching line bundle lies over the complement of
+/-- The base set of the chart `false` of the clutching line bundle is the complement of
 `φ '' {‖z‖ ≤ 1 / 2}`. -/
 theorem baseSet_clutchingLineBundle_false :
     (clutchingLineBundle φ k).baseSet false = (φ '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ :=
