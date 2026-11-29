@@ -26,6 +26,7 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Kahler
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Prod
 import SymplecticGeometry.Geometry.Manifold.Projectivization.ProjectiveLineBiholomorphism
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.Connected
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
@@ -418,11 +419,9 @@ theorem manifoldMorseIndex_comp [I.Boundaryless]
       hμ.contDiffAt_comp_symm_of_mem_maximalAtlas
         (affineOpenPartialHomeomorph_mem_maximalAtlas i) hpe
   have hdμe : fderiv ℝ (μ ∘ (affineChart i).symm) a ≠ 0 := by
-    have := mvfderiv_eq_zero_iff_fderiv_comp_extend_symm_eq_zero (I := 𝓘(ℝ, Fin 1 → ℂ))
-      (f := μ) (affineOpenPartialHomeomorph_mem_maximalAtlas i) hpe
-    simp only [OpenPartialHomeomorph.extend_coe_symm, modelWithCornersSelf_coe_symm,
-      CompTriple.comp_eq, coe_affineOpenPartialHomeomorph_symm,
-      affineOpenPartialHomeomorph_extend_apply] at this
+    have := mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero (𝕜 := ℝ) (g := μ)
+      (affineOpenPartialHomeomorph_mem_maximalAtlas i) hpe
+    rw [coe_affineOpenPartialHomeomorph_symm, coe_affineOpenPartialHomeomorph] at this
     exact fun h0 ↦ hdμ (mvfderiv_eq_zero_iff.1 (this.2 h0))
   have hκ : HasFDerivAt (fun t ↦ a + L t) (L : ℂ →L[ℝ] Fin 1 → ℂ) 0 :=
     L.hasFDerivAt.const_add a
