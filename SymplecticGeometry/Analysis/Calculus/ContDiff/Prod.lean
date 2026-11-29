@@ -19,6 +19,8 @@ import TauCeti.Analysis.Calculus.ContDiff.Prod
   `ContDiffAt.fderiv_slice`, from which it follows by swapping the two factors.
 * `ContDiff.fderiv_slice_left` and `ContDiff.fderiv_slice`: the global forms, for a map that is
   `Cⁿ` everywhere, of the partial derivatives in the first and in the second variable.
+* `ContDiffOn.uncurry_right`: if `uncurry f` is `Cⁿ` on `s ×ˢ t` and `b ∈ t`, then the slice
+  `a ↦ f a b` is `Cⁿ` on `s`, the counterpart of Mathlib's `ContinuousOn.uncurry_right`.
 -/
 
 public section
@@ -62,5 +64,21 @@ theorem fderiv_slice {n m : WithTop ℕ∞} {f : P × E → X} (hf : ContDiff �
   contDiff_iff_contDiffAt.2 fun _ ↦ hf.contDiffAt.fderiv_slice hmn
 
 end ContDiff
+
+namespace ContDiffOn
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {P : Type*} [NormedAddCommGroup P] [NormedSpace 𝕜 P]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
+
+/-- The slice `a ↦ f a b`, at a point `b ∈ t`, of a family `f` such that `uncurry f` is `Cⁿ` on
+`s ×ˢ t` is `Cⁿ` on `s`. -/
+theorem uncurry_right {n : WithTop ℕ∞} {f : P → E → X} {s : Set P} {t : Set E} {b : E}
+    (hb : b ∈ t) (hf : ContDiffOn 𝕜 n (Function.uncurry f) (s ×ˢ t)) :
+    ContDiffOn 𝕜 n (fun a ↦ f a b) s :=
+  hf.comp (contDiffOn_id.prodMk contDiffOn_const) fun _ ha ↦ ⟨ha, hb⟩
+
+end ContDiffOn
 
 end
