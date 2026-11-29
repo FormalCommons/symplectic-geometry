@@ -309,9 +309,9 @@ theorem isComplexLinear_flatDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     IsComplexLinear (stdComplexStructure ι).toLinearMap
       (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
       (flatDel f z : StdSpace ι →ₗ[ℝ] ℂ) := by
-  rw [flatDel_eq, ← coe_stdComplexStructureCLM]
-  exact isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
-    stdComplexStructureCLM_comp_self _
+  rw [flatDel_def, ← coe_stdComplexStructureCLM]
+  exact isComplexLinear_flatDelWith (J := fun _ ↦ stdComplexStructureCLM ι)
+    stdComplexStructureCLM_comp_self f
 
 /-- The coordinates `stdFrameCoords ι ℂ` of the flat `∂` of `f` at `z` have its operator norm,
 since the flat `∂` is complex linear for `J₀`. -/
@@ -704,9 +704,9 @@ theorem isComplexLinear_modelDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     IsComplexLinear (stdComplexStructure ι).toLinearMap
       (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
       (modelDel f z : StdSpace ι →ₗ[ℝ] ℂ) := by
-  rw [modelDel_def, modelDelWith_def, ← coe_stdComplexStructureCLM]
-  exact isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
-    stdComplexStructureCLM_comp_self _
+  rw [modelDel_def, ← coe_stdComplexStructureCLM]
+  exact isComplexLinear_modelDelWith (J := fun _ ↦ stdComplexStructureCLM ι)
+    stdComplexStructureCLM_comp_self f
 
 /-- The coordinates `stdFrameCoords ι ℂ` of the model `∂` of `f` at `z` have its operator norm,
 since the model `∂` is complex linear for `J₀`. -/
