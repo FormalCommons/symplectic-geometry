@@ -40,6 +40,10 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `ContinuousLinearMap.wirtingerDeriv_comp_left`: `∂(L ∘ g) = L ∘ ∂g` for a continuous
   complex-linear `L`, the analogue of Tau Ceti's `ContinuousLinearMap.conjWirtingerDeriv_comp_left`
   and derived from `TauCeti.wirtingerDeriv_comp` as that one is from Tau Ceti's chain rule.
+* `TauCeti.wirtingerDeriv_comp_smul`, `TauCeti.conjWirtingerDeriv_comp_smul`: after a complex
+  dilation, `∂(g (c ·))(x) = c ∂g(c x)` and `\bar∂(g (c ·))(x) = conj c \bar∂g(c x)`, for every
+  `g`. The proofs are those of Tau Ceti's `TauCeti.wirtingerDeriv_comp_mul_left` and
+  `TauCeti.conjWirtingerDeriv_comp_mul_left`, on a complex vector space in place of `ℂ`.
 * `TauCeti.wirtingerDeriv_inv_apply`, `TauCeti.wirtingerDeriv_div_apply`: for complex-valued
   functions, `∂(h⁻¹) = -∂h / h²`, and the quotient rule `∂(f / h) = (∂f h - f ∂h) / h²`, where
   `h` does not vanish; the first from `TauCeti.wirtingerDeriv_comp`, the second from it and Tau
@@ -157,6 +161,24 @@ theorem _root_.ContinuousLinearMap.wirtingerDeriv_comp_left {X : Type*} [NormedA
     [NormedSpace ℂ X] (L : W →L[ℂ] X) {x : V} (hg : DifferentiableAt ℝ g x) :
     wirtingerDeriv (fun y ↦ L (g y)) x = L.comp (wirtingerDeriv g x) := by
   rw [← Function.comp_def, wirtingerDeriv_comp L.differentiableAt hg, L.fderiv]
+
+/-- **The Wirtinger derivative after a complex dilation**: `∂(g (c ·))(x) = c ∂g(c x)`, for
+every `g`. -/
+theorem wirtingerDeriv_comp_smul (g : V → W) (c : ℂ) (x : V) :
+    wirtingerDeriv (fun y ↦ g (c • y)) x = c • wirtingerDeriv g (c • x) := by
+  ext v
+  rw [smul_apply, ← map_smul, wirtingerDeriv_apply, wirtingerDeriv_apply,
+    fderiv_comp_smul_apply (𝕜 := ℝ), fderiv_comp_smul_apply (𝕜 := ℝ), smul_comm c Complex.I v]
+
+/-- **The conjugate Wirtinger derivative after a complex dilation**:
+`\bar∂(g (c ·))(x) = conj c \bar∂g(c x)`, for every `g`. -/
+theorem conjWirtingerDeriv_comp_smul (g : V → W) (c : ℂ) (x : V) :
+    conjWirtingerDeriv (fun y ↦ g (c • y)) x =
+      starRingEnd ℂ c • conjWirtingerDeriv g (c • x) := by
+  ext v
+  rw [smul_apply, ← map_smulₛₗ, conjWirtingerDeriv_apply,
+    conjWirtingerDeriv_apply, fderiv_comp_smul_apply (𝕜 := ℝ), fderiv_comp_smul_apply (𝕜 := ℝ),
+    smul_comm c Complex.I v]
 
 /-- **The Wirtinger derivative of an inverse**: `∂(h⁻¹) = -∂h / h²` at a point where the
 complex-valued `h` is real differentiable and does not vanish. -/

@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 public import TauCeti.Topology.FiberBundle.Associated.Section
 public import TauCeti.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Principal
 public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
@@ -73,6 +74,8 @@ smoothness proof here follows.
 * `TauCeti.AssociatedBundle.continuous_fixedPointSection` and
   `TauCeti.AssociatedBundle.contMDiff_fixedPointSection`: it is continuous, and `C^n` into the
   charted total space.
+* `TauCeti.AssociatedBundle.fixedPointSection_comp_projContMDiffMap`: composed with the projection
+  of `P`, it is the quotient map `TauCeti.AssociatedBundle.chartedMk` on `P × {v}`.
 * `TauCeti.AssociatedBundle.fiberInclusionMap_trivAt_mapFiberAtlas_smul`: in the chart at `b`
   of the atlas of the associated bundle, for `p` over any point of its base set, `w ↦ [p, w]` is
   the fibre inclusion over that point after the action of the coordinate of `p`.
@@ -192,6 +195,30 @@ theorem contMDiff_fixedPointSection (hv : ∀ g : G, g • v = v) :
   filter_upwards [(trivializationAt G P b₀).open_baseSet.mem_nhds
     (FiberBundle.mem_baseSet_trivializationAt G P b₀)] with b hb
   exact trivializationAt_fixedPointSection_snd hv hb
+
+end TauCeti.AssociatedBundle
+
+namespace TauCeti.AssociatedBundle
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*} [TopologicalSpace HB]
+  {IB : ModelWithCorners 𝕜 EB HB} {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+  {EG : Type*} [NormedAddCommGroup EG] [NormedSpace 𝕜 EG] {HG : Type*} [TopologicalSpace HG]
+  {IG : ModelWithCorners 𝕜 EG HG} {G : Type*} [Group G] [TopologicalSpace G] [ChartedSpace HG G]
+  {F : Type*} [TopologicalSpace F]
+  {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
+  [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P]
+  [MulAction G F] [ContinuousSMul G F] {v : F}
+
+/-- The section through a fixed point `v`, composed with the projection of `P`, is the quotient
+map `(x, w) ↦ [x, w]` on `P × {v}`: its value at the image of `x` is `[x, v]`. -/
+theorem fixedPointSection_comp_projContMDiffMap (hv : ∀ g : G, g • v = v) :
+    (fun b ↦ ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
+        ⟨b, fixedPointSection G P hv b⟩) ∘ ManifoldTotalSpace.projContMDiffMap n G P IB IG =
+      chartedMk G F P ∘ fun x ↦ (x, v) := by
+  funext x
+  rw [Function.comp_apply, Function.comp_apply, ManifoldTotalSpace.coe_projContMDiffMap,
+    fixedPointSection_eq_mk hv ((ManifoldTotalSpace.homeomorph G P).symm x).snd, chartedMk_apply]
 
 end TauCeti.AssociatedBundle
 

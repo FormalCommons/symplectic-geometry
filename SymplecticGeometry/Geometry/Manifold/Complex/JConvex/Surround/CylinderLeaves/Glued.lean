@@ -31,6 +31,8 @@ This file proves that, on a rectangle `[u₃, u₄] × [r₁, r₂]` with `-64 �
 
 * `SymplecticGeometry.gluedLeafFamily_of_le_one`, `SymplecticGeometry.gluedLeafFamily_of_one_le`:
   the two pieces, which agree at `u = 1`.
+* `SymplecticGeometry.gluedLeafFamily_mem_image`: each leaf `u ∈ [-64 δ², 1]` is a leaf
+  `ℓ ∈ [-8 δ, 1]` of `χ`.
 * `SymplecticGeometry.contDiffAt_gluedLeafFamily`: each leaf `u ≥ -64 δ²` is as smooth on
   `(δ, ∞)` as the leaves of `χ`.
 * `SymplecticGeometry.continuousOn_iteratedDeriv_gluedLeafFamily`: the `r`-derivatives are jointly
@@ -43,7 +45,7 @@ This file proves that, on a rectangle `[u₃, u₄] × [r₁, r₂]` with `-64 �
   shapes on `(δ, ∞)` when the leaves of `χ` are.
 * `SymplecticGeometry.monotoneOn_gluedLeafFamily`,
   `SymplecticGeometry.strictMonoOn_gluedLeafFamily`: the leaves `u ∈ [-64 δ², 1]` are
-  (strictly) monotone on `[δ, ∞)` when the leaves of `χ` are.
+  (strictly) monotone on a set `s` when the leaves of `χ` are.
 * `SymplecticGeometry.eventually_isConvexShapeAt_gluedLeafFamily`: for `u₂ > 1` close enough to
   `1`, the leaves `u ∈ [-64 δ², u₂]` are convex shapes on `[r₁, ∞)` for any `r₁ > δ`.
 * `SymplecticGeometry.exists_isOpen_gluedLeafFamily`: an open set on which the glued family is
@@ -90,6 +92,12 @@ theorem gluedLeafFamily_of_one_le (hu : 1 ≤ u) :
 theorem gluedLeafFamily_one : gluedLeafFamily χ 1 = χ 1 := by
   rw [gluedLeafFamily_of_le_one le_rfl, signedSqrt_one]
 
+/-- For `0 ≤ δ`, each leaf `u ∈ [-64 δ², 1]` of the glued family is a leaf `ℓ ∈ [-8 δ, 1]` of
+`χ`, namely the leaf `signedSqrt u`. -/
+theorem gluedLeafFamily_mem_image (hδ : 0 ≤ δ) (hu : u ∈ Icc (-64 * δ ^ 2) 1) :
+    gluedLeafFamily χ u ∈ χ '' Icc (-8 * δ) 1 :=
+  ⟨signedSqrt u, signedSqrt_mem_Icc_neg_eight_mul hδ hu, (gluedLeafFamily_of_le_one hu.2).symm⟩
+
 /-- Near a point `x` with `x.1 < 1`, the glued family is the relabelled family. -/
 theorem uncurry_gluedLeafFamily_eventuallyEq_of_lt_one {x : ℝ × ℝ} (hx : x.1 < 1) :
     Function.uncurry (gluedLeafFamily χ) =ᶠ[𝓝 x] Function.uncurry fun u ↦ χ (signedSqrt u) := by
@@ -109,8 +117,8 @@ theorem contDiffAt_gluedLeafFamily {n : WithTop ℕ∞} (hδ : 0 ≤ δ)
     (hχ : ∀ ℓ ∈ Icc (-8 * δ) 1, ContDiffOn ℝ n (χ ℓ) (Ioi δ)) (hu : -64 * δ ^ 2 ≤ u)
     (hr : δ < r) : ContDiffAt ℝ n (gluedLeafFamily χ u) r := by
   rcases le_or_gt u 1 with h | h
-  · rw [gluedLeafFamily_of_le_one h]
-    exact (hχ _ (signedSqrt_mem_Icc_neg_eight_mul hδ ⟨hu, h⟩)).contDiffAt (Ioi_mem_nhds hr)
+  · obtain ⟨ℓ, hℓ, hℓu⟩ := gluedLeafFamily_mem_image (χ := χ) hδ ⟨hu, h⟩
+    exact hℓu ▸ (hχ ℓ hℓ).contDiffAt (Ioi_mem_nhds hr)
   · rw [gluedLeafFamily_of_one_le h.le]
     have h1 := (hχ 1 ⟨by linarith, le_rfl⟩).contDiffAt (Ioi_mem_nhds hr)
     rw [leafContinuation_eq_fun]
@@ -175,40 +183,40 @@ theorem gluedLeafFamily_lt {u₄ : ℝ} (hδ : 0 ≤ δ)
     gluedLeafFamily χ u r < gluedLeafFamily χ u₄ r := by
   rw [gluedLeafFamily_of_one_le hu₄.le]
   rcases le_or_gt u 1 with h | h
-  · rw [gluedLeafFamily_of_le_one h]
-    exact (hχ _ (signedSqrt_mem_Icc_neg_eight_mul hδ ⟨hu.1, h⟩) r hr).trans_lt
-      (lt_leafContinuation hu₄)
+  · obtain ⟨ℓ, hℓ, hℓu⟩ := gluedLeafFamily_mem_image (χ := χ) hδ ⟨hu.1, h⟩
+    rw [← hℓu]
+    exact (hχ ℓ hℓ r hr).trans_lt (lt_leafContinuation hu₄)
   · rw [gluedLeafFamily_of_one_le h.le]
     exact strictMonoOn_leafContinuation_param (χ 1) r
       (show -(64 * r ^ 2) ≤ u by nlinarith [sq_nonneg r])
       (show -(64 * r ^ 2) ≤ u₄ by nlinarith [sq_nonneg r]) hu.2
 
 /-- If the leaves `ℓ ∈ [-8 δ, 1]` of `χ` are convex shapes on `(δ, ∞)`, then so are the leaves
-`u ∈ [-64 δ², 1]` of the glued family, which are the leaves `signedSqrt u` of `χ`. -/
+`u ∈ [-64 δ², 1]` of the glued family, which are leaves of `χ`. -/
 theorem isConvexShapeAt_gluedLeafFamily (hδ : 0 ≤ δ)
     (hχ : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r)
     (hu : u ∈ Icc (-64 * δ ^ 2) 1) (hr : δ < r) :
     IsConvexShapeAt (gluedLeafFamily χ u) r := by
-  rw [gluedLeafFamily_of_le_one hu.2]
-  exact hχ _ (signedSqrt_mem_Icc_neg_eight_mul hδ hu) r hr
+  obtain ⟨ℓ, hℓ, h⟩ := gluedLeafFamily_mem_image hδ hu
+  exact h ▸ hχ ℓ hℓ r hr
 
-/-- If the leaves `ℓ ∈ [-8 δ, 1]` of `χ` are monotone on `[δ, ∞)`, then so are the leaves
-`u ∈ [-64 δ², 1]` of the glued family, which are the leaves `signedSqrt u` of `χ`. -/
-theorem monotoneOn_gluedLeafFamily (hδ : 0 ≤ δ)
-    (hmono : ∀ ℓ ∈ Icc (-8 * δ) 1, MonotoneOn (χ ℓ) (Ici δ))
+/-- If the leaves `ℓ ∈ [-8 δ, 1]` of `χ` are monotone on a set `s`, then so are the leaves
+`u ∈ [-64 δ², 1]` of the glued family, which are leaves of `χ`. -/
+theorem monotoneOn_gluedLeafFamily {s : Set ℝ} (hδ : 0 ≤ δ)
+    (hmono : ∀ ℓ ∈ Icc (-8 * δ) 1, MonotoneOn (χ ℓ) s)
     (hu : u ∈ Icc (-64 * δ ^ 2) 1) :
-    MonotoneOn (gluedLeafFamily χ u) (Ici δ) := by
-  rw [gluedLeafFamily_of_le_one hu.2]
-  exact hmono _ (signedSqrt_mem_Icc_neg_eight_mul hδ hu)
+    MonotoneOn (gluedLeafFamily χ u) s := by
+  obtain ⟨ℓ, hℓ, h⟩ := gluedLeafFamily_mem_image hδ hu
+  exact h ▸ hmono ℓ hℓ
 
-/-- If the leaves `ℓ ∈ [-8 δ, 1]` of `χ` are strictly monotone on `[δ, ∞)`, then so are the
-leaves `u ∈ [-64 δ², 1]` of the glued family. -/
-theorem strictMonoOn_gluedLeafFamily (hδ : 0 ≤ δ)
-    (hmono : ∀ ℓ ∈ Icc (-8 * δ) 1, StrictMonoOn (χ ℓ) (Ici δ))
+/-- If the leaves `ℓ ∈ [-8 δ, 1]` of `χ` are strictly monotone on a set `s`, then so are the
+leaves `u ∈ [-64 δ², 1]` of the glued family, which are leaves of `χ`. -/
+theorem strictMonoOn_gluedLeafFamily {s : Set ℝ} (hδ : 0 ≤ δ)
+    (hmono : ∀ ℓ ∈ Icc (-8 * δ) 1, StrictMonoOn (χ ℓ) s)
     (hu : u ∈ Icc (-64 * δ ^ 2) 1) :
-    StrictMonoOn (gluedLeafFamily χ u) (Ici δ) := by
-  rw [gluedLeafFamily_of_le_one hu.2]
-  exact hmono _ (signedSqrt_mem_Icc_neg_eight_mul hδ hu)
+    StrictMonoOn (gluedLeafFamily χ u) s := by
+  obtain ⟨ℓ, hℓ, h⟩ := gluedLeafFamily_mem_image hδ hu
+  exact h ▸ hmono ℓ hℓ
 
 /-- If the top leaf `χ 1` is `C²` on `(δ, ∞)`, the leaves `ℓ ∈ [-8 δ, 1]` of `χ` are convex
 shapes on `(δ, ∞)` and standard from `γ` on, and `δ < r₁`, then for every `u₂ > 1` close enough
