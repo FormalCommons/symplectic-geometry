@@ -8,9 +8,9 @@ module
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
-import Mathlib.Data.Sym.Card
 import SymplecticGeometry.Analysis.Complex.Avoidance
 import SymplecticGeometry.Analysis.Complex.QuotientDel.NearImage
+import SymplecticGeometry.Data.Sym.Card
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LocalTransversality
 
 /-!
@@ -98,13 +98,8 @@ theorem exists_forall_le_norm_or_le_norm_wirtingerDeriv_quotientDel {A : ℝ} (h
   have hcard₁ (a : σ) :
       Fintype.card (σ ⊕ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a})) + 1 =
         Fintype.card (σ ⊕ Sym2 σ) := by
-    have hn : Fintype.card σ = Fintype.card {i // i ≠ a} + 1 := by
-      rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq]
-      have := Fintype.card_pos_iff.2 ⟨a⟩
-      omega
-    simp only [Fintype.card_sum, Sym2.card, hn, Nat.choose_succ_succ' (_ + 1),
-      Nat.choose_one_right]
-    ring
+    rw [Fintype.card_sum (α := σ), Fintype.card_sum (α := σ),
+      ← Fintype.card_sum_sym2_subtype_ne_add_one a, add_assoc]
   set m := Fintype.card (σ ⊕ Sym2 σ) - 1
   have hcard (a : σ) :
       Fintype.card (σ ⊕ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a})) = Fintype.card (Fin m) := by
