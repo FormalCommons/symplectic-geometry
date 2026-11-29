@@ -25,6 +25,8 @@ deduces that the spectral subspace `Module.End.spectralSubspace` of `f` for the 
 * `Module.End.spectralSubspace_re_eq_zero_eq_bot_iff`: conversely, if that spectral subspace is
   `⊥`, then `f` has no eigenvalue on the imaginary axis in the above real form, since `v` and `w`
   are then killed by `f² + ω²`.
+* `LinearEquiv.eq_zero_of_conj_apply_eq_neg_smul_of_conj_apply_eq_smul`: conjugation by a linear
+  equivalence keeps an endomorphism free of eigenvalues on the imaginary axis.
 * `Module.End.isCompl_spectralSubspace_re_neg_re_pos`: the two half-plane spectral subspaces are
   complementary.
 
@@ -88,3 +90,20 @@ theorem spectralSubspace_re_eq_zero_eq_bot_iff {f : Module.End ℝ E} :
   refine ⟨hker v ?_, hker w ?_⟩ <;>
     simp [sq, hv, hw, Algebra.algebraMap_eq_smul_one, smul_smul]
 end Module.End
+
+namespace LinearEquiv
+
+variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module ℝ F]
+
+/-- Conjugation by a linear equivalence `e` keeps an endomorphism free of eigenvalues on the
+imaginary axis: if no pair `v, w`, not both zero, has `f v = -ω • w` and `f w = ω • v`, then no
+such pair exists for `e ∘ f ∘ e⁻¹`. -/
+theorem eq_zero_of_conj_apply_eq_neg_smul_of_conj_apply_eq_smul (e : E ≃ₗ[ℝ] F)
+    {f : Module.End ℝ E} (hf : ∀ (ω : ℝ) (v w : E), f v = -ω • w → f w = ω • v → v = 0 ∧ w = 0)
+    (ω : ℝ) (v w : F) (hv : e.conj f v = -ω • w) (hw : e.conj f w = ω • v) : v = 0 ∧ w = 0 := by
+  have h := hf ω (e.symm v) (e.symm w)
+    (e.injective (by simpa [LinearEquiv.conj_apply_apply] using hv))
+    (e.injective (by simpa [LinearEquiv.conj_apply_apply] using hw))
+  simpa using h
+
+end LinearEquiv
