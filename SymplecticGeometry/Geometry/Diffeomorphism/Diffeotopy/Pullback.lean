@@ -37,23 +37,25 @@ namespace TauCeti.Diffeotopy
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  {Φ : Diffeotopy I ∞ M} {W : Set M}
+  {W : Set M}
 
 /-- If a smooth diffeotopy `Φ` fixes every point of an open set `W` at every time, then at each
 point `x ∈ W` the pull-back of a smooth form `θ` along the time slice `Φ_t` has the value of `θ`
 at `x`. -/
-theorem mpullback_timeSlice_apply_of_mem [IsManifold I 1 M] {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] {k : ℕ} (hW : IsOpen W) (hΦW : ∀ t, ∀ x ∈ W, Φ (t, x) = x)
-    (θ : SmoothForm I M F k) (t : unitInterval) {x : M} (hx : x ∈ W) :
+theorem mpullback_timeSlice_apply_of_mem [IsManifold I 1 M] {Φ : Diffeotopy I ∞ M} {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ} (hW : IsOpen W)
+    (hΦW : ∀ t, ∀ x ∈ W, Φ (t, x) = x) (θ : SmoothForm I M F k) (t : unitInterval) {x : M}
+    (hx : x ∈ W) :
     (SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff θ).val x = θ.val x :=
   SmoothForm.mpullback_apply_eq_self_of_eventuallyEq_id _ (timeSlice_eventuallyEq_id hW hΦW t hx) θ
 
-/-- If a smooth diffeotopy `Φ` fixes every point of an open set `W` at every time, then at each
+/-- If a diffeotopy `Φ` fixes every point of an open set `W` at every time, then at each
 point `x ∈ W` the pull-back of a vector field `X` along the time slice `Φ_t` has the value of `X`
 at `x`. -/
-theorem vectorField_mpullback_timeSlice_apply_of_mem (hW : IsOpen W)
-    (hΦW : ∀ t, ∀ x ∈ W, Φ (t, x) = x) (X : Π x : M, TangentSpace I x) (t : unitInterval) {x : M}
-    (hx : x ∈ W) : VectorField.mpullback I I (Φ.timeSlice t) X x = X x :=
+theorem vectorField_mpullback_timeSlice_apply_of_mem {n : ℕ∞ω} {Φ : Diffeotopy I n M}
+    (hW : IsOpen W) (hΦW : ∀ t, ∀ x ∈ W, Φ (t, x) = x) (X : Π x : M, TangentSpace I x)
+    (t : unitInterval) {x : M} (hx : x ∈ W) :
+    VectorField.mpullback I I (Φ.timeSlice t) X x = X x :=
   VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (timeSlice_eventuallyEq_id hW hΦW t hx) X
 
 end TauCeti.Diffeotopy

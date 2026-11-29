@@ -11,7 +11,6 @@ public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.NearFixedPoint
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
