@@ -71,6 +71,10 @@ is trivial when it is isomorphic to `Prod.fst` with this atlas.
   atlas cover the base, as sets and as an open cover.
 * `TauCeti.MapFiber.Atlas.surjective_proj`: the projection of an atlas with a nonempty model
   fibre is surjective; the analogue of Mathlib's `FiberBundle.surjective_proj`.
+* `TauCeti.MapFiber.Atlas.continuous_proj`: the projection of an atlas is continuous; the
+  analogue of Mathlib's `FiberBundle.continuous_proj`.
+* `TauCeti.MapFiber.Atlas.compactSpace_base` and `TauCeti.MapFiber.Atlas.connectedSpace_base`: the
+  base of an atlas with a nonempty model fibre is compact, or connected, when its total space is.
 * `TauCeti.MapFiber.Atlas.isProperMap_proj`: the projection of an atlas with a compact model
   fibre is proper; the analogue of Tau Ceti's `FiberBundle.isProperMap_proj`.
 * `TauCeti.MapFiber.Atlas.compactSpace_of_isProperMap`: the model fibre of an atlas of a proper
@@ -289,6 +293,26 @@ include A in
 /-- If the model fibre of an atlas of `proj` is nonempty, then `proj` is surjective. -/
 theorem surjective_proj [Nonempty F] : Function.Surjective proj :=
   fun b ↦ ((A.trivAt b).proj_surjOn_baseSet (A.mem_baseSet_trivAt b)).imp fun _ h ↦ h.2
+
+include A in
+/-- The projection of an atlas is continuous, since each trivialization of the atlas makes it
+continuous on its open source; the analogue of Mathlib's `FiberBundle.continuous_proj`. -/
+theorem continuous_proj : Continuous proj :=
+  continuous_iff_continuousAt.2 fun z ↦
+    (A.trivAt (proj z)).continuousAt_proj ((A.trivAt (proj z)).mem_source.2
+      (A.mem_baseSet_trivAt (proj z)))
+
+include A in
+/-- If the total space of an atlas with a nonempty model fibre is compact, then so is the base,
+being the image of the total space under the continuous projection. -/
+theorem compactSpace_base [Nonempty F] [CompactSpace Z] : CompactSpace B :=
+  A.surjective_proj.compactSpace A.continuous_proj
+
+include A in
+/-- If the total space of an atlas with a nonempty model fibre is connected, then so is the base,
+being the image of the total space under the continuous projection. -/
+theorem connectedSpace_base [Nonempty F] [ConnectedSpace Z] : ConnectedSpace B :=
+  A.surjective_proj.connectedSpace A.continuous_proj
 
 include A in
 /-- If the model fibre of an atlas of `proj` is compact, then `proj` is a proper map. -/
