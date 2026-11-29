@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivialization
 import SymplecticGeometry.Geometry.Manifold.Submersion.RadialTrivialization
+import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.StructureGroup
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 import TauCeti.Geometry.Manifold.Topology
 import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
@@ -87,6 +88,14 @@ fibration* when it admits a smooth Hamiltonian connection.
   (`TauCeti.Diffeotopy.IsHamiltonian.timeSlice_mem_hamiltonianGroup`). This is the local
   hypothesis of
   `TauCeti.IsEhresmannConnection.parallelTransportInDiffeomorph_mem_of_forall_mapsTo`.
+* `TauCeti.MapFiber.Atlas.isHamiltonianFibration_of_hasStructureGroup_hamiltonianGroup`: over a
+  σ-compact base, with compact fibre and symplectic `σ`, an atlas `A` that has a smooth reduction
+  `A'` to the Hamiltonian group is a Hamiltonian fibration. The connection is that of the form
+  glued from `σ` along the charts of `A'`. It is symplectic since the form is vertically closed
+  and restricts to `σ` along the charts of `A` as well as those of `A'`. By the local-to-global
+  criterion above, its transport read in charts of `A'` is Hamiltonian; read in a chart of `A`,
+  the holonomy is conjugate to that by a coordinate change in the stabilizer of `σ`
+  (`TauCeti.SmoothForm.mul_mul_inv_mem_hamiltonianGroup`).
 
 ## References
 
@@ -562,6 +571,76 @@ theorem parallelTransportInDiffeomorph_glueForm_mem_hamiltonianGroup
 end Hamiltonian
 
 end MapFiber.Atlas.HasStructureGroup
+
+/-! ### An atlas with structure group `Ham` is a Hamiltonian fibration -/
+
+namespace MapFiber.Atlas
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [IB.Boundaryless]
+  [T2Space B]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M] [IM.Boundaryless]
+  [T2Space M]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
+  {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless]
+  {F : Type} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
+  [CompactSpace F] {proj : M → B} {A : MapFiber.Atlas F proj} {σ : SmoothTwoForm IF F}
+
+open Set in
+/-- **A reduction of the structure group to `Ham` gives a Hamiltonian fibration.** Let `A` be a
+smooth atlas of a proper map `proj` over a σ-compact base, with compact model fibre `F` and a
+symplectic form `σ` on it. If `proj` has a smooth atlas `A'` whose coordinate changes are
+Hamiltonian diffeomorphisms of `σ`, and whose charts differ from those of `A` by diffeomorphisms
+that preserve `σ`, then `A` is a Hamiltonian fibration. The Hamiltonian connection is that of the
+form glued from `σ` along the charts of `A'` by a partition of unity of the base. -/
+theorem isHamiltonianFibration_of_hasStructureGroup_hamiltonianGroup [SigmaCompactSpace B]
+    (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) (hσ : σ.IsSymplectic)
+    {A' : MapFiber.Atlas F proj} (hA' : A'.IsContMDiff ∞ IB IF IM)
+    (hH : A'.HasStructureGroup (SmoothForm.hamiltonianGroup σ))
+    (hAA' : A.CoordChangeMem A' (SmoothForm.diffeomorphStabilizer σ)) :
+    A.IsHamiltonianFibration IM IB σ := by
+  have hS : A'.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ) := hH.mono
+    (SmoothForm.hamiltonianGroup_le_isotopyStabilizer.trans
+      SmoothForm.isotopyStabilizer_le_diffeomorphStabilizer)
+  -- The form `τ` glued from `σ` along the charts of `A'`, and its connection.
+  obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ
+    (fun i ↦ (A'.trivAt i).baseSet) (fun i ↦ (A'.trivAt i).open_baseSet)
+    A'.iUnion_baseSet_trivAt.ge
+  let τ : SmoothTwoForm IM M :=
+    ⟨glueForm A' ρ fun _ ↦ σ.val, (isSmoothForm_glueForm hA' hρ fun _ ↦ σ).mem_smoothBundleForms⟩
+  have hτ : τ.val = glueForm A' ρ fun _ ↦ σ.val := rfl
+  have hR' : A'.RestrictsTo σ τ := restrictsTo_glueForm hA' hS hρ hτ
+  have hD := (hR'.isVerticallyNondegenerate hA' hσ.isNondegenerate).isEhresmannConnection
+    (hA'.isSubmersion (by simp))
+  -- `τ` restricts to `σ` along the charts of `A` too, so its connection is symplectic for `A`.
+  refine ⟨_, hD, (SmoothTwoForm.isVerticallyClosed_glueForm hA' hS hσ.isClosed hρ hτ).isSymplectic
+    hfp hA hD (hR'.of_coordChangeMem hA' hAA'.symm), fun γ hγ hγp b hb ↦ ?_⟩
+  -- The holonomy of `γ`, read in the chart of `A'` at `γ 0`, is Hamiltonian, since transport
+  -- inside one chart of `A'` is.
+  have hc := A'.mem_baseSet_trivAt (γ 0)
+  have hP := hD.parallelTransportInDiffeomorph_mem_of_forall_mapsTo hA' le_top
+    (hA'.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) hH
+    (fun _ _ _ hmaps _ _ hs ht ↦
+      hH.parallelTransportInDiffeomorph_glueForm_mem_hamiltonianGroup hσ.isClosed hρ hτ hD hfp
+        hA' hγ hmaps hs ht) (b' := γ 0) hc (by rw [hγp.eq]; exact hc)
+  -- Read in the chart of `A` at `b`, the holonomy is conjugate to it by a coordinate change that
+  -- preserves `σ`.
+  obtain ⟨φ, hφ, hφe⟩ := coordChangeMem_iff.1 hAA' b (γ 0) (γ 0) hb hc
+  have hφs : ⇑φ⁻¹ = (A'.trivAt (γ 0)).coordChange (A.trivAt b) (γ 1) := by
+    rw [hγp.eq, Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
+    exact Bundle.Trivialization.symm_eq_coordChange_of_eq_coordChange hb hc
+      (by rw [Diffeomorph.coe_toEquiv, hφe])
+  refine ⟨φ⁻¹ * _ * φ⁻¹⁻¹, SmoothForm.mul_mul_inv_mem_hamiltonianGroup (inv_mem hφ) hP,
+    funext fun v ↦ ?_⟩
+  rw [inv_inv, Diffeomorph.coe_mul, Diffeomorph.coe_mul, comp_apply, comp_apply, hφs,
+    IsEhresmannConnection.coe_parallelTransportInDiffeomorph, hφe,
+    hD.parallelTransportIn_coordChange le_top (hA'.contMDiff_proj.of_le (by simp)) hfp
+      (hγ.of_le (by simp)) (e' := A'.trivAt (γ 0)) hc hb (by rw [hγp.eq]; exact hc)]
+
+end MapFiber.Atlas
 
 end TauCeti
 
