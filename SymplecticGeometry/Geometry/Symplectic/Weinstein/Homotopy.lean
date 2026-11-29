@@ -440,7 +440,7 @@ theorem IsWeinsteinHomotopy.trans_pullback_diffeotopy (h : IsWeinsteinHomotopy �
     · exact hfix _
     · rw [Diffeotopy.mpullback_timeSlice_apply_of_mem hW hχW' _ _ hx,
         Diffeotopy.vectorField_mpullback_timeSlice_apply_of_mem hW hχW' _ _ hx,
-        Function.comp_apply, (Diffeotopy.timeSlice_eventuallyEq_id hW hχW' _ hx).eq_of_nhds]
+        Function.comp_apply, (Diffeotopy.timeSlice_eventuallyEq_id hW (hχW' _) hx).eq_of_nhds]
       exact hfix 1
   · obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq f _ t <;> rw [hs]
     exacts [ha s, ((χ.symm.timeSlice s).isRegularValue_comp_iff (by simp)).2 (ha 1)]

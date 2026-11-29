@@ -233,7 +233,7 @@ theorem isConvexShapeAt_smoothedMax {χ₁ χ₂ : ℝ → ℝ} {δ : ℝ} (h₁
   have hm := lt_min (sub_pos.2 hc₁.one_div_lt_iteratedDeriv_add)
     (sub_pos.2 hc₂.one_div_lt_iteratedDeriv_add)
   exact isConvexShapeAt_iff.2 ⟨hc₁.pos, hc₁.pos_value.trans_le
-    ((le_max_left _ _).trans (max_le_smoothedMax hδ _ _)),
+    (le_smoothedMax_left hδ _ _),
     one_div_smoothedMax_lt_deriv_div h₁ h₂ hδ hc₁ hc₂, by linarith⟩
 
 /-- **The smoothed maximum of two shapes, piece by piece.** Let `χ₁`, `χ₂` be `C²` at `r` and
@@ -319,7 +319,7 @@ private theorem isConvexShapeAt_smoothedMax_of_le {χ₁ χ₂ : ℝ → ℝ} {�
         a + iteratedDeriv 2 (smoothedAbs δ) (χ₁ r - χ₂ r) * g / 2) :
     IsConvexShapeAt (fun r ↦ smoothedMax δ (χ₁ r) (χ₂ r)) r :=
   isConvexShapeAt_iff.2 ⟨hc₁.pos, hc₁.pos_value.trans_le
-    ((le_max_left _ _).trans (max_le_smoothedMax hδ _ _)),
+    (le_smoothedMax_left hδ _ _),
     one_div_smoothedMax_lt_deriv_div h₁ h₂ hδ hc₁ hc₂,
     one_div_smoothedMax_lt_iteratedDeriv_add h₁ h₂ hδ hc₁ hc₂ ha₁ ha₂ hG hQ hL⟩
 

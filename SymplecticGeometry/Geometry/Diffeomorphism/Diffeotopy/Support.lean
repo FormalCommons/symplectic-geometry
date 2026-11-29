@@ -20,8 +20,8 @@ by a diffeomorphism `f`, whose value at `(t, y)` is `f (Ψ (t, f⁻¹ y))`:
 * fixed points: a point fixed at time `t` by `Φ` and by `Ψ` is fixed by `Ψ * Φ`, and
   `Ψ.transDiffeomorph f` fixes `y` at time `t` exactly when `Ψ` fixes `f⁻¹ y`; hence a set
   fixed at every time by `Φ` and by `Ψ` is fixed by `Ψ * Φ`, and the image `f '' W` of a set `W`
-  fixed by `Ψ` is fixed by `Ψ.transDiffeomorph f`; on an open set fixed at every time, each time
-  slice of `Φ` agrees with the identity near each point of the set; if `Φ` fixes every point
+  fixed by `Ψ` is fixed by `Ψ.transDiffeomorph f`; on an open set fixed at time `t`, the time
+  slice of `Φ` at `t` agrees with the identity near each point of the set; if `Φ` fixes every point
   outside `C` at time `t`, the time slice at `t` and its inverse map `C` into itself, by Tau
   Ceti's `Function.Injective.mapsTo_of_eq_self`;
 * finite products: at a time `t` at which each `Φ i` fixes every point outside `W i`, the sets
@@ -47,8 +47,8 @@ every time.
   `TauCeti.Diffeotopy.transDiffeomorph_apply_eq_self_iff`: fixed points at one time.
 * `TauCeti.Diffeotopy.mul_apply_eq_self_of_mem`,
   `TauCeti.Diffeotopy.transDiffeomorph_apply_eq_self_of_mem_image`: fixed sets.
-* `TauCeti.Diffeotopy.timeSlice_eventuallyEq_id`: on an open set fixed at every time, each time
-  slice is the identity near each point of the set.
+* `TauCeti.Diffeotopy.timeSlice_eventuallyEq_id`: on an open set fixed at time `t`, the time
+  slice at `t` is the identity near each point of the set.
 * `TauCeti.Diffeotopy.mapsTo_timeSlice_of_forall_notMem`,
   `TauCeti.Diffeotopy.mapsTo_symm_timeSlice_of_forall_notMem`: a diffeotopy that fixes every
   point outside `C` at time `t` keeps `C` in place under its time slice at `t` and its inverse.
@@ -119,12 +119,12 @@ theorem transDiffeomorph_apply_eq_self_of_mem_image {Ψ : Diffeotopy J n M}
   rw [transDiffeomorph_apply_eq_self_iff, Diffeomorph.symm_apply_apply]
   exact hΨ t x hx
 
-/-- If `Φ` fixes every point of an open set `U` at every time, then each time slice of `Φ` is
-the identity near every point of `U`. -/
-theorem timeSlice_eventuallyEq_id {Φ : Diffeotopy J n M} {U : Set M} (hU : IsOpen U)
-    (hΦ : ∀ t, ∀ x ∈ U, Φ (t, x) = x) (t : I) {x : M} (hx : x ∈ U) :
+/-- If `Φ` fixes every point of an open set `U` at time `t`, then the time slice of `Φ` at
+`t` is the identity near every point of `U`. -/
+theorem timeSlice_eventuallyEq_id {Φ : Diffeotopy J n M} {U : Set M} {t : I} (hU : IsOpen U)
+    (hΦ : ∀ x ∈ U, Φ (t, x) = x) {x : M} (hx : x ∈ U) :
     (Φ.timeSlice t : M → M) =ᶠ[nhds x] id :=
-  Set.EqOn.eventuallyEq_of_mem (fun y hy ↦ (Φ.timeSlice_apply t y).trans (hΦ t y hy))
+  Set.EqOn.eventuallyEq_of_mem (fun y hy ↦ (Φ.timeSlice_apply t y).trans (hΦ y hy))
     (hU.mem_nhds hx)
 
 /-- If `Φ` fixes every point outside `C` at time `t`, then the time slice of `Φ` at `t` maps `C`
