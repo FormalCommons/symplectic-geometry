@@ -36,6 +36,10 @@ is nondecreasing (`monotone_of_eqOn_Iic_of_monotone_deriv`), hence at least `c` 
 (`le_of_eqOn_Iic_of_monotone_deriv`): its derivative vanishes below `a`, so by monotonicity it is
 nonnegative everywhere, and Mathlib's `monotone_of_deriv_nonneg` applies.
 
+A differentiable real function whose derivative is at least `C` on `(a, ∞)` is at least
+`f a + C (x - a)` at every `x ≥ a` (`add_mul_sub_le_of_le_deriv_Ioi`), by Mathlib's
+`Convex.mul_sub_le_image_sub_of_le_deriv` on `[a, ∞)`.
+
 A function `f : ℝ → ℝ`, nonnegative on `[a, b]`, whose derivative there is at most `2 * K * √f`,
 with `0 ≤ K`, has a square root that grows on `[a, b]` at most like `K` times the elapsed time
 (`Real.sqrt_le_sqrt_add_mul_of_hasDerivAt_le`). Away from the zeros of `f` this is the chain
@@ -123,6 +127,15 @@ theorem le_of_eqOn_Iic_of_monotone_deriv {f : ℝ → ℝ} {a c : ℝ} (hf : Dif
   rcases le_total x a with hx | hx
   · exact (hfa (mem_Iic.2 hx)).ge
   · simpa [hfa (mem_Iic.2 le_rfl)] using monotone_of_eqOn_Iic_of_monotone_deriv hf hfa hdf hx
+
+open Set in
+/-- A differentiable function `f : ℝ → ℝ` with slope at least `C` on `(a, ∞)` lies above the line
+of slope `C` through `(a, f a)` on `[a, ∞)`: `f a + C (x - a) ≤ f x` for `a ≤ x`. -/
+theorem add_mul_sub_le_of_le_deriv_Ioi {f : ℝ → ℝ} {a C x : ℝ} (hf : Differentiable ℝ f)
+    (hC : ∀ y ∈ Ioi a, C ≤ deriv f y) (hx : a ≤ x) : f a + C * (x - a) ≤ f x := by
+  have := (convex_Ici a).mul_sub_le_image_sub_of_le_deriv hf.continuous.continuousOn
+    hf.differentiableOn (fun y hy ↦ hC y (by rwa [interior_Ici] at hy)) a self_mem_Ici x hx hx
+  linarith
 
 open Set in
 /-- If `f : ℝ → ℝ` is nonnegative on `[a, b]`, has a derivative `f' s` at every `s ∈ [a, b]`,
