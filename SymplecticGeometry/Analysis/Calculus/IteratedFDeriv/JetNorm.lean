@@ -521,8 +521,7 @@ theorem exists_jetNormAt_add_div_add_sub_div_le (r : ℕ) {c : ℝ} (hc : 0 < c)
   have hhz : h z ≠ 0 := norm_pos_iff.1 (hc.trans_le hcz)
   have hh'z : ‖h' z‖ ≤ c / 2 := (norm_le_jetNormAt r h' z).trans hh'c
   have hc2 : c / 2 ≤ ‖h z + h' z‖ := by
-    have := norm_sub_norm_le (h z) (-h' z)
-    rw [norm_neg, sub_neg_eq_add] at this
+    have := norm_sub_le_norm_add (h z) (h' z)
     linarith
   have hhz' : h z + h' z ≠ 0 := norm_pos_iff.1 ((half_pos hc).trans_le hc2)
   -- Near `z`, the difference of quotients is a single quotient.
