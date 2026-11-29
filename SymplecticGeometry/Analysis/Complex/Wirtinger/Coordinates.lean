@@ -39,6 +39,11 @@ real derivative of vector- and operator-valued maps are
   `TauCeti.conjWirtingerDeriv_prodMk_apply`, `\bar∂(F₁, F₂) v = (\bar∂F₁ v, \bar∂F₂ v)`. The
   library's `SymplecticGeometry.norm_fderiv_prodMk_le` is the same bound for the derivative,
   and Mathlib's `DifferentiableAt.prodMk` gives the differentiability of the pair.
+* `EuclideanSpace.norm_conjWirtingerDeriv_clm_prod_le`: for `T` into the operators from
+  `EuclideanSpace ℂ ι` to pairs of a vector and an endomorphism of `EuclideanSpace ℂ σ`, a bound
+  on `‖\bar∂T(x)‖` from bounds on the conjugate Wirtinger derivatives of the coordinates and the
+  matrix entries of its columns, by the bounds above. Its analogue for the real derivative is
+  `EuclideanSpace.norm_fderiv_clm_prod_apply_le`.
 
 For maps into `EuclideanSpace ℂ ι`, Mathlib's `differentiableAt_piLp` gives differentiability
 from that of the coordinates.
@@ -143,5 +148,44 @@ theorem norm_conjWirtingerDeriv_prodMk_le :
 end TauCeti
 
 end Prod
+
+section ClmProd
+
+variable {V ι σ : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [Fintype ι] [DecidableEq ι]
+  [Fintype σ] [DecidableEq σ]
+  {T : V → EuclideanSpace ℂ ι →L[ℂ]
+    EuclideanSpace ℂ σ × (EuclideanSpace ℂ σ →L[ℂ] EuclideanSpace ℂ σ)} {x : V}
+
+/-- Let `T` map into the operators from `EuclideanSpace ℂ ι` to pairs of a vector and an
+endomorphism of `EuclideanSpace ℂ σ`. If, for each basis vector `eₖ`, the conjugate Wirtinger
+derivatives at `x` of the coordinates `y ↦ (T y eₖ).1 i` and of the matrix entries
+`y ↦ (T y eₖ).2 eⱼ i` have norm at most `c`, then
+`‖\bar∂T(x)‖ ≤ card ι * ((card σ + card σ * card σ) * c)`. -/
+theorem EuclideanSpace.norm_conjWirtingerDeriv_clm_prod_le {c : ℝ} (hc : 0 ≤ c)
+    (h₁ : ∀ k i,
+      ‖TauCeti.conjWirtingerDeriv (fun y ↦ (T y (EuclideanSpace.single k 1)).1 i) x‖ ≤ c)
+    (h₂ : ∀ k i j, ‖TauCeti.conjWirtingerDeriv
+      (fun y ↦ (T y (EuclideanSpace.single k 1)).2 (EuclideanSpace.single j 1) i) x‖ ≤ c) :
+    ‖TauCeti.conjWirtingerDeriv T x‖ ≤
+      Fintype.card ι * ((Fintype.card σ + Fintype.card σ * Fintype.card σ) * c) := by
+  have hn : (0 : ℝ) ≤ Fintype.card σ := Nat.cast_nonneg _
+  refine (norm_conjWirtingerDeriv_clm_le_sum_norm_conjWirtingerDeriv_apply_single
+    (T := T)).trans ?_
+  refine (Finset.sum_le_card_nsmul _ _ ((Fintype.card σ + Fintype.card σ * Fintype.card σ) * c)
+    fun k _ ↦ ?_).trans (by simp)
+  refine TauCeti.norm_conjWirtingerDeriv_prodMk_le.trans (max_le ?_ ?_)
+  · refine norm_conjWirtingerDeriv_le_sum_norm_conjWirtingerDeriv_apply.trans ?_
+    refine (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ h₁ k i).trans ?_
+    simp only [nsmul_eq_mul, Finset.card_univ]
+    nlinarith [mul_nonneg (mul_nonneg hn hn) hc]
+  · refine norm_conjWirtingerDeriv_clm_le_sum_norm_conjWirtingerDeriv_apply_single.trans ?_
+    refine (Finset.sum_le_card_nsmul _ _ (Fintype.card σ * c) fun j _ ↦ ?_).trans ?_
+    · refine norm_conjWirtingerDeriv_le_sum_norm_conjWirtingerDeriv_apply.trans ?_
+      refine (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ h₂ k i j).trans (le_of_eq ?_)
+      simp only [nsmul_eq_mul, Finset.card_univ]
+    simp only [nsmul_eq_mul, Finset.card_univ]
+    nlinarith [mul_nonneg hn hc]
+
+end ClmProd
 
 end
