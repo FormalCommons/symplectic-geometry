@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Descent
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.NormalBundle
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
@@ -195,7 +196,7 @@ private theorem offDivisorStructure_apply_eq
   have hEq := comp_blowdown_eventuallyEq_blowdown_comp_lift c (hr h₁)
   have hd : ∀ w, A (B w) = D (L w) := fun w ↦
     (mfderiv_comp_apply z (hc'.mdifferentiableAt (by simp)) (hπ.mdifferentiableAt (by simp))
-      w).symm.trans ((DFunLike.congr_fun hEq.mfderiv_eq w).trans
+      w).symm.trans ((hEq.mfderiv_apply_eq w).trans
         (mfderiv_comp_apply z hbd.mdifferentiableAt (hl.mdifferentiableAt (by simp)) w))
   -- Both sides are multiplication by `i` after `A ∘ B`. The vectors live in tangent spaces,
   -- which are `ℂⁿ⁺¹` only by definition; `id` gives them that type.
