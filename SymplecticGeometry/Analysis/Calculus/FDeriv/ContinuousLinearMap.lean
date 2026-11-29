@@ -18,12 +18,16 @@ For a field `c : E → F →L[𝕜] G` of continuous linear maps, differentiable
 vector `v`, the derivative at `x` of `y ↦ c y v` is the derivative of `c` at `x` flipped and
 applied to `v` (Mathlib's `fderiv_clm_apply`). Since flipping preserves the operator norm, its norm
 is at most `‖fderiv 𝕜 c x‖ * ‖v‖`. Tau Ceti's `TauCeti.fderiv_clm_apply_const_apply` gives the
-pointwise form of the identity behind this bound.
+pointwise form of the identity behind this bound. When `c` takes values in `𝕜`-linear maps and
+is differentiated over a subfield `𝕜'`, such as complex-linear maps differentiated over `ℝ`,
+`DifferentiableAt.fderiv_clm_apply_const_apply` gives that identity.
 
 ## Main results
 
 * `SymplecticGeometry.norm_fderiv_clm_apply_const_le`: the bound
   `‖fderiv 𝕜 (fun y ↦ c y v) x‖ ≤ ‖fderiv 𝕜 c x‖ * ‖v‖`.
+* `DifferentiableAt.fderiv_clm_apply_const_apply`: for `c` into `𝕜`-linear maps, differentiable
+  over `𝕜'`, the `𝕜'`-derivative of `y ↦ c y v` in the direction `a` is `Dc(x) a v`.
 -/
 
 public section
@@ -45,5 +49,19 @@ theorem norm_fderiv_clm_apply_const_le {c : E → F →L[𝕜] G} {x : E}
   exact (fderiv 𝕜 c x).flip.le_opNorm v
 
 end SymplecticGeometry
+
+/-- The derivative over `𝕜'` of `y ↦ T y v`, for a map `T` into `𝕜`-linear maps that is
+differentiable over a subfield `𝕜'` of `𝕜`, is the derivative of `T` applied to `v`. -/
+theorem DifferentiableAt.fderiv_clm_apply_const_apply {𝕜' 𝕜 V E W : Type*}
+    [NontriviallyNormedField 𝕜'] [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜' 𝕜]
+    [NormedAddCommGroup V] [NormedSpace 𝕜' V] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    [NormedAddCommGroup W] [NormedSpace 𝕜 W] [NormedSpace 𝕜' W] [IsScalarTower 𝕜' 𝕜 W]
+    {T : V → E →L[𝕜] W} {x : V} (hT : DifferentiableAt 𝕜' T x) (v : E) (a : V) :
+    fderiv 𝕜' (fun y ↦ T y v) x a = fderiv 𝕜' T x a v := by
+  have h := ((ContinuousLinearMap.apply 𝕜 W v).restrictScalars 𝕜').fderiv_comp_left hT
+  simp only [Function.comp_def, ContinuousLinearMap.coe_restrictScalars',
+    ContinuousLinearMap.apply_apply] at h
+  rw [h, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars',
+    ContinuousLinearMap.apply_apply]
 
 end
