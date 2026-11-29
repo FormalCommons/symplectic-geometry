@@ -57,8 +57,9 @@ on `N` it equals `X`. The proof then has two steps:
    (Proposition 9.23 of the book, along a disc), on the open set of step 1 intersected with `N`.
 
 They are glued by `SymplecticGeometry.IsWeinsteinHomotopy.trans`, at one regular barrier for both
-steps: that of the constant family of `f`, from the first term above the thickening on, as in the
-proof of `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet`.
+steps: a time-independent one, of regular values of `f` above the thickening
+(`SymplecticGeometry.IsGeneralizedMorse.exists_strictMono_isRegularValue_gt` and
+`SymplecticGeometry.isRegularBarrier_const`).
 
 ## References
 
@@ -177,19 +178,14 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
       (fun x hx ↦ (hY'f' x hx).congr_field
         (Eventually.mono (hV.mem_nhds (hΔV hx)) fun y hy ↦ hY1V hy))
       hf'Δ (fun x hx ↦ hf'N x ⟨hU₀ hx.1.1, hx.2.2⟩) hε
-  -- One regular barrier for both steps: that of the constant family, above the thickening.
+  -- One regular barrier for both steps: a time-independent one, of regular values of `f` above
+  -- the thickening.
   obtain ⟨B, hB⟩ := ((hΔc.image hf.continuous).isBounded.thickening (δ := ε)).bddAbove
-  obtain ⟨c, hc⟩ := (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier
-  obtain ⟨N₀, hN₀⟩ := (hc.eventually_le (B + 1)).exists_forall_of_atTop
-  have hbar {g : unitInterval → M → ℝ}
-      (hg : ∀ k t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (g t) (c (k + N₀) 0)) :
-      IsRegularBarrier E g fun k _ ↦ c (k + N₀) 0 :=
-    ⟨fun _ ↦ contMDiff_const, fun _ ↦ (hc.strictMono 0).comp (strictMono_id.add_const N₀),
-      fun C ↦ ((tendsto_add_atTop_nat N₀).eventually (hc.eventually_le C)).mono fun _ hk _ ↦
-        hk 0, hg⟩
-  have hH := hY.trans hG rfl rfl hG0.symm (hbar fun k _ ↦ hc.isRegularValue _ 0)
-    (hbar fun k t ↦ hreg _ (hc.isRegularValue _ 0)
-      (fun h ↦ by linarith [hB h, hN₀ (k + N₀) (by omega) 0]) t) fun _ ↦ rfl
+  obtain ⟨b, hb, hb', hbB, hbreg⟩ :=
+    hW.isGeneralizedMorse.exists_strictMono_isRegularValue_gt hW.isProperMap B
+  have hH := hY.trans hG rfl rfl hG0.symm (isRegularBarrier_const hb hb' fun k _ ↦ hbreg k)
+    (isRegularBarrier_const hb hb' fun k ↦ hreg _ (hbreg k) fun h ↦ (hbB k).not_ge (hB h))
+    fun _ ↦ rfl
   rw [collaredConcat_const] at hH
   set Xt := collaredConcat Y fun _ ↦ Y 1
   set ft := collaredConcat (fun _ ↦ f) G
