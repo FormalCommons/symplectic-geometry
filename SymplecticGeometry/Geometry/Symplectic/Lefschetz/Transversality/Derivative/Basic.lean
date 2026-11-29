@@ -89,8 +89,7 @@ in the chart identifies the complex-linear part above with `∂` of the pencil q
 `TauCeti.SmoothAlmostComplexStructure.delFunction`, read through the derivative of the inverse
 chart. Where the pushed-forward structure is within distance `1` of `J₀`, which holds for `k` large
 and `‖z‖ ≤ 2`, the vectors `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` span for
-it, by
-`toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff`,
+it, by `stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff`,
 so the reading of `∂` vanishes at `z` exactly when `∂` of the pencil quotient vanishes at
 `(D.chart k x).symm z`
 (`SymplecticGeometry.RescaledUnitaryCharts.quotientDelReading_eq_zero_iff`). The argument follows
@@ -306,7 +305,7 @@ pushed forward by the chart, that is of the complex-linear part of
 basis vectors. -/
 noncomputable def quotientDelReading [DecidableEq ι] (k : ℕ) (x : M)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) : StdSpace ι → EuclideanSpace ℂ ι :=
-  stdFrameCoords ι ∘
+  stdFrameCoords ι ℂ ∘
     flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.quotientReading k x s)
 
 /-- The reading of `∂` of the pencil quotient is the flat `∂` `SymplecticGeometry.flatDelWith` of
@@ -315,7 +314,7 @@ coordinates `SymplecticGeometry.stdFrameCoords` on the vectors
 `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
 theorem quotientDelReading_def [DecidableEq ι] (k : ℕ) (x : M)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) :
-    D.quotientDelReading k x s = stdFrameCoords ι ∘
+    D.quotientDelReading k x s = stdFrameCoords ι ℂ ∘
       flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
         (D.quotientReading k x s) :=
   (rfl)
@@ -351,7 +350,7 @@ theorem contDiffAt_quotientDelReading [I.Boundaryless] [DecidableEq ι] {n : ℕ
     (J.contDiffAt_chartPushforward (D.chart k x) hz).of_le (by exact_mod_cast le_top)
   have hℓ := contDiffAt_flatDelWith hJ hq
   rw [quotientDelReading_def]
-  exact (stdFrameCoords ι).contDiff.contDiffAt.comp z hℓ
+  exact (stdFrameCoords ι ℂ).contDiff.contDiffAt.comp z hℓ
 
 /-- At a point `z` of the target of the chart `D.chart k x` where the reading of the pencil
 quotient is differentiable, the pencil quotient is differentiable at `(D.chart k x).symm z`. -/
@@ -409,10 +408,9 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
       J.delFunction (pencilQuotient k s) ((D.chart k x).symm z) = 0 := by
   -- The reading of `∂` vanishes exactly when the complex-linear part `ℓ` of the derivative
   -- does, since `J_z` squares to `-1` and is close to `J₀`.
-  rw [quotientDelReading_def, Function.comp_apply, stdFrameCoords_apply]
+  rw [quotientDelReading_def, Function.comp_apply]
   simp only [flatDelWith_def]
-  rw [
-  toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
+  rw [stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff
     (J.chartPushforward_mul_self _ hz) hJ]
   set f := D.quotientReading k x s
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
@@ -628,7 +626,7 @@ theorem exists_forall_jetNormAt_quotientDelReading_le [I.Boundaryless] [Decidabl
       jetNormAt ℝ 2 (D.quotientDelReading k x s) z ≤ C := by
   obtain ⟨Jb, hJb⟩ := D.exists_jetNormAt_chartPushforward_le 2
   obtain ⟨Q, hQ⟩ := exists_jetNormAt_div_le (E := StdSpace ι) (𝕜' := ℂ) 3 hc B
-  set T := stdFrameCoords ι
+  set T := stdFrameCoords ι ℂ
   refine ⟨‖T‖ * (2 ^ 2 * Q * max 1 Jb), fun {k} hk x s z hz h₀ h₁ hB₀ hB₁ hcz ↦ ?_⟩
   set q := D.quotientReading k x s
   set Jp := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
@@ -673,7 +671,7 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
         C * max (D.jetNorm k 2 (fun y ↦ (t y).1) y) (D.jetNorm k 2 (fun y ↦ (t y).2) y) := by
   obtain ⟨Jb, hJb⟩ := D.exists_jetNormAt_chartPushforward_le 1
   obtain ⟨K, hK⟩ := exists_jetNormAt_add_div_add_sub_div_le (E := StdSpace ι) (𝕜' := ℂ) 2 hc B
-  set T := stdFrameCoords ι
+  set T := stdFrameCoords ι ℂ
   refine ⟨‖T‖ * (2 * K * max 1 Jb),
     fun {k} hk hk0 y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ hcs ht₁c ht₂c ↦ ?_⟩
   simp only [jetNorm_def] at hB₁ hB₂ ht₁c ht₂c ⊢
