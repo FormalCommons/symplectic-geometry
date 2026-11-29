@@ -13,7 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Exhaustion
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedNearFiber
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianHolonomy
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
-import TauCeti.Geometry.Symplectic.ExistsCompatible
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # The coupling form of a symplectic connection
@@ -64,7 +64,8 @@ Both statements take `[CompactSpace F]` and `[T2Space F]`, which `IsCouplingTwoF
 order to be stated, since its normalization is a fibre integral. The milestone also takes a
 compact `M`, which makes `proj` proper, as the holonomy results need. Its model fibre lies in
 `Type`, as in `Fibration/HamiltonianHolonomy.lean`. It needs no hypothesis on the dimension of
-`F`: a nondegenerate form makes that dimension even (`TauCeti.SymplecticForm.even_finrank`).
+`F`: a nondegenerate form makes that dimension even
+(`TauCeti.SmoothTwoForm.IsNondegenerate.even_finrank`).
 
 ## References
 
@@ -184,10 +185,7 @@ theorem exists_isClosed_iff_and_existsUnique_isCouplingTwoForm [CompactSpace M]
         β.IsClosed ∧ τ' = τ + SmoothForm.mpullback proj hA.contMDiff_proj β := by
   have hfp : IsProperMap proj := hA.contMDiff_proj.continuous.isProperMap
   -- The model fibre is nonempty and carries a nondegenerate form, so its dimension is even.
-  obtain ⟨y⟩ := (inferInstance : Nonempty F)
-  obtain ⟨k, hk⟩ := (hσ.isNondegenerate.symplecticFormAt y).even_finrank
-  -- `TangentSpace IF y` is `EF` by definition, so `hk` is a statement about `EF`.
-  replace hk : Module.finrank ℝ EF = 2 * k := hk.trans (two_mul k).symm
+  obtain ⟨k, hk⟩ := even_iff_two_dvd.1 hσ.isNondegenerate.even_finrank
   have ho := hAσ.mono
     (SmoothForm.diffeomorphStabilizer_le_orientationPreservingSubgroup hσ.isNondegenerate hk)
   have hex (hH : hD.HasHamiltonianDiscHolonomy A σ) :
