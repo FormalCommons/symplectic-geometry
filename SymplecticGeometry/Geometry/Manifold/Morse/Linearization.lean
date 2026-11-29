@@ -203,19 +203,6 @@ theorem exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas 
     hB.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually hD₀ hA hY₀ (hev w hw) v
   exact ⟨κ, hκ, fun v ↦ (B v).mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one (hBw v)⟩
 
-omit [FiniteDimensional ℝ E] in
-/-- On a manifold modelled on `E`, if the vector field `X` is differentiable at `p` as a section of
-the tangent bundle, then the field read in the chart at `p` has derivative
-`sectionLinearization 𝓘(ℝ, E) id X p` at the image of `p`. -/
-theorem _root_.MDifferentiableAt.hasFDerivAt_mpullback_chartAt_symm {p : M}
-    (hXp : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent
-      (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p) :
-    HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E p).symm X)
-      (sectionLinearization (F := E) 𝓘(ℝ, E) id X p) (chartAt E p p) := by
-  rw [← extChartAt_model_symm_eq_chartAt_symm (𝕜 := ℝ),
-    ← extChartAt_model_apply_eq_chartAt_apply (𝕜 := ℝ)]
-  exact hXp.hasFDerivAt_mpullback_extChartAt_symm
-
 /-- **The gradient-like inequality at second order.** Let `X` be gradient-like for `f` near a
 critical point `p` of `f` (`IsGradientLikeAt`). Let `f` be `C²` in the chart
 at `p`, with second derivative `B` there, and let `X` be differentiable at `p`, with linearization
