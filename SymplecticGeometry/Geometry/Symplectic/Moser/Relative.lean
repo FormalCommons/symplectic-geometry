@@ -12,7 +12,6 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
 import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
 /-!
 # The relative Moser theorem with prescribed first derivative
@@ -111,13 +110,11 @@ theorem exists_diffeomorph_opens_of_eq_along (f : SmoothEmbedding J I ∞ Q M)
       {x | ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate} := by
     rintro _ ⟨q, rfl⟩ s -
     exact bilinFormAt_add_smul_sub_of_eq (heq q) s ▸ hnd q
-  have hf : SmoothForm.mpullback f f.contMDiff σ₁ = SmoothForm.mpullback f f.contMDiff σ₀ :=
-    (SmoothForm.mpullback_eq_iff _).2 (funext fun q ↦ by
-      rw [SmoothForm.coe_mpullback, mpullback_apply_congr (heq q)])
   -- A primitive of `σ₁ - σ₀` on a tube `W` around `f(Q)` on which the segment is nondegenerate,
   -- vanishing with its first jet along `f(Q)`.
   obtain ⟨W, hWO, hfW, β, hdβ, hβ0, hβ1⟩ := f.exists_smoothForm_relative_primitive_sub h₀ h₁
-    hf (isOpen_setOfPred_forall_mem_Icc_nondegenerate σ₀ σ₁) hfO
+    (SmoothForm.mpullback_eq_of_forall_apply_eq f.contMDiff heq)
+    (isOpen_setOfPred_forall_mem_Icc_nondegenerate σ₀ σ₁) hfO
   -- Moser's argument along the local flow on `W`, read in `M`.
   obtain ⟨Φ, -, -, hΦf, hΦ, hΦ1, -⟩ :=
     SmoothTwoForm.exists_partialDiffeomorph_fix_mpullback_eq_of_opens
