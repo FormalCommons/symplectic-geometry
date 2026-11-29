@@ -40,7 +40,7 @@ fibration* when it admits a smooth Hamiltonian connection.
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
-  §6.4.
+  §6.5.
 -/
 
 public section
