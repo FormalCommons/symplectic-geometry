@@ -9,7 +9,6 @@ public import SymplecticGeometry.LinearAlgebra.Symplectic.LiouvilleSpectrum
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 public import Mathlib.Algebra.Lie.Classical
 import SymplecticGeometry.LinearAlgebra.Symplectic.Darboux
-import TauCeti.Algebra.Lie.Symplectic.Basic
 public import TauCeti.Geometry.Symplectic.Restrict
 import TauCeti.LinearAlgebra.PerfectPairing.Basis
 import TauCeti.LinearAlgebra.Matrix.ToLin
@@ -31,7 +30,7 @@ of `W` (`SymplecticGeometry.exists_isSymplectomorphism_stdForm`). Read in the st
 Darboux basis on `(x₂, y₂)`, the form `ω` becomes `stdForm` and `A` becomes the block matrix
 `Matrix.symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2) • 1 + B)`: the block on `P` is
 `1 - Cᵀ` because `A` and `1 - A` are adjoint for `ω`
-(`TauCeti.SymplecticForm.toMatrix_restrict_spectralSubspace_eq_one_sub_transpose`).
+(`TauCeti.SymplecticForm.toMatrix_restrict_eq_one_sub_transpose`).
 
 ## Main results
 
@@ -88,7 +87,6 @@ theorem exists_isSymplectomorphism_stdForm_sum_apply {N W P : Submodule ℝ V} (
     rw [← ω.neg_eq, heW i hw, neg_zero]
   have hWf (i : κ) {w : V} (hw : w ∈ W) : ω w (f i) = 0 := by
     rw [← ω.neg_eq, hfW i hw, neg_zero]
-  beta_reduce at heW hfW hWe hWf hee hff hef
   have hφ' (a b : StdSpace ι) : stdForm ι a b = ω (φ a) (φ b) := by
     rw [← hφ.apply a b, SymplecticForm.restrict_apply]
   let Ψ₁ : StdSpace κ →ₗ[ℝ] V :=
@@ -257,7 +255,9 @@ theorem exists_isSymplectomorphism_conj_eq_symplecticSum
   obtain ⟨hBsp, hBspec⟩ :=
     sub_mem_sp_and_spectralSubspace_eq_top hA hWs.nondegenerate_restrict hφ hD
   have hC₃ : LinearMap.toMatrix f f A₃ = 1 - Cᵀ :=
-    SymplecticForm.toMatrix_restrict_spectralSubspace_eq_one_sub_transpose hA e f hef
+    SymplecticForm.toMatrix_restrict_eq_one_sub_transpose hA
+      (fun _ ↦ Module.End.apply_mem_spectralSubspace)
+      (fun _ ↦ Module.End.apply_mem_spectralSubspace) e f hef
   refine ⟨Φ, C, D - (1 / 2 : ℝ) • 1, hΦ,
     (Module.End.spectralSubspace_toLin'_toMatrix_eq_top_iff e A₁ _).2
       (Module.End.spectralSubspace_restrict_spectralSubspace A _), hBsp, hBspec,

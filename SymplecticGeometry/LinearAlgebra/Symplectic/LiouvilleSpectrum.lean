@@ -26,8 +26,8 @@ pairs the generalized eigenvectors of `A` for eigenvalues `λ` and `μ` to zero 
 ## Main results
 
 * `TauCeti.SymplecticForm.isAdjointPair_one_sub`: `A` and `1 - A` are adjoint for `ω`; so, by
-  `TauCeti.SymplecticForm.toMatrix_restrict_spectralSubspace_eq_one_sub_transpose`, if bases of two
-  spectral subspaces are dual for `ω`, the matrices of `A` on them are `C` and `1 - Cᵀ`.
+  `TauCeti.SymplecticForm.toMatrix_restrict_eq_one_sub_transpose`, if bases of two `A`-invariant
+  subspaces are dual for `ω`, the matrices of `A` on them are `C` and `1 - Cᵀ`.
 * `TauCeti.SymplecticForm.apply_eq_zero_of_mem_spectralSubspace`: `ω` vanishes between the
   spectral subspaces of `A` for `S` and `T` when no `λ ∈ S`, `μ ∈ T` have `λ + μ = 1`; for real
   generalized eigenvalues, `TauCeti.SymplecticForm.apply_eq_zero_of_mem_maxGenEigenspace`.
@@ -86,30 +86,29 @@ theorem isAdjointPair_one_sub (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSu
 
 variable {ω}
 
-/-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, `e` is a basis of a spectral subspace
-of `A` and `f` is a basis of another with `ω (eᵢ) (fⱼ) = δᵢⱼ`, then the matrix of `A` on the
-second in `f` is `1 - Cᵀ`, where `C` is the matrix of `A` on the first in `e`. -/
-theorem toMatrix_restrict_spectralSubspace_eq_one_sub_transpose
-    (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm) {S T : Set ℂ}
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (e : Module.Basis ι ℝ (A.spectralSubspace S))
-    (f : Module.Basis ι ℝ (A.spectralSubspace T))
+/-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, `N` and `P` are `A`-invariant
+subspaces, and bases `e` of `N` and `f` of `P` satisfy `ω (eᵢ) (fⱼ) = δᵢⱼ`, then the matrix of `A`
+on `P` in `f` is `1 - Cᵀ`, where `C` is the matrix of `A` on `N` in `e`. -/
+theorem toMatrix_restrict_eq_one_sub_transpose
+    (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm) {N P : Submodule ℝ V}
+    (hN : ∀ v ∈ N, A v ∈ N) (hP : ∀ v ∈ P, A v ∈ P)
+    {ι : Type*} [Fintype ι] [DecidableEq ι] (e : Module.Basis ι ℝ N) (f : Module.Basis ι ℝ P)
     (hef : ∀ i j, ω (e i) (f j) = if i = j then 1 else 0) :
-    LinearMap.toMatrix f f (A.restrict fun _ ↦ Module.End.apply_mem_spectralSubspace) =
-      1 - (LinearMap.toMatrix e e (A.restrict fun _ ↦ Module.End.apply_mem_spectralSubspace))ᵀ := by
-  beta_reduce at hef
-  have hf (w : A.spectralSubspace T) (i : ι) : f.repr w i = ω (e i) w := by
-    conv_rhs => rw [← f.sum_repr w]
-    simp [-Module.Basis.sum_repr, map_sum, hef]
-  have he (v : A.spectralSubspace S) (j : ι) : e.repr v j = ω v (f j) := by
-    conv_rhs => rw [← e.sum_repr v]
-    simp [-Module.Basis.sum_repr, map_sum, hef]
-  ext i j
-  have h := isAdjointPair_one_sub ω hA (e i) (f j)
-  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub] at h
-  rw [Matrix.sub_apply, Matrix.transpose_apply, Matrix.one_apply, LinearMap.toMatrix_apply,
-    LinearMap.toMatrix_apply, hf, he, LinearMap.coe_restrict_apply,
-    LinearMap.coe_restrict_apply, ← hef]
-  linarith
+    LinearMap.toMatrix f f (A.restrict hP) = 1 - (LinearMap.toMatrix e e (A.restrict hN))ᵀ := by
+  set B := ω.toBilinForm.domRestrict₁₂ N P
+  have hB : LinearMap.toMatrix₂ e f B = 1 := by
+    ext i j
+    rw [LinearMap.toMatrix₂_apply, Matrix.one_apply]
+    exact hef i j
+  have h : B.compl₁₂ (A.restrict hN) LinearMap.id =
+      B.compl₁₂ LinearMap.id (1 - A.restrict hP : Module.End ℝ P) :=
+    LinearMap.ext₂ fun v w => isAdjointPair_one_sub ω hA v w
+  have h' := congrArg (LinearMap.toMatrix₂ e f) h
+  rw [LinearMap.toMatrix₂_compl₁₂ (b₁ := e) (b₂ := f), LinearMap.toMatrix₂_compl₁₂ (b₁ := e)
+    (b₂ := f), hB, LinearMap.toMatrix_id, LinearMap.toMatrix_id, map_sub, LinearMap.toMatrix_one]
+    at h'
+  rw [eq_sub_iff_add_eq, ← eq_sub_iff_add_eq']
+  simpa using h'
 
 /-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, then `ω` vanishes between the
 spectral subspaces of `A` for `S` and for `T` when no `λ ∈ S` and `μ ∈ T` have `λ + μ = 1`. -/
