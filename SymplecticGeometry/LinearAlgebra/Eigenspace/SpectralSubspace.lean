@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 import TauCeti.LinearAlgebra.End.Aeval
 import TauCeti.LinearAlgebra.Eigenspace.Aeval
 import TauCeti.LinearAlgebra.Eigenspace.Commute
+import TauCeti.LinearAlgebra.Matrix.Transpose
 import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import SymplecticGeometry.Analysis.Polynomial.ConjugateRoots
@@ -64,6 +65,15 @@ complex conjugation.
 * `Module.End.spectralSubspace_conj`: conjugating `A` by a linear equivalence `e` maps its spectral
   subspaces by `e`; hence `Module.End.spectralSubspace_toLin'_toMatrix` for the matrix of `A` in a
   basis.
+* `Module.End.spectralSubspace_prodMap`: the spectral subspace of a componentwise product `A × B`
+  is the product of those of `A` and `B`. The step that evaluates a polynomial at `A × B`
+  componentwise follows Tau Ceti's `Module.End.aeval_prodMap`.
+* `Module.End.spectralSubspace_eq_top_iff`: in finite dimension, the spectral subspace for `S` is
+  everything exactly when `p(A) = 0` for a nonzero `p` with roots in `S`; hence a square matrix and
+  its transpose have spectral subspace `⊤` for the same sets
+  (`Module.End.spectralSubspace_toLin'_transpose_eq_top_iff`, by Tau Ceti's
+  `Matrix.aeval_transpose`), and `Module.End.spectralSubspace_eq_bot_of_eq_top`: if it is
+  everything for `S`, it is `⊥` for every set disjoint from `S`.
 
 The splitting uses Mathlib's `Polynomial.sup_ker_aeval_eq_ker_aeval_mul_of_coprime` and
 `Polynomial.disjoint_ker_aeval_of_isCoprime`, and the sorting of the irreducible factors of a
@@ -241,6 +251,26 @@ theorem spectralSubspace_conj (A : Module.End ℝ V) (e : V ≃ₗ[ℝ] W) (S : 
   simp only [Submodule.mem_map_equiv, mem_spectralSubspace_iff, hconj,
     LinearEquiv.conj_apply_apply, LinearEquiv.map_eq_zero_iff]
 
+/-- The spectral subspace of the componentwise product `A × B` of two endomorphisms is the
+product of the spectral subspaces of `A` and `B`. -/
+theorem spectralSubspace_prodMap (A : Module.End ℝ V) (B : Module.End ℝ W) (S : Set ℂ) :
+    spectralSubspace (A.prodMap B) S = (A.spectralSubspace S).prod (B.spectralSubspace S) := by
+  have h (p : ℝ[X]) : aeval (A.prodMap B) p = (aeval A p).prodMap (aeval B p) := by
+    have h : aeval (A.prodMap B) =
+        (LinearMap.prodMapAlgHom ℝ V W).comp ((aeval A).prod (aeval B)) := by
+      ext <;> simp
+    exact DFunLike.congr_fun h p
+  refine le_antisymm (fun x hx => ?_) (fun x hx => ?_)
+  · obtain ⟨p, hp, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
+    rw [h, LinearMap.prodMap_apply, Prod.mk_eq_zero] at hpx
+    exact Submodule.mem_prod.2 ⟨mem_spectralSubspace_iff.2 ⟨p, hp, hpS, hpx.1⟩,
+      mem_spectralSubspace_iff.2 ⟨p, hp, hpS, hpx.2⟩⟩
+  · obtain ⟨p, hp, hpS, hpx⟩ := mem_spectralSubspace_iff.1 (Submodule.mem_prod.1 hx).1
+    obtain ⟨q, hq, hqS, hqx⟩ := mem_spectralSubspace_iff.1 (Submodule.mem_prod.1 hx).2
+    rw [← Prod.fst_add_snd x]
+    exact add_mem (mem_spectralSubspace_iff.2 ⟨p, hp, hpS, by simp [h, hpx]⟩)
+      (mem_spectralSubspace_iff.2 ⟨q, hq, hqS, by simp [h, hqx]⟩)
+
 /-- The spectral subspace of the matrix of `A` in a basis `b`, acting on coordinate vectors, is
 the image of the spectral subspace of `A` under the coordinate map of `b`. -/
 theorem spectralSubspace_toLin'_toMatrix {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -292,6 +322,12 @@ theorem disjoint_spectralSubspace (h : Disjoint S T) :
     fun z hz hzS => Set.disjoint_left.1 h hzS (hqT z hz)) x hx ?_
   exact (mem_maxGenEigenspace _ _ _).2 ⟨1, by simpa using hqx⟩
 
+/-- If the spectral subspace of `A` for `S` is everything, then its spectral subspace for a set
+disjoint from `S` is `⊥`. -/
+theorem spectralSubspace_eq_bot_of_eq_top (h : A.spectralSubspace S = ⊤) (hST : Disjoint S T) :
+    A.spectralSubspace T = ⊥ :=
+  top_disjoint.1 (h ▸ disjoint_spectralSubspace hST)
+
 /-- In finite dimension, the spectral subspace of `A` for `S` is the kernel of `p(A)` for a
 single nonzero real polynomial `p` whose complex roots lie in `S`. -/
 theorem exists_spectralSubspace_eq_ker_aeval [FiniteDimensional ℝ V] (A : Module.End ℝ V)
@@ -323,6 +359,29 @@ theorem exists_spectralSubspace_eq_maxGenEigenspace_aeval [FiniteDimensional ℝ
   rw [h]
   intro x hx
   exact (mem_maxGenEigenspace _ _ _).2 ⟨1, by simpa using hx⟩
+
+/-- In finite dimension, the spectral subspace of `A` for `S` is everything if and only if `p(A)`
+vanishes for a nonzero real polynomial `p` whose complex roots lie in `S`. -/
+theorem spectralSubspace_eq_top_iff [FiniteDimensional ℝ V] :
+    A.spectralSubspace S = ⊤ ↔
+      ∃ p : ℝ[X], p ≠ 0 ∧ (∀ z : ℂ, aeval z p = 0 → z ∈ S) ∧ aeval A p = 0 := by
+  refine ⟨fun h => ?_, fun ⟨p, hp, hpS, hpA⟩ => eq_top_iff.2 ?_⟩
+  · obtain ⟨p, hp, hpS, hker⟩ := A.exists_spectralSubspace_eq_ker_aeval S
+    exact ⟨p, hp, hpS, LinearMap.ker_eq_top.1 (hker.symm.trans h)⟩
+  · simpa [hpA] using ker_aeval_le_spectralSubspace (A := A) hp hpS
+
+/-- A square real matrix and its transpose have spectral subspace `⊤` for the same sets. -/
+theorem spectralSubspace_toLin'_transpose_eq_top_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (C : Matrix ι ι ℝ) (S : Set ℂ) :
+    spectralSubspace (Matrix.toLin' C.transpose) S = ⊤ ↔
+      spectralSubspace (Matrix.toLin' C) S = ⊤ := by
+  have h (D : Matrix ι ι ℝ) (p : ℝ[X]) :
+      aeval (Matrix.toLin' D) p = Matrix.toLin' (aeval D p) := by
+    have hD (D : Matrix ι ι ℝ) : Matrix.toLin' D = Matrix.toLinAlgEquiv' D :=
+      LinearMap.ext fun v => by rw [Matrix.toLin'_apply, Matrix.toLinAlgEquiv'_apply]
+    rw [hD, hD, ← AlgEquiv.coe_toAlgHom, aeval_algHom_apply]
+  simp only [spectralSubspace_eq_top_iff, h, Matrix.aeval_transpose,
+    EmbeddingLike.map_eq_zero_iff, Matrix.transpose_eq_zero]
 
 /-- For a set `T` stable under complex conjugation, the spectral subspace of `A` for `S` is
 contained in the sum of those for `S ∩ T` and `S \ T`. -/

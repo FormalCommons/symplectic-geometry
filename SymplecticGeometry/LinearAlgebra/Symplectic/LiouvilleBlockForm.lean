@@ -8,7 +8,10 @@ module
 public import SymplecticGeometry.LinearAlgebra.Symplectic.LiouvilleSpectrum
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 public import Mathlib.Algebra.Lie.Classical
+import SymplecticGeometry.LinearAlgebra.Symplectic.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Darboux
+import SymplecticGeometry.LinearAlgebra.Matrix.SymplecticLieAlgebra
+import SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic
 public import TauCeti.Geometry.Symplectic.Restrict
 import TauCeti.Geometry.Symplectic.ExistsCompatible
 import TauCeti.LinearAlgebra.PerfectPairing.Basis
@@ -48,6 +51,16 @@ Darboux basis on `(x₂, y₂)`, the form `ω` becomes `stdForm` and `A` becomes
   real matrix `M` whose map on `StdSpace (Fin k ⊕ Fin m)` is such a field of `stdForm`, with the
   conjugating matrix in `Matrix.symplecticGroup` (`mem_symplecticGroup_iff_isSymplectomorphism`).
   The middle part has dimension `2 m` because the dimensions add up to `2 (k + m)`.
+* `SymplecticGeometry.hyperbolicLiouvilleMatrices k m`: the set of such matrices `M`, with spectral
+  subspace of dimension `k` for real part `< 0`.
+* `SymplecticGeometry.symplecticSum_mem_hyperbolicLiouvilleMatrices`: conversely, every block
+  matrix of that form lies in the set. Its spectral subspaces are computed block by block
+  (`SymplecticGeometry.spectralSubspace_toEuclideanLin_symplecticSum` and
+  `SymplecticGeometry.spectralSubspace_toEuclideanLin_fromBlocks_zero_zero`): the blocks `1 - Cᵀ`
+  and `(1 / 2) • 1 + B` have all eigenvalues of positive real part, and none of the three blocks
+  has an eigenvalue on the imaginary axis.
+* `SymplecticGeometry.mul_mul_inv_mem_hyperbolicLiouvilleMatrices`: the set is invariant under
+  conjugation by `Matrix.symplecticGroup`.
 
 ## References
 
@@ -316,4 +329,190 @@ theorem exists_mem_symplecticGroup_inv_mul_mul_eq_symplecticSum {k m : ℕ}
 
 end BlockForm
 
+section Converse
+
+variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+
+/-- The spectral subspace of the map of a square real matrix `B` on Euclidean space is the image,
+under the identification of `ι → ℝ` with `EuclideanSpace ℝ ι`, of that of its map on `ι → ℝ`. -/
+theorem spectralSubspace_toEuclideanLin (B : Matrix ι ι ℝ) (S : Set ℂ) :
+    Module.End.spectralSubspace (toEuclideanLin B) S =
+      (Module.End.spectralSubspace (toLin' B) S).map
+        ((WithLp.linearEquiv 2 ℝ (ι → ℝ)).symm : (ι → ℝ) →ₗ[ℝ] EuclideanSpace ℝ ι) := by
+  rw [← Module.End.spectralSubspace_conj]
+  refine congrArg (Module.End.spectralSubspace · S) (LinearMap.ext fun v => ?_)
+  simp [LinearEquiv.conj_apply_apply, toLin'_apply, toLpLin_apply]
+
+/-- The spectral subspace of the block-diagonal matrix `fromBlocks C 0 0 D`, acting on
+`StdSpace ι`, is the product of those of `C` on the `x`-coordinates and of `D` on the
+`y`-coordinates. -/
+theorem spectralSubspace_toEuclideanLin_fromBlocks_zero_zero (C D : Matrix ι ι ℝ) (S : Set ℂ) :
+    Module.End.spectralSubspace (toEuclideanLin (fromBlocks C 0 0 D)) S =
+      ((Module.End.spectralSubspace (toLin' C) S).prod
+        (Module.End.spectralSubspace (toLin' D) S)).map
+          ((StdSpace.equivProd ι).symm : ((ι → ℝ) × (ι → ℝ)) →ₗ[ℝ] StdSpace ι) := by
+  have h : toEuclideanLin (fromBlocks C 0 0 D) =
+      (StdSpace.equivProd ι).symm.conj ((toLin' C).prodMap (toLin' D)) := by
+    refine LinearMap.ext fun z => (StdSpace.equivProd ι).injective ?_
+    simp [LinearEquiv.conj_apply_apply, StdSpace.equivProd_apply, toLin'_apply]
+  rw [h, Module.End.spectralSubspace_conj, Module.End.spectralSubspace_prodMap]
+
+/-- The spectral subspace of the symplectic direct sum `symplecticSum A B`, acting on
+`StdSpace (ι ⊕ κ)`, corresponds under the splitting `StdSpace.sumEquiv ι κ` to the product of
+those of `A` and `B`. -/
+theorem spectralSubspace_toEuclideanLin_symplecticSum (A : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)
+    (B : Matrix (κ ⊕ κ) (κ ⊕ κ) ℝ) (S : Set ℂ) :
+    Module.End.spectralSubspace (toEuclideanLin (symplecticSum A B)) S =
+      ((Module.End.spectralSubspace (toEuclideanLin A) S).prod
+        (Module.End.spectralSubspace (toEuclideanLin B) S)).map
+          ((StdSpace.sumEquiv ι κ).symm.toLinearEquiv :
+            StdSpace ι × StdSpace κ →ₗ[ℝ] StdSpace (ι ⊕ κ)) := by
+  have h : toEuclideanLin (symplecticSum A B) =
+      (StdSpace.sumEquiv ι κ).symm.toLinearEquiv.conj
+        ((toEuclideanLin A).prodMap (toEuclideanLin B)) := by
+    refine LinearMap.ext fun z => (StdSpace.sumEquiv ι κ).injective ?_
+    simp [LinearEquiv.conj_apply_apply, StdSpace.sumEquiv_toEuclideanLin_symplecticSum]
+  rw [h, Module.End.spectralSubspace_conj, Module.End.spectralSubspace_prodMap]
+
+/-- The hyperbolic linear Liouville matrices of index `k` on `StdSpace (Fin k ⊕ Fin m)`: the real
+matrices `M` whose map `A` on `StdSpace (Fin k ⊕ Fin m)` has `A - ½ • 1` in the symplectic Lie
+algebra of `stdForm`, has no eigenvalue on the imaginary axis (no `v, w`, not both zero, with
+`A v = -b • w` and `A w = b • v`), and has a spectral subspace of dimension `k` for real
+part `< 0`. -/
+def hyperbolicLiouvilleMatrices (k m : ℕ) :
+    Set (Matrix ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ℝ) :=
+  {M | toEuclideanLin M - (1 / 2 : ℝ) • 1 ∈
+      skewAdjointLieSubalgebra (stdForm (Fin k ⊕ Fin m)).toBilinForm ∧
+    (∀ (b : ℝ) (v w : StdSpace (Fin k ⊕ Fin m)),
+      toEuclideanLin M v = -b • w → toEuclideanLin M w = b • v → v = 0 ∧ w = 0) ∧
+    finrank ℝ (Module.End.spectralSubspace (toEuclideanLin M) {z | z.re < 0}) = k}
+
+/-- Membership in `hyperbolicLiouvilleMatrices k m`, unfolded. -/
+theorem mem_hyperbolicLiouvilleMatrices_iff {k m : ℕ}
+    {M : Matrix ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ℝ} :
+    M ∈ hyperbolicLiouvilleMatrices k m ↔
+      toEuclideanLin M - (1 / 2 : ℝ) • 1 ∈
+        skewAdjointLieSubalgebra (stdForm (Fin k ⊕ Fin m)).toBilinForm ∧
+      (∀ (b : ℝ) (v w : StdSpace (Fin k ⊕ Fin m)),
+        toEuclideanLin M v = -b • w → toEuclideanLin M w = b • v → v = 0 ∧ w = 0) ∧
+      finrank ℝ (Module.End.spectralSubspace (toEuclideanLin M) {z | z.re < 0}) = k :=
+  Iff.rfl
+
+/-- Block-form matrices are hyperbolic linear Liouville matrices: if all eigenvalues of the
+`k × k` matrix `C` have negative real part, and `B ∈ sp(2m)` has all eigenvalues of real part in
+`(-½, ½)`, then `symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2) • 1 + B)` lies in
+`hyperbolicLiouvilleMatrices k m`. This is the converse of
+`exists_mem_symplecticGroup_inv_mul_mul_eq_symplecticSum`. -/
+theorem symplecticSum_mem_hyperbolicLiouvilleMatrices {k m : ℕ} {C : Matrix (Fin k) (Fin k) ℝ}
+    {B : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) ℝ}
+    (hC : Module.End.spectralSubspace (toLin' C) {z | z.re < 0} = ⊤)
+    (hB : B ∈ LieAlgebra.Symplectic.sp (Fin m) ℝ)
+    (hBspec : Module.End.spectralSubspace (toLin' B) {z | z.re ∈ Set.Ioo (-1 / 2) (1 / 2)} = ⊤) :
+    symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2 : ℝ) • 1 + B) ∈
+      hyperbolicLiouvilleMatrices k m := by
+  /- For a set `T` in the closed left half-plane, the blocks `1 - Cᵀ` and `½ + B` have spectral
+  subspace `⊥`: their eigenvalues have real part `> 1` and `> 0`. -/
+  have h₁ (T : Set ℂ) (hT : ∀ z ∈ T, z.re ≤ 0) :
+      Module.End.spectralSubspace (toLin' (1 - Cᵀ)) T = ⊥ := by
+    rw [show toLin' (1 - Cᵀ) = (1 : ℝ) • 1 - toLin' Cᵀ by
+        rw [map_sub, toLin'_one, one_smul, Module.End.one_eq_id],
+      Module.End.spectralSubspace_smul_one_sub]
+    refine Module.End.spectralSubspace_eq_bot_of_eq_top
+      ((Module.End.spectralSubspace_toLin'_transpose_eq_top_iff C _).2 hC)
+      (Set.disjoint_left.2 fun z hz hz' => ?_)
+    have := hT _ hz'
+    simp only [Set.mem_ofPred_eq, Complex.sub_re, Complex.ofReal_one, Complex.one_re] at hz this
+    linarith
+  have h₂ (T : Set ℂ) (hT : ∀ z ∈ T, z.re ≤ 0) :
+      Module.End.spectralSubspace (toLin' ((1 / 2 : ℝ) • 1 + B)) T = ⊥ := by
+    rw [show toLin' ((1 / 2 : ℝ) • 1 + B) = (1 : ℝ) • toLin' B + (1 / 2 : ℝ) • 1 by
+        rw [map_add, map_smul, toLin'_one, one_smul, Module.End.one_eq_id, add_comm],
+      Module.End.spectralSubspace_smul_add_smul_one _ one_ne_zero]
+    refine Module.End.spectralSubspace_eq_bot_of_eq_top hBspec
+      (Set.disjoint_left.2 fun z hz hz' => ?_)
+    have := hT _ hz'
+    simp only [Set.mem_ofPred_eq, Set.mem_Ioo, Complex.add_re,
+      Complex.ofReal_one, one_mul, Complex.ofReal_re] at hz this
+    linarith [hz.1]
+  have hspec (T : Set ℂ) (hT : ∀ z ∈ T, z.re ≤ 0) :
+      Module.End.spectralSubspace
+          (toEuclideanLin (symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2 : ℝ) • 1 + B))) T =
+        Submodule.map ((StdSpace.sumEquiv (Fin k) (Fin m)).symm.toLinearEquiv :
+            StdSpace (Fin k) × StdSpace (Fin m) →ₗ[ℝ] StdSpace (Fin k ⊕ Fin m))
+          ((Submodule.map ((StdSpace.equivProd (Fin k)).symm :
+              ((Fin k → ℝ) × (Fin k → ℝ)) →ₗ[ℝ] StdSpace (Fin k))
+            ((Module.End.spectralSubspace (toLin' C) T).prod ⊥)).prod ⊥) := by
+    rw [spectralSubspace_toEuclideanLin_symplecticSum,
+      spectralSubspace_toEuclideanLin_fromBlocks_zero_zero, spectralSubspace_toEuclideanLin,
+      h₁ T hT, h₂ T hT, Submodule.map_bot]
+  refine ⟨?_, ?_, ?_⟩
+  · /- `M - ½ • 1` is the symplectic direct sum of `fromBlocks D 0 0 (-Dᵀ)`, `D = C - ½ • 1`,
+    and `B`. -/
+    have hM : symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2 : ℝ) • 1 + B) - (1 / 2 : ℝ) • 1 =
+        symplecticSum (fromBlocks (C - (1 / 2 : ℝ) • 1) 0 0 (-(C - (1 / 2 : ℝ) • 1)ᵀ)) B := by
+      rw [← symplecticSum_one, ← symplecticSum_smul, ← symplecticSum_sub, ← fromBlocks_one,
+        fromBlocks_smul]
+      congr 1
+      · ext i j
+        rcases i with i | i <;> rcases j with j | j <;> simp
+        ring
+      · abel
+    rw [show toEuclideanLin (symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2 : ℝ) • 1 + B)) -
+        (1 / 2 : ℝ) • 1 = toEuclideanLin (symplecticSum (fromBlocks C 0 0 (1 - Cᵀ))
+          ((1 / 2 : ℝ) • 1 + B) - (1 / 2 : ℝ) • 1) by
+        rw [map_sub, map_smul, toLpLin_one, Module.End.one_eq_id],
+      hM, toEuclideanLin_mem_skewAdjointLieSubalgebra_iff]
+    exact symplecticSum_mem_sp (fromBlocks_neg_transpose_mem_sp _) hB
+  · refine Module.End.spectralSubspace_re_eq_zero_eq_bot_iff.1 ?_
+    rw [hspec {z | z.re = 0} fun z hz => le_of_eq hz,
+      Module.End.spectralSubspace_eq_bot_of_eq_top hC (Set.disjoint_left.2 fun z hz hz' => by
+        simp only [Set.mem_ofPred_eq] at hz hz'
+        linarith)]
+    simp
+  · rw [hspec {z | z.re < 0} fun z hz => le_of_lt hz, hC, LinearEquiv.finrank_map_eq,
+      ← Submodule.map_inl, ← (Submodule.equivMapOfInjective _ LinearMap.inl_injective _).finrank_eq,
+      ← Submodule.map_inl, LinearEquiv.finrank_map_eq,
+      ← (Submodule.equivMapOfInjective _ LinearMap.inl_injective _).finrank_eq, finrank_top,
+      Module.finrank_fin_fun]
+
+/-- Conjugation by a symplectic matrix preserves the hyperbolic linear Liouville matrices: if
+`M ∈ hyperbolicLiouvilleMatrices k m` and `S ∈ symplecticGroup`, then
+`S * M * S⁻¹ ∈ hyperbolicLiouvilleMatrices k m`. -/
+theorem mul_mul_inv_mem_hyperbolicLiouvilleMatrices {k m : ℕ}
+    {M S : Matrix ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ℝ}
+    (hM : M ∈ hyperbolicLiouvilleMatrices k m) (hS : S ∈ symplecticGroup (Fin k ⊕ Fin m) ℝ) :
+    S * M * S⁻¹ ∈ hyperbolicLiouvilleMatrices k m := by
+  obtain ⟨hskew, hhyp, hk⟩ := hM
+  have hdet := SymplecticGroup.symplectic_det hS
+  let Φ : StdSpace (Fin k ⊕ Fin m) ≃ₗ[ℝ] StdSpace (Fin k ⊕ Fin m) :=
+    LinearEquiv.ofLinearMap (toEuclideanLin S) (toEuclideanLin S⁻¹)
+      (by rw [← toLpLin_mul_same, mul_nonsing_inv _ hdet, toLpLin_one])
+      (by rw [← toLpLin_mul_same, nonsing_inv_mul _ hdet, toLpLin_one])
+  have hΦ : (stdForm (Fin k ⊕ Fin m)).IsSymplectomorphism (stdForm (Fin k ⊕ Fin m)) Φ :=
+    (mem_symplecticGroup_iff_isSymplectomorphism Φ).1 (by simpa [Φ] using hS)
+  have hconj : toEuclideanLin (S * M * S⁻¹) = Φ.conj (toEuclideanLin M) := by
+    refine LinearMap.ext fun v => ?_
+    simp [Φ, LinearEquiv.conj_apply_apply]
+  rw [mem_hyperbolicLiouvilleMatrices_iff, hconj]
+  refine ⟨?_, fun b v w hv hw => ?_, ?_⟩
+  · -- Membership in `skewAdjointLieSubalgebra` is by definition membership in
+    -- `skewAdjointSubmodule`; Mathlib states no lemma for it.
+    refine (LinearMap.mem_skewAdjointSubmodule _).2 fun v w => ?_
+    obtain ⟨v, rfl⟩ := Φ.surjective v
+    obtain ⟨w, rfl⟩ := Φ.surjective w
+    have h := (LinearMap.mem_skewAdjointSubmodule _).1 hskew v w
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply,
+      Pi.neg_apply, LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply,
+      one_apply_eq_self, map_sub, map_smul, map_neg, hΦ.apply] at h ⊢
+    exact h
+  · have h := hhyp b (Φ.symm v) (Φ.symm w)
+      (Φ.injective (by simpa [LinearEquiv.conj_apply_apply] using hv))
+      (Φ.injective (by simpa [LinearEquiv.conj_apply_apply] using hw))
+    simpa using h
+  · rw [Module.End.spectralSubspace_conj, LinearEquiv.finrank_map_eq, hk]
+
+end Converse
+
 end SymplecticGeometry
+
+end
