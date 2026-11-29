@@ -393,7 +393,7 @@ and no frame. `pencilQuotient k s : M → ℂ` is
 where `(s y).1 = 0`. API: `pencilQuotient_def`; `pencilQuotient_smul_fst`
 (where `(s y).1 ≠ 0`, `pencilQuotient k s y • (s y).1 = (s y).2`, since
 the fibre is a complex line); `pencilQuotient_swap` (the quotient of
-`fun y ↦ (s y).swap` is the inverse where both components are nonzero);
+`fun y ↦ (s y).swap` is the inverse, with no hypothesis, as `0⁻¹ = 0`);
 `norm_pencilQuotient` (`‖(s y).2‖ / ‖(s y).1‖`). The two regions of
 *Decisions* overlap: every point off $B$ has `‖(s y).2‖ ≤ ‖(s y).1‖` or
 the reverse, and the statements below hold on the larger region
