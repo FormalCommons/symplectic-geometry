@@ -55,13 +55,13 @@ trivializations and the clutching map that `exists_diffeomorph_of_homotopic_clut
 * `SymplecticGeometry.Bundle.coordChange_clutchingSphereTrivialization`: over the overlap of the
   charts, the coordinate change from the chart `false` to the chart `true` is
   `v ↦ (φ.phase x ^ k) • v`.
-* `SymplecticGeometry.Bundle.exists_diffeomorph_clutchingSphere_add_two`: the sphere bundles of
+* `SymplecticGeometry.Bundle.diffeomorphicOver_clutchingSphere_add_two`: the sphere bundles of
   the clutching line bundles of `φ` and `n` and of `φ` and `n + 2` are diffeomorphic over `M`.
   Their clutching maps are the rotations by `e^{inθ}` and `e^{i(n+2)θ}`, which are joined by a
   smooth homotopy of Möbius maps (`SymplecticGeometry.exists_homotopy_circleMobiusHom_zpow_add_two`
   of `Sphere/Rotation.lean`), so `exists_diffeomorph_of_homotopic_clutching` applies, with the
   disc `‖z‖ < 1` and the collar `1 / 2 < ‖z‖ < 1`.
-* `SymplecticGeometry.Bundle.exists_diffeomorph_clutchingSphere_of_modEq`: the same when the two
+* `SymplecticGeometry.Bundle.diffeomorphicOver_clutchingSphere_of_modEq`: the same when the two
   numbers are only congruent modulo `2`, by steps of two.
 
 ## References
@@ -234,7 +234,7 @@ Let the coordinate of the coordinate disc `φ` be smooth on its range, and give 
 bundles of `φ` and `n` and of `φ` and `n + 2` smooth Hermitian metrics. Then there is a
 diffeomorphism over `M` between the charted total spaces of their sphere bundles
 `P ×_{S¹} OnePoint ℂ`. -/
-theorem exists_diffeomorph_clutchingSphere_add_two (n : ℤ)
+theorem diffeomorphicOver_clutchingSphere_add_two (n : ℤ)
     (hφ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) ∞ φ.coord (range φ))
     [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ n).Fiber]
     [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ (n + 2)).Fiber] :
@@ -323,7 +323,7 @@ isomorphic.** Let the coordinate of the coordinate disc `φ` be smooth on its ra
 clutching line bundle of `φ` a smooth Hermitian metric. If `k ≡ k' [ZMOD 2]`, there is a
 diffeomorphism over `M` between the charted total spaces of the sphere bundles
 `P ×_{S¹} OnePoint ℂ` of the clutching line bundles of `φ` and `k` and of `φ` and `k'`. -/
-theorem exists_diffeomorph_clutchingSphere_of_modEq
+theorem diffeomorphicOver_clutchingSphere_of_modEq
     (hφ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) ∞ φ.coord (range φ))
     [∀ k, ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ k).Fiber]
     {k k' : ℤ} (h : k ≡ k' [ZMOD 2]) :
@@ -348,7 +348,7 @@ theorem exists_diffeomorph_clutchingSphere_of_modEq
     | succ m ih =>
       intro k k' hk
       obtain rfl : k' = k + 2 * m + 2 := by rw [hk]; push_cast; ring
-      exact (ih k _ rfl).trans (exists_diffeomorph_clutchingSphere_add_two φ (k + 2 * m) hφ)
+      exact (ih k _ rfl).trans (diffeomorphicOver_clutchingSphere_add_two φ (k + 2 * m) hφ)
   obtain ⟨m, hm⟩ := Int.modEq_iff_dvd.1 h
   rcases Int.eq_nat_or_neg m with ⟨j, rfl | rfl⟩
   · exact hup j k k' (by linarith)

@@ -147,7 +147,7 @@ of McDuff–Salamon, Exercise 6.2.4.
 * `SymplecticGeometry.verticalChernNumber_poleSection_ruledSurface`: the clutching line bundle of
   the ruled surface has first Chern number `1` (`Bundle.chernNumber_clutchingLineBundle`), so the
   vertical Chern numbers of its pole sections are `-1` and `1`.
-* `SymplecticGeometry.exists_diffeomorph_associatedBundle_of_chernNumber_eq`: for two Hermitian
+* `SymplecticGeometry.diffeomorphicOver_associatedBundle_of_chernNumber_eq`: for two Hermitian
   line bundles over `S` with equal first Chern numbers, the associated bundles
   `P ×_{S¹} OnePoint ℂ` are diffeomorphic over `S`. The isomorphism property of the first Chern
   number (`SymplecticSurfaceBundle.symplecticChernNumber_nonempty_iso_iff`) gives a symplectic
@@ -160,7 +160,7 @@ of McDuff–Salamon, Exercise 6.2.4.
   the first Chern numbers are only congruent modulo `2`. Each bundle is first replaced by the
   clutching line bundle of `ruledSurfaceDisc S` with its number, and clutching line bundles whose
   numbers are congruent modulo `2` have diffeomorphic sphere bundles
-  (`SymplecticGeometry.Bundle.exists_diffeomorph_clutchingSphere_of_modEq` of
+  (`SymplecticGeometry.Bundle.diffeomorphicOver_clutchingSphere_of_modEq` of
   `SphereBundle/ClutchingLineBundle.lean`).
 
 ## Implementation notes
@@ -914,7 +914,7 @@ variable {S : ClosedConnectedOrientedSurface}
 bundles.** Let `V` and `V'` be complex line bundles with smooth Hermitian metrics over `S`, with
 the same first Chern number, and `P`, `P'` their principal `Circle`-bundles of unitary frames.
 Then there is a diffeomorphism over `S` from `P ×_{S¹} OnePoint ℂ` to `P' ×_{S¹} OnePoint ℂ`. -/
-theorem exists_diffeomorph_associatedBundle_of_chernNumber_eq
+theorem diffeomorphicOver_associatedBundle_of_chernNumber_eq
     (h : chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) F V =
       chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
@@ -1132,17 +1132,17 @@ theorem associatedSphereBundle_iso_of_chernNumber_modEq
       (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
       (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F' V' ℂ) (OnePoint ℂ)) := by
   -- Pass to the clutching line bundles of `ruledSurfaceDisc S` with the same numbers.
-  have h₁ := exists_diffeomorph_associatedBundle_of_chernNumber_eq (F := F) (V := V)
+  have h₁ := diffeomorphicOver_associatedBundle_of_chernNumber_eq (F := F) (V := V)
     (F' := ℂ) (V' := (clutchingLineBundle (ruledSurfaceDisc S) (chernNumber
       (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) F V)).Fiber)
     (chernNumber_clutchingLineBundle _ _).symm
-  have h₃ := exists_diffeomorph_associatedBundle_of_chernNumber_eq (F' := F') (V' := V')
+  have h₃ := diffeomorphicOver_associatedBundle_of_chernNumber_eq (F' := F') (V' := V')
     (F := ℂ) (V := (clutchingLineBundle (ruledSurfaceDisc S) (chernNumber
       (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) F' V')).Fiber)
     (chernNumber_clutchingLineBundle _ _)
-  have h₂ := Bundle.exists_diffeomorph_clutchingSphere_of_modEq (ruledSurfaceDisc S)
+  have h₂ := Bundle.diffeomorphicOver_clutchingSphere_of_modEq (ruledSurfaceDisc S)
     (contMDiffOn_coord_ruledSurfaceDisc S) h
   exact (h₁.trans h₂).trans h₃
 
