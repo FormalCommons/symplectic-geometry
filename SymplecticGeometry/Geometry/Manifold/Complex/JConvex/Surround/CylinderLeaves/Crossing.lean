@@ -75,14 +75,15 @@ The leaf is `ρ u R = smoothedMin w (g R) (q u R)`, for a curve `g` over `R` tha
   `(R_p u + a, R_x]` the leaf satisfies the criterion over `R`, for `g` a shape over `R` with
   `δ ≤ g ≤ R / 8 + r₀ + δ` and `|g'| ≤ 31 / 20`: where the two curves are within `w`, the width
   hypotheses of `isConvexShapeOverRAt_smoothedMin` hold, as `w (7 / 4 + 31 / 20) ≤ 2 R`.
-* `SymplecticGeometry.deriv_smoothedMin_cylinderCurve_nonneg` and
-  `SymplecticGeometry.deriv_smoothedMin_cylinderCurve_neg`: `∂ρ/∂R ≥ 0` and `∂ρ/∂u < 0`, by
-  `min_deriv_le_deriv_smoothedMin` and `deriv_smoothedMin_le_max`, wherever `g` has the same
-  signs; these hold at every `R`.
 * `SymplecticGeometry.smoothedMin_cylinderCurve_le_of_le_div` and
   `SymplecticGeometry.smoothedMin_cylinderCurve_lt_of_le_div`: up to `R_x` the leaf is at most
   `C_L / 8 + r₀ + δ = 7 r₀ + 13 δ`, which is below `γ` for `8 r₀ < γ` and `104 δ < γ`; so the
   leaf is standard wherever `γ ≤ ρ u R`, since such `R` lie beyond `R_x`.
+
+The signs `∂ρ/∂R ≥ 0` and `∂ρ/∂u < 0`, at every `R` and wherever `g` has the same signs, are
+`deriv_smoothedMin_cylinderCurve_nonneg` and `deriv_smoothedMin_cylinderCurve_neg`
+(`CylinderLeaves/Curve.lean`), with `monotone_cylinderProfile` and `antitone_cylinderProfile`
+for the profile.
 
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
@@ -391,41 +392,6 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_div {w_Q w : ℝ} (
       hP₀ hS hQ hQ0 hRs hV hc.le
     exact hgc.congr_of_eventuallyEq (smoothedMin_eventuallyEq_left_of_continuousAt hw
       hg.continuousAt hq.continuousAt (by linarith))
-
-/-- **The leaf is nondecreasing in `R`.** For `Q`, `P` and `S` nondecreasing, let `g` be
-differentiable at `R` with `0 ≤ g' R`, and let the curve `q u` be differentiable at `R`. Then the
-leaf `R ↦ smoothedMin w (g R) (q u R)` has nonnegative derivative at `R`, as `q u` is
-nondecreasing (`monotone_cylinderCurve`) and the slope of the smoothed minimum is at least the
-smaller slope (`min_deriv_le_deriv_smoothedMin`). -/
-theorem deriv_smoothedMin_cylinderCurve_nonneg {w_Q w : ℝ} {c V Q P S R_p R_s g : ℝ → ℝ}
-    {u R : ℝ} (hQ : Monotone Q) (hP : Monotone P) (hS : Monotone S)
-    (hq : DifferentiableAt ℝ
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R)
-    (hg : DifferentiableAt ℝ g R) (hg' : 0 ≤ deriv g R) :
-    0 ≤ deriv (fun R ↦ smoothedMin w (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R :=
-  (le_min hg' (monotone_cylinderCurve w_Q c V u hQ
-    (monotone_cylinderProfile hP hS (R_p u) (R_s u))).deriv_nonneg).trans
-    (min_deriv_le_deriv_smoothedMin hg hq)
-
-/-- **The leaf is decreasing in `u`.** For `P`, `S`, `R_p` and `R_s` nondecreasing, let `c` and
-`V` be differentiable at `u` with `c' u < 0` and `|V' u| ≤ -c' u / 2`, let the profile
-`P (R - R_p ·) + S (R - R_s ·)` and the curve `q · R` be differentiable at `u`, and let `g · R` be
-differentiable at `u` with negative derivative. Then the leaf `u ↦ smoothedMin w (g u R) (q u R)`
-has negative derivative at `u`: the slope of the smoothed minimum is at most the larger slope
-(`deriv_smoothedMin_le_max`), and that of the curve is negative (`deriv_cylinderCurve_neg`). -/
-theorem deriv_smoothedMin_cylinderCurve_neg {w_Q w : ℝ} {c V Q P S R_p R_s : ℝ → ℝ}
-    {g : ℝ → ℝ → ℝ} {u R : ℝ} (hP : Monotone P) (hS : Monotone S) (hR_p : Monotone R_p)
-    (hR_s : Monotone R_s) (hc : DifferentiableAt ℝ c u) (hV : DifferentiableAt ℝ V u)
-    (hc' : deriv c u < 0) (hV' : |deriv V u| ≤ -deriv c u / 2)
-    (hPu : DifferentiableAt ℝ (fun u ↦ P (R - R_p u) + S (R - R_s u)) u)
-    (hq : DifferentiableAt ℝ
-      (fun u ↦ cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) u)
-    (hg : DifferentiableAt ℝ (g · R) u) (hg' : deriv (g · R) u < 0) :
-    deriv (fun u ↦ smoothedMin w (g u R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) u < 0 :=
-  (deriv_smoothedMin_le_max hg hq).trans_lt (max_lt hg' (deriv_cylinderCurve_neg w_Q hc hV hPu
-    (antitone_cylinderProfile hP hS hR_p hR_s R).deriv_nonpos hc' hV'))
 
 /-- **The leaf is low up to `R_x`.** For `0 ≤ r₀`, `0 ≤ a ≤ δ`, `w_R ≤ δ / 100` and
 `R_p u ∈ [40 (r₀ + 2 δ), 40 (r₀ + 2 δ) + 2 w_R]`, let `0 < w_Q ≤ w / 1000` and `w ≤ δ / 16`, let
