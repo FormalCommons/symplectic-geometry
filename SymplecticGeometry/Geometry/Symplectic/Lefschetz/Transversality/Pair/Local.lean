@@ -22,22 +22,21 @@ import SymplecticGeometry.Topology.MetricSpace.Thickening
 /-!
 # Local quantitative transversality for maps to `ℂ²`
 
-A map `f : ℂⁿ → ℂ²` on the ball of radius `11 / 10` that is bounded in `C¹` by one and whose
-`∂̄f` is small in `C¹` can be perturbed by a small affine map `z ↦ w₀ + W z` so that, at every
-point of the closed unit ball, either the perturbed map `f_w` is not small or its Wirtinger
-derivative `∂f_w(z) : ℂⁿ → ℂ²` is quantitatively onto: its adjoint is bounded below. The size of
-the perturbation is `δ` and both lower bounds are `ε = δ / (log (1 / δ)) ^ p`. This is the rank-two
-form of `SymplecticGeometry.exists_norm_le_max_ge_of_dbar_le`.
+A map `f : ℂⁿ → ℂ²` on the ball of radius `11 / 10` that is bounded in `C¹` by a constant
+`A ≥ 1` and whose `∂̄f` is small in `C¹` can be perturbed by a small affine map `z ↦ w₀ + W z`
+so that, at every point of the closed unit ball, either the perturbed map `f_w` is not small or
+its Wirtinger derivative `∂f_w(z) : ℂⁿ → ℂ²` is quantitatively onto: its adjoint is bounded
+below. The size of the perturbation is `δ` and both lower bounds are
+`ε = δ / (log (1 / δ)) ^ p`. This is the rank-two form of
+`SymplecticGeometry.exists_norm_le_max_ge_of_dbar_le_of_one_le`.
 
 ## Main results
 
-* `SymplecticGeometry.exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le`: the
-  estimate, with an exponent `p` depending only on `n` and all `δ` small enough.
 * `SymplecticGeometry.exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le_of_one_le`: the
-  same estimate for maps bounded in `C¹` by any `A ≥ 1`, with `p` and the threshold on `δ`
-  depending only on `A` and `n`. It is the previous estimate for `A⁻¹ f` with the parameter
-  `δ / A`, as in the proof of `SymplecticGeometry.exists_norm_le_max_ge_of_dbar_le_of_one_le`,
-  whose rescaling step `SymplecticGeometry.bounds_ofReal_inv_smul` it shares.
+  estimate for maps bounded in `C¹` by any `A ≥ 1`, with an exponent `p` and a threshold on `δ`
+  depending only on `A` and `n`.
+* `SymplecticGeometry.exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le`: the case
+  `A = 1`, with `p` depending only on `n` and all `δ` small enough.
 * `SymplecticGeometry.exists_norm_le_forall_le_norm_or_le_norm_sum_smul_flatDel_of_flatDbar_le`:
   the estimate with a `C¹` bound `A ≥ 1` for maps `f : StdSpace ι → ℂ²`, with hypotheses on the
   flat `∂̄` `SymplecticGeometry.flatDbar` of the two components and the complex coordinates
@@ -65,8 +64,8 @@ is the scalar map `SymplecticGeometry.transversalityMap` of the component `f_i`,
 holomorphic map that subtracts the row `i` of the rank-one matrix from the derivative, is
 approximately holomorphic. The avoidance estimate for finitely many maps bounded by a constant,
 `SymplecticGeometry.exists_norm_le_lt_infDist_iUnion_image_of_norm_le`, applied to the two maps
-`G_k` on the compact set `‖z‖ ≤ 1`, `|λ|, |v_j| ≤ 2`, with a constant `C` depending only on `n`,
-gives a small `w` at distance more than `C ε` from both images. At a point where
+`G_k` on the compact set `‖z‖ ≤ 1`, `|λ|, |v_j| ≤ A + 1`, with a constant `C` depending only on
+`A` and `n`, gives a small `w` at distance more than `C ε` from both images. At a point where
 both `|f_w z|` and `‖∂f_w(z)† y‖ / ‖y‖` were smaller than `ε`, the scalar bound
 `SymplecticGeometry.norm_transversalityMap_sub_le`, row by row, would put `G_k(z, λ, v)` within
 `C ε` of `w` for the `λ` and the row `v` of `∂f_w(z)` above.
@@ -149,25 +148,26 @@ private theorem contDiff_holoPart (k : Fin 2) : ContDiff ℂ 1 (holoPart (σ := 
   · exact (ContDiff.sum fun j _ ↦
       (hc (Sum.inl j)).mul ((hr i).mul (hc (Sum.inr (some j))))).neg
   · exact (hr i).mul (hc _)
-
 omit [DecidableEq σ] in
-private theorem norm_holoPart_le {k : Fin 2} {x : EuclideanSpace ℂ (σ ⊕ Option σ)}
-    (hx : ∀ d, ‖x d‖ ≤ 3) (p : Fin 2 × Option σ) :
-    ‖holoPart k x p‖ ≤ 27 * Fintype.card σ + 9 := by
-  have hr (i : Fin 2) : ‖rowCoeff k i x‖ ≤ 3 := by
+private theorem norm_holoPart_le {k : Fin 2} {x : EuclideanSpace ℂ (σ ⊕ Option σ)} {B : ℝ}
+    (hB : 1 ≤ B) (hx : ∀ d, ‖x d‖ ≤ B) (p : Fin 2 × Option σ) :
+    ‖holoPart k x p‖ ≤ (Fintype.card σ + 1) * B ^ 3 := by
+  have hr (i : Fin 2) : ‖rowCoeff k i x‖ ≤ B := by
     unfold rowCoeff
     split_ifs
-    · norm_num
+    · simpa using hB
     · exact hx _
-  have hm (i : Fin 2) (j : σ) : ‖rowCoeff k i x * x (Sum.inr (some j))‖ ≤ 9 :=
-    (norm_mul_le_of_le (hr i) (hx _)).trans_eq (by norm_num)
+  have hm (i : Fin 2) (j : σ) : ‖rowCoeff k i x * x (Sum.inr (some j))‖ ≤ B * B :=
+    norm_mul_le_of_le (hr i) (hx _)
+  have hB3 : B * B ≤ B ^ 3 := by nlinarith
+  have hn : (0 : ℝ) ≤ Fintype.card σ := Nat.cast_nonneg _
   obtain ⟨i, _ | j⟩ := p
   · rw [holoPart_none, norm_neg]
     have := norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hx (Sum.inl j)) (hm i j)
-    norm_num at this
-    linarith
+    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at this
+    nlinarith [hn]
   · rw [holoPart_some]
-    linarith [hm i j]
+    nlinarith [hm i j]
 
 /-- The part of `G_k` made of the scalar maps `transversalityMap` of the components of `f`, read
 at the coordinates `z`. -/
@@ -226,40 +226,41 @@ private theorem norm_conjWirtingerDeriv_transPart_le
   exact (PiLp.norm_le_card_mul_of_norm_apply_le hcoord).trans_eq
     (by simp [Fintype.card_prod, Fintype.card_option])
 
-/-- The compact set `‖z‖ ≤ 1`, `|λ| ≤ 2`, `|v_j| ≤ 2` of the parameter space. -/
-private def paramSet : Set (EuclideanSpace ℂ (σ ⊕ Option σ)) :=
-  {x | ‖zPart x‖ ≤ 1 ∧ ∀ o, ‖x (Sum.inr o)‖ ≤ 2}
+/-- The compact set `‖z‖ ≤ 1`, `|λ| ≤ R`, `|v_j| ≤ R` of the parameter space. -/
+private def paramSet (R : ℝ) : Set (EuclideanSpace ℂ (σ ⊕ Option σ)) :=
+  {x | ‖zPart x‖ ≤ 1 ∧ ∀ o, ‖x (Sum.inr o)‖ ≤ R}
 
 omit [DecidableEq σ] in
-private theorem norm_apply_le_of_mem_paramSet {x : EuclideanSpace ℂ (σ ⊕ Option σ)}
-    (hx : x ∈ paramSet) (d : σ ⊕ Option σ) : ‖x d‖ ≤ 2 := by
+private theorem norm_apply_le_of_mem_paramSet {R : ℝ} (hR : 1 ≤ R)
+    {x : EuclideanSpace ℂ (σ ⊕ Option σ)} (hx : x ∈ paramSet R) (d : σ ⊕ Option σ) :
+    ‖x d‖ ≤ R := by
   rcases d with j | o
   · rw [← zPart_apply]
-    exact (PiLp.norm_apply_le _ j).trans (hx.1.trans one_le_two)
+    exact (PiLp.norm_apply_le _ j).trans (hx.1.trans hR)
   · exact hx.2 o
 
 omit [DecidableEq σ] in
-private theorem isCompact_paramSet : IsCompact (paramSet (σ := σ)) := by
-  have hclosed : IsClosed (paramSet (σ := σ)) := by
+private theorem isCompact_paramSet {R : ℝ} (hR : 1 ≤ R) : IsCompact (paramSet (σ := σ) R) := by
+  have hclosed : IsClosed (paramSet (σ := σ) R) := by
     simp only [paramSet, Set.ofPred_and, Set.ofPred_forall]
     exact (isClosed_le (continuous_norm.comp zPart.continuous) continuous_const).inter
       (isClosed_iInter fun o ↦ isClosed_le
         (continuous_norm.comp (EuclideanSpace.proj (𝕜 := ℂ) (Sum.inr o)).continuous)
         continuous_const)
-  exact (PiLp.isCompact_setOf_forall_norm_apply_le 2).of_isClosed_subset hclosed
-    fun _ hx ↦ norm_apply_le_of_mem_paramSet hx
+  exact (PiLp.isCompact_setOf_forall_norm_apply_le R).of_isClosed_subset hclosed
+    fun _ hx ↦ norm_apply_le_of_mem_paramSet hR hx
 
 omit [DecidableEq σ] in
-private theorem bounds_of_mem_thickening {x : EuclideanSpace ℂ (σ ⊕ Option σ)}
-    (hx : x ∈ thickening (1 / 20) paramSet) :
-    zPart x ∈ ball 0 (11 / 10) ∧ ∀ d, ‖x d‖ ≤ 3 := by
+private theorem bounds_of_mem_thickening {R : ℝ} (hR : 1 ≤ R)
+    {x : EuclideanSpace ℂ (σ ⊕ Option σ)} (hx : x ∈ thickening (1 / 20) (paramSet R)) :
+    zPart x ∈ ball 0 (11 / 10) ∧ ∀ d, ‖x d‖ ≤ R + 1 := by
   have hz : LipschitzWith 1 (zPart (σ := σ)) :=
     AddMonoidHomClass.lipschitz_of_bound_nnNorm zPart 1 fun x ↦ by
       simpa [← NNReal.coe_le_coe] using norm_zPart_le x
-  exact ⟨mem_ball_zero_iff.2 ((hz.norm_lt_of_mem_thickening (s := paramSet) (B := 1)
+  exact ⟨mem_ball_zero_iff.2 ((hz.norm_lt_of_mem_thickening (s := paramSet R) (B := 1)
       (fun _ hy ↦ hy.1) hx).trans_le (by norm_num)),
     fun d ↦ ((PiLp.lipschitzWith_apply d).norm_lt_of_mem_thickening
-      (fun _ hy ↦ norm_apply_le_of_mem_paramSet hy d) hx).le.trans (by norm_num)⟩
+      (fun _ hy ↦ norm_apply_le_of_mem_paramSet hR hy d) hx).le.trans (by linarith)⟩
 
 /-! ### The estimate -/
 
@@ -267,15 +268,15 @@ omit [DecidableEq σ] in
 /-- The components of `f` inherit the hypotheses of the estimate. -/
 private theorem component_bounds {f : EuclideanSpace ℂ σ → EuclideanSpace ℂ (Fin 2)}
     {z : EuclideanSpace ℂ σ} (hz : ContDiffAt ℝ 2 f z) {ε : ℝ}
-    (hf01 : ‖f z‖ ≤ 1 ∧ ‖fderiv ℝ f z‖ ≤ 1)
+    {A : ℝ} (hfA : ‖f z‖ ≤ A ∧ ‖fderiv ℝ f z‖ ≤ A)
     (hdbar : ‖conjWirtingerDeriv f z‖ ≤ ε ∧
       ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤ ε * ‖b‖) (i : Fin 2) :
-    ContDiffAt ℝ 2 (fun y ↦ f y i) z ∧ ‖f z i‖ ≤ 1 ∧ ‖fderiv ℝ (fun y ↦ f y i) z‖ ≤ 1 ∧
+    ContDiffAt ℝ 2 (fun y ↦ f y i) z ∧ ‖f z i‖ ≤ A ∧ ‖fderiv ℝ (fun y ↦ f y i) z‖ ≤ A ∧
       ‖conjWirtingerDeriv (fun y ↦ f y i) z‖ ≤ ε ∧
       ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv (fun y ↦ f y i) y b) z‖ ≤ ε * ‖b‖ := by
   have hzd := hz.differentiableAt two_ne_zero
-  refine ⟨(contDiffAt_piLp 2).1 hz i, (PiLp.norm_apply_le _ i).trans hf01.1,
-    (EuclideanSpace.norm_fderiv_apply_le hzd i).trans hf01.2,
+  refine ⟨(contDiffAt_piLp 2).1 hz i, (PiLp.norm_apply_le _ i).trans hfA.1,
+    (EuclideanSpace.norm_fderiv_apply_le hzd i).trans hfA.2,
     (EuclideanSpace.norm_conjWirtingerDeriv_apply_le hzd i).trans hdbar.1, fun b ↦ ?_⟩
   exact (opNorm_le_bound _ (norm_nonneg _) fun (v : EuclideanSpace ℂ σ) ↦ by
     rw [← fderiv_conjWirtingerDeriv_euclidean_apply hz]
@@ -292,21 +293,24 @@ private theorem rowCoeff_of_ne {k i : Fin 2} (h : i ≠ k) (x : EuclideanSpace �
     rowCoeff k i x = x (Sum.inr none) := by
   simp [rowCoeff, h]
 
-/-- The bound on `G_k` on the thickening of the parameter set. -/
+/-- The bound on `G_k` on the thickening of the parameter set `paramSet R`, where the
+components of `f` are bounded in `C¹` by `A`. -/
 private theorem norm_transPart_sub_holoPart_le
     {f : EuclideanSpace ℂ σ → EuclideanSpace ℂ (Fin 2)} {x : EuclideanSpace ℂ (σ ⊕ Option σ)}
-    (hx : x ∈ thickening (1 / 20) paramSet)
-    (hf01 : ∀ i, ‖f (zPart x) i‖ ≤ 1 ∧ ‖fderiv ℝ (fun y ↦ f y i) (zPart x)‖ ≤ 1) (k : Fin 2) :
-    ‖transPart f x - holoPart k x‖ ≤ 20 * (Fintype.card σ + 1) * (3 * Fintype.card σ + 1) := by
-  obtain ⟨hzx, hxd⟩ := bounds_of_mem_thickening hx
+    {R A : ℝ} (hR : 1 ≤ R) (hx : x ∈ thickening (1 / 20) (paramSet R))
+    (hfA : ∀ i, ‖f (zPart x) i‖ ≤ A ∧ ‖fderiv ℝ (fun y ↦ f y i) (zPart x)‖ ≤ A) (k : Fin 2) :
+    ‖transPart f x - holoPart k x‖ ≤ 2 * (Fintype.card σ + 1) *
+      ((3 * Fintype.card σ + 1) * A + (Fintype.card σ + 1) * (R + 1) ^ 3) := by
+  obtain ⟨hzx, hxd⟩ := bounds_of_mem_thickening hR hx
   have hz2 : ‖zPart x‖ ≤ 2 := by rw [mem_ball_zero_iff] at hzx; linarith
-  refine (PiLp.norm_le_card_mul_of_norm_apply_le (B := 10 * (3 * Fintype.card σ + 1))
-    fun q ↦ ?_).trans_eq (by simp [Fintype.card_prod, Fintype.card_option]; ring)
+  refine (PiLp.norm_le_card_mul_of_norm_apply_le (B := (3 * Fintype.card σ + 1) * A +
+    (Fintype.card σ + 1) * (R + 1) ^ 3) fun q ↦ ?_).trans_eq
+    (by simp [Fintype.card_prod, Fintype.card_option])
   rw [PiLp.sub_apply, transPart_apply]
   refine (norm_sub_le _ _).trans ?_
   have h1 := (PiLp.norm_apply_le _ q.2).trans
-    (norm_transversalityMap_le (hf01 q.1).1 (hf01 q.1).2 hz2)
-  have h2 := norm_holoPart_le (k := k) hxd q
+    (norm_transversalityMap_le (hfA q.1).1 (hfA q.1).2 hz2)
+  have h2 := norm_holoPart_le (k := k) (by linarith) hxd q
   linarith
 
 /-- Row `i` of `G_k(x) - w`, for `x = (z, λ, v)` with `|z| ≤ 1`, is bounded by `n + 2` times the
@@ -347,12 +351,12 @@ private theorem norm_transPart_sub_holoPart_sub_apply_le
   rw [hq]
   refine (PiLp.norm_apply_le _ o).trans ((norm_transversalityMap_sub_le hdfi hz w'').trans ?_)
   rw [hval, wirtingerDeriv_sub_const_sub_sum_mul hdfi, hsplit, sub_add_eq_sub_sub]
-/-- The witness of the estimate: a point `(z, μ, v)` of the parameter set whose coordinates `v`
-are the values of a covector `B` on the standard basis. -/
+/-- The witness of the estimate: a point `(z, μ, v)` of the parameter set `paramSet R` whose
+coordinates `v` are the values of a covector `B` on the standard basis. -/
 private theorem exists_mem_paramSet_sum_smul_proj_eq {z : EuclideanSpace ℂ σ} (hz : ‖z‖ ≤ 1)
-    {μ : ℂ} (hμ : ‖μ‖ ≤ 2) (B : EuclideanSpace ℂ σ →L[ℂ] ℂ)
-    (hB : ∀ j, ‖B (EuclideanSpace.single j 1)‖ ≤ 2) :
-    ∃ x ∈ paramSet, zPart x = z ∧ x (Sum.inr none) = μ ∧
+    {R : ℝ} {μ : ℂ} (hμ : ‖μ‖ ≤ R) (B : EuclideanSpace ℂ σ →L[ℂ] ℂ)
+    (hB : ∀ j, ‖B (EuclideanSpace.single j 1)‖ ≤ R) :
+    ∃ x ∈ paramSet R, zPart x = z ∧ x (Sum.inr none) = μ ∧
       ∑ j, x (Sum.inr (some j)) • EuclideanSpace.proj (𝕜 := ℂ) j = B := by
   set x : EuclideanSpace ℂ (σ ⊕ Option σ) := WithLp.toLp 2 (Sum.elim (fun j ↦ z j)
     (fun o ↦ Option.elim o μ fun j ↦ B (EuclideanSpace.single j 1)))
@@ -365,18 +369,20 @@ private theorem exists_mem_paramSet_sum_smul_proj_eq {z : EuclideanSpace ℂ σ}
 
 /-- The heart of the estimate: if at a point `z` of the closed unit ball `|f_w(z)_i| < 2 ε` for both
 rows and `‖A† y‖ < ε ‖y‖` for `A = ∂f_w(z)`, given by its rows, and `|y a| ≤ |y b|`, then some point
-`x` of the parameter set has `G_a(x)` within `2 (n + 1) (n + 2) 2 ε` of `w`. -/
+`x` of the parameter set `paramSet (A' + 1)`, for a bound `A'` on `‖Df_i(z)‖`, has `G_a(x)` within
+`2 (n + 1) (n + 2) 2 ε` of `w`. -/
 private theorem exists_mem_paramSet_norm_sub_lt
     {f : EuclideanSpace ℂ σ → EuclideanSpace ℂ (Fin 2)} {z : EuclideanSpace ℂ σ} (hz : ‖z‖ ≤ 1)
     (hdfi : ∀ i, DifferentiableAt ℝ (fun y ↦ f y i) z)
-    (hfd : ∀ i, ‖fderiv ℝ (fun y ↦ f y i) z‖ ≤ 1) {w : EuclideanSpace ℂ (Fin 2 × Option σ)}
+    {A' : ℝ} (hfd : ∀ i, ‖fderiv ℝ (fun y ↦ f y i) z‖ ≤ A')
+    {w : EuclideanSpace ℂ (Fin 2 × Option σ)}
     (hw : ‖w‖ ≤ 1) {ε : ℝ} (hfw : ∀ i, ‖f z i - w (i, none) - ∑ j, w (i, some j) * z j‖ < 2 * ε)
     (A : EuclideanSpace ℂ σ →L[ℂ] EuclideanSpace ℂ (Fin 2))
     (hA : ∀ i, (EuclideanSpace.proj i).comp A =
       wirtingerDeriv (fun y ↦ f y i) z - ∑ j, w (i, some j) • EuclideanSpace.proj (𝕜 := ℂ) j)
     {y : EuclideanSpace ℂ (Fin 2)} (hy : ‖adjoint A y‖ < ε * ‖y‖) {a b : Fin 2} (hab : a ≠ b)
     (hyab : ‖y a‖ ≤ ‖y b‖) :
-    ∃ x ∈ paramSet, ‖transPart f x - holoPart a x - w‖ <
+    ∃ x ∈ paramSet (A' + 1), ‖transPart f x - holoPart a x - w‖ <
       2 * (Fintype.card σ + 1) * ((Fintype.card σ + 2) * (2 * ε)) := by
   -- Since `‖A† y‖ < ε ‖y‖`, both `y` and `ε` are nonzero.
   have hy0 : 0 < ‖y‖ := by
@@ -392,7 +398,7 @@ private theorem exists_mem_paramSet_norm_sub_lt
     simp only [μ, norm_neg, norm_div, Complex.norm_conj]
     exact div_le_one_of_le₀ hyab (norm_nonneg _)
   set Aa := (EuclideanSpace.proj (𝕜 := ℂ) a).comp A
-  have hAa (j : σ) : ‖Aa (EuclideanSpace.single j 1)‖ ≤ 2 := by
+  have hAa (j : σ) : ‖Aa (EuclideanSpace.single j 1)‖ ≤ A' + 1 := by
     have h' : Aa (EuclideanSpace.single j 1) =
         wirtingerDeriv (fun y ↦ f y a) z (EuclideanSpace.single j 1) - w (a, some j) := by
       simp [Aa, hA a]
@@ -400,9 +406,10 @@ private theorem exists_mem_paramSet_norm_sub_lt
     have hwj : ‖w (a, some j)‖ ≤ 1 := (PiLp.norm_apply_le _ _).trans hw
     have := (norm_wirtingerDeriv_apply_single_le _ z j).trans (hfd a)
     calc _ ≤ _ := norm_sub_le _ _
-      _ ≤ 2 := by linarith
+      _ ≤ A' + 1 := by linarith
+  have hA'0 : 0 ≤ A' := (norm_nonneg _).trans (hfd a)
   obtain ⟨x, hxS, hxz, hxl, hv⟩ :=
-    exists_mem_paramSet_sum_smul_proj_eq hz (hμ.trans one_le_two) Aa hAa
+    exists_mem_paramSet_sum_smul_proj_eq hz (hμ.trans (by linarith)) Aa hAa
   refine ⟨x, hxS, ?_⟩
   -- Each coordinate of `G_a(x) - w` is below `(n + 2) 2 ε`: on row `a` the rank-one matrix of `x`
   -- is row `a` of `A`, and on row `b` it is within `ε` of row `b` of `A` by the linear algebra.
@@ -429,122 +436,38 @@ private theorem exists_mem_paramSet_norm_sub_lt
         Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun q _ ↦ hrow q
     _ = _ := by simp [Fintype.card_prod, Fintype.card_option]
 
-/-- The hypotheses of the avoidance estimate for `G_k = transPart f - holoPart k`: on the
-thickening of the parameter set it is `C¹`, it is bounded by `20 (n + 1) (3 n + 1)`, and its `∂̄`
-on each standard basis vector is bounded by `2 (n + 1) (3 n + 1) ε`. -/
+/-- The hypotheses of the avoidance estimate for `G_k = transPart f - holoPart k`, for `f`
+bounded in `C¹` by `A`: on the thickening of the parameter set `paramSet R` it is `C¹`, it is
+bounded by `2 (n + 1) ((3 n + 1) A + (n + 1) (R + 1)³)`, and its `∂̄` on each standard basis
+vector is bounded by `2 (n + 1) (3 n + 1) ε`. -/
 private theorem transPart_sub_holoPart_bounds
-    {f : EuclideanSpace ℂ σ → EuclideanSpace ℂ (Fin 2)} {ε : ℝ}
+    {f : EuclideanSpace ℂ σ → EuclideanSpace ℂ (Fin 2)} {ε R A : ℝ} (hR : 1 ≤ R)
     (hf : ∀ z ∈ ball 0 (11 / 10), ContDiffAt ℝ 2 f z)
-    (hf01 : ∀ z ∈ ball 0 (11 / 10), ‖f z‖ ≤ 1 ∧ ‖fderiv ℝ f z‖ ≤ 1)
+    (hfA : ∀ z ∈ ball 0 (11 / 10), ‖f z‖ ≤ A ∧ ‖fderiv ℝ f z‖ ≤ A)
     (hdbar : ∀ z ∈ ball 0 (11 / 10), ‖conjWirtingerDeriv f z‖ ≤ ε ∧
       ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤ ε * ‖b‖)
-    (k : Fin 2) {x : EuclideanSpace ℂ (σ ⊕ Option σ)} (hx : x ∈ thickening (1 / 20) paramSet) :
+    (k : Fin 2) {x : EuclideanSpace ℂ (σ ⊕ Option σ)}
+    (hx : x ∈ thickening (1 / 20) (paramSet R)) :
     ContDiffAt ℝ 1 (transPart f - holoPart k) x ∧
-      ‖transPart f x - holoPart k x‖ ≤ 20 * (Fintype.card σ + 1) * (3 * Fintype.card σ + 1) ∧
+      ‖transPart f x - holoPart k x‖ ≤ 2 * (Fintype.card σ + 1) *
+        ((3 * Fintype.card σ + 1) * A + (Fintype.card σ + 1) * (R + 1) ^ 3) ∧
       ∀ d : σ ⊕ Option σ,
         ‖conjWirtingerDeriv (transPart f - holoPart k) x (EuclideanSpace.single d 1)‖ ≤
           2 * (Fintype.card σ + 1) * ((3 * Fintype.card σ + 1) * ε) := by
-  obtain ⟨hzx, -⟩ := bounds_of_mem_thickening hx
+  obtain ⟨hzx, -⟩ := bounds_of_mem_thickening hR hx
   have hz2 : ‖zPart x‖ ≤ 2 := by rw [mem_ball_zero_iff] at hzx; linarith
   have hcomp (i : Fin 2) :=
-    component_bounds (hf _ hzx) (hf01 _ hzx) (hdbar _ hzx) i
+    component_bounds (hf _ hzx) (hfA _ hzx) (hdbar _ hzx) i
   have hT := contDiffAt_transPart (hf _ hzx)
   have hH := contDiff_holoPart (σ := σ) k
   refine ⟨hT.sub (hH.restrict_scalars ℝ).contDiffAt,
-    norm_transPart_sub_holoPart_le hx (fun i ↦ ⟨(hcomp i).2.1, (hcomp i).2.2.1⟩) k, fun d ↦ ?_⟩
+    norm_transPart_sub_holoPart_le hR hx (fun i ↦ ⟨(hcomp i).2.1, (hcomp i).2.2.1⟩) k, fun d ↦ ?_⟩
   have hdH : DifferentiableAt ℂ (holoPart k) x := (hH.differentiable one_ne_zero) x
   rw [conjWirtingerDeriv_sub (hT.differentiableAt one_ne_zero) (hdH.restrictScalars ℝ),
     hdH.conjWirtingerDeriv_eq_zero, sub_zero]
   simpa only [PiLp.norm_single, norm_one, mul_one] using
     norm_conjWirtingerDeriv_transPart_le (hf _ hzx) (fun i ↦ (hcomp i).2.2.2.1)
       (fun i ↦ (hcomp i).2.2.2.2) hz2 (EuclideanSpace.single d 1)
-
-omit [DecidableEq σ] in
-/-- **Local quantitative transversality for maps to `ℂ²`.** There are an exponent `p > 0`,
-depending only on `n = card σ`, and `δ₀ > 0` such that the following holds for `0 < δ < δ₀`, with
-`ε = δ / (log (1 / δ)) ^ p`. Let `f : ℂⁿ → ℂ²` be `C²` on the ball of radius `11 / 10`, with
-`|f| ≤ 1` and `‖Df‖ ≤ 1` there, and with `‖∂̄f‖ ≤ ε` and `‖D(∂̄f(·) b)‖ ≤ ε ‖b‖` for all `b`
-there. Then some `w ∈ ℂ^(2 × (n + 1))`, indexed by `Fin 2 × Option σ`, has `‖w‖ ≤ δ` and, for
-`f_w(z)_i = f(z)_i - w (i, none) - Σ_j w (i, some j) z_j`, at every point `z` of the closed unit
-ball either `ε ≤ |f_w z|` or `ε ‖y‖ ≤ ‖∂f_w(z)† y‖` for every `y ∈ ℂ²`. -/
-theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le :
-    ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
-      ∀ f : EuclideanSpace ℂ σ → EuclideanSpace ℂ (Fin 2),
-        (∀ z ∈ ball 0 (11 / 10), ContDiffAt ℝ 2 f z) →
-        (∀ z ∈ ball 0 (11 / 10), ‖f z‖ ≤ 1 ∧ ‖fderiv ℝ f z‖ ≤ 1) →
-        (∀ z ∈ ball 0 (11 / 10), ‖conjWirtingerDeriv f z‖ ≤ δ / Real.log (1 / δ) ^ p ∧
-          ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤
-            δ / Real.log (1 / δ) ^ p * ‖b‖) →
-        ∃ w : EuclideanSpace ℂ (Fin 2 × Option σ), ‖w‖ ≤ δ ∧ ∀ z ∈ closedBall 0 1,
-          δ / Real.log (1 / δ) ^ p ≤
-              ‖f z - WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * z j)‖ ∨
-            ∀ y, δ / Real.log (1 / δ) ^ p * ‖y‖ ≤
-              ‖adjoint (wirtingerDeriv (fun u ↦ f u -
-                WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * u j)) z) y‖ := by
-  classical
-  -- The constants: the avoidance estimate for two maps on the parameter set, with the bound
-  -- `C`, which bounds `|G_k|` and absorbs the other constants, gives `p` and `δ₀`.
-  set n := Fintype.card σ
-  have hι : Fintype.card (Fin 2 × Option σ) = Fintype.card (σ ⊕ Option σ) + 1 := by
-    simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_sum, Fintype.card_option]
-    ring
-  have hS₀ : (⋃ _k : Fin 2, paramSet (σ := σ)).Nonempty :=
-    ⟨0, Set.mem_iUnion.2 ⟨0, by simp [paramSet]⟩⟩
-  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg _
-  set C : ℝ := 20 * (n + 1) * (3 * n + 2)
-  obtain ⟨p, hp, δ₀, hδ₀, hδ₀1, havoid⟩ := exists_norm_le_lt_infDist_iUnion_image_of_norm_le hι
-    (κ := Fin 2) (S := fun _ ↦ paramSet) (fun _ ↦ isCompact_paramSet) hS₀ (r := 1 / 20)
-    (by norm_num) C
-  refine ⟨p, hp, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hf01 hdbar ↦ ?_⟩
-  have hδ1 : δ < 1 := hδδ₀.trans_le hδ₀1
-  obtain ⟨hL, havoid⟩ := havoid δ hδ hδδ₀
-  set ε := δ / Real.log (1 / δ) ^ p
-  have hε0 : 0 < ε := div_pos hδ (pow_pos hL _)
-  have hcomp {z : EuclideanSpace ℂ σ} (hz : z ∈ ball 0 (11 / 10)) (i : Fin 2) :=
-    component_bounds (hf z hz) (hf01 z hz) (hdbar z hz) i
-  -- The avoidance estimate for the two maps `G_k` gives `w`.
-  obtain ⟨w, hw, hdist⟩ := havoid (fun k ↦ transPart f - holoPart k)
-    (fun k x hx ↦ (transPart_sub_holoPart_bounds hf hf01 hdbar k hx).1)
-    (fun k x hx ↦ (transPart_sub_holoPart_bounds hf hf01 hdbar k hx).2.1.trans
-      (by simp only [C]; nlinarith))
-    (fun k x hx d ↦ ((transPart_sub_holoPart_bounds hf hf01 hdbar k hx).2.2 d).trans <| by
-      simp only [C]
-      nlinarith [mul_nonneg hn hε0.le, mul_nonneg (mul_nonneg hn hn) hε0.le])
-  refine ⟨w, hw, fun z hz ↦ ?_⟩
-  have hzB : z ∈ ball (0 : EuclideanSpace ℂ σ) (11 / 10) :=
-    closedBall_subset_ball (by norm_num) hz
-  have hdfi (i : Fin 2) : DifferentiableAt ℝ (fun y ↦ f y i) z :=
-    (hcomp hzB i).1.differentiableAt two_ne_zero
-  have hA (i : Fin 2) := proj_comp_wirtingerDeriv_sub_const_sub_sum_mul
-    ((hf z hzB).differentiableAt two_ne_zero) (fun i ↦ w (i, none)) (fun i j ↦ w (i, some j)) i
-  -- At `z`, either `|f_w z| ≥ ε`, or suppose `‖∂f_w(z)† y‖ < ε ‖y‖` for some `y`.
-  by_cases h1 : ε ≤ ‖f z - WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * z j)‖
-  · exact Or.inl h1
-  refine Or.inr fun y ↦ ?_
-  by_contra hy
-  rw [not_le] at h1 hy
-  have hfw (i : Fin 2) : ‖f z i - w (i, none) - ∑ j, w (i, some j) * z j‖ < 2 * ε := by
-    have := (PiLp.norm_apply_le
-      (f z - WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * z j)) i).trans_lt h1
-    rw [PiLp.sub_apply, PiLp.toLp_apply, ← sub_sub] at this
-    linarith
-  -- Then, for the index `b` where `|y|` is larger, `G_a` comes within `C ε` of `w`, against
-  -- the choice of `w`.
-  have hlt : ∀ a b : Fin 2, a ≠ b → ‖y a‖ ≤ ‖y b‖ → False := fun a b hab hyab ↦ by
-    obtain ⟨x, hxS, hx⟩ := exists_mem_paramSet_norm_sub_lt (mem_closedBall_zero_iff.1 hz) hdfi
-      (fun i ↦ (hcomp hzB i).2.2.1) (hw.trans hδ1.le) hfw _ hA hy hab hyab
-    have h1' : C * ε < ‖transPart f x - holoPart a x - w‖ := by
-      rw [← dist_eq_norm']
-      exact hdist.trans_le (infDist_le_dist_of_mem
-        (Set.mem_iUnion.2 ⟨a, Set.mem_image_of_mem _ hxS⟩))
-    have hCε : 2 * (n + 1) * ((n + 2) * (2 * ε)) ≤ C * ε := by
-      have : 0 ≤ n * (n + 1) * ε := by positivity
-      simp only [C]
-      nlinarith
-    linarith
-  rcases le_total ‖y 0‖ ‖y 1‖ with h | h
-  · exact hlt 0 1 (by decide) h
-  · exact hlt 1 0 (by decide) h
 
 omit [DecidableEq σ] in
 /-- **Local quantitative transversality for maps to `ℂ²` with a `C¹` bound `A`.** For every
@@ -570,49 +493,101 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le_of_one_le {A
             ∀ y, δ / Real.log (1 / δ) ^ p * ‖y‖ ≤
               ‖adjoint (wirtingerDeriv (fun u ↦ f u -
                 WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * u j)) z) y‖ := by
-  obtain ⟨p, -, δ₁, hδ₁, H⟩ := exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le (σ := σ)
-  obtain ⟨δ₀, hδ₀, hsmall⟩ :=
-    exists_pos_forall_mul_div_log_pow_le (c := 1) (C := 1) one_pos hδ₁ hA p
-  refine ⟨p + 1, Nat.succ_pos _, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hfA hdbar ↦ ?_⟩
-  obtain ⟨hδA, hL, hε⟩ := hsmall δ hδ hδδ₀
-  simp only [one_mul] at hε
-  set ε := δ / Real.log (1 / δ) ^ (p + 1)
-  set ε' := δ / A / Real.log (1 / (δ / A)) ^ p
-  have hA0 : 0 < A := by linarith
-  have hε0 : 0 ≤ ε := by positivity
-  have hεA : A⁻¹ * ε ≤ ε' :=
-    (mul_le_of_le_one_left hε0 (inv_le_one_of_one_le₀ hA)).trans hε
-  -- The estimate for `A = 1` applies to `c • f` for `c = A⁻¹`, with the parameter `δ / A`.
-  obtain ⟨hf', hfA', hdbar'⟩ := bounds_ofReal_inv_smul hA hεA hf hfA hdbar
-  obtain ⟨w', hw', hw'z⟩ := H (δ / A) (by positivity) hδA _ hf' hfA' hdbar'
-  set c : ℂ := ((A⁻¹ : ℝ) : ℂ)
-  have hc : ‖c‖ = A⁻¹ := by rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  refine ⟨(A : ℂ) • w', ?_, fun z hz ↦ ?_⟩
-  · rwa [norm_smul, Complex.norm_real, Real.norm_of_nonneg hA0.le, ← le_div_iff₀' hA0]
-  -- The affine correction of `c • f` by `w'` is `c` times that of `f` by `A • w'`.
-  have hcomp : (fun u ↦ (c • f) u -
-      WithLp.toLp 2 (fun i ↦ w' (i, none) + ∑ j, w' (i, some j) * u j)) =
-      c • fun u ↦ f u - WithLp.toLp 2 (fun i ↦ ((A : ℂ) • w') (i, none) +
-        ∑ j, ((A : ℂ) • w') (i, some j) * u j) := by
-    have hA' : (A : ℂ) ≠ 0 := by exact_mod_cast hA0.ne'
-    ext u i
-    simp only [c, Pi.smul_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, mul_sub, mul_add,
-      Finset.mul_sum]
-    push_cast
-    simp only [← mul_assoc, inv_mul_cancel₀ hA', one_mul]
-  have hle : ∀ x : ℝ, 0 ≤ x → A⁻¹ * x ≤ x := fun x hx ↦
-    mul_le_of_le_one_left hx (inv_le_one_of_one_le₀ hA)
-  rcases hw'z z hz with h | h
-  · left
-    rw [congrFun hcomp z, Pi.smul_apply, norm_smul, hc] at h
-    exact hε.trans (h.trans (hle _ (norm_nonneg _)))
-  · right
-    intro y
-    have h' := h y
-    rw [hcomp, wirtingerDeriv_const_smul, LinearIsometryEquiv.map_smulₛₗ, smul_apply, norm_smul,
-      RCLike.norm_conj, hc] at h'
-    calc ε * ‖y‖ ≤ ε' * ‖y‖ := mul_le_mul_of_nonneg_right hε (norm_nonneg _)
-      _ ≤ _ := h'.trans (hle _ (norm_nonneg _))
+  classical
+  -- The constants: the avoidance estimate for two maps on the parameter set `paramSet (A + 1)`,
+  -- with the bound `C`, which bounds `|G_k|` and absorbs the other constants, gives `p` and `δ₀`.
+  set n := Fintype.card σ
+  have hι : Fintype.card (Fin 2 × Option σ) = Fintype.card (σ ⊕ Option σ) + 1 := by
+    simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_sum, Fintype.card_option]
+    ring
+  have hR : 1 ≤ A + 1 := by linarith
+  have hS₀ : (⋃ _k : Fin 2, paramSet (σ := σ) (A + 1)).Nonempty :=
+    ⟨0, Set.mem_iUnion.2 ⟨0, by simp [paramSet]; linarith⟩⟩
+  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg _
+  set C : ℝ := 2 * (n + 1) * ((3 * n + 1) * A + (n + 1) * (A + 1 + 1) ^ 3 + 2 * (n + 2))
+  obtain ⟨p, hp, δ₀, hδ₀, hδ₀1, havoid⟩ := exists_norm_le_lt_infDist_iUnion_image_of_norm_le hι
+    (κ := Fin 2) (S := fun _ ↦ paramSet (A + 1)) (fun _ ↦ isCompact_paramSet hR) hS₀
+    (r := 1 / 20) (by norm_num) C
+  refine ⟨p, hp, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hfA hdbar ↦ ?_⟩
+  have hδ1 : δ < 1 := hδδ₀.trans_le hδ₀1
+  obtain ⟨hL, havoid⟩ := havoid δ hδ hδδ₀
+  set ε := δ / Real.log (1 / δ) ^ p
+  have hε0 : 0 < ε := div_pos hδ (pow_pos hL _)
+  have hcomp {z : EuclideanSpace ℂ σ} (hz : z ∈ ball 0 (11 / 10)) (i : Fin 2) :=
+    component_bounds (hf z hz) (hfA z hz) (hdbar z hz) i
+  have hA3 : 0 ≤ (n + 1) * (A + 1 + 1) ^ 3 := by positivity
+  -- The avoidance estimate for the two maps `G_k` gives `w`.
+  obtain ⟨w, hw, hdist⟩ := havoid (fun k ↦ transPart f - holoPart k)
+    (fun k x hx ↦ (transPart_sub_holoPart_bounds hR hf hfA hdbar k hx).1)
+    (fun k x hx ↦ (transPart_sub_holoPart_bounds hR hf hfA hdbar k hx).2.1.trans
+      (by simp only [C]; nlinarith [hn]))
+    (fun k x hx d ↦ ((transPart_sub_holoPart_bounds hR hf hfA hdbar k hx).2.2 d).trans <| by
+      have : (3 * n + 1) * ε ≤
+          ((3 * n + 1) * A + (n + 1) * (A + 1 + 1) ^ 3 + 2 * (n + 2)) * ε :=
+        mul_le_mul_of_nonneg_right (by nlinarith) hε0.le
+      simp only [C]
+      nlinarith)
+  refine ⟨w, hw, fun z hz ↦ ?_⟩
+  have hzB : z ∈ ball (0 : EuclideanSpace ℂ σ) (11 / 10) :=
+    closedBall_subset_ball (by norm_num) hz
+  have hdfi (i : Fin 2) : DifferentiableAt ℝ (fun y ↦ f y i) z :=
+    (hcomp hzB i).1.differentiableAt two_ne_zero
+  have hA' (i : Fin 2) := proj_comp_wirtingerDeriv_sub_const_sub_sum_mul
+    ((hf z hzB).differentiableAt two_ne_zero) (fun i ↦ w (i, none)) (fun i j ↦ w (i, some j)) i
+  -- At `z`, either `|f_w z| ≥ ε`, or suppose `‖∂f_w(z)† y‖ < ε ‖y‖` for some `y`.
+  by_cases h1 : ε ≤ ‖f z - WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * z j)‖
+  · exact Or.inl h1
+  refine Or.inr fun y ↦ ?_
+  by_contra hy
+  rw [not_le] at h1 hy
+  have hfw (i : Fin 2) : ‖f z i - w (i, none) - ∑ j, w (i, some j) * z j‖ < 2 * ε := by
+    have := (PiLp.norm_apply_le
+      (f z - WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * z j)) i).trans_lt h1
+    rw [PiLp.sub_apply, PiLp.toLp_apply, ← sub_sub] at this
+    linarith
+  -- Then, for the index `b` where `|y|` is larger, `G_a` comes within `C ε` of `w`, against
+  -- the choice of `w`.
+  have hlt : ∀ a b : Fin 2, a ≠ b → ‖y a‖ ≤ ‖y b‖ → False := fun a b hab hyab ↦ by
+    obtain ⟨x, hxS, hx⟩ := exists_mem_paramSet_norm_sub_lt (mem_closedBall_zero_iff.1 hz) hdfi
+      (fun i ↦ (hcomp hzB i).2.2.1) (hw.trans hδ1.le) hfw _ hA' hy hab hyab
+    have h1' : C * ε < ‖transPart f x - holoPart a x - w‖ := by
+      rw [← dist_eq_norm']
+      exact hdist.trans_le (infDist_le_dist_of_mem
+        (Set.mem_iUnion.2 ⟨a, Set.mem_image_of_mem _ hxS⟩))
+    have hCε : 2 * (n + 1) * ((n + 2) * (2 * ε)) ≤ C * ε := by
+      have : 0 ≤ ((3 * n + 1) * A + (n + 1) * (A + 1 + 1) ^ 3) * ε := by
+        have : 0 ≤ A := by linarith
+        positivity
+      simp only [C]
+      nlinarith
+    linarith
+  rcases le_total ‖y 0‖ ‖y 1‖ with h | h
+  · exact hlt 0 1 (by decide) h
+  · exact hlt 1 0 (by decide) h
+
+omit [DecidableEq σ] in
+/-- **Local quantitative transversality for maps to `ℂ²`.** There are an exponent `p > 0`,
+depending only on `n = card σ`, and `δ₀ > 0` such that the following holds for `0 < δ < δ₀`, with
+`ε = δ / (log (1 / δ)) ^ p`. Let `f : ℂⁿ → ℂ²` be `C²` on the ball of radius `11 / 10`, with
+`|f| ≤ 1` and `‖Df‖ ≤ 1` there, and with `‖∂̄f‖ ≤ ε` and `‖D(∂̄f(·) b)‖ ≤ ε ‖b‖` for all `b`
+there. Then some `w ∈ ℂ^(2 × (n + 1))`, indexed by `Fin 2 × Option σ`, has `‖w‖ ≤ δ` and, for
+`f_w(z)_i = f(z)_i - w (i, none) - Σ_j w (i, some j) z_j`, at every point `z` of the closed unit
+ball either `ε ≤ |f_w z|` or `ε ‖y‖ ≤ ‖∂f_w(z)† y‖` for every `y ∈ ℂ²`. -/
+theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le :
+    ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
+      ∀ f : EuclideanSpace ℂ σ → EuclideanSpace ℂ (Fin 2),
+        (∀ z ∈ ball 0 (11 / 10), ContDiffAt ℝ 2 f z) →
+        (∀ z ∈ ball 0 (11 / 10), ‖f z‖ ≤ 1 ∧ ‖fderiv ℝ f z‖ ≤ 1) →
+        (∀ z ∈ ball 0 (11 / 10), ‖conjWirtingerDeriv f z‖ ≤ δ / Real.log (1 / δ) ^ p ∧
+          ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤
+            δ / Real.log (1 / δ) ^ p * ‖b‖) →
+        ∃ w : EuclideanSpace ℂ (Fin 2 × Option σ), ‖w‖ ≤ δ ∧ ∀ z ∈ closedBall 0 1,
+          δ / Real.log (1 / δ) ^ p ≤
+              ‖f z - WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * z j)‖ ∨
+            ∀ y, δ / Real.log (1 / δ) ^ p * ‖y‖ ≤
+              ‖adjoint (wirtingerDeriv (fun u ↦ f u -
+                WithLp.toLp 2 (fun i ↦ w (i, none) + ∑ j, w (i, some j) * u j)) z) y‖ :=
+  exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le_of_one_le le_rfl
 
 /-! ### The estimate on `StdSpace ι`
 
