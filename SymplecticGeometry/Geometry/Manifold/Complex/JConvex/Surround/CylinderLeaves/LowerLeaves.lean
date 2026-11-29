@@ -38,8 +38,8 @@ smoothed minimum of the standard leaf and `c u + Q R`; this file shows that the 
   the curve (`monotone_cylinderCurve`, `deriv_cylinderCurve_neg`) and of the standard leaf. These
   do not need the curve to be `c u + Q`, so they hold at the ends of `[u₀, u₀ + η]` too, where
   the `u`-derivative sees the leaves on both sides.
-* `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve`: the
-  criterion over `R` at every `R > 0`
+* `isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_cylinderProfile`:
+  the criterion over `R` at every `R > 0`
   (`isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_add_of_monotone_deriv`).
 * `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq_of_le`: the leaves with
   `√((3 R_q) ^ 2 - u) / 8 + w ≤ c u`, which the data gives for `u ≤ u₀ + η / 3`, are standard
@@ -52,12 +52,19 @@ smoothed minimum of the standard leaf and `c u + Q R`; this file shows that the 
   standard clause, `ρ u R = √(R ^ 2 - u) / 8` at every `R ≥ 0` where `γ ≤ ρ u R` or
   `64 γ ^ 2 + u ≤ R ^ 2` (`smoothedMin_sqrt_sq_sub_div_eight_add_eq_of_le_or_le`). It needs
   `δ < γ / 20`, which the data does not state but which holds for every small `δ`.
+* `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_pos`: `0 < ρ u R` for
+  `u ≤ -32 δ²`, which `η ≤ 32 δ²` gives for `u ≤ u₀ + η`: the standard leaf is at least
+  `5 δ / 8`, and the smoothed minimum is the minimum when its arguments are `w` apart.
 
 The hypotheses are the conjuncts of `eventually_exists_cylinderLeafData` that the proofs use,
-with `C_L = 6 R_q` substituted. The radii are `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` and
-`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`; for `u₀ ≤ u ≤ u₀ + η` the data gives
-`R_p u = R₀ u = R_q`, as `u₀ + η < u_V < u_T`, and then `R_s u = C_L` by `smoothedMax_eq_left`,
-as `R_q + a + 6 δ / 5 + w_R ≤ C_L`.
+with `C_L = 6 R_q` substituted, and the values of the radii
+`R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` and
+`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`, which two lemmas derive from the data:
+
+* `SymplecticGeometry.smoothedMax_bendRadius_eq`: for `u₀ ≤ u ≤ u₀ + η`, `R_p u = R₀ u = R_q`, as
+  `u₀ + η < u_V < u_T`.
+* `SymplecticGeometry.smoothedMax_slopeStepRadius_eq`: then `R_s u = C_L` by
+  `smoothedMax_eq_left`, as `R_q + a + 6 δ / 5 + w_R ≤ C_L`.
 
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
@@ -87,20 +94,9 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_nonneg (hu : u < 0
     (hSd : Differentiable ℝ S) (hQ : Monotone Q) (hP : Monotone P) (hS : Monotone S) :
     0 ≤ deriv (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8)
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
-  have hq : DifferentiableAt ℝ
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R := by
-    have e : cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u = fun R ↦
-        c u + smoothedMin w_Q (Q R + 2 * w_Q) (P (R - R_p u) + S (R - R_s u) + V u + w_Q) -
-          smoothedMin w_Q (2 * w_Q) (V u + w_Q) :=
-      funext fun R ↦ cylinderCurve_def _ _ _ _ _ _ _
-    rw [e]
-    have h₁ : DifferentiableAt ℝ (fun R ↦ smoothedMin w_Q (Q R + 2 * w_Q)
-        (P (R - R_p u) + S (R - R_s u) + V u + w_Q)) R :=
-      (((contDiff_smoothedMin (n := 1) w_Q).differentiable one_ne_zero).differentiableAt).comp R
-        (((hQd R).add_const _).prodMk
-          ((((hPd.comp (differentiable_id.sub_const _)).add
-            (hSd.comp (differentiable_id.sub_const _))) R).add_const _ |>.add_const _))
-    exact (h₁.const_add _).sub_const _
+  have hq := differentiableAt_cylinderCurve_right w_Q (c := c) (V := V) (u := u) (hQd R)
+    (P := fun u R ↦ P (R - R_p u) + S (R - R_s u))
+    (((hPd.comp (differentiable_id.sub_const _)).add (hSd.comp (differentiable_id.sub_const _))) R)
   exact deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg hu hR hq
     (monotone_cylinderCurve w_Q c V u hQ (monotone_cylinderProfile hP hS _ _)).deriv_nonneg
 
@@ -122,6 +118,29 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_neg (hu : u < 0) (
   exact deriv_smoothedMin_sqrt_sub_div_eight_neg (by nlinarith)
     (deriv_cylinderCurve_neg w_Q hV hPu (antitone_cylinderProfile hP hS hRp hRs R).deriv_nonpos
       hc' hV')
+
+/-! ### The radii of the bend and of the slope step -/
+
+/-- **The bend radius up to `u₀ + η`.** Let `smoothedMax w_R (R₀ u) (ψ u (5 δ / 4) - a)` agree
+with `R₀ u` on `[u₀, u_T]`, and `R₀ = R_q` on `(-∞, u_V]`, with `u₀ + η < u_V < u_T`, as in
+`eventually_exists_cylinderLeafData`. Then for `u ∈ [u₀, u₀ + η]`, `u₀ = -64 δ²`, the bend
+radius `R_p u = smoothedMax w_R (R₀ u) (ψ u (5 δ / 4) - a)` is `R_q`. -/
+theorem smoothedMax_bendRadius_eq {w_R η u_V u_T : ℝ} {R₀ : ℝ → ℝ} {ψ : ℝ → ℝ → ℝ}
+    (hmax : EqOn (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) R₀
+      (Icc (-64 * δ ^ 2) u_T))
+    (hR₀ : EqOn R₀ (fun _ ↦ R_q) (Iic u_V)) (hηV : -64 * δ ^ 2 + η < u_V) (hVT : u_V < u_T)
+    (hu : u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + η)) :
+    smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) = R_q :=
+  (hmax ⟨hu.1, by linarith [hu.2]⟩).trans (hR₀ (mem_Iic.2 (by linarith [hu.2])))
+
+/-- **The radius of the slope step up to `u₀ + η`.** Let `0 < w_R ≤ δ / 100`, `a ≤ δ`
+and `R_q = 8 (r₀ + 2 δ)` with `0 ≤ r₀`, as in `eventually_exists_cylinderLeafData`. Then where
+`R_p u = R_q`, the radius `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)` of the slope step,
+with `C_L = 6 R_q`, is `C_L`. -/
+theorem smoothedMax_slopeStepRadius_eq {w_R r₀ : ℝ} (hw_R : 0 < w_R)
+    (hw_Rδ : w_R ≤ δ / 100) (haδ : a ≤ δ) (hr₀ : 0 ≤ r₀) (hR_q : R_q = 8 * (r₀ + 2 * δ)) :
+    smoothedMax w_R (6 * R_q) (R_q + a + 6 * δ / 5) = 6 * R_q :=
+  smoothedMax_eq_left hw_R (by rw [hR_q]; linarith)
 
 /-! ### The curve is `c u + Q` -/
 
@@ -166,12 +185,14 @@ theorem cylinderCurve_cylinderProfile_eq_add (hR_p : R_p u = R_q) (hR_s : R_s u 
 
 /-! ### The clauses of the leaves -/
 
+omit hQd in
 /-- **The leaves up to `u₀ + η` are shapes over `R`.** Let the profiles, `R_p u`, `R_s u` and
 `V u` be as in `cylinderCurve_cylinderProfile_eq_add`, with `Q` of class `C²`, `Q ≥ 0`,
 `(x - 3 R_q) / 2 ≤ Q x` and `Q'' ≤ 1 / (2 R_q)` up to `6 R_q + δ`. Let `0 < w ≤ δ / 16`,
 `-64 δ² ≤ u ≤ u₃'` with `16 w ≤ √(-u₃')`, and `0 < c u`. Then at every `R > 0` the leaf
 `R ↦ smoothedMin w (√(R ^ 2 - u) / 8) (q u R)` satisfies the criterion over `R`. -/
-theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve {u₃' R : ℝ}
+theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_cylinderProfile
+    {u₃' R : ℝ}
     (hR_p : R_p u = R_q) (hR_s : R_s u ≤ 6 * R_q) (hV : V u = 2 * w_Q + δ / 160)
     (hw : 0 < w) (hwδ : w ≤ δ / 16) (hu₀ : -(64 * δ ^ 2) ≤ u) (hu : u ≤ u₃')
     (hwu : w ≤ √(-u₃') / 16) (hc : 0 < c u) (hQ : ContDiff ℝ 2 Q)
@@ -180,7 +201,7 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve {u�
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8)
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
   simp only [cylinderCurve_cylinderProfile_eq_add hw_Q hδ ha haδ hR_q hPd hP' hP₀ hSd hS' hS''
-    hS₀ hQd hQ₀ hQm hQ'₁ hQ'₂ hQq hR_p hR_s hV]
+    hS₀ (hQ.differentiable (by norm_num)) hQ₀ hQm hQ'₁ hQ'₂ hQq hR_p hR_s hV]
   exact isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_add_of_monotone_deriv hδ hw hwδ
     (by linarith) hu₀ hu hwu hc hQ hQ₀ hQm hQ'₁ hQ'' hQge hQnn hR
 
@@ -237,6 +258,31 @@ theorem smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq_of_le_or_le {r₀ γ 
     hQ₀ hQm hQ'₁ hQ'₂ hQq hR_p hR_s hV] at h ⊢
   exact smoothedMin_sqrt_sq_sub_div_eight_add_eq_of_le_or_le hr₀ hδ.le hR_q' hr₀γ hδγ hw hwδ hu hc
     hQge hR h
+
+/-- **The leaves up to `u₀ + η` are positive.** Let the profiles, `R_p u`, `R_s u` and `V u` be
+as in `cylinderCurve_cylinderProfile_eq_add`, with `Q ≥ 0`. If `0 < w ≤ δ / 16`,
+`u ≤ -32 δ²` (as `u ≤ u₀ + η` with `η ≤ 32 δ²`) and `0 < c u`, then the leaf
+`smoothedMin w (√(R ^ 2 - u) / 8) (q u R)` is positive at every `R`. -/
+theorem smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_pos {R : ℝ}
+    (hR_p : R_p u = R_q) (hR_s : R_s u ≤ 6 * R_q) (hV : V u = 2 * w_Q + δ / 160)
+    (hw : 0 < w) (hwδ : w ≤ δ / 16) (hu : u ≤ -(32 * δ ^ 2)) (hc : 0 < c u)
+    (hQnn : ∀ x, 0 ≤ Q x) :
+    0 < smoothedMin w (√(R ^ 2 - u) / 8)
+      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) := by
+  rw [cylinderCurve_cylinderProfile_eq_add hw_Q hδ ha haδ hR_q hPd hP' hP₀ hSd hS' hS'' hS₀ hQd
+    hQ₀ hQm hQ'₁ hQ'₂ hQq hR_p hR_s hV]
+  -- The standard leaf is at least `5 δ / 8`, as `-u ≥ 32 δ²`.
+  have hst : 5 * δ / 8 ≤ √(R ^ 2 - u) / 8 := by
+    have : 5 * δ ≤ √(R ^ 2 - u) := Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg R])
+    linarith
+  have hq : 0 < c u + Q R := by linarith [hQnn R]
+  by_cases h : c u + Q R < √(R ^ 2 - u) / 8 - w
+  · rw [smoothedMin_eq_min hw (by rw [abs_of_pos (by linarith)]; linarith)]
+    exact lt_min (by linarith) hq
+  · have := min_sub_le_smoothedMin hw (√(R ^ 2 - u) / 8) (c u + Q R)
+    have := le_min (show 5 * δ / 8 - w ≤ √(R ^ 2 - u) / 8 by linarith)
+      (show 5 * δ / 8 - w ≤ c u + Q R by linarith)
+    linarith
 
 end Profiles
 
