@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.
 public import SymplecticGeometry.Topology.FiberBundle.Basic
 public import Mathlib.Dynamics.Flow
 public import TauCeti.Geometry.Diffeomorphism.Group
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Topology.Connected.Clopen
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
@@ -827,15 +828,13 @@ theorem parallelTransportIn_curveConcat_comp_smoothTransition (hn : 1 ≤ n)
     hD.parallelTransportIn e e''
         (curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition)) 0 1 =
       hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
-  rw [hD.parallelTransportIn_curveConcat hn hf hfp
-      (hγ₁.comp Real.smoothTransition.contDiff.contMDiff)
-      (hγ₂.comp Real.smoothTransition.contDiff.contMDiff)
-      (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.one_of_one_le ht, h])
-      (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.zero_of_nonpos ht]) e''
-      (by rwa [comp_apply, Real.smoothTransition.zero]) hy,
-    hD.parallelTransportIn_comp hn hf hfp hγ₁ Real.smoothTransition.contDiff,
-    hD.parallelTransportIn_comp hn hf hfp hγ₂ Real.smoothTransition.contDiff,
-    Real.smoothTransition.zero, Real.smoothTransition.one]
+  have ht : γ₁ 1 ∈ e'.baseSet := h ▸ hy
+  funext v
+  rw [comp_apply, hD.parallelTransportIn_def e' e'' γ₂, ← h, ← e'.fiberInclusionMap_apply ht,
+    hD.fiberInclusionMap_parallelTransportIn hn hf hfp hγ₁ hs ht, e.fiberInclusionMap_apply hs,
+    parallelTransportIn_def, curveConcat_zero, comp_apply, Real.smoothTransition.zero,
+    hD.parallelTransport_curveConcat_comp_smoothTransition hn hf hfp hγ₁ hγ₂ h
+      (e.proj_symm_apply' hs)]
 
 /-- **Smoothness of transport in trivializations, in a family of curves and in its two times.**
 Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of
