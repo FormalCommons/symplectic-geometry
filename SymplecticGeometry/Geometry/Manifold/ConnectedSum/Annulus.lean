@@ -360,7 +360,7 @@ def annulusDiffeomorph :
     (f := fun ξ ↦ ⟨⟨ι ξ, mem_piece_of_mem_annulus hι.injective ξ.property⟩, ξ, ξ.property, rfl⟩)
     (IsLocalDiffeomorph.subtypeVal_comp_iff.1 <|
       IsLocalDiffeomorph.subtypeVal_comp_iff.1 <|
-        fun ξ ↦ (TauCeti.isLocalDiffeomorph_subtype_val ξ).comp (hg := hdι ξ))
+        (hdι.isLocalDiffeomorphOn _).comp_subtypeVal)
     ⟨fun _ _ h ↦ Subtype.ext <| hι.injective <| congrArg
         (fun x : overlap ι ε hι.continuous hι.isOpenMap ↦ ((x : piece ι ε hι.continuous) : M)) h,
       fun ⟨_, ξ, hξ, h⟩ ↦ ⟨⟨ξ, hξ⟩, Subtype.ext (Subtype.ext h)⟩⟩

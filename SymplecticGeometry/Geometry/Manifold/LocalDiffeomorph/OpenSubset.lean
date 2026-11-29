@@ -28,8 +28,9 @@ map that is a local diffeomorphism at each point of an open subset `U`, and maps
 subset `V`, restricts to a local diffeomorphism from `U` to `V`
 (`IsLocalDiffeomorphOn.mapsToRestrict`). Read as a map from `U` to `N`, without the open subset
 of the target, such a restriction is a local diffeomorphism too
-(`IsLocalDiffeomorphOn.comp_subtypeVal`); an example is a chart of the maximal atlas restricted
-to an open subset of its source.
+(`IsLocalDiffeomorphOn.comp_subtypeVal`). For instance, a chart of the maximal atlas restricted
+to an open subset of its source is one
+(`OpenPartialHomeomorph.isLocalDiffeomorph_restrict_of_mem_maximalAtlas`).
 
 For a partial diffeomorphism `Φ`, Tau Ceti's diffeomorphism
 `PartialDiffeomorph.toDiffeomorphSourceTarget` between its source and target, followed by the
@@ -82,6 +83,8 @@ diffeomorphism at each point of `U` (`Diffeomorph.isLocalDiffeomorphAt_of_coe_eq
   and maps it into an open subset, restricts to a local diffeomorphism between them.
 * `IsLocalDiffeomorphOn.comp_subtypeVal`: a map that is a local diffeomorphism on an open subset
   restricts to a local diffeomorphism from that subset.
+* `OpenPartialHomeomorph.isLocalDiffeomorph_restrict_of_mem_maximalAtlas`: a chart of the
+  maximal atlas, restricted to an open subset of its source, is a local diffeomorphism.
 * `isLocalDiffeomorph_inclusion`: the inclusion `U → W` of open subsets `U ≤ W` is a
   `C^n` local diffeomorphism.
 * `PartialDiffeomorph.restrOpen_target_eq_of_subset`: restricting a partial diffeomorphism to the
@@ -196,6 +199,23 @@ theorem mapsToRestrict {f : M → N} {U : Opens M} (hf : IsLocalDiffeomorphOn I 
     (hf.comp_subtypeVal x).congr_of_eventuallyEq (Filter.Eventually.of_forall h.val_restrict_apply)
 
 end IsLocalDiffeomorphOn
+
+namespace OpenPartialHomeomorph
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H]
+  {I : ModelWithCorners 𝕜 E H} {n : WithTop ℕ∞}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- A chart `e` of the `C^n` maximal atlas of `M`, restricted to an open subset `U` of its source,
+is a `C^n` local diffeomorphism from `U` to the model space. -/
+theorem isLocalDiffeomorph_restrict_of_mem_maximalAtlas {e : OpenPartialHomeomorph M H}
+    (he : e ∈ IsManifold.maximalAtlas I n M) {U : Opens M} (hU : (U : Set M) ⊆ e.source) :
+    IsLocalDiffeomorph I I n (fun x : U ↦ e x) :=
+  IsLocalDiffeomorphOn.comp_subtypeVal fun x ↦
+    e.isLocalDiffeomorphAt_of_mem_maximalAtlas he (hU x.property)
+
+end OpenPartialHomeomorph
 
 namespace PartialDiffeomorph
 
