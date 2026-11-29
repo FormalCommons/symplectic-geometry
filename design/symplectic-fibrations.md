@@ -396,19 +396,16 @@ transport*, including its radial trivializations. About 400 lines.
   `A'.HasStructureGroup (diffeomorphStabilizer σ)` and `A'.RestrictsTo σ τ`.
   `π` is proper since `M` is compact. Fix `b₀` and let `σ` be the pull-back
   of `τ` along `(A.trivAt b₀).fiberInclusionMap`; it is closed by vertical
-  closedness and nondegenerate by `IsVerticallyNondegenerate`. Near any
-  `b`, *Parallel transport*'s
-  `IsEhresmannConnection.exists_trivialization_parallelTransport` for
-  `τ.horizontalDistribution π` gives a smooth trivialization by transport
-  along rays from `b`. By `IsVerticallyClosed.mpullback_parallelTransportIn`
-  it pulls `τ` back to the fibre form over `b` at every point. The set of
-  `b` whose fibre form is carried to `σ` by a diffeomorphism of `F` is
-  therefore open, and so is its complement. Since `B` is connected (see
-  *Decisions*), it is all of `B`. Each radial trivialization, composed in
-  the fibre with such a diffeomorphism (Mathlib's
-  `Bundle.Trivialization.transFiberHomeomorph`, smooth with smooth
-  inverse), is the chart of `A'` at `b`. `RestrictsTo.hasStructureGroup`
-  gives the structure group.
+  closedness and nondegenerate by `IsVerticallyNondegenerate`. Since `B` is
+  connected (see *Decisions*), *Parallel transport*'s
+  `IsEhresmannConnection.exists_trivialization_fiberInclusionMap_eq_parallelTransport`
+  for `τ.horizontalDistribution π` gives, around each `b`, a smooth
+  trivialization whose fibre inclusions are transport, along smooth curves
+  from `b₀`, of the fibre inclusion of `A.trivAt b₀` over `b₀`. By
+  `IsEhresmannConnection.mpullback_comp_fiberInclusionMap_of_eqOn_parallelTransport`
+  and `IsVerticallyClosed.mpullback_parallelTransportIn` each of these fibre
+  inclusions pulls `τ` back to `σ`; these trivializations are the charts of
+  `A'`. `RestrictsTo.hasStructureGroup` gives the structure group.
 - The milestone, `TauCeti.SmoothTwoForm.exists_hasStructureGroup_restrictsTo`: the case of a
   symplectic `ω` with `ω.IsVerticallyNondegenerate IB π`, that is, every fibre
   a symplectic submanifold. Its docstring ends with "Milestone:
