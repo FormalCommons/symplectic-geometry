@@ -1,0 +1,141 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
+public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
+public import TauCeti.LinearAlgebra.Complex.LinearPart
+
+/-!
+# Complex-linear functionals on the standard space and the vectors `e_i`
+
+Write `e_i = TauCeti.complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` in
+`StdSpace ι`. For the standard structure `J₀ = SymplecticGeometry.stdComplexStructure ι` the
+vectors `e_i` form a complex basis, and so do they for a real-linear map `J` close enough to
+`J₀`. This file records what that gives for real-linear maps `ℓ` that are complex linear for
+`J` and multiplication by `i` in the sense of `TauCeti.IsComplexLinear`, that is
+`ℓ (J v) = i • ℓ v`.
+
+## Main results
+
+* `SymplecticGeometry.complexToRealEuclideanIsometry_eq_sum`: the image of `w` under
+  `complexToRealEuclideanIsometry ι` is `∑ᵢ (re wᵢ • e_i + im wᵢ • J₀ e_i)`.
+* `SymplecticGeometry.eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero`:
+  if `‖J - J₀‖ < 1`, a map that is complex linear for `J` and vanishes on every `e_i` is zero.
+* `SymplecticGeometry.norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single`: the
+  operator norm of a functional `ℓ : StdSpace ι →L[ℝ] ℂ` that is complex linear for `J₀` is the
+  Euclidean norm of the vector `(ℓ e_i)ᵢ`.
+-/
+
+public section
+
+open TauCeti
+
+namespace SymplecticGeometry
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The image of `w : EuclideanSpace ℂ ι` in `StdSpace ι` is `∑ᵢ (re wᵢ • e_i + im wᵢ • J₀ e_i)`,
+for `e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
+theorem complexToRealEuclideanIsometry_eq_sum (w : EuclideanSpace ℂ ι) :
+    complexToRealEuclideanIsometry ι w = ∑ i,
+      ((w i).re • complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1) +
+        (w i).im • stdComplexStructure ι
+          (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))) := by
+  have hw : w = ∑ i, w i • EuclideanSpace.single i (1 : ℂ) := by
+    ext j
+    simp [Pi.single_apply]
+  conv_lhs => rw [hw]
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have hc : w i • EuclideanSpace.single i (1 : ℂ) =
+      (w i).re • EuclideanSpace.single i (1 : ℂ) +
+        (w i).im • (Complex.I • EuclideanSpace.single i (1 : ℂ)) := by
+    rw [← Complex.coe_smul, ← Complex.coe_smul, smul_smul, ← add_smul]
+    congr 1
+    conv_lhs => rw [← Complex.re_add_im (w i)]
+  rw [hc, map_add, map_smul, map_smul, stdComplexStructure_complexToRealEuclideanIsometry]
+
+/-- **The vectors `e_i` span for a structure near `J₀`.** Let `J` be a real-linear map with
+`‖J - J₀‖ < 1`, and `ℓ` a real-linear map to a complex normed space that is complex linear for
+`J` and multiplication by `i`, so `ℓ (J v) = i • ℓ v`. If `ℓ` vanishes on every
+`e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`, then `ℓ = 0`. -/
+theorem eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℂ F] {J : StdSpace ι →L[ℝ] StdSpace ι}
+    (hJ : ‖J - LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1)
+    {ℓ : StdSpace ι →L[ℝ] F}
+    (hℓ : IsComplexLinear (J : StdSpace ι →ₗ[ℝ] StdSpace ι)
+      (AlmostComplexStructure.ofComplexModule F).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] F))
+    (h : ∀ i, ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) = 0) :
+    ℓ = 0 := by
+  have hℓJ (v : StdSpace ι) : ℓ (J v) = Complex.I • ℓ v := by
+    simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
+  set T := LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap - J with hT
+  -- The vector of imaginary parts of the coordinates of `w`.
+  set imPart : EuclideanSpace ℂ ι → EuclideanSpace ℂ ι :=
+    fun w ↦ WithLp.toLp 2 fun i ↦ ((w i).im : ℂ)
+  have hkey (w : EuclideanSpace ℂ ι) : ℓ (complexToRealEuclideanIsometry ι w) =
+      ℓ (T (complexToRealEuclideanIsometry ι (imPart w))) := by
+    rw [complexToRealEuclideanIsometry_eq_sum, complexToRealEuclideanIsometry_eq_sum]
+    simp only [map_sum, map_add, map_smul, h]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    simp only [imPart, Complex.ofReal_re, Complex.ofReal_im, zero_smul, add_zero,
+      smul_zero, zero_add, hT, sub_apply, map_sub, hℓJ, h, sub_zero,
+      LinearMap.coe_toContinuousLinearMap']
+  have himPart (w : EuclideanSpace ℂ ι) : ‖imPart w‖ ≤ ‖w‖ := by
+    rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+    refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun i _ ↦ ?_)
+    simp only [imPart, Complex.norm_real, Real.norm_eq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_im_le_norm _) 2
+  have hle : ‖ℓ‖ ≤ ‖ℓ‖ * ‖T‖ := by
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+    obtain ⟨w, rfl⟩ := (complexToRealEuclideanIsometry ι).surjective v
+    rw [hkey, LinearIsometryEquiv.norm_map]
+    calc ‖ℓ (T (complexToRealEuclideanIsometry ι (imPart w)))‖
+        ≤ ‖ℓ‖ * ‖T (complexToRealEuclideanIsometry ι (imPart w))‖ := ℓ.le_opNorm _
+      _ ≤ ‖ℓ‖ * (‖T‖ * ‖complexToRealEuclideanIsometry ι (imPart w)‖) := by
+          gcongr; exact T.le_opNorm _
+      _ ≤ ‖ℓ‖ * (‖T‖ * ‖w‖) := by
+          rw [LinearIsometryEquiv.norm_map]; gcongr; exact himPart w
+      _ = ‖ℓ‖ * ‖T‖ * ‖w‖ := by ring
+  have hT1 : ‖T‖ < 1 := by rwa [hT, norm_sub_rev]
+  rw [← norm_le_zero_iff]
+  nlinarith [norm_nonneg ℓ]
+
+/-- **The norm of a complex-linear functional on `StdSpace ι`.** If `ℓ : StdSpace ι →L[ℝ] ℂ` is
+complex linear for `J₀` and multiplication by `i`, so `ℓ (J₀ v) = i * ℓ v`, then its operator
+norm is the Euclidean norm of the vector `(ℓ e_i)ᵢ`, for
+`e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
+theorem norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single
+    {ℓ : StdSpace ι →L[ℝ] ℂ}
+    (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ)) :
+    ‖ℓ‖ = ‖(WithLp.toLp 2 fun i ↦
+      ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) : EuclideanSpace ℂ ι)‖ := by
+  have hℓJ (v : StdSpace ι) : ℓ (stdComplexStructure ι v) = Complex.I * ℓ v := by
+    simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
+  set a : ι → ℂ := fun i ↦ ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
+  set b : EuclideanSpace ℂ ι := WithLp.toLp 2 fun i ↦ starRingEnd ℂ (a i)
+  have hcomp : ℓ.comp ((complexToRealEuclideanIsometry ι).toContinuousLinearEquiv :
+      EuclideanSpace ℂ ι →L[ℝ] StdSpace ι) = (innerSL ℂ b).restrictScalars ℝ := by
+    ext w
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      LinearIsometryEquiv.coe_toContinuousLinearEquiv]
+    rw [complexToRealEuclideanIsometry_eq_sum]
+    simp only [map_sum, map_add, map_smul, hℓJ, ContinuousLinearMap.coe_restrictScalars',
+      innerSL_apply_apply, PiLp.inner_apply, b, RCLike.inner_apply, Complex.conj_conj]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    simp only [a, Complex.real_smul]
+    conv_rhs => rw [← Complex.re_add_im (w i)]
+    ring
+  rw [← ℓ.opNorm_comp_linearIsometryEquiv (complexToRealEuclideanIsometry ι), hcomp,
+    ContinuousLinearMap.norm_restrictScalars, innerSL_apply_norm, EuclideanSpace.norm_eq,
+    EuclideanSpace.norm_eq]
+  simp [b, a]
+
+end SymplecticGeometry
+
+end
