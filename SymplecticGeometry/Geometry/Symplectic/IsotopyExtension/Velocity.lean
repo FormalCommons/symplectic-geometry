@@ -383,8 +383,7 @@ theorem isSmoothFamily_velocityForm (σ : SmoothTwoForm I M)
     unitIntervalSqSndField_apply]
   refine congrArg₂ (fun a b ↦ σ.val _ ![a, b]) ?_ ?_
   · exact (MDifferentiableAt.mfderiv_uncurry_apply_mk_zero (f := fun q y ↦ Ĝ (q, y)) hĜd _).trans
-      (MDifferentiableAt.mfderiv_uncurry_apply_zero_mk (f := fun t' s' ↦ Ĝ ((t', s'), x))
-        (MDifferentiableAt.curry_left (f := fun q y ↦ Ĝ (q, y)) hĜd) _)
+      ((MDifferentiableAt.curry_left (f := fun q y ↦ Ĝ (q, y)) hĜd).mfderiv_apply_zero_mk _)
   · exact (congrArg (mfderiv _ I Ĝ ((t, s), x)) (mfderiv_prodMk_right_apply w)).trans
       (hĜd.mfderiv_apply_zero_mk _)
 
