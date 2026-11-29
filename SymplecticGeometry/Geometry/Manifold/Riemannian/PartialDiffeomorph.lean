@@ -318,17 +318,12 @@ theorem exists_norm_mfderiv_indicator_comp_le [T2Space M] [FiniteDimensional ℝ
   · have hx : ψ.symm y ∈ ψ.source := ψ.map_target (hTψ hy)
     have h1 : ψ.source.indicator (β ∘ ψ) =ᶠ[𝓝 (ψ.symm y)] β ∘ ψ := by
       filter_upwards [ψ.open_source.mem_nhds hx] with x' hx' using indicator_of_mem hx' _
-    have hβd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) β (ψ (ψ.symm y)) := (hβ _).mdifferentiableAt
-    have hd : NormedSpace.fromTangentSpace _
-        (mfderiv I 𝓘(ℝ) (ψ.source.indicator (β ∘ ψ)) (ψ.symm y) v) =
+    have hd : mvfderiv I (ψ.source.indicator (β ∘ ψ)) (ψ.symm y) v =
         fderiv ℝ β y (mvfderiv I ψ (ψ.symm y) v) := by
-      rw [h1.mfderiv_eq, mfderiv_comp _ hβd (ψ.mdifferentiableAt hn hx), mfderiv_eq_fderiv,
-        mvfderiv_apply_eq_mfderiv_apply]
-      have hy' : ψ (ψ.symm y) = y := ψ.right_inv (hTψ hy)
-      -- The identifications of the tangent spaces of `E` and `ℝ` with `E` and `ℝ` are the identity.
-      simp only [tangentSpaceCast, NormedSpace.fromTangentSpace, tangentSpaceCastModel]
-      exact congrArg (fun z ↦ fderiv ℝ β z (mfderiv I 𝓘(ℝ, E) ψ (ψ.symm y) v)) hy'
-    rw [norm_tangentSpace_vectorSpace, hd]
+      rw [h1.mvfderiv_eq,
+        mvfderiv_comp_apply_of_differentiableAt (hβ _) (ψ.mdifferentiableAt hn hx),
+        ψ.right_inv (hTψ hy)]
+    rw [norm_mfderiv_apply_eq_norm_mvfderiv_apply, hd]
     calc ‖fderiv ℝ β y (mvfderiv I ψ (ψ.symm y) v)‖
         ≤ ‖fderiv ℝ β y‖ * ‖mvfderiv I ψ (ψ.symm y) v‖ := (fderiv ℝ β y).le_opNorm _
       _ ≤ ‖fderiv ℝ β y‖ * (max C 0 * ‖v‖) := by

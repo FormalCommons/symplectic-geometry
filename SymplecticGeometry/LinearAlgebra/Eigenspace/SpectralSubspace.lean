@@ -7,12 +7,14 @@ module
 
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Convex.Star
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 import TauCeti.LinearAlgebra.End.Aeval
 import TauCeti.LinearAlgebra.Eigenspace.Aeval
 import TauCeti.LinearAlgebra.Eigenspace.Commute
 import TauCeti.LinearAlgebra.Matrix.Transpose
+import Mathlib.Analysis.Convex.Basic
 import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import SymplecticGeometry.Analysis.Polynomial.ConjugateRoots
@@ -58,6 +60,13 @@ complex conjugation.
   `Module.End.spectralSubspace_smul_one_sub`: the same for `c • 1 - A` and `c - S`. Both are
   cases of `Module.End.spectralSubspace_smul_add_smul_one`, for `a • A + c • 1` with real
   `a ≠ 0`, and the preimage of `S` under `z ↦ a * z + c`.
+* `Module.End.spectralSubspace_le_smul_add_smul_one_of_starConvex`: if `S` is star-convex about
+  a real `c`, the spectral subspace of `A` for `S` lies in that of every convex combination of `A`
+  and `c • 1`; the case `a = 0` uses `Module.End.spectralSubspace_smul_one_eq_top`. Hence
+  `Module.End.spectralSubspace_smul_add_smul_one_eq_top_of_starConvex`, and for real matrices
+  `Matrix.spectralSubspace_toLin'_one_sub_smul_sub_smul_one_eq_top` (the segment from a matrix
+  with eigenvalues of negative real part to `-1`) and `Matrix.spectralSubspace_toLin'_smul_eq_top`
+  (the segment from `0` to a matrix with eigenvalues of real part in `(a, b)`, `a < 0 < b`).
 * `Module.End.spectralSubspace_restrict`: for the restriction of `A` to an invariant submodule,
   the spectral subspace is the preimage of that of `A`; in particular the restriction of `A` to
   its spectral subspace for `S` has spectral subspace `⊤` for `S`
@@ -83,6 +92,8 @@ real polynomial along a conjugation-stable set (`Polynomial.exists_eq_mul_of_for
 
 * K. Hoffman and R. Kunze, *Linear Algebra*, 2nd ed., Prentice-Hall, 1971, §6.8 (the primary
   decomposition theorem).
+* [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
+  Proposition 12.12 (the segments to `-1` and to `0`).
 -/
 
 public section
@@ -440,6 +451,41 @@ theorem spectralSubspace_empty (A : Module.End ℝ V) : A.spectralSubspace ∅ =
   rw [eq_C_of_degree_eq_zero hdeg] at hp0 hpx
   simp_all [Algebra.algebraMap_eq_smul_one]
 
+/-- The spectral subspace of the scalar endomorphism `c • 1` for a set containing `c` is the whole
+space. -/
+theorem spectralSubspace_smul_one_eq_top {c : ℝ} (hc : (c : ℂ) ∈ S) :
+    (c • 1 : Module.End ℝ V).spectralSubspace S = ⊤ := by
+  refine eq_top_iff.2 fun x _ => mem_spectralSubspace_iff.2
+    ⟨X - C c, X_sub_C_ne_zero c, fun z hz => ?_, ?_⟩
+  · rwa [show z = c from sub_eq_zero.1 (by simpa using hz)]
+  · simp [Algebra.algebraMap_eq_smul_one]
+
+/-- Let `S` be star-convex about a real number `c`. The spectral subspace of `A` for `S` lies in
+that of the convex combination `a • A + b • (c • 1)` (written `a • A + (b * c) • 1`) for
+`a, b ≥ 0` with `a + b = 1`. -/
+theorem spectralSubspace_le_smul_add_smul_one_of_starConvex {c : ℝ}
+    (hS : StarConvex ℝ (c : ℂ) S) (A : Module.End ℝ V) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hab : a + b = 1) :
+    A.spectralSubspace S ≤ (a • A + (b * c) • 1).spectralSubspace S := by
+  rcases ha.lt_or_eq with ha | rfl
+  · rw [spectralSubspace_smul_add_smul_one A ha.ne']
+    refine spectralSubspace_mono fun z hz => ?_
+    simpa [Complex.real_smul, add_comm] using hS hz hb ha.le (by linarith)
+  · rcases S.eq_empty_or_nonempty with rfl | hne
+    · simp
+    · rw [zero_smul, zero_add, show b = 1 by linarith, one_mul,
+        spectralSubspace_smul_one_eq_top (hS.mem hne)]
+      exact le_top
+
+/-- Let `S` be star-convex about a real number `c`. If the spectral subspace of `A` for `S` is the
+whole space, then so is that of the convex combination `a • A + (b * c) • 1` for `a, b ≥ 0` with
+`a + b = 1`. -/
+theorem spectralSubspace_smul_add_smul_one_eq_top_of_starConvex {c : ℝ}
+    (hS : StarConvex ℝ (c : ℂ) S) (hA : A.spectralSubspace S = ⊤) {a b : ℝ} (ha : 0 ≤ a)
+    (hb : 0 ≤ b) (hab : a + b = 1) :
+    (a • A + (b * c) • 1).spectralSubspace S = ⊤ :=
+  top_le_iff.1 (hA ▸ spectralSubspace_le_smul_add_smul_one_of_starConvex hS A ha hb hab)
+
 /-- For a set `S` of complex numbers stable under complex conjugation, the spectral subspaces of
 `A` for `S` and for its complement are complementary. -/
 theorem isCompl_spectralSubspace_compl [FiniteDimensional ℝ V] (A : Module.End ℝ V)
@@ -486,3 +532,36 @@ theorem isInternal_spectralSubspace [FiniteDimensional ℝ V] (A : Module.End �
     simp
 
 end Module.End
+
+namespace Matrix
+
+open Module.End
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- If all complex eigenvalues of a real square matrix `C` have negative real part, then so do
+those of `(1 - s) • C - s • 1` for `s ∈ [0, 1]`, the segment from `C` to `-1`. -/
+theorem spectralSubspace_toLin'_one_sub_smul_sub_smul_one_eq_top {C : Matrix ι ι ℝ}
+    (hC : spectralSubspace (toLin' C) {z | z.re < 0} = ⊤) {s : ℝ} (hs : s ∈ Set.Icc 0 1) :
+    spectralSubspace (toLin' ((1 - s) • C - s • 1)) {z | z.re < 0} = ⊤ := by
+  have hS : StarConvex ℝ ((-1 : ℝ) : ℂ) {z : ℂ | z.re < 0} :=
+    ((convex_Iio 0).linear_preimage Complex.reLm).starConvex (by simp)
+  have h := spectralSubspace_smul_add_smul_one_eq_top_of_starConvex hS hC (sub_nonneg.2 hs.2)
+    hs.1 (sub_add_cancel 1 s)
+  convert h using 2
+  rw [map_sub, map_smul, map_smul, toLin'_one, Module.End.one_eq_id]
+  match_scalars <;> ring
+
+/-- If all complex eigenvalues of a real square matrix `B` have real part in `(a, b)`, where
+`a < 0 < b`, then so do those of `t • B` for `t ∈ [0, 1]`, the segment from `0` to `B`. -/
+theorem spectralSubspace_toLin'_smul_eq_top {B : Matrix ι ι ℝ} {a b : ℝ} (ha : a < 0)
+    (hb : 0 < b) (hB : spectralSubspace (toLin' B) {z | z.re ∈ Set.Ioo a b} = ⊤) {t : ℝ}
+    (ht : t ∈ Set.Icc 0 1) :
+    spectralSubspace (toLin' (t • B)) {z | z.re ∈ Set.Ioo a b} = ⊤ := by
+  have hS : StarConvex ℝ ((0 : ℝ) : ℂ) {z : ℂ | z.re ∈ Set.Ioo a b} :=
+    ((convex_Ioo a b).linear_preimage Complex.reLm).starConvex (by simp [ha, hb])
+  have h := spectralSubspace_smul_add_smul_one_eq_top_of_starConvex hS hB ht.1
+    (sub_nonneg.2 ht.2) (add_sub_cancel t 1)
+  rwa [mul_zero, zero_smul, add_zero, ← map_smul] at h
+
+end Matrix
