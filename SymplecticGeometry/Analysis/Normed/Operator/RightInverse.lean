@@ -55,9 +55,13 @@ right inverse of norm at most `c⁻¹`.
 * `ContinuousLinearMap.maxNormInvRightInverseNorm`: `max ‖a‖ (rightInverseNorm f)⁻¹` for
   `a : F`, with `ContinuousLinearMap.le_maxNormInvRightInverseNorm_iff`: in finite dimension,
   with `E` and `F` of the same dimension and `F` nontrivial, `c` is at most it exactly when
-  `‖a‖ < c` implies `c * ‖v‖ ≤ ‖f v‖` for every `v`; and
+  `‖a‖ < c` implies `c * ‖v‖ ≤ ‖f v‖` for every `v`;
   `ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le`: for a complete target, adding
-  `b` to `a` and `h` to `f` moves it by at most `max ‖b‖ ‖h‖`.
+  `b` to `a` and `h` to `f` moves it by at most `max ‖b‖ ‖h‖`; and
+  `ContinuousLinearMap.exists_div_le_maxNormInvRightInverseNorm_smul_add_smulRight`: in finite
+  dimension, scaling `a` and `f` by `γ` with `r ≤ ‖γ‖` and adding to `f` a rank-one map
+  `e.smulRight a` with `‖e‖ ≤ K` lowers it by at most a factor that depends only on `r` and
+  `K`.
 
 The stability comes from Tau Ceti's
 `ContinuousLinearMap.exists_rightInverse_of_norm_comp_sub_id_lt`: a right inverse `g` of `f` is
@@ -439,6 +443,60 @@ theorem le_maxNormInvRightInverseNorm_iff [ProperSpace 𝕜] [FiniteDimensional 
     c ≤ maxNormInvRightInverseNorm a f ↔ (‖a‖ < c → ∀ v, c * ‖v‖ ≤ ‖f v‖) := by
   rw [maxNormInvRightInverseNorm_def, le_max_iff,
     le_inv_rightInverseNorm_iff_forall_mul_norm_le hEF, ← not_lt, or_iff_not_imp_left, not_not]
+
+/-- **`maxNormInvRightInverseNorm` under a scaling and a rank-one error.** Let `F` be a normed
+space over a normed `𝕜`-algebra `𝕜'`, and `E` and `F` finite-dimensional of the same dimension
+over a proper field `𝕜`. For `r > 0` and `K` there is `C ≥ 1` such that, for all `a` and `f`,
+every `γ : 𝕜'` with `r ≤ ‖γ‖` and every `e : E →L[𝕜] 𝕜'` with `‖e‖ ≤ K`, a lower bound `θ` on
+`maxNormInvRightInverseNorm a f` gives the lower bound `θ / C` on
+`maxNormInvRightInverseNorm (γ • a) (γ • f + e.smulRight a)`. The proof takes
+`C = max 1 ((r + max K 0) / r ^ 2)`. -/
+theorem exists_div_le_maxNormInvRightInverseNorm_smul_add_smulRight [ProperSpace 𝕜]
+    [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 F] {𝕜' : Type*} [NormedField 𝕜']
+    [NormedAlgebra 𝕜 𝕜'] [NormedSpace 𝕜' F] [IsScalarTower 𝕜 𝕜' F]
+    (hEF : Module.finrank 𝕜 E = Module.finrank 𝕜 F) {r : ℝ} (hr : 0 < r) (K : ℝ) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ {a : F} {f : E →L[𝕜] F} {γ : 𝕜'} {e : E →L[𝕜] 𝕜'} {θ : ℝ},
+      r ≤ ‖γ‖ → ‖e‖ ≤ K → θ ≤ maxNormInvRightInverseNorm a f →
+      θ / C ≤ maxNormInvRightInverseNorm (γ • a) (γ • f + e.smulRight a) := by
+  set K' := max K 0
+  have hK' : 0 ≤ K' := le_max_right _ _
+  refine ⟨max 1 ((r + K') / r ^ 2), le_max_left _ _, fun {a f γ e θ} hγ he hθ ↦ ?_⟩
+  set C := max 1 ((r + K') / r ^ 2)
+  have hC : 0 < C := one_pos.trans_le (le_max_left _ _)
+  rcases le_or_gt θ 0 with hθ0 | hθ0
+  · exact (div_nonpos_of_nonpos_of_nonneg hθ0 hC.le).trans
+      (maxNormInvRightInverseNorm_nonneg _ _)
+  rcases subsingleton_or_nontrivial F with hF | hF
+  · rw [maxNormInvRightInverseNorm_of_subsingleton] at hθ
+    linarith
+  rw [le_maxNormInvRightInverseNorm_iff hEF] at hθ ⊢
+  intro hsmall v
+  set θ' := θ / C
+  -- By the choice of `C`, `θ' (r + K') ≤ r ^ 2 θ`.
+  have hθ' : θ' * (r + K') ≤ r ^ 2 * θ := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ hC]
+    have := (div_le_iff₀ (by positivity)).1 (le_max_right 1 ((r + K') / r ^ 2))
+    nlinarith
+  rw [norm_smul] at hsmall
+  have hv := norm_nonneg v
+  have ha : ‖a‖ * r < θ' :=
+    (mul_le_mul_of_nonneg_left hγ (norm_nonneg a)).trans_lt (by rwa [mul_comm])
+  have hθr : θ' ≤ θ * r := by
+    have : 0 ≤ θ' := by positivity
+    exact le_of_mul_le_mul_right (by nlinarith : θ' * r ≤ θ * r * r) hr
+  have hfv := hθ (lt_of_mul_lt_mul_right (ha.trans_le hθr) hr.le) v
+  have hev : ‖e v‖ ≤ K' * ‖v‖ :=
+    (e.le_opNorm v).trans (mul_le_mul_of_nonneg_right (he.trans (le_max_left _ _)) hv)
+  have hlow : ‖γ‖ * ‖f v‖ - ‖e v‖ * ‖a‖ ≤ ‖(γ • f + e.smulRight a) v‖ := by
+    rw [add_apply, smul_apply, smulRight_apply, ← norm_smul, ← norm_smul]
+    simpa using norm_sub_norm_le (γ • f v) (-(e v • a))
+  have h1 : r * θ * ‖v‖ ≤ ‖γ‖ * ‖f v‖ := by
+    rw [mul_assoc]
+    exact mul_le_mul hγ hfv (by positivity) (hr.le.trans hγ)
+  have h2 : ‖e v‖ * (‖a‖ * r) ≤ K' * ‖v‖ * θ' :=
+    mul_le_mul hev ha.le (by positivity) (by positivity)
+  have h3 : θ' * ‖v‖ * r ≤ (‖γ‖ * ‖f v‖ - ‖e v‖ * ‖a‖) * r := by nlinarith
+  exact (le_of_mul_le_mul_right h3 hr).trans hlow
 
 end ContinuousLinearMap
 

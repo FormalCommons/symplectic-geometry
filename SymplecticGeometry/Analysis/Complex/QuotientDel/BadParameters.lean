@@ -531,8 +531,7 @@ private theorem isPinned_wirtingerDeriv_wirtingerDeriv (hh : JetBounded A h) (i 
   · refine (norm_wirtingerDeriv_apply_le _ z _).trans ?_
     rw [PiLp.norm_single, norm_one, mul_one]
     refine ((h2 z hz).norm_fderiv_wirtingerDeriv_apply_le _).trans ?_
-    rw [PiLp.norm_single, norm_one, mul_one, ← norm_iteratedFDeriv_one,
-      norm_iteratedFDeriv_fderiv]
+    rw [PiLp.norm_single, norm_one, mul_one]
     exact (norm_iteratedFDeriv_le_jetNormAt (by norm_num) h z).trans (hh z hz).2.1
   · refine (norm_wirtingerDeriv_apply_sub_le z 0 _).trans ?_
     rw [PiLp.norm_single, norm_one, mul_one]
