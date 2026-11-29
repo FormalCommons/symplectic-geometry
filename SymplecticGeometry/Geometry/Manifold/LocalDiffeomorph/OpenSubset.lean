@@ -26,7 +26,10 @@ domain of `g` is any manifold, for instance a nested open subset. In particular,
 `U ≤ W` of `M` the inclusion `Opens.inclusion h : U → W` is a `C^n` local diffeomorphism, and a
 map that is a local diffeomorphism at each point of an open subset `U`, and maps `U` into an open
 subset `V`, restricts to a local diffeomorphism from `U` to `V`
-(`IsLocalDiffeomorphOn.mapsToRestrict`).
+(`IsLocalDiffeomorphOn.mapsToRestrict`). Read as a map from `U` to `N`, without the open subset
+of the target, such a restriction is a local diffeomorphism too
+(`IsLocalDiffeomorphOn.comp_subtypeVal`); an example is a chart of the maximal atlas restricted
+to an open subset of its source.
 
 For a partial diffeomorphism `Φ`, Tau Ceti's diffeomorphism
 `PartialDiffeomorph.toDiffeomorphSourceTarget` between its source and target, followed by the
@@ -77,6 +80,8 @@ diffeomorphism at each point of `U` (`Diffeomorph.isLocalDiffeomorphAt_of_coe_eq
   that sends `x` into an open subset lifts, near `x`, to a local diffeomorphism into that subset.
 * `IsLocalDiffeomorphOn.mapsToRestrict`: a map that is a local diffeomorphism on an open subset,
   and maps it into an open subset, restricts to a local diffeomorphism between them.
+* `IsLocalDiffeomorphOn.comp_subtypeVal`: a map that is a local diffeomorphism on an open subset
+  restricts to a local diffeomorphism from that subset.
 * `isLocalDiffeomorph_inclusion`: the inclusion `U → W` of open subsets `U ≤ W` is a
   `C^n` local diffeomorphism.
 * `PartialDiffeomorph.restrOpen_target_eq_of_subset`: restricting a partial diffeomorphism to the
@@ -176,14 +181,19 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {G : Type*} [TopologicalSpace G]
   {J : ModelWithCorners 𝕜 F G} {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
 
+/-- A map `f : M → N` that is a `C^n` local diffeomorphism on an open subset `U` of `M`,
+restricted to `U`, is a `C^n` local diffeomorphism from `U` to `N`. -/
+theorem comp_subtypeVal {f : M → N} {U : Opens M} (hf : IsLocalDiffeomorphOn I J n f U) :
+    IsLocalDiffeomorph I J n (fun x : U ↦ f x) :=
+  fun x ↦ (TauCeti.isLocalDiffeomorph_subtype_val x).comp (hg := hf x)
+
 /-- A map `f : M → N` that is a `C^n` local diffeomorphism on an open subset `U` of `M`, and maps
 `U` into an open subset `V` of `N`, restricts to a `C^n` local diffeomorphism from `U` to `V`. -/
 theorem mapsToRestrict {f : M → N} {U : Opens M} (hf : IsLocalDiffeomorphOn I J n f U)
     {V : Opens N} (h : Set.MapsTo f U V) :
     IsLocalDiffeomorph (M := U) (N := V) I J n (h.restrict f U V) :=
   IsLocalDiffeomorph.subtypeVal_comp_iff.1 fun x ↦
-    ((TauCeti.isLocalDiffeomorph_subtype_val (I := I) x).comp (hg := hf x)).congr_of_eventuallyEq
-      (Filter.Eventually.of_forall h.val_restrict_apply)
+    (hf.comp_subtypeVal x).congr_of_eventuallyEq (Filter.Eventually.of_forall h.val_restrict_apply)
 
 end IsLocalDiffeomorphOn
 

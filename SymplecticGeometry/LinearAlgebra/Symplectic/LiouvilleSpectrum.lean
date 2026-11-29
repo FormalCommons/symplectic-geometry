@@ -49,6 +49,11 @@ pairs the generalized eigenvectors of `A` for eigenvalues `λ` and `μ` to zero 
   `TauCeti.SymplecticForm.isInternal_spectralSubspace_re`: if `A` has no eigenvalue on the
   imaginary axis, it has none of real part `1`, and the three spectral subspaces form an internal
   direct sum.
+* `TauCeti.SymplecticForm.hyperbolicLiouvilleEnds ω k`: for finite-dimensional `V`, the
+  endomorphisms `A` with `A - ½ • 1` in the symplectic Lie algebra of `ω`, no eigenvalue on the
+  imaginary axis, and a spectral subspace of dimension `k` for real part `< 0`;
+  `TauCeti.SymplecticForm.IsSymplectomorphism.conj_mem_hyperbolicLiouvilleEnds_iff`: conjugation
+  by a linear symplectomorphism maps this set for one form onto the set for the other.
 
 For a normed space structure on `V` and hyperbolic `A`, the first of the three is the stable
 subspace of the continuous map of `A`
@@ -272,5 +277,52 @@ theorem isInternal_spectralSubspace_re
   fin_cases i <;> simp [hN, hP]
 
 end Hyperbolic
+
+section HyperbolicLiouville
+
+variable {W : Type*} [AddCommGroup W] [Module ℝ W] {ω' : SymplecticForm W}
+
+variable (ω) in
+/-- The hyperbolic linear Liouville fields of index `k` of a finite-dimensional `(V, ω)`: the
+endomorphisms `A` of `V` with `A - ½ • 1` in the symplectic Lie algebra of `ω`, with no eigenvalue
+on the imaginary axis (no `v, w`, not both zero, with `A v = -b • w` and `A w = b • v`), and whose
+spectral subspace for real part `< 0` has dimension `k`. -/
+@[nolint unusedArguments]
+def hyperbolicLiouvilleEnds [FiniteDimensional ℝ V] (k : ℕ) : Set (Module.End ℝ V) :=
+  {A | A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm ∧
+    (∀ (b : ℝ) (v w : V), A v = -b • w → A w = b • v → v = 0 ∧ w = 0) ∧
+    Module.finrank ℝ (A.spectralSubspace {z | z.re < 0}) = k}
+
+variable [FiniteDimensional ℝ V] [FiniteDimensional ℝ W]
+
+/-- Membership in `hyperbolicLiouvilleEnds ω k`, unfolded. -/
+theorem mem_hyperbolicLiouvilleEnds_iff {k : ℕ} :
+    A ∈ ω.hyperbolicLiouvilleEnds k ↔
+      A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm ∧
+      (∀ (b : ℝ) (v w : V), A v = -b • w → A w = b • v → v = 0 ∧ w = 0) ∧
+      Module.finrank ℝ (A.spectralSubspace {z | z.re < 0}) = k :=
+  Iff.rfl
+
+/-- Conjugation by a linear symplectomorphism `Φ` from `ω` to `ω'` carries a hyperbolic linear
+Liouville field of index `k` of `ω` to one of `ω'`. -/
+theorem IsSymplectomorphism.conj_mem_hyperbolicLiouvilleEnds {Φ : V ≃ₗ[ℝ] W}
+    (hΦ : ω.IsSymplectomorphism ω' Φ) {k : ℕ} (hA : A ∈ ω.hyperbolicLiouvilleEnds k) :
+    Φ.conj A ∈ ω'.hyperbolicLiouvilleEnds k := by
+  obtain ⟨hskew, hhyp, hk⟩ := mem_hyperbolicLiouvilleEnds_iff.1 hA
+  exact mem_hyperbolicLiouvilleEnds_iff.2
+    ⟨hΦ.conj_sub_smul_one_mem_skewAdjointLieSubalgebra hskew,
+    Φ.eq_zero_of_conj_apply_eq_neg_smul_of_conj_apply_eq_smul hhyp,
+    by rw [Module.End.spectralSubspace_conj, LinearEquiv.finrank_map_eq, hk]⟩
+
+/-- Conjugation by a linear symplectomorphism `Φ` from `ω` to `ω'` maps the hyperbolic linear
+Liouville fields of index `k` of `ω` onto those of `ω'`: `Φ ∘ A ∘ Φ⁻¹` is one for `ω'` if and
+only if `A` is one for `ω`. -/
+theorem IsSymplectomorphism.conj_mem_hyperbolicLiouvilleEnds_iff {Φ : V ≃ₗ[ℝ] W}
+    (hΦ : ω.IsSymplectomorphism ω' Φ) {k : ℕ} :
+    Φ.conj A ∈ ω'.hyperbolicLiouvilleEnds k ↔ A ∈ ω.hyperbolicLiouvilleEnds k :=
+  ⟨fun h => Φ.conj_symm_conj A ▸ hΦ.symm.conj_mem_hyperbolicLiouvilleEnds h,
+    hΦ.conj_mem_hyperbolicLiouvilleEnds⟩
+
+end HyperbolicLiouville
 
 end TauCeti.SymplecticForm
