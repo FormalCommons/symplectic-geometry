@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakSection
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.CentreSum
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
@@ -67,7 +68,7 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
   `RescaledUnitaryCharts.eventually_contDiffAt_reading_and_dbarReading_sum_quadraticPeakSection`:
   the bounds and smoothness of sums `∑ x ∈ S, D.quadraticPeakSection k x (w x)` over sets of
   centres of polynomial counting, the counterparts of those of `affinePeakSection`. They apply
-  the lemmas of `PeakSection.lean` for any family of sections with Gaussian bounds at each centre,
+  the lemmas of `CentreSum.lean` for any family of sections with Gaussian bounds at each centre,
   such as `RescaledUnitaryCharts.exists_jetNorm_sum_le_of_forall_jetNorm_le`, to the bounds at
   one centre above.
 
@@ -303,11 +304,10 @@ theorem eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection [T2Sp
     ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)),
       ContDiffAt ℝ ∞ (D.reading k y (D.quadraticPeakSection k x w)) 0 ∧
         ContDiffAt ℝ ∞ (D.dbarReading k y (D.quadraticPeakSection k x w)) 0 := by
-  filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection_mul₂ hρ₀]
-    with k h x y w
+  filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_sum_smul
+    (D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection_mul₂ hρ₀)] with k h x y w
   rw [quadraticPeakSection_eq_sum]
-  exact D.contDiffAt_reading_and_dbarReading_sum fun j _ ↦
-    D.contDiffAt_reading_and_dbarReading_const_smul (h x y j) (w j)
+  exact h x y w
 
 /-- On a Hausdorff boundaryless manifold with `ρ₀ > 0`, for large `k`, at every point `y`, the
 reading and the `∂̄` reading in the chart at `y` of a finite sum of quadratic peak sections
@@ -385,7 +385,7 @@ theorem exists_jetNorm_quadraticPeakSection_le [T2Space M] [I.Boundaryless]
   simp only [quadraticPeakSection_eq_sum]
   refine D.exists_jetNorm_sum_smul_le_of_forall_jetNorm_le
     ((D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection_mul₂ hρ₀).mono
-      fun k h x y j ↦ (h x y j).1.of_le (by simp)) ?_
+      fun _ h x y j ↦ (h x y j).1) ?_
   rintro (i | e)
   exacts [D.exists_jetNorm_peakSection_mul_le hg hJ hα hρ₀ r i,
     D.exists_jetNorm_peakSection_mul₂_le hg hJ hα hρ₀ r e]
@@ -406,9 +406,7 @@ theorem exists_dbarJetNorm_quadraticPeakSection_le [T2Space M] [I.Boundaryless]
             Real.exp (-c * rescaledDist I k x y ^ 2) := by
   simp only [quadraticPeakSection_eq_sum]
   refine D.exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le
-    ((D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection_mul₂ hρ₀).mono
-      fun k h x y j ↦ ⟨(h x y j).1.eventually_differentiableAt (by exact_mod_cast le_top),
-        (h x y j).2.of_le (by simp)⟩) ?_
+    (D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection_mul₂ hρ₀) ?_
   rintro (i | e)
   exacts [D.exists_dbarJetNorm_peakSection_mul_le hg hJ hα hρ₀ r i,
     D.exists_dbarJetNorm_peakSection_mul₂_le hg hJ hα hρ₀ r e]

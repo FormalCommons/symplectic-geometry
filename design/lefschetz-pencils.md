@@ -473,7 +473,7 @@ monotone. In dimension zero the quantity is `0`, as in 25j, so the
 existence takes `[Nonempty ι]`.
 
 API: `quotientDelTransversalityQuantity_def`, `_nonneg`,
-`le_quotientDelTransversalityQuantity_iff` (for `0 < η`),
+`le_quotientDelTransversalityQuantity_iff` (for `[Nonempty ι]`),
 `isUniformlyTransverseQuotientDel_def`, `.mono` (larger `ε`, smaller `η`),
 `.congr`, `isUniformlyTransverseQuotientDel_swap`.
 
@@ -536,7 +536,8 @@ theorem exists_forall_le_norm_or_le_norm_wirtingerDeriv_quotientDel {A : ℝ} (h
    second block is symmetric, with no `∂̄`-terms: second Wirtinger
    derivatives of a `C²` function commute (Tau Ceti's
    `wirtingerDeriv_wirtingerDeriv_comm`).
-   `M(0)` is triangular in `(b, A)` with diagonal `1 / h 0`, so for `r₀`
+   `π ∘ M(0)`, for `π` as below, is triangular in `(b, A)`, with diagonal
+   `1 / h 0` except `2 / h 0` at the entries `s(i, i)` of `A`, so for `r₀`
    small, depending on `A` and `n`, `M(z)` is injective on
    `closedBall 0 r₀` with a left inverse `L(z)` bounded by a constant,
    such as `(π ∘ M(z))⁻¹ ∘ π` for `π` the symmetrised entries indexed by
