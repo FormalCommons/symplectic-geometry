@@ -22,7 +22,7 @@ radius `ρ * √k`.
 Near `0`, the reading in the chart at `y` is `e · (f ∘ τ)`, for `f` the reading in the chart at
 `x`, `τ` the transition from the chart at `y` to the chart at `x` and `e` the change of frame
 (`SymplecticGeometry.RescaledUnitaryCharts.reading_eq_frameChange_mul`). The Leibniz bound
-`SymplecticGeometry.jetNormAt_fun_smul_le` and the Faà di Bruno bound
+`SymplecticGeometry.jetNormAt_fun_mul_le` and the Faà di Bruno bound
 `SymplecticGeometry.jetNormAt_comp_le` reduce the jet norm of this product, at any point `w` of
 the domain of `τ`, to those of `e` and `τ` at `w`
 (`SymplecticGeometry.RescaledUnitaryCharts.jetNormAt_reading_le_frameChange_mul`). Where
@@ -136,13 +136,8 @@ theorem jetNormAt_reading_le_frameChange_mul {k : ℕ} (hk : k₀ ≤ k) {x y : 
     jetNormAt ℝ r (D.reading k y s) w ≤ 2 ^ r * jetNormAt ℝ r (D.frameChange k x y) w *
       jetNormAt ℝ r (D.reading k x s ∘ D.chartTransition k x y) w := by
   have hws := D.chartTransitionDomain_subset_source k x y hw
-  -- Near `w`, the reading at `y` is `e • (f ∘ τ)`.
-  have heq : D.reading k y s =ᶠ[𝓝 w] fun w' ↦
-      D.frameChange k x y w' • (D.reading k x s ∘ D.chartTransition k x y) w' := by
-    simpa only [smul_eq_mul, Function.comp_apply] using
-      D.reading_eventuallyEq_frameChange_mul hws s
-  rw [jetNormAt_congr_of_eventuallyEq r heq]
-  exact jetNormAt_fun_smul_le (D.contDiffAt_frameChange hk hw)
+  rw [jetNormAt_congr_of_eventuallyEq r (D.reading_eventuallyEq_frameChange_mul hws s)]
+  exact jetNormAt_fun_mul_le (D.contDiffAt_frameChange hk hw)
     (hs.comp w (D.contDiffAt_chartTransition hws))
 
 /-- **The jet of a `∂̄` reading under a change of chart, at a point.** Let `α` be a connection
