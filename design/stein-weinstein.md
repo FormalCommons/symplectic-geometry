@@ -1762,7 +1762,7 @@ containing `ι '' closedBall 0 1`:
       `q u = c u + m (Q + w_Q) P_u`, which is `c u + P_u` wherever
       `P_u ≤ Q`.
     - *Below the crossing.* On `Icc 0 (R_p u + a)`,
-      `q u ≤ δ / 32 + 7 * δ / 8 + 3 * w_Q < δ - w`, and
+      `q u ≤ δ / 32 + 7 * δ / 8 + δ / 160 + 3 * w_Q / 2 < δ - w`, and
       `R_p u + a ≥ R_a u`. Every `ψ̂ u` is at least `δ`, and at least
       `r_a = 5 * δ / 4` from `R_a u` on, so `q u ≤ ψ̂ u - w` up to a little
       past `R_a u`: the corner, the radius `r_a` and the switch at
