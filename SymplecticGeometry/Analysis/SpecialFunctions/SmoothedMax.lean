@@ -103,7 +103,8 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   `smoothedMin_eventuallyEq_right_of_continuousAt`),
   `smoothedMin_add_add_right`, and `smoothedMax_add_smoothedMin`, its sum with the smoothed
   maximum. It
-  lies in `[min a b - δ / 2, min a b]` (`min_sub_le_smoothedMin`, `smoothedMin_le_min`). So it
+  lies in `[min a b - δ / 2, min a b]` (`min_sub_le_smoothedMin`, `smoothedMin_le_min`), so it
+  is at most `a` and at most `b` (`smoothedMin_le_left`, `smoothedMin_le_right`). So it
   is at least `c / 2` for a common lower bound `c ≥ δ` of `a` and `b`
   (`div_two_le_smoothedMin`), and for `δ ≤ a, b` its reciprocal is at least `1 / a` and `1 / b`
   (`one_div_le_one_div_smoothedMin_left`, `one_div_le_one_div_smoothedMin_right`). Its first
@@ -1022,6 +1023,14 @@ theorem smoothedMin_le_min (hδ : 0 < δ) (a b : ℝ) : smoothedMin δ a b ≤ m
   rw [smoothedMin_def]
   linarith
 
+/-- For `δ > 0`, the smoothed minimum of `a` and `b` is at most `a`. -/
+theorem smoothedMin_le_left (hδ : 0 < δ) (a b : ℝ) : smoothedMin δ a b ≤ a :=
+  (smoothedMin_le_min hδ a b).trans (min_le_left _ _)
+
+/-- For `δ > 0`, the smoothed minimum of `a` and `b` is at most `b`. -/
+theorem smoothedMin_le_right (hδ : 0 < δ) (a b : ℝ) : smoothedMin δ a b ≤ b :=
+  (smoothedMin_le_min hδ a b).trans (min_le_right _ _)
+
 /-- For `δ > 0`, the smoothed minimum is at least `min a b - δ / 2`. -/
 theorem min_sub_le_smoothedMin (hδ : 0 < δ) (a b : ℝ) : min a b - δ / 2 ≤ smoothedMin δ a b := by
   have h := smoothedMax_le_max_add hδ (-a) (-b)
@@ -1040,14 +1049,14 @@ theorem div_two_le_smoothedMin (hδ : 0 < δ) {a b c : ℝ} (hc : δ ≤ c) (ha 
 theorem one_div_le_one_div_smoothedMin_left (hδ : 0 < δ) {a b : ℝ} (ha : δ ≤ a)
     (hb : δ ≤ b) : 1 / a ≤ 1 / smoothedMin δ a b :=
   one_div_le_one_div_of_le (by linarith [div_two_le_smoothedMin hδ le_rfl ha hb])
-    ((smoothedMin_le_min hδ a b).trans (min_le_left _ _))
+    (smoothedMin_le_left hδ a b)
 
 /-- For `δ > 0` with `δ ≤ a` and `δ ≤ b`, the reciprocal of the smoothed minimum is at least
 `1 / b`. -/
 theorem one_div_le_one_div_smoothedMin_right (hδ : 0 < δ) {a b : ℝ} (ha : δ ≤ a)
     (hb : δ ≤ b) : 1 / b ≤ 1 / smoothedMin δ a b :=
   one_div_le_one_div_of_le (by linarith [div_two_le_smoothedMin hδ le_rfl ha hb])
-    ((smoothedMin_le_min hδ a b).trans (min_le_right _ _))
+    (smoothedMin_le_right hδ a b)
 
 /-- The derivative of the smoothed minimum of two functions, as a weighted average: with
 `w = (1 + smoothedSign δ (g x - f x)) / 2`, which lies in `[0, 1]`
