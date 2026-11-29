@@ -131,11 +131,9 @@ theorem exists_forall_norm_iteratedFDeriv_chartPushforward_transAffine_le [I.Bou
     refine Metric.closedBall_subset_cthickening (Set.mem_image_of_mem φ hx) δ ?_
     rw [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_right]
     rw [mem_ball_zero_iff] at hz
-    calc ‖(A x).symm z‖ ≤ ‖((A x).symm : G →L[ℝ] G)‖ * ‖z‖ :=
-          ((A x).symm : G →L[ℝ] G).le_opNorm z
-      _ ≤ C₀ * (δ / C₀) := by
-          gcongr
-          exact (hA x hx).2.trans (le_max_left _ _)
+    calc ‖(A x).symm z‖ ≤ C₀ * (δ / C₀) :=
+          ((A x).symm : G →L[ℝ] G).le_of_opNorm_le_of_le
+            ((hA x hx).2.trans (le_max_left _ _)) hz.le
       _ = δ := mul_div_cancel₀ δ hC₀.ne'
   have hball : ∀ x ∈ K, Metric.ball 0 (δ / C₀) ⊆ (φ.transAffine (φ x) (A x)).target :=
     fun x hx z hz ↦ (φ.mem_transAffine_target_iff _ _).2 (hδt (hmem x hx z hz))

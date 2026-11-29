@@ -124,15 +124,14 @@ theorem card_badParameterChartVar [Fintype σ] [DecidableEq σ] (k : σ) :
   rw [show Fintype.card (BadParameterChartVar k) = Fintype.card ((σ ⊕ σ) ⊕
     ({j // j ≠ k} ⊕ {j // j ≠ k}) ⊕ Unit ⊕ ({e : Sym2 σ // k ∉ e} ⊕ {e : Sym2 σ // k ∉ e}))
     from rfl]
-  simp only [Fintype.card_sum, Sym2.card_subtype_notMem k,
-    Fintype.card_subtype_compl, Fintype.card_unique]
-  obtain ⟨n, hn⟩ : ∃ n, Fintype.card σ = n + 1 :=
-    Nat.exists_eq_succ_of_ne_zero (Fintype.card_pos_iff.2 ⟨k⟩).ne'
-  have h2 : (n + 1).choose 2 + (n + 1).choose 2 = (n + 1) * n := by
-    rw [← two_mul, Nat.choose_two_right, Nat.add_sub_cancel,
-      Nat.mul_div_cancel' ((Nat.even_mul_succ_self n).two_dvd.trans (by rw [mul_comm]))]
-  have hsq : (n + 1) ^ 2 = (n + 1) * n + (n + 1) := by ring
-  rw [hn, hsq, ← h2]
+  -- The kept Hessian coordinates are as many as the pairs of `{j // j ≠ k}`.
+  have hkept : Fintype.card {e : Sym2 σ // k ∉ e} = Fintype.card (Sym2 {j // j ≠ k}) := by
+    rw [Sym2.card_subtype_notMem, Sym2.card, Fintype.card_subtype_compl, Fintype.card_subtype_eq,
+      Nat.sub_add_cancel (Fintype.card_pos_iff.2 ⟨k⟩)]
+  have h₁ := Fintype.card_sum_sym2_subtype_ne_add_one k
+  have h₂ := Fintype.two_mul_card_sum_sym2 σ
+  simp only [Fintype.card_sum, Fintype.card_unique, hkept] at h₁ h₂ ⊢
+  generalize Fintype.card σ ^ 2 = m at *
   omega
 
 /-! ### The readings of a point -/
