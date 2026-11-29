@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivialization
 import SymplecticGeometry.Geometry.Manifold.Submersion.RadialTrivialization
+import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.StructureGroup
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 import TauCeti.Geometry.Manifold.Topology
 import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
@@ -87,6 +88,19 @@ fibration* when it admits a smooth Hamiltonian connection.
   (`TauCeti.Diffeotopy.IsHamiltonian.timeSlice_mem_hamiltonianGroup`). This is the local
   hypothesis of
   `TauCeti.IsEhresmannConnection.parallelTransportInDiffeomorph_mem_of_forall_mapsTo`.
+* `TauCeti.MapFiber.Atlas.HasStructureGroup.isHamiltonian_glueForm`: for the same atlas and
+  connection, the connection is Hamiltonian, by the local-to-global criterion above.
+* `TauCeti.IsEhresmannConnection.IsHamiltonian.of_coordChangeMem`: a connection that is
+  Hamiltonian for an atlas `A'`, and symplectic for an atlas `A` whose charts differ from those
+  of `A'` by diffeomorphisms preserving `σ`, is Hamiltonian for `A`: read in a chart of `A`, the
+  holonomy is conjugate to its holonomy read in a chart of `A'` by such a coordinate change
+  (`TauCeti.SmoothForm.mul_mul_inv_mem_hamiltonianGroup`).
+* `TauCeti.MapFiber.Atlas.isHamiltonianFibration_of_hasStructureGroup_hamiltonianGroup`: over a
+  σ-compact base, with compact fibre and symplectic `σ`, an atlas `A` that has a smooth reduction
+  `A'` to the Hamiltonian group is a Hamiltonian fibration. The connection is that of the form
+  glued from `σ` along the charts of `A'`. It is Hamiltonian for `A'`, and symplectic for `A`
+  since the form is vertically closed and restricts to `σ` along the charts of `A` as well as
+  those of `A'`; so it is Hamiltonian for `A` by the change of atlas above.
 
 ## References
 
@@ -217,6 +231,34 @@ theorem of_forall_loop_at [PreconnectedSpace B] {hD : IsEhresmannConnection IM I
     fun w ↦ by rw [hP_def, coe_parallelTransportInDiffeomorph]
   rw [Diffeomorph.coe_mul, Diffeomorph.coe_mul, comp_apply, comp_apply, hφe, hP, hδT, ← hP,
     Diffeomorph.coe_inv, P.apply_symm_apply]
+
+/-- **Change of atlas through the stabilizer.** Let `D` be a smooth Ehresmann connection on a
+proper map `proj` with two atlases `A` and `A'`, `A'` smooth, whose charts differ by
+diffeomorphisms that preserve `σ`. If `D` is symplectic for `A` and Hamiltonian for `A'`, then it
+is Hamiltonian for `A`: read in a chart of `A`, the holonomy around a loop is conjugate to its
+holonomy read in a chart of `A'`, by a coordinate change that preserves `σ`. -/
+theorem of_coordChangeMem {hD : IsEhresmannConnection IM IB ∞ proj D} {A' : MapFiber.Atlas F proj}
+    (hfp : IsProperMap proj) (hA' : A'.IsContMDiff ∞ IB IF IM) (hS : hD.IsSymplectic A σ)
+    (h : hD.IsHamiltonian A' σ)
+    (hAA' : A.CoordChangeMem A' (SmoothForm.diffeomorphStabilizer σ)) :
+    hD.IsHamiltonian A σ := by
+  refine ⟨hS, fun γ hγ hγp b hb ↦ ?_⟩
+  -- The holonomy of `γ`, read in the chart of `A'` at `γ 0`, is Hamiltonian.
+  have hc := A'.mem_baseSet_trivAt (γ 0)
+  have hP := h.parallelTransportInDiffeomorph_mem_hamiltonianGroup hfp hA' hγ hγp hc
+  -- Read in the chart of `A` at `b`, the holonomy is conjugate to it by a coordinate change that
+  -- preserves `σ`.
+  obtain ⟨φ, hφ, hφe⟩ := MapFiber.Atlas.coordChangeMem_iff.1 hAA' b (γ 0) (γ 0) hb hc
+  have hφs : ⇑φ⁻¹ = (A'.trivAt (γ 0)).coordChange (A.trivAt b) (γ 1) := by
+    rw [hγp.eq, Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
+    exact Bundle.Trivialization.symm_eq_coordChange_of_eq_coordChange hb hc
+      (by rw [Diffeomorph.coe_toEquiv, hφe])
+  refine ⟨φ⁻¹ * _ * φ⁻¹⁻¹, SmoothForm.mul_mul_inv_mem_hamiltonianGroup (inv_mem hφ) hP,
+    funext fun v ↦ ?_⟩
+  rw [inv_inv, Diffeomorph.coe_mul, Diffeomorph.coe_mul, comp_apply, comp_apply, hφs,
+    coe_parallelTransportInDiffeomorph, hφe,
+    hD.parallelTransportIn_coordChange le_top (hA'.contMDiff_proj.of_le (by simp)) hfp
+      (hγ.of_le (by simp)) (e' := A'.trivAt (γ 0)) hc hb (by rw [hγp.eq]; exact hc)]
 
 end IsHamiltonian
 
@@ -557,9 +599,82 @@ theorem parallelTransportInDiffeomorph_glueForm_mem_hamiltonianGroup
   exact (hD.parallelTransportIn_comp_add_mul_half le_top (hA.contMDiff_proj.of_le (by simp)) hfp
     (hγ.of_le (by simp)) (hh.of_le (by simp)) (by simp [h]) h₁ s t _ _).symm
 
+open Set in
+/-- **The glued connection of a Hamiltonian atlas is Hamiltonian.** Let `A` be a smooth atlas of
+a proper map `proj`, with compact model fibre `F`, whose coordinate changes are Hamiltonian
+diffeomorphisms of a closed two-form `σ`, and let `τ` be the glued form of `σ` along a partition
+of unity `ρ` of the base subordinate to the base sets of `A`, whose horizontal spaces form a
+smooth Ehresmann connection `D`. Then `D` is Hamiltonian for `A` and `σ`. -/
+theorem isHamiltonian_glueForm
+    (hH : A.HasStructureGroup (SmoothForm.hamiltonianGroup σ)) (hσ : σ.IsClosed)
+    {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
+    {τ : SmoothTwoForm IM M} (hτ : τ.val = glueForm A ρ fun _ ↦ σ.val)
+    (hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ))
+    (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) : hD.IsHamiltonian A σ := by
+  have hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ) := hH.mono
+    SmoothForm.hamiltonianGroup_le_diffeomorphStabilizer
+  refine (IsEhresmannConnection.isHamiltonian_iff hfp hA).2
+    ⟨(SmoothTwoForm.isVerticallyClosed_glueForm hA hS hσ hρ hτ).isSymplectic hfp hA hD
+      (restrictsTo_glueForm hA hS hρ hτ), fun γ hγ hγp b hb ↦ ?_⟩
+  -- Transport inside one chart is Hamiltonian, so the holonomy is.
+  exact hD.parallelTransportInDiffeomorph_mem_of_forall_mapsTo hA le_top
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) hH
+    (fun _ _ _ hmaps _ _ hs ht ↦
+      hH.parallelTransportInDiffeomorph_glueForm_mem_hamiltonianGroup hσ hρ hτ hD hfp hA hγ hmaps
+        hs ht) hb (hγp.eq ▸ hb)
+
 end Hamiltonian
 
 end MapFiber.Atlas.HasStructureGroup
+
+/-! ### An atlas with structure group `Ham` is a Hamiltonian fibration -/
+
+namespace MapFiber.Atlas
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [IB.Boundaryless]
+  [T2Space B]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M] [IM.Boundaryless]
+  [T2Space M]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
+  {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless]
+  {F : Type} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
+  [CompactSpace F] {proj : M → B} {A : MapFiber.Atlas F proj} {σ : SmoothTwoForm IF F}
+
+/-- **A reduction of the structure group to `Ham` gives a Hamiltonian fibration.** Let `A` be a
+smooth atlas of a proper map `proj` over a σ-compact base, with compact model fibre `F` and a
+symplectic form `σ` on it. If `proj` has a smooth atlas `A'` whose coordinate changes are
+Hamiltonian diffeomorphisms of `σ`, and whose charts differ from those of `A` by diffeomorphisms
+that preserve `σ`, then `A` is a Hamiltonian fibration. The Hamiltonian connection is that of the
+form glued from `σ` along the charts of `A'` by a partition of unity of the base. -/
+theorem isHamiltonianFibration_of_hasStructureGroup_hamiltonianGroup [SigmaCompactSpace B]
+    (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) (hσ : σ.IsSymplectic)
+    {A' : MapFiber.Atlas F proj} (hA' : A'.IsContMDiff ∞ IB IF IM)
+    (hH : A'.HasStructureGroup (SmoothForm.hamiltonianGroup σ))
+    (hAA' : A.CoordChangeMem A' (SmoothForm.diffeomorphStabilizer σ)) :
+    A.IsHamiltonianFibration IM IB σ := by
+  have hS : A'.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ) := hH.mono
+    SmoothForm.hamiltonianGroup_le_diffeomorphStabilizer
+  -- The form `τ` glued from `σ` along the charts of `A'`, and its connection.
+  obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ
+    (fun i ↦ (A'.trivAt i).baseSet) (fun i ↦ (A'.trivAt i).open_baseSet)
+    A'.iUnion_baseSet_trivAt.ge
+  let τ : SmoothTwoForm IM M :=
+    ⟨glueForm A' ρ fun _ ↦ σ.val, (isSmoothForm_glueForm hA' hρ fun _ ↦ σ).mem_smoothBundleForms⟩
+  have hτ : τ.val = glueForm A' ρ fun _ ↦ σ.val := rfl
+  have hR' : A'.RestrictsTo σ τ := restrictsTo_glueForm hA' hS hρ hτ
+  have hD := (hR'.isVerticallyNondegenerate hA' hσ.isNondegenerate).isEhresmannConnection
+    (hA'.isSubmersion (by simp))
+  -- The connection is Hamiltonian for `A'`. Since `τ` restricts to `σ` along the charts of `A`
+  -- too, it is symplectic for `A`, hence Hamiltonian for `A`.
+  exact ((hH.isHamiltonian_glueForm hσ.isClosed hρ hτ hD hfp hA').of_coordChangeMem hfp hA'
+    ((SmoothTwoForm.isVerticallyClosed_glueForm hA' hS hσ.isClosed hρ hτ).isSymplectic hfp hA hD
+      (hR'.of_coordChangeMem hA' hAA'.symm)) hAA').isHamiltonianFibration
+
+end MapFiber.Atlas
 
 end TauCeti
 

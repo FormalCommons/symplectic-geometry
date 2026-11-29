@@ -71,6 +71,9 @@ and the analysis of its stable discs build on these results.
   is the range of the projection of any such dichotomy, has dimension the Morse index of `f` at
   `p`; `IsGradientLikeAt.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas` gives
   the same for the linearization read in any chart of the maximal atlas.
+* `IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas`: at a
+  nondegenerate critical point, the second derivative in a chart of the maximal atlas is
+  symmetric.
 * `IsGradientLike.exists_continuousLinearEquiv_stableSubspace`: at a critical point of
   index `m`, a continuous linear equivalence `L` from `EuclideanSpace ℝ (Fin m)` onto the stable
   subspace of `A` with `-B (L u) (L u) = ‖u‖ ^ 2`.
@@ -106,7 +109,8 @@ needed for this; at a nondegenerate critical point, the invertibility of the Hes
 Morse index are read off `f ∘ e.symm` by Tau Ceti's
 `isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas` and
 `manifoldMorseIndex_eq_morseIndex_of_mem_maximalAtlas`, so that the argument runs in `e` itself,
-with no change of chart for `A` or `B`.
+with no change of chart for `A` or `B`. There `B` is symmetric, as `f ∘ e.symm` is `C²` at `e p`
+(`IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas`).
 
 With `B` a symmetric bilinear Lyapunov form for `A`, the dichotomy and the index come from
 `ContinuousLinearMap.exists_projection_exponential_bounds_of_le_apply` and
@@ -581,5 +585,23 @@ theorem isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventually
   simp
 
 end SymplecticGeometry
+
+namespace TauCeti.IsManifoldNondegenerateCriticalPoint
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M]
+  [ChartedSpace E M] {f : M → ℝ}
+
+/-- At a nondegenerate critical point `p` of `f`, the second derivative of `f` read in a chart
+`e` of the maximal atlas at `p` is symmetric at `e p`. -/
+theorem isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) (hpe : p ∈ e.source) :
+    IsSymmSndFDerivAt ℝ (f ∘ e.symm) (e p) := by
+  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
+    (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hp
+  rw [e.extend_modelWithCornersSelf] at hp'
+  exact hp'.contDiffAt.isSymmSndFDerivAt (by simp)
+
+end TauCeti.IsManifoldNondegenerateCriticalPoint
 
 end
