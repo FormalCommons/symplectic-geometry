@@ -26,7 +26,10 @@ measured by the reciprocal of the least norm of its right inverses,
 `(ContinuousLinearMap.rightInverseNorm (pairOneZeroPart J α k s x))⁻¹`, which is `0` when it is
 not onto. The **transversality quantity of the pair**,
 `SymplecticGeometry.pairTransversalityQuantity J α k s x`, is the maximum of `‖s x‖` and
-`(2π k)^(-1/2)` times that reciprocal.
+`(2π k)^(-1/2)` times that reciprocal. It is defined as the shared quantity
+`ContinuousLinearMap.maxNormInvRightInverseNorm` of `s x` and the rescaled map
+`(2π k)^(-1/2) • pairOneZeroPart J α k s x`, by `ContinuousLinearMap.inv_rightInverseNorm_smul`
+(`SymplecticGeometry.pairTransversalityQuantity_eq_max`).
 
 For `k ≠ 0` and `η > 0`, `η` is at most this quantity exactly when, if `‖s x‖ < η`, the map
 `pairOneZeroPart J α k s x` has a right inverse of norm at most `(2π k)^(-1/2) η⁻¹`
@@ -40,9 +43,9 @@ transverse (`SymplecticGeometry.IsUniformlyTransversePair.of_le_norm`), the noti
 `η` and depends only on large `k`. Adding a pair whose components have `1`-jet norms at most `ε`
 keeps a uniformly transverse pair uniformly transverse with constant `η - ε`
 (`SymplecticGeometry.IsUniformlyTransversePair.add_of_jetNorm_le`): the covariant derivative is
-additive on differentiable sections, the reciprocal of the least norm of a right inverse is
-`1`-Lipschitz (`ContinuousLinearMap.abs_inv_rightInverseNorm_add_sub_le`), and the `1`-jet norm
-bounds the rescaled `(1,0)`-part of each component
+additive on differentiable sections, the shared quantity moves by at most the larger of the
+changes of its two arguments (`ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le`),
+and the `1`-jet norm bounds the rescaled `(1,0)`-part of each component
 (`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm`).
 `SymplecticGeometry.RescaledUnitaryCharts.abs_pairTransversalityQuantity_add_sub_le_jetNorm`
 follows the proof of
@@ -155,34 +158,46 @@ theorem pairOneZeroPart_add {k : ℕ} {s t : Π y, PowerBundle P k y × PowerBun
   ext v <;> simp
 
 /-- The **transversality quantity of a pair** `s` of sections of `PowerBundle P k` at `x`:
-`max ‖s x‖ ((2π k)^(-1/2) / ρ)`, where `ρ` is the least norm of a right inverse of the
-`(1,0)`-part `SymplecticGeometry.pairOneZeroPart J α k s x`
+`max ‖s x‖ (1 / ρ)` (`ContinuousLinearMap.maxNormInvRightInverseNorm`), where `ρ` is the least
+norm of a right inverse of the rescaled `(1,0)`-part
+`(2π k)^(-1/2) • SymplecticGeometry.pairOneZeroPart J α k s x`
 (`ContinuousLinearMap.rightInverseNorm`), and `1 / ρ` is read as `0` when that map is not
-onto. -/
+onto. Then `1 / ρ` is `(2π k)^(-1/2)` times the reciprocal of the least norm of a right inverse
+of the `(1,0)`-part itself (`SymplecticGeometry.pairTransversalityQuantity_eq_max`). -/
 noncomputable def pairTransversalityQuantity (J : SmoothAlmostComplexStructure I M)
     (α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1) (k : ℕ)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) : ℝ :=
-  max ‖s x‖ ((2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
-    (ContinuousLinearMap.rightInverseNorm (pairOneZeroPart J α k s x))⁻¹)
+  ContinuousLinearMap.maxNormInvRightInverseNorm (s x)
+    ((2 * Real.pi * k) ^ (-1 / 2 : ℝ) • pairOneZeroPart J α k s x)
 
 theorem pairTransversalityQuantity_def (k : ℕ) (s : Π y, PowerBundle P k y × PowerBundle P k y)
     (x : M) :
     pairTransversalityQuantity J α k s x =
-      max ‖s x‖ ((2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
-        (ContinuousLinearMap.rightInverseNorm (pairOneZeroPart J α k s x))⁻¹) :=
+      ContinuousLinearMap.maxNormInvRightInverseNorm (s x)
+        ((2 * Real.pi * k) ^ (-1 / 2 : ℝ) • pairOneZeroPart J α k s x) :=
   (rfl)
+
+/-- The transversality quantity of a pair at `x` is the larger of `‖s x‖` and `(2π k)^(-1/2)`
+times the reciprocal of the least norm of a right inverse of
+`SymplecticGeometry.pairOneZeroPart J α k s x`. -/
+theorem pairTransversalityQuantity_eq_max (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
+    pairTransversalityQuantity J α k s x =
+      max ‖s x‖ ((2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
+        (ContinuousLinearMap.rightInverseNorm (pairOneZeroPart J α k s x))⁻¹) := by
+  rw [pairTransversalityQuantity_def, ContinuousLinearMap.maxNormInvRightInverseNorm_def,
+    ContinuousLinearMap.inv_rightInverseNorm_smul, Real.norm_of_nonneg (by positivity)]
 
 /-- The norm of a pair at `x` is at most its transversality quantity there. -/
 theorem norm_le_pairTransversalityQuantity (k : ℕ)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
-    ‖s x‖ ≤ pairTransversalityQuantity J α k s x := by
-  rw [pairTransversalityQuantity_def]
-  exact le_max_left _ _
+    ‖s x‖ ≤ pairTransversalityQuantity J α k s x :=
+  ContinuousLinearMap.norm_le_maxNormInvRightInverseNorm _ _
 
 theorem pairTransversalityQuantity_nonneg (k : ℕ)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
     0 ≤ pairTransversalityQuantity J α k s x :=
-  (norm_nonneg _).trans (norm_le_pairTransversalityQuantity k s x)
+  ContinuousLinearMap.maxNormInvRightInverseNorm_nonneg _ _
 
 /-- **The transversality quantity of a pair and right inverses.** Let `E` be finite-dimensional,
 `k ≠ 0` and `η > 0`. Then `η` is at most the transversality quantity of the pair `s` at `x`
@@ -207,7 +222,7 @@ theorem le_pairTransversalityQuantity_iff [FiniteDimensional ℝ E] {k : ℕ} (h
           ‖g‖ ≤ (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * η⁻¹ := by
     rw [← div_le_iff₀' ha, ContinuousLinearMap.le_inv_rightInverseNorm_iff (div_pos hη ha),
       inv_div, div_eq_mul_inv]
-  rw [pairTransversalityQuantity_def, le_max_iff, key, ← not_le, or_iff_not_imp_left]
+  rw [pairTransversalityQuantity_eq_max, le_max_iff, key, ← not_le, or_iff_not_imp_left]
 
 end PairTransversalityQuantity
 
@@ -248,18 +263,15 @@ theorem abs_pairTransversalityQuantity_add_sub_le_jetNorm [FiniteDimensional ℝ
       max (D.jetNorm k 1 (fun y ↦ (t y).1) y) (D.jetNorm k 1 (fun y ↦ (t y).2) y) := by
   have : FiniteDimensional ℝ (TangentSpace I y) := inferInstanceAs (FiniteDimensional ℝ E)
   rw [pairTransversalityQuantity_def, pairTransversalityQuantity_def,
-    pairOneZeroPart_add hs₁ hs₂ ht₁ ht₂]
-  refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le ?_ ?_)
-  · rw [Pi.add_apply]
-    refine (abs_norm_sub_norm_le _ _).trans ?_
-    rw [add_sub_cancel_left, Prod.norm_def]
+    pairOneZeroPart_add hs₁ hs₂ ht₁ ht₂, smul_add, Pi.add_apply]
+  refine (ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le _ _ _ _).trans
+    (max_le ?_ ?_)
+  · rw [Prod.norm_def]
     exact max_le_max
       ((D.jetNorm_zero hk (fun y ↦ (t y).1) y).ge.trans (D.jetNorm_mono k _ y zero_le_one))
       ((D.jetNorm_zero hk (fun y ↦ (t y).2) y).ge.trans (D.jetNorm_mono k _ y zero_le_one))
-  · rw [← mul_sub, abs_mul, abs_of_nonneg (by positivity)]
-    refine (mul_le_mul_of_nonneg_left
-      (ContinuousLinearMap.abs_inv_rightInverseNorm_add_sub_le _ _) (by positivity)).trans ?_
-    rw [norm_pairOneZeroPart, mul_max_of_nonneg _ _ (by positivity)]
+  · rw [norm_smul, Real.norm_of_nonneg (by positivity), norm_pairOneZeroPart,
+      mul_max_of_nonneg _ _ (by positivity)]
     exact max_le_max (D.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm hg hα hρ₀ hk hk0 htd₁)
       (D.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm hg hα hρ₀ hk hk0 htd₂)
 

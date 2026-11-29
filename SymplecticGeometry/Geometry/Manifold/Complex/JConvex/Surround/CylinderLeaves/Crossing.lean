@@ -55,9 +55,6 @@ comparison `cylinderProfile_le_of_le` with `Q`, are in `CylinderLeaves/Profile.l
 
 On the straight part `[R_p u + a, R_x]` of `c u + P_u`, where the slope of `P` is `s₀`:
 
-* `SymplecticGeometry.monotoneOn_cylinderCurve_sub`: `q u - g` is monotone there for every curve
-  `g` of slope at most `s₀`, such as the leaf over `R`, whose slope is below `1.55`
-  (`deriv_leafOverR_lt_of_le_sub`).
 * `SymplecticGeometry.div_add_add_two_mul_le_cylinderCurve`: at `R_x` the curve is at least
   `R_x / 8 + r₀ + 2 δ`, which is `δ` above the bound `R_x / 8 + r₀ + δ` on the leaf over `R`
   there (`leafOverR_le`, `CylinderLeaves/RadiusBound.lean`).
@@ -354,40 +351,6 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_lt_of_lt {w_Q w : ℝ}
 
 /-! ### The straight part, from `R_p u + a` to `R_x` -/
 
-/-- **The curve against a gentler curve on the straight part.** Under the hypotheses of
-`cylinderCurve_eq_add_of_le_div`, let `g` be continuous on `[R_p u + a, R_x]` and
-differentiable on its interior, with slope at most `7 / 4` there, where
-`R_x = (7 / 4 (R_p u + a) + r₀ + 2 δ) / (7 / 4 - 1 / 8)`. Then `q u - g` is monotone on
-`[R_p u + a, R_x]`, for the curve `q u`, whose slope is `7 / 4` there. -/
-theorem monotoneOn_cylinderCurve_sub {w_Q : ℝ} (hw_Q : 0 < w_Q) {c V Q P S R_p R_s g : ℝ → ℝ}
-    {u : ℝ} (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a) (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
-    (hR_p : R_p u ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
-    (hP : Differentiable ℝ P) (hP0 : EqOn P 0 (Iic 0)) (hdP : Monotone (deriv P))
-    (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (hS : EqOn S 0 (Iic 0))
-    (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
-    (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u) (hV : V u = 0)
-    (hg : ContinuousOn g (Icc (R_p u + a) ((7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8))))
-    (hg' : DifferentiableOn ℝ g
-      (Ioo (R_p u + a) ((7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8))))
-    (hdg : ∀ R ∈ Ioo (R_p u + a) ((7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)),
-      deriv g R ≤ 7 / 4) :
-    MonotoneOn
-      (fun R ↦ cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R - g R)
-      (Icc (R_p u + a) ((7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8))) := by
-  have hx := div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p
-  -- On the interval the curve is `c u + P (· - R_p u)`, as `S` vanishes below `R_s u`.
-  refine MonotoneOn.congr (f₁ := fun R ↦ c u + P (R - R_p u) - g R) ?_ fun R hR ↦ ?_
-  · have hPc : Differentiable ℝ fun R ↦ c u + P (R - R_p u) :=
-      (differentiable_const _).add (hP.comp (differentiable_id.sub_const _))
-    refine monotoneOn_of_deriv_nonneg (convex_Icc _ _) (hPc.continuous.continuousOn.sub hg)
-      (by rw [interior_Icc]; exact hPc.differentiableOn.sub hg') fun R hR ↦ ?_
-    rw [interior_Icc] at hR
-    rw [deriv_fun_sub (hPc R) (hg'.differentiableAt (isOpen_Ioo.mem_nhds hR)), deriv_const_add,
-      deriv_comp_sub_const, hdPa (mem_Ici.2 (by linarith [hR.1]))]
-    linarith [hdg R hR]
-  · rw [cylinderCurve_eq_add_of_le_div hw_Q hr₀ ha₀ ha hw_R hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs hV
-      hR.2, cylinderProfile_eq_of_le hS (by linarith [hR.2, hx.2])]
-
 /-- **The curve at `R_x`.** Under the hypotheses of `cylinderCurve_eq_add_of_le_div`, with
 `0 ≤ c u`, the curve at
 `R_x = (7 / 4 (R_p u + a) + r₀ + 2 δ) / (7 / 4 - 1 / 8)` is at least `R_x / 8 + r₀ + 2 δ`:
@@ -522,15 +485,12 @@ theorem smoothedMin_cylinderCurve_le_of_le_div {w_Q w : ℝ} (hw_Q : 0 < w_Q)
         7 * r₀ + 13 * δ := by
   have hw : 0 < w := by linarith
   have hx := div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p
-  have hm := smoothedMin_le_min hw (g R)
-    (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)
   rcases le_total R (R_p u + a) with h | h
-  · have := cylinderCurve_lt_sub_of_le_add (Q := Q) (R_s := R_s) hw_Q hw_Qw hwδ hP hS hPa hc hV h
-      (by linarith [hx.2])
-    linarith [min_le_right (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)]
-  · linarith [min_le_left (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R), hg h, hx.2]
+  · linarith [smoothedMin_cylinderCurve_lt_sub_of_le_add (g := g) (Q := Q) (R_s := R_s) hw_Q
+      hw_Qw hwδ hP hS hPa hc hV h (by linarith [hx.2])]
+  · linarith [(smoothedMin_le_min hw (g R)
+      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)).trans
+        (min_le_left _ _), hg h, hx.2]
 
 /-- **The leaf is below `γ` up to `R_x`.** Under the hypotheses of
 `smoothedMin_cylinderCurve_le_of_le_div`, if `8 r₀ < γ` and `104 δ < γ`, the leaf
@@ -700,20 +660,16 @@ theorem monotoneOn_add_cylinderProfile_sub {P S g : ℝ → ℝ} {c M₀ R_p R_s
     (hR₃ : R_s + δ / 5 ≤ R₃) (hg : ContinuousOn g (Ici R₀)) (hg' : DifferentiableOn ℝ g (Ioi R₀))
     (hdg : ∀ R ∈ Ioo R₀ R₃, deriv g R ≤ 7 / 4) (hdg' : ∀ R, R₀ < R → R₃ ≤ R → deriv g R ≤ M₀) :
     MonotoneOn (fun R ↦ c + (P (R - R_p) + S (R - R_s)) - g R) (Ici R₀) := by
-  have hf : ∀ x, HasDerivAt (fun R ↦ c + (P (R - R_p) + S (R - R_s)))
-      (deriv P (x - R_p) + deriv S (x - R_s)) x := fun x ↦
-    (hasDerivAt_cylinderProfile (hP _) (hSd _)).const_add c
-  refine monotoneOn_of_hasDerivWithinAt_nonneg
-    (f' := fun x ↦ deriv P (x - R_p) + deriv S (x - R_s) - deriv g x) (convex_Ici _)
-    (fun x hx ↦ (hf x).continuousAt.continuousWithinAt.sub (hg x hx)) (fun x hx ↦ ?_)
-    fun x hx ↦ ?_
-  · rw [interior_Ici] at hx ⊢
-    exact ((hf x).sub (hg'.differentiableAt (Ioi_mem_nhds hx)).hasDerivAt).hasDerivWithinAt
-  · rw [interior_Ici, mem_Ioi] at hx
+  have hd : ∀ x ∈ interior (Ici R₀), deriv g x ≤ deriv P (x - R_p) + deriv S (x - R_s) := by
+    intro x hx
+    rw [interior_Ici, mem_Ioi] at hx
     rw [hdPa (mem_Ici.2 (by linarith : a ≤ x - R_p))]
     rcases lt_or_ge x R₃ with h | h
     · linarith [hdg x ⟨hx, h⟩, hS0 (x - R_s)]
     · linarith [hdg' x hx h, hS' (x - R_s) (by linarith)]
+  simpa only [add_sub_assoc] using
+    (monotoneOn_cylinderProfile_sub hP hSd (convex_Ici R₀) hg (by rwa [interior_Ici]) hd).const_add
+      c
 
 /-- **`Q` above the leaf over `R`.** For `0 ≤ r₀`, `0 ≤ δ`, `0 ≤ c`, `0 ≤ w_Q` and `2 w ≤ δ`,
 let `R ≥ 40 (r₀ + 2 δ)`, `(R - 3 (8 (r₀ + 2 δ))) / 2 ≤ Q R` and `g R ≤ R / 8 + r₀ + δ`. Then
