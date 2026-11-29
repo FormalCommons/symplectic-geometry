@@ -181,9 +181,8 @@ theorem parallelTransportInDiffeomorph_mem_hamiltonianGroup
     (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) {b : B}
     (hb : γ 0 ∈ (A.trivAt b).baseSet) :
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ 0 1 le_top
-        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b)
-        (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
-        hb (hγp.eq ▸ hb) ∈ SmoothForm.hamiltonianGroup σ := by
+        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.isContMDiff_trivAt b)
+        (hA.isContMDiff_trivAt b) hb (hγp.eq ▸ hb) ∈ SmoothForm.hamiltonianGroup σ := by
   rw [← SetLike.mem_coe, ← exists_mem_coe_eq_parallelTransportIn_iff]
   simpa only [SetLike.mem_coe] using h.exists_mem_hamiltonianGroup hγ hγp hb
 
@@ -221,9 +220,8 @@ theorem of_forall_loop_at [PreconnectedSpace B] {hD : IsEhresmannConnection IM I
   obtain ⟨φ, hφ, hφe⟩ := h δ hδ hδp (hδ0.trans p.extend_zero)
   -- Transport along `p`, read in `A.trivAt b₀` and `A.trivAt b`, preserves `σ`.
   set P := hD.parallelTransportInDiffeomorph (A.trivAt b₀) (A.trivAt b) p.extend 0 1 le_top
-    (hA.contMDiff_proj.of_le (by simp)) hfp (hp.of_le (by simp)) (hA.contMDiffOn_trivAt b₀)
-    (hA.contMDiffOn_trivAt_symm b₀) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
-    hb₀ hb₁ with hP_def
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hp.of_le (by simp)) (hA.isContMDiff_trivAt b₀)
+    (hA.isContMDiff_trivAt b) hb₀ hb₁ with hP_def
   have hPS : P ∈ SmoothForm.diffeomorphStabilizer σ :=
     hS.parallelTransportInDiffeomorph_mem_diffeomorphStabilizer hfp hA hp hb₀ hb₁
   refine ⟨P * φ * P⁻¹, SmoothForm.mul_mul_inv_mem_hamiltonianGroup hPS hφ, funext fun u ↦ ?_⟩
@@ -277,7 +275,7 @@ theorem exists_reduction [PreconnectedSpace B] {hD : IsEhresmannConnection IM IB
         ⟨1, one_mem _, funext fun v ↦ isEmptyElim v⟩⟩
   have hf : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj :=
     hA.contMDiff_proj.of_le ENat.coe_top_add_one.le
-  choose e he he' hb q hq hq0 hq1 hqe using fun b ↦
+  choose e he hb q hq hq0 hq1 hqe using fun b ↦
     exists_trivialization_fiberInclusionMap_eq_parallelTransport (hD := hD) hfp hA b₀ b
   have hb₀ := A.mem_baseSet_trivAt b₀
   -- Transport along `q b c` from its end back to its start and forwards again is the identity.
@@ -286,7 +284,8 @@ theorem exists_reduction [PreconnectedSpace B] {hD : IsEhresmannConnection IM IB
     fun b c hc y hy ↦
       (hD.invOn_parallelTransport le_top hf hfp ((hq b c hc).of_le (by simp)) 0 1).2
         (hy.trans (hq1 b c hc).symm)
-  refine ⟨⟨e, hb⟩, ⟨he, he'⟩, MapFiber.Atlas.hasStructureGroup_iff.2 fun b b' c hc hc' ↦ ?_,
+  refine ⟨⟨e, hb⟩, MapFiber.Atlas.isContMDiff_iff_forall_isContMDiff_trivAt.2 he,
+    MapFiber.Atlas.hasStructureGroup_iff.2 fun b b' c hc hc' ↦ ?_,
     MapFiber.Atlas.CoordChangeMem.symm <| MapFiber.Atlas.coordChangeMem_iff.2
       fun b b' c hc hc' ↦ ?_⟩
   · -- A coordinate change of the new atlas is the holonomy of a loop at `b₀`.
@@ -338,8 +337,7 @@ theorem isHamiltonian_iff {hD : IsEhresmannConnection IM IB ∞ proj D}
         ∀ hb : γ 0 ∈ (A.trivAt b).baseSet,
           hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ 0 1 le_top
               (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp))
-              (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
-              (hA.contMDiffOn_trivAt_symm b) hb (hγp.eq ▸ hb) ∈
+              (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b) hb (hγp.eq ▸ hb) ∈
             SmoothForm.hamiltonianGroup σ :=
   (isHamiltonian_def hD A σ).trans <| and_congr_right fun _ ↦ forall_congr' fun γ ↦
     forall_congr' fun hγ ↦ forall_congr' fun hγp ↦ forall_congr' fun b ↦ forall_congr' fun hb ↦ by
@@ -561,9 +559,8 @@ theorem parallelTransportInDiffeomorph_glueForm_mem_hamiltonianGroup
     (hmaps : MapsTo γ (Icc a c) (A.trivAt b).baseSet) {s t : ℝ} (hs : s ∈ Icc a c)
     (ht : t ∈ Icc a c) :
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ s t le_top
-      (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b)
-      (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
-      (hmaps hs) (hmaps ht) ∈ SmoothForm.hamiltonianGroup σ := by
+      (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.isContMDiff_trivAt b)
+      (hA.isContMDiff_trivAt b) (hmaps hs) (hmaps ht) ∈ SmoothForm.hamiltonianGroup σ := by
   have hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ) := hH.mono
     SmoothForm.hamiltonianGroup_le_diffeomorphStabilizer
   -- The segment of `γ` from `s` to `t`, run forth and back, is a loop inside the base set.
