@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Analysis.Calculus.JointImplicitFunction
 
@@ -23,10 +24,14 @@ function of both variables, is `C^n` at `(u, f u r)`, and its partial derivative
 of the implicit function of `f u' r' = R`:
 
 * `ContDiffAt.uncurry_of_local_left_inverse`: `(u, R) ↦ g u R` is `C^n` at `(u, f u r)`.
-* `ContDiffAt.hasFDerivAt_uncurry_of_local_left_inverse`: its derivative there is
+* `ContDiffAt.hasStrictFDerivAt_uncurry_of_local_left_inverse`: its strict derivative there is
   `(z, w) ↦ (∂f/∂r (u, r))⁻¹ • (w - D_u f (u, r) z)`.
-* `ContDiffAt.deriv_right_of_local_left_inverse`: `∂g/∂R (u, f u r) = (∂f/∂r (u, r))⁻¹`.
-* `ContDiffAt.deriv_left_of_local_left_inverse`: for `E = 𝕂`,
+* `ContDiffAt.hasStrictDerivAt_right_of_local_left_inverse`,
+  `ContDiffAt.deriv_right_of_local_left_inverse`: `∂g/∂R (u, f u r) = (∂f/∂r (u, r))⁻¹`, also
+  for `E` not complete. This is Mathlib's `HasStrictDerivAt.to_local_left_inverse` for the
+  slice `f u`.
+* `ContDiffAt.hasStrictDerivAt_left_of_local_left_inverse`,
+  `ContDiffAt.deriv_left_of_local_left_inverse`: for `E = 𝕂`,
   `∂g/∂u (u, f u r) = -∂f/∂u (u, r) / ∂f/∂r (u, r)`.
 * `ContDiffAt.deriv_right_pos_of_local_left_inverse`,
   `ContDiffAt.deriv_left_neg_of_local_left_inverse`: over `ℝ`, if `∂f/∂r (u, r) > 0` then
@@ -53,7 +58,6 @@ public section
 open Filter Topology Function
 
 variable {𝕂 : Type*} [RCLike 𝕂] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕂 E]
-  [CompleteSpace E]
 
 namespace ContDiffAt
 
@@ -63,8 +67,9 @@ variable {f g : E → 𝕂 → 𝕂} {u : E} {r : 𝕂} {n : WithTop ℕ∞}
 Let `f : E → 𝕂 → 𝕂`, with `E` complete, be `C^n` at `(u, r)` as a function of `(u, r)`, `n ≠ 0`,
 with `∂f/∂r (u, r) ≠ 0`, and let `g u' (f u' r') = r'` for `(u', r')` near `(u, r)`. Then
 `(u, R) ↦ g u R` is `C^n` at `(u, f u r)`. -/
-theorem uncurry_of_local_left_inverse (hf : ContDiffAt 𝕂 n (uncurry f) (u, r)) (hn : n ≠ 0)
-    (hr : deriv (f u) r ≠ 0) (hg : ∀ᶠ p in 𝓝 (u, r), g p.1 (f p.1 p.2) = p.2) :
+theorem uncurry_of_local_left_inverse [CompleteSpace E]
+    (hf : ContDiffAt 𝕂 n (uncurry f) (u, r)) (hn : n ≠ 0) (hr : deriv (f u) r ≠ 0)
+    (hg : ∀ᶠ p in 𝓝 (u, r), g p.1 (f p.1 p.2) = p.2) :
     ContDiffAt 𝕂 n (uncurry g) (u, f u r) := by
   have hA := (hf.differentiableAt hn).isInvertible_fderiv_comp_inr_iff.2 hr
   exact ((hf.hasStrictFDerivAt_fderiv hn).contDiffAt_jointImplicitFunctionOfProdDomain
@@ -72,18 +77,20 @@ theorem uncurry_of_local_left_inverse (hf : ContDiffAt 𝕂 n (uncurry f) (u, r)
     ((hf.hasStrictFDerivAt_fderiv hn).eventuallyEq_jointImplicitFunctionOfProdDomain hA hg)
 
 /-- **The derivative of the inverse of a family.** Under the hypotheses of
-`ContDiffAt.uncurry_of_local_left_inverse`, the derivative of `(u, R) ↦ g u R` at `(u, f u r)`
-is `(z, w) ↦ (∂f/∂r (u, r))⁻¹ • (w - D_u f (u, r) z)`, where `D_u f (u, r)` is the derivative of
-`u' ↦ f u' r` at `u`. -/
-theorem hasFDerivAt_uncurry_of_local_left_inverse (hf : ContDiffAt 𝕂 n (uncurry f) (u, r))
-    (hn : n ≠ 0) (hr : deriv (f u) r ≠ 0) (hg : ∀ᶠ p in 𝓝 (u, r), g p.1 (f p.1 p.2) = p.2) :
-    HasFDerivAt (uncurry g) ((deriv (f u) r)⁻¹ •
+`ContDiffAt.uncurry_of_local_left_inverse`, `(u, R) ↦ g u R` has at `(u, f u r)` the strict
+derivative `(z, w) ↦ (∂f/∂r (u, r))⁻¹ • (w - D_u f (u, r) z)`, where `D_u f (u, r)` is the
+derivative of `u' ↦ f u' r` at `u`. -/
+theorem hasStrictFDerivAt_uncurry_of_local_left_inverse [CompleteSpace E]
+    (hf : ContDiffAt 𝕂 n (uncurry f) (u, r)) (hn : n ≠ 0) (hr : deriv (f u) r ≠ 0)
+    (hg : ∀ᶠ p in 𝓝 (u, r), g p.1 (f p.1 p.2) = p.2) :
+    HasStrictFDerivAt (uncurry g) ((deriv (f u) r)⁻¹ •
       (.snd 𝕂 E 𝕂 - (fderiv 𝕂 (fun u' ↦ f u' r) u).comp (.fst 𝕂 E 𝕂))) (u, f u r) := by
   have hd := hf.differentiableAt hn
   have hA := hd.isInvertible_fderiv_comp_inr_iff.2 hr
   have dfu := hf.hasStrictFDerivAt_fderiv hn
-  have hJ := (dfu.hasStrictFDerivAt_jointImplicitFunctionOfProdDomain hA).hasFDerivAt
-  refine (hJ.congr_of_eventuallyEq (dfu.eventuallyEq_jointImplicitFunctionOfProdDomain hA hg))
+  have hJ := dfu.hasStrictFDerivAt_jointImplicitFunctionOfProdDomain hA
+  refine (hJ.congr_of_eventuallyEq
+    (dfu.eventuallyEq_jointImplicitFunctionOfProdDomain hA hg).symm)
     |>.congr_fderiv (ContinuousLinearMap.ext fun p ↦ ?_)
   rw [ContinuousLinearMap.comp_apply, hA.inverse_apply_eq]
   simp only [ContinuousLinearMap.comp_apply, sub_apply, smul_apply, ContinuousLinearMap.coe_snd',
@@ -93,16 +100,21 @@ theorem hasFDerivAt_uncurry_of_local_left_inverse (hf : ContDiffAt 𝕂 n (uncur
   field_simp
 
 /-- **The partial derivative in `R` of the inverse of a family.** Under the hypotheses of
-`ContDiffAt.uncurry_of_local_left_inverse`, `∂g/∂R (u, f u r) = (∂f/∂r (u, r))⁻¹`. -/
+`ContDiffAt.uncurry_of_local_left_inverse`, but with `E` not necessarily complete, `R ↦ g u R`
+has the strict derivative `(∂f/∂r (u, r))⁻¹` at `f u r`. -/
+theorem hasStrictDerivAt_right_of_local_left_inverse (hf : ContDiffAt 𝕂 n (uncurry f) (u, r))
+    (hn : n ≠ 0) (hr : deriv (f u) r ≠ 0) (hg : ∀ᶠ p in 𝓝 (u, r), g p.1 (f p.1 p.2) = p.2) :
+    HasStrictDerivAt (g u) (deriv (f u) r)⁻¹ (f u r) :=
+  have hfu : ContDiffAt 𝕂 n (f u) r := hf.comp r (contDiffAt_const.prodMk contDiffAt_id)
+  (hfu.hasStrictDerivAt (hfu.differentiableAt hn).hasDerivAt hn).to_local_left_inverse
+    (g := g u) hr ((continuousAt_const.prodMk continuousAt_id).eventually hg)
+
+/-- Under the hypotheses of `ContDiffAt.uncurry_of_local_left_inverse`, with `E` not necessarily
+complete, `∂g/∂R (u, f u r) = (∂f/∂r (u, r))⁻¹`. -/
 theorem deriv_right_of_local_left_inverse (hf : ContDiffAt 𝕂 n (uncurry f) (u, r)) (hn : n ≠ 0)
     (hr : deriv (f u) r ≠ 0) (hg : ∀ᶠ p in 𝓝 (u, r), g p.1 (f p.1 p.2) = p.2) :
-    deriv (g u) (f u r) = (deriv (f u) r)⁻¹ := by
-  have h := (hf.hasFDerivAt_uncurry_of_local_left_inverse hn hr hg).comp (f u r)
-    (hasFDerivAt_prodMk_right (𝕜 := 𝕂) u (f u r))
-  refine HasDerivAt.deriv ?_
-  convert h.hasDerivAt using 1
-  · ext; simp
-  · simp
+    deriv (g u) (f u r) = (deriv (f u) r)⁻¹ :=
+  (hf.hasStrictDerivAt_right_of_local_left_inverse hn hr hg).hasDerivAt.deriv
 
 end ContDiffAt
 
@@ -112,16 +124,22 @@ variable {f g : 𝕂 → 𝕂 → 𝕂} {u r : 𝕂} {n : WithTop ℕ∞}
 
 /-- **The partial derivative in the parameter of the inverse of a family.** Under the
 hypotheses of `ContDiffAt.uncurry_of_local_left_inverse`, with parameter in `𝕂`,
+`u' ↦ g u' (f u r)` has the strict derivative `-∂f/∂u (u, r) / ∂f/∂r (u, r)` at `u`. -/
+theorem hasStrictDerivAt_left_of_local_left_inverse (hf : ContDiffAt 𝕂 n (uncurry f) (u, r))
+    (hn : n ≠ 0) (hr : deriv (f u) r ≠ 0) (hg : ∀ᶠ p in 𝓝 (u, r), g p.1 (f p.1 p.2) = p.2) :
+    HasStrictDerivAt (fun u' ↦ g u' (f u r)) (-deriv (fun u' ↦ f u' r) u / deriv (f u) r) u := by
+  have h := (hf.hasStrictFDerivAt_uncurry_of_local_left_inverse hn hr hg).comp u
+    ((hasStrictFDerivAt_id (𝕜 := 𝕂) u).prodMk (hasStrictFDerivAt_const (f u r) u))
+  convert h.hasStrictDerivAt using 1
+  · ext; simp
+  · simp [fderiv_eq_smul_deriv, div_eq_inv_mul]
+
+/-- Under the hypotheses of `ContDiffAt.uncurry_of_local_left_inverse`, with parameter in `𝕂`,
 `∂g/∂u (u, f u r) = -∂f/∂u (u, r) / ∂f/∂r (u, r)`. -/
 theorem deriv_left_of_local_left_inverse (hf : ContDiffAt 𝕂 n (uncurry f) (u, r)) (hn : n ≠ 0)
     (hr : deriv (f u) r ≠ 0) (hg : ∀ᶠ p in 𝓝 (u, r), g p.1 (f p.1 p.2) = p.2) :
-    deriv (fun u' ↦ g u' (f u r)) u = -deriv (fun u' ↦ f u' r) u / deriv (f u) r := by
-  have h := (hf.hasFDerivAt_uncurry_of_local_left_inverse hn hr hg).comp u
-    (hasFDerivAt_prodMk_left (𝕜 := 𝕂) u (f u r))
-  refine HasDerivAt.deriv ?_
-  convert h.hasDerivAt using 1
-  · ext; simp
-  · simp [fderiv_eq_smul_deriv, div_eq_inv_mul]
+    deriv (fun u' ↦ g u' (f u r)) u = -deriv (fun u' ↦ f u' r) u / deriv (f u) r :=
+  (hf.hasStrictDerivAt_left_of_local_left_inverse hn hr hg).hasDerivAt.deriv
 
 end ContDiffAt
 
