@@ -23,6 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.Vertical
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.AreaForm
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.ChernClass
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
 import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 
 /-!
@@ -50,7 +51,12 @@ fibre bundle (`TauCeti.AssociatedBundle.instContMDiffFiberBundleCircle` of
 (`TauCeti.ManifoldTotalSpace.isContMDiff_mapFiberAtlas`) with coordinate changes in `diffPlus`,
 since rotations are Möbius transformations. The fixed points `0` and `∞` of the rotations give
 its two pole sections `x ↦ [p, 0]` and `x ↦ [p, ∞]`, the sections
-`TauCeti.AssociatedBundle.fixedPointSection` of `FiberBundle/Associated/FixedPoint.lean`. The
+`TauCeti.AssociatedBundle.fixedPointSection` of `FiberBundle/Associated/FixedPoint.lean`. Along
+them the vertical bundle is a power of `P` (`Power/Basic.lean`): the rotation by `u` has
+derivative `u⁻¹` at `0` and, in the coordinate `z⁻¹`, `u` at `∞`, so the isomorphisms
+`TauCeti.AssociatedBundle.fixedPointVerticalEquiv` of the model `ℂ` identify
+`SymplecticGeometry.PowerBundle P (-1)` with the vertical bundle along the section through `0`, and
+`PowerBundle P 1` with the one along the section through `∞`. The
 ruled surface `SymplecticGeometry.ruledSurface S` is the case where `P` is the unitary frame bundle
 of the clutching line bundle `Bundle.clutchingLineBundle φ 1` of `ChernNumber/Gluing.lean`, with
 its metric `Bundle.clutchingMetric`, for a coordinate disc `φ` of `S` chosen once; it is the model
@@ -67,6 +73,10 @@ of McDuff–Salamon, Exercise 6.2.4.
   and the coordinate disc `SymplecticGeometry.ruledSurfaceDisc S` it is clutched along.
 * `SymplecticGeometry.poleSection S z hz`: the section of the ruled surface through a point `z`
   fixed by the rotations, `0` or `∞`.
+* `SymplecticGeometry.PowerBundle.verticalEquivZero IB P b`,
+  `SymplecticGeometry.PowerBundle.verticalEquivInfty IB P b`: the isomorphisms from the fibres of
+  `PowerBundle P (-1)` and of `PowerBundle P 1` onto the vertical spaces of
+  `P ×_{S¹} OnePoint ℂ` along the sections through `0` and through `∞`.
 
 ## Main results
 
@@ -94,6 +104,13 @@ of McDuff–Salamon, Exercise 6.2.4.
   nondegenerate form on the second with the same number (`symplecticChernNumber_congr`).
 * `SymplecticGeometry.hasStructureGroup_mapFiberAtlas_circle`: the atlas of
   `P ×_{S¹} OnePoint ℂ` has structure group `diffPlus`, for every principal circle bundle `P`.
+* `SymplecticGeometry.PowerModel.toTangentSpace_smul_zero`,
+  `SymplecticGeometry.PowerModel.toTangentSpace_smul_infty`: the circle acts on the tangent space
+  of the sphere at `0` with weight `-1`, and at `∞` with weight `1`.
+* `SymplecticGeometry.PowerBundle.contMDiff_verticalEquivZero`,
+  `SymplecticGeometry.PowerBundle.contMDiff_verticalEquivInfty`: these isomorphisms form smooth
+  maps into the pull-backs of the vertical bundle along the pole sections, in the form that
+  `SymplecticGeometry.Bundle.symplecticChernNumber_congr` takes.
 * `SymplecticGeometry.isContMDiff_ruledSurfaceAtlas`,
   `SymplecticGeometry.hasStructureGroup_ruledSurfaceAtlas`: the ruled surface is an oriented
   `S²`-bundle over `S`.
@@ -433,6 +450,161 @@ theorem hasStructureGroup_mapFiberAtlas_circle :
       (AssociatedBundle Circle P (OnePoint ℂ))).HasStructureGroup diffPlus :=
   AssociatedBundle.hasStructureGroup_mapFiberAtlas (𝓡 1) fun u ↦
     mobiusSubgroup_le_diffPlus (diffeomorphSmul_circle_mem_mobiusSubgroup u)
+
+/-! ### The vertical bundles along the pole sections -/
+
+/-- The model fibre of weight `k` as the real tangent space of the sphere at a point `z`: both are
+`ℂ`, and the isomorphism is `PowerModel.toComplex`. -/
+noncomputable def PowerModel.toTangentSpace (k : ℤ) (z : OnePoint ℂ) :
+    PowerModel k ≃L[ℝ] TangentSpace 𝓘(ℝ, ℂ) z :=
+  PowerModel.toComplex.toContinuousLinearEquiv.restrictScalars ℝ
+
+@[simp]
+theorem PowerModel.toTangentSpace_apply {k : ℤ} (z : OnePoint ℂ) (e : PowerModel k) :
+    PowerModel.toTangentSpace k z e = PowerModel.toComplex e :=
+  (rfl)
+
+/-- **The weight at `0` is `-1`.** The identification of the model fibre of weight `-1` with the
+tangent space of the sphere at `0` intertwines the action of the circle with the derivatives at
+`0` of the rotations `z ↦ u • z`, which are multiplication by `u⁻¹`. -/
+theorem PowerModel.toTangentSpace_smul_zero (u : Circle) (e : PowerModel (-1)) :
+    PowerModel.toTangentSpace (-1) ((0 : ℂ) : OnePoint ℂ) (u • e) =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) ((0 : ℂ) : OnePoint ℂ)
+        (PowerModel.toTangentSpace (-1) _ e) := by
+  rw [PowerModel.toTangentSpace_apply, PowerModel.toTangentSpace_apply,
+    OnePoint.mfderiv_circle_smul_zero_apply, PowerModel.toComplex_smul, zpow_neg_one]
+
+/-- **The weight at `∞` is `1`.** The identification of the model fibre of weight `1` with the
+tangent space of the sphere at `∞` intertwines the action of the circle with the derivatives at
+`∞` of the rotations `z ↦ u • z`, which are multiplication by `u` in the inverted chart. -/
+theorem PowerModel.toTangentSpace_smul_infty (u : Circle) (e : PowerModel 1) :
+    PowerModel.toTangentSpace 1 OnePoint.infty (u • e) =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) OnePoint.infty
+        (PowerModel.toTangentSpace 1 _ e) := by
+  rw [PowerModel.toTangentSpace_apply, PowerModel.toTangentSpace_apply,
+    OnePoint.mfderiv_circle_smul_infty_apply, PowerModel.toComplex_smul, zpow_one]
+
+namespace PowerBundle
+
+variable [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)]
+
+variable (IB P) in
+/-- **The vertical bundle along the section through `0` is `PowerBundle P (-1)`.** For a smooth
+principal `Circle`-bundle `P`, the isomorphism from the fibre over `b` of `PowerBundle P (-1)` onto
+the vertical space of `P ×_{S¹} OnePoint ℂ` at the value over `b` of the section through `0`,
+that sends `[p, e]` to the derivative at `0` of `w ↦ [p, w]` applied to `e`
+(`SymplecticGeometry.PowerBundle.verticalEquivZero_mk`). -/
+noncomputable def verticalEquivZero (b : B) :
+    PowerBundle P (-1) b ≃L[ℝ] (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB
+      (fun x : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)) ↦
+        ((ManifoldTotalSpace.homeomorph (OnePoint ℂ)
+          (AssociatedBundle Circle P (OnePoint ℂ))).symm x).proj)
+      (ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))
+        ⟨b, AssociatedBundle.fixedPointSection Circle P OnePoint.circle_smul_zero b⟩)).ker :=
+  AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_zero
+    (PowerModel.toTangentSpace (-1) _) b
+
+theorem verticalEquivZero_def (b : B) :
+    verticalEquivZero IB P b =
+      AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp)
+        OnePoint.circle_smul_zero (PowerModel.toTangentSpace (-1) _) b :=
+  (rfl)
+
+/-- `SymplecticGeometry.PowerBundle.verticalEquivZero` sends `[p, e]` to the derivative at `0` of
+`w ↦ [p, w]` applied to `e`, for every frame `p`. -/
+theorem verticalEquivZero_mk {b : B} (p : P b) (e : PowerModel (-1)) :
+    verticalEquivZero IB P b (AssociatedBundle.mk Circle p e) =
+      AssociatedBundle.mfderivMkEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_zero p
+        (PowerModel.toTangentSpace (-1) _ e) := by
+  rw [verticalEquivZero_def]
+  exact AssociatedBundle.fixedPointVerticalEquiv_mk _ _ _ PowerModel.toTangentSpace_smul_zero p e
+
+variable (IB P) in
+/-- **The vertical bundle along the section through `∞` is `PowerBundle P 1`.** For a smooth
+principal `Circle`-bundle `P`, the isomorphism from the fibre over `b` of `PowerBundle P 1` onto
+the vertical space of `P ×_{S¹} OnePoint ℂ` at the value over `b` of the section through `∞`,
+that sends `[p, e]` to the derivative at `∞` of `w ↦ [p, w]` applied to `e`, read in the inverted
+chart (`SymplecticGeometry.PowerBundle.verticalEquivInfty_mk`). -/
+noncomputable def verticalEquivInfty (b : B) :
+    PowerBundle P 1 b ≃L[ℝ] (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB
+      (fun x : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)) ↦
+        ((ManifoldTotalSpace.homeomorph (OnePoint ℂ)
+          (AssociatedBundle Circle P (OnePoint ℂ))).symm x).proj)
+      (ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))
+        ⟨b, AssociatedBundle.fixedPointSection Circle P OnePoint.circle_smul_infty b⟩)).ker :=
+  AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_infty
+    (PowerModel.toTangentSpace 1 _) b
+
+theorem verticalEquivInfty_def (b : B) :
+    verticalEquivInfty IB P b =
+      AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp)
+        OnePoint.circle_smul_infty (PowerModel.toTangentSpace 1 _) b :=
+  (rfl)
+
+/-- `SymplecticGeometry.PowerBundle.verticalEquivInfty` sends `[p, e]` to the derivative at `∞`
+of `w ↦ [p, w]` applied to `e`, for every frame `p`. -/
+theorem verticalEquivInfty_mk {b : B} (p : P b) (e : PowerModel 1) :
+    verticalEquivInfty IB P b (AssociatedBundle.mk Circle p e) =
+      AssociatedBundle.mfderivMkEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_infty p
+        (PowerModel.toTangentSpace 1 _ e) := by
+  rw [verticalEquivInfty_def]
+  exact AssociatedBundle.fixedPointVerticalEquiv_mk _ _ _ PowerModel.toTangentSpace_smul_infty p e
+
+variable [IsManifold IB ∞ B] {k : ℕ}
+  (hD : IsContMDiffDistribution (IB.prod 𝓘(ℝ, ℂ)) ∞ k
+    fun x : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)) ↦
+      (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB (fun y ↦ ((ManifoldTotalSpace.homeomorph (OnePoint ℂ)
+        (AssociatedBundle Circle P (OnePoint ℂ))).symm y).proj) x).ker)
+
+include hD in
+/-- **The isomorphisms onto the vertical bundle along the section through `0` are smooth.** For a
+proof `hD` that the vertical spaces of `P ×_{S¹} OnePoint ℂ` form a smooth distribution, the
+isomorphisms `SymplecticGeometry.PowerBundle.verticalEquivZero` form a smooth map from
+`PowerBundle P (-1)` to the pull-back of the vertical bundle along the section through `0`, in the
+form that `SymplecticGeometry.Bundle.symplecticChernNumber_congr` takes. -/
+theorem contMDiff_verticalEquivZero :
+    letI := hD.fiberBundle
+    ContMDiff (IB.prod 𝓘(ℝ, PowerModel (-1))) (IB.prod 𝓘(ℝ, Fin k → ℝ)) ∞
+      (fun x : TotalSpace (PowerModel (-1)) (PowerBundle P (-1)) ↦
+        TotalSpace.mk' (Fin k → ℝ)
+          (E := ((⟨fun b ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
+                (AssociatedBundle Circle P (OnePoint ℂ))
+                ⟨b, AssociatedBundle.fixedPointSection Circle P OnePoint.circle_smul_zero b⟩,
+              (AssociatedBundle.contMDiff_fixedPointSection 0 IB 𝓘(ℝ, ℂ)
+                OnePoint.circle_smul_zero).continuous⟩ :
+              C(B, ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))) :
+                B → _) *ᵖ
+            fun y ↦ (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB (fun y ↦ ((ManifoldTotalSpace.homeomorph
+              (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))).symm y).proj) y).ker)
+          x.proj (verticalEquivZero IB P x.proj x.snd)) :=
+  AssociatedBundle.contMDiff_fixedPointVerticalEquiv _ le_rfl _ _
+    PowerModel.toTangentSpace_smul_zero hD
+
+include hD in
+/-- **The isomorphisms onto the vertical bundle along the section through `∞` are smooth.** For a
+proof `hD` that the vertical spaces of `P ×_{S¹} OnePoint ℂ` form a smooth distribution, the
+isomorphisms `SymplecticGeometry.PowerBundle.verticalEquivInfty` form a smooth map from
+`PowerBundle P 1` to the pull-back of the vertical bundle along the section through `∞`, in the
+form that `SymplecticGeometry.Bundle.symplecticChernNumber_congr` takes. -/
+theorem contMDiff_verticalEquivInfty :
+    letI := hD.fiberBundle
+    ContMDiff (IB.prod 𝓘(ℝ, PowerModel 1)) (IB.prod 𝓘(ℝ, Fin k → ℝ)) ∞
+      (fun x : TotalSpace (PowerModel 1) (PowerBundle P 1) ↦
+        TotalSpace.mk' (Fin k → ℝ)
+          (E := ((⟨fun b ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
+                (AssociatedBundle Circle P (OnePoint ℂ))
+                ⟨b, AssociatedBundle.fixedPointSection Circle P OnePoint.circle_smul_infty b⟩,
+              (AssociatedBundle.contMDiff_fixedPointSection 0 IB 𝓘(ℝ, ℂ)
+                OnePoint.circle_smul_infty).continuous⟩ :
+              C(B, ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))) :
+                B → _) *ᵖ
+            fun y ↦ (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB (fun y ↦ ((ManifoldTotalSpace.homeomorph
+              (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))).symm y).proj) y).ker)
+          x.proj (verticalEquivInfty IB P x.proj x.snd)) :=
+  AssociatedBundle.contMDiff_fixedPointVerticalEquiv _ le_rfl _ _
+    PowerModel.toTangentSpace_smul_infty hD
+
+end PowerBundle
 
 /-! ### The ruled surface -/
 
