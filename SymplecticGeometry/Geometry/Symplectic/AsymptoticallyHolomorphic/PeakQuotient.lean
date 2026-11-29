@@ -60,6 +60,11 @@ difference.
   `RescaledUnitaryCharts.exists_jetNormAt_chartPushforward_sub_le`. The orders `r = 0` and `r = 1`
   bound the flat `∂̄` of the quotient and its derivative (`norm_le_jetNormAt`,
   `norm_fderiv_le_jetNormAt`).
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_jetNormAt_reading_div_peakFunction_le`:
+  for every order `r`, explicit bounds on the `(r + 1)`-jet of the reading and on the `r`-jet of
+  its `∂̄` reading on the ball of radius `11 / 10` give there a bound on the `(r + 1)`-jet of the
+  quotient and one of order `k ^ (-1 / 2)` on the `r`-jet of its flat `∂̄`, uniformly in the
+  centre and the section. The next two results are its cases `r = 1` and `r = 2`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_norm_reading_div_peakFunction_le`: for
   explicit bounds on the `2`-jet of the reading and on the `1`-jet of its `∂̄` reading on the ball
   of radius `11 / 10`, the quotient meets there the hypotheses of the local transversality
@@ -346,6 +351,45 @@ theorem exists_jetNormAt_flatDbar_reading_div_peakFunction_le (hρ₀ : 0 < ρ�
         calc C * (a + C' * t * b) ≤ C * ((1 + C') * (a + t * b)) := by gcongr
           _ = _ := by ring
 
+/-- **Jet bounds for the quotient of a reading by the cut-off Gaussian.** For rescaled unitary
+charts of radius `ρ₀ > 0`, every order `r` and every bound `B` there is `C` such that, for all
+large `k`, every centre `x` and every section `s` of `PowerBundle P k` whose reading `f` in the
+chart at `x` is, at each point of the ball of radius `11 / 10`, `C^(r + 1)` with `(r + 1)`-jet
+norm at most `B`, and whose `∂̄` reading has `r`-jet norm at most `B * k ^ (-1 / 2)` there, the
+quotient `q = f / peakFunction k` is, at each point of that ball, `C^(r + 1)` with `(r + 1)`-jet
+norm at most `C`, and its flat `∂̄` has `r`-jet norm at most `C * k ^ (-1 / 2)`. -/
+theorem exists_forall_jetNormAt_reading_div_peakFunction_le (hρ₀ : 0 < ρ₀) (r : ℕ) (B : ℝ) :
+    ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y),
+      (∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ (r + 1 : ℕ) (D.reading k x s) z ∧
+        jetNormAt ℝ (r + 1) (D.reading k x s) z ≤ B ∧
+        jetNormAt ℝ r (D.dbarReading k x s) z ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
+      ∀ z ∈ ball (0 : StdSpace ι) (11 / 10),
+        ContDiffAt ℝ (r + 1 : ℕ) (fun y ↦ D.reading k x s y / peakFunction k y) z ∧
+        jetNormAt ℝ (r + 1) (fun y ↦ D.reading k x s y / peakFunction k y) z ≤ C ∧
+        jetNormAt ℝ r (flatDbar fun y ↦ D.reading k x s y / peakFunction k y) z ≤
+          C * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+  obtain ⟨C₁, hC₁0, hC₁⟩ := exists_jetNormAt_div_peakFunction_le (ι := ι) (r + 1) (11 / 10)
+  obtain ⟨C₂, hC₂0, hC₂⟩ :=
+    D.exists_jetNormAt_flatDbar_reading_div_peakFunction_le hρ₀ r (11 / 10)
+  refine ⟨max (C₁ * B) (2 * C₂ * B), ?_⟩
+  filter_upwards [Real.eventually_lt_rpow (11 / 10) (by norm_num : (0 : ℝ) < 1 / 6), hC₂]
+    with k hk6 hk x s hs z hz
+  obtain ⟨hf, hfB, hdB⟩ := hs z hz
+  set f := D.reading k x s
+  set t := (k : ℝ) ^ (-1 / 2 : ℝ)
+  have ht : 0 ≤ t := by positivity
+  have hz' : ‖z‖ ≤ 11 / 10 := (mem_ball_zero_iff.1 hz).le
+  refine ⟨(hf.mul contDiff_ofReal_exp_norm_sq_div_four.contDiffAt).congr_of_eventuallyEq
+    (div_peakFunction_eventuallyEq k f (hz'.trans_lt hk6)), ?_, ?_⟩
+  · calc _ ≤ C₁ * jetNormAt ℝ (r + 1) f z := hC₁ k f hz' hk6 hf
+      _ ≤ C₁ * B := by gcongr
+      _ ≤ _ := le_max_left _ _
+  · calc _ ≤ C₂ * (jetNormAt ℝ r (D.dbarReading k x s) z + t * jetNormAt ℝ (r + 1) f z) :=
+          hk x s hz' hf
+      _ ≤ C₂ * (B * t + t * B) := by gcongr
+      _ = 2 * C₂ * B * t := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) ht
+
 /-- **The quotient of a reading by the cut-off Gaussian is a `C¹`-bounded function with small
 flat `∂̄`.** For rescaled unitary charts of radius `ρ₀ > 0` and every bound `B` there are `A ≥ 1`
 and `C` such that, for all large `k`, every centre `x` and every section `s` of `PowerBundle P k`
@@ -368,43 +412,21 @@ theorem exists_forall_norm_reading_div_peakFunction_le (hρ₀ : 0 < ρ₀) (B :
           C * (k : ℝ) ^ (-1 / 2 : ℝ) ∧
         ∀ b, ‖fderiv ℝ (fun y ↦ flatDbar (fun y ↦ D.reading k x s y / peakFunction k y) y b) z‖ ≤
           C * (k : ℝ) ^ (-1 / 2 : ℝ) * ‖b‖ := by
-  obtain ⟨C₁, hC₁0, hC₁⟩ := exists_jetNormAt_div_peakFunction_le (ι := ι) 1 (11 / 10)
-  obtain ⟨C₂, hC₂0, hC₂⟩ :=
-    D.exists_jetNormAt_flatDbar_reading_div_peakFunction_le hρ₀ 1 (11 / 10)
-  refine ⟨max 1 (C₁ * B), le_max_left _ _, 2 * C₂ * B, ?_⟩
-  filter_upwards [Real.eventually_lt_rpow (11 / 10) (by norm_num : (0 : ℝ) < 1 / 6), hC₂]
-    with k hk6 hk x s hs z hz
-  obtain ⟨hf, hfB, hdB⟩ := hs z hz
-  set f := D.reading k x s
-  set q := fun y ↦ f y / peakFunction k y
-  set t := (k : ℝ) ^ (-1 / 2 : ℝ)
-  have hz' : ‖z‖ ≤ 11 / 10 := (mem_ball_zero_iff.1 hz).le
-  have hq : q =ᶠ[𝓝 z] fun y ↦ f y * Real.exp (‖y‖ ^ 2 / 4) :=
-    div_peakFunction_eventuallyEq k f (hz'.trans_lt hk6)
-  have hqC : ContDiffAt ℝ 2 q z :=
-    (hf.mul contDiff_ofReal_exp_norm_sq_div_four.contDiffAt).congr_of_eventuallyEq hq
-  have hf1 : jetNormAt ℝ 1 f z ≤ B := (jetNormAt_mono f z (by norm_num)).trans hfB
-  -- The `1`-jet of `q` is bounded by `C₁ * B`.
-  have hqJ : jetNormAt ℝ 1 q z ≤ max 1 (C₁ * B) :=
-    calc jetNormAt ℝ 1 q z ≤ C₁ * jetNormAt ℝ 1 f z :=
-          hC₁ k f hz' hk6 (hf.of_le (by norm_num))
-      _ ≤ C₁ * B := by gcongr
-      _ ≤ _ := le_max_right _ _
-  -- The `1`-jet of its flat `∂̄` is bounded by `2 * C₂ * B * t`.
-  have hdJ : jetNormAt ℝ 1 (flatDbar q) z ≤ 2 * C₂ * B * t :=
-    calc jetNormAt ℝ 1 (flatDbar q) z ≤
-          C₂ * (jetNormAt ℝ 1 (D.dbarReading k x s) z + t * jetNormAt ℝ (1 + 1) f z) :=
-          hk x s hz' hf
-      _ ≤ C₂ * (B * t + t * B) := by gcongr
-      _ = 2 * C₂ * B * t := by ring
+  obtain ⟨C, hC⟩ := D.exists_forall_jetNormAt_reading_div_peakFunction_le hρ₀ 1 B
+  refine ⟨max 1 C, le_max_left _ _, C, ?_⟩
+  filter_upwards [hC] with k hk x s hs z hz
+  obtain ⟨hqC, hqJ, hdJ⟩ := hk x s hs z hz
+  set q := fun y ↦ D.reading k x s y / peakFunction k y
+  have hqJ' : jetNormAt ℝ 1 q z ≤ max 1 C :=
+    ((jetNormAt_mono q z (by norm_num)).trans hqJ).trans (le_max_right _ _)
   have hdD : DifferentiableAt ℝ (flatDbar q) z :=
     (contDiffAt_flatDbar (n := 1) hqC).differentiableAt one_ne_zero
-  refine ⟨hqC, (norm_le_jetNormAt 1 q z).trans hqJ,
-    (norm_fderiv_le_jetNormAt le_rfl q z).trans hqJ,
+  refine ⟨hqC, (norm_le_jetNormAt 1 q z).trans hqJ',
+    (norm_fderiv_le_jetNormAt le_rfl q z).trans hqJ',
     (norm_le_jetNormAt 1 _ z).trans hdJ, fun b ↦ ?_⟩
   calc ‖fderiv ℝ (fun y ↦ flatDbar q y b) z‖ ≤ ‖fderiv ℝ (flatDbar q) z‖ * ‖b‖ :=
         norm_fderiv_clm_apply_const_le hdD b
-    _ ≤ 2 * C₂ * B * t * ‖b‖ := by
+    _ ≤ C * (k : ℝ) ^ (-1 / 2 : ℝ) * ‖b‖ := by
         gcongr
         exact (norm_fderiv_le_jetNormAt le_rfl _ z).trans hdJ
 
@@ -432,40 +454,21 @@ theorem exists_forall_jetNormAt_reading_div_peakFunction_comp_le [DecidableEq ι
         ∀ j, jetNormAt ℝ 2 (fun y ↦ conjWirtingerDeriv
           ((fun y ↦ D.reading k x s y / peakFunction k y) ∘ complexToRealEuclideanIsometry ι) y
             (EuclideanSpace.single j 1)) u ≤ C * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-  obtain ⟨C₁, hC₁0, hC₁⟩ := exists_jetNormAt_div_peakFunction_le (ι := ι) 3 (11 / 10)
-  obtain ⟨C₂, hC₂0, hC₂⟩ :=
-    D.exists_jetNormAt_flatDbar_reading_div_peakFunction_le hρ₀ 2 (11 / 10)
-  refine ⟨max (C₁ * B) (2 * C₂ * B), ?_⟩
-  filter_upwards [Real.eventually_lt_rpow (11 / 10) (by norm_num : (0 : ℝ) < 1 / 6), hC₂]
-    with k hk6 hk x s hs u hu
+  obtain ⟨C, hC⟩ := D.exists_forall_jetNormAt_reading_div_peakFunction_le hρ₀ 2 B
+  refine ⟨C, ?_⟩
+  filter_upwards [hC] with k hk x s hs u hu
   set e := complexToRealEuclideanIsometry ι
   have hz : e u ∈ ball (0 : StdSpace ι) (11 / 10) := by
     rwa [mem_ball_zero_iff, e.norm_map, ← mem_ball_zero_iff]
-  obtain ⟨hf, hfB, hdB⟩ := hs (e u) hz
-  set f := D.reading k x s
-  set q := fun y ↦ f y / peakFunction k y
-  set t := (k : ℝ) ^ (-1 / 2 : ℝ)
-  have ht : 0 ≤ t := by positivity
-  have hz' : ‖e u‖ ≤ 11 / 10 := (mem_ball_zero_iff.1 hz).le
-  have hq : q =ᶠ[𝓝 (e u)] fun y ↦ f y * Real.exp (‖y‖ ^ 2 / 4) :=
-    div_peakFunction_eventuallyEq k f (hz'.trans_lt hk6)
-  have hqC : ContDiffAt ℝ 3 q (e u) :=
-    (hf.mul contDiff_ofReal_exp_norm_sq_div_four.contDiffAt).congr_of_eventuallyEq hq
+  obtain ⟨hqC, hqJ, hdJ⟩ := hk x s hs (e u) hz
   refine ⟨hqC.comp u e.contDiff.contDiffAt, ?_, fun j ↦ ?_⟩
   · rw [jetNormAt_comp_linearIsometryEquiv]
-    calc jetNormAt ℝ 3 q (e u) ≤ C₁ * jetNormAt ℝ 3 f (e u) := hC₁ k f hz' hk6 hf
-      _ ≤ C₁ * B := by gcongr
-      _ ≤ _ := le_max_left _ _
+    exact hqJ
   · calc _ ≤ ‖(EuclideanSpace.single j 1 : EuclideanSpace ℂ ι)‖ *
-          jetNormAt ℝ 2 (flatDbar q) (e u) :=
+          jetNormAt ℝ 2 (flatDbar fun y ↦ D.reading k x s y / peakFunction k y) (e u) :=
           jetNormAt_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply_le hqC _
-      _ = jetNormAt ℝ 2 (flatDbar q) (e u) := by simp
-      _ ≤ C₂ * (jetNormAt ℝ 2 (D.dbarReading k x s) (e u) +
-            t * jetNormAt ℝ (2 + 1) f (e u)) := hk x s hz' hf
-      _ ≤ C₂ * (B * t + t * B) := by gcongr
-      _ = 2 * C₂ * B * t := by ring
-      _ ≤ max (C₁ * B) (2 * C₂ * B) * t :=
-          mul_le_mul_of_nonneg_right (le_max_right _ _) ht
+      _ = jetNormAt ℝ 2 (flatDbar fun y ↦ D.reading k x s y / peakFunction k y) (e u) := by simp
+      _ ≤ _ := hdJ
 
 /-- **The quotients of an asymptotically holomorphic sequence by the cut-off Gaussian.** Let `M`
 be a Hausdorff boundaryless manifold, let `σ` be compatible with `J`, let `M` carry the metric
