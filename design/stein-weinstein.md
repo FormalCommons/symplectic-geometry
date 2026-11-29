@@ -4172,10 +4172,10 @@ asymptotically holomorphic `s` with the predicate, not only for the
   `IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`.
   350 lines.
 
-25h and 25i build on merged files only, 25j on 25e (for
-`IsRealTransverseOn`), 25k on 25e and 25j, 25l on 25g, 25i and 25k, 25m
-on 25h and 25l, and 25n on 25j and #10133. Issue 25 is the union of
-25m and 25n.
+25h builds on merged files only, 25i on 25f (for `quadraticPerturbation`),
+25j on 25e (for `IsRealTransverseOn`), 25k on 25e and 25j, 25l on 25g,
+25i and 25k, 25m on 25h and 25l, and 25n on 25j and #10133. Issue 25 is
+the union of 25m and 25n.
 
 No error against Giroux's paper was found in designing these steps.
 
@@ -4326,7 +4326,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 25f | Nearly bad parameters lie near a rational image | `Analysis/Complex/GaussianDel/BadParameters.lean` | 25e | 450 |
 | 25g | The local step of Giroux's Lemma 14 | `Analysis/Complex/GaussianDel/Transverse.lean` | 25d, 25f | 300 |
 | 25h | Separated nets of chart balls of any radius | `AsymptoticallyHolomorphic/SeparatedNet.lean` | — | 150 |
-| 25i | Quadratic peak sections | `AsymptoticallyHolomorphic/QuadraticPeakSection.lean` | — | 400 |
+| 25i | Quadratic peak sections | `AsymptoticallyHolomorphic/QuadraticPeakSection.lean` | 25f | 400 |
 | 25j | The reading of $\nabla's$ and its transversality quantity | `Complement/Transversality/Basic.lean` | 25e | 450 |
 | 25k | Changes of chart for the reading of $\nabla's$ | `Complement/Transversality/ChartChange.lean` | 25e, 25j | 400 |
 | 25l | The local correction for $\nabla's$ | `Complement/Transversality/LocalCorrection.lean` | 25g, 25i, 25k | 350 |
