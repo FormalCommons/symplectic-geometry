@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.Morse.Index
+public import SymplecticGeometry.LinearAlgebra.Symplectic.LiouvilleSpectrum
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
@@ -178,7 +179,8 @@ take a chart `e` of the maximal atlas at `p` in which `ω` is a constant form `�
 (`TauCeti.SmoothTwoForm.IsSymplectic.exists_mem_maximalAtlas_mpullback_symm_eq_constSmooth`).
 The linearizations `A` of `X` and `A'` of `X'` at `p`, read in `e`, are hyperbolic linear
 Liouville fields of `σ` with stable subspaces of the same dimension
-(`TauCeti.SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_of_le_apply`); for `A'`, the identity
+(`TauCeti.SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_of_le_apply`). For `A'`, this is
+`SymplecticGeometry.IsGradientLikeAt.coe_mem_hyperbolicLiouvilleEnds_of_forall_eq`: the identity
 `L_{X'} ω = ω` is moved from `U` to `M` at `p`
 (`TauCeti.IsLiouvilleVectorField.mlieDerivForm_apply_eq_of_forall_eq`) before it is read off
 `A'` (`TauCeti.apply_fderiv_mpullback_symm_add_of_mlieDerivForm_apply_eq`). A path of such
@@ -205,6 +207,9 @@ the linear model at `p`, then the path, then the way back to `(X', f')`, glued a
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_mpullback_eventuallyEq_apply_sub`:
   a Weinstein homotopy, supported near `p`, from a structure whose field is linear in a chart near
   `p` to a local structure with that linearization.
+* `SymplecticGeometry.IsGradientLikeAt.coe_mem_hyperbolicLiouvilleEnds_of_forall_eq`: the
+  linearization, in a chart where the form is constant, of a local Liouville field gradient-like
+  at a nondegenerate critical point is a hyperbolic linear Liouville field of the Morse index.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`: a Weinstein
   homotopy with the form fixed, supported near a nondegenerate critical point `p`, to a local
   structure with a nondegenerate critical point of the same value and index at `p`.
@@ -225,6 +230,38 @@ namespace SymplecticGeometry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
   {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+
+/-- **The linearization of a local Liouville field at a nondegenerate critical point.** Let `X'`
+be a Liouville field, on an open set `U ∋ p`, of the restriction of `ω` to `U`, `C¹` at `p`, and
+`Y` a field on `M` equal to `X'` on `U`. Let `Y` be gradient-like near `p` for a function `f'`
+with a nondegenerate critical point at `p`, and let `dω` vanish at `p`. Let `e` be a chart of the
+maximal atlas at `p` in which `ω` reads, near `e p`, as the constant form `σ`. If the field that
+`Y` pulls back to in `e` has derivative `A` at `e p`, then `A` is a hyperbolic linear Liouville
+field of `σ` whose index is the Morse index of `f'` at `p`. -/
+theorem IsGradientLikeAt.coe_mem_hyperbolicLiouvilleEnds_of_forall_eq {p : M}
+    {U : TopologicalSpace.Opens M} (hp : p ∈ U) {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
+    (hX' : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X') ⟨p, hp⟩)
+    (hX'ω : IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val X')
+    {Y : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hYX' : ∀ x (hx : x ∈ U), Y x = X' ⟨x, hx⟩)
+    {f' : M → ℝ} (hYf' : IsGradientLikeAt f' Y p)
+    (hpf' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f' p) (hdω : mextDeriv ω.val p = 0)
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) (⊤ : ℕ∞) M)
+    (hpe : p ∈ e.source) {σ : SymplecticForm E}
+    (hσ : ∀ᶠ z in 𝓝 (e p), mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm ω.val z = σ.constSmooth.val z)
+    {A : E →L[ℝ] E} (hA : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y) A (e p)) :
+    (A : E →ₗ[ℝ] E) ∈ σ.hyperbolicLiouvilleEnds (manifoldMorseIndex 𝓘(ℝ, E) f' p) := by
+  have hσA : ∀ u v, σ (A u) v + σ u (A v) = σ u v := by
+    rw [← hA.fderiv]
+    exact apply_fderiv_mpullback_symm_add_of_mlieDerivForm_apply_eq
+      (Manifold.contMDiffAt_tangentBundle_of_forall_eq hYX' hp hX')
+      (hX'ω.mlieDerivForm_apply_eq_of_forall_eq hYX' hp hX' hdω)
+      (hYf'.eq_zero_iff.2 hpf'.mem_criticalPoints) he hpe hσ
+  obtain ⟨c, hc, hcB⟩ := hYf'.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hpf' he
+    hpe hA
+  exact SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_of_le_apply hσA
+    (hpf'.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas he hpe) hc hcB
+    (hYf'.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas hpf' he hpe hA)
 
 namespace IsWeinsteinStructure
 
@@ -890,52 +927,6 @@ private theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_forall_eq [T2Space M
   · rintro _ ⟨x, hx, rfl⟩
     exact (hCV hx).2
 
-/-- The linearization of a local Liouville field at a nondegenerate critical point, read in a
-chart where the form is constant: a step of the proof of
-`exists_isWeinsteinHomotopy_field_function_eq_nhds`. -/
-private theorem hasFDerivAt_and_coe_mem_hyperbolicLiouvilleEnds
-    (hW : IsWeinsteinStructure ω X f) {p : M} {U : TopologicalSpace.Opens M} (hp : p ∈ U)
-    {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
-    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
-    (hX'ω : IsLiouvilleVectorField
-      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val X')
-    {Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hY'X' : ∀ x (hx : x ∈ U), Y' x = X' ⟨x, hx⟩)
-    {f' : M → ℝ} (hpf' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f' p)
-    (hY'f' : IsGradientLikeAt f' Y' p) {e : OpenPartialHomeomorph M E}
-    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) (⊤ : ℕ∞) M) (hpe : p ∈ e.source)
-    {σ : SymplecticForm E}
-    (hσ : ∀ᶠ z in 𝓝 (e p), mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm ω.val z = σ.constSmooth.val z) :
-    HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y')
-      (fderiv ℝ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y') (e p)) (e p) ∧
-      ((fderiv ℝ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y') (e p) : E →L[ℝ] E) :
-        E →ₗ[ℝ] E) ∈ σ.hyperbolicLiouvilleEnds (manifoldMorseIndex 𝓘(ℝ, E) f' p) ∧
-      (∀ u v, fderiv ℝ (fderiv ℝ (f' ∘ e.symm)) (e p) u v =
-        fderiv ℝ (fderiv ℝ (f' ∘ e.symm)) (e p) v u) ∧
-      ∃ c > 0, ∀ v, c * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ (f' ∘ e.symm)) (e p) v
-        (fderiv ℝ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y') (e p) v) := by
-  set A' := fderiv ℝ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y') (e p)
-  have hY's : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% Y') p :=
-    Manifold.contMDiffAt_tangentBundle_of_forall_eq hY'X' hp (hX' _)
-  have hY'p : Y' p = 0 := hY'f'.eq_zero_iff.2 hpf'.mem_criticalPoints
-  have hA' : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y') A' (e p) := by
-    have h := (hY's.mdifferentiableAt (by simp)).hasFDerivAt_mpullback_extend_symm (by simp) he hpe
-    rw [e.extend_modelWithCornersSelf] at h
-    exact h
-  -- `L_{Y'} ω = ω` at `p`, so `A'` is a linear Liouville field of `σ`.
-  have hdω : mextDeriv ω.val p = 0 :=
-    (SmoothForm.isClosed_iff_forall_mextDeriv_apply_eq_zero _).1 hW.isSymplectic.isClosed p
-  have hσA' : ∀ u v, σ (A' u) v + σ u (A' v) = σ u v :=
-    apply_fderiv_mpullback_symm_add_of_mlieDerivForm_apply_eq (hY's.of_le (by simp))
-      (hX'ω.mlieDerivForm_apply_eq_of_forall_eq hY'X' hp ((hX' _).of_le (by simp)) hdω) hY'p he
-      hpe hσ
-  -- The Hessian of `f'` in `e` is a symmetric Lyapunov form of `A'`.
-  have hBs := hpf'.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas he hpe
-  obtain ⟨c, hc, hcB⟩ := hY'f'.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hpf' he
-    hpe hA'
-  exact ⟨hA', SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_of_le_apply hσA' hBs hc hcB
-    (hY'f'.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas hpf' he hpe hA'),
-    hBs, c, hc, hcB⟩
-
 /-- The normal form at a nondegenerate critical point, with the form fixed, through the linear
 models: a step of the proof of `exists_isWeinsteinHomotopy_field_function_eq_nhds`. -/
 private theorem exists_isWeinsteinHomotopy_eq_nhds_of_linear [T2Space M]
@@ -975,8 +966,17 @@ private theorem exists_isWeinsteinHomotopy_eq_nhds_of_linear [T2Space M]
   have hBs := hpf.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas he hpe
   -- A path `γ` of hyperbolic linear Liouville fields of `σ` from `A` to the linearization `A'`
   -- of `Y'`.
-  obtain ⟨hA', hmem', hB's, c', hc', hcB'⟩ := hasFDerivAt_and_coe_mem_hyperbolicLiouvilleEnds hW
-    hp hX' hX'ω hY'X' hpf' hY'f' he hpe hσe
+  have hA' : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y')
+      (fderiv ℝ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y') (e p)) (e p) := by
+    have h := ((Manifold.contMDiffAt_tangentBundle_of_forall_eq hY'X' hp (hX' _)).mdifferentiableAt
+      (by simp)).hasFDerivAt_mpullback_extend_symm (by simp) he hpe
+    rwa [e.extend_modelWithCornersSelf] at h
+  have hmem' := hY'f'.coe_mem_hyperbolicLiouvilleEnds_of_forall_eq hp ((hX' _).of_le (by simp))
+    hX'ω hY'X' hpf' ((SmoothForm.isClosed_iff_forall_mextDeriv_apply_eq_zero _).1
+      hW.isSymplectic.isClosed p) he hpe hσe hA'
+  have hB's := hpf'.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas he hpe
+  obtain ⟨c', hc', hcB'⟩ :=
+    hY'f'.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hpf' he hpe hA'
   obtain ⟨γ, hγ⟩ := SymplecticForm.joinedIn_hyperbolicLiouvilleEnds
     (SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_of_le_apply hσA hBs hc hcB hkA)
     (hk ▸ hmem')
