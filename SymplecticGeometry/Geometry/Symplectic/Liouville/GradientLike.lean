@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import TauCeti.Geometry.Manifold.Morse.Index
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
@@ -101,12 +102,9 @@ theorem IsGradientLikeAt.exists_isLiouvilleVectorField_of_isLocalDiffeomorphAt [
   have hpU₁ : ψ p ∈ U₁ := ⟨hpU₂, hπ.localInverse_mem_source⟩
   obtain ⟨hX₁, hX₁ω⟩ := hX₂ω.contMDiff_and_mpullback_inclusion (by simp) hU₁ hX₂
   set X₁ : (x : U₁) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ X₂ (Opens.inclusion hU₁ x)
-  classical
-  set Y₁ : (x : M') → TangentSpace 𝓘(ℝ, E) x := fun x ↦ if hx : x ∈ U₁ then X₁ ⟨x, hx⟩ else 0
-  have hY₁ (x : M') (hx : x ∈ U₁) : Y₁ x = X₁ ⟨x, hx⟩ := by
-    simp only [Y₁, hx, ↓reduceDIte]
-    -- The two proofs of `x ∈ U₁` agree by proof irrelevance.
-    rfl
+  set Y₁ : (x : M') → TangentSpace 𝓘(ℝ, E) x := VectorField.extendByZeroOfOpens X₁
+  have hY₁ (x : M') (hx : x ∈ U₁) : Y₁ x = X₁ ⟨x, hx⟩ :=
+    VectorField.extendByZeroOfOpens_apply_of_mem X₁ hx
   -- Near `p`, `ψ` maps `U` into `U₁`, where `Y₁` is `X₂`.
   have hψU₁ : ∀ᶠ y : U in 𝓝 ⟨p, hp⟩, ψ y ∈ U₁ :=
     hπ.contMDiffAt.continuousAt.preimage_mem_nhds (U₁.isOpen.mem_nhds hpU₁)

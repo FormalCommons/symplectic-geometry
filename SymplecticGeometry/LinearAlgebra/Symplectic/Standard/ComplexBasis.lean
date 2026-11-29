@@ -25,6 +25,9 @@ vectors `e_i` form a complex basis, and so do they for a real-linear map `J` clo
 
 * `SymplecticGeometry.complexToRealEuclideanIsometry_eq_sum`: the image of `w` under
   `complexToRealEuclideanIsometry ι` is `∑ᵢ (re wᵢ • e_i + im wᵢ • J₀ e_i)`.
+* `SymplecticGeometry.mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single`: for a
+  map `ℓ` that is complex linear for `J`, `(1 - ‖J - J₀‖) * ‖ℓ‖` is at most the `L²` norm of the
+  vector `(ℓ e_i)ᵢ`.
 * `SymplecticGeometry.eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero`:
   if `‖J - J₀‖ < 1`, a map that is complex linear for `J` and vanishes on every `e_i` is zero.
 * `SymplecticGeometry.norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single`: the
@@ -63,6 +66,58 @@ theorem complexToRealEuclideanIsometry_eq_sum (w : EuclideanSpace ℂ ι) :
     conv_lhs => rw [← Complex.re_add_im (w i)]
   rw [hc, map_add, map_smul, map_smul, stdComplexStructure_complexToRealEuclideanIsometry]
 
+/-- **A lower bound on a complex-linear functional by its values on the `e_i`.** Let `J` be a
+real-linear map and `ℓ` a real-linear map to a complex normed space `F` that is complex linear
+for `J` and multiplication by `i`, so `ℓ (J v) = i • ℓ v`. Then
+`(1 - ‖J - J₀‖) * ‖ℓ‖` is at most the `L²` norm of the vector `(ℓ e_i)ᵢ`, for
+`e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
+theorem mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℂ F] {J : StdSpace ι →L[ℝ] StdSpace ι}
+    {ℓ : StdSpace ι →L[ℝ] F}
+    (hℓ : IsComplexLinear (J : StdSpace ι →ₗ[ℝ] StdSpace ι)
+      (AlmostComplexStructure.ofComplexModule F).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] F)) :
+    (1 - ‖J - LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖) * ‖ℓ‖ ≤
+      ‖(WithLp.toLp 2 fun i ↦ ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) :
+        PiLp 2 fun _ : ι ↦ F)‖ := by
+  have hℓJ (v : StdSpace ι) : ℓ (J v) = Complex.I • ℓ v := by
+    simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
+  set T := LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap - J with hT
+  set a : ι → F := fun i ↦ ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
+  -- The vector of imaginary parts of the coordinates of `w`.
+  set imPart : EuclideanSpace ℂ ι → EuclideanSpace ℂ ι :=
+    fun w ↦ WithLp.toLp 2 fun i ↦ ((w i).im : ℂ)
+  have hkey (w : EuclideanSpace ℂ ι) : ℓ (complexToRealEuclideanIsometry ι w) =
+      ∑ i, w i • a i + ℓ (T (complexToRealEuclideanIsometry ι (imPart w))) := by
+    rw [complexToRealEuclideanIsometry_eq_sum, complexToRealEuclideanIsometry_eq_sum]
+    simp only [map_sum, map_add, map_smul, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    simp only [imPart, Complex.ofReal_re, Complex.ofReal_im, zero_smul, add_zero,
+      hT, sub_apply, map_sub, hℓJ, LinearMap.coe_toContinuousLinearMap', a]
+    rw [← Complex.re_smul_add_im_smul (w i) (a i), smul_sub]
+    abel
+  have himPart (w : EuclideanSpace ℂ ι) : ‖imPart w‖ ≤ ‖w‖ := by
+    rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+    refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun i _ ↦ ?_)
+    simp only [imPart, Complex.norm_real, Real.norm_eq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_im_le_norm _) 2
+  have hle : ‖ℓ‖ ≤ ‖(WithLp.toLp 2 a : PiLp 2 fun _ : ι ↦ F)‖ + ‖ℓ‖ * ‖T‖ := by
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+    obtain ⟨w, rfl⟩ := (complexToRealEuclideanIsometry ι).surjective v
+    rw [hkey, LinearIsometryEquiv.norm_map]
+    calc ‖∑ i, w i • a i + ℓ (T (complexToRealEuclideanIsometry ι (imPart w)))‖
+        ≤ ‖∑ i, w i • a i‖ + ‖ℓ (T (complexToRealEuclideanIsometry ι (imPart w)))‖ :=
+          norm_add_le _ _
+      _ ≤ ‖w‖ * ‖(WithLp.toLp 2 a : PiLp 2 fun _ : ι ↦ F)‖ +
+            ‖ℓ‖ * (‖T‖ * ‖complexToRealEuclideanIsometry ι (imPart w)‖) := by
+          gcongr
+          · exact EuclideanSpace.norm_sum_smul_le w a
+          · exact ℓ.le_opNorm_of_le (T.le_opNorm _)
+      _ ≤ ‖w‖ * ‖(WithLp.toLp 2 a : PiLp 2 fun _ : ι ↦ F)‖ + ‖ℓ‖ * (‖T‖ * ‖w‖) := by
+          rw [LinearIsometryEquiv.norm_map]; gcongr; exact himPart w
+      _ = _ := by ring
+  rw [norm_sub_rev]
+  linarith
+
 /-- **The vectors `e_i` span for a structure near `J₀`.** Let `J` be a real-linear map with
 `‖J - J₀‖ < 1`, and `ℓ` a real-linear map to a complex normed space that is complex linear for
 `J` and multiplication by `i`, so `ℓ (J v) = i • ℓ v`. If `ℓ` vanishes on every
@@ -75,37 +130,8 @@ theorem eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero {F
       (AlmostComplexStructure.ofComplexModule F).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] F))
     (h : ∀ i, ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) = 0) :
     ℓ = 0 := by
-  have hℓJ (v : StdSpace ι) : ℓ (J v) = Complex.I • ℓ v := by
-    simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
-  set T := LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap - J with hT
-  -- The vector of imaginary parts of the coordinates of `w`.
-  set imPart : EuclideanSpace ℂ ι → EuclideanSpace ℂ ι :=
-    fun w ↦ WithLp.toLp 2 fun i ↦ ((w i).im : ℂ)
-  have hkey (w : EuclideanSpace ℂ ι) : ℓ (complexToRealEuclideanIsometry ι w) =
-      ℓ (T (complexToRealEuclideanIsometry ι (imPart w))) := by
-    rw [complexToRealEuclideanIsometry_eq_sum, complexToRealEuclideanIsometry_eq_sum]
-    simp only [map_sum, map_add, map_smul, h]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    simp only [imPart, Complex.ofReal_re, Complex.ofReal_im, zero_smul, add_zero,
-      smul_zero, zero_add, hT, sub_apply, map_sub, hℓJ, h, sub_zero,
-      LinearMap.coe_toContinuousLinearMap']
-  have himPart (w : EuclideanSpace ℂ ι) : ‖imPart w‖ ≤ ‖w‖ := by
-    rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-    refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun i _ ↦ ?_)
-    simp only [imPart, Complex.norm_real, Real.norm_eq_abs]
-    exact pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_im_le_norm _) 2
-  have hle : ‖ℓ‖ ≤ ‖ℓ‖ * ‖T‖ := by
-    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-    obtain ⟨w, rfl⟩ := (complexToRealEuclideanIsometry ι).surjective v
-    rw [hkey, LinearIsometryEquiv.norm_map]
-    calc ‖ℓ (T (complexToRealEuclideanIsometry ι (imPart w)))‖
-        ≤ ‖ℓ‖ * ‖T (complexToRealEuclideanIsometry ι (imPart w))‖ := ℓ.le_opNorm _
-      _ ≤ ‖ℓ‖ * (‖T‖ * ‖complexToRealEuclideanIsometry ι (imPart w)‖) := by
-          gcongr; exact T.le_opNorm _
-      _ ≤ ‖ℓ‖ * (‖T‖ * ‖w‖) := by
-          rw [LinearIsometryEquiv.norm_map]; gcongr; exact himPart w
-      _ = ‖ℓ‖ * ‖T‖ * ‖w‖ := by ring
-  have hT1 : ‖T‖ < 1 := by rwa [hT, norm_sub_rev]
+  have hb := mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single hℓ
+  simp only [h, ← Pi.zero_def, WithLp.toLp_zero, norm_zero] at hb
   rw [← norm_le_zero_iff]
   nlinarith [norm_nonneg ℓ]
 
