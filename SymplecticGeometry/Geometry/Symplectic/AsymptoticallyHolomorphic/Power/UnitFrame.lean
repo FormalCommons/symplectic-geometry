@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
 public import TauCeti.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ScalarOneForm
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm

@@ -9,6 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Geometry.Manifold.ContMDiffMap
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
+import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
 import TauCeti.Geometry.Manifold.ContMDiff.Log
 import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
@@ -29,10 +30,10 @@ Dividing such a map by its norm, where it does not vanish, gives a `C^n` map
 `ContMDiffWithinAt.smul_totalSpace`.
 
 Near a point where a section `t` is `C^n` and does not vanish, `‖t‖⁻¹ • t` has norm one
-(`Bundle.eventually_norm_inv_norm_smul_eq_one`). This holds as soon as `z ↦ ‖t z‖` is
-continuous at the point, for any family of real normed spaces
-(`ContinuousAt.eventually_norm_inv_norm_smul_eq_one`). For a `C^n` section `t` of such a bundle, the
-points where `t` does not vanish form an open set `Bundle.nonzeroOpens ht`, and
+(`Bundle.eventually_norm_inv_norm_smul_eq_one`), a case of
+`ContinuousAt.eventually_norm_inv_norm_smul_eq_one` from
+`SymplecticGeometry.Analysis.Normed.Module.InvNormSMul`. For a `C^n` section `t` of such a bundle,
+the points where `t` does not vanish form an open set `Bundle.nonzeroOpens ht`, and
 `y ↦ log ‖t y‖²` is a `C^n` function on it, `Bundle.logNormSq ht`, since the square norm is
 `C^n` (Tau Ceti's `TauCeti.contMDiff_norm_sq_bundle`).
 -/
@@ -144,15 +145,6 @@ theorem MDifferentiableAt.norm_bundle
   exact hv.norm_bundle hx
 
 end MDifferentiable
-
-/-- Let `t` be a family of vectors `t z` in real normed spaces `V z`. If `z ↦ ‖t z‖` is
-continuous at `y` and `t y ≠ 0`, then `‖‖t z‖⁻¹ • t z‖ = 1` for `z` near `y`. -/
-theorem ContinuousAt.eventually_norm_inv_norm_smul_eq_one {X : Type*} [TopologicalSpace X]
-    {V : X → Type*} [∀ z, NormedAddCommGroup (V z)] [∀ z, NormedSpace ℝ (V z)]
-    {t : Π z, V z} {y : X} (ht : ContinuousAt (fun z ↦ ‖t z‖) y) (hy : t y ≠ 0) :
-    ∀ᶠ z in nhds y, ‖‖t z‖⁻¹ • t z‖ = 1 :=
-  (ht.eventually_ne (norm_ne_zero_iff.2 hy)).mono
-    fun _ hz ↦ norm_smul_inv_norm (𝕜 := ℝ) (norm_ne_zero_iff.1 hz)
 
 namespace Bundle
 
