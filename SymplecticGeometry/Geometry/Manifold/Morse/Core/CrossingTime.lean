@@ -144,7 +144,8 @@ theorem exists_radial_extension_levelCrossingTime [IsManifold 𝓘(ℝ, E) ∞ M
     have hlow : g (Φ T (ι c)) < a := hT _ (hb c hc) T le_rfl
     have hu : Tendsto (fun t ↦ g (Φ t (ι c))) atBot (𝓝 (g p)) :=
       (hg.continuous.tendsto p).comp (Flow.mem_unstableSet.1
-        (φ.mapsTo_closedBall_unstableSet hX hXc hXφ hρ (mem_closedBall_zero_iff.2 hc.le)))
+        (φ.descendingCell_subset_unstableSet hX hXc hXφ hρ
+          (φ.toChart_symm_negativeExtend_mem_descendingCell hc.le)))
     obtain ⟨t₀, ht₀, ht₀0⟩ :=
       ((hu.eventually (lt_mem_nhds ha)).and (eventually_le_atBot 0)).exists
     have hcont : Continuous fun t ↦ g (Φ t (ι c)) :=
