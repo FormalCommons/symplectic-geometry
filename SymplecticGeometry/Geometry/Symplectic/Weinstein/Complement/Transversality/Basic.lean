@@ -307,8 +307,7 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
   simp only [modelDelWith_def, ← connectionReading_def]
   rw [
   toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
-    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hzt ▸
-      ((D.chart k x).pushforwardAt J hzt).toContinuousLinearMap_mul_self) hJ]
+    (J.chartPushforward_mul_self _ hzt) hJ]
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
   set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
     (D.connectionReading k x s z)
