@@ -432,7 +432,7 @@ theorem IsWeinsteinHomotopy.trans_pullback_diffeotopy (h : IsWeinsteinHomotopy �
   have hidW (t : unitInterval) {x : M} (hx : x ∈ W) :
       (χ.symm.timeSlice t : M → M) =ᶠ[nhds x] id :=
     Diffeotopy.timeSlice_eventuallyEq_id hW
-      (fun t y hy ↦ (χ.symm_apply_eq_self_iff).2 (hχW t y hy)) t hx
+      (fun y hy ↦ (χ.symm_apply_eq_self_iff).2 (hχW t y hy)) hx
   refine ⟨h.trans ((h.isWeinsteinStructure 1).isWeinsteinHomotopy_diffeotopy χ.symm)
     (SmoothForm.mpullback_eq_self_of_eq_id _ hid0 _).symm
     (funext fun x ↦ (VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (.of_eq hid0) _).symm)

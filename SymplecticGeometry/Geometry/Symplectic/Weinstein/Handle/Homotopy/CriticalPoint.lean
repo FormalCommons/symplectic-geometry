@@ -232,7 +232,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback [T2Space M]
       (fun y hy ↦ (Φ.timeSlice_apply t y).trans (hΦK t y hy)) hS x).2 hx
   -- Each time slice is the identity near every point outside `K`.
   have hid (t : unitInterval) {x : M} (hx : x ∉ K) : (Φ.timeSlice t : M → M) =ᶠ[𝓝 x] id :=
-    Diffeotopy.timeSlice_eventuallyEq_id hK.isClosed.isOpen_compl (fun t y hy ↦ hΦK t y hy) t hx
+    Diffeotopy.timeSlice_eventuallyEq_id hK.isClosed.isOpen_compl (hΦK t) hx
   -- Near `p`, read in `U`, the final map equals `ψ` near each point.
   have hnear : ∀ᶠ y : U in 𝓝 ⟨p, hp⟩, (Φ.timeSlice 1 : M → M) =ᶠ[𝓝 (y : M)] ψ := by
     have h := hΦψ.eventuallyEq_nhds
