@@ -24,6 +24,8 @@ height `√(64 γ ^ 2 + u)` at `γ`:
 * `SymplecticGeometry.leafOverR_eq_sqrt_of_sq_le` and `SymplecticGeometry.le_leafOverR_of_sq_le`:
   at such a height the leaf over `R` is `√(R ^ 2 - u) / 8`, which is at least `γ`
   (`SymplecticGeometry.le_sqrt_sub_div_of_sq_le`).
+* `SymplecticGeometry.max_leafOverR_eq_sqrt_of_sq_le`: for `δ ≤ γ`, the clamped leaf
+  `max δ (leafOverR ψ δ rₐ u₃' u)` is `√(R ^ 2 - u) / 8` there too.
 * `SymplecticGeometry.apply_lt_of_sq_le`: such a height lies above `R_a u = ψ u rₐ`, for
   `rₐ < γ`, as `ψ u` increases. So the bounds on the leaf over `R` that hold past `R_a u`
   (`leafOverR_le`, `leafOverR_mem_Ioc_and_le_add_div`) apply there, and the values of the leaf
@@ -95,6 +97,17 @@ theorem le_leafOverR_of_sq_le
     (hR : 0 ≤ R) (h : 64 * γ ^ 2 + u ≤ R ^ 2) : γ ≤ leafOverR ψ δ rₐ u₃' u R := by
   rw [leafOverR_eq_sqrt_of_sq_le hconv hγ hstd hR h]
   exact le_sqrt_sub_div_of_sq_le h
+
+/-- **The clamped leaf over `R` is standard high up.** Under the hypotheses of
+`leafOverR_eq_sqrt_of_sq_le`, with `δ ≤ γ`, the clamped leaf `max δ (leafOverR ψ δ rₐ u₃' u)` is
+`√(R ^ 2 - u) / 8` at every height `R ≥ 0` with `64 γ ^ 2 + u ≤ R ^ 2`. -/
+theorem max_leafOverR_eq_sqrt_of_sq_le
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hγ : (if u ≤ u₃' then δ else rₐ) < γ) (hstd : ∀ r, γ ≤ r → ψ u r = √(64 * r ^ 2 + u))
+    (hδγ : δ ≤ γ) (hR : 0 ≤ R) (h : 64 * γ ^ 2 + u ≤ R ^ 2) :
+    max δ (leafOverR ψ δ rₐ u₃' u R) = √(R ^ 2 - u) / 8 := by
+  rw [leafOverR_eq_sqrt_of_sq_le hconv hγ hstd hR h]
+  exact max_eq_right (hδγ.trans (le_sqrt_sub_div_of_sq_le h))
 
 /-- **The standard heights lie above `R_a u`.** Let the leaf `ψ u` be continuous on `[rₐ, ∞)` and
 an `i`-convex shape at every radius above `rₐ`, let `rₐ < γ` and `ψ u γ = √(64 γ ^ 2 + u)`. Then
