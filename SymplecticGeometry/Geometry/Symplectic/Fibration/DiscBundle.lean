@@ -400,6 +400,13 @@ theorem mem_discBundleOpens {x : ManifoldTotalSpace (PowerModel k) (PowerBundle 
         < 1 :=
   Iff.rfl
 
+/-- The point of the total space that a vector `v` of `PowerBundle Q k` represents lies in the
+disc bundle of area `1/k` exactly when `π k ‖v‖² < 1`. -/
+@[simp]
+theorem homeomorph_mem_discBundleOpens (v : TotalSpace (PowerModel k) (PowerBundle Q k)) :
+    ManifoldTotalSpace.homeomorph _ _ v ∈ discBundleOpens Q k ↔ π * k * ‖v.snd‖ ^ 2 < 1 := by
+  rw [mem_discBundleOpens, Homeomorph.symm_apply_apply]
+
 variable [∀ b, Nonempty (Q b)]
 
 /-- **The model form in polar coordinates.** For `k ≠ 0`, a circle connection form `α` on `Q`
@@ -687,7 +694,7 @@ theorem isSymplectic_mpullback_subtypeVal_modelForm (hk : k ≠ 0)
         (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hα))) := by
   refine (isClosed_modelForm hτ.isClosed _).isSymplectic_mpullback_subtypeVal fun x hx ↦ ?_
   obtain ⟨v, rfl⟩ := (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).surjective x
-  rw [mem_discBundleOpens, Homeomorph.symm_apply_apply] at hx
+  rw [homeomorph_mem_discBundleOpens] at hx
   have hτv := hτ.isNondegenerate.nondegenerate_bilinFormAt v.proj
   by_cases hv : v.snd = 0
   · -- `v` is the point `0_b` of the zero section.
