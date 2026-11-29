@@ -7,7 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
@@ -66,6 +69,25 @@ nonzero, it is `C^n`
 (`SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_quotientDelReading`), since the pushed-forward
 structure is smooth on the target of the chart and the complex-linear part of a smooth field of
 operators is smooth (`ContDiffAt.complexLinearPartContinuousLinearMap`).
+
+## At the centre of the chart
+
+Since the reading of the quotient is the pencil quotient composed with the inverse chart, its
+derivative at a point of the target of the chart is that of the pencil quotient composed with
+that of the inverse chart (`SymplecticGeometry.RescaledUnitaryCharts.fderiv_quotientReading`).
+At the centre `0`, the pushed-forward structure is `J₀`, so the coordinates of the reading of `∂`
+are the values of the flat `∂` `SymplecticGeometry.flatDel` of the reading of the quotient
+(`SymplecticGeometry.RescaledUnitaryCharts.quotientDelReading_zero_apply`); since the vectors
+`complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` are the images of the complex
+standard basis, the norm of the reading is the operator norm of that flat `∂`
+(`SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero_eq_norm_flatDel`, from
+`EuclideanSpace.norm_toLp_apply_single` and the Wirtinger derivatives of `FlatDbar.lean`). For the
+metric `σ(·, J ·)` the derivative of the chart at its centre is `√(2π k)` times an isometry, so
+this norm is `(2π k)^(-1/2)` times the operator norm of the `(1,0)`-part of the derivative of the
+pencil quotient at `x` (`SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero`).
+The argument follows the proof of
+`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq` for the
+reading of a section.
 
 ## References
 
@@ -229,6 +251,134 @@ theorem contDiffAt_quotientDelReading [I.Boundaryless] [DecidableEq ι] {n : ℕ
   rw [funext (D.quotientDelReading_def k x s)]
   exact contDiffAt_piLp' _ fun i ↦ by
     simpa only [PiLp.toLp_apply] using hℓ.clm_apply contDiffAt_const
+
+/-- **The chain rule in the chart.** At a point `z` of the target of the chart `D.chart k x`
+where the reading of the pencil quotient is differentiable, its derivative is the derivative of
+the pencil quotient at `(D.chart k x).symm z` composed with that of the inverse chart at `z`. -/
+theorem fderiv_quotientReading {k : ℕ} {x : M} {s : Π y, PowerBundle P k y × PowerBundle P k y}
+    {z : StdSpace ι} (hz : z ∈ (D.chart k x).target)
+    (hf : DifferentiableAt ℝ (D.quotientReading k x s) z) :
+    fderiv ℝ (D.quotientReading k x s) z =
+      (mfderiv I 𝓘(ℝ, ℂ) (pencilQuotient k s) ((D.chart k x).symm z)).comp
+        (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z) := by
+  have hy : (D.chart k x).symm z ∈ (D.chart k x).source := (D.chart k x).map_target hz
+  have hfeq : D.quotientReading k x s = pencilQuotient k s ∘ (D.chart k x).symm :=
+    funext (D.quotientReading_eq_pencilQuotient k x s)
+  -- Near `(D.chart k x).symm z`, the pencil quotient is the reading composed with the chart.
+  have hev : D.quotientReading k x s ∘ D.chart k x =ᶠ[nhds ((D.chart k x).symm z)]
+      pencilQuotient k s := by
+    filter_upwards [(D.chart k x).open_source.mem_nhds hy] with y hy'
+    rw [Function.comp_apply, D.quotientReading_eq_pencilQuotient]
+    exact congrArg (pencilQuotient k s) ((D.chart k x).left_inv hy')
+  have hf' : DifferentiableAt ℝ (D.quotientReading k x s) (D.chart k x ((D.chart k x).symm z)) :=
+    by convert hf using 1; exact (D.chart k x).right_inv hz
+  have hp : MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) ((D.chart k x).symm z) :=
+    (hf'.mdifferentiableAt.comp _
+      ((D.chart k x).mdifferentiableAt (by simp) hy)).congr_of_eventuallyEq hev.symm
+  have h := mfderiv_comp z hp ((D.chart k x).symm.mdifferentiableAt (by simp) hz)
+  rw [← hfeq, mfderiv_eq_fderiv] at h
+  exact h
+
+/-- At the centre of the chart, where the pushed-forward structure is `J₀`, the coordinates of
+the reading of `∂` of the pencil quotient are the values of the flat `∂`
+`SymplecticGeometry.flatDel` of the reading of the quotient at `0` on the images
+`complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` of the complex basis vectors. -/
+theorem quotientDelReading_zero_apply [DecidableEq ι] {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (i : ι) :
+    D.quotientDelReading k x s 0 i =
+      flatDel (D.quotientReading k x s) 0
+        (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
+  have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 =
+      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
+    ContinuousLinearMap.ext (D.chartPushforward_zero hk x)
+  rw [quotientDelReading_def, PiLp.toLp_apply, hJ, flatDel_def]
+
+/-- The reading of `∂` of the pencil quotient at the centre of the chart has the operator norm of
+the flat `∂` `SymplecticGeometry.flatDel` of the reading of the quotient at `0`. -/
+theorem norm_quotientDelReading_zero_eq_norm_flatDel [DecidableEq ι] {k : ℕ} (hk : k₀ ≤ k)
+    (x : M) (s : Π y, PowerBundle P k y × PowerBundle P k y) :
+    ‖D.quotientDelReading k x s 0‖ = ‖flatDel (D.quotientReading k x s) 0‖ := by
+  set f := D.quotientReading k x s
+  have h : D.quotientDelReading k x s 0 = WithLp.toLp 2 fun i ↦
+      wirtingerDeriv (f ∘ complexToRealEuclideanIsometry ι) 0 (EuclideanSpace.single i 1) := by
+    ext i
+    rw [D.quotientDelReading_zero_apply hk, PiLp.toLp_apply,
+      wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply, map_zero]
+  rw [h, EuclideanSpace.norm_toLp_apply_single,
+    norm_wirtingerDeriv_comp_complexToRealEuclideanIsometry, map_zero]
+
+/-- **The reading of `∂` of the pencil quotient at the centre of a chart.** Let the metric of `M`
+be `g(u, w) = σ(u, J w)`. For `k₀ ≤ k` with `k ≠ 0`, if the readings of both components of
+the pair in the chart centred at `x` are differentiable at `0` and that of the
+first is nonzero there, then the reading of `∂` of the pencil quotient at `0` has norm
+`(2π k)^(-1/2)` times the operator norm of the `(1,0)`-part `J.oneZeroPart` of the derivative of
+the pencil quotient at `x`. -/
+theorem norm_quotientDelReading_zero [DecidableEq ι]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {s : Π y, PowerBundle P k y × PowerBundle P k y}
+    (h₀ : DifferentiableAt ℝ (D.reading k x (fun y ↦ (s y).1)) 0)
+    (h₁ : DifferentiableAt ℝ (D.reading k x (fun y ↦ (s y).2)) 0)
+    (hne : D.reading k x (fun y ↦ (s y).1) 0 ≠ 0) :
+    ‖D.quotientDelReading k x s 0‖ =
+      (2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
+        ‖J.oneZeroPart (V := Trivial M ℂ) (mvfderiv I (pencilQuotient k s) x)‖ := by
+  set f := D.quotientReading k x s
+  have hf : DifferentiableAt ℝ f 0 :=
+    (h₁.mul (h₀.inv hne)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦
+      (D.quotientReading_def k x s w).trans (div_eq_mul_inv _ _))
+  have hz := D.zero_mem_chart_target hk x
+  have hx := D.chart_symm_zero hk x
+  -- `Φ` is the derivative of the inverse chart at the centre, a map into `T_x M`.
+  obtain ⟨Φ, hΦ⟩ : ∃ Φ : StdSpace ι →L[ℝ] TangentSpace I x,
+      Φ = mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm 0 := ⟨_, rfl⟩
+  -- The derivative of the pencil quotient at `x`, after `Φ`, is `df_0`.
+  have hd (u : StdSpace ι) : mvfderiv I (pencilQuotient k s) x (Φ u) = fderiv ℝ f 0 u := by
+    have h := D.fderiv_quotientReading hz hf
+    rw [hx] at h
+    rw [mvfderiv_apply_eq_mfderiv_apply, hΦ, h]
+    -- `ContinuousLinearMap.comp_apply`; it does not rewrite here, since `Φ` and the derivative of
+    -- the inverse chart differ in the base point of their tangent spaces.
+    rfl
+  -- At the centre, `Φ` carries `J₀` to `J`.
+  have hJ (u : StdSpace ι) : J x (Φ u) = Φ (stdComplexStructure ι u) := by
+    have h := J.mfderiv_symm_apply_chartPushforward_apply (D.chart k x) hz u
+    rw [D.chartPushforward_zero hk x, hx] at h
+    rw [hΦ]
+    exact h.symm
+  -- The derivative of the chart at its centre inverts `Φ`, and is `√(2π k)` times an isometry.
+  have hinv (v : TangentSpace I x) : Φ (mvfderiv I (D.chart k x) x v) = v := by
+    rw [hΦ]
+    exact D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x v
+  have hnorm (u : StdSpace ι) : √(2 * Real.pi * k) * ‖Φ u‖ = ‖u‖ := by
+    rw [← D.norm_mvfderiv_chart_apply_self hg hk x, mvfderiv_apply_eq_mfderiv_apply]
+    have h := (D.chart k x).mfderiv_apply_mfderiv_symm_apply (by simp) hz u
+    rw [hx] at h
+    rw [hΦ]
+    exact congrArg norm h
+  have hη (u : StdSpace ι) :
+      J.oneZeroPart (V := Trivial M ℂ) (mvfderiv I (pencilQuotient k s) x) (Φ u) =
+        flatDel f 0 u := by
+    rw [J.oneZeroPart_apply, hJ, hd, hd, flatDel_apply, smul_eq_mul]
+  set η := J.oneZeroPart (V := Trivial M ℂ) (mvfderiv I (pencilQuotient k s) x)
+  have hkpos : (0 : ℝ) < 2 * Real.pi * k := by
+    have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
+    positivity
+  have hc : 0 < √(2 * Real.pi * k) := Real.sqrt_pos.2 hkpos
+  have hp : (2 * Real.pi * k) ^ (-1 / 2 : ℝ) = (√(2 * Real.pi * k))⁻¹ := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_neg hkpos.le]
+    norm_num
+  rw [D.norm_quotientDelReading_zero_eq_norm_flatDel hk, hp, eq_inv_mul_iff_mul_eq₀ hc.ne']
+  refine le_antisymm ?_ ?_
+  · rw [← le_div_iff₀' hc]
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_
+    rw [← hη, div_mul_eq_mul_div, le_div_iff₀' hc, ← hnorm u]
+    calc _ ≤ √(2 * Real.pi * k) * (‖η‖ * ‖Φ u‖) := by gcongr; exact η.le_opNorm _
+      _ = _ := by ring
+  · refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+    calc ‖η v‖ = ‖flatDel f 0 (mvfderiv I (D.chart k x) x v)‖ := by rw [← hη, hinv]
+      _ ≤ ‖flatDel f 0‖ * ‖mvfderiv I (D.chart k x) x v‖ := (flatDel f 0).le_opNorm _
+      _ = _ := by rw [D.norm_mvfderiv_chart_apply_self hg hk]; ring
 
 end RescaledUnitaryCharts
 

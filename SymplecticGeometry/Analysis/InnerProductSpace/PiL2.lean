@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.InnerProductSpace.Dual
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
@@ -29,7 +30,8 @@ of the two blocks. Since a coordinate projection has operator norm at most one
 (`PiLp.norm_proj_le`), the derivative of a coordinate of a map into `EuclideanSpace 𝕜 ι` is
 bounded by that of the map, and conversely the derivative of the map is bounded by the sum of
 those of its coordinates. Each row `j ↦ w (i, j)` of a point `w` of `EuclideanSpace 𝕜 (κ × ι)`
-has norm at most `‖w‖`. Last, a vector
+has norm at most `‖w‖`. The vector of values of a linear functional at the standard basis
+vectors has the operator norm of the functional, by the Fréchet–Riesz theorem. Last, a vector
 is nonzero exactly when one of its coordinates in an orthonormal basis is nonzero.
 
 ## Main results
@@ -51,6 +53,8 @@ is nonzero exactly when one of its coordinates in an orthonormal basis is nonzer
 * `EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply`: `‖Df(x)‖ ≤ ∑ᵢ ‖D(f · i)(x)‖`, by Tau
   Ceti's `PiLp.norm_le_sum_norm` and `DifferentiableAt.fderiv_piLp_apply`.
 * `EuclideanSpace.norm_toLp_apply_mk_le`: `‖(w (i, j))ⱼ‖ ≤ ‖w‖`.
+* `EuclideanSpace.norm_toLp_apply_single`: `‖(W eᵢ)ᵢ‖ = ‖W‖` for a continuous linear functional
+  `W`, by Mathlib's `InnerProductSpace.toDual`.
 * `OrthonormalBasis.toFinset_setOf_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
   orthonormal basis is nonzero iff `x ≠ 0`.
 -/
@@ -177,6 +181,18 @@ theorem norm_toLp_apply_mk_le {𝕜 κ ι : Type*} [RCLike 𝕜] [Fintype κ] [F
   refine Real.sqrt_le_sqrt ?_
   exact Finset.single_le_sum (f := fun i ↦ ∑ j, ‖w (i, j)‖ ^ 2)
     (fun _ _ ↦ by positivity) (Finset.mem_univ i)
+
+/-- The vector of values of a continuous linear functional `W` on `EuclideanSpace 𝕜 ι` at the
+standard basis vectors has the operator norm of `W`. -/
+theorem norm_toLp_apply_single {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι]
+    (W : EuclideanSpace 𝕜 ι →L[𝕜] 𝕜) :
+    ‖(WithLp.toLp 2 fun i ↦ W (EuclideanSpace.single i 1) : EuclideanSpace 𝕜 ι)‖ = ‖W‖ := by
+  set v := (InnerProductSpace.toDual 𝕜 (EuclideanSpace 𝕜 ι)).symm W
+  have hv (i : ι) : W (EuclideanSpace.single i 1) = starRingEnd 𝕜 (v i) := by
+    rw [← InnerProductSpace.toDual_symm_apply, EuclideanSpace.inner_single_right, one_mul]
+  rw [← (InnerProductSpace.toDual 𝕜 (EuclideanSpace 𝕜 ι)).symm.norm_map W, EuclideanSpace.norm_eq,
+    EuclideanSpace.norm_eq]
+  simp only [hv, RCLike.norm_conj, v]
 
 end EuclideanSpace
 
