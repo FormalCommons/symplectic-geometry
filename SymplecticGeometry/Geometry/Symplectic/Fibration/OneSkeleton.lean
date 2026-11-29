@@ -85,6 +85,10 @@ The restriction of `Φ` to a loop is
 `Fibration/LoopTrivialization.lean`, next to its special case for a chart of the atlas,
 `TauCeti.MapFiber.Atlas.HasStructureGroup.isSymplecticTrivializationAlong_trivAt`, which it
 proves.
+For a loop `γ : ℝ → U` in an open set `U` contained in the base set, the restriction of `Φ`
+along `Subtype.val ∘ γ` is
+`TauCeti.MapFiber.Atlas.isSymplecticTrivializationAlong_of_trivialization_subtypeVal`, which the
+statements about `U` use.
 
 For `loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc`, a class of degree one on `F`
 is zero once its periods on smooth loops vanish
@@ -219,6 +223,21 @@ theorem IsSymplecticTrivializationAlong.loopTransgression_loopConcat_subtypeVal
   rw [heq]
   exact fun hc ↦ hc.loopTransgression_loopConcat (Θ := Φ.toOpenPartialHomeomorph.symm) h₁ h₂
 
+omit [IsManifold IM ∞ M] in
+/-- **Loops in an open set inside the base set of a symplectic trivialization.** Let `Φ` be a
+symplectic trivialization over its base set and `U` an open set contained in the base set. Then
+every smooth `1`-periodic loop `γ` in `U` has the symplectic trivialization
+`(t, v) ↦ Φ⁻¹ (γ t, v)` along it, as a loop of the base. -/
+theorem isSymplecticTrivializationAlong_of_trivialization_subtypeVal
+    {Φ : Bundle.Trivialization F proj}
+    (hΦ : Φ.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ))
+    {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ Φ.baseSet) {γ : ℝ → U}
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) :
+    A.IsSymplecticTrivializationAlong IM σ (Subtype.val ∘ γ)
+      fun p ↦ Φ.toOpenPartialHomeomorph.symm ((Subtype.val ∘ γ) p.1, p.2) :=
+  isSymplecticTrivializationAlong_of_trivialization hΦ (contMDiff_subtypeVal.comp hγ)
+    (hγp.comp _) (range_subset_iff.2 fun t ↦ hU (γ t).property)
+
 end Concat
 
 section Disc
@@ -309,8 +328,7 @@ theorem loopTransgression_trivialization_eq_of_homotopic
       fun p ↦ Φ.toOpenPartialHomeomorph.symm ((Subtype.val ∘ γ₂) p.1, p.2)) :
     h₁.loopTransgression = h₂.loopTransgression := by
   have hT {γ : ℝ → U} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) :=
-    isSymplecticTrivializationAlong_of_trivialization hΦ (contMDiff_subtypeVal.comp hγ)
-      (hγp.comp _) (range_subset_iff.2 fun t ↦ hU (γ t).property)
+    isSymplecticTrivializationAlong_of_trivialization_subtypeVal (A := A) hΦ hU hγ hγp
   have hstart {γ : ℝ → U} {p : Path b₀ b₀} (hp : ∀ t : unitInterval, p t = γ t) : γ 0 = b₀ := by
     simpa using (hp 0).symm
   -- `γ₂` run backwards, whose restriction to `[0, 1]` is `p₂.symm`.
@@ -382,13 +400,11 @@ private theorem loopTransgression_choose_eq
     (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) {q : Path b₀ b₀}
     (hq : ∀ t : unitInterval, q t = γ t)
     (hg : FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q) = g) :
-    (isSymplecticTrivializationAlong_of_trivialization hΦ
-        (contMDiff_subtypeVal.comp (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec.1)
-        ((exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec.2.1.comp _)
-        (range_subset_iff.2 fun t ↦
-          hU ((exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose t).property)).loopTransgression =
-      (isSymplecticTrivializationAlong_of_trivialization hΦ (contMDiff_subtypeVal.comp hγ)
-        (hγp.comp _) (range_subset_iff.2 fun t ↦ hU (γ t).property)).loopTransgression := by
+    (isSymplecticTrivializationAlong_of_trivialization_subtypeVal hΦ hU
+        (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec.1
+        (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec.2.1).loopTransgression =
+      (isSymplecticTrivializationAlong_of_trivialization_subtypeVal hΦ hU hγ
+        hγp).loopTransgression := by
   obtain ⟨hγ', hγp', q', hq', hg'⟩ := (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec
   exact loopTransgression_trivialization_eq_of_homotopic hΦ hU hγ' hγ hγp' hγp hq' hq
     (Path.Homotopic.Quotient.eq.1 (congrArg FundamentalGroup.toPath (hg'.trans hg.symm))) _ _
@@ -404,12 +420,10 @@ noncomputable def transgressionLoopHom
     (hU : (U : Set B) ⊆ Φ.baseSet) (a : deRhamCohomology IM M 2) (b₀ : U) :
     FundamentalGroup U b₀ →* Multiplicative (deRhamCohomology IF F 1) :=
   MonoidHom.mk' (fun g ↦ Multiplicative.ofAdd
-    ((isSymplecticTrivializationAlong_of_trivialization hΦ
-        (contMDiff_subtypeVal.comp (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec.1)
-        ((exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec.2.1.comp _)
-        (range_subset_iff.2 fun t ↦
-          hU ((exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose t).property)).loopTransgression
-      a)) fun g h ↦ by
+    ((isSymplecticTrivializationAlong_of_trivialization_subtypeVal hΦ hU
+        (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec.1
+        (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec.2.1).loopTransgression a))
+    fun g h ↦ by
     obtain ⟨γ₁, hγ₁, hγ₁p, q₁, hq₁, rfl⟩ := exists_contMDiff_periodic_rep (J := IB) ⊤ g
     obtain ⟨γ₂, hγ₂, hγ₂p, q₂, hq₂, rfl⟩ := exists_contMDiff_periodic_rep (J := IB) ⊤ h
     have h₁ : γ₁ 0 = b₀ := by simpa using (hq₁ 0).symm
@@ -436,9 +450,9 @@ theorem transgressionLoopHom_apply
     (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) {q : Path b₀ b₀}
     (hq : ∀ t : unitInterval, q t = γ t) :
     Φ.transgressionLoopHom hΦ hU a b₀ (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q)) =
-      Multiplicative.ofAdd ((isSymplecticTrivializationAlong_of_trivialization hΦ
-        (contMDiff_subtypeVal.comp hγ) (hγp.comp _)
-        (range_subset_iff.2 fun t ↦ hU (γ t).property)).loopTransgression a) := by
+      Multiplicative.ofAdd
+        ((isSymplecticTrivializationAlong_of_trivialization_subtypeVal hΦ hU hγ
+          hγp).loopTransgression a) := by
   rw [transgressionLoopHom, MonoidHom.mk'_apply, loopTransgression_choose_eq hΦ hU hγ hγp hq rfl]
 
 variable [PathConnectedSpace U]
@@ -474,8 +488,8 @@ theorem transgressionHom_loopClass
     (hq : ∀ t : unitInterval, q t = γ t) :
     Φ.transgressionHom hΦ hU a b₀
         (HurewiczOne.H₁AddEquivHomology ℤ (TopCat.of U) (HurewiczOne.loopClass ℤ q)) =
-      (isSymplecticTrivializationAlong_of_trivialization hΦ (contMDiff_subtypeVal.comp hγ)
-        (hγp.comp _) (range_subset_iff.2 fun t ↦ hU (γ t).property)).loopTransgression a := by
+      (isSymplecticTrivializationAlong_of_trivialization_subtypeVal hΦ hU hγ
+        hγp).loopTransgression a := by
   rw [transgressionHom_def, HurewiczOne.homologyLift_H₁AddEquivHomology_loopClass,
     transgressionLoopHom_apply hΦ hU a hγ hγp hq, toAdd_ofAdd]
 
