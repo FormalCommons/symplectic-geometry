@@ -47,8 +47,8 @@ estimates for scalar functions.
 * `TauCeti.norm_conjWirtingerDeriv_prodMk_le`: for a pair `y ↦ (F₁ y, F₂ y)`, `‖\bar∂(F₁, F₂)(x)‖`
   is at most the larger of `‖\bar∂F₁(x)‖` and `‖\bar∂F₂(x)‖`, by
   `TauCeti.conjWirtingerDeriv_prodMk_apply`, `\bar∂(F₁, F₂) v = (\bar∂F₁ v, \bar∂F₂ v)`. The
-  library's `norm_fderiv_prodMk_le` is the same bound for the derivative, and Mathlib's
-  `DifferentiableAt.prodMk` gives the differentiability of the pair.
+  library's `SymplecticGeometry.norm_fderiv_prodMk_le` is the same bound for the derivative,
+  and Mathlib's `DifferentiableAt.prodMk` gives the differentiability of the pair.
 
 For maps into `EuclideanSpace ℂ ι`, Mathlib's `differentiableAt_piLp` gives differentiability
 from that of the coordinates.

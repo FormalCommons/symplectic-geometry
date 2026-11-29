@@ -119,19 +119,17 @@ theorem fderiv_fderiv_prodMk_apply (hf : ContDiffAt 𝕜 2 f x) (hg : ContDiffAt
   simpa [iteratedFDeriv_two_apply] using
     congr($(iteratedFDeriv_prodMk hf hg le_rfl) ![u, w])
 
-end ProdMk
-
-end SymplecticGeometry
-
-/-- The derivative of a pair `y ↦ (F₁ y, F₂ y)` has norm at most the larger of the norms of the
-derivatives of `F₁` and `F₂`. -/
-theorem norm_fderiv_prodMk_le {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜]
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-    [NormedAddCommGroup G] [NormedSpace 𝕜 G] {F₁ : E → F} {F₂ : E → G} {x : E} :
-    ‖fderiv 𝕜 (fun y ↦ (F₁ y, F₂ y)) x‖ ≤ max ‖fderiv 𝕜 F₁ x‖ ‖fderiv 𝕜 F₂ x‖ := by
-  by_cases h : DifferentiableAt 𝕜 F₁ x ∧ DifferentiableAt 𝕜 F₂ x
+/-- The derivative of a pair `y ↦ (f y, g y)` has norm at most the larger of the norms of the
+derivatives of `f` and `g`. -/
+theorem norm_fderiv_prodMk_le :
+    ‖fderiv 𝕜 (fun y ↦ (f y, g y)) x‖ ≤ max ‖fderiv 𝕜 f x‖ ‖fderiv 𝕜 g x‖ := by
+  by_cases h : DifferentiableAt 𝕜 f x ∧ DifferentiableAt 𝕜 g x
   · rw [h.1.fderiv_prodMk h.2, ContinuousLinearMap.opNorm_prod, Prod.norm_def]
   · rw [fderiv_zero_of_not_differentiableAt fun hp ↦ h ⟨hp.fst, hp.snd⟩, norm_zero]
     positivity
+
+end ProdMk
+
+end SymplecticGeometry
 
 end
