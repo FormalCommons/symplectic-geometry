@@ -603,7 +603,8 @@ theorem homologyPeriod_loopTransgression (τ : closedForms IM M 2) {c : ℝ → 
 base, and `α` a one-form on `M` whose pull-back along every slice `Φ_t = Φ (t, ·)` is closed with
 de Rham class `c`. Then the class of the transgression form of `proj^* b ∧ α` along `Φ` (closed by
 `transgressionForm_wedge_mpullback_mem_closedForms`) is `(∫_γ b) • c`, the line integral of `b`
-along `γ` over `[0, 1]` times `c`. -/
+along `γ` over `[0, 1]` times `c`. The model of the fibre is boundaryless, as the comparison of
+periods that the proof uses requires. -/
 theorem mk_transgressionForm_wedge_mpullback [IsManifold IB 2 B] [IF.Boundaryless]
     (hproj : ContMDiff IM IB ∞ proj) {b : SmoothForm IB B ℝ 1} (hb : b ∈ closedForms IB B 1)
     {α : SmoothForm IM M ℝ 1} {c : deRhamCohomology IF F 1}
