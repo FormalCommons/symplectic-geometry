@@ -528,15 +528,14 @@ private theorem val_radialMapShell (z : puncturedSpace (ι → ℂ)) :
 
 private theorem isLocalDiffeomorph_radialMapShell :
     IsLocalDiffeomorph 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, ι → ℂ) ∞ (radialMapShell (ι := ι) hs hh hd) := by
-  refine IsLocalDiffeomorph.subtypeVal_comp_iff.1 fun z ↦ ?_
+  refine IsLocalDiffeomorph.subtypeVal_comp_iff.1 <|
+    IsLocalDiffeomorphOn.comp_subtypeVal (f := radialScale h) fun z ↦ ?_
   have hz := norm_sq_complexToRealEuclidean_pos z
-  have hg : IsLocalDiffeomorphAt 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, ι → ℂ) ∞ (radialScale h) (z : ι → ℂ) :=
-    isLocalDiffeomorphAt_of_injective_mfderiv
-      (fun w hw ↦ (contDiffAt_radialScale hs hh ⟨w, hw⟩).contMDiffAt.contMDiffWithinAt)
-      (puncturedSpace (ι → ℂ)).isOpen z.property
-      BoundarylessManifold.isInteriorPoint (by simp)
-      (by rw [mfderiv_eq_fderiv]; exact injective_fderiv_radialScale hs hh hd hz) rfl
-  exact (isLocalDiffeomorph_subtype_val (I := 𝓘(ℝ, ι → ℂ)) z).comp (hg := hg)
+  exact isLocalDiffeomorphAt_of_injective_mfderiv
+    (fun w hw ↦ (contDiffAt_radialScale hs hh ⟨w, hw⟩).contMDiffAt.contMDiffWithinAt)
+    (puncturedSpace (ι → ℂ)).isOpen z.property
+    BoundarylessManifold.isInteriorPoint (by simp)
+    (by rw [mfderiv_eq_fderiv]; exact injective_fderiv_radialScale hs hh hd hz) rfl
 
 private theorem bijective_radialMapShell :
     Function.Bijective (radialMapShell (ι := ι) hs hh hd) := by
