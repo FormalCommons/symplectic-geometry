@@ -270,9 +270,15 @@ The flux of a holonomy as a transgression. About 350 lines.
   horizontal lift in `Φ` and applies `flux_eq_mk_eulerianFluxForm`.
 - `flux_transportDiffeotopy_add_wedge` (the shift of Decision 4): for
   closed one-forms `b k` on `B` and one-forms `α k` on `M` whose pull-backs
-  along every `Φ_t` are closed in a class `c k`, the holonomy flux of
+  along every `Φ_t` are closed in a class `c k`, and whose exterior
+  derivatives vanish on every pair of vertical vectors (the hypothesis of
+  `isVerticallyClosed_wedge_mpullback`, which makes `τ + ∑ k, π^* (b k) ∧ α k`
+  vertically closed), the holonomy flux of
   `τ + ∑ k, π^* (b k) ∧ α k` along `Φ` is that of `τ` minus
-  `∑ k, (∫ b k along γ on [0, 1]) • c k`.
+  `∑ k, (∫ b k along γ on [0, 1]) • c k`. The one-forms of
+  `IsSymplectic.exists_oneForm_fiberClass` meet the added hypothesis, by
+  `Bundle.Trivialization.mextDeriv_apply_eq_zero_of_mextDeriv_mpullback`
+  in the chart at `π x`.
 
 ### `Geometry/Symplectic/Fibration/Hamiltonian.lean`
 
