@@ -55,8 +55,8 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
 * `SymplecticGeometry.loopConcat`: the `1`-periodic concatenation of two curves that form a loop,
   with `loopConcat_periodic`, `loopConcat_zero`, `loopConcat_one`, `eqOn_loopConcat` (on
   `[0, 1]` it is a concatenation of reparametrizations of `γ₁` and `γ₂`),
-  `range_loopConcat_subset` (its values are values of `γ₁` or of `γ₂` on `[0, 1]`) and
-  `ContMDiff.loopConcat`.
+  `range_loopConcat_subset` (its values are values of `γ₁` or of `γ₂` on `[0, 1]`),
+  `apply_loopConcat` (it commutes with applying a map) and `ContMDiff.loopConcat`.
 * `SymplecticGeometry.loopConcat_apply_eq_collaredTrans`: on `[0, 1]`, the loop concatenation of
   two curves is the collared concatenation `Path.collaredTrans` of paths that agree with them, so
   as a based loop it is homotopic to their concatenation. The case analysis follows the private
@@ -282,6 +282,20 @@ theorem range_loopConcat_subset (γ₁ γ₂ : ℝ → X) :
   rintro _ ⟨t, rfl⟩
   exact loopwiseTrans_mem (fun r hr ↦ Or.inl (mem_image_of_mem γ₁ hr))
     fun r hr ↦ Or.inr (mem_image_of_mem γ₂ hr)
+
+/-- A map applied to the loop concatenation of two curves is the loop concatenation of the two
+curves followed by the map. -/
+theorem apply_loopConcat {Y : Type*} (f : X → Y) (γ₁ γ₂ : ℝ → X) (t : ℝ) :
+    f (loopConcat γ₁ γ₂ t) = loopConcat (fun s ↦ f (γ₁ s)) (fun s ↦ f (γ₂ s)) t := by
+  -- Both sides only depend on the fractional part of `t`.
+  have ht : t = Int.fract t + ⌊t⌋ * 1 := by rw [mul_one, Int.fract_add_floor]
+  rw [ht, (loopConcat_periodic _ _).int_mul, (loopConcat_periodic _ _).int_mul, loopConcat_def,
+    loopConcat_def]
+  rcases le_or_gt (Int.fract t) 2⁻¹ with h | h
+  · rw [loopwiseTrans_of_le _ _ (Int.fract_nonneg t) (by simpa using h),
+      loopwiseTrans_of_le _ _ (Int.fract_nonneg t) (by simpa using h), comp_apply, comp_apply]
+  · rw [loopwiseTrans_of_lt _ _ (by simpa using h) (Int.fract_lt_one t),
+      loopwiseTrans_of_lt _ _ (by simpa using h) (Int.fract_lt_one t), comp_apply, comp_apply]
 
 /-- For two curves with `γ₂ 1 = γ₁ 0`, on `[0, 1]` their loop concatenation is the concatenation
 of `γ₁ ∘ fun r ↦ β (2 r - 1)` and `γ₂ ∘ fun r ↦ β (2 r)`, where `β = Real.smoothTransition`. -/
