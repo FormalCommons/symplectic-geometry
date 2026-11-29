@@ -795,7 +795,7 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
   refine (ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le _ _ _ _).trans
     (max_le ((norm_le_jetNormAt 1 _ 0).trans hj) ?_)
   refine (norm_complexLinearPartContinuousLinearMap_le
-    (fun v ↦ (norm_stdComplexStructure v).le) (fun w ↦ by simp [norm_smul]) _).trans ?_
+    (fun v ↦ by simp [norm_stdComplexStructure]) (fun w ↦ by simp [norm_smul]) _).trans ?_
   exact (norm_fderiv_le_jetNormAt le_rfl _ 0).trans hj
 
 /-- The **cut-off transversality quantity of `∂` of the quotient** of a pair `s` at `y`, for a
