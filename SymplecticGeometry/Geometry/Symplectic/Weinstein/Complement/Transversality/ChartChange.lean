@@ -369,10 +369,8 @@ theorem norm_delReading_chart_symm_zero_le_mul_norm_delReading (hα : IsCircleCo
   set ℓ := modelDelWith Jx (D.reading k x s) z
   -- `ℓ` is complex linear for `J_x z`, which is within `1/2` of `J₀`, so `‖ℓ‖ ≤ 2 ‖(ℓ e_i)ᵢ‖`.
   have hℓ : IsComplexLinear (Jx z : StdSpace ι →ₗ[ℝ] StdSpace ι)
-      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ) := by
-    rw [show ℓ = _ from modelDelWith_def Jx (D.reading k x s) z]
-    exact isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
-      (J.chartPushforward_mul_self _ hzt) _
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ) :=
+    isComplexLinear_modelDelWith (J.chartPushforward_mul_self _ hzt) _
   have hℓz : (1 - ‖Jx z - stdComplexStructureCLM ι‖) * ‖ℓ‖ ≤ ‖D.delReading k x s z‖ := by
     rw [delReading_def, Function.comp_apply]
     exact mul_norm_le_norm_stdFrameCoords hℓ

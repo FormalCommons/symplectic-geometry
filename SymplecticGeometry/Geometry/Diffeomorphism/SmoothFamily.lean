@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 public import TauCeti.Geometry.Diffeomorphism.Group
 
 /-!
@@ -13,7 +14,9 @@ public import TauCeti.Geometry.Diffeomorphism.Group
 A family `f : P → TauCeti.Diff I M n` of self-diffeomorphisms of `M` is jointly `C^m` on `s ⊆ P`
 when its uncurried map `(x, v) ↦ f x v` is `C^m` on `s ×ˢ univ`. Tau Ceti's
 `TauCeti/Geometry/Diffeomorphism/Group.lean` treats families that are jointly smooth on all of
-`P`; this file gives the forms of two of its facts on a set.
+`P`; this file gives the forms of two of its facts on a set. It also cuts a family that is
+jointly smooth only on a set containing a chart ball down to one that is jointly smooth on the whole
+parameter space and trivial outside that ball.
 
 ## Main results
 
@@ -22,6 +25,12 @@ when its uncurried map `(x, v) ↦ f x v` is `C^m` on `s ×ˢ univ`. Tau Ceti's
   the same proof.
 * `Diffeomorph.contMDiffOn_apply_of_eqOn_one`: a family equal to `1` on `s` is jointly `C^m` on
   `s`.
+* `Diffeomorph.exists_contMDiff_family_eqOn_mul_inv_chartBall`: a family `g` in a subgroup of
+  the diffeomorphisms of `Z` that, with its pointwise inverse, is jointly smooth on a set
+  containing `chartBall J q (2 * r)` gives a family in the subgroup that, with its pointwise
+  inverse, is jointly smooth everywhere, equal to `g x * (g q)⁻¹` on `chartBall J q r` and to `1`
+  outside `chartBall J q (2 * r)`. It composes `g` with the map of
+  `SymplecticGeometry.exists_contMDiff_eqOn_id_chartBall`.
 -/
 
 public section
@@ -51,6 +60,50 @@ theorem contMDiffOn_mul_apply {f g : P → M ≃ₘ^n⟮I, I⟯ M}
 theorem contMDiffOn_apply_of_eqOn_one {f : P → M ≃ₘ^n⟮I, I⟯ M} (hf : EqOn f 1 s) :
     ContMDiffOn (I'.prod I) I m (fun q : P × M ↦ f q.1 q.2) (s ×ˢ univ) :=
   contMDiffOn_snd.congr fun q hq ↦ by rw [hf hq.1, Pi.one_apply, one_apply]
+
+section ChartBall
+
+open SymplecticGeometry
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {G : Type*} [TopologicalSpace G] {J : ModelWithCorners ℝ F G}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace G B] [T2Space B] [IsManifold J ∞ B]
+  {EZ : Type*} [NormedAddCommGroup EZ] [NormedSpace ℝ EZ]
+  {HZ : Type*} [TopologicalSpace HZ] {IZ : ModelWithCorners ℝ EZ HZ}
+  {Z : Type*} [TopologicalSpace Z] [ChartedSpace HZ Z] {K : Subgroup (Z ≃ₘ⟮IZ, IZ⟯ Z)}
+
+/-- **Cutting a family in a subgroup of diffeomorphisms down to a chart ball.** Let `g : B → K`
+be a family such that `(x, v) ↦ g x v` and `(x, v) ↦ (g x)⁻¹ v` are smooth on `U ×ˢ univ`, and
+let the ball of radius `2 * r > 0` about the chart point of `q` lie in the target of
+`extChartAt J q`, with `chartBall J q (2 * r) ⊆ U`. Then there is a family `g' : B → K` with
+`(x, v) ↦ g' x v` and `(x, v) ↦ (g' x)⁻¹ v` smooth on all of `B × Z`, equal to `g x * (g q)⁻¹`
+on `chartBall J q r` and to `1` outside `chartBall J q (2 * r)`. -/
+theorem exists_contMDiff_family_eqOn_mul_inv_chartBall {U : Set B} (g : B → K)
+    (hg : ContMDiffOn (J.prod IZ) IZ ∞ (fun x : B × Z ↦ (g x.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) x.2) (U ×ˢ univ))
+    (hg_inv : ContMDiffOn (J.prod IZ) IZ ∞
+      (fun x : B × Z ↦ (g x.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ x.2) (U ×ˢ univ))
+    {q : B} {r : ℝ} (hr : 0 < r)
+    (h2r : Metric.ball (extChartAt J q q) (2 * r) ⊆ (extChartAt J q).target)
+    (hU : (chartBall J q (2 * r) : Set B) ⊆ U) :
+    ∃ g' : B → K,
+      ContMDiff (J.prod IZ) IZ ∞ (fun x : B × Z ↦ (g' x.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) x.2) ∧
+      ContMDiff (J.prod IZ) IZ ∞ (fun x : B × Z ↦ (g' x.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ x.2) ∧
+      EqOn g' (fun x ↦ g x * (g q)⁻¹) (chartBall J q r) ∧
+      ∀ x ∉ chartBall J q (2 * r), g' x = 1 := by
+  obtain ⟨ρ, hρ, hρr, hρ2r, hρmem⟩ := exists_contMDiff_eqOn_id_chartBall (n := ⊤) hr h2r
+  have hρU (x : B × Z) : (ρ x.1, x.2) ∈ U ×ˢ (univ : Set Z) := ⟨hU (hρmem x.1), mem_univ _⟩
+  refine ⟨fun x ↦ g (ρ x) * (g q)⁻¹, ?_, ?_, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
+  · -- `g' x v = g (ρ x) ((g q)⁻¹ v)`.
+    exact hg.comp_contMDiff ((hρ.comp contMDiff_fst).prodMk
+      (((g q : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹).contMDiff.comp contMDiff_snd)) fun x ↦ hρU _
+  · -- `(g' x)⁻¹ v = g q ((g (ρ x))⁻¹ v)`.
+    refine ((g q : Z ≃ₘ⟮IZ, IZ⟯ Z).contMDiff.comp (hg_inv.comp_contMDiff
+      ((hρ.comp contMDiff_fst).prodMk contMDiff_snd) hρU)).congr fun x ↦ ?_
+    simp [mul_apply, inv_apply]
+  · simp [hρr hx]
+  · simp [hρ2r x hx]
+
+end ChartBall
 
 end Diffeomorph
 
