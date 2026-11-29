@@ -4001,8 +4001,8 @@ and `ContinuousLinearMap.norm_inverse_apply_le_of_forall_norm_le`, as in
 #10137). This lower bound on the whole real derivative is Giroux's
 condition, and the form in which Lemma 15 and issue 26 use it. API:
 `delTransversalityQuantity_def`, `_nonneg`,
-`le_delTransversalityQuantity_iff` (for `0 < η`: `‖u 0‖ < η` implies the
-lower bound), `IsUniformlyTransverseDel.mono`, `.congr`, and, for
+`le_delTransversalityQuantity_iff` (`‖u 0‖ < η` implies the lower
+bound), `IsUniformlyTransverseDel.mono`, `.congr`, and, for
 `IsRealTransverseOn` of 25e on `{0}`,
 `le_delTransversalityQuantity_of_isRealTransverseOn`.
 
