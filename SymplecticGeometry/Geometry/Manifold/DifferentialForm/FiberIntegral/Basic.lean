@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegral.Product.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.FiberBundle.MapFiber
 public import TauCeti.Geometry.Manifold.Orientation.Preserving
@@ -121,7 +122,8 @@ smooth, smoothness of a form being local (`TauCeti.contMDiffAt_mpullback_subtype
 * `TauCeti.MapFiber.Atlas.fiberIntegral_apply_of_mem`,
   `TauCeti.MapFiber.Atlas.fiberIntegral_apply_of_lift`: the value through any
   chart at `b`, and through any lifts of the base vectors.
-* `TauCeti.MapFiber.Atlas.fiberIntegral_apply_zero`: in degree `m`, the integral over each fibre.
+* `TauCeti.MapFiber.Atlas.fiberIntegral_apply_zero`: in degree `m`, the integral over each fibre
+  (`TauCeti.MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral`).
 
 ## References
 
@@ -732,16 +734,16 @@ theorem fiberIntegral_apply_of_lift (α : SmoothForm IM M ℝ (r + m)) {b b' : B
     (by simpa using o.card_eq.symm.le) α.val v hX y w
 
 /-- **The integral over each fibre.** In degree `m` (`r = 0`), the value of the fibre integral at
-`b` is the integral over `F` of the pull-back of `α`, read in degree `m` through the cast
-`0 + m = m`, along the fibre inclusion `y ↦ e⁻¹ (b, y)`, for every chart `e = A.trivAt b'` whose
-base set contains `b`. -/
+`b` is the integral of `α`, read in degree `m` through the cast `0 + m = m`, along the fibre
+inclusion `y ↦ e⁻¹ (b, y)` (`TauCeti.MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral`), for
+every chart `e = A.trivAt b'` whose base set contains `b`. -/
 theorem fiberIntegral_apply_zero (α : SmoothForm IM M ℝ (0 + m)) {b b' : B}
     (hb : b ∈ (A.trivAt b').baseSet) (v : Fin 0 → TangentSpace I b) :
-    (A.fiberIntegral hA ho α).val b v = integralTopForm o
-      (mpullback J IM (fun y ↦ (A.trivAt b').toOpenPartialHomeomorph.symm (b, y))
-        (LinearEquiv.cast (R := ℝ) (M := fun k ↦ SmoothForm IM M ℝ k) (zero_add m) α).val) := by
+    (A.fiberIntegral hA ho α).val b v = hA.fiberInclusionIntegral o hb
+      (LinearEquiv.cast (R := ℝ) (M := fun k ↦ SmoothForm IM M ℝ k) (zero_add m) α) := by
   rw [fiberIntegral_apply_of_mem o hA ho α hb, (A.trivAt b').fiberIntegrand_degree_zero
-    ((hA.contMDiffOn_trivAt_symm b').mdifferentiableOn (by simp)) hb]
+    ((hA.contMDiffOn_trivAt_symm b').mdifferentiableOn (by simp)) hb,
+    hA.fiberInclusionIntegral_def, SmoothForm.coe_mpullback, Trivialization.coe_fiberInclusionMap]
   congr 2
   funext x
   ext w
