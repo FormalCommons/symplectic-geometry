@@ -133,8 +133,7 @@ which the first stage of the bridge family starts is at most the height
 `t₁ = bridgeHeight L δ ℓ₀` to which it rises. -/
 theorem sub_struweShape_le_bridgeHeight {L ℓ₀ : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ) (hℓ₀ : 0 ≤ ℓ₀) :
     65 * δ / 8 - struweShape δ 4 0 δ ≤ bridgeHeight L δ ℓ₀ := by
-  rw [bridgeHeight_def]
-  nlinarith [mul_nonneg hL hδ]
+  linarith [struweShape_add_bridgeHeight L δ ℓ₀, mul_nonneg hL hδ]
 
 /-- The width `η₁ = min (δ / 200) (6 δ / (2 + M))` of the last stage of
 `SymplecticGeometry.bridgeFamily`, for a slope bound `M` of its shapes. -/
@@ -249,8 +248,7 @@ theorem bridgeFamily_eqOn_sqrt {L ℓ₀ ℓ : ℝ} (hL : 0 < L) (hδ : 0 < δ) 
       show (15 * δ / 2 - 7 * δ) / (δ / 2) = 1 by field_simp; ring, smoothTransition.one, mul_one,
       add_sub_cancel]
     refine bridgeLeaf_sqrtAddLeaf_eqOn_sqrt hL hδ (by positivity) ?_
-    rw [bridgeHeight_def]
-    linarith
+    linarith [struweShape_add_bridgeHeight L δ ℓ₀]
 
 /-- The leaves `ℓ ≥ ℓ₀` of the bridge family, for `L ≥ 0`, `δ > 0`, `15 δ / 2 < ℓ₀` and
 `M ≥ 0`, are on `(δ, ∞)` the bridge leaves of the last stage, once `F ℓ₀` is an `i`-convex
