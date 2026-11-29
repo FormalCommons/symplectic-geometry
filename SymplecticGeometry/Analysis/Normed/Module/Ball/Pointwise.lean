@@ -6,16 +6,20 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.Ball.Pointwise
+public import Mathlib.Analysis.Normed.Operator.LinearIsometry
 
 /-!
-# Scaling balls and spheres about the origin
+# Scaling and translating balls
 
 A complement to Mathlib's `Mathlib.Analysis.Normed.Module.Ball.Pointwise`: in a normed space
 over a normed field, scaling by `c⁻¹` sends the ball of radius `‖c‖ * r` about `0` onto the ball
 of radius `r` about `0`, stated pointwise; and in a real normed space, scaling by `r⁻¹` sends the
 sphere of radius `r > 0` about `0` into the unit sphere. Over a nontrivially normed field, only `0`
-has all its multiples in one closed ball about `0`. It is kept in the root namespace, next to
-Mathlib's `smul_ball`, so that it can move upstream unchanged.
+has all its multiples in one closed ball about `0`. These lemmas are kept in the root namespace,
+next to Mathlib's `smul_ball`, so that they can move upstream unchanged. Finally, for a real
+linear isometric equivalence `L` and `r > 0`, the map `w ↦ c + r • L w` sends the ball of radius
+`s` about `0` onto the ball of radius `s * r` about `c`; these two lemmas are in the namespace
+`LinearIsometryEquiv`.
 
 ## Main results
 
@@ -25,6 +29,9 @@ Mathlib's `smul_ball`, so that it can move upstream unchanged.
   `sphere 0 1`.
 * `eq_zero_of_forall_smul_mem_closedBall`: a vector whose multiples all lie in `closedBall 0 r`
   is `0`.
+* `LinearIsometryEquiv.image_add_smul_ball`, `LinearIsometryEquiv.image_add_smul_closedBall`: for
+  a linear isometric equivalence `L` and `r > 0`, the map `w ↦ c + r • L w` sends the balls of
+  radius `s` about `0` onto the balls of radius `s * r` about `c`.
 -/
 
 public section
@@ -58,5 +65,34 @@ theorem eq_zero_of_forall_smul_mem_closedBall {𝕜 F : Type*} [NontriviallyNorm
   have hmem := h c
   rw [mem_closedBall_zero_iff, norm_smul] at hmem
   exact (div_lt_iff₀ hpos).1 hc |>.not_ge hmem
+
+section AddSMul
+
+variable {E F : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E] [SeminormedAddCommGroup F]
+  [NormedSpace ℝ F]
+
+namespace LinearIsometryEquiv
+
+/-- For a linear isometric equivalence `L` and `r > 0`, the map `w ↦ c + r • L w` sends the ball
+of radius `s` about `0` onto the ball of radius `s * r` about `c`. -/
+theorem image_add_smul_ball (L : E ≃ₗᵢ[ℝ] F) (c : F) {r : ℝ} (hr : 0 < r) (s : ℝ) :
+    (fun w ↦ c + r • L w) '' ball 0 s = ball c (s * r) := by
+  rw [show (fun w ↦ c + r • L w) = (c + ·) ∘ (r • ·) ∘ L from rfl, Set.image_comp,
+    Set.image_comp, L.image_ball, map_zero, Set.image_smul, smul_ball hr.ne', smul_zero,
+    Set.image_add_left, preimage_add_ball, sub_neg_eq_add, zero_add, Real.norm_of_nonneg hr.le,
+    mul_comm]
+
+/-- For a linear isometric equivalence `L` and `r > 0`, the map `w ↦ c + r • L w` sends the
+closed ball of radius `s` about `0` onto the closed ball of radius `s * r` about `c`. -/
+theorem image_add_smul_closedBall (L : E ≃ₗᵢ[ℝ] F) (c : F) {r : ℝ} (hr : 0 < r) (s : ℝ) :
+    (fun w ↦ c + r • L w) '' closedBall 0 s = closedBall c (s * r) := by
+  rw [show (fun w ↦ c + r • L w) = (c + ·) ∘ (r • ·) ∘ L from rfl, Set.image_comp,
+    Set.image_comp, L.image_closedBall, map_zero, Set.image_smul, smul_closedBall' hr.ne',
+    smul_zero, Set.image_add_left, preimage_add_closedBall, sub_neg_eq_add, zero_add,
+    Real.norm_of_nonneg hr.le, mul_comm]
+
+end LinearIsometryEquiv
+
+end AddSMul
 
 end
