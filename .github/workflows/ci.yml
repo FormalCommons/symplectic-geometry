@@ -38,6 +38,25 @@ jobs:
     # the limit leaves room for it. The merge queue waits as long for a
     # check (the ruleset's limit).
     timeout-minutes: 150
+    # What several steps and the scripts they run need, set once.
+    #
+    # OWN_REPO is 'true' for a run of the repository's own: one of the merge
+    # queue, or one for a pull request from a branch of this repository, not
+    # of a fork. Only such a run reads the mappings of its own commits in
+    # the bucket, takes an earlier run's build, and hands anything over.
+    # The steps test `env.OWN_REPO == 'true'`, so that a change to which
+    # runs count is made here alone.
+    #
+    # GH_TOKEN, PR and QUEUE_REF are for `gh` and for .github/own-commits.sh,
+    # which the setup action's steps run too: the steps of a composite
+    # action see the job's environment. The token can only read, as
+    # `permissions` above says, and the checkout keeps it for git's later
+    # commands in any case.
+    env:
+      OWN_REPO: ${{ github.event_name == 'merge_group' || github.event.pull_request.head.repo.full_name == github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      QUEUE_REF: ${{ github.event.merge_group.head_ref }}
     steps:
       # For a pull request this is the merge of its branch with the base
       # branch, with the two commits that were merged, which the next step
@@ -119,7 +138,6 @@ jobs:
       # behind the branch. This reads files and runs nothing from them.
       - name: check the setup
         env:
-          GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
           set -euo pipefail
@@ -251,12 +269,10 @@ jobs:
         if: >-
           github.event_name == 'pull_request' &&
           steps.library.outputs.cache-matched-key == '' &&
-          github.event.pull_request.head.repo.full_name == github.repository
+          env.OWN_REPO == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
           NAME: pr-${{ github.event.pull_request.number }}-${{ steps.setup.outputs.build }}
           BRANCH: ${{ github.head_ref }}
-          PR: ${{ github.event.pull_request.number }}
         # A step that runs out of time counts as failed, and the run goes on
         # without the earlier build.
         continue-on-error: true
@@ -344,13 +360,9 @@ jobs:
         continue-on-error: true
         timeout-minutes: 15
         env:
-          GH_TOKEN: ${{ github.token }}
           LAKE_CONFIG: ${{ github.workspace }}/.github/lake-config.toml
           LAKE_ARTIFACT_CACHE: 'true'
           LAKE_CACHE_DIR: ${{ runner.temp }}/lake-cache
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-          PR: ${{ github.event.pull_request.number }}
-          OWN_REPO: ${{ github.event_name == 'merge_group' || github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           set -o pipefail
           # get NAME ARGS...: `lake cache get` with ARGS, its output in a
@@ -439,7 +451,7 @@ jobs:
         id: stage
         if: >-
           steps.build.outcome == 'success' && steps.build.outputs.mappings == 'true' &&
-          (github.event_name == 'merge_group' || github.event.pull_request.head.repo.full_name == github.repository)
+          env.OWN_REPO == 'true'
         continue-on-error: true
         timeout-minutes: 10
         env:
@@ -468,15 +480,12 @@ jobs:
         id: tauceti
         if: >-
           steps.build.outcome == 'success' && steps.setup.outputs.tauceti-mappings == 'true' &&
-          (github.event_name == 'merge_group' || github.event.pull_request.head.repo.full_name == github.repository)
+          env.OWN_REPO == 'true'
         continue-on-error: true
         timeout-minutes: 10
-        # The first four are for the script's second look into the bucket.
+        # The script may look into the bucket a second time, for which it
+        # reads the job's GH_TOKEN, OWN_REPO, PR and QUEUE_REF.
         env:
-          GH_TOKEN: ${{ github.token }}
-          OWN_REPO: 'true'
-          PR: ${{ github.event.pull_request.number }}
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
           LAKE_ARTIFACT_CACHE: 'true'
           LAKE_CACHE_DIR: ${{ runner.temp }}/lake-cache
         run: >-
@@ -553,7 +562,7 @@ jobs:
           github.event_name == 'pull_request' && !cancelled() &&
           (steps.build.outcome == 'success' || steps.build.outcome == 'failure') &&
           steps.library.outputs.cache-matched-key == '' &&
-          github.event.pull_request.head.repo.full_name == github.repository
+          env.OWN_REPO == 'true'
         continue-on-error: true
         timeout-minutes: 10
         run: .github/build-artifact.sh pack "$RUNNER_TEMP/pr-build"

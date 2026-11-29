@@ -20,7 +20,8 @@ inputs:
       With 'true', a job that finds no save of the dependencies also looks
       in the bucket of Lake's cache for the Tau Ceti modules, and writes the
       mappings of all those that its build covered. Only ci.yml asks for
-      this.
+      this, and its job sets what the steps for it read from the
+      environment: GH_TOKEN, OWN_REPO, PR and QUEUE_REF (see there).
     default: 'false'
 outputs:
   # A save of `.lake/packages` has this name, then a hash of the list of Tau
@@ -115,11 +116,6 @@ runs:
     - name: look for the Tau Ceti modules in the bucket
       if: inputs.bucket == 'true' && inputs.names-only != 'true' && steps.restore.outputs.cache-matched-key == ''
       shell: bash
-      env:
-        GH_TOKEN: ${{ github.token }}
-        OWN_REPO: ${{ github.event_name == 'merge_group' || github.event.pull_request.head.repo.full_name == github.repository }}
-        PR: ${{ github.event.pull_request.number }}
-        QUEUE_REF: ${{ github.event.merge_group.head_ref }}
       run: .github/tauceti-bucket.sh find "$RUNNER_TEMP/tauceti-bucket"
     - name: take the imported Tau Ceti modules from Tau Ceti's build cache
       id: tauceti
@@ -132,8 +128,7 @@ runs:
         TAUCETI_BUCKET_MAPPINGS: ${{ inputs.bucket == 'true' && format('{0}/tauceti-bucket/mappings.jsonl', runner.temp) || '' }}
         # Not for a pull request from a fork, which hands nothing over.
         TAUCETI_MAPPINGS_OUT: >-
-          ${{ inputs.bucket == 'true' &&
-          (github.event_name == 'merge_group' || github.event.pull_request.head.repo.full_name == github.repository) &&
+          ${{ inputs.bucket == 'true' && env.OWN_REPO == 'true' &&
           format('{0}/tauceti-mappings.jsonl', runner.temp) || '' }}
       run: |
         .github/tauceti-cache.sh
