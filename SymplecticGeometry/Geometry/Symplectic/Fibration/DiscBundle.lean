@@ -307,8 +307,7 @@ theorem spherePrimitive_eq_sub (hα : IsCircleConnectionForm α) :
           (SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k)) -
         (2 * π * k : ℝ)⁻¹ •
           SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k) := by
-  refine Subtype.ext (funext fun p ↦ ?_)
-  simp [spherePrimitive_def, sub_smul, mul_smul]
+  rw [spherePrimitive_def, SmoothForm.funSMulₗ_sub, SmoothForm.funSMulₗ_const]
 
 /-- Under the curvature hypothesis `k F_α = -(2 π k) τ`, the pull-back of `A_S` to `S × ℝ` has
 exterior derivative `-(2 π k) p^* τ`, where `p` is the projection of `S × ℝ` to `B`. -/
@@ -369,14 +368,9 @@ theorem mextDerivₗ_spherePrimitive (hk : k ≠ 0) (hα : IsCircleConnectionFor
       (fun p ↦ by simp) (fun p ↦ by simpa using (hasDerivAt_pow 2 p.2).const_mul (2⁻¹ : ℝ)),
     mextDerivₗ_mpullback_fst_sphereConnectionForm hα hcurv, add_sub_assoc]
   congr 1
-  refine Subtype.ext (funext fun p ↦ ?_)
-  simp only [_root_.map_smul, Submodule.coe_sub, Submodule.coe_smul, SmoothForm.coe_funSMulₗ,
-    Pi.sub_apply, Pi.smul_apply, smul_smul, ← sub_smul]
-  congr 1
-  simp only [ContMDiffMap.coe_sub, ContMDiffMap.coe_smul, ContMDiffMap.coe_pow,
-    ContMDiffMap.coe_one, Pi.sub_apply, Pi.smul_apply, Pi.pow_apply, Pi.one_apply, smul_eq_mul,
-    mul_neg, hc]
-  ring
+  rw [_root_.map_smul, SmoothForm.funSMulₗ_smul, smul_smul, smul_smul, mul_neg, hc,
+    SmoothForm.funSMulₗ_sub, SmoothForm.funSMulₗ_one, SmoothForm.funSMulₗ_smul]
+  module
 
 end Polar
 
