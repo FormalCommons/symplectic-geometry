@@ -35,7 +35,7 @@ for `L`), so their real and imaginary parts are real polynomials in the real coo
   radius, `gaussianDel c f` and its real derivative are within an explicit bound of the maps `U`
   and `L` that they give.
 * `SymplecticGeometry.exists_finset_mvPolynomial_model_gaussianDel`: the same on finitely many
-  polydiscs covering a compact set.
+  polydiscs covering a compact set, chosen before `f`, `c`, `ε`, `M` and `d`.
 
 The bound is `(n + 1) ^ 2 (1 + |c|) (1 + ‖z‖) (e + ε)` (times `‖v‖` for the derivative), with
 `n = card σ` and `e` the error of `exists_mvPolynomial_norm_sub_eval_ofLp_le` for one scalar
@@ -270,47 +270,50 @@ theorem exists_mvPolynomial_model_gaussianDel (c : ℝ) {f : EuclideanSpace ℂ 
       (hP₀ z hz) (fun i ↦ hP₁ i z hz) (fun i j ↦ hP₂ i j z hz) (hdf z hzρ).1 (hdf z hzρ).2.1⟩
 
 /-- **The polynomial model of `gaussianDel` on a compact set.** Let `S` be compact, `0 < ρ` and
-`card σ * ρ < r`, and let `f` be `C³` on `thickening r S`, with its jet bounded by `M` and
-its conjugate derivatives bounded by `ε` there, as in `exists_mvPolynomial_model_gaussianDel`.
-Then for every `d` there are finitely many centres `a ∈ T` and, for each, polynomials
-`P₀ a`, `P₁ a i`, `P₂ a i j` of total degree at most `d`, such that every `z ∈ S` lies in a
-polydisc `closedBall a (ρ / 4)`, `a ∈ T`, on which the maps `U` and `L` built from the
-polynomials at `a` approximate `gaussianDel c f` and its real derivative at `z` with the bounds
-of `exists_mvPolynomial_model_gaussianDel`. -/
-theorem exists_finset_mvPolynomial_model_gaussianDel (c : ℝ) {f : EuclideanSpace ℂ σ → ℂ}
-    {S : Set (EuclideanSpace ℂ σ)} (hS : IsCompact S) {r ρ ε M : ℝ} (hρ : 0 < ρ)
-    (hρr : Fintype.card σ * ρ < r) (hε : 0 ≤ ε)
-    (hf : ∀ z ∈ thickening r S, ContDiffAt ℝ 3 f z)
-    (hM : ∀ z ∈ thickening r S,
-      ‖f z‖ ≤ M ∧ (∀ i, ‖wirtingerDeriv f z (EuclideanSpace.single i 1)‖ ≤ M) ∧
-        ∀ i j, ‖wirtingerDeriv (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) z
-          (EuclideanSpace.single j 1)‖ ≤ M)
-    (hdf : ∀ z ∈ thickening r S,
-      (∀ j, ‖conjWirtingerDeriv f z (EuclideanSpace.single j 1)‖ ≤ ε) ∧
-      (∀ i j, ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) z
-        (EuclideanSpace.single j 1)‖ ≤ ε) ∧
-      ∀ i j k, ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv
-        (fun y' ↦ wirtingerDeriv f y' (EuclideanSpace.single i 1)) y
-          (EuclideanSpace.single j 1)) z (EuclideanSpace.single k 1)‖ ≤ ε)
-    (d : ℕ) :
-    ∃ (T : Finset (σ → ℂ)) (P₀ : (σ → ℂ) → MvPolynomial σ ℂ)
-      (P₁ : (σ → ℂ) → σ → MvPolynomial σ ℂ) (P₂ : (σ → ℂ) → σ → σ → MvPolynomial σ ℂ),
-      (∀ a ∈ T, (P₀ a).totalDegree ≤ d ∧ (∀ i, (P₁ a i).totalDegree ≤ d) ∧
-        ∀ i j, (P₂ a i j).totalDegree ≤ d) ∧
-      ∀ z ∈ S, ∃ a ∈ T, z.ofLp ∈ closedBall a (ρ / 4) ∧
-        ‖gaussianDel c f z - WithLp.toLp 2 (fun i ↦ MvPolynomial.eval (z.ofLp - a) (P₁ a i) -
-            c * conj (z i) * MvPolynomial.eval (z.ofLp - a) (P₀ a))‖ ≤
-          (Fintype.card σ + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) *
-            (4 * 2 ^ Fintype.card σ * (ρ * ε + (1 + d) * (M + ρ * ε) / 2 ^ d) + ε) ∧
-        ∀ v : EuclideanSpace ℂ σ,
-          ‖fderiv ℝ (gaussianDel c f) z v - WithLp.toLp 2 (fun i ↦
-              ∑ j, v j * MvPolynomial.eval (z.ofLp - a) (P₂ a i j) -
-              c * (conj (v i) * MvPolynomial.eval (z.ofLp - a) (P₀ a) +
-                conj (z i) * ∑ j, v j * MvPolynomial.eval (z.ofLp - a) (P₁ a j)))‖ ≤
-            (Fintype.card σ + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) *
-              (4 * 2 ^ Fintype.card σ * (ρ * ε + (1 + d) * (M + ρ * ε) / 2 ^ d) + ε) *
-              ‖v‖ := by
+`card σ * ρ < r`. There is a finite set `T` of centres whose polydiscs `closedBall a (ρ / 4)`,
+`a ∈ T`, cover `S`, with the following property, so that `T` depends only on `S`, `ρ` and `r`.
+Let `f` be `C³` on `thickening r S`, with its jet bounded by `M` and its conjugate derivatives
+bounded by `ε` there, as in `exists_mvPolynomial_model_gaussianDel`. Then for every `c` and `d`
+there are, for each `a ∈ T`, polynomials `P₀ a`, `P₁ a i`, `P₂ a i j` of total degree at most
+`d` whose maps `U` and `L` approximate `gaussianDel c f` and its real derivative on
+`closedBall a (ρ / 4)` with the bounds of `exists_mvPolynomial_model_gaussianDel`. -/
+theorem exists_finset_mvPolynomial_model_gaussianDel {S : Set (EuclideanSpace ℂ σ)}
+    (hS : IsCompact S) {r ρ : ℝ} (hρ : 0 < ρ) (hρr : Fintype.card σ * ρ < r) :
+    ∃ T : Finset (σ → ℂ), (∀ z ∈ S, ∃ a ∈ T, z.ofLp ∈ closedBall a (ρ / 4)) ∧
+      ∀ (c : ℝ) {ε M : ℝ}, 0 ≤ ε → ∀ {f : EuclideanSpace ℂ σ → ℂ},
+      (∀ z ∈ thickening r S, ContDiffAt ℝ 3 f z) →
+      (∀ z ∈ thickening r S,
+        ‖f z‖ ≤ M ∧ (∀ i, ‖wirtingerDeriv f z (EuclideanSpace.single i 1)‖ ≤ M) ∧
+          ∀ i j, ‖wirtingerDeriv (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) z
+            (EuclideanSpace.single j 1)‖ ≤ M) →
+      (∀ z ∈ thickening r S,
+        (∀ j, ‖conjWirtingerDeriv f z (EuclideanSpace.single j 1)‖ ≤ ε) ∧
+        (∀ i j, ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) z
+          (EuclideanSpace.single j 1)‖ ≤ ε) ∧
+        ∀ i j k, ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv
+          (fun y' ↦ wirtingerDeriv f y' (EuclideanSpace.single i 1)) y
+            (EuclideanSpace.single j 1)) z (EuclideanSpace.single k 1)‖ ≤ ε) →
+      ∀ d : ℕ, ∃ (P₀ : (σ → ℂ) → MvPolynomial σ ℂ)
+        (P₁ : (σ → ℂ) → σ → MvPolynomial σ ℂ) (P₂ : (σ → ℂ) → σ → σ → MvPolynomial σ ℂ),
+        ∀ a ∈ T, (P₀ a).totalDegree ≤ d ∧ (∀ i, (P₁ a i).totalDegree ≤ d) ∧
+          (∀ i j, (P₂ a i j).totalDegree ≤ d) ∧
+          ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall a (ρ / 4) →
+            ‖gaussianDel c f z - WithLp.toLp 2 (fun i ↦
+                MvPolynomial.eval (z.ofLp - a) (P₁ a i) -
+                c * conj (z i) * MvPolynomial.eval (z.ofLp - a) (P₀ a))‖ ≤
+              (Fintype.card σ + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) *
+                (4 * 2 ^ Fintype.card σ * (ρ * ε + (1 + d) * (M + ρ * ε) / 2 ^ d) + ε) ∧
+            ∀ v : EuclideanSpace ℂ σ,
+              ‖fderiv ℝ (gaussianDel c f) z v - WithLp.toLp 2 (fun i ↦
+                  ∑ j, v j * MvPolynomial.eval (z.ofLp - a) (P₂ a i j) -
+                  c * (conj (v i) * MvPolynomial.eval (z.ofLp - a) (P₀ a) +
+                    conj (z i) * ∑ j, v j * MvPolynomial.eval (z.ofLp - a) (P₁ a j)))‖ ≤
+                (Fintype.card σ + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) *
+                  (4 * 2 ^ Fintype.card σ * (ρ * ε + (1 + d) * (M + ρ * ε) / 2 ^ d) + ε) *
+                  ‖v‖ := by
   obtain ⟨T, hT, hcov⟩ := exists_finset_polydisc_cover hS hρ hρr
+  refine ⟨T, hcov, ?_⟩
+  intro c ε M hε f hf hM hdf d
   have hmem {a : σ → ℂ} (ha : a ∈ T) {z : EuclideanSpace ℂ σ} (hz : z.ofLp ∈ closedBall a ρ) :
       z ∈ thickening r S := by
     simpa using hT a ha z.ofLp hz
@@ -319,10 +322,7 @@ theorem exists_finset_mvPolynomial_model_gaussianDel (c : ℝ) {f : EuclideanSpa
     exists_mvPolynomial_model_gaussianDel c (a := a) hε (fun z hz ↦ hf z (hmem ha hz))
       (fun z hz ↦ hM z (hmem ha hz)) (fun z hz ↦ hdf z (hmem ha hz)) d
   choose! P₀ P₁ P₂ hP using h
-  refine ⟨T, P₀, P₁, P₂, fun a ha ↦ ⟨(hP a ha).1, (hP a ha).2.1, (hP a ha).2.2.1⟩,
-    fun z hz ↦ ?_⟩
-  obtain ⟨a, ha, hza⟩ := hcov z hz
-  exact ⟨a, ha, hza, (hP a ha).2.2.2 z hza⟩
+  exact ⟨P₀, P₁, P₂, hP⟩
 
 end SymplecticGeometry
 

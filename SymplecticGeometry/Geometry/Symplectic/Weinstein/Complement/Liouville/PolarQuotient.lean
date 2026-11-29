@@ -1,0 +1,153 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Hadamard
+
+/-!
+# A section along the tube in polar coordinates, divided by the radius
+
+Let `Q → B` be a principal `Circle`-bundle, `k` an integer, and `Φ` a map from the disc bundle
+`PowerBundle.discBundleOpens Q k` to a manifold `M`, such as the tube of
+`SymplecticGeometry.PowerBundle.exists_partialDiffeomorph_discBundle_zeroSet`
+(`Geometry/Symplectic/Weinstein/Complement/Liouville/Tube.lean`), and `s` a section of a vector
+bundle `V → M` that vanishes on the image of the zero section under `Φ`. Along
+`g = Φ ∘ discBundlePolar Q k`, for the polar map `SymplecticGeometry.PowerBundle.discBundlePolar`
+of `Geometry/Symplectic/Fibration/DiscBundle.lean` (`(φ, r) ↦ r • φ 1` where `π k r² < 1`), the
+section `p ↦ s (g p)` vanishes at `r = 0`, so its Hadamard quotient
+`ŝ = SymplecticGeometry.hadamardQuotient _ _ g (fun p ↦ s (g p))`
+(`Geometry/Manifold/VectorBundle/Section/Hadamard.lean`) satisfies `s (g p) = r • ŝ p`, and `ŝ`
+is smooth where `Φ` is, by `SymplecticGeometry.smul_hadamardQuotient` and
+`SymplecticGeometry.contMDiffOn_hadamardQuotient`. For a partial diffeomorphism whose source
+contains the set `{‖v‖ < r₀}` of the disc bundle, as the tube's does, this is the open set of the
+`(φ, r)` with `π k r² < 1` and `|r| < r₀`. This is the step of Giroux's Section A that writes the
+section, pulled back to the tube in polar coordinates, as the radius times a smooth section.
+
+## Main results
+
+* `SymplecticGeometry.PowerBundle.apply_discBundlePolar_zero`: a section that vanishes on the
+  image of the zero section under `Φ` vanishes along `Φ ∘ discBundlePolar Q k` at `r = 0`.
+* `SymplecticGeometry.PowerBundle.smul_hadamardQuotient_discBundlePolar`: it is then `r` times its
+  Hadamard quotient.
+* `SymplecticGeometry.PowerBundle.contMDiffOn_hadamardQuotient_discBundlePolar`,
+  `SymplecticGeometry.PowerBundle.contMDiffOn_hadamardQuotient_discBundlePolar_of_subset_source`:
+  the Hadamard quotient is smooth where `Φ` is, and for a partial diffeomorphism whose source
+  contains `{‖v‖ < r₀}` on the set of the `(φ, r)` with `π k r² < 1` and `|r| < r₀`.
+
+## References
+
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A.
+-/
+
+public section
+
+noncomputable section
+
+open Bundle Set TauCeti TauCeti.OrthonormalFrameBundle Real
+open scoped Manifold ContDiff
+
+attribute [local instance] finrank_real_complex_fact'
+
+namespace SymplecticGeometry
+
+namespace PowerBundle
+
+variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
+  {IB : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
+  {Q : B → Type*} [TopologicalSpace (TotalSpace Circle Q)] [∀ b, TopologicalSpace (Q b)]
+  [FiberBundle Circle Q] [∀ b, MulAction Circleᵐᵒᵖ (Q b)] [PrincipalBundle Circle Q]
+  [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] [FiniteDimensional ℝ EB] [IB.Boundaryless] {k : ℤ}
+
+attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
+
+/-! ### A section along the tube divided by the radius -/
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {V : M → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V]
+  {Φ : discBundleOpens Q k → M} {s : Π x, V x}
+
+omit [TopologicalSpace M] [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)] [FiberBundle F V]
+  [VectorBundle ℝ F V] in
+/-- If `s` vanishes on the image under `Φ` of the zero section of the disc bundle, then the
+section `p ↦ s (Φ (discBundlePolar Q k p))` vanishes at `r = 0`. -/
+theorem apply_discBundlePolar_zero (h0 : ∀ b, s (Φ (discBundleZeroSection IB Q k b)) = 0)
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) :
+    s (Φ (discBundlePolar Q k (φ, 0))) = 0 := by
+  rw [discBundlePolar_zero IB]
+  exact h0 _
+
+/-- **The section along the tube is the radius times its Hadamard quotient.** If `s` vanishes on
+the image under `Φ` of the zero section of the disc bundle, then along
+`g = Φ ∘ discBundlePolar Q k` the section `p ↦ s (g p)` is `r` times its Hadamard quotient at
+every `p = (φ, r)`. -/
+theorem smul_hadamardQuotient_discBundlePolar
+    (h0 : ∀ b, s (Φ (discBundleZeroSection IB Q k b)) = 0)
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+    p.2 • hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Φ (discBundlePolar Q k p))
+        (fun p ↦ s (Φ (discBundlePolar Q k p))) p = s (Φ (discBundlePolar Q k p)) := by
+  refine smul_hadamardQuotient fun hp ↦ ?_
+  obtain ⟨φ, r⟩ := p
+  dsimp only at hp
+  subst hp
+  exact apply_discBundlePolar_zero h0 φ
+
+variable [ContMDiffVectorBundle ∞ F V I] [CompleteSpace F] {n : ℕ∞}
+
+/-- **The Hadamard quotient of the section along the tube is smooth.** Let `Φ` be `C^(n+1)` on an
+open set `U` of the disc bundle, and `s` a `C^(n+1)` section of `V` that vanishes on the image
+under `Φ` of the zero section. Then the Hadamard quotient of `p ↦ s (Φ (discBundlePolar Q k p))`
+is `C^n`, as a map into the total space of `V`, on the open set of the `p = (φ, r)` with
+`π k r² < 1` that the polar map sends into `U`. -/
+theorem contMDiffOn_hadamardQuotient_discBundlePolar {U : Set (discBundleOpens Q k)}
+    (hU : IsOpen U) (hΦ : ContMDiffOn (IB.prod 𝓘(ℝ, PowerModel k)) I (n + 1) Φ U)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) (n + 1) fun x ↦ TotalSpace.mk' F x (s x))
+    (h0 : ∀ b, s (Φ (discBundleZeroSection IB Q k b)) = 0) :
+    ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (I.prod 𝓘(ℝ, F)) n
+      (fun p ↦ TotalSpace.mk' F (Φ (discBundlePolar Q k p))
+        (hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Φ (discBundlePolar Q k p))
+          (fun p ↦ s (Φ (discBundlePolar Q k p))) p))
+      ({p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' U) := by
+  have hn1 : ((n : ℕ∞ω) + 1) ≤ ∞ := by exact_mod_cast (le_top : n + 1 ≤ ⊤)
+  have hP := (contMDiffOn_discBundlePolar IB Q k).of_le hn1
+  refine contMDiffOn_hadamardQuotient
+    (hP.continuousOn.isOpen_inter_preimage (isOpen_lt (by fun_prop) continuous_const) hU) ?_
+    fun φ _ ↦ apply_discBundlePolar_zero h0 φ
+  exact hs.comp_contMDiffOn ((hΦ.comp (hP.mono inter_subset_left)) fun p hp ↦ hp.2)
+
+/-- **The Hadamard quotient along a tube whose source contains `{‖v‖ < r₀}`.** Let `Ψ` be a
+partial diffeomorphism from the disc bundle to `M` whose source contains the set of the points
+`v` with `‖v‖ < r₀`, as for the tube of `exists_partialDiffeomorph_discBundle_zeroSet`, and
+`s` a `C^(n+1)` section of `V` that vanishes on the image under `Ψ` of the zero section. Then
+the Hadamard quotient of `p ↦ s (Ψ (discBundlePolar Q k p))` is `C^n`, as a map into the total space
+of `V`, on the open set of the `(φ, r)` with `π k r² < 1` and `|r| < r₀`. -/
+theorem contMDiffOn_hadamardQuotient_discBundlePolar_of_subset_source
+    {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞} {r₀ : ℝ}
+    (hΨ : {x : discBundleOpens Q k |
+      ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ < r₀} ⊆
+        Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) (n + 1) fun x ↦ TotalSpace.mk' F x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
+    ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (I.prod 𝓘(ℝ, F)) n
+      (fun p ↦ TotalSpace.mk' F (Ψ (discBundlePolar Q k p))
+        (hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
+          (fun p ↦ s (Ψ (discBundlePolar Q k p))) p))
+      {p | π * k * p.2 ^ 2 < 1 ∧ |p.2| < r₀} := by
+  have h := contMDiffOn_hadamardQuotient_discBundlePolar Ψ.open_source
+    (Ψ.contMDiffOn.of_le (by exact_mod_cast le_top)) hs h0
+  refine h.mono fun p ⟨hp, hr⟩ ↦ ⟨hp, hΨ ?_⟩
+  rw [mem_ofPred_eq, val_discBundlePolar hp, Homeomorph.symm_apply_apply,
+    Bundle.norm_sphereScale]
+  exact hr
+
+end PowerBundle
+
+end SymplecticGeometry
+
+end

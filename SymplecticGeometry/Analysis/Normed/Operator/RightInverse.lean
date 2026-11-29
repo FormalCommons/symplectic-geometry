@@ -485,8 +485,7 @@ theorem exists_div_le_maxNormInvRightInverseNorm_smul_add_smulRight [ProperSpace
     have : 0 ≤ θ' := by positivity
     exact le_of_mul_le_mul_right (by nlinarith : θ' * r ≤ θ * r * r) hr
   have hfv := hθ (lt_of_mul_lt_mul_right (ha.trans_le hθr) hr.le) v
-  have hev : ‖e v‖ ≤ K' * ‖v‖ :=
-    (e.le_opNorm v).trans (mul_le_mul_of_nonneg_right (he.trans (le_max_left _ _)) hv)
+  have hev : ‖e v‖ ≤ K' * ‖v‖ := e.le_of_opNorm_le (he.trans (le_max_left _ _)) v
   have hlow : ‖γ‖ * ‖f v‖ - ‖e v‖ * ‖a‖ ≤ ‖(γ • f + e.smulRight a) v‖ := by
     rw [add_apply, smul_apply, smulRight_apply, ← norm_smul, ← norm_smul]
     simpa using norm_sub_norm_le (γ • f v) (-(e v • a))
