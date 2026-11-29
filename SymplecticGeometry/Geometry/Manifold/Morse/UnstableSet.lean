@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Existence
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 import TauCeti.Analysis.ODE.ScalarLinear
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
@@ -30,17 +31,18 @@ Let `B` be the image under the chart of a closed Euclidean ball of radius `ρ > 
 coordinates of negative weight (the other coordinates being `0`), and assume that this ball lies in
 the target of the chart. The continuous linear map `TauCeti.MorseChart.negativeExtendL` sends
 coordinates `c` in this Euclidean space to the vector of the model space with coordinates `c` of
-negative weight and `0` of positive weight. We show:
+negative weight and `0` of positive weight. The set `B` is the descending cell
+`TauCeti.MorseChart.descendingCell φ ρ` (`Morse/DescendingCell.lean`). We show:
 
 * `TauCeti.MorseChart.globalFlow_toChart_symm_negativeExtend_of_norm_le`: in backward time the
   flow moves the points of `B` radially: for `t ≤ 0`, `Φ t` sends the point with coordinates `c`
   to the point with coordinates `e^{t} c`;
-* `TauCeti.MorseChart.mapsTo_closedBall_unstableSet`: `B` lies in the unstable set of `p`;
+* `TauCeti.MorseChart.descendingCell_subset_unstableSet`: `B` lies in the unstable set of `p`;
 * `TauCeti.MorseChart.exists_globalFlow_eq_of_mem_unstableSet`: every point `x ≠ p` of the
   unstable set of `p` is `Φ s y` for a point `y` of the boundary sphere of `B`, with `s ≥ 0` unless
   `x ∈ B`, and `TauCeti.MorseChart.eq_of_globalFlow_eq_globalFlow`: the flow line of `x` meets that
   sphere only once;
-* `TauCeti.MorseChart.unstableSet_inter_lt_subset_image_closedBall`: if `X` is the linear field
+* `TauCeti.MorseChart.unstableSet_inter_lt_subset_descendingCell`: if `X` is the linear field
   of a Morse chart of `g` and `g` does not increase along `X`, the points of the unstable set of
   `p` above the level `g p - ρ² / 2` of the sphere lie in `B`, since `g` decreases along the
   forward orbits from the sphere (`TauCeti.antitone_comp_globalFlow`, `Flow/Basic.lean`).
@@ -99,8 +101,9 @@ Some facts need only the chart, not the field.
   the ball above lie in the target, by
   `TauCeti.MorseBottChart.exists_pos_forall_norm_lt_mem_target`;
 * `TauCeti.MorseChart.apply_toChart_symm_negativeExtend`: `g = g p - ‖c‖² / 2` at the point with
-  coordinates `c`, by the normal form `TauCeti.MorseBottChart.eq_quadratic`, the negative weights
-  being `-1` (`TauCeti.MorseChart.weight_eq_neg_one_of_weight_neg`);
+  coordinates `c`, by the normal form `TauCeti.MorseBottChart.eq_quadratic` and
+  `TauCeti.MorseChart.sum_coord_negativeExtend_sq` (`Morse/DescendingCell.lean`), the negative
+  weights being `-1` (`TauCeti.MorseChart.weight_eq_neg_one_of_weight_neg`);
 * `TauCeti.MorseChart.finrank_euclideanSpace_negativeWeight`: the Euclidean space of the
   coordinates of negative weight has the dimension of the Morse index.
 
@@ -260,19 +263,15 @@ theorem apply_toChart_symm_negativeExtend {c : EuclideanSpace ℝ {i // φ.weigh
     (hc : φ.negativeExtend c.ofLp ∈ φ.toChart.target) :
     g (φ.toChart.symm (φ.negativeExtend c.ofLp)) = g p - ‖c‖ ^ 2 / 2 := by
   rw [φ.eq_quadratic _ (φ.toChart.map_target hc), φ.toChart.right_inv hc,
-    ← Fintype.sum_subtype_add_sum_subtype (fun i ↦ φ.weight i < 0), EuclideanSpace.norm_sq_eq]
-  have h0 : ∑ i : {i // ¬φ.weight i < 0},
-      φ.weight i * φ.coord (φ.negativeExtend c.ofLp) i ^ 2 = 0 :=
-    Finset.sum_eq_zero fun i _ ↦ by
-      rw [φ.coord_negativeExtend_of_not_weight_neg _ i.property]; ring
-  have h1 : ∑ i : {i // φ.weight i < 0},
-      φ.weight i * φ.coord (φ.negativeExtend c.ofLp) i ^ 2 = -∑ i, ‖c i‖ ^ 2 := by
+    ← φ.sum_coord_negativeExtend_sq c]
+  have h : ∑ i, φ.weight i * φ.coord (φ.negativeExtend c.ofLp) i ^ 2 =
+      -∑ i, φ.coord (φ.negativeExtend c.ofLp) i ^ 2 := by
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [φ.coord_negativeExtend_of_weight_neg, φ.weight_eq_neg_one_of_weight_neg i.property,
-      Real.norm_eq_abs, sq_abs]
-    ring
-  rw [h0, h1]
+    by_cases hi : φ.weight i < 0
+    · rw [φ.weight_eq_neg_one_of_weight_neg hi]; ring
+    · rw [φ.coord_negativeExtend_of_not_weight_neg _ hi]; ring
+  rw [h]
   ring
 
 variable [CompleteSpace E] [T2Space M] [IsManifold 𝓘(ℝ, E) 1 M]
@@ -338,18 +337,16 @@ theorem globalFlow_toChart_symm_negativeExtend_of_norm_le
   rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos s)]
   exact (mul_le_of_le_one_left (norm_nonneg c) (Real.exp_le_one_iff.2 hs.2)).trans hc
 
-/-- **A ball of negative coordinates lies in the unstable set.** Let `X` be the linear field of the
-Morse chart `φ` at `p` on its source, and let the closed Euclidean ball of radius `ρ` in the
-coordinates of negative weight lie in the chart. Then the chart sends this ball, with the
-coordinates of positive weight set to `0`, into the unstable set of `p` for the flow of `X`. -/
-theorem mapsTo_closedBall_unstableSet (hXφ : ∀ y ∈ φ.toChart.source, X y = φ.field y)
+/-- **The descending cell lies in the unstable set.** Let `X` be the linear field of the Morse
+chart `φ` at `p` on its source, and let the closed Euclidean ball of radius `ρ` in the
+coordinates of negative weight lie in the chart. Then the descending cell of radius `ρ` lies in
+the unstable set of `p` for the flow of `X`. -/
+theorem descendingCell_subset_unstableSet (hXφ : ∀ y ∈ φ.toChart.source, X y = φ.field y)
     (hρ : ∀ c : EuclideanSpace ℝ {i // φ.weight i < 0}, ‖c‖ ≤ ρ →
       φ.negativeExtend c.ofLp ∈ φ.toChart.target) :
-    MapsTo (fun c : EuclideanSpace ℝ {i // φ.weight i < 0} ↦
-        φ.toChart.symm (φ.negativeExtend c.ofLp))
-      (Metric.closedBall 0 ρ) (Flow.unstableSet (globalFlow X hX hXc) p) := by
-  intro c hc
-  rw [mem_closedBall_zero_iff] at hc
+    φ.descendingCell ρ ⊆ Flow.unstableSet (globalFlow X hX hXc) p := by
+  intro y hy
+  obtain ⟨c, hc, rfl⟩ := φ.mem_descendingCell_iff.1 hy
   rw [Flow.mem_unstableSet]
   have hev : (fun t ↦ φ.toChart.symm (φ.negativeExtend (Real.exp t • c).ofLp)) =ᶠ[atBot]
       fun t ↦ globalFlow X hX hXc t (φ.toChart.symm (φ.negativeExtend c.ofLp)) :=
@@ -442,8 +439,7 @@ theorem exists_globalFlow_eq_of_mem_unstableSet (hXφ : ∀ y ∈ φ.toChart.sou
     {x : M} (hx : x ∈ Flow.unstableSet (globalFlow X hX hXc) p) (hxp : x ≠ p) :
     ∃ s : ℝ, ∃ c : EuclideanSpace ℝ {i // φ.weight i < 0}, ‖c‖ = ρ ∧
       globalFlow X hX hXc s (φ.toChart.symm (φ.negativeExtend c.ofLp)) = x ∧
-      (0 ≤ s ∨ x ∈ (fun c : EuclideanSpace ℝ {i // φ.weight i < 0} ↦
-        φ.toChart.symm (φ.negativeExtend c.ofLp)) '' Metric.closedBall 0 ρ) := by
+      (0 ≤ s ∨ x ∈ φ.descendingCell ρ) := by
   set Φ := globalFlow X hX hXc
   obtain ⟨T, -, a, ha⟩ :=
     φ.exists_globalFlow_eq_toChart_symm_negativeExtend_of_mem_unstableSet hX hXc hXφ hx
@@ -480,11 +476,10 @@ theorem exists_globalFlow_eq_of_mem_unstableSet (hXφ : ∀ y ∈ φ.toChart.sou
   · rw [Flow.map_add, ← hmeet, ← hx']
   rcases le_or_gt 0 (-T + Real.log (n / ρ)) with hs | hs
   · exact .inl hs
-  refine .inr ⟨Real.exp (-T + Real.log (n / ρ)) • c, ?_, ?_⟩
-  · rw [mem_closedBall_zero_iff, norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), hc]
+  refine .inr (φ.mem_descendingCell_iff.2 ⟨Real.exp (-T + Real.log (n / ρ)) • c, ?_, ?_⟩)
+  · rw [norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), hc]
     exact mul_le_of_le_one_left hρ0.le (Real.exp_le_one_iff.2 hs.le)
-  · dsimp only
-    rw [← φ.globalFlow_toChart_symm_negativeExtend_of_norm_le hX hXc hXφ hρ hc.le hs.le,
+  · rw [← φ.globalFlow_toChart_symm_negativeExtend_of_norm_le hX hXc hXφ hρ hc.le hs.le,
       Flow.map_add, ← hmeet, ← hx']
 
 /-- **The unstable set above a level lies in a ball of negative coordinates.** Let `X` be the
@@ -493,19 +488,17 @@ Euclidean ball of radius `ρ > 0` in the coordinates of negative weight lie in t
 differentiable and does not increase along `X`, then every point of the unstable set of `p` at
 which `g > g p - ρ² / 2` is the point of the chart with coordinates `c` of negative weight and `0`
 of positive weight, for some `c` with `‖c‖ ≤ ρ`. -/
-theorem unstableSet_inter_lt_subset_image_closedBall
+theorem unstableSet_inter_lt_subset_descendingCell
     (hXφ : ∀ y ∈ φ.toChart.source, X y = φ.field y) (hρ0 : 0 < ρ)
     (hρ : ∀ c : EuclideanSpace ℝ {i // φ.weight i < 0}, ‖c‖ ≤ ρ →
       φ.negativeExtend c.ofLp ∈ φ.toChart.target)
     (hg : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) g) (hgX : ∀ x, mvfderiv 𝓘(ℝ, E) g x (X x) ≤ 0) :
     Flow.unstableSet (globalFlow X hX hXc) p ∩ {x | g p - ρ ^ 2 / 2 < g x} ⊆
-      (fun c : EuclideanSpace ℝ {i // φ.weight i < 0} ↦
-        φ.toChart.symm (φ.negativeExtend c.ofLp)) '' Metric.closedBall 0 ρ := by
+      φ.descendingCell ρ := by
   rintro x ⟨hx, hgx⟩
   rw [mem_ofPred_eq] at hgx
   rcases eq_or_ne x p with rfl | hxp
-  · exact ⟨0, Metric.mem_closedBall_self hρ0.le, by
-      simp only [WithLp.ofLp_zero, map_zero, φ.toChart_symm_zero]⟩
+  · exact φ.mem_descendingCell_self hρ0.le
   obtain ⟨s, c, hc, rfl, hs | hmem⟩ :=
     φ.exists_globalFlow_eq_of_mem_unstableSet hX hXc hXφ hρ0 hρ hx hxp
   · -- Otherwise `x` is on the forward orbit of a point of the sphere, at a level `≤ g p - ρ²/2`.
@@ -639,7 +632,8 @@ theorem mapsTo_globalFlow_closedBall_unstableSet (hXφ : ∀ y ∈ φ.toChart.so
     (θ : EuclideanSpace ℝ {i // φ.weight i < 0} → ℝ) :
     MapsTo (fun c ↦ globalFlow X hX hXc (θ c) (φ.toChart.symm (φ.negativeExtend c.ofLp)))
       (Metric.closedBall 0 ρ) (Flow.unstableSet (globalFlow X hX hXc) p) := fun _ hc ↦
-  (Flow.apply_mem_unstableSet_iff _ _).2 (φ.mapsTo_closedBall_unstableSet hX hXc hXφ hρ hc)
+  (Flow.apply_mem_unstableSet_iff _ _).2 (φ.descendingCell_subset_unstableSet hX hXc hXφ hρ
+    (φ.toChart_symm_negativeExtend_mem_descendingCell (mem_closedBall_zero_iff.1 hc)))
 
 /-- **The time-`θ` flow-out of a ball of negative coordinates sweeps the unstable set.** Let `X` be
 the linear field of the Morse chart `φ` at `p` on its source, `Φ` its flow, and let the closed

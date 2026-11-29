@@ -147,9 +147,8 @@ theorem exists_symplectomorphism_blowupModel [FiniteDimensional ℝ E] {σ : Smo
     refine ⟨⟨hsrc, hsrc, ?_⟩, hΦ₀⟩
     rw [mem_preimage, hΦ₀]
     exact zeroSection_mem_openNbhd hε q
-  · rw [PartialDiffeomorph.restrOpen_source, PartialDiffeomorph.coe_restrOpen]
-    exact (ψ.isSymplecticMapOn_toPartialDiffeomorph_liftOpens hU₀ hU₁ hψσ).mono
-      inter_subset_left
+  · exact Φ₀.isSymplecticMapOn_restrOpen
+      (ψ.isSymplecticMapOn_toPartialDiffeomorph_liftOpens hU₀ hU₁ hψσ) hs
 
 end BlowupModel
 

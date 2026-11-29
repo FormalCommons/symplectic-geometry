@@ -10,6 +10,7 @@ public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Tactic.LinearCombination
@@ -35,6 +36,12 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `ContinuousLinearMap.wirtingerDeriv_comp_left`: `∂(L ∘ g) = L ∘ ∂g` for a continuous
   complex-linear `L`, the analogue of Tau Ceti's `ContinuousLinearMap.conjWirtingerDeriv_comp_left`
   and derived from `TauCeti.wirtingerDeriv_comp` as that one is from Tau Ceti's chain rule.
+* `TauCeti.wirtingerDeriv_inv_apply`, `TauCeti.wirtingerDeriv_div_apply`: for complex-valued
+  functions, `∂(h⁻¹) = -∂h / h²`, and the quotient rule `∂(f / h) = (∂f h - f ∂h) / h²`, where
+  `h` does not vanish; the first from `TauCeti.wirtingerDeriv_comp`, the second from it and Tau
+  Ceti's product rule `TauCeti.wirtingerDeriv_smul_apply`.
+* `TauCeti.conjWirtingerDeriv_inv_apply`, `TauCeti.conjWirtingerDeriv_div_apply`: the same rules
+  for `\bar∂`, from `TauCeti.conjWirtingerDeriv_comp` and `TauCeti.conjWirtingerDeriv_smul_apply`.
 * `TauCeti.proj_comp_conjWirtingerDeriv`, `TauCeti.proj_comp_wirtingerDeriv`: for a map `F` into
   `EuclideanSpace ℂ ι`, coordinate `i` of `\bar∂F` (of `∂F`) is `\bar∂` (`∂`) of the coordinate
   function `fun y ↦ F y i`.
@@ -107,6 +114,53 @@ theorem _root_.ContinuousLinearMap.wirtingerDeriv_comp_left {X : Type*} [NormedA
     wirtingerDeriv (fun y ↦ L (g y)) x = L.comp (wirtingerDeriv g x) := by
   rw [← Function.comp_def, wirtingerDeriv_comp L.differentiableAt hg, L.fderiv]
 
+/-- **The Wirtinger derivative of an inverse**: `∂(h⁻¹) = -∂h / h²` at a point where the
+complex-valued `h` is real differentiable and does not vanish. -/
+theorem wirtingerDeriv_inv_apply {h : V → ℂ} {x : V} (hh : DifferentiableAt ℝ h x)
+    (hx : h x ≠ 0) (v : V) :
+    wirtingerDeriv (fun y ↦ (h y)⁻¹) x v = -wirtingerDeriv h x v / h x ^ 2 := by
+  rw [← Function.comp_def (Inv.inv : ℂ → ℂ), wirtingerDeriv_comp (differentiableAt_inv hx) hh,
+    fderiv_inv]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.toSpanSingleton_apply,
+    smul_eq_mul]
+  ring
+
+/-- **The quotient rule for the Wirtinger derivative**: `∂(f / h) = (∂f h - f ∂h) / h²` at a
+point where the complex-valued `f` and `h` are real differentiable and `h` does not vanish. -/
+theorem wirtingerDeriv_div_apply {f h : V → ℂ} {x : V} (hf : DifferentiableAt ℝ f x)
+    (hh : DifferentiableAt ℝ h x) (hx : h x ≠ 0) (v : V) :
+    wirtingerDeriv (fun y ↦ f y / h y) x v =
+      (wirtingerDeriv f x v * h x - f x * wirtingerDeriv h x v) / h x ^ 2 := by
+  have hp := wirtingerDeriv_smul_apply hf (hh.fun_inv hx) v
+  simp only [smul_eq_mul, ← div_eq_mul_inv] at hp
+  rw [hp, wirtingerDeriv_inv_apply hh hx]
+  field_simp
+  ring
+
+/-- **The conjugate Wirtinger derivative of an inverse**: `\bar∂(h⁻¹) = -\bar∂h / h²` at a point
+where the complex-valued `h` is real differentiable and does not vanish. -/
+theorem conjWirtingerDeriv_inv_apply {h : V → ℂ} {x : V} (hh : DifferentiableAt ℝ h x)
+    (hx : h x ≠ 0) (v : V) :
+    conjWirtingerDeriv (fun y ↦ (h y)⁻¹) x v = -conjWirtingerDeriv h x v / h x ^ 2 := by
+  rw [← Function.comp_def (Inv.inv : ℂ → ℂ), conjWirtingerDeriv_comp (differentiableAt_inv hx) hh,
+    fderiv_inv]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.toSpanSingleton_apply,
+    smul_eq_mul]
+  ring
+
+/-- **The quotient rule for the conjugate Wirtinger derivative**:
+`\bar∂(f / h) = (\bar∂f h - f \bar∂h) / h²` at a point where the complex-valued `f` and `h` are
+real differentiable and `h` does not vanish. -/
+theorem conjWirtingerDeriv_div_apply {f h : V → ℂ} {x : V} (hf : DifferentiableAt ℝ f x)
+    (hh : DifferentiableAt ℝ h x) (hx : h x ≠ 0) (v : V) :
+    conjWirtingerDeriv (fun y ↦ f y / h y) x v =
+      (conjWirtingerDeriv f x v * h x - f x * conjWirtingerDeriv h x v) / h x ^ 2 := by
+  have hp := conjWirtingerDeriv_smul_apply hf (hh.fun_inv hx) v
+  simp only [smul_eq_mul, ← div_eq_mul_inv] at hp
+  rw [hp, conjWirtingerDeriv_inv_apply hh hx]
+  field_simp
+  ring
+
 /-- For a map `F` into `EuclideanSpace ℂ ι` that is differentiable at `x`, coordinate `i` of
 `\bar∂F(x)` is `\bar∂F_i(x)`, for the coordinate function `F_i = fun y ↦ F y i`. -/
 theorem proj_comp_conjWirtingerDeriv {ι : Type*} [Fintype ι]
@@ -168,9 +222,7 @@ Wirtinger derivative vanishes at every point. -/
 theorem conjWirtingerDeriv_const_add_sum_mul {σ : Type*} [Fintype σ] (c : ℂ) (a : σ → ℂ)
     (z : EuclideanSpace ℂ σ) :
     conjWirtingerDeriv (fun y : EuclideanSpace ℂ σ ↦ c + ∑ j, a j * y j) z = 0 :=
-  ((differentiableAt_const _).add (DifferentiableAt.fun_sum fun j _ ↦
-    (differentiableAt_const _).mul
-      (EuclideanSpace.proj (𝕜 := ℂ) j).differentiableAt)).conjWirtingerDeriv_eq_zero
+  DifferentiableAt.conjWirtingerDeriv_eq_zero (by fun_prop)
 
 /-- The Wirtinger derivative of `f - c - Σ_j a_j z_j` on `EuclideanSpace ℂ σ` is
 `∂f - Σ_j a_j dz_j`. -/
@@ -194,9 +246,7 @@ theorem proj_comp_wirtingerDeriv_sub_const_sub_sum_mul {σ ι : Type*} [Fintype 
       wirtingerDeriv (fun y ↦ f y i) z - ∑ j, a i j • EuclideanSpace.proj j := by
   have hc : DifferentiableAt ℂ (fun u : EuclideanSpace ℂ σ ↦
       WithLp.toLp 2 (fun i ↦ c i + ∑ j, a i j * u j)) z :=
-    differentiableAt_euclidean.2 fun i ↦ (differentiableAt_const _).add
-      (DifferentiableAt.fun_sum fun j _ ↦
-        (differentiableAt_const _).mul (EuclideanSpace.proj (𝕜 := ℂ) j).differentiableAt)
+    differentiableAt_euclidean.2 fun i ↦ by fun_prop
   have hfi : DifferentiableAt ℝ (fun y ↦ f y i) z :=
     ((EuclideanSpace.proj (𝕜 := ℂ) i).restrictScalars ℝ).differentiableAt.comp z hf
   have hfw : DifferentiableAt ℝ (fun u ↦ f u -
