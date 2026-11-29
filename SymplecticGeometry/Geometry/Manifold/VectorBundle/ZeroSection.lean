@@ -365,6 +365,29 @@ theorem zeroSectionVerticalPart_eq_zero_iff (b : B)
   · rintro ⟨u, rfl⟩
     rw [ContinuousLinearMap.coe_coe, zeroSectionTangentEquiv_mfderiv_zeroSection]
 
+/-- A continuous linear map `L` from a normed space into the fibre over `b`, followed by the
+inclusion of that fibre into the total space, has at `0` a derivative whose vertical part is `L`:
+the vertical part of the image of `z` is `L z`. -/
+theorem zeroSectionVerticalPart_mfderiv_totalSpaceMk_comp {P : Type*} [NormedAddCommGroup P]
+    [NormedSpace 𝕜 P] (b : B) (L : P →L[𝕜] V b) (z : P) :
+    zeroSectionVerticalPart IB F V b
+      (mfderiv 𝓘(𝕜, P) (IB.prod 𝓘(𝕜, F)) (fun w ↦ TotalSpace.mk' F b (L w)) 0 z) = L z := by
+  have hb := FiberBundle.mem_baseSet_trivializationAt F V b
+  set e := trivializationAt F V b
+  -- Through the trivialization at `b`, the map is `w ↦ (b, e⁻¹ (e (L w)))`.
+  have hfun : (fun w ↦ TotalSpace.mk' F b (L w)) =
+      (fun w ↦ TotalSpace.mk' F b (e.symm b w)) ∘ (e.continuousLinearMapAt 𝕜 b ∘L L) := by
+    funext w
+    simp [e.symm_linearMapAt (R := 𝕜) hb]
+  have hd := (Bundle.hasMFDerivAt_totalSpaceMk_trivializationAt_symm (IB := IB) (V := V) b
+    ((e.continuousLinearMapAt 𝕜 b ∘L L) 0)).comp (0 : P)
+      (e.continuousLinearMapAt 𝕜 b ∘L L).hasMFDerivAt
+  rw [← hfun] at hd
+  rw [hd.mfderiv]
+  refine (zeroSectionVerticalPart_apply (IB := IB) b _).trans ?_
+  exact (congrArg Prod.snd (zeroSectionTangentEquiv_apply (I := IB) b _)).trans
+    (e.symmL_continuousLinearMapAt hb (L z))
+
 end TauCeti.Bundle
 
 namespace Bundle

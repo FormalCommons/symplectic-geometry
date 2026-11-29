@@ -249,9 +249,9 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg {w u R : ℝ} {g : ℝ �
     0 ≤ deriv (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8) (g R)) R := by
   have hpos : 0 < R ^ 2 - u := by nlinarith
   have hfd := hasDerivAt_sqrt_sq_sub_div_eight hpos.ne'
-  refine le_trans ?_ (min_deriv_le_deriv_smoothedMin hfd.differentiableAt hg)
+  refine deriv_smoothedMin_nonneg hfd.differentiableAt hg ?_ hg'
   rw [hfd.deriv]
-  exact le_min (by positivity) hg'
+  positivity
 
 /-! ### The leaves just above the bottom one -/
 
@@ -418,14 +418,13 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_add_nonneg {w c u R_q R : ℝ} {
       · exact (hQ'₀ h).ge
       · exact (hQ'₀ (le_refl R_q)).symm.le.trans (hQm h))
 
-/-- **The leaves near the bottom decrease in the label.** For `u < 0`, if `c` is differentiable
-at `u` with `c' u < 0`, then `u ↦ smoothedMin w (√(R² - u) / 8) (c u + Q R)` has negative
-derivative at `u`. -/
+/-- **The leaves near the bottom decrease in the label.** For `u < 0`, if `c' u < 0`,
+then `u ↦ smoothedMin w (√(R² - u) / 8) (c u + Q R)` has negative derivative at `u`. -/
 theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_add_neg {w u R : ℝ} {c Q : ℝ → ℝ} (hu : u < 0)
-    (hc : DifferentiableAt ℝ c u) (hc' : deriv c u < 0) :
+    (hc' : deriv c u < 0) :
     deriv (fun u ↦ smoothedMin w (√(R ^ 2 - u) / 8) (c u + Q R)) u < 0 :=
   deriv_smoothedMin_sqrt_sub_div_eight_neg (g := fun u ↦ c u + Q R) (by nlinarith)
-    (hc.add_const (Q R)) (by rw [deriv_add_const]; exact hc')
+    (by rw [deriv_add_const]; exact hc')
 
 /-- **The leaves near the bottom are the curve near the cylinder.** Let `0 < δ`, `0 < w`,
 `16 δ ≤ R_q`, and let `Q` be continuous at `R_q` and zero on `(-∞, R_q]`. There is `ε > 0` such

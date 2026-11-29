@@ -213,7 +213,7 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_smoothedMin {w w_
   obtain ⟨ha₀, ha₁, hb₀, hb₁⟩ := hd h
   have hq₁ := (deriv_smoothedMin_le_max (δ := w_Q) hda hdb).trans (max_le ha₁ hb₁)
   -- With `2 w ≤ R`, the slope bound `7 / 4` gives `w q' R ≤ R`.
-  exact ⟨(le_min ha₀ hb₀).trans (min_deriv_le_deriv_smoothedMin hda hdb),
+  exact ⟨deriv_smoothedMin_nonneg hda hdb ha₀ hb₀,
     by nlinarith [mul_le_mul_of_nonneg_left hq₁ hw.le]⟩
 
 end SymplecticGeometry
