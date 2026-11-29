@@ -301,7 +301,7 @@ theorem exists_homotopic_contMDiff_periodic (n : ℕ∞) (p : Path x x) :
   refine ⟨loopConcat p'.extend fun _ ↦ x, hs.loopConcat contMDiff_const (by simp) (by simp),
     loopConcat_periodic _ _, p'.collaredTrans (refl x),
     fun t ↦ (loopConcat_apply_eq_collaredTrans hext (fun _ ↦ rfl) t).symm, ?_⟩
-  exact hp.trans ((Homotopic.symm ⟨Homotopy.transRefl p'⟩).trans
+  exact hp.trans ((Homotopic.trans_refl p').symm.trans
     (Homotopic.collaredTrans p' (refl x)).symm)
 
 end Path

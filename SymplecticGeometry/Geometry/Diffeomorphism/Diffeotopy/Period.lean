@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.DeRham.HomologyPeriod
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.SmoothIsotopy.Diffeotopy
 import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
+import SymplecticGeometry.Topology.Path
 
 /-!
 # Line integrals of closed one-forms along loops moved by a diffeotopy
@@ -57,7 +58,7 @@ theorem Diffeotopy.pathIntegral_apply_eq (Φ : Diffeotopy I ∞ M) {α : RoughFo
     pathIntegral α (fun θ ↦ Φ (s, c θ)) 0 1 = pathIntegral α c 0 1 := by
   -- The loop traced by `c` on `[0, 1]`.
   let γ : Path (c 0) (c 0) := Path.ofLine hc.continuous.continuousOn rfl hc₁
-  have hγ (t : unitInterval) : γ t = c t := rfl
+  have hγ (t : unitInterval) : γ t = c t := Path.ofLine_apply _ _ _ t
   -- The restriction of `Φ` to the identity embedding is a smooth isotopy with the same slices.
   let G := Φ.smoothIsotopy ContMDiffMap.id Manifold.IsSmoothEmbedding.id
   have hGs : (fun x ↦ G (s, x)) = fun x ↦ Φ (s, x) :=
