@@ -31,6 +31,8 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `TauCeti.wirtingerDeriv_of_notMem_tsupport`: `∂g` vanishes off the topological support of `g`.
   The proof is that of Tau Ceti's `TauCeti.conjWirtingerDeriv_of_notMem_tsupport`, for `∂` in
   place of `\bar∂`.
+* `TauCeti.conjWirtingerDeriv_zero_of_not_differentiableAt`: `\bar∂g(x) = 0` where `g` is not
+  real differentiable, as for Mathlib's `fderiv_zero_of_not_differentiableAt`.
 * `TauCeti.wirtingerDeriv_comp`: `∂(φ ∘ g)(x) = dφ(g x) ∘ ∂g(x)` for `φ` complex differentiable
   at `g x`. The proof is that of Tau Ceti's `TauCeti.conjWirtingerDeriv_comp`, for `∂` in place
   of `\bar∂`.
@@ -113,6 +115,13 @@ theorem wirtingerDeriv_of_notMem_tsupport {z : V} (hz : z ∉ tsupport g) :
     wirtingerDeriv g z = 0 := by
   ext b
   simp [wirtingerDeriv_apply, fderiv_of_notMem_tsupport ℝ hz]
+
+/-- The conjugate Wirtinger derivative is `0` at a point where the map is not real
+differentiable, as the real derivative is. -/
+theorem conjWirtingerDeriv_zero_of_not_differentiableAt {x : V}
+    (h : ¬DifferentiableAt ℝ g x) : conjWirtingerDeriv g x = 0 := by
+  rw [conjWirtingerDeriv_eq_complexAntilinearPart, fderiv_zero_of_not_differentiableAt h,
+    ContinuousLinearMap.complexAntilinearPart_zero]
 
 /-- **The chain rule for the Wirtinger derivative** after a map that is complex differentiable:
 `∂(φ ∘ g)(x) = dφ(g x) ∘ ∂g(x)`. -/
