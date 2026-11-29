@@ -165,7 +165,8 @@ theorem sqrt_sq_sub_div_eight_add_le_const_add_right {δ w u x a R_p R_s R_T R :
     rcases le_total (R - R_p) a with h | h
     · nlinarith [hP₀ (R - R_p)]
     linarith [hP₀ a,
-      add_mul_sub_le_of_le_deriv_Ioi hP (fun y hy ↦ (hP' (mem_Ici_of_Ioi hy)).ge) h]
+      add_mul_sub_le_of_le_deriv_Ioi hP.continuous.continuousOn hP.differentiableOn
+        (fun y hy ↦ (hP' (mem_Ici_of_Ioi hy)).ge) h]
   linarith [hS (R - R_s)]
 
 /-! ### The leaf over `R` -/

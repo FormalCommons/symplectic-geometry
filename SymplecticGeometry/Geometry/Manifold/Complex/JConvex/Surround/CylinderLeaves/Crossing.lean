@@ -386,8 +386,8 @@ theorem div_add_add_two_mul_le_cylinderCurve {w_Q : ℝ} (hw_Q : 0 < w_Q)
     le_rfl, cylinderProfile_eq_of_le hS (by linarith [hx.2])]
   set R_x := (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8) with hR_x
   -- The slope of `P` is `7 / 4` from `a` on.
-  have hPx := add_mul_sub_le_of_le_deriv_Ioi hP (fun y hy ↦ (hdPa (mem_Ici_of_Ioi hy)).ge)
-    (show a ≤ R_x - R_p u by linarith [hx.1])
+  have hPx := add_mul_sub_le_of_le_deriv_Ioi hP.continuous.continuousOn hP.differentiableOn
+    (fun y hy ↦ (hdPa (mem_Ici_of_Ioi hy)).ge) (show a ≤ R_x - R_p u by linarith [hx.1])
   have e : 7 / 4 * (R_x - R_p u - a) = R_x / 8 + r₀ + 2 * δ := by
     rw [hR_x]
     field_simp
@@ -595,8 +595,8 @@ theorem add_add_mul_sub_le_cylinderCurve {w_Q : ℝ} (hw_Q : 0 < w_Q)
   rw [cylinderCurve_eq_add_of_le_add_add_div hw_Q hr₀ ha₀ ha hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs hV
     hR.2]
   -- The slope of `P` is `7 / 4` from `a` on.
-  linarith [add_mul_sub_le_of_le_deriv_Ioi hP (fun y hy ↦ (hdPa (mem_Ici_of_Ioi hy)).ge)
-    (show a ≤ R - R_p u by linarith [hR.1])]
+  linarith [add_mul_sub_le_of_le_deriv_Ioi hP.continuous.continuousOn hP.differentiableOn
+    (fun y hy ↦ (hdPa (mem_Ici_of_Ioi hy)).ge) (show a ≤ R - R_p u by linarith [hR.1])]
 
 /-- **The crossing in the second case.** Under the hypotheses of
 `cylinderCurve_eq_add_of_le_add_add_div`, let `0 ≤ c u`, `3 δ / 5 ≤ P a` and `w ≤ δ / 16`. Let
