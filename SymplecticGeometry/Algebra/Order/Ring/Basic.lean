@@ -110,11 +110,15 @@ theorem one_add_mul_add_mul_add_mul_pos_of_abs_le {α : Type*} [CommRing α] [Li
   have k4 : η * (|p| + |B| + |D|) ≤ η * M := mul_le_mul_of_nonneg_left hM hη
   linarith [neg_abs_le (H * B), neg_abs_le (H * D)]
 
-/-- If `a ^ 2 ≤ b * a`, then `a ^ 2 ≤ b ^ 2`, for `a` and `b` of any sign: indeed
-`b ^ 2 - a ^ 2 = (b - a) ^ 2 + 2 * (b * a - a ^ 2)`. -/
-theorem sq_le_sq_of_sq_le_mul {α : Type*} [CommRing α] [LinearOrder α] [IsStrictOrderedRing α]
+/-- If `a ^ 2 ≤ b * a`, then `a ^ 2 ≤ b ^ 2`, for `a` and `b` of any sign. -/
+theorem sq_le_sq_of_sq_le_mul {α : Type*} [Ring α] [LinearOrder α] [IsStrictOrderedRing α]
     {a b : α} (h : a ^ 2 ≤ b * a) : a ^ 2 ≤ b ^ 2 := by
-  nlinarith [sq_nonneg (b - a)]
+  rw [sq] at h
+  rcases lt_trichotomy a 0 with ha | rfl | ha
+  · have : b ≤ a := (mul_le_mul_right_of_neg ha).1 h
+    simpa [neg_sq] using pow_le_pow_left₀ (neg_nonneg.2 ha.le) (neg_le_neg this) 2
+  · simp [sq_nonneg]
+  · exact pow_le_pow_left₀ ha.le (le_of_mul_le_mul_right h ha) 2
 
 end SymplecticGeometry
 
