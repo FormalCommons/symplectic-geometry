@@ -883,16 +883,23 @@ theorem zero_mem_chart_target {k : ℕ} (hk : k₀ ≤ k) (x : M) :
   rw [← D.apply_self hk x]
   exact (D.chart k x).map_source (D.mem_source hk x)
 
-/-- For `k₀ ≤ k`, `ρ₁ ≤ ρ₀` and `1 < ρ₁ * √k`, a point `z` with `‖z‖ ≤ 1` lies in the ball of
+/-- For `k₀ ≤ k` and `ρ₁ ≤ ρ₀`, a point `z` of the ball of radius `ρ₁ * √k` lies in the ball of
+radius `ρ₀ * √k` and in the target of the chart centred at `x`. -/
+theorem mem_ball_and_mem_chart_target_of_mem_ball {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ₀) {k : ℕ}
+    (hk : k₀ ≤ k) (x : M) {z : StdSpace ι} (hz : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k)) :
+    z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) ∧ z ∈ (D.chart k x).target := by
+  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz
+  exact ⟨hz₀, D.ball_subset_target hk x hz₀⟩
+
+/-- For `k₀ ≤ k`, `ρ₁ ≤ ρ₀` and `R < ρ₁ * √k`, a point `z` with `‖z‖ ≤ R` lies in the ball of
 radius `ρ₁ * √k`, in the ball of radius `ρ₀ * √k`, and in the target of the chart centred at
 `x`. -/
-theorem mem_ball_and_mem_chart_target_of_norm_le_one {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ₀) {k : ℕ}
-    (hk : k₀ ≤ k) (hk1 : 1 < ρ₁ * √k) (x : M) {z : StdSpace ι} (hz : ‖z‖ ≤ 1) :
+theorem mem_ball_and_mem_chart_target_of_norm_le {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ₀) {k : ℕ}
+    (hk : k₀ ≤ k) {R : ℝ} (hkR : R < ρ₁ * √k) (x : M) {z : StdSpace ι} (hz : ‖z‖ ≤ R) :
     z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) ∧ z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) ∧
       z ∈ (D.chart k x).target := by
-  have hz₁ : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hk1)
-  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz₁
-  exact ⟨hz₁, hz₀, D.ball_subset_target hk x hz₀⟩
+  have hz₁ : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hkR)
+  exact ⟨hz₁, D.mem_ball_and_mem_chart_target_of_mem_ball hρ₁ hk x hz₁⟩
 
 /-- At the centre, the derivative of the inverse of the chart centred at `x` inverts the
 derivative of the chart: it sends the image of a tangent vector `v` at `x` back to `v`. -/
