@@ -29,6 +29,8 @@ which the leaves are standard and `u₄ > 1` close to `1`, and keeps the glued f
   the glued family on the leaves `u ≤ u₃'` for every `u₃'` a little above `u₃`, and on
   `[r₃, ∞)` for every `r₃` a little below `r₂`. On `Q` it has the two bounds from below of
   `exists_shapeFoliation_bounded_below`, in value and in slope, for a given `ε > 0`.
+* `SymplecticGeometry.apply_one_lt_apply_of_lt`: a family that is the glued family outside `Q`,
+  with `1 ≤ u₄`, has its leaves `u > u₄` strictly above the top leaf `χ 1`.
 
 ## References
 
@@ -172,6 +174,15 @@ theorem exists_smoothed_gluedLeafFamily {γ ℓ₃ u₃ r₁ r₂ : ℝ}
         exact hev'.uncurry_left
     rw [hev.deriv_eq]
     exact hslope₀ u hu r ⟨hr'.1.le, hr'.2⟩ μ hμ
+
+/-- **The smoothed leaves past `u₄` lie above the top leaf.** Let `ψ` be the glued family
+outside a rectangle `[u₃, u₄] × [r₁, r₂]` with `1 ≤ u₄`, as `exists_smoothed_gluedLeafFamily`
+gives. Then every leaf `u > u₄` of `ψ` lies strictly above the top leaf `χ 1`. -/
+theorem apply_one_lt_apply_of_lt {ψ : ℝ → ℝ → ℝ} {u₃ u₄ r₁ r₂ : ℝ}
+    (hglued : ∀ x ∉ Icc u₃ u₄ ×ˢ Icc r₁ r₂, ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2)
+    (hu₄ : 1 ≤ u₄) {u : ℝ} (hu : u₄ < u) (r : ℝ) : χ 1 r < ψ u r := by
+  rw [hglued (u, r) fun h ↦ hu.not_ge h.1.2, gluedLeafFamily_of_one_le (hu₄.trans hu.le)]
+  exact lt_leafContinuation (hu₄.trans_lt hu)
 
 end SymplecticGeometry
 
