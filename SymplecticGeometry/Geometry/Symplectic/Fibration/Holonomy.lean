@@ -365,8 +365,7 @@ theorem hasHamiltonianDiscHolonomy_iff {hD : IsEhresmannConnection IM IB ∞ pro
       ∀ γ : ℝ → B, ∀ hγ : BoundsSmoothDisc IB γ, ∀ b : B, ∀ hb : γ 0 ∈ (A.trivAt b).baseSet,
         hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ 0 1 le_top
             (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.contMDiff.of_le (by simp))
-            (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
-            (hA.contMDiffOn_trivAt_symm b) hb (hγ.apply_one ▸ hb) ∈
+            (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b) hb (hγ.apply_one ▸ hb) ∈
           SmoothForm.hamiltonianGroup σ := by
   refine (hasHamiltonianDiscHolonomy_def hD A σ).trans <| forall_congr' fun γ ↦
     forall_congr' fun hγ ↦ forall_congr' fun b ↦ forall_congr' fun hb ↦ ?_

@@ -181,8 +181,7 @@ theorem parallelTransportInDiffeomorph_mem_hamiltonianGroup
     (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) {b : B}
     (hb : γ 0 ∈ (A.trivAt b).baseSet) :
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ 0 1 le_top
-        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b)
-        (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
+        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b)
         hb (hγp.eq ▸ hb) ∈ SmoothForm.hamiltonianGroup σ := by
   rw [← SetLike.mem_coe, ← exists_mem_coe_eq_parallelTransportIn_iff]
   simpa only [SetLike.mem_coe] using h.exists_mem_hamiltonianGroup hγ hγp hb
@@ -221,8 +220,7 @@ theorem of_forall_loop_at [PreconnectedSpace B] {hD : IsEhresmannConnection IM I
   obtain ⟨φ, hφ, hφe⟩ := h δ hδ hδp (hδ0.trans p.extend_zero)
   -- Transport along `p`, read in `A.trivAt b₀` and `A.trivAt b`, preserves `σ`.
   set P := hD.parallelTransportInDiffeomorph (A.trivAt b₀) (A.trivAt b) p.extend 0 1 le_top
-    (hA.contMDiff_proj.of_le (by simp)) hfp (hp.of_le (by simp)) (hA.contMDiffOn_trivAt b₀)
-    (hA.contMDiffOn_trivAt_symm b₀) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hp.of_le (by simp)) (hA.isContMDiff_trivAt b₀) (hA.isContMDiff_trivAt b)
     hb₀ hb₁ with hP_def
   have hPS : P ∈ SmoothForm.diffeomorphStabilizer σ :=
     hS.parallelTransportInDiffeomorph_mem_diffeomorphStabilizer hfp hA hp hb₀ hb₁
@@ -338,8 +336,7 @@ theorem isHamiltonian_iff {hD : IsEhresmannConnection IM IB ∞ proj D}
         ∀ hb : γ 0 ∈ (A.trivAt b).baseSet,
           hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ 0 1 le_top
               (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp))
-              (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
-              (hA.contMDiffOn_trivAt_symm b) hb (hγp.eq ▸ hb) ∈
+              (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b) hb (hγp.eq ▸ hb) ∈
             SmoothForm.hamiltonianGroup σ :=
   (isHamiltonian_def hD A σ).trans <| and_congr_right fun _ ↦ forall_congr' fun γ ↦
     forall_congr' fun hγ ↦ forall_congr' fun hγp ↦ forall_congr' fun b ↦ forall_congr' fun hb ↦ by
@@ -561,8 +558,7 @@ theorem parallelTransportInDiffeomorph_glueForm_mem_hamiltonianGroup
     (hmaps : MapsTo γ (Icc a c) (A.trivAt b).baseSet) {s t : ℝ} (hs : s ∈ Icc a c)
     (ht : t ∈ Icc a c) :
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ s t le_top
-      (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b)
-      (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
+      (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b)
       (hmaps hs) (hmaps ht) ∈ SmoothForm.hamiltonianGroup σ := by
   have hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ) := hH.mono
     SmoothForm.hamiltonianGroup_le_diffeomorphStabilizer

@@ -20,6 +20,7 @@ public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.
 public import SymplecticGeometry.Topology.FiberBundle.Basic
 public import SymplecticGeometry.Topology.FiberBundle.Trivialization
 public import TauCeti.Geometry.Manifold.FiberBundle.MapFiber
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Smooth
@@ -99,8 +100,8 @@ transport through this identification (`Bundle.Trivialization.transFiberHomeomor
 `Bundle.Trivialization.contMDiffOn_transFiberHomeomorph_mapFiberHomeomorph_symm`).
 For the rays `chartRay J b₀`, this gives a trivialization with fibre `Z` around `b₀` whose inverse
 is transport along the rays of the chart at `b₀`
-(`TauCeti.IsEhresmannConnection.exists_trivialization_parallelTransport`). Its smoothness
-conditions are those of `TauCeti.MapFiber.Atlas.IsContMDiff`.
+(`TauCeti.IsEhresmannConnection.exists_trivialization_parallelTransport`). Its smoothness is
+stated as `Bundle.Trivialization.IsContMDiff`.
 
 ### Proper submersions are locally trivial
 
@@ -519,16 +520,12 @@ with `b₀ ∈ e'.baseSet`, such that for each `b ∈ e'.baseSet` there is a smo
 `c = extChartAt J b₀ b₀` to `y = extChartAt J b₀ b`, with
 `e'.symm (b, v) = hD.parallelTransport γ 0 1 (e.symm (b₀, v))` for every `v : Z`.
 
-The smoothness conditions on `e` and on `e'` are the fields of `TauCeti.MapFiber.Atlas.IsContMDiff`
-for a single trivialization. -/
+The smoothness of `e` and of `e'` is stated with `Bundle.Trivialization.IsContMDiff`. -/
 theorem exists_trivialization_parallelTransport (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
     (hfp : IsProperMap f) (e : Trivialization Z f)
-    (he : ContMDiffOn I (J.prod IZ) n e e.source)
-    (he' : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
-    {b₀ : B} (hb₀ : b₀ ∈ e.baseSet) :
-    ∃ e' : Trivialization Z f, ContMDiffOn I (J.prod IZ) n e' e'.source ∧
-      ContMDiffOn (J.prod IZ) I n e'.toOpenPartialHomeomorph.symm e'.target ∧
-      b₀ ∈ e'.baseSet ∧ ∀ b ∈ e'.baseSet, ∃ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) J ∞ γ ∧
+    (he : e.IsContMDiff n J IZ I) {b₀ : B} (hb₀ : b₀ ∈ e.baseSet) :
+    ∃ e' : Trivialization Z f, e'.IsContMDiff n J IZ I ∧ b₀ ∈ e'.baseSet ∧
+      ∀ b ∈ e'.baseSet, ∃ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) J ∞ γ ∧
         EqOn γ (fun t ↦ (extChartAt J b₀).symm
           (extChartAt J b₀ b₀ + t • (extChartAt J b₀ b - extChartAt J b₀ b₀))) (Icc 0 1) ∧
         ∀ v : Z, e'.toOpenPartialHomeomorph.symm (b, v) =
@@ -548,7 +545,7 @@ theorem exists_trivialization_parallelTransport (hn : 1 ≤ n) (hf : ContMDiff I
   rcases isEmpty_or_nonempty Z with hZ | hZ
   · -- If `Z` is empty, so is `P`, and the restriction of `e` to `U` will do.
     have : IsEmpty P := ⟨fun x ↦ hZ.false (e x).2⟩
-    refine ⟨e.restrOpen U hU, fun x ↦ isEmptyElim x, fun p ↦ isEmptyElim p.2, ⟨hb₀, hb₀U⟩,
+    refine ⟨e.restrOpen U hU, ⟨fun x ↦ isEmptyElim x, fun p ↦ isEmptyElim p.2⟩, ⟨hb₀, hb₀U⟩,
       fun b hb ↦ ⟨_, (hγ b hb.2).1, (hγ b hb.2).2, fun v ↦ isEmptyElim v⟩⟩
   have : Nonempty (MapFiber f b₀) :=
     ⟨⟨e.toOpenPartialHomeomorph.symm (b₀, Classical.arbitrary Z), e.proj_symm_apply' hb₀⟩⟩
@@ -562,11 +559,12 @@ theorem exists_trivialization_parallelTransport (hn : 1 ≤ n) (hf : ContMDiff I
   set T := hD.parallelTransportTrivialization hn hf hfp hU hΓn hΓ₀ hΓ₁
   -- The fibre over `b₀` is read in `Z` through `e`.
   refine ⟨T.transFiberHomeomorph (e.mapFiberHomeomorph hb₀),
-    T.contMDiffOn_transFiberHomeomorph_mapFiberHomeomorph hb₀
-      (hD.contMDiffOn_parallelTransportTrivialization hn hf hfp hU hΓn hΓ₀ hΓ₁) he,
+    ⟨T.contMDiffOn_transFiberHomeomorph_mapFiberHomeomorph hb₀
+      (hD.contMDiffOn_parallelTransportTrivialization hn hf hfp hU hΓn hΓ₀ hΓ₁) he.contMDiffOn,
     T.contMDiffOn_transFiberHomeomorph_mapFiberHomeomorph_symm hb₀
       (hD.contMDiffOn_parallelTransportTrivialization_symm hn hf hfp hU hΓn hΓ₀ hΓ₁)
-      (fun _ _ _ ↦ hD.parallelTransportTrivialization_symm_apply hn hf hfp hU hΓn hΓ₀ hΓ₁ _) he',
+      (fun _ _ _ ↦ hD.parallelTransportTrivialization_symm_apply hn hf hfp hU hΓn hΓ₀ hΓ₁ _)
+      he.contMDiffOn_symm⟩,
     hb₀U, fun b hb ↦ ⟨_, (hγ b hb).1, (hγ b hb).2, fun v ↦ by
       simp [T, parallelTransportTrivialization_symm_apply]⟩⟩
 
@@ -578,8 +576,7 @@ from `q 0 = b₀` to `q 1 = c` after the fibre inclusion of `A.trivAt b₀` over
 theorem exists_trivialization_fiberInclusionMap_eq_parallelTransport [PreconnectedSpace B]
     [Nonempty Z] {hD : IsEhresmannConnection I J ∞ f D} (hfp : IsProperMap f)
     {A : MapFiber.Atlas Z f} (hA : A.IsContMDiff ∞ J IZ I) (b₀ b : B) :
-    ∃ e : Bundle.Trivialization Z f, ContMDiffOn I (J.prod IZ) ∞ e e.source ∧
-      ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target ∧ b ∈ e.baseSet ∧
+    ∃ e : Bundle.Trivialization Z f, e.IsContMDiff ∞ J IZ I ∧ b ∈ e.baseSet ∧
       ∀ c (hc : c ∈ e.baseSet), ∃ q : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) J ∞ q ∧ q 0 = b₀ ∧ q 1 = c ∧
         ∀ v, e.fiberInclusionMap hc v = hD.parallelTransport q 0 1
           ((A.trivAt b₀).fiberInclusionMap (A.mem_baseSet_trivAt b₀) v) := by
@@ -595,15 +592,15 @@ theorem exists_trivialization_fiberInclusionMap_eq_parallelTransport [Preconnect
   have hb₁ : p.extend 1 ∈ (A.trivAt b).baseSet := by
     rw [p.extend_one]; exact A.mem_baseSet_trivAt b
   set ψ := hD.parallelTransportInDiffeomorph (A.trivAt b₀) (A.trivAt b) p.extend 0 1 le_top
-    (hA.contMDiff_proj.of_le (by simp)) hfp (hp.of_le (by simp)) (hA.contMDiffOn_trivAt b₀)
-    (hA.contMDiffOn_trivAt_symm b₀) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
-    hb₀ hb₁ with hψ_def
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hp.of_le (by simp)) (hA.isContMDiff_trivAt b₀)
+    (hA.isContMDiff_trivAt b) hb₀ hb₁ with hψ_def
   -- The radial trivialization at `b`, read in `F` through `ψ`.
-  obtain ⟨e, he, he', hb, hray⟩ := hD.exists_trivialization_parallelTransport le_top hf hfp
-    (A.trivAt b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (A.mem_baseSet_trivAt b)
+  obtain ⟨e, he, hb, hray⟩ := hD.exists_trivialization_parallelTransport le_top hf hfp
+    (A.trivAt b) (hA.isContMDiff_trivAt b) (A.mem_baseSet_trivAt b)
   refine ⟨e.transFiberHomeomorph ψ.symm.toHomeomorph,
-    e.contMDiffOn_transFiberHomeomorph_toHomeomorph he _,
-    e.contMDiffOn_transFiberHomeomorph_toHomeomorph_symm he' _, hb, fun c hc ↦ ?_⟩
+    ⟨e.contMDiffOn_transFiberHomeomorph_toHomeomorph he.contMDiffOn _,
+      e.contMDiffOn_transFiberHomeomorph_toHomeomorph_symm he.contMDiffOn_symm _⟩, hb,
+    fun c hc ↦ ?_⟩
   obtain ⟨γ, hγ, hγeq, hsymm⟩ := hray c hc
   have hγ0 : γ 0 = b := by
     rw [hγeq (Set.left_mem_Icc.2 zero_le_one)]
@@ -657,7 +654,7 @@ from a σ-compact Hausdorff manifold to a Hausdorff manifold, both finite-dimens
 boundaryless, and let `b₀` be a value of `f`. Give the fibre `TauCeti.MapFiber f b₀` its
 regular-fibre atlas `TauCeti.regularFiberChartedSpace`. Then `f` has a trivialization with
 fibre `TauCeti.MapFiber f b₀` whose base set contains `b₀`, smooth on its source with a smooth
-inverse on its target: these are the fields of `TauCeti.MapFiber.Atlas.IsContMDiff`.
+inverse on its target (`Bundle.Trivialization.IsContMDiff`).
 
 The trivialization is by parallel transport, for an Ehresmann connection of `f`, along the rays
 of the chart of `B` at `b₀`. -/
@@ -666,9 +663,7 @@ theorem exists_trivialization_of_isProperMap (hf : IsSubmersion I J ∞ f) (hfp 
     let := regularFiberChartedSpace (m := ∞) (c := b₀) (by simp) hf.contMDiff
       BoundarylessManifold.isInteriorPoint (hf.isRegularValue (by simp) b₀)
     ∃ e : Trivialization (MapFiber f b₀) f, b₀ ∈ e.baseSet ∧
-      ContMDiffOn I (J.prod 𝓘(ℝ, Fin (finrank ℝ E - finrank ℝ F) → ℝ)) ∞ e e.source ∧
-      ContMDiffOn (J.prod 𝓘(ℝ, Fin (finrank ℝ E - finrank ℝ F) → ℝ)) I ∞
-        e.toOpenPartialHomeomorph.symm e.target := by
+      e.IsContMDiff ∞ J 𝓘(ℝ, Fin (finrank ℝ E - finrank ℝ F) → ℝ) I := by
   intro
   have hι := isSmoothEmbedding_coe_regularFiber (m := ∞) (c := b₀) (by simp) hf.contMDiff
     BoundarylessManifold.isInteriorPoint (hf.isRegularValue (by simp) b₀)

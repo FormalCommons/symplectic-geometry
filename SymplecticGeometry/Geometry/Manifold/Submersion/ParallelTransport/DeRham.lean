@@ -72,12 +72,11 @@ set of `e`. Then transport along `γ` from `s` to `t`, read in `e` at both ends,
 identity on `H^k_dR(Z)`, for every degree `k`. -/
 theorem deRhamCohomology_map_parallelTransportInDiffeomorph_eq_id (e : Trivialization Z f)
     (γ : ℝ → B) (s t : ℝ) (hf : ContMDiff I J ∞ f) (hfp : IsProperMap f)
-    (hγ : ContMDiff 𝓘(ℝ, ℝ) J ∞ γ) (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) J ∞ γ) (he : e.IsContMDiff ∞ J IZ I)
     (hγe : MapsTo γ (uIcc s t) e.baseSet) (k : ℕ) :
     deRhamCohomology.map
       (hD.parallelTransportInDiffeomorph e e γ s t le_top (hf.of_le (by simp)) hfp
-        (hγ.of_le (by simp)) he he_symm he he_symm (hγe left_mem_uIcc) (hγe right_mem_uIcc))
+        (hγ.of_le (by simp)) he he (hγe left_mem_uIcc) (hγe right_mem_uIcc))
       (Diffeomorph.contMDiff _) k = LinearMap.id := by
   have hf' : ContMDiff I J ((⊤ : ℕ∞) + 1) f := hf.of_le (by simp)
   -- The intermediate times `s + a * (t - s)`, for `a ∈ [0, 1]`, lie in `[[s, t]]`.
@@ -85,7 +84,7 @@ theorem deRhamCohomology_map_parallelTransportInDiffeomorph_eq_id (e : Trivializ
     (convex_uIcc s t).add_smul_sub_mem left_mem_uIcc right_mem_uIcc ha
   -- Transport along `γ` from `s`, read in `e`, is smooth in the final time and the point.
   have hT := hD.contMDiffOn_parallelTransportIn_endTime le_top hf' hfp (hγ.of_le (by simp))
-    (he_symm.of_le (by simp)) (he.of_le (by simp)) (hγe left_mem_uIcc)
+    (he.contMDiffOn_symm.of_le (by simp)) (he.contMDiffOn.of_le (by simp)) (hγe left_mem_uIcc)
   have hH : ContMDiff (IZ.prod (𝓡∂ 1)) IZ ∞
       fun p : Z × Icc (0 : ℝ) 1 ↦ hD.parallelTransportIn e e γ s (s + p.2 * (t - s)) p.1 :=
     hT.comp_contMDiff ((contMDiff_const.add

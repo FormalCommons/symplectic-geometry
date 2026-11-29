@@ -422,8 +422,7 @@ the inverse of the slice at `0` (`transportBack_def`). -/
 def transportBack (t : ℝ) : F ≃ₘ⟮IF, IF⟯ F :=
   (hΦ.diffeomorph 0 (γ 0) (A.mem_baseSet_trivAt _))⁻¹ *
     hD.parallelTransportInDiffeomorph (A.trivAt (γ t)) (A.trivAt (γ 0)) γ t 0 le_top
-      (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt _)
-      (hA.contMDiffOn_trivAt_symm _) (hA.contMDiffOn_trivAt _) (hA.contMDiffOn_trivAt_symm _)
+      (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.isContMDiff_trivAt _) (hA.isContMDiff_trivAt _)
       (A.mem_baseSet_trivAt _) (A.mem_baseSet_trivAt _) *
     hΦ.diffeomorph t (γ t) (A.mem_baseSet_trivAt _)
 
@@ -431,9 +430,7 @@ theorem transportBack_def (t : ℝ) :
     hΦ.transportBack hD hfp hA hγ t =
       (hΦ.diffeomorph 0 (γ 0) (A.mem_baseSet_trivAt _))⁻¹ *
         hD.parallelTransportInDiffeomorph (A.trivAt (γ t)) (A.trivAt (γ 0)) γ t 0 le_top
-          (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt _)
-          (hA.contMDiffOn_trivAt_symm _) (hA.contMDiffOn_trivAt _)
-          (hA.contMDiffOn_trivAt_symm _) (A.mem_baseSet_trivAt _) (A.mem_baseSet_trivAt _) *
+          (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.isContMDiff_trivAt _) (hA.isContMDiff_trivAt _) (A.mem_baseSet_trivAt _) (A.mem_baseSet_trivAt _) *
         hΦ.diffeomorph t (γ t) (A.mem_baseSet_trivAt _) :=
   (rfl)
 
@@ -551,9 +548,7 @@ theorem timeSlice_transportDiffeotopy_of_eq_trivAt_symm {b : B}
     (t : unitInterval) (hb₀ : γ 0 ∈ (A.trivAt b).baseSet) (hb : γ t ∈ (A.trivAt b).baseSet) :
     (hΦ.transportDiffeotopy hD hfp hA hγ).timeSlice t =
       hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ 0 t le_top
-        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b)
-        (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
-        (hA.contMDiffOn_trivAt_symm b) hb₀ hb :=
+        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b) hb₀ hb :=
   DFunLike.ext _ _ fun v ↦ by
     rw [Diffeotopy.timeSlice_apply, IsEhresmannConnection.coe_parallelTransportInDiffeomorph,
       hΦ.transportDiffeotopy_apply_of_eq_trivAt_symm hD hfp hA hγ hΦb (t, v) hb]
@@ -615,9 +610,7 @@ theorem final_transportDiffeotopy {b₀ : B} (hb₀ : γ 0 ∈ (A.trivAt b₀).b
     (h₀ : ∀ v, Φ (0, v) = (A.trivAt b₀).toOpenPartialHomeomorph.symm (γ 0, v)) :
     (hΦ.transportDiffeotopy hD hfp hA hγ).final =
       hD.parallelTransportInDiffeomorph (A.trivAt b₀) (A.trivAt b₀) γ 0 1 le_top
-        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b₀)
-        (hA.contMDiffOn_trivAt_symm b₀) (hA.contMDiffOn_trivAt b₀)
-        (hA.contMDiffOn_trivAt_symm b₀) hb₀ hb₁ := by
+        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.isContMDiff_trivAt b₀) (hA.isContMDiff_trivAt b₀) hb₀ hb₁ := by
   refine DFunLike.ext _ _ fun v ↦ ?_
   have h := hΦ.apply_transportDiffeotopy hD hfp hA hγ (1, v)
   have hper (x : F) : Φ (1, x) = Φ (0, x) := by simpa using hΦ.periodic 0 x
@@ -633,8 +626,7 @@ holonomy of `γ`, read in a chart of `A` at `γ 0`, lies in the isotopy stabiliz
 theorem parallelTransportInDiffeomorph_mem_isotopyStabilizer (h : hD.IsSymplectic A σ)
     (hγp : Periodic γ 1) {b : B} (hb : γ 0 ∈ (A.trivAt b).baseSet) :
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ 0 1 le_top
-        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b)
-        (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
+        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b)
         hb (hγp.eq ▸ hb) ∈ SmoothForm.isotopyStabilizer σ := by
   obtain ⟨Ψ, hΨ, h₀⟩ := hΦ.exists_apply_zero_eq b hb
   rw [← hΨ.final_transportDiffeotopy hD hfp hA hγ hb _ h₀]
@@ -675,8 +667,7 @@ theorem IsSymplectic.parallelTransportInDiffeomorph_mem_isotopyStabilizer
     {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) {b : B}
     (hb : γ 0 ∈ (A.trivAt b).baseSet) :
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ 0 1 le_top
-        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b)
-        (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
+        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b)
         hb (hγp.eq ▸ hb) ∈ SmoothForm.isotopyStabilizer σ :=
   (hL γ hγ hγp).choose_spec.parallelTransportInDiffeomorph_mem_isotopyStabilizer hD hfp hA hγ h
     hγp hb
