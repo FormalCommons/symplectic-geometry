@@ -5,12 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import TauCeti.Geometry.Manifold.Riemannian.Basic
 import Mathlib.Analysis.Normed.Module.RCLike.Basic
 import Mathlib.Topology.Order.Compact
 
 /-!
-# Uniform bounds for the differential of a `C¹` map on a compact set
+# Norms of differentials, and uniform bounds on a compact set
 
 Let `f` be a `C¹` map from an open subset `U` of a finite-dimensional real normed space `F` to a
 manifold `M` whose tangent spaces carry a continuous Riemannian metric. On a compact `K ⊆ U`, the
@@ -22,8 +23,16 @@ Both bounds come from the joint continuity of `(z, ξ) ↦ ‖df_z ξ‖`
 unit sphere of `F`, together with Mathlib's passage from unit vectors to all vectors
 (`ContinuousLinearMap.opNorm_le_of_unit_norm`, `antilipschitz_of_bound_of_norm_one`).
 
+For a function `f` with values in a real inner product space `F`, whose tangent spaces carry the
+standard Riemannian metric, `norm_mfderiv_apply_eq_norm_mvfderiv_apply` computes the norm of
+`mfderiv I 𝓘(ℝ, F) f x v` as the norm in `F` of `mvfderiv I f x v`. It follows from Mathlib's
+`norm_tangentSpace_vectorSpace`; Tau Ceti states the same comparison for inner products as
+`TauCeti.Manifold.inner_mfderiv_eq_inner_mvfderiv`.
+
 ## Main results
 
+* `norm_mfderiv_apply_eq_norm_mvfderiv_apply`: the norm of the differential of a function with
+  values in a real inner product space is the norm of its derivative read in that space.
 * `ContMDiffOn.exists_norm_mfderiv_le_mul_norm`: the differential of a `C¹` map is bounded on a
   compact subset of its open domain.
 * `ContMDiffOn.exists_pos_mul_norm_le_norm_mfderiv`: where the differential is injective on a
@@ -34,6 +43,23 @@ public section
 
 open Bundle Set
 open scoped ContDiff Manifold
+
+section Norm
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+
+/-- For a function `f` with values in a real inner product space `F`, the norm of
+`mfderiv I 𝓘(ℝ, F) f x v`, for the standard Riemannian metric on the tangent spaces of `F`, is the
+norm of `mvfderiv I f x v` in `F`. For `F = ℝ` this norm is `|mvfderiv I f x v|`. -/
+theorem norm_mfderiv_apply_eq_norm_mvfderiv_apply (f : M → F) (x : M) (v : TangentSpace I x) :
+    ‖mfderiv I 𝓘(ℝ, F) f x v‖ = ‖mvfderiv I f x v‖ := by
+  rw [norm_tangentSpace_vectorSpace, mvfderiv, ContinuousLinearMap.comp_apply,
+    ContinuousLinearEquiv.coe_coe]
+
+end Norm
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
