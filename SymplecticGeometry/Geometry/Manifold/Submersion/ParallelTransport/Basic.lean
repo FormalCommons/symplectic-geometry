@@ -90,16 +90,18 @@ rather than the definition, proves the rest: for a proper map, existence of lift
 composition law, the inverse from `t` to `s`, the bijection between fibres, and the invariance
 under a reparametrization `γ ∘ φ`, for which a lift of `γ` composed with `φ` is a lift of `γ ∘ φ`.
 
-Three consequences of the composition law and of the invariance under reparametrization concern
+Several consequences of the composition law and of the invariance under reparametrization concern
 curves joined end to end. If `γ₁` rests at a point from time `1` on and `γ₂` rests at the same
 point up to time `0`, Tau Ceti's concatenation `TauCeti.curveConcat γ₁ γ₂` is `γ₁ (3 t)` before
 time `2 / 3` and `γ₂ (3 t - 2)` after time `1 / 3`, so transport along it from `0` to `1`, split
 at `1 / 2`, is transport along `γ₁` and then along `γ₂`. Composing a curve with
 `Real.smoothTransition` makes it constant outside `[0, 1]` without changing its transport from `0`
-to `1`. Two curves with the same ends, flattened in this way, the second one reversed, then
-concatenated and made periodic with `TauCeti.collaredSmoothTransition` and `Int.fract`
-(`TauCeti.contMDiff_comp_collaredSmoothTransition_fract`), give a smooth `1`-periodic loop whose
-transport from `0` to `1` is the transport along the first curve followed by the transport back
+to `1`. So any two smooth curves with `γ₁ 1 = γ₂ 0`, flattened in this way and then concatenated,
+give a smooth curve from `γ₁ 0` to `γ₂ 1` whose transport from `0` to `1` is the composite of
+theirs. Applied to a first curve and the reverse of a second with the same ends, and made
+periodic with `TauCeti.collaredSmoothTransition` and `Int.fract`
+(`TauCeti.contMDiff_comp_collaredSmoothTransition_fract`), this gives a smooth `1`-periodic loop
+whose transport from `0` to `1` is transport along the first curve followed by transport back
 along the second, since transport along the periodization of a closed curve is transport along
 the curve (`TauCeti.eqOn_comp_collaredSmoothTransition_fract`). These proofs follow, for
 transport instead of integrals of `1`-forms, Tau Ceti's `TauCeti.pathIntegral_curveConcat`
@@ -140,6 +142,9 @@ second one run backwards).
   depend on the parametrization of the curve.
 * `TauCeti.IsEhresmannConnection.parallelTransport_curveConcat`: for a proper map, transport along
   a concatenation of two curves is the composite of the transports along them.
+* `TauCeti.IsEhresmannConnection.exists_parallelTransport_eq_parallelTransport_parallelTransport`:
+  for a proper map, two smooth curves that meet are joined by a smooth curve whose transport is
+  the composite of the transports along them.
 * `TauCeti.IsEhresmannConnection.parallelTransport_comp_collaredSmoothTransition_fract`: for a
   proper map, transport from `0` to `1` along the periodization of a closed curve is transport
   along the curve.
@@ -871,6 +876,39 @@ theorem parallelTransport_comp_smoothTransition (hn : 1 ≤ n) (hf : ContMDiff I
   rw [hD.parallelTransport_comp hn hf hfp hγ Real.smoothTransition.contDiff,
     Real.smoothTransition.zero, Real.smoothTransition.one]
 
+/-- **Joining two curves.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper
+`C^(n+1)` map `f : P → B`, and `γ₁ γ₂` two `C^m` curves in `B`, `n + 1 ≤ m`, with `γ₁ 1 = γ₂ 0`.
+There is a `C^m` curve `q` in `B` from `q 0 = γ₁ 0` to `q 1 = γ₂ 1` such that on the fibre over
+`γ₁ 0`, parallel transport along `q` from `0` to `1` is transport along `γ₁` from `0` to `1`
+followed by transport along `γ₂` from `0` to `1`. -/
+theorem exists_parallelTransport_eq_parallelTransport_parallelTransport (hn : 1 ≤ n)
+    (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f) {m : ℕ∞} (hnm : n + 1 ≤ m)
+    {γ₁ γ₂ : ℝ → B} (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) J m γ₁) (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) J m γ₂)
+    (h : γ₁ 1 = γ₂ 0) :
+    ∃ q : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) J m q ∧ q 0 = γ₁ 0 ∧ q 1 = γ₂ 1 ∧
+      ∀ x, f x = γ₁ 0 →
+        hD.parallelTransport q 0 1 x =
+          hD.parallelTransport γ₂ 0 1 (hD.parallelTransport γ₁ 0 1 x) := by
+  have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
+  -- Flatten both curves at their ends, and concatenate them.
+  have hc₁ : ContMDiff 𝓘(ℝ, ℝ) J m (γ₁ ∘ Real.smoothTransition) :=
+    hγ₁.comp Real.smoothTransition.contDiff.contMDiff
+  have hc₂ : ContMDiff 𝓘(ℝ, ℝ) J m (γ₂ ∘ Real.smoothTransition) :=
+    hγ₂.comp Real.smoothTransition.contDiff.contMDiff
+  have hy₁ : ∀ t, 1 ≤ t → (γ₁ ∘ Real.smoothTransition) t = γ₂ 0 := fun t ht ↦ by
+    rw [comp_apply, Real.smoothTransition.one_of_one_le ht, h]
+  have hy₂ : ∀ t ≤ 0, (γ₂ ∘ Real.smoothTransition) t = γ₂ 0 := fun t ht ↦ by
+    rw [comp_apply, Real.smoothTransition.zero_of_nonpos ht]
+  refine ⟨curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition),
+    hc₁.curveConcat hc₂ hy₁ hy₂, ?_, ?_, fun x hx ↦ ?_⟩
+  · rw [curveConcat_of_le (by norm_num), mul_zero, comp_apply, Real.smoothTransition.zero]
+  · rw [curveConcat_of_lt (by norm_num), comp_apply, show (3 * 1 - 2 : ℝ) = 1 by norm_num,
+      Real.smoothTransition.one]
+  rw [hD.parallelTransport_curveConcat hn hf hfp (hc₁.of_le hnm') (hc₂.of_le hnm') hy₁ hy₂
+      (by rwa [comp_apply, Real.smoothTransition.zero]),
+    hD.parallelTransport_comp_smoothTransition hn hf hfp (hγ₁.of_le hnm'),
+    hD.parallelTransport_comp_smoothTransition hn hf hfp (hγ₂.of_le hnm')]
+
 /-- **Transport along a periodization.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a
 proper `C^(n+1)` map `f : P → B`, and `γ` a `C^(n+1)` curve in `B` with `γ 0 = γ 1`. Parallel
 transport from `0` to `1` along its periodization `t ↦ γ (ρ (fract t))`, `ρ` the collared smooth
@@ -898,40 +936,24 @@ theorem exists_periodic_parallelTransport_eq (hn : 1 ≤ n)
       ∀ x, f x = γ₁ 0 →
         hD.parallelTransport δ 0 1 x =
           hD.parallelTransport γ₂ 1 0 (hD.parallelTransport γ₁ 0 1 x) := by
-  have hm : (m : ℕ∞ω) ≤ ∞ := mod_cast le_top
   have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
-  have hψ : ContDiff ℝ ∞ fun t ↦ Real.smoothTransition (1 - t) :=
-    Real.smoothTransition.contDiff.comp (by fun_prop)
-  -- Flatten `γ₁` and the reverse of `γ₂` at their ends, and concatenate them.
-  set c₁ := γ₁ ∘ Real.smoothTransition with hc₁_def
-  set c₂ := γ₂ ∘ fun t ↦ Real.smoothTransition (1 - t) with hc₂_def
-  have hc₁ : ContMDiff 𝓘(ℝ, ℝ) J m c₁ := hγ₁.comp Real.smoothTransition.contDiff.contMDiff
-  have hc₂ : ContMDiff 𝓘(ℝ, ℝ) J m c₂ := hγ₂.comp (hψ.of_le hm).contMDiff
-  have hy₁ : ∀ t, 1 ≤ t → c₁ t = γ₁ 1 := fun t ht ↦ by
-    rw [hc₁_def, comp_apply, Real.smoothTransition.one_of_one_le ht]
-  have hy₂ : ∀ t ≤ 0, c₂ t = γ₁ 1 := fun t ht ↦ by
-    rw [hc₂_def, comp_apply, Real.smoothTransition.one_of_one_le (by linarith), h₁]
-  set c := curveConcat c₁ c₂ with hc_def
-  have hc : ContMDiff 𝓘(ℝ, ℝ) J m c := hc₁.curveConcat hc₂ hy₁ hy₂
-  have hc0 : c 0 = γ₁ 0 := by
-    rw [hc_def, curveConcat_of_le (by norm_num), mul_zero, hc₁_def, comp_apply,
-      Real.smoothTransition.zero]
-  have hc1 : c 1 = γ₁ 0 := by
-    rw [hc_def, curveConcat_of_lt (by norm_num), hc₂_def, comp_apply,
-      show 1 - (3 * 1 - 2 : ℝ) = 0 by norm_num, Real.smoothTransition.zero, h₀]
+  -- Join `γ₁` to `γ₂` run backwards, which ends at `γ₁ 0`.
+  have hr : ContDiff ℝ ∞ fun t : ℝ ↦ 1 - t := by fun_prop
+  obtain ⟨c, hc, hc0, hc1, hcT⟩ :=
+    hD.exists_parallelTransport_eq_parallelTransport_parallelTransport
+    hn hf hfp hnm hγ₁ (hγ₂.comp ((hr.of_le (mod_cast le_top)).contMDiff))
+    (by rw [comp_apply, sub_zero, h₁])
+  rw [comp_apply, sub_self, ← h₀] at hc1
   -- Make it periodic.
   refine ⟨fun t ↦ c (collaredSmoothTransition (Int.fract t)),
-    contMDiff_comp_collaredSmoothTransition_fract hm hc (hc0.trans hc1.symm),
+    contMDiff_comp_collaredSmoothTransition_fract (mod_cast le_top) hc (hc0.trans hc1.symm),
     (Int.fract_periodic ℝ).comp fun s ↦ c (collaredSmoothTransition s), ?_, fun x hx ↦ ?_⟩
   · simp only [Int.fract_zero, collaredSmoothTransition_zero, hc0]
   rw [hD.parallelTransport_comp_collaredSmoothTransition_fract hn hf hfp (hc.of_le hnm')
-      (hc0.trans hc1.symm),
-    hD.parallelTransport_curveConcat hn hf hfp (hc₁.of_le hnm') (hc₂.of_le hnm') hy₁ hy₂
-      (by rwa [hc₁_def, comp_apply, Real.smoothTransition.zero]),
-    hD.parallelTransport_comp_smoothTransition hn hf hfp (hγ₁.of_le hnm'), hc₂_def,
-    hD.parallelTransport_comp (φ := fun t ↦ Real.smoothTransition (1 - t)) hn hf hfp
-      (hγ₂.of_le hnm') (hψ.of_le (by norm_cast))]
-  norm_num [Real.smoothTransition.zero, Real.smoothTransition.one]
+      (hc0.trans hc1.symm), hcT x hx,
+    hD.parallelTransport_comp (φ := fun t ↦ 1 - t) hn hf hfp (hγ₂.of_le hnm')
+      (hr.of_le (by norm_cast)),
+    sub_zero, sub_self]
 
 /-- **Holonomy conjugated by a path.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a
 proper `C^(n+1)` map `f : P → B`, `γ` a `C^m` curve in `B`, `n + 1 ≤ m`, with `γ 1 = γ 0`, and
@@ -950,33 +972,18 @@ theorem exists_periodic_parallelTransport_parallelTransport_eq (hn : 1 ≤ n)
   have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
   have hc' := hc.of_le hnm'
   have hγ' := hγ.of_le hnm'
-  -- The curve `c` followed by `γ`, both flattened at their ends.
-  set c₁ := c ∘ Real.smoothTransition with hc₁_def
-  set c₂ := γ ∘ Real.smoothTransition with hc₂_def
-  have hc₁ : ContMDiff 𝓘(ℝ, ℝ) J m c₁ := hc.comp Real.smoothTransition.contDiff.contMDiff
-  have hc₂ : ContMDiff 𝓘(ℝ, ℝ) J m c₂ := hγ.comp Real.smoothTransition.contDiff.contMDiff
-  have hy₁ : ∀ t, 1 ≤ t → c₁ t = γ 0 := fun t ht ↦ by
-    rw [hc₁_def, comp_apply, Real.smoothTransition.one_of_one_le ht, hcγ]
-  have hy₂ : ∀ t ≤ 0, c₂ t = γ 0 := fun t ht ↦ by
-    rw [hc₂_def, comp_apply, Real.smoothTransition.zero_of_nonpos ht]
-  have hc₁0 : c₁ 0 = c 0 := by rw [hc₁_def, comp_apply, Real.smoothTransition.zero]
-  have hcc0 : curveConcat c₁ c₂ 0 = c 0 := by
-    rw [curveConcat_of_le (by norm_num), mul_zero, hc₁0]
-  have hcc1 : curveConcat c₁ c₂ 1 = c 1 := by
-    rw [curveConcat_of_lt (by norm_num), hc₂_def, comp_apply,
-      show (3 * 1 - 2 : ℝ) = 1 by norm_num, Real.smoothTransition.one, hγ₁, hcγ]
-  -- The loop `δ`: along `c`, around `γ`, and back along `c`.
-  obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ := hD.exists_periodic_parallelTransport_eq hn hf hfp hnm
-    (hc₁.curveConcat hc₂ hy₁ hy₂) hc hcc0 hcc1
-  refine ⟨δ, hδ, hδp, hδ0.trans hcc0, fun x hx ↦ ?_⟩
+  -- The curve `q`: along `c`, then around `γ`.
+  obtain ⟨q, hq, hq0, hq1, hqT⟩ :=
+    hD.exists_parallelTransport_eq_parallelTransport_parallelTransport hn hf hfp hnm hc hγ hcγ
+  -- The loop `δ`: along `q`, and back along `c`.
+  obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ := hD.exists_periodic_parallelTransport_eq hn hf hfp hnm hq hc
+    hq0 (hq1.trans (hγ₁.trans hcγ.symm))
+  refine ⟨δ, hδ, hδp, hδ0.trans hq0, fun x hx ↦ ?_⟩
   have hy : f (hD.parallelTransport c 0 1 x) = γ 0 :=
     (hD.apply_parallelTransport hn hf hfp hc' hx 1).trans hcγ
   have hz : f (hD.parallelTransport γ 0 1 (hD.parallelTransport c 0 1 x)) = c 1 :=
     (hD.apply_parallelTransport hn hf hfp hγ' hy 1).trans (hγ₁.trans hcγ.symm)
-  rw [hδT x (hx.trans hcc0.symm), hD.parallelTransport_curveConcat hn hf hfp
-      (hc₁.of_le hnm') (hc₂.of_le hnm') hy₁ hy₂ (hx.trans hc₁0.symm),
-    hD.parallelTransport_comp_smoothTransition hn hf hfp hc',
-    hD.parallelTransport_comp_smoothTransition hn hf hfp hγ',
+  rw [hδT x (hx.trans hq0.symm), hqT x hx,
     hD.parallelTransport_parallelTransport hn hf hfp hc' hz, parallelTransport_self]
 
 end Proper
