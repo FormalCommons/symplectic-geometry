@@ -193,17 +193,15 @@ variable {𝕜 ι : Type*} [RCLike 𝕜]
 most `√(card ι) * B`. -/
 theorem norm_le_sqrt_card_mul_of_norm_apply_le [Fintype ι] {x : EuclideanSpace 𝕜 ι} {B : ℝ}
     (h : ∀ i, ‖x i‖ ≤ B) : ‖x‖ ≤ √(Fintype.card ι) * B := by
-  rcases isEmpty_or_nonempty ι with hι | ⟨⟨i⟩⟩
+  rcases isEmpty_or_nonempty ι with hι | _
   · simp [Subsingleton.elim x 0]
-  have hB : 0 ≤ B := (norm_nonneg _).trans (h i)
-  rw [EuclideanSpace.norm_eq, ← Real.sqrt_sq hB, ← Real.sqrt_mul (by positivity)]
+  refine ((EuclideanSpace.basisFun ι 𝕜).norm_le_card_mul_iSup_norm_inner x).trans ?_
   gcongr
-  calc ∑ i, ‖x i‖ ^ 2 ≤ ∑ _i : ι, B ^ 2 := by gcongr with i; exact h i
-    _ = _ := by simp
+  exact ciSup_le fun i ↦ by simpa using h i
 
 /-- The chart of the nonzero vectors at the coordinate `k`: if no coordinate of `v ≠ 0` has
 larger norm than `v k`, then `v = v k • u` for a `u` with `u k = 1` whose coordinates all have
-norm at most one, namely `u = (v k)⁻¹ • v`. -/
+norm at most one. -/
 theorem exists_eq_smul_of_forall_norm_apply_le {v : EuclideanSpace 𝕜 ι} (hv : v ≠ 0) {k : ι}
     (hk : ∀ j, ‖v j‖ ≤ ‖v k‖) :
     ∃ u : EuclideanSpace 𝕜 ι, u k = 1 ∧ (∀ j, ‖u j‖ ≤ 1) ∧ v = v k • u := by

@@ -22,12 +22,14 @@ continuous linear endomorphisms of `ℂ` (`Circle.lsmul_apply`: `Circle.lsmul z 
 
 Two rational charts cover the unit circle in `ℂ`: a unit complex number `μ` is
 `s ((1 - t²) + 2 t i) / (1 + t²)` with `s = ±1` and `|t| ≤ 1`
-(`Complex.exists_eq_mul_one_sub_sq_add_two_mul_I_div`), with `s = 1` and `t = im μ / (1 + re μ)`
-when `0 ≤ re μ` (`Complex.exists_abs_le_one_eq_one_sub_sq_add_two_mul_I_div`); in particular
-`conj z / z` for `z ≠ 0` (`Complex.exists_conj_div_self_eq_mul_one_sub_sq_add_two_mul_I_div`).
-The real and imaginary parts of the chart are `(1 - t²) / (1 + t²)` and `2 t / (1 + t²)`
-(`Complex.re_one_sub_sq_add_two_mul_I_div`, `Complex.im_one_sub_sq_add_two_mul_I_div`). The
-parameter `t = im μ / (1 + re μ)` is the stereographic projection of `μ` from `-1`.
+(`Complex.exists_eq_mul_one_sub_sq_add_two_mul_I_div`), with `s = 1` when `0 ≤ re μ`
+(`Complex.exists_abs_le_one_eq_one_sub_sq_add_two_mul_I_div`); in particular `conj z / z` for
+`z ≠ 0` (`Complex.exists_conj_div_self_eq_mul_one_sub_sq_add_two_mul_I_div`). For every unit
+`μ ≠ -1`, the stereographic projection `t = im μ / (1 + re μ)` from `-1` is a parameter with
+`s = 1` (`Complex.eq_one_sub_sq_add_two_mul_I_div_im_div_one_add_re`), and `|t| ≤ 1` when
+`0 ≤ re μ` (`Complex.abs_im_div_one_add_re_le_one`). The real and imaginary parts of the chart
+are `(1 - t²) / (1 + t²)` and `2 t / (1 + t²)`
+(`Complex.re_one_sub_sq_add_two_mul_I_div`, `Complex.im_one_sub_sq_add_two_mul_I_div`).
 -/
 
 public section
@@ -75,27 +77,50 @@ theorem im_one_sub_sq_add_two_mul_I_div (t : ℝ) :
   rw [show (1 + t ^ 2 : ℂ) = ((1 + t ^ 2 : ℝ) : ℂ) by push_cast; ring, div_ofReal_im]
   simp [← ofReal_pow]
 
-/-- The rational chart of the closed right half of the unit circle: a unit complex number `μ`
-with `0 ≤ re μ` is `((1 - t²) + 2 t i) / (1 + t²)` for a real `t` with `|t| ≤ 1`, namely
-`t = im μ / (1 + re μ)`. -/
-theorem exists_abs_le_one_eq_one_sub_sq_add_two_mul_I_div {μ : ℂ} (hμ : ‖μ‖ = 1)
-    (hre : 0 ≤ μ.re) :
-    ∃ t : ℝ, |t| ≤ 1 ∧ μ = (1 - t ^ 2 + 2 * t * I) / (1 + t ^ 2) := by
+/-- The stereographic projection from `-1` inverts the rational chart of the unit circle: a unit
+complex number `μ ≠ -1` is `((1 - t²) + 2 t i) / (1 + t²)` for `t = im μ / (1 + re μ)`. -/
+theorem eq_one_sub_sq_add_two_mul_I_div_im_div_one_add_re {μ : ℂ} (hμ : ‖μ‖ = 1)
+    (hμ₁ : μ ≠ -1) :
+    μ = (1 - ((μ.im / (1 + μ.re) : ℝ) : ℂ) ^ 2 + 2 * ((μ.im / (1 + μ.re) : ℝ) : ℂ) * I) /
+      (1 + ((μ.im / (1 + μ.re) : ℝ) : ℂ) ^ 2) := by
   have h2 : μ.re ^ 2 + μ.im ^ 2 = 1 := by
     have h := sq_norm_sub_sq_re μ
     rw [hμ] at h
     linear_combination -h
+  have hpos : 0 < 1 + μ.re := by
+    have hle : -1 ≤ μ.re := neg_le_of_abs_le (hμ ▸ abs_re_le_norm μ)
+    refine lt_of_le_of_ne (by linarith) fun h ↦ hμ₁ (Complex.ext ?_ ?_)
+    · simp only [neg_re, one_re]
+      linarith
+    · have him : μ.im ^ 2 = 0 := by nlinarith
+      simpa using him
+  apply Complex.ext
+  · rw [re_one_sub_sq_add_two_mul_I_div]
+    field_simp
+    linear_combination (1 + μ.re) * h2
+  · rw [im_one_sub_sq_add_two_mul_I_div]
+    field_simp
+    linear_combination μ.im * h2
+
+/-- On the closed right half of the unit disc, the stereographic parameter `im μ / (1 + re μ)`
+has absolute value at most one. -/
+theorem abs_im_div_one_add_re_le_one {μ : ℂ} (hμ : ‖μ‖ ≤ 1) (hre : 0 ≤ μ.re) :
+    |μ.im / (1 + μ.re)| ≤ 1 := by
   have hpos : 0 < 1 + μ.re := by linarith
-  refine ⟨μ.im / (1 + μ.re), ?_, ?_⟩
-  · rw [abs_div, abs_of_pos hpos, div_le_one hpos]
-    linarith [abs_im_le_norm μ]
-  · apply Complex.ext
-    · rw [re_one_sub_sq_add_two_mul_I_div]
-      field_simp
-      linear_combination (1 + μ.re) * h2
-    · rw [im_one_sub_sq_add_two_mul_I_div]
-      field_simp
-      linear_combination μ.im * h2
+  rw [abs_div, abs_of_pos hpos, div_le_one hpos]
+  linarith [abs_im_le_norm μ]
+
+/-- The rational chart of the closed right half of the unit circle: a unit complex number `μ`
+with `0 ≤ re μ` is `((1 - t²) + 2 t i) / (1 + t²)` for a real `t` with `|t| ≤ 1`
+(`eq_one_sub_sq_add_two_mul_I_div_im_div_one_add_re` gives one). -/
+theorem exists_abs_le_one_eq_one_sub_sq_add_two_mul_I_div {μ : ℂ} (hμ : ‖μ‖ = 1)
+    (hre : 0 ≤ μ.re) :
+    ∃ t : ℝ, |t| ≤ 1 ∧ μ = (1 - t ^ 2 + 2 * t * I) / (1 + t ^ 2) :=
+  ⟨_, abs_im_div_one_add_re_le_one hμ.le hre,
+    eq_one_sub_sq_add_two_mul_I_div_im_div_one_add_re hμ fun h ↦ by
+      have := congrArg re h
+      simp only [neg_re, one_re] at this
+      linarith⟩
 
 /-- Two rational charts cover the unit circle: every unit complex number `μ` is
 `s ((1 - t²) + 2 t i) / (1 + t²)` for a sign `s = ±1` and a real `t` with `|t| ≤ 1`. -/
