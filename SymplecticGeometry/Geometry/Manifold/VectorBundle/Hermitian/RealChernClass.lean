@@ -116,7 +116,7 @@ theorem _root_.Bundle.ContMDiffRiemannianMetric.realFirstChernClass_def :
       letI : IsContinuousRiemannianBundle F V :=
         instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
       haveI : ContMDiffFiberBundle ∞ Circle (Fiber ℂ F V ℂ) IB (𝓡 1) :=
-        contMDiffFiberBundle_circleFiber g hI
+        contMDiffFiberBundle_circleFiber
       SymplecticGeometry.realFirstChernClass IB (Fiber ℂ F V ℂ) :=
   (rfl)
 
@@ -139,7 +139,7 @@ theorem _root_.Bundle.ContMDiffRiemannianMetric.isConnectionCurvature_def
       letI : IsContinuousRiemannianBundle F V :=
         instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
       haveI : ContMDiffFiberBundle ∞ Circle (Fiber ℂ F V ℂ) IB (𝓡 1) :=
-        contMDiffFiberBundle_circleFiber g hI
+        contMDiffFiberBundle_circleFiber
       IsCircleConnectionCurvature (Fiber ℂ F V ℂ) σ :=
   Iff.rfl
 
@@ -194,7 +194,7 @@ theorem realFirstChernClass_eq_map_of_equivariant {Q : B' → Type*}
       ⟨f (h.symm q).proj, normalizedFrame (F := F) (σ _ (h.symm q).snd)⟩
   have hΦ : ContMDiff (IB'.prod (𝓡 1)) (IB.prod (𝓡 1)) ∞ Φ := by
     rw [← contMDiffOn_univ]
-    exact contMDiffOn_normalizedFrame g hI isOpen_univ hσ.contMDiffOn fun q _ ↦ hσ₀ _ _
+    exact contMDiffOn_normalizedFrame isOpen_univ hσ.contMDiffOn fun q _ ↦ hσ₀ _ _
   have hΦh (p : TotalSpace Circle Q) : Φ (h p) = ManifoldTotalSpace.homeomorph Circle
       (Fiber ℂ F V ℂ) ⟨f p.proj, normalizedFrame (F := F) (σ _ p.snd)⟩ := by
     simp only [Φ]
@@ -230,7 +230,7 @@ theorem _root_.Bundle.ContMDiffRiemannianMetric.realFirstChernClass_eq_map_of_eq
   let : ContMDiffHermitianMetric IB' ∞ F' V' := ⟨g', hI'⟩
   -- A unitary frame `φ` of `V'` goes to the image under `e` of its unit vector `φ 1`.
   refine realFirstChernClass_eq_map_of_equivariant g hI hf (Q := Fiber ℂ F' V' ℂ)
-    (fun x φ ↦ e x (φ.frame 1)) (he.comp (contMDiff_circleFiber_frame_one g' hI'))
+    (fun x φ ↦ e x (φ.frame 1)) (he.comp contMDiff_circleFiber_frame_one)
     (fun _ φ ↦ (e _).map_ne_zero_iff.2 (φ.frame.map_ne_zero_iff.2 one_ne_zero)) fun z _ φ ↦ ?_
   rw [Fiber.frame_op_circle_smul_apply, mul_one, ← _root_.map_smul, ← _root_.map_smul,
     smul_eq_mul, mul_one]
