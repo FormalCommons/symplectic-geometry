@@ -54,12 +54,15 @@ them vertically, and evaluates the Lie derivative by the bracket formula
 lifts commute (`Manifold.mlieBracket_prodVectorField_horizontal_vertical`), and the remaining
 term differentiates a function of `P` alone along `(X, 0)`. No boundarylessness is needed.
 
-The Lie derivative is natural along related vector fields: if `Φ : M' → M` is `C²` and
-`dΦ_x (Y x) = X (Φ x)` for every `x`, then `Φ^* (L_X σ) = L_Y (Φ^* σ)` for every `C¹` form `σ`,
-in every degree, with no invertibility of `dΦ` asked. Both sides are expanded by Cartan's
-formula (on functions `L_X f = ι_X df`, `TauCeti.mlieDerivForm_eq_interior_mextDeriv`), and the
-pullback commutes with interior products of related fields (`TauCeti.mpullback_interior`) and with
-the exterior derivative (`TauCeti.mpullback_mextDeriv`).
+The Lie derivative is natural along related vector fields, and this is proved pointwise first
+(`TauCeti.mpullback_mlieDerivForm_apply_of_eventually_related`): if `Φ : M' → M` is `C²` at `x`,
+pulls a form `σ`, `C¹` at `Φ x`, back to `η` near `x`, and `dΦ_y (Y y) = X (Φ y)` for `y` near
+`x`, then `(Φ^* (L_X σ))_x = (L_Y η)_x`, in every degree, with no invertibility of `dΦ` asked.
+Both sides are expanded by Cartan's formula (on functions `L_X f = ι_X df`,
+`TauCeti.mlieDerivForm_eq_interior_mextDeriv`), and the pullback commutes at `x` with interior
+products of related fields (`TauCeti.mpullback_interior_at`) and with the exterior derivative
+(`TauCeti.mpullback_mextDeriv_at`). The global statement `Φ^* (L_X σ) = L_Y (Φ^* σ)`
+(`TauCeti.mpullback_mlieDerivForm_of_related`) follows at each point.
 
 ## Main declarations
 
@@ -78,7 +81,7 @@ the exterior derivative (`TauCeti.mpullback_mextDeriv`).
 * `TauCeti.mpullback_mlieDerivForm_of_related`: the Lie derivative commutes with pullback along
   related vector fields.
 * `TauCeti.mpullback_mlieDerivForm_apply_of_eventually_related`: the same at one point, for forms
-  of positive degree and fields related near that point.
+  of any degree and fields related near that point.
 
 ## References
 
@@ -229,6 +232,49 @@ variable {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolo
   {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M'] [ChartedSpace H' M']
   [IsManifold I 2 M] [IsManifold I' 2 M']
 
+/-- **Pointwise naturality of the Lie derivative along related fields.** Let `Φ : M' → M` be `C²`
+at `x`, pulling the form `σ`, of any degree and `C¹` at `Φ x`, back to the form `η`,
+differentiable at `x`, near `x`. Let `X`, `C¹` at `Φ x`, and `Y`, differentiable at `x`, be vector
+fields on `M` and `M'` with `dΦ_y (Y y) = X (Φ y)` for `y` near `x`. Then
+`(Φ^* (L_X σ))_x = (L_Y η)_x`. The differential of `Φ` need not be invertible. -/
+theorem mpullback_mlieDerivForm_apply_of_eventually_related {Φ : M' → M} {x : M'}
+    (hΦ : ContMDiffAt I' I 2 Φ x) {σ : RoughForm I M F k}
+    (hσ : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) 1
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) y (σ y)) (Φ x))
+    {η : RoughForm I' M' F k}
+    (hη : MDifferentiableAt I' (I'.prod 𝓘(ℝ, E' [⋀^Fin k]→L[ℝ] F))
+      (fun y ↦ TotalSpace.mk' (E' [⋀^Fin k]→L[ℝ] F) y (η y)) x)
+    (hση : ∀ᶠ y in 𝓝 x, mpullback I' I Φ σ y = η y)
+    {X : (y : M) → TangentSpace I y} {Y : (y : M') → TangentSpace I' y}
+    (hX : ContMDiffAt I I.tangent 1 (fun y ↦ (X y : TangentBundle I M)) (Φ x))
+    (hY : MDifferentiableAt I' I'.tangent (fun y ↦ (Y y : TangentBundle I' M')) x)
+    (hXY : ∀ᶠ y in 𝓝 x, mfderiv I' I Φ y (Y y) = X (Φ y)) :
+    mpullback I' I Φ (mlieDerivForm X σ) x = mlieDerivForm Y η x := by
+  -- Each term of Cartan's formula `L_X σ = ι_X dσ + d (ι_X σ)` pulls back to the one for `η`.
+  have hd : mpullback I' I Φ (mextDeriv σ) x = mextDeriv η x := by
+    rw [mpullback_mextDeriv_at hΦ hσ, mextDeriv_congr_of_eventuallyEq hση]
+  have hιd : mpullback I' I Φ ((mextDeriv σ).interior X) x = (mextDeriv η).interior Y x := by
+    ext v
+    rw [mpullback_interior_at (F := F) Φ Y X _ hXY.self_of_nhds, RoughForm.interior_apply,
+      RoughForm.interior_apply, hd]
+  cases k with
+  | zero =>
+    -- On functions Cartan's formula reads `L_X f = ι_X df`.
+    rwa [mlieDerivForm_eq_interior_mextDeriv, mlieDerivForm_eq_interior_mextDeriv]
+  | succ k =>
+    have hι : ∀ᶠ y in 𝓝 x, mpullback I' I Φ (RoughForm.interior (F := F) X σ) y =
+        RoughForm.interior (F := F) Y η y := by
+      filter_upwards [hση, hXY] with y h₁ h₂
+      ext v
+      rw [mpullback_interior_at (F := F) Φ Y X σ h₂, RoughForm.interior_apply,
+        RoughForm.interior_apply, h₁]
+    have hσL := mlieDerivForm_eq_interior_mextDeriv_add_apply (hσ.mdifferentiableAt (by simp))
+      (hX.mdifferentiableAt (by simp))
+    rw [← Pi.add_apply] at hσL
+    rw [mpullback_apply_congr hσL, mpullback_add, Pi.add_apply, hιd,
+      mpullback_mextDeriv_at hΦ (RoughForm.contMDiffAt_interior hX hσ),
+      mextDeriv_congr_of_eventuallyEq hι, mlieDerivForm_eq_interior_mextDeriv_add_apply hη hY]
+
 /-- **Naturality of the Lie derivative along related fields.** Let `Φ : M' → M` be a `C²` map,
 `X` a `C¹` vector field on `M` and `Y` a differentiable vector field on `M'` with
 `dΦ_x (Y x) = X (Φ x)` for every `x`. Then for every `C¹` form `σ` on `M`, of any degree,
@@ -239,60 +285,10 @@ theorem mpullback_mlieDerivForm_of_related {Φ : M' → M} (hΦ : ContMDiff I' I
     {Y : (x : M') → TangentSpace I' x}
     (hY : MDifferentiable I' I'.tangent (fun y ↦ (Y y : TangentBundle I' M')))
     (hXY : ∀ x, mfderiv I' I Φ x (Y x) = X (Φ x)) :
-    mpullback I' I Φ (mlieDerivForm X σ) = mlieDerivForm Y (mpullback I' I Φ σ) := by
-  cases k with
-  | zero =>
-    -- On functions Cartan's formula reads `L_X f = ι_X df`.
-    rw [mlieDerivForm_eq_interior_mextDeriv, mlieDerivForm_eq_interior_mextDeriv,
-      mpullback_interior Φ Y X _ hXY,
-      mpullback_mextDeriv hΦ ((isSmoothBundleForm_def 1 _).mpr hσ.contMDiff)]
-  | succ k =>
-    rw [mlieDerivForm_eq_interior_mextDeriv_add (hσ.contMDiff.mdifferentiable one_ne_zero)
-        (hX.mdifferentiable one_ne_zero),
-      mlieDerivForm_eq_interior_mextDeriv_add
-        ((hσ.mpullback hΦ).contMDiff.mdifferentiable one_ne_zero) hY,
-      mpullback_add, mpullback_interior Φ Y X _ hXY,
-      mpullback_mextDeriv hΦ ((isSmoothBundleForm_def 1 _).mpr (hσ.interior hX).contMDiff),
-      mpullback_interior Φ Y X _ hXY,
-      mpullback_mextDeriv hΦ ((isSmoothBundleForm_def 1 _).mpr hσ.contMDiff)]
-
-/-- **Pointwise naturality of the Lie derivative along related fields.** Let `Φ : M' → M` be `C²`
-at `x`, pulling the form `σ` of positive degree, `C¹` at `Φ x`, back to the form `η`,
-differentiable at `x`, near `x`. Let `X`, `C¹` at `Φ x`, and `Y`, differentiable at `x`, be vector
-fields on `M` and `M'` with `dΦ_y (Y y) = X (Φ y)` for `y` near `x`. Then
-`(Φ^* (L_X σ))_x = (L_Y η)_x`. The differential of `Φ` need not be invertible. -/
-theorem mpullback_mlieDerivForm_apply_of_eventually_related {Φ : M' → M} {x : M'}
-    (hΦ : ContMDiffAt I' I 2 Φ x) {σ : RoughForm I M F (k + 1)}
-    (hσ : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin (k + 1)]→L[ℝ] F)) 1
-      (fun y ↦ TotalSpace.mk' (E [⋀^Fin (k + 1)]→L[ℝ] F) y (σ y)) (Φ x))
-    {η : RoughForm I' M' F (k + 1)}
-    (hη : MDifferentiableAt I' (I'.prod 𝓘(ℝ, E' [⋀^Fin (k + 1)]→L[ℝ] F))
-      (fun y ↦ TotalSpace.mk' (E' [⋀^Fin (k + 1)]→L[ℝ] F) y (η y)) x)
-    (hση : ∀ᶠ y in 𝓝 x, mpullback I' I Φ σ y = η y)
-    {X : (y : M) → TangentSpace I y} {Y : (y : M') → TangentSpace I' y}
-    (hX : ContMDiffAt I I.tangent 1 (fun y ↦ (X y : TangentBundle I M)) (Φ x))
-    (hY : MDifferentiableAt I' I'.tangent (fun y ↦ (Y y : TangentBundle I' M')) x)
-    (hXY : ∀ᶠ y in 𝓝 x, mfderiv I' I Φ y (Y y) = X (Φ y)) :
-    mpullback I' I Φ (mlieDerivForm X σ) x = mlieDerivForm Y η x := by
-  -- Each term of Cartan's formula `L_X σ = ι_X dσ + d (ι_X σ)` pulls back to the one for `η`.
-  have hd : mpullback I' I Φ (mextDeriv σ) x = mextDeriv η x := by
-    rw [mpullback_mextDeriv_at hΦ hσ, mextDeriv_congr_of_eventuallyEq hση]
-  have hι : ∀ᶠ y in 𝓝 x, mpullback I' I Φ (RoughForm.interior (F := F) X σ) y =
-      RoughForm.interior (F := F) Y η y := by
-    filter_upwards [hση, hXY] with y h₁ h₂
-    ext v
-    rw [mpullback_interior_at (F := F) Φ Y X σ h₂, RoughForm.interior_apply,
-      RoughForm.interior_apply, h₁]
-  have hιd : mpullback I' I Φ ((mextDeriv σ).interior X) x = (mextDeriv η).interior Y x := by
-    ext v
-    rw [mpullback_interior_at (F := F) Φ Y X _ hXY.self_of_nhds, RoughForm.interior_apply,
-      RoughForm.interior_apply, hd]
-  have hσL := mlieDerivForm_eq_interior_mextDeriv_add_apply (hσ.mdifferentiableAt (by simp))
-    (hX.mdifferentiableAt (by simp))
-  rw [← Pi.add_apply] at hσL
-  rw [mpullback_apply_congr hσL, mpullback_add, Pi.add_apply, hιd,
-    mpullback_mextDeriv_at hΦ (RoughForm.contMDiffAt_interior hX hσ),
-    mextDeriv_congr_of_eventuallyEq hι, mlieDerivForm_eq_interior_mextDeriv_add_apply hη hY]
+    mpullback I' I Φ (mlieDerivForm X σ) = mlieDerivForm Y (mpullback I' I Φ σ) :=
+  funext fun x ↦ mpullback_mlieDerivForm_apply_of_eventually_related (hΦ x)
+    (hσ.contMDiff (Φ x)) ((hσ.mpullback hΦ).contMDiff.mdifferentiable one_ne_zero x)
+    (.of_forall fun _ ↦ rfl) (hX (Φ x)) (hY x) (.of_forall hXY)
 
 end Related
 

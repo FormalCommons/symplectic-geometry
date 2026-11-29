@@ -29,6 +29,9 @@ The height `R_a u` is at most `R_p u + a` by `le_smoothedMax_right`.
 
 * `SymplecticGeometry.cylinderCurve_lt_sub_of_le_add`: up to `R_p u + a`, and below `R_s u`,
   `q u R < δ - w`, by `cylinderProfile_le_of_le_add` and `cylinderCurve_lt_sub`.
+* `SymplecticGeometry.smoothedMin_cylinderCurve_lt_sub_of_le_add`: so the leaf
+  `ρ u = smoothedMin w g (q u)` is below `δ - w` there too, for every `g`; at `u = 1`, as
+  `R_a 1 > χ 1 δ + δ`, the leaf `1` passes inside the corner of the leaf of `χ 1`.
 * `SymplecticGeometry.cylinderCurve_lt_leafOverR_sub`: hence `q u R < ψ̂ u R - w` at the
   heights up to `R_p u + a` that `ψ u` takes above its corner, by `lt_leafOverR_of_le`.
 * `SymplecticGeometry.exists_isOpen_smoothedMin_eq_cylinderCurve`: the leaf
@@ -78,6 +81,18 @@ theorem cylinderCurve_lt_sub_of_le_add {w_Q w δ a : ℝ} (hw_Q : 0 < w_Q)
     cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R < δ - w :=
   cylinderCurve_lt_sub hw_Q hw_Qw hwδ hc hV
     ((cylinderProfile_le_of_le_add hP hS hR hRs).trans hPa)
+
+/-- **The leaf below `δ - w` up to `R_p u + a`.** Under the hypotheses of
+`cylinderCurve_lt_sub_of_le_add`, the leaf `smoothedMin w (g R) (q u R)` is below `δ - w` at
+every height `R ≤ R_p u + a` with `R ≤ R_s u`, for every curve `g`. -/
+theorem smoothedMin_cylinderCurve_lt_sub_of_le_add {w_Q w δ a : ℝ} (hw_Q : 0 < w_Q)
+    (hw_Qw : w_Q ≤ w / 1000) (hwδ : w ≤ δ / 16) {c V Q P S R_p R_s g : ℝ → ℝ} {u R : ℝ}
+    (hP : Monotone P) (hS : EqOn S 0 (Iic 0)) (hPa : P a ≤ 7 * δ / 8) (hc : c u ≤ δ / 32)
+    (hV : V u ≤ 2 * w_Q + δ / 160) (hR : R ≤ R_p u + a) (hRs : R ≤ R_s u) :
+    smoothedMin w (g R)
+        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) < δ - w :=
+  ((smoothedMin_le_min (by linarith) _ _).trans (min_le_right _ _)).trans_lt
+    (cylinderCurve_lt_sub_of_le_add hw_Q hw_Qw hwδ hP hS hPa hc hV hR hRs)
 
 /-! ### The curve below the leaf over `R` -/
 
