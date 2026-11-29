@@ -32,7 +32,7 @@ vectors `e_i` form a complex basis, and so do they for a real-linear map `J` clo
   vector `(ℓ e_i)ᵢ`.
 * `SymplecticGeometry.mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add`:
   if `J ∘L J = -1`, the same bound holds for every real-linear map `L` up to the error term
-  `(1 + card ι) / 2 * ‖L ∘L J - i • L‖`, which measures how far `L` is from complex linear.
+  `(1 + √(card ι)) / 2 * ‖L ∘L J - i • L‖`, which measures how far `L` is from complex linear.
 * `SymplecticGeometry.eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero`:
   if `‖J - J₀‖ < 1`, a map that is complex linear for `J` and vanishes on every `e_i` is zero.
 * `SymplecticGeometry.norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single`: the
@@ -129,7 +129,7 @@ theorem mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single {F : T
 /-- **A lower bound on an approximately complex-linear map by its values on the `e_i`.** Let `J`
 be a real-linear map with `J ∘L J = -1`, and `L` a real-linear map to a complex normed space `F`.
 Then `(1 - ‖J - J₀‖) * ‖L‖` is at most the `L²` norm of the vector `(L e_i)ᵢ` plus
-`(1 + card ι) / 2` times `‖L ∘L J - i • L‖`, for
+`(1 + √(card ι)) / 2` times `‖L ∘L J - i • L‖`, for
 `e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
 theorem mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℂ F] {J : StdSpace ι →L[ℝ] StdSpace ι}
@@ -137,7 +137,7 @@ theorem mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add {F
     (1 - ‖J - LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖) * ‖L‖ ≤
       ‖(WithLp.toLp 2 fun i ↦ L (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) :
         PiLp 2 fun _ : ι ↦ F)‖ +
-        (1 + Fintype.card ι) / 2 * ‖L ∘L J - Complex.I • L‖ := by
+        (1 + √(Fintype.card ι)) / 2 * ‖L ∘L J - Complex.I • L‖ := by
   set δ := ‖J - LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖
   set e : ι → StdSpace ι := fun i ↦ complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)
   set L' := complexLinearPartContinuousLinearMap J (Complex.smulIEquiv F : F →L[ℝ] F) L
@@ -147,15 +147,19 @@ theorem mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add {F
   -- The antilinear part is `½ i • (L ∘L J - i • L)`.
   have hA : ‖A‖ = 2⁻¹ * ‖L ∘L J - Complex.I • L‖ := by
     have hAi : A = (2⁻¹ : ℝ) • Complex.I • (L ∘L J - Complex.I • L) :=
-      (complexAntilinearPartContinuousLinearMap_smulIEquiv_apply J L).trans <| by
+      (complexAntilinearPartContinuousLinearMap_smulIEquiv_eq J L).trans <| by
         rw [smul_sub, smul_smul, Complex.I_mul_I, neg_one_smul, sub_neg_eq_add, add_comm]
     rw [hAi, norm_smul, norm_smul, Complex.norm_I, one_mul, Real.norm_of_nonneg (by norm_num)]
   have hA' : ‖(WithLp.toLp 2 fun i ↦ A (e i) : PiLp 2 fun _ : ι ↦ F)‖ ≤
-      Fintype.card ι * ‖A‖ :=
-    PiLp.norm_le_card_mul_of_norm_apply_le fun i ↦ A.unit_le_opNorm _
+      √(Fintype.card ι) * ‖A‖ := by
+    have h : ∀ i, ‖A (e i)‖ ≤ ‖A‖ := fun i ↦ A.unit_le_opNorm _
       (by rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one])
-  have hL' := mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single
-    (isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap hJJ L)
+    simpa [dist_zero_right] using (PiLp.dist_le_sqrt_card_mul_dist_ofLp
+      (WithLp.toLp 2 fun i ↦ A (e i) : PiLp 2 fun _ : ι ↦ F) 0).trans (by
+        gcongr; simpa [dist_zero_right] using (pi_norm_le_iff_of_nonneg (norm_nonneg A)).2 h)
+  have hL' : (1 - δ) * ‖L'‖ ≤ ‖(WithLp.toLp 2 fun i ↦ L' (e i) : PiLp 2 fun _ : ι ↦ F)‖ :=
+    mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single
+      (isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap hJJ L)
   have hvec : (WithLp.toLp 2 fun i ↦ L' (e i) : PiLp 2 fun _ : ι ↦ F) =
       (WithLp.toLp 2 fun i ↦ L (e i)) - WithLp.toLp 2 fun i ↦ A (e i) := by
     rw [← WithLp.toLp_sub]
@@ -168,9 +172,14 @@ theorem mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add {F
   have hnorm : ‖L‖ ≤ ‖L'‖ + ‖A‖ := hLA ▸ norm_add_le L' A
   rcases le_or_gt δ 1 with hδ | hδ
   · have hδ0 : 0 ≤ δ := norm_nonneg _
-    nlinarith [norm_nonneg A, norm_nonneg L', norm_nonneg (L ∘L J - Complex.I • L)]
+    have := mul_le_mul_of_nonneg_left hnorm (sub_nonneg.2 hδ)
+    have := mul_nonneg hδ0 (norm_nonneg A)
+    calc (1 - δ) * ‖L‖
+        ≤ ‖(WithLp.toLp 2 fun i ↦ L (e i) : PiLp 2 fun _ : ι ↦ F)‖ + √(Fintype.card ι) * ‖A‖
+          + ‖A‖ := by linarith
+      _ = _ := by rw [hA]; ring
   · have : (1 - δ) * ‖L‖ ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (by linarith) (norm_nonneg _)
-    have : 0 ≤ (1 + Fintype.card ι : ℝ) / 2 * ‖L ∘L J - Complex.I • L‖ := by positivity
+    have : 0 ≤ (1 + √(Fintype.card ι : ℝ)) / 2 * ‖L ∘L J - Complex.I • L‖ := by positivity
     linarith [norm_nonneg (WithLp.toLp 2 fun i ↦ L (e i) : PiLp 2 fun _ : ι ↦ F)]
 
 /-- **The vectors `e_i` span for a structure near `J₀`.** Let `J` be a real-linear map with

@@ -71,8 +71,10 @@ multiplication by `i` on a complex normed space `W`, the same holds with the alm
 structure `TauCeti.AlmostComplexStructure.ofComplexModule W` in place of `J'`
 (`TauCeti.isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap`,
 `TauCeti.isComplexAntilinear_ofComplexModule_complexAntilinearPartContinuousLinearMap`).
-In that case the complex-antilinear part of `F` is `½ (F + i • F ∘L J)`
-(`TauCeti.complexAntilinearPartContinuousLinearMap_smulIEquiv_apply`).
+In that case the complex-linear and complex-antilinear parts of `F` are `½ (F - i • F ∘L J)`
+and `½ (F + i • F ∘L J)`
+(`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_eq`,
+`TauCeti.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq`).
 For multiplication by `i` on complex normed spaces,
 `TauCeti.complexAntilinearPartContinuousLinearMap` is Tau Ceti's
 `ContinuousLinearMap.complexAntilinearPartL`
@@ -490,9 +492,18 @@ theorem isComplexAntilinear_ofComplexModule_complexAntilinearPartContinuousLinea
   exact isComplexAntilinear_complexAntilinearPartContinuousLinearMap hJ
     (Complex.smulIEquiv_comp_smulIEquiv W) F
 
+/-- For multiplication by `i` on a complex normed space `W`, the continuous complex-linear
+part of `F` for `J` is `½ (F - i • F ∘L J)`. -/
+theorem complexLinearPartContinuousLinearMap_smulIEquiv_eq (J : V →L[ℝ] V)
+    (F : V →L[ℝ] W) :
+    complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F =
+      (2⁻¹ : ℝ) • (F - Complex.I • F ∘L J) := by
+  ext v
+  simp [complexLinearPart_apply, Complex.smulIEquiv_apply]
+
 /-- For multiplication by `i` on a complex normed space `W`, the continuous complex-antilinear
 part of `F` for `J` is `½ (F + i • F ∘L J)`. -/
-theorem complexAntilinearPartContinuousLinearMap_smulIEquiv_apply (J : V →L[ℝ] V)
+theorem complexAntilinearPartContinuousLinearMap_smulIEquiv_eq (J : V →L[ℝ] V)
     (F : V →L[ℝ] W) :
     complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F =
       (2⁻¹ : ℝ) • (F + Complex.I • F ∘L J) := by
