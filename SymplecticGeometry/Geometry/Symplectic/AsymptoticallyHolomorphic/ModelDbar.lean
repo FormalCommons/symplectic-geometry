@@ -39,7 +39,8 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `SymplecticGeometry.flatDbarWith_add` and their companions `_neg`, `_smul` and `_zero` for
   negation, complex scalars and zero: the three operators are additive on functions
   differentiable at `z`, and commute with complex scalars; `SymplecticGeometry.flatDbarWith_const`:
-  the flat `∂̄` of a constant function vanishes.
+  the flat `∂̄` of a constant function vanishes. The model `∂` has the same four lemmas
+  (`SymplecticGeometry.modelDelWith_add`, `_neg`, `_smul` and `_zero`).
 * `SymplecticGeometry.modelConnection_mul`, `SymplecticGeometry.flatDbarWith_mul`,
   `SymplecticGeometry.modelDbarWith_mul`: the Leibniz rules,
   `∂̄ (f g) = f ∂̄ g + g ∂̄_flat f` for the model `∂̄`.
@@ -61,7 +62,8 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `SymplecticGeometry.modelDbarWith_congr_of_eventuallyEq`: their values at `z` depend only on the
   germ of `f` at `z`; `SymplecticGeometry.modelConnection_eventuallyEq`,
   `SymplecticGeometry.flatDbarWith_eventuallyEq` and `SymplecticGeometry.modelDbarWith_eventuallyEq`
-  say the same of their germs.
+  say the same of their germs. So do `SymplecticGeometry.modelDelWith_congr_of_eventuallyEq` and
+  `SymplecticGeometry.modelDelWith_eventuallyEq` for the model `∂`.
 
 ## References
 

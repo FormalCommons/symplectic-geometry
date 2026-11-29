@@ -574,8 +574,6 @@ theorem exists_norm_iteratedFDeriv_christoffelSecondKind_associatedBilinFormInCh
     mul_nonneg (mul_nonneg (mul_nonneg (christoffelSecondKindOfJetBilinNorm_nonneg _)
       (by positivity)) hM₁) hM₂, fun j hj k hk x w hw ↦ ?_⟩
   have hwt := D.ball_subset_target hk x hw
-  have hk0 : 0 < √k := (Real.sqrt_nonneg _).lt_of_ne fun h ↦ by
-    simpa [← h] using pos_of_mem_ball hw
   have hk1 : (√k)⁻¹ ≤ 1 := Real.inv_sqrt_natCast_le_one k
   have hinv {i : ℕ} (hi : i ≤ j) :
       ‖iteratedFDeriv ℝ i (fun w ↦ (D.associatedBilinFormInChart k x w).inverse) w‖ ≤ M₁ := by
@@ -605,7 +603,7 @@ theorem exists_norm_iteratedFDeriv_christoffelSecondKind_associatedBilinFormInCh
     _ ≤ christoffelSecondKindOfJetBilinNorm (StdSpace ι) * 2 ^ r * M₁ * (M₂ * (√k)⁻¹) := by
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
           (pow_le_pow_right₀ one_le_two hj) (christoffelSecondKindOfJetBilinNorm_nonneg _)) hM₁)
-          (mul_nonneg hM₂ (inv_nonneg.2 hk0.le))
+          (mul_nonneg hM₂ (inv_nonneg.2 (Real.sqrt_nonneg _)))
     _ = _ := by ring
 
 /-! ### The derivatives of the transitions at the centre -/
