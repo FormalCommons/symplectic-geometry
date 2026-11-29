@@ -207,8 +207,7 @@ theorem delReading_eq_frameChange_smul_comp (hα : IsCircleConnectionForm α) {k
     (D.connectionReading k x s (D.chartTransition k x y w) : StdSpace ι →ₗ[ℝ] ℂ))
     (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
   rw [delReading_apply, D.connectionReading_eq_frameChange_smul_comp hα hk hw hs,
-    PiLp.toLp_apply, ← ContinuousLinearMap.coe_coe (modelDelWith _ _ _), toLinearMap_modelDelWith,
-    ← connectionReading_def]
+    PiLp.toLp_apply, modelDelWith_apply_eq_complexLinearPart, ← connectionReading_def]
   simp_all
 
 /-- Let `α` be a connection form, `k ≥ k₀`, `τ` the transition from the chart centred at `y` to
