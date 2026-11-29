@@ -16,7 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Cutoff
 
 /-!
-# Changing the function of a Weinstein structure near a critical point or a disc
+# Changing the function of a Weinstein structure near a critical point or a compact set
 
 Let `(ω, X, f)` be a Weinstein structure and `p` a critical point of `f`. Let `f'` be smooth on an
 open `U ∋ p`, with `f' p = f p` and `X` gradient-like for `f'` near `p`. Then for every `ε > 0`
@@ -32,18 +32,18 @@ The last point is the barrier condition: a regular barrier of the constant famil
 stays away from `(f p - ε, f p + ε)` is one of the homotopy, so that it can be glued to others by
 `SymplecticGeometry.IsWeinsteinHomotopy.trans`.
 
-The file also proves the version along a disc `Δ = ι '' closedBall 0 1`. There `X` is
-gradient-like for `f'` near each point of `Δ`, has no zero on `Δ \ O` for an open `O`, and
-`f' = f` on `Δ` and on `U ∩ O`. The homotopy then equals `f` on `O` as well as off a compact
-`C ⊆ U`, ends equal to `f'` near `Δ`, and keeps the values on `C` in the `ε`-thickening of
-`f '' Δ`, with the barrier condition for the regular values of `f` outside that thickening.
+The file also proves the version near a compact set `K ⊆ U`, such as a disc. There `X` is
+gradient-like for `f'` near each point of `K`, has no zero on `K \ O` for an open `O`, and
+`f' = f` on `K` and on `U ∩ O`. The homotopy then equals `f` on `O` as well as off a compact
+`C ⊆ U`, ends equal to `f'` near `K`, and keeps the values on `C` in the `ε`-thickening of
+`f '' K`, with the barrier condition for the regular values of `f` outside that thickening.
 
 ## Main results
 
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhds`: the
   homotopy of functions near a critical point, with the form and the field fixed.
-* `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_image_closedBall`: the
-  version along a disc, in the namespace `SymplecticGeometry`.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet`: the
+  version near a compact set.
 
 ## Implementation notes
 
@@ -65,14 +65,15 @@ barrier of the homotopy is that of the constant family
 (`SymplecticGeometry.IsWeinsteinHomotopy.refl`), with its first terms dropped so that every term
 is at least `f p + ε`; it is constant in `t`.
 
-Along a disc the family is `G t = f + t β (f' - f)`, for a cut-off `β` equal to `1` near `Δ`.
+Near a compact set `K` the family is `G t = f + t β (f' - f)`, for a cut-off `β` equal to `1`
+near `K`.
 Its differential is `(1 - t β) df + t β df' + t (f' - f) dβ`. Measured in a smooth metric
 (`TauCeti.nonempty_contMDiffRiemannianMetric`), the last term is small for the cut-off of
-`IsCompact.exists_cutoff_of_forall_eq_zero`, since `f' - f` vanishes on `Δ`, and it vanishes
+`IsCompact.exists_cutoff_of_forall_eq_zero`, since `f' - f` vanishes on `K`, and it vanishes
 on `O`. So `SymplecticGeometry.exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`
-keeps `X` gradient-like for `G t` near `Δ`; off the support of `β`, `G t = f`. The support
+keeps `X` gradient-like for `G t` near `K`; off the support of `β`, `G t = f`. The support
 of `β` is chosen so small that `f` has no critical point there outside `O`, and that `f` and
-`f' - f` stay within `ε / 2` of `f '' Δ` and of `0`. Since `X` is gradient-like for both `f`
+`f' - f` stay within `ε / 2` of `f '' K` and of `0`. Since `X` is gradient-like for both `f`
 and `G t` there, they have the same critical points, near which `G t = f`. The rest is as
 above.
 
@@ -165,38 +166,32 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhds [T2Space M]
   · exact (tendsto_add_atTop_nat N).eventually (hc.eventually_le C)
   · exact hreg _ (hc.isRegularValue _ t) (fun h ↦ h.2.not_ge (hN _ (by omega) t)) t
 
-/-- **Changing the function of a Weinstein structure along a disc.** Let `(ω, X, f)` be a
-Weinstein structure on a Hausdorff manifold, `U` an open set, and `Δ = ι '' closedBall 0 1` the
-image of the closed unit ball of a finite-dimensional real normed space under a continuous map
-`ι`, with `Δ ⊆ U`. Let `O` be an open set such that `X` has no zero on `Δ \ O`, and `f'` a
-function smooth on `U` such that `X` is gradient-like for `f'` near each point of `Δ`, and
-`f' = f` on `Δ` and on `U ∩ O`. Then for every `ε > 0` there are a family `G t`, `t ∈ [0, 1]`,
+/-- **Changing the function of a Weinstein structure near a compact set.** Let `(ω, X, f)` be a
+Weinstein structure on a Hausdorff manifold, `U` an open set, and `K ⊆ U` a compact set, such as
+a disc. Let `O` be an open set such that `X` has no zero on `K \ O`, and `f'` a function smooth
+on `U` such that `X` is gradient-like for `f'` near each point of `K`, and `f' = f` on `K` and
+on `U ∩ O`. Then for every `ε > 0` there are a family `G t`, `t ∈ [0, 1]`,
 of functions such that `(ω, X, G t)` is a Weinstein homotopy with the form and the field fixed,
 and a compact `C ⊆ U`, such that `G 0 = f`, every `G t` equals `f` off `C` and on `O`, `G 1`
-equals `f'` near `Δ`, every `G t` maps `C` into the `ε`-thickening of `f '' Δ`, every critical
+equals `f'` near `K`, every `G t` maps `C` into the `ε`-thickening of `f '' K`, every critical
 point of `G t` in `C` is a critical point of `f`, and every regular value of `f` outside that
 thickening is a regular value of every `G t`. -/
-theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_image_closedBall [T2Space M]
+theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
     (hW : IsWeinsteinStructure ω X f) {U : Set M} (hU : IsOpen U) {f' : M → ℝ}
     (hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f' U)
-    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] {ι : F → M}
-    (hι : Continuous ι) (hΔ : ι '' closedBall 0 1 ⊆ U) {O : Set M} (hO : IsOpen O)
-    (hX₀ : ∀ x ∈ ι '' closedBall 0 1 \ O, X x ≠ 0)
-    (hf'X : ∀ x ∈ ι '' closedBall 0 1, IsGradientLikeAt f' X x)
-    (hf'Δ : ∀ x ∈ ι '' closedBall 0 1, f' x = f x) (hf'O : ∀ x ∈ U ∩ O, f' x = f x)
+    {K : Set M} (hK : IsCompact K) (hKU : K ⊆ U) {O : Set M} (hO : IsOpen O)
+    (hX₀ : ∀ x ∈ K \ O, X x ≠ 0) (hf'X : ∀ x ∈ K, IsGradientLikeAt f' X x)
+    (hf'K : ∀ x ∈ K, f' x = f x) (hf'O : ∀ x ∈ U ∩ O, f' x = f x)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ G : unitInterval → M → ℝ, IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ X) G ∧ G 0 = f ∧
       ∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ (∀ t, EqOn (G t) f Cᶜ) ∧ (∀ t, EqOn (G t) f O) ∧
-        G 1 =ᶠ[𝓝ˢ (ι '' closedBall 0 1)] f' ∧
-        (∀ t, G t '' C ⊆ thickening ε (f '' (ι '' closedBall 0 1))) ∧
+        G 1 =ᶠ[𝓝ˢ K] f' ∧ (∀ t, G t '' C ⊆ thickening ε (f '' K)) ∧
         (∀ t, ∀ x ∈ C, x ∈ criticalPoints 𝓘(ℝ, E) (G t) → x ∈ criticalPoints 𝓘(ℝ, E) f) ∧
-        ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ thickening ε (f '' (ι '' closedBall 0 1)) →
+        ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ thickening ε (f '' K) →
           ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (G t) c := by
   have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
   have hf := hW.isGeneralizedMorse.contMDiff
-  set Δ := ι '' closedBall (0 : F) 1
-  set S := f '' Δ
-  have hΔc : IsCompact Δ := (isCompact_closedBall 0 1).image hι
+  set S := f '' K
   have hh : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (f' - f) U := hf'.sub hf.contMDiffOn
   have hha (x : M) (hx : x ∈ U) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (f' - f) x :=
     (hh x hx).contMDiffAt (hU.mem_nhds hx)
@@ -212,9 +207,9 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_image_closedBall [T2Space
     Bundle.instIsContMDiffRiemannianBundle g
   have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E))
     (n := (⊤ : ℕ∞)) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
-  -- Near `Δ`, `X` stays gradient-like for small perturbations of convex combinations of `f`, `f'`.
-  obtain ⟨V, hV, hΔV, δ, hδ, hgl⟩ := exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le
-    g hΔc hO (fun x _ ↦ hW.isGradientLike.isGradientLikeAt x) hf'X
+  -- Near `K`, `X` stays gradient-like for small perturbations of convex combinations of `f`, `f'`.
+  obtain ⟨V, hV, hKV, δ, hδ, hgl⟩ := exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le
+    g hK hO (fun x _ ↦ hW.isGradientLike.isGradientLikeAt x) hf'X
     (fun x _ ↦ (hW.contMDiff_field x).of_le (by simp)) hX₀
   -- The open set in which the cut-off lives: there `f` has no critical point off `O`, and the
   -- values of `f` and `f' - f` stay close to `S` and to `0`.
@@ -224,18 +219,18 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_image_closedBall [T2Space
     ((hV.inter (hW.isGeneralizedMorse.isClosed_criticalPoints.isOpen_compl.union hO)).inter
       (isOpen_thickening.preimage hf.continuous)).inter
       (hh.continuousOn.isOpen_inter_preimage hU isOpen_ball)
-  have hΔW : Δ ⊆ W := fun x hx ↦ by
-    refine ⟨⟨⟨hΔV hx, ?_⟩, self_subset_thickening (by positivity) _ (mem_image_of_mem f hx)⟩,
-      hΔ hx, ?_⟩
+  have hKW : K ⊆ W := fun x hx ↦ by
+    refine ⟨⟨⟨hKV hx, ?_⟩, self_subset_thickening (by positivity) _ (mem_image_of_mem f hx)⟩,
+      hKU hx, ?_⟩
     · by_cases hxO : x ∈ O
       · exact .inr hxO
       · exact .inl fun hc ↦ hX₀ x ⟨hx, hxO⟩
           (((hW.isGradientLike.isGradientLikeAt x).eq_zero_iff).2 hc)
-    · simp [hf'Δ x hx, half_pos hε]
-  -- A cut-off `β`, equal to `1` near `Δ`, with `|f' - f| ‖dβ‖ ≤ δ`.
+    · simp [hf'K x hx, half_pos hε]
+  -- A cut-off `β`, equal to `1` near `K`, with `|f' - f| ‖dβ‖ ≤ δ`.
   obtain ⟨β, hβs, hβI, hβ1, hβc, hβW, hβh⟩ :=
-    hΔc.exists_cutoff_of_forall_eq_zero hU hΔ (hh.of_le (by simp))
-      (fun x hx ↦ sub_eq_zero.2 (hf'Δ x hx)) hδ hWo hΔW
+    hK.exists_cutoff_of_forall_eq_zero hU hKU (hh.of_le (by simp))
+      (fun x hx ↦ sub_eq_zero.2 (hf'K x hx)) hδ hWo hKW
   have hβU {x : M} (hx : x ∈ tsupport β) : x ∈ U := (hβW hx).2.1
   have hβa (x : M) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) β x := (hβs x).mdifferentiableAt (by simp)
   have hdβ (x : M) (hx : x ∉ tsupport β) : mvfderiv 𝓘(ℝ, E) β x = 0 := by
@@ -326,23 +321,21 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_image_closedBall [T2Space
   have himg (t : unitInterval) : G t '' tsupport β ⊆ thickening ε S := by
     rintro _ ⟨x, hx, rfl⟩
     have hxW := hβW hx
-    obtain ⟨z, hz, hdz⟩ := mem_thickening_iff.1 hxW.1.2
     have hh' : |f' x - f x| < ε / 2 := by simpa using hxW.2.2
     have hle : |t * (β x * (f' x - f x))| ≤ |f' x - f x| := by
       rw [abs_mul, abs_mul, abs_of_nonneg (unitInterval.nonneg t), abs_of_nonneg (hβI x).1,
         ← mul_assoc]
       exact mul_le_of_le_one_left (abs_nonneg _)
         ((mul_le_of_le_one_left (hβI x).1 (unitInterval.le_one t)).trans (hβI x).2)
-    refine mem_thickening_iff.2 ⟨z, hz, ?_⟩
-    rw [Real.dist_eq] at hdz ⊢
-    rw [hGapp, show f x + t * (β x * (f' x - f x)) - z = (f x - z) + t * (β x * (f' x - f x))
-      by ring]
-    linarith [abs_add_le (f x - z) (t * (β x * (f' x - f x)))]
+    rw [← add_halves ε]
+    refine thickening_thickening_subset (ε / 2) (ε / 2) S (mem_thickening_iff.2 ⟨f x, hxW.1.2, ?_⟩)
+    rw [Real.dist_eq, hGapp, add_sub_cancel_left]
+    exact hle.trans_lt hh'
   have hreg (c : ℝ) (hc : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c) (hcε : c ∉ thickening ε S)
       (t : unitInterval) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (G t) c :=
     hc.of_eqOn_compl (isClosed_tsupport β) (hGC t) fun h ↦ hcε (himg t h)
   -- The regular barrier of the constant family, from the first term above the thickening on.
-  obtain ⟨B, hB⟩ := (hΔc.image hf.continuous).isBounded.thickening.bddAbove
+  obtain ⟨B, hB⟩ := (hK.image hf.continuous).isBounded.thickening.bddAbove
   obtain ⟨c, hc⟩ := (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier
   obtain ⟨N, hN⟩ := (hc.eventually_le (B + 1)).exists_forall_of_atTop
   refine ⟨G, ⟨isSmoothFamily_const ω, hW.contMDiff_field.comp contMDiff_snd, hGs, hWt,
