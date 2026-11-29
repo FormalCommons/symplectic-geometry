@@ -45,6 +45,8 @@ approximates `f` by `Df(a)` with the uniform constant `c ρ` on the whole ball, 
 * `exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq`: in the same setting, a
   radius `r` that depends only on `c`, `δ` and the radius of the ball where the bounds hold, and
   serves every such `f` at once; this is the form a family of maps with uniform bounds uses.
+* `exists_pos_forall_exists_mem_closedBall_of_eq_zero_iff_of_finrank_eq`: the same, read
+  through a predicate that agrees with the vanishing of `f` on the ball of radius `r`.
 * `eq_of_apply_eq_zero_of_norm_fderiv_sub_le`: the uniqueness alone, without completeness.
 * `SymplecticGeometry.exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt`,
   `SymplecticGeometry.existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt` and their
@@ -339,6 +341,30 @@ theorem exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq
   have hrR : closedBall a r ⊆ closedBall a R := closedBall_subset_closedBall (min_le_left _ _)
   exact exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq hEF hc hδ hbelow
     (fun x hx ↦ hf x (hrR hx)) (fun x hx ↦ hf' x (hrR hx)) hfa hcr
+
+/-- `exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq`, read through a predicate
+`p` that agrees with `f x = 0` on `closedBall a r`, such as the vanishing of a section at the
+point that `x` stands for in a chart. With `R`, `c`, `δ` and `r` as there, every `f` with the
+same bounds and `‖f a‖ ≤ δ r / 2` has a point `x` with `‖x - a‖ ≤ 2 δ⁻¹ ‖f a‖` where `p`
+holds, and every point of `closedBall a r` where `p` holds is `x`. -/
+theorem exists_pos_forall_exists_mem_closedBall_of_eq_zero_iff_of_finrank_eq
+    [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] (hEF : finrank ℝ E = finrank ℝ F)
+    {R c δ : ℝ} (hR : 0 < R) (hc : 0 ≤ c) (hδ : 0 < δ) :
+    ∃ r > 0, r ≤ R ∧ ∀ (f : E → F) (a : E) (p : E → Prop),
+      (∀ v, δ * ‖v‖ ≤ ‖fderiv ℝ f a v‖) →
+      (∀ x ∈ closedBall a R, DifferentiableAt ℝ f x) →
+      (∀ x ∈ closedBall a R, ‖fderiv ℝ f x - fderiv ℝ f a‖ ≤ c * ‖x - a‖) →
+      ‖f a‖ ≤ δ * r / 2 → (∀ x ∈ closedBall a r, f x = 0 ↔ p x) →
+      ∃ x ∈ closedBall a (2 * δ⁻¹ * ‖f a‖), p x ∧ ∀ y ∈ closedBall a r, p y → y = x := by
+  obtain ⟨r, hr, hrR, hball⟩ :=
+    exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq hEF hR hc hδ
+  refine ⟨r, hr, hrR, fun f a p hbelow hf hf' hfa hp ↦ ?_⟩
+  obtain ⟨x, hx, hx0, huniq⟩ := hball f a hbelow hf hf' hfa
+  -- The zero `x` lies in `closedBall a r`, where `p` is the vanishing of `f`.
+  obtain ⟨x', ⟨hx'r, hx'0⟩, -⟩ :=
+    existsUnique_mem_closedBall_eq_zero_of_exists hδ hfa ⟨x, hx, hx0, huniq⟩
+  have hxr : x ∈ closedBall a r := huniq x' hx'r hx'0 ▸ hx'r
+  exact ⟨x, hx, (hp x hxr).1 hx0, fun y hy hpy ↦ huniq y hy ((hp y hy).2 hpy)⟩
 
 /-- Let `E` and `F` be finite-dimensional of the same dimension, and let `f : E → F` be `C²` on
 the closed unit ball `B = closedBall 0 1`, with second derivative within `B` bounded by `c` on
