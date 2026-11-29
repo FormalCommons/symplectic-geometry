@@ -406,14 +406,12 @@ theorem struweShape_sub_struweShape_one_mem_Icc (hK : 1 ≤ K) (c : ℝ) {r : �
     rw [div_one] at hT
     exact hT.sub h
   have hf : AntitoneOn f (Ici 1) := by
-    refine antitoneOn_of_deriv_nonpos (convex_Ici 1) ?_ ?_ ?_
-    · exact (continuousOn_struweShape one_pos hK c).sub (by fun_prop)
-    · rw [interior_Ici]
-      exact fun u hu ↦ (hd u hu).differentiableAt.differentiableWithinAt
-    · rw [interior_Ici]
-      intro u (hu : 1 < u)
-      rw [(hd u hu).deriv, sub_nonpos, ← mul_div_assoc]
-      exact one_div_sqrt_log_le hu
+    refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 1)
+      ((continuousOn_struweShape one_pos hK c).sub (by fun_prop))
+      (fun u hu ↦ (hd u (by rwa [interior_Ici, mem_Ioi] at hu)).hasDerivWithinAt) fun u hu ↦ ?_
+    rw [interior_Ici, mem_Ioi] at hu
+    rw [sub_nonpos, ← mul_div_assoc]
+    exact one_div_sqrt_log_le hu
   have h := hf self_mem_Ici hr hr
   simp only [f, one_pow, sub_self, sqrt_zero, mul_zero, sub_zero] at h
   linarith
