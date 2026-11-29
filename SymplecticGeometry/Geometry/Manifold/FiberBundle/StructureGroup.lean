@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import TauCeti.Geometry.Diffeomorphism.Group
 public import TauCeti.Topology.FiberBundle.Associated.Basic
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Topology.FiberBundle.Trivialization
 
 /-!
@@ -21,6 +22,8 @@ to a chart of `A'`, over a point of both base sets, is (the underlying map of) a
 An atlas *has structure group `H`* when it is compatible with itself through `H`.
 A trivialization `e` of `proj` is compatible with `A` through `H` when its coordinate changes
 to the charts of `A` lie in `H`; every chart of an atlas with structure group `H` is.
+Over `ℝ` and for smooth maps, `Bundle.Trivialization.IsContMDiffCoordChangeMem` adds to this that
+`e` is smooth on its source and its inverse smooth on its target.
 
 Compatibility through `H` is symmetric and transitive, so it is an equivalence relation on the
 atlases with structure group `H`. Any two `C^n` atlases are compatible through the whole group.
@@ -38,6 +41,8 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
 * `TauCeti.MapFiber.Atlas.CoordChangeMem A A' H`: the coordinate changes from `A` to `A'` lie
   in `H`, that is, every chart of `A` is compatible with `A'` through `H`.
 * `TauCeti.MapFiber.Atlas.HasStructureGroup A H`: the atlas `A` has structure group `H`.
+* `Bundle.Trivialization.IsContMDiffCoordChangeMem I J e A K`: the trivialization `e` is smooth
+  on its source, its inverse is smooth on its target, and it is compatible with `A` through `K`.
 
 ## Main results
 
@@ -56,6 +61,9 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
   structure group `H` for every subgroup `H`, since its coordinate changes are the identity.
 * `TauCeti.AssociatedBundle.hasStructureGroup_mapFiberAtlas`: the atlas of an associated bundle
   has structure group any subgroup containing the action of its structure group.
+* `Bundle.Trivialization.IsContMDiffCoordChangeMem.transFiberwiseHomeomorph`: following such a
+  trivialization by the inverse of a smooth homeomorphism `(x, v) ↦ (x, χ x v)` of `U × Z` with
+  `χ x ∈ K` keeps the three properties.
 
 ## Implementation notes
 
@@ -268,5 +276,99 @@ theorem hasStructureGroup_mapFiberAtlas {H : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)
     Diffeomorph.smul_apply]
 
 end TauCeti.AssociatedBundle
+
+/-! ### Smooth trivializations compatible with an atlas through a subgroup -/
+
+section IsContMDiffCoordChangeMem
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {G : Type*} [TopologicalSpace G] {J : ModelWithCorners ℝ F G}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace G B]
+  {EZ : Type*} [NormedAddCommGroup EZ] [NormedSpace ℝ EZ]
+  {HZ : Type*} [TopologicalSpace HZ] {IZ : ModelWithCorners ℝ EZ HZ}
+  {Z : Type*} [TopologicalSpace Z] [ChartedSpace HZ Z]
+  {p : M → B} {A : TauCeti.MapFiber.Atlas Z p} {K : Subgroup (Z ≃ₘ⟮IZ, IZ⟯ Z)}
+
+/-- A trivialization `e` of `p` is *smooth and compatible with `A` through `K`* when it is smooth
+on its source, its inverse is smooth on its target, and its coordinate changes with the charts of
+`A` lie in `K` (`Bundle.Trivialization.CoordChangeMem`). The models with corners `I` of the total
+space and `J` of the base are explicit; that of the fibre is the one of `K`. -/
+structure Bundle.Trivialization.IsContMDiffCoordChangeMem (I : ModelWithCorners ℝ E H)
+    (J : ModelWithCorners ℝ F G) (e : Trivialization Z p) (A : TauCeti.MapFiber.Atlas Z p)
+    (K : Subgroup (Z ≃ₘ⟮IZ, IZ⟯ Z)) : Prop where
+  /-- The trivialization is smooth on its source. -/
+  contMDiffOn : ContMDiffOn I (J.prod IZ) ∞ e e.source
+  /-- The inverse of the trivialization is smooth on its target. -/
+  contMDiffOn_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target
+  /-- The coordinate changes with the charts of `A` lie in `K`. -/
+  coordChangeMem : e.CoordChangeMem A K
+
+variable {e : Trivialization Z p}
+
+/-- A trivialization is smooth and compatible with `A` through `K` exactly when it is smooth on
+its source, its inverse is smooth on its target, and its coordinate changes with `A` lie in `K`. -/
+theorem Bundle.Trivialization.isContMDiffCoordChangeMem_iff :
+    e.IsContMDiffCoordChangeMem I J A K ↔ ContMDiffOn I (J.prod IZ) ∞ e e.source ∧
+      ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target ∧
+      e.CoordChangeMem A K :=
+  ⟨fun h ↦ ⟨h.contMDiffOn, h.contMDiffOn_symm, h.coordChangeMem⟩,
+    fun h ↦ ⟨h.1, h.2.1, h.2.2⟩⟩
+
+/-- The restriction of a smooth trivialization compatible with `A` through `K` to an open set of
+the base is again smooth and compatible with `A` through `K`. -/
+theorem Bundle.Trivialization.IsContMDiffCoordChangeMem.restrOpen
+    (he : e.IsContMDiffCoordChangeMem I J A K) {s : Set B} (hs : IsOpen s) :
+    (e.restrOpen s hs).IsContMDiffCoordChangeMem I J A K :=
+  ⟨e.contMDiffOn_restrOpen hs he.contMDiffOn, e.contMDiffOn_restrOpen_symm hs he.contMDiffOn_symm,
+    he.coordChangeMem.restrOpen hs⟩
+
+/-- The gluing `Bundle.Trivialization.glueOfEqOn` of two smooth trivializations compatible with
+`A` through `K`, over open sets of their base sets on whose overlap they agree, is again smooth
+and compatible with `A` through `K`. -/
+theorem Bundle.Trivialization.IsContMDiffCoordChangeMem.glueOfEqOn
+    {e' : Trivialization Z p} {U U' : Set B} (hU : IsOpen U) (hU' : IsOpen U')
+    (hUe : U ⊆ e.baseSet) (hUe' : U' ⊆ e'.baseSet)
+    (heq : EqOn e e' (p ⁻¹' (U ∩ U'))) (he : e.IsContMDiffCoordChangeMem I J A K)
+    (he' : e'.IsContMDiffCoordChangeMem I J A K) :
+    (e.glueOfEqOn e' hU hU' hUe hUe' heq).IsContMDiffCoordChangeMem I J A K :=
+  ⟨e.contMDiffOn_glueOfEqOn e' hU hU' hUe hUe' heq he.contMDiffOn he'.contMDiffOn,
+    e.contMDiffOn_glueOfEqOn_symm e' hU hU' hUe hUe' heq he.contMDiffOn_symm
+      he'.contMDiffOn_symm,
+    he.coordChangeMem.glueOfEqOn hU hU' hUe hUe' heq he'.coordChangeMem⟩
+
+/-- Let `e` be a smooth trivialization compatible with `A` through `K`, `U` an open subset of its
+base set, and `Φ` a homeomorphism of `U × Z` of the form `Φ (x, v) = (x, χ x v)` for a family
+`χ : U → K`. If `Φ` and its inverse are smooth, then `e` followed by the inverse of `Φ`
+(`Bundle.Trivialization.transFiberwiseHomeomorph`) is smooth and compatible with `A` through
+`K`: its coordinate change with a chart of `A` over `x` is `χ x` followed by that of `e`. -/
+theorem Bundle.Trivialization.IsContMDiffCoordChangeMem.transFiberwiseHomeomorph
+    (he : e.IsContMDiffCoordChangeMem I J A K)
+    {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ e.baseSet) {Φ : U × Z ≃ₜ U × Z}
+    {χ : U → K} (hχ : ∀ q, Φ q = (q.1, (χ q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) q.2))
+    (hΦ : ContMDiff (J.prod IZ) (J.prod IZ) ∞ Φ)
+    (hΦ_symm : ContMDiff (J.prod IZ) (J.prod IZ) ∞ Φ.symm) :
+    (e.transFiberwiseHomeomorph hU Φ.symm
+      (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hχ)).IsContMDiffCoordChangeMem I J A K := by
+  refine ⟨e.contMDiffOn_transFiberwiseHomeomorph hU Φ.symm _ he.contMDiffOn hΦ_symm,
+    e.contMDiffOn_transFiberwiseHomeomorph_symm hU Φ.symm _ he.contMDiffOn_symm hΦ,
+    Trivialization.coordChangeMem_iff.2 fun y x hx hy ↦ ?_⟩
+  rw [Trivialization.transFiberwiseHomeomorph_baseSet] at hx
+  obtain ⟨k, hk, hk'⟩ := Trivialization.coordChangeMem_iff.1 he.coordChangeMem y x (hU hx) hy
+  refine ⟨k * χ ⟨x, hx⟩, K.mul_mem hk (χ _).property, ?_⟩
+  rw [Trivialization.coordChange_transFiberwiseHomeomorph_symm_left e hU
+      (χ := fun q ↦ (χ q : Z ≃ₘ⟮IZ, IZ⟯ Z).toHomeomorph) hχ _ hx,
+    Diffeomorph.coe_mul, hk', Diffeomorph.coe_toHomeomorph]
+
+/-- Every chart of a smooth atlas with structure group `K` is a smooth trivialization compatible
+with the atlas through `K`. -/
+theorem TauCeti.MapFiber.Atlas.IsContMDiff.isContMDiffCoordChangeMem_trivAt
+    (hA : A.IsContMDiff ∞ J IZ I) (hAK : A.HasStructureGroup K) (b : B) :
+    (A.trivAt b).IsContMDiffCoordChangeMem I J A K :=
+  ⟨hA.contMDiffOn_trivAt b, hA.contMDiffOn_trivAt_symm b, hAK.coordChangeMem_trivAt b⟩
+
+end IsContMDiffCoordChangeMem
 
 end
