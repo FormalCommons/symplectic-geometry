@@ -371,11 +371,8 @@ private theorem one_le_norm_delFunction_mul {k : ℕ}
     exact smul_left_injective ℂ hne (h1.trans (one_smul ℂ _).symm)
   have hnw : ‖w‖ = ‖(s y).1‖ := by simp [w]
   calc (1 : ℝ) = ‖J.delFunction (pencilQuotient k s) y (g w)‖ := by rw [hone, norm_one]
-    _ ≤ ‖J.delFunction (pencilQuotient k s) y‖ * ‖g w‖ := (J.delFunction _ y).le_opNorm _
-    _ ≤ ‖J.delFunction (pencilQuotient k s) y‖ * (‖g‖ * ‖(s y).1‖) := by
-        gcongr
-        rw [← hnw]
-        exact g.le_opNorm w
+    _ ≤ ‖J.delFunction (pencilQuotient k s) y‖ * (‖g‖ * ‖(s y).1‖) :=
+        (J.delFunction _ y).le_opNorm_of_le (by rw [← hnw]; exact g.le_opNorm w)
 
 variable [FiniteDimensional ℝ E] [CompactSpace M]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
