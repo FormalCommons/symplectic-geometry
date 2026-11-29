@@ -24,15 +24,17 @@ Facts about real inner product spaces that complement Mathlib's
   absolute value by `R` on the closed ball of radius `r ≥ 0` about `0`, then `r ‖w‖ ≤ R`.
   It follows from Tau Ceti's `StrongDual.re_apply_add_mul_norm_le_iff`, applied to the
   functionals `⟪·, w⟫` and `⟪·, -w⟫`, whose norms are `‖w‖`.
-* `real_inner_I_smul_self_eq_zero`, `real_inner_complex_smul_self`,
+* `real_inner_complex_smul_right`, `real_inner_complex_smul_self`,
   `real_inner_I_smul_complex_smul`: on a complex normed space
   whose norm comes from a real inner product, such as a fibre of a Hermitian vector bundle,
-  multiplication by `i` is an isometry, so `⟪i • u, u⟫ = 0`, `⟪c • u, u⟫ = re c * ‖u‖ ^ 2` and
+  `⟪u, c • v⟫ = re c * ⟪u, v⟫ - im c * ⟪i • u, v⟫`, `⟪c • u, u⟫ = re c * ‖u‖ ^ 2` and
   `⟪i • u, c • u⟫ = im c * ‖u‖ ^ 2`.
   They complement Mathlib's `real_inner_smul_self_left` and `real_inner_I_smul_self`, which is
-  stated only for the real inner product `Inner.rclikeToReal`.
-* `real_inner_complex_smul_right`: on such a space,
-  `⟪u, c • v⟫ = re c * ⟪u, v⟫ - im c * ⟪i • u, v⟫`.
+  stated only for the real inner product `Inner.rclikeToReal`. Multiplication by `i` is the
+  orthogonal almost complex structure `TauCeti.AlmostComplexStructure.ofComplexModule`
+  (Tau Ceti's `real_inner_ofComplexModule_ofComplexModule`), and the proofs rest on Tau Ceti's
+  `TauCeti.real_inner_I_smul_left`, `TauCeti.AlmostComplexStructure.inner_apply_self` and
+  `Complex.re_smul_add_im_smul`.
 * `norm_add_I_smul_eq_norm_sub_I_smul`: on such a space of complex dimension one, if `a` and `b`
   are orthogonal to a nonzero `u`, then `‖a + i • b‖ = ‖a - i • b‖`.
 * `eq_I_mul_real_inner_smul_of_real_inner_eq_zero`: on such a space of complex dimension one, a
@@ -97,34 +99,28 @@ theorem mul_norm_le_of_abs_inner_add_le {w : E} {c r R : ℝ} (hr : 0 ≤ r)
 section ComplexScalars
 
 open scoped RealInnerProductSpace
+open TauCeti.AlmostComplexStructure
 
 variable {L : Type*} [NormedAddCommGroup L] [InnerProductSpace ℝ L] [NormedSpace ℂ L]
-
-/-- In a complex normed space whose norm comes from a real inner product, `i • u` is orthogonal
-to `u`: multiplication by `i` is an isometry, so `‖i • u + u‖ = ‖i • u - u‖`. -/
-theorem real_inner_I_smul_self_eq_zero (u : L) : ⟪Complex.I • u, u⟫ = 0 := by
-  have h : ‖Complex.I • u + u‖ = ‖Complex.I • u - u‖ := by
-    rw [show Complex.I • u + u = (Complex.I + 1) • u by rw [add_smul, one_smul],
-      show Complex.I • u - u = (Complex.I - 1) • u by rw [sub_smul, one_smul], norm_smul,
-      norm_smul, ← Complex.norm_conj (Complex.I + 1), map_add, Complex.conj_I, map_one, ← norm_neg]
-    ring_nf
-  have h₁ := real_inner_eq_norm_add_mul_self_sub_norm_mul_self_sub_norm_mul_self_div_two
-    (Complex.I • u) u
-  have h₂ := real_inner_eq_norm_mul_self_add_norm_mul_self_sub_norm_sub_mul_self_div_two
-    (Complex.I • u) u
-  rw [h] at h₁
-  linarith
 
 variable [IsScalarTower ℝ ℂ L]
 
 /-- In a complex normed space whose norm comes from a real inner product, the real inner product
+of `u` with `c • v` is `re c * ⟪u, v⟫ - im c * ⟪i • u, v⟫`. -/
+theorem real_inner_complex_smul_right (c : ℂ) (u v : L) :
+    ⟪u, c • v⟫ = c.re * ⟪u, v⟫ - c.im * ⟪Complex.I • u, v⟫ := by
+  rw [← Complex.re_smul_add_im_smul c v, inner_add_right, real_inner_smul_right,
+    real_inner_smul_right, TauCeti.real_inner_I_smul_left
+      fun x y ↦ by simpa using real_inner_ofComplexModule_ofComplexModule x y]
+  ring
+
+/-- In a complex normed space whose norm comes from a real inner product, the real inner product
 of `c • u` with `u` is `re c * ‖u‖ ^ 2`. -/
 theorem real_inner_complex_smul_self (c : ℂ) (u : L) : ⟪c • u, u⟫ = c.re * ‖u‖ ^ 2 := by
-  have hr (r : ℝ) (w : L) : (r : ℂ) • w = r • w := by simpa using algebraMap_smul ℂ r w
-  conv_lhs => rw [← Complex.re_add_im c, add_smul, mul_comm, ← smul_smul, smul_comm, hr, hr,
-    inner_add_left, real_inner_smul_left, real_inner_smul_left, real_inner_I_smul_self_eq_zero,
-    real_inner_self_eq_norm_sq]
-  simp
+  have h : ⟪Complex.I • u, u⟫ = 0 := by
+    simpa using (ofComplexModule L).inner_apply_self real_inner_ofComplexModule_ofComplexModule u
+  rw [real_inner_comm, real_inner_complex_smul_right, real_inner_self_eq_norm_sq, h, mul_zero,
+    sub_zero]
 
 /-- In a complex normed space whose norm comes from a real inner product, the real inner product
 of `i • u` with `c • u` is `im c * ‖u‖ ^ 2`. -/
@@ -134,16 +130,6 @@ theorem real_inner_I_smul_complex_smul (c : ℂ) (u : L) :
     rw [smul_smul, mul_assoc, neg_mul, Complex.I_mul_I, neg_neg, mul_one],
     real_inner_complex_smul_self, norm_smul, Complex.norm_I, one_mul]
   simp
-
-/-- In a complex normed space whose norm comes from a real inner product, the real inner product
-of `u` with `c • v` is `re c * ⟪u, v⟫ - im c * ⟪i • u, v⟫`. -/
-theorem real_inner_complex_smul_right (c : ℂ) (u v : L) :
-    ⟪u, c • v⟫ = c.re * ⟪u, v⟫ - c.im * ⟪Complex.I • u, v⟫ := by
-  rw [← Complex.re_smul_add_im_smul c v, inner_add_right, real_inner_smul_right,
-    real_inner_smul_right, TauCeti.real_inner_I_smul_left
-      fun x y ↦ by
-        simpa using TauCeti.AlmostComplexStructure.real_inner_ofComplexModule_ofComplexModule x y]
-  ring
 
 /-- Let `L` be a complex line whose norm comes from a real inner product. If `a` and `b` are both
 orthogonal to a nonzero `u`, then `‖a + i • b‖ = ‖a - i • b‖`: both are imaginary multiples of
@@ -186,14 +172,11 @@ theorem eq_real_inner_smul_add_real_inner_I_smul_smul (hL : Module.finrank ℂ L
     rintro rfl
     simp at hu
   obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' u hu0).1 hL w
-  have hr (r : ℝ) (w : L) : (r : ℂ) • w = r • w := by simpa using algebraMap_smul ℂ r w
   have h₁ : ⟪u, c • u⟫ = c.re := by
     rw [real_inner_comm, real_inner_complex_smul_self, hu, one_pow, mul_one]
   have h₂ : ⟪Complex.I • u, c • u⟫ = c.im := by
     rw [real_inner_I_smul_complex_smul, hu, one_pow, mul_one]
-  rw [h₁, h₂, ← hr, ← hr, smul_smul, ← add_smul]
-  congr 1
-  apply Complex.ext <;> simp
+  rw [h₁, h₂, Complex.re_smul_add_im_smul]
 
 /-- In a complex normed space whose norm comes from a real inner product, let `u` be a vector.
 For real numbers `a`, `b`, `c`, `d`,
@@ -204,7 +187,7 @@ theorem real_inner_I_smul_smul_add_smul (u : L) (a b c d : ℝ) :
   have h1 : ⟪u, u⟫ = ‖u‖ ^ 2 := real_inner_self_eq_norm_sq u
   have h2 : ⟪Complex.I • u, Complex.I • u⟫ = ‖u‖ ^ 2 := by
     rw [real_inner_self_eq_norm_sq, norm_smul, Complex.norm_I, one_mul]
-  have h3 : ⟪Complex.I • u, u⟫ = 0 := real_inner_I_smul_self_eq_zero u
+  have h3 : ⟪Complex.I • u, u⟫ = 0 := by simpa using real_inner_complex_smul_self Complex.I u
   have h4 : ⟪u, Complex.I • u⟫ = 0 := by rw [real_inner_comm, h3]
   rw [smul_add, smul_comm Complex.I a, smul_comm Complex.I b, smul_smul, Complex.I_mul_I,
     neg_one_smul, smul_neg]
