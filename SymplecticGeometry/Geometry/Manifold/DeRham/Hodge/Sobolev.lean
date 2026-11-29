@@ -533,9 +533,9 @@ theorem L2Form.exists_norm_localize_le_mul_sum_norm_localizeCoord [Fintype κ] :
     simp only [Q, ContinuousLinearMap.comp_apply, hR]
   refine ⟨∑ q, ‖Q q‖, fun u ↦ ?_⟩
   rw [hQ u, Finset.mul_sum]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun q _ ↦ ?_)
-  exact ((Q q).le_opNorm _).trans (mul_le_mul_of_nonneg_right
-    (Finset.single_le_sum (fun i _ ↦ norm_nonneg (Q i)) (Finset.mem_univ q)) (norm_nonneg _))
+  refine norm_sum_le_of_le _ fun q _ ↦ ?_
+  exact (Q q).le_of_opNorm_le
+    (Finset.single_le_sum (fun i _ ↦ norm_nonneg (Q i)) (Finset.mem_univ q)) _
 
 omit [BoundarylessManifold I M] [T2Space M] in
 /-- **The coordinate distribution as a tempered distribution.** On all of `CoordinateSpace n`,
