@@ -301,10 +301,10 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_lt_of_lt {w_Q : ℝ} (hw_Q : 0 < w
     linarith
 
 /-- **The leaf on the straight part.** Under the hypotheses of
-`isConvexShapeOverRAt_cylinderCurve_of_lt_of_lt` but the bound on the curve, let `0 < w` with
-`2 w ≤ δ`. Let `g` and the curve `q u` be `C²` at `R`, and let `g` satisfy the criterion over `R`
-at `R`, with `δ ≤ g R ≤ R / 8 + r₀ + δ` and `|g' R| ≤ 31 / 20`. Then the leaf
-`R ↦ smoothedMin w (g R) (q u R)` satisfies the criterion over `R` at `R`. Where
+`isConvexShapeOverRAt_cylinderCurve_of_lt_of_lt` but the bound on the curve, let `0 ≤ r₀`, and
+let `0 < w` with `2 w ≤ δ`. Let `g` and the curve `q u` be `C²` at `R`, and let `g` satisfy the
+criterion over `R` at `R`, with `δ ≤ g R ≤ R / 8 + r₀ + δ` and `|g' R| ≤ 31 / 20`.
+Then the leaf `R ↦ smoothedMin w (g R) (q u R)` satisfies the criterion over `R` at `R`. Where
 `|q u R - g R| ≤ w`, the curve satisfies it by `isConvexShapeOverRAt_cylinderCurve_of_lt_of_lt`,
 both curves are at least `w`, and `w (|g' R| + 7 / 4) ≤ 2 R`, so
 `isConvexShapeOverRAt_smoothedMin` applies. -/
