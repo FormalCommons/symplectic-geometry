@@ -531,17 +531,16 @@ theorem symplecticSum_neg_one_mem_hyperbolicLiouvilleMatrices {k m : ℕ} :
   simpa using symplecticSum_mem_hyperbolicLiouvilleMatrices hC (zero_mem _) hB
 
 /-- Every matrix of `hyperbolicLiouvilleMatrices k m` is joined in that set to the block-form
-matrix `symplecticSum (fromBlocks (-1) 0 0 (1 - (-1)ᵀ)) ((1 / 2) • 1)`. A path in
-`Matrix.symplecticGroup` from `1` to the conjugating matrix of
-`exists_mem_symplecticGroup_inv_mul_mul_eq_symplecticSum` joins `M` to its block form, and the
-segment of `joinedIn_hyperbolicLiouvilleMatrices_symplecticSum` joins that to the end point. -/
+matrix `symplecticSum (fromBlocks (-1) 0 0 (1 - (-1)ᵀ)) ((1 / 2) • 1)`. -/
 theorem joinedIn_hyperbolicLiouvilleMatrices {k m : ℕ}
     {M : Matrix ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ℝ}
     (hM : M ∈ hyperbolicLiouvilleMatrices k m) :
     JoinedIn (hyperbolicLiouvilleMatrices k m) M
       (symplecticSum (fromBlocks (-1) 0 0 (1 - (-1)ᵀ)) ((1 / 2 : ℝ) • 1)) := by
+  -- A path in `symplecticGroup` from the conjugating matrix `S` to `1` joins `M` to its block
+  -- form `N`, and a straight segment joins `N` to the end point.
   obtain ⟨S, hS, C, B, hC, hB, hBspec, hconj⟩ :=
-    exists_mem_symplecticGroup_inv_mul_mul_eq_symplecticSum hM.1 hM.2.1 hM.2.2
+    exists_mem_symplecticGroup_inv_mul_mul_eq_symplecticSum hM
   set N := symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2 : ℝ) • 1 + B)
   have hN : N ∈ hyperbolicLiouvilleMatrices k m :=
     symplecticSum_mem_hyperbolicLiouvilleMatrices hC hB hBspec

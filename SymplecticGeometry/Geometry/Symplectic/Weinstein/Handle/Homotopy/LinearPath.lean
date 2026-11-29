@@ -91,7 +91,6 @@ theorem conj_complexProdEquiv_modelHandleField :
   obtain ⟨p, rfl⟩ := (complexProdEquiv (Fin k) (Fin m)).surjective z
   simp [LinearEquiv.conj_apply, complexProdEquiv_modelHandleField]
 
-variable (k m) in
 /-- The hyperbolic linear Liouville fields of index `k` on the handle model `ℂᵏ × ℂᵐ`: the
 continuous real-linear maps `A` with `A - ½ • 1` in the symplectic Lie algebra of the constant form
 `Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ`, with no eigenvalue on the imaginary axis (no `v, w`, not both zero,
