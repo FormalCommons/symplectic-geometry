@@ -2908,14 +2908,9 @@ Shared with `atlas/symplectic-fibrations.md`, whose parts extend it.
   in period one: the generator $\xi_1$, the flow of $X_{\xi_1}$ as the
   action of $t\mapsto$ `Circle.exp (2 * π * t)`, of period one, and the
   fixed points of a circle action as the zeros of $X_{\xi_1}$, from Tau
-  Ceti's `TauCeti.globalFlow_fundamentalVectorField`), and
-  `Geometry/Manifold/GroupAction/InvariantPrimitive.lean` (for a compact
-  group, an invariant exact form has an invariant primitive, by averaging
-  a primitive with Tau Ceti's
-  `TauCeti.SmoothForm.measureAverage`, `mpullback_smul_measureAverage` and
-  `mextDerivₗ_measureAverage`).
+  Ceti's `TauCeti.globalFlow_fundamentalVectorField`).
 - **Builds on:** Mathlib, Tau Ceti (fundamental vector fields and their
-  flows, averaging of forms).
+  flows).
 - **Milestones:** none; it serves *Hamiltonian circle actions*, *Minimal
   coupling* and *Equivariant localization*, and the fibrations page.
 - The actions themselves, their fundamental vector fields, orbits, fixed

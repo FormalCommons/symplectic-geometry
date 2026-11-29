@@ -428,7 +428,7 @@ theorem exists_eqOn_bridgeFamily_struweShape {L ℓ₀ M ℓ : ℝ} (hL : 0 ≤ 
       smoothTransition ((ℓ - ℓ₀) / ℓ₀)), 7 * δ / 2, by linarith, fun r hr ↦ ?_⟩
     rw [bridgeLeaf_def, struweLineShape_eq_struweShape hδ ⟨hr.1, hr.2.le⟩,
       hc r ⟨hr.1, by linarith [hr.2]⟩, add_comm (struweShape δ 4 0 r) _,
-      smoothedMax_add_add_right, ← struweShape_add, add_zero]
+      smoothedMax_add_add_right, ← struweShape_eq_add_struweShape_zero]
 
 /-- **The leaves of the bridge family meet the cylinder vertically.** Under the hypotheses of
 `SymplecticGeometry.exists_eqOn_bridgeFamily_struweShape`, the slope of each leaf
