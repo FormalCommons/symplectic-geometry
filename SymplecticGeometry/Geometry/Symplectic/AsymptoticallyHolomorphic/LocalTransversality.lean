@@ -42,8 +42,7 @@ component:
 * `SymplecticGeometry.transversalityMap`, with `transversalityMap_none` and
   `transversalityMap_some`: the map `G` below, and its coordinates.
 * `SymplecticGeometry.contDiffAt_transversalityMap`: `G` is `C¹` where `f` is `C²`.
-* `SymplecticGeometry.norm_wirtingerDeriv_single_le` and
-  `SymplecticGeometry.norm_transversalityMap_le`: the bounds on `∂_j f` and on `|G|`.
+* `SymplecticGeometry.norm_transversalityMap_le`: the bound on `|G|`.
 * `SymplecticGeometry.norm_conjWirtingerDeriv_transversalityMap_le`: the bound on `∂̄G`.
 * `SymplecticGeometry.norm_transversalityMap_sub_le`: the bound on `|G - w|` by the perturbed
   function and its Wirtinger derivative.
@@ -117,27 +116,22 @@ theorem contDiffAt_transversalityMap {f : EuclideanSpace ℂ σ → ℂ}
   · simp only [transversalityMap_some]
     exact hf.wirtingerDeriv_apply (by norm_num) _
 
-/-- If `‖Df(z)‖ ≤ 1`, each Wirtinger derivative `∂_j f(z)` has norm at most one. -/
-theorem norm_wirtingerDeriv_single_le {f : EuclideanSpace ℂ σ → ℂ}
-    {z : EuclideanSpace ℂ σ} (hf1 : ‖fderiv ℝ f z‖ ≤ 1) (j : σ) :
-    ‖wirtingerDeriv f z (EuclideanSpace.single j 1)‖ ≤ 1 := by
-  simpa using (norm_wirtingerDeriv_apply_le f z _).trans
-    (mul_le_mul_of_nonneg_right hf1 (norm_nonneg (EuclideanSpace.single j (1 : ℂ))))
-
 /-- `|transversalityMap f z| ≤ 3 n + 1` where `|f z| ≤ 1`, `‖Df(z)‖ ≤ 1` and `|z| ≤ 2`. -/
 theorem norm_transversalityMap_le {f : EuclideanSpace ℂ σ → ℂ}
     {z : EuclideanSpace ℂ σ} (hf0 : ‖f z‖ ≤ 1) (hf1 : ‖fderiv ℝ f z‖ ≤ 1) (hz : ‖z‖ ≤ 2) :
     ‖transversalityMap f z‖ ≤ 3 * Fintype.card σ + 1 := by
+  have hj (j : σ) : ‖wirtingerDeriv f z (EuclideanSpace.single j 1)‖ ≤ 1 :=
+    (norm_wirtingerDeriv_apply_single_le f z j).trans hf1
   have hnone : ‖transversalityMap f z none‖ ≤ 1 + 2 * Fintype.card σ := by
     rw [transversalityMap_none]
     refine (norm_sub_le _ _).trans (add_le_add hf0 ?_)
     simpa [mul_comm] using norm_sum_le_of_le Finset.univ fun j _ ↦
-      norm_mul_le_of_le ((PiLp.norm_apply_le z j).trans hz) (norm_wirtingerDeriv_single_le hf1 j)
+      norm_mul_le_of_le ((PiLp.norm_apply_le z j).trans hz) (hj j)
   calc _ ≤ ∑ o, ‖transversalityMap f z o‖ := PiLp.norm_le_sum_norm _
     _ = ‖transversalityMap f z none‖ + ∑ j, ‖transversalityMap f z (some j)‖ :=
         Fintype.sum_option _
     _ ≤ (1 + 2 * Fintype.card σ) + ∑ _j : σ, (1 : ℝ) :=
-        add_le_add hnone (Finset.sum_le_sum fun j _ ↦ norm_wirtingerDeriv_single_le hf1 j)
+        add_le_add hnone (Finset.sum_le_sum fun j _ ↦ hj j)
     _ = 3 * Fintype.card σ + 1 := by simp; ring
 
 /-- `∂̄ (transversalityMap f)` is bounded by `(3 n + 1) ε` at a point `z` with `|z| ≤ 2` where
@@ -160,8 +154,8 @@ theorem norm_conjWirtingerDeriv_transversalityMap_le {f : EuclideanSpace ℂ σ 
   have hsome (j : σ) : ‖conjWirtingerDeriv
       (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single j 1)) z v‖ ≤ ε * ‖v‖ := by
     -- `∂̄` of `∂_j f` is `∂_j` of `∂̄f(·) v`, which the `C¹` bound on `∂̄f` controls.
-    rw [← wirtingerDeriv_conjWirtingerDeriv_comm hf]
-    simpa using (norm_wirtingerDeriv_apply_le _ _ (EuclideanSpace.single j (1 : ℂ))).trans
+    simpa using (hf.norm_conjWirtingerDeriv_wirtingerDeriv_apply_apply_le
+      (EuclideanSpace.single j (1 : ℂ)) v).trans
       (mul_le_mul_of_nonneg_right (hε1 v) (norm_nonneg _))
   have hnone : ‖conjWirtingerDeriv (fun y ↦ transversalityMap f y none) z v‖ ≤
       (1 + 2 * Fintype.card σ) * ε * ‖v‖ := by

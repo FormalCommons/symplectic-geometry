@@ -114,9 +114,8 @@ theorem norm_conjWirtingerDeriv_wirtingerDeriv_apply_le {g : EuclideanSpace ℂ 
     ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv g y u) z‖ ≤ Fintype.card σ * ε * ‖u‖ := by
   refine (ContinuousLinearMap.opNorm_le_sum_norm_apply_single _).trans ?_
   calc ∑ k, ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv g y u) z (EuclideanSpace.single k 1)‖
-      ≤ ∑ _k : σ, ε * ‖u‖ := Finset.sum_le_sum fun k _ ↦ by
-        rw [← wirtingerDeriv_conjWirtingerDeriv_comm hg]
-        exact (norm_wirtingerDeriv_apply_le _ _ _).trans
+      ≤ ∑ _k : σ, ε * ‖u‖ := Finset.sum_le_sum fun k _ ↦
+        (hg.norm_conjWirtingerDeriv_wirtingerDeriv_apply_apply_le u _).trans
           (mul_le_mul_of_nonneg_right (hb k) (norm_nonneg _))
     _ = Fintype.card σ * ε * ‖u‖ := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_assoc]
@@ -217,8 +216,7 @@ theorem exists_norm_conjWirtingerDeriv_wirtingerDeriv_apply_le (A : ℝ) :
     (norm_iteratedFDeriv_le_jetNormAt (by omega) h z).trans hJ
   refine ⟨(h3.wirtingerDeriv_apply (m := 1) (by norm_num) _).differentiableAt one_ne_zero,
     ?_, ?_, ?_⟩
-  · refine ((norm_wirtingerDeriv_apply_le h z _).trans ?_).trans hAC
-    rw [PiLp.norm_single, norm_one, mul_one]
+  · refine ((norm_wirtingerDeriv_apply_single_le h z i).trans ?_).trans hAC
     simpa using hD 1 (by norm_num)
   · refine ((h2.norm_fderiv_wirtingerDeriv_apply_le _).trans ?_).trans hAC
     rw [PiLp.norm_single, norm_one, mul_one]
@@ -269,8 +267,7 @@ theorem exists_norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le (A
     exact (norm_iteratedFDeriv_le_jetNormAt (by omega) h z).trans hJ
   refine ⟨(hu.wirtingerDeriv_apply (m := 1) (by norm_num) _).differentiableAt one_ne_zero,
     ?_, ?_, ?_⟩
-  · refine ((norm_wirtingerDeriv_apply_le _ z _).trans ?_).trans hAC
-    rw [PiLp.norm_single, norm_one, mul_one]
+  · refine ((norm_wirtingerDeriv_apply_single_le _ z j).trans ?_).trans hAC
     simpa using hD 1 (by norm_num)
   · refine ((hu.norm_fderiv_wirtingerDeriv_apply_le _).trans ?_).trans hAC
     rw [PiLp.norm_single, norm_one, mul_one]
