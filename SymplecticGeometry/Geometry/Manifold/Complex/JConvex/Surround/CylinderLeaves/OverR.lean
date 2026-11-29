@@ -13,6 +13,7 @@ import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.Family
+import SymplecticGeometry.Order.Basic
 import TauCeti.Analysis.Calculus.ContDiff.Prod
 
 /-!
@@ -143,11 +144,6 @@ theorem leafOverR_of_le {u : ℝ} (hu : u ≤ u₃') :
 theorem leafOverR_of_lt {u : ℝ} (hu : u₃' < u) :
     leafOverR ψ δ rₐ u₃' u = Function.invFunOn (ψ u) (Ioi rₐ) := by
   rw [leafOverR_def, ite_eq_right hu.not_ge]
-
-/-- **The corner of a leaf is at most `rₐ`.** For `δ ≤ rₐ`, the corner of the leaf `u`, `δ` for
-`u ≤ u₃'` and `rₐ` for `u > u₃'`, is at most `rₐ`. -/
-theorem ite_le_of_le (hδ : δ ≤ rₐ) {u : ℝ} : (if u ≤ u₃' then δ else rₐ) ≤ rₐ :=
-  (ite_le_sup δ rₐ _).trans (sup_le hδ le_rfl)
 
 /-- **A leaf that is convex above its corner is convex above `rₐ`.** For `δ ≤ rₐ`, if the leaf
 `ψ u` is an `i`-convex shape at every radius above its corner, `δ` for `u ≤ u₃'` and `rₐ` for
