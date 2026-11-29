@@ -83,8 +83,9 @@ standard basis, the norm of the reading is the operator norm of that flat `∂`
 (`SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero_eq_norm_flatDel`, from
 `EuclideanSpace.norm_toLp_apply_single` and the Wirtinger derivatives of `FlatDbar.lean`). For the
 metric `σ(·, J ·)` the derivative of the chart at its centre is `√(2π k)` times an isometry, so
-this norm is `(2π k)^(-1/2)` times the operator norm of the `(1,0)`-part of the derivative of the
-pencil quotient at `x` (`SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero`).
+this norm is `(2π k)^(-1/2)` times the operator norm of `∂` of the pencil quotient at `x`,
+`TauCeti.SmoothAlmostComplexStructure.delFunction`
+(`SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero`).
 The argument follows the proof of
 `SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq` for the
 reading of a section.
@@ -311,8 +312,8 @@ theorem norm_quotientDelReading_zero_eq_norm_flatDel [DecidableEq ι] {k : ℕ} 
 be `g(u, w) = σ(u, J w)`. For `k₀ ≤ k` with `k ≠ 0`, if the readings of both components of
 the pair in the chart centred at `x` are differentiable at `0` and that of the
 first is nonzero there, then the reading of `∂` of the pencil quotient at `0` has norm
-`(2π k)^(-1/2)` times the operator norm of the `(1,0)`-part `J.oneZeroPart` of the derivative of
-the pencil quotient at `x`. -/
+`(2π k)^(-1/2)` times the operator norm of `∂` of the pencil quotient at `x`,
+`J.delFunction (pencilQuotient k s) x`. -/
 theorem norm_quotientDelReading_zero [DecidableEq ι]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
@@ -321,8 +322,7 @@ theorem norm_quotientDelReading_zero [DecidableEq ι]
     (h₁ : DifferentiableAt ℝ (D.reading k x (fun y ↦ (s y).2)) 0)
     (hne : D.reading k x (fun y ↦ (s y).1) 0 ≠ 0) :
     ‖D.quotientDelReading k x s 0‖ =
-      (2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
-        ‖J.oneZeroPart (V := Trivial M ℂ) (mvfderiv I (pencilQuotient k s) x)‖ := by
+      (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.delFunction (pencilQuotient k s) x‖ := by
   set f := D.quotientReading k x s
   have hf : DifferentiableAt ℝ f 0 :=
     (h₁.mul (h₀.inv hne)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦
@@ -357,10 +357,10 @@ theorem norm_quotientDelReading_zero [DecidableEq ι]
     rw [hΦ]
     exact congrArg norm h
   have hη (u : StdSpace ι) :
-      J.oneZeroPart (V := Trivial M ℂ) (mvfderiv I (pencilQuotient k s) x) (Φ u) =
+      J.delFunction (pencilQuotient k s) x (Φ u) =
         flatDel f 0 u := by
-    rw [J.oneZeroPart_apply, hJ, hd, hd, flatDel_apply, smul_eq_mul]
-  set η := J.oneZeroPart (V := Trivial M ℂ) (mvfderiv I (pencilQuotient k s) x)
+    rw [J.delFunction_apply, hJ, hd, hd, flatDel_apply, smul_eq_mul]
+  set η := J.delFunction (pencilQuotient k s) x
   have hkpos : (0 : ℝ) < 2 * Real.pi * k := by
     have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
     positivity
