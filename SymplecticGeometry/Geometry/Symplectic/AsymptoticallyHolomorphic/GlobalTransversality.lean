@@ -727,9 +727,9 @@ omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **The colouring step for all large `k`.** Let `M` be compact, Hausdorff and preconnected, with
 the metric `σ(·, J ·)`, and let `D` have radius `ρ₀ > 0`. There is a counting constant `C₀` with
 the following property. Fix a separation `R ≥ 1`, an antitone sequence of lower bounds `b`, a
-bound `lam` on coefficients in a normed type `W`, a quantity `Q k S w y` of the coefficients `w` on a
-finite set `S` of centres at the point `y`, and a property `Φ j k T` of the colour `j` and a set
-`T` of centres, such as the conclusion of a one-colour correction. Write `m` for the real
+bound `lam` on coefficients in a normed type `W`, a quantity `Q k S w y` of the coefficients `w`
+on a finite set `S` of centres at the point `y`, and a property `Φ j k T` of the colour `j` and a
+set `T` of centres, such as the conclusion of a one-colour correction. Write `m` for the real
 dimension of `StdSpace ι` and `N₀ = ⌈C₀ * R ^ m⌉₊`. Suppose that
 * for each `j < N₀`, for all large `k`, `Φ j k T` holds for every finite `T` with at most
   `C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from any point and whose distinct
