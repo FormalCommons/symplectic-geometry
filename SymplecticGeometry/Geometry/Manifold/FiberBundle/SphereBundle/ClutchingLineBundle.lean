@@ -328,12 +328,8 @@ theorem diffeomorphicOver_clutchingSphere_add_two (n : ℤ)
     rintro ⟨w, hw, hwz⟩
     rw [φ.injective hwz] at hw
     exact absurd hz.1 (not_lt.2 hw)
-  have hA : A ⊆ {x ∈ range φ | φ.coord x ≠ 0} := by
-    rintro _ ⟨z, hz, rfl⟩
-    refine ⟨mem_range_self z, ?_⟩
-    rw [CoordinateDisc.coord_apply]
-    exact norm_pos_iff.1 (by linarith [hz.1])
-  have hphase : ContMDiffOn 𝓘(ℝ, EM) (𝓡 1) ∞ φ.phase A := (φ.contMDiffOn_phase hφ).mono hA
+  have hphase : ContMDiffOn 𝓘(ℝ, EM) (𝓡 1) ∞ φ.phase A :=
+    (φ.contMDiffOn_phase hφ).mono (φ.image_annulus_subset_coord_ne_zero (by norm_num))
   have hg : ContMDiffOn ((𝓘(ℝ, ℝ).prod 𝓘(ℝ, EM)).prod 𝓘(ℝ, ℂ))
       ((𝓘(ℝ, ℝ).prod (𝓡 1)).prod 𝓘(ℝ, ℂ)) ∞
       (fun p : (ℝ × M) × OnePoint ℂ ↦ ((p.1.1, φ.phase p.1.2), p.2))
