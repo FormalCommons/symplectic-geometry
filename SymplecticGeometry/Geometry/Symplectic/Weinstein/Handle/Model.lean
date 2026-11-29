@@ -65,10 +65,6 @@ and the triple is a Weinstein structure.
   `SymplecticGeometry.norm_fderiv_modelHandle_le`, come from `JConvex/Surround/Shape.lean`.
   The lower bound `min (2 a) b * ‖p‖ ^ 2` on the derivative along the field is
   `SymplecticGeometry.min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField`.
-* `SymplecticGeometry.modelHandleBilin`: the symmetric bilinear form `B` with `B u v` the
-  derivative of the model handle function at `u` along `v`, so that the function is
-  `z ↦ B z z / 2` (`SymplecticGeometry.modelHandleBilin_apply_self`). With the bound above, it
-  is a Lyapunov form of the handle field.
 * `SymplecticGeometry.isWeinsteinStructure_modelHandle_zero`: for `k = 0` and `0 < b` the triple
   is a Weinstein structure. It is checked condition by condition: the Liouville, completeness and
   gradient-like results above, the Morse property `SymplecticGeometry.isMorse_modelHandle`, and
@@ -338,58 +334,6 @@ theorem isGradientLike_modelHandle_modelHandleField {a b : ℝ} (ha : 0 < a) (hb
         linarith
     _ = min (2 * a) b * ‖p‖ ^ 2 := by field_simp
     _ ≤ _ := min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField ha hb p
-
-/-! ### The bilinear form of the model handle function -/
-
-variable (k m) in
-/-- The **bilinear form of the model handle function**: `B u v` is the derivative of
-`b t - a s` at `u` in the direction `v`. The function is the quadratic form `z ↦ B z z / 2`
-(`SymplecticGeometry.modelHandleBilin_apply_self`). -/
-noncomputable def modelHandleBilin (a b : ℝ) :
-    (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) →L[ℝ]
-      (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) →L[ℝ] ℝ :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fderiv ℝ (modelHandle k m a b)
-      map_add' := fun u v ↦ ContinuousLinearMap.ext fun w ↦ by
-        rw [add_apply, fderiv_modelHandle_apply, fderiv_modelHandle_apply,
-          fderiv_modelHandle_apply]
-        simp only [Prod.fst_add, Prod.snd_add, PiLp.add_apply, Complex.add_im, Complex.add_re,
-          inner_add_left, add_mul, Finset.sum_add_distrib, Complex.add_re]
-        ring
-      map_smul' := fun c u ↦ ContinuousLinearMap.ext fun w ↦ by
-        have hw : (⟪c • u.2, w.2⟫_ℂ).re = c * (⟪u.2, w.2⟫_ℂ).re := by
-          rw [RCLike.real_smul_eq_coe_smul (K := ℂ), inner_smul_left, RCLike.conj_ofReal,
-            ← RCLike.re_to_complex, RCLike.re_ofReal_mul, RCLike.re_to_complex]
-        rw [smul_apply, fderiv_modelHandle_apply, fderiv_modelHandle_apply, Prod.smul_snd, hw]
-        simp only [Prod.smul_fst, PiLp.smul_apply, Complex.smul_im, Complex.smul_re, smul_eq_mul,
-          RingHom.id_apply, mul_assoc, ← Finset.mul_sum]
-        ring }
-
-/-- The bilinear form of the model handle function is its derivative. -/
-theorem modelHandleBilin_apply (a b : ℝ)
-    (u v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-    modelHandleBilin k m a b u v = fderiv ℝ (modelHandle k m a b) u v :=
-  (rfl)
-
-/-- The bilinear form of the model handle function is symmetric. -/
-theorem modelHandleBilin_comm (a b : ℝ)
-    (u v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-    modelHandleBilin k m a b u v = modelHandleBilin k m a b v u := by
-  simp only [modelHandleBilin_apply, fderiv_modelHandle_apply, mul_comm (u.1 _).im,
-    mul_comm (u.1 _).re]
-  rw [← RCLike.re_to_complex, ← RCLike.re_to_complex, inner_re_symm]
-
-/-- The model handle function is half the quadratic form of its bilinear form:
-`B z z = 2 (b t - a s)`. -/
-theorem modelHandleBilin_apply_self (a b : ℝ)
-    (z : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-    modelHandleBilin k m a b z z = 2 * modelHandle k m a b z := by
-  rw [modelHandleBilin_apply, fderiv_modelHandle_apply, modelHandle_def, shape_fst, shape_snd]
-  have h : (⟪z.2, z.2⟫_ℂ).re = ‖z.2‖ ^ 2 := by
-    rw [← RCLike.re_to_complex, inner_self_eq_norm_sq]
-  rw [h]
-  simp only [← sq]
-  ring
 
 /-! ### Index zero -/
 

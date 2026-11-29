@@ -28,6 +28,8 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Liouvill
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import TauCeti.Geometry.Manifold.Morse.Hessian
+import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
+import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 
 /-!
 # Weinstein structures near a critical point
@@ -207,11 +209,14 @@ a smooth Liouville field
 (`TauCeti.SymplecticForm.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub`, by
 `SymplecticGeometry.prod_imInnerSymplecticForm_modelHandleField_add`). The model function is
 `f p + Q (e x - e p) (e x - e p) / 2` for the bilinear form `Q` of
-`SymplecticGeometry.modelHandleBilin` read through `L`, a Lyapunov form of `A`
-(`SymplecticGeometry.min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField`), so the field is
+`SymplecticGeometry.modelHandleBilin` read through `L`, a Lyapunov form of `A`: the bound
+`SymplecticGeometry.min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField` of the model moves
+along `L` by `ContinuousLinearEquiv.mul_norm_sq_le_comp`. So the field is
 gradient-like for it near `p`
 (`SymplecticGeometry.isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq`).
-Along the local diffeomorphism `x ↦ L (e x - e p)`, the nondegenerate critical point `0` of
+The map `x ↦ L (e x - e p)` is a local diffeomorphism, since `z ↦ L (z - e p)` is the
+diffeomorphism `Diffeomorph.smulAdd` followed by `ContinuousLinearEquiv.toDiffeomorph`. Along it,
+the nondegenerate critical point `0` of
 `modelHandle k m a b`, of index `k` (`SymplecticGeometry.isMorse_modelHandle`,
 `SymplecticGeometry.manifoldMorseIndex_modelHandle`), pulls back to one at `p` of the same index
 (`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp`,
@@ -1165,25 +1170,17 @@ theorem exists_isWeinsteinHomotopy_eq_modelHandle_nhds [T2Space M]
     simp only [Q, ContinuousLinearMap.bilinearComp_apply, ContinuousLinearEquiv.coe_coe,
       modelHandleBilin_apply_self]
     ring
-  -- A Lyapunov constant of `A` for `Q`.
-  set N := ‖L.symm.toContinuousLinearMap‖ ^ 2 + 1
-  have hN : 0 < N := by positivity
-  have hc : 0 < min (2 * a) b / N := div_pos (lt_min (by linarith) hb) hN
-  have hcQ (v : E) : min (2 * a) b / N * ‖v‖ ^ 2 ≤ Q v (A v) := by
-    have h1 : ‖v‖ ≤ ‖L.symm.toContinuousLinearMap‖ * ‖L v‖ := by
-      simpa using L.symm.toContinuousLinearMap.le_opNorm (L v)
-    have h2 : ‖v‖ ^ 2 ≤ N * ‖L v‖ ^ 2 := by
-      have := pow_le_pow_left₀ (norm_nonneg _) h1 2
-      rw [mul_pow] at this
-      nlinarith [sq_nonneg ‖L v‖]
-    have h3 : Q v (A v) = fderiv ℝ (modelHandle k m a b) (L v) (modelHandleField k m (L v)) := by
-      simp only [Q, ContinuousLinearMap.bilinearComp_apply, ContinuousLinearEquiv.coe_coe, hLA,
-        modelHandleBilin_apply]
-    rw [h3]
-    calc min (2 * a) b / N * ‖v‖ ^ 2 ≤ min (2 * a) b / N * (N * ‖L v‖ ^ 2) :=
-          mul_le_mul_of_nonneg_left h2 hc.le
-      _ = min (2 * a) b * ‖L v‖ ^ 2 := by field_simp
-      _ ≤ _ := min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField ha hb _
+  -- A Lyapunov constant of `A` for `Q`, moved from the model along `L`.
+  have hc : 0 < min (2 * a) b / (‖(L.symm : _ →L[ℝ] E)‖ + 1) ^ 2 :=
+    div_pos (lt_min (by linarith) hb) (by positivity)
+  have hcQ (v : E) :
+      min (2 * a) b / (‖(L.symm : _ →L[ℝ] E)‖ + 1) ^ 2 * ‖v‖ ^ 2 ≤ Q v (A v) := by
+    refine le_of_le_of_eq (L.mul_norm_sq_le_comp
+      (q := fun w ↦ fderiv ℝ (modelHandle k m a b) w (modelHandleField k m w))
+      (le_min (by linarith) hb.le) (min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField ha hb)
+      v) ?_
+    simp only [Q, ContinuousLinearMap.bilinearComp_apply, ContinuousLinearEquiv.coe_coe, hLA,
+      modelHandleBilin_apply]
   -- The field reading as `z ↦ A (z - e p)` on `V`, and its extension by `0`.
   set Z : (z : E) → TangentSpace 𝓘(ℝ, E) z := fun z ↦ A (z - e p)
   set X' := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : V ↦ e x) Z
@@ -1217,14 +1214,11 @@ theorem exists_isWeinsteinHomotopy_eq_modelHandle_nhds [T2Space M]
   -- `k` there.
   have hτ : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       (⊤ : ℕ∞) fun z : E ↦ L (z - e p) := by
-    refine isLocalDiffeomorph_of_mfderiv_eq
-      (L.contDiff.comp (contDiff_id.sub contDiff_const)).contMDiff (by simp) fun y ↦ ⟨L, ?_⟩
-    have h : HasFDerivAt (fun z : E ↦ L (z - e p)) L.toContinuousLinearMap y := by
-      have h' := (L.toContinuousLinearMap.hasFDerivAt (x := y - e p)).comp y
-        (hasFDerivAt_sub_const (e p))
-      simpa only [Function.comp_def, ContinuousLinearMap.comp_id, ContinuousLinearEquiv.coe_coe]
-        using h'
-    exact h.hasMFDerivAt.mfderiv.symm
+    have h := ((Diffeomorph.smulAdd (⊤ : ℕ∞) (1 : ℝ) (-e p) one_ne_zero).trans
+      L.toDiffeomorph).isLocalDiffeomorph
+    convert h using 1
+    funext z
+    simp [sub_eq_add_neg]
   have hψ : IsLocalDiffeomorphAt 𝓘(ℝ, E)
       𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (⊤ : ℕ∞) ψ p :=
     (e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hpe).comp (hg := hτ (e p))
