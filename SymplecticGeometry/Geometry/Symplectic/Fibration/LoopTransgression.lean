@@ -71,7 +71,7 @@ forms `dβ` to exact forms, `T (dβ) = -d (h (Ψ^* β))`. So `T` induces a linea
   with a diffeomorphism `g` preserving `σ` pulls the transgression form and the loop
   transgression back along `g`. The cylinder map of the new trivialization is that of `Φ` after
   `g × id`, and the homotopy operator commutes with that pull-back
-  (`TauCeti.homotopyOperator_mpullback_prodMap_id_of_isSmoothForm`).
+  (`TauCeti.SmoothForm.mpullback_homotopyOperator`).
 * `IsSymplecticTrivializationAlong.pathIntegral_transgressionForm`: the line integral of the
   transgression form of `τ` along a curve `c` of `F` is minus the integral of `τ` over the
   surface `(s, t) ↦ Φ (t, c s)`, with the coordinates in the order `(s, t)` of
@@ -317,14 +317,8 @@ theorem transgressionForm_comp_diffeomorph {g : F ≃ₘ⟮IF, IF⟯ F}
     (hg : g ∈ SmoothForm.diffeomorphStabilizer σ) (τ : SmoothForm IM M ℝ 2) :
     (hΦ.comp_diffeomorph hg).transgressionForm τ =
       SmoothForm.mpullback g g.contMDiff (hΦ.transgressionForm τ) := by
-  have hβ := (SmoothForm.mpullback _ hΦ.contMDiff_cylinder τ).isSmoothForm
-  rw [SmoothForm.coe_mpullback] at hβ
-  refine Subtype.ext ?_
-  rw [coe_transgressionForm, SmoothForm.coe_mpullback, coe_transgressionForm,
-    ← homotopyOperator_mpullback_prodMap_id_of_isSmoothForm (g.mdifferentiable (by simp))
-      (hβ.of_le (by simp)),
-    ← mpullback_comp ((g.mdifferentiable (by simp)).prodMap mdifferentiable_id)
-      (hΦ.contMDiff_cylinder.mdifferentiable (by simp))]
+  rw [transgressionForm_def, transgressionForm_def, SmoothForm.mpullback_homotopyOperator,
+    SmoothForm.mpullback_mpullback]
   -- The cylinder map `(v, t) ↦ Φ (t, g v)` is `(v, t) ↦ Φ (t, v)` after `Prod.map g id`.
   rfl
 
