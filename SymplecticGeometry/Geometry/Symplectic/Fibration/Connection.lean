@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.LieDeriv
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Flow.TimeDependent
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Kernel
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.TimeDependent
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Topology.Connected.Clopen
@@ -351,11 +352,9 @@ theorem IsVerticallyClosed.hasDerivAt_mpullback_comp_zero
   refine ContinuousAlternatingMap.ext fun w ↦ ?_
   rw [mpullback_apply]
   -- The derivative of `g` takes vertical values, as `proj` is constant along it.
-  have hvert (i : Fin 2) : mfderiv IN IM g x (w i) ∈ (mfderiv IM IB proj (g x)).ker := by
-    have hd := mfderiv_comp x ((hA.contMDiff_proj.mdifferentiable (by simp)) (g x)) hg
-    rw [show proj ∘ g = fun _ ↦ proj (g x) from funext hιt, mfderiv_const] at hd
-    rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, ← ContinuousLinearMap.comp_apply, ← hd]
-    exact zero_apply _
+  have hvert (i : Fin 2) : mfderiv IN IM g x (w i) ∈ (mfderiv IM IB proj (g x)).ker :=
+    mfderiv_apply_mem_ker_of_comp_eventuallyEq_const
+      ((hA.contMDiff_proj.mdifferentiable (by simp)) (g x)) (Filter.Eventually.of_forall hιt) _
   have hw : (fun i ↦ mfderiv IN IM g x (w i)) =
       ![mfderiv IN IM g x (w 0), mfderiv IN IM g x (w 1)] :=
     (FinVec.etaExpand_eq _).symm
