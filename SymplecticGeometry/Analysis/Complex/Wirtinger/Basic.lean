@@ -19,6 +19,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.FDeriv.Comp
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 
 /-!
 # Basic facts of Wirtinger calculus
@@ -83,10 +84,9 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   formula `ContDiffAt.hasFDerivAt_wirtingerDeriv_apply` makes the derivative of `y ↦ ∂g(y) u`
   the value at `u` of the complex-linear part of `(D²g).flip`.
 * `TauCeti.norm_fderiv_wirtingerDeriv_apply_sub_le`: so the values of that derivative at two
-  points differ by at most `‖u‖` times the norm of the difference of `iteratedFDeriv ℝ 2 g` there,
-  by
-  `ContinuousLinearMap.norm_complexLinearPart_apply_le`; the analogue, one order up, of Tau
-  Ceti's `TauCeti.norm_wirtingerDeriv_apply_sub_le`.
+  points differ by at most `‖u‖` times the norm of the difference of `iteratedFDeriv ℝ 2 g`
+  there, by `ContinuousLinearMap.norm_complexLinearPart_apply_le`; the analogue, one order up,
+  of Tau Ceti's `TauCeti.norm_wirtingerDeriv_apply_sub_le`.
 * `ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le`: for `g` real `C^(k+1)` at `x`, the
   `k`-th derivative of `y ↦ ∂g(y) u` at `x` is bounded by `‖D^(k+1)g(x)‖ ‖u‖`, since that map is
   `Dg` followed by `Ψ ↦ Ψ.complexLinearPart u`, through
@@ -490,11 +490,8 @@ theorem norm_fderiv_wirtingerDeriv_apply_sub_le {x y : V} (hx : ContDiffAt ℝ 2
     hy.fderiv_wirtingerDeriv_apply_eq_complexLinearPart, ← sub_apply,
     ← ContinuousLinearMap.complexLinearPart_sub]
   refine (ContinuousLinearMap.norm_complexLinearPart_apply_le _ u).trans_eq ?_
-  -- `D²g` is `fderiv ℝ (fderiv ℝ g)` followed by linear isometries.
   rw [← ContinuousLinearMap.coe_flipₗᵢ (𝕜 := ℝ), ← LinearIsometryEquiv.map_sub,
-    LinearIsometryEquiv.norm_map]
-  simp only [iteratedFDeriv_succ_eq_comp_right, iteratedFDeriv_zero_eq_comp,
-    Function.comp_apply, ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map]
+    LinearIsometryEquiv.norm_map, norm_fderiv_fderiv_sub]
 
 end DerivWirtingerApply
 
