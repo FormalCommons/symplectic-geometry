@@ -69,7 +69,9 @@ on a smooth manifold `M` possibly with boundary or corners. Smoothness of `h φ`
   operator on `E × ℝ`.
 * `MDifferentiableAt.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons`: for `f : ℝ × M → N`,
   the integrand of `h` of the pull-back of a form along `(q, u) ↦ f (u, q)` is the form on the
-  time derivative of `f` followed by derivatives of the slices `f (s, ·)`.
+  time derivative of `f` followed by derivatives of the slices `f (s, ·)`;
+  `MDifferentiableAt.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons_two` is its case of a
+  two-form, written with `![a, b]`.
 * `TauCeti.eventually_homotopyOperator_mpullback_eq_zero`: for a continuous
   `Φ : M × [0, 1] → N` mapping `S × [0, 1]` into an open set on which `φ` vanishes, with `S`
   compact, `h (Φ^* φ)` vanishes on a neighbourhood of `S`.
@@ -325,6 +327,25 @@ theorem _root_.MDifferentiableAt.mpullback_comp_swap_subtypeVal_Icc_apply_vecCon
       φ (f ((s : ℝ), p)) (Matrix.vecCons (mfderiv (𝓘(ℝ, ℝ).prod I) I' f ((s : ℝ), p) (1, 0))
         fun i ↦ mfderiv I I' (fun u ↦ f ((s : ℝ), u)) p (w i)) := by
   rw [mpullback_apply, hf.mfderiv_comp_swap_subtypeVal_Icc_vecCons w]
+
+/-- The case of a two-form of
+`MDifferentiableAt.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons`: the pull-back of `φ` along
+`(q, u) ↦ f (u, q)` at `(p, s)`, on the unit time vector and `(w 0, 0)`, is `φ` at `f (s, p)` on
+the derivative of `f` along `(1, 0)` and the derivative of the slice `f (s, ·)` at `p` on
+`w 0`. -/
+theorem _root_.MDifferentiableAt.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons_two
+    {x y : ℝ} [Fact (x < y)] {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N]
+    [ChartedSpace H' N] {f : ℝ × M → N} {p : M} {s : Icc x y}
+    (hf : MDifferentiableAt (𝓘(ℝ, ℝ).prod I) I' f ((s : ℝ), p)) (φ : RoughForm I' N F 2)
+    (w : Fin 1 → TangentSpace I p) :
+    mpullback (I.prod (𝓡∂ 1)) I' (fun q : M × Icc x y ↦ f (q.2, q.1)) φ (p, s)
+        (Matrix.vecCons ((0 : E), (1 : TangentSpace (𝓡∂ 1) s))
+          fun i ↦ ((w i : E), (0 : EuclideanSpace ℝ (Fin 1)))) =
+      φ (f ((s : ℝ), p)) ![mfderiv (𝓘(ℝ, ℝ).prod I) I' f ((s : ℝ), p) (1, 0),
+        mfderiv I I' (fun u ↦ f ((s : ℝ), u)) p (w 0)] :=
+  (hf.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons φ w).trans
+    (congrArg (fun u ↦ φ _ (Matrix.vecCons _ u)) (FinVec.etaExpand_eq _).symm)
 
 end Integrand
 

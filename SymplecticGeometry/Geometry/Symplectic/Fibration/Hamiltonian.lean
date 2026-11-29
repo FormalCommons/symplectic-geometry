@@ -498,10 +498,7 @@ theorem interiorₗ_smoothVelocity_transportDiffeotopy_glueForm
     hΦ.contMDiff.mdifferentiableAt (by simp)
   -- The integrand of `transgressionForm_apply` is that of the pull-back along the cylinder map,
   -- on which `mpullback_glueForm_apply` computes.
-  have hpb := (hΦd.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons τ.val w).trans
-    (congrArg (fun u ↦ τ.val _ (Matrix.vecCons _ u)) (funext fun i ↦
-      (congrArg _ (congrArg w (Subsingleton.elim i 0))).trans
-        (Matrix.cons_val_fin_one _ ![] i).symm))
+  have hpb := hΦd.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons_two τ.val w
   rw [SmoothTwoForm.coe_interiorₗ, Diffeotopy.coe_smoothVelocity,
     hΦ.interior_velocity_transportDiffeotopy_apply hD hfp hA hγ hR, ← hpb, hτ,
     mpullback_glueForm_apply hA (by simp) hρ _ hcyl]

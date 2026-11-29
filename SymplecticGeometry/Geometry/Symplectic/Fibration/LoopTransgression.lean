@@ -192,9 +192,7 @@ theorem transgressionForm_apply (τ : SmoothForm IM M ℝ 2) (v : F) (w : Fin 1 
   rw [uIcc_of_le zero_le_one] at ht
   have hΦd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Φ (((⟨t, ht⟩ : Icc (0 : ℝ) 1) : ℝ), v) :=
     hΦ.contMDiff.mdifferentiableAt (by simp)
-  rw [projIcc_of_mem zero_le_one ht, hΦd.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons]
-  exact congrArg (fun u ↦ τ.val _ (Matrix.vecCons _ u)) (funext fun i ↦
-    (congrArg _ (congrArg w (Subsingleton.elim i 0))).trans (Matrix.cons_val_fin_one _ _ i).symm)
+  rw [projIcc_of_mem zero_le_one ht, hΦd.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons_two]
 
 /-- The transgression form is additive in the two-form. -/
 theorem transgressionForm_add (τ τ' : SmoothForm IM M ℝ 2) :
@@ -546,10 +544,7 @@ theorem coe_transgressionForm_eq_neg_eulerianFluxForm (hτ : A.RestrictsTo σ τ
   refine Eq.trans ?_ (neg_neg _).symm
   have hΦd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Φ ((projIcc 0 1 zero_le_one t : ℝ), v) :=
     hΦ.contMDiff.mdifferentiableAt (by simp)
-  refine Eq.trans ?_ ((hΦd.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons τ.val w).trans
-    (congrArg (fun u ↦ τ.val _ (Matrix.vecCons _ u)) (funext fun i ↦
-      (congrArg _ (congrArg w (Subsingleton.elim i 0))).trans
-        (Matrix.cons_val_fin_one _ _ i).symm)))
+  refine Eq.trans ?_ (hΦd.mpullback_comp_swap_subtypeVal_Icc_apply_vecCons_two τ.val w)
   -- The curried form on the unit time vector, evaluated on the included vectors, is the form on
   -- the unit time vector followed by those vectors.
   rfl
