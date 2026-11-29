@@ -353,6 +353,24 @@ theorem exists_forall_le_sum_of_coloring {X Y V W : Type*} [AddCommMonoid V]
         have := hall x hxS y hy
         linarith [hold j hjN]
 
+/-- The bounds in `k` of a local correction. Let `0 < δ < 1 / 2`, let `p` be an exponent and
+`ρ₀ > 0`. Then for all large natural numbers `k`: `C * k ^ (-1 / 2) ≤ δ / log (1 / δ) ^ p`,
+`k₀ ≤ k`, `1 < k ^ (1 / 6)` and `1 < ρ₀ * √k`. -/
+theorem eventually_mul_rpow_neg_half_le_div_log_pow (C : ℝ) {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀)
+    (k₀ p : ℕ) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1 / 2) :
+    ∀ᶠ k : ℕ in Filter.atTop, C * (k : ℝ) ^ (-1 / 2 : ℝ) ≤ δ / Real.log (1 / δ) ^ p ∧ k₀ ≤ k ∧
+      (1 : ℝ) < (k : ℝ) ^ (1 / 6 : ℝ) ∧ (1 : ℝ) < ρ₀ * √k := by
+  have hε : 0 < δ / Real.log (1 / δ) ^ p := by
+    refine div_pos hδ (pow_pos (Real.log_pos ?_) _)
+    rw [one_div]
+    exact (one_lt_inv₀ hδ).2 (by linarith)
+  filter_upwards [Real.eventually_mul_rpow_neg_half_lt C hε, Filter.eventually_ge_atTop k₀,
+    ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 6)).comp
+      tendsto_natCast_atTop_atTop).eventually_gt_atTop 1,
+    ((Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop
+      hρ₀).eventually_gt_atTop 1] with k hC hk h6 hρ
+  exact ⟨hC.le, hk, h6, hρ⟩
+
 namespace RescaledUnitaryCharts
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
@@ -450,21 +468,10 @@ theorem exists_local_correction [I.Boundaryless] [RiemannianBundle (fun x : M �
   refine ⟨p, hp, min δ₀ (1 / 2), lt_min hδ₀ (by norm_num), fun δ hδ hδδ₀ ↦ ?_⟩
   have hδ1 : δ < 1 / 2 := hδδ₀.trans_le (min_le_right _ _)
   set ε := δ / Real.log (1 / δ) ^ p
-  have hε : 0 < ε := by
-    refine div_pos hδ (pow_pos (Real.log_pos ?_) _)
-    rw [one_div]
-    exact (one_lt_inv₀ hδ).2 (by linarith)
-  have hCk : ∀ᶠ k : ℕ in Filter.atTop, C * (k : ℝ) ^ (-1 / 2 : ℝ) ≤ ε :=
-    (Real.eventually_mul_rpow_neg_half_lt C hε).mono fun _ h ↦ h.le
-  have h6 : ∀ᶠ k : ℕ in Filter.atTop, (1 : ℝ) < (k : ℝ) ^ (1 / 6 : ℝ) :=
-    ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 6)).comp
-      tendsto_natCast_atTop_atTop).eventually_gt_atTop 1
-  have hρ : ∀ᶠ k : ℕ in Filter.atTop, (1 : ℝ) < ρ₀ * √k :=
-    ((Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop
-      hρ₀).eventually_gt_atTop 1
-  filter_upwards [hC, hCk, D.eventually_div_four_le_transversalityQuantity_of_mul_gaussian hg
-    hα hρ₀ ε (2 * A + 1 + 2 * Fintype.card ι), Filter.eventually_ge_atTop k₀, h6, hρ]
-    with k hCk' hck hDk hk hk6 hkρ x s hs
+  have hk := eventually_mul_rpow_neg_half_le_div_log_pow C hρ₀ k₀ p hδ hδ1
+  filter_upwards [hC, hk, D.eventually_div_four_le_transversalityQuantity_of_mul_gaussian hg
+    hα hρ₀ ε (2 * A + 1 + 2 * Fintype.card ι)]
+    with k hCk' ⟨hck, hk, hk6, hkρ⟩ hDk x s hs
   have hq := hCk' x s hs
   -- The local transversality estimate applies to the quotient by the cut-off Gaussian.
   obtain ⟨w, hw, hwz⟩ := H δ hδ (hδδ₀.trans_le (min_le_left _ _)) _

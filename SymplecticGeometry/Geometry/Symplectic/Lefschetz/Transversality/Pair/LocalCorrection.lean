@@ -9,12 +9,11 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pa
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakSection
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Local
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.PeakQuotient
-import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 
 /-!
@@ -113,21 +112,10 @@ theorem exists_local_correction_pair [I.Boundaryless]
   refine ⟨p, hp, min δ₀ (1 / 2), lt_min hδ₀ (by norm_num), fun δ hδ hδδ₀ ↦ ?_⟩
   have hδ1 : δ < 1 / 2 := hδδ₀.trans_le (min_le_right _ _)
   set ε := δ / Real.log (1 / δ) ^ p
-  have hε : 0 < ε := by
-    refine div_pos hδ (pow_pos (Real.log_pos ?_) _)
-    rw [one_div]
-    exact (one_lt_inv₀ hδ).2 (by linarith)
-  have hCk : ∀ᶠ k : ℕ in Filter.atTop, C * (k : ℝ) ^ (-1 / 2 : ℝ) ≤ ε :=
-    (Real.eventually_mul_rpow_neg_half_lt C hε).mono fun _ h ↦ h.le
-  have h6 : ∀ᶠ k : ℕ in Filter.atTop, (1 : ℝ) < (k : ℝ) ^ (1 / 6 : ℝ) :=
-    ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 6)).comp
-      tendsto_natCast_atTop_atTop).eventually_gt_atTop 1
-  have hρ : ∀ᶠ k : ℕ in Filter.atTop, (1 : ℝ) < ρ₀ * √k :=
-    ((Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop
-      hρ₀).eventually_gt_atTop 1
-  filter_upwards [hC, hCk, D.eventually_div_eight_le_pairTransversalityQuantity_of_mul_gaussian hg
-    hα hρ₀ ε (2 * A + 1 + 2 * Fintype.card ι), Filter.eventually_ge_atTop k₀, h6, hρ]
-    with k hCk' hck hDk hk hk6 hkρ x s hs₁ hs₂
+  have hk := eventually_mul_rpow_neg_half_le_div_log_pow C hρ₀ k₀ p hδ hδ1
+  filter_upwards [hC, hk, D.eventually_div_eight_le_pairTransversalityQuantity_of_mul_gaussian hg
+    hα hρ₀ ε (2 * A + 1 + 2 * Fintype.card ι)]
+    with k hCk' ⟨hck, hk, hk6, hkρ⟩ hDk x s hs₁ hs₂
   have hq₁ := hCk' x _ hs₁
   have hq₂ := hCk' x _ hs₂
   set q₁ := fun y ↦ D.reading k x (fun y ↦ (s y).1) y / peakFunction k y with hq₁_def
@@ -142,15 +130,13 @@ theorem exists_local_correction_pair [I.Boundaryless]
     intro z hz
     obtain ⟨-, hA₁, hd₁, -⟩ := hq₁ z hz
     obtain ⟨-, hA₂, hd₂, -⟩ := hq₂ z hz
-    have hfd : DifferentiableAt ℝ f z := (hfC z hz).differentiableAt two_ne_zero
-    refine ⟨(PiLp.norm_le_sum_norm _).trans ?_, ContinuousLinearMap.opNorm_le_bound _
-      (by linarith) fun v ↦ (PiLp.norm_le_sum_norm _).trans ?_⟩
+    refine ⟨(PiLp.norm_le_sum_norm _).trans ?_,
+      (EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply
+        ((hfC z hz).differentiableAt two_ne_zero)).trans ?_⟩
     · simp only [Fin.sum_univ_two, hf, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_fin_one]
       linarith
-    · rw [Fin.sum_univ_two, ← hfd.fderiv_piLp_apply, ← hfd.fderiv_piLp_apply, hf₀, hf₁]
-      have h₁ := (fderiv ℝ q₁ z).le_of_opNorm_le hd₁ v
-      have h₂ := (fderiv ℝ q₂ z).le_of_opNorm_le hd₂ v
+    · rw [Fin.sum_univ_two, hf₀, hf₁]
       linarith
   have hfD : ∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ∀ i : Fin 2,
       ‖flatDbar (fun u ↦ f u i) z‖ ≤ ε ∧
@@ -166,12 +152,8 @@ theorem exists_local_correction_pair [I.Boundaryless]
   -- The local estimate for maps to `ℂ²` gives the coefficients.
   obtain ⟨w, hw, hwz⟩ := H δ hδ (hδδ₀.trans_le (min_le_left _ _)) f hfC hfA hfD
   have hv (i : Fin 2) :
-      ‖(WithLp.toLp 2 fun j ↦ w (i, j) : EuclideanSpace ℂ (Option ι))‖ ≤ 1 := by
-    refine le_trans ?_ (hw.trans (by linarith))
-    rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq, Fintype.sum_prod_type]
-    refine Real.sqrt_le_sqrt ?_
-    exact Finset.single_le_sum (f := fun i ↦ ∑ j, ‖w (i, j)‖ ^ 2)
-      (fun _ _ ↦ by positivity) (Finset.mem_univ i)
+      ‖(WithLp.toLp 2 fun j ↦ w (i, j) : EuclideanSpace ℂ (Option ι))‖ ≤ 1 :=
+    (EuclideanSpace.norm_toLp_apply_mk_le w i).trans (hw.trans (by linarith))
   refine ⟨w, hw, fun z hz ↦ ?_⟩
   have hz1 : ‖z‖ ≤ 1 := mem_closedBall_zero_iff.1 hz
   have hzb : z ∈ ball (0 : StdSpace ι) (11 / 10) := mem_ball_zero_iff.2 (by linarith)
