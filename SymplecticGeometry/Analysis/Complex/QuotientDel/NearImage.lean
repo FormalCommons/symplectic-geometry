@@ -14,7 +14,7 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Bad parameters at a point lie near an image of the left inverse of the jet map
+# Bad parameters lie near the images of approximately holomorphic maps
 
 Let `g` and `h` be `C³` on the unit ball of `EuclideanSpace ℂ σ`, with `3`-jet norms at most
 `A ≥ 1` and `‖h‖ ≥ A⁻¹`. For a parameter `w` of `quadraticPerturbation`, let
@@ -38,6 +38,19 @@ Since `L z` is a left inverse of `M z` of bounded norm
 (`exists_leftInverseAlong_quotientDelJetMap_comp_self`),
 `w - L z (U z - (0, S')) = -L z ((u z, S - S'))` is small.
 
+The map `badParameterMap g h a` sends `(z, y)` to `L z (U z - (0, symmKernelChart a y))`. It is
+`C¹` where `z` lies in a fixed small ball (`contDiffAt_leftInverseAlong_quotientDelJetMap`,
+`contDiffAt_quotientDelJet`), holomorphic in `y` (`contDiff_toEuclideanCLM_symmKernelChart`),
+and approximately holomorphic in `z`: its conjugate Wirtinger derivative is bounded by the size
+`ε` of the conjugate Wirtinger derivatives of `g` and `h`, by the Leibniz rule
+`TauCeti.conjWirtingerDeriv_clm_apply_apply` and the bounds
+`exists_norm_conjWirtingerDeriv_leftInverseAlong_quotientDelJetMap_le` and
+`exists_forall_norm_conjWirtingerDeriv_quotientDelJet_le`. Read on `EuclideanSpace ℂ ρ` through
+an equivalence `ρ ≃ σ ⊕ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a})`, for each `a : σ`, these are
+finitely many maps on a domain of one complex dimension fewer than the parameters, with compact
+sets whose images hold all bad parameters, in the form that the avoidance estimate
+`exists_infDist_iUnion_image_ge` takes.
+
 This is the pointwise part of the estimate on the bad parameters in the quantitative
 transversality argument for the derivative of a quotient in Donaldson's construction of
 Lefschetz pencils [Donaldson1999], [Auroux2000, Proposition 2].
@@ -48,6 +61,14 @@ Lefschetz pencils [Donaldson1999], [Auroux2000, Proposition 2].
   jet `U z - M z w` for `z` in the unit ball and `‖w‖ ≤ 1`, depending only on `A` and `σ`.
 * `SymplecticGeometry.exists_norm_sub_leftInverseAlong_quotientDelJet_sub_symmKernelChart_le`:
   the estimate above.
+* `SymplecticGeometry.badParameterMap`: the map `(z, y) ↦ L z (U z - (0, symmKernelChart a y))`.
+* `SymplecticGeometry.exists_norm_conjWirtingerDeriv_badParameterMap_le`: it is `C¹`, bounded,
+  with conjugate Wirtinger derivative at most `C * ε`, where `z` lies in a fixed small ball and
+  the coordinates of `y` are bounded.
+* `SymplecticGeometry.exists_norm_sub_badParameterMap_le_and_norm_conjWirtingerDeriv_le`: the
+  bad parameters lie within `C * θ` of the images of compact sets `S a` of `EuclideanSpace ℂ ρ`
+  under the maps `badParameterMap g h a` read through the equivalences, and these maps are
+  approximately holomorphic on a thickening of `S a` of a fixed radius.
 
 ## References
 
@@ -173,6 +194,7 @@ noncomputable def badParameterMap (g h : EuclideanSpace ℂ σ → ℂ) (a : σ)
   (quotientDelJetMap h p.1).leftInverseAlong symmetrizedJetProj
     (quotientDelJet g h p.1 - (0, Matrix.toEuclideanCLM (n := σ) (𝕜 := ℂ) (symmKernelChart a p.2)))
 
+/-- The defining formula of `badParameterMap`. -/
 theorem badParameterMap_def (g h : EuclideanSpace ℂ σ → ℂ) (a : σ)
     (p : EuclideanSpace ℂ σ × EuclideanSpace ℂ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a})) :
     badParameterMap g h a p = (quotientDelJetMap h p.1).leftInverseAlong symmetrizedJetProj
