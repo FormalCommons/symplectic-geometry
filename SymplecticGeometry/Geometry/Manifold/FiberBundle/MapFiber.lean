@@ -105,6 +105,10 @@ which is smooth with onto derivative.
   `Bundle.Trivialization.contMDiffOn_disjointUnion_symm`: Mathlib's gluing
   `Bundle.Trivialization.disjointUnion` of two trivializations with disjoint base sets is `C^n`
   on its source, with `C^n` inverse on its target, when both pieces are.
+* `Bundle.Trivialization.contMDiffOn_glueOfEqOn` and
+  `Bundle.Trivialization.contMDiffOn_glueOfEqOn_symm`: the same holds for the gluing
+  `Bundle.Trivialization.glueOfEqOn` of two trivializations over open sets on whose overlap they
+  agree.
 * `Bundle.Trivialization.contMDiffOn_restrOpen` and
   `Bundle.Trivialization.contMDiffOn_restrOpen_symm`: so is the restriction
   `Bundle.Trivialization.restrOpen` of a trivialization to an open set of the base.
@@ -782,6 +786,42 @@ theorem contMDiffOn_disjointUnion_symm (hdisj : Disjoint e.baseSet e'.baseSet)
   rw [disjointUnion_target, contMDiffOn_union_iff_of_isOpen e.open_target e'.open_target]
   exact ⟨he.congr fun _ ↦ disjointUnion_symm_apply_of_mem_left e e' hdisj,
     he'.congr fun _ ↦ disjointUnion_symm_apply_of_mem_right e e' hdisj⟩
+
+/-! ### Gluing over open sets on whose overlap the trivializations agree -/
+
+section glueOfEqOn
+
+variable {U U' : Set B} (hU : IsOpen U) (hU' : IsOpen U') (hUe : U ⊆ e.baseSet)
+  (hUe' : U' ⊆ e'.baseSet) (heq : EqOn e e' (proj ⁻¹' (U ∩ U')))
+
+/-- The gluing of two trivializations over open sets on whose overlap they agree is `C^n` on its
+source when both trivializations are `C^n` on their sources. -/
+theorem contMDiffOn_glueOfEqOn (he : ContMDiffOn IM (IB.prod IF) n e e.source)
+    (he' : ContMDiffOn IM (IB.prod IF) n e' e'.source) :
+    ContMDiffOn IM (IB.prod IF) n (e.glueOfEqOn e' hU hU' hUe hUe' heq)
+      (e.glueOfEqOn e' hU hU' hUe hUe' heq).source := by
+  rw [glueOfEqOn_source, preimage_union, contMDiffOn_union_iff_of_isOpen
+    (e.isOpen_preimage hU hUe) (e'.isOpen_preimage hU' hUe')]
+  exact ⟨(he.mono (e.preimage_subset_source hUe)).congr fun _ ↦
+      glueOfEqOn_apply_of_mem_left e e' hU hU' hUe hUe' heq,
+    (he'.mono (e'.preimage_subset_source hUe')).congr fun _ ↦
+      glueOfEqOn_apply_of_mem_right e e' hU hU' hUe hUe' heq⟩
+
+/-- The gluing of two trivializations over open sets on whose overlap they agree has a `C^n`
+inverse on its target when both trivializations have `C^n` inverses on their targets. -/
+theorem contMDiffOn_glueOfEqOn_symm
+    (he : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
+    (he' : ContMDiffOn (IB.prod IF) IM n e'.toOpenPartialHomeomorph.symm e'.target) :
+    ContMDiffOn (IB.prod IF) IM n (e.glueOfEqOn e' hU hU' hUe hUe' heq).toOpenPartialHomeomorph.symm
+      (e.glueOfEqOn e' hU hU' hUe hUe' heq).target := by
+  rw [glueOfEqOn_target, union_prod, contMDiffOn_union_iff_of_isOpen (hU.prod isOpen_univ)
+    (hU'.prod isOpen_univ)]
+  exact ⟨(he.mono fun _ (hq : _ ∈ U ×ˢ univ) ↦ e.mem_target.2 (hUe hq.1)).congr fun _ hq ↦
+      glueOfEqOn_symm_apply_of_mem_left e e' hU hU' hUe hUe' heq hq.1,
+    (he'.mono fun _ (hq : _ ∈ U' ×ˢ univ) ↦ e'.mem_target.2 (hUe' hq.1)).congr fun _ hq ↦
+      glueOfEqOn_symm_apply_of_mem_right e e' hU hU' hUe hUe' heq hq.1⟩
+
+end glueOfEqOn
 
 /-! ### Restriction to an open set of the base -/
 
