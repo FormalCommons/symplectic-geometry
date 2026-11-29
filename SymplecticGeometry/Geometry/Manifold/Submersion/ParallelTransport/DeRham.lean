@@ -25,7 +25,7 @@ The reason is that the transports read in `e` from `s` to the intermediate times
 `s + u * (t - s)`, `u ∈ [0, 1]`, form a smooth homotopy from the identity of `Z` to the transport
 from `s` to `t`, so homotopy invariance (`TauCeti.deRhamCohomology.map_eq_of_homotopy`) applies.
 That homotopy is smooth because transport read in trivializations is smooth in its final time
-(`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param_endTime`).
+(`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_endTime`).
 
 ## Main results
 
@@ -84,14 +84,13 @@ theorem deRhamCohomology_map_parallelTransportInDiffeomorph_eq_id (e : Trivializ
   have hmem {a : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) : s + a * (t - s) ∈ uIcc s t :=
     (convex_uIcc s t).add_smul_sub_mem left_mem_uIcc right_mem_uIcc ha
   -- Transport along `γ` from `s`, read in `e`, is smooth in the final time and the point.
-  have hT := hD.contMDiffOn_parallelTransportIn_param_endTime (IN := 𝓘(ℝ, ℝ)) (N := ℝ) le_top hf'
-    hfp isOpen_univ (Γ := fun p ↦ γ p.2) ((hγ.of_le (by simp)).comp contMDiff_snd).contMDiffOn
-    (he_symm.of_le (by simp)) (he.of_le (by simp)) s
+  have hT := hD.contMDiffOn_parallelTransportIn_endTime le_top hf' hfp (hγ.of_le (by simp))
+    (he_symm.of_le (by simp)) (he.of_le (by simp)) (hγe left_mem_uIcc)
   have hH : ContMDiff (IZ.prod (𝓡∂ 1)) IZ ∞
       fun p : Z × Icc (0 : ℝ) 1 ↦ hD.parallelTransportIn e e γ s (s + p.2 * (t - s)) p.1 :=
-    hT.comp_contMDiff (((contMDiff_const (c := (0 : ℝ))).prodMk (contMDiff_const.add
-      (((contMDiff_subtypeVal_Icc).comp contMDiff_snd).smul contMDiff_const))).prodMk
-      contMDiff_fst) fun p ↦ ⟨mem_univ _, hγe left_mem_uIcc, hγe (hmem p.2.property)⟩
+    hT.comp_contMDiff ((contMDiff_const.add
+      (((contMDiff_subtypeVal_Icc).comp contMDiff_snd).smul contMDiff_const)).prodMk
+      contMDiff_fst) fun p ↦ hγe (hmem p.2.property)
   rw [← deRhamCohomology.map_id (I := IZ) (M := Z) k]
   refine (deRhamCohomology.map_eq_of_homotopy contMDiff_id (Diffeomorph.contMDiff _) hH
     (fun v ↦ ?_) (fun v ↦ ?_) k).symm

@@ -44,6 +44,9 @@ conditions on that map.
   `ω₀(A v, w) = -ω₀(v, A w)` for all `v, w`. The proof follows Tau Ceti's
   `TauCeti.toLin'_mem_skewAdjointLieSubalgebra_stdSymplecticBilinForm_iff`, through Mathlib's
   `Matrix.isAdjointPair_toLinearMap₂'`.
+* `SymplecticGeometry.toEuclideanLin_mem_skewAdjointLieSubalgebra_iff`: the same,
+  stated as membership of `Matrix.toEuclideanLin B` in the Lie subalgebra
+  `skewAdjointLieSubalgebra` of `ω₀`.
 * `SymplecticGeometry.mem_GLSymplectic_iff_isSymplectomorphism`: an invertible matrix `g` lies in
   Tau Ceti's `GLSymplectic ι ℝ` if and only if its linear automorphism of `StdSpace ι`, through
   `Matrix.toEuclideanCLE`, is a symplectomorphism of `ω₀`.
@@ -142,6 +145,19 @@ theorem mem_sp_iff_forall_stdForm {B : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} :
     map_neg]
   simp only [h, LinearMap.IsAdjointPair, toLpLin_apply, neg_inj, LinearMap.neg_apply, map_neg]
   exact ⟨fun h v w ↦ h v.ofLp w.ofLp, fun h v w ↦ h (WithLp.toLp 2 v) (WithLp.toLp 2 w)⟩
+
+/-- The map `Matrix.toEuclideanLin B` of a real matrix `B` indexed by `ι ⊕ ι` lies in the
+symplectic Lie algebra of the standard symplectic form `ω₀`, as an endomorphism of
+`StdSpace ι`, if and only if `B` lies in the matrix symplectic Lie algebra
+`LieAlgebra.Symplectic.sp ι ℝ`. -/
+theorem toEuclideanLin_mem_skewAdjointLieSubalgebra_iff {B : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} :
+    toEuclideanLin B ∈ skewAdjointLieSubalgebra (stdForm ι).toBilinForm ↔
+      B ∈ LieAlgebra.Symplectic.sp ι ℝ := by
+  -- Membership in `skewAdjointLieSubalgebra` is by definition membership in
+  -- `skewAdjointSubmodule`; Mathlib states no lemma for it.
+  refine (LinearMap.mem_skewAdjointSubmodule _).trans ?_
+  rw [mem_sp_iff_forall_stdForm]
+  simp only [LinearMap.IsSkewAdjoint, LinearMap.IsAdjointPair, Pi.neg_apply, map_neg]
 
 /-- A real matrix `A` indexed by `ι ⊕ ι` is symplectic if and only if its continuous linear map
 `Matrix.toEuclideanCLM A` preserves the standard symplectic form: `ω₀(A v, A w) = ω₀(v, w)` for

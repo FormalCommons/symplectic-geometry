@@ -93,7 +93,8 @@ family of curves of the smoothness of the reading in a family and in its two tim
 (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param_times`), which composes
 `e.symm`, the transport in the family and `e'`; fixing the times, or only the initial one, gives
 `TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param` and
-`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param_endTime`.
+`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param_endTime`; the latter for a
+single curve is `TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_endTime`.
 
 ## Main results
 
@@ -822,6 +823,24 @@ theorem contMDiffOn_parallelTransportIn_param_endTime (hn : 1 ≤ n)
   (hD.contMDiffOn_parallelTransportIn_param_times hn hf hfp hU hΓ he he').comp
     ((contMDiff_fst.fst.prodMk (contMDiff_const.prodMk_space contMDiff_fst.snd)).prodMk
       contMDiff_snd).contMDiffOn fun _ hp ↦ hp
+
+/-- **Smoothness of transport in trivializations in its final time.** Let `D` be a `C^n`
+Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional
+boundaryless Hausdorff manifolds, `γ` a `C^(n+1)` curve in `B`, and `e`, `e'` trivializations of
+`f` with fibre `Z`, the inverse of `e` being `C^n` on its target and `e'` being `C^n` on its
+source. If `γ s ∈ e.baseSet`, the map `(t, v) ↦` transport of `v` along `γ` from `s` to `t`, read
+in `e` and `e'`, is `C^n` on the set of pairs with `γ t ∈ e'.baseSet`. -/
+theorem contMDiffOn_parallelTransportIn_endTime (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ)
+    {e e' : Trivialization Z f}
+    (he : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
+    (he' : ContMDiffOn I (J.prod IZ) n e' e'.source) {s : ℝ} (hs : γ s ∈ e.baseSet) :
+    ContMDiffOn (𝓘(ℝ, ℝ).prod IZ) IZ n (fun p : ℝ × Z ↦ hD.parallelTransportIn e e' γ s p.1 p.2)
+      {p | γ p.1 ∈ e'.baseSet} :=
+  (hD.contMDiffOn_parallelTransportIn_param_endTime (IN := 𝓘(ℝ, ℝ)) (N := ℝ) hn hf hfp
+    isOpen_univ (Γ := fun p ↦ γ p.2) (hγ.comp contMDiff_snd).contMDiffOn he he' s).comp
+    (((contMDiff_const (c := (0 : ℝ))).prodMk contMDiff_fst).prodMk contMDiff_snd).contMDiffOn
+    fun _ hp ↦ ⟨mem_univ _, hs, hp⟩
 
 /-- **Smoothness of transport in trivializations, in a family of curves.** Let `D` be a `C^n`
 Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional
