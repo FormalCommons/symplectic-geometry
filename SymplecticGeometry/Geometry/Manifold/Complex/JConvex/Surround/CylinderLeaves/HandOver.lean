@@ -86,16 +86,13 @@ theorem cylinderCurve_eq_smoothedMin_add {w_Q δ : ℝ} (hw_Q : 0 < w_Q) (hw_Qδ
     ∃ k₁ ∈ Icc 0 (δ / 100), ∃ k₂ ∈ Icc 0 (δ / 100), ∀ R,
       cylinderCurve w_Q c V Q P u R = smoothedMin w_Q (c u + Q R + k₁) (c u + P u R + k₂) := by
   set m := smoothedMin w_Q (2 * w_Q) (V u + w_Q)
-  have h₂ := min_sub_le_smoothedMin hw_Q (2 * w_Q) (V u + w_Q)
   refine ⟨2 * w_Q - m, ⟨?_, ?_⟩, V u + w_Q - m, ⟨?_, ?_⟩, fun R ↦ ?_⟩
   · linarith [smoothedMin_le_left hw_Q (2 * w_Q) (V u + w_Q)]
-  · linarith [le_min (show w_Q ≤ 2 * w_Q by linarith) (show w_Q ≤ V u + w_Q by linarith)]
+  · linarith [le_smoothedMin_of_add_le (c := w_Q / 2) hw_Q (a := 2 * w_Q) (b := V u + w_Q)
+      (by linarith) (by linarith)]
   · linarith [smoothedMin_le_right hw_Q (2 * w_Q) (V u + w_Q)]
-  · rcases le_total (2 * w_Q) (V u + w_Q) with h | h
-    · rw [min_eq_left h] at h₂
-      linarith
-    · rw [min_eq_right h] at h₂
-      linarith
+  · linarith [le_smoothedMin_of_add_le (c := V u + w_Q - δ / 100) hw_Q (a := 2 * w_Q)
+      (b := V u + w_Q) (by linarith) (by linarith)]
   · rw [cylinderCurve_def, show c u + Q R + (2 * w_Q - m) = Q R + 2 * w_Q + (c u - m) by ring,
       show c u + P u R + (V u + w_Q - m) = P u R + V u + w_Q + (c u - m) by ring,
       smoothedMin_add_add_right]
