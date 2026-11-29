@@ -154,9 +154,8 @@ theorem totalDegree_polyBadParameterDenom_le (c : ℝ) (s : ℂ) :
     (polyBadParameterDenom c s : MvPolynomial (BadParameterChartVar k) ℂ).totalDegree ≤
       7 * Fintype.card σ + 2 := by
   rw [polyBadParameterDenom_def]
-  refine (totalDegree_mul _ _).trans ?_
   rw [add_comm (7 * _), mul_comm 7]
-  exact add_le_add (totalDegree_polyOneSubMulNormSq_le c)
+  exact totalDegree_mul_le_of_le (totalDegree_polyOneSubMulNormSq_le c)
     (totalDegree_det_le fun i j ↦ totalDegree_polyBadParameterMatrix_le c s i j)
 
 /-- If `P₀`, the `P₁ i` and the `P₂ i j` have total degree at most `d`, each numerator
