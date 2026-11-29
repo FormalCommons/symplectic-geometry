@@ -96,6 +96,14 @@ coordinates of `TauCeti.complexToRealEuclideanIsometry ι`
   `‖a‖ ≤ √2 ‖v‖`, it chains the previous bound, the bound at the centre
   `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_modelDelWith_zero_apply_le` and
   the reverse value bound above.
+* `RescaledUnitaryCharts.exists_le_delTransversalityQuantity_of_isRealTransverseOn`: there is
+  `C ≥ 1` such that, for all large `k`, `‖z‖ ≤ 1` and a reading of `s` that is `C²` at `z`, real
+  transversality to `0` at `z`, with constant `η`, of the reading of `∂ s` in the chart at `x`
+  gives `η / C ≤ D.delTransversalityQuantity k s y`. If the value at the centre of the chart at
+  `y` is below `η / C`, the value bound above makes `‖u z‖` at most `η`, so that transversality
+  bounds the derivative of `u` at `z` below, and the derivative bound above carries this to `0`,
+  its error term being small next to `η`; `dτ'_z (dτ_0 v) = v` and `‖dτ'_z‖ ≤ √2` give
+  `‖v‖ ≤ 2 ‖dτ_0 v‖`.
 
 ## References
 
@@ -610,6 +618,81 @@ theorem exists_mul_norm_fderiv_delReading_sub_le_norm_fderiv_delReading_chart_sy
   calc c * U - c * (K₁ * (√2 + K₂) * C₃) * n * ‖v‖ ≤ c * (K₁ * K₂) * W := by
         nlinarith [mul_le_mul_of_nonneg_left hU hc.le]
     _ ≤ W := mul_le_of_le_one_left hW hcK
+
+/-- **Real transversality at `z` bounds the transversality quantity at the corresponding
+centre.** On a boundaryless manifold, let `α` be a connection form, `J` compatible with `σ`,
+`ρ₀ > 0` and `ι` nonempty. There is `C ≥ 1` such that, for all large `k`, every centre `x`, every
+`z` with `‖z‖ ≤ 1`, every section `s` of `PowerBundle P k` whose reading in the chart at `x` is
+`C²` at `z` and every `η`, if the reading of `∂ s` in the chart at `x` is real transverse to `0`
+at `z` with constant `η`, then `η / C` is at most the transversality quantity of `∂ s` at
+`(D.chart k x)⁻¹ z`. The constant depends neither on `η` nor on a bound on the jets of the
+reading. -/
+theorem exists_le_delTransversalityQuantity_of_isRealTransverseOn [Nonempty ι] [I.Boundaryless]
+    (hα : IsCircleConnectionForm α) (hJ : σ.Compatible J) (hρ₀ : 0 < ρ₀) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (z : StdSpace ι), ‖z‖ ≤ 1 →
+      ∀ s : Π y, PowerBundle P k y, ContDiffAt ℝ 2 (D.reading k x s) z → ∀ η : ℝ,
+        IsRealTransverseOn η (D.delReading k x s) {z} →
+          η / C ≤ D.delTransversalityQuantity k s ((D.chart k x).symm z) := by
+  obtain ⟨c₁, hc₁, hval⟩ :=
+    D.exists_mul_norm_delReading_le_norm_delReading_chart_symm_zero hα hρ₀
+  obtain ⟨c₂, C₂, hc₂, hC₂, hder⟩ :=
+    D.exists_mul_norm_fderiv_delReading_sub_le_norm_fderiv_delReading_chart_symm_zero hα hJ hρ₀
+  obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
+  set C := 1 + c₁⁻¹ + 2 * (1 + C₂ / c₁) / c₂
+  have hC' : 0 ≤ 2 * (1 + C₂ / c₁) / c₂ := by positivity
+  have hc₁C : c₁⁻¹ ≤ C := by linarith
+  have hC1 : 1 ≤ C := by linarith [inv_pos.2 hc₁]
+  have hC0 : 0 < C := by linarith
+  -- `2 (1 + C₂ / c₁) ≤ C c₂` and `1 ≤ c₁ C`.
+  have hCc₂ : 2 * (1 + C₂ / c₁) ≤ C * c₂ := by
+    have : 2 * (1 + C₂ / c₁) / c₂ ≤ C := by linarith [inv_pos.2 hc₁]
+    rwa [div_le_iff₀ hc₂] at this
+  have hc₁C' : 1 ≤ c₁ * C := by
+    calc (1 : ℝ) = c₁ * c₁⁻¹ := (mul_inv_cancel₀ hc₁.ne').symm
+      _ ≤ c₁ * C := by gcongr
+  refine ⟨C, hC1, ?_⟩
+  filter_upwards [Filter.eventually_ge_atTop k₀, hval, hder, Real.eventually_lt_mul_sqrt 1 hρ₁]
+    with k hk hvalk hderk hk1 x z hz s hs η hη
+  set y := (D.chart k x).symm z
+  rw [D.le_delTransversalityQuantity_iff]
+  intro hw v
+  have hz₁ : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hk1)
+  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz₁
+  have hzt := D.ball_subset_target hk x hz₀
+  set a := fderiv ℝ (D.chartTransition k x y) 0 v
+  -- `v = dτ'_z a` and `‖dτ'_z‖ ≤ √2 ≤ 2`, so `‖v‖ ≤ 2 ‖a‖`.
+  have hva : ‖v‖ ≤ 2 * ‖a‖ := by
+    conv_lhs => rw [← D.fderiv_chartTransition_apply_fderiv_chartTransition_zero_apply hk hzt v]
+    refine ((fderiv ℝ _ z).le_opNorm a).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg a))
+    refine (D.norm_fderiv_chartTransition_chart_symm_le hk (hcmp hk x) hzt hz₁).trans ?_
+    rw [Real.sqrt_le_left (by norm_num)]
+    norm_num
+  set n := ‖D.delReading k x s z‖
+  have hn := norm_nonneg (D.delReading k x s z)
+  -- The value at the centre is below `η / C`, so `c₁ C n ≤ η`, hence `n ≤ η`.
+  have hn₁ : c₁ * n ≤ η / C := (hvalk x z hz s (hs.differentiableAt two_ne_zero)).trans hw.le
+  rw [le_div_iff₀ hC0] at hn₁
+  have hη0 : 0 ≤ η := le_trans (by positivity) hn₁
+  have hnη : n ≤ η := (le_mul_of_one_le_left hn hc₁C').trans (by linarith)
+  have ht := isRealTransverseOn_singleton_iff.1 hη hnη a
+  have hd := hderk x z hz s hs v
+  -- Then `C W ≥ C c₂ η ‖a‖ - C₂ (C n) ‖v‖ ≥ (1 + C₂ / c₁) η ‖v‖ - (C₂ / c₁) η ‖v‖`.
+  have hv := norm_nonneg v
+  have h1 : C * c₂ * η * ‖v‖ ≤ 2 * (C * c₂ * η * ‖a‖) := by
+    have := mul_le_mul_of_nonneg_left hva (by positivity : 0 ≤ C * c₂ * η)
+    linarith
+  have h2 : 2 * (1 + C₂ / c₁) * (η * ‖v‖) ≤ C * c₂ * (η * ‖v‖) :=
+    mul_le_mul_of_nonneg_right hCc₂ (by positivity)
+  have h3 : C₂ * (C * n) * ‖v‖ ≤ C₂ / c₁ * η * ‖v‖ := by
+    have : C₂ * (C * n) ≤ C₂ / c₁ * η := by
+      rw [div_mul_eq_mul_div, le_div_iff₀ hc₁]
+      nlinarith
+    exact mul_le_mul_of_nonneg_right this hv
+  have h4 : C * (c₂ * (η * ‖a‖)) ≤ C * (c₂ * ‖fderiv ℝ (D.delReading k x s) z a‖) := by
+    gcongr
+  have h5 := mul_le_mul_of_nonneg_left hd hC0.le
+  rw [div_mul_eq_mul_div, div_le_iff₀' hC0]
+  nlinarith
 
 end RescaledUnitaryCharts
 

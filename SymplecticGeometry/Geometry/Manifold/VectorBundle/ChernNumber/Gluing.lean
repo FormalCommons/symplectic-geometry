@@ -712,8 +712,7 @@ private theorem exists_pushforward_eq_of_eq_frameTransition_trans (hr : 0 < r)
       exact Or.inl ⟨z, show ‖(z : ℂ)‖ < 1 + ε by linarith, rfl⟩
     · have hxc : x ∈ discComplement (fun _ : Unit ↦ φ) := (mem_discComplement_iff _).2 fun _ ↦ hx
       refine Or.inr ⟨⟨hDU₁' hxc, hDU₂' hxc⟩, ?_⟩
-      rintro ⟨z, hz, rfl⟩
-      exact hx (φ.apply_mem_openDisc_iff.2 (by linarith [show ‖(z : ℂ)‖ ≤ 1 - ε / 2 from hz]))
+      exact fun hx' ↦ hx (φ.image_norm_le_subset_openDisc (by linarith) hx')
   -- On the overlap, `P = T₂ ∘ T₁⁻¹`, so the frames of both bundles have the same transition.
   have htrans : ∀ x ∈ W ∩ U', frameTransition Φ₁' Φ₁ x =
       frameTransition Φ₂' (fun x ↦ (P x).trans (Φ₂ x)) x := by
