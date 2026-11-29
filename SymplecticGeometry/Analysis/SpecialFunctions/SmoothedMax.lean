@@ -80,7 +80,8 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   continuous there within it (`smoothedMax_eventuallyEq_left_of_continuousWithinAt`,
   `smoothedMax_eventuallyEq_right_of_continuousWithinAt`), on an interval `[a, u)` for arguments
   continuous at `a` within `[a, ∞)` (`exists_eqOn_smoothedMax_right`), `max_le_smoothedMax`,
-  `smoothedMax_le_max_add` and `one_div_smoothedMax_le`.
+  `le_smoothedMax_left`, `le_smoothedMax_right`, `smoothedMax_le_max_add` and
+  `one_div_smoothedMax_le`.
 * `SymplecticGeometry.smoothedSign_eq_smoothedSign_one`,
   `SymplecticGeometry.smoothedAbs_eq_mul_smoothedAbs_one` and
   `SymplecticGeometry.smoothedMax_eq_mul_smoothedMax_one`: for `δ ≠ 0`, each is its width-`1`
