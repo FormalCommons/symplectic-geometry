@@ -275,14 +275,7 @@ theorem smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_pos {R : ℝ}
   have hst : 5 * δ / 8 ≤ √(R ^ 2 - u) / 8 := by
     have : 5 * δ ≤ √(R ^ 2 - u) := Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg R])
     linarith
-  have hq : 0 < c u + Q R := by linarith [hQnn R]
-  by_cases h : c u + Q R < √(R ^ 2 - u) / 8 - w
-  · rw [smoothedMin_eq_min hw (by rw [abs_of_pos (by linarith)]; linarith)]
-    exact lt_min (by linarith) hq
-  · have := min_sub_le_smoothedMin hw (√(R ^ 2 - u) / 8) (c u + Q R)
-    have := le_min (show 5 * δ / 8 - w ≤ √(R ^ 2 - u) / 8 by linarith)
-      (show 5 * δ / 8 - w ≤ c u + Q R by linarith)
-    linarith
+  exact smoothedMin_pos hw (by linarith) (by linarith [hQnn R])
 
 end Profiles
 
