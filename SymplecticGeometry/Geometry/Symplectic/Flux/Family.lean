@@ -41,16 +41,17 @@ A form of the proposition that is local in time is stated with Tau Ceti's Euleri
 group, only for `s` in an open set `U`. Near a time `t ∈ U`, the family
 `u ↦ ψ_{t + ε sin u} ∘ ψ_t⁻¹` takes its times in `U` and starts at the identity, so its
 restriction to `[0, 1]` (`TauCeti.Diffeotopy.ofReal`) is a diffeotopy in the Hamiltonian group,
-hence Hamiltonian. Its velocity at time `0` is `ε` times the Eulerian field of `ψ` at time `t`
+hence Hamiltonian. Its velocity at time `0` (`TauCeti.Diffeotopy.velocity_ofReal`) is `ε` times
+the Eulerian field of `ψ` at time `t`
 (`TauCeti.eulerianField_const_trans`, `TauCeti.eulerianField_comp_apply`).
 
 ## Main results
 
 * `TauCeti.Diffeotopy.isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup`: a diffeotopy all
   of whose maps lie in the Hamiltonian group is Hamiltonian.
-* `TauCeti.SmoothTwoForm.interiorₗ_eulerianField_mem_exactForms`: for a family that is smooth
-  and lies in the Hamiltonian group on an open set of times, the contraction of `σ` with its
-  Eulerian field at each of these times is exact.
+* `TauCeti.SmoothTwoForm.exists_interiorₗ_eulerianField_mem_exactForms`: for a family that is
+  smooth and lies in the Hamiltonian group on an open set of times, the Eulerian field at each of
+  these times is a smooth vector field, and the contraction of `σ` with it is exact.
 
 ## References
 
@@ -112,15 +113,16 @@ theorem isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup [CompactSpace M]
 /-- **Smooth families in the Hamiltonian group, locally in time.** Let `σ` be a closed two-form on
 a closed manifold and `ψ_s` a family of diffeomorphisms that is jointly smooth in `(s, x)` for `s`
 in an open set `U ⊆ ℝ`, with `ψ_s` a Hamiltonian diffeomorphism of `σ` for every `s ∈ U`. Then for
-every `t ∈ U`, the contraction `ι_X σ` of `σ` with the Eulerian field `X = (∂_s ψ_s) ∘ ψ_t⁻¹` of
-`ψ` at time `t` is exact. Nothing is assumed of `ψ_s` for `s ∉ U`. -/
-theorem _root_.TauCeti.SmoothTwoForm.interiorₗ_eulerianField_mem_exactForms [CompactSpace M]
-    {σ : closedForms J M 2} {ψ : ℝ → M ≃ₘ⟮J, J⟯ M} {U : Set ℝ} (hU : IsOpen U)
+every `t ∈ U`, the Eulerian field `X = (∂_s ψ_s) ∘ ψ_t⁻¹` of `ψ` at time `t` is a smooth vector
+field, and the contraction `ι_X σ` of `σ` with it is exact. Nothing is assumed of `ψ_s` for
+`s ∉ U`. -/
+theorem _root_.TauCeti.SmoothTwoForm.exists_interiorₗ_eulerianField_mem_exactForms
+    [CompactSpace M] {σ : closedForms J M 2} {ψ : ℝ → M ≃ₘ⟮J, J⟯ M} {U : Set ℝ} (hU : IsOpen U)
     (hψ : ContMDiffOn (𝓘(ℝ, ℝ).prod J) J ∞ (fun p : ℝ × M ↦ ψ p.1 p.2) (U ×ˢ univ))
-    (hHam : ∀ s ∈ U, ψ s ∈ SmoothForm.hamiltonianGroup σ.val) {t : ℝ} (ht : t ∈ U)
-    {X : Cₛ^∞⟮J; E, TangentSpace J (M := M)⟯}
-    (hX : ⇑X = eulerianField J (fun s ↦ (ψ s).toEquiv) t) :
-    SmoothTwoForm.interiorₗ σ.val X ∈ exactForms J M 1 := by
+    (hHam : ∀ s ∈ U, ψ s ∈ SmoothForm.hamiltonianGroup σ.val) {t : ℝ} (ht : t ∈ U) :
+    ∃ X : Cₛ^∞⟮J; E, TangentSpace J (M := M)⟯,
+      ⇑X = eulerianField J (fun s ↦ (ψ s).toEquiv) t ∧
+        SmoothTwoForm.interiorₗ σ.val X ∈ exactForms J M 1 := by
   -- A smooth reparametrization `r u = t + ε sin u` of time, with values in `U` and `r 0 = t`.
   obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 hU t ht
   set ε := δ / 2
@@ -152,27 +154,21 @@ theorem _root_.TauCeti.SmoothTwoForm.interiorₗ_eulerianField_mem_exactForms [C
       have h : φ s = ψ (r s) * (ψ t)⁻¹ := by rw [Diffeomorph.mul_def, Diffeomorph.inv_def]
       rw [timeSlice_ofReal, h]
       exact mul_mem (hHam _ (hrU s)) (inv_mem (hHam t ht))
-  -- The velocity of `Φ` at time `0` is `ε • X`.
-  have hvel : Φ.smoothVelocity 0 = ε • X := by
-    ext y
-    have hfam : (fun u ↦ (φ u).toEquiv) =
-        fun u ↦ (ψ t).toEquiv.symm.trans ((fun s ↦ (ψ s).toEquiv) (r u)) :=
-      funext fun u ↦ Equiv.ext fun x ↦ by simp [hφ_def]
+  -- The velocity of `Φ` at time `0` is `ε` times the Eulerian field of `ψ` at time `t`.
+  have hfam : (fun u ↦ (φ u).toEquiv) =
+      fun u ↦ (ψ t).toEquiv.symm.trans ((fun s ↦ (ψ s).toEquiv) (r u)) :=
+    funext fun u ↦ Equiv.ext fun x ↦ by simp [hφ_def]
+  have hvel : ⇑(Φ.smoothVelocity 0) = ε • eulerianField J (fun s ↦ (ψ s).toEquiv) t := by
+    funext y
     have hd : MDifferentiableAt (𝓘(ℝ, ℝ).prod J) J (fun p : ℝ × M ↦ (ψ p.1).toEquiv p.2)
         (r 0, (ψ (r 0)).toEquiv.symm y) :=
       (hψU (p := (r 0, (ψ (r 0)).toEquiv.symm y)) (hrU 0)).mdifferentiableAt (by simp)
-    have h := mfderiv_cylinderMap_ofReal φ hφ hφ0 y 0
-    rw [← velocity_apply, hfam, eulerianField_const_trans, Set.Icc.coe_zero] at h
-    -- `h` is read at the points `Φ (0, y)` and `φ_0 y`, which are both `y`.
-    generalize hz : Φ (0, y) = z at h
-    generalize hw : φ 0 y = w at h
-    obtain rfl : z = y := hz.symm.trans ((ofReal_apply φ hφ hφ0 (0, y)).trans (hφ0 y))
-    obtain rfl : w = z := hw.symm.trans (hφ0 _)
-    rw [ContMDiffSection.coe_smul, Pi.smul_apply, hX, coe_smoothVelocity, h,
-      eulerianField_comp_apply (φ := fun s ↦ (ψ s).toEquiv) hd hr', hr0]
-  have hex := hΦ.interiorₗ_velocity_mem_exactForms 0
-  rw [hvel, map_smul] at hex
-  exact (Submodule.smul_mem_iff _ hε.ne').1 hex
+    rw [coe_smoothVelocity, velocity_ofReal, Set.Icc.coe_zero, hfam, eulerianField_const_trans,
+      eulerianField_comp_apply (φ := fun s ↦ (ψ s).toEquiv) hd hr', hr0, Pi.smul_apply]
+  refine ⟨ε⁻¹ • Φ.smoothVelocity 0, ?_, ?_⟩
+  · rw [ContMDiffSection.coe_smul, hvel, inv_smul_smul₀ hε.ne']
+  · rw [map_smul]
+    exact Submodule.smul_mem _ _ (hΦ.interiorₗ_velocity_mem_exactForms 0)
 
 end TauCeti.Diffeotopy
 
