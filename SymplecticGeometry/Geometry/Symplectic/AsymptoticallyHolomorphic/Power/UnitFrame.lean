@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.P
 public import TauCeti.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ScalarOneForm
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
@@ -271,11 +272,8 @@ theorem contMDiffAt_connectionCovector (hα : IsCircleConnectionForm α)
     ((contMDiffAt_iff_contMDiffAt_nhds (n := 1) (by simp)).1 (hf.of_le le_add_self))]
     with y hy hny hfy
   have hfn : ‖f y‖ = 1 := by rw [← hny, hsf y hy, AssociatedBundle.norm_mk]
-  have hw (w : Fin 1 → TangentSpace IB y) : w = ![w 0] :=
-    funext fun i ↦ by rw [Matrix.cons_val_fin_one, Subsingleton.elim i 0]
   simp only [TotalSpace.mk_inj]
-  refine ContinuousAlternatingMap.ext fun w ↦ ?_
-  rw [hw w]
+  refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
   simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply, ContinuousLinearMap.comp_apply,
     innerSL_apply_apply, Pi.add_apply, Pi.smul_apply, ContinuousAlternatingMap.add_apply,
     ContinuousAlternatingMap.smul_apply, Matrix.cons_val_zero, smul_eq_mul,
