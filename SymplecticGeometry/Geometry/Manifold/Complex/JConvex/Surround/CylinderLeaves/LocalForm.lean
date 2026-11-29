@@ -49,8 +49,9 @@ namespace SymplecticGeometry
 `P_u R = P (R - R_p u) + S (R - R_s u)`, be continuous in `(u, R)`, with the bounds of
 `exists_isOpen_smoothedMin_eq_cylinderCurve` for `u > u₀ + η`. Let `δ ≤ rₐ`, `0 ≤ η`, let the
 leaves `ψ u` be `i`-convex shapes at the points of `(u₀, u₃'] × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)`,
-with `ψ u r → ∞` as `r → ∞` and `ψ` of class `C^n`, `n ≠ 0`, on `(u₀, u₂) × [rₐ, ∞)`, and let
-`ψ u rₐ ≤ R_p u + a` for `u₀ + η < u < u₂`. Then the points `(u, R)` with `u₀ + η < u < u₂`
+with `ψ u r → ∞` as `r → ∞` and `ψ` of class `C^n`, `n ≠ 0`, on the set `(u₀, u₂) × [rₐ, ∞)`
+(as `ContDiffOn`, so only one-sided at `r = rₐ`), and let `ψ u rₐ ≤ R_p u + a` for
+`u₀ + η < u < u₂`. Then the points `(u, R)` with `u₀ + η < u < u₂`
 lie in the union of two open sets: `U₁`, on which the leaf
 `smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R)) (q u R)` equals `q u R`, and `U₂`, whose points
 have `u₀ < u < u₂` and `R > ψ u rₐ`, and at which `max δ (leafOverR ψ δ rₐ u₃' u R)` is `C^n`
@@ -66,7 +67,7 @@ theorem exists_isOpen_smoothedMin_max_leafOverR_cover {n : WithTop ℕ∞} (hn :
       cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) p.1 p.2)
     (hconv : ∀ x ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
     (htop : ∀ u ∈ Ioo u₀ u₂, Tendsto (ψ u) atTop atTop)
-    (hs : ∀ x ∈ Ioo u₀ u₂ ×ˢ Ici rₐ, ContDiffAt ℝ n (Function.uncurry ψ) x)
+    (hs : ContDiffOn ℝ n (Function.uncurry ψ) (Ioo u₀ u₂ ×ˢ Ici rₐ))
     (hRa : ∀ u ∈ Ioo (u₀ + η) u₂, ψ u rₐ ≤ R_p u + a) :
     ∃ U₁ U₂ : Set (ℝ × ℝ), IsOpen U₁ ∧ IsOpen U₂ ∧
       (∀ p ∈ U₁, smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' p.1 p.2))
@@ -80,15 +81,16 @@ theorem exists_isOpen_smoothedMin_max_leafOverR_cover {n : WithTop ℕ∞} (hn :
     isOpen_univ fun _ _ ↦ le_max_left _ _
   -- The height `u ↦ ψ u rₐ` is continuous on `(u₀, u₂)`.
   have hcont : ContinuousOn (fun p : ℝ × ℝ ↦ (ψ p.1 rₐ, p.2)) (Prod.fst ⁻¹' Ioo u₀ u₂) :=
-    fun p hp ↦ (((hs (p.1, rₐ) ⟨hp, self_mem_Ici⟩).continuousAt.comp
-      (f := fun p : ℝ × ℝ ↦ (p.1, rₐ)) (by fun_prop)).prodMk continuousAt_snd).continuousWithinAt
+    (hs.continuousOn.comp (continuous_fst.prodMk continuous_const).continuousOn
+      fun _ hp ↦ ⟨hp, self_mem_Ici⟩).prodMk continuous_snd.continuousOn
   refine ⟨U₁, {p | p.1 ∈ Ioo u₀ u₂ ∧ ψ p.1 rₐ < p.2}, hU₁,
     hcont.isOpen_inter_preimage (isOpen_Ioo.preimage continuous_fst)
       (isOpen_lt continuous_fst continuous_snd), hU₁q, fun p ⟨hp, hR⟩ ↦ ⟨hp, hR, ?_⟩, ?_⟩
   · exact contDiffAt_max_leafOverR_of_apply_lt hn hδ hconv hp
-      ((hs (p.1, rₐ) ⟨hp, self_mem_Ici⟩).continuousAt.comp
-        (f := fun r ↦ (p.1, r)) (by fun_prop)).continuousWithinAt
-      (htop _ hp) (fun r hr ↦ hs (p.1, r) ⟨hp, mem_Ici.2 hr.le⟩) hR
+      ((hs.continuousOn.comp (continuous_const.prodMk continuous_id).continuousOn
+        fun _ hr ↦ ⟨hp, hr⟩) _ self_mem_Ici)
+      (htop _ hp) (fun r hr ↦ hs.contDiffAt
+        (prod_mem_nhds (isOpen_Ioo.mem_nhds hp) (Ici_mem_nhds hr))) hR
   · rintro ⟨u, R⟩ ⟨hu, -⟩
     have hu₀ : u ∈ Ioo u₀ u₂ := ⟨by linarith [hu.1], hu.2⟩
     rcases le_or_gt R (R_p u + a) with hR | hR
