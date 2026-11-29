@@ -331,8 +331,7 @@ theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x :
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x :=
     ((differentiableAt_inv hρx).mdifferentiableAt.comp x hρ).smul_section hs
   have hDu := powerConnection_eq_I_mul_connectionCovector_smul α k hu
-    ((hρ.continuousAt.eventually_ne hρx).mono fun y hy ↦
-      norm_smul_inv_norm (𝕜 := ℝ) (norm_ne_zero_iff.1 hy)) v
+    (hρ.continuousAt.eventually_norm_inv_norm_smul_eq_one hx) v
   -- `s = ρ • u` everywhere: both sides vanish where `s` does.
   have hsu : s = ρ • u := by
     funext y
