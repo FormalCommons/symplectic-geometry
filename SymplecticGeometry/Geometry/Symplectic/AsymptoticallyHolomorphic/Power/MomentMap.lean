@@ -216,6 +216,13 @@ theorem momentMap_apply_circlePeriodOneGenerator (z : PowerModel k) :
     momentMap k z circlePeriodOneGenerator = π * k * ‖z‖ ^ 2 := by
   rw [momentMap_apply, circlePeriodOneCoord_circlePeriodOneGenerator, mul_one]
 
+/-- The moment map pairs with `circleLieGenerator` to `k ‖z‖² / 2`. -/
+@[simp]
+theorem momentMap_apply_circleLieGenerator (z : PowerModel k) :
+    momentMap k z circleLieGenerator = k * ‖z‖ ^ 2 / 2 := by
+  rw [momentMap_apply, circlePeriodOneCoord_circleLieGenerator]
+  field_simp
+
 variable (k) in
 /-- The moment map vanishes at the origin. -/
 @[simp]
