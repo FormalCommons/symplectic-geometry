@@ -64,23 +64,23 @@ a smooth atlas of `proj : M → B`, with `M` compact and `B` path-connected, who
 changes preserve a symplectic form `σ` on the compact connected model fibre `F`, and which has
 symplectic trivializations along loops. If a smooth Ehresmann connection `hD` on `proj` is
 Hamiltonian for `A` and `σ`, then it has a coupling two-form `τ`; this `τ` is closed, restricts
-to `σ` on the fibres, has `D` as its horizontal distribution, and the flux homomorphism
-`H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` of its connection, based at any `b₀ : B`, is zero. -/
+to `σ` on the fibres, has `D` as its horizontal distribution, and for every `b₀ : B` the flux
+homomorphism `H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` of its connection, based at `b₀`, is zero. -/
 theorem IsHamiltonian.exists_closed_holonomyFluxHom_eq_zero [CompactSpace M]
     (h : hD.IsHamiltonian A σ.val) (hA : A.IsContMDiff ∞ IB IF IM)
     (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ.val))
     (hσ : SmoothTwoForm.IsSymplectic σ.val)
-    (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ.val) (b₀ : B) :
+    (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ.val) :
     ∃ τ : SmoothTwoForm IM M, hD.IsCouplingTwoForm A σ.val τ ∧
       ∃ (hτ : τ.IsClosed) (hr : A.RestrictsTo σ.val τ),
         SmoothTwoForm.horizontalDistribution IB proj τ = D ∧
-        ∀ hD' : IsEhresmannConnection IM IB ∞ proj
-            (SmoothTwoForm.horizontalDistribution IB proj τ),
+        ∀ (b₀ : B) (hD' : IsEhresmannConnection IM IB ∞ proj
+            (SmoothTwoForm.horizontalDistribution IB proj τ)),
           hD'.holonomyFluxHom hA hG hσ hL hτ hr b₀ = 0 := by
   obtain ⟨τ, hc⟩ := ((exists_isClosed_iff_and_existsUnique_isCouplingTwoForm hσ hA hG
     h.isSymplectic).2.1 h.hasHamiltonianDiscHolonomy).exists
   obtain rfl := hc.horizontalDistribution_eq
-  exact ⟨τ, hc, hc.isClosed, hc.restrictsTo, rfl, fun _ ↦
+  exact ⟨τ, hc, hc.isClosed, hc.restrictsTo, rfl, fun b₀ _ ↦
     (isHamiltonian_iff_holonomyFluxHom_eq_zero hA hG hσ hL hc.isClosed hc.restrictsTo b₀).1 h⟩
 
 end TauCeti.IsEhresmannConnection
