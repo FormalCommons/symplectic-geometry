@@ -15,7 +15,6 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
-import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 
 /-!
 # The `∂` of a section read in rescaled unitary charts
@@ -148,8 +147,7 @@ theorem delReading_apply (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : St
         (D.connectionReading k x s z : StdSpace ι →ₗ[ℝ] ℂ)
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
   rw [delReading_def, PiLp.toLp_apply, modelDelWith_def, ← connectionReading_def,
-    complexLinearPartContinuousLinearMap_apply_apply,
-    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+    complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply]
 
 /-- The `i`-th coordinate of the reading of `∂ s` at `z`, written out: `½ (∇e_i - i ∇(J_z e_i))`,
 for `∇` the connection read in the chart at `z` and `J_z` the structure `J` pushed forward by the
@@ -321,8 +319,7 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
         AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
           (PowerModel.toComplex.symm (ℓ v)) := by
     rw [D.oneZeroPart_powerConnection_chart_symm_apply hα hk hz hs v,
-      complexLinearPartContinuousLinearMap_apply_apply,
-      Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+      complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply]
   rw [hdel]
   constructor
   · intro h0

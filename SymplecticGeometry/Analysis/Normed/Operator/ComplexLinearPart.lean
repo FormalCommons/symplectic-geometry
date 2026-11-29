@@ -68,7 +68,11 @@ and each vanishes on the maps of the other kind
 multiplication by `i` on a complex normed space `W`, the same holds with the almost complex
 structure `TauCeti.AlmostComplexStructure.ofComplexModule W` in place of `J'`
 (`TauCeti.isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap`,
-`TauCeti.isComplexAntilinear_ofComplexModule_complexAntilinearPartContinuousLinearMap`).
+`TauCeti.isComplexAntilinear_ofComplexModule_complexAntilinearPartContinuousLinearMap`);
+as real-linear maps, the two parts for `Complex.smulIEquiv W` are Tau Ceti's algebraic parts for
+`TauCeti.AlmostComplexStructure.ofComplexModule W`
+(`TauCeti.toLinearMap_complexLinearPartContinuousLinearMap_smulIEquiv_apply`,
+`TauCeti.toLinearMap_complexAntilinearPartContinuousLinearMap_smulIEquiv_apply`).
 For multiplication by `i` on complex normed spaces,
 `TauCeti.complexAntilinearPartContinuousLinearMap` is Tau Ceti's
 `ContinuousLinearMap.complexAntilinearPartL`
@@ -439,6 +443,92 @@ theorem IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero {J : V 
 section SmulI
 
 variable [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W]
+
+/-- For multiplication by `i` on a complex normed space `W`,
+`TauCeti.complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W)` sends `F` and `v` to the
+value at `v` of `TauCeti.complexLinearPart` of `F` for `J` and the almost complex structure
+`TauCeti.AlmostComplexStructure.ofComplexModule W`. -/
+theorem complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply (J : V →L[ℝ] V)
+    (F : V →L[ℝ] W) (v : V) :
+    complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F v =
+      complexLinearPart (J : V →ₗ[ℝ] V) (AlmostComplexStructure.ofComplexModule W).toLinearMap
+        (F : V →ₗ[ℝ] W) v := by
+  rw [complexLinearPartContinuousLinearMap_apply_apply,
+    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+
+/-- For multiplication by `i` on a complex normed space `W`, the real-linear map underlying
+`TauCeti.complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W) F` is
+`TauCeti.complexLinearPart` of `F` for `J` and the almost complex structure
+`TauCeti.AlmostComplexStructure.ofComplexModule W`. -/
+theorem toLinearMap_complexLinearPartContinuousLinearMap_smulIEquiv_apply (J : V →L[ℝ] V)
+    (F : V →L[ℝ] W) :
+    (complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F : V →ₗ[ℝ] W) =
+      complexLinearPart (J : V →ₗ[ℝ] V) (AlmostComplexStructure.ofComplexModule W).toLinearMap
+        (F : V →ₗ[ℝ] W) := by
+  rw [toLinearMap_complexLinearPartContinuousLinearMap_apply,
+    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+
+/-- On a finite-dimensional `V`, for multiplication by `i` on a complex normed space `W`,
+`TauCeti.complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W)` sends `F` to
+`TauCeti.complexLinearPart` of `F` for `J` and the almost complex structure
+`TauCeti.AlmostComplexStructure.ofComplexModule W`, made continuous by
+`LinearMap.toContinuousLinearMap`. -/
+theorem complexLinearPartContinuousLinearMap_smulIEquiv_apply [FiniteDimensional ℝ V]
+    (J : V →L[ℝ] V) (F : V →L[ℝ] W) :
+    complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F =
+      LinearMap.toContinuousLinearMap (complexLinearPart (J : V →ₗ[ℝ] V)
+        (AlmostComplexStructure.ofComplexModule W).toLinearMap (F : V →ₗ[ℝ] W)) := by
+  rw [complexLinearPartContinuousLinearMap_apply,
+    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+
+/-- For multiplication by `i` on a complex normed space `W`,
+`TauCeti.complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W)` sends `F` and `v` to
+the value at `v` of `TauCeti.complexAntilinearPart` of `F` for `J` and the almost complex
+structure `TauCeti.AlmostComplexStructure.ofComplexModule W`. -/
+theorem complexAntilinearPartContinuousLinearMap_smulIEquiv_apply_apply (J : V →L[ℝ] V)
+    (F : V →L[ℝ] W) (v : V) :
+    complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F v =
+      complexAntilinearPart (J : V →ₗ[ℝ] V) (AlmostComplexStructure.ofComplexModule W).toLinearMap
+        (F : V →ₗ[ℝ] W) v := by
+  rw [complexAntilinearPartContinuousLinearMap_apply_apply,
+    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+
+/-- For multiplication by `i` on a complex normed space `W`, the real-linear map underlying
+`TauCeti.complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W) F` is
+`TauCeti.complexAntilinearPart` of `F` for `J` and the almost complex structure
+`TauCeti.AlmostComplexStructure.ofComplexModule W`. -/
+theorem toLinearMap_complexAntilinearPartContinuousLinearMap_smulIEquiv_apply (J : V →L[ℝ] V)
+    (F : V →L[ℝ] W) :
+    (complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F :
+        V →ₗ[ℝ] W) =
+      complexAntilinearPart (J : V →ₗ[ℝ] V) (AlmostComplexStructure.ofComplexModule W).toLinearMap
+        (F : V →ₗ[ℝ] W) := by
+  rw [toLinearMap_complexAntilinearPartContinuousLinearMap_apply,
+    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+
+/-- On a finite-dimensional `V`, for multiplication by `i` on a complex normed space `W`,
+`TauCeti.complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W)` sends `F` to
+`TauCeti.complexAntilinearPart` of `F` for `J` and the almost complex structure
+`TauCeti.AlmostComplexStructure.ofComplexModule W`, made continuous by
+`LinearMap.toContinuousLinearMap`. -/
+theorem complexAntilinearPartContinuousLinearMap_smulIEquiv_apply [FiniteDimensional ℝ V]
+    (J : V →L[ℝ] V) (F : V →L[ℝ] W) :
+    complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F =
+      LinearMap.toContinuousLinearMap (complexAntilinearPart (J : V →ₗ[ℝ] V)
+        (AlmostComplexStructure.ofComplexModule W).toLinearMap (F : V →ₗ[ℝ] W)) := by
+  rw [complexAntilinearPartContinuousLinearMap_apply,
+    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+
+/-- A map that is complex linear for `J` and the almost complex structure
+`TauCeti.AlmostComplexStructure.ofComplexModule W` of a complex normed space `W` has zero
+continuous complex-antilinear part for `J` and multiplication by `i`, `Complex.smulIEquiv W`. -/
+theorem IsComplexLinear.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero
+    {J : V →L[ℝ] V} {F : V →L[ℝ] W}
+    (h : IsComplexLinear (J : V →ₗ[ℝ] V) (AlmostComplexStructure.ofComplexModule W).toLinearMap
+      (F : V →ₗ[ℝ] W)) :
+    complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F = 0 := by
+  rw [← Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at h
+  exact h.complexAntilinearPartContinuousLinearMap_eq_zero (Complex.smulIEquiv_comp_smulIEquiv W)
 
 /-- For multiplication by `i` on a complex normed space `W`, the value at `F` of
 `TauCeti.complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W)` is complex linear for `J`
