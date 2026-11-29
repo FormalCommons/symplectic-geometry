@@ -42,6 +42,10 @@ The height `R_a u` is at most `R_p u + a` by `le_smoothedMax_right`.
 * `SymplecticGeometry.isConvexShapeOverRAt_cylinderCurve_of_le_add`: on the bend of
   `c u + P_u`, up to `R_p u + a`, the curve satisfies the criterion over `R` from `R ≥ 40 δ`, by
   `isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_le`.
+* `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_add`: hence, when
+  `40 δ ≤ R_p u`, the leaf `ρ u = smoothedMin w g (q u)` satisfies the criterion over `R` at
+  every height in `(0, R_p u + a]` near which `δ ≤ g`: there `ρ u = q u`, which is the constant
+  `c u` below `40 δ` and the bend above.
 
 For the top leaves, where the step `V u` vanishes and `R_a u` is above `b + δ` for some `b > 1`
 (`exists_forall_add_lt_apply`, `CylinderLeaves/BendHeight.lean`, with `b = χ 1 δ`):
@@ -179,6 +183,56 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_le_add {w_Q δ a : ℝ} (hw_Q : 0 
     exact (hdP (by linarith : R - R_p u ≤ a)).trans_eq (hdPa (mem_Ici.2 le_rfl))
   · rw [hdd, hSR]
     exact hddP _
+
+/-- **The leaf below the crossing.** Let `P` vanish on `(-∞, 0]`, be nondecreasing, with
+monotone slope equal to `7 / 4` on `[a, ∞)`, `P a ≤ 7 δ / 8` and
+`P'' ≤ 1 / (2 (δ / 32 + P))`, and let `S` vanish on `(-∞, 0]`. Let the step `V u` vanish, with
+`0 < c u ≤ δ / 32`, `40 δ ≤ R_p u` and `R_p u + a < R_s u`, and widths
+`0 < w_Q ≤ w / 1000`, `w ≤ δ / 16`. At a height `R ∈ (0, R_p u + a]` near which the profile
+`P_u = P (· - R_p u) + S (· - R_s u)` is below `Q` and `δ ≤ g`, where the curve `q u` is
+continuous, the leaf `R ↦ smoothedMin w (g R) (q u R)` satisfies the criterion over `R`. Near
+`R` the leaf is `q u`, which is below `δ - w`; below `40 δ` it is the constant `c u`, and from
+`40 δ` on it is the bend of `isConvexShapeOverRAt_cylinderCurve_of_le_add`. No regularity of
+`g` is asked for. -/
+theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_add {w_Q w δ a : ℝ}
+    (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000) (hwδ : w ≤ δ / 16)
+    {c V Q P S R_p R_s g : ℝ → ℝ} {u R : ℝ} (hP : Monotone P) (hP0 : EqOn P 0 (Iic 0))
+    (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a))
+    (hPa : P a ≤ 7 * δ / 8) (hddP : ∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x)))
+    (hS : EqOn S 0 (Iic 0)) (hV : V u = 0) (hc : 0 < c u) (hcδ : c u ≤ δ / 32)
+    (hR_p : 40 * δ ≤ R_p u) (hRs : R_p u + a < R_s u)
+    (hPQ : ∀ᶠ R' in 𝓝 R, P (R' - R_p u) + S (R' - R_s u) ≤ Q R')
+    (hq : ContinuousAt
+      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R)
+    (hg : ∀ᶠ R' in 𝓝 R, δ ≤ g R') (hR : R ∈ Ioc 0 (R_p u + a)) :
+    IsConvexShapeOverRAt (fun R ↦ smoothedMin w (g R)
+      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
+  have hw : 0 < w := by linarith
+  have hRs' : R < R_s u := hR.2.trans_lt hRs
+  -- Near `R`, the curve is below `δ - w`, so the leaf is the curve.
+  have hlt := cylinderCurve_lt_sub_of_le_add (V := V) (Q := Q) hw_Q hw_Qw hwδ hP hS hPa hcδ
+    (by rw [hV]; linarith) hR.2 hRs'.le
+  have he : (fun R ↦ smoothedMin w (g R)
+      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) =ᶠ[𝓝 R]
+        cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u := by
+    filter_upwards [hq.eventually_lt continuousAt_const hlt, hg] with R' h₁ h₂
+    exact smoothedMin_eq_right hw (by linarith)
+  refine IsConvexShapeOverRAt.congr_of_eventuallyEq ?_ he
+  rcases lt_or_ge R (40 * δ) with hR₄₀ | hR₄₀
+  · -- Below `40 δ ≤ R_p u`, the profile vanishes near `R`, so the curve is `c u` there.
+    have h0 : (fun R' ↦ P (R' - R_p u) + S (R' - R_s u)) =ᶠ[𝓝 R] fun _ ↦ 0 := by
+      filter_upwards [Iio_mem_nhds (hR₄₀.trans_le hR_p), Iio_mem_nhds hRs'] with R' h₁ h₂
+      exact cylinderProfile_eq_zero_of_le hP0 hS (mem_Iio.1 h₁).le (mem_Iio.1 h₂).le
+    refine isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_nonpos_right hw_Q c hV hPQ
+      hR.1 ?_ ?_ ?_ ?_ <;>
+      simp [h0.eq_of_nhds, h0.deriv_eq, h0.iteratedDeriv_eq, hc, hR.1]
+  · -- The profile is nonnegative, as `P` vanishes on `(-∞, 0]` and is nondecreasing.
+    have hP₀ (x : ℝ) : 0 ≤ P x := by
+      rcases le_total x 0 with hx | hx
+      · exact (hP0 (mem_Iic.2 hx)).ge
+      · exact (hP0 (mem_Iic.2 le_rfl)).ge.trans (hP hx)
+    exact isConvexShapeOverRAt_cylinderCurve_of_le_add hw_Q hP hP₀ hdP hdPa hPa hddP hS hV hPQ
+      hc hcδ hR.2 hRs' hR₄₀
 
 /-! ### The cylinders at the top -/
 
