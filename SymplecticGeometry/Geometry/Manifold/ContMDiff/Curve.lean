@@ -37,6 +37,11 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
 
 * `TauCeti.curveConcat_zero`, `TauCeti.curveConcat_one`: a concatenation of two curves starts
   where the first one starts and ends where the second one ends.
+* `TauCeti.apply_curveConcat`: a map applied to a concatenation is the concatenation of the
+  composites.
+* `ContMDiffOn.curveConcat`: two `C^n` families of curves that rest at a common point near the
+  junction concatenate to a `C^n` family. The proof follows that of Tau Ceti's
+  `ContMDiff.curveConcat`, gluing smooth pieces over two open intervals of time.
 * `ContMDiff.curveConcat_comp_smoothTransition`: two smooth curves that meet, flattened at their
   ends and concatenated, give a smooth curve.
 * `TauCeti.exists_contMDiff_curve_trans`, `TauCeti.exists_contMDiff_curve_symm`: transitivity and
@@ -87,6 +92,14 @@ theorem curveConcat_zero (γ₁ γ₂ : ℝ → X) : curveConcat γ₁ γ₂ 0 =
 theorem curveConcat_one (γ₁ γ₂ : ℝ → X) : curveConcat γ₁ γ₂ 1 = γ₂ 1 := by
   rw [curveConcat_of_lt (by norm_num)]
   norm_num
+
+/-- A map applied to a concatenation of two curves is the concatenation of the two curves
+followed by the map. -/
+theorem apply_curveConcat {Y : Type*} (f : X → Y) (γ₁ γ₂ : ℝ → X) (t : ℝ) :
+    f (curveConcat γ₁ γ₂ t) = curveConcat (fun s ↦ f (γ₁ s)) (fun s ↦ f (γ₂ s)) t := by
+  rcases le_or_gt t 2⁻¹ with ht | ht
+  · rw [curveConcat_of_le ht, curveConcat_of_le ht]
+  · rw [curveConcat_of_lt ht, curveConcat_of_lt ht]
 
 /-- On `[0, 1]`, the concatenation of two curves `γ₁` and `γ₂` flattened at their ends by
 `Real.smoothTransition` is the concatenation `p₁.trans p₂` of paths that agree with them on
@@ -179,6 +192,51 @@ theorem exists_contMDiff_curve_symm {n : WithTop ℕ∞} {x y : M}
   obtain ⟨γ, hγ, h₀, h₁⟩ := h
   refine ⟨γ ∘ fun s ↦ 1 - s, hγ.comp (by fun_prop : ContDiff ℝ n fun s : ℝ ↦ 1 - s).contMDiff,
     ?_, ?_⟩ <;> simp [h₀, h₁]
+
+section Family
+
+variable {E' H' X E'' H'' Y : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  [TopologicalSpace H'] {I : ModelWithCorners ℝ E' H'} [TopologicalSpace X] [ChartedSpace H' X]
+  [NormedAddCommGroup E''] [NormedSpace ℝ E''] [TopologicalSpace H'']
+  {J : ModelWithCorners ℝ E'' H''} [TopologicalSpace Y] [ChartedSpace H'' Y]
+
+/-- **Concatenation of families of curves.** Let `H₁ H₂ : ℝ → X → Y` be two families of curves,
+`C^n` jointly in the time and the parameter for parameters in a set `U`. If for each
+`x ∈ U` the curve `H₁ · x` rests from time `1` on, and `H₂ · x` rests up to time `0`, at the
+same point `H₁ 1 x`, then the family of concatenations `curveConcat (H₁ · x) (H₂ · x)` is `C^n`
+on `ℝ × U`. This is the family form of `ContMDiff.curveConcat`. -/
+theorem _root_.ContMDiffOn.curveConcat {n : WithTop ℕ∞} {H₁ H₂ : ℝ → X → Y} {U : Set X}
+    (h₁ : ContMDiffOn (𝓘(ℝ, ℝ).prod I) J n (fun p : ℝ × X ↦ H₁ p.1 p.2) (univ ×ˢ U))
+    (h₂ : ContMDiffOn (𝓘(ℝ, ℝ).prod I) J n (fun p : ℝ × X ↦ H₂ p.1 p.2) (univ ×ˢ U))
+    (hr₁ : ∀ x ∈ U, ∀ t, 1 ≤ t → H₁ t x = H₁ 1 x)
+    (hr₂ : ∀ x ∈ U, ∀ t ≤ 0, H₂ t x = H₁ 1 x) :
+    ContMDiffOn (𝓘(ℝ, ℝ).prod I) J n
+      (fun p : ℝ × X ↦ TauCeti.curveConcat (H₁ · p.2) (H₂ · p.2) p.1) (univ ×ˢ U) := by
+  have hs₁ : ContMDiff (𝓘(ℝ, ℝ).prod I) (𝓘(ℝ, ℝ).prod I) n fun p : ℝ × X ↦ (3 * p.1, p.2) :=
+    ((by fun_prop : ContDiff ℝ n fun s : ℝ ↦ 3 * s).contMDiff.comp contMDiff_fst).prodMk
+      contMDiff_snd
+  have hs₂ : ContMDiff (𝓘(ℝ, ℝ).prod I) (𝓘(ℝ, ℝ).prod I) n
+      fun p : ℝ × X ↦ (3 * p.1 - 2, p.2) :=
+    ((by fun_prop : ContDiff ℝ n fun s : ℝ ↦ 3 * s - 2).contMDiff.comp contMDiff_fst).prodMk
+      contMDiff_snd
+  have hV₁ : ContMDiffOn (𝓘(ℝ, ℝ).prod I) J n
+      (fun p : ℝ × X ↦ TauCeti.curveConcat (H₁ · p.2) (H₂ · p.2) p.1) (Iio (2 / 3) ×ˢ U) :=
+    (h₁.comp hs₁.contMDiffOn fun p (hp : p ∈ Iio (2 / 3) ×ˢ U) ↦ ⟨trivial, hp.2⟩).congr fun p hp ↦
+      eqOn_curveConcat_left (hr₁ p.2 hp.2) (hr₂ p.2 hp.2) hp.1
+  have hV₂ : ContMDiffOn (𝓘(ℝ, ℝ).prod I) J n
+      (fun p : ℝ × X ↦ TauCeti.curveConcat (H₁ · p.2) (H₂ · p.2) p.1) (Ioi (1 / 3) ×ˢ U) :=
+    (h₂.comp hs₂.contMDiffOn fun p (hp : p ∈ Ioi (1 / 3) ×ˢ U) ↦ ⟨trivial, hp.2⟩).congr fun p hp ↦
+      eqOn_curveConcat_right (hr₁ p.2 hp.2) (hr₂ p.2 hp.2) hp.1
+  -- Glue pointwise: near each point, one of the two pieces is a neighbourhood in time.
+  rintro p ⟨-, hx⟩
+  rcases lt_or_ge p.1 (2 / 3) with ht | ht
+  · exact (hV₁ p ⟨ht, hx⟩).mono_of_mem_nhdsWithin (mem_nhdsWithin.2 ⟨Iio (2 / 3) ×ˢ univ,
+      isOpen_Iio.prod isOpen_univ, ⟨ht, trivial⟩, fun q hq ↦ ⟨hq.1.1, hq.2.2⟩⟩)
+  · have ht' : 1 / 3 < p.1 := by linarith
+    exact (hV₂ p ⟨ht', hx⟩).mono_of_mem_nhdsWithin (mem_nhdsWithin.2 ⟨Ioi (1 / 3) ×ˢ univ,
+      isOpen_Ioi.prod isOpen_univ, ⟨ht', trivial⟩, fun q hq ↦ ⟨hq.1.1, hq.2.2⟩⟩)
+
+end Family
 
 end TauCeti
 
