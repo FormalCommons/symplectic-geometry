@@ -80,7 +80,9 @@ norms `‖iteratedFDeriv 𝕜 j f z‖` of the derivatives of `f` at `z`.
   `w ↦ g w / h w` in terms of the jets of `g` and `h`
   (`SymplecticGeometry.jetNormAt_div_le`, from `jetNormAt_fun_smul_le`). So a bound on the jets
   of `g` and `h` and a lower bound on `‖h z‖` give a bound on the jets of the quotient
-  (`SymplecticGeometry.exists_jetNormAt_div_le`).
+  (`SymplecticGeometry.exists_jetNormAt_div_le`), and bounds on the jets of perturbations of `g`
+  and `h` bound linearly the jets of the change of the quotient
+  (`SymplecticGeometry.exists_jetNormAt_add_div_add_sub_div_le`).
 
 ## References
 
@@ -447,6 +449,87 @@ theorem exists_jetNormAt_div_le (r : ℕ) {c : ℝ} (hc : 0 < c) (A : ℝ) :
       max 1 A ^ r) * A, fun {g} _ {z} hg hh hgA hhA hz ↦ (jetNormAt_div_le hc hg hh hz).trans ?_⟩
   have := jetNormAt_nonneg (𝕜 := ℝ) r g z
   gcongr
+
+/-- The **jet norm of a perturbed quotient**: for `0 < c` and `B`, there is a constant `C` such
+that, for all `g, h, g', h' : E → 𝕜'`, with `𝕜' = ℝ` or `ℂ`, and every point `z` where all four
+are `C^r`, the `r`-jet norms of `g` and `h` are at most `B`, `c ≤ ‖h z‖` and the `r`-jet norms of
+`g'` and `h'` are at most `c / 2`, the `r`-jet norm at `z` of
+`w ↦ (g w + g' w) / (h w + h' w) - g w / h w` is at most `C` times the larger of the `r`-jet
+norms of `g'` and `h'`. -/
+theorem exists_jetNormAt_add_div_add_sub_div_le (r : ℕ) {c : ℝ} (hc : 0 < c) (B : ℝ) :
+    ∃ C : ℝ, ∀ {g h g' h' : E → 𝕜'} {z : E}, ContDiffAt ℝ r g z → ContDiffAt ℝ r h z →
+      ContDiffAt ℝ r g' z → ContDiffAt ℝ r h' z →
+      jetNormAt ℝ r g z ≤ B → jetNormAt ℝ r h z ≤ B → c ≤ ‖h z‖ →
+      jetNormAt ℝ r g' z ≤ c / 2 → jetNormAt ℝ r h' z ≤ c / 2 →
+      jetNormAt ℝ r (fun w ↦ (g w + g' w) / (h w + h' w) - g w / h w) z ≤
+        C * max (jetNormAt ℝ r g' z) (jetNormAt ℝ r h' z) := by
+  set c' := c / 2 * c
+  have hc' : 0 < c' := by positivity
+  set A := 2 ^ r * (B + c / 2) * B with hA
+  refine ⟨2 ^ r * ((r + 1)! * (∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / c' ^ (j + 1)) *
+      max 1 A ^ r) * (2 ^ (r + 1) * B),
+    fun {g h g' h'} {z} hg hh hg' hh' hgB hhB hcz hg'c hh'c ↦ ?_⟩
+  set m := max (jetNormAt ℝ r g' z) (jetNormAt ℝ r h' z)
+  have hB : 0 ≤ B := (jetNormAt_nonneg _ _ _).trans hgB
+  have hhz : h z ≠ 0 := norm_pos_iff.1 (hc.trans_le hcz)
+  have hh'z : ‖h' z‖ ≤ c / 2 := (norm_le_jetNormAt r h' z).trans hh'c
+  have hc2 : c / 2 ≤ ‖h z + h' z‖ := by
+    have := norm_sub_norm_le (h z) (-h' z)
+    rw [norm_neg, sub_neg_eq_add] at this
+    linarith
+  have hhz' : h z + h' z ≠ 0 := norm_pos_iff.1 ((half_pos hc).trans_le hc2)
+  -- Near `z`, the difference of quotients is a single quotient.
+  have heq : (fun w ↦ (g w + g' w) / (h w + h' w) - g w / h w) =ᶠ[𝓝 z]
+      fun w ↦ (g' w * h w - g w * h' w) / ((h w + h' w) * h w) := by
+    filter_upwards [hh.continuousAt.eventually_ne hhz,
+      (hh.add hh').continuousAt.eventually_ne hhz'] with w hw hw'
+    have hw'' : h w + h' w ≠ 0 := hw'
+    field_simp
+    ring
+  -- The jets of the numerator and of the denominator.
+  have hmul {a b : E → 𝕜'} (ha : ContDiffAt ℝ r a z) (hb : ContDiffAt ℝ r b z) :
+      jetNormAt ℝ r (fun w ↦ a w * b w) z ≤ 2 ^ r * jetNormAt ℝ r a z * jetNormAt ℝ r b z := by
+    simpa only [smul_eq_mul] using jetNormAt_fun_smul_le (𝕜 := ℝ) ha hb
+  have hN : jetNormAt ℝ r (fun w ↦ g' w * h w - g w * h' w) z ≤ 2 ^ (r + 1) * B * m := by
+    have h₁ := hmul hg' hh
+    have h₂ := hmul hg hh'
+    have hs : (fun w ↦ g' w * h w - g w * h' w) =
+        (fun w ↦ g' w * h w) + -fun w ↦ g w * h' w := by
+      funext w
+      simp [sub_eq_add_neg]
+    rw [hs]
+    refine (jetNormAt_add_le (f := fun w ↦ g' w * h w) (g := -fun w ↦ g w * h' w)
+      (hg'.mul hh) (hg.mul hh').neg).trans ?_
+    rw [jetNormAt_neg]
+    have := jetNormAt_nonneg (𝕜 := ℝ) r g' z
+    have := jetNormAt_nonneg (𝕜 := ℝ) r h' z
+    have hg'm : jetNormAt ℝ r g' z ≤ m := le_max_left _ _
+    have hh'm : jetNormAt ℝ r h' z ≤ m := le_max_right _ _
+    have := jetNormAt_nonneg (𝕜 := ℝ) r h z
+    have h₁' : 2 ^ r * jetNormAt ℝ r g' z * jetNormAt ℝ r h z ≤ 2 ^ r * m * B := by
+      gcongr
+    have h₂' : 2 ^ r * jetNormAt ℝ r g z * jetNormAt ℝ r h' z ≤ 2 ^ r * B * m := by
+      gcongr
+    rw [pow_succ]
+    linarith
+  have hD : jetNormAt ℝ r (fun w ↦ (h w + h' w) * h w) z ≤ A := by
+    refine (hmul (hh.add hh') hh).trans ?_
+    have := jetNormAt_nonneg (𝕜 := ℝ) r h z
+    have hs : jetNormAt ℝ r (fun w ↦ h w + h' w) z ≤ B + c / 2 :=
+      (jetNormAt_add_le (f := h) (g := h') hh hh').trans (add_le_add hhB hh'c)
+    have := (jetNormAt_nonneg (𝕜 := ℝ) _ _ _).trans hs
+    rw [hA]
+    gcongr
+  have hcD : c' ≤ ‖(h z + h' z) * h z‖ := by
+    rw [norm_mul]
+    exact mul_le_mul hc2 hcz hc.le (norm_nonneg _)
+  rw [jetNormAt_congr_of_eventuallyEq r heq]
+  refine (jetNormAt_div_le hc' ((hg'.mul hh).sub (hg.mul hh')) ((hh.add hh').mul hh)
+    hcD).trans ?_
+  have := jetNormAt_nonneg (𝕜 := ℝ) r (fun w ↦ g' w * h w - g w * h' w) z
+  calc _ ≤ 2 ^ r * ((r + 1)! * (∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / c' ^ (j + 1)) *
+        max 1 A ^ r) * (2 ^ (r + 1) * B * m) := by gcongr
+    _ = _ := by ring
 
 end Inv
 
