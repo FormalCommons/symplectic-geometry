@@ -48,6 +48,8 @@ is the inverse of the real/complex splitting `TauCeti.complexToRealEuclideanIsom
   `readW`: the readings of a point over a `ℂ`-algebra.
 * `SymplecticGeometry.BadParameterChartVar.pointZ`, `pointU`: the vectors `z` and `u` of a real
   point.
+* `SymplecticGeometry.BadParameterChartVar.mkPoint`: the real point with given `z`, `u`, `t` and
+  kept Hessian coordinates.
 
 ## Main results
 
@@ -271,6 +273,55 @@ theorem readZbar_ofReal [Fintype σ] (x : BadParameterChartVar k → ℝ) (j : �
     readZbar (fun i ↦ (x i : ℂ)) j = conj (pointZ x j) := by
   apply Complex.ext <;> simp [readZbar_apply]
 
+/-- The real point of the chart with the given `z`, `u`, circle parameter `τ` and Hessian
+coordinates `w`: its coordinates are the real and imaginary parts of the `z j`, of the `u j` with
+`j ≠ k` and of the `w e` with `k ∉ e`, and `τ`. -/
+noncomputable def mkPoint (z u : EuclideanSpace ℂ σ) (τ : ℝ) (w : Sym2 σ → ℂ) :
+    BadParameterChartVar k → ℝ
+  | .inl (.inl j) => (z j).re
+  | .inl (.inr j) => (z j).im
+  | .inr (.inl (.inl j)) => (u j).re
+  | .inr (.inl (.inr j)) => (u j).im
+  | .inr (.inr (.inl _)) => τ
+  | .inr (.inr (.inr (.inl e))) => (w e).re
+  | .inr (.inr (.inr (.inr e))) => (w e).im
+
+@[simp]
+theorem mkPoint_t (z u : EuclideanSpace ℂ σ) (τ : ℝ) (w : Sym2 σ → ℂ) :
+    mkPoint (k := k) z u τ w t = τ := (rfl)
+
+@[simp]
+theorem mkPoint_zRe (z u : EuclideanSpace ℂ σ) (τ : ℝ) (w : Sym2 σ → ℂ) (j : σ) :
+    mkPoint (k := k) z u τ w (zRe j) = (z j).re := (rfl)
+
+@[simp]
+theorem mkPoint_zIm (z u : EuclideanSpace ℂ σ) (τ : ℝ) (w : Sym2 σ → ℂ) (j : σ) :
+    mkPoint (k := k) z u τ w (zIm j) = (z j).im := (rfl)
+
+@[simp]
+theorem mkPoint_uRe (z u : EuclideanSpace ℂ σ) (τ : ℝ) (w : Sym2 σ → ℂ) (j : {j // j ≠ k}) :
+    mkPoint z u τ w (uRe j) = (u j).re := (rfl)
+
+@[simp]
+theorem mkPoint_uIm (z u : EuclideanSpace ℂ σ) (τ : ℝ) (w : Sym2 σ → ℂ) (j : {j // j ≠ k}) :
+    mkPoint z u τ w (uIm j) = (u j).im := (rfl)
+
+@[simp]
+theorem mkPoint_wRe (z u : EuclideanSpace ℂ σ) (τ : ℝ) (w : Sym2 σ → ℂ)
+    (e : {e : Sym2 σ // k ∉ e}) : mkPoint z u τ w (wRe e) = (w e).re := (rfl)
+
+@[simp]
+theorem mkPoint_wIm (z u : EuclideanSpace ℂ σ) (τ : ℝ) (w : Sym2 σ → ℂ)
+    (e : {e : Sym2 σ // k ∉ e}) : mkPoint z u τ w (wIm e) = (w e).im := (rfl)
+
+@[simp]
+theorem pointZ_mkPoint [Fintype σ] (z u : EuclideanSpace ℂ σ) (τ : ℝ) (w : Sym2 σ → ℂ) :
+    pointZ (mkPoint (k := k) z u τ w) = z := by
+  ext j
+  apply Complex.ext
+  · rw [re_pointZ, mkPoint_zRe]
+  · rw [im_pointZ, mkPoint_zIm]
+
 variable [DecidableEq σ]
 
 /-- The direction `u` of a real point `x` of the chart, with `u k = 1` and
@@ -306,6 +357,22 @@ theorem readUbar_ofReal (x : BadParameterChartVar k → ℝ) (j : σ) :
   by_cases h : j = k
   · subst h; simp
   · simp [readUbar_of_ne _ h, pointU_of_ne _ h, sub_eq_add_neg, mul_comm]
+
+/-- If `u k = 1`, the direction of `mkPoint z u τ w` is `u`. -/
+theorem pointU_mkPoint {u : EuclideanSpace ℂ σ} (hu : u k = 1) (z : EuclideanSpace ℂ σ) (τ : ℝ)
+    (w : Sym2 σ → ℂ) : pointU (mkPoint (k := k) z u τ w) = u := by
+  ext j
+  by_cases h : j = k
+  · subst h; rw [pointU_self, hu]
+  · rw [pointU_of_ne _ h, mkPoint_uRe, mkPoint_uIm]
+    exact Complex.re_add_im (u j)
+
+/-- At the complexification of `mkPoint z u τ w`, the reading of a kept Hessian coordinate `e`,
+`k ∉ e`, is `w e`. -/
+theorem readW_mkPoint (z u : EuclideanSpace ℂ σ) (τ : ℝ) (w : Sym2 σ → ℂ) {e : Sym2 σ}
+    (he : k ∉ e) : readW (fun i ↦ (mkPoint (k := k) z u τ w i : ℂ)) e = w e := by
+  rw [readW_of_notMem _ he, mkPoint_wRe, mkPoint_wIm, smul_eq_mul, mul_comm]
+  exact Complex.re_add_im (w e)
 
 end RealPoint
 
