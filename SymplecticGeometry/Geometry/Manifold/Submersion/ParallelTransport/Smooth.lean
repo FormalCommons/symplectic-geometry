@@ -89,9 +89,11 @@ second coordinate in `e'` of the transport of the point with coordinates `(γ s,
 `e` and `e'` are `C^n` with `C^n` inverses, in the form of the fields of Tau Ceti's
 `TauCeti.MapFiber.Atlas.IsContMDiff`, this reading is a `C^n` diffeomorphism of `Z`; for a loop
 and `e = e'` it is the holonomy of the loop read in `e`. Its smoothness is the case of a constant
-family of curves of the smoothness of the reading in a family
-(`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param`), which composes `e.symm`,
-the transport in the family and `e'`.
+family of curves of the smoothness of the reading in a family and in its two times
+(`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param_times`), which composes
+`e.symm`, the transport in the family and `e'`; fixing the times, or only the initial one, gives
+`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param` and
+`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param_endTime`.
 
 ## Main results
 
@@ -121,6 +123,9 @@ the transport in the family and `e'`.
 * `TauCeti.IsEhresmannConnection.flowLiftDiffeomorph`: a flow of the base, jointly `C^(n+1)`, lifted
   at a time `T` by transport along its trajectories, as a `C^n` diffeomorphism of `P` that covers
   the time-`T` map (`TauCeti.IsEhresmannConnection.apply_flowLiftDiffeomorph`).
+* `TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param_times`: for a family of
+  curves, transport read in two trivializations is `C^n` in the parameter, the two times and the
+  point of `Z`.
 * `TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param`: for a family of curves,
   transport read in two trivializations is `C^n` in the parameter and the point of `Z`.
 * `TauCeti.IsEhresmannConnection.parallelTransportInDiffeomorph`: transport read in two
@@ -750,6 +755,70 @@ theorem parallelTransportIn_parallelTransportIn (hn : 1 ≤ n) (hf : ContMDiff I
     hD.parallelTransport_parallelTransport hn hf hfp hγ (e.proj_symm_apply' hs),
     parallelTransportIn_def]
 
+/-- **Smoothness of transport in trivializations, in a family of curves and in its two times.**
+Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of
+finite-dimensional boundaryless Hausdorff manifolds, `U` an open set of a manifold `N` of the same
+kind, `Γ : N × ℝ → B` a family of curves that is `C^(n+1)` on `U ×ˢ univ`, and `e`, `e'`
+trivializations of `f` with fibre `Z`, the inverse of `e` being `C^n` on its target and `e'` being
+`C^n` on its source. The map `((a, s, t), v) ↦` transport of `v` along `u ↦ Γ (a, u)` from `s` to
+`t`, read in `e` and `e'`, is `C^n` on the set of points with `a ∈ U`, `Γ (a, s) ∈ e.baseSet` and
+`Γ (a, t) ∈ e'.baseSet`. -/
+theorem contMDiffOn_parallelTransportIn_param_times (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f) {U : Set N} (hU : IsOpen U) {Γ : N × ℝ → B}
+    (hΓ : ContMDiffOn (IN.prod 𝓘(ℝ, ℝ)) J (n + 1) Γ (U ×ˢ univ)) {e e' : Trivialization Z f}
+    (he : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
+    (he' : ContMDiffOn I (J.prod IZ) n e' e'.source) :
+    ContMDiffOn ((IN.prod 𝓘(ℝ, ℝ × ℝ)).prod IZ) IZ n
+      (fun p : (N × ℝ × ℝ) × Z ↦
+        hD.parallelTransportIn e e' (fun u ↦ Γ (p.1.1, u)) p.1.2.1 p.1.2.2 p.2)
+      {p | p.1.1 ∈ U ∧ Γ (p.1.1, p.1.2.1) ∈ e.baseSet ∧ Γ (p.1.1, p.1.2.2) ∈ e'.baseSet} := by
+  have hT := hD.contMDiffOn_parallelTransport_param_times hn hf hfp hU hΓ
+  -- The curve `u ↦ Γ (a, u)`, for `a ∈ U`.
+  have hslice {a : N} (ha : a ∈ U) : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) fun u ↦ Γ (a, u) :=
+    hΓ.comp_contMDiff (contMDiff_const.prodMk contMDiff_id) fun _ ↦ ⟨ha, mem_univ _⟩
+  -- The point with coordinates `(Γ (a, s), v)` in `e`, at the parameter `(a, s, t)`.
+  have hΓs : ContMDiffOn ((IN.prod 𝓘(ℝ, ℝ × ℝ)).prod IZ) (J.prod IZ) n
+      (fun p : (N × ℝ × ℝ) × Z ↦ (Γ (p.1.1, p.1.2.1), p.2))
+      {p | p.1.1 ∈ U ∧ Γ (p.1.1, p.1.2.1) ∈ e.baseSet ∧ Γ (p.1.1, p.1.2.2) ∈ e'.baseSet} := by
+    have hΓ' : ContMDiffOn ((IN.prod 𝓘(ℝ, ℝ × ℝ)).prod IZ) J n
+        (fun p : (N × ℝ × ℝ) × Z ↦ Γ (p.1.1, p.1.2.1)) {p | p.1.1 ∈ U} :=
+      (hΓ.of_le (by simp)).comp (contMDiff_fst.fst.prodMk
+        (contDiff_fst.contMDiff.comp contMDiff_fst.snd)).contMDiffOn fun _ hp ↦ ⟨hp, mem_univ _⟩
+    exact (hΓ'.prodMk contMDiffOn_snd).mono fun _ hp ↦ hp.1
+  have hg : ContMDiffOn ((IN.prod 𝓘(ℝ, ℝ × ℝ)).prod IZ) ((IN.prod 𝓘(ℝ, ℝ × ℝ)).prod I) n
+      (fun p : (N × ℝ × ℝ) × Z ↦ (p.1, e.toOpenPartialHomeomorph.symm (Γ (p.1.1, p.1.2.1), p.2)))
+      {p | p.1.1 ∈ U ∧ Γ (p.1.1, p.1.2.1) ∈ e.baseSet ∧ Γ (p.1.1, p.1.2.2) ∈ e'.baseSet} :=
+    contMDiffOn_fst.prodMk (he.comp hΓs fun p hp ↦ e.mem_target.2 hp.2.1)
+  have hx {p : (N × ℝ × ℝ) × Z} (hp : Γ (p.1.1, p.1.2.1) ∈ e.baseSet) :
+      f (e.toOpenPartialHomeomorph.symm (Γ (p.1.1, p.1.2.1), p.2)) = Γ (p.1.1, p.1.2.1) :=
+    e.proj_symm_apply' hp
+  have h₁ := hT.comp hg fun p hp ↦ ⟨hp.1, hx hp.2.1⟩
+  have h₂ := he'.comp h₁ fun p hp ↦
+    hD.parallelTransport_mem_source hn hf hfp (hslice hp.1) (hx hp.2.1) hp.2.2
+  exact (contMDiff_snd.comp_contMDiffOn h₂).congr fun p _ ↦ by
+    simp only [comp_apply, parallelTransportIn_def]
+
+/-- **Smoothness of transport in trivializations, in a family of curves and in its final time.**
+Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of
+finite-dimensional boundaryless Hausdorff manifolds, `U` an open set of a manifold `N` of the same
+kind, `Γ : N × ℝ → B` a family of curves that is `C^(n+1)` on `U ×ˢ univ`, and `e`, `e'`
+trivializations of `f` with fibre `Z`, the inverse of `e` being `C^n` on its target and `e'` being
+`C^n` on its source. The map `((a, t), v) ↦` transport of `v` along `u ↦ Γ (a, u)` from `s` to
+`t`, read in `e` and `e'`, is `C^n` on the set of points with `a ∈ U`, `Γ (a, s) ∈ e.baseSet` and
+`Γ (a, t) ∈ e'.baseSet`. -/
+theorem contMDiffOn_parallelTransportIn_param_endTime (hn : 1 ≤ n)
+    (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f) {U : Set N} (hU : IsOpen U)
+    {Γ : N × ℝ → B} (hΓ : ContMDiffOn (IN.prod 𝓘(ℝ, ℝ)) J (n + 1) Γ (U ×ˢ univ))
+    {e e' : Trivialization Z f}
+    (he : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
+    (he' : ContMDiffOn I (J.prod IZ) n e' e'.source) (s : ℝ) :
+    ContMDiffOn ((IN.prod 𝓘(ℝ, ℝ)).prod IZ) IZ n
+      (fun p : (N × ℝ) × Z ↦ hD.parallelTransportIn e e' (fun u ↦ Γ (p.1.1, u)) s p.1.2 p.2)
+      {p | p.1.1 ∈ U ∧ Γ (p.1.1, s) ∈ e.baseSet ∧ Γ (p.1.1, p.1.2) ∈ e'.baseSet} :=
+  (hD.contMDiffOn_parallelTransportIn_param_times hn hf hfp hU hΓ he he').comp
+    ((contMDiff_fst.fst.prodMk (contMDiff_const.prodMk_space contMDiff_fst.snd)).prodMk
+      contMDiff_snd).contMDiffOn fun _ hp ↦ hp
+
 /-- **Smoothness of transport in trivializations, in a family of curves.** Let `D` be a `C^n`
 Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional
 boundaryless Hausdorff manifolds, `U` an open set of a manifold `N` of the same kind,
@@ -765,30 +834,10 @@ theorem contMDiffOn_parallelTransportIn_param (hn : 1 ≤ n) (hf : ContMDiff I J
     (he' : ContMDiffOn I (J.prod IZ) n e' e'.source) (s t : ℝ) :
     ContMDiffOn (IN.prod IZ) IZ n
       (fun p : N × Z ↦ hD.parallelTransportIn e e' (fun u ↦ Γ (p.1, u)) s t p.2)
-      {p | p.1 ∈ U ∧ Γ (p.1, s) ∈ e.baseSet ∧ Γ (p.1, t) ∈ e'.baseSet} := by
-  have hT := hD.contMDiffOn_parallelTransport_param hn hf hfp hU hΓ s t
-  -- The curve `u ↦ Γ (a, u)`, for `a ∈ U`.
-  have hslice {a : N} (ha : a ∈ U) : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) fun u ↦ Γ (a, u) :=
-    hΓ.comp_contMDiff (contMDiff_const.prodMk contMDiff_id) fun _ ↦ ⟨ha, mem_univ _⟩
-  -- The point with coordinates `(Γ (a, s), v)` in `e`, at the parameter `a`.
-  have hΓs : ContMDiffOn (IN.prod IZ) (J.prod IZ) n (fun p : N × Z ↦ (Γ (p.1, s), p.2))
-      {p | p.1 ∈ U ∧ Γ (p.1, s) ∈ e.baseSet ∧ Γ (p.1, t) ∈ e'.baseSet} := by
-    have hΓ' : ContMDiffOn IN J n (fun a ↦ Γ (a, s)) U :=
-      (hΓ.of_le (by simp)).comp (contMDiffOn_id.prodMk contMDiffOn_const)
-        fun a ha ↦ ⟨ha, mem_univ _⟩
-    exact ContMDiffOn.prodMk (hΓ'.comp contMDiffOn_fst fun _ hp ↦ hp.1) contMDiffOn_snd
-  have hg : ContMDiffOn (IN.prod IZ) (IN.prod I) n
-      (fun p : N × Z ↦ (p.1, e.toOpenPartialHomeomorph.symm (Γ (p.1, s), p.2)))
       {p | p.1 ∈ U ∧ Γ (p.1, s) ∈ e.baseSet ∧ Γ (p.1, t) ∈ e'.baseSet} :=
-    contMDiffOn_fst.prodMk (he.comp hΓs fun p hp ↦ e.mem_target.2 hp.2.1)
-  have hx {p : N × Z} (hp : Γ (p.1, s) ∈ e.baseSet) :
-      f (e.toOpenPartialHomeomorph.symm (Γ (p.1, s), p.2)) = Γ (p.1, s) :=
-    e.proj_symm_apply' hp
-  have h₁ := hT.comp hg fun p hp ↦ ⟨hp.1, hx hp.2.1⟩
-  have h₂ := he'.comp h₁ fun p hp ↦
-    hD.parallelTransport_mem_source hn hf hfp (hslice hp.1) (hx hp.2.1) hp.2.2
-  exact (contMDiff_snd.comp_contMDiffOn h₂).congr fun p _ ↦ by
-    simp only [comp_apply, parallelTransportIn_def]
+  (hD.contMDiffOn_parallelTransportIn_param_times hn hf hfp hU hΓ he he').comp
+    ((contMDiff_fst.prodMk (contMDiff_const (c := (s, t)))).prodMk contMDiff_snd).contMDiffOn
+    fun _ hp ↦ hp
 
 /-- **Smoothness of transport in trivializations.** Let `D` be a `C^n` Ehresmann connection,
 `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional boundaryless Hausdorff
@@ -857,6 +906,23 @@ theorem symm_parallelTransportInDiffeomorph (e e' : Trivialization Z f) (γ : �
     (hD.parallelTransportInDiffeomorph e e' γ s t hn hf hfp hγ he he_symm he' he'_symm hs ht).symm =
       hD.parallelTransportInDiffeomorph e' e γ t s hn hf hfp hγ he' he'_symm he he_symm ht hs :=
   (rfl)
+
+/-- A set of diffeomorphisms of the model fibre contains some diffeomorphism whose underlying map
+is transport from `s` to `t` read in `e` and `e'` exactly when it contains the diffeomorphism
+`parallelTransportInDiffeomorph`. -/
+theorem exists_mem_coe_eq_parallelTransportIn_iff (e e' : Trivialization Z f) (γ : ℝ → B)
+    (s t : ℝ) (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (he : ContMDiffOn I (J.prod IZ) n e e.source)
+    (he_symm : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
+    (he' : ContMDiffOn I (J.prod IZ) n e' e'.source)
+    (he'_symm : ContMDiffOn (J.prod IZ) I n e'.toOpenPartialHomeomorph.symm e'.target)
+    (hs : γ s ∈ e.baseSet) (ht : γ t ∈ e'.baseSet) (S : Set (Z ≃ₘ^n⟮IZ, IZ⟯ Z)) :
+    (∃ φ ∈ S, ⇑φ = hD.parallelTransportIn e e' γ s t) ↔
+      hD.parallelTransportInDiffeomorph e e' γ s t hn hf hfp hγ he he_symm he' he'_symm hs ht ∈
+        S :=
+  ⟨fun ⟨_, hφ, h⟩ ↦
+      DFunLike.coe_injective (h.trans (coe_parallelTransportInDiffeomorph ..).symm) ▸ hφ,
+    fun h ↦ ⟨_, h, coe_parallelTransportInDiffeomorph ..⟩⟩
 
 /-- Transport from a time to itself, read twice in the same trivialization, is the identity
 diffeomorphism of the model fibre. -/

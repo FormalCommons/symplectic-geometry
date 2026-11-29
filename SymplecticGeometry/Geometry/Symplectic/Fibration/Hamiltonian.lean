@@ -119,9 +119,8 @@ theorem parallelTransportInDiffeomorph_mem_hamiltonianGroup
         (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b)
         (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
         hb (hγp.eq ▸ hb) ∈ SmoothForm.hamiltonianGroup σ := by
-  obtain ⟨φ, hφ, hφe⟩ := h.exists_mem_hamiltonianGroup hγ hγp hb
-  convert hφ
-  exact DFunLike.coe_injective (hφe ▸ coe_parallelTransportInDiffeomorph ..)
+  rw [← SetLike.mem_coe, ← exists_mem_coe_eq_parallelTransportIn_iff]
+  simpa only [SetLike.mem_coe] using h.exists_mem_hamiltonianGroup hγ hγp hb
 
 omit [FiniteDimensional ℝ EM] [IM.Boundaryless] [T2Space M]
   [FiniteDimensional ℝ EB] [IsManifold IB ∞ B] [IB.Boundaryless] [T2Space B] in
@@ -149,10 +148,10 @@ theorem isHamiltonian_iff {hD : IsEhresmannConnection IM IB ∞ proj D}
               (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
               (hA.contMDiffOn_trivAt_symm b) hb (hγp.eq ▸ hb) ∈
             SmoothForm.hamiltonianGroup σ :=
-  ⟨fun h ↦ ⟨h.isSymplectic, fun _ hγ hγp _ hb ↦
-      h.parallelTransportInDiffeomorph_mem_hamiltonianGroup hfp hA hγ hγp hb⟩,
-    fun h ↦ ⟨h.1, fun _ hγ hγp _ hb ↦
-      ⟨_, h.2 _ hγ hγp _ hb, coe_parallelTransportInDiffeomorph ..⟩⟩⟩
+  (isHamiltonian_def hD A σ).trans <| and_congr_right fun _ ↦ forall_congr' fun γ ↦
+    forall_congr' fun hγ ↦ forall_congr' fun hγp ↦ forall_congr' fun b ↦ forall_congr' fun hb ↦ by
+      simp only [← SetLike.mem_coe]
+      exact exists_mem_coe_eq_parallelTransportIn_iff ..
 
 end IsEhresmannConnection
 
