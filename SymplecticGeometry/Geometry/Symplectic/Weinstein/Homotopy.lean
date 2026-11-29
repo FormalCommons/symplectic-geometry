@@ -433,12 +433,10 @@ theorem IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl {ω : SmoothTwoFo
       IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (G t) c :=
     hc.of_eqOn_compl hC (hGC t) fun h ↦ hcS (hGS t h)
   -- A time-independent barrier of regular values of `f` above `S`.
-  obtain ⟨B, hB⟩ := hS
-  obtain ⟨b, hb, hb', hbB, hbreg⟩ :=
-    hW.isGeneralizedMorse.exists_strictMono_isRegularValue_gt hW.isProperMap B
+  obtain ⟨b, hb, hb', hbS, hbreg⟩ :=
+    hW.isGeneralizedMorse.exists_strictMono_isRegularValue_notMem hW.isProperMap hS
   exact ⟨⟨isSmoothFamily_const ω, hW.contMDiff_field.comp contMDiff_snd, hG, hWG,
-    ⟨_, isRegularBarrier_const hb hb' fun k ↦
-      hreg _ (hbreg k) fun h ↦ (hbB k).not_ge (hB h)⟩⟩, hreg⟩
+    ⟨_, isRegularBarrier_const hb hb' fun k ↦ hreg _ (hbreg k) (hbS k)⟩⟩, hreg⟩
 
 section FixedBarrier
 
@@ -464,10 +462,7 @@ theorem IsWeinsteinHomotopy.trans_of_isRegularValue
       ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ c → c ∉ S →
         ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (collaredConcat f f' t) c := by
   -- A time-independent barrier of regular values of `f₀` above `S` serves both halves.
-  obtain ⟨B, hB⟩ := hS
-  obtain ⟨b, hb, hb', hbB, hbreg⟩ :=
-    hf₀.exists_strictMono_isRegularValue_gt hp B
-  have hbS (k : ℕ) : b k ∉ S := fun h ↦ (hbB k).not_ge (hB h)
+  obtain ⟨b, hb, hb', hbS, hbreg⟩ := hf₀.exists_strictMono_isRegularValue_notMem hp hS
   refine ⟨h.trans h' hω hX hf (isRegularBarrier_const hb hb' fun k ↦ hreg _ (hbreg k) (hbS k))
     (isRegularBarrier_const hb hb' fun k ↦ hreg' _ (hbreg k) (hbS k)) fun _ ↦ rfl,
     fun c hc hcS t ↦ ?_⟩
