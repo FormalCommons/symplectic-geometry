@@ -49,6 +49,8 @@ reading at `z` with the pencil quotient at `(D.chart k x).symm z`, for every `z`
 reading is complex linear,
 `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_sub_snd` computes the effect of
 subtracting a section `t` from the second component.
+By `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_quotientReading`, the reading is as
+smooth as the readings of the components where that of the first is nonzero.
 
 ## The reading of `∂` of the quotient
 
@@ -161,6 +163,16 @@ theorem quotientReading_sub_snd (k : ℕ) (x : M)
   simp only [quotientReading_def]
   rw [← Pi.sub_def, reading_sub, Pi.sub_apply, sub_div]
 
+/-- At a point where the readings of both components of the pair are `C^n` and the reading of
+the first is nonzero, the reading of the pencil quotient is `C^n`. -/
+theorem contDiffAt_quotientReading {n : WithTop ℕ∞} {k : ℕ} {x : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {z : StdSpace ι}
+    (h₀ : ContDiffAt ℝ n (D.reading k x (fun y ↦ (s y).1)) z)
+    (h₁ : ContDiffAt ℝ n (D.reading k x (fun y ↦ (s y).2)) z)
+    (hne : D.reading k x (fun y ↦ (s y).1) z ≠ 0) :
+    ContDiffAt ℝ n (D.quotientReading k x s) z :=
+  (h₁.mul (h₀.inv hne)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦
+    (D.quotientReading_def k x s w).trans (div_eq_mul_inv _ _))
 
 /-- The **reading of `∂` of the pencil quotient** in the chart `D.chart k x`: the vector of
 `EuclideanSpace ℂ ι` whose coordinates at `z` are the values of the complex-linear part `ℓ_z` of
@@ -209,8 +221,7 @@ theorem contDiffAt_quotientDelReading [I.Boundaryless] [DecidableEq ι] {n : ℕ
     (hne : D.reading k x (fun y ↦ (s y).1) z ≠ 0) :
     ContDiffAt ℝ n (D.quotientDelReading k x s) z := by
   have hq : ContDiffAt ℝ (n + 1) (D.quotientReading k x s) z :=
-    (h₁.mul (h₀.inv hne)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦ by
-      rw [quotientReading_def, div_eq_mul_inv]; rfl)
+    D.contDiffAt_quotientReading h₀ h₁ hne
   have hJ : ContDiffAt ℝ n (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) z :=
     (J.contDiffAt_chartPushforward (D.chart k x) hz).of_le (by exact_mod_cast le_top)
   have hℓ := hJ.complexLinearPartContinuousLinearMap (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
