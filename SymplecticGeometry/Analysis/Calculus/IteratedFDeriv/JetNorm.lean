@@ -80,7 +80,7 @@ norms `‖iteratedFDeriv 𝕜 j f z‖` of the derivatives of `f` at `z`.
   `0 < c`, the `r`-jet norm of `w ↦ (h w)⁻¹` at `z` is bounded in terms of `r`, `c` and the
   `r`-jet norm of `h` at `z`, from `jetNormAt_comp_le` and `jetNormAt_inv`, and so is that of
   `w ↦ g w / h w` in terms of the jets of `g` and `h`
-  (`SymplecticGeometry.jetNormAt_div_le`, from `jetNormAt_fun_smul_le`). So a bound on the jets
+  (`SymplecticGeometry.jetNormAt_div_le`, from `jetNormAt_fun_mul_le`). So a bound on the jets
   of `h` and a lower bound on `‖h z‖` give a bound on the jets of the quotient that is linear in
   those of `g` (`SymplecticGeometry.exists_jetNormAt_div_le_mul`), so a bound on the jets of the
   quotient if those of `g` are bounded too (`SymplecticGeometry.exists_jetNormAt_div_le`), and
@@ -459,10 +459,8 @@ theorem jetNormAt_div_le {r : ℕ} {g h : E → 𝕜'} {z : E} {c : ℝ} (hc : 0
       2 ^ r * ((r + 1)! * (∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / c ^ (j + 1)) *
         max 1 (jetNormAt ℝ r h z) ^ r) * jetNormAt ℝ r g z := by
   have hw : h z ≠ 0 := norm_pos_iff.1 (hc.trans_le hz)
-  have hq : (fun w ↦ g w / h w) = fun w ↦ (h w)⁻¹ • g w :=
-    funext fun w ↦ by rw [smul_eq_mul, div_eq_inv_mul]
-  rw [hq]
-  refine (jetNormAt_fun_smul_le (hh.inv hw) hg).trans ?_
+  simp_rw [div_eq_inv_mul (g _)]
+  refine (jetNormAt_fun_mul_le (hh.inv hw) hg).trans ?_
   have := jetNormAt_nonneg (𝕜 := ℝ) r g z
   gcongr
   exact jetNormAt_inv_comp_le hc hh hz
