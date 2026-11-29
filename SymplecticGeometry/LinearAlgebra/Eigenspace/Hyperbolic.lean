@@ -22,6 +22,9 @@ deduces that the spectral subspace `Module.End.spectralSubspace` of `f` for the 
 
 * `Module.End.spectralSubspace_re_eq_zero_eq_bot`: the spectral subspace for the imaginary axis
   is `⊥`.
+* `Module.End.spectralSubspace_re_eq_zero_eq_bot_iff`: conversely, if that spectral subspace is
+  `⊥`, then `f` has no eigenvalue on the imaginary axis in the above real form, since `v` and `w`
+  are then killed by `f² + ω²`.
 * `Module.End.isCompl_spectralSubspace_re_neg_re_pos`: the two half-plane spectral subspaces are
   complementary.
 
@@ -32,6 +35,8 @@ deduces that the spectral subspace `Module.End.spectralSubspace` of `f` for the 
 -/
 
 public section
+
+open Polynomial
 
 namespace Module.End
 
@@ -58,4 +63,28 @@ theorem isCompl_spectralSubspace_re_neg_re_pos {f : Module.End ℝ E}
     spectralSubspace_union_of_eq_bot (fun z hz => by simpa using hz)
       (spectralSubspace_re_eq_zero_eq_bot hf)] at h
 
+/-- The spectral subspace of `f` for the imaginary axis is `⊥` if and only if no pair `v, w`, not
+both zero, has `f v = -ω • w` and `f w = ω • v`. -/
+theorem spectralSubspace_re_eq_zero_eq_bot_iff {f : Module.End ℝ E} :
+    f.spectralSubspace {z | z.re = 0} = ⊥ ↔
+      ∀ (ω : ℝ) (v w : E), f v = -ω • w → f w = ω • v → v = 0 ∧ w = 0 := by
+  refine ⟨fun h ω v w hv hw => ?_, spectralSubspace_re_eq_zero_eq_bot⟩
+  /- `v` and `w` are killed by `f² + ω²`, whose complex roots `± i ω` are on the imaginary
+  axis. -/
+  have hp : (X ^ 2 + C (ω ^ 2) : ℝ[X]) ≠ 0 := X_pow_add_C_ne_zero two_pos _
+  have hpS (z : ℂ) (hz : aeval z (X ^ 2 + C (ω ^ 2) : ℝ[X]) = 0) : z ∈ {z : ℂ | z.re = 0} := by
+    have hz' : z ^ 2 + (ω : ℂ) ^ 2 = 0 := by simpa using hz
+    have h₁ := congrArg Complex.re hz'
+    have h₂ := congrArg Complex.im hz'
+    simp only [sq, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+      Complex.ofReal_re, Complex.ofReal_im, Complex.zero_re, Complex.zero_im] at h₁ h₂
+    rw [Set.mem_ofPred_eq]
+    rcases mul_eq_zero.1 (by linarith : z.re * z.im = 0) with h | h
+    · exact h
+    · rw [h] at h₁
+      nlinarith [sq_nonneg z.re, sq_nonneg ω]
+  have hker (u : E) (hu : aeval f (X ^ 2 + C (ω ^ 2) : ℝ[X]) u = 0) : u = 0 := by
+    simpa [h] using ker_aeval_le_spectralSubspace hp hpS hu
+  refine ⟨hker v ?_, hker w ?_⟩ <;>
+    simp [sq, hv, hw, Algebra.algebraMap_eq_smul_one, smul_smul]
 end Module.End

@@ -115,10 +115,10 @@ theorem _root_.Bundle.Trivialization.CoordChangeMem.exists_mem_coe_eq_coordChang
     (h : e.CoordChangeMem A H) (b : B) {x : B} (hb : x ∈ (A.trivAt b).baseSet)
     (he : x ∈ e.baseSet) : ∃ φ ∈ H, ⇑φ = (A.trivAt b).coordChange e x := by
   obtain ⟨φ, hφH, hφ⟩ := h b x he hb
-  refine ⟨φ⁻¹, inv_mem hφH, funext fun v ↦ ?_⟩
-  rw [Diffeomorph.coe_inv, ← φ.symm_apply_apply ((A.trivAt b).coordChange e x v), hφ,
-    Trivialization.coordChange_coordChange _ _ _ hb he,
-    Trivialization.coordChange_same_apply _ hb]
+  refine ⟨φ⁻¹, inv_mem hφH, ?_⟩
+  rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
+  exact Trivialization.symm_eq_coordChange_of_eq_coordChange he hb
+    (by rw [Diffeomorph.coe_toEquiv, hφ])
 
 /-- If two trivializations of `proj` with disjoint base sets are compatible with `A` through `H`,
 so is their gluing `Bundle.Trivialization.disjointUnion` over the union of the base sets. -/

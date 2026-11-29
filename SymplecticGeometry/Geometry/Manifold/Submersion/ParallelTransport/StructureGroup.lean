@@ -22,14 +22,12 @@ diffeomorphisms of `Z`. For instance, `H` may be the orientation-preserving diff
 (`Diffeomorph.isClopen_orientationPreservingSubgroup`), such as `SymplecticGeometry.diffPlus` for
 the Riemann sphere (`SymplecticGeometry.isClopen_diffPlus`).
 
-Transport from `s` to `t` along `γ ∘ φ`, read in two trivializations, is transport from `φ s` to
-`φ t` along `γ` (`TauCeti.IsEhresmannConnection.parallelTransportIn_comp`). Hence transport from
-`s` to `u` along `γ` is transport from `0` to `1` along the family of curves
-`r ↦ γ (s + (u - s) * r)` with parameter `u`, which is smooth in `u` and the point of `Z`
-(`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param`). So, as a diffeomorphism,
-it depends continuously on `u` for the weak Whitney topology, by Tau Ceti's
-`ContMDiff.continuous_diffeomorphWeakWhitney`, as long as `γ u` stays in the base set of the
-second trivialization (`TauCeti.IsEhresmannConnection.continuous_parallelTransportInDiffeomorph`).
+Transport from `s` to `u` along `γ`, read in two trivializations, is smooth in the final time `u`
+and the point of `Z` (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_endTime`).
+So, as a diffeomorphism, it depends continuously on `u` for the weak Whitney topology, by Tau
+Ceti's `ContMDiff.continuous_diffeomorphWeakWhitney`, as long as `γ u` stays in the base set of
+the second trivialization
+(`TauCeti.IsEhresmannConnection.continuous_parallelTransportInDiffeomorph`).
 
 Over an interval that `γ` maps into the base set of one chart, read transport twice in that
 chart. Near any time `u₀`, transport from `u₀` is continuous and equal to `1` at `u₀`, so it lies
@@ -101,26 +99,16 @@ theorem continuous_parallelTransportInDiffeomorph (hn : 1 ≤ n) (hf : ContMDiff
   -- The times `u` with `γ u ∈ e'.baseSet`, as an open subset of `ℝ`.
   let W : TopologicalSpace.Opens ℝ := ⟨γ ⁻¹' e'.baseSet, e'.open_baseSet.preimage hγ.continuous⟩
   have hW (u : W) : γ u ∈ e'.baseSet := u.property
-  -- Transport from `s` to `u` is transport from `0` to `1` along `r ↦ γ (s + (u - s) * r)`.
-  let φ : ℝ × ℝ → ℝ := fun p ↦ s + (p.1 - s) * p.2
-  have hφ : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, ℝ) (n + 1) φ :=
-    contMDiff_const.add ((contMDiff_fst.sub contMDiff_const).smul contMDiff_snd)
-  have hT := hD.contMDiffOn_parallelTransportIn_param hn hf hfp isOpen_univ
-    (hγ.comp hφ).contMDiffOn he_symm he' 0 1
+  -- Transport from `s`, read in `e` and `e'`, is smooth in its final time and the point of `Z`.
+  have hT := hD.contMDiffOn_parallelTransportIn_endTime hn hf hfp hγ he_symm he' hs
   -- State the goal on `W`, which is the same type as the domain but carries the manifold
   -- structure of an open subset of `ℝ` that `continuous_diffeomorphWeakWhitney` needs.
   change Continuous fun u : W ↦ hD.parallelTransportInDiffeomorph e e' γ s u hn hf hfp hγ he he_symm
     he' he'_symm hs u.property
   refine ContMDiff.continuous_diffeomorphWeakWhitney (I' := 𝓘(ℝ, ℝ)) ?_
   refine (hT.comp_contMDiff ((contMDiff_subtypeVal.comp contMDiff_fst).prodMk contMDiff_snd)
-    fun p ↦ ⟨mem_univ _, by simpa [φ] using hs, by simpa [φ] using hW p.1⟩).congr
-    fun p ↦ ?_
-  have h := hD.parallelTransportIn_comp hn hf hfp hγ (φ := fun r ↦ s + ((p.1 : ℝ) - s) * r)
-    (by fun_prop) e e' 0 1
-  simp only [mul_zero, add_zero, mul_one, add_sub_cancel] at h
-  simp only [coe_parallelTransportInDiffeomorph, comp_apply, ← h]
-  -- The two sides differ only in how the curve `r ↦ γ (s + (u - s) * r)` is written.
-  rfl
+    fun p ↦ hW p.1).congr fun p ↦ ?_
+  simp only [coe_parallelTransportInDiffeomorph, comp_apply]
 
 variable {A : MapFiber.Atlas Z f} (hA : A.IsContMDiff n J IZ I)
   {K : Subgroup (Z ≃ₘ^n⟮IZ, IZ⟯ Z)}

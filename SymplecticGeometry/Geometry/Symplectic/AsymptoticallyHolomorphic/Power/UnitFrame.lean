@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
 public import TauCeti.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ScalarOneForm
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
@@ -326,13 +327,11 @@ theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x :
   set ρ : B → ℝ := fun y ↦ ‖s y‖
   set u : Π y, PowerBundle P k y := fun y ↦ ‖s y‖⁻¹ • s y
   have hρ : MDifferentiableAt IB 𝓘(ℝ) ρ x := hs.norm_bundle hx
-  have hρx : ρ x ≠ 0 := norm_ne_zero_iff.2 hx
   have hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x :=
-    ((differentiableAt_inv hρx).mdifferentiableAt.comp x hρ).smul_section hs
+    hs.inv_norm_smul_bundle hx
   have hDu := powerConnection_eq_I_mul_connectionCovector_smul α k hu
-    ((hρ.continuousAt.eventually_ne hρx).mono fun y hy ↦
-      norm_smul_inv_norm (𝕜 := ℝ) (norm_ne_zero_iff.1 hy)) v
+    (hρ.continuousAt.eventually_norm_inv_norm_smul_eq_one hx) v
   -- `s = ρ • u` everywhere: both sides vanish where `s` does.
   have hsu : s = ρ • u := by
     funext y

@@ -92,17 +92,15 @@ private theorem leafPoint_eq (χ : ℝ → ℝ → ℝ) :
     leafPoint χ = fun y ↦ (Function.uncurry χ y ^ 2, y.2 ^ 2) :=
   funext fun y ↦ by rw [leafPoint_def, Function.uncurry_apply_pair]
 
-/-- On a product of open intervals where the family is `C¹` with `∂χ/∂ℓ > 0`, each `χ · r` is
-strictly increasing. -/
+/-- On a product of open intervals where `∂χ/∂ℓ > 0`, each `χ · r` is strictly increasing. No
+regularity is assumed: a nonzero derivative already makes `χ · r` differentiable there. -/
 private theorem strictMonoOn_shapeFamily
-    (hχ : ContDiffOn ℝ 1 (Function.uncurry χ) (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂))
     (hmono : ∀ ℓ ∈ Ioo ℓ₀ ℓ₁, ∀ r ∈ Ioo r₁ r₂, 0 < deriv (fun ℓ' ↦ χ ℓ' r) ℓ)
-    {r : ℝ} (hr : r ∈ Ioo r₁ r₂) : StrictMonoOn (fun ℓ ↦ χ ℓ r) (Ioo ℓ₀ ℓ₁) := by
-  refine strictMonoOn_of_deriv_pos (convex_Ioo _ _) ?_ fun ℓ hℓ ↦
-    hmono ℓ (by rwa [interior_Ioo] at hℓ) r hr
-  have h := hχ.continuousOn.comp (continuousOn_id.prodMk continuousOn_const)
-    fun ℓ hℓ ↦ Set.mk_mem_prod hℓ hr
-  simpa [Function.comp_def] using h
+    {r : ℝ} (hr : r ∈ Ioo r₁ r₂) : StrictMonoOn (fun ℓ ↦ χ ℓ r) (Ioo ℓ₀ ℓ₁) :=
+  strictMonoOn_of_deriv_pos (convex_Ioo _ _)
+    (fun ℓ hℓ ↦
+      (differentiableAt_of_deriv_ne_zero (hmono ℓ hℓ r hr).ne').continuousAt.continuousWithinAt)
+    fun ℓ hℓ ↦ hmono ℓ (by rwa [interior_Ioo] at hℓ) r hr
 
 /-- The positivity of `r` and of `χ ℓ r` that the criterion gives. -/
 private theorem forall_pos_of_isConvexShapeAt
@@ -112,7 +110,6 @@ private theorem forall_pos_of_isConvexShapeAt
 
 /-- The leaf map is injective on the product of intervals. -/
 private theorem injOn_leafPoint
-    (hχ : ContDiffOn ℝ 1 (Function.uncurry χ) (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂))
     (hpos : ∀ ℓ ∈ Ioo ℓ₀ ℓ₁, ∀ r ∈ Ioo r₁ r₂, 0 < r ∧ 0 < χ ℓ r)
     (hmono : ∀ ℓ ∈ Ioo ℓ₀ ℓ₁, ∀ r ∈ Ioo r₁ r₂, 0 < deriv (fun ℓ' ↦ χ ℓ' r) ℓ) :
     InjOn (leafPoint χ) (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂) := by
@@ -126,7 +123,7 @@ private theorem injOn_leafPoint
   have h0 := (hpos ℓ hℓ r hr).2
   have h1 := (hpos ℓ' hℓ' r hr').2
   have hχχ : χ ℓ r = χ ℓ' r := by nlinarith [h.1]
-  exact Prod.ext ((strictMonoOn_shapeFamily hχ hmono hr).injOn hℓ hℓ' hχχ) rfl
+  exact Prod.ext ((strictMonoOn_shapeFamily hmono hr).injOn hℓ hℓ' hχχ) rfl
 
 /-- At `x = (ℓ, r)` with `χ ℓ r`, `r` and `∂χ/∂ℓ` nonzero, the leaf map
 `(ℓ, r) ↦ (χ ℓ r ², r ²)` has the invertible differential
@@ -192,7 +189,7 @@ private theorem contDiffAt_invFunOn_leafPoint
     rw [leafPoint_eq]
     exact (hχx.pow 2).prodMk (contDiffAt_snd.pow 2)
   obtain ⟨hc, hd⟩ := hcΦ.invFunOn_of_injOn hΦ (by simp) (hD.mem_nhds hx)
-    (injOn_leafPoint (hχ.of_le (by simp)) hpos hmono)
+    (injOn_leafPoint hpos hmono)
   refine ⟨(contDiffAt_fst.comp _ hc).neg, fun a b ↦ ?_⟩
   rw [hd.fst.fun_neg.fderiv, neg_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.coe_fst', ContinuousLinearEquiv.coe_coe, he]
@@ -219,7 +216,7 @@ theorem exists_contDiffAt_familyLevel
   obtain ⟨hH, hdH⟩ := contDiffAt_invFunOn_leafPoint hχ hpos hmono hx
   have hval : -(Function.invFunOn (leafPoint χ) (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂) (leafPoint χ (ℓ, r))).1 =
       -ℓ := by
-    rw [(injOn_leafPoint (hχ.of_le (by simp)) hpos hmono).leftInvOn_invFunOn hx]
+    rw [(injOn_leafPoint hpos hmono).leftInvOn_invFunOn hx]
   rw [leafPoint_def] at hH hdH hval
   exact ⟨hval, hH, hdH⟩
 
@@ -395,15 +392,12 @@ private theorem graphPoint_mk (T : ℝ → ℝ → ℝ) (u s : ℝ) : graphPoint
 
 /-- Where `∂T/∂u < 0`, the map `(u, s) ↦ (s, T u s)` is injective on the product of intervals. -/
 private theorem injOn_graphPoint
-    (hT : ContDiffOn ℝ 1 (Function.uncurry T) (Ioo a b ×ˢ Ioo s₁ s₂))
     (hmono : ∀ u ∈ Ioo a b, ∀ s ∈ Ioo s₁ s₂, deriv (fun u' ↦ T u' s) u < 0) :
     InjOn (graphPoint T) (Ioo a b ×ˢ Ioo s₁ s₂) := by
   rintro ⟨u, s⟩ ⟨hu, hs⟩ ⟨u', s'⟩ ⟨hu', hs'⟩ h
   rw [graphPoint_mk, graphPoint_mk, Prod.mk.injEq] at h
   obtain ⟨rfl, h⟩ := h
-  have hT' : ContDiffOn ℝ 1 (Function.uncurry fun u s ↦ -T u s) (Ioo a b ×ˢ Ioo s₁ s₂) := by
-    simpa [Function.uncurry_def] using hT.neg
-  have hanti := strictMonoOn_shapeFamily hT' (fun u hu s hs ↦ by
+  have hanti := strictMonoOn_shapeFamily (χ := fun u s ↦ -T u s) (fun u hu s hs ↦ by
     rw [deriv.fun_neg]
     exact neg_pos.2 (hmono u hu s hs)) hs
   exact Prod.ext (hanti.injOn hu hu' (by rw [h])) rfl
@@ -457,7 +451,7 @@ theorem exists_contDiff_shapeLevel_overS
           shape p = (s, T u s) → ∀ v, v ≠ 0 → fderiv ℝ (φ ∘ shape) p v = 0 →
             fderiv ℝ (φ ∘ shape) p (I • v) = 0 → 0 < (leviForm (φ ∘ shape) p v v).re) := by
   have hD : IsOpen (Ioo a b ×ˢ Ioo s₁ s₂) := isOpen_Ioo.prod isOpen_Ioo
-  have hinj := injOn_graphPoint (hT.of_le (by simp)) hmono
+  have hinj := injOn_graphPoint hmono
   refine ⟨fun q ↦ -(Function.invFunOn (graphPoint T) (Ioo a b ×ˢ Ioo s₁ s₂) q).1,
     fun u hu s hs ↦ ?_⟩
   set φ := fun q ↦ -(Function.invFunOn (graphPoint T) (Ioo a b ×ˢ Ioo s₁ s₂) q).1
