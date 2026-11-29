@@ -32,6 +32,8 @@ import TauCeti.Analysis.Real.Sqrt
   that is `C²` at `√t`, by the chain rule `iteratedDeriv_comp_two`.
 * `Real.tendsto_deriv_sqrt_sub`: for `0 < a` and `0 < δ`, the slope of `r ↦ √(a r² - a δ²)`
   tends to `+∞` at `δ`, by `Real.deriv_sqrt_sub`.
+* `Real.sqrt_sixtyFour_mul_sub_sixtyFour_mul`: `√(64 x - 64 y) = 8 √(x - y)` for all real `x`
+  and `y`, from Tau Ceti's `Real.sqrt_sq_mul`.
 * `Real.abs_sqrt_sub_sqrt_div_mul_le`: for `a` and `b` at least `c > 0`,
   `|√a - √b| / (√a √b) ≤ |a - b| / (2 c √c)`, from Tau Ceti's
   `Real.abs_sqrt_sub_sqrt_mul_sqrt_add_sqrt`.
@@ -111,6 +113,11 @@ theorem iteratedDeriv_two_comp_sqrt {f : ℝ → ℝ} {t : ℝ}
   have : 0 < √t := sqrt_pos.2 ht
   field_simp
   linear_combination (-4 * iteratedDeriv 2 f (√t)) * hsq
+
+/-- `√(64 x - 64 y) = 8 √(x - y)` for all real `x` and `y`. -/
+theorem sqrt_sixtyFour_mul_sub_sixtyFour_mul (x y : ℝ) :
+    √(64 * x - 64 * y) = 8 * √(x - y) := by
+  rw [← mul_sub, show (64 : ℝ) = 8 ^ 2 by norm_num, sqrt_sq_mul, abs_of_pos (by norm_num)]
 
 open Filter Set Topology in
 /-- The slope of `r ↦ √(a r² - a δ²)` tends to `+∞` at `δ`, for `0 < a` and `0 < δ`: the

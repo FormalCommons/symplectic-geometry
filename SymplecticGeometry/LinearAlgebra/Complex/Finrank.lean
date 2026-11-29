@@ -66,8 +66,7 @@ theorem two_mul_finrank_self : 2 * finrank ℂ ℂ = 1 + 1 := by
 and `Fin n → ℂ`. -/
 theorem finrank_real_eq_finrank_pi_succ_sub (n : ℕ) :
     finrank ℝ ℂ = finrank ℝ (Fin (n + 1) → ℂ) - finrank ℝ (Fin n → ℂ) := by
-  simp only [finrank_pi_fintype, Complex.finrank_real_complex, Finset.sum_const,
-    Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+  simp only [finrank_real_pi, finrank_real_complex, Fintype.card_fin]
   omega
 
 /-- If `E` is a real vector space of dimension two, the real dimension `2` of `ℂ` is the difference

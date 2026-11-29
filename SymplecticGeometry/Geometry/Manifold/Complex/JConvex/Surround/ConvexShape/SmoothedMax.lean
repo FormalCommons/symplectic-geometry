@@ -66,7 +66,7 @@ is `SymplecticGeometry.smoothedMax`.
   shape at `r` only depends on the germ at `r`.
 * `SymplecticGeometry.exists_isConvexShapeOverRAt_eq_min`: the analogue of
   `exists_isConvexShapeAt_eq_max` over `R`, with the smoothed minimum
-  `R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)` in place of the smoothed maximum, since the inside of a
+  `R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)` in place of the smoothed maximum, since the inside of a
   graph over `R` is the side of small `r`. Its slope is again a convex combination, and the term
   `(smoothedAbs δ)'' (ρ₁' - ρ₂')² / 2`, now subtracted from the second derivative, makes up near a
   crossing for the errors of the cube and of the square of the slope, which may have either sign
@@ -509,20 +509,20 @@ theorem exists_isConvexShapeAt_eqOn_Iic_Ici {χ₁ χ₂ : ℝ → ℝ} {n : ℕ
 
 /-- **The smoothed minimum keeps the smaller margin in the first inequality over `R`.** For
 `δ > 0` and functions `ρ₁`, `ρ₂` differentiable at `R` with `δ ≤ ρ₁ R` and `δ ≤ ρ₂ R`, the
-quantity `1 / ρ - ρ' / R` of `ρ = fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)` at `R` is at least the
+quantity `1 / ρ - ρ' / R` of `ρ = fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)` at `R` is at least the
 smaller of those of `ρ₁` and `ρ₂`. -/
 theorem min_le_one_div_smoothedMin_sub_deriv_div {ρ₁ ρ₂ : ℝ → ℝ} {δ : ℝ}
     (h₁ : DifferentiableAt ℝ ρ₁ R) (h₂ : DifferentiableAt ℝ ρ₂ R) (hδ : 0 < δ)
     (hδ₁ : δ ≤ ρ₁ R) (hδ₂ : δ ≤ ρ₂ R) :
     min (1 / ρ₁ R - deriv ρ₁ R / R) (1 / ρ₂ R - deriv ρ₂ R / R) ≤
-      1 / -smoothedMax δ (-ρ₁ R) (-ρ₂ R) -
-        deriv (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R / R := by
-  have hk₁ := one_div_le_one_div_neg_smoothedMax_neg_left hδ hδ₁ hδ₂
-  have hk₂ := one_div_le_one_div_neg_smoothedMax_neg_right hδ hδ₁ hδ₂
-  rw [deriv_neg_smoothedMax_neg_weighted h₁ h₂]
+      1 / smoothedMin δ (ρ₁ R) (ρ₂ R) -
+        deriv (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R / R := by
+  have hk₁ := one_div_le_one_div_smoothedMin_left hδ hδ₁ hδ₂
+  have hk₂ := one_div_le_one_div_smoothedMin_right hδ hδ₁ hδ₂
+  rw [deriv_smoothedMin_weighted h₁ h₂]
   obtain ⟨hw₀, hw₁⟩ := one_add_smoothedSign_div_two_mem_Icc δ (ρ₂ R - ρ₁ R)
   set w := (1 + smoothedSign δ (ρ₂ R - ρ₁ R)) / 2
-  set k := 1 / -smoothedMax δ (-ρ₁ R) (-ρ₂ R)
+  set k := 1 / smoothedMin δ (ρ₁ R) (ρ₂ R)
   have hm := Convex.min_le_combo (𝕜 := ℝ) (1 / ρ₁ R - deriv ρ₁ R / R)
     (1 / ρ₂ R - deriv ρ₂ R / R) hw₀ (sub_nonneg.2 hw₁) (add_sub_cancel _ _)
   simp only [smul_eq_mul] at hm
@@ -535,7 +535,7 @@ theorem min_le_one_div_smoothedMin_sub_deriv_div {ρ₁ ρ₂ : ℝ → ℝ} {δ
 `isConvexShapeOverRAt_iff` for the smoothed minimum. Let `ρ₁`, `ρ₂` be `C²` at `R`, `δ > 0`,
 `R > 0`, `δ ≤ ρ₁ R`, `δ ≤ ρ₂ R`, `x = ρ₁' R`, `y = ρ₂' R`, and let
 `s = smoothedSign δ (ρ₂ R - ρ₁ R)` and `p = (smoothedAbs δ)'' (ρ₂ R - ρ₁ R)`. Then that quantity
-for `ρ = fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)` is at least the combination of those of `ρ₁`
+for `ρ = fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)` is at least the combination of those of `ρ₁`
 and `ρ₂` with the weights `(1 ± s) / 2`, plus
 `p (x - y)² / 2 - (1 - s²) / 2 · (x - y)² (|x| + |y|) / R`. -/
 theorem le_one_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two {ρ₁ ρ₂ : ℝ → ℝ}
@@ -548,19 +548,19 @@ theorem le_one_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two {ρ
       (iteratedDeriv 2 (smoothedAbs δ) (ρ₂ R - ρ₁ R) * (deriv ρ₁ R - deriv ρ₂ R) ^ 2 / 2 -
         (1 - smoothedSign δ (ρ₂ R - ρ₁ R) ^ 2) / 2 *
           ((deriv ρ₁ R - deriv ρ₂ R) ^ 2 * ((|deriv ρ₁ R| + |deriv ρ₂ R|) / R))) ≤
-      1 / -smoothedMax δ (-ρ₁ R) (-ρ₂ R) -
-        deriv (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R ^ 3 / R -
-        iteratedDeriv 2 (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R := by
-  have hk₁ := one_div_le_one_div_neg_smoothedMax_neg_left hδ hδ₁ hδ₂
-  have hk₂ := one_div_le_one_div_neg_smoothedMax_neg_right hδ hδ₁ hδ₂
-  rw [deriv_neg_smoothedMax_neg_weighted (h₁.differentiableAt two_ne_zero)
-    (h₂.differentiableAt two_ne_zero), iteratedDeriv_two_neg_smoothedMax_neg_weighted h₁ h₂]
+      1 / smoothedMin δ (ρ₁ R) (ρ₂ R) -
+        deriv (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R ^ 3 / R -
+        iteratedDeriv 2 (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R := by
+  have hk₁ := one_div_le_one_div_smoothedMin_left hδ hδ₁ hδ₂
+  have hk₂ := one_div_le_one_div_smoothedMin_right hδ hδ₁ hδ₂
+  rw [deriv_smoothedMin_weighted (h₁.differentiableAt two_ne_zero)
+    (h₂.differentiableAt two_ne_zero), iteratedDeriv_two_smoothedMin_weighted h₁ h₂]
   obtain ⟨hw₀, hw₁⟩ := one_add_smoothedSign_div_two_mem_Icc δ (ρ₂ R - ρ₁ R)
   set x := deriv ρ₁ R
   set y := deriv ρ₂ R
   set s := smoothedSign δ (ρ₂ R - ρ₁ R)
   set p := iteratedDeriv 2 (smoothedAbs δ) (ρ₂ R - ρ₁ R)
-  set k := 1 / -smoothedMax δ (-ρ₁ R) (-ρ₂ R)
+  set k := 1 / smoothedMin δ (ρ₁ R) (ρ₂ R)
   set w := (1 + s) / 2 with hw
   rw [show (1 - s) / 2 = 1 - w by rw [hw]; ring]
   -- The cube of the slope differs from the combination of the cubes by at most
@@ -576,10 +576,10 @@ theorem le_one_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two {ρ
   linarith
 
 /-- A lower bound for the quantity `(1 + ρ'²) / ρ - ρ''` of the third inequality of
-`isConvexShapeOverRAt_iff` for the smoothed minimum `v = -smoothedMax δ (-ρ₁ R) (-ρ₂ R)`. With
+`isConvexShapeOverRAt_iff` for the smoothed minimum `v = smoothedMin δ (ρ₁ R) (ρ₂ R)`. With
 `ρ₁`, `ρ₂` `C²` at `R`, `δ > 0`, `δ ≤ ρ₁ R`, `δ ≤ ρ₂ R` and `x`, `y`, `s`, `p` as in
 `le_one_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two`, that quantity for
-`ρ = fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)` is at least the combination of those of `ρ₁` and
+`ρ = fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)` is at least the combination of those of `ρ₁` and
 `ρ₂` with the weights `(1 ± s) / 2`, plus `p (x - y)² / 2 - (1 - s²) / 2 · (x - y)² / (2 v)`. -/
 theorem le_one_add_sq_div_smoothedMin_sub_iteratedDeriv_two {ρ₁ ρ₂ : ℝ → ℝ} {δ : ℝ}
     (h₁ : ContDiffAt ℝ 2 ρ₁ R) (h₂ : ContDiffAt ℝ 2 ρ₂ R) (hδ : 0 < δ)
@@ -590,22 +590,22 @@ theorem le_one_add_sq_div_smoothedMin_sub_iteratedDeriv_two {ρ₁ ρ₂ : ℝ �
         ((1 + deriv ρ₂ R ^ 2) / ρ₂ R - iteratedDeriv 2 ρ₂ R) +
       (iteratedDeriv 2 (smoothedAbs δ) (ρ₂ R - ρ₁ R) * (deriv ρ₁ R - deriv ρ₂ R) ^ 2 / 2 -
         (1 - smoothedSign δ (ρ₂ R - ρ₁ R) ^ 2) / 2 *
-          ((deriv ρ₁ R - deriv ρ₂ R) ^ 2 * (1 / (2 * -smoothedMax δ (-ρ₁ R) (-ρ₂ R))))) ≤
-      (1 + deriv (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R ^ 2) /
-          -smoothedMax δ (-ρ₁ R) (-ρ₂ R) -
-        iteratedDeriv 2 (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R := by
-  have hv₀ : 0 < -smoothedMax δ (-ρ₁ R) (-ρ₂ R) := by
-    linarith [div_two_le_neg_smoothedMax_neg hδ le_rfl hδ₁ hδ₂]
-  have hk₁ := one_div_le_one_div_neg_smoothedMax_neg_left hδ hδ₁ hδ₂
-  have hk₂ := one_div_le_one_div_neg_smoothedMax_neg_right hδ hδ₁ hδ₂
-  rw [deriv_neg_smoothedMax_neg_weighted (h₁.differentiableAt two_ne_zero)
-    (h₂.differentiableAt two_ne_zero), iteratedDeriv_two_neg_smoothedMax_neg_weighted h₁ h₂]
+          ((deriv ρ₁ R - deriv ρ₂ R) ^ 2 * (1 / (2 * smoothedMin δ (ρ₁ R) (ρ₂ R))))) ≤
+      (1 + deriv (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R ^ 2) /
+          smoothedMin δ (ρ₁ R) (ρ₂ R) -
+        iteratedDeriv 2 (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R := by
+  have hv₀ : 0 < smoothedMin δ (ρ₁ R) (ρ₂ R) := by
+    linarith [div_two_le_smoothedMin hδ le_rfl hδ₁ hδ₂]
+  have hk₁ := one_div_le_one_div_smoothedMin_left hδ hδ₁ hδ₂
+  have hk₂ := one_div_le_one_div_smoothedMin_right hδ hδ₁ hδ₂
+  rw [deriv_smoothedMin_weighted (h₁.differentiableAt two_ne_zero)
+    (h₂.differentiableAt two_ne_zero), iteratedDeriv_two_smoothedMin_weighted h₁ h₂]
   obtain ⟨hw₀, hw₁⟩ := one_add_smoothedSign_div_two_mem_Icc δ (ρ₂ R - ρ₁ R)
   set x := deriv ρ₁ R
   set y := deriv ρ₂ R
   set s := smoothedSign δ (ρ₂ R - ρ₁ R)
   set p := iteratedDeriv 2 (smoothedAbs δ) (ρ₂ R - ρ₁ R)
-  set v := -smoothedMax δ (-ρ₁ R) (-ρ₂ R)
+  set v := smoothedMin δ (ρ₁ R) (ρ₂ R)
   set w := (1 + s) / 2 with hw
   rw [show (1 - s) / 2 = 1 - w by rw [hw]; ring]
   -- The square of the slope falls short of the combination of the squares by
@@ -624,7 +624,7 @@ theorem le_one_add_sq_div_smoothedMin_sub_iteratedDeriv_two {ρ₁ ρ₂ : ℝ �
 /-- **The smoothed minimum keeps the smaller margin in the second inequality over `R`.** Let
 `ρ₁`, `ρ₂` be `C²` at `R`, `δ > 0`, `R > 0`, `δ ≤ ρ₁ R`, `δ ≤ ρ₂ R` and
 `δ (|ρ₁' R| + |ρ₂' R|) ≤ 2 R`. Then the quantity `1 / ρ - ρ'³ / R - ρ''` of
-`ρ = fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)` at `R` is at least the smaller of those of `ρ₁` and
+`ρ = fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)` at `R` is at least the smaller of those of `ρ₁` and
 `ρ₂`. -/
 theorem min_le_one_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two
     {ρ₁ ρ₂ : ℝ → ℝ} {δ : ℝ} (h₁ : ContDiffAt ℝ 2 ρ₁ R) (h₂ : ContDiffAt ℝ 2 ρ₂ R) (hδ : 0 < δ)
@@ -632,9 +632,9 @@ theorem min_le_one_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two
     (hδR : δ * (|deriv ρ₁ R| + |deriv ρ₂ R|) ≤ 2 * R) :
     min (1 / ρ₁ R - deriv ρ₁ R ^ 3 / R - iteratedDeriv 2 ρ₁ R)
         (1 / ρ₂ R - deriv ρ₂ R ^ 3 / R - iteratedDeriv 2 ρ₂ R) ≤
-      1 / -smoothedMax δ (-ρ₁ R) (-ρ₂ R) -
-        deriv (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R ^ 3 / R -
-        iteratedDeriv 2 (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R := by
+      1 / smoothedMin δ (ρ₁ R) (ρ₂ R) -
+        deriv (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R ^ 3 / R -
+        iteratedDeriv 2 (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R := by
   have h := le_one_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two h₁ h₂ hδ hR
     hδ₁ hδ₂
   have hT : (|deriv ρ₁ R| + |deriv ρ₂ R|) / R ≤ 2 / δ := by
@@ -652,21 +652,21 @@ theorem min_le_one_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two
 
 /-- **The smoothed minimum keeps the smaller margin in the third inequality over `R`.** Let
 `ρ₁`, `ρ₂` be `C²` at `R`, `δ > 0`, `δ ≤ ρ₁ R` and `δ ≤ ρ₂ R`. Then the quantity
-`(1 + ρ'²) / ρ - ρ''` of `ρ = fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)` at `R` is at least the
+`(1 + ρ'²) / ρ - ρ''` of `ρ = fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)` at `R` is at least the
 smaller of those of `ρ₁` and `ρ₂`. -/
 theorem min_le_one_add_sq_div_smoothedMin_sub_iteratedDeriv_two {ρ₁ ρ₂ : ℝ → ℝ} {δ : ℝ}
     (h₁ : ContDiffAt ℝ 2 ρ₁ R) (h₂ : ContDiffAt ℝ 2 ρ₂ R) (hδ : 0 < δ)
     (hδ₁ : δ ≤ ρ₁ R) (hδ₂ : δ ≤ ρ₂ R) :
     min ((1 + deriv ρ₁ R ^ 2) / ρ₁ R - iteratedDeriv 2 ρ₁ R)
         ((1 + deriv ρ₂ R ^ 2) / ρ₂ R - iteratedDeriv 2 ρ₂ R) ≤
-      (1 + deriv (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R ^ 2) /
-          -smoothedMax δ (-ρ₁ R) (-ρ₂ R) -
-        iteratedDeriv 2 (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R := by
+      (1 + deriv (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R ^ 2) /
+          smoothedMin δ (ρ₁ R) (ρ₂ R) -
+        iteratedDeriv 2 (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R := by
   have h := le_one_add_sq_div_smoothedMin_sub_iteratedDeriv_two h₁ h₂ hδ hδ₁ hδ₂
   -- The smoothed minimum is at least `δ / 2`, so `1 / (2 v) ≤ 1 / δ ≤ 2 / δ`.
-  have hv : δ / 2 ≤ -smoothedMax δ (-ρ₁ R) (-ρ₂ R) :=
-    div_two_le_neg_smoothedMax_neg hδ le_rfl hδ₁ hδ₂
-  have hT : 1 / (2 * -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) ≤ 2 / δ := by
+  have hv : δ / 2 ≤ smoothedMin δ (ρ₁ R) (ρ₂ R) :=
+    div_two_le_smoothedMin hδ le_rfl hδ₁ hδ₂
+  have hT : 1 / (2 * smoothedMin δ (ρ₁ R) (ρ₂ R)) ≤ 2 / δ := by
     rw [div_le_div_iff₀ (by linarith) hδ]
     linarith
   have hc := one_sub_smoothedSign_sq_div_two_mul_le hδ (sq_nonneg (deriv ρ₁ R - deriv ρ₂ R)) hT
@@ -687,29 +687,29 @@ theorem isConvexShapeOverRAt_smoothedMin_iff {ρ₁ ρ₂ : ℝ → ℝ} {δ : �
     (h₁ : DifferentiableAt ℝ ρ₁ R) (h₂ : DifferentiableAt ℝ ρ₂ R) (hδ : 0 < δ)
     (hc₁ : IsConvexShapeOverRAt ρ₁ R) (hc₂ : IsConvexShapeOverRAt ρ₂ R)
     (hδ₁ : δ ≤ ρ₁ R) (hδ₂ : δ ≤ ρ₂ R) :
-    IsConvexShapeOverRAt (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R ↔
-      iteratedDeriv 2 (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R <
-          1 / -smoothedMax δ (-ρ₁ R) (-ρ₂ R) -
-            deriv (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R ^ 3 / R ∧
-        iteratedDeriv 2 (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R <
-          (1 + deriv (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R ^ 2) /
-            -smoothedMax δ (-ρ₁ R) (-ρ₂ R) := by
+    IsConvexShapeOverRAt (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R ↔
+      iteratedDeriv 2 (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R <
+          1 / smoothedMin δ (ρ₁ R) (ρ₂ R) -
+            deriv (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R ^ 3 / R ∧
+        iteratedDeriv 2 (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R <
+          (1 + deriv (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R ^ 2) /
+            smoothedMin δ (ρ₁ R) (ρ₂ R) := by
   have h := min_le_one_div_smoothedMin_sub_deriv_div h₁ h₂ hδ hδ₁ hδ₂
   have hm := lt_min (sub_pos.2 hc₁.deriv_div_lt_one_div) (sub_pos.2 hc₂.deriv_div_lt_one_div)
-  have hv₀ : 0 < -smoothedMax δ (-ρ₁ R) (-ρ₂ R) := by
-    linarith [div_two_le_neg_smoothedMax_neg hδ le_rfl hδ₁ hδ₂]
+  have hv₀ : 0 < smoothedMin δ (ρ₁ R) (ρ₂ R) := by
+    linarith [div_two_le_smoothedMin hδ le_rfl hδ₁ hδ₂]
   rw [isConvexShapeOverRAt_iff]
   exact ⟨fun h ↦ h.2.2.2, fun h' ↦ ⟨hc₁.pos, hv₀, by linarith, h'⟩⟩
 
 /-- **The smoothed minimum of two shapes over `R`, for a moderate width.** Let `ρ₁`, `ρ₂` be
 `C²` at `R` and satisfy the criterion over `R` there, and let `δ > 0` with `δ ≤ ρ₁ R`,
-`δ ≤ ρ₂ R` and `δ (|ρ₁' R| + |ρ₂' R|) ≤ 2 R`. Then `R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)`
+`δ ≤ ρ₂ R` and `δ (|ρ₁' R| + |ρ₂' R|) ≤ 2 R`. Then `R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)`
 satisfies the criterion over `R` at `R`. -/
 theorem isConvexShapeOverRAt_smoothedMin {ρ₁ ρ₂ : ℝ → ℝ} {δ : ℝ} (h₁ : ContDiffAt ℝ 2 ρ₁ R)
     (h₂ : ContDiffAt ℝ 2 ρ₂ R) (hδ : 0 < δ) (hc₁ : IsConvexShapeOverRAt ρ₁ R)
     (hc₂ : IsConvexShapeOverRAt ρ₂ R) (hδ₁ : δ ≤ ρ₁ R) (hδ₂ : δ ≤ ρ₂ R)
     (hδR : δ * (|deriv ρ₁ R| + |deriv ρ₂ R|) ≤ 2 * R) :
-    IsConvexShapeOverRAt (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R := by
+    IsConvexShapeOverRAt (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R := by
   have h := min_le_one_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two h₁ h₂ hδ
     hc₁.pos hδ₁ hδ₂ hδR
   have h' := min_le_one_add_sq_div_smoothedMin_sub_iteratedDeriv_two h₁ h₂ hδ hδ₁ hδ₂
@@ -720,7 +720,7 @@ theorem isConvexShapeOverRAt_smoothedMin {ρ₁ ρ₂ : ℝ → ℝ} {δ : ℝ} 
     (h₂.differentiableAt two_ne_zero) hδ hc₁ hc₂ hδ₁ hδ₂).2 ⟨by linarith, by linarith⟩
 
 /-- The pointwise step of `exists_pos_forall_isConvexShapeOverRAt_smoothedMin`: at `R`, the
-smoothed minimum `-smoothedMax δ (-ρ₁ R) (-ρ₂ R)` of two shapes over `R` is one, given a common
+smoothed minimum `smoothedMin δ (ρ₁ R) (ρ₂ R)` of two shapes over `R` is one, given a common
 lower bound `μ ≥ δ` of `ρ₁ R` and `ρ₂ R`, a margin `a` in the last two inequalities of
 `isConvexShapeOverRAt_iff` for both, bounds `Q` and `G` for the errors, and the bound of
 `exists_pos_forall_one_sub_smoothedSign_sq_div_two_mul_lt` at `ρ₂ R - ρ₁ R`. -/
@@ -737,7 +737,7 @@ private theorem isConvexShapeOverRAt_smoothedMin_of_le {ρ₁ ρ₂ : ℝ → �
     (hL : ∀ {g T : ℝ}, 0 ≤ g → 0 ≤ T → T ≤ Q → g * T ≤ G →
       (1 - smoothedSign δ (ρ₂ R - ρ₁ R) ^ 2) / 2 * (g * T) <
         a + iteratedDeriv 2 (smoothedAbs δ) (ρ₂ R - ρ₁ R) * g / 2) :
-    IsConvexShapeOverRAt (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R := by
+    IsConvexShapeOverRAt (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R := by
   have hR := hc₁.pos
   have hμ : 0 < μ := hδ.trans_le hδμ
   have hδ₁ := hδμ.trans hμ₁
@@ -746,9 +746,9 @@ private theorem isConvexShapeOverRAt_smoothedMin_of_le {ρ₁ ρ₂ : ℝ → �
     hδ₁ hδ₂
   have h' := le_one_add_sq_div_smoothedMin_sub_iteratedDeriv_two h₁ h₂ hδ hδ₁ hδ₂
   -- The smoothed minimum is at least `μ / 2`, so `1 / (2 v) ≤ 1 / μ`.
-  have hv : μ / 2 ≤ -smoothedMax δ (-ρ₁ R) (-ρ₂ R) :=
-    div_two_le_neg_smoothedMax_neg hδ hδμ hμ₁ hμ₂
-  have hvμ : 1 / (2 * -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) ≤ 1 / μ :=
+  have hv : μ / 2 ≤ smoothedMin δ (ρ₁ R) (ρ₂ R) :=
+    div_two_le_smoothedMin hδ hδμ hμ₁ hμ₂
+  have hvμ : 1 / (2 * smoothedMin δ (ρ₁ R) (ρ₂ R)) ≤ 1 / μ :=
     one_div_le_one_div_of_le hμ (by linarith)
   set x := deriv ρ₁ R
   set y := deriv ρ₂ R
@@ -768,7 +768,7 @@ private theorem isConvexShapeOverRAt_smoothedMin_of_le {ρ₁ ρ₂ : ℝ → �
     hL (sq_nonneg (x - y)) hT₀ (by linarith) (hgQ _ (by linarith))
   have hL₂ : (1 - s ^ 2) / 2 * ((x - y) ^ 2 * (1 / μ)) < a + p * (x - y) ^ 2 / 2 :=
     hL (sq_nonneg (x - y)) hμ₀ (by linarith) (hgQ _ (by linarith))
-  have hE : (1 - s ^ 2) / 2 * ((x - y) ^ 2 * (1 / (2 * -smoothedMax δ (-ρ₁ R) (-ρ₂ R)))) ≤
+  have hE : (1 - s ^ 2) / 2 * ((x - y) ^ 2 * (1 / (2 * smoothedMin δ (ρ₁ R) (ρ₂ R)))) ≤
       (1 - s ^ 2) / 2 * ((x - y) ^ 2 * (1 / μ)) := by
     rw [← mul_assoc, ← mul_assoc]
     exact mul_le_mul_of_nonneg_left hvμ h1s
@@ -779,7 +779,7 @@ private theorem isConvexShapeOverRAt_smoothedMin_of_le {ρ₁ ρ₂ : ℝ → �
 
 /-- **A uniform width for the smoothed minimum of two shapes over `R`.** Given `a > 0`, `μ > 0`
 and bounds `B` and `Q`, there is `δ₀ > 0` such that, for every `δ ∈ (0, δ₀]`, the smoothed
-minimum `R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)` of two functions `ρ₁`, `ρ₂` satisfies the criterion
+minimum `R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)` of two functions `ρ₁`, `ρ₂` satisfies the criterion
 over `R` at each `R` where both are `C²` and satisfy it, where `μ ≤ ρ₁ R` and `μ ≤ ρ₂ R`, where
 both satisfy the last two inequalities of `isConvexShapeOverRAt_iff` with margin at least `a`,
 and where `(ρ₁' - ρ₂')² ≤ B` and `(|ρ₁'| + |ρ₂'|) / R ≤ Q`.
@@ -795,7 +795,7 @@ theorem exists_pos_forall_isConvexShapeOverRAt_smoothedMin {a μ : ℝ} (ha : 0 
       a ≤ (1 + deriv ρ₁ R ^ 2) / ρ₁ R - iteratedDeriv 2 ρ₁ R →
       a ≤ (1 + deriv ρ₂ R ^ 2) / ρ₂ R - iteratedDeriv 2 ρ₂ R →
       (deriv ρ₁ R - deriv ρ₂ R) ^ 2 ≤ B → (|deriv ρ₁ R| + |deriv ρ₂ R|) / R ≤ Q →
-      IsConvexShapeOverRAt (fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)) R := by
+      IsConvexShapeOverRAt (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R := by
   set Q' := |Q| + 1 / μ
   have hQ' : 0 < Q' := by positivity
   obtain ⟨δ₁, hδ₁, hL⟩ := exists_pos_forall_one_sub_smoothedSign_sq_div_two_mul_lt ha (|B| * Q') Q'
@@ -811,7 +811,7 @@ theorem exists_pos_forall_isConvexShapeOverRAt_smoothedMin {a μ : ℝ} (ha : 0 
 compact set of parameters, and for `p ∈ K` let `M p` and `A p` be `C²` at, and satisfy the
 criterion over `R` at, every point of `[R₁, R₂]`, with values and first two derivatives jointly
 continuous in `(p, R)` on `K × [R₁, R₂]`. Then there is `δ₀ > 0` such that, for every
-`δ ∈ (0, δ₀]` and `p ∈ K`, `R ↦ -smoothedMax δ (-M p R) (-A p R)` satisfies the criterion over
+`δ ∈ (0, δ₀]` and `p ∈ K`, `R ↦ smoothedMin δ (M p R) (A p R)` satisfies the criterion over
 `R` at every point of `[R₁, R₂]`. -/
 theorem exists_forall_isConvexShapeOverRAt_smoothedMin {P : Type*} [TopologicalSpace P]
     {K : Set P} (hK : IsCompact K) {M A : P → ℝ → ℝ} {R₁ R₂ : ℝ}
@@ -824,7 +824,7 @@ theorem exists_forall_isConvexShapeOverRAt_smoothedMin {P : Type*} [TopologicalS
     (hdA : ∀ k ≤ 2, ContinuousOn (fun q : P × ℝ ↦ iteratedDeriv k (A q.1) q.2)
       (K ×ˢ Set.Icc R₁ R₂)) :
     ∃ δ₀ > 0, ∀ δ ∈ Set.Ioc 0 δ₀, ∀ p ∈ K, ∀ R ∈ Set.Icc R₁ R₂,
-      IsConvexShapeOverRAt (fun R ↦ -smoothedMax δ (-M p R) (-A p R)) R := by
+      IsConvexShapeOverRAt (fun R ↦ smoothedMin δ (M p R) (A p R)) R := by
   set S := K ×ˢ Set.Icc R₁ R₂
   have hS : IsCompact S := hK.prod isCompact_Icc
   have hR₀ : ∀ q ∈ S, q.2 ≠ 0 := fun q hq ↦ (hcM q.1 hq.1 q.2 hq.2).pos.ne'
@@ -879,7 +879,7 @@ criterion over `R` at every point of `[R₁, R₂]`, and let `O` be a neighbourh
 satisfies the criterion over `R` at every point of `[R₁, R₂]` and equals `min (ρ₁ R) (ρ₂ R)`
 at the points of `[R₁, R₂]` outside `O`.
 
-The function is `R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R)` for `δ` small. For graphs `r = ρ (R)` the
+The function is `R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)` for `δ` small. For graphs `r = ρ (R)` the
 side of `r` small is the inside, so two insides meet in the minimum of the graphs, as they meet in
 the maximum of the shapes in `exists_isConvexShapeAt_eq_max`. As there, the crossings need not be
 transversal. -/
@@ -901,15 +901,9 @@ theorem exists_isConvexShapeOverRAt_eq_min {ρ₁ ρ₂ : ℝ → ℝ} {R₁ R�
     h₁.continuous.continuousOn h₂.continuous.continuousOn hO
   set δ := min δ₀ β
   have hδ : 0 < δ := lt_min hδ₀ hβ
-  refine ⟨fun R ↦ -smoothedMax δ (-ρ₁ R) (-ρ₂ R), fun n hn₁ hn₂ ↦
-    (hn₁.neg.smoothedMax hn₂.neg δ).neg,
-    fun R hR ↦ h δ ⟨hδ, min_le_left _ _⟩ () (Set.mem_univ _) R hR, fun R hR ↦ ?_⟩
-  have h : δ ≤ |-ρ₁ R - -ρ₂ R| := by
-    rw [neg_sub_neg, abs_sub_comm]
-    exact (min_le_right _ _).trans (hβD R hR)
-  -- `change` only beta-reduces the application of `fun R ↦ …` to `R`.
-  change -smoothedMax δ (-ρ₁ R) (-ρ₂ R) = min (ρ₁ R) (ρ₂ R)
-  rw [smoothedMax_eq_max hδ h, max_neg_neg, neg_neg]
+  refine ⟨fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R), fun n hn₁ hn₂ ↦ hn₁.smoothedMin hn₂ δ,
+    fun R hR ↦ h δ ⟨hδ, min_le_left _ _⟩ () (Set.mem_univ _) R hR, fun R hR ↦
+    smoothedMin_eq_min hδ ((min_le_right _ _).trans (hβD R hR))⟩
 
 end SymplecticGeometry
 

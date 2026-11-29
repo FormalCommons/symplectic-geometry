@@ -7,9 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
-import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
-import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
@@ -20,17 +18,10 @@ under the inclusion `W → M` is an open subset `imageVal V` of `M`, contained i
 diffeomorphic to it by `diffeomorphImageVal V`, which keeps every point where it is. This
 diffeomorphism and its inverse have identity differential, since the inclusions have.
 
-A diffeomorphism `ψ` between open subsets `V` and `V'` of open subsets `W` and `W'` is read in
-the ambient manifolds as the diffeomorphism `ψ.imageValCongr` between `imageVal V` and
-`imageVal V'`. It takes the values of `ψ` and has its differentials, and it is equivariant when
-`ψ` is.
-
 ## Main definitions
 
 * `TopologicalSpace.Opens.imageVal`: the image in `M` of an open subset of `W`.
 * `TopologicalSpace.Opens.diffeomorphImageVal`: the diffeomorphism from `V` onto `imageVal V`.
-* `Diffeomorph.imageValCongr`: a diffeomorphism between open subsets of open subsets, read in
-  the ambient manifolds.
 
 ## Main results
 
@@ -38,9 +29,6 @@ the ambient manifolds as the diffeomorphism `ψ.imageValCongr` between `imageVal
   `TopologicalSpace.Opens.mfderiv_diffeomorphImageVal_symm_apply`: both have identity
   differential.
 * `TopologicalSpace.Opens.smul_mem_imageVal`: the image of an invariant open subset is invariant.
-* `Diffeomorph.mfderiv_imageValCongr_apply`, `Diffeomorph.mfderiv_imageValCongr_eq_id_iff`,
-  `Diffeomorph.imageValCongr_smul`: the transported diffeomorphism has the differentials of `ψ`,
-  and is equivariant when `ψ` is.
 
 The two maps of `diffeomorphImageVal`, and the proofs that they are smooth, adapt the private
 declarations `toImage`, `ofImage`, `contMDiff_toImage` and `contMDiff_ofImage` of Tau Ceti's
@@ -52,15 +40,12 @@ image is an `Opens M` and the smoothness is any `n`.
 public section
 
 open Set
-open scoped Manifold ContDiff
+open scoped Manifold
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-  {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners 𝕜 F H'}
-  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
   {n : WithTop ℕ∞}
 
 namespace TopologicalSpace.Opens
@@ -146,82 +131,5 @@ theorem mfderiv_diffeomorphImageVal_symm_apply (x : imageVal V) (v : TangentSpac
     TauCeti.Manifold.mfderiv_inclusion_apply]
 
 end TopologicalSpace.Opens
-
-namespace Diffeomorph
-
-open TopologicalSpace Opens
-
-variable {W : Opens M} {W' : Opens N} {V : Opens W} {V' : Opens W'}
-
-/-- A diffeomorphism between open subsets `V` and `V'` of open subsets `W` and `W'`, read as a
-diffeomorphism between the images of `V` and `V'` in the ambient manifolds. -/
-noncomputable def imageValCongr (ψ : V ≃ₘ^n⟮I, J⟯ V') : imageVal V ≃ₘ^n⟮I, J⟯ imageVal V' :=
-  (diffeomorphImageVal V).symm.trans (ψ.trans (diffeomorphImageVal V'))
-
-variable (ψ : V ≃ₘ^n⟮I, J⟯ V')
-
-@[simp]
-theorem coe_imageValCongr_apply (x : imageVal V) :
-    (ψ.imageValCongr x : N) = ψ ((diffeomorphImageVal (I := I) (n := n) V).symm x) := (rfl)
-
-theorem imageValCongr_apply_diffeomorphImageVal (y : V) :
-    (ψ.imageValCongr (diffeomorphImageVal (I := I) (n := n) V y) : N) = ψ y := (rfl)
-
-/-- The transported diffeomorphism, followed by the inclusion of `imageVal V'` in `W'`, is the
-inverse of `diffeomorphImageVal V`, followed by `ψ` and the inclusion of `V'` in `W'`. -/
-theorem inclusion_comp_imageValCongr :
-    Opens.inclusion (imageVal_le V') ∘ ψ.imageValCongr =
-      (Subtype.val ∘ ψ) ∘ (diffeomorphImageVal (I := I) (n := n) V).symm :=
-  funext fun _ ↦ rfl
-
-/-- The transported diffeomorphism has the differentials of `ψ`. -/
-theorem mfderiv_imageValCongr_apply (x : imageVal V) (v : TangentSpace I x) :
-    mfderiv I J ψ.imageValCongr x v =
-      mfderiv I J ψ ((diffeomorphImageVal (I := I) (n := n) V).symm x) v := by
-  -- `diffeomorphImageVal V` is the same map at every smoothness `n`; take it at `∞`, so that
-  -- `mfderiv_comp_diffeomorph` needs no hypothesis on `n`.
-  have h : (Subtype.val : imageVal V' → N) ∘ ψ.imageValCongr =
-      ((Subtype.val : W' → N) ∘ (Subtype.val ∘ ψ)) ∘
-        (diffeomorphImageVal (I := I) (n := ∞) V).symm :=
-    funext fun _ ↦ rfl
-  rw [← TauCeti.Manifold.mfderiv_subtype_val_comp_apply, h,
-    Diffeomorph.mfderiv_comp_diffeomorph _ (by simp), ContinuousLinearMap.comp_apply,
-    mfderiv_diffeomorphImageVal_symm_apply]
-  exact (TauCeti.Manifold.mfderiv_subtype_val_comp_apply _).trans
-    (TauCeti.Manifold.mfderiv_subtype_val_comp_apply _)
-
-/-- A diffeomorphism between open subsets of open subsets of `M` has identity differential at a
-point exactly when its transport to the ambient manifold has. -/
-theorem mfderiv_imageValCongr_eq_id_iff {W' : Opens M} {V' : Opens W'} (ψ : V ≃ₘ^n⟮I, I⟯ V')
-    (x : imageVal V) :
-    mfderiv I I ψ.imageValCongr x = ContinuousLinearMap.id 𝕜 (TangentSpace I x) ↔
-      mfderiv I I ψ ((diffeomorphImageVal (I := I) (n := n) V).symm x) =
-        ContinuousLinearMap.id 𝕜 (TangentSpace I ((diffeomorphImageVal V).symm x)) := by
-  constructor <;> intro h <;> ext v
-  · -- Both identities act on the model space `E`.
-    exact (ψ.mfderiv_imageValCongr_apply x v).symm.trans (congrArg (· v) h)
-  · exact (ψ.mfderiv_imageValCongr_apply x v).trans (congrArg (· v) h)
-
-/-- If `G` acts on `W` and `W'` with equivariant inclusions, and `ψ` is equivariant, then so is
-the transported diffeomorphism. -/
-theorem imageValCongr_smul {G : Type*} [SMul G M] [SMul G W] [SMul G N] [SMul G W']
-    (hc : ∀ (g : G) (x : W), ((g • x : W) : M) = g • (x : M))
-    (hc' : ∀ (g : G) (x : W'), ((g • x : W') : N) = g • (x : N))
-    (hψ : ∀ (g : G) (y : V) (hy : g • (y : W) ∈ V), (ψ ⟨g • (y : W), hy⟩ : W') = g • (ψ y : W'))
-    (g : G) (x : imageVal V) (hx : g • (x : M) ∈ imageVal V) :
-    (ψ.imageValCongr ⟨g • (x : M), hx⟩ : N) = g • (ψ.imageValCongr x : N) := by
-  obtain ⟨y, rfl⟩ : ∃ y, diffeomorphImageVal (I := I) (n := n) V y = x :=
-    ⟨_, apply_symm_apply _ x⟩
-  have hy : g • (y : W) ∈ V := by
-    obtain ⟨h, hm⟩ := mem_imageVal.1 hx
-    have : (⟨_, h⟩ : W) = g • (y : W) := Subtype.ext (by simp [hc])
-    exact this ▸ hm
-  have hgy : (⟨g • ((diffeomorphImageVal (I := I) (n := n) V y : imageVal V) : M), hx⟩ :
-      imageVal V) = diffeomorphImageVal (I := I) (n := n) V ⟨g • (y : W), hy⟩ :=
-    Subtype.ext (by simp [hc])
-  rw [hgy, imageValCongr_apply_diffeomorphImageVal, imageValCongr_apply_diffeomorphImageVal,
-    hψ g y hy, hc']
-
-end Diffeomorph
 
 end
