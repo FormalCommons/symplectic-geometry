@@ -57,10 +57,11 @@ colouring is the greedy one of `Finset.exists_coloring_le_of_card_le_mul_pow`, f
   `finite_of_le_rescaledDist` is the same for the real rescaled distance, on a compact
   preconnected manifold.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_le_rescaledDist_of_chart_symm_mem`:
-  sets `Z k` whose points are, for all large `k`, the only point of `Z k` in the image of a ball
-  of fixed radius of the chart centred at them are separated: their distinct points are at `d_k`
-  at least a fixed `2 * ρ₁ > 0`, on a preconnected manifold, by
-  `RescaledUnitaryCharts.exists_norm_lt_symm_eq_of_rescaledEDist_lt`.
+  if, for all large `k`, the image of a ball of fixed radius of the chart centred at any point of
+  `S k` meets `Z k` at most in its centre, then the points of `S k` are at `d_k` at least a fixed
+  `2 * ρ₁ > 0` from the other points of `Z k`, on a preconnected manifold, by
+  `RescaledUnitaryCharts.exists_norm_lt_symm_eq_of_rescaledEDist_lt`. With `S = Z`, the sets
+  `Z k` are uniformly separated.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_card_filter_rescaledEDist_le`: on a
   compact manifold, at most `C * (1 + r) ^ dim` of its points lie in a `d_k`-ball of radius `r`,
   with `C` independent of `k`, of the ball and of `r`; `exists_forall_card_filter_rescaledDist_le`
@@ -310,19 +311,20 @@ theorem finite_of_le_rescaledDist [CompactSpace M] [T2Space M] [PreconnectedSpac
   D.finite_of_le_rescaledEDist hg hρ₀ hr₀ fun x hx x' hx' hne ↦
     ofReal_le_rescaledEDist_iff.2 (hS x hx x' hx' hne)
 
-/-- **Sets that are isolated in the charts are separated.** Let `M` be Hausdorff and
+/-- **Points isolated from a set in the charts are far from it.** Let `M` be Hausdorff and
 preconnected, with a Riemannian metric whose inner product is `⟪u, w⟫ = σ(u, J w)`, let
-`ρ₀ > 0`, and let `Z k` be a set of points for each `k`. Suppose that there is `r > 0` such that,
-for all large `k` and every `a ∈ Z k`, the only `w` in the closed ball of radius `r` with
-`(D.chart k a).symm w ∈ Z k` is `w = 0`. Then there is `ρ₁ > 0` such that, for all large `k`,
-distinct points of `Z k` are at rescaled distance `d_k = √(2π k) · d_{g_J}` at least `2 * ρ₁`. -/
+`ρ₀ > 0`, and let `S k` and `Z k` be sets of points for each `k`. Suppose that there is `r > 0`
+such that, for all large `k` and every `a ∈ S k`, the only `w` in the closed ball of radius `r`
+with `(D.chart k a).symm w ∈ Z k` is `w = 0`. Then there is `ρ₁ > 0` such that, for all large
+`k`, every point of `S k` is at rescaled distance `d_k = √(2π k) · d_{g_J}` at least `2 * ρ₁`
+from every other point of `Z k`. With `S = Z`, distinct points of `Z k` are this far apart. -/
 theorem exists_eventually_le_rescaledDist_of_chart_symm_mem [T2Space M] [PreconnectedSpace M]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
-    (hρ₀ : 0 < ρ₀) {Z : ℕ → Set M} {r : ℝ} (hr : 0 < r)
-    (hZ : ∀ᶠ k : ℕ in Filter.atTop, ∀ a ∈ Z k, ∀ w ∈ closedBall (0 : StdSpace ι) r,
+    (hρ₀ : 0 < ρ₀) {S Z : ℕ → Set M} {r : ℝ} (hr : 0 < r)
+    (hZ : ∀ᶠ k : ℕ in Filter.atTop, ∀ a ∈ S k, ∀ w ∈ closedBall (0 : StdSpace ι) r,
       (D.chart k a).symm w ∈ Z k → w = 0) :
-    ∃ ρ₁ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a ∈ Z k, ∀ b ∈ Z k, a ≠ b →
+    ∃ ρ₁ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a ∈ S k, ∀ b ∈ Z k, a ≠ b →
       2 * ρ₁ ≤ rescaledDist I k a b := by
   obtain ⟨ρc, hρc, hρc₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
   have h2 : √2 ≤ 2 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩

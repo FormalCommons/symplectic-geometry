@@ -23,7 +23,8 @@ minimum `m = smoothedMin w` of width `w`, a height `c u`, a step `V u`, a profil
 
 `q u R = c u + m (Q R + 2 w) (P u R + V u + w) - m (2 w) (V u + w)`.
 
-* `SymplecticGeometry.cylinderCurve`: the curve `q`, with `SymplecticGeometry.cylinderCurve_def`.
+* `SymplecticGeometry.cylinderCurve`: the curve `q`, with `SymplecticGeometry.cylinderCurve_def`;
+  `SymplecticGeometry.cylinderCurve_congr`: the leaf `q u` depends on `P` only through `P u`.
 * `SymplecticGeometry.contDiff_cylinderCurve`: `q` is smooth in `(u, R)` when `c`, `V`, `Q` and
   `P` are.
 * `SymplecticGeometry.deriv_cylinderCurve_le`: where `P · R` has nonpositive derivative, the
@@ -98,6 +99,12 @@ theorem cylinderCurve_def (w : ℝ) (c V Q : ℝ → ℝ) (P : ℝ → ℝ → �
     cylinderCurve w c V Q P u R =
       c u + smoothedMin w (Q R + 2 * w) (P u R + V u + w) - smoothedMin w (2 * w) (V u + w) :=
   (rfl)
+
+/-- The leaf `u` of `cylinderCurve w c V Q P` depends on `P` only through the profile `P u`. -/
+theorem cylinderCurve_congr {w : ℝ} {c V Q : ℝ → ℝ} {P P' : ℝ → ℝ → ℝ} {u : ℝ}
+    (h : P u = P' u) : cylinderCurve w c V Q P u = cylinderCurve w c V Q P' u := by
+  ext R
+  rw [cylinderCurve_def, cylinderCurve_def, h]
 
 /-- The curve `cylinderCurve w c V Q P` is `Cⁿ` in `(u, R)` when `c`, `V`, `Q` and `P` are. -/
 theorem contDiff_cylinderCurve {n : ℕ∞} (w : ℝ) {c V Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ}
