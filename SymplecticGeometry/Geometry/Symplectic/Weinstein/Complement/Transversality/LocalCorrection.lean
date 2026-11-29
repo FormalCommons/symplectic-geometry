@@ -108,6 +108,198 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
 
+/-- A step of `exists_local_correction_del`: multiplication by the Gaussian and by `Mc`. If
+`gaussianDel (1 / 2)` of `Mc⁻¹ • q₀ - quadraticPerturbation w'` is real transverse to `0` at
+`e⁻¹ z`, for `e = complexToRealEuclideanIsometry ι`, then the Gaussian times `gaussianDel (1 / 2)`
+of `q₀ - quadraticPerturbation (Mc • w')`, read through `e`, is real transverse to `0` at `z`, with
+the constant of `IsRealTransverseOn.smul_of_le_abs` for the factor `Mc * exp (-‖·‖ ^ 2 / 4)`. -/
+private theorem isRealTransverseOn_gaussian_smul_gaussianDel {q₀ : EuclideanSpace ℂ ι → ℂ}
+    {w' : EuclideanSpace ℂ (ι ⊕ Sym2 ι)} {Mc LG η : ℝ} (hM : 0 < Mc) {z : StdSpace ι}
+    (hz : ‖z‖ ≤ 1) (hLG : jetNormAt ℝ 1 (fun y : StdSpace ι ↦ Real.exp (-‖y‖ ^ 2 / 4)) z ≤ LG)
+    (hq₀ : ContDiffAt ℝ 2 q₀ ((complexToRealEuclideanIsometry ι).symm z))
+    (hT : IsRealTransverseOn η (gaussianDel (1 / 2)
+      (fun v ↦ ((Mc⁻¹ : ℂ) • q₀) v - quadraticPerturbation w' v))
+        {(complexToRealEuclideanIsometry ι).symm z}) :
+    IsRealTransverseOn ((Mc * Real.exp (-1 / 4)) ^ 2 / (Mc * Real.exp (-1 / 4) + Mc * LG) * η)
+      (fun y ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) • gaussianDel (1 / 2)
+        (fun v ↦ q₀ v - quadraticPerturbation ((Mc : ℂ) • w') v)
+        ((complexToRealEuclideanIsometry ι).symm y)) {z} := by
+  set e := complexToRealEuclideanIsometry ι
+  set F := gaussianDel (1 / 2) (fun v ↦ ((Mc⁻¹ : ℂ) • q₀) v - quadraticPerturbation w' v)
+  have h1 : IsRealTransverseOn η (F ∘ e.symm) {z} :=
+    (hT.comp_linearIsometryEquiv e.symm).mono (Set.singleton_subset_iff.2 rfl)
+  have hgd : DifferentiableAt ℝ (fun y : StdSpace ι ↦ Real.exp (-‖y‖ ^ 2 / 4)) z :=
+    (contDiff_gaussian (n := 1)).contDiffAt.differentiableAt one_ne_zero
+  have hFd : DifferentiableAt ℝ (F ∘ e.symm) z := by
+    have hf : ContDiffAt ℝ (1 + 1) (fun v ↦ ((Mc⁻¹ : ℂ) • q₀) v - quadraticPerturbation w' v)
+        (e.symm z) :=
+      (hq₀.const_smul (Mc⁻¹ : ℂ)).sub
+        ((contDiff_quadraticPerturbation w').restrict_scalars ℝ).contDiffAt
+    exact ((contDiffAt_gaussianDel (1 / 2) hf).comp z
+      e.symm.contDiff.contDiffAt).differentiableAt one_ne_zero
+  have h2 := h1.smul_of_le_abs (g := fun y ↦ Mc * Real.exp (-‖y‖ ^ 2 / 4))
+    (m := Mc * Real.exp (-1 / 4)) (L := Mc * LG) (by positivity)
+    (fun y hy ↦ by rw [Set.mem_singleton_iff.1 hy]; exact (differentiableAt_const _).mul hgd)
+    (fun y hy ↦ by rw [Set.mem_singleton_iff.1 hy]; exact hFd)
+    (fun y hy ↦ by
+      rw [Set.mem_singleton_iff.1 hy, abs_of_pos (by positivity)]
+      gcongr
+      nlinarith [norm_nonneg z])
+    (fun y hy ↦ by
+      rw [Set.mem_singleton_iff.1 hy, fderiv_const_mul hgd, norm_smul, Real.norm_of_nonneg hM.le]
+      exact mul_le_mul_of_nonneg_left ((norm_fderiv_le_jetNormAt le_rfl _ z).trans hLG) hM.le)
+  convert h2 using 2 with y
+  have hfun : (fun v ↦ q₀ v - quadraticPerturbation ((Mc : ℂ) • w') v) =
+      (Mc : ℂ) • fun v ↦ ((Mc⁻¹ : ℂ) • q₀) v - quadraticPerturbation w' v := by
+    funext v
+    have hM' : (Mc : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
+    simp only [quadraticPerturbation_smul, Pi.smul_apply, smul_eq_mul]
+    rw [mul_sub, ← mul_assoc, mul_inv_cancel₀ hM', one_mul]
+  rw [hfun, gaussianDel_smul, smul_smul, ← Complex.ofReal_mul, Complex.coe_smul, mul_comm,
+    Function.comp_apply]
+
+omit [DecidableEq ι] in
+/-- At a single point, adding to a real transverse map `u` an error `t` whose `1`-jet norm is at
+most a quarter of the constant keeps real transversality, with half the constant. -/
+private theorem isRealTransverseOn_singleton_add {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {η : ℝ} {u t : StdSpace ι → F} {z : StdSpace ι}
+    (h : IsRealTransverseOn η u {z}) (hu : DifferentiableAt ℝ u z)
+    (ht : DifferentiableAt ℝ t z) (htJ : jetNormAt ℝ 1 t z ≤ η / 4) :
+    IsRealTransverseOn (η / 2) (u + t) {z} := by
+  refine h.add_of_norm_le ?_ ?_ ?_ ?_ <;> rintro y rfl
+  · exact hu
+  · exact ht
+  · exact (norm_le_jetNormAt (𝕜 := ℝ) 1 t y).trans htJ
+  · exact (norm_fderiv_le_jetNormAt (𝕜 := ℝ) le_rfl t y).trans htJ
+
+/-- A step of `exists_local_correction_del`: the error term of `delReading_mul_gaussian`. Let
+`q₀` agree, read through `e = complexToRealEuclideanIsometry ι`, with the reading of `s` divided by
+the cut-off Gaussian on the open unit ball, and be `C³` at `e⁻¹ z`. If the Gaussian times
+`gaussianDel (1 / 2)` of `q₀ - quadraticPerturbation w`, read through `e`, is real transverse to
+`0` at `z` with constant `η`, and `Cm * k ^ (-1/2)` times a bound `KQ` on the `2`-jets is at most
+`η / 4`, then the reading of `s - D.quadraticPeakSection k x w` is `C²` at `z` and the reading of
+its `∂` is real transverse to `0` at `z` with constant `η / 2`. -/
+private theorem isRealTransverseOn_delReading_sub_quadraticPeakSection
+    {Cm KQ η : ℝ} (hCm0 : 0 ≤ Cm) {k : ℕ} (hk : k₀ ≤ k) (hk6 : 1 < (k : ℝ) ^ (1 / 6 : ℝ))
+    (hkρ : 1 < ρ₀ * √k)
+    (hCm : ∀ (x : M) (s : Π y, PowerBundle P k y) (q : StdSpace ι → ℂ),
+      (∀ y ∈ ball (0 : StdSpace ι) 2, D.reading k x s y = q y * Real.exp (-‖y‖ ^ 2 / 4)) →
+      ∀ z ∈ ball (0 : StdSpace ι) 2, ContDiffAt ℝ 2 q z →
+        jetNormAt ℝ 1 (fun w ↦ D.delReading k x s w - (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) •
+            gaussianDel (1 / 2) (q ∘ complexToRealEuclideanIsometry ι)
+              ((complexToRealEuclideanIsometry ι).symm w)) z ≤
+          Cm * (k : ℝ) ^ (-1 / 2 : ℝ) * jetNormAt ℝ 2 q z)
+    {x : M} {s : Π y, PowerBundle P k y} {w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)}
+    {q₀ : EuclideanSpace ℂ ι → ℂ} {z : StdSpace ι} (hz : ‖z‖ ≤ 1 / 2)
+    (hq₀ : ∀ y : StdSpace ι, ‖y‖ < 1 →
+      q₀ ((complexToRealEuclideanIsometry ι).symm y) = D.reading k x s y / peakFunction k y)
+    (hq₀C : ContDiffAt ℝ 3 q₀ ((complexToRealEuclideanIsometry ι).symm z))
+    (hKQ : jetNormAt ℝ 2 q₀ ((complexToRealEuclideanIsometry ι).symm z) +
+      jetNormAt ℝ 2 (quadraticPerturbation w) ((complexToRealEuclideanIsometry ι).symm z) ≤ KQ)
+    (hT : IsRealTransverseOn η (fun y ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) •
+      gaussianDel (1 / 2) (fun v ↦ q₀ v - quadraticPerturbation w v)
+        ((complexToRealEuclideanIsometry ι).symm y)) {z})
+    (hev : Cm * (k : ℝ) ^ (-1 / 2 : ℝ) * KQ ≤ η / 4) :
+    ContDiffAt ℝ 2 (D.reading k x (s - D.quadraticPeakSection k x w)) z ∧
+      ∃ u t : StdSpace ι → EuclideanSpace ℂ ι,
+        u + t = D.delReading k x (s - D.quadraticPeakSection k x w) ∧
+        IsRealTransverseOn η u {z} ∧ DifferentiableAt ℝ u z ∧ DifferentiableAt ℝ t z ∧
+        jetNormAt ℝ 1 t z ≤ η / 4 := by
+  set e := complexToRealEuclideanIsometry ι
+  set Q := D.quadraticPeakSection k x w
+  have hzb : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (by linarith)
+  -- On the open unit ball, the cut-off Gaussian is the Gaussian and the reading of `Q` is
+  -- `quadraticPerturbation w` times it.
+  have hpeak : ∀ y : StdSpace ι, ‖y‖ < 1 →
+      peakFunction k y = (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := fun y hy ↦
+    peakFunction_eqOn_ball k (mem_ball_zero_iff.2 (hy.trans hk6))
+  have hQ : ∀ y : StdSpace ι, ‖y‖ < 1 → D.reading k x Q y =
+      quadraticPerturbation w (e.symm y) * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := fun y hy ↦ by
+    rw [D.reading_quadraticPeakSection hk x w (mem_ball_zero_iff.2 (hy.trans hkρ))]
+    dsimp only
+    rw [hpeak y hy]
+  have hG0 : ∀ y : StdSpace ι, (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) ≠ 0 := fun y ↦
+    Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne'
+  -- The reading of `s - Q` divided by the Gaussian.
+  obtain ⟨q, hq⟩ : ∃ q : StdSpace ι → ℂ,
+      q = fun y ↦ D.reading k x (s - Q) y / (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := ⟨_, rfl⟩
+  have hsq : ∀ y ∈ ball (0 : StdSpace ι) 2,
+      D.reading k x (s - Q) y = q y * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := fun y _ ↦ by
+    rw [hq, div_mul_cancel₀ _ (hG0 y)]
+  have hz1' : z ∈ ball (0 : StdSpace ι) 1 := mem_ball_zero_iff.2 (by linarith)
+  have hnhds : ∀ᶠ y in 𝓝 z, ‖y‖ < 1 := by
+    filter_upwards [isOpen_ball.mem_nhds hz1'] with y hy
+    exact mem_ball_zero_iff.1 hy
+  have hqz : q =ᶠ[𝓝 z] fun y ↦ q₀ (e.symm y) - quadraticPerturbation w (e.symm y) := by
+    filter_upwards [hnhds] with y hy
+    rw [hq₀ y hy, hpeak y hy, hq, reading_sub]
+    dsimp only
+    rw [Pi.sub_apply, hQ y hy, sub_div,
+      mul_div_cancel_right₀ _ (hG0 y)]
+  have hqp : ContDiff ℝ 2 (quadraticPerturbation w) :=
+    (contDiff_quadraticPerturbation w).restrict_scalars ℝ
+  have hqp2 : ContDiffAt ℝ 2 (fun y ↦ quadraticPerturbation w (e.symm y)) z :=
+    hqp.contDiffAt.comp z e.symm.contDiff.contDiffAt
+  have hq₀2 : ContDiffAt ℝ 2 (fun y ↦ q₀ (e.symm y)) z :=
+    (hq₀C.of_le (by norm_num)).comp z e.symm.contDiff.contDiffAt
+  have hq2 : ContDiffAt ℝ 2 q z := (hq₀2.sub hqp2).congr_of_eventuallyEq hqz
+  -- The `2`-jet of `q` at `z` is at most `KQ`.
+  have hqJ : jetNormAt ℝ 2 q z ≤ KQ := by
+    rw [jetNormAt_congr_of_eventuallyEq 2 hqz]
+    refine (jetNormAt_sub_le hq₀2 hqp2).trans (le_of_eq_of_le ?_ hKQ)
+    rw [← Function.comp_def q₀, ← Function.comp_def (quadraticPerturbation w),
+      jetNormAt_comp_linearIsometryEquiv, jetNormAt_comp_linearIsometryEquiv]
+  -- The reading of `s - Q` is `C²` at `z`.
+  have hsQ2 : ContDiffAt ℝ 2 (D.reading k x (s - Q)) z := by
+    have : D.reading k x (s - Q) =ᶠ[𝓝 z] fun y ↦ q y * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := by
+      filter_upwards [hnhds] with y hy
+      exact hsq y (mem_ball_zero_iff.2 (by linarith))
+    exact (hq2.mul (contDiff_ofReal_gaussian.contDiffAt)).congr_of_eventuallyEq this
+  refine ⟨hsQ2, ?_⟩
+  -- The main term `u` and the error `t`.
+  obtain ⟨u, hu_def⟩ : ∃ u : StdSpace ι → EuclideanSpace ℂ ι,
+      u = fun y ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) • gaussianDel (1 / 2) (q ∘ e) (e.symm y) :=
+    ⟨_, rfl⟩
+  obtain ⟨t, ht_def⟩ : ∃ t : StdSpace ι → EuclideanSpace ℂ ι,
+      t = fun y ↦ D.delReading k x (s - Q) y -
+        (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) • gaussianDel (1 / 2) (q ∘ e) (e.symm y) := ⟨_, rfl⟩
+  have hut : u + t = D.delReading k x (s - Q) := by
+    funext y
+    rw [hu_def, ht_def, Pi.add_apply, add_sub_cancel]
+  -- Near `z`, `u` is the map of `hT`.
+  have hqe : q ∘ e =ᶠ[𝓝 (e.symm z)] fun v ↦ q₀ v - quadraticPerturbation w v := by
+    have := hqz.comp_tendsto (e.continuous.tendsto' (e.symm z) z (by simp))
+    filter_upwards [this] with v hv
+    simp only [Function.comp_apply, LinearIsometryEquiv.symm_apply_apply] at hv ⊢
+    exact hv
+  have hu : u =ᶠ[𝓝 z] fun y ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) •
+      gaussianDel (1 / 2) (fun v ↦ q₀ v - quadraticPerturbation w v) (e.symm y) := by
+    filter_upwards [(e.symm.continuous.tendsto z).eventually hqe.eventuallyEq_nhds] with y hy
+    rw [hu_def]
+    dsimp only
+    rw [(hy.gaussianDel (1 / 2)).eq_of_nhds]
+  have hTu : IsRealTransverseOn η u {z} :=
+    hT.congr fun z' hz' ↦ by rw [Set.mem_singleton_iff.1 hz']; exact hu
+  have hud : DifferentiableAt ℝ u z := by
+    refine (hu.differentiableAt_iff).2 ?_
+    have hf : ContDiffAt ℝ (1 + 1) (fun v ↦ q₀ v - quadraticPerturbation w v) (e.symm z) :=
+      (hq₀C.of_le (by norm_num)).sub hqp.contDiffAt
+    exact ((contDiff_ofReal_gaussian (n := 1)).contDiffAt.smul ((contDiffAt_gaussianDel
+      (1 / 2) hf).comp z e.symm.contDiff.contDiffAt)).differentiableAt one_ne_zero
+  have hDd : DifferentiableAt ℝ (D.delReading k x (s - Q)) z :=
+    (D.contDiffAt_delReading (n := 1) (D.ball_subset_target hk x hzb) hsQ2).differentiableAt
+      one_ne_zero
+  have htd : DifferentiableAt ℝ t z := by
+    rw [ht_def]
+    rw [hu_def] at hud
+    exact hDd.sub hud
+  -- The error is at most `η / 4` in `C¹`.
+  have htJ : jetNormAt ℝ 1 t z ≤ η / 4 := by
+    rw [ht_def]
+    exact (hCm x (s - Q) q hsq z (mem_ball_zero_iff.2 (by linarith)) hq2).trans
+      ((mul_le_mul_of_nonneg_left hqJ (by positivity)).trans hev)
+  exact ⟨u, t, hut, hTu, hud, htd, htJ⟩
+
 /-- **The local correction for `∂ s`.** On a boundaryless manifold, let `α` be a connection form,
 `J` compatible with `σ`, `ρ₀ > 0`, `ι` nonempty and `B : ℝ`. There are `r₁ > 0`, `p > 0` and
 `δ₀ > 0` such that for every `0 < δ < δ₀`, for all large `k`, every centre `x` and every section
