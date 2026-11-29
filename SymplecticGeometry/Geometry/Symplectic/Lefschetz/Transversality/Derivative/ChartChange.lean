@@ -13,6 +13,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 
 /-!
 # Swapping the pair, changes of chart, and `C²` perturbations for `∂` of the quotient
@@ -489,11 +490,7 @@ private theorem exists_le_quotientDelTransversalityQuantity_add [I.Boundaryless]
   have hmδ : m ≤ δ := max_le hδ₁ hδ₂
   have hmε : m ≤ ε / 4 :=
     hmδ.trans (hδ.trans (div_le_div_of_nonneg_left hε.le (by norm_num) hC4))
-  have h0 (r : Π y, PowerBundle P k y) : ‖r y‖ ≤ D.jetNorm k 2 r y :=
-    (D.jetNorm_zero hk r y).ge.trans (D.jetNorm_mono k r y (by norm_num))
-  have hty : ‖t y‖ ≤ m := by
-    rw [Prod.norm_def]
-    exact max_le_max (h0 fun y ↦ (t y).1) (h0 fun y ↦ (t y).2)
+  have hty : ‖t y‖ ≤ m := D.norm_le_max_jetNorm hk 2 t y
   have hn : ‖(s + t) y‖ ≤ ‖s y‖ + m := by
     rw [Pi.add_apply]
     exact (norm_add_le _ _).trans (by linarith)
@@ -575,7 +572,7 @@ theorem exists_isUniformlyTransverseQuotientDel_add_of_jetNorm_le [I.Boundaryles
   have hswap : (fun y ↦ ((s k + t k) y).swap) = s' + t' :=
     funext fun y ↦ Prod.ext (by simp [s', t']) (by simp [s', t'])
   have hn : ‖(s' + t') y‖ = ‖(s k + t k) y‖ := by
-    rw [← hswap, Prod.norm_def, Prod.norm_def, Prod.fst_swap, Prod.snd_swap, max_comm]
+    rw [← hswap, Prod.norm_swap]
   have h1 : ‖(s' + t') y‖ ≤ 2 * ‖((s' + t') y).1‖ := by
     rw [hn, ← hswap, Prod.fst_swap]
     exact h

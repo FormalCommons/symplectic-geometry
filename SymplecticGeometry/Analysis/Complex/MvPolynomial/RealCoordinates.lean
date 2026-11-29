@@ -157,7 +157,7 @@ theorem exists_forall_re_im_eval_div_eval_ofReal {ι : Type*} (P : ι → MvPoly
   have hmul {f g : MvPolynomial κ ℂ → MvPolynomial κ ℝ}
       (hf : ∀ R, (f R).totalDegree ≤ R.totalDegree) (hg : ∀ R, (g R).totalDegree ≤ R.totalDegree)
       (R S : MvPolynomial κ ℂ) : (f R * g S).totalDegree ≤ R.totalDegree + S.totalDegree :=
-    (totalDegree_mul _ _).trans (add_le_add (hf R) (hg S))
+    totalDegree_mul_le_of_le (hf R) (hg S)
   have hre := totalDegree_rePart_le (σ := κ)
   have him := totalDegree_imPart_le (σ := κ)
   obtain ⟨D, hD, hDx⟩ := exists_eval_eq_normSq_eval_ofReal Q

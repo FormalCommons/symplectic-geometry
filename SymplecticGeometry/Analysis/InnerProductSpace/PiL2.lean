@@ -72,12 +72,11 @@ basis is nonzero.
 * `EuclideanSpace.norm_toLp_apply_mk_le`: `‖(w (i, j))ⱼ‖ ≤ ‖w‖`.
 * `EuclideanSpace.norm_toLp_apply_single`: `‖(W eᵢ)ᵢ‖ = ‖W‖` for a continuous linear functional
   `W`, by Mathlib's `InnerProductSpace.toDual`.
-* `EuclideanSpace.norm_le_sqrt_card_mul_of_norm_apply_le`: coordinates of norm at most `B` give
-  `‖x‖ ≤ √(card ι) * B`.
 * `EuclideanSpace.exists_eq_smul_of_forall_norm_apply_le`,
   `EuclideanSpace.exists_forall_norm_apply_le_and_eq_smul`: a nonzero vector `v` with a
   coordinate `k` of largest norm is `v k • u` with `u k = 1` and `‖u j‖ ≤ 1` for every `j`, one
-  chart of the nonzero vectors for each `k`; such a `k` exists, and `‖v‖ ≤ √(card ι) * ‖v k‖`.
+  chart of the nonzero vectors for each `k`; such a `k` exists, and `‖v‖ ≤ √(card ι) * ‖v k‖`, by
+  the library's `PiLp.norm_le_sqrt_card_mul_of_norm_apply_le`.
 * `OrthonormalBasis.toFinset_setOf_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
   orthonormal basis is nonzero iff `x ≠ 0`.
 * `ContinuousLinearMap.opNorm_le_of_norm_apply_single_apply_le`: a linear map between Euclidean
@@ -282,16 +281,6 @@ section largestCoordinate
 
 variable {𝕜 ι : Type*} [RCLike 𝕜]
 
-/-- A vector of `EuclideanSpace 𝕜 ι` whose coordinates all have norm at most `B` has norm at
-most `√(card ι) * B`. -/
-theorem norm_le_sqrt_card_mul_of_norm_apply_le [Fintype ι] {x : EuclideanSpace 𝕜 ι} {B : ℝ}
-    (h : ∀ i, ‖x i‖ ≤ B) : ‖x‖ ≤ √(Fintype.card ι) * B := by
-  rcases isEmpty_or_nonempty ι with hι | _
-  · simp [Subsingleton.elim x 0]
-  refine ((EuclideanSpace.basisFun ι 𝕜).norm_le_card_mul_iSup_norm_inner x).trans ?_
-  gcongr
-  exact ciSup_le fun i ↦ by simpa using h i
-
 /-- The chart of the nonzero vectors at the coordinate `k`: if no coordinate of `v ≠ 0` has
 larger norm than `v k`, then `v = v k • u` for a `u` with `u k = 1` whose coordinates all have
 norm at most one. -/
@@ -316,7 +305,7 @@ theorem exists_forall_norm_apply_le_and_eq_smul [Fintype ι] {v : EuclideanSpace
   rcases isEmpty_or_nonempty ι with hι | hι
   · exact absurd (PiLp.ext fun j ↦ isEmptyElim j) hv
   obtain ⟨k, hk⟩ := Finite.exists_max fun j ↦ ‖v j‖
-  exact ⟨k, hk, norm_le_sqrt_card_mul_of_norm_apply_le hk,
+  exact ⟨k, hk, PiLp.norm_le_sqrt_card_mul_of_norm_apply_le hk,
     exists_eq_smul_of_forall_norm_apply_le hv hk⟩
 
 end largestCoordinate
