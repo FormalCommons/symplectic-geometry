@@ -220,11 +220,11 @@ theorem mul_le_add_apply {e : E →L[ℝ] ℝ} {η : ℝ} (hc : 0 < c)
   simpa [add_comm] using h'
 
 /-- **The gradient-like inequality for a perturbed convex combination.** Let `a b : E →L[ℝ] ℝ`
-satisfy `c (‖v‖² + ‖a‖²) ≤ a v` and `c (‖v‖² + ‖b‖²) ≤ b v` with `c > 0`, let `s ∈ [0, 1]`,
+satisfy `c (‖v‖² + ‖a‖²) ≤ a v` and `c (‖v‖² + ‖b‖²) ≤ b v` with `c ≥ 0`, let `s ∈ [0, 1]`,
 and let `e` be an error with `‖e‖ ≤ η ‖a‖`, where `2 (η + η²) ≤ c²`. Then
 `ℓ = (1 - s) • a + s • b + e` satisfies `c / 2 * (‖v‖² + ‖ℓ‖²) ≤ ℓ v`. -/
 theorem mul_le_one_sub_smul_add_smul_add_apply {a b e : E →L[ℝ] ℝ} {s η : ℝ}
-    (hc : 0 < c) (hs : s ∈ Set.Icc (0 : ℝ) 1) (ha : c * (‖v‖ ^ 2 + ‖a‖ ^ 2) ≤ a v)
+    (hc : 0 ≤ c) (hs : s ∈ Set.Icc (0 : ℝ) 1) (ha : c * (‖v‖ ^ 2 + ‖a‖ ^ 2) ≤ a v)
     (hb : c * (‖v‖ ^ 2 + ‖b‖ ^ 2) ≤ b v) (hη : 2 * (η + η ^ 2) ≤ c ^ 2)
     (he : ‖e‖ ≤ η * ‖a‖) :
     c / 2 * (‖v‖ ^ 2 + ‖(1 - s) • a + s • b + e‖ ^ 2) ≤ ((1 - s) • a + s • b + e) v := by
@@ -235,7 +235,15 @@ theorem mul_le_one_sub_smul_add_smul_add_apply {a b e : E →L[ℝ] ℝ} {s η :
       · rw [max_eq_right h]; nlinarith [sq_nonneg c]
       · rwa [max_eq_left h],
       he.trans (by gcongr; exact le_max_left _ _)⟩
-  refine mul_le_add_apply hc (mul_le_one_sub_smul_add_smul_apply hc.le hs ha hb) hη ?_
+  have hconv := mul_le_one_sub_smul_add_smul_apply hc hs ha hb
+  rcases hc.eq_or_lt with rfl | hc
+  · -- For `c = 0`, `hη` forces `η = 0`, hence `‖e‖ = 0`, and the convex combination suffices.
+    obtain rfl : η = 0 := by nlinarith
+    have hev := (abs_le.1 (e.le_opNorm v)).1
+    rw [zero_mul] at he hconv
+    rw [add_apply, zero_div, zero_mul]
+    nlinarith [mul_le_mul_of_nonneg_right he (norm_nonneg v)]
+  refine mul_le_add_apply hc hconv hη ?_
   calc c * ‖e‖ ≤ c * (η * ‖a‖) := by gcongr
     _ = η * (c * ‖a‖) := by ring
     _ ≤ η * ‖v‖ := by gcongr; exact mul_opNorm_le_norm_of_mul_le_apply ha

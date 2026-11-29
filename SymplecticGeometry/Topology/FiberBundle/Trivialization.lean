@@ -53,6 +53,12 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
   (`Bundle.Trivialization.coordChange_compHomeomorphOver_right`, `_left`). Its construction is
   adapted from Tau Ceti's `Bundle.Trivialization.compTotalSpaceHomeomorph`, which does the same
   over the identity of the base.
+* `Bundle.Trivialization.disjointUnion_apply_of_mem_left`, `_right`,
+  `Bundle.Trivialization.disjointUnion_symm_apply_of_mem_left`, `_right`,
+  `Bundle.Trivialization.coordChange_disjointUnion_left`, `_right`: Mathlib's
+  `Bundle.Trivialization.disjointUnion`, which glues two trivializations with disjoint base sets,
+  agrees with each of them on its source, and so do its inverse and its coordinate changes; with
+  its base set, source and target.
 * `Bundle.Trivialization.range_symm_comp_prodMap`: for `φ : U → B` with range in the base set,
   the map `(u, y) ↦ e⁻¹ (φ u, y)` from `U × F` has range `proj ⁻¹' range φ`.
 * `Bundle.Trivialization.isOpenEmbedding_symm_comp_prodMap`: that map is an open embedding when
@@ -413,6 +419,70 @@ theorem coordChange_compHomeomorphOver_left (e' : Trivialization F proj') (b : B
   rw [coordChange, compHomeomorphOver_symm_apply]
 
 end compHomeomorphOver
+
+section disjointUnion
+
+open Set
+
+variable {B F Z : Type*} [TopologicalSpace B] [TopologicalSpace F] [TopologicalSpace Z]
+  {proj : Z → B} (e e' : Trivialization F proj) (H : Disjoint e.baseSet e'.baseSet)
+
+@[simp]
+theorem disjointUnion_baseSet : (e.disjointUnion e' H).baseSet = e.baseSet ∪ e'.baseSet :=
+  (rfl)
+
+@[simp]
+theorem disjointUnion_source : (e.disjointUnion e' H).source = e.source ∪ e'.source :=
+  (rfl)
+
+@[simp]
+theorem disjointUnion_target : (e.disjointUnion e' H).target = e.target ∪ e'.target :=
+  (rfl)
+
+/-- On the source of `e`, the gluing of `e` and `e'` over disjoint base sets is `e`. -/
+theorem disjointUnion_apply_of_mem_left {z : Z} (hz : z ∈ e.source) :
+    e.disjointUnion e' H z = e z :=
+  -- The map of `disjointUnion` is `Set.piecewise e.source e e'` by definition.
+  open scoped Classical in piecewise_eq_of_mem _ _ _ hz
+
+/-- On the source of `e'`, the gluing of `e` and `e'` over disjoint base sets is `e'`. -/
+theorem disjointUnion_apply_of_mem_right {z : Z} (hz : z ∈ e'.source) :
+    e.disjointUnion e' H z = e' z :=
+  open scoped Classical in piecewise_eq_of_notMem _ _ _
+    fun hz' ↦ H.le_bot ⟨e.mem_source.1 hz', e'.mem_source.1 hz⟩
+
+/-- On the target of `e`, the inverse of the gluing of `e` and `e'` over disjoint base sets is
+the inverse of `e`. -/
+theorem disjointUnion_symm_apply_of_mem_left {q : B × F} (hq : q ∈ e.target) :
+    (e.disjointUnion e' H).toOpenPartialHomeomorph.symm q = e.toOpenPartialHomeomorph.symm q :=
+  -- The inverse of `disjointUnion` is `Set.piecewise e.target e.symm e'.symm` by definition.
+  open scoped Classical in piecewise_eq_of_mem _ _ _ hq
+
+/-- On the target of `e'`, the inverse of the gluing of `e` and `e'` over disjoint base sets is
+the inverse of `e'`. -/
+theorem disjointUnion_symm_apply_of_mem_right {q : B × F} (hq : q ∈ e'.target) :
+    (e.disjointUnion e' H).toOpenPartialHomeomorph.symm q = e'.toOpenPartialHomeomorph.symm q :=
+  open scoped Classical in piecewise_eq_of_notMem _ _ _
+    fun hq' ↦ H.le_bot ⟨e.mem_target.1 hq', e'.mem_target.1 hq⟩
+
+/-- Over a point of the base set of `e`, the coordinate change from the gluing of `e` and `e'`
+over disjoint base sets to a trivialization `e₂` is that from `e`. -/
+theorem coordChange_disjointUnion_left (e₂ : Trivialization F proj) {b : B}
+    (hb : b ∈ e.baseSet) :
+    (e.disjointUnion e' H).coordChange e₂ b = e.coordChange e₂ b := by
+  ext v
+  rw [coordChange, coordChange, disjointUnion_symm_apply_of_mem_left e e' H (e.mem_target.2 hb)]
+
+/-- Over a point of the base set of `e'`, the coordinate change from the gluing of `e` and `e'`
+over disjoint base sets to a trivialization `e₂` is that from `e'`. -/
+theorem coordChange_disjointUnion_right (e₂ : Trivialization F proj) {b : B}
+    (hb : b ∈ e'.baseSet) :
+    (e.disjointUnion e' H).coordChange e₂ b = e'.coordChange e₂ b := by
+  ext v
+  rw [coordChange, coordChange,
+    disjointUnion_symm_apply_of_mem_right e e' H (e'.mem_target.2 hb)]
+
+end disjointUnion
 
 section symmCompProdMap
 

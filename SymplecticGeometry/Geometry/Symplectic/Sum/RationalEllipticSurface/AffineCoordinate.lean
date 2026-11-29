@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.LevelTrivialization
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 import TauCeti.Topology.Homeomorph.SetCongr
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # The affine coordinate of the rational elliptic surface over `ℂℙ¹`
@@ -370,7 +371,7 @@ open scoped ComplexManifold
 `2 + 2 = 4`. -/
 theorem finrank_add_finrank_eq_fibreEmbedding :
     Module.finrank ℝ (Fin 1 → ℂ) + Module.finrank ℝ ℂ = Module.finrank ℝ (Fin 2 → ℂ) := by
-  simp [Module.finrank_pi_fintype]
+  simp [Complex.finrank_real_pi]
 
 /-- The affine coordinate is constant, equal to `0`, on the fibre over `[1 : 0]`. -/
 theorem eventually_affineCoordinate_fibreEmbedding (x : SmoothProjectiveHypersurface.fermat 1 3) :

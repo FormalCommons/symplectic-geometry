@@ -71,7 +71,7 @@ For a cut-off `β` equal to `1` near `Δ`, the field `X + t X_{βH}` is
 `(1 - t β) X + t β X' + t H X_β` near `Δ`. The last term is measured in the metric of an almost
 complex structure compatible with `ω` (`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible`),
 in which `‖X_β‖ = ‖dβ‖` (`TauCeti.SmoothTwoForm.norm_hamiltonianVectorField_of_inner_eq`),
-so the cut-off of `IsCompact.exists_cutoff_of_mfderiv_eq_zero`, with `|H| ‖dβ‖` small, makes it
+so the cut-off of `IsCompact.exists_cutoff_of_forall_eq_zero`, with `|H| ‖dβ‖` small, makes it
 small. Then `SymplecticGeometry.exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add`
 keeps the fields gradient-like near `Δ`; away from the support of `β` they equal `X`.
 
@@ -372,9 +372,8 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
     by_cases hxL : x ∈ L
     exacts [Or.inl (hΔO₁ ⟨hx, hLO hxL⟩), Or.inr hxL]
   obtain ⟨β, hβs, hβI, hβ1, hβc, hβW, hβH⟩ :=
-    hΔc.exists_cutoff_of_mfderiv_eq_zero V.isOpen hΔV (hHs.of_le (by simp))
-      (fun x hx ↦ (hH0 x hx).1)
-      (fun x hx ↦ mvfderiv_eq_zero_iff.1 (hH0 x hx).2) hε
+    hΔc.exists_cutoff_of_forall_eq_zero V.isOpen hΔV (hHs.of_le (by simp))
+      (fun x hx ↦ (hH0 x hx).1) hε
       ((V.isOpen.inter hV₃).inter (hO₁.union hL.isClosed.isOpen_compl)) hΔW
   have hβV {x : M} (hx : x ∈ tsupport β) : x ∈ V := (hβW hx).1.1
   have hβa (x : M) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) β x := (hβs x).mdifferentiableAt (by simp)
