@@ -894,10 +894,7 @@ omit [IF.Boundaryless] [ContinuousSMul Circle F]
 form on a principal `Circle`-bundle `P` over `B`, and `W` Weinstein's form on `P × F` for `α ξ₀`,
 `ξ₀` being `circleLieGenerator`. If `B` and `F` have dimension at most `3`, then
 `W ∧ W = 2 (μ_{ξ₀} W) ∧ F_α`, where `μ_{ξ₀}` is the function `(x, v) ↦ μ(v)(ξ₀)` and `F_α` is the
-curvature `hα.curvature` of `α`, pulled back to `P × F`. Indeed `W = a + μ_{ξ₀} F_α`, where `a`
-is `σ` pulled back by the linear maps `(a', b) ↦ b + α(a') X_{ξ₀}(v)` to the tangent spaces of
-`F`, so that `a ∧ a = 0` and `F_α ∧ F_α = 0` as `4`-forms pulled back from spaces of dimension
-at most `3`. -/
+curvature `hα.curvature` of `α`, pulled back to `P × F`. -/
 theorem IsCircleConnectionForm.wedge_weinsteinForm_self {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
