@@ -31,10 +31,10 @@ whole line.
 
 This file proves the two clauses of the standard leaf for `ρ`:
 
-* `SymplecticGeometry.smoothedMin_ite_cylinderCurve_eq_sqrt_of_mem_Icc`: the leaves
-  `u ∈ [u₀, u₀ + η / 3]` are standard at every height `R ≥ 0`;
-* `SymplecticGeometry.smoothedMin_ite_cylinderCurve_eq_sqrt_of_le_or_le`: for `u ∈ [u₀, u₂)`,
-  `ρ u R = √(R ^ 2 - u) / 8` at every height `R ≥ 0` where `γ ≤ ρ u R` or
+* `SymplecticGeometry.smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData_of_mem_Icc`:
+  the leaves `u ∈ [u₀, u₀ + η / 3]` are standard at every height `R ≥ 0`;
+* `SymplecticGeometry.smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData`: for
+  `u ∈ [u₀, u₂)`, `ρ u R = √(R ^ 2 - u) / 8` at every height `R ≥ 0` where `γ ≤ ρ u R` or
   `64 γ ^ 2 + u ≤ R ^ 2`, provided `104 δ < γ`, which holds for every small `δ`.
 
 Up to `u₀ + η`, both radii are those of the bottom leaf, `R_p u = R_q` and `R_s u = C_L`
@@ -87,11 +87,13 @@ every height `R ≥ 0`, the assembled leaf
 `smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond, and
 `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`,
 is `√(R ^ 2 - u) / 8`. -/
-theorem smoothedMin_ite_cylinderCurve_eq_sqrt_of_mem_Icc (hδ : 0 < δ) (hr₀δ : 3 * δ ≤ r₀)
+theorem smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData_of_mem_Icc (hδ : 0 < δ)
+    (hr₀δ : 3 * δ ≤ r₀)
     (hR_q : R_q = 8 * (r₀ + 2 * δ)) (hC_L : C_L = 6 * R_q)
-    (hη : 0 < η ∧ η ≤ 32 * δ ^ 2 ∧ -64 * δ ^ 2 + η < u₃) (hw : 0 < w) (hw_Q : 0 < w_Q)
-    (hw_R : 0 < w_R) (hw_Rδ : w_R ≤ δ / 100)
-    (hu_V : -64 * δ ^ 2 + η < u_V) (hu_VT : u_V < u_T)
+    (hη : 0 < η ∧ η ≤ 32 * δ ^ 2 ∧ -64 * δ ^ 2 + η < u₃)
+    (hw : 0 < w ∧ w ≤ δ / 16 ∧ w ≤ √(-u₃') / 16)
+    (hw_Q : 0 < w_Q ∧ w_Q ≤ w / 1000 ∧ w_Q ≤ δ / 1000) (hw_R : 0 < w_R ∧ w_R ≤ δ / 100)
+    (hu : -64 * δ ^ 2 + η < u_V ∧ u_V < u_T ∧ u_T < u₃)
     (hQ : ContDiff ℝ ∞ Q) (hQ₀ : EqOn Q (fun _ ↦ 0) (Iic R_q)) (hQm : Monotone (deriv Q))
     (hQ'₁ : EqOn (deriv Q) (fun _ ↦ 1 / 2) (Icc (3 * R_q) (C_L + δ)))
     (hQ'₂ : EqOn (deriv Q) (fun _ ↦ M₀) (Ici (C_L + 2 * δ)))
@@ -106,7 +108,7 @@ theorem smoothedMin_ite_cylinderCurve_eq_sqrt_of_mem_Icc (hδ : 0 < δ) (hr₀δ
       (Icc (-64 * δ ^ 2) u_T))
     (hc : ∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + η / 3), √((3 * R_q) ^ 2 - u) / 8 + w ≤ c u)
     (hV : ∀ u ≤ -64 * δ ^ 2 + η, V u = 2 * w_Q + δ / 160)
-    {u R : ℝ} (hu : u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + η / 3)) (hR : 0 ≤ R) :
+    {u R : ℝ} (hu' : u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + η / 3)) (hR : 0 ≤ R) :
     smoothedMin w
       (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
         else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
@@ -118,17 +120,17 @@ theorem smoothedMin_ite_cylinderCurve_eq_sqrt_of_mem_Icc (hδ : 0 < δ) (hr₀δ
             else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a + 6 * δ / 5))) u R) =
       √(R ^ 2 - u) / 8 := by
   subst hC_L
-  have huη : u ≤ -64 * δ ^ 2 + η := by linarith [hu.2, hη.1]
-  have hRp := ite_bendRadius_eq_of_mem_Icc hR₀eq hR₀V hu_V hu_VT (-64 * δ ^ 2 + η / 2)
-    ⟨hu.1, huη⟩
+  have huη : u ≤ -64 * δ ^ 2 + η := by linarith [hu'.2, hη.1]
+  have hRp := ite_bendRadius_eq_of_mem_Icc hR₀eq hR₀V hu.1 hu.2.1 (-64 * δ ^ 2 + η / 2)
+    ⟨hu'.1, huη⟩
   rw [ite_eq_left huη]
   refine smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq_of_le (M₀ := M₀)
     (R_p := fun u ↦ if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
       else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
-    hw_Q hδ ha.le haδ (by rw [hR_q]; linarith) (hP.differentiable (by simp)) hP' hP₀
+    hw_Q.1 hδ ha.le haδ (by rw [hR_q]; linarith) (hP.differentiable (by simp)) hP' hP₀
     (hS.differentiable (by simp)) hS' hS'' hS₀ (hQ.differentiable (by simp)) hQ₀ hQm hQ'₁ hQ'₂
-    hQq hRp ?_ (hV u huη) hw (by nlinarith [hu.2, hη.2.1]) (hc u hu) hQge hQnn hR
-  rw [hRp, smoothedMax_slopeStepRadius_eq hw_R hw_Rδ haδ (by linarith) hR_q]
+    hQq hRp ?_ (hV u huη) hw.1 (by nlinarith [hu'.2, hη.2.1]) (hc u hu') hQge hQnn hR
+  rw [hRp, smoothedMax_slopeStepRadius_eq hw_R.1 hw_R.2 haδ (by linarith) hR_q]
 
 /-- **The standard clause of the assembled cylinder leaves.** Let `u₀ = -64 δ²`,
 `rₐ = 5 δ / 4`, let the data satisfy the clauses of `eventually_exists_cylinderLeafData` that are
@@ -143,7 +145,7 @@ If `γ ≤ ρ u R` or `64 γ ^ 2 + u ≤ R ^ 2`, then `ρ u R = √(R ^ 2 - u) /
 The leaves `u ≤ u₀ + η` are those of
 `smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq_of_le_or_le`, the others those of
 `smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo`. -/
-theorem smoothedMin_ite_cylinderCurve_eq_sqrt_of_le_or_le (hδ : 0 < δ) (hγδ : 104 * δ < γ)
+theorem smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ) (hγδ : 104 * δ < γ)
     (hχ₃ : ∀ ℓ ∈ Icc (-8 * δ) 1, ContinuousOn (χ ℓ) (Ici δ))
     (hχ₅ : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r)
     (hχ₆ : ∀ r, χ (-8 * δ) r = √(64 * r ^ 2 - 64 * δ ^ 2))
