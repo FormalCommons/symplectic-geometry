@@ -58,7 +58,7 @@ on `N` it equals `X`. The proof then has two steps:
 
 They are glued by `SymplecticGeometry.IsWeinsteinHomotopy.trans`, at one regular barrier for both
 steps: a time-independent one, of regular values of `f` above the thickening
-(`SymplecticGeometry.IsWeinsteinStructure.exists_strictMono_isRegularValue_gt` and
+(`SymplecticGeometry.IsGeneralizedMorse.exists_strictMono_isRegularValue_gt` and
 `SymplecticGeometry.isRegularBarrier_const`).
 
 ## References
@@ -178,9 +178,11 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
       (fun x hx ↦ (hY'f' x hx).congr_field
         (Eventually.mono (hV.mem_nhds (hΔV hx)) fun y hy ↦ hY1V hy))
       hf'Δ (fun x hx ↦ hf'N x ⟨hU₀ hx.1.1, hx.2.2⟩) hε
-  -- One regular barrier for both steps: that of the constant family, above the thickening.
+  -- One regular barrier for both steps: a time-independent one, of regular values of `f` above
+  -- the thickening.
   obtain ⟨B, hB⟩ := ((hΔc.image hf.continuous).isBounded.thickening (δ := ε)).bddAbove
-  obtain ⟨b, hb, hb', hbB, hbreg⟩ := hW.exists_strictMono_isRegularValue_gt B
+  obtain ⟨b, hb, hb', hbB, hbreg⟩ :=
+    hW.isGeneralizedMorse.exists_strictMono_isRegularValue_gt hW.isProperMap B
   have hH := hY.trans hG rfl rfl hG0.symm (isRegularBarrier_const hb hb' fun k _ ↦ hbreg k)
     (isRegularBarrier_const hb hb' fun k ↦ hreg _ (hbreg k) fun h ↦ (hbB k).not_ge (hB h))
     fun _ ↦ rfl
