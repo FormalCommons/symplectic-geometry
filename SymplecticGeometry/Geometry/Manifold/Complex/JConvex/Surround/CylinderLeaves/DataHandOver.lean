@@ -35,8 +35,8 @@ This file shows that the leaves of the hand-over, `u₀ + η < u ≤ u_T`, satis
 
 ## Main results
 
-* `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData`: the
-  leaves `u ∈ (u₀ + η, u_T]` satisfy the criterion over `R` at every `R > 0`.
+* `isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_mem_Ioc`:
+  the leaves `u ∈ (u₀ + η, u_T]` satisfy the criterion over `R` at every `R > 0`.
 
 ## References
 
@@ -59,7 +59,7 @@ namespace SymplecticGeometry
 `q = cylinderCurve w_Q c V Q P_u`, `P_u R = P (R - R_p u) + S (R - R_s u)`,
 `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` and
 `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`, satisfies the criterion over `R` at `R`. -/
-theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData
+theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_mem_Ioc
     {χ ψ : ℝ → ℝ → ℝ} {δ r₀ u₃ u₃' v u₄ u₂ R_q C_L R_T η w w_Q w_R u_T a : ℝ}
     {Q P S R₀ c V : ℝ → ℝ} (hδ : 0 < δ)
     (hχ : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r) (hr₀δ : 3 * δ ≤ r₀)

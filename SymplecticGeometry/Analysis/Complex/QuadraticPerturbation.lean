@@ -9,11 +9,13 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.Finset.Sym
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
+public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 
 /-!
 # Holomorphic quadratic polynomials parametrized by their coefficients
@@ -35,15 +37,26 @@ isometry, and the file compares the two sizes in both directions.
 * `SymplecticGeometry.quadraticPerturbationMatrix`: its holomorphic Hessian `A`.
 * `SymplecticGeometry.quadraticPerturbationMatrixErase`: `A` with its `k`-th row and column
   replaced by zero.
+* `SymplecticGeometry.quadraticPerturbationDilate`: the parameter whose polynomial is that of
+  `w` after the dilation `z ↦ c • z`.
 
 ## Main results
 
 * `SymplecticGeometry.quadraticPerturbation_add`, `quadraticPerturbation_smul`,
   `quadraticPerturbationMatrix_add`, `quadraticPerturbationMatrix_smul`: both are ℂ-linear in
   `w`.
+* `SymplecticGeometry.quadraticPerturbationDilate_add`, `quadraticPerturbationDilate_smul`,
+  `quadraticPerturbationDilate_one`, `quadraticPerturbationDilate_quadraticPerturbationDilate`:
+  the dilation is ℂ-linear in `w`, dilating by `1` does nothing, and dilating by `d` and then by
+  `c` is dilating by `c * d`.
+* `SymplecticGeometry.quadraticPerturbation_quadraticPerturbationDilate`,
+  `SymplecticGeometry.norm_quadraticPerturbationDilate_le`: the dilated parameter gives
+  `z ↦ quadraticPerturbation w (c • z)`, and for `1 ≤ ‖c‖` it has norm at most `‖c‖ ^ 2 * ‖w‖`.
 * `SymplecticGeometry.quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix`:
   `quadraticPerturbation w z = ∑ᵢ w (.inl i) zᵢ + ½ ∑ᵢⱼ Aᵢⱼ zᵢ zⱼ`.
 * `SymplecticGeometry.contDiff_quadraticPerturbation`: it is complex smooth in `z`.
+* `SymplecticGeometry.exists_jetNormAt_quadraticPerturbation_le`: on a compact set, its `2`-jet is
+  at most a constant times `‖w‖`.
 * `SymplecticGeometry.conjWirtingerDeriv_quadraticPerturbation`: `∂̄` of it vanishes.
 * `SymplecticGeometry.hasFDerivAt_quadraticPerturbation`,
   `SymplecticGeometry.wirtingerDeriv_quadraticPerturbation_apply`: its complex derivative, which
@@ -135,6 +148,91 @@ theorem quadraticPerturbation_neg (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
 theorem quadraticPerturbation_sub (w w' : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
     quadraticPerturbation (w - w') = quadraticPerturbation w - quadraticPerturbation w' := by
   rw [sub_eq_add_neg, quadraticPerturbation_add, quadraticPerturbation_neg, sub_eq_add_neg]
+
+end Fintype
+
+/-! ### Dilations of the variable -/
+
+/-- The parameter with the linear coefficients of `w` multiplied by `c` and the quadratic ones by
+`c ^ 2`: by `quadraticPerturbation_quadraticPerturbationDilate`, its polynomial is
+`z ↦ quadraticPerturbation w (c • z)`. -/
+noncomputable def quadraticPerturbationDilate (c : ℂ) (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    EuclideanSpace ℂ (σ ⊕ Sym2 σ) :=
+  WithLp.toLp 2 (Sum.elim (fun i ↦ c * w (.inl i)) fun e ↦ c ^ 2 * w (.inr e))
+
+theorem quadraticPerturbationDilate_def (c : ℂ) (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    quadraticPerturbationDilate c w =
+      WithLp.toLp 2 (Sum.elim (fun i ↦ c * w (.inl i)) fun e ↦ c ^ 2 * w (.inr e)) := (rfl)
+
+@[simp]
+theorem quadraticPerturbationDilate_apply_inl (c : ℂ) (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
+    (i : σ) : quadraticPerturbationDilate c w (.inl i) = c * w (.inl i) := (rfl)
+
+@[simp]
+theorem quadraticPerturbationDilate_apply_inr (c : ℂ) (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
+    (e : Sym2 σ) : quadraticPerturbationDilate c w (.inr e) = c ^ 2 * w (.inr e) := (rfl)
+
+@[simp]
+theorem quadraticPerturbationDilate_zero (c : ℂ) :
+    quadraticPerturbationDilate c (0 : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) = 0 := by
+  ext (i | e) <;> simp
+
+@[simp]
+theorem quadraticPerturbationDilate_add (c : ℂ) (w w' : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    quadraticPerturbationDilate c (w + w') =
+      quadraticPerturbationDilate c w + quadraticPerturbationDilate c w' := by
+  ext (i | e) <;> simp [mul_add]
+
+@[simp]
+theorem quadraticPerturbationDilate_smul (c a : ℂ) (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    quadraticPerturbationDilate c (a • w) = a • quadraticPerturbationDilate c w := by
+  ext (i | e) <;> simp [mul_left_comm]
+
+@[simp]
+theorem quadraticPerturbationDilate_one (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    quadraticPerturbationDilate 1 w = w := by
+  ext (i | e) <;> simp
+
+@[simp]
+theorem quadraticPerturbationDilate_quadraticPerturbationDilate (c d : ℂ)
+    (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    quadraticPerturbationDilate c (quadraticPerturbationDilate d w) =
+      quadraticPerturbationDilate (c * d) w := by
+  ext (i | e) <;> simp only [quadraticPerturbationDilate_apply_inl,
+    quadraticPerturbationDilate_apply_inr] <;> ring
+
+section Fintype
+
+variable [Fintype σ]
+
+/-- The polynomial of `quadraticPerturbationDilate c w` is that of `w` after the dilation
+`z ↦ c • z`. -/
+theorem quadraticPerturbation_quadraticPerturbationDilate (c : ℂ)
+    (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (z : EuclideanSpace ℂ σ) :
+    quadraticPerturbation (quadraticPerturbationDilate c w) z =
+      quadraticPerturbation w (c • z) := by
+  simp only [quadraticPerturbation_def, quadraticPerturbationDilate_apply_inl,
+    quadraticPerturbationDilate_apply_inr, PiLp.smul_apply, smul_eq_mul]
+  congr 1
+  · exact Finset.sum_congr rfl fun i _ ↦ by ring
+  · refine Finset.sum_congr rfl fun e _ ↦ ?_
+    induction e using Sym2.ind with
+    | h i j => simp only [Sym2.lift_mk]; ring
+
+/-- For `1 ≤ ‖c‖`, the dilated parameter `quadraticPerturbationDilate c w` has norm at most
+`‖c‖ ^ 2 * ‖w‖`. -/
+theorem norm_quadraticPerturbationDilate_le {c : ℂ} (hc : 1 ≤ ‖c‖)
+    (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    ‖quadraticPerturbationDilate c w‖ ≤ ‖c‖ ^ 2 * ‖w‖ := by
+  have h : ‖quadraticPerturbationDilate c w‖ ≤ ‖(‖c‖ ^ 2 : ℝ) • w‖ := by
+    refine PiLp.norm_mono fun k ↦ ?_
+    rw [PiLp.smul_apply, norm_smul, Real.norm_of_nonneg (by positivity)]
+    rcases k with i | e
+    · rw [quadraticPerturbationDilate_apply_inl, norm_mul]
+      gcongr
+      nlinarith
+    · rw [quadraticPerturbationDilate_apply_inr, norm_mul, norm_pow]
+  rwa [norm_smul, Real.norm_of_nonneg (by positivity)] at h
 
 end Fintype
 
@@ -321,6 +419,36 @@ theorem contDiff_quadraticPerturbation (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
 theorem differentiable_quadraticPerturbation (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
     Differentiable ℂ (quadraticPerturbation w) :=
   (contDiff_quadraticPerturbation w (n := 1)).differentiable one_ne_zero
+
+/-- On a compact set `K`, the `2`-jet of `quadraticPerturbation w` is at most a constant times
+`‖w‖`, with the constant independent of `w`. -/
+theorem exists_jetNormAt_quadraticPerturbation_le {K : Set (EuclideanSpace ℂ σ)}
+    (hK : IsCompact K) :
+    ∃ C, 0 ≤ C ∧ ∀ (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)), ∀ y ∈ K,
+      jetNormAt ℝ 2 (quadraticPerturbation w) y ≤ C * ‖w‖ := by
+  classical
+  choose C hC0 hC using fun a : σ ⊕ Sym2 σ ↦ exists_jetNormAt_le_of_isCompact (𝕜 := ℝ) (r := 2)
+    ((contDiff_quadraticPerturbation (EuclideanSpace.single a (1 : ℂ))).restrict_scalars ℝ) hK
+  refine ⟨∑ a, C a, Finset.sum_nonneg fun a _ ↦ hC0 a, fun w y hy ↦ ?_⟩
+  have hw : quadraticPerturbation w =
+      ∑ a, w a • quadraticPerturbation (EuclideanSpace.single a (1 : ℂ)) := by
+    let φ : EuclideanSpace ℂ (σ ⊕ Sym2 σ) →+ (EuclideanSpace ℂ σ → ℂ) :=
+      AddMonoidHom.mk' quadraticPerturbation quadraticPerturbation_add
+    have h := map_sum φ (fun a ↦ w a • EuclideanSpace.single a (1 : ℂ)) Finset.univ
+    simp only [φ, AddMonoidHom.mk'_apply, quadraticPerturbation_smul] at h
+    rw [← h]
+    congr 1
+    simpa only [EuclideanSpace.basisFun_apply, EuclideanSpace.basisFun_repr] using
+      ((EuclideanSpace.basisFun (σ ⊕ Sym2 σ) ℂ).sum_repr w).symm
+  rw [hw]
+  refine (jetNormAt_sum_le (𝕜 := ℝ) (t := Finset.univ) fun a _ ↦
+    (((contDiff_quadraticPerturbation _).restrict_scalars ℝ).const_smul (w a)).contDiffAt).trans ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_le_sum fun a _ ↦ ?_
+  have h := jetNormAt_smul (𝕜 := ℝ) 2 (quadraticPerturbation (EuclideanSpace.single a 1)) y (w a)
+  rw [Pi.smul_def] at h
+  rw [h, mul_comm (C a)]
+  exact mul_le_mul (PiLp.norm_apply_le w a) (hC a y hy) (jetNormAt_nonneg _ _ _) (norm_nonneg _)
 
 /-- `quadraticPerturbation w` is holomorphic: its `∂̄` vanishes. -/
 @[simp]

@@ -57,6 +57,8 @@ symmetric, with no correction by conjugate derivatives.
 * `SymplecticGeometry.quotientDel_apply_of_differentiableAt`: `∂ᵢ (f / h) = ∂ᵢf / h - f ∂ᵢh / h²`.
 * `SymplecticGeometry.quotientDel_div_eventuallyEq`: a common factor of `f` and `h` that does not
   vanish near a point does not change `quotientDel f h` there.
+* `SymplecticGeometry.quotientDel_comp_smul`: after the dilation `y ↦ c • y` of the variable,
+  `quotientDel` is multiplied by `c`.
 * `SymplecticGeometry.quotientDelJet_snd_apply_single_apply`: the entry `∂ⱼ ∂ᵢ (f / h)` in terms
   of `f`, `h` and their first and second Wirtinger derivatives.
 * `SymplecticGeometry.quotientDel_sub`, `SymplecticGeometry.quotientDelJet_sub`: `quotientDel`
@@ -138,6 +140,14 @@ theorem quotientDel_def (f h : EuclideanSpace ℂ σ → ℂ) :
 theorem quotientDel_apply (f h : EuclideanSpace ℂ σ → ℂ) (y : EuclideanSpace ℂ σ) (i : σ) :
     quotientDel f h y i = wirtingerDeriv (fun y ↦ f y / h y) y (EuclideanSpace.single i 1) := by
   simp [quotientDel_def]
+
+/-- After a complex dilation of the variable, `quotientDel` gets the factor `c`:
+`(∂ᵢ (f (c ·) / h (c ·)) y)ᵢ = c (∂ᵢ (f / h) (c y))ᵢ`. -/
+theorem quotientDel_comp_smul (f h : EuclideanSpace ℂ σ → ℂ) (c : ℂ) (y : EuclideanSpace ℂ σ) :
+    quotientDel (fun y ↦ f (c • y)) (fun y ↦ h (c • y)) y = c • quotientDel f h (c • y) := by
+  ext i
+  simpa using congr($(wirtingerDeriv_comp_smul (fun y ↦ f y / h y) c y)
+    (EuclideanSpace.single i 1))
 
 variable {f g h : EuclideanSpace ℂ σ → ℂ} {y z : EuclideanSpace ℂ σ}
 
