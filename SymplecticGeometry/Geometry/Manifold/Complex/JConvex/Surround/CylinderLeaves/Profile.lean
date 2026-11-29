@@ -230,12 +230,12 @@ theorem sub_le_cylinderProfile {P S Q : ℝ → ℝ} {a ε R_q R_s : ℝ} (hP : 
   have hf : ∀ x, HasDerivAt f (deriv P (x - R_q) + deriv S (x - R_s)) x := fun x ↦
     hasDerivAt_cylinderProfile (hP _) (hS _)
   have hg : MonotoneOn (fun x ↦ f x - Q x) (Ici (R_q + a)) := by
-    have hd : Differentiable ℝ fun x ↦ f x - Q x := fun x ↦ (hf x).differentiableAt.sub (hQ x)
-    refine monotoneOn_of_deriv_nonneg (convex_Ici _) hd.continuous.continuousOn
-      hd.differentiableOn fun x hx ↦ ?_
+    have hd x := (hf x).sub (hQ x).hasDerivAt
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici _)
+      (fun x _ ↦ (hd x).continuousAt.continuousWithinAt) (fun x _ ↦ (hd x).hasDerivWithinAt)
+      fun x hx ↦ ?_
     rw [interior_Ici] at hx
-    rw [deriv_fun_sub (hf x).differentiableAt (hQ x), sub_nonneg]
-    exact hQ' x hx.le
+    linarith [hQ' x hx.le, (hf x).deriv]
   have := hg (mem_Ici.2 le_rfl) hR hR
   have h0 : 0 ≤ f (R_q + a) := add_nonneg (hP0 _) (hS0 _)
   simp only [f] at this h0 ⊢
