@@ -20,8 +20,9 @@ import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 A square matrix `M` indexed by `m` acts on `EuclideanSpace 𝕜 m` by `Matrix.toEuclideanLin`.
 This file shows that moving the coordinates along `e : m ≃ n`, by Mathlib's
 `LinearIsometryEquiv.piLpCongrLeft`, turns this action into that of `Matrix.reindex e e M`.
-It proves Cauchy–Schwarz for the Hermitian product `star z ⬝ᵥ v` on `ι → 𝕜`, and computes the
-Hermitian square `star z ⬝ᵥ z` as the squared Euclidean norm. It also places
+It proves Cauchy–Schwarz for the Hermitian product `star z ⬝ᵥ v` and for the bilinear form
+`u ⬝ᵥ v` on `ι → 𝕜`, and computes the Hermitian square `star z ⬝ᵥ z` as the squared Euclidean
+norm. It also places
 the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, and shows
 that splitting `EuclideanSpace 𝕜 (ι ⊕ κ)` into two blocks by `EuclideanSpace.sumEquivProd`
 preserves the squared norm, and gives the coordinates of the inverse map. Tau Ceti's
@@ -40,6 +41,7 @@ is nonzero exactly when one of its coordinates in an orthonormal basis is nonzer
 * `Matrix.piLpCongrLeft_toEuclideanLin_apply`: `e (M z) = (reindex e e M) (e z)`.
 * `Matrix.norm_star_dotProduct_sq_le`: Cauchy–Schwarz for the Hermitian product,
   `‖star z ⬝ᵥ v‖² ≤ (∑ᵢ ‖zᵢ‖²) (∑ᵢ ‖vᵢ‖²)`, from Mathlib's `norm_inner_le_norm`.
+* `Matrix.norm_dotProduct_le`: Cauchy–Schwarz for the bilinear form, `‖u ⬝ᵥ v‖ ≤ ‖u‖ ‖v‖`.
 * `Matrix.star_dotProduct_self`: `star z ⬝ᵥ z = ∑ᵢ ‖zᵢ‖²` for `z : ι → 𝕜`, Tau Ceti's
   `EuclideanSpace.star_dotProduct_self_eq_norm_sq` written for plain coordinate vectors.
 * `Matrix.re_star_dotProduct_self`: `Re (star z ⬝ᵥ z) = ∑ᵢ ‖zᵢ‖²` for `z : ι → ℂ`.
@@ -91,6 +93,15 @@ theorem norm_star_dotProduct_sq_le {ι : Type*} [Fintype ι] (z v : ι → 𝕜)
     dotProduct_comm] at h
   rw [← EuclideanSpace.norm_sq_eq, ← EuclideanSpace.norm_sq_eq, ← mul_pow]
   exact pow_le_pow_left₀ (norm_nonneg _) h 2
+
+/-- **Cauchy–Schwarz for the bilinear form** `u ⬝ᵥ v` (without conjugation) on `ι → 𝕜`:
+`‖u ⬝ᵥ v‖ ≤ ‖u‖ ‖v‖` for the Euclidean norms. -/
+theorem norm_dotProduct_le {ι : Type*} [Fintype ι] (u v : ι → 𝕜) :
+    ‖u ⬝ᵥ v‖ ≤ ‖WithLp.toLp 2 u‖ * ‖WithLp.toLp 2 v‖ := by
+  have h := norm_inner_le_norm (𝕜 := 𝕜) (WithLp.toLp 2 (star u)) (WithLp.toLp 2 v)
+  have hs : ‖WithLp.toLp 2 (star u)‖ = ‖WithLp.toLp 2 u‖ := by simp [EuclideanSpace.norm_eq]
+  rwa [EuclideanSpace.inner_eq_star_dotProduct, WithLp.ofLp_toLp, WithLp.ofLp_toLp,
+    dotProduct_comm, star_star, hs] at h
 
 /-- The Hermitian square of a vector `z : ι → 𝕜` is its squared Euclidean norm, as an element
 of `𝕜`: `star z ⬝ᵥ z = ∑ᵢ ‖zᵢ‖²`. -/
