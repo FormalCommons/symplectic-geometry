@@ -156,8 +156,8 @@ theorem delReading_apply (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : St
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (D.connectionReading k x s z : StdSpace ι →ₗ[ℝ] ℂ)
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
-  rw [delReading_def, PiLp.toLp_apply, modelDelWith_def, ← connectionReading_def,
-    complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply]
+  rw [delReading_def, PiLp.toLp_apply, ← ContinuousLinearMap.coe_coe, toLinearMap_modelDelWith,
+    ← connectionReading_def]
 
 /-- The `i`-th coordinate of the reading of `∂ s` at `z`, written out: `½ (∇e_i - i ∇(J_z e_i))`,
 for `∇` the connection read in the chart at `z` and `J_z` the structure `J` pushed forward by the
@@ -307,8 +307,7 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
   simp only [modelDelWith_def, ← connectionReading_def]
   rw [
   toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
-    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hzt ▸
-      ((D.chart k x).pushforwardAt J hzt).toContinuousLinearMap_mul_self) hJ]
+    (J.chartPushforward_mul_self _ hzt) hJ]
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
   set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
     (D.connectionReading k x s z)
