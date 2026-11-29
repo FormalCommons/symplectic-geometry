@@ -33,6 +33,8 @@ isometry, and the file compares the two sizes in both directions.
 
 * `SymplecticGeometry.quadraticPerturbation`: the polynomial above.
 * `SymplecticGeometry.quadraticPerturbationMatrix`: its holomorphic Hessian `A`.
+* `SymplecticGeometry.quadraticPerturbationMatrixErase`: `A` with its `k`-th row and column
+  replaced by zero.
 
 ## Main results
 
@@ -194,14 +196,43 @@ theorem quadraticPerturbationMatrix_sub (w w' : EuclideanSpace ℂ (σ ⊕ Sym2 
   rw [sub_eq_add_neg, quadraticPerturbationMatrix_add, quadraticPerturbationMatrix_neg,
     sub_eq_add_neg]
 
-/-- The entries of the holomorphic Hessian `A` of `quadraticPerturbation w` are those of the
-matrix `B` that agrees with `A` outside its `k`-th row and column and vanishes on them, plus
-`xᵢ` in the `k`-th column and `xⱼ` in the `k`-th row, where `xⱼ = w (.inr s(k, j))`. -/
+/-- The holomorphic Hessian `quadraticPerturbationMatrix w` with its `k`-th row and column
+replaced by zero. -/
+noncomputable def quadraticPerturbationMatrixErase (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (k : σ) :
+    Matrix σ σ ℂ :=
+  Matrix.of fun i j ↦ if i = k ∨ j = k then 0 else quadraticPerturbationMatrix w i j
+
+theorem quadraticPerturbationMatrixErase_apply (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (k i j : σ) :
+    quadraticPerturbationMatrixErase w k i j =
+      if i = k ∨ j = k then 0 else quadraticPerturbationMatrix w i j := (rfl)
+
+@[simp]
+theorem quadraticPerturbationMatrixErase_zero (k : σ) :
+    quadraticPerturbationMatrixErase (0 : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) k = 0 := by
+  ext i j
+  simp [quadraticPerturbationMatrixErase_apply]
+
+/-- The holomorphic Hessian with its `k`-th row and column replaced by zero depends only on the
+coordinates `w (.inr e)` with `k ∉ e`. -/
+theorem quadraticPerturbationMatrixErase_congr {v w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)} {k : σ}
+    (h : ∀ e, k ∉ e → v (.inr e) = w (.inr e)) :
+    quadraticPerturbationMatrixErase v k = quadraticPerturbationMatrixErase w k := by
+  ext i j
+  rw [quadraticPerturbationMatrixErase_apply, quadraticPerturbationMatrixErase_apply]
+  split_ifs with hij
+  · rfl
+  · push Not at hij
+    rw [quadraticPerturbationMatrix_apply, quadraticPerturbationMatrix_apply,
+      h _ (by simp [Sym2.mem_iff, Ne.symm hij.1, Ne.symm hij.2])]
+
+/-- The entries of the holomorphic Hessian `A` of `quadraticPerturbation w` are those of
+`quadraticPerturbationMatrixErase w k`, plus `xᵢ` in the `k`-th column and `xⱼ` in the `k`-th
+row, where `xⱼ = w (.inr s(k, j))`. -/
 theorem quadraticPerturbationMatrix_apply_eq_ite_add (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
     (k i j : σ) :
-    quadraticPerturbationMatrix w i j =
-      (if i = k ∨ j = k then 0 else quadraticPerturbationMatrix w i j) +
-        ((if j = k then w (.inr s(k, i)) else 0) + (if i = k then w (.inr s(k, j)) else 0)) := by
+    quadraticPerturbationMatrix w i j = quadraticPerturbationMatrixErase w k i j +
+      ((if j = k then w (.inr s(k, i)) else 0) + (if i = k then w (.inr s(k, j)) else 0)) := by
+  rw [quadraticPerturbationMatrixErase_apply]
   rcases eq_or_ne i k with rfl | hi <;> rcases eq_or_ne j i with rfl | hj
   · simp; ring
   · simp [hj, quadraticPerturbationMatrix_apply_of_ne w (Ne.symm hj)]
