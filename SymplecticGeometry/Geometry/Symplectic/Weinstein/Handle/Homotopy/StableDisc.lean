@@ -72,10 +72,9 @@ on `N` it equals `X`. The proof then has two steps:
    `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet`
    (Proposition 9.23 of the book, along a disc), on the open set of step 1 intersected with `N`.
 
-They are glued by `SymplecticGeometry.IsWeinsteinHomotopy.trans`, at one regular barrier for both
-steps: a time-independent one, of regular values of `f` above the thickening
-(`SymplecticGeometry.IsGeneralizedMorse.exists_strictMono_isRegularValue_gt` and
-`SymplecticGeometry.isRegularBarrier_const`).
+They are glued by `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`, at barriers
+of regular values of `f` above the thickening; it also keeps every regular value of `f` off the
+thickening regular for each function of the glued family.
 
 The Moser step applies `TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq` on
 the manifold `U`, with the disc as the compact set and `ι '' sphere 0 1 ∪ {p}` as the closed set
@@ -204,14 +203,10 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
       (fun x hx ↦ (hY'f' x hx).congr_field
         (Eventually.mono (hV.mem_nhds (hΔV hx)) fun y hy ↦ hY1V hy))
       hf'Δ (fun x hx ↦ hf'N x ⟨hU₀ hx.1.1, hx.2.2⟩) hε
-  -- One regular barrier for both steps: a time-independent one, of regular values of `f` above
-  -- the thickening.
-  obtain ⟨B, hB⟩ := ((hΔc.image hf.continuous).isBounded.thickening (δ := ε)).bddAbove
-  obtain ⟨b, hb, hb', hbB, hbreg⟩ :=
-    hW.isGeneralizedMorse.exists_strictMono_isRegularValue_gt hW.isProperMap B
-  have hH := hY.trans hG rfl rfl hG0.symm (isRegularBarrier_const hb hb' fun k _ ↦ hbreg k)
-    (isRegularBarrier_const hb hb' fun k ↦ hreg _ (hbreg k) fun h ↦ (hbB k).not_ge (hB h))
-    fun _ ↦ rfl
+  -- Glue the two steps at the barriers of `f` above the thickening, which is bounded above.
+  obtain ⟨hH, hHreg⟩ := hY.trans_of_isRegularValue hG rfl rfl hG0.symm hW.isGeneralizedMorse
+    hW.isProperMap ((hΔc.image hf.continuous).isBounded.thickening (δ := ε)).bddAbove
+    (fun c hc _ _ ↦ hc) hreg
   rw [collaredConcat_const] at hH
   set Xt := collaredConcat Y fun _ ↦ Y 1
   set ft := collaredConcat (fun _ ↦ f) G
@@ -247,8 +242,7 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
       · exact himg s ⟨x, hx₂, rfl⟩
       · rw [hGC s hx₂]
         exact hU₀S (hCU₀ hx)
-  · rcases hft t with hf | ⟨s, hf⟩ <;> rw [hf]
-    exacts [hc, hreg c hc hcε s]
+  · exact hHreg c hc hcε t
 
 /-- **A map fixing a disc in a stable set fixes the Liouville field along it.** Let `(ω, X, f)`
 be a Weinstein structure, `p` a nondegenerate critical point of `f`, and `ι : F → M` a smooth
