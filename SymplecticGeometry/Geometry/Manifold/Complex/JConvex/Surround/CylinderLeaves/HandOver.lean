@@ -24,14 +24,24 @@ profile `P_u R = P (R - R_p u) + S (R - R_s u)` (`CylinderLeaves/Profile.lean`) 
 (`smoothedMax_sub_eqOn_Iic` and `exists_cylinderBendRadius`), and beyond `R_q` the leaf over `R`
 is the standard leaf `st u R = √(R² - u) / 8`. The leaf is
 `ρ u R = smoothedMin w (st u R) (q u R)` with the curve `q = cylinderCurve w_Q c V Q P_u`
-(`CylinderLeaves/Curve.lean`). The facts about the standard leaf and a second, arbitrary curve
-that this step uses are in `CylinderLeaves/NearBottom.lean`: `st u R ≤ R / 8 + δ` for
-`u ≥ -64 δ²`; the leaf is standard where both arguments of `q u`
-are at least `st u + 2 w`, and at most `C_L / 8 + δ` below `C_L`; the width hypotheses for
-`st u` and `q u`; the criterion over `R` for a shift `x + Q` of the gentle bend where it is below
-`st u + 2 w`
-(`SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left`);
-and the signs of `∂ρ/∂R` and `∂ρ/∂u`.
+(`CylinderLeaves/Curve.lean`). The proofs below take two facts from
+`CylinderLeaves/NearBottom.lean`: the bound `st u R ≤ R / 8 + δ` for `u ≥ -64 δ²`
+(`SymplecticGeometry.sqrt_sq_sub_div_eight_le`), and the criterion over `R` for the smoothed
+minimum of the standard leaf and a curve
+(`SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight`).
+
+The proof of `exists_shapeFoliation_cylinder` that `design/stein-weinstein.md` plans is to
+combine the results below with more of the API of `NearBottom.lean`, which no proof here uses:
+below `C_L` the leaf is at most `C_L / 8 + δ`
+(`SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_le`); where both arguments of `q u` are
+at least `st u + 2 w` the leaf is `st u`
+(`SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq`); the width hypotheses
+for `st u` (`SymplecticGeometry.width_smoothedMin_sqrt_sq_sub_div_eight`); where it is below
+`st u + 2 w`, a shift `x + Q` of the gentle bend satisfies the criterion over `R`
+(`SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left`); and
+`0 ≤ ∂ρ/∂R` and `∂ρ/∂u < 0`
+(`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg` and
+`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_neg`).
 
 * `SymplecticGeometry.cylinderCurve_eq_smoothedMin_add`: `q u` is the smoothed minimum, of
   width `w_Q`, of `c u + Q + k₁` and `c u + P_u + k₂` for two constants `k₁, k₂ ∈ [0, δ / 100]`.
@@ -40,8 +50,7 @@ and the signs of `∂ρ/∂R` and `∂ρ/∂u`.
   sharp bend and its straight part, for a shift `x ≤ δ / 32 + δ / 100`.
 * `SymplecticGeometry.sqrt_sq_sub_div_eight_add_le_const_add_left` and
   `SymplecticGeometry.sqrt_sq_sub_div_eight_add_le_const_add_right`: from `C_L` on, both curves
-  are at least `st u + 2 w`; then the leaf is `st u`
-  (`SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq`).
+  are at least `st u + 2 w`.
 * `SymplecticGeometry.width_smoothedMin_const_add_add_const`: the width hypotheses for the two
   arguments of `q u`, given `w_Q ≤ c u`, since the shifts `k₁`, `k₂` may be close to `0`.
 * `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_smoothedMin`: the
