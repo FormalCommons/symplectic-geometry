@@ -17,10 +17,11 @@ equivalence `e : ι ≃ ι'`. Tau Ceti shows that the identity of `ι` gives the
 composition. It also bounds the operator norm of a coordinate projection `PiLp.proj p β i` by
 one, so that following a continuous semilinear map into `PiLp p β` by a coordinate projection
 does not increase its operator norm. From Tau Ceti's `PiLp.norm_le_sum_norm`, a vector
-whose coordinates all have norm at most `B` has norm at most `card ι * B`. When the coordinates
-lie in normed star groups, applying `star` to every coordinate preserves the norm, for every `p`;
-the proof compares the two norms both ways with Tau Ceti's `PiLp.norm_mono`, as Tau Ceti's
-`PiLp.norm_norm` does.
+whose coordinates all have norm at most `B` has norm at most `card ι * B`; for `p = 2`, Tau
+Ceti's `PiLp.dist_le_sqrt_card_mul_dist_ofLp` improves this to `√(card ι) * B`. When the
+coordinates lie in normed star groups, applying `star` to every coordinate preserves the norm,
+for every `p`; the proof compares the two norms both ways with Tau Ceti's `PiLp.norm_mono`, as
+Tau Ceti's `PiLp.norm_norm` does.
 
 ## Main results
 
@@ -30,6 +31,8 @@ the proof compares the two norms both ways with Tau Ceti's `PiLp.norm_mono`, as 
 * `PiLp.norm_proj_comp_le`: `‖PiLp.proj p β i ∘L L‖ ≤ ‖L‖` for every continuous semilinear
   map `L` into `PiLp p β`.
 * `PiLp.norm_le_card_mul_of_norm_apply_le`: `‖x‖ ≤ card ι * B` when `‖x i‖ ≤ B` for every `i`.
+* `PiLp.norm_le_sqrt_card_mul_of_norm_apply_le`: `‖x‖ ≤ √(card ι) * B` for `x : PiLp 2 γ` when
+  `‖x i‖ ≤ B` for every `i`.
 * `PiLp.norm_toLp_star`, `PiLp.norm_toLp_conj`: `‖toLp p (star f)‖ = ‖toLp p f‖`, and the same
   with the conjugation `starRingEnd R` written coordinatewise.
 -/
@@ -74,6 +77,17 @@ most `card ι * B`. -/
 theorem norm_le_card_mul_of_norm_apply_le {γ : ι → Type*} [∀ i, SeminormedAddCommGroup (γ i)]
     {x : PiLp p γ} {B : ℝ} (h : ∀ i, ‖x i‖ ≤ B) : ‖x‖ ≤ Fintype.card ι * B :=
   (norm_le_sum_norm x).trans <| (Finset.sum_le_sum fun i _ ↦ h i).trans_eq <| by simp
+
+/-- A vector of `PiLp 2 γ` whose coordinates all have norm at most `B` has norm at most
+`√(card ι) * B`. -/
+theorem norm_le_sqrt_card_mul_of_norm_apply_le {γ : ι → Type*}
+    [∀ i, SeminormedAddCommGroup (γ i)] {x : PiLp 2 γ} {B : ℝ} (h : ∀ i, ‖x i‖ ≤ B) :
+    ‖x‖ ≤ √(Fintype.card ι) * B := by
+  rcases isEmpty_or_nonempty ι with hι | ⟨⟨i⟩⟩
+  · simp [Subsingleton.elim x 0]
+  have hB : 0 ≤ B := (norm_nonneg _).trans (h i)
+  simpa [dist_zero_right] using (dist_le_sqrt_card_mul_dist_ofLp x 0).trans (by
+    gcongr; simpa [dist_zero_right] using (pi_norm_le_iff_of_nonneg hB).2 h)
 
 end PiLp
 
