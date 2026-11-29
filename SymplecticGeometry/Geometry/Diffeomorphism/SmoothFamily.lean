@@ -88,16 +88,11 @@ theorem contMDiffOn_inv_apply_of_isOpen {f : P → M ≃ₘ^n⟮I, I⟯ M} (hs :
     (hf : ContMDiffOn (I'.prod I) I n (fun q : P × M ↦ f q.1 q.2) (s ×ˢ univ)) :
     ContMDiffOn (I'.prod I) I n (fun q : P × M ↦ (f q.1)⁻¹ q.2) (s ×ˢ univ) := by
   let U : TopologicalSpace.Opens P := ⟨s, hs⟩
-  let W : TopologicalSpace.Opens (P × M) := ⟨s ×ˢ univ, hs.prod isOpen_univ⟩
   have hU : ContMDiff (I'.prod I) I n fun z : U × M ↦ f z.1 z.2 :=
     hf.comp_contMDiff ((contMDiff_subtypeVal.comp contMDiff_fst).prodMk contMDiff_snd)
       fun z ↦ ⟨z.1.property, mem_univ _⟩
-  -- The first coordinate of a point of `W = s ×ˢ univ`, as a point of `U`.
-  have hWU : ContMDiff (I'.prod I) I' n fun z : W ↦ (⟨(z : P × M).1, z.property.1⟩ : U) :=
-    contMDiff_fst.restrict_opens fun _ ↦ rfl
-  refine contMDiff_subtype_iff (U := W) (f := fun q : P × M ↦ (f q.1)⁻¹ q.2) |>.1 ?_
-  exact ((contMDiff_symm_family (f := fun x : U ↦ f x) hU hn).comp
-    (hWU.prodMk (contMDiff_snd.comp contMDiff_subtypeVal))).congr fun _ ↦ by simp
+  exact (contMDiff_symm_family (f := fun x : U ↦ f x) hU hn).contMDiffOn_opens_prod_of_eq
+    (U := U) fun _ _ _ ↦ rfl
 
 end Inv
 

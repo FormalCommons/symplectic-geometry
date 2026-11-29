@@ -92,12 +92,12 @@ theorem ContMDiff.restrict_opens {n : WithTop ℕ∞} {f : M → N} (hf : ContMD
 
 end Restrict
 
-variable {EP HP P E H M E' H' N : Type*}
-  [NormedAddCommGroup EP] [NormedSpace ℝ EP] [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP}
+variable {𝕜 EP HP P E H M E' H' N : Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup EP] [NormedSpace 𝕜 EP] [TopologicalSpace HP] {IP : ModelWithCorners 𝕜 EP HP}
   [TopologicalSpace P] [ChartedSpace HP P]
-  [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] {J : ModelWithCorners ℝ E H}
+  [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H] {J : ModelWithCorners 𝕜 E H}
   [TopologicalSpace M] [ChartedSpace H M]
-  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
+  [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
   [TopologicalSpace N] [ChartedSpace H' N]
 
 /-- Let `U` be an open subset of `M` and `g : P × U → N` a map that is `C^n` at `(p, x)`. A map
