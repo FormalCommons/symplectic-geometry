@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Glued
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
-import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Crossing
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataSigns
@@ -205,12 +204,10 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_eq {M₀ : ℝ}
   -- Up to `ψ u rₐ + 23 δ / 20`, the clamped leaf over `R` is at most `rₐ + 15 / 14 (R - ψ u rₐ)`.
   have hlin : ∀ R', ψ u rₐ < R' → R' ≤ ψ u rₐ + 23 * δ / 20 →
       max δ (leafOverR ψ δ rₐ u₃' u R') ≤ rₐ + (R' - ψ u rₐ) / (14 / 15) := fun R' h h' ↦ by
-    obtain ⟨r, hr, hrR, hle⟩ := exists_mem_Ioc_eq_and_le_add_div (by norm_num)
+    obtain ⟨hr, -, hle⟩ := leafOverR_mem_Ioc_and_le_add_div hδ (by norm_num) hconv
       (hcont.mono Icc_subset_Ici_self) hd₁
       ⟨h, (by linarith : R' ≤ ψ u rₐ + 14 / 15 * (3 * δ - rₐ))⟩
-    rw [← hrR, leafOverR_apply_apply hconv (hκ.trans_lt hr.1), max_eq_right (hδ.trans hr.1.le),
-      hrR]
-    exact hle
+    rwa [max_eq_right (hδ.trans hr.1.le)]
   refine smoothedMin_max_leafOverR_eq_sqrt_of_or hw_Q hw_Qw hwδ hPm hS hPa hcδ (by linarith)
     hR_a.ge (by linarith) hδ hcont hconv hrγ hstd hR (fun hsq ↦ ?_) h
   -- At the standard heights, the clamped leaf over `R` is the leaf over `R`, past `ψ u rₐ`.

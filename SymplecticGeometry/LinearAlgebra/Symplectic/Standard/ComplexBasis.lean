@@ -29,7 +29,8 @@ vectors `e_i` form a complex basis, and so do they for a real-linear map `J` clo
   `complexToRealEuclideanIsometry ι` is `∑ᵢ (re wᵢ • e_i + im wᵢ • J₀ e_i)`.
 * `SymplecticGeometry.stdFrameCoords`: the real-linear map sending `ℓ : StdSpace ι →L[ℝ] F`, for
   a real normed space `F`, to the vector `(ℓ e_i)ᵢ` of `PiLp 2 fun _ : ι ↦ F`, with
-  `SymplecticGeometry.norm_stdFrameCoords_le`.
+  `SymplecticGeometry.norm_stdFrameCoords_le` and its pointwise form
+  `SymplecticGeometry.norm_stdFrameCoords_apply_le`.
 * `SymplecticGeometry.mul_norm_le_norm_stdFrameCoords`: for a map `ℓ` to a complex normed space
   that is complex linear for `J`, `(1 - ‖J - J₀‖) * ‖ℓ‖` is at most `‖stdFrameCoords ι F ℓ‖`.
 * `SymplecticGeometry.mul_norm_le_norm_stdFrameCoords_add`: if `J ∘L J = -1`, the same bound
@@ -112,6 +113,11 @@ theorem norm_stdFrameCoords_le : ‖stdFrameCoords ι F‖ ≤ √(Fintype.card 
   rw [stdFrameCoords_apply_apply]
   exact ℓ.unit_le_opNorm _ (by rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one])
 
+/-- The `L²` norm of the vector `stdFrameCoords ι F ℓ = (ℓ e_i)ᵢ` is at most `√(card ι) * ‖ℓ‖`. -/
+theorem norm_stdFrameCoords_apply_le (ℓ : StdSpace ι →L[ℝ] F) :
+    ‖stdFrameCoords ι F ℓ‖ ≤ √(Fintype.card ι) * ‖ℓ‖ :=
+  (stdFrameCoords ι F).le_of_opNorm_le (norm_stdFrameCoords_le ι F) ℓ
+
 end frameCoords
 
 /-- **A lower bound on a complex-linear functional by its values on the `e_i`.** Let `J` be a
@@ -187,7 +193,7 @@ theorem mul_norm_le_norm_stdFrameCoords_add {F : Type*}
         rw [smul_sub, smul_smul, Complex.I_mul_I, neg_one_smul, sub_neg_eq_add, add_comm]
     rw [hAi, norm_smul, norm_smul, Complex.norm_I, one_mul, Real.norm_of_nonneg (by norm_num)]
   have hA' : ‖stdFrameCoords ι F A‖ ≤ √(Fintype.card ι) * ‖A‖ :=
-    (stdFrameCoords ι F).le_of_opNorm_le (norm_stdFrameCoords_le ι F) A
+    norm_stdFrameCoords_apply_le A
   have hL' : (1 - δ) * ‖L'‖ ≤ ‖stdFrameCoords ι F L'‖ :=
     mul_norm_le_norm_stdFrameCoords
       (isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap hJJ L)
