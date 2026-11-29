@@ -55,6 +55,8 @@ The disc `ofChart` has the form above, with `L = Complex.orthonormalBasisOneI.re
   `SymplecticGeometry.CoordinateDisc.ofChart_apply_zero`: the formula of `ofChart`, and its centre.
 * `SymplecticGeometry.CoordinateDisc.contMDiffOn_coord_ofChart`: for a chart of the maximal atlas,
   the coordinate of `ofChart` is smooth on its range.
+* `SymplecticGeometry.CoordinateDisc.contMDiff_ofChart`: for a chart of the maximal atlas, `ofChart`
+  is smooth.
 * `SymplecticGeometry.CoordinateDisc.disc_ofChart`,
   `SymplecticGeometry.CoordinateDisc.openDisc_ofChart`: the closed and the open disc of `ofChart`
   are the images under `e.symm` of the closed and the open ball of radius `r / 2` about `c`.
@@ -352,6 +354,18 @@ theorem contMDiffOn_coord_ofChart {n : WithTop ℕ∞} [IsManifold (𝓡 2) n M]
   contMDiffOn_coord_of_apply_eq (L := Complex.orthonormalBasisOneI.repr)
     (ofChart_apply e hr hc he) (half_pos hr) (by rwa [mul_div_cancel₀ r two_ne_zero])
     (contMDiffOn_of_mem_maximalAtlas he')
+
+/-- The coordinate disc of a chart `e` of the maximal `Cⁿ` atlas of `M` is `Cⁿ`. -/
+theorem contMDiff_ofChart {n : WithTop ℕ∞} [IsManifold (𝓡 2) n M]
+    (e : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin 2))) {c : EuclideanSpace ℝ (Fin 2)}
+    {r : ℝ} (hr : 0 < r) (hc : Metric.ball c r ⊆ e.target)
+    (he : ∀ x ∈ e.source,
+      o.IsOrientationPreservingAt (Manifold.Orientation.euclideanSpace 2) e x)
+    (he' : e ∈ IsManifold.maximalAtlas (𝓡 2) n M) :
+    ContMDiff 𝓘(ℝ, ℂ) (𝓡 2) n (ofChart e hr hc he) :=
+  contMDiff_of_apply_eq (L := Complex.orthonormalBasisOneI.repr)
+    (ofChart_apply e hr hc he) (half_pos hr)
+    ((contMDiffOn_symm_of_mem_maximalAtlas he').mono (by rwa [mul_div_cancel₀ r two_ne_zero]))
 
 /-- The centre of the coordinate disc of a chart is `e.symm c`. -/
 theorem ofChart_apply_zero (e : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin 2)))
