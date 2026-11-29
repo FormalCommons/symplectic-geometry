@@ -78,6 +78,9 @@ diffeomorphism `AddCircle.diffeomorphCircle`
   the collar is smoothly homotopic to the map that reads it on one circle through the phase.
 * `SymplecticGeometry.CoordinateDisc.contMDiff_loop_of_eq_smul_toCircle`: that map, read on a
   circle of the collar, is a smooth loop.
+* `SymplecticGeometry.CoordinateDisc.angle`: the phase of a coordinate disc as a point of
+  `AddCircle 1`, sent to the phase by `AddCircle.toCircle`
+  (`SymplecticGeometry.CoordinateDisc.toCircle_angle`).
 * `SymplecticGeometry.CoordinateDisc.contMDiffOn_angle`: the phase, as an angle in
   `AddCircle 1`, is smooth away from the centre.
 * `SymplecticGeometry.exists_diffeomorph_of_homotopic_clutching`: smoothly homotopic clutching
@@ -362,6 +365,21 @@ theorem contMDiff_loop_of_eq_smul_toCircle (φ : CoordinateDisc o)
   refine ⟨contMDiffOn_univ.1 ((hg.comp hcomp.contMDiffOn hmaps).congr fun p _ ↦ ?_),
     contMDiffOn_univ.1 ((hg'.comp hcomp.contMDiffOn hmaps).congr fun p _ ↦ ?_)⟩ <;>
     simp only [hγc, Function.comp_apply]
+
+/-- The angular coordinate of a coordinate disc, as a point of `AddCircle 1`: the point that
+`AddCircle.toCircle` sends to `φ.phase x` (`toCircle_angle`). -/
+noncomputable def angle (φ : CoordinateDisc o) (x : M) : AddCircle (1 : ℝ) :=
+  (AddCircle.homeomorphCircle one_ne_zero).symm (φ.phase x)
+
+theorem angle_def (φ : CoordinateDisc o) (x : M) :
+    φ.angle x = (AddCircle.homeomorphCircle one_ne_zero).symm (φ.phase x) :=
+  (rfl)
+
+/-- `AddCircle.toCircle` sends the angle of a coordinate disc to its phase. -/
+@[simp]
+theorem toCircle_angle (φ : CoordinateDisc o) (x : M) :
+    AddCircle.toCircle (φ.angle x) = φ.phase x := by
+  rw [← AddCircle.homeomorphCircle_apply one_ne_zero, angle_def, Homeomorph.apply_symm_apply]
 
 /-- **A smooth angle on the collar.** If the coordinate of a coordinate disc `φ` is `Cⁿ` on the
 range of `φ`, then its angle `φ.angle` in `AddCircle 1`, which `AddCircle.toCircle` sends to

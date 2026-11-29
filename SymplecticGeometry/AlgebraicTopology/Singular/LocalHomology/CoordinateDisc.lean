@@ -11,7 +11,6 @@ public import TauCeti.Geometry.Manifold.Complex.FundamentalClass
 public import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import Mathlib.Geometry.Manifold.Instances.Sphere
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import TauCeti.Geometry.Manifold.Orientation.Euclidean
 public import TauCeti.Geometry.Manifold.Orientation.Preserving
 public import TauCeti.Topology.Circle.Loop
@@ -112,8 +111,6 @@ smoothness of its coordinate are special cases.
   map to `ℂ`.
 * `SymplecticGeometry.CoordinateDisc.phase`: the angular coordinate `w / ‖w‖` of a coordinate
   disc, as a map to `Circle`.
-* `SymplecticGeometry.CoordinateDisc.angle`: the angular coordinate as a point of `AddCircle 1`,
-  sent to the phase by `AddCircle.toCircle` (`SymplecticGeometry.CoordinateDisc.toCircle_angle`).
 * `SymplecticGeometry.CoordinateDisc.reverse`: the coordinate disc `φ ∘ conj` for `-o`.
 * `SymplecticGeometry.CoordinateDisc.affineBall`: the map `z ↦ a + r z` of the ball into an open
   set of `ℂ` that contains its image.
@@ -474,20 +471,6 @@ theorem contMDiffOn_coe_phase {n : WithTop ℕ∞}
       {x ∈ Set.range φ | φ.coord x ≠ 0} := by
   have := finrank_real_complex_fact'
   exact (contMDiff_coe_sphere (E := ℂ) (n := 1)).comp_contMDiffOn (φ.contMDiffOn_phase hφ)
-
-/-- The angular coordinate of a coordinate disc, as a point of `AddCircle 1`: the point that
-`AddCircle.toCircle` sends to `φ.phase x` (`toCircle_angle`). -/
-def angle (x : M) : AddCircle (1 : ℝ) :=
-  (AddCircle.homeomorphCircle one_ne_zero).symm (φ.phase x)
-
-theorem angle_def (x : M) :
-    φ.angle x = (AddCircle.homeomorphCircle one_ne_zero).symm (φ.phase x) :=
-  (rfl)
-
-/-- `AddCircle.toCircle` sends the angle of a coordinate disc to its phase. -/
-@[simp]
-theorem toCircle_angle (x : M) : AddCircle.toCircle (φ.angle x) = φ.phase x := by
-  rw [← AddCircle.homeomorphCircle_apply one_ne_zero, angle_def, Homeomorph.apply_symm_apply]
 
 /-! ### The boundary circle -/
 
