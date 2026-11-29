@@ -26,8 +26,9 @@ lies in the `Gc`-orbit of `p`
 
 The proof runs by contradiction. Let `x` be the limit of the negative gradient flow of `‖μ‖²`
 from `p` (`SymplecticGeometry.tendsto_maximalIntegralCurve_momentNormSq`). As `p` is semistable,
-the moment limit theorem (`SymplecticGeometry.momentNormSq_limit_eq_iInf`) gives `μ x = 0`; if
-`p` is not polystable, `x` is then not in the orbit of `p` (`SymplecticGeometry.isPolystable_iff`).
+the moment limit theorem gives `μ x = 0`
+(`SymplecticGeometry.IsSemistable.moment_eq_zero_of_tendsto`); if `p` is not polystable, `x` is
+then not in the orbit of `p` (`SymplecticGeometry.isPolystable_iff`).
 The local criterion (`SymplecticGeometry.exists_mem_nonzeroPeriods_tendsto_expI_smul`) gives a
 point `y` of the orbit and a nonzero period `λ` with `C.expI (t • λ) • y → x`, and
 `SymplecticGeometry.exists_momentWeight_eq_zero_limitPoint_not_mem_orbit` turns this into a
@@ -106,11 +107,7 @@ theorem isPolystable_of_isSemistable_of_limitPoint_mem_orbit (h : IsComplexified
   -- The negative gradient flow of `‖μ‖²` from `p` tends to a zero `x` of `μ`.
   obtain ⟨-, x, -, hx, -⟩ := tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBG p
   rw [momentNormSq_neg'] at hx
-  have hx0 : μ x = 0 := by
-    rw [← momentNormSq_eq_zero_iff (hB := hB) hBp.anisotropic,
-      momentNormSq_limit_eq_iInf h hσc hσ hσG hμ hg hBs hBp hBG hx]
-    exact hp.iInf_momentNormSq_smul_eq_zero (LinearMap.BilinForm.isNonneg_of_posDef hBp)
-      hμ.toIsMomentMap.contMDiff_momentNormSq_of_neg.continuous
+  have hx0 := hp.moment_eq_zero_of_tendsto h hσc hσ hσG hμ hg hBs hBp hBG hx
   -- If `p` is not polystable, `x` is not in its orbit, and the local criterion applies.
   by_contra hpp
   have hxp : x ∉ orbit Gc p := fun hxp ↦ hpp (isPolystable_iff.2 ⟨x, hxp, hx0⟩)
