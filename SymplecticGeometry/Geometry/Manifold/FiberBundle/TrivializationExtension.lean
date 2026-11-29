@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
+public import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 public import TauCeti.Geometry.Diffeomorphism.Topology
 import SymplecticGeometry.Geometry.Diffeomorphism.Smoothing
 import SymplecticGeometry.Topology.FiberBundle.Basic
@@ -38,6 +39,11 @@ set, and enlarges its base set, keeping the three properties.
   `Diffeomorph.exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends` extends it to the whole plane,
   and twisting `e₀` by that extension gives a trivialization that agrees with `e` near the sides,
   so the two glue.
+* A family `g : B → K` that is smooth only over a set `U` can be cut down near a point `q`: if a
+  chart ball about `q` of radius `2 * r` lies in `U`, composing `g` with the smooth map of `B`
+  into that ball from `exists_contMDiff_eqOn_id_chartBall`, and multiplying by `(g q)⁻¹`, gives a
+  family smooth on all of `B` that is `g x * (g q)⁻¹` on the ball of radius `r` and the identity
+  outside the ball of radius `2 * r`.
 
 These are the steps of a handle induction at the cells of index `0` and, on a surface, of
 index `1`, as in `SymplecticGeometry.exists_trivialization_union_descendingArcs`.
@@ -51,6 +57,8 @@ index `1`, as in `SymplecticGeometry.exists_trivialization_union_descendingArcs`
   to the base set of such a trivialization over a neighbourhood of a closed set.
 * `SymplecticGeometry.exists_trivialization_union_square`: adding the square of a chart that
   meets the set only in two opposite sides.
+* `SymplecticGeometry.exists_contMDiff_family_eqOn_mul_inv_chartBall`: cutting a family in the
+  structure group, smooth over a set containing a chart ball, down to that ball.
 
 ## References
 
@@ -291,6 +299,43 @@ theorem exists_trivialization_union_square [T2Space B] (hA : A.IsContMDiff ∞ J
 
 
 end Square
+
+section ChartBall
+
+variable [FiniteDimensional ℝ F] [T2Space B] [IsManifold J ∞ B]
+
+/-- **Cutting a family in the structure group down to a chart ball.** Let `g : B → K` be a family
+such that `(x, v) ↦ g x v` and `(x, v) ↦ (g x)⁻¹ v` are smooth on `U ×ˢ univ`, and let the ball of
+radius `2 * r > 0` about the chart point of `q` lie in the target of `extChartAt J q`, with
+`chartBall J q (2 * r) ⊆ U`. Then there is a family `g' : B → K` with `(x, v) ↦ g' x v` and
+`(x, v) ↦ (g' x)⁻¹ v` smooth on all of `B × Z`, equal to `g x * (g q)⁻¹` on `chartBall J q r` and
+to `1` outside `chartBall J q (2 * r)`. -/
+theorem exists_contMDiff_family_eqOn_mul_inv_chartBall {U : Set B} (g : B → K)
+    (hg : ContMDiffOn (J.prod IZ) IZ ∞ (fun x : B × Z ↦ (g x.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) x.2) (U ×ˢ univ))
+    (hg_inv : ContMDiffOn (J.prod IZ) IZ ∞
+      (fun x : B × Z ↦ (g x.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ x.2) (U ×ˢ univ))
+    {q : B} {r : ℝ} (hr : 0 < r)
+    (h2r : Metric.ball (extChartAt J q q) (2 * r) ⊆ (extChartAt J q).target)
+    (hU : (chartBall J q (2 * r) : Set B) ⊆ U) :
+    ∃ g' : B → K,
+      ContMDiff (J.prod IZ) IZ ∞ (fun x : B × Z ↦ (g' x.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) x.2) ∧
+      ContMDiff (J.prod IZ) IZ ∞ (fun x : B × Z ↦ (g' x.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ x.2) ∧
+      EqOn g' (fun x ↦ g x * (g q)⁻¹) (chartBall J q r) ∧
+      ∀ x ∉ chartBall J q (2 * r), g' x = 1 := by
+  obtain ⟨ρ, hρ, hρr, hρ2r, hρmem⟩ := exists_contMDiff_eqOn_id_chartBall (n := ⊤) hr h2r
+  have hρU (x : B × Z) : (ρ x.1, x.2) ∈ U ×ˢ (univ : Set Z) := ⟨hU (hρmem x.1), mem_univ _⟩
+  refine ⟨fun x ↦ g (ρ x) * (g q)⁻¹, ?_, ?_, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
+  · -- `g' x v = g (ρ x) ((g q)⁻¹ v)`.
+    exact hg.comp_contMDiff ((hρ.comp contMDiff_fst).prodMk
+      (((g q : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹).contMDiff.comp contMDiff_snd)) fun x ↦ hρU _
+  · -- `(g' x)⁻¹ v = g q ((g (ρ x))⁻¹ v)`.
+    refine ((g q : Z ≃ₘ⟮IZ, IZ⟯ Z).contMDiff.comp (hg_inv.comp_contMDiff
+      ((hρ.comp contMDiff_fst).prodMk contMDiff_snd) hρU)).congr fun x ↦ ?_
+    simp [Diffeomorph.mul_apply, Diffeomorph.inv_apply]
+  · simp [hρr hx]
+  · simp [hρ2r x hx]
+
+end ChartBall
 
 end SymplecticGeometry
 
