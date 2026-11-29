@@ -4060,8 +4060,8 @@ Gaussian for `e = s(i, j)` (coordinates through
 `TauCeti.complexToRealEuclidean ι`, as `peakFunction_mul` takes them).
 Its reading is `quadraticPerturbation w` of 25f times the cut-off
 Gaussian (`reading_quadraticPeakSection`). The bounds that
-`affinePeakSection` has carry over with the same proofs, a polynomial of
-degree two in place of one in front of the Gaussian:
+`affinePeakSection` has carry over, through the sum bounds for any family
+with Gaussian bounds at each centre in `PeakSection.lean`:
 `jetNorm` and `dbarJetNorm` of a sum over a set of polynomial counting
 with coefficients of norm at most `δ` are at most `C * δ` and
 `C * δ * k ^ (-1/2)`, the tail over the far centres is
