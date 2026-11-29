@@ -112,10 +112,10 @@ variable {ι : Type*} [Fintype ι]
 private theorem exists_jetNormAt_stdForm_sub_le (r : ℕ) (Cτ : ℝ) :
     ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∀ {τ : StdSpace ι → StdSpace ι} {w₀ : StdSpace ι}, ContDiffAt ℝ ∞ τ w₀ →
       (∀ j, 1 ≤ j → j ≤ r + 1 → ‖iteratedFDeriv ℝ j τ w₀‖ ≤ Cτ) →
-      ContDiffAt ℝ r (⇑(stdFormCompRightL ι 1) +
-        -fun w ↦ stdFormCompRightL ι (fderiv ℝ τ w) (τ w)) w₀ ∧
-      jetNormAt ℝ r (⇑(stdFormCompRightL ι 1) +
-        -fun w ↦ stdFormCompRightL ι (fderiv ℝ τ w) (τ w)) w₀ ≤
+      ContDiffAt ℝ r (⇑(stdFormCompRightL ι 1) -
+        fun w ↦ stdFormCompRightL ι (fderiv ℝ τ w) (τ w)) w₀ ∧
+      jetNormAt ℝ r (⇑(stdFormCompRightL ι 1) -
+        fun w ↦ stdFormCompRightL ι (fderiv ℝ τ w) (τ w)) w₀ ≤
         c₁ * (1 + ‖w₀‖ + ‖τ w₀‖) := by
   -- Instance search does not find the norm on the space of `stdFormCompRightL ι` by itself.
   let _ : NormedAddCommGroup (StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] ℝ) := inferInstance
@@ -133,15 +133,14 @@ private theorem exists_jetNormAt_stdForm_sub_le (r : ℕ) (Cτ : ℝ) :
   have hg : ContDiffAt ℝ r g w₀ :=
     (B.contDiff.contDiffAt.comp w₀ hDτ).clm_apply hτr
   have hB1 : ContDiffAt ℝ r (⇑(B 1)) w₀ := (B 1).contDiff.contDiffAt
-  refine ⟨hB1.add hg.neg, ?_⟩
+  refine ⟨hB1.sub hg, ?_⟩
   have hjτ : jetNormAt ℝ r τ w₀ ≤ (1 + r * |Cτ|) * (1 + ‖z‖) :=
     (jetNormAt_le_mul_one_add_norm_of_norm_iteratedFDeriv_succ_le fun j hj ↦
       hCτ (j + 1) (by omega) (by omega)).trans (by gcongr; exact le_abs_self _)
   have hjDτ : jetNormAt ℝ r (fderiv ℝ τ) w₀ ≤ (r + 1) * |Cτ| :=
     (jetNormAt_fderiv_le_of_norm_iteratedFDeriv_succ_le fun j hj ↦
       hCτ (j + 1) (by omega) (by omega)).trans (by gcongr; exact le_abs_self _)
-  refine (jetNormAt_add_le (g := -g) hB1 hg.neg).trans ?_
-  rw [jetNormAt_neg]
+  refine (jetNormAt_sub_le hB1 hg).trans ?_
   have h1 : jetNormAt ℝ r (⇑(B 1)) w₀ ≤ ‖B 1‖ * (1 + ‖w₀‖) := by
     have := jetNormAt_continuousLinearMap_le (B 1) r w₀
     have := (B 1).le_opNorm w₀
@@ -184,7 +183,7 @@ private theorem exists_jetNormAt_le_of_fderiv_eq_stdForm (r : ℕ) (Cτ : ℝ) :
   set m := ‖w₀‖ + ‖τ w₀‖
   have hm : 0 ≤ m := by positivity
   set θ : StdSpace ι → StdSpace ι →L[ℝ] ℝ :=
-    ⇑(B 1) + -fun w ↦ B (fderiv ℝ τ w) (τ w)
+    ⇑(B 1) - fun w ↦ B (fderiv ℝ τ w) (τ w)
   obtain ⟨hθ, hjθ⟩ : ContDiffAt ℝ r θ w₀ ∧ jetNormAt ℝ r θ w₀ ≤ c₁ * (1 + ‖w₀‖ + ‖τ w₀‖) :=
     hθ₁ hτ hCτ
   rw [add_assoc] at hjθ
