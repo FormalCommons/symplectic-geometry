@@ -154,7 +154,7 @@ include e in
 theorem finrank_complex_eq_finrank_sub :
     finrank ℝ ℂ = finrank ℝ E - finrank ℝ (Unit ⊕ Unit → ℝ) :=
   Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two
-    (by rw [← e.toLinearEquiv.finrank_eq]; simp [Module.finrank_pi_fintype])
+    (by rw [← e.toLinearEquiv.finrank_eq]; simp [Complex.finrank_real_pi])
     (by simp)
 
 variable [FiniteDimensional ℝ E]
@@ -219,7 +219,7 @@ def torusFraming :
       (finrank_complex_eq_finrank_sub e) :=
   ((fibreFraming.smul (torusScale_pos p)).compDiffeomorphOfBoundaryless (torusDiffeomorph p)
     (hasSymplecticTangentImages_fibreEmbedding_compDiffeomorph_torusDiffeomorph p)
-    (by simp [Module.finrank_pi_fintype])).transDiffeomorph
+    (by simp [Complex.finrank_real_pi])).transDiffeomorph
     (diffeomorph e) (isSymplectic_symplecticForm e p).isNondegenerate
     (mpullback_diffeomorph_symplecticForm e p) (finrank_complex_eq_finrank_sub e)
 

@@ -255,7 +255,7 @@ theorem isConvexShapeAt_struweLineShape_add (hδ : 0 < δ) {t r : ℝ} (hr : δ 
     IsConvexShapeAt (fun r ↦ struweLineShape δ r + t) r := by
   have hr₀ : 0 < r := hδ.trans hr
   have hT : ∀ x, struweShape δ 4 0 x + t = struweShape δ 4 t x := fun x ↦ by
-    rw [← add_zero t, struweShape_add, add_comm, add_zero]
+    rw [struweShape_eq_add_struweShape_zero δ 4 t, add_comm]
   have hl : ∀ x, 2 * x - 8 * δ + t = t - 8 * δ + 2 * x := fun x ↦ by ring
   -- Struwe's shape raised by `t` is an `i`-convex shape at `r ≤ 9 δ / 2`, with `2 δ` to spare
   -- when `struweLineShape δ r` is within `2 δ` of it.
