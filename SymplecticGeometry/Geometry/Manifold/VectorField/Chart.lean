@@ -43,14 +43,22 @@ target, with `mvfderiv`. On a manifold modelled on `E` itself,
 chart of the `C¹` maximal atlas, such as a Darboux chart, which need not be the chart at a point.
 
 For a chart `e` of the maximal atlas over any boundaryless model,
-`VectorField.mpullback_extend_symm_apply_eq_fderiv` relates the coordinate field of `V` in
-`e.extend I` to the one in the extended chart at `x`, through the derivative of the transition map
-between them. When `e` is `C²` and its source contains `x`, this gives
-`MDifferentiableAt.differentiableAt_mpullback_extend_symm` and
-`MDifferentiableAt.hasFDerivAt_mpullback_extend_symm`: if `V` is differentiable at `x`, so is its
-coordinate field in `e.extend I` at `e.extend I x`. A second derivative of the transition map
-enters there, since that derivative is applied to the coordinate field at `x`. For the model `E`
-itself, `e.extend 𝓘(𝕜, E)` is `e` (Tau Ceti's `OpenPartialHomeomorph.extend_modelWithCornersSelf`).
+`VectorField.mpullback_extend_symm_apply_eq_mfderiv` is Tau Ceti's
+`VectorField.mpullback_extChartAt_symm_apply_eq_mfderiv` for `e.extend I` in place of an
+extended chart `extChartAt`, with the same proof from Mathlib's
+`isInvertible_mfderivWithin_extend_symm` and `mfderivWithin_extend_symm_comp_mfderiv_extend'`.
+From it, `VectorField.mpullback_extend_symm_apply_eq_fderiv` relates the coordinate field of `V`
+in `e.extend I` to the one in the extended chart at `x`, through the derivative of the transition
+map between them. It extends Tau Ceti's
+`TauCeti.mpullback_extChartAt_symm_apply_eq_tangentCoordChange`, which relates the coordinate
+fields in two extended charts `extChartAt`, to charts of the maximal atlas. When `e` is `C²` and
+its source contains `x`, this gives `MDifferentiableAt.differentiableAt_mpullback_extend_symm`
+and `MDifferentiableAt.hasFDerivAt_mpullback_extend_symm`: if `V` is differentiable at `x`, so
+is its coordinate field in `e.extend I` at `e.extend I x`. A second derivative of the transition
+map enters there, since that derivative is applied to the coordinate field at `x`. The proof
+adapts that of Tau Ceti's `TauCeti.hasFDerivAt_mpullback_extChartAt_symm_of_eq_zero` from two
+extended charts `extChartAt` to a chart of the maximal atlas. For the model `E` itself,
+`e.extend 𝓘(𝕜, E)` is `e` (Tau Ceti's `OpenPartialHomeomorph.extend_modelWithCornersSelf`).
 
 Away from the centre, and over any model with corners,
 `HasMFDerivWithinAt.hasDerivWithinAt_extChartAt_comp_mpullbackWithin` says that a curve moving
@@ -128,6 +136,22 @@ theorem MDifferentiableAt.hasFDerivAt_mpullback_extChartAt_symm
   rw [TauCeti.sectionLinearization_eq_fderiv_mpullback_extChartAt_symm]
   exact hU.hasFDerivAt
 
+omit [IsManifold I 1 M] in
+/-- On a boundaryless model, for a chart `e` of the `C¹` maximal atlas and a point `y` of its
+source, the coordinate field of `V` in `e.extend I` takes at `e.extend I y` the value
+`d(e.extend I)_y (V y)`. -/
+theorem VectorField.mpullback_extend_symm_apply_eq_mfderiv (V : (x : M) → TangentSpace I x)
+    {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I 1 M) {y : M}
+    (hy : y ∈ e.source) :
+    mpullback 𝓘(𝕜, E) I (e.extend I).symm V (e.extend I y) =
+      mfderiv I 𝓘(𝕜, E) (e.extend I) y (V y) := by
+  have hy' : y ∈ (e.extend I).source := by rwa [e.extend_source]
+  have hinv := isInvertible_mfderivWithin_extend_symm he ((e.extend I).map_source hy')
+  have hcomp := mfderivWithin_extend_symm_comp_mfderiv_extend' he hy
+  rw [I.range_eq_univ, mfderivWithin_univ] at hinv hcomp
+  rw [mpullback_apply, hinv.inverse_apply_eq, (e.extend I).left_inv hy']
+  exact (DFunLike.congr_fun hcomp (V y)).symm
+
 /-- **Coordinate fields under a change of chart.** On a boundaryless model, let `e` be a chart of
 the `C¹` maximal atlas, and `y` a point of its source that lies in the source of the extended chart
 `φ` at `x`. Then the coordinate field of `V` in `e.extend I` takes at `e.extend I y` the value at
@@ -140,65 +164,27 @@ theorem VectorField.mpullback_extend_symm_apply_eq_fderiv (V : (x : M) → Tange
       fderiv 𝕜 (e.extend I ∘ (extChartAt I x).symm) (extChartAt I x y)
         (mpullback 𝓘(𝕜, E) I (extChartAt I x).symm V (extChartAt I x y)) := by
   set φ := extChartAt I x
-  -- The transition map `ψ` from `e` to `φ`, and its inverse `χ`.
-  set ψ : E → E := φ ∘ (e.extend I).symm
-  set χ : E → E := e.extend I ∘ φ.symm
-  set z := e.extend I y
   have hyx' : y ∈ (chartAt H x).source := by rwa [← extChartAt_source I]
-  have hye' : y ∈ (e.extend I).source := by rwa [e.extend_source]
-  have hz : z ∈ (e.extend I).target := (e.extend I).map_source hye'
-  have hzy : (e.extend I).symm z = y := (e.extend I).left_inv hye'
-  have hψy : ψ z = φ y := by simp only [ψ, Function.comp_apply, hzy]
-  rw [← hψy]
-  have hφψ : φ.symm (ψ z) = (e.extend I).symm z := by rw [hψy, hzy, φ.left_inv hyx]
-  have hχψ : χ (ψ z) = z := by
-    simp only [χ, Function.comp_apply, hφψ]
-    exact (e.extend I).right_inv hz
-  have hψz : ψ z ∈ φ.target := hψy ▸ φ.map_source hyx
-  have hez : φ.symm (ψ z) ∈ e.source := by rwa [hφψ, hzy]
-  have hψd : HasFDerivAt ψ (fderiv 𝕜 ψ z) z :=
-    (((TauCeti.contMDiffAt_iff_contDiffAt_comp_extend_symm he hye).1
-      (contMDiffAt_extChartAt' hyx')).differentiableAt one_ne_zero).hasFDerivAt
-  have hχd : HasFDerivAt χ (fderiv 𝕜 χ (ψ z)) (ψ z) := by
-    rw [hψy]
-    exact (((TauCeti.contMDiffAt_iff_contDiffAt_comp_extend_symm
+  have hχ : MDifferentiableAt 𝓘(𝕜, E) 𝓘(𝕜, E) (e.extend I ∘ φ.symm) (φ y) :=
+    (((TauCeti.contMDiffAt_iff_contDiffAt_comp_extend_symm
       (IsManifold.chart_mem_maximalAtlas x) hyx').1
-        (e.contMDiffAt_extend he hye)).differentiableAt one_ne_zero).hasFDerivAt
-  -- Near `z`, the inverse of `e.extend I` is the inverse of `φ` after `ψ`.
-  have hnear : (e.extend I).target ∩ (e.extend I).symm ⁻¹' φ.source ∈ 𝓝 z :=
-    Filter.inter_mem (e.isOpen_extend_target.mem_nhds hz)
-      ((e.continuousAt_extend_symm hye).preimage_mem_nhds
-        ((isOpen_extChartAt_source x).mem_nhds (by rwa [hzy])))
-  have hsymm : HasMFDerivAt 𝓘(𝕜, E) I φ.symm (ψ z) (mfderiv 𝓘(𝕜, E) I φ.symm (ψ z)) :=
-    (((contMDiffOn_extChartAt_symm (n := 1) x).contMDiffAt
-      ((isOpen_extChartAt_target x).mem_nhds hψz)).mdifferentiableAt one_ne_zero).hasMFDerivAt
-  have hinv : (mfderiv 𝓘(𝕜, E) I φ.symm (ψ z)).IsInvertible := by
-    have h := isInvertible_mfderivWithin_extChartAt_symm (I := I) hψz
-    rwa [I.range_eq_univ, mfderivWithin_univ] at h
-  have hmf : mfderiv 𝓘(𝕜, E) I (e.extend I).symm z =
-      mfderiv 𝓘(𝕜, E) I φ.symm (ψ z) ∘L mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) ψ z := by
-    refine ((hsymm.comp z hψd.differentiableAt.mdifferentiableAt.hasMFDerivAt)
-      |>.congr_of_eventuallyEq ?_).mfderiv
-    filter_upwards [hnear] with z' h
-    exact (φ.left_inv h.2).symm
-  -- The derivatives of `ψ` and `χ` are mutually inverse.
-  have hψχ : fderiv 𝕜 ψ z ∘L fderiv 𝕜 χ (ψ z) = .id 𝕜 E := by
-    have hψd' : HasFDerivAt ψ (fderiv 𝕜 ψ z) (χ (ψ z)) := by rwa [hχψ]
-    refine (hψd'.comp (ψ z) hχd).unique ((hasFDerivAt_id (ψ z)).congr_of_eventuallyEq ?_)
-    filter_upwards [(isOpen_extChartAt_target x).mem_nhds hψz,
-      (continuousAt_extChartAt_symm'' hψz).preimage_mem_nhds (e.open_source.mem_nhds hez)]
-      with w h1 h2
-    simp only [ψ, χ, Function.comp_apply, id]
-    rw [(e.extend I).left_inv (by rwa [e.extend_source]), φ.right_inv h1]
-  have hχψ' : fderiv 𝕜 χ (ψ z) ∘L fderiv 𝕜 ψ z = .id 𝕜 E := by
-    refine (hχd.comp z hψd).unique ((hasFDerivAt_id z).congr_of_eventuallyEq ?_)
-    filter_upwards [hnear] with z' h
-    simp only [ψ, χ, Function.comp_apply, id]
-    rw [φ.left_inv h.2, (e.extend I).right_inv h.1]
-  rw [mpullback_apply, hmf, ← hφψ, hinv.inverse_comp_apply_of_left, mfderiv_eq_fderiv,
-    ContinuousLinearMap.inverse_equiv_comp, ContinuousLinearMap.inverse_comp_equiv,
-    ContinuousLinearMap.inverse_eq hψχ hχψ', mpullback_apply]
-  -- The remaining casts `NormedSpace.fromTangentSpace` are the identity of `E`.
+        (e.contMDiffAt_extend he hye)).differentiableAt one_ne_zero).mdifferentiableAt
+  -- Near `y`, `e.extend I` is the transition map `e.extend I ∘ φ.symm` after `φ`.
+  have heq : e.extend I =ᶠ[𝓝 y] (e.extend I ∘ φ.symm) ∘ φ := by
+    filter_upwards [(isOpen_extChartAt_source x).mem_nhds hyx] with y' h
+    simp only [Function.comp_apply, φ.left_inv h]
+  have hφ := (mdifferentiableAt_extChartAt (I := I) hyx').hasMFDerivAt
+  have hc : mfderiv I 𝓘(𝕜, E) (e.extend I) y (V y) =
+      mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) (e.extend I ∘ φ.symm) (φ y) (mfderiv I 𝓘(𝕜, E) φ y (V y)) := by
+    rw [((hχ.hasMFDerivAt.comp y hφ).congr_of_eventuallyEq_abuse heq).mfderiv]
+    -- `ContinuousLinearMap.comp_apply`, which `rw` cannot use: the codomain of the composite is
+    -- the tangent space at `(e.extend I ∘ φ.symm) (φ y)`, and that of the derivative of
+    -- `e.extend I` the one at `e.extend I y`.
+    rfl
+  rw [mpullback_extend_symm_apply_eq_mfderiv V he hye, hc,
+    ← mpullback_extChartAt_symm_apply_eq_mfderiv V hyx (by simp [I.range_eq_univ]),
+    mfderiv_eq_fderiv]
+  -- The two sides differ only in typing the derivative with tangent spaces or with `E`.
   rfl
 
 /-- On a boundaryless model, let `e` be a chart of the `C^n` maximal atlas, with `2 ≤ n`, whose
@@ -219,9 +205,8 @@ theorem MDifferentiableAt.differentiableAt_mpullback_extend_symm {n : WithTop �
     simp only [ψ, Function.comp_apply, (e.extend I).left_inv hxe]
   -- The coordinate field in the chart at `x`, and the derivative of the transition map from it
   -- to `e`, are differentiable at `φ x`.
-  have hY : DifferentiableAt 𝕜 (mpullback 𝓘(𝕜, E) I φ.symm V) (ψ (e.extend I x)) := by
-    have h := hV.differentiableAt_mpullbackWithin_extChartAt_symm
-    rwa [I.range_eq_univ, mpullbackWithin_univ, ← hψx] at h
+  have hY : DifferentiableAt 𝕜 (mpullback 𝓘(𝕜, E) I φ.symm V) (ψ (e.extend I x)) :=
+    hψx ▸ hV.hasFDerivAt_mpullback_extChartAt_symm.differentiableAt
   have hχ : DifferentiableAt 𝕜 (fderiv 𝕜 χ) (ψ (e.extend I x)) := by
     rw [hψx]
     refine (((TauCeti.contMDiffAt_iff_contDiffAt_comp_extend_symm
