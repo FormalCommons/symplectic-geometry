@@ -79,8 +79,7 @@ The proofs below use `SymplecticGeometry.sqrt_sq_sub_div_eight_le`,
 `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_eq_of_le`,
 `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight` and
 `SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left`; the
-later leaves (`CylinderLeaves/HandOver.lean`) use the first, the third and the fourth of these
-and `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq`.
+proofs of the later leaves (`CylinderLeaves/HandOver.lean`) use the first and the third of these.
 
 The book has no counterpart of this step: it smooths the corner of its shapes in another way
 (see the paragraph on the corner in `design/stein-weinstein.md`).
