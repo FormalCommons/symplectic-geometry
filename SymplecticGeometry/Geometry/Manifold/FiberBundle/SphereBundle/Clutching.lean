@@ -6,9 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
+public import TauCeti.Geometry.Manifold.Morse.Basic
+public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow
+import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Topology.Maps.Proper.Basic
 
@@ -51,11 +54,22 @@ is small. Rescaled to `[-1, 1]²`, it is the square of
 of finitely many charts are added one after another. They are the cells of index `1` in
 dimension `2` of `TauCeti.exists_inter_sublevel_union_cells_deformation`.
 
+Across one critical level `a` whose critical points off `⋃ i, D i` have index `0` or `1`, the
+descending flow of `SymplecticGeometry.exists_morseChart_flow_mapsTo_sublevel_union_cells`
+carries `{f ≤ a + ε} \ ⋃ i, D i` into any open set containing `{f ≤ a - δ} \ ⋃ i, D i` and the
+descending cells, for small `δ`. The band step reaches `a - δ`, the index-`1` step adds the
+arcs of saddle charts chosen inside the charts of `A` and away from the closure of `⋃ i, D i`
+(`TauCeti.MorseChart.exists_saddleChart_subset_image_closedBall_negativeExtend`), the index-`0`
+step adds the minima, whose cells are points, and the flow pulls the result back
+(`SymplecticGeometry.exists_trivialization_sublevel_diff_of_critical`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_trivialization_sublevel_diff`: the band step.
 * `SymplecticGeometry.exists_trivialization_union_descendingArcs`: the index-`1` step on a
   surface, adding the descending arcs of finitely many Morse charts.
+* `SymplecticGeometry.exists_trivialization_sublevel_diff_of_critical`: the step across one
+  critical level whose critical points off the sets `D i` have index `0` or `1`.
 
 ## References
 
@@ -323,6 +337,129 @@ theorem exists_trivialization_union_descendingArcs [T2Space B] (hA : A.IsContMDi
     tauto
 
 end Arc
+
+section CriticalLevel
+
+open TauCeti
+
+variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [I.Boundaryless] [T2Space M]
+  [FiniteDimensional ℝ EZ] [IZ.Boundaryless] [T2Space Z] [CompactSpace Z] [IsManifold IZ ∞ Z]
+
+variable {EB : Type*} [NormedAddCommGroup EB] [InnerProductSpace ℝ EB]
+  [ChartedSpace EB B] {f : B → ℝ}
+
+/-- **The step across one critical level.** Let `p : M → B` have a smooth atlas `A` with compact
+fibre `Z` and structure group `K`, a path-connected clopen set of diffeomorphisms of `Z` for the
+weak Whitney topology, such as `SymplecticGeometry.diffPlus` for an oriented $S^2$-bundle, over a
+compact surface `B`. Let `f : B → ℝ` be smooth and `D i` open sets with `c i < f` on `D i` and
+`f ≤ c i` on the frontier of `D i`, and let `ε > 0`. Suppose that each critical point of `f` in
+`f⁻¹[a - ε, a + ε] \ ⋃ i, D i` lies on the level `a`, outside the closure of `⋃ i, D i`, and is
+nondegenerate of Morse index `0` or `1`. Then a trivialization of `p` over a set containing
+`{f ≤ a - ε} \ ⋃ i, D i`, smooth with a smooth inverse and with coordinate changes with the
+charts of `A` in `K`, gives one with the same properties over a set containing
+`{f ≤ a + ε} \ ⋃ i, D i`. -/
+theorem exists_trivialization_sublevel_diff_of_critical [FiniteDimensional ℝ EB] [CompactSpace B]
+    [IsManifold 𝓘(ℝ, EB) ∞ B] [T2Space B] (hdim : Module.finrank ℝ EB = 2)
+    (hA : A.IsContMDiff ∞ 𝓘(ℝ, EB) IZ I) (hAK : A.HasStructureGroup K)
+    (hKc : IsClopen (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z))) (hKp : IsPathConnected (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z)))
+    (hf : ContMDiff 𝓘(ℝ, EB) 𝓘(ℝ) ∞ f) {ι : Type*} {D : ι → Set B} {c : ι → ℝ}
+    (hD : ∀ i, IsOpen (D i)) (hDc : ∀ i, ∀ y ∈ D i, c i < f y)
+    (hDfr : ∀ i, ∀ z ∈ frontier (D i), f z ≤ c i) {a ε : ℝ} (hε : 0 < ε)
+    (hcrit : ∀ x ∉ ⋃ i, D i, a - ε ≤ f x → f x ≤ a + ε → mfderiv 𝓘(ℝ, EB) 𝓘(ℝ) f x = 0 →
+      f x = a ∧ x ∉ closure (⋃ i, D i) ∧ IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, EB) f x ∧
+        (manifoldMorseIndex 𝓘(ℝ, EB) f x = 0 ∨ manifoldMorseIndex 𝓘(ℝ, EB) f x = 1))
+    (e : Trivialization Z p) (hae : f ⁻¹' Iic (a - ε) \ ⋃ i, D i ⊆ e.baseSet)
+    (he : ContMDiffOn I (𝓘(ℝ, EB).prod IZ) ∞ e e.source)
+    (he_symm : ContMDiffOn (𝓘(ℝ, EB).prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (heK : e.CoordChangeMem A K) :
+    ∃ e' : Trivialization Z p, f ⁻¹' Iic (a + ε) \ ⋃ i, D i ⊆ e'.baseSet ∧
+      ContMDiffOn I (𝓘(ℝ, EB).prod IZ) ∞ e' e'.source ∧
+      ContMDiffOn (𝓘(ℝ, EB).prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
+      e'.CoordChangeMem A K := by
+  classical
+  have := A.isProperMap_proj.compactSpace
+  have hK : IsOpen (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z)) := hKc.isOpen
+  set W := ⋃ i, D i
+  have hWo : IsOpen W := isOpen_iUnion hD
+  -- Morse charts at the critical points of level `a` off `W`, and a descending flow.
+  obtain ⟨φ, hdisj, Φ, hΦ, -, -, δ₀, ⟨hδ₀, hδ₀ε⟩, hδ₀'⟩ :=
+    exists_morseChart_flow_mapsTo_sublevel_union_cells hf hWo
+      (forall_exists_subset_frontier_lt_iUnion hDc hDfr) hε
+      (fun x hx h₁ h₂ hd ↦ (hcrit x hx h₁ h₂ hd).1)
+      (fun x hx hfx hd ↦ (hcrit x hx (by linarith) (by linarith) hd).2.2.1)
+  set P := ↥(criticalPoints 𝓘(ℝ, EB) f ∩ (f ⁻¹' {a} \ W))
+  have hP (q : P) := hcrit q q.prop.2.2 (by rw [mem_singleton_iff.1 q.prop.2.1]; linarith)
+    (by rw [mem_singleton_iff.1 q.prop.2.1]; linarith)
+    (mem_criticalPoints_iff_mfderiv_eq_zero.1 q.prop.1)
+  have : Finite P := Set.Finite.to_subtype <|
+    finite_criticalPoints_inter_of_forall_isManifoldNondegenerateCriticalPoint
+      (hf.of_le (by simp)) ((isClosed_singleton.preimage hf.continuous).sdiff hWo).isCompact
+      fun x hx ↦ (hP ⟨x, hx⟩).2.2.1
+  -- Saddle charts at the points of index `1`, inside a chart of `A` and off the closure of `W`.
+  set Q := {q : P // manifoldMorseIndex 𝓘(ℝ, EB) f q = 1}
+  have hs (q : P) : IsOpen ((A.trivAt q).baseSet ∩ (closure W)ᶜ) :=
+    (A.trivAt q).open_baseSet.inter isClosed_closure.isOpen_compl
+  choose ψ hψs hψ hψ_symm hfψ ρ hρ hρt hcell using fun q : Q ↦
+    (φ q.val).exists_saddleChart_subset_image_closedBall_negativeExtend hdim q.prop (hs q.val)
+      ⟨A.mem_baseSet_trivAt q.val, (hP q.val).2.1⟩
+  obtain ⟨ρ₀, hρ₀, hρ₀ρ⟩ : ∃ ρ₀ > 0, ∀ q, ρ₀ ≤ ρ q := by
+    rcases isEmpty_or_nonempty Q with h | h
+    · exact ⟨1, one_pos, fun q ↦ isEmptyElim q⟩
+    obtain ⟨q₀, hq₀⟩ := Finite.exists_min ρ
+    exact ⟨ρ q₀, hρ q₀, hq₀⟩
+  -- The depth `δ` of the band below the level.
+  set δ := min δ₀ (ρ₀ ^ 2 / 2)
+  have hδ : 0 < δ := lt_min hδ₀ (by positivity)
+  have hδρ₀ : δ < ρ₀ ^ 2 := (min_le_right _ _).trans_lt (by linarith [sq_pos_of_pos hρ₀])
+  have hδρ (q : Q) : δ ≤ ρ q ^ 2 := hδρ₀.le.trans (pow_le_pow_left₀ hρ₀.le (hρ₀ρ q) 2)
+  obtain ⟨hT, hO⟩ := hδ₀' δ hδ (min_le_left _ _)
+  -- The band step from `a - ε` to `a - δ`.
+  obtain ⟨e₁, he₁b, he₁, he₁_symm, he₁K⟩ := exists_trivialization_sublevel_diff hA hAK hK hf hD
+    hDc hDfr (a := a - ε) (b := a - δ) (by linarith [min_le_left δ₀ (ρ₀ ^ 2 / 2)])
+    (fun x hx h₁ h₂ hd ↦ by linarith [(hcrit x hx h₁ (by linarith) hd).1]) e hae he he_symm heK
+  -- The index-`1` step, adding the descending arcs.
+  set arc : Q → Set B := fun q ↦ (ψ q).source ∩ ψ q ⁻¹' {u | ‖u‖ ^ 2 ≤ δ ∧ u 1 = 0}
+  obtain ⟨e₂, he₂b, he₂, he₂_symm, he₂K⟩ := exists_trivialization_union_descendingArcs hA hAK
+    hKc hKp ψ hψ hψ_symm
+    (fun q q' hqq' ↦ (hdisj fun h ↦ hqq' (Subtype.ext h)).mono
+      (((hψs q).trans inter_subset_left).trans subset_closure)
+      (((hψs q').trans inter_subset_left).trans subset_closure))
+    (fun k q ↦ disjoint_left.2 fun y hyk hyq ↦
+      (hψs q hyq).2.2 (subset_closure (mem_iUnion.2 ⟨k, hyk⟩)))
+    hδ hρ₀ hδρ₀ (fun q ↦ (Metric.closedBall_subset_closedBall (hρ₀ρ q)).trans (hρt q))
+    (fun q y hy ↦ by rw [hfψ q y hy, mem_singleton_iff.1 q.val.prop.2.1])
+    (b := fun q ↦ q.val.val) (fun q ↦ (hψs q).trans (inter_subset_right.trans inter_subset_left))
+    e₁ he₁b he₁ he₁_symm he₁K
+  -- The index-`0` step, adding the minima; the set it extends from is closed.
+  have harc (q : Q) : IsClosed (arc q) := by
+    have hsub : {u : EuclideanSpace ℝ (Fin 2) | ‖u‖ ^ 2 ≤ δ ∧ u 1 = 0} ⊆
+        Metric.closedBall 0 (ρ q) := fun u hu ↦ mem_closedBall_zero_iff.2 <|
+      (pow_le_pow_iff_left₀ (norm_nonneg _) (hρ q).le two_ne_zero).1 (hu.1.trans (hδρ q))
+    have hcl : IsClosed {u : EuclideanSpace ℝ (Fin 2) | ‖u‖ ^ 2 ≤ δ ∧ u 1 = 0} :=
+      (isClosed_le (continuous_norm.pow 2) continuous_const).inter
+        (isClosed_eq ((continuous_apply 1).comp (PiLp.continuous_ofLp 2 _)) continuous_const)
+    rw [show arc q = _ from ((ψ q).symm_image_eq_source_inter_preimage
+      (hsub.trans (hρt q))).symm]
+    exact ((isCompact_closedBall 0 (ρ q)).of_isClosed_subset hcl hsub).image_of_continuousOn
+      ((ψ q).continuousOn_symm.mono (hsub.trans (hρt q))) |>.isClosed
+  obtain ⟨e₃, he₃b, he₃, he₃_symm, he₃K⟩ := exists_trivialization_union_of_finite hA hAK
+    (((isClosed_Iic.preimage hf.continuous).sdiff hWo).union (isClosed_iUnion_of_finite harc))
+    (finite_range fun q : {q : P // manifoldMorseIndex 𝓘(ℝ, EB) f q = 0} ↦ (q.val : B))
+    e₂ he₂b he₂ he₂_symm he₂K
+  -- The flow carries `{f ≤ a + ε} \ W` into the new base set, which contains every cell.
+  obtain ⟨T₀, -, hT₀⟩ := hO e₃.baseSet e₃.open_baseSet (fun y hy ↦ he₃b (Or.inl (Or.inl hy)))
+    fun q ↦ by
+      rcases (hP q).2.2.2 with h0 | h1
+      · rw [(φ q).image_closedBall_negativeExtend_of_manifoldMorseIndex_eq_zero h0
+          (Real.sqrt_nonneg _), singleton_subset_iff]
+        exact he₃b (Or.inr ⟨⟨q, h0⟩, rfl⟩)
+      · exact (hcell ⟨q, h1⟩ δ hδ.le (hδρ _) (hT q)).trans_subset fun y hy ↦
+          he₃b (Or.inl (Or.inr (mem_iUnion.2 ⟨⟨q, h1⟩, hy⟩)))
+  obtain ⟨e', he'b, he', he'_symm, he'K⟩ :=
+    exists_trivialization_flow_preimage hA hAK hK Φ hΦ T₀ e₃ he₃ he₃_symm he₃K
+  exact ⟨e', fun x hx ↦ he'b ▸ hT₀ hx, he', he'_symm, he'K⟩
+
+end CriticalLevel
 
 end SymplecticGeometry
 

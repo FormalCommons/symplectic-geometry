@@ -33,6 +33,9 @@ squares of the Morse index `λ`.
   source of `φ`, smooth with a smooth inverse, in which `f = f x - u₀² + u₁²` and in which the
   descending cell of radius `√(2δ)` is the arc `{‖u‖² ≤ δ, u₁ = 0}`. These are the charts of
   `SymplecticGeometry.exists_trivialization_union_descendingArcs`.
+* `TauCeti.MorseChart.exists_saddleChart_subset_image_closedBall_negativeExtend`: the same with
+  the source of `ψ` inside a given open neighbourhood of `x`, and a radius `ρ` such that the
+  description of the cell holds for `δ ≤ ρ²`.
 
 The last proof follows that of Tau Ceti's
 `TauCeti.IsManifoldNondegenerateCriticalPoint.exists_saddle_chart_of_finrank_eq_two` for the
@@ -210,6 +213,56 @@ theorem exists_saddleChart_image_closedBall_negativeExtend (hdim : Module.finran
     rw [hψ]
     refine ⟨fun H ↦ H _ (by rw [h1]), fun H k hk ↦ ?_⟩
     rwa [show k = (finCongr hdim).symm 1 from Fin.ext (by have := k.isLt; omega)]
+
+omit [FiniteDimensional ℝ E] in
+/-- A saddle chart at a critical point `x` of index `1` on a surface, attached to a Morse chart
+`φ` at `x`, smooth with a smooth inverse and with source inside the source of `φ` and inside a
+given open neighbourhood `s` of `x`: in the chart
+`f = f x - u₀² + u₁²`, its target contains a closed ball of radius `ρ > 0`, and for
+`0 ≤ δ ≤ ρ²` such that the ball of radius `√(2δ)` in the coordinates of negative weight lies
+in the target of `φ`, the descending cell of `φ` of that radius is the arc
+`{‖u‖² ≤ δ, u₁ = 0}`. -/
+theorem exists_saddleChart_subset_image_closedBall_negativeExtend
+    (hdim : Module.finrank ℝ E = 2) (hindex : manifoldMorseIndex 𝓘(ℝ, E) f x = 1) {s : Set M}
+    (hs : IsOpen s) (hx : x ∈ s) :
+    ∃ ψ : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin 2)),
+      ψ.source ⊆ φ.toChart.source ∩ s ∧
+      ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) ∞ ψ ψ.source ∧
+      ContMDiffOn 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) 𝓘(ℝ, E) ∞ ψ.symm ψ.target ∧
+      (∀ y ∈ ψ.source, f y = f x - ψ y 0 ^ 2 + ψ y 1 ^ 2) ∧
+      ∃ ρ > 0, Metric.closedBall 0 ρ ⊆ ψ.target ∧ ∀ δ, 0 ≤ δ → δ ≤ ρ ^ 2 →
+        (∀ v : EuclideanSpace ℝ {i // φ.weight i < 0}, ‖v‖ ≤ √(2 * δ) →
+          φ.negativeExtend v.ofLp ∈ φ.toChart.target) →
+        (fun v : EuclideanSpace ℝ {i // φ.weight i < 0} ↦
+          φ.toChart.symm (φ.negativeExtend v.ofLp)) '' Metric.closedBall 0 √(2 * δ) =
+          ψ.source ∩ ψ ⁻¹' {u | ‖u‖ ^ 2 ≤ δ ∧ u 1 = 0} := by
+  obtain ⟨ψ₀, hsrc, hx0, hψ₀, hψ₀_symm, hfψ₀, -, hcell⟩ :=
+    φ.exists_saddleChart_image_closedBall_negativeExtend hdim hindex
+  have hxs : x ∈ ψ₀.source := hsrc ▸ φ.mem_source
+  -- The chart points over `s` form an open set `U` around `ψ₀ x = 0`.
+  set U := ψ₀.target ∩ ψ₀.symm ⁻¹' s
+  have hU : IsOpen U := ψ₀.isOpen_inter_preimage_symm hs
+  have h0U : (0 : EuclideanSpace ℝ (Fin 2)) ∈ U := by
+    refine ⟨hx0 ▸ ψ₀.map_source hxs, ?_⟩
+    rw [mem_preimage, ← hx0, ψ₀.left_inv hxs]
+    exact hx
+  obtain ⟨r, hr, hrU⟩ := Metric.isOpen_iff.1 hU 0 h0U
+  set ψ := ψ₀.restrOpen s hs
+  have hψt : ψ.target = U := by simp [ψ, U, OpenPartialHomeomorph.restrOpen_toPartialEquiv]
+  have hρU : Metric.closedBall 0 (r / 2) ⊆ U :=
+    (Metric.closedBall_subset_ball (half_lt_self hr)).trans hrU
+  refine ⟨ψ, (ψ₀.restrOpen_source s hs).trans_subset (inter_subset_inter_left _ hsrc.le),
+    hψ₀.mono (by simp [ψ]), ?_, fun y hy ↦ hfψ₀ y ?_, r / 2,
+    by positivity, hψt ▸ hρU, fun δ hδ hδρ hT ↦ ?_⟩
+  · rw [ψ₀.coe_restrOpen_symm hs, hψt]
+    exact hψ₀_symm.mono inter_subset_left
+  · rw [ψ₀.restrOpen_source s hs] at hy
+    exact hy.1
+  rw [hcell δ hδ hT, ψ₀.restrOpen_source s hs, ψ₀.coe_restrOpen hs]
+  refine Subset.antisymm (fun y ⟨hy, hyδ⟩ ↦ ⟨⟨hy, ?_⟩, hyδ⟩) fun y hy ↦ ⟨hy.1.1, hy.2⟩
+  have hyU : ψ₀ y ∈ U := hρU <| mem_closedBall_zero_iff.2 <|
+    (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 (hyδ.1.trans hδρ)
+  simpa [ψ₀.left_inv hy] using hyU.2
 
 end MorseChart
 
