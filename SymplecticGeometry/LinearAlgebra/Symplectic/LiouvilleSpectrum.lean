@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Lie.SkewAdjoint
 public import TauCeti.Geometry.Symplectic.Lagrangian.Basic
+public import TauCeti.Geometry.Symplectic.SymplecticTransport
 public import SymplecticGeometry.LinearAlgebra.Eigenspace.SpectralSubspace
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -41,6 +42,9 @@ pairs the generalized eigenvectors of `A` for eigenvalues `λ` and `μ` to zero 
   `(0, 1)` is symplectic, and
   `TauCeti.SymplecticForm.spectralSubspace_re_mem_Ioo_le_orthogonal`: it is `ω`-orthogonal to the
   other two.
+* `TauCeti.SymplecticForm.IsSymplectomorphism.conj_sub_smul_one_mem_skewAdjointLieSubalgebra`:
+  conjugation by a linear symplectomorphism carries linear Liouville fields to linear Liouville
+  fields.
 * `TauCeti.SymplecticForm.spectralSubspace_re_eq_one_eq_bot` and
   `TauCeti.SymplecticForm.isInternal_spectralSubspace_re`: if `A` has no eigenvalue on the
   imaginary axis, it has none of real part `1`, and the three spectral subspaces form an internal
@@ -197,6 +201,20 @@ theorem spectralSubspace_re_mem_Ioo_le_orthogonal
       (fun z (hz : z.re < 0) (h : (1 - z).re ∈ Set.Ioo 0 1) => by simp at h; linarith) hv hw)
     (fun _ hw => mem_orthogonal_iff.2 fun _ hv => apply_eq_zero_of_mem_spectralSubspace hA
       (fun z (hz : 1 < z.re) (h : (1 - z).re ∈ Set.Ioo 0 1) => by simp at h; linarith) hv hw)
+
+/-- A linear symplectomorphism `Φ` from `ω` to `ω'` carries each endomorphism `A` with
+`A - c • 1` in the symplectic Lie algebra of `ω` to an endomorphism `Φ ∘ A ∘ Φ⁻¹` with
+`Φ ∘ A ∘ Φ⁻¹ - c • 1` in that of `ω'`. For `c = ½` these are the linear Liouville fields. -/
+theorem IsSymplectomorphism.conj_sub_smul_one_mem_skewAdjointLieSubalgebra {W : Type*}
+    [AddCommGroup W] [Module ℝ W] {ω' : SymplecticForm W} {Φ : V ≃ₗ[ℝ] W}
+    (hΦ : ω.IsSymplectomorphism ω' Φ) {c : ℝ}
+    (hA : A - c • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm) :
+    Φ.conj A - c • 1 ∈ skewAdjointLieSubalgebra ω'.toBilinForm := by
+  have he : ω'.toBilinForm.compl₁₂ (Φ : V →ₗ[ℝ] W) Φ = ω.toBilinForm :=
+    LinearMap.ext₂ fun v w => hΦ.apply v w
+  have h := ((skewAdjointLieSubalgebraEquiv _ Φ) ⟨_, he ▸ hA⟩).property
+  rwa [skewAdjointLieSubalgebraEquiv_apply, LinearEquiv.lieConj_apply, map_sub, map_smul,
+    Module.End.one_eq_id, LinearEquiv.conj_id, ← Module.End.one_eq_id] at h
 
 section Hyperbolic
 

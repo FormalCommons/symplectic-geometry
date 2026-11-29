@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Shift
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Prod
 import TauCeti.Analysis.Calculus.ContDiff.Prod
@@ -92,16 +93,6 @@ private theorem leafPoint_eq (χ : ℝ → ℝ → ℝ) :
     leafPoint χ = fun y ↦ (Function.uncurry χ y ^ 2, y.2 ^ 2) :=
   funext fun y ↦ by rw [leafPoint_def, Function.uncurry_apply_pair]
 
-/-- On a product of open intervals where `∂χ/∂ℓ > 0`, each `χ · r` is strictly increasing. No
-regularity is assumed: a nonzero derivative already makes `χ · r` differentiable there. -/
-private theorem strictMonoOn_shapeFamily
-    (hmono : ∀ ℓ ∈ Ioo ℓ₀ ℓ₁, ∀ r ∈ Ioo r₁ r₂, 0 < deriv (fun ℓ' ↦ χ ℓ' r) ℓ)
-    {r : ℝ} (hr : r ∈ Ioo r₁ r₂) : StrictMonoOn (fun ℓ ↦ χ ℓ r) (Ioo ℓ₀ ℓ₁) :=
-  strictMonoOn_of_deriv_pos (convex_Ioo _ _)
-    (fun ℓ hℓ ↦
-      (differentiableAt_of_deriv_ne_zero (hmono ℓ hℓ r hr).ne').continuousAt.continuousWithinAt)
-    fun ℓ hℓ ↦ hmono ℓ (by rwa [interior_Ioo] at hℓ) r hr
-
 /-- The positivity of `r` and of `χ ℓ r` that the criterion gives. -/
 private theorem forall_pos_of_isConvexShapeAt
     (hconv : ∀ ℓ ∈ Ioo ℓ₀ ℓ₁, ∀ r ∈ Ioo r₁ r₂, IsConvexShapeAt (χ ℓ) r) :
@@ -123,7 +114,8 @@ private theorem injOn_leafPoint
   have h0 := (hpos ℓ hℓ r hr).2
   have h1 := (hpos ℓ' hℓ' r hr').2
   have hχχ : χ ℓ r = χ ℓ' r := by nlinarith [h.1]
-  exact Prod.ext ((strictMonoOn_shapeFamily hmono hr).injOn hℓ hℓ' hχχ) rfl
+  have hmonoℓ := StrictMonoOn.of_forall_deriv_pos (convex_Ioo _ _) fun ℓ hℓ ↦ hmono ℓ hℓ r hr
+  exact Prod.ext (hmonoℓ.injOn hℓ hℓ' hχχ) rfl
 
 /-- At `x = (ℓ, r)` with `χ ℓ r`, `r` and `∂χ/∂ℓ` nonzero, the leaf map
 `(ℓ, r) ↦ (χ ℓ r ², r ²)` has the invertible differential
@@ -397,10 +389,8 @@ private theorem injOn_graphPoint
   rintro ⟨u, s⟩ ⟨hu, hs⟩ ⟨u', s'⟩ ⟨hu', hs'⟩ h
   rw [graphPoint_mk, graphPoint_mk, Prod.mk.injEq] at h
   obtain ⟨rfl, h⟩ := h
-  have hanti := strictMonoOn_shapeFamily (χ := fun u s ↦ -T u s) (fun u hu s hs ↦ by
-    rw [deriv.fun_neg]
-    exact neg_pos.2 (hmono u hu s hs)) hs
-  exact Prod.ext (hanti.injOn hu hu' (by rw [h])) rfl
+  have hanti := StrictAntiOn.of_forall_deriv_neg (convex_Ioo _ _) fun u hu ↦ hmono u hu s hs
+  exact Prod.ext (hanti.injOn hu hu' h) rfl
 
 /-- At `(u, s)` with `∂T/∂u ≠ 0`, the map `(u, s) ↦ (s, T u s)` has the invertible differential
 `(a, b) ↦ (b, a ∂T/∂u + b ∂T/∂s)`, whose inverse has first component

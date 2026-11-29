@@ -9,7 +9,9 @@ public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Mobius
+public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
+import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 import SymplecticGeometry.Geometry.Diffeomorphism.LieGroup
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
@@ -55,6 +57,8 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
   `ℝ`, for every `n`, and so continuous (`OnePoint.instContinuousSMulCircle`).
 * `SymplecticGeometry.diffeomorphSmul_circle_mem_rotationSubgroup`: each rotation by an element
   of the circle lies in `rotationSubgroup`.
+* `OnePoint.isOrientationPreservingAt_circle_smul`: each rotation preserves the complex
+  orientation `SymplecticGeometry.complexCurveOrientation` of the sphere.
 * `SymplecticGeometry.continuous_circleRotationHom` and
   `SymplecticGeometry.continuous_circleMobiusHom`: the rotations depend continuously on `u`, for
   the weak Whitney topology.
@@ -240,6 +244,17 @@ theorem diffeomorphSmul_circle_mem_rotationSubgroup (u : Circle) :
 theorem diffeomorphSmul_circle_mem_mobiusSubgroup (u : Circle) :
     Diffeomorph.smul (𝓡 1) 𝓘(ℝ, ℂ) ∞ u ∈ mobiusSubgroup :=
   rotationSubgroup_le_mobiusSubgroup (diffeomorphSmul_circle_mem_rotationSubgroup u)
+
+/-- **The rotations preserve the complex orientation** of the sphere, at every point: they are
+Möbius transformations, which lie in `diffPlus`. -/
+theorem _root_.OnePoint.isOrientationPreservingAt_circle_smul (u : Circle) (x : OnePoint ℂ) :
+    TauCeti.Manifold.Orientation.IsOrientationPreservingAt
+      (complexCurveOrientation ℂ (OnePoint ℂ)) (complexCurveOrientation ℂ (OnePoint ℂ))
+      (u • · : OnePoint ℂ → OnePoint ℂ) x := by
+  have := mobiusSubgroup_le_diffPlus (diffeomorphSmul_circle_mem_mobiusSubgroup u)
+  rw [diffPlus_eq_orientationPreservingSubgroup_complexCurveOrientation,
+    Diffeomorph.mem_orientationPreservingSubgroup_iff] at this
+  exact this x
 
 /-- The rotations of the sphere by the circle, as a homomorphism into `rotationSubgroup`: `u` goes
 to the diffeomorphism `x ↦ u • x`. -/

@@ -31,6 +31,8 @@ orientation meets direct sums and short exact sequences of complex-linear maps.
   is the product of the orientations of `J₁` and `J₂`.
 * `TauCeti.AlmostComplexStructure.orientation_eq_of_apply_one_eq`: in real dimension two, a
   basis `(e, J e)` induces the orientation of `J`.
+* `Module.Basis.orientation_eq_complexOrientation_of_apply_one_eq_I_smul`: on a complex line, a
+  real basis `(e, i e)` induces the canonical orientation of the complex vector space.
 * `TauCeti.AlmostComplexStructure.shortExact_orientation`: for a short exact sequence of
   complex-linear maps, Tau Ceti's `Orientation.shortExact` induces the orientation of the middle
   structure from those of the outer ones.
@@ -141,6 +143,21 @@ theorem orientation_eq_of_apply_one_eq (J : AlmostComplexStructure V) (hV : finr
   rw [orientation_eq_complexOrientation, ← Orientation.reindex_trans, ← hc,
     Basis.orientation_reindex, c.complexOrientation_eq_reindex h1]
   -- Both sides reindex the same orientation along equal equivalences of index types.
+  rfl
+
+/-- On a complex line `E`, a real basis `(e, i e)` induces the canonical orientation
+`TauCeti.complexOrientation E` of `E`, reindexed to `Fin 2`. -/
+theorem _root_.Module.Basis.orientation_eq_complexOrientation_of_apply_one_eq_I_smul
+    {E : Type*} [AddCommGroup E] [Module ℂ E] [Module ℝ E] [IsScalarTower ℝ ℂ E]
+    [FiniteDimensional ℂ E] (h : finrank ℂ E = 1) (c : Basis (Fin 2) ℝ E)
+    (hc : c 1 = Complex.I • c 0) :
+    c.orientation = Orientation.reindex ℝ E (finCongr (by rw [h])) (complexOrientation E) := by
+  have := FiniteDimensional.trans ℝ ℂ E
+  have hE : finrank ℝ E = 2 := by rw [finrank_real_eq_two_mul_finrank_complex, h]
+  rw [orientation_eq_of_apply_one_eq (ofComplexModule E) hE c
+      (by rw [hc, ofComplexModule_apply]),
+    orientation_ofComplexModule, ← Orientation.reindex_trans]
+  -- Both sides reindex the same orientation along casts between the same index types.
   rfl
 
 /-- Let `0 → U → V → W → 0` be a short exact sequence whose maps are complex linear for almost

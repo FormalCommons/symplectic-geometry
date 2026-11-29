@@ -12,6 +12,7 @@ public import TauCeti.Topology.FiberBundle.Associated.Section
 public import TauCeti.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import Mathlib.Geometry.Manifold.Algebra.SMul
+public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
@@ -78,6 +79,11 @@ smoothness proof here follows.
 * `TauCeti.AssociatedBundle.coe_mfderivMkEquiv_apply`: `mfderivMkEquiv` is that derivative.
 * `TauCeti.AssociatedBundle.mfderivMkEquiv_smul_apply`: the isomorphism at `op g • p` is that at
   `p` after the derivative at `v` of `w ↦ g • w`.
+* `TauCeti.AssociatedBundle.apply_mfderivMkEquiv`: a form evaluated on images of `mfderivMkEquiv`
+  at `p` is its pull-back along `w ↦ [p, w]`, evaluated at `v`.
+* `TauCeti.AssociatedBundle.isPositive_mpullback_mk`: if `G` acts by maps that preserve an
+  orientation of `F`, a top form whose pull-back along the fibre inclusion of the chart at `b` is
+  positive has a positive pull-back along `w ↦ [p, w]` for every `p` over `b`.
 * `TauCeti.AssociatedBundle.fixedPointVerticalEquiv_mk`: for an intertwining `L`, it sends
   `[p, e]` to `mfderivMkEquiv` at `p` of `L e`, for every `p`.
 * `TauCeti.AssociatedBundle.coe_fixedPointVerticalEquiv_apply_of_mem`: its form in a
@@ -311,6 +317,70 @@ theorem mfderivMkEquiv_smul_apply (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {
   -- `h` is `w ↦ g • w` by definition, and `ContinuousLinearMap.comp_apply` does not match, since
   -- the tangent spaces of `F` at `v` and at `h v` agree only by definition.
   exact key _ (hv g) _
+
+end TauCeti.AssociatedBundle
+
+/-! ### Forms on the vertical space along the section -/
+
+namespace TauCeti.AssociatedBundle
+
+variable {n : ℕ∞ω}
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*} [TopologicalSpace HB]
+  {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] {HF : Type*} [TopologicalSpace HF]
+  {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F] [ChartedSpace HF F]
+  {EG : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG] {HG : Type*} [TopologicalSpace HG]
+  {IG : ModelWithCorners ℝ EG HG} {G : Type*} [Group G] [TopologicalSpace G] [ChartedSpace HG G]
+  {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
+  [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P]
+  [MulAction G F] [ContinuousSMul G F] {v : F}
+  [ContMDiffSMul IG IF n G F] [ContMDiffFiberBundle n G P IB IG]
+
+/-- **A form on the images of `mfderivMkEquiv`.** A form on the charted total space of the
+associated bundle, evaluated at the value of the section through the fixed point `v` on vectors
+`mfderivMkEquiv IB IG hn hv p (u i)`, is the pull-back of the form along `w ↦ [p, w]`, evaluated
+at `v` on the vectors `u i`. -/
+theorem apply_mfderivMkEquiv (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} (p : P b) {k : ℕ}
+    (τ : RoughForm (IB.prod IF) (ManifoldTotalSpace F (AssociatedBundle G P F)) ℝ k)
+    (u : Fin k → TangentSpace IF v) :
+    τ (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, fixedPointSection G P hv b⟩)
+        (fun i ↦ (mfderivMkEquiv IB IG hn hv p (u i) : TangentSpace (IB.prod IF)
+          (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
+            ⟨b, fixedPointSection G P hv b⟩))) =
+      mpullback IF (IB.prod IF) (fun w : F ↦
+        ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩) τ v u := by
+  simp only [coe_mfderivMkEquiv_apply]
+  rw [TauCeti.mpullback_apply, fixedPointSection_eq_mk hv p]
+
+include IG in
+/-- **Positivity on the fibre does not depend on the frame.** Let `o` be an orientation of `F`
+that every `w ↦ g • w` preserves. If a top form on the charted total space of the associated
+bundle pulls back along the fibre inclusion over `b` of the chart at `b` of
+`TauCeti.ManifoldTotalSpace.mapFiberAtlas` to a form positive for `o`, then it also pulls back to
+one along `w ↦ [p, w]`, for every point `p` of the fibre of `P` over `b`. -/
+theorem isPositive_mpullback_mk [FiniteDimensional ℝ EF] [IsManifold IF 1 F] (hn : n ≠ 0)
+    {k : ℕ} [NeZero k] {o : Manifold.Orientation IF F (Fin k)}
+    (ho : ∀ (g : G) (x : F), Manifold.Orientation.IsOrientationPreservingAt o o (g • · : F → F) x)
+    {τ : RoughForm (IB.prod IF) (ManifoldTotalSpace F (AssociatedBundle G P F)) ℝ k} {b : B}
+    (hτ : o.IsPositive (mpullback IF (IB.prod IF)
+      (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).fiberInclusionMap
+        ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).mem_baseSet_trivAt b)) τ))
+    (p : P b) :
+    o.IsPositive (mpullback IF (IB.prod IF) (fun w : F ↦
+        ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩) τ) := by
+  have := contMDiffFiberBundle (n := n) (G := G) (P := P) (F := F) (IB := IB) (IF := IF) IG
+  set g := (trivializationAt G P b ⟨b, p⟩).2
+  have hc : (fun w : F ↦
+      ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩) =
+      ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).fiberInclusionMap
+        ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).mem_baseSet_trivAt b) ∘
+        Diffeomorph.smul IG IF n g :=
+    funext fun w ↦ (fiberInclusionMap_trivAt_mapFiberAtlas_smul p w).symm
+  have he := (ManifoldTotalSpace.isContMDiff_mapFiberAtlas (n := n) (F := F)
+    (E := AssociatedBundle G P F) (IB := IB) (IF := IF)).mdifferentiable_trivAt hn b
+  rw [hc, mpullback_comp ((Diffeomorph.smul IG IF n g).contMDiff.mdifferentiable hn)
+    (Trivialization.mdifferentiable_fiberInclusionMap he _)]
+  exact hτ.mpullback (ho g)
 
 end TauCeti.AssociatedBundle
 
