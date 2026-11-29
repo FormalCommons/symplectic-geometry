@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Analysis.Calculus.JointImplicitFunction
 
@@ -28,7 +28,7 @@ of the implicit function of `f u' r' = R`:
   `(z, w) ↦ (∂f/∂r (u, r))⁻¹ • (w - D_u f (u, r) z)`.
 * `ContDiffAt.hasStrictDerivAt_right_of_local_left_inverse`,
   `ContDiffAt.deriv_right_of_local_left_inverse`: `∂g/∂R (u, f u r) = (∂f/∂r (u, r))⁻¹`, also
-  for `E` not complete. This is Mathlib's `HasStrictDerivAt.to_local_left_inverse` for the
+  for `E` not complete. This is `ContDiffAt.hasStrictDerivAt_of_local_left_inverse` for the
   slice `f u`.
 * `ContDiffAt.hasStrictDerivAt_left_of_local_left_inverse`,
   `ContDiffAt.deriv_left_of_local_left_inverse`: for `E = 𝕂`,
@@ -105,9 +105,8 @@ has the strict derivative `(∂f/∂r (u, r))⁻¹` at `f u r`. -/
 theorem hasStrictDerivAt_right_of_local_left_inverse (hf : ContDiffAt 𝕂 n (uncurry f) (u, r))
     (hn : n ≠ 0) (hr : deriv (f u) r ≠ 0) (hg : ∀ᶠ p in 𝓝 (u, r), g p.1 (f p.1 p.2) = p.2) :
     HasStrictDerivAt (g u) (deriv (f u) r)⁻¹ (f u r) :=
-  have hfu : ContDiffAt 𝕂 n (f u) r := hf.comp r (contDiffAt_const.prodMk contDiffAt_id)
-  (hfu.hasStrictDerivAt (hfu.differentiableAt hn).hasDerivAt hn).to_local_left_inverse
-    (g := g u) hr ((continuousAt_const.prodMk continuousAt_id).eventually hg)
+  (hf.comp r (contDiffAt_const.prodMk contDiffAt_id)).hasStrictDerivAt_of_local_left_inverse hn hr
+    ((continuousAt_const.prodMk continuousAt_id).eventually hg)
 
 /-- Under the hypotheses of `ContDiffAt.uncurry_of_local_left_inverse`, with `E` not necessarily
 complete, `∂g/∂R (u, f u r) = (∂f/∂r (u, r))⁻¹`. -/
