@@ -925,46 +925,36 @@ theorem exists_periodic_parallelTransportIn_eq (hn : 1 ≤ n) (hf : ContMDiff I 
   have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
   have hc' := hc.of_le hnm'
   have hγ' := hγ.of_le hnm'
-  -- The curve `c` followed by `γ`, both flattened at their ends.
-  set c₁ := c ∘ Real.smoothTransition with hc₁_def
-  set c₂ := γ ∘ Real.smoothTransition with hc₂_def
-  have hc₁ : ContMDiff 𝓘(ℝ, ℝ) J m c₁ := hc.comp Real.smoothTransition.contDiff.contMDiff
-  have hc₂ : ContMDiff 𝓘(ℝ, ℝ) J m c₂ := hγ.comp Real.smoothTransition.contDiff.contMDiff
-  have hy₁ : ∀ t, 1 ≤ t → c₁ t = γ 0 := fun t ht ↦ by
-    rw [hc₁_def, comp_apply, Real.smoothTransition.one_of_one_le ht, hcγ]
-  have hy₂ : ∀ t ≤ 0, c₂ t = γ 0 := fun t ht ↦ by
-    rw [hc₂_def, comp_apply, Real.smoothTransition.zero_of_nonpos ht]
-  have hc₁0 : c₁ 0 = c 0 := by rw [hc₁_def, comp_apply, Real.smoothTransition.zero]
-  have hcc0 : curveConcat c₁ c₂ 0 = c 0 := by
-    rw [curveConcat_of_le (by norm_num), mul_zero, hc₁0]
-  have hcc1 : curveConcat c₁ c₂ 1 = c 1 := by
-    rw [curveConcat_of_lt (by norm_num), hc₂_def, comp_apply,
-      show (3 * 1 - 2 : ℝ) = 1 by norm_num, Real.smoothTransition.one, hγ₁, hcγ]
-  -- The loop `δ`: along `c`, around `γ`, and back along `c`.
-  obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ := hD.exists_periodic_parallelTransport_eq hn hf hfp hnm
-    (hc₁.curveConcat hc₂ hy₁ hy₂) hc hcc0 hcc1
-  refine ⟨δ, hδ, hδp, hδ0.trans hcc0, fun v ↦ ?_⟩
-  set x := e.toOpenPartialHomeomorph.symm (c 0, v) with hx_def
-  have hx : f x = c 0 := e.proj_symm_apply' he
-  set y := hD.parallelTransport c 0 1 x
-  have hy : f y = γ 0 := (hD.apply_parallelTransport hn hf hfp hc' hx 1).trans hcγ
-  have hz : f (hD.parallelTransport γ 0 1 y) = c 1 :=
-    (hD.apply_parallelTransport hn hf hfp hγ' hy 1).trans (hγ₁.trans hcγ.symm)
-  set z := hD.parallelTransport c 1 0 (hD.parallelTransport γ 0 1 y)
-  have hz0 : f z = c 0 := hD.apply_parallelTransport hn hf hfp hc' hz 0
-  -- Transport along `δ` is transport along `c`, then along `γ`, then back along `c`.
-  have hδx : hD.parallelTransport δ 0 1 x = z := by
-    rw [hδT x (hx.trans hcc0.symm), hD.parallelTransport_curveConcat hn hf hfp
-      (hc₁.of_le hnm') (hc₂.of_le hnm') hy₁ hy₂ (hx.trans hc₁0.symm),
-      hD.parallelTransport_comp_smoothTransition hn hf hfp hc',
-      hD.parallelTransport_comp_smoothTransition hn hf hfp hγ']
-  have h₁ : e.toOpenPartialHomeomorph.symm (c 0, (e z).2) = z := by
-    rw [← hz0]; exact e.symm_apply_mk_proj (e.mem_source.2 (hz0 ▸ he))
-  have h₂ : e'.toOpenPartialHomeomorph.symm (γ 0, (e' y).2) = y := by
-    rw [← hy]; exact e'.symm_apply_mk_proj (e'.mem_source.2 (hy ▸ he'))
-  rw [parallelTransportIn_def, parallelTransportIn_def, hδ0, hcc0, ← hx_def, hδx, h₁,
-    hD.parallelTransport_parallelTransport hn hf hfp hc' hz, parallelTransport_self,
-    parallelTransportIn_def, parallelTransportIn_def, ← hx_def, h₂]
+  obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ :=
+    hD.exists_periodic_parallelTransport_parallelTransport_eq hn hf hfp hnm hc hγ hγ₁ hcγ
+  have hδ1 : δ 1 = c 0 := by simpa using (hδp 0).trans hδ0
+  have hδe0 : δ 0 ∈ e.baseSet := hδ0 ▸ he
+  have hδe1 : δ 1 ∈ e.baseSet := hδ1 ▸ he
+  have hc1 : c 1 ∈ e'.baseSet := hcγ ▸ he'
+  have hγ1 : γ 1 ∈ e'.baseSet := hγ₁ ▸ he'
+  -- The fibre inclusion of a trivialization depends only on the point of the base.
+  have hfim : ∀ (e₀ : Trivialization Z f) {b b' : B} (hb : b ∈ e₀.baseSet)
+      (hb' : b' ∈ e₀.baseSet), b = b' → e₀.fiberInclusionMap hb = e₀.fiberInclusionMap hb' := by
+    rintro e₀ b _ hb hb' rfl
+    rfl
+  refine ⟨δ, hδ, hδp, hδ0, fun v ↦ (e'.leftInverse_snd_fiberInclusionMap hγ1).injective ?_⟩
+  calc e'.fiberInclusionMap hγ1
+        (hD.parallelTransportIn e e' c 0 1 (hD.parallelTransportIn e e δ 0 1 v))
+      = hD.parallelTransport c 0 1
+          (hD.parallelTransport δ 0 1 (e.fiberInclusionMap hδe0 v)) := by
+        rw [hfim e' hγ1 hc1 (hγ₁.trans hcγ.symm),
+          hD.fiberInclusionMap_parallelTransportIn hn hf hfp hc' he hc1,
+          hfim e he hδe1 hδ1.symm,
+          hD.fiberInclusionMap_parallelTransportIn hn hf hfp (hδ.of_le hnm') hδe0 hδe1]
+    _ = hD.parallelTransport γ 0 1
+          (hD.parallelTransport c 0 1 (e.fiberInclusionMap he v)) := by
+        rw [hfim e hδe0 he hδ0]
+        exact hδT _ (e.proj_fiberInclusionMap he v)
+    _ = e'.fiberInclusionMap hγ1
+          (hD.parallelTransportIn e' e' γ 0 1 (hD.parallelTransportIn e e' c 0 1 v)) := by
+        rw [hD.fiberInclusionMap_parallelTransportIn hn hf hfp hγ' he' hγ1,
+          hfim e' he' hc1 hcγ.symm,
+          hD.fiberInclusionMap_parallelTransportIn hn hf hfp hc' he hc1]
 
 end Trivialization
 
