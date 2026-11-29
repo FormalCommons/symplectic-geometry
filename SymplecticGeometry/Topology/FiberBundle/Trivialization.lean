@@ -40,6 +40,8 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
   inverse.
 * `Bundle.Trivialization.symm_apply_mk_coordChange`: reading a coordinate change from `e₁` to
   `e₂` back through the inverse of `e₂` gives the inverse of `e₁`.
+* `Bundle.Trivialization.coordChange_coordChange_self`: the coordinate change from `e₂` back to
+  `e₁` undoes the one from `e₁` to `e₂`.
 * `Bundle.Trivialization.symm_eq_coordChange_of_eq_coordChange`: the inverse of a bijection of
   the model fibre that is the coordinate change from `e₁` to `e₂` is the coordinate change back.
 * `Bundle.Trivialization.mapFiberHomeomorph`: the fibre `TauCeti.MapFiber proj b` over a point `b`
@@ -296,6 +298,14 @@ theorem symm_apply_mk_coordChange (e₁ e₂ : Trivialization F proj) {b : B} (h
   rw [e₁.mk_coordChange e₂ h₁ h₂]
   exact e₂.toOpenPartialHomeomorph.left_inv (e₂.mem_source.2 (by rwa [e₁.proj_symm_apply' h₁]))
 
+/-- Over a point `b` of the base sets of `e₁` and `e₂`, the coordinate change from `e₂` back to
+`e₁` undoes the coordinate change from `e₁` to `e₂`. -/
+@[simp]
+theorem coordChange_coordChange_self (e₁ e₂ : Trivialization F proj) {b : B}
+    (h₁ : b ∈ e₁.baseSet) (h₂ : b ∈ e₂.baseSet) (v : F) :
+    e₂.coordChange e₁ b (e₁.coordChange e₂ b v) = v := by
+  rw [e₁.coordChange_coordChange e₂ e₁ h₁ h₂, e₁.coordChange_same_apply h₁]
+
 /-- Over a point `b` of the base sets of `e₁` and `e₂`, a bijection `φ` of the model fibre that
 is the coordinate change from `e₁` to `e₂` has as its inverse the coordinate change from `e₂` to
 `e₁`. -/
@@ -303,7 +313,7 @@ theorem symm_eq_coordChange_of_eq_coordChange {e₁ e₂ : Trivialization F proj
     (h₁ : b ∈ e₁.baseSet) (h₂ : b ∈ e₂.baseSet) {φ : F ≃ F} (h : ⇑φ = e₁.coordChange e₂ b) :
     ⇑φ.symm = e₂.coordChange e₁ b := by
   funext v
-  rw [φ.symm_apply_eq, h, e₂.coordChange_coordChange e₁ e₂ h₂ h₁, e₂.coordChange_same_apply h₂]
+  rw [φ.symm_apply_eq, h, e₂.coordChange_coordChange_self e₁ h₂ h₁]
 
 end coordChange
 
