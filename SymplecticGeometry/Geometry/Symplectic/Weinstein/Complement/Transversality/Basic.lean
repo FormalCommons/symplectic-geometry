@@ -268,9 +268,7 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
   have : 0 ≤ ‖K'‖ := norm_nonneg K'
   have hjcd : jetNormAt ℝ r (D.connectionReading k x s - D.dbarReading k x s) z ≤
       A * (1 + ‖z‖) * J1 + (‖K'‖ * (A * (1 + ‖z‖) * J1) + B * 1 * (1 + ‖z‖) ^ 2 * J1) := by
-    rw [sub_eq_add_neg]
-    refine (jetNormAt_add_le hc hd.neg).trans ?_
-    rw [← Pi.neg_def, jetNormAt_neg]
+    refine (jetNormAt_sub_le hc hd).trans ?_
     have hcR : D.connectionReading k x s = modelConnection f :=
       funext (D.connectionReading_def k x s)
     refine add_le_add (hcR ▸ hA f hs) ((hB hk x s hz hs).trans ?_)

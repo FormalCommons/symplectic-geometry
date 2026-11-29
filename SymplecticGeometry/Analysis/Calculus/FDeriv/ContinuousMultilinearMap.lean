@@ -50,9 +50,8 @@ theorem HasFDerivAt.norm_fderiv_continuousMultilinearMap_apply_le
           exact R'.le_opNorm h
       _ = _ := by ring
   · calc ‖∑ i, R x (Function.update (fun _ ↦ y x) i (y' h))‖
-        ≤ ∑ i, ‖R x (Function.update (fun _ ↦ y x) i (y' h))‖ := norm_sum_le _ _
-      _ ≤ ∑ _i : Fin n, ‖R x‖ * ‖y x‖ ^ (n - 1) * ‖y'‖ * ‖h‖ := by
-          refine Finset.sum_le_sum fun i _ ↦ ((R x).le_opNorm _).trans ?_
+        ≤ ∑ _i : Fin n, ‖R x‖ * ‖y x‖ ^ (n - 1) * ‖y'‖ * ‖h‖ := by
+          refine norm_sum_le_of_le _ fun i _ ↦ ((R x).le_opNorm _).trans ?_
           rw [show (fun j ↦ ‖Function.update (fun _ ↦ y x) i (y' h) j‖) =
               Function.update (fun _ ↦ ‖y x‖) i ‖y' h‖ from
                 funext fun j ↦ Function.apply_update (fun _ ↦ norm) _ i _ j,

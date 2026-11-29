@@ -421,7 +421,7 @@ theorem norm_complexLinearPartContinuousLinearMap_le {J : V →L[ℝ] V} {J' : W
   rw [complexLinearPartContinuousLinearMap_apply_apply, complexLinearPart_apply, sub_eq_add_neg]
   refine norm_two_inv_smul_add_le (F.le_opNorm v) ?_
   rw [norm_neg]
-  exact (hJ' _).trans ((F.le_opNorm _).trans (by gcongr; exact hJ v))
+  exact (hJ' _).trans (F.le_opNorm_of_le (hJ v))
 
 /-- The value at `F` of `TauCeti.complexLinearPartContinuousLinearMap J J'` is complex linear for
 `J` and `J'`, when both square to `-1`. -/

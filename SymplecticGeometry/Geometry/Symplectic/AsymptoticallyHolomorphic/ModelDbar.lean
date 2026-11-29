@@ -49,7 +49,8 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `_const`).
 * `SymplecticGeometry.modelConnection_mul`, `SymplecticGeometry.flatDbarWith_mul`,
   `SymplecticGeometry.flatDelWith_mul`, `SymplecticGeometry.modelDbarWith_mul`: the Leibniz
-  rules, `∂̄ (f g) = f ∂̄ g + g ∂̄_flat f` for the model `∂̄`.
+  rules, `∂̄ (f g) = f ∂̄ g + g ∂̄_flat f` for the model `∂̄`; and
+  `SymplecticGeometry.flatDelWith_inv`, `∂ (1 / f) = -∂f / f ^ 2` where `f` does not vanish.
 * `SymplecticGeometry.contDiffAt_modelConnection`, `SymplecticGeometry.contDiffAt_flatDbarWith`,
   `SymplecticGeometry.contDiffAt_modelDbarWith`: where `f` is `C^(n + 1)` and `J` is `C^n`, all
   three are `C^n`, and so are the flat and the model `∂`
@@ -223,14 +224,12 @@ theorem exists_jetNormAt_modelConnection_le (r : ℕ) :
   have hRjet := jetNormAt_bilinear_le R Ω.contDiff.contDiffAt hIc
   have hd : jetNormAt ℝ r (fderiv ℝ g) z ≤ J1 :=
     (le_add_of_nonneg_left (norm_nonneg (g z))).trans_eq (jetNormAt_succ r g z).symm
-  have hadd := jetNormAt_add_le (hs'.fderiv_right le_rfl)
-    ((R.contDiff.contDiffAt.comp z Ω.contDiff.contDiffAt).clm_apply hIc).neg
-  have hL : modelConnection g = fderiv ℝ g + -fun w ↦ R (Ω w) (Complex.I * g w) := by
+  have hL : modelConnection g = fderiv ℝ g - fun w ↦ R (Ω w) (Complex.I * g w) := by
     funext w
-    simp only [modelConnection_eq, Pi.add_apply, Pi.neg_apply, sub_eq_add_neg, Ω, R, smul_apply]
+    simp only [modelConnection_eq, Pi.sub_apply, Ω, R, smul_apply]
   rw [hL]
-  refine (hadd.trans_eq (congrArg _
-    (jetNormAt_neg r (fun w ↦ R (Ω w) (Complex.I * g w)) z))).trans ?_
+  refine (jetNormAt_sub_le (hs'.fderiv_right le_rfl)
+    ((R.contDiff.contDiffAt.comp z Ω.contDiff.contDiffAt).clm_apply hIc)).trans ?_
   have : 0 ≤ ‖R‖ := ContinuousLinearMap.opNorm_nonneg R
   have : 0 ≤ ‖Ω‖ := Ω.opNorm_nonneg
   have : 0 ≤ jetNormAt ℝ r Ω z := jetNormAt_nonneg _ _ _
@@ -402,6 +401,23 @@ theorem flatDelWith_congr_of_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSp
 theorem flatDelWith_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
     (h : f =ᶠ[𝓝 z] g) : flatDelWith J f =ᶠ[𝓝 z] flatDelWith J g :=
   h.eventually_nhds.mono fun _ hw ↦ flatDelWith_congr_of_eventuallyEq hw
+
+/-- The flat `∂` of the inverse: at a point `z` where `f` is differentiable and nonzero, the flat
+`∂` of `y ↦ (f y)⁻¹` at `z` is `-(f z)⁻¹ ^ 2` times the flat `∂` of `f`. -/
+theorem flatDelWith_inv {f : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
+    (h0 : f z ≠ 0) :
+    flatDelWith J (fun y ↦ (f y)⁻¹) z = -((f z)⁻¹ ^ 2) • flatDelWith J f z := by
+  -- Differentiate `f * f⁻¹`, which is `1` near `z`.
+  have hev : (fun y ↦ f y * (f y)⁻¹) =ᶠ[𝓝 z] fun _ ↦ 1 :=
+    (hf.continuousAt.eventually_ne h0).mono fun y hy ↦ mul_inv_cancel₀ hy
+  have h := flatDelWith_mul (J := J) hf (hf.fun_inv h0)
+  rw [flatDelWith_congr_of_eventuallyEq hev, flatDelWith_const] at h
+  ext v
+  have hv := congrArg (fun L : StdSpace ι →L[ℝ] ℂ ↦ L v) h
+  simp only [zero_apply, add_apply, smul_apply, smul_eq_mul] at hv
+  simp only [smul_apply, smul_eq_mul]
+  have ha : (f z)⁻¹ * f z = 1 := inv_mul_cancel₀ h0
+  linear_combination (-(f z)⁻¹) * hv - flatDelWith J (fun y ↦ (f y)⁻¹) z v * ha
 
 /-- The flat `∂` of `f` is `C^n` at a point where `f` is `C^(n + 1)` and `J` is `C^n`. -/
 theorem contDiffAt_flatDelWith {n : ℕ∞} {f : StdSpace ι → ℂ} {z : StdSpace ι}

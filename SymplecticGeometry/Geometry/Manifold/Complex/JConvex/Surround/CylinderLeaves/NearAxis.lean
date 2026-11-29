@@ -41,7 +41,10 @@ function `c`; with `a = c u` the clauses in `s` concern one leaf.
   (`iteratedDeriv_two_smoothedMin_le_max`), so `T' = 2 m m' ≤ 1 / 64` and
   `2 s T'' ≤ 4 s m' ² ≤ s / (64 (s - u)) ≤ 1 / 64`.
 * `SymplecticGeometry.deriv_smoothedMin_sqrt_sub_div_eight_sq_neg`: if `c' u < 0`, then
-  `∂T/∂u < 0`, as both curves decrease in `u`.
+  `∂T/∂u < 0`, as both curves decrease in `u`. The smoothed minimum itself decreases in `u`
+  for any curve `g u` with `g' u < 0`
+  (`SymplecticGeometry.deriv_smoothedMin_sqrt_sub_div_eight_neg`); at `s = R²` this is also
+  the sign of `∂ρ/∂u` for the leaves near the bottom (`CylinderLeaves/NearBottom.lean`).
 * `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_const`: over the
   radius `R`, `T u (R²)` is by definition the square of the leaf
   `R ↦ smoothedMin w (√(R² - u) / 8) a`, which is its nonnegative square root by `Real.sqrt_sq`
@@ -183,6 +186,20 @@ theorem deriv_add_two_mul_max_iteratedDeriv_two_smoothedMin_sqrt_sub_div_eight_s
   have := mul_le_mul_of_nonneg_left hmax (by positivity : 0 ≤ 2 * s)
   linarith
 
+/-- For `u < s`, where `g` is differentiable at `u` with negative derivative, the smoothed
+minimum of the standard leaf `√(s - u) / 8` and `g u` is decreasing in `u` at `u`: both curves
+are. -/
+theorem deriv_smoothedMin_sqrt_sub_div_eight_neg {w u s : ℝ} {g : ℝ → ℝ} (h : u < s)
+    (hg : DifferentiableAt ℝ g u) (hg' : deriv g u < 0) :
+    deriv (fun u ↦ smoothedMin w (√(s - u) / 8) (g u)) u < 0 := by
+  have hsu : 0 < s - u := sub_pos.2 h
+  have hfd : HasDerivAt (fun u ↦ √(s - u) / 8) (-1 / (2 * √(s - u)) / 8) u :=
+    (((hasDerivAt_id u).const_sub s).sqrt hsu.ne').div_const 8
+  refine (deriv_smoothedMin_le_max hfd.differentiableAt hg).trans_lt ?_
+  rw [hfd.deriv]
+  have : 0 < √(s - u) := sqrt_pos.2 hsu
+  exact max_lt (by rw [neg_div, neg_div]; simp only [Left.neg_neg_iff]; positivity) hg'
+
 /-- **The leaves near the axis decrease in their label.** Let `u < s`, let `c` be
 differentiable at `u` with `c' u < 0`, and let the radius
 `smoothedMin w (√(s - u) / 8) (c u)` be positive. Then
@@ -197,11 +214,7 @@ theorem deriv_smoothedMin_sqrt_sub_div_eight_sq_neg {w u s : ℝ} {c : ℝ → �
   have hd : DifferentiableAt ℝ (fun u ↦ smoothedMin w (√(s - u) / 8) (c u)) u :=
     ((contDiff_smoothedMin (n := 1) w).differentiable one_ne_zero).differentiableAt.comp u
       (hfd.differentiableAt.prodMk hc)
-  have hneg : deriv (fun u ↦ smoothedMin w (√(s - u) / 8) (c u)) u < 0 := by
-    refine (deriv_smoothedMin_le_max hfd.differentiableAt hc).trans_lt ?_
-    rw [hfd.deriv]
-    have : 0 < √(s - u) := sqrt_pos.2 hsu
-    exact max_lt (by rw [neg_div, neg_div]; simp only [Left.neg_neg_iff]; positivity) hc'
+  have hneg := deriv_smoothedMin_sqrt_sub_div_eight_neg (w := w) h hc hc'
   rw [deriv_fun_pow hd]
   have : (2 : ℝ) * smoothedMin w (√(s - u) / 8) (c u) ^ (2 - 1) *
       deriv (fun u ↦ smoothedMin w (√(s - u) / 8) (c u)) u < 0 := by

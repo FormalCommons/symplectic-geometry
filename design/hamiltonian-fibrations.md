@@ -412,9 +412,9 @@ The page's form of statement 4. About 400 lines. Waits for the other files.
 - A symplectic trivialization over an open set `U ⊆ B` is a trivialization
   `Φ : Bundle.Trivialization F π` with base set `U`, smooth with smooth
   inverse, whose coordinate changes with every chart of `A` lie in
-  `diffeomorphStabilizer σ`. It is written out, with no definition:
-  each coordinate change, at each point of `U` and of a base set of `A`,
-  is equal to some element of that group.
+  `diffeomorphStabilizer σ`. It gets no new definition: it is
+  `Φ.IsContMDiffCoordChangeMem IM IB A (diffeomorphStabilizer σ)`
+  (`StructureGroup.lean`), with `U = Φ.baseSet`.
   Each smooth loop in `U` inherits a symplectic trivialization along it
   (`isSymplecticTrivializationAlong_of_trivialization`).
 - `Bundle.Trivialization.transgressionHom`: for `U` path connected, the
@@ -429,9 +429,9 @@ The page's form of statement 4. About 400 lines. Waits for the other files.
   the fibre condition satisfies statement 4 exactly when
   $\mu_{\Phi^*a}$ sends every class of $H_1(B_1;\mathbb Z)$ whose image in
   $H_1(B;\mathbb Z)$ is torsion into $\Gamma_\sigma$. Every loop of `B` is
-  homotopic to one in `B₁` by cellular approximation on the CW structure of
+  homotopic to one in `B₁` by compression into the skeleton on the CW structure of
   the realization (`Realization/CWComplex/Basic.lean`, Tau Ceti's
-  `exists_isCellular_homotopic`). Every class of $H_1(B_1)$ is a loop
+  `exists_path_homotopic_skeletonLT`). Every class of $H_1(B_1)$ is a loop
   class, by the Hurewicz isomorphism `hurewiczHomologyAddEquiv`. With the
   list of `Characterization.lean`, this gives the milestone in the page's
   form, for some and for every such `Φ`:
