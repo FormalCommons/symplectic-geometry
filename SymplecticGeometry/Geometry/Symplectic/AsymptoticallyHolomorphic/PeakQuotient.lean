@@ -68,7 +68,7 @@ difference.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_norm_reading_div_peakFunction_le`: for
   explicit bounds on the `2`-jet of the reading and on the `1`-jet of its `∂̄` reading on the ball
   of radius `11 / 10`, the quotient meets there the hypotheses of the local transversality
-  estimate `SymplecticGeometry.exists_norm_le_max_ge_of_flatDbar_le`, with a `C¹` bound `A ≥ 1`
+  estimate `SymplecticGeometry.exists_norm_le_max_ge_of_flatDbar_le`, with a `C¹` bound `A`
   and a flat `∂̄` of order `k ^ (-1 / 2)`, uniformly in the centre and the section; and
   `IsAsymptoticallyHolomorphic.exists_forall_norm_reading_div_peakFunction_le`:
   in the same namespace, the same for an asymptotically holomorphic sequence.
@@ -390,7 +390,7 @@ theorem exists_forall_jetNormAt_reading_div_peakFunction_le (hρ₀ : 0 < ρ₀)
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) ht
 
 /-- **The quotient of a reading by the cut-off Gaussian is a `C¹`-bounded function with small
-flat `∂̄`.** For rescaled unitary charts of radius `ρ₀ > 0` and every bound `B` there are `A ≥ 1`
+flat `∂̄`.** For rescaled unitary charts of radius `ρ₀ > 0` and every bound `B` there are `A`
 and `C` such that, for all large `k`, every centre `x` and every section `s` of `PowerBundle P k`
 whose reading `f` in the chart at `x` is, at each point of the ball of radius `11 / 10`, `C²` with
 `2`-jet norm at most `B`, and whose `∂̄` reading has `1`-jet norm at most `B * k ^ (-1 / 2)`
@@ -399,7 +399,7 @@ there, the quotient `q = f / peakFunction k` satisfies, at each point of that ba
 `y ↦ flatDbar q y b` has norm at most `C * k ^ (-1 / 2) * ‖b‖`. These are the hypotheses of
 `SymplecticGeometry.exists_norm_le_max_ge_of_flatDbar_le`. -/
 theorem exists_forall_norm_reading_div_peakFunction_le (hρ₀ : 0 < ρ₀) (B : ℝ) :
-    ∃ A, 1 ≤ A ∧ ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y),
+    ∃ A C, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y),
       (∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ 2 (D.reading k x s) z ∧
         jetNormAt ℝ 2 (D.reading k x s) z ≤ B ∧
         jetNormAt ℝ 1 (D.dbarReading k x s) z ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
@@ -412,12 +412,11 @@ theorem exists_forall_norm_reading_div_peakFunction_le (hρ₀ : 0 < ρ₀) (B :
         ∀ b, ‖fderiv ℝ (fun y ↦ flatDbar (fun y ↦ D.reading k x s y / peakFunction k y) y b) z‖ ≤
           C * (k : ℝ) ^ (-1 / 2 : ℝ) * ‖b‖ := by
   obtain ⟨C, hC⟩ := D.exists_forall_jetNormAt_reading_div_peakFunction_le hρ₀ 1 B
-  refine ⟨max 1 C, le_max_left _ _, C, ?_⟩
+  refine ⟨C, C, ?_⟩
   filter_upwards [hC] with k hk x s hs z hz
   obtain ⟨hqC, hqJ, hdJ⟩ := hk x s hs z hz
   set q := fun y ↦ D.reading k x s y / peakFunction k y
-  have hqJ' : jetNormAt ℝ 1 q z ≤ max 1 C :=
-    ((jetNormAt_mono q z (by norm_num)).trans hqJ).trans (le_max_right _ _)
+  have hqJ' : jetNormAt ℝ 1 q z ≤ C := (jetNormAt_mono q z (by norm_num)).trans hqJ
   have hdD : DifferentiableAt ℝ (flatDbar q) z :=
     (contDiffAt_flatDbar (n := 1) hqC).differentiableAt one_ne_zero
   refine ⟨hqC, (norm_le_jetNormAt 1 q z).trans hqJ',
@@ -472,7 +471,7 @@ theorem exists_forall_jetNormAt_reading_div_peakFunction_comp_le [DecidableEq ι
 /-- **The quotients of an asymptotically holomorphic sequence by the cut-off Gaussian.** Let `M`
 be a Hausdorff boundaryless manifold, let `σ` be compatible with `J`, let `M` carry the metric
 `g_J` of the pair, let `α` be a connection form and `ρ₀ > 0`, and let `s` be an asymptotically
-holomorphic sequence of sections. There are `A ≥ 1` and `C` such that, for all large `k` and
+holomorphic sequence of sections. There are `A` and `C` such that, for all large `k` and
 every centre `x`, the quotient `q = f / peakFunction k` of the reading `f` of `s k` in the chart
 at `x` satisfies, at each point of the ball of radius `11 / 10`: `q` is `C²`, `‖q‖ ≤ A`,
 `‖dq‖ ≤ A`, `‖flatDbar q‖ ≤ C * k ^ (-1 / 2)`, and the derivative of `y ↦ flatDbar q y b` has
@@ -482,7 +481,7 @@ theorem IsAsymptoticallyHolomorphic.exists_forall_norm_reading_div_peakFunction_
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
-    ∃ A, 1 ≤ A ∧ ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
+    ∃ A C, ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
       ∀ z ∈ ball (0 : StdSpace ι) (11 / 10),
         ContDiffAt ℝ 2 (fun y ↦ D.reading k x (s k) y / peakFunction k y) z ∧
         ‖D.reading k x (s k) z / peakFunction k z‖ ≤ A ∧
@@ -494,8 +493,8 @@ theorem IsAsymptoticallyHolomorphic.exists_forall_norm_reading_div_peakFunction_
           C * (k : ℝ) ^ (-1 / 2 : ℝ) * ‖b‖ := by
   obtain ⟨B, -, hB⟩ := IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs
     (11 / 10) 2
-  obtain ⟨A, hA, C, hC⟩ := D.exists_forall_norm_reading_div_peakFunction_le hρ₀ B
-  refine ⟨A, hA, C, ?_⟩
+  obtain ⟨A, C, hC⟩ := D.exists_forall_norm_reading_div_peakFunction_le hρ₀ B
+  refine ⟨A, C, ?_⟩
   filter_upwards [hB, hC] with k hBk hCk x
   refine hCk x (s k) fun z hz ↦ ?_
   obtain ⟨hf, -, hfB, hdB⟩ := hBk x z hz
