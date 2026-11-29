@@ -176,6 +176,10 @@ variable (k) in
 theorem finrank_eq_one : finrank ℂ (PowerModel k) = 1 :=
   (toComplex (k := k)).finrank_eq.trans (finrank_self ℂ)
 
+/-- The model fibre has complex dimension one, as a `Fact` for instance arguments. -/
+instance instFactFinrankEqOne : Fact (finrank ℂ (PowerModel k) = 1) :=
+  ⟨finrank_eq_one k⟩
+
 /-- The circle acts on the model fibre of weight `k` by multiplication by `g ^ k`, through the
 homomorphism `g ↦ (g : ℂ) ^ k` and the `ℂ`-module structure. -/
 instance (priority := high) instDistribMulAction : DistribMulAction Circle (PowerModel k) :=
@@ -317,6 +321,19 @@ instance contMDiffVectorBundle :
   AssociatedBundle.contMDiffVectorBundle (𝓡 1)
 
 example : IsContMDiffRiemannianBundle IB n (PowerModel k) (PowerBundle P k) := inferInstance
+
+/- The smooth circle bundle of `Hermitian/CircleBundle.lean` applies to `PowerBundle P k` with its
+own fibre instances, those of Tau Ceti's associated-bundle metric. -/
+example [IsManifold IB n B] :
+    ContMDiffFiberBundle n Circle
+      (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle P k) ℂ) IB (𝓡 1) :=
+  Bundle.contMDiffFiberBundle_circleFiber
+
+example [IsManifold IB n B] [IB.Boundaryless] [FiniteDimensional ℝ EB] (hn : 1 ≤ n) (z : Circle)
+    {b : B} (φ : OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle P k) ℂ b) :
+    Bundle.circleBundleDiffeomorph IB hn (ManifoldTotalSpace.homeomorph _ _ ⟨b, op z • φ⟩) =
+      z • Bundle.circleBundleDiffeomorph IB hn (ManifoldTotalSpace.homeomorph _ _ ⟨b, φ⟩) :=
+  Bundle.circleBundleDiffeomorph_op_smul hn z φ
 
 end Smooth
 
