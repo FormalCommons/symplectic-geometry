@@ -110,6 +110,13 @@ theorem add_smul_mem_ball_two_mul (L : ℂ ≃ₗᵢ[ℝ] F) (c : F) {r : ℝ} (
   L.image_add_smul_ball c hr 2 ▸
     Set.mem_image_of_mem _ (by simpa using mem_ball_iff.1 z.property)
 
+/-- For a linear isometry `L : ℂ ≃ₗᵢ[ℝ] F` and `r > 0`, the map `w ↦ c + (r / 2) • L w` sends each
+point of the ball of radius `2` into the ball of radius `r` about `c`. -/
+theorem add_half_smul_mem_ball (L : ℂ ≃ₗᵢ[ℝ] F) (c : F) {r : ℝ} (hr : 0 < r) (z : ball) :
+    c + (r / 2) • L z ∈ Metric.ball c r :=
+  Metric.ball_subset_ball (mul_div_cancel₀ r two_ne_zero).le
+    (add_smul_mem_ball_two_mul L c (half_pos hr) z)
+
 variable {φ : CoordinateDisc o} {e : OpenPartialHomeomorph M F} {c : F} {r : ℝ}
   {L : ℂ ≃ₗᵢ[ℝ] F}
 
@@ -205,7 +212,7 @@ private def ofChartLinearEquiv {r : ℝ} (hr : 0 < r) : ℂ ≃L[ℝ] EuclideanS
     (ContinuousLinearEquiv.smulLeft (Units.mk0 (r / 2) (by positivity)))
 
 /-- The affine homeomorphism `w ↦ c + (r / 2) (re w, im w)`, which sends the ball of radius `2`
-into the ball of radius `r` about `c` (`add_smul_mem_ball_two_mul`). -/
+into the ball of radius `r` about `c` (`add_half_smul_mem_ball`). -/
 private def ofChartHomeomorph (c : EuclideanSpace ℝ (Fin 2)) {r : ℝ} (hr : 0 < r) :
     ℂ ≃ₜ EuclideanSpace ℝ (Fin 2) :=
   (ofChartLinearEquiv hr).toHomeomorph.trans (Homeomorph.addLeft c)
@@ -320,13 +327,11 @@ def ofChart (e : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin 2)))
       ball.isOpen.isOpenEmbedding_subtypeVal) ?_
     rintro _ ⟨z, rfl⟩
     simp only [ofChartHomeomorph_apply]
-    exact hc (Metric.ball_subset_ball (mul_div_cancel₀ r two_ne_zero).le
-        (add_smul_mem_ball_two_mul _ c (half_pos hr) z))
+    exact hc (add_half_smul_mem_ball _ c hr z)
   localOrientationEquiv_apply' z := by
     have hmem (w : ball) : ofChartHomeomorph c hr w ∈ e.target := by
       rw [ofChartHomeomorph_apply]
-      exact hc (Metric.ball_subset_ball (mul_div_cancel₀ r two_ne_zero).le
-        (add_smul_mem_ball_two_mul _ c (half_pos hr) w))
+      exact hc (add_half_smul_mem_ball _ c hr w)
     have hz := hmem z
     have hx : e.symm (ofChartHomeomorph c hr z) ∈
         (e.transHomeomorph (ofChartHomeomorph c hr).symm).source := by
@@ -391,9 +396,8 @@ theorem contMDiff_ofChart {n : WithTop ℕ∞} [IsManifold (𝓡 2) n M]
       o.IsOrientationPreservingAt (Manifold.Orientation.euclideanSpace 2) e x)
     (he' : e ∈ IsManifold.maximalAtlas (𝓡 2) n M) :
     ContMDiff 𝓘(ℝ, ℂ) (𝓡 2) n (ofChart e hr hc he) :=
-  contMDiff_of_apply_eq (L := Complex.orthonormalBasisOneI.repr)
-    (ofChart_apply e hr hc he) (half_pos hr)
-    ((contMDiffOn_symm_of_mem_maximalAtlas he').mono (by rwa [mul_div_cancel₀ r two_ne_zero]))
+  ((contMDiffOn_symm_add_smul_orthonormalBasisOneI_repr e hr hc he').comp_contMDiff
+    contMDiff_subtypeVal Subtype.property).congr fun z ↦ (ofChart_apply e hr hc he z).symm
 
 /-- The centre of the coordinate disc of a chart is `e.symm c`. -/
 theorem ofChart_apply_zero (e : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin 2)))

@@ -23,7 +23,6 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.BoundsSmoothDisc
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Continuity
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Symplectic trivializations over an open set of the base
@@ -208,21 +207,8 @@ theorem IsSymplecticTrivializationAlong.transgressionForm_loopConcat {Θ : B × 
     (τ : SmoothForm IM M ℝ 2) :
     hc.transgressionForm τ = h₁.transgressionForm τ + h₂.transgressionForm τ := by
   refine Subtype.ext (funext fun v ↦ ContinuousAlternatingMap.ext fun w ↦ ?_)
-  -- The change of variables below is stated with the derivative of the whole map along
-  -- `(0, w 0)` in place of that of the slice on `w 0`.
-  have hT {γ : ℝ → B} {Ψ : ℝ × F → M} (h : A.IsSymplecticTrivializationAlong IM σ γ Ψ) :
-      (h.transgressionForm τ).val v w = ∫ t in (0 : ℝ)..1,
-        τ.val (Ψ (t, v)) ![mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (t, v) (1, 0),
-          mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (t, v) (0, w 0)] := by
-    rw [h.transgressionForm_apply]
-    refine intervalIntegral.integral_congr fun t _ ↦ ?_
-    -- `Ψ` is `Function.uncurry (Function.curry Ψ)` by definition.
-    have hS : mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (t, v) (0, w 0) =
-        mfderiv IF IM (fun u ↦ Ψ (t, u)) v (w 0) :=
-      (h.contMDiff.mdifferentiableAt (by simp)).mfderiv_uncurry_apply_zero_mk
-        (f := Function.curry Ψ) (w 0)
-    rw [hS]
-  rw [Submodule.coe_add, Pi.add_apply, ContinuousAlternatingMap.add_apply, hT hc, hT h₁, hT h₂]
+  rw [Submodule.coe_add, Pi.add_apply, ContinuousAlternatingMap.add_apply,
+    hc.transgressionForm_apply, h₁.transgressionForm_apply, h₂.transgressionForm_apply]
   -- On `[0, 1/2]` the concatenation runs through `γ₁` reparametrized by `β (6 t - 1)`, and on
   -- `[1/2, 1]` through `γ₂` reparametrized by `β (6 t - 4)`, where `β = Real.smoothTransition`.
   have hd (c : ℝ) : ContDiff ℝ 1 fun t ↦ Real.smoothTransition (6 * t - c) :=
