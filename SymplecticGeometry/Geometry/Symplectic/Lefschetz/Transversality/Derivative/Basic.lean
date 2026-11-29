@@ -492,7 +492,6 @@ theorem norm_quotientDelReading_zero [DecidableEq ι]
       _ ≤ ‖flatDel f 0‖ * ‖mvfderiv I (D.chart k x) x v‖ := (flatDel f 0).le_opNorm _
       _ = _ := by rw [D.norm_mvfderiv_chart_apply_self hg hk]; ring
 
-
 /-- The **transversality quantity of `∂` of the pencil quotient** of a pair `s` at `x`: the
 larger of the norm of the reading `u = D.quotientDelReading k x s` at the centre `0` and the
 reciprocal of the least norm of a right inverse (`ContinuousLinearMap.rightInverseNorm`) of the
@@ -520,11 +519,33 @@ theorem quotientDelTransversalityQuantity_def [DecidableEq ι] (k : ℕ)
             (fderiv ℝ (D.quotientDelReading k x s) 0)))⁻¹ :=
   (rfl)
 
+/-- The norm of the reading of `∂` of the pencil quotient at the centre is at most the
+transversality quantity. -/
+theorem norm_le_quotientDelTransversalityQuantity [DecidableEq ι] (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
+    ‖D.quotientDelReading k x s 0‖ ≤ D.quotientDelTransversalityQuantity k s x := by
+  rw [quotientDelTransversalityQuantity_def]
+  exact le_max_left _ _
+
+/-- The reciprocal of the least norm of a right inverse of the complex-linear part (for `J₀` and
+multiplication by `i`) of the derivative at the centre of the reading of `∂` of the pencil
+quotient is at most the transversality quantity. -/
+theorem inv_rightInverseNorm_le_quotientDelTransversalityQuantity [DecidableEq ι] (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
+    (ContinuousLinearMap.rightInverseNorm
+      (complexLinearPartContinuousLinearMap
+        (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+        (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+          EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+        (fderiv ℝ (D.quotientDelReading k x s) 0)))⁻¹ ≤
+      D.quotientDelTransversalityQuantity k s x := by
+  rw [quotientDelTransversalityQuantity_def]
+  exact le_max_right _ _
+
 theorem quotientDelTransversalityQuantity_nonneg [DecidableEq ι] (k : ℕ)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
-    0 ≤ D.quotientDelTransversalityQuantity k s x := by
-  rw [quotientDelTransversalityQuantity_def]
-  exact (norm_nonneg _).trans (le_max_left _ _)
+    0 ≤ D.quotientDelTransversalityQuantity k s x :=
+  (norm_nonneg _).trans (D.norm_le_quotientDelTransversalityQuantity k s x)
 
 /-- In dimension zero the transversality quantity of `∂` of the pencil quotient is `0`. -/
 theorem quotientDelTransversalityQuantity_of_isEmpty [DecidableEq ι] [IsEmpty ι] (k : ℕ)
