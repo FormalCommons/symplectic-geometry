@@ -58,7 +58,7 @@ radial control and the mean value inequality this gives `|H (e.symm z)| ≤ A �
   reading `X̃` of a gradient-like field satisfies the gradient-like inequality for the normal form
   near `0`, and vanishes at `0`.
 * `BirthDeathChart.exists_mul_le_fderiv_normalForm_add_smul_apply_mvfderiv_add_smul`:
-  for `X` also smooth at `p`, these are the hypotheses of the removing family of
+  for `X` also `C²` at `p`, these are the hypotheses of the removing family of
   `Morse/BirthDeath/Removal.lean`, which then gives a covector `μ` and, for every admissible
   direction field `Y`, constants for which `X̃ + (s λ) Y` stays gradient-like for `N + s μ`.
 * `TauCeti.IsLiouvilleVectorField.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv`: for two
@@ -284,9 +284,7 @@ theorem BirthDeathChart.exists_mul_le_fderiv_normalForm_mvfderiv (φ : BirthDeat
   refine ⟨c, hc, eventually_of_mem (ball_mem_nhds 0 hr₀) fun z hz ↦ ?_⟩
   -- On the open target of `e`, `f ∘ e.symm` is the normal form, so their derivatives agree.
   have hfN : f ∘ e.symm =ᶠ[𝓝 z] φ.normalForm :=
-    eventuallyEq_of_mem (e.open_target.mem_nhds (hst hz)) fun w hw ↦ by
-      have := φ.eqOn_normalForm (e.map_target hw)
-      rwa [Function.comp_apply, e.right_inv hw] at this
+    φ.eqOn_comp_symm_normalForm.eventuallyEq_of_mem (e.open_target.mem_nhds (hst hz))
   rw [← hfN.fderiv_eq]
   exact h z hz
 
@@ -300,15 +298,15 @@ theorem BirthDeathChart.mvfderiv_symm_zero_eq_zero (φ : BirthDeathChart E f p)
   exact (ContinuousLinearMap.eq_zero_iff_eq_zero_of_mul_le_apply hc h.self_of_nhds).1
     φ.fderiv_normalForm_zero
 
-/-- **The removing family in a birth–death chart, for a smooth gradient-like field.** Let `X` be
-a vector field on `M`, smooth at `p` and gradient-like for `f` near `p`, and let `φ` be a
+/-- **The removing family in a birth–death chart, for a `C²` gradient-like field.** Let `X` be
+a vector field on `M`, `C²` at `p` and gradient-like for `f` near `p`, and let `φ` be a
 birth–death chart for `f` at `p`, with chart `e`, normal form `N` and cubic coordinate vector
 `v₀ = L⁻¹ (Pi.single i₀ 1)`. Write `X̃ z = de_{e.symm z} (X (e.symm z))`. Then there is a covector
 `μ` with `μ v₀ = 1` such that for every `Y : E → E` continuous at `0` with `Y 0 = v₀` there are
 `λ, r, s₀, c' > 0` with `c' (‖X̃_s z‖² + ‖DN_s z‖²) ≤ DN_s z (X̃_s z)` for `s ∈ [0, s₀]` and
 `‖z‖ < r`, where `X̃_s = X̃ + (s λ) Y` and `N_s = N + s μ`. The covector does not depend on `Y`. -/
 theorem BirthDeathChart.exists_mul_le_fderiv_normalForm_add_smul_apply_mvfderiv_add_smul
-    (φ : BirthDeathChart E f p) (hXs : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (T% X) p)
+    (φ : BirthDeathChart E f p) (hXs : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 2 (T% X) p)
     (hX : IsGradientLikeAt f X p) :
     ∃ μ : E →L[ℝ] ℝ, μ (φ.toMorseBottChart.coord.symm (Pi.single φ.cubicIndex 1)) = 1 ∧
       ∀ Y : E → E, ContinuousAt Y 0 →
@@ -326,17 +324,10 @@ theorem BirthDeathChart.exists_mul_le_fderiv_normalForm_add_smul_apply_mvfderiv_
   have he := φ.toMorseBottChart.mem_maximalAtlas
   have h0 : (0 : E) ∈ e.target := by
     rw [← φ.toMorseBottChart.apply_self]; exact e.map_source φ.toMorseBottChart.mem_source
-  -- On the target, the reading of `X` in `e` is its pullback along `e.symm`, which is smooth
-  -- at `0`.
   have hV : ContDiffAt ℝ 2 (fun z ↦ mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z))) 0 := by
     have hXs' : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 2 (T% X) (e.symm 0) := by
-      rw [← φ.toMorseBottChart.apply_self, e.left_inv φ.toMorseBottChart.mem_source]
-      exact hXs.of_le (by simp)
-    refine (hXs'.contDiffAt_mpullback_symm_of_mem_maximalAtlas (by simp) he h0)
-      |>.congr_of_eventuallyEq ?_
-    exact eventuallyEq_of_mem (e.open_target.mem_nhds h0) fun z hz ↦
-      (VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas X
-        (IsManifold.maximalAtlas_subset_of_le (by simp) he) hz).symm
+      rwa [← φ.toMorseBottChart.apply_self, e.left_inv φ.toMorseBottChart.mem_source]
+    exact hXs'.contDiffAt_mvfderiv_symm_of_mem_maximalAtlas (by simp) he h0
   obtain ⟨c, hc, h⟩ := φ.exists_mul_le_fderiv_normalForm_mvfderiv hX
   obtain ⟨μ, hμV, hμ⟩ := φ.exists_comp_fderiv_eq_zero_and_apply_eq_one
     (hV.differentiableAt (by simp)) (φ.mvfderiv_symm_zero_eq_zero hX) hc h
