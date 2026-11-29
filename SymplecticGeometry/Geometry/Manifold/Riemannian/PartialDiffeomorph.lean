@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVar
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -309,8 +310,7 @@ theorem exists_norm_mfderiv_indicator_comp_le [T2Space M] [FiniteDimensional ℝ
   · -- The support of the function lies in `ψ.symm '' T`.
     have h := ψ.symm.tsupport_indicator_comp_symm_subset
       (hT.of_isClosed_subset (isClosed_tsupport β) hβT) (hβT.trans hTψ)
-    exact ((hasMFDerivAt_const (0 : ℝ) x).congr_of_eventuallyEq
-      (notMem_tsupport_iff_eventuallyEq.1 fun hx' ↦ hx (image_mono hβT (h hx')))).mfderiv
+    exact mfderiv_of_notMem_tsupport fun hx' ↦ hx (image_mono hβT (h hx'))
   · have hx : ψ.symm y ∈ ψ.source := ψ.map_target (hTψ hy)
     have h1 : ψ.source.indicator (β ∘ ψ) =ᶠ[𝓝 (ψ.symm y)] β ∘ ψ := by
       filter_upwards [ψ.open_source.mem_nhds hx] with x' hx' using indicator_of_mem hx' _
