@@ -826,7 +826,7 @@ private theorem norm_wirtingerDeriv_quotientDel_comp_le [DecidableEq ι] {f h : 
     LinearIsometryEquiv.coe_toContinuousLinearEquiv, hI]
   rw [← stdFrameCoords_smul, ← map_sub, norm_smul, norm_inv, Complex.norm_two]
   gcongr
-  exact (le_opNorm _ _).trans (by gcongr; exact norm_stdFrameCoords_le ι ℂ)
+  exact (stdFrameCoords ι ℂ).le_of_opNorm_le (norm_stdFrameCoords_le ι ℂ) _
 
 /-- The linear step of `exists_norm_wirtingerDeriv_quotientDel_le`: if `H v'` is
 `A (M2 (T v')) ∘L T` up to `a * ‖v'‖`, and `T` sends `S w` to `w` and `J₀ (S w)` to `Jz w`, then
@@ -998,7 +998,7 @@ theorem exists_norm_wirtingerDeriv_quotientDel_le [I.Boundaryless] [DecidableEq 
   have hE (v' : StdSpace ι) : ‖H v' - A (M2 (T v')) ∘L T‖ ≤ C₁ * (N + K) * ‖v'‖ :=
     hk₁ x z hz s h₀ h₁ hB₀ hB₁ hc₀ v'
   have hP : ‖X ∘L T‖ ≤ 2 * ‖At (S w)‖ + γ * ((N + K) * ‖v‖) := by
-    have hSw : ‖S w‖ ≤ √2 * ‖v‖ := (le_opNorm _ _).trans (by rw [hw]; gcongr)
+    have hSw : ‖S w‖ ≤ √2 * ‖v‖ := hw ▸ S.le_of_opNorm_le hS w
     have h0 := norm_comp_sub_I_smul_le hA hE hTw hTJ
     have h1 := D.norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le hk y s hqy (S w)
     have hNK : N * ‖v‖ ≤ (N + K) * ‖v‖ := by gcongr; linarith
