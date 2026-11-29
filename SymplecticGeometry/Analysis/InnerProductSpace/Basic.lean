@@ -21,15 +21,20 @@ Facts about real inner product spaces that complement Mathlib's
   absolute value by `R` on the closed ball of radius `r ≥ 0` about `0`, then `r ‖w‖ ≤ R`.
   It follows from Tau Ceti's `StrongDual.re_apply_add_mul_norm_le_iff`, applied to the
   functionals `⟪·, w⟫` and `⟪·, -w⟫`, whose norms are `‖w‖`.
-* `real_inner_I_smul_self_eq_zero`, `real_inner_complex_smul_self`: on a complex normed space
+* `real_inner_I_smul_self_eq_zero`, `real_inner_complex_smul_self`,
+  `real_inner_I_smul_complex_smul`: on a complex normed space
   whose norm comes from a real inner product, such as a fibre of a Hermitian vector bundle,
-  multiplication by `i` is an isometry, so `⟪i • u, u⟫ = 0` and `⟪c • u, u⟫ = re c * ‖u‖ ^ 2`.
+  multiplication by `i` is an isometry, so `⟪i • u, u⟫ = 0`, `⟪c • u, u⟫ = re c * ‖u‖ ^ 2` and
+  `⟪i • u, c • u⟫ = im c * ‖u‖ ^ 2`.
   They complement Mathlib's `real_inner_smul_self_left` and `real_inner_I_smul_self`, which is
   stated only for the real inner product `Inner.rclikeToReal`.
 * `norm_add_I_smul_eq_norm_sub_I_smul`: on such a space of complex dimension one, if `a` and `b`
   are orthogonal to a nonzero `u`, then `‖a + i • b‖ = ‖a - i • b‖`.
 * `eq_I_mul_real_inner_smul_of_real_inner_eq_zero`: on such a space of complex dimension one, a
   vector `w` orthogonal to a unit vector `u` is `(i ⟪i • u, w⟫) • u`.
+* `eq_real_inner_smul_add_real_inner_I_smul_smul`: on such a space of complex dimension one,
+  `u` and `i • u` form a real orthonormal basis for a unit vector `u`, so every vector is
+  `w = ⟪u, w⟫ • u + ⟪i • u, w⟫ • i • u`.
 * `one_sub_sq_mul_le_real_inner_neg_of_norm_add_le_mul_norm_sub`: if `‖p + q‖ ≤ κ ‖p - q‖`, then
   `(1 - κ²) (‖p‖² + ‖q‖²) ≤ 2 (1 + κ²) ⟪p, -q⟫`. It is the linear algebra behind the pointwise
   estimate in the proof of Lemma 12 of [Giroux2017], Section B. Like Mathlib's `norm_add_sq_real`,
@@ -113,6 +118,15 @@ theorem real_inner_complex_smul_self (c : ℂ) (u : L) : ⟪c • u, u⟫ = c.re
     real_inner_self_eq_norm_sq]
   simp
 
+/-- In a complex normed space whose norm comes from a real inner product, the real inner product
+of `i • u` with `c • u` is `im c * ‖u‖ ^ 2`. -/
+theorem real_inner_I_smul_complex_smul (c : ℂ) (u : L) :
+    ⟪Complex.I • u, c • u⟫ = c.im * ‖u‖ ^ 2 := by
+  rw [real_inner_comm, show c • u = (c * -Complex.I) • Complex.I • u by
+    rw [smul_smul, mul_assoc, neg_mul, Complex.I_mul_I, neg_neg, mul_one],
+    real_inner_complex_smul_self, norm_smul, Complex.norm_I, one_mul]
+  simp
+
 /-- Let `L` be a complex line whose norm comes from a real inner product. If `a` and `b` are both
 orthogonal to a nonzero `u`, then `‖a + i • b‖ = ‖a - i • b‖`: both are imaginary multiples of
 `u`, `a = i α • u` and `b = i β • u` with `α`, `β` real, and `|i α - β| = |i α + β|`. -/
@@ -139,13 +153,29 @@ theorem eq_I_mul_real_inner_smul_of_real_inner_eq_zero (hL : Module.finrank ℂ 
   obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' u hu0).1 hL w
   rw [real_inner_complex_smul_self, hu, one_pow, mul_one] at hw
   have h : ⟪Complex.I • u, c • u⟫ = c.im := by
-    rw [real_inner_comm, show c • u = (c * -Complex.I) • Complex.I • u by
-      rw [smul_smul, mul_assoc, neg_mul, Complex.I_mul_I, neg_neg, mul_one],
-      real_inner_complex_smul_self, norm_smul, Complex.norm_I, one_mul, hu]
-    simp
+    rw [real_inner_I_smul_complex_smul, hu, one_pow, mul_one]
   rw [h]
   congr 1
   apply Complex.ext <;> simp [hw]
+
+/-- Let `L` be a complex line whose norm comes from a real inner product, and `u` a unit vector.
+Every `w` is `⟪u, w⟫ • u + ⟪i • u, w⟫ • i • u`: the vectors `u` and `i • u` form a real
+orthonormal basis of `L`. -/
+theorem eq_real_inner_smul_add_real_inner_I_smul_smul (hL : Module.finrank ℂ L = 1)
+    {u : L} (hu : ‖u‖ = 1) (w : L) :
+    w = ⟪u, w⟫ • u + ⟪Complex.I • u, w⟫ • Complex.I • u := by
+  have hu0 : u ≠ 0 := by
+    rintro rfl
+    simp at hu
+  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' u hu0).1 hL w
+  have hr (r : ℝ) (w : L) : (r : ℂ) • w = r • w := by simpa using algebraMap_smul ℂ r w
+  have h₁ : ⟪u, c • u⟫ = c.re := by
+    rw [real_inner_comm, real_inner_complex_smul_self, hu, one_pow, mul_one]
+  have h₂ : ⟪Complex.I • u, c • u⟫ = c.im := by
+    rw [real_inner_I_smul_complex_smul, hu, one_pow, mul_one]
+  rw [h₁, h₂, ← hr, ← hr, smul_smul, ← add_smul]
+  congr 1
+  apply Complex.ext <;> simp
 
 end ComplexScalars
 
