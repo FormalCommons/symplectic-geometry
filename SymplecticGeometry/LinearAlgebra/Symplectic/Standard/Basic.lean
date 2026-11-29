@@ -95,7 +95,10 @@ Ceti's `TauCeti.stdDarbouxBasis m` to `StdSpace ι`: a Darboux basis of `ω₀`
 `stdDarbouxBasisOf_repr_zero` and `stdDarbouxBasisOf_repr_one`.
 The splitting `SymplecticGeometry.StdSpace.sumEquiv ι κ` of
 `StdSpace (ι ⊕ κ)` into `StdSpace ι × StdSpace κ` carries `ω₀` to the direct sum of the two
-standard forms (`isSymplectomorphism_sumEquiv`). Through it, `StdSpace.stdInl k m` includes
+standard forms (`isSymplectomorphism_sumEquiv`). With `complexToRealEuclideanIsometry` on each
+factor, it gives `StdSpace.complexProdEquiv ι κ` from `ℂ^ι × ℂ^κ`, a symplectomorphism from
+`Im ⟪·, ·⟫ ⊕ Im ⟪·, ·⟫` to `ω₀` (`isSymplectomorphism_complexProdEquiv`), with coordinates
+`x_complexProdEquiv` and `y_complexProdEquiv`. Through `sumEquiv`, `StdSpace.stdInl k m` includes
 `StdSpace (Fin k)` in `StdSpace (Fin (k + m))` as the first `k` coordinate pairs, preserving
 `ω₀` (`stdForm_stdInl`), with range `range_stdInl`; and `StdSpace.ofX ι` includes `ι → ℝ` as
 the `x`-coordinates, onto the isotropic subspace `{y = 0}` (`range_ofX`, `stdForm_ofX`).
@@ -774,6 +777,61 @@ theorem isSymplectomorphism_sumEquiv :
   simp only [ContinuousLinearEquiv.coe_toLinearEquiv, SymplecticForm.prod_apply, stdForm_apply,
     x_sumEquiv_fst, y_sumEquiv_fst, x_sumEquiv_snd, y_sumEquiv_snd]
   rw [Fintype.sum_sum_type]
+
+namespace StdSpace
+
+variable (ι κ) in
+/-- The identification of `ℂ^ι × ℂ^κ` with the standard model `StdSpace (ι ⊕ κ)`:
+`complexToRealEuclideanIsometry` on each factor, joined by `StdSpace.sumEquiv`. So `(u, v)` goes
+to the point with `x`-coordinates `(Re u, Re v)` and `y`-coordinates `(Im u, Im v)`. -/
+noncomputable def complexProdEquiv :
+    (EuclideanSpace ℂ ι × EuclideanSpace ℂ κ) ≃L[ℝ] StdSpace (ι ⊕ κ) :=
+  ((complexToRealEuclideanIsometry ι).toContinuousLinearEquiv.prodCongr
+    (complexToRealEuclideanIsometry κ).toContinuousLinearEquiv).trans (sumEquiv ι κ).symm
+
+variable (ι κ) in
+theorem complexProdEquiv_def :
+    complexProdEquiv ι κ =
+      ((complexToRealEuclideanIsometry ι).toContinuousLinearEquiv.prodCongr
+        (complexToRealEuclideanIsometry κ).toContinuousLinearEquiv).trans (sumEquiv ι κ).symm :=
+  (rfl)
+
+/-- Split by `StdSpace.sumEquiv`, `complexProdEquiv ι κ` is `complexToRealEuclideanIsometry` on
+each factor. -/
+@[simp]
+theorem sumEquiv_complexProdEquiv (p : EuclideanSpace ℂ ι × EuclideanSpace ℂ κ) :
+    sumEquiv ι κ (complexProdEquiv ι κ p) =
+      (complexToRealEuclideanIsometry ι p.1, complexToRealEuclideanIsometry κ p.2) := by
+  simp [complexProdEquiv_def]
+
+/-- The `x`-coordinates of `complexProdEquiv ι κ (u, v)` are `(Re u, Re v)`. -/
+@[simp]
+theorem x_complexProdEquiv (p : EuclideanSpace ℂ ι × EuclideanSpace ℂ κ) :
+    (complexProdEquiv ι κ p).x = Sum.elim (fun i ↦ (p.1 i).re) fun k ↦ (p.2 k).re := by
+  simp [complexProdEquiv_def]
+
+/-- The `y`-coordinates of `complexProdEquiv ι κ (u, v)` are `(Im u, Im v)`. -/
+@[simp]
+theorem y_complexProdEquiv (p : EuclideanSpace ℂ ι × EuclideanSpace ℂ κ) :
+    (complexProdEquiv ι κ p).y = Sum.elim (fun i ↦ (p.1 i).im) fun k ↦ (p.2 k).im := by
+  simp [complexProdEquiv_def]
+
+end StdSpace
+
+open StdSpace in
+variable (ι κ) in
+/-- `StdSpace.complexProdEquiv ι κ` is a linear symplectomorphism from the direct sum
+`Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ` on `ℂ^ι × ℂ^κ` to the standard form `ω₀` on `StdSpace (ι ⊕ κ)`. -/
+theorem isSymplectomorphism_complexProdEquiv :
+    ((imInnerSymplecticForm (EuclideanSpace ℂ ι)).prod
+        (imInnerSymplecticForm (EuclideanSpace ℂ κ))).IsSymplectomorphism
+      (stdForm (ι ⊕ κ)) (complexProdEquiv ι κ).toLinearEquiv := by
+  refine SymplecticForm.isSymplectomorphism_iff.2 fun u v ↦ ?_
+  rw [ContinuousLinearEquiv.coe_toLinearEquiv, ← isSymplectomorphism_sumEquiv.apply,
+    ContinuousLinearEquiv.coe_toLinearEquiv, sumEquiv_complexProdEquiv,
+    sumEquiv_complexProdEquiv, SymplecticForm.prod_apply, SymplecticForm.prod_apply,
+    stdForm_apply_eq_im_inner, stdForm_apply_eq_im_inner, imInnerSymplecticForm_apply,
+    imInnerSymplecticForm_apply]
 
 end Sum
 

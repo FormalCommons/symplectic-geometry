@@ -231,8 +231,8 @@ private theorem IsRegularFrame.exists_flat {Λ Λ' : ℒ ι} {γ : Path Λ Λ'} 
     (hΛ : (Λ : Submodule ℝ (StdSpace ι)) ⊓ V = ⊥) (hΛ' : (Λ' : Submodule ℝ (StdSpace ι)) ⊓ V = ⊥) :
     ∃ (γ' : Path Λ Λ') (Z' : ℝ → Matrix (ι ⊕ ι) ι ℝ), γ.Homotopic γ' ∧ IsRegularFrame γ' V Z' ∧
       (Z' =ᶠ[𝓝 0] fun _ ↦ Z' 0) ∧ (Z' =ᶠ[𝓝 1] fun _ ↦ Z' 1) := by
-  have hφ0 : collaredSmoothTransition 0 = 0 := collaredSmoothTransition_eq_zero_of_le (by norm_num)
-  have hφ1 : collaredSmoothTransition 1 = 1 := collaredSmoothTransition_eq_one_of_ge (by norm_num)
+  have hφ0 : collaredSmoothTransition 0 = 0 := collaredSmoothTransition_zero
+  have hφ1 : collaredSmoothTransition 1 = 1 := collaredSmoothTransition_one
   refine ⟨_, _, ⟨Path.Homotopy.reparam γ _ _ (Subtype.ext hφ0) (Subtype.ext hφ1)⟩,
     h.reparam (contDiff_collaredSmoothTransition le_rfl) (fun t ↦ collaredSmoothTransition_mem t)
       hφ0 hφ1 fun t ht ↦ ?_, ?_, ?_⟩
@@ -251,7 +251,7 @@ private theorem IsRegularFrame.exists_flat_one {Λ Λ' : ℒ ι} {γ : Path Λ �
     (hγ : ∀ t : I, t ≠ 0 → (γ t : Submodule ℝ (StdSpace ι)) ⊓ V = ⊥) :
     ∃ (γ' : Path Λ Λ') (Z' : ℝ → Matrix (ι ⊕ ι) ι ℝ), γ.Homotopic γ' ∧ IsRegularFrame γ' V Z' ∧
       (Z' =ᶠ[𝓝 1] fun _ ↦ Z' 1) := by
-  have hφ0 : startReparam 0 = 0 := by simp [startReparam, collaredSmoothTransition_eq_zero_of_le]
+  have hφ0 : startReparam 0 = 0 := by simp [startReparam]
   have hφ1 : startReparam 1 = 1 := by simp [startReparam]
   refine ⟨_, _, ⟨Path.Homotopy.reparam γ _ _ (Subtype.ext hφ0) (Subtype.ext hφ1)⟩,
     h.reparam contDiff_startReparam (fun t ↦ startReparam_mem t.property) hφ0 hφ1

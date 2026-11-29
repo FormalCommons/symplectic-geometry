@@ -97,12 +97,9 @@ strictly increasing. -/
 private theorem strictMonoOn_shapeFamily
     (hχ : ContDiffOn ℝ 1 (Function.uncurry χ) (Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂))
     (hmono : ∀ ℓ ∈ Ioo ℓ₀ ℓ₁, ∀ r ∈ Ioo r₁ r₂, 0 < deriv (fun ℓ' ↦ χ ℓ' r) ℓ)
-    {r : ℝ} (hr : r ∈ Ioo r₁ r₂) : StrictMonoOn (fun ℓ ↦ χ ℓ r) (Ioo ℓ₀ ℓ₁) := by
-  refine strictMonoOn_of_deriv_pos (convex_Ioo _ _) ?_ fun ℓ hℓ ↦
+    {r : ℝ} (hr : r ∈ Ioo r₁ r₂) : StrictMonoOn (fun ℓ ↦ χ ℓ r) (Ioo ℓ₀ ℓ₁) :=
+  strictMonoOn_of_deriv_pos (convex_Ioo _ _) (hχ.continuousOn.uncurry_right r hr) fun ℓ hℓ ↦
     hmono ℓ (by rwa [interior_Ioo] at hℓ) r hr
-  have h := hχ.continuousOn.comp (continuousOn_id.prodMk continuousOn_const)
-    fun ℓ hℓ ↦ Set.mk_mem_prod hℓ hr
-  simpa [Function.comp_def] using h
 
 /-- The positivity of `r` and of `χ ℓ r` that the criterion gives. -/
 private theorem forall_pos_of_isConvexShapeAt

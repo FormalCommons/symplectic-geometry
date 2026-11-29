@@ -23,7 +23,10 @@ says that the inner product of two `C^n` maps into the total space over a common
 (`ContMDiffWithinAt.norm_bundle` and its variants), as the square root of `⟪v m, v m⟫`.
 In the same way, for a `C^1` metric, the norm of a map differentiable at a point where it does
 not vanish is differentiable there (`MDifferentiableWithinAt.norm_bundle`,
-`MDifferentiableAt.norm_bundle`), by Mathlib's `MDifferentiableWithinAt.inner_bundle`.
+`MDifferentiableAt.norm_bundle`), by Mathlib's `MDifferentiableWithinAt.inner_bundle`, and
+dividing a section differentiable at such a point by its norm gives a section differentiable
+there (`MDifferentiableWithinAt.inv_norm_smul_bundle`, `MDifferentiableAt.inv_norm_smul_bundle`),
+by Mathlib's `MDifferentiableWithinAt.inv` and `MDifferentiableWithinAt.smul_section`.
 Dividing such a map by its norm, where it does not vanish, gives a `C^n` map
 (`ContMDiffWithinAt.inv_norm_smul_bundle` and its variants), by Tau Ceti's
 `ContMDiffWithinAt.smul_totalSpace`.
@@ -140,6 +143,26 @@ theorem MDifferentiableAt.norm_bundle
     MDifferentiableAt IM 𝓘(ℝ) (fun m ↦ ‖v m‖) x := by
   rw [← mdifferentiableWithinAt_univ] at hv ⊢
   exact hv.norm_bundle hx
+
+variable {t : Π y, E y} {u : Set B} {y : B}
+
+/-- Dividing a section of a Riemannian bundle that is differentiable within a set at a point
+where it does not vanish by its norm gives a section that is differentiable within that set
+there. -/
+theorem MDifferentiableWithinAt.inv_norm_smul_bundle
+    (ht : MDifferentiableWithinAt IB (IB.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (t y)) u y)
+    (hy : t y ≠ 0) :
+    MDifferentiableWithinAt IB (IB.prod 𝓘(ℝ, F))
+      (fun y ↦ TotalSpace.mk' F y (‖t y‖⁻¹ • t y)) u y :=
+  ((ht.norm_bundle hy).inv (norm_ne_zero_iff.2 hy)).smul_section ht
+
+/-- Dividing a section of a Riemannian bundle that is differentiable at a point where it does not
+vanish by its norm gives a section that is differentiable there. -/
+theorem MDifferentiableAt.inv_norm_smul_bundle
+    (ht : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (t y)) y)
+    (hy : t y ≠ 0) :
+    MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (‖t y‖⁻¹ • t y)) y :=
+  ((ht.norm_bundle hy).inv (norm_ne_zero_iff.2 hy)).smul_section ht
 
 end MDifferentiable
 

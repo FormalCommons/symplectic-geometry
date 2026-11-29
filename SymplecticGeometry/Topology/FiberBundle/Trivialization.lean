@@ -12,6 +12,7 @@ public import SymplecticGeometry.Topology.Homeomorph.Prod
 import SymplecticGeometry.Logic.Equiv.Prod
 import TauCeti.Topology.FiberBundle.Trivialization
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
 # Trivializations read through homeomorphisms
@@ -39,6 +40,8 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
   inverse.
 * `Bundle.Trivialization.symm_apply_mk_coordChange`: reading a coordinate change from `e₁` to
   `e₂` back through the inverse of `e₂` gives the inverse of `e₁`.
+* `Bundle.Trivialization.symm_eq_coordChange_of_eq_coordChange`: the inverse of a bijection of
+  the model fibre that is the coordinate change from `e₁` to `e₂` is the coordinate change back.
 * `Bundle.Trivialization.mapFiberHomeomorph`: the fibre `TauCeti.MapFiber proj b` over a point `b`
   of the base set of a trivialization, identified with the model fibre.
 * `Bundle.Trivialization.compactSpace_of_isProperMap`: the model fibre of a proper map is compact
@@ -59,6 +62,12 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
   `Bundle.Trivialization.disjointUnion`, which glues two trivializations with disjoint base sets,
   agrees with each of them on its source, and so do its inverse and its coordinate changes; with
   its base set, source and target.
+* `Bundle.Trivialization.toOpenPartialHomeomorph_disjointUnion`: the open partial homeomorphism
+  underlying that gluing is `OpenPartialHomeomorph.disjointUnion`, for any decidability
+  instances; the lemmas above are derived from it and the API of
+  `OpenPartialHomeomorph.disjointUnion`. Its disjointness hypotheses come from
+  `Bundle.Trivialization.disjoint_source_of_disjoint_baseSet` and
+  `Bundle.Trivialization.disjoint_target_of_disjoint_baseSet`.
 * `Bundle.Trivialization.range_symm_comp_prodMap`: for `φ : U → B` with range in the base set,
   the map `(u, y) ↦ e⁻¹ (φ u, y)` from `U × F` has range `proj ⁻¹' range φ`.
 * `Bundle.Trivialization.isOpenEmbedding_symm_comp_prodMap`: that map is an open embedding when
@@ -283,6 +292,15 @@ theorem symm_apply_mk_coordChange (e₁ e₂ : Trivialization F proj) {b : B} (h
   rw [e₁.mk_coordChange e₂ h₁ h₂]
   exact e₂.toOpenPartialHomeomorph.left_inv (e₂.mem_source.2 (by rwa [e₁.proj_symm_apply' h₁]))
 
+/-- Over a point `b` of the base sets of `e₁` and `e₂`, a bijection `φ` of the model fibre that
+is the coordinate change from `e₁` to `e₂` has as its inverse the coordinate change from `e₂` to
+`e₁`. -/
+theorem symm_eq_coordChange_of_eq_coordChange {e₁ e₂ : Trivialization F proj} {b : B}
+    (h₁ : b ∈ e₁.baseSet) (h₂ : b ∈ e₂.baseSet) {φ : F ≃ F} (h : ⇑φ = e₁.coordChange e₂ b) :
+    ⇑φ.symm = e₂.coordChange e₁ b := by
+  funext v
+  rw [φ.symm_apply_eq, h, e₂.coordChange_coordChange e₁ e₂ h₂ h₁, e₂.coordChange_same_apply h₂]
+
 end coordChange
 
 section mapFiberHomeomorph
@@ -439,31 +457,60 @@ theorem disjointUnion_source : (e.disjointUnion e' H).source = e.source ∪ e'.s
 theorem disjointUnion_target : (e.disjointUnion e' H).target = e.target ∪ e'.target :=
   (rfl)
 
+include H in
+/-- Trivializations with disjoint base sets have disjoint sources. -/
+theorem disjoint_source_of_disjoint_baseSet : Disjoint e.source e'.source := by
+  rw [e.source_eq, e'.source_eq]
+  exact H.preimage proj
+
+include H in
+/-- Trivializations with disjoint base sets have disjoint targets. -/
+theorem disjoint_target_of_disjoint_baseSet : Disjoint e.target e'.target := by
+  rw [e.target_eq, e'.target_eq]
+  exact H.set_prod_left _ _
+
+/-- The open partial homeomorphism underlying the gluing of `e` and `e'` over disjoint base sets
+is the disjoint union of those underlying `e` and `e'`, for any decidability instances. -/
+theorem toOpenPartialHomeomorph_disjointUnion [∀ z, Decidable (z ∈ e.source)]
+    [∀ q, Decidable (q ∈ e.target)] :
+    (e.disjointUnion e' H).toOpenPartialHomeomorph =
+      e.toOpenPartialHomeomorph.disjointUnion e'.toOpenPartialHomeomorph
+        (e.disjoint_source_of_disjoint_baseSet e' H)
+        (e.disjoint_target_of_disjoint_baseSet e' H) := by
+  -- Mathlib's definition uses the classical decidability instances.
+  unfold disjointUnion
+  dsimp only
+  congr
+
 /-- On the source of `e`, the gluing of `e` and `e'` over disjoint base sets is `e`. -/
 theorem disjointUnion_apply_of_mem_left {z : Z} (hz : z ∈ e.source) :
-    e.disjointUnion e' H z = e z :=
-  -- The map of `disjointUnion` is `Set.piecewise e.source e e'` by definition.
-  open scoped Classical in piecewise_eq_of_mem _ _ _ hz
+    e.disjointUnion e' H z = e z := by
+  classical
+  rw [← coe_coe, toOpenPartialHomeomorph_disjointUnion,
+    OpenPartialHomeomorph.disjointUnion_apply_of_mem_left _ _ _ _ hz, coe_coe]
 
 /-- On the source of `e'`, the gluing of `e` and `e'` over disjoint base sets is `e'`. -/
 theorem disjointUnion_apply_of_mem_right {z : Z} (hz : z ∈ e'.source) :
-    e.disjointUnion e' H z = e' z :=
-  open scoped Classical in piecewise_eq_of_notMem _ _ _
-    fun hz' ↦ H.le_bot ⟨e.mem_source.1 hz', e'.mem_source.1 hz⟩
+    e.disjointUnion e' H z = e' z := by
+  classical
+  rw [← coe_coe, toOpenPartialHomeomorph_disjointUnion,
+    OpenPartialHomeomorph.disjointUnion_apply_of_mem_right _ _ _ _ hz, coe_coe]
 
 /-- On the target of `e`, the inverse of the gluing of `e` and `e'` over disjoint base sets is
 the inverse of `e`. -/
 theorem disjointUnion_symm_apply_of_mem_left {q : B × F} (hq : q ∈ e.target) :
-    (e.disjointUnion e' H).toOpenPartialHomeomorph.symm q = e.toOpenPartialHomeomorph.symm q :=
-  -- The inverse of `disjointUnion` is `Set.piecewise e.target e.symm e'.symm` by definition.
-  open scoped Classical in piecewise_eq_of_mem _ _ _ hq
+    (e.disjointUnion e' H).toOpenPartialHomeomorph.symm q = e.toOpenPartialHomeomorph.symm q := by
+  classical
+  rw [toOpenPartialHomeomorph_disjointUnion,
+    OpenPartialHomeomorph.disjointUnion_symm_apply_of_mem_left _ _ _ _ hq]
 
 /-- On the target of `e'`, the inverse of the gluing of `e` and `e'` over disjoint base sets is
 the inverse of `e'`. -/
 theorem disjointUnion_symm_apply_of_mem_right {q : B × F} (hq : q ∈ e'.target) :
-    (e.disjointUnion e' H).toOpenPartialHomeomorph.symm q = e'.toOpenPartialHomeomorph.symm q :=
-  open scoped Classical in piecewise_eq_of_notMem _ _ _
-    fun hq' ↦ H.le_bot ⟨e.mem_target.1 hq', e'.mem_target.1 hq⟩
+    (e.disjointUnion e' H).toOpenPartialHomeomorph.symm q = e'.toOpenPartialHomeomorph.symm q := by
+  classical
+  rw [toOpenPartialHomeomorph_disjointUnion,
+    OpenPartialHomeomorph.disjointUnion_symm_apply_of_mem_right _ _ _ _ hq]
 
 /-- Over a point of the base set of `e`, the coordinate change from the gluing of `e` and `e'`
 over disjoint base sets to a trivialization `e₂` is that from `e`. -/
