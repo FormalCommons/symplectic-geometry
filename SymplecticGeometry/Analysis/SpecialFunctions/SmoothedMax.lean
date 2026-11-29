@@ -821,6 +821,14 @@ theorem max_le_smoothedMax (hδ : 0 < δ) (a b : ℝ) : max a b ≤ smoothedMax 
   rw [smoothedMax_def]
   linarith [abs_le_smoothedAbs hδ (a - b), max_sub_min_eq_abs' a b, min_add_max a b]
 
+/-- For `δ > 0`, the smoothed maximum of `a` and `b` lies above `a`. -/
+theorem le_smoothedMax_left (hδ : 0 < δ) (a b : ℝ) : a ≤ smoothedMax δ a b :=
+  (le_max_left a b).trans (max_le_smoothedMax hδ a b)
+
+/-- For `δ > 0`, the smoothed maximum of `a` and `b` lies above `b`. -/
+theorem le_smoothedMax_right (hδ : 0 < δ) (a b : ℝ) : b ≤ smoothedMax δ a b :=
+  (le_max_right a b).trans (max_le_smoothedMax hδ a b)
+
 /-- For `δ > 0`, the smoothed maximum lies below `max a b + δ / 2`. -/
 theorem smoothedMax_le_max_add (hδ : 0 < δ) (a b : ℝ) :
     smoothedMax δ a b ≤ max a b + δ / 2 := by
