@@ -15,9 +15,9 @@ import TauCeti.Geometry.Symplectic.Complex.InnerProductSpace
 import TauCeti.LinearAlgebra.Complex.Module
 
 /-!
-# Real inner products: bounds on balls, complex scalars
+# Inner products: bounds on balls, complex scalars, quotients on a line
 
-Facts about real inner product spaces that complement Mathlib's
+Facts about inner product spaces that complement Mathlib's
 `Mathlib.Analysis.InnerProductSpace.Basic`.
 
 * `mul_norm_le_of_abs_inner_add_le`: if the affine function `z ↦ ⟪z, w⟫ + c` is bounded in
@@ -49,6 +49,12 @@ Facts about real inner product spaces that complement Mathlib's
   `(1 - κ²) (‖p‖² + ‖q‖²) ≤ 2 (1 + κ²) ⟪p, -q⟫`. It is the linear algebra behind the pointwise
   estimate in the proof of Lemma 12 of [Giroux2017], Section B. Like Mathlib's `norm_add_sq_real`,
   it lies in the root namespace.
+* `inner_div_norm_sq_smul_of_finrank_eq_one`, `inner_div_norm_sq_eq_inv_of_finrank_eq_one` and
+  `norm_inner_div_norm_sq_of_finrank_eq_one`: in an inner product space of dimension one over
+  `ℝ` or `ℂ`, the scalar `⟪v, w⟫ / ‖v‖ ^ 2` is the quotient of `w` by `v`. For `v ≠ 0` it is the
+  scalar `c` with `c • v = w` (Mathlib's `Submodule.starProjection_singleton`, for a line that
+  is the whole space), exchanging `v` and `w` inverts it, and its norm is `‖w‖ / ‖v‖`.
+  They lie in the root namespace too.
 
 ## References
 
@@ -75,6 +81,43 @@ theorem one_sub_sq_mul_le_real_inner_neg_of_norm_add_le_mul_norm_sub {p q : F} {
   linarith
 
 end NormAddLeMulNormSub
+
+section FinrankEqOne
+
+variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+
+/-- In an inner product space of dimension one, a vector `w` is `(⟪v, w⟫ / ‖v‖ ^ 2) • v` for every
+nonzero `v`. -/
+theorem inner_div_norm_sq_smul_of_finrank_eq_one (h : Module.finrank 𝕜 E = 1) {v : E}
+    (hv : v ≠ 0) (w : E) : (inner 𝕜 v w / (‖v‖ : 𝕜) ^ 2) • v = w := by
+  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' v hv).1 h w
+  have hv2 : (‖v‖ : 𝕜) ^ 2 ≠ 0 := by simpa using hv
+  rw [inner_smul_right, inner_self_eq_norm_sq_to_K, mul_div_cancel_right₀ _ hv2]
+
+/-- In an inner product space of dimension one, the quotient `⟪w, v⟫ / ‖w‖ ^ 2` of `v` by `w` is
+the inverse of the quotient `⟪v, w⟫ / ‖v‖ ^ 2` of `w` by `v`. Both are `0` when `v` or `w`
+is `0`. -/
+theorem inner_div_norm_sq_eq_inv_of_finrank_eq_one (h : Module.finrank 𝕜 E = 1) (v w : E) :
+    inner 𝕜 w v / (‖w‖ : 𝕜) ^ 2 = (inner 𝕜 v w / (‖v‖ : 𝕜) ^ 2)⁻¹ := by
+  rcases eq_or_ne v 0 with rfl | hv
+  · simp
+  rcases eq_or_ne w 0 with rfl | hw
+  · simp
+  have hq : (inner 𝕜 w v / (‖w‖ : 𝕜) ^ 2 * (inner 𝕜 v w / (‖v‖ : 𝕜) ^ 2)) • v = (1 : 𝕜) • v := by
+    rw [mul_smul, inner_div_norm_sq_smul_of_finrank_eq_one h hv,
+      inner_div_norm_sq_smul_of_finrank_eq_one h hw, one_smul]
+  exact eq_inv_of_mul_eq_one_left (smul_left_injective 𝕜 hv hq)
+
+/-- In an inner product space of dimension one, the norm of the quotient `⟪v, w⟫ / ‖v‖ ^ 2` of
+`w` by `v` is `‖w‖ / ‖v‖`. Both are `0` when `v = 0`. -/
+theorem norm_inner_div_norm_sq_of_finrank_eq_one (h : Module.finrank 𝕜 E = 1) (v w : E) :
+    ‖inner 𝕜 v w / (‖v‖ : 𝕜) ^ 2‖ = ‖w‖ / ‖v‖ := by
+  rcases eq_or_ne v 0 with rfl | hv
+  · simp
+  conv_rhs => rw [← inner_div_norm_sq_smul_of_finrank_eq_one h hv w]
+  rw [norm_smul, mul_div_cancel_right₀ _ (norm_ne_zero_iff.2 hv)]
+
+end FinrankEqOne
 
 namespace SymplecticGeometry
 
