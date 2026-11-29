@@ -101,8 +101,7 @@ theorem norm_sphereScale (p : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) × �
 theorem sphereScale_homeomorph_op_smul (z : Circle) (x : B) (φ : Fiber ℂ F V ℂ x) (r : ℝ) :
     sphereScale (ManifoldTotalSpace.homeomorph _ _ ⟨x, op z • φ⟩, r) =
       (⟨x, (z : ℂ) • r • φ.frame 1⟩ : TotalSpace F V) := by
-  rw [sphereScale_homeomorph, Fiber.frame_op_circle_smul_apply, mul_one, map_eq_smul_map_one,
-    smul_comm]
+  rw [sphereScale_homeomorph, Fiber.frame_one_op_circle_smul, smul_comm]
 
 /-- The vector `sphereScale (φ, r)` is zero exactly when `r` is. -/
 theorem sphereScale_snd_eq_zero_iff (p : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) × ℝ) :
