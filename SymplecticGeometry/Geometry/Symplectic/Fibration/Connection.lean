@@ -490,8 +490,8 @@ theorem _root_.TauCeti.IsEhresmannConnection.isSymplectic_add_sum_wedge {ρ : Sm
       ((A.trivAt (proj x)).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm _)
         (A.mem_baseSet_trivAt (proj x))) (α k)) ∈ closedForms IF F 1) :
     hD'.IsSymplectic A ρ := by
-  have hvc' := hvc.add_sum_wedge_mpullback hA.contMDiff_proj Finset.univ b fun k _ x _ hη₁ _ hη₂ ↦
-    A.mextDeriv_apply_eq_zero_of_mem_closedForms hA (hα k x) (Fin.forall_fin_two.2 ⟨hη₁, hη₂⟩)
+  have hvc' := hvc.add_sum_wedge_mpullback hA.contMDiff_proj Finset.univ b fun k _ x ↦
+    A.mextDeriv_apply_pair_eq_zero_of_mem_closedForms hA (hα k x)
   exact hvc'.isSymplectic hfp hA hD'
     (hr.add_sum_wedge_mpullback one_ne_zero hA.contMDiff_proj Finset.univ _ α)
 

@@ -101,7 +101,7 @@ theorem norm_toEuclideanCLM_le_sum_norm_apply (M : Matrix n n 𝕜) :
     ‖toEuclideanCLM (n := n) (𝕜 := 𝕜) M‖ ≤ ∑ i, ∑ j, ‖M i j‖ := by
   rw [l2_opNorm_toEuclideanCLM]
   conv_lhs => rw [matrix_eq_sum_single M]
-  refine norm_sum_le_of_le _ fun i _ ↦ (norm_sum_le _ _).trans ?_
+  refine norm_sum_le_of_le _ fun i _ ↦ norm_sum_le_of_le _ fun j _ ↦ ?_
   simp
 
 end Matrix

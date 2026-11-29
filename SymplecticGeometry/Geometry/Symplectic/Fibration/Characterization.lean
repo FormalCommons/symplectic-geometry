@@ -11,6 +11,8 @@ import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedExtension
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCoupling
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.FiberClass
 public import Mathlib.GroupTheory.Torsion
+public import Mathlib.Data.List.TFAE
+import Mathlib.Tactic.TFAE
 import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
@@ -49,6 +51,11 @@ This file relates Hamiltonian connections to closed forms whose flux homomorphis
   if a class `a ∈ H²_dR(M)` restricts to `[σ]` on the fibres and its loop transgressions along
   smooth loops with torsion class lie in `Γ_σ`, then `a` is the class of a closed `τ`
   restricting to `σ` whose flux homomorphism lifts to `H¹_dR(F)`.
+* `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae`: for a compact connected total space,
+  the equivalence of four statements: `A` is a Hamiltonian fibration; its structure group
+  reduces to the Hamiltonian group; some closed `τ` restricting to `σ` has a flux homomorphism
+  that lifts to `H¹_dR(F)`; some class restricting to `[σ]` on the fibres has its loop
+  transgressions along loops with torsion class in `Γ_σ`.
 
 The first result combines two results of the library. A Hamiltonian connection has Hamiltonian
 holonomy around loops that bound discs, so it has a coupling two-form
@@ -84,6 +91,12 @@ loop at `b₀` with torsion class, and every class of `H₁(B; ℤ)` is the Hure
 loop (`FundamentalGroup.exists_contMDiff_periodic_rep`). So it vanishes on torsion, and since
 `H₁(B; ℤ)` is finitely generated for compact `B` (`TauCeti.addGroupFG_homology_one`), it
 lifts to `H¹_dR(F)` (`AddMonoidHom.exists_lift_of_torsion_le_ker`).
+
+In the list, the first two statements are equivalent by
+`TauCeti.IsEhresmannConnection.IsHamiltonian.exists_reduction` and
+`TauCeti.MapFiber.Atlas.isHamiltonianFibration_of_hasStructureGroup_hamiltonianGroup`, and the
+results above connect the third to the first and to the fourth. The base is compact and
+path-connected, as the image of the total space.
 
 ## References
 
@@ -179,8 +192,7 @@ theorem IsSymplectic.holonomyFlux_add_sum_wedge (h : hD.IsSymplectic A σ.val)
       (SmoothForm.final_mem_diffeomorphStabilizer
         (hΨ.timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer hD hfp hA hγ h))
       hA.contMDiff_proj hb (fun k t ↦ hΨ.mk_mpullback_eq h hfp hA hL hγ hγ₀ h₀ (hα k) t)
-      (fun k x _ hη₁ _ hη₂ ↦ A.mextDeriv_apply_eq_zero_of_mem_closedForms hA (hcl k x)
-        (Fin.forall_fin_two.2 ⟨hη₁, hη₂⟩)) hD',
+      (fun k x ↦ A.mextDeriv_apply_pair_eq_zero_of_mem_closedForms hA (hcl k x)) hD',
     QuotientAddGroup.mk_sub]
 
 /-- **A lift of the flux homomorphism gives a Hamiltonian connection.** Let `A` be a smooth atlas
@@ -323,5 +335,102 @@ theorem exists_closed_of_torsion_loopTransgression [CompactSpace B]
 end Lift
 
 end TauCeti.IsEhresmannConnection
+
+namespace TauCeti.MapFiber.Atlas
+
+open IsEhresmannConnection
+
+variable {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM} [IM.Boundaryless]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M] [T2Space M]
+  [CompactSpace M]
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} [IB.Boundaryless]
+  {B : Type} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [T2Space B]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
+  {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless]
+  {F : Type} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
+  [CompactSpace F] [ConnectedSpace F]
+  {proj : M → B} {A : MapFiber.Atlas F proj} {σ : closedForms IF F 2}
+
+/-- **The characterization of Hamiltonian fibrations over loops.** Let `A` be a smooth atlas of
+`proj : M → B`, with compact connected total space, whose coordinate changes preserve a
+symplectic form `σ` on the compact connected model fibre `F`, and which has symplectic
+trivializations along loops, and let `b₀ : B`. The following are equivalent:
+1. `A` is a Hamiltonian fibration for `σ`;
+2. the structure group reduces to the Hamiltonian group: some smooth atlas `A'` of `proj` has
+   coordinate changes in `SmoothForm.hamiltonianGroup σ` and differs from `A` by
+   diffeomorphisms in `SmoothForm.diffeomorphStabilizer σ`;
+3. some closed two-form `τ` on `M` restricts to `σ` on the fibres, and the flux homomorphism
+   `H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` at `b₀` of the connection of `τ` lifts to a homomorphism
+   `g : H₁(B; ℤ) → H¹_dR(F)`;
+4. some class `a ∈ H²_dR(M)` pulls back to `[σ]` along the inclusion of every fibre read in
+   every chart of `A`, and for every smooth `1`-periodic loop `γ` that agrees on `[0, 1]` with a
+   loop `q` whose class in `H₁(B; ℤ)` is torsion, and every symplectic trivialization `hΦ` along
+   `γ`, the loop transgression of `a` lies in `Γ_σ`.
+
+As the first statement does not mention `b₀`, whether the third holds does not depend on `b₀`. -/
+theorem isHamiltonianFibration_tfae [ConnectedSpace M] (hA : A.IsContMDiff ∞ IB IF IM)
+    (hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ.val))
+    (hσ : SmoothTwoForm.IsSymplectic σ.val)
+    (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ.val) (b₀ : B) :
+    List.TFAE [
+      A.IsHamiltonianFibration IM IB σ.val,
+      ∃ A' : MapFiber.Atlas F proj, A'.IsContMDiff ∞ IB IF IM ∧
+        A'.HasStructureGroup (SmoothForm.hamiltonianGroup σ.val) ∧
+          A.CoordChangeMem A' (SmoothForm.diffeomorphStabilizer σ.val),
+      -- The flux homomorphism is defined over a path-connected base, which `B` is, as the
+      -- image of the connected `M`.
+      haveI : ConnectedSpace B := A.surjective_proj.connectedSpace hA.contMDiff_proj.continuous
+      haveI : PathConnectedSpace B := IB.pathConnectedSpace B
+      ∃ (τ : SmoothTwoForm IM M) (hτ : τ.IsClosed) (hr : A.RestrictsTo σ.val τ)
+        (g : ((singularChains ℤ).obj (TopCat.of B)).homology 1 →+ deRhamCohomology IF F 1),
+        ∀ hD : IsEhresmannConnection IM IB ∞ proj
+            (SmoothTwoForm.horizontalDistribution IB proj τ),
+          (QuotientAddGroup.mk' (fluxGroup σ)).comp g =
+            hD.holonomyFluxHom hA hS hσ hL hτ hr b₀,
+      ∃ a : deRhamCohomology IM M 2,
+        (∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
+          deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
+              ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') 2 a =
+            deRhamCohomology.mk IF 2 σ) ∧
+        ∀ {γ : ℝ → B} (_ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (_ : Function.Periodic γ 1)
+          {q : Path (γ 0) (γ 0)}, (∀ t : unitInterval, q t = γ t) →
+          HurewiczOne.H₁AddEquivHomology ℤ (TopCat.of B) (HurewiczOne.loopClass ℤ q) ∈
+            AddCommGroup.torsion _ →
+          ∀ {Φ : ℝ × F → M} (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ),
+            hΦ.loopTransgression a ∈ fluxGroup σ] := by
+  -- `B` is the image of `M`, as the fibre is nonempty, so it is compact and path-connected.
+  have hproj := hA.contMDiff_proj.continuous
+  have : CompactSpace B := A.surjective_proj.compactSpace hproj
+  have : ConnectedSpace B := A.surjective_proj.connectedSpace hproj
+  have : PathConnectedSpace B := IB.pathConnectedSpace B
+  have hfp : IsProperMap proj := A.isProperMap_proj
+  -- The connection of a closed form that restricts to `σ`.
+  have hD {τ : SmoothTwoForm IM M} (hr : A.RestrictsTo σ.val τ) :=
+    (hr.isVerticallyNondegenerate hA hσ.isNondegenerate).isEhresmannConnection
+      (hA.isSubmersion ENat.LEInfty.out)
+  tfae_have 1 → 2 := fun h ↦ by
+    obtain ⟨D, hD, h⟩ := (isHamiltonianFibration_def ..).1 h
+    exact h.exists_reduction hfp hA
+  tfae_have 2 → 1 := fun ⟨A', hA', hH, hAA'⟩ ↦
+    isHamiltonianFibration_of_hasStructureGroup_hamiltonianGroup hfp hA hσ hA' hH hAA'
+  tfae_have 1 → 3 := fun h ↦ by
+    obtain ⟨D, hD, h⟩ := (isHamiltonianFibration_def ..).1 h
+    obtain ⟨τ, -, hτ, hr, -, h0⟩ := h.exists_closed_holonomyFluxHom_eq_zero hA hS hσ hL
+    exact ⟨τ, hτ, hr, 0, fun hD' ↦ by rw [h0 b₀ hD', AddMonoidHom.comp_zero]⟩
+  tfae_have 3 → 1 := fun ⟨τ, hτ, hr, g, hg⟩ ↦
+    IsSymplectic.exists_isHamiltonian_of_lift hA hS hσ hL hτ hr b₀ g (hg (hD hr))
+  tfae_have 3 → 4 := fun ⟨τ, hτ, hr, g, hg⟩ ↦
+    ⟨_, fun _ _ hb' ↦ map_eq_of_restricts hA hr hτ hb', fun hγ hγp _ hq htor _ hΦ ↦
+      loopTransgression_mem_fluxGroup_of_lift hA hS hσ hL hτ hr b₀ (hg (hD hr)) hγ hγp hq htor
+        hΦ⟩
+  tfae_have 4 → 3 := fun ⟨a, ha, ht⟩ ↦ by
+    obtain ⟨τ, hτ, hr, -, g, hg⟩ :=
+      IsEhresmannConnection.exists_closed_of_torsion_loopTransgression hA hS hσ hL b₀ ha ht
+    exact ⟨τ, hτ, hr, g, hg⟩
+  tfae_finish
+
+end TauCeti.MapFiber.Atlas
 
 end
