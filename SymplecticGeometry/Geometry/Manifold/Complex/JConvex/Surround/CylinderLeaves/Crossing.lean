@@ -311,10 +311,9 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_lt_of_lt {w_Q : ℝ} (hw_Q : 0 < w
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R := by
   rw [cylinderCurve_eq_add_right hw_Q c hV hPQ.self_of_nhds] at hq
   -- Near `R`, the profile is `P (· - R_p u)`, and its slope is `7 / 4`.
-  have he := cylinderProfile_eventuallyEq_of_lt (P := P) (R_p := R_p u) hS hRs
   have hd : deriv (fun R' ↦ P (R' - R_p u) + S (R' - R_s u)) =ᶠ[𝓝 R] fun _ ↦ 7 / 4 := by
-    filter_upwards [he.eventuallyEq_nhds, Ioi_mem_nhds hRa] with R' h₁ h₂
-    rw [h₁.deriv_eq, deriv_comp_sub_const, hdPa (mem_Ici.2 (by linarith [mem_Ioi.1 h₂]))]
+    filter_upwards [Iio_mem_nhds hRs, Ioi_mem_nhds hRa] with R' h₁ h₂
+    rw [deriv_cylinderProfile_of_lt hS h₁, hdPa (mem_Ici.2 (by linarith [mem_Ioi.1 h₂]))]
   have hq₀ : 0 ≤ P (R - R_p u) + S (R - R_s u) :=
     cylinderProfile_nonneg_of_le (le_of_eqOn_Iic_of_monotone_deriv hP hP0 hdP) hS hRs.le
   refine isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_nonpos_right hw_Q c hV hPQ
