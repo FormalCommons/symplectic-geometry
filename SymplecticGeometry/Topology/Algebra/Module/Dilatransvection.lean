@@ -74,6 +74,8 @@ noncomputable def dilatransvection {f : V →L[R] R} {v : V} (h : IsUnit (1 + f 
     refine (1 + f.smulRight v).continuous.congr fun x ↦ ?_
     rw [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_coe,
       LinearEquiv.dilatransvection.apply, add_apply, one_apply_eq_self, smulRight_apply]
+    -- `f` appears as a term of `Module.Dual R V`, whose coercion to functions `rw` does not
+    -- match with the one in `ContinuousLinearMap.coe_coe`, so the lemma is applied by `exact`.
     exact congrArg (x + · • v) (congrFun (ContinuousLinearMap.coe_coe f) x).symm
   continuous_invFun := by
     refine (1 - f.smulRight (((h.unit⁻¹ : Rˣ) : R) • v)).continuous.congr fun x ↦ ?_
@@ -109,6 +111,7 @@ theorem dilatransvection_symm_apply {f : V →L[R] R} {v : V} (h : IsUnit (1 + f
     (dilatransvection h).symm x = x - f x • ((h.unit⁻¹ : Rˣ) : R) • v := by
   rw [← coe_symm_toLinearEquiv, toLinearEquiv_dilatransvection,
     LinearEquiv.dilatransvection.symm_apply]
+  -- As in `dilatransvection`, `f` appears as a term of `Module.Dual R V`.
   exact congrArg (x - · • _) (congrFun (ContinuousLinearMap.coe_coe f) x)
 
 /-- As a continuous linear map, the inverse of `ContinuousLinearEquiv.dilatransvection h` is
