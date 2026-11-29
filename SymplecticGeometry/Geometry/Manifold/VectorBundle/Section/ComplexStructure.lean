@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
-public import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Topology.VectorBundle.Complex.Structure
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
@@ -27,14 +26,11 @@ is differentiable:
   linearization `TauCeti.sectionLinearization` at `x` is that of `s` followed by
   `(J.fiberEquiv (b x)).symm`.
 
-Near `x`, the reading of the section of `J.Fiber` is that of `s` followed by a family of linear
-maps that is only continuous
-(`TauCeti.Bundle.ContinuousComplexStructure.eventuallyEq_trivializationAt_fiberEquiv_symm_apply_snd`
-in `SymplecticGeometry.Topology.VectorBundle.Complex.Structure`), so the proofs use that `s`
-vanishes at `x`. Differentiability follows from Tau Ceti's
-`TauCeti.mdifferentiableAt_of_eventuallyEq_clm_apply`. The linearization is the case
-`Φ y = (J.fiberEquiv (b y)).symm` of `TauCeti.sectionLinearization_clm_apply_of_eq_zero`, this
-field of maps being continuous as a section of the bundle of linear maps from `V` to `J.Fiber`
+Both are the case `Φ y = (J.fiberEquiv (b y)).symm` of the results on a section composed with a
+field of linear maps that is only continuous, which use that `s` vanishes at `x`:
+`TauCeti.mdifferentiableAt_trivializationAt_clm_apply_of_eq_zero` and
+`TauCeti.sectionLinearization_clm_apply_of_eq_zero`. This field of maps is continuous as a section
+of the bundle of linear maps from `V` to `J.Fiber`
 (`TauCeti.Bundle.ContinuousComplexStructure.continuousAt_fiberEquiv_symm`).
 
 ## References
@@ -70,12 +66,8 @@ theorem mdifferentiableAt_trivializationAt_fiberEquiv_symm (hb : ContinuousAt b 
     (hx : s x = 0) :
     MDifferentiableAt IM 𝓘(ℝ, G)
       (fun y ↦ (trivializationAt G J.Fiber (b x) ⟨b y, (J.fiberEquiv (b y)).symm (s y)⟩).2) x :=
-  mdifferentiableAt_of_eventuallyEq_clm_apply
-    (J.eventuallyEq_trivializationAt_fiberEquiv_symm_apply_snd G hb (s := s))
-    (J.continuousAt_modelEquiv_symm_comp_inverse_complexLinearPart G hb) hs (by
-      rw [hx]
-      exact congrArg Prod.snd ((trivializationAt F V (b x)).zeroSection ℝ
-        (mem_baseSet_trivializationAt F V (b x))))
+  mdifferentiableAt_trivializationAt_clm_apply_of_eq_zero (J.continuousAt_fiberEquiv_symm G hb)
+    hs hx
 
 /-- At a zero `x` of a section `s` of `V` along `b`, differentiable at `x`, the linearization of
 the section `y ↦ (J.fiberEquiv (b y)).symm (s y)` of `J.Fiber` is the linearization of `s`
