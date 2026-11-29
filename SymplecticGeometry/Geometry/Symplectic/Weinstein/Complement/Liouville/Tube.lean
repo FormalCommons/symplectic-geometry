@@ -16,6 +16,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Finrank
+import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 
 /-!
 # The symplectic tube around a codimension-two symplectic submanifold
@@ -28,10 +29,10 @@ of the normal spaces of `f` with the fibres of `L`. Suppose that `τ = f^* σ` a
 `Geometry/Symplectic/Fibration/DiscBundle.lean` is symplectic on the disc bundle of area `1/k`,
 and that `N` is oriented: the normal symplectic form of `f` is positive on `(N⁻¹ ℓ, N⁻¹ (i • ℓ))`
 for every nonzero `ℓ`. This file builds the **tube**: a partial diffeomorphism `Φ` from the disc
-bundle to `M` whose source is an open neighbourhood of the zero section, sending the zero section
-to `f`, symplectic from the model form to `σ` on its source, and whose differential along the
-zero section sends the symplectic representative of the normal vector given by
-`(√(c b))⁻¹ • ℓ` to that of `N⁻¹ ℓ`, for a smooth positive function `c`.
+bundle to `M` whose source, for compact `B`, is the part `{‖v‖ < r₀}` of the disc bundle for some
+`r₀ > 0`, sending the zero section to `f`, symplectic from the model form to `σ` on its source,
+and whose differential along the zero section sends the symplectic representative of the normal
+vector given by `(√(c b))⁻¹ • ℓ` to that of `N⁻¹ ℓ`, for a smooth positive function `c`.
 
 In Giroux's Section A, `f` is the inclusion of a zero set `Z` of a section with dominant
 holomorphic derivative, `Q` the pull-back of the prequantum bundle to `Z` and `N` the
@@ -46,8 +47,10 @@ The codimension-two symplectic neighbourhood theorem onto a model neighbourhood,
 (`Geometry/Symplectic/Neighborhood/CodimTwo.lean`), applies to `f` and the zero section
 `PowerBundle.discBundleZeroSection` of the disc bundle, with the identity of `B` and the normal
 isomorphisms `N` followed by the inverse of `PowerBundle.discBundleZeroSectionNormalEquiv`, for
-the basis of the open neighbourhoods of the zero section. Both embeddings pull their forms back to
-`τ` (`PowerBundle.mpullback_discBundleZeroSection_modelForm`). The isomorphisms are smooth by
+the basis of the neighbourhoods of the zero section by the sets `{‖v‖ < r}`, `r > 0`, that a
+compact base gives (`PowerBundle.hasBasis_nhdsSet_range_discBundleZeroSection`, from Tau Ceti's
+`IsCompact.exists_pos_forall_norm_le_subset_bundle`). Both embeddings pull their forms back to `τ`
+(`PowerBundle.mpullback_discBundleZeroSection_modelForm`). The isomorphisms are smooth by
 `PowerBundle.contMDiff_discBundleZeroSectionNormalEquiv` and Tau Ceti's
 `TauCeti.contMDiff_bundle_symm`. They preserve the normal orientations: both normal forms are
 positive on the pair `(N⁻¹ ℓ, N⁻¹ (i • ℓ))` and its image
@@ -107,14 +110,15 @@ smooth embedding with symplectic tangent images for a symplectic form `σ`, with
 let `α` be a circle connection form on `Q` with `k F_α = -(2π k) τ`, for `k ≠ 0`. Let `N b` be
 isomorphisms from the normal spaces of `f` (with model fibre `N₀`) onto the fibres of
 `PowerBundle Q k`, smooth on total spaces, such that the normal symplectic form of `f` is positive
-on `(N⁻¹ ℓ, N⁻¹ (i • ℓ))` for every nonzero `ℓ`. Then there are a smooth positive function `c`
-on `B` and a partial diffeomorphism `Φ` from the disc bundle `discBundleOpens Q k` to `M`, whose
-source is an open set containing the zero section, such that `Φ` sends the point `0_b` of the
-zero section to `f b`, is a symplectic map from the restriction of the model form to `σ` on its
-source, and its differential at `0_b` sends the symplectic representative of the normal vector
-of the zero section corresponding to `(√(c b))⁻¹ • ℓ` (by `discBundleZeroSectionNormalEquiv`) to
-the symplectic representative of `N⁻¹ ℓ`. -/
-theorem exists_partialDiffeomorph_discBundle [Nonempty B] (hk : k ≠ 0)
+on `(N⁻¹ ℓ, N⁻¹ (i • ℓ))` for every nonzero `ℓ`. If `B` is nonempty and compact, then there are a
+smooth positive function `c` on `B` and a partial diffeomorphism `Φ` from the disc bundle
+`discBundleOpens Q k` to `M`, whose source is the set of its points `v` with `‖v‖ < r₀`, for
+some `r₀ > 0`, such that `Φ` sends the point `0_b` of the zero section to `f b`, is a
+symplectic map from the restriction of the model form to `σ` on its source, and its differential
+at `0_b` sends the symplectic representative of the normal vector of the zero section
+corresponding to `(√(c b))⁻¹ • ℓ` (by `discBundleZeroSectionNormalEquiv`) to the symplectic
+representative of `N⁻¹ ℓ`. -/
+theorem exists_partialDiffeomorph_discBundle [Nonempty B] [CompactSpace B] (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α)
     (hσ : σ.IsSymplectic) (hτ : SmoothTwoForm.IsSymplectic τ)
     (hcurv : (k : ℝ) • hα.curvature = -(2 * Real.pi * k) • τ)
@@ -131,6 +135,8 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] (hk : k ≠ 0)
         ((N b).symm (Complex.I • ℓ))) :
     ∃ c : B → ℝ, ContMDiff IB 𝓘(ℝ) ∞ c ∧ (∀ b, 0 < c b) ∧
       ∃ Φ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞,
+        (∃ r₀ > 0, Φ.source = {x : discBundleOpens Q k |
+          ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ < r₀}) ∧
         (∀ b, discBundleZeroSection IB Q k b ∈ Φ.source ∧
           Φ (discBundleZeroSection IB Q k b) = f b ∧
           ∀ ℓ : PowerBundle Q k b,
@@ -195,13 +201,14 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] (hk : k ≠ 0)
       (by rw [f.finrank_normalSpace_eq hn hN₀ b, h2]) hBalt
       (f.symplecticNormalForm hf b hn).isAlt (hNpos b ℓ hℓ) hpos hvw
     rwa [hBf] at this
-  obtain ⟨c, hcs, hc0, -, -, -, Ψ', -, hfΨ', hΨ'σ⟩ :=
+  obtain ⟨c, hcs, hc0, -, r₀, hr₀, Ψ', hΨ't, hfΨ', hΨ'σ⟩ :=
     hf.exists_partialDiffeomorph_of_finrank_eq_two hσ hσ₁ h₁ (Diffeomorph.refl IB B ∞)
       (by
         rw [mpullback_discBundleZeroSection_modelForm, hfτ]
         exact SmoothForm.mpullback_eq_self_of_eq_id _ rfl _)
-      hn hN₀ hP₁ h2 Ψ hΨs hΨσ (hasBasis_nhdsSet _) fun _ h ↦ h.1
-  refine ⟨c, hcs, hc0, Ψ'.symm, fun b ↦ ?_, ?_⟩
+      hn hN₀ hP₁ h2 Ψ hΨs hΨσ (hasBasis_nhdsSet_range_discBundleZeroSection IB Q k)
+      fun _ _ ↦ isOpen_lt (continuous_norm_snd_discBundleOpens Q k) continuous_const
+  refine ⟨c, hcs, hc0, Ψ'.symm, ⟨r₀, hr₀, hΨ't⟩, fun b ↦ ?_, ?_⟩
   · obtain ⟨hsrc, hΨb, -, hdΨ⟩ := hfΨ' b
     have htgt : Ψ' (f b) ∈ Ψ'.target := Ψ'.map_source hsrc
     rw [Diffeomorph.coe_refl, id_eq] at hΨb
@@ -252,13 +259,13 @@ nonzero `ℓ`. On `Q = f *ᵖ P`, with the pulled-back connection form, the mode
 `π^* (f^* σ) + ω_A` is symplectic on the disc bundle of area `1/k`, and
 `exists_partialDiffeomorph_discBundle` applies to the isomorphisms `L` followed by the comparison
 `TauCeti.AssociatedBundle.pullbackContinuousLinearEquiv` of `PowerBundle Q k` with the
-pull-back of `PowerBundle P k`. So there are a smooth positive function `c` on `B` and a partial
-diffeomorphism `Φ` from that disc bundle to `M`, symplectic from the model form to `σ` on its
-source, whose source contains the zero section, with `Φ (0_b) = f b`, and whose differential at
-`0_b` sends the symplectic representative of the normal vector corresponding to
-`(√(c b))⁻¹ • ℓ` to the symplectic representative of `L⁻¹ ℓ`, for every `ℓ` in the fibre of
-`PowerBundle P k` at `f b`. -/
-theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] (hk : k ≠ 0)
+pull-back of `PowerBundle P k`. So, if `B` is nonempty and compact, there are a smooth positive
+function `c` on `B` and a partial diffeomorphism `Φ` from that disc bundle to `M`, symplectic
+from the model form to `σ` on its source, whose source is the set of its points `v` with
+`‖v‖ < r₀` for some `r₀ > 0`, with `Φ (0_b) = f b`, and whose differential at `0_b` sends the
+symplectic representative of the normal vector corresponding to `(√(c b))⁻¹ • ℓ` to the
+symplectic representative of `L⁻¹ ℓ`, for every `ℓ` in the fibre of `PowerBundle P k` at `f b`. -/
+theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] [CompactSpace B] (hk : k ≠ 0)
     (hβ : IsCircleConnectionForm β) (hσ : σ.IsSymplectic)
     (hcurv : hβ.curvature = -(2 * Real.pi) • σ)
     {f : SmoothEmbedding IB I ∞ B M} (hf : hσ.isNondegenerate.HasSymplecticTangentImages IB f)
@@ -275,6 +282,9 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] (hk : k ≠ 0
     ∃ c : B → ℝ, ContMDiff IB 𝓘(ℝ) ∞ c ∧ (∀ b, 0 < c b) ∧
       ∃ Φ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
           (discBundleOpens ((f.toContMDiffMap : B → M) *ᵖ P) k) M ∞,
+        (∃ r₀ > 0, Φ.source = {x : discBundleOpens ((f.toContMDiffMap : B → M) *ᵖ P) k |
+          ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
+            (PowerBundle ((f.toContMDiffMap : B → M) *ᵖ P) k)).symm x).snd‖ < r₀}) ∧
         (∀ b, discBundleZeroSection IB _ k b ∈ Φ.source ∧
           Φ (discBundleZeroSection IB _ k b) = f b ∧
           ∀ ℓ : PowerBundle P k (f b),
@@ -317,11 +327,11 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] (hk : k ≠ 0
     intro b ℓ hℓ
     rw [hNs, hNs, map_smul]
     exact hLpos b (e b ℓ) ((e b).map_ne_zero_iff.2 hℓ)
-  obtain ⟨c, hcs, hc0, Φ, hΦ, hΦσ⟩ := exists_partialDiffeomorph_discBundle hk
+  obtain ⟨c, hcs, hc0, Φ, hr₀, hΦ, hΦσ⟩ := exists_partialDiffeomorph_discBundle hk
     (hβ.mpullback_pullbackLift fc) hσ
     (hf.isSymplectic_mpullback hσ f.contMDiff (f.isImmersion.mfderiv_injective (by simp)))
     (smul_curvature_mpullback_pullbackLift hβ hcurv f) hf rfl hN₀ N hN hNpos
-  refine ⟨c, hcs, hc0, Φ, fun b ↦ ?_, hΦσ⟩
+  refine ⟨c, hcs, hc0, Φ, hr₀, fun b ↦ ?_, hΦσ⟩
   obtain ⟨hb, hΦb, hdΦ⟩ := hΦ b
   refine ⟨hb, hΦb, fun ℓ ↦ ?_⟩
   have h := hdΦ ((e b).symm ℓ)
@@ -353,15 +363,15 @@ than its complex-linear part, for the metric of `(σ, J)`. Let `Z` be its zero s
 `E'` with `dim E' + 2 = dim E`, a symplectic submanifold with inclusion `ι`
 (`isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`), and `L` the isomorphism
 `normalSpaceEquivOfTransverseSection` of its normal spaces with the fibres of `PowerBundle P k`.
-If `Z` is nonempty, then for `Q = ι *ᵖ P` with the pulled-back connection form there are a smooth
-positive function `c` on `Z` and a partial diffeomorphism `Φ` from the disc bundle of area `1/k`
-in `PowerBundle Q k` to `M`, symplectic from the model form `π^* (ι^* σ) + ω_A` to `σ` on its
-source, whose source contains the zero section, with `Φ (0_z) = ι z`, and whose differential at
-`0_z` sends the symplectic representative of the normal vector corresponding to
-`(√(c z))⁻¹ • ℓ` (through the comparison of pull-backs and
-`discBundleZeroSectionNormalEquiv`) to the symplectic representative of `L⁻¹ ℓ`, for every `ℓ`
-in the fibre of `PowerBundle P k` at `ι z`. -/
-theorem exists_partialDiffeomorph_discBundle_zeroSet (hk : k ≠ 0)
+If `M` is compact and `Z` nonempty, then for `Q = ι *ᵖ P` with the pulled-back connection form
+there are a smooth positive function `c` on `Z` and a partial diffeomorphism `Φ` from the disc
+bundle of area `1/k` in `PowerBundle Q k` to `M`, symplectic from the model form
+`π^* (ι^* σ) + ω_A` to `σ` on its source, whose source is the set of its points `v` with
+`‖v‖ < r₀` for some `r₀ > 0`, with `Φ (0_z) = ι z`, and whose differential at `0_z` sends the
+symplectic representative of the normal vector corresponding to `(√(c z))⁻¹ • ℓ` (through the
+comparison of pull-backs and `discBundleZeroSectionNormalEquiv`) to the
+symplectic representative of `L⁻¹ ℓ`, for every `ℓ` in the fibre of `PowerBundle P k` at `ι z`. -/
+theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k ≠ 0)
     (hβ : IsCircleConnectionForm β) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hcurv : hβ.curvature = -(2 * Real.pi) • σ)
     (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
@@ -399,6 +409,9 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet (hk : k ≠ 0)
     ∃ c : ↥{x : M | s x = 0} → ℝ, ContMDiff 𝓘(ℝ, E') 𝓘(ℝ) ∞ c ∧ (∀ z, 0 < c z) ∧
       ∃ Φ : PartialDiffeomorph (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I
           (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) M ∞,
+        (∃ r₀ > 0, Φ.source = {x : discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k |
+          ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
+            (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k)).symm x).snd‖ < r₀}) ∧
         (∀ z, discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z ∈ Φ.source ∧
           Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z) = ι z ∧
           ∀ ℓ : PowerBundle P k (ι z),
@@ -429,12 +442,15 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet (hk : k ≠ 0)
     (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   let := transverseZeroSetChartedSpace hm hs hT hE
   have := isManifold_transverseZeroSet hm hs hT hE
-  obtain ⟨c, hcs, hc0, Φ, hΦ, hΦσ⟩ := exists_partialDiffeomorph_discBundle_pullback hk hβ hσ hcurv
-    hι (Nat.eq_sub_of_add_eq' hE) L
-    (contMDiff_normalSpaceEquivOfTransverseSection hm hs hT hE (k := ∞) (by simp))
-    (symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt hc (PowerBundle.finrank_eq_one P k) D
-      hs hdom hE)
-  refine ⟨c, hcs, hc0, Φ, fun z ↦ ⟨(hΦ z).1, (hΦ z).2.1, fun ℓ ↦ ?_⟩, hΦσ⟩
+  have : CompactSpace ↥{x : M | s x = 0} :=
+    VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
+  obtain ⟨c, hcs, hc0, Φ, hr₀, hΦ, hΦσ⟩ :=
+    exists_partialDiffeomorph_discBundle_pullback hk hβ hσ hcurv
+      hι (Nat.eq_sub_of_add_eq' hE) L
+      (contMDiff_normalSpaceEquivOfTransverseSection hm hs hT hE (k := ∞) (by simp))
+      (symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt hc (PowerBundle.finrank_eq_one P k) D
+        hs hdom hE)
+  refine ⟨c, hcs, hc0, Φ, hr₀, fun z ↦ ⟨(hΦ z).1, (hΦ z).2.1, fun ℓ ↦ ?_⟩, hΦσ⟩
   rw [map_smul]
   exact (hΦ z).2.2 ℓ
 

@@ -19,6 +19,7 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Z
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
+import TauCeti.Topology.VectorBundle.Radius
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -67,6 +68,9 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.mpullback_discBundleZeroSection_modelForm`: likewise, the
   restriction of the model form to the disc bundle pulls back to `τ` along
   `discBundleZeroSection IB Q k`.
+* `SymplecticGeometry.PowerBundle.hasBasis_nhdsSet_range_discBundleZeroSection`: over a compact
+  base, the parts of the disc bundle where `‖v‖ < r`, for `r > 0`, form a basis of the
+  neighbourhoods of the zero section.
 * `SymplecticGeometry.PowerBundle.mpullback_fiber_modelForm`: its pull-back along each fibre
   inclusion `z ↦ [q, z]` is the area form of `ℂ`; along the zero section, the model form is thus
   the area form on the normal directions.
@@ -480,6 +484,42 @@ theorem val_comp_discBundleZeroSection :
     Subtype.val ∘ discBundleZeroSection IB Q k =
       ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) :=
   funext val_discBundleZeroSection_apply
+
+variable (Q k) in
+/-- The norm `‖v‖` of the vector that a point of the disc bundle represents is continuous on the
+disc bundle. -/
+theorem continuous_norm_snd_discBundleOpens :
+    Continuous fun x : discBundleOpens Q k ↦
+      ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ :=
+  (ContinuousFiberNorm.continuous_norm (F := PowerModel k) (E := PowerBundle Q k)).comp
+    ((ManifoldTotalSpace.homeomorph _ _).symm.continuous.comp continuous_subtypeVal)
+
+variable (IB Q k) in
+/-- Over a compact base, the parts `{v | ‖v‖ < r}` of the disc bundle of area `1/k`, for `r > 0`,
+form a basis of the neighbourhoods of its zero section. -/
+theorem hasBasis_nhdsSet_range_discBundleZeroSection [CompactSpace B] :
+    (nhdsSet (Set.range (discBundleZeroSection IB Q k))).HasBasis (fun r : ℝ ↦ 0 < r) fun r ↦
+      {x : discBundleOpens Q k |
+        ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ < r} := by
+  set T := ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
+  refine ⟨fun U ↦ ⟨fun hU ↦ ?_, fun ⟨r, hr, hrU⟩ ↦ Filter.mem_of_superset ?_ hrU⟩⟩
+  · obtain ⟨V, ⟨hVo, hKV⟩, hVU⟩ := (hasBasis_nhdsSet _).mem_iff.1 hU
+    have hW : IsOpen (T ⁻¹' (Subtype.val '' V)) :=
+      ((discBundleOpens Q k).isOpen.isOpenMap_subtypeVal V hVo).preimage T.continuous
+    have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := IB) (n := ∞)
+      (F := PowerModel k) (V := PowerBundle Q k)
+    obtain ⟨r, hr, hrW⟩ := (isCompact_univ (X := B)).exists_pos_forall_norm_le_subset_bundle hW
+      fun b _ ↦ ⟨discBundleZeroSection IB Q k b, hKV ⟨b, rfl⟩, by
+        rw [val_discBundleZeroSection_apply, ManifoldTotalSpace.zeroSection_def]⟩
+    refine ⟨r, hr, fun x (hx : ‖(T.symm x).snd‖ < r) ↦ hVU ?_⟩
+    obtain ⟨y, hyV, hyx⟩ := hrW (T.symm x).proj (Set.mem_univ _) (T.symm x).snd hx.le
+    rwa [show y = x from Subtype.ext (hyx.trans (T.apply_symm_apply x))] at hyV
+  · refine (isOpen_lt (continuous_norm_snd_discBundleOpens Q k)
+      continuous_const).mem_nhdsSet.2 ?_
+    rintro _ ⟨b, rfl⟩
+    rw [Set.mem_ofPred_eq, val_discBundleZeroSection_apply, ManifoldTotalSpace.zeroSection_def,
+      Homeomorph.symm_apply_apply, Bundle.zeroSection_snd, norm_zero]
+    exact hr
 
 /-- The restriction of the model form `modelForm k τ hA` to the disc bundle pulls back to `τ`
 along the zero section `discBundleZeroSection IB Q k`. -/
