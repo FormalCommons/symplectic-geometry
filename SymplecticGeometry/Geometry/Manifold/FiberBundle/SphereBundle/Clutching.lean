@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.SmoothLoop
 import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Smale
 import SymplecticGeometry.Geometry.Diffeomorphism.Smoothing
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Gluing
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.ClutchingLineBundle
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiscComplement.Basic
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
@@ -115,6 +116,16 @@ rotation loop there
 No disc needs to be rescaled: the collars where the coordinate changes are rotations lie inside
 the open discs.
 
+Such a bundle is the associated bundle `P ×_{S¹} OnePoint ℂ` of the principal `Circle`-bundle
+`P` of unitary frames of the clutching line bundle `clutchingLineBundle φ ε hdisj` of the same
+discs, with exponents `ε i` (`SymplecticGeometry.rotationClutching_iso_associated`). The
+trivializations `clutchingSphereTrivialization` of `SphereBundle/ClutchingLineBundle.lean` have
+the coordinate change `v ↦ (φ i).phase x ^ ε i • v` on the annulus between the radii `1 / 2`
+and `1`, which is `rotationLoop (ε i)` read through the angle of the disc. So on the collar
+`max a (1 / 2) < ‖z‖ < 1` both bundles have the same clutching maps, and
+`SymplecticGeometry.exists_diffeomorph_of_homotopic_clutching` applies with the constant
+homotopy.
+
 ## Main results
 
 * `SymplecticGeometry.exists_trivialization_sublevel_diff`: the band step.
@@ -134,6 +145,9 @@ the open discs.
   the edge of the disc.
 * `SymplecticGeometry.exists_rotationClutching`: an oriented $S^2$-bundle over a compact oriented
   surface is glued from products by rotation loops along the edges of finitely many discs.
+* `SymplecticGeometry.rotationClutching_iso_associated`: a bundle clutched by rotation loops is
+  diffeomorphic over the base to the sphere bundle of the clutching line bundle with the same
+  exponents.
 
 ## References
 
@@ -766,30 +780,9 @@ theorem CoordinateDisc.exists_trivialization_coordChange_eq_rotationLoop {EB B :
     exact image_mono fun z hz ↦ hz.2
   have hC : C ⊆ e₀.baseSet ∩ e₁.baseSet := fun x hx ↦ ⟨he₀A hx, he₁D (hCD hx)⟩
   -- The coordinate change from `e₀` to `e₁`, as a family in `diffPlus`.
-  have hg : ∀ x, ∃ k : diffPlus, x ∈ e₀.baseSet ∩ e₁.baseSet →
-      ⇑(k : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) = e₀.coordChange e₁ x := fun x ↦ by
-    by_cases hx : x ∈ e₀.baseSet ∩ e₁.baseSet
-    · obtain ⟨k, hk, hk'⟩ := he₀.coordChangeMem.exists_mem_coe_eq_coordChange he₁.coordChangeMem
-        hx.1 hx.2
-      exact ⟨⟨k, hk⟩, fun _ ↦ hk'⟩
-    · exact ⟨1, fun h ↦ absurd h hx⟩
-  choose g hg using hg
-  have hg' (x : B) (hx : x ∈ e₀.baseSet ∩ e₁.baseSet) :
-      ⇑((g x)⁻¹ : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) = e₁.coordChange e₀ x := by
-    rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
-    exact Trivialization.symm_eq_coordChange_of_eq_coordChange hx.1 hx.2
-      (by rw [Diffeomorph.coe_toEquiv, hg x hx])
-  have hgs : ContMDiffOn (𝓘(ℝ, EB).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
-      (fun q : B × OnePoint ℂ ↦ (g q.1 : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) q.2) (C ×ˢ univ) :=
-    ((e₀.contMDiffOn_coordChange_uncurry e₁ he₀.isContMDiff.contMDiffOn_symm
-      he₁.isContMDiff.contMDiffOn).mono (prod_mono hC subset_rfl)).congr fun q hq ↦ by
-        rw [hg q.1 (hC hq.1)]
-  have hgs' : ContMDiffOn (𝓘(ℝ, EB).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
-      (fun q : B × OnePoint ℂ ↦ ((g q.1)⁻¹ : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) q.2) (C ×ˢ univ) :=
-    ((e₁.contMDiffOn_coordChange_uncurry e₀ he₁.isContMDiff.contMDiffOn_symm
-      he₀.isContMDiff.contMDiffOn).mono
-        (prod_mono (hC.trans (inter_comm _ _).subset) subset_rfl)).congr fun q hq ↦ by
-          rw [hg' q.1 (hC hq.1)]
+  obtain ⟨g, hg, hgs, hgs'⟩ := he₀.exists_coe_eq_coordChange_contMDiffOn he₁
+  replace hgs := hgs.mono (prod_mono hC subset_rfl)
+  replace hgs' := hgs'.mono (prod_mono hC subset_rfl)
   -- A homotopy from `g` to `g₀ * rotationLoop ε`, cut off along the collar.
   obtain ⟨ε, g₀, h, hε, hhs, hhs', hh0, hh1⟩ :=
     φ.exists_contMDiffOn_homotopy_mul_rotationLoop (b := 1) hφ hφ' ha (by linarith) one_le_two hgs
@@ -835,7 +828,7 @@ theorem CoordinateDisc.exists_trivialization_coordChange_eq_rotationLoop {EB B :
     exact hxD
   rw [Trivialization.coordChange, heapp _ hye, hy, ← hrot]
   simp only [Subgroup.coe_mul, Diffeomorph.mul_apply]
-  rw [hg _ (hC hxC), ← Trivialization.coordChange_restrOpen_right e₁ φ.isOpen_openDisc e₀,
+  rw [(hg _ (hC hxC)).1, ← Trivialization.coordChange_restrOpen_right e₁ φ.isOpen_openDisc e₀,
     Trivialization.coordChange]
 
 variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [I.Boundaryless] [T2Space M]
@@ -844,7 +837,7 @@ variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [I.Boundaryless] [T2Spac
 be a map to a nonempty compact surface `B` with a homological orientation `o`, with a smooth
 atlas `A` of fibre the Riemann sphere `OnePoint ℂ` and structure group `diffPlus`, as for an
 oriented $S^2$-bundle. Then there are finitely many smooth coordinate discs `φ i` for `o`, with
-smooth coordinates on their images and pairwise disjoint open discs, exponents `ε i = 0` or `1`,
+smooth coordinates on their images and pairwise disjoint closed discs, exponents `ε i = 0` or `1`,
 a radius `0 ≤ a < 1`, a trivialization `e₀` of `p` over a set containing the complement of the
 open discs and trivializations `e i` over the open discs, all smooth with smooth inverses and
 with coordinate changes with the charts of `A` in `diffPlus`, such that over each point `x` of
@@ -860,7 +853,7 @@ theorem exists_rotationClutching {EB B : Type} [NormedAddCommGroup EB]
     ∃ (ι : Type) (_ : Finite ι) (φ : ι → CoordinateDisc o) (ε : ι → ℤ) (a : ℝ), 0 ≤ a ∧ a < 1 ∧
       (∀ i, ContMDiffOn 𝓘(ℝ, EB) 𝓘(ℝ, ℂ) ∞ (φ i).coord (range (φ i))) ∧
       (∀ i, ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, EB) ∞ (φ i)) ∧
-      Pairwise (Disjoint on fun i ↦ (φ i).openDisc) ∧ (∀ i, ε i = 0 ∨ ε i = 1) ∧
+      Pairwise (Disjoint on fun i ↦ (φ i).disc) ∧ (∀ i, ε i = 0 ∨ ε i = 1) ∧
       ∃ (e₀ : Trivialization (OnePoint ℂ) p) (e : ι → Trivialization (OnePoint ℂ) p),
         (⋃ i, (φ i).openDisc)ᶜ ⊆ e₀.baseSet ∧ (∀ i, (e i).baseSet = (φ i).openDisc) ∧
         e₀.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A diffPlus ∧
@@ -890,11 +883,116 @@ theorem exists_rotationClutching {EB B : Type} [NormedAddCommGroup EB]
       (a' := 1 - δ₀ / 2) (by linarith) (by linarith) (by linarith) he₀
       (hA.isContMDiffCoordChangeMem_trivAt hAK (b i)) (hcollar i)
       ((φ i).openDisc_subset_disc.trans (hb i))
-  exact ⟨ι, hι, φ, ε, 1 - δ₀ / 2, by linarith, by linarith, hcoord, hsmooth,
-    fun i j hij ↦ (hdisj hij).mono (φ i).openDisc_subset_disc (φ j).openDisc_subset_disc, hε,
+  exact ⟨ι, hι, φ, ε, 1 - δ₀ / 2, by linarith, by linarith, hcoord, hsmooth, hdisj, hε,
     e₀, e, he₀b, heb, he₀, he, hrot⟩
 
 end RotationClutching
+
+section Associated
+
+open TauCeti TauCeti.OrthonormalFrameBundle SymplecticGeometry.Bundle
+open scoped ContMDiffHermitianMetric
+
+/-- **A bundle clutched by rotation loops is an associated sphere bundle.** Let `p : M → B` be a
+map to a surface `B` with a homological orientation `o`, let `φ i` be finitely many coordinate
+discs for `o` with pairwise disjoint closed discs and smooth coordinates on their ranges, and let
+`ε i` be integers and `a < 1`. Let `e₀` be a trivialization of `p` over a set containing the
+complement of the open discs and `e i` trivializations over sets containing the open discs, all
+smooth with smooth inverses, such that over each point `x` of the image of the annulus
+`a < ‖z‖ < 1` of `φ i` in the base set of `e₀`, the coordinate change from `e₀` to `e i` is the
+rotation `rotationLoop (ε i) ((φ i).angle x)`, as `exists_rotationClutching` gives. Then for any
+smooth Hermitian metric on the clutching line bundle `clutchingLineBundle φ ε hdisj`, the bundle
+`p` is diffeomorphic over `B` to the charted total space of `P ×_{S¹} OnePoint ℂ`, for `P` the
+principal `Circle`-bundle of unitary frames of that line bundle. When `B` is compact and `EB`
+has dimension `2`, the line bundle has first Chern number `∑ i, ε i`
+(`chernNumber_clutchingLineBundle`). -/
+theorem rotationClutching_iso_associated {EB B : Type} [NormedAddCommGroup EB]
+    [NormedSpace ℝ EB] [FiniteDimensional ℝ EB] [TopologicalSpace B] [T2Space B]
+    [ChartedSpace EB B] [IsManifold 𝓘(ℝ, EB) ∞ B] {o : HomologicalOrientation B EB 2}
+    {p : M → B} {ι : Type*} [Finite ι] (φ : ι → CoordinateDisc o) (ε : ι → ℤ)
+    (hcoord : ∀ i, ContMDiffOn 𝓘(ℝ, EB) 𝓘(ℝ, ℂ) ∞ (φ i).coord (range (φ i)))
+    (hdisj : Pairwise (Disjoint on fun i ↦ (φ i).disc))
+    [ContMDiffHermitianMetric 𝓘(ℝ, EB) ∞ ℂ (clutchingLineBundle φ ε hdisj).Fiber]
+    {a : ℝ} (ha1 : a < 1) {e₀ : Trivialization (OnePoint ℂ) p}
+    {e : ι → Trivialization (OnePoint ℂ) p} (he₀b : (⋃ i, (φ i).openDisc)ᶜ ⊆ e₀.baseSet)
+    (heb : ∀ i, (φ i).openDisc ⊆ (e i).baseSet) (he₀ : e₀.IsContMDiff ∞ 𝓘(ℝ, EB) 𝓘(ℝ, ℂ) I)
+    (he : ∀ i, (e i).IsContMDiff ∞ 𝓘(ℝ, EB) 𝓘(ℝ, ℂ) I)
+    (hrot : ∀ i, ∀ x ∈ e₀.baseSet ∩ φ i '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1}, ∀ v,
+      e₀.coordChange (e i) x v =
+        (rotationLoop (ε i) ((φ i).angle x) : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) v) :
+    ∃ Φ : M ≃ₘ^∞⟮I, 𝓘(ℝ, EB).prod 𝓘(ℝ, ℂ)⟯ ManifoldTotalSpace (OnePoint ℂ)
+        (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ ε hdisj).Fiber ℂ)
+          (OnePoint ℂ)),
+      ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj = p y := by
+  have := isContMDiff_clutchingLineBundle (n := ∞) ε hdisj hcoord
+  -- The collar `max a (1 / 2) < ‖z‖ < 1` lies in all charts, and the angle is smooth there.
+  set r := max a (1 / 2)
+  set C : Set B := ⋃ i, φ i '' {z | ‖(z : ℂ)‖ ≤ 1 / 2}
+  have hCD (i : ι) : φ i '' {z | ‖(z : ℂ)‖ ≤ 1 / 2} ⊆ (φ i).openDisc := by
+    rintro _ ⟨z, hz, rfl⟩
+    exact (φ i).apply_mem_openDisc_iff.2 (by linarith [show ‖(z : ℂ)‖ ≤ 1 / 2 from hz])
+  have hCc : IsClosed C := isClosed_iUnion_of_finite fun i ↦
+    ((φ i).isCompact_image_closedBall (by norm_num)).isClosed
+  have hcollarC (i : ι) : φ i '' {z | r < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1} ⊆ Cᶜ := by
+    rintro _ ⟨z, hz, rfl⟩ hzC
+    obtain ⟨j, w, hw, hwz⟩ := mem_iUnion.1 hzC
+    obtain rfl : j = i := by
+      by_contra hji
+      exact (hdisj hji).ne_of_mem ((φ j).openDisc_subset_disc (hCD j ⟨w, hw, rfl⟩))
+        ((φ i).openDisc_subset_disc ((φ i).apply_mem_openDisc_iff.2 hz.2)) hwz
+    rw [(φ _).injective hwz] at hw
+    linarith [show ‖(z : ℂ)‖ ≤ 1 / 2 from hw, le_max_right a (1 / 2), hz.1]
+  have hθ (i : ι) : ContMDiffOn 𝓘(ℝ, EB) 𝓘(ℝ) ∞ (φ i).angle
+      (φ i '' {z | r < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1}) :=
+    ((φ i).contMDiffOn_angle (hcoord i)).mono
+      ((φ i).image_annulus_subset_coord_ne_zero (le_max_of_le_right (by norm_num)))
+  have hh (i : ι) (m : ℤ) : ContMDiffOn ((𝓘(ℝ, ℝ).prod 𝓘(ℝ, EB)).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+      (fun q : (ℝ × B) × OnePoint ℂ ↦
+        (rotationLoop m ((φ i).angle q.1.2) : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) q.2)
+      ((Icc 0 1 ×ˢ (φ i '' {z | r < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1})) ×ˢ univ) :=
+    (contMDiff_uncurry_rotationLoop m).comp_contMDiffOn
+      (((hθ i).comp (contMDiff_snd.comp contMDiff_fst).contMDiffOn
+        fun q (hq : q ∈ (Icc 0 1 ×ˢ _) ×ˢ univ) ↦ hq.1.2).prodMk contMDiffOn_snd)
+  have hUn : e₀.baseSet ∩ Cᶜ ⊆
+      (clutchingSphereTrivialization φ ε hdisj none).baseSet := by
+    rw [baseSet_clutchingSphereTrivialization, baseSet_clutchingLineBundle_none]
+    exact inter_subset_right
+  refine exists_diffeomorph_of_homotopic_clutching (I := 𝓘(ℝ, EB))
+    (U := e₀.baseSet ∩ Cᶜ) (e₀.open_baseSet.inter hCc.isOpen_compl) φ hcoord
+    (a := r) (b := 1) (le_max_of_le_right (by norm_num)) (max_lt ha1 (by norm_num)) (by norm_num)
+    (fun x ↦ ?_) (fun i j hij ↦ by
+      simpa only [CoordinateDisc.openDisc_def] using pairwise_disjoint_openDisc φ hdisj hij)
+    (e₀' := clutchingSphereTrivialization φ ε hdisj none)
+    (e' := fun i ↦ clutchingSphereTrivialization φ ε hdisj (some i))
+    inter_subset_left (fun i ↦ (φ i).openDisc_def ▸ heb i) hUn
+    (fun i ↦ by rw [baseSet_clutchingSphereTrivialization, baseSet_clutchingLineBundle_some,
+      (φ i).openDisc_def])
+    he₀ he (isContMDiff_clutchingSphereTrivialization φ ε hdisj none)
+    (fun i ↦ isContMDiff_clutchingSphereTrivialization φ ε hdisj (some i))
+    (h := fun i _ x ↦ rotationLoop (ε i) ((φ i).angle x)) (fun i ↦ hh i (ε i))
+    (fun i ↦ (hh i (-ε i)).congr fun q _ ↦ by rw [rotationLoop_neg, Subgroup.coe_inv])
+    (fun i x hx v ↦ hrot i x ⟨hx.1.1, ?_⟩ v) (fun i x hx v ↦ ?_)
+  · by_cases hx : ∃ i, x ∈ (φ i).openDisc
+    · obtain ⟨i, hi⟩ := hx
+      exact Or.inr ⟨i, (φ i).openDisc_def ▸ hi⟩
+    · simp only [not_exists] at hx
+      refine Or.inl ⟨he₀b (by simpa using hx), fun hxC ↦ ?_⟩
+      obtain ⟨i, hi⟩ := mem_iUnion.1 hxC
+      exact hx i (hCD i hi)
+  · obtain ⟨z, hz, rfl⟩ := hx.2
+    exact ⟨z, ⟨lt_of_le_of_lt (le_max_left a (1 / 2)) hz.1, hz.2⟩, rfl⟩
+  -- On the collar, the coordinate change of the sphere bundle is `rotationLoop (ε i)`.
+  · have hi : x ∈ (clutchingLineBundle φ ε hdisj).baseSet (some i) := by
+      rw [baseSet_clutchingLineBundle_some]
+      obtain ⟨z, hz, rfl⟩ := hx.2
+      exact (φ i).apply_mem_openDisc_iff.2 hz.2
+    have hn : x ∈ (clutchingLineBundle φ ε hdisj).baseSet none := by
+      rw [baseSet_clutchingLineBundle_none]
+      exact hcollarC i hx.2
+    rw [coordChange_clutchingSphereTrivialization φ ε hdisj hi hn]
+    simp only [rotationLoop_apply, CoordinateDisc.toCircle_angle]
+
+end Associated
 
 end SymplecticGeometry
 

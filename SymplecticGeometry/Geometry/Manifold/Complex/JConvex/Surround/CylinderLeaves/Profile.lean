@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
@@ -27,8 +28,8 @@ one real variable from which the cylinder leaves are built. Two of them, `Q` and
 that rise monotonically between constant values and come from the slope ramp
 `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`. The radius `R₀`, a smooth nondecreasing step
 between two constants, comes from Tau Ceti's `TauCeti.exists_contDiff_antitone_cutoff`; the radii
-`R_p` and `R_s` are smoothed maxima built from it. The nonincreasing step `V` is Tau Ceti's lemma
-itself.
+`R_p` and `R_s` are smoothed maxima built from it. The radius `c` of the leaves and the
+nonincreasing shift `V` of the curve are built from the same cutoff.
 
 * `SymplecticGeometry.exists_cylinderLeafProfile`: for `0 < R_q`, `3 R_q ≤ C_L + δ`, `0 < δ` and
   `1 / 2 ≤ M₀`, a smooth `Q` that vanishes on `(-∞, R_q]`, whose slope is monotone, `0` on
@@ -42,6 +43,12 @@ itself.
 * `SymplecticGeometry.exists_cylinderBendRadius`: for `R_q ≤ R_T` and `u_V < u_T`, a smooth
   nondecreasing `R₀` with values in `[R_q, R_T]` that is `R_q` on `(-∞, u_V]` and `R_T` on
   `[u_T, ∞)`.
+* `SymplecticGeometry.exists_cylinderRadius_shift`: for `x₁ < x₂`, `x₁ ≤ x₃ < x₄`, `x₂ < x₅`,
+  `0 ≤ h`, `2 h < B ≤ A`, a smooth radius `c` with negative slope, at least `A` on `(-∞, x₁]`,
+  at most `B` on `[x₂, ∞)` and positive on `(-∞, x₅]`, and a smooth nonincreasing shift `V`,
+  `h` on `(-∞, x₃]` and `0` on `[x₄, ∞)`, with `|V'| ≤ -c' / 2`. The radius is
+  `c u = μ u + 2 V u + k - ε u` for a cutoff `μ` from `A - B` to `0` on `[x₁, x₂]` and constants
+  `k` and `ε > 0`: the term `2 V` makes `c` fall wherever `V` does, twice as fast.
 * `SymplecticGeometry.smoothedMax_sub_eqOn_Iic`: for `R₀ ≥ R_q`, a height `R_a ≤ R_q` on
   `(-∞, u_T]` and `0 < w ≤ a`, the radius `R_p u = smoothedMax w (R₀ u) (R_a u - a)` is `R₀` on
   `(-∞, u_T]`. That `R_p` and `R_s u = smoothedMax w C (R_p u + d)` are smooth and nondecreasing
@@ -77,10 +84,6 @@ bend profile `SymplecticGeometry.exists_bendProfile`.
   least that of `Q`, as `S` reaches its full slope before `C_L + δ`.
 * `SymplecticGeometry.sub_le_cylinderProfile`: when `R_p u = R_q`, `P_u ≥ Q - ε` everywhere, for
   `ε ≥ a ^ 2 / (4 R_q)`: up to `R_q + a` as `Q ≤ ε` there, and beyond by the slope comparison.
-
-The step `V`, from a value `v ≥ 0` on `(-∞, u₀ + η]` down to `0` on `[u_V, ∞)` with slope at most
-`τ` when `v < τ (u_V - (u₀ + η))`, is `TauCeti.exists_contDiff_antitone_cutoff_abs_deriv_le`,
-used as it is.
 
 ## References
 
@@ -171,6 +174,49 @@ theorem exists_cylinderBendRadius {R_q R_T u_V u_T : ℝ} (hR : R_q ≤ R_T) (hu
   · -- `μ` is at most its value `R_T - R_q` at `min u u_V`, since it is antitone.
     linarith [hμm (min_le_left u u_V), hμv _ (min_le_right u u_V)]
   · linarith [hμnn u]
+
+open TauCeti in
+/-- For `x₁ < x₂`, `x₁ ≤ x₃ < x₄`, `x₂ < x₅`, `0 ≤ h` and `2 h < B ≤ A` there are smooth functions
+`c` and `V` such that `c` has negative derivative everywhere, `A ≤ c` on `(-∞, x₁]`, `c ≤ B` on
+`[x₂, ∞)` and `0 < c` on `(-∞, x₅]`, while `V` is nonincreasing, `h` on `(-∞, x₃]` and `0` on
+`[x₄, ∞)`, with `|V'| ≤ -c' / 2` everywhere. -/
+theorem exists_cylinderRadius_shift {x₁ x₂ x₃ x₄ x₅ h A B : ℝ} (h₁₂ : x₁ < x₂) (h₁₃ : x₁ ≤ x₃)
+    (h₃₄ : x₃ < x₄) (h₂₅ : x₂ < x₅) (hh : 0 ≤ h) (hhB : 2 * h < B) (hBA : B ≤ A) :
+    ∃ c V : ℝ → ℝ, ContDiff ℝ ∞ c ∧ ContDiff ℝ ∞ V ∧ (∀ u, deriv c u < 0) ∧
+      (∀ u ≤ x₁, A ≤ c u) ∧ (∀ u, x₂ ≤ u → c u ≤ B) ∧ (∀ u ≤ x₅, 0 < c u) ∧
+      Antitone V ∧ (∀ u ≤ x₃, V u = h) ∧ (∀ u, x₄ ≤ u → V u = 0) ∧
+      ∀ u, |deriv V u| ≤ -deriv c u / 2 := by
+  obtain ⟨μ, hμ, hμm, hμnn, hμ0, hμv, -⟩ := exists_contDiff_antitone_cutoff h₁₂ (sub_nonneg.2 hBA)
+  obtain ⟨V, hV, hVm, hVnn, hV0, hVv, -⟩ := exists_contDiff_antitone_cutoff h₃₄ hh
+  -- The slope `ε` is small enough that `c` stays positive up to `x₅`.
+  set ε := (B - 2 * h) / (2 * (x₅ - x₂)) with hε
+  have hε0 : 0 < ε := div_pos (by linarith) (by linarith)
+  have hεx : ε * (x₅ - x₂) = (B - 2 * h) / 2 := by
+    rw [hε]
+    field_simp [(sub_pos.2 h₂₅).ne']
+  set k := B - 2 * h + ε * x₂
+  have hd u :
+      HasDerivAt (fun u ↦ μ u + 2 * V u + (k - ε * u)) (deriv μ u + 2 * deriv V u - ε) u := by
+    have := (((hμ.differentiable (by simp)) u).hasDerivAt.add
+      (((hV.differentiable (by simp)) u).hasDerivAt.const_mul 2)).add
+      (((hasDerivAt_id' u).const_mul ε).const_sub k)
+    exact this.congr_deriv (by ring)
+  have hμd u : deriv μ u ≤ 0 := hμm.deriv_nonpos
+  have hVd u : deriv V u ≤ 0 := hVm.deriv_nonpos
+  -- `V` is at most its value `h` at `min u x₃`, since it is antitone.
+  have hVle u : V u ≤ h := by linarith [hVm (min_le_left u x₃), hVv _ (min_le_right u x₃)]
+  refine ⟨fun u ↦ μ u + 2 * V u + (k - ε * u), V,
+    (hμ.add (contDiff_const.mul hV)).add (contDiff_const.sub (contDiff_const.mul contDiff_id)),
+    hV, fun u ↦ ?_, fun u hu ↦ ?_, fun u hu ↦ ?_, fun u hu ↦ ?_, hVm, hVv, hV0, fun u ↦ ?_⟩
+  · rw [(hd u).deriv]
+    linarith [hμd u, hVd u]
+  · simp only [hμv u hu, hVv u (hu.trans h₁₃)]
+    linarith [mul_le_mul_of_nonneg_left (hu.trans h₁₂.le) hε0.le]
+  · simp only [hμ0 u hu]
+    linarith [hVle u, mul_le_mul_of_nonneg_left hu hε0.le]
+  · linarith [hμnn u, hVnn u, mul_le_mul_of_nonneg_left hu hε0.le]
+  · rw [(hd u).deriv, abs_of_nonpos (hVd u)]
+    linarith [hμd u]
 
 /-- If `R_q ≤ R₀` everywhere and `R_a ≤ R_q` on `(-∞, u_T]`, then for `0 < w ≤ a` the smoothed
 maximum `u ↦ smoothedMax w (R₀ u) (R_a u - a)` is equal to `R₀` on `(-∞, u_T]`. -/
