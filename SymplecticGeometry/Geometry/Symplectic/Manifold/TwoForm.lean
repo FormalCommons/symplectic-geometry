@@ -154,9 +154,7 @@ dimension. When the model space is infinite-dimensional, its `Module.finrank` is
 theorem IsNondegenerate.even_finrank [Nonempty M₀] {ω₀ : SmoothTwoForm I₀ M₀}
     (hω₀ : ω₀.IsNondegenerate) : Even (Module.finrank ℝ E₀) := by
   by_cases hE : FiniteDimensional ℝ E₀
-  · -- `TangentSpace I₀ x` is `E₀` by definition, so the symplectic form at a point is one on
-    -- `E₀`; instance search does not see through `TangentSpace`, hence the explicit instance.
-    exact @SymplecticForm.even_finrank E₀ _ _ hE (hω₀.symplecticFormAt (Classical.arbitrary M₀))
+  · exact (hω₀.symplecticFormAt (Classical.arbitrary M₀)).even_finrank
   · simp [Module.finrank_of_infinite_dimensional hE]
 
 end TauCeti.SmoothTwoForm
