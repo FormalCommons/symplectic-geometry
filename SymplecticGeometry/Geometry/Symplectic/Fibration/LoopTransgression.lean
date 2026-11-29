@@ -13,6 +13,11 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 public import TauCeti.Geometry.Symplectic.Flux.Eulerian
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
+import SymplecticGeometry.Geometry.Manifold.DeRham.Map
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Wedge.Basic
+import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
+import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
@@ -165,14 +170,17 @@ theorem transgressionForm_mem_closedForms {τ : SmoothForm IM M ℝ 2}
       hΦ.contMDiff_cylinder (fun v ↦ by simpa using (hΦ.periodic 0 v).symm) τ
   rwa [hτ, map_zero, map_zero, add_zero, ← hΦ.transgressionForm_def] at h
 
-/-- **The transgression form of a vertically closed form is closed.** Let `τ` be a vertically
-closed two-form on `M`. Then the transgression form of `τ` along `Φ`
-is closed, though `τ` itself need not be. -/
-theorem transgressionForm_mem_closedForms_of_isVerticallyClosed {τ : SmoothTwoForm IM M}
-    (hvc : SmoothTwoForm.IsVerticallyClosed IB proj τ) :
+/-- **A criterion for the transgression form to be closed.** Let `τ` be a two-form on `M` whose
+exterior derivative vanishes, at every point `Φ (t, v)` with `t ∈ [0, 1]`, on the time derivative
+`∂ₜ Φ (t, v)` followed by any two derivatives `∂_v Φ (t, v) w₀`, `∂_v Φ (t, v) w₁` of the slice.
+Then the transgression form of `τ` along `Φ` is closed, though `τ` itself need not be. -/
+theorem transgressionForm_mem_closedForms_of_mextDeriv_apply_eq_zero {τ : SmoothForm IM M ℝ 2}
+    (h : ∀ t ∈ Icc (0 : ℝ) 1, ∀ (v : F) (w₀ w₁ : TangentSpace IF v),
+      mextDeriv τ.val (Φ (t, v)) ![mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ (t, v) (1, 0),
+        mfderiv IF IM (fun u ↦ Φ (t, u)) v w₀, mfderiv IF IM (fun u ↦ Φ (t, u)) v w₁] = 0) :
     hΦ.transgressionForm τ ∈ closedForms IF F 1 := by
   -- The homotopy operator of the pull-back of `dτ` vanishes: its integrand is `dτ` on the time
-  -- derivative of `Φ` followed by two derivatives of a slice, which are vertical.
+  -- derivative of `Φ` followed by two derivatives of a slice.
   have hd : SmoothForm.homotopyOperator
       (SmoothForm.mpullback _ hΦ.contMDiff_cylinder (mextDerivₗ IM 2 τ)) = 0 := by
     refine Subtype.ext (funext fun v ↦ ContinuousAlternatingMap.ext fun w ↦ ?_)
@@ -200,19 +208,28 @@ theorem transgressionForm_mem_closedForms_of_isVerticallyClosed {τ : SmoothTwoF
       refine Fin.cases rfl (fun j ↦ Fin.cases rfl (fun k ↦ ?_) j) i
       rw [Fin.fin_one_eq_zero k]
       rfl
-    -- A slice lies in the fibre over `γ t`, so its derivatives are vertical.
-    have hk (u : EF) : mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v u ∈
-        (mfderiv IM IB proj (Φ ((t : ℝ), v))).ker :=
-      mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
-        (.of_forall fun w ↦ hΦ.proj_apply t w) u
     rw [mpullback_apply, hv, hw, mextDerivₗ_apply]
-    exact hvc.mextDeriv_apply_eq_zero₁₂ (hk (w 0)) (hk (w 1)) _
+    exact h t t.property v (w 0) (w 1)
   rw [mem_closedForms_iff_mextDerivₗ_eq_zero]
   open SmoothForm in
   have h :=
     mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ_eq_zero (k := 1)
       hΦ.contMDiff_cylinder (fun v ↦ by simpa using (hΦ.periodic 0 v).symm) τ
   rwa [hd, add_zero, ← hΦ.transgressionForm_def] at h
+
+/-- **The transgression form of a vertically closed form is closed.** Let `τ` be a vertically
+closed two-form on `M`. Then the transgression form of `τ` along `Φ`
+is closed, though `τ` itself need not be. -/
+theorem transgressionForm_mem_closedForms_of_isVerticallyClosed {τ : SmoothTwoForm IM M}
+    (hvc : SmoothTwoForm.IsVerticallyClosed IB proj τ) :
+    hΦ.transgressionForm τ ∈ closedForms IF F 1 :=
+  -- A slice lies in the fibre over `γ t`, so its derivatives are vertical.
+  hΦ.transgressionForm_mem_closedForms_of_mextDeriv_apply_eq_zero fun t _ _ w₀ w₁ ↦
+    hvc.mextDeriv_apply_eq_zero₁₂
+      (mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
+        (.of_forall fun u ↦ hΦ.proj_apply t u) w₀)
+      (mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
+        (.of_forall fun u ↦ hΦ.proj_apply t u) w₁) _
 
 /-- **The transgression form of a closed form is closed.** -/
 theorem mextDeriv_transgressionForm {τ : SmoothForm IM M ℝ 2} (hτ : mextDeriv τ.val = 0) :
@@ -356,6 +373,50 @@ theorem transgressionForm_wedge_mpullback_apply [IsManifold IB 1 B]
   have e2 : (fun i : Fin 1 ↦ mfderiv IM IB proj (Φ ((t : ℝ), v)) (![S (w 0)] i)) = 0 :=
     funext fun i ↦ by rw [Fin.fin_one_eq_zero i]; exact hvert
   rw [e1, e2, ← hw, ContinuousAlternatingMap.map_zero, zero_mul, sub_zero, hΦ.proj_apply]
+
+/-- **The transgression form of `proj^* b ∧ α` is closed.** Let `b` be a closed one-form on the
+base, and `α` a one-form on `M` whose pull-back along every slice `Φ_t = Φ (t, ·)` is closed. Then
+the transgression form of `proj^* b ∧ α` along `Φ` is closed. Here `proj^* b ∧ α` itself need not
+be closed: its exterior derivative is `-proj^* b ∧ dα`, which vanishes on `∂ₜ Φ` followed by two
+derivatives of a slice, since `proj^* b` kills the vertical vectors and `dα` the pairs of
+derivatives of a slice. -/
+theorem transgressionForm_wedge_mpullback_mem_closedForms [IsManifold IB 2 B]
+    (hproj : ContMDiff IM IB ∞ proj) {b : SmoothForm IB B ℝ 1} (hb : b ∈ closedForms IB B 1)
+    {α : SmoothForm IM M ℝ 1}
+    (hα : ∀ t, SmoothForm.mpullback (fun v ↦ Φ (t, v))
+      (hΦ.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)) α ∈ closedForms IF F 1) :
+    hΦ.transgressionForm (SmoothForm.wedge (SmoothForm.mpullback proj hproj b) α) ∈
+      closedForms IF F 1 := by
+  refine hΦ.transgressionForm_mem_closedForms_of_mextDeriv_apply_eq_zero fun t _ v w₀ w₁ ↦ ?_
+  set x := Φ (t, v)
+  set S := mfderiv IF IM (fun u ↦ Φ (t, u)) v
+  have hdb : mextDeriv (SmoothForm.mpullback proj hproj b).val = 0 :=
+    (mem_closedForms IM _).mp (SmoothForm.mpullback_mem_closedForms proj hproj hb)
+  -- `proj^* b` vanishes on the derivatives of a slice, which are vertical.
+  have hbS : ∀ u ∈ LinearMap.range S.toLinearMap, (SmoothForm.mpullback proj hproj b).val x ![u] = 0 := by
+    rintro _ ⟨w, rfl⟩
+    rw [ContinuousLinearMap.coe_coe]
+    have hvert : mfderiv IM IB proj x (S w) = 0 :=
+      mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
+        (.of_forall fun u ↦ hΦ.proj_apply t u) w
+    have e : (fun i : Fin 1 ↦ mfderiv IM IB proj x (![S w] i)) = 0 :=
+      funext fun i ↦ by rw [Fin.fin_one_eq_zero i]; exact hvert
+    rw [SmoothForm.coe_mpullback, mpullback_apply, e, ContinuousAlternatingMap.map_zero]
+  -- `dα` vanishes on pairs of derivatives of a slice, since the pull-back of `α` is closed.
+  have hdα : ∀ u ∈ LinearMap.range S.toLinearMap, ∀ u' ∈ LinearMap.range S.toLinearMap, mextDeriv α.val x ![u, u'] = 0 := by
+    rintro _ ⟨w, rfl⟩ _ ⟨w', rfl⟩
+    rw [ContinuousLinearMap.coe_coe]
+    have h := SmoothForm.mextDeriv_mpullback_apply_two (fun u ↦ Φ (t, u))
+      (hΦ.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)) α v w w'
+    rw [(mem_closedForms IF _).mp (hα t)] at h
+    exact h.symm
+  rw [SmoothForm.coe_wedge, SmoothForm.mextDeriv_wedge_apply, hdb]
+  simp only [RoughForm.wedge_def, RoughForm.wedgeWith_apply', Pi.zero_apply,
+    ContinuousAlternatingMap.pairedWedge_zero_left, ContinuousAlternatingMap.coe_zero, zero_add,
+    Fin.cast_refl, Function.comp_id]
+  refine smul_eq_zero_of_right _ ((ContinuousAlternatingMap.map_vecCons_rotate _ _ _ _).trans ?_)
+  exact ContinuousAlternatingMap.pairedWedge_apply_eq_zero_of_mem _ _ hbS hdα
+    (LinearMap.mem_range_self _ w₀) (LinearMap.mem_range_self _ w₁) _
 
 end IsSymplecticTrivializationAlong
 
