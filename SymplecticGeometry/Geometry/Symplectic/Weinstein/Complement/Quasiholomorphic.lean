@@ -317,7 +317,7 @@ theorem eval₂_zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : �
   exact (SmoothBundleForm.eval₂_apply σ x _ v).trans
     (h.trans (zeroSetPrimitive_apply α k hα hs x v))
 
-variable [I.Boundaryless] [CompleteSpace E]
+variable [I.Boundaryless]
 
 variable (α) in
 /-- **The Liouville field of `λ_s` is Liouville.** Let `α` be a connection form with curvature
@@ -354,7 +354,7 @@ The metric `2πk σ(·, J ·)` makes `Z x` the vector of
 `-β_x ∘ J x`, and `J x` preserves its norm. The model `I` is arbitrary, so this is the inequality
 of `SymplecticGeometry.IsGradientLike` at one point, for this metric and the constant
 `(1 - κ²) / (2 (1 + κ²))`, which is positive for `0 ≤ κ < 1`, as Giroux takes it. -/
-theorem IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField [CompleteSpace E]
+theorem IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField
     (hq : IsQuasiholomorphic J α k κ s) (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
     (hk : k ≠ 0)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
