@@ -108,8 +108,8 @@ theorem delReading_sub_smul_gaussianDel_apply {k : ℕ} {x : M} {s : Π y, Power
     rwa [LinearIsometryEquiv.apply_symm_apply]
   have h := modelDel_mul_gaussian_complexToRealEuclideanIsometry_single hq' i
   rw [LinearIsometryEquiv.apply_symm_apply, LinearIsometryEquiv.norm_map] at h
-  rw [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, delReading_def, PiLp.toLp_apply,
-    modelDelWith_congr_of_eventuallyEq hsq, ← h, sub_apply]
+  rw [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, delReading_def, Function.comp_apply,
+    stdFrameCoords_apply_apply, modelDelWith_congr_of_eventuallyEq hsq, ← h, sub_apply]
 
 /-- **The reading of `∂ s` for a reading `q * G`.** On a boundaryless manifold, for rescaled
 unitary charts of radius `ρ₀ > 0`, there is a constant `C ≥ 0` such that, for all large `k`,
