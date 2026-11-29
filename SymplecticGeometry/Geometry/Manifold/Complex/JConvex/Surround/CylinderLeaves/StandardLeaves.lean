@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
+import Mathlib.Topology.Order.IntermediateValue
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Crossing
 
 /-!
@@ -30,6 +31,8 @@ height `√(64 γ ^ 2 + u)` at `γ`:
   `rₐ < γ`, as `ψ u` increases. So the bounds on the leaf over `R` that hold past `R_a u`
   (`leafOverR_le`, `leafOverR_mem_Ioc_and_le_add_div`) apply there, and the values of the leaf
   below `R_a u` play no role.
+* `SymplecticGeometry.sq_le_of_lt_apply_of_le_leafOverR`: conversely, past `R_a u` the leaf over
+  `R` is at least `γ` only at such heights, by the intermediate value theorem on `[rₐ, γ]`.
 
 Before the end of its crossing, and past `R_a u`, the leaf over `R` is below `γ`: in the first
 case it is at most `R / 8 + r₀ + δ ≤ C_L / 8 + r₀ + δ = 7 r₀ + 13 δ` up to `R_x ≤ C_L`, and in
@@ -120,6 +123,22 @@ theorem apply_lt_of_sq_le (hc : ContinuousOn (ψ u) (Ici rₐ))
         strictMonoOn_Ici_of_isConvexShapeAt hc hconv (mem_Ici.2 le_rfl) (mem_Ici.2 hrₐ.le) hrₐ
     _ = √(64 * γ ^ 2 + u) := hstd
     _ ≤ R := Real.sqrt_le_iff.2 ⟨hR, h⟩
+
+/-- **Past `R_a u`, the leaf over `R` reaches `γ` only at the standard heights.** Let the leaf
+`ψ u` be continuous on `[rₐ, ∞)`, an `i`-convex shape at every radius above its corner (`δ` for
+`u ≤ u₃'`, `rₐ` beyond), with `δ ≤ rₐ < γ` and `ψ u γ = √(64 γ ^ 2 + u)`. At a height
+`R > ψ u rₐ` where the leaf over `R` is at least `γ`, `64 γ ^ 2 + u ≤ R ^ 2`. -/
+theorem sq_le_of_lt_apply_of_le_leafOverR (hδ : δ ≤ rₐ) (hc : ContinuousOn (ψ u) (Ici rₐ))
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hrₐ : rₐ < γ) (hstd : ψ u γ = √(64 * γ ^ 2 + u)) (hR : ψ u rₐ < R)
+    (hγ : γ ≤ leafOverR ψ δ rₐ u₃' u R) : 64 * γ ^ 2 + u ≤ R ^ 2 := by
+  have hcor : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
+  by_contra! h
+  -- Then `R < ψ u γ`, so `R = ψ u r` for some `r ∈ (rₐ, γ)`, and the leaf over `R` is `r`.
+  have hRγ : R < ψ u γ := hstd ▸ Real.lt_sqrt_of_sq_lt h
+  obtain ⟨r, hr, rfl⟩ := intermediate_value_Ioo hrₐ.le (hc.mono Icc_subset_Ici_self) ⟨hR, hRγ⟩
+  rw [leafOverR_apply_apply hconv (hcor.trans_lt hr.1)] at hγ
+  linarith [hr.2]
 
 end OverR
 
