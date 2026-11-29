@@ -13,7 +13,10 @@ public import TauCeti.Geometry.Manifold.Instances.AddCircle
 import SymplecticGeometry.Geometry.Diffeomorphism.LieGroup
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
+import TauCeti.Geometry.Manifold.Instances.OnePoint.FirstJet
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Deriv
+import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic
 import TauCeti.RepresentationTheory.SU2.Basic
 import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
@@ -44,6 +47,9 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
 
 * `OnePoint.circle_smul_coe`, `OnePoint.circle_smul_infty`, `OnePoint.circle_smul_zero`: the
   rotation by `u` multiplies a finite point by `u⁻¹`, and fixes `∞` and `0`.
+* `OnePoint.mfderiv_circle_smul_zero_apply`, `OnePoint.mfderiv_circle_smul_infty_apply`: its
+  derivative is multiplication by `u⁻¹` at `0`, in the affine chart, and by `u` at `∞`, in the
+  inverted chart.
 * `OnePoint.contMDiff_circleToGL`: the map `circleToGL` is real analytic.
 * `OnePoint.instContMDiffSMulCircle`: the action of the circle on the sphere is jointly `C^n` over
   `ℝ`, for every `n`, and so continuous (`OnePoint.instContinuousSMulCircle`).
@@ -75,6 +81,13 @@ choice of `t`. Continuity of `circleRotationHom` comes from
 Tau Ceti's `Diffeomorph.smulContinuousMonoidHom`, as for the library's
 `SymplecticGeometry.continuous_mobiusHom`, and `circleMobiusHom` is `circleRotationHom` followed
 by the inclusion `rotationSubgroup_le_mobiusSubgroup`.
+
+The derivative at `0` is Tau Ceti's `OnePoint.mfderiv_smul_coe_apply` for the matrix
+`diag(u⁻¹, 1)`. The derivative at `∞` is Tau Ceti's
+`OnePoint.mfderiv_pglFixingZeroInftyEquiv_symm_infty`, applied to the unit `u⁻¹`, over `ℂ`, since
+the rotation by `u` is the transformation `pglFixingZeroInftyEquiv.symm u⁻¹`; it passes to
+the real derivative by Tau Ceti's
+`MDifferentiableAt.mfderiv_modelWithCornersSelf_restrictScalars_apply`.
 
 The rotation loop is parametrized by `AddCircle 1`, the circle of the smoothing of homotopies
 that the clutching argument uses, and `AddCircle.toCircle` sends `θ` to `e^{2πiθ}`.
@@ -131,6 +144,40 @@ theorem circle_smul_infty (u : Circle) : u • (∞ : OnePoint ℂ) = (∞ : One
 /-- The rotations fix `0`. -/
 theorem circle_smul_zero (u : Circle) : u • ((0 : ℂ) : OnePoint ℂ) = (0 : ℂ) := by
   simp
+
+/-- **The rotation by `u` has derivative `u⁻¹` at `0`**: the real derivative at `0` of
+`z ↦ u • z`, read in the affine chart, is multiplication by `u⁻¹`. -/
+theorem mfderiv_circle_smul_zero_apply (u : Circle) (v : ℂ) :
+    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) ((0 : ℂ) : OnePoint ℂ) v =
+      (u : ℂ)⁻¹ * v := by
+  rw [show (u • · : OnePoint ℂ → OnePoint ℂ) = (circleToGL u • ·) from funext (circle_smul_def u)]
+  -- After `simp` the two sides differ only in the type of the product, the tangent space at the
+  -- image of `0` on the left, which is `ℂ` by definition.
+  exact (mfderiv_smul_coe_apply _ (by simp) v).trans (by simp; rfl)
+
+/-- **The rotation by `u` has derivative `u` at `∞`**: the real derivative at `∞` of
+`z ↦ u • z`, read in the inverted chart `w = z⁻¹`, in which the rotation is `w ↦ u * w`, is
+multiplication by `u`. -/
+theorem mfderiv_circle_smul_infty_apply (u : Circle) (v : ℂ) :
+    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) (∞ : OnePoint ℂ) v =
+      (u : ℂ) * v := by
+  have hf : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) ∞ := by
+    rw [show (u • · : OnePoint ℂ → OnePoint ℂ) = (circleToGL u • ·) from
+      funext (circle_smul_def u)]
+    exact (contMDiff_const_smul (I := 𝓘(ℂ)) (n := 1) (circleToGL u)).mdifferentiableAt
+      one_ne_zero
+  have h : (u • · : OnePoint ℂ → OnePoint ℂ) =
+      fun x ↦ (pglFixingZeroInftyEquiv.symm ((Circle.toUnits u)⁻¹) : PGL(2, ℂ)) • x := by
+    funext x
+    induction x using OnePoint.rec with
+    | infty => rw [pglFixingZeroInftyEquiv_symm_smul_infty]; simp
+    | coe z => rw [pglFixingZeroInftyEquiv_symm_smul_coe, circle_smul_coe]; simp [mul_comm]
+  rw [hf.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ]
+  have := mfderiv_pglFixingZeroInftyEquiv_symm_infty ((Circle.toUnits u)⁻¹) v
+  rw [← h] at this
+  -- After `simp` the two sides differ only in the type of the product, the tangent space at the
+  -- image of `∞` on the left, which is `ℂ` by definition.
+  exact this.trans (by simp; rfl)
 
 section Smooth
 
