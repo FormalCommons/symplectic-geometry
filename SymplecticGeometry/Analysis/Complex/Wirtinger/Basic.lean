@@ -19,6 +19,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.FDeriv.Comp
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 
 /-!
 # Basic facts of Wirtinger calculus
@@ -83,9 +84,9 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   formula `ContDiffAt.hasFDerivAt_wirtingerDeriv_apply` makes the derivative of `y ↦ ∂g(y) u`
   the value at `u` of the complex-linear part of `(D²g).flip`.
 * `TauCeti.norm_fderiv_wirtingerDeriv_apply_sub_le`: so the values of that derivative at two
-  points differ by at most `‖u‖` times the difference of `D²g` there, by
-  `ContinuousLinearMap.norm_complexLinearPart_apply_le`; the analogue, one order up, of Tau
-  Ceti's `TauCeti.norm_wirtingerDeriv_apply_sub_le`.
+  points differ by at most `‖u‖` times the norm of the difference of `iteratedFDeriv ℝ 2 g`
+  there, by `ContinuousLinearMap.norm_complexLinearPart_apply_le`; the analogue, one order up,
+  of Tau Ceti's `TauCeti.norm_wirtingerDeriv_apply_sub_le`.
 * `ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le`: for `g` real `C^(k+1)` at `x`, the
   `k`-th derivative of `y ↦ ∂g(y) u` at `x` is bounded by `‖D^(k+1)g(x)‖ ‖u‖`, since that map is
   `Dg` followed by `Ψ ↦ Ψ.complexLinearPart u`, through
@@ -480,20 +481,17 @@ theorem _root_.ContDiffAt.norm_fderiv_wirtingerDeriv_apply_le {x : V} (hg : Cont
     hg.norm_iteratedFDeriv_wirtingerDeriv_apply_le (k := 1) u
 
 /-- For `g` real `C²` at `x` and at `y`, the derivatives of `z ↦ ∂g(z) u` at `x` and `y` differ
-by at most `‖D²g(x) - D²g(y)‖ ‖u‖`. -/
+by at most `‖D²g(x) - D²g(y)‖ ‖u‖`, where `D²g` is `iteratedFDeriv ℝ 2 g`. -/
 theorem norm_fderiv_wirtingerDeriv_apply_sub_le {x y : V} (hx : ContDiffAt ℝ 2 g x)
     (hy : ContDiffAt ℝ 2 g y) (u : V) :
     ‖fderiv ℝ (fun z ↦ wirtingerDeriv g z u) x - fderiv ℝ (fun z ↦ wirtingerDeriv g z u) y‖ ≤
-      ‖fderiv ℝ (fderiv ℝ g) x - fderiv ℝ (fderiv ℝ g) y‖ * ‖u‖ := by
-  set A := fderiv ℝ (fderiv ℝ g) x
-  set B := fderiv ℝ (fderiv ℝ g) y
+      ‖iteratedFDeriv ℝ 2 g x - iteratedFDeriv ℝ 2 g y‖ * ‖u‖ := by
   rw [hx.fderiv_wirtingerDeriv_apply_eq_complexLinearPart,
     hy.fderiv_wirtingerDeriv_apply_eq_complexLinearPart, ← sub_apply,
     ← ContinuousLinearMap.complexLinearPart_sub]
   refine (ContinuousLinearMap.norm_complexLinearPart_apply_le _ u).trans_eq ?_
-  rw [← (ContinuousLinearMap.flipₗᵢ ℝ V V W).norm_map (A - B),
-    LinearIsometryEquiv.map_sub,
-    ContinuousLinearMap.coe_flipₗᵢ]
+  rw [← ContinuousLinearMap.coe_flipₗᵢ (𝕜 := ℝ), ← LinearIsometryEquiv.map_sub,
+    LinearIsometryEquiv.norm_map, norm_fderiv_fderiv_sub]
 
 end DerivWirtingerApply
 

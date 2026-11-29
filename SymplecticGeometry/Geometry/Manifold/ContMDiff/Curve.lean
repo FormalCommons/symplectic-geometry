@@ -50,7 +50,7 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
 * `SymplecticGeometry.loopConcat`: the `1`-periodic concatenation of two curves that form a loop,
   with `loopConcat_periodic`, `loopConcat_zero`, `loopConcat_one`, `eqOn_loopConcat` (on
   `[0, 1]` it is a concatenation of reparametrizations of `γ₁` and `γ₂`),
-  `range_loopConcat_subset` (its values are values of `γ₁` or of `γ₂`) and
+  `range_loopConcat_subset` (its values are values of `γ₁` or of `γ₂` on `[0, 1]`) and
   `ContMDiff.loopConcat`.
 * `SymplecticGeometry.loopConcat_apply_eq_collaredTrans`: on `[0, 1]`, the loop concatenation of
   two curves is the collared concatenation `Path.collaredTrans` of paths that agree with them, so
@@ -217,12 +217,13 @@ theorem loopConcat_zero (γ₁ γ₂ : ℝ → X) : loopConcat γ₁ γ₂ 0 = �
 theorem loopConcat_one (γ₁ γ₂ : ℝ → X) : loopConcat γ₁ γ₂ 1 = γ₁ 0 :=
   (loopConcat_periodic γ₁ γ₂).eq.trans (loopConcat_zero γ₁ γ₂)
 
-/-- Every value of the loop concatenation of two curves is a value of one of them. -/
+/-- Every value of the loop concatenation of two curves is a value of one of them at a time in
+`[0, 1]`. -/
 theorem range_loopConcat_subset (γ₁ γ₂ : ℝ → X) :
-    range (loopConcat γ₁ γ₂) ⊆ range γ₁ ∪ range γ₂ := by
+    range (loopConcat γ₁ γ₂) ⊆ γ₁ '' Icc 0 1 ∪ γ₂ '' Icc 0 1 := by
   rintro _ ⟨t, rfl⟩
-  exact loopwiseTrans_mem (fun r _ ↦ Or.inl (mem_range_self r))
-    fun r _ ↦ Or.inr (mem_range_self r)
+  exact loopwiseTrans_mem (fun r hr ↦ Or.inl (mem_image_of_mem γ₁ hr))
+    fun r hr ↦ Or.inr (mem_image_of_mem γ₂ hr)
 
 /-- For two curves with `γ₂ 1 = γ₁ 0`, on `[0, 1]` their loop concatenation is the concatenation
 of `γ₁ ∘ fun r ↦ β (2 r - 1)` and `γ₂ ∘ fun r ↦ β (2 r)`, where `β = Real.smoothTransition`. -/

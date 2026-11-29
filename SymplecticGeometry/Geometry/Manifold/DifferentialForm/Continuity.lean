@@ -5,7 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Continuity of slice pullbacks in the parameter
@@ -18,15 +21,28 @@ continuous forms and a constant base point of Tau Ceti's `ContMDiffAt.mpullback_
 read in one fibre of the bundle of forms. No interior assumption is made on `N`: for a manifold
 with boundary this gives continuity of the slices up to the boundary.
 
+For a `C¹` map `Ψ : ℝ × M → M'` and a continuous two-form `φ` on `M'`, the integrand
+`t ↦ φ (∂ₜ Ψ (t, x), ∂_x Ψ (t, x) v)` of a homotopy operator is continuous in `t`
+(`TauCeti.IsSmoothForm.continuous_apply_mfderiv_prod`), by the previous result for the map
+`((s, x), t) ↦ Ψ (s + t, x)`. Under a reparametrization `Ψ ∘ Prod.map g id` of time by a `C¹`
+function `g` it scales by `g' t`, so its integral over `[a, b]` is that of the integrand of `Ψ`
+over `[g a, g b]` (`TauCeti.IsSmoothForm.intervalIntegral_apply_mfderiv_prod_comp_prodMap`), by
+`intervalIntegral.integral_comp_mul_deriv`. This change of variables follows the one in Tau Ceti's
+`TauCeti.rectangleIntegral_comp_prodMap`, for integrals of two-forms over rectangles.
+
 ## Main results
 
 * `TauCeti.IsSmoothForm.continuous_mpullback_prodMk_apply`: the value of the pullback of a
   continuous form along the slices of a `C¹` map is continuous in the slice parameter.
+* `TauCeti.IsSmoothForm.continuous_apply_mfderiv_prod`: the value of a continuous two-form on
+  the time and space derivatives of a `C¹` map `ℝ × M → M'` is continuous in time.
+* `TauCeti.IsSmoothForm.intervalIntegral_apply_mfderiv_prod_comp_prodMap`: the time integral of
+  that value is unchanged, up to the endpoints, by a `C¹` reparametrization of time.
 -/
 
 public section
 
-open Bundle
+open Bundle Set
 open scoped Manifold Topology
 
 namespace TauCeti
@@ -56,6 +72,82 @@ theorem IsSmoothForm.continuous_mpullback_prodMk_apply {φ : RoughForm I' M' F k
       (by simp)).continuousAt
   exact (continuous_eval_const v).comp
     ((FiberBundle.totalSpaceMk_isInducing _ _ x).continuous_iff.2 h)
+
+section Time
+
+variable {φ : RoughForm I' M' ℝ 2} {Ψ : ℝ × M → M'}
+
+/-- For a `C¹` map `Ψ : ℝ × M → M'` and a continuous two-form `φ` on `M'`, the value of `φ` at
+`Ψ (s, x)` on the derivatives of `Ψ` at `(s, x)` along `(1, 0)` and along `(0, v)` is
+continuous in `s`. -/
+theorem IsSmoothForm.continuous_apply_mfderiv_prod (hφ : IsSmoothForm I' 0 φ)
+    (hΨ : ContMDiff (𝓘(ℝ, ℝ).prod I) I' 1 Ψ) (x : M) (v : E) :
+    Continuous fun s : ℝ ↦ φ (Ψ (s, x))
+      ![mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ (s, x) (1, 0),
+        mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ (s, x) (0, v)] := by
+  have hT : ContMDiff ((𝓘(ℝ, ℝ).prod I).prod 𝓘(ℝ, ℝ)) (𝓘(ℝ, ℝ).prod I) 1
+      fun p : (ℝ × M) × ℝ ↦ (p.1.1 + p.2, p.1.2) :=
+    ((contMDiff_fst.comp contMDiff_fst).add contMDiff_snd).prodMk
+      (contMDiff_snd.comp contMDiff_fst)
+  have h := hφ.continuous_mpullback_prodMk_apply (hΨ.comp hT) ((0 : ℝ), x)
+    (![(1, 0), (0, v)] : Fin 2 → TangentSpace (𝓘(ℝ, ℝ).prod I) ((0 : ℝ), x))
+  refine h.congr fun s ↦ ?_
+  have hd := (hasDerivAt_id' (0 : ℝ)).add_const s
+  have hs : (fun t : ℝ ↦ t + s) 0 = s := zero_add s
+  have hΨs := (hΨ (s, x)).mdifferentiableAt one_ne_zero
+  -- The slice at `s` of `Ψ ∘ T` is `Ψ ∘ Prod.map (· + s) id` by the definitions of `Function.comp`
+  -- and `Prod.map`; the chain rule `HasDerivAt.mfderiv_comp_prodMap_id_apply` needs that form.
+  rw [show (fun x' : ℝ × M ↦ (Ψ ∘ fun p : (ℝ × M) × ℝ ↦ (p.1.1 + p.2, p.1.2)) (x', s)) =
+      Ψ ∘ Prod.map (fun t : ℝ ↦ t + s) id from rfl]
+  refine (mpullback_apply_pair _ _ ((0 : ℝ), x) ((1, 0) : ℝ × E) ((0, v) : ℝ × E)).trans ?_
+  rw [hd.mfderiv_comp_prodMap_id_apply hs hΨs, hd.mfderiv_comp_prodMap_id_apply hs hΨs, mul_one,
+    mul_zero, Function.comp_apply, Prod.map_apply, zero_add, id_eq]
+
+/-- **Reparametrizing time in the integrand of a homotopy operator.** Let `Ψ : ℝ × M → M'` be
+`C¹`, `φ` a continuous two-form on `M'`, and `g : ℝ → ℝ` a `C¹` function. If `Ψ'` agrees with
+`Ψ ∘ Prod.map g id` near `(t, x)` for every `t ∈ (a, b)`, with `a ≤ b`, then the integral over
+`[a, b]` of the value of `φ` on the derivatives of `Ψ'` at `(t, x)` along `(1, 0)` and `(0, v)`
+is the integral over `[g a, g b]` of the same expression for `Ψ`. -/
+theorem IsSmoothForm.intervalIntegral_apply_mfderiv_prod_comp_prodMap (hφ : IsSmoothForm I' 0 φ)
+    (hΨ : ContMDiff (𝓘(ℝ, ℝ).prod I) I' 1 Ψ) {Ψ' : ℝ × M → M'} {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g)
+    (x : M) (v : E) {a b : ℝ} (hab : a ≤ b)
+    (h : ∀ t ∈ Ioo a b, Ψ' =ᶠ[𝓝 (t, x)] Ψ ∘ Prod.map g id) :
+    ∫ t in a..b, φ (Ψ' (t, x)) ![mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ' (t, x) (1, 0),
+        mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ' (t, x) (0, v)] =
+      ∫ t in g a..g b, φ (Ψ (t, x)) ![mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ (t, x) (1, 0),
+        mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ (t, x) (0, v)] := by
+  have hg' (t : ℝ) : HasDerivAt g (deriv g t) t := (hg.differentiable one_ne_zero t).hasDerivAt
+  rw [← intervalIntegral.integral_comp_mul_deriv (fun t _ ↦ hg' t)
+    (hg.continuous_deriv le_rfl).continuousOn (hφ.continuous_apply_mfderiv_prod hΨ x v)]
+  refine intervalIntegral.integral_congr_ae ?_
+  filter_upwards [MeasureTheory.measure_eq_zero_iff_ae_notMem.1 (MeasureTheory.measure_singleton b)]
+    with t (htb : t ≠ b) ht
+  rw [uIoc_of_le hab] at ht
+  have hev := h t ⟨ht.1, lt_of_le_of_ne ht.2 htb⟩
+  have hΨt : MDifferentiableAt (𝓘(ℝ, ℝ).prod I) I' Ψ (g t, x) :=
+    (hΨ _).mdifferentiableAt one_ne_zero
+  have hd (c : ℝ × E) : mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ' (t, x) c =
+      mfderiv (𝓘(ℝ, ℝ).prod I) I' (Ψ ∘ Prod.map g id) (t, x) c := by
+    rw [hev.mfderiv_eq]
+    -- `tangentSpaceCast` is the identity of the model space, by definition; Mathlib states no
+    -- evaluation lemma for it.
+    rfl
+  rw [hd, hd, (hg' t).mfderiv_comp_prodMap_id_apply rfl hΨt,
+    (hg' t).mfderiv_comp_prodMap_id_apply rfl hΨt, mul_zero, mul_one, Function.comp_apply,
+    hev.eq_of_nhds]
+  generalize mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ (g t, x) = L
+  have hL : L (deriv g t, 0) = deriv g t • L (1, 0) := by
+    refine (congrArg L ?_).trans (L.map_smul _ _)
+    exact Prod.ext (mul_one _).symm (smul_zero _).symm
+  have hsm := (φ (Ψ (g t, x))).map_update_smul ![L (1, 0), L (0, v)] 0 (deriv g t) (L (1, 0))
+  rw [show Function.update ![L (1, 0), L (0, v)] 0 (deriv g t • L (1, 0)) =
+      ![deriv g t • L (1, 0), L (0, v)] from Fin.update_cons_zero ..,
+    show Function.update ![L (1, 0), L (0, v)] 0 (L (1, 0)) = ![L (1, 0), L (0, v)] from
+      Fin.update_cons_zero ..] at hsm
+  rw [hL]
+  exact hsm.trans (mul_comm _ _)
+
+end Time
 
 end TauCeti
 

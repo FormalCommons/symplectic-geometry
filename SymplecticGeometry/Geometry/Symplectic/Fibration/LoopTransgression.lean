@@ -178,11 +178,12 @@ theorem coe_transgressionForm (τ : SmoothForm IM M ℝ 2) :
   rw [transgressionForm_def, SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback]
 
 /-- The transgression form along `Φ` at `v`, evaluated on a tangent vector `w 0` of `F`, is
-`∫₀¹ τ (∂ₜ Φ (t, v), ∂_v Φ (t, v) (w 0)) dt`. -/
+`∫₀¹ τ (∂ₜ Φ (t, v), ∂_v Φ (t, v) (w 0)) dt`, where both derivatives are those of `Φ` at `(t, v)`,
+along `(1, 0)` and along `(0, w 0)`. -/
 theorem transgressionForm_apply (τ : SmoothForm IM M ℝ 2) (v : F) (w : Fin 1 → TangentSpace IF v) :
     (hΦ.transgressionForm τ).val v w = ∫ t in (0 : ℝ)..1,
       τ.val (Φ (t, v)) ![mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ (t, v) (1, 0),
-        mfderiv IF IM (fun u ↦ Φ (t, u)) v (w 0)] := by
+        mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ (t, v) (0, w 0)] := by
   have hβ := (SmoothForm.mpullback _ hΦ.contMDiff_cylinder τ).isSmoothForm
   rw [SmoothForm.coe_mpullback] at hβ
   rw [coe_transgressionForm]
@@ -198,7 +199,8 @@ theorem transgressionForm_apply (τ : SmoothForm IM M ℝ 2) (v : F) (w : Fin 1 
   -- not rewrite, since the vectors live in tangent-space type synonyms.
   refine Fin.cases rfl (fun j ↦ ?_) i
   rw [Fin.fin_one_eq_zero j]
-  rfl
+  exact ((hΦ.contMDiff.mdifferentiableAt (by simp)).mfderiv_uncurry_apply_zero_mk
+    (f := Function.curry Φ) (w 0)).symm
 
 /-- The transgression form is additive in the two-form. -/
 theorem transgressionForm_add (τ τ' : SmoothForm IM M ℝ 2) :

@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
+import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
@@ -69,6 +71,11 @@ exchanged, has first coordinate `df v` on a tangent vector `v`
 (`TauCeti.Manifold.mfderiv_graph_swap_fst_apply`), whether or not `f` is differentiable at the
 point. This adapts the proof of Tau Ceti's `TauCeti.Manifold.mfderiv_graph_snd_apply`, which
 treats `z ↦ (z, f z)`, with the two factors exchanged.
+
+For a map `Ψ : 𝕜 × M → M''` and a function `φ : 𝕜 → 𝕜` with derivative `φ'` at `s`, the chain
+rule for the reparametrization `Ψ ∘ Prod.map φ id` of the first factor reads
+`d(Ψ ∘ Prod.map φ id)_(s, y) (a, w) = dΨ_(φ s, y) (φ' * a, w)`
+(`HasDerivAt.mfderiv_comp_prodMap_id_apply`).
 -/
 
 public section
@@ -255,5 +262,26 @@ theorem mfderiv_prod_modelWithCornersSelf_target (f : M → E₁ × E₂) (x : M
   rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]
 
 end ModelWithCornersSelf
+
+/-- The chain rule for a reparametrization `Ψ ∘ Prod.map φ id` of the first factor of `𝕜 × M`:
+if `φ : 𝕜 → 𝕜` has derivative `φ'` at `s`, with `φ s = t`, and `Ψ` is differentiable at
+`(t, y)`, then the differential of `Ψ ∘ Prod.map φ id` at `(s, y)` sends `(a, w)` to the
+differential of `Ψ` at `(t, y)` on `(φ' * a, w)`. -/
+theorem HasDerivAt.mfderiv_comp_prodMap_id_apply {Ψ : 𝕜 × M → M''}
+    {φ : 𝕜 → 𝕜} {φ' s t : 𝕜} {y : M} (hφ : HasDerivAt φ φ' s) (ht : φ s = t)
+    (hΨ : MDifferentiableAt (𝓘(𝕜, 𝕜).prod I) I'' Ψ (t, y)) (a : 𝕜) (w : E) :
+    mfderiv (𝓘(𝕜, 𝕜).prod I) I'' (Ψ ∘ Prod.map φ id) (s, y) (a, w) =
+      mfderiv (𝓘(𝕜, 𝕜).prod I) I'' Ψ (t, y) (φ' * a, w) := by
+  subst ht
+  have hφm : MDifferentiableAt 𝓘(𝕜, 𝕜) 𝓘(𝕜, 𝕜) φ s := hφ.differentiableAt.mdifferentiableAt
+  rw [mfderiv_comp (s, y) hΨ (hφm.prodMap mdifferentiableAt_id),
+    mfderiv_prodMap hφm mdifferentiableAt_id]
+  simp only [mfderiv_eq_fderiv, hφ.hasFDerivAt.fderiv]
+  -- The tangent spaces of `𝕜` and `𝕜 × M` are type synonyms of `𝕜` and `𝕜 × E`: the
+  -- identifications `NormedSpace.fromTangentSpace`, `ContinuousLinearMap.prodMap` and
+  -- `ContinuousLinearMap.toSpanSingleton` evaluate by definition, and their evaluation lemmas do
+  -- not rewrite there.
+  exact congrArg (mfderiv (𝓘(𝕜, 𝕜).prod I) I'' Ψ (φ s, y))
+    (Prod.ext (mul_comm a φ') (by rw [mfderiv_id]; rfl))
 
 end

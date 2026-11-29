@@ -7,9 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
 public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
+import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Continuity
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 
 /-!
 # Symplectic trivializations over an open set of the base
@@ -44,6 +46,9 @@ and along `γ₂`.
 * `TauCeti.MapFiber.Atlas.isSymplecticTrivializationAlong_of_trivialization`: a smooth
   `1`-periodic loop in the base set of a symplectic trivialization `Φ` has the symplectic
   trivialization `(t, v) ↦ Φ⁻¹ (γ t, v)` along it.
+* `TauCeti.MapFiber.Atlas.loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc`: if
+  moreover `γ` bounds a smooth disc inside an open subset of the base set, the loop
+  transgression of that trivialization is zero.
 * `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.transgressionForm_loopConcat`: for a
   map `Θ : B × F → M` that restricts to symplectic trivializations `(t, v) ↦ Θ (γ t, v)` along
   `γ₁`, `γ₂` and `loopConcat γ₁ γ₂`, the transgression form along the concatenation is the sum
@@ -54,17 +59,28 @@ and along `γ₂`.
 
 ## Implementation notes
 
-The proof of `isSymplecticTrivializationAlong_of_trivialization` adapts that of
+The proof of the first result adapts that of
 `TauCeti.MapFiber.Atlas.HasStructureGroup.isSymplecticTrivializationAlong_trivAt`
 (`Fibration/LoopTrivialization.lean`), for a chart of the atlas, with the coordinate changes of
 `Φ` in place of those between two charts.
 
-The change of variables in the proof of `transgressionForm_loopConcat` follows that of Tau Ceti's
-`TauCeti.rectangleIntegral_comp_prodMap`, for the integrals of two-forms over rectangles: the
-integrand along `Ψ ∘ Prod.map φ id` is the integrand along `Ψ` at `φ t` times `φ' t`, and
-`intervalIntegral.integral_comp_mul_deriv` applies to it. The integrand along `Ψ` is continuous
-in `t` by `TauCeti.IsSmoothForm.continuous_mpullback_prodMk_apply`, applied to the map
-`((s, v), t) ↦ Ψ (s + t, v)`.
+For the second, a class of degree one on `F` is zero once its periods on smooth loops vanish
+(`TauCeti.deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero`). The period of
+the loop transgression of `[τ]` on a smooth loop `c` is minus the integral of `τ` over the torus
+`(s, t) ↦ Φ⁻¹ (γ t, c s)` (`homologyPeriod_loopTransgression`). A smooth disc `D` bounding `γ`
+(`SymplecticGeometry.BoundsSmoothDisc.exists_isSmoothDisc`) deforms it through the tori
+`(s, t) ↦ Φ⁻¹ (D (r, t), c s)` to one that depends on `s` alone, whose integral vanishes. Along
+the deformation, Tau Ceti's Stokes formula for a homotopy of maps of a rectangle
+(`TauCeti.rectangleIntegral_sub_rectangleIntegral_eq_sides`) leaves the integral of the closed
+form `τ` unchanged, since the faces swept out by opposite edges of the square agree: `c` closes
+up on `[0, 1]`, and `D` is `1`-periodic in `t`.
+
+The proof of `transgressionForm_loopConcat` adapts that of Tau Ceti's
+`TauCeti.rectangleIntegral_loopwiseTrans`, for the integrals of two-forms over rectangles along
+`TauCeti.loopwiseTrans`, to the time integral in the transgression form: split the time interval
+at `1/2`, identify each half with a reparametrization of one of the two loops, change variables
+in each half, and evaluate the smooth transition function at the endpoints. The change of
+variables is `TauCeti.IsSmoothForm.intervalIntegral_apply_mfderiv_prod_comp_prodMap`.
 
 ## References
 
@@ -87,8 +103,12 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
   {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF]
   {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF}
-  {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F]
-  {proj : M → B} {A : Atlas F proj} {σ : SmoothTwoForm IF F} {Φ : Bundle.Trivialization F proj}
+  {proj : M → B}
+
+section Loop
+
+variable {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F]
+  {A : Atlas F proj} {σ : SmoothTwoForm IF F} {Φ : Bundle.Trivialization F proj}
 
 /-- **Loops in the base set of a symplectic trivialization.** Let `Φ` be a trivialization of
 `proj`, smooth with a smooth inverse, whose coordinate changes with the charts of the atlas `A`
@@ -115,115 +135,6 @@ section Concat
 
 variable [IsManifold IM ∞ M]
 
-omit [IsManifold IF ∞ F] [IsManifold IM ∞ M] in
-/-- The chain rule for `Ψ ∘ Prod.map φ id` on `ℝ × F`, with `φ` a real function with
-derivative `φ'` at `s` and `φ s = t`. -/
-private theorem mfderiv_comp_prodMap_id_apply {Ψ : ℝ × F → M} {φ : ℝ → ℝ} {φ' s t : ℝ} {v : F}
-    (hφ : HasDerivAt φ φ' s) (ht : φ s = t)
-    (hΨ : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Ψ (t, v)) (a : ℝ) (w : EF) :
-    mfderiv (𝓘(ℝ, ℝ).prod IF) IM (Ψ ∘ Prod.map φ id) (s, v) (a, w) =
-      mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (t, v) (φ' * a, w) := by
-  subst ht
-  have hφm : MDifferentiableAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) φ s := hφ.differentiableAt.mdifferentiableAt
-  rw [mfderiv_comp (s, v) hΨ (hφm.prodMap mdifferentiableAt_id),
-    mfderiv_prodMap hφm mdifferentiableAt_id]
-  simp only [mfderiv_eq_fderiv, hφ.hasFDerivAt.fderiv]
-  -- The tangent spaces of `ℝ` and `ℝ × F` are type synonyms of `ℝ` and `ℝ × EF`: the
-  -- identifications `NormedSpace.fromTangentSpace`, `ContinuousLinearMap.prodMap` and
-  -- `ContinuousLinearMap.toSpanSingleton` evaluate by definition, and their evaluation lemmas do
-  -- not rewrite there.
-  exact congrArg (mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (φ s, v))
-    (Prod.ext (mul_comm a φ') (by rw [mfderiv_id]; rfl))
-
-/-- For a smooth map `Ψ : ℝ × F → M` and a smooth two-form `τ` on `M`, the value of `τ` on the
-derivatives of `Ψ` at `(s, v)` along `(1, 0)` and `(0, w)` is continuous in `s`. -/
-private theorem continuous_apply_mfderiv_prod {Ψ : ℝ × F → M}
-    (hΨ : ContMDiff (𝓘(ℝ, ℝ).prod IF) IM ∞ Ψ) (τ : SmoothForm IM M ℝ 2) (v : F)
-    (w : EF) :
-    Continuous fun s : ℝ ↦ τ.val (Ψ (s, v))
-      ![mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (s, v) (1, 0),
-        mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (s, v) (0, w)] := by
-  have hT : ContMDiff ((𝓘(ℝ, ℝ).prod IF).prod 𝓘(ℝ, ℝ)) (𝓘(ℝ, ℝ).prod IF) 1
-      fun p : (ℝ × F) × ℝ ↦ (p.1.1 + p.2, p.1.2) :=
-    ((contMDiff_fst.comp contMDiff_fst).add contMDiff_snd).prodMk
-      (contMDiff_snd.comp contMDiff_fst)
-  have h := (τ.isSmoothForm.of_le (m := 0) (by simp)).continuous_mpullback_prodMk_apply
-    ((hΨ.of_le (by simp)).comp hT) ((0 : ℝ), v)
-    (![(1, 0), (0, w)] : Fin 2 → TangentSpace (𝓘(ℝ, ℝ).prod IF) ((0 : ℝ), v))
-  refine h.congr fun s ↦ ?_
-  have hd := (hasDerivAt_id' (0 : ℝ)).add_const s
-  have hs : (fun x : ℝ ↦ x + s) 0 = s := zero_add s
-  have hΨs := (hΨ (s, v)).mdifferentiableAt (by simp)
-  rw [show (fun x' : ℝ × F ↦ (Ψ ∘ fun p : (ℝ × F) × ℝ ↦ (p.1.1 + p.2, p.1.2)) (x', s)) =
-      Ψ ∘ Prod.map (fun x : ℝ ↦ x + s) id from rfl]
-  refine (mpullback_apply_pair _ _ ((0 : ℝ), v) ((1, 0) : ℝ × EF) ((0, w) : ℝ × EF)).trans ?_
-  rw [mfderiv_comp_prodMap_id_apply hd hs hΨs, mfderiv_comp_prodMap_id_apply hd hs hΨs, mul_one,
-    mul_zero]
-  rw [show (Ψ ∘ Prod.map (fun x : ℝ ↦ x + s) id) ((0 : ℝ), v) = Ψ (s, v) by simp]
-
-/-- **One half of a loop concatenation.** Let `Ψ : ℝ × F → M` be smooth and let `Ψ' : ℝ × F → M`
-agree, near every `(t, v)` with `t ∈ (a, b)`, with the time reparametrization `Ψ ∘ Prod.map φ id`
-by a `C¹` function `φ` with derivative `φ'`. Then the time integral of `τ` on the derivatives
-of `Ψ'` along `(1, 0)` and `(0, w)` over `[a, b]` is that of `Ψ` over `[φ a, φ b]`. -/
-private theorem integral_apply_mfderiv_prod_eq {Ψ Ψ' : ℝ × F → M}
-    (hΨ : ContMDiff (𝓘(ℝ, ℝ).prod IF) IM ∞ Ψ) {φ φ' : ℝ → ℝ}
-    (hφ : ∀ t, HasDerivAt φ (φ' t) t) (hφ' : Continuous φ') (τ : SmoothForm IM M ℝ 2) (v : F)
-    (w : EF) {a b : ℝ} (hab : a ≤ b)
-    (h : ∀ t ∈ Ioo a b, Ψ' =ᶠ[𝓝 (t, v)] Ψ ∘ Prod.map φ id) :
-    ∫ t in a..b, τ.val (Ψ' (t, v)) ![mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ' (t, v) (1, 0),
-        mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ' (t, v) (0, w)] =
-      ∫ t in φ a..φ b, τ.val (Ψ (t, v)) ![mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (t, v) (1, 0),
-        mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (t, v) (0, w)] := by
-  rw [← intervalIntegral.integral_comp_mul_deriv (fun t _ ↦ hφ t) hφ'.continuousOn
-    (continuous_apply_mfderiv_prod hΨ τ v w)]
-  refine intervalIntegral.integral_congr_ae ?_
-  filter_upwards [MeasureTheory.measure_eq_zero_iff_ae_notMem.1 (MeasureTheory.measure_singleton b)]
-    with t (htb : t ≠ b) ht
-  rw [uIoc_of_le hab] at ht
-  have hev := h t ⟨ht.1, lt_of_le_of_ne ht.2 htb⟩
-  have hΨt : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Ψ (φ t, v) :=
-    (hΨ _).mdifferentiableAt (by simp)
-  have hd (c : ℝ × EF) : mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ' (t, v) c =
-      mfderiv (𝓘(ℝ, ℝ).prod IF) IM (Ψ ∘ Prod.map φ id) (t, v) c := by
-    rw [hev.mfderiv_eq]
-    -- `tangentSpaceCast` is the identity of the model space, by definition; Mathlib states no
-    -- evaluation lemma for it.
-    rfl
-  rw [hd, hd, mfderiv_comp_prodMap_id_apply (hφ t) rfl hΨt,
-    mfderiv_comp_prodMap_id_apply (hφ t) rfl hΨt, mul_zero, mul_one, Function.comp_apply]
-  rw [hev.eq_of_nhds]
-  generalize mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (φ t, v) = L
-  have hL : L (φ' t, 0) = φ' t • L (1, 0) := by
-    refine (congrArg L ?_).trans (L.map_smul _ _)
-    exact Prod.ext (mul_one _).symm (smul_zero _).symm
-  have hsm := (τ.val (Ψ (φ t, v))).map_update_smul ![L (1, 0), L (0, w)] 0 (φ' t) (L (1, 0))
-  rw [show Function.update ![L (1, 0), L (0, w)] 0 (φ' t • L (1, 0)) =
-      ![φ' t • L (1, 0), L (0, w)] from Fin.update_cons_zero ..,
-    show Function.update ![L (1, 0), L (0, w)] 0 (L (1, 0)) = ![L (1, 0), L (0, w)] from
-      Fin.update_cons_zero ..] at hsm
-  rw [hL]
-  exact hsm.trans (mul_comm _ _)
-
-/-- The transgression form along `Ψ`, at `v` on `w 0`, is the time integral of `τ` on the
-derivatives of `Ψ` at `(t, v)` along `(1, 0)` and `(0, w 0)`. -/
-private theorem transgressionForm_apply_eq_integral {γ : ℝ → B} {Ψ : ℝ × F → M}
-    (hΨ : A.IsSymplecticTrivializationAlong IM σ γ Ψ) (τ : SmoothForm IM M ℝ 2) (v : F)
-    (w : Fin 1 → TangentSpace IF v) :
-    (hΨ.transgressionForm τ).val v w = ∫ t in (0 : ℝ)..1, τ.val (Ψ (t, v))
-      ![mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (t, v) (1, 0),
-        mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (t, v) (0, w 0)] := by
-  rw [hΨ.transgressionForm_apply]
-  refine intervalIntegral.integral_congr fun t _ ↦ ?_
-  congr 1
-  funext i
-  -- The entries of the `Matrix.vecCons` vectors reduce by definition; their evaluation lemmas do
-  -- not rewrite, since the vectors live in tangent-space type synonyms.
-  refine Fin.cases rfl (fun j ↦ ?_) i
-  rw [Fin.fin_one_eq_zero j]
-  have hm : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Ψ (t, v) :=
-    hΨ.contMDiff.mdifferentiableAt (by simp)
-  exact (hm.mfderiv_uncurry_apply_zero_mk (f := Function.curry Ψ) (w 0)).symm
-
 /-- **The transgression form is additive under loop concatenation.** Let `Θ : B × F → M` and
 let `γ₁`, `γ₂` be loops of the base such that `(t, v) ↦ Θ (γ t, v)` is a symplectic
 trivialization along `γ`, for `γ` each of `γ₁`, `γ₂` and their loop concatenation
@@ -242,27 +153,19 @@ theorem IsSymplecticTrivializationAlong.transgressionForm_loopConcat {Θ : B × 
     hc.transgressionForm τ = h₁.transgressionForm τ + h₂.transgressionForm τ := by
   refine Subtype.ext (funext fun v ↦ ContinuousAlternatingMap.ext fun w ↦ ?_)
   rw [Submodule.coe_add, Pi.add_apply, ContinuousAlternatingMap.add_apply,
-    transgressionForm_apply_eq_integral hc, transgressionForm_apply_eq_integral h₁,
-    transgressionForm_apply_eq_integral h₂]
+    hc.transgressionForm_apply, h₁.transgressionForm_apply, h₂.transgressionForm_apply]
   -- On `[0, 1/2]` the concatenation runs through `γ₁` reparametrized by `β (6 t - 1)`, and on
   -- `[1/2, 1]` through `γ₂` reparametrized by `β (6 t - 4)`, where `β = Real.smoothTransition`.
-  have hd (c t : ℝ) : HasDerivAt (fun t ↦ Real.smoothTransition (6 * t - c))
-      (deriv Real.smoothTransition (6 * t - c) * 6) t := by
-    refine ((((Real.smoothTransition.contDiff (n := 1)).differentiable one_ne_zero
-      (6 * t - c)).hasDerivAt).comp t (((hasDerivAt_id t).const_mul 6).sub_const c)).congr_deriv ?_
-    ring
-  have hd' (c : ℝ) : Continuous fun t ↦ deriv Real.smoothTransition (6 * t - c) * 6 :=
-    (((Real.smoothTransition.contDiff (n := 1)).continuous_deriv le_rfl).comp (by fun_prop)).mul
-      continuous_const
-  have hcc := (continuous_apply_mfderiv_prod hc.contMDiff τ v (w 0)).intervalIntegrable
-    (μ := MeasureTheory.volume)
+  have hd (c : ℝ) : ContDiff ℝ 1 fun t ↦ Real.smoothTransition (6 * t - c) :=
+    Real.smoothTransition.contDiff.comp (by fun_prop)
+  have hτ := τ.isSmoothForm.of_le (m := 0) (by simp)
+  have hcc := (hτ.continuous_apply_mfderiv_prod (hc.contMDiff.of_le (by simp)) v
+    (w 0)).intervalIntegrable (μ := MeasureTheory.volume)
   rw [← intervalIntegral.integral_add_adjacent_intervals (b := 1 / 2) (hcc _ _) (hcc _ _),
-    integral_apply_mfderiv_prod_eq (Ψ' := fun p ↦ Θ (loopConcat γ₁ γ₂ p.1, p.2))
-      h₁.contMDiff (hd 1) (hd' 1) τ v (w 0) (by norm_num)
-      fun t ht ↦ ?_,
-    integral_apply_mfderiv_prod_eq (Ψ' := fun p ↦ Θ (loopConcat γ₁ γ₂ p.1, p.2))
-      h₂.contMDiff (hd 4) (hd' 4) τ v (w 0) (by norm_num)
-      fun t ht ↦ ?_]
+    hτ.intervalIntegral_apply_mfderiv_prod_comp_prodMap (h₁.contMDiff.of_le (by simp))
+      (Ψ' := fun p ↦ Θ (loopConcat γ₁ γ₂ p.1, p.2)) (hd 1) v (w 0) (by norm_num) fun t ht ↦ ?_,
+    hτ.intervalIntegral_apply_mfderiv_prod_comp_prodMap (h₂.contMDiff.of_le (by simp))
+      (Ψ' := fun p ↦ Θ (loopConcat γ₁ γ₂ p.1, p.2)) (hd 4) v (w 0) (by norm_num) fun t ht ↦ ?_]
   · norm_num [Real.smoothTransition.zero_of_nonpos, Real.smoothTransition.one_of_one_le]
   · filter_upwards [(isOpen_Ioo.prod isOpen_univ).mem_nhds (mk_mem_prod ht (mem_univ v))]
       with p hp
@@ -293,6 +196,70 @@ theorem IsSymplecticTrivializationAlong.loopTransgression_loopConcat {Θ : B × 
   exact congrArg _ (Subtype.ext (hc.transgressionForm_loopConcat h₁ h₂ τ))
 
 end Concat
+
+end Loop
+
+section Disc
+
+variable [IsManifold IM ∞ M] [FiniteDimensional ℝ EF] {F : Type} [TopologicalSpace F]
+  [ChartedSpace HF F] [IsManifold IF ∞ F] [BoundarylessManifold IF F] [T2Space F]
+  {A : Atlas F proj} {σ : SmoothTwoForm IF F} {Φ : Bundle.Trivialization F proj}
+
+/-- **Loops bounding a disc in the base set have no loop transgression.** Let `Φ` be a symplectic
+trivialization over its base set, and `γ` a loop in an open set `U` contained in the base set that
+bounds a smooth disc in `U`. Then the loop transgression `H²_dR(M) → H¹_dR(F)` of the symplectic
+trivialization `(t, v) ↦ Φ⁻¹ (γ t, v)` along `γ`
+(`isSymplecticTrivializationAlong_of_trivialization`) vanishes. -/
+theorem loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc
+    (hΦ : Φ.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ))
+    {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ Φ.baseSet) {γ : ℝ → U}
+    (hγ : SymplecticGeometry.BoundsSmoothDisc IB γ) (a : deRhamCohomology IM M 2) :
+    (isSymplecticTrivializationAlong_of_trivialization hΦ
+        (contMDiff_subtypeVal.comp hγ.contMDiff) (hγ.periodic.comp _)
+        (range_subset_iff.2 fun t ↦ hU (γ t).property)).loopTransgression a = 0 := by
+  obtain ⟨τ, rfl⟩ := deRhamCohomology.mk_surjective IM 2 a
+  refine deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero
+    fun c hc _ x q hq ↦ ?_
+  have hc₀ : c 0 = x := by simpa using (hq 0).symm
+  have hc₁ : c 1 = x := by simpa using (hq 1).symm
+  rw [IsSymplecticTrivializationAlong.homologyPeriod_loopTransgression _ τ (hc.of_le (by simp)) hq,
+    neg_eq_zero]
+  obtain ⟨D, hD⟩ := hγ.exists_isSmoothDisc
+  -- The tori `(s, t) ↦ Φ⁻¹ (D (r, t), c s)`, which the disc shrinks to a curve as `r` goes from
+  -- `1` to `0`.
+  set K : (ℝ × ℝ) × ℝ → M := fun z ↦
+    Φ.toOpenPartialHomeomorph.symm ((D (z.2, z.1.2) : B), c z.1.1)
+  have hK : ContMDiff 𝓘(ℝ, (ℝ × ℝ) × ℝ) IM 2 K :=
+    ((Φ.contMDiff_symm_comp_prodMap hΦ.isContMDiff.contMDiffOn_symm
+      (contMDiff_subtypeVal.comp hD.contMDiff) (range_subset_iff.2 fun z ↦ hU (D z).property)).comp
+      (((contDiff_snd.prodMk (contDiff_snd.comp contDiff_fst)).contMDiff).prodMk
+        (hc.comp (contDiff_fst.comp contDiff_fst).contMDiff))).of_le (by simp)
+  have key := rectangleIntegral_sub_rectangleIntegral_eq_sides
+    (τ.val.isSmoothForm.of_le (by simp)) ((mem_closedForms IM _).mp τ.property) hK (0, 0) (1, 1)
+  -- The faces swept by the edges `s = 0` and `s = 1` agree, since `c` is a loop on `[0, 1]`, and
+  -- so do those swept by `t = 0` and `t = 1`, since the disc is periodic in `t`.
+  have hs : (fun p : ℝ × ℝ ↦ K ((0, p.1), p.2)) = fun p ↦ K ((1, p.1), p.2) := by
+    funext p
+    simp only [K, hc₀, hc₁]
+  have ht : (fun p : ℝ × ℝ ↦ K ((p.1, 0), p.2)) = fun p ↦ K ((p.1, 1), p.2) := by
+    funext p
+    simp only [K]
+    rw [← zero_add (1 : ℝ), hD.apply_add_one (p.2, 0)]
+  rw [hs, ht, sub_self, sub_self, sub_zero, sub_eq_zero] at key
+  -- At `r = 0` the torus only depends on `s`, so its integral vanishes.
+  have h₀ : (fun z ↦ K (z, 0)) =
+      (fun s ↦ Φ.toOpenPartialHomeomorph.symm (((γ 0 : U) : B), c s)) ∘ Prod.fst := by
+    funext z
+    simp only [K, comp_apply, hD.apply_zero_eq]
+  rw [h₀, rectangleIntegral_comp_fst] at key
+  -- At `r = 1` it is the torus of the period.
+  refine Eq.trans (rectangleIntegral_congr fun p hp ↦ ?_) key
+  rw [uIcc_of_le zero_le_one] at hp
+  have hD₁ := hD.apply_one ⟨p.2, hp.2⟩
+  rw [SymplecticGeometry.BoundsSmoothDisc.path_apply] at hD₁
+  simp only [K, hD₁, comp_apply]
+
+end Disc
 
 end TauCeti.MapFiber.Atlas
 
