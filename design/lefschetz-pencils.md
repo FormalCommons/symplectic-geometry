@@ -603,7 +603,7 @@ at least a third of `‖s‖`, so the swap lemma covers it.
 **The local correction** (6e), the counterpart of `exists_local_correction_del`:
 
 ```lean
-theorem exists_local_correction_quotientDel [Nonempty ι] (hg) (hα) (hρ₀ : 0 < ρ₀)
+theorem exists_local_correction_quotientDel [Nonempty ι] (hJ : σ.Compatible J) (hρ₀ : 0 < ρ₀)
     {ε : ℝ} (hε : 0 < ε) (B : ℝ) :
     ∃ r₁ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
       ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y × PowerBundle P k y),
