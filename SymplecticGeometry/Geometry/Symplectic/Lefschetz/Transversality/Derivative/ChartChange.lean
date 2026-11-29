@@ -381,10 +381,8 @@ theorem exists_norm_quotientDel_le_norm_quotientDelReading_chart_symm_zero [I.Bo
     refine (norm_add_le _ _).trans ?_
     have hT : ‖T‖ ≤ √2 := D.norm_fderiv_chartTransition_chart_symm_le hk (hcmp hk x) hzt hz₁
     have h₁ : ‖flatDel qy 0 (T v)‖ ≤ ‖flatDel qy 0‖ * √2 * ‖v‖ :=
-      ((flatDel qy 0).le_opNorm _).trans (by
-        rw [mul_assoc]
-        gcongr
-        exact (T.le_opNorm v).trans (by gcongr))
+      mul_assoc (‖flatDel qy 0‖) √2 ‖v‖ ▸
+        (flatDel qy 0).le_opNorm_of_le ((T.le_opNorm v).trans (by gcongr))
     have h₂ : ‖(2⁻¹ : ℝ) • (Complex.I * fderiv ℝ q z ((Jx - J₀) v))‖ ≤
         max Q 0 * (C₀ * (k : ℝ) ^ (-1 / 2 : ℝ)) * ‖v‖ := by
       rw [norm_smul, norm_mul, Complex.norm_I, one_mul, Real.norm_of_nonneg (by norm_num)]
