@@ -112,7 +112,8 @@ theorem exists_local_correction_pair [I.Boundaryless]
   refine ⟨p, hp, min δ₀ (1 / 2), lt_min hδ₀ (by norm_num), fun δ hδ hδδ₀ ↦ ?_⟩
   have hδ1 : δ < 1 / 2 := hδδ₀.trans_le (min_le_right _ _)
   set ε := δ / Real.log (1 / δ) ^ p
-  have hk := eventually_mul_rpow_neg_half_le_div_log_pow C hρ₀ k₀ p hδ hδ1
+  have hk := eventually_mul_rpow_neg_half_le_div_log_pow C hρ₀ k₀ p hδ
+    (hδ1.trans (by norm_num))
   filter_upwards [hC, hk, D.eventually_div_eight_le_pairTransversalityQuantity_of_mul_gaussian hg
     hα hρ₀ ε (2 * A + 1 + 2 * Fintype.card ι)]
     with k hCk' ⟨hck, hk, hk6, hkρ⟩ hDk x s hs₁ hs₂
@@ -131,8 +132,7 @@ theorem exists_local_correction_pair [I.Boundaryless]
     obtain ⟨-, hA₁, hd₁, -⟩ := hq₁ z hz
     obtain ⟨-, hA₂, hd₂, -⟩ := hq₂ z hz
     refine ⟨(PiLp.norm_le_sum_norm _).trans ?_,
-      (EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply
-        ((hfC z hz).differentiableAt two_ne_zero)).trans ?_⟩
+      EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply.trans ?_⟩
     · simp only [Fin.sum_univ_two, hf, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_fin_one]
       linarith

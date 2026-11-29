@@ -149,13 +149,16 @@ theorem norm_fderiv_apply_le {𝕜' E : Type*} [NontriviallyNormedField 𝕜'] [
   rw [ContinuousLinearMap.norm_restrictScalars]
   exact PiLp.norm_proj_le i
 
-/-- At a point where a map into `EuclideanSpace 𝕜 ι` is differentiable, its derivative has norm
-at most the sum of the norms of the derivatives of its coordinates. The derivative may be taken
-over any normed field `𝕜'` below `𝕜`, such as `ℝ`. -/
+/-- The derivative of a map into `EuclideanSpace 𝕜 ι` has norm at most the sum of the norms of
+the derivatives of its coordinates. The derivative may be taken over any normed field `𝕜'` below
+`𝕜`, such as `ℝ`. -/
 theorem norm_fderiv_le_sum_norm_fderiv_apply {𝕜' E : Type*} [NontriviallyNormedField 𝕜']
     [NormedAlgebra 𝕜' 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜' E] {f : E → EuclideanSpace 𝕜 ι}
-    {x : E} (hf : DifferentiableAt 𝕜' f x) :
-    ‖fderiv 𝕜' f x‖ ≤ ∑ i, ‖fderiv 𝕜' (fun y ↦ f y i) x‖ := by
+    {x : E} : ‖fderiv 𝕜' f x‖ ≤ ∑ i, ‖fderiv 𝕜' (fun y ↦ f y i) x‖ := by
+  by_cases hf : DifferentiableAt 𝕜' f x
+  swap
+  · rw [fderiv_zero_of_not_differentiableAt hf, norm_zero]
+    positivity
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
   refine (PiLp.norm_le_sum_norm _).trans ?_
   rw [Finset.sum_mul]
