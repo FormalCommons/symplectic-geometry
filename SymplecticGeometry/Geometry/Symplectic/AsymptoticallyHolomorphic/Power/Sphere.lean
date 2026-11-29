@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullba
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Polar
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic

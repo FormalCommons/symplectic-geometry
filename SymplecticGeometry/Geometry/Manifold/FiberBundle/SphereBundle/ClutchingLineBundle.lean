@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.TrivializationOfSection
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Gluing
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Gluing
@@ -49,9 +50,8 @@ trivializations and the clutching map that `exists_diffeomorph_of_homotopic_clut
 
 ## Main results
 
-* `SymplecticGeometry.Bundle.contMDiffOn_clutchingSphereTrivialization`,
-  `SymplecticGeometry.Bundle.contMDiffOn_clutchingSphereTrivialization_symm`: these
-  trivializations are smooth on their sources, with smooth inverses on their targets.
+* `SymplecticGeometry.Bundle.isContMDiff_clutchingSphereTrivialization`: these trivializations
+  are smooth on their sources, with smooth inverses on their targets.
 * `SymplecticGeometry.Bundle.coordChange_clutchingSphereTrivialization`: over the overlap of the
   charts, the coordinate change from the chart `false` to the chart `true` is
   `v ↦ (φ.phase x ^ k) • v`.
@@ -190,22 +190,12 @@ theorem clutchingSphereTrivialization_symm_apply (i : Bool) (p : M × OnePoint �
     Homeomorph.symm_symm, AssociatedBundle.trivializationOfSection_symm_apply]
 
 /-- The trivialization of the sphere bundle of a clutching line bundle over a chart is smooth on
-its source. -/
-theorem contMDiffOn_clutchingSphereTrivialization (i : Bool) :
-    ContMDiffOn (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) ∞
-      (clutchingSphereTrivialization φ k i) (clutchingSphereTrivialization φ k i).source := by
+its source, with smooth inverse on its target. -/
+theorem isContMDiff_clutchingSphereTrivialization (i : Bool) :
+    (clutchingSphereTrivialization φ k i).IsContMDiff ∞ 𝓘(ℝ, EM) 𝓘(ℝ, ℂ)
+      (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) := by
   rw [clutchingSphereTrivialization_def]
-  exact AssociatedBundle.contMDiffOn_trivializationOfSection (contMDiffOn_clutchingUnitFrame φ k i)
-
-/-- The inverse of the trivialization of the sphere bundle of a clutching line bundle over a chart
-is smooth on its target. -/
-theorem contMDiffOn_clutchingSphereTrivialization_symm (i : Bool) :
-    ContMDiffOn (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) ∞
-      (clutchingSphereTrivialization φ k i).toOpenPartialHomeomorph.symm
-      (clutchingSphereTrivialization φ k i).target := by
-  rw [clutchingSphereTrivialization_def]
-  exact AssociatedBundle.contMDiffOn_trivializationOfSection_symm
-    (contMDiffOn_clutchingUnitFrame φ k i)
+  exact AssociatedBundle.isContMDiff_trivializationOfSection (contMDiffOn_clutchingUnitFrame φ k i)
 
 /-- **The clutching map of the sphere bundle of a clutching line bundle.** Over the overlap of the
 charts, the coordinate change from the trivialization over the complement of the disc (the chart
@@ -301,14 +291,10 @@ theorem diffeomorphicOver_clutchingSphere_add_two (n : ℤ)
     (e₀' := clutchingSphereTrivialization φ (n + 2) false)
     (e' := fun _ ↦ clutchingSphereTrivialization φ (n + 2) true)
     (hU n) (fun _ ↦ hD n) (hU (n + 2)) (fun _ ↦ hD (n + 2))
-    (contMDiffOn_clutchingSphereTrivialization φ n false)
-    (contMDiffOn_clutchingSphereTrivialization_symm φ n false)
-    (fun _ ↦ contMDiffOn_clutchingSphereTrivialization φ n true)
-    (fun _ ↦ contMDiffOn_clutchingSphereTrivialization_symm φ n true)
-    (contMDiffOn_clutchingSphereTrivialization φ (n + 2) false)
-    (contMDiffOn_clutchingSphereTrivialization_symm φ (n + 2) false)
-    (fun _ ↦ contMDiffOn_clutchingSphereTrivialization φ (n + 2) true)
-    (fun _ ↦ contMDiffOn_clutchingSphereTrivialization_symm φ (n + 2) true)
+    (isContMDiff_clutchingSphereTrivialization φ n false)
+    (fun _ ↦ isContMDiff_clutchingSphereTrivialization φ n true)
+    (isContMDiff_clutchingSphereTrivialization φ (n + 2) false)
+    (fun _ ↦ isContMDiff_clutchingSphereTrivialization φ (n + 2) true)
     (h := fun _ t x ↦ H t (φ.phase x)) (fun _ ↦ hH.comp_contMDiffOn hg)
     (fun _ ↦ hH'.comp_contMDiffOn hg) (fun _ x hx v ↦ ?_) (fun _ x hx v ↦ ?_)
   · by_cases hx : x ∈ φ.openDisc
