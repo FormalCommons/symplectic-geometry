@@ -65,7 +65,11 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
   `d A_S = -(2 π k) p^* τ` (`mextDerivₗ_mpullback_fst_sphereConnectionForm`), this pull-back is
   `d λ₀` on all of `S × ℝ`.
 * `SymplecticGeometry.PowerBundle.mextDerivₗ_spherePrimitive`: under the same hypotheses,
-  `d λ₀ = r dr ∧ A_S + (1 - π k r²) p^* τ`.
+  `d λ₀ = r dr ∧ A_S + (1 - π k r²) p^* τ`; `eval₂_mextDerivₗ_spherePrimitive` evaluates it on
+  two tangent vectors.
+* `SymplecticGeometry.PowerBundle.nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive`: `d λ₀` is
+  nondegenerate at `(φ, r)` when `r ≠ 0`, `π k r² ≠ 1` and `τ` is nondegenerate at the base point
+  of `φ`.
 
 ## Implementation notes
 
@@ -97,6 +101,11 @@ For `k = 0` the unit frame map is not onto, and the theorem is not stated.
 Both statements about `λ₀` follow from `λ₀ = (r² / 2) A_S - c A_S` and `c (2 π k) = 1`: the first
 from the polar form above, the second from the Leibniz rule
 `TauCeti.SmoothForm.mextDerivₗ_funSMulₗ` and `d (r² / 2) = r dr`.
+
+Nondegeneracy is checked on the radical, with the fundamental vector field `X` of `S`, on which
+`A_S` is `1` and `dp` vanishes. A vector `(u, s)` in the radical pairs with `(X, 0)` to `r s`, so
+`s = 0`; with `(u', 0)` to `(1 - π k r²) τ(dp u, dp u')`, so `dp u = 0`, since `dp` is onto, and
+`u = a X`; and with `(0, 1)` to `-r a`, so `a = 0`.
 
 ## References
 
@@ -431,8 +440,7 @@ theorem spherePrimitive_eq_sub (hα : IsCircleConnectionForm α) :
           (SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k)) -
         (2 * π * k : ℝ)⁻¹ •
           SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k) := by
-  refine Subtype.ext (funext fun p ↦ ?_)
-  simp [spherePrimitive_def, sub_smul, mul_smul]
+  rw [spherePrimitive_def, SmoothForm.funSMulₗ_sub, SmoothForm.funSMulₗ_const]
 
 /-- Under the curvature hypothesis `k F_α = -(2 π k) τ`, the pull-back of `A_S` to `S × ℝ` has
 exterior derivative `-(2 π k) p^* τ`, where `p` is the projection of `S × ℝ` to `B`. -/
@@ -493,14 +501,99 @@ theorem mextDerivₗ_spherePrimitive (hk : k ≠ 0) (hα : IsCircleConnectionFor
       (fun p ↦ by simp) (fun p ↦ by simpa using (hasDerivAt_pow 2 p.2).const_mul (2⁻¹ : ℝ)),
     mextDerivₗ_mpullback_fst_sphereConnectionForm hα hcurv, add_sub_assoc]
   congr 1
-  refine Subtype.ext (funext fun p ↦ ?_)
-  simp only [_root_.map_smul, Submodule.coe_sub, Submodule.coe_smul, SmoothForm.coe_funSMulₗ,
-    Pi.sub_apply, Pi.smul_apply, smul_smul, ← sub_smul]
-  congr 1
-  simp only [ContMDiffMap.coe_sub, ContMDiffMap.coe_smul, ContMDiffMap.coe_pow,
-    ContMDiffMap.coe_one, Pi.sub_apply, Pi.smul_apply, Pi.pow_apply, Pi.one_apply, smul_eq_mul,
-    mul_neg, hc]
-  ring
+  rw [_root_.map_smul, SmoothForm.funSMulₗ_smul, smul_smul, smul_smul, mul_neg, hc,
+    SmoothForm.funSMulₗ_sub, SmoothForm.funSMulₗ_one, SmoothForm.funSMulₗ_smul]
+  module
+
+/-- **The exterior derivative of the model primitive, pointwise.** Under the hypotheses of
+`mextDerivₗ_spherePrimitive`, at a point `(φ, r)` of `S × ℝ` the two-form `d λ₀` pairs the
+tangent vectors `v = (v₁, v₂)` and `w = (w₁, w₂)` to
+`r (v₂ A_S(w₁) - w₂ A_S(v₁)) + (1 - π k r²) τ(dp v₁, dp w₁)`, where `p` is the projection of `S`
+to `B`. -/
+theorem eval₂_mextDerivₗ_spherePrimitive (hk : k ≠ 0) (hα : IsCircleConnectionForm α)
+    {τ : SmoothForm IB B ℝ 2} (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ)
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) (r : ℝ)
+    (v w : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, r)) :
+    (mextDerivₗ _ 1 (spherePrimitive k hα)).eval₂ (φ, r) v w =
+      r * (v.2 * (sphereConnectionForm hα k).val φ ![w.1] -
+          w.2 * (sphereConnectionForm hα k).val φ ![v.1]) +
+        (1 - π * k * r ^ 2) * τ.eval₂ _
+          (mfderiv (IB.prod (𝓡 1)) IB
+            (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1)) φ
+            v.1)
+          (mfderiv (IB.prod (𝓡 1)) IB
+            (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1)) φ
+            w.1) := by
+  rw [mextDerivₗ_spherePrimitive hk hα hcurv]
+  simp only [SmoothBundleForm.eval₂_apply, Submodule.coe_add, Pi.add_apply,
+    ContinuousAlternatingMap.add_apply, SmoothForm.coe_funSMulₗ,
+    ContinuousAlternatingMap.smul_apply, SmoothForm.extDerivWedgeₗ_apply, smul_eq_mul]
+  rw [← SmoothBundleForm.eval₂_apply, SmoothForm.eval₂_mpullback, SmoothForm.eval₂_mpullback,
+    mfderiv_fst_apply, mfderiv_fst_apply]
+  simp only [Function.comp_id, Fin.cast_refl]
+  rw [RoughForm.wedge_apply_one_one, mextDeriv_ofFunction_apply, mextDeriv_ofFunction_apply,
+    show ⇑(ContMDiffMap.snd : C^∞⟮(IB.prod (𝓡 1)).prod 𝓘(ℝ), _; 𝓘(ℝ), ℝ⟯) = Prod.snd from
+      funext ContMDiffMap.snd_apply, mfderiv_snd_apply, mfderiv_snd_apply]
+  simp only [SmoothForm.mpullback_apply_one, SmoothBundleForm.eval₂_apply,
+    ContMDiffMap.coe_sub, ContMDiffMap.coe_smul, ContMDiffMap.coe_pow, ContMDiffMap.coe_one,
+    Pi.sub_apply, Pi.smul_apply, Pi.pow_apply, Pi.one_apply, smul_eq_mul]
+  rw [mfderiv_fst_apply, mfderiv_fst_apply, ContMDiffMap.snd_apply]
+
+/-- **The exterior derivative of the model primitive is nondegenerate off the zero section and
+the critical radius.** For `k ≠ 0`, a circle connection form `α` on `Q` and a two-form `τ` on `B`
+with `k F_α = -(2 π k) τ`, the two-form `d λ₀` is nondegenerate at every point `(φ, r)` of
+`S × ℝ` with `r ≠ 0` and `π k r² ≠ 1` over whose base point `τ` is nondegenerate. -/
+theorem nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
+    (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ)
+    {φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)} {r : ℝ}
+    (hr : r ≠ 0) (hrk : π * k * r ^ 2 ≠ 1)
+    (hτ : (τ.bilinFormAt (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)
+      IB (𝓡 1) φ)).Nondegenerate) :
+    ((mextDerivₗ _ 1 (spherePrimitive k hα)).bilinFormAt (φ, r)).Nondegenerate := by
+  set p := projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1)
+  -- the fundamental vector field `X` at `φ`, vertical and with `A_S(X) = 1`
+  set X := rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator φ
+  have hAX :=
+    (isCircleConnectionForm_sphereConnectionForm (k := k) hα).apply_rightFundamentalVectorField φ
+  have hpX : mfderiv (IB.prod (𝓡 1)) IB p φ X = 0 := by
+    rw [ManifoldTotalSpace.coe_projContMDiffMap,
+      PrincipalBundle.mfderiv_proj_rightFundamentalVectorField]
+  have hc : 1 - π * k * r ^ 2 ≠ 0 := sub_ne_zero.2 (Ne.symm hrk)
+  rw [LinearMap.BilinForm.Nondegenerate,
+    LinearMap.IsRefl.nondegenerate_iff_separatingLeft
+      (SmoothForm.isAlt_bilinFormAt _ (φ, r)).isRefl]
+  intro v hv
+  simp only [SmoothForm.bilinFormAt_apply, eval₂_mextDerivₗ_spherePrimitive hk hα hcurv] at hv
+  -- Pairing with `(X, 0)` shows `v.2 = 0`.
+  have h2 : v.2 = 0 := by
+    have h := hv ((X, 0) : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, r))
+    dsimp only at h
+    rw [hAX, hpX, ← SmoothForm.bilinFormAt_apply, map_zero, mul_one, zero_mul, sub_zero,
+      mul_zero, add_zero] at h
+    exact (mul_eq_zero.1 h).resolve_left hr
+  -- Pairing with `(u, 0)` shows that `v.1` is vertical, since `dp` is onto and `τ` nondegenerate.
+  have h1 : mfderiv (IB.prod (𝓡 1)) IB p φ v.1 = 0 := by
+    refine hτ.1 _ fun z ↦ ?_
+    obtain ⟨u, rfl⟩ := (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1)).surjective_mfderiv (by simp) φ z
+    have h := hv ((u, 0) : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, r))
+    dsimp only at h
+    rw [h2, zero_mul, zero_mul, sub_self, mul_zero, zero_add] at h
+    rw [SmoothForm.bilinFormAt_apply]
+    exact (mul_eq_zero.1 h).resolve_left hc
+  -- So `v.1 = a X`, and pairing with `(0, 1)` shows `a = 0`.
+  obtain ⟨a, ha⟩ := exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero (n := ∞)
+    circleLieGenerator_ne_zero h1
+  have ha0 : a = 0 := by
+    have h := hv ((0, 1) : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, r))
+    dsimp only at h
+    rw [h2, h1, ← SmoothForm.bilinFormAt_apply, map_zero, ha,
+      ContinuousAlternatingMap.vecCons_smul, hAX] at h
+    simpa [hr] using h
+  -- The tangent space of `S × ℝ` is the product of those of `S` and `ℝ`, with the zero of the
+  -- product, only by definition.
+  exact Prod.ext (ha.trans (by rw [ha0, zero_smul]; rfl)) h2
 
 end Polar
 
