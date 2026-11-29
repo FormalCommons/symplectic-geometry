@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
-import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 
 /-!
 # Kernels of differentials under a map that covers another
@@ -18,12 +17,6 @@ differential of `p` at `y` onto the kernel of the differential of `q` at `Φ y`
 (`Filter.EventuallyEq.map_ker_mfderiv`). For maps of fibrations this says that `Φ` carries
 vertical vectors onto vertical vectors. The map `ψ` may be a chart of a manifold with corners,
 whose differential is invertible on the source of the chart even at boundary points.
-
-If `q ∘ Φ` is constant near `y`, then the differential of `Φ` at `y` takes values in the kernel of
-the differential of `q` at `Φ y` (`mfderiv_apply_mem_ker_of_comp_eventuallyEq_const`): a map into
-one fibre of `q` has vertical derivative. The proof is the chain rule with `mfderiv_const`, as in
-Tau Ceti's `IsMIntegralCurveAt.mfderiv_apply_eq_zero_of_eventuallyEq_const`, which is the case of
-the velocity of an integral curve.
 -/
 
 public section
@@ -58,18 +51,5 @@ theorem Filter.EventuallyEq.map_ker_mfderiv {p : P → M} {q : Q → N} {Φ : P 
   congr 1
   ext v
   simpa [← map_eq_zero_iff _ hψi] using congr($h v = 0).symm
-
-/-- **A map into a fibre has vertical derivative.** If `q : Q → N` is differentiable at `Φ y` and
-`q ∘ Φ` is constant near `y`, then the differential of `Φ` at `y` takes values in the kernel of the
-differential of `q` at `Φ y`. No differentiability of `Φ` is needed. -/
-theorem mfderiv_apply_mem_ker_of_comp_eventuallyEq_const {q : Q → N} {Φ : P → Q} {y : P} {c : N}
-    (hq : MDifferentiableAt L J q (Φ y)) (hconst : q ∘ Φ =ᶠ[nhds y] fun _ ↦ c)
-    (v : TangentSpace K y) : mfderiv K L Φ y v ∈ (mfderiv L J q (Φ y)).ker := by
-  by_cases hΦ : MDifferentiableAt K L Φ y
-  · have h := mfderiv_comp y hq hΦ
-    rw [hconst.mfderiv_eq, mfderiv_const, ContinuousLinearMap.comp_zero] at h
-    simpa using congr($h v).symm
-  · rw [mfderiv_zero_of_not_mdifferentiableAt hΦ]
-    exact (LinearMap.ker _).zero_mem
 
 end

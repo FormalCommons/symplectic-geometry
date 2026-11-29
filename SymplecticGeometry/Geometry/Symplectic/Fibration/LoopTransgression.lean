@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DeRham.HomologyPeriod
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Kernel
+import TauCeti.Geometry.Manifold.MFDeriv.Slice
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
@@ -279,9 +279,8 @@ theorem interior_velocity_transportDiffeotopy_apply (hτ : A.RestrictsTo σ τ) 
   have hS (u : EF) : P (0, u) = S u := hΦd.mfderiv_uncurry_apply_zero_mk (f := Function.curry Φ) u
   -- A slice lies in the fibre over `γ t`, so its derivative is vertical.
   have hvert (u : EF) : S u ∈ (mfderiv IM IB proj x).ker :=
-    mfderiv_apply_mem_ker_of_comp_eventuallyEq_const
-      (hA.contMDiff_proj.mdifferentiableAt (by simp))
-      (Filter.Eventually.of_forall fun u ↦ hΦ.proj_apply t u) u
+    mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
+      (.of_forall fun u ↦ hΦ.proj_apply t u) u
   -- `∂ₜ Φ + dΦ_t X` is horizontal, so `τ` pairs it to zero with the vertical `dΦ_t (w 0)`.
   have h0 : τ.val x ![P (1, X), S (w 0)] = 0 :=
     SmoothTwoForm.val_eq_zero_of_mem_horizontalDistribution_of_mem_ker
