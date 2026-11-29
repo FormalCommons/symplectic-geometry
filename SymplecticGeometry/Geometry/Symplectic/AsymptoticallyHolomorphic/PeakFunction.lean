@@ -576,7 +576,7 @@ private theorem exists_jetNormAt_cutoffDbar_le (r : ℕ) :
     ∃ A, 0 ≤ A ∧ ∀ s : ℝ, 1 ≤ s → ∀ z : StdSpace ι, jetNormAt ℝ r (cutoffDbar s) z ≤ A := by
   obtain ⟨A, hA0, hA⟩ := exists_jetNormAt_peakCutoff_norm_div_le (E := StdSpace ι) (r + 1)
   set P := complexAntilinearPartContinuousLinearMap
-    (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+    (stdComplexStructureCLM ι)
     (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
   refine ⟨‖P‖ * A, by positivity, fun s hs z ↦ ?_⟩
   have hχ : ContDiff ℝ (r + 1) fun y : StdSpace ι ↦ peakCutoff (‖y‖ / s) :=
