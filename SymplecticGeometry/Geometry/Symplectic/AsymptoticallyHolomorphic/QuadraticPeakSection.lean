@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakSection
-import SymplecticGeometry.Analysis.SpecialFunctions.Gaussian.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
@@ -28,9 +27,9 @@ extended by zero from `peakFunction_mul₂ k e` in the chart at `x`, and for
 `w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)` the **quadratic peak section** `D.quadraticPeakSection k x w`
 is `∑ i, w (.inl i) • D.peakSection_mul k x i + ∑ e, w (.inr e) • D.peakSection_mul₂ k x e`. Its
 reading in the chart at `x` is the holomorphic polynomial `quadraticPerturbation w` times the
-cut-off Gaussian, and it has the bounds of `affinePeakSection` at one centre, with the same
-proofs: the Gaussian decay of its jet norms and `∂̄` jet norms in the rescaled distance, with a
-factor `‖w‖`, and `k ^ (-1 / 2)` for `∂̄`.
+cut-off Gaussian, and it has the bounds of `affinePeakSection` at one centre: the Gaussian decay
+of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `‖w‖`, and
+`k ^ (-1 / 2)` for `∂̄`.
 
 ## Main definitions
 
@@ -59,12 +58,13 @@ factor `‖w‖`, and `k ^ (-1 / 2)` for `∂̄`.
   Gaussian decay of its jet norms and `∂̄` jet norms, linear in `‖w‖`, from those of the peak
   sections `peakSection_mul` and `peakSection_mul₂`
   (`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_peakSection_mul₂_le`,
-  `SymplecticGeometry.RescaledUnitaryCharts.exists_dbarJetNorm_peakSection_mul₂_le`).
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_dbarJetNorm_peakSection_mul₂_le`), through
+  `RescaledUnitaryCharts.exists_jetNorm_sum_smul_le_of_forall_jetNorm_le` and
+  `RescaledUnitaryCharts.exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le`.
 
-The proofs follow those of `SymplecticGeometry.exists_jetNormAt_peakFunction_mul_le`,
-`SymplecticGeometry.exists_jetNormAt_modelDbar_peakFunction_mul_le`,
-`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_affinePeakSection_le` and
-`SymplecticGeometry.RescaledUnitaryCharts.exists_dbarJetNorm_affinePeakSection_le`.
+The proofs of the bounds of `peakFunction_mul₂` follow those of
+`SymplecticGeometry.exists_jetNormAt_peakFunction_mul_le` and
+`SymplecticGeometry.exists_jetNormAt_modelDbar_peakFunction_mul_le`.
 
 ## References
 
@@ -385,37 +385,13 @@ theorem exists_jetNorm_quadraticPeakSection_le [T2Space M] [I.Boundaryless]
         D.jetNorm k r (D.quadraticPeakSection k x w) y ≤
           C * ‖w‖ * (1 + rescaledDist I k x y) ^ N *
             Real.exp (-c * rescaledDist I k x y ^ 2) := by
-  have hb : ∀ j : ι ⊕ Sym2 ι, ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ p : M × M,
-      D.jetNorm k r (Sum.elim (D.peakSection_mul k p.1) (D.peakSection_mul₂ k p.1) j) p.2 ≤
-        C * 1 * (1 + rescaledDist I k p.1 p.2) ^ N *
-          Real.exp (-c * rescaledDist I k p.1 p.2 ^ 2) := by
-    rintro (i | e)
-    · obtain ⟨C, N, c, hc, h⟩ := D.exists_jetNorm_peakSection_mul_le hg hJ hα hρ₀ r i
-      exact ⟨C, N, c, hc, h.mono fun k h p ↦ by simpa using h p.1 p.2⟩
-    · obtain ⟨C, N, c, hc, h⟩ := D.exists_jetNorm_peakSection_mul₂_le hg hJ hα hρ₀ r e
-      exact ⟨C, N, c, hc, h.mono fun k h p ↦ by simpa using h p.1 p.2⟩
-  obtain ⟨C, -, N, c, hc, h⟩ := Real.exists_forall_le_one_add_pow_mul_exp_neg_mul_sq
-    (w := fun _ _ ↦ 1) (fun k (p : M × M) ↦ rescaledDist_nonneg I k p.1 p.2)
-    (fun _ _ ↦ zero_le_one) hb
-  refine ⟨C * Fintype.card (ι ⊕ Sym2 ι), N, c, hc, ?_⟩
-  filter_upwards [h, D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection_mul₂ hρ₀]
-    with k h hs x y w
-  set W := (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)
-  rw [quadraticPeakSection_eq_sum]
-  refine (D.jetNorm_sum_le fun j _ ↦ ?_).trans ?_
-  · rw [reading_smul]
-    exact ((hs x y j).1.of_le (m := r) (by simp)).const_smul (w j)
-  · calc ∑ j : ι ⊕ Sym2 ι, D.jetNorm k r
-            (w j • Sum.elim (D.peakSection_mul k x) (D.peakSection_mul₂ k x) j) y
-        ≤ ∑ _j : ι ⊕ Sym2 ι, ‖w‖ * (C * W) := by
-          refine Finset.sum_le_sum fun j _ ↦ ?_
-          rw [jetNorm_smul]
-          exact mul_le_mul (PiLp.norm_apply_le w j) ((h j (x, y)).trans_eq (by ring))
-            (D.jetNorm_nonneg _ _ _ _) (norm_nonneg _)
-      _ = C * Fintype.card (ι ⊕ Sym2 ι) * ‖w‖ * W := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-          ring
-      _ = _ := by simp only [W]; ring
+  simp only [quadraticPeakSection_eq_sum]
+  refine D.exists_jetNorm_sum_smul_le_of_forall_jetNorm_le
+    ((D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection_mul₂ hρ₀).mono
+      fun k h x y j ↦ (h x y j).1.of_le (by simp)) ?_
+  rintro (i | e)
+  exacts [D.exists_jetNorm_peakSection_mul_le hg hJ hα hρ₀ r i,
+    D.exists_jetNorm_peakSection_mul₂_le hg hJ hα hρ₀ r e]
 
 /-- **Gaussian decay of `∂̄` of the quadratic peak sections, linear in the coefficients.** Under
 the hypotheses of `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_peakSection_le`, for
@@ -431,40 +407,14 @@ theorem exists_dbarJetNorm_quadraticPeakSection_le [T2Space M] [I.Boundaryless]
         D.dbarJetNorm k r (D.quadraticPeakSection k x w) y ≤
           C * ‖w‖ * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + rescaledDist I k x y) ^ N *
             Real.exp (-c * rescaledDist I k x y ^ 2) := by
-  have hb : ∀ j : ι ⊕ Sym2 ι, ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ p : M × M,
-      D.dbarJetNorm k r (Sum.elim (D.peakSection_mul k p.1) (D.peakSection_mul₂ k p.1) j) p.2 ≤
-        C * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + rescaledDist I k p.1 p.2) ^ N *
-          Real.exp (-c * rescaledDist I k p.1 p.2 ^ 2) := by
-    rintro (i | e)
-    · obtain ⟨C, N, c, hc, h⟩ := D.exists_dbarJetNorm_peakSection_mul_le hg hJ hα hρ₀ r i
-      exact ⟨C, N, c, hc, h.mono fun k h p ↦ by simpa using h p.1 p.2⟩
-    · obtain ⟨C, N, c, hc, h⟩ := D.exists_dbarJetNorm_peakSection_mul₂_le hg hJ hα hρ₀ r e
-      exact ⟨C, N, c, hc, h.mono fun k h p ↦ by simpa using h p.1 p.2⟩
-  obtain ⟨C, -, N, c, hc, h⟩ := Real.exists_forall_le_one_add_pow_mul_exp_neg_mul_sq
-    (w := fun _ (k : ℕ) ↦ (k : ℝ) ^ (-1 / 2 : ℝ))
-    (fun k (p : M × M) ↦ rescaledDist_nonneg I k p.1 p.2) (fun _ _ ↦ by positivity) hb
-  refine ⟨C * Fintype.card (ι ⊕ Sym2 ι), N, c, hc, ?_⟩
-  filter_upwards [h, D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection_mul₂ hρ₀]
-    with k h hs x y w
-  set W := (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)
-  rw [quadraticPeakSection_eq_sum]
-  refine (D.dbarJetNorm_sum_le (fun j _ ↦ ?_) (fun j _ ↦ ?_)).trans ?_
-  · rw [reading_smul]
-    exact ((hs x y j).1.eventually_differentiableAt (by exact_mod_cast le_top)).mono
-      fun z hz ↦ hz.const_smul _
-  · rw [funext (D.dbarReading_smul k y (w j) _)]
-    exact ((hs x y j).2.of_le (m := r) (by simp)).const_smul (w j)
-  · calc ∑ j : ι ⊕ Sym2 ι, D.dbarJetNorm k r
-            (w j • Sum.elim (D.peakSection_mul k x) (D.peakSection_mul₂ k x) j) y
-        ≤ ∑ _j : ι ⊕ Sym2 ι, ‖w‖ * (C * (k : ℝ) ^ (-1 / 2 : ℝ) * W) := by
-          refine Finset.sum_le_sum fun j _ ↦ ?_
-          rw [dbarJetNorm_smul]
-          exact mul_le_mul (PiLp.norm_apply_le w j) ((h j (x, y)).trans_eq (by ring))
-            (D.dbarJetNorm_nonneg _ _ _ _) (norm_nonneg _)
-      _ = C * Fintype.card (ι ⊕ Sym2 ι) * ‖w‖ * (k : ℝ) ^ (-1 / 2 : ℝ) * W := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-          ring
-      _ = _ := by simp only [W]; ring
+  simp only [quadraticPeakSection_eq_sum]
+  refine D.exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le
+    ((D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection_mul₂ hρ₀).mono
+      fun k h x y j ↦ ⟨(h x y j).1.eventually_differentiableAt (by exact_mod_cast le_top),
+        (h x y j).2.of_le (by simp)⟩) ?_
+  rintro (i | e)
+  exacts [D.exists_dbarJetNorm_peakSection_mul_le hg hJ hα hρ₀ r i,
+    D.exists_dbarJetNorm_peakSection_mul₂_le hg hJ hα hρ₀ r e]
 
 end RiemannianEDist
 
