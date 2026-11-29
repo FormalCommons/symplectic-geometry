@@ -554,11 +554,12 @@ theorem exists_forall_le_norm_or_le_norm_wirtingerDeriv_quotientDel {A : ℝ} (h
    with both `‖u z‖` and the lower bound at `z` below `θ` is within
    `C * θ` of `L(z) (U(z) - (0, S'))`, a map of `z` and of the variables
    of step 2: `n + n(n+1)/2 - 1` complex variables, one fewer than `w` has.
-4. *Avoidance.* `exists_infDist_iUnion_image_ge`, for these `n` maps on
-   compact sets, gives `w` with `‖w‖ ≤ δ` at distance at least
-   `c * δ / Real.log (1 / δ) ^ q` from their images; with `p > q` and `δ₀`
-   small, the constants of steps 1–3 are absorbed, as in
-   `exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le`.
+4. *Avoidance.* `exists_norm_le_lt_infDist_iUnion_image_of_norm_le`, for
+   these `n` maps on compact sets and the constant `C` of steps 1–3, gives
+   `w` with `‖w‖ ≤ δ` at distance more than `C * δ / Real.log (1 / δ) ^ p`
+   from their images. It absorbs the constants of
+   `exists_infDist_iUnion_image_ge` by one more power of `log (1 / δ)`, and
+   `exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le` uses it too.
 
 This is Donaldson's derivative step [Donaldson1999], with Auroux's estimate
 [Auroux2000, Proposition 2] in the form of `Avoidance.lean`; the dimension

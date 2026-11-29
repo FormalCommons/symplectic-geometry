@@ -50,6 +50,14 @@ first step compares such a map with a polynomial map on polydiscs.
   `G : EuclideanSpace ℂ σ → EuclideanSpace ℂ ι` that is `C¹` on `ball 0 R`, with `‖G‖ ≤ 1` and
   conjugate Wirtinger derivatives in the coordinate directions bounded by `η` there, has a point
   `w` with `‖w‖ ≤ δ` at distance at least `η` from the image of the closed unit ball.
+* `SymplecticGeometry.exists_norm_le_lt_infDist_iUnion_image_of_norm_le` and
+  `SymplecticGeometry.exists_norm_le_lt_infDist_image_of_norm_le`: the two estimates for maps
+  bounded by any constant `C`, with conjugate Wirtinger derivatives bounded by `C ε` for
+  `ε = δ / (log (1 / δ)) ^ p`, giving `w` with `‖w‖ ≤ δ` at distance more than `C ε` from the
+  images. The maps are divided by `K = max C 1` and the parameter `w` is multiplied by `K`; one
+  more power of `log (1 / δ)` than in the estimates above absorbs `K`, through
+  `SymplecticGeometry.exists_pos_forall_mul_div_log_pow_le`, an inequality between real numbers.
+  Both take `δ₀ ≤ 1` and also give `0 < log (1 / δ)`, so that their users know `ε > 0`.
 
 The polynomial map is the Taylor polynomial at `c` of the holomorphic approximation of
 `SymplecticGeometry.exists_differentiableOn_dist_le`, taken one component at a time. That
@@ -79,7 +87,7 @@ comparison uses that `(log (1 / δ)) ^ k * δ` tends to `0` as `δ → 0`
 
 public section
 
-open MeasureTheory Metric TauCeti
+open MeasureTheory Metric TauCeti Pointwise
 
 namespace SymplecticGeometry
 
@@ -460,6 +468,132 @@ theorem exists_infDist_image_ge (hι : Fintype.card ι = Fintype.card σ + 1) {R
     ⟨0, Set.mem_iUnion.2 ⟨(), mem_closedBall_self zero_le_one⟩⟩ (sub_pos.2 hR)
   refine ⟨c, hc, δ₀, hδ₀, fun δ hδ hδ' G hG hM hdG ↦ ?_⟩
   obtain ⟨w, hw, hwG⟩ := h δ hδ hδ' (fun _ ↦ G) (fun _ ↦ hth ▸ hG) (fun _ ↦ hth ▸ hM)
+    (fun _ ↦ hth ▸ hdG)
+  rw [Set.iUnion_const] at hwG
+  exact ⟨w, hw, hwG⟩
+
+/-- The choice of constants: for small `δ`, the bound `C δ / (log (1 / δ)) ^ (p + 1)` is below the
+avoidance width `c (δ / K) / (log (K / δ)) ^ p` at the parameter `δ / K`. -/
+theorem exists_pos_forall_mul_div_log_pow_le {c δ₁ K C : ℝ} (hc : 0 < c) (hδ₁ : 0 < δ₁)
+    (hK : 1 ≤ K) (p : ℕ) :
+    ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ → δ / K < δ₁ ∧ 0 < Real.log (1 / δ) ∧
+      C * (δ / Real.log (1 / δ) ^ (p + 1)) ≤ c * (δ / K) / Real.log (1 / (δ / K)) ^ p := by
+  set M := max (max (Real.log K) (C * K * 2 ^ p / c)) 1
+  have hK0 : 0 < K := by linarith
+  refine ⟨min (K * δ₁) (Real.exp (-M)), by positivity, fun δ hδ hδ₀ ↦ ?_⟩
+  have hL : M < Real.log (1 / δ) := by
+    have := Real.log_lt_log hδ (hδ₀.trans_le (min_le_right _ _))
+    rw [Real.log_exp] at this
+    rw [one_div, Real.log_inv]
+    linarith
+  set L := Real.log (1 / δ)
+  have hL1 : 1 < L := (le_max_right _ _).trans_lt hL
+  have hLK : Real.log K < L := ((le_max_left _ _).trans (le_max_left _ _)).trans_lt hL
+  have hLC : C * K * 2 ^ p < c * L := by
+    have := ((le_max_right _ _).trans (le_max_left _ _)).trans_lt hL
+    rw [div_lt_iff₀ hc] at this
+    linarith
+  have hlogK : 0 ≤ Real.log K := Real.log_nonneg hK
+  have hL' : Real.log (1 / (δ / K)) = Real.log K + L := by
+    rw [show 1 / (δ / K) = K * (1 / δ) by field_simp, Real.log_mul hK0.ne' (by positivity)]
+  refine ⟨(div_lt_iff₀ hK0).2 (by linarith [min_le_left (K * δ₁) (Real.exp (-M))]),
+    by linarith, ?_⟩
+  rw [hL']
+  calc C * (δ / L ^ (p + 1)) = C * K * 2 ^ p * (δ / (K * 2 ^ p * L ^ p * L)) := by
+        field_simp; ring
+    _ ≤ c * L * (δ / (K * 2 ^ p * L ^ p * L)) :=
+        mul_le_mul_of_nonneg_right hLC.le (by positivity)
+    _ = c * (δ / K) / (2 * L) ^ p := by field_simp; ring
+    _ ≤ c * (δ / K) / (Real.log K + L) ^ p :=
+        div_le_div_of_nonneg_left (by positivity) (by positivity)
+          (pow_le_pow_left₀ (by positivity) (by linarith) p)
+
+/-- **Auroux's avoidance estimate for finitely many maps bounded by `C`.** Let
+`card ι = card σ + 1`, let `S k`, for `k` in a finite type `κ`, be compact sets of `ℂ^σ`, not all
+empty, and let `r > 0` and `C` be real. There are an exponent `p > 0` and `δ₀` with
+`0 < δ₀ ≤ 1` such that for every `0 < δ < δ₀`, with `ε = δ / (log (1 / δ)) ^ p`, we have
+`0 < log (1 / δ)` and the following holds. If each
+`G k : ℂ^σ → ℂ^ι` is `C¹` on `thickening r (S k)`, with `‖G k‖ ≤ C` and conjugate Wirtinger
+derivatives in the coordinate directions bounded by `C ε` there, then some `w` with `‖w‖ ≤ δ` lies
+at distance more than `C ε` from the union of the images `G k '' S k`. -/
+theorem exists_norm_le_lt_infDist_iUnion_image_of_norm_le
+    (hι : Fintype.card ι = Fintype.card σ + 1) {κ : Type*} [Finite κ]
+    {S : κ → Set (EuclideanSpace ℂ σ)} (hS : ∀ k, IsCompact (S k))
+    (hS₀ : (⋃ k, S k).Nonempty) {r : ℝ} (hr : 0 < r) (C : ℝ) :
+    ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, δ₀ ≤ 1 ∧ ∀ δ, 0 < δ → δ < δ₀ → 0 < Real.log (1 / δ) ∧
+      ∀ G : κ → EuclideanSpace ℂ σ → EuclideanSpace ℂ ι,
+        (∀ k, ∀ z ∈ thickening r (S k), ContDiffAt ℝ 1 (G k) z) →
+        (∀ k, ∀ z ∈ thickening r (S k), ‖G k z‖ ≤ C) →
+        (∀ k, ∀ z ∈ thickening r (S k), ∀ j,
+          ‖conjWirtingerDeriv (G k) z (EuclideanSpace.single j 1)‖ ≤
+            C * (δ / Real.log (1 / δ) ^ p)) →
+        ∃ w : EuclideanSpace ℂ ι, ‖w‖ ≤ δ ∧
+          C * (δ / Real.log (1 / δ) ^ p) < infDist w (⋃ k, G k '' S k) := by
+  obtain ⟨c, hc, δ₁, hδ₁, havoid⟩ := exists_infDist_iUnion_image_ge hι hS hS₀ hr
+  set p₀ := 2 * Fintype.card σ * Fintype.card ι
+  -- the maps are divided by `K = max C 1`, and the parameter by `K`
+  set K : ℝ := max C 1
+  have hK : 1 ≤ K := le_max_right _ _
+  have hK0 : 0 < K := by linarith
+  have hCK : C ≤ K := le_max_left _ _
+  have hKn : ‖((K : ℂ)⁻¹)‖ = K⁻¹ := by
+    rw [norm_inv, Complex.norm_real, Real.norm_of_nonneg hK0.le]
+  obtain ⟨δ₀, hδ₀, hsmall⟩ := exists_pos_forall_mul_div_log_pow_le (C := 2) hc hδ₁ hK p₀
+  refine ⟨p₀ + 1, Nat.succ_pos _, min δ₀ 1, by positivity, min_le_right _ _,
+    fun δ hδ hδδ₀ ↦ ?_⟩
+  obtain ⟨hδK, hL, hε⟩ := hsmall δ hδ (hδδ₀.trans_le (min_le_left _ _))
+  refine ⟨hL, fun G hGc hGn hGd ↦ ?_⟩
+  set ε := δ / Real.log (1 / δ) ^ (p₀ + 1)
+  set η := c * (δ / K) / Real.log (1 / (δ / K)) ^ p₀
+  have hε0 : 0 < ε := div_pos hδ (pow_pos hL _)
+  obtain ⟨w', hw', hdist⟩ := havoid (δ / K) (by positivity) hδK (fun k ↦ ((K : ℂ)⁻¹) • G k)
+    (fun k z hz ↦ (hGc k z hz).const_smul ((K : ℂ)⁻¹))
+    (fun k z hz ↦ by
+      rw [Pi.smul_apply, norm_smul, hKn, inv_mul_le_iff₀ hK0, mul_one]
+      exact (hGn k z hz).trans hCK)
+    (fun k z hz j ↦ by
+      rw [conjWirtingerDeriv_const_smul, smul_apply, norm_smul, hKn]
+      calc _ ≤ K⁻¹ * (K * ε) := mul_le_mul_of_nonneg_left
+            ((hGd k z hz j).trans (mul_le_mul_of_nonneg_right hCK hε0.le)) (by positivity)
+        _ ≤ 2 * ε := by rw [inv_mul_cancel_left₀ hK0.ne']; linarith
+        _ ≤ η := hε)
+  refine ⟨(K : ℂ) • w', ?_, ?_⟩
+  · rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hK0.le]
+    calc K * ‖w'‖ ≤ K * (δ / K) := mul_le_mul_of_nonneg_left hw' hK0.le
+      _ = δ := by field_simp
+  -- the union of the images is `K` times that of the maps divided by `K`
+  have hKc : (K : ℂ) ≠ 0 := by exact_mod_cast hK0.ne'
+  have hU : (⋃ k, G k '' S k) = (K : ℂ) • ⋃ k, (fun x ↦ ((K : ℂ)⁻¹) • G k x) '' S k := by
+    rw [Set.smul_set_iUnion]
+    refine Set.iUnion_congr fun k ↦ ?_
+    rw [← Set.image_smul, Set.image_image]
+    simp only [smul_inv_smul₀ hKc]
+  rw [hU, infDist_smul₀, Complex.norm_real, Real.norm_of_nonneg hK0.le]
+  exact (show C * ε < K * η by nlinarith).trans_le (mul_le_mul_of_nonneg_left hdist hK0.le)
+
+/-- **Auroux's avoidance estimate for one map bounded by `C`.** Let `card ι = card σ + 1`,
+`1 < R` and `C` be real. There are an exponent `p > 0` and `δ₀` with `0 < δ₀ ≤ 1` such that
+for every `0 < δ < δ₀`, with `ε = δ / (log (1 / δ)) ^ p`, we have `0 < log (1 / δ)` and the
+following holds. If `G : ℂ^σ → ℂ^ι` is `C¹`
+on `ball 0 R`, with `‖G‖ ≤ C` and conjugate Wirtinger derivatives in the coordinate directions
+bounded by `C ε` there, then some `w` with `‖w‖ ≤ δ` lies at distance more than `C ε` from the
+image of the closed unit ball under `G`. -/
+theorem exists_norm_le_lt_infDist_image_of_norm_le (hι : Fintype.card ι = Fintype.card σ + 1)
+    {R : ℝ} (hR : 1 < R) (C : ℝ) :
+    ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, δ₀ ≤ 1 ∧ ∀ δ, 0 < δ → δ < δ₀ → 0 < Real.log (1 / δ) ∧
+      ∀ G : EuclideanSpace ℂ σ → EuclideanSpace ℂ ι,
+        (∀ z ∈ ball 0 R, ContDiffAt ℝ 1 G z) → (∀ z ∈ ball 0 R, ‖G z‖ ≤ C) →
+        (∀ z ∈ ball 0 R, ∀ j, ‖conjWirtingerDeriv G z (EuclideanSpace.single j 1)‖ ≤
+          C * (δ / Real.log (1 / δ) ^ p)) →
+        ∃ w : EuclideanSpace ℂ ι, ‖w‖ ≤ δ ∧
+          C * (δ / Real.log (1 / δ) ^ p) < infDist w (G '' closedBall 0 1) := by
+  have hth : thickening (R - 1) (closedBall (0 : EuclideanSpace ℂ σ) 1) = ball 0 R := by
+    rw [thickening_closedBall (by linarith) zero_le_one, sub_add_cancel]
+  obtain ⟨p, hp, δ₀, hδ₀, hδ₀1, h⟩ := exists_norm_le_lt_infDist_iUnion_image_of_norm_le hι
+    (κ := Unit) (S := fun _ ↦ closedBall 0 1) (fun _ ↦ isCompact_closedBall 0 1)
+    ⟨0, Set.mem_iUnion.2 ⟨(), mem_closedBall_self zero_le_one⟩⟩ (sub_pos.2 hR) C
+  refine ⟨p, hp, δ₀, hδ₀, hδ₀1, fun δ hδ hδ' ↦ ⟨(h δ hδ hδ').1, fun G hG hM hdG ↦ ?_⟩⟩
+  obtain ⟨w, hw, hwG⟩ := (h δ hδ hδ').2 (fun _ ↦ G) (fun _ ↦ hth ▸ hG) (fun _ ↦ hth ▸ hM)
     (fun _ ↦ hth ▸ hdG)
   rw [Set.iUnion_const] at hwG
   exact ⟨w, hw, hwG⟩
