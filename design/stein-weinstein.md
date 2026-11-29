@@ -3611,7 +3611,7 @@ sign of *Liouville structures*.
   `circleBundleDiffeomorph`. On `S`: `PowerBundle.sphereScale`,
   `(φ, r) ↦ r • φ 1`, smooth on `S × ℝ`, a diffeomorphism of
   `S × Ioi 0` onto the complement of the zero section; and
-  `PowerBundle.sphereConnectionForm α k`, the real one-form
+  `PowerBundle.sphereConnectionForm hα k` (`hα : IsCircleConnectionForm α`), the real one-form
   $A_\varphi(\xi)=\langle i\,\varphi(1), D_k\text{-vertical part of }\xi\rangle$,
   with `PowerBundle.isCircleConnectionForm_sphereConnectionForm`
   (`IsCircleConnectionForm`) and its curvature `k • F_α`, so that

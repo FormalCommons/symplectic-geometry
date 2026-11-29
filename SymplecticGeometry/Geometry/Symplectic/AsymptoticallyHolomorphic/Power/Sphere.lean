@@ -15,13 +15,9 @@ import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import SymplecticGeometry.GroupTheory.GroupAction.Hom
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
-import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
-import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
-import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
-import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
 /-!
-# Polar coordinates on the powers of a principal circle bundle
+# Polar coordinates and the connection form on the powers of a principal circle bundle
 
 Let `Q → B` be a smooth principal `Circle`-bundle and `k` an integer. The unit circle bundle of
 the complex line bundle `PowerBundle Q k` is its bundle of unitary frames
@@ -41,11 +37,31 @@ inverse sends a nonzero vector `v` to its normalized frame `Bundle.normalizedFra
 vector is `v / ‖v‖`, and to its norm `‖v‖`; its smoothness is
 `Bundle.contMDiffOn_normalizedFrame`.
 
+For a real one-form `α` on the total space of `Q`, the file also defines the one-form
+`PowerBundle.sphereConnectionFormAt α k` on `S`. Along the projection `p : S → B`, the frames
+carry the tautological vector `V = (φ ↦ φ 1)`; differentiating it along `p` with the connection
+`D_k = powerConnection α k`, by Tau Ceti's `CovariantDerivative.alongMap`, gives at each frame `φ`
+a linear map from the tangent space at `φ` to the fibre of `φ`, and the form is
+`ξ ↦ ⟪i φ 1, D_k V ξ⟫` for the real inner product. No separate notion of vertical part is needed.
+Along a section `τ` of `S` over `B` with unit vectors `u = τ 1`, it pulls back to `⟪i u, D_k u⟫`
+(`PowerBundle.sphereConnectionFormAt_mfderiv`), by Tau Ceti's `CovariantDerivative.alongMap_comp`
+and `CovariantDerivative.alongMap_id`. Over the domain `U` of a smooth local section, `u` and
+`i u` are a real orthonormal frame of the fibres, so `V = a • u + b • i u` along `p` with smooth
+real functions `a`, `b` such that `a² + b² = 1`, and the form is `a db - b da + p^* ⟪i u, D_k u⟫`
+there (`PowerBundle.sphereConnectionFormAt_apply_eq_of_contMDiffOn`). When `α` is a connection
+form, the last term is smooth by `contMDiffAt_real_inner_I_smul_powerConnection`, so the form is
+smooth (`PowerBundle.isSmoothForm_sphereConnectionFormAt`): this is
+`PowerBundle.sphereConnectionForm hα k`.
+
 ## Main definitions
 
 * `SymplecticGeometry.PowerBundle.sphereScale`: the map `(φ, r) ↦ r • φ 1`.
 * `SymplecticGeometry.PowerBundle.sphereScalePartialDiffeomorph`: `sphereScale` as a partial
   diffeomorphism from `S × (0, ∞)` onto the nonzero vectors of `PowerBundle Q k`.
+* `SymplecticGeometry.PowerBundle.sphereConnectionFormAt`: the one-form `ξ ↦ ⟪i φ 1, D_k V ξ⟫`
+  on `S`.
+* `SymplecticGeometry.PowerBundle.sphereConnectionForm`: the same form, as a smooth form, for a
+  connection form `α`.
 
 ## Main results
 
@@ -53,6 +69,10 @@ vector is `v / ‖v‖`, and to its norm `‖v‖`; its smoothness is
 * `SymplecticGeometry.PowerBundle.norm_sphereScale`: `‖sphereScale (φ, r)‖ = |r|`.
 * `SymplecticGeometry.PowerBundle.sphereScale_homeomorph_op_smul`: acting by `z : Circle` on the
   frame multiplies `sphereScale` by `z`.
+* `SymplecticGeometry.PowerBundle.isSmoothForm_sphereConnectionFormAt`: for a connection form
+  `α`, the form `sphereConnectionFormAt α k` is smooth.
+* `SymplecticGeometry.PowerBundle.mpullback_sphereConnectionForm_apply`: along a section `τ` of
+  `S`, the connection form pulls back to `⟪i u, D_k u⟫`, for the unit section `u = τ 1`.
 
 ## References
 
@@ -489,6 +509,54 @@ theorem isSmoothForm_sphereConnectionFormAt (hα : IsCircleConnectionForm α) :
     sub_apply, Pi.smul_apply', smul_apply, smul_eq_mul]
   -- The two sides differ only by the `let`s of the local formula.
   rfl
+
+variable {α} in
+/-- **The connection form of the frame bundle of a power.** For a connection form `α` on `Q` and
+`k : ℤ`, the smooth real one-form on the bundle `S` of unitary frames of `PowerBundle Q k` whose
+value at a frame `φ` on `ξ` is `⟪i φ 1, D_k V ξ⟫`, for the covariant derivative of the
+tautological vector `V = (φ ↦ φ 1)` along the projection, with `D_k = powerConnection α k`. -/
+def sphereConnectionForm (hα : IsCircleConnectionForm α) (k : ℤ) :
+    SmoothForm (IB.prod (𝓡 1))
+      (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) ℝ 1 :=
+  ⟨sphereConnectionFormAt α k, (isSmoothForm_sphereConnectionFormAt k hα).mem_smoothBundleForms⟩
+
+variable {α}
+
+/-- The underlying form of `sphereConnectionForm` is `sphereConnectionFormAt`. -/
+@[simp]
+theorem sphereConnectionForm_val (hα : IsCircleConnectionForm α) :
+    (sphereConnectionForm hα k).val = sphereConnectionFormAt α k :=
+  (rfl)
+
+/-- The value of the connection form of the frame bundle at a frame `φ` on a tangent vector `v`:
+`⟪i φ 1, D_k V v⟫`, for the covariant derivative of `V = (φ ↦ φ 1)` along the projection. -/
+theorem sphereConnectionForm_apply (hα : IsCircleConnectionForm α)
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ))
+    (v : TangentSpace (IB.prod (𝓡 1)) φ) :
+    (sphereConnectionForm hα k).val φ ![v] =
+      ⟪Complex.I • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1,
+        (powerConnection α k).alongMap (IB.prod (𝓡 1))
+          (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+          (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1) φ v⟫_ℝ := by
+  rw [sphereConnectionForm_val, sphereConnectionFormAt_apply]
+
+/-- **The pull-back of the connection form along a local section.** Let `τ` be a section of the
+frame bundle over `B`, differentiable at `y`, and `u = (x ↦ (τ x) 1)` the unit section of
+`PowerBundle Q k` that it gives. The pull-back of `sphereConnectionForm hα k` along `τ` is
+`⟪i u y, D_k u y v⟫` at `y`. -/
+theorem mpullback_sphereConnectionForm_apply (hα : IsCircleConnectionForm α)
+    {τ : ∀ x, Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ x} {y : B}
+    (hτ : MDifferentiableAt IB (IB.prod (𝓡 1))
+      (fun x ↦ ManifoldTotalSpace.homeomorph _ _ (⟨x, τ x⟩ : TotalSpace Circle _)) y)
+    (v : TangentSpace IB y) :
+    TauCeti.mpullback IB (IB.prod (𝓡 1))
+        (fun x ↦ ManifoldTotalSpace.homeomorph _ _ (⟨x, τ x⟩ : TotalSpace Circle _))
+        (sphereConnectionForm hα k).val y ![v] =
+      ⟪Complex.I • (τ y).frame 1, powerConnection α k (fun x ↦ (τ x).frame 1) y v⟫_ℝ := by
+  rw [TauCeti.mpullback_apply, sphereConnectionForm_val, ← sphereConnectionFormAt_mfderiv α k hτ]
+  congr 1
+  funext i
+  rw [Subsingleton.elim i 0, Matrix.cons_val_zero, Matrix.cons_val_zero]
 
 end ConnectionForm
 
