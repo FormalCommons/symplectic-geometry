@@ -179,8 +179,8 @@ theorem iteratedDeriv_two_leafContinuation (hχ : ContDiffAt ℝ 2 χ₁ r)
   have hs1 : ContDiffAt ℝ 2 (fun r ↦ √(64 * r ^ 2 + 1)) r :=
     ContDiffAt.sqrt (by fun_prop) h1.ne'
   rw [leafContinuation_eq_fun, iteratedDeriv_fun_sub (hχ.add hsu) hs1,
-    iteratedDeriv_fun_add hχ hsu, iteratedDeriv_two_sqrt_mul_sq_add h,
-    iteratedDeriv_two_sqrt_mul_sq_add h1, mul_one]
+    iteratedDeriv_fun_add hχ hsu, iteratedDeriv_two_sqrt_mul_sq_add h.ne',
+    iteratedDeriv_two_sqrt_mul_sq_add h1.ne', mul_one]
 
 /-- For `0 < r` and `0 ≤ u`, the second derivative of the leaf `u` of the continuation differs
 from that of `χ₁` by at most `|u - 1| / (8 r³)`, where `χ₁` is `C²`. -/

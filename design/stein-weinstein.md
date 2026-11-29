@@ -3779,32 +3779,86 @@ derivative more, which peak sections and the sections of part 64 have.
 **Steps.**
 
 1. *Rational images lie on hypersurfaces.* For `N : ι → MvPolynomial σ K`
-   and `q : MvPolynomial σ K` over an infinite field, with
+   and `q : MvPolynomial σ K` over any field, with
    `card ι = card σ + 1` and degrees at most `d`, there is a nonzero `Q`
    of degree at most `(card σ + 2)! * (d + 1) ^ (card σ + 1)` with
    `Q (N x / q x) = 0` wherever `q x ≠ 0`. Proof: apply
-   `exists_mvPolynomial_ne_zero_eval_eq_zero` to the `card ι + 1`
+   `exists_mvPolynomial_ne_zero_aeval_eq_zero` to the `card ι + 1`
    polynomials `λ • N i`, `λ • q` in the variables `Option σ`, take a
    nonzero homogeneous component (`MvPolynomial.homogeneousComponent`),
    and set its last variable to `1`.
-2. *Tubes around real algebraic hypersurfaces.* There are `C` and `a`,
-   depending on `card ι` only, such that if the ball of radius `r` about
-   `0` in `EuclideanSpace ℝ ι` lies in the `t`-thickening of the zero set
-   of a nonzero real polynomial of degree at most `D`, then
-   `r ≤ C * D ^ a * t`: the real counterpart of
-   `MvPolynomial.measureReal_ball_mul_le_of_ball_subset_thickening`, a
-   form of Wongkew's bound [Y. Wongkew, *Volumes of tubular
+2. *Tubes around real algebraic hypersurfaces.* If the ball of radius
+   `r > 0` about a point of `EuclideanSpace ℝ ι` lies in the
+   `t`-thickening of the zero set of a nonzero real polynomial of total
+   degree at most `D`, then `r ≤ 8 * D ^ 2 * t`. This is the real
+   counterpart of
+   `MvPolynomial.measureReal_ball_mul_le_of_ball_subset_thickening`, with
+   `C = 8` and `a = 2` for every `ι`. It is much weaker than Wongkew's
+   bound on the volume of the whole tube [Y. Wongkew, *Volumes of tubular
    neighbourhoods of real algebraic varieties*, Pacific J. Math. 159
-   (1993)]; see also M. Lotz, *On the volume of tubular neighborhoods of
-   real algebraic varieties*, Proc. Amer. Math. Soc. 143 (2015). Any
-   polynomial power of `D` will do. The complex proof uses the
-   subharmonicity of $\log|P|$ and does not carry over. Two routes are open: count, at real centres,
-   the complex lines of `MvPolynomial.volume_ball_le_mul_volume_setOfPred_exists_root`
-   and bound for each complex direction the real centres whose line
-   meets the complexified zero set near the real space, by the area of a
-   complex curve near a totally real plane; or a real Crofton count of
-   intersections with lines. This step gets a design issue of its own
-   (25b below), which settles the route.
+   (1993); see also M. Lotz, *On the volume of tubular neighborhoods of
+   real algebraic varieties*, Proc. Amer. Math. Soc. 143 (2015)], and
+   step 3 needs no more. The complex proof, through the subharmonicity of
+   $\log|P|$, does not carry over, and neither complex lines at real
+   centres nor a Crofton count is needed: the route is Markov's
+   inequality $|p'| \le 2n^2 \max_{[a,b]}|p| / (b-a)$ at the ends of an
+   interval [P. Borwein, T. Erdélyi, *Polynomials and Polynomial
+   Inequalities*, GTM 161, Springer, 1995, §5.1], applied along
+   segments, with no measure. One building issue, 25c, in two files.
+
+   In `Analysis/Polynomial/Markov.lean`, namespace `Polynomial`:
+
+   ```lean
+   theorem abs_eval_derivative_left_le_of_forall_mem_Icc {p : ℝ[X]} {n : ℕ}
+       (hp : p.natDegree ≤ n) {a b M : ℝ} (hab : a < b)
+       (hM : ∀ x ∈ Set.Icc a b, |p.eval x| ≤ M) :
+       |p.derivative.eval a| ≤ 2 * n ^ 2 * M / (b - a)
+
+   theorem abs_eval_derivative_le_of_forall_mem_Icc {p : ℝ[X]} {n : ℕ}
+       (hp : p.natDegree ≤ n) {a b M : ℝ} (hab : a < b)
+       (hM : ∀ x ∈ Set.Icc a b, |p.eval x| ≤ M) {x : ℝ} (hx : x ∈ Set.Icc a b) :
+       |p.derivative.eval x| ≤ 4 * n ^ 2 * M / (b - a)
+   ```
+
+   Mathlib has the first at the end `1` of `[-1, 1]`:
+   `Polynomial.Chebyshev.eval_iterate_derivative_le_of_forall_abs_le_one`
+   with `k = 1` bounds `p'(1)` by `T_n'(1)`, which is `n ^ 2` by
+   `Polynomial.Chebyshev.iterate_derivative_T_eval_one`. The first lemma
+   composes `p` with the affine map sending `1` to `a` and `[-1, 1]` onto
+   `[a, b]`, and applies this to the result divided by `M` and to its
+   negative (if `M = 0`, then `p = 0`). The second applies the first, or
+   its mirror image under `x ↦ a + b - x`, on the longer of `[a, x]` and
+   `[x, b]`.
+
+   In `Analysis/InnerProductSpace/RealAlgebraicTube.lean`, namespace
+   `MvPolynomial`, with `[Fintype ι]`:
+
+   ```lean
+   theorem le_eight_mul_sq_mul_of_ball_subset_thickening {P : MvPolynomial ι ℝ}
+       (hP : P ≠ 0) {D : ℕ} (hPD : P.totalDegree ≤ D) {x : EuclideanSpace ℝ ι}
+       {r t : ℝ} (hr : 0 < r)
+       (h : ball x r ⊆ thickening t {y : EuclideanSpace ℝ ι | eval y.ofLp P = 0}) :
+       r ≤ 8 * D ^ 2 * t
+   ```
+
+   `0 < r` is needed: for `t < 0` the thickening is empty, and `r = 0`
+   would satisfy the inclusion. If `D = 0` or `ι` is empty, `P` is a
+   nonzero constant and the inclusion fails. Proof: for `0 < s < r`, let
+   `K = closedBall x s`. `|eval · P|` takes its maximum `M` on `K` at some
+   `x₀` (`IsCompact.exists_isMaxOn`), and `M > 0` by Tau Ceti's
+   `MvPolynomial.dense_setOf_eval_ne_zero`
+   (`Topology/Algebra/MvPolynomial/Nonvanishing.lean`); `D ≥ 1` since `P`
+   has a zero. For `y ∈ K`, `u ↦ eval (x₀ + u • (y - x₀)) P` is a
+   polynomial of degree at most `D` (Tau Ceti's
+   `MvPolynomial.natDegree_eval₂_C_add_C_mul_X_le`,
+   `RingTheory/MvPolynomial/LineRestriction.lean`), bounded by `M` on
+   `[0, 1]` since `K` is convex. With `λ = 1 / (8 * D ^ 2)`, the mean
+   value inequality and the second lemma above give
+   `M / 2 ≤ |eval (x₀ + λ • (y - x₀)) P|`. So `P` has no zero on
+   `closedBall c (λ * s)`, the image of `K` under the homothety of centre
+   `x₀` and ratio `λ`, where `c = x₀ + λ • (x - x₀) ∈ K`. As `c` lies in the
+   thickening, some zero is at distance less than `t` from `c`, so
+   `λ * s < t`, that is `s < 8 * D ^ 2 * t`; let `s` tend to `r`.
 3. *Real avoidance for rational images.* From 1 and 2: there are `C` and
    `a` such that for every `δ > 0`, all `N`, `q` as in 1 over `ℝ` with
    degrees at most `d ≥ 1`, some `w` with `‖w‖ ≤ δ` has
@@ -3854,7 +3908,11 @@ derivative more, which peak sections and the sections of part 64 have.
 Search at the pinned versions: Mathlib and Tau Ceti have Sard's theorem
 in the qualitative form only and no volumes of tubes, quantitative
 Sard theorems or elimination bounds for real polynomials; the library
-has the complex versions used above and nothing for real polynomials.
+has the complex versions used above. For real polynomials, the
+library's `Analysis/Calculus/Lojasiewicz/Polynomial.lean` and
+`Geometry/RealAlgebraic/Semialgebraic/` and the line restrictions of
+`RingTheory/MvPolynomial/LineRestriction.lean` give no tube bound;
+step 2 uses Mathlib's endpoint Markov inequality instead.
 
 Building issues 25a–25g below. They give the local estimate that
 *Giroux's Lemmas 14 and 15* below uses.
@@ -4320,9 +4378,9 @@ In this order; each is blocked by the ones listed. All are parts of
 | 24 | Quasiholomorphic sections | `Complement/Quasiholomorphic.lean` | AHS | 450 |
 | 25a | Rational images lie on hypersurfaces | `RingTheory/MvPolynomial/ImageHypersurface.lean` | — | 200 |
 | 25b | Design: tubes around real algebraic hypersurfaces | this file | — | — |
-| 25c | Tubes around real algebraic hypersurfaces | `MeasureTheory/Measure/RealAlgebraicTube.lean` | 25b | 500 |
+| 25c | Tubes around real algebraic hypersurfaces | `Analysis/Polynomial/Markov.lean`, `Analysis/InnerProductSpace/RealAlgebraicTube.lean` | 25b | 250 |
 | 25d | Real avoidance for rational images | `Analysis/InnerProductSpace/Avoidance.lean` | 25a, 25c | 250 |
-| 25e | The Gaussian $(1,0)$-derivative, real transversality and the polynomial model | `Analysis/Complex/GaussianDel/Basic.lean` | — | 450 |
+| 25e | The Gaussian $(1,0)$-derivative, real transversality and the polynomial model | `Analysis/Complex/GaussianDel/Basic.lean`, `Analysis/Calculus/FDeriv/RealTransverse.lean` | — | 450 |
 | 25f | Nearly bad parameters lie near a rational image | `Analysis/Complex/GaussianDel/BadParameters.lean` | 25e | 450 |
 | 25g | The local step of Giroux's Lemma 14 | `Analysis/Complex/GaussianDel/Transverse.lean` | 25d, 25f | 300 |
 | 25h | Separated nets of chart balls of any radius | `AsymptoticallyHolomorphic/SeparatedNet.lean` | — | 150 |
