@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import TauCeti.Analysis.Normed.Operator.Basic
 import TauCeti.Analysis.Normed.Operator.Surjective
 
 /-!
@@ -38,7 +40,9 @@ right inverse of norm at most `c⁻¹`.
   `‖A‖ ‖C‖`, and `ContinuousLinearMap.inv_rightInverseNorm_smul`: scaling `f` by `c` multiplies
   it by `‖c‖`.
 * `ContinuousLinearMap.le_inv_rightInverseNorm_iff`: in finite dimension,
-  `c ≤ (rightInverseNorm f)⁻¹` exactly when `f` has a right inverse of norm at most `c⁻¹`.
+  `c ≤ (rightInverseNorm f)⁻¹` exactly when `f` has a right inverse of norm at most `c⁻¹`, and
+  `ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le`: when `E` and `F` also
+  have the same dimension, exactly when `c * ‖v‖ ≤ ‖f v‖` for every `v`.
 * `ContinuousLinearMap.inv_norm_sub_norm_le_inv_rightInverseNorm_add`: for a complete target and a
   right inverse `g` of `f`, `‖g‖⁻¹ - ‖h‖ ≤ (rightInverseNorm (f + h))⁻¹`.
 * `ContinuousLinearMap.inv_rightInverseNorm_sub_norm_le`: for a complete target,
@@ -336,6 +340,38 @@ theorem le_inv_rightInverseNorm_iff [Nontrivial F] {f : E →L[𝕜] F} {c : ℝ
   · push Not at hf
     rw [rightInverseNorm_eq_zero_of_forall_ne hf, inv_zero] at h
     exact absurd h hc.not_ge
+
+/-- **Right inverses and lower bounds.** For finite-dimensional spaces of the same dimension over
+a proper field, a nontrivial target and `c > 0`, `c` is at most the reciprocal of
+`rightInverseNorm f` exactly when `f` is bounded below by `c`: `c * ‖v‖ ≤ ‖f v‖` for every `v`.
+-/
+theorem le_inv_rightInverseNorm_iff_forall_mul_norm_le [Nontrivial F]
+    (hEF : Module.finrank 𝕜 E = Module.finrank 𝕜 F) {f : E →L[𝕜] F} {c : ℝ} (hc : 0 < c) :
+    c ≤ (rightInverseNorm f)⁻¹ ↔ ∀ v, c * ‖v‖ ≤ ‖f v‖ := by
+  rw [le_inv_rightInverseNorm_iff hc]
+  constructor
+  · rintro ⟨g, hg, hgc⟩ v
+    have hfg (w : F) : f (g w) = w := by
+      simpa using congr($hg w)
+    have hinj : Function.Injective f :=
+      (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hEF).2 fun w ↦ ⟨g w, hfg w⟩
+    have hgf : g (f v) = v := hinj (hfg (f v))
+    calc c * ‖v‖ = c * ‖g (f v)‖ := by rw [hgf]
+      _ ≤ c * (c⁻¹ * ‖f v‖) := by
+        gcongr
+        exact (g.le_opNorm _).trans (by gcongr)
+      _ = ‖f v‖ := by rw [← mul_assoc, mul_inv_cancel₀ hc.ne', one_mul]
+  · intro h
+    have hle (v : E) : ‖v‖ ≤ c⁻¹ * ‖f v‖ := by
+      rw [inv_mul_eq_div, le_div_iff₀ hc, mul_comm]
+      exact h v
+    have hsurj : Function.Surjective f :=
+      (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hEF).1
+        (injective_of_forall_norm_le hle)
+    have hf := isInvertible_of_surjective_of_forall_norm_le hsurj hle
+    refine ⟨f.inverse, ext fun w ↦ ?_, opNorm_le_bound _ (inv_nonneg.2 hc.le)
+      (norm_inverse_apply_le_of_forall_norm_le hsurj hle)⟩
+    rw [comp_apply, hf.self_apply_inverse, id_apply]
 
 end FiniteDimensional
 
