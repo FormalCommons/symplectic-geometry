@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Basic
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.CodimTwo
 import SymplecticGeometry.LinearAlgebra.BilinearMap.Alternating
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -63,6 +64,9 @@ partial diffeomorphism that theorem gives, as in
   `-(2π) σ`, with the pulled-back connection form
   (`SymplecticGeometry.IsCircleConnectionForm.mpullback_pullbackLift`), and `N` is an
   isomorphism of the normal bundle of `f` with the pull-back of `PowerBundle P k`.
+* `SymplecticGeometry.PowerBundle.exists_partialDiffeomorph_discBundle_zeroSet`: the tube around
+  the zero set of a section of `PowerBundle P k` with dominant holomorphic derivative, with `L`
+  the isomorphism `SymplecticGeometry.normalSpaceEquivOfTransverseSection`.
 
 ## References
 
@@ -327,6 +331,114 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] (hk : k ≠ 0
   exact h
 
 end Pullback
+
+
+/-! ### The tube around a zero set -/
+
+section ZeroSet
+
+variable {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  {β : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+  {J : SmoothAlmostComplexStructure I M} {s : Π x, PowerBundle P k x}
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [T2Space B] [∀ b, Nonempty (Q b)] in
+/-- **The symplectic tube around a zero set with dominant holomorphic derivative.** Let `σ` be a
+symplectic form compatible with `J`, let `β` be a circle connection form on `P → M` with
+curvature `-(2π) σ`, let `k ≠ 0`, and let `s` be a smooth section of `PowerBundle P k` whose
+derivative for a covariant derivative `D` has, at each zero, a complex-antilinear part smaller
+than its complex-linear part, for the metric of `(σ, J)`. Let `Z` be its zero set, modelled on
+`E'` with `dim E' + 2 = dim E`, a symplectic submanifold with inclusion `ι`
+(`isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`), and `L` the isomorphism
+`normalSpaceEquivOfTransverseSection` of its normal spaces with the fibres of `PowerBundle P k`.
+If `Z` is nonempty, then for `Q = ι *ᵖ P` with the pulled-back connection form there are a smooth
+positive function `c` on `Z` and a partial diffeomorphism `Φ` from the disc bundle of area `1/k`
+in `PowerBundle Q k` to `M`, symplectic from the model form `π^* (ι^* σ) + ω_A` to `σ` on its
+source, whose source contains the zero section, with `Φ (0_z) = ι z`, and whose differential at
+`0_z` sends the symplectic representative of the normal vector corresponding to
+`(√(c z))⁻¹ • ℓ` (through the comparison of pull-backs and
+`discBundleZeroSectionNormalEquiv`) to the symplectic representative of `L⁻¹ ℓ`, for every `ℓ`
+in the fibre of `PowerBundle P k` at `ι z`. -/
+theorem exists_partialDiffeomorph_discBundle_zeroSet (hk : k ≠ 0)
+    (hβ : IsCircleConnectionForm β) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
+    (hcurv : hβ.curvature = -(2 * Real.pi) • σ)
+    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hdom : ∀ x, s x = 0 →
+      letI := hc.riemannianBundle
+      ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
+          (D s x)‖ <
+        ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
+          (D s x)‖)
+    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
+    [Nonempty ↥{x : M | s x = 0}] :
+    letI := transverseZeroSetChartedSpace (by simp) hs
+      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
+        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+    haveI := isManifold_transverseZeroSet (m := ∞) (by simp) hs
+      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
+        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+    let ι := SmoothEmbedding.ofTransverseSection (by simp) hs
+      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
+        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+    let hι := (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
+      (PowerBundle.finrank_eq_one P k) D hs hdom hE).hasSymplecticTangentImages
+    let L := normalSpaceEquivOfTransverseSection (by simp) hs
+      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
+        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞
+        (ManifoldTotalSpace (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k)) :=
+      inferInstance
+    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) 1
+        (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) :=
+      .of_le (n := ∞) (by simp)
+    ∃ c : ↥{x : M | s x = 0} → ℝ, ContMDiff 𝓘(ℝ, E') 𝓘(ℝ) ∞ c ∧ (∀ z, 0 < c z) ∧
+      ∃ Φ : PartialDiffeomorph (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I
+          (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) M ∞,
+        (∀ z, discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z ∈ Φ.source ∧
+          Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z) = ι z ∧
+          ∀ ℓ : PowerBundle P k (ι z),
+            mfderiv (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I Φ
+              (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z)
+              (SmoothEmbedding.symplecticNormalRepresentative
+                (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k)
+                (hasSymplecticTangentImages_discBundleZeroSection hk
+                  (hβ.mpullback_pullbackLift ι.toContMDiffMap)
+                  (hι.isSymplectic_mpullback hσ ι.contMDiff
+                    (ι.isImmersion.mfderiv_injective (by simp)))
+                  (smul_curvature_mpullback_pullbackLift hβ hcurv ι)) z ENat.coe_top_ne_zero
+                ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k
+                    z).symm
+                  ((√(c z))⁻¹ • (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle)
+                    (P := P) (F := PowerModel k) ℂ ι.toContMDiffMap z).symm ℓ))) =
+              ι.symplecticNormalRepresentative hι z ENat.coe_top_ne_zero ((L z).symm ℓ)) ∧
+        SmoothTwoForm.IsSymplecticMapOn
+          (SmoothForm.mpullback
+            (Subtype.val : discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k → _)
+            contMDiff_subtypeVal
+            (modelForm k (SmoothForm.mpullback ι ι.contMDiff σ)
+              (isConnectionForm_mapCoeff_iff.2 (hβ.mpullback_pullbackLift ι.toContMDiffMap))))
+          σ Φ Φ.source := by
+  intro ι hι L
+  have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
+  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+    (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
+  let := transverseZeroSetChartedSpace hm hs hT hE
+  have := isManifold_transverseZeroSet hm hs hT hE
+  obtain ⟨c, hcs, hc0, Φ, hΦ, hΦσ⟩ := exists_partialDiffeomorph_discBundle_pullback hk hβ hσ hcurv
+    hι (Nat.eq_sub_of_add_eq' hE) L
+    (contMDiff_normalSpaceEquivOfTransverseSection hm hs hT hE (k := ∞) (by simp))
+    (symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt hc (PowerBundle.finrank_eq_one P k) D
+      hs hdom hE)
+  refine ⟨c, hcs, hc0, Φ, fun z ↦ ⟨(hΦ z).1, (hΦ z).2.1, fun ℓ ↦ ?_⟩, hΦσ⟩
+  rw [map_smul]
+  exact (hΦ z).2.2 ℓ
+
+end ZeroSet
 
 end PowerBundle
 
