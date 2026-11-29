@@ -39,7 +39,7 @@ variable {𝕂 : Type*} [RCLike 𝕂] {f g : 𝕂 → 𝕂} {a : 𝕂}
 theorem ContDiffAt.hasStrictDerivAt_of_local_left_inverse {n : WithTop ℕ∞}
     (hf : ContDiffAt 𝕂 n f a) (hn : n ≠ 0) (hf' : deriv f a ≠ 0)
     (hg : ∀ᶠ x in 𝓝 a, g (f x) = x) : HasStrictDerivAt g (deriv f a)⁻¹ (f a) :=
-  (hf.hasStrictDerivAt (hf.differentiableAt hn).hasDerivAt hn).to_local_left_inverse hf' hg
+  (hf.hasStrictDerivAt_deriv hn).to_local_left_inverse hf' hg
 
 /-- The derivative of a local left inverse `g` of a function `f : 𝕂 → 𝕂` that is `Cⁿ` at `a`,
 `n ≠ 0`, with `f' a ≠ 0`: `g' (f a) = (f' a)⁻¹`. -/
