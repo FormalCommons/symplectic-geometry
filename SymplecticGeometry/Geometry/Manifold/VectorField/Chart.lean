@@ -11,7 +11,6 @@ import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # The coordinate field of a vector field in a chart of the maximal atlas
@@ -316,8 +315,7 @@ theorem VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback [IsManifo
     {x : M'} (hx : x ∈ U) :
     mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm V =ᶠ[𝓝 (e x)] Z := by
   have hΦ : IsLocalDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜, E) 1 (fun y : U ↦ e y) :=
-    IsLocalDiffeomorphOn.comp_subtypeVal fun y ↦
-      e.isLocalDiffeomorphAt_of_mem_maximalAtlas he (hU y.property)
+    e.isLocalDiffeomorph_restrict_of_mem_maximalAtlas he hU
   filter_upwards [e.tendsto_symm (hU hx) (U.isOpen.mem_nhds hx),
     e.open_target.mem_nhds (e.map_source (hU hx))] with z hz hzt
   have h := (hΦ ⟨_, hz⟩).mfderiv_apply_mpullback one_ne_zero Z

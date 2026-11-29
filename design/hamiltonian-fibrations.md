@@ -270,9 +270,15 @@ The flux of a holonomy as a transgression. About 350 lines.
   horizontal lift in `Φ` and applies `flux_eq_mk_eulerianFluxForm`.
 - `flux_transportDiffeotopy_add_wedge` (the shift of Decision 4): for
   closed one-forms `b k` on `B` and one-forms `α k` on `M` whose pull-backs
-  along every `Φ_t` are closed in a class `c k`, the holonomy flux of
+  along every `Φ_t` are closed in a class `c k`, and whose exterior
+  derivatives vanish on every pair of vertical vectors (the hypothesis of
+  `isVerticallyClosed_wedge_mpullback`, which makes `τ + ∑ k, π^* (b k) ∧ α k`
+  vertically closed), the holonomy flux of
   `τ + ∑ k, π^* (b k) ∧ α k` along `Φ` is that of `τ` minus
-  `∑ k, (∫ b k along γ on [0, 1]) • c k`.
+  `∑ k, (∫ b k along γ on [0, 1]) • c k`. The one-forms of
+  `IsSymplectic.exists_oneForm_fiberClass` meet the added hypothesis, by
+  `Bundle.Trivialization.mextDeriv_apply_eq_zero_of_mextDeriv_mpullback`
+  in the chart at `π x`.
 
 ### `Geometry/Symplectic/Fibration/Hamiltonian.lean`
 
@@ -342,16 +348,18 @@ The homomorphism $f_\tau$ (Decision 2), and the Hamiltonian criterion. About
   `parallelTransport_parallelTransport`).
 - `holonomyFlux_eq_of_homotopic`: for `τ` closed, homotopic loops at `b₀`
   have the same `holonomyFlux`. The holonomy around a contractible loop of a
-  closed connection 2-form is Hamiltonian, by the theorem of *Coupling forms*
-  (`HamiltonianCoupling.lean`) that a closed connection 2-form has Hamiltonian
-  holonomy around contractible loops.
-- `TauCeti.MapFiber.Atlas.fluxHomomorphism hA hS hL hτ hr b₀ :
-  H₁(B; ℤ) →+ H¹(F) ⧸ fluxGroup σ`, for `τ` closed restricting to `σ`: the
+  closed connection 2-form is Hamiltonian, by two lemmas of *Coupling forms*:
+  `hasHamiltonianCurvature_of_isClosed` (`Curvature.lean`) and
+  `hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature`
+  (`HamiltonianHolonomy.lean`).
+- `IsEhresmannConnection.holonomyFluxHom hD hA hG hσ hL hτ hr b₀ :
+  H₁(B; ℤ) →+ H¹(F) ⧸ fluxGroup σ`, for `τ` closed restricting to `σ`, with
+  `hD` the connection of `τ`: the
   `homologyLift` of the homomorphism of `FundamentalGroup B b₀` that the
-  previous items define. With `fluxHomomorphism_loopClass` (on the class of
+  previous items define. With `holonomyFluxHom_loopClass` (on the class of
   a smooth loop it is `holonomyFlux`). This is the page's $f_\tau$.
 - `IsSymplectic.isHamiltonian_iff_holonomyFlux_eq_zero` (Decision 3), and
-  for closed `τ`: `isHamiltonian_iff_fluxHomomorphism_eq_zero`.
+  for closed `τ`: `isHamiltonian_iff_holonomyFluxHom_eq_zero`.
 - `AddMonoidHom.exists_lift_of_torsion_le_ker`: for a finitely generated
   abelian group `G`, an additive commutative group `V` and a subgroup `Λ`,
   a homomorphism `G →+ V ⧸ Λ` vanishing on `AddCommGroup.torsion G` lifts
@@ -369,9 +377,9 @@ The four statements and the milestone in the form over loops. About 450
 lines.
 
 - `IsSymplectic.exists_isHamiltonian_of_lift` (3 ⇒ 1, Decision 4).
-- `IsHamiltonian.exists_closed_fluxHomomorphism_eq_zero` (1 ⇒ 3): the
+- `IsHamiltonian.exists_closed_holonomyFluxHom_eq_zero` (1 ⇒ 3): the
   coupling form of *Coupling forms* is closed, restricts to `σ`, defines
-  the connection, and its `fluxHomomorphism` is zero.
+  the connection, and its `holonomyFluxHom` is zero.
 - `exists_closed_of_torsion_loopTransgression` and
   `loopTransgression_mem_fluxGroup_of_lift` (4 ⇒ 3 and 3 ⇒ 4, Decision 8).
 - The milestone, `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae`:
@@ -383,7 +391,8 @@ lines.
      ∧ A.CoordChangeMem A' (diffeomorphStabilizer σ)`;
   3. there are a closed `τ` with `hr : A.RestrictsTo σ τ` and
      `g : H₁(B; ℤ) →+ H¹(F)` with
-     `(QuotientAddGroup.mk' (fluxGroup σ)).comp g = A.fluxHomomorphism … b₀`;
+     `(QuotientAddGroup.mk' (fluxGroup σ)).comp g = hD.holonomyFluxHom … b₀`
+     for the connection `hD` of `τ`;
   4. there is `a : deRhamCohomology IM M 2` that pulls back to `[σ]` along
      every `(A.trivAt b).fiberInclusionMap hb'`, such that for every smooth
      1-periodic loop `γ` whose class in `H₁(B; ℤ)` is torsion and every
