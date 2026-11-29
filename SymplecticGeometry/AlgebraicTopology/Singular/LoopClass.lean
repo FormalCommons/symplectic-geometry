@@ -68,6 +68,7 @@ theorem loopClass_eq_of_homotopic {x : X} {γ γ' : Path x x} (h : γ.Homotopic 
 
 /-- Conjugating a loop `q` at `y` by a path `p` from `x` to `y` does not change its homology
 class: the loop `p · q · p⁻¹` at `x` has the class of `q`. -/
+@[simp]
 theorem loopClass_trans_trans_symm {x y : X} (p : Path x y) (q : Path y y) :
     loopClass R (p.trans (q.trans p.symm)) = loopClass R q := by
   apply Multiplicative.ofAdd.injective
