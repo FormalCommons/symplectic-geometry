@@ -81,9 +81,15 @@ keeps the fields gradient-like near `Δ`; away from the support of `β` they equ
 
 All in the namespace `SymplecticGeometry`.
 
-* `IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField`: adding `t X_G`, for
-  a smooth `G` with compact support, gives a Weinstein homotopy as soon as every field is
-  gradient-like for `f`.
+* `IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul`: adding
+  `(a t) X_G` to the field and `(b t) h` to the function, for `G` with compact support and `h`
+  vanishing off a compact set `C`, gives a Weinstein homotopy as soon as every pair is
+  gradient-like and every critical point in `C` is nondegenerate or a birth–death point; every
+  regular value of `f` outside a set containing the values on `C` stays regular. It is assembled
+  from `IsWeinsteinStructure.of_eqOn_compl` and
+  `IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl`.
+* `IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField`: its case of a
+  fixed function, adding `t X_G`.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas`:
   the step in a chart in which `f` has a model whose derivative is radially controlled.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds_of_morseBottChart`
@@ -117,6 +123,56 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 namespace IsWeinsteinStructure
 
+/-- **Changing the field by a Hamiltonian field and the function on a compact set.** Let
+`(ω, X, f)` be a Weinstein structure, `G` a smooth function with compact support and Hamiltonian
+field `X_G`, `h` a smooth function vanishing off a compact set `C`, and `a, b ∈ ℝ`. Suppose that,
+for every `t ∈ [0, 1]`, the field `X + (a t) X_G` is gradient-like for `f + (b t) h`, whose
+critical points in `C` are nondegenerate or birth–death points, and whose values on `C` lie in a
+set `S` bounded above. Then `t ↦ (ω, X + (a t) X_G, f + (b t) h)` is a Weinstein homotopy, and
+every regular value of `f` outside `S` is a regular value of every `f + (b t) h`. -/
+theorem isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul
+    (hW : IsWeinsteinStructure ω X f) {G h : M → ℝ} (hG : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) G)
+    (hG' : HasCompactSupport G) (hh : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) h) {C : Set M}
+    (hC : IsCompact C) (hhC : ∀ x ∉ C, h x = 0) (a b : ℝ)
+    (hgl : ∀ t : unitInterval, IsGradientLike (fun x ↦ f x + b * t * h x)
+      (X + (a * t) • ω.hamiltonianVectorField G))
+    (hcrit : ∀ t : unitInterval, ∀ x ∈ C,
+      x ∈ criticalPoints 𝓘(ℝ, E) (fun x ↦ f x + b * t * h x) →
+        IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (fun x ↦ f x + b * t * h x) x ∨
+          Nonempty (BirthDeathChart E (fun x ↦ f x + b * t * h x) x))
+    {S : Set ℝ} (hS : BddAbove S)
+    (hCS : ∀ t : unitInterval, (fun x ↦ f x + b * t * h x) '' C ⊆ S) :
+    IsWeinsteinHomotopy (fun _ ↦ ω) (fun t ↦ X + (a * t) • ω.hamiltonianVectorField G)
+        (fun t x ↦ f x + b * t * h x) ∧
+      ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ S →
+        ∀ t : unitInterval, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (fun x ↦ f x + b * t * h x) c := by
+  have hωn := hW.isSymplectic.isNondegenerate
+  have hf := hW.isGeneralizedMorse.contMDiff
+  have hXs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X) := hW.contMDiff_field
+  have hZs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% (ω.hamiltonianVectorField G)) :=
+    hωn.contMDiff_hamiltonianVectorField le_rfl (hG.of_le (by simp))
+  have hFC (u : ℝ) : EqOn (fun x ↦ f x + u * h x) f Cᶜ := fun x hx ↦ by
+    simp [hhC x hx]
+  have ht : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
+      fun q : unitInterval × M ↦ (q.1 : ℝ) := contMDiff_subtypeVal_Icc.comp contMDiff_fst
+  -- Each time slice is a Weinstein structure: the field changes only on the support of `G`,
+  -- the function only on `C`.
+  have hWt (t : unitInterval) : IsWeinsteinStructure ω (X + (a * t) • ω.hamiltonianVectorField G)
+      (fun x ↦ f x + b * t * h x) :=
+    hW.of_eqOn_compl hC hG'.isCompact (hXs.add_section hZs.const_smul_section)
+      (hW.isLiouvilleVectorField.add_smul_of_isHamiltonianVectorField
+        hW.isSymplectic.isClosed (hXs.mdifferentiable (by simp)) (hG.of_le (by simp))
+        (hωn.isHamiltonianVectorField_hamiltonianVectorField G) (hZs.mdifferentiable (by simp)) _)
+      (fun x hx ↦ by
+        rw [Pi.add_apply, Pi.smul_apply,
+          SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport hx, smul_zero, add_zero])
+      (hf.add (contMDiff_const.mul hh)) (hgl t) (hFC _) (hcrit t)
+  exact hW.isWeinsteinHomotopy_of_eqOn_compl
+    ((hXs.comp contMDiff_snd).add_sectionAlong
+      ((contMDiff_const.mul ht).smul_totalSpace (hZs.comp contMDiff_snd)))
+    ((hf.comp contMDiff_snd).add ((contMDiff_const.mul ht).mul (hh.comp contMDiff_snd)))
+    hWt hC.isClosed (fun _ ↦ hFC _) hS hCS
+
 /-- **Adding a cut-off Hamiltonian field to a Weinstein structure.** Let `(ω, X, f)` be a
 Weinstein structure on `M` and `G : M → ℝ` a smooth function with compact support, with
 Hamiltonian field `X_G`. If every field `X + t X_G`, `t ∈ [0, 1]`, is gradient-like for `f`,
@@ -126,25 +182,9 @@ theorem isWeinsteinHomotopy_add_smul_hamiltonianVectorField (hW : IsWeinsteinStr
     (hf : ∀ t : unitInterval, IsGradientLike f (X + (t : ℝ) • ω.hamiltonianVectorField G)) :
     IsWeinsteinHomotopy (fun _ ↦ ω) (fun t ↦ X + (t : ℝ) • ω.hamiltonianVectorField G)
       (fun _ ↦ f) := by
-  have hωn := hW.isSymplectic.isNondegenerate
-  have hXs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X) := hW.contMDiff_field
-  have hZs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% (ω.hamiltonianVectorField G)) :=
-    hωn.contMDiff_hamiltonianVectorField le_rfl (hG.of_le (by simp))
-  have hYs (t : ℝ) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞)
-      (T% (X + t • ω.hamiltonianVectorField G)) :=
-    hXs.add_section hZs.const_smul_section
-  refine ⟨isSmoothFamily_const ω, ?_, hW.isGeneralizedMorse.contMDiff.comp contMDiff_snd,
-    fun t ↦ ⟨hW.isSymplectic, hYs t, ?_, ?_, hW.isProperMap, hW.bddBelow, hW.isGeneralizedMorse,
-      hf t⟩, (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier⟩
-  · exact (hXs.comp contMDiff_snd).add_sectionAlong
-      ((contMDiff_subtypeVal_Icc.comp contMDiff_fst).smul_totalSpace (hZs.comp contMDiff_snd))
-  · exact hW.isLiouvilleVectorField.add_smul_of_isHamiltonianVectorField
-      hW.isSymplectic.isClosed (hXs.mdifferentiable (by simp)) (hG.of_le (by simp))
-      (hωn.isHamiltonianVectorField_hamiltonianVectorField G) (hZs.mdifferentiable (by simp)) t
-  · exact hW.isCompleteVectorField.of_eqOn_compl (hXs.of_le (by simp)) ((hYs t).of_le (by simp))
-      hG'.isCompact fun x hx ↦ by
-        rw [Pi.add_apply, Pi.smul_apply,
-          SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport hx, smul_zero, add_zero]
+  simpa using (hW.isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul hG hG'
+    (contMDiff_const (c := (0 : ℝ))) isCompact_empty (fun _ _ ↦ rfl) 1 0 (by simpa using hf)
+    (by simp) bddAbove_empty (by simp)).1
 
 /-- **One cut-off step of interpolating Liouville fields, in a chart.** Let `(ω, X, f)` be a
 Weinstein structure on `M`, `X'` a smooth Liouville field, on an open `U ∋ p`, of the restriction

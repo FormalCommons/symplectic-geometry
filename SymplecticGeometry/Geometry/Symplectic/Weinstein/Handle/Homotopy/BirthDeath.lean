@@ -8,14 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
-import SymplecticGeometry.Geometry.Manifold.Flow.Complete
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LiouvilleField
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Removal
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Chart
-import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
-import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
-import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Manifold.VectorField.Perturbation
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Topology.Maps.Proper
@@ -52,10 +49,8 @@ the perturbed pair when `s` is small
 (`IsCompact.eventually_forall_mvfderiv_add_mul_apply_add_smul_pos`), which makes the fields
 gradient-like (`isGradientLikeAt_of_mvfderiv_apply_pos`) and the points regular. Off `K` nothing
 changes. The Weinstein homotopy is then assembled by
-`IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul`, which adapts
-the proofs of `IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField` and
-`IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl` to a field and a function that change
-together.
+`IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul`
+(`Handle/Homotopy/LiouvilleField.lean`).
 
 The library's Weinstein structures allow birth–death points, while those of Cieliebak and
 Eliashberg do not (Definition 11.10 of [CieliebakEliashberg2012]); this file is the local step
@@ -67,11 +62,6 @@ it perturbs the given field and function directly.
 
 All are in the namespace `SymplecticGeometry`.
 
-* `IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul`: adding
-  `(a t) X_G` to the field and `(b t) h` to the function, for `G` with compact support and `h`
-  vanishing off a compact set `C`, gives a Weinstein homotopy as soon as every pair is
-  gradient-like and every critical point in `C` is nondegenerate or a birth–death point; every
-  regular value of `f` outside a set containing the values on `C` stays regular.
 * `BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_add_mul`: the
   perturbation near a birth–death point, with its properties.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_notMem_criticalPoints_of_birthDeathChart`:
@@ -95,73 +85,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [T2Space M]
 
 variable {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
-
-namespace IsWeinsteinStructure
-
-/-- **Changing the field by a Hamiltonian field and the function on a compact set.** Let
-`(ω, X, f)` be a Weinstein structure, `G` a smooth function with compact support and Hamiltonian
-field `X_G`, `h` a smooth function vanishing off a compact set `C`, and `a, b ∈ ℝ`. Suppose that,
-for every `t ∈ [0, 1]`, the field `X + (a t) X_G` is gradient-like for `f + (b t) h`, whose
-critical points in `C` are nondegenerate or birth–death points, and whose values on `C` lie in a
-set `S` bounded above. Then `t ↦ (ω, X + (a t) X_G, f + (b t) h)` is a Weinstein homotopy, and
-every regular value of `f` outside `S` is a regular value of every `f + (b t) h`. -/
-theorem isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul
-    (hW : IsWeinsteinStructure ω X f) {G h : M → ℝ} (hG : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) G)
-    (hG' : HasCompactSupport G) (hh : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) h) {C : Set M}
-    (hC : IsCompact C) (hhC : ∀ x ∉ C, h x = 0) (a b : ℝ)
-    (hgl : ∀ t : unitInterval, IsGradientLike (fun x ↦ f x + b * t * h x)
-      (X + (a * t) • ω.hamiltonianVectorField G))
-    (hcrit : ∀ t : unitInterval, ∀ x ∈ C,
-      x ∈ criticalPoints 𝓘(ℝ, E) (fun x ↦ f x + b * t * h x) →
-        IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (fun x ↦ f x + b * t * h x) x ∨
-          Nonempty (BirthDeathChart E (fun x ↦ f x + b * t * h x) x))
-    {S : Set ℝ} (hS : BddAbove S)
-    (hCS : ∀ t : unitInterval, (fun x ↦ f x + b * t * h x) '' C ⊆ S) :
-    IsWeinsteinHomotopy (fun _ ↦ ω) (fun t ↦ X + (a * t) • ω.hamiltonianVectorField G)
-        (fun t x ↦ f x + b * t * h x) ∧
-      ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ S →
-        ∀ t : unitInterval, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (fun x ↦ f x + b * t * h x) c := by
-  have hωn := hW.isSymplectic.isNondegenerate
-  have hf := hW.isGeneralizedMorse.contMDiff
-  have hXs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X) := hW.contMDiff_field
-  have hZs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% (ω.hamiltonianVectorField G)) :=
-    hωn.contMDiff_hamiltonianVectorField le_rfl (hG.of_le (by simp))
-  have hYs (u : ℝ) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞)
-      (T% (X + u • ω.hamiltonianVectorField G)) :=
-    hXs.add_section hZs.const_smul_section
-  have hF (u : ℝ) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) fun x ↦ f x + u * h x :=
-    hf.add (contMDiff_const.mul hh)
-  have hFC (u : ℝ) : EqOn (fun x ↦ f x + u * h x) f Cᶜ := fun x hx ↦ by
-    simp [hhC x hx]
-  have hreg (c : ℝ) (hc : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c) (hcS : c ∉ S) (t : unitInterval) :
-      IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (fun x ↦ f x + b * t * h x) c :=
-    hc.of_eqOn_compl hC.isClosed (hFC _) fun hx ↦ hcS (hCS t hx)
-  obtain ⟨β, hβ, hβ', hβS, hβreg⟩ :=
-    hW.isGeneralizedMorse.exists_strictMono_isRegularValue_notMem hW.isProperMap hS
-  have ht : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
-      fun q : unitInterval × M ↦ (q.1 : ℝ) := contMDiff_subtypeVal_Icc.comp contMDiff_fst
-  refine ⟨⟨isSmoothFamily_const ω, ?_, ?_, fun t ↦ ⟨hW.isSymplectic, hYs _, ?_, ?_, ?_, ?_, ?_,
-    hgl t⟩, ⟨_, isRegularBarrier_const hβ hβ' fun k ↦ hreg _ (hβreg k) (hβS k)⟩⟩, hreg⟩
-  · exact (hXs.comp contMDiff_snd).add_sectionAlong
-      ((contMDiff_const.mul ht).smul_totalSpace (hZs.comp contMDiff_snd))
-  · exact (hf.comp contMDiff_snd).add ((contMDiff_const.mul ht).mul (hh.comp contMDiff_snd))
-  · exact hW.isLiouvilleVectorField.add_smul_of_isHamiltonianVectorField
-      hW.isSymplectic.isClosed (hXs.mdifferentiable (by simp)) (hG.of_le (by simp))
-      (hωn.isHamiltonianVectorField_hamiltonianVectorField G) (hZs.mdifferentiable (by simp)) _
-  · exact hW.isCompleteVectorField.of_eqOn_compl (hXs.of_le (by simp)) ((hYs _).of_le (by simp))
-      hG'.isCompact fun x hx ↦ by
-        rw [Pi.add_apply, Pi.smul_apply,
-          SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport hx, smul_zero, add_zero]
-  · exact hW.isProperMap.congr_cocompact (hF _).continuous
-      (Filter.eventuallyEq_of_mem hC.compl_mem_cocompact (hFC _))
-  · refine ((hC.bddBelow_image (hF (b * t)).continuous.continuousOn).union hW.bddBelow).mono ?_
-    rintro _ ⟨x, rfl⟩
-    by_cases hxC : x ∈ C
-    · exact .inl ⟨x, hxC, rfl⟩
-    · exact .inr ⟨x, (hFC _ hxC).symm⟩
-  · exact hW.isGeneralizedMorse.of_eqOn_compl hC.isClosed (hF _) (hFC _) (hcrit t)
-
-end IsWeinsteinStructure
 
 /-- **The removing pair near a birth–death point.** Let `φ` be a birth–death chart of `f` at `p`
 on a σ-compact Hausdorff manifold, with `f` smooth, `X` smooth and gradient-like for `f`, and `ω`
