@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import Mathlib.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
+import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -57,10 +58,11 @@ results that need it take.
 * `SymplecticGeometry.IsWeinsteinStructure.comp`: `(ω, X, h ∘ f)` is a Weinstein structure for a
   smooth `h` with `h' > 0` on the values of `f`, as long as `h ∘ f` stays proper and bounded
   below.
-* `SymplecticGeometry.IsWeinsteinStructure.of_eqOn_compl`: `(ω, X, g)` is a Weinstein structure
-  for a smooth `g` that equals `f` off a compact set, for which `X` is gradient-like, and whose
-  critical points in that set are nondegenerate or birth–death; properness off the compact set is
-  `IsProperMap.congr_cocompact`.
+* `SymplecticGeometry.IsWeinsteinStructure.of_eqOn_compl`: `(ω, Y, g)` is a Weinstein structure
+  for a smooth Liouville field `Y` that equals `X` off a compact set and a smooth `g` that equals
+  `f` off a compact set, for which `Y` is gradient-like, and whose critical points in that set are
+  nondegenerate or birth–death; properness off the compact set is `IsProperMap.congr_cocompact`,
+  and completeness is `TauCeti.IsCompleteVectorField.of_eqOn_compl`.
 * `SymplecticGeometry.IsWeinsteinStructure.of_forall_eventuallyEq`: a complete field and a
   function, within a uniform distance of `f`, that agree near each point with a Weinstein
   structure with the form `ω` make one with `ω`; each condition but completeness is local or
@@ -224,19 +226,23 @@ theorem comp (hW : IsWeinsteinStructure ω X f) {h : ℝ → ℝ} (hh : ContDiff
   isGradientLike := hW.isGradientLike.comp (hW.isGeneralizedMorse.contMDiff.mdifferentiable
     (by simp)) (hh.of_le (by simp)) hpos
 
-/-- **Changing the function of a Weinstein structure on a compact set.** Let `(ω, X, f)` be a
-Weinstein structure on a Hausdorff manifold, and let `g` be a smooth function, equal to `f` off a
-compact set `K`, for which `X` is gradient-like, and whose critical points in `K` are
-nondegenerate or centres of birth–death charts. Then `(ω, X, g)` is a Weinstein structure. -/
-theorem of_eqOn_compl [T2Space M] (hW : IsWeinsteinStructure ω X f) {g : M → ℝ} {K : Set M}
-    (hK : IsCompact K) (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) g) (hgX : IsGradientLike g X)
-    (hfg : EqOn g f Kᶜ)
+/-- **Changing the field and the function of a Weinstein structure on compact sets.** Let
+`(ω, X, f)` be a Weinstein structure on a Hausdorff manifold. Let `Y` be a smooth Liouville field
+of `ω` equal to `X` off a compact set `L`, and `g` a smooth function equal to `f` off a compact
+set `K`, for which `Y` is gradient-like, and whose critical points in `K` are nondegenerate or
+centres of birth–death charts. Then `(ω, Y, g)` is a Weinstein structure. -/
+theorem of_eqOn_compl [T2Space M] (hW : IsWeinsteinStructure ω X f)
+    {Y : (x : M) → TangentSpace 𝓘(ℝ, E) x} {g : M → ℝ} {K L : Set M} (hK : IsCompact K)
+    (hL : IsCompact L) (hY : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% Y))
+    (hYω : IsLiouvilleVectorField ω.val Y) (hYX : EqOn Y X Lᶜ)
+    (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) g) (hgY : IsGradientLike g Y) (hfg : EqOn g f Kᶜ)
     (hcrit : ∀ x ∈ K, x ∈ criticalPoints 𝓘(ℝ, E) g →
       IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) g x ∨ Nonempty (BirthDeathChart E g x)) :
-    IsWeinsteinStructure ω X g := by
-  refine ⟨hW.isSymplectic, hW.contMDiff_field, hW.isLiouvilleVectorField,
-    hW.isCompleteVectorField, ?_, ?_,
-    hW.isGeneralizedMorse.of_eqOn_compl hK.isClosed hg hfg hcrit, hgX⟩
+    IsWeinsteinStructure ω Y g := by
+  refine ⟨hW.isSymplectic, hY, hYω,
+    hW.isCompleteVectorField.of_eqOn_compl (hW.contMDiff_field.of_le (by simp))
+      (hY.of_le (by simp)) hL hYX, ?_, ?_,
+    hW.isGeneralizedMorse.of_eqOn_compl hK.isClosed hg hfg hcrit, hgY⟩
   · exact hW.isProperMap.congr_cocompact hg.continuous
       (Filter.eventuallyEq_of_mem hK.compl_mem_cocompact hfg)
   · -- `g` is bounded below on `K` by continuity, and off `K` as `f` is.

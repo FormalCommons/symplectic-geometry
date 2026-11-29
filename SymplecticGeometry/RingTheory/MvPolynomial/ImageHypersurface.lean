@@ -11,6 +11,7 @@ import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import TauCeti.Algebra.MvPolynomial.Degrees
 import TauCeti.RingTheory.MvPolynomial.Dehomogenization
+import SymplecticGeometry.Algebra.MvPolynomial.Degrees
 import SymplecticGeometry.RingTheory.MvPolynomial.LineRestriction
 import TauCeti.RingTheory.MvPolynomial.Finrank
 import TauCeti.RingTheory.MvPolynomial.Homogeneous
@@ -136,8 +137,7 @@ theorem exists_mvPolynomial_ne_zero_eval_div_eq_zero
   obtain ⟨Q, hQ0, hQd, hQ⟩ := exists_mvPolynomial_ne_zero_aeval_eq_zero
     (σ := Option σ) (ι := Fin (m + 1)) (by simp [m, hι]) (d := d + 1) le_add_self
     (fun j ↦ rename some (y j) * X none) fun j ↦
-      (totalDegree_mul _ _).trans (add_le_add ((totalDegree_rename_le _ _).trans (hy j))
-        (totalDegree_X _).le)
+      totalDegree_mul_le_of_le ((totalDegree_rename_le _ _).trans (hy j)) (totalDegree_X _).le
   -- Read in `(MvPolynomial σ K)[T]`, the coefficient of `T ^ k` is the `k`-th homogeneous
   -- component of `Q` at `y`, so each of these vanishes.
   have hcomp : ∀ k, aeval y (homogeneousComponent k Q) = 0 := by

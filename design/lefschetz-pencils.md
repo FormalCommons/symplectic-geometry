@@ -424,7 +424,7 @@ a reading of the derivative of a function, not of a section, so it is not a
 second copy of `delReading`, and no pair version of `delReading` is needed.
 API: `quotientDelReading_def`; `quotientDelReading_eq_zero_iff` (where
 `J.chartPushforward (D.chart k x) z` is within `1` of `J₀`, as for `k`
-large and `‖z‖ ≤ 2`, and the denominator is nonzero, the zeros are those
+large and `‖z‖ ≤ 2`, the zeros are those
 of `∂f` at `(D.chart k x).symm z`); `norm_quotientDelReading_zero`
 (`(2π k)^(-1/2) * ‖∂f x‖`, as `norm_delReading_zero`);
 `quotientReading_sub_snd` (changing the numerator by `t` subtracts the
