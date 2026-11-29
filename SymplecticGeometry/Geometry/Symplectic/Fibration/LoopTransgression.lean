@@ -62,6 +62,9 @@ forms `dβ` to exact forms, `T (dβ) = -d (h (Ψ^* β))`. So `T` induces a linea
   transgression form of `τ` along a curve `c` of `F` is minus the integral of `τ` over the
   surface `(s, t) ↦ Φ (t, c s)`, with the coordinates in the order `(s, t)` of
   `TauCeti.rectangleIntegral`.
+* `IsSymplecticTrivializationAlong.transgressionForm_wedge_mpullback_apply`: the transgression
+  form of `proj^* b ∧ α`, for one-forms `b` on the base and `α` on `M`, is the time integral of
+  `b` on the velocity of `γ` times the pull-back of `α` along the slice `Φ (t, ·)`.
 * `IsSymplecticTrivializationAlong.homologyPeriod_loopTransgression`: let `c` be a `C¹` curve of
   `F` that is a loop `δ` on `[0, 1]`. The period of the loop transgression of `[τ]` on the class
   of `δ` is minus the integral of `τ` over the torus `(s, t) ↦ Φ (t, c s)`, `(s, t) ∈ [0, 1]²`.
@@ -183,33 +186,26 @@ theorem transgressionForm_mem_closedForms_of_isVerticallyClosed {τ : SmoothTwoF
     set t := projIcc 0 1 zero_le_one s
     have hΦd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v) :=
       hΦ.contMDiff.mdifferentiableAt (by simp)
-    -- The derivative of the cylinder map on `(u, 0)` is that of the slice at time `t`.
-    have hD (u : EF) : mfderiv (IF.prod (𝓡∂ 1)) IM (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1))
-        (v, t) ((u : EF), (0 : EuclideanSpace ℝ (Fin 1))) =
-          mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v u := by
-      have h := hΦd.mfderiv_comp_swap_subtypeVal_Icc (z := (v, t)) u 0
-      rw [zero_smul] at h
-      exact h.trans (hΦd.mfderiv_uncurry_apply_zero_mk (f := Function.curry Φ) u)
-    have hv : (fun i ↦ mfderiv (IF.prod (𝓡∂ 1)) IM (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1))
-        (v, t) (Matrix.vecCons ((0 : EF), (1 : TangentSpace (𝓡∂ 1) t))
-          (fun i ↦ ((w i : EF), (0 : EuclideanSpace ℝ (Fin 1)))) i)) =
-        ![mfderiv (IF.prod (𝓡∂ 1)) IM (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1)) (v, t)
-            ((0 : EF), (1 : TangentSpace (𝓡∂ 1) t)),
+    -- The derivatives of the cylinder map on the unit time vector and on the `(w i, 0)`.
+    have hv := hΦd.mfderiv_comp_swap_subtypeVal_Icc_vecCons w
+    have hw : (Matrix.vecCons (mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v) (1, 0))
+        (fun i ↦ mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v (w i)) :
+          Fin 3 → TangentSpace IM (Φ ((t : ℝ), v))) =
+        ![mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v) (1, 0),
           mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v (w 0),
           mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v (w 1)] := by
       funext i
       -- The entries of the `Matrix.vecCons` vectors reduce by definition; their evaluation
       -- lemmas do not rewrite, since the vectors live in tangent-space type synonyms.
-      refine Fin.cases rfl (fun j ↦ ?_) i
-      refine Fin.cases (hD (w 0)) (fun k ↦ ?_) j
+      refine Fin.cases rfl (fun j ↦ Fin.cases rfl (fun k ↦ ?_) j) i
       rw [Fin.fin_one_eq_zero k]
-      exact hD (w 1)
+      rfl
     -- A slice lies in the fibre over `γ t`, so its derivatives are vertical.
     have hk (u : EF) : mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v u ∈
         (mfderiv IM IB proj (Φ ((t : ℝ), v))).ker :=
       mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
         (.of_forall fun w ↦ hΦ.proj_apply t w) u
-    rw [mpullback_apply, hv, mextDerivₗ_apply]
+    rw [mpullback_apply, hv, hw, mextDerivₗ_apply]
     exact hvc.mextDeriv_apply_eq_zero₁₂ (hk (w 0)) (hk (w 1)) _
   rw [mem_closedForms_iff_mextDerivₗ_eq_zero]
   open SmoothForm in
@@ -299,6 +295,68 @@ theorem pathIntegral_transgressionForm (τ : SmoothForm IM M ℝ 2) {c : ℝ →
     rectangleIntegral_mpullback τ.val
       (fun _ _ ↦ hΦ.contMDiff_cylinder.mdifferentiableAt (by simp)) hu, Function.comp_def]
 
+/-- **The transgression form of `proj^* b ∧ α`.** For a one-form `b` on the base and a one-form
+`α` on `M`, the transgression form of `proj^* b ∧ α` along `Φ` at `v` sends `w` to the time
+integral `∫₀¹ b (γ t) (γ' t) · (Φ_t^* α)_v (w) dt`, where `Φ_t = Φ (t, ·)` and `γ'` is the
+velocity of `γ`, as in `TauCeti.pathIntegral`. The sign is `+`: in Tau Ceti's wedge,
+`(β ∧ α) (∂ₜ, u) = β (∂ₜ) α (u) - β (u) α (∂ₜ)`, and `proj^* b` vanishes on the vertical vector
+`u = ∂_v Φ (t, v) w`. No smoothness of `γ` is assumed: `γ = proj ∘ Φ (·, v)` is smooth. -/
+theorem transgressionForm_wedge_mpullback_apply [IsManifold IB 1 B]
+    (hproj : ContMDiff IM IB ∞ proj) (b : SmoothForm IB B ℝ 1) (α : SmoothForm IM M ℝ 1)
+    (v : F) (w : Fin 1 → TangentSpace IF v) :
+    (hΦ.transgressionForm (SmoothForm.wedge (SmoothForm.mpullback proj hproj b) α)).val v w =
+      ∫ t in (0 : ℝ)..1, b.val (γ t) (fun _ ↦ Manifold.curveVelocity IB γ t) *
+        mpullback IF IM (fun u ↦ Φ (t, u)) α.val v w := by
+  set η : SmoothForm IM M ℝ 2 := SmoothForm.wedge (SmoothForm.mpullback proj hproj b) α
+  have hβ := (SmoothForm.mpullback _ hΦ.contMDiff_cylinder η).isSmoothForm
+  rw [SmoothForm.coe_mpullback] at hβ
+  rw [coe_transgressionForm]
+  refine (homotopyOperator_apply_apply (hβ.of_le (by simp)) v w).trans
+    (intervalIntegral.integral_congr fun s hs ↦ ?_)
+  set t := projIcc 0 1 zero_le_one s
+  have ht : (t : ℝ) = s := by
+    rw [uIcc_of_le zero_le_one] at hs
+    simp only [t, projIcc_of_mem _ hs]
+  rw [← ht]
+  have hΦd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v) :=
+    hΦ.contMDiff.mdifferentiableAt (by simp)
+  -- The derivatives of the cylinder map on the unit time vector and on `(w 0, 0)`.
+  have hargs := hΦd.mfderiv_comp_swap_subtypeVal_Icc_vecCons w
+  set P := mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v)
+  set S := mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v
+  -- A slice lies in the fibre over `γ t`, so its derivative is vertical.
+  have hvert : mfderiv IM IB proj (Φ ((t : ℝ), v)) (S (w 0)) = 0 :=
+    mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
+      (.of_forall fun u ↦ hΦ.proj_apply t u) (w 0)
+  -- The velocity of `γ` is the derivative of `proj` on the time derivative of `Φ`.
+  have hγ' : Manifold.curveVelocity IB γ t =
+      mfderiv IM IB proj (Φ ((t : ℝ), v)) (P (1, 0)) := by
+    have hγ : γ = proj ∘ fun s ↦ Φ (s, v) := funext fun s ↦ (hΦ.proj_apply s v).symm
+    rw [hγ, Manifold.curveVelocity_map (hproj.mdifferentiableAt (by simp)) ?_]
+    · exact congrArg _ (MDifferentiableAt.curveVelocity_eq_mfderiv_uncurry_apply_mk_zero
+        (f := Function.curry Φ) (g := id) hΦd (hasDerivAt_id _))
+    · exact hΦd.comp (t : ℝ) (mdifferentiableAt_id.prodMk mdifferentiableAt_const)
+  have hw : (fun i ↦ S (w i)) = ![S (w 0)] := by
+    funext i
+    rw [Fin.fin_one_eq_zero i]
+    -- The entry of `![S (w 0)]` reduces by definition; its evaluation lemma does not rewrite,
+    -- since the vector lives in a tangent-space type synonym.
+    rfl
+  -- `proj^* b` vanishes on the vertical vector `S (w 0)`, and pairs with `P (1, 0)` to give
+  -- `b` on the velocity of `γ`.
+  rw [mpullback_apply, hargs, hw, SmoothForm.coe_wedge, RoughForm.wedge_apply_one_one,
+    SmoothForm.coe_mpullback, mpullback_apply, mpullback_apply, mpullback_apply, hγ']
+  -- Reduce the projections `(v, t).1` and `(v, t).2` of the base point.
+  dsimp only
+  have e1 : (fun i : Fin 1 ↦ mfderiv IM IB proj (Φ ((t : ℝ), v)) (![P (1, 0)] i)) =
+      fun _ ↦ mfderiv IM IB proj (Φ ((t : ℝ), v)) (P (1, 0)) :=
+    -- The entries of the vectors reduce by definition; their evaluation lemmas do not rewrite,
+    -- since the vectors live in tangent-space type synonyms.
+    funext fun i ↦ by rw [Fin.fin_one_eq_zero i]; rfl
+  have e2 : (fun i : Fin 1 ↦ mfderiv IM IB proj (Φ ((t : ℝ), v)) (![S (w 0)] i)) = 0 :=
+    funext fun i ↦ by rw [Fin.fin_one_eq_zero i]; exact hvert
+  rw [e1, e2, ← hw, ContinuousAlternatingMap.map_zero, zero_mul, sub_zero, hΦ.proj_apply]
+
 end IsSymplecticTrivializationAlong
 
 /-! ### The velocity of the transport diffeotopy -/
@@ -346,6 +404,8 @@ theorem interior_velocity_transportDiffeotopy_apply (hτ : A.RestrictsTo σ τ) 
     hΦ.contMDiff.mdifferentiableAt (by simp)
   -- `Φ` is `Function.uncurry (Function.curry Φ)` by definition.
   have hS (u : EF) : P (0, u) = S u := hΦd.mfderiv_uncurry_apply_zero_mk (f := Function.curry Φ) u
+  -- The derivatives of the cylinder map on the unit time vector and on `(w 0, 0)`.
+  have hargs := hΦd.mfderiv_comp_swap_subtypeVal_Icc_vecCons w
   -- A slice lies in the fibre over `γ t`, so its derivative is vertical.
   have hvert (u : EF) : S u ∈ (mfderiv IM IB proj x).ker :=
     mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
@@ -362,28 +422,20 @@ theorem interior_velocity_transportDiffeotopy_apply (hτ : A.RestrictsTo σ τ) 
   have hσ : τ.val x ![S X, S (w 0)] = σ.val v ![X, w 0] :=
     (mpullback_apply_pair _ _ _ X (w 0)).symm.trans
       (DFunLike.congr_fun (congrFun (hΦ.mpullback_slice_eq hA hτ t) v) ![X, w 0])
-  -- The derivatives of the cylinder map on the unit time vector and on `(w 0, 0)`.
-  have hargs : (fun i ↦ mfderiv (IF.prod (𝓡∂ 1)) IM (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1))
-      (v, t) (Matrix.vecCons ((0 : EF), (1 : TangentSpace (𝓡∂ 1) t))
-        (fun i ↦ ((w i : EF), (0 : EuclideanSpace ℝ (Fin 1)))) i)) = ![P (1, 0), S (w 0)] := by
+  have hw : (fun i ↦ S (w i)) = ![S (w 0)] := by
     funext i
-    -- The entries of the two `Matrix.vecCons` vectors reduce by definition; their evaluation
-    -- lemmas do not rewrite, since the vectors live in tangent-space type synonyms.
-    refine Fin.cases ?_ (fun j ↦ ?_) i
-    · have h := hΦd.mfderiv_comp_swap_subtypeVal_Icc (z := (v, t)) 0 1
-      rw [one_smul] at h
-      exact h
-    · rw [Fin.fin_one_eq_zero j]
-      have h := hΦd.mfderiv_comp_swap_subtypeVal_Icc (z := (v, t)) (w 0) 0
-      rw [zero_smul] at h
-      exact h.trans (hS (w 0))
+    rw [Fin.fin_one_eq_zero i]
+    -- The entry of `![S (w 0)]` reduces by definition; its evaluation lemma does not rewrite,
+    -- since the vector lives in a tangent-space type synonym.
+    rfl
   have hX : (Matrix.vecCons X w : Fin 2 → EF) = ![X, w 0] := by
     funext i
-    -- As in `hargs`, the entries reduce by definition.
+    -- The entries of `Matrix.vecCons` reduce by definition; their evaluation lemmas do not
+    -- rewrite, since the vectors live in tangent-space type synonyms.
     refine Fin.cases rfl (fun j ↦ ?_) i
     rw [Fin.fin_one_eq_zero j]
     rfl
-  rw [RoughForm.interior_apply, mpullback_apply, hargs, hP,
+  rw [RoughForm.interior_apply, mpullback_apply, hargs, hw, hP,
     ContinuousAlternatingMap.map_vecCons_sub, h0, hσ, zero_sub, neg_neg]
   exact congrArg (σ.val v) hX
 
