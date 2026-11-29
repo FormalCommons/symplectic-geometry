@@ -268,30 +268,16 @@ theorem forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker
             (deRhamCohomology.mk IM 2 ⟨τ, (SmoothForm.isClosed_iff_mem_closedForms τ).1 hτ⟩) ∈
           fluxGroup σ) ↔
       AddCommGroup.torsion _ ≤ (hD.holonomyFluxHom hA hG hσ hL hτ hr b₀).ker := by
-  -- Along each loop, membership in `Γ_σ` is the vanishing of the flux homomorphism on its class.
-  have key {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Function.Periodic γ 1)
-      {q : Path (γ 0) (γ 0)} (hq : ∀ t : unitInterval, q t = γ t) {Φ : ℝ × F → M}
-      (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ) :
-      hΦ.loopTransgression
-          (deRhamCohomology.mk IM 2 ⟨τ, (SmoothForm.isClosed_iff_mem_closedForms τ).1 hτ⟩) ∈
-        fluxGroup σ ↔
-      HurewiczOne.H₁AddEquivHomology ℤ (TopCat.of B) (HurewiczOne.loopClass ℤ q) ∈
-        (hD.holonomyFluxHom hA hG hσ hL hτ hr b₀).ker := by
-    have hb := A.mem_baseSet_trivAt (γ 0)
-    rw [loopTransgression_mk_mem_fluxGroup_iff hD hr A.isProperMap_proj hA hγ hγp hΦ hb,
-      holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero hA hG hσ hL hτ hr b₀ hγ hγp hq
-        hb, AddMonoidHom.mem_ker]
-  refine ⟨fun ht x hx ↦ ?_, fun hker _ hγ hγp _ hq htor _ hΦ ↦ (key hγ hγp hq hΦ).2 (hker htor)⟩
+  refine ⟨fun ht x hx ↦ ?_, fun hker _ hγ hγp _ hq htor _ hΦ ↦
+    (loopTransgression_mk_mem_fluxGroup_iff_mem_ker hA hG hσ hL hτ hr b₀ hγ hγp hq hΦ).2
+      (hker htor)⟩
   -- Every class of `H₁(B; ℤ)` is that of a smooth loop at `b₀`.
-  obtain ⟨x, rfl⟩ := (HurewiczOne.hurewiczHomologyAddEquiv (X := TopCat.of B) b₀
-    (.refl ℤ)).surjective x
-  obtain ⟨g, rfl⟩ := Group.Abelianization.exists_eq_ofMul_of x
   obtain ⟨γ, hγ, hγp, q, hq, rfl⟩ :=
-    FundamentalGroup.exists_contMDiff_periodic_rep (J := IB) ⊤ g
-  rw [HurewiczOne.hurewiczHomologyAddEquiv_ofMul_of_mk] at hx ⊢
+    HurewiczOne.exists_contMDiff_periodic_loopClass_eq (J := IB) ⊤ b₀ x
   obtain rfl : γ 0 = b₀ := by simpa using (hq 0).symm
   obtain ⟨Φ, hΦ⟩ := (MapFiber.Atlas.hasSymplecticTrivializationsAlongLoops_def ..).1 hL γ hγ hγp
-  exact (key hγ hγp hq hΦ).1 (ht hγ hγp hq hx hΦ)
+  exact (loopTransgression_mk_mem_fluxGroup_iff_mem_ker hA hG hσ hL hτ hr _ hγ hγp hq hΦ).1
+    (ht hγ hγp hq hx hΦ)
 
 /-- **A lift of the flux homomorphism puts torsion loop transgressions in the flux group.** Let
 `A` be a smooth atlas of `proj : M → B`, over a path-connected base, whose coordinate changes
