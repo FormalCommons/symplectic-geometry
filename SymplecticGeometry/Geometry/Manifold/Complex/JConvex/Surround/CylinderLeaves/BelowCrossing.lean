@@ -133,10 +133,8 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_le_add {w_Q δ a : ℝ} (hw_Q : 0 
     IsConvexShapeOverRAt
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R := by
   -- Near `R`, the profile is `P (· - R_p u)`, as `S` vanishes below `R_s u`.
-  have he : (fun R' ↦ P (R' - R_p u) + S (R' - R_s u)) =ᶠ[𝓝 R] fun R' ↦ P (R' - R_p u) := by
-    filter_upwards [Iio_mem_nhds hRs] with R' hR'
-    rw [hS (mem_Iic.2 (by linarith [mem_Iio.1 hR'])), Pi.zero_apply, add_zero]
-  have hSR : S (R - R_s u) = 0 := hS (mem_Iic.2 (by linarith))
+  have he := cylinderProfile_eventuallyEq_of_lt (P := P) (R_p := R_p u) hS hRs
+  have hSR := cylinderProfile_eq_of_le (P := P) (R_p := R_p u) hS hRs.le
   have hd : deriv (fun R' ↦ P (R' - R_p u) + S (R' - R_s u)) R = deriv P (R - R_p u) := by
     rw [he.deriv_eq, deriv_comp_sub_const]
   have hdd : iteratedDeriv 2 (fun R' ↦ P (R' - R_p u) + S (R' - R_s u)) R =
@@ -146,13 +144,13 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_le_add {w_Q δ a : ℝ} (hw_Q : 0 
   refine isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_le (δ := δ) hw_Q c hV h hc hcδ
     ?_ ?_ ?_ ?_ ?_ hR₄₀
   · simpa [hSR] using hP₀ (R - R_p u)
-  · rw [hSR, add_zero]
+  · rw [hSR]
     linarith [hP (show R - R_p u ≤ a by linarith)]
   · rw [hd]
     exact hP.deriv_nonneg
   · rw [hd]
     exact (hdP (by linarith : R - R_p u ≤ a)).trans_eq (hdPa (mem_Ici.2 le_rfl))
-  · rw [hdd, hSR, add_zero]
+  · rw [hdd, hSR]
     exact hddP _
 
 end SymplecticGeometry
