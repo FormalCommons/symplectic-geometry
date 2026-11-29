@@ -59,13 +59,13 @@ complex conjugation.
   `Module.End.spectralSubspace_smul_one_sub`: the same for `c • 1 - A` and `c - S`. Both are
   cases of `Module.End.spectralSubspace_smul_add_smul_one`, for `a • A + c • 1` with real
   `a ≠ 0`, and the preimage of `S` under `z ↦ a * z + c`.
-* `Module.End.spectralSubspace_smul_add_smul_one_eq_top_of_starConvex`: if `S` is star-convex
-  about a real `c` and `A` has spectral subspace `⊤` for `S`, so has every convex combination of
-  `A` and `c • 1`; the case `a = 0` is `Module.End.spectralSubspace_smul_one_eq_top`. For real
-  matrices, `Matrix.spectralSubspace_toLin'_one_sub_smul_sub_smul_one_re_neg` (the segment from a
-  matrix with eigenvalues of negative real part to `-1`) and
-  `Matrix.spectralSubspace_toLin'_smul_re_mem_Ioo` (the segment from `0` to a matrix with
-  eigenvalues of real part in `(a, b)`, `a < 0 < b`).
+* `Module.End.spectralSubspace_le_smul_add_smul_one_of_starConvex`: if `S` is star-convex about
+  a real `c`, the spectral subspace of `A` for `S` lies in that of every convex combination of `A`
+  and `c • 1`; the case `a = 0` uses `Module.End.spectralSubspace_smul_one_eq_top`. Hence
+  `Module.End.spectralSubspace_smul_add_smul_one_eq_top_of_starConvex`, and for real matrices
+  `Matrix.spectralSubspace_toLin'_one_sub_smul_sub_smul_one_eq_top` (the segment from a matrix
+  with eigenvalues of negative real part to `-1`) and `Matrix.spectralSubspace_toLin'_smul_eq_top`
+  (the segment from `0` to a matrix with eigenvalues of real part in `(a, b)`, `a < 0 < b`).
 * `Module.End.spectralSubspace_restrict`: for the restriction of `A` to an invariant submodule,
   the spectral subspace is the preimage of that of `A`; in particular the restriction of `A` to
   its spectral subspace for `S` has spectral subspace `⊤` for `S`
@@ -82,6 +82,8 @@ real polynomial along a conjugation-stable set (`Polynomial.exists_eq_mul_of_for
 
 * K. Hoffman and R. Kunze, *Linear Algebra*, 2nd ed., Prentice-Hall, 1971, §6.8 (the primary
   decomposition theorem).
+* [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
+  Proposition 12.12 (the segments to `-1` and to `0`).
 -/
 
 public section
@@ -399,23 +401,31 @@ theorem spectralSubspace_smul_one_eq_top {c : ℝ} (hc : (c : ℂ) ∈ S) :
   · rwa [show z = c from sub_eq_zero.1 (by simpa using hz)]
   · simp [Algebra.algebraMap_eq_smul_one]
 
-/-- Let `S` be star-convex about a real number `c`. If the spectral subspace of `A` for `S` is the
-whole space, then so is that of the convex combination `a • A + b • (c • 1)` (written
-`a • A + (b * c) • 1`) for `a, b ≥ 0` with `a + b = 1`: its eigenvalues `a z + b c` stay in `S`. -/
-theorem spectralSubspace_smul_add_smul_one_eq_top_of_starConvex {c : ℝ}
-    (hS : StarConvex ℝ (c : ℂ) S) (hA : A.spectralSubspace S = ⊤) {a b : ℝ} (ha : 0 ≤ a)
-    (hb : 0 ≤ b) (hab : a + b = 1) :
-    (a • A + (b * c) • 1).spectralSubspace S = ⊤ := by
+/-- Let `S` be star-convex about a real number `c`. The spectral subspace of `A` for `S` lies in
+that of the convex combination `a • A + b • (c • 1)` (written `a • A + (b * c) • 1`) for
+`a, b ≥ 0` with `a + b = 1`. -/
+theorem spectralSubspace_le_smul_add_smul_one_of_starConvex {c : ℝ}
+    (hS : StarConvex ℝ (c : ℂ) S) (A : Module.End ℝ V) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hab : a + b = 1) :
+    A.spectralSubspace S ≤ (a • A + (b * c) • 1).spectralSubspace S := by
   rcases ha.lt_or_eq with ha | rfl
-  · rw [spectralSubspace_smul_add_smul_one A ha.ne', eq_top_iff, ← hA]
+  · rw [spectralSubspace_smul_add_smul_one A ha.ne']
     refine spectralSubspace_mono fun z hz => ?_
     simpa [Complex.real_smul, add_comm] using hS hz hb ha.le (by linarith)
   · rcases S.eq_empty_or_nonempty with rfl | hne
-    · rw [spectralSubspace_empty] at hA
-      rw [eq_top_iff, ← hA]
-      exact bot_le
-    · rw [zero_smul, zero_add, show b = 1 by linarith, one_mul]
-      exact spectralSubspace_smul_one_eq_top (hS.mem hne)
+    · simp
+    · rw [zero_smul, zero_add, show b = 1 by linarith, one_mul,
+        spectralSubspace_smul_one_eq_top (hS.mem hne)]
+      exact le_top
+
+/-- Let `S` be star-convex about a real number `c`. If the spectral subspace of `A` for `S` is the
+whole space, then so is that of the convex combination `a • A + (b * c) • 1` for `a, b ≥ 0` with
+`a + b = 1`. -/
+theorem spectralSubspace_smul_add_smul_one_eq_top_of_starConvex {c : ℝ}
+    (hS : StarConvex ℝ (c : ℂ) S) (hA : A.spectralSubspace S = ⊤) {a b : ℝ} (ha : 0 ≤ a)
+    (hb : 0 ≤ b) (hab : a + b = 1) :
+    (a • A + (b * c) • 1).spectralSubspace S = ⊤ :=
+  top_le_iff.1 (hA ▸ spectralSubspace_le_smul_add_smul_one_of_starConvex hS A ha hb hab)
 
 /-- For a set `S` of complex numbers stable under complex conjugation, the spectral subspaces of
 `A` for `S` and for its complement are complementary. -/
@@ -472,7 +482,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- If all complex eigenvalues of a real square matrix `C` have negative real part, then so do
 those of `(1 - s) • C - s • 1` for `s ∈ [0, 1]`, the segment from `C` to `-1`. -/
-theorem spectralSubspace_toLin'_one_sub_smul_sub_smul_one_re_neg {C : Matrix ι ι ℝ}
+theorem spectralSubspace_toLin'_one_sub_smul_sub_smul_one_eq_top {C : Matrix ι ι ℝ}
     (hC : spectralSubspace (toLin' C) {z | z.re < 0} = ⊤) {s : ℝ} (hs : s ∈ Set.Icc 0 1) :
     spectralSubspace (toLin' ((1 - s) • C - s • 1)) {z | z.re < 0} = ⊤ := by
   have hS : StarConvex ℝ ((-1 : ℝ) : ℂ) {z : ℂ | z.re < 0} :=
@@ -485,7 +495,7 @@ theorem spectralSubspace_toLin'_one_sub_smul_sub_smul_one_re_neg {C : Matrix ι 
 
 /-- If all complex eigenvalues of a real square matrix `B` have real part in `(a, b)`, where
 `a < 0 < b`, then so do those of `t • B` for `t ∈ [0, 1]`, the segment from `0` to `B`. -/
-theorem spectralSubspace_toLin'_smul_re_mem_Ioo {B : Matrix ι ι ℝ} {a b : ℝ} (ha : a < 0)
+theorem spectralSubspace_toLin'_smul_eq_top {B : Matrix ι ι ℝ} {a b : ℝ} (ha : a < 0)
     (hb : 0 < b) (hB : spectralSubspace (toLin' B) {z | z.re ∈ Set.Ioo a b} = ⊤) {t : ℝ}
     (ht : t ∈ Set.Icc 0 1) :
     spectralSubspace (toLin' (t • B)) {z | z.re ∈ Set.Ioo a b} = ⊤ := by
