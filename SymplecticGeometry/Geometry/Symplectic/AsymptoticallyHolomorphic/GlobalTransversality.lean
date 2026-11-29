@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakSection
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.CentreSum
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LocalTransversality
@@ -76,7 +77,7 @@ For one colour, the changes of chart of `ChartChange.lean` turn the global bound
 hypotheses of the local correction at each centre
 (`exists_forall_jetNormAt_le_of_forall_jetNorm_le`). Near a centre `x ∈ T`, the corrections at the
 other centres are at rescaled distance at least `R - 2` and form a Gaussian tail
-(`exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`, in `PeakSection.lean`), and at every point
+(`exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`, in `CentreSum.lean`), and at every point
 the whole sum has `1`-jet norm `O(δ)`.
 Both effects on the transversality quantity are bounded by
 `abs_transversalityQuantity_add_sub_le_jetNorm`.

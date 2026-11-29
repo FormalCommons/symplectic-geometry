@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakSection
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.CentreSum
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
@@ -67,7 +68,7 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
   `RescaledUnitaryCharts.eventually_contDiffAt_reading_and_dbarReading_sum_quadraticPeakSection`:
   the bounds and smoothness of sums `∑ x ∈ S, D.quadraticPeakSection k x (w x)` over sets of
   centres of polynomial counting, the counterparts of those of `affinePeakSection`. They apply
-  the lemmas of `PeakSection.lean` for any family of sections with Gaussian bounds at each centre,
+  the lemmas of `CentreSum.lean` for any family of sections with Gaussian bounds at each centre,
   such as `RescaledUnitaryCharts.exists_jetNorm_sum_le_of_forall_jetNorm_le`, to the bounds at
   one centre above.
 
