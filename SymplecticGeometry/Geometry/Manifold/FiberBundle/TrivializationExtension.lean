@@ -6,7 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
+public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 public import TauCeti.Geometry.Diffeomorphism.Topology
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
+import SymplecticGeometry.Geometry.Diffeomorphism.SmoothFamily
 import SymplecticGeometry.Geometry.Diffeomorphism.Smoothing
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
@@ -38,9 +41,20 @@ set, and enlarges its base set, keeping the three properties.
   `Diffeomorph.exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends` extends it to the whole plane,
   and twisting `e₀` by that extension gives a trivialization that agrees with `e` near the sides,
   so the two glue.
+* For any `K`, a chart `A.trivAt b` glues to `e` over a compact set `C` of its base set that
+  meets a closed set `S ⊆ e.baseSet` in finitely many points, provided that for any two of these
+  points `q, q'` the element `(g q')⁻¹ * g q` of `K`, `g` being the coordinate change from the
+  chart to `e`, is the final map of a diffeotopy in `K`. Around each point `q` the coordinate
+  change is cut down to a chart ball (`Diffeomorph.exists_contMDiff_family_eqOn_mul_inv_chartBall`),
+  and the constants `g q` on disjoint closed neighbourhoods are joined into one smooth family
+  through the diffeotopies
+  (`TauCeti.Diffeotopy.exists_contMDiff_family_eqOn_final_of_pairwise_disjoint`). Twisting the
+  chart by the product of these families gives a trivialization equal to `e` on a neighbourhood
+  `N` of the finitely many points, and two trivializations that agree over such an `N` glue
+  over open sets that meet only in `N`.
 
-These are the steps of a handle induction at the cells of index `0` and, on a surface, of
-index `1`, as in `SymplecticGeometry.exists_trivialization_union_descendingArcs`.
+The first three are the steps of a handle induction at the cells of index `0` and, on a surface,
+of index `1`, as in `SymplecticGeometry.exists_trivialization_union_descendingArcs`.
 
 ## Main results
 
@@ -51,6 +65,12 @@ index `1`, as in `SymplecticGeometry.exists_trivialization_union_descendingArcs`
   to the base set of such a trivialization over a neighbourhood of a closed set.
 * `SymplecticGeometry.exists_trivialization_union_square`: adding the square of a chart that
   meets the set only in two opposite sides.
+* `SymplecticGeometry.exists_trivialization_union_of_eqOn`: gluing two such trivializations
+  over a closed set and a compact set when they agree over an open set containing the
+  intersection.
+* `SymplecticGeometry.exists_trivialization_union_of_inter_finite`: gluing a chart of `A` to
+  such a trivialization along a compact set that meets the covered closed set in finitely many
+  points.
 
 ## References
 
@@ -175,6 +195,164 @@ theorem exists_trivialization_union_of_finite [RegularSpace B]
     exact (insert_subset_insert (union_subset_union_right S subset_closure)).trans h₂
 
 end Points
+
+section InterFinite
+
+/-- **Gluing two trivializations that agree near the overlap.** Let `e` and `e₁` be
+trivializations of `p` over a regular space `B`, smooth with smooth inverses and with coordinate
+changes with the charts of `A` in `K`. Let `S ⊆ e.baseSet` be closed and `C ⊆ e₁.baseSet` compact,
+and suppose that `e` and `e₁` agree over an open set `N` containing `S ∩ C`. Then some
+trivialization with the same properties has a base set containing `S ∪ C`. -/
+theorem exists_trivialization_union_of_eqOn [RegularSpace B] {S C N : Set B} (hS : IsClosed S)
+    (hC : IsCompact C) (hN : IsOpen N) (hSCN : S ∩ C ⊆ N) {e e₁ : Trivialization Z p}
+    (hSe : S ⊆ e.baseSet) (hCe₁ : C ⊆ e₁.baseSet) (heq : EqOn e e₁ (p ⁻¹' N))
+    (he : e.IsContMDiffCoordChangeMem I J A K) (he₁ : e₁.IsContMDiffCoordChangeMem I J A K) :
+    ∃ e' : Trivialization Z p, S ∪ C ⊆ e'.baseSet ∧ e'.IsContMDiffCoordChangeMem I J A K := by
+  -- Disjoint open sets `P ⊇ C` and `Q ⊇ S \ N`; the two base sets cut down to `Q ∪ N` and
+  -- `P ∪ N` meet only in `N`.
+  obtain ⟨P, Q, hP, hQ, hCP, hSQ, hPQ⟩ := SeparatedNhds.of_isCompact_isClosed hC (hS.sdiff hN)
+    (disjoint_left.2 fun x hxC hxS ↦ hxS.2 (hSCN ⟨hxS.1, hxC⟩))
+  have hU₁ : IsOpen (e.baseSet ∩ (Q ∪ N)) := e.open_baseSet.inter (hQ.union hN)
+  have hU₂ : IsOpen (e₁.baseSet ∩ (P ∪ N)) := e₁.open_baseSet.inter (hP.union hN)
+  have heq' : EqOn e e₁ (p ⁻¹' ((e.baseSet ∩ (Q ∪ N)) ∩ (e₁.baseSet ∩ (P ∪ N)))) := by
+    rintro y ⟨⟨-, hyQ | hyN⟩, -, hyP | hyN'⟩
+    · exact (disjoint_left.1 hPQ hyP hyQ).elim
+    · exact heq hyN'
+    · exact heq hyN
+    · exact heq hyN
+  refine ⟨e.glueOfEqOn e₁ hU₁ hU₂ inter_subset_left inter_subset_left heq', ?_,
+    he.glueOfEqOn hU₁ hU₂ inter_subset_left inter_subset_left heq' he₁⟩
+  rw [Trivialization.glueOfEqOn_baseSet]
+  rintro x (hx | hx)
+  · refine Or.inl ⟨hSe hx, ?_⟩
+    by_cases hxN : x ∈ N
+    · exact Or.inr hxN
+    · exact Or.inl (hSQ ⟨hx, hxN⟩)
+  · exact Or.inr ⟨hCe₁ hx, Or.inl (hCP hx)⟩
+
+/-- **Gluing a chart to a trivialization along finitely many points.** Let `p` have a smooth atlas
+`A` with structure group `K`, over a Hausdorff, σ-compact, finite-dimensional manifold `B` without
+boundary. Let `e` be a trivialization of `p`, smooth with a smooth inverse and with coordinate
+changes with the charts of `A` in `K`, whose base set contains a closed set `S`. Let `C` be a
+compact set in the base set of the chart `A.trivAt b` with `S ∩ C` finite, and let `g : B → K`
+agree on `S ∩ C` with the coordinate changes from `A.trivAt b` to `e`. Suppose that for all
+`q, q' ∈ S ∩ C` the diffeomorphism `(g q')⁻¹ * g q` is the final map of a diffeotopy whose time
+slices lie in `K`. Then some trivialization with the same three properties has a base set
+containing `S ∪ C`. -/
+theorem exists_trivialization_union_of_inter_finite [T2Space B] [FiniteDimensional ℝ F]
+    [J.Boundaryless] [IsManifold J ∞ B] [SigmaCompactSpace B] (hA : A.IsContMDiff ∞ J IZ I)
+    (hAK : A.HasStructureGroup K) {S C : Set B} (hS : IsClosed S) (hC : IsCompact C) {b : B}
+    (hCb : C ⊆ (A.trivAt b).baseSet) (hSC : (S ∩ C).Finite) (e : Trivialization Z p)
+    (hSe : S ⊆ e.baseSet) (he : e.IsContMDiffCoordChangeMem I J A K) (g : B → K)
+    (hg : ∀ x ∈ S ∩ C, ⇑(g x : Z ≃ₘ⟮IZ, IZ⟯ Z) = (A.trivAt b).coordChange e x)
+    (hΘ : ∀ q ∈ S ∩ C, ∀ q' ∈ S ∩ C, ∃ Θ : TauCeti.Diffeotopy IZ ∞ Z,
+      (∀ t, Θ.timeSlice t ∈ K) ∧ Θ.final = ((g q')⁻¹ * g q : K)) :
+    ∃ e' : Trivialization Z p, S ∪ C ⊆ e'.baseSet ∧ e'.IsContMDiffCoordChangeMem I J A K := by
+  classical
+  have := J.locallyCompactSpace
+  have := ChartedSpace.locallyCompactSpace G B
+  set e₀ := A.trivAt b
+  have he₀ := hA.isContMDiffCoordChangeMem_trivAt hAK b
+  set T := S ∩ C
+  have := hSC.to_subtype
+  rcases T.eq_empty_or_nonempty with hT | ⟨q₀, hq₀⟩
+  · exact exists_trivialization_union_of_eqOn hS hC isOpen_empty hT.le hSe hCb
+      (fun _ h ↦ h.elim) he he₀
+  -- The coordinate change from `e₀` to `e`, a smooth family `k` in `K` equal to `g` on `T`.
+  obtain ⟨k, hk, hks, hks'⟩ := he₀.exists_coe_eq_coordChange_contMDiffOn he
+  have hTU : T ⊆ e₀.baseSet ∩ e.baseSet := fun x hx ↦ ⟨hCb hx.2, hSe hx.1⟩
+  have hkg (x : B) (hx : x ∈ T) : k x = g x :=
+    Subtype.ext <| DFunLike.coe_injective ((hk x (hTU hx)).1.trans (hg x hx).symm)
+  -- Around each `q ∈ T`, a closed neighbourhood `D q` in both base sets, the `D q` pairwise
+  -- disjoint, and a radius `r q` with `chartBall J q (2 * r q) ⊆ D q`.
+  obtain ⟨U, hU, hUd⟩ := hSC.t2_separation
+  have key (q : T) : ∃ D : Set B, IsClosed D ∧ D ⊆ U q ∩ (e₀.baseSet ∩ e.baseSet) ∧
+      ∃ r > 0, Metric.ball (extChartAt J (q : B) q) (2 * r) ⊆ (extChartAt J (q : B)).target ∧
+        (chartBall J (q : B) (2 * r) : Set B) ⊆ D := by
+    obtain ⟨D, hDq, hD, hDU⟩ := exists_mem_nhds_isClosed_subset <|
+      ((hU q).2.inter (e₀.open_baseSet.inter e.open_baseSet)).mem_nhds ⟨(hU q).1, hTU q.property⟩
+    obtain ⟨r, hr, hrt, hrD⟩ := exists_chartBall_subset J hDq
+    refine ⟨D, hD, hDU, r / 2, by positivity, ?_, ?_⟩ <;> rw [mul_div_cancel₀ _ two_ne_zero]
+    · simpa [J.range_eq_univ] using hrt
+    · exact hrD
+  choose D hD hDU r hr h2r hrD using key
+  have hDd : Pairwise fun q q' : T ↦ Disjoint (D q) (D q') := fun q q' hqq' ↦
+    (hUd q.property q'.property (Subtype.coe_ne_coe.2 hqq')).mono ((hDU q).trans inter_subset_left)
+      ((hDU q').trans inter_subset_left)
+  have hrD' (q : T) : (chartBall J (q : B) (r q) : Set B) ⊆ D q := fun x hx ↦ hrD q <|
+    (mem_chartBall_iff J).2 ⟨((mem_chartBall_iff J).1 hx).1,
+      Metric.ball_subset_ball (by linarith [hr q]) ((mem_chartBall_iff J).1 hx).2⟩
+  -- The families `c q`, equal to `k x * (k q)⁻¹` on `chartBall J q (r q)` and to `1` outside
+  -- `chartBall J q (2 * r q)`.
+  have cut (q : T) := Diffeomorph.exists_contMDiff_family_eqOn_mul_inv_chartBall k hks hks'
+    (hr q) (h2r q) ((hrD q).trans ((hDU q).trans inter_subset_right))
+  choose c hc hc' hcq hc1 using cut
+  -- A family `ψ` equal to `(g q₀)⁻¹ * g q` on each `D q`.
+  choose Θ hΘK hΘf using fun q : T ↦ hΘ q q.property q₀ hq₀
+  obtain ⟨ψ, hψ, hψ', hψf⟩ :=
+    TauCeti.Diffeotopy.exists_contMDiff_family_eqOn_final_of_pairwise_disjoint (IN := J) K Θ hΘK
+      hD hDd
+  -- The twisting family `G x = (∏ q, c q x) * (g q₀ * ψ x)`.
+  have := Fintype.ofFinite T
+  let l := (Finset.univ : Finset T).toList
+  let G : B → K := fun x ↦ (l.map (c · x)).prod * (g q₀ * ψ x)
+  -- `G` and its pointwise inverse, as products of jointly smooth families of diffeomorphisms.
+  let P : B → Z ≃ₘ⟮IZ, IZ⟯ Z := fun x ↦ (l.map fun q ↦ (c q x : Z ≃ₘ⟮IZ, IZ⟯ Z)).prod
+  let P' : B → Z ≃ₘ⟮IZ, IZ⟯ Z := fun x ↦ (l.map fun q ↦ (c q x : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹).reverse.prod
+  let R : B → Z ≃ₘ⟮IZ, IZ⟯ Z := fun x ↦ (g q₀ : Z ≃ₘ⟮IZ, IZ⟯ Z) * ψ x
+  let R' : B → Z ≃ₘ⟮IZ, IZ⟯ Z := fun x ↦ (ψ x : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ * (g q₀ : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹
+  have hcoe (x : B) : (G x : Z ≃ₘ⟮IZ, IZ⟯ Z) = P x * R x := by
+    simp [G, P, R, List.map_map, Function.comp_def]
+  have hcoe' (x : B) : ((G x)⁻¹ : Z ≃ₘ⟮IZ, IZ⟯ Z) = R' x * P' x := by
+    simp only [hcoe, P, P', R, R', mul_inv_rev, List.prod_inv_reverse, List.map_map,
+      Function.comp_def]
+  have hconst (h : Z ≃ₘ⟮IZ, IZ⟯ Z) :
+      ContMDiff (J.prod IZ) IZ ∞ fun x : B × Z ↦ (fun _ : B ↦ h) x.1 x.2 :=
+    h.contMDiff.comp contMDiff_snd
+  have hP : ContMDiff (J.prod IZ) IZ ∞ fun x : B × Z ↦ P x.1 x.2 :=
+    (Diffeomorph.contMDiff_list_prod_apply (l.map fun q x ↦ (c q x : Z ≃ₘ⟮IZ, IZ⟯ Z))
+      fun _ hf ↦ by obtain ⟨q, -, rfl⟩ := List.mem_map.1 hf; exact hc q).congr fun x ↦ by
+        simp [P, List.map_map, Function.comp_def]
+  have hP' : ContMDiff (J.prod IZ) IZ ∞ fun x : B × Z ↦ P' x.1 x.2 :=
+    (Diffeomorph.contMDiff_list_prod_apply (l.map fun q x ↦ (c q x : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹).reverse
+      fun _ hf ↦ by
+        obtain ⟨q, -, rfl⟩ := List.mem_map.1 (List.mem_reverse.1 hf); exact hc' q).congr fun x ↦ by
+        simp [P', List.map_map, List.map_reverse, Function.comp_def]
+  have hG : ContMDiff (J.prod IZ) IZ ∞ fun x : B × Z ↦ (G x.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) x.2 :=
+    (Diffeomorph.contMDiff_mul_apply hP (Diffeomorph.contMDiff_mul_apply
+      (f := fun _ ↦ (g q₀ : Z ≃ₘ⟮IZ, IZ⟯ Z)) (g := fun x ↦ (ψ x : Z ≃ₘ⟮IZ, IZ⟯ Z)) (hconst _)
+      hψ)).congr fun x ↦ by rw [hcoe]
+  have hG' : ContMDiff (J.prod IZ) IZ ∞ fun x : B × Z ↦ (G x.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ x.2 :=
+    (Diffeomorph.contMDiff_mul_apply (Diffeomorph.contMDiff_mul_apply
+      (f := fun x ↦ (ψ x : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹) (g := fun _ ↦ (g q₀ : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹) hψ'
+      (hconst _)) hP').congr fun x ↦ by rw [hcoe']
+  -- On `chartBall J q (r q)` the twisting family is the coordinate change `k`.
+  have hGk (q : T) (x : B) (hx : x ∈ chartBall J (q : B) (r q)) : G x = k x := by
+    have hprod : (l.map (c · x)).prod = c q x ^ 1 := by
+      refine (List.prod_map_eq_pow_single q _ fun q' hq' _ ↦ hc1 q' x fun hx' ↦ ?_).trans ?_
+      · exact disjoint_left.1 (hDd hq'.symm) (hrD' q hx) (hrD q' hx')
+      · exact congrArg _ (@List.count_eq_one_of_mem _ instBEqOfDecidableEq _ _ _
+          (Finset.nodup_toList _) (Finset.mem_toList.2 (Finset.mem_univ q)))
+    have hψx : ψ x = (g q₀)⁻¹ * g q :=
+      Subtype.ext ((hψf q (hrD' q hx)).trans (hΘf q))
+    simp only [G, hprod, pow_one, hcq q hx, hψx, ← hkg q q.property]
+    group
+  -- Twisting `e₀` by `G` gives a trivialization that agrees with `e` near `T`.
+  obtain ⟨e₁, he₁base, he₁apply, he₁⟩ :=
+    exists_trivialization_twist e₀ he₀ G hG.contMDiffOn hG'.contMDiffOn
+  set N := ⋃ q : T, (chartBall J (q : B) (r q) : Set B)
+  have hN : IsOpen N := isOpen_iUnion fun q ↦ (chartBall J (q : B) (r q)).isOpen
+  have hTN : T ⊆ N := fun q hq ↦ mem_iUnion.2 ⟨⟨q, hq⟩, mem_chartBall_self J q (hr _)⟩
+  have heq : EqOn e e₁ (p ⁻¹' N) := by
+    intro y hy
+    obtain ⟨q, hq⟩ := mem_iUnion.1 hy
+    have hy' := (hDU q).trans inter_subset_right (hrD' q hq)
+    have hy₁ : y ∈ e₁.source := e₁.mem_source.2 (he₁base ▸ hy'.1)
+    rw [he₁apply y hy₁, hGk q _ hq, (hk _ hy').1, Trivialization.coordChange_apply_snd _ _ hy'.1]
+    exact Prod.ext (e.coe_fst' hy'.2) rfl
+  exact exists_trivialization_union_of_eqOn hS hC hN hTN hSe (he₁base ▸ hCb) heq he he₁
+
+end InterFinite
 
 section Square
 

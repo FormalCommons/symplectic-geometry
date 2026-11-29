@@ -4218,7 +4218,7 @@ involves the second derivatives of `s`, which degree one cannot move.
 of `exists_local_correction`:
 
 ```lean
-theorem exists_local_correction_del [Nonempty ι] (hg) (hα) (hρ₀ : 0 < ρ₀) (B : ℝ) :
+theorem exists_local_correction_del [Nonempty ι] (hα) (hJ) (hρ₀ : 0 < ρ₀) (B : ℝ) :
     ∃ r₁ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
       ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y),
         (∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ 3 (D.reading k x s) z ∧
