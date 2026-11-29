@@ -365,10 +365,8 @@ theorem eventually_mul_rpow_neg_half_le_div_log_pow (C : ℝ) {ρ₀ : ℝ} (hρ
     rw [one_div]
     exact (one_lt_inv₀ hδ).2 hδ1
   filter_upwards [Real.eventually_mul_rpow_neg_half_lt C hε, Filter.eventually_ge_atTop k₀,
-    ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 6)).comp
-      tendsto_natCast_atTop_atTop).eventually_gt_atTop 1,
-    ((Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop
-      hρ₀).eventually_gt_atTop 1] with k hC hk h6 hρ
+    Real.eventually_lt_rpow 1 (by norm_num : (0 : ℝ) < 1 / 6), Real.eventually_lt_mul_sqrt 1 hρ₀]
+    with k hC hk h6 hρ
   exact ⟨hC.le, hk, h6, hρ⟩
 
 namespace RescaledUnitaryCharts

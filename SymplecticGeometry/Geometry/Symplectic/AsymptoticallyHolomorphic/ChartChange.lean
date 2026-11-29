@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FrameChange
+import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
 /-!
@@ -612,10 +613,7 @@ theorem exists_forall_jetNormAt_le_jetNorm_of_mem_ball [T2Space M] [I.Boundaryle
   -- On the ball of radius `R`, `d_k(x, y) ≤ √(3/2) * |R|`.
   set Q : ℝ := (1 + √(3 / 2) * |R|) ^ r
   refine ⟨(C₁ + C₂) * Q, by have := add_nonneg hC₁0 hC₂0; positivity, ?_⟩
-  have hρk : ∀ᶠ k : ℕ in Filter.atTop, |R| < ρ * √k :=
-    ((Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop
-      hρ).eventually_gt_atTop |R|
-  filter_upwards [hρk, Filter.eventually_ge_atTop k₀,
+  filter_upwards [Real.eventually_lt_mul_sqrt |R| hρ, Filter.eventually_ge_atTop k₀,
     D.eventually_forall_rescaledDist_symm_le hg hρ₀ R] with k hρk hk hdist x z hz s
   have hzR : ‖z‖ ≤ |R| := (mem_ball_zero_iff.1 hz).le.trans (le_abs_self R)
   have hball {ρ' : ℝ} (h : ρ ≤ ρ') : z ∈ ball (0 : StdSpace ι) (ρ' * √k) :=
