@@ -61,6 +61,8 @@ trivializations and the clutching map that `exists_diffeomorph_of_homotopic_clut
   smooth homotopy of Möbius maps (`SymplecticGeometry.exists_homotopy_circleMobiusHom_zpow_add_two`
   of `Sphere/Rotation.lean`), so `exists_diffeomorph_of_homotopic_clutching` applies, with the
   disc `‖z‖ < 1` and the collar `1 / 2 < ‖z‖ < 1`.
+* `SymplecticGeometry.Bundle.exists_diffeomorph_clutchingSphere_of_modEq`: the same when the two
+  numbers are only congruent modulo `2`, by steps of two.
 
 ## References
 
@@ -235,9 +237,7 @@ diffeomorphism over `M` between the charted total spaces of their sphere bundles
 theorem exists_diffeomorph_clutchingSphere_add_two (n : ℤ)
     (hφ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) ∞ φ.coord (range φ))
     [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ n).Fiber]
-    [(clutchingLineBundle φ n).IsContMDiff 𝓘(ℝ, EM) ∞]
-    [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ (n + 2)).Fiber]
-    [(clutchingLineBundle φ (n + 2)).IsContMDiff 𝓘(ℝ, EM) ∞] :
+    [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ (n + 2)).Fiber] :
     ∃ Φ : ManifoldTotalSpace (OnePoint ℂ)
         (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ n).Fiber ℂ) (OnePoint ℂ))
         ≃ₘ⟮𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ), 𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)⟯
@@ -246,6 +246,8 @@ theorem exists_diffeomorph_clutchingSphere_add_two (n : ℤ)
           (OnePoint ℂ)),
       ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
         ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+  have := isContMDiff_clutchingLineBundle (n := ∞) n hφ
+  have := isContMDiff_clutchingLineBundle (n := ∞) (n + 2) hφ
   obtain ⟨H, hH₀, hH₁, -, hH, hH'⟩ := exists_homotopy_circleMobiusHom_zpow_add_two n
   -- The collar `1 / 2 < ‖z‖ < 1` lies in both charts, and the phase of `φ` is smooth there.
   set A := φ '' {z | 1 / 2 < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1}
@@ -316,6 +318,48 @@ theorem exists_diffeomorph_clutchingSphere_add_two (n : ℤ)
       linarith [show ‖(z : ℂ)‖ ≤ 1 / 2 from hz]
   · rw [hcoord n hx.2, hH₀]
   · rw [hcoord (n + 2) hx.2, hH₁]
+
+/-- **The sphere bundles of clutching line bundles whose numbers have the same parity are
+isomorphic.** Let the coordinate of the coordinate disc `φ` be smooth on its range, and give every
+clutching line bundle of `φ` a smooth Hermitian metric. If `k ≡ k' [ZMOD 2]`, there is a
+diffeomorphism over `M` between the charted total spaces of the sphere bundles
+`P ×_{S¹} OnePoint ℂ` of the clutching line bundles of `φ` and `k` and of `φ` and `k'`. -/
+theorem exists_diffeomorph_clutchingSphere_of_modEq
+    (hφ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) ∞ φ.coord (range φ))
+    [∀ k, ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ k).Fiber]
+    {k k' : ℤ} (h : k ≡ k' [ZMOD 2]) :
+    ∃ Φ : ManifoldTotalSpace (OnePoint ℂ)
+        (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k).Fiber ℂ) (OnePoint ℂ))
+        ≃ₘ⟮𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ), 𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)⟯
+      ManifoldTotalSpace (OnePoint ℂ)
+        (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k').Fiber ℂ) (OnePoint ℂ)),
+      ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
+        ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+  -- Upwards, by steps of two.
+  have hup (m : ℕ) : ∀ k k' : ℤ, k' = k + 2 * m →
+      ∃ Φ : ManifoldTotalSpace (OnePoint ℂ)
+          (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k).Fiber ℂ) (OnePoint ℂ))
+          ≃ₘ⟮𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ), 𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)⟯
+        ManifoldTotalSpace (OnePoint ℂ)
+          (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k').Fiber ℂ) (OnePoint ℂ)),
+        ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
+          ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+    induction m with
+    | zero =>
+      intro k k' hk
+      obtain rfl : k' = k := by simpa using hk
+      exact ⟨Diffeomorph.refl _ _ _, fun _ ↦ rfl⟩
+    | succ m ih =>
+      intro k k' hk
+      obtain ⟨Φ₁, hΦ₁⟩ := ih k (k + 2 * m) rfl
+      obtain ⟨Φ₂, hΦ₂⟩ := exists_diffeomorph_clutchingSphere_add_two φ (k + 2 * m) hφ
+      obtain rfl : k' = k + 2 * m + 2 := by rw [hk]; push_cast; ring
+      exact ⟨Φ₁.trans Φ₂, fun y ↦ by rw [Diffeomorph.coe_trans, Function.comp_apply, hΦ₂, hΦ₁]⟩
+  obtain ⟨m, hm⟩ := Int.modEq_iff_dvd.1 h
+  rcases Int.eq_nat_or_neg m with ⟨j, rfl | rfl⟩
+  · exact hup j k k' (by linarith)
+  · obtain ⟨Φ, hΦ⟩ := hup j k' k (by linarith)
+    exact ⟨Φ.symm, fun y ↦ by rw [← hΦ, Diffeomorph.apply_symm_apply]⟩
 
 end AddTwo
 
