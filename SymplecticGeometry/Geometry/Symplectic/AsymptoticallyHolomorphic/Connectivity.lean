@@ -22,6 +22,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Metric
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartHessian
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.MorseBott
@@ -301,16 +302,9 @@ private theorem criticalHessian_add_criticalHessian_eq [I.Boundaryless]
         (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x w)
         (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x w) := by
     rw [(D.chart k x).criticalHessian_apply_eq_fderiv_fderiv (by simp) hsrc hg hcrit, hfg, hx0]
-  have hJv : stdComplexStructure ι (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x v) =
-      mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x (J x v) := by
-    have h : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph (D.chart k x x)
-        (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x v) =
-          mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x (J x v) := by
-      rw [J.chartPushforward_toOpenPartialHomeomorph]
-      exact (D.chart k x).pushforwardEndomorphism_mfderiv_apply J hsrc v
-    rw [hx0] at h
-    exact (D.chartPushforward_zero hk x _).symm.trans h
-  rw [hH, hH, hJv]
+  have hJv := D.mvfderiv_chart_apply_almostComplex hk x v
+  rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply] at hJv
+  rw [hH, hH, ← hJv]
 
 omit [FiniteDimensional ℝ E] [CompactSpace M] [∀ x, Nonempty (P x)]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
