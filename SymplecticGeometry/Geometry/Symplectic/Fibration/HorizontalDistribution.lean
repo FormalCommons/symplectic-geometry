@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed
 public import TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.Basic
+public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Kernel
@@ -19,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.PartitionO
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
+import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import TauCeti.Geometry.Manifold.Distribution.Submersion
 import TauCeti.Geometry.Symplectic.Manifold.Flat
 
@@ -55,6 +57,10 @@ of its three arguments are vertical.
 * `TauCeti.SmoothTwoForm.isVerticallyClosed_mpullback`: the pull-back of a two-form on the base
   is vertically closed, so adding it does not change vertical closedness
   (`isVerticallyClosed_add_mpullback_iff`).
+* `TauCeti.SmoothTwoForm.isVerticallyClosed_wedge_mpullback`: the wedge `proj^* b ∧ α` of the
+  pull-back of a one-form on the base with a one-form `α` whose exterior derivative vanishes on
+  pairs of vertical vectors is vertically closed, so adding a finite sum of such wedges keeps
+  vertical closedness (`TauCeti.SmoothTwoForm.IsVerticallyClosed.add_sum_wedge_mpullback`).
 * `TauCeti.RoughForm.IsVerticallyClosedOn.mpullback`: the pull-back of a form that is vertically
   closed on the image of a set, by a map whose derivative preserves vertical vectors, is
   vertically closed on that set.
@@ -377,6 +383,13 @@ theorem IsVerticallyClosed.smul (h : IsVerticallyClosed IB proj τ) (c : ℝ) :
   rw [Submodule.coe_smul, mextDeriv_smul, Pi.smul_apply,
     ContinuousAlternatingMap.smul_apply, isVerticallyClosed_iff.1 h x η₁ hη₁ η₂ hη₂ v, smul_zero]
 
+/-- A finite sum of vertically closed two-forms is vertically closed. -/
+theorem IsVerticallyClosed.sum {ι : Type*} {s : Finset ι} {f : ι → SmoothTwoForm IM M}
+    (h : ∀ k ∈ s, IsVerticallyClosed IB proj (f k)) :
+    IsVerticallyClosed IB proj (∑ k ∈ s, f k) :=
+  Finset.sum_induction _ _ (fun _ _ ↦ IsVerticallyClosed.add)
+    SmoothForm.isClosed_zero.isVerticallyClosed h
+
 /-- Adding a vertically closed two-form does not change vertical closedness. -/
 theorem IsVerticallyClosed.add_right_iff (h : IsVerticallyClosed IB proj τ₂) :
     IsVerticallyClosed IB proj (τ₁ + τ₂) ↔ IsVerticallyClosed IB proj τ₁ := by
@@ -406,6 +419,41 @@ theorem isVerticallyClosed_add_mpullback_iff [IsManifold IB ∞ B]
     IsVerticallyClosed IB proj (τ + SmoothForm.mpullback proj hproj β) ↔
       IsVerticallyClosed IB proj τ :=
   (isVerticallyClosed_mpullback hproj β).add_right_iff
+
+/-- **Wedges with one-forms from the base are vertically closed.** Let `b` be a one-form on the
+base and `α` a one-form on `M` whose exterior derivative vanishes on every pair of vertical
+vectors, as it does when `α` pulls back to a closed form on every fibre. Then `proj^* b ∧ α` is
+vertically closed. By the Leibniz rule, `d (proj^* b ∧ α) = proj^* db ∧ α - proj^* b ∧ dα`; both
+`proj^* b` and `proj^* db` vanish as soon as one argument is vertical, and `dα` vanishes on the
+vertical pair. No closedness of `b` is needed, but the hypothesis on `α` is: on `(η₁, η₂, v)` the
+second term is, up to sign, `b (dproj v) * dα (η₁, η₂)`. -/
+theorem isVerticallyClosed_wedge_mpullback [IsManifold IB ∞ B] (hproj : ContMDiff IM IB ∞ proj)
+    (b : SmoothForm IB B ℝ 1) {α : SmoothForm IM M ℝ 1}
+    (hα : ∀ x, ∀ η₁ ∈ (mfderiv IM IB proj x).ker, ∀ η₂ ∈ (mfderiv IM IB proj x).ker,
+      mextDeriv α.val x ![η₁, η₂] = 0) :
+    IsVerticallyClosed IB proj (SmoothForm.wedge (SmoothForm.mpullback proj hproj b) α) := by
+  refine isVerticallyClosed_iff.2 fun x η₁ hη₁ η₂ hη₂ v ↦ ?_
+  -- Both `proj^* b` and `d (proj^* b) = proj^* db` are semibasic for `proj`.
+  have hb := RoughForm.isSemibasic_def.1 (SmoothForm.isSemibasic_mpullback hproj b) x
+  have hdb : RoughForm.IsSemibasicAt IB proj
+      (mextDeriv (SmoothForm.mpullback proj hproj b).val) x := by
+    rw [← mextDerivₗ_apply, SmoothForm.mextDerivₗ_mpullback]
+    exact RoughForm.isSemibasic_def.1 (SmoothForm.isSemibasic_mpullback hproj _) x
+  rw [SmoothForm.coe_wedge, SmoothForm.mextDeriv_wedge_apply, Fin.cast_refl, Function.comp_id,
+    hdb.wedge_apply_eq_zero_of_degree_two hη₁ hη₂ v,
+    hb.wedge_apply_eq_zero (fun u w hu hw ↦ hα x u hu w hw) hη₁ hη₂ v, smul_zero, add_zero]
+
+/-- Adding a finite sum `∑ k ∈ s, proj^* (b k) ∧ α k` of wedges of one-forms `b k` on the base
+with one-forms `α k` on `M` whose exterior derivatives vanish on pairs of vertical vectors keeps a
+two-form vertically closed. -/
+theorem IsVerticallyClosed.add_sum_wedge_mpullback [IsManifold IB ∞ B]
+    (h : IsVerticallyClosed IB proj τ) (hproj : ContMDiff IM IB ∞ proj) {ι : Type*}
+    (s : Finset ι) (b : ι → SmoothForm IB B ℝ 1) {α : ι → SmoothForm IM M ℝ 1}
+    (hα : ∀ k ∈ s, ∀ x, ∀ η₁ ∈ (mfderiv IM IB proj x).ker, ∀ η₂ ∈ (mfderiv IM IB proj x).ker,
+      mextDeriv (α k).val x ![η₁, η₂] = 0) :
+    IsVerticallyClosed IB proj
+      (τ + ∑ k ∈ s, SmoothForm.wedge (SmoothForm.mpullback proj hproj (b k)) (α k)) :=
+  h.add (IsVerticallyClosed.sum fun k hk ↦ isVerticallyClosed_wedge_mpullback hproj (b k) (hα k hk))
 
 section FiberInclusion
 
