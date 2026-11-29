@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.NearBottom
 
 /-!
@@ -22,34 +22,32 @@ A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), for th
 with `u₀ + η < u ≤ u_T`. There the radius `R_p u = smoothedMax w_R (R₀ u) (R_a u - a)` of the
 profile `P_u R = P (R - R_p u) + S (R - R_s u)` (`CylinderLeaves/Profile.lean`) is `R₀ u ≤ R_T`
 (`smoothedMax_sub_eqOn_Iic` and `exists_cylinderBendRadius`), and beyond `R_q` the leaf over `R`
-is the standard leaf `st u R = √(R² - u) / 8`, of slope below `1 / 8`
-(`SymplecticGeometry.deriv_sqrt_sq_sub_div_eight_lt`, from `hasDerivAt_sqrt_sq_sub_div_eight` of
-`CylinderLeaves/NearBottom.lean`) and at most `R / 8 + δ` for `u ≥ -64 δ²`
-(`SymplecticGeometry.sqrt_sq_sub_div_eight_le`). The leaf is
+is the standard leaf `st u R = √(R² - u) / 8`. The leaf is
 `ρ u R = smoothedMin w (st u R) (q u R)` with the curve `q = cylinderCurve w_Q c V Q P_u`
-(`CylinderLeaves/Curve.lean`).
+(`CylinderLeaves/Curve.lean`). The facts about the standard leaf and a second, arbitrary curve
+that this step uses are in `CylinderLeaves/NearBottom.lean`: the slope of `st u` is below `1 / 8`
+and `st u R ≤ R / 8 + δ` for `u ≥ -64 δ²`; the leaf is standard where both arguments of `q u`
+are at least `st u + 2 w`, and at most `C_L / 8 + δ` below `C_L`; the width hypotheses for
+`st u` and `q u`; and the signs of `∂ρ/∂R` and `∂ρ/∂u`.
 
 * `SymplecticGeometry.cylinderCurve_eq_smoothedMin_add`: `q u` is the smoothed minimum, of
   width `w_Q`, of `c u + Q + k₁` and `c u + P_u + k₂` for two constants `k₁, k₂ ∈ [0, δ / 100]`.
-* With the shifts, `q u` satisfies the criterion over `R` where it is less than `w` above `st u`
-  by `isConvexShapeOverRAt_smoothedMin_of_lt_add` (`Surround/ConvexShape/SmoothedMax.lean`), if
-  each of the two curves does wherever it is below `st u + 2 w`. That holds for `x + Q`, on the
-  gentle bend and the straight part of `Q`
-  (`SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left`), and
-  for `x + P_u`, on its sharp bend and its straight part, for a shift `x ≤ δ / 32 + δ / 100`
-  (`SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_right`).
+* `SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left` and
+  `SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_right`:
+  where it is below `st u + 2 w`, the curve `x + Q` satisfies the criterion over `R`, on the
+  gentle bend and the straight part of `Q`, and so does `x + P_u`, on its sharp bend and its
+  straight part, for a shift `x ≤ δ / 32 + δ / 100`.
 * `SymplecticGeometry.sqrt_sq_sub_div_eight_add_le_const_add_left` and
   `SymplecticGeometry.sqrt_sq_sub_div_eight_add_le_const_add_right`: from `C_L` on, both curves
   are at least `st u + 2 w`; then the leaf is `st u`
   (`SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq`).
-* `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_le`: below `C_L` the leaf is at most
-  `C_L / 8 + δ`; so it is standard wherever it is at least some `γ > C_L / 8 + δ`
-  (`SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq_of_le`).
-* `SymplecticGeometry.width_smoothedMin_sqrt_sq_sub_div_eight`: where `q u` is within `w` of
-  `st u`, the width hypotheses of `isConvexShapeOverRAt_smoothedMin` hold for `st u` and `q u`.
-* `SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg` and
-  `SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_neg`: `∂ρ/∂R ≥ 0` and `∂ρ/∂u < 0`,
-  by `min_deriv_le_deriv_smoothedMin` and `deriv_smoothedMin_le_max`.
+* `SymplecticGeometry.width_smoothedMin_const_add_add_const`: the width hypotheses for the two
+  arguments of `q u`, given `w_Q ≤ c u`, since the shifts `k₁`, `k₂` may be close to `0`.
+* `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_smoothedMin`: the
+  leaf `smoothedMin w (st u) (smoothedMin w_Q a b)` satisfies the criterion over `R`. It combines
+  `isConvexShapeOverRAt_smoothedMin_of_le_add` (`Surround/ConvexShape/SmoothedMax.lean`) for the
+  curve, at the points where it is at most `w` above `st u`, with
+  `isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight` of `NearBottom.lean` for the leaf.
 
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
@@ -93,14 +91,6 @@ theorem cylinderCurve_eq_smoothedMin_add {w_Q δ : ℝ} (hw_Q : 0 < w_Q) (hw_Qδ
     ring
 
 /-! ### The criterion over `R` -/
-
-/-- For `0 ≤ δ`, `0 ≤ R` and `-64 δ² ≤ u`, the standard leaf `√(R² - u) / 8` is at most
-`R / 8 + δ`. -/
-theorem sqrt_sq_sub_div_eight_le {δ u R : ℝ} (hδ : 0 ≤ δ) (hu : -(64 * δ ^ 2) ≤ u)
-    (hR : 0 ≤ R) : √(R ^ 2 - u) / 8 ≤ R / 8 + δ := by
-  have : √(R ^ 2 - u) ≤ R + 8 * δ := sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
-  linarith
-
 /-- **The criterion for `x + Q` below the standard leaf.** Let `0 < δ`, `w ≤ δ / 16`,
 `16 δ ≤ R_q ≤ R` and `-64 δ² ≤ u`. If `0 < x + Q R < √(R² - u) / 8 + 2 w`,
 `0 ≤ Q' R ≤ 1 / 2`, `Q'' R ≤ 1 / (2 R_q)` and `Q'' R ≤ 0` when `3 R_q < R`, then
@@ -189,95 +179,48 @@ theorem sqrt_sq_sub_div_eight_add_le_const_add_right {δ w u x a R_p R_s R_T R :
     linarith [hP₀ a]
   linarith [hS (R - R_s)]
 
-/-- For `0 < w`, `0 ≤ δ`, `0 ≤ R ≤ C_L` and `-64 δ² ≤ u`, the smoothed minimum of the standard
-leaf and any `g` is at most `C_L / 8 + δ` at `R`. -/
-theorem smoothedMin_sqrt_sq_sub_div_eight_le {δ w u g C_L R : ℝ} (hw : 0 < w) (hδ : 0 ≤ δ)
-    (hu : -(64 * δ ^ 2) ≤ u) (hR₀ : 0 ≤ R) (hR : R ≤ C_L) :
-    smoothedMin w (√(R ^ 2 - u) / 8) g ≤ C_L / 8 + δ := by
-  linarith [(smoothedMin_le_min hw (√(R ^ 2 - u) / 8) g).trans (min_le_left _ _),
-    sqrt_sq_sub_div_eight_le hδ hu hR₀]
+/-! ### The leaf over `R` -/
 
-/-- **The leaf is standard where both curves are far above it.** For `0 < w_Q ≤ 2 w`, if `a` and
-`b` are at least `√(R² - u) / 8 + 2 w`, the smoothed minimum of width `w` of the standard leaf
-and `smoothedMin w_Q a b` is the standard leaf. -/
-theorem smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq {w w_Q u R a b : ℝ} (hw_Q : 0 < w_Q)
-    (hw_Qw : w_Q ≤ 2 * w) (ha : √(R ^ 2 - u) / 8 + 2 * w ≤ a)
-    (hb : √(R ^ 2 - u) / 8 + 2 * w ≤ b) :
-    smoothedMin w (√(R ^ 2 - u) / 8) (smoothedMin w_Q a b) = √(R ^ 2 - u) / 8 := by
-  have hw : 0 < w := by linarith
-  refine smoothedMin_eq_left hw ?_
-  linarith [min_sub_le_smoothedMin hw_Q a b, le_min ha hb]
+/-- **The width hypotheses inside the curve.** Let `0 ≤ w_Q ≤ c`, `0 ≤ k₁`, `0 ≤ k₂` and
+`9 w_Q / 8 ≤ R`. If `0 ≤ Q R`, `0 ≤ P R`, `|Q' R| ≤ 1 / 2` and `|P' R| ≤ 7 / 4`, the width
+hypotheses of `isConvexShapeOverRAt_smoothedMin`, for the width `w_Q`, hold for `c + Q + k₁` and
+`c + P + k₂` at `R`. -/
+theorem width_smoothedMin_const_add_add_const {w_Q c k₁ k₂ R : ℝ} {Q P : ℝ → ℝ}
+    (hw_Q : 0 ≤ w_Q) (hc : w_Q ≤ c) (hk₁ : 0 ≤ k₁) (hk₂ : 0 ≤ k₂) (hR : 9 * w_Q / 8 ≤ R)
+    (hQ : 0 ≤ Q R) (hP : 0 ≤ P R) (hQ' : |deriv Q R| ≤ 1 / 2) (hP' : |deriv P R| ≤ 7 / 4) :
+    w_Q ≤ c + Q R + k₁ ∧ w_Q ≤ c + P R + k₂ ∧
+      w_Q * (|deriv (fun R ↦ c + Q R + k₁) R| + |deriv (fun R ↦ c + P R + k₂) R|) ≤ 2 * R := by
+  refine ⟨by linarith, by linarith, ?_⟩
+  rw [deriv_add_const, deriv_const_add, deriv_add_const, deriv_const_add]
+  nlinarith [mul_le_mul_of_nonneg_left (add_le_add hQ' hP') hw_Q]
 
-/-- **The hand-over leaves are standard where they are far from the axis.** Let `0 < w_Q ≤ 2 w`,
-`0 ≤ δ`, `-64 δ² ≤ u`, `0 ≤ R` and `C_L / 8 + δ < γ`, and let `a` and `b` be at least
-`√(R² - u) / 8 + 2 w` if `C_L ≤ R`. If the leaf `ρ = smoothedMin w (√(R² - u) / 8)
-(smoothedMin w_Q a b)` has `γ ≤ ρ`, it is the standard leaf. -/
-theorem smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq_of_le {δ w w_Q u R a b C_L γ : ℝ}
-    (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ 2 * w) (hδ : 0 ≤ δ) (hu : -(64 * δ ^ 2) ≤ u) (hR : 0 ≤ R)
-    (hγ : C_L / 8 + δ < γ)
-    (hab : C_L ≤ R → √(R ^ 2 - u) / 8 + 2 * w ≤ a ∧ √(R ^ 2 - u) / 8 + 2 * w ≤ b)
-    (h : γ ≤ smoothedMin w (√(R ^ 2 - u) / 8) (smoothedMin w_Q a b)) :
-    smoothedMin w (√(R ^ 2 - u) / 8) (smoothedMin w_Q a b) = √(R ^ 2 - u) / 8 := by
-  rcases le_total R C_L with hR' | hR'
-  · linarith [smoothedMin_sqrt_sq_sub_div_eight_le (g := smoothedMin w_Q a b)
-      (by linarith : 0 < w) hδ hu hR hR']
-  · exact smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq hw_Q hw_Qw (hab hR').1 (hab hR').2
-
-/-! ### Widths and derivatives of the leaf -/
-
-/-- For `u < 0`, the slope `R / √(R² - u) / 8` of the standard leaf is below
-`1 / 8`. -/
-theorem deriv_sqrt_sq_sub_div_eight_lt {u R : ℝ} (hu : u < 0) :
-    deriv (fun R ↦ √(R ^ 2 - u) / 8) R < 1 / 8 := by
-  have hpos : 0 < R ^ 2 - u := by nlinarith
-  have hRs : R < √(R ^ 2 - u) := lt_sqrt_of_sq_lt (by linarith)
-  rw [(hasDerivAt_sqrt_sq_sub_div_eight hpos.ne').deriv]
-  have : R / √(R ^ 2 - u) < 1 := (div_lt_one (sqrt_pos.2 hpos)).2 hRs
-  linarith
-
-/-- **The width hypotheses for the leaf.** Let `u < 0`, `0 < w`, `16 w ≤ √(-u)` and `2 w ≤ R`.
-Where `g` is within `w` of the standard leaf, with `0 ≤ g' R ≤ 7 / 4`, the width hypotheses of
-`isConvexShapeOverRAt_smoothedMin` hold for the standard leaf and `g` at `R`. -/
-theorem width_smoothedMin_sqrt_sq_sub_div_eight {w u R : ℝ} {g : ℝ → ℝ} (hu : u < 0)
-    (hw : 0 < w) (hwu : 16 * w ≤ √(-u)) (hR : 2 * w ≤ R) (hg : |g R - √(R ^ 2 - u) / 8| < w)
-    (hd : 0 ≤ deriv g R) (hd' : deriv g R ≤ 7 / 4) :
-    w ≤ √(R ^ 2 - u) / 8 ∧ w ≤ g R ∧
-      w * (|deriv (fun R ↦ √(R ^ 2 - u) / 8) R| + |deriv g R|) ≤ 2 * R := by
-  have hR₀ : 0 < R := by linarith
-  have hpos : 0 < R ^ 2 - u := by nlinarith
-  have hsu : √(-u) ≤ √(R ^ 2 - u) := sqrt_le_sqrt (by nlinarith)
-  have hst : w ≤ √(R ^ 2 - u) / 8 := by linarith
-  refine ⟨hst, by linarith [(abs_lt.1 hg).1], ?_⟩
-  have h₀ : 0 ≤ deriv (fun R ↦ √(R ^ 2 - u) / 8) R := by
-    rw [(hasDerivAt_sqrt_sq_sub_div_eight hpos.ne').deriv]
-    positivity
-  rw [abs_of_nonneg hd, abs_of_nonneg h₀]
-  nlinarith [deriv_sqrt_sq_sub_div_eight_lt (R := R) hu]
-
-/-- For `u < 0` and `0 ≤ R`, where `g` is differentiable with `0 ≤ g' R`, the smoothed minimum of
-the standard leaf and `g` is nondecreasing at `R`: both curves are. -/
-theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg {w u R : ℝ} {g : ℝ → ℝ} (hu : u < 0)
-    (hR : 0 ≤ R) (hg : DifferentiableAt ℝ g R) (hg' : 0 ≤ deriv g R) :
-    0 ≤ deriv (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8) (g R)) R := by
-  have hpos : 0 < R ^ 2 - u := by nlinarith
-  have hfd := hasDerivAt_sqrt_sq_sub_div_eight hpos.ne'
-  refine le_trans ?_ (min_deriv_le_deriv_smoothedMin hfd.differentiableAt hg)
-  rw [hfd.deriv]
-  exact le_min (by positivity) hg'
-
-/-- For `u < 0`, where `g · R` is differentiable at `u` with negative derivative, the smoothed
-minimum of the standard leaf `√(R² - u) / 8` and `g u R` is decreasing in `u` at `u`: both
-curves are. -/
-theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_neg {w u R : ℝ} {g : ℝ → ℝ → ℝ} (hu : u < 0)
-    (hg : DifferentiableAt ℝ (g · R) u) (hg' : deriv (g · R) u < 0) :
-    deriv (fun u ↦ smoothedMin w (√(R ^ 2 - u) / 8) (g u R)) u < 0 := by
-  have hpos : 0 < R ^ 2 - u := by nlinarith
-  have hfd : HasDerivAt (fun u ↦ √(R ^ 2 - u) / 8) (-1 / (2 * √(R ^ 2 - u)) / 8) u :=
-    (((hasDerivAt_id u).const_sub (R ^ 2)).sqrt hpos.ne').div_const 8
-  refine (deriv_smoothedMin_le_max hfd.differentiableAt hg).trans_lt ?_
-  rw [hfd.deriv]
-  have : 0 < √(R ^ 2 - u) := sqrt_pos.2 hpos
-  exact max_lt (by rw [neg_div, neg_div]; simp only [Left.neg_neg_iff]; positivity) hg'
+/-- **The leaf is a shape over `R`.** Let `u < 0`, `0 < w`, `16 w ≤ √(-u)`, `2 w ≤ R` and
+`0 < w_Q` with `3 w_Q / 2 < w`, and let `a`, `b` be `C²` at `R`. Suppose that each of `a`, `b`
+satisfies the criterion over `R` at `R` if it is below `√(R² - u) / 8 + 2 w` there, that the
+width hypotheses of `isConvexShapeOverRAt_smoothedMin` for the width `w_Q` hold for `a` and `b`
+if `|a R - b R| ≤ w_Q`, and that `a' R` and `b' R` lie in `[0, 7 / 4]` if the curve
+`q = smoothedMin w_Q a b` is within `w` of `√(R² - u) / 8` at `R`. Then the leaf
+`R ↦ smoothedMin w (√(R² - u) / 8) (q R)` satisfies the criterion over `R` at `R`. -/
+theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_smoothedMin {w w_Q u R : ℝ}
+    {a b : ℝ → ℝ} (hu : u < 0) (hw : 0 < w) (hwu : 16 * w ≤ √(-u)) (hR : 2 * w ≤ R)
+    (hw_Q : 0 < w_Q) (hw_Qw : 3 * w_Q / 2 < w) (ha : ContDiffAt ℝ 2 a R)
+    (hb : ContDiffAt ℝ 2 b R) (hca : a R < √(R ^ 2 - u) / 8 + 2 * w → IsConvexShapeOverRAt a R)
+    (hcb : b R < √(R ^ 2 - u) / 8 + 2 * w → IsConvexShapeOverRAt b R)
+    (hab : |a R - b R| ≤ w_Q →
+      w_Q ≤ a R ∧ w_Q ≤ b R ∧ w_Q * (|deriv a R| + |deriv b R|) ≤ 2 * R)
+    (hd : |smoothedMin w_Q (a R) (b R) - √(R ^ 2 - u) / 8| ≤ w →
+      0 ≤ deriv a R ∧ deriv a R ≤ 7 / 4 ∧ 0 ≤ deriv b R ∧ deriv b R ≤ 7 / 4) :
+    IsConvexShapeOverRAt
+      (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8) (smoothedMin w_Q (a R) (b R))) R := by
+  have hda := ha.differentiableAt two_ne_zero
+  have hdb := hb.differentiableAt two_ne_zero
+  refine isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight hu hw hwu hR
+    (ha.smoothedMin hb w_Q)
+    (isConvexShapeOverRAt_smoothedMin_of_le_add (σ := fun R ↦ √(R ^ 2 - u) / 8) ha hb hw_Q hw_Qw
+      hca hcb hab) fun h ↦ ?_
+  obtain ⟨ha₀, ha₁, hb₀, hb₁⟩ := hd h
+  exact ⟨(le_min ha₀ hb₀).trans (min_deriv_le_deriv_smoothedMin hda hdb),
+    (deriv_smoothedMin_le_max hda hdb).trans (max_le ha₁ hb₁)⟩
 
 end SymplecticGeometry
 
