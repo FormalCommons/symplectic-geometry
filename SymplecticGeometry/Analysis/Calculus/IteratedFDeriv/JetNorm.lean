@@ -6,12 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Nat.Choose.Bounds
 import TauCeti.Analysis.Calculus.ContDiff.Bounds
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Reciprocal
 
 /-!
 # The jet norm of a function at a point
@@ -70,6 +72,15 @@ norms `‖iteratedFDeriv 𝕜 j f z‖` of the derivatives of `f` at `z`.
 * `SymplecticGeometry.jetNormAt_fun_smul_le`: the Leibniz bound on the jet norm of a product
   `fun y ↦ f y • g y` of functions that are `C^r` at `z`, from `jetNormAt_bilinear_le` applied to
   `ContinuousLinearMap.lsmul`.
+* `SymplecticGeometry.jetNormAt_inv`: on `ℝ` or `ℂ`, the real `r`-jet norm of `y ↦ y⁻¹` at
+  `w ≠ 0` is `∑ j ≤ r, j! / ‖w‖ ^ (j + 1)`, from Tau Ceti's `TauCeti.norm_iteratedFDeriv_real_inv`.
+* `SymplecticGeometry.jetNormAt_inv_comp_le`: if `h` is `C^r` at `z` and `c ≤ ‖h z‖` with
+  `0 < c`, the `r`-jet norm of `w ↦ (h w)⁻¹` at `z` is bounded in terms of `r`, `c` and the
+  `r`-jet norm of `h` at `z`, from `jetNormAt_comp_le` and `jetNormAt_inv`, and so is that of
+  `w ↦ g w / h w` in terms of the jets of `g` and `h`
+  (`SymplecticGeometry.jetNormAt_div_le`, from `jetNormAt_fun_smul_le`). So a bound on the jets
+  of `g` and `h` and a lower bound on `‖h z‖` give a bound on the jets of the quotient
+  (`SymplecticGeometry.exists_jetNormAt_div_le`).
 
 ## References
 
@@ -383,6 +394,61 @@ theorem jetNormAt_fun_smul_le {𝕜' : Type*} [NormedField 𝕜'] [NormedAlgebra
         gcongr
         exact ContinuousLinearMap.opNorm_lsmul_le
     _ = 2 ^ r * jetNormAt 𝕜 r f z * jetNormAt 𝕜 r g z := by ring
+
+section Inv
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {𝕜' : Type*} [RCLike 𝕜']
+
+/-- On `𝕜' = ℝ` or `ℂ`, the real `r`-jet norm of `y ↦ y⁻¹` at a point `w ≠ 0` is
+`∑ j ≤ r, j! / ‖w‖ ^ (j + 1)`. -/
+theorem jetNormAt_inv (r : ℕ) {w : 𝕜'} (hw : w ≠ 0) :
+    jetNormAt ℝ r (fun y : 𝕜' ↦ y⁻¹) w = ∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / ‖w‖ ^ (j + 1) := by
+  simp only [jetNormAt_def, TauCeti.norm_iteratedFDeriv_real_inv _ hw]
+
+/-- The **jet norm of a reciprocal**: if `h : E → 𝕜'`, with `𝕜' = ℝ` or `ℂ`, is `C^r` at `z` and
+`c ≤ ‖h z‖` with `0 < c`, the `r`-jet norm of `w ↦ (h w)⁻¹` at `z` is at most
+`(r + 1)! * (∑ j ≤ r, j! / c ^ (j + 1)) * max 1 (jetNormAt ℝ r h z) ^ r`. -/
+theorem jetNormAt_inv_comp_le {r : ℕ} {h : E → 𝕜'} {z : E} {c : ℝ} (hc : 0 < c)
+    (hh : ContDiffAt ℝ r h z) (hz : c ≤ ‖h z‖) :
+    jetNormAt ℝ r (fun w ↦ (h w)⁻¹) z ≤
+      (r + 1)! * (∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / c ^ (j + 1)) *
+        max 1 (jetNormAt ℝ r h z) ^ r := by
+  have hw : h z ≠ 0 := norm_pos_iff.1 (hc.trans_le hz)
+  refine (jetNormAt_comp_le (g := fun y : 𝕜' ↦ y⁻¹) (contDiffAt_id.inv hw) hh).trans ?_
+  rw [jetNormAt_inv r hw]
+  gcongr
+
+/-- The **jet norm of a quotient**: if `g, h : E → 𝕜'`, with `𝕜' = ℝ` or `ℂ`, are `C^r` at `z` and
+`c ≤ ‖h z‖` with `0 < c`, the `r`-jet norm of `w ↦ g w / h w` at `z` is at most `2 ^ r` times the
+bound of `jetNormAt_inv_comp_le` on the jets of `w ↦ (h w)⁻¹` times the `r`-jet norm of `g`. -/
+theorem jetNormAt_div_le {r : ℕ} {g h : E → 𝕜'} {z : E} {c : ℝ} (hc : 0 < c)
+    (hg : ContDiffAt ℝ r g z) (hh : ContDiffAt ℝ r h z) (hz : c ≤ ‖h z‖) :
+    jetNormAt ℝ r (fun w ↦ g w / h w) z ≤
+      2 ^ r * ((r + 1)! * (∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / c ^ (j + 1)) *
+        max 1 (jetNormAt ℝ r h z) ^ r) * jetNormAt ℝ r g z := by
+  have hw : h z ≠ 0 := norm_pos_iff.1 (hc.trans_le hz)
+  have hq : (fun w ↦ g w / h w) = fun w ↦ (h w)⁻¹ • g w :=
+    funext fun w ↦ by rw [smul_eq_mul, div_eq_inv_mul]
+  rw [hq]
+  refine (jetNormAt_fun_smul_le (hh.inv hw) hg).trans ?_
+  have := jetNormAt_nonneg (𝕜 := ℝ) r g z
+  gcongr
+  exact jetNormAt_inv_comp_le hc hh hz
+
+/-- The **uniform jet bound for a quotient**: for `0 < c` and `A`, there is a constant `C` such
+that, for all `g, h : E → 𝕜'`, with `𝕜' = ℝ` or `ℂ`, and every point `z` where both are `C^r` with
+`r`-jet norms at most `A` and `c ≤ ‖h z‖`, the `r`-jet norm of `w ↦ g w / h w` at `z` is at most
+`C`. -/
+theorem exists_jetNormAt_div_le (r : ℕ) {c : ℝ} (hc : 0 < c) (A : ℝ) :
+    ∃ C : ℝ, ∀ {g h : E → 𝕜'} {z : E}, ContDiffAt ℝ r g z → ContDiffAt ℝ r h z →
+      jetNormAt ℝ r g z ≤ A → jetNormAt ℝ r h z ≤ A → c ≤ ‖h z‖ →
+      jetNormAt ℝ r (fun w ↦ g w / h w) z ≤ C := by
+  refine ⟨2 ^ r * ((r + 1)! * (∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / c ^ (j + 1)) *
+      max 1 A ^ r) * A, fun {g} _ {z} hg hh hgA hhA hz ↦ (jetNormAt_div_le hc hg hh hz).trans ?_⟩
+  have := jetNormAt_nonneg (𝕜 := ℝ) r g z
+  gcongr
+
+end Inv
 
 end Bounds
 end SymplecticGeometry

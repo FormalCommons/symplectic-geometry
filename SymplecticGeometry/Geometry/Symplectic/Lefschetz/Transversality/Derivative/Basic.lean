@@ -9,7 +9,9 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.R
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
+public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
@@ -123,6 +125,21 @@ half of the norm, and for the swapped pair where the second does. It is monotone
 (`SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseQuotientDel.mono`) and symmetric
 in the two components
 (`SymplecticGeometry.RescaledUnitaryCharts.isUniformlyTransverseQuotientDel_swap`).
+
+## Jets
+
+The reading of `∂` is a fixed continuous linear map, the coordinates on the vectors `eᵢ`, applied
+to the flat `∂` of the reading of the quotient for the pushed-forward structure `J_w`. So, by
+`SymplecticGeometry.jetNormAt_flatDelWith_le`, its `2`-jet is bounded by the `3`-jet of the
+quotient and the `2`-jet of `J_w`. The first is bounded, where the readings of both components
+have `3`-jet at most `B` and that of the first has norm at least `c > 0`, by the uniform bound on
+the jets of a quotient `SymplecticGeometry.exists_jetNormAt_div_le`; the
+second is bounded on the ball of radius `ρ₀ * √k`, uniformly in `k ≥ k₀`, by
+`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_chartPushforward_le`. This gives
+`SymplecticGeometry.RescaledUnitaryCharts.exists_forall_jetNormAt_quotientDelReading_le`. The
+argument is modelled on the proof of
+`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_delReading_le` for the reading of `∂`
+of a section.
 
 ## References
 
@@ -592,6 +609,52 @@ theorem isUniformlyTransverseQuotientDel_swap [DecidableEq ι] {ε η : ℝ}
     Prod.swap_swap]
   exact Filter.eventually_congr (.of_forall fun _ ↦ forall_congr' fun _ ↦
     imp_congr_right fun _ ↦ and_comm)
+
+/-! ### Jets of the reading of `∂` of the quotient -/
+
+/-- **The `2`-jet of the reading of `∂` of the quotient.** On a boundaryless manifold, for `c > 0`
+and `B` there is a constant `C`, independent of `k ≥ k₀`, of the centre `x` and of the pair `s`,
+such that at every point `z` of the ball of radius `ρ₀ * √k` where the readings of both
+components are `C^3` with `3`-jet norms at most `B`, and the reading of the first component has
+norm at least `c`, the `2`-jet norm of `D.quotientDelReading k x s` at `z` is at most `C`. -/
+theorem exists_forall_jetNormAt_quotientDelReading_le [I.Boundaryless] [DecidableEq ι] {c : ℝ}
+    (hc : 0 < c) (B : ℝ) :
+    ∃ C : ℝ, ∀ {k : ℕ}, k₀ ≤ k → ∀ (x : M) (s : Π y, PowerBundle P k y × PowerBundle P k y)
+      {z : StdSpace ι}, z ∈ Metric.ball 0 (ρ₀ * √k) →
+      ContDiffAt ℝ 3 (D.reading k x fun y ↦ (s y).1) z →
+      ContDiffAt ℝ 3 (D.reading k x fun y ↦ (s y).2) z →
+      jetNormAt ℝ 3 (D.reading k x fun y ↦ (s y).1) z ≤ B →
+      jetNormAt ℝ 3 (D.reading k x fun y ↦ (s y).2) z ≤ B →
+      c ≤ ‖D.reading k x (fun y ↦ (s y).1) z‖ →
+      jetNormAt ℝ 2 (D.quotientDelReading k x s) z ≤ C := by
+  obtain ⟨Jb, hJb⟩ := D.exists_jetNormAt_chartPushforward_le 2
+  obtain ⟨Q, hQ⟩ := exists_jetNormAt_div_le (E := StdSpace ι) (𝕜' := ℂ) 3 hc B
+  -- The coordinates on the vectors `e_i`, as a continuous linear map.
+  set T : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] EuclideanSpace ℂ ι :=
+    ((PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℂ).symm : (ι → ℂ) →L[ℝ] EuclideanSpace ℂ ι).comp
+      (ContinuousLinearMap.pi fun i ↦ ContinuousLinearMap.apply ℝ ℂ
+        (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))
+  refine ⟨‖T‖ * (2 ^ 2 * Q * max 1 Jb), fun {k} hk x s z hz h₀ h₁ hB₀ hB₁ hcz ↦ ?_⟩
+  set q := D.quotientReading k x s
+  set Jp := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
+  have hne : D.reading k x (fun y ↦ (s y).1) z ≠ 0 := norm_pos_iff.1 (hc.trans_le hcz)
+  have hq : ContDiffAt ℝ (2 + 1 : ℕ) q z := D.contDiffAt_quotientReading h₀ h₁ hne
+  have hjq : jetNormAt ℝ 3 q z ≤ Q := by
+    have h := hQ h₁ h₀ hB₁ hB₀ hcz
+    rwa [← funext (D.quotientReading_def k x s)] at h
+  have hJc : ContDiffAt ℝ 2 Jp z :=
+    (J.contDiffAt_chartPushforward (D.chart k x) (D.ball_subset_target hk x hz)).of_le (by simp)
+  have heq : D.quotientDelReading k x s = T ∘ flatDelWith Jp q := by
+    funext w
+    ext i
+    simp [T, D.quotientDelReading_def, q, Jp]
+  rw [heq]
+  refine (jetNormAt_comp_left_le T (contDiffAt_flatDelWith hJc (by exact_mod_cast hq))).trans ?_
+  gcongr
+  refine (jetNormAt_flatDelWith_le hJc hq).trans ?_
+  have := (jetNormAt_nonneg (𝕜 := ℝ) _ _ _).trans hjq
+  gcongr
+  exact hJb hk x hz
 
 end RescaledUnitaryCharts
 

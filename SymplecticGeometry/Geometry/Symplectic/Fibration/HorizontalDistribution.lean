@@ -470,17 +470,15 @@ form along each fibre inclusion of `e`: the fibre inclusion sends every tangent 
 vertical one, so the pull-back is vertically closed for a constant map, that is, closed. -/
 theorem IsVerticallyClosed.isClosed_mpullback_fiberInclusionMap
     (h : IsVerticallyClosed IB proj τ) {e : Trivialization F proj}
-    (he : ContMDiffOn IM (IB.prod IF) ∞ e e.source)
-    (he_symm : ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target) {b : B}
-    (hb : b ∈ e.baseSet) :
+    (he : e.IsContMDiff ∞ IB IF IM) {b : B} (hb : b ∈ e.baseSet) :
     (SmoothForm.mpullback (e.fiberInclusionMap hb)
-      (e.contMDiff_fiberInclusionMap he_symm hb) τ).IsClosed := by
+      (e.contMDiff_fiberInclusionMap he.contMDiffOn_symm hb) τ).IsClosed := by
   have hd : e.toOpenPartialHomeomorph.MDifferentiable IM (IB.prod IF) :=
-    ⟨he.mdifferentiableOn (by simp), he_symm.mdifferentiableOn (by simp)⟩
+    he.mdifferentiable (by simp)
   rw [← isVerticallyClosed_const_iff (IB := IB) (c := b), ← isVerticallyClosedOn_univ_iff,
     SmoothForm.coe_mpullback]
   refine ((isVerticallyClosedOn_univ_iff.2 h).mono (subset_univ _)).mpullback
-    (fun v _ ↦ ((e.contMDiff_fiberInclusionMap he_symm hb).of_le (by simp)).contMDiffAt)
+    (fun v _ ↦ ((e.contMDiff_fiberInclusionMap he.contMDiffOn_symm hb).of_le (by simp)).contMDiffAt)
     (fun _ _ ↦ (SmoothForm.contMDiff τ _).of_le (by simp)) fun v _ η _ ↦ ?_
   -- The derivative of the fibre inclusion takes vertical values.
   rw [← e.range_mfderiv_fiberInclusionMap hd hb v]
@@ -495,8 +493,7 @@ theorem IsVerticallyClosed.isClosed_of_restrictsTo [Nonempty B] {A : MapFiber.At
     (hτσ : A.RestrictsTo σ τ) : σ.IsClosed := by
   obtain ⟨b⟩ := ‹Nonempty B›
   rw [← hτσ.mpullback_fiberInclusionMap_eq hA (A.mem_baseSet_trivAt b)]
-  exact h.isClosed_mpullback_fiberInclusionMap (hA.contMDiffOn_trivAt b)
-    (hA.contMDiffOn_trivAt_symm b) _
+  exact h.isClosed_mpullback_fiberInclusionMap (hA.isContMDiff_trivAt b) _
 
 end FiberInclusion
 
