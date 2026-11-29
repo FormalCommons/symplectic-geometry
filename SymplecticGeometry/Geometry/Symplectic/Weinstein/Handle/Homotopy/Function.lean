@@ -138,7 +138,8 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhds [T2Space M]
   -- Each `(ω, X, F t)` is a Weinstein structure: its only critical point in `K` is `p`, near
   -- which `F t = (1 - t) • f + t • f'`.
   have hWt (t : unitInterval) : IsWeinsteinStructure ω X (F t) := by
-    refine hW.of_eqOn_compl hK (hFs.comp (contMDiff_const.prodMk contMDiff_id)) (hFX t) (hFK' t)
+    refine hW.of_eqOn_compl hK isCompact_empty hW.contMDiff_field hW.isLiouvilleVectorField
+      (eqOn_refl _ _) (hFs.comp (contMDiff_const.prodMk contMDiff_id)) (hFX t) (hFK' t)
       fun x hxK hx ↦ ?_
     rw [hFcrit t x hxK hx]
     have hXp := hW.isGradientLike.isGradientLikeAt p
@@ -151,7 +152,8 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhds [T2Space M]
         ((hW.contMDiff_field p).of_le (by simp)) t.property).some.nonempty_of_eventuallyEq
           (hFp t).symm)
       filter_upwards [hU.mem_nhds hpU] with y hy using hf'.contMDiffAt (hU.mem_nhds hy)
-  obtain ⟨hFW, hreg⟩ := hW.isWeinsteinHomotopy_of_eqOn_compl hFs hWt hK.isClosed hFK'
+  obtain ⟨hFW, hreg⟩ := hW.isWeinsteinHomotopy_of_eqOn_compl
+    (hW.contMDiff_field.comp contMDiff_snd) hFs hWt hK.isClosed hFK'
     bddAbove_Ioo hFim
   exact ⟨K, hK, hKU, hpK, F, hFW, hF0, hFK, hF1, hFim, hFcrit, hreg⟩
 
@@ -296,7 +298,8 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
       (hk.comp contMDiff_snd))
   have hGC (t : unitInterval) : EqOn (G t) f (tsupport β)ᶜ := fun _ hx ↦ hGoff t hx
   have hWt (t : unitInterval) : IsWeinsteinStructure ω X (G t) := by
-    refine hW.of_eqOn_compl hβc (hGs.comp (contMDiff_const.prodMk contMDiff_id)) (hGgl t)
+    refine hW.of_eqOn_compl hβc isCompact_empty hW.contMDiff_field hW.isLiouvilleVectorField
+      (eqOn_refl _ _) (hGs.comp (contMDiff_const.prodMk contMDiff_id)) (hGgl t)
       (hGC t) fun x hx hxc ↦ ?_
     obtain ⟨hfc, hGf⟩ := hcrit t x hx hxc
     rcases hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty hfc with
@@ -317,7 +320,8 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
     refine thickening_thickening_subset (ε / 2) (ε / 2) S (mem_thickening_iff.2 ⟨f x, hxW.1.2, ?_⟩)
     rw [Real.dist_eq, hGapp, add_sub_cancel_left]
     exact hle.trans_lt hh'
-  obtain ⟨hGW, hreg⟩ := hW.isWeinsteinHomotopy_of_eqOn_compl hGs hWt (isClosed_tsupport β) hGC
+  obtain ⟨hGW, hreg⟩ := hW.isWeinsteinHomotopy_of_eqOn_compl
+    (hW.contMDiff_field.comp contMDiff_snd) hGs hWt (isClosed_tsupport β) hGC
     (hK.image hf.continuous).isBounded.thickening.bddAbove himg
   refine ⟨G, hGW, ?_, tsupport β, hβc, fun x hx ↦ hβU hx, hGC, hGO, ?_, himg,
     fun t x hx hxc ↦ (hcrit t x hx hxc).1, hreg⟩

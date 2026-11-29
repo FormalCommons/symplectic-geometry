@@ -66,6 +66,21 @@ coordinates of `TauCeti.complexToRealEuclideanIsometry ι`
   complex linear for `J_x z`, which is within `1/2` of `J₀` for `k` large, so `‖ℓ‖` is at most
   twice the norm of `(ℓ e_i)ᵢ`, the reading at `z`
   (`SymplecticGeometry.mul_norm_le_norm_stdFrameCoords`).
+* `SymplecticGeometry.RescaledUnitaryCharts.fderiv_delReading_apply_eq_frameChange_smul`: the
+  derivative of the covariance formula, by the product and chain rules: the derivative of the
+  reading of `∂ s` in the chart at `y` has three terms, with `de`, with `dℓ ∘ dτ` and with `d²τ`.
+* `RescaledUnitaryCharts.exists_norm_fderiv_delReading_le_fderiv_modelDelWith_chart_symm`:
+  there is `K ≥ 0` such that, for all large `k`, `‖z‖ ≤ 1` and a reading of `s` that is `C²` at
+  `z`, the derivative at `z` in the direction `a` of the reading of `∂ s` in the chart at `x` is
+  at most `K` times `‖a‖` times the norm of the reading of `∂ s` at the centre `0` of the chart at
+  `y = (D.chart k x)⁻¹ z`, plus `K` times the norm of the derivative at `0`, in the direction
+  `dτ'_z a`, of the model `∂` of the reading of `s` in the chart at `y`. It differentiates the
+  argument of `exists_mul_norm_delReading_le_norm_delReading_chart_symm_zero`, with `‖e‖ = 1`,
+  the bounds on `de`
+  (`SymplecticGeometry.RescaledUnitaryCharts.exists_forall_jetNormAt_frameChange_le`) and on
+  `d²τ'`
+  (`SymplecticGeometry.RescaledUnitaryCharts.exists_forall_norm_iteratedFDeriv_chartTransition_le`),
+  and `‖dτ'_z‖ ≤ √2`.
 
 ## References
 
@@ -367,6 +382,159 @@ theorem exists_norm_delReading_chart_symm_zero_le_mul_norm_delReading
   refine (D.norm_chartPushforward_sub_le hk x (ball_subset_ball (by gcongr) hzb)).trans ?_
   rw [div_le_iff₀ (by linarith)]
   nlinarith [norm_nonneg z]
+
+/-- **The derivative of the covariance of the reading of `∂ s`.** On a boundaryless manifold, let
+`α` be a connection form, `k ≥ k₀`, `τ` the transition from the chart centred at `y` to the chart
+centred at `x`, `e` the change of frame, `J_x` the structure `J` pushed forward by the chart at `x`
+and `ℓ` the model `∂` for `J_x` of the reading of `s` in the chart at `x`. At a point `w` of
+`D.chartTransitionDomain k x y` where that reading is `C²` at `τ w`, the derivative at `w` in the
+direction `a` of the reading of `∂ s` in the chart at `y` is, in the coordinates
+`stdFrameCoords ι ℂ`, the derivative of `w ↦ e w • (ℓ (τ w) ∘L dτ_w)`: the sum of
+`e w • (ℓ (τ w) ∘L d²τ_w a + dℓ_{τ w} (dτ_w a) ∘L dτ_w)` and `de_w a • (ℓ (τ w) ∘L dτ_w)`. -/
+theorem fderiv_delReading_apply_eq_frameChange_smul [I.Boundaryless]
+    (hα : IsCircleConnectionForm α) {k : ℕ} (hk : k₀ ≤ k) {x y : M} {w : StdSpace ι}
+    (hw : w ∈ D.chartTransitionDomain k x y) {s : Π y, PowerBundle P k y}
+    (hs : ContDiffAt ℝ 2 (D.reading k x s) (D.chartTransition k x y w)) (a : StdSpace ι) :
+    fderiv ℝ (D.delReading k y s) w a =
+      D.frameChange k x y w • stdFrameCoords ι ℂ
+        (modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+            (D.reading k x s) (D.chartTransition k x y w) ∘L
+            fderiv ℝ (fderiv ℝ (D.chartTransition k x y)) w a +
+          fderiv ℝ (modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+              (D.reading k x s)) (D.chartTransition k x y w)
+              (fderiv ℝ (D.chartTransition k x y) w a) ∘L
+            fderiv ℝ (D.chartTransition k x y) w) +
+      fderiv ℝ (D.frameChange k x y) w a • stdFrameCoords ι ℂ
+        (modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+            (D.reading k x s) (D.chartTransition k x y w) ∘L
+          fderiv ℝ (D.chartTransition k x y) w) := by
+  set τ := D.chartTransition k x y
+  set ℓ := modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+    (D.reading k x s)
+  set T := stdFrameCoords ι ℂ
+  have hws : w ∈ τ.source := D.chartTransitionDomain_subset_source k x y hw
+  have hJx : ContDiffAt ℝ 1 (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (τ w) :=
+    (J.contDiffAt_chartPushforward (D.chart k x)
+      (D.ball_subset_target hk x (D.mem_chartTransitionDomain_iff.1 hw).2.2)).of_le
+      (by exact_mod_cast le_top)
+  have hℓ : DifferentiableAt ℝ ℓ (τ w) :=
+    (contDiffAt_modelDelWith hJx (hs.of_le (by norm_num))).differentiableAt (by simp)
+  have hsy : ∀ᶠ u in 𝓝 (τ w), DifferentiableAt ℝ (D.reading k x s) u :=
+    (hs.eventually (by simp)).mono fun u hu ↦ hu.differentiableAt (by norm_num)
+  -- Near `w`, the reading of `∂ s` in the chart at `y` is `e • T (ℓ ∘ τ ∘L dτ)`.
+  have hu : D.delReading k y s =ᶠ[𝓝 w] fun w' ↦
+      D.frameChange k x y w' • T (ℓ (τ w') ∘L fderiv ℝ τ w') :=
+    D.delReading_eventuallyEq_frameChange_smul_comp hα hk hw hsy
+  have hdτ : DifferentiableAt ℝ (fderiv ℝ τ) w :=
+    ((D.contDiffAt_chartTransition (n := 2) hws).fderiv_right (m := 1) (by norm_num)
+      ).differentiableAt one_ne_zero
+  have hτ : DifferentiableAt ℝ τ w := D.differentiableAt_chartTransition hws
+  have hL := (hℓ.hasFDerivAt.comp w hτ.hasFDerivAt).clm_comp hdτ.hasFDerivAt
+  have hg := (D.differentiableAt_frameChange hk hw).hasFDerivAt.smul (T.hasFDerivAt.comp w hL)
+  -- `hg` is about `e • (T ∘ (ℓ ∘ τ) ∘L dτ)`; restate it for the pointwise form of `hu`.
+  replace hg : HasFDerivAt (fun w' ↦ D.frameChange k x y w' • T (ℓ (τ w') ∘L fderiv ℝ τ w')) _ w :=
+    hg
+  rw [hu.fderiv_eq, hg.fderiv]
+  simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.compL_apply,
+    ContinuousLinearMap.flip_apply, Function.comp_apply]
+
+/-- **The derivative of `∂ s` at `z` read through the chart at the centre.** On a boundaryless
+manifold, let `α` be a connection form, `J` compatible with `σ` and `ρ₀ > 0`. There is `K ≥ 0`
+such that, for all large `k`, every centre `x`, every `z` with `‖z‖ ≤ 1` and every section `s`
+of `PowerBundle P k` whose reading in the chart at `x` is `C²` at `z`, the following holds for
+`y = (D.chart k x)⁻¹ z`, the transition `τ'` from the chart at `x` to the chart at `y` and
+`J_y = J` pushed forward by the chart at `y`: for every vector `a`, the derivative at `z` in the
+direction `a` of the reading of `∂ s` in the chart at `x` has norm at most `K` times the sum of
+`‖a‖` times the norm of the reading of `∂ s` at `0` in the chart at `y` and the norm of the
+derivative at `0`, in the direction `dτ'_z a`, of the model `∂` for `J_y` of the reading of `s`
+in the chart at `y`. -/
+theorem exists_norm_fderiv_delReading_le_fderiv_modelDelWith_chart_symm [I.Boundaryless]
+    (hα : IsCircleConnectionForm α) (hJ : σ.Compatible J) (hρ₀ : 0 < ρ₀) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (z : StdSpace ι), ‖z‖ ≤ 1 →
+      ∀ s : Π y, PowerBundle P k y, ContDiffAt ℝ 2 (D.reading k x s) z → ∀ a : StdSpace ι,
+        ‖fderiv ℝ (D.delReading k x s) z a‖ ≤
+          K * (‖D.delReading k ((D.chart k x).symm z) s 0‖ * ‖a‖ +
+            ‖fderiv ℝ (modelDelWith
+                (J.chartPushforward (D.chart k ((D.chart k x).symm z)).toOpenPartialHomeomorph)
+                (D.reading k ((D.chart k x).symm z) s)) 0
+              (fderiv ℝ (D.chartTransition k ((D.chart k x).symm z) x) z a)‖) := by
+  obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
+  obtain ⟨Cτ, hCτ0, hCτ⟩ := D.exists_forall_norm_iteratedFDeriv_chartTransition_le hJ 2 √2
+  obtain ⟨Ce, hCe0, hCe⟩ := D.exists_forall_jetNormAt_frameChange_le hα 1 Cτ
+  refine ⟨√(Fintype.card ι) * (2 * √2 * Ce + Cτ + √2), by positivity, ?_⟩
+  filter_upwards [Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₁]
+    with k hk hk1 x z hz s hs a
+  set y := (D.chart k x).symm z
+  set τ' := D.chartTransition k y x
+  set e := D.frameChange k y x
+  set ℓ := modelDelWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
+    (D.reading k y s)
+  set N := √(Fintype.card ι)
+  have hz₁ : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hk1)
+  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz₁
+  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz₀
+  have hzD : z ∈ D.chartTransitionDomain k y x := D.mem_chartTransitionDomain_chart_symm hk x hz₀
+  have hτz : τ' z = 0 := D.chartTransition_chart_symm_apply_self hk x z
+  -- The reading in the chart at `y` is `C²` at `τ' z = 0`, since it is `e * (reading at x ∘ τ)`.
+  have hf : ContDiffAt ℝ 2 (D.reading k y s) (τ' z) := by
+    have h0 : 0 ∈ (D.chartTransition k x y).source :=
+      D.zero_mem_chartTransition_source hk ((D.chart k x).map_target hzt)
+    have hs' : ContDiffAt ℝ 2 (D.reading k x s) (D.chartTransition k x y 0) := by
+      rwa [D.chartTransition_symm_zero hk hzt]
+    rw [hτz]
+    exact ((D.contDiffAt_frameChange hk (D.zero_mem_chartTransitionDomain hk x hz₀)).mul
+      (hs'.comp 0 (D.contDiffAt_chartTransition h0))).congr_of_eventuallyEq
+      (D.reading_eventuallyEq_frameChange_mul h0 s)
+  rw [D.fderiv_delReading_apply_eq_frameChange_smul hα hk hzD hf a, hτz]
+  -- The bounds on the pieces.
+  set m := ‖ℓ 0‖
+  set X := ‖fderiv ℝ ℓ 0 (fderiv ℝ τ' z a)‖
+  have hm : m = ‖D.delReading k y s 0‖ := by
+    rw [D.norm_delReading_zero_eq_norm_modelDel hk, ← D.modelDelWith_chartPushforward_zero hk]
+  have hdτ1 : ‖fderiv ℝ τ' z‖ ≤ √2 :=
+    D.norm_fderiv_chartTransition_chart_symm_le hk (hcmp hk x) hzt hz₁
+  have hτj := hCτ hk hzD hdτ1
+  have hdτ2 : ‖fderiv ℝ (fderiv ℝ τ') z‖ ≤ Cτ := by
+    rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]
+    exact hτj 2 (by norm_num) le_rfl
+  have hde : ‖fderiv ℝ e z‖ ≤ 2 * Ce := by
+    have h := hCe hk hzD fun j hj1 hj2 ↦ hτj j hj1 hj2
+    rw [hτz, norm_zero, add_zero, pow_one] at h
+    refine (norm_fderiv_le_jetNormAt le_rfl e z).trans (h.trans ?_)
+    nlinarith
+  have hT : ∀ v, ‖stdFrameCoords ι ℂ v‖ ≤ N * ‖v‖ :=
+    (stdFrameCoords ι ℂ).le_of_opNorm_le (norm_stdFrameCoords_le ι ℂ)
+  have h1 : ‖ℓ 0 ∘L fderiv ℝ (fderiv ℝ τ') z a‖ ≤ m * Cτ * ‖a‖ := by
+    refine ((ℓ 0).opNorm_comp_le _).trans ?_
+    rw [mul_assoc]
+    gcongr
+    exact ((fderiv ℝ (fderiv ℝ τ') z).le_opNorm a).trans (by gcongr)
+  have h2 : ‖fderiv ℝ ℓ 0 (fderiv ℝ τ' z a) ∘L fderiv ℝ τ' z‖ ≤ X * √2 :=
+    (ContinuousLinearMap.opNorm_comp_le _ _).trans (by gcongr)
+  have h3 : ‖ℓ 0 ∘L fderiv ℝ τ' z‖ ≤ m * √2 :=
+    (ContinuousLinearMap.opNorm_comp_le _ _).trans (by gcongr)
+  have h4 : ‖fderiv ℝ e z a‖ ≤ 2 * Ce * ‖a‖ :=
+    ((fderiv ℝ e z).le_opNorm a).trans (by gcongr)
+  rw [← hm]
+  calc _ ≤ ‖e z‖ * (N * (m * Cτ * ‖a‖) + N * (X * √2)) +
+        ‖fderiv ℝ e z a‖ * (N * (m * √2)) := by
+        refine (norm_add_le _ _).trans ?_
+        rw [norm_smul, norm_smul, map_add]
+        gcongr
+        · exact (norm_add_le _ _).trans (add_le_add ((hT _).trans (by gcongr))
+            ((hT _).trans (by gcongr)))
+        · exact (hT _).trans (by gcongr)
+    _ ≤ N * (m * Cτ * ‖a‖) + N * (X * √2) + 2 * Ce * ‖a‖ * (N * (m * √2)) := by
+        rw [D.norm_frameChange, one_mul]
+        gcongr
+    _ ≤ _ := by
+        have hX : 0 ≤ X := norm_nonneg _
+        have hm0 : 0 ≤ m := norm_nonneg _
+        have hN : 0 ≤ N := Real.sqrt_nonneg _
+        have := mul_nonneg hN (mul_nonneg (by positivity : 0 ≤ 2 * √2 * Ce + Cτ) hX)
+        have := mul_nonneg hN (mul_nonneg (Real.sqrt_nonneg 2) (mul_nonneg hm0 (norm_nonneg a)))
+        nlinarith
 
 end RescaledUnitaryCharts
 
