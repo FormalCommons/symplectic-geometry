@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.Family
+import TauCeti.Analysis.Calculus.ContDiff.Prod
 
 /-!
 # The leaves near the cylinder over the radius `R`
@@ -211,8 +212,7 @@ theorem deriv_leafOverR {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ ≤ rₐ)
     (union_subset_union_left _ (prod_mono Ioo_subset_Ioc_self subset_rfl) hx) (fun _ h ↦ h.2)
     fun _ h ↦ ⟨h.1.1, h.2⟩
   exact deriv_leafOverR_of_contDiffAt hc hr
-    ((hs.comp r (contDiffAt_const.prodMk contDiffAt_id)).of_le
-      (ENat.one_le_iff_ne_zero_withTop.2 hn))
+    (hs.uncurry_left.of_le (ENat.one_le_iff_ne_zero_withTop.2 hn))
 
 /-- **The leaves over `R` increase in `R`.** Under the hypotheses of
 `contDiffAt_uncurry_leafOverR`, `∂/∂R leafOverR ψ δ rₐ u₃' u > 0` at `ψ u r`. -/
