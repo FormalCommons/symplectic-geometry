@@ -10,6 +10,7 @@ public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Mul
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Approximate holomorphy of the building blocks of the jet map
@@ -33,21 +34,17 @@ inverse, `TauCeti.conjWirtingerDeriv_inv_apply` gives `\bar∂(h⁻¹) = -\bar�
 
 ## Main results
 
-* `ContinuousLinearMap.opNorm_le_sum_norm_apply_single`: a semilinear map on `EuclideanSpace 𝕜 ι`,
-  for an isometric ring homomorphism such as the conjugation of `ℂ`, has operator norm at most
-  the sum of the norms of its values on the coordinate vectors. The proof is that of Tau Ceti's
-  `ContinuousLinearMap.opNorm_le_sum_norm_apply_orthonormalBasis`, for semilinear maps and the
-  standard basis.
 * `SymplecticGeometry.norm_conjWirtingerDeriv_inv_le`,
   `SymplecticGeometry.norm_conjWirtingerDeriv_wirtingerDeriv_apply_le`,
-  `SymplecticGeometry.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le`: the bounds
-  on the conjugate Wirtinger derivatives of `h⁻¹`, of `y ↦ ∂h(y) u` and of
-  `y ↦ ∂(∂h(·) u)(y) v` at a point, by the values and the first and second derivatives there of
-  the functions `y ↦ \bar∂h(y) eₖ`.
+  `SymplecticGeometry.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le`: at a point,
+  the conjugate Wirtinger derivatives of `h⁻¹`, of `y ↦ ∂g(y) u` and of `y ↦ ∂(∂g(·) u)(y) v`
+  are bounded by the values, the first and the second derivatives there of the functions
+  `y ↦ \bar∂h(y) eₖ` or `y ↦ \bar∂g(y) eₖ`. The operator norm is bounded through the values on
+  the coordinate vectors by `ContinuousLinearMap.opNorm_le_sum_norm_apply_single`.
 * `SymplecticGeometry.exists_norm_conjWirtingerDeriv_inv_le`,
   `SymplecticGeometry.exists_norm_conjWirtingerDeriv_wirtingerDeriv_apply_le`,
   `SymplecticGeometry.exists_norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le`: the
-  three families on the unit ball, with one constant `C` depending only on `A` and `card σ`.
+  three families on the unit ball, each with a constant `C` depending only on `A` and `card σ`.
 
 ## References
 
@@ -56,27 +53,6 @@ inverse, `TauCeti.conjWirtingerDeriv_inv_apply` gives `\bar∂(h⁻¹) = -\bar�
 -/
 
 public section
-
-namespace ContinuousLinearMap
-
-/-- A semilinear map on `EuclideanSpace 𝕜 ι`, for an isometric ring homomorphism `σ₁₂` (such as
-the conjugation of `ℂ`), has operator norm at most the sum of the norms of its values on the
-coordinate vectors. -/
-theorem opNorm_le_sum_norm_apply_single {𝕜 ι G : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι]
-    [NormedAddCommGroup G] [NormedSpace 𝕜 G] {σ₁₂ : 𝕜 →+* 𝕜} [RingHomIsometric σ₁₂]
-    (L : EuclideanSpace 𝕜 ι →SL[σ₁₂] G) :
-    ‖L‖ ≤ ∑ i, ‖L (EuclideanSpace.single i 1)‖ := by
-  refine L.opNorm_le_bound (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) fun v ↦ ?_
-  have hv : v = ∑ i, v i • EuclideanSpace.single i (1 : 𝕜) := by
-    simpa using ((EuclideanSpace.basisFun ι 𝕜).toBasis.sum_repr v).symm
-  conv_lhs => rw [hv]
-  rw [map_sum, Finset.sum_mul]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
-  rw [map_smulₛₗ, norm_smul, RingHomIsometric.norm_map, mul_comm]
-  gcongr
-  exact PiLp.norm_apply_le v i
-
-end ContinuousLinearMap
 
 namespace SymplecticGeometry
 
