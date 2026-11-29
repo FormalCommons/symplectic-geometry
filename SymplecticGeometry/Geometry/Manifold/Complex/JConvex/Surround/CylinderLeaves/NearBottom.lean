@@ -249,9 +249,9 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg {w u R : ℝ} {g : ℝ �
     0 ≤ deriv (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8) (g R)) R := by
   have hpos : 0 < R ^ 2 - u := by nlinarith
   have hfd := hasDerivAt_sqrt_sq_sub_div_eight hpos.ne'
-  refine le_trans ?_ (min_deriv_le_deriv_smoothedMin hfd.differentiableAt hg)
+  refine deriv_smoothedMin_nonneg hfd.differentiableAt hg ?_ hg'
   rw [hfd.deriv]
-  exact le_min (by positivity) hg'
+  positivity
 
 /-! ### The leaves just above the bottom one -/
 

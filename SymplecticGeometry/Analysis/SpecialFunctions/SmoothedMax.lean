@@ -110,7 +110,8 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   (`one_div_le_one_div_smoothedMin_left`, `one_div_le_one_div_smoothedMin_right`). Its first
   derivative along two functions is again a weighted average (`hasDerivAt_smoothedMin_weighted`,
   `deriv_smoothedMin_weighted`), so it lies between theirs (`min_deriv_le_deriv_smoothedMin`,
-  `deriv_smoothedMin_le_max`), and its second derivative
+  `deriv_smoothedMin_le_max`), so it is nonnegative or negative where both of theirs are
+  (`deriv_smoothedMin_nonneg`, `deriv_smoothedMin_neg`), and its second derivative
   (`iteratedDeriv_two_smoothedMin_weighted`) is the same average of the second derivatives, minus
   the curvature term that the smoothed maximum gains; so for `δ ≥ 0` it is at most the larger
   of theirs (`iteratedDeriv_two_smoothedMin_le_max`, `iteratedDeriv_two_smoothedMin_nonpos`).
@@ -1098,6 +1099,20 @@ theorem deriv_smoothedMin_le_max {f g : ℝ → ℝ} {x : ℝ} (hf : Differentia
   have hw := one_add_smoothedSign_div_two_mem_Icc δ (g x - f x)
   rw [deriv_smoothedMin_weighted hf hg, ← smul_eq_mul, ← smul_eq_mul (1 - _)]
   exact Convex.combo_le_max _ _ hw.1 (sub_nonneg.2 hw.2) (add_sub_cancel _ _)
+
+/-- The derivative of the smoothed minimum of two functions differentiable at `x` is nonnegative
+where both of their derivatives are. -/
+theorem deriv_smoothedMin_nonneg {f g : ℝ → ℝ} {x : ℝ} (hf : DifferentiableAt ℝ f x)
+    (hg : DifferentiableAt ℝ g x) (hf' : 0 ≤ deriv f x) (hg' : 0 ≤ deriv g x) :
+    0 ≤ deriv (fun x ↦ smoothedMin δ (f x) (g x)) x :=
+  (le_min hf' hg').trans (min_deriv_le_deriv_smoothedMin hf hg)
+
+/-- The derivative of the smoothed minimum of two functions differentiable at `x` is negative
+where both of their derivatives are. -/
+theorem deriv_smoothedMin_neg {f g : ℝ → ℝ} {x : ℝ} (hf : DifferentiableAt ℝ f x)
+    (hg : DifferentiableAt ℝ g x) (hf' : deriv f x < 0) (hg' : deriv g x < 0) :
+    deriv (fun x ↦ smoothedMin δ (f x) (g x)) x < 0 :=
+  (deriv_smoothedMin_le_max hf hg).trans_lt (max_lt hf' hg')
 
 /-- The second derivative of the smoothed minimum of two functions `C²` at `x`: with the weight
 `w = (1 + smoothedSign δ (g x - f x)) / 2` of `deriv_smoothedMin_weighted`, it is

@@ -91,6 +91,14 @@ theorem hasDerivAt_sqrt_sub_div_eight {u s : ℝ} (h : s - u ≠ 0) :
   field_simp
   ring
 
+/-- The standard leaf `u ↦ √(s - u) / 8`, as a function of its label, has slope
+`-(1 / (16 √(s - u)))` where `s - u ≠ 0`. -/
+theorem hasDerivAt_sqrt_const_sub_div_eight {u s : ℝ} (h : s - u ≠ 0) :
+    HasDerivAt (fun u ↦ √(s - u) / 8) (-(1 / (16 * √(s - u)))) u := by
+  convert (((hasDerivAt_id' u).const_sub s).sqrt h).div_const 8 using 1
+  field_simp
+  ring
+
 /-- The second derivative of the standard leaf `s ↦ √(s - u) / 8` is nonpositive where
 `u < s`. -/
 theorem iteratedDeriv_two_sqrt_sub_div_eight_nonpos {u s : ℝ} (h : u < s) :
@@ -192,13 +200,11 @@ are. -/
 theorem deriv_smoothedMin_sqrt_sub_div_eight_neg {w u s : ℝ} {g : ℝ → ℝ} (h : u < s)
     (hg : DifferentiableAt ℝ g u) (hg' : deriv g u < 0) :
     deriv (fun u ↦ smoothedMin w (√(s - u) / 8) (g u)) u < 0 := by
-  have hsu : 0 < s - u := sub_pos.2 h
-  have hfd : HasDerivAt (fun u ↦ √(s - u) / 8) (-1 / (2 * √(s - u)) / 8) u :=
-    (((hasDerivAt_id u).const_sub s).sqrt hsu.ne').div_const 8
-  refine (deriv_smoothedMin_le_max hfd.differentiableAt hg).trans_lt ?_
-  rw [hfd.deriv]
-  have : 0 < √(s - u) := sqrt_pos.2 hsu
-  exact max_lt (by rw [neg_div, neg_div]; simp only [Left.neg_neg_iff]; positivity) hg'
+  have hF := hasDerivAt_sqrt_const_sub_div_eight (sub_pos.2 h).ne'
+  refine deriv_smoothedMin_neg hF.differentiableAt hg ?_ hg'
+  rw [hF.deriv, Left.neg_neg_iff]
+  have : 0 < √(s - u) := sqrt_pos.2 (sub_pos.2 h)
+  positivity
 
 /-- **The leaves near the axis decrease in their label.** Let `u < s`, let `c` be
 differentiable at `u` with `c' u < 0`, and let the radius
@@ -208,14 +214,8 @@ theorem deriv_smoothedMin_sqrt_sub_div_eight_sq_neg {w u s : ℝ} {c : ℝ → �
     (hc : DifferentiableAt ℝ c u) (hc' : deriv c u < 0)
     (hm : 0 < smoothedMin w (√(s - u) / 8) (c u)) :
     deriv (fun u ↦ smoothedMin w (√(s - u) / 8) (c u) ^ 2) u < 0 := by
-  have hsu : 0 < s - u := sub_pos.2 h
-  have hfd : HasDerivAt (fun u ↦ √(s - u) / 8) (-1 / (2 * √(s - u)) / 8) u :=
-    (((hasDerivAt_id u).const_sub s).sqrt hsu.ne').div_const 8
-  have hd : DifferentiableAt ℝ (fun u ↦ smoothedMin w (√(s - u) / 8) (c u)) u :=
-    ((contDiff_smoothedMin (n := 1) w).differentiable one_ne_zero).differentiableAt.comp u
-      (hfd.differentiableAt.prodMk hc)
   have hneg := deriv_smoothedMin_sqrt_sub_div_eight_neg (w := w) h hc hc'
-  rw [deriv_fun_pow hd]
+  rw [deriv_fun_pow (differentiableAt_of_deriv_ne_zero hneg.ne)]
   have : (2 : ℝ) * smoothedMin w (√(s - u) / 8) (c u) ^ (2 - 1) *
       deriv (fun u ↦ smoothedMin w (√(s - u) / 8) (c u)) u < 0 := by
     rw [pow_one]
