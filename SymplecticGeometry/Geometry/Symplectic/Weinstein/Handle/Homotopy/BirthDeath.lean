@@ -20,6 +20,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Topology.Maps.Proper
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-!
 # Removing one birth–death point of a Weinstein structure
@@ -92,7 +93,7 @@ omit [FiniteDimensional ℝ E] [T2Space M] in
 `C¹` functions and `X`, `Z` continuous vector fields on `M`, and `A` a compact set on which
 `df (X) > 0`. Then for every `l ∈ ℝ` there is `s₁ > 0` such that `d(f + s h) (X + (s l) Z) > 0` on
 `A` for every `s ∈ [0, s₁]`. -/
-theorem IsCompact.exists_pos_forall_mvfderiv_add_mul_apply_add_smul_pos {f h : M → ℝ}
+theorem _root_.IsCompact.exists_pos_forall_mvfderiv_add_mul_apply_add_smul_pos {f h : M → ℝ}
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 f) (hh : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 h)
     {X Z : (x : M) → TangentSpace 𝓘(ℝ, E) x}
     (hX : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 0 (T% X))
@@ -277,7 +278,176 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
   have hpK : p ∈ interior K :=
     interior_mono (image_mono (ball_subset_closedBall.trans (closedBall_subset_closedBall le_rfl)))
       (mem_interior_iff_mem_nhds.2 (hmem hρ le_rfl))
-  sorry
+  -- The function `h`, equal to `μ ∘ e` on the ball of radius `ρ / 4` and supported in the image
+  -- of the closed ball of radius `ρ / 2`.
+  let β : ContDiffBump (0 : E) := ⟨ρ / 4, ρ / 2, by positivity, by linarith⟩
+  obtain ⟨h, hhs, hhK, hhe⟩ := e.exists_contMDiff_tsupport_subset_apply_symm_eq_smul he
+    (s := ball 0 ρ) isOpen_ball (ball_subset_closedBall.trans hρt)
+    (isCompact_closedBall 0 (ρ / 2)) (closedBall_subset_ball (by linarith))
+    (g := fun x ↦ μ (e x))
+    (μ.contDiff.contDiffOn.congr fun z hz ↦ by
+      simp [e.right_inv (hρt (ball_subset_closedBall hz))])
+    β.contDiff (by rw [β.tsupport_eq])
+  have hKρ : e.symm '' closedBall 0 (ρ / 2) ⊆ K := image_mono (closedBall_subset_closedBall
+    (by linarith))
+  have hhK' : ∀ x ∉ K, h x = 0 := fun x hx ↦
+    image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hKρ (hhK h'))
+  -- The Hamiltonian `G`, supported in the image of the ball of radius `ρ / 2`, whose field read
+  -- in the chart is `v₀` at the origin.
+  obtain ⟨G, hGs, hGc, hGK, hGcont, hGv⟩ :=
+    hωn.exists_hasCompactSupport_mvfderiv_hamiltonianVectorField_eq he₁ hpe
+      (hmem (half_pos hρ) (by linarith)) v₀
+  have hGK' : tsupport G ⊆ K := fun x hx ↦
+    hKρ (image_mono ball_subset_closedBall (hGK hx).1)
+  set Y : E → E := fun z ↦ mvfderiv 𝓘(ℝ, E) e (e.symm z) (ω.hamiltonianVectorField G (e.symm z))
+  have hY0 : Y 0 = v₀ := by rw [hep] at hGv; exact hGv
+  obtain ⟨l, hl, r, hr, s₀, hs₀, c', hc', hineq⟩ :=
+    hμY Y (hGcont.continuousAt (e.open_target.mem_nhds h0t)) hY0
+  set r' := min r (ρ / 4)
+  have hr' : 0 < r' := lt_min hr (by positivity)
+  have hr'r : r' ≤ r := min_le_left _ _
+  have hr'ρ : r' ≤ ρ / 4 := min_le_right _ _
+  -- The annulus where the model may fail, and where `df (X) > 0`.
+  set A := e.symm '' (closedBall 0 ρ \ ball 0 (r' / 2))
+  have hAc : IsCompact A :=
+    ((isCompact_closedBall 0 ρ).diff isOpen_ball).image_of_continuousOn
+      (e.continuousOn_symm.mono (sdiff_subset.trans hρt))
+  have hne {z : E} (hz : z ∈ e.target) (hz0 : z ≠ 0) : e.symm z ≠ p := fun h' ↦
+    hz0 (by rw [← e.right_inv hz, h', hep])
+  have hApos : ∀ y ∈ A, 0 < mvfderiv 𝓘(ℝ, E) f y (X y) := by
+    rintro _ ⟨z, ⟨hz, hz'⟩, rfl⟩
+    have hzt := hρt hz
+    refine hX.mvfderiv_apply_pos fun hcrit ↦ hne hzt ?_ <|
+      (φ.mfderiv_eq_zero_iff (e.map_target hzt)).1 (mem_criticalPoints_iff_mfderiv_eq_zero.1 hcrit)
+    rintro rfl
+    exact hz' (mem_ball_self (half_pos hr'))
+  have hZs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% (ω.hamiltonianVectorField G)) :=
+    hωn.contMDiff_hamiltonianVectorField le_rfl (hGs.of_le (by simp))
+  obtain ⟨s₁, hs₁, hpos⟩ := hAc.exists_pos_forall_mvfderiv_add_mul_apply_add_smul_pos
+    (hf.of_le (by simp)) (hhs.of_le (by simp)) (hXs.of_le (by simp)) (hZs.of_le (by simp)) l hApos
+  -- A bound for `h`.
+  have hhc : HasCompactSupport h :=
+    ((isCompact_closedBall 0 (ρ / 2)).image_of_continuousOn
+      (e.continuousOn_symm.mono ((closedBall_subset_closedBall (by linarith)).trans hρt))
+      ).of_isClosed_subset (isClosed_tsupport h) hhK
+  obtain ⟨Bh, hBh⟩ := hhc.exists_bound_of_continuous hhs.continuous
+  set b := min (min s₀ s₁) (ε / (2 * (|Bh| + 1)))
+  have hb : 0 < b := lt_min (lt_min hs₀ hs₁) (by positivity)
+  have hb' : b * (|Bh| + 1) ≤ ε / 2 := by
+    have := min_le_right (min s₀ s₁) (ε / (2 * (|Bh| + 1)))
+    rw [le_div_iff₀ (by positivity)] at this
+    linarith
+  refine ⟨K, hKc, hKU, hpK, G, h, hGs, hGc, hGK', hhs, hhK', b * l, b, fun t ↦ ?_⟩
+  set s := b * (t : ℝ) with hs_def
+  have hs0 : 0 ≤ s := mul_nonneg hb.le t.2.1
+  have hsb : s ≤ b := mul_le_of_le_one_right hb.le t.2.2
+  have hss₀ : s ∈ Icc 0 s₀ := ⟨hs0, hsb.trans ((min_le_left _ _).trans (min_le_left _ _))⟩
+  have hss₁ : s ∈ Icc 0 s₁ := ⟨hs0, hsb.trans ((min_le_left _ _).trans (min_le_right _ _))⟩
+  have hcoef : b * l * (t : ℝ) = s * l := by ring
+  have hFs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (fun x ↦ f x + s * h x) :=
+    hf.add (contMDiff_const.mul hhs)
+  -- On the ball of radius `r'`, the function read in the chart is `N + s μ`.
+  have hFN (w : E) (hw : w ∈ ball (0 : E) r') :
+      (fun x ↦ f x + s * h x) ∘ e.symm =ᶠ[𝓝 w] fun z ↦ φ.normalForm z + s * μ z := by
+    filter_upwards [isOpen_ball.mem_nhds hw] with z hz
+    have hzρ : z ∈ closedBall (0 : E) (ρ / 4) := ball_subset_closedBall (ball_subset_ball hr'ρ hz)
+    have hzt : z ∈ e.target := hρt (closedBall_subset_closedBall (by linarith) hzρ)
+    have hβ1 : β z = 1 := β.one_of_mem_closedBall hzρ
+    simp only [Function.comp_apply]
+    rw [hhe z hzt, hβ1, e.right_inv hzt, one_smul, ← φ.eqOn_comp_symm_normalForm hzt]
+    rfl
+  -- The gradient-like inequality in the chart, on the ball of radius `r'`.
+  have hchart (w : E) (hw : w ∈ ball (0 : E) r') :
+      c' * (‖mvfderiv 𝓘(ℝ, E) e (e.symm w)
+            ((X + (b * l * t) • ω.hamiltonianVectorField G) (e.symm w))‖ ^ 2 +
+          ‖fderiv ℝ ((fun x ↦ f x + s * h x) ∘ e.symm) w‖ ^ 2) ≤
+        fderiv ℝ ((fun x ↦ f x + s * h x) ∘ e.symm) w
+          (mvfderiv 𝓘(ℝ, E) e (e.symm w)
+            ((X + (b * l * t) • ω.hamiltonianVectorField G) (e.symm w))) := by
+    rw [(hFN w hw).fderiv_eq, hcoef, Pi.add_apply, Pi.smul_apply, map_add, map_smul]
+    exact hineq s hss₀ w ((mem_ball_zero_iff.1 hw).trans_le hr'r)
+  have hball : ball (0 : E) r' ⊆ e.target :=
+    (ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith))).trans hρt
+  have hcover {z : E} (hz : z ∈ closedBall (0 : E) ρ) (hz' : z ∉ ball (0 : E) r') :
+      e.symm z ∈ A :=
+    ⟨z, ⟨hz, fun h' ↦ hz' (ball_subset_ball (half_le_self hr'.le) h')⟩, rfl⟩
+  have hposA (y : M) (hy : y ∈ A) : 0 < mvfderiv 𝓘(ℝ, E) (fun x ↦ f x + s * h x) y
+      ((X + (b * l * t) • ω.hamiltonianVectorField G) y) := by
+    rw [hcoef]
+    exact hpos s hss₁ y hy
+  refine ⟨isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_, ?_, ?_⟩
+  · by_cases hx₁ : x ∈ e.symm '' ball 0 r'
+    · obtain ⟨z, hz, rfl⟩ := hx₁
+      have hzt := hball hz
+      refine isGradientLikeAt_of_mul_le_fderiv_comp_symm he (e.map_target hzt)
+        (sub_pos.2 (mem_ball_zero_iff.1 hz)) hc' fun w hw ↦ hchart w ?_
+      rw [e.right_inv hzt, mem_ball, dist_eq_norm] at hw
+      rw [mem_ball_zero_iff]
+      linarith [norm_sub_norm_le w z]
+    by_cases hx₂ : x ∈ A
+    · exact isGradientLikeAt_of_mvfderiv_apply_pos ((hFs x).of_le (by simp))
+        (((hXs.add_section hZs.const_smul_section) x).of_le (by simp)) (hposA x hx₂)
+    have hxK : x ∉ K := by
+      rintro ⟨z, hz, rfl⟩
+      by_cases hz' : z ∈ ball (0 : E) r'
+      · exact hx₁ ⟨z, hz', rfl⟩
+      · exact hx₂ (hcover hz hz')
+    have hev : ∀ᶠ y in 𝓝 x, y ∉ K := hKc.isClosed.isOpen_compl.mem_nhds hxK
+    refine ((hX.isGradientLikeAt x).congr_of_eventuallyEq ?_).congr_field ?_
+    · filter_upwards [hev] with y hy
+      simp [hhK' y hy]
+    · filter_upwards [hev] with y hy
+      simp only [Pi.add_apply, Pi.smul_apply]
+      rw [SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport
+        (fun h' ↦ hy (hGK' h')), smul_zero, add_zero]
+  · rintro _ ⟨x, ⟨z, hz, rfl⟩, rfl⟩
+    have hfz : f (e.symm z) ∈ ball (f p) (ε / 2) := (hρs hz).2
+    rw [mem_ball, Real.dist_eq, abs_lt] at hfz
+    have hsh : |s * h (e.symm z)| < ε / 2 := by
+      rw [abs_mul, abs_of_nonneg hs0]
+      have := (Real.norm_eq_abs _ ▸ hBh (e.symm z)).trans (le_abs_self Bh)
+      nlinarith [abs_nonneg (h (e.symm z))]
+    rw [abs_lt] at hsh
+    constructor <;> linarith
+  · intro x hxK hcrit
+    have hd : mvfderiv 𝓘(ℝ, E) (fun x ↦ f x + s * h x) x = 0 := TauCeti.mem_criticalPoints.1 hcrit
+    obtain ⟨z, hz, rfl⟩ := hxK
+    by_cases hz' : z ∈ ball (0 : E) r'
+    · have hzt := hball hz'
+      by_cases ht0 : (t : ℝ) = 0
+      · refine ⟨ht0, ?_⟩
+        have hF0 : (fun x ↦ f x + b * t * h x) = f := by
+          funext y
+          simp [ht0]
+        rw [hF0] at hcrit
+        exact (φ.mfderiv_eq_zero_iff (e.map_target hzt)).1
+          (mem_criticalPoints_iff_mfderiv_eq_zero.1 hcrit)
+      exfalso
+      have hspos : 0 < s := mul_pos hb (lt_of_le_of_ne t.2.1 (Ne.symm ht0))
+      set O := e.source ∩ e ⁻¹' ball 0 r'
+      have hO : IsOpen O := e.isOpen_inter_preimage isOpen_ball
+      have he' : e.restr O ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
+        restr_mem_maximalAtlas _ he₁ hO
+      have hsrc : (e.restr O).source = e.source ∩ O := e.restr_source' O hO
+      have hyO : e.symm z ∈ (e.restr O).source := by
+        rw [hsrc]
+        exact ⟨e.map_target hzt, e.map_target hzt, by simpa [e.right_inv hzt] using hz'⟩
+      have hEq : EqOn (fun x ↦ f x + s * h x)
+          ((fun z ↦ φ.normalForm z + s * μ z) ∘ e.restr O) (e.restr O).source := by
+        intro y hy
+        rw [hsrc] at hy
+        have := (hFN (e y) hy.2.2).self_of_nhds
+        simp only [Function.comp_apply, e.left_inv hy.1] at this
+        exact this
+      have h0 := (mfderiv_eq_zero_iff_of_eqOn he' hEq hyO).1
+        (mem_criticalPoints_iff_mfderiv_eq_zero.1 hcrit)
+      have := φ.fderiv_normalForm_add_smul_apply_pos hμ hspos (e.restr O (e.symm z))
+      rw [h0] at this
+      simp at this
+    · exfalso
+      have := hposA _ (hcover hz hz')
+      rw [hd] at this
+      simp at this
 
 namespace IsWeinsteinStructure
 
