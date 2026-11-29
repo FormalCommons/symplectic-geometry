@@ -174,6 +174,13 @@ theorem symm_apply_diffeomorph (t : ℝ) (b : B) (hb : γ t ∈ (A.trivAt b).bas
   rw [hΦ.coe_diffeomorph, ← hΦ.proj_apply t v]
   exact (A.trivAt b).symm_apply_mk_proj (hΦ.mem_source hb v)
 
+/-- The slice of `Φ` at time `t` is the fibre inclusion of a chart `A.trivAt b` at `γ t` after
+the slice `hΦ.diffeomorph t b hb` read in that chart. -/
+theorem fiberInclusionMap_comp_diffeomorph (t : ℝ) (b : B) (hb : γ t ∈ (A.trivAt b).baseSet) :
+    (A.trivAt b).fiberInclusionMap hb ∘ hΦ.diffeomorph t b hb = fun v ↦ Φ (t, v) :=
+  funext fun v ↦ by
+    rw [comp_apply, Bundle.Trivialization.fiberInclusionMap_apply, hΦ.symm_apply_diffeomorph]
+
 /-- The slices of a symplectic trivialization are injective. -/
 theorem injective_slice (t : ℝ) : Injective fun v ↦ Φ (t, v) := fun v w h ↦ by
   have hb := A.mem_baseSet_trivAt (γ t)
@@ -190,10 +197,8 @@ theorem mpullback_slice_eq [IsManifold IM ∞ M] (hA : A.IsContMDiff ∞ IB IF I
     {τ : SmoothTwoForm IM M} (hτ : A.RestrictsTo σ τ) (t : ℝ) :
     TauCeti.mpullback IF IM (fun v ↦ Φ (t, v)) τ.val = σ.val := by
   have hb := A.mem_baseSet_trivAt (γ t)
-  have hc : (fun v ↦ Φ (t, v)) =
-      (A.trivAt (γ t)).fiberInclusionMap hb ∘ hΦ.diffeomorph t (γ t) hb := funext fun v ↦ by
-    rw [comp_apply, Bundle.Trivialization.fiberInclusionMap_apply, hΦ.symm_apply_diffeomorph]
-  rw [hc, TauCeti.mpullback_comp ((hΦ.diffeomorph t (γ t) hb).mdifferentiable (by simp))
+  rw [← hΦ.fiberInclusionMap_comp_diffeomorph t (γ t) hb,
+    TauCeti.mpullback_comp ((hΦ.diffeomorph t (γ t) hb).mdifferentiable (by simp))
     ((A.trivAt (γ t)).mdifferentiable_fiberInclusionMap (hA.mdifferentiable_trivAt (by simp) _)
       hb), restrictsTo_iff.1 hτ _ _ hb]
   exact funext
@@ -225,6 +230,14 @@ theorem normalize_apply_zero (b₀ : B) (hb₀ : γ 0 ∈ (A.trivAt b₀).baseSe
     Φ (0, (hΦ.diffeomorph 0 b₀ hb₀).symm v) =
       (A.trivAt b₀).toOpenPartialHomeomorph.symm (γ 0, v) := by
   rw [← hΦ.symm_apply_diffeomorph 0 b₀ hb₀, Diffeomorph.apply_symm_apply]
+
+/-- If `Φ` starts at the chart `A.trivAt b₀`, then its slice at time `0` read in that chart is
+the identity. -/
+theorem diffeomorph_zero_eq_one {b₀ : B} (hb₀ : γ 0 ∈ (A.trivAt b₀).baseSet)
+    (h₀ : ∀ v, Φ (0, v) = (A.trivAt b₀).toOpenPartialHomeomorph.symm (γ 0, v)) :
+    hΦ.diffeomorph 0 b₀ hb₀ = 1 :=
+  Diffeomorph.ext fun v ↦ by
+    rw [diffeomorph_apply, h₀, (A.trivAt b₀).apply_symm_apply' hb₀, Diffeomorph.one_apply]
 
 /-- Every symplectic trivialization along `γ` can be normalized to start at a chart `A.trivAt b₀`
 whose base set contains `γ 0`. -/

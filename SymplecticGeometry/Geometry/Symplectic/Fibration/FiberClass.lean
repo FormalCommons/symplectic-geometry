@@ -9,12 +9,11 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivializatio
 public import TauCeti.Geometry.Manifold.DeRham.Map
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
-import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Truncate
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.DeRham
-import TauCeti.Geometry.Manifold.DeRham.Diffeotopy
+import TauCeti.Geometry.Manifold.DeRham.HomotopyInvariance
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
 
 /-!
@@ -74,15 +73,16 @@ representatives along coordinate changes (`TauCeti.mpullback_sum_smul`,
 
 Such a form also sees the class `c` itself on every slice of a symplectic trivialization `Φ`
 along a smooth curve `γ` from `b₀` that starts at the chart `A.trivAt b₀`
-(`TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.mk_mpullback_eq`). For a time
-`s ∈ [0, 1]`, the slice at `s` is the fibre inclusion of the chart at `γ s` after the slice read
-in that chart, so the pull-back has the class that this slice pulls the fibre class at `γ s` back
-to. Computing the fibre class along `u ↦ γ (s - s u)` (`IsSymplectic.fiberClass_eq`,
+(`TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.mk_mpullback_eq`). At a time `t`, the
+slice is the fibre inclusion of the chart at `γ t` after the slice read in that chart
+(`IsSymplecticTrivializationAlong.fiberInclusionMap_comp_diffeomorph`), so the pull-back has the
+class that this slice pulls the fibre class at `γ t` back to. Computing the fibre class along
+`u ↦ γ (t - t u)` (`IsSymplectic.fiberClass_eq`,
 `TauCeti.IsEhresmannConnection.parallelTransportIn_comp`), that class is the image of `c` under
-transport back from `s` to `0` read in `Φ`. This is a time slice of the diffeotopy that
-these transports form, the final map of its truncation at `s`
-(`TauCeti.Diffeotopy.final_truncate`), so it acts trivially on cohomology
-(`TauCeti.deRhamCohomology.map_final`). Other times reduce to `[0, 1)` by periodicity.
+transport back from `t` to `0` read in `Φ`, since the slice at time `0` is the identity
+(`IsSymplecticTrivializationAlong.diffeomorph_zero_eq_one`). The transports back from `t u`, for
+`u ∈ [0, 1]`, form a smooth homotopy from the identity to this map, so it acts trivially on
+cohomology (`TauCeti.deRhamCohomology.map_eq_of_homotopy`).
 
 ## Main results
 
@@ -553,69 +553,50 @@ theorem mk_mpullback_eq {γ : ℝ → B} {Φ : ℝ × F → M}
         (hΦ.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)) α ∈ closedForms IF F k,
       deRhamCohomology.mk IF k ⟨_, hαt⟩ = c := by
   subst hγ₀
-  have hsl (s : ℝ) : ContMDiff IF IM ∞ fun v ↦ Φ (s, v) :=
-    hΦ.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)
-  -- The slices only depend on the time modulo `1`, so it suffices to treat `s ∈ [0, 1]`.
-  suffices H : ∀ s ∈ Icc (0 : ℝ) 1, ∃ hαs : SmoothForm.mpullback _ (hsl s) α ∈ closedForms IF F k,
-      deRhamCohomology.mk IF k ⟨_, hαs⟩ = c by
-    have hper : (fun v ↦ Φ (Int.fract t, v)) = fun v ↦ Φ (t, v) := funext fun v ↦ by
-      rw [← Int.self_sub_floor, ← mul_one (⌊t⌋ : ℝ)]
-      exact
-        (show Periodic (fun s ↦ Φ (s, v)) 1 from fun s ↦ hΦ.periodic s v).sub_int_mul_eq ⌊t⌋
-    obtain ⟨hαs, hcs⟩ := H _ ⟨Int.fract_nonneg t, (Int.fract_lt_one t).le⟩
-    rw [SmoothForm.mpullback_congr _ (hsl t) hper] at hαs
-    refine ⟨hαs, ?_⟩
-    rw [← hcs]
-    congr 2
-    exact (SmoothForm.mpullback_congr _ _ hper α).symm
-  intro s hs
-  set b := γ s
-  have hb : γ s ∈ (A.trivAt b).baseSet := A.mem_baseSet_trivAt b
-  set j := (A.trivAt b).fiberInclusionMap hb
-  have hj := (A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb
-  set g := hΦ.diffeomorph s b hb
-  obtain ⟨hαb, hcb⟩ := hα b b hb
-  -- The slice at `s` is the fibre inclusion of the chart at `γ s` after the slice read in it.
-  have hc : j ∘ g = fun v ↦ Φ (s, v) := funext fun v ↦ by
-    rw [comp_apply, Bundle.Trivialization.fiberInclusionMap_apply, hΦ.symm_apply_diffeomorph]
-  have hpb : SmoothForm.mpullback _ (hsl s) α =
+  have hb : γ t ∈ (A.trivAt (γ t)).baseSet := A.mem_baseSet_trivAt _
+  set j := (A.trivAt (γ t)).fiberInclusionMap hb
+  have hj := (A.trivAt (γ t)).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm _) hb
+  set g := hΦ.diffeomorph t (γ t) hb
+  obtain ⟨hαb, hcb⟩ := hα (γ t) (γ t) hb
+  -- The slice at `t` is the fibre inclusion of the chart at `γ t` after the slice read in it.
+  have hpb : SmoothForm.mpullback (fun v ↦ Φ (t, v))
+      (hΦ.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)) α =
       SmoothForm.mpullback g g.contMDiff (SmoothForm.mpullback j hj α) := by
-    rw [← SmoothForm.mpullback_congr (hj.comp g.contMDiff) (hsl s) hc,
+    rw [← SmoothForm.mpullback_congr (hj.comp g.contMDiff) _
+      (hΦ.fiberInclusionMap_comp_diffeomorph t (γ t) hb),
       SmoothForm.mpullback_comp _ _ g.contMDiff hj, LinearMap.comp_apply]
-  have hαs : SmoothForm.mpullback _ (hsl s) α ∈ closedForms IF F k :=
-    hpb ▸ SmoothForm.mpullback_mem_closedForms g g.contMDiff hαb
-  refine ⟨hαs, ?_⟩
+  refine ⟨hpb ▸ SmoothForm.mpullback_mem_closedForms g g.contMDiff hαb, ?_⟩
   rw [← deRhamCohomology.map_mk_eq_mk_of_mpullback_eq g.contMDiff (α := ⟨_, hαb⟩) hpb.symm, hcb]
-  -- The fibre class at `γ s` is computed along the curve `u ↦ γ (s - s u)` back to `γ 0`.
-  set φ : ℝ → ℝ := fun u ↦ s - s * u
+  -- The fibre class at `γ t` is computed along the curve `u ↦ γ (t - t u)` back to `γ 0`.
+  set φ : ℝ → ℝ := fun u ↦ t - t * u
   have hφ : ContDiff ℝ ∞ φ := by fun_prop
   have hγφ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ (γ ∘ φ) := hγ.comp hφ.contMDiff
   rw [h.fiberClass_eq hfp hA hL c hb hγφ (by simp [φ]) (by simp [φ]),
     ← LinearMap.comp_apply, ← deRhamCohomology.map_comp]
-  -- Transport back along `γ ∘ φ`, after `g`, is transport back from `s` to `0` read in `Φ`.
+  -- Transport back along `γ ∘ φ`, after `g`, is transport back from `t` to `0` read in `Φ`.
+  have hψc := hΦ.contMDiff_transportBack hD hfp hA hγ
+  have hψ₀ := hΦ.transportBack_zero hD hfp hA hγ
   set ψ := hΦ.transportBack hD hfp hA hγ
-  have hψ : (⇑(hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt (γ 0)) (γ ∘ φ) 0 1
+  have hψ : (⇑(hD.parallelTransportInDiffeomorph (A.trivAt (γ t)) (A.trivAt (γ 0)) (γ ∘ φ) 0 1
       le_top (hA.contMDiff_proj.of_le (by simp)) hfp (hγφ.of_le (by simp))
-      (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt (γ 0))
+      (hA.contMDiffOn_trivAt _) (hA.contMDiffOn_trivAt_symm _) (hA.contMDiffOn_trivAt (γ 0))
       (hA.contMDiffOn_trivAt_symm (γ 0)) (by simpa [φ] using hb)
-      (by simpa [φ] using A.mem_baseSet_trivAt (γ 0))) ∘ ⇑g) = ⇑(ψ s) := funext fun w ↦ by
-    have hg0 (x : F) : (hΦ.diffeomorph 0 (γ 0) (A.mem_baseSet_trivAt _)).symm x = x := by
-      have hd : hΦ.diffeomorph 0 (γ 0) (A.mem_baseSet_trivAt _) x = x := by
-        rw [diffeomorph_apply, h₀, (A.trivAt (γ 0)).apply_symm_apply' (A.mem_baseSet_trivAt _)]
-      conv_lhs => rw [← hd]
-      exact Diffeomorph.symm_apply_apply _ _
+      (by simpa [φ] using A.mem_baseSet_trivAt (γ 0))) ∘ ⇑g) = ⇑(ψ t) := funext fun w ↦ by
     rw [comp_apply, IsEhresmannConnection.coe_parallelTransportInDiffeomorph,
       hD.parallelTransportIn_comp le_top (hA.contMDiff_proj.of_le (by simp)) hfp
         (hγ.of_le (by simp)) (hφ.of_le (by simp)),
-      IsEhresmannConnection.parallelTransportIn_def, transportBack_apply, hg0]
-    simp only [φ, mul_zero, sub_zero, mul_one, sub_self, b, g, hΦ.symm_apply_diffeomorph]
-  rw [deRhamCohomology.map_congr _ (ψ s).contMDiff hψ]
-  -- Transport back from `s` is a time slice of a diffeotopy, so it acts trivially.
-  have hψs : ψ s = (Diffeotopy.ofReal ψ (hΦ.contMDiff_transportBack hD hfp hA hγ)
-      (hΦ.transportBack_zero hD hfp hA hγ)).timeSlice ⟨s, hs⟩ := by
-    rw [Diffeotopy.timeSlice_ofReal]
-  rw [deRhamCohomology.map_congr _ (Diffeomorph.contMDiff _) (congrArg DFunLike.coe hψs),
-    ← Diffeotopy.final_truncate, deRhamCohomology.map_final, LinearMap.id_apply]
+      IsEhresmannConnection.parallelTransportIn_def, transportBack_apply,
+      hΦ.diffeomorph_zero_eq_one _ h₀, ← Diffeomorph.inv_def, inv_one,
+      Diffeomorph.one_apply]
+    simp only [φ, mul_zero, sub_zero, mul_one, sub_self, g, hΦ.symm_apply_diffeomorph]
+  rw [deRhamCohomology.map_congr _ (ψ t).contMDiff hψ]
+  -- `u ↦ ψ (t u)` is a smooth homotopy from the identity to `ψ t`, so `ψ t` acts trivially.
+  clear_value ψ
+  rw [← deRhamCohomology.map_eq_of_homotopy contMDiff_id (ψ t).contMDiff
+    (F := fun p : F × Icc (0 : ℝ) 1 ↦ ψ (t * p.2) p.1)
+    (hψc.comp ((contMDiff_const.mul (contMDiff_subtypeVal_Icc.comp contMDiff_snd)).prodMk
+      contMDiff_fst)) (fun w ↦ by simp [hψ₀]) (fun w ↦ by simp),
+    deRhamCohomology.map_id, LinearMap.id_apply]
 
 end MapFiber.Atlas.IsSymplecticTrivializationAlong
 
