@@ -327,14 +327,13 @@ theorem exists_local_correction_del [Nonempty ι] (hα : IsCircleConnectionForm 
   have hM1 : 1 ≤ M := le_max_right _ _
   have hM0 : 0 < M := by linarith
   have hC₁M : C₁ ≤ M := le_max_left _ _
-  obtain ⟨r₀, hr₀, p, hp, δ₁, hδ₁, hloc⟩ := exists_isRealTransverseOn_gaussianDel_sub ι (1 / 2)
+  obtain ⟨r₀, hr₀, p, -, δ₁, hδ₁, hloc⟩ := exists_isRealTransverseOn_gaussianDel_sub ι (1 / 2)
   obtain ⟨Cg, hCg1, hCg⟩ := D.exists_le_delTransversalityQuantity_of_isRealTransverseOn hα hJ hρ₀
   obtain ⟨Cm, hCm0, hCm⟩ := D.delReading_mul_gaussian hρ₀
   obtain ⟨KQ, hKQ0, hKQ⟩ := exists_jetNormAt_quadraticPerturbation_le ι
   obtain ⟨LG, hLG0, hLG⟩ := exists_jetNormAt_le_of_isCompact (r := 1)
     (contDiff_gaussian (E := StdSpace ι)) (isCompact_closedBall (0 : StdSpace ι) 1)
   set mG : ℝ := Real.exp (-1 / 4)
-  have hmG : 0 < mG := Real.exp_pos _
   -- The constant of real transversality after multiplication by `M * G`.
   set cA : ℝ := (M * mG) ^ 2 / (M * mG + M * LG)
   have hcA : 0 < cA := by positivity
@@ -386,7 +385,41 @@ theorem exists_local_correction_del [Nonempty ι] (hα : IsCircleConnectionForm 
     calc M * ‖w'‖ ≤ M * δ' := by gcongr
       _ = δ := mul_div_cancel₀ δ hM0.ne'
   refine ⟨w, hwδ, fun z hz ↦ ?_⟩
-  sorry
+  have hz1 : ‖z‖ ≤ 1 / 2 := (mem_closedBall_zero_iff.1 hz).trans (min_le_right _ _)
+  have hzr₀ : ‖z‖ ≤ r₀ := (mem_closedBall_zero_iff.1 hz).trans (min_le_left _ _)
+  have hzu : ‖e.symm z‖ = ‖z‖ := e.symm.norm_map z
+  have hez : e.symm z ∈ ball (0 : EuclideanSpace ℂ ι) (11 / 10) := by
+    rw [mem_ball_zero_iff, hzu]
+    linarith
+  obtain ⟨hq₀C, hq₀J, -⟩ := hq₀ (e.symm z) hez
+  have hzT : e.symm z ∈ closedBall (0 : EuclideanSpace ℂ ι) r₀ := by
+    rw [mem_closedBall_zero_iff, hzu]
+    exact hzr₀
+  have hS := isRealTransverseOn_gaussian_smul_gaussianDel (q₀ := q₀) (w' := w') hM0 (z := z)
+    (by linarith) (hLG z (mem_closedBall_zero_iff.2 (by linarith))) (hq₀C.of_le (by norm_num))
+    (hT.mono (Set.singleton_subset_iff.2 hzT))
+  have hKQ' : jetNormAt ℝ 2 q₀ (e.symm z) +
+      jetNormAt ℝ 2 (quadraticPerturbation w) (e.symm z) ≤ M + KQ := by
+    refine add_le_add (((jetNormAt_mono q₀ _ (by norm_num : 2 ≤ 3)).trans hq₀J).trans hC₁M) ?_
+    refine (hKQ w _ (by rw [hzu]; linarith)).trans ?_
+    exact mul_le_of_le_one_right hKQ0 (hwδ.trans hδ1.le)
+  have hev : Cm * (k : ℝ) ^ (-1 / 2 : ℝ) * (M + KQ) ≤ cA * η' / 4 := by
+    calc Cm * (k : ℝ) ^ (-1 / 2 : ℝ) * (M + KQ)
+        = cA / 4 * (Cm * (M + KQ) * 4 / cA * (k : ℝ) ^ (-1 / 2 : ℝ)) := by
+          field_simp
+      _ ≤ cA / 4 * η' := by gcongr
+      _ = cA * η' / 4 := by ring
+  obtain ⟨hsQ2, u, t, hut, hTu, hud, htd, htJ⟩ :=
+    D.isRealTransverseOn_delReading_sub_quadraticPeakSection hCm0 hk hk6 hkρ hkm hz1
+      (x := x) (s := s) (q₀ := q₀)
+      (fun y _ ↦ by simp only [q₀, e, Function.comp_apply, LinearIsometryEquiv.apply_symm_apply])
+      hq₀C hKQ' hS hev
+  have h2 := isRealTransverseOn_singleton_add hTu hud htd htJ
+  rw [hut] at h2
+  refine le_trans ?_ (hkg x z (by linarith) _ hsQ2 _ h2)
+  calc δ / Real.log (1 / δ) ^ (p + 1) / 4 = 1 / 4 * (δ / Real.log (1 / δ) ^ (p + 1)) := by ring
+    _ ≤ cA / 2 / Cg * (δ / M) / Real.log (1 / (δ / M)) ^ p := hfin
+    _ = cA * η' / 2 / Cg := by ring
 
 end RescaledUnitaryCharts
 
