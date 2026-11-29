@@ -17,6 +17,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 public import Mathlib.Analysis.CStarAlgebra.Classes
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Equivariant
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import SymplecticGeometry.Topology.Algebra.GroupAction.Stabilizer
 import TauCeti.Geometry.Lie.Subgroup.Stabilizer
@@ -143,8 +144,8 @@ The closedness follows [GeorgoulasRobbinSalamon2021], Lemma 2.1. The moving poin
 `(γ z)⁻¹ • p` has derivative `-(X_{re a} + J X_{im a})`, by `mfderiv_inv_smul_comp_apply` and the
 complexified action; the moment map equation turns the derivatives of `μ` into values of `σ`;
 the terms with `J` are inner products, which are symmetric; infinitesimal equivariance
-(`TauCeti.SmoothTwoForm.IsEquivariantMomentMap.momentCocycle_eq_zero`) turns the other terms into
-values of `μ` on brackets, and these cancel against the structure equation
+(`TauCeti.SmoothTwoForm.IsEquivariantMomentMap.eval₂_fundamentalVectorField`) turns the other
+terms into values of `μ` on brackets, and these cancel against the structure equation
 `fderiv_leftMaurerCartanForm_mfderiv_sub`, read through `C.im` (`LieComplexification.im_lie`).
 
 The step about the stabilizer at a zero `q` of `μ` follows [GeorgoulasRobbinSalamon2021],
@@ -677,8 +678,7 @@ theorem fderiv_moment_inv_smul_im_comm (h : IsComplexifiedAction C J)
       InfinitesimalAction.fundamental_apply, hdx, SmoothBundleForm.eval₂_neg_right,
       SmoothBundleForm.eval₂_add_right, hg]
     ring
-  have hcoc := SmoothTwoForm.momentCocycle_eq_zero_iff.1 (hμ.momentCocycle_eq_zero x₀)
-  simp only [InfinitesimalAction.fundamental_apply] at hcoc
+  have hcoc := hμ.eval₂_fundamentalVectorField x₀
   -- The structure equation, read through `C.im` and `μ x₀`.
   have hs0 : fderiv ℝ (a w) y v - fderiv ℝ (a v) y w = -⁅a v y, a w y⁆ := by
     have h := fderiv_leftMaurerCartanForm_mfderiv_sub hγ y v w
@@ -713,8 +713,8 @@ theorem inner_fundamentalVectorField_almostComplex_eq_zero_of_moment_eq_zero
     (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) {x : M} (hx : μ x = 0)
     (ξ η : GroupLieAlgebra I G) :
     ⟪fundamentalVectorField I' ξ x, J x (fundamentalVectorField I' η x)⟫ = 0 := by
-  have hcoc := SmoothTwoForm.momentCocycle_eq_zero_iff.1 (hμ.momentCocycle_eq_zero x) η ξ
-  simp only [InfinitesimalAction.fundamental_apply, hx, neg_zero, LinearMap.zero_apply] at hcoc
+  have hcoc := hμ.eval₂_fundamentalVectorField x η ξ
+  simp only [hx, neg_zero, LinearMap.zero_apply] at hcoc
   rw [real_inner_comm, SmoothAlmostComplexStructure.inner_apply_left_of_inner_eq hg]
   exact hcoc
 
