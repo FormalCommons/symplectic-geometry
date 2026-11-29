@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
+import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 
@@ -59,6 +60,10 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   `VectorField.mpullback_apply_eq_self_of_eventuallyEq_id`.
 * `SymplecticGeometry.IsWeinsteinHomotopy.of_isCompact`: on a compact manifold, every smooth
   family of Weinstein structures is a Weinstein homotopy.
+* `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl`: a smooth family of
+  Weinstein structures with the form and the field fixed, whose functions change only on a closed
+  set where their values stay bounded above, is a Weinstein homotopy; a regular barrier of the
+  constant family, with its terms below that bound dropped, is one for the family.
 * `SymplecticGeometry.AreWeinsteinHomotopic`: two Weinstein structures joined by a Weinstein
   homotopy, with `SymplecticGeometry.AreWeinsteinHomotopic.refl` and `.symm`, and
   `SymplecticGeometry.IsWeinsteinHomotopy.areWeinsteinHomotopic_trans`: the start of one Weinstein
@@ -393,6 +398,35 @@ theorem of_isCompact [CompactSpace M] (hω : IsSmoothFamily (𝓡∂ 1) ω)
   linarith
 
 end IsWeinsteinHomotopy
+
+/-- **Changing the function of a Weinstein structure on a closed set.** Let `(ω, X, f)` be a
+Weinstein structure and `G t`, `t ∈ [0, 1]`, a family of functions, jointly smooth in `t` and the
+point, such that each `(ω, X, G t)` is a Weinstein structure and each `G t` equals `f` off a
+closed set `C`. If the values of every `G t` on `C` lie in a set `S` that is bounded above, then
+`(ω, X, G t)` is a Weinstein homotopy with the form and the field fixed, and every regular value of
+`f` outside `S` is a regular value of every `G t`. -/
+theorem IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl {ω : SmoothTwoForm 𝓘(ℝ, E) M}
+    {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ} (hW : IsWeinsteinStructure ω X f)
+    {G : unitInterval → M → ℝ}
+    (hG : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun p : unitInterval × M ↦ G p.1 p.2)
+    (hWG : ∀ t, IsWeinsteinStructure ω X (G t)) {C : Set M} (hC : IsClosed C)
+    (hGC : ∀ t, EqOn (G t) f Cᶜ) {S : Set ℝ} (hS : BddAbove S) (hGS : ∀ t, G t '' C ⊆ S) :
+    IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ X) G ∧
+      ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ S →
+        ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (G t) c := by
+  have hreg (c : ℝ) (hc : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c) (hcS : c ∉ S) (t : unitInterval) :
+      IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (G t) c :=
+    hc.of_eqOn_compl hC (hGC t) fun h ↦ hcS (hGS t h)
+  -- The regular barrier of the constant family, from the first term above `S` on.
+  obtain ⟨B, hB⟩ := hS
+  obtain ⟨c, hc⟩ := (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier
+  obtain ⟨N, hN⟩ := (hc.eventually_le (B + 1)).exists_forall_of_atTop
+  refine ⟨⟨isSmoothFamily_const ω, hW.contMDiff_field.comp contMDiff_snd, hG, hWG,
+    ⟨fun k ↦ c (k + N), fun k ↦ hc.contMDiff _, fun t ↦ ?_, fun D ↦ ?_, fun k t ↦ ?_⟩⟩, hreg⟩
+  · exact (hc.strictMono t).comp (strictMono_id.add_const N)
+  · exact (tendsto_add_atTop_nat N).eventually (hc.eventually_le D)
+  · exact hreg _ (hc.isRegularValue _ t)
+      (fun h ↦ by linarith [hB h, hN (k + N) (by omega) t]) t
 
 /-- Two Weinstein structures `(ω₀, X₀, f₀)` and `(ω₁, X₁, f₁)` on `M` are **Weinstein homotopic**
 when one Weinstein homotopy `t ↦ (ω t, X t, f t)` joins them: it is `(ω₀, X₀, f₀)` at `t = 0` and
