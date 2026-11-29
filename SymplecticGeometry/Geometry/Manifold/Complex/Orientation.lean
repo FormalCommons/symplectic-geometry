@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Complex
+public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 public import TauCeti.Geometry.Manifold.Orientation.Preserving
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
@@ -50,6 +51,8 @@ reindexes the canonical orientation once, for every such `E` and `M`:
   `complexManifoldOrientation ℂ ℂ` reindexed to `Fin 2`
   (`TauCeti.reindex_complexManifoldOrientation_complex`);
 * `Diffeomorph.isOrientationPreservingAt_complexCurveOrientation`: biholomorphisms preserve it.
+* `SymplecticGeometry.apply_pos_of_isPositiveAt_complexCurveOrientation`: a top form positive for
+  it takes a positive value on `(v, i v)` for every nonzero tangent vector `v`.
 
 More generally, for complex dimension `finrank ℂ E = r + 1`, statements about real manifolds of
 dimension `2 r + 2` use the index type `Fin (2 * r + 1 + 1)`, and the real dimension
@@ -219,6 +222,34 @@ theorem _root_.Diffeomorph.isOrientationPreservingAt_complexCurveOrientation
       (complexCurveOrientation E N h) Φ x := by
   rw [complexCurveOrientation_def, complexCurveOrientation_def]
   exact (Φ.isOrientationPreservingAt_complexManifoldOrientation n x).reindex _
+
+/-- **Forms positive for the complex orientation are positive on complex lines.** If a top form
+`φ` on a complex curve is positive at `x` for `complexCurveOrientation`, then
+`φ_x(v, i v) > 0` for every nonzero tangent vector `v` at `x`, since `(v, i v)` is a real basis
+with the complex orientation. -/
+theorem apply_pos_of_isPositiveAt_complexCurveOrientation (h : finrank ℂ E = 1)
+    {φ : RoughForm 𝓘(ℝ, E) M ℝ 2} {x : M}
+    (hφ : (complexCurveOrientation E M h).IsPositiveAt φ x) {v : E} (hv : v ≠ 0) :
+    0 < φ x ![(v : TangentSpace 𝓘(ℝ, E) x), (Complex.I • v : E)] := by
+  let b : Basis (Fin 1) ℂ E := basisOfLinearIndependentOfCardEqFinrank
+    ((linearIndependent_unique_iff (v := fun _ : Fin 1 ↦ v)).2 hv) (by simp [h])
+  let c : Basis (Fin 2) ℝ E := b.complexToReal.reindex (complexRealIndexEquiv 1)
+  have hc : ⇑c = ![v, Complex.I • v] := by
+    rw [Module.Basis.coe_complexToReal_reindex_complexRealIndexEquiv]
+    funext j
+    fin_cases j
+    · simpa [b, show complexRealIndexEquiv 1 (0, 0) = 0 from
+        Fin.ext (by rw [complexRealIndexEquiv_apply_val]; rfl)] using
+        complexToRealFamily_complexRealIndexEquiv (⇑b) 0 0
+    · simpa [b, show complexRealIndexEquiv 1 (0, 1) = 1 from
+        Fin.ext (by rw [complexRealIndexEquiv_apply_val]; rfl)] using
+        complexToRealFamily_complexRealIndexEquiv (⇑b) 0 1
+  have ho : c.orientation =
+      Orientation.reindex ℝ E (finCongr (by rw [h])) (complexOrientation E) := by
+    rw [← b.complexOrientation_eq_reindex h.symm, Module.Basis.orientation_reindex]
+  have := hφ.apply_pos (c := c) (by rw [orientationAt_complexCurveOrientation]; exact ho)
+  convert this using 2
+  exact hc.symm
 
 variable (E M) in
 /-- The canonical orientation of a complex manifold `M` modelled on `𝓘(ℂ, E)`, of complex
