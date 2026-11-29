@@ -35,6 +35,8 @@ pullback is the restriction of a vector field to `U`.
   along the pulled-back field is the derivative of `g` along `V`.
 * `VectorField.mpullback_apply_eq_self_of_eventuallyEq_id`: a map that is the identity near `x`
   does not change the value of a field at `x`.
+* `VectorField.mpullback_eventuallyEq_of_tendsto`: if `f` tends to `y` at `x`, fields that agree
+  near `y` have pullbacks that agree near `x`.
 * `IsLocalDiffeomorph.contMDiffOn_mpullback`: if `f` is a `C^n` local diffeomorphism and `V` is
   `C^m` on a set `t`, with `m + 1 ≤ n`, then the pullback is `C^m` on `f ⁻¹' t`.
 * `IsLocalDiffeomorphAt.contMDiffAt_of_eventually_mfderiv_apply_eq`: conversely, a vector field
@@ -121,6 +123,14 @@ theorem mpullback_apply_eq_self_of_eventuallyEq_id {f : M → M} {x : M} (h : f 
   -- The inverse of `tangentSpaceCast I x (f x)` is `tangentSpaceCast I (f x) x`; both are the
   -- identity of the model space, and `f x = x`.
   exact congrArg (fun y ↦ tangentSpaceCast I y x (V y)) h.eq_of_nhds
+
+/-- If `f` tends to `y` at `x`, then vector fields that agree near `y` have pullbacks along `f`
+that agree near `x`. -/
+theorem mpullback_eventuallyEq_of_tendsto {x : M} {y : N} {V W : Π z : N, TangentSpace J z}
+    (hf : Tendsto f (𝓝 x) (𝓝 y)) (h : V =ᶠ[𝓝 y] W) :
+    VectorField.mpullback I J f V =ᶠ[𝓝 x] VectorField.mpullback I J f W := by
+  filter_upwards [hf h.eventually_nhds] with z hz
+  rw [VectorField.mpullback_apply, VectorField.mpullback_apply, hz.self_of_nhds]
 
 end VectorField
 

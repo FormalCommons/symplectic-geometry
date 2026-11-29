@@ -43,11 +43,9 @@ the coordinate field through the derivative of `e`;
 target, with `mvfderiv`. On a manifold modelled on `E` itself,
 `VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas` gives the same value for any
 chart of the `C¹` maximal atlas, such as a Darboux chart, which need not be the chart at a point.
-For such a chart `e`, `VectorField.mpullback_symm_eventuallyEq_of_eventuallyEq` says that fields
-agreeing near a point of its source have coordinate fields agreeing near its image, and
-`VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback` that a field which agrees on an
-open `U ⊆ e.source` with the pullback of a field `Z` on `E` along `e|U` has coordinate field
-equal to `Z` near the image of each point of `U`.
+For such a chart `e`, `VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback` says that
+a field which agrees on an open `U ⊆ e.source` with the pullback of a field `Z` on `E` along
+`e|U` has coordinate field equal to `Z` near the image of each point of `U`.
 
 Away from the centre, and over any model with corners,
 `HasMFDerivWithinAt.hasDerivWithinAt_extChartAt_comp_mpullbackWithin` says that a curve moving
@@ -161,15 +159,6 @@ theorem VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas
     mvfderiv_apply_eq_mfderiv_apply]
   -- The two sides differ only in typing `de` with tangent spaces or with `E`, which agree.
   rfl
-
-/-- If two vector fields agree near a point `x` of the source of a partial homeomorphism
-`e : M' → E`, their coordinate fields in `e` agree near `e x`. -/
-theorem VectorField.mpullback_symm_eventuallyEq_of_eventuallyEq
-    {V W : (x : M') → TangentSpace 𝓘(𝕜, E) x} {e : OpenPartialHomeomorph M' E} {x : M'}
-    (hx : x ∈ e.source) (h : V =ᶠ[𝓝 x] W) :
-    mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm V =ᶠ[𝓝 (e x)] mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm W := by
-  filter_upwards [e.tendsto_symm hx h.eventually_nhds] with z hz
-  rw [mpullback_apply, mpullback_apply, hz.self_of_nhds]
 
 /-- Let `e` be a chart of the `C¹` maximal atlas of a manifold modelled on `E`, `U ⊆ e.source`
 open, and `Z` a vector field on `E`. If the vector field `V` agrees on `U` with the pullback of

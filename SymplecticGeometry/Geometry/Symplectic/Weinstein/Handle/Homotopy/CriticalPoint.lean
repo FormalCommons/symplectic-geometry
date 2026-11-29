@@ -277,7 +277,7 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub [T2Space M]
       hY'X' hY'f
   have hW1 : IsWeinsteinStructure ω (Y 1) f := hYW.isWeinsteinStructure 1
   have hY1e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Y 1) =ᶠ[𝓝 (e p)] Z :=
-    (VectorField.mpullback_symm_eventuallyEq_of_eventuallyEq hpe hY1).trans hY'e
+    (VectorField.mpullback_eventuallyEq_of_tendsto (e.tendsto_symm hpe) hY1).trans hY'e
   -- Step 2: the function, with the field `Y 1` fixed.
   set f' : M → ℝ := fun x ↦ f p + Q (e x - e p) (e x - e p) / 2
   have hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f' V := by
