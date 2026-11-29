@@ -101,18 +101,8 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
     simpa only [hgw] using hq
   -- The pencil quotient is differentiable at `y`, as its reading is at the centre.
   have hp : MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k (s k)) y := by
-    have hz := D.zero_mem_chart_target hk y
-    have hy : (D.chart k y).symm 0 ∈ (D.chart k y).source := (D.chart k y).map_target hz
-    have hev : q ∘ D.chart k y =ᶠ[𝓝 ((D.chart k y).symm 0)] pencilQuotient k (s k) := by
-      filter_upwards [(D.chart k y).open_source.mem_nhds hy] with y' hy'
-      rw [Function.comp_apply, ← hgw]
-      exact congrArg (pencilQuotient k (s k)) ((D.chart k y).left_inv hy')
-    have hq' : DifferentiableAt ℝ q (D.chart k y ((D.chart k y).symm 0)) := by
-      convert hq using 1
-      exact (D.chart k y).right_inv hz
     rw [← hx]
-    exact (hq'.mdifferentiableAt.comp _
-      ((D.chart k y).mdifferentiableAt (by simp) hy)).congr_of_eventuallyEq hev.symm
+    exact D.mdifferentiableAt_pencilQuotient_chart_symm (D.zero_mem_chart_target hk y) hq
   -- Near the centre, the reading of `q • s⁰` is that of `s¹`.
   have hqw (w : StdSpace ι) : q w = f₁ w / f₀ w := D.quotientReading_def k y (s k) w
   have hev : D.reading k y (fun y' ↦ pencilQuotient k (s k) y' • (s k y').1) =ᶠ[𝓝 0] f₁ := by
@@ -133,10 +123,10 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
   -- The bounds on the `∂̄` readings and on the quotient at the centre.
   have hb₀ : ‖D.dbarReading k y (fun y ↦ (s k y).1) 0‖ ≤ C₀ * (k : ℝ) ^ (-1 / 2 : ℝ) := by
     have := (hk₀ y).2
-    rwa [dbarJetNorm_def, jetNormAt_zero] at this
+    rwa [dbarJetNorm_zero] at this
   have hb₁ : ‖D.dbarReading k y (fun y ↦ (s k y).2) 0‖ ≤ C₁ * (k : ℝ) ^ (-1 / 2 : ℝ) := by
     have := (hk₁ y).2
-    rwa [dbarJetNorm_def, jetNormAt_zero] at this
+    rwa [dbarJetNorm_zero] at this
   have hq0 : ‖q 0‖ ≤ 2 := by
     rw [← hgw, hx, norm_pencilQuotient,
       div_le_iff₀ (by rw [← hf₀]; linarith)]
