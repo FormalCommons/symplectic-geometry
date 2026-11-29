@@ -232,6 +232,14 @@ theorem stdFrameCoords_apply_apply (ℓ : StdSpace ι →L[ℝ] ℂ) (i : ι) :
     stdFrameCoords ι ℓ i = ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
   rw [stdFrameCoords_apply, PiLp.toLp_apply]
 
+/-- The coordinates on the vectors `e_i` commute with complex scalars, acting on functionals by
+multiplication of their values. -/
+@[simp]
+theorem stdFrameCoords_smul (c : ℂ) (ℓ : StdSpace ι →L[ℝ] ℂ) :
+    stdFrameCoords ι (c • ℓ) = c • stdFrameCoords ι ℓ := by
+  ext i
+  simp
+
 variable (ι) in
 /-- The coordinates on the vectors `e_i` have operator norm at most `√(card ι)`: each coordinate
 of `stdFrameCoords ι ℓ` has norm at most `‖ℓ‖`, since each `e_i` is a unit vector. -/

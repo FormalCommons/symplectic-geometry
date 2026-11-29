@@ -363,6 +363,20 @@ theorem flatDelWith_add_flatDbarWith (J : StdSpace ι → StdSpace ι →L[ℝ] 
     flatDelWith J f z + flatDbarWith J f z = fderiv ℝ f z :=
   complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply _ _ _
 
+/-- Where `J z` squares to `-1`, the flat `∂` of `f` at `z` is complex linear for `J z`:
+precomposing it with `J z` multiplies it by `i`. -/
+theorem flatDelWith_comp_eq_I_smul {J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι}
+    {z : StdSpace ι} (hJ : J z ∘L J z = -1) (f : StdSpace ι → ℂ) :
+    (flatDelWith J f z).comp (J z) = Complex.I • flatDelWith J f z := by
+  ext v
+  have h := LinearMap.congr_fun (isComplexLinear_iff.1 <|
+    isComplexLinear_complexLinearPartContinuousLinearMap hJ
+      (Complex.smulIEquiv_comp_smulIEquiv ℂ) (fderiv ℝ f z)) v
+  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
+    ContinuousLinearEquiv.coe_coe, Complex.smulIEquiv_apply, ← flatDelWith_def] at h
+  rw [ContinuousLinearMap.comp_apply, smul_apply]
+  exact h
+
 /-- The flat `∂` is additive on functions differentiable at `z`. -/
 theorem flatDelWith_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
     (hg : DifferentiableAt ℝ g z) :

@@ -660,6 +660,102 @@ theorem exists_norm_fderiv_flatDelWith_quotientReading_zero_sub_le [I.Boundaryle
   nlinarith [mul_nonneg (mul_nonneg hQ' hC₀) (mul_nonneg hN (norm_nonneg v)),
     mul_nonneg (mul_nonneg (Real.sqrt_nonneg 2) hCτ) (mul_nonneg hK (norm_nonneg v))]
 
+/-- **The derivative at the centre of the flat `∂` of the quotient, against its reading.** For
+`k ≥ k₀`, a point `y` and a pair `s` whose quotient reading in the chart at `y` is `C²` at `0`,
+let `H` be the derivative at `0` of the flat `∂` of that reading, for `J` read in the chart. Then,
+for every `b`, `H b - i • H (J₀ b)` has norm at most twice that of the complex-linear part (for
+`J₀` and multiplication by `i`) of the derivative at `0` of the reading of `∂` of the quotient,
+applied to `b`, plus `(1 + √(card ι))` times the norm of that reading at `0`, the norm of the
+derivative at `0` of the pushed-forward structure, and `‖b‖`.
+
+The flat `∂` at `p` is complex linear for `J_y(p)`, and `J_y(0) = J₀`, so `H b` fails to be complex
+linear for `J₀` by at most a multiple of the value at `0`, and its norm is controlled by its values
+on the vectors `e_i`
+(`SymplecticGeometry.mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add`). -/
+theorem norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le [I.Boundaryless] [DecidableEq ι]
+    {k : ℕ} (hk : k₀ ≤ k) (y : M) (s : Π y, PowerBundle P k y × PowerBundle P k y)
+    (hq : ContDiffAt ℝ 2 (D.quotientReading k y s) 0) (b : StdSpace ι) :
+    ‖fderiv ℝ (flatDelWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
+          (D.quotientReading k y s)) 0 b -
+        Complex.I • fderiv ℝ (flatDelWith
+          (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
+          (D.quotientReading k y s)) 0 (stdComplexStructureCLM ι b)‖ ≤
+      2 * ‖complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+          (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+          (fderiv ℝ (D.quotientDelReading k y s) 0) b‖ +
+        (1 + √(Fintype.card ι)) * ‖D.quotientDelReading k y s 0‖ *
+          ‖fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0‖ * ‖b‖ := by
+  set Jy := J.chartPushforward (D.chart k y).toOpenPartialHomeomorph
+  set f := D.quotientReading k y s
+  set ℓ := flatDelWith Jy f
+  set J₀ := stdComplexStructureCLM ι
+  set N := ‖D.quotientDelReading k y s 0‖
+  have h0t := D.zero_mem_chart_target hk y
+  have hJ0 : Jy 0 = J₀ := D.chartPushforward_zero_eq hk y
+  have hJd : DifferentiableAt ℝ Jy 0 :=
+    (J.contDiffAt_chartPushforward (D.chart k y) h0t).differentiableAt (by simp)
+  have hℓd : DifferentiableAt ℝ ℓ 0 :=
+    (hasFDerivAt_flatDelWith hJd ((hq.fderiv_right (m := 1) (by norm_num)).differentiableAt
+      (by norm_num))).differentiableAt
+  -- On the target of the chart, `ℓ p` is complex linear for `Jy p`, which squares to `-1`.
+  have hlin : (fun p ↦ (ℓ p).comp (Jy p)) =ᶠ[𝓝 0] Complex.I • ℓ := by
+    filter_upwards [(D.chart k y).open_target.mem_nhds h0t] with p hp
+    rw [Pi.smul_apply]
+    refine flatDelWith_comp_eq_I_smul ?_ f
+    rw [← ContinuousLinearMap.mul_def]
+    exact J.chartPushforward_mul_self (D.chart k y) hp
+  -- Differentiating at `0`, where `Jy 0 = J₀`.
+  have hR (b' : StdSpace ι) : fderiv ℝ ℓ 0 b' ∘L J₀ - Complex.I • fderiv ℝ ℓ 0 b' =
+      -((ℓ 0).comp (fderiv ℝ Jy 0 b')) := by
+    have hder : fderiv ℝ (fun p ↦ (ℓ p).comp (Jy p)) 0 b' = fderiv ℝ (Complex.I • ℓ) 0 b' := by
+      rw [hlin.fderiv_eq]
+    rw [fderiv_clm_comp hℓd hJd, (hℓd.hasFDerivAt.const_smul Complex.I).fderiv, hJ0] at hder
+    simp only [add_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.compL_apply,
+      ContinuousLinearMap.flip_apply, smul_apply] at hder
+    rw [← hder]
+    abel
+  have hℓ0 : ‖ℓ 0‖ = N := by
+    rw [show N = _ from D.norm_quotientDelReading_zero_eq_norm_flatDel hk y s, flatDel_eq,
+      show ℓ 0 = _ from flatDelWith_def Jy f 0, hJ0]
+  have hRb (b' : StdSpace ι) : ‖(ℓ 0).comp (fderiv ℝ Jy 0 b')‖ ≤ N * ‖fderiv ℝ Jy 0‖ * ‖b'‖ := by
+    rw [← hℓ0, mul_assoc]
+    exact (opNorm_comp_le _ _).trans (by gcongr; exact le_opNorm _ _)
+  set X := fderiv ℝ ℓ 0 b - Complex.I • fderiv ℝ ℓ 0 (J₀ b)
+  have hmain := mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add
+    stdComplexStructureCLM_comp_self X
+  rw [sub_self, norm_zero, sub_zero, one_mul] at hmain
+  -- The coordinates of `X` are twice the complex-linear part of the derivative of the reading.
+  have hF (b' : StdSpace ι) :
+      fderiv ℝ (D.quotientDelReading k y s) 0 b' = stdFrameCoords ι (fderiv ℝ ℓ 0 b') := by
+    rw [quotientDelReading_def, ((stdFrameCoords ι).hasFDerivAt.comp 0 hℓd.hasFDerivAt).fderiv,
+      ContinuousLinearMap.comp_apply]
+  have hvec : (WithLp.toLp 2 fun i ↦ X (complexToRealEuclideanIsometry ι
+      (EuclideanSpace.single i 1)) : EuclideanSpace ℂ ι) =
+      (2 : ℝ) • complexLinearPartContinuousLinearMap J₀
+        (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+        (fderiv ℝ (D.quotientDelReading k y s) 0) b := by
+    rw [complexLinearPartContinuousLinearMap_apply_apply, TauCeti.complexLinearPart_apply, coe_coe,
+      coe_coe, hF, hF, smul_smul, mul_inv_cancel₀ two_ne_zero, one_smul, ← stdFrameCoords_apply]
+    simp [X, J₀]
+  have hcomp : ‖X ∘L J₀ - Complex.I • X‖ ≤ 2 * (N * ‖fderiv ℝ Jy 0‖ * ‖b‖) := by
+    have hX : X ∘L J₀ - Complex.I • X =
+        (fderiv ℝ ℓ 0 b ∘L J₀ - Complex.I • fderiv ℝ ℓ 0 b) -
+          Complex.I • (fderiv ℝ ℓ 0 (J₀ b) ∘L J₀ - Complex.I • fderiv ℝ ℓ 0 (J₀ b)) := by
+      simp only [X, sub_comp, smul_comp]
+      module
+    rw [hX, hR, hR]
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_smul, Complex.norm_I, one_mul, norm_neg, norm_neg, two_mul]
+    refine add_le_add (hRb b) ((hRb _).trans_eq ?_)
+    rw [stdComplexStructureCLM_apply, norm_stdComplexStructure]
+  rw [hvec, norm_smul, Real.norm_two] at hmain
+  calc ‖X‖ ≤ 2 * ‖complexLinearPartContinuousLinearMap J₀
+          (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+          (fderiv ℝ (D.quotientDelReading k y s) 0) b‖ +
+        (1 + √(Fintype.card ι)) / 2 * (2 * (N * ‖fderiv ℝ Jy 0‖ * ‖b‖)) :=
+        hmain.trans (by gcongr)
+    _ = _ := by ring
+
 /-! ### Adding a pair small in `C²` -/
 
 /-- The step of `exists_isUniformlyTransverseQuotientDel_add_of_jetNorm_le` at one point `y`, for
