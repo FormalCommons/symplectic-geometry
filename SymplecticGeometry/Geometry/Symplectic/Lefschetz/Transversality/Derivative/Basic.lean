@@ -16,7 +16,6 @@ import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
-import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 
 /-!
@@ -330,8 +329,7 @@ theorem quotientDelReading_apply [DecidableEq ι] (k : ℕ) (x : M)
         (fderiv ℝ (D.quotientReading k x s) z : StdSpace ι →ₗ[ℝ] ℂ)
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
   rw [quotientDelReading_def, PiLp.toLp_apply, flatDelWith_def,
-    complexLinearPartContinuousLinearMap_apply_apply,
-    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+    complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply]
 
 /-- On a boundaryless manifold, at a point `z` of the target of the chart where the readings of
 both components of the pair are `C^(n + 1)` and the reading of the first is nonzero, the reading
@@ -422,8 +420,7 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
       -- differ in the base point of their tangent spaces.
       rfl
     rw [J.delFunction_apply, ← J.mfderiv_symm_apply_chartPushforward_apply (D.chart k x) hz, hd,
-      hd, complexLinearPartContinuousLinearMap_apply_apply,
-      Complex.toLinearMap_smulIEquiv_eq_ofComplexModule, complexLinearPart_apply]
+      hd, complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply, complexLinearPart_apply]
     simp [Jz]
   constructor
   · intro h0

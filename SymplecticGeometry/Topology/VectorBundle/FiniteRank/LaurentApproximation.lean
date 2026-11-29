@@ -163,8 +163,7 @@ private theorem norm_inChartCoordinates_laurentHom_patchedCoeff_sub_le {t : Fins
     rw [← sum_smul, hρ1, one_smul]
   rw [inChartCoordinates_laurentHom_patchedCoeff ρ hρ N c (hρ j hj),
     hsplit (E.circlePullback.core.inChartCoordinates _ _ _ w (h.fiberMap w)), ← sum_sub_distrib]
-  refine (norm_sum_le _ _).trans ?_
-  calc _ ≤ ∑ k : t, ρ k w.1 * (D ^ 2 * ε) := sum_le_sum fun k _ ↦ ?_
+  calc _ ≤ ∑ k : t, ρ k w.1 * (D ^ 2 * ε) := norm_sum_le_of_le _ fun k _ ↦ ?_
     _ = D ^ 2 * ε := by rw [← sum_mul, hρ1, one_mul]
   rw [← smul_sub, norm_smul, Real.norm_of_nonneg (ρ.nonneg k w.1)]
   by_cases hk : ρ k w.1 = 0
