@@ -22,6 +22,9 @@ standard leaf `√(R ^ 2 - u) / 8` for `u ≤ u₀ + η` and the clamped leaf ov
 
 * `SymplecticGeometry.contDiffOn_smoothedMin_ite_cylinderCurve`: `ρ` is `C^∞` in `(u, R)` at
   every point with `u < u₂`.
+* `SymplecticGeometry.exists_forall_smoothedMin_ite_cylinderCurve_eq` and
+  `SymplecticGeometry.max_leafOverR_eq_sqrt_of_le_of_lt`: the two forms of the leaf near the
+  switch, below a height `R_q + ε` and above `8 r₀`.
 
 Before `u₀ + η` both curves are smooth, as `u < 0`; past it the two open sets of
 `exists_isOpen_smoothedMin_max_leafOverR_cover` (`CylinderLeaves/LocalForm.lean`) give the local
@@ -48,10 +51,18 @@ open scoped ContDiff
 
 namespace SymplecticGeometry
 
-/-- At the switch, below a height `R_q + ε`, the leaf is the curve `q` on both sides of the
-switch, for `u > u₀ + η / 2`: before it `q u = c u + Q` lies below the standard leaf, and past it
-`q u < δ - w`. A step of `contDiffOn_smoothedMin_ite_cylinderCurve`. -/
-private theorem exists_forall_smoothedMin_ite_cylinderCurve_eq {ψ : ℝ → ℝ → ℝ}
+/-- **Near the switch, the low part of the leaf is the curve.** Let `-64 δ² ≤ u₀`,
+`u₀ + η < u₃' < 0`, `16 δ ≤ R_q`, `0 < w_Q ≤ w / 1000` and `w ≤ δ / 16`; let `Q` be continuous at
+`R_q` and zero on `(-∞, R_q]`, `P ≥ 0` nondecreasing with `P a ≤ 7 δ / 8` for some `a > 0`, and
+`S ≥ 0` zero on `(-∞, 0]`; let `c u ≤ √(-u) / 8 - w` on `[u₀ + η / 2, u₀ + η]` and
+`V u = 2 w_Q + δ / 160` for `u ≤ u₀ + η`; and for `u > u₀ + η`, let `c u ≤ δ / 32`,
+`V u ≤ 2 w_Q + δ / 160`, `R_q ≤ R_p u` and `R_p u + a ≤ R_s u`. Then there is `ε > 0` such that,
+for `u > u₀ + η / 2` and `R < R_q + ε`, the leaf
+`smoothedMin w (ρ̂ u R) (q u R)` is `q u R`, where `q = cylinderCurve w_Q c V Q P_u`,
+`P_u R = P (R - R_p u) + S (R - R_s u)`, and `ρ̂ u R` is `√(R ^ 2 - u) / 8` for `u ≤ u₀ + η` and
+`max δ (leafOverR ψ δ rₐ u₃' u R)` beyond. Up to `u₀ + η`, `q u = c u + Q` lies below the
+standard leaf; past it, `q u < δ - w`. -/
+theorem exists_forall_smoothedMin_ite_cylinderCurve_eq {ψ : ℝ → ℝ → ℝ}
     {w_Q w δ a rₐ R_q u₀ u₃' η : ℝ} {c V Q P S R_p R_s : ℝ → ℝ}
     (hδ : 0 < δ) (hR_q : 16 * δ ≤ R_q) (hu₀ : -(64 * δ ^ 2) ≤ u₀) (hu₃' : u₀ + η < u₃')
     (hu₃'0 : u₃' < 0) (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000) (hwδ : w ≤ δ / 16)
@@ -99,8 +110,8 @@ private theorem exists_forall_smoothedMin_ite_cylinderCurve_eq {ψ : ℝ → ℝ
 
 /-- For `u ≤ u₃' < 0` and a height `R > 8 r₀`, the clamped leaf over `R` is the standard leaf
 `√(R ^ 2 - u) / 8`, when `ψ u` is an `i`-convex shape at every radius above `δ ≥ 0` and standard
-from `r₀ > δ` on. A step of `contDiffOn_smoothedMin_ite_cylinderCurve`. -/
-private theorem max_leafOverR_eq_sqrt_of_le_of_lt {ψ : ℝ → ℝ → ℝ} {δ rₐ r₀ u u₃' R : ℝ}
+from `r₀ > δ` on. -/
+theorem max_leafOverR_eq_sqrt_of_le_of_lt {ψ : ℝ → ℝ → ℝ} {δ rₐ r₀ u u₃' R : ℝ}
     (hδ : 0 ≤ δ) (hr₀ : δ < r₀) (hu : u ≤ u₃') (hu₃'0 : u₃' < 0) (hR : 8 * r₀ < R)
     (hconv : ∀ r', δ < r' → IsConvexShapeAt (ψ u) r')
     (hstd : ∀ r, r₀ ≤ r → ψ u r = √(64 * r ^ 2 + u)) :
