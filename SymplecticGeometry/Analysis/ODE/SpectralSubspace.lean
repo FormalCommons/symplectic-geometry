@@ -125,7 +125,7 @@ theorem spectralSubspace_re_neg_le_stableSubspace (A : E →L[ℝ] E) :
   refine squeeze_zero_norm' (a := fun t => K * Real.exp (-α * t) * ‖x‖)
     (eventually_atTop.2 ⟨0, fun t ht => ?_⟩) ?_
   · rw [← hflow]
-    exact (le_opNorm _ _).trans (mul_le_mul_of_nonneg_right (hK t ht) (norm_nonneg x))
+    exact le_of_opNorm_le _ (hK t ht) x
   · simpa using ((Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg
       (neg_lt_zero.2 hα))).const_mul K).mul_const ‖x‖
 
