@@ -129,18 +129,8 @@ same unitary frame. -/
 theorem quotientReading_eq_pencilQuotient (k : ℕ) (x : M)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (z : StdSpace ι) :
     D.quotientReading k x s z = pencilQuotient k s ((D.chart k x).symm z) := by
-  rw [quotientReading_def, pencilQuotient_def, reading_def, reading_def]
-  beta_reduce
-  set L := (AssociatedBundle.mkLinearIsometryEquiv ℂ Circle
-    (D.frame k x ((D.chart k x).symm z))).symm.trans (PowerModel.toComplex (k := (k : ℤ)))
-  rw [← L.inner_map_map, ← L.norm_map, LinearIsometryEquiv.trans_apply,
-    LinearIsometryEquiv.trans_apply]
-  generalize PowerModel.toComplex _ = b
-  generalize PowerModel.toComplex _ = a
-  rcases eq_or_ne a 0 with rfl | ha
-  · simp
-  rw [div_eq_iff ha, ← smul_eq_mul]
-  exact (inner_div_norm_sq_smul_of_finrank_eq_one (Module.finrank_self ℂ) ha b).symm
+  rw [quotientReading_def, pencilQuotient_def, ← RCLike.inner_div_norm_sq, inner_reading,
+    norm_reading, RCLike.ofReal_eq_complex_ofReal]
 
 /-- Subtracting a section `t` from the second component of the pair subtracts the reading of `t`
 divided by that of the first component from the reading of the pencil quotient. -/
