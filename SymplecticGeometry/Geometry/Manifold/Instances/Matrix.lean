@@ -32,7 +32,8 @@ attribute [local instance] Matrix.linftyOpTopologicalSpace
 
 namespace Matrix
 
-variable {n 𝕜 : Type*} [Fintype n] [DecidableEq n] [RCLike 𝕜]
+variable {n 𝕜 : Type*} [Fintype n] [DecidableEq n] [NormedField 𝕜]
+  [NormedAlgebra ℝ 𝕜] [FiniteDimensional ℝ 𝕜]
 
 /-- For the `L∞` operator norm and its topology on the matrices, the matrices act smoothly on
 column vectors, `A • v = A *ᵥ v` (`Matrix.smul_eq_mulVec`). -/

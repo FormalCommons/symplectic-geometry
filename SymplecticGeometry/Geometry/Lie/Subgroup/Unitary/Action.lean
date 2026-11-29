@@ -60,12 +60,11 @@ variable {n 𝕜 : Type*} [Fintype n] [DecidableEq n] [RCLike 𝕜]
 instance instContMDiffSMulUnitarySubgroup :
     ContMDiffSMul 𝓘(ℝ, (lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Matrix n n 𝕜))
         (unitarySubgroup (GL n 𝕜))).toSubmodule) 𝓘(ℝ, n → 𝕜) ∞
-      (unitarySubgroup (GL n 𝕜)) (n → 𝕜) where
-  contMDiff_smul :=
-    -- The action is that of the matrices on column vectors after the inclusion.
-    (contMDiff_smul (I := 𝓘(ℝ, Matrix n n 𝕜)) (I' := 𝓘(ℝ, n → 𝕜)) (G := Matrix n n 𝕜)).comp
-      (((contMDiff_unitarySubgroup_coe_matrix (n := n) (𝕜 := 𝕜)).comp contMDiff_fst).prodMk
-        contMDiff_snd)
+      (unitarySubgroup (GL n 𝕜)) (n → 𝕜) :=
+  -- The action is that of the matrices on column vectors after the inclusion.
+  MulAction.contMDiffSMul_compHom
+    (f := (Units.coeHom (Matrix n n 𝕜)).comp (unitarySubgroup (GL n 𝕜)).subtype)
+    contMDiff_unitarySubgroup_coe_matrix
 
 omit [DecidableEq n] in
 /-- **Generators of a matrix action.** If `G` acts on column vectors through a map
