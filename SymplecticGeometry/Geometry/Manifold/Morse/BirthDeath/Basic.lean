@@ -69,6 +69,7 @@ In this list, names without the prefix `TauCeti.` are in the namespace `Symplect
   `IsGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic`,
   `IsGeneralizedMorse.exists_isRegularValue_mem_Ioo`,
   `IsGeneralizedMorse.exists_strictMono_isRegularValue_gt`,
+  `IsGeneralizedMorse.exists_strictMono_isRegularValue_notMem`,
   `IsGeneralizedMorse.comp`, `IsGeneralizedMorse.comp_isLocalDiffeomorph` and its
   special case `IsGeneralizedMorse.comp_diffeomorph`.
 * `IsGeneralizedMorse.of_forall_eventuallyEq` and its special case
@@ -832,6 +833,16 @@ theorem exists_strictMono_isRegularValue_gt [IsManifold 𝓘(ℝ, E) 1 M]
   · simpa [add_assoc] using (hb (k + 1)).1
   · exact tendsto_atTop_add_const_left _ B tendsto_natCast_atTop_atTop
   · linarith [(hb k).1, (Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+
+/-- A proper generalized Morse function has, for any set `S ⊆ ℝ` bounded above, a strictly
+increasing sequence of regular values outside `S` tending to infinity. -/
+theorem exists_strictMono_isRegularValue_notMem [IsManifold 𝓘(ℝ, E) 1 M]
+    (hf : IsGeneralizedMorse E f) (hp : IsProperMap f) {S : Set ℝ} (hS : BddAbove S) :
+    ∃ b : ℕ → ℝ, StrictMono b ∧ Tendsto b atTop atTop ∧ (∀ k, b k ∉ S) ∧
+      ∀ k, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f (b k) := by
+  obtain ⟨B, hB⟩ := hS
+  obtain ⟨b, hb, hb', hbB, hbreg⟩ := hf.exists_strictMono_isRegularValue_gt hp B
+  exact ⟨b, hb, hb', fun k h ↦ (hbB k).not_ge (hB h), hbreg⟩
 
 /-- Composing a generalized Morse function with a smooth `h : ℝ → ℝ` with `h' > 0` on the values
 of `f` gives a generalized Morse function. -/

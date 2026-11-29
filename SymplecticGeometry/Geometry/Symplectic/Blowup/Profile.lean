@@ -306,13 +306,11 @@ theorem differentiable_blowupProfile (hl : 0 < l) (hε : 0 < ε) :
 most `1`. -/
 theorem antitone_blowupProfile_sub_id (hl : 0 < l) (hε : 0 < ε) :
     Antitone fun s ↦ blowupProfile l ε s - s :=
-  antitone_of_deriv_nonpos ((differentiable_blowupProfile hl hε).sub differentiable_id)
-    fun s ↦ by
-      have h := hasDerivAt_blowupProfile hl hε s
+  antitone_of_hasDerivAt_nonpos
+    (fun s ↦ (hasDerivAt_blowupProfile hl hε s).fun_sub (hasDerivAt_id' s)) fun s ↦ by
       have h1 := deriv_blowupProfile_le_one hl hε s
-      rw [h.deriv] at h1
-      rw [(h.fun_sub (hasDerivAt_id' s)).deriv]
-      linarith
+      rw [(hasDerivAt_blowupProfile hl hε s).deriv] at h1
+      exact sub_nonpos.2 h1
 
 /-- `blowupProfile l ε` lies above the identity. -/
 theorem le_blowupProfile (hl : 0 < l) (hε : 0 < ε) (s : ℝ) : s ≤ blowupProfile l ε s := by

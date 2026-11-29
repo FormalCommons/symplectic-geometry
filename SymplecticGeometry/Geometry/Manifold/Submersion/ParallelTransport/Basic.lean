@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Topology.FiberBundle.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 
@@ -837,7 +838,7 @@ theorem parallelTransport_curveConcat (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1)
       hD.parallelTransport γ₂ 0 1 (hD.parallelTransport γ₁ 0 1 x) := by
   have hn' : (1 : ℕ∞ω) ≤ n := mod_cast hn
   have hf2 : ContMDiff I J 2 f := hf.of_le (SymplecticGeometry.two_le_add_one_of_one_le hn')
-  have hx' : f x = curveConcat γ₁ γ₂ 0 := by rw [curveConcat_of_le (by norm_num), mul_zero, hx]
+  have hx' : f x = curveConcat γ₁ γ₂ 0 := by rw [curveConcat_zero, hx]
   rw [← hD.parallelTransport_parallelTransport hn hf hfp (hγ₁.curveConcat hγ₂ h₁ h₂) hx' (1 / 2)]
   -- On `[0, 1 / 2]` the concatenation is `γ₁` at triple speed, constant after time `1 / 3`.
   have hL : hD.parallelTransport (curveConcat γ₁ γ₂) 0 (1 / 2) x =
@@ -914,20 +915,10 @@ theorem exists_parallelTransport_eq_parallelTransport_parallelTransport (hn : 1 
         hD.parallelTransport q 0 1 x =
           hD.parallelTransport γ₂ 0 1 (hD.parallelTransport γ₁ 0 1 x) := by
   have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
-  -- Flatten both curves at their ends, and concatenate them.
-  have hc₁ : ContMDiff 𝓘(ℝ, ℝ) J m (γ₁ ∘ Real.smoothTransition) :=
-    hγ₁.comp Real.smoothTransition.contDiff.contMDiff
-  have hc₂ : ContMDiff 𝓘(ℝ, ℝ) J m (γ₂ ∘ Real.smoothTransition) :=
-    hγ₂.comp Real.smoothTransition.contDiff.contMDiff
-  have hy₁ : ∀ t, 1 ≤ t → (γ₁ ∘ Real.smoothTransition) t = γ₂ 0 := fun t ht ↦ by
-    rw [comp_apply, Real.smoothTransition.one_of_one_le ht, h]
-  have hy₂ : ∀ t ≤ 0, (γ₂ ∘ Real.smoothTransition) t = γ₂ 0 := fun t ht ↦ by
-    rw [comp_apply, Real.smoothTransition.zero_of_nonpos ht]
   refine ⟨curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition),
-    hc₁.curveConcat hc₂ hy₁ hy₂, ?_, ?_, fun x hx ↦ ?_⟩
-  · rw [curveConcat_of_le (by norm_num), mul_zero, comp_apply, Real.smoothTransition.zero]
-  · rw [curveConcat_of_lt (by norm_num), comp_apply, show (3 * 1 - 2 : ℝ) = 1 by norm_num,
-      Real.smoothTransition.one]
+    hγ₁.curveConcat_comp_smoothTransition hγ₂ h, ?_, ?_, fun x hx ↦ ?_⟩
+  · rw [curveConcat_zero, comp_apply, Real.smoothTransition.zero]
+  · rw [curveConcat_one, comp_apply, Real.smoothTransition.one]
   exact hD.parallelTransport_curveConcat_comp_smoothTransition hn hf hfp (hγ₁.of_le hnm')
     (hγ₂.of_le hnm') h hx
 

@@ -20,7 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
-import TauCeti.Geometry.Manifold.MFDeriv.Slice
+import TauCeti.Geometry.Manifold.RegularValue
 
 /-!
 # The model blowup as the total space of the tautological line
@@ -291,14 +291,6 @@ theorem range_zeroSectionEmbedding :
     Set.range (zeroSectionEmbedding n) = exceptionalDivisor n := by
   rw [coe_zeroSectionEmbedding, exceptionalDivisor_eq_range]
 
-/-- The tangent image of the zero section at `ℓ` lies in the kernel of the differential of
-`blowdown` at `zeroSection ℓ`, since `blowdown` vanishes on the zero section. -/
-theorem mfderiv_blowdown_comp_mfderiv_zeroSection (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)) :
-    (mfderiv 𝓘(ℂ, Fin (n + 1) → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) blowdown (zeroSection ℓ)).comp
-      (mfderiv 𝓘(ℂ, Fin n → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) zeroSection ℓ) = 0 :=
-  ContinuousLinearMap.ext <| TauCeti.mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
-    (Filter.Eventually.of_forall blowdown_zeroSection)
-
 /-- The chain rule for `blowdown` along the lift `curveLift (· • v)` of the line `t ↦ t • v`,
 for `v ≠ 0`: at `zeroSection [v]`, the differential of `blowdown` sends the real derivative of
 the lift at `0` applied to `c : ℂ` to `c • v`. -/
@@ -371,9 +363,8 @@ theorem ker_mfderiv_blowdown_zeroSection (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)) :
         (mfderiv 𝓘(ℂ, Fin n → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) zeroSection ℓ).toLinearMap ≤
       LinearMap.ker
         (mfderiv 𝓘(ℂ, Fin (n + 1) → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) blowdown
-          (zeroSection ℓ)).toLinearMap := by
-    rintro _ ⟨v, rfl⟩
-    exact congrArg (· v) (mfderiv_blowdown_comp_mfderiv_zeroSection ℓ)
+          (zeroSection ℓ)).toLinearMap :=
+    TauCeti.range_mfderiv_le_ker_mfderiv_of_eventually_eq (.of_forall blowdown_zeroSection)
   have hrk := finrank_range_add_finrank_ker_mfderiv_blowdown ℓ
   have h₁ := one_le_finrank_range_mfderiv_blowdown ℓ
   have h₂ := finrank_range_mfderiv_zeroSection n ℓ

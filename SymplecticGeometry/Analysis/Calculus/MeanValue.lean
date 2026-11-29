@@ -49,6 +49,9 @@ of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
 * `SymplecticGeometry.norm_fderiv_smul_le_mul_of_eqOn`: radial control of `D g` at a point `z`
   of a ball, when `g` agrees, on an open set containing the ball, with a function that has it
   at `z`.
+* `Convex.norm_fderivWithin_sub_le_of_norm_iteratedFDerivWithin_two_le`: on a convex set with
+  unique derivatives, a bound `c` on the second derivative within the set makes the derivative
+  within the set `c`-Lipschitz there, by the mean value inequality applied to the derivative.
 
 ## References
 
@@ -210,5 +213,23 @@ theorem IsCompact.exists_pos_norm_taylor_sub_le {f : E → F} {G : E → E →L[
   · refine (SymplecticGeometry.norm_taylor_sub_taylor_le f G a x y).trans ?_
     rw [norm_sub_rev (G a)]
     gcongr
+
+
+/-- **The derivative of a map with bounded second derivative is Lipschitz.** Let `s` be a convex
+set with unique derivatives and `f` be `C²` on `s`, with `‖D²f‖ ≤ c` on `s` for the iterated
+derivative within `s`. Then the derivative within `s` satisfies
+`‖Df(y) - Df(x)‖ ≤ c ‖y - x‖` for all `x, y ∈ s`. -/
+theorem Convex.norm_fderivWithin_sub_le_of_norm_iteratedFDerivWithin_two_le {f : E → F}
+    {s : Set E} {c : ℝ} {x y : E} (hs : Convex ℝ s) (hs' : UniqueDiffOn ℝ s)
+    (hf : ContDiffOn ℝ 2 f s) (hf₂ : ∀ z ∈ s, ‖iteratedFDerivWithin ℝ 2 f s z‖ ≤ c)
+    (hx : x ∈ s) (hy : y ∈ s) :
+    ‖fderivWithin ℝ f s y - fderivWithin ℝ f s x‖ ≤ c * ‖y - x‖ :=
+  hs.norm_image_sub_le_of_norm_fderivWithin_le
+    ((hf.fderivWithin hs' (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2)).differentiableOn one_ne_zero)
+    (fun z hz ↦ by
+      rw [← norm_iteratedFDerivWithin_one _ (hs' z hz),
+        norm_iteratedFDerivWithin_fderivWithin hs' hz]
+      exact hf₂ z hz)
+    hx hy
 
 end

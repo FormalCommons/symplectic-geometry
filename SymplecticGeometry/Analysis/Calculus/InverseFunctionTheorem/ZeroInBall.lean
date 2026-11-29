@@ -5,13 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Normed.Operator.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Topology.Algebra.Module.FiniteDimension
+import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Topology.MetricSpace.Contracting
 import TauCeti.Analysis.Calculus.QuadraticCorrection
+import TauCeti.Analysis.Calculus.TangentCone.Basic
 import TauCeti.Analysis.Normed.Operator.Basic
 
 /-!
@@ -41,6 +43,17 @@ approximates `f` by `Df(a)` with the uniform constant `c ρ` on the whole ball, 
   and `F` finite-dimensional of the same dimension, where `Df(a)` is onto as soon as it is
   bounded below.
 * `eq_of_apply_eq_zero_of_norm_fderiv_sub_le`: the uniqueness alone, without completeness.
+* `SymplecticGeometry.exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt`,
+  `SymplecticGeometry.existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt` and their
+  `_of_finrank_eq` forms: the four statements above for a derivative `f'` of `f` within the
+  ball, which need not be the derivative of `f` on its boundary sphere.
+* `SymplecticGeometry.existsUnique_mem_closedBall_eq_zero_of_exists`: the step from each
+  `exists_` statement of the file to its `existsUnique_` form.
+* `SymplecticGeometry.exists_mem_closedBall_eq_zero_of_norm_iteratedFDerivWithin_two_le` and
+  `SymplecticGeometry.existsUnique_mem_closedBall_eq_zero_of_norm_iteratedFDerivWithin_two_le`:
+  Giroux's form, for `f` of class `C²` on the closed unit ball with `‖D²f‖ ≤ c` there and
+  `ρ ≤ 1`; by `Convex.norm_fderivWithin_sub_le_of_norm_iteratedFDerivWithin_two_le`, the bound
+  on `D²f` gives the bound on `Df(x) - Df(0)`.
 
 ## Implementation notes
 
@@ -75,21 +88,22 @@ open scoped NNReal
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F]
 
-/-- The setup of the theorems below: the Newton map `G x = x - Df(a)⁻¹ (f x)` satisfies the
-hypotheses of `Function.IsFixedPt.eq_of_two_mul_mul_dist_le` and
+/-- The setup of the theorems below: if `f'` is a derivative of `f` within `closedBall a ρ`, the
+Newton map `G x = x - f'(a)⁻¹ (f x)` satisfies the hypotheses of
+`Function.IsFixedPt.eq_of_two_mul_mul_dist_le` and
 `SymplecticGeometry.exists_isFixedPt_mem_closedBall_of_two_mul_mul_dist_le` on
 `closedBall a ρ`, with `2 d(G a, a) ≤ 2 δ⁻¹ ‖f a‖ ≤ ρ`, and its fixed points are the zeros of
 `f`. -/
-private lemma exists_newton_map {f : E → F} {a : E} {ρ c δ : ℝ} (hc : 0 ≤ c) (hδ : 0 < δ)
-    (hsurj : Surjective (fderiv ℝ f a)) (hbelow : ∀ v, δ * ‖v‖ ≤ ‖fderiv ℝ f a v‖)
-    (hf : ∀ x ∈ closedBall a ρ, DifferentiableAt ℝ f x)
-    (hf' : ∀ x ∈ closedBall a ρ, ‖fderiv ℝ f x - fderiv ℝ f a‖ ≤ c * ‖x - a‖)
+private lemma exists_newton_map {f : E → F} {f' : E → E →L[ℝ] F} {a : E} {ρ c δ : ℝ}
+    (hc : 0 ≤ c) (hδ : 0 < δ) (hsurj : Surjective (f' a)) (hbelow : ∀ v, δ * ‖v‖ ≤ ‖f' a v‖)
+    (hf : ∀ x ∈ closedBall a ρ, HasFDerivWithinAt f (f' x) (closedBall a ρ) x)
+    (hf' : ∀ x ∈ closedBall a ρ, ‖f' x - f' a‖ ≤ c * ‖x - a‖)
     (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
     ∃ G : E → E, (∀ x ∈ closedBall a ρ, ∀ y ∈ closedBall a ρ,
       2 * ρ * dist (G x) (G y) ≤ (dist x a + dist y a) * dist x y) ∧
       2 * dist (G a) a ≤ 2 * δ⁻¹ * ‖f a‖ ∧ 2 * δ⁻¹ * ‖f a‖ ≤ ρ ∧
       ∀ x, IsFixedPt G x ↔ f x = 0 := by
-  set A := fderiv ℝ f a
+  set A := f' a
   set L : ℝ≥0 := c.toNNReal
   have hL : (L : ℝ) = c := Real.coe_toNNReal _ hc
   have hle (v : E) : ‖v‖ ≤ δ⁻¹ * ‖A v‖ := by
@@ -102,13 +116,13 @@ private lemma exists_newton_map {f : E → F} {a : E} {ρ c δ : ℝ} (hc : 0 �
   have hQA (w : E) : Q (A w) = w := hA.inverse_apply_self w
   -- The map `f` in the coordinate `x ↦ a + x`, and its derivative.
   set g : E → F := fun x ↦ f (a + x)
-  set g' : E → E →L[ℝ] F := fun w ↦ fderiv ℝ f (a + w)
+  set g' : E → E →L[ℝ] F := fun w ↦ f' (a + w)
   have hball (x : E) (hx : x ∈ closedBall (0 : E) ρ) : a + x ∈ closedBall a ρ := by
     simpa [dist_eq_norm] using hx
   have hg (w : E) (hw : w ∈ closedBall (0 : E) ρ) :
       HasFDerivWithinAt g (g' w) (closedBall 0 ρ) w := by
-    simpa [g, g', Function.comp_def] using
-      ((hf _ (hball w hw)).hasFDerivAt.comp w ((hasFDerivAt_id w).const_add a)).hasFDerivWithinAt
+    simpa [g, g', Function.comp_def] using (hf _ (hball w hw)).comp w
+      ((hasFDerivAt_id w).const_add a).hasFDerivWithinAt (fun x hx ↦ hball x hx)
   have hg' (w : E) (hw : w ∈ closedBall (0 : E) ρ) : ‖g' w - g' 0‖ ≤ L * ‖w‖ := by
     simpa [g', hL] using hf' _ (hball w hw)
   have hN := TauCeti.norm_sub_sub_sub_le_of_norm_hasFDerivWithin_sub_le hg hg'
@@ -148,8 +162,53 @@ theorem eq_of_apply_eq_zero_of_norm_fderiv_sub_le {f : E → F} {a : E} {ρ c δ
     (hf' : ∀ x ∈ closedBall a ρ, ‖fderiv ℝ f x - fderiv ℝ f a‖ ≤ c * ‖x - a‖)
     (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) {x y : E} (hx : x ∈ closedBall a ρ)
     (hy : y ∈ closedBall a ρ) (hfx : f x = 0) (hfy : f y = 0) : x = y := by
-  obtain ⟨G, hG, hGa, h2, hfix⟩ := exists_newton_map hc hδ hsurj hbelow hf hf' hfa hcρ
+  obtain ⟨G, hG, hGa, h2, hfix⟩ := exists_newton_map (f' := fderiv ℝ f) hc hδ hsurj hbelow
+    (fun x hx ↦ (hf x hx).hasFDerivAt.hasFDerivWithinAt) hf' hfa hcρ
   exact ((hfix x).2 hfx).eq_of_two_mul_mul_dist_le ((hfix y).2 hfy) hG (hGa.trans h2) hx hy
+
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
+/-- If `‖f a‖ ≤ δ ρ / 2` with `δ > 0`, and `f` has a zero `x` with `‖x - a‖ ≤ 2 δ⁻¹ ‖f a‖` such
+that every zero of `f` in `closedBall a ρ` is `x`, then `f` has a unique zero in
+`closedBall a ρ`. This turns each `exists_` theorem of this file into its `existsUnique_` form. -/
+theorem existsUnique_mem_closedBall_eq_zero_of_exists {f : E → F} {a : E} {ρ δ : ℝ} (hδ : 0 < δ)
+    (hfa : ‖f a‖ ≤ δ * ρ / 2)
+    (h : ∃ x ∈ closedBall a (2 * δ⁻¹ * ‖f a‖), f x = 0 ∧ ∀ y ∈ closedBall a ρ, f y = 0 → y = x) :
+    ∃! x ∈ closedBall a ρ, f x = 0 := by
+  obtain ⟨x, hx, hx0, huniq⟩ := h
+  refine ⟨x, ⟨closedBall_subset_closedBall ?_ hx, hx0⟩, fun y hy ↦ huniq y hy.1 hy.2⟩
+  rw [mul_comm 2, mul_assoc, inv_mul_le_iff₀ hδ]
+  linarith
+
+/-- Let `E` be complete and let `f' x` be a derivative of `f : E → F` within `closedBall a ρ` at
+each point `x` of that ball, with `‖f' x - f' a‖ ≤ c ‖x - a‖` there. If `f' a` is onto with
+`δ ‖v‖ ≤ ‖f' a v‖` for all `v`, where `δ > 0`, and `‖f a‖ ≤ δ ρ / 2` and `c ρ ≤ δ`, then `f` has a
+zero `x` with `‖x - a‖ ≤ 2 δ⁻¹ ‖f a‖`, and every zero of `f` in `closedBall a ρ` is `x`. -/
+theorem exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt [CompleteSpace E] {f : E → F}
+    {f' : E → E →L[ℝ] F} {a : E} {ρ c δ : ℝ} (hc : 0 ≤ c) (hδ : 0 < δ)
+    (hsurj : Surjective (f' a)) (hbelow : ∀ v, δ * ‖v‖ ≤ ‖f' a v‖)
+    (hf : ∀ x ∈ closedBall a ρ, HasFDerivWithinAt f (f' x) (closedBall a ρ) x)
+    (hf' : ∀ x ∈ closedBall a ρ, ‖f' x - f' a‖ ≤ c * ‖x - a‖)
+    (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
+    ∃ x ∈ closedBall a (2 * δ⁻¹ * ‖f a‖), f x = 0 ∧ ∀ y ∈ closedBall a ρ, f y = 0 → y = x := by
+  obtain ⟨G, hG, hGa, h2, hfix⟩ := exists_newton_map hc hδ hsurj hbelow hf hf' hfa hcρ
+  obtain ⟨x, hx, hGx⟩ := exists_isFixedPt_mem_closedBall_of_two_mul_mul_dist_le hG (hGa.trans h2)
+  refine ⟨x, closedBall_subset_closedBall hGa hx, (hfix x).1 hGx, fun y hy hfy ↦ ?_⟩
+  exact ((hfix y).2 hfy).eq_of_two_mul_mul_dist_le hGx hG (hGa.trans h2) hy
+    (closedBall_subset_closedBall (hGa.trans h2) hx)
+
+/-- Let `E` be complete and let `f' x` be a derivative of `f : E → F` within `closedBall a ρ` at
+each point `x` of that ball, with `‖f' x - f' a‖ ≤ c ‖x - a‖` there. If `f' a` is onto with
+`δ ‖v‖ ≤ ‖f' a v‖` for all `v`, where `δ > 0`, and `‖f a‖ ≤ δ ρ / 2` and `c ρ ≤ δ`, then `f` has a
+unique zero in `closedBall a ρ`. -/
+theorem existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt [CompleteSpace E] {f : E → F}
+    {f' : E → E →L[ℝ] F} {a : E} {ρ c δ : ℝ} (hc : 0 ≤ c) (hδ : 0 < δ)
+    (hsurj : Surjective (f' a)) (hbelow : ∀ v, δ * ‖v‖ ≤ ‖f' a v‖)
+    (hf : ∀ x ∈ closedBall a ρ, HasFDerivWithinAt f (f' x) (closedBall a ρ) x)
+    (hf' : ∀ x ∈ closedBall a ρ, ‖f' x - f' a‖ ≤ c * ‖x - a‖)
+    (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
+    ∃! x ∈ closedBall a ρ, f x = 0 :=
+  existsUnique_mem_closedBall_eq_zero_of_exists hδ hfa
+    (exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt hc hδ hsurj hbelow hf hf' hfa hcρ)
 
 /-- Let `E` be complete and `f : E → F` differentiable at every point of `closedBall a ρ`, with
 `‖Df(x) - Df(a)‖ ≤ c ‖x - a‖` there. If `Df(a)` is onto with `δ ‖v‖ ≤ ‖Df(a) v‖` for all `v`,
@@ -161,13 +220,9 @@ theorem exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le [CompleteSpace E] {f
     (hf : ∀ x ∈ closedBall a ρ, DifferentiableAt ℝ f x)
     (hf' : ∀ x ∈ closedBall a ρ, ‖fderiv ℝ f x - fderiv ℝ f a‖ ≤ c * ‖x - a‖)
     (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
-    ∃ x ∈ closedBall a (2 * δ⁻¹ * ‖f a‖), f x = 0 ∧ ∀ y ∈ closedBall a ρ, f y = 0 → y = x := by
-  obtain ⟨G, hG, hGa, h2, hfix⟩ := exists_newton_map hc hδ hsurj hbelow hf hf' hfa hcρ
-  obtain ⟨x, hx, hGx⟩ :=
-    exists_isFixedPt_mem_closedBall_of_two_mul_mul_dist_le hG (hGa.trans h2)
-  refine ⟨x, closedBall_subset_closedBall hGa hx, (hfix x).1 hGx, fun y hy hfy ↦ ?_⟩
-  exact ((hfix y).2 hfy).eq_of_two_mul_mul_dist_le hGx hG (hGa.trans h2) hy
-    (closedBall_subset_closedBall (hGa.trans h2) hx)
+    ∃ x ∈ closedBall a (2 * δ⁻¹ * ‖f a‖), f x = 0 ∧ ∀ y ∈ closedBall a ρ, f y = 0 → y = x :=
+  exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt (f' := fderiv ℝ f) hc hδ
+    hsurj hbelow (fun x hx ↦ (hf x hx).hasFDerivAt.hasFDerivWithinAt) hf' hfa hcρ
 
 /-- Let `E` be complete and `f : E → F` differentiable at every point of `closedBall a ρ`, with
 `‖Df(x) - Df(a)‖ ≤ c ‖x - a‖` there. If `Df(a)` is onto with `δ ‖v‖ ≤ ‖Df(a) v‖` for all `v`,
@@ -179,12 +234,46 @@ theorem existsUnique_mem_closedBall_eq_zero_of_norm_fderiv_sub_le [CompleteSpace
     (hf : ∀ x ∈ closedBall a ρ, DifferentiableAt ℝ f x)
     (hf' : ∀ x ∈ closedBall a ρ, ‖fderiv ℝ f x - fderiv ℝ f a‖ ≤ c * ‖x - a‖)
     (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
-    ∃! x ∈ closedBall a ρ, f x = 0 := by
-  obtain ⟨x, hx, hx0, huniq⟩ :=
-    exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le hc hδ hsurj hbelow hf hf' hfa hcρ
-  refine ⟨x, ⟨closedBall_subset_closedBall ?_ hx, hx0⟩, fun y hy ↦ huniq y hy.1 hy.2⟩
-  rw [mul_comm 2, mul_assoc, inv_mul_le_iff₀ hδ]
-  linarith
+    ∃! x ∈ closedBall a ρ, f x = 0 :=
+  existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt (f' := fderiv ℝ f)
+    hc hδ hsurj hbelow (fun x hx ↦ (hf x hx).hasFDerivAt.hasFDerivWithinAt) hf' hfa hcρ
+
+/-- Let `E` and `F` be finite-dimensional of the same dimension, and let `f' x` be a derivative
+of `f : E → F` within `closedBall a ρ` at each point `x` of that ball, with
+`‖f' x - f' a‖ ≤ c ‖x - a‖` there. If `δ ‖v‖ ≤ ‖f' a v‖` for all `v`, where `δ > 0`, and
+`‖f a‖ ≤ δ ρ / 2` and `c ρ ≤ δ`, then `f` has a zero `x` with `‖x - a‖ ≤ 2 δ⁻¹ ‖f a‖`, and every
+zero of `f` in `closedBall a ρ` is `x`. -/
+theorem exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt_of_finrank_eq
+    [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] (hEF : finrank ℝ E = finrank ℝ F) {f : E → F}
+    {f' : E → E →L[ℝ] F} {a : E} {ρ c δ : ℝ} (hc : 0 ≤ c) (hδ : 0 < δ)
+    (hbelow : ∀ v, δ * ‖v‖ ≤ ‖f' a v‖)
+    (hf : ∀ x ∈ closedBall a ρ, HasFDerivWithinAt f (f' x) (closedBall a ρ) x)
+    (hf' : ∀ x ∈ closedBall a ρ, ‖f' x - f' a‖ ≤ c * ‖x - a‖)
+    (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
+    ∃ x ∈ closedBall a (2 * δ⁻¹ * ‖f a‖), f x = 0 ∧ ∀ y ∈ closedBall a ρ, f y = 0 → y = x := by
+  have := FiniteDimensional.completeSpace ℝ E
+  -- In equal finite dimension, the injective map `f' a` is onto.
+  have hsurj : Surjective (f' a) := by
+    simpa only [ContinuousLinearMap.coe_coe] using
+      (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hEF).1
+        (LinearMap.ker_eq_bot.1 (ContinuousLinearMap.ker_eq_bot_of_forall_mul_norm_le hδ hbelow))
+  exact exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt hc hδ hsurj hbelow hf hf' hfa hcρ
+
+/-- Let `E` and `F` be finite-dimensional of the same dimension, and let `f' x` be a derivative
+of `f : E → F` within `closedBall a ρ` at each point `x` of that ball, with
+`‖f' x - f' a‖ ≤ c ‖x - a‖` there. If `δ ‖v‖ ≤ ‖f' a v‖` for all `v`, where `δ > 0`, and
+`‖f a‖ ≤ δ ρ / 2` and `c ρ ≤ δ`, then `f` has a unique zero in `closedBall a ρ`. -/
+theorem existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt_of_finrank_eq
+    [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] (hEF : finrank ℝ E = finrank ℝ F) {f : E → F}
+    {f' : E → E →L[ℝ] F} {a : E} {ρ c δ : ℝ} (hc : 0 ≤ c) (hδ : 0 < δ)
+    (hbelow : ∀ v, δ * ‖v‖ ≤ ‖f' a v‖)
+    (hf : ∀ x ∈ closedBall a ρ, HasFDerivWithinAt f (f' x) (closedBall a ρ) x)
+    (hf' : ∀ x ∈ closedBall a ρ, ‖f' x - f' a‖ ≤ c * ‖x - a‖)
+    (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
+    ∃! x ∈ closedBall a ρ, f x = 0 :=
+  existsUnique_mem_closedBall_eq_zero_of_exists hδ hfa
+    (exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt_of_finrank_eq hEF hc hδ hbelow hf hf' hfa
+      hcρ)
 
 /-- Let `E` and `F` be finite-dimensional of the same dimension and `f : E → F` differentiable at
 every point of `closedBall a ρ`, with `‖Df(x) - Df(a)‖ ≤ c ‖x - a‖` there. If
@@ -199,14 +288,10 @@ theorem exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq
     (hf : ∀ x ∈ closedBall a ρ, DifferentiableAt ℝ f x)
     (hf' : ∀ x ∈ closedBall a ρ, ‖fderiv ℝ f x - fderiv ℝ f a‖ ≤ c * ‖x - a‖)
     (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
-    ∃ x ∈ closedBall a (2 * δ⁻¹ * ‖f a‖), f x = 0 ∧ ∀ y ∈ closedBall a ρ, f y = 0 → y = x := by
-  have := FiniteDimensional.completeSpace ℝ E
-  -- In equal finite dimension, the injective map `Df(a)` is onto.
-  have hsurj : Surjective (fderiv ℝ f a) := by
-    simpa only [ContinuousLinearMap.coe_coe] using
-      (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hEF).1
-        (LinearMap.ker_eq_bot.1 (ContinuousLinearMap.ker_eq_bot_of_forall_mul_norm_le hδ hbelow))
-  exact exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le hc hδ hsurj hbelow hf hf' hfa hcρ
+    ∃ x ∈ closedBall a (2 * δ⁻¹ * ‖f a‖), f x = 0 ∧ ∀ y ∈ closedBall a ρ, f y = 0 → y = x :=
+  exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt_of_finrank_eq
+    (f' := fderiv ℝ f) hEF hc hδ hbelow (fun x hx ↦ (hf x hx).hasFDerivAt.hasFDerivWithinAt) hf'
+    hfa hcρ
 
 /-- Let `E` and `F` be finite-dimensional of the same dimension and `f : E → F` differentiable at
 every point of `closedBall a ρ`, with `‖Df(x) - Df(a)‖ ≤ c ‖x - a‖` there. If
@@ -221,12 +306,57 @@ theorem existsUnique_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq
     (hf : ∀ x ∈ closedBall a ρ, DifferentiableAt ℝ f x)
     (hf' : ∀ x ∈ closedBall a ρ, ‖fderiv ℝ f x - fderiv ℝ f a‖ ≤ c * ‖x - a‖)
     (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
-    ∃! x ∈ closedBall a ρ, f x = 0 := by
-  obtain ⟨x, hx, hx0, huniq⟩ := exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq
-    hEF hc hδ hbelow hf hf' hfa hcρ
-  refine ⟨x, ⟨closedBall_subset_closedBall ?_ hx, hx0⟩, fun y hy ↦ huniq y hy.1 hy.2⟩
-  rw [mul_comm 2, mul_assoc, inv_mul_le_iff₀ hδ]
-  linarith
+    ∃! x ∈ closedBall a ρ, f x = 0 :=
+  existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt_of_finrank_eq
+    (f' := fderiv ℝ f) hEF hc hδ hbelow (fun x hx ↦ (hf x hx).hasFDerivAt.hasFDerivWithinAt) hf'
+    hfa hcρ
+
+/-- Let `E` and `F` be finite-dimensional of the same dimension, and let `f : E → F` be `C²` on
+the closed unit ball `B = closedBall 0 1`, with second derivative within `B` bounded by `c` on
+`B`. If `δ ‖v‖ ≤ ‖Df(0) v‖` for all `v`, where `δ > 0`, and `‖f 0‖ ≤ δ ρ / 2` with `ρ ≤ 1` and
+`c ρ ≤ δ`, then `f` has a zero `x` with `‖x‖ ≤ 2 δ⁻¹ ‖f 0‖`, and every zero of `f` in
+`closedBall 0 ρ` is `x`. -/
+theorem exists_mem_closedBall_eq_zero_of_norm_iteratedFDerivWithin_two_le
+    [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] (hEF : finrank ℝ E = finrank ℝ F) {f : E → F}
+    {ρ c δ : ℝ} (hδ : 0 < δ) (hf : ContDiffOn ℝ 2 f (closedBall 0 1))
+    (hf₂ : ∀ x ∈ closedBall (0 : E) 1, ‖iteratedFDerivWithin ℝ 2 f (closedBall 0 1) x‖ ≤ c)
+    (hbelow : ∀ v, δ * ‖v‖ ≤ ‖fderiv ℝ f 0 v‖) (hf0 : ‖f 0‖ ≤ δ * ρ / 2) (hρ : ρ ≤ 1)
+    (hcρ : c * ρ ≤ δ) :
+    ∃ x ∈ closedBall 0 (2 * δ⁻¹ * ‖f 0‖), f x = 0 ∧ ∀ y ∈ closedBall 0 ρ, f y = 0 → y = x := by
+  set B : Set E := closedBall 0 1
+  have hBc : Convex ℝ B := convex_closedBall 0 1
+  have hB : UniqueDiffOn ℝ B := TauCeti.uniqueDiffOn_closedBall 0 zero_lt_one
+  have h0B : (0 : E) ∈ B := mem_closedBall_self zero_le_one
+  have hc : 0 ≤ c := (norm_nonneg _).trans (hf₂ 0 h0B)
+  have hρB : closedBall (0 : E) ρ ⊆ B := closedBall_subset_closedBall hρ
+  -- At the centre, the derivative within `B` is the derivative.
+  have h0 : fderivWithin ℝ f B 0 = fderiv ℝ f 0 :=
+    fderivWithin_of_mem_nhds (closedBall_mem_nhds 0 zero_lt_one)
+  exact exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt_of_finrank_eq
+    (f' := fderivWithin ℝ f B) hEF hc hδ (by simpa [h0] using hbelow)
+    (fun x hx ↦ ((hf.differentiableOn two_ne_zero x (hρB hx)).hasFDerivWithinAt).mono hρB)
+    (fun x hx ↦ hBc.norm_fderivWithin_sub_le_of_norm_iteratedFDerivWithin_two_le
+      hB hf hf₂ h0B (hρB hx))
+    hf0 hcρ
+
+/-- Let `E` and `F` be finite-dimensional of the same dimension, and let `f : E → F` be `C²` on
+the closed unit ball `B = closedBall 0 1`, with second derivative within `B` bounded by `c` on
+`B`. If `δ ‖v‖ ≤ ‖Df(0) v‖` for all `v`, where `δ > 0`, and `‖f 0‖ ≤ δ ρ / 2` with `ρ ≤ 1` and
+`c ρ ≤ δ`, then `f` has a unique zero in `closedBall 0 ρ`.
+
+This is Giroux's Lemma 16 [Giroux2017, Section B], with `c ρ ≤ δ` in place of `ρ ≤ δ / c`, which
+also covers `c = 0`. The hypothesis `ρ ≤ 1` keeps the ball of radius `ρ` inside `B`, the only
+place where `f` is controlled. -/
+theorem existsUnique_mem_closedBall_eq_zero_of_norm_iteratedFDerivWithin_two_le
+    [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] (hEF : finrank ℝ E = finrank ℝ F) {f : E → F}
+    {ρ c δ : ℝ} (hδ : 0 < δ) (hf : ContDiffOn ℝ 2 f (closedBall 0 1))
+    (hf₂ : ∀ x ∈ closedBall (0 : E) 1, ‖iteratedFDerivWithin ℝ 2 f (closedBall 0 1) x‖ ≤ c)
+    (hbelow : ∀ v, δ * ‖v‖ ≤ ‖fderiv ℝ f 0 v‖) (hf0 : ‖f 0‖ ≤ δ * ρ / 2) (hρ : ρ ≤ 1)
+    (hcρ : c * ρ ≤ δ) :
+    ∃! x ∈ closedBall 0 ρ, f x = 0 :=
+  existsUnique_mem_closedBall_eq_zero_of_exists hδ hf0
+    (exists_mem_closedBall_eq_zero_of_norm_iteratedFDerivWithin_two_le hEF hδ hf hf₂ hbelow hf0 hρ
+      hcρ)
 
 end SymplecticGeometry
 
