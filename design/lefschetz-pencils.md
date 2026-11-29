@@ -687,7 +687,7 @@ with `D.IsUniformlyTransverseQuotientDel η η' s`.
 **The consequences** (6g), for asymptotically holomorphic components,
 `0 < η`, `0 < η'` and `0 < κ`; these are the statements issue 7 consumes.
 
-- `IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_pencilQuotient`:
+- `IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`:
   if `IsUniformlyTransversePair J α η s`, then for `k` large, at every `y`
   with `‖s k y‖ < η`, `(s k y).1 ≠ 0` and `‖s k y‖ ≤ 2 * ‖(s k y).1‖`,
   `‖∂̄f y‖ < κ * ‖∂f y‖`. Proof: $s^0\partial f$ is
@@ -723,8 +723,9 @@ with `D.IsUniformlyTransverseQuotientDel η η' s`.
   `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`.
 
 Where `‖∂̄f y‖ < ‖∂f y‖` the kernel of `mfderiv` of `f` at `y` is symplectic
-and `f` is regular there, by Tau Ceti's
-`TauCeti.SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt`,
+and `f` is regular there, by this library's
+`TauCeti.SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt`
+(`LinearAlgebra/Complex/DominantLinearPart/Symplectic.lean`, in Tau Ceti's namespace),
 the linear core of part 64's `ZeroSet.lean`; issue 7 applies it directly
 with the first two items for `κ = 1`, away from the balls about `Δ` that it
 modifies, and adds no lemma for it here.
