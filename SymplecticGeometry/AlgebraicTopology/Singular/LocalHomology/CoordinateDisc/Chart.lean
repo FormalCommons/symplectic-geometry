@@ -87,6 +87,8 @@ open scoped Manifold
 
 namespace SymplecticGeometry
 
+/-! ### Coordinate discs given by a rescaled chart -/
+
 namespace CoordinateDisc
 
 variable {M : Type} [TopologicalSpace M] [T2Space M] {E : Type} [NormedAddCommGroup E]

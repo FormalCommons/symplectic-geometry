@@ -77,6 +77,8 @@ namespace CoordinateDisc
 
 variable {o : HomologicalOrientation M E 2} (φ : CoordinateDisc o)
 
+/-! ### Smaller discs and restriction to an open set -/
+
 /-- A point `a + r z`, for `z` in the ball of radius `2`, `r > 0` and `‖a‖ + 2 r ≤ 2`, lies in
 the ball. -/
 theorem add_mul_mem_ball {a : ℂ} {r : ℝ} (hr : 0 < r) (h : ‖a‖ + 2 * r ≤ 2) (z : ball) :

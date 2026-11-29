@@ -75,6 +75,8 @@ open scoped Manifold
 
 namespace SymplecticGeometry
 
+/-! ### Existence of coordinate discs -/
+
 namespace CoordinateDisc
 
 variable {M : Type} [TopologicalSpace M] [T2Space M] {E : Type} [NormedAddCommGroup E]
