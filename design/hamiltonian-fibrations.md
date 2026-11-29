@@ -423,7 +423,7 @@ The page's form of statement 4. About 400 lines. Waits for the other files.
   homomorphism $\mu_{\Phi^*a}\colon H_1(U;\mathbb Z)\to H^1(F)$, the
   `homologyLift` of the loop transgressions. It is additive and invariant
   under homotopy of loops in `U`, since `Φ^*τ` is closed on `U × F`.
-- `isHamiltonianFibration_iff_oneSkeleton`: for a triangulation
+- `forall_loopTransgression_mem_fluxGroup_iff_transgressionHom_skeleton`: for a triangulation
   `f : Realization K ≃ₜ B`, smooth or not, with
   `B₁` the image of the 1-skeleton (Tau Ceti's
   `AlgebraicTopology/SimplicialComplex/Realization/Skeleton.lean`), a path-connected

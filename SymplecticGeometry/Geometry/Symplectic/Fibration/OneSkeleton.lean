@@ -97,10 +97,11 @@ over an open neighbourhood of it. The triangulation need not be smooth.
 * `TauCeti.IsEhresmannConnection.transgressionHom_mem_fluxGroup_iff`: for a closed `τ`
   restricting to `σ`, the transgression homomorphism of `[τ]` sends a class of `H₁(U; ℤ)` into
   `Γ_σ` exactly when the flux homomorphism vanishes on its image in `H₁(B; ℤ)`.
-* `TauCeti.MapFiber.Atlas.isHamiltonianFibration_iff_oneSkeleton`: for `U` containing the image
-  `B₁` of the `1`-skeleton of a triangulation, the condition on loop transgressions along loops
-  with torsion class is equivalent to the transgression homomorphism sending into `Γ_σ` the
-  image of every class of `H₁(B₁; ℤ)` whose image in `H₁(B; ℤ)` is torsion.
+* `TauCeti.MapFiber.Atlas.forall_loopTransgression_mem_fluxGroup_iff_transgressionHom_skeleton`:
+  for `U` containing the image `B₁` of the `1`-skeleton of a triangulation, the condition on
+  loop transgressions along loops with torsion class is equivalent to the transgression
+  homomorphism sending into `Γ_σ` the image of every class of `H₁(B₁; ℤ)`
+  whose image in `H₁(B; ℤ)` is torsion.
 * `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_oneSkeleton`: the characterization of
   Hamiltonian fibrations with that form of the fourth statement, for the given `Φ` and for every
   such trivialization.
@@ -148,9 +149,9 @@ holonomy flux homomorphism `TauCeti.IsEhresmannConnection.holonomyFluxLoopHom`
 smooth loop in `U` (`FundamentalGroup.exists_contMDiff_periodic_rep` on the manifold `U`), and
 then combines `TauCeti.IsEhresmannConnection.loopTransgression_mk_mem_fluxGroup_iff` with
 `TauCeti.IsEhresmannConnection.holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero`.
-`isHamiltonianFibration_iff_oneSkeleton` takes a closed `τ` in the class `a`
-(`TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_map_eq`); both sides then say that the
-flux homomorphism of its connection vanishes on torsion, the left side by
+`forall_loopTransgression_mem_fluxGroup_iff_transgressionHom_skeleton` takes a closed `τ` in the
+class `a` (`TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_map_eq`); both sides then say
+that the flux homomorphism of its connection vanishes on torsion, the left side by
 `TauCeti.IsEhresmannConnection.forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker` and the
 right side since `H₁(B₁; ℤ) → H₁(B; ℤ)` is surjective
 (`AbstractSimplicialComplex.surjective_singularHomologyMap_image_range_realizationMap_skeleton`).
@@ -567,12 +568,13 @@ path-connected open set with `B₁ ⊆ U ⊆ Φ.baseSet`, and `b₀ ∈ U`. Let 
 `[σ]` along the inclusion of every fibre read in every chart of `A`. Then the following are
 equivalent:
 * for every smooth `1`-periodic loop `γ` that agrees on `[0, 1]` with a loop `q` whose class in
-  `H₁(B; ℤ)` is torsion, and every symplectic trivialization `hΦ` along `γ`, the loop
+  `H₁(B; ℤ)` is torsion, and every symplectic trivialization `Ψ` along `γ`, the loop
   transgression of `a` lies in `Γ_σ`;
 * for every class `z ∈ H₁(B₁; ℤ)` whose image in `H₁(B; ℤ)` is torsion, the transgression
   homomorphism `H₁(U; ℤ) → H¹_dR(F)` of `a` along `Φ` sends the image of `z` in `H₁(U; ℤ)` into
   `Γ_σ`. -/
-theorem isHamiltonianFibration_iff_oneSkeleton [PathConnectedSpace B] [SigmaCompactSpace B]
+theorem forall_loopTransgression_mem_fluxGroup_iff_transgressionHom_skeleton
+    [PathConnectedSpace B] [SigmaCompactSpace B]
     (hA : A.IsContMDiff ∞ IB IF IM)
     (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ.val))
     (hσ : SmoothTwoForm.IsSymplectic σ.val)
@@ -696,11 +698,13 @@ theorem isHamiltonianFibration_tfae_oneSkeleton [CompactSpace M] [ConnectedSpace
   tfae_have 1 ↔ 2 := h.out 1 2
   tfae_have 1 ↔ 3 := h.out 1 3
   tfae_have 1 ↔ 4 := (h.out 1 4).trans <| exists_congr fun _ ↦ and_congr_right fun ha ↦
-    isHamiltonianFibration_iff_oneSkeleton hA hS hσ hL f hΦ hU hK b₀ ha
+    forall_loopTransgression_mem_fluxGroup_iff_transgressionHom_skeleton hA hS hσ hL f hΦ hU hK b₀
+      ha
   tfae_have 1 → 5 := fun h₁ ↦ by
     obtain ⟨a, ha, ht⟩ := (h.out 1 4).1 h₁
     exact ⟨a, ha, fun _ hΦ' _ _ hU' hK' b₀' ↦
-      (isHamiltonianFibration_iff_oneSkeleton hA hS hσ hL f hΦ' hU' hK' b₀' ha).1 ht⟩
+      (forall_loopTransgression_mem_fluxGroup_iff_transgressionHom_skeleton hA hS hσ hL f hΦ' hU'
+        hK' b₀' ha).1 ht⟩
   tfae_have 5 → 4 := fun ⟨a, ha, ht⟩ ↦ ⟨a, ha, ht Φ hΦ U hU hK b₀⟩
   tfae_finish
 
