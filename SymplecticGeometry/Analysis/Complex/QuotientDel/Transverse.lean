@@ -113,16 +113,17 @@ theorem exists_forall_le_norm_or_le_norm_wirtingerDeriv_quotientDel {A : ℝ} (h
   have hS₀ : (⋃ a, S a).Nonempty := ⟨0, Set.mem_iUnion.2 ⟨Classical.arbitrary σ,
     by simp [S, hr₀.le, (zero_le_one.trans hB)]⟩⟩
   -- the avoidance estimate, rescaled, for the maps `G_a = badParameterMap g h a ∘ Φ a`
-  obtain ⟨p, hp, δ₀, hδ₀, havoid⟩ :=
+  obtain ⟨p, hp, δ₀, hδ₀, hδ₀1, havoid⟩ :=
     exists_norm_le_lt_infDist_iUnion_image_of_norm_le hι hS hS₀ hr C
-  refine ⟨r₀, hr₀, p, hp, min δ₀ 1, by positivity, fun δ hδ hδδ₀ g h hgh hb ↦ ?_⟩
-  have hδ1 : δ < 1 := hδδ₀.trans_le (min_le_right _ _)
+  refine ⟨r₀, hr₀, p, hp, δ₀, hδ₀, fun δ hδ hδδ₀ g h hgh hb ↦ ?_⟩
+  have hδ1 : δ < 1 := hδδ₀.trans_le hδ₀1
+  obtain ⟨hL, havoid⟩ := havoid δ hδ hδδ₀
   set ε := δ / Real.log (1 / δ) ^ p
-  have hε0 : 0 < ε := div_pos hδ (pow_pos (Real.log_pos ((one_lt_div hδ).2 hδ1)) _)
+  have hε0 : 0 < ε := div_pos hδ (pow_pos hL _)
   obtain ⟨hbad, hreg⟩ := H g h hgh
   have hreg := hreg ε hε0.le hb
-  obtain ⟨w, hw, hdist⟩ := havoid δ hδ (hδδ₀.trans_le (min_le_left _ _))
-    (fun a x ↦ badParameterMap g h a (Φ a x)) (fun a x hx ↦ (hreg a x hx).1)
+  obtain ⟨w, hw, hdist⟩ := havoid (fun a x ↦ badParameterMap g h a (Φ a x))
+    (fun a x hx ↦ (hreg a x hx).1)
     (fun a x hx ↦ (hreg a x hx).2.1) (fun a x hx ↦ (hreg a x hx).2.2)
   refine ⟨w, hw, fun z hz ↦ ?_⟩
   intro u

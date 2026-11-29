@@ -4055,8 +4055,9 @@ derivative more, which peak sections and the sections of part 64 have.
    the bound `C * (ε + ε')` of step 4 is at most `η`, a point `z` with
    `‖gaussianDel c (f - quadraticPerturbation w) z‖ ≤ η` and a unit `v`
    with `‖fderiv ℝ _ z v‖ < η` would make `w` nearly bad for `(U, L)`.
-   The constants are compared as in `exists_norm_le_max_ge_of_dbar_le`,
-   with `exists_pos_forall_mul_div_log_pow_le`.
+   The constants are compared as in
+   `exists_norm_le_lt_infDist_iUnion_image_of_norm_le`, with
+   `exists_pos_forall_mul_div_log_pow_le`.
 
 Search at the pinned versions: Mathlib and Tau Ceti have Sard's theorem
 in the qualitative form only and no volumes of tubes, quantitative

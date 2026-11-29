@@ -263,15 +263,15 @@ theorem exists_norm_le_max_ge_of_dbar_le :
   classical
   set n := Fintype.card σ
   have hn : (0 : ℝ) ≤ n := n.cast_nonneg
-  obtain ⟨p, hp, δ₀, hδ₀, havoid⟩ := exists_norm_le_lt_infDist_image_of_norm_le (σ := σ)
+  obtain ⟨p, hp, δ₀, hδ₀, -, havoid⟩ := exists_norm_le_lt_infDist_image_of_norm_le (σ := σ)
     (ι := Option σ) Fintype.card_option (R := 11 / 10) (by norm_num) (3 * n + 2)
-  refine ⟨p, hp, min δ₀ 1, by positivity, fun δ hδ hδδ₀ f hf hf01 hdbar ↦ ?_⟩
-  have hδ1 : δ < 1 := hδδ₀.trans_le (min_le_right _ _)
+  refine ⟨p, hp, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hf01 hdbar ↦ ?_⟩
+  obtain ⟨hL, havoid⟩ := havoid δ hδ hδδ₀
   set ε := δ / Real.log (1 / δ) ^ p
-  have hε0 : 0 ≤ ε := (div_pos hδ (pow_pos (Real.log_pos ((one_lt_div hδ).2 hδ1)) _)).le
+  have hε0 : 0 ≤ ε := (div_pos hδ (pow_pos hL _)).le
   have hz2 {z : EuclideanSpace ℂ σ} (hz : z ∈ ball 0 (11 / 10)) : ‖z‖ ≤ 2 := by
     rw [mem_ball_zero_iff] at hz; linarith
-  obtain ⟨w, hw, hdist⟩ := havoid δ hδ (hδδ₀.trans_le (min_le_left _ _)) (transversalityMap f)
+  obtain ⟨w, hw, hdist⟩ := havoid (transversalityMap f)
     (fun z hz ↦ contDiffAt_transversalityMap (hf z hz))
     (fun z hz ↦ (norm_transversalityMap_le (hf01 z hz).1 (hf01 z hz).2 (hz2 hz)).trans
       (by linarith))

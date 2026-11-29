@@ -492,18 +492,18 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le :
     ⟨0, Set.mem_iUnion.2 ⟨0, by simp [paramSet]⟩⟩
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg _
   set C : ℝ := 20 * (n + 1) * (3 * n + 2)
-  obtain ⟨p, hp, δ₀, hδ₀, havoid⟩ := exists_norm_le_lt_infDist_iUnion_image_of_norm_le hι
+  obtain ⟨p, hp, δ₀, hδ₀, hδ₀1, havoid⟩ := exists_norm_le_lt_infDist_iUnion_image_of_norm_le hι
     (κ := Fin 2) (S := fun _ ↦ paramSet) (fun _ ↦ isCompact_paramSet) hS₀ (r := 1 / 20)
     (by norm_num) C
-  refine ⟨p, hp, min δ₀ 1, by positivity, fun δ hδ hδδ₀ f hf hf01 hdbar ↦ ?_⟩
-  have hδ1 : δ < 1 := hδδ₀.trans_le (min_le_right _ _)
+  refine ⟨p, hp, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hf01 hdbar ↦ ?_⟩
+  have hδ1 : δ < 1 := hδδ₀.trans_le hδ₀1
+  obtain ⟨hL, havoid⟩ := havoid δ hδ hδδ₀
   set ε := δ / Real.log (1 / δ) ^ p
-  have hε0 : 0 < ε := div_pos hδ (pow_pos (Real.log_pos ((one_lt_div hδ).2 hδ1)) _)
+  have hε0 : 0 < ε := div_pos hδ (pow_pos hL _)
   have hcomp {z : EuclideanSpace ℂ σ} (hz : z ∈ ball 0 (11 / 10)) (i : Fin 2) :=
     component_bounds (hf z hz) (hf01 z hz) (hdbar z hz) i
   -- The avoidance estimate for the two maps `G_k` gives `w`.
-  obtain ⟨w, hw, hdist⟩ := havoid δ hδ (hδδ₀.trans_le (min_le_left _ _))
-    (fun k ↦ transPart f - holoPart k)
+  obtain ⟨w, hw, hdist⟩ := havoid (fun k ↦ transPart f - holoPart k)
     (fun k x hx ↦ (transPart_sub_holoPart_bounds hf hf01 hdbar k hx).1)
     (fun k x hx ↦ (transPart_sub_holoPart_bounds hf hf01 hdbar k hx).2.1.trans
       (by simp only [C]; nlinarith))
