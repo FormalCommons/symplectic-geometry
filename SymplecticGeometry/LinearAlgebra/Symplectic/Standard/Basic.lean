@@ -22,6 +22,7 @@ public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import TauCeti.Geometry.Symplectic.Transport
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.LinearAlgebra.Symplectic.InnerProductSpace
+import SymplecticGeometry.LinearAlgebra.Symplectic.Prod
 
 /-!
 # The standard model `(ℝ²ⁿ, ω₀, J₀)`
@@ -47,7 +48,7 @@ structures.
   subspaces of the model; it carries multiplication by `I` to `J₀`
   (`stdComplexStructure_complexToRealEuclideanIsometry`), as `complexToRealEuclidean ι` does
   (`stdComplexStructure_complexToRealEuclidean`), and `ω₀` to `Im ⟪·, ·⟫`
-  (`stdForm_apply_eq_im_inner`).
+  (`stdForm_apply_eq_im_inner`, `isSymplectomorphism_complexToRealEuclideanIsometry`).
 * `SymplecticGeometry.StdSpace.swap ι` is the coordinate swap `(x, y) ↦ (y, x)`, which reverses
   the sign of `ω₀` (`stdForm_swap`).
 * `SymplecticGeometry.StdSpace.finSumIsometry n` relabels the coordinates of `StdSpace (Fin n)`
@@ -347,6 +348,16 @@ theorem stdForm_apply_eq_im_inner (v w : EuclideanSpace ℂ ι) :
       (inner ℂ v w).im := by
   rw [← imInnerSymplecticForm_apply, imInnerSymplecticForm_euclideanSpace_apply]
   simp
+
+variable (ι) in
+/-- `complexToRealEuclideanIsometry ι` is a symplectomorphism from `Im ⟪·, ·⟫` on
+`EuclideanSpace ℂ ι` to the standard model `(StdSpace ι, ω₀)`. -/
+theorem isSymplectomorphism_complexToRealEuclideanIsometry :
+    (imInnerSymplecticForm (EuclideanSpace ℂ ι)).IsSymplectomorphism (stdForm ι)
+      (complexToRealEuclideanIsometry ι).toLinearEquiv :=
+  SymplecticForm.isSymplectomorphism_iff.2 fun v w ↦ by
+    rw [LinearIsometryEquiv.coe_toLinearEquiv, stdForm_apply_eq_im_inner,
+      imInnerSymplecticForm_apply]
 
 variable (ι) in
 /-- `complexToRealEuclidean ι` is a symplectomorphism from `(ι → ℂ, stdComplexPiSymplecticForm ι)`
@@ -826,12 +837,15 @@ theorem isSymplectomorphism_complexProdEquiv :
     ((imInnerSymplecticForm (EuclideanSpace ℂ ι)).prod
         (imInnerSymplecticForm (EuclideanSpace ℂ κ))).IsSymplectomorphism
       (stdForm (ι ⊕ κ)) (complexProdEquiv ι κ).toLinearEquiv := by
-  refine SymplecticForm.isSymplectomorphism_iff.2 fun u v ↦ ?_
-  rw [ContinuousLinearEquiv.coe_toLinearEquiv, ← isSymplectomorphism_sumEquiv.apply,
-    ContinuousLinearEquiv.coe_toLinearEquiv, sumEquiv_complexProdEquiv,
-    sumEquiv_complexProdEquiv, SymplecticForm.prod_apply, SymplecticForm.prod_apply,
-    stdForm_apply_eq_im_inner, stdForm_apply_eq_im_inner, imInnerSymplecticForm_apply,
-    imInnerSymplecticForm_apply]
+  have h : (complexProdEquiv ι κ).toLinearEquiv =
+      ((complexToRealEuclideanIsometry ι).toLinearEquiv.prodCongr
+        (complexToRealEuclideanIsometry κ).toLinearEquiv).trans
+        (sumEquiv ι κ).toLinearEquiv.symm := by
+    ext p : 1
+    simp [complexProdEquiv_def]
+  rw [h]
+  exact ((isSymplectomorphism_complexToRealEuclideanIsometry ι).prodCongr
+    (isSymplectomorphism_complexToRealEuclideanIsometry κ)).trans isSymplectomorphism_sumEquiv.symm
 
 end Sum
 
