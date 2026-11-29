@@ -16,7 +16,6 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Perturbation
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
-import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Topology.Compactness.Paracompact
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
