@@ -21,7 +21,8 @@ Ceti's `ContMDiffAlmostComplexStructure.chartPushforward_apply`. For a smooth ch
 `ψ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞` it identifies the chart pushforward with Tau Ceti's
 `PartialDiffeomorph.pushforwardEndomorphism`, whose lemmas then apply to it, and adds the facts
 that the pushforward squares to `-1` on the target of `ψ`, that the derivative of the
-inverse of `ψ` intertwines the pushforward with `J`, that the derivative of the transition
+inverse of `ψ` intertwines the pushforward with `J` and the derivative of `ψ` intertwines `J` with
+the pushforward, that the derivative of the transition
 between two smooth charts intertwines the pushforwards along them, and that the pushforward is
 smooth on the target of `ψ` when `M` has no boundary. Tau Ceti's
 `PartialDiffeomorph.pushforwardAt`, the pushforward at a point of the target as an almost complex
@@ -45,6 +46,10 @@ it.
   smoothness of the chart and of its inverse.
 * `TauCeti.SmoothAlmostComplexStructure.mfderiv_symm_apply_chartPushforward_apply`: the
   derivative of the inverse of a smooth chart intertwines the pushforward with `J`.
+* `TauCeti.SmoothAlmostComplexStructure.chartPushforward_apply_mfderiv` and
+  `TauCeti.SmoothAlmostComplexStructure.chartPushforward_apply_mvfderiv`: the derivative of a
+  smooth chart intertwines `J` with the pushforward; Tau Ceti's
+  `PartialDiffeomorph.pushforwardEndomorphism_mfderiv_apply` for the chart pushforward.
 * `TauCeti.SmoothAlmostComplexStructure.chartPushforward_symm_trans_comp_fderiv`: the derivative
   of the transition between two smooth charts intertwines the pushforwards along them.
 * `TauCeti.SmoothAlmostComplexStructure.forall_chartPushforward_apply_eq_iff`: a chart pushes `J`
@@ -126,6 +131,24 @@ theorem mfderiv_symm_apply_chartPushforward_apply (ψ : PartialDiffeomorph I �
   rw [chartPushforward_apply, ψ.coe_toOpenPartialHomeomorph_symm, ψ.toFun'_toOpenPartialHomeomorph]
   exact ψ.mfderiv_symm_apply_mfderiv_apply_of_mem_target (by simp) hp _
 
+/-- The derivative of a smooth chart `ψ` into a normed space intertwines `J` with the pushforward
+of `J` along `ψ`: `(ψ_* J)_{ψ y} (dψ_y v) = dψ_y (J v)` at every point `y` of the source of `ψ`. -/
+theorem chartPushforward_apply_mfderiv (ψ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞) {y : M}
+    (hy : y ∈ ψ.source) (v : TangentSpace I y) :
+    J.chartPushforward ψ.toOpenPartialHomeomorph (ψ y) (mfderiv I 𝓘(ℝ, G) ψ y v) =
+      mfderiv I 𝓘(ℝ, G) ψ y (J y v) := by
+  rw [chartPushforward_toOpenPartialHomeomorph]
+  exact ψ.pushforwardEndomorphism_mfderiv_apply J hy v
+
+/-- `chartPushforward_apply_mfderiv` for Tau Ceti's vector-valued derivative `mvfderiv`:
+`(ψ_* J)_{ψ y} (dψ_y v) = dψ_y (J v)` at every point `y` of the source of `ψ`. -/
+theorem chartPushforward_apply_mvfderiv (ψ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞) {y : M}
+    (hy : y ∈ ψ.source) (v : TangentSpace I y) :
+    J.chartPushforward ψ.toOpenPartialHomeomorph (ψ y) (mvfderiv I ψ y v) =
+      mvfderiv I ψ y (J y v) := by
+  rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply]
+  exact J.chartPushforward_apply_mfderiv ψ hy v
+
 /-- **Transitions intertwine the pushforwards.** For smooth charts `Φ : M → G` and `Ψ : M → G'`
 into normed spaces and `w` in the source of the transition `τ = Ψ ∘ Φ⁻¹`, the derivative of `τ`
 at `w` carries the pushforward of `J` along `Φ` at `w` to its pushforward along `Ψ` at `τ w`. -/
@@ -155,9 +178,7 @@ theorem forall_chartPushforward_apply_eq_iff (ψ : PartialDiffeomorph I 𝓘(ℝ
       ∀ y ∈ ψ.source, ∀ v : TangentSpace I y,
         mfderiv I 𝓘(ℝ, G) ψ y (J y v) = J₀ (mfderiv I 𝓘(ℝ, G) ψ y v) := by
   refine ⟨fun h y hy v ↦ ?_, fun h p hp w ↦ ?_⟩
-  · have h' := h _ (ψ.map_source hy) (mfderiv I 𝓘(ℝ, G) ψ y v)
-    rw [chartPushforward_toOpenPartialHomeomorph] at h'
-    exact (ψ.pushforwardEndomorphism_mfderiv_apply J hy v).symm.trans h'
+  · exact (J.chartPushforward_apply_mfderiv ψ hy v).symm.trans (h _ (ψ.map_source hy) _)
   · rw [chartPushforward_apply]
     exact (h _ (ψ.map_target hp) _).trans
       (congrArg J₀ (ψ.mfderiv_apply_mfderiv_symm_apply (by simp) hp w))

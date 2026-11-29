@@ -304,7 +304,7 @@ follows from `hE`.
   chart of `TauCeti.Beltrami.exists_centered_smooth_isothermal_chart`,
   smooth with smooth inverse, composed with
   it is `ψ`, its
-  equation from Tau Ceti's `PartialDiffeomorph.pushforwardEndomorphism_mfderiv_apply`.
+  equation from `chartPushforward_apply_mfderiv`.
   The conversions to `PartialDiffeomorph` are Tau Ceti's
   `OpenPartialHomeomorph.toPartialDiffeomorphOfMemMaximalAtlas` and
   `PartialDiffeomorph.ofOpenPartialHomeomorph`, with Mathlib's
