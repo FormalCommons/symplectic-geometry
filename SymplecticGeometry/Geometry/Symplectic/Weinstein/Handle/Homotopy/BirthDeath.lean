@@ -11,11 +11,9 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Removal
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates
-import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Chart
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
-import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
@@ -434,24 +432,13 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
           (mem_criticalPoints_iff_mfderiv_eq_zero.1 hcrit)
       exfalso
       have hspos : 0 < s := mul_pos hb (lt_of_le_of_ne (unitInterval.nonneg t) (Ne.symm ht0))
-      set O := e.source ∩ e ⁻¹' ball 0 r'
-      have hO : IsOpen O := e.isOpen_inter_preimage isOpen_ball
-      have he' : e.restr O ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
-        restr_mem_maximalAtlas _ he₁ hO
-      have hsrc : (e.restr O).source = e.source ∩ O := e.restr_source' O hO
-      have hyO : e.symm z ∈ (e.restr O).source := by
-        rw [hsrc]
-        exact ⟨e.map_target hzt, e.map_target hzt, by simpa [e.right_inv hzt] using hz'⟩
-      have hEq : EqOn (fun x ↦ f x + s * h x)
-          ((fun z ↦ φ.normalForm z + s * μ z) ∘ e.restr O) (e.restr O).source := by
-        intro y hy
-        rw [hsrc] at hy
-        have := (hFN (e y) hy.2.2).self_of_nhds
-        simp only [Function.comp_apply, e.left_inv hy.1] at this
-        exact this
-      have h0 := (mfderiv_eq_zero_iff_of_eqOn he' hEq hyO).1
-        (mem_criticalPoints_iff_mfderiv_eq_zero.1 hcrit)
-      have := φ.fderiv_normalForm_add_smul_apply_pos hμ hspos (e.restr O (e.symm z))
+      -- Read in the chart, the derivative of the function at `z` is that of `N + s μ`.
+      have h0 := (mvfderiv_eq_zero_iff_fderiv_comp_extend_symm_eq_zero he₁ (e.map_target hzt)).1 hd
+      simp only [OpenPartialHomeomorph.extend_coe_symm, OpenPartialHomeomorph.extend_coe,
+        modelWithCornersSelf_coe_symm, modelWithCornersSelf_coe,
+        CompTriple.comp_eq, e.right_inv hzt] at h0
+      rw [(hFN z hz').fderiv_eq] at h0
+      have := φ.fderiv_normalForm_add_smul_apply_pos hμ hspos z
       rw [h0] at this
       simp at this
     · exfalso
