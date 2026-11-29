@@ -47,6 +47,10 @@ pullback is the restriction of a vector field to `U`.
   `C^m` on `U`.
 * `VectorField.mpullback_subtypeVal_apply`: at a point of `U`, the restriction of `V` takes the
   value of `V`.
+* `VectorField.mpullback_apply_eq_mpullback_of_subtypeVal_comp_eq`: if a self-map of `U` is the
+  restriction of a self-map of `M`, the pullback of the restriction of `V` along the first agrees
+  with the pullback of `V` along the second at each point where the first has an invertible
+  differential.
 * `VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff`: a curve in `U` is an integral curve
   of the restriction of `V` exactly when, read in `M`, it is an integral curve of `V`.
 
@@ -172,6 +176,24 @@ theorem mpullback_subtypeVal_apply {U : Opens M} (V : Π x : M, TangentSpace I x
   have h := mfderiv_subtypeVal_mpullback_subtypeVal V x
   rwa [TauCeti.Manifold.mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe,
     TauCeti.Manifold.tangentSpaceOpenEquiv_apply] at h
+
+/-- Let `Ψ` be a self-map of an open set `U` that is the restriction of a self-map `χ` of `M`,
+and let `W` be a vector field on `U` that is the restriction of a vector field `V` on `M`. At a
+point `y` of `U` where the differential of `Ψ` is invertible, the pullbacks of `V` along `χ` and
+of `W` along `Ψ` take the same value. -/
+theorem mpullback_apply_eq_mpullback_of_subtypeVal_comp_eq {U : Opens M} {Ψ : U → U}
+    {χ : M → M} (h : Subtype.val ∘ Ψ = χ ∘ Subtype.val) {y : U}
+    (hΨ : (mfderiv I I Ψ y).IsInvertible) {V : Π x : M, TangentSpace I x}
+    {W : Π x : U, TangentSpace I x} (hVW : ∀ x (hx : x ∈ U), V x = W ⟨x, hx⟩) :
+    VectorField.mpullback I I χ V y = VectorField.mpullback I I Ψ W y := by
+  -- The differentials of `χ` and `Ψ` at `y` agree, the tangent spaces of `U` and `M` at `y`
+  -- being the same model space.
+  have hd : mfderiv I I χ y = mfderiv I I Ψ y := ContinuousLinearMap.ext fun v ↦
+    (TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq h v).symm
+  refine (mpullback_apply_eq_iff (hd ▸ hΨ) V _).2 <|
+    (TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq h _).symm.trans ?_
+  rw [mfderiv_apply_mpullback hΨ, ← hVW _ (Ψ y).property]
+  exact congrArg V (congr_fun h y)
 
 /-- On an open set `U`, the restriction `VectorField.mpullback I I Subtype.val V` of a vector field
 `V` that is `C^m` on `U` is a `C^m` vector field on `U`. -/

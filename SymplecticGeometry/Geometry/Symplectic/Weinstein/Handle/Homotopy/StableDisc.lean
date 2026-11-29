@@ -26,6 +26,8 @@ import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 
 /-!
 # The normal form of a Weinstein structure near a disc in a stable set
@@ -408,11 +410,12 @@ theorem exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet
       (fun x hx ↦ by rw [Diffeotopy.timeSlice_apply, hχΔ t x hx]) hY'
 
 /-- **The local structure pulled back along the Moser diffeotopy.** Let `(ω, X, f)`, `p`, `ι`,
-`r` and `Δ = ι '' closedBall 0 1 ⊆ U` be as in
-`exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet`. Let `(ω', X', f')` be a local
-structure on `U`: `ω'` a closed two-form on `U`, `X'` a smooth Liouville field of `ω'` on `U`,
-gradient-like for `f'` on the manifold `U`, `f'` smooth on `U` and `Y'` a field on `M` equal to
-`X'` on `U`. Suppose that `Y' = X` and `f' = f` at the points of `Δ`, that `ω' = ω|U`, `Y' = X`
+`r` and `Δ = ι '' closedBall 0 1` be as in
+`exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet`, and let `U` be an open set. Let
+`(ω', X', f')` be a local structure on `U`: `ω'` a closed two-form on `U`, `X'` a smooth
+Liouville field of `ω'` on `U`, gradient-like for `f'` on the manifold `U`, `f'` smooth on `U`
+and `Y'` a field on `M` equal to `X'` on `U`. Suppose that `Y' = X` and `f' = f` at the points
+of `Δ`, that `ω' = ω|U`, `Y' = X`
 and `f' = f` on an open `N ⊆ U` containing `ι '' sphere 0 1` and `p`, that for some `1 < r'` with
 `ι '' ball 0 r' ⊆ U` the pullbacks of `ω'` and `ω|U` along `ι` agree on `ball 0 r'`, and that
 every form `ω|U + s • (ω' - ω|U)`, `s ∈ [0, 1]`, is nondegenerate at the points of `Δ`. Let
@@ -430,7 +433,7 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
     (hk : Module.finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p) {ι : F → M}
     (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) ι) {r : ℝ} (hr : 1 < r)
-    (hιp : ι '' ball 0 r ⊆ hW.flow.stableSet p) {U : Opens M} (hΔU : ι '' closedBall 0 1 ⊆ U)
+    (hιp : ι '' ball 0 r ⊆ hW.flow.stableSet p) {U : Opens M}
     {ω' : SmoothTwoForm 𝓘(ℝ, E) U} (hω' : ω'.IsClosed)
     {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
     (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
@@ -481,6 +484,7 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
         ∀ x ∈ N₁, VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (χ.timeSlice 1) Y' x = X x ∧
           f' (χ.timeSlice 1 x) = f x := by
   have := hW.isProperMap.sigmaCompactSpace
+  have hΔU : ι '' closedBall 0 1 ⊆ U := (image_mono (closedBall_subset_ball hr')).trans hιU
   set B : Opens F := ⟨ball (0 : F) r', isOpen_ball⟩
   -- `ι` on the ball of radius `r'`, as a smooth embedding into `U`.
   have hιB (z : B) : ι z ∈ U := hιU (mem_image_of_mem ι z.property)
@@ -513,28 +517,22 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
   have hχ₁U (x : U) : χ₁ x = Ψ₁ x := (congr_fun hχΨ₁ x).symm
   -- The field `X'` pulled back along `Ψ₁`, on `U`, and its relation to `χ₁^* Y'`.
   set X₂ := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ₁ X'
-  have hX₂ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X₂) := by
-    have h := Ψ₁.isLocalDiffeomorph.contMDiffOn_mpullback (t := univ)
-      hX'.contMDiffOn (m := (⊤ : ℕ∞)) (by simp)
-    rwa [preimage_univ, contMDiffOn_univ] at h
+  have hX₂ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X₂) :=
+    hX'.mpullback_vectorField Ψ₁.contMDiff (fun _ ↦ Ψ₁.isInvertible_mfderiv (by simp)) le_rfl
   have hX₂ψ (y : U) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ₁ y (X₂ y) = X' (Ψ₁ y) :=
     VectorField.mfderiv_apply_mpullback (Ψ₁.isInvertible_mfderiv (by simp)) X'
   have hY₁ (y : U) : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) χ₁ Y' y =
-      (X₂ y : TangentSpace 𝓘(ℝ, E) (y : M)) := by
-    refine (VectorField.mpullback_apply_eq_iff (χ₁.isInvertible_mfderiv (by simp)) Y' _).2 ?_
-    refine (mfderiv_apply_of_subtype_val_comp_eq hχΨ₁ (X₂ y)).symm.trans ?_
-    rw [hX₂ψ, ← hY'X' _ (Ψ₁ y).property, hχ₁U]
+      (X₂ y : TangentSpace 𝓘(ℝ, E) (y : M)) :=
+    VectorField.mpullback_apply_eq_mpullback_of_subtypeVal_comp_eq hχΨ₁
+      (Ψ₁.isInvertible_mfderiv (by simp)) hY'X'
   -- The open set `U₁` on which `Ψ₁^* ω' = ω|U`.
   obtain ⟨W, hWo, hKW, hWω⟩ := mem_nhdsSet_iff_exists.1 hΨω
-  let U₁ : Opens M := ⟨Subtype.val '' W, U.isOpen.isOpenMap_subtypeVal _ hWo⟩
-  have hU₁U : U₁ ≤ U := by
-    rintro _ ⟨x, -, rfl⟩
-    exact x.property
+  let U₁ : Opens M := Opens.imageVal ⟨W, hWo⟩
+  have hU₁U : U₁ ≤ U := Opens.imageVal_le _
   have hU₁ω (x : U) (hx : (x : M) ∈ U₁) :
       (SmoothForm.mpullback Ψ₁ Ψ₁.contMDiff ω').val x =
-        (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val x := by
-    obtain ⟨y, hy, hyx⟩ := hx
-    exact Subtype.ext hyx ▸ hWω hy
+        (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val x :=
+    hWω (Opens.mem_imageVal.1 hx).2
   -- `X₂` restricted to `U₁` is a smooth Liouville field of `ω|U₁`.
   set X₁ : (x : U₁) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ X₂ (Opens.inclusion hU₁U x)
   have hX₁ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X₁) :=
@@ -546,7 +544,7 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
   rw [SmoothForm.mpullback_eq_of_forall_apply_eq _ fun x ↦ hU₁ω _ x.property,
     SmoothForm.mpullback_inclusion_mpullback_subtypeVal] at hL₁
   refine ⟨Ψ, χ, hχΨ, hC, hχΔ, N₁, hN₁, hSN₁, hpN₁, hN₁N, hχN₁, U₁,
-    fun x hx ↦ ⟨⟨x, hΔU hx⟩, hKW hx, rfl⟩, hU₁U, hU₁ω, X₁, hX₁, hL₁,
+    fun x hx ↦ Opens.mem_imageVal.2 ⟨hΔU hx, hKW hx⟩, hU₁U, hU₁ω, X₁, hX₁, hL₁,
     fun x hx ↦ hY₁ ⟨x, hU₁U hx⟩, ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
   · exact hf'.comp χ₁.contMDiff.contMDiffOn fun x hx ↦ by
       rw [mem_preimage, hχ₁U ⟨x, hx⟩]
@@ -561,8 +559,7 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
     exact (hY₁ y).symm
   · refine ⟨hχX 1 Y' hY'Δ x hx, ?_⟩
     rw [Diffeotopy.timeSlice_apply, hχΔ 1 x hx, hf'Δ x hx]
-  · have hid : χ₁ =ᶠ[𝓝 x] id := Filter.eventually_of_mem (hN₁.mem_nhds hx) fun y hy ↦ by
-      rw [Diffeotopy.timeSlice_apply, hχN₁ 1 y hy, id]
+  · have hid : χ₁ =ᶠ[𝓝 x] id := Diffeotopy.timeSlice_eventuallyEq_id hN₁ hχN₁ 1 hx
     refine ⟨?_, ?_⟩
     · rw [VectorField.mpullback_apply_eq_self_of_eventuallyEq_id hid, hY'N x (hN₁N hx)]
     · rw [Diffeotopy.timeSlice_apply, hχN₁ 1 x hx, hf'N x (hN₁N hx)]
