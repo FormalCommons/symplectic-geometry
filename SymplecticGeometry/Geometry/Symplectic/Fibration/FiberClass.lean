@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.DeRham
+import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
 
 /-!
 # Flat families of fibre classes
@@ -436,25 +437,19 @@ theorem IsSymplectic.exists_oneForm_fiberClass [SigmaCompactSpace B] (h : hD.IsS
     (h.fiberClass hfp hA b₀ c q q (A.mem_baseSet_trivAt q))
   set θ : B → RoughForm IM M ℝ 1 := fun q ↦
     TauCeti.mpullback IM IF (fun y ↦ (A.trivAt q y).2) (β q).val.val
-  -- The fibre coordinate of `A.trivAt q` is smooth over its base set.
-  have hsnd (q : B) {x : M} (hx : proj x ∈ (A.trivAt q).baseSet) :
-      ContMDiffAt IM IF ∞ (fun y ↦ (A.trivAt q y).2) x :=
-    ((A.trivAt q).contMDiffOn_snd (hA.contMDiffOn_trivAt q)).contMDiffAt
-      ((A.trivAt q).open_source.mem_nhds ((A.trivAt q).mem_source.2 hx))
   -- The glued form `α = ∑ q, (ρ q ∘ proj) • θ q`.
   have hsmooth : IsSmoothForm IM ∞ fun x ↦ ∑ q ∈ ρ.finsupport (proj x), ρ q (proj x) • θ q x :=
     SmoothPartitionOfUnity.isSmoothForm_sum_finsupport_smul hproj.continuous fun q ↦
       isSmoothForm_fun_smul_mpullback ((ρ q).contMDiff.comp hproj)
         ((hUo q).preimage hproj.continuous)
         ((tsupport_comp_subset_preimage _ hproj.continuous).trans (preimage_mono (hρ q)))
-        (fun x hx ↦ hsnd q (hUe q hx)) (by simp) (β q).val.isSmoothForm
+        (fun x hx ↦ hA.contMDiffAt_snd_trivAt (hUe q hx)) (by simp) (β q).val.isSmoothForm
   refine ⟨⟨_, hsmooth.mem_smoothBundleForms⟩, fun p b hb ↦ ?_⟩
   set e := A.trivAt p
   set j := e.fiberInclusionMap hb
   have hj : ContMDiff IF IM ∞ j := e.contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm p) hb
   -- The indices whose weight does not vanish at `b` are charts over `b`.
-  have hmemU (q : B) (hq : q ∈ ρ.finsupport b) : b ∈ U q :=
-    hρ q (subset_tsupport _ ((ρ.mem_finsupport b).1 hq))
+  have hmemU (q : B) (hq : q ∈ ρ.finsupport b) : b ∈ U q := hρ.mem_of_mem_finsupport hq
   have hmem (q : B) (hq : q ∈ ρ.finsupport b) : b ∈ (A.trivAt q).baseSet := hUe q (hmemU q hq)
   -- The coordinate change from `e` to `A.trivAt q` over `b`, and the pull-back of `β q` along it.
   let φ (q : B) (hq : b ∈ (A.trivAt q).baseSet) : F ≃ₘ⟮IF, IF⟯ F :=
@@ -482,7 +477,8 @@ theorem IsSymplectic.exists_oneForm_fiberClass [SigmaCompactSpace B] (h : hD.IsS
         Bundle.Trivialization.coe_coordChangeDiffeomorph,
         ← e.mk_coordChange (A.trivAt q) hb (hmem q hq) w]
     rw [← hcomp, mpullback_comp_at (hj.mdifferentiableAt (by simp))
-      ((hsnd q (by rw [e.proj_fiberInclusionMap hb v]; exact hmem q hq)).mdifferentiableAt
+      ((hA.contMDiffAt_snd_trivAt
+        (by rw [e.proj_fiberInclusionMap hb v]; exact hmem q hq)).mdifferentiableAt
         (by simp))]
   have hα : SmoothForm.mpullback j hj ⟨_, hsmooth.mem_smoothBundleForms⟩ ∈ closedForms IF F 1 := by
     rw [Subtype.ext key]
