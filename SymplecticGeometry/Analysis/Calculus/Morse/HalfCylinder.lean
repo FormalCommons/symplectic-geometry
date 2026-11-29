@@ -257,8 +257,7 @@ theorem exists_nonneg_halfCylinder_hessian_pos {f : ℝ × V → ℝ} (hf : Cont
       fderiv_comp_snd_mul_comp_fst_apply_zero_mk (g := fun z : V ↦ β ‖z‖)
         (hg.differentiable (by simp) y) (hΛ.differentiable (by simp) t), norm_neg, norm_mul,
       Real.norm_of_nonneg (hΛnn t), mul_assoc]
-    refine mul_le_mul_of_nonneg_left ((ContinuousLinearMap.le_opNorm _ v).trans ?_) (hΛnn t)
-    refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg v)
+    refine mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_of_opNorm_le _ ?_ v) (hΛnn t)
     exact (norm_fderiv_comp_norm_le β y).trans_eq (Real.norm_eq_abs _)
   -- The case analysis on numbers.
   have hLt : L t = max ((C n + 1) / (ε n / 2)) ((C n + 1) / D n) := by rw [hL t, ← hn]

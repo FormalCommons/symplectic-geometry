@@ -51,7 +51,7 @@ Its values where one smoothed minimum or both take an argument, by `smoothedMin_
   (`SymplecticGeometry.cylinderCurve_eq_add_right`), and `q u R = c u` where `P u R = 0 ≤ Q R`
   (`SymplecticGeometry.cylinderCurve_eq_of_step_eq_zero_of_eq_zero`).
 
-Its upper bounds, from `smoothedMin_le_min` and `min_sub_le_smoothedMin`:
+Its upper bounds, from `smoothedMin_le_right` and `min_sub_le_smoothedMin`:
 
 * `SymplecticGeometry.cylinderCurve_le`: `q u R ≤ c u + P u R + max (V u - w) 0 + w / 2`.
 * `SymplecticGeometry.cylinderCurve_lt_sub`: the bound below the bend, `q u R < δ - w'` where
@@ -250,8 +250,7 @@ theorem cylinderCurve_eq_of_step_eq_zero_of_eq_zero {w : ℝ} (hw : 0 < w) (c : 
 at most its second argument, and the second one is at least `min (2 w) (V u + w) - w / 2`. -/
 theorem cylinderCurve_le {w : ℝ} (hw : 0 < w) (c V Q : ℝ → ℝ) (P : ℝ → ℝ → ℝ) (u R : ℝ) :
     cylinderCurve w c V Q P u R ≤ c u + P u R + max (V u - w) 0 + w / 2 := by
-  have h₁ := (smoothedMin_le_min hw (Q R + 2 * w) (P u R + V u + w)).trans
-    (min_le_right _ _)
+  have h₁ := smoothedMin_le_right hw (Q R + 2 * w) (P u R + V u + w)
   have h₂ := min_sub_le_smoothedMin hw (2 * w) (V u + w)
   rw [cylinderCurve_def]
   rcases le_total w (V u) with h | h

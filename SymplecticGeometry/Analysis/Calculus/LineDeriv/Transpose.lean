@@ -319,8 +319,7 @@ private theorem norm_sum_sum_neg_comp_add_le {ι : Type*} [Fintype ι] (v : ι �
   have hgN (i : ι) : ‖fderiv ℝ a y (v i)‖ ≤ N :=
     (Finset.single_le_sum (f := fun i ↦ ‖fderiv ℝ a y (v i)‖) (fun _ _ ↦ norm_nonneg _)
       (Finset.mem_univ i)).trans (le_add_of_nonneg_left (norm_nonneg _))
-  have hℓ (x : F) (hx : ‖x‖ ≤ N) : ‖ℓ x‖ ≤ ‖ℓ‖ * N :=
-    (ℓ.le_opNorm x).trans (mul_le_mul_of_nonneg_left hx (norm_nonneg _))
+  have hℓ (x : F) (hx : ‖x‖ ≤ N) : ‖ℓ x‖ ≤ ‖ℓ‖ * N := ℓ.le_opNorm_of_le hx
   have hw : ‖ℓ (a y) • φ y‖ ≤ ‖ℓ‖ * N * ‖φ y‖ := by
     rw [norm_smul]
     gcongr

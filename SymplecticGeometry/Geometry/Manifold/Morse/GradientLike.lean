@@ -475,8 +475,7 @@ theorem exists_contMDiffRiemannianMetric_inner_add_le_mul :
   have hbound (v : E) (hv : ‖e v‖ ^ 2 = D v) : ‖e v‖ ^ 2 ≤ K ^ 2 * ‖D‖ ^ 2 := by
     have h1 : ‖e v‖ ^ 2 ≤ ‖D‖ * K * ‖e v‖ := by
       rw [hv]
-      calc D v ≤ ‖D‖ * ‖v‖ := (le_abs_self _).trans (D.le_opNorm v)
-        _ ≤ ‖D‖ * (K * ‖e v‖) := mul_le_mul_of_nonneg_left (hK v) (norm_nonneg _)
+      calc D v ≤ ‖D‖ * (K * ‖e v‖) := (le_abs_self _).trans (D.le_opNorm_of_le (hK v))
         _ = _ := by ring
     have h2 : ‖e v‖ ≤ ‖D‖ * K := by
       rcases (norm_nonneg (e v)).eq_or_lt with h0 | h0
