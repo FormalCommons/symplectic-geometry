@@ -16,6 +16,7 @@ public import TauCeti.Geometry.Symplectic.Restrict
 import TauCeti.Geometry.Symplectic.ExistsCompatible
 import TauCeti.LinearAlgebra.PerfectPairing.Basis
 import TauCeti.LinearAlgebra.Matrix.ToLin
+import SymplecticGeometry.Analysis.Matrix.EuclideanLin
 
 /-!
 # A symplectic basis adapted to the spectral splitting of a linear Liouville field
@@ -333,16 +334,6 @@ section Converse
 
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
-/-- The spectral subspace of the map of a square real matrix `B` on Euclidean space is the image,
-under the identification of `ι → ℝ` with `EuclideanSpace ℝ ι`, of that of its map on `ι → ℝ`. -/
-theorem spectralSubspace_toEuclideanLin (B : Matrix ι ι ℝ) (S : Set ℂ) :
-    Module.End.spectralSubspace (toEuclideanLin B) S =
-      (Module.End.spectralSubspace (toLin' B) S).map
-        ((WithLp.linearEquiv 2 ℝ (ι → ℝ)).symm : (ι → ℝ) →ₗ[ℝ] EuclideanSpace ℝ ι) := by
-  rw [← Module.End.spectralSubspace_conj]
-  refine congrArg (Module.End.spectralSubspace · S) (LinearMap.ext fun v => ?_)
-  simp [LinearEquiv.conj_apply_apply, toLin'_apply, toLpLin_apply]
-
 /-- The spectral subspace of the block-diagonal matrix `fromBlocks C 0 0 D`, acting on
 `StdSpace ι`, is the product of those of `C` on the `x`-coordinates and of `D` on the
 `y`-coordinates. -/
@@ -443,7 +434,7 @@ theorem symplecticSum_mem_hyperbolicLiouvilleMatrices {k m : ℕ} {C : Matrix (F
               ((Fin k → ℝ) × (Fin k → ℝ)) →ₗ[ℝ] StdSpace (Fin k))
             ((Module.End.spectralSubspace (toLin' C) T).prod ⊥)).prod ⊥) := by
     rw [spectralSubspace_toEuclideanLin_symplecticSum,
-      spectralSubspace_toEuclideanLin_fromBlocks_zero_zero, spectralSubspace_toEuclideanLin,
+      spectralSubspace_toEuclideanLin_fromBlocks_zero_zero, End.spectralSubspace_toEuclideanLin,
       h₁ T hT, h₂ T hT, Submodule.map_bot]
   refine ⟨?_, ?_, ?_⟩
   · /- `M - ½ • 1` is the symplectic direct sum of `fromBlocks D 0 0 (-Dᵀ)`, `D = C - ½ • 1`,
@@ -483,28 +474,21 @@ theorem mul_mul_inv_mem_hyperbolicLiouvilleMatrices {k m : ℕ}
     (hM : M ∈ hyperbolicLiouvilleMatrices k m) (hS : S ∈ symplecticGroup (Fin k ⊕ Fin m) ℝ) :
     S * M * S⁻¹ ∈ hyperbolicLiouvilleMatrices k m := by
   obtain ⟨hskew, hhyp, hk⟩ := hM
-  have hdet := SymplecticGroup.symplectic_det hS
-  let Φ : StdSpace (Fin k ⊕ Fin m) ≃ₗ[ℝ] StdSpace (Fin k ⊕ Fin m) :=
-    LinearEquiv.ofLinearMap (toEuclideanLin S) (toEuclideanLin S⁻¹)
-      (by rw [← toLpLin_mul_same, mul_nonsing_inv _ hdet, toLpLin_one])
-      (by rw [← toLpLin_mul_same, nonsing_inv_mul _ hdet, toLpLin_one])
+  let Φ := (S.toEuclideanCLE (SymplecticGroup.symplectic_det hS).ne_zero).toLinearEquiv
   have hΦ : (stdForm (Fin k ⊕ Fin m)).IsSymplectomorphism (stdForm (Fin k ⊕ Fin m)) Φ :=
-    (mem_symplecticGroup_iff_isSymplectomorphism Φ).1 (by simpa [Φ] using hS)
+    (mem_symplecticGroup_iff_isSymplectomorphism Φ).1
+      (by simpa [Φ, toLinearMap_toLinearEquiv_toEuclideanCLE] using hS)
   have hconj : toEuclideanLin (S * M * S⁻¹) = Φ.conj (toEuclideanLin M) := by
     refine LinearMap.ext fun v => ?_
     simp [Φ, LinearEquiv.conj_apply_apply]
   rw [mem_hyperbolicLiouvilleMatrices_iff, hconj]
   refine ⟨?_, fun b v w hv hw => ?_, ?_⟩
-  · -- Membership in `skewAdjointLieSubalgebra` is by definition membership in
-    -- `skewAdjointSubmodule`; Mathlib states no lemma for it.
-    refine (LinearMap.mem_skewAdjointSubmodule _).2 fun v w => ?_
-    obtain ⟨v, rfl⟩ := Φ.surjective v
-    obtain ⟨w, rfl⟩ := Φ.surjective w
-    have h := (LinearMap.mem_skewAdjointSubmodule _).1 hskew v w
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply,
-      Pi.neg_apply, LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply,
-      one_apply_eq_self, map_sub, map_smul, map_neg, hΦ.apply] at h ⊢
-    exact h
+  · have he : (stdForm (Fin k ⊕ Fin m)).toBilinForm.compl₁₂ (Φ : _ →ₗ[ℝ] _) Φ =
+        (stdForm (Fin k ⊕ Fin m)).toBilinForm :=
+      LinearMap.ext₂ fun v w => hΦ.apply v w
+    have h := ((skewAdjointLieSubalgebraEquiv _ Φ) ⟨_, he ▸ hskew⟩).property
+    rwa [skewAdjointLieSubalgebraEquiv_apply, LinearEquiv.lieConj_apply, map_sub, map_smul,
+      Module.End.one_eq_id, LinearEquiv.conj_id, ← Module.End.one_eq_id] at h
   · have h := hhyp b (Φ.symm v) (Φ.symm w)
       (Φ.injective (by simpa [LinearEquiv.conj_apply_apply] using hv))
       (Φ.injective (by simpa [LinearEquiv.conj_apply_apply] using hw))

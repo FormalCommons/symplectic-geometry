@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Analysis.Convex.Star
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 import TauCeti.LinearAlgebra.End.Aeval
@@ -19,6 +20,7 @@ import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import SymplecticGeometry.Analysis.Polynomial.ConjugateRoots
 import SymplecticGeometry.FieldTheory.IsAlgClosed.Basic
+import SymplecticGeometry.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Spectral subspaces of a real endomorphism for a set of complex eigenvalues
@@ -73,7 +75,8 @@ complex conjugation.
   (`Module.End.spectralSubspace_restrict_spectralSubspace`).
 * `Module.End.spectralSubspace_conj`: conjugating `A` by a linear equivalence `e` maps its spectral
   subspaces by `e`; hence `Module.End.spectralSubspace_toLin'_toMatrix` for the matrix of `A` in a
-  basis.
+  basis, and `Module.End.spectralSubspace_toEuclideanLin` for the map of a square matrix on
+  Euclidean space.
 * `Module.End.spectralSubspace_prodMap`: the spectral subspace of a componentwise product `A × B`
   is the product of those of `A` and `B`. The step that evaluates a polynomial at `A × B`
   componentwise follows Tau Ceti's `Module.End.aeval_prodMap`.
@@ -293,6 +296,17 @@ theorem spectralSubspace_toLin'_toMatrix {ι : Type*} [Fintype ι] [DecidableEq 
   ext v i
   simp [Matrix.toLin'_apply, LinearEquiv.conj_apply, LinearMap.toMatrix_apply]
 
+/-- The spectral subspace of the map of a square real matrix `B` on Euclidean space is the image,
+under the identification of `ι → ℝ` with `EuclideanSpace ℝ ι`, of that of its map on `ι → ℝ`. -/
+theorem spectralSubspace_toEuclideanLin {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (B : Matrix ι ι ℝ) (S : Set ℂ) :
+    spectralSubspace (Matrix.toEuclideanLin B) S =
+      (spectralSubspace (Matrix.toLin' B) S).map
+        ((WithLp.linearEquiv 2 ℝ (ι → ℝ)).symm : (ι → ℝ) →ₗ[ℝ] EuclideanSpace ℝ ι) := by
+  rw [← spectralSubspace_conj]
+  refine congrArg (spectralSubspace · S) (LinearMap.ext fun v => ?_)
+  simp [LinearEquiv.conj_apply_apply, Matrix.toLin'_apply, Matrix.toLpLin_apply]
+
 /-- The matrix of `A` in a basis `b` has spectral subspace `⊤` for `S` if and only if `A` has. -/
 theorem spectralSubspace_toLin'_toMatrix_eq_top_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     (b : Basis ι ℝ V) (A : Module.End ℝ V) (S : Set ℂ) :
@@ -386,12 +400,7 @@ theorem spectralSubspace_toLin'_transpose_eq_top_iff {ι : Type*} [Fintype ι] [
     (C : Matrix ι ι ℝ) (S : Set ℂ) :
     spectralSubspace (Matrix.toLin' C.transpose) S = ⊤ ↔
       spectralSubspace (Matrix.toLin' C) S = ⊤ := by
-  have h (D : Matrix ι ι ℝ) (p : ℝ[X]) :
-      aeval (Matrix.toLin' D) p = Matrix.toLin' (aeval D p) := by
-    have hD (D : Matrix ι ι ℝ) : Matrix.toLin' D = Matrix.toLinAlgEquiv' D :=
-      LinearMap.ext fun v => by rw [Matrix.toLin'_apply, Matrix.toLinAlgEquiv'_apply]
-    rw [hD, hD, ← AlgEquiv.coe_toAlgHom, aeval_algHom_apply]
-  simp only [spectralSubspace_eq_top_iff, h, Matrix.aeval_transpose,
+  simp only [spectralSubspace_eq_top_iff, Matrix.aeval_toLin', Matrix.aeval_transpose,
     EmbeddingLike.map_eq_zero_iff, Matrix.transpose_eq_zero]
 
 /-- For a set `T` stable under complex conjugation, the spectral subspace of `A` for `S` is

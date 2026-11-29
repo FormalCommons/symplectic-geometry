@@ -39,6 +39,7 @@ namespace Matrix
 variable {n m R : Type*}
 
 /-- The symplectic direct sum is additive in the pair of blocks. -/
+@[simp]
 theorem symplecticSum_add [AddZeroClass R] (A A' : Matrix (n ⊕ n) (n ⊕ n) R)
     (B B' : Matrix (m ⊕ m) (m ⊕ m) R) :
     symplecticSum (A + A') (B + B') = symplecticSum A B + symplecticSum A' B' := by
@@ -47,6 +48,7 @@ theorem symplecticSum_add [AddZeroClass R] (A A' : Matrix (n ⊕ n) (n ⊕ n) R)
     simp [symplecticSum_def, Equiv.sumSumSumComm]
 
 /-- The symplectic direct sum commutes with negation. -/
+@[simp]
 theorem symplecticSum_neg [SubtractionMonoid R] (A : Matrix (n ⊕ n) (n ⊕ n) R)
     (B : Matrix (m ⊕ m) (m ⊕ m) R) : symplecticSum (-A) (-B) = -symplecticSum A B := by
   ext i j
@@ -54,6 +56,7 @@ theorem symplecticSum_neg [SubtractionMonoid R] (A : Matrix (n ⊕ n) (n ⊕ n) 
     simp [symplecticSum_def, Equiv.sumSumSumComm]
 
 /-- The symplectic direct sum commutes with subtraction. -/
+@[simp]
 theorem symplecticSum_sub [SubtractionMonoid R] (A A' : Matrix (n ⊕ n) (n ⊕ n) R)
     (B B' : Matrix (m ⊕ m) (m ⊕ m) R) :
     symplecticSum (A - A') (B - B') = symplecticSum A B - symplecticSum A' B' := by
@@ -62,6 +65,7 @@ theorem symplecticSum_sub [SubtractionMonoid R] (A A' : Matrix (n ⊕ n) (n ⊕ 
     simp [symplecticSum_def, Equiv.sumSumSumComm]
 
 /-- The symplectic direct sum commutes with scalar multiplication. -/
+@[simp]
 theorem symplecticSum_smul {S : Type*} [Zero R] [SMulZeroClass S R] (c : S)
     (A : Matrix (n ⊕ n) (n ⊕ n) R) (B : Matrix (m ⊕ m) (m ⊕ m) R) :
     symplecticSum (c • A) (c • B) = c • symplecticSum A B := by
