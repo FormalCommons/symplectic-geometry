@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
-import Mathlib.Analysis.Calculus.MeanValue
+import TauCeti.Analysis.Holder.MeanValue
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 
@@ -37,8 +37,8 @@ function theorem of `Analysis/Calculus/InverseFunctionTheorem/ZeroInBall.lean`
   ball, `u` is differentiable at `z` and `‖fderiv ℝ u z - fderiv ℝ u 0‖ ≤ c * ‖z‖`. The second
   derivative of `u` on the ball of radius `2` is bounded by its `2`-jet, hence
   (`exists_jetNormAt_delReading_le`) by the `3`-jet of the reading of `s k`, which is bounded
-  uniformly there (`IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`); the mean value
-  inequality (`Convex.norm_image_sub_le_of_norm_fderiv_le`) concludes.
+  uniformly there (`IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`); Tau Ceti's
+  `Convex.holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le`, with exponent `1`, concludes.
 
 ## References
 
@@ -148,7 +148,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le [T2Spac
   set f := D.delReading k y (s k)
   -- On the ball of radius `2`, `f` is `C²` with second derivative at most `A * 9 * B`.
   have hf : ∀ z ∈ ball (0 : StdSpace ι) 2,
-      ContDiffAt ℝ 2 f z ∧ ‖fderiv ℝ (fderiv ℝ f) z‖ ≤ A * 9 * B := by
+      ContDiffAt ℝ 2 f z ∧ ‖iteratedFDeriv ℝ 2 f z‖ ≤ (A * 9 * B).toNNReal := by
     intro z hz
     obtain ⟨hr, -, hj, -⟩ := hBk y z hz
     have hz2 : ‖z‖ < 2 := mem_ball_zero_iff.1 hz
@@ -156,9 +156,9 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le [T2Spac
     have hr3 : ContDiffAt ℝ (2 + 1 : ℕ) (D.reading k y (s k)) z :=
       hr.of_le (by simp)
     refine ⟨D.contDiffAt_delReading (D.ball_subset_target hk.1 y hzk) hr3, ?_⟩
-    rw [← norm_iteratedFDeriv_one (𝕜 := ℝ), norm_iteratedFDeriv_fderiv]
     have h9 : (1 + ‖z‖) ^ 2 ≤ 9 := by nlinarith [norm_nonneg z]
-    calc ‖iteratedFDeriv ℝ (1 + 1) f z‖ ≤ jetNormAt ℝ 2 f z :=
+    refine le_trans ?_ (Real.le_coe_toNNReal _)
+    calc ‖iteratedFDeriv ℝ 2 f z‖ ≤ jetNormAt ℝ 2 f z :=
           norm_iteratedFDeriv_le_jetNormAt le_rfl f z
       _ ≤ A * (1 + ‖z‖) ^ 2 * jetNormAt ℝ (2 + 1) (D.reading k y (s k)) z :=
           hA hk.1 y (s k) hzk hr3
@@ -168,12 +168,14 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le [T2Spac
   intro z hz
   have hz2 : z ∈ ball (0 : StdSpace ι) 2 := closedBall_subset_ball (by norm_num) hz
   refine ⟨(hf z hz2).1.differentiableAt (by norm_num), ?_⟩
-  have h := (convex_ball (0 : StdSpace ι) 2).norm_image_sub_le_of_norm_fderiv_le
-    (f := fderiv ℝ f)
-    (fun w hw ↦ ((hf w hw).1.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero)
-    (fun w hw ↦ (hf w hw).2) (mem_ball_self two_pos) hz2
-  rw [sub_zero] at h
-  exact h.trans (by gcongr; linarith)
+  have hL := (convex_ball (0 : StdSpace ι) 2).holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le
+    (α := 1) le_rfl subset_rfl (fun w hw ↦ (hf w hw).1) (fun w hw ↦ (hf w hw).2)
+  have h := hL.dist_le hz2 (mem_ball_self two_pos)
+  simp [dist_eq_norm] at h
+  refine h.trans ?_
+  rw [max_eq_left (by positivity)]
+  gcongr
+  linarith
 
 end RescaledUnitaryCharts
 
