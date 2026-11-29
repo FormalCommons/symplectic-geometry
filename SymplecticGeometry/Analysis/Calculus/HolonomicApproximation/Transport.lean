@@ -159,7 +159,7 @@ theorem norm_fderiv_comp_diffeomorph_symm_sub_apply_le {f' : (Fin m → ℝ) × 
   rw [Φ.fderiv_comp_symm_sub_apply (by simp) hf' w, mul_assoc]
   refine (herr _ (fderiv_diffeomorph_symm_apply_fst_apply_eq_zero hΦ hJ _ hw)).trans ?_
   gcongr
-  exact (ContinuousLinearMap.le_opNorm _ _).trans (by gcongr)
+  exact ContinuousLinearMap.le_of_opNorm_le _ hL w
 
 
 /-- If the diffeotopies `h₁` and `h₂` of `D` keep the core coordinates outside `J` at every

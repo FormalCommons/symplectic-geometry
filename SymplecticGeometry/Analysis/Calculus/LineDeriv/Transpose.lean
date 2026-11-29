@@ -352,11 +352,11 @@ private theorem norm_sum_sum_neg_comp_add_le {ι : Type*} [Fintype ι] (v : ι �
             _ = _ := by ring
         · refine norm_sum_le_of_le _ fun i _ ↦ ?_
           calc _ ≤ ‖ℓ (a y) • φ y‖ * (‖B i y‖ * ‖fderiv ℝ a y (v i)‖) :=
-                (le_opNorm _ _).trans (by gcongr; exact le_opNorm _ _)
+                le_opNorm_of_le _ (le_opNorm _ _)
             _ ≤ ‖ℓ‖ * N * ‖φ y‖ * (‖B i y‖ * N) := by gcongr; exact hgN i
             _ = _ := by ring
         · calc _ ≤ ‖ℓ (a y) • φ y‖ * (‖C y‖ * ‖a y‖) :=
-                (le_opNorm _ _).trans (by gcongr; exact le_opNorm _ _)
+                le_opNorm_of_le _ (le_opNorm _ _)
             _ ≤ ‖ℓ‖ * N * ‖φ y‖ * (‖C y‖ * N) := by gcongr
             _ = _ := by ring
     _ = _ := by

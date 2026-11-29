@@ -99,13 +99,10 @@ variable (ι F) in
 /-- The coordinates on the vectors `e_i` have operator norm at most `√(card ι)`: each coordinate
 of `stdFrameCoords ι F ℓ` has norm at most `‖ℓ‖`, since each `e_i` is a unit vector. -/
 theorem norm_stdFrameCoords_le : ‖stdFrameCoords ι F‖ ≤ √(Fintype.card ι) := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun ℓ ↦ ?_
-  have h (i : ι) : ‖stdFrameCoords ι F ℓ i‖ ≤ ‖ℓ‖ := by
-    rw [stdFrameCoords_apply_apply]
-    exact ℓ.unit_le_opNorm _ (by rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one])
-  simpa [dist_zero_right] using (PiLp.dist_le_sqrt_card_mul_dist_ofLp
-    (stdFrameCoords ι F ℓ) 0).trans (by
-      gcongr; simpa [dist_zero_right] using (pi_norm_le_iff_of_nonneg (norm_nonneg ℓ)).2 h)
+  refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun ℓ ↦
+    PiLp.norm_le_sqrt_card_mul_of_norm_apply_le fun i ↦ ?_
+  rw [stdFrameCoords_apply_apply]
+  exact ℓ.unit_le_opNorm _ (by rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one])
 
 end frameCoords
 
