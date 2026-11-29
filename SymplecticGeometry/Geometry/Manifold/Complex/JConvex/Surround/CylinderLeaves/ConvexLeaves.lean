@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Radii
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.ConvexCrossingData
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataHandOver
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.LowerLeaves
@@ -126,10 +127,8 @@ theorem isConvexShapeOverRAt_smoothedMin_ite_cylinderCurve_of_cylinderLeafData
       (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
         else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
       (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - (if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-          else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))) +
-        S (R - smoothedMax w_R C_L ((if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-          else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a + 6 * δ / 5))) u R)) R := by
+        P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
+        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u)) u R)) R := by
   obtain ⟨hu₀, hu₂⟩ := hu
   rcases le_or_gt u (-64 * δ ^ 2 + η) with hη₁ | hη₁
   · -- The leaves up to `u₀ + η`: both radii are those of the bottom leaf.
@@ -139,16 +138,14 @@ theorem isConvexShapeOverRAt_smoothedMin_ite_cylinderCurve_of_cylinderLeafData
       split_ifs
       · exact hR₀V (mem_Iic.2 (by linarith))
       · exact smoothedMax_bendRadius_eq hR₀eq hR₀V hu_V hu_VT ⟨hu₀, hη₁⟩
-    have hRs : smoothedMax w_R C_L ((if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-        else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a + 6 * δ / 5) = 6 * R_q := by
+    have hRs : cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u = 6 * R_q := by
       rw [hRp, hC_L]
       exact smoothedMax_slopeStepRadius_eq hw_R₀ hw_R ha (by linarith) hR_q
     subst hC_L
     exact isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_cylinderProfile
       (R_p := fun u ↦ if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
         else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
-      (R_s := fun u ↦ smoothedMax w_R (6 * R_q) ((if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-        else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a + 6 * δ / 5))
+      (R_s := fun u ↦ cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) (6 * R_q) δ u)
       hw_Q hδ ha₀.le ha (by rw [hR_q]; linarith) (hP.differentiable (by simp)) hdPa hP₀
       (hS.differentiable (by simp)) hdSI hdS hS₀ hQ0 hdQ hdQ₁ hdQ₂ hQq hRp hRs.le (hVη u hη₁)
       hw hwδ (by linarith) (by linarith : u ≤ u₃') hwu₃'
