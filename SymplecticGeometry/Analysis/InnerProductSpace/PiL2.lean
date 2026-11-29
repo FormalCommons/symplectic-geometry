@@ -24,8 +24,7 @@ This file shows that moving the coordinates along `e : m ≃ n`, by Mathlib's
 It proves Cauchy–Schwarz for the Hermitian product `star z ⬝ᵥ v` and for the bilinear form
 `u ⬝ᵥ v` on `ι → 𝕜`, and computes the Hermitian square `star z ⬝ᵥ z` as the squared Euclidean
 norm. It also places
-the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, notes that conjugating
-every coordinate preserves the norm, and shows
+the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, and shows
 that splitting `EuclideanSpace 𝕜 (ι ⊕ κ)` into two blocks by `EuclideanSpace.sumEquivProd`
 preserves the squared norm, and gives the coordinates of the inverse map. Tau Ceti's
 `EuclideanSpace.sumEquivProd_apply_fst` and `EuclideanSpace.sumEquivProd_apply_snd` give those
@@ -50,8 +49,6 @@ is nonzero exactly when one of its coordinates in an orthonormal basis is nonzer
   `EuclideanSpace.star_dotProduct_self_eq_norm_sq` written for plain coordinate vectors.
 * `Matrix.re_star_dotProduct_self`: `Re (star z ⬝ᵥ z) = ∑ᵢ ‖zᵢ‖²` for `z : ι → ℂ`.
 * `EuclideanSpace.single_one_mem_sphere`: each standard basis vector has norm one.
-* `EuclideanSpace.norm_toLp_star`, `EuclideanSpace.norm_toLp_conj`: conjugating every
-  coordinate preserves the norm, written as `star` on `ι → 𝕜` or coordinatewise.
 * `EuclideanSpace.norm_sq_sumEquivProd`: the squared norms of the two blocks of
   `sumEquivProd x` add up to `‖x‖²`.
 * `EuclideanSpace.sumEquivProd_symm_apply_inl`, `EuclideanSpace.sumEquivProd_symm_apply_inr`:
@@ -80,30 +77,6 @@ is nonzero exactly when one of its coordinates in an orthonormal basis is nonzer
 -/
 
 public section
-
-namespace EuclideanSpace
-
-variable {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι]
-
-/-- Conjugating every coordinate of `u : ι → 𝕜` preserves its Euclidean norm:
-`‖star u‖ = ‖u‖`. -/
-@[simp]
-theorem norm_toLp_star (u : ι → 𝕜) :
-    ‖(WithLp.toLp 2 (star u) : EuclideanSpace 𝕜 ι)‖ =
-      ‖(WithLp.toLp 2 u : EuclideanSpace 𝕜 ι)‖ := by
-  simp [EuclideanSpace.norm_eq]
-
-/-- The vector whose coordinates are the conjugates of those of `z` has the norm of `z`. This is
-`EuclideanSpace.norm_toLp_star` with the conjugation written coordinatewise. -/
-@[simp]
-theorem norm_toLp_conj (z : EuclideanSpace 𝕜 ι) :
-    ‖(WithLp.toLp 2 fun j ↦ starRingEnd 𝕜 (z j) : EuclideanSpace 𝕜 ι)‖ = ‖z‖ := by
-  have h : (fun j ↦ starRingEnd 𝕜 (z j)) = star (WithLp.ofLp z) := by
-    ext j
-    rw [starRingEnd_apply, Pi.star_apply]
-  rw [h, norm_toLp_star, WithLp.toLp_ofLp]
-
-end EuclideanSpace
 
 namespace Matrix
 
@@ -135,7 +108,7 @@ theorem norm_dotProduct_le {ι : Type*} [Fintype ι] (u v : ι → 𝕜) :
     ‖u ⬝ᵥ v‖ ≤ ‖WithLp.toLp 2 u‖ * ‖WithLp.toLp 2 v‖ := by
   have h := norm_inner_le_norm (𝕜 := 𝕜) (WithLp.toLp 2 (star u)) (WithLp.toLp 2 v)
   rwa [EuclideanSpace.inner_eq_star_dotProduct, WithLp.ofLp_toLp, WithLp.ofLp_toLp,
-    dotProduct_comm, star_star, EuclideanSpace.norm_toLp_star] at h
+    dotProduct_comm, star_star, PiLp.norm_toLp_star] at h
 
 /-- The Hermitian square of a vector `z : ι → 𝕜` is its squared Euclidean norm, as an element
 of `𝕜`: `star z ⬝ᵥ z = ∑ᵢ ‖zᵢ‖²`. -/
@@ -254,7 +227,7 @@ theorem norm_toLp_apply_single {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι] [Dec
   have hv (i : ι) : W (EuclideanSpace.single i 1) = starRingEnd 𝕜 (v i) := by
     rw [← InnerProductSpace.toDual_symm_apply, EuclideanSpace.inner_single_right, one_mul]
   rw [← (InnerProductSpace.toDual 𝕜 (EuclideanSpace 𝕜 ι)).symm.norm_map W]
-  simp only [hv, norm_toLp_conj, v]
+  simp only [hv, PiLp.norm_toLp_conj, v]
 
 section largestCoordinate
 

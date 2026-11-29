@@ -9,6 +9,7 @@ public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 
 /-!
 # Complex-linear functionals on the standard space and the vectors `e_i`
@@ -145,7 +146,7 @@ theorem norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single
   have hℓJ (v : StdSpace ι) : ℓ (stdComplexStructure ι v) = Complex.I * ℓ v := by
     simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
   set a : ι → ℂ := fun i ↦ ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
-  set b : EuclideanSpace ℂ ι := WithLp.toLp 2 fun i ↦ starRingEnd ℂ (a i)
+  set b : EuclideanSpace ℂ ι := WithLp.toLp 2 (star a)
   have hcomp : ℓ.comp ((complexToRealEuclideanIsometry ι).toContinuousLinearEquiv :
       EuclideanSpace ℂ ι →L[ℝ] StdSpace ι) = (innerSL ℂ b).restrictScalars ℝ := by
     ext w
@@ -153,15 +154,14 @@ theorem norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single
       LinearIsometryEquiv.coe_toContinuousLinearEquiv]
     rw [complexToRealEuclideanIsometry_eq_sum]
     simp only [map_sum, map_add, map_smul, hℓJ, ContinuousLinearMap.coe_restrictScalars',
-      innerSL_apply_apply, PiLp.inner_apply, b, RCLike.inner_apply, Complex.conj_conj]
+      innerSL_apply_apply, PiLp.inner_apply, b, Pi.star_apply, RCLike.inner_apply,
+      starRingEnd_apply, star_star]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     simp only [a, Complex.real_smul]
     conv_rhs => rw [← Complex.re_add_im (w i)]
     ring
   rw [← ℓ.opNorm_comp_linearIsometryEquiv (complexToRealEuclideanIsometry ι), hcomp,
-    ContinuousLinearMap.norm_restrictScalars, innerSL_apply_norm, EuclideanSpace.norm_eq,
-    EuclideanSpace.norm_eq]
-  simp [b, a]
+    ContinuousLinearMap.norm_restrictScalars, innerSL_apply_norm, PiLp.norm_toLp_star]
 
 end SymplecticGeometry
 
