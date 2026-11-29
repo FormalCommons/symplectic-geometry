@@ -626,9 +626,8 @@ theorem norm_fderiv_isotropicLiftFunction_le {ψ : EuclideanSpace ℝ (Fin k) �
     (norm_complexEuclideanEquivRealProd_snd_le u.1).trans (norm_fst_le u)
   have h₁ : ‖fderiv ℝ ψ (e p.1).1 (e u.1).1‖ ≤ ‖fderiv ℝ ψ (e p.1).1‖ * ‖u‖ :=
     (fderiv ℝ ψ (e p.1).1).le_opNorm_of_le hx
-  have h₂ : ‖P (e u.1).2 y‖ ≤ ‖P‖ * ‖y‖ * ‖u‖ :=
-    (P.le_opNorm₂ _ _).trans (by rw [mul_right_comm]; gcongr)
-  have h₃ : ‖P y (e u.1).2‖ ≤ ‖P‖ * ‖y‖ * ‖u‖ := (P.le_opNorm₂ _ _).trans (by gcongr)
+  have h₂ : ‖P (e u.1).2 y‖ ≤ ‖P‖ * ‖u‖ * ‖y‖ := P.le_of_opNorm₂_le_of_le le_rfl hy le_rfl
+  have h₃ : ‖P y (e u.1).2‖ ≤ ‖P‖ * ‖y‖ * ‖u‖ := P.le_of_opNorm₂_le_of_le le_rfl le_rfl hy
   have h₄ : ‖2 * ⟪p.2, u.2⟫_ℝ‖ ≤ 2 * ‖p.2‖ * ‖u‖ := by
     rw [norm_mul, Real.norm_two, Real.norm_eq_abs, mul_assoc]
     gcongr
