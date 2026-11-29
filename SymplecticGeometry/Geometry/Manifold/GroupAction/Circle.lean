@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import SymplecticGeometry.Geometry.Lie.Exponential.Circle
 public import TauCeti.Geometry.Lie.FundamentalVectorField.Right
-public import TauCeti.Geometry.Lie.Tangent.Differential
 public import TauCeti.Geometry.Manifold.GroupAction.InvariantForm
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
@@ -37,10 +36,10 @@ vector field of any `ξ` at `x` to `k` times that at `f x`
 (`SymplecticGeometry.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow`). It is the case
 `φ = zpowGroupHom k` of `MonoidHom.mfderiv_rightFundamentalVectorField_of_map_op_smul`, for maps
 equivariant along a homomorphism `φ`, once the differential of `g ↦ g ^ k` at `1` is known to be
-multiplication by `k` (`Circle.groupLieAlgebraMap_zpowGroupHom`). That differential is computed
-on `circleLieGenerator`, the velocity of `Circle.exp` at `0`: along `Circle.exp`, the power map is
-`t ↦ k t`. The velocity of the curve `t ↦ x · Circle.exp t` at `0` is the fundamental vector field
-of `circleLieGenerator` at `x`
+multiplication by `k` (`Circle.groupLieAlgebraMap_zpowGroupHom`, in
+`SymplecticGeometry.Geometry.Lie.Exponential.Circle`, which reads it off from Tau Ceti's weight
+`ContinuousMonoidHom.lieWeight_zpow` of the character `g ↦ g ^ k`). The velocity of the curve
+`t ↦ x · Circle.exp t` at `0` is the fundamental vector field of `circleLieGenerator` at `x`
 (`SymplecticGeometry.rightFundamentalVectorField_circleLieGenerator_eq_mfderiv`).
 
 ## Main definitions
@@ -71,8 +70,6 @@ of `circleLieGenerator` at `x`
   flow has period one.
 * `SymplecticGeometry.fixedPoints_circle_eq_setOfPred_fundamentalVectorField_eq_zero`: the fixed
   points of a circle action are the zeros of `X_{ξ₁}`.
-* `Circle.groupLieAlgebraMap_zpowGroupHom`: the differential at `1` of `g ↦ g ^ k` is
-  multiplication by `k`.
 * `SymplecticGeometry.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow`: a map that is
   equivariant with weight `k` for right circle actions multiplies the fundamental vector fields
   by `k`.
@@ -220,44 +217,6 @@ theorem rightFundamentalVectorField_circleLieGenerator_eq_mfderiv {x : M}
   rw [rightFundamentalVectorField_apply, circleLieGenerator_def]
   exact (mfderiv_comp_apply_of_eq 0 horbit
     (contMDiff_circleExp.mdifferentiableAt (n := 1) one_ne_zero) Circle.exp_zero 1).symm
-
-/-- **The differential of `g ↦ g ^ k` on `Circle`.** At the identity, the derivative of the power
-map `g ↦ g ^ k` of `Circle` is multiplication by `k` on the Lie algebra of `Circle`. -/
-theorem _root_.Circle.groupLieAlgebraMap_zpowGroupHom (k : ℤ) :
-    (zpowGroupHom k : Circle →* Circle).groupLieAlgebraMap (𝓡 1) (𝓡 1) =
-      (k : ℝ) • ContinuousLinearMap.id ℝ (GroupLieAlgebra (𝓡 1) Circle) := by
-  have hexp (t : ℝ) : MDifferentiableAt 𝓘(ℝ) (𝓡 1) Circle.exp t :=
-    contMDiff_circleExp.mdifferentiableAt (n := 1) one_ne_zero
-  have hpow : MDifferentiableAt (𝓡 1) (𝓡 1) (fun g : Circle ↦ g ^ k) 1 :=
-    (contMDiff_zpow (n := 1) k).mdifferentiableAt one_ne_zero
-  have hmul : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ) (fun t : ℝ ↦ (k : ℝ) * t) 0
-      (ContinuousLinearMap.toSpanSingleton ℝ ((k : ℝ) * 1)) :=
-    ((hasDerivAt_id' (0 : ℝ)).const_mul (k : ℝ)).hasFDerivAt.hasMFDerivAt
-  have hk : mfderiv 𝓘(ℝ) 𝓘(ℝ) (fun t : ℝ ↦ (k : ℝ) * t) 0 1 = (k : ℝ) • (1 : ℝ) := by
-    rw [hmul.mfderiv]
-    exact (ContinuousLinearMap.toSpanSingleton_apply_one (R₁ := ℝ) ((k : ℝ) * 1)).trans
-      (smul_eq_mul _ _).symm
-  -- Along `Circle.exp`, the power map is the multiplication of the parameter by `k`.
-  have he : ((fun g : Circle ↦ g ^ k) ∘ Circle.exp) = Circle.exp ∘ fun t : ℝ ↦ (k : ℝ) * t := by
-    funext t
-    simp [Circle.exp_intCast_mul]
-  have hgen : (mfderiv (𝓡 1) (𝓡 1) (fun g : Circle ↦ g ^ k) 1 circleLieGenerator :
-      GroupLieAlgebra (𝓡 1) Circle) = (k : ℝ) • circleLieGenerator := by
-    rw [circleLieGenerator_def, ← mfderiv_comp_apply_of_eq 0 hpow (hexp 0) Circle.exp_zero, he,
-      mfderiv_comp_apply_of_eq 0 (hexp _) hmul.mdifferentiableAt rfl, hk]
-    refine ((mfderiv 𝓘(ℝ) (𝓡 1) Circle.exp ((k : ℝ) * 0)).map_smul (k : ℝ)
-      (1 : TangentSpace 𝓘(ℝ) ((k : ℝ) * 0))).trans ?_
-    rw [mul_zero]
-    -- The two sides differ only in the base point, `Circle.exp 0` or `1`, of the tangent space
-    -- whose scalar multiplication they use; every tangent space of `Circle` is its model space.
-    rfl
-  have hφ : ⇑(zpowGroupHom k : Circle →* Circle) = fun g ↦ g ^ k :=
-    funext (zpowGroupHom_apply k)
-  refine ContinuousLinearMap.ext fun ξ ↦ ?_
-  obtain ⟨c, rfl⟩ := exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle
-    circleLieGenerator_ne_zero ξ
-  rw [map_smul, map_smul, MonoidHom.groupLieAlgebraMap_apply, hφ, hgen, smul_apply,
-    ContinuousLinearMap.id_apply]
 
 /-- **Maps of weight `k` scale the fundamental vector fields by `k`.** Let `Circle` act on the
 right on `M` and on `N`, and let `f : M → N` satisfy `f (x · g) = f x · g ^ k` for every `g`. If
