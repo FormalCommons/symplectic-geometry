@@ -54,6 +54,10 @@ of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
   within the set `c`-Lipschitz there, by the mean value inequality applied to the derivative.
 * `Convex.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le`: in the same way, on a
   convex set where `f` is `C^(k+1)`, a bound `A` on `D^(k+1) f` makes `D^k f` `A`-Lipschitz.
+* `Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le`: on a convex set where `f` is `C²`,
+  a bound `A` on `D²f` makes `Df` `A`-Lipschitz. Its proof follows that of Tau Ceti's
+  `Convex.holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le`, which gives the Hölder version
+  with a constant in `ℝ≥0`.
 
 ## References
 
@@ -244,5 +248,17 @@ theorem Convex.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le {f : E 
   hs.norm_image_sub_le_of_norm_fderiv_le
     (fun z hz ↦ (hf z hz).differentiableAt_iteratedFDeriv (by exact_mod_cast k.lt_succ_self))
     (fun z hz ↦ norm_fderiv_iteratedFDeriv.trans_le (hA z hz)) hx hy
+
+/-- **A bound on the second derivative makes the derivative Lipschitz.** Let `s` be a convex set
+and `f` be `C²` at each point of `s`, with `‖D²f‖ ≤ A` on `s`. Then the derivative satisfies
+`‖Df(y) - Df(x)‖ ≤ A ‖y - x‖` for all `x, y ∈ s`. -/
+theorem Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le {f : E → F} {s : Set E} {A : ℝ}
+    {x y : E} (hs : Convex ℝ s) (hf : ∀ z ∈ s, ContDiffAt ℝ 2 f z)
+    (hA : ∀ z ∈ s, ‖iteratedFDeriv ℝ 2 f z‖ ≤ A) (hx : x ∈ s) (hy : y ∈ s) :
+    ‖fderiv ℝ f y - fderiv ℝ f x‖ ≤ A * ‖y - x‖ :=
+  hs.norm_image_sub_le_of_norm_fderiv_le
+    (fun z hz ↦ ((hf z hz).fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero)
+    (fun z hz ↦ by rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]; exact hA z hz)
+    hx hy
 
 end

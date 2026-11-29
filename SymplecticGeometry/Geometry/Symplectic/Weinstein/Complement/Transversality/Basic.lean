@@ -421,17 +421,7 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
     refine modelDelWith_comp_eq_I_smul ?_ f
     rw [← ContinuousLinearMap.mul_def]
     exact J.chartPushforward_mul_self (D.chart k x) hp
-  -- Differentiating at `0` in the direction `b`, where `Jy 0 = J₀`.
-  have hder : fderiv ℝ (fun p ↦ (ℓ p).comp (Jy p)) 0 b = fderiv ℝ (Complex.I • ℓ) 0 b := by
-    rw [hlin.fderiv_eq]
-  rw [fderiv_clm_comp hℓd hJd, (hℓd.hasFDerivAt.const_smul Complex.I).fderiv,
-    show Jy 0 = J₀ from D.chartPushforward_zero_eq hk x] at hder
-  simp only [add_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.compL_apply,
-    ContinuousLinearMap.flip_apply, smul_apply] at hder
   set L := fderiv ℝ ℓ 0 b
-  have hdiff : L ∘L J₀ - Complex.I • L = -((ℓ 0).comp (fderiv ℝ Jy 0 b)) := by
-    rw [← hder]
-    abel
   have hmain := mul_norm_le_norm_stdFrameCoords_add
     stdComplexStructureCLM_comp_self L
   rw [sub_self, norm_zero, sub_zero, one_mul] at hmain
@@ -446,11 +436,11 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
       _ = B := mul_one _
   have hℓ0 : ‖ℓ 0‖ = ‖D.delReading k x s 0‖ := by
     rw [D.norm_delReading_zero_eq_norm_modelDel hk, ← D.modelDelWith_chartPushforward_zero hk x]
+  -- Differentiating at `0` in the direction `b`, where `Jy 0 = J₀`.
   have hcomp : ‖L ∘L J₀ - Complex.I • L‖ ≤ ‖D.delReading k x s 0‖ * (B * ‖b‖) := by
-    rw [hdiff, norm_neg, ← hℓ0]
-    refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
-    gcongr
-    exact (fderiv ℝ Jy 0).le_of_opNorm_le hJ' b
+    have h := norm_fderiv_apply_comp_sub_I_smul_le hℓd hJd hlin b
+    rw [show Jy 0 = J₀ from D.chartPushforward_zero_eq hk x, hℓ0, mul_assoc] at h
+    exact h.trans (by gcongr)
   rw [hvec] at hmain
   have hc : 0 ≤ c := by positivity
   have hB : 0 ≤ B := abs_nonneg _
