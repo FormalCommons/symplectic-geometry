@@ -58,9 +58,11 @@ A null-homotopic smooth loop bounds a smooth disc
 (`SymplecticGeometry.boundsSmoothDisc_of_homotopic_refl`). If `γ₁` and `γ₂` are homotopic loops
 at `b₀`, both loop concatenations of `γ₁` and of `γ₂` with `γ₂` run backwards are null-homotopic,
 so by additivity `γ₁` and `γ₂` have the same holonomy flux. Every loop at `b₀` is homotopic to a
-smooth `1`-periodic one (`Path.exists_homotopic_contMDiff_periodic`), so the holonomy flux is a
-homomorphism on the fundamental group at `b₀`, and `TauCeti.HurewiczOne.homologyLift` makes it the
-homomorphism `H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` of [McDuffSalamon2017], §6.5. It vanishes exactly when the
+smooth `1`-periodic one (`Path.exists_homotopic_contMDiff_periodic`), so every element of the
+fundamental group at `b₀` has such a representative
+(`FundamentalGroup.exists_contMDiff_periodic_rep`), and the holonomy flux is a homomorphism on
+the fundamental group at `b₀`. `TauCeti.HurewiczOne.homologyLift` makes it the homomorphism
+`H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` of [McDuffSalamon2017], §6.5. It vanishes exactly when the
 connection of `τ` is Hamiltonian.
 
 ## Main definitions
@@ -433,14 +435,15 @@ theorem holonomyFlux_eq_of_homotopic (hA : A.IsContMDiff ∞ IB IF IM)
     have hq (t : unitInterval) : p.collaredTrans p₂.symm t = loopConcat γ γ₃ t :=
       (loopConcat_apply_eq_collaredTrans hp hp₃ t).symm
     have hh' : (p.collaredTrans p₂.symm).Homotopic (Path.refl b₀) :=
-      (Path.Homotopic.symm ⟨Path.Homotopy.reparam _ _ Path.continuous_collaredTransReparam
-        Path.collaredTransReparam_zero Path.collaredTransReparam_one⟩).trans
+      (Path.Homotopic.Quotient.eq.1 (Path.Homotopic.Quotient.mk_collaredTrans _ _)).trans
           ((hh.hcomp (Path.Homotopic.refl _)).trans
             (Path.Homotopic.symm ⟨Path.Homotopy.reflTransSymm p₂⟩))
     have hc₀ : loopConcat γ γ₃ 0 = b₀ := by rw [loopConcat_zero, h₀]
     rw [← hS.holonomyFlux_concat hfp hA hL hγ hγ₃ hγp hγ₃p (h₀.trans h₃.symm) (h₀ ▸ hb)]
     refine holonomyFlux_eq_zero_of_boundsSmoothDisc hA hG hσ hL hτ hr hc
       (loopConcat_periodic _ _) ?_ (hc₀ ▸ hb)
+    -- `boundsSmoothDisc_of_homotopic_refl` takes loops at `γ 0`, so replace `b₀` by
+    -- `loopConcat γ γ₃ 0`; this needs `γ₃` to be a variable rather than a local definition.
     clear_value γ₃
     subst hc₀
     exact boundsSmoothDisc_of_homotopic_refl hc (loopConcat_periodic _ _) _ hq hh'
@@ -456,6 +459,7 @@ end IsEhresmannConnection
 namespace IsEhresmannConnection
 
 open SymplecticGeometry
+open FundamentalGroup (exists_contMDiff_periodic_rep)
 
 variable {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
   {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM} [IM.Boundaryless]
@@ -470,18 +474,9 @@ variable {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimens
   {proj : M → B} {A : MapFiber.Atlas F proj} {σ : closedForms IF F 2} {τ : SmoothTwoForm IM M}
   {hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ)}
 
-/-- Every element of the fundamental group at `b₀` is the class of a loop that agrees on `[0, 1]`
-with a smooth `1`-periodic curve. -/
-private theorem exists_smooth_rep (b₀ : B) (g : FundamentalGroup B b₀) :
-    ∃ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ Periodic γ 1 ∧ ∃ q : Path b₀ b₀,
-      (∀ t : unitInterval, q t = γ t) ∧
-        FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q) = g := by
-  obtain ⟨p, hp⟩ := Path.Homotopic.Quotient.mk_surjective g.toPath
-  obtain ⟨γ, hγ, hγp, q, hq, hpq⟩ := p.exists_homotopic_contMDiff_periodic (J := IB) ⊤
-  exact ⟨γ, hγ, hγp, q, hq, by rw [← Path.Homotopic.Quotient.eq.2 hpq, hp]⟩
-
-/-- The holonomy flux of the smooth representative chosen by `exists_smooth_rep` for the class of a
-loop `q` is that of any smooth `1`-periodic curve that agrees with `q` on `[0, 1]`. -/
+/-- The holonomy flux of the smooth representative chosen by
+`FundamentalGroup.exists_contMDiff_periodic_rep` for the class of a loop `q` is that of any smooth
+`1`-periodic curve that agrees with `q` on `[0, 1]`. -/
 private theorem holonomyFlux_choose_eq (hA : A.IsContMDiff ∞ IB IF IM)
     (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ.val))
     (hσ : SmoothTwoForm.IsSymplectic σ.val)
@@ -490,9 +485,9 @@ private theorem holonomyFlux_choose_eq (hA : A.IsContMDiff ∞ IB IF IM)
     (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) {q : Path b₀ b₀}
     (hq : ∀ t : unitInterval, q t = γ t)
     (hg : FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q) = g) :
-    hD.holonomyFlux σ (A.trivAt b₀) (exists_smooth_rep (IB := IB) b₀ g).choose =
+    hD.holonomyFlux σ (A.trivAt b₀) (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose =
       hD.holonomyFlux σ (A.trivAt b₀) γ := by
-  obtain ⟨hγ', hγp', q', hq', hg'⟩ := (exists_smooth_rep (IB := IB) b₀ g).choose_spec
+  obtain ⟨hγ', hγp', q', hq', hg'⟩ := (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec
   exact holonomyFlux_eq_of_homotopic hA hG hσ hL hτ hr (A.mem_baseSet_trivAt b₀) hγ' hγ hγp' hγp
     hq' hq (Path.Homotopic.Quotient.eq.1 (congrArg FundamentalGroup.toPath (hg'.trans hg.symm)))
 
@@ -507,23 +502,20 @@ def holonomyFluxLoopHom (hA : A.IsContMDiff ∞ IB IF IM)
     (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ.val) (hτ : τ.IsClosed)
     (hr : A.RestrictsTo σ.val τ) (b₀ : B) :
     FundamentalGroup B b₀ →* Multiplicative (deRhamCohomology IF F 1 ⧸ fluxGroup σ) :=
-  MonoidHom.mk' (fun g ↦ Multiplicative.ofAdd
-    (hD.holonomyFlux σ (A.trivAt b₀) (exists_smooth_rep (IB := IB) b₀ g).choose)) fun g h ↦ by
-    obtain ⟨γ₁, hγ₁, hγ₁p, q₁, hq₁, rfl⟩ := exists_smooth_rep (IB := IB) b₀ g
-    obtain ⟨γ₂, hγ₂, hγ₂p, q₂, hq₂, rfl⟩ := exists_smooth_rep (IB := IB) b₀ h
+  MonoidHom.mk' (fun g ↦ Multiplicative.ofAdd (hD.holonomyFlux σ (A.trivAt b₀)
+    (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose)) fun g h ↦ by
+    obtain ⟨γ₁, hγ₁, hγ₁p, q₁, hq₁, rfl⟩ := exists_contMDiff_periodic_rep (J := IB) ⊤ g
+    obtain ⟨γ₂, hγ₂, hγ₂p, q₂, hq₂, rfl⟩ := exists_contMDiff_periodic_rep (J := IB) ⊤ h
     have hfp : IsProperMap proj := A.isProperMap_proj
     have hS := hτ.isVerticallyClosed.isSymplectic hfp hA hD hr
     have h₁ : γ₁ 0 = b₀ := by simpa using (hq₁ 0).symm
     have h₂ : γ₂ 0 = b₀ := by simpa using (hq₂ 0).symm
     have hc := hγ₂.loopConcat hγ₁ (by rw [hγ₂p.eq, h₁, h₂]) (by rw [hγ₁p.eq, h₁, h₂])
-    -- The product is the class of `q₂.trans q₁`, a reparametrization of `q₂.collaredTrans q₁`.
+    -- The product is the class of `q₂.trans q₁`, hence of `q₂.collaredTrans q₁`.
     have hmul : FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q₁) *
         FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q₂) =
           FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (q₂.collaredTrans q₁)) := by
-      rw [Path.collaredTrans_def, ← Path.Homotopic.Quotient.eq.2 ⟨Path.Homotopy.reparam _ _
-        Path.continuous_collaredTransReparam Path.collaredTransReparam_zero
-        Path.collaredTransReparam_one⟩, Path.Homotopic.Quotient.mk_trans,
-        FundamentalGroup.mul_def]
+      rw [Path.Homotopic.Quotient.mk_collaredTrans, FundamentalGroup.mul_def]
     rw [hmul, holonomyFlux_choose_eq hA hG hσ hL hτ hr hc (loopConcat_periodic _ _)
         (fun t ↦ (loopConcat_apply_eq_collaredTrans hq₂ hq₁ t).symm) rfl,
       holonomyFlux_choose_eq hA hG hσ hL hτ hr hγ₁ hγ₁p hq₁ rfl,
@@ -600,7 +592,7 @@ theorem isHamiltonian_iff_holonomyFluxHom_eq_zero (hA : A.IsContMDiff ∞ IB IF 
   rw [hS.isHamiltonian_iff_forall_loop_at_holonomyFlux_eq_zero hfp hA hL hσ.isNondegenerate b₀]
   refine ⟨fun hz ↦ (HurewiczOne.homologyLift_unique b₀ _ 0 fun g ↦ ?_).symm,
     fun hz γ hγ hγp hγ0 ↦ ?_⟩
-  · obtain ⟨γ, hγ, hγp, q, hq, rfl⟩ := exists_smooth_rep (IB := IB) b₀ g
+  · obtain ⟨γ, hγ, hγp, q, hq, rfl⟩ := exists_contMDiff_periodic_rep (J := IB) ⊤ g
     rw [holonomyFluxLoopHom_apply hA hG hσ hL hτ hr hγ hγp hq, toAdd_ofAdd,
       hz γ hγ hγp (by simpa using (hq 0).symm), AddMonoidHom.zero_apply]
   · -- The restriction of `γ` to `[0, 1]`, a loop at `b₀`.
@@ -613,7 +605,6 @@ theorem isHamiltonian_iff_holonomyFluxHom_eq_zero (hA : A.IsContMDiff ∞ IB IF 
       AddMonoidHom.zero_apply]
 
 end IsEhresmannConnection
-
 
 end TauCeti
 

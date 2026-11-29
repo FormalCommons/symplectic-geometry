@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import TauCeti.Geometry.Manifold.ContMDiff.Curve
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
@@ -52,6 +53,10 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
   homotopic to the restriction to `[0, 1]` of a `C^n` `1`-periodic curve: the loop concatenation
   of a smooth representative from Tau Ceti's `Path.exists_homotopic_contMDiff_extend` with a
   constant curve.
+* `FundamentalGroup.exists_contMDiff_periodic_rep`: so every element of the fundamental group is
+  the class of such a loop.
+* `Path.Homotopic.Quotient.mk_collaredTrans`: the collared concatenation of two paths is
+  homotopic to their concatenation.
 -/
 
 public section
@@ -206,6 +211,16 @@ namespace Path
 
 open SymplecticGeometry
 
+/-- The collared concatenation of two paths is homotopic, relative to its endpoints, to their
+concatenation, of which it is a reparametrization. -/
+theorem Homotopic.Quotient.mk_collaredTrans {X : Type*} [TopologicalSpace X] {x y z : X}
+    (p : Path x y) (q : Path y z) :
+    Homotopic.Quotient.mk (p.collaredTrans q) =
+      (Homotopic.Quotient.mk p).trans (Homotopic.Quotient.mk q) := by
+  rw [← Homotopic.Quotient.mk_trans, collaredTrans_def]
+  exact Homotopic.Quotient.eq.2 (Homotopic.symm ⟨Homotopy.reparam _ _
+    continuous_collaredTransReparam collaredTransReparam_zero collaredTransReparam_one⟩)
+
 variable {F G M : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   [TopologicalSpace G] {J : ModelWithCorners ℝ F G}
   [TopologicalSpace M] [ChartedSpace G M] [IsManifold J ∞ M] [BoundarylessManifold J M]
@@ -222,9 +237,25 @@ theorem exists_homotopic_contMDiff_periodic (n : ℕ∞) (p : Path x x) :
   refine ⟨loopConcat p'.extend fun _ ↦ x, hs.loopConcat contMDiff_const (by simp) (by simp),
     loopConcat_periodic _ _, p'.collaredTrans (refl x),
     fun t ↦ (loopConcat_apply_eq_collaredTrans hext (fun _ ↦ rfl) t).symm, ?_⟩
-  -- The collared concatenation is a reparametrization of `p'.trans (refl x)`.
   exact hp.trans ((Homotopic.symm ⟨Homotopy.transRefl p'⟩).trans
-    ⟨Homotopy.reparam _ _ continuous_collaredTransReparam collaredTransReparam_zero
-      collaredTransReparam_one⟩)
+    (Homotopic.Quotient.eq.1 (Homotopic.Quotient.mk_collaredTrans p' (refl x))).symm)
 
 end Path
+
+namespace FundamentalGroup
+
+variable {F G M : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  [TopologicalSpace G] {J : ModelWithCorners ℝ F G}
+  [TopologicalSpace M] [ChartedSpace G M] [IsManifold J ∞ M] [BoundarylessManifold J M]
+  [T2Space M] {x : M}
+
+/-- Every element of the fundamental group at `x` of a Hausdorff manifold without boundary points
+is the class of a loop at `x` that agrees on `[0, 1]` with a `C^n` `1`-periodic curve. -/
+theorem exists_contMDiff_periodic_rep (n : ℕ∞) (g : FundamentalGroup M x) :
+    ∃ γ : ℝ → M, ContMDiff 𝓘(ℝ, ℝ) J n γ ∧ Periodic γ 1 ∧ ∃ q : Path x x,
+      (∀ t : unitInterval, q t = γ t) ∧ fromPath (Path.Homotopic.Quotient.mk q) = g := by
+  obtain ⟨p, hp⟩ := Path.Homotopic.Quotient.mk_surjective g.toPath
+  obtain ⟨γ, hγ, hγp, q, hq, hpq⟩ := p.exists_homotopic_contMDiff_periodic (J := J) n
+  exact ⟨γ, hγ, hγp, q, hq, by rw [← Path.Homotopic.Quotient.eq.2 hpq, hp]⟩
+
+end FundamentalGroup
