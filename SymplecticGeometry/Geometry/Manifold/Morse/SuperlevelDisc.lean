@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Ball
 
 /-!
@@ -33,10 +34,20 @@ the image of a ball under the inverse of a chart come from the library's
 `OpenPartialHomeomorph.closure_symm_image_ball` and
 `OpenPartialHomeomorph.frontier_symm_image_ball`.
 
+The target of each chart contains the closed ball of radius `2 * r p`, so on a surface with a
+homological orientation the chart, rescaled by `r p`, is a coordinate disc
+(`SymplecticGeometry.CoordinateDisc.exists_apply_eq_symm_add_smul`) whose open disc is `D p`
+and whose closed disc is the closure of `D p`
+(`TauCeti.IsMorse.exists_superlevel_coordinateDiscs`). This is the form in which the gluing
+lemma `SymplecticGeometry.exists_diffeomorph_of_homotopic_clutching` takes discs.
+
 ## Main declarations
 
 * `TauCeti.IsMorse.exists_superlevel_discs`: superlevel discs around the local maxima of a Morse
   function.
+* `TauCeti.IsMorse.exists_superlevel_coordinateDiscs`: on a homologically oriented surface, the
+  same discs as the open discs of coordinate discs `SymplecticGeometry.CoordinateDisc` with
+  smooth coordinates.
 
 ## References
 
@@ -63,10 +74,10 @@ and open sets `D p`, the images under the inverse of `ψ p` of the open balls of
 about `0`, such that:
 
 * the closures of the `D p` are pairwise disjoint;
-* `ψ p p = 0`, the closed ball of radius `r p` lies in the target of `ψ p`, and
+* `ψ p p = 0`, the closed ball of radius `2 * r p` lies in the target of `ψ p`, and
   `f = f p - ‖ψ p‖²` on the source of `ψ p`;
-* the closure of `D p` is the image of that closed ball under the inverse of `ψ p`, and lies
-  in `U p`;
+* the closure of `D p` is the image of the closed ball of radius `r p` under the inverse of
+  `ψ p`, and lies in `U p`;
 * `p ∈ D p`, `f p - r p ^ 2 < f` on `D p`, and `f = f p - r p ^ 2` on the frontier of `D p`;
 * `p` is the only critical point of `f` in the closure of `D p`. -/
 theorem IsMorse.exists_superlevel_discs [T2Space M] [CompactSpace M] (hf : IsMorse I f)
@@ -78,7 +89,7 @@ theorem IsMorse.exists_superlevel_discs [T2Space M] [CompactSpace M] (hf : IsMor
       (D : ↥(criticalPoints I f ∩ {p | manifoldMorseIndex I f p = Module.finrank ℝ E}) → Set M),
       (∀ p, D p = (ψ p).toOpenPartialHomeomorph.symm '' ball 0 (r p)) ∧
       Pairwise (Disjoint on fun p ↦ closure (D p)) ∧ ∀ p,
-        0 < r p ∧ ψ p p = 0 ∧ closedBall 0 (r p) ⊆ (ψ p).target ∧
+        0 < r p ∧ ψ p p = 0 ∧ closedBall 0 (2 * r p) ⊆ (ψ p).target ∧
         (∀ y ∈ (ψ p).source, f y = f p - ‖ψ p y‖ ^ 2) ∧
         closure (D p) = (ψ p).toOpenPartialHomeomorph.symm '' closedBall 0 (r p) ∧
         closure (D p) ⊆ U p ∧ IsOpen (D p) ∧ ↑p ∈ D p ∧
@@ -92,12 +103,15 @@ theorem IsMorse.exists_superlevel_discs [T2Space M] [CompactSpace M] (hf : IsMor
     (fun _ hx ↦ hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hx.1)
     (U := fun x ↦ U x ∩ {y | y ∈ criticalPoints I f → y = x})
     fun x _ ↦ Filter.inter_mem (hU x) (hf.eventually_eq_of_mem_criticalPoints x)
-  have hball (p : P) : ∃ r > 0, closedBall 0 r ⊆ (ψ p).target := by
+  have hball (p : P) : ∃ r > 0, closedBall 0 (2 * r) ⊆ (ψ p).target := by
     have h0 : (0 : EuclideanSpace ℝ (Fin (Module.finrank ℝ E))) ∈ (ψ p).target := by
       rw [← (hψ p).2.2.1]
       exact (ψ p).map_source (hψ p).1
-    exact Metric.nhds_basis_closedBall.mem_iff.1 ((ψ p).open_target.mem_nhds h0)
-  choose r hr hrt using hball
+    obtain ⟨ρ, hρ, hρt⟩ := Metric.nhds_basis_closedBall.mem_iff.1 ((ψ p).open_target.mem_nhds h0)
+    exact ⟨ρ / 2, half_pos hρ, by rwa [mul_div_cancel₀ ρ two_ne_zero]⟩
+  choose r hr hrt₂ using hball
+  have hrt (p : P) : closedBall 0 (r p) ⊆ (ψ p).target :=
+    (closedBall_subset_closedBall (by linarith [hr p])).trans (hrt₂ p)
   -- With full index every sign of the normalized Morse lemma is `-1`.
   have hform (p : P) (y : M) (hy : y ∈ (ψ p).source) : f y = f p - ‖ψ p y‖ ^ 2 := by
     rw [(hψ p).2.2.2 y hy, EuclideanSpace.norm_sq_eq, sub_eq_add_neg, ← Finset.sum_neg_distrib]
@@ -121,7 +135,7 @@ theorem IsMorse.exists_superlevel_discs [T2Space M] [CompactSpace M] (hf : IsMor
     exact (ψ p).toOpenPartialHomeomorph.mapsTo_symm.image_subset.trans' (image_mono (hrt p))
   refine ⟨ψ, r, fun p ↦ (ψ p).toOpenPartialHomeomorph.symm '' ball 0 (r p), fun _ ↦ rfl,
     fun p q hpq ↦ (hdisj hpq).mono (hcls p) (hcls q), fun p ↦
-    ⟨hr p, (hψ p).2.2.1, hrt p, hform p, hcl p,
+    ⟨hr p, (hψ p).2.2.1, hrt₂ p, hform p, hcl p,
       (hcls p).trans ((hψ p).2.1.trans inter_subset_left),
       (ψ p).toOpenPartialHomeomorph.isOpen_image_symm_of_subset_target isOpen_ball
         (ball_subset_closedBall.trans (hrt p)),
@@ -136,6 +150,76 @@ theorem IsMorse.exists_superlevel_discs [T2Space M] [CompactSpace M] (hf : IsMor
   · rw [(ψ p).toOpenPartialHomeomorph.frontier_symm_image_ball (hr p).ne' (hrt p)]
     rintro _ ⟨v, hv, rfl⟩
     rw [hformv p (sphere_subset_closedBall hv), mem_sphere_zero_iff_norm.1 hv]
+
+
+section CoordinateDisc
+
+variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace M] [T2Space M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] {f : M → ℝ}
+
+open SymplecticGeometry in
+/-- **Superlevel coordinate discs around the local maxima of a Morse function.** Let `f` be a
+Morse function on a compact Hausdorff surface `M`, modelled on a real normed space `E` of
+dimension `2`, with a homological orientation `o`, and let `U x` be a neighbourhood of `x` for
+each `x`. Index by the critical points `p` of Morse index `2`. Then there are coordinate discs
+`φ p` for `o` and radii `r p > 0` such that:
+
+* the closed discs `(φ p).disc` are pairwise disjoint;
+* `φ p` is centred at `p`, and its coordinate is smooth on its image;
+* `f (φ p z) = f p - r p ^ 2 * ‖z‖ ^ 2` on the ball of radius `2`;
+* the closure of the open disc `(φ p).openDisc` is the closed disc, which lies in `U p`;
+* `f p - r p ^ 2 < f` on the open disc, and `f = f p - r p ^ 2` on its frontier;
+* `p` is the only critical point of `f` in the closed disc.
+
+The open discs are the superlevel discs of `TauCeti.IsMorse.exists_superlevel_discs`. -/
+theorem IsMorse.exists_superlevel_coordinateDiscs [CompactSpace M] (hE : Module.finrank ℝ E = 2)
+    (o : HomologicalOrientation M E 2) (hf : IsMorse 𝓘(ℝ, E) f) {U : M → Set M}
+    (hU : ∀ x, U x ∈ 𝓝 x) :
+    ∃ (φ : ↥(criticalPoints 𝓘(ℝ, E) f ∩
+        {p | manifoldMorseIndex 𝓘(ℝ, E) f p = Module.finrank ℝ E}) → CoordinateDisc o)
+      (r : ↥(criticalPoints 𝓘(ℝ, E) f ∩
+        {p | manifoldMorseIndex 𝓘(ℝ, E) f p = Module.finrank ℝ E}) → ℝ),
+      Pairwise (Disjoint on fun p ↦ (φ p).disc) ∧ ∀ p,
+        0 < r p ∧ φ p 0 = p ∧ ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ (φ p).coord (range (φ p)) ∧
+        (∀ z, f (φ p z) = f p - r p ^ 2 * ‖(z : ℂ)‖ ^ 2) ∧
+        closure (φ p).openDisc = (φ p).disc ∧ (φ p).disc ⊆ U p ∧
+        (∀ y ∈ (φ p).openDisc, f p - r p ^ 2 < f y) ∧
+        (∀ y ∈ frontier (φ p).openDisc, f y = f p - r p ^ 2) ∧
+        ∀ y ∈ (φ p).disc, y ∈ criticalPoints 𝓘(ℝ, E) f → y = p := by
+  obtain ⟨ψ, r, D, hD, hdisj, h⟩ := hf.exists_superlevel_discs hU
+  have hF : Module.finrank ℝ (EuclideanSpace ℝ (Fin (Module.finrank ℝ E))) = 2 := by simp [hE]
+  have hc (p) : ball 0 (2 * r p) ⊆ (ψ p).target := ball_subset_closedBall.trans (h p).2.2.1
+  -- Rescale the Morse chart `ψ p` by `r p`, through a linear isometry `ℂ ≃ₗᵢ[ℝ] ℝ²`.
+  choose φ L hφ using fun p ↦ CoordinateDisc.exists_apply_eq_symm_add_smul hE o hF
+    (ψ p).toOpenPartialHomeomorph (h p).1 (hc p)
+  have hopen (p) : (φ p).openDisc = D p := by
+    rw [CoordinateDisc.openDisc_def, CoordinateDisc.image_norm_lt_of_apply_eq (hφ p) (h p).1
+      one_le_two, one_mul, hD]
+  have hdisc (p) : (φ p).disc = closure (D p) := by
+    rw [CoordinateDisc.disc_def, CoordinateDisc.image_norm_le_of_apply_eq (hφ p) (h p).1
+      one_lt_two, one_mul, (h p).2.2.2.2.1]
+  refine ⟨φ, r, fun p q hpq ↦ by simpa [hdisc] using hdisj hpq, fun p ↦ ?_⟩
+  obtain ⟨hr, hψ0, -, hform, -, hDU, -, hpD, hgt, hfr, hcrit⟩ := h p
+  refine ⟨hr, ?_, CoordinateDisc.contMDiffOn_coord_of_apply_eq (hφ p) hr (hc p)
+    (by rw [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]; exact (ψ p).contMDiffOn),
+    fun z ↦ ?_, by rw [hopen, hdisc], by rwa [hdisc],
+    by rwa [hopen], by rwa [hopen], by rwa [hdisc]⟩
+  · -- `p` is `ψ⁻¹ v` for a `v` of the ball, and `v = ψ p = 0`.
+    obtain ⟨v, hv, hpv⟩ : ↑p ∈ (ψ p).toOpenPartialHomeomorph.symm '' ball 0 (r p) := hD p ▸ hpD
+    have hv0 : v = 0 := by
+      have hv := (ψ p).toOpenPartialHomeomorph.right_inv (hc p (ball_subset_ball (by linarith) hv))
+      rwa [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, hpv, hψ0, eq_comm] at hv
+    rw [hφ, ← hpv, hv0]
+    simp
+  · have hz : r p • L p z ∈ (ψ p).toOpenPartialHomeomorph.target := hc p <| by
+      simpa using CoordinateDisc.add_smul_mem_ball (c := 0) hr (L p)
+        (CoordinateDisc.mem_ball_iff.1 z.property)
+    have hψz := (ψ p).toOpenPartialHomeomorph.right_inv hz
+    rw [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph] at hψz
+    rw [hφ, zero_add, hform _ ((ψ p).toOpenPartialHomeomorph.map_target hz), hψz, norm_smul,
+      (L p).norm_map, Real.norm_of_nonneg hr.le, mul_pow]
+
+end CoordinateDisc
 
 end TauCeti
 

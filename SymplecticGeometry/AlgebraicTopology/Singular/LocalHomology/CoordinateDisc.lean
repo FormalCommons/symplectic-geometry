@@ -84,6 +84,13 @@ On a smooth surface with a smooth orientation `o`, the coordinate discs can be t
 source: the inverse of Tau Ceti's oriented coordinate ball, restricted to a small ball
 (`TauCeti.Manifold.Orientation.exists_mem_maximalAtlas_isOrientationPreservingAt`).
 
+An open partial homeomorphism `e` from `M` to a real inner product plane `F`, not necessarily
+oriented or smooth, also gives coordinate discs: if the ball of radius `2 * r` about `c` lies in
+its target, then `z ↦ e.symm (c + r • L z)` is a coordinate disc for a linear isometry
+`L : ℂ ≃ₗᵢ[ℝ] F`, by the dichotomy above, where `L` is composed with complex conjugation if
+needed. Its discs are the images under `e.symm` of the balls of radius `r` about `c`, and its
+coordinate is `Cⁿ` where `e` is.
+
 ## Main definitions
 
 * `SymplecticGeometry.CoordinateDisc o`: the coordinate discs of `M` for `o`.
@@ -165,6 +172,17 @@ source: the inverse of Tau Ceti's oriented coordinate ball, restricted to a smal
   neighbourhood of it.
 * `SymplecticGeometry.exists_coordinateDisc_pairwise_disjoint`: coordinate discs centred at
   finitely many distinct points, with pairwise disjoint images.
+* `SymplecticGeometry.CoordinateDisc.exists_apply_eq_symm_add_smul`: an open partial
+  homeomorphism `e` to a real inner product plane `F` whose target contains the ball of radius
+  `2 * r` about `c` gives a coordinate disc `z ↦ e.symm (c + r • L z)`, for a linear isometry
+  `L : ℂ ≃ₗᵢ[ℝ] F`.
+* `SymplecticGeometry.CoordinateDisc.image_norm_lt_of_apply_eq`,
+  `SymplecticGeometry.CoordinateDisc.image_norm_le_of_apply_eq`,
+  `SymplecticGeometry.CoordinateDisc.range_of_apply_eq`,
+  `SymplecticGeometry.CoordinateDisc.coord_eq_of_apply_eq`,
+  `SymplecticGeometry.CoordinateDisc.contMDiffOn_coord_of_apply_eq`: for such a disc, the images
+  of the balls about the centre, its image, and its coordinate, which is `Cⁿ` on the image when
+  `e` is `Cⁿ` on its source.
 * `SymplecticGeometry.CoordinateDisc.exists_ofChart_pairwise_disjoint`: on a smoothly oriented
   surface, oriented charts of the maximal smooth atlas with pairwise disjoint sources about finitely
   many distinct points, whose coordinate discs `ofChart` are centred at these points.
@@ -1226,6 +1244,131 @@ theorem exists_coordinateDisc_pairwise_disjoint (hE : finrank ℝ E = 2)
   refine ⟨φ, hφx, fun i ↦ (hφU i).trans Set.inter_subset_left, fun i j hij ↦ ?_⟩
   exact (hVd hij).mono
     ((hφU i).trans Set.inter_subset_right) ((hφU j).trans Set.inter_subset_right)
+
+/-! ### Coordinate discs from rescaled charts -/
+
+namespace CoordinateDisc
+
+variable {M : Type} [TopologicalSpace M] [T2Space M] {E : Type} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [FiniteDimensional ℝ E] [ChartedSpace E M] {o : HomologicalOrientation M E 2}
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+
+/-- A linear isometry `L : ℂ ≃ₗᵢ[ℝ] F` followed by `v ↦ c + r • v`, `r > 0`, maps the open ball
+of radius `s` about `0` into the open ball of radius `s * r` about `c`. -/
+theorem add_smul_mem_ball {c : F} {r s : ℝ} (hr : 0 < r) (L : ℂ ≃ₗᵢ[ℝ] F) {w : ℂ}
+    (hw : ‖w‖ < s) : c + r • L w ∈ Metric.ball c (s * r) := by
+  rw [Metric.mem_ball, dist_self_add_left, norm_smul, L.norm_map, Real.norm_of_nonneg hr.le]
+  exact mul_comm s r ▸ mul_lt_mul_of_pos_left hw hr
+
+/-- **Coordinate discs from rescaled charts.** Let `e` be an open partial homeomorphism from a
+surface `M` with a homological orientation `o` to a real inner product space `F` of dimension
+`2`, and let the ball of radius `2 * r` about `c` lie in its target. Then there are a linear
+isometry `L : ℂ ≃ₗᵢ[ℝ] F` and a coordinate disc `φ` for `o` with `φ z = e.symm (c + r • L z)`.
+The ball of radius `2` of `ℂ` is connected, so this map preserves or reverses orientation; in
+the second case `L` is composed with complex conjugation. -/
+theorem exists_apply_eq_symm_add_smul (hE : finrank ℝ E = 2) (o : HomologicalOrientation M E 2)
+    (hF : finrank ℝ F = 2) (e : OpenPartialHomeomorph M F) {c : F} {r : ℝ} (hr : 0 < r)
+    (hc : Metric.ball c (2 * r) ⊆ e.target) :
+    ∃ (φ : CoordinateDisc o) (L : ℂ ≃ₗᵢ[ℝ] F), ∀ z, φ z = e.symm (c + r • L z) := by
+  have : FiniteDimensional ℝ F := Module.finite_of_finrank_eq_succ hF
+  let L : ℂ ≃ₗᵢ[ℝ] F := Complex.orthonormalBasisOneI.repr.trans
+    ((stdOrthonormalBasis ℝ F).reindex (finCongr hF)).repr.symm
+  -- The affine map `w ↦ c + r • L w`, as a homeomorphism.
+  let g : ℂ ≃ₜ F := (L.toHomeomorph.trans (Homeomorph.smulOfNeZero r hr.ne')).trans
+    (Homeomorph.addLeft c)
+  have hg (w : ℂ) : g w = c + r • L w := rfl
+  have hf : IsOpenEmbedding fun z : ball ↦ e.symm (g z) := by
+    refine e.symm.isOpenEmbedding_comp (g.isOpenEmbedding.comp
+      ball.isOpen.isOpenEmbedding_subtypeVal) ?_
+    rintro _ ⟨z, rfl⟩
+    exact hc (add_smul_mem_ball hr L (mem_ball_iff.1 z.property))
+  rcases exists_coe_eq_or_exists_coe_eq (o := o) hE hf with ⟨φ, hφ⟩ | ⟨φ, hφ⟩
+  · exact ⟨φ, L, fun z ↦ congrFun hφ z⟩
+  · -- Reversing a coordinate disc for `-o` gives one for `-(-o) = o`, through `L ∘ conj`.
+    rw [← neg_neg o]
+    refine ⟨φ.reverse, Complex.conjLIE.trans L, fun z ↦ ?_⟩
+    rw [reverse_apply, hφ]
+    simp [hg]
+
+variable {φ : CoordinateDisc o} {e : OpenPartialHomeomorph M F} {c : F} {r : ℝ}
+  {L : ℂ ≃ₗᵢ[ℝ] F}
+
+/-- If `φ z = e.symm (c + r • L z)` for a linear isometry `L`, then for `s ≤ 2` the image under
+`φ` of the points `‖z‖ < s` is the image under `e.symm` of the open ball of radius `s * r`
+about `c`. -/
+theorem image_norm_lt_of_apply_eq (hφ : ∀ z, φ z = e.symm (c + r • L z)) (hr : 0 < r) {s : ℝ}
+    (hs : s ≤ 2) : φ '' {z | ‖(z : ℂ)‖ < s} = e.symm '' Metric.ball c (s * r) := by
+  ext x
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    exact ⟨_, add_smul_mem_ball hr L hz, (hφ z).symm⟩
+  · rintro ⟨y, hy, rfl⟩
+    have hw : ‖L.symm (r⁻¹ • (y - c))‖ < s := by
+      rw [L.symm.norm_map, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hr.le), ← dist_eq_norm,
+        inv_mul_lt_iff₀ hr, mul_comm]
+      exact hy
+    refine ⟨⟨_, mem_ball_iff.2 (hw.trans_le hs)⟩, hw, ?_⟩
+    simp only [hφ, LinearIsometryEquiv.apply_symm_apply, smul_smul, mul_inv_cancel₀ hr.ne',
+      one_smul, add_sub_cancel]
+
+/-- If `φ z = e.symm (c + r • L z)` for a linear isometry `L`, then for `s < 2` the image under
+`φ` of the points `‖z‖ ≤ s` is the image under `e.symm` of the closed ball of radius `s * r`
+about `c`. -/
+theorem image_norm_le_of_apply_eq (hφ : ∀ z, φ z = e.symm (c + r • L z)) (hr : 0 < r) {s : ℝ}
+    (hs : s < 2) : φ '' {z | ‖(z : ℂ)‖ ≤ s} = e.symm '' Metric.closedBall c (s * r) := by
+  ext x
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    refine ⟨_, ?_, (hφ z).symm⟩
+    rw [Metric.mem_closedBall, dist_self_add_left, norm_smul, L.norm_map,
+      Real.norm_of_nonneg hr.le]
+    exact mul_comm s r ▸ mul_le_mul_of_nonneg_left hz hr.le
+  · rintro ⟨y, hy, rfl⟩
+    have hw : ‖L.symm (r⁻¹ • (y - c))‖ ≤ s := by
+      rw [L.symm.norm_map, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hr.le), ← dist_eq_norm,
+        inv_mul_le_iff₀ hr, mul_comm]
+      exact hy
+    refine ⟨⟨_, mem_ball_iff.2 (hw.trans_lt hs)⟩, hw, ?_⟩
+    simp only [hφ, LinearIsometryEquiv.apply_symm_apply, smul_smul, mul_inv_cancel₀ hr.ne',
+      one_smul, add_sub_cancel]
+
+/-- If `φ z = e.symm (c + r • L z)` for a linear isometry `L`, then the image of `φ` is the image
+under `e.symm` of the open ball of radius `2 * r` about `c`. -/
+theorem range_of_apply_eq (hφ : ∀ z, φ z = e.symm (c + r • L z)) (hr : 0 < r) :
+    Set.range φ = e.symm '' Metric.ball c (2 * r) := by
+  rw [← image_norm_lt_of_apply_eq hφ hr le_rfl, ← Set.image_univ]
+  congr 1
+  exact (Set.eq_univ_of_forall fun z ↦ mem_ball_iff.1 z.property).symm
+
+/-- If `φ z = e.symm (c + r • L z)` for a linear isometry `L`, and the ball of radius `2 * r`
+about `c` lies in the target of `e`, then on the image of `φ` the coordinate of `φ` is
+`x ↦ L⁻¹ (r⁻¹ • (e x - c))`. -/
+theorem coord_eq_of_apply_eq (hφ : ∀ z, φ z = e.symm (c + r • L z)) (hr : 0 < r)
+    (hc : Metric.ball c (2 * r) ⊆ e.target) {x : M} (hx : x ∈ Set.range φ) :
+    φ.coord x = L.symm (r⁻¹ • (e x - c)) := by
+  obtain ⟨z, rfl⟩ := hx
+  rw [coord_apply, hφ, e.right_inv (hc (add_smul_mem_ball hr L (mem_ball_iff.1 z.property))),
+    add_sub_cancel_left, smul_smul, inv_mul_cancel₀ hr.ne', one_smul,
+    LinearIsometryEquiv.symm_apply_apply]
+
+/-- If `φ z = e.symm (c + r • L z)` for a linear isometry `L`, the ball of radius `2 * r` about
+`c` lies in the target of `e`, and `e` is `Cⁿ` on its source for a model `I` of `M`, then the
+coordinate of `φ` is `Cⁿ` on the image of `φ`. -/
+theorem contMDiffOn_coord_of_apply_eq {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM]
+    {HM : Type*} [TopologicalSpace HM] {I : ModelWithCorners ℝ EM HM} [ChartedSpace HM M]
+    {n : WithTop ℕ∞} (hφ : ∀ z, φ z = e.symm (c + r • L z)) (hr : 0 < r)
+    (hc : Metric.ball c (2 * r) ⊆ e.target) (he : ContMDiffOn I 𝓘(ℝ, F) n e e.source) :
+    ContMDiffOn I 𝓘(ℝ, ℂ) n φ.coord (Set.range φ) := by
+  have hA : ContDiff ℝ n fun y : F ↦ L.symm (r⁻¹ • (y - c)) :=
+    L.symm.toContinuousLinearEquiv.contDiff.comp
+      ((contDiff_id.sub contDiff_const).const_smul r⁻¹)
+  refine ((hA.contMDiff.comp_contMDiffOn he).mono ?_).congr
+    fun x hx ↦ coord_eq_of_apply_eq hφ hr hc hx
+  rw [range_of_apply_eq hφ hr]
+  rintro _ ⟨y, hy, rfl⟩
+  exact e.map_target (hc hy)
+
+end CoordinateDisc
 
 /-! ### Disjoint coordinate discs from oriented smooth charts -/
 
