@@ -9,6 +9,8 @@ public import Mathlib.Topology.VectorBundle.Constructions
 public import Mathlib.Topology.VectorBundle.Hom
 public import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 
+import SymplecticGeometry.Topology.FiberBundle.Basic
+
 /-!
 # Coordinate expressions on vector bundles
 
@@ -25,12 +27,18 @@ It is the counterpart for bilinear forms of Tau Ceti's
 The file also gives a way to compute the coordinate expression of any fibrewise continuous
 linear map `ϕ : E₁ x →L[𝕜] E₂ y`: it is `c : F₁ →L[𝕜] F₂` as soon as `ϕ` takes each vector with
 coordinate `w` to one with coordinate `c w`
-(`ContinuousLinearMap.inCoordinates_eq_of_forall_apply`).
+(`ContinuousLinearMap.inCoordinates_eq_of_forall_apply`). Conversely, inside the two base sets,
+the coordinate expression of `ϕ` takes the coordinate of each vector `v` to the coordinate of
+`ϕ v` (`ContinuousLinearMap.inCoordinates_apply_trivializationAt`). For a field of linear maps
+`Φ y : E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)` along maps `b₁`, `b₂` continuous at `x`, this holds near `x`
+in the trivializations at `b₁ x` and `b₂ x`
+(`ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt`).
 -/
 
 public section
 
 open Bundle
+open scoped Topology
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {B : Type*} [TopologicalSpace B]
@@ -78,6 +86,35 @@ theorem ContinuousLinearMap.inCoordinates_eq_of_forall_apply {x₀ x : B} {y₀ 
   simp only [inCoordinates, comp_apply, Trivialization.symmL_apply _ hx,
     Trivialization.continuousLinearMapAt_apply_of_mem _ _ hy, h,
     Trivialization.apply_mk_symm _ hx]
+
+/-- Let `x` lie in the base set of the trivialization of `E₁` at `x₀`, and `y` in that of the
+trivialization of `E₂` at `y₀`. Then a continuous linear map `ϕ : E₁ x →L[𝕜] E₂ y` read in these
+trivializations takes the coordinate of `v` at `x₀` to the coordinate of `ϕ v` at `y₀`. -/
+theorem ContinuousLinearMap.inCoordinates_apply_trivializationAt {x₀ x : B} {y₀ y : B'}
+    (hx : x ∈ (trivializationAt F₁ E₁ x₀).baseSet)
+    (hy : y ∈ (trivializationAt F₂ E₂ y₀).baseSet) (ϕ : E₁ x →L[𝕜] E₂ y) (v : E₁ x) :
+    ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ x₀ x y₀ y ϕ
+        (trivializationAt F₁ E₁ x₀ ⟨x, v⟩).2 =
+      (trivializationAt F₂ E₂ y₀ ⟨y, ϕ v⟩).2 := by
+  rw [inCoordinates_eq hx hy]
+  simp only [comp_apply, ContinuousLinearEquiv.coe_coe,
+    Trivialization.continuousLinearEquivAt_apply,
+    Trivialization.continuousLinearEquivAt_symm_apply, Trivialization.symm_apply_apply_mk _ hx]
+
+/-- Let `b₁ : X → B` and `b₂ : X → B'` be continuous at `x`, let
+`Φ y : E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)` be a field of continuous linear maps, and let `t` be a section
+of `E₁` along `b₁`. Near `x`, the field `Φ` read in the trivializations at `b₁ x` and `b₂ x`,
+applied to the coordinate of `t y` at `b₁ x`, is the coordinate of `Φ y (t y)` at `b₂ x`. -/
+theorem ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt
+    {X : Type*} [TopologicalSpace X] {b₁ : X → B} {b₂ : X → B'} {x : X}
+    (hb₁ : ContinuousAt b₁ x) (hb₂ : ContinuousAt b₂ x)
+    (Φ : ∀ y, E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)) (t : ∀ y, E₁ (b₁ y)) :
+    (fun y ↦ ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ (b₁ x) (b₁ y) (b₂ x) (b₂ y)
+      (Φ y) ((trivializationAt F₁ E₁ (b₁ x) ⟨b₁ y, t y⟩).2)) =ᶠ[𝓝 x]
+      fun y ↦ (trivializationAt F₂ E₂ (b₂ x) ⟨b₂ y, Φ y (t y)⟩).2 := by
+  filter_upwards [hb₁.eventually_mem_baseSet_trivializationAt F₁ E₁,
+    hb₂.eventually_mem_baseSet_trivializationAt F₂ E₂] with y hy₁ hy₂
+  exact inCoordinates_apply_trivializationAt hy₁ hy₂ (Φ y) (t y)
 
 end OfForallApply
 

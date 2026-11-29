@@ -24,10 +24,15 @@ that instance, so that callers need not install it.
 The equality is a step in the proof of Lemma 12 of [Giroux2017], where it computes the norms of
 the `(1,0)`- and `(0,1)`-parts of a rank-one one-form.
 
+The file also records that this complex inner product is complex linear for `J` in its second
+argument, `⟪v, J w⟫_ℂ = i ⟪v, w⟫_ℂ` (`TauCeti.AlmostComplexStructure.inner_apply_right`), which is
+`inner_smul_right` for `i • w = J w`.
+
 ## Main results
 
 * `TauCeti.AlmostComplexStructure.norm_eq_of_forall_apply_eq_sub_I_mul`: the operator norm of
   `v ↦ a v - i a (J v)` is `‖a‖`.
+* `TauCeti.AlmostComplexStructure.inner_apply_right`: `⟪v, J w⟫_ℂ = i ⟪v, w⟫_ℂ`.
 
 ## References
 
@@ -56,6 +61,18 @@ theorem norm_eq_of_forall_apply_eq_sub_I_mul {J : AlmostComplexStructure V}
       RCLike.I_to_complex, hI]
     simp
   rw [h, ContinuousLinearMap.norm_restrictScalars, StrongDual.norm_extendRCLike]
+
+/-- **The complex inner product of an orthogonal complex structure is complex linear in `J`.** In
+the complex structure `TauCeti.AlmostComplexStructure.complexInnerProductSpace` of a
+norm-preserving `J`, applying `J` to the second argument multiplies the inner product by
+`Complex.I`: `⟪v, J w⟫_ℂ = i ⟪v, w⟫_ℂ`. -/
+theorem inner_apply_right {J : AlmostComplexStructure V} (hJ : ∀ v, ‖J v‖ = ‖v‖) (v w : V) :
+    letI := J.complexInnerProductSpace hJ
+    inner ℂ v (J w) = Complex.I * inner ℂ v w := by
+  let := J.complexInnerProductSpace hJ
+  have hI : J w = (Complex.I : ℂ) • w := by
+    simp [J.complexInnerProductSpace_smul_def hJ]
+  rw [hI, inner_smul_right]
 
 end TauCeti.AlmostComplexStructure
 
