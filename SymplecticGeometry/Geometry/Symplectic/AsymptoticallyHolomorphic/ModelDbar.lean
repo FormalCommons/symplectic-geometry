@@ -12,10 +12,10 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
-# The model connection and the `∂̄` operators on `StdSpace ι`
+# The model connection and the `∂̄` and `∂` operators on `StdSpace ι`
 
 For a complex function `f` on `StdSpace ι`, this file defines the formula by which the rescaled
-unitary charts read the connection on the powers of a prequantum line bundle, and the two `∂̄`
+unitary charts read the connection on the powers of a prequantum line bundle, and the `∂̄` and `∂`
 operators built from it and from `df`, for a field `J` of real-linear endomorphisms of `StdSpace ι`:
 
 * `SymplecticGeometry.modelConnection f z`: the real-linear map
@@ -24,7 +24,10 @@ operators built from it and from `df`, for a field `J` of real-linear endomorphi
   `TauCeti.complexAntilinearPart` of `df_z`, for `J z` on `StdSpace ι` and multiplication by `i`
   on `ℂ`, that is `v ↦ ½ (df_z v + i df_z (J z v))`;
 * `SymplecticGeometry.modelDbarWith J f z`: the complex-antilinear part of `modelConnection f z`
-  for the same structures.
+  for the same structures;
+* `SymplecticGeometry.modelDelWith J f z`: its complex-linear part, the model `∂`, so that
+  `modelDelWith J f z + modelDbarWith J f z = modelConnection f z`
+  (`SymplecticGeometry.modelDelWith_add_modelDbarWith`).
 
 The readings of `RescaledUnitaryCharts` are these at the structure `J` pushed forward by the
 chart, and the model operators `SymplecticGeometry.modelDbar` and `SymplecticGeometry.modelDel`
@@ -42,7 +45,7 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `∂̄ (f g) = f ∂̄ g + g ∂̄_flat f` for the model `∂̄`.
 * `SymplecticGeometry.contDiffAt_modelConnection`, `SymplecticGeometry.contDiffAt_flatDbarWith`,
   `SymplecticGeometry.contDiffAt_modelDbarWith`: where `f` is `C^(n + 1)` and `J` is `C^n`, all
-  three are `C^n`.
+  three are `C^n`, and so is the model `∂` (`SymplecticGeometry.contDiffAt_modelDelWith`).
 * `SymplecticGeometry.exists_jetNormAt_modelConnection_le`: since `ω₀(z, ·)` is linear in `z`,
   the `r`-jet norm of `modelConnection f` at `z` is at most a constant, depending only on `r`,
   times `1 + ‖z‖` and the `(r + 1)`-jet norm of `f` at `z`
@@ -51,7 +54,8 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   adds `(i / 2) L ∘ (J z - J' z)` to the model `∂̄`, for `L = modelConnection f z`; so the
   `r`-jet norm of the difference is at most a constant times `1 + ‖z‖`, the `r`-jet norm of
   `J - J'` and the `(r + 1)`-jet norm of `f`
-  (`SymplecticGeometry.exists_jetNormAt_modelDbarWith_sub_le`).
+  (`SymplecticGeometry.exists_jetNormAt_modelDbarWith_sub_le`), and the same holds for the model
+  `∂` (`SymplecticGeometry.exists_jetNormAt_modelDelWith_sub_le`).
 * `SymplecticGeometry.modelConnection_congr_of_eventuallyEq`,
   `SymplecticGeometry.flatDbarWith_congr_of_eventuallyEq`,
   `SymplecticGeometry.modelDbarWith_congr_of_eventuallyEq`: their values at `z` depend only on the
@@ -433,6 +437,66 @@ theorem exists_jetNormAt_modelDbarWith_sub_le (r : ℕ) :
         gcongr
         exact hA f hf
     _ = _ := by ring
+
+/-! ### The model `∂` for a field of structures -/
+
+/-- The **model `∂`** of a complex function `f` on `StdSpace ι` at `z`, for a field `J` of
+real-linear endomorphisms of `StdSpace ι`: Tau Ceti's complex-linear part of the model connection
+`SymplecticGeometry.modelConnection f z`, for `J z` and multiplication by `i` on `ℂ`. It is the
+`(1,0)` counterpart of `SymplecticGeometry.modelDbarWith`. -/
+noncomputable def modelDelWith (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (f : StdSpace ι → ℂ) (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ :=
+  complexLinearPartContinuousLinearMap (J z)
+    (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (modelConnection f z)
+
+theorem modelDelWith_def (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ)
+    (z : StdSpace ι) :
+    modelDelWith J f z = complexLinearPartContinuousLinearMap (J z)
+      (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (modelConnection f z) :=
+  (rfl)
+
+theorem modelDelWith_apply (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ)
+    (z v : StdSpace ι) :
+    modelDelWith J f z v =
+      (2⁻¹ : ℝ) • (modelConnection f z v - Complex.I * modelConnection f z (J z v)) := by
+  simp only [modelDelWith_def, complexLinearPartContinuousLinearMap_apply_apply,
+    TauCeti.complexLinearPart_apply, coe_coe, ContinuousLinearEquiv.coe_coe,
+    Complex.smulIEquiv_apply, smul_eq_mul]
+
+/-- The model connection of `f` at `z` is the sum of its model `∂` and its model `∂̄`, for the
+same field of structures. -/
+theorem modelDelWith_add_modelDbarWith (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    modelDelWith J f z + modelDbarWith J f z = modelConnection f z :=
+  complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply _ _ _
+
+/-- The model `∂` of `f` is `C^n` at a point where `f` is `C^(n + 1)` and `J` is `C^n`. -/
+theorem contDiffAt_modelDelWith {n : ℕ∞} {f : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hJ : ContDiffAt ℝ n J z) (hf : ContDiffAt ℝ (n + 1) f z) :
+    ContDiffAt ℝ n (modelDelWith J f) z :=
+  hJ.complexLinearPartContinuousLinearMap _ (contDiffAt_modelConnection hf)
+
+/-- **Jets of a change of structure in the model `∂`.** For every order `r` there is a constant
+`C ≥ 0` such that, for all fields `J` and `J'` of real-linear endomorphisms of `StdSpace ι`, every
+`f` and every point `z` where `f` is `C^(r + 1)` and `J` and `J'` are `C^r`, the `r`-jet norm at
+`z` of the difference of the model `∂` of `f` for `J` and for `J'` is at most `C * (1 + ‖z‖)`
+times the `r`-jet norm of `J - J'` and the `(r + 1)`-jet norm of `f`. -/
+theorem exists_jetNormAt_modelDelWith_sub_le (r : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (J J' : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ)
+      {z : StdSpace ι}, ContDiffAt ℝ (r + 1 : ℕ) f z → ContDiffAt ℝ r J z → ContDiffAt ℝ r J' z →
+      jetNormAt ℝ r (fun w ↦ modelDelWith J f w - modelDelWith J' f w) z ≤
+        C * (1 + ‖z‖) * jetNormAt ℝ r (fun w ↦ J w - J' w) z * jetNormAt ℝ (r + 1) f z := by
+  obtain ⟨C, hC0, hC⟩ := exists_jetNormAt_modelDbarWith_sub_le (ι := ι) r
+  refine ⟨C, hC0, fun J J' f z hf hJ hJ' ↦ ?_⟩
+  -- Both model `∂`s are the model connection minus the model `∂̄`s.
+  have heq : (fun w ↦ modelDelWith J f w - modelDelWith J' f w) =
+      -fun w ↦ modelDbarWith J f w - modelDbarWith J' f w := by
+    funext w
+    rw [Pi.neg_apply, eq_sub_of_add_eq (modelDelWith_add_modelDbarWith J f w),
+      eq_sub_of_add_eq (modelDelWith_add_modelDbarWith J' f w)]
+    abel
+  rw [heq, jetNormAt_neg]
+  exact hC J J' f hf hJ hJ'
 
 end SymplecticGeometry
 

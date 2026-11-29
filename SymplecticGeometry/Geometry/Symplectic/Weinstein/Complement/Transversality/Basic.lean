@@ -74,22 +74,20 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 
 /-- The **reading of `∂ s`** in the chart and the frame centred at `x`: at `z`, the vector of
 `EuclideanSpace ℂ ι` whose `i`-th coordinate is `ℓ_z e_i`, for
-`e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` and `ℓ_z` the complex-linear
-part (`TauCeti.complexLinearPartContinuousLinearMap`, the continuous form of Tau Ceti's
-`TauCeti.complexLinearPart`) of the connection read in the chart, `D.connectionReading k x s z`,
-for the structure `J` pushed forward by the chart at `z` and multiplication by `i` on `ℂ`. -/
+`e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` and `ℓ_z` the model `∂`
+`SymplecticGeometry.modelDelWith` of the reading of `s` at `z`, for the structure `J` pushed
+forward by the chart: the complex-linear part of the connection read in the chart,
+`D.connectionReading k x s z`, for that structure at `z` and multiplication by `i` on `ℂ`. -/
 noncomputable def delReading (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) :
     StdSpace ι → EuclideanSpace ℂ ι :=
-  fun z ↦ WithLp.toLp 2 fun i ↦ complexLinearPartContinuousLinearMap
-    (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z)
-    (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (D.connectionReading k x s z)
-    (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
+  fun z ↦ WithLp.toLp 2 fun i ↦
+    modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.reading k x s) z
+      (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
 
 theorem delReading_def (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
-    D.delReading k x s z = WithLp.toLp 2 fun i ↦ complexLinearPartContinuousLinearMap
-      (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z)
-      (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (D.connectionReading k x s z)
-      (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) :=
+    D.delReading k x s z = WithLp.toLp 2 fun i ↦
+      modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.reading k x s) z
+        (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) :=
   (rfl)
 
 /-- The `i`-th coordinate of the reading of `∂ s` at `z` is the value at
@@ -106,7 +104,8 @@ theorem delReading_apply (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : St
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (D.connectionReading k x s z : StdSpace ι →ₗ[ℝ] ℂ)
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
-  rw [delReading_def, PiLp.toLp_apply, complexLinearPartContinuousLinearMap_apply_apply,
+  rw [delReading_def, PiLp.toLp_apply, modelDelWith_def, ← connectionReading_def,
+    complexLinearPartContinuousLinearMap_apply_apply,
     Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
 
 /-- The `i`-th coordinate of the reading of `∂ s` at `z`, written out: `½ (∇e_i - i ∇(J_z e_i))`,
@@ -130,16 +129,16 @@ theorem delReading_apply_eq_sub (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) 
     D.delReading k x s z i =
       D.connectionReading k x s z (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) -
         D.dbarReading k x s z (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
-  rw [delReading_def, PiLp.toLp_apply, eq_sub_iff_add_eq, dbarReading_def, modelDbarWith_def,
-    ← connectionReading_def, ← add_apply,
-    complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply]
+  rw [delReading_def, PiLp.toLp_apply, eq_sub_iff_add_eq, dbarReading_def, ← add_apply,
+    modelDelWith_add_modelDbarWith, connectionReading_def]
 
 /-- The reading of `∂ s` is additive on sections whose readings are differentiable at `z`. -/
 theorem delReading_add {k : ℕ} {x : M} {s t : Π y, PowerBundle P k y} {z : StdSpace ι}
     (hs : DifferentiableAt ℝ (D.reading k x s) z) (ht : DifferentiableAt ℝ (D.reading k x t) z) :
     D.delReading k x (s + t) z = D.delReading k x s z + D.delReading k x t z := by
   ext i
-  simp only [delReading_def, D.connectionReading_add hs ht, map_add, add_apply,
+  simp only [delReading_def, modelDelWith_def, ← connectionReading_def,
+    D.connectionReading_add hs ht, map_add, add_apply,
     PiLp.toLp_apply, PiLp.add_apply]
 
 @[simp]
@@ -221,13 +220,7 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
     rw [hM]
     exact (jetNormAt_comp_left_le K' (contDiffAt_modelConnection hs')).trans
       (by gcongr; exact hA f hs)
-  -- On the ball, `k ≥ 1`, so `(√k)⁻¹ ≤ 1`.
-  have hk1 : (√k)⁻¹ ≤ 1 := by
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      simp at hz
-    have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hk0
-    exact inv_le_one_of_one_le₀ (Real.one_le_sqrt.2 hk1)
+  have hk1 : (√k)⁻¹ ≤ 1 := inv_sqrt_le_one_of_mem_ball hz
   have h1 : 1 + ‖z‖ ≤ (1 + ‖z‖) ^ 2 := by nlinarith [norm_nonneg z]
   have : 0 ≤ ‖T‖ := norm_nonneg T
   have : 0 ≤ ‖K'‖ := norm_nonneg K'
