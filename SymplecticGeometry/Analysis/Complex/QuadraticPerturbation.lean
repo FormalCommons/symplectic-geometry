@@ -13,7 +13,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
-import TauCeti.Analysis.Normed.Lp.PiLp.Basic
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 
 /-!
 # Holomorphic quadratic polynomials parametrized by their coefficients
@@ -243,9 +243,7 @@ theorem norm_le_of_forall_norm_quadraticPerturbationMatrix_apply_le
         rw [quadraticPerturbationMatrix_apply, norm_mul]
         refine le_mul_of_one_le_left (norm_nonneg _) ?_
         split_ifs <;> norm_num
-  calc ‖w‖ ≤ ∑ k, ‖w k‖ := PiLp.norm_le_sum_norm w
-    _ ≤ ∑ _k : σ ⊕ Sym2 σ, a := Finset.sum_le_sum fun k _ ↦ hw k
-    _ = _ := by simp
+  exact PiLp.norm_le_card_mul_of_norm_apply_le hw
 
 end DecidableEq
 
