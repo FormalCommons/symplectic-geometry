@@ -125,6 +125,20 @@ def disjointChartsCore : VectorBundleCore 𝕜 B F (Option ι) :=
       · simpa [inter_comm] using hg i
       · simp [(hdisj (Option.some_injective _ |>.ne_iff.mp hab)).inter_eq])
 
+open scoped Classical in
+/-- The core of disjoint charts is the core glued along the coboundary of `h none x = 1` and
+`h (some i) x = g i x`, over the cover `V none = U₀`, `V (some i) = U i`, whose preferred chart
+at `x` is a chart `i` with `x ∈ U i` if there is one, and the outer chart otherwise. -/
+theorem disjointChartsCore_eq_coboundaryCore (hV : ∀ a : Option ι, IsOpen (a.elim U₀ U))
+    (hm : ∀ x, x ∈ (if h : ∃ i, x ∈ U i then some h.choose else none).elim U₀ U)
+    (hh : ∀ a b : Option ι, a ≠ b → ContinuousOn (fun x ↦ ρ (a.elim 1 (g · x)))
+      (a.elim U₀ U ∩ b.elim U₀ U)) :
+    disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg =
+      coboundaryCore (fun a ↦ a.elim U₀ U) hV
+        (fun x ↦ if h : ∃ i, x ∈ U i then some h.choose else none) hm ρ
+        (fun a x ↦ a.elim 1 (g · x)) hh :=
+  (rfl)
+
 /-- The base set of the chart `a` is `U₀` for `a = none` and `U i` for `a = some i`. -/
 theorem baseSet_disjointChartsCore (a : Option ι) :
     (disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg).baseSet a = a.elim U₀ U :=

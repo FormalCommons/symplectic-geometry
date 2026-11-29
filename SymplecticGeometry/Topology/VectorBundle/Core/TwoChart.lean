@@ -116,6 +116,17 @@ def twoChartCore : VectorBundleCore 𝕜 B F Bool :=
       · simpa using hg
       · exact absurd rfl hab)
 
+open scoped Classical in
+/-- The two-chart core is the core glued along the coboundary of `h true = g` and `h false = 1`,
+over the cover `V true = U₁`, `V false = U₂`, with preferred chart `true` exactly on `U₁`. -/
+theorem twoChartCore_eq_coboundaryCore (hV : ∀ b : Bool, IsOpen (bif b then U₁ else U₂))
+    (hm : ∀ x, x ∈ (bif decide (x ∈ U₁) then U₁ else U₂))
+    (hh : ∀ a b : Bool, a ≠ b → ContinuousOn (fun x ↦ ρ (bif a then g x else 1))
+      ((bif a then U₁ else U₂) ∩ (bif b then U₁ else U₂))) :
+    twoChartCore U₁ U₂ ρ g hU₁ hU₂ hU hg =
+      coboundaryCore _ hV (fun x ↦ decide (x ∈ U₁)) hm ρ (fun b x ↦ bif b then g x else 1) hh :=
+  (rfl)
+
 /-- The base set of the chart `b` is `U₁` for `b = true` and `U₂` for `b = false`. -/
 theorem baseSet_twoChartCore (b : Bool) :
     (twoChartCore U₁ U₂ ρ g hU₁ hU₂ hU hg).baseSet b = bif b then U₁ else U₂ :=
