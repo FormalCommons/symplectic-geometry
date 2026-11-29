@@ -300,11 +300,7 @@ theorem IsSymplectic.exists_mem_maximalAtlas_mpullback_symm_eq_constSmooth
     ∃ e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M, ∃ form₀ : SymplecticForm E,
       p ∈ e.source ∧ e.source ⊆ s ∧ e p = 0 ∧
         ∀ z ∈ e.target, mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm σ.val z = form₀.constSmooth.val z := by
-  -- A Darboux chart at `p` for the form `σ_p`, with derivative the identity at `p`.
-  let form₀ : SymplecticForm E := hσ.isNondegenerate.symplecticFormAt p
-  obtain ⟨χ, hp, hp0, -, hχ⟩ := hσ.exists_darbouxChart_mvfderiv_eq form₀
-    (ContinuousLinearEquiv.refl ℝ E) fun v w ↦
-      hσ.isNondegenerate.symplecticFormAt_apply p v w
+  obtain ⟨χ, form₀, hp, hp0, hχ⟩ := hσ.exists_darbouxChart p
   -- Restricting `χ` to the interior of `s` keeps its map and shrinks its source into `s`.
   let φ := χ.restrOpen (interior s) isOpen_interior
   have hφ : ∀ x ∈ φ.source, ∀ v w : TangentSpace 𝓘(ℝ, E) x,
@@ -313,10 +309,8 @@ theorem IsSymplectic.exists_mem_maximalAtlas_mpullback_symm_eq_constSmooth
     rw [PartialDiffeomorph.restrOpen_source] at hx
     rw [PartialDiffeomorph.coe_restrOpen]
     exact hχ x hx.1
-  -- Followed by the chart of the model space `E`, which is the identity, `φ` is in the atlas.
-  have he := φ.trans_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas (n := ∞) (0 : E))
-  rw [chartAt_self_eq, OpenPartialHomeomorph.trans_refl] at he
-  refine ⟨_, he, form₀, ?_, ?_, ?_, fun z hz ↦ ?_⟩
+  refine ⟨_, φ.toOpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn φ.contMDiffOn_toFun
+    φ.contMDiffOn_invFun, form₀, ?_, ?_, ?_, fun z hz ↦ ?_⟩
   · rw [φ.toOpenPartialHomeomorph_source, PartialDiffeomorph.restrOpen_source]
     exact ⟨hp, mem_interior_iff_mem_nhds.2 hs⟩
   · rw [φ.toOpenPartialHomeomorph_source, PartialDiffeomorph.restrOpen_source]
