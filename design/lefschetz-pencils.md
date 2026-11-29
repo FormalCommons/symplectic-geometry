@@ -834,7 +834,7 @@ a fibre.
   `Orientation/DualClass.lean`.
 - *Parallel transport*: `RadialTrivialization.lean`.
 - *Stein and Weinstein structures*, for issue 6 only: `quadraticPerturbation`
-  (25f, `Analysis/Complex/GaussianDel/BadParameters.lean`), the separated
+  (25f, `Analysis/Complex/QuadraticPerturbation.lean`), the separated
   nets of any radius (25h, `AsymptoticallyHolomorphic/SeparatedNet.lean`) and
   `quadraticPeakSection` (25i,
   `AsymptoticallyHolomorphic/QuadraticPeakSection.lean`).
