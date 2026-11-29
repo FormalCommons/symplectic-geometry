@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.ContactType
 import Mathlib.Geometry.Manifold.Metrizable
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
@@ -167,10 +168,9 @@ private theorem liouvilleCollar_of_injOn {U' : Opens M}
       V ≤ U' ∧ IsLiouvilleCollar σ Y i α Φ φ := by
   let Ψ : ℝ × Q → U' := fun p ↦ flowOf Z p.1 (ι p.2)
   let g : D → U' := Ψ ∘ Subtype.val
-  have hg : IsLocalDiffeomorph (𝓘(ℝ).prod J) I ∞ g := fun p ↦
-    IsLocalDiffeomorphAt.comp I U' (isLocalDiffeomorph_subtype_val p) (hloc ⟨p.val, p.property⟩)
-  have hf : IsLocalDiffeomorph (𝓘(ℝ).prod J) I ∞ (Subtype.val ∘ g) := fun p ↦
-    IsLocalDiffeomorphAt.comp I M (hg p) (isLocalDiffeomorph_subtype_val (g p))
+  have hg : IsLocalDiffeomorph (𝓘(ℝ).prod J) I ∞ g := hloc.comp_subtypeVal
+  have hf : IsLocalDiffeomorph (𝓘(ℝ).prod J) I ∞ (Subtype.val ∘ g) :=
+    IsLocalDiffeomorph.subtypeVal_comp_iff.2 hg
   have hfinj : Injective (Subtype.val ∘ g) := fun p p' h ↦
     Subtype.ext (hinj p.property p'.property (Subtype.ext h))
   have hΦ : (fun p ↦ (hf.diffeomorphOfInjective hfinj p : M)) = Subtype.val ∘ g :=
