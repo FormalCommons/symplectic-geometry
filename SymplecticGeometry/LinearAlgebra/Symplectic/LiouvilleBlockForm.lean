@@ -17,6 +17,8 @@ import TauCeti.Geometry.Symplectic.ExistsCompatible
 import TauCeti.LinearAlgebra.PerfectPairing.Basis
 import TauCeti.LinearAlgebra.Matrix.ToLin
 import SymplecticGeometry.Analysis.Matrix.EuclideanLin
+import TauCeti.Analysis.Matrix.SymplecticGroup.Connected
+public import Mathlib.Topology.Connected.PathConnected
 
 /-!
 # A symplectic basis adapted to the spectral splitting of a linear Liouville field
@@ -63,6 +65,12 @@ Darboux basis on `(x₂, y₂)`, the form `ω` becomes `stdForm` and `A` becomes
   has an eigenvalue on the imaginary axis.
 * `SymplecticGeometry.mul_mul_inv_mem_hyperbolicLiouvilleMatrices`: the set is invariant under
   conjugation by `Matrix.symplecticGroup`.
+* `SymplecticGeometry.isPathConnected_hyperbolicLiouvilleMatrices`: the set is path-connected.
+  A path in `Matrix.symplecticGroup` from `1` to the conjugating matrix (Tau Ceti's
+  `Matrix.isPathConnected_symplecticGroup`) joins a matrix to its block form
+  (`SymplecticGeometry.joinedIn_hyperbolicLiouvilleMatrices`), and the straight segments from `C`
+  to `-1` and from `B` to `0` join that to the block form with `C = -1` and `B = 0`
+  (`SymplecticGeometry.joinedIn_hyperbolicLiouvilleMatrices_symplecticSum`).
 
 ## References
 
@@ -477,18 +485,92 @@ theorem mul_mul_inv_mem_hyperbolicLiouvilleMatrices {k m : ℕ}
     refine LinearMap.ext fun v => ?_
     simp [Φ, LinearEquiv.conj_apply_apply]
   rw [mem_hyperbolicLiouvilleMatrices_iff, hconj]
-  refine ⟨?_, fun b v w hv hw => ?_, ?_⟩
-  · have he : (stdForm (Fin k ⊕ Fin m)).toBilinForm.compl₁₂ (Φ : _ →ₗ[ℝ] _) Φ =
-        (stdForm (Fin k ⊕ Fin m)).toBilinForm :=
-      LinearMap.ext₂ fun v w => hΦ.apply v w
-    have h := ((skewAdjointLieSubalgebraEquiv _ Φ) ⟨_, he ▸ hskew⟩).property
-    rwa [skewAdjointLieSubalgebraEquiv_apply, LinearEquiv.lieConj_apply, map_sub, map_smul,
-      Module.End.one_eq_id, LinearEquiv.conj_id, ← Module.End.one_eq_id] at h
-  · have h := hhyp b (Φ.symm v) (Φ.symm w)
-      (Φ.injective (by simpa [LinearEquiv.conj_apply_apply] using hv))
-      (Φ.injective (by simpa [LinearEquiv.conj_apply_apply] using hw))
-    simpa using h
-  · rw [Module.End.spectralSubspace_conj, LinearEquiv.finrank_map_eq, hk]
+  exact ⟨hΦ.conj_sub_smul_one_mem_skewAdjointLieSubalgebra hskew,
+    Φ.eq_zero_of_conj_apply_eq_neg_smul_of_conj_apply_eq_smul hhyp,
+    by rw [Module.End.spectralSubspace_conj, LinearEquiv.finrank_map_eq, hk]⟩
+
+/-- The straight segment from a block-form matrix to the one with `C = -1` and `B = 0` stays in
+`hyperbolicLiouvilleMatrices k m`: if all eigenvalues of `C` have negative real part and
+`B ∈ sp(2m)` has all eigenvalues of real part in `(-½, ½)`, then
+`symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2) • 1 + B)` is joined in that set to
+`symplecticSum (fromBlocks (-1) 0 0 (1 - (-1)ᵀ)) ((1 / 2) • 1)`. -/
+theorem joinedIn_hyperbolicLiouvilleMatrices_symplecticSum {k m : ℕ}
+    {C : Matrix (Fin k) (Fin k) ℝ} {B : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) ℝ}
+    (hC : Module.End.spectralSubspace (toLin' C) {z | z.re < 0} = ⊤)
+    (hB : B ∈ LieAlgebra.Symplectic.sp (Fin m) ℝ)
+    (hBspec : Module.End.spectralSubspace (toLin' B) {z | z.re ∈ Set.Ioo (-1 / 2) (1 / 2)} = ⊤) :
+    JoinedIn (hyperbolicLiouvilleMatrices k m)
+      (symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2 : ℝ) • 1 + B))
+      (symplecticSum (fromBlocks (-1) 0 0 (1 - (-1)ᵀ)) ((1 / 2 : ℝ) • 1)) := by
+  refine JoinedIn.ofLine (f := fun s : ℝ => symplecticSum
+      (fromBlocks ((1 - s) • C - s • 1) 0 0 (1 - ((1 - s) • C - s • 1)ᵀ))
+      ((1 / 2 : ℝ) • 1 + (1 - s) • B)) ?_ (by simp) (by simp) ?_
+  · simp only [symplecticSum_def]
+    fun_prop
+  · rintro _ ⟨s, hs, rfl⟩
+    exact symplecticSum_mem_hyperbolicLiouvilleMatrices
+      (spectralSubspace_toLin'_one_sub_smul_sub_smul_one_eq_top hC hs)
+      (LieSubalgebra.smul_mem _ _ hB)
+      (spectralSubspace_toLin'_smul_eq_top (by norm_num) (by norm_num) hBspec
+        ⟨sub_nonneg.2 hs.2, by linarith [hs.1]⟩)
+
+/-- The block-form matrix with `C = -1` and `B = 0` lies in `hyperbolicLiouvilleMatrices k m`. -/
+theorem symplecticSum_neg_one_mem_hyperbolicLiouvilleMatrices {k m : ℕ} :
+    symplecticSum (fromBlocks (-1 : Matrix (Fin k) (Fin k) ℝ) 0 0 (1 - (-1)ᵀ))
+      ((1 / 2 : ℝ) • (1 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) ℝ)) ∈
+      hyperbolicLiouvilleMatrices k m := by
+  have hC : Module.End.spectralSubspace (toLin' (-1 : Matrix (Fin k) (Fin k) ℝ))
+      {z | z.re < 0} = ⊤ := by
+    rw [show toLin' (-1 : Matrix (Fin k) (Fin k) ℝ) = (-1 : ℝ) • 1 by
+      ext; simp]
+    exact Module.End.spectralSubspace_smul_one_eq_top (by simp)
+  have hB : Module.End.spectralSubspace (toLin' (0 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) ℝ))
+      {z | z.re ∈ Set.Ioo (-1 / 2) (1 / 2)} = ⊤ := by
+    rw [map_zero, ← zero_smul ℝ (1 : Module.End ℝ _)]
+    exact Module.End.spectralSubspace_smul_one_eq_top (by norm_num)
+  simpa using symplecticSum_mem_hyperbolicLiouvilleMatrices hC (zero_mem _) hB
+
+/-- Every matrix of `hyperbolicLiouvilleMatrices k m` is joined in that set to the block-form
+matrix `symplecticSum (fromBlocks (-1) 0 0 (1 - (-1)ᵀ)) ((1 / 2) • 1)`. -/
+theorem joinedIn_hyperbolicLiouvilleMatrices {k m : ℕ}
+    {M : Matrix ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ℝ}
+    (hM : M ∈ hyperbolicLiouvilleMatrices k m) :
+    JoinedIn (hyperbolicLiouvilleMatrices k m) M
+      (symplecticSum (fromBlocks (-1) 0 0 (1 - (-1)ᵀ)) ((1 / 2 : ℝ) • 1)) := by
+  -- A path in `symplecticGroup` from the conjugating matrix `S` to `1` joins `M` to its block
+  -- form `N`, and a straight segment joins `N` to the end point.
+  obtain ⟨S, hS, C, B, hC, hB, hBspec, hconj⟩ :=
+    exists_mem_symplecticGroup_inv_mul_mul_eq_symplecticSum hM
+  set N := symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2 : ℝ) • 1 + B)
+  have hN : N ∈ hyperbolicLiouvilleMatrices k m :=
+    symplecticSum_mem_hyperbolicLiouvilleMatrices hC hB hBspec
+  -- On `symplecticGroup`, `T ↦ T * N * T⁻¹` agrees with this polynomial map.
+  let f : Matrix ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ℝ →
+      Matrix ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ℝ :=
+    fun T => T * N * (-J (Fin k ⊕ Fin m) ℝ * Tᵀ * J (Fin k ⊕ Fin m) ℝ)
+  have hf {T} (hT : T ∈ symplecticGroup (Fin k ⊕ Fin m) ℝ) : f T = T * N * T⁻¹ := by
+    rw [SymplecticGroup.inv_eq_symplectic_inv T hT]
+  have hSM : f S = M := by
+    have hu := (SymplecticGroup.symplectic_det hS)
+    rw [hf hS, ← hconj, ← Matrix.mul_assoc, ← Matrix.mul_assoc, mul_nonsing_inv _ hu,
+      Matrix.one_mul, Matrix.mul_assoc, mul_nonsing_inv _ hu, Matrix.mul_one]
+  have h1 : f 1 = N := by
+    rw [hf (one_mem _), inv_one, Matrix.one_mul, Matrix.mul_one]
+  have hpath : JoinedIn (hyperbolicLiouvilleMatrices k m) M N := by
+    have h := ((isPathConnected_symplecticGroup (Fin k ⊕ Fin m)).joinedIn S hS 1
+      (one_mem _)).map (f := f) (by unfold f; fun_prop)
+    rw [hSM, h1] at h
+    exact h.mono (Set.image_subset_iff.2 fun T hT => by
+      rw [Set.mem_preimage, hf hT]
+      exact mul_mul_inv_mem_hyperbolicLiouvilleMatrices hN hT)
+  exact hpath.trans (joinedIn_hyperbolicLiouvilleMatrices_symplecticSum hC hB hBspec)
+
+/-- The hyperbolic linear Liouville matrices of index `k` on `StdSpace (Fin k ⊕ Fin m)` form a
+path-connected set. -/
+theorem isPathConnected_hyperbolicLiouvilleMatrices (k m : ℕ) :
+    IsPathConnected (hyperbolicLiouvilleMatrices k m) :=
+  ⟨_, symplecticSum_neg_one_mem_hyperbolicLiouvilleMatrices,
+    fun _ hM => (joinedIn_hyperbolicLiouvilleMatrices hM).symm⟩
 
 end Converse
 
