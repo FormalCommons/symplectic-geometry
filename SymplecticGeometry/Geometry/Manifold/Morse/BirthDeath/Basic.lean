@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalDiffeomorph
+import SymplecticGeometry.Logic.Equiv.PartialEquiv
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Pi
 import SymplecticGeometry.Analysis.Calculus.Hadamard
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
@@ -279,9 +280,8 @@ theorem eqOn_normalForm :
 `f` is the normal form. -/
 theorem eqOn_comp_symm_normalForm :
     EqOn (f ∘ φ.toMorseBottChart.toChart.symm) φ.normalForm
-      φ.toMorseBottChart.toChart.target := fun z hz ↦ by
-  have := φ.eqOn_normalForm (φ.toMorseBottChart.toChart.map_target hz)
-  rwa [comp_apply, φ.toMorseBottChart.toChart.right_inv hz] at this
+      φ.toMorseBottChart.toChart.target :=
+  φ.toMorseBottChart.toChart.toPartialEquiv.eqOn_comp_symm_of_eqOn φ.eqOn_normalForm
 
 /-- The normal form of a birth–death chart is smooth. -/
 theorem contDiff_normalForm : ContDiff ℝ ∞ φ.normalForm := by
