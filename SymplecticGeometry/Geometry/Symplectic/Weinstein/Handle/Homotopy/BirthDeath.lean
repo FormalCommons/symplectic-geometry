@@ -49,7 +49,7 @@ functions (`isGradientLikeAt_of_mul_le_fderiv_comp_symm`), and
 `BirthDeathChart.fderiv_normalForm_add_smul_apply_pos` shows that the functions have no critical
 point there for `s > 0`. On the compact annulus around it, `df (X) > 0`, and this stays true for
 the perturbed pair when `s` is small
-(`IsCompact.exists_pos_forall_mvfderiv_add_mul_apply_add_smul_pos`), which makes the fields
+(`IsCompact.eventually_forall_mvfderiv_add_mul_apply_add_smul_pos`), which makes the fields
 gradient-like (`isGradientLikeAt_of_mvfderiv_apply_pos`) and the points regular. Off `K` nothing
 changes. The Weinstein homotopy is then assembled by
 `IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul`, which adapts
@@ -264,8 +264,9 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
     exact hz' (mem_ball_self (half_pos hr'))
   have hZs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% (ω.hamiltonianVectorField G)) :=
     hωn.contMDiff_hamiltonianVectorField le_rfl (hGs.of_le (by simp))
-  obtain ⟨s₁, hs₁, hpos⟩ := hAc.exists_pos_forall_mvfderiv_add_mul_apply_add_smul_pos
-    (hf.of_le (by simp)) (hhs.of_le (by simp)) (hXs.of_le (by simp)) (hZs.of_le (by simp)) l hApos
+  obtain ⟨s₁, hs₁, hsub⟩ := mem_nhdsGE_iff_exists_Icc_subset.1 <| nhdsWithin_le_nhds <|
+    hAc.eventually_forall_mvfderiv_add_mul_apply_add_smul_pos (hf.of_le (by simp))
+      (hhs.of_le (by simp)) (hXs.of_le (by simp)) (hZs.of_le (by simp)) l hApos
   -- A bound for `h`.
   have hhc : HasCompactSupport h :=
     ((isCompact_closedBall 0 (ρ / 2)).image_of_continuousOn
@@ -315,7 +316,7 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
   have hposA (y : M) (hy : y ∈ A) : 0 < mvfderiv 𝓘(ℝ, E) (fun x ↦ f x + s * h x) y
       ((X + (b * l * t) • ω.hamiltonianVectorField G) y) := by
     rw [hcoef]
-    exact hpos s hss₁ y hy
+    exact hsub hss₁ y hy
   refine ⟨isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_, ?_, ?_⟩
   · by_cases hx₁ : x ∈ e.symm '' ball 0 r'
     · obtain ⟨z, hz, rfl⟩ := hx₁
