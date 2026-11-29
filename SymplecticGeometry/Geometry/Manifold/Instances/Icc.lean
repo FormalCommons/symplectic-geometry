@@ -25,7 +25,9 @@ includes the second factor is smooth (`contMDiff_prodMap_id_subtypeVal_Icc`). Fo
 the derivative of the map `M × [x, y] → M × ℝ` that includes the second factor sends `(w, r • 1)`
 to `(w, r)` (`mfderiv_prodMap_id_subtypeVal_Icc`). So for a map `f : ℝ × M → N`, the derivative
 of `(p, s) ↦ f (s, p)` on `M × [x, y]` sends `(w, r • 1)` to the derivative of `f` on `(r, w)`
-(`MDifferentiableAt.mfderiv_comp_swap_subtypeVal_Icc`).
+(`MDifferentiableAt.mfderiv_comp_swap_subtypeVal_Icc`). On the unit time vector followed by
+vectors `(w i, 0)`, it gives the derivative of `f` on `(1, 0)` followed by the derivatives of a
+slice `f (s, ·)` on the `w i` (`MDifferentiableAt.mfderiv_comp_swap_subtypeVal_Icc_vecCons`).
 
 A closed interval `[x, y]`, `x < y`, with its manifold-with-boundary structure, carries the unit
 tangent vector `1` of Mathlib's `oneTangentSpaceIcc` at every point. The vector field `z ↦ 1` is
@@ -165,6 +167,32 @@ theorem MDifferentiableAt.mfderiv_comp_swap_subtypeVal_Icc {E' H' : Type*}
     rfl
   exact h₁.trans (congrArg _ (h₂.trans ((congrArg _
     (mfderiv_prodMap_id_subtypeVal_Icc z w r)).trans h₃)))
+
+/-- Let `f : ℝ × M → N` be differentiable at `(s, p)`. The derivative at `(p, s)` of the map
+`(q, u) ↦ f (u, q)` on `M × [x, y]`, applied to the unit time vector `(0, 1)` followed by the
+vectors `(w i, 0)`, gives the derivative of `f` at `(s, p)` on `(1, 0)` followed by the
+derivatives of the slice `f (s, ·)` at `p` on the `w i`, ends of the interval included. -/
+theorem MDifferentiableAt.mfderiv_comp_swap_subtypeVal_Icc_vecCons {E' H' : Type*}
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
+    {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] {f : ℝ × M → N} {p : M} {s : Icc x y}
+    (hf : MDifferentiableAt (𝓘(ℝ, ℝ).prod I) I' f ((s : ℝ), p)) {k : ℕ}
+    (w : Fin k → TangentSpace I p) :
+    (fun i ↦ mfderiv (I.prod (𝓡∂ 1)) I' (fun q : M × Icc x y ↦ f (q.2, q.1)) (p, s)
+      (Matrix.vecCons ((0 : E), (1 : TangentSpace (𝓡∂ 1) s))
+        (fun i ↦ ((w i : E), (0 : EuclideanSpace ℝ (Fin 1)))) i)) =
+      Matrix.vecCons (mfderiv (𝓘(ℝ, ℝ).prod I) I' f ((s : ℝ), p) (1, 0))
+        (fun i ↦ mfderiv I I' (fun u ↦ f ((s : ℝ), u)) p (w i)) := by
+  funext i
+  -- The entries of the `Matrix.vecCons` vectors reduce by definition; their evaluation
+  -- lemmas do not rewrite, since the vectors live in tangent-space type synonyms.
+  refine Fin.cases ?_ (fun j ↦ ?_) i
+  · have h := hf.mfderiv_comp_swap_subtypeVal_Icc (z := (p, s)) 0 1
+    rw [one_smul] at h
+    exact h
+  · have h := hf.mfderiv_comp_swap_subtypeVal_Icc (z := (p, s)) (w j) 0
+    rw [zero_smul] at h
+    -- `f` is `Function.uncurry (Function.curry f)` by definition.
+    exact h.trans (hf.mfderiv_uncurry_apply_zero_mk (f := Function.curry f) (w j))
 
 end ProdMapManifold
 
