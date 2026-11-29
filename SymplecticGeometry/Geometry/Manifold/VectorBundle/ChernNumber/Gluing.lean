@@ -119,7 +119,7 @@ disc clutching formula turns equal Chern numbers into equal Maslov indices.
 
 ## Implementation notes
 
-The smoothness of `clutchingMetric` is `VectorBundleCore.contMDiff_innerSL_fiberEquiv`, since
+The metric `clutchingMetric` is `VectorBundleCore.innerMetric`, since
 the coordinate changes are multiplications by complex numbers of modulus one. The complex vector
 bundle structure comes from the complex linearity of the charts, by Tau Ceti's
 `VectorBundle.ofLinear`.
@@ -285,33 +285,8 @@ theorem fiberEquiv_clutchingLineBundle_smul (x : M) (c : ℂ)
 multiplications by complex numbers of modulus one, so it is constant in every chart, hence
 smooth. -/
 def clutchingMetric (n : WithTop ℕ∞) :
-    ContMDiffRiemannianMetric 𝓘(ℝ, EM) n ℂ (clutchingLineBundle φ k hdisj).Fiber where
-  inner x :=
-    (ContinuousLinearMap.precomp ℝ
-        ((clutchingLineBundle φ k hdisj).fiberEquiv x : _ →L[ℝ] ℂ)).comp
-      ((innerSL ℝ).comp ((clutchingLineBundle φ k hdisj).fiberEquiv x : _ →L[ℝ] ℂ))
-  symm _ v w := by
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.precomp_apply,
-      innerSL_apply_apply, ContinuousLinearEquiv.coe_coe]
-    exact real_inner_comm _ _
-  pos _ v hv := by
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.precomp_apply,
-      innerSL_apply_apply, ContinuousLinearEquiv.coe_coe]
-    exact real_inner_self_pos.2 (by simpa using hv)
-  isVonNBounded x := by
-    have h := ((innerSL ℝ : ℂ →L[ℝ] ℂ →L[ℝ] ℝ).isVonNBounded_setOf_lt_one_of_pos fun v hv ↦ by
-      rw [innerSL_apply_apply]
-      exact real_inner_self_pos.2 hv).image
-        (((clutchingLineBundle φ k hdisj).fiberEquiv x).symm :
-          ℂ →L[ℝ] (clutchingLineBundle φ k hdisj).Fiber x)
-    rw [ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.image_symm_eq_preimage,
-      Set.preimage_ofPred_eq] at h
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.precomp_apply,
-      innerSL_apply_apply, ContinuousLinearEquiv.coe_coe] at h ⊢
-    exact h
-  contMDiff := by
-    -- As a term, the application times out while unifying with the field's expected type.
-    refine (clutchingLineBundle φ k hdisj).contMDiff_innerSL_fiberEquiv fun _ _ _ _ _ _ ↦ ?_
+    ContMDiffRiemannianMetric 𝓘(ℝ, EM) n ℂ (clutchingLineBundle φ k hdisj).Fiber :=
+  (clutchingLineBundle φ k hdisj).innerMetric fun _ _ _ _ _ _ ↦ by
     rw [coordChange_disjointChartsCore, Circle.lsmul_apply, norm_mul, Circle.norm_coe, one_mul]
 
 /-- The metric `clutchingMetric` is the real inner product of `ℂ` on every fibre. -/
@@ -320,9 +295,8 @@ theorem clutchingMetric_inner (n : WithTop ℕ∞) (x : M)
     (v w : (clutchingLineBundle φ k hdisj).Fiber x) :
     (clutchingMetric φ k hdisj n).inner x v w =
       inner ℝ ((clutchingLineBundle φ k hdisj).fiberEquiv x v)
-        ((clutchingLineBundle φ k hdisj).fiberEquiv x w) := by
-  simp only [clutchingMetric, ContinuousLinearMap.comp_apply, ContinuousLinearMap.precomp_apply,
-    innerSL_apply_apply, ContinuousLinearEquiv.coe_coe]
+        ((clutchingLineBundle φ k hdisj).fiberEquiv x w) :=
+  VectorBundleCore.innerMetric_inner _ _ x v w
 
 /-- Multiplication by `Complex.I` preserves the metric `clutchingMetric`: it is a Hermitian
 metric. -/
