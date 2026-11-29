@@ -108,8 +108,9 @@ theorem contDiffAt_quotientDel {m n : WithTop ℕ∞} (hf : ContDiffAt ℝ n f z
 /-! ### The value and the Wirtinger derivative of `quotientDel` -/
 
 /-- The value at `z` of `quotientDel f h` together with its Wirtinger derivative there: a vector
-of `EuclideanSpace ℂ σ` and a complex-linear endomorphism of it, whose matrix has the entries
-`∂ⱼ ∂ᵢ (f / h) z` (`quotientDelJet_snd_apply_single_apply_eq`). -/
+of `EuclideanSpace ℂ σ` and a complex-linear endomorphism of it. Where `f` and `h` are `C²` and
+`h z ≠ 0`, the matrix of the endomorphism has the entries `∂ⱼ ∂ᵢ (f / h) z`
+(`quotientDelJet_snd_apply_single_apply_eq`). -/
 noncomputable def quotientDelJet (f h : EuclideanSpace ℂ σ → ℂ) (z : EuclideanSpace ℂ σ) :
     EuclideanSpace ℂ σ × (EuclideanSpace ℂ σ →L[ℂ] EuclideanSpace ℂ σ) :=
   (quotientDel f h z, wirtingerDeriv (quotientDel f h) z)
