@@ -3430,8 +3430,10 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
 - `Quasiholomorphic.lean` (issue 24): quasiholomorphic sections
   (Definition 11) and Lemma 12, on the sections and estimates of
   *Asymptotically holomorphic sections*.
-- `Transversality.lean` (issue 25): the derivative transversality of
-  Lemma 14 and the local estimates of Lemmas 15–16.
+- `Transversality/` (issue 25, split into 25h–25n below): the derivative
+  transversality of Lemma 14 and the local estimates of Lemmas 15–16.
+  *Giroux's Lemmas 14 and 15* below gives the statements and the steps;
+  Lemma 16 is #10133.
 - `Weinstein.lean` (issue 26): Proposition 13: for large `k`, the
   function $-\log|s_k|^2$ on the complement, modified near its critical
   points, is generalized Morse, and the Liouville field of the primitive
@@ -3689,7 +3691,7 @@ transverse to `0` in the real sense, with a constant of the form
 $\delta/\log(1/\delta)^p$ that `exists_coloring_iteration_constants`
 accepts. This subsection fixes that estimate and its proof; the
 predicate on sections, Lemma 14 itself and its globalization stay with
-the section of issue 25 (#10134), which uses the estimate below.
+*Giroux's Lemmas 14 and 15* below.
 
 **The model map.** For `c : ℝ` and
 `f : EuclideanSpace ℂ σ → ℂ`, `gaussianDel c f : EuclideanSpace ℂ σ →
@@ -3854,8 +3856,328 @@ in the qualitative form only and no volumes of tubes, quantitative
 Sard theorems or elimination bounds for real polynomials; the library
 has the complex versions used above and nothing for real polynomials.
 
-Building issues 25a–25g below. Issue 25 is blocked by 25g, besides
-issue 24.
+Building issues 25a–25g below. They give the local estimate that
+*Giroux's Lemmas 14 and 15* below uses.
+
+#### Giroux's Lemmas 14 and 15
+
+Issue 25, split into 25h–25n: the predicate that $\nabla's$ is
+transverse to zero in the real sense, Lemma 14 with its homotopy, and
+Lemma 15 [Giroux2017, Section B], in the setting of part 64: `M` closed,
+Hausdorff, preconnected and boundaryless, `hg : ∀ y v w, inner ℝ v w =
+σ.eval₂ y v (J y w)`, `hJ : σ.Compatible J`, `hα : IsCircleConnectionForm
+α` and rescaled unitary charts `D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀`
+with `0 < ρ₀`. Lemma 16, the quantitative inverse function theorem, is
+#10133; its first step (#10137) states it as
+`exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq`, with
+the zero within `2 δ⁻¹ ‖f a‖` of the centre and unique in the ball of
+radius `ρ` when `c ρ < δ`, and Lemma 15 uses that form.
+
+**The reading of $\nabla's$.** $\nabla's$ is a section of
+$\mathrm{Hom}_{\mathbb C}(T^{1,0},L^k)$, a bundle of rank `n`, and its real
+derivative needs a connection on that bundle or a trivialization. The
+library reads it in the charts and frames of `D`, as it reads jets
+(`jetNorm`), so that no new connection is defined. For `k`, a centre `x`
+and a section `s`, `D.delReading k x s : StdSpace ι → EuclideanSpace ℂ ι`
+sends `z` to the coefficients
+`(ℓ_z (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))_i`
+of the `(1,0)`-part `ℓ_z` of `D.connectionReading k x s z` for the
+pushed-forward structure `J.chartPushforward (D.chart k x) z`, the
+operator of `oneZeroPart_powerConnection_chart_symm_apply`. So, for `k`
+large and `‖z‖ ≤ 2`, where that structure is within `C k^(-1/2)` of `J₀`
+(`norm_chartPushforward_sub_le`) and the vectors above form a complex
+basis for it:
+
+- `delReading_eq_zero_iff`: `D.delReading k x s z = 0` exactly when
+  `J.oneZeroPart (powerConnection α k s y) = 0` at
+  `y = (D.chart k x).symm z`; zeros in the chart are the zeros of
+  $\nabla's$, with no error term;
+- `norm_delReading_zero`: `‖D.delReading k x s 0‖ =
+  (2π k)^(-1/2) * ‖J.oneZeroPart (powerConnection α k s x)‖`, from
+  `rpow_mul_norm_oneZeroPart_powerConnection_eq`, since the structure is
+  `J₀` at the centre and the vectors are orthonormal;
+- `delReading_add`, `delReading_smul`, `delReading_sub` (from
+  `connectionReading_add`), `contDiffAt_delReading` (one order less
+  than the reading), and bounds on its `r`-jet at `z` by the
+  `(r + 1)`-jet of the reading there.
+
+**The quantity and the predicate.** As `pairTransversalityQuantity`
+does for pairs, with `ContinuousLinearMap.rightInverseNorm`:
+
+```lean
+noncomputable def delTransversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y)
+    (x : M) : ℝ :=
+  max ‖D.delReading k x s 0‖
+    (ContinuousLinearMap.rightInverseNorm (fderiv ℝ (D.delReading k x s) 0))⁻¹
+
+def IsUniformlyTransverseDel (η : ℝ) (s : ∀ k : ℕ, Π y, PowerBundle P k y) :
+    Prop :=
+  ∀ᶠ k in Filter.atTop, ∀ x : M, η ≤ D.delTransversalityQuantity k (s k) x
+```
+
+The source and the target of `fderiv ℝ (D.delReading k x s) 0` both have
+real dimension `2 * card ι`, so a right inverse of norm at most `η⁻¹` is
+the same as the lower bound `η * ‖v‖ ≤ ‖fderiv ℝ _ 0 v‖` for all `v`
+(Tau Ceti's `ContinuousLinearMap.isInvertible_of_surjective_of_forall_norm_le`
+and `ContinuousLinearMap.norm_inverse_apply_le_of_forall_norm_le`, as in
+#10137). This lower bound on the whole real derivative is Giroux's
+condition, and the form in which Lemma 15 and issue 26 use it. API:
+`delTransversalityQuantity_def`, `_nonneg`,
+`le_delTransversalityQuantity_iff` (for `0 < η`: `‖u 0‖ < η` implies the
+lower bound), `IsUniformlyTransverseDel.mono`, `.congr`, and, for
+`IsRealTransverseOn` of 25e on `{0}`,
+`le_delTransversalityQuantity_of_isRealTransverseOn`.
+
+In dimension zero (`IsEmpty ι`) the derivative is the zero map between
+zero spaces, whose least right inverse norm is `0`, so the quantity is
+`0` and no `η > 0` satisfies the predicate on a nonempty `M`, although
+the lower bound holds trivially. So `le_delTransversalityQuantity_iff`,
+25l, 25m and Lemma 14 take `[Nonempty ι]`; without it Lemma 14 is false
+for a point. Lemma 15 needs no such hypothesis.
+
+The quantity depends on the charts of `D`, as `jetNorm` does; at a zero
+of $\nabla's$, `fderiv ℝ (D.delReading k x s) 0` is the intrinsic
+derivative read in the chart, up to the isometries of the chart and the
+frame at `x`. The predicate is open under perturbations small in `C²`:
+`abs_delTransversalityQuantity_add_sub_le_jetNorm` gives a `C` with
+`|Q (s + t) x - Q s x| ≤ C * D.jetNorm k 2 t x` for `k` large, since the
+`1`-jet at `0` of `D.delReading k x t` is at most a constant times the
+`2`-jet of the reading of `t` there, and the inverse of the right
+inverse norm moves by at most the norm of the change of the derivative.
+With it, `IsUniformlyTransverseDel.add_of_jetNorm_le`, the counterpart
+of `IsUniformlyTransverse.add_of_jetNorm_le`.
+
+**Changes of chart.** The local estimate of 25g holds at the points `z`
+of a ball of the chart at `x`, the predicate at the centres of the
+charts at the points `y = (D.chart k x).symm z`. Near `0`, the reading
+in the chart at `y` is `e • (ℓ ∘ τ) ∘L dτ`, for `ℓ` the reading in the
+chart at `x`, `τ` the transition and `e` the change of frame
+(`connectionReading_eq_frameChange_smul_comp`, `chartTransition`,
+`frameChange`), up to the change of the pushed-forward structure. At
+`0` the terms in `de` and in the second derivative of `τ` are bounded
+by a constant times `‖ℓ (τ 0)‖`, so where it is small they do not spoil
+the lower bound: `exists_le_delTransversalityQuantity_of_isRealTransverseOn`
+gives `C ≥ 1` such that, for `k` large, `‖z‖ ≤ 1`, a reading whose
+`3`-jet at `z` is at most `B` and `0 < η ≤ 1`, real transversality of
+`D.delReading k x s` with constant `η` at `z` gives
+`η / C ≤ D.delTransversalityQuantity k s y`. Its bounds are those that
+`ChartChange.lean` uses (`exists_forall_jetNormAt_frameChange_le`,
+`exists_forall_norm_iteratedFDeriv_chartTransition_le`,
+`norm_fderiv_chartTransition_zero_le`). Also in 25k,
+`delReading_mul_gaussian`: where the reading is `q * G` for the Gaussian
+`G` of `modelDel_mul_gaussian`, `D.delReading k x s` is `G` times
+`gaussianDel` of `q ∘ complexToRealEuclideanIsometry ι`, read through
+that isometry, up to a map whose `1`-jet on the ball of radius `2` is
+at most `C * k ^ (-1/2)` times the `2`-jet of `q` (the change of the
+pushed-forward structure). Multiplying by `G`, which is at least
+`exp (-1)` on that ball with bounded derivative, keeps real
+transversality up to a constant.
+
+**The perturbations.** `D.quadraticPeakSection k x w`, for
+`w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)`, is
+`∑ i, w (.inl i) • D.peakSection_mul k x i +
+∑ e, w (.inr e) • D.peakSection_mul₂ k x e`, with `D.peakSection_mul₂ k x e`
+the peak section whose reading is `z_i * z_j` times the cut-off
+Gaussian for `e = s(i, j)` (coordinates through
+`TauCeti.complexToRealEuclidean ι`, as `peakFunction_mul` takes them).
+Its reading is `quadraticPerturbation w` of 25f times the cut-off
+Gaussian (`reading_quadraticPeakSection`). The bounds that
+`affinePeakSection` has carry over with the same proofs, a polynomial of
+degree two in place of one in front of the Gaussian:
+`jetNorm` and `dbarJetNorm` of a sum over a set of polynomial counting
+with coefficients of norm at most `δ` are at most `C * δ` and
+`C * δ * k ^ (-1/2)`, the tail over the far centres is
+`C * δ * exp (-c * R ^ 2)` (the counterparts of
+`exists_jetNorm_sum_affinePeakSection_le`,
+`exists_jetNorm_sum_affinePeakSection_le_of_subset` and
+`exists_jetNorm_sum_erase_affinePeakSection_le`), and the smoothness
+lemmas of `eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection`.
+The degree-two terms are needed because the derivative of $\nabla's$
+involves the second derivatives of `s`, which degree one cannot move.
+
+**The local correction.** `exists_local_correction_del`, the counterpart
+of `exists_local_correction`:
+
+```lean
+theorem exists_local_correction_del [Nonempty ι] (hg) (hα) (hρ₀ : 0 < ρ₀) (B : ℝ) :
+    ∃ r₁ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
+      ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y),
+        (∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ 3 (D.reading k x s) z ∧
+          jetNormAt ℝ 3 (D.reading k x s) z ≤ B ∧
+          jetNormAt ℝ 2 (D.dbarReading k x s) z ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
+        ∃ w : EuclideanSpace ℂ (ι ⊕ Sym2 ι), ‖w‖ ≤ δ ∧
+          ∀ z ∈ closedBall (0 : StdSpace ι) r₁,
+            δ / Real.log (1 / δ) ^ p / 4 ≤
+              D.delTransversalityQuantity k (s - D.quadraticPeakSection k x w)
+                ((D.chart k x).symm z)
+```
+
+`r₁` depends on `n` only: it is `r₀` of 25g. Proof: divide the reading
+by the cut-off Gaussian (`exists_forall_norm_reading_div_peakFunction_le`)
+and by `B`, so that the hypotheses of 25g hold for `k` large: the
+conjugate Wirtinger derivatives of the quotient are `O(k^(-1/2))` in
+`C²`, below `δ / log (1 / δ) ^ p` for `k` large
+(`eventually_mul_rpow_neg_half_le_div_log_pow`). 25g gives `w`; scale it
+back by `B`. `delReading_mul_gaussian` and
+`exists_le_delTransversalityQuantity_of_isRealTransverseOn` turn real
+transversality of `gaussianDel` into the lower bound on the quantity,
+with a constant `C` and an error `O(k^(-1/2))`, absorbed for `k` large;
+the constant is absorbed by taking `p + 1` for `p` and `δ₀` with
+`log (1 / δ₀) ≥ 4 * C`, as `exists_pos_forall_mul_div_log_pow_le` does.
+
+**The globalization.** `exists_coloring_iteration_constants` and
+`exists_forall_le_sum_of_coloring` apply as they are: the second is
+stated for any pointwise quantity `Q`, here
+`Q v y = D.delTransversalityQuantity k v y`, the corrections
+`-D.quadraticPeakSection k x w` and the regions
+`(D.chart k x).symm '' closedBall 0 r₁`. What is specific to
+`transversalityQuantity` is redone for `Q`:
+
+- the net: `exists_separated_chart_cover_coloring` covers `M` by the
+  images of the closed unit balls, and `r₁ < 1`. Since `gaussianDel` is
+  not invariant under translations, the estimate is applied in the chart
+  at each centre, so the net must cover by balls of radius `r₁`. 25h
+  gives that lemma a cover radius `0 < r ≤ 1` as an argument, with the
+  same proof (the separation becomes a multiple of `r`), and moves its
+  one use, in `exists_isUniformlyTransverse`, to `r = 1`;
+- `exists_correction_del_of_separated`, the counterpart of
+  `exists_correction_of_separated`: all centres of one colour at once,
+  with `Q` at least `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)`
+  near the centres and dropping by at most `C₁ * δ` everywhere, by
+  `abs_delTransversalityQuantity_add_sub_le_jetNorm` and the bounds of
+  `quadraticPeakSection`. Its hypotheses are global bounds on the
+  `3`-jet of `s` and the `2`-jet of `∂̄ s`, which every partial sum of
+  the iteration keeps (the counterpart of
+  `exists_jetNorm_sum_affinePeakSection_le_of_subset`).
+
+**Lemma 14, in Lean.** In `Complement/Transversality/Global.lean`:
+
+```lean
+theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel
+    [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    [Nonempty ι] (hg) (hJ) (hα) (hρ₀ : 0 < ρ₀) {η₀ : ℝ} (hη₀ : 0 < η₀)
+    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₀ : D.IsAsymptoticallyHolomorphic s₀)
+    (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
+    ∃ s₁ : ∀ k : ℕ, Π y, PowerBundle P k y, D.IsAsymptoticallyHolomorphic s₁ ∧
+      (∃ η > 0, D.IsUniformlyTransverseDel η s₁) ∧
+      ∀ᶠ k in Filter.atTop, ∀ t ∈ Icc (0 : ℝ) 1, ∀ x : M,
+        η₀ / 2 ≤ transversalityQuantity J α k (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x
+```
+
+The last conjunct is the linear homotopy of Giroux's statement, with a
+threshold in `k` uniform in `t`; each `s₀ + t • (s₁ - s₀)` is
+asymptotically holomorphic by `IsAsymptoticallyHolomorphic.add` and
+`.const_smul`. Proof: `s₁ k = s₀ k - ∑ x ∈ S, D.quadraticPeakSection k x
+(w x)` over the net of 25h, by `exists_forall_le_sum_of_coloring` with
+`exists_correction_del_of_separated`, as `exists_isUniformlyTransverse`
+is proved, but starting from `s₀` instead of `0`. The sizes `δ j` of
+`exists_coloring_iteration_constants` satisfy
+`∑ j, C₁ * δ j ≤ b 0 ≤ δ₀ / 2`, so the `1`-jet of `s₁ - s₀` is at most
+`δ₀ / 2` everywhere when `C₁` is at least the constant of the sums of
+peak sections; with `δ₀ ≤ η₀`, `IsUniformlyTransverse.add_of_jetNorm_le`
+(and `jetNorm_smul` with `|t| ≤ 1`, uniformly in `t`) gives the last
+conjunct. The asymptotic holomorphy of `s₁` is that of the sums of peak
+sections with coefficients of norm at most `1`, as in
+`exists_isUniformlyTransverse`.
+
+Issue 26 (#3550) takes `s₁`, its two constants and Lemma 15 for it.
+Issue 29 (#3553) takes the homotopy: the zero sets of
+`s₀ + t • (s₁ - s₀)` form a smooth family of symplectic submanifolds
+(`IsUniformlyTransverse.eventually_zeroSet` for each `t`, with the bound
+uniform in `t`), so Remark 3 follows by *Hamiltonian flows*; that
+isotopy is built there, not here.
+
+**Lemma 15, in Lean.** In `Complement/Transversality/Zeros.lean`, for an
+asymptotically holomorphic `s` with `D.IsUniformlyTransverseDel η s`,
+`0 < η` and `0 < κ`:
+
+```lean
+theorem IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart
+    [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    (hg) (hJ) (hα) (hρ₀ : 0 < ρ₀) {η κ : ℝ} (hη : 0 < η) (hκ : 0 < κ)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
+    (ht : D.IsUniformlyTransverseDel η s) :
+    ∃ ρ₁ > 0, ∀ ρ > 0, ∀ᶠ k in Filter.atTop,
+      {a | J.oneZeroPart (powerConnection α k (s k) a) = 0}.Finite ∧
+      (∀ a b, J.oneZeroPart (powerConnection α k (s k) a) = 0 →
+        J.oneZeroPart (powerConnection α k (s k) b) = 0 → a ≠ b →
+        2 * ρ₁ ≤ rescaledDist I k a b) ∧
+      ∀ y, κ * ‖J.oneZeroPart (powerConnection α k (s k) y)‖ ≤
+          ‖J.zeroOnePart (powerConnection α k (s k) y)‖ →
+        ∃ a, J.oneZeroPart (powerConnection α k (s k) a) = 0 ∧
+          rescaledDist I k a y < ρ
+```
+
+Here $\Delta_k$ is the set of the first conjunct and $\Gamma_k$ the set
+of the hypothesis of the third; $B_k(a,\rho)$ is the ball of
+`rescaledDist I k` about `a`, which for `ρ ≤ ρ₁` are disjoint by the
+second conjunct. No new definition of $\Gamma_k$, $\Delta_k$ or the
+balls is made; issue 26 states its modification near $\Delta_k$ with the
+same sets. Steps:
+
+1. At `y ∈ Γ_k`, `‖D.delReading k y (s k) 0‖ ≤ κ⁻¹ * C * k ^ (-1/2)` by
+   `norm_delReading_zero` and the bound on `∂̄ s` of asymptotic
+   holomorphy (`norm_zeroOnePart_powerConnection_apply`), so it is less
+   than `η` for `k` large and `ht` gives the lower bound `η` on
+   `fderiv ℝ (D.delReading k y (s k)) 0`.
+2. On the ball of radius `1` of the chart at `y`, the derivative of
+   `D.delReading k y (s k)` is Lipschitz with a constant `c` uniform in
+   `k` and `y`, by the `3`-jet bound of asymptotic holomorphy carried
+   over the ball (`IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`)
+   and the bounds on the pushed-forward structure.
+3. Lemma 16 (`exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq`,
+   #10133), with `δ = η`, the radius `min 1 (η / (2 * c))` and
+   `finrank ℝ (StdSpace ι) = finrank ℝ (EuclideanSpace ℂ ι)`, gives a
+   zero `z_a` with `‖z_a‖ ≤ 2 η⁻¹ κ⁻¹ C k ^ (-1/2)`; `a =
+   (D.chart k y).symm z_a` is a zero of $\nabla's$ by
+   `delReading_eq_zero_iff`, and `rescaledDist I k a y < ρ` for `k`
+   large (`eventually_forall_rescaledDist_symm_le`).
+4. Separation: at a zero `a`, the same lemma in the chart at `a` makes
+   `0` the only zero in the ball of radius `min 1 (η / (2 * c))`; a zero
+   `b` with `rescaledDist I k a b < 2 * ρ₁` lies in the image of that
+   ball for `ρ₁` small, by the comparison of distances of
+   `RescaledChart.lean` (`IsComparisonRadius`,
+   `norm_le_sqrt_two_mul_rescaledDist_symm`), so `b = a`.
+5. Finiteness: a set whose distinct points are at rescaled distance at
+   least `2 * ρ₁` in a compact `M` is finite, by the counting of
+   `SeparatedNet.lean` (`exists_forall_card_le_of_le_rescaledDist`).
+
+Lemma 15 needs no homotopy and no correction, so it holds for every
+asymptotically holomorphic `s` with the predicate, not only for the
+`s₁` of Lemma 14.
+
+**Files and steps.**
+
+- 25h, `AsymptoticallyHolomorphic/SeparatedNet.lean`: the cover radius
+  as an argument of `exists_separated_chart_cover_coloring`, and its use
+  in `exists_isUniformlyTransverse` moved to radius `1`. 150 lines.
+- 25i, `AsymptoticallyHolomorphic/QuadraticPeakSection.lean`:
+  `peakFunction_mul₂`, `peakSection_mul₂`, `quadraticPeakSection`, its
+  reading, and the bounds and smoothness above. 400 lines.
+- 25j, `Weinstein/Complement/Transversality/Basic.lean`: `delReading`
+  with its lemmas, `delTransversalityQuantity`,
+  `IsUniformlyTransverseDel`, their API, and the stability under small
+  `C²` perturbations. 450 lines.
+- 25k, `Weinstein/Complement/Transversality/ChartChange.lean`:
+  `exists_le_delTransversalityQuantity_of_isRealTransverseOn` and
+  `delReading_mul_gaussian`. 400 lines.
+- 25l, `Weinstein/Complement/Transversality/LocalCorrection.lean`:
+  `exists_local_correction_del`. 350 lines.
+- 25m, `Weinstein/Complement/Transversality/Global.lean`:
+  `exists_correction_del_of_separated` and Lemma 14,
+  `IsUniformlyTransverse.exists_isUniformlyTransverseDel`. 450 lines.
+- 25n, `Weinstein/Complement/Transversality/Zeros.lean`: Lemma 15,
+  `IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`.
+  350 lines.
+
+25h builds on merged files only, 25i on 25f (for `quadraticPerturbation`),
+25j on 25e (for `IsRealTransverseOn`), 25k on 25e and 25j, 25l on 25g,
+25i and 25k, 25m on 25h and 25l, and 25n on 25j and #10133. Issue 25 is
+the union of 25m and 25n.
+
+No error against Giroux's paper was found in designing these steps.
 
 ## What the part uses
 
@@ -4003,7 +4325,14 @@ In this order; each is blocked by the ones listed. All are parts of
 | 25e | The Gaussian $(1,0)$-derivative, real transversality and the polynomial model | `Analysis/Complex/GaussianDel/Basic.lean` | — | 450 |
 | 25f | Nearly bad parameters lie near a rational image | `Analysis/Complex/GaussianDel/BadParameters.lean` | 25e | 450 |
 | 25g | The local step of Giroux's Lemma 14 | `Analysis/Complex/GaussianDel/Transverse.lean` | 25d, 25f | 300 |
-| 25 | Derivative transversality and local estimates | `Complement/Transversality.lean` | 24, 25g | 500 |
+| 25h | Separated nets of chart balls of any radius | `AsymptoticallyHolomorphic/SeparatedNet.lean` | — | 150 |
+| 25i | Quadratic peak sections | `AsymptoticallyHolomorphic/QuadraticPeakSection.lean` | 25f | 400 |
+| 25j | The reading of $\nabla's$ and its transversality quantity | `Complement/Transversality/Basic.lean` | 25e | 450 |
+| 25k | Changes of chart for the reading of $\nabla's$ | `Complement/Transversality/ChartChange.lean` | 25e, 25j | 400 |
+| 25l | The local correction for $\nabla's$ | `Complement/Transversality/LocalCorrection.lean` | 25g, 25i, 25k | 350 |
+| 25m | Giroux's Lemma 14 | `Complement/Transversality/Global.lean` | 25h, 25l | 450 |
+| 25n | Giroux's Lemma 15 | `Complement/Transversality/Zeros.lean` | 25j, #10133 | 350 |
+| 25 | Derivative transversality and local estimates | `Complement/Transversality/` | 25m, 25n | — |
 | 26 | The Weinstein domain of the complement | `Complement/Weinstein.lean` | 6, 22, 25 | 500 |
 | 27 | The Stein structure of the complement | `Complement/Stein.lean` | 21, 26 | 450 |
 | 28 | Giroux's theorem; second milestone | `Complement/Basic.lean` | 27 | 300 |
