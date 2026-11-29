@@ -299,9 +299,10 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
   have hXp : X p = 0 := hXf.eq_zero_iff.2 hpc
   -- The field read in `e` has derivative `A` at `e p`.
   have hAd : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X) A (e p) := by
-    rw [hA]
-    simpa [OpenPartialHomeomorph.extend_modelWithCornersSelf] using
+    have h :=
       ((hXs p).mdifferentiableAt (by simp)).hasFDerivAt_mpullback_extend_symm (by simp) he hpe
+    rw [e.extend_modelWithCornersSelf] at h
+    exact hA ▸ h
   -- In `e`, `p` is a nondegenerate critical point of `f ∘ e.symm`, with second derivative `B`.
   have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
     (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hpf
