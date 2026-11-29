@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.FixedP
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Principal
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Circle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Curvature
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed
 public import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
@@ -81,9 +82,10 @@ on every fibre: this is Weinstein's construction.
   fibre inclusion `v ↦ [x, v]`.
 * `SymplecticGeometry.eq_associatedForm_iff`: the associated form is the only two-form on
   `P ×_G F` whose pull-back to `P × F` is Weinstein's form.
-* `SymplecticGeometry.mpullback_associatedForm_fiberInclusionMap`: the associated form pulls back
-  to `σ` along the fibre inclusion of each chart of
-  `TauCeti.ManifoldTotalSpace.mapFiberAtlas`, which is `v ↦ [x, g⁻¹ • v]` for some `x` and `g`.
+* `SymplecticGeometry.restrictsTo_associatedForm`: the associated form restricts to `σ` along the
+  atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas`: it pulls back to `σ` along the fibre
+  inclusion of each chart over each point of its base set, which is `v ↦ [x, g⁻¹ • v]` for some
+  `x` and `g`.
 * `SymplecticGeometry.mpullback_chartedMk_left_associatedForm`,
   `SymplecticGeometry.mpullback_proj_mpullback_fixedPointSection_associatedForm`: for a point `v₀`
   fixed by `G`, the associated form pulls back along `x ↦ [x, v₀]`, and along the projection of
@@ -597,37 +599,33 @@ theorem mpullback_associatedForm_fiber {σ : SmoothTwoForm IF F}
 
 /-! ### The associated form along the atlas fibres and along fixed-point sections -/
 
-/-- The associated form **restricts to `σ` on the fibres of the atlas**: its pull-back along the
-fibre inclusion over `b` of the chart at `b` of `TauCeti.ManifoldTotalSpace.mapFiberAtlas` is `σ`.
-That inclusion is `v ↦ [p, g⁻¹ • v]` for a point `p` over `b` of coordinate `g`, and `σ` is
-invariant. -/
-theorem mpullback_associatedForm_fiberInclusionMap {σ : SmoothTwoForm IF F}
+/-- The associated form **restricts to `σ` on the fibres of the atlas**
+`TauCeti.ManifoldTotalSpace.mapFiberAtlas`: its pull-back along the fibre inclusion of each chart,
+over each point of the chart's base set, is `σ`. That inclusion is `v ↦ [p, g⁻¹ • v]` for a point
+`p` over that point and its coordinate `g` in the chart of `P`, and `σ` is invariant. -/
+theorem restrictsTo_associatedForm {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra IG G)} (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
     (hσG : ∀ g : G, SmoothForm.mpullback (fun v : F ↦ g • v)
       (ContMDiffSMul.contMDiff_const_smul (I := IG) g) σ = σ)
     {A : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) EG 1}
-    (hA : IsConnectionForm A) (b : B) :
-    SmoothForm.mpullback _
-      (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt
-          b).contMDiff_fiberInclusionMap
-        (ManifoldTotalSpace.isContMDiff_mapFiberAtlas.contMDiffOn_trivAt_symm b)
-        ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).mem_baseSet_trivAt b))
-      (associatedForm σ hμ hσG hA) = σ := by
-  obtain ⟨⟨_, p⟩, rfl⟩ := FiberBundle.surjective_proj G P b
-  set g := (trivializationAt G P _ ⟨_, p⟩).2
+    (hA : IsConnectionForm A) :
+    (ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).RestrictsTo σ
+      (associatedForm σ hμ hσG hA) := by
+  refine MapFiber.Atlas.restrictsTo_iff.2 fun b b' hb' ↦ ?_
+  obtain ⟨⟨_, p⟩, rfl⟩ := FiberBundle.surjective_proj G P b'
+  set g := (trivializationAt G P b ⟨_, p⟩).2
   set x := ManifoldTotalSpace.homeomorph G P ⟨_, p⟩
   have hg := ContMDiffSMul.contMDiff_const_smul (I := IG) (I' := IF) (n := ∞) (M := F) g⁻¹
   have hx := AssociatedBundle.contMDiff_chartedMk_right ∞ IB IG IF (F := F) x
   -- The fibre inclusion is `v ↦ [p, g⁻¹ • v]`.
   have hc : ⇑(((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt
-        _).fiberInclusionMap
-        ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).mem_baseSet_trivAt _)) =
+        b).fiberInclusionMap hb') =
       (fun v : F ↦ AssociatedBundle.chartedMk G F P (x, v)) ∘ fun v : F ↦ g⁻¹ • v :=
     funext fun v ↦ by
       rw [Function.comp_apply, AssociatedBundle.chartedMk_homeomorph,
-        ← AssociatedBundle.fiberInclusionMap_trivAt_mapFiberAtlas_smul p, smul_inv_smul]
-  refine (SmoothForm.mpullback_congr (I := IF) _ (hx.comp hg) hc _).trans ?_
-  rw [← SmoothForm.mpullback_mpullback _ _ hg hx, mpullback_associatedForm_fiber, hσG]
+        ← AssociatedBundle.fiberInclusionMap_trivAt_mapFiberAtlas_smul hb' p, smul_inv_smul]
+  rw [hc, ← SmoothForm.mpullback_eq_iff (hx.comp hg), ← SmoothForm.mpullback_mpullback _ _ hg hx,
+    mpullback_associatedForm_fiber, hσG]
 
 /-- The associated form **along a fixed point**, read on `P`: for a point `v₀` of `F` fixed by `G`,
 the pull-back of the associated form along `x ↦ [x, v₀]` is `μ(v₀)(F_A)`, the curvature `F_A` of
@@ -773,7 +771,9 @@ theorem IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm
     SmoothForm.coe_mpullback, RoughForm.mapCoeff_mapCoeff, RoughForm.mapCoeff_apply,
     mpullback_apply, ContinuousLinearMap.comp_apply, momentMapCLM_apply,
     SmoothBundleForm.smul_apply, ContinuousAlternatingMap.coe_smul, Pi.smul_apply, smul_eq_mul]
-  -- `toSpanSingleton ℝ ξ₀ c` is `c • ξ₀`, read in the model space, where `μ v₀` is not linear.
+  -- `toSpanSingleton ℝ ξ₀ c` is `c • ξ₀` for the scalar action of the model space
+  -- `EuclideanSpace ℝ (Fin 1)`, seen through the synonym `GroupLieAlgebra`, so `simp` does not
+  -- apply `map_smul` to it.
   exact ((μ v₀).map_smul _ circleLieGenerator).trans (mul_comm _ _)
 
 end SymplecticGeometry
