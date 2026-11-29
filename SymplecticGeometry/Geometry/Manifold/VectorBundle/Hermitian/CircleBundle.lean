@@ -98,7 +98,9 @@ through the fibre as `TauCeti.ManifoldTotalSpace Circle (Fiber ℂ F V ℂ)`; Ta
 frames over an open set is smooth into this bundle exactly when its unit vectors are smooth into
 the total space of `V` (`SymplecticGeometry.Bundle.contMDiffOn_circleFiber_iff`); the map that
 sends a frame to its unit vector is itself smooth
-(`SymplecticGeometry.Bundle.contMDiff_circleFiber_frame_one`). Hence the normalization
+(`SymplecticGeometry.Bundle.contMDiff_circleFiber_frame_one`), and so are the real coordinates
+`φ ↦ ⟪c • τ 1, φ 1⟫` of the frames against a smooth local family of frames `τ`
+(`SymplecticGeometry.Bundle.contMDiffOn_real_inner_smul_frame_one`). Hence the normalization
 `s / ‖s‖` of a smooth section `s` with no zero on an open set, as the family of
 frames `SymplecticGeometry.Bundle.normalizedFrame (s x)`, is smooth there
 (`SymplecticGeometry.Bundle.contMDiffOn_normalizedFrame`), and every point of the base has a
@@ -627,6 +629,29 @@ theorem contMDiffOn_circleFiber_iff {b : M → B} {U : Set M} (hU : IsOpen U)
     (⟨b m, σ m⟩ : TotalSpace Circle (Fiber ℂ F V ℂ)) hm.2
   rw [← hst] at key
   exact key
+
+/-- **The coordinates of a frame against a smooth local frame are smooth.** Let `τ` be a family of
+unitary frames of `V`, `C^n` on an open set `U` of the base as a map into the smooth principal
+`Circle`-bundle, and `c` a complex number. On the frames over `U`, the real function
+`φ ↦ ⟪c • τ (p φ) 1, φ 1⟫`, for the projection `p`, is `C^n`. For `c = 1` and `c = i`, these are
+the coordinates of `φ 1` in the real orthonormal pair `τ (p φ) 1`, `i • τ (p φ) 1`. -/
+theorem contMDiffOn_real_inner_smul_frame_one {U : Set B} (hU : IsOpen U)
+    {τ : ∀ x, Fiber ℂ F V ℂ x}
+    (hτ : ContMDiffOn I (I.prod (𝓡 1)) n
+      (fun x ↦ ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F V ℂ) ⟨x, τ x⟩) U) (c : ℂ) :
+    ContMDiffOn (I.prod (𝓡 1)) 𝓘(ℝ) n
+      (fun φ : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) ↦
+        ⟪c • (τ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj).frame 1,
+          ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ)
+      ((fun φ : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) ↦
+        ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj) ⁻¹' U) := by
+  have hp : ContMDiff (I.prod (𝓡 1)) I n
+      (fun φ : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) ↦
+        ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj) :=
+    ManifoldTotalSpace.contMDiff_proj _ _ _ I (𝓡 1)
+  have hu := (contMDiffOn_circleFiber_iff (b := id) hU τ).1 hτ
+  exact ((contMDiffOn_const (c := c)).smul_totalSpace hu |>.comp hp.contMDiffOn
+    fun _ h ↦ h).inner_bundle contMDiff_circleFiber_frame_one.contMDiffOn
 
 /-- **The normalization of a smooth nonvanishing section is a smooth section of the circle
 bundle.** If `s` is a `C^n` family of vectors of `V (b m)` with no zero on an open set `U`, the
