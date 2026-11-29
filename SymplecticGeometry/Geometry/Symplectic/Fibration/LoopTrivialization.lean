@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.OfContMDiff
+import SymplecticGeometry.Geometry.Diffeomorphism.SmoothFamily
 import TauCeti.Algebra.Order.ToIntervalMod
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
@@ -111,11 +112,10 @@ argument. This follows the proof of
 transport curve (`apply_transportBack_symm`), which is horizontal, and the chain rule gives the
 claim.
 
-`contMDiffOn_inv_diffeomorphIn` applies Tau Ceti's `Diffeomorph.contMDiff_symm_family` to the
-readings as a family over the open set of `ℝ × F` where they are defined, seen as a manifold, and
-comes back to `ℝ × F` by `contMDiffAt_subtype_iff`. `diffeomorphIn_mul_inv_mem_isotopyStabilizer`
-applies the library's `TauCeti.SmoothForm.mul_inv_mem_isotopyStabilizer_of_contMDiffOn` to the
-readings.
+`contMDiffOn_inv_diffeomorphIn` applies the library's
+`Diffeomorph.contMDiffOn_inv_apply_of_isOpen` to the readings, over the open set of times at
+which `γ` lies in the base set of `e`. `diffeomorphIn_mul_inv_mem_isotopyStabilizer` applies the
+library's `TauCeti.SmoothForm.mul_inv_mem_isotopyStabilizer_of_contMDiffOn` to the readings.
 
 ## References
 
@@ -459,12 +459,10 @@ theorem exists_mem_diffeomorphStabilizer_apply_snd
     (ht : γ t ∈ e.baseSet) :
     ∃ φ ∈ SmoothForm.diffeomorphStabilizer σ, ∀ v, (e (Φ (t, v))).2 = φ v := by
   have hb := A.mem_baseSet_trivAt (γ t)
-  obtain ⟨ψ, hψ, hψe⟩ := Bundle.Trivialization.coordChangeMem_iff.1 he (γ t) (γ t) ht hb
-  refine ⟨ψ⁻¹ * hΦ.diffeomorph t (γ t) hb,
-    mul_mem (inv_mem hψ) (hΦ.diffeomorph_mem t (γ t) hb), fun v ↦ ?_⟩
-  rw [Diffeomorph.coe_mul, comp_apply, Diffeomorph.inv_def, diffeomorph_apply,
-    ← e.coordChange_apply_snd (A.trivAt (γ t)) (p := Φ (t, v)) ((hΦ.proj_apply t v).symm ▸ ht),
-    hΦ.proj_apply, ← hψe, Diffeomorph.symm_apply_apply]
+  obtain ⟨ψ, hψ, hψe⟩ := he.exists_mem_coe_eq_coordChange_trivAt (γ t) hb ht
+  refine ⟨ψ * hΦ.diffeomorph t (γ t) hb, mul_mem hψ (hΦ.diffeomorph_mem t (γ t) hb), fun v ↦ ?_⟩
+  rw [Diffeomorph.coe_mul, comp_apply, hψe, diffeomorph_apply, ← hΦ.proj_apply t v,
+    Bundle.Trivialization.coordChange_apply_snd _ _ (hΦ.proj_apply t v ▸ hb)]
 
 /-- The slice of a symplectic trivialization `Φ` at time `t`, read in a trivialization `e` of
 `proj` whose coordinate changes with the charts of `A` preserve `σ` and whose base set contains
@@ -524,28 +522,17 @@ theorem contMDiffOn_inv_diffeomorphIn [CompleteSpace EF] [BoundarylessManifold I
     (hψ : ∀ t (ht : γ t ∈ e.baseSet), ψ t = hΦ.diffeomorphIn he.coordChangeMem t ht) :
     ContMDiffOn (𝓘(ℝ, ℝ).prod IF) IF ∞ (fun p : ℝ × F ↦ (ψ p.1)⁻¹ p.2)
       ((γ ⁻¹' e.baseSet) ×ˢ univ) := by
-  have hU : (γ ⁻¹' e.baseSet) ×ˢ (univ : Set F) = Φ ⁻¹' e.source := by
-    ext p
-    simp [e.mem_source, hΦ.proj_apply]
-  let U : TopologicalSpace.Opens (ℝ × F) :=
-    ⟨Φ ⁻¹' e.source, e.open_source.preimage hΦ.contMDiff.continuous⟩
-  have hzU (x : U) : (x : ℝ × F) ∈ (γ ⁻¹' e.baseSet) ×ˢ univ := by
-    rw [hU]
-    exact x.property
-  -- The readings form a smooth family over the open set `U`, so their inverses do too.
-  have hfam : ContMDiff ((𝓘(ℝ, ℝ).prod IF).prod IF) IF ∞
-      fun z : U × F ↦ ψ (z.1 : ℝ × F).1 z.2 := by
-    refine ((hΦ.contMDiffOn_diffeomorphIn he).comp_contMDiff
-      (((contMDiff_fst.comp contMDiff_subtypeVal).comp contMDiff_fst).prodMk contMDiff_snd)
-      fun z ↦ ⟨(hzU z.1).1, mem_univ _⟩).congr fun z ↦ ?_
-    simp [hψ _ (hzU z.1).1]
-  have hinv := Diffeomorph.contMDiff_symm_family (f := fun x : U ↦ ψ (x : ℝ × F).1) hfam (by simp)
-  have hU' : ContMDiff (𝓘(ℝ, ℝ).prod IF) IF ∞ fun x : U ↦ (ψ (x : ℝ × F).1)⁻¹ (x : ℝ × F).2 :=
-    hinv.comp (contMDiff_id.prodMk (contMDiff_snd.comp contMDiff_subtypeVal))
-  intro p hp
-  rw [hU] at hp
-  exact (contMDiffAt_subtype_iff (U := U) (f := fun p : ℝ × F ↦ (ψ p.1)⁻¹ p.2)
-    (x := ⟨p, hp⟩)).1 (hU' ⟨p, hp⟩) |>.contMDiffWithinAt
+  rcases isEmpty_or_nonempty F with hF | ⟨⟨v₀⟩⟩
+  · exact fun p _ ↦ isEmptyElim p.2
+  -- The set of times over the base set of `e` is the slice of `Φ ⁻¹' e.source` at `v₀`.
+  have hopen : IsOpen (γ ⁻¹' e.baseSet) := by
+    have h : γ ⁻¹' e.baseSet = (fun t ↦ (t, v₀)) ⁻¹' (Φ ⁻¹' e.source) := by
+      ext t
+      simp [e.mem_source, hΦ.proj_apply]
+    rw [h]
+    exact (e.open_source.preimage hΦ.contMDiff.continuous).preimage (by fun_prop)
+  refine Diffeomorph.contMDiffOn_inv_apply_of_isOpen hopen (by simp) ?_
+  exact (hΦ.contMDiffOn_diffeomorphIn he).congr fun p hp ↦ by simp [hψ _ hp.1]
 
 omit he in
 /-- **The isotopy condition over an interval.** If `γ` maps the interval between `s` and `t`
