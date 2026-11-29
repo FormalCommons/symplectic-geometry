@@ -12,7 +12,9 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.F
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 
 /-!
 # Changes of chart for the reading of `∂ s`
@@ -454,15 +456,16 @@ theorem fderiv_delReading_apply_eq_frameChange_smul [I.Boundaryless]
     ((D.contDiffAt_chartTransition (n := 2) hws).fderiv_right (m := 1) (by norm_num)
       ).differentiableAt one_ne_zero
   have hτ : DifferentiableAt ℝ τ w := D.differentiableAt_chartTransition hws
-  have hL := (hℓ.hasFDerivAt.comp w hτ.hasFDerivAt).clm_comp hdτ.hasFDerivAt
+  have hL := hasFDerivAt_comp_clm_comp_fderiv hℓ hτ hdτ
   have hg := (D.differentiableAt_frameChange hk hw).hasFDerivAt.smul (T.hasFDerivAt.comp w hL)
-  -- `hg` is about `e • (T ∘ (ℓ ∘ τ) ∘L dτ)`; restate it for the pointwise form of `hu`.
+  -- `hg` is about `e • (T ∘ fun w' ↦ ℓ (τ w') ∘L dτ_w')`; restate it for the pointwise form of
+  -- `hu`.
   replace hg : HasFDerivAt (fun w' ↦ D.frameChange k x y w' • T (ℓ (τ w') ∘L fderiv ℝ τ w')) _ w :=
     hg
   rw [hu.fderiv_eq, hg.fderiv]
   simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply,
-    ContinuousLinearMap.comp_apply, ContinuousLinearMap.compL_apply,
-    ContinuousLinearMap.flip_apply, Function.comp_apply]
+    ContinuousLinearMap.comp_apply, Function.comp_apply, ContinuousLinearMap.compL_apply,
+    ContinuousLinearMap.flip_apply]
 
 /-- **The derivative of `∂ s` at `z` read through the chart at the centre.** On a boundaryless
 manifold, let `α` be a connection form, `J` compatible with `σ` and `ρ₀ > 0`. There is `K ≥ 0`
@@ -514,7 +517,7 @@ theorem exists_norm_fderiv_delReading_le_fderiv_modelDelWith_chart_symm [I.Bound
     D.norm_fderiv_chartTransition_chart_symm_le hk (hcmp hk x) hzt hz₁
   have hτj := hCτ hk hzD hdτ1
   have hdτ2 : ‖fderiv ℝ (fderiv ℝ τ') z‖ ≤ Cτ := by
-    rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]
+    rw [TauCeti.norm_fderiv_fderiv]
     exact hτj 2 (by norm_num) le_rfl
   have hde : ‖fderiv ℝ e z‖ ≤ 2 * Ce := by
     have h := hCe hk hzD fun j hj1 hj2 ↦ hτj j hj1 hj2
