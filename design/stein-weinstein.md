@@ -3779,11 +3779,11 @@ derivative more, which peak sections and the sections of part 64 have.
 **Steps.**
 
 1. *Rational images lie on hypersurfaces.* For `N : ι → MvPolynomial σ K`
-   and `q : MvPolynomial σ K` over an infinite field, with
+   and `q : MvPolynomial σ K` over any field, with
    `card ι = card σ + 1` and degrees at most `d`, there is a nonzero `Q`
    of degree at most `(card σ + 2)! * (d + 1) ^ (card σ + 1)` with
    `Q (N x / q x) = 0` wherever `q x ≠ 0`. Proof: apply
-   `exists_mvPolynomial_ne_zero_eval_eq_zero` to the `card ι + 1`
+   `exists_mvPolynomial_ne_zero_aeval_eq_zero` to the `card ι + 1`
    polynomials `λ • N i`, `λ • q` in the variables `Option σ`, take a
    nonzero homogeneous component (`MvPolynomial.homogeneousComponent`),
    and set its last variable to `1`.
