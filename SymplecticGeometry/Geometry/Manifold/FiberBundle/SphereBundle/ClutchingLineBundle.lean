@@ -238,14 +238,13 @@ theorem exists_diffeomorph_clutchingSphere_add_two (n : ℤ)
     (hφ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) ∞ φ.coord (range φ))
     [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ n).Fiber]
     [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ (n + 2)).Fiber] :
-    ∃ Φ : ManifoldTotalSpace (OnePoint ℂ)
-        (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ n).Fiber ℂ) (OnePoint ℂ))
-        ≃ₘ⟮𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ), 𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)⟯
-      ManifoldTotalSpace (OnePoint ℂ)
-        (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ (n + 2)).Fiber ℂ)
-          (OnePoint ℂ)),
-      ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
-        ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+    ManifoldTotalSpace.DiffeomorphicOver (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) ∞
+      (OnePoint ℂ)
+      (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ n).Fiber ℂ) (OnePoint ℂ))
+      (OnePoint ℂ)
+      (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ (n + 2)).Fiber ℂ)
+        (OnePoint ℂ)) := by
+  simp only [ManifoldTotalSpace.diffeomorphicOver_iff, ManifoldTotalSpace.isOverBase_iff]
   have := isContMDiff_clutchingLineBundle (n := ∞) n hφ
   have := isContMDiff_clutchingLineBundle (n := ∞) (n + 2) hφ
   obtain ⟨H, hH₀, hH₁, -, hH, hH'⟩ := exists_homotopy_circleMobiusHom_zpow_add_two n
@@ -253,11 +252,11 @@ theorem exists_diffeomorph_clutchingSphere_add_two (n : ℤ)
   set A := φ '' {z | 1 / 2 < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1}
   have hAt (k : ℤ) : A ⊆ (clutchingLineBundle φ k).baseSet true := by
     rintro _ ⟨z, hz, rfl⟩
-    rw [baseSet_twoChartCore_true]
+    rw [baseSet_clutchingLineBundle_true]
     exact φ.apply_mem_openDisc_iff.2 hz.2
   have hAf (k : ℤ) : A ⊆ (clutchingLineBundle φ k).baseSet false := by
     rintro _ ⟨z, hz, rfl⟩
-    rw [baseSet_twoChartCore_false]
+    rw [baseSet_clutchingLineBundle_false]
     rintro ⟨w, hw, hwz⟩
     rw [φ.injective hwz] at hw
     exact absurd hz.1 (not_lt.2 hw)
@@ -277,11 +276,11 @@ theorem exists_diffeomorph_clutchingSphere_add_two (n : ℤ)
   have hD (k : ℤ) [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ k).Fiber]
       [(clutchingLineBundle φ k).IsContMDiff 𝓘(ℝ, EM) ∞] :
       φ '' {z | ‖(z : ℂ)‖ < 1} ⊆ (clutchingSphereTrivialization φ k true).baseSet := by
-    rw [baseSet_clutchingSphereTrivialization, baseSet_twoChartCore_true, φ.openDisc_def]
+    rw [baseSet_clutchingSphereTrivialization, baseSet_clutchingLineBundle_true, φ.openDisc_def]
   have hU (k : ℤ) [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ k).Fiber]
       [(clutchingLineBundle φ k).IsContMDiff 𝓘(ℝ, EM) ∞] :
       (φ '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ ⊆ (clutchingSphereTrivialization φ k false).baseSet := by
-    rw [baseSet_clutchingSphereTrivialization, baseSet_twoChartCore_false]
+    rw [baseSet_clutchingSphereTrivialization, baseSet_clutchingLineBundle_false]
   -- On the collar, the coordinate changes are the rotations by `e^{ikθ}`.
   have hcoord (k : ℤ) [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ k).Fiber]
       [(clutchingLineBundle φ k).IsContMDiff 𝓘(ℝ, EM) ∞] {x : M} (hx : x ∈ A)
@@ -328,38 +327,32 @@ theorem exists_diffeomorph_clutchingSphere_of_modEq
     (hφ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) ∞ φ.coord (range φ))
     [∀ k, ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ k).Fiber]
     {k k' : ℤ} (h : k ≡ k' [ZMOD 2]) :
-    ∃ Φ : ManifoldTotalSpace (OnePoint ℂ)
-        (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k).Fiber ℂ) (OnePoint ℂ))
-        ≃ₘ⟮𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ), 𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)⟯
-      ManifoldTotalSpace (OnePoint ℂ)
-        (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k').Fiber ℂ) (OnePoint ℂ)),
-      ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
-        ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+    ManifoldTotalSpace.DiffeomorphicOver (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) ∞
+      (OnePoint ℂ)
+      (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k).Fiber ℂ) (OnePoint ℂ))
+      (OnePoint ℂ)
+      (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k').Fiber ℂ) (OnePoint ℂ)) := by
   -- Upwards, by steps of two.
   have hup (m : ℕ) : ∀ k k' : ℤ, k' = k + 2 * m →
-      ∃ Φ : ManifoldTotalSpace (OnePoint ℂ)
-          (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k).Fiber ℂ) (OnePoint ℂ))
-          ≃ₘ⟮𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ), 𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)⟯
-        ManifoldTotalSpace (OnePoint ℂ)
-          (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k').Fiber ℂ) (OnePoint ℂ)),
-        ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
-          ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+      ManifoldTotalSpace.DiffeomorphicOver (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) ∞
+        (OnePoint ℂ)
+        (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k).Fiber ℂ) (OnePoint ℂ))
+        (OnePoint ℂ)
+        (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k').Fiber ℂ)
+          (OnePoint ℂ)) := by
     induction m with
     | zero =>
       intro k k' hk
       obtain rfl : k' = k := by simpa using hk
-      exact ⟨Diffeomorph.refl _ _ _, fun _ ↦ rfl⟩
+      exact .refl _ _ _ _
     | succ m ih =>
       intro k k' hk
-      obtain ⟨Φ₁, hΦ₁⟩ := ih k (k + 2 * m) rfl
-      obtain ⟨Φ₂, hΦ₂⟩ := exists_diffeomorph_clutchingSphere_add_two φ (k + 2 * m) hφ
       obtain rfl : k' = k + 2 * m + 2 := by rw [hk]; push_cast; ring
-      exact ⟨Φ₁.trans Φ₂, fun y ↦ by rw [Diffeomorph.coe_trans, Function.comp_apply, hΦ₂, hΦ₁]⟩
+      exact (ih k _ rfl).trans (exists_diffeomorph_clutchingSphere_add_two φ (k + 2 * m) hφ)
   obtain ⟨m, hm⟩ := Int.modEq_iff_dvd.1 h
   rcases Int.eq_nat_or_neg m with ⟨j, rfl | rfl⟩
   · exact hup j k k' (by linarith)
-  · obtain ⟨Φ, hΦ⟩ := hup j k' k (by linarith)
-    exact ⟨Φ.symm, fun y ↦ by rw [← hΦ, Diffeomorph.apply_symm_apply]⟩
+  · exact (hup j k' k (by linarith)).symm
 
 end AddTwo
 

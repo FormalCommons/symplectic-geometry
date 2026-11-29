@@ -919,11 +919,9 @@ theorem exists_diffeomorph_associatedBundle_of_chernNumber_eq
         (finrank_euclideanSpace_fin (n := 2)) F V =
       chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) F' V') :
-    ∃ Φ : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
-        ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯
-      ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F' V' ℂ) (OnePoint ℂ)),
-      ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
-        ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+    ManifoldTotalSpace.DiffeomorphicOver ((𝓡 2).prod 𝓘(ℝ, ℂ)) ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞
+      (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
+      (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F' V' ℂ) (OnePoint ℂ)) := by
   have : FiniteDimensional ℂ F := Module.finite_of_finrank_eq_succ (Fact.out (p := _ = 1))
   have : FiniteDimensional ℝ F := Module.Finite.trans ℂ F
   have : FiniteDimensional ℂ F' := Module.finite_of_finrank_eq_succ (Fact.out (p := _ = 1))
@@ -941,10 +939,12 @@ theorem exists_diffeomorph_associatedBundle_of_chernNumber_eq
     rw [← SymplecticSurfaceBundle.hermitian_form_apply,
       ← SymplecticSurfaceBundle.hermitian_form_apply]
     exact Φ.form_apply_toFun x v w
-  refine ⟨AssociatedBundle.diffeomorphOfEquivariant (IF := 𝓘(ℝ, ℂ)) (MonoidHom.id Circle)
+  refine ManifoldTotalSpace.diffeomorphicOver_iff.2
+    ⟨AssociatedBundle.diffeomorphOfEquivariant (IF := 𝓘(ℝ, ℂ)) (MonoidHom.id Circle)
     (symplecticFrameMap F' fun x ↦ (Φ.toFun x : V x →ₗ[ℝ] V' x))
     (fun b p g ↦ symplecticFrameMap_op_circle_smul hΨ b g p)
-    (contMDiff_symplecticFrameMap hΨ Φ.contMDiff) fun _ _ ↦ rfl, fun y ↦ ?_⟩
+    (contMDiff_symplecticFrameMap hΨ Φ.contMDiff) fun _ _ ↦ rfl,
+    ManifoldTotalSpace.isOverBase_iff.2 fun y ↦ ?_⟩
   obtain ⟨z, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective y
   rw [AssociatedBundle.diffeomorphOfEquivariant_apply, Homeomorph.symm_apply_apply,
     Homeomorph.symm_apply_apply]
@@ -1126,27 +1126,23 @@ theorem associatedSphereBundle_iso_of_chernNumber_modEq
         (finrank_euclideanSpace_fin (n := 2)) F V ≡
       chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) F' V' [ZMOD 2]) :
-    ∃ Φ : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
-        ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯
-      ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F' V' ℂ) (OnePoint ℂ)),
-      ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
-        ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+    ManifoldTotalSpace.DiffeomorphicOver ((𝓡 2).prod 𝓘(ℝ, ℂ)) ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞
+      (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
+      (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F' V' ℂ) (OnePoint ℂ)) := by
   -- Pass to the clutching line bundles of `ruledSurfaceDisc S` with the same numbers.
-  obtain ⟨Φ₁, hΦ₁⟩ := exists_diffeomorph_associatedBundle_of_chernNumber_eq (F := F) (V := V)
+  have h₁ := exists_diffeomorph_associatedBundle_of_chernNumber_eq (F := F) (V := V)
     (F' := ℂ) (V' := (clutchingLineBundle (ruledSurfaceDisc S) (chernNumber
       (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) F V)).Fiber)
     (chernNumber_clutchingLineBundle _ _).symm
-  obtain ⟨Φ₃, hΦ₃⟩ := exists_diffeomorph_associatedBundle_of_chernNumber_eq (F' := F') (V' := V')
+  have h₃ := exists_diffeomorph_associatedBundle_of_chernNumber_eq (F' := F') (V' := V')
     (F := ℂ) (V := (clutchingLineBundle (ruledSurfaceDisc S) (chernNumber
       (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) F' V')).Fiber)
     (chernNumber_clutchingLineBundle _ _)
-  obtain ⟨Φ₂, hΦ₂⟩ := Bundle.exists_diffeomorph_clutchingSphere_of_modEq (ruledSurfaceDisc S)
+  have h₂ := Bundle.exists_diffeomorph_clutchingSphere_of_modEq (ruledSurfaceDisc S)
     (contMDiffOn_coord_ruledSurfaceDisc S) h
-  exact ⟨(Φ₁.trans Φ₂).trans Φ₃, fun y ↦ by
-    rw [Diffeomorph.coe_trans, Function.comp_apply, Diffeomorph.coe_trans, Function.comp_apply,
-      hΦ₃, hΦ₂, hΦ₁]⟩
+  exact (h₁.trans h₂).trans h₃
 
 end ModEqChernNumber
 
