@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 public import TauCeti.Geometry.Manifold.Orientation.Sign
 public import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
+import SymplecticGeometry.LinearAlgebra.ComplexStructure.Orientation
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.RestrictScalars
@@ -231,23 +232,19 @@ theorem apply_pos_of_isPositiveAt_complexCurveOrientation (h : finrank ℂ E = 1
     {φ : RoughForm 𝓘(ℝ, E) M ℝ 2} {x : M}
     (hφ : (complexCurveOrientation E M h).IsPositiveAt φ x) {v : E} (hv : v ≠ 0) :
     0 < φ x ![(v : TangentSpace 𝓘(ℝ, E) x), (Complex.I • v : E)] := by
-  let b : Basis (Fin 1) ℂ E := basisOfLinearIndependentOfCardEqFinrank
-    ((linearIndependent_unique_iff (v := fun _ : Fin 1 ↦ v)).2 hv) (by simp [h])
-  let c : Basis (Fin 2) ℝ E := b.complexToReal.reindex (complexRealIndexEquiv 1)
-  have hc : ⇑c = ![v, Complex.I • v] := by
-    rw [Module.Basis.coe_complexToReal_reindex_complexRealIndexEquiv]
-    funext j
-    fin_cases j
-    · simpa [b, show complexRealIndexEquiv 1 (0, 0) = 0 from
-        Fin.ext (by rw [complexRealIndexEquiv_apply_val]; rfl)] using
-        complexToRealFamily_complexRealIndexEquiv (⇑b) 0 0
-    · simpa [b, show complexRealIndexEquiv 1 (0, 1) = 1 from
-        Fin.ext (by rw [complexRealIndexEquiv_apply_val]; rfl)] using
-        complexToRealFamily_complexRealIndexEquiv (⇑b) 0 1
-  have ho : c.orientation =
-      Orientation.reindex ℝ E (finCongr (by rw [h])) (complexOrientation E) := by
-    rw [← b.complexOrientation_eq_reindex h.symm, Module.Basis.orientation_reindex]
-  have := hφ.apply_pos (c := c) (by rw [orientationAt_complexCurveOrientation]; exact ho)
+  have hli : LinearIndependent ℝ ![v, Complex.I • v] := by
+    refine LinearIndependent.pair_iff.2 fun a b hab ↦ ?_
+    have h0 : ((a : ℂ) + b * Complex.I) • v = 0 := by
+      rw [add_smul, mul_smul, Complex.coe_smul, Complex.coe_smul]
+      exact hab
+    have h0 := (smul_eq_zero.1 h0).resolve_right hv
+    exact ⟨by simpa using congrArg Complex.re h0, by simpa using congrArg Complex.im h0⟩
+  let c : Basis (Fin 2) ℝ E := basisOfLinearIndependentOfCardEqFinrank hli
+    (by rw [Fintype.card_fin, finrank_real_of_complex, h])
+  have hc : ⇑c = ![v, Complex.I • v] := coe_basisOfLinearIndependentOfCardEqFinrank _ _
+  have := hφ.apply_pos (c := c) (by
+    rw [orientationAt_complexCurveOrientation]
+    exact c.orientation_eq_complexOrientation_of_apply_one_eq_I_smul h (by simp [hc]))
   convert this using 2
   exact hc.symm
 
