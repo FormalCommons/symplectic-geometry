@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
@@ -13,7 +14,9 @@ public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow
 import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
+import SymplecticGeometry.Geometry.Manifold.Morse.SuperlevelDisc
 import SymplecticGeometry.Topology.FiberBundle.Basic
+import TauCeti.Geometry.Manifold.Morse.Generic.Basic
 import TauCeti.Topology.Maps.Proper.Basic
 
 /-!
@@ -73,6 +76,12 @@ empty, to a level above its maximum: the band step crosses the bands without cri
 the step across one critical level crosses a thin band around each critical value, isolated by
 `TauCeti.IsMorse.exists_criticalPoints_inter_preimage_Icc_subset`.
 
+On a compact surface with a homological orientation, the sets `D i` can be coordinate discs
+(`SymplecticGeometry.CoordinateDisc`), the form in which `SphereBundle/Gluing.lean` glues
+bundles: those of `TauCeti.IsMorse.exists_superlevel_coordinateDiscs`, one around each local
+maximum of a Morse function given by `TauCeti.exists_isMorse`, with each closed disc inside the
+base set of a chart of `A` (`SymplecticGeometry.exists_coordinateDiscs_trivialization_compl`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_trivialization_sublevel_diff`: the band step.
@@ -82,6 +91,9 @@ the step across one critical level crosses a thin band around each critical valu
   critical level whose critical points off the sets `D i` have index `0` or `1`.
 * `SymplecticGeometry.exists_trivialization_compl_discs`: triviality over a neighbourhood of the
   complement of the sets `D i`, for a Morse function on a compact surface.
+* `SymplecticGeometry.exists_coordinateDiscs_trivialization_compl`: finitely many disjoint
+  coordinate discs, each inside a chart of `A`, with a trivialization over the complement of
+  their open discs.
 
 ## References
 
@@ -514,6 +526,61 @@ theorem exists_trivialization_compl_discs [CompactSpace B] [IsManifold 𝓘(ℝ,
   exact ⟨e, fun x hx ↦ heb ⟨mem_Iic.2 ((hb (mem_range_self x)).trans (by linarith)), hx⟩, he⟩
 
 end CriticalLevel
+
+section CoordinateDiscs
+
+open TauCeti
+
+variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [I.Boundaryless] [T2Space M]
+  [FiniteDimensional ℝ EZ] [IZ.Boundaryless] [T2Space Z] [CompactSpace Z] [IsManifold IZ ∞ Z]
+
+/-- **Coordinate discs with a trivialization over their complement.** Let `p : M → B` have a
+smooth atlas `A` with compact fibre `Z` and structure group `K`, a path-connected clopen set of
+diffeomorphisms of `Z` for the weak Whitney topology, such as `SymplecticGeometry.diffPlus` for
+an oriented $S^2$-bundle, over a nonempty compact surface `B` with a homological orientation `o`.
+Then there are finitely many coordinate discs `φ i` for `o`, whose coordinates are smooth on
+their images and whose closed discs are pairwise disjoint, points `b i` such that the closed disc
+of `φ i` lies in the base set of the chart `A.trivAt (b i)`, and a trivialization of `p` over a
+set containing the complement of the open discs, smooth with a smooth inverse for the smooth
+structure of `B`, and with coordinate changes with the charts of `A` in `K`. -/
+theorem exists_coordinateDiscs_trivialization_compl {EB B : Type} [NormedAddCommGroup EB]
+    [InnerProductSpace ℝ EB] [FiniteDimensional ℝ EB] [TopologicalSpace B] [ChartedSpace EB B]
+    [CompactSpace B] [IsManifold 𝓘(ℝ, EB) ∞ B] [T2Space B] [Nonempty B]
+    (hdim : Module.finrank ℝ EB = 2) (o : HomologicalOrientation B EB 2) {p : M → B}
+    {A : TauCeti.MapFiber.Atlas Z p} (hA : A.IsContMDiff ∞ 𝓘(ℝ, EB) IZ I)
+    (hAK : A.HasStructureGroup K) (hKc : IsClopen (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z)))
+    (hKp : IsPathConnected (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z))) :
+    ∃ (ι : Type) (_ : Finite ι) (φ : ι → CoordinateDisc o) (b : ι → B),
+      (∀ i, ContMDiffOn 𝓘(ℝ, EB) 𝓘(ℝ, ℂ) ∞ (φ i).coord (range (φ i))) ∧
+      Pairwise (Disjoint on fun i ↦ (φ i).disc) ∧ (∀ i, (φ i).disc ⊆ (A.trivAt (b i)).baseSet) ∧
+      ∃ e₀ : Trivialization Z p, (⋃ i, (φ i).openDisc)ᶜ ⊆ e₀.baseSet ∧
+        e₀.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A K := by
+  obtain ⟨f, hf⟩ := exists_isMorse (I := 𝓘(ℝ, EB)) (M := B)
+  obtain ⟨φ, r, hdisj, hφ⟩ := hf.exists_superlevel_coordinateDiscs hdim o
+    (U := fun x ↦ (A.trivAt x).baseSet)
+    fun x ↦ (A.trivAt x).open_baseSet.mem_nhds (A.mem_baseSet_trivAt x)
+  choose _ hφ0 hcoord _ hcl hU hgt hfr hcrit using hφ
+  have : Finite ↥(criticalPoints 𝓘(ℝ, EB) f ∩
+      {q | manifoldMorseIndex 𝓘(ℝ, EB) f q = Module.finrank ℝ EB}) :=
+    (hf.finite_criticalPoints.subset inter_subset_left).to_subtype
+  -- The centre of each disc lies in its open disc.
+  have hmem i : (i : B) ∈ (φ i).openDisc := hφ0 i ▸ (φ i).apply_zero_mem_openDisc
+  have hcrit' : ∀ x ∈ criticalPoints 𝓘(ℝ, EB) f, x ∉ ⋃ i, (φ i).openDisc →
+      x ∉ closure (⋃ i, (φ i).openDisc) ∧ manifoldMorseIndex 𝓘(ℝ, EB) f x ≠ 2 := by
+    refine fun x hx hxD ↦ ⟨fun hxc ↦ ?_, fun h2 ↦ ?_⟩
+    · -- A critical point in a closed disc is its centre, which lies in the open disc.
+      rw [closure_iUnion_of_finite, mem_iUnion] at hxc
+      obtain ⟨i, hi⟩ := hxc
+      rw [hcl i] at hi
+      exact hxD (mem_iUnion.2 ⟨i, hcrit i x hi hx ▸ hmem i⟩)
+    · -- A critical point of index `2` is the centre of a disc.
+      exact hxD (mem_iUnion.2 ⟨⟨x, hx, hdim ▸ h2⟩, hmem _⟩)
+  obtain ⟨e₀, he₀b, he₀⟩ := exists_trivialization_compl_discs hdim hA hAK hKc hKp hf
+    (D := fun i ↦ (φ i).openDisc) (fun i ↦ (φ i).isOpen_openDisc) hgt
+    (fun i z hz ↦ (hfr i z hz).le) hcrit'
+  exact ⟨_, inferInstance, φ, fun i ↦ i, hcoord, hdisj, hU, e₀, he₀b, he₀⟩
+
+end CoordinateDiscs
 
 end SymplecticGeometry
 
