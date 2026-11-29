@@ -8,7 +8,9 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import TauCeti.Analysis.Calculus.ContDiff.Prod
+import TauCeti.Analysis.Calculus.ParametricFDeriv
 
 /-!
 # Smoothness of the partial derivatives of a map on a product
@@ -23,6 +25,11 @@ import TauCeti.Analysis.Calculus.ContDiff.Prod
   then for `a ∈ s` the slice `f a` is `Cⁿ` on `t`, and for `b ∈ t` the slice `a ↦ f a b` is `Cⁿ`
   on `s`. These are the smooth counterparts of Mathlib's `ContinuousOn.uncurry_left` and
   `ContinuousOn.uncurry_right`, and take their arguments in the same way.
+* `ContDiffOn.continuousOn_deriv_uncurry_of_isOpen`: if `uncurry f` is `Cⁿ`, `n ≥ 1`, on
+  `s ×ˢ t` with `t ⊆ 𝕜` open, then the partial derivative `(a, b) ↦ deriv (f a) b` is
+  continuous on `s ×ˢ t`, whatever the set `s` of parameters. It follows from Tau Ceti's
+  `TauCeti.contDiffWithinAt_deriv_slice_left`, applied to the shifted map
+  `(c, (a, b)) ↦ f a (b + c)`.
 -/
 
 public section
@@ -87,6 +94,29 @@ theorem uncurry_right {n : WithTop ℕ∞} {f : P → E → X} {s : Set P} {t : 
     (hb : b ∈ t) (hf : ContDiffOn 𝕜 n (Function.uncurry f) (s ×ˢ t)) :
     ContDiffOn 𝕜 n (fun a ↦ f a b) s :=
   hf.comp (contDiffOn_id.prodMk contDiffOn_const) fun _ ha ↦ ⟨ha, hb⟩
+
+/-- **The partial derivative in a variable that ranges over an open set is continuous.** If
+`uncurry f` is `Cⁿ`, `n ≥ 1`, on `s ×ˢ t`, where `t ⊆ 𝕜` is open but `s` is any set, then
+`(a, b) ↦ deriv (f a) b` is continuous on `s ×ˢ t`. -/
+theorem continuousOn_deriv_uncurry_of_isOpen {n : WithTop ℕ∞} {f : P → 𝕜 → X} {s : Set P}
+    {t : Set 𝕜} (hf : ContDiffOn 𝕜 n (Function.uncurry f) (s ×ˢ t)) (ht : IsOpen t)
+    (hn : 1 ≤ n) : ContinuousOn (fun x : P × 𝕜 ↦ deriv (f x.1) x.2) (s ×ˢ t) := by
+  intro x hx
+  -- The shifted map `(c, (a, b)) ↦ f a (b + c)`, whose derivative in `c` at `0` is
+  -- `deriv (f a) b`, is `Cⁿ` within `univ ×ˢ (s ×ˢ t)` at `(0, x)`.
+  set h : 𝕜 × (P × 𝕜) → P × 𝕜 := fun p ↦ (p.2.1, p.2.2 + p.1) with hh
+  have hc : Continuous fun p : 𝕜 × (P × 𝕜) ↦ p.2.2 + p.1 := by fun_prop
+  have hmem : (Set.univ ×ˢ (s ×ˢ t)) ∩ {p | p.2.2 + p.1 ∈ t} ∈
+      nhdsWithin ((0 : 𝕜), x) (Set.univ ×ˢ (s ×ˢ t)) :=
+    Filter.inter_mem self_mem_nhdsWithin (mem_nhdsWithin_of_mem_nhds
+      (hc.continuousAt.preimage_mem_nhds (ht.mem_nhds (by simpa using hx.2))))
+  have hG : ContDiffWithinAt 𝕜 n (Function.uncurry f ∘ h) (Set.univ ×ˢ (s ×ˢ t)) (0, x) := by
+    refine (contDiffWithinAt_inter' hmem).1 ?_
+    refine (hf.contDiffWithinAt (by simpa [hh] using hx)).comp _ (by fun_prop) ?_
+    rintro p ⟨-, ⟨-, hp, -⟩, hp'⟩
+    exact ⟨hp, hp'⟩
+  have := TauCeti.contDiffWithinAt_deriv_slice_left hG hx (m := 0) (by simpa using hn)
+  simpa [hh, Function.comp_def, deriv_comp_const_add] using this.continuousWithinAt
 
 end ContDiffOn
 
