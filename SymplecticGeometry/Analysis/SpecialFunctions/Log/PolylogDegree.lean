@@ -1,0 +1,124 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Topology.Algebra.Order.Field
+
+/-!
+# A degree of order `log (1 / δ)`
+
+Quantitative transversality estimates of Donaldson's type approximate a function by polynomials
+of degree `d = ⌈3 * log (1 / δ)⌉₊`, where `δ` is a small parameter: the error of a truncated
+Taylor series is then of order `(d + 1) / 2 ^ d`, while bounds on polynomials of degree `d` cost
+a power of `d + 1`, which is only a power of `log (1 / δ)`. This file compares these quantities.
+
+* `Real.one_div_sq_le_two_pow_natCeil_three_mul_log`: for every `δ > 0`,
+  `1 / δ ^ 2 ≤ 2 ^ ⌈3 * log (1 / δ)⌉₊`, since `3 * log 2 ≥ 2`.
+* `Real.exists_forall_mul_pow_mul_add_div_two_pow_lt`: for every constant `C` and every
+  exponent `a`, there are `p > 0` and `δ₀ > 0` such that, with `L = log (1 / δ)` and
+  `d = ⌈3 * L⌉₊`, every `0 < δ < δ₀` has `1 < L` and
+  `C * (d + 1) ^ a * (δ / L ^ p + (d + 1) / 2 ^ d) < δ`. One may take `p = a + 1`, since
+  `(d + 1) ^ (a + 1) / 2 ^ d` is at most a power of `L` times `δ ^ 2`.
+
+## References
+
+* [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996].
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B.
+-/
+
+public section
+
+open Filter Topology
+
+namespace Real
+
+/-- For every `δ > 0`, `1 / δ ^ 2 ≤ 2 ^ ⌈3 * log (1 / δ)⌉₊`. -/
+theorem one_div_sq_le_two_pow_natCeil_three_mul_log {δ : ℝ} (hδ : 0 < δ) :
+    1 / δ ^ 2 ≤ 2 ^ ⌈3 * log (1 / δ)⌉₊ := by
+  set L := log (1 / δ)
+  have hd : 3 * L ≤ ⌈3 * L⌉₊ := Nat.le_ceil _
+  have hlog2 := log_two_gt_d9
+  have hle : 2 * L ≤ ⌈3 * L⌉₊ * log 2 := by
+    rcases le_or_gt 0 L with _ | _
+    · nlinarith
+    · nlinarith
+  calc 1 / δ ^ 2 = exp (2 * L) := by
+        rw [show (2 : ℝ) * L = ((2 : ℕ) : ℝ) * L by norm_num, exp_natCast_mul,
+          exp_log (by positivity)]
+        ring
+    _ ≤ exp (⌈3 * L⌉₊ * log 2) := exp_le_exp.2 hle
+    _ = 2 ^ ⌈3 * L⌉₊ := by rw [exp_natCast_mul, exp_log two_pos]
+
+/-- For every constant `C` and every exponent `a`, there are `p > 0` and `δ₀ > 0` such that,
+with `L = log (1 / δ)` and `d = ⌈3 * L⌉₊`, every `0 < δ < δ₀` has `1 < L` and
+`C * (d + 1) ^ a * (δ / L ^ p + (d + 1) / 2 ^ d) < δ`. -/
+theorem exists_forall_mul_pow_mul_add_div_two_pow_lt (C : ℝ) (a : ℕ) :
+    ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ → 1 < log (1 / δ) ∧
+      C * ((⌈3 * log (1 / δ)⌉₊ : ℝ) + 1) ^ a * (δ / log (1 / δ) ^ p +
+        ((⌈3 * log (1 / δ)⌉₊ : ℝ) + 1) / 2 ^ ⌈3 * log (1 / δ)⌉₊) < δ := by
+  set K := |C| * 5 ^ a
+  set M := max 1 (2 * K)
+  set θ := 1 / (2 * (5 * K + 1))
+  -- The three properties of small `δ` that the proof uses.
+  have hev : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
+      0 < δ ∧ M < log δ⁻¹ ∧ log δ⁻¹ ^ (a + 1) / (1 * δ⁻¹ + 0) < θ := by
+    refine eventually_mem_nhdsWithin.and
+      (((tendsto_log_atTop.comp tendsto_inv_nhdsGT_zero).eventually_gt_atTop M).and
+      (((tendsto_pow_log_div_mul_add_atTop 1 0 (a + 1) one_ne_zero).comp
+        tendsto_inv_nhdsGT_zero).eventually_lt_const (by positivity)))
+  obtain ⟨δ₀, hδ₀, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 hev
+  refine ⟨a + 1, a.succ_pos, δ₀, hδ₀, fun δ hδ hδδ₀ ↦ ?_⟩
+  obtain ⟨-, hML, hLθ⟩ := hsub ⟨hδ, hδδ₀⟩
+  rw [← one_div] at hML hLθ
+  rw [one_mul, add_zero, div_div_eq_mul_div, div_one] at hLθ
+  set L := log (1 / δ)
+  set d := ⌈3 * L⌉₊
+  have hL1 : 1 < L := (le_max_left _ _).trans_lt hML
+  have hL0 : 0 < L := one_pos.trans hL1
+  have hKL : 2 * K < L := (le_max_right _ _).trans_lt hML
+  refine ⟨hL1, ?_⟩
+  -- `d + 1 ≤ 5 L` and `1 / 2 ^ d ≤ δ ^ 2`.
+  have hd5 : (d : ℝ) + 1 ≤ 5 * L := by
+    have := Nat.ceil_lt_add_one (by positivity : 0 ≤ 3 * L)
+    linarith
+  have h2d : 1 / (2 : ℝ) ^ d ≤ δ ^ 2 :=
+    (one_div_le (by positivity) (by positivity)).2
+      (one_div_sq_le_two_pow_natCeil_three_mul_log hδ)
+  have hpow : ((d : ℝ) + 1) ^ a ≤ 5 ^ a * L ^ a := by
+    rw [← mul_pow]
+    gcongr
+  -- The first term is at most `δ / 2`, the second less than `δ / 2`.
+  have h₁ : K * L ^ a * (δ / L ^ (a + 1)) ≤ δ / 2 := by
+    rw [show K * L ^ a * (δ / L ^ (a + 1)) = K / L * δ by field_simp; ring]
+    have : K / L ≤ 1 / 2 := by
+      rw [div_le_iff₀ hL0]
+      linarith
+    nlinarith
+  have h₂ : K * L ^ a * (((d : ℝ) + 1) / 2 ^ d) < δ / 2 := by
+    calc K * L ^ a * (((d : ℝ) + 1) / 2 ^ d) = K * L ^ a * ((d + 1) * (1 / 2 ^ d)) := by ring
+      _ ≤ K * L ^ a * (5 * L * δ ^ 2) := by gcongr
+      _ = 5 * K * (L ^ (a + 1) * δ) * δ := by ring
+      _ ≤ 5 * K * θ * δ := by gcongr
+      _ < δ / 2 := by
+        have : 5 * K * θ < 1 / 2 := by
+          simp only [θ]
+          rw [mul_one_div, div_lt_div_iff₀ (by positivity) two_pos]
+          linarith
+        nlinarith
+  calc C * ((d : ℝ) + 1) ^ a * (δ / L ^ (a + 1) + ((d : ℝ) + 1) / 2 ^ d)
+      ≤ |C| * ((d : ℝ) + 1) ^ a * (δ / L ^ (a + 1) + ((d : ℝ) + 1) / 2 ^ d) := by
+        gcongr
+        exact le_abs_self C
+    _ ≤ |C| * (5 ^ a * L ^ a) * (δ / L ^ (a + 1) + ((d : ℝ) + 1) / 2 ^ d) := by gcongr
+    _ = K * L ^ a * (δ / L ^ (a + 1)) + K * L ^ a * (((d : ℝ) + 1) / 2 ^ d) := by ring
+    _ < δ := by linarith
+
+end Real
+
+end
