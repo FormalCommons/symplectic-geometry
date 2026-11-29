@@ -121,10 +121,10 @@ These are steps 3 and 4 of the hyperbolic case of the proof of Proposition 12.12
 By compactness of `[0, 1]`, there are `N > 0` and forms `R i`, `i < N`, with `R i` a Lyapunov form
 of every `A t` for `t ∈ [i / N, (i + 1) / N]`
 (`ContinuousLinearMap.exists_forall_mul_norm_sq_le_apply_of_continuous`). A first piece of the
-previous section keeps the field `A 0` and moves the function from `Q` to `R 0`; then the `k`-th
-piece moves the field to `A (k / N)` and the function from `R (k - 1)` to `R k`, or to `Q'` for
-the last. The pieces are appended one by one, each glued to the homotopy so far at the barriers
-of `f` (`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`).
+previous section moves the field near `p` to `A 0` and the function from `Q` to `R 0`; then the
+`k`-th piece moves the field to `A (k / N)` and the function from `R (k - 1)` to `R k`, or to
+`Q'` for the last. The pieces are appended one by one, each glued to the homotopy so far at the
+barriers of `f` (`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`).
 
 ## From the linear model back to a local structure
 
@@ -742,13 +742,10 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_continuou
           ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c := by
     induction k with
     | zero =>
-      -- The first piece moves the function from `Q` to `T 0`, starting from the constant
-      -- homotopy.
+      -- The first piece moves the field near `p` to `A 0` and the function from `Q` to `T 0`.
       obtain ⟨b, hb, hbA⟩ := hTA 0 hk
-      exact exists_isWeinsteinHomotopy_trans_mpullback_eventuallyEq_apply_sub hW hp he hpe hω hε
-        isCompact_empty (empty_subset _) (.refl hW) rfl rfl (fun _ _ _ ↦ ⟨rfl, rfl⟩)
-        (fun _ x hx h0 ↦ hcrit x hx (hW.isGradientLike.eq_zero_iff.1 h0)) hcrit hQ hf
-        (fun _ ↦ by simp) (fun _ hc _ _ ↦ hc) (hA _) hc (by rwa [hτ0]) (hTs 0) hb hbA
+      exact hW.exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub hp hcrit he hpe hω hQ hf
+        (hA _) hc (by rwa [hτ0]) (hTs 0) hb hbA hε
     | succ k ih =>
       obtain ⟨K, hK, hKU, Xt, ft, hH, hX0, hf0, hKeq, hzero, hcrit', -, hf1, him, hreg⟩ :=
         ih (by omega)
