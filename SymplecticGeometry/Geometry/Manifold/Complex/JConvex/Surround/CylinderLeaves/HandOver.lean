@@ -203,10 +203,9 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_smoothedMin {w w_
     IsConvexShapeOverRAt
       (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8) (smoothedMin w_Q (a R) (b R))) R := by
   have hw : 0 < w := by linarith
-  have hu : u < 0 := by linarith [Real.sqrt_pos.1 (by linarith : 0 < √(-u))]
   have hda := ha.differentiableAt two_ne_zero
   have hdb := hb.differentiableAt two_ne_zero
-  refine isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight hu hw hwu (by linarith)
+  refine isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight hw hwu (by linarith)
     (ha.smoothedMin hb w_Q)
     (fun hq ↦ isConvexShapeOverRAt_smoothedMin_of_le_add (σ := fun R ↦ √(R ^ 2 - u) / 8) ha hb
       hw_Q hw_Qw hca hcb (hab hq) hq) fun h ↦ ?_
