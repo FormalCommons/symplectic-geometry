@@ -8,18 +8,16 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
-import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.Analysis.Calculus.FDeriv.WithLp
-import Mathlib.Analysis.Normed.Operator.Prod
 import TauCeti.Analysis.Normed.Lp.PiLp.Basic
+import TauCeti.Topology.Algebra.Module.FiniteDimension
+import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 
 /-!
 # Derivatives of vector- and operator-valued maps through their coordinates
 
 Bounds on the real derivative and on the conjugate Wirtinger derivative `\bar∂` of a map whose
-values are vectors of `EuclideanSpace ℂ ι`, complex-linear operators on `EuclideanSpace ℂ ι`, or
+values are vectors of `EuclideanSpace ℂ ι`, linear operators on `EuclideanSpace 𝕜 ι`, or
 pairs, by the same derivatives of its coordinates, its columns `y ↦ T y eₖ`, or its two
 components. Together with the reverse bounds `EuclideanSpace.norm_fderiv_apply_le` and
 `EuclideanSpace.norm_conjWirtingerDeriv_apply_le`, they reduce estimates for such maps to
@@ -35,21 +33,22 @@ estimates for scalar functions.
 * `EuclideanSpace.norm_conjWirtingerDeriv_le_sum_norm_conjWirtingerDeriv_apply`: for `F` into
   `EuclideanSpace ℂ ι`, `‖\bar∂F(x)‖ ≤ ∑ᵢ ‖\bar∂Fᵢ(x)‖`, the analogue of the bound
   `EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply` on the real derivative.
-* `ContinuousLinearMap.eq_sum_smulRight_apply_single`: an operator `T` on `EuclideanSpace 𝕜 ι`
-  is the sum over `k` of the rank-one operators `v ↦ vₖ • T eₖ`.
-* `DifferentiableAt.fderiv_real_clm_apply_const_apply`: for a map `T` into complex-linear
-  operators, the real derivative of `y ↦ T y v` is `a ↦ DT(x) a v`.
-* `EuclideanSpace.differentiableAt_clm_iff`: a map `T` into the complex-linear operators on
-  `EuclideanSpace ℂ ι` is real differentiable at `x` if and only if its columns
-  `y ↦ T y eₖ` are.
-* `EuclideanSpace.norm_fderiv_clm_le_sum_norm_fderiv_apply_single` and
-  `EuclideanSpace.norm_conjWirtingerDeriv_clm_le_sum_norm_conjWirtingerDeriv_apply_single`:
-  `‖DT(x)‖` and `‖\bar∂T(x)‖` are at most the sums over `k` of the same norms of the columns.
-* `norm_fderiv_prodMk_le` and `TauCeti.norm_conjWirtingerDeriv_prodMk_le`: for a pair
-  `y ↦ (F₁ y, F₂ y)`, the two norms are at most the maxima of those of `F₁` and `F₂`, by
-  Mathlib's `DifferentiableAt.fderiv_prodMk` and `ContinuousLinearMap.opNorm_prod`, and by
-  `TauCeti.conjWirtingerDeriv_prodMk_apply`, `\bar∂(F₁, F₂) v = (\bar∂F₁ v, \bar∂F₂ v)`.
-  Mathlib's `DifferentiableAt.prodMk` gives the differentiability of the pair.
+* `EuclideanSpace.differentiableAt_clm_iff`: a map `T` into the `𝕜`-linear operators on
+  `EuclideanSpace 𝕜 ι` is differentiable over `𝕜'` at `x` if and only if its columns
+  `y ↦ T y eₖ` are. The proof writes `T y` as a sum of rank-one operators with Tau Ceti's
+  `Module.Basis.sum_coord_smulRight`.
+* `EuclideanSpace.norm_fderiv_clm_le_sum_norm_fderiv_apply_single`: `‖DT(x)‖` is at most the
+  sum over `k` of the norms of the derivatives of the columns, by the library's
+  `DifferentiableAt.fderiv_clm_apply_const_apply`.
+* `TauCeti.conjWirtingerDeriv_clm_apply_const_apply`: for a map `T` into complex-linear maps,
+  `\bar∂(y ↦ T y e)(x) v = \bar∂T(x) v e`.
+* `EuclideanSpace.norm_conjWirtingerDeriv_clm_le_sum_norm_conjWirtingerDeriv_apply_single`: the
+  same bound as above for `‖\bar∂T(x)‖`, for `T` into complex-linear operators.
+* `TauCeti.norm_conjWirtingerDeriv_prodMk_le`: for a pair `y ↦ (F₁ y, F₂ y)`, `‖\bar∂(F₁, F₂)(x)‖`
+  is at most the larger of `‖\bar∂F₁(x)‖` and `‖\bar∂F₂(x)‖`, by
+  `TauCeti.conjWirtingerDeriv_prodMk_apply`, `\bar∂(F₁, F₂) v = (\bar∂F₁ v, \bar∂F₂ v)`. The
+  library's `norm_fderiv_prodMk_le` is the same bound for the derivative, and Mathlib's
+  `DifferentiableAt.prodMk` gives the differentiability of the pair.
 
 For maps into `EuclideanSpace ℂ ι`, Mathlib's `differentiableAt_piLp` gives differentiability
 from that of the coordinates.
@@ -81,15 +80,6 @@ theorem opNorm_le_sum_norm_apply_single {𝕜 𝕜₂ σ G : Type*} [RCLike 𝕜
   gcongr
   exact PiLp.norm_apply_le v j
 
-/-- An operator `T` on `EuclideanSpace 𝕜 ι` is the sum over `k` of the rank-one operators
-`v ↦ vₖ • T eₖ`. -/
-theorem eq_sum_smulRight_apply_single {𝕜 ι W : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι]
-    [NormedAddCommGroup W] [NormedSpace 𝕜 W] (T : EuclideanSpace 𝕜 ι →L[𝕜] W) :
-    T = ∑ k, (EuclideanSpace.proj k).smulRight (T (EuclideanSpace.single k 1)) := by
-  ext v
-  conv_lhs => rw [← (EuclideanSpace.basisFun ι 𝕜).sum_repr v]
-  simp
-
 end ContinuousLinearMap
 
 end OpNorm
@@ -114,53 +104,69 @@ theorem EuclideanSpace.norm_conjWirtingerDeriv_le_sum_norm_conjWirtingerDeriv_ap
   rw [TauCeti.conjWirtingerDeriv_euclidean_apply hF]
   exact ContinuousLinearMap.le_opNorm _ v
 
-variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W] [DecidableEq ι]
-  {T : V → EuclideanSpace ℂ ι →L[ℂ] W} {x : V}
+end Euclidean
 
-/-- The real derivative of the column `y ↦ T y v` of a map `T` into the complex-linear operators
-is the derivative of `T` evaluated at `v`. -/
-theorem DifferentiableAt.fderiv_real_clm_apply_const_apply {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] {T : V → E →L[ℂ] W}
-    (hT : DifferentiableAt ℝ T x) (v : E) (a : V) :
-    fderiv ℝ (fun y ↦ T y v) x a = fderiv ℝ T x a v := by
-  have h := ((ContinuousLinearMap.apply ℂ W v).restrictScalars ℝ).fderiv_comp_left hT
-  simp only [Function.comp_def, ContinuousLinearMap.coe_restrictScalars',
-    ContinuousLinearMap.apply_apply] at h
-  rw [h, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars',
-    ContinuousLinearMap.apply_apply]
+section Operator
 
-omit [Fintype ι] in
-/-- A map into the complex-linear operators on `EuclideanSpace ℂ ι` is real differentiable at `x`
-if and only if each of its columns `y ↦ T y eₖ` is. -/
+variable {𝕜' 𝕜 V W ι : Type*} [NontriviallyNormedField 𝕜'] [RCLike 𝕜] [NormedAlgebra 𝕜' 𝕜]
+  [NormedAddCommGroup V] [NormedSpace 𝕜' V] [NormedAddCommGroup W] [NormedSpace 𝕜 W]
+  [NormedSpace 𝕜' W] [IsScalarTower 𝕜' 𝕜 W] [DecidableEq ι]
+  {T : V → EuclideanSpace 𝕜 ι →L[𝕜] W} {x : V}
+
+/-- A map into the `𝕜`-linear operators on `EuclideanSpace 𝕜 ι` is differentiable over `𝕜'` at
+`x` if and only if each of its columns `y ↦ T y eₖ` is. -/
 theorem EuclideanSpace.differentiableAt_clm_iff [Finite ι] :
-    DifferentiableAt ℝ T x ↔
-      ∀ k, DifferentiableAt ℝ (fun y ↦ T y (EuclideanSpace.single k (1 : ℂ))) x := by
+    DifferentiableAt 𝕜' T x ↔
+      ∀ k, DifferentiableAt 𝕜' (fun y ↦ T y (EuclideanSpace.single k (1 : 𝕜))) x := by
   have := Fintype.ofFinite ι
   refine ⟨fun hT k ↦ ?_, fun h ↦ ?_⟩
-  · exact ((ContinuousLinearMap.apply ℂ W (EuclideanSpace.single k (1 : ℂ))).restrictScalars
-      ℝ).differentiableAt.comp x hT
-  have hT : T = fun y ↦ ∑ k, ContinuousLinearMap.smulRightL ℂ ℂ ℂ _ W (EuclideanSpace.proj k)
-      (T y (EuclideanSpace.single k 1)) := by
+  · exact ((ContinuousLinearMap.apply 𝕜 W (EuclideanSpace.single k (1 : 𝕜))).restrictScalars
+      𝕜').differentiableAt.comp x hT
+  set b := (EuclideanSpace.basisFun ι 𝕜).toBasis
+  have hb (k : ι) : b k = EuclideanSpace.single k 1 := by simp [b]
+  have hT : T = fun y ↦ ∑ k, ContinuousLinearMap.smulRightL 𝕜 𝕜 𝕜 _ W
+      (LinearMap.toContinuousLinearMap (b.coord k)) (T y (EuclideanSpace.single k 1)) := by
     funext y
-    exact (T y).eq_sum_smulRight_apply_single
+    simpa [hb] using (b.sum_coord_smulRight (T y)).symm
   rw [hT]
-  exact DifferentiableAt.fun_sum fun k _ ↦ ((ContinuousLinearMap.smulRightL ℂ ℂ ℂ _ W
-    (EuclideanSpace.proj k)).restrictScalars ℝ).differentiableAt.comp x (h k)
+  exact DifferentiableAt.fun_sum fun k _ ↦ ((ContinuousLinearMap.smulRightL 𝕜 𝕜 𝕜 _ W
+    (LinearMap.toContinuousLinearMap (b.coord k))).restrictScalars 𝕜').differentiableAt.comp x
+    (h k)
 
-/-- The real derivative of a map `T` into the complex-linear operators on `EuclideanSpace ℂ ι`
-has norm at most the sum of the norms of the real derivatives of its columns `y ↦ T y eₖ`. -/
+variable [Fintype ι]
+
+/-- The derivative over `𝕜'` of a map `T` into the `𝕜`-linear operators on `EuclideanSpace 𝕜 ι`
+has norm at most the sum of the norms of the derivatives of its columns `y ↦ T y eₖ`. -/
 theorem EuclideanSpace.norm_fderiv_clm_le_sum_norm_fderiv_apply_single :
-    ‖fderiv ℝ T x‖ ≤ ∑ k, ‖fderiv ℝ (fun y ↦ T y (EuclideanSpace.single k (1 : ℂ))) x‖ := by
+    ‖fderiv 𝕜' T x‖ ≤ ∑ k, ‖fderiv 𝕜' (fun y ↦ T y (EuclideanSpace.single k (1 : 𝕜))) x‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-  by_cases hT : DifferentiableAt ℝ T x
+  by_cases hT : DifferentiableAt 𝕜' T x
   swap
   · rw [fderiv_zero_of_not_differentiableAt hT, _root_.zero_apply, norm_zero]
     positivity
-  refine ((fderiv ℝ T x v).opNorm_le_sum_norm_apply_single).trans ?_
+  refine ((fderiv 𝕜' T x v).opNorm_le_sum_norm_apply_single).trans ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun k _ ↦ ?_
-  rw [← hT.fderiv_real_clm_apply_const_apply]
+  rw [← hT.fderiv_clm_apply_const_apply]
   exact ContinuousLinearMap.le_opNorm _ v
+
+end Operator
+
+section ConjWirtingerOperator
+
+variable {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedAddCommGroup W]
+  [NormedSpace ℂ W] {x : V}
+
+/-- The conjugate Wirtinger derivative of `y ↦ T y e`, for a map `T` into complex-linear maps
+that is real differentiable at `x`, is that of `T` applied to `e`. -/
+theorem TauCeti.conjWirtingerDeriv_clm_apply_const_apply {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] {T : V → E →L[ℂ] W} (hT : DifferentiableAt ℝ T x) (e : E) (v : V) :
+    TauCeti.conjWirtingerDeriv (fun y ↦ T y e) x v = TauCeti.conjWirtingerDeriv T x v e := by
+  have h := (ContinuousLinearMap.apply ℂ W e).conjWirtingerDeriv_comp_left hT
+  simp only [ContinuousLinearMap.apply_apply] at h
+  rw [h, ContinuousLinearMap.comp_apply, ContinuousLinearMap.apply_apply]
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] {T : V → EuclideanSpace ℂ ι →L[ℂ] W}
 
 /-- The conjugate Wirtinger derivative of a map `T` into the complex-linear operators on
 `EuclideanSpace ℂ ι` has norm at most the sum of the norms of the conjugate Wirtinger derivatives
@@ -176,27 +182,12 @@ theorem EuclideanSpace.norm_conjWirtingerDeriv_clm_le_sum_norm_conjWirtingerDeri
   refine ((TauCeti.conjWirtingerDeriv T x v).opNorm_le_sum_norm_apply_single).trans ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun k _ ↦ ?_
-  have h :=
-    (ContinuousLinearMap.apply ℂ W (single k (1 : ℂ))).conjWirtingerDeriv_comp_left hT
-  simp only [ContinuousLinearMap.apply_apply] at h
-  refine (le_of_eq ?_).trans ((TauCeti.conjWirtingerDeriv
-    (fun y ↦ T y (EuclideanSpace.single k 1)) x).le_opNorm v)
-  rw [h, ContinuousLinearMap.comp_apply, ContinuousLinearMap.apply_apply]
+  rw [← TauCeti.conjWirtingerDeriv_clm_apply_const_apply hT]
+  exact ContinuousLinearMap.le_opNorm _ v
 
-end Euclidean
+end ConjWirtingerOperator
 
 section Prod
-
-/-- The derivative of a pair `y ↦ (F₁ y, F₂ y)` has norm at most the larger of the norms of the
-derivatives of `F₁` and `F₂`. -/
-theorem norm_fderiv_prodMk_le {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜]
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-    [NormedAddCommGroup G] [NormedSpace 𝕜 G] {F₁ : E → F} {F₂ : E → G} {x : E} :
-    ‖fderiv 𝕜 (fun y ↦ (F₁ y, F₂ y)) x‖ ≤ max ‖fderiv 𝕜 F₁ x‖ ‖fderiv 𝕜 F₂ x‖ := by
-  by_cases h : DifferentiableAt 𝕜 F₁ x ∧ DifferentiableAt 𝕜 F₂ x
-  · rw [h.1.fderiv_prodMk h.2, ContinuousLinearMap.opNorm_prod, Prod.norm_def]
-  · rw [fderiv_zero_of_not_differentiableAt fun hp ↦ h ⟨hp.fst, hp.snd⟩, norm_zero]
-    positivity
 
 namespace TauCeti
 
