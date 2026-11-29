@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FrameChange
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.Calculus.MeanValue
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
 /-!
@@ -84,9 +85,10 @@ sequence the bounds at the centres become bounds on balls of fixed radius.
   `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_dbarReading_of_chart_change`: if the
   reading (and the `∂̄` reading) of `s` in the chart at `y` is `C^n` at `0`, then so is the
   reading (and the `∂̄` reading) in the chart at `x` at `z`.
-* `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_chart_symm_zero`: conversely, if
-  the reading of `s` in the chart at `x` is `C^n` at `z`, then so is its reading in the chart at
-  `y` at `0`.
+* `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_chart_symm_zero` and
+  `SymplecticGeometry.RescaledUnitaryCharts.differentiableAt_reading_chart_symm_zero`: conversely,
+  if the reading of `s` in the chart at `x` is `C^n` (or differentiable) at `z`, then so is its
+  reading in the chart at `y` at `0`.
 * `SymplecticGeometry.RescaledUnitaryCharts.jetNormAt_reading_le_of_chart_change`: for every `r`,
   `jetNormAt ℝ r (D.reading k x s) z ≤ C * (1 + d_k(x, y)) ^ r * D.jetNorm k r s y`.
 * `SymplecticGeometry.RescaledUnitaryCharts.jetNormAt_dbarReading_le_of_chart_change`: for every
@@ -99,6 +101,11 @@ sequence the bounds at the centres become bounds on balls of fixed radius.
   for an asymptotically holomorphic sequence and a fixed radius `R`, there is `C ≥ 0` such that
   for large `k` the readings and `∂̄` readings are smooth on the ball of radius `R` of every
   chart, with `r`-jet norms at most `C` and `C * k ^ (-1/2)`.
+* `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`:
+  for an asymptotically holomorphic sequence `s` and `η > 0` there is `R > 0` such that for
+  large `k`, at every centre `y` with `η ≤ ‖s k y‖`, the reading of `s k` has norm at least
+  `η / 2` on the ball of radius `R`, by the previous bound for `r = 3` and the mean value
+  inequality.
 
 ## References
 
@@ -478,6 +485,18 @@ theorem contDiffAt_reading_chart_symm_zero {n : ℕ∞} {k : ℕ} (hk : k₀ ≤
   D.contDiffAt_reading_of_mem_chartTransitionDomain hk (D.zero_mem_chartTransitionDomain hk x hz)
     (by rwa [D.chartTransition_symm_zero hk (D.ball_subset_target hk x hz)])
 
+/-- **Differentiability moves to the centre.** For `k ≥ k₀`, a point `x`, `z` in the ball of
+radius `ρ₀ * √k` and a section `s` of `PowerBundle P k`, if the reading of `s` in the chart centred
+at `x` is differentiable at `z`, then the reading of `s` in the chart centred at
+`(D.chart k x)⁻¹ z` is differentiable at `0`. -/
+theorem differentiableAt_reading_chart_symm_zero {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    {z : StdSpace ι} (hz : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) {s : Π y, PowerBundle P k y}
+    (hs : DifferentiableAt ℝ (D.reading k x s) z) :
+    DifferentiableAt ℝ (D.reading k ((D.chart k x).symm z) s) 0 :=
+  D.differentiableAt_reading_of_mem_chartTransitionDomain hk
+    (D.zero_mem_chartTransitionDomain hk x hz)
+    (by rwa [D.chartTransition_symm_zero hk (D.ball_subset_target hk x hz)])
+
 /-- **Smoothness of `∂̄` moves back to the centre.** Let `α` be a connection form, `k ≥ k₀`, `x` a
 point, `z` in the ball of radius `ρ₀ * √k` and `s` a section of `PowerBundle P k` whose reading in
 the chart centred at `y = (D.chart k x)⁻¹ z` is differentiable near `0`. If the `∂̄` reading of `s`
@@ -686,6 +705,42 @@ theorem IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le [T2Space M] [I.Bo
       _ ≤ C * (|Cs| * (k : ℝ) ^ (-1 / 2 : ℝ)) := by
           gcongr; exact hDJy.trans (by gcongr; exact le_abs_self _)
       _ = C * |Cs| * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
+
+/-- **The reading of a section stays away from zero on a ball of fixed radius.** Let `M` be a
+Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
+connection form and `ρ₀ > 0`. For an asymptotically holomorphic sequence `s` and `η > 0` there is
+`R > 0` such that, for `k` large, at every centre `y` with `η ≤ ‖s k y‖` and every `z` in the
+open ball of radius `R`, the reading of `s k` in the chart centred at `y` has norm at least
+`η / 2` at `z`. -/
+theorem IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading [T2Space M]
+    [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
+    ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖s k y‖ →
+      ∀ z ∈ ball (0 : StdSpace ι) R, η / 2 ≤ ‖D.reading k y (s k) z‖ := by
+  obtain ⟨B, hB0, hB⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs 1 3
+  refine ⟨min 1 (η / (2 * (B + 1))), lt_min one_pos (div_pos hη (by linarith)), ?_⟩
+  filter_upwards [hB, Filter.eventually_ge_atTop k₀] with k hkB hk y hy z hz
+  set r := D.reading k y (s k)
+  have hz1 : z ∈ ball (0 : StdSpace ι) 1 :=
+    ball_subset_ball (min_le_left _ _) hz
+  have hzR : ‖z‖ ≤ η / (2 * (B + 1)) := (mem_ball_zero_iff.1 hz).le.trans (min_le_right _ _)
+  have hr : η ≤ ‖r 0‖ := by rw [norm_reading, D.chart_symm_zero hk y]; exact hy
+  -- By the mean value inequality, `‖r z - r 0‖ ≤ B * ‖z‖ ≤ η / 2`.
+  have hmv := (convex_ball (0 : StdSpace ι) 1).norm_image_sub_le_of_norm_fderiv_le
+    (f := r) (C := B) (fun w hw ↦ (hkB y w hw).1.differentiableAt (by simp))
+    (fun w hw ↦ (norm_fderiv_le_jetNormAt (by norm_num) r w).trans (hkB y w hw).2.2.1)
+    (mem_ball_self one_pos) hz1
+  rw [sub_zero] at hmv
+  have hBz : B * ‖z‖ ≤ η / 2 :=
+    calc B * ‖z‖ ≤ (B + 1) * ‖z‖ := by nlinarith [norm_nonneg z]
+      _ ≤ (B + 1) * (η / (2 * (B + 1))) := by gcongr
+      _ = η / 2 := by field_simp
+  have := norm_sub_norm_le (r 0) (r z)
+  rw [norm_sub_rev] at this
+  linarith
 
 end RescaledUnitaryCharts
 
