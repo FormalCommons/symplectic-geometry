@@ -32,6 +32,9 @@ first step compares such a map with a polynomial map on polydiscs.
   coordinate directions bounded by `ε` on the polydisc `closedBall c ρ` is, on the polydisc of a
   quarter of the radius, within `K * (ρ * ε + (1 + d) * (M + ρ * ε) / 2 ^ d)` of a polynomial
   map of degree at most `d` in `z - c`, with `K = card ι * 4 * 2 ^ card σ`.
+* `SymplecticGeometry.exists_finset_polydisc_cover`: a compact set of `EuclideanSpace ℂ σ` is
+  covered by finitely many polydiscs `closedBall c (ρ / 4)` whose polydiscs `closedBall c ρ` lie
+  in `thickening r S`, when `card σ * ρ < r`.
 * `SymplecticGeometry.exists_infDist_iUnion_image_ge`: the avoidance estimate for finitely many
   maps. For `card ι = card σ + 1`, compact sets `S k` of `EuclideanSpace ℂ σ`, `k` in a finite
   type, not all empty, and `r > 0`, there are `c > 0` and `δ₀ > 0` such that, for `0 < δ < δ₀`
@@ -159,7 +162,7 @@ omit [DecidableEq σ] in
 /-- A compact set `S` of `EuclideanSpace ℂ σ` is covered by finitely many polydiscs
 `closedBall c (ρ / 4)` whose concentric polydiscs `closedBall c ρ` lie in `thickening r S`, when
 `card σ * ρ < r`. -/
-private theorem exists_finset_polydisc_cover {S : Set (EuclideanSpace ℂ σ)} (hS : IsCompact S)
+theorem exists_finset_polydisc_cover {S : Set (EuclideanSpace ℂ σ)} (hS : IsCompact S)
     {r ρ : ℝ} (hρ : 0 < ρ) (hρr : Fintype.card σ * ρ < r) :
     ∃ T : Finset (σ → ℂ), (∀ c ∈ T, ∀ z ∈ closedBall c ρ, WithLp.toLp 2 z ∈ thickening r S) ∧
       ∀ z ∈ S, ∃ c ∈ T, z.ofLp ∈ closedBall c (ρ / 4) := by
