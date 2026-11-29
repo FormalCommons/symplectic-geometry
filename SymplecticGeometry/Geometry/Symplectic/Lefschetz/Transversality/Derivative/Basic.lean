@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.F
 public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
@@ -615,9 +616,7 @@ theorem isUniformlyTransverseQuotientDel_swap [DecidableEq ι] {ε η : ℝ}
     {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y} :
     D.IsUniformlyTransverseQuotientDel ε η (fun k y ↦ (s k y).swap) ↔
       D.IsUniformlyTransverseQuotientDel ε η s := by
-  have hn (k : ℕ) (y : M) : ‖(s k y).swap‖ = ‖s k y‖ := by
-    rw [Prod.norm_def, Prod.norm_def, Prod.fst_swap, Prod.snd_swap, max_comm]
-  simp only [isUniformlyTransverseQuotientDel_def, hn, Prod.fst_swap, Prod.snd_swap,
+  simp only [isUniformlyTransverseQuotientDel_def, Prod.norm_swap, Prod.fst_swap, Prod.snd_swap,
     Prod.swap_swap]
   exact Filter.eventually_congr (.of_forall fun _ ↦ forall_congr' fun _ ↦
     imp_congr_right fun _ ↦ and_comm)
@@ -848,11 +847,7 @@ theorem abs_quotientDelCutQuantity_add_sub_le_jetNorm [I.Boundaryless] [Decidabl
   have hm : 0 ≤ m := (D.jetNorm_nonneg k 2 _ y).trans (le_max_left _ _)
   have hCm : 0 ≤ max 4 C₁ * m := mul_nonneg (le_max_of_le_left (by norm_num)) hm
   have hmε : m ≤ ε / 64 := max_le ht₁ε ht₂ε
-  have h0 (r : Π y, PowerBundle P k y) : ‖r y‖ ≤ D.jetNorm k 2 r y :=
-    (D.jetNorm_zero hk r y).ge.trans (D.jetNorm_mono k r y (by norm_num))
-  have hty : ‖t y‖ ≤ m := by
-    rw [Prod.norm_def]
-    exact max_le_max (h0 fun y ↦ (t y).1) (h0 fun y ↦ (t y).2)
+  have hty : ‖t y‖ ≤ m := D.norm_le_max_jetNorm hk 2 t y
   have hn : |‖(s + t) y‖ - ‖s y‖| ≤ m := by
     rw [Pi.add_apply]
     refine (abs_norm_sub_norm_le _ _).trans ?_

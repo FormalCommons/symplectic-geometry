@@ -220,6 +220,19 @@ theorem jetNorm_zero {k : ℕ} (hk : k₀ ≤ k) (s : Π y, PowerBundle P k y) (
     D.jetNorm k 0 s x = ‖s x‖ := by
   rw [jetNorm_def, jetNormAt_zero, norm_reading, D.chart_symm_zero hk x]
 
+/-- The norm of a section at the centre is at most its jet norm there, of any order. -/
+theorem norm_le_jetNorm {k : ℕ} (hk : k₀ ≤ k) (r : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
+    ‖s x‖ ≤ D.jetNorm k r s x :=
+  (D.jetNorm_zero hk s x).ge.trans (D.jetNorm_mono k s x (Nat.zero_le r))
+
+/-- The norm at the centre of a pair of sections, the larger of the norms of its components, is
+at most the larger of the jet norms of the two components there, of any order. -/
+theorem norm_le_max_jetNorm {k : ℕ} (hk : k₀ ≤ k) (r : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
+    ‖s x‖ ≤ max (D.jetNorm k r (fun y ↦ (s y).1) x) (D.jetNorm k r (fun y ↦ (s y).2) x) :=
+  max_le_max (D.norm_le_jetNorm hk r (fun y ↦ (s y).1) x)
+    (D.norm_le_jetNorm hk r (fun y ↦ (s y).2) x)
+
 /-- The zero section has jet norm `0`. -/
 @[simp]
 theorem jetNorm_zero_fun (k r : ℕ) (x : M) :

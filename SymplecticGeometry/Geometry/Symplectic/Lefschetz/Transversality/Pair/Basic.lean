@@ -266,10 +266,7 @@ theorem abs_pairTransversalityQuantity_add_sub_le_jetNorm [FiniteDimensional ℝ
     pairOneZeroPart_add hs₁ hs₂ ht₁ ht₂, smul_add, Pi.add_apply]
   refine (ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le _ _ _ _).trans
     (max_le ?_ ?_)
-  · rw [Prod.norm_def]
-    exact max_le_max
-      ((D.jetNorm_zero hk (fun y ↦ (t y).1) y).ge.trans (D.jetNorm_mono k _ y zero_le_one))
-      ((D.jetNorm_zero hk (fun y ↦ (t y).2) y).ge.trans (D.jetNorm_mono k _ y zero_le_one))
+  · exact D.norm_le_max_jetNorm hk 1 t y
   · rw [norm_smul, Real.norm_of_nonneg (by positivity), norm_pairOneZeroPart,
       mul_max_of_nonneg _ _ (by positivity)]
     exact max_le_max (D.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm hg hα hρ₀ hk hk0 htd₁)
