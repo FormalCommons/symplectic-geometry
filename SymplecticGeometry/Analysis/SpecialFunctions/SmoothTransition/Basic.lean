@@ -37,7 +37,8 @@ into `(c, b)`, and equals `c₁` from `b` on (`Real.exists_contDiff_eq_self_maps
 `x ↦ c₁ + (x - c₁) (1 - smoothTransition ((x - c₁) / (b - c₁)))`.
 
 For Tau Ceti's `TauCeti.collaredSmoothTransition`, the map `s ↦ smoothTransition (2 * s - 1 / 2)`,
-it adds that the map is `0` near `0` and `1` near `1`
+it adds its values `0` at `0` and `1` at `1` (`TauCeti.collaredSmoothTransition_zero`,
+`TauCeti.collaredSmoothTransition_one`), that the map is `0` near `0` and `1` near `1`
 (`TauCeti.collaredSmoothTransition_eventuallyEq_zero`,
 `TauCeti.collaredSmoothTransition_eventuallyEq_one`), that it is monotone
 (`TauCeti.monotone_collaredSmoothTransition`), that `(1 - collaredSmoothTransition s) * η` lies in
@@ -222,6 +223,16 @@ end Real
 namespace TauCeti
 
 open Filter Topology
+
+/-- The collared smooth transition vanishes at `0`. -/
+@[simp]
+theorem collaredSmoothTransition_zero : collaredSmoothTransition 0 = 0 :=
+  collaredSmoothTransition_eq_zero_of_le (by norm_num)
+
+/-- The collared smooth transition is `1` at `1`. -/
+@[simp]
+theorem collaredSmoothTransition_one : collaredSmoothTransition 1 = 1 :=
+  collaredSmoothTransition_eq_one_of_ge (by norm_num)
 
 /-- `collaredSmoothTransition` is `0` on a neighbourhood of `0`. -/
 theorem collaredSmoothTransition_eventuallyEq_zero :

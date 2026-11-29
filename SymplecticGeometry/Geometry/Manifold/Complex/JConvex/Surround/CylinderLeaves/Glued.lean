@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Continuation
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Relabel
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 import SymplecticGeometry.Topology.Constructions.SumProd
 import SymplecticGeometry.Topology.ContinuousOn
 
@@ -36,10 +37,12 @@ This file proves that, on a rectangle `[u₃, u₄] × [r₁, r₂]` with `-64 �
   continuous on `[-64 δ², u₄] × [r₁, r₂]`, across `u = 1`.
 * `SymplecticGeometry.gluedLeafFamily_lt`: below `u₄ > 1`, every leaf lies below the leaf `u₄`.
 * `SymplecticGeometry.gluedLeafFamily_eq_sqrt`: the leaves are standard wherever those of `χ` are.
-* `SymplecticGeometry.exists_isOpen_gluedLeafFamily`: an open neighbourhood of the edges
-  `{u₃, u₄} × [r₁, r₂]` and `[u₃, u₄] × {r₂}` on which the glued family is smooth in `(u, r)` and
-  increasing in `u`: near `u₃` by the clause on `ℓ₃`, near `u₄` because it is the continuation
-  there, and near `r₂` because the leaves are standard there.
+* `SymplecticGeometry.eventually_isConvexShapeAt_gluedLeafFamily`: for `u₂ > 1` close enough to
+  `1`, the leaves `u ∈ [-64 δ², u₂]` are convex shapes on `[r₁, ∞)` for any `r₁ > δ`.
+* `SymplecticGeometry.exists_isOpen_gluedLeafFamily`: an open set on which the glued family is
+  smooth in `(u, r)` and increasing in `u`. It contains the low leaves `u < -ℓ₃²`, by the clause
+  on `ℓ₃`, the leaves past `u = 1`, which are the continuation, and the part where the leaves
+  are standard, hence the edges `{u₃, u₄} × [r₁, r₂]` and `[u₃, u₄] × {r₂}` of the rectangle.
 * `SymplecticGeometry.eventually_gluedLeafFamily_hypotheses`: for `u₄ > 1` close enough to `1`,
   all the hypotheses of `exists_shapeFoliation_bounded_below` on `[u₃, u₄] × [r₁, r₂]`.
 
@@ -164,29 +167,60 @@ theorem gluedLeafFamily_lt {u₄ : ℝ} (hδ : 0 ≤ δ)
       (show -(64 * r ^ 2) ≤ u by nlinarith [sq_nonneg r])
       (show -(64 * r ^ 2) ≤ u₄ by nlinarith [sq_nonneg r]) hu.2
 
-/-- **The edges of the rectangle.** Let `χ` be a family whose top leaf `χ 1` is smooth on
-`(δ, ∞)`, whose leaves `ℓ ∈ [-8 δ, 1]` are standard from `γ` on, and which is smooth in
-`(ℓ, r)` on a neighbourhood `V` of `[-8 δ, ℓ₃] × (δ, ∞)` and increasing in `ℓ` there, for
-some `ℓ₃ ∈ (-8 δ, 0)`. Then for
-`-64 δ² < u₃ < -ℓ₃²`, `1 < u₄`, `δ < r₁` and `γ < r₂` there is an open set `U`, containing the
-edges `{u₃, u₄} × [r₁, r₂]` and `[u₃, u₄] × {r₂}`, on which the glued family is smooth in
-`(u, r)` and has positive derivative in `u`. -/
-theorem exists_isOpen_gluedLeafFamily {γ ℓ₃ u₃ u₄ r₁ r₂ : ℝ}
+/-- If the top leaf `χ 1` is `C²` on `(δ, ∞)`, the leaves `ℓ ∈ [-8 δ, 1]` of `χ` are convex
+shapes on `(δ, ∞)` and standard from `γ` on, and `δ < r₁`, then for every `u₂ > 1` close enough
+to `1` the leaves `u ∈ [-64 δ², u₂]` of the glued family are convex shapes on `[r₁, ∞)`: below
+`u = 1` they are leaves of `χ`, and above it they are close to `χ 1` on the compact
+`[r₁, max γ r₁]` and standard beyond. -/
+theorem eventually_isConvexShapeAt_gluedLeafFamily {γ r₁ : ℝ} (hδ : 0 ≤ δ)
+    (h1 : ContDiffOn ℝ 2 (χ 1) (Ioi δ))
+    (hconv : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r)
+    (hstd : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, γ ≤ r → χ ℓ r = √(64 * r ^ 2 + ℓ * |ℓ|))
+    (hr₁ : δ < r₁) :
+    ∀ᶠ u₂ in 𝓝[>] 1, ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ r, r₁ ≤ r →
+      IsConvexShapeAt (gluedLeafFamily χ u) r := by
+  have h1' : (1 : ℝ) ∈ Icc (-8 * δ) 1 := ⟨by linarith, le_rfl⟩
+  have hsub : Icc r₁ (max γ r₁) ⊆ Ioi δ := fun r hr ↦ hr₁.trans_le hr.1
+  obtain ⟨η, hη, hη'⟩ := exists_forall_isConvexShapeAt_leafContinuation (χ₁ := χ 1)
+    (fun r hr ↦ h1.contDiffAt (Ioi_mem_nhds (hsub hr))) fun r hr ↦ hconv 1 h1' r (hsub hr)
+  filter_upwards [Ioo_mem_nhdsGT (show (1 : ℝ) < 1 + η by linarith)] with u₂ hu₂ u hu r hr
+  have hδr : δ < r := hr₁.trans_le hr
+  rcases le_or_gt u 1 with h | h
+  · rw [gluedLeafFamily_of_le_one h]
+    exact hconv _ (signedSqrt_mem_Icc_neg_eight_mul hδ ⟨hu.1, h⟩) _ hδr
+  rcases le_or_gt r (max γ r₁) with h' | h'
+  · rw [gluedLeafFamily_of_one_le h.le]
+    exact hη' _ (by rw [abs_of_pos (by linarith)]; linarith [hu.2, hu₂.2]) _ ⟨hr, h'⟩
+  · refine IsConvexShapeAt.congr_of_eventuallyEq
+      (isConvexShapeAt_sqrt_sub (a := 64) (c := -u) (by norm_num) (hδ.trans_lt hδr)
+        (by nlinarith [hu.1])) ?_
+    filter_upwards [Ioi_mem_nhds ((le_max_left γ r₁).trans_lt h')] with r' hr'
+    rw [sub_neg_eq_add]
+    exact gluedLeafFamily_eq_sqrt hδ hstd hu.1 hr'.out.le
+
+/-- **Where the glued family is smooth in `(u, r)`.** Let `χ` be a family whose top leaf `χ 1`
+is smooth on `(δ, ∞)`, whose leaves `ℓ ∈ [-8 δ, 1]` are standard from `γ` on, and which is
+smooth in `(ℓ, r)` on a neighbourhood `V` of `[-8 δ, ℓ₃] × (δ, ∞)` and increasing in `ℓ` there,
+for some `ℓ₃ ∈ (-8 δ, 0)`. Then there is an open set `U`, containing `[-64 δ², -ℓ₃²) × (δ, ∞)`,
+`(1, ∞) × (δ, ∞)` and `(-64 δ², ∞) × (max γ δ, ∞)`, on which the glued family is smooth in
+`(u, r)`, with positive derivative in `u` at the points with `-64 δ² ≤ u`. -/
+theorem exists_isOpen_gluedLeafFamily {γ ℓ₃ : ℝ}
     (h1 : ContDiffOn ℝ ∞ (χ 1) (Ioi δ))
     (hstd : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, γ ≤ r → χ ℓ r = √(64 * r ^ 2 + ℓ * |ℓ|))
     (hℓ₃ : ℓ₃ ∈ Ioo (-8 * δ) 0) {V : Set (ℝ × ℝ)} (hV : V ∈ 𝓝ˢ (Icc (-8 * δ) ℓ₃ ×ˢ Ioi δ))
     (hVχ : ContDiffOn ℝ ∞ (Function.uncurry χ) V)
-    (hpos : ∀ ℓ ∈ Icc (-8 * δ) ℓ₃, ∀ r, δ < r → 0 < deriv (fun ℓ' ↦ χ ℓ' r) ℓ)
-    (hu₃ : u₃ ∈ Ioo (-64 * δ ^ 2) (-ℓ₃ ^ 2)) (hu₄ : 1 < u₄) (hr₁ : δ < r₁) (hr₂ : γ < r₂)
-    (hr : r₁ ≤ r₂) :
-    ∃ U, IsOpen U ∧ {u₃, u₄} ×ˢ Icc r₁ r₂ ∪ Icc u₃ u₄ ×ˢ {r₂} ⊆ U ∧
+    (hpos : ∀ ℓ ∈ Icc (-8 * δ) ℓ₃, ∀ r, δ < r → 0 < deriv (fun ℓ' ↦ χ ℓ' r) ℓ) :
+    ∃ U, IsOpen U ∧
+      Ico (-64 * δ ^ 2) (-ℓ₃ ^ 2) ×ˢ Ioi δ ∪ Ioi 1 ×ˢ Ioi δ ∪
+        Ioi (-64 * δ ^ 2) ×ˢ Ioi (max γ δ) ⊆ U ∧
       ContDiffOn ℝ ∞ (Function.uncurry (gluedLeafFamily χ)) U ∧
-      ∀ x ∈ U, 0 < deriv (fun u' ↦ gluedLeafFamily χ u' x.2) x.1 := by
+      ∀ x ∈ U, -64 * δ ^ 2 ≤ x.1 → 0 < deriv (fun u' ↦ gluedLeafFamily χ u' x.2) x.1 := by
   have hδ : 0 < δ := by linarith [hℓ₃.1, hℓ₃.2]
   have hℓ₃0 : -ℓ₃ ^ 2 < 0 := by nlinarith [hℓ₃.2]
   obtain ⟨V', hV', hV'χ⟩ := exists_contDiffOn_comp_signedSqrt hℓ₃ hV hVχ
-  -- The three pieces: near `u₃`, near `u₄`, and the standard part from `max γ δ` on.
-  set U₃ := interior V' ∩ Ioo (-64 * δ ^ 2) (-ℓ₃ ^ 2) ×ˢ Ioi δ
+  -- The three pieces: near the low leaves, past `u = 1`, and the standard part from `max γ δ`
+  -- on.
+  set U₃ := interior V' ∩ Iio (-ℓ₃ ^ 2) ×ˢ Ioi δ
   set U₄ : Set (ℝ × ℝ) := Ioi 1 ×ˢ Ioi δ
   set U₅ : Set (ℝ × ℝ) := Ioi (-64 * δ ^ 2) ×ˢ Ioi (max γ δ)
   have hU₅ : IsOpen U₅ := isOpen_Ioi.prod isOpen_Ioi
@@ -198,15 +232,15 @@ theorem exists_isOpen_gluedLeafFamily {γ ℓ₃ u₃ u₄ r₁ r₂ : ℝ}
     filter_upwards [hU₅.mem_nhds hx] with p hp
     exact gluedLeafFamily_eq_sqrt hδ.le hstd hp.1.out.le ((le_max_left γ δ).trans hp.2.out.le)
   refine ⟨U₃ ∪ U₄ ∪ U₅, ((isOpen_interior.inter
-    (isOpen_Ioo.prod isOpen_Ioi)).union (isOpen_Ioi.prod isOpen_Ioi)).union hU₅, ?_, ?_, ?_⟩
-  · rintro ⟨u, r⟩ (⟨rfl | rfl, hx2⟩ | ⟨hx1, rfl⟩)
-    · exact Or.inl (Or.inl ⟨subset_interior_iff_mem_nhdsSet.2 hV' ⟨⟨hu₃.1.le, hu₃.2.le⟩,
-        hr₁.trans_le hx2.1⟩, ⟨hu₃, hr₁.trans_le hx2.1⟩⟩)
-    · exact Or.inl (Or.inr ⟨hu₄, hr₁.trans_le hx2.1⟩)
-    · exact Or.inr ⟨hu₃.1.trans_le hx1.1, max_lt hr₂ (hr₁.trans_le hr)⟩
+    (isOpen_Iio.prod isOpen_Ioi)).union (isOpen_Ioi.prod isOpen_Ioi)).union hU₅, ?_, ?_, ?_⟩
+  · rintro x ((hx | hx) | hx)
+    · exact Or.inl (Or.inl ⟨subset_interior_iff_mem_nhdsSet.2 hV' ⟨⟨hx.1.1, hx.1.2.le⟩, hx.2⟩,
+        ⟨hx.1.2, hx.2⟩⟩)
+    · exact Or.inl (Or.inr hx)
+    · exact Or.inr hx
   · refine fun x hx ↦ ContDiffAt.contDiffWithinAt ?_
     rcases hx with (hx | hx) | hx
-    · have hx1 : x.1 < 1 := hx.2.1.2.trans (hℓ₃0.trans zero_lt_one)
+    · have hx1 : x.1 < 1 := hx.2.1.out.trans (hℓ₃0.trans zero_lt_one)
       exact ((hV'χ.contDiffAt (mem_interior_iff_mem_nhds.1 hx.1)).congr_of_eventuallyEq
         (uncurry_gluedLeafFamily_eventuallyEq_of_lt_one hx1))
     · refine ((contDiffOn_leafContinuation h1).contDiffAt
@@ -215,11 +249,11 @@ theorem exists_isOpen_gluedLeafFamily {γ ℓ₃ u₃ u₄ r₁ r₂ : ℝ}
     · have hs : ContDiffAt ℝ ∞ (fun p : ℝ × ℝ ↦ √(64 * p.2 ^ 2 + p.1)) x :=
         ContDiffAt.sqrt (by fun_prop) (hpos₅ x hx).ne'
       exact hs.congr_of_eventuallyEq (heq₅ x hx)
-  · rintro x ((hx | hx) | hx)
-    · have hx1 : x.1 < 1 := hx.2.1.2.trans (hℓ₃0.trans zero_lt_one)
+  · rintro x ((hx | hx) | hx) hx₀
+    · have hx1 : x.1 < 1 := hx.2.1.out.trans (hℓ₃0.trans zero_lt_one)
       rw [(uncurry_gluedLeafFamily_eventuallyEq_of_lt_one hx1).uncurry_right.deriv_eq]
       exact deriv_comp_signedSqrt_pos hℓ₃ hV (hVχ.differentiableOn (by simp)) hpos x.1
-        ⟨hx.2.1.1.le, hx.2.1.2.le⟩ x.2 hx.2.2
+        ⟨hx₀, hx.2.1.out.le⟩ x.2 hx.2.2
     · rw [(uncurry_gluedLeafFamily_eventuallyEq_of_one_lt hx.1).uncurry_right.deriv_eq,
         (hasDerivAt_leafContinuation_param (χ₁ := χ 1) (r := x.2) (u := x.1) ?_).deriv]
       · have : 0 < √(64 * x.2 ^ 2 + x.1) := Real.sqrt_pos.2 (by nlinarith [hx.1.out])
@@ -262,26 +296,26 @@ theorem eventually_gluedLeafFamily_hypotheses {γ ℓ₃ u₃ r₁ r₂ : ℝ}
   have hδ : 0 < δ := by linarith [hℓ₃.1, hℓ₃.2]
   have h1 : (1 : ℝ) ∈ Icc (-8 * δ) 1 := ⟨by linarith, le_rfl⟩
   have hsub : Icc r₁ r₂ ⊆ Ioi δ := fun r hr ↦ hr₁.trans_le hr.1
-  obtain ⟨η, hη, hη'⟩ := exists_forall_isConvexShapeAt_leafContinuation (χ₁ := χ 1)
-    (fun r hr ↦ ((hχ 1 h1).of_le (by simp)).contDiffAt (Ioi_mem_nhds (hsub hr)))
-    fun r hr ↦ hconv 1 h1 r (hsub hr)
-  filter_upwards [Ioo_mem_nhdsGT (show (1 : ℝ) < 1 + η by linarith)] with u₄ hu₄
+  filter_upwards [self_mem_nhdsWithin, eventually_isConvexShapeAt_gluedLeafFamily hδ.le
+    ((hχ 1 h1).of_le (by simp)) hconv hstd hr₁] with u₄ (hu₄ : 1 < u₄) hconv₄
   have hlow : ∀ u ∈ Icc u₃ u₄, -64 * δ ^ 2 ≤ u := fun u hu ↦ hu₃.1.le.trans hu.1
   refine ⟨fun x hx ↦ contDiffAt_gluedLeafFamily hδ.le
       (fun ℓ hℓ ↦ (hχ ℓ hℓ).of_le (by simp)) (hlow _ hx.1) (hsub hx.2),
-    fun x hx ↦ ?_, fun k hk ↦ ?_, fun u hu r hr ↦ ?_, ?_⟩
-  · rcases le_or_gt x.1 1 with h | h
-    · rw [gluedLeafFamily_of_le_one h]
-      exact hconv _ (signedSqrt_mem_Icc_neg_eight_mul hδ.le ⟨hlow _ hx.1, h⟩) _ (hsub hx.2)
-    · rw [gluedLeafFamily_of_one_le h.le]
-      exact hη' _ (by rw [abs_of_pos (by linarith)]; linarith [hx.1.2, hu₄.2]) _ hx.2
+    fun x hx ↦ hconv₄ x.1 ⟨hlow _ hx.1, hx.1.2⟩ x.2 hx.2.1, fun k hk ↦ ?_, fun u hu r hr ↦ ?_, ?_⟩
   · exact (continuousOn_iteratedDeriv_gluedLeafFamily hδ.le hr₁ (hcont k hk)
       ((hχ 1 h1).of_le (by simp))).mono
       (prod_mono (Icc_subset_Icc_left hu₃.1.le) subset_rfl)
-  · exact gluedLeafFamily_lt hδ.le htop hu₄.1 ⟨hu₃.1.le.trans hu.1, hu.2⟩ (hsub hr)
-  · obtain ⟨U, hUo, hU, hUχ, hUpos⟩ :=
-      exists_isOpen_gluedLeafFamily (hχ 1 h1) hstd hℓ₃ hV hVχ hpos hu₃ hu₄.1 hr₁ hr₂ hr
-    exact ⟨U, hUo.mem_nhdsSet.2 hU, hUχ, hUpos⟩
+  · exact gluedLeafFamily_lt hδ.le htop hu₄ ⟨hu₃.1.le.trans hu.1, hu.2⟩ (hsub hr)
+  · obtain ⟨U, hUo, hU, hUχ, hUpos⟩ := exists_isOpen_gluedLeafFamily (hχ 1 h1) hstd hℓ₃ hV hVχ hpos
+    refine ⟨U ∩ Ioi (-64 * δ ^ 2) ×ˢ univ, (hUo.inter (isOpen_Ioi.prod isOpen_univ)).mem_nhdsSet.2
+      ?_, hUχ.mono inter_subset_left, fun x hx ↦ hUpos x hx.1 hx.2.1.out.le⟩
+    rintro ⟨u, r⟩ (⟨rfl | rfl, hx2⟩ | ⟨hx1, rfl⟩)
+    · exact ⟨hU (Or.inl (Or.inl ⟨⟨hu₃.1.le, hu₃.2⟩, hr₁.trans_le hx2.1⟩)), hu₃.1, trivial⟩
+    · have h : 1 < u := hu₄
+      exact ⟨hU (Or.inl (Or.inr ⟨h, hr₁.trans_le hx2.1⟩)),
+        (by nlinarith [sq_nonneg δ] : -64 * δ ^ 2 < u), trivial⟩
+    · exact ⟨hU (Or.inr ⟨hu₃.1.trans_le hx1.1, max_lt hr₂ (hr₁.trans_le hr)⟩),
+        hu₃.1.trans_le hx1.1, trivial⟩
 
 end SymplecticGeometry
 
