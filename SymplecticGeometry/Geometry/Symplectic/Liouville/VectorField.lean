@@ -29,6 +29,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.MFDeriv.Constancy
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import Mathlib.Analysis.Normed.Module.Ball.Pointwise
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 
 /-!
 # Liouville vector fields: pullback, linearization at a zero, linear fields, local differences
@@ -223,7 +224,7 @@ theorem SymplecticForm.isLiouvilleVectorField_constSmooth_of_fderiv (σ : Symple
       (fun x ↦ Z x : (x : V) → TangentSpace 𝓘(ℝ, V) x) := by
   refine isLiouvilleVectorField_iff.2 (funext fun x ↦ ?_)
   refine (mlieDerivForm_eq_lieDerivForm _ _ x).trans ?_
-  ext v
+  refine ContinuousAlternatingMap.ext fun v ↦ ?_
   refine (lieDerivForm_apply _ v).trans ?_
   rw [Fin.sum_univ_two]
   -- The form, read in the model space, is the constant map `u ↦ σ (u 0) (u 1)`.
@@ -436,8 +437,8 @@ private theorem exists_eval₂_sub_eq_mvfderiv_of_eq_image_closedBall_aux [I.Bou
     rw [hθdef]
     simp [SmoothBundleForm.eval₂_apply, RoughForm.interior_apply]
   have hθ0 (y : U) (hy : X' y = X y) : θ.val y = 0 := by
-    ext w
-    rw [show w = ![w 0] from (FinVec.etaExpand_eq w).symm, hθv,
+    refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
+    rw [hθv,
       SmoothForm.eval₂_mpullback_subtypeVal,
       SmoothForm.eval₂_mpullback_subtypeVal_mpullback, hy, sub_self]
     exact (congrFun ContinuousAlternatingMap.coe_zero _).symm

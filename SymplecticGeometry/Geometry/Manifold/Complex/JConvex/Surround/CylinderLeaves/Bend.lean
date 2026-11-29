@@ -13,6 +13,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Order.MonotoneContinuity
+import TauCeti.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 
@@ -149,8 +150,7 @@ private theorem contDiff_bendTime : ContDiff ℝ ∞ bendTime :=
 private theorem bendTime_zero : bendTime 0 = 0 := by simp [bendTime]
 
 private theorem strictMono_bendTime : StrictMono bendTime :=
-  strictMono_of_deriv_pos fun y ↦ by
-    rw [(hasDerivAt_bendTime y).deriv]; linarith [two_le_bendRate y]
+  strictMono_of_hasDerivAt_pos hasDerivAt_bendTime fun y ↦ by linarith [two_le_bendRate y]
 
 /-- `bendTime y - 2 y` is monotone, so `bendTime` is at least `2 y` for `y ≥ 0`, and at most
 `2 y` for `y ≤ 0`. -/
@@ -158,9 +158,7 @@ private theorem monotone_bendTime_sub : Monotone fun y ↦ bendTime y - 2 * y :=
   have h (y : ℝ) :
       HasDerivAt (fun y ↦ bendTime y - 2 * y) (bendRate y - 2) y := by
     simpa using (hasDerivAt_bendTime y).fun_sub ((hasDerivAt_id y).const_mul 2)
-  refine monotone_of_deriv_nonneg (fun y ↦ (h y).differentiableAt) fun y ↦ ?_
-  rw [(h y).deriv]
-  linarith [two_le_bendRate y]
+  exact monotone_of_hasDerivAt_nonneg h fun y ↦ sub_nonneg.2 (two_le_bendRate y)
 
 private theorem surjective_bendTime : Function.Surjective bendTime := by
   refine contDiff_bendTime.continuous.surjective ?_ ?_
@@ -252,8 +250,7 @@ private theorem bendClamp'_eq_zero_of_le {y : ℝ} (hy : 113 / 64 ≤ y) : bendC
     TauCeti.deriv_concaveTruncation_of_right_le (by norm_num) (by linarith), sub_self]
 
 private theorem monotone_bendClamp : Monotone bendClamp :=
-  monotone_of_deriv_nonneg (fun y ↦ (hasDerivAt_bendClamp y).differentiableAt)
-    fun y ↦ (hasDerivAt_bendClamp y).deriv ▸ bendClamp'_nonneg y
+  monotone_of_hasDerivAt_nonneg hasDerivAt_bendClamp bendClamp'_nonneg
 
 private theorem bendClamp_eq_zero {y : ℝ} (hy : y ≤ 0) : bendClamp y = 0 := by
   rw [bendClamp, TauCeti.concaveTruncation_of_le_left (by norm_num) hy,
@@ -367,10 +364,9 @@ private theorem two_mul_one_add_bendOne_le {x : ℝ} (hx : x ∈ Icc 0 (bendTime
       ((hasDerivAt_bendOne x).const_mul 2)
   have hmono : MonotoneOn (fun x ↦ bendRate (bendSlope x) - 2 * bendOne x)
       (Icc 0 (bendTime (113 / 64))) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Icc _ _) (HasDerivAt.continuousOn fun x _ ↦ hD x)
-      (fun x _ ↦ (hD x).differentiableAt.differentiableWithinAt) fun x hx ↦ ?_
+    refine TauCeti.monotoneOn_of_hasDerivAt_nonneg (convex_Icc _ _) (fun x _ ↦ hD x)
+      fun x hx ↦ ?_
     rw [interior_Icc] at hx
-    rw [(hD x).deriv]
     have hy := bendSlope_mem_Icc (Ioo_subset_Icc_self hx)
     have he := exp_pos (bendSlope x ^ 2)
     have hm' := bendWeight'_nonneg hy.1 (by nlinarith [hy.1, hy.2])
@@ -401,10 +397,9 @@ private theorem exp_sub_le_bendOne {x : ℝ} (hx : x ∈ Icc 0 (bendTime (113 / 
       using 1 <;> simp
   have hmono : MonotoneOn (fun x ↦ bendOne x - exp (bendSlope x ^ 2) + x / 32)
       (Icc 0 (bendTime (113 / 64))) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Icc _ _) (HasDerivAt.continuousOn fun x _ ↦ hL x)
-      (fun x _ ↦ (hL x).differentiableAt.differentiableWithinAt) fun x hx ↦ ?_
+    refine TauCeti.monotoneOn_of_hasDerivAt_nonneg (convex_Icc _ _) (fun x _ ↦ hL x)
+      fun x hx ↦ ?_
     rw [interior_Icc] at hx
-    rw [(hL x).deriv]
     have hy := bendSlope_mem_Icc (Ioo_subset_Icc_self hx)
     have he := exp_pos (bendSlope x ^ 2)
     have hm := one_le_bendWeight (bendSlope x)

@@ -122,8 +122,10 @@ in the metric $g_k$ of that part:
    and $|\bar\partial f|=O(k^{-1/2})$, which is what the perturbation to the
    model needs.
 
-Each condition is local and open: a perturbation of $C^1$ size less than
-$\eta/2$ keeps an $\eta$-transverse section $\eta/2$-transverse. So the
+Each condition is local and open: for conditions 1 and 2, a perturbation of
+$C^1$ size less than $\eta/2$ keeps an $\eta$-transverse section
+$\eta/2$-transverse; condition 3 involves $\nabla\partial f$, so its
+openness needs a $C^2$ bound (see `Transversality/Derivative/` below). So the
 three are obtained one after another, each with the colouring iteration of
 part 64's `GlobalTransversality.lean`, keeping the earlier ones by the
 openness. The local step is the quantitative transversality for
@@ -265,7 +267,8 @@ and `TauCeti.eulerChar_complexProjectiveSpace`.
 | `Geometry/Symplectic/Lefschetz/Model.lean` | the local model $z_1^2+z_2^2$ | 3 |
 | `Geometry/Symplectic/Lefschetz/EulerCharacteristic.lean` | $\chi=2\chi(F)+\ell$ | 4 |
 | `Geometry/Symplectic/Lefschetz/Transversality/Pair.lean` | conditions 1 and 2 | 5 |
-| `Geometry/Symplectic/Lefschetz/Transversality/Derivative.lean` | condition 3 and its consequences | 6 |
+| `Geometry/Symplectic/Lefschetz/Transversality/Derivative/` | condition 3 and its consequences | 6 |
+| `Analysis/Complex/QuotientDel/` | the local estimate for condition 3 | 6 |
 | `Geometry/Symplectic/Lefschetz/Perturbation.lean` | the local models near base and critical points; distinct critical values | 7 |
 | `Geometry/Symplectic/Lefschetz/FiberClosure.lean` | the pencil on $M$: base points, fibre closures, genus | 8 |
 | `Geometry/Symplectic/Lefschetz/Pencil.lean` | the fibration on the blowup, the count of singular fibres, the milestone | 9 |
@@ -374,14 +377,375 @@ $g_k$).
   the library's `eulerClass_prod` (`Topology/VectorBundle/Orientation/Whitney.lean`)
   and $c_1(L^{\otimes k})=ka$.
 
-### `Geometry/Symplectic/Lefschetz/Transversality/Derivative.lean`
+### `Geometry/Symplectic/Lefschetz/Transversality/Derivative/`
 
-- Condition 3 and its existence, keeping 1 and 2, by the same scheme.
-- Its consequences for $\pi_k=[s^0_k:s^1_k]$ off $B$, for large $k$: every
-  critical point is isolated and nondegenerate in the sense of condition 3;
-  at a regular point the vertical tangent space is symplectic (the linear
-  core of part 64's `ZeroSet.lean`); the critical points stay at
-  $g_k$-distance bounded below from $B$.
+Condition 3, its existence while keeping conditions 1 and 2, and what it
+gives for the pencil off the base points. Seven files, in the namespace
+`SymplecticGeometry`, in the setting of `Transversality/Pair/` (the
+metric `hg`, `hα`, rescaled unitary charts `D` with `0 < ρ₀`; a pair is a
+section `s` with fibres `PowerBundle P k y × PowerBundle P k y` and the
+maximum of the two norms).
+
+**The quotient is a function.** Two sections of the same line bundle have
+a quotient that is a complex function, so $\partial f$ needs no connection
+and no frame. `pencilQuotient k s : M → ℂ` is
+`fun y ↦ inner ℂ (s y).1 (s y).2 / (‖(s y).1‖ ^ 2 : ℂ)`, which is `0`
+where `(s y).1 = 0`. API: `pencilQuotient_def`; `pencilQuotient_smul_fst`
+(where `(s y).1 ≠ 0`, `pencilQuotient k s y • (s y).1 = (s y).2`, since
+the fibre is a complex line); `pencilQuotient_swap` (the quotient of
+`fun y ↦ (s y).swap` is the inverse where both components are nonzero);
+`norm_pencilQuotient` (`‖(s y).2‖ / ‖(s y).1‖`). The two regions of
+*Decisions* overlap: every point off $B$ has `‖(s y).2‖ ≤ ‖(s y).1‖` or
+the reverse, and the statements below hold on the larger region
+`‖s y‖ ≤ 2 * ‖(s y).1‖`, where `‖f‖ ≤ 2`, and on its swap. No metric on
+$\mathbb CP^1$ enters: in the affine coordinate the Fubini–Study norm of
+$\partial f$ is $|\partial f|/(1+|f|^2)$, between a fifth of $|\partial f|$
+and $|\partial f|$ where $|f|\le2$, so condition 3 uses the flat norm and
+the factor goes into $\eta$. Issue 7 defines the map `[s⁰ : s¹]`; in the
+affine chart of $\mathbb CP^1$ where the first coordinate is nonzero it is
+`pencilQuotient`, so its critical points off $B$ in the region are those of
+`pencilQuotient`. Below, `∂f y` and `∂̄f y` stand for
+`J.oneZeroPart (mfderiv I 𝓘(ℝ, ℂ) (pencilQuotient k (s k)) y)` and the
+matching `zeroOnePart`.
+
+**The reading.** `D.quotientReading k x s : StdSpace ι → ℂ` is the quotient
+of the readings, `D.reading k x (fun y ↦ (s y).2) z / D.reading k x (fun y ↦ (s y).1) z`.
+The frame cancels: `quotientReading_eq_pencilQuotient` (for `k₀ ≤ k`, it is
+`pencilQuotient k s ((D.chart k x).symm z)`, from `apply_eq_mk_reading_chart`).
+The Gaussian cancels too: where the readings are `qᵢ * exp (-‖·‖ ^ 2 / 4)`,
+as in `Pair/PeakQuotient.lean`, the reading is `q₁ / q₀`, so the local step
+needs no counterpart of 25k's `delReading_mul_gaussian`.
+`D.quotientDelReading k x s : StdSpace ι → EuclideanSpace ℂ ι` reads
+$\partial f$ as 25j's `delReading` reads $\nabla's$: its value at `z` has the
+coordinates `ℓ_z (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))`
+of the `(1,0)`-part `ℓ_z` of `fderiv ℝ (D.quotientReading k x s) z` for
+`J.chartPushforward (D.chart k x) z` and multiplication by `i` on `ℂ`. It is
+a reading of the derivative of a function, not of a section, so it is not a
+second copy of `delReading`, and no pair version of `delReading` is needed.
+API: `quotientDelReading_def`; `quotientDelReading_eq_zero_iff` (for `k`
+large, `‖z‖ ≤ 2` and a nonzero denominator, the zeros are those of `∂f`
+at `(D.chart k x).symm z`); `norm_quotientDelReading_zero`
+(`(2π k)^(-1/2) * ‖∂f x‖`, as `norm_delReading_zero`);
+`quotientReading_sub_snd` (changing the numerator by `t` subtracts the
+reading of `t` divided by that of the denominator); `contDiffAt_quotientDelReading`;
+and `exists_forall_jetNormAt_quotientDelReading_le`: for `c > 0` and `B`
+there is `C` such that, for `k` large, readings with `3`-jet at most `B`
+and a denominator of norm at least `c` on a ball give a `2`-jet of
+`quotientDelReading` at most `C` there.
+
+**The quantity and the predicate.** As `delTransversalityQuantity`, but
+with the complex-linear part of the derivative, for `J₀ = stdComplexStructure ι`
+on the source and multiplication by `i` on the target
+(`TauCeti.complexLinearPartContinuousLinearMap`, as `modelDel` uses it):
+
+```lean
+noncomputable def quotientDelTransversalityQuantity (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) : ℝ :=
+  max ‖D.quotientDelReading k x s 0‖
+    (ContinuousLinearMap.rightInverseNorm
+      (complexLinearPartContinuousLinearMap
+        (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+        (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+          EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+        (fderiv ℝ (D.quotientDelReading k x s) 0)))⁻¹
+
+def IsUniformlyTransverseQuotientDel (ε η : ℝ)
+    (s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y) : Prop :=
+  ∀ᶠ k in Filter.atTop, ∀ y : M, ε ≤ ‖s k y‖ →
+    (‖s k y‖ ≤ 2 * ‖(s k y).1‖ → η ≤ D.quotientDelTransversalityQuantity k (s k) y) ∧
+    (‖s k y‖ ≤ 2 * ‖(s k y).2‖ →
+      η ≤ D.quotientDelTransversalityQuantity k (fun y ↦ (s k y).swap) y)
+```
+
+The complex-linear part, not the whole real derivative as in 25j, because
+issue 7 needs the holomorphic quadratic part of $f$ at a critical point to be
+nondegenerate; the antilinear part is $O(k^{-1/2})$ where the denominator is
+bounded below, so the real derivative is then invertible too (third
+consequence below). At a zero of $\partial f$ the derivative read at `0` is
+the intrinsic $\nabla\partial f$ up to the isometries of the chart. Source
+and target have real dimension `2 * card ι`, so a right inverse of norm at
+most `η⁻¹` is the lower bound `η * ‖v‖ ≤ ‖_ v‖` (Tau Ceti's
+`ContinuousLinearMap.isInvertible_of_surjective_of_forall_norm_le`, as for
+25j). `ε` is the threshold on `‖s‖` below which condition 1 already
+excludes critical points; it is a parameter so that the predicate is
+monotone. In dimension zero the quantity is `0`, as in 25j, so the
+existence takes `[Nonempty ι]`.
+
+API: `quotientDelTransversalityQuantity_def`, `_nonneg`,
+`le_quotientDelTransversalityQuantity_iff` (for `0 < η`),
+`isUniformlyTransverseQuotientDel_def`, `.mono` (larger `ε`, smaller `η`),
+`.congr`, `isUniformlyTransverseQuotientDel_swap`.
+
+**Stability under `C²` perturbations** (the note of #3348).
+`abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm`: for `c > 0` and
+`B` there is `C` such that, for `k` large, if the readings of `s` at `y`
+have `2`-jet at most `B` at `0`, `c ≤ ‖(s y).1‖` and the `2`-jet norms of
+the components of `t` at `y` are at most `c / 2`, then the quantity of
+`s + t` at `y` differs from that of `s` by at most `C` times the larger of
+those `2`-jet norms. The proof is that of
+`abs_pairTransversalityQuantity_add_sub_le_jetNorm`, with
+`ContinuousLinearMap.abs_inv_rightInverseNorm_add_sub_le` and
+`TauCeti.norm_complexLinearPartContinuousLinearMap_le`, and the `1`-jet at
+`0` of `quotientDelReading` locally Lipschitz in the `2`-jets of the readings
+where the denominator is bounded below. The bound needs the denominator: the
+quantity is not stable where it vanishes. So the global step uses the cut-off
+quantity
+`D.quotientDelCutQuantity ε k s y = min (ε / 16) (max (max (ε - ‖s y‖) (‖s y‖ - 3 * ‖(s y).1‖)) (D.quotientDelTransversalityQuantity k s y))`,
+with `abs_quotientDelCutQuantity_add_sub_le_jetNorm`: it moves by at most
+`C` times the `2`-jet norms of `t` everywhere, for those norms below a
+constant times `ε`. The first two terms are at least `ε / 8` where `‖s y‖ < ε / 2`
+or `‖(s y).1‖ < ‖s y‖ / 4`, and move by at most `4` times the `0`-jet of `t`;
+elsewhere the denominator is at least `ε / 8` and the previous lemma
+applies. A lower bound `b ≤ ε / 16` on the cut-off quantity gives
+`b ≤ quotientDelTransversalityQuantity` where `ε ≤ ‖s y‖ ≤ 3 * ‖(s y).1‖`
+(`le_quotientDelTransversalityQuantity_of_le_quotientDelCutQuantity`).
+
+**The local estimate.** In target dimension two, but for the second
+derivatives, so the local estimate of `Pair/Local.lean` does not apply: its
+perturbations are affine maps into `ℂ²` with any matrix, while the
+derivative of $\partial(f-P)$ moves by a symmetric matrix and only through
+the denominator. In `Analysis/Complex/QuotientDel/Transverse.lean`, for
+`A ≥ 1`, with `quadraticPerturbation` of 25f:
+
+```lean
+theorem exists_forall_le_norm_or_le_norm_wirtingerDeriv_quotientDel {A : ℝ} (hA : 1 ≤ A) :
+    ∃ r₀ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
+      ∀ g h : EuclideanSpace ℂ σ → ℂ,
+        (∀ z ∈ ball 0 1, ContDiffAt ℝ 3 g z ∧ ContDiffAt ℝ 3 h z ∧
+          jetNormAt ℝ 3 g z ≤ A ∧ jetNormAt ℝ 3 h z ≤ A ∧ A⁻¹ ≤ ‖h z‖) →
+        (∀ z ∈ ball 0 1, ∀ j,
+          jetNormAt ℝ 2 (fun y ↦ conjWirtingerDeriv g y (EuclideanSpace.single j 1)) z ≤
+              δ / Real.log (1 / δ) ^ p ∧
+            jetNormAt ℝ 2 (fun y ↦ conjWirtingerDeriv h y (EuclideanSpace.single j 1)) z ≤
+              δ / Real.log (1 / δ) ^ p) →
+        ∃ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ δ ∧ ∀ z ∈ closedBall 0 r₀,
+          let u := fun y ↦ WithLp.toLp 2 fun i ↦ wirtingerDeriv
+            (fun y ↦ (g y - quadraticPerturbation w y) / h y) y (EuclideanSpace.single i 1)
+          δ / Real.log (1 / δ) ^ p ≤ ‖u z‖ ∨
+            ∀ v, δ / Real.log (1 / δ) ^ p * ‖v‖ ≤ ‖wirtingerDeriv u z v‖
+```
+
+`r₀` depends on `A` and `n = card σ` only. Steps, in
+`QuotientDel/BadParameters.lean` (6b) and `QuotientDel/Transverse.lean` (6c):
+
+1. *The jet map.* At `z`, `w ↦ (u z, wirtingerDeriv u z)` is
+   `U(z) - M(z) w`, with `U(z)` the same jet for `w = 0` and `M(z)`
+   complex-linear from `ℂ^(σ ⊕ Sym2 σ)` to `ℂ^σ × Sym(σ)`, whose
+   coefficients are built from `h` and its derivatives up to order two. Up
+   to `∂̄`-terms the second block is symmetric (Wirtinger derivatives commute
+   up to their conjugate parts, `Analysis/Complex/Wirtinger/Commutator.lean`).
+   `M(0)` is triangular in `(b, A)` with diagonal `1 / h 0`, so for `r₀`
+   small, depending on `A` and `n`, `M(z)` is invertible on
+   `closedBall 0 r₀` with inverse bounded by a constant. Both
+   `U` and `M⁻¹` are approximately holomorphic, with conjugate
+   derivatives bounded by the second hypothesis.
+2. *Nearly degenerate symmetric matrices.* A symmetric `S` with
+   `‖S v‖ ≤ θ * ‖v‖` for a unit `v` and `‖S‖ ≤ K` lies within `C * θ` of a
+   symmetric `S'` with `S' v' = 0`, `v'` having a coordinate `1` at an index
+   where `v` is largest and the others of modulus at most `1`; `S'` is
+   determined by `v'` and its entries off that row and column. This is a
+   holomorphic parametrization by `n(n+1)/2 - 1` complex variables, one
+   chart per index, the symmetric counterpart of
+   `ContinuousLinearMap.norm_proj_comp_sub_smul_proj_comp_mul_le`.
+3. *Bad parameters lie near an approximately holomorphic image.* A `w`
+   with both `‖u z‖` and the lower bound at `z` below `θ` is within
+   `C * θ` of `M(z)⁻¹ (U(z) - (0, S'))`, a map of `z` and of the variables
+   of step 2: `n + n(n+1)/2 - 1` complex variables, one fewer than `w` has.
+4. *Avoidance.* `exists_infDist_iUnion_image_ge`, for these `n` maps on
+   compact sets, gives `w` with `‖w‖ ≤ δ` at distance at least
+   `c * δ / Real.log (1 / δ) ^ q` from their images; with `p > q` and `δ₀`
+   small, the constants of steps 1–3 are absorbed, as in
+   `exists_norm_le_forall_le_norm_or_le_norm_adjoint_of_dbar_le`.
+
+This is Donaldson's derivative step [Donaldson1999], with Auroux's estimate
+[Auroux2000, Proposition 2] in the form of `Avoidance.lean`; the dimension
+count is the one-dimensional gap that the complex estimate needs, which
+*The local step of Giroux's Lemma 14* in `design/stein-weinstein.md` shows
+the real condition of 25g lacks.
+
+**Changes of chart and of order** (6d). The local estimate holds at the
+points `z` of a ball of the chart at `x`, the predicate at the centres of
+the charts at `y = (D.chart k x).symm z`. The quotient readings in the two
+charts differ by the transition (`chartTransition`) only, since the frame
+cancels, so the change is smaller than for 25k: the derivative at `0` of the
+reading in the chart at `y` is that at `z` composed with the derivative of
+the transition, plus terms bounded by a constant times `‖u z‖` (the second
+derivative of the transition, `exists_forall_norm_iteratedFDeriv_chartTransition_le`)
+and `C * k ^ (-1/2)` (the pushed-forward structure,
+`norm_chartPushforward_sub_le`). `exists_le_quotientDelTransversalityQuantity_of_flat`
+gives `C ≥ 1` such that, for `k` large, `‖z‖ ≤ 1`, readings with `3`-jet
+at most `B` and denominator at least `c` near `z`, and `0 < θ ≤ 1`, the
+alternative of the local estimate at `z` for `u` built from the readings
+divided by the Gaussian gives `θ / C ≤ D.quotientDelTransversalityQuantity k s y`.
+`le_quotientDelTransversalityQuantity_swap`: where both components have
+norm at least `c`, a lower bound `θ` for `s` gives `θ / C` for the swap,
+since $\partial(1/f)=-\partial f/f^2$ and the derivative of that at a point
+where $\partial f$ is small is $-\nabla\partial f/f^2$ up to
+$2\,\partial f\otimes\partial f/f^3$. With it,
+`IsUniformlyTransverseQuotientDel.add_of_jetNorm_le`, the form in which
+issue 7 keeps condition 3: given a bound `B` on the `2`-jets of the readings
+of `s` (from asymptotic holomorphy) there is `C ≥ 1` such that adding `t`
+whose components have `2`-jet norms at most `λ ≤ ε / C` turns
+`IsUniformlyTransverseQuotientDel ε η s` into
+`IsUniformlyTransverseQuotientDel (2 * ε) (η / C - C * λ) (s + t)`. A
+point in the region of `s + t` but not in that of `s` has both denominators
+at least a third of `‖s‖`, so the swap lemma covers it.
+
+**The local correction** (6e), the counterpart of `exists_local_correction_del`:
+
+```lean
+theorem exists_local_correction_quotientDel [Nonempty ι] (hg) (hα) (hρ₀ : 0 < ρ₀)
+    {ε : ℝ} (hε : 0 < ε) (B : ℝ) :
+    ∃ r₁ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
+      ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y × PowerBundle P k y),
+        (∀ z ∈ ball (0 : StdSpace ι) (11 / 10),
+          ContDiffAt ℝ 3 (D.reading k x fun y ↦ (s y).1) z ∧
+          jetNormAt ℝ 3 (D.reading k x fun y ↦ (s y).1) z ≤ B ∧
+          jetNormAt ℝ 2 (D.dbarReading k x fun y ↦ (s y).1) z ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
+        (∀ z ∈ ball (0 : StdSpace ι) (11 / 10),
+          ContDiffAt ℝ 3 (D.reading k x fun y ↦ (s y).2) z ∧
+          jetNormAt ℝ 3 (D.reading k x fun y ↦ (s y).2) z ≤ B ∧
+          jetNormAt ℝ 2 (D.dbarReading k x fun y ↦ (s y).2) z ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
+        ∃ w : EuclideanSpace ℂ (ι ⊕ Sym2 ι), ‖w‖ ≤ δ ∧
+          ∀ z ∈ closedBall (0 : StdSpace ι) r₁,
+            δ / Real.log (1 / δ) ^ p ≤
+              D.quotientDelCutQuantity ε k
+                (fun y ↦ ((s y).1, (s y).2 - D.quadraticPeakSection k x w y))
+                ((D.chart k x).symm z)
+```
+
+Only the numerator is corrected, by 25i's `quadraticPeakSection`; the
+correction of the denominator is the same statement for the swap. `r₁`
+depends on `ε`, `B` and `n`. Proof: if `‖s x‖ < 3 * ε / 4` or
+`‖(s x).1‖ < ‖s x‖ / 5`, the first two terms of the cut-off quantity are
+at least a constant times `ε` on the ball of radius `r₁` (the `1`-jet bound),
+and `w = 0`. Otherwise the denominator divided by the Gaussian is at least a
+constant times `ε` on that ball; divide both readings by the cut-off
+Gaussian (`exists_forall_norm_reading_div_peakFunction_le`; the cut-off
+Gaussian of `quadraticPeakSection` divides out in the same way), rescale a
+ball of radius `r`, depending on `ε` and `B`, on which the denominator stays
+bounded below, to the unit ball, and apply the local estimate with `A` from
+`B` and `ε`, so `r₁ = r * r₀`. The rescaling multiplies the coefficients of
+`w` by at most `r ^ (-2)` and the lower bound by `r`, constants absorbed in
+`δ₀` and `p`; the `∂̄`-hypothesis holds for `k` large by
+`eventually_mul_rpow_neg_half_le_div_log_pow`. The chart change of 6d turns
+its alternative into the lower bound, and the constant is absorbed by
+taking `p + 1`, as `exists_pos_forall_mul_div_log_pow_le` does.
+
+**The global step** (6f). `exists_coloring_iteration_constants` and
+`exists_forall_le_sum_of_coloring` apply with
+`Q v y = D.quotientDelCutQuantity ε k v y`, the net of 25h with cover
+radius `r₁`, and `exists_correction_quotientDel_of_separated`, the
+counterpart of `exists_correction_pair_of_separated`, with the bounds of
+`quadraticPeakSection` from 25i in place of those of `affinePeakSection`.
+The iteration runs twice, first correcting the numerators, then, for the
+swap, the denominators; the second keeps the first by
+`abs_quotientDelCutQuantity_add_sub_le_jetNorm`, since its corrections have
+`2`-jet norm at most `∑ j, C₁ * δ j`, which the constants make small. Both
+keep conditions 1 and 2 with half their constant, by
+`IsUniformlyTransversePair.add_of_jetNorm_le` and
+`IsUniformlyTransverse.add_of_jetNorm_le`, as `Pair/Existence.lean` keeps
+condition 2 while it corrects condition 1:
+
+```lean
+theorem IsUniformlyTransversePair.exists_isUniformlyTransverseQuotientDel
+    [FiniteDimensional ℝ E] [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    [Nonempty ι] (hg) (hJ : σ.Compatible J) (hα) (hρ₀ : 0 < ρ₀) {η₀ : ℝ} (hη₀ : 0 < η₀)
+    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s₀ k y).1))
+    (hs₀' : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s₀ k y).2))
+    (hp₀ : IsUniformlyTransversePair J α η₀ s₀)
+    (h₀ : IsUniformlyTransverse J α η₀ (fun k y ↦ (s₀ k y).1))
+    (h₁ : IsUniformlyTransverse J α η₀ (fun k y ↦ (s₀ k y).2)) :
+    ∃ s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y,
+      D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1) ∧
+      D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2) ∧
+      IsUniformlyTransversePair J α (η₀ / 2) s ∧
+      IsUniformlyTransverse J α (η₀ / 2) (fun k y ↦ (s k y).1) ∧
+      IsUniformlyTransverse J α (η₀ / 2) (fun k y ↦ (s k y).2) ∧
+      ∃ η > 0, D.IsUniformlyTransverseQuotientDel (η₀ / 2) η s
+```
+
+Its threshold `ε = η₀ / 2` is the constant of condition 1, so the two
+conditions meet: condition 1 covers `‖s y‖ < η₀ / 2`, condition 3 the rest.
+`exists_isUniformlyTransverseQuotientDel` composes it with
+`RescaledUnitaryCharts.exists_isUniformlyTransversePair`: under the
+hypotheses of the latter and `[Nonempty ι]`, a pair of asymptotically
+holomorphic sequences with `η > 0` for conditions 1 and 2, and `η' > 0`
+with `D.IsUniformlyTransverseQuotientDel η η' s`.
+
+**The consequences** (6g), for asymptotically holomorphic components,
+`0 < η`, `0 < η'` and `0 < κ`; these are the statements issue 7 consumes.
+
+- `IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_pencilQuotient`:
+  if `IsUniformlyTransversePair J α η s`, then for `k` large, at every `y`
+  with `‖s k y‖ < η`, `(s k y).1 ≠ 0` and `‖s k y‖ ≤ 2 * ‖(s k y).1‖`,
+  `‖∂̄f y‖ < κ * ‖∂f y‖`. Proof: $s^0\partial f$ is
+  $\ell\circ\partial s/s^0$ for the nonzero covector $\ell=(-s^1,s^0)$, so the
+  right inverse of condition 1 bounds it below by $|s|\eta$ in the rescaled
+  norm, while the same expression for $\bar\partial f$ is $O(|s|k^{-1/2})$.
+  So no critical point of the pencil has `‖s k y‖ < η`, which with the
+  `1`-jet bound puts the critical points at `rescaledDist` at least a
+  constant from $B$.
+- `IsUniformlyTransverseQuotientDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`,
+  the counterpart of Giroux's Lemma 15 in 25n, with the same steps: if
+  moreover `D.IsUniformlyTransverseQuotientDel η η' s`, there are `ρ₁ > 0`
+  and `c > 0` such that for every `ρ > 0`, for `k` large, the set
+  `Δ = {a | (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧ ∂f a = 0}` is finite;
+  distinct points of `Δ` are at `rescaledDist I k` at least `2 * ρ₁`; every
+  `a ∈ Δ` has `η ≤ ‖s k a‖`, `c ≤ rescaledDist I k a b` for every zero `b`
+  of `s k`, `η' * ‖v‖ ≤ ‖complexLinearPart (fderiv ℝ (D.quotientDelReading k a (s k)) 0) v‖`
+  and `η' / 2 * ‖v‖ ≤ ‖fderiv ℝ (D.quotientDelReading k a (s k)) 0 v‖` for
+  all `v`; and every `y` with `(s k y).1 ≠ 0`, `‖(s k y).2‖ ≤ ‖(s k y).1‖`
+  and `κ * ‖∂f y‖ ≤ ‖∂̄f y‖` has some `a ∈ Δ` with `rescaledDist I k a y < ρ`.
+  (With the swap, every point off $B$ is covered.) Steps: the first item
+  gives `η ≤ ‖s k y‖`; `norm_quotientDelReading_zero` and the bound on
+  `∂̄f` make the reading at `0` small, so the predicate gives the lower
+  bound; the `3`-jet bound makes the derivative of the reading Lipschitz on
+  a ball of fixed radius; `exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq`
+  (#10137) gives the zero and its uniqueness, `quotientDelReading_eq_zero_iff`
+  carries it to `∂f`, and `exists_forall_card_le_of_le_rescaledDist` gives
+  finiteness. These are steps 1–5 of 25n for another reading; the issue that
+  builds second of 6g and 25n makes the shared steps public lemmas about
+  maps on a ball, used by both, instead of proving them twice.
+- `exists_norm_zeroOnePart_pencilQuotient_le`: there is `C` such that, for
+  `k` large, `(2π k)^(-1/2) * ‖∂̄f y‖ ≤ C * k ^ (-1/2)` wherever
+  `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`.
+
+Where `‖∂̄f y‖ < ‖∂f y‖` the kernel of `mfderiv` of `f` at `y` is symplectic
+and `f` is regular there, by Tau Ceti's
+`TauCeti.SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt`,
+the linear core of part 64's `ZeroSet.lean`; issue 7 applies it directly
+with the first two items for `κ = 1`, away from the balls about `Δ` that it
+modifies, and adds no lemma for it here.
+
+**Files and steps.**
+
+- 6a, `Derivative/Basic.lean`: `pencilQuotient`, `quotientReading`,
+  `quotientDelReading`, `quotientDelTransversalityQuantity`,
+  `IsUniformlyTransverseQuotientDel`, `quotientDelCutQuantity`, their API
+  and the two stability lemmas. 450 lines.
+- 6b, `Analysis/Complex/QuotientDel/BadParameters.lean`: steps 1–3 of the
+  local estimate. 450 lines.
+- 6c, `Analysis/Complex/QuotientDel/Transverse.lean`: step 4 and
+  `exists_forall_le_norm_or_le_norm_wirtingerDeriv_quotientDel`. 250 lines.
+- 6d, `Derivative/ChartChange.lean`:
+  `exists_le_quotientDelTransversalityQuantity_of_flat`,
+  `le_quotientDelTransversalityQuantity_swap`,
+  `IsUniformlyTransverseQuotientDel.add_of_jetNorm_le`. 400 lines.
+- 6e, `Derivative/LocalCorrection.lean`: `exists_local_correction_quotientDel`.
+  350 lines.
+- 6f, `Derivative/Existence.lean`: `exists_correction_quotientDel_of_separated`,
+  `IsUniformlyTransversePair.exists_isUniformlyTransverseQuotientDel`,
+  `exists_isUniformlyTransverseQuotientDel`. 450 lines.
+- 6g, `Derivative/CriticalPoints.lean`: the three consequences. 450 lines.
+
+6a builds on merged files only; 6b on 25f of `design/stein-weinstein.md`
+(for `quadraticPerturbation`); 6c on 6b; 6d on 6a; 6e on 6c, 6d and 25i;
+6f on 6e and 25h; 6g on 6a. Issue 6 is the union of 6f and 6g. 25f, 25h
+and 25i have no issues yet; the issues of 6b, 6e and 6f wait for theirs
+once #3549 is split.
 
 ### `Geometry/Symplectic/Lefschetz/Perturbation.lean`
 
@@ -491,7 +855,7 @@ part Lefschetz pencils*.
 | 3 | Lefschetz fibrations and pencils, local models | `Basic.lean`, `Model.lean` | — | 400 |
 | 4 | The Euler characteristic of a Lefschetz fibration | `Lefschetz/EulerCharacteristic.lean` | 3; *Parallel transport* `RadialTrivialization.lean` | 400 |
 | 5 | Transversality of pairs | `Transversality/Pair.lean` | 1; *Asymptotically holomorphic sections* up to `GlobalTransversality.lean` | 500 |
-| 6 | Transversality of the derivative of the quotient | `Transversality/Derivative.lean` | 5 | 500 |
+| 6 | Transversality of the derivative of the quotient, split into 6a–6g | `Transversality/Derivative/`, `Analysis/Complex/QuotientDel/` | 5; *Stein and Weinstein structures* 25f, 25h, 25i; 6a–6g as in its section | — |
 | 7 | Holomorphic models near base and critical points | `Perturbation.lean` | 3, 6 | 500 |
 | 8 | The pencil on $M$ | `FiberClosure.lean` | 7; *Asymptotically holomorphic sections* `ZeroSet.lean`, `Connectivity.lean`; *Poincaré duals of submanifolds* `DualClass/Basic.lean`, `Orientation/DualClass.lean` | 400 |
 | 9 | The fibration on the blowup and the milestone | `Lefschetz/Pencil.lean` | 2, 4, 8; *Symplectic blowup* `Weight/Basic.lean`, `Normalized/Weight.lean`; *Complex blowup* `Model.lean`, `ConnectedSum/Basic.lean` | 400 |

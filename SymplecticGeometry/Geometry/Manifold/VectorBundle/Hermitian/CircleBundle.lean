@@ -317,6 +317,11 @@ theorem frame_op_circle_smul_apply {x : B} (z : Circle) (φ : Fiber ℂ F E ℂ 
   rw [op_circle_smul_eq, Fiber.frame_smul_apply, unop_op,
     Unitary.continuousLinearMapCircleEquiv_symm_apply]
 
+/-- The action of `z : Circle` multiplies the unit vector `φ 1` of a frame by `z`. -/
+theorem frame_one_op_circle_smul {x : B} (z : Circle) (φ : Fiber ℂ F E ℂ x) :
+    (op z • φ).frame 1 = (z : ℂ) • φ.frame 1 := by
+  rw [frame_op_circle_smul_apply, mul_one, SymplecticGeometry.map_eq_smul_map_one]
+
 /-- On fibres that also carry a real inner product for the same norm, the action of `z : Circle`
 rotates by `z` the real coordinates of the unit vector of a frame: for every vector `u` of the
 fibre, `⟪u, (op z • φ) 1⟫ = re z * ⟪u, φ 1⟫ - im z * ⟪i • u, φ 1⟫`. -/
@@ -324,8 +329,7 @@ theorem real_inner_frame_one_op_circle_smul [∀ x, InnerProductSpace ℝ (E x)]
     [∀ x, IsScalarTower ℝ ℂ (E x)] {x : B} (z : Circle) (φ : Fiber ℂ F E ℂ x) (u : E x) :
     ⟪u, (op z • φ).frame 1⟫_ℝ =
       (z : ℂ).re * ⟪u, φ.frame 1⟫_ℝ - (z : ℂ).im * ⟪Complex.I • u, φ.frame 1⟫_ℝ := by
-  rw [frame_op_circle_smul_apply, mul_one, SymplecticGeometry.map_eq_smul_map_one,
-    SymplecticGeometry.real_inner_complex_smul_right]
+  rw [frame_one_op_circle_smul, SymplecticGeometry.real_inner_complex_smul_right]
 
 end TauCeti.OrthonormalFrameBundle.Fiber
 
@@ -443,14 +447,9 @@ theorem frame_transModelFiber_orthonormalFrameBundleFiber_symm_one {y : B} (hy :
   rw [transModelFiber_symm_apply, orthonormalFrameBundleFiber_symm_apply,
     e.orthonormalFrameBundle_symm_apply c b ⟨y, hy⟩,
     TauCeti.totalSpaceModelFiberHomeomorph_symm_apply, totalSpaceEquiv_symm_apply]
-  simp only [OrthonormalFrameBundle.proj_smul, OrthonormalFrameBundle.frame_smul_apply,
-    unop_op, ContinuousMulEquiv.coe_toHomeomorph_symm, e.orthonormalFrameAt_of_mem c b hy]
-  have hz : (((Unitary.continuousLinearMapCircleEquiv.symm : Circle ≃ₜ _) z :
-      unitary (ℂ →L[ℂ] ℂ)) : ℂ →L[ℂ] ℂ) 1 = z :=
-    (Unitary.continuousLinearMapCircleEquiv_symm_apply z 1).trans (mul_one _)
-  rw [hz]
+  simp only [OrthonormalFrameBundle.proj_smul, e.orthonormalFrameAt_of_mem c b hy]
   exact congrArg (TotalSpace.mk y)
-    (by simpa using (e.orthonormalFrame c b ⟨y, hy⟩).map_smul (z : ℂ) 1)
+    (Fiber.frame_one_op_circle_smul (F := F) z ⟨e.orthonormalFrame c b ⟨y, hy⟩⟩)
 
 /-- The transition function between two of the trivializations of
 `coe_snd_transModelFiber_orthonormalFrameBundleFiber` is the inner product `⟪σ' 1, σ 1⟫` of the

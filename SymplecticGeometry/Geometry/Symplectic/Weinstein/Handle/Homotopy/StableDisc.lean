@@ -10,12 +10,18 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
+public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LiouvilleField
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
+import Mathlib.Geometry.Manifold.LocalDiffeomorph
+import SymplecticGeometry.Geometry.Symplectic.Moser.Isotopy
+import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Extend
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # The normal form of a Weinstein structure near a disc in a stable set
@@ -31,7 +37,9 @@ near `Δ`, and whose functions keep their values on that compact set in the `ε`
 `f '' Δ` and keep the regular values of `f` outside it.
 
 This is the case of Proposition 12.14 of [CieliebakEliashberg2012] in which the local structure
-already has the form `ω`, so that no Moser step is needed.
+already has the form `ω`, so that no Moser step is needed. For a local form `ω'` on `U`, the file
+also gives that step: a diffeotopy `χ`, fixing `Δ` and a neighbourhood of `ι '' sphere 0 1` and
+`p`, that pulls `ω'` back to `ω` near `Δ` and keeps the field equal to `X` along `Δ`.
 
 ## Main results
 
@@ -39,6 +47,8 @@ In the namespace `SymplecticGeometry.IsWeinsteinStructure`:
 
 * `exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet`: the Weinstein
   homotopy with fixed form near a disc in a stable set.
+* `exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet`: the Moser step, a diffeotopy
+  that changes the local form to `ω` near the disc.
 
 ## Implementation notes
 
@@ -56,10 +66,17 @@ on `N` it equals `X`. The proof then has two steps:
    `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet`
    (Proposition 9.23 of the book, along a disc), on the open set of step 1 intersected with `N`.
 
-They are glued by `SymplecticGeometry.IsWeinsteinHomotopy.trans`, at one regular barrier for both
-steps: a time-independent one, of regular values of `f` above the thickening
-(`SymplecticGeometry.IsGeneralizedMorse.exists_strictMono_isRegularValue_gt` and
-`SymplecticGeometry.isRegularBarrier_const`).
+They are glued by `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`, at barriers
+of regular values of `f` above the thickening; it also keeps every regular value of `f` off the
+thickening regular for each function of the glued family.
+
+The Moser step applies `TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq` on
+the manifold `U`, with the disc as the compact set and `ι '' sphere 0 1 ∪ {p}` as the closed set
+around which the forms agree, and extends the diffeotopy of `U` to `M` by the identity
+(`TauCeti.Diffeotopy.exists_extend_of_isCompact`). Its time slices are the identity on the
+disc, so they fix `X` along it
+(`SymplecticGeometry.IsWeinsteinStructure.mpullback_apply_eq_of_forall_image_closedBall_eq`,
+in `SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc`).
 
 ## References
 
@@ -178,14 +195,10 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
       (fun x hx ↦ (hY'f' x hx).congr_field
         (Eventually.mono (hV.mem_nhds (hΔV hx)) fun y hy ↦ hY1V hy))
       hf'Δ (fun x hx ↦ hf'N x ⟨hU₀ hx.1.1, hx.2.2⟩) hε
-  -- One regular barrier for both steps: a time-independent one, of regular values of `f` above
-  -- the thickening.
-  obtain ⟨B, hB⟩ := ((hΔc.image hf.continuous).isBounded.thickening (δ := ε)).bddAbove
-  obtain ⟨b, hb, hb', hbB, hbreg⟩ :=
-    hW.isGeneralizedMorse.exists_strictMono_isRegularValue_gt hW.isProperMap B
-  have hH := hY.trans hG rfl rfl hG0.symm (isRegularBarrier_const hb hb' fun k _ ↦ hbreg k)
-    (isRegularBarrier_const hb hb' fun k ↦ hreg _ (hbreg k) fun h ↦ (hbB k).not_ge (hB h))
-    fun _ ↦ rfl
+  -- Glue the two steps at the barriers of `f` above the thickening, which is bounded above.
+  obtain ⟨hH, hHreg⟩ := hY.trans_of_isRegularValue hG rfl rfl hG0.symm hW.isGeneralizedMorse
+    hW.isProperMap ((hΔc.image hf.continuous).isBounded.thickening (δ := ε)).bddAbove
+    (fun c hc _ _ ↦ hc) hreg
   rw [collaredConcat_const] at hH
   set Xt := collaredConcat Y fun _ ↦ Y 1
   set ft := collaredConcat (fun _ ↦ f) G
@@ -221,8 +234,103 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
       · exact himg s ⟨x, hx₂, rfl⟩
       · rw [hGC s hx₂]
         exact hU₀S (hCU₀ hx)
-  · rcases hft t with hf | ⟨s, hf⟩ <;> rw [hf]
-    exacts [hc, hreg c hc hcε s]
+  · exact hHreg c hc hcε t
+
+/-- **The Moser step along a disc in a stable set.** Let `(ω, X, f)` be a Weinstein structure on
+`M`, `p` a nondegenerate critical point of `f`, and `ι : F → M` a smooth embedding with
+`finrank ℝ F` the Morse index of `p` and `ι '' ball 0 r ⊆ hW.flow.stableSet p` for some `1 < r`,
+whose disc `Δ = ι '' closedBall 0 1` lies in an open set `U`. Let `ω'` be a closed two-form on `U`
+with the same pullback as `ω|U` along a smooth embedding `g` into `U` whose image contains `Δ`
+(in practice `ι` on a ball of radius greater than `1`), such that every form
+`ω|U + s • (ω' - ω|U)`, `s ∈ [0, 1]`, is nondegenerate at the points of `Δ`, and such that
+`ω' = ω|U` on an open set `N ⊆ U` containing `ι '' sphere 0 1` and `p`. Let `V ⊇ Δ` be open.
+
+Then there are a diffeotopy `Ψ` of `U` and its extension `χ` to `M` (`χ_t` restricts to `Ψ_t` on
+`U`), and an open `N' ⊆ N` containing `ι '' sphere 0 1` and `p`, such that `χ` fixes every point
+outside a compact subset of `U ∩ V`, every point of `Δ` and every point of `N'` at all times,
+`Ψ_1^* ω' = ω|U` near `Δ`, and for every field `Y'` equal to `X` at the points of `Δ` and every
+time `t`, the pullback `χ_t^* Y'` equals `X` at the points of `Δ`. Since `χ_t` fixes `Δ`, a
+function `f'` equal to `f` on `Δ` also has `f' ∘ χ_t = f` there. -/
+theorem exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet
+    (hW : IsWeinsteinStructure ω X f) {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    (hk : Module.finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p) {ι : F → M}
+    (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) ι) {r : ℝ} (hr : 1 < r)
+    (hιp : ι '' ball 0 r ⊆ hW.flow.stableSet p) {U : Opens M} (hΔU : ι '' closedBall 0 1 ⊆ U)
+    {ω' : SmoothTwoForm 𝓘(ℝ, E) U} (hω' : ω'.IsClosed)
+    {E'' H'' Q : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E''] [FiniteDimensional ℝ E'']
+    [TopologicalSpace H''] {J : ModelWithCorners ℝ E'' H''} [J.Boundaryless]
+    [TopologicalSpace Q] [ChartedSpace H'' Q] [IsManifold J (⊤ : ℕ∞) Q]
+    (g : SmoothEmbedding J 𝓘(ℝ, E) (⊤ : ℕ∞) Q U)
+    (hg : SmoothForm.mpullback g g.contMDiff ω' = SmoothForm.mpullback g g.contMDiff
+      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω))
+    (hΔg : ι '' closedBall 0 1 ⊆ Subtype.val '' range g)
+    (hnd : ∀ x : U, (x : M) ∈ ι '' closedBall 0 1 → ∀ s ∈ Icc (0 : ℝ) 1,
+      ((SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω +
+        s • (ω' - SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω)).bilinFormAt
+          x).Nondegenerate)
+    {N : Set M} (hN : IsOpen N) (hNU : N ⊆ U)
+    (hωN : ∀ x : U, (x : M) ∈ N →
+      ω'.val x = (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val x)
+    (hSN : ι '' sphere 0 1 ⊆ N) (hpN : p ∈ N) {V : Set M} (hV : IsOpen V)
+    (hΔV : ι '' closedBall 0 1 ⊆ V) :
+    ∃ (Ψ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) U) (χ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M),
+      (∀ t (x : U), χ (t, x) = Ψ (t, x)) ∧
+      (∃ C ⊆ (U : Set M) ∩ V, IsCompact C ∧ ∀ t, ∀ x ∉ C, χ (t, x) = x) ∧
+      (∀ t, ∀ x ∈ ι '' closedBall 0 1, χ (t, x) = x) ∧
+      (∃ N' : Set M, IsOpen N' ∧ ι '' sphere 0 1 ⊆ N' ∧ p ∈ N' ∧ N' ⊆ N ∧
+        ∀ t, ∀ x ∈ N', χ (t, x) = x) ∧
+      (∀ᶠ x in 𝓝ˢ (Subtype.val ⁻¹' (ι '' closedBall 0 1) : Set U),
+        (SmoothForm.mpullback (Ψ.timeSlice 1) (Ψ.timeSlice 1).contMDiff ω').val x =
+          (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val x) ∧
+      ∀ t, ∀ Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x, (∀ x ∈ ι '' closedBall 0 1, Y' x = X x) →
+        ∀ x ∈ ι '' closedBall 0 1,
+          VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (χ.timeSlice t) Y' x = X x := by
+  have := hW.isProperMap.sigmaCompactSpace
+  have := ChartedSpace.secondCountable_of_sigmaCompact E M
+  set Δ := ι '' closedBall (0 : F) 1
+  have hΔc : IsCompact Δ := (isCompact_closedBall 0 1).image hι.isEmbedding.continuous
+  -- The disc `K`, the set `L` around which the forms agree, and `O = N`, all seen in `U`.
+  set K : Set U := Subtype.val ⁻¹' Δ
+  have hKΔ : Subtype.val '' K = Δ := image_preimage_eq_of_subset (by rwa [Subtype.range_coe])
+  have hK : IsCompact K := Subtype.isCompact_iff.2 (hKΔ ▸ hΔc)
+  have hKg : K ⊆ range g := fun x hx ↦ by
+    obtain ⟨y, ⟨q, hqy⟩, hyx⟩ := hΔg hx
+    exact ⟨q, hqy.trans (Subtype.ext hyx)⟩
+  set L : Set U := Subtype.val ⁻¹' (ι '' sphere 0 1 ∪ {p})
+  have hL : IsClosed L :=
+    (((isCompact_sphere (0 : F) 1).image hι.isEmbedding.continuous).union
+      isCompact_singleton).isClosed.preimage continuous_subtypeVal
+  have hLO : L ⊆ Subtype.val ⁻¹' N := by
+    rintro x (hx | hx)
+    exacts [hSN hx, show (x : M) ∈ N from (mem_singleton_iff.1 hx).symm ▸ hpN]
+  -- The Moser diffeotopy on `U`, and its extension to `M`.
+  obtain ⟨Ψ, O', hO', hLO', hO'N, ⟨C, hCV, hC, hΨC⟩, hΨK, hΨO', hΨω⟩ :=
+    g.exists_diffeotopy_fix_eventually_mpullback_eq
+      (hW.isSymplectic.isClosed.mpullback _ contMDiff_subtypeVal) hω' hg hK hKg
+      (hV.preimage continuous_subtypeVal) (fun x hx ↦ hΔV hx) hnd
+      (hN.preimage continuous_subtypeVal) hωN hL hLO
+  obtain ⟨χ, hχΨ, hχC⟩ := Diffeotopy.exists_extend_of_isCompact isLocalDiffeomorph_subtype_val
+    U.isOpen.isOpenEmbedding_subtypeVal Ψ hC hΨC
+  have hχΔ (t : unitInterval) (x : M) (hx : x ∈ Δ) : χ (t, x) = x :=
+    (hχΨ t ⟨x, hΔU hx⟩).trans (congrArg Subtype.val (hΨK t _ hx))
+  set N' : Set M := Subtype.val '' O'
+  have hN' : IsOpen N' := U.isOpen.isOpenMap_subtypeVal _ hO'
+  have hχN' (t : unitInterval) (x : M) (hx : x ∈ N') : χ (t, x) = x := by
+    obtain ⟨x, hx, rfl⟩ := hx
+    rw [hχΨ, hΨO' t x hx]
+  have hSN' : ι '' sphere 0 1 ⊆ N' := fun x hx ↦
+    ⟨⟨x, hNU (hSN hx)⟩, hLO' (.inl hx), rfl⟩
+  refine ⟨Ψ, χ, hχΨ, ⟨Subtype.val '' C, ?_, hC.image continuous_subtypeVal, hχC⟩, hχΔ,
+    ⟨N', hN', hSN', ⟨⟨p, hNU hpN⟩, hLO' (.inr rfl), rfl⟩, fun _ ⟨x, hx, h⟩ ↦ h ▸ hO'N hx, hχN'⟩,
+    hΨω.mono fun x hx ↦ ?_, fun t Y' hY' ↦ ?_⟩
+  · rintro _ ⟨x, hx, rfl⟩
+    exact ⟨x.property, hCV hx⟩
+  · have h1 := hx 1
+    rwa [Set.Icc.coe_one, one_smul, add_sub_cancel] at h1
+  · exact hW.mpullback_apply_eq_of_forall_image_closedBall_eq hp hk hι hr hιp (χ.timeSlice t)
+      (fun x hx ↦ by rw [Diffeotopy.timeSlice_apply, hχΔ t x hx]) hY'
 
 end IsWeinsteinStructure
 

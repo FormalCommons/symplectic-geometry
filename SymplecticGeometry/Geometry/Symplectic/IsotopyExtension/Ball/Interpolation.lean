@@ -7,13 +7,13 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import Mathlib.Analysis.Calculus.TangentCone.Real
 import Mathlib.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.RightInverse
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Family
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Frame
+import TauCeti.Analysis.Calculus.TangentCone.Basic
 import TauCeti.Analysis.Normed.Module.Alternating.Curry
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
@@ -263,9 +263,7 @@ private theorem IsSymplecticBallFamily.mfderiv_eq_of_eqOn {r₀ : ℝ} (hr₀ : 
     mfderiv 𝓘(ℝ, StdSpace (Fin n)) I (fun z ↦ e (i, z)) z =
       mfderiv 𝓘(ℝ, StdSpace (Fin n)) I j z := by
   obtain ⟨Ue, hUe, hKUe, heU⟩ := he.exists_contMDiffOn
-  refine (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.2 (uniqueDiffWithinAt_convex
-    (convex_closedBall 0 r₀) ((nonempty_ball.2 hr₀).mono ball_subset_interior_closedBall)
-    (subset_closure hz))).mfderiv_eq_of_eqOn hz ?_
+  refine ((TauCeti.uniqueDiffOn_closedBall 0 hr₀).uniqueMDiffOn z hz).mfderiv_eq_of_eqOn hz ?_
     ((hjV.contMDiffAt (hV.mem_nhds (hKV hz))).mdifferentiableAt (by simp)) hej
   exact ((heU.comp (contMDiffOn_const.prodMk contMDiffOn_id) fun z hz ↦ ⟨mem_univ _, hz⟩
     ).contMDiffAt (hUe.mem_nhds (hKUe hz))).mdifferentiableAt (by simp)

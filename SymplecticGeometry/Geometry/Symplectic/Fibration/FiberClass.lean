@@ -9,9 +9,12 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivializatio
 public import TauCeti.Geometry.Manifold.DeRham.Map
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
+import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.DeRham
+import TauCeti.Geometry.Manifold.DeRham.HomotopyInvariance
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
 
 /-!
@@ -51,10 +54,11 @@ In a fixed chart it is locally constant on the base set
 curve inside the base set (`TauCeti.eventually_exists_contMDiff_curve`), transport along which,
 read in the chart, acts trivially on cohomology
 (`TauCeti.IsEhresmannConnection.deRhamCohomology_map_parallelTransportInDiffeomorph_eq_id`).
-Concatenating that curve with one from `b` to `b₀` gives a curve from `b'` to `b₀` whose
-transport is the composite (`TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat`), and
-the same concatenation, as in the proof of `TauCeti.exists_contMDiff_curve`, shows that `b'` is
-joined to `b₀` exactly when `b` is.
+Flattening that curve and one from `b` to `b₀` with `Real.smoothTransition` and concatenating
+them gives a curve from `b'` to `b₀` whose transport is the composite
+(`TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat_comp_smoothTransition`), so the
+two classes agree (`TauCeti.deRhamCohomology.map_eq_of_eq_comp_of_map_eq_id`). If `b` is not
+joined to `b₀`, neither is `b'` (`TauCeti.exists_contMDiff_curve_trans`), and both classes are `0`.
 
 For a class `c` of degree one, over a σ-compact base, a single smooth one-form `α` on `M`
 represents all these classes at once: its pull-back along each fibre inclusion of a chart of `A`
@@ -69,6 +73,19 @@ representatives along coordinate changes (`TauCeti.mpullback_sum_smul`,
 `TauCeti.mpullback_comp_at`), each closed and in the fibre class by
 `IsSymplectic.fiberClass_coordChange`.
 
+Such a form also sees the class `c` itself on every slice of a symplectic trivialization `Φ`
+along a smooth curve `γ` from `b₀` that starts at the chart `A.trivAt b₀`
+(`TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.mk_mpullback_eq`). At a time `t`, the
+slice is the fibre inclusion of the chart at `γ t` after the slice read in that chart
+(`IsSymplecticTrivializationAlong.fiberInclusionMap_comp_diffeomorph`), so the pull-back has the
+class that this slice pulls the fibre class at `γ t` back to. Computing the fibre class along
+`u ↦ γ (t - t u)` (`IsSymplectic.fiberClass_eq`,
+`TauCeti.IsEhresmannConnection.parallelTransportIn_comp`), that class is the image of `c` under
+transport back from `t` to `0` read in `Φ`, since the slice at time `0` is the identity
+(`IsSymplecticTrivializationAlong.diffeomorph_zero_eq_one`). The transports back from `t u`, for
+`u ∈ [0, 1]`, form a smooth homotopy from the identity to this map, so it acts trivially on
+cohomology (`TauCeti.deRhamCohomology.map_eq_of_homotopy`).
+
 ## Main results
 
 * `IsSymplectic.deRhamCohomology_map_parallelTransportInDiffeomorph_eq`, in the namespace
@@ -82,8 +99,9 @@ representatives along coordinate changes (`TauCeti.mpullback_sum_smul`,
 * `IsSymplectic.exists_oneForm_fiberClass`, in the same namespace: for a class of degree one, a
   smooth one-form on `M` whose pull-back along every fibre inclusion of the atlas is closed and
   represents the fibre class.
-* `TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat`: transport along a
-  concatenation of two curves, read in trivializations, is the composite of the transports.
+* `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.mk_mpullback_eq`: such a form pulls back
+  along every slice of a symplectic trivialization that starts at the chart at `b₀` to a closed
+  form in the class `c`.
 
 ## References
 
@@ -116,31 +134,6 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   [BoundarylessManifold IF F]
   {proj : M → B} {D : Π x : M, Submodule ℝ (TangentSpace IM x)} {A : MapFiber.Atlas F proj}
   {σ : SmoothTwoForm IF F}
-
-omit [CompleteSpace EF] [BoundarylessManifold IF F] in
-/-- **Transport along a concatenation, read in trivializations.** Let `γ₁` and `γ₂` be smooth
-curves in `B`, the first equal to `y` on `[1, ∞)` and the second equal to `y` on `(-∞, 0]`, and
-let `e` and `e'` be trivializations of `proj` whose base sets contain `γ₁ 0` and `y`. For every
-trivialization `e''`, transport along the concatenation `TauCeti.curveConcat γ₁ γ₂` from `0` to
-`1`, read in `e` and `e''`, is transport along `γ₁` from `0` to `1` read in `e` and `e'`, followed
-by transport along `γ₂` from `0` to `1` read in `e'` and `e''`. -/
-theorem parallelTransportIn_curveConcat (hD : IsEhresmannConnection IM IB ∞ proj D)
-    (hf : ContMDiff IM IB ∞ proj) (hfp : IsProperMap proj) {γ₁ γ₂ : ℝ → B}
-    (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₁) (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₂) {y : B}
-    (h₁ : ∀ t, 1 ≤ t → γ₁ t = y) (h₂ : ∀ t ≤ 0, γ₂ t = y) {e e' : Bundle.Trivialization F proj}
-    (e'' : Bundle.Trivialization F proj) (hs : γ₁ 0 ∈ e.baseSet) (hy : y ∈ e'.baseSet) :
-    hD.parallelTransportIn e e'' (curveConcat γ₁ γ₂) 0 1 =
-      hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
-  have hf' : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj := hf.of_le (by simp)
-  have h0 : curveConcat γ₁ γ₂ 0 = γ₁ 0 := by rw [curveConcat_of_le (by norm_num), mul_zero]
-  have ht : γ₁ 1 ∈ e'.baseSet := (h₁ 1 le_rfl).symm ▸ hy
-  funext v
-  rw [comp_apply, hD.parallelTransportIn_def e' e'' γ₂, h₂ 0 le_rfl, ← h₁ 1 le_rfl,
-    ← e'.fiberInclusionMap_apply ht,
-    hD.fiberInclusionMap_parallelTransportIn le_top hf' hfp (hγ₁.of_le (by simp)) hs ht,
-    e.fiberInclusionMap_apply hs, parallelTransportIn_def, h0,
-    hD.parallelTransport_curveConcat le_top hf' hfp (hγ₁.of_le (by simp)) (hγ₂.of_le (by simp))
-      h₁ h₂ (e.proj_symm_apply' hs)]
 
 /-- **Transport on the cohomology of the fibre does not depend on the path.** Let `D` be a
 symplectic smooth Ehresmann connection on a proper map with a smooth atlas `A`, such that every
@@ -198,12 +191,8 @@ theorem IsSymplectic.deRhamCohomology_map_parallelTransportInDiffeomorph_eq
     rw [deRhamCohomology.map_congr _ (Diffeomorph.contMDiff _)
       (hcomp.trans (coe_parallelTransportInDiffeomorph ..).symm)]
     exact SmoothForm.deRhamCohomology_map_eq_id_of_mem_isotopyStabilizer hH k
-  have hT : (⇑T₁ : F → F) = T₂ ∘ (T₂.symm ∘ T₁) := by
-    funext v
-    exact (T₂.apply_symm_apply _).symm
-  rw [deRhamCohomology.map_congr _ (T₂.contMDiff.comp (T₂.symm.contMDiff.comp T₁.contMDiff)) hT,
-    deRhamCohomology.map_comp _ _ (T₂.symm.contMDiff.comp T₁.contMDiff) T₂.contMDiff, hid,
-    LinearMap.id_comp]
+  exact deRhamCohomology.map_eq_of_eq_comp_of_map_eq_id _ _ _
+    (funext fun v ↦ (T₂.apply_symm_apply _).symm) hid
 
 open Classical in
 /-- **The flat family of fibre classes.** Let `D` be a symplectic smooth Ehresmann connection on
@@ -322,69 +311,56 @@ theorem IsSymplectic.fiberClass_coordChange (h : hD.IsSymplectic A σ) (hfp : Is
       h.fiberClass_of_not_exists hfp hA c hb' hex, map_zero]
 
 /-- **The fibre class near a point.** If every smooth `1`-periodic loop has a symplectic
-trivialization along it, then for every `b'` close enough to a point `b` of the base set of
-`A.trivAt p`, if `b'` lies in that base set too, the fibre classes at `b'` and at `b`, both read
-in `A.trivAt p`, are equal. -/
+trivialization along it, then every `b'` close enough to a point `b` of the base set of
+`A.trivAt p` lies in that base set, and the fibre classes at `b'` and at `b`, both read in
+`A.trivAt p`, are equal. -/
 theorem IsSymplectic.eventually_fiberClass_eq (h : hD.IsSymplectic A σ) (hfp : IsProperMap proj)
     (hA : A.IsContMDiff ∞ IB IF IM) (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ)
     (b₀ : B) {k : ℕ} (c : deRhamCohomology IF F k) {p b : B} (hb : b ∈ (A.trivAt p).baseSet) :
-    ∀ᶠ b' in 𝓝 b, ∀ hb' : b' ∈ (A.trivAt p).baseSet,
+    ∀ᶠ b' in 𝓝 b, ∃ hb' : b' ∈ (A.trivAt p).baseSet,
       h.fiberClass hfp hA b₀ c p b' hb' = h.fiberClass hfp hA b₀ c p b hb := by
   filter_upwards [eventually_exists_contMDiff_curve (I := IB) (n := ⊤)
-    ((A.trivAt p).open_baseSet.mem_nhds hb)] with b' ⟨γ, hγ, h₀, h₁, hγe⟩ hb'
-  -- Smooth curves that start at a point, flattened at their ends, and concatenations with them.
-  have hflat {δ : ℝ → B} (hδ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ δ) {x : B} (hδ0 : δ 0 = x) :
-      ContMDiff 𝓘(ℝ, ℝ) IB ∞ (δ ∘ Real.smoothTransition) ∧
-        ∀ t ≤ 0, (δ ∘ Real.smoothTransition) t = x :=
-    ⟨hδ.comp Real.smoothTransition.contDiff.contMDiff, fun t ht ↦ by
-      rw [comp_apply, Real.smoothTransition.zero_of_nonpos ht, hδ0]⟩
-  have hend {δ : ℝ → B} {x : B} (hδ1 : δ 1 = x) {γ' : ℝ → B} :
-      curveConcat γ' (δ ∘ Real.smoothTransition) 1 = x := by
-    rw [curveConcat_of_lt (by norm_num), comp_apply, show (3 * 1 - 2 : ℝ) = 1 by norm_num,
-      Real.smoothTransition.one, hδ1]
-  by_cases hex : ∃ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ γ 0 = b ∧ γ 1 = b₀
+    ((A.trivAt p).open_baseSet.mem_nhds hb)] with b' ⟨γ, hγ, h₀, h₁, hγe⟩
+  have hb' : b' ∈ (A.trivAt p).baseSet := h₁ 1 le_rfl ▸ hγe 1
+  refine ⟨hb', ?_⟩
+  by_cases hex : ∃ δ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) IB ∞ δ ∧ δ 0 = b ∧ δ 1 = b₀
   swap
   · -- If `b` is not joined to `b₀`, neither is `b'`, since `γ` joins `b` to `b'`.
-    refine (h.fiberClass_of_not_exists hfp hA c hb' fun ⟨δ, hδ, hδ0, hδ1⟩ ↦ hex ?_).trans
+    exact (h.fiberClass_of_not_exists hfp hA c hb' fun h' ↦
+      hex (exists_contMDiff_curve_trans ⟨γ, hγ, h₀ 0 le_rfl, h₁ 1 le_rfl⟩ h')).trans
       (h.fiberClass_of_not_exists hfp hA c hb hex).symm
-    obtain ⟨hc₂, hc₂₀⟩ := hflat hδ hδ0
-    exact ⟨curveConcat γ (δ ∘ Real.smoothTransition), hγ.curveConcat hc₂ h₁ hc₂₀,
-      by rw [curveConcat_of_le (by norm_num), mul_zero, h₀ 0 le_rfl], hend hδ1⟩
   -- The curve `η` runs back along `γ` from `b'` to `b`, inside the base set of `A.trivAt p`, so
   -- transport along it, read in `A.trivAt p`, acts trivially on cohomology.
   have hr : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) ∞ fun s : ℝ ↦ 1 - s :=
     (by fun_prop : ContDiff ℝ ∞ fun s : ℝ ↦ 1 - s).contMDiff
   set η := γ ∘ fun s ↦ 1 - s
   have hη : ContMDiff 𝓘(ℝ, ℝ) IB ∞ η := hγ.comp hr
-  have hη₀ : ∀ t ≤ 0, η t = b' := fun t ht ↦ h₁ _ (by linarith)
-  have hη₁ : ∀ t, 1 ≤ t → η t = b := fun t ht ↦ h₀ _ (by linarith)
+  have hη₀ : η 0 = b' := h₁ _ (by norm_num)
+  have hη₁ : η 1 = b := h₀ _ (by norm_num)
   have hηe : MapsTo η (uIcc 0 1) (A.trivAt p).baseSet := fun t _ ↦ hγe _
-  have hf : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj := hA.contMDiff_proj.of_le (by simp)
-  set Tη := hD.parallelTransportInDiffeomorph (A.trivAt p) (A.trivAt p) η 0 1 le_top hf hfp
-    (hη.of_le (by simp)) (hA.contMDiffOn_trivAt p) (hA.contMDiffOn_trivAt_symm p)
-    (hA.contMDiffOn_trivAt p) (hA.contMDiffOn_trivAt_symm p) (hηe left_mem_uIcc)
-    (hηe right_mem_uIcc) with hTη
+  set Tη := hD.parallelTransportInDiffeomorph (A.trivAt p) (A.trivAt p) η 0 1 le_top
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hη.of_le (by simp)) (hA.contMDiffOn_trivAt p)
+    (hA.contMDiffOn_trivAt_symm p) (hA.contMDiffOn_trivAt p) (hA.contMDiffOn_trivAt_symm p)
+    (hηe left_mem_uIcc) (hηe right_mem_uIcc) with hTη
   have hid : deRhamCohomology.map Tη Tη.contMDiff k = LinearMap.id :=
     hD.deRhamCohomology_map_parallelTransportInDiffeomorph_eq_id _ η 0 1 hA.contMDiff_proj hfp
       hη (hA.contMDiffOn_trivAt p) (hA.contMDiffOn_trivAt_symm p) hηe k
-  have key (T₁ T₂ : F ≃ₘ⟮IF, IF⟯ F) (hT : ⇑T₁ = T₂ ∘ Tη) :
-      deRhamCohomology.map T₁ T₁.contMDiff k = deRhamCohomology.map T₂ T₂.contMDiff k := by
-    rw [deRhamCohomology.map_congr _ (T₂.contMDiff.comp Tη.contMDiff) hT,
-      deRhamCohomology.map_comp _ _ Tη.contMDiff T₂.contMDiff, hid, LinearMap.id_comp]
   -- Join `η` to a curve `δ` from `b` to `b₀`: transport along the result is the composite.
   obtain ⟨δ, hδ, hδ0, hδ1⟩ := hex
-  obtain ⟨hc₂, hc₂₀⟩ := hflat hδ hδ0
-  have hc0 : curveConcat η (δ ∘ Real.smoothTransition) 0 = b' := by
-    rw [curveConcat_of_le (by norm_num), mul_zero, hη₀ 0 le_rfl]
-  rw [h.fiberClass_eq hfp hA hL c hb' (hη.curveConcat hc₂ hη₁ hc₂₀) hc0 (hend hδ1),
+  have h₀ : curveConcat (η ∘ Real.smoothTransition) (δ ∘ Real.smoothTransition) 0 = b' := by
+    simp [hη₀]
+  have h₁ : curveConcat (η ∘ Real.smoothTransition) (δ ∘ Real.smoothTransition) 1 = b₀ := by
+    simp [hδ1]
+  rw [h.fiberClass_eq hfp hA hL c hb'
+      (hη.curveConcat_comp_smoothTransition hδ (hη₁.trans hδ0.symm)) h₀ h₁,
     h.fiberClass_eq hfp hA hL c hb hδ hδ0 hδ1]
-  refine LinearMap.congr_fun (key _ _ (funext fun v ↦ ?_)) c
+  refine LinearMap.congr_fun (deRhamCohomology.map_eq_of_eq_comp_of_map_eq_id Tη.contMDiff _ _
+    (funext fun v ↦ ?_) hid) c
   rw [comp_apply, hTη, coe_parallelTransportInDiffeomorph, coe_parallelTransportInDiffeomorph,
     coe_parallelTransportInDiffeomorph,
-    parallelTransportIn_curveConcat hD hA.contMDiff_proj hfp hη hc₂ hη₁ hc₂₀ _
-      (hηe left_mem_uIcc) hb, comp_apply,
-    hD.parallelTransportIn_comp le_top hf hfp (hδ.of_le (by simp))
-      Real.smoothTransition.contDiff, Real.smoothTransition.zero, Real.smoothTransition.one]
+    hD.parallelTransportIn_curveConcat_comp_smoothTransition le_top
+      (hA.contMDiff_proj.of_le (by simp)) hfp (hη.of_le (by simp)) (hδ.of_le (by simp))
+      (hη₁.trans hδ0.symm) _ (hηe left_mem_uIcc) (hδ0 ▸ hb), comp_apply]
 
 /-- **The fibre class is locally constant.** If every smooth `1`-periodic loop has a symplectic
 trivialization along it, then on the base set of a chart `A.trivAt p`, the fibre class read in
@@ -396,7 +372,7 @@ theorem IsSymplectic.isLocallyConstant_fiberClass (h : hD.IsSymplectic A σ)
     IsLocallyConstant fun b : (A.trivAt p).baseSet ↦ h.fiberClass hfp hA b₀ c p b b.property :=
   (IsLocallyConstant.iff_eventually_eq _).2 fun b ↦
     ((continuous_subtypeVal.tendsto b).eventually
-      (h.eventually_fiberClass_eq hfp hA hL b₀ c b.property)).mono fun b' hb' ↦ hb' b'.property
+      (h.eventually_fiberClass_eq hfp hA hL b₀ c b.property)).mono fun _ ⟨_, hb'⟩ ↦ hb'
 
 /-- **A one-form representing the fibre classes.** Let `D` be a symplectic smooth Ehresmann
 connection on a proper map with a smooth atlas `A`, over a σ-compact base, such that every smooth
@@ -424,7 +400,7 @@ theorem IsSymplectic.exists_oneForm_fiberClass [SigmaCompactSpace B] (h : hD.IsS
     obtain ⟨t, ht, hto, hqt⟩ := eventually_nhds_iff.1
       (h.eventually_fiberClass_eq hfp hA hL b₀ c (A.mem_baseSet_trivAt q))
     exact ⟨t ∩ (A.trivAt q).baseSet, hto.inter (A.trivAt q).open_baseSet,
-      ⟨hqt, A.mem_baseSet_trivAt q⟩, inter_subset_right, fun b hb hbU ↦ ht b hbU.1 hb⟩
+      ⟨hqt, A.mem_baseSet_trivAt q⟩, inter_subset_right, fun b _ hbU ↦ (ht b hbU.1).2⟩
   choose U hUo hqU hUe hUc using hU
   obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ U hUo
     fun q _ ↦ mem_iUnion.2 ⟨q, hqU q⟩
@@ -491,6 +467,96 @@ theorem IsSymplectic.exists_oneForm_fiberClass [SigmaCompactSpace B] (h : hD.IsS
     ← Finset.sum_smul, ρ.sum_finsupport b (mem_univ b), one_smul]
 
 end IsEhresmannConnection
+
+namespace MapFiber.Atlas.IsSymplecticTrivializationAlong
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [IB.Boundaryless]
+  [T2Space B]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M] [IM.Boundaryless]
+  [T2Space M]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [CompleteSpace EF]
+  {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF}
+  {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F]
+  [BoundarylessManifold IF F]
+  {proj : M → B} {D : Π x : M, Submodule ℝ (TangentSpace IM x)} {A : MapFiber.Atlas F proj}
+  {σ : SmoothTwoForm IF F} {hD : IsEhresmannConnection IM IB ∞ proj D}
+
+/-- **Slices of a normalized trivialization see the class `c`.** Let `D` be a symplectic smooth
+Ehresmann connection on a proper map with a smooth atlas `A`, such that every smooth `1`-periodic
+loop has a symplectic trivialization along it, and let `c` be a class in `H^k_dR(F)`, read in the
+chart `A.trivAt b₀`. Let `α` be a smooth `k`-form on `M` whose pull-back along the fibre inclusion
+of every chart `A.trivAt p` over every point `b` of its base set is closed, with class the fibre
+class `h.fiberClass hfp hA b₀ c p b hb` (as `IsSymplectic.exists_oneForm_fiberClass` gives for
+`k = 1`). Let `Φ` be a symplectic trivialization along a smooth curve `γ` with `γ 0 = b₀` that
+starts at the chart `A.trivAt b₀`: `Φ (0, v)` is the point with coordinates `(γ 0, v)`. Then for
+every time `t`, the pull-back of `α` along the slice `v ↦ Φ (t, v)` is closed, with class `c`. -/
+theorem mk_mpullback_eq {γ : ℝ → B} {Φ : ℝ × F → M}
+    (hΦ : A.IsSymplecticTrivializationAlong IM σ γ Φ) (h : hD.IsSymplectic A σ)
+    (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM)
+    (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ) (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
+    {b₀ : B} (hγ₀ : γ 0 = b₀)
+    (h₀ : ∀ v, Φ (0, v) = (A.trivAt b₀).toOpenPartialHomeomorph.symm (γ 0, v)) {k : ℕ}
+    {c : deRhamCohomology IF F k} {α : SmoothForm IM M ℝ k}
+    (hα : ∀ (p b : B) (hb : b ∈ (A.trivAt p).baseSet),
+      ∃ hα : SmoothForm.mpullback ((A.trivAt p).fiberInclusionMap hb)
+          ((A.trivAt p).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm p) hb) α ∈
+          closedForms IF F k,
+        deRhamCohomology.mk IF k ⟨_, hα⟩ = h.fiberClass hfp hA b₀ c p b hb)
+    (t : ℝ) :
+    ∃ hαt : SmoothForm.mpullback (fun v ↦ Φ (t, v))
+        (hΦ.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)) α ∈ closedForms IF F k,
+      deRhamCohomology.mk IF k ⟨_, hαt⟩ = c := by
+  subst hγ₀
+  have hb : γ t ∈ (A.trivAt (γ t)).baseSet := A.mem_baseSet_trivAt _
+  set j := (A.trivAt (γ t)).fiberInclusionMap hb
+  have hj := (A.trivAt (γ t)).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm _) hb
+  set g := hΦ.diffeomorph t (γ t) hb
+  obtain ⟨hαb, hcb⟩ := hα (γ t) (γ t) hb
+  -- The slice at `t` is the fibre inclusion of the chart at `γ t` after the slice read in it.
+  have hpb : SmoothForm.mpullback (fun v ↦ Φ (t, v))
+      (hΦ.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)) α =
+      SmoothForm.mpullback g g.contMDiff (SmoothForm.mpullback j hj α) := by
+    rw [← SmoothForm.mpullback_congr (hj.comp g.contMDiff) _
+      (hΦ.fiberInclusionMap_comp_diffeomorph t (γ t) hb),
+      SmoothForm.mpullback_comp _ _ g.contMDiff hj, LinearMap.comp_apply]
+  refine ⟨hpb ▸ SmoothForm.mpullback_mem_closedForms g g.contMDiff hαb, ?_⟩
+  rw [← deRhamCohomology.map_mk_eq_mk_of_mpullback_eq g.contMDiff (α := ⟨_, hαb⟩) hpb.symm, hcb]
+  -- The fibre class at `γ t` is computed along the curve `u ↦ γ (t - t u)` back to `γ 0`.
+  set φ : ℝ → ℝ := fun u ↦ t - t * u
+  have hφ : ContDiff ℝ ∞ φ := by fun_prop
+  have hγφ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ (γ ∘ φ) := hγ.comp hφ.contMDiff
+  rw [h.fiberClass_eq hfp hA hL c hb hγφ (by simp [φ]) (by simp [φ]),
+    ← LinearMap.comp_apply, ← deRhamCohomology.map_comp]
+  -- Transport back along `γ ∘ φ`, after `g`, is transport back from `t` to `0` read in `Φ`.
+  have hψc := hΦ.contMDiff_transportBack hD hfp hA hγ
+  have hψ₀ := hΦ.transportBack_zero hD hfp hA hγ
+  set ψ := hΦ.transportBack hD hfp hA hγ
+  have hψ : (⇑(hD.parallelTransportInDiffeomorph (A.trivAt (γ t)) (A.trivAt (γ 0)) (γ ∘ φ) 0 1
+      le_top (hA.contMDiff_proj.of_le (by simp)) hfp (hγφ.of_le (by simp))
+      (hA.contMDiffOn_trivAt _) (hA.contMDiffOn_trivAt_symm _) (hA.contMDiffOn_trivAt (γ 0))
+      (hA.contMDiffOn_trivAt_symm (γ 0)) (by simpa [φ] using hb)
+      (by simpa [φ] using A.mem_baseSet_trivAt (γ 0))) ∘ ⇑g) = ⇑(ψ t) := funext fun w ↦ by
+    rw [comp_apply, IsEhresmannConnection.coe_parallelTransportInDiffeomorph,
+      hD.parallelTransportIn_comp le_top (hA.contMDiff_proj.of_le (by simp)) hfp
+        (hγ.of_le (by simp)) (hφ.of_le (by simp)),
+      IsEhresmannConnection.parallelTransportIn_def, transportBack_apply,
+      hΦ.diffeomorph_zero_eq_one _ h₀, ← Diffeomorph.inv_def, inv_one,
+      Diffeomorph.one_apply]
+    simp only [φ, mul_zero, sub_zero, mul_one, sub_self, g, hΦ.symm_apply_diffeomorph]
+  rw [deRhamCohomology.map_congr _ (ψ t).contMDiff hψ]
+  -- `u ↦ ψ (t u)` is a smooth homotopy from the identity to `ψ t`, so `ψ t` acts trivially.
+  clear_value ψ
+  rw [← deRhamCohomology.map_eq_of_homotopy contMDiff_id (ψ t).contMDiff
+    (F := fun p : F × Icc (0 : ℝ) 1 ↦ ψ (t * p.2) p.1)
+    (hψc.comp ((contMDiff_const.mul (contMDiff_subtypeVal_Icc.comp contMDiff_snd)).prodMk
+      contMDiff_fst)) (fun w ↦ by simp [hψ₀]) (fun w ↦ by simp),
+    deRhamCohomology.map_id, LinearMap.id_apply]
+
+end MapFiber.Atlas.IsSymplecticTrivializationAlong
 
 end TauCeti
 

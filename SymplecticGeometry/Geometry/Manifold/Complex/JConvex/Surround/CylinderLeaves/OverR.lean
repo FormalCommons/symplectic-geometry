@@ -8,8 +8,8 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Order.Monotone.Defs
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Glued
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
+import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.Family
 
@@ -31,7 +31,7 @@ hence strictly increasing in `r`, so that `leafOverR` inverts them; smoothness o
 only at the point considered. The smoothness, the partial derivatives `∂/∂R = (∂ψ/∂r)⁻¹` and
 `∂/∂u = -(∂ψ/∂u) / (∂ψ/∂r)`, and their signs hold at the heights of the points of the open set
 `(u₀, u₃') × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)`, since they need the inverse on a neighbourhood; they
-follow from `ContDiffAt.uncurry_of_local_left_inverse` and its companions
+follow from `ContDiffAt.uncurry_to_local_left_inverse` and its companions
 (`Analysis/Calculus/InverseFunctionTheorem/Family.lean`), which need no continuity of the
 inverse.
 
@@ -40,7 +40,10 @@ inverse.
 * `SymplecticGeometry.contDiffOn_and_strictMonoOn_apply_right`: `u ↦ ψ u rₐ` is smooth and
   strictly increasing on `[u₀, u₂]`.
 * `SymplecticGeometry.leafOverR`: the leaf `ψ u` as a curve over `R`, and
-  `SymplecticGeometry.leafOverR_apply_apply`: it inverts `ψ u` above its corner.
+  `SymplecticGeometry.leafOverR_apply_apply`: it inverts `ψ u` above its corner;
+  `SymplecticGeometry.leafOverR_apply_apply_of_mem_Icc` and
+  `SymplecticGeometry.deriv_leafOverR_of_contDiffAt`: the inverse and its slope `(∂ψ/∂r)⁻¹`
+  leaf by leaf, for `u` in closed intervals and with `ψ u` only `C¹` in `r`.
 * `SymplecticGeometry.contDiffAt_uncurry_leafOverR`: `(u, R) ↦ leafOverR ψ δ rₐ u₃' u R` is
   smooth; `SymplecticGeometry.deriv_leafOverR` and `SymplecticGeometry.deriv_leafOverR_left`:
   its partial derivatives, so that (`SymplecticGeometry.deriv_leafOverR_pos`,
@@ -78,8 +81,7 @@ theorem contDiffOn_and_strictMonoOn_apply_right
     (hpos : ∀ x ∈ Icc u₀ u₂ ×ˢ Ici r₁, 0 < deriv (fun u' ↦ ψ u' x.2) x.1) (hrₐ : r₁ ≤ rₐ) :
     ContDiffOn ℝ ∞ (fun u ↦ ψ u rₐ) (Icc u₀ u₂) ∧ StrictMonoOn (fun u ↦ ψ u rₐ) (Icc u₀ u₂) :=
   have hs := hψ.uncurry_right rₐ (mem_Ici.2 hrₐ)
-  ⟨hs, strictMonoOn_of_deriv_pos (convex_Icc u₀ u₂) hs.continuousOn
-    fun u hu ↦ hpos (u, rₐ) ⟨interior_subset hu, mem_Ici.2 hrₐ⟩⟩
+  ⟨hs, .of_forall_deriv_pos (convex_Icc u₀ u₂) fun u hu ↦ hpos (u, rₐ) ⟨hu, mem_Ici.2 hrₐ⟩⟩
 
 /-! ### The leaves as curves over `R` -/
 
@@ -124,6 +126,45 @@ theorem leafOverR_apply_apply (hδ : δ ≤ rₐ)
     · exact absurd h.1.2 hu
     · exact key rₐ (fun r' hr' ↦ Or.inr ⟨h.1, hr'⟩) h.2
 
+/-- **`leafOverR` inverts the end leaves too.** Let `δ ≤ rₐ`, and let the leaves `ψ u` be
+`i`-convex shapes at the points of `S = [u₀, u₃'] × (δ, ∞) ∪ [u₀, u₂] × (rₐ, ∞)`. Then
+`leafOverR ψ δ rₐ u₃' u (ψ u r) = r` for `(u, r) ∈ S`, the leaves `u₀` and `u₂` included. -/
+theorem leafOverR_apply_apply_of_mem_Icc (hδ : δ ≤ rₐ)
+    (hconv : ∀ x ∈ Icc u₀ u₃' ×ˢ Ioi δ ∪ Icc u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
+    {u r : ℝ} (hx : (u, r) ∈ Icc u₀ u₃' ×ˢ Ioi δ ∪ Icc u₀ u₂ ×ˢ Ioi rₐ) :
+    leafOverR ψ δ rₐ u₃' u (ψ u r) = r := by
+  have key : ∀ c, (∀ r', c < r' → (u, r') ∈ Icc u₀ u₃' ×ˢ Ioi δ ∪ Icc u₀ u₂ ×ˢ Ioi rₐ) →
+      c < r → Function.invFunOn (ψ u) (Ioi c) (ψ u r) = r := fun c hcS hr ↦
+    (StrictMonoOn.of_forall_deriv_pos (convex_Ioi c) fun r' hr' ↦
+      (hconv _ (hcS r' hr')).deriv_pos).injOn.leftInvOn_invFunOn hr
+  by_cases hu : u ≤ u₃'
+  · rw [leafOverR_of_le hu]
+    have hu₀ : u₀ ≤ u := by rcases hx with h | h <;> exact h.1.1
+    refine key δ (fun r' hr' ↦ Or.inl ⟨⟨hu₀, hu⟩, hr'⟩) ?_
+    rcases hx with h | h
+    exacts [h.2, hδ.trans_lt h.2]
+  · rw [leafOverR_of_lt (not_le.1 hu)]
+    rcases hx with h | h
+    · exact absurd h.1.2 hu
+    · exact key rₐ (fun r' hr' ↦ Or.inr ⟨h.1, hr'⟩) h.2
+
+/-- **The slope of one leaf over `R`.** Let `δ ≤ rₐ`, and let the leaves `ψ u` be `i`-convex
+shapes at the points of `S = [u₀, u₃'] × (δ, ∞) ∪ [u₀, u₂] × (rₐ, ∞)`. If `(u, r) ∈ S` and `ψ u`
+is `C¹` at `r`, then the slope of `leafOverR ψ δ rₐ u₃' u` at `ψ u r` is `(∂ψ/∂r (u, r))⁻¹`.
+Unlike `deriv_leafOverR`, this asks for no smoothness in `u`, and holds at the end leaves `u₀`
+and `u₂` too. -/
+theorem deriv_leafOverR_of_contDiffAt (hδ : δ ≤ rₐ)
+    (hconv : ∀ x ∈ Icc u₀ u₃' ×ˢ Ioi δ ∪ Icc u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
+    {u r : ℝ} (hx : (u, r) ∈ Icc u₀ u₃' ×ˢ Ioi δ ∪ Icc u₀ u₂ ×ˢ Ioi rₐ)
+    (hs : ContDiffAt ℝ 1 (ψ u) r) :
+    deriv (leafOverR ψ δ rₐ u₃' u) (ψ u r) = (deriv (ψ u) r)⁻¹ := by
+  refine hs.deriv_to_local_left_inverse one_ne_zero (hconv _ hx).deriv_pos.ne' ?_
+  rcases hx with h | h
+  · filter_upwards [Ioi_mem_nhds h.2] with y hy
+    exact leafOverR_apply_apply_of_mem_Icc hδ hconv (Or.inl ⟨h.1, hy⟩)
+  · filter_upwards [Ioi_mem_nhds h.2] with y hy
+    exact leafOverR_apply_apply_of_mem_Icc hδ hconv (Or.inr ⟨h.1, hy⟩)
+
 /-- Let `δ ≤ rₐ`, and let the leaves `ψ u` be `i`-convex shapes at the points of
 `(u₀, u₃'] × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)`. Then `leafOverR ψ δ rₐ u₃'` inverts the family near
 every point of the open set `(u₀, u₃') × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)`. -/
@@ -145,7 +186,7 @@ theorem contDiffAt_uncurry_leafOverR {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : 
     {u r : ℝ} (hx : (u, r) ∈ Ioo u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ)
     (hs : ContDiffAt ℝ n (Function.uncurry ψ) (u, r)) :
     ContDiffAt ℝ n (Function.uncurry (leafOverR ψ δ rₐ u₃')) (u, ψ u r) :=
-  hs.uncurry_of_local_left_inverse hn
+  hs.uncurry_to_local_left_inverse hn
     (hconv _ (union_subset_union_left _ (prod_mono Ioo_subset_Ioc_self subset_rfl)
       hx)).deriv_pos.ne'
     (eventually_leafOverR_apply_apply hδ hconv hx)
@@ -157,7 +198,7 @@ theorem deriv_leafOverR {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ ≤ rₐ)
     {u r : ℝ} (hx : (u, r) ∈ Ioo u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ)
     (hs : ContDiffAt ℝ n (Function.uncurry ψ) (u, r)) :
     deriv (leafOverR ψ δ rₐ u₃' u) (ψ u r) = (deriv (ψ u) r)⁻¹ :=
-  hs.deriv_right_of_local_left_inverse hn
+  hs.deriv_right_to_local_left_inverse hn
     (hconv _ (union_subset_union_left _ (prod_mono Ioo_subset_Ioc_self subset_rfl)
       hx)).deriv_pos.ne'
     (eventually_leafOverR_apply_apply hδ hconv hx)
@@ -182,7 +223,7 @@ theorem deriv_leafOverR_left {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ ≤ r
     (hs : ContDiffAt ℝ n (Function.uncurry ψ) (u, r)) :
     deriv (fun u' ↦ leafOverR ψ δ rₐ u₃' u' (ψ u r)) u =
       -deriv (fun u' ↦ ψ u' r) u / deriv (ψ u) r :=
-  hs.deriv_left_of_local_left_inverse hn
+  hs.deriv_left_to_local_left_inverse hn
     (hconv _ (union_subset_union_left _ (prod_mono Ioo_subset_Ioc_self subset_rfl)
       hx)).deriv_pos.ne'
     (eventually_leafOverR_apply_apply hδ hconv hx)
