@@ -55,6 +55,11 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `SymplecticGeometry.contDiffAt_modelDbarWith`: where `f` is `C^(n + 1)` and `J` is `C^n`, all
   three are `C^n`, and so are the flat and the model `∂`
   (`SymplecticGeometry.contDiffAt_flatDelWith`, `SymplecticGeometry.contDiffAt_modelDelWith`).
+* `SymplecticGeometry.hasFDerivAt_flatDelWith`: where `J` and `df` are differentiable at `z`, the
+  derivative of the flat `∂` at `z` in the direction `a` is the complex-linear part, for `J z`,
+  of `d²f_z a`, minus `½ i • df_z ∘L dJ_z a` (from
+  `HasFDerivAt.complexLinearPartContinuousLinearMap`); so the two differ by at most
+  `½ ‖df_z‖ ‖dJ_z a‖` (`SymplecticGeometry.norm_fderiv_flatDelWith_apply_sub_le`).
 * `SymplecticGeometry.jetNormAt_flatDelWith_le`: there, for `n = r`, the `r`-jet norm of the
   flat `∂` of `f` at `z` is at most `2 ^ r` times the `(r + 1)`-jet norm of `f` times
   `max 1 (jetNormAt ℝ r J z)` (from `SymplecticGeometry.jetNormAt_bilinear_le` applied to
@@ -424,6 +429,37 @@ theorem contDiffAt_flatDelWith {n : ℕ∞} {f : StdSpace ι → ℂ} {z : StdSp
     (hJ : ContDiffAt ℝ n J z) (hf : ContDiffAt ℝ (n + 1) f z) :
     ContDiffAt ℝ n (flatDelWith J f) z :=
   hJ.complexLinearPartContinuousLinearMap _ (hf.fderiv_right le_rfl)
+
+/-- **Derivative of the flat `∂` for a varying structure.** Where the field `J` and the derivative
+of `f` are differentiable at `z`, the flat `∂` of `f` has derivative at `z` sending `a` to the
+complex-linear part, for `J z`, of the second derivative of `f` at `z` in the direction `a`, minus
+`½ i • df_z ∘L dJ_z a`. -/
+theorem hasFDerivAt_flatDelWith {f : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hJ : DifferentiableAt ℝ J z) (hf : DifferentiableAt ℝ (fderiv ℝ f) z) :
+    HasFDerivAt (flatDelWith J f)
+      (complexLinearPartContinuousLinearMap (J z) (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) ∘L
+          fderiv ℝ (fderiv ℝ f) z -
+        (2⁻¹ : ℝ) • (compL ℝ (StdSpace ι) (StdSpace ι) ℂ
+          ((Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) ∘L fderiv ℝ f z) ∘L fderiv ℝ J z)) z :=
+  hJ.hasFDerivAt.complexLinearPartContinuousLinearMap _ hf.hasFDerivAt
+
+/-- Where the field `J` and the derivative of `f` are differentiable at `z`, the derivative of the
+flat `∂` of `f` at `z` in the direction `a` differs from the complex-linear part, for `J z`, of
+the second derivative of `f` in that direction by at most `½ ‖df_z‖ ‖dJ_z a‖`. -/
+theorem norm_fderiv_flatDelWith_apply_sub_le {f : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hJ : DifferentiableAt ℝ J z) (hf : DifferentiableAt ℝ (fderiv ℝ f) z) (a : StdSpace ι) :
+    ‖fderiv ℝ (flatDelWith J f) z a - complexLinearPartContinuousLinearMap (J z)
+        (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (fderiv ℝ (fderiv ℝ f) z a)‖ ≤
+      2⁻¹ * ‖fderiv ℝ f z‖ * ‖fderiv ℝ J z a‖ := by
+  rw [(hasFDerivAt_flatDelWith hJ hf).fderiv]
+  simp only [sub_apply, coe_comp, Function.comp_apply, smul_apply, sub_sub_cancel_left,
+    norm_neg, norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2⁻¹), mul_assoc]
+  gcongr
+  refine opNorm_le_bound _ (by positivity) fun v ↦ ?_
+  simp only [compL_apply, coe_comp, Function.comp_apply, ContinuousLinearEquiv.coe_coe,
+    Complex.smulIEquiv_apply, norm_smul, Complex.norm_I, one_mul]
+  rw [mul_assoc]
+  exact (le_opNorm _ _).trans (by gcongr; exact le_opNorm _ _)
 
 /-- **Jets of the flat `∂`.** At a point `z` where `J` is `C^r` and `f` is `C^(r + 1)`, the
 `r`-jet norm at `z` of the flat `∂` of `f` for `J` is at most `2 ^ r` times the `(r + 1)`-jet norm

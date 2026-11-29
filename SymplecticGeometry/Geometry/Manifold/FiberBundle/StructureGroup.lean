@@ -53,6 +53,8 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
   compatibility through `H` is symmetric and transitive.
 * `Bundle.Trivialization.CoordChangeMem.exists_mem_coe_eq_coordChange_trivAt`: if `e` is
   compatible with `A` through `H`, so are the coordinate changes from the charts of `A` to `e`.
+* `Bundle.Trivialization.CoordChangeMem.exists_mem_coe_eq_coordChange`: the coordinate changes
+  between two trivializations compatible with `A` through `H` lie in `H`.
 * `Bundle.Trivialization.CoordChangeMem.glueOfEqOn`: the gluing of two trivializations that are
   compatible with `A` through `H`, over open sets on whose overlap they agree, is compatible with
   `A` through `H`.
@@ -129,6 +131,19 @@ theorem _root_.Bundle.Trivialization.CoordChangeMem.exists_mem_coe_eq_coordChang
   rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
   exact Trivialization.symm_eq_coordChange_of_eq_coordChange he hb
     (by rw [Diffeomorph.coe_toEquiv, hφ])
+
+/-- If two trivializations `e` and `e'` are compatible with an atlas `A` through `H`, then over
+every point `x` of both base sets the coordinate change from `e` to `e'` is an element of `H`:
+it is the coordinate change from `e` to the chart of `A` at `x`, followed by that from the
+chart to `e'`. -/
+theorem _root_.Bundle.Trivialization.CoordChangeMem.exists_mem_coe_eq_coordChange
+    {e' : Trivialization F proj} (h : e.CoordChangeMem A H) (h' : e'.CoordChangeMem A H) {x : B}
+    (he : x ∈ e.baseSet) (he' : x ∈ e'.baseSet) : ∃ φ ∈ H, ⇑φ = e.coordChange e' x := by
+  obtain ⟨φ, hφH, hφ⟩ := h x x he (A.mem_baseSet_trivAt x)
+  obtain ⟨ψ, hψH, hψ⟩ := h'.exists_mem_coe_eq_coordChange_trivAt x (A.mem_baseSet_trivAt x) he'
+  refine ⟨ψ * φ, mul_mem hψH hφH, funext fun v ↦ ?_⟩
+  rw [Diffeomorph.coe_mul, comp_apply, hφ, hψ,
+    Trivialization.coordChange_coordChange _ _ _ he (A.mem_baseSet_trivAt x)]
 
 /-- If two trivializations of `proj` are compatible with `A` through `H`, so is their gluing
 `Bundle.Trivialization.glueOfEqOn` over open sets of their base sets on whose overlap they
