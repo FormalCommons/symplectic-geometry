@@ -488,9 +488,8 @@ theorem smoothedMin_cylinderCurve_le_of_le_div {w_Q w : ℝ} (hw_Q : 0 < w_Q)
   rcases le_total R (R_p u + a) with h | h
   · linarith [smoothedMin_cylinderCurve_lt_sub_of_le_add (g := g) (Q := Q) (R_s := R_s) hw_Q
       hw_Qw hwδ hP hS hPa hc hV h (by linarith [hx.2])]
-  · linarith [(smoothedMin_le_min hw (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)).trans
-        (min_le_left _ _), hg h, hx.2]
+  · linarith [smoothedMin_le_left hw (g R)
+      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R), hg h, hx.2]
 
 /-- **The leaf is below `γ` up to `R_x`.** Under the hypotheses of
 `smoothedMin_cylinderCurve_le_of_le_div`, if `8 r₀ < γ` and `104 δ < γ`, the leaf

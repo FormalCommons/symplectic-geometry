@@ -91,7 +91,7 @@ theorem smoothedMin_cylinderCurve_lt_sub_of_le_add {w_Q w δ a : ℝ} (hw_Q : 0 
     (hV : V u ≤ 2 * w_Q + δ / 160) (hR : R ≤ R_p u + a) (hRs : R ≤ R_s u) :
     smoothedMin w (g R)
         (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) < δ - w :=
-  ((smoothedMin_le_min (by linarith) _ _).trans (min_le_right _ _)).trans_lt
+  (smoothedMin_le_right (by linarith) _ _).trans_lt
     (cylinderCurve_lt_sub_of_le_add hw_Q hw_Qw hwδ hP hS hPa hc hV hR hRs)
 
 /-! ### The curve below the leaf over `R` -/

@@ -54,8 +54,7 @@ theorem exists_injective_norm_trivializationAt_le (x : B) :
     with y hy hyb v
   have h1 : ‖(e ⟨y, v⟩).2‖ ≤ C * ‖v‖ := by
     rw [← e.continuousLinearMapAt_apply_of_mem (R := ℝ) hyb]
-    exact ((e.continuousLinearMapAt ℝ y).le_opNorm _).trans
-      (mul_le_mul_of_nonneg_right hy.le (norm_nonneg _))
+    exact (e.continuousLinearMapAt ℝ y).le_of_opNorm_le hy.le _
   have h2 : ‖(c • T) (e ⟨y, v⟩).2‖ ≤ c * (‖T‖ * (C * ‖v‖)) := by
     rw [smul_apply, norm_smul, Real.norm_of_nonneg hc.le]
     gcongr

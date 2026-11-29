@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Orientation.NormalOrientation
 public import TauCeti.Geometry.Symplectic.Manifold.Volume
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.Basic
 public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Basic
+public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.FundamentalClass
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
@@ -43,6 +44,10 @@ taken for `g_J` and the norm of `L_x`, then
   symplectic submanifold: the inclusion `TauCeti.SmoothEmbedding.ofTransverseSection` is a
   symplectic submanifold embedding for `σ`
   (`isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`);
+* its normal symplectic form `TauCeti.SmoothEmbedding.symplecticNormalForm` is positive on each
+  pair `(N⁻¹ ℓ, N⁻¹ (i • ℓ))` with `ℓ ≠ 0` in `L_z`, for `N` the isomorphism
+  `SymplecticGeometry.normalSpaceEquivOfTransverseSection` of the normal space at `z` with `L_z`
+  (`symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt`);
 * if `L` is moreover a complex line bundle, the normal orientation of the zero set `Z` induced
   by the symplectic orientations of `M` and of `Z` (`TauCeti.SmoothEmbedding.normalOrientation`)
   is the one carried from the canonical orientation of `L` by the linearization of `s`
@@ -92,6 +97,8 @@ cap identities of the last section do too; the dual class identity does not need
   zeros.
 * `SymplecticGeometry.isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`: the zero set is a
   symplectic submanifold.
+* `SymplecticGeometry.symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt`: its normal symplectic form
+  is positive on `(N⁻¹ ℓ, N⁻¹ (i • ℓ))`.
 * `SymplecticGeometry.normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt`:
   for a complex line bundle, the normal orientation of the zero set induced by the symplectic
   orientations is the one carried from the complex orientation of `L`.
@@ -198,6 +205,64 @@ theorem isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt [I.Boundaryless
     (fun v w ↦ by simp [hc.inner_riemannianBundle z v w]) (hL z) hd
   rw [SmoothEmbedding.coe_ofTransverseSection]
   exact hrange ▸ hk
+
+open scoped InnerProductSpace in
+/-- **The normal form of a symplectic zero set is positive on complex lines.** In the setting of
+`isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`, let `N` be the isomorphism
+`SymplecticGeometry.normalSpaceEquivOfTransverseSection` of the normal space of the zero set at
+`z` onto the fibre of `L` at `z`. For every nonzero `ℓ` in that fibre, the normal symplectic
+form of the zero set at `z` (`TauCeti.SmoothEmbedding.symplecticNormalForm`) is positive on the
+pair `(N⁻¹ ℓ, N⁻¹ (i • ℓ))`. -/
+theorem symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt [I.Boundaryless]
+    {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+    (hc : σ.Compatible J) (hL : ∀ x, finrank ℂ (L x) = 1) (D : CovariantDerivative I F L)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
+    (hdom : ∀ x, s x = 0 →
+      letI := hc.riemannianBundle
+      ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (D s x)‖ <
+        ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (D s x)‖)
+    (hE : finrank ℝ E' + finrank ℝ F = finrank ℝ E) :
+    letI := transverseZeroSetChartedSpace (by simp) hs
+      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+        hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+    ∀ (z : ↥{x : M | s x = 0}) (ℓ : L (SmoothEmbedding.ofTransverseSection (by simp) hs
+        (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+          hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE z)), ℓ ≠ 0 →
+      0 < (SmoothEmbedding.ofTransverseSection (by simp) hs
+        (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+          hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE).symplecticNormalForm
+        (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc hL D hs hdom
+          hE).hasSymplecticTangentImages z (by simp)
+        ((normalSpaceEquivOfTransverseSection (by simp) hs
+          (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+            hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE z).symm ℓ)
+        ((normalSpaceEquivOfTransverseSection (by simp) hs
+          (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+            hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE z).symm
+          (Complex.I • ℓ)) := by
+  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+    hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
+  have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
+  let := transverseZeroSetChartedSpace hm hs hT hE
+  intro z ℓ hℓ
+  set f := SmoothEmbedding.ofTransverseSection hm hs hT hE
+  have hz0 : s (f z) = 0 := SmoothEmbedding.ofTransverseSection_apply_eq_zero hm hs hT hE z
+  let := hc.riemannianBundle
+  have hd := hdom (f z) hz0
+  rw [← J.toContinuousLinearMap_almostComplexStructureAt] at hd
+  rw [D.apply_eq_sectionLinearization ((hs (f z)).mdifferentiableAt (by simp)) hz0] at hd
+  have hg : ∀ v w, hc.tames.isNondegenerate.symplecticFormAt (f z) v
+      (J.almostComplexStructureAt (f z) w) = ⟪v, w⟫_ℝ := fun v w ↦ by
+    simp [hc.inner_riemannianBundle (f z) v w]
+  obtain ⟨u, w, hu, hw, hwK, hpos⟩ :=
+    SymplecticForm.exists_pos_apply_of_norm_complexAntilinearPart_lt hg (hL (f z)) hd hℓ
+  rw [← hw, ← hu, normalSpaceEquivOfTransverseSection_symm_apply,
+    normalSpaceEquivOfTransverseSection_symm_apply,
+    SmoothEmbedding.symplecticNormalForm_normalClass_normalClass _ _ _ _ _
+      (by rwa [SmoothEmbedding.tangentRange_ofTransverseSection])]
+  rwa [← SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply hc.tames.isNondegenerate]
 
 section Orientation
 
