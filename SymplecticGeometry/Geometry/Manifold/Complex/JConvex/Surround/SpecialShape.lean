@@ -56,17 +56,17 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   and `4 K δ ≤ (log K) ^ (-3 / 2)`, the solution with `c = 1 + d K δ` is an `i`-convex shape on
   `(δ, K δ]`, has slope at most `d` at `K δ`, takes at `δ` a value in `[1 + d δ, 1 + d K δ)`,
   and has slope tending to `+∞` at `δ`.
-* `SymplecticGeometry.isConvexShapeAt_sqrt_sub`: the shape `√(a r² - c)` for `a > 1`, at each
-  `r > 0` with `c < a r²`, and `SymplecticGeometry.isConvexShapeAt_sqrt_mul_sq_add` its form for
-  `√(a r² + c)` where `0 < a r² + c`, of which `√(ℓ² + a r²)` is the case `c = ℓ²`.
-  The derivative of `√(a r² - c)`, `a r / √(a r² - c)`, is `Real.deriv_sqrt_sub` (with
-  `Real.hasDerivAt_sqrt_sub`), and its second derivative, `-a c / √(a r² - c)³`, is
-  `Real.iteratedDeriv_two_sqrt_sub`.
+* `SymplecticGeometry.isConvexShapeAt_sqrt_mul_sq_add`: the shape `√(a r² + c)` for `a > 1`, at
+  each `r > 0` with `0 < a r² + c`, and `SymplecticGeometry.isConvexShapeAt_sqrt_sub` its form
+  for `√(a r² - c)` where `c < a r²`; `√(ℓ² + a r²)` is the case `c = ℓ²`.
+  The derivative of `√(a r² + c)`, `a r / √(a r² + c)`, is `Real.deriv_sqrt_mul_sq_add` (with
+  `Real.hasDerivAt_sqrt_mul_sq_add`), and its second derivative, `a c / √(a r² + c)³`, is
+  `Real.iteratedDeriv_two_sqrt_mul_sq_add`.
 * `SymplecticGeometry.isConvexShapeAt_sqrt`, `SymplecticGeometry.isConvexShapeAt_quadratic` and
   `SymplecticGeometry.isConvexShapeAt_linear`: the shapes `√(ℓ² + a r²)` for `a > 1`,
   `ℓ + b r + c r² / (2 ℓ)` for `c > 1`, and `ℓ + d r` for `r < ℓ d³`.
   Their second derivatives, `a ℓ² / √(ℓ² + a r²)³`, `c / ℓ` and `0`, are
-  `Real.iteratedDeriv_two_sqrt_quadratic`,
+  `Real.iteratedDeriv_two_sqrt_mul_sq_add` (with `c = ℓ²`),
   `SymplecticGeometry.iteratedDeriv_two_quadratic` and
   `SymplecticGeometry.iteratedDeriv_two_linear`.
 
@@ -691,38 +691,38 @@ theorem iteratedDeriv_two_quadratic (ℓ b c r : ℝ) :
   simp only [e, iteratedDeriv_succ, iteratedDeriv_zero, deriv_deriv_quadratic]
   ring
 
-/-- **The shape `√(a r² - c)`.** For `1 < a`, `0 < r` and `c < a r²`, `r ↦ √(a r² - c)` is an
-`i`-convex shape at `r`. -/
-theorem isConvexShapeAt_sqrt_sub {a c r : ℝ} (ha : 1 < a) (hr : 0 < r) (hc : c < a * r ^ 2) :
-    IsConvexShapeAt (fun r ↦ √(a * r ^ 2 - c)) r := by
-  have hQ : 0 < a * r ^ 2 - c := by linarith
-  have h₁ := deriv_sqrt_sub hQ.ne'
-  have h₂ := iteratedDeriv_two_sqrt_sub hQ
-  set S := √(a * r ^ 2 - c)
-  have hS : 0 < S := sqrt_pos.2 hQ
-  have hSS : S ^ 2 = a * r ^ 2 - c := sq_sqrt hQ.le
-  refine isConvexShapeAt_iff.2 ⟨hr, hS, ?_, ?_⟩
-  · rw [h₁, show a * r / S / r = a / S by field_simp]
-    exact div_lt_div_of_pos_right ha hS
-  · rw [h₁, h₂]
-    have e' : -a * c / S ^ 3 + (a * r / S) ^ 3 / r = (a ^ 3 * r ^ 2 - a * c) / S ^ 3 := by
-      field_simp
-      ring
-    rw [e', div_lt_div_iff₀ hS (by positivity), show S ^ 3 = S * S ^ 2 by ring, hSS]
-    -- `(a - 1) c < (a - 1) a r² < (a³ - a) r²`.
-    have h₃ : (a - 1) * c < (a - 1) * (a * r ^ 2) := mul_lt_mul_of_pos_left hc (by linarith)
-    have h₄ : 0 < (a - 1) * a * a * r ^ 2 := by
-      have : 0 < a - 1 := by linarith
-      have : 0 < a := by linarith
-      positivity
-    have : a * r ^ 2 - c < a ^ 3 * r ^ 2 - a * c := by nlinarith
-    nlinarith
-
 /-- **The shape `√(a r² + c)`.** For `1 < a`, `0 < r` and `0 < a r² + c`, `r ↦ √(a r² + c)` is an
 `i`-convex shape at `r`. -/
 theorem isConvexShapeAt_sqrt_mul_sq_add {a c r : ℝ} (ha : 1 < a) (hr : 0 < r)
     (hc : 0 < a * r ^ 2 + c) : IsConvexShapeAt (fun r ↦ √(a * r ^ 2 + c)) r := by
-  simpa only [sub_neg_eq_add] using isConvexShapeAt_sqrt_sub (c := -c) ha hr (by linarith)
+  have h₁ := deriv_sqrt_mul_sq_add a c r
+  have h₂ := iteratedDeriv_two_sqrt_mul_sq_add hc.ne'
+  set S := √(a * r ^ 2 + c)
+  have hS : 0 < S := sqrt_pos.2 hc
+  have hSS : S ^ 2 = a * r ^ 2 + c := sq_sqrt hc.le
+  refine isConvexShapeAt_iff.2 ⟨hr, hS, ?_, ?_⟩
+  · rw [h₁, show a * r / S / r = a / S by field_simp]
+    exact div_lt_div_of_pos_right ha hS
+  · rw [h₁, h₂]
+    have e' : a * c / S ^ 3 + (a * r / S) ^ 3 / r = (a ^ 3 * r ^ 2 + a * c) / S ^ 3 := by
+      field_simp
+      ring
+    rw [e', div_lt_div_iff₀ hS (by positivity), show S ^ 3 = S * S ^ 2 by ring, hSS]
+    -- `(a - 1) (-c) < (a - 1) a r² < (a³ - a) r²`.
+    have h₃ : (a - 1) * -c < (a - 1) * (a * r ^ 2) :=
+      mul_lt_mul_of_pos_left (by linarith) (by linarith)
+    have h₄ : 0 < (a - 1) * a * a * r ^ 2 := by
+      have : 0 < a - 1 := by linarith
+      have : 0 < a := by linarith
+      positivity
+    have : a * r ^ 2 + c < a ^ 3 * r ^ 2 + a * c := by nlinarith
+    nlinarith
+
+/-- **The shape `√(a r² - c)`.** For `1 < a`, `0 < r` and `c < a r²`, `r ↦ √(a r² - c)` is an
+`i`-convex shape at `r`. -/
+theorem isConvexShapeAt_sqrt_sub {a c r : ℝ} (ha : 1 < a) (hr : 0 < r) (hc : c < a * r ^ 2) :
+    IsConvexShapeAt (fun r ↦ √(a * r ^ 2 - c)) r := by
+  simpa only [← sub_eq_add_neg] using isConvexShapeAt_sqrt_mul_sq_add (c := -c) ha hr (by linarith)
 
 /-- **The shape `√(ℓ² + a r²)`.** For `1 < a` and any `ℓ`, `r ↦ √(ℓ² + a r²)` is an `i`-convex
 shape at every `r > 0`. -/
@@ -945,7 +945,8 @@ theorem exists_isConvexShapeAt_eq_linear_eq_sqrt_of_quadratic_lt {ℓ a b c r₀
     rw [iteratedDeriv_two_quadratic]
     positivity
   have hS₂ (r : ℝ) : 0 ≤ iteratedDeriv 2 S r := by
-    rw [iteratedDeriv_two_sqrt_quadratic (by positivity)]
+    rw [show S = fun r ↦ √(a * r ^ 2 + ℓ ^ 2) by simp only [S, add_comm (ℓ ^ 2)],
+      iteratedDeriv_two_sqrt_mul_sq_add (by positivity)]
     exact div_nonneg (by nlinarith [sq_nonneg ℓ]) (by positivity)
   -- From the linear to the quadratic shape, across `x`, on `[x / 4, 3 x / 2]`.
   obtain ⟨φ, hφs, hφc, hφL, hφQ, hφ₁, hφ₂, hφcv⟩ := exists_isConvexShapeAt_eqOn_Iic_Ici
@@ -1063,7 +1064,7 @@ theorem exists_isConvexShapeAt_eq_linear_eq_sqrt {a γ : ℝ} (ha : 1 < a) (hγ 
     filter_upwards [lt_mem_nhds ht] with r hr
     rw [hψS' r hr.le, add_comm]
   have hd : deriv ψ t = a * t / √(a * t ^ 2 + 1) := by
-    rw [hS.deriv_eq, deriv_sqrt_mul_sq_add hQ.ne']
+    rw [hS.deriv_eq, deriv_sqrt_mul_sq_add]
   have hpos : 0 < ψ t - t * deriv ψ t := by
     have hRR := sq_sqrt hQ.le
     rw [hd, hS.eq_of_nhds, sub_pos, mul_div_assoc', div_lt_iff₀ (by positivity)]
