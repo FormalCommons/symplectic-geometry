@@ -70,6 +70,10 @@ also shows that a diffeotopy has a Hamiltonian as soon as every `ι_{X_t} σ` is
   `TauCeti.Diffeotopy.IsHamiltonian.timeSlice_mem_hamiltonianGroup`: the truncations
   `t ↦ φ_{T t}` of a Hamiltonian diffeotopy are Hamiltonian, so each of its maps `φ_T` is a
   Hamiltonian diffeomorphism.
+* `TauCeti.SmoothForm.hamiltonianGroup_le_diffeomorphStabilizer`: Hamiltonian diffeomorphisms
+  preserve the two-form. It composes Tau Ceti's
+  `TauCeti.SmoothForm.hamiltonianGroup_le_isotopyStabilizer` and
+  `TauCeti.SmoothForm.isotopyStabilizer_le_diffeomorphStabilizer`.
 * `TauCeti.Diffeotopy.flux_congr`: equal diffeotopies have equal fluxes, whatever proofs that
   their final maps preserve the closed form are given.
 
@@ -346,5 +350,18 @@ theorem flux_congr {τ : closedForms J M 2} (e : Φ = Ψ)
   rfl
 
 end TauCeti.Diffeotopy
+
+namespace TauCeti.SmoothForm
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {J : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold J ∞ M] {σ : SmoothForm J M ℝ 2}
+
+/-- Hamiltonian diffeomorphisms of a two-form `σ` preserve `σ`. -/
+theorem hamiltonianGroup_le_diffeomorphStabilizer :
+    hamiltonianGroup σ ≤ diffeomorphStabilizer σ := fun _ hφ ↦
+  isotopyStabilizer_le_diffeomorphStabilizer (hamiltonianGroup_le_isotopyStabilizer hφ)
+
+end TauCeti.SmoothForm
 
 end
