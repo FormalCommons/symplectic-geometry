@@ -394,11 +394,9 @@ theorem hasHamiltonianDiscHolonomy_iff_forall_exists (hn : 1 ≤ n) (hfp : IsPro
   have hn' : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
   -- The inverse of `ψ` is the coordinate change back.
   have hψi : ⇑ψ⁻¹ = (A.trivAt b).coordChange (A.trivAt b₂) (γ 0) := by
-    funext v
-    rw [Diffeomorph.coe_inv]
-    refine ψ.injective (?_ : ψ (ψ.symm v) = ψ _)
-    rw [ψ.apply_symm_apply, hψe, Trivialization.coordChange_coordChange _ _ _ hb hb₂,
-      Trivialization.coordChange_same_apply _ hb]
+    rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
+    exact Trivialization.symm_eq_coordChange_of_eq_coordChange hb₂ hb
+      (by rw [Diffeomorph.coe_toEquiv, hψe])
   have hmem : ψ⁻¹ * φ * ψ ∈ SmoothForm.hamiltonianGroup σ := by
     simpa using SmoothForm.mul_mul_inv_mem_hamiltonianGroup (inv_mem hψ) hφ
   refine ⟨ψ⁻¹ * φ * ψ, hmem, ?_⟩
