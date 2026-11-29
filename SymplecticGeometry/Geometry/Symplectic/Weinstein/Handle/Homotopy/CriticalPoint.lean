@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.NearFixedPoint
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -348,8 +349,7 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
   have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z := by
     filter_upwards [hV', e.open_target.mem_nhds hep] with z hz hzt
     have hΦ : IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (fun x : V ↦ e x) ⟨_, hz⟩ :=
-      (TauCeti.isLocalDiffeomorph_subtype_val _).comp
-        (hg := e.isLocalDiffeomorphAt_of_mem_maximalAtlas he (hVe hz))
+      e.isLocalDiffeomorph_restrict_of_mem_maximalAtlas he hVe ⟨_, hz⟩
     have h := hΦ.mfderiv_apply_mpullback (by simp) Z
     rw [e.right_inv hzt] at h
     rw [VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas Y' he₁ hzt,
