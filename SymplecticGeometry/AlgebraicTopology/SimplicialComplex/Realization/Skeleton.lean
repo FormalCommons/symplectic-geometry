@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Topology.Homotopy.Path
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Skeleton
-public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Basic
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Map
 import TauCeti.Topology.CWComplex.Classical.Skeleton.Compression
 
 /-!
@@ -26,10 +26,11 @@ Let `K` be a simplicial complex, `f : Realization K ≃ₜ B` a homeomorphism, a
   (`AbstractSimplicialComplex.isPathConnected_image_range_realizationMap_skeleton`).
 
 These are read off the general statements for CW complexes in Tau Ceti
-(`TauCeti.exists_path_homotopic_skeletonLT`, `TauCeti.nonempty_skeletonLT_one`), applied to the
-CW structure `AbstractSimplicialComplex.realizationCWComplex` of the realization, whose stage
-`skeletonLT (n + 1)` is the realization of the `n`-skeleton
-(`AbstractSimplicialComplex.skeletonLT_realizationCWComplex_natCast_add_one`).
+(`TauCeti.exists_path_homotopic_skeletonLT`, `TauCeti.exists_joined_skeletonLT`), applied to the
+CW structure `AbstractSimplicialComplex.realizationCWComplex` of the realization, whose CW
+`n`-skeleton is the realization of the `n`-skeleton of `K`
+(`AbstractSimplicialComplex.skeleton_realizationCWComplex`). That CW structure needs a linear
+order on the vertices; the statements here do not, so the proofs choose one.
 
 ## References
 
@@ -43,18 +44,7 @@ open Set Topology
 
 namespace AbstractSimplicialComplex
 
-variable {ι : Type*} [LinearOrder ι] {K : AbstractSimplicialComplex ι}
-  {B : Type*} [TopologicalSpace B]
-
-/-- Stage `n + 1` of the CW filtration of a realization is the realization of the `n`-skeleton. -/
-theorem skeletonLT_realizationCWComplex_natCast_add_one (n : ℕ) :
-    letI := realizationCWComplex K
-    (RelCWComplex.skeletonLT (univ : Set (Realization K)) (n + 1) : Set (Realization K)) =
-      range (realizationMap (K.skeleton_le n)) := by
-  rw [range_realizationMap_skeleton, skeletonLT_realizationCWComplex]
-  ext x
-  simp only [mem_ofPred_eq]
-  norm_cast
+variable {ι : Type*} {K : AbstractSimplicialComplex ι} {B : Type*} [TopologicalSpace B]
 
 /-- **Paths compress into the `n`-skeleton of a triangulation**, for `n ≥ 1`: if
 `f : Realization K ≃ₜ B`, every path of `B` between two points of the image under `f` of the
@@ -64,8 +54,10 @@ theorem exists_path_homotopic_image_range_realizationMap_skeleton {n : ℕ} (hn 
     (f : Realization K ≃ₜ B) {a b : f '' range (realizationMap (K.skeleton_le n))}
     (γ : Path (a : B) b) :
     ∃ γ' : Path a b, (γ'.map continuous_subtypeVal).Homotopic γ := by
+  classical
+  let : LinearOrder ι := linearOrderOfSTO WellOrderingRel
   let := realizationCWComplex K
-  have hA := skeletonLT_realizationCWComplex_natCast_add_one (K := K) n
+  have hA := skeleton_realizationCWComplex K n
   have hAC : range (realizationMap (K.skeleton_le n)) ⊆ univ := subset_univ _
   -- The points of the skeleton over the endpoints.
   let a' : range (realizationMap (K.skeleton_le n)) :=
@@ -102,13 +94,12 @@ realization of the `n`-skeleton of `K`. -/
 theorem isPathConnected_image_range_realizationMap_skeleton [PathConnectedSpace B] {n : ℕ}
     (hn : 0 < n) (f : Realization K ≃ₜ B) :
     IsPathConnected (f '' range (realizationMap (K.skeleton_le n))) := by
+  classical
+  let : LinearOrder ι := linearOrderOfSTO WellOrderingRel
   let := realizationCWComplex K
   obtain ⟨y⟩ := ‹PathConnectedSpace B›.nonempty
-  obtain ⟨x, hx⟩ := TauCeti.nonempty_skeletonLT_one (C := (univ : Set (Realization K)))
-    ⟨f.symm y, mem_univ _⟩
-  have hx' : x ∈ range (realizationMap (K.skeleton_le n)) := by
-    rw [← skeletonLT_realizationCWComplex_natCast_add_one]
-    exact RelCWComplex.skeletonLT_mono (by norm_num) hx
+  obtain ⟨⟨x, hx'⟩, -⟩ := TauCeti.exists_joined_skeletonLT (skeleton_realizationCWComplex K n)
+    (subset_univ _) ⟨f.symm y, mem_univ _⟩
   refine isPathConnected_iff_pathConnectedSpace.2 ⟨⟨⟨f x, mem_image_of_mem f hx'⟩⟩, fun a b ↦ ?_⟩
   exact (joined_image_range_realizationMap_skeleton_iff hn f).1 (PathConnectedSpace.joined _ _)
 
