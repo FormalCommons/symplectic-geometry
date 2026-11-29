@@ -9,6 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.Morse.Index
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.NearFixedPoint
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -214,11 +216,14 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback [T2Space M]
     fun t ↦ VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice t) X,
     fun t ↦ f ∘ Φ.timeSlice t, hW.isWeinsteinHomotopy_diffeotopy Φ, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_⟩
-  · exact (mpullback_diffeotopy_zero Φ ω X f).1
-  · exact (mpullback_diffeotopy_zero Φ ω X f).2.1
-  · exact (mpullback_diffeotopy_zero Φ ω X f).2.2
-  · exact fun t x hx ↦
-      mpullback_diffeotopy_apply_of_mem Φ hK.isClosed.isOpen_compl hΦK ω X f t hx
+  · simp
+  · simp
+  · simp
+  · intro t x hx
+    have hK' := hK.isClosed.isOpen_compl
+    refine ⟨Diffeotopy.mpullback_timeSlice_apply_of_mem hK' hΦK ω t hx,
+      Diffeotopy.vectorField_mpullback_timeSlice_apply_of_mem hK' hΦK X t hx, ?_⟩
+    simp [(Diffeotopy.timeSlice_eventuallyEq_id hK' hΦK t hx).eq_of_nhds]
   · filter_upwards [hnear, hω', hX', hf'] with y hy hyω hyX hyf
     have hψy : Φ.timeSlice 1 (y : M) = ψ y := hy.eq_of_nhds
     refine ⟨?_, ?_, ?_⟩
