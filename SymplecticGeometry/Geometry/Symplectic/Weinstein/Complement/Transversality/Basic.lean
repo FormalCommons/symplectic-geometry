@@ -71,7 +71,7 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
 * `SymplecticGeometry.RescaledUnitaryCharts.le_delTransversalityQuantity_iff`: for `ι` nonempty,
   `η` is at most the quantity exactly when `‖u 0‖ < η` forces
   `η * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖` for every `v`, since source and target have the same real
-  dimension (`ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le`). So real
+  dimension (`ContinuousLinearMap.le_max_inv_rightInverseNorm_iff`). So real
   transversality of `u` at `0` (`SymplecticGeometry.IsRealTransverseOn`) bounds the quantity
   below:
   `SymplecticGeometry.RescaledUnitaryCharts.le_delTransversalityQuantity_of_isRealTransverseOn`.
@@ -300,20 +300,11 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
   set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
     (D.connectionReading k x s z)
   have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz
-  have hy : (D.chart k x).symm z ∈ (D.chart k x).source := (D.chart k x).map_target hzt
   -- `J_z` squares to `-1`, so the complex-linear part `ℓ` is complex linear for `J_z`.
-  have hJJ (v : StdSpace ι) : Jz (Jz v) = -v := by
-    have hψ : MDifferentiableAt I 𝓘(ℝ, StdSpace ι) (D.chart k x) ((D.chart k x).symm z) :=
-      (D.chart k x).mdifferentiableAt (by simp) hy
-    have hψs : MDifferentiableAt 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z :=
-      (D.chart k x).symm.mdifferentiableAt (by simp) (by simpa using hzt)
-    have h := (J.toContMDiff ⊤).chartPushforward_apply_chartPushforward_apply
-      (D.chart k x).toOpenPartialHomeomorph hzt hψ hψs v
-    rwa [SmoothAlmostComplexStructure.toContMDiff_chartPushforward] at h
-  have hℓJ := isComplexLinear_complexLinearPartContinuousLinearMap
-    (ContinuousLinearMap.ext hJJ) (Complex.smulIEquiv_comp_smulIEquiv ℂ)
+  have hℓJ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
+    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hzt ▸
+      ((D.chart k x).pushforwardAt J hzt).toContinuousLinearMap_mul_self)
     (D.connectionReading k x s z)
-  rw [Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at hℓJ
   have hdi (i : ι) : D.delReading k x s z i =
       ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
     rw [delReading_def, PiLp.toLp_apply, modelDelWith_def, ← connectionReading_def]
@@ -393,13 +384,11 @@ theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     ext i
     rw [delReading_apply, hJ, LinearMap.coe_toContinuousLinearMap, PiLp.toLp_apply,
       modelDel_apply_eq_complexLinearPart, connectionReading_def]
-  have hJ₀ := isComplexLinear_complexLinearPartContinuousLinearMap
-    (stdComplexStructure ι).toContinuousLinearMap_mul_self (Complex.smulIEquiv_comp_smulIEquiv ℂ)
-    (modelConnection (D.reading k x s) 0)
+  have hJ₀ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
+    (stdComplexStructure ι).toContinuousLinearMap_mul_self (modelConnection (D.reading k x s) 0)
   rw [← modelDelWith_def
       (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap),
-    ← modelDel_def, LinearMap.coe_toContinuousLinearMap,
-    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at hJ₀
+    ← modelDel_def, LinearMap.coe_toContinuousLinearMap] at hJ₀
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs,
     norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single hJ₀, hdel]
 
@@ -457,10 +446,8 @@ theorem le_delTransversalityQuantity_iff [Nonempty ι] {η : ℝ} (k : ℕ)
     η ≤ D.delTransversalityQuantity k s x ↔
       (‖D.delReading k x s 0‖ < η →
         ∀ v, η * ‖v‖ ≤ ‖fderiv ℝ (D.delReading k x s) 0 v‖) := by
-  rw [delTransversalityQuantity_def, le_max_iff,
-    ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le
-      (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm,
-    ← not_le, or_iff_not_imp_left, not_le]
+  rw [delTransversalityQuantity_def, ContinuousLinearMap.le_max_inv_rightInverseNorm_iff
+    (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm]
 
 /-- **Real transversality bounds the transversality quantity of `∂ s`.** For `ι` nonempty, if
 the reading of `∂ s` in the chart centred at `x` is real transverse to `0` with
