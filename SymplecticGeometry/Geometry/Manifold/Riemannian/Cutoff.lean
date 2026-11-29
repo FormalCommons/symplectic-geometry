@@ -66,8 +66,6 @@ is needed.
   source of one chart of a boundaryless manifold, when `h` is `C¹` near `K` and zero on `K`.
 * `IsCompact.exists_cutoff_of_forall_eq_zero`: the cut-off for any compact `K` of a Hausdorff
   boundaryless manifold, when `h` is `C¹` near `K` and zero on `K`, from the two results above.
-* `IsCompact.exists_cutoff_of_mfderiv_eq_zero`: the special case where `h` is `C²` near `K` and
-  `h` and `dh` vanish on `K`.
 
 ## References
 
@@ -364,18 +362,3 @@ theorem IsCompact.exists_cutoff_of_forall_eq_zero [FiniteDimensional ℝ E] [I.B
       hK'.exists_cutoff_of_subset_chart_source hU (hK'K.trans hKU) hh
         (fun x hx ↦ h0 x (hK'K hx)) hK'p hε' hW' hK'W)
     hε hW hKW
-
-/-- Let `K` be a compact subset of a Hausdorff boundaryless manifold, modelled on a
-finite-dimensional real normed space, with a continuous Riemannian metric on its tangent spaces.
-Let `h : M → ℝ` be `C²` on an open `U ⊇ K`, with `h` and its differential zero on `K`. Then for
-every `ε > 0` and every open `W ⊇ K` there is a cut-off for `K` inside `W` whose differential is
-at most `ε` against `h` (`SymplecticGeometry.IsSmallCutoff`). The hypothesis on the differential
-is not needed: this is a special case of `IsCompact.exists_cutoff_of_forall_eq_zero`. -/
-theorem IsCompact.exists_cutoff_of_mfderiv_eq_zero [FiniteDimensional ℝ E] [I.Boundaryless]
-    [IsManifold I ∞ M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
-    {h : M → ℝ} {K U : Set M} (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U)
-    (hh : ContMDiffOn I 𝓘(ℝ) 2 h U) (h0 : ∀ x ∈ K, h x = 0)
-    (_h1 : ∀ x ∈ K, mfderiv I 𝓘(ℝ) h x = 0) {ε : ℝ} (hε : 0 < ε) {W : Set M} (hW : IsOpen W)
-    (hKW : K ⊆ W) :
-    ∃ β, IsSmallCutoff I h K W ε β :=
-  hK.exists_cutoff_of_forall_eq_zero hU hKU (hh.of_le (by norm_num)) h0 hε hW hKW
