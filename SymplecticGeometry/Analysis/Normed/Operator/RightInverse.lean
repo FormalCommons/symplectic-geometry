@@ -33,7 +33,8 @@ right inverse of norm at most `c⁻¹`.
   inverse of norm at most `c⁻¹` gives `c ≤ (rightInverseNorm f)⁻¹`.
 * `ContinuousLinearMap.inv_rightInverseNorm_comp_le`: composing `f` with `A` on the source and a
   continuous linear equivalence `C` on the target multiplies `(rightInverseNorm f)⁻¹` by at most
-  `‖A‖ ‖C‖`.
+  `‖A‖ ‖C‖`, and `ContinuousLinearMap.inv_rightInverseNorm_smul`: scaling `f` by `c` multiplies
+  it by `‖c‖`.
 * `ContinuousLinearMap.le_inv_rightInverseNorm_iff`: in finite dimension,
   `c ≤ (rightInverseNorm f)⁻¹` exactly when `f` has a right inverse of norm at most `c⁻¹`.
 * `ContinuousLinearMap.inv_norm_sub_norm_le_inv_rightInverseNorm_add`: for a complete target and a
@@ -190,6 +191,39 @@ theorem inv_rightInverseNorm_comp_le {E' F' : Type*} [NormedAddCommGroup E'] [No
   calc (rightInverseNorm f')⁻¹ ≤ (rightInverseNorm f / K)⁻¹ :=
         inv_anti₀ (div_pos hpos hK) h'
     _ = K * (rightInverseNorm f)⁻¹ := by rw [inv_div, div_eq_mul_inv]
+
+/-- **Scaling a map scales the reciprocal of the least norm of a right inverse**:
+`(rightInverseNorm (c • f))⁻¹ = ‖c‖ * (rightInverseNorm f)⁻¹`. -/
+theorem inv_rightInverseNorm_smul (c : 𝕜) (f : E →L[𝕜] F) :
+    (rightInverseNorm (c • f))⁻¹ = ‖c‖ * (rightInverseNorm f)⁻¹ := by
+  rcases eq_or_ne c 0 with rfl | hc
+  · rw [zero_smul, norm_zero, zero_mul]
+    rcases subsingleton_or_nontrivial F with hF | hF
+    · rw [rightInverseNorm_eq_zero_of_subsingleton, inv_zero]
+    refine inv_eq_zero.2 (rightInverseNorm_eq_zero_of_forall_ne fun g hg ↦ ?_)
+    obtain ⟨y, hy⟩ := exists_ne (0 : F)
+    rw [zero_comp] at hg
+    exact hy (by simpa using congrArg (· y) hg.symm)
+  -- Multiplication by `a ≠ 0` is a continuous linear equivalence of norm at most `‖a‖`.
+  have key (a : 𝕜) (ha : a ≠ 0) (g : E →L[𝕜] F) :
+      (rightInverseNorm (a • g))⁻¹ ≤ ‖a‖ * (rightInverseNorm g)⁻¹ := by
+    set C : F ≃L[𝕜] F := ContinuousLinearEquiv.smulLeft (Units.mk0 a ha)
+    have hC : ‖(C : F →L[𝕜] F)‖ ≤ ‖a‖ :=
+      opNorm_le_bound _ (norm_nonneg a) fun v ↦ by simp [C, norm_smul]
+    have hg : a • g = (C : F →L[𝕜] F) ∘L g ∘L ContinuousLinearMap.id 𝕜 E := by
+      ext v
+      simp [C]
+    rw [hg]
+    refine (inv_rightInverseNorm_comp_le C g _).trans ?_
+    have := inv_nonneg.2 (rightInverseNorm_nonneg g)
+    have := norm_id_le (𝕜 := 𝕜) (E := E)
+    calc _ ≤ 1 * ‖a‖ * (rightInverseNorm g)⁻¹ := by gcongr
+      _ = _ := by rw [one_mul]
+  refine le_antisymm (key c hc f) ?_
+  have h := key c⁻¹ (inv_ne_zero hc) (c • f)
+  rw [smul_smul, inv_mul_cancel₀ hc, one_smul, norm_inv] at h
+  calc ‖c‖ * (rightInverseNorm f)⁻¹ ≤ ‖c‖ * (‖c‖⁻¹ * (rightInverseNorm (c • f))⁻¹) := by gcongr
+    _ = _ := by field_simp
 
 section CompleteSpace
 
