@@ -101,7 +101,8 @@ need be compact, and `σ` need not be nondegenerate.
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §6.3
-  (Theorem 6.3.3 and equations (6.3.1)–(6.3.3)).
+  (Theorem 6.3.3 and equations (6.3.1)–(6.3.3)). The book's `μ` is the negative of the one in
+  this file, which is why its version (6.3.3) of Weinstein's form is `σ - d ⟨μ, A⟩`.
 * [A. Weinstein, *A universal phase space for particles in Yang–Mills fields*][Weinstein1978].
 -/
 
