@@ -14,9 +14,8 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
-import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 
 /-!
 # The `∂` of a section read in rescaled unitary charts
@@ -158,8 +157,7 @@ theorem delReading_apply (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : St
         (D.connectionReading k x s z : StdSpace ι →ₗ[ℝ] ℂ)
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
   rw [delReading_def, PiLp.toLp_apply, modelDelWith_def, ← connectionReading_def,
-    complexLinearPartContinuousLinearMap_apply_apply,
-    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+    complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply]
 
 /-- The `i`-th coordinate of the reading of `∂ s` at `z`, written out: `½ (∇e_i - i ∇(J_z e_i))`,
 for `∇` the connection read in the chart at `z` and `J_z` the structure `J` pushed forward by the
@@ -319,8 +317,7 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
         AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
           (PowerModel.toComplex.symm (ℓ v)) := by
     rw [D.oneZeroPart_powerConnection_chart_symm_apply hα hk hz hs v,
-      complexLinearPartContinuousLinearMap_apply_apply,
-      Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+      complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply]
   constructor
   · intro h0
     ext u
@@ -358,6 +355,37 @@ theorem eventually_mem_ball_and_norm_chartPushforward_sub_lt_one (hρ₀ : 0 < �
   rw [div_lt_one (by linarith)]
   nlinarith [norm_nonneg z]
 
+omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- At the centre of the chart at `x` the structure pushed forward by the chart is `J₀`, so for
+`k₀ ≤ k` the model `∂` for it agrees there with the model `∂` for `J₀`
+(`SymplecticGeometry.modelDel`). -/
+theorem modelDelWith_chartPushforward_zero {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    (f : StdSpace ι → ℂ) :
+    modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) f 0 =
+      modelDel f 0 := by
+  have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 =
+      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
+    ContinuousLinearMap.ext (D.chartPushforward_zero hk x)
+  rw [modelDelWith_def, modelDel_def, modelDelWith_def, hJ]
+
+/-- **The reading of `∂ s` at the centre as an operator norm.** For `k₀ ≤ k`, the norm of the
+reading of `∂ s` in the chart centred at `x`, at `0`, is the operator norm of the model `∂` for
+`J₀` (`SymplecticGeometry.modelDel`) of the reading of `s` at `0`: at `0` the structure pushed
+forward by the chart is `J₀`, for which the model `∂` is complex linear. -/
+theorem norm_delReading_zero_eq_norm_modelDel {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    (s : Π y, PowerBundle P k y) :
+    ‖D.delReading k x s 0‖ = ‖modelDel (D.reading k x s) 0‖ := by
+  have hdel : D.delReading k x s 0 = WithLp.toLp 2 fun i ↦ modelDel (D.reading k x s) 0
+      (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
+    rw [delReading_def, D.modelDelWith_chartPushforward_zero hk]
+  have hJ₀ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
+    (stdComplexStructure ι).toContinuousLinearMap_mul_self (modelConnection (D.reading k x s) 0)
+  rw [← modelDelWith_def
+      (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap),
+    ← modelDel_def, LinearMap.coe_toContinuousLinearMap] at hJ₀
+  rw [hdel]
+  exact (norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single hJ₀).symm
+
 /-- **The reading of `∂ s` at the centre.** Let the metric of `M` be `g(u, w) = σ(u, J w)`,
 `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. If the reading of `s` in the chart centred at `x` is
 differentiable at `0`, the norm of the reading of `∂ s` at `0` is `(2π k)^(-1/2)` times the
@@ -369,21 +397,8 @@ theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
     ‖D.delReading k x s 0‖ =
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.oneZeroPart (powerConnection α k s x)‖ := by
-  have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 =
-      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
-    ContinuousLinearMap.ext (D.chartPushforward_zero hk x)
-  have hdel : D.delReading k x s 0 = WithLp.toLp 2 fun i ↦ modelDel (D.reading k x s) 0
-      (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
-    ext i
-    rw [delReading_apply, hJ, LinearMap.coe_toContinuousLinearMap, PiLp.toLp_apply,
-      modelDel_apply_eq_complexLinearPart, connectionReading_def]
-  have hJ₀ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
-    (stdComplexStructure ι).toContinuousLinearMap_mul_self (modelConnection (D.reading k x s) 0)
-  rw [← modelDelWith_def
-      (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap),
-    ← modelDel_def, LinearMap.coe_toContinuousLinearMap] at hJ₀
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs,
-    norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single hJ₀, hdel]
+    D.norm_delReading_zero_eq_norm_modelDel hk]
 
 /-! ### The transversality quantity of `∂ s` -/
 

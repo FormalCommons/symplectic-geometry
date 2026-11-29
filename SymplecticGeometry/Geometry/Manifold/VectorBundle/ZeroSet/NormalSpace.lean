@@ -12,6 +12,9 @@ public import TauCeti.Topology.VectorBundle.Orientation.Comap
 public import Mathlib.Topology.VectorBundle.Riemannian
 
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
+import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Quotient
+import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Topology.VectorBundle.Riemannian.FiniteDimensional
 
 /-!
@@ -34,6 +37,14 @@ linearization read in the preferred trivialization of `E'`; it is the analogue f
 sections of Tau Ceti's `TauCeti.SmoothEmbedding.normalSpaceEquivOfLevel` for level sets.
 Its continuity is `SymplecticGeometry.continuous_sectionLinearization_pullback`, read through the
 quotient map of the normal bundle.
+
+With Tau Ceti's vector bundle structure on the normal bundle (`normalSpaceFiberBundle`,
+`normalSpaceVectorBundle`, model fibre `F'`), the same isomorphisms, now with values in the
+pull-back `ι *ᵖ E'` of `E'` along the inclusion `ι` of the zero set, are `C^k` for `k + 1 ≤ m`
+in both directions. Tau Ceti's `TauCeti.SmoothEmbedding.contMDiff_normalBundle_iff` lets one check
+the first direction on ambient tangent representatives, where the map is
+`SymplecticGeometry.contMDiff_sectionLinearization_pullback`; the inverse direction is Tau Ceti's
+`TauCeti.contMDiff_bundle_symm`.
 
 The orientation `SymplecticGeometry.normalOrientationOfSection` and its two lemmas,
 `SymplecticGeometry.map_normalOrientationOfSection_apply` and
@@ -61,6 +72,10 @@ instances, since the normal spaces already carry their quotient topology.
   (`SymplecticGeometry.normalSpaceEquivOfTransverseSection_normalClass`).
 * `SymplecticGeometry.continuous_normalSpaceEquivOfTransverseSection`: its total-space map into
   `E'` is continuous for the quotient topology of the normal bundle.
+* `SymplecticGeometry.contMDiff_normalSpaceEquivOfTransverseSection`,
+  `SymplecticGeometry.contMDiff_normalSpaceEquivOfTransverseSection_symm`: for `k + 1 ≤ m`, its
+  total-space map from the normal bundle to the pull-back of `E'` to the zero set, and that of
+  its inverse, are `C^k`.
 * `SymplecticGeometry.normalSpaceMetricOfTransverseSection`: for a real bundle with inner products
   on its fibres, the fibre metric on the normal bundle of the zero set carried back from `E'` along
   these isomorphisms, so that they are isometries
@@ -234,6 +249,84 @@ theorem continuous_normalSpaceEquivOfTransverseSection :
   rw [hrep]
   exact continuous_sectionLinearization_pullback (ENat.one_le_iff_ne_zero_withTop.mpr hm) hsm
     (map_continuous f) (ofTransverseSection_apply_eq_zero hm hsm hs hE)
+
+/-- **The normal isomorphism of the zero set is smooth.** For
+`k + 1 ≤ m`, with the vector bundle structure of Tau Ceti's
+`TauCeti.SmoothEmbedding.normalSpaceFiberBundle` (model fibre `F'`) on the normal bundle of the
+zero set `Z` of a transverse section, the map `(z, ν) ↦ (z, φ_z ν)` of the normal-space
+equivalences `φ_z`, from the normal bundle of `Z` to the pull-back of `E'` along the inclusion of
+`Z`, is `C^k`. -/
+theorem contMDiff_normalSpaceEquivOfTransverseSection {k : ℕ∞ω} (hk : k + 1 ≤ m) :
+    letI := transverseZeroSetChartedSpace hm hsm hs hE
+    haveI := isManifold_transverseZeroSet hm hsm hs hE
+    haveI : IsManifold 𝓘(𝕜, E) 1 ↥{x : X | s x = 0} :=
+      .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    haveI : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    letI := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
+      (Nat.eq_sub_of_add_eq' hE)
+    ContMDiff (𝓘(𝕜, E).prod 𝓘(𝕜, F')) (𝓘(𝕜, E).prod 𝓘(𝕜, F')) k
+      fun v : TotalSpace F' fun z ↦ (ofTransverseSection hm hsm hs hE).isImmersion.NormalSpace z
+          hm ↦
+        TotalSpace.mk' F' (E := (ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E')
+          v.proj (normalSpaceEquivOfTransverseSection hm hsm hs hE v.proj v.snd) := by
+  let := transverseZeroSetChartedSpace hm hsm hs hE
+  have := isManifold_transverseZeroSet hm hsm hs hE
+  have : IsManifold 𝓘(𝕜, E) 1 ↥{x : X | s x = 0} :=
+    .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+  have : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+  have : IsManifold 𝓘(𝕜, E) (k + 1) ↥{x : X | s x = 0} := .of_le hk
+  have : IsManifold J (k + 1) X := .of_le hk
+  let := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
+    (Nat.eq_sub_of_add_eq' hE)
+  let f := ofTransverseSection hm hsm hs hE
+  have hf : ContMDiff 𝓘(𝕜, E) J k f := f.contMDiff.of_le (le_self_add.trans hk)
+  -- On ambient tangent representatives the map is `(z, v) ↦ (z, L_z v)`, which is `C^k` by
+  -- `contMDiff_sectionLinearization_pullback`.
+  have hgs : ContMDiff (𝓘(𝕜, E).prod 𝓘(𝕜, V)) (𝓘(𝕜, E).prod 𝓘(𝕜, F')) k
+      fun p : TotalSpace V ((f : ↥{x : X | s x = 0} → X) *ᵖ (TangentSpace J)) ↦
+        TotalSpace.mk' F' (E := (f : ↥{x : X | s x = 0} → X) *ᵖ E') p.proj
+          (sectionLinearization (F := F') J _root_.id s (f p.proj) p.snd) :=
+    (Pullback.contMDiff_iff f hf).2 ⟨contMDiff_proj _,
+      contMDiff_sectionLinearization_pullback hk hsm f hf
+        (ofTransverseSection_apply_eq_zero hm hsm hs hE)⟩
+  rw [f.contMDiff_normalBundle_iff hm hk (Nat.eq_sub_of_add_eq' hE)]
+  refine hgs.congr fun ⟨z, v⟩ ↦ ?_
+  rw [Function.comp_apply, normalQuotientMap_apply]
+  exact congrArg (TotalSpace.mk' F' z)
+    (normalSpaceEquivOfTransverseSection_normalClass hm hsm hs hE z v)
+
+/-- **The inverse normal isomorphism of the zero set is smooth.** For `k + 1 ≤ m`, with the vector
+bundle structure of Tau Ceti's `TauCeti.SmoothEmbedding.normalSpaceFiberBundle` and
+`TauCeti.SmoothEmbedding.normalSpaceVectorBundle` (model fibre `F'`) on the normal bundle of the
+zero set `Z` of a transverse section, the map `(z, w) ↦ (z, φ_z⁻¹ w)` of the inverses of the
+normal-space equivalences `φ_z`, from the pull-back of `E'` along the inclusion of `Z` to the
+normal bundle of `Z`, is `C^k`. -/
+theorem contMDiff_normalSpaceEquivOfTransverseSection_symm {k : ℕ∞ω} (hk : k + 1 ≤ m) :
+    letI := transverseZeroSetChartedSpace hm hsm hs hE
+    haveI := isManifold_transverseZeroSet hm hsm hs hE
+    haveI : IsManifold 𝓘(𝕜, E) 1 ↥{x : X | s x = 0} :=
+      .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    haveI : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    letI := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
+      (Nat.eq_sub_of_add_eq' hE)
+    ContMDiff (𝓘(𝕜, E).prod 𝓘(𝕜, F')) (𝓘(𝕜, E).prod 𝓘(𝕜, F')) k
+      fun w : TotalSpace F' ((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E') ↦
+        TotalSpace.mk' F'
+          (E := fun z ↦ (ofTransverseSection hm hsm hs hE).isImmersion.NormalSpace z hm)
+          w.proj ((normalSpaceEquivOfTransverseSection hm hsm hs hE w.proj).symm w.snd) := by
+  let := transverseZeroSetChartedSpace hm hsm hs hE
+  have := isManifold_transverseZeroSet hm hsm hs hE
+  have : IsManifold 𝓘(𝕜, E) 1 ↥{x : X | s x = 0} :=
+    .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+  have : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+  let := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
+    (Nat.eq_sub_of_add_eq' hE)
+  have := (ofTransverseSection hm hsm hs hE).normalSpaceVectorBundle (P := F') hm
+    (Nat.eq_sub_of_add_eq' hE)
+  exact contMDiff_bundle_symm
+    (E₂ := (ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E')
+    (fun z ↦ normalSpaceEquivOfTransverseSection hm hsm hs hE z)
+    (contMDiff_normalSpaceEquivOfTransverseSection hm hsm hs hE hk)
 
 end SymplecticGeometry
 

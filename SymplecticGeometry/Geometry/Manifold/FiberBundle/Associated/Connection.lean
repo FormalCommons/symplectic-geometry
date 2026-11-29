@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.PullbackPrincipal
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Principal
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Basic
 public import TauCeti.Geometry.Manifold.IsManifold.Basic
 public import TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.Hom

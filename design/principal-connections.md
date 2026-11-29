@@ -156,7 +156,7 @@ This file corrects part 50 of `DESIGN.md` in the same pull request:
 Two files are added that `DESIGN.md` does not name:
 `Geometry/Lie/MaurerCartan.lean` (the law of Tau Ceti's Maurer–Cartan form
 under right translations, which local connection forms need) and
-`Geometry/Manifold/FiberBundle/Associated/PullbackPrincipal.lean` (the
+`Geometry/Manifold/FiberBundle/Associated/Pullback/Principal.lean` (the
 diffeomorphism $\Phi$ above).
 
 ## Files
@@ -166,7 +166,7 @@ diffeomorphism $\Phi$ above).
 | `Geometry/Lie/MaurerCartan.lean` | the law of Tau Ceti's left Maurer–Cartan form under right translations, as smooth forms |
 | `Geometry/Manifold/FiberBundle/Principal/Connection/Basic.lean` | the API of Tau Ceti's `IsConnectionForm`, `IsTensorialForm`, horizontal spaces, the affine structure |
 | `Geometry/Manifold/FiberBundle/Principal/Connection/Curvature.lean` | the properties of the curvature of a connection form |
-| `Geometry/Manifold/FiberBundle/Associated/PullbackPrincipal.lean` | $P\times F$ as the pull-back of $P$ to $P\times_GF$; descent along $q$ |
+| `Geometry/Manifold/FiberBundle/Associated/Pullback/Principal.lean` | $P\times F$ as the pull-back of $P$ to $P\times_GF$; descent along $q$ |
 | `Geometry/Manifold/FiberBundle/Associated/Connection.lean` | the connection induced on $P\times_GF$ |
 | `Geometry/Symplectic/Fibration/Associated.lean` | Weinstein's form and the milestone |
 
@@ -258,7 +258,7 @@ left-invariant fields.
   `mapCoeff` of the pull-back of `hα.curvature`; the bracket vanishes
   since $\mathfrak g$ is spanned by `circleLieGenerator`.
 
-### `Geometry/Manifold/FiberBundle/Associated/PullbackPrincipal.lean`
+### `Geometry/Manifold/FiberBundle/Associated/Pullback/Principal.lean`
 
 All in the namespace `TauCeti.AssociatedBundle`, about Tau Ceti's types.
 Here `M := ManifoldTotalSpace F (AssociatedBundle G P F)`, `πM` its
@@ -368,7 +368,7 @@ ones it waits for.
 4. **The curvature of a connection form**
    (`Principal/Connection/Curvature.lean`). Waits for 2.
 5. **$P\times F$ as a principal bundle over $P\times_GF$**
-   (`Associated/PullbackPrincipal.lean`). Waits for nothing.
+   (`Associated/Pullback/Principal.lean`). Waits for nothing.
 6. **Weinstein's construction** (`Fibration/Associated.lean`). Waits for
    4 and 5.
 7. **The induced connection on an associated bundle**

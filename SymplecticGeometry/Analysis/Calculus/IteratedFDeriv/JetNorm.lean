@@ -280,8 +280,7 @@ theorem jetNormAt_continuousLinearMap_le (L : E →L[𝕜] F) (r : ℕ) (z : E) 
 `1 + ‖z‖`. -/
 theorem jetNormAt_continuousLinearMap_le_one_add_norm {L : E →L[𝕜] F} (hL : ‖L‖ ≤ 1) (r : ℕ)
     (z : E) : jetNormAt 𝕜 r L z ≤ 1 + ‖z‖ := by
-  have := L.le_opNorm z
-  have := mul_le_mul_of_nonneg_right hL (norm_nonneg z)
+  have := L.le_of_opNorm_le hL z
   linarith [jetNormAt_continuousLinearMap_le L r z]
 
 /-- The jet norm of a scalar multiple `c • f` is `‖c‖` times that of `f`, for every `f`. -/

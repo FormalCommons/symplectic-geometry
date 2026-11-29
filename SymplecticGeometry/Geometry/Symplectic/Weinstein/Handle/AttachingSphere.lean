@@ -613,8 +613,7 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
     nlinarith [norm_nonneg L']
   have hsLρ : s * ‖L'‖ < ρ := hsL.trans_le ((min_le_right _ _).trans hρ'ρ)
   have hLv {v : V} (hv : ‖v‖ ≤ s) : ‖L' v‖ < r :=
-    (L'.le_opNorm v).trans_lt ((mul_le_mul_of_nonneg_left hv (norm_nonneg _)).trans_lt
-      (by rw [mul_comm]; exact hsL))
+    (L'.le_opNorm_of_le hv).trans_lt (by rw [mul_comm]; exact hsL)
   have hLρ' {v : V} (hv : ‖v‖ ≤ s) : L' v ∈ ball 0 ρ' :=
     mem_ball_zero_iff.2 ((hLv hv).trans_le (min_le_right _ _))
   have hLWa {v : V} (hv : ‖v‖ ≤ s) : ι (L' v) ∈ W ∩ {y | a < f y} :=
