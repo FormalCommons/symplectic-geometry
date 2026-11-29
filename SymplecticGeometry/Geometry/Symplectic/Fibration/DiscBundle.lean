@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.FunSMul
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # The model form on the total space of a complex line bundle of weight `k`
@@ -48,6 +49,12 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.mpullback_fiber_modelForm`: its pull-back along each fibre
   inclusion `z ↦ [q, z]` is the area form of `ℂ`; along the zero section, the model form is thus
   the area form on the normal directions.
+* `SymplecticGeometry.PowerBundle.mpullback_chartedMk_modelForm`: its pull-back to `Q × ℂ` along
+  the quotient map is `π_Q^* τ` plus Weinstein's form.
+* `SymplecticGeometry.PowerBundle.bilinFormAt_mpullback_chartedMk_modelForm_zero`: at a point
+  `(q, 0)` this pull-back is `π_Q^* τ + σ`, with no cross term between the two factors.
+* `SymplecticGeometry.PowerBundle.nondegenerate_bilinFormAt_modelForm_zeroSection`: the model form
+  is nondegenerate at the point `0_b` of the zero section wherever `τ` is nondegenerate at `b`.
 * `SymplecticGeometry.PowerBundle.mpullback_sphereScale_modelForm`: for `k ≠ 0` and a circle
   connection form `α`, its pull-back to `S × ℝ` along the polar coordinates `Bundle.sphereScale`
   is `p^* τ + d ((r² / 2) A_S)`, where `S` is the bundle of unitary frames of `L`, `p` its
@@ -71,6 +78,15 @@ composed with the projection of `Q` is the composite of `q ↦ (q, 0)` with the 
 `Q × ℂ → L`, so the pull-back to `Q` is that of Weinstein's form along `q ↦ (q, 0)`, which
 vanishes since `μ 0 = 0` (`SymplecticGeometry.mpullback_prodMk_weinsteinForm_eq_zero`).
 The projection of `Q` is a surjective submersion, so pulling back along it is injective.
+
+Nondegeneracy on the zero section is also checked on `Q × ℂ`, at a point `(q, 0)` over `0_b`.
+There `d ⟨μ, A⟩` vanishes, since `μ` vanishes to second order at `0`
+(`SymplecticGeometry.mextDerivₗ_momentPairing_apply_eq_zero`), so the pull-back is
+`π_Q^* τ + σ`. The quotient map is a submersion, so by Tau Ceti's
+`TauCeti.SmoothTwoForm.nondegenerate_bilinFormAt_iff_ker_bilinFormAt_mpullback` it suffices that
+the null space of `π_Q^* τ + σ` at `(q, 0)`, which is `ker dπ_Q × 0`, lies in the kernel of the
+derivative of the quotient map. It does, since `x ↦ [x, 0]` is the zero section composed with
+`π_Q`.
 
 The polar form is also checked after a pull-back, along `(q, r) ↦ (unitFrame k q, r)` from
 `Q × ℝ`, which is injective on forms for `k ≠ 0`
@@ -199,6 +215,114 @@ theorem mpullback_fiber_modelForm (τ : SmoothForm IB B ℝ 2)
   rw [SmoothForm.mpullback_congr _ contMDiff_const (by funext z; simp :
       _ = fun _ : PowerModel k ↦ ((ManifoldTotalSpace.homeomorph Circle Q).symm q).proj),
     SmoothForm.mpullback_const]
+
+/-- The pull-back of the model form to `Q × ℂ` along the quotient map `(q, z) ↦ [q, z]` is
+`π_Q^* τ + σ + d ⟨μ, A⟩`: the pull-back of `τ` along the projection of `Q × ℂ` to `B`, plus
+Weinstein's form. -/
+@[simp]
+theorem mpullback_chartedMk_modelForm (τ : SmoothForm IB B ℝ 2)
+    {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
+    (hA : IsConnectionForm A) :
+    SmoothForm.mpullback (AssociatedBundle.chartedMk Circle (PowerModel k) Q)
+        (AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _) (modelForm k τ hA) =
+      SmoothForm.mpullback Prod.fst contMDiff_fst
+          (SmoothForm.mpullback _ (projContMDiffMap ∞ Circle Q IB (𝓡 1)).contMDiff τ) +
+        weinsteinForm (PowerModel.areaForm k) (PowerModel.momentMap k)
+          (PowerModel.isEquivariantMomentMap_neg_momentMap k).toIsMomentMap.contMDiff_of_neg A := by
+  rw [modelForm_def, map_add, mpullback_chartedMk_associatedForm, SmoothForm.mpullback_mpullback,
+    SmoothForm.mpullback_mpullback]
+  congr 1
+  exact SmoothForm.mpullback_congr _ _ (funext fun p ↦ by simp) τ
+
+/-- At a point `(q, 0)` of `Q × ℂ`, the pull-back of the model form along the quotient map is
+`π_Q^* τ + σ`, with no other term: on tangent vectors `u = (u₁, u₂)` and `v = (v₁, v₂)` it is
+`τ(dπ_Q u₁, dπ_Q v₁) + σ(u₂, v₂)`. -/
+theorem bilinFormAt_mpullback_chartedMk_modelForm_zero (τ : SmoothForm IB B ℝ 2)
+    {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
+    (hA : IsConnectionForm A) (q : ManifoldTotalSpace Circle Q)
+    (u v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k)) (q, 0)) :
+    (SmoothForm.mpullback (AssociatedBundle.chartedMk Circle (PowerModel k) Q)
+        (AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _) (modelForm k τ hA)).bilinFormAt
+        (q, 0) u v =
+      τ.bilinFormAt (projContMDiffMap ∞ Circle Q IB (𝓡 1) q)
+          (mfderiv (IB.prod (𝓡 1)) IB (projContMDiffMap ∞ Circle Q IB (𝓡 1)) q u.1)
+          (mfderiv (IB.prod (𝓡 1)) IB (projContMDiffMap ∞ Circle Q IB (𝓡 1)) q v.1) +
+        (PowerModel.areaForm k).bilinFormAt 0 u.2 v.2 := by
+  have hβ := mextDerivₗ_momentPairing_apply_eq_zero (PowerModel.momentMap k)
+    (PowerModel.isEquivariantMomentMap_neg_momentMap k).toIsMomentMap.contMDiff_of_neg A
+    (p := (q, (0 : PowerModel k))) (PowerModel.momentMap_zero k)
+    PowerModel.mvfderiv_momentMap_apply_zero u v
+  rw [mpullback_chartedMk_modelForm, weinsteinForm_def, SmoothForm.bilinFormAt_add,
+    SmoothForm.bilinFormAt_add, LinearMap.add_apply, LinearMap.add_apply, LinearMap.add_apply,
+    LinearMap.add_apply, SmoothForm.bilinFormAt_mpullback, SmoothForm.bilinFormAt_mpullback,
+    SmoothForm.bilinFormAt_mpullback, LinearMap.BilinForm.comp_apply,
+    LinearMap.BilinForm.comp_apply, LinearMap.BilinForm.comp_apply,
+    SmoothForm.bilinFormAt_apply (mextDerivₗ _ 1 _), SmoothBundleForm.eval₂_apply, hβ, add_zero]
+  simp only [ContinuousLinearMap.coe_coe]
+  rw [TauCeti.mfderiv_fst_apply, TauCeti.mfderiv_fst_apply, TauCeti.mfderiv_snd_apply,
+    TauCeti.mfderiv_snd_apply]
+
+/-- **The model form is nondegenerate on the zero section.** For a two-form `τ` on `B`, a
+connection form `A` on `Q` and any weight `k`, the model form `modelForm k τ hA` is nondegenerate
+at the point `0_b` of the zero section of `PowerBundle Q k` whenever `τ` is nondegenerate at
+`b`. -/
+theorem nondegenerate_bilinFormAt_modelForm_zeroSection {τ : SmoothForm IB B ℝ 2}
+    {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
+    (hA : IsConnectionForm A) {b : B} (hτ : (τ.bilinFormAt b).Nondegenerate) :
+    ((modelForm k τ hA).bilinFormAt
+      (ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) b)).Nondegenerate := by
+  obtain ⟨q, rfl⟩ := surjective_projContMDiffMap ∞ Circle Q IB (𝓡 1) b
+  have hπ := isSubmersion_projContMDiffMap ∞ Circle Q IB (𝓡 1)
+  set F := AssociatedBundle.chartedMk Circle (PowerModel k) Q
+  set dπ := mfderiv (IB.prod (𝓡 1)) IB (projContMDiffMap ∞ Circle Q IB (𝓡 1)) q
+  have hF : ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      F :=
+    AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _
+  have hsurj : Function.Surjective
+      (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k)) F (q, 0)) :=
+    (AssociatedBundle.isSubmersion_chartedMk (IB := IB) (IG := 𝓡 1) (IF := 𝓘(ℝ, PowerModel k))
+      (n := ∞) ENat.LEInfty.out).surjective_mfderiv (by simp) (q, 0)
+  -- The quotient map sends `x ↦ (x, 0)` to the zero section composed with `π`.
+  have hs : (fun z ↦ F (z, (0 : PowerModel k))) =
+      ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) ∘
+        projContMDiffMap ∞ Circle Q IB (𝓡 1) :=
+    AssociatedBundle.zeroSection_comp_projContMDiffMap.symm
+  have hF0 : F (q, 0) = ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k)
+      (projContMDiffMap ∞ Circle Q IB (𝓡 1) q) := congrFun hs q
+  -- It suffices that the null space of the pull-back at `(q, 0)` is the kernel of `dF`, which it
+  -- always contains.
+  rw [← hF0, SmoothTwoForm.nondegenerate_bilinFormAt_iff_ker_bilinFormAt_mpullback hF hsurj]
+  refine le_antisymm (fun u hu ↦ ?_) ?_
+  swap
+  · rw [SmoothTwoForm.ker_bilinFormAt_mpullback hF _ hsurj]
+    exact (Submodule.comap_bot _).symm.le.trans (Submodule.comap_mono bot_le)
+  have hval (v) := (bilinFormAt_mpullback_chartedMk_modelForm_zero τ hA q u v).symm.trans
+    ((LinearMap.congr_fun (LinearMap.mem_ker.1 hu) v).trans (LinearMap.zero_apply v))
+  -- The fibre component of `u` vanishes, since the area form is nondegenerate.
+  have hu₂ : u.2 = 0 :=
+    ((PowerModel.isSymplectic_areaForm k).isNondegenerate.nondegenerate_bilinFormAt 0).1 u.2
+      fun w ↦ by
+        have h := hval ((0 : TangentSpace (IB.prod (𝓡 1)) q), w)
+        dsimp only at h
+        rwa [map_zero, LinearMap.map_zero, zero_add] at h
+  -- The base component of `u` is vertical, since `τ` is nondegenerate at `π q`.
+  have hu₁ : dπ u.1 = 0 := hτ.1 _ fun a ↦ by
+    obtain ⟨v, rfl⟩ := hπ.surjective_mfderiv (x := q) (by simp) a
+    have h := hval (v, (0 : PowerModel k))
+    dsimp only at h
+    exact (add_zero _).symm.trans ((congrArg _ (map_zero _).symm).trans h)
+  -- So `u = (u₁, 0)`, and `x ↦ [x, 0]` kills the vertical vector `u₁`.
+  have h₁ (w : TangentSpace (IB.prod (𝓡 1)) q) (hw : dπ w = 0) :
+      mfderiv (IB.prod (𝓡 1)) (IB.prod 𝓘(ℝ, PowerModel k)) (fun z ↦ F (z, (0 : PowerModel k)))
+        q w = 0 := by
+    rw [hs]
+    exact (mfderiv_comp_apply q
+      ((ManifoldTotalSpace.contMDiff_zeroSection _ _ ℝ IB (n := ∞)).mdifferentiableAt (by simp))
+      (hπ.contMDiff.mdifferentiableAt (by simp)) w).trans ((congrArg _ hw).trans (map_zero _))
+  refine LinearMap.mem_ker.2
+    ((mfderiv_prod_eq_add_apply (hF.mdifferentiableAt (by simp))).trans ?_)
+  exact (congrArg (· + _) (h₁ _ hu₁)).trans
+    ((zero_add _).trans ((congrArg _ hu₂).trans (map_zero _)))
 
 /-! ### The model form in polar coordinates -/
 
