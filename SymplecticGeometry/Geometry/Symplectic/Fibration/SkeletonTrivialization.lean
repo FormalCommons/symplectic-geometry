@@ -47,7 +47,7 @@ of the second one's (Tau Ceti's `TauCeti.SmoothForm.mul_mul_inv_mem_isotopyStabi
 
 public section
 
-open Set Function SymplecticGeometry
+open Set SymplecticGeometry
 open scoped Manifold ContDiff
 
 namespace TauCeti
