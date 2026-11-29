@@ -158,7 +158,7 @@ on the product.
   its pole sections are smooth sections.
 * `SymplecticGeometry.verticalChernNumber_poleSection_ruledSurface`: the clutching line bundle of
   the ruled surface has first Chern number `1`
-  (`SymplecticGeometry.chernNumber_clutchingLineBundle_ruledSurfaceDisc`), so the
+  (`SymplecticGeometry.Bundle.chernNumber_clutchingLineBundle_unique`), so the
   vertical Chern numbers of its pole sections are `-1` and `1`.
 * `SymplecticGeometry.diffeomorphicOver_associatedBundle_of_chernNumber_eq`: for two Hermitian
   line bundles over `S` with equal first Chern numbers, the associated bundles
@@ -1007,14 +1007,6 @@ instance (k : ℤ) :
       (fun _ ↦ k) Subsingleton.pairwise).Fiber :=
   ⟨clutchingMetric _ _ _ ∞, clutchingMetric_inner_I_smul _ _ _ ∞⟩
 
-/-- The clutching line bundle of the one disc `ruledSurfaceDisc S` with exponent `k` has first
-Chern number `k`: the case of one disc of `Bundle.chernNumber_clutchingLineBundle`. -/
-theorem chernNumber_clutchingLineBundle_ruledSurfaceDisc (k : ℤ) :
-    chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
-      (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle
-        (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ k) Subsingleton.pairwise).Fiber = k := by
-  rw [chernNumber_clutchingLineBundle, Fintype.sum_unique]
-
 open scoped ContMDiffHermitianMetric
 
 /-- **The ruled surface** over `S`: the sphere bundle `P₁ ×_{S¹} OnePoint ℂ` associated with the
@@ -1136,7 +1128,7 @@ theorem verticalChernNumber_poleSection_ruledSurface :
   have h := verticalChernNumber_poleSection (S := S) (F := ℂ)
     (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
       Subsingleton.pairwise).Fiber)
-  rw [chernNumber_clutchingLineBundle_ruledSurfaceDisc] at h
+  rw [chernNumber_clutchingLineBundle_unique] at h
   -- The ruled surface, its atlas and its pole sections are those of the associated bundle by
   -- definition; `ruledSurfaceAtlas_def` and `poleSection_def` cannot rewrite them here, inside the
   -- arguments of `verticalChernNumber` on which its smoothness proofs depend.
@@ -1183,12 +1175,12 @@ theorem associatedSphereBundle_iso_of_chernNumber_modEq
     (F' := ℂ) (V' := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ chernNumber
       (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) F V) Subsingleton.pairwise).Fiber)
-    (chernNumber_clutchingLineBundle_ruledSurfaceDisc S _).symm
+    (chernNumber_clutchingLineBundle_unique (κ := Unit) (ruledSurfaceDisc S) _ _).symm
   have h₃ := diffeomorphicOver_associatedBundle_of_chernNumber_eq (F' := F') (V' := V')
     (F := ℂ) (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ chernNumber
       (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) F' V') Subsingleton.pairwise).Fiber)
-    (chernNumber_clutchingLineBundle_ruledSurfaceDisc S _)
+    (chernNumber_clutchingLineBundle_unique (κ := Unit) (ruledSurfaceDisc S) _ _)
   have h₂ := Bundle.diffeomorphicOver_clutchingSphere_of_modEq (ruledSurfaceDisc S)
     (contMDiffOn_coord_ruledSurfaceDisc S) h
   exact (h₁.trans h₂).trans h₃
@@ -1283,7 +1275,7 @@ theorem exists_diffeomorph_prod_iff_even_chernNumber :
     chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle
         (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 0) Subsingleton.pairwise).Fiber [ZMOD 2] := by
-    rw [chernNumber_clutchingLineBundle_ruledSurfaceDisc]
+    rw [chernNumber_clutchingLineBundle_unique]
     have := Int.even_iff.1 h
     unfold Int.ModEq
     omega
@@ -1328,7 +1320,7 @@ theorem exists_diffeomorph_prod_or_ruledSurface (hA : A.IsContMDiff ∞ (𝓡 2)
         (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle
           (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1) Subsingleton.pairwise).Fiber
         [ZMOD 2] := by
-      rw [hc, chernNumber_clutchingLineBundle_ruledSurfaceDisc]
+      rw [hc, chernNumber_clutchingLineBundle_unique]
       have := Int.odd_iff.1 hodd
       unfold Int.ModEq
       omega
@@ -1350,7 +1342,7 @@ theorem not_exists_diffeomorph_ruledSurface_prod :
   have h := even_chernNumber_of_diffeomorph_prod (F := ℂ)
     (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
       Subsingleton.pairwise).Fiber) Φ hΦ
-  rw [chernNumber_clutchingLineBundle_ruledSurfaceDisc] at h
+  rw [chernNumber_clutchingLineBundle_unique] at h
   exact Int.not_even_one h
 
 /-- **Classification of oriented sphere bundles over a surface.** Every oriented `S²`-bundle

@@ -245,7 +245,7 @@ theorem ruledCoefficients_ruledForm (hα : IsCircleConnectionForm α) :
   have hc : (chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle
         (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1) Subsingleton.pairwise).Fiber : ℝ) = 1 := by
-    rw [chernNumber_clutchingLineBundle_ruledSurfaceDisc, Int.cast_one]
+    rw [chernNumber_clutchingLineBundle_unique, Int.cast_one]
   have h := Bundle.chernNumber_eq_integral_curvature (clutchingMetric _ _ _ ∞)
     (clutchingMetric_inner_I_smul _ _ _ ∞) S.o hα
   rw [hc] at h
