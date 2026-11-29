@@ -415,11 +415,11 @@ theorem period_interior_velocity_holonomyDiffeotopy_eq_integral_curvatureTensor
     (hτD : SmoothTwoForm.horizontalDistribution IB proj τ = D) (hτ : A.RestrictsTo σ τ)
     (hσ : σ.IsClosed) (hτv : SmoothTwoForm.IsVerticallyClosed IB proj τ) (hfp : IsProperMap proj)
     (hA : A.IsContMDiff ∞ IB IF IM) (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ (A.trivAt b).baseSet)
-    (hΦ : ∀ s, (hD.holonomyDiffeotopy hA.contMDiff_proj hfp (hA.contMDiffOn_trivAt b)
-        (hA.contMDiffOn_trivAt_symm b) hΔ hx).timeSlice s ∈ SmoothForm.diffeomorphStabilizer σ)
+    (hΦ : ∀ s, (hD.holonomyDiffeotopy hA.contMDiff_proj hfp (hA.isContMDiff_trivAt b) hΔ
+        hx).timeSlice s ∈ SmoothForm.diffeomorphStabilizer σ)
     (hc : ContMDiff 𝓘(ℝ, ℝ) IF ∞ c) (hcp : Periodic c 1) (s : unitInterval) :
     pathIntegral (σ.interiorₗ ((hD.holonomyDiffeotopy hA.contMDiff_proj hfp
-        (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) hΔ hx).smoothVelocity s)).val
+        (hA.isContMDiff_trivAt b) hΔ hx).smoothVelocity s)).val
         c 0 1 =
       ∫ t in 0..1, ∫ θ in 0..1,
         hD.cylinderCurvatureIntegrand τ hA.contMDiff_proj (A.trivAt b) Δ c s t θ
@@ -507,8 +507,8 @@ theorem HasHamiltonianDiscHolonomy.isHamiltonian_holonomyDiffeotopy {σ : Smooth
     (hH : hD.HasHamiltonianDiscHolonomy A σ) (hσ : σ.IsClosed)
     (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) (hΔ : IsSmoothDisc IB γ Δ)
     (hx : x ∈ (A.trivAt b).baseSet) :
-    (hD.holonomyDiffeotopy hA.contMDiff_proj hfp (hA.contMDiffOn_trivAt b)
-      (hA.contMDiffOn_trivAt_symm b) hΔ hx).IsHamiltonian σ := by
+    (hD.holonomyDiffeotopy hA.contMDiff_proj hfp (hA.isContMDiff_trivAt b)
+      hΔ hx).IsHamiltonian σ := by
   -- `F` is compact, being homeomorphic to the fibre of the proper map `proj` over `x`.
   have := A.compactSpace_of_isProperMap x hfp
   refine Diffeotopy.isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup
@@ -529,7 +529,7 @@ theorem HasHamiltonianDiscHolonomy.pathIntegral_interiorₗ_velocity_holonomyDif
     (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ (A.trivAt b).baseSet) (s : unitInterval)
     (hc : ContMDiff 𝓘(ℝ, ℝ) IF 1 c) (hc₀₁ : c 0 = c 1) :
     pathIntegral (σ.interiorₗ ((hD.holonomyDiffeotopy hA.contMDiff_proj hfp
-        (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) hΔ hx).smoothVelocity s)).val
+        (hA.isContMDiff_trivAt b) hΔ hx).smoothVelocity s)).val
         c 0 1 = 0 :=
   (hH.isHamiltonian_holonomyDiffeotopy hσ hfp hA hΔ hx).pathIntegral_interiorₗ_velocity_eq_zero s
     hc hc₀₁

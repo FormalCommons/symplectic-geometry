@@ -1021,8 +1021,7 @@ private theorem exists_isWeinsteinHomotopy_eq_nhds_of_linear [T2Space M]
     (hY'.mdifferentiableAt one_ne_zero).hasFDerivAt_mpullback_symm_of_mem_maximalAtlas (by simp)
       he hpe
   have hmem' := hY'f'.coe_mem_hyperbolicLiouvilleEnds hY'
-    (hX'ω.mlieDerivForm_apply_eq_of_forall_eq hY'X' hp ((hX' _).of_le (by simp))
-      ((SmoothForm.isClosed_iff_forall_mextDeriv_apply_eq_zero _).1 hW.isSymplectic.isClosed p))
+    (hX'ω.mlieDerivForm_apply_eq_of_forall_eq hY'X' hp ((hX' _).of_le (by simp)))
     hpf' he hpe hσe hA'
   have hB's := hpf'.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas he hpe
   obtain ⟨c', hc', hcB'⟩ :=
