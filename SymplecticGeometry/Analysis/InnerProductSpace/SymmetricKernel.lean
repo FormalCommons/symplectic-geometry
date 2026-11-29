@@ -12,6 +12,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import SymplecticGeometry.Analysis.CStarAlgebra.Matrix
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.Data.Matrix.Mul
 import SymplecticGeometry.LinearAlgebra.Matrix.Symmetric
 import TauCeti.Analysis.Matrix.L2OpNorm
@@ -225,7 +226,7 @@ theorem norm_toEuclideanCLM_symmKernelChart_le {a : σ}
     ‖toEuclideanCLM (n := σ) (𝕜 := ℂ) (symmKernelChart a y)‖ ≤
       (1 + √(Fintype.card σ) * B) ^ 2 * (Fintype.card σ ^ 2 * B) := by
   have hu : ‖toLp 2 (symmKernelChartVec a y)‖ ≤ √(Fintype.card σ) * B := by
-    refine EuclideanSpace.norm_le_sqrt_card_mul_of_norm_apply_le fun l ↦ ?_
+    refine PiLp.norm_le_sqrt_card_mul_of_norm_apply_le fun l ↦ ?_
     by_cases h : l = a
     · subst h; simpa using hB
     · simpa [symmKernelChartVec_of_ne h] using hy _
@@ -302,13 +303,13 @@ theorem exists_norm_toEuclideanCLM_sub_symmKernelChart_le {S : Matrix σ σ ℂ}
     rw [of_apply, dite_eq_left_of_eq_true (eq_true ⟨hi, hj⟩), hyS]
   -- the bounds on `u` and on `w = S u`
   have hn : ‖v‖ ≤ √(Fintype.card σ) * ‖v a‖ :=
-    EuclideanSpace.norm_le_sqrt_card_mul_of_norm_apply_le ha
+    PiLp.norm_le_sqrt_card_mul_of_norm_apply_le ha
   have hθ0 : 0 ≤ θ := by
     have : 0 < ‖v‖ := norm_pos_iff.2 hv
     nlinarith [norm_nonneg (toEuclideanCLM (n := σ) (𝕜 := ℂ) S v)]
   have hu : ‖toLp 2 u‖ ≤ √(Fintype.card σ) := by
     rw [hvau]
-    exact (EuclideanSpace.norm_le_sqrt_card_mul_of_norm_apply_le hu'1).trans_eq (mul_one _)
+    exact (PiLp.norm_le_sqrt_card_mul_of_norm_apply_le hu'1).trans_eq (mul_one _)
   have hw : ‖toLp 2 (S *ᵥ u)‖ ≤ √(Fintype.card σ) * θ := by
     rw [← toEuclideanCLM_toLp, hvau, hu', map_smul, norm_smul, norm_inv]
     have hpos : 0 < ‖v a‖ := norm_pos_iff.2 hva
