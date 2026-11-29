@@ -221,6 +221,105 @@ theorem isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul
 
 end IsWeinsteinStructure
 
+/-- **The removing pair near a birth–death point.** Let `φ` be a birth–death chart of `f` at `p`
+on a σ-compact Hausdorff manifold, with `f` smooth, `X` smooth and gradient-like for `f`, and `ω`
+nondegenerate. For every neighbourhood `U` of `p` and `ε > 0` there are a compact `K ⊆ U` with
+`p` in its interior, a smooth `G` with compact support in `K`, a smooth `h` vanishing off `K` and
+`a, b ∈ ℝ` such that, for every `t ∈ [0, 1]`, the field `X + (a t) X_G` is gradient-like for
+`f + (b t) h`, the values of `f + (b t) h` on `K` lie within `ε` of `f p`, and a critical point
+of `f + (b t) h` in `K` occurs only for `t = 0`, at `p`. -/
+theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_add_mul
+    [SigmaCompactSpace M] {p : M} (φ : BirthDeathChart E f p) (hωn : ω.IsNondegenerate)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f)
+    (hXs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X)) (hX : IsGradientLike f X)
+    {U : Set M} (hU : U ∈ 𝓝 p) {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : Set M, IsCompact K ∧ K ⊆ U ∧ p ∈ interior K ∧
+      ∃ G h : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) G ∧ HasCompactSupport G ∧
+        tsupport G ⊆ K ∧ ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) h ∧ (∀ x ∉ K, h x = 0) ∧
+        ∃ a b : ℝ, ∀ t : unitInterval,
+          IsGradientLike (fun x ↦ f x + b * t * h x)
+            (X + (a * t) • ω.hamiltonianVectorField G) ∧
+          (fun x ↦ f x + b * t * h x) '' K ⊆ Ioo (f p - ε) (f p + ε) ∧
+          ∀ x ∈ K, x ∈ criticalPoints 𝓘(ℝ, E) (fun x ↦ f x + b * t * h x) →
+            (t : ℝ) = 0 ∧ x = p := by
+  set e := φ.toMorseBottChart.toChart with he_def
+  have he := φ.toMorseBottChart.mem_maximalAtlas
+  have he₁ : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M := φ.toMorseBottChart.mem_maximalAtlas_one
+  have hpe : p ∈ e.source := φ.toMorseBottChart.mem_source
+  have hep : e p = 0 := φ.toMorseBottChart.apply_self
+  have hsymm0 : e.symm 0 = p := by rw [← hep, e.left_inv hpe]
+  have h0t : (0 : E) ∈ e.target := hep ▸ e.map_source hpe
+  set v₀ := φ.toMorseBottChart.coord.symm (Pi.single φ.cubicIndex 1)
+  obtain ⟨μ, hμ, hμY⟩ := φ.exists_mul_le_fderiv_normalForm_add_smul_apply_mvfderiv_add_smul
+    ((hXs p).of_le (by simp)) (hX.isGradientLikeAt p)
+  -- A radius `ρ` such that the closed ball lies in the target, is sent into `U`, and on which
+  -- `f ∘ e.symm` stays within `ε / 2` of `f p`.
+  have hnhds : e.target ∩ e.symm ⁻¹' U ∩ (fun z ↦ f (e.symm z)) ⁻¹' ball (f p) (ε / 2) ∈
+      𝓝 (0 : E) := by
+    refine inter_mem (inter_mem (e.open_target.mem_nhds h0t) ?_) ?_
+    · exact (e.continuousAt_symm h0t).preimage_mem_nhds (by rwa [hsymm0])
+    · refine ((hf.continuous.continuousAt).comp (e.continuousAt_symm h0t)).preimage_mem_nhds ?_
+      rw [Function.comp_apply, hsymm0]
+      exact ball_mem_nhds _ (half_pos hε)
+  obtain ⟨ρ, hρ, hρs⟩ := Metric.nhds_basis_closedBall.mem_iff.1 hnhds
+  have hρt : closedBall (0 : E) ρ ⊆ e.target := fun z hz ↦ (hρs hz).1.1
+  set K := e.symm '' closedBall 0 ρ
+  have hKc : IsCompact K :=
+    (isCompact_closedBall 0 ρ).image_of_continuousOn (e.continuousOn_symm.mono hρt)
+  have hKU : K ⊆ U := by
+    rintro _ ⟨z, hz, rfl⟩
+    exact (hρs hz).1.2
+  have hopen {r : ℝ} (hr : r ≤ ρ) : IsOpen (e.symm '' ball 0 r) :=
+    e.isOpen_image_symm_of_subset_target isOpen_ball
+      ((ball_subset_closedBall.trans (closedBall_subset_closedBall hr)).trans hρt)
+  have hmem {r : ℝ} (hr : 0 < r) (hr' : r ≤ ρ) : e.symm '' ball 0 r ∈ 𝓝 p :=
+    (hopen hr').mem_nhds ⟨0, mem_ball_self hr, hsymm0⟩
+  have hpK : p ∈ interior K :=
+    interior_mono (image_mono (ball_subset_closedBall.trans (closedBall_subset_closedBall le_rfl)))
+      (mem_interior_iff_mem_nhds.2 (hmem hρ le_rfl))
+  sorry
+
+namespace IsWeinsteinStructure
+
+/-- **Removing a birth–death point.** Let `(ω, X, f)` be a Weinstein structure on a Hausdorff
+manifold, `φ` a birth–death chart of `f` at `p`, `U` an open set containing `p` and `ε > 0`.
+There are a compact `K ⊆ U` with `p` in its interior and a Weinstein homotopy
+`t ↦ (ω, X t, f t)` with `X 0 = X` and `f 0 = f`, such that every `X t` equals `X` and every
+`f t` equals `f` off `K`, the values of every `f t` on `K` lie within `ε` of `f p`, the only
+critical point of any `f t` in `K` is `p`, `f 1` has no critical point in `K`, and every regular
+value of `f` farther than `ε` from `f p` is a regular value of every `f t`. -/
+theorem exists_isWeinsteinHomotopy_notMem_criticalPoints_of_birthDeathChart
+    (hW : IsWeinsteinStructure ω X f) {p : M} (φ : BirthDeathChart E f p) {U : Set M}
+    (hU : IsOpen U) (hpU : p ∈ U) {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : Set M, IsCompact K ∧ K ⊆ U ∧ p ∈ interior K ∧
+      ∃ (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (Ft : unitInterval → M → ℝ),
+        IsWeinsteinHomotopy (fun _ ↦ ω) Xt Ft ∧ Xt 0 = X ∧ Ft 0 = f ∧
+        (∀ t, ∀ x ∉ K, Xt t x = X x) ∧ (∀ t, ∀ x ∉ K, Ft t x = f x) ∧
+        (∀ t, Ft t '' K ⊆ Ioo (f p - ε) (f p + ε)) ∧
+        (∀ t, ∀ x ∈ K, x ∈ criticalPoints 𝓘(ℝ, E) (Ft t) → x = p) ∧
+        (∀ x ∈ K, x ∉ criticalPoints 𝓘(ℝ, E) (Ft 1)) ∧
+        ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo (f p - ε) (f p + ε) →
+          ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (Ft t) c := by
+  have := hW.isProperMap.sigmaCompactSpace
+  obtain ⟨K, hKc, hKU, hpK, G, h, hGs, hGc, hGK, hhs, hhK, a, b, H⟩ :=
+    φ.exists_isGradientLike_add_smul_hamiltonianVectorField_add_mul
+      hW.isSymplectic.isNondegenerate hW.isGeneralizedMorse.contMDiff hW.contMDiff_field
+      hW.isGradientLike (hU.mem_nhds hpU) hε
+  obtain ⟨hWt, hreg⟩ := hW.isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul hGs hGc hhs
+    hKc hhK a b (fun t ↦ (H t).1) (fun t x hxK hx ↦ by
+      obtain ⟨ht, rfl⟩ := (H t).2.2 x hxK hx
+      exact .inr ⟨φ.congr fun y _ ↦ by simp [ht]⟩) bddAbove_Ioo (fun t ↦ (H t).2.1)
+  refine ⟨K, hKc, hKU, hpK, fun t ↦ X + (a * t) • ω.hamiltonianVectorField G,
+    fun t x ↦ f x + b * t * h x, hWt, by simp, by simp, fun t x hx ↦ ?_,
+      fun t x hx ↦ by simp [hhK x hx], fun t ↦ (H t).2.1, fun t x hxK hx ↦ ((H t).2.2 x hxK hx).2,
+      fun x hxK hx ↦ one_ne_zero ((H 1).2.2 x hxK hx).1, hreg⟩
+  simp only [Pi.add_apply, Pi.smul_apply]
+  rw [
+      SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport (fun h ↦ hx (hGK h)),
+      smul_zero, add_zero]
+
+end IsWeinsteinStructure
+
 end SymplecticGeometry
 
 end
