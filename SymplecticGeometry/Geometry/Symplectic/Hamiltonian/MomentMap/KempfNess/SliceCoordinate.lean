@@ -41,15 +41,15 @@ stays in the closed subspace `S`, so does `v'`, and
 `SymplecticGeometry.eventually_exists_isotropy_of_smul_eq` reads `ξ, η` off that kernel. The
 identity component is reached by
 `SymplecticGeometry.HasLeftTrivializedDerivOn.mem_ambientConnectedComponentOfOne_stabilizer`.
-For the last claim, the curve `t ↦ d(k t • ·)_x (v t)` has derivative
-`d(k t • ·)_x (A^{Gc}_{ζ t} (v t) + v' t)`, with `ζ` the left-trivialized derivative of `k`
-(`SymplecticGeometry.HasLeftTrivializedDerivOn.hasDerivWithinAt_mfderiv_smul_apply`, applied to
-the vectors of a basis of `E'`), and the linearized isotropy action of `Gc` at
+For the last claim, the linearized isotropy action of `Gc` at
 `C.lieMap ξ + C.cplx (C.lieMap η)` is `A_ξ + J x ∘ A_η`
-(`SymplecticGeometry.IsComplexifiedAction.isotropyLinearization_of_coe_eq_lieMap_add_cplx_lieMap`).
-By the linear equation this derivative vanishes, so the curve is constant, equal to `v t₀`. This
-avoids uniqueness of solutions of the linear equation (Mathlib's `ODE_solution_unique_of_mem_Icc`),
-which would need a Lipschitz bound, while `ξ` and `η` are chosen at each time with no bound.
+(`SymplecticGeometry.IsComplexifiedAction.isotropyLinearization_of_coe_eq_lieMap_add_cplx_lieMap`),
+so `v' = -A^{Gc}_ζ v` with `ζ` the left-trivialized derivative of `k`, and the tangent
+representation along `k` carries `v t₀` to `v t`
+(`SymplecticGeometry.HasLeftTrivializedDerivOn.eq_mfderiv_inv_smul_apply_of_hasDerivWithinAt`,
+which shows that `t ↦ d(k t • ·)_x (v t)` has derivative `0`). This avoids uniqueness of
+solutions of the linear equation (Mathlib's `ODE_solution_unique_of_mem_Icc`), which would need
+a Lipschitz bound, while `ξ` and `η` are chosen at each time with no bound.
 
 ## Main results
 
@@ -305,65 +305,20 @@ theorem eventually_eq_mfderiv_inv_smul_apply_of_inv_smul_eq_smul_chart_symm
         E' →L[ℝ] E') (v t₀) := by
   filter_upwards [eventually_exists_isotropy_of_inv_smul_eq_smul_chart_symm hC hμ hg hσG hJG hx e
     hJ hv hd] with t₀ ⟨ξ, η, hk, H⟩
-  set k : ℝ → Gc := fun t ↦ (h t₀)⁻¹ * (g t₀)⁻¹ * g t * h t
   refine fun t ht ↦ ⟨(H t ht).1, (H t ht).2.1, ?_⟩
-  have hkx (u : ℝ) (hu : u ∈ Ici t₀) : k u ∈ stabilizer Gc x :=
-    (stabilizer Gc x).ambientConnectedComponentOfOne_le (H u hu).1
   have hζ (u : ℝ) : C.lieMap (ξ u) + C.cplx (C.lieMap (η u)) ∈
       (InfinitesimalAction.fundamental IC Gc I' M).isotropy x :=
     add_mem (hC.lieMap_mem_isotropy (ξ u)) (hC.cplx_lieMap_mem_isotropy (η u))
-  -- `P u = d(k u • ·)_x`, and `F u = P u (v u)`.
-  set P : ℝ → E' →L[ℝ] E' := fun u ↦ mfderiv I' I' (fun y : M ↦ k u • y) x
-  set F : ℝ → E' := fun u ↦ P u (v u)
-  -- The derivative of `F` vanishes on `[t₀, ∞)`: expand `v` in a basis of `E'` and use the
-  -- derivative of `u ↦ P u w` along the curve `k` in the stabilizer.
-  have hF (u : ℝ) (hu : u ∈ Ici t₀) : HasDerivWithinAt F 0 (Ici t₀) u := by
-    set b := Module.finBasis ℝ E'
-    have hexp (L : E' →L[ℝ] E') (w : E') : ∑ i, b.repr w i • L (b i) = L w := by
-      conv_rhs => rw [← b.sum_repr w]
-      rw [map_sum]
-      simp only [map_smul]
-    have hPv : F = fun u ↦ ∑ i, b.repr (v u) i • P u (b i) := funext fun u ↦ (hexp _ _).symm
-    have hvu := (H u hu).2.2
-    have hc (i) : HasDerivWithinAt (fun u ↦ b.repr (v u) i) (b.repr (deriv v u) i) (Ici t₀) u :=
-      (((LinearMap.toContinuousLinearMap (b.coord i)).hasFDerivAt).comp_hasDerivAt u
-        hvu.differentiableAt.hasDerivAt).hasDerivWithinAt
-    have hPd (i) := hk.hasDerivWithinAt_mfderiv_smul_apply hkx hu (hζ u) (b i)
-    have hsum := HasDerivWithinAt.fun_sum (u := Finset.univ) fun i _ ↦ (hc i).smul (hPd i)
-    rw [hPv]
-    convert hsum using 1
-    have hA := hC.isotropyLinearization_of_coe_eq_lieMap_add_cplx_lieMap
-      (ζ := ⟨_, hζ u⟩) (ξ := ξ u) (η := η u) rfl
-    have h2 := hexp (P u ∘L isotropyLinearization I' x ⟨_, hζ u⟩) (v u)
-    simp only [ContinuousLinearMap.comp_apply] at h2
-    have key : (∑ i, b.repr (deriv v u) i • P u (b i)) +
-        ∑ i, b.repr (v u) i • P u (isotropyLinearization I' x ⟨_, hζ u⟩ (b i)) = 0 := by
-      rw [hexp, h2, hvu.deriv, hA, ← map_add, add_apply, neg_add_cancel,
-        map_zero]
-    rw [Finset.sum_add_distrib, add_comm]
-    -- The goal applies `d(k u • ·)_x` to vectors of `T_x M`, `key` to vectors of `E'`.
-    exact key.symm
-  have hFc : ContinuousOn F (Icc t₀ t) := fun u hu ↦
-    ((hF u hu.1).continuousWithinAt).mono Icc_subset_Ici_self
-  have hFt := constant_of_has_deriv_right_zero hFc
-    (fun u hu ↦ (hF u hu.1).mono (Ici_subset_Ici.2 hu.1)) t ⟨ht, le_rfl⟩
-  -- `F t₀ = v t₀`, as `k t₀ = 1`.
-  have hid : (fun y : M ↦ k t₀ • y) = id := funext fun y ↦ by simp [k]
-  have hFt₀ : F t₀ = v t₀ := by
-    simp only [F, P]
-    rw [hid, mfderiv_id]
-    exact ContinuousLinearMap.id_apply (R₁ := ℝ) (v t₀ : TangentSpace I' x)
-  -- `d((k t)⁻¹ • ·)_x ∘ d(k t • ·)_x` is the identity, as `k t` fixes `x`.
-  have hd (a : Gc) : MDifferentiableAt I' I' (fun y : M ↦ a • y) x :=
-    ContMDiffSMul.mdifferentiable_const_smul (I := IC) (n := ∞) (by simp) a x
-  have hcomp : (fun y : M ↦ (k t)⁻¹ • y) ∘ (fun y : M ↦ k t • y) = id :=
-    funext fun y ↦ by simp
-  have h1 := mfderiv_comp_apply_of_eq x (hd (k t)⁻¹) (hd (k t))
-    (mem_stabilizer_iff.1 (hkx t ht)) (v t)
-  rw [hcomp, mfderiv_id] at h1
-  have h3 : (mfderiv I' I' (fun y : M ↦ (k t)⁻¹ • y) x : E' →L[ℝ] E') (F t) =
-      (mfderiv I' I' (fun y : M ↦ (k t)⁻¹ • y) x : E' →L[ℝ] E') (v t₀) :=
-    congrArg _ (hFt.trans hFt₀)
-  exact (ContinuousLinearMap.id_apply (R₁ := ℝ) (v t : TangentSpace I' x)).symm.trans (h1.trans h3)
+  -- `v` solves `v' = -A_ζ v` with `A_ζ = A_ξ + J x ∘ A_η`, so the tangent representation of
+  -- `k` carries `v t₀` to `v t`.
+  have hv := (hk.mono Icc_subset_Ici_self).eq_mfderiv_inv_smul_apply_of_hasDerivWithinAt
+    (fun u hu ↦ (stabilizer Gc x).ambientConnectedComponentOfOne_le (H u hu.1).1)
+    (fun u _ ↦ hζ u) (w := v) (fun u hu ↦ by
+      rw [hC.isotropyLinearization_of_coe_eq_lieMap_add_cplx_lieMap rfl]
+      exact (H u hu.1).2.2.hasDerivWithinAt) ⟨ht, le_rfl⟩
+  have hk₀ : ((h t₀)⁻¹ * (g t₀)⁻¹ * g t₀ * h t₀)⁻¹ * ((h t₀)⁻¹ * (g t₀)⁻¹ * g t * h t) =
+      (h t₀)⁻¹ * (g t₀)⁻¹ * g t * h t := by
+    simp
+  rwa [hk₀] at hv
 
 end SymplecticGeometry
