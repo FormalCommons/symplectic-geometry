@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Linear
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 
 /-!
 # The area form and the moment map of the model fibre of weight `k`
@@ -25,8 +26,8 @@ form that Weinstein's construction `SymplecticGeometry.associatedForm`
   symplectic, and the circle acts on it by linear symplectomorphisms, since `g ^ k` has modulus
   one, so it is invariant (Tau Ceti's `TauCeti.SymplecticForm.mpullback_smul_constSmooth`).
 * The flow of the period-one generator `ξ₁ = circlePeriodOneGenerator` is
-  `(t, z) ↦ exp (2πi k t) z`, so its fundamental vector field is `z ↦ 2πi k z`. This is read off
-  from Tau Ceti's `TauCeti.isMIntegralCurve_mulInvariantExp_smul_smul` at time zero.
+  `(t, z) ↦ exp (2πi k t) z`, so its fundamental vector field is `z ↦ 2πi k z`, the velocity of
+  the orbit at time zero (`TauCeti.hasMFDerivAt_mulInvariantExp_smul_smul_zero`).
 * The moment map is `μ z = π k ‖z‖² · ξ₁*`, where `ξ₁*` is the coordinate along `ξ₁`
   (`SymplecticGeometry.circlePeriodOneCoord`). In the sign convention of `associatedForm`, `-μ` is
   a moment map in Tau Ceti's sense: `σ (X_ξ, ·) = -d ⟨μ, ξ⟩`. Indeed `-μ` is Tau Ceti's quadratic
@@ -151,15 +152,13 @@ theorem fundamentalVectorField_circlePeriodOneGenerator (z : PowerModel k) :
     NormedSpace.fromTangentSpace z
         (fundamentalVectorField 𝓘(ℝ, PowerModel k) circlePeriodOneGenerator z) =
       (2 * π * k * I : ℂ) • z := by
-  -- The orbit `t ↦ exp (t ξ₁) • z` is an integral curve of the fundamental vector field; compare
-  -- its velocity at time zero with that of `t ↦ exp (2πi k t) z`.
-  have hγ := isMIntegralCurve_mulInvariantExp_smul_smul (I' := 𝓘(ℝ, PowerModel k))
-    circlePeriodOneGenerator z 0
+  -- The velocity at time zero of the orbit `t ↦ exp (t ξ₁) • z` is the fundamental vector field;
+  -- compare it with the velocity of `t ↦ exp (2πi k t) z`.
+  have hγ := hasMFDerivAt_mulInvariantExp_smul_smul_zero (I' := 𝓘(ℝ, PowerModel k))
+    circlePeriodOneGenerator z
   have h1 : HasDerivAt (fun t : ℝ ↦ mulInvariantExp (I := 𝓡 1) (G := Circle)
       (t • circlePeriodOneGenerator) • z)
-      (fundamentalVectorField 𝓘(ℝ, PowerModel k) circlePeriodOneGenerator
-        (mulInvariantExp (I := 𝓡 1) (G := Circle) ((0 : ℝ) • circlePeriodOneGenerator) • z) :
-          PowerModel k) 0 :=
+      (fundamentalVectorField 𝓘(ℝ, PowerModel k) circlePeriodOneGenerator z : PowerModel k) 0 :=
     hasDerivAt_iff_hasFDerivAt.2 (hasMFDerivAt_iff_hasFDerivAt.1 hγ)
   have h2 : HasDerivAt (fun t : ℝ ↦ Complex.exp ((t : ℂ) * (2 * π * k * I)) • z)
       ((2 * π * k * I : ℂ) • z) 0 := by
@@ -168,10 +167,8 @@ theorem fundamentalVectorField_circlePeriodOneGenerator (z : PowerModel k) :
       simpa using ((hasDerivAt_id ((0 : ℝ) : ℂ)).mul_const (2 * π * k * I)).cexp
     exact he.comp_ofReal.smul_const z
   simp only [mulInvariantExp_smul_circlePeriodOneGenerator_smul] at h1
-  have h3 := h1.unique h2
-  rw [zero_smul, mulInvariantExp_zero, one_smul] at h3
   rw [NormedSpace.fromTangentSpace_apply]
-  exact h3
+  exact h1.unique h2
 
 variable (k) in
 /-- The fundamental vector field of `ξ` for the action of weight `k` at `z` is
@@ -179,9 +176,8 @@ variable (k) in
 theorem fundamentalVectorField_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) (z : PowerModel k) :
     NormedSpace.fromTangentSpace z (fundamentalVectorField 𝓘(ℝ, PowerModel k) ξ z) =
       (2 * π * k * circlePeriodOneCoord ξ * I : ℂ) • z := by
-  conv_lhs => rw [← circlePeriodOneCoord_smul_circlePeriodOneGenerator ξ,
-    fundamentalVectorField_smul, Pi.smul_apply]
-  rw [map_smul, fundamentalVectorField_circlePeriodOneGenerator, ← Complex.coe_smul, smul_smul]
+  rw [fundamentalVectorField_eq_circlePeriodOneCoord_smul, Pi.smul_apply, map_smul,
+    fundamentalVectorField_circlePeriodOneGenerator, ← Complex.coe_smul, smul_smul]
   congr 1
   ring
 
