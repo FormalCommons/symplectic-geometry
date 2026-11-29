@@ -208,17 +208,17 @@ open scoped ContDiff in
 /-- **The standard clause of the hand-over cylinder leaves, from the data.** Let
 `u₀ = -64 δ²` and `rₐ = 5 δ / 4`, let the data satisfy the clauses of
 `eventually_exists_cylinderLeafData` that are hypotheses here, and let `104 δ < γ`. For
-`u₀ + η < u ≤ u_T` and a height `R ≥ 0`, write
+`u₀ + η < u ≤ u_T` with `u ≤ u₂` and a height `R ≥ 0`, write
 `ρ u R = smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R)) (q u R)`, with
 `q = cylinderCurve w_Q c V Q P_u`, `P_u R = P (R - R_p u) + S (R - R_s u)`,
 `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` and
 `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`. If `γ ≤ ρ u R` or
 `64 γ ^ 2 + u ≤ R ^ 2`, then `ρ u R = √(R ^ 2 - u) / 8`. -/
 theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc {χ ψ : ℝ → ℝ → ℝ}
-    {δ γ r₀ u₃' u₄ u₂ η w w_Q w_R u_T a R_q R_T C_L : ℝ} {Q P S R₀ c V : ℝ → ℝ} (hδ : 0 < δ)
+    {δ γ r₀ u₃' u₂ η w w_Q w_R u_T a R_q R_T C_L : ℝ} {Q P S R₀ c V : ℝ → ℝ} (hδ : 0 < δ)
     (hχ₃ : ∀ ℓ ∈ Icc (-8 * δ) 1, ContinuousOn (χ ℓ) (Ici δ))
     (hχ₅ : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r)
-    (hr₀ : r₀ ∈ Ioo δ (γ / 8)) (hu₃' : u₃' ≤ 1) (hu₄ : 1 < u₄) (hu₄₂ : u₄ < u₂)
+    (hr₀ : r₀ ∈ Ioo δ (γ / 8)) (hu₃' : u₃' ≤ 1)
     (hψ₆ : ∀ u, -64 * δ ^ 2 ≤ u → ∀ r, γ ≤ r → ψ u r = √(64 * r ^ 2 + u))
     (hkeep : ∀ u ≤ u₃', ψ u = gluedLeafFamily χ u)
     (hR_q : R_q = 8 * (r₀ + 2 * δ)) (hR_T : R_T = 5 * R_q) (hη : 0 < η)
@@ -232,7 +232,7 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc {χ ψ 
       (Icc (-64 * δ ^ 2) u_T))
     (hcδ : ∀ u, -64 * δ ^ 2 + η ≤ u → c u ≤ δ / 32) (hc₀ : ∀ u ≤ u₂, w_Q ≤ c u)
     (hVI : ∀ u, V u ∈ Icc 0 (2 * w_Q + δ / 160)) (hγδ : 104 * δ < γ)
-    {u R : ℝ} (hu : u ∈ Ioc (-64 * δ ^ 2 + η) u_T) (hR : 0 ≤ R)
+    {u R : ℝ} (hu : u ∈ Ioc (-64 * δ ^ 2 + η) u_T) (huu₂ : u ≤ u₂) (hR : 0 ≤ R)
     (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
         (cylinderCurve w_Q c V Q (fun u R ↦
           P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
@@ -256,7 +256,7 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc {χ ψ 
   have hRp : smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) = R₀ u := hR₀eq ⟨hu₀.le, hu₂⟩
   refine smoothedMin_max_leafOverR_cylinderCurve_eq_sqrt_of_le (r₀ := r₀) hw_Q hw_Qw hw_Qδ hwδ
     ha.le haδ (by linarith [hr₀.1]) (by linarith) hPm (hP.differentiable (by simp)) hP' hP₀
-    hPa hS0 hS₀ ?_ hQ ((hc₀ u (by linarith)).trans' hw_Q.le) (hcδ u hu₁.le) (hVI u).1
+    hPa hS0 hS₀ ?_ hQ ((hc₀ u huu₂).trans' hw_Q.le) (hcδ u hu₁.le) (hVI u).1
     (hVI u).2 ?_ ?_ (by linarith) ?_ ?_ (by linarith [hr₀.1]) (hψ₆ u (by linarith))
     (by linarith [hr₀.2]) hγδ hR h
   · -- On `[u₀, u_T]` the bend radius is `R₀ u ≤ R_T`.
