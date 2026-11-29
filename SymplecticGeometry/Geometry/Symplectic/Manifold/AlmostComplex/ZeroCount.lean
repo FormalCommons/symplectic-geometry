@@ -108,11 +108,7 @@ theorem Tames.exists_orientation_map_eq_complex (hJ : σ.Tames J) (hE : finrank 
     rw [finrank_real_eq_two_mul_finrank_complex, VectorBundle.finrank_eq ℂ G L z, hG]
   have hJz : LinearMap.toContinuousLinearMap (J.almostComplexStructureAt z).toLinearMap =
       J.toEndomorphism z := J.toContinuousLinearMap_almostComplexStructureAt z
-  have hi : LinearMap.toContinuousLinearMap
-      (AlmostComplexStructure.ofComplexModule (L z)).toLinearMap =
-      (Complex.smulIEquiv (L z) : L z →L[ℝ] L z) :=
-    ContinuousLinearMap.coe_injective <| by
-      rw [LinearMap.coe_toContinuousLinearMap, Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+  have hi := Complex.toContinuousLinearMap_ofComplexModule_eq_smulIEquiv (L z)
   obtain ⟨D, hD, ho⟩ := AlmostComplexStructure.exists_orientation_map_eq_of_comp_eq_id
     (J := J.almostComplexStructureAt z) (J' := AlmostComplexStructure.ofComplexModule (L z))
     (by rwa [hJz, hi]) (by rwa [hJz, hi]) hE hk'

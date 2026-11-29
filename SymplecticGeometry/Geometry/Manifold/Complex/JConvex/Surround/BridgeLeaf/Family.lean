@@ -619,11 +619,8 @@ theorem one_div_sqrt_log_le_deriv_bridgeFamily {L ℓ₀ M ℓ r : ℝ} (hL : Is
   · -- The last stage: up to `9 δ / 2` both pieces are Struwe's shape plus constants.
     rw [bridgeFamily_of_lt (by linarith) h0]
     obtain ⟨c, hc⟩ := hFS ℓ ⟨h0.le, hℓ₁⟩
-    have hF : F ℓ =ᶠ[𝓝 r] fun x ↦ c + struweShape δ 4 0 x := by
-      filter_upwards [Ioo_mem_nhds hr₁ (by linarith : r < 9 * δ / 2)] with x hx
-      exact hc x ⟨hx.1, hx.2.le⟩
-    have hd := ((hasDerivAt_struweShape hδ (by norm_num : (1 : ℝ) ≤ 4) 0 hr₁).const_add
-      c).congr_of_eventuallyEq hF
+    have hd := hasDerivAt_of_eqOn_struweShape hδ (by norm_num)
+      ((eqOn_struweShape_of_eq_add hc).mono Ioo_subset_Ioc_self) ⟨hr₁, by linarith⟩
     exact le_trans (le_min hd.deriv.ge hP.ge)
       (min_deriv_le_deriv_bridgeLeaf hδ _ _ hr₁ hd.differentiableAt)
 

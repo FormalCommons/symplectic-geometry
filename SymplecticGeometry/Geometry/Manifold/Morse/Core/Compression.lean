@@ -94,6 +94,9 @@ identity diffeomorphism `TauCeti.BoundarylessModel.diffeomorph` by
   finitely many, its other points above `a` having `dg(X) < 0`, then the ω-limit set of `S` under
   the flow of `Y` lies in `{g ≤ a}` together with the parts above `a` of the unstable sets of
   those critical points for the flow of `X`.
+* `TauCeti.eventually_mapsTo_globalFlow_of_unstableSet_subset`: under the same hypotheses, late
+  time maps of the flow of `Y` carry `S` into each open set containing `S ∩ {g ≤ a}` and those
+  parts of the unstable sets.
 * `TauCeti.exists_diffeotopy_mapsTo_of_omegaLimit_subset`: a diffeotopy fixing the zeros of a
   complete field, whose final map carries a compact forward invariant set into a given open
   neighbourhood of its ω-limit set.
@@ -251,6 +254,37 @@ theorem omegaLimit_globalFlow_subset_union_unstableSet {X : (x : M) → TangentS
   obtain ⟨p, hpC, hp⟩ := exists_tendsto_atTop_of_setOf_mapClusterPt_subset hS hu huS hfin hsub
   refine mem_iUnion₂.2 ⟨p, hpC, Flow.mem_unstableSet.2 ?_, hya⟩
   simpa only [Function.comp_def, neg_neg] using hp.comp tendsto_neg_atBot_atTop
+
+/-- **Late time maps of a cutoff flow across one critical level.** Under the hypotheses of
+`TauCeti.omegaLimit_globalFlow_subset_union_unstableSet`, let `O` be an open set containing the
+points of `S` at level at most `a` and, for each critical point `p` of level `v` in `S`, the part
+above `a` of the unstable set of `p` for the flow of `X`. Then for all large enough `T` the
+time-`T` map of the flow of `Y` carries `S` into `O`. -/
+theorem eventually_mapsTo_globalFlow_of_unstableSet_subset {X : (x : M) → TangentSpace I x}
+    (hX : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, X x⟩ : TangentBundle I M)))
+    (hXc : IsCompleteVectorField X)
+    (hY : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, Y x⟩ : TangentBundle I M)))
+    (hYc : IsCompleteVectorField Y) {g : M → ℝ} (hg : MDifferentiable I 𝓘(ℝ) g)
+    (hgX : ∀ x, mvfderiv I g x (X x) ≤ 0) (hgY : ∀ x, mvfderiv I g x (Y x) ≤ 0)
+    {a v : ℝ} (hYX : ∀ x, a < g x → Y x = X x) {S : Set M} (hS : IsCompact S)
+    (hmaps : ∀ t, 0 ≤ t → MapsTo (globalFlow Y hY hYc t) S S)
+    (hneg : ∀ x ∈ S, a < g x → x ∉ criticalPoints I g → mvfderiv I g x (X x) < 0)
+    (hcrit : ∀ x ∈ criticalPoints I g, x ∈ S → a < g x → g x = v)
+    (hfin : (criticalPoints I g ∩ g ⁻¹' {v} ∩ S).Finite) {O : Set M} (hO : IsOpen O)
+    (hsub : S ∩ g ⁻¹' Iic a ⊆ O)
+    (hunst : ∀ p ∈ criticalPoints I g ∩ g ⁻¹' {v} ∩ S,
+      Flow.unstableSet (globalFlow X hX hXc) p ∩ g ⁻¹' Ioi a ⊆ O) :
+    ∀ᶠ T in atTop, MapsTo (globalFlow Y hY hYc T) S O := by
+  refine eventually_mapsTo_of_isCompact_absorbing_of_isOpen_of_omegaLimit_subset atTop _ S hS
+    ((eventually_ge_atTop 0).mono hmaps) hO fun y hy ↦ ?_
+  rcases omegaLimit_globalFlow_subset_union_unstableSet hX hXc hY hYc hg hgX hgY hYX hS hmaps
+    hneg hcrit hfin hy with hya | hyu
+  · have hyS :=
+      (exists_mapClusterPt_atBot_globalFlow_of_mem_omegaLimit hY hYc hg hgY hS hmaps hy).1 0
+    rw [Flow.map_zero_apply] at hyS
+    exact hsub ⟨hyS, hya⟩
+  · obtain ⟨p, hp, hyu⟩ := mem_iUnion₂.1 hyu
+    exact hunst p hp hyu
 
 section Diffeotopy
 

@@ -92,7 +92,7 @@ naturality of the Lie derivative of a closed two-form,
 `IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`. The field stays complete because `Φ⁻¹` carries
 `X` to it (`Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`,
 `MDifferentiable.isCompleteVectorField_of_surjective`); the function and the field remain
-generalized Morse and gradient-like by `TauCeti.IsGeneralizedMorse.comp_diffeomorph`
+generalized Morse and gradient-like by `SymplecticGeometry.IsGeneralizedMorse.comp_diffeomorph`
 and `IsGradientLike.mpullback`.
 
 In the example, the radial field `x / 2` is Liouville for the constant form by
@@ -113,7 +113,7 @@ to it without change. Compactness of `W` is an instance argument rather than a f
 closed, hence compact, subset of `W`. The inclusion of the interior is a local diffeomorphism
 (`ModelWithCorners.isLocalDiffeomorph_subtypeVal_interior`), so they are critical points of the
 restriction of `f`, in a compact subset of the interior, and so finitely many by
-`TauCeti.IsGeneralizedMorse.finite_criticalPoints_inter`.
+`SymplecticGeometry.IsGeneralizedMorse.finite_criticalPoints_inter`.
 
 For a regular sublevel `W = {f ≤ c}` of a Weinstein structure, Tau Ceti's
 `TauCeti.boundary_scalarRegularSublevel` and `TauCeti.interior_scalarRegularSublevel` identify
@@ -127,7 +127,7 @@ the identity (`ModelWithCorners.mfderiv_subtypeVal_interior`). So its differenti
 (`TauCeti.isInvertible_mfderiv_subtypeVal_scalarRegularSublevel`), it is a local diffeomorphism by
 the inverse function theorem `TauCeti.isLocalDiffeomorph_of_mfderiv_eq`, and the restricted
 function and field stay generalized Morse and gradient-like by
-`TauCeti.IsGeneralizedMorse.comp_isLocalDiffeomorph` and `IsGradientLike.mpullback`.
+`SymplecticGeometry.IsGeneralizedMorse.comp_isLocalDiffeomorph` and `IsGradientLike.mpullback`.
 
 ## References
 

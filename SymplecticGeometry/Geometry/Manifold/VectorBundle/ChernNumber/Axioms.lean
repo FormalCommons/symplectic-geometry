@@ -641,10 +641,7 @@ theorem eq_symplecticChernNumber_of_chernNumberAxioms (h : ChernNumberAxioms c)
   · rw [h.apply_of_n_eq_zero hE, hχ.apply_of_n_eq_zero hE]
   -- A coordinate disc of `S`, whose coordinate is smooth.
   obtain ⟨x₀⟩ := (inferInstance : Nonempty S)
-  obtain ⟨e, r, hr, hc, he, hea, -⟩ := CoordinateDisc.exists_ofChart_pairwise_disjoint S.o
-    (x := fun _ : Unit ↦ x₀) (Function.injective_of_subsingleton _) (U := fun _ ↦ Set.univ)
-    fun _ ↦ Filter.univ_mem
-  have hφ := CoordinateDisc.contMDiffOn_coord_ofChart (e ()) (hr ()) (hc ()) (he ()) (hea ())
+  obtain ⟨φ, -, hφ⟩ := CoordinateDisc.exists_contMDiffOn_coord S.o x₀
   -- `E` is isomorphic to `L_k ⊕ ℝ^(2 n - 2)`, for `k` its number.
   obtain ⟨Φ⟩ := (hχ.nonempty_iso_iff E ((lineBundle hφ E.symplecticChernNumber).whitneySum
     (trivial S (E.n - 1)))).2 ⟨(Nat.add_sub_cancel' hE).symm, by

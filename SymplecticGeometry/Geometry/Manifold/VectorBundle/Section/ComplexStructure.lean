@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Topology.VectorBundle.Complex.Structure
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 
 /-!
@@ -30,8 +31,11 @@ Near `x`, the reading of the section of `J.Fiber` is that of `s` followed by a f
 maps that is only continuous
 (`TauCeti.Bundle.ContinuousComplexStructure.eventuallyEq_trivializationAt_fiberEquiv_symm_apply_snd`
 in `SymplecticGeometry.Topology.VectorBundle.Complex.Structure`), so the proofs use that `s`
-vanishes at `x`, through Tau Ceti's `TauCeti.mdifferentiableAt_of_eventuallyEq_clm_apply` and
-`TauCeti.mvfderiv_eq_comp_of_eventuallyEq_clm_apply`.
+vanishes at `x`. Differentiability follows from Tau Ceti's
+`TauCeti.mdifferentiableAt_of_eventuallyEq_clm_apply`. The linearization is the case
+`Φ y = (J.fiberEquiv (b y)).symm` of `TauCeti.sectionLinearization_clm_apply_of_eq_zero`, this
+field of maps being continuous as a section of the bundle of linear maps from `V` to `J.Fiber`
+(`TauCeti.Bundle.ContinuousComplexStructure.continuousAt_fiberEquiv_symm`).
 
 ## References
 
@@ -82,21 +86,8 @@ theorem sectionLinearization_fiberEquiv_symm (hb : ContinuousAt b x)
     sectionLinearization (F := G) IM b (fun y ↦ (J.fiberEquiv (b y)).symm (s y)) x =
       ((J.fiberEquiv (b x)).symm : V (b x) →L[ℝ] J.Fiber (b x)).comp
         (sectionLinearization (F := F) IM b s x) := by
-  set e := trivializationAt G J.Fiber (b x)
-  set eV := trivializationAt F V (b x)
-  have hzV : b x ∈ eV.baseSet := mem_baseSet_trivializationAt F V (b x)
-  have hze : b x ∈ e.baseSet := mem_baseSet_trivializationAt G J.Fiber (b x)
-  ext v
-  rw [sectionLinearization_def, sectionLinearization_def,
-    mvfderiv_eq_comp_of_eventuallyEq_clm_apply
-      (J.eventuallyEq_trivializationAt_fiberEquiv_symm_apply_snd G hb (s := s))
-      (J.continuousAt_modelEquiv_symm_comp_inverse_complexLinearPart G hb) hs
-      (by rw [hx]; exact congrArg Prod.snd (eV.zeroSection ℝ hzV))]
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe]
-  rw [Trivialization.symmL_apply _ hze,
-    ← e.symm_apply_apply_mk hze ((J.fiberEquiv (b x)).symm _),
-    J.trivializationAt_fiberEquiv_symm_apply_snd G (J.mem_unitSet_self (b x)),
-    Trivialization.symmL_apply _ hzV, eV.apply_mk_symm hzV]
+  simpa only [ContinuousLinearEquiv.coe_coe] using
+    sectionLinearization_clm_apply_of_eq_zero (J.continuousAt_fiberEquiv_symm G hb) hs hx
 
 end TauCeti.Bundle.ContinuousComplexStructure
 

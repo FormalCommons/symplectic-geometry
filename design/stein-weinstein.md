@@ -220,7 +220,7 @@ Expected size: 300 lines.
 
 ### `Geometry/Manifold/Morse/BirthDeath/Basic.lean`
 
-In `TauCeti`, beside Tau Ceti's `Morse/Lemma.lean`:
+In `SymplecticGeometry`, beside Tau Ceti's `Morse/Lemma.lean`:
 
 - `BirthDeathChart E f p`: a chart of the smooth maximal atlas centred at
   `p`, coordinates `coord` and weights $w_i=\pm1$ as in `TauCeti.MorseChart`
@@ -231,7 +231,8 @@ In `TauCeti`, beside Tau Ceti's `Morse/Lemma.lean`:
   negative weights; `restr` and its lemmas, as for `MorseChart`.
 - `IsGeneralizedMorse E (f : M → ℝ) : Prop`: smooth, and every critical
   point nondegenerate or the centre of a birth–death chart.
-  `IsMorse.isGeneralizedMorse`, `IsGeneralizedMorse.isClosed_criticalPoints`
+  `TauCeti.IsMorse.isGeneralizedMorse`,
+  `IsGeneralizedMorse.isClosed_criticalPoints`
   and `IsGeneralizedMorse.isDiscrete_criticalPoints` (so the critical
   points of a proper one in a sublevel are finite), and
   `IsGeneralizedMorse.comp` (`h ∘ f`, `h' > 0`).
@@ -1750,7 +1751,7 @@ containing `ι '' closedBall 0 1`:
       where `m x y = -smoothedMax w_Q (-x) (-y)`. Its `u`-derivative is at
       most `c' + |V'| < 0`, as the partial derivatives of `smoothedMax`
       are nonnegative with sum `1`, and its `R`-derivative is
-      nonnegative. For `u ≤ u₀ + η`, `P (R - R_q) ≥ Q R - δ / 160`, as
+      nonnegative. For `u ≤ u₀ + η`, `P_u R ≥ Q R - δ / 160`, as
       `Q ≤ a ^ 2 / (4 * R_q) ≤ δ / 160` on `Icc R_q (R_q + a)`, and beyond
       `P_u' ≥ Q'` (`S` reaches `M₀` before `C_L + δ`); so the second
       argument exceeds the first by `w_Q` and `q u = c u + Q`: the
