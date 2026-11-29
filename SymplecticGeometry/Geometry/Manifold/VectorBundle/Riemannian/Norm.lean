@@ -28,11 +28,11 @@ Dividing such a map by its norm, where it does not vanish, gives a `C^n` map
 (`ContMDiffWithinAt.inv_norm_smul_bundle` and its variants), by Tau Ceti's
 `ContMDiffWithinAt.smul_totalSpace`.
 
-For a `C^n` section `t` of such a bundle, the points where `t` does not vanish form an open set
-`Bundle.nonzeroOpens ht`, near each point of which `‖t‖⁻¹ • t` has norm one
-(`Bundle.eventually_norm_inv_norm_smul_eq_one`), and `y ↦ log ‖t y‖²` is a `C^n` function on
-it, `Bundle.logNormSq ht`, since the square norm is `C^n` (Tau Ceti's
-`TauCeti.contMDiff_norm_sq_bundle`).
+Near a point where a section `t` is `C^n` and does not vanish, `‖t‖⁻¹ • t` has norm one
+(`Bundle.eventually_norm_inv_norm_smul_eq_one`). For a `C^n` section `t` of such a bundle, the
+points where `t` does not vanish form an open set `Bundle.nonzeroOpens ht`, and
+`y ↦ log ‖t y‖²` is a `C^n` function on it, `Bundle.logNormSq ht`, since the square norm is
+`C^n` (Tau Ceti's `TauCeti.contMDiff_norm_sq_bundle`).
 -/
 
 public section
@@ -163,13 +163,13 @@ theorem mem_nonzeroOpens
     y ∈ nonzeroOpens ht ↔ t y ≠ 0 :=
   Iff.rfl
 
-/-- Near a point where a `C^n` section `t` of a Riemannian bundle does not vanish, the section
-`‖t‖⁻¹ • t` has norm one. -/
-theorem eventually_norm_inv_norm_smul_eq_one
-    (ht : ContMDiff IB (IB.prod 𝓘(ℝ, F)) n fun y ↦ TotalSpace.mk' F y (t y)) {y : B}
+/-- Near a point `y` where a section `t` of a Riemannian bundle is `C^n` and does not vanish,
+the section `‖t‖⁻¹ • t` has norm one. -/
+theorem eventually_norm_inv_norm_smul_eq_one {y : B}
+    (ht : ContMDiffAt IB (IB.prod 𝓘(ℝ, F)) n (fun y ↦ TotalSpace.mk' F y (t y)) y)
     (hy : t y ≠ 0) : ∀ᶠ z in nhds y, ‖‖t z‖⁻¹ • t z‖ = 1 :=
-  Filter.mem_of_superset ((nonzeroOpens ht).isOpen.mem_nhds (mem_nonzeroOpens.2 hy))
-    fun _ hz ↦ norm_smul_inv_norm (mem_nonzeroOpens.1 hz)
+  ((ht.norm_bundle hy).continuousAt.eventually_ne (norm_ne_zero_iff.2 hy)).mono
+    fun _ hz ↦ norm_smul_inv_norm (norm_ne_zero_iff.1 hz)
 
 /-- For a `C^n` section `t` of a Riemannian bundle, the function `y ↦ log ‖t y‖²` as a `C^n`
 function on the open set `nonzeroOpens ht` where `t` does not vanish. -/
