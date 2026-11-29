@@ -909,12 +909,7 @@ theorem abs_eval₂_apply_sub_norm_sq_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {y 
     stdComplexStructureCLM ι
   have hJv : mvfderiv I (D.chart k x) y (J y v) =
       stdComplexStructure ι (mvfderiv I (D.chart k x) y v) + A (mvfderiv I (D.chart k x) y v) := by
-    have h : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph (D.chart k x y)
-        (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) y v) =
-          mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) y (J y v) := by
-      rw [J.chartPushforward_toOpenPartialHomeomorph]
-      exact (D.chart k x).pushforwardEndomorphism_mfderiv_apply J hy v
-    rw [mvfderiv_apply_eq_mfderiv_apply, ← h, ← mvfderiv_apply_eq_mfderiv_apply]
+    rw [← J.chartPushforward_apply_mvfderiv (D.chart k x) hy v]
     simp only [A, sub_apply, stdComplexStructureCLM_apply, add_sub_cancel]
   rw [D.eval₂_eq hk x y hy, hJv]
   set u := mvfderiv I (D.chart k x) y v

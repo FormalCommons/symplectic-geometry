@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Basic
-public import Mathlib.Topology.MetricSpace.Thickening
 public import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 
 /-!
@@ -20,11 +19,10 @@ one, so that following a continuous semilinear map into `PiLp p β` by a coordin
 does not increase its operator norm. From Tau Ceti's `PiLp.norm_le_sum_norm`, a vector
 whose coordinates all have norm at most `B` has norm at most `card ι * B`; for `p = 2`, Tau
 Ceti's `PiLp.dist_le_sqrt_card_mul_dist_ofLp` improves this to `√(card ι) * B`. Over proper
-coordinate spaces the vectors with all coordinates of norm at most `B` form a compact set, and a
-coordinate bounded by `B` on a set stays below `B + r` on its open `r`-thickening. When the
-coordinates lie in normed star groups, applying `star` to every coordinate preserves the norm,
-for every `p`; the proof compares the two norms both ways with Tau Ceti's `PiLp.norm_mono`, as
-Tau Ceti's `PiLp.norm_norm` does.
+coordinate spaces the vectors with all coordinates of norm at most `B` form a compact set, and for
+`p ≥ 1` each coordinate map is `1`-Lipschitz. When the coordinates lie in normed star groups,
+applying `star` to every coordinate preserves the norm, for every `p`; the proof compares the two
+norms both ways with Tau Ceti's `PiLp.norm_mono`, as Tau Ceti's `PiLp.norm_norm` does.
 
 ## Main results
 
@@ -38,8 +36,7 @@ Tau Ceti's `PiLp.norm_norm` does.
   `‖x i‖ ≤ B` for every `i`.
 * `PiLp.isCompact_setOf_forall_norm_apply_le`: the vectors whose coordinates all have norm at
   most `B` form a compact set, when the coordinate spaces are proper.
-* `PiLp.norm_apply_lt_of_mem_thickening`: a coordinate bounded by `B` on a set `s` is less than
-  `B + r` on the open `r`-thickening of `s`.
+* `PiLp.lipschitzWith_apply`: the coordinate map `x ↦ x i` is `1`-Lipschitz, for `p ≥ 1`.
 * `PiLp.norm_toLp_star`, `PiLp.norm_toLp_conj`: `‖toLp p (star f)‖ = ‖toLp p f‖`, and the same
   with the conjugation `starRingEnd R` written coordinatewise.
 -/
@@ -114,16 +111,15 @@ theorem isCompact_setOf_forall_norm_apply_le [∀ i, ProperSpace (β i)] (B : �
   exact (homeomorph p β).isCompact_preimage.2
     (isCompact_univ_pi fun _ ↦ isCompact_closedBall _ _)
 
-/-- For `p ≥ 1`, if the coordinate `i` of every point of `s` has norm at most `B`, then the
-coordinate `i` of every point of the open `r`-thickening of `s` has norm less than `B + r`. -/
-theorem norm_apply_lt_of_mem_thickening [Fact (1 ≤ p)] [Fintype ι] {s : Set (PiLp p β)} {i : ι}
-    {B r : ℝ} (hs : ∀ y ∈ s, ‖y i‖ ≤ B) {x : PiLp p β} (hx : x ∈ Metric.thickening r s) :
-    ‖x i‖ < B + r := by
-  obtain ⟨y, hy, hxy⟩ := Metric.mem_thickening_iff.1 hx
-  have hi : ‖x i - y i‖ < r := by
-    rw [← PiLp.sub_apply]
-    exact (norm_apply_le _ i).trans_lt (by rwa [← dist_eq_norm])
-  linarith [norm_le_insert' (x i) (y i), hs y hy]
+end PiLp
+
+namespace PiLp
+
+/-- For `p ≥ 1`, each coordinate map `x ↦ x i` of `PiLp p β` is `1`-Lipschitz. -/
+theorem lipschitzWith_apply {p : ENNReal} {ι : Type*} {β : ι → Type*}
+    [∀ i, PseudoEMetricSpace (β i)] [Fact (1 ≤ p)] [Fintype ι] (i : ι) :
+    LipschitzWith 1 fun x : PiLp p β ↦ x i := by
+  simpa [Function.comp_def] using (LipschitzWith.eval i).comp (lipschitzWith_ofLp p β)
 
 end PiLp
 
