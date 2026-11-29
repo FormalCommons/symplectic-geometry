@@ -532,9 +532,10 @@ theorem exists_forall_le_norm_or_le_norm_wirtingerDeriv_quotientDel {A : ℝ} (h
 1. *The jet map.* At `z`, `w ↦ (u z, wirtingerDeriv u z)` is
    `U(z) - M(z) w`, with `U(z)` the same jet for `w = 0` and `M(z)`
    complex-linear from `ℂ^(σ ⊕ Sym2 σ)` to `ℂ^σ × Sym(σ)`, whose
-   coefficients are built from `h` and its derivatives up to order two. Up
-   to `∂̄`-terms the second block is symmetric (Wirtinger derivatives commute
-   up to their conjugate parts, `Analysis/Complex/Wirtinger/Commutator.lean`).
+   coefficients are built from `h` and its derivatives up to order two. The
+   second block is symmetric, with no `∂̄`-terms: second Wirtinger
+   derivatives of a `C²` function commute (Tau Ceti's
+   `wirtingerDeriv_wirtingerDeriv_comm`).
    `M(0)` is triangular in `(b, A)` with diagonal `1 / h 0`, so for `r₀`
    small, depending on `A` and `n`, `M(z)` is invertible on
    `closedBall 0 r₀` with inverse bounded by a constant. Both
@@ -839,8 +840,7 @@ a fibre.
   `quadraticPeakSection` (25i,
   `AsymptoticallyHolomorphic/QuadraticPeakSection.lean`).
 - The library's `Analysis/Complex/Avoidance.lean`
-  (`exists_infDist_iUnion_image_ge`) and
-  `Analysis/Complex/Wirtinger/Commutator.lean`, for issue 6.
+  (`exists_infDist_iUnion_image_ge`), for issue 6.
 - Merged: *Adjunction* (`adjunction_formula`), *First Chern number*
   (`chernNumber`, on Tau Ceti's `TauCeti.firstChernClass`), *First Chern
   class of nondegenerate forms* (invariance of $c_1$), *Complex projective space* (`fubiniStudyForm`), the library's
