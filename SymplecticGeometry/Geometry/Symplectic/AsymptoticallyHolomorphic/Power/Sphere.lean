@@ -207,31 +207,25 @@ theorem sphereConnectionFormAt_apply_mfderiv
   have hV := Bundle.contMDiff_circleFiber_frame_one (I := IB) (n := 1) (F := PowerModel k)
     (V := PowerBundle Q k)
   have hσ : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-      (fun x ↦ TotalSpace.mk' (PowerModel k) x ((τ x).frame 1)) y := by
-    have key : ∀ g : B → TotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ),
-        g = (fun x ↦ ⟨x, τ x⟩) → MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-          (fun x ↦ TotalSpace.mk' (PowerModel k) (g x).proj ((g x).snd.frame 1)) y →
-        MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-          (fun x ↦ TotalSpace.mk' (PowerModel k) x ((τ x).frame 1)) y := by
-      rintro g rfl hg
-      exact hg
-    exact key _ hg ((hV.mdifferentiableAt one_ne_zero).comp y hτ)
-  -- Along `τ`, the projection is the identity and `V` is `u`.
-  have hid : ∀ g : B → TotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ),
-      g = (fun x ↦ ⟨x, τ x⟩) → (powerConnection α k).alongMap IB (fun x ↦ (g x).proj)
-        (fun x ↦ (g x).snd.frame 1) y = powerConnection α k (fun x ↦ (τ x).frame 1) y := by
-    rintro g rfl
-    exact (powerConnection α k).alongMap_id hσ
+      (fun x ↦ TotalSpace.mk' (PowerModel k) x ((τ x).frame 1)) y :=
+    ((hV.mdifferentiableAt one_ne_zero).comp y hτ).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun x ↦ congrArg
+        (fun q : TotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+          TotalSpace.mk' (PowerModel k) q.proj (q.snd.frame 1))
+        (h.symm_apply_apply ⟨x, τ x⟩).symm)
   have hc := (powerConnection α k).alongMap_comp (J := IB.prod (𝓡 1))
     (fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
       (h.symm φ).proj) (fun φ ↦ (h.symm φ).snd.frame 1) (K := IB) hτ
     ((ManifoldTotalSpace.contMDiff_proj 1 _ _ IB (𝓡 1) _).mdifferentiableAt one_ne_zero)
     (mdifferentiableAt_sectionCoord _ _ (hV _ |>.mdifferentiableAt one_ne_zero)
       (mem_baseSet_trivializationAt _ _ _))
+  -- Along `x ↦ ⟨x, τ x⟩`, the projection is the identity and `V` is `u`. The fibre of the
+  -- covariant derivative along a map depends on the map, so the real value is moved along `hg`.
   rw [sphereConnectionFormAt_apply, ← ContinuousLinearMap.comp_apply, ← hc,
-    Homeomorph.symm_apply_apply]
-  rw [connectionCovector_apply]
-  exact congrArg (fun L : TangentSpace IB y →L[ℝ] PowerBundle Q k y ↦ ⟪_, L v⟫_ℝ) (hid _ hg)
+    connectionCovector_apply, ← (powerConnection α k).alongMap_id hσ]
+  exact congrArg (fun g : B → TotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+    ⟪Complex.I • (g y).snd.frame 1,
+      (powerConnection α k).alongMap IB (fun x ↦ (g x).proj) (fun x ↦ (g x).snd.frame 1) y v⟫_ℝ) hg
 
 /-- **The connection form of the frame bundle on the fundamental vector field.** At every frame
 `φ`, `sphereConnectionFormAt α k` takes the value `1` on the fundamental vector field of the
@@ -502,11 +496,6 @@ theorem sphereConnectionFormAt_op_smul_apply_mfderiv (z : Circle)
         ((ManifoldTotalSpace.homeomorph _ _).symm ψ).snd.frame 1⟫_ℝ) ψ :=
     ((Bundle.contMDiffOn_real_inner_smul_frame_one hU hτ c).contMDiffAt
       ((hU.preimage hp.continuous).mem_nhds hψ)).mdifferentiableAt (by simp)
-  have hβ : ∀ x y : B, x = y → ∀ w : EB,
-      connectionCovector α k (fun x ↦ (τ x).frame 1) x w =
-        connectionCovector α k (fun x ↦ (τ x).frame 1) y w := by
-    rintro x _ rfl w
-    rfl
   -- The action preserves the differential of the projection.
   have hdp := PrincipalBundle.mfderiv_projContMDiffMap_op_smul (IB := IB) (n := ∞) z φ ξ
   rw [ManifoldTotalSpace.coe_projContMDiffMap] at hdp
@@ -517,7 +506,10 @@ theorem sphereConnectionFormAt_op_smul_apply_mfderiv (z : Circle)
     ((contMDiff_const_smul (op z)).mdifferentiableAt (n := ∞) (by simp))
     (by simpa using hdiff hφ' (c := 1))
     (hdiff hφ') hag hbg, hdp]
-  linear_combination hβ (p (g φ)) _ (congrFun hpg φ) (mfderiv (IB.prod (𝓡 1)) IB p φ ξ)
+  -- The base points `p (g φ)` and `p φ` agree, so the connection covectors there do too.
+  have hpgφ : p (g φ) = p φ := congrFun hpg φ
+  linear_combination congrArg (fun x : B ↦ connectionCovector α k (fun x ↦ (τ x).frame 1) x
+    (mfderiv (IB.prod (𝓡 1)) IB p φ ξ)) hpgφ
 
 /-- **The connection form of the frame bundle is invariant under the circle action**: its
 pull-back by `ψ ↦ op z • ψ` is itself, for every `z : Circle`. -/
