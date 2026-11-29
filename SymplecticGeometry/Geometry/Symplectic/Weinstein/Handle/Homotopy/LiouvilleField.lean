@@ -7,6 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
+public import Mathlib.Geometry.Manifold.SmoothEmbedding
+import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+import SymplecticGeometry.Geometry.Manifold.Riemannian.Cutoff
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -23,7 +28,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Topology.Maps.Proper.Basic
 
 /-!
-# Interpolating Liouville fields near a critical point
+# Interpolating Liouville fields near a critical point and along a disc
 
 Let `(ω, X, f)` be a Weinstein structure on `M`, `p` a point of `M`, and `X'` a smooth Liouville
 field of `ω` on an open set `U ∋ p`, gradient-like for `f` near `p`. This file proves, with `ω`
@@ -57,6 +62,19 @@ The function stays `f`, so the barrier of the constant homotopy
 (`SymplecticGeometry.IsWeinsteinHomotopy.refl`) serves. The logarithmic cut-off needs no
 smallness of `X' - X`, so one step suffices, where the book takes several.
 
+The file also proves the version along a disc `Δ = ι '' closedBall 0 1`, the image of the closed
+unit ball under a smooth embedding `ι`, on which `X' = X`, with `X' = X` also on an open `O`
+and `f` without critical points on `Δ \ O`. Here `X' - X` is the Hamiltonian field of a
+function `H` defined near `Δ` that vanishes to first order along `Δ` and near `Δ ∩ O`
+(`TauCeti.IsLiouvilleVectorField.exists_eval₂_sub_eq_mvfderiv_opens_of_eq_image_closedBall`).
+For a cut-off `β` equal to `1` near `Δ`, the field `X + t X_{βH}` is
+`(1 - t β) X + t β X' + t H X_β` near `Δ`. The last term is measured in the metric of an almost
+complex structure compatible with `ω` (`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible`),
+in which `‖X_β‖ = ‖dβ‖` (`TauCeti.SmoothTwoForm.norm_hamiltonianVectorField_of_inner_eq`),
+so the cut-off of `IsCompact.exists_cutoff_of_mfderiv_eq_zero`, with `|H| ‖dβ‖` small, makes it
+small. Then `SymplecticGeometry.exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add`
+keeps the fields gradient-like near `Δ`; away from the support of `β` they equal `X`.
+
 ## Main results
 
 All in the namespace `SymplecticGeometry`.
@@ -74,11 +92,13 @@ All in the namespace `SymplecticGeometry`.
   nondegenerate critical point of `f` (through the Morse chart of
   `TauCeti.IsManifoldNondegenerateCriticalPoint.nonempty_morseChart`) or at the centre of a
   birth–death chart.
+* `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall`: the
+  version along a disc, with the field also unchanged near a given compact subset of `O`.
 
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  Lemma 12.9
+  Lemma 12.9, step 1 of its proof for the version along a disc
 -/
 
 public section
@@ -286,6 +306,156 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds (hW : IsWeinsteinStructure ω X
       hX' hX'ω hY'X' hY'f
   · exact hW.exists_isWeinsteinHomotopy_field_eq_nhds_of_birthDeathChart hbd.some hp hX' hX'ω
       hY'X' hY'f
+
+/-- **Interpolating Liouville fields along a disc.** Let `(ω, X, f)` be a Weinstein structure on
+`M`, `U` an open set, and `X'` a smooth Liouville field, on `U`, of the restriction of `ω` to `U`;
+let `Y'` be a field on `M` equal to `X'` on `U`. Let `ι : F → M` be a smooth embedding of a
+finite-dimensional real normed space whose disc `Δ = ι '' closedBall 0 1` lies in `U`, and `O` an
+open set, such that `Y' = X` at the points of `Δ` and of `U ∩ O`, `Y'` is gradient-like for `f`
+near each point of `Δ`, and `f` has no critical point in `Δ \ O`. Then for every compact `L ⊆ O`
+there is a family `Y t`, `t ∈ [0, 1]`, of fields such that `t ↦ (ω, Y t, f)` is a Weinstein
+homotopy, `Y 0 = X`, every `Y t` equals `X` off one compact subset of `U` and on one open set
+containing `L`, and `Y 1` equals `Y'` (that is, `X'`) near `Δ`. -/
+theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
+    (hW : IsWeinsteinStructure ω X f) {U : Opens M} {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
+    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
+    (hX'ω : IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val X')
+    {Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hY'X' : ∀ x (hx : x ∈ U), Y' x = X' ⟨x, hx⟩)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] {ι : F → M}
+    (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) ι)
+    (hΔ : ι '' closedBall 0 1 ⊆ U) (hY'Δ : ∀ x ∈ ι '' closedBall 0 1, Y' x = X x)
+    {O : Set M} (hO : IsOpen O) (hY'O : ∀ x ∈ (U : Set M) ∩ O, Y' x = X x)
+    (hY'f : ∀ x ∈ ι '' closedBall 0 1, IsGradientLikeAt f Y' x)
+    (hcrit : ∀ x ∈ ι '' closedBall 0 1 \ O, x ∉ criticalPoints 𝓘(ℝ, E) f)
+    {L : Set M} (hL : IsCompact L) (hLO : L ⊆ O) :
+    ∃ Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x,
+      IsWeinsteinHomotopy (fun _ ↦ ω) Y (fun _ ↦ f) ∧ Y 0 = X ∧
+      (∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ ∀ t, EqOn (Y t) X Cᶜ) ∧
+      (∃ O' : Set M, IsOpen O' ∧ L ⊆ O' ∧ ∀ t, EqOn (Y t) X O') ∧
+      ∀ᶠ x in 𝓝ˢ (ι '' closedBall 0 1), Y 1 x = Y' x := by
+  classical
+  have := hW.isProperMap.sigmaCompactSpace
+  have := ChartedSpace.secondCountable_of_sigmaCompact E M
+  have hωn := hW.isSymplectic.isNondegenerate
+  have hXs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X) := hW.contMDiff_field
+  set Δ := ι '' closedBall (0 : F) 1
+  have hΔc : IsCompact Δ := (isCompact_closedBall 0 1).image hι.isEmbedding.continuous
+  -- Near `Δ`, `X' - X` is the Hamiltonian field of `H`, with `H` and `dH` zero along `Δ`.
+  obtain ⟨V, hVU, hΔV, H, hHs, hH0, ⟨O₁, hO₁, hΔO₁, hHO₁⟩, hdH⟩ :=
+    hW.isLiouvilleVectorField.exists_eval₂_sub_eq_mvfderiv_opens_of_eq_image_closedBall
+      hW.isSymplectic.isClosed hXs hX' hX'ω hι hΔ
+      (fun x hx ↦ (hY'X' x (hΔ hx)).symm.trans (hY'Δ x hx)) hO
+      (fun x hx hxO ↦ (hY'X' x hx).symm.trans (hY'O x ⟨hx, hxO⟩))
+  have hHa (x : M) (hx : x ∈ V) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) H x :=
+    (hHs x hx).contMDiffAt (V.isOpen.mem_nhds hx)
+  have hXH (x : M) (hx : x ∈ V) : ω.hamiltonianVectorField H x = Y' x - X x := by
+    refine (SmoothTwoForm.hamiltonianVectorField_eq_iff_of_isInvertible_flat
+      (hωn.isInvertible_flat x)).2 fun w ↦ ?_
+    rw [SmoothBundleForm.eval₂_sub_left, hY'X' x (hVU hx), hdH x hx w]
+  -- The metric of a compatible almost complex structure, for which `‖X_φ‖ = ‖dφ‖`.
+  obtain ⟨J, hJ⟩ := hωn.exists_compatible
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨hJ.metric.toRiemannianMetric⟩
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) (⊤ : ℕ∞) E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+    Bundle.instIsContMDiffRiemannianBundle hJ.metric
+  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E)) (n := (⊤ : ℕ∞))
+    (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+  -- Along `Δ`, small perturbations of convex combinations of `X` and `Y'` stay gradient-like.
+  obtain ⟨V₃, hV₃, hΔV₃, ε, hε, hgl⟩ :=
+    exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add hΔc hO₁ hJ.metric
+      (fun x _ ↦ hW.isGradientLike.isGradientLikeAt x) hY'f
+      (fun x _ ↦ (hW.isGeneralizedMorse.contMDiff x).of_le (by simp))
+      (fun x hx ↦ hcrit x ⟨hx.1, fun hxO ↦ hx.2 (hΔO₁ ⟨hx.1, hxO⟩)⟩)
+  -- A cut-off `β`, equal to `1` near `Δ`, with `|H| ‖dβ‖ ≤ ε`.
+  have hΔW : Δ ⊆ V ∩ V₃ ∩ (O₁ ∪ Lᶜ) := fun x hx ↦ by
+    refine ⟨⟨hΔV hx, hΔV₃ hx⟩, ?_⟩
+    by_cases hxL : x ∈ L
+    exacts [Or.inl (hΔO₁ ⟨hx, hLO hxL⟩), Or.inr hxL]
+  obtain ⟨β, hβs, hβI, hβ1, hβc, hβW, hβH⟩ :=
+    hΔc.exists_cutoff_of_mfderiv_eq_zero V.isOpen hΔV (hHs.of_le (by simp))
+      (fun x hx ↦ (hH0 x hx).1)
+      (fun x hx ↦ mvfderiv_eq_zero_iff.1 (hH0 x hx).2) hε
+      ((V.isOpen.inter hV₃).inter (hO₁.union hL.isClosed.isOpen_compl)) hΔW
+  have hβV {x : M} (hx : x ∈ tsupport β) : x ∈ V := (hβW hx).1.1
+  have hβa (x : M) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) β x := (hβs x).mdifferentiableAt (by simp)
+  have hGs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (β * H) := contMDiff_of_tsupport fun x hx ↦
+    (hβs x).mul (hHa x (hβV (tsupport_mul_subset_left hx)))
+  -- The Hamiltonian field `Z` of `β H`: zero off the support of `β`, and
+  -- `β (Y' - X) + H X_β` on `V`.
+  set Z := ω.hamiltonianVectorField (β * H) with hZ
+  have hZoff (x : M) (hx : x ∉ tsupport β) : Z x = 0 :=
+    SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport fun h ↦
+      hx (tsupport_mul_subset_left h)
+  have hYoff (t : ℝ) (x : M) (hx : x ∉ tsupport β) : (X + t • Z) x = X x := by
+    simp [hZoff x hx]
+  have hZV (x : M) (hx : x ∈ V) :
+      Z x = β x • (Y' x - X x) + H x • ω.hamiltonianVectorField β x := by
+    rw [hZ, SmoothTwoForm.hamiltonianVectorField_mul (hβa x)
+      ((hHa x hx).mdifferentiableAt (by simp)), hXH x hx]
+  have hbound (x : M) : ‖H x • ω.hamiltonianVectorField β x‖ ≤ ε := by
+    rw [norm_smul, SmoothTwoForm.norm_hamiltonianVectorField_of_inner_eq hJ.inner_eq_eval₂,
+      Real.norm_eq_abs]
+    rcases eq_or_ne (H x) 0 with h0 | h0
+    · simp [h0, hε.le]
+    have hpos : 0 < |H x| := abs_pos.2 h0
+    rw [mul_comm, ← le_div_iff₀ hpos]
+    refine ContinuousLinearMap.opNorm_le_bound _ (div_nonneg hε.le hpos.le) fun v ↦ ?_
+    rw [div_mul_eq_mul_div, le_div_iff₀ hpos, mul_comm, mvfderiv_apply_eq_mfderiv_apply]
+    have h := hβH x v
+    rw [norm_tangentSpace_vectorSpace] at h
+    exact h
+  -- Every `X + t Z` is gradient-like for `f`.
+  have hYgl (t : unitInterval) : IsGradientLike f (X + (t : ℝ) • Z) := by
+    refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
+    by_cases hx : x ∈ V₃
+    · -- Near `Δ`, `X + t Z = (1 - t β) X + t β Y' + t H X_β`.
+      have hP (y : M) : (t : ℝ) • (Z y - β y • (Y' y - X y)) =
+          if y ∈ V then (t : ℝ) • (H y • ω.hamiltonianVectorField β y) else 0 := by
+        split_ifs with hy
+        · rw [hZV y hy, add_sub_cancel_left]
+        · have hy' : y ∉ tsupport β := fun h ↦ hy (hβV h)
+          rw [hZoff y hy', image_eq_zero_of_notMem_tsupport hy', zero_smul, sub_zero, smul_zero]
+      have := hgl (fun y ↦ (t : ℝ) * β y)
+        (fun y _ ↦ ⟨mul_nonneg (unitInterval.nonneg t) (hβI y).1,
+          (mul_le_of_le_one_left (hβI y).1 (unitInterval.le_one t)).trans (hβI y).2⟩)
+        (fun y ↦ (t : ℝ) • (Z y - β y • (Y' y - X y)))
+        (fun y _ ↦ by
+          rw [hP]
+          split_ifs
+          · rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (unitInterval.nonneg t)]
+            exact (mul_le_of_le_one_left (norm_nonneg _) (unitInterval.le_one t)).trans (hbound y)
+          · simp [hε.le])
+        (fun y hy ↦ by
+          rw [hP]
+          split_ifs
+          · rw [hHO₁ y hy.2, zero_smul, smul_zero]
+          · rfl) x hx
+      convert this using 2 with y
+      simp only [Pi.add_apply, Pi.smul_apply]
+      module
+    · refine (hW.isGradientLike.isGradientLikeAt x).congr_field ?_
+      have hx' : x ∉ tsupport β := fun h ↦ hx (hβW h).1.2
+      filter_upwards [(isClosed_tsupport β).isOpen_compl.mem_nhds hx'] with y hy
+      exact hYoff t y hy
+  refine ⟨fun t ↦ X + (t : ℝ) • Z,
+    hW.isWeinsteinHomotopy_add_smul_hamiltonianVectorField hGs hβc.mul_right hYgl, by simp,
+    ⟨tsupport β, hβc, fun x hx ↦ hVU (hβV hx), fun t ↦ hYoff t⟩,
+    ⟨(tsupport β)ᶜ ∪ (V ∩ O ∩ O₁),
+      (isClosed_tsupport β).isOpen_compl.union ((V.isOpen.inter hO).inter hO₁),
+      fun x hxL ↦ ?_, fun t x hx ↦ ?_⟩, ?_⟩
+  · by_cases hx : x ∈ tsupport β
+    · exact Or.inr ⟨⟨hβV hx, hLO hxL⟩, (hβW hx).2.resolve_right (· hxL)⟩
+    · exact Or.inl hx
+  · rcases hx with hx | ⟨⟨hxV, hxO⟩, hxO₁⟩
+    · exact hYoff t x hx
+    · beta_reduce
+      rw [Pi.add_apply, Pi.smul_apply, hZV x hxV, hY'O x ⟨hVU hxV, hxO⟩, hHO₁ x hxO₁, sub_self,
+        smul_zero, zero_smul, add_zero, smul_zero, add_zero]
+  · -- Near `Δ`, `β = 1`, so `Z = Y' - X` there.
+    filter_upwards [hβ1.eventually_nhdsSet, V.isOpen.mem_nhdsSet.2 hΔV] with x hx hxV
+    have hXβ : ω.hamiltonianVectorField β x = 0 :=
+      SmoothTwoForm.hamiltonianVectorField_eq_zero_of_eventuallyEq hx
+    simp [hZV x hxV, hXβ, hx.self_of_nhds]
 
 end IsWeinsteinStructure
 

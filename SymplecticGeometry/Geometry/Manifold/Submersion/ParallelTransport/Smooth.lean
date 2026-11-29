@@ -476,6 +476,28 @@ theorem contMDiffOn_parallelTransport_param_endTime (hn : 1 ≤ n) (hf : ContMDi
   simp only [mul_zero, add_zero, mul_one, add_sub_cancel] at h
   exact (congrFun h p.2).symm
 
+include hD in
+/-- **Parallel transport is smooth in its starting time.** Let `D` be a `C^n` Ehresmann
+connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of finite-dimensional boundaryless
+Hausdorff manifolds, and `γ` a `C^(n+1)` curve in `B`. The map `(s, x) ↦` transport of `x` along
+`γ` from `s` to `t` is `C^n` on the set of pairs with `f x = γ s`. -/
+theorem contMDiffOn_parallelTransport_startTime (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (t : ℝ) :
+    ContMDiffOn (𝓘(ℝ, ℝ).prod I) I n (fun p : ℝ × P ↦ hD.parallelTransport γ p.1 t p.2)
+      {p | f p.2 = γ p.1} := by
+  -- Transport from `s` to `t` along `γ` is transport from `0` to `1` along
+  -- `u ↦ γ (s + (t - s) * u)`, a family of curves with parameter `s`.
+  have hφ : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, ℝ) (n + 1)
+      fun q : ℝ × ℝ ↦ q.1 + (t - q.1) * q.2 :=
+    contMDiff_fst.add ((contMDiff_const.sub contMDiff_fst).smul contMDiff_snd)
+  have hT := hD.contMDiffOn_parallelTransport_param hn hf hfp isOpen_univ
+    (hγ.comp hφ).contMDiffOn 0 1
+  refine (hT.mono fun p hp ↦ ⟨mem_univ _, by simpa using hp⟩).congr fun p _ ↦ ?_
+  have h := hD.parallelTransport_comp hn hf hfp hγ (φ := fun u ↦ p.1 + (t - p.1) * u)
+    (by fun_prop) 0 1
+  simp only [mul_zero, add_zero, mul_one, add_sub_cancel] at h
+  exact (congrFun h p.2).symm
+
 section FlowLift
 
 include hD in
