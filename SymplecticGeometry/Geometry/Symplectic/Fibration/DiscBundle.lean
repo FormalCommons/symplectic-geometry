@@ -57,6 +57,9 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.isClosed_modelForm`: the model form is closed when `τ` is.
 * `SymplecticGeometry.PowerBundle.mpullback_zeroSection_modelForm`: its pull-back along the zero
   section `TauCeti.ManifoldTotalSpace.zeroSection` is `τ`.
+* `SymplecticGeometry.PowerBundle.mpullback_discBundleZeroSection_modelForm`: likewise, the
+  restriction of the model form to the disc bundle pulls back to `τ` along
+  `discBundleZeroSection IB Q k`.
 * `SymplecticGeometry.PowerBundle.mpullback_fiber_modelForm`: its pull-back along each fibre
   inclusion `z ↦ [q, z]` is the area form of `ℂ`; along the zero section, the model form is thus
   the area form on the normal directions.
@@ -137,7 +140,8 @@ pull-back `d λ₀` at `(φ, ‖v‖)` to the model form at `v`.
 On the disc bundle of area `1/k` the two cases cover every point, and the model form is closed,
 so it is symplectic there by `TauCeti.SmoothForm.IsClosed.isSymplectic_mpullback_subtypeVal`.
 
-The zero section pulls the restricted form back to `τ` (`mpullback_zeroSection_modelForm`),
+The zero section pulls the restricted form back to `τ`
+(`mpullback_discBundleZeroSection_modelForm`),
 which is nondegenerate, so it has symplectic tangent images by Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.isNondegenerate_mpullback_iff`, as in
 `SymplecticGeometry.hasSymplecticTangentImages_of_mpullback_eq_smul_fubiniStudyForm`. The
@@ -444,9 +448,7 @@ section `TauCeti.ManifoldTotalSpace.zeroSection`. -/
 theorem val_discBundleZeroSection_apply (b : B) :
     (discBundleZeroSection IB Q k b : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)) =
       ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) b := by
-  rw [discBundleZeroSection, SmoothEmbedding.val_codRestrict_apply,
-    SmoothEmbedding.transDiffeomorphOfBoundaryless_apply, Bundle.coe_zeroSectionEmbedding,
-    ManifoldTotalSpace.coe_homeomorphDiffeomorph, ManifoldTotalSpace.zeroSection_def]
+  simp [discBundleZeroSection, ManifoldTotalSpace.zeroSection_def]
 
 /-- Followed by the inclusion of the disc bundle, `discBundleZeroSection IB Q k` is the zero section
 `TauCeti.ManifoldTotalSpace.zeroSection`. -/
@@ -454,6 +456,21 @@ theorem val_comp_discBundleZeroSection :
     Subtype.val ∘ discBundleZeroSection IB Q k =
       ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) :=
   funext val_discBundleZeroSection_apply
+
+/-- The restriction of the model form `modelForm k τ hA` to the disc bundle pulls back to `τ`
+along the zero section `discBundleZeroSection IB Q k`. -/
+@[simp]
+theorem mpullback_discBundleZeroSection_modelForm (τ : SmoothForm IB B ℝ 2)
+    {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
+    (hA : IsConnectionForm A) :
+    SmoothForm.mpullback (discBundleZeroSection IB Q k) (discBundleZeroSection IB Q k).contMDiff
+        (SmoothForm.mpullback (Subtype.val : discBundleOpens Q k → _) contMDiff_subtypeVal
+          (modelForm k τ hA)) =
+      τ := by
+  rw [SmoothForm.mpullback_mpullback_of_comp_eq _ _
+    (ManifoldTotalSpace.contMDiff_zeroSection _ _ ℝ IB) contMDiff_id
+    (by rw [val_comp_discBundleZeroSection, Function.id_comp]),
+    SmoothForm.mpullback_id, LinearMap.id_apply, mpullback_zeroSection_modelForm]
 
 variable [∀ b, Nonempty (Q b)]
 
@@ -763,14 +780,9 @@ theorem hasSymplecticTangentImages_discBundleZeroSection (hk : k ≠ 0)
     (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ) :
     SmoothTwoForm.IsNondegenerate.HasSymplecticTangentImages IB
       (isSymplectic_mpullback_subtypeVal_modelForm hk hα hτ hcurv).isNondegenerate
-      (discBundleZeroSection IB Q k) := by
-  refine ((SmoothTwoForm.IsNondegenerate.isNondegenerate_mpullback_iff
-    (discBundleZeroSection IB Q k).contMDiff).1 ?_).1
-  rw [SmoothForm.mpullback_mpullback_of_comp_eq _ _
-    (ManifoldTotalSpace.contMDiff_zeroSection _ _ ℝ IB) contMDiff_id
-    (by rw [val_comp_discBundleZeroSection, Function.id_comp]),
-    SmoothForm.mpullback_id, LinearMap.id_apply, mpullback_zeroSection_modelForm]
-  exact hτ.isNondegenerate
+      (discBundleZeroSection IB Q k) :=
+  ((SmoothTwoForm.IsNondegenerate.isNondegenerate_mpullback_iff
+    (discBundleZeroSection IB Q k).contMDiff).1 (by simpa using hτ.isNondegenerate)).1
 
 end Polar
 
