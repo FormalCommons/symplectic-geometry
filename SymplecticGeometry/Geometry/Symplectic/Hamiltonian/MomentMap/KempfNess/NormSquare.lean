@@ -684,16 +684,13 @@ theorem antitoneOn_polar_symm_fst_inv_mul (h : IsComplexifiedAction C J)
       (hηu : C.polar.symm ((g t)⁻¹ * g' t) = (η, u)) :=
     hasDerivAt_polar_symm_fst_inv_mul hBs hBG (h.moment_toHom_smul hμ) hg hg'
       (mem_interior_iff_mem_nhds.mp ht) hηu
-  refine antitoneOn_of_deriv_nonpos hs
+  refine antitoneOn_of_hasDerivWithinAt_nonpos hs
     ((C.contMDiff_polar_symm_fst_apply B).continuous.comp_continuousOn
       ((contMDiff_mul IC 1).continuous.comp_continuousOn
         (((contMDiff_inv IC 1).continuous.comp_continuousOn hg.continuousOn).prodMk
           hg'.continuousOn)))
-    (fun t ht ↦ (hd ht (Prod.mk.eta ..).symm).differentiableAt.differentiableWithinAt)
-    fun t ht ↦ ?_
-  obtain ⟨η, u, hηu⟩ : ∃ (η : GroupLieAlgebra I G) (u : G),
-      C.polar.symm ((g t)⁻¹ * g' t) = (η, u) := ⟨_, _, (Prod.mk.eta ..).symm⟩
-  rw [(hd ht hηu).deriv]
+    (fun t ht ↦ (hd ht (Prod.mk.eta ..).symm).hasDerivWithinAt) fun t _ ↦ ?_
+  set η : GroupLieAlgebra I G := (C.polar.symm ((g t)⁻¹ * g' t)).1
   -- `⟨μ, η⟩` decreases along `expI (r • η)`, from `r = -1` to `r = 0`.
   have hη := antitone_moment_expI h hμ.toIsMomentMap hgm η
     ((g t)⁻¹ • p) (neg_nonpos.mpr zero_le_one)

@@ -161,7 +161,7 @@ theorem exists_diffeotopy_norm_mextDerivₗ_sub_lt_near_core (hk : 0 < k) {K : S
       (δ := η / 2) (by positivity) (by positivity)
   -- The family `β'` read off `f'`.
   have hf'l : ∀ l, ContDiff ℝ ∞ fun x ↦ f' (l, x) := fun l ↦
-    hf'.comp (contDiff_const.prodMk contDiff_id)
+    hf'.comp (contDiff_prodMk_right _)
   set β' : L → SmoothForm 𝓘(ℝ, (Fin m → ℝ) × (Fin k → ℝ)) ((Fin m → ℝ) × (Fin k → ℝ)) ℝ 1 :=
     fun l ↦ ⟨fun x ↦ f' (l, x), (isSmoothForm_modelSpace_iff.mpr (hf'l l)).mem_smoothBundleForms⟩
   have hBN : B ⊆ N := subset_of_mem_nhdsSet hN
