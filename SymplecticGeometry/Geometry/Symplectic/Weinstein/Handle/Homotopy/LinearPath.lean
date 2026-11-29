@@ -138,9 +138,8 @@ theorem mem_hyperbolicLiouvilleFields_iff_mem_hyperbolicLiouvilleMatrices
     rw [Module.End.spectralSubspace_conj, LinearEquiv.finrank_map_eq]
     exact (ContinuousLinearMap.finrank_stableSubspace_eq_finrank_spectralSubspace h₂).symm.trans h₃
   · rintro ⟨h₁, h₂, h₃⟩
-    have hA : (complexProdEquiv (Fin k) (Fin m)).toLinearEquiv.symm.conj
-        ((complexProdEquiv (Fin k) (Fin m)).toLinearEquiv.conj A) = A := by
-      ext p <;> simp
+    have hA := LinearEquiv.conj_symm_conj (complexProdEquiv (Fin k) (Fin m)).toLinearEquiv
+      (A : _ →ₗ[ℝ] _)
     have h₂' := LinearEquiv.eq_zero_of_conj_apply_eq_neg_smul_of_conj_apply_eq_smul
       (complexProdEquiv (Fin k) (Fin m)).toLinearEquiv.symm h₂
     rw [hA] at h₂'
