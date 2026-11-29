@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import TauCeti.Geometry.Manifold.ContMDiff.Curve
+public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 
 /-!
 # Joining smooth curves end to end
@@ -22,6 +23,12 @@ Hence being joined by a smooth curve is transitive (`TauCeti.exists_contMDiff_cu
 symmetric (`TauCeti.exists_contMDiff_curve_symm`). The concatenation step is the one in the proof
 of Tau Ceti's `TauCeti.exists_contMDiff_curve`, preceded by the flattening.
 
+Two curves `γ₁` and `γ₂` with `γ₁ 1 = γ₂ 0` and `γ₂ 1 = γ₁ 0` form a loop. Their loop
+concatenation `SymplecticGeometry.loopConcat γ₁ γ₂` is Tau Ceti's loopwise concatenation
+`TauCeti.loopwiseTrans` of the two curves, seen as maps on `ℝ × ℝ` that ignore the first
+coordinate: a `1`-periodic curve that runs through `γ₁` and then through `γ₂`, as smooth as they
+are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
+
 ## Main results
 
 * `TauCeti.curveConcat_zero`, `TauCeti.curveConcat_one`: a concatenation of two curves starts
@@ -30,11 +37,15 @@ of Tau Ceti's `TauCeti.exists_contMDiff_curve`, preceded by the flattening.
   ends and concatenated, give a smooth curve.
 * `TauCeti.exists_contMDiff_curve_trans`, `TauCeti.exists_contMDiff_curve_symm`: transitivity and
   symmetry of being joined by a `C^n` curve.
+* `SymplecticGeometry.loopConcat`: the `1`-periodic concatenation of two curves that form a loop,
+  with `loopConcat_periodic`, `loopConcat_zero`, `loopConcat_one`, `eqOn_loopConcat` (on
+  `[0, 1]` it is a concatenation of reparametrizations of `γ₁` and `γ₂`) and
+  `ContMDiff.loopConcat`.
 -/
 
 public section
 
-open Function
+open Function Set
 open scoped Manifold ContDiff
 
 namespace TauCeti
@@ -90,3 +101,71 @@ theorem exists_contMDiff_curve_symm {n : WithTop ℕ∞} {x y : M}
     ?_, ?_⟩ <;> simp [h₀, h₁]
 
 end TauCeti
+
+namespace SymplecticGeometry
+
+open TauCeti
+
+section Loop
+
+variable {X : Type*}
+
+/-- The loop concatenation of two curves `γ₁ γ₂ : ℝ → X`: the `1`-periodic curve that runs
+through `γ₁` over `[0, 1]` and then through `γ₂` over `[0, 1]`. It is Tau Ceti's loopwise
+concatenation `TauCeti.loopwiseTrans` of `γ₁` and `γ₂`, seen as maps `ℝ × ℝ → X` that do not
+depend on the first coordinate, at first coordinate `0`. When `γ₂ 1 = γ₁ 0`, on `[0, 1]` it is the
+concatenation `TauCeti.curveConcat` of reparametrizations of `γ₁` and `γ₂`
+(`SymplecticGeometry.eqOn_loopConcat`). -/
+noncomputable def loopConcat (γ₁ γ₂ : ℝ → X) (t : ℝ) : X :=
+  loopwiseTrans (γ₁ ∘ Prod.snd) (γ₂ ∘ Prod.snd) (0, t)
+
+theorem loopConcat_def (γ₁ γ₂ : ℝ → X) (t : ℝ) :
+    loopConcat γ₁ γ₂ t = loopwiseTrans (γ₁ ∘ Prod.snd) (γ₂ ∘ Prod.snd) (0, t) := (rfl)
+
+/-- The loop concatenation of two curves is `1`-periodic. -/
+theorem loopConcat_periodic (γ₁ γ₂ : ℝ → X) : Periodic (loopConcat γ₁ γ₂) 1 :=
+  fun t ↦ loopwiseTrans_apply_add_one _ _ 0 t
+
+/-- The loop concatenation of two curves starts where the first one starts. -/
+@[simp]
+theorem loopConcat_zero (γ₁ γ₂ : ℝ → X) : loopConcat γ₁ γ₂ 0 = γ₁ 0 := by
+  rw [loopConcat_def, loopwiseTrans_of_le _ _ le_rfl (by norm_num), comp_apply,
+    Real.smoothTransition.zero_of_nonpos (by norm_num)]
+
+/-- The loop concatenation of two curves ends where the first one starts. -/
+@[simp]
+theorem loopConcat_one (γ₁ γ₂ : ℝ → X) : loopConcat γ₁ γ₂ 1 = γ₁ 0 :=
+  (loopConcat_periodic γ₁ γ₂).eq.trans (loopConcat_zero γ₁ γ₂)
+
+/-- For two curves with `γ₂ 1 = γ₁ 0`, on `[0, 1]` their loop concatenation is the concatenation
+of `γ₁ ∘ fun r ↦ β (2 r - 1)` and `γ₂ ∘ fun r ↦ β (2 r)`, where `β = Real.smoothTransition`. -/
+theorem eqOn_loopConcat {γ₁ γ₂ : ℝ → X} (h : γ₂ 1 = γ₁ 0) :
+    EqOn (loopConcat γ₁ γ₂)
+      (curveConcat (γ₁ ∘ fun r ↦ Real.smoothTransition (2 * r - 1))
+        (γ₂ ∘ fun r ↦ Real.smoothTransition (2 * r))) (Icc 0 1) := by
+  rintro t ⟨ht₀, ht₁⟩
+  rcases ht₁.lt_or_eq with ht₁ | rfl
+  · rcases le_or_gt t 2⁻¹ with ht | ht
+    · rw [loopConcat_def, loopwiseTrans_of_le _ _ ht₀ (by simpa using ht), curveConcat_of_le ht,
+        comp_apply, comp_apply]
+      ring_nf
+    · rw [loopConcat_def, loopwiseTrans_of_lt _ _ (by simpa using ht) ht₁, curveConcat_of_lt ht,
+        comp_apply, comp_apply]
+      ring_nf
+  · rw [loopConcat_one, curveConcat_one, comp_apply,
+      Real.smoothTransition.one_of_one_le (by norm_num), h]
+
+end Loop
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] {n : ℕ∞}
+
+/-- The loop concatenation of two `C^n` curves `γ₁` and `γ₂` with `γ₁ 1 = γ₂ 0` and
+`γ₂ 1 = γ₁ 0` is `C^n`. -/
+theorem _root_.ContMDiff.loopConcat {γ₁ γ₂ : ℝ → M} (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) I n γ₁)
+    (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) I n γ₂) (h₁ : γ₁ 1 = γ₂ 0) (h₂ : γ₂ 1 = γ₁ 0) :
+    ContMDiff 𝓘(ℝ, ℝ) I n (loopConcat γ₁ γ₂) :=
+  (contMDiff_loopwiseTrans (hγ₁.comp contDiff_snd.contMDiff) (hγ₂.comp contDiff_snd.contMDiff)
+    (fun _ ↦ h₁) fun _ ↦ h₂).comp (contDiff_const.prodMk contDiff_id).contMDiff
+
+end SymplecticGeometry
