@@ -101,14 +101,10 @@ which is smooth with onto derivative.
   `Bundle.Trivialization.contMDiffOn_compHomeomorphOver_symm`: the pull-back of a smooth
   trivialization along a diffeomorphism of total spaces over a diffeomorphism of bases
   (`Bundle.Trivialization.compHomeomorphOver`) is smooth, with smooth inverse.
-* `Bundle.Trivialization.contMDiffOn_disjointUnion` and
-  `Bundle.Trivialization.contMDiffOn_disjointUnion_symm`: Mathlib's gluing
-  `Bundle.Trivialization.disjointUnion` of two trivializations with disjoint base sets is `C^n`
-  on its source, with `C^n` inverse on its target, when both pieces are.
 * `Bundle.Trivialization.contMDiffOn_glueOfEqOn` and
-  `Bundle.Trivialization.contMDiffOn_glueOfEqOn_symm`: the same holds for the gluing
+  `Bundle.Trivialization.contMDiffOn_glueOfEqOn_symm`: the gluing
   `Bundle.Trivialization.glueOfEqOn` of two trivializations over open sets on whose overlap they
-  agree.
+  agree is `C^n` on its source, with `C^n` inverse on its target, when both pieces are.
 * `Bundle.Trivialization.contMDiffOn_restrOpen` and
   `Bundle.Trivialization.contMDiffOn_restrOpen_symm`: so is the restriction
   `Bundle.Trivialization.restrOpen` of a trivialization to an open set of the base.
@@ -449,6 +445,20 @@ theorem contMDiff_coordChange
   exact h.congr fun v ↦ by
     rw [comp_apply, fiberInclusionMap_apply, comp_apply, ← e.mk_coordChange e' hb hb' v]
 
+/-- The coordinate change `(b, v) ↦ e.coordChange e' b v` from `e` to `e'` is `C^n` jointly in
+the base point and the fibre point over `(e.baseSet ∩ e'.baseSet) × F`, when the inverse of `e` is
+`C^n` on its target and `e'` is `C^n` on its source. -/
+theorem contMDiffOn_coordChange_uncurry
+    (he : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
+    (he' : ContMDiffOn IM (IB.prod IF) n e' e'.source) :
+    ContMDiffOn (IB.prod IF) IF n (fun q : B × F ↦ e.coordChange e' q.1 q.2)
+      ((e.baseSet ∩ e'.baseSet) ×ˢ univ) := by
+  have hs : (e.baseSet ∩ e'.baseSet) ×ˢ univ ⊆ e.target := fun q hq ↦ e.mem_target.2 hq.1.1
+  refine ((e'.contMDiffOn_snd he').comp (he.mono hs) fun q hq ↦ ?_).congr fun q hq ↦ ?_
+  · rw [mem_preimage, e'.mem_source, e.proj_symm_apply (e.mem_target.2 hq.1.1)]
+    exact hq.1.2
+  · rw [comp_apply, ← e.mk_coordChange e' hq.1.1 hq.1.2]
+
 /-- The coordinate change from `e` to `e'` over a point `b` of both base sets, as a `C^n`
 diffeomorphism of the model fibre, when both trivializations are `C^n` with `C^n` inverses.
 Its underlying homeomorphism is `Bundle.Trivialization.coordChangeHomeomorph`. -/
@@ -763,29 +773,6 @@ theorem contMDiffOn_compHomeomorphOver_symm
   · rw [compHomeomorphOver_symm_apply, comp_apply, comp_apply, Prod.map_apply, id]
 
 end compHomeomorphOver
-
-/-! ### Gluing over disjoint base sets -/
-
-/-- The gluing of two trivializations with disjoint base sets, each `C^n` on its source, is `C^n`
-on its source. -/
-theorem contMDiffOn_disjointUnion (hdisj : Disjoint e.baseSet e'.baseSet)
-    (he : ContMDiffOn IM (IB.prod IF) n e e.source)
-    (he' : ContMDiffOn IM (IB.prod IF) n e' e'.source) :
-    ContMDiffOn IM (IB.prod IF) n (e.disjointUnion e' hdisj) (e.disjointUnion e' hdisj).source := by
-  rw [disjointUnion_source, contMDiffOn_union_iff_of_isOpen e.open_source e'.open_source]
-  exact ⟨he.congr fun _ ↦ disjointUnion_apply_of_mem_left e e' hdisj,
-    he'.congr fun _ ↦ disjointUnion_apply_of_mem_right e e' hdisj⟩
-
-/-- The gluing of two trivializations with disjoint base sets, each with a `C^n` inverse on its
-target, has a `C^n` inverse on its target. -/
-theorem contMDiffOn_disjointUnion_symm (hdisj : Disjoint e.baseSet e'.baseSet)
-    (he : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
-    (he' : ContMDiffOn (IB.prod IF) IM n e'.toOpenPartialHomeomorph.symm e'.target) :
-    ContMDiffOn (IB.prod IF) IM n (e.disjointUnion e' hdisj).toOpenPartialHomeomorph.symm
-      (e.disjointUnion e' hdisj).target := by
-  rw [disjointUnion_target, contMDiffOn_union_iff_of_isOpen e.open_target e'.open_target]
-  exact ⟨he.congr fun _ ↦ disjointUnion_symm_apply_of_mem_left e e' hdisj,
-    he'.congr fun _ ↦ disjointUnion_symm_apply_of_mem_right e e' hdisj⟩
 
 /-! ### Gluing over open sets on whose overlap the trivializations agree -/
 
