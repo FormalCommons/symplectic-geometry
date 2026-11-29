@@ -3480,9 +3480,8 @@ Differential topology and complex analysis only; it waits for no part of
 
 - **Files:** in `Geometry/Symplectic/Fibration/`: `Holonomy.lean`
   (holonomy of a symplectic connection read in a symplectic chart;
-  contractible loops as boundaries of smooth discs; the holonomies along a
-  smooth disc as a symplectic isotopy, the periods of whose velocity are
-  computed from $d\tau$),
+  the holonomies along a smooth disc as a symplectic isotopy, the periods
+  of whose velocity are computed from $d\tau$),
   `Curvature.lean` (the curvature identity
   $\iota(\Omega_\Gamma(v_1,v_2))\tau=d(\tau(v_1^\sharp,v_2^\sharp))-\iota(v_2^\sharp)\iota(v_1^\sharp)d\tau$
   on fibres; the local formula for $\Omega_\Gamma(\partial_i,\partial_j)$),
