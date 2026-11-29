@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 
-import SymplecticGeometry.Analysis.Calculus.FiberRescale
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiberRescale
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
@@ -41,10 +41,10 @@ No star-shapedness of `W` in the variable `r` is needed: away from `r = 0` the q
 smooth multiple of `u`, and near a point `(x₀, 0)` the statement is local. There `u` is read in
 the trivialization of `V` at `g (x₀, 0)` and the chart of `X` at `x₀`, and its Hadamard quotient
 becomes the rescaling `fiberRescale` of that reading in the variable `r` (with the vector `1`),
-which is smooth by Hadamard's lemma with parameters (`contDiffAt_fiberRescale_zero`,
-`Analysis/Calculus/FiberRescale.lean`). The passage to charts follows the proof of
-`SymplecticGeometry.contMDiffOn_vectorBundleRescaledFamily`
-(`Geometry/Manifold/VectorBundle/RescaledFamily.lean`).
+which is smooth by Hadamard's lemma with parameters
+(`Bundle.Trivialization.contDiffAt_fiberRescale_snd_comp`,
+`Geometry/Manifold/VectorBundle/FiberRescale.lean`, which the proof of
+`SymplecticGeometry.contMDiffOn_vectorBundleRescaledFamily` also uses).
 
 ## Main definitions and results
 
@@ -162,49 +162,26 @@ private theorem contMDiffAt_fiberRescale_trivializationAt (hW : IsOpen W)
       (fun p : X × ℝ ↦ fiberRescale (fun q : EX × ℝ ↦ (trivializationAt F V (g (x₀, 0))
         ⟨g ((extChartAt IX x₀).symm q.1, q.2), u ((extChartAt IX x₀).symm q.1, q.2)⟩).2)
         ((extChartAt IX x₀ p.1, (1 : ℝ)), p.2)) (x₀, 0) := by
-  set e := trivializationAt F V (g (x₀, 0))
   set φ := extChartAt IX x₀
-  have hgW : ContinuousOn g W := (FiberBundle.continuous_proj F V).comp_continuousOn hu.continuousOn
   have hn1 : ((n : WithTop ℕ∞) + 1) ≤ ∞ := by exact_mod_cast (le_top : n + 1 ≤ ⊤)
   have : ContMDiffVectorBundle (n + 1) F V IM := ContMDiffVectorBundle.of_le hn1
   -- the chart of `X` at `x₀`, in the first variable
-  set κ : EX × ℝ → X × ℝ := fun q ↦ (φ.symm q.1, q.2) with hκ_def
-  have hκ : ContinuousOn κ (φ.target ×ˢ univ) :=
-    ((continuousOn_extChartAt_symm x₀).comp continuousOn_fst
-      fun q (hq : q ∈ φ.target ×ˢ univ) ↦ hq.1).prodMk
-      continuous_snd.continuousOn
-  -- the open set `D` where the reading is defined
-  set D : Set (EX × ℝ) := ((φ.target ×ˢ univ) ∩ κ ⁻¹' W) ∩ (g ∘ κ) ⁻¹' e.baseSet
-  have hD₁ : IsOpen ((φ.target ×ˢ univ) ∩ κ ⁻¹' W) :=
-    hκ.isOpen_inter_preimage ((isOpen_extChartAt_target x₀).prod isOpen_univ) hW
-  have hD : IsOpen D :=
-    (hgW.comp (hκ.mono inter_subset_left) fun q hq ↦ hq.2).isOpen_inter_preimage hD₁ e.open_baseSet
-  have hf : ContDiffOn ℝ (n + 1) (fun q ↦ (e ⟨g (κ q), u (κ q)⟩).2) D := by
-    refine ContMDiffOn.contDiffOn fun q (hq : q ∈ D) ↦ ?_
-    have hκq : ContMDiffAt 𝓘(ℝ, EX × ℝ) (IX.prod 𝓘(ℝ, ℝ)) (n + 1) κ q :=
-      ((((contMDiffOn_extChartAt_symm x₀).contMDiffAt
-        ((isOpen_extChartAt_target x₀).mem_nhds hq.1.1.1)).of_le hn1).comp q
-          contDiff_fst.contMDiff.contMDiffAt).prodMk contDiff_snd.contMDiff.contMDiffAt
-    exact ((e.contMDiffAt_iff (e.mem_source.2 (show g (κ q) ∈ e.baseSet from hq.2))).1
-      ((hu.contMDiffAt (hW.mem_nhds hq.1.2)).comp q hκq)).2.contMDiffWithinAt
-  have hf0 : ∀ y, (y, (0 : ℝ)) ∈ D → (e ⟨g (κ (y, 0)), u (κ (y, 0))⟩).2 = 0 := fun y hy ↦ by
-    rw [hκ_def]
-    dsimp only
-    rw [hu0 _ hy.1.2]
-    exact (e.linear ℝ hy.2).map_zero
-  have hκ₀ : κ (φ x₀, 0) = (x₀, 0) := by simp [κ, φ]
-  have hD₀ : (φ x₀, (0 : ℝ)) ∈ D := by
-    refine ⟨⟨⟨mem_extChartAt_target x₀, mem_univ _⟩, ?_⟩, ?_⟩
-    · rw [mem_preimage, hκ₀]
-      exact hx₀
-    · rw [mem_preimage, Function.comp_apply, hκ₀]
-      exact mem_baseSet_trivializationAt F V _
+  have hκ : ContMDiffOn 𝓘(ℝ, EX × ℝ) (IX.prod 𝓘(ℝ, ℝ)) (n + 1)
+      (fun q : EX × ℝ ↦ (φ.symm q.1, q.2)) (φ.target ×ˢ univ) := fun q hq ↦
+    (((((contMDiffOn_extChartAt_symm x₀).contMDiffAt
+      ((isOpen_extChartAt_target x₀).mem_nhds hq.1)).of_le hn1).comp q
+        contDiff_fst.contMDiff.contMDiffAt).prodMk
+          contDiff_snd.contMDiff.contMDiffAt).contMDiffWithinAt
+  have hκ₀ : (φ.symm (φ x₀), (0 : ℝ)) = (x₀, 0) := by simp [φ]
   have hκ' : ContMDiffAt (IX.prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, (EX × ℝ) × ℝ) n
       (fun p : X × ℝ ↦ ((φ p.1, (1 : ℝ)), p.2)) (x₀, 0) :=
     ((((contMDiffAt_extChartAt (x := x₀)).of_le (by exact_mod_cast le_top)).comp _
       contMDiffAt_fst).prodMk_space contMDiffAt_const).prodMk_space contMDiffAt_snd
-  exact (contDiffAt_fiberRescale_zero (p := (φ x₀, (1 : ℝ))) hD hf hf0
-    hD₀).contMDiffAt.comp (x₀, 0) hκ'
+  refine ContDiffAt.contMDiffAt ?_ |>.comp (x₀, 0) hκ'
+  exact (trivializationAt F V (g (x₀, 0))).contDiffAt_fiberRescale_snd_comp (q := (φ x₀, 1))
+    ((isOpen_extChartAt_target x₀).prod isOpen_univ) hκ hW hu (fun y _ hy ↦ hu0 _ hy)
+    ⟨mem_extChartAt_target x₀, mem_univ _⟩ (by rwa [hκ₀])
+    (by rw [hκ₀]; exact mem_baseSet_trivializationAt F V _)
 
 /-- Near a point `(x₀, 0)` of `W`, read in the trivialization of `V` at `g (x₀, 0)` and the chart
 of `X` at `x₀`, the Hadamard quotient is the rescaling `fiberRescale` of the reading of `u`, and
