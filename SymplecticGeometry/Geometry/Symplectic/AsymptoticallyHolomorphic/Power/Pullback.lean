@@ -6,12 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap.Basic
 public import TauCeti.Topology.VectorBundle.Associated.Pullback
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
-import TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic
+public import TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.Pullback.Section
 
 /-!
 # The connection on the powers of a pulled-back circle bundle
@@ -27,17 +28,18 @@ the power connection of the pulled-back form.
 
 The proof reads both sides in the preferred local section `τ` of `P` at `f b`. A section `u` of
 `PowerBundle P k` along `f` reads `[τ ∘ f, g]` near `b`, for `g` its coordinate
-(`TauCeti.Manifold.sectionCoord`); the section `τ ∘ f` of `f *ᵖ P` is smooth near `b`, and
-pulls `f^* α` back to `f^* (τ^* α)`, so the local formula `powerConnection_apply_frame` gives
-`[τ (f b), dg + i k (τ^* α)(df ·) g(b)]` on the left. On the right, `alongMap` is the derivative
-of `g` plus the Christoffel form of `D_k` in the preferred frame at `f b`, which is the same
-`i k τ^* α` (`SymplecticGeometry.christoffelForm_powerConnection`).
+(`TauCeti.Manifold.sectionCoord`); the section `τ ∘ f` of `f *ᵖ P` is smooth near `b`
+(`TauCeti.ManifoldTotalSpace.contMDiffOn_pullback_comp`), and pulls `f^* α` back to `f^* (τ^* α)`
+(`TauCeti.ManifoldTotalSpace.mpullback_mpullback_pullbackLift`), so the local formula
+`powerConnection_apply_frame` gives `[τ (f b), dg + i k (τ^* α)(df ·) g(b)]` on the left. On the
+right, `alongMap` is the derivative of `g` plus the Christoffel form of `D_k` in the preferred frame
+at `f b`, which is the same `i k τ^* α` (`SymplecticGeometry.christoffelForm_powerConnection`).
 
 For a section `u₀` of `PowerBundle P k` differentiable at `f b`, Tau Ceti's
 `CovariantDerivative.alongMap_pullback` then gives the naturality of the connection covector of
 `UnitFrame.lean`: the covector of the pulled-back section at `b` is that of `u₀` at `f b`
 composed with `mfderiv f b`, since the comparison preserves the real inner product of the fibres
-(`TauCeti.AssociatedBundle.inner_pullbackContinuousLinearEquiv`).
+(`TauCeti.AssociatedBundle.inner_pullbackEquiv`).
 
 ## Main results
 
@@ -109,18 +111,13 @@ theorem pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift
       show g y = _ from sectionCoord_apply (𝕜 := ℝ) (F := PowerModel k) (f : B' → B) u y₀ y,
       e₀.continuousLinearMapAt_apply_of_mem ℝ (heU ▸ hy)]
     exact (e₀.symm_apply_apply_mk (heU ▸ hy) (u y)).symm
+  -- The section `τ`, in the charted total space, is the preferred local section of `P` at `y₀`.
+  have hτ : (fun x ↦ ManifoldTotalSpace.homeomorph Circle P ⟨x, τ x⟩) =
+      manifoldLocalSection Circle P y₀ :=
+    funext fun x ↦ (PrincipalBundle.manifoldLocalSection_def Circle P y₀ x).symm
   -- The section `τ ∘ f` of `f *ᵖ P` is smooth over `f ⁻¹' U`.
-  have hσ : ContMDiffOn IB' (IB'.prod (𝓡 1)) ∞
-      (fun y ↦ ManifoldTotalSpace.homeomorph Circle ((f : B' → B) *ᵖ P)
-        ⟨y, (τ (f y) : ((f : B' → B) *ᵖ P) y)⟩) ((f : B' → B) ⁻¹' U) := by
-    intro y hy
-    refine (ManifoldTotalSpace.contMDiffWithinAt_pullback_iff f (f.contMDiff _)).2
-      ⟨contMDiffWithinAt_id, ?_⟩
-    simp only [Pullback.lift_mk]
-    simpa only [Function.comp_def, PrincipalBundle.manifoldLocalSection_def] using
-      ((PrincipalBundle.contMDiffOn_manifoldLocalSection (IB := IB) (IG := 𝓡 1) (n := ∞)
-      y₀) _ hy).comp y (f.contMDiff y).contMDiffWithinAt
-      (Set.mapsTo_preimage _ _)
+  have hσ := ManifoldTotalSpace.contMDiffOn_pullback_comp f f.contMDiff (s := τ)
+    (hτ ▸ PrincipalBundle.contMDiffOn_manifoldLocalSection (IB := IB) (IG := 𝓡 1) (n := ∞) y₀)
   have hb : b ∈ (f : B' → B) ⁻¹' U := hy₀
   have hUf : IsOpen ((f : B' → B) ⁻¹' U) := hU.preimage f.contMDiff.continuous
   -- The left side, by the local formula in the section `τ ∘ f` of `f *ᵖ P`.
@@ -131,35 +128,14 @@ theorem pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift
         rw [hug y hy]
         exact AssociatedBundle.pullbackEquiv_symm_mk (F := PowerModel k) f y _ _)) v
   -- The pull-back of `f^* α` along `τ ∘ f` is the pull-back of `τ^* α` along `f`.
-  have hlift : (fun z : ManifoldTotalSpace Circle ((f : B' → B) *ᵖ P) ↦
-        ManifoldTotalSpace.homeomorph Circle P
-          (Pullback.lift f ((ManifoldTotalSpace.homeomorph Circle ((f : B' → B) *ᵖ P)).symm z))) ∘
-      (fun y ↦ ManifoldTotalSpace.homeomorph Circle ((f : B' → B) *ᵖ P)
-        ⟨y, (τ (f y) : ((f : B' → B) *ᵖ P) y)⟩) =
-      manifoldLocalSection Circle P y₀ ∘ f := by
-    funext y
-    simp [PrincipalBundle.manifoldLocalSection_def, τ]
-  have hA : TauCeti.mpullback IB' (IB'.prod (𝓡 1))
-      (fun y ↦ ManifoldTotalSpace.homeomorph Circle ((f : B' → B) *ᵖ P)
-        ⟨y, (τ (f y) : ((f : B' → B) *ᵖ P) y)⟩)
-      (SmoothForm.mpullback _
-        (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α).val b ![v] =
-      TauCeti.mpullback IB (IB.prod (𝓡 1)) (manifoldLocalSection Circle P y₀) α.val y₀
-        ![mfderiv IB' IB f b v] := by
-    rw [SmoothForm.coe_mpullback, ← mpullback_comp_at
-        ((hσ.contMDiffAt (hUf.mem_nhds hb)).mdifferentiableAt (by simp))
-        ((ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff).mdifferentiableAt
-          (by simp)), hlift, mpullback_comp_at ((f.contMDiff b).mdifferentiableAt (by simp))
-        ((PrincipalBundle.contMDiffAt_manifoldLocalSection (IB := IB) (IG := 𝓡 1) (n := ∞)
-          y₀).mdifferentiableAt (by simp)), mpullback_apply]
-    congr 1
-    ext i
-    fin_cases i
-    simp
   rw [hL, CovariantDerivative.alongMap_apply, christoffelForm_powerConnection,
     powerConnectionForm_apply, hug b hy₀, Trivialization.symmL_apply _ hy₀e,
     AssociatedBundle.trivializationAt_symm_eq_mk hy₀, ← AssociatedBundle.mk_smul_scalar,
-    ← AssociatedBundle.mk_add, hA,
+    ← AssociatedBundle.mk_add, SmoothForm.coe_mpullback,
+    ManifoldTotalSpace.mpullback_mpullback_pullbackLift f (f.contMDiff.of_le (by simp))
+      (hτ ▸ (PrincipalBundle.contMDiffAt_manifoldLocalSection (IB := IB) (IG := 𝓡 1) (n := 1)
+        y₀)),
+    mpullback_apply_one, hτ,
     AssociatedBundle.pullbackContinuousLinearEquiv_apply (F := PowerModel k),
     AssociatedBundle.pullbackEquiv_mk (F := PowerModel k)]
 
@@ -188,7 +164,9 @@ theorem connectionCovector_mpullback_pullbackLift (hα : IsCircleConnectionForm 
         (F := PowerModel k) ℂ f b).symm (u₀ (f b))) = u₀ (f b) :=
     ContinuousLinearEquiv.apply_symm_apply _ _
   rw [connectionCovector_apply, connectionCovector_apply,
-    ← AssociatedBundle.inner_pullbackContinuousLinearEquiv (𝕜 := ℂ) f b, map_smul,
+    ← AssociatedBundle.inner_pullbackEquiv f b,
+    ← AssociatedBundle.pullbackContinuousLinearEquiv_apply (𝕜 := ℂ) f b,
+    ← AssociatedBundle.pullbackContinuousLinearEquiv_apply (𝕜 := ℂ) f b, map_smul,
     pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift k f hα hg,
     he, CovariantDerivative.alongMap_pullback _ _ hf hu₀, ContinuousLinearMap.comp_apply]
   -- The two sides differ only in the instances of the fibre at `f b`, seen as a fibre of the
