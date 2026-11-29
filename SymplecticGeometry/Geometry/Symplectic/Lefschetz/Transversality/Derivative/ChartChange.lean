@@ -69,8 +69,9 @@ to `s + t`. The second half of the predicate is the first one for the swapped pa
 The unitary frames cancel in the quotient, so the readings of the pencil quotient in the charts
 centred at `x` and `y` differ by the transition `τ` between them
 (`SymplecticGeometry.RescaledUnitaryCharts.quotientReading_eventuallyEq_comp_chartTransition`),
-so differentiability of the reading moves along `τ`
-(`RescaledUnitaryCharts.differentiableAt_quotientReading_of_mem_chartTransition_source`).
+so differentiability and smoothness of the reading move along `τ`
+(`RescaledUnitaryCharts.differentiableAt_quotientReading_of_mem_chartTransition_source`,
+`RescaledUnitaryCharts.contDiffAt_quotientReading_of_mem_chartTransition_source`).
 Let `q` be the reading in the chart at `x`, `z` a point with `‖z‖ ≤ 1` and
 `y = (D.chart k x)⁻¹ z`. Through the transition `τ'` from the chart at `x` to that at `y`,
 which sends `z` to `0`, the derivative `dq_z` is `dq^y_0 ∘ dτ'_z`, and `dτ'_z` is complex
@@ -376,6 +377,18 @@ theorem differentiableAt_quotientReading_of_mem_chartTransition_source {k : ℕ}
   (hq.comp w (D.differentiableAt_chartTransition hw)).congr_of_eventuallyEq
     (D.quotientReading_eventuallyEq_comp_chartTransition s hw)
 
+/-- **Smoothness of the quotient reading moves along the transition.** At a point `w` of the
+source of the transition `τ` from the chart centred at `y` to the chart centred at `x`, if the
+reading of the pencil quotient in the chart at `x` is `C^n` at `τ w`, then its reading in the
+chart at `y` is `C^n` at `w`. -/
+theorem contDiffAt_quotientReading_of_mem_chartTransition_source {n : ℕ∞} {k : ℕ} {x y : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {w : StdSpace ι}
+    (hw : w ∈ (D.chartTransition k x y).source)
+    (hq : ContDiffAt ℝ n (D.quotientReading k x s) (D.chartTransition k x y w)) :
+    ContDiffAt ℝ n (D.quotientReading k y s) w :=
+  (hq.comp w (D.contDiffAt_chartTransition hw)).congr_of_eventuallyEq
+    (D.quotientReading_eventuallyEq_comp_chartTransition s hw)
+
 /-- **The flat `∂` of the quotient reading under a change of chart.** At a point `w` of the source
 of the transition `τ` from the chart centred at `y` to the chart centred at `x`, where the reading
 `q` of the pencil quotient in the chart at `x` is differentiable at `τ w`, the flat `∂` of the
@@ -542,12 +555,8 @@ theorem exists_norm_quotientDel_le_norm_quotientDelReading_chart_symm_zero [Deci
     (hq.differentiableAt one_ne_zero)
   -- The vector of Wirtinger derivatives has the norm of the flat `∂` of `q` at `z`.
   have hlhs : ‖quotientDel (r₁ ∘ e) (r₀ ∘ e) (e.symm z)‖ = ‖flatDel q z‖ := by
-    have hJ₀ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
-      stdComplexStructureCLM_comp_self (fderiv ℝ q z)
-    rw [← flatDel_eq, coe_stdComplexStructureCLM] at hJ₀
     rw [quotientDel_comp_complexToRealEuclideanIsometry, ← hqfun, Function.comp_apply,
-      Function.comp_apply, LinearIsometryEquiv.apply_symm_apply,
-      norm_stdFrameCoords_of_isComplexLinear hJ₀]
+      Function.comp_apply, LinearIsometryEquiv.apply_symm_apply, norm_stdFrameCoords_flatDel]
   rw [hlhs, D.norm_quotientDelReading_zero_eq_norm_flatDel hk]
   have hC₁ : √2 ≤ C := le_max_left _ _
   have hC₂ : Q * C₀ ≤ C := le_max_right _ _
@@ -957,10 +966,8 @@ theorem exists_norm_wirtingerDeriv_quotientDel_le [I.Boundaryless] [DecidableEq 
     norm_complexLinearPartContinuousLinearMap_le (fun v ↦ by simp [J₀, norm_stdComplexStructure])
       (fun w ↦ by simp) L
   -- The reading of the quotient in the chart at `y` is `C²` at `0`.
-  have hqy : ContDiffAt ℝ 2 (D.quotientReading k y s) 0 := by
-    refine ContDiffAt.congr_of_eventuallyEq ?_
-      (D.quotientReading_eventuallyEq_comp_chartTransition s h0)
-    exact (hτ0 ▸ hq).comp 0 (D.contDiffAt_chartTransition h0)
+  have hqy : ContDiffAt ℝ 2 (D.quotientReading k y s) 0 :=
+    D.contDiffAt_quotientReading_of_mem_chartTransition_source h0 (hτ0 ▸ hq)
   -- The two transitions, and the structures.
   have hTS : T ∘L S = ContinuousLinearMap.id ℝ (StdSpace ι) := by
     have h := D.fderiv_chartTransition_comp_fderiv_chartTransition hzs

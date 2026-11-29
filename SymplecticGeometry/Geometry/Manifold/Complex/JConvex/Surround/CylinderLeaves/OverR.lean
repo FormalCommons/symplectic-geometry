@@ -90,7 +90,9 @@ inverse.
   (`SymplecticGeometry.isConvexShapeOverRAt_max_leafOverR_of_apply_lt`), and has the slope of
   the leaf over `R` (`SymplecticGeometry.deriv_max_leafOverR_of_apply_lt`),
   which is `(∂ψ/∂r (u, r))⁻¹ > 0` (`SymplecticGeometry.deriv_leafOverR_of_apply_lt`,
-  `SymplecticGeometry.deriv_max_leafOverR_pos_of_apply_lt`).
+  `SymplecticGeometry.deriv_max_leafOverR_pos_of_apply_lt`). Read the other way, a slope at most
+  `m` of the leaf over `R` at the heights of `(ψ u rₐ, ψ u r₂]` gives `m⁻¹ ≤ ∂ψ/∂r` on `(rₐ, r₂]`
+  (`SymplecticGeometry.inv_le_deriv_of_deriv_leafOverR_le`).
 * `SymplecticGeometry.contDiffAt_isConvexShapeAt_deriv_pos_of_eq_gluedLeafFamily`: a family
   with the conclusions of `exists_smoothed_gluedLeafFamily` that keeps the glued family on the
   leaves `u ≤ u₃''`, for `u₃' < u₃'' < -ℓ₃²`, satisfies these hypotheses with `u₀ = -64 δ²` and
@@ -496,6 +498,27 @@ theorem deriv_leafOverR_of_apply_lt (hδ : δ ≤ rₐ) {u R : ℝ}
   obtain ⟨r, hr, hr', rfl, he⟩ := exists_lt_apply_eq_leafOverR_of_apply_lt hδ hconv hψc htop hR
   rw [he]
   exact deriv_leafOverR_of_contDiffAt hconv hr' (hs r hr)
+
+/-- **A slope bound over `R` is a slope bound below for the leaf.** Let the leaf `ψ u` be as in
+`exists_lt_apply_eq_leafOverR_of_apply_lt`, `C¹` at every radius above `rₐ`, and let the leaf
+over `R`, `leafOverR ψ δ rₐ u₃' u`, have slope at most `m` at the heights of `(ψ u rₐ, ψ u r₂]`.
+Then `m⁻¹ ≤ ∂ψ/∂r (u, r)` for `r ∈ (rₐ, r₂]`. -/
+theorem inv_le_deriv_of_deriv_leafOverR_le (hδ : δ ≤ rₐ) {u m r₂ r : ℝ}
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hψc : ContinuousWithinAt (ψ u) (Ici rₐ) rₐ) (htop : Tendsto (ψ u) atTop atTop)
+    (hs : ∀ r, rₐ < r → ContDiffAt ℝ 1 (ψ u) r)
+    (hd : ∀ R, ψ u rₐ < R → R ≤ ψ u r₂ → deriv (leafOverR ψ δ rₐ u₃' u) R ≤ m)
+    (hr : r ∈ Ioc rₐ r₂) : m⁻¹ ≤ deriv (ψ u) r := by
+  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
+  have hconv' : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r' := fun r' h ↦ hconv r' (hκ.trans_lt h)
+  have hmono := strictMonoOn_Ici_of_isConvexShapeAt
+    (IsConvexShapeAt.continuousOn_Ici hconv' hψc) hconv'
+  have hR : ψ u rₐ < ψ u r := hmono (mem_Ici.2 le_rfl) (mem_Ici.2 hr.1.le) hr.1
+  have h := hd (ψ u r) hR
+    (hmono.monotoneOn (mem_Ici.2 hr.1.le) (mem_Ici.2 (hr.1.le.trans hr.2)) hr.2)
+  rw [deriv_leafOverR_of_apply_lt hδ hconv hψc htop hs hR,
+    leafOverR_apply_apply hconv (hκ.trans_lt hr.1)] at h
+  exact inv_le_of_inv_le₀ (hconv' r hr.1).deriv_pos h
 
 /-- **The slope of one clamped leaf over `R` past `ψ u rₐ`.** Under the hypotheses of
 `deriv_leafOverR_of_apply_lt`, at every height `R > ψ u rₐ` the clamped leaf

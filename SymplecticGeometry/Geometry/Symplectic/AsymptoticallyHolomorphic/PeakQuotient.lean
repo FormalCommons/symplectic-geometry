@@ -166,8 +166,7 @@ theorem mul_sub_le_norm_modelDel_mul_gaussian {q : StdSpace ι → ℂ} {z : Std
   have h1 : ‖q z • gaussianConnectionForm z‖ ≤ ‖z‖ * ‖q z‖ / 2 := by
     rw [norm_smul, mul_comm, mul_div_right_comm]
     exact mul_le_mul_of_nonneg_right (norm_gaussianConnectionForm_le z) (norm_nonneg _)
-  have h2 := norm_sub_norm_le (flatDel q z) (-(q z • gaussianConnectionForm z))
-  rw [norm_neg, sub_neg_eq_add] at h2
+  have h2 := norm_sub_le_norm_add (flatDel q z) (q z • gaussianConnectionForm z)
   linarith
 
 /-- **An upper bound on the model connection of a product with the Gaussian.** For `q`

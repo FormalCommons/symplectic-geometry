@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axioms
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 public import TauCeti.Geometry.Manifold.DeRham.Circle
@@ -17,10 +18,12 @@ import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.Instances.EuclideanProd
+import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import TauCeti.Geometry.Manifold.Degree.Homological
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 import TauCeti.Geometry.Manifold.Instances.EuclideanProd
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 
 /-!
 # The torus and maps to it
@@ -42,7 +45,11 @@ sends to `(a, 0)` and a vector `w` that it sends to `(0, b)` give
 
 The two projections `torus → Circle` are smooth, and so is the pair `x ↦ (f x, g x)` of smooth
 maps `f g : M → Circle`, as a map into the torus
-(`SymplecticGeometry.ClosedConnectedOrientedSurface.contMDiff_prodMk_torus`). The last section
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.contMDiff_prodMk_torus`). For `n ≠ 0`, the
+power map `w ↦ w ^ n` of the torus is a local diffeomorphism
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.isLocalDiffeomorph_npow_torus`): in the product
+charts it is the product of the power maps of the circles, `Circle.isLocalDiffeomorph_npow`
+(`Instances/Sphere.lean`), by Tau Ceti's `IsLocalDiffeomorph.prodMap`. The last section
 maps every closed connected oriented surface of positive genus onto the torus with degree `±1`.
 
 ## Other models of the torus
@@ -103,10 +110,10 @@ local instance instIsManifoldTorusChartedSpace (r : WithTop ℕ∞) :
   isManifold_prodEuclideanChartedSpace (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle) r
 
 /-- The identity of `Circle × Circle`, from the charts `TauCeti.torusChartedSpace` to Mathlib's
-product charts, as a diffeomorphism. -/
-private abbrev torusProdDiffeomorph :
-    (Circle × Circle) ≃ₘ^∞⟮𝓡 2, (𝓡 1).prod (𝓡 1)⟯ (Circle × Circle) :=
-  prodEuclideanDiffeomorph (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle) ∞
+product charts, as a `C^m` diffeomorphism. -/
+private abbrev torusProdDiffeomorph (m : ℕ∞ω) :
+    (Circle × Circle) ≃ₘ^m⟮𝓡 2, (𝓡 1).prod (𝓡 1)⟯ (Circle × Circle) :=
+  prodEuclideanDiffeomorph (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle) m
 
 /-- The **area form** `pr₁^* dθ ∧ pr₂^* dθ` of the torus `Circle × Circle`, charted by
 `TauCeti.torusChartedSpace`: the wedge of the pull-backs of the angular form
@@ -148,9 +155,9 @@ theorem torusAreaForm_ne_zero (x : Circle × Circle) : torusAreaForm x ≠ 0 := 
     rfl
   obtain ⟨a, ha⟩ := hθ x.1
   obtain ⟨b, hb⟩ := hθ x.2
-  set D := mfderiv (𝓡 2) ((𝓡 1).prod (𝓡 1)) torusProdDiffeomorph x
+  set D := mfderiv (𝓡 2) ((𝓡 1).prod (𝓡 1)) (torusProdDiffeomorph ∞) x
   have hsurj : Function.Surjective D := by
-    have h := (torusProdDiffeomorph.mfderivToContinuousLinearEquiv (by simp) x).surjective
+    have h := ((torusProdDiffeomorph ∞).mfderivToContinuousLinearEquiv (by simp) x).surjective
     rwa [← ContinuousLinearEquiv.coe_coe, Diffeomorph.mfderivToContinuousLinearEquiv_coe] at h
   obtain ⟨u, hu⟩ := hsurj (a, 0)
   obtain ⟨w, hw⟩ := hsurj (0, b)
@@ -200,6 +207,25 @@ theorem contMDiff_fst_torus {n : WithTop ℕ∞} : ContMDiff (M := torus) (𝓡 
 /-- The second projection of the torus onto the circle is `C^n`. -/
 theorem contMDiff_snd_torus {n : WithTop ℕ∞} : ContMDiff (M := torus) (𝓡 2) (𝓡 1) n Prod.snd :=
   contMDiff_snd_torusChartedSpace
+
+/-- The power map `w ↦ w ^ n` of the torus, for `n ≠ 0`, is a `C^m` local diffeomorphism. -/
+theorem isLocalDiffeomorph_npow_torus {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :
+    IsLocalDiffeomorph (M := torus) (N := torus) (𝓡 2) (𝓡 2) m
+      (fun w : Circle × Circle ↦ w ^ n) := by
+  -- In the product charts it is the product of the power maps of the two circles.
+  let D := torusProdDiffeomorph m
+  have hprod := (Circle.isLocalDiffeomorph_npow (m := m) hn).prodMap
+    (Circle.isLocalDiffeomorph_npow hn)
+  have heq : (fun w : Circle × Circle ↦ w ^ n) = D.symm ∘ Prod.map (· ^ n) (· ^ n) ∘ D := by
+    have h₁ :=
+      coe_prodEuclideanDiffeomorph (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle) m
+    have h₂ :=
+      coe_prodEuclideanDiffeomorph_symm (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle) m
+    funext w
+    simp only [D, Function.comp_apply, h₁, h₂, id, Prod.map, Prod.pow_def]
+  rw [heq]
+  exact fun x ↦ ((D.isLocalDiffeomorph x).comp (hg := hprod _)).comp
+    (hg := D.symm.isLocalDiffeomorph _)
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] {n : WithTop ℕ∞}

@@ -101,11 +101,14 @@ sequence the bounds at the centres become bounds on balls of fixed radius.
   for an asymptotically holomorphic sequence and a fixed radius `R`, there is `C ≥ 0` such that
   for large `k` the readings and `∂̄` readings are smooth on the ball of radius `R` of every
   chart, with `r`-jet norms at most `C` and `C * k ^ (-1/2)`.
+* `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_norm_reading_sub_reading_le`:
+  for an asymptotically holomorphic sequence `s` and a radius `R` there is `B ≥ 0` such that for
+  large `k` the reading `f` of `s k` in every chart satisfies `‖f z - f w‖ ≤ B * ‖z - w‖` on the
+  ball of radius `R`, by the previous bound for `r = 1` and the mean value inequality.
 * `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`:
   for an asymptotically holomorphic sequence `s` and `η > 0` there is `R > 0` such that for
   large `k`, at every centre `y` with `η ≤ ‖s k y‖`, the reading of `s k` has norm at least
-  `η / 2` on the ball of radius `R`, by the previous bound for `r = 3` and the mean value
-  inequality.
+  `η / 2` on the ball of radius `R`, by the previous bound.
 
 ## References
 
@@ -706,6 +709,29 @@ theorem IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le [T2Space M] [I.Bo
           gcongr; exact hDJy.trans (by gcongr; exact le_abs_self _)
       _ = C * |Cs| * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
 
+/-- **The readings of an asymptotically holomorphic sequence are uniformly Lipschitz on a ball
+of fixed radius.** Let `M` be a Hausdorff boundaryless manifold with the metric
+`g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form and `ρ₀ > 0`. For an
+asymptotically holomorphic sequence `s` and a radius `R` there is `B ≥ 0` such that, for `k`
+large, every centre `y` and all `z`, `w` in the open ball of radius `R`, the reading `f` of
+`s k` in the chart centred at `y` satisfies `‖f z - f w‖ ≤ B * ‖z - w‖`. -/
+theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_reading_sub_reading_le [T2Space M]
+    [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) (R : ℝ) :
+    ∃ B ≥ 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, ∀ z ∈ ball (0 : StdSpace ι) R,
+      ∀ w ∈ ball (0 : StdSpace ι) R,
+        ‖D.reading k y (s k) z - D.reading k y (s k) w‖ ≤ B * ‖z - w‖ := by
+  obtain ⟨B, hB0, hB⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs R 1
+  refine ⟨B, hB0, ?_⟩
+  filter_upwards [hB] with k hkB y z hz w hw
+  exact (convex_ball (0 : StdSpace ι) R).norm_image_sub_le_of_norm_fderiv_le
+    (f := D.reading k y (s k)) (C := B)
+    (fun v hv ↦ (hkB y v hv).1.differentiableAt (by simp))
+    (fun v hv ↦ (norm_fderiv_le_jetNormAt le_rfl _ v).trans (hkB y v hv).2.2.1) hw hz
+
 /-- **The reading of a section stays away from zero on a ball of fixed radius.** Let `M` be a
 Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
 connection form and `ρ₀ > 0`. For an asymptotically holomorphic sequence `s` and `η > 0` there is
@@ -719,20 +745,14 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading [T2Sp
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
     ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖s k y‖ →
       ∀ z ∈ ball (0 : StdSpace ι) R, η / 2 ≤ ‖D.reading k y (s k) z‖ := by
-  obtain ⟨B, hB0, hB⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs 1 3
+  obtain ⟨B, hB0, hB⟩ := hs.exists_eventually_norm_reading_sub_reading_le D hg hJ hα hρ₀ 1
   refine ⟨min 1 (η / (2 * (B + 1))), lt_min one_pos (div_pos hη (by linarith)), ?_⟩
   filter_upwards [hB, Filter.eventually_ge_atTop k₀] with k hkB hk y hy z hz
   set r := D.reading k y (s k)
-  have hz1 : z ∈ ball (0 : StdSpace ι) 1 :=
-    ball_subset_ball (min_le_left _ _) hz
   have hzR : ‖z‖ ≤ η / (2 * (B + 1)) := (mem_ball_zero_iff.1 hz).le.trans (min_le_right _ _)
   have hr : η ≤ ‖r 0‖ := by rw [norm_reading, D.chart_symm_zero hk y]; exact hy
-  -- By the mean value inequality, `‖r z - r 0‖ ≤ B * ‖z‖ ≤ η / 2`.
-  have hmv := (convex_ball (0 : StdSpace ι) 1).norm_image_sub_le_of_norm_fderiv_le
-    (f := r) (C := B) (fun w hw ↦ (hkB y w hw).1.differentiableAt (by simp))
-    (fun w hw ↦ (norm_fderiv_le_jetNormAt (by norm_num) r w).trans (hkB y w hw).2.2.1)
-    (mem_ball_self one_pos) hz1
+  -- `‖r z - r 0‖ ≤ B * ‖z‖ ≤ η / 2`.
+  have hmv := hkB y z (ball_subset_ball (min_le_left _ _) hz) 0 (mem_ball_self one_pos)
   rw [sub_zero] at hmv
   have hBz : B * ‖z‖ ≤ η / 2 :=
     calc B * ‖z‖ ≤ (B + 1) * ‖z‖ := by nlinarith [norm_nonneg z]
