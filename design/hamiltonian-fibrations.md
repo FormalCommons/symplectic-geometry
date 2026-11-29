@@ -243,7 +243,8 @@ Symplectic trivializations along loops, and holonomy read in them. About
 
 The flux of a holonomy as a transgression. About 350 lines.
 
-- `IsSymplecticTrivializationAlong.transgressionForm hΦ τ : SmoothForm IF F ℝ 1`:
+- `IsSymplecticTrivializationAlong.transgressionForm hΦ :
+  SmoothForm IM M ℝ 2 →ₗ[ℝ] SmoothForm IF F ℝ 1`, a linear map; its value at `τ` is
   Tau Ceti's `TauCeti.homotopyOperator` of the rough pull-back of `τ.val`
   along `(v, t) ↦ Φ (t, v)` on `F × Icc 0 1`. With `transgressionForm_def`,
   and `transgressionForm_add` and `transgressionForm_smul` (it is linear in
