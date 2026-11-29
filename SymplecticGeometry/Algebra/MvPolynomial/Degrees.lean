@@ -7,12 +7,13 @@ module
 
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+import Mathlib.Algebra.MvPolynomial.CommRing
 import TauCeti.Algebra.MvPolynomial.Degrees
 
 /-!
 # Total degree of multivariate polynomials
 
-Facts about the total degree of multivariate polynomials.
+Some facts about the total degree of a multivariate polynomial.
 
 * `MvPolynomial.totalDegree_ne_zero_of_eval_eq_zero`: a nonzero polynomial that vanishes at some
   point has positive total degree. A polynomial of total degree zero is a constant `C r`, by
@@ -26,6 +27,9 @@ Facts about the total degree of multivariate polynomials.
 * `MvPolynomial.totalDegree_cramer_apply_le`: the entries of `cramer A b` have total degree at
   most the size of `A` times a bound on the degrees of the entries of `A` and `b`, from Tau
   Ceti's `MvPolynomial.totalDegree_det_le`.
+* `MvPolynomial.totalDegree_X_add_smul_X_le`, `MvPolynomial.totalDegree_X_sub_smul_X_le`: the
+  linear polynomials `X i + c • X j` and `X i - c • X j` have total degree at most one, by Tau
+  Ceti's `TauCeti.totalDegree_X_le`.
 -/
 
 public section
@@ -81,6 +85,18 @@ theorem totalDegree_cramer_apply_le {σ R n : Type*} [CommRing R] [Fintype n] [D
   rw [Matrix.updateCol_apply]
   split_ifs
   exacts [hb i, hA i l]
+
+/-- The polynomial `X i + c • X j` has total degree at most one. -/
+theorem totalDegree_X_add_smul_X_le {σ R : Type*} [CommSemiring R] (i j : σ) (c : R) :
+    (X i + c • X j : MvPolynomial σ R).totalDegree ≤ 1 :=
+  (totalDegree_add _ _).trans <| max_le (TauCeti.totalDegree_X_le _)
+    ((totalDegree_smul_le _ _).trans (TauCeti.totalDegree_X_le _))
+
+/-- The polynomial `X i - c • X j` has total degree at most one. -/
+theorem totalDegree_X_sub_smul_X_le {σ R : Type*} [CommRing R] (i j : σ) (c : R) :
+    (X i - c • X j : MvPolynomial σ R).totalDegree ≤ 1 :=
+  (totalDegree_sub _ _).trans <| max_le (TauCeti.totalDegree_X_le _)
+    ((totalDegree_smul_le _ _).trans (TauCeti.totalDegree_X_le _))
 
 end MvPolynomial
 

@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.FiberBundle.Submersion
 public import TauCeti.Topology.FiberBundle.Proper
 public import TauCeti.Topology.FiberBundle.Separation
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # Smooth maps into the charted total space of a fibre bundle
@@ -68,7 +69,10 @@ normed space fibre, packages the identification with the total space as a diffeo
   diffeomorphic over it, with `DiffeomorphicOver.refl`, `.symm` and `.trans`.
 * `TauCeti.ManifoldTotalSpace.homeomorphDiffeomorph`: for a normed space fibre with its self
   model, `homeomorph F E` as a `C^n` diffeomorphism, from Tau Ceti's `contMDiff_homeomorph` and
-  `contMDiff_homeomorph_symm`.
+  `contMDiff_homeomorph_symm`; by
+  `TauCeti.ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal`, the inclusion
+  of an open subset of the charted total space, read in the total space, has invertible
+  derivatives.
 * `Bundle.Trivialization.manifoldSnd`: the fibre coordinate of a trivialization, as a map on the
   charted total space, for any trivialization; for `trivializationAt F E b₀` it is Tau Ceti's
   `TauCeti.ManifoldTotalSpace.fiberCoord F E b₀`
@@ -410,6 +414,19 @@ theorem coe_homeomorphDiffeomorph : ⇑(homeomorphDiffeomorph n IB F E) = homeom
 theorem coe_homeomorphDiffeomorph_symm :
     ⇑(homeomorphDiffeomorph n IB F E).symm = (homeomorph F E).symm :=
   (rfl)
+
+variable {IB F E} in
+/-- The inclusion of an open subset `U` of the charted total space, read in the total space
+through `(homeomorph F E).symm`, has an invertible derivative at every point of `U`. -/
+theorem isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal
+    {U : TopologicalSpace.Opens (ManifoldTotalSpace F E)} (x : U) :
+    (mfderiv (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F)) ((homeomorph F E).symm ∘ Subtype.val)
+      x).IsInvertible := by
+  have h := IsLocalDiffeomorphAt.comp
+    (hg := (homeomorphDiffeomorph ∞ IB F E).symm.isLocalDiffeomorph (x : ManifoldTotalSpace F E))
+    (hf := isLocalDiffeomorph_subtype_val (n := ∞) x)
+  rw [coe_homeomorphDiffeomorph_symm] at h
+  exact h.isInvertible_mfderiv (by simp)
 
 end HomeomorphDiffeomorph
 
