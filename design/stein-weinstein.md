@@ -4322,7 +4322,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 25b | Design: tubes around real algebraic hypersurfaces | this file | — | — |
 | 25c | Tubes around real algebraic hypersurfaces | `MeasureTheory/Measure/RealAlgebraicTube.lean` | 25b | 500 |
 | 25d | Real avoidance for rational images | `Analysis/InnerProductSpace/Avoidance.lean` | 25a, 25c | 250 |
-| 25e | The Gaussian $(1,0)$-derivative, real transversality and the polynomial model | `Analysis/Complex/GaussianDel/Basic.lean` | — | 450 |
+| 25e | The Gaussian $(1,0)$-derivative, real transversality and the polynomial model | `Analysis/Complex/GaussianDel/Basic.lean`, `Analysis/Calculus/FDeriv/RealTransverse.lean` | — | 450 |
 | 25f | Nearly bad parameters lie near a rational image | `Analysis/Complex/GaussianDel/BadParameters.lean` | 25e | 450 |
 | 25g | The local step of Giroux's Lemma 14 | `Analysis/Complex/GaussianDel/Transverse.lean` | 25d, 25f | 300 |
 | 25h | Separated nets of chart balls of any radius | `AsymptoticallyHolomorphic/SeparatedNet.lean` | — | 150 |
