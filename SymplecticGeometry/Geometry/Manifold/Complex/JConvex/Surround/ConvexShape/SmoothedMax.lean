@@ -91,6 +91,8 @@ is `SymplecticGeometry.smoothedMax`.
   analogue of `isConvexShapeAt_smoothedMax`. For such a width the first three conditions of
   `isConvexShapeOverRAt_iff` hold already
   (`SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_iff`).
+  `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_of_imp` adds, as over `r`, the points
+  where the two functions are more than the width apart.
 
 ## References
 
@@ -718,6 +720,31 @@ theorem isConvexShapeOverRAt_smoothedMin {ρ₁ ρ₂ : ℝ → ℝ} {δ : ℝ} 
     (sub_pos.2 hc₂.iteratedDeriv_two_lt_one_add_sq_div)
   exact (isConvexShapeOverRAt_smoothedMin_iff (h₁.differentiableAt two_ne_zero)
     (h₂.differentiableAt two_ne_zero) hδ hc₁ hc₂ hδ₁ hδ₂).2 ⟨by linarith, by linarith⟩
+
+/-- **The smoothed minimum of two shapes over `R`, wherever one of them matters.** Let `ρ₁`,
+`ρ₂` be `C²` at `R` and `δ > 0`. Suppose that `ρ₁` satisfies the criterion over `R` at `R` if
+`ρ₁ R ≤ ρ₂ R + δ`, that `ρ₂` does if `ρ₂ R ≤ ρ₁ R + δ`, and that `δ ≤ ρ₁ R`, `δ ≤ ρ₂ R` and
+`δ (|ρ₁' R| + |ρ₂' R|) ≤ 2 R` if `|ρ₁ R - ρ₂ R| ≤ δ`. Then `R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)`
+satisfies the criterion over `R` at `R`: near `R` it is one of the two functions where they are
+more than `δ` apart, and `isConvexShapeOverRAt_smoothedMin` applies elsewhere. This is the
+analogue over `R` of `isConvexShapeAt_smoothedMax_of_imp`. -/
+theorem isConvexShapeOverRAt_smoothedMin_of_imp {ρ₁ ρ₂ : ℝ → ℝ} {δ : ℝ}
+    (h₁ : ContDiffAt ℝ 2 ρ₁ R) (h₂ : ContDiffAt ℝ 2 ρ₂ R) (hδ : 0 < δ)
+    (hc₁ : ρ₁ R ≤ ρ₂ R + δ → IsConvexShapeOverRAt ρ₁ R)
+    (hc₂ : ρ₂ R ≤ ρ₁ R + δ → IsConvexShapeOverRAt ρ₂ R)
+    (hδR : |ρ₁ R - ρ₂ R| ≤ δ →
+      δ ≤ ρ₁ R ∧ δ ≤ ρ₂ R ∧ δ * (|deriv ρ₁ R| + |deriv ρ₂ R|) ≤ 2 * R) :
+    IsConvexShapeOverRAt (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R := by
+  rcases lt_or_ge (ρ₁ R + δ) (ρ₂ R) with h | h
+  · refine (hc₁ (by linarith)).congr_of_eventuallyEq ?_
+    filter_upwards [(h₁.continuousAt.add continuousAt_const).eventually_lt h₂.continuousAt h]
+      with R' hR' using smoothedMin_eq_left hδ hR'.le
+  rcases lt_or_ge (ρ₂ R + δ) (ρ₁ R) with h' | h'
+  · refine (hc₂ (by linarith)).congr_of_eventuallyEq ?_
+    filter_upwards [(h₂.continuousAt.add continuousAt_const).eventually_lt h₁.continuousAt h']
+      with R' hR' using smoothedMin_eq_right hδ hR'.le
+  obtain ⟨hδ₁, hδ₂, hδR'⟩ := hδR (abs_le.2 ⟨by linarith, by linarith⟩)
+  exact isConvexShapeOverRAt_smoothedMin h₁ h₂ hδ (hc₁ h') (hc₂ h) hδ₁ hδ₂ hδR'
 
 /-- The pointwise step of `exists_pos_forall_isConvexShapeOverRAt_smoothedMin`: at `R`, the
 smoothed minimum `smoothedMin δ (ρ₁ R) (ρ₂ R)` of two shapes over `R` is one, given a common
