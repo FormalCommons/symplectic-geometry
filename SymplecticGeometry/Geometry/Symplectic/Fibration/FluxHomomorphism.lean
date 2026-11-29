@@ -532,7 +532,7 @@ theorem holonomyFlux_eq_of_homotopic (hA : A.IsContMDiff ∞ IB IF IM)
     have hh' : (p.collaredTrans p₂.symm).Homotopic (Path.refl b₀) :=
       (Path.Homotopic.collaredTrans _ _).trans
           ((hh.hcomp (Path.Homotopic.refl _)).trans
-            (Path.Homotopic.symm ⟨Path.Homotopy.reflTransSymm p₂⟩))
+            (Path.Homotopic.trans_symm p₂))
     have hc₀ : loopConcat γ γ₃ 0 = b₀ := by rw [loopConcat_zero, h₀]
     rw [← hS.holonomyFlux_concat hfp hA hL hγ hγ₃ hγp hγ₃p (h₀.trans h₃.symm) (h₀ ▸ hb)]
     refine holonomyFlux_eq_zero_of_boundsSmoothDisc hA hG hσ hL hτ hr hc

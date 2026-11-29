@@ -71,6 +71,9 @@ and `TangentBundle.mem_chart_source_iff`.
 * `MDifferentiableAt.injective_mfderiv_of_det_fderiv_ne_zero`: between manifolds modelled on the
   same finite-dimensional space, a map whose reading in the charts at `x` and at its image has a
   derivative of nonzero determinant has injective differential at `x`.
+* `SymplecticGeometry.mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero`: on a
+  manifold modelled on `E` itself, the differential of a map into a normed space vanishes at a
+  point exactly when the derivative of its expression in a chart `e`, on `e` itself, vanishes.
 
 ## References
 
@@ -290,5 +293,27 @@ theorem MDifferentiableAt.injective_mfderiv_of_det_fderiv_ne_zero {g : X → Y} 
     ((LinearMap.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdet))).1
 
 end Determinant
+
+section ModelSelf
+
+variable {M' : Type*} [TopologicalSpace M'] [ChartedSpace E M'] {g : M' → F} {z : M'}
+
+namespace SymplecticGeometry
+
+/-- On a manifold modelled on a normed space `E` itself, the differential of a map `g` into a
+normed space vanishes at `z` exactly when the derivative of `g ∘ e.symm` vanishes at `e z`, for
+any chart `e` of the `C¹` maximal atlas whose source contains `z`. This is Tau Ceti's
+`TauCeti.mvfderiv_eq_zero_iff_fderiv_comp_extend_symm_eq_zero` for the model `𝓘(𝕜, E)`, read in
+`e` itself rather than in its extension. -/
+theorem mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero
+    {e : OpenPartialHomeomorph M' E} (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M')
+    (hz : z ∈ e.source) :
+    mvfderiv 𝓘(𝕜, E) g z = 0 ↔ fderiv 𝕜 (g ∘ e.symm) (e z) = 0 := by
+  rw [TauCeti.mvfderiv_eq_zero_iff_fderiv_comp_extend_symm_eq_zero he hz,
+    e.extend_modelWithCornersSelf, e.coe_toPartialEquiv, e.coe_toPartialEquiv_symm]
+
+end SymplecticGeometry
+
+end ModelSelf
 
 end
