@@ -58,10 +58,10 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   and has slope tending to `+∞` at `δ`.
 * `SymplecticGeometry.isConvexShapeAt_sqrt_sub`: the shape `√(a r² - c)` for `a > 1`, at each
   `r > 0` with `c < a r²`, and `SymplecticGeometry.isConvexShapeAt_sqrt_mul_sq_add` its form for
-  `√(a r² + c)` where `0 < a r² + c`; `√(ℓ² + a r²)` is its case `c = ℓ²`. Its derivative
-  `a r / √(a r² - c)` is `Real.deriv_sqrt_sub` (with `Real.hasDerivAt_sqrt_sub`), and its
-  second derivative,
-  `-a c / √(a r² - c)³`, is `Real.iteratedDeriv_two_sqrt_sub`.
+  `√(a r² + c)` where `0 < a r² + c`, of which `√(ℓ² + a r²)` is the case `c = ℓ²`.
+  The derivative of `√(a r² - c)`, `a r / √(a r² - c)`, is `Real.deriv_sqrt_sub` (with
+  `Real.hasDerivAt_sqrt_sub`), and its second derivative, `-a c / √(a r² - c)³`, is
+  `Real.iteratedDeriv_two_sqrt_sub`.
 * `SymplecticGeometry.isConvexShapeAt_sqrt`, `SymplecticGeometry.isConvexShapeAt_quadratic` and
   `SymplecticGeometry.isConvexShapeAt_linear`: the shapes `√(ℓ² + a r²)` for `a > 1`,
   `ℓ + b r + c r² / (2 ℓ)` for `c > 1`, and `ℓ + d r` for `r < ℓ d³`.
