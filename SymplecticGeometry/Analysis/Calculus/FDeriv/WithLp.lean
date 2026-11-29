@@ -6,20 +6,27 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.FDeriv.WithLp
+public import Mathlib.Analysis.Normed.Lp.ProdLp
 
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 /-!
-# Differentiability of `WithLp.toLp` into `PiLp`
+# Differentiability of `WithLp.toLp` and `WithLp.ofLp`
 
-The map `WithLp.toLp p : (Π i, E i) → PiLp p E` is a continuous linear equivalence, hence
-differentiable. This file records this in the four forms `Differentiable`, `DifferentiableAt`,
-`DifferentiableOn` and `DifferentiableWithinAt`, tagged `@[fun_prop]`. Together with Mathlib's
-`@[fun_prop]` rules for maps into a product (`differentiableAt_pi''` and its variants), they let
-`fun_prop` prove that `fun x ↦ WithLp.toLp p (fun i ↦ F x i)` is differentiable from the
-differentiability of each component `fun x ↦ F x i`.
+The maps `WithLp.toLp p : (Π i, E i) → PiLp p E` and `WithLp.ofLp : PiLp p E → Π i, E i` are
+continuous linear equivalences, hence differentiable, and so are their counterparts
+`WithLp.toLp p : E × F → WithLp p (E × F)` and `WithLp.ofLp : WithLp p (E × F) → E × F`. This
+file records this in the four forms `Differentiable`, `DifferentiableAt`, `DifferentiableOn` and
+`DifferentiableWithinAt`, tagged `@[fun_prop]`.
 
-They are the `Differentiable` counterparts of Mathlib's `PiLp.contDiff_toLp`
+Together with Mathlib's `@[fun_prop]` rules for maps into and out of a product
+(`differentiableAt_pi''`, `differentiableAt_apply` and their variants), they let `fun_prop`
+prove that `fun x ↦ WithLp.toLp p (fun i ↦ F x i)` is differentiable from the differentiability
+of each component `fun x ↦ F x i`, and that `fun x ↦ f x i` is differentiable for a
+differentiable `f : H → PiLp p E`.
+
+They are the `Differentiable` counterparts of Mathlib's `PiLp.contDiff_toLp`,
+`PiLp.contDiff_ofLp`, `WithLp.contDiff_toLp` and `WithLp.contDiff_ofLp`
 (`Mathlib/Analysis/Calculus/ContDiff/WithLp.lean`).
 -/
 
@@ -58,6 +65,90 @@ theorem differentiableWithinAt_toLp {s : Set (Π i, E i)} {f : Π i, E i} :
     DifferentiableWithinAt 𝕜 (toLp p : (Π i, E i) → PiLp p E) s f :=
   DifferentiableAt.differentiableWithinAt differentiableAt_toLp
 
+/-- The map `WithLp.ofLp` from `PiLp p E` to `Π i, E i` is differentiable. -/
+@[fun_prop]
+theorem differentiable_ofLp : Differentiable 𝕜 (ofLp : PiLp p E → Π i, E i) := by
+  have := Fintype.ofFinite ι
+  exact (continuousLinearEquiv p 𝕜 E).differentiable
+
+/-- The map `WithLp.ofLp` from `PiLp p E` to `Π i, E i` is differentiable at every point. -/
+@[fun_prop]
+theorem differentiableAt_ofLp {f : PiLp p E} :
+    DifferentiableAt 𝕜 (ofLp : PiLp p E → Π i, E i) f :=
+  Differentiable.differentiableAt differentiable_ofLp
+
+/-- The map `WithLp.ofLp` from `PiLp p E` to `Π i, E i` is differentiable on every set. -/
+@[fun_prop]
+theorem differentiableOn_ofLp {s : Set (PiLp p E)} :
+    DifferentiableOn 𝕜 (ofLp : PiLp p E → Π i, E i) s :=
+  Differentiable.differentiableOn differentiable_ofLp
+
+/-- The map `WithLp.ofLp` from `PiLp p E` to `Π i, E i` is differentiable within every set at
+every point. -/
+@[fun_prop]
+theorem differentiableWithinAt_ofLp {s : Set (PiLp p E)} {f : PiLp p E} :
+    DifferentiableWithinAt 𝕜 (ofLp : PiLp p E → Π i, E i) s f :=
+  DifferentiableAt.differentiableWithinAt differentiableAt_ofLp
+
 end PiLp
+
+namespace WithLp
+
+variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 E] [NormedSpace 𝕜 F] {p : ENNReal} [Fact (1 ≤ p)]
+
+/-- The map `WithLp.toLp p` from `E × F` to `WithLp p (E × F)` is differentiable. -/
+@[fun_prop]
+theorem differentiable_toLp : Differentiable 𝕜 (toLp p : E × F → WithLp p (E × F)) :=
+  (prodContinuousLinearEquiv p 𝕜 E F).symm.differentiable
+
+/-- The map `WithLp.toLp p` from `E × F` to `WithLp p (E × F)` is differentiable at every
+point. -/
+@[fun_prop]
+theorem differentiableAt_toLp {x : E × F} :
+    DifferentiableAt 𝕜 (toLp p : E × F → WithLp p (E × F)) x :=
+  differentiable_toLp.differentiableAt
+
+/-- The map `WithLp.toLp p` from `E × F` to `WithLp p (E × F)` is differentiable on every
+set. -/
+@[fun_prop]
+theorem differentiableOn_toLp {s : Set (E × F)} :
+    DifferentiableOn 𝕜 (toLp p : E × F → WithLp p (E × F)) s :=
+  differentiable_toLp.differentiableOn
+
+/-- The map `WithLp.toLp p` from `E × F` to `WithLp p (E × F)` is differentiable within every
+set at every point. -/
+@[fun_prop]
+theorem differentiableWithinAt_toLp {s : Set (E × F)} {x : E × F} :
+    DifferentiableWithinAt 𝕜 (toLp p : E × F → WithLp p (E × F)) s x :=
+  differentiableAt_toLp.differentiableWithinAt
+
+/-- The map `WithLp.ofLp` from `WithLp p (E × F)` to `E × F` is differentiable. -/
+@[fun_prop]
+theorem differentiable_ofLp : Differentiable 𝕜 (ofLp : WithLp p (E × F) → E × F) :=
+  (prodContinuousLinearEquiv p 𝕜 E F).differentiable
+
+/-- The map `WithLp.ofLp` from `WithLp p (E × F)` to `E × F` is differentiable at every
+point. -/
+@[fun_prop]
+theorem differentiableAt_ofLp {x : WithLp p (E × F)} :
+    DifferentiableAt 𝕜 (ofLp : WithLp p (E × F) → E × F) x :=
+  differentiable_ofLp.differentiableAt
+
+/-- The map `WithLp.ofLp` from `WithLp p (E × F)` to `E × F` is differentiable on every
+set. -/
+@[fun_prop]
+theorem differentiableOn_ofLp {s : Set (WithLp p (E × F))} :
+    DifferentiableOn 𝕜 (ofLp : WithLp p (E × F) → E × F) s :=
+  differentiable_ofLp.differentiableOn
+
+/-- The map `WithLp.ofLp` from `WithLp p (E × F)` to `E × F` is differentiable within every
+set at every point. -/
+@[fun_prop]
+theorem differentiableWithinAt_ofLp {s : Set (WithLp p (E × F))} {x : WithLp p (E × F)} :
+    DifferentiableWithinAt 𝕜 (ofLp : WithLp p (E × F) → E × F) s x :=
+  differentiableAt_ofLp.differentiableWithinAt
+
+end WithLp
 
 end
