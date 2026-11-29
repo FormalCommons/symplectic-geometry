@@ -3527,7 +3527,7 @@ theorem exists_mpullback_sub_mextDeriv_eq_spherePrimitive … :
       ContMDiffOn I 𝓘(ℝ) ∞ h (range ι)ᶜ ∧
       ∀ v r, 0 < r → r < r₁ →
         (zeroSetPrimitive … - mextDeriv h) pulled back along
-          Φ ∘ PowerBundle.sphereScale at (v, r) =
+          Φ ∘ Bundle.sphereScale at (v, r) =
         spherePrimitive … at (v, r)
 ```
 
@@ -3608,9 +3608,11 @@ sign of *Liouville structures*.
   (`instPrincipalBundleCircleFiber`, `contMDiffFiberBundle_circleFiber`,
   `Geometry/Manifold/VectorBundle/Hermitian/CircleBundle.lean`); no new
   circle bundle is defined, and the unit vectors are reached only through
-  `circleBundleDiffeomorph`. On `S`: `PowerBundle.sphereScale`,
+  `circleBundleDiffeomorph`. On `S`: `Bundle.sphereScale`,
   `(φ, r) ↦ r • φ 1`, smooth on `S × ℝ`, a diffeomorphism of
-  `S × Ioi 0` onto the complement of the zero section; and
+  `S × Ioi 0` onto the complement of the zero section, stated for any
+  smooth Hermitian line bundle in
+  `Geometry/Manifold/VectorBundle/Hermitian/Polar.lean`; and
   `PowerBundle.sphereConnectionForm α k`, the real one-form
   $A_\varphi(\xi)=\langle i\,\varphi(1), D_k\text{-vertical part of }\xi\rangle$,
   with `PowerBundle.isCircleConnectionForm_sphereConnectionForm`
@@ -3647,7 +3649,7 @@ sign of *Liouville structures*.
   400 lines.
 - 22d, `Geometry/Symplectic/Weinstein/Complement/Liouville/Primitive.lean`: `zeroSetPrimitive`,
   the form $\lambda_s=-c\,\langle i u, D_k u\rangle$ on `(range ι)ᶜ`
-  (`isSmoothForm_real_inner_I_smul_powerConnection`), with
+  (`isSmoothForm_connectionCovector`), with
   `mextDeriv_zeroSetPrimitive` ($d\lambda_s=\sigma$); and its pull-back
   along `Φ ∘ sphereScale`, which extends smoothly to `S × (-r₀, r₀)`
   (write $s\circ\Phi(r v)=r\,\hat s(v,r)$ by Hadamard's lemma, with
@@ -3806,7 +3808,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
-| 22a | Unit circle bundles of powers and their connection form | `AsymptoticallyHolomorphic/Power/Sphere.lean` | — | 350 |
+| 22a | Unit circle bundles of powers and their connection form | `Hermitian/Polar.lean`, `AsymptoticallyHolomorphic/Power/Sphere.lean` | — | 350 |
 | 22b | The model form on a disc bundle | `Fibration/DiscBundle.lean` | — | 400 |
 | 22c | The symplectic tube around a zero set | `Complement/Liouville/Tube.lean` | 22a, 22b | 400 |
 | 22d | The primitive of the complement and its polar pull-back | `Complement/Liouville/Primitive.lean` | 22c | 450 |

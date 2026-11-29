@@ -10,6 +10,7 @@ public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 public import Mathlib.Algebra.Lie.Classical
 import SymplecticGeometry.LinearAlgebra.Symplectic.Darboux
 public import TauCeti.Geometry.Symplectic.Restrict
+import TauCeti.Geometry.Symplectic.ExistsCompatible
 import TauCeti.LinearAlgebra.PerfectPairing.Basis
 import TauCeti.LinearAlgebra.Matrix.ToLin
 
@@ -43,6 +44,10 @@ Darboux basis on `(x₂, y₂)`, the form `ω` becomes `stdForm` and `A` becomes
   `Φ⁻¹ A Φ` the map of `symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2) • 1 + B)`, where all
   eigenvalues of `C` have negative real part and `B ∈ sp` has all eigenvalues of real part in
   `(-½, ½)`.
+* `SymplecticGeometry.exists_mem_symplecticGroup_inv_mul_mul_eq_symplecticSum`: the same for a
+  real matrix `M` whose map on `StdSpace (Fin k ⊕ Fin m)` is such a field of `stdForm`, with the
+  conjugating matrix in `Matrix.symplecticGroup` (`mem_symplecticGroup_iff_isSymplectomorphism`).
+  The middle part has dimension `2 m` because the dimensions add up to `2 (k + m)`.
 
 ## References
 
@@ -271,6 +276,43 @@ theorem exists_isSymplectomorphism_conj_eq_symplecticSum
   -- `C` is a local definition, unfolded to match `h₁`.
   rw [show C = LinearMap.toMatrix e e A₁ from rfl]
   simp [h₁, h₃, A₁, A₂, A₃, LinearEquiv.conj_apply_apply]
+
+/-- **Block form of a hyperbolic linear Liouville matrix.** Let `M` be a real matrix indexed by
+`(Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)` whose map on `StdSpace (Fin k ⊕ Fin m)` is a hyperbolic linear
+Liouville field of `stdForm`: `toEuclideanLin M - ½ • 1` lies in the symplectic Lie algebra of
+`stdForm` and `toEuclideanLin M` has no eigenvalue on the imaginary axis. If its spectral subspace
+for real part `< 0` has dimension `k`, then there are `S ∈ Matrix.symplecticGroup`, a `k × k`
+matrix `C` all of whose eigenvalues have negative real part, and `B ∈ sp(2m)` all of whose
+eigenvalues have real part in `(-½, ½)`, such that `S⁻¹ * M * S` is the block matrix
+`symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2) • 1 + B)`. -/
+theorem exists_mem_symplecticGroup_inv_mul_mul_eq_symplecticSum {k m : ℕ}
+    {M : Matrix ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ℝ}
+    (hM : toEuclideanLin M - (1 / 2 : ℝ) • 1 ∈
+      skewAdjointLieSubalgebra (stdForm (Fin k ⊕ Fin m)).toBilinForm)
+    (hhyp : ∀ (b : ℝ) (v w : StdSpace (Fin k ⊕ Fin m)),
+      toEuclideanLin M v = -b • w → toEuclideanLin M w = b • v → v = 0 ∧ w = 0)
+    (hk : finrank ℝ (Module.End.spectralSubspace (toEuclideanLin M) {z | z.re < 0}) = k) :
+    ∃ S ∈ symplecticGroup (Fin k ⊕ Fin m) ℝ, ∃ (C : Matrix (Fin k) (Fin k) ℝ)
+      (B : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) ℝ),
+      Module.End.spectralSubspace (toLin' C) {z | z.re < 0} = ⊤ ∧
+      B ∈ LieAlgebra.Symplectic.sp (Fin m) ℝ ∧
+      Module.End.spectralSubspace (toLin' B) {z | z.re ∈ Set.Ioo (-1 / 2) (1 / 2)} = ⊤ ∧
+      S⁻¹ * M * S = symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2 : ℝ) • 1 + B) := by
+  obtain ⟨m', hm'⟩ := (SymplecticForm.isSymplectic_spectralSubspace_re_mem_Ioo hM).even_finrank
+  obtain ⟨Φ, C, B, hΦ, hC, hB, hBspec, hconj⟩ :=
+    exists_isSymplectomorphism_conj_eq_symplecticSum hM hhyp hk (m := m') (by omega)
+  /- The middle part has dimension `2 m`, by the dimension count `2 (k + m') = 2 (k + m)`. -/
+  obtain rfl : m' = m := by
+    have := Φ.finrank_eq
+    simp only [finrank_euclideanSpace, Fintype.card_sum, Fintype.card_fin] at this
+    omega
+  set S := toEuclideanLin.symm Φ.toLinearMap
+  have hSinv : S⁻¹ = toEuclideanLin.symm Φ.symm.toLinearMap :=
+    inv_eq_right_inv <| toEuclideanLin.injective <| by simp [S]
+  refine ⟨S, (mem_symplecticGroup_iff_isSymplectomorphism Φ).2 hΦ, C, B, hC, hB, hBspec,
+    toEuclideanLin.injective ?_⟩
+  rw [← hconj, hSinv]
+  exact LinearMap.ext fun z => by simp [S, LinearEquiv.conj_apply_apply]
 
 end BlockForm
 
