@@ -10,8 +10,8 @@ public import Mathlib.Order.Defs.PartialOrder
 /-!
 # Basic order facts
 
-Small facts about preorders that Mathlib does not state, such as a bound on an `if`-expression
-whose `else` branch is the larger value (`ite_le_of_le`).
+Small facts about preorders that Mathlib does not state: the bounds on an `if`-expression
+whose `then` branch is at most its `else` branch (`ite_le_of_le`, `le_ite_of_le`).
 -/
 
 public section
@@ -26,6 +26,13 @@ theorem ite_le_of_le {p : Prop} [Decidable p] {a b : α} (h : a ≤ b) :
   by_cases hp : p
   · rw [ite_eq_left hp]; exact h
   · rw [ite_eq_right hp]
+
+/-- If `a ≤ b`, then `if p then a else b` is at least `a`, whichever branch is taken. -/
+theorem le_ite_of_le {p : Prop} [Decidable p] {a b : α} (h : a ≤ b) :
+    a ≤ if p then a else b := by
+  by_cases hp : p
+  · rw [ite_eq_left hp]
+  · rw [ite_eq_right hp]; exact h
 
 end SymplecticGeometry
 
