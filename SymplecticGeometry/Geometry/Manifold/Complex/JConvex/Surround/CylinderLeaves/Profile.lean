@@ -63,6 +63,8 @@ bend profile `SymplecticGeometry.exists_bendProfile`.
 * `SymplecticGeometry.cylinderProfile_le_of_le`: hence `P_u R ≤ Q R` up to a radius `R_x` with
   `s (R_x - R_p u) ≤ (R_x - 3 R_q) / 2`, when `(x - 3 R_q) / 2 ≤ Q x`, `0 ≤ Q x` and `1 / 2 ≤ s`:
   the difference of the two sides grows with `R`.
+* `SymplecticGeometry.monotoneOn_cylinderProfile_sub`: `P_u - g` is monotone on a convex set
+  where the slope of `g` is at most that of `P_u`.
 * `SymplecticGeometry.deriv_le_deriv_cylinderProfile`: past `R_p u + a`, the slope of `P_u` is at
   least that of `Q`, as `S` reaches its full slope before `C_L + δ`.
 * `SymplecticGeometry.sub_le_cylinderProfile`: when `R_p u = R_q`, `P_u ≥ Q - ε` everywhere, for
@@ -266,6 +268,20 @@ theorem hasDerivAt_cylinderProfile {P S : ℝ → ℝ} {R_p R_s R : ℝ}
     HasDerivAt (fun R ↦ P (R - R_p) + S (R - R_s)) (deriv P (R - R_p) + deriv S (R - R_s)) R :=
   (hP.hasDerivAt.comp_sub_const R R_p).add (hS.hasDerivAt.comp_sub_const R R_s)
 
+/-- The profile `P (R - R_p) + S (R - R_s)` minus a curve `g` is monotone on a convex set `D`
+on which `g` is continuous, and on whose interior `g` is differentiable with slope at most that
+of the profile. -/
+theorem monotoneOn_cylinderProfile_sub {P S g : ℝ → ℝ} {R_p R_s : ℝ} {D : Set ℝ}
+    (hP : Differentiable ℝ P) (hS : Differentiable ℝ S) (hD : Convex ℝ D)
+    (hg : ContinuousOn g D) (hg' : DifferentiableOn ℝ g (interior D))
+    (hdg : ∀ x ∈ interior D, deriv g x ≤ deriv P (x - R_p) + deriv S (x - R_s)) :
+    MonotoneOn (fun R ↦ P (R - R_p) + S (R - R_s) - g R) D := by
+  have hf x := hasDerivAt_cylinderProfile (R_p := R_p) (R_s := R_s) (R := x) (hP _) (hS _)
+  refine monotoneOn_of_hasDerivWithinAt_nonneg hD
+    (fun x hx ↦ (hf x).continuousAt.continuousWithinAt.sub (hg x hx))
+    (fun x hx ↦ ((hf x).sub (hg'.differentiableAt (isOpen_interior.mem_nhds hx)).hasDerivAt)
+      |>.hasDerivWithinAt) fun x hx ↦ sub_nonneg.2 (hdg x hx)
+
 /-- Past `R_p + a`, the slope of the profile `P (R - R_p) + S (R - R_s)` is at least that of `Q`,
 when `P` has slope `s₀` on `[a, ∞)`, `S` has nonnegative slope that is `M₀ - s₀` on `[δ / 5, ∞)`,
 the slope of `Q` is monotone, at most `s₀` at `C_L + δ` and `M₀` on `[C_L + 2 δ, ∞)`, and
@@ -306,15 +322,12 @@ theorem sub_le_cylinderProfile {P S Q : ℝ → ℝ} {a ε R_q R_s : ℝ} (hP : 
   · linarith [hle R hR, hP0 (R - R_q), hS0 (R - R_s)]
   -- Beyond `R_q + a`, the profile minus `Q` is nondecreasing.
   set f := fun R ↦ P (R - R_q) + S (R - R_s)
-  have hf : ∀ x, HasDerivAt f (deriv P (x - R_q) + deriv S (x - R_s)) x := fun x ↦
-    hasDerivAt_cylinderProfile (hP _) (hS _)
-  have hg : MonotoneOn (fun x ↦ f x - Q x) (Ici (R_q + a)) := by
-    have hd x := (hf x).sub (hQ x).hasDerivAt
-    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici _)
-      (fun x _ ↦ (hd x).continuousAt.continuousWithinAt) (fun x _ ↦ (hd x).hasDerivWithinAt)
-      fun x hx ↦ ?_
-    rw [interior_Ici] at hx
-    linarith [hQ' x hx.le, (hf x).deriv]
+  have hg : MonotoneOn (fun x ↦ f x - Q x) (Ici (R_q + a)) :=
+    monotoneOn_cylinderProfile_sub hP hS (convex_Ici _) hQ.continuous.continuousOn
+      hQ.differentiableOn fun x hx ↦ by
+        rw [interior_Ici] at hx
+        rw [← (hasDerivAt_cylinderProfile (hP _) (hS _)).deriv]
+        exact hQ' x hx.le
   have := hg (mem_Ici.2 le_rfl) hR hR
   have h0 : 0 ≤ f (R_q + a) := add_nonneg (hP0 _) (hS0 _)
   simp only [f] at this h0 ⊢
