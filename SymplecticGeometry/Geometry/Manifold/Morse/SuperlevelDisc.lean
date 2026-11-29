@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Existence
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Ball
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # Superlevel discs around the local maxima of a Morse function
@@ -217,10 +218,8 @@ theorem IsMorse.exists_superlevel_coordinateDiscs [CompactSpace M] (hE : Module.
       contDiff_const.add ((L p).toContinuousLinearEquiv.contDiff.const_smul _)
     refine ((ψ p).symm.contMDiffOn.comp_contMDiff (hL.contMDiff.comp contMDiff_subtypeVal)
       fun z ↦ hc p (CoordinateDisc.add_smul_mem_ball_two_mul (L p) 0 (hr p) z)).congr fun z ↦ ?_
-    rw [hφ]
-    -- The inverse of `ψ p` and that of its partial homeomorphism have the same underlying map,
-    -- and Mathlib states no lemma for it.
-    rfl
+    rw [hφ, PartialDiffeomorph.coe_toOpenPartialHomeomorph_symm, Function.comp_apply,
+      Function.comp_apply]
   · have hz : r p • L p z ∈ (ψ p).toOpenPartialHomeomorph.target := hc p <| by
       simpa using CoordinateDisc.add_smul_mem_ball_two_mul (L p) 0 (hr p) z
     have hψz := (ψ p).toOpenPartialHomeomorph.right_inv hz

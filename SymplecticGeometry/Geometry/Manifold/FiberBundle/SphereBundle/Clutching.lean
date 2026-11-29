@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Smale
 import SymplecticGeometry.Geometry.Diffeomorphism.Smoothing
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Gluing
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiscComplement.Basic
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
@@ -875,14 +876,8 @@ theorem exists_rotationClutching {EB B : Type} [NormedAddCommGroup EB]
     exists_coordinateDiscs_trivialization_compl hdim o hA hAK isClopen_diffPlus
       (isPathConnected_iff_pathConnectedSpace.2 pathConnectedSpace_diffPlus)
   -- Each boundary circle misses the open discs, so it lies in the base set of `e₀`.
-  have hcirc (i : ι) (ζ : Circle) : (φ i).boundaryCircle ζ ∈ e₀.baseSet := by
-    refine he₀b fun hx ↦ ?_
-    obtain ⟨j, hj⟩ := mem_iUnion.1 hx
-    by_cases hij : i = j
-    · subst hij
-      exact (φ i).boundaryCircle_notMem_openDisc ζ hj
-    · exact (hdisj hij).ne_of_mem ((φ i).boundaryCircle_mem_disc ζ)
-        ((φ j).openDisc_subset_disc hj) rfl
+  have hcirc (i : ι) (ζ : Circle) : (φ i).boundaryCircle ζ ∈ e₀.baseSet :=
+    he₀b (discComplement_def φ ▸ boundaryCircle_mem_discComplement φ hdisj i ζ)
   -- So does a collar `1 - δ < ‖z‖ < 1` of each disc, for one `δ` for all discs.
   choose δ hδ0 hδ hδe using fun i ↦ (φ i).exists_image_annulus_subset e₀.open_baseSet (hcirc i)
   obtain ⟨δ₀, hδ₀, hδ₀2, hδ₀le⟩ : ∃ δ₀ : ℝ, 0 < δ₀ ∧ δ₀ ≤ 1 / 2 ∧ ∀ i, δ₀ ≤ δ i := by
