@@ -48,9 +48,9 @@ the image of the support, the change of chart
 the Gaussian bound in `‖z‖` into one in `d_k(x, y)`
 (`Real.one_add_pow_mul_exp_neg_mul_sq_le_of_le_mul`); elsewhere
 the jet norm vanishes. Conversely, a point at rescaled distance less than `1 / √2` from `x` has a
-coordinate of norm less than `1` in the chart at `x`
-(`SymplecticGeometry.RescaledUnitaryCharts.exists_norm_lt_symm_eq_of_rescaledEDist_lt`), so a
-lower bound on `f k` on the unit ball bounds the section from below near `x`.
+coordinate of norm less than `1` in the chart at `x`, for large `k`
+(`SymplecticGeometry.RescaledUnitaryCharts.eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt`),
+so a lower bound on `f k` on the unit ball bounds the section from below near `x`.
 
 The `∂̄` reading of a section in the chart at `x` is the antilinear part of its connection reading
 `L` for `J_{k,x}`, the structure `J` read in the chart, while the model `∂̄`
@@ -643,18 +643,19 @@ theorem exists_le_norm_sectionOfReading [T2Space M]
     ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ x y : M,
       rescaledEDist I k x y < ENNReal.ofReal R →
         b ≤ ‖D.sectionOfReading k x (f k) y‖ := by
-  obtain ⟨ρ₁, hρ₁, hρ₁ρ₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
   refine ⟨(√2)⁻¹, by positivity, ?_⟩
-  filter_upwards [hf, Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₁]
-    with k hf hk hk1 x y hxy
-  have h2 : (0 : ℝ) < √2 := by positivity
-  obtain ⟨z, hz, rfl⟩ := D.exists_norm_lt_symm_eq_of_rescaledEDist_lt hg hρ₁ρ₀ hk x (hcmp hk x)
-    (R := (√2)⁻¹) (le_mul_of_one_le_right (by positivity) hk1.le) hxy
-  rw [mul_inv_cancel₀ h2.ne'] at hz
-  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) :=
-    mem_ball_zero_iff.2 (hz.trans_le (hk1.le.trans (by gcongr)))
-  rw [← D.norm_reading, D.reading_sectionOfReading hk x (f k) hz₀]
-  exact hf z hz
+  filter_upwards [hf, Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₀,
+    D.eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt hg hρ₀ (√2)⁻¹]
+    with k hf hk hk1 hread x y hxy
+  obtain ⟨z, hz, hzy⟩ := hread x y hxy
+  have hz1 : ‖z‖ < 1 :=
+    calc ‖z‖ ≤ √2 * rescaledDist I k x y := hz
+      _ < √2 * (√2)⁻¹ := by
+        gcongr; rw [rescaledDist_def]; exact ENNReal.toReal_lt_of_lt_ofReal hxy
+      _ = 1 := mul_inv_cancel₀ (by positivity)
+  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (hz1.trans hk1)
+  rw [← hzy, ← D.norm_reading, D.reading_sectionOfReading hk x (f k) hz₀]
+  exact hf z hz1
 
 end RiemannianEDist
 

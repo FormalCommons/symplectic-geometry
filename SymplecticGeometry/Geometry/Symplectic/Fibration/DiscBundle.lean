@@ -24,6 +24,7 @@ import SymplecticGeometry.Topology.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.FunSMul
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
@@ -60,7 +61,9 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
   that it is `TauCeti.ManifoldTotalSpace.zeroSection`.
 * `SymplecticGeometry.PowerBundle.discBundleZeroSectionNormalEquiv IB Q k b`: the isomorphism from
   the normal space at `b` of `discBundleZeroSection IB Q k` onto the fibre of `PowerBundle Q k`
-  over `b`; `discBundleZeroSectionNormalEquiv_symm_mk` gives its inverse on a class `[p, z]`.
+  over `b`; `discBundleZeroSectionNormalEquiv_normalClass_mfderiv` computes it on the derivative
+  of a map that is linear into one fibre near `0`, and `discBundleZeroSectionNormalEquiv_symm_mk`
+  gives its inverse on a class `[p, z]`.
 * `SymplecticGeometry.PowerBundle.discBundlePolar Q k`: the polar map from `S × ℝ` to the disc
   bundle, `(φ, r) ↦ r • φ 1` where `π k r² < 1` and the point `0` of the fibre of `φ` elsewhere,
   for the bundle `S` of unitary frames of `L`.
@@ -967,6 +970,38 @@ theorem discBundleZeroSectionNormalEquiv_normalClass (b : B)
       (contMDiff_subtypeVal.mdifferentiableAt (n := 1) (by simp)),
     TauCeti.Manifold.mfderiv_subtype_val_apply]
 
+/-- Let `γ` be a map from a normed space into the total space of `PowerBundle Q k` which near `0`,
+read in the total space, is `z ↦ L z` in the fibre over `b` for a continuous linear map `L`. Then
+`discBundleZeroSectionNormalEquiv` sends the normal class of the derivative of `γ` at `0` on `z`
+to `L z`. -/
+theorem discBundleZeroSectionNormalEquiv_normalClass_mfderiv {P : Type*} [NormedAddCommGroup P]
+    [NormedSpace ℝ P] {b : B} {L : P →L[ℝ] PowerBundle Q k b}
+    {γ : P → ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)}
+    (hL : (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm ∘ γ =ᶠ[nhds 0]
+      fun z ↦ TotalSpace.mk' (PowerModel k) b (L z)) (z : P) :
+    discBundleZeroSectionNormalEquiv IB Q k b
+        ((discBundleZeroSection IB Q k).isImmersion.normalClass b ENat.coe_top_ne_zero
+          (mfderiv 𝓘(ℝ, P) (IB.prod 𝓘(ℝ, PowerModel k)) γ 0 z)) = L z := by
+  set e := ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
+  -- `γ` passes through the point `0_b` of the zero section at `0`.
+  have h0 : γ 0 = discBundleZeroSection IB Q k b :=
+    e.symm.injective (hL.self_of_nhds.trans (by
+      simp [e, ManifoldTotalSpace.zeroSection_def, Bundle.zeroSection]))
+  -- Near `0`, `γ` is `e` composed with the fibre-linear map, so it is differentiable at `0`.
+  have hγ : MDifferentiableAt 𝓘(ℝ, P) (IB.prod 𝓘(ℝ, PowerModel k)) γ 0 := by
+    refine (((ManifoldTotalSpace.contMDiff_homeomorph (IB := IB) ∞ (PowerModel k)
+      (PowerBundle Q k) _).mdifferentiableAt (by simp)).comp (0 : P)
+      (Bundle.hasMFDerivAt_totalSpaceMk_comp (IB := IB) b L 0).mdifferentiableAt
+      ).congr_of_eventuallyEq ?_
+    filter_upwards [hL] with z hz
+    simp only [Function.comp_apply] at hz ⊢
+    rw [← hz]; exact (e.apply_symm_apply _).symm
+  exact (discBundleZeroSectionNormalEquiv_normalClass b _).trans ((congrArg _
+    ((mfderiv_comp_apply_of_eq 0 ((ManifoldTotalSpace.contMDiff_homeomorph_symm (IB := IB) ∞
+      (PowerModel k) (PowerBundle Q k) _).mdifferentiableAt (by simp)) hγ h0 z).symm.trans
+      (hL.mfderiv_apply_eq z))).trans
+    (TauCeti.Bundle.zeroSectionVerticalPart_mfderiv_totalSpaceMk_comp (IB := IB) b L z))
+
 /-- The inverse of `discBundleZeroSectionNormalEquiv` sends the class `[p, z]` of the fibre over
 `b` to the normal class of the velocity at `0`, along `z`, of the fibre inclusion `z' ↦ [p, z']`
 through `p`. -/
@@ -976,40 +1011,11 @@ theorem discBundleZeroSectionNormalEquiv_symm_mk {b : B} (p : Q b) (z : PowerMod
         (mfderiv 𝓘(ℝ, PowerModel k) (IB.prod 𝓘(ℝ, PowerModel k))
           (fun z' ↦ AssociatedBundle.chartedMk Circle (PowerModel k) Q
             (ManifoldTotalSpace.homeomorph Circle Q ⟨b, p⟩, z')) 0 z) := by
-  set ι := fun z' : PowerModel k ↦ AssociatedBundle.chartedMk Circle (PowerModel k) Q
-    (ManifoldTotalSpace.homeomorph Circle Q ⟨b, p⟩, z')
-  have hι : ContMDiff 𝓘(ℝ, PowerModel k) (IB.prod 𝓘(ℝ, PowerModel k)) ∞ ι :=
-    AssociatedBundle.contMDiff_chartedMk_right ∞ IB (𝓡 1) _ _
-  have hι0 : ι 0 = discBundleZeroSection IB Q k b := by
-    simp [ι, ManifoldTotalSpace.zeroSection_def, AssociatedBundle.mk_zero, Bundle.zeroSection]
-  -- Read in the total space, `ι` is the fibre inclusion `z' ↦ [p, z']`.
-  have hfib : (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm ∘ ι =
-      fun z' ↦ TotalSpace.mk' (PowerModel k) b
-        ((AssociatedBundle.mkContinuousLinearEquiv ℝ Circle (F := PowerModel k)
-          p).toContinuousLinearMap
-          z') := by
-    funext z'
-    simp [ι]
-  have key : ∀ y, ι 0 = y →
-      mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k))
-          (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y
-          (mfderiv 𝓘(ℝ, PowerModel k) (IB.prod 𝓘(ℝ, PowerModel k)) ι 0 z) =
-        mfderiv 𝓘(ℝ, PowerModel k) (IB.prod 𝓘(ℝ, PowerModel k))
-          ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm ∘ ι) 0 z := by
-    rintro _ rfl
-    exact (mfderiv_comp_apply _ ((ManifoldTotalSpace.contMDiff_homeomorph_symm (IB := IB) ∞
-      (PowerModel k) (PowerBundle Q k) _).mdifferentiableAt (by simp))
-      (hι.mdifferentiableAt (by simp)) z).symm
-  rw [ContinuousLinearEquiv.symm_apply_eq]
-  refine ((discBundleZeroSectionNormalEquiv_normalClass b _).trans
-    ((congrArg (TauCeti.Bundle.zeroSectionVerticalPart IB (PowerModel k) (PowerBundle Q k) b)
-      (key _ hι0)).trans ?_)).symm
-  have h := TauCeti.Bundle.zeroSectionVerticalPart_mfderiv_totalSpaceMk_comp (IB := IB)
-    (F := PowerModel k) b
-    (AssociatedBundle.mkContinuousLinearEquiv ℝ Circle (F := PowerModel k) p).toContinuousLinearMap
-      z
-  rw [← hfib] at h
-  exact h.trans (AssociatedBundle.mkContinuousLinearEquiv_apply (𝕜 := ℝ) _ _)
+  rw [ContinuousLinearEquiv.symm_apply_eq, discBundleZeroSectionNormalEquiv_normalClass_mfderiv
+    (L := (AssociatedBundle.mkContinuousLinearEquiv ℝ Circle (F := PowerModel k)
+      p).toContinuousLinearMap) (.of_eq (funext fun z' ↦ by simp))]
+  exact (AssociatedBundle.mkContinuousLinearEquiv_apply (𝕜 := ℝ) _ _).symm
+
 
 variable (IB Q k) in
 /-- The isomorphisms `discBundleZeroSectionNormalEquiv` form a smooth map from the total space of

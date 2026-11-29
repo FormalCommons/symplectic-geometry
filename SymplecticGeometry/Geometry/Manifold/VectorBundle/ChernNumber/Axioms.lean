@@ -665,8 +665,8 @@ private theorem symplecticChernNumber_lineBundle
     (hφ : ContMDiffOn (𝓡 2) 𝓘(ℝ, ℂ) ∞ φ.coord (Set.range φ)) (k : ℤ) :
     (lineBundle hφ k).symplecticChernNumber = k :=
   have : Fact (finrank ℝ ℂ = 2 * finrank ℂ (Fin 1 → ℂ)) := fact_finrank_eq (lineBundle hφ k)
-  (symplecticChernNumber_clutchingLineBundle (fun _ : Unit ↦ k) Subsingleton.pairwise
-    (finrank_euclideanSpace_fin (n := 2)) (fun _ ↦ hφ) (Fin 1 → ℂ)).trans (Fintype.sum_unique _)
+  symplecticChernNumber_clutchingLineBundle_unique k (finrank_euclideanSpace_fin (n := 2)) hφ
+    (Fin 1 → ℂ)
 
 variable {c : ∀ S : ClosedConnectedOrientedSurface, SymplecticSurfaceBundle S → ℤ}
 

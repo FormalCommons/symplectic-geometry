@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
 import Mathlib.Topology.Order.IntermediateValue
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Crossing
+import SymplecticGeometry.Order.Basic
 
 /-!
 # The cylinder leaves are standard high up
@@ -27,6 +28,8 @@ height `√(64 γ ^ 2 + u)` at `γ`:
   (`SymplecticGeometry.le_sqrt_sub_div_of_sq_le`).
 * `SymplecticGeometry.max_leafOverR_eq_sqrt_of_sq_le`: for `δ ≤ γ`, the clamped leaf
   `max δ (leafOverR ψ δ rₐ u₃' u)` is `√(R ^ 2 - u) / 8` there too.
+* `SymplecticGeometry.max_leafOverR_eq_sqrt_of_le_of_lt`: in particular, for `u ≤ u₃'`, `u ≤ 0`
+  and `ψ u` standard from `r₀ > δ` on, at every height `R > 8 r₀`.
 * `SymplecticGeometry.apply_lt_of_sq_le`: such a height lies above `R_a u = ψ u rₐ`, for
   `rₐ < γ`, as `ψ u` increases. So the bounds on the leaf over `R` that hold past `R_a u`
   (`leafOverR_le`, `leafOverR_mem_Ioc_and_le_add_div`) apply there, and the values of the leaf
@@ -112,6 +115,18 @@ theorem max_leafOverR_eq_sqrt_of_sq_le
   rw [leafOverR_eq_sqrt_of_sq_le hconv hγ hstd hR h]
   exact max_eq_right (hδγ.trans (le_sqrt_sub_div_of_sq_le h))
 
+/-- **The clamped leaf over `R` is standard above `8 r₀`.** Let `u ≤ u₃'` and `u ≤ 0`, and let
+`ψ u` be an `i`-convex shape at every radius above `δ ≥ 0` and standard from `r₀ > δ` on. Then
+at every height `R > 8 r₀` the clamped leaf `max δ (leafOverR ψ δ rₐ u₃' u R)` is
+`√(R ^ 2 - u) / 8`. -/
+theorem max_leafOverR_eq_sqrt_of_le_of_lt {r₀ : ℝ} (hδ : 0 ≤ δ) (hr₀ : δ < r₀) (hu : u ≤ u₃')
+    (hu0 : u ≤ 0) (hR : 8 * r₀ < R) (hconv : ∀ r', δ < r' → IsConvexShapeAt (ψ u) r')
+    (hstd : ∀ r, r₀ ≤ r → ψ u r = √(64 * r ^ 2 + u)) :
+    max δ (leafOverR ψ δ rₐ u₃' u R) = √(R ^ 2 - u) / 8 := by
+  have hcor : (if u ≤ u₃' then δ else rₐ) = δ := by simp only [hu, ↓reduceIte]
+  exact max_leafOverR_eq_sqrt_of_sq_le (γ := r₀) (fun r' hr' ↦ hconv r' (by rwa [hcor] at hr'))
+    (by rwa [hcor]) hstd hr₀.le (by linarith) (by nlinarith)
+
 /-- **The standard heights lie above `R_a u`.** Let the leaf `ψ u` be continuous on `[rₐ, ∞)` and
 an `i`-convex shape at every radius above `rₐ`, let `rₐ < γ` and `ψ u γ = √(64 γ ^ 2 + u)`. Then
 every height `R ≥ 0` with `64 γ ^ 2 + u ≤ R ^ 2` lies above `ψ u rₐ`. -/
@@ -132,7 +147,7 @@ theorem sq_le_of_lt_apply_of_le_leafOverR (hδ : δ ≤ rₐ) (hc : ContinuousOn
     (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
     (hrₐ : rₐ < γ) (hstd : ψ u γ = √(64 * γ ^ 2 + u)) (hR : ψ u rₐ < R)
     (hγ : γ ≤ leafOverR ψ δ rₐ u₃' u R) : 64 * γ ^ 2 + u ≤ R ^ 2 := by
-  have hcor : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
+  have hcor : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := ite_le_of_le hδ
   by_contra! h
   -- Then `R < ψ u γ`, so `R = ψ u r` for some `r ∈ (rₐ, γ)`, and the leaf over `R` is `r`.
   have hRγ : R < ψ u γ := hstd ▸ Real.lt_sqrt_of_sq_lt h
