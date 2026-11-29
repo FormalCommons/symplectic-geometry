@@ -55,6 +55,7 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
 * `SymplecticGeometry.loopConcat`: the `1`-periodic concatenation of two curves that form a loop,
   with `loopConcat_periodic`, `loopConcat_zero`, `loopConcat_one`, `eqOn_loopConcat` (on
   `[0, 1]` it is a concatenation of reparametrizations of `γ₁` and `γ₂`),
+  `loopConcat_of_le` and `loopConcat_of_lt` (its values on the two halves of `[0, 1]`),
   `range_loopConcat_subset` (its values are values of `γ₁` or of `γ₂` on `[0, 1]`),
   `apply_loopConcat` (it commutes with applying a map, from `TauCeti.apply_loopwiseTrans`) and
   `ContMDiff.loopConcat`.
@@ -261,6 +262,18 @@ noncomputable def loopConcat (γ₁ γ₂ : ℝ → X) (t : ℝ) : X :=
 theorem loopConcat_def (γ₁ γ₂ : ℝ → X) (t : ℝ) :
     loopConcat γ₁ γ₂ t = loopwiseTrans (γ₁ ∘ Prod.snd) (γ₂ ∘ Prod.snd) (0, t) := (rfl)
 
+/-- On `[0, 1/2]`, the loop concatenation of two curves runs through the first one,
+reparametrized by `t ↦ Real.smoothTransition (6 t - 1)`. -/
+theorem loopConcat_of_le (γ₁ γ₂ : ℝ → X) {t : ℝ} (h₀ : 0 ≤ t) (h : t ≤ 1 / 2) :
+    loopConcat γ₁ γ₂ t = γ₁ (Real.smoothTransition (6 * t - 1)) := by
+  rw [loopConcat_def, loopwiseTrans_of_le _ _ h₀ h, comp_apply]
+
+/-- On `(1/2, 1)`, the loop concatenation of two curves runs through the second one,
+reparametrized by `t ↦ Real.smoothTransition (6 t - 4)`. -/
+theorem loopConcat_of_lt (γ₁ γ₂ : ℝ → X) {t : ℝ} (h : 1 / 2 < t) (h₁ : t < 1) :
+    loopConcat γ₁ γ₂ t = γ₂ (Real.smoothTransition (6 * t - 4)) := by
+  rw [loopConcat_def, loopwiseTrans_of_lt _ _ h h₁, comp_apply]
+
 /-- The loop concatenation of two curves is `1`-periodic. -/
 theorem loopConcat_periodic (γ₁ γ₂ : ℝ → X) : Periodic (loopConcat γ₁ γ₂) 1 :=
   fun t ↦ loopwiseTrans_apply_add_one _ _ 0 t
@@ -268,8 +281,7 @@ theorem loopConcat_periodic (γ₁ γ₂ : ℝ → X) : Periodic (loopConcat γ�
 /-- The loop concatenation of two curves starts where the first one starts. -/
 @[simp]
 theorem loopConcat_zero (γ₁ γ₂ : ℝ → X) : loopConcat γ₁ γ₂ 0 = γ₁ 0 := by
-  rw [loopConcat_def, loopwiseTrans_of_le _ _ le_rfl (by norm_num), comp_apply,
-    Real.smoothTransition.zero_of_nonpos (by norm_num)]
+  rw [loopConcat_of_le _ _ le_rfl (by norm_num), Real.smoothTransition.zero_of_nonpos (by norm_num)]
 
 /-- The loop concatenation of two curves ends where the first one starts. -/
 @[simp]
@@ -299,11 +311,9 @@ theorem eqOn_loopConcat {γ₁ γ₂ : ℝ → X} (h : γ₂ 1 = γ₁ 0) :
   rintro t ⟨ht₀, ht₁⟩
   rcases ht₁.lt_or_eq with ht₁ | rfl
   · rcases le_or_gt t 2⁻¹ with ht | ht
-    · rw [loopConcat_def, loopwiseTrans_of_le _ _ ht₀ (by simpa using ht), curveConcat_of_le ht,
-        comp_apply, comp_apply]
+    · rw [loopConcat_of_le _ _ ht₀ (by simpa using ht), curveConcat_of_le ht, comp_apply]
       ring_nf
-    · rw [loopConcat_def, loopwiseTrans_of_lt _ _ (by simpa using ht) ht₁, curveConcat_of_lt ht,
-        comp_apply, comp_apply]
+    · rw [loopConcat_of_lt _ _ (by simpa using ht) ht₁, curveConcat_of_lt ht, comp_apply]
       ring_nf
   · rw [loopConcat_one, curveConcat_one, comp_apply,
       Real.smoothTransition.one_of_one_le (by norm_num), h]
@@ -321,11 +331,10 @@ theorem loopConcat_apply_eq_collaredTrans [TopologicalSpace X] {x y : X} {γ₁ 
   have hβ (r : ℝ) : Real.smoothTransition r ∈ Icc (0 : ℝ) 1 :=
     ⟨Real.smoothTransition.nonneg r, Real.smoothTransition.le_one r⟩
   rcases le_or_gt (t : ℝ) (1 / 2) with ht | ht
-  · rw [Path.collaredTrans_apply_of_le _ _ ht, loopConcat_def,
-      loopwiseTrans_of_le _ _ t.property.1 ht, comp_apply, hext₁ _ (hβ _)]
+  · rw [Path.collaredTrans_apply_of_le _ _ ht, loopConcat_of_le _ _ t.property.1 ht,
+      hext₁ _ (hβ _)]
   rcases t.property.2.lt_or_eq with ht₁ | ht₁
-  · rw [Path.collaredTrans_apply_of_lt _ _ ht, loopConcat_def, loopwiseTrans_of_lt _ _ ht ht₁,
-      comp_apply, hext₂ _ (hβ _)]
+  · rw [Path.collaredTrans_apply_of_lt _ _ ht, loopConcat_of_lt _ _ ht ht₁, hext₂ _ (hβ _)]
   · rw [show t = 1 from Subtype.ext ht₁, Path.target, Set.Icc.coe_one, loopConcat_one,
       hext₁ 0 ⟨le_rfl, zero_le_one⟩, Path.extend_zero]
 

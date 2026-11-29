@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.Cutoff
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates
+import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
@@ -252,10 +253,9 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_morseBottChart
       (∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ ∀ t, EqOn (Y t) X Cᶜ) ∧
       ∀ᶠ x in 𝓝 p, Y 1 x = Y' x := by
   refine hW.exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas hp hX' hX'ω hY'X' hY'f
-    φ.mem_maximalAtlas φ.mem_source φ.apply_self (F := φ.quadratic) (K := 1) (fun z hz ↦ ?_)
+    φ.mem_maximalAtlas φ.mem_source φ.apply_self (F := φ.quadratic) (K := 1)
+    (fun z hz ↦ φ.eqOn_comp_symm_quadratic hz)
     fun z s hs ↦ by simpa using φ.norm_fderiv_quadratic_smul_le hs z
-  have := φ.eqOn_quadratic (φ.toChart.map_target hz)
-  rwa [Function.comp_apply, φ.toChart.right_inv hz] at this
 
 /-- **One cut-off step of interpolating Liouville fields, at a birth–death point.** Let
 `(ω, X, f)` be a Weinstein structure on `M` and `φ` a birth–death chart of `f` at `p`. Let `X'`
@@ -278,9 +278,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_birthDeathChart
   obtain ⟨K, -, hK⟩ := φ.exists_norm_fderiv_normalForm_smul_le
   refine hW.exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas hp hX' hX'ω hY'X' hY'f
     φ.toMorseBottChart.mem_maximalAtlas φ.toMorseBottChart.mem_source
-    φ.toMorseBottChart.apply_self (fun z hz ↦ ?_) hK
-  have := φ.eqOn_normalForm (φ.toMorseBottChart.toChart.map_target hz)
-  rwa [Function.comp_apply, φ.toMorseBottChart.toChart.right_inv hz] at this
+    φ.toMorseBottChart.apply_self (fun z hz ↦ φ.eqOn_comp_symm_normalForm hz) hK
 
 /-- **Interpolating Liouville fields near a critical point.** Let `(ω, X, f)` be a Weinstein
 structure on `M` and `p` a nondegenerate critical point of `f` or the centre of a birth–death

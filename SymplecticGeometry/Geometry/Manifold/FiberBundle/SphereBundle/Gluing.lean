@@ -185,9 +185,7 @@ theorem exists_contMDiffOn_cutoff_homotopy (φ : CoordinateDisc o)
     obtain ⟨w, hw, hwz⟩ := hx
     rw [φ.injective hwz] at hw
     exact absurd hz.1 (not_lt.2 (le_of_lt hw))
-  have hAo : IsOpen A := φ.isOpenEmbedding.isOpenMap _
-    ((isOpen_lt continuous_const continuous_subtypeVal.norm).inter
-      (isOpen_lt continuous_subtypeVal.norm continuous_const))
+  have hAo : IsOpen A := φ.isOpen_image_annulus a b
   have hUo : IsOpen U := φ.isOpen_image_ball a'
   -- Smoothness on the disc, from smoothness on the open sets `U` and `A`, which cover it.
   have hcover : (φ '' {z | ‖(z : ℂ)‖ < b}) ×ˢ (univ : Set F) ⊆ U ×ˢ univ ∪ A ×ˢ univ := by
@@ -298,9 +296,7 @@ theorem exists_contMDiffOn_radial_homotopy (φ : CoordinateDisc o)
     refine hΦs.comp (hq.contMDiffOn.comp (contMDiffOn_fst.prodMk_space
       (hφ.comp contMDiffOn_snd fun p (hp : p ∈ univ ×ˢ A) ↦ hAr hp.2)) fun p hp ↦ ⟨trivial, ?_⟩)
       fun p hp ↦ ?_
-    · obtain ⟨z, hz, hzp⟩ := hp.2
-      simp only [mem_compl_singleton_iff, ← hzp, coord_apply]
-      exact norm_pos_iff.1 (ha.trans_lt hz.1)
+    · exact (φ.image_annulus_subset_coord_ne_zero ha hp.2).2
     · obtain ⟨w, hw, -⟩ := hhA p.1 p.2 hp.2
       rw [mem_preimage, ← hw]
       exact w.property
