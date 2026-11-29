@@ -93,6 +93,12 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   `ContinuousLinearMap.norm_iteratedFDeriv_comp_left_le_of_forall_norm_le`.
   Its case `k = 1` is `ContDiffAt.norm_fderiv_wirtingerDeriv_apply_le`, the analogue, one order
   up, of Tau Ceti's `TauCeti.norm_wirtingerDeriv_apply_le`.
+* `ContDiffAt.norm_wirtingerDeriv_wirtingerDeriv_apply_le`: hence `‖∂_v ∂_u g(x)‖` is at most
+  `‖D²g(x)‖ ‖u‖ ‖v‖`.
+* `ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_apply_le`:
+  for `g` real `C³` at `x`, `‖\bar∂_w ∂_v ∂_u g(x)‖` is at most `‖D²(\bar∂_w g)(x)‖ ‖u‖ ‖v‖`, since
+  `TauCeti.wirtingerDeriv_conjWirtingerDeriv_comm`, applied at `x` and near it, moves `\bar∂_w`
+  inside both `∂`.
 * `TauCeti.fderiv_complexAntilinearPartL_fderiv`,
   `TauCeti.norm_fderiv_complexAntilinearPartL_fderiv`: at every point, the derivative of
   `y ↦ complexAntilinearPartL (Dg(y))`, a map into the real-linear operators, is that of `\bar∂g`
@@ -479,6 +485,34 @@ theorem _root_.ContDiffAt.norm_fderiv_wirtingerDeriv_apply_le {x : V} (hg : Cont
     ‖fderiv ℝ (fun y ↦ wirtingerDeriv g y u) x‖ ≤ ‖iteratedFDeriv ℝ 2 g x‖ * ‖u‖ := by
   simpa only [norm_iteratedFDeriv_one] using
     hg.norm_iteratedFDeriv_wirtingerDeriv_apply_le (k := 1) u
+
+/-- For `g` real `C²` at `x`, the second Wirtinger derivative `∂_v ∂_u g` at `x` has norm at most
+`‖D²g(x)‖ ‖u‖ ‖v‖`. -/
+theorem _root_.ContDiffAt.norm_wirtingerDeriv_wirtingerDeriv_apply_le {x : V}
+    (hg : ContDiffAt ℝ 2 g x) (u v : V) :
+    ‖wirtingerDeriv (fun y ↦ wirtingerDeriv g y u) x v‖ ≤
+      ‖iteratedFDeriv ℝ 2 g x‖ * ‖u‖ * ‖v‖ :=
+  (norm_wirtingerDeriv_apply_le _ x v).trans
+    (mul_le_mul_of_nonneg_right (hg.norm_fderiv_wirtingerDeriv_apply_le u) (norm_nonneg v))
+
+/-- For `g` real `C³` at `x`, the derivative `\bar∂_w ∂_v ∂_u g` at `x` has norm at most
+`‖D²(\bar∂_w g)(x)‖ ‖u‖ ‖v‖`, where `\bar∂_w g = fun y ↦ \bar∂g(y) w`: the mixed Wirtinger
+derivatives commute (`TauCeti.wirtingerDeriv_conjWirtingerDeriv_comm`), so the derivative is
+`∂_v ∂_u \bar∂_w g`. -/
+theorem _root_.ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_apply_le
+    {x : V} (hg : ContDiffAt ℝ 3 g x) (u v w : V) :
+    ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv (fun y' ↦ wirtingerDeriv g y' u) y v) x w‖ ≤
+      ‖iteratedFDeriv ℝ 2 (fun y ↦ conjWirtingerDeriv g y w) x‖ * ‖u‖ * ‖v‖ := by
+  rw [← wirtingerDeriv_conjWirtingerDeriv_comm (hg.wirtingerDeriv_apply (m := 2) le_rfl u)]
+  -- Near `x`, `g` is `C²`, so `\bar∂_w ∂_u g = ∂_u \bar∂_w g` there.
+  have heq : (fun y ↦ conjWirtingerDeriv (fun y' ↦ wirtingerDeriv g y' u) y w) =ᶠ[nhds x]
+      fun y ↦ wirtingerDeriv (fun y' ↦ conjWirtingerDeriv g y' w) y u :=
+    (hg.eventually (by simp)).mono fun y hy ↦
+      (wirtingerDeriv_conjWirtingerDeriv_comm (hy.of_le (by norm_num)) w u).symm
+  rw [heq.wirtingerDeriv_eq]
+  have hw : ContDiffAt ℝ 2 (fun y ↦ conjWirtingerDeriv g y w) x :=
+    hg.conjWirtingerDeriv_apply (m := 2) le_rfl w
+  exact hw.norm_wirtingerDeriv_wirtingerDeriv_apply_le u v
 
 /-- For `g` real `C²` at `x` and at `y`, the derivatives of `z ↦ ∂g(z) u` at `x` and `y` differ
 by at most `‖D²g(x) - D²g(y)‖ ‖u‖`, where `D²g` is `iteratedFDeriv ℝ 2 g`. -/
