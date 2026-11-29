@@ -232,8 +232,7 @@ theorem _root_.Bundle.ContMDiffRiemannianMetric.realFirstChernClass_eq_map_of_eq
   refine realFirstChernClass_eq_map_of_equivariant g hI hf (Q := Fiber ℂ F' V' ℂ)
     (fun x φ ↦ e x (φ.frame 1)) (he.comp contMDiff_circleFiber_frame_one)
     (fun _ φ ↦ (e _).map_ne_zero_iff.2 (φ.frame.map_ne_zero_iff.2 one_ne_zero)) fun z _ φ ↦ ?_
-  rw [Fiber.frame_op_circle_smul_apply, mul_one, ← _root_.map_smul, ← _root_.map_smul,
-    smul_eq_mul, mul_one]
+  rw [Fiber.frame_one_op_circle_smul, _root_.map_smul]
 
 /-- **The real first Chern class of a Hermitian line bundle is natural under pull-back.** Let `g`
 be a smooth `i`-invariant metric on a smooth complex line bundle `V` over `B`, let `f : B' → B` be
