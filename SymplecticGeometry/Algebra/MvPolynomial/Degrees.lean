@@ -24,6 +24,8 @@ Some facts about the total degree of a multivariate polynomial.
   an additive monoid homomorphism.
 * `MvPolynomial.totalDegree_mul_le_of_le`, `MvPolynomial.totalDegree_ite_zero_le`: bounds on the
   total degree of a product and of `if q then P else 0`, from bounds on the factors and on `P`.
+* `MvPolynomial.totalDegree_C_mul_le`: multiplying by a constant does not raise the total degree,
+  from Mathlib's `MvPolynomial.totalDegree_smul_le`.
 * `MvPolynomial.totalDegree_cramer_apply_le`: the entries of `cramer A b` have total degree at
   most the size of `A` times a bound on the degrees of the entries of `A` and `b`, from Tau
   Ceti's `MvPolynomial.totalDegree_det_le`.
@@ -66,6 +68,12 @@ theorem totalDegree_mul_le_of_le {σ R : Type*} [CommSemiring R] {P Q : MvPolyno
     {i j : ℕ} (hP : P.totalDegree ≤ i) (hQ : Q.totalDegree ≤ j) :
     (P * Q).totalDegree ≤ i + j :=
   (totalDegree_mul _ _).trans (add_le_add hP hQ)
+
+/-- Multiplying a polynomial by a constant `C a` does not raise its total degree. -/
+theorem totalDegree_C_mul_le {σ R : Type*} [CommSemiring R] (a : R) (P : MvPolynomial σ R) :
+    (C a * P).totalDegree ≤ P.totalDegree := by
+  rw [C_mul']
+  exact totalDegree_smul_le _ _
 
 /-- If `P` has total degree at most `i`, then so has `if q then P else 0`. -/
 theorem totalDegree_ite_zero_le {σ R : Type*} [CommSemiring R] {P : MvPolynomial σ R} {i : ℕ}

@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.F
 public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
@@ -338,38 +339,23 @@ theorem contDiffAt_quotientDelReading [I.Boundaryless] [DecidableEq ι] {n : ℕ
   rw [quotientDelReading_def]
   exact (stdFrameCoords ι ℂ).contDiff.contDiffAt.comp z hℓ
 
-/-- **The chain rule in the chart.** At a point `z` of the target of the chart `D.chart k x`
-where the reading of the pencil quotient is differentiable, its derivative is the derivative of
-the pencil quotient at `(D.chart k x).symm z` composed with that of the inverse chart at `z`. -/
+/-- **The chain rule in the chart.** At a point `z` of the target of the chart `D.chart k x`, the
+derivative of the reading of the pencil quotient is the derivative of the pencil quotient at
+`(D.chart k x).symm z` composed with that of the inverse chart at `z`. Where the pencil quotient
+is not differentiable, both sides are zero. -/
 theorem fderiv_quotientReading {k : ℕ} {x : M} {s : Π y, PowerBundle P k y × PowerBundle P k y}
-    {z : StdSpace ι} (hz : z ∈ (D.chart k x).target)
-    (hf : DifferentiableAt ℝ (D.quotientReading k x s) z) :
+    {z : StdSpace ι} (hz : z ∈ (D.chart k x).target) :
     fderiv ℝ (D.quotientReading k x s) z =
       (mfderiv I 𝓘(ℝ, ℂ) (pencilQuotient k s) ((D.chart k x).symm z)).comp
         (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z) := by
-  have hy : (D.chart k x).symm z ∈ (D.chart k x).source := (D.chart k x).map_target hz
-  have hfeq : D.quotientReading k x s = pencilQuotient k s ∘ (D.chart k x).symm :=
-    funext (D.quotientReading_eq_pencilQuotient k x s)
-  -- Near `(D.chart k x).symm z`, the pencil quotient is the reading composed with the chart.
-  have hev : D.quotientReading k x s ∘ D.chart k x =ᶠ[nhds ((D.chart k x).symm z)]
-      pencilQuotient k s := by
-    filter_upwards [(D.chart k x).open_source.mem_nhds hy] with y hy'
-    rw [Function.comp_apply, D.quotientReading_eq_pencilQuotient]
-    exact congrArg (pencilQuotient k s) ((D.chart k x).left_inv hy')
-  have hf' : DifferentiableAt ℝ (D.quotientReading k x s) (D.chart k x ((D.chart k x).symm z)) :=
-    by convert hf using 1; exact (D.chart k x).right_inv hz
-  have hp : MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) ((D.chart k x).symm z) :=
-    (hf'.mdifferentiableAt.comp _
-      ((D.chart k x).mdifferentiableAt (by simp) hy)).congr_of_eventuallyEq hev.symm
-  have h := mfderiv_comp z hp ((D.chart k x).symm.mdifferentiableAt (by simp) hz)
-  rw [← hfeq, mfderiv_eq_fderiv] at h
-  exact h
+  rw [show D.quotientReading k x s = pencilQuotient k s ∘ (D.chart k x).symm from
+    funext (D.quotientReading_eq_pencilQuotient k x s)]
+  exact (D.chart k x).fderiv_comp_symm (by simp) _ hz
 
 /-- **The reading of `∂` of the pencil quotient vanishes exactly where `∂` of the quotient
-does.** At a point `z` of the target of the chart `D.chart k x` where the readings of both
-components of the pair are differentiable, that of the first is nonzero, and the structure `J_z`
-pushed forward by the chart is within distance `1` of `J₀` in operator norm, the reading of `∂` of
-the pencil quotient at `z` is zero if and only if `∂` of the pencil quotient,
+does.** At a point `z` of the target of the chart `D.chart k x` where the structure `J_z` pushed
+forward by the chart is within distance `1` of `J₀` in operator norm, the reading of `∂` of the
+pencil quotient at `z` is zero if and only if `∂` of the pencil quotient,
 `J.delFunction (pencilQuotient k s)`, vanishes at `(D.chart k x).symm z`. For `k` large and
 `‖z‖ ≤ 2`, `z` lies in the target and `J_z` is that close to `J₀`, by
 `SymplecticGeometry.RescaledUnitaryCharts.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one`
@@ -377,9 +363,6 @@ and `SymplecticGeometry.RescaledUnitaryCharts.ball_subset_target`. -/
 theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
     {s : Π y, PowerBundle P k y × PowerBundle P k y} {z : StdSpace ι}
     (hz : z ∈ (D.chart k x).target)
-    (h₀ : DifferentiableAt ℝ (D.reading k x (fun y ↦ (s y).1)) z)
-    (h₁ : DifferentiableAt ℝ (D.reading k x (fun y ↦ (s y).2)) z)
-    (hne : D.reading k x (fun y ↦ (s y).1) z ≠ 0)
     (hJ : ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
         stdComplexStructureCLM ι‖ < 1) :
     D.quotientDelReading k x s z = 0 ↔
@@ -394,14 +377,13 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
   set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
     (fderiv ℝ f z)
-  have hf : DifferentiableAt ℝ f z := D.differentiableAt_quotientReading h₀ h₁ hne
   -- `ℓ` is `∂` of the pencil quotient read through the derivative of the inverse chart.
   have hpart (u : StdSpace ι) :
       J.delFunction (pencilQuotient k s) ((D.chart k x).symm z)
         (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u) = ℓ u := by
     have hd (w : StdSpace ι) : mvfderiv I (pencilQuotient k s) ((D.chart k x).symm z)
         (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z w) = fderiv ℝ f z w := by
-      rw [mvfderiv_apply_eq_mfderiv_apply, D.fderiv_quotientReading hz hf]
+      rw [mvfderiv_apply_eq_mfderiv_apply, D.fderiv_quotientReading hz]
       -- `ContinuousLinearMap.comp_apply`; it does not rewrite here, since the two derivatives
       -- differ in the base point of their tangent spaces.
       rfl
@@ -447,15 +429,13 @@ theorem norm_quotientDelReading_zero_eq_norm_flatDel [DecidableEq ι] {k : ℕ} 
     norm_wirtingerDeriv_comp_complexToRealEuclideanIsometry, map_zero]
 
 /-- **The reading of `∂` of the pencil quotient at the centre of a chart.** Let the metric of `M`
-be `g(u, w) = σ(u, J w)`. For `k₀ ≤ k` with `k ≠ 0`, if the reading of the pencil quotient in the
-chart centred at `x` is differentiable at `0`, then the reading of `∂` of the pencil quotient at
-`0` has norm `(2π k)^(-1/2)` times the operator norm of `∂` of the pencil quotient at `x`,
-`J.delFunction (pencilQuotient k s) x`. -/
+be `g(u, w) = σ(u, J w)`. For `k₀ ≤ k` with `k ≠ 0`, the reading of `∂` of the pencil quotient in
+the chart centred at `x` has, at `0`, norm `(2π k)^(-1/2)` times the operator norm of `∂` of the
+pencil quotient at `x`, `J.delFunction (pencilQuotient k s) x`. -/
 theorem norm_quotientDelReading_zero [DecidableEq ι]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {s : Π y, PowerBundle P k y × PowerBundle P k y}
-    (hf : DifferentiableAt ℝ (D.quotientReading k x s) 0) :
+    {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {s : Π y, PowerBundle P k y × PowerBundle P k y} :
     ‖D.quotientDelReading k x s 0‖ =
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.delFunction (pencilQuotient k s) x‖ := by
   set f := D.quotientReading k x s
@@ -466,7 +446,7 @@ theorem norm_quotientDelReading_zero [DecidableEq ι]
       Φ = mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm 0 := ⟨_, rfl⟩
   -- The derivative of the pencil quotient at `x`, after `Φ`, is `df_0`.
   have hd (u : StdSpace ι) : mvfderiv I (pencilQuotient k s) x (Φ u) = fderiv ℝ f 0 u := by
-    have h := D.fderiv_quotientReading hz hf
+    have h := D.fderiv_quotientReading (s := s) hz
     rw [hx] at h
     rw [mvfderiv_apply_eq_mfderiv_apply, hΦ, h]
     -- `ContinuousLinearMap.comp_apply`; it does not rewrite here, since `Φ` and the derivative of
@@ -613,9 +593,7 @@ theorem isUniformlyTransverseQuotientDel_swap [DecidableEq ι] {ε η : ℝ}
     {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y} :
     D.IsUniformlyTransverseQuotientDel ε η (fun k y ↦ (s k y).swap) ↔
       D.IsUniformlyTransverseQuotientDel ε η s := by
-  have hn (k : ℕ) (y : M) : ‖(s k y).swap‖ = ‖s k y‖ := by
-    rw [Prod.norm_def, Prod.norm_def, Prod.fst_swap, Prod.snd_swap, max_comm]
-  simp only [isUniformlyTransverseQuotientDel_def, hn, Prod.fst_swap, Prod.snd_swap,
+  simp only [isUniformlyTransverseQuotientDel_def, Prod.norm_swap, Prod.fst_swap, Prod.snd_swap,
     Prod.swap_swap]
   exact Filter.eventually_congr (.of_forall fun _ ↦ forall_congr' fun _ ↦
     imp_congr_right fun _ ↦ and_comm)
@@ -846,11 +824,7 @@ theorem abs_quotientDelCutQuantity_add_sub_le_jetNorm [I.Boundaryless] [Decidabl
   have hm : 0 ≤ m := (D.jetNorm_nonneg k 2 _ y).trans (le_max_left _ _)
   have hCm : 0 ≤ max 4 C₁ * m := mul_nonneg (le_max_of_le_left (by norm_num)) hm
   have hmε : m ≤ ε / 64 := max_le ht₁ε ht₂ε
-  have h0 (r : Π y, PowerBundle P k y) : ‖r y‖ ≤ D.jetNorm k 2 r y :=
-    (D.jetNorm_zero hk r y).ge.trans (D.jetNorm_mono k r y (by norm_num))
-  have hty : ‖t y‖ ≤ m := by
-    rw [Prod.norm_def]
-    exact max_le_max (h0 fun y ↦ (t y).1) (h0 fun y ↦ (t y).2)
+  have hty : ‖t y‖ ≤ m := D.norm_le_max_jetNorm hk 2 t y
   have hn : |‖(s + t) y‖ - ‖s y‖| ≤ m := by
     rw [Pi.add_apply]
     refine (abs_norm_sub_norm_le _ _).trans ?_

@@ -81,8 +81,8 @@ images of the tangent vectors has `(2π k)^(-1/2)` times its operator norm equal
 `SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_opNorm_eq_of_norm_apply_eq`), so
 `(2π k)^(-1/2) ‖∂ s(x)‖` is the operator norm of that model `∂`
 (`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq`). In the
-same way, for a function
-`f : M → ℂ` differentiable at `x`, the norm at `0` of the `∂̄` on the chart of its reading is
+same way, for any function
+`f : M → ℂ`, the norm at `0` of the `∂̄` on the chart of its reading is
 `(2π k)^(-1/2)` times the operator norm of Tau Ceti's `∂̄` of `f` at `x`
 (`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFun_comp_chart_symm_zero`); its proof
 adapts that of `SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero`, for `∂`
@@ -625,13 +625,13 @@ theorem rpow_mul_opNorm_eq_of_norm_apply_eq {F G : Type*} [NormedAddCommGroup F]
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **`∂̄` of a function at the centre of a chart.** Let the metric of `M` be
-`g(u, w) = σ(u, J w)` and `k₀ ≤ k` with `k ≠ 0`. If a function `f : M → ℂ` is differentiable at
-`x`, then the `∂̄` on the chart `D.dbarFun` of its reading `w ↦ f ((D.chart k x).symm w)` in the
-chart centred at `x` has norm at `0` equal to `(2π k)^(-1/2)` times the operator norm of Tau
-Ceti's `∂̄` of `f` at `x`, `J.dbarFunction f x`. -/
+`g(u, w) = σ(u, J w)` and `k₀ ≤ k` with `k ≠ 0`. For any function `f : M → ℂ`, the `∂̄` on the
+chart `D.dbarFun` of its reading `w ↦ f ((D.chart k x).symm w)` in the chart centred at `x` has
+norm at `0` equal to `(2π k)^(-1/2)` times the operator norm of Tau Ceti's `∂̄` of `f` at `x`,
+`J.dbarFunction f x`. -/
 theorem norm_dbarFun_comp_chart_symm_zero
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
-    (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {f : M → ℂ} (hf : MDifferentiableAt I 𝓘(ℝ, ℂ) f x) :
+    (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {f : M → ℂ} :
     ‖D.dbarFun k x (fun w ↦ f ((D.chart k x).symm w)) 0‖ =
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.dbarFunction f x‖ := by
   have hz := D.zero_mem_chart_target hk x
@@ -644,10 +644,8 @@ theorem norm_dbarFun_comp_chart_symm_zero
       mvfderiv I f x (Φ u) = fderiv ℝ (fun w ↦ f ((D.chart k x).symm w)) 0 u := by
     have h : fderiv ℝ (fun w ↦ f ((D.chart k x).symm w)) 0 =
         (mfderiv I 𝓘(ℝ, ℂ) f x).comp (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm 0) := by
-      have h := mfderiv_comp (0 : StdSpace ι) (hx.symm ▸ hf)
-        ((D.chart k x).symm.mdifferentiableAt (by simp) hz)
-      rw [mfderiv_eq_fderiv, hx] at h
-      exact h
+      have h := (D.chart k x).fderiv_comp_symm (by simp) f hz
+      rwa [hx] at h
     rw [mvfderiv_apply_eq_mfderiv_apply, hΦ, h]
     -- `ContinuousLinearMap.comp_apply`; it does not rewrite here, since `Φ` and the derivative of
     -- the inverse chart differ in the base point of their tangent spaces.
@@ -725,8 +723,8 @@ theorem abs_transversalityQuantity_add_sub_le_jetNorm
   refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le ?_ ?_)
   · rw [Pi.add_apply]
     refine (abs_norm_sub_norm_le _ _).trans ?_
-    rw [add_sub_cancel_left, ← D.jetNorm_zero hk t y]
-    exact D.jetNorm_mono k t y zero_le_one
+    rw [add_sub_cancel_left]
+    exact D.norm_le_jetNorm hk 1 t y
   · refine (abs_norm_sub_norm_le _ _).trans ?_
     rw [add_sub_cancel_left, ← D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 ht]
     exact D.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm hg hα hρ₀ hk hk0 ht

@@ -163,18 +163,8 @@ private theorem inter_subset_coord_ne_zero (i : ι) :
       {x ∈ range (φ i) | (φ i).coord x ≠ 0} := by
   rintro x ⟨h₂, h₁⟩
   obtain ⟨z, hz, rfl⟩ := (φ i).mem_openDisc_iff.1 h₁
-  have hz' : 1 / 2 < ‖(z : ℂ)‖ :=
-    lt_of_not_ge fun h ↦ h₂ (mem_iUnion.2 ⟨i, z, h, rfl⟩)
-  exact ⟨mem_range_self z, by rw [CoordinateDisc.coord_apply]; exact norm_pos_iff.1 (by linarith)⟩
-
-/-- The outer chart and the charts of the discs of the clutching line bundle cover `M`. -/
-private theorem compl_iUnion_image_union_iUnion_openDisc :
-    (⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ ∪ ⋃ i, (φ i).openDisc = univ := by
-  refine eq_univ_of_forall fun x ↦ or_iff_not_imp_right.2 fun hx ↦ ?_
-  rintro hx'
-  obtain ⟨i, z, hz, rfl⟩ := mem_iUnion.1 hx'
-  exact hx (mem_iUnion.2 ⟨i, (φ i).apply_mem_openDisc_iff.2
-    (by linarith [show ‖(z : ℂ)‖ ≤ 1 / 2 from hz])⟩)
+  exact (φ i).image_annulus_subset_coord_ne_zero (a := 1 / 2) (by norm_num)
+    ⟨z, ⟨lt_of_not_ge fun h ↦ h₂ (mem_iUnion.2 ⟨i, z, h, rfl⟩), hz⟩, rfl⟩
 
 variable {φ} in
 /-- On the overlap of the outer chart with the chart of the disc `i`, the multiplication by
@@ -208,7 +198,8 @@ abbrev clutchingLineBundle : VectorBundleCore ℝ M ℂ (Option ι) :=
         (discComplementInterior fun j ↦
           (φ j).scale (1 / 2) (by norm_num) (by norm_num)).isOpen)
     (fun i ↦ (φ i).isOpen_openDisc) (pairwise_disjoint_openDisc φ hdisj)
-    (by exact compl_iUnion_image_union_iUnion_openDisc φ)
+    (univ_subset_iff.1 ((compl_union_self _).symm.subset.trans
+      (union_subset_union_right _ (iUnion_image_norm_le_half_subset_iUnion_openDisc φ))))
     (fun i ↦ by exact contMDiffOn_zero_iff.1 (contMDiffOn_lsmul_phase_zpow k i
       (contMDiffOn_zero_iff.2 (φ i).continuousOn_coord)))
 
@@ -223,6 +214,21 @@ theorem baseSet_clutchingLineBundle_none :
 theorem baseSet_clutchingLineBundle_some (i : ι) :
     (clutchingLineBundle φ k hdisj).baseSet (some i) = (φ i).openDisc :=
   baseSet_disjointChartsCore_some _ _ _ _ _ _ _ _ _ i
+
+/-- For `1 / 2 ≤ r`, the image of the collar `r < ‖z‖ < 1` of the disc `i` lies in the base sets
+of both the outer chart `none` and the chart `some i` of the clutching line bundle. -/
+theorem image_annulus_subset_baseSet_clutchingLineBundle (i : ι) {r : ℝ} (hr : 1 / 2 ≤ r) :
+    φ i '' {z | r < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1} ⊆
+      (clutchingLineBundle φ k hdisj).baseSet none ∩
+        (clutchingLineBundle φ k hdisj).baseSet (some i) := by
+  rw [baseSet_clutchingLineBundle_none, baseSet_clutchingLineBundle_some]
+  rintro _ ⟨z, hz, rfl⟩
+  refine ⟨fun hzC ↦ ?_, (φ i).apply_mem_openDisc_iff.2 hz.2⟩
+  obtain ⟨j, w, hw : ‖(w : ℂ)‖ ≤ 1 / 2, hwz⟩ := mem_iUnion.1 hzC
+  obtain rfl := eq_of_mem_openDisc_of_mem_disc φ hdisj ((φ i).apply_mem_openDisc_iff.2 hz.2)
+    (hwz ▸ (φ j).apply_mem_disc_iff.2 (by linarith))
+  rw [(φ _).injective hwz] at hw
+  linarith [hz.1]
 
 /-- The fibres of the clutching line bundle are complex vector spaces: they are `ℂ`. -/
 instance (x : M) : Module ℂ ((clutchingLineBundle φ k hdisj).Fiber x) :=
