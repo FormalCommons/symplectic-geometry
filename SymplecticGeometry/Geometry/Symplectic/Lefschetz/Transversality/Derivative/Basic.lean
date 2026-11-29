@@ -766,8 +766,7 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
   have hne₁ : r₁ 0 ≠ 0 := norm_pos_iff.1 (hc.trans_le hcz)
   have hne₁' : (r₁ + t₁) 0 ≠ 0 := by
     have ht : ‖t₁ 0‖ ≤ c / 2 := (norm_le_jetNormAt 2 t₁ 0).trans ht₁c
-    have := norm_sub_norm_le (r₁ 0) (-t₁ 0)
-    rw [norm_neg, sub_neg_eq_add] at this
+    have := norm_sub_le_norm_add (r₁ 0) (t₁ 0)
     exact norm_pos_iff.1 (by rw [Pi.add_apply]; linarith)
   have hq : ContDiffAt ℝ 2 (D.quotientReading k y s) 0 := D.contDiffAt_quotientReading hs₁ hs₂ hne₁
   have hq' : ContDiffAt ℝ 2 (D.quotientReading k y (s + t)) 0 :=
