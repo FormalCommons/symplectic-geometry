@@ -11,6 +11,7 @@ public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
+import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 
 /-!
 # The model connection and the `∂̄` and `∂` operators on `StdSpace ι`
@@ -51,6 +52,9 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `SymplecticGeometry.flatDelWith_mul`, `SymplecticGeometry.modelDbarWith_mul`: the Leibniz
   rules, `∂̄ (f g) = f ∂̄ g + g ∂̄_flat f` for the model `∂̄`; and
   `SymplecticGeometry.flatDelWith_inv`, `∂ (1 / f) = -∂f / f ^ 2` where `f` does not vanish.
+* `SymplecticGeometry.flatDelWith_comp`: the chain rule for the flat `∂` under a map `τ` whose
+  derivative at `w` is complex linear from `J' w` to `J (τ w)`, `∂(f ∘ τ)_w = ∂f_{τ w} ∘ dτ_w`
+  (from `TauCeti.IsComplexLinear.complexLinearPart_comp_right`).
 * `SymplecticGeometry.contDiffAt_modelConnection`, `SymplecticGeometry.contDiffAt_flatDbarWith`,
   `SymplecticGeometry.contDiffAt_modelDbarWith`: where `f` is `C^(n + 1)` and `J` is `C^n`, all
   three are `C^n`, and so are the flat and the model `∂`
@@ -408,6 +412,20 @@ theorem flatDelWith_congr_of_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSp
 theorem flatDelWith_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
     (h : f =ᶠ[𝓝 z] g) : flatDelWith J f =ᶠ[𝓝 z] flatDelWith J g :=
   h.eventually_nhds.mono fun _ hw ↦ flatDelWith_congr_of_eventuallyEq hw
+
+/-- **The chain rule for the flat `∂`.** If `τ` is differentiable at `w`, `f` is differentiable at
+`τ w`, and `dτ_w` is complex linear from `J' w` to `J (τ w)`, then the flat `∂` of `f ∘ τ` at `w`,
+for `J'`, is the flat `∂` of `f` at `τ w`, for `J`, composed with `dτ_w`. -/
+theorem flatDelWith_comp {J' : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι} {f : StdSpace ι → ℂ}
+    {τ : StdSpace ι → StdSpace ι} {w : StdSpace ι} (hf : DifferentiableAt ℝ f (τ w))
+    (hτ : DifferentiableAt ℝ τ w)
+    (hT : IsComplexLinear (J' w : StdSpace ι →ₗ[ℝ] StdSpace ι)
+      (J (τ w) : StdSpace ι →ₗ[ℝ] StdSpace ι) (fderiv ℝ τ w : StdSpace ι →ₗ[ℝ] StdSpace ι)) :
+    flatDelWith J' (f ∘ τ) w = flatDelWith J f (τ w) ∘L fderiv ℝ τ w := by
+  refine ContinuousLinearMap.coe_injective ?_
+  rw [flatDelWith_def, flatDelWith_def, toLinearMap_complexLinearPartContinuousLinearMap_apply,
+    fderiv_comp w hf hτ, ContinuousLinearMap.toLinearMap_comp, hT.complexLinearPart_comp_right,
+    ContinuousLinearMap.toLinearMap_comp, toLinearMap_complexLinearPartContinuousLinearMap_apply]
 
 /-- The flat `∂` of the inverse: at a point `z` where `f` is differentiable and nonzero, the flat
 `∂` of `y ↦ (f y)⁻¹` at `z` is `-(f z)⁻¹ ^ 2` times the flat `∂` of `f`. -/
