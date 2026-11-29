@@ -75,12 +75,13 @@ form is the connection covector of `u = τ 1`, whose exterior derivative is `k F
 The points of `Q` give frames of `S`: a point `q` over `b` gives the unitary frame `z ↦ [q, z]`
 of the fibre of `PowerBundle Q k` over `b` (`PowerBundle.unitFrameAt`), since `[q, 1]` has norm
 one (Tau Ceti's `AssociatedBundle.norm_mk`); it is the library's `Bundle.normalizedFrame` of
-`[q, 1]`. This is the unit frame map `PowerBundle.unitFrame k : Q → S`, built fibre by fibre with
-Tau Ceti's `ManifoldTotalSpace.fiberwiseMap`, so that it lies over `B`
-(`PowerBundle.projContMDiffMap_comp_unitFrame`). It is smooth
-(`PowerBundle.contMDiff_unitFrame`), by `Bundle.contMDiffOn_normalizedFrame` and the smoothness of
-`q ↦ [q, 1]` (`AssociatedBundle.contMDiff_chartedMk_left`). Since `[q · g, z] = g ^ k • [q, z]`
-(`PowerBundle.mk_op_smul`), it is equivariant with weight `k`:
+`[q, 1]`. This is the unit frame map `PowerBundle.unitFrame k : Q → S`, the map
+`Bundle.normalizedFrameMap id` of the family `q ↦ [q, 1]` over the identity of `B`, so that it lies
+over `B` (`PowerBundle.projContMDiffMap_comp_unitFrame`). It is smooth
+(`PowerBundle.contMDiff_unitFrame`), by `Bundle.contMDiff_normalizedFrameMap` and the smoothness
+of `q ↦ [q, 1]` (`AssociatedBundle.contMDiff_chartedMk_left`). Since `[q · g, z] = g ^ k • [q, z]`
+(`PowerBundle.mk_op_smul`), it is equivariant with weight `k`, by
+`Bundle.normalizedFrameMap_op_smul`:
 `unitFrame k (q · g) = unitFrame k q · g ^ k` (`PowerBundle.unitFrame_op_smul`). Followed by the
 scaling map, it gives the classes: `sphereScale (unitFrame k q, r) = [q, r]`
 (`PowerBundle.sphereScale_unitFrame`, `PowerBundle.homeomorph_sphereScale_unitFrame`).
@@ -635,11 +636,13 @@ theorem real_inner_smul_frame_unitFrameAt (c : ℂ) (p₀ p : Q b) :
 (`unitFrameAt`), whose unit vector is `[q, 1]`. -/
 def unitFrame : ManifoldTotalSpace Circle Q →
     ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) :=
-  ManifoldTotalSpace.fiberwiseMap fun _ ↦ unitFrameAt k
+  Bundle.normalizedFrameMap (G := Circle) (Q := Q) id fun _ p ↦
+    (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k _)
 
 omit [∀ b, Nonempty (Q b)] in
 theorem unitFrame_def :
-    unitFrame (Q := Q) k = ManifoldTotalSpace.fiberwiseMap fun _ ↦ unitFrameAt k :=
+    unitFrame (Q := Q) k = Bundle.normalizedFrameMap (G := Circle) (Q := Q) id fun _ p ↦
+      (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k _) :=
   (rfl)
 
 omit [∀ b, Nonempty (Q b)] in
@@ -649,7 +652,7 @@ over the base point of `p`. -/
 theorem unitFrame_homeomorph (p : TotalSpace Circle Q) :
     unitFrame k (ManifoldTotalSpace.homeomorph Circle Q p) =
       ManifoldTotalSpace.homeomorph _ _ ⟨p.proj, unitFrameAt k p.snd⟩ := by
-  rw [unitFrame_def, ManifoldTotalSpace.fiberwiseMap_homeomorph]
+  rw [unitFrame_def, Bundle.normalizedFrameMap_homeomorph, unitFrameAt_def, id_eq]
 
 omit [∀ b, Nonempty (Q b)] in
 /-- Read in the total space of the frame bundle, the unit frame map sends `q` to the frame
@@ -659,7 +662,7 @@ theorem homeomorph_symm_unitFrame (q : ManifoldTotalSpace Circle Q) :
     (ManifoldTotalSpace.homeomorph _ _).symm (unitFrame k q) =
       ⟨((ManifoldTotalSpace.homeomorph Circle Q).symm q).proj,
         unitFrameAt k ((ManifoldTotalSpace.homeomorph Circle Q).symm q).snd⟩ := by
-  rw [unitFrame_def, ManifoldTotalSpace.homeomorph_symm_fiberwiseMap]
+  rw [unitFrame_def, Bundle.homeomorph_symm_normalizedFrameMap, unitFrameAt_def, id_eq]
 
 omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] [∀ b, Nonempty (Q b)] in
 /-- **The unit frame map lies over the base**: it commutes with the projections to `B`. -/
@@ -674,9 +677,10 @@ omit [∀ b, Nonempty (Q b)] in
 `unitFrame k q · g ^ k` for `g : Circle`. -/
 theorem unitFrame_op_smul (g : Circle) (q : ManifoldTotalSpace Circle Q) :
     unitFrame k (op g • q) = op (g ^ k) • unitFrame k q := by
-  obtain ⟨p, rfl⟩ := (ManifoldTotalSpace.homeomorph Circle Q).surjective q
-  rw [ManifoldTotalSpace.smul_homeomorph, unitFrame_homeomorph, unitFrame_homeomorph,
-    ManifoldTotalSpace.smul_homeomorph, unitFrameAt_op_smul]
+  rw [unitFrame_def]
+  exact Bundle.normalizedFrameMap_op_smul (F := PowerModel k) (E := PowerBundle Q k)
+    (· ^ k) (fun _ ↦ mk_one_ne_zero)
+    (fun g _ p ↦ by rw [Circle.coe_zpow]; exact mk_op_smul p g _) g q
 
 omit [∀ b, Nonempty (Q b)] in
 /-- The scaling map `Bundle.sphereScale` sends the unit frame of `q` and `r : ℝ` to the class
@@ -704,11 +708,11 @@ omit [∀ b, Nonempty (Q b)] in
 unitary frames of `PowerBundle Q k`. -/
 theorem contMDiff_unitFrame :
     ContMDiff (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) ∞ (unitFrame (Q := Q) k) := by
-  rw [← contMDiffOn_univ, unitFrame_def, ManifoldTotalSpace.fiberwiseMap_eq]
-  refine Bundle.contMDiffOn_normalizedFrame isOpen_univ ?_ fun q _ ↦ mk_one_ne_zero _
+  rw [unitFrame_def]
+  refine Bundle.contMDiff_normalizedFrameMap ?_ fun _ ↦ mk_one_ne_zero
   exact ((ManifoldTotalSpace.contMDiff_homeomorph_symm _ _ _ _).comp
     (AssociatedBundle.contMDiff_chartedMk_left ∞ IB 𝓘(ℝ, PowerModel k) (IG := 𝓡 1) (P := Q)
-      (PowerModel.toComplex.symm 1))).contMDiffOn.congr fun q _ ↦
+      (PowerModel.toComplex.symm 1))).congr fun q ↦
         (AssociatedBundle.homeomorph_symm_chartedMk (q, _)).symm
 
 omit [∀ b, Nonempty (Q b)] in
