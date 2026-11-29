@@ -120,7 +120,8 @@ Eliashberg describe the hypersurfaces of their model handle by curves `R = χ(r)
   `ρ` of a `C²` function `χ` with `χ' r > 0`,
   `SymplecticGeometry.isConvexShapeAt_iff_isConvexShapeOverRAt` says that `χ` is an `i`-convex
   shape at `r` exactly when `ρ` satisfies the criterion over `R` at `χ r`; the derivatives of `ρ`
-  come from `deriv_of_local_left_inverse` and `iteratedDeriv_two_of_local_left_inverse`.
+  come from `ContDiffAt.deriv_to_local_left_inverse` and
+  `ContDiffAt.iteratedDeriv_two_to_local_left_inverse`.
 * The criterion over `R` has the same stability as `IsConvexShapeAt`, with the inequalities of
   `isConvexShapeOverRAt_iff`: it depends only on the germ
   (`SymplecticGeometry.IsConvexShapeOverRAt.congr_of_eventuallyEq`), survives `ρ - c` for
@@ -1111,9 +1112,9 @@ theorem isConvexShapeAt_iff_isConvexShapeOverRAt (hχ : ContDiffAt ℝ 2 χ r)
     (hd : 0 < deriv χ r) (hρ : ∀ᶠ x in 𝓝 r, ρ (χ x) = x) :
     IsConvexShapeAt χ r ↔ IsConvexShapeOverRAt ρ (χ r) := by
   have hρ' : deriv ρ (χ r) = 1 / deriv χ r := by
-    rw [one_div, deriv_of_local_left_inverse hχ two_ne_zero hd.ne' hρ]
+    rw [one_div, hχ.deriv_to_local_left_inverse two_ne_zero hd.ne' hρ]
   rw [isConvexShapeAt_iff, isConvexShapeOverRAt_iff, hρ.self_of_nhds, hρ',
-    iteratedDeriv_two_of_local_left_inverse hχ hd.ne' hρ]
+    hχ.iteratedDeriv_two_to_local_left_inverse hd.ne' hρ]
   generalize χ r = R
   generalize iteratedDeriv 2 χ r = e
   generalize deriv χ r = d at hd ⊢
