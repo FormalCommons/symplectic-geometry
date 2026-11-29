@@ -97,6 +97,8 @@ identity diffeomorphism `TauCeti.BoundarylessModel.diffeomorph` by
 * `TauCeti.eventually_mapsTo_globalFlow_of_unstableSet_subset`: under the same hypotheses, late
   time maps of the flow of `Y` carry `S` into each open set containing `S ∩ {g ≤ a}` and those
   parts of the unstable sets.
+* `TauCeti.exists_diffeotopy_mapsTo_of_mapsTo_globalFlow`: a diffeotopy fixing the zeros of a
+  complete field, whose final map is the time-`T` map of its flow.
 * `TauCeti.exists_diffeotopy_mapsTo_of_omegaLimit_subset`: a diffeotopy fixing the zeros of a
   complete field, whose final map carries a compact forward invariant set into a given open
   neighbourhood of its ω-limit set.
@@ -293,6 +295,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [BoundarylessManifold I M]
   {n : ℕ∞} [IsManifold I n M] [IsManifold I 1 M] {Y : (x : M) → TangentSpace I x}
 
+/-- **The time-`T` map of a flow as a diffeotopy.** Let `Y` be a complete `Cⁿ` vector field,
+`1 ≤ n`, whose time-`T` map carries a set `S` into a set `U`. Then there is a `Cⁿ` diffeotopy that
+fixes every zero of `Y` at all times and whose final diffeomorphism maps `S` into `U`. -/
+theorem exists_diffeotopy_mapsTo_of_mapsTo_globalFlow (hn : 1 ≤ n)
+    (hY : ContMDiff I I.tangent n (fun x ↦ (⟨x, Y x⟩ : TangentBundle I M)))
+    (hc : IsCompleteVectorField Y) {S U : Set M} {T : ℝ}
+    (hT : MapsTo (globalFlow Y (hY.of_le (mod_cast hn)) hc T) S U) :
+    ∃ Φ : Diffeotopy I n M, (∀ t, ∀ x, Y x = 0 → Φ (t, x) = x) ∧ MapsTo Φ.final S U := by
+  refine ⟨globalFlowDiffeotopy hn hY hc T,
+    fun t x hx ↦ globalFlowDiffeotopy_apply_of_eq_zero hn hY hc T hx t, fun x hx ↦ ?_⟩
+  rw [Diffeotopy.final_apply, globalFlowDiffeotopy_apply, Set.Icc.coe_one, mul_one,
+    ← globalFlow_apply (hY.of_le (mod_cast hn)) hc]
+  exact hT hx
+
 /-- **Compressing a forward invariant set towards its ω-limit set.** Let `Y` be a complete `Cⁿ`
 vector field, `1 ≤ n`, with flow `Φ`, let `S` be a compact set with `Φ t` mapping `S` into itself
 for `t ≥ 0`, and let `U` be an open set containing the ω-limit set `ω atTop Φ S`. Then there is a
@@ -308,11 +324,7 @@ theorem exists_diffeotopy_mapsTo_of_omegaLimit_subset (hn : 1 ≤ n)
   -- Late time maps of the flow carry `S` into `U`; take one of them.
   obtain ⟨T, hT⟩ := (eventually_mapsTo_of_isCompact_absorbing_of_isOpen_of_omegaLimit_subset
     atTop _ S hS ((eventually_ge_atTop 0).mono hmaps) hU hωU).exists
-  refine ⟨globalFlowDiffeotopy hn hY hc T,
-    fun t x hx ↦ globalFlowDiffeotopy_apply_of_eq_zero hn hY hc T hx t, fun x hx ↦ ?_⟩
-  rw [Diffeotopy.final_apply, globalFlowDiffeotopy_apply, Set.Icc.coe_one, mul_one,
-    ← globalFlow_apply (hY.of_le (mod_cast hn)) hc]
-  exact hT hx
+  exact exists_diffeotopy_mapsTo_of_mapsTo_globalFlow hn hY hc hT
 
 end Diffeotopy
 
@@ -366,20 +378,16 @@ theorem exists_diffeotopy_mapsTo_of_unstableSet_subset
     obtain ⟨r, hr, hYx⟩ := hYr x
     rw [hYx, map_smul, smul_eq_mul]
     exact mul_nonpos_of_nonneg_of_nonpos hr.1 (hgX x)
-  -- The sublevel `{g ≤ b}` is forward invariant, and its ω-limit set lies in `U`.
+  -- The sublevel `{g ≤ b}` is forward invariant, and late time maps carry it into `U`.
   have hmaps (t : ℝ) (ht : 0 ≤ t) := mapsTo_globalFlow_preimage_Iic hY1 hYc hgd hgY b ht
-  have hω := omegaLimit_globalFlow_subset_union_unstableSet hX hXc hY1 hYc hgd hgX hgY
-    (fun x hx ↦ hYX x hx.le) hS hmaps (fun x hxb hx ↦ hneg x (by linarith) hxb)
-    (fun x hx hxb hdx ↦ hcrit x hx (by linarith) hxb) (hfin.subset inter_subset_left)
-  have hωU : ω atTop (globalFlow Y hY1 hYc) (g ⁻¹' Iic b) ⊆ U := by
-    intro y hy
-    rcases hω hy with hyd | hyc
-    · exact hεU (show g y ≤ a + ε by linarith [show g y ≤ d from hyd])
-    · obtain ⟨p, hp, hyu, hyd⟩ := mem_iUnion₂.1 hyc
-      exact hunst p hp.1 ⟨hyu, (show d < g y from hyd).trans' (by linarith)⟩
+  obtain ⟨T, hT⟩ := (eventually_mapsTo_globalFlow_of_unstableSet_subset hX hXc hY1 hYc hgd hgX
+    hgY (fun x hx ↦ hYX x hx.le) hS hmaps (fun x hxb hx ↦ hneg x (by linarith) hxb)
+    (fun x hx hxb hdx ↦ hcrit x hx (by linarith) hxb) (hfin.subset inter_subset_left) hU
+    (fun y hy ↦ hεU (show g y ≤ a + ε by linarith [show g y ≤ d from hy.2]))
+    fun p hp y ⟨hyu, hyd⟩ ↦
+      hunst p hp.1 ⟨hyu, (show d < g y from hyd).trans' (by linarith)⟩).exists
   -- The diffeotopy fixes the zeros of `Y`, among them the points below `c`.
-  obtain ⟨Φ, hΦ0, hΦS⟩ :=
-    exists_diffeotopy_mapsTo_of_omegaLimit_subset (by simp) hYs hYc hS hmaps hU hωU
+  obtain ⟨Φ, hΦ0, hΦS⟩ := exists_diffeotopy_mapsTo_of_mapsTo_globalFlow (by simp) hYs hYc hT
   exact ⟨Φ, ⟨{x | g x < c}, (isOpen_lt hg.continuous continuous_const).mem_nhdsSet.2
     fun x hx ↦ (show g x ≤ a from hx).trans_lt (by linarith),
     fun t x hx ↦ hΦ0 t x (hY0 x (show g x < c from hx).le)⟩, hΦS⟩
