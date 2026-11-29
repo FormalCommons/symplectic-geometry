@@ -12,10 +12,10 @@ public import Mathlib.Topology.Algebra.Module.Determinant
 public import SymplecticGeometry.Geometry.Manifold.Degree.Torus
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.UnitVectors
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.AssociatedBundle
-import SymplecticGeometry.Topology.Circle.PowerCover
 public import TauCeti.Geometry.Manifold.Quotient.AssociatedBundle
 import TauCeti.Analysis.Complex.Circle.Basic
 import TauCeti.Analysis.Matrix.EuclideanLin
+import TauCeti.Topology.VectorBundle.Coordinates
 
 /-!
 # The flat sphere bundle over the torus
@@ -23,9 +23,9 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 This file builds the flat `S²`-bundle over the torus `Circle × Circle` of McDuff–Salamon,
 Exercises 6.2.8 and 6.2.9, as a bundle associated with a finite covering. The covering is the
 square map of the torus, a quotient covering map for its kernel, the Klein four-group
-`{±1} × {±1}` (`Circle.isQuotientCoveringMap_prod_npow`, `Topology/Circle/PowerCover.lean`),
-read as a map onto the surface `ClosedConnectedOrientedSurface.torus`
-(`SymplecticGeometry.isQuotientCoveringMap_sq_torus`).
+`{±1} × {±1}`, read as a map onto the surface `ClosedConnectedOrientedSurface.torus`
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.isQuotientCoveringMap_npow_torus`,
+`Degree/Torus.lean`, from `Circle.isQuotientCoveringMap_prod_npow`).
 
 ## The representation of the deck group
 
@@ -144,24 +144,19 @@ theorem det_kleinFourRep (k : K) :
 open _root_.Bundle Module TauCeti ClosedConnectedOrientedSurface
 open scoped Manifold ContDiff
 
-/-- The square map `w ↦ w²` of `Circle × Circle`, onto the surface `torus`, is a quotient covering
-map for its kernel `K`. -/
-theorem isQuotientCoveringMap_sq_torus :
-    IsQuotientCoveringMap (X := torus) (fun w : Circle × Circle ↦ w ^ 2) K :=
-  Circle.isQuotientCoveringMap_prod_npow 2
-
 /-- The flat rank-three bundle over the torus: the bundle `(Circle × Circle) ×_K ℝ³` associated
 with `kleinFourRep` and the square map `w ↦ w²` of `Circle × Circle` onto `torus`, a quotient
-covering map for `K` (`SymplecticGeometry.isQuotientCoveringMap_sq_torus`). -/
+covering map for `K`
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.isQuotientCoveringMap_npow_torus`). -/
 noncomputable abbrev flatVectorBundleCore :
     VectorBundleCore ℝ torus (EuclideanSpace ℝ (Fin 3)) (Circle × Circle) :=
-  isQuotientCoveringMap_sq_torus.associatedCore kleinFourRep
+  (isQuotientCoveringMap_npow_torus 2).associatedCore kleinFourRep
 
 /-- With the inner product of `ℝ³` on its fibres, the flat rank-three bundle over the torus is a
 smooth Riemannian bundle, since `kleinFourRep` acts by isometries. -/
 instance {n : ℕ∞ω} :
     IsContMDiffRiemannianBundle (𝓡 2) n (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber :=
-  isQuotientCoveringMap_sq_torus.isContMDiffRiemannianBundle_associatedCore _
+  (isQuotientCoveringMap_npow_torus 2).isContMDiffRiemannianBundle_associatedCore _
     norm_kleinFourRep_apply
 
 /-- The fibre metric of the flat rank-three bundle over the torus is continuous. -/
@@ -221,7 +216,7 @@ private theorem norm_trivializationAt_snd (b : torus)
     (q : TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber) :
     ‖(trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b q).2‖ =
       ‖q.snd‖ :=
-  isQuotientCoveringMap_sq_torus.norm_trivializationAt_associatedCore_snd _
+  (isQuotientCoveringMap_npow_torus 2).norm_trivializationAt_associatedCore_snd _
     norm_kleinFourRep_apply b q
 
 /-- The atlas of the flat sphere bundle is smooth. -/
@@ -238,14 +233,11 @@ theorem hasStructureGroup_atlas : atlas.HasStructureGroup diffPlus := by
   refine SymplecticGeometry.Bundle.hasStructureGroup_unitVectorsAtlas flatVectorBundleCore.Fiber
     (fun b q _ ↦ norm_trivializationAt_snd b q) fun b b' x hx hx' ↦ ?_
   -- Over `x`, the linear coordinate change is a value of `kleinFourRep`.
-  rw [show ((trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b).coordChangeL
-      ℝ (trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b') x :
-        EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3)) =
-      flatVectorBundleCore.coordChange (flatVectorBundleCore.indexAt b)
-        (flatVectorBundleCore.indexAt b') x from
-    LinearMap.ext (VectorBundleCore.trivializationAt_coordChange_eq _ ⟨hx, hx'⟩),
-    IsQuotientCoveringMap.associatedCore_coordChange]
-  exact det_kleinFourRep _
+  have h := flatVectorBundleCore.trivializationAt_coordChangeL ⟨hx, hx'⟩
+  rw [IsQuotientCoveringMap.associatedCore_coordChange] at h
+  -- `ContinuousLinearMap.det` is the abbreviation `LinearMap.det` of the underlying linear map.
+  have h' := congrArg ContinuousLinearMap.det h
+  rwa [det_kleinFourRep] at h'
 
 end flatSphereBundle
 
