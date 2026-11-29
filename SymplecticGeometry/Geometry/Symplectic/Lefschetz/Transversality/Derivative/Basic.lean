@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
+public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
@@ -105,6 +106,23 @@ this norm is `(2π k)^(-1/2)` times the operator norm of `∂` of the pencil quo
 (`SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero`, from
 `SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_opNorm_eq_of_norm_apply_eq`, as for the
 reading of a section).
+
+## Uniform transversality of `∂` of the quotient
+
+`D.quotientDelTransversalityQuantity k s x` is the larger of `‖u 0‖`, for the reading
+`u = D.quotientDelReading k x s`, and the reciprocal of the least norm of a right inverse of the
+complex-linear part of `fderiv ℝ u 0`, for `J₀` on the source and multiplication by `i` on the
+target. It has the shape of `SymplecticGeometry.RescaledUnitaryCharts.delTransversalityQuantity`
+for sections, with the complex-linear part in place of the whole derivative, and its lower
+bounds are characterized in the same way, by
+`ContinuousLinearMap.le_max_inv_rightInverseNorm_iff`
+(`SymplecticGeometry.RescaledUnitaryCharts.le_quotientDelTransversalityQuantity_iff`).
+`D.IsUniformlyTransverseQuotientDel ε η s` asks, for `k` large, that the quantity be at least
+`η` at every point where `ε ≤ ‖s k y‖`, for the pair where its first component carries at least
+half of the norm, and for the swapped pair where the second does. It is monotone in `ε` and `η`
+(`SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseQuotientDel.mono`) and symmetric
+in the two components
+(`SymplecticGeometry.RescaledUnitaryCharts.isUniformlyTransverseQuotientDel_swap`).
 
 ## References
 
@@ -332,14 +350,9 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
     (fderiv ℝ f z)
   have hf : DifferentiableAt ℝ f z := D.differentiableAt_quotientReading h₀ h₁ hne
   -- `J_z` squares to `-1`, so the complex-linear part `ℓ` is complex linear for `J_z`.
-  have hJJ (v : StdSpace ι) : Jz (Jz v) = -v := by
-    have h := (D.chart k x).pushforwardEndomorphism_apply_pushforwardEndomorphism J hz v
-    rw [← J.chartPushforward_toOpenPartialHomeomorph] at h
-    -- `h` negates in `TangentSpace 𝓘(ℝ, StdSpace ι) z`, which is `StdSpace ι` by definition.
-    exact h
-  have hℓJ := isComplexLinear_complexLinearPartContinuousLinearMap
-    (ContinuousLinearMap.ext hJJ) (Complex.smulIEquiv_comp_smulIEquiv ℂ) (fderiv ℝ f z)
-  rw [Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at hℓJ
+  have hℓJ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
+    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hz ▸
+      ((D.chart k x).pushforwardAt J hz).toContinuousLinearMap_mul_self) (fderiv ℝ f z)
   have hdi (i : ι) : D.quotientDelReading k x s z i =
       ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
     rw [quotientDelReading_def, PiLp.toLp_apply, flatDelWith_def]
@@ -447,6 +460,138 @@ theorem norm_quotientDelReading_zero [DecidableEq ι]
     rw [← hη, hinv]
   rw [D.norm_quotientDelReading_zero_eq_norm_flatDel hk,
     D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0 h]
+
+/-- The **transversality quantity of `∂` of the pencil quotient** of a pair `s` at `x`: the
+larger of the norm of the reading `u = D.quotientDelReading k x s` at the centre `0` and the
+reciprocal of the least norm of a right inverse (`ContinuousLinearMap.rightInverseNorm`) of the
+complex-linear part of `fderiv ℝ u 0`, for the standard structure `J₀` on `StdSpace ι` and
+multiplication by `i` on `EuclideanSpace ℂ ι`. -/
+noncomputable def quotientDelTransversalityQuantity [DecidableEq ι] (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) : ℝ :=
+  max ‖D.quotientDelReading k x s 0‖
+    (ContinuousLinearMap.rightInverseNorm
+      (complexLinearPartContinuousLinearMap
+        (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+        (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+          EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+        (fderiv ℝ (D.quotientDelReading k x s) 0)))⁻¹
+
+theorem quotientDelTransversalityQuantity_def [DecidableEq ι] (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
+    D.quotientDelTransversalityQuantity k s x =
+      max ‖D.quotientDelReading k x s 0‖
+        (ContinuousLinearMap.rightInverseNorm
+          (complexLinearPartContinuousLinearMap
+            (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+            (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+              EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+            (fderiv ℝ (D.quotientDelReading k x s) 0)))⁻¹ :=
+  (rfl)
+
+/-- The norm of the reading of `∂` of the pencil quotient at the centre is at most the
+transversality quantity. -/
+theorem norm_le_quotientDelTransversalityQuantity [DecidableEq ι] (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
+    ‖D.quotientDelReading k x s 0‖ ≤ D.quotientDelTransversalityQuantity k s x := by
+  rw [quotientDelTransversalityQuantity_def]
+  exact le_max_left _ _
+
+/-- The reciprocal of the least norm of a right inverse of the complex-linear part (for `J₀` and
+multiplication by `i`) of the derivative at the centre of the reading of `∂` of the pencil
+quotient is at most the transversality quantity. -/
+theorem inv_rightInverseNorm_le_quotientDelTransversalityQuantity [DecidableEq ι] (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
+    (ContinuousLinearMap.rightInverseNorm
+      (complexLinearPartContinuousLinearMap
+        (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+        (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+          EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+        (fderiv ℝ (D.quotientDelReading k x s) 0)))⁻¹ ≤
+      D.quotientDelTransversalityQuantity k s x := by
+  rw [quotientDelTransversalityQuantity_def]
+  exact le_max_right _ _
+
+theorem quotientDelTransversalityQuantity_nonneg [DecidableEq ι] (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
+    0 ≤ D.quotientDelTransversalityQuantity k s x :=
+  (norm_nonneg _).trans (D.norm_le_quotientDelTransversalityQuantity k s x)
+
+/-- In dimension zero the transversality quantity of `∂` of the pencil quotient is `0`. -/
+theorem quotientDelTransversalityQuantity_of_isEmpty [DecidableEq ι] [IsEmpty ι] (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
+    D.quotientDelTransversalityQuantity k s x = 0 := by
+  rw [quotientDelTransversalityQuantity_def, Subsingleton.elim (D.quotientDelReading k x s 0) 0,
+    norm_zero, ContinuousLinearMap.rightInverseNorm_eq_zero_of_subsingleton, inv_zero, max_self]
+
+/-- **The transversality quantity of `∂` of the pencil quotient and lower bounds.** For `ι`
+nonempty, `η` is at most the transversality quantity at `x` exactly when, if the reading
+`u = D.quotientDelReading k x s` has `‖u 0‖ < η`, the complex-linear part `A` of
+`fderiv ℝ u 0` (for `J₀` and multiplication by `i`) is bounded below by `η`:
+`η * ‖v‖ ≤ ‖A v‖` for every `v`. -/
+theorem le_quotientDelTransversalityQuantity_iff [DecidableEq ι] [Nonempty ι] {η : ℝ} (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
+    η ≤ D.quotientDelTransversalityQuantity k s x ↔
+      (‖D.quotientDelReading k x s 0‖ < η → ∀ v, η * ‖v‖ ≤
+        ‖complexLinearPartContinuousLinearMap
+          (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+          (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+            EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+          (fderiv ℝ (D.quotientDelReading k x s) 0) v‖) := by
+  rw [quotientDelTransversalityQuantity_def, ContinuousLinearMap.le_max_inv_rightInverseNorm_iff
+    (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm]
+
+/-- A sequence `s` of pairs, `s k` a pair of sections of `PowerBundle P k`, is **uniformly
+transverse in the sense of `∂` of the pencil quotient** with constants `ε` and `η` when, for `k`
+large, at every point `y` where `ε ≤ ‖s k y‖`: if `‖s k y‖ ≤ 2 * ‖(s k y).1‖`, then `η` is at
+most the transversality quantity of `∂` of the quotient of `s k` at `y`, and if
+`‖s k y‖ ≤ 2 * ‖(s k y).2‖`, then `η` is at most that of the swapped pair. -/
+def IsUniformlyTransverseQuotientDel [DecidableEq ι] (ε η : ℝ)
+    (s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y) : Prop :=
+  ∀ᶠ k in Filter.atTop, ∀ y : M, ε ≤ ‖s k y‖ →
+    (‖s k y‖ ≤ 2 * ‖(s k y).1‖ → η ≤ D.quotientDelTransversalityQuantity k (s k) y) ∧
+    (‖s k y‖ ≤ 2 * ‖(s k y).2‖ →
+      η ≤ D.quotientDelTransversalityQuantity k (fun y ↦ (s k y).swap) y)
+
+theorem isUniformlyTransverseQuotientDel_def [DecidableEq ι] {ε η : ℝ}
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y} :
+    D.IsUniformlyTransverseQuotientDel ε η s ↔
+      ∀ᶠ k in Filter.atTop, ∀ y : M, ε ≤ ‖s k y‖ →
+        (‖s k y‖ ≤ 2 * ‖(s k y).1‖ → η ≤ D.quotientDelTransversalityQuantity k (s k) y) ∧
+        (‖s k y‖ ≤ 2 * ‖(s k y).2‖ →
+          η ≤ D.quotientDelTransversalityQuantity k (fun y ↦ (s k y).swap) y) :=
+  Iff.rfl
+
+variable {D} in
+/-- Uniform transversality in the sense of `∂` of the pencil quotient with constants `ε` and `η`
+gives it with every larger `ε` and every smaller `η`. -/
+theorem IsUniformlyTransverseQuotientDel.mono [DecidableEq ι] {ε ε' η η' : ℝ}
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs : D.IsUniformlyTransverseQuotientDel ε η s) (hε : ε ≤ ε') (hη : η' ≤ η) :
+    D.IsUniformlyTransverseQuotientDel ε' η' s :=
+  Filter.Eventually.mono hs fun _ hk y hy ↦
+    (hk y (hε.trans hy)).imp (fun h h' ↦ hη.trans (h h')) fun h h' ↦ hη.trans (h h')
+
+variable {D} in
+/-- Uniform transversality in the sense of `∂` of the pencil quotient depends only on the pairs
+for `k` large. -/
+theorem IsUniformlyTransverseQuotientDel.congr [DecidableEq ι] {ε η : ℝ}
+    {s t : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs : D.IsUniformlyTransverseQuotientDel ε η s) (hst : ∀ᶠ k in Filter.atTop, s k = t k) :
+    D.IsUniformlyTransverseQuotientDel ε η t :=
+  Filter.Eventually.mono (hs.and hst) fun _ ⟨hk, he⟩ ↦ he ▸ hk
+
+/-- Uniform transversality in the sense of `∂` of the pencil quotient is symmetric in the two
+components of the pairs. -/
+theorem isUniformlyTransverseQuotientDel_swap [DecidableEq ι] {ε η : ℝ}
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y} :
+    D.IsUniformlyTransverseQuotientDel ε η (fun k y ↦ (s k y).swap) ↔
+      D.IsUniformlyTransverseQuotientDel ε η s := by
+  have hn (k : ℕ) (y : M) : ‖(s k y).swap‖ = ‖s k y‖ := by
+    rw [Prod.norm_def, Prod.norm_def, Prod.fst_swap, Prod.snd_swap, max_comm]
+  simp only [isUniformlyTransverseQuotientDel_def, hn, Prod.fst_swap, Prod.snd_swap,
+    Prod.swap_swap]
+  exact Filter.eventually_congr (.of_forall fun _ ↦ forall_congr' fun _ ↦
+    imp_congr_right fun _ ↦ and_comm)
 
 end RescaledUnitaryCharts
 
