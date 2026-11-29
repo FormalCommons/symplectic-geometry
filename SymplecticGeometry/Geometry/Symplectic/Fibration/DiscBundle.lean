@@ -10,8 +10,10 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.P
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Sphere
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
+public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.FunSMul
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
@@ -32,10 +34,12 @@ where `π` is the bundle projection and `ω_A` the descent to `L` of Weinstein's
 (`SymplecticGeometry.associatedForm`). Its pull-back to `Q × ℂ` is `π^* τ + σ + d ((k r² / 2) α)`,
 where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`.
 
-## Main definition
+## Main definitions
 
 * `SymplecticGeometry.PowerBundle.modelForm k τ hA`: the model form `π^* τ + ω_A` on the total
   space of `L`.
+* `SymplecticGeometry.PowerBundle.spherePrimitive k hα`: the one-form `λ₀ = (r² / 2 - c) A_S` on
+  `S × ℝ`, for `c = (2 π k)⁻¹`, with `S`, `r` and `A_S` as below.
 
 ## Main results
 
@@ -50,6 +54,12 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
   is `p^* τ + d ((r² / 2) A_S)`, where `S` is the bundle of unitary frames of `L`, `p` its
   projection to `B`, `r` the coordinate of `ℝ` and `A_S` the connection form
   `PowerBundle.sphereConnectionForm` of `S`.
+* `SymplecticGeometry.PowerBundle.mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive`:
+  if moreover `k F_α = -(2 π k) τ` for the curvature `F_α` of `α`, so that
+  `d A_S = -(2 π k) p^* τ` (`mextDerivₗ_mpullback_fst_sphereConnectionForm`), this pull-back is
+  `d λ₀` on all of `S × ℝ`.
+* `SymplecticGeometry.PowerBundle.mextDerivₗ_spherePrimitive`: under the same hypotheses,
+  `d λ₀ = r dr ∧ A_S + (1 - π k r²) p^* τ`.
 
 ## Implementation notes
 
@@ -68,6 +78,10 @@ and `⟨μ, A⟩` there is `(k r² / 2) α`, since `μ(r)` pairs with `circleLie
 On the right side, `A_S` pulls back to `k α`
 (`PowerBundle.mpullback_unitFrame_sphereConnectionForm`) and the unit frame map lies over `B`.
 For `k = 0` the unit frame map is not onto, and the theorem is not stated.
+
+Both statements about `λ₀` follow from `λ₀ = (r² / 2) A_S - c A_S` and `c (2 π k) = 1`: the first
+from the polar form above, the second from the Leibniz rule
+`TauCeti.SmoothForm.mextDerivₗ_funSMulₗ` and `d (r² / 2) = r dr`.
 
 ## References
 
@@ -184,6 +198,8 @@ section Polar
 
 attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
 
+open Real
+
 /-- The real line `r ↦ r` of the model fibre `PowerModel k`. -/
 private def realLine (k : ℤ) : ℝ →L[ℝ] PowerModel k :=
   (PowerModel.toComplex.symm.toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars ℝ).comp
@@ -271,6 +287,105 @@ theorem mpullback_sphereScale_modelForm (hk : k ≠ 0) (hα : IsCircleConnection
     (congrArg (fun g ↦ mextDerivₗ _ 1 (SmoothForm.funSMulₗ g _)) (ContMDiffMap.ext fun p ↦ ?_))
   refine Eq.trans ?_ (ContMDiffMap.comp_apply _ _ p).symm
   simp
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+variable (k) in
+/-- The **model primitive** `λ₀ = (r² / 2 - c) A_S` on `S × ℝ`, for `c = (2 π k)⁻¹`, where `S` is
+the bundle of unitary frames of `PowerBundle Q k`, `A_S = sphereConnectionForm hα k` its
+connection form, pulled back along the projection to `S`, and `r` the coordinate of `ℝ`. -/
+def spherePrimitive (hα : IsCircleConnectionForm α) :
+    SmoothForm ((IB.prod (𝓡 1)).prod 𝓘(ℝ))
+      (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) ℝ 1 :=
+  SmoothForm.funSMulₗ
+    ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2 - ContMDiffMap.const (2 * π * k : ℝ)⁻¹)
+    (SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k))
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+theorem spherePrimitive_def (hα : IsCircleConnectionForm α) :
+    spherePrimitive k hα =
+      SmoothForm.funSMulₗ
+        ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2 - ContMDiffMap.const (2 * π * k : ℝ)⁻¹)
+        (SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k)) :=
+  (rfl)
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+/-- The model primitive is `(r² / 2) A_S - c A_S`, for `c = (2 π k)⁻¹`. -/
+theorem spherePrimitive_eq_sub (hα : IsCircleConnectionForm α) :
+    spherePrimitive k hα =
+      SmoothForm.funSMulₗ ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2)
+          (SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k)) -
+        (2 * π * k : ℝ)⁻¹ •
+          SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k) := by
+  refine Subtype.ext (funext fun p ↦ ?_)
+  simp [spherePrimitive_def, sub_smul, mul_smul]
+
+/-- Under the curvature hypothesis `k F_α = -(2 π k) τ`, the pull-back of `A_S` to `S × ℝ` has
+exterior derivative `-(2 π k) p^* τ`, where `p` is the projection of `S × ℝ` to `B`. -/
+theorem mextDerivₗ_mpullback_fst_sphereConnectionForm (hα : IsCircleConnectionForm α)
+    {τ : SmoothForm IB B ℝ 2} (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ) :
+    mextDerivₗ _ 1 (SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k) :
+        SmoothForm ((IB.prod (𝓡 1)).prod 𝓘(ℝ))
+          (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) ℝ 1) =
+      -(2 * π * k) • SmoothForm.mpullback Prod.fst contMDiff_fst
+          (SmoothForm.mpullback
+            (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1))
+            (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB
+              (𝓡 1)).contMDiff τ) := by
+  rw [SmoothForm.mextDerivₗ_mpullback, mextDerivₗ_sphereConnectionForm, hcurv, _root_.map_smul,
+    _root_.map_smul]
+
+/-- **The model form in polar coordinates is exact.** For `k ≠ 0`, a circle connection form `α`
+on `Q` and a two-form `τ` on `B` with `k F_α = -(2 π k) τ`, where `F_α` is the curvature of `α`,
+the pull-back of the model form along the polar coordinates `Bundle.sphereScale` is the exterior
+derivative of the model primitive `spherePrimitive k hα` on all of `S × ℝ`. -/
+theorem mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
+    (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ) :
+    SmoothForm.mpullback
+        (fun p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+          ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k) (Bundle.sphereScale p))
+        ((ManifoldTotalSpace.contMDiff_homeomorph ∞ _ _ IB).comp
+          (Bundle.contMDiff_sphereScale IB ∞))
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hα)) =
+      mextDerivₗ _ 1 (spherePrimitive k hα) := by
+  have hc : (2 * π * k : ℝ)⁻¹ * (2 * π * k) = 1 :=
+    inv_mul_cancel₀ (by simp [hk, Real.pi_ne_zero])
+  rw [mpullback_sphereScale_modelForm hk hα τ, spherePrimitive_eq_sub, map_sub, _root_.map_smul,
+    mextDerivₗ_mpullback_fst_sphereConnectionForm hα hcurv, smul_smul, mul_neg, hc, neg_smul,
+    one_smul, sub_neg_eq_add, add_comm]
+
+/-- **The exterior derivative of the model primitive.** For `k ≠ 0`, a circle connection form `α`
+on `Q` and a two-form `τ` on `B` with `k F_α = -(2 π k) τ`, the model primitive
+`λ₀ = (r² / 2 - (2 π k)⁻¹) A_S` has `d λ₀ = r dr ∧ A_S + (1 - π k r²) p^* τ` on `S × ℝ`, where
+`r` is the coordinate of `ℝ` and `p` the projection of `S × ℝ` to `B`. -/
+theorem mextDerivₗ_spherePrimitive (hk : k ≠ 0) (hα : IsCircleConnectionForm α)
+    {τ : SmoothForm IB B ℝ 2} (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ) :
+    mextDerivₗ _ 1 (spherePrimitive k hα) =
+      SmoothForm.funSMulₗ ContMDiffMap.snd
+          (SmoothForm.extDerivWedgeₗ ContMDiffMap.snd 1
+            (SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k))) +
+        SmoothForm.funSMulₗ (1 - (π * k : ℝ) • ContMDiffMap.snd ^ 2)
+          (SmoothForm.mpullback Prod.fst contMDiff_fst
+            (SmoothForm.mpullback
+              (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1))
+              (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB
+                (𝓡 1)).contMDiff τ)) := by
+  have hc : (2 * π * k : ℝ)⁻¹ * (2 * π * k) = 1 :=
+    inv_mul_cancel₀ (by simp [hk, Real.pi_ne_zero])
+  rw [spherePrimitive_eq_sub, map_sub, _root_.map_smul, SmoothForm.mextDerivₗ_funSMulₗ,
+    SmoothForm.extDerivWedgeₗ_eq_funSMulₗ_of_hasDerivAt (g := fun r ↦ 2⁻¹ * r ^ 2)
+      (f := ContMDiffMap.snd) (g' := ContMDiffMap.snd)
+      (fun p ↦ by simp) (fun p ↦ by simpa using (hasDerivAt_pow 2 p.2).const_mul (2⁻¹ : ℝ)),
+    mextDerivₗ_mpullback_fst_sphereConnectionForm hα hcurv, add_sub_assoc]
+  congr 1
+  refine Subtype.ext (funext fun p ↦ ?_)
+  simp only [_root_.map_smul, Submodule.coe_sub, Submodule.coe_smul, SmoothForm.coe_funSMulₗ,
+    Pi.sub_apply, Pi.smul_apply, smul_smul, ← sub_smul]
+  congr 1
+  simp only [ContMDiffMap.coe_sub, ContMDiffMap.coe_smul, ContMDiffMap.coe_pow,
+    ContMDiffMap.coe_one, Pi.sub_apply, Pi.smul_apply, Pi.pow_apply, Pi.one_apply, smul_eq_mul,
+    mul_neg, hc]
+  ring
 
 end Polar
 
