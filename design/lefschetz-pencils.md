@@ -531,15 +531,16 @@ theorem exists_forall_le_norm_or_le_norm_wirtingerDeriv_quotientDel {A : ℝ} (h
 
 1. *The jet map.* At `z`, `w ↦ (u z, wirtingerDeriv u z)` is
    `U(z) - M(z) w`, with `U(z)` the same jet for `w = 0` and `M(z)`
-   complex-linear from `ℂ^(σ ⊕ Sym2 σ)` to `ℂ^σ × Sym(σ)`, whose
+   complex-linear from `ℂ^(σ ⊕ Sym2 σ)` to `ℂ^σ × (ℂ^σ →L[ℂ] ℂ^σ)`, whose
    coefficients are built from `h` and its derivatives up to order two. The
    second block is symmetric, with no `∂̄`-terms: second Wirtinger
    derivatives of a `C²` function commute (Tau Ceti's
    `wirtingerDeriv_wirtingerDeriv_comm`).
    `M(0)` is triangular in `(b, A)` with diagonal `1 / h 0`, so for `r₀`
-   small, depending on `A` and `n`, `M(z)` is invertible on
-   `closedBall 0 r₀` with inverse bounded by a constant. Both
-   `U` and `M⁻¹` are approximately holomorphic, with conjugate
+   small, depending on `A` and `n`, `M(z)` is injective on
+   `closedBall 0 r₀` with a left inverse `L(z)` bounded by a constant,
+   such as `(π ∘ M(z))⁻¹ ∘ π` for `π` the symmetrised entries indexed by
+   `Sym2 σ`. Both `U` and `L` are approximately holomorphic, with conjugate
    derivatives bounded by the second hypothesis.
 2. *Nearly degenerate symmetric matrices.* A symmetric `S` with
    `‖S v‖ ≤ θ * ‖v‖` for a unit `v` and `‖S‖ ≤ K` lies within `C * θ` of a
@@ -551,7 +552,7 @@ theorem exists_forall_le_norm_or_le_norm_wirtingerDeriv_quotientDel {A : ℝ} (h
    `ContinuousLinearMap.norm_proj_comp_sub_smul_proj_comp_mul_le`.
 3. *Bad parameters lie near an approximately holomorphic image.* A `w`
    with both `‖u z‖` and the lower bound at `z` below `θ` is within
-   `C * θ` of `M(z)⁻¹ (U(z) - (0, S'))`, a map of `z` and of the variables
+   `C * θ` of `L(z) (U(z) - (0, S'))`, a map of `z` and of the variables
    of step 2: `n + n(n+1)/2 - 1` complex variables, one fewer than `w` has.
 4. *Avoidance.* `exists_infDist_iUnion_image_ge`, for these `n` maps on
    compact sets, gives `w` with `‖w‖ ≤ δ` at distance at least

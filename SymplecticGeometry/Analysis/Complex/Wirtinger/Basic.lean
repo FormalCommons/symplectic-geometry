@@ -39,6 +39,8 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   functions, `∂(h⁻¹) = -∂h / h²`, and the quotient rule `∂(f / h) = (∂f h - f ∂h) / h²`, where
   `h` does not vanish; the first from `TauCeti.wirtingerDeriv_comp`, the second from it and Tau
   Ceti's product rule `TauCeti.wirtingerDeriv_smul_apply`.
+* `TauCeti.conjWirtingerDeriv_inv_apply`, `TauCeti.conjWirtingerDeriv_div_apply`: the same rules
+  for `\bar∂`, from `TauCeti.conjWirtingerDeriv_comp` and `TauCeti.conjWirtingerDeriv_smul_apply`.
 * `TauCeti.proj_comp_conjWirtingerDeriv`, `TauCeti.proj_comp_wirtingerDeriv`: for a map `F` into
   `EuclideanSpace ℂ ι`, coordinate `i` of `\bar∂F` (of `∂F`) is `\bar∂` (`∂`) of the coordinate
   function `fun y ↦ F y i`.
@@ -131,6 +133,30 @@ theorem wirtingerDeriv_div_apply {f h : V → ℂ} {x : V} (hf : DifferentiableA
   have hp := wirtingerDeriv_smul_apply hf (hh.fun_inv hx) v
   simp only [smul_eq_mul, ← div_eq_mul_inv] at hp
   rw [hp, wirtingerDeriv_inv_apply hh hx]
+  field_simp
+  ring
+
+/-- **The conjugate Wirtinger derivative of an inverse**: `\bar∂(h⁻¹) = -\bar∂h / h²` at a point
+where the complex-valued `h` is real differentiable and does not vanish. -/
+theorem conjWirtingerDeriv_inv_apply {h : V → ℂ} {x : V} (hh : DifferentiableAt ℝ h x)
+    (hx : h x ≠ 0) (v : V) :
+    conjWirtingerDeriv (fun y ↦ (h y)⁻¹) x v = -conjWirtingerDeriv h x v / h x ^ 2 := by
+  rw [← Function.comp_def (Inv.inv : ℂ → ℂ), conjWirtingerDeriv_comp (differentiableAt_inv hx) hh,
+    fderiv_inv]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.toSpanSingleton_apply,
+    smul_eq_mul]
+  ring
+
+/-- **The quotient rule for the conjugate Wirtinger derivative**:
+`\bar∂(f / h) = (\bar∂f h - f \bar∂h) / h²` at a point where the complex-valued `f` and `h` are
+real differentiable and `h` does not vanish. -/
+theorem conjWirtingerDeriv_div_apply {f h : V → ℂ} {x : V} (hf : DifferentiableAt ℝ f x)
+    (hh : DifferentiableAt ℝ h x) (hx : h x ≠ 0) (v : V) :
+    conjWirtingerDeriv (fun y ↦ f y / h y) x v =
+      (conjWirtingerDeriv f x v * h x - f x * conjWirtingerDeriv h x v) / h x ^ 2 := by
+  have hp := conjWirtingerDeriv_smul_apply hf (hh.fun_inv hx) v
+  simp only [smul_eq_mul, ← div_eq_mul_inv] at hp
+  rw [hp, conjWirtingerDeriv_inv_apply hh hx]
   field_simp
   ring
 

@@ -7,9 +7,9 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
-import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
+import TauCeti.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The derivative of a quotient perturbed by a quadratic polynomial
@@ -17,7 +17,8 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 For complex-valued functions `f` and `h` on `EuclideanSpace ℂ σ`, `quotientDel f h` is the vector
 `y ↦ (∂ᵢ (f / h) y)ᵢ` of Wirtinger derivatives of the quotient, and `quotientDelJet f h z` is
 the pair formed by its value and its Wirtinger derivative at `z`: a vector and a complex-linear
-endomorphism of `EuclideanSpace ℂ σ`, whose matrix has the entries `∂ⱼ ∂ᵢ (f / h) z`.
+endomorphism of `EuclideanSpace ℂ σ`. Where `f` and `h` are `C²` at `z` and `h z ≠ 0`, the matrix
+of the endomorphism has the entries `∂ⱼ ∂ᵢ (f / h) z`.
 
 Subtracting the holomorphic quadratic polynomial `quadraticPerturbation w` from the numerator
 moves this pair affinely in `w`: where `g` and `h` are `C²` and `h z ≠ 0`,
@@ -43,7 +44,8 @@ symmetric, with no correction by conjugate derivatives.
 * `SymplecticGeometry.quotientDel_apply_of_differentiableAt`: `∂ᵢ (f / h) = ∂ᵢf / h - f ∂ᵢh / h²`.
 * `SymplecticGeometry.quotientDelJet_snd_apply_single_apply`: the entry `∂ⱼ ∂ᵢ (f / h)` in terms
   of `f`, `h` and their first and second Wirtinger derivatives.
-* `SymplecticGeometry.quotientDelJet_sub`: `quotientDelJet` is additive in the numerator.
+* `SymplecticGeometry.quotientDel_sub`, `SymplecticGeometry.quotientDelJet_sub`: `quotientDel`
+  and `quotientDelJet` are additive in the numerator.
 * `SymplecticGeometry.quotientDelJetMap_eq_quotientDelJet`: `M z w` is the pair of
   `quadraticPerturbation w / h`.
 * `SymplecticGeometry.quotientDelJet_sub_quadraticPerturbation`: the identity
@@ -199,25 +201,30 @@ theorem quotientDelJet_snd_apply_single_apply (hf : ContDiffAt ℝ 2 f z)
   field_simp
   ring
 
+/-- `quotientDel` is additive in the numerator, at a point where both numerators and the
+denominator are real differentiable and the denominator does not vanish. -/
+theorem quotientDel_sub {f₁ f₂ : EuclideanSpace ℂ σ → ℂ} (hf₁ : DifferentiableAt ℝ f₁ y)
+    (hf₂ : DifferentiableAt ℝ f₂ y) (hh : DifferentiableAt ℝ h y) (hy : h y ≠ 0) :
+    quotientDel (fun y ↦ f₁ y - f₂ y) h y = quotientDel f₁ h y - quotientDel f₂ h y := by
+  rw [← Pi.sub_def]
+  ext i
+  rw [PiLp.sub_apply, quotientDel_apply_of_differentiableAt (hf₁.sub hf₂) hh hy,
+    quotientDel_apply_of_differentiableAt hf₁ hh hy,
+    quotientDel_apply_of_differentiableAt hf₂ hh hy, wirtingerDeriv_sub hf₁ hf₂]
+  simp only [Pi.sub_apply, sub_apply]
+  ring
+
 /-- `quotientDelJet` is additive in the numerator, at a point where both numerators and the
 denominator are `C²` and the denominator does not vanish. -/
 theorem quotientDelJet_sub {f₁ f₂ : EuclideanSpace ℂ σ → ℂ} (hf₁ : ContDiffAt ℝ 2 f₁ z)
     (hf₂ : ContDiffAt ℝ 2 f₂ z) (hh : ContDiffAt ℝ 2 h z) (hz : h z ≠ 0) :
     quotientDelJet (fun y ↦ f₁ y - f₂ y) h z = quotientDelJet f₁ h z - quotientDelJet f₂ h z := by
-  rw [← Pi.sub_def]
-  have heq : quotientDel (f₁ - f₂) h =ᶠ[𝓝 z]
+  have heq : quotientDel (fun y ↦ f₁ y - f₂ y) h =ᶠ[𝓝 z]
       quotientDel f₁ h - quotientDel f₂ h := by
     filter_upwards [hf₁.eventually (by simp), hf₂.eventually (by simp),
       hh.eventually (by simp), hh.continuousAt.eventually_ne hz] with y h₁ h₂ hhy hy
-    have d₁ := h₁.differentiableAt two_ne_zero
-    have d₂ := h₂.differentiableAt two_ne_zero
-    have dh := hhy.differentiableAt two_ne_zero
-    ext i
-    rw [Pi.sub_apply, PiLp.sub_apply, quotientDel_apply_of_differentiableAt (d₁.sub d₂) dh hy,
-      quotientDel_apply_of_differentiableAt d₁ dh hy,
-      quotientDel_apply_of_differentiableAt d₂ dh hy, wirtingerDeriv_sub d₁ d₂]
-    simp only [Pi.sub_apply, sub_apply]
-    ring
+    exact quotientDel_sub (h₁.differentiableAt two_ne_zero) (h₂.differentiableAt two_ne_zero)
+      (hhy.differentiableAt two_ne_zero) hy
   have hd (f : EuclideanSpace ℂ σ → ℂ) (hf : ContDiffAt ℝ 2 f z) :
       DifferentiableAt ℝ (quotientDel f h) z :=
     (contDiffAt_quotientDel hf hh hz (m := 1) (by norm_num)).differentiableAt one_ne_zero
@@ -319,11 +326,8 @@ theorem quotientDelJetMap_eq_quotientDelJet (hh : ContDiffAt ℝ 2 h z) (hz : h 
     rw [quotientDelJetMap_apply_fst_apply, quotientDelJet_fst,
       quotientDel_apply_of_differentiableAt (hP.differentiableAt two_ne_zero)
         (hh.differentiableAt two_ne_zero) hz, wirtingerDeriv_quadraticPerturbation_apply_single]
-  · refine ContinuousLinearMap.coe_injective
-      ((EuclideanSpace.basisFun σ ℂ).toBasis.ext fun j ↦ ?_)
+  · refine EuclideanSpace.ext_continuousLinearMap_single fun j ↦ ?_
     ext i
-    simp only [OrthonormalBasis.coe_toBasis, EuclideanSpace.basisFun_apply,
-      ContinuousLinearMap.coe_coe]
     rw [quotientDelJetMap_apply_snd_apply_single_apply,
       quotientDelJet_snd_apply_single_apply hP hh hz,
       wirtingerDeriv_wirtingerDeriv_quadraticPerturbation_apply_single,
@@ -342,14 +346,15 @@ theorem quotientDelJet_sub_quadraticPerturbation (hg : ContDiffAt ℝ 2 g z)
     hh hz, quotientDelJetMap_eq_quotientDelJet hh hz]
 
 /-- The matrix of the second component of `quotientDelJetMap h z w` is symmetric where `h` is
-`C²` and does not vanish. -/
-theorem quotientDelJetMap_snd_apply_single_apply_comm (hh : ContDiffAt ℝ 2 h z) (hz : h z ≠ 0)
+`C²`. -/
+theorem quotientDelJetMap_snd_apply_single_apply_comm (hh : ContDiffAt ℝ 2 h z)
     (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (i j : σ) :
     (quotientDelJetMap h z w).2 (EuclideanSpace.single j 1) i =
       (quotientDelJetMap h z w).2 (EuclideanSpace.single i 1) j := by
-  rw [quotientDelJetMap_eq_quotientDelJet hh hz]
-  exact quotientDelJet_snd_apply_single_apply_comm
-    ((contDiff_quadraticPerturbation w).restrict_scalars ℝ).contDiffAt hh hz i j
+  rw [quotientDelJetMap_apply_snd_apply_single_apply,
+    quotientDelJetMap_apply_snd_apply_single_apply,
+    wirtingerDeriv_wirtingerDeriv_comm hh, (isSymm_quadraticPerturbationMatrix w).apply i j]
+  ring
 
 end SymplecticGeometry
 
