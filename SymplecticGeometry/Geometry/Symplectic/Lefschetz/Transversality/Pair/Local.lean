@@ -108,10 +108,8 @@ private theorem zPart_apply (x : EuclideanSpace ℂ (σ ⊕ Option σ)) (j : σ)
 
 omit [DecidableEq σ] in
 private theorem norm_zPart_le (x : EuclideanSpace ℂ (σ ⊕ Option σ)) : ‖zPart x‖ ≤ ‖x‖ := by
-  have h := EuclideanSpace.norm_sq_sumEquivProd x
   rw [zPart_def]
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1
-    (by nlinarith [sq_nonneg ‖(EuclideanSpace.sumEquivProd x).2‖])
+  exact EuclideanSpace.norm_sumEquivProd_fst_le x
 
 /-- The factor of row `i` in the rank-one matrix of the chart `k`: `1` on row `k`, and `λ` on the
 other row. -/
@@ -247,28 +245,22 @@ private theorem isCompact_paramSet : IsCompact (paramSet (σ := σ)) := by
       (isClosed_iInter fun o ↦ isClosed_le
         (continuous_norm.comp (EuclideanSpace.proj (𝕜 := ℂ) (Sum.inr o)).continuous)
         continuous_const)
-  refine Metric.isCompact_of_isClosed_isBounded hclosed
-    (isBounded_iff_forall_norm_le.2 ⟨2 * Fintype.card (σ ⊕ Option σ), fun x hx ↦ ?_⟩)
-  exact (PiLp.norm_le_card_mul_of_norm_apply_le (norm_apply_le_of_mem_paramSet hx)).trans_eq
-    (mul_comm _ _)
+  exact (PiLp.isCompact_setOf_forall_norm_apply_le 2).of_isClosed_subset hclosed
+    fun _ hx ↦ norm_apply_le_of_mem_paramSet hx
 
 omit [DecidableEq σ] in
 private theorem bounds_of_mem_thickening {x : EuclideanSpace ℂ (σ ⊕ Option σ)}
     (hx : x ∈ thickening (1 / 20) paramSet) :
     zPart x ∈ ball 0 (11 / 10) ∧ ∀ d, ‖x d‖ ≤ 3 := by
+  refine ⟨?_, fun d ↦ (PiLp.norm_apply_lt_of_mem_thickening
+    (fun _ hy ↦ norm_apply_le_of_mem_paramSet hy d) hx).le.trans (by norm_num)⟩
   obtain ⟨s, hs, hxs⟩ := mem_thickening_iff.1 hx
   rw [dist_eq_norm] at hxs
-  refine ⟨?_, fun d ↦ ?_⟩
-  · rw [mem_ball_zero_iff]
-    have h1 : zPart x = zPart s + zPart (x - s) := by rw [← map_add, add_sub_cancel]
-    calc ‖zPart x‖ ≤ ‖zPart s‖ + ‖zPart (x - s)‖ := h1 ▸ norm_add_le _ _
-      _ ≤ 1 + ‖x - s‖ := add_le_add hs.1 (norm_zPart_le _)
-      _ < 11 / 10 := by linarith
-  · have h1 : x d = s d + (x - s) d := by simp
-    calc ‖x d‖ ≤ ‖s d‖ + ‖(x - s) d‖ := h1 ▸ norm_add_le _ _
-      _ ≤ 2 + ‖x - s‖ := add_le_add (norm_apply_le_of_mem_paramSet hs d) (PiLp.norm_apply_le _ _)
-      _ ≤ 3 := by linarith
-
+  rw [mem_ball_zero_iff]
+  have h1 : zPart x = zPart s + zPart (x - s) := by rw [← map_add, add_sub_cancel]
+  calc ‖zPart x‖ ≤ ‖zPart s‖ + ‖zPart (x - s)‖ := h1 ▸ norm_add_le _ _
+    _ ≤ 1 + ‖x - s‖ := add_le_add hs.1 (norm_zPart_le _)
+    _ < 11 / 10 := by linarith
 /-! ### The estimate -/
 
 omit [DecidableEq σ] in
