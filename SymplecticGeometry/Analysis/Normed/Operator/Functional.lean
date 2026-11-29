@@ -179,8 +179,9 @@ theorem norm_sub_le_of_mul_le_apply (hc : 0 < c) (h : c * (‖v‖ ^ 2 + ‖ℓ�
     _ ≤ _ := by linarith
 
 /-- If `v` and `v'` both satisfy `c (‖·‖² + ‖ℓ‖²) ≤ ℓ ·` for the same covector `ℓ`, with `c > 0`,
-then `‖v' - v‖ ≤ 2 / c * ‖ℓ‖`. This is the companion of `norm_sub_le_of_mul_le_apply` with the
-roles of vectors and covectors exchanged. -/
+then `‖v' - v‖ ≤ 2 / c * ‖ℓ‖`. This is the counterpart of `norm_sub_le_of_mul_le_apply` for two
+vectors and one covector: both bound the difference by the norm of the covector, here with the
+constant `2 / c` instead of `1 + 1 / c²`. -/
 theorem norm_sub_le_div_mul_opNorm_of_mul_le_apply {v' : E} (hc : 0 < c)
     (h : c * (‖v‖ ^ 2 + ‖ℓ‖ ^ 2) ≤ ℓ v) (h' : c * (‖v'‖ ^ 2 + ‖ℓ‖ ^ 2) ≤ ℓ v') :
     ‖v' - v‖ ≤ 2 / c * ‖ℓ‖ := by
