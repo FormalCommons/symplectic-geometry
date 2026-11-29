@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Pullback
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
+public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Geometry.Manifold.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.IsManifold.Basic
@@ -96,6 +97,9 @@ that factor through it, and
   horizontal vector `(u, 0)` of Tau Ceti's splitting to `dg u`.
 * `TauCeti.Bundle.zeroSectionVerticalPart_eq_zero_iff`: the vertical part vanishes exactly on
   the image of the differential of the zero section.
+* `TauCeti.Bundle.zeroSectionVerticalPart_mfderiv`: for a section `s` along a map, the vertical
+  part of the differential of `s`, as a map into the total space, is Tau Ceti's linearization
+  `TauCeti.sectionLinearization` of `s`.
 * `TauCeti.Bundle.mfderiv_zeroSectionTangentEquiv_symm_inr`: at `0_b`, the differential of a map
   `f` on the total space sends the vertical vector `(0, v)` of Tau Ceti's splitting to the
   velocity at `0` of `t ↦ f (t • v)`.
@@ -400,6 +404,39 @@ theorem zeroSectionVerticalPart_mfderiv_totalSpaceMk_comp {P : Type*} [NormedAdd
   refine (zeroSectionVerticalPart_apply (IB := IB) b _).trans ?_
   exact (congrArg Prod.snd (zeroSectionTangentEquiv_apply (I := IB) b _)).trans
     ((trivializationAt F V b).symmL_continuousLinearMapAt hb (L z))
+
+end TauCeti.Bundle
+
+namespace TauCeti.Bundle
+
+variable {𝕜 EB HB EN HN N : Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] [TopologicalSpace HB]
+  {IB : ModelWithCorners 𝕜 EB HB} [ChartedSpace HB B]
+  [NormedAddCommGroup EN] [NormedSpace 𝕜 EN] [TopologicalSpace HN]
+  {IN : ModelWithCorners 𝕜 EN HN} [TopologicalSpace N] [ChartedSpace HN N]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {V : B → Type*} [∀ b, AddCommGroup (V b)] [∀ b, Module 𝕜 (V b)]
+  [∀ b, TopologicalSpace (V b)] [TopologicalSpace (TotalSpace F V)]
+  [FiberBundle F V] [VectorBundle 𝕜 F V]
+
+/-- For a section `s` along a map `b : N → B`, differentiable at `x` as a map into the total
+space, the vertical part at `b x` of the image of `v` under its differential at `x` is the
+linearization `TauCeti.sectionLinearization` of `s` at `x` applied to `v`. The vertical part is
+defined on the tangent space at the zero vector over `b x`, and is applied here to a vector of
+the tangent space at `s x`: both are the model space. -/
+theorem zeroSectionVerticalPart_mfderiv {b : N → B} {s : ∀ y, V (b y)} {x : N}
+    (hs : MDifferentiableAt IN (IB.prod 𝓘(𝕜, F)) (fun y ↦ TotalSpace.mk' F (b y) (s y)) x)
+    (v : TangentSpace IN x) :
+    zeroSectionVerticalPart IB F V (b x)
+      (mfderiv IN (IB.prod 𝓘(𝕜, F)) (fun y ↦ TotalSpace.mk' F (b y) (s y)) x v) =
+        sectionLinearization (F := F) IN b s x v := by
+  have h := (TauCeti.Manifold.hasMFDerivAt_totalSpace_iff.1 hs.hasMFDerivAt).2
+  refine (zeroSectionVerticalPart_apply (IB := IB) (b x) _).trans ?_
+  refine (congrArg Prod.snd (zeroSectionTangentEquiv_apply (I := IB) (b x) _)).trans ?_
+  rw [sectionLinearization_def, ContinuousLinearMap.comp_apply, mvfderiv, h.mfderiv]
+  -- both sides are the inverse of the trivialization at `b x` applied to the fibre coordinate
+  -- of the differential: `NormedSpace.fromTangentSpace` is the identity of `F`
+  rfl
 
 end TauCeti.Bundle
 

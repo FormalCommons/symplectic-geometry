@@ -23,7 +23,8 @@ minimum `m = smoothedMin w` of width `w`, a height `c u`, a step `V u`, a profil
 
 `q u R = c u + m (Q R + 2 w) (P u R + V u + w) - m (2 w) (V u + w)`.
 
-* `SymplecticGeometry.cylinderCurve`: the curve `q`, with `SymplecticGeometry.cylinderCurve_def`.
+* `SymplecticGeometry.cylinderCurve`: the curve `q`, with `SymplecticGeometry.cylinderCurve_def`;
+  `SymplecticGeometry.cylinderCurve_congr`: the leaf `q u` depends on `P` only through `P u`.
 * `SymplecticGeometry.contDiff_cylinderCurve`: `q` is smooth in `(u, R)` when `c`, `V`, `Q` and
   `P` are.
 * `SymplecticGeometry.deriv_cylinderCurve_le`: where `P · R` has nonpositive derivative, the
@@ -34,7 +35,8 @@ minimum `m = smoothedMin w` of width `w`, a height `c u`, a step `V u`, a profil
 * `SymplecticGeometry.monotone_cylinderCurve`: `q u` is nondecreasing in `R` when `Q` and `P u`
   are; so its `R`-derivative is nonnegative (`Monotone.deriv_nonneg`).
 * `SymplecticGeometry.differentiableAt_cylinderCurve`: `q · R` is differentiable at `u` when `c`,
-  `V` and `P · R` are.
+  `V` and `P · R` are; `differentiableAt_cylinderCurve_right`: `q u` is differentiable at `R`
+  when `Q` and `P u` are.
 * `SymplecticGeometry.deriv_smoothedMin_cylinderCurve_nonneg` and
   `SymplecticGeometry.deriv_smoothedMin_cylinderCurve_neg`: for `ρ u R = m' (g u R) (q u R)`,
   with `m'` a smoothed minimum of any width, `∂ρ/∂R ≥ 0` and `∂ρ/∂u < 0` wherever `g` has the same
@@ -97,6 +99,12 @@ theorem cylinderCurve_def (w : ℝ) (c V Q : ℝ → ℝ) (P : ℝ → ℝ → �
     cylinderCurve w c V Q P u R =
       c u + smoothedMin w (Q R + 2 * w) (P u R + V u + w) - smoothedMin w (2 * w) (V u + w) :=
   (rfl)
+
+/-- The leaf `u` of `cylinderCurve w c V Q P` depends on `P` only through the profile `P u`. -/
+theorem cylinderCurve_congr {w : ℝ} {c V Q : ℝ → ℝ} {P P' : ℝ → ℝ → ℝ} {u : ℝ}
+    (h : P u = P' u) : cylinderCurve w c V Q P u = cylinderCurve w c V Q P' u := by
+  ext R
+  rw [cylinderCurve_def, cylinderCurve_def, h]
 
 /-- The curve `cylinderCurve w c V Q P` is `Cⁿ` in `(u, R)` when `c`, `V`, `Q` and `P` are. -/
 theorem contDiff_cylinderCurve {n : ℕ∞} (w : ℝ) {c V Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ}
@@ -174,6 +182,18 @@ theorem differentiableAt_cylinderCurve (w : ℝ) {c V Q : ℝ → ℝ} {P : ℝ 
     ((hP.hasDerivAt.add hV.hasDerivAt).add_const w)).differentiableAt).sub
     (hasDerivAt_smoothedMin_weighted (δ := w) (hasDerivAt_const u (2 * w))
       (hV.hasDerivAt.add_const w)).differentiableAt
+
+/-- Where `Q` and `P u` are differentiable at `R`, so is `cylinderCurve w c V Q P u`, as a
+function of `R`. -/
+theorem differentiableAt_cylinderCurve_right (w : ℝ) {c V Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ} {u R : ℝ}
+    (hQ : DifferentiableAt ℝ Q R) (hP : DifferentiableAt ℝ (P u) R) :
+    DifferentiableAt ℝ (cylinderCurve w c V Q P u) R := by
+  have e : cylinderCurve w c V Q P u = fun R ↦ c u + smoothedMin w (Q R + 2 * w)
+      (P u R + V u + w) - smoothedMin w (2 * w) (V u + w) :=
+    funext fun R ↦ cylinderCurve_def _ _ _ _ _ _ _
+  rw [e]
+  exact ((hasDerivAt_smoothedMin_weighted (δ := w) (hQ.hasDerivAt.add_const (2 * w))
+    ((hP.hasDerivAt.add_const (V u)).add_const w)).differentiableAt.const_add _).sub_const _
 
 /-- **A smoothed minimum with the curve is nondecreasing in `R`.** Let `Q` and `P u` be
 nondecreasing, let `cylinderCurve w_Q c V Q P u` be differentiable at `R`, and let `g` be

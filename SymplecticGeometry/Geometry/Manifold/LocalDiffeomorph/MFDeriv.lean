@@ -193,20 +193,12 @@ of `f` at `x` on a tangent vector `v` is the derivative of `f ∘ Φ.symm` at `�
 theorem mvfderiv_apply_eq_fderiv_comp_symm (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n)
     (hn : n ≠ 0) {x : M} (hx : x ∈ Φ.source) (f : M → G) (v : TangentSpace I x) :
     mvfderiv I f x v = fderiv 𝕜 (f ∘ Φ.symm) (Φ x) (mvfderiv I Φ x v) := by
-  have h := (Φ.symm.isLocalDiffeomorphAt _ _ _ (x := Φ x) (by simpa using Φ.map_source hx))
-    |>.mfderiv_comp (I' := 𝓘(𝕜, G)) hn f
-  have key : mfderiv I 𝓘(𝕜, G) f x v =
-      mfderiv 𝓘(𝕜, F) 𝓘(𝕜, G) (f ∘ Φ.symm) (Φ x) (mfderiv I 𝓘(𝕜, F) Φ x v) := by
-    rw [h, ContinuousLinearMap.comp_apply, Φ.mfderiv_symm_apply_mfderiv_apply hn hx]
-    -- `Φ.left_inv hx` does not rewrite here, since `v` lives in the tangent space at `x`.
-    generalize hy : Φ.symm (Φ x) = y
-    obtain rfl : y = x := hy ▸ Φ.left_inv hx
-    rfl
-  rw [mvfderiv_apply_eq_mfderiv_apply, key]
-  -- The differential of `Φ` on `v`, read in `F`: `mvfderiv_apply_eq_mfderiv_apply Φ` does not
-  -- rewrite here, since the two sides are typed with tangent spaces that are `F` only by
-  -- definition.
-  exact (mvfderiv_apply_eq_mfderiv_apply _ _ _).symm.trans (TauCeti.mvfderiv_eq_fderiv_apply _ _ _)
+  rw [Φ.fderiv_comp_symm_apply hn f (Φ.map_source hx), mvfderiv_apply_eq_mfderiv_apply Φ,
+    Φ.mfderiv_symm_apply_mfderiv_apply hn hx]
+  -- `Φ.left_inv hx` does not rewrite here, since `v` lives in the tangent space at `x`.
+  generalize hy : Φ.symm (Φ x) = y
+  obtain rfl : y = x := hy ▸ Φ.left_inv hx
+  rfl
 
 end CompSymm
 
