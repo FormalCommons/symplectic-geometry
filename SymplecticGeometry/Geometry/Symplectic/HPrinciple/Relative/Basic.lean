@@ -13,7 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
 import Mathlib.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.Morse.Core.Exhaustion
 import TauCeti.Geometry.Manifold.DifferentialForm.Squared
-import TauCeti.Geometry.Symplectic.ExistsCompatible
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # The parametric relative h-principle for symplectic forms
@@ -63,9 +63,9 @@ the recursion carries it as `Fin m → ℝ`, identified with the space that the 
 `ContinuousLinearEquiv.ofFinrankEq`.
 
 When `M` is empty or there are no parameters to make nondegenerate, the constant homotopy works.
-Otherwise a nondegenerate form at a point makes the dimension even
-(`TauCeti.SymplecticForm.even_finrank`), as `SymplecticGeometry.exists_isMorse_bandCore_seq`
-requires.
+Otherwise a nondegenerate form makes the dimension even
+(`TauCeti.SmoothTwoForm.IsNondegenerate.even_finrank`), as
+`SymplecticGeometry.exists_isMorse_bandCore_seq` requires.
 
 ## Main results
 
@@ -292,12 +292,8 @@ private theorem exists_bandCore_levels [Nonempty M]
     (hσ : σ.IsNondegenerate) :
     ∃ (g : M → ℝ) (d e : ℕ → ℝ), Continuous g ∧ StrictMono e ∧ Tendsto e atTop atTop ∧
       (∀ x, e 0 < g x) ∧ ∀ k, Nonempty (BandCore I g (d k) (e k) (e (k + 1))) := by
-  -- A nondegenerate form at a point makes the dimension even.
-  have hE : Module.finrank ℝ E ≠ 1 := by
-    obtain ⟨n, hn⟩ := (hσ.symplecticFormAt (Classical.arbitrary M)).even_finrank
-    -- The tangent space at a point is `E` by definition.
-    change Module.finrank ℝ E = n + n at hn
-    omega
+  -- A nondegenerate form makes the dimension even.
+  have hE : Module.finrank ℝ E ≠ 1 := fun h ↦ Nat.not_even_one (h ▸ hσ.even_finrank)
   obtain ⟨g, d, e, -, -, he₀, hde, hd, hc⟩ := exists_isMorse_bandCore_seq (I := I) hE hM
   exact ⟨g, d, e, g.contMDiff.continuous,
     strictMono_nat_of_lt_succ fun k ↦ (hde k).2.trans (hde (k + 1)).1,

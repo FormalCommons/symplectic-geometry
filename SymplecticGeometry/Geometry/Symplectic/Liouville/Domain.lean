@@ -65,6 +65,8 @@ Every point of the end `(s, x)`, `s > 0`, flows back into `W` in time `-s`.
   `C^k` when `g` is `C^k` and constant on `(-∞, -ε / 2]`.
 * `SymplecticGeometry.IsStrongFilling.mvfderiv_endCoordComp_completionEnd`: its derivative along
   the Liouville field of the completion at `(s, x)` is `g' s`.
+* `SymplecticGeometry.IsStrongFilling.setOf_endCoordComp_nonpos`: its sublevel `{· ≤ 0}` is the
+  image of `W` when, on `(-ε, ∞)`, `g s ≤ 0` holds exactly for `s ≤ 0`.
 * `SymplecticGeometry.IsStrongFilling.isLiouvilleCompletion_completion`: the completion of a
   Liouville domain is a completion of `W` in the sense of `TauCeti.IsLiouvilleCompletion`.
 
@@ -327,33 +329,35 @@ theorem mvfderiv_endCoordComp_completionEnd {g : ℝ → ℝ} {q : ℝ × (𝓡�
     (h.endCoordComp_comp_completionEnd_eventuallyEq g hq)
     (hg.mdifferentiableAt.comp q mdifferentiableAt_fst)
 
+/-- The sublevel `{· ≤ 0}` of the function `g s` of the end coordinate is the image of `W`, when
+on `(-ε, ∞)` the function `g` is nonpositive exactly on `(-ε, 0]`. -/
+theorem setOf_endCoordComp_nonpos {g : ℝ → ℝ}
+    (hg : ∀ s, -h.collarWidth < s → (g s ≤ 0 ↔ s ≤ 0)) :
+    {z | h.endCoordComp g z ≤ 0} = range h.toCompletion := by
+  have hε := h.collarWidth_pos
+  ext z
+  rw [mem_ofPred_eq]
+  refine ⟨fun hz ↦ ?_, ?_⟩
+  · refine (h.range_toCompletion_union.symm ▸ mem_univ z).resolve_right ?_
+    rintro ⟨q, ⟨hq, -⟩, rfl⟩
+    have hq' : -h.collarWidth < q.1 := (neg_lt_zero.2 hε).trans hq
+    rw [endCoordComp_completionEnd _ hq'] at hz
+    exact (mem_Ioi.1 hq).not_ge ((hg _ hq').1 hz)
+  · rintro ⟨p, rfl⟩
+    by_cases hz : ∃ q ∈ Ioi (-h.collarWidth) ×ˢ univ, h.completionEnd q = h.toCompletion p
+    · obtain ⟨q, hq, hqp⟩ := hz
+      rw [← hqp, endCoordComp_completionEnd _ hq.1]
+      exact (hg _ hq.1).2 ((h.completionEnd_eq_toCompletion_iff hq.1).1 hqp).1
+    · rw [endCoordComp_of_notMem_image_Ioi _ fun ⟨q, hq, hqp⟩ ↦ hz ⟨q, hq, hqp⟩]
+      exact (hg _ (by linarith)).2 (by linarith)
+
 variable (h)
 
 /-! ### The function cutting out `W` -/
 
-/-- The function cutting `W` out of its completion is `max s (-ε / 2)` of the end coordinate `s`,
-and its sublevel set `{· ≤ 0}` is the image of `W`. -/
-private theorem range_toCompletion_eq_setOfPred_endCoordComp_max_le :
-    range h.toCompletion = {z | h.endCoordComp (max · (-h.collarWidth / 2)) z ≤ 0} := by
-  have hε := h.collarWidth_pos
-  ext z
-  refine ⟨?_, fun hz ↦ ?_⟩
-  · rintro ⟨p, rfl⟩
-    by_cases hz : ∃ q ∈ Ioi (-h.collarWidth) ×ˢ univ, h.completionEnd q = h.toCompletion p
-    · obtain ⟨q, hq, hqp⟩ := hz
-      have hq0 := ((h.completionEnd_eq_toCompletion_iff hq.1).1 hqp).1
-      rw [mem_ofPred_eq, ← hqp, endCoordComp_completionEnd _ hq.1]
-      exact max_le hq0 (by linarith)
-    · rw [mem_ofPred_eq, endCoordComp_of_notMem_image_Ioi _
-        fun ⟨q, hq, hqp⟩ ↦ hz ⟨q, hq, hqp⟩, max_self]
-      linarith
-  · refine (h.range_toCompletion_union.symm ▸ mem_univ z).resolve_right ?_
-    rintro ⟨q, ⟨hq, -⟩, rfl⟩
-    rw [mem_ofPred_eq, endCoordComp_completionEnd _ ((neg_lt_zero.2 hε).trans hq)] at hz
-    exact (lt_max_of_lt_left hq).not_ge hz
-
-/-- At the level `0`, the boundary of `W`, the function cutting out `W` is smooth and its
-derivative along the Liouville field of the completion is `1`. -/
+/-- The function `max s (-ε / 2)` of the end coordinate `s` cuts `W` out of its completion
+(`SymplecticGeometry.IsStrongFilling.setOf_endCoordComp_nonpos`). At its level `0`, the boundary
+of `W`, it is smooth and its derivative along the Liouville field of the completion is `1`. -/
 private theorem contMDiffAt_endCoordComp_max_and_mvfderiv {z : h.Completion}
     (hz : h.endCoordComp (max · (-h.collarWidth / 2)) z = 0) :
     ContMDiffAt (𝓡 (n + 1)) 𝓘(ℝ) ∞ (h.endCoordComp (max · (-h.collarWidth / 2))) z ∧
@@ -395,7 +399,10 @@ theorem isLiouvilleCompletion_completion [CompactSpace W] (h : IsStrongFilling �
     h.interior_completionField_completionForm, h.endCoordComp (max · (-h.collarWidth / 2)), 0,
     (h.contMDiff_endCoordComp (k := 0) (contDiff_zero.2 (by fun_prop))
       fun _ hs ↦ (max_eq_right hs).trans (max_self _).symm).continuous,
-    h.range_toCompletion_eq_setOfPred_endCoordComp_max_le, fun _ hz ↦
+    (h.setOf_endCoordComp_nonpos fun _ _ ↦ by
+      simp only [max_le_iff, and_iff_left_iff_imp]
+      intro
+      linarith [h.collarWidth_pos]).symm, fun _ hz ↦
       ⟨(h.contMDiffAt_endCoordComp_max_and_mvfderiv hz).1,
         (h.contMDiffAt_endCoordComp_max_and_mvfderiv hz).2 ▸ one_pos⟩⟩
   exists_isCompleteVectorField := ⟨h.completionField, h.interior_completionField_completionForm,

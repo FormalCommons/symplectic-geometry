@@ -212,24 +212,20 @@ private theorem norm_conjWirtingerDeriv_transPart_le
   have hcoord (p : Fin 2 × Option σ) : ‖conjWirtingerDeriv (transPart f) x v p‖ ≤
       (3 * Fintype.card σ + 1) * ε * ‖v‖ := by
     have h1 : conjWirtingerDeriv (transPart f) x v p =
-        conjWirtingerDeriv (fun x' ↦ transPart f x' p) x v := by
-      simpa using (congrArg (· v)
-        ((EuclideanSpace.proj (𝕜 := ℂ) p).conjWirtingerDeriv_comp_left hd)).symm
+        conjWirtingerDeriv (fun x' ↦ transPart f x' p) x v :=
+      conjWirtingerDeriv_euclidean_apply hd v p
     have hTd : DifferentiableAt ℝ (transversalityMap (fun y ↦ f y p.1)) (zPart x) :=
       (contDiffAt_transversalityMap (hfi p.1)).differentiableAt one_ne_zero
     set T := transversalityMap (fun y ↦ f y p.1)
-    set P := EuclideanSpace.proj (𝕜 := ℂ) (ι := Option σ) p.2
-    have hg : DifferentiableAt ℝ (fun u ↦ P (T u)) (zPart x) :=
-      (P.restrictScalars ℝ).differentiableAt.comp _ hTd
-    have h2 : (fun x' ↦ transPart f x' p) = (fun u ↦ P (T u)) ∘ zPart := by
+    have hg : DifferentiableAt ℝ (fun u ↦ T u p.2) (zPart x) :=
+      ((EuclideanSpace.proj (𝕜 := ℂ) p.2).restrictScalars ℝ).differentiableAt.comp _ hTd
+    have h2 : (fun x' ↦ transPart f x' p) = (fun u ↦ T u p.2) ∘ zPart := by
       funext x'
-      simp [P, T, transPart_apply]
-    have hP (u : EuclideanSpace ℂ (Option σ)) : ‖P u‖ ≤ ‖u‖ := by
-      simpa [P] using PiLp.norm_apply_le u p.2
+      simp [T, transPart_apply]
     rw [h1, h2, ContinuousLinearMap.conjWirtingerDeriv_comp_right (zPart (σ := σ))
-      (f := fun u ↦ P (T u)) (x := x) hg, coe_comp, Function.comp_apply,
-      P.conjWirtingerDeriv_comp_left hTd, coe_comp, Function.comp_apply]
-    refine (hP _).trans ?_
+      (f := fun u ↦ T u p.2) (x := x) hg, coe_comp, Function.comp_apply,
+      ← conjWirtingerDeriv_euclidean_apply hTd]
+    refine (PiLp.norm_apply_le _ p.2).trans ?_
     refine (norm_conjWirtingerDeriv_transversalityMap_le (hfi p.1) (hε0 p.1) (hε1 p.1) hz
       (zPart v)).trans ?_
     have hε : 0 ≤ ε := (norm_nonneg _).trans (hε0 p.1)
