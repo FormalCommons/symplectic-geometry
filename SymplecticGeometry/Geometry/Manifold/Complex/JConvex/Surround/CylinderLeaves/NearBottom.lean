@@ -30,7 +30,7 @@ such a leaf is the smoothed minimum
 of the standard leaf `√(R² - u) / 8` (the leaf `s = 64 t + u` as a curve over `R`) and the curve
 `c u + Q R`, which is the cylinder of radius `c u` up to `R_q` and then bends away with the slope
 of the profile `Q` of `exists_cylinderLeafProfile` (`Profile.lean`). The statements below are
-about one leaf, with `c = c u` a number, except for the derivative in `u`.
+about one leaf, with `c = c u` a number.
 
 * `SymplecticGeometry.sqrt_sq_sub_div_eight_add_le_add` and
   `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_add_eq_of_le`: if `c` exceeds the
@@ -58,10 +58,9 @@ about one leaf, with `c = c u` a number, except for the derivative in `u`.
   `SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left`; and
   its slope is `0` on the cylinder and at most `1 / 2` beyond.
 
-The section on the standard leaf also has these facts for the smoothed minimum of the standard
-leaf and an arbitrary curve `g`, which the later leaves use
-(`CylinderLeaves/HandOver.lean`): `SymplecticGeometry.sqrt_sq_sub_div_eight_le` bounds the
-standard leaf;
+The section on the standard leaf also proves, as API, facts about the smoothed minimum of the
+standard leaf and an arbitrary curve `g`: `SymplecticGeometry.sqrt_sq_sub_div_eight_le` bounds
+the standard leaf;
 `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_le`,
 `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_eq_of_le`,
 `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq` and
@@ -74,14 +73,14 @@ over `R`, which holds for the standard leaf as `u < 0`
 the criterion for a shifted gentle bend `x + Q` below the standard leaf
 (`isConvexShapeOverRAt_of_le_of_iteratedDeriv_two_le_one_div_two_mul`, `Curve.lean`);
 `SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg` and
-`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_neg` the signs of the derivatives.
+`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_neg` give the sign of the derivative
+in `R` where `g` has nonnegative slope, and in `u` for a family `g u R` with negative slope in `u`.
 The proofs below use `SymplecticGeometry.sqrt_sq_sub_div_eight_le`,
 `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_eq_of_le`,
 `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight` and
-`SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left`. For the
-leaves near the bottom, `SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg` and
-`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_neg` give the signs of `∂ρ/∂R` and
-`∂ρ/∂u`, with `g = c + Q` and `g u R = c u + Q R`.
+`SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left`; the
+later leaves (`CylinderLeaves/HandOver.lean`) use the first, the third and the fourth of these
+and `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq`.
 
 The book has no counterpart of this step: it smooths the corner of its shapes in another way
 (see the paragraph on the corner in `design/stein-weinstein.md`).
