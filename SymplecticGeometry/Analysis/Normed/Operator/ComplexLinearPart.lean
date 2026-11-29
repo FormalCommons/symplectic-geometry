@@ -71,8 +71,8 @@ multiplication by `i` on a complex normed space `W`, the same holds with the alm
 structure `TauCeti.AlmostComplexStructure.ofComplexModule W` in place of `J'`
 (`TauCeti.isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap`,
 `TauCeti.isComplexAntilinear_ofComplexModule_complexAntilinearPartContinuousLinearMap`).
-In that case the complex-linear and complex-antilinear parts of `F` are `½ (F - i • F ∘L J)`
-and `½ (F + i • F ∘L J)`
+With this `J'`, both parts have closed formulas: `½ (F - i • F ∘L J)` for the linear one and
+`½ (F + i • F ∘L J)` for the antilinear one
 (`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_eq`,
 `TauCeti.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq`).
 For multiplication by `i` on complex normed spaces,
