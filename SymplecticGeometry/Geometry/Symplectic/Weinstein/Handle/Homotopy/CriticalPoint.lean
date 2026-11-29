@@ -297,17 +297,11 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
   have hXf := hW.isGradientLike.isGradientLikeAt p
   have hpc := hpf.mem_criticalPoints
   have hXp : X p = 0 := hXf.eq_zero_iff.2 hpc
-  have hep : e p ∈ e.target := e.map_source hpe
   -- The field read in `e` has derivative `A` at `e p`.
   have hAd : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X) A (e p) := by
-    have hf := e.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas he hep
-    have hX' : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X) (e.symm (e p)) :=
-      (hXs _).of_le (by simp)
-    have hY := hX'.mpullback_vectorField_preimage hf.contMDiffAt
-      (hf.isInvertible_mfderiv (by simp)) (by simp)
     rw [hA]
-    exact ((contMDiffAt_vectorSpace_iff_contDiffAt.1 hY).differentiableAt
-      (by simp)).hasFDerivAt
+    simpa [OpenPartialHomeomorph.extend_modelWithCornersSelf] using
+      ((hXs p).mdifferentiableAt (by simp)).hasFDerivAt_mpullback_extend_symm (by simp) he hpe
   -- In `e`, `p` is a nondegenerate critical point of `f ∘ e.symm`, with second derivative `B`.
   have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
     (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hpf
@@ -342,29 +336,17 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
     -- The two proofs of `x ∈ V` agree by proof irrelevance.
     rfl
   have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
-  -- `e.symm` maps a neighbourhood of `e p` into `V`.
-  have hV' : ∀ᶠ z in 𝓝 (e p), e.symm z ∈ V := e.tendsto_symm hpe (V.isOpen.mem_nhds hpV)
   -- `Y'` reads in `e` as `Z` near `e p`.
-  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z := by
-    filter_upwards [hV', e.open_target.mem_nhds hep] with z hz hzt
-    have hΦ : IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (fun x : V ↦ e x) ⟨_, hz⟩ :=
-      (TauCeti.isLocalDiffeomorph_subtype_val _).comp
-        (hg := e.isLocalDiffeomorphAt_of_mem_maximalAtlas he (hVe hz))
-    have h := hΦ.mfderiv_apply_mpullback (by simp) Z
-    rw [e.right_inv hzt] at h
-    rw [VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas Y' he₁ hzt,
-      mvfderiv_apply_eq_mfderiv_apply, hY'X' _ hz]
-    exact (TauCeti.Manifold.mfderiv_comp_subtype_val_apply (U := V) (f := e) _).symm.trans h
+  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z :=
+    VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback he₁ hVe Z hY'X' hpV
   have hY'f : IsGradientLikeAt f Y' p :=
     isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub he hpe hBd hp'.fderiv_eq_zero hY'e hc hcB
   -- Step 1: the field, with `f` fixed.
   obtain ⟨Y, hYW, hY0, ⟨C, hC, hCV, hCX⟩, hY1⟩ :=
     hW.exists_isWeinsteinHomotopy_field_eq_nhds (.inl hpf) hpV hX's hX'ω hY'X' hY'f
   have hW1 : IsWeinsteinStructure ω (Y 1) f := hYW.isWeinsteinStructure 1
-  have hY1e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Y 1) =ᶠ[𝓝 (e p)] Z := by
-    refine EventuallyEq.trans ?_ hY'e
-    filter_upwards [(e.tendsto_symm hpe).eventually hY1.eventually_nhds] with z hz
-    rw [VectorField.mpullback_apply, VectorField.mpullback_apply, hz.self_of_nhds]
+  have hY1e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Y 1) =ᶠ[𝓝 (e p)] Z :=
+    (VectorField.mpullback_eventuallyEq_of_tendsto (e.tendsto_symm hpe) hY1).trans hY'e
   -- Step 2: the function, with the field `Y 1` fixed.
   set f' : M → ℝ := fun x ↦ f p + B (e x - e p) (e x - e p) / 2
   have hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f' V := by
