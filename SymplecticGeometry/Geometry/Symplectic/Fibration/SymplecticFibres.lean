@@ -119,14 +119,9 @@ private theorem exists_trivialization_mpullback_fiberInclusionMap (hfp : IsPrope
       hD.parallelTransport γ 0 1 ∘ (A.trivAt b).fiberInclusionMap hs₁ := funext fun v ↦ by
     rw [comp_apply, e.fiberInclusionMap_apply hb', hsymm v,
       (A.trivAt b).fiberInclusionMap_apply hs₁, hγ0]
-  have key : ∀ (c : B) (hc : c ∈ (A.trivAt b).baseSet), c = b →
-      mpullback IF IM ((A.trivAt b).fiberInclusionMap hc) τ.val =
-        mpullback IF IM ((A.trivAt b).fiberInclusionMap (A.mem_baseSet_trivAt b)) τ.val := by
-    rintro c hc rfl
-    rfl
   rw [hι, IsEhresmannConnection.mpullback_comp_fiberInclusionMap_of_eqOn_parallelTransport hfp hA
-    hγ' hs₁ ht₂ (fun _ _ ↦ rfl), h.mpullback_parallelTransportIn hfp hA hD hγ hs₁ ht₂]
-  exact key _ hs₁ hγ0
+    hγ' hs₁ ht₂ (fun _ _ ↦ rfl), h.mpullback_parallelTransportIn hfp hA hD hγ hs₁ ht₂,
+    (A.trivAt b).fiberInclusionMap_congr hs₁ (A.mem_baseSet_trivAt b) hγ0]
 
 /-- Over a preconnected base, the pull-backs of a vertically closed `τ` to any two fibres, each
 through the chart of `A` at its point, are related by a diffeomorphism of the model fibre. -/

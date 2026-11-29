@@ -9,7 +9,10 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.Analysis.InnerProductSpace.LinearMap
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import TauCeti.Analysis.InnerProductSpace.Complex
 import TauCeti.Analysis.Normed.Module.Dual.Basic
+import TauCeti.Geometry.Symplectic.Complex.InnerProductSpace
+import TauCeti.LinearAlgebra.Complex.Module
 
 /-!
 # Real inner products: bounds on balls, complex scalars
@@ -28,6 +31,8 @@ Facts about real inner product spaces that complement Mathlib's
   `⟪i • u, c • u⟫ = im c * ‖u‖ ^ 2`.
   They complement Mathlib's `real_inner_smul_self_left` and `real_inner_I_smul_self`, which is
   stated only for the real inner product `Inner.rclikeToReal`.
+* `real_inner_complex_smul_right`: on such a space,
+  `⟪u, c • v⟫ = re c * ⟪u, v⟫ - im c * ⟪i • u, v⟫`.
 * `norm_add_I_smul_eq_norm_sub_I_smul`: on such a space of complex dimension one, if `a` and `b`
   are orthogonal to a nonzero `u`, then `‖a + i • b‖ = ‖a - i • b‖`.
 * `eq_I_mul_real_inner_smul_of_real_inner_eq_zero`: on such a space of complex dimension one, a
@@ -129,6 +134,16 @@ theorem real_inner_I_smul_complex_smul (c : ℂ) (u : L) :
     rw [smul_smul, mul_assoc, neg_mul, Complex.I_mul_I, neg_neg, mul_one],
     real_inner_complex_smul_self, norm_smul, Complex.norm_I, one_mul]
   simp
+
+/-- In a complex normed space whose norm comes from a real inner product, the real inner product
+of `u` with `c • v` is `re c * ⟪u, v⟫ - im c * ⟪i • u, v⟫`. -/
+theorem real_inner_complex_smul_right (c : ℂ) (u v : L) :
+    ⟪u, c • v⟫ = c.re * ⟪u, v⟫ - c.im * ⟪Complex.I • u, v⟫ := by
+  rw [← Complex.re_smul_add_im_smul c v, inner_add_right, real_inner_smul_right,
+    real_inner_smul_right, TauCeti.real_inner_I_smul_left
+      fun x y ↦ by
+        simpa using TauCeti.AlmostComplexStructure.real_inner_ofComplexModule_ofComplexModule x y]
+  ring
 
 /-- Let `L` be a complex line whose norm comes from a real inner product. If `a` and `b` are both
 orthogonal to a nonzero `u`, then `‖a + i • b‖ = ‖a - i • b‖`: both are imaginary multiples of

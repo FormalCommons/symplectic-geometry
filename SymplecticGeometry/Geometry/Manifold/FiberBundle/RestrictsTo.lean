@@ -100,6 +100,11 @@ base does. This gives Thurston's forms `τ + K proj^* β`.
 * `TauCeti.MapFiber.Atlas.mpullback_fiberInclusionMap_glueForm`: along a smooth atlas, the glued
   form pulls back to the fibre over `b'` of a chart as the combination, with the weights at `b'`,
   of the pull-backs of `σ` along the coordinate changes over `b'`.
+* `TauCeti.MapFiber.Atlas.mpullback_glueForm_apply`: the pull-back of the glued form along a map
+  `Φ` is, at each point, the combination with the weights at its image of the pull-backs of `σ`
+  along the fibre coordinates composed with `Φ`; in
+  `TauCeti.MapFiber.Atlas.mpullback_glueForm_apply_eq_sum_coordChange`, each term is read in a
+  chart `A.trivAt b` around the image, as a pull-back along a coordinate change.
 * `TauCeti.MapFiber.Atlas.restrictsTo_of_apply_eq_sum`: when the coordinate changes preserve `σ`,
   a form that on vertical vectors is a sum of the pull-backs of `σ` along the fibre coordinates of
   the charts, with the weights of a subordinate partition of unity of the base, restricts to `σ`.
@@ -563,6 +568,58 @@ theorem mpullback_fiberInclusionMap_glueForm (hA : A.IsContMDiff ∞ IB IF IM)
   rw [(A.trivAt b).proj_fiberInclusionMap hb' v, Finset.sum_apply]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   rw [Pi.smul_apply, ← hterm i hi]
+
+section Pullback
+
+variable {EX : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX] {HX : Type*}
+  [TopologicalSpace HX] {IX : ModelWithCorners ℝ EX HX} {X : Type*} [TopologicalSpace X]
+  [ChartedSpace HX X]
+
+omit [IsManifold IF 1 F] [IsManifold IM 1 M] in
+/-- **The pull-back of the glued form along a map.** Along a `C^n` atlas with `n ≠ 0`, for a
+partition of unity `ρ` of the base subordinate to the base sets of the charts and a map
+`Φ : X → M` differentiable at `p`, the pull-back of the glued form of `σ` along `Φ` at `p` is the
+sum over `i` of `ρ i (proj (Φ p))` times the pull-back of `σ` at `p` along
+`q ↦ (A.trivAt i (Φ q)).2`. -/
+theorem mpullback_glueForm_apply {n : WithTop ℕ∞} (hA : A.IsContMDiff n IB IF IM) (hn : n ≠ 0)
+    {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
+    (σ : TauCeti.RoughForm IF F V k) {Φ : X → M} {p : X} (hΦ : MDifferentiableAt IX IM Φ p) :
+    TauCeti.mpullback IX IM Φ (glueForm A ρ σ) p =
+      ∑ i ∈ ρ.finsupport (proj (Φ p)),
+        ρ i (proj (Φ p)) • TauCeti.mpullback IX IF (fun q ↦ (A.trivAt i (Φ q)).2) σ p := by
+  rw [funext (glueForm_apply ρ σ), TauCeti.mpullback_sum_smul]
+  refine Finset.sum_congr rfl fun i hi ↦ ?_
+  rw [← TauCeti.mpullback_comp_at hΦ
+    ((hA.contMDiffAt_snd_trivAt (hρ.mem_of_mem_finsupport hi)).mdifferentiableAt hn)]
+  -- The composite `(fun y ↦ (A.trivAt i y).2) ∘ Φ` is the map on the right by `Function.comp`.
+  rfl
+
+omit [IsManifold IF 1 F] [IsManifold IM 1 M] in
+/-- **The pull-back of the glued form along a map, in a chart.** Under the hypotheses of
+`mpullback_glueForm_apply`, if moreover `Φ p` lies in the source of the chart `A.trivAt b`, the
+pull-back of the glued form of `σ` along `Φ` at `p` is the sum over `i` of `ρ i (proj (Φ p))`
+times the pull-back of `σ` at `p` along `q ↦ g_i (proj (Φ q)) (A.trivAt b (Φ q)).2`, where `g_i`
+is the coordinate change from `A.trivAt b` to `A.trivAt i`. -/
+theorem mpullback_glueForm_apply_eq_sum_coordChange {n : WithTop ℕ∞}
+    (hA : A.IsContMDiff n IB IF IM) (hn : n ≠ 0) {ρ : SmoothPartitionOfUnity B IB B univ}
+    (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet) (σ : TauCeti.RoughForm IF F V k)
+    {Φ : X → M} {p : X} (hΦ : MDifferentiableAt IX IM Φ p) {b : B}
+    (hp : Φ p ∈ (A.trivAt b).source) :
+    TauCeti.mpullback IX IM Φ (glueForm A ρ σ) p =
+      ∑ i ∈ ρ.finsupport (proj (Φ p)), ρ i (proj (Φ p)) • TauCeti.mpullback IX IF
+        (fun q ↦ (A.trivAt b).coordChange (A.trivAt i) (proj (Φ q)) (A.trivAt b (Φ q)).2) σ p := by
+  rw [mpullback_glueForm_apply hA hn hρ σ hΦ]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  -- Near `p`, `Φ q` stays in the source of `A.trivAt b`, where the coordinate change from
+  -- `A.trivAt b` to `A.trivAt i` carries the fibre coordinate of the one to that of the other.
+  have hev : (fun q ↦ (A.trivAt i (Φ q)).2) =ᶠ[nhds p]
+      fun q ↦ (A.trivAt b).coordChange (A.trivAt i) (proj (Φ q)) (A.trivAt b (Φ q)).2 :=
+    Filter.eventually_of_mem (hΦ.continuousAt.preimage_mem_nhds
+      ((A.trivAt b).open_source.mem_nhds hp)) fun q hq ↦
+        ((A.trivAt b).coordChange_apply_snd (A.trivAt i) ((A.trivAt b).mem_source.1 hq)).symm
+  rw [hev.mpullback_eq]
+
+end Pullback
 
 /-- **Weighted sums of fibre coordinates restrict to `σ`.** Along a smooth atlas whose coordinate
 changes preserve `σ`, let `ρ` be a partition of unity of the base subordinate to the base sets of
