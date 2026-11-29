@@ -49,14 +49,18 @@ The disc `ofChart` has the form above, with `L = Complex.orthonormalBasisOneI.re
   `z ↦ e.symm (c + r • L z)`, with `L` a linear isometry, the images of the balls about the
   centre, its image, and its coordinate, which is `Cⁿ` on the image when `e` is `Cⁿ` on its
   source.
-* `SymplecticGeometry.CoordinateDisc.contMDiff_of_apply_eq`: such a disc is `Cⁿ` when `e.symm` is
-  `Cⁿ` on the ball of radius `2 * r` about `c`.
+* `SymplecticGeometry.CoordinateDisc.contMDiffOn_symm_add_smul`,
+  `SymplecticGeometry.CoordinateDisc.contMDiff_of_apply_eq`: when `e.symm` is `Cⁿ` on the ball of
+  radius `2 * r` about `c`, the map `w ↦ e.symm (c + r • L w)` is `Cⁿ` on the ball of radius `2`
+  of `ℂ`, and so such a disc is `Cⁿ`.
 * `SymplecticGeometry.CoordinateDisc.ofChart_apply`,
   `SymplecticGeometry.CoordinateDisc.ofChart_apply_zero`: the formula of `ofChart`, and its centre.
 * `SymplecticGeometry.CoordinateDisc.contMDiffOn_coord_ofChart`: for a chart of the maximal atlas,
   the coordinate of `ofChart` is smooth on its range.
 * `SymplecticGeometry.CoordinateDisc.contMDiff_ofChart`: for a chart of the maximal atlas, `ofChart`
   is smooth.
+* `SymplecticGeometry.CoordinateDisc.contMDiffOn_symm_add_smul_orthonormalBasisOneI_repr`: for a
+  chart of the maximal atlas, the formula of `ofChart` is smooth on the ball of radius `2` of `ℂ`.
 * `SymplecticGeometry.CoordinateDisc.disc_ofChart`,
   `SymplecticGeometry.CoordinateDisc.openDisc_ofChart`: the closed and the open disc of `ofChart`
   are the images under `e.symm` of the closed and the open ball of radius `r / 2` about `c`.
@@ -161,6 +165,19 @@ theorem contMDiffOn_coord_of_apply_eq {EM : Type*} [NormedAddCommGroup EM] [Norm
   rintro _ ⟨y, hy, rfl⟩
   exact e.map_target (hc hy)
 
+omit [T2Space M] in
+/-- For a linear isometry `L : ℂ ≃ₗᵢ[ℝ] F` and `r > 0`, if `e.symm` is `Cⁿ` on the ball of radius
+`2 * r` about `c` for a model `I` of `M`, then `w ↦ e.symm (c + r • L w)` is `Cⁿ` on the ball of
+radius `2` of `ℂ`. -/
+theorem contMDiffOn_symm_add_smul {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM]
+    {HM : Type*} [TopologicalSpace HM] {I : ModelWithCorners ℝ EM HM} [ChartedSpace HM M]
+    {n : WithTop ℕ∞} (L : ℂ ≃ₗᵢ[ℝ] F) (hr : 0 < r)
+    (he : ContMDiffOn 𝓘(ℝ, F) I n e.symm (Metric.ball c (2 * r))) :
+    ContMDiffOn 𝓘(ℝ, ℂ) I n (fun w : ℂ ↦ e.symm (c + r • L w)) (ball : Set ℂ) :=
+  he.comp (contDiff_const.add
+      (L.toContinuousLinearEquiv.contDiff.const_smul r)).contMDiff.contMDiffOn
+    fun z hz ↦ add_smul_mem_ball_two_mul L c hr ⟨z, hz⟩
+
 /-- If `φ z = e.symm (c + r • L z)` for a linear isometry `L`, and `e.symm` is `Cⁿ` on the ball
 of radius `2 * r` about `c` for a model `I` of `M`, then `φ` is `Cⁿ` as a map from the ball of
 `ℂ`. -/
@@ -168,11 +185,9 @@ theorem contMDiff_of_apply_eq {EM : Type*} [NormedAddCommGroup EM] [NormedSpace 
     {HM : Type*} [TopologicalSpace HM] {I : ModelWithCorners ℝ EM HM} [ChartedSpace HM M]
     {n : WithTop ℕ∞} (hφ : ∀ z, φ z = e.symm (c + r • L z)) (hr : 0 < r)
     (he : ContMDiffOn 𝓘(ℝ, F) I n e.symm (Metric.ball c (2 * r))) :
-    ContMDiff 𝓘(ℝ, ℂ) I n φ := by
-  have hA : ContDiff ℝ n fun w : ℂ ↦ c + r • L w :=
-    contDiff_const.add (L.toContinuousLinearEquiv.contDiff.const_smul r)
-  exact (he.comp_contMDiff (hA.contMDiff.comp contMDiff_subtypeVal)
-    fun z ↦ add_smul_mem_ball_two_mul L c hr z).congr hφ
+    ContMDiff 𝓘(ℝ, ℂ) I n φ :=
+  ((contMDiffOn_symm_add_smul L hr he).comp_contMDiff contMDiff_subtypeVal
+    Subtype.property).congr hφ
 
 end CoordinateDisc
 
@@ -354,6 +369,19 @@ theorem contMDiffOn_coord_ofChart {n : WithTop ℕ∞} [IsManifold (𝓡 2) n M]
   contMDiffOn_coord_of_apply_eq (L := Complex.orthonormalBasisOneI.repr)
     (ofChart_apply e hr hc he) (half_pos hr) (by rwa [mul_div_cancel₀ r two_ne_zero])
     (contMDiffOn_of_mem_maximalAtlas he')
+
+omit [T2Space M] [IsManifold (𝓡 2) 1 M] in
+/-- For a chart `e` of the maximal `Cⁿ` atlas of `M` and a ball `B(c, r)` in its target, the map
+`z ↦ e.symm (c + (r / 2) (re z, im z))` is `Cⁿ` on the ball of radius `2` of `ℂ`. On that ball
+it is the coordinate disc `ofChart e hr hc he` (`ofChart_apply`). -/
+theorem contMDiffOn_symm_add_smul_orthonormalBasisOneI_repr {n : WithTop ℕ∞}
+    [IsManifold (𝓡 2) n M] (e : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin 2)))
+    {c : EuclideanSpace ℝ (Fin 2)} {r : ℝ} (hr : 0 < r) (hc : Metric.ball c r ⊆ e.target)
+    (he' : e ∈ IsManifold.maximalAtlas (𝓡 2) n M) :
+    ContMDiffOn 𝓘(ℝ, ℂ) (𝓡 2) n
+      (fun z : ℂ ↦ e.symm (c + (r / 2) • Complex.orthonormalBasisOneI.repr z)) (ball : Set ℂ) :=
+  contMDiffOn_symm_add_smul Complex.orthonormalBasisOneI.repr (half_pos hr)
+    ((contMDiffOn_symm_of_mem_maximalAtlas he').mono (by rwa [mul_div_cancel₀ r two_ne_zero]))
 
 /-- The coordinate disc of a chart `e` of the maximal `Cⁿ` atlas of `M` is `Cⁿ`. -/
 theorem contMDiff_ofChart {n : WithTop ℕ∞} [IsManifold (𝓡 2) n M]

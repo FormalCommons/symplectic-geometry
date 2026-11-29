@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
 public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.HomologyLift
 import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
-import SymplecticGeometry.Geometry.Symplectic.Fibration.BoundsSmoothDisc
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.BoundsSmoothDisc
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Continuity
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
@@ -111,11 +111,12 @@ variables is `TauCeti.IsSmoothForm.intervalIntegral_apply_mfderiv_prod_comp_prod
 
 `loopTransgression_trivialization_eq_of_homotopic` and `Bundle.Trivialization.transgressionLoopHom`
 apply `SymplecticGeometry.smoothLoop_eq_of_homotopic` and `SymplecticGeometry.smoothLoopHom`
-(`Fibration/BoundsSmoothDisc.lean`) on the manifold `U`, to the loop transgression along `Φ`,
-which is additive (`loopTransgression_loopConcat_subtypeVal`) and vanishes on loops that bound a
-smooth disc in `U` (`loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc`). The
-holonomy flux homomorphism `TauCeti.IsEhresmannConnection.holonomyFluxLoopHom`
-(`Fibration/FluxHomomorphism.lean`) is built the same way.
+(`Geometry/Manifold/ContMDiff/BoundsSmoothDisc.lean`) on the manifold `U`, to the loop
+transgression along `Φ`, which is additive (`loopTransgression_loopConcat_subtypeVal`) and
+vanishes on loops that bound a smooth disc in `U`
+(`loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc`). The holonomy flux homomorphism
+`TauCeti.IsEhresmannConnection.holonomyFluxLoopHom` (`Fibration/FluxHomomorphism.lean`) is built
+the same way.
 
 ## References
 

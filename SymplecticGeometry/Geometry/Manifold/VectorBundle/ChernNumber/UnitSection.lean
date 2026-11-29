@@ -142,16 +142,12 @@ theorem chernNumber_eq_sum_of_collar_eq_zpow_smul [Fintype ι] [CompactSpace M]
     (k : ι → ℤ) (hk : ∀ i (z : CoordinateDisc.ball), ρ < ‖(z : ℂ)‖ → ‖(z : ℂ)‖ < 1 →
       σout (φ i z) = op ((φ i).phase (φ i z) ^ k i) • σ i (φ i z)) :
     chernNumber o hn F E = ∑ i, k i := by
-  refine chernNumber_eq_sum_of_boundaryCircle_eq_zpow_smul hn hφ hσ
-    (hσout.mono fun x hx ↦ ?_) k fun i ↦ boundaryCircle_eq_zpow_smul_of_collar hρ
-      ((hσ i).mono fun _ ⟨z, hz, h⟩ ↦ h ▸ (φ i).apply_mem_disc_iff.2 hz.2) (hσout.mono ?_)
-      (k i) (hk i)
-  · -- The complement of the open discs misses the images of the discs of radius `ρ`.
-    simp only [mem_compl_iff, mem_iUnion, not_exists]
-    rintro j ⟨z, hz, rfl⟩
-    exact (mem_discComplement_iff φ).1 hx j
-      ((φ j).apply_mem_openDisc_iff.2 (hz.trans_lt hρ))
-  · exact image_annulus_subset_compl_iUnion_image φ hφ i le_rfl
+  exact chernNumber_eq_sum_of_boundaryCircle_eq_zpow_smul hn hφ hσ
+    (hσout.mono ((discComplement_def φ).trans_subset
+      (compl_subset_compl.2 (iUnion_image_norm_le_subset_iUnion_openDisc φ hρ))))
+    k fun i ↦ boundaryCircle_eq_zpow_smul_of_collar hρ
+      ((hσ i).mono fun _ ⟨z, hz, h⟩ ↦ h ▸ (φ i).apply_mem_disc_iff.2 hz.2)
+      (hσout.mono (image_annulus_subset_compl_iUnion_image φ hφ i le_rfl)) (k i) (hk i)
 
 end ChernNumber
 

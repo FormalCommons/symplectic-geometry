@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transv
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FrameChange
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
@@ -82,6 +83,16 @@ coordinates of `TauCeti.complexToRealEuclideanIsometry ι`
   `d²τ'`
   (`SymplecticGeometry.RescaledUnitaryCharts.exists_forall_norm_iteratedFDeriv_chartTransition_le`),
   and `‖dτ'_z‖ ≤ √2`.
+* `exists_mul_norm_fderiv_delReading_sub_le_norm_fderiv_delReading_chart_symm_zero`:
+  there are `c > 0` and `C ≥ 0` such that, for all large `k`, `‖z‖ ≤ 1` and a reading of `s` that
+  is `C²` at `z`, `c` times the norm of the derivative at `z`, in the direction `dτ_0 v`, of the
+  reading `u` of `∂ s` in the chart at `x`, minus `C * ‖u z‖ * ‖v‖`, is at most the norm of the
+  derivative at `0` in the direction `v` of the reading of `∂ s` in the chart at `y`. With
+  `a = dτ_0 v`, so that `dτ'_z a = v`
+  (`RescaledUnitaryCharts.fderiv_chartTransition_apply_fderiv_chartTransition_zero_apply`) and
+  `‖a‖ ≤ √2 ‖v‖`, it chains the previous bound, the bound at the centre
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_modelDelWith_zero_apply_le` and
+  the reverse value bound above.
 
 ## References
 
@@ -478,16 +489,9 @@ theorem exists_norm_fderiv_delReading_le_fderiv_modelDelWith_chart_symm [I.Bound
   have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz₀
   have hzD : z ∈ D.chartTransitionDomain k y x := D.mem_chartTransitionDomain_chart_symm hk x hz₀
   have hτz : τ' z = 0 := D.chartTransition_chart_symm_apply_self hk x z
-  -- The reading in the chart at `y` is `C²` at `τ' z = 0`, since it is `e * (reading at x ∘ τ)`.
   have hf : ContDiffAt ℝ 2 (D.reading k y s) (τ' z) := by
-    have h0 : 0 ∈ (D.chartTransition k x y).source :=
-      D.zero_mem_chartTransition_source hk ((D.chart k x).map_target hzt)
-    have hs' : ContDiffAt ℝ 2 (D.reading k x s) (D.chartTransition k x y 0) := by
-      rwa [D.chartTransition_symm_zero hk hzt]
     rw [hτz]
-    exact ((D.contDiffAt_frameChange hk (D.zero_mem_chartTransitionDomain hk x hz₀)).mul
-      (hs'.comp 0 (D.contDiffAt_chartTransition h0))).congr_of_eventuallyEq
-      (D.reading_eventuallyEq_frameChange_mul h0 s)
+    exact D.contDiffAt_reading_chart_symm_zero hk x hz₀ hs
   rw [D.fderiv_delReading_apply_eq_frameChange_smul hα hk hzD hf a, hτz]
   -- The bounds on the pieces.
   set m := ‖ℓ 0‖
@@ -537,6 +541,64 @@ theorem exists_norm_fderiv_delReading_le_fderiv_modelDelWith_chart_symm [I.Bound
         have := mul_nonneg hN (mul_nonneg (by positivity : 0 ≤ 2 * √2 * Ce + Cτ) hX)
         have := mul_nonneg hN (mul_nonneg (Real.sqrt_nonneg 2) (mul_nonneg hm0 (norm_nonneg a)))
         nlinarith
+
+/-- **The derivative of `∂ s` at the centre bounds its derivative at `z`.** On a boundaryless
+manifold, let `α` be a connection form, `J` compatible with `σ` and `ρ₀ > 0`. There are `c > 0`
+and `C ≥ 0` such that, for all large `k`, every centre `x`, every `z` with `‖z‖ ≤ 1` and every
+section `s` of `PowerBundle P k` whose reading in the chart at `x` is `C²` at `z`, the following
+holds for `y = (D.chart k x)⁻¹ z` and the transition `τ` from the chart at `y` to the chart at
+`x`: for every vector `v`, `c` times the norm of the derivative at `z`, in the direction
+`dτ_0 v`, of the reading `u` of `∂ s` in the chart at `x`, minus `C * ‖u z‖ * ‖v‖`, is at most the
+norm of the derivative at `0` in the direction `v` of the reading of `∂ s` in the chart at `y`. -/
+theorem exists_mul_norm_fderiv_delReading_sub_le_norm_fderiv_delReading_chart_symm_zero
+    [I.Boundaryless] (hα : IsCircleConnectionForm α) (hJ : σ.Compatible J) (hρ₀ : 0 < ρ₀) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (z : StdSpace ι), ‖z‖ ≤ 1 →
+      ∀ s : Π y, PowerBundle P k y, ContDiffAt ℝ 2 (D.reading k x s) z → ∀ v : StdSpace ι,
+        c * ‖fderiv ℝ (D.delReading k x s) z
+            (fderiv ℝ (D.chartTransition k x ((D.chart k x).symm z)) 0 v)‖ -
+          C * ‖D.delReading k x s z‖ * ‖v‖ ≤
+        ‖fderiv ℝ (D.delReading k ((D.chart k x).symm z) s) 0 v‖ := by
+  obtain ⟨K₁, hK₁0, hK₁⟩ :=
+    D.exists_norm_fderiv_delReading_le_fderiv_modelDelWith_chart_symm hα hJ hρ₀
+  obtain ⟨K₂, hK₂0, hK₂⟩ := D.exists_norm_fderiv_modelDelWith_zero_apply_le hρ₀
+  obtain ⟨C₃, hC₃0, hC₃⟩ :=
+    D.exists_norm_delReading_chart_symm_zero_le_mul_norm_delReading hα hρ₀
+  obtain ⟨ρ₁, hρ₁, hρ₁₀, hτ⟩ := D.exists_forall_norm_fderiv_chartTransition_zero_le hρ₀
+  set c := (K₁ * K₂ + 1)⁻¹
+  have hc : 0 < c := by positivity
+  refine ⟨c, c * (K₁ * (√2 + K₂) * C₃), hc, by positivity, ?_⟩
+  filter_upwards [Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0, hK₁, hC₃,
+    Real.eventually_lt_mul_sqrt 1 hρ₁] with k hk hk0 hK₁k hC₃k hk1 x z hz s hs v
+  set y := (D.chart k x).symm z
+  have hz₁ : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hk1)
+  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz₁
+  set a := fderiv ℝ (D.chartTransition k x y) 0 v
+  have ha : ‖a‖ ≤ √2 * ‖v‖ := ((fderiv ℝ _ 0).le_opNorm v).trans (by gcongr; exact hτ hk x z hz₁)
+  -- Reading back through the chart at `y`, `dτ'_z a = v`.
+  have h1 := hK₁k x z hz s hs a
+  rw [D.fderiv_chartTransition_apply_fderiv_chartTransition_zero_apply hk
+    (D.ball_subset_target hk x hz₀)] at h1
+  have h2 := hK₂ hk hk0 y s (D.contDiffAt_reading_chart_symm_zero hk x hz₀ hs) v
+  have h3 := hC₃k x z hz s (hs.differentiableAt two_ne_zero)
+  set U := ‖fderiv ℝ (D.delReading k x s) z a‖
+  set W := ‖fderiv ℝ (D.delReading k y s) 0 v‖
+  set m := ‖D.delReading k y s 0‖
+  set n := ‖D.delReading k x s z‖
+  have hm := norm_nonneg (D.delReading k y s 0)
+  have hW := norm_nonneg (fderiv ℝ (D.delReading k y s) 0 v)
+  -- `U ≤ K₁ K₂ W + K₁ (√2 + K₂) m ‖v‖`, and `m ≤ C₃ n`.
+  have hU : U ≤ K₁ * K₂ * W + K₁ * (√2 + K₂) * (C₃ * n) * ‖v‖ := by
+    calc U ≤ K₁ * (m * (√2 * ‖v‖) + K₂ * (W + m * ‖v‖)) := by
+          refine h1.trans (mul_le_mul_of_nonneg_left (add_le_add ?_ h2) hK₁0)
+          exact mul_le_mul_of_nonneg_left ha hm
+      _ = K₁ * K₂ * W + K₁ * (√2 + K₂) * m * ‖v‖ := by ring
+      _ ≤ _ := by gcongr
+  have hcK : c * (K₁ * K₂) ≤ 1 := by
+    rw [inv_mul_le_iff₀ (by positivity)]
+    linarith
+  calc c * U - c * (K₁ * (√2 + K₂) * C₃) * n * ‖v‖ ≤ c * (K₁ * K₂) * W := by
+        nlinarith [mul_le_mul_of_nonneg_left hU hc.le]
+    _ ≤ W := mul_le_of_le_one_left hW hcK
 
 end RescaledUnitaryCharts
 
