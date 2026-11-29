@@ -24,7 +24,7 @@ So two maps with the same value and the same differential at `x` pull every form
 same value at `x` (`TauCeti.mpullback_apply_eq_of_mfderiv_eq`). With Tau Ceti's locality and
 naturality of the exterior derivative, it gives `dθ` at `x` for a smooth form `θ` that agrees
 near `x` with a pullback (`TauCeti.mextDerivₗ_apply_eq_of_eventuallyEq_mpullback`).
-For boundaryless models, Tau Ceti's
+For a boundaryless source model, Tau Ceti's
 `TauCeti.hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero`, that a pullback keeps a zero
 first jet in charts, reads with `HasFDerivAt`
 (`TauCeti.hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero`).
@@ -103,9 +103,9 @@ under translation by `c`, so is the pullback along `u` of every form
   image of `c` under the differential, when that is a linear equivalence.
 * `TauCeti.mextDerivₗ_apply_eq_of_eventuallyEq_mpullback`: if a smooth form agrees near `x` with
   `f^* α`, its exterior derivative at `x` is `dα` at `f x` composed with `mfderiv f x`.
-* `TauCeti.hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero`: for boundaryless models, the
-  pullback along a map `C¹` at `x` of a form with zero first jet at `f x` has zero first jet at
-  `x`, in charts.
+* `TauCeti.hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero`: for a boundaryless source model,
+  the pullback along a map `C¹` at `x` of a form with zero first jet at `f x` has zero first jet
+  at `x`, in charts.
 * `TauCeti.SmoothForm.exists_mem_nhdsSet_mextDerivₗ_mpullback_eq`: a form exact near `t` pulls
   back along a map from `s` into `t` to a form exact near `s`.
 * `TauCeti.SmoothForm.eval₂_mpullback_mfderiv_of_comp_eventuallyEq`: if `f ∘ g = u` near `x`,
@@ -217,19 +217,18 @@ theorem mextDerivₗ_apply_eq_of_eventuallyEq_mpullback [IsManifold I 2 M] [IsMa
     ← mpullback_mextDeriv_at hf ((α.contMDiff _).of_le (by simp)),
     mpullback_apply_eq_compContinuousLinearMap]
 
-/-- Let `f` be `C¹` at `x`, for boundaryless models, and let `φ` vanish at `f x` with coordinate
-expression in the chart at `f x` of zero derivative at the chart point of `f x`. Then the
-coordinate expression of `f^* φ` in the chart at `x` has zero derivative at the chart point of
-`x`. -/
+/-- Let `f` be `C¹` at `x`, for a boundaryless source model, and let `φ` vanish at `f x` with
+coordinate expression in the chart at `f x` of zero derivative within the model range at the
+chart point of `f x`. Then the coordinate expression of `f^* φ` in the chart at `x` has zero
+derivative at the chart point of `x`. -/
 theorem hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero [IsManifold I 2 M] [IsManifold I' 2 M']
-    [I.Boundaryless] [I'.Boundaryless] {f : M → M'} {x : M} (hf : ContMDiffAt I I' 1 f x)
+    [I.Boundaryless] {f : M → M'} {x : M} (hf : ContMDiffAt I I' 1 f x)
     {φ : RoughForm I' M' F k} (hφx : φ (f x) = 0)
-    (hφ : HasFDerivAt (φ.inChartAt (f x)) (0 : E' →L[ℝ] E' [⋀^Fin k]→L[ℝ] F)
-      (extChartAt I' (f x) (f x))) :
+    (hφ : HasFDerivWithinAt (φ.inChartAt (f x)) (0 : E' →L[ℝ] E' [⋀^Fin k]→L[ℝ] F)
+      (Set.range I') (extChartAt I' (f x) (f x))) :
     HasFDerivAt ((mpullback I I' f φ).inChartAt x) (0 : E →L[ℝ] E [⋀^Fin k]→L[ℝ] F)
       (extChartAt I x x) := by
-  have h := hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero hf hφx
-    (by rw [I'.range_eq_univ, hasFDerivWithinAt_univ]; exact hφ)
+  have h := hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero hf hφx hφ
   rwa [I.range_eq_univ, hasFDerivWithinAt_univ] at h
 
 /-- Let `f : M → M` preserve `ρ : M → ℝ`, and let the pullback of a form `φ` along `f` agree with
