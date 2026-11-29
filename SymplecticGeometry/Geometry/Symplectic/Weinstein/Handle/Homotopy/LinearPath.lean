@@ -32,11 +32,9 @@ the symplectomorphism `StdSpace.complexProdEquiv (Fin k) (Fin m)`
 * `SymplecticGeometry.hyperbolicLiouvilleFields k m`: the continuous real-linear maps of
   `ℂᵏ × ℂᵐ` whose linear map lies in `TauCeti.SymplecticForm.hyperbolicLiouvilleEnds k` of the
   constant form (`SymplecticGeometry.mem_hyperbolicLiouvilleFields_iff`). By
-  `SymplecticGeometry.mem_hyperbolicLiouvilleFields_iff_finrank_stableSubspace` these are the `A`
-  with `A - ½ • 1` in the symplectic Lie algebra of the constant form, no eigenvalue on the
-  imaginary axis, and a stable subspace (`ContinuousLinearMap.stableSubspace`) of dimension `k`:
-  the stable subspace has the dimension of the spectral subspace for real part `< 0`
-  (`ContinuousLinearMap.finrank_stableSubspace_eq_finrank_spectralSubspace`).
+  `TauCeti.SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_iff` (below) these are the `A` with
+  `σ (A u) v + σ u (A v) = σ u v` for the constant form `σ`, no eigenvalue on the imaginary axis,
+  and a stable subspace (`ContinuousLinearMap.stableSubspace`) of dimension `k`.
 * `SymplecticGeometry.mem_hyperbolicLiouvilleFields_iff_mem_hyperbolicLiouvilleMatrices`: through
   `complexProdEquiv (Fin k) (Fin m)` these are the matrices of
   `SymplecticGeometry.hyperbolicLiouvilleMatrices k m`, since conjugation by a linear
@@ -111,10 +109,11 @@ theorem conj_complexProdEquiv_modelHandleField :
 
 /-- The hyperbolic linear Liouville fields of index `k` on the handle model `ℂᵏ × ℂᵐ`: the
 continuous real-linear maps whose underlying linear map lies in the set
-`hyperbolicLiouvilleEnds k` of the constant form `Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ`. By
-`mem_hyperbolicLiouvilleFields_iff_finrank_stableSubspace`, these are the `A` with `A - ½ • 1` in
-the symplectic Lie algebra of that form, with no eigenvalue on the imaginary axis (no `v, w`, not
-both zero, with `A v = -b • w` and `A w = b • v`), and with a stable subspace of dimension `k`. -/
+`hyperbolicLiouvilleEnds k` of the constant form `σ = Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ`. By
+`mem_hyperbolicLiouvilleFields_iff` and
+`TauCeti.SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_iff`, these are the `A` with
+`σ (A u) v + σ u (A v) = σ u v`, with no eigenvalue on the imaginary axis (no `v, w`, not both
+zero, with `A v = -b • w` and `A w = b • v`), and with a stable subspace of dimension `k`. -/
 def hyperbolicLiouvilleFields (k m : ℕ) :
     Set ((EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) →L[ℝ]
       EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :=
@@ -131,23 +130,6 @@ theorem mem_hyperbolicLiouvilleFields_iff
       (A : _ →ₗ[ℝ] _) ∈ ((imInnerSymplecticForm (EuclideanSpace ℂ (Fin k))).prod
         (imInnerSymplecticForm (EuclideanSpace ℂ (Fin m)))).hyperbolicLiouvilleEnds k :=
   Iff.rfl
-
-/-- Membership in `hyperbolicLiouvilleFields k m`, unfolded, with the stable subspace
-(`ContinuousLinearMap.stableSubspace`) in place of the spectral subspace for real part `< 0`. -/
-theorem mem_hyperbolicLiouvilleFields_iff_finrank_stableSubspace
-    {A : (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) →L[ℝ]
-      EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} :
-    A ∈ hyperbolicLiouvilleFields k m ↔
-      (A : _ →ₗ[ℝ] _) - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra
-        ((imInnerSymplecticForm (EuclideanSpace ℂ (Fin k))).prod
-          (imInnerSymplecticForm (EuclideanSpace ℂ (Fin m)))).toBilinForm ∧
-      (∀ (b : ℝ) (v w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
-        A v = -b • w → A w = b • v → v = 0 ∧ w = 0) ∧
-      Module.finrank ℝ A.stableSubspace = k := by
-  rw [mem_hyperbolicLiouvilleFields_iff,
-    SymplecticForm.mem_hyperbolicLiouvilleEnds_iff]
-  refine and_congr_right' (and_congr_right fun hhyp => ?_)
-  rw [ContinuousLinearMap.finrank_stableSubspace_eq_finrank_spectralSubspace hhyp]
 
 /-- Read in the standard model through `complexProdEquiv (Fin k) (Fin m)`, the hyperbolic linear
 Liouville fields of index `k` on `ℂᵏ × ℂᵐ` are the matrices of `hyperbolicLiouvilleMatrices k m`:

@@ -87,18 +87,7 @@ namespace TauCeti.SymplecticForm
 
 variable {V : Type*} [AddCommGroup V] [Module ℝ V] (ω : SymplecticForm V) {A : Module.End ℝ V}
 
-/-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, then `A` and `1 - A` are adjoint
-for `ω`. -/
-theorem isAdjointPair_one_sub (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm) :
-    LinearMap.IsAdjointPair ω.toBilinForm ω.toBilinForm A ⇑(1 - A) := by
-  intro x y
-  have h := (LinearMap.mem_skewAdjointSubmodule _).1 hA x y
-  simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, map_sub, map_smul,
-    map_neg, Pi.neg_apply, smul_eq_mul] at h ⊢
-  linarith
-
-variable {ω}
-
+variable {ω} in
 /-- `A - ½ • 1` lies in the symplectic Lie algebra of `ω` if and only if
 `ω (A u) v + ω u (A v) = ω u v` for all `u`, `v`. -/
 theorem sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff :
@@ -113,6 +102,17 @@ theorem sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff :
     simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, map_sub, map_smul,
       map_neg, Pi.neg_apply, smul_eq_mul]
     linarith
+
+/-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, then `A` and `1 - A` are adjoint
+for `ω`. -/
+theorem isAdjointPair_one_sub (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm) :
+    LinearMap.IsAdjointPair ω.toBilinForm ω.toBilinForm A ⇑(1 - A) := by
+  intro x y
+  have h := sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff.1 hA x y
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
+  linarith
+
+variable {ω}
 
 /-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, `N` and `P` are `A`-invariant
 subspaces, and bases `e` of `N` and `f` of `P` satisfy `ω (eᵢ) (fⱼ) = δᵢⱼ`, then the matrix of `A`
