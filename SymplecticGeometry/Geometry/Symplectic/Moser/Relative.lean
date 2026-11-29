@@ -54,9 +54,6 @@ flow to the local flow.
 
 ## Main results
 
-* `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub_of_eq_along`: steps 1 and 2,
-  a tube around `f(Q)` on which the segment is nondegenerate, with a primitive of `σ₁ - σ₀` that
-  vanishes with its first jet along `f(Q)`.
 * `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_of_eq_along`: the relative Moser theorem with
   prescribed first derivative, for an embedding with a source that need not be compact and an
   image that need not be closed.
@@ -87,38 +84,6 @@ variable [SecondCountableTopology M]
   [TopologicalSpace Q] [ChartedSpace H' Q] [IsManifold J ∞ Q]
 
 open TopologicalSpace SmoothTwoForm in
-/-- Steps 1 and 2 of the relative Moser theorem. Let `σ₀`, `σ₁` be closed two-forms that agree at
-every point `f q` as forms on the whole tangent space `T_{f q} M`, with `σ₀` nondegenerate there.
-Then there is an open `W` containing `f(Q)` on which every form `σ₀ + s (σ₁ - σ₀)`, `s ∈ [0, 1]`,
-is nondegenerate, and a one-form `β` on `W` with `dβ = σ₁ - σ₀` there, which vanishes at every
-point `f q` and whose coordinate expression in the chart at `f q` has zero derivative there. -/
-theorem exists_smoothForm_relative_primitive_sub_of_eq_along (f : SmoothEmbedding J I ∞ Q M)
-    {σ₀ σ₁ : SmoothTwoForm I M} (h₀ : σ₀.IsClosed) (h₁ : σ₁.IsClosed)
-    (hnd : ∀ q, (σ₀.bilinFormAt (f q)).Nondegenerate)
-    (heq : ∀ q, σ₁.val (f q) = σ₀.val (f q)) :
-    ∃ (W : Opens M) (_ : (W : Set M) ⊆
-        {x | ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate})
-      (hfW : range f ⊆ W) (β : SmoothForm I W ℝ 1),
-      mextDeriv β.val =
-        (SmoothForm.mpullback (Subtype.val : W → M) contMDiff_subtypeVal σ₁ -
-          SmoothForm.mpullback (Subtype.val : W → M) contMDiff_subtypeVal σ₀).val ∧
-      (∀ q, β.val ⟨f q, hfW (mem_range_self q)⟩ = 0) ∧
-      ∀ q, HasFDerivAt (RoughForm.inChartAt β.val ⟨f q, hfW (mem_range_self q)⟩)
-        (0 : E →L[ℝ] E [⋀^Fin 1]→L[ℝ] ℝ)
-        (extChartAt I (⟨f q, hfW (mem_range_self q)⟩ : W) ⟨f q, hfW (mem_range_self q)⟩) := by
-  -- Along `f(Q)`, every form of the segment from `σ₀` to `σ₁` is `σ₀`.
-  have hfO : range f ⊆
-      {x | ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate} := by
-    rintro _ ⟨q, rfl⟩ s -
-    exact bilinFormAt_add_smul_sub_of_eq (heq q) s ▸ hnd q
-  have hf : SmoothForm.mpullback f f.contMDiff σ₁ = SmoothForm.mpullback f f.contMDiff σ₀ :=
-    (SmoothForm.mpullback_eq_iff _).2 (funext fun q ↦ by
-      rw [SmoothForm.coe_mpullback, mpullback_apply_congr (heq q)])
-  obtain ⟨W, hWO, hfW, β, hdβ, hβ0, hβ1⟩ := f.exists_smoothForm_relative_primitive_sub h₀ h₁
-    hf (isOpen_setOfPred_forall_mem_Icc_nondegenerate σ₀ σ₁) hfO
-  exact ⟨W, hWO, hfW, β, hdβ, hβ0, fun q ↦ hβ1 q (heq q)⟩
-
-open TopologicalSpace in
 /-- **The relative Moser theorem with prescribed first derivative.** Consider closed two-forms
 `σ₀`, `σ₁` on a boundaryless Hausdorff second-countable manifold `M`, and let `f : Q → M` be a
 smooth embedding. Suppose that at every point `f q` the forms `σ₁` and `σ₀` agree on the whole
@@ -141,10 +106,18 @@ theorem exists_diffeomorph_opens_of_eq_along (f : SmoothEmbedding J I ∞ Q M)
       SmoothForm.mpullback φ φ.contMDiff
           (SmoothForm.mpullback (Subtype.val : U₁ → M) contMDiff_subtypeVal σ₁) =
         SmoothForm.mpullback (Subtype.val : U₀ → M) contMDiff_subtypeVal σ₀ := by
+  -- Along `f(Q)`, every form of the segment from `σ₀` to `σ₁` is `σ₀`.
+  have hfO : range f ⊆
+      {x | ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate} := by
+    rintro _ ⟨q, rfl⟩ s -
+    exact bilinFormAt_add_smul_sub_of_eq (heq q) s ▸ hnd q
+  have hf : SmoothForm.mpullback f f.contMDiff σ₁ = SmoothForm.mpullback f f.contMDiff σ₀ :=
+    (SmoothForm.mpullback_eq_iff _).2 (funext fun q ↦ by
+      rw [SmoothForm.coe_mpullback, mpullback_apply_congr (heq q)])
   -- A primitive of `σ₁ - σ₀` on a tube `W` around `f(Q)` on which the segment is nondegenerate,
   -- vanishing with its first jet along `f(Q)`.
-  obtain ⟨W, hWO, hfW, β, hdβ, hβ0, hβ1⟩ :=
-    f.exists_smoothForm_relative_primitive_sub_of_eq_along h₀ h₁ hnd heq
+  obtain ⟨W, hWO, hfW, β, hdβ, hβ0, hβ1⟩ := f.exists_smoothForm_relative_primitive_sub h₀ h₁
+    hf (isOpen_setOfPred_forall_mem_Icc_nondegenerate σ₀ σ₁) hfO
   -- Moser's argument along the local flow on `W`, read in `M`.
   obtain ⟨Φ, -, -, hΦf, hΦ, hΦ1, -⟩ :=
     SmoothTwoForm.exists_partialDiffeomorph_fix_mpullback_eq_of_opens
@@ -155,7 +128,7 @@ theorem exists_diffeomorph_opens_of_eq_along (f : SmoothEmbedding J I ∞ Q M)
   obtain ⟨hq, -, hfix⟩ := hΦf ⟨f q, hfW (mem_range_self q)⟩ (hβ0 q)
   refine ⟨hq, by rw [PartialDiffeomorph.toDiffeomorphSourceTarget_apply_coe]; exact hfix, ?_⟩
   exact (Manifold.mfderiv_eq_id_iff_of_comp_subtype_val
-    Φ.subtypeVal_comp_toDiffeomorphSourceTarget).2 (hΦ1 _ (hβ0 q) (hβ1 q))
+    Φ.subtypeVal_comp_toDiffeomorphSourceTarget).2 (hΦ1 _ (hβ0 q) (hβ1 q (heq q)))
 
 end SmoothEmbedding
 
