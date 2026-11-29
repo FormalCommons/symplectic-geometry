@@ -276,6 +276,12 @@ theorem apply_mem_openDisc_iff {z : ball} : φ z ∈ φ.openDisc ↔ ‖(z : ℂ
 theorem apply_zero_mem_openDisc : φ 0 ∈ φ.openDisc :=
   φ.apply_mem_openDisc_iff.2 (by simp [coe_zero])
 
+/-- For `ρ < 1`, the image under `φ` of the closed disc of radius `ρ` lies in the open disc
+of `φ`. -/
+theorem image_norm_le_subset_openDisc {ρ : ℝ} (hρ : ρ < 1) :
+    φ '' {z | ‖(z : ℂ)‖ ≤ ρ} ⊆ φ.openDisc :=
+  Set.image_subset_iff.2 fun _ hz ↦ φ.apply_mem_openDisc_iff.2 (hz.trans_lt hρ)
+
 /-- The image of a closed ball of radius `ρ < 2` about the centre is compact. -/
 theorem isCompact_image_closedBall {ρ : ℝ} (hρ : ρ < 2) :
     IsCompact (φ '' {z | ‖(z : ℂ)‖ ≤ ρ}) := by
