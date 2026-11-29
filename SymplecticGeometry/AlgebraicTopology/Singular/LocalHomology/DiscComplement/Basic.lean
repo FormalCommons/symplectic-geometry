@@ -110,6 +110,11 @@ theorem eq_of_mem_openDisc_of_mem_disc (hφ : Pairwise (Disjoint on fun i ↦ (�
   by_contra h
   exact (hφ h).notMem_of_mem_left ((φ i).openDisc_subset_disc hi) hj
 
+/-- If the closed discs are pairwise disjoint, so are the open discs. -/
+theorem pairwise_disjoint_openDisc (hφ : Pairwise (Disjoint on fun i ↦ (φ i).disc)) :
+    Pairwise (Disjoint on fun i ↦ (φ i).openDisc) :=
+  hφ.mono fun _ _ h ↦ h.mono (φ _).openDisc_subset_disc (φ _).openDisc_subset_disc
+
 /-- If the closed discs are pairwise disjoint, distinct discs have distinct centres. -/
 theorem injective_apply_zero_of_pairwise_disjoint
     (hφ : Pairwise (Disjoint on fun i ↦ (φ i).disc)) : Injective fun i ↦ φ i 0 :=
