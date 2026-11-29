@@ -3647,7 +3647,7 @@ sign of *Liouville structures*.
   400 lines.
 - 22d, `Geometry/Symplectic/Weinstein/Complement/Liouville/Primitive.lean`: `zeroSetPrimitive`,
   the form $\lambda_s=-c\,\langle i u, D_k u\rangle$ on `(range ι)ᶜ`
-  (`isSmoothForm_real_inner_I_smul_powerConnection`), with
+  (`isSmoothForm_connectionCovector`), with
   `mextDeriv_zeroSetPrimitive` ($d\lambda_s=\sigma$); and its pull-back
   along `Φ ∘ sphereScale`, which extends smoothly to `S × (-r₀, r₀)`
   (write $s\circ\Phi(r v)=r\,\hat s(v,r)$ by Hadamard's lemma, with
