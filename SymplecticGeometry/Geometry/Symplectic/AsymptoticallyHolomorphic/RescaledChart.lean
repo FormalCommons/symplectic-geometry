@@ -857,6 +857,14 @@ theorem chart_symm_zero {k : ℕ} (hk : k₀ ≤ k) (x : M) : (D.chart k x).symm
   rw [← D.apply_self hk x]
   exact (D.chart k x).left_inv (D.mem_source hk x)
 
+/-- The inverse of the partial equivalence underlying the chart centred at `x` sends `0` to `x`.
+This is `chart_symm_zero` in the form to which `simp` rewrites `(D.chart k x).symm 0`, by
+`PartialDiffeomorph.symm_toPartialEquiv`. -/
+theorem chart_toPartialEquiv_symm_zero {k : ℕ} (hk : k₀ ≤ k) (x : M) :
+    (D.chart k x).toPartialEquiv.symm 0 = x := by
+  rw [← PartialDiffeomorph.symm_toPartialEquiv]
+  exact D.chart_symm_zero hk x
+
 /-- For `k₀ ≤ k`, at the centre `0`, the structure `J` pushed forward by the chart centred at
 `x` is `J₀`. -/
 theorem chartPushforward_zero_eq {k : ℕ} (hk : k₀ ≤ k) (x : M) :
