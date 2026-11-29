@@ -32,16 +32,18 @@ minimum of the standard leaf and a curve
 
 The proof of `exists_shapeFoliation_cylinder` that `design/stein-weinstein.md` plans is to
 combine the results below with more of the API of `NearBottom.lean`, which no proof here uses:
-below `C_L` the leaf is at most `C_L / 8 + δ`
-(`SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_le`); where both arguments of `q u` are
-at least `st u + 2 w` the leaf is `st u`
-(`SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq`); the width hypotheses
-for `st u` (`SymplecticGeometry.width_smoothedMin_sqrt_sq_sub_div_eight`); where it is below
-`st u + 2 w`, a shift `x + Q` of the gentle bend satisfies the criterion over `R`
-(`SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left`); and
-`0 ≤ ∂ρ/∂R` and `∂ρ/∂u < 0`
+where `γ ≤ ρ` for some `γ > C_L / 8 + δ`, the leaf is `st u`
+(`SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq_of_le`, whose hypothesis
+on the two arguments of `q u` is what `sqrt_sq_sub_div_eight_add_le_const_add_left` and
+`sqrt_sq_sub_div_eight_add_le_const_add_right` below give); where it is below `st u + 2 w`, a
+shift `x + Q` of the gentle bend satisfies the criterion over `R`
+(`SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left`); and,
+given `0 ≤ ∂q/∂R` and `∂q/∂u < 0`, also `0 ≤ ∂ρ/∂R` and `∂ρ/∂u < 0`
 (`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg` and
-`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_neg`).
+`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_neg`). The width hypotheses for
+`st u` and `q u` need no later step: the criterion for the leaf below gets them, from bounds on
+the slopes of the two arguments of `q u`, through
+`isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight`.
 
 * `SymplecticGeometry.cylinderCurve_eq_smoothedMin_add`: `q u` is the smoothed minimum, of
   width `w_Q`, of `c u + Q + k₁` and `c u + P_u + k₂` for two constants `k₁, k₂ ∈ [0, δ / 100]`.
