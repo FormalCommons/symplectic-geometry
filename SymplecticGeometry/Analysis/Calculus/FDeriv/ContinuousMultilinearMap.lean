@@ -43,12 +43,9 @@ theorem HasFDerivAt.norm_fderiv_continuousMultilinearMap_apply_le
   refine (norm_add_le _ _).trans ?_
   rw [add_mul]
   gcongr
-  · calc ‖R' h fun _ ↦ y x‖ ≤ ‖R' h‖ * ∏ _ : Fin n, ‖y x‖ := (R' h).le_opNorm _
-      _ ≤ ‖R'‖ * ‖h‖ * ‖y x‖ ^ n := by
-          rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-          gcongr
-          exact R'.le_opNorm h
-      _ = _ := by ring
+  · calc ‖R' h fun _ ↦ y x‖ ≤ ‖R'‖ * ‖h‖ * ∏ _ : Fin n, ‖y x‖ :=
+          (R' h).le_of_opNorm_le (R'.le_opNorm h) _
+      _ = _ := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]; ring
   · calc ‖∑ i, R x (Function.update (fun _ ↦ y x) i (y' h))‖
         ≤ ∑ _i : Fin n, ‖R x‖ * ‖y x‖ ^ (n - 1) * ‖y'‖ * ‖h‖ := by
           refine norm_sum_le_of_le _ fun i _ ↦ ((R x).le_opNorm _).trans ?_
