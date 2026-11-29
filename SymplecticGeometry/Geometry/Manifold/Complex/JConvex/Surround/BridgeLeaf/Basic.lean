@@ -560,9 +560,7 @@ theorem two_div_three_le_deriv_bridgeLeaf_sqrt (hδ : 0 < δ) {ℓ η t r : ℝ}
   rcases lt_or_ge (√(64 * r ^ 2 + ℓ ^ 2) + η) (struweLineShape δ r + t) with h | h
   · rwa [deriv_bridgeLeaf_of_lt hδ hη.1 hr (by fun_prop) h]
   have hpos : 0 < 64 * r ^ 2 + ℓ ^ 2 := by nlinarith
-  have hd := hasDerivAt_sqrt_sub (a := 64) (c := -ℓ ^ 2) (r := r)
-    (by rw [sub_neg_eq_add]; exact hpos.ne')
-  simp only [sub_neg_eq_add] at hd
+  have hd := hasDerivAt_sqrt_mul_sq_add (a := 64) (c := ℓ ^ 2) (r := r) hpos.ne'
   refine le_trans (le_min ?_ hP) (min_deriv_le_deriv_bridgeLeaf hδ η t hr hd.differentiableAt)
   have hs := sqrt_sixtyFour_mul_sq_add_le hℓ (hδ.trans hr).le
   rw [hd.deriv, le_div_iff₀ (sqrt_pos.2 hpos)]
