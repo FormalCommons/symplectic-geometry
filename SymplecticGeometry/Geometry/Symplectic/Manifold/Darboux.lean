@@ -51,6 +51,9 @@ derivatives preserve that form.
 * `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_stdForm`: Darboux charts onto the
   standard model `StdSpace ι` at every point, with source in a given neighbourhood, in
   dimension `2 * card ι`.
+* `TauCeti.SmoothTwoForm.IsSymplectic.exists_mem_maximalAtlas_mpullback_symm_eq_constSmooth`: on a
+  symplectic manifold modelled on `E`, every point has a chart of the maximal smooth atlas, with
+  source in a given neighbourhood, whose inverse pulls the form back to a constant form on `E`.
 
 `trans_toDiffeomorph_darbouxChart` and its proof adapt Tau Ceti's private
 `TauCeti.SmoothTwoForm.trans_toDiffeomorph_darboux`.
@@ -279,6 +282,49 @@ theorem IsSymplectic.exists_darbouxChart_stdForm [BoundarylessManifold I M] {ι 
   · rw [PartialDiffeomorph.restrOpen_source] at hx
     rw [PartialDiffeomorph.coe_restrOpen]
     exact hchart x hx.1
+
+end SmoothTwoForm
+
+namespace SmoothTwoForm
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+
+/-- **A chart of the maximal atlas in which a symplectic form is constant.** Let `(M, σ)` be a
+symplectic manifold modelled on a finite-dimensional real space `E`, `p : M`, and `s` a
+neighbourhood of `p`. Then there are a chart `e` of the maximal smooth atlas of `M`, with
+`p ∈ e.source ⊆ s` and `e p = 0`, and a linear symplectic form `form₀` on `E`, such that `e⁻¹`
+pulls `σ` back to the constant form `form₀` at every point of `e.target`. -/
+theorem IsSymplectic.exists_mem_maximalAtlas_mpullback_symm_eq_constSmooth
+    {σ : SmoothTwoForm 𝓘(ℝ, E) M} (hσ : σ.IsSymplectic) (p : M) {s : Set M} (hs : s ∈ 𝓝 p) :
+    ∃ e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M, ∃ form₀ : SymplecticForm E,
+      p ∈ e.source ∧ e.source ⊆ s ∧ e p = 0 ∧
+        ∀ z ∈ e.target, mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm σ.val z = form₀.constSmooth.val z := by
+  -- A Darboux chart at `p` for the form `σ_p`, with derivative the identity at `p`.
+  let form₀ : SymplecticForm E := hσ.isNondegenerate.symplecticFormAt p
+  obtain ⟨χ, hp, hp0, -, hχ⟩ := hσ.exists_darbouxChart_mvfderiv_eq form₀
+    (ContinuousLinearEquiv.refl ℝ E) fun v w ↦
+      hσ.isNondegenerate.symplecticFormAt_apply p v w
+  -- Restricting `χ` to the interior of `s` keeps its map and shrinks its source into `s`.
+  let φ := χ.restrOpen (interior s) isOpen_interior
+  have hφ : ∀ x ∈ φ.source, ∀ v w : TangentSpace 𝓘(ℝ, E) x,
+      σ.eval₂ x v w = form₀ (mvfderiv 𝓘(ℝ, E) φ x v) (mvfderiv 𝓘(ℝ, E) φ x w) := by
+    intro x hx
+    rw [PartialDiffeomorph.restrOpen_source] at hx
+    rw [PartialDiffeomorph.coe_restrOpen]
+    exact hχ x hx.1
+  -- Followed by the chart of the model space `E`, which is the identity, `φ` is in the atlas.
+  have he := φ.trans_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas (n := ∞) (0 : E))
+  rw [chartAt_self_eq, OpenPartialHomeomorph.trans_refl] at he
+  refine ⟨_, he, form₀, ?_, ?_, ?_, fun z hz ↦ ?_⟩
+  · rw [φ.toOpenPartialHomeomorph_source, PartialDiffeomorph.restrOpen_source]
+    exact ⟨hp, mem_interior_iff_mem_nhds.2 hs⟩
+  · rw [φ.toOpenPartialHomeomorph_source, PartialDiffeomorph.restrOpen_source]
+    exact Set.inter_subset_right.trans interior_subset
+  · rwa [φ.toFun'_toOpenPartialHomeomorph, PartialDiffeomorph.coe_restrOpen]
+  · rw [φ.toOpenPartialHomeomorph_target] at hz
+    rw [φ.coe_toOpenPartialHomeomorph_symm]
+    exact mpullback_symm_apply_eq_constSmooth hφ hz
 
 end SmoothTwoForm
 
