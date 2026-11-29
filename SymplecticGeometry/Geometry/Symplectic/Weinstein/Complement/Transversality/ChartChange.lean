@@ -133,7 +133,7 @@ theorem delReading_mul_gaussian [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
   obtain ⟨B, hB0, hB⟩ := exists_jetNormAt_le_of_isCompact
     (contDiff_ofReal_gaussian (E := StdSpace ι) (n := 2)) (isCompact_closedBall 0 2)
   set e := complexToRealEuclideanIsometry ι
-  set T := stdFrameCoords ι
+  set T := stdFrameCoords ι ℂ
   refine ⟨‖T‖ * A * C₀ * B * 36, by positivity, ?_⟩
   filter_upwards [Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 2 hρ₀]
     with k hk hkρ x s q hsq z hz hq
@@ -265,15 +265,15 @@ theorem norm_delReading_le_mul_norm_delReading_chart_symm_zero (hα : IsCircleCo
   rw [D.modelDelWith_chartPushforward_zero hk y] at h
   set ℓ := modelDel (D.reading k y s) 0
   set T := fderiv ℝ (D.chartTransition k y x) z
-  have hdel : D.delReading k x s z = D.frameChange k y x z • stdFrameCoords ι (ℓ ∘L T) := by
+  have hdel : D.delReading k x s z = D.frameChange k y x z • stdFrameCoords ι ℂ (ℓ ∘L T) := by
     rw [h]
     ext i
     rw [PiLp.toLp_apply, PiLp.smul_apply, stdFrameCoords_apply_apply, smul_eq_mul,
       ContinuousLinearMap.comp_apply]
   rw [hdel, norm_smul, D.norm_frameChange, one_mul,
     D.norm_delReading_zero_eq_norm_modelDel hk]
-  calc ‖stdFrameCoords ι (ℓ ∘L T)‖ ≤ √(Fintype.card ι) * ‖ℓ ∘L T‖ :=
-        (stdFrameCoords ι).le_of_opNorm_le (norm_stdFrameCoords_le ι) _
+  calc ‖stdFrameCoords ι ℂ (ℓ ∘L T)‖ ≤ √(Fintype.card ι) * ‖ℓ ∘L T‖ :=
+        (stdFrameCoords ι ℂ).le_of_opNorm_le (norm_stdFrameCoords_le ι ℂ) _
     _ ≤ √(Fintype.card ι) * (‖ℓ‖ * √2) := by
         gcongr
         exact (ℓ.opNorm_comp_le T).trans (mul_le_mul_of_nonneg_left
