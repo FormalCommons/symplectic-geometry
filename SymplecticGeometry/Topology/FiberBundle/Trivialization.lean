@@ -79,8 +79,8 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
   frontier of the set it cuts along in the same points. For disjoint base sets, the gluing over
   `U₁ = e₁.baseSet` and `U₂ = e₂.baseSet` needs no agreement, has the base set of
   `Bundle.Trivialization.disjointUnion`, and agrees with it and its inverse over that base set.
-* `Bundle.Trivialization.symm_eqOn_of_eqOn`: trivializations that agree over a set inside both
-  base sets have inverses that agree there too.
+* `Bundle.Trivialization.symm_eqOn_of_eqOn`: trivializations that agree over a set `s` inside both
+  base sets have inverses that agree on `s ×ˢ univ`.
 * `Bundle.Trivialization.restrOpen_source`, `_target`,
   `Bundle.Trivialization.coordChange_restrOpen_left`, `_right`: the source and target of
   Mathlib's restriction `Bundle.Trivialization.restrOpen` of a trivialization to an open set of
@@ -553,24 +553,22 @@ section glueOfEqOn
 open Set
 
 variable {B F Z : Type*} [TopologicalSpace B] [TopologicalSpace F] [TopologicalSpace Z]
-  {proj : Z → B} (e₁ e₂ : Trivialization F proj) {U₁ U₂ : Set B} (hU₁ : IsOpen U₁)
-  (hU₂ : IsOpen U₂) (h₁ : U₁ ⊆ e₁.baseSet) (h₂ : U₂ ⊆ e₂.baseSet)
-  (heq : EqOn e₁ e₂ (proj ⁻¹' (U₁ ∩ U₂)))
+  {proj : Z → B} (e₁ e₂ : Trivialization F proj)
 
-include h₁ h₂ heq in
-/-- If two trivializations agree over a set `U₁ ∩ U₂` inside both base sets, so do their
-inverses. -/
-theorem symm_eqOn_of_eqOn :
-    EqOn e₁.toOpenPartialHomeomorph.symm e₂.toOpenPartialHomeomorph.symm
-      ((U₁ ∩ U₂) ×ˢ univ) := by
-  have hs : U₁ ∩ U₂ ⊆ e₁.baseSet := inter_subset_left.trans h₁
-  have hs' : U₁ ∩ U₂ ⊆ e₂.baseSet := inter_subset_right.trans h₂
-  have H := (e₁.isImage_preimage_prod (U₁ ∩ U₂)).symm_eqOn_of_inter_eq_of_eqOn
+/-- If two trivializations agree over a set `s` of the base inside both base sets, so do their
+inverses, on `s × F`. -/
+theorem symm_eqOn_of_eqOn {s : Set B} (hs₁ : s ⊆ e₁.baseSet) (hs₂ : s ⊆ e₂.baseSet)
+    (h : EqOn e₁ e₂ (proj ⁻¹' s)) :
+    EqOn e₁.toOpenPartialHomeomorph.symm e₂.toOpenPartialHomeomorph.symm (s ×ˢ univ) := by
+  have H := (e₁.isImage_preimage_prod s).symm_eqOn_of_inter_eq_of_eqOn
     (e' := e₂.toOpenPartialHomeomorph)
-    (by rw [inter_eq_right.2 (e₁.preimage_subset_source hs),
-      inter_eq_right.2 (e₂.preimage_subset_source hs')])
-    (heq.mono inter_subset_right)
-  rwa [e₁.target_eq, inter_eq_right.2 (prod_mono hs subset_rfl)] at H
+    (by rw [inter_eq_right.2 (e₁.preimage_subset_source hs₁),
+      inter_eq_right.2 (e₂.preimage_subset_source hs₂)])
+    (h.mono inter_subset_right)
+  rwa [e₁.target_eq, inter_eq_right.2 (prod_mono hs₁ subset_rfl)] at H
+
+variable {U₁ U₂ : Set B} (hU₁ : IsOpen U₁) (hU₂ : IsOpen U₂) (h₁ : U₁ ⊆ e₁.baseSet)
+  (h₂ : U₂ ⊆ e₂.baseSet) (heq : EqOn e₁ e₂ (proj ⁻¹' (U₁ ∩ U₂)))
 
 include hU₁ hU₂ h₁ h₂ heq in
 open Classical in
@@ -630,7 +628,8 @@ private noncomputable def glueOfEqOnAux : OpenPartialHomeomorph Z (B × F) where
     · refine (e₂.toOpenPartialHomeomorph.continuousOn_symm.mono
         fun q (hq : q ∈ U₂ ×ˢ univ) ↦ e₂.mem_target.2 (h₂ hq.1)).congr fun q hq ↦ ?_
       by_cases h : q.1 ∈ U₁
-      · exact (ite_eq_left h).trans (e₁.symm_eqOn_of_eqOn e₂ h₁ h₂ heq ⟨⟨h, hq.1⟩, mem_univ _⟩)
+      · exact (ite_eq_left h).trans (e₁.symm_eqOn_of_eqOn e₂ (inter_subset_left.trans h₁)
+          (inter_subset_right.trans h₂) heq ⟨⟨h, hq.1⟩, mem_univ _⟩)
       · exact ite_eq_right h
 
 open Classical in
@@ -714,7 +713,8 @@ theorem glueOfEqOn_symm_apply_of_mem_right {q : B × F} (hq : q.1 ∈ U₂) :
   classical
   rw [glueOfEqOn_symm_apply]
   split_ifs with h
-  exacts [e₁.symm_eqOn_of_eqOn e₂ h₁ h₂ heq ⟨⟨h, hq⟩, mem_univ _⟩, rfl]
+  exacts [e₁.symm_eqOn_of_eqOn e₂ (inter_subset_left.trans h₁) (inter_subset_right.trans h₂) heq
+    ⟨⟨h, hq⟩, mem_univ _⟩, rfl]
 
 /-- Over a point of `U₁`, the coordinate change from the gluing of `e₁` and `e₂` to a
 trivialization `e` is that from `e₁`. -/
