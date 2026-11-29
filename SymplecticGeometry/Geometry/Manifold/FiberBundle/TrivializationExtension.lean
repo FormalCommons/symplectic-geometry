@@ -176,37 +176,6 @@ theorem exists_trivialization_union_of_finite [RegularSpace B]
 
 end Points
 
-/-- The coordinate changes from a chart `A.trivAt b₀` to `e` at the points `σ z`, for `z` in a
-set `V` of a manifold `N` that `σ` maps into both base sets, as a family of elements of `K`
-that is smooth jointly in `z` and the fibre point when `σ` is smooth on `V`. -/
-private theorem exists_coordChange_family {EN : Type*} [NormedAddCommGroup EN]
-    [NormedSpace ℝ EN] {HN : Type*} [TopologicalSpace HN] {IN : ModelWithCorners ℝ EN HN}
-    {N : Type*} [TopologicalSpace N] [ChartedSpace HN N] (hA : A.IsContMDiff ∞ J IZ I)
-    {V : Set N} {σ : N → B} (hσ : ContMDiffOn IN J ∞ σ V) {b₀ : B} {e : Trivialization Z p}
-    (hσV : MapsTo σ V ((A.trivAt b₀).baseSet ∩ e.baseSet))
-    (he : e.IsContMDiffCoordChangeMem I J A K) :
-    ∃ g : N → Z ≃ₘ⟮IZ, IZ⟯ Z, (∀ z ∈ V, ⇑(g z) = (A.trivAt b₀).coordChange e (σ z)) ∧
-      MapsTo g V K ∧
-      ContMDiffOn (IN.prod IZ) IZ ∞ (fun q : N × Z ↦ g q.1 q.2) (V ×ˢ univ) := by
-  classical
-  set e₀ := A.trivAt b₀
-  have he₀ := hA.isContMDiff_trivAt b₀
-  let g : N → Z ≃ₘ⟮IZ, IZ⟯ Z := fun z ↦ if hz : z ∈ V then
-    e₀.coordChangeDiffeomorph e he₀ he.isContMDiff (hσV hz).1 (hσV hz).2 else 1
-  have hg (z : N) (hz : z ∈ V) : ⇑(g z) = e₀.coordChange e (σ z) := by
-    simp only [g, hz, ↓reduceDIte, Trivialization.coe_coordChangeDiffeomorph]
-  refine ⟨g, hg, fun z hz ↦ ?_, ?_⟩
-  · obtain ⟨k, hk, hk'⟩ :=
-      he.coordChangeMem.exists_mem_coe_eq_coordChange_trivAt b₀ (hσV hz).1 (hσV hz).2
-    rw [show g z = k from DFunLike.coe_injective ((hg z hz).trans hk'.symm)]
-    exact hk
-  · have h₁ : ContMDiffOn (IN.prod IZ) (J.prod IZ) ∞ (fun q : N × Z ↦ (σ q.1, q.2)) (V ×ˢ univ) :=
-      (hσ.comp contMDiffOn_fst fun q (hq : q ∈ V ×ˢ univ) ↦ hq.1).prodMk contMDiffOn_snd
-    refine ((e₀.contMDiffOn_coordChange_uncurry e he₀.contMDiffOn_symm
-      he.isContMDiff.contMDiffOn).comp h₁
-      fun q hq ↦ ⟨hσV hq.1, mem_univ _⟩).congr fun q hq ↦ ?_
-    simp only [comp_apply, hg q.1 hq.1]
-
 section Square
 
 variable [FiniteDimensional ℝ EZ] [IZ.Boundaryless] [T2Space Z] [CompactSpace Z]
@@ -244,8 +213,19 @@ theorem exists_trivialization_union_square [T2Space B] (hA : A.IsContMDiff ∞ J
   set V : Set (ℝ × ℝ) := φ.target ∩ φ.symm ⁻¹' e.baseSet
   have hVo : IsOpen V := φ.isOpen_inter_preimage_symm e.open_baseSet
   have hEV : E ⊆ V := fun z hz ↦ ⟨hQ (hEQ hz), hends z hz⟩
-  obtain ⟨g, hg, hgK, hgs⟩ := exists_coordChange_family hA (hφ_symm.mono inter_subset_left)
-    (fun z (hz : z ∈ V) ↦ ⟨hφA (φ.map_target hz.1), hz.2⟩) he
+  -- The coordinate change from `e₀` to `e`, read in the chart `φ` as a smooth family in `K`.
+  obtain ⟨k, hk, hks, -⟩ :=
+    (hA.isContMDiffCoordChangeMem_trivAt hAK b₀).exists_coe_eq_coordChange_contMDiffOn he
+  have hφV : MapsTo φ.symm V (e₀.baseSet ∩ e.baseSet) :=
+    fun z hz ↦ ⟨hφA (φ.map_target hz.1), hz.2⟩
+  set g : ℝ × ℝ → Z ≃ₘ⟮IZ, IZ⟯ Z := fun z ↦ k (φ.symm z)
+  have hg (z : ℝ × ℝ) (hz : z ∈ V) : ⇑(g z) = e₀.coordChange e (φ.symm z) := (hk _ (hφV hz)).1
+  have hgK : MapsTo g V K := fun z _ ↦ (k (φ.symm z)).property
+  have hgs : ContMDiffOn (𝓘(ℝ, ℝ × ℝ).prod IZ) IZ ∞ (fun q : (ℝ × ℝ) × Z ↦ g q.1 q.2)
+      (V ×ˢ univ) :=
+    hks.comp (((hφ_symm.mono inter_subset_left).comp contMDiffOn_fst
+      fun q (hq : q ∈ V ×ˢ univ) ↦ hq.1).prodMk contMDiffOn_snd)
+      fun q hq ↦ ⟨hφV hq.1, mem_univ _⟩
   -- The band extension `g'`, equal to `g` on an open set `W ⊆ V` around the ends.
   obtain ⟨g', hg', hg'_symm, hg'K, hg'g⟩ :=
     Diffeomorph.exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends hKc hKp hVo hEV hgs hgK
