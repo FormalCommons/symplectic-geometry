@@ -97,8 +97,8 @@ strictly increasing. -/
 theorem strictMono_add_apply_globalFlow (hτ : MDifferentiable I 𝓘(ℝ) τ)
     (hpos : ∀ y, 0 < 1 + mvfderiv I τ y (v y)) (x : M) :
     StrictMono (fun s ↦ s + τ (globalFlow v hv hcomplete s x)) :=
-  strictMono_of_deriv_pos fun t ↦
-    (hasDerivAt_add_apply_globalFlow hv hcomplete hτ t x).deriv ▸ hpos _
+  strictMono_of_hasDerivAt_pos (fun t ↦ hasDerivAt_add_apply_globalFlow hv hcomplete hτ t x)
+    fun _ ↦ hpos _
 
 /-- **The time change along a complete flow is bijective.** If `τ` is differentiable and bounded
 and `1 + dτ(v) > 0` everywhere, then `x ↦ φ (τ x) x` is a bijection of `M`. -/
