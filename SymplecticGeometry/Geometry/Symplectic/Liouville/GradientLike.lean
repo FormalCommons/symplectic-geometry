@@ -17,13 +17,13 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 /-!
 # Pushing a local Liouville field and a Morse function forward along a local diffeomorphism
 
-Let `ψ : M → M` be a smooth local diffeomorphism at `p`, `ω` a smooth two-form on `M`, and
+Let `ψ : M → M'` be a smooth local diffeomorphism at `p`, `ω` a smooth two-form on `M'`, and
 `(ω', X', f')` a two-form, a vector field and a function on an open set `U ∋ p`, with `ω' = ψ^* ω`
 near `p`, `X'` a smooth Liouville field of `ω'`, `p` a nondegenerate critical point of `f'` and
 `X'` gradient-like for `f'` near `p`. Then
 `SymplecticGeometry.IsGradientLikeAt.exists_isLiouvilleVectorField_of_isLocalDiffeomorphAt` gives
 an open `U₁ ∋ ψ p`, a smooth Liouville field `X₁` of the restriction of `ω` to `U₁`, extended to a
-field `Y₁` on `M`, and a function `f₁` smooth on `U₁`, such that `ψ p` is a nondegenerate
+field `Y₁` on `M'`, and a function `f₁` smooth on `U₁`, such that `ψ p` is a nondegenerate
 critical point of `f₁` with the value and Morse index of `f'` at `p`, `Y₁` is gradient-like for
 `f₁` near `ψ p`, and near `p` the fields `X'` and `Y₁` are `ψ`-related and `f₁ ∘ ψ = f'`.
 
@@ -50,23 +50,24 @@ namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
+  {M' : Type*} [TopologicalSpace M'] [ChartedSpace E M'] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M']
 
 /-- **Pushing a local Liouville field and a Morse function forward along a local
-diffeomorphism.** Let `ψ : M → M` be a smooth local diffeomorphism at `p`, `ω` a smooth two-form
-on `M`, `U ∋ p` open and `ω'` a smooth two-form on `U` equal to `ψ^* ω` near `p`. Let `X'` be a
+diffeomorphism.** Let `ψ : M → M'` be a smooth local diffeomorphism at `p`, `ω` a smooth two-form
+on `M'`, `U ∋ p` open and `ω'` a smooth two-form on `U` equal to `ψ^* ω` near `p`. Let `X'` be a
 smooth Liouville field of `ω'`, and `f'` a smooth function on `U` with a nondegenerate critical
 point at `p`, for which `X'` is gradient-like near `p`. Then there are an open `U₁ ∋ ψ p`, a
-smooth Liouville field `X₁` of the restriction of `ω` to `U₁`, a field `Y₁` on `M` equal to `X₁`
+smooth Liouville field `X₁` of the restriction of `ω` to `U₁`, a field `Y₁` on `M'` equal to `X₁`
 on `U₁`, and a function `f₁` smooth on `U₁` such that
 
 * `ψ p` is a nondegenerate critical point of `f₁`, with `f₁ (ψ p) = f' p` and the Morse index of
   `f'` at `p`;
 * `Y₁` is gradient-like for `f₁` near `ψ p`;
 * for `y ∈ U` near `p`, `dψ_y (X' y) = Y₁ (ψ y)` and `f₁ (ψ y) = f' y`. -/
-theorem IsGradientLikeAt.exists_isLiouvilleVectorField_of_isLocalDiffeomorphAt [T2Space M]
-    [SigmaCompactSpace M] {ψ : M → M} {p : M}
+theorem IsGradientLikeAt.exists_isLiouvilleVectorField_of_isLocalDiffeomorphAt [T2Space M']
+    [SigmaCompactSpace M'] {ψ : M → M'} {p : M}
     (hψ : IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) ψ p)
-    {ω : SmoothTwoForm 𝓘(ℝ, E) M} {U : Opens M} (hp : p ∈ U) {ω' : SmoothTwoForm 𝓘(ℝ, E) U}
+    {ω : SmoothTwoForm 𝓘(ℝ, E) M'} {U : Opens M} (hp : p ∈ U) {ω' : SmoothTwoForm 𝓘(ℝ, E) U}
     (hω' : ∀ᶠ y : U in 𝓝 ⟨p, hp⟩, mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) ψ ω.val y = ω'.val y)
     {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
     (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
@@ -74,12 +75,12 @@ theorem IsGradientLikeAt.exists_isLiouvilleVectorField_of_isLocalDiffeomorphAt [
     (hf' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f')
     (hpf' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f' ⟨p, hp⟩)
     (hX'f' : IsGradientLikeAt f' X' ⟨p, hp⟩) :
-    ∃ U₁ : Opens M, ψ p ∈ U₁ ∧ ∃ X₁ : (x : U₁) → TangentSpace 𝓘(ℝ, E) x,
+    ∃ U₁ : Opens M', ψ p ∈ U₁ ∧ ∃ X₁ : (x : U₁) → TangentSpace 𝓘(ℝ, E) x,
       ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X₁) ∧
       IsLiouvilleVectorField
-        (SmoothForm.mpullback (Subtype.val : U₁ → M) contMDiff_subtypeVal ω).val X₁ ∧
-      ∃ Y₁ : (x : M) → TangentSpace 𝓘(ℝ, E) x, (∀ x (hx : x ∈ U₁), Y₁ x = X₁ ⟨x, hx⟩) ∧
-      ∃ f₁ : M → ℝ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f₁ U₁ ∧
+        (SmoothForm.mpullback (Subtype.val : U₁ → M') contMDiff_subtypeVal ω).val X₁ ∧
+      ∃ Y₁ : (x : M') → TangentSpace 𝓘(ℝ, E) x, (∀ x (hx : x ∈ U₁), Y₁ x = X₁ ⟨x, hx⟩) ∧
+      ∃ f₁ : M' → ℝ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f₁ U₁ ∧
         IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f₁ (ψ p) ∧ f₁ (ψ p) = f' ⟨p, hp⟩ ∧
         manifoldMorseIndex 𝓘(ℝ, E) f₁ (ψ p) = manifoldMorseIndex 𝓘(ℝ, E) f' ⟨p, hp⟩ ∧
         IsGradientLikeAt f₁ Y₁ (ψ p) ∧
@@ -91,18 +92,18 @@ theorem IsGradientLikeAt.exists_isLiouvilleVectorField_of_isLocalDiffeomorphAt [
   have hπ : IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (ψ ∘ (Subtype.val : U → M)) ⟨p, hp⟩ :=
     IsLocalDiffeomorphAt.comp (hf := isLocalDiffeomorph_subtype_val _) (hg := hψ)
   set Ψ := hπ.localInverse
-  set f₁ : M → ℝ := f' ∘ Ψ
+  set f₁ : M' → ℝ := f' ∘ Ψ
   have hf₁π : f₁ ∘ (ψ ∘ Subtype.val) =ᶠ[𝓝 ⟨p, hp⟩] f' :=
     hπ.localInverse_eventuallyEq_left.mono fun y hy ↦ congrArg f' hy
   -- The open set `U₁`, where `X₂` lives and `Ψ` is smooth.
-  set U₁ : Opens M := U₂ ⊓ ⟨Ψ.source, Ψ.open_source⟩
+  set U₁ : Opens M' := U₂ ⊓ ⟨Ψ.source, Ψ.open_source⟩
   have hU₁ : U₁ ≤ U₂ := inf_le_left
   have hpU₁ : ψ p ∈ U₁ := ⟨hpU₂, hπ.localInverse_mem_source⟩
   obtain ⟨hX₁, hX₁ω⟩ := hX₂ω.contMDiff_and_mpullback_inclusion (by simp) hU₁ hX₂
   set X₁ : (x : U₁) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ X₂ (Opens.inclusion hU₁ x)
   classical
-  set Y₁ : (x : M) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ if hx : x ∈ U₁ then X₁ ⟨x, hx⟩ else 0
-  have hY₁ (x : M) (hx : x ∈ U₁) : Y₁ x = X₁ ⟨x, hx⟩ := by
+  set Y₁ : (x : M') → TangentSpace 𝓘(ℝ, E) x := fun x ↦ if hx : x ∈ U₁ then X₁ ⟨x, hx⟩ else 0
+  have hY₁ (x : M') (hx : x ∈ U₁) : Y₁ x = X₁ ⟨x, hx⟩ := by
     simp only [Y₁, hx, ↓reduceDIte]
     -- The two proofs of `x ∈ U₁` agree by proof irrelevance.
     rfl
