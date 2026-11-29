@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import TauCeti.Geometry.Manifold.DeRham.Map
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
+public import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import Mathlib.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
@@ -25,6 +27,10 @@ preserves a closed form `σ` on `F` send a class to the class of `σ` together. 
 cohomological counterparts of the pull-back identities of
 `SymplecticGeometry/Geometry/Manifold/FiberBundle/RestrictsTo.lean`.
 
+For a smooth atlas whose model fibre is compact, boundaryless and oriented, the file also
+identifies the integral over `F` of a class pulled back along a fibre inclusion with the integral
+of a representing form along it.
+
 ## Main results
 
 * `Bundle.Trivialization.eventually_map_fiberInclusionMap_eq`: the fibre inclusions of a smooth
@@ -37,6 +43,10 @@ cohomological counterparts of the pull-back identities of
 * `Bundle.Trivialization.map_fiberInclusionMap_eq_of_mem_diffeomorphStabilizer`: the fibre
   inclusions of two charts over a point, whose coordinate change preserves `σ`, send a class to
   the class of `σ` together.
+* `TauCeti.MapFiber.Atlas.IsContMDiff.integral_map_fiberInclusionMap_mk`: the class of a closed
+  form, pulled back along a fibre inclusion of a smooth atlas, has as integral over the compact
+  oriented fibre the integral of the form along that inclusion
+  (`TauCeti.MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral`).
 
 ## References
 
@@ -120,5 +130,37 @@ theorem map_fiberInclusionMap_eq_of_mem_diffeomorphStabilizer [IsManifold IF 2 F
   exact deRhamCohomology.map_mk_of_mem_diffeomorphStabilizer hφ
 
 end Bundle.Trivialization
+
+namespace TauCeti.MapFiber.Atlas.IsContMDiff
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*}
+  [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B]
+  [ChartedSpace HB B]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF] {HF : Type*}
+  [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F]
+  [ChartedSpace HF F] [IsManifold IF ∞ F] [BoundarylessManifold IF F] [T2Space F]
+  [CompactSpace F]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] {HM : Type*} [TopologicalSpace HM]
+  {IM : ModelWithCorners ℝ EM HM} {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
+  [IsManifold IM 2 M]
+  {proj : M → B} {A : Atlas F proj} {k : ℕ}
+
+/-- **Integrals along a fibre inclusion in cohomology.** Let `A` be a smooth atlas of `proj` whose
+model fibre `F` is a compact boundaryless manifold, oriented by `o`. The class of a closed `k`-form
+`α` on `M`, pulled back along the fibre inclusion of the chart of `A` at `x` at a point `b` of its
+base set, has integral over `F` equal to the integral of `α` along that fibre inclusion
+(`TauCeti.MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral`). -/
+theorem integral_map_fiberInclusionMap_mk (hA : A.IsContMDiff ∞ IB IF IM)
+    (o : Manifold.Orientation IF F (Fin k)) {x b : B} (hb : b ∈ (A.trivAt x).baseSet)
+    (α : closedForms IM M k) :
+    deRhamCohomology.integral o
+      (deRhamCohomology.map ((A.trivAt x).fiberInclusionMap hb)
+        ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb) k
+        (deRhamCohomology.mk IM k α)) =
+      hA.fiberInclusionIntegral o hb α.val := by
+  rw [deRhamCohomology.map_mk, deRhamCohomology.integral_mk, closedForms.coe_mpullback,
+    hA.fiberInclusionIntegral_def]
+
+end TauCeti.MapFiber.Atlas.IsContMDiff
 
 end
