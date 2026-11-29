@@ -1043,7 +1043,7 @@ theorem exists_periodic_parallelTransport_parallelTransport_eq (hn : 1 ≤ n)
     let Q : Path b₀ b₁ := Path.ofLine hq.continuous.continuousOn
       (by simpa [hq0] using (hp 0).symm) (by simpa [hq1, hγ₁, ← hcγ] using (hp 1).symm)
     exact (hδH (p₁ := Q) (Path.ofLine_apply _ _ _) hp hr).trans
-      (((hqH hp hg fun _ ↦ rfl).hcomp (Path.Homotopic.refl _)).trans
+      (((hqH hp hg (Path.ofLine_apply _ _ _)).hcomp (Path.Homotopic.refl _)).trans
         (Path.Homotopic.trans_assoc p g p.symm))
   have hy : f (hD.parallelTransport c 0 1 x) = γ 0 :=
     (hD.apply_parallelTransport hn hf hfp hc' hx 1).trans hcγ
