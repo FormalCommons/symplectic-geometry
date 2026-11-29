@@ -3823,7 +3823,7 @@ derivative more, which peak sections and the sections of part 64 have.
    Mathlib has the first at the end `1` of `[-1, 1]`:
    `Polynomial.Chebyshev.eval_iterate_derivative_le_of_forall_abs_le_one`
    with `k = 1` bounds `p'(1)` by `T_n'(1)`, which is `n ^ 2` by
-   `Polynomial.Chebyshev.iterate_derivative_T_eval_one`. The first lemma
+   `Polynomial.Chebyshev.derivative_T_eval_one`. The first lemma
    composes `p` with the affine map sending `1` to `a` and `[-1, 1]` onto
    `[a, b]`, and applies this to the result divided by `M` and to its
    negative (if `M = 0`, then `p = 0`). The second applies the first, or

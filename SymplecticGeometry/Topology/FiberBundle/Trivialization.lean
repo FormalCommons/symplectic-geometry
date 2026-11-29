@@ -58,16 +58,12 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
   (`Bundle.Trivialization.coordChange_compHomeomorphOver_right`, `_left`). Its construction is
   adapted from Tau Ceti's `Bundle.Trivialization.compTotalSpaceHomeomorph`, which does the same
   over the identity of the base.
-* `Bundle.Trivialization.disjointUnion_apply_of_mem_left`, `_right`,
-  `Bundle.Trivialization.disjointUnion_symm_apply_of_mem_left`, `_right`,
-  `Bundle.Trivialization.coordChange_disjointUnion_left`, `_right`: Mathlib's
-  `Bundle.Trivialization.disjointUnion`, which glues two trivializations with disjoint base sets,
-  agrees with each of them on its source, and so do its inverse and its coordinate changes; with
-  its base set, source and target.
+* `Bundle.Trivialization.disjointUnion_baseSet`, `_source`, `_target`: the base set, source
+  and target of Mathlib's `Bundle.Trivialization.disjointUnion`, which glues two trivializations
+  with disjoint base sets.
 * `Bundle.Trivialization.toOpenPartialHomeomorph_disjointUnion`: the open partial homeomorphism
   underlying that gluing is `OpenPartialHomeomorph.disjointUnion`, for any decidability
-  instances; the lemmas above are derived from it and the API of
-  `OpenPartialHomeomorph.disjointUnion`. Its disjointness hypotheses come from
+  instances. Its disjointness hypotheses come from
   `Bundle.Trivialization.disjoint_source_of_disjoint_baseSet` and
   `Bundle.Trivialization.disjoint_target_of_disjoint_baseSet`.
 * `Bundle.Trivialization.glueOfEqOn`: two trivializations `e₁` and `e₂` glued over open sets
@@ -80,6 +76,9 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
   `Bundle.Trivialization.piecewise` does not apply here, since it asks the base sets to meet the
   frontier of the set it cuts along in the same points. The underlying partial equivalence is
   Mathlib's `PartialEquiv.piecewise` of the restrictions of `e₁` and `e₂` to `U₁` and `U₂`.
+* `Bundle.Trivialization.disjointUnion_eq_glueOfEqOn`: for disjoint base sets, Mathlib's
+  `Bundle.Trivialization.disjointUnion` is `Bundle.Trivialization.glueOfEqOn` over the two base
+  sets, so that the API of the latter applies to it.
 * `Bundle.Trivialization.symm_eqOn_of_eqOn`: trivializations that agree over a set `s` inside both
   base sets have inverses that agree on `s ×ˢ univ`.
 * `Bundle.Trivialization.restrOpen_source`, `_target`,
@@ -515,53 +514,6 @@ theorem toOpenPartialHomeomorph_disjointUnion [∀ z, Decidable (z ∈ e.source)
   dsimp only
   congr
 
-/-- On the source of `e`, the gluing of `e` and `e'` over disjoint base sets is `e`. -/
-theorem disjointUnion_apply_of_mem_left {z : Z} (hz : z ∈ e.source) :
-    e.disjointUnion e' H z = e z := by
-  classical
-  rw [← coe_coe, toOpenPartialHomeomorph_disjointUnion,
-    OpenPartialHomeomorph.disjointUnion_apply_of_mem_left _ _ _ _ hz, coe_coe]
-
-/-- On the source of `e'`, the gluing of `e` and `e'` over disjoint base sets is `e'`. -/
-theorem disjointUnion_apply_of_mem_right {z : Z} (hz : z ∈ e'.source) :
-    e.disjointUnion e' H z = e' z := by
-  classical
-  rw [← coe_coe, toOpenPartialHomeomorph_disjointUnion,
-    OpenPartialHomeomorph.disjointUnion_apply_of_mem_right _ _ _ _ hz, coe_coe]
-
-/-- On the target of `e`, the inverse of the gluing of `e` and `e'` over disjoint base sets is
-the inverse of `e`. -/
-theorem disjointUnion_symm_apply_of_mem_left {q : B × F} (hq : q ∈ e.target) :
-    (e.disjointUnion e' H).toOpenPartialHomeomorph.symm q = e.toOpenPartialHomeomorph.symm q := by
-  classical
-  rw [toOpenPartialHomeomorph_disjointUnion,
-    OpenPartialHomeomorph.disjointUnion_symm_apply_of_mem_left _ _ _ _ hq]
-
-/-- On the target of `e'`, the inverse of the gluing of `e` and `e'` over disjoint base sets is
-the inverse of `e'`. -/
-theorem disjointUnion_symm_apply_of_mem_right {q : B × F} (hq : q ∈ e'.target) :
-    (e.disjointUnion e' H).toOpenPartialHomeomorph.symm q = e'.toOpenPartialHomeomorph.symm q := by
-  classical
-  rw [toOpenPartialHomeomorph_disjointUnion,
-    OpenPartialHomeomorph.disjointUnion_symm_apply_of_mem_right _ _ _ _ hq]
-
-/-- Over a point of the base set of `e`, the coordinate change from the gluing of `e` and `e'`
-over disjoint base sets to a trivialization `e₂` is that from `e`. -/
-theorem coordChange_disjointUnion_left (e₂ : Trivialization F proj) {b : B}
-    (hb : b ∈ e.baseSet) :
-    (e.disjointUnion e' H).coordChange e₂ b = e.coordChange e₂ b := by
-  ext v
-  rw [coordChange, coordChange, disjointUnion_symm_apply_of_mem_left e e' H (e.mem_target.2 hb)]
-
-/-- Over a point of the base set of `e'`, the coordinate change from the gluing of `e` and `e'`
-over disjoint base sets to a trivialization `e₂` is that from `e'`. -/
-theorem coordChange_disjointUnion_right (e₂ : Trivialization F proj) {b : B}
-    (hb : b ∈ e'.baseSet) :
-    (e.disjointUnion e' H).coordChange e₂ b = e'.coordChange e₂ b := by
-  ext v
-  rw [coordChange, coordChange,
-    disjointUnion_symm_apply_of_mem_right e e' H (e'.mem_target.2 hb)]
-
 end disjointUnion
 
 section glueOfEqOn
@@ -736,6 +688,27 @@ theorem coordChange_glueOfEqOn_right (e : Trivialization F proj) {b : B} (hb : b
   ext v
   rw [coordChange, coordChange, glueOfEqOn_symm_apply_of_mem_right (q := (b, v)) e₁ e₂ hU₁ hU₂ h₁
     h₂ heq hb]
+
+/-- Mathlib's gluing `Bundle.Trivialization.disjointUnion` of two trivializations with disjoint
+base sets is their gluing `Bundle.Trivialization.glueOfEqOn` over the two whole base sets, where
+the agreement over the overlap holds vacuously. -/
+theorem disjointUnion_eq_glueOfEqOn (H : Disjoint e₁.baseSet e₂.baseSet) :
+    e₁.disjointUnion e₂ H = e₁.glueOfEqOn e₂ e₁.open_baseSet e₂.open_baseSet subset_rfl subset_rfl
+      (by rw [H.inter_eq, preimage_empty]; exact eqOn_empty _ _) := by
+  classical
+  refine ext' _ _ (OpenPartialHomeomorph.ext _ _ (fun y ↦ ?_) (fun q ↦ ?_) ?_) ?_
+  · rw [toOpenPartialHomeomorph_disjointUnion, OpenPartialHomeomorph.coe_disjointUnion]
+    simp only [coe_coe, glueOfEqOn_apply]
+    by_cases hy : y ∈ e₁.source
+    · rw [piecewise_eq_of_mem _ _ _ hy, ite_eq_left (e₁.mem_source.1 hy)]
+    · rw [piecewise_eq_of_notMem _ _ _ hy, ite_eq_right (mt e₁.mem_source.2 hy)]
+  · rw [toOpenPartialHomeomorph_disjointUnion, OpenPartialHomeomorph.coe_disjointUnion_symm,
+      glueOfEqOn_symm_apply]
+    by_cases hq : q ∈ e₁.target
+    · rw [piecewise_eq_of_mem _ _ _ hq, ite_eq_left (e₁.mem_target.1 hq)]
+    · rw [piecewise_eq_of_notMem _ _ _ hq, ite_eq_right (mt e₁.mem_target.2 hq)]
+  · rw [disjointUnion_source, glueOfEqOn_source, preimage_union, source_eq, source_eq]
+  · rw [disjointUnion_baseSet, glueOfEqOn_baseSet]
 
 end glueOfEqOn
 
