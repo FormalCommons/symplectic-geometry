@@ -437,26 +437,14 @@ theorem norm_flatDel_quotientReading_le {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ₀)
         2⁻¹ * (‖fderiv ℝ (D.quotientReading k x s) z‖ *
           ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
             stdComplexStructureCLM ι‖) := by
-  set Jx := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
-  set q := D.quotientReading k x s
-  set N := ‖flatDel (D.quotientReading k ((D.chart k x).symm z) s) 0‖
-  have hJ' (w : ℂ) : ‖(AlmostComplexStructure.ofComplexModule ℂ).toLinearMap w‖ ≤ ‖w‖ := by
-    simp [AlmostComplexStructure.ofComplexModule_apply]
-  have hℓ : ‖flatDelWith Jx q z‖ ≤ √2 * N := D.norm_flatDelWith_quotientReading_le hρ₁ hk hcmp hz hq
-  rw [mul_comm √2, ← mul_assoc]
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-  -- The flat `∂` of `q` at `z`, for `J₀`, differs from that for `J_x(z)` by the change of
-  -- structure.
-  have hchange := norm_complexLinearPart_apply_sub_complexLinearPart_apply_le
-    (stdComplexStructureCLM ι) (Jx z) hJ' (fderiv ℝ q z) v
-  rw [coe_stdComplexStructureCLM, ← toLinearMap_flatDel, norm_sub_rev (stdComplexStructureCLM ι),
-    ← complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply, ← flatDelWith_def] at hchange
-  have hℓv : ‖flatDelWith Jx q z v‖ ≤ N * √2 * ‖v‖ :=
-    ((flatDelWith Jx q z).le_opNorm v).trans (by rw [mul_comm N]; gcongr)
-  have h := norm_le_norm_add_norm_sub' (flatDel q z v) (flatDelWith Jx q z v)
-  simp only [ContinuousLinearMap.coe_coe] at hchange
-  rw [add_mul, mul_assoc 2⁻¹]
-  linarith [norm_sub_rev (flatDel q z v) (flatDelWith Jx q z v)]
+  have hℓ := D.norm_flatDelWith_quotientReading_le hρ₁ hk hcmp hz hq
+  have h := norm_complexLinearPartContinuousLinearMap_sub_le (stdComplexStructureCLM ι)
+    (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z)
+    (J' := (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)) (by simp) (fderiv ℝ (D.quotientReading k x s) z)
+  rw [← flatDel_eq, ← flatDelWith_def, norm_sub_rev (stdComplexStructureCLM ι)] at h
+  linarith [norm_le_norm_add_norm_sub' (flatDel (D.quotientReading k x s) z)
+    (flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+      (D.quotientReading k x s) z)]
 
 /-- **The flat `∂` of the quotient at `z` is bounded by the reading at the centre `y`.** For
 rescaled unitary charts of radius `ρ₀ > 0`, `c > 0` and `B`, there is `C ≥ 0` with the following
