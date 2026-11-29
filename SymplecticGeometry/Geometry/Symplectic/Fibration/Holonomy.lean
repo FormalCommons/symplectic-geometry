@@ -111,6 +111,9 @@ variation of holonomy, `TauCeti.IsEhresmannConnection.period_interior_velocity_h
   smooth disc `D` bounds a smooth disc.
 * `TauCeti.IsEhresmannConnection.hasHamiltonianDiscHolonomy_iff`: the definition, with the
   holonomy as the diffeomorphism `parallelTransportInDiffeomorph`.
+* `TauCeti.SmoothForm.exists_mem_hamiltonianGroup_coe_eq_iff_of_comp_eq`: if `T' ∘ P = P ∘ T` for
+  a diffeomorphism `P` preserving `σ`, then `T` is a Hamiltonian diffeomorphism exactly when `T'`
+  is.
 * `TauCeti.IsEhresmannConnection.exists_mem_hamiltonianGroup_parallelTransportIn_of_coordChange`:
   a change of trivialization whose coordinate change at the base point of a loop preserves `σ`
   conjugates the holonomy by that coordinate change, so it keeps the holonomy Hamiltonian, the
@@ -315,6 +318,32 @@ end SymplecticGeometry
 
 namespace TauCeti
 
+namespace SmoothForm
+
+/-- **Hamiltonian maps under conjugation.** Let `P` be a diffeomorphism of `M` that preserves a
+two-form `σ`, and `T T' : M → M` maps with `T' ∘ P = P ∘ T`. Then `T` is a Hamiltonian
+diffeomorphism of `σ` exactly when `T'` is: if `T = φ`, then `T' = P * φ * P⁻¹`, and if
+`T' = φ'`, then `T = P⁻¹ * φ' * P`. -/
+theorem exists_mem_hamiltonianGroup_coe_eq_iff_of_comp_eq {E H M : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [TopologicalSpace H] {J : ModelWithCorners ℝ E H} [TopologicalSpace M]
+    [ChartedSpace H M] [IsManifold J ∞ M] {σ : SmoothTwoForm J M} {P : M ≃ₘ⟮J, J⟯ M}
+    (hP : P ∈ diffeomorphStabilizer σ) {T T' : M → M} (h : T' ∘ P = P ∘ T) :
+    (∃ φ ∈ hamiltonianGroup σ, ⇑φ = T) ↔ ∃ φ ∈ hamiltonianGroup σ, ⇑φ = T' := by
+  -- One direction, for any `P` preserving `σ`; the other is the case of `P⁻¹`.
+  have key : ∀ {P : M ≃ₘ⟮J, J⟯ M}, P ∈ diffeomorphStabilizer σ → ∀ {T T' : M → M},
+      T' ∘ P = P ∘ T → (∃ φ ∈ hamiltonianGroup σ, ⇑φ = T) →
+        ∃ φ ∈ hamiltonianGroup σ, ⇑φ = T' := by
+    rintro P hP T T' h ⟨φ, hφ, rfl⟩
+    refine ⟨P * φ * P⁻¹, mul_mul_inv_mem_hamiltonianGroup hP hφ, funext fun u ↦ ?_⟩
+    rw [Diffeomorph.coe_mul, Diffeomorph.coe_mul, comp_apply, comp_apply,
+      ← comp_apply (f := P) (g := φ), ← h, comp_apply, Diffeomorph.coe_inv, P.apply_symm_apply]
+  refine ⟨key hP h, key (inv_mem hP) (funext fun u ↦ ?_)⟩
+  have hu := congrFun h (P.symm u)
+  rw [comp_apply, comp_apply, P.apply_symm_apply] at hu
+  rw [comp_apply, comp_apply, Diffeomorph.coe_inv, hu, P.symm_apply_apply]
+
+end SmoothForm
+
 namespace IsEhresmannConnection
 
 open SymplecticGeometry
@@ -391,11 +420,11 @@ theorem exists_mem_hamiltonianGroup_parallelTransportIn_of_coordChange (hn : 1 �
     rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
     exact Trivialization.symm_eq_coordChange_of_eq_coordChange he₂ he
       (by rw [Diffeomorph.coe_toEquiv, hψe])
-  have hmem : ψ⁻¹ * φ * ψ ∈ SmoothForm.hamiltonianGroup σ := by
-    simpa using SmoothForm.mul_mul_inv_mem_hamiltonianGroup (inv_mem hψ) hφ
-  refine ⟨ψ⁻¹ * φ * ψ, hmem, funext fun v ↦ ?_⟩
-  rw [hD.parallelTransportIn_coordChange hn hf hfp hγ he he₂ (hγ₁ ▸ he) v, Diffeomorph.coe_mul,
-    Diffeomorph.coe_mul, comp_apply, comp_apply, hψi, hφe, hψe, hγ₁]
+  -- Transport read in `e₂` is transport read in `e`, conjugated by `ψ`.
+  refine (SmoothForm.exists_mem_hamiltonianGroup_coe_eq_iff_of_comp_eq (inv_mem hψ)
+    (funext fun v ↦ ?_)).1 ⟨φ, hφ, hφe⟩
+  rw [comp_apply, comp_apply, hD.parallelTransportIn_coordChange hn hf hfp hγ he he₂ (hγ₁ ▸ he),
+    hγ₁, ← hψi, ← hψe, Diffeomorph.coe_inv, ψ.apply_symm_apply]
 
 /-- **One chart per loop suffices.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a
 proper map `proj` with a smooth atlas `A` whose coordinate changes preserve `σ`. Then `D` has
