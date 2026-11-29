@@ -250,10 +250,9 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
   have hJ1 : 0 ≤ J1 := jetNormAt_nonneg _ _ _
   have hs' : ContDiffAt ℝ ((r : ℕ∞) + 1) f z := by exact_mod_cast hs
   have heq : D.delReading k x s = T ∘ (D.connectionReading k x s - D.dbarReading k x s) := by
-    rw [delReading_eq_comp]
-    refine congrArg (T ∘ ·) (funext fun w ↦ ?_)
-    rw [Pi.sub_apply, eq_sub_iff_add_eq, dbarReading_def, modelDelWith_add_modelDbarWith,
-      connectionReading_def]
+    funext w
+    ext i
+    simp [T, D.delReading_apply_eq_sub]
   have hc : ContDiffAt ℝ r (D.connectionReading k x s) z := D.contDiffAt_connectionReading hs'
   have hd : ContDiffAt ℝ r (D.dbarReading k x s) z :=
     D.contDiffAt_dbarReading (D.ball_subset_target hk x hz) hs'

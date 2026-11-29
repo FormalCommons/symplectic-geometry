@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Complex-linear functionals on the standard space and the vectors `e_i`
@@ -161,16 +162,10 @@ variable (ι) in
 /-- The coordinates on the vectors `e_i` have operator norm at most `√(card ι)`: each coordinate
 of `stdFrameCoords ι ℓ` has norm at most `‖ℓ‖`, since each `e_i` is a unit vector. -/
 theorem norm_stdFrameCoords_le : ‖stdFrameCoords ι‖ ≤ √(Fintype.card ι) := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun ℓ ↦ ?_
-  rw [EuclideanSpace.norm_eq, ← Real.sqrt_sq (norm_nonneg ℓ), ← Real.sqrt_mul (Nat.cast_nonneg _)]
-  refine Real.sqrt_le_sqrt ?_
-  calc ∑ i, ‖stdFrameCoords ι ℓ i‖ ^ 2 ≤ ∑ _i : ι, ‖ℓ‖ ^ 2 := by
-        refine Finset.sum_le_sum fun i _ ↦ ?_
-        rw [stdFrameCoords_apply_apply]
-        gcongr
-        refine ℓ.unit_le_opNorm _ (le_of_eq ?_)
-        rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one]
-    _ = Fintype.card ι * ‖ℓ‖ ^ 2 := by simp
+  refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun ℓ ↦
+    EuclideanSpace.norm_le_sqrt_card_mul_of_norm_apply_le fun i ↦ ?_
+  rw [stdFrameCoords_apply_apply]
+  exact ℓ.unit_le_opNorm _ (by rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one])
 
 end SymplecticGeometry
 
