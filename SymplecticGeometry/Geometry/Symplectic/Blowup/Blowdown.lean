@@ -807,9 +807,9 @@ omit [T2Space M] [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M] in
 include hΨ hδε in
 private theorem isLocalDiffeomorph_modelMap :
     IsLocalDiffeomorph 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ (modelMap Ψ (δ := δ)) :=
-  fun p ↦ (isLocalDiffeomorph_subtype_val p).comp
-    (hg := PartialDiffeomorph.isLocalDiffeomorphAt _ _ _ Ψ.symm (x := p.val) (by
-      simpa using coe_mem_target hΨ hδε p))
+  IsLocalDiffeomorphOn.comp_subtypeVal fun p ↦
+    PartialDiffeomorph.isLocalDiffeomorphAt _ _ _ Ψ.symm (x := p.val) (by
+      simpa using coe_mem_target hΨ hδε p)
 
 private theorem injective_outerMap : Function.Injective (outerMap hΨ hf hl hε hσ hδ hδε) :=
   fun _ _ h ↦ Subtype.ext (congrArg Subtype.val

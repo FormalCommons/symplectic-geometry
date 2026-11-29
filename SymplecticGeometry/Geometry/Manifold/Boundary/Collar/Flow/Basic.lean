@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Opens
 import SymplecticGeometry.Topology.Compactness.SigmaCompact
 import SymplecticGeometry.Topology.Sets.Strip
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # The collar of a compact boundary along an outward field
@@ -138,8 +138,8 @@ theorem exists_eq_of_isLocalDiffeomorphAt [CompactSpace ↥((𝓡∂ (n + 1)).bo
     simpa [ψ, hσ, mem_normalIio] using
       mul_lt_of_lt_one_right hε (mem_normalIioOpens.1 p.2.property)⟩
   have hψloc : IsLocalDiffeomorph ((𝓡 n).prod (𝓡∂ 1)) ((𝓡 n).prod (𝓡∂ 1)) k ψ :=
-    SymplecticGeometry.isLocalDiffeomorph_id.prodMap fun t ↦
-      (isLocalDiffeomorph_subtype_val t).comp (hg := σ.isLocalDiffeomorph _)
+    SymplecticGeometry.isLocalDiffeomorph_id.prodMap
+      (σ.isLocalDiffeomorph.isLocalDiffeomorphOn _).comp_subtypeVal
   have hψinj : Injective ψ := injective_id.prodMap (σ.injective.comp Subtype.val_injective)
   have hFψ : ∀ p, F (ψ p) = F (p.1, normalRay (ε * (p.2 : EuclideanHalfSpace 1).val 0)) :=
     fun ⟨x, t⟩ ↦ by
