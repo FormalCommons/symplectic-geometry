@@ -54,7 +54,7 @@ identity (`TauCeti.Lie.adjointContinuousLinearMap_eq_id`).
 Last, `TauCeti.mfderiv_inv_smul_one_apply` says that the derivative at `1` of `g ↦ g⁻¹ • x`
 sends `ξ` to `-ξ_M(x)`, for any action of a Lie group over a nontrivially normed field. When the
 orbit map is differentiable at `1`, it differentiates through inversion (Tau Ceti's
-`TauCeti.GroupLieAlgebra.mfderiv_inv_one_apply`), with the steps of Tau Ceti's
+`GroupLieAlgebra.mfderiv_inv_one_apply`), with the steps of Tau Ceti's
 `TauCeti.LeftToRightAction.mfderiv_equiv_symm_rightFundamentalVectorField_of_mdifferentiableAt`;
 when it is not, neither is `g ↦ g⁻¹ • x`, and both sides are zero.
 `TauCeti.mfderiv_inv_smul_apply` moves this to any point `g`: since
@@ -81,10 +81,10 @@ actions to a map equivariant along a homomorphism `φ : G →* K` differentiable
 `dφ₁ ξ` at `f x`. Its proof is the chain rule of Tau Ceti's lemma, applied once more to
 `φ`.
 
-`TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow` is the case `φ = zpowGroupHom k`
-for a commutative Lie group `G`: a map with `f (x • g) = f x • g ^ k` multiplies the right
-fundamental vector fields by `k`, since the differential of `zpowGroupHom k` at `1` is
-multiplication by `k` (`MonoidHom.groupLieAlgebraMap_zpowGroupHom`, in
+`TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow` treats the power maps of any
+Lie group `G`, commutative or not: a map with `f (x • g) = f x • g ^ k` multiplies the right
+fundamental vector fields by `k`. Its proof is the chain rule through `g ↦ g ^ k`, whose
+derivative at `1` is multiplication by `k` (`GroupLieAlgebra.mfderiv_zpow_one_apply`, in
 `SymplecticGeometry.Geometry.Lie.Tangent.Power`).
 
 `TauCeti.mfderiv_linearEquiv_apply_adjointContinuousLinearMap` is the equivariance of the
@@ -402,7 +402,7 @@ open MulOpposite
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [CommGroup G] [LieGroup I 1 G]
+  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I 1 G]
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H' M] [MulAction Gᵐᵒᵖ M]
@@ -410,8 +410,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {H'' : Type*} [TopologicalSpace H''] {I'' : ModelWithCorners 𝕜 E'' H''}
   {N : Type*} [TopologicalSpace N] [ChartedSpace H'' N] [MulAction Gᵐᵒᵖ N]
 
-/-- **Maps of weight `k` scale the right fundamental vector fields by `k`.** Let a commutative Lie
-group `G` act on the right on `M` and on `N`, and let `f : M → N` satisfy
+/-- **Maps of weight `k` scale the right fundamental vector fields by `k`.** Let a Lie group `G`
+act on the right on `M` and on `N`, and let `f : M → N` satisfy
 `f (x · g) = f x · g ^ k` for every `g`. If `f` is differentiable at `x` and the orbit maps of
 `x` and `f x` are differentiable at `1`, then `df_x` sends the right fundamental vector field of
 `ξ` at `x` to `k` times that at `f x`. -/
@@ -422,12 +422,13 @@ theorem mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow {f : M → N} {x
     (hfx : ∀ g : G, f (op g • x) = op (g ^ k) • f x) (ξ : GroupLieAlgebra I G) :
     mfderiv I' I'' f x (rightFundamentalVectorField I' ξ x) =
       (k : 𝕜) • rightFundamentalVectorField I'' ξ (f x) := by
-  rw [(zpowGroupHom k).mfderiv_rightFundamentalVectorField_of_map_op_smul
-      (((contMDiff_zpow (n := 1) k).mdifferentiableAt one_ne_zero).congr_of_eventuallyEq
-        (.of_forall (zpowGroupHom_apply k)))
-      hf horbit horbit' (fun g ↦ by rw [zpowGroupHom_apply, hfx]),
-    MonoidHom.groupLieAlgebraMap_zpowGroupHom, smul_apply,
-    ContinuousLinearMap.id_apply, rightFundamentalVectorField_smul, Pi.smul_apply]
+  have hcomp : (f ∘ fun g : G ↦ op g • x) = (fun g : G ↦ op g • f x) ∘ (· ^ k) := funext hfx
+  rw [rightFundamentalVectorField_apply, rightFundamentalVectorField_apply,
+    ← mfderiv_comp_apply_of_eq (1 : G) hf horbit (one_smul _ x) ξ, hcomp,
+    mfderiv_comp_apply_of_eq (1 : G) horbit'
+      ((contMDiff_zpow (n := 1) k).mdifferentiableAt one_ne_zero) (one_zpow k),
+    GroupLieAlgebra.mfderiv_zpow_one_apply, map_zsmul]
+  exact (Int.cast_smul_eq_zsmul 𝕜 k _).symm
 
 end TauCeti
 

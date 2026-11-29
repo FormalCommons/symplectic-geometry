@@ -54,22 +54,16 @@ variable {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G]
 
 namespace GroupLieAlgebra
 
-/-- Equal maps `G → G` have equal derivatives at `1`, read in the model space `E`. The tangent
-spaces at `f 1` and `f' 1` are both `E`, but only by unfolding, so rewriting `f` into `f'` in a
-derivative does not typecheck. -/
-private theorem mfderiv_one_apply_congr {f f' : G → G} (h : ∀ g, f g = f' g)
-    (v : GroupLieAlgebra I G) : (mfderiv I I f 1 v : E) = mfderiv I I f' 1 v := by
-  obtain rfl : f = f' := funext h
-  rfl
-
 /-- **The derivative of a natural power map at the identity.** The derivative at `1` of
 `g ↦ g ^ n` is multiplication by `n` on the tangent Lie algebra. -/
 theorem mfderiv_pow_one_apply [ContMDiffMul I 1 G] (n : ℕ) (v : GroupLieAlgebra I G) :
     mfderiv I I (fun g : G ↦ g ^ n) 1 v = n • v := by
   induction n with
   | zero =>
-    refine (mfderiv_one_apply_congr (fun g ↦ pow_zero g) v).trans ?_
-    rw [mfderiv_const, zero_smul, zero_apply]
+    refine (DFunLike.congr_fun (mfderiv_congr (I := I) (I' := I) (x := (1 : G))
+      (funext fun g ↦ pow_zero g)) v).trans ?_
+    rw [zero_smul]
+    exact (DFunLike.congr_fun mfderiv_const v).trans (zero_apply v)
   | succ n ih =>
     -- `g ↦ g ^ n * g` is multiplication composed with `g ↦ (g ^ n, g)`.
     have hmul : MDifferentiableAt (I.prod I) I (fun p : G × G ↦ p.1 * p.2)
@@ -78,15 +72,12 @@ theorem mfderiv_pow_one_apply [ContMDiffMul I 1 G] (n : ℕ) (v : GroupLieAlgebr
     have h := (hmul.hasMFDerivAt.comp (f := fun g : G ↦ (g ^ n, id g)) (1 : G)
       (((contMDiff_pow n).mdifferentiableAt one_ne_zero).hasMFDerivAt.prodMk
         (hasMFDerivAt_id (I := I) (1 : G)))).mfderiv
-    -- The derivative of multiplication is known at `(1, 1)` (`mfderiv_mul_apply_one`), which
-    -- `(1 ^ n, id 1)` is only propositionally, so the point is generalized first.
-    have hadd : ∀ p : G × G, p = (1, 1) → ∀ v w : GroupLieAlgebra I G,
-        mfderiv (I.prod I) I (fun p : G × G ↦ p.1 * p.2) p (v, w) = v + w := by
-      rintro p rfl v w
-      exact mfderiv_mul_apply_one v w
-    refine (mfderiv_one_apply_congr (fun g ↦ pow_succ g n) v).trans <|
-      (congrArg (· v) h).trans <| (hadd ((1 : G) ^ n, id 1) (Prod.ext (one_pow n) rfl)
-        (mfderiv I I (fun g : G ↦ g ^ n) 1 v) v).trans ?_
+    refine (DFunLike.congr_fun (mfderiv_congr (I := I) (I' := I) (x := (1 : G))
+      (funext fun g ↦ pow_succ g n)) v).trans <| (DFunLike.congr_fun h v).trans <|
+      (congrArg (fun A : E × E →L[𝕜] E ↦ A (mfderiv I I (fun g : G ↦ g ^ n) 1 v, v))
+        (mfderiv_congr_point (I := I.prod I) (I' := I) (f := fun p : G × G ↦ p.1 * p.2)
+          (x := ((1 : G) ^ n, id (1 : G))) (x' := (1, 1)) (Prod.ext (one_pow n) rfl))).trans ?_
+    refine (mfderiv_mul_apply_one _ v).trans ?_
     rw [ih, succ_nsmul]
 
 /-- **The derivative of an integer power map at the identity.** In a Lie group, the derivative at
@@ -95,14 +86,16 @@ theorem mfderiv_zpow_one_apply [LieGroup I 1 G] (k : ℤ) (v : GroupLieAlgebra I
     mfderiv I I (fun g : G ↦ g ^ k) 1 v = k • v := by
   cases k with
   | ofNat n =>
-    refine (mfderiv_one_apply_congr (fun g ↦ zpow_natCast g n) v).trans ?_
+    refine (DFunLike.congr_fun (mfderiv_congr (I := I) (I' := I) (x := (1 : G))
+      (funext fun g ↦ zpow_natCast g n)) v).trans ?_
     rw [Int.ofNat_eq_natCast, natCast_zsmul]
     exact mfderiv_pow_one_apply n v
   | negSucc n =>
     have h := mfderiv_comp_apply_of_eq 1 ((contMDiff_inv I 1).mdifferentiableAt one_ne_zero)
       ((contMDiff_pow (n + 1)).mdifferentiableAt one_ne_zero) (one_pow _) v
     rw [mfderiv_pow_one_apply, mfderiv_inv_one_apply] at h
-    refine (mfderiv_one_apply_congr (fun g ↦ zpow_negSucc g n) v).trans ?_
+    refine (DFunLike.congr_fun (mfderiv_congr (I := I) (I' := I) (x := (1 : G))
+      (funext fun g ↦ zpow_negSucc g n)) v).trans ?_
     rw [negSucc_zsmul]
     exact h
 

@@ -32,7 +32,7 @@ file supplies the generator of the Lie algebra of `Circle` for this normalizatio
 For a right action of `Circle`, the velocity of the curve `t ↦ x · Circle.exp t` at `0` is the
 fundamental vector field of `circleLieGenerator` at `x`
 (`SymplecticGeometry.rightFundamentalVectorField_circleLieGenerator_eq_mfderiv`). Maps of weight
-`k` between right actions, with `f (x · g) = f x · g ^ k`, are treated for every commutative Lie
+`k` between right actions, with `f (x · g) = f x · g ^ k`, are treated for every Lie
 group by `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow`, in
 `SymplecticGeometry.Geometry.Lie.FundamentalVectorField`.
 
