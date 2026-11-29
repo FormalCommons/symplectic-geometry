@@ -124,18 +124,15 @@ variable {EB HB B F F' : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [To
   [ContinuousFiberNorm F' V'] [Fact (finrank ℂ F' = 1)] [IsManifold I n B]
 
 /-- **The map of unitary frames of a smooth symplectic map is smooth.** If a family `Ψ` of real
-linear maps preserving the forms `⟪i v, w⟫_ℝ` is `C^n` on the total spaces, then its map of
-unitary frames `symplecticFrameMap F' Ψ` is `C^n` from the smooth principal `Circle`-bundle of
-`V` to that of `V'`. -/
+linear maps preserving the forms `⟪i v, w⟫_ℝ` is `C^n` on the total spaces, then the
+fibrewise map of its maps of unitary frames `symplecticFrameMap F' Ψ` is `C^n` from the smooth
+principal `Circle`-bundle of `V` to that of `V'`. -/
 theorem contMDiff_symplecticFrameMap {Ψ : ∀ x, V x →ₗ[ℝ] V' x}
     (hΨ : ∀ x v w, inner ℝ (Complex.I • Ψ x v) (Ψ x w) = inner ℝ (Complex.I • v) w)
     (hs : ContMDiff (I.prod 𝓘(ℝ, F)) (I.prod 𝓘(ℝ, F')) n
       (fun p : TotalSpace F V ↦ TotalSpace.mk' F' p.proj (Ψ p.proj p.snd))) :
     ContMDiff (I.prod (𝓡 1)) (I.prod (𝓡 1)) n
-      (fun x : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) ↦
-        ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F' V' ℂ)
-          ⟨((ManifoldTotalSpace.homeomorph _ _).symm x).proj,
-            symplecticFrameMap F' Ψ _ ((ManifoldTotalSpace.homeomorph _ _).symm x).snd⟩) := by
+      (ManifoldTotalSpace.fiberwiseMap (F := Circle) (symplecticFrameMap (F := F) F' Ψ)) := by
   have h1 := contMDiff_circleFiber_frame_one (I := I) (n := n) (F := F) (V := V)
   have hI : ContMDiff (I.prod (𝓡 1)) (I.prod 𝓘(ℝ, F)) n
       fun x : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) ↦
@@ -146,12 +143,16 @@ theorem contMDiff_symplecticFrameMap {Ψ : ∀ x, V x →ₗ[ℝ] V' x}
   have hsub := (contMDiff_const (c := (2⁻¹ : ℝ))).smul_totalSpace
     ((hs.comp h1).sub_sectionAlong
       ((contMDiff_const (c := Complex.I)).smul_totalSpace (hs.comp hI)))
-  rw [← contMDiffOn_univ]
-  refine contMDiffOn_normalizedFrame isOpen_univ (hsub.contMDiffOn.congr fun x _ ↦ ?_)
-    fun x _ ↦ complexLinearPart_apply_ne_zero (hΨ _)
-      (Fiber.frame _ |>.map_ne_zero_iff.2 one_ne_zero)
+  have hΦ : symplecticFrameMap (F := F) F' Ψ = fun x φ ↦
+      normalizedFrame (F := F') (complexLinearPart
+        (AlmostComplexStructure.ofComplexModule (V x)).toLinearMap
+        (AlmostComplexStructure.ofComplexModule (V' x)).toLinearMap (Ψ x) (φ.frame 1)) :=
+    funext₂ (symplecticFrameMap_def Ψ)
+  rw [hΦ, ← normalizedFrameMap_id]
+  refine contMDiff_normalizedFrameMap (hsub.congr fun x ↦ ?_)
+    fun x φ ↦ complexLinearPart_apply_ne_zero (hΨ x) (φ.frame.map_ne_zero_iff.2 one_ne_zero)
   simp only [complexLinearPart_apply, AlmostComplexStructure.ofComplexModule_apply,
-    Function.comp_apply]
+    Function.comp_apply, id_eq]
 
 end Smooth
 
