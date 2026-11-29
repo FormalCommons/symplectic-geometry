@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.ChernClass
 import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Normalization
 import SymplecticGeometry.Geometry.Manifold.Projectivization.HyperplaneClass
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.RealCohomology
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # The de Rham class of the Fubini–Study form
@@ -97,7 +98,7 @@ theorem deRhamHom_mk_eq_neg_hyperplaneClass_of_integralTopForm_eq_one
         (((TopCat.of (ℙ ℂ (Fin 2 → ℂ))).uliftIntegralCohomologyIso 2).inv
           (hyperplaneClass (Fin 2 → ℂ))) := by
   have hE : finrank ℝ (Fin 1 → ℂ) = 2 := by
-    rw [Module.finrank_pi_fintype]; simp
+    rw [Complex.finrank_real_pi, Fintype.card_fin]
   refine Manifold.Orientation.deRhamHom_mk_eq_neg_realImage_of_integralTopForm_eq hE
     (complexCurveOrientation (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ))) φ _ ?_
   have h1 := complexManifoldEvalFundamentalClass_hyperplaneClass

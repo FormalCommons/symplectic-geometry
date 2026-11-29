@@ -37,6 +37,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Prod
 import SymplecticGeometry.RingTheory.MvPolynomial.WeightedHomogeneous
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.SimplyConnected
 public import SymplecticGeometry.Data.ENat.Basic
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # The rational elliptic surface
@@ -882,9 +883,7 @@ is simply connected: it is homeomorphic to `ℂℙ²` minus finitely many points
 finitely many points from the simply connected four-manifold `ℂℙ²` keeps it simply connected. -/
 instance simplyConnectedSpace_complBaseLocus : SimplyConnectedSpace complBaseLocus := by
   have h : 2 < Module.rank ℝ (Fin 2 → ℂ) := by
-    rw [← Module.finrank_eq_rank, Module.finrank_pi_fintype]
-    simp only [Complex.finrank_real_complex, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-      smul_eq_mul]
+    rw [← Module.finrank_eq_rank, Complex.finrank_real_pi, Fintype.card_fin]
     norm_num
   have := (simplyConnectedSpace_compl_iff_of_finite (X := ℙ ℂ (Fin 3 → ℂ)) h
     finite_baseLocus).2 inferInstance
