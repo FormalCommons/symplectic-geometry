@@ -36,38 +36,48 @@ The construction perturbs the field and the function together, with the form fix
 
 * `BirthDeathChart.exists_mul_le_fderiv_normalForm_add_smul_apply_mvfderiv_add_smul` gives a
   covector `μ` with `μ v₀ = 1`;
-* `TauCeti.SmoothTwoForm.IsNondegenerate.exists_hasCompactSupport_mvfderiv_hamiltonianVectorField_eq`
-  gives a compactly supported Hamiltonian `G` whose Hamiltonian field `X_G`, read in `e`, is `v₀`
-  at the origin;
+* in the namespace `TauCeti.SmoothTwoForm`,
+  `IsNondegenerate.exists_hasCompactSupport_mvfderiv_hamiltonianVectorField_eq` gives a
+  compactly supported Hamiltonian `G` whose Hamiltonian field `X_G`, read in `e`, is `v₀` at the
+  origin;
 * a smooth function `h`, supported in the chart, equals `μ ∘ e` near `p`
   (`OpenPartialHomeomorph.exists_contMDiff_tsupport_subset_apply_symm_eq_smul` with a smooth
   bump function);
 * the family is `X + (s λ) X_G` and `f + s h`, for `s = s₀ t` with `s₀` small.
 
 Near `p`, the chart inequality of the removing family makes the fields gradient-like for the
-functions, and `BirthDeathChart.fderiv_normalForm_add_smul_apply_pos` shows that the functions
-have no critical point there for `s > 0`. On the compact annulus where `h` or `G` may differ
-from their models, `df (X) > 0`, and this stays true for the perturbed pair when `s` is small,
-which makes the fields gradient-like (`isGradientLikeAt_of_mvfderiv_apply_pos`) and the points
-regular. Off `K` nothing changes. The Weinstein homotopy is then assembled as in
-`SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField`
-and `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl`, whose proofs
-`SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul`
-adapts to a field and a function that change together.
+functions (`isGradientLikeAt_of_mul_le_fderiv_comp_symm`), and
+`BirthDeathChart.fderiv_normalForm_add_smul_apply_pos` shows that the functions have no critical
+point there for `s > 0`. On the compact annulus around it, `df (X) > 0`, and this stays true for
+the perturbed pair when `s` is small
+(`IsCompact.exists_pos_forall_mvfderiv_add_mul_apply_add_smul_pos`), which makes the fields
+gradient-like (`isGradientLikeAt_of_mvfderiv_apply_pos`) and the points regular. Off `K` nothing
+changes. The Weinstein homotopy is then assembled by
+`IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul`, which adapts
+the proofs of `IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField` and
+`IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl` to a field and a function that change
+together.
 
 The library's Weinstein structures allow birth–death points, while those of Cieliebak and
 Eliashberg do not (Definition 11.10 of [CieliebakEliashberg2012]); this file is the local step
-that removes one such point. The route differs from the embryonic case of Proposition 12.12 of
-[CieliebakEliashberg2012]: it perturbs the given field and function directly.
+that removes one such point. It does not follow the embryonic case of Proposition 12.12 of
+[CieliebakEliashberg2012], which brings the structure to a model through a stable half-disc:
+it perturbs the given field and function directly.
 
 ## Main results
 
-All in the namespace `SymplecticGeometry`.
+* `IsCompact.exists_pos_forall_mvfderiv_add_mul_apply_add_smul_pos`: on a compact set where
+  `df (X) > 0`, also `d(f + s h) (X + (s l) Z) > 0` for small `s ≥ 0`.
+
+The others are in the namespace `SymplecticGeometry`.
 
 * `IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul`: adding
-  `(a t) X_G` to the field and `(b t) h` to the function, for compactly supported `G` and `h`,
-  gives a Weinstein homotopy as soon as every pair is gradient-like with admissible critical
-  points; every regular value of `f` off the values taken on the support stays regular.
+  `(a t) X_G` to the field and `(b t) h` to the function, for `G` with compact support and `h`
+  vanishing off a compact set `C`, gives a Weinstein homotopy as soon as every pair is
+  gradient-like and every critical point in `C` is nondegenerate or a birth–death point; every
+  regular value of `f` outside a set containing the values on `C` stays regular.
+* `BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_add_mul`: the
+  perturbation near a birth–death point, with its properties.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_notMem_criticalPoints_of_birthDeathChart`:
   the removal of a birth–death point.
 
@@ -243,7 +253,7 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
           (fun x ↦ f x + b * t * h x) '' K ⊆ Ioo (f p - ε) (f p + ε) ∧
           ∀ x ∈ K, x ∈ criticalPoints 𝓘(ℝ, E) (fun x ↦ f x + b * t * h x) →
             (t : ℝ) = 0 ∧ x = p := by
-  set e := φ.toMorseBottChart.toChart with he_def
+  set e := φ.toMorseBottChart.toChart
   have he := φ.toMorseBottChart.mem_maximalAtlas
   have he₁ : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M := φ.toMorseBottChart.mem_maximalAtlas_one
   have hpe : p ∈ e.source := φ.toMorseBottChart.mem_source
@@ -301,7 +311,7 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
     hKρ (image_mono ball_subset_closedBall (hGK hx).1)
   set Y : E → E := fun z ↦ mvfderiv 𝓘(ℝ, E) e (e.symm z) (ω.hamiltonianVectorField G (e.symm z))
   have hY0 : Y 0 = v₀ := by rw [hep] at hGv; exact hGv
-  obtain ⟨l, hl, r, hr, s₀, hs₀, c', hc', hineq⟩ :=
+  obtain ⟨l, -, r, hr, s₀, hs₀, c', hc', hineq⟩ :=
     hμY Y (hGcont.continuousAt (e.open_target.mem_nhds h0t)) hY0
   set r' := min r (ρ / 4)
   have hr' : 0 < r' := lt_min hr (by positivity)
@@ -338,9 +348,9 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
     rw [le_div_iff₀ (by positivity)] at this
     linarith
   refine ⟨K, hKc, hKU, hpK, G, h, hGs, hGc, hGK', hhs, hhK', b * l, b, fun t ↦ ?_⟩
-  set s := b * (t : ℝ) with hs_def
-  have hs0 : 0 ≤ s := mul_nonneg hb.le t.2.1
-  have hsb : s ≤ b := mul_le_of_le_one_right hb.le t.2.2
+  set s := b * (t : ℝ)
+  have hs0 : 0 ≤ s := mul_nonneg hb.le (unitInterval.nonneg t)
+  have hsb : s ≤ b := mul_le_of_le_one_right hb.le (unitInterval.le_one t)
   have hss₀ : s ∈ Icc 0 s₀ := ⟨hs0, hsb.trans ((min_le_left _ _).trans (min_le_left _ _))⟩
   have hss₁ : s ∈ Icc 0 s₁ := ⟨hs0, hsb.trans ((min_le_left _ _).trans (min_le_right _ _))⟩
   have hcoef : b * l * (t : ℝ) = s * l := by ring
@@ -423,7 +433,7 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
         exact (φ.mfderiv_eq_zero_iff (e.map_target hzt)).1
           (mem_criticalPoints_iff_mfderiv_eq_zero.1 hcrit)
       exfalso
-      have hspos : 0 < s := mul_pos hb (lt_of_le_of_ne t.2.1 (Ne.symm ht0))
+      have hspos : 0 < s := mul_pos hb (lt_of_le_of_ne (unitInterval.nonneg t) (Ne.symm ht0))
       set O := e.source ∩ e ⁻¹' ball 0 r'
       have hO : IsOpen O := e.isOpen_inter_preimage isOpen_ball
       have he' : e.restr O ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
