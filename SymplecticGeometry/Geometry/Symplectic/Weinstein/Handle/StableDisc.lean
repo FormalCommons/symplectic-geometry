@@ -899,8 +899,7 @@ theorem exists_forall_flow_strictAntiOn
   have hXp := hW.mdifferentiableAt_field p
   have hp0 : X p = 0 := hW.isGradientLike.eq_zero_iff.2 hp.mem_criticalPoints
   obtain ⟨c, hc, hcB⟩ := hW.isGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv hp hXp hA
-  have hB := ((isManifoldNondegenerateCriticalPoint_iff _).1 hp).contDiffAt.isSymmSndFDerivAt
-    (by simp)
+  have hB := hp.isSymmSndFDerivAt_comp_extChartAt_symm
   -- The coordinate field `Y`, recentred at `p`, vanishes at `0` with derivative `A` there.
   set Y : E → E := fun w ↦ VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X (e p + w) with hYdef
   have hY0 : Y 0 = 0 := by
