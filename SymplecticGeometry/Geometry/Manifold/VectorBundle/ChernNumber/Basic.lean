@@ -179,7 +179,6 @@ theorem chernNumber_ofComplexModule :
 
 end OfComplexModule
 
-
 /-! ### The first Chern number of a symplectic vector bundle -/
 
 section Symplectic
