@@ -47,6 +47,8 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
   compatibility through `H` is symmetric and transitive.
 * `TauCeti.MapFiber.Atlas.coordChangeMem_iff_forall_coordChangeMem_trivAt`: two atlases are
   compatible through `H` exactly when each chart of the first is compatible with the second.
+* `Bundle.Trivialization.CoordChangeMem.disjointUnion`: the gluing of two trivializations with
+  disjoint base sets that are compatible with `A` through `H` is compatible with `A` through `H`.
 * `TauCeti.MapFiber.Atlas.hasStructureGroup_productAtlas`: the product atlas of `Prod.fst` has
   structure group `H` for every subgroup `H`, since its coordinate changes are the identity.
 * `TauCeti.AssociatedBundle.hasStructureGroup_mapFiberAtlas`: the atlas of an associated bundle
@@ -170,6 +172,17 @@ theorem coordChangeMem_iff_forall_coordChangeMem_trivAt :
 theorem HasStructureGroup.coordChangeMem_trivAt (h : A.HasStructureGroup H) (b : B) :
     (A.trivAt b).CoordChangeMem A H :=
   coordChangeMem_iff_forall_coordChangeMem_trivAt.1 (hasStructureGroup_iff_coordChangeMem.1 h) b
+
+/-- If two trivializations of `proj` with disjoint base sets are compatible with `A` through `H`,
+so is their gluing `Bundle.Trivialization.disjointUnion` over the union of the base sets. -/
+theorem _root_.Bundle.Trivialization.CoordChangeMem.disjointUnion {e' : Trivialization F proj}
+    (hdisj : Disjoint e.baseSet e'.baseSet) (he : e.CoordChangeMem A H)
+    (he' : e'.CoordChangeMem A H) : (e.disjointUnion e' hdisj).CoordChangeMem A H := by
+  rintro b x (hx | hx) hb
+  · rw [e.coordChange_disjointUnion_left e' hdisj _ hx]
+    exact he b x hx hb
+  · rw [e.coordChange_disjointUnion_right e' hdisj _ hx]
+    exact he' b x hx hb
 
 end Trivialization
 

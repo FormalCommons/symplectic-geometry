@@ -11,7 +11,6 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Topology.Maps.Proper.Basic
-import SymplecticGeometry.Topology.FiberBundle.Trivialization
 
 /-!
 # Trivializations of bundles across bands of a function
@@ -51,9 +50,6 @@ This is how a trivialization is corrected over a handle so that it matches anoth
 * `SymplecticGeometry.exists_trivialization_sublevel_diff`: the band step.
 * `SymplecticGeometry.exists_trivialization_twist`: twisting a trivialization by a smooth family
   of elements of the structure group.
-* `SymplecticGeometry.exists_mem_eq_coordChange_disjointUnion`: if two trivializations with
-  disjoint base sets have their coordinate changes with the charts of `A` in `K`, so does their
-  gluing `Bundle.Trivialization.disjointUnion`.
 
 ## References
 
@@ -171,22 +167,6 @@ theorem exists_trivialization_twist (e : Trivialization Z p)
     refine ⟨k * (g x)⁻¹, K.mul_mem hk (K.inv_mem (g x).property), funext fun v ↦ ?_⟩
     rw [Trivialization.coordChange_transFiberwiseHomeomorph_left e hU Φ hΦ1 _ hx, hΦ_symm, ← hk',
       Diffeomorph.mul_apply, Subgroup.coe_inv]
-
-/-- If two trivializations of `p` with disjoint base sets have their coordinate changes with the
-charts of `A` in `K`, so does their gluing over the union of the base sets. -/
-theorem exists_mem_eq_coordChange_disjointUnion (e e' : Trivialization Z p)
-    (hdisj : Disjoint e.baseSet e'.baseSet)
-    (heK : ∀ y, ∀ x ∈ e.baseSet, x ∈ (A.trivAt y).baseSet →
-      ∃ g ∈ K, ⇑g = e.coordChange (A.trivAt y) x)
-    (he'K : ∀ y, ∀ x ∈ e'.baseSet, x ∈ (A.trivAt y).baseSet →
-      ∃ g ∈ K, ⇑g = e'.coordChange (A.trivAt y) x) :
-    ∀ y, ∀ x ∈ (e.disjointUnion e' hdisj).baseSet, x ∈ (A.trivAt y).baseSet →
-      ∃ g ∈ K, ⇑g = (e.disjointUnion e' hdisj).coordChange (A.trivAt y) x := by
-  rintro y x (hx | hx) hy
-  · rw [e.coordChange_disjointUnion_left e' hdisj _ hx]
-    exact heK y x hx hy
-  · rw [e.coordChange_disjointUnion_right e' hdisj _ hx]
-    exact he'K y x hx hy
 
 end SymplecticGeometry
 
