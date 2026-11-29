@@ -33,6 +33,8 @@ when `det A ≠ 0`; multiplying `A` and `b` by the same nonzero scalar does not 
   `cramer A b` by `r ^ n`.
 * `Matrix.inv_det_smul_cramer_smul_smul`: over a field, this solution does not change when `A`
   and `b` are both multiplied by the same nonzero scalar.
+* `RingHom.map_cramer`, `AlgHom.map_cramer`: ring and algebra homomorphisms commute with
+  `cramer`.
 -/
 
 public section
@@ -85,6 +87,18 @@ theorem inv_det_smul_cramer_smul_smul {K : Type*} [Field K] (A : Matrix n n K) (
     {r : K} (hr : r ≠ 0) : (r • A).det⁻¹ • cramer (r • A) (r • b) = A.det⁻¹ • cramer A b := by
   rw [cramer_smul_smul, det_smul, smul_smul, mul_inv, mul_right_comm,
     inv_mul_cancel₀ (pow_ne_zero _ hr), one_mul]
+
+/-- A ring homomorphism commutes with `cramer`. -/
+theorem _root_.RingHom.map_cramer {T : Type*} [CommRing T] (f : R →+* T) (A : Matrix n n R)
+    (b : n → R) (i : n) : f (cramer A b i) = cramer (f.mapMatrix A) (f ∘ b) i := by
+  rw [cramer_apply, cramer_apply, f.map_det, RingHom.mapMatrix_apply, RingHom.mapMatrix_apply,
+    map_updateCol]
+
+/-- An algebra homomorphism commutes with `cramer`. -/
+theorem _root_.AlgHom.map_cramer {A₀ T : Type*} [CommSemiring A₀] [Algebra A₀ R] [CommRing T]
+    [Algebra A₀ T] (f : R →ₐ[A₀] T) (A : Matrix n n R) (b : n → R) (i : n) :
+    f (cramer A b i) = cramer (f.mapMatrix A) (f ∘ b) i :=
+  f.toRingHom.map_cramer A b i
 
 end Matrix
 
