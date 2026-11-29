@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
+import TauCeti.Geometry.Manifold.MFDeriv.Slice
 
 /-!
 # The model blowup as the total space of the tautological line
@@ -294,14 +295,9 @@ theorem range_zeroSectionEmbedding :
 `blowdown` at `zeroSection ℓ`, since `blowdown` vanishes on the zero section. -/
 theorem mfderiv_blowdown_comp_mfderiv_zeroSection (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)) :
     (mfderiv 𝓘(ℂ, Fin (n + 1) → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) blowdown (zeroSection ℓ)).comp
-      (mfderiv 𝓘(ℂ, Fin n → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) zeroSection ℓ) = 0 := by
-  rw [← mfderiv_comp ℓ ((contMDiff_blowdown 1).mdifferentiableAt one_ne_zero)
-    ((contMDiff_zeroSection 1).mdifferentiableAt one_ne_zero)]
-  have h : (blowdown ∘ zeroSection : ℙ ℂ (Fin (n + 1) → ℂ) → Fin (n + 1) → ℂ) = fun _ => 0 :=
-    funext blowdown_zeroSection
-  rw [h, mfderiv_const]
-  -- The two zeros are maps between the tangent spaces and between the model spaces.
-  rfl
+      (mfderiv 𝓘(ℂ, Fin n → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) zeroSection ℓ) = 0 :=
+  ContinuousLinearMap.ext <| TauCeti.mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
+    (Filter.Eventually.of_forall blowdown_zeroSection)
 
 /-- The chain rule for `blowdown` along the lift `curveLift (· • v)` of the line `t ↦ t • v`,
 for `v ≠ 0`: at `zeroSection [v]`, the differential of `blowdown` sends the real derivative of

@@ -319,15 +319,15 @@ variable {H' N : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ F H'} [
   {A : ∀ y : M, AlmostComplexStructure (TangentSpace I y)} {ι : N → M}
 
 /-- **Positivity of the Hessian off the tangent image.** Let `ψ` be a chart adapted, with
-regularity `ℓ ≥ 2`, to the image of a `C^k` totally real embedding `ι`, `k ≥ 1`. At a point `ι y`
+regularity `ℓ ≥ 2`, to the image of a `C^k` totally real embedding `ι`. At a point `ι y`
 of the source of `ψ`, the critical Hessian of `x ↦ ‖e (ψ x).2‖²` is positive on every tangent
 vector that is not tangent to `ι`. -/
 theorem criticalHessian_norm_sq_snd_pos [I.Boundaryless] (h : IsTotallyRealEmbedding I' I k A ι)
-    (hk : 1 ≤ k) (hψ : IsAdaptedChart J (range ι) ψ) (hℓ : 2 ≤ ℓ) {y : N} (hy : ι y ∈ ψ.source)
+    (hψ : IsAdaptedChart J (range ι) ψ) (hℓ : 2 ≤ ℓ) {y : N} (hy : ι y ∈ ψ.source)
     {v : TangentSpace I (ι y)} (hv : v ∉ LinearMap.range (mfderiv I' I ι y).toLinearMap) :
     0 < criticalHessian I (fun x ↦ ‖e (ψ x).2‖ ^ 2) (ι y) v v := by
   rw [hψ.criticalHessian_norm_sq_snd_apply hℓ ⟨hy, mem_range_self y⟩, real_inner_self_eq_norm_sq]
-  have := (hψ.snd_mfderiv_eq_zero_iff h hk (one_le_two.trans hℓ) hy v).not.2 hv
+  have := (hψ.snd_mfderiv_eq_zero_iff h (one_le_two.trans hℓ) hy v).not.2 hv
   have : e (mfderiv I 𝓘(ℝ, F × F) ψ (ι y) v).2 ≠ 0 := by simpa using this
   positivity
 
@@ -357,14 +357,14 @@ theorem isTotallyReal_range_mfderiv
   exact (isMaximalTotallyRealMap_iff.1 h.isMaximalTotallyRealMap y).isTotallyReal
 
 /-- **The squared distance in an adapted chart is strictly plurisubharmonic near a totally real
-submanifold.** Let `ι` be a `C^k` totally real embedding, `k ≥ 1`, into a complex manifold,
+submanifold.** Let `ι` be a `C^k` totally real embedding into a complex manifold,
 `ψ` a chart adapted, with regularity `ℓ ≥ 2`, to its image and to the complex structure, and `e`
 a linear isomorphism from the normal coordinate space onto an inner product space. Then
 `x ↦ ‖e (ψ x).2‖²`, a squared distance to the zero section in the chart, is strictly
 plurisubharmonic on a neighbourhood of the part of the image in the source of `ψ`. -/
 theorem setOfPred_isManifoldStrictlyPlurisubharmonicAt_norm_sq_snd_mem_nhdsSet
     (h : IsTotallyRealEmbedding I' 𝓘(ℝ, E) k (ofComplexManifold E M).almostComplexStructureAt ι)
-    (hk : 1 ≤ k) {ℓ : ℕ∞} {ψ : OpenPartialHomeomorph M (F × F)}
+    {ℓ : ℕ∞} {ψ : OpenPartialHomeomorph M (F × F)}
     (hψ : IsAdaptedChart ((ofComplexManifold E M).toContMDiff ℓ) (range ι) ψ) (hℓ : 2 ≤ ℓ)
     (e : F ≃L[ℝ] W) :
     {x | IsManifoldStrictlyPlurisubharmonicAt E (fun x ↦ ‖e (ψ x).2‖ ^ 2) x} ∈
@@ -374,7 +374,7 @@ theorem setOfPred_isManifoldStrictlyPlurisubharmonicAt_norm_sq_snd_mem_nhdsSet
     (K := ι ⁻¹' ψ.source)
     (fun _ hy ↦ (hψ.contMDiffAt_norm_sq_snd hy).of_le (WithTop.coe_le_coe.2 hℓ))
     (fun y _ ↦ h.isTotallyReal_range_mfderiv y)
-    fun _ hy _ hv ↦ hψ.criticalHessian_norm_sq_snd_pos h hk hℓ hy hv
+    fun _ hy _ hv ↦ hψ.criticalHessian_norm_sq_snd_pos h hℓ hy hv
 
 /-- **Adapted charts in which the squared distance is strictly plurisubharmonic.** Let `ι` be a
 `C^k` totally real embedding, `k ≥ 3`, into a complex manifold, and `e` a linear isomorphism
@@ -395,7 +395,7 @@ theorem exists_isAdaptedChart_norm_sq_snd
     rwa [toContMDiff_almostComplexStructureAt]
   obtain ⟨ψ, -, -, -, -, hy, -, hψ⟩ := h'.exists_adaptedChart one_le_two hk y
   exact ⟨ψ, hy, hψ, h.setOfPred_isManifoldStrictlyPlurisubharmonicAt_norm_sq_snd_mem_nhdsSet
-    (le_trans (by norm_num) hk) hψ le_rfl e⟩
+    hψ le_rfl e⟩
 
 end TauCeti.IsTotallyRealEmbedding
 
