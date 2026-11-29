@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.InnerProductSpace.Dual
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
@@ -19,8 +20,9 @@ import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 A square matrix `M` indexed by `m` acts on `EuclideanSpace 𝕜 m` by `Matrix.toEuclideanLin`.
 This file shows that moving the coordinates along `e : m ≃ n`, by Mathlib's
 `LinearIsometryEquiv.piLpCongrLeft`, turns this action into that of `Matrix.reindex e e M`.
-It proves Cauchy–Schwarz for the Hermitian product `star z ⬝ᵥ v` on `ι → 𝕜`, and computes the
-Hermitian square `star z ⬝ᵥ z` as the squared Euclidean norm. It also places
+It proves Cauchy–Schwarz for the Hermitian product `star z ⬝ᵥ v` and for the bilinear form
+`u ⬝ᵥ v` on `ι → 𝕜`, and computes the Hermitian square `star z ⬝ᵥ z` as the squared Euclidean
+norm. It also places
 the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, notes that conjugating
 every coordinate preserves the norm, and shows
 that splitting `EuclideanSpace 𝕜 (ι ⊕ κ)` into two blocks by `EuclideanSpace.sumEquivProd`
@@ -30,8 +32,9 @@ of the two blocks. Since a coordinate projection has operator norm at most one
 (`PiLp.norm_proj_le`), the derivative of a coordinate of a map into `EuclideanSpace 𝕜 ι` is
 bounded by that of the map, and conversely the derivative of the map is bounded by the sum of
 those of its coordinates. Each row `j ↦ w (i, j)` of a point `w` of `EuclideanSpace 𝕜 (κ × ι)`
-has norm at most `‖w‖`. A nonzero vector, divided by a coordinate of largest norm, has all
-coordinates of norm at most one. Last, a vector
+has norm at most `‖w‖`. The vector of values of a linear functional at the standard basis
+vectors has the operator norm of the functional, by the Fréchet–Riesz theorem. A nonzero vector,
+divided by a coordinate of largest norm, has all coordinates of norm at most one. Last, a vector
 is nonzero exactly when one of its coordinates in an orthonormal basis is nonzero.
 
 ## Main results
@@ -39,6 +42,7 @@ is nonzero exactly when one of its coordinates in an orthonormal basis is nonzer
 * `Matrix.piLpCongrLeft_toEuclideanLin_apply`: `e (M z) = (reindex e e M) (e z)`.
 * `Matrix.norm_star_dotProduct_sq_le`: Cauchy–Schwarz for the Hermitian product,
   `‖star z ⬝ᵥ v‖² ≤ (∑ᵢ ‖zᵢ‖²) (∑ᵢ ‖vᵢ‖²)`, from Mathlib's `norm_inner_le_norm`.
+* `Matrix.norm_dotProduct_le`: Cauchy–Schwarz for the bilinear form, `‖u ⬝ᵥ v‖ ≤ ‖u‖ ‖v‖`.
 * `Matrix.star_dotProduct_self`: `star z ⬝ᵥ z = ∑ᵢ ‖zᵢ‖²` for `z : ι → 𝕜`, Tau Ceti's
   `EuclideanSpace.star_dotProduct_self_eq_norm_sq` written for plain coordinate vectors.
 * `Matrix.re_star_dotProduct_self`: `Re (star z ⬝ᵥ z) = ∑ᵢ ‖zᵢ‖²` for `z : ι → ℂ`.
@@ -54,6 +58,8 @@ is nonzero exactly when one of its coordinates in an orthonormal basis is nonzer
 * `EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply`: `‖Df(x)‖ ≤ ∑ᵢ ‖D(f · i)(x)‖`, by Tau
   Ceti's `PiLp.norm_le_sum_norm` and `DifferentiableAt.fderiv_piLp_apply`.
 * `EuclideanSpace.norm_toLp_apply_mk_le`: `‖(w (i, j))ⱼ‖ ≤ ‖w‖`.
+* `EuclideanSpace.norm_toLp_apply_single`: `‖(W eᵢ)ᵢ‖ = ‖W‖` for a continuous linear functional
+  `W`, by Mathlib's `InnerProductSpace.toDual`.
 * `EuclideanSpace.norm_le_sqrt_card_mul_of_norm_apply_le`: coordinates of norm at most `B` give
   `‖x‖ ≤ √(card ι) * B`.
 * `EuclideanSpace.exists_eq_smul_of_forall_norm_apply_le`,
@@ -90,6 +96,15 @@ theorem norm_star_dotProduct_sq_le {ι : Type*} [Fintype ι] (z v : ι → 𝕜)
   rw [← EuclideanSpace.norm_sq_eq, ← EuclideanSpace.norm_sq_eq, ← mul_pow]
   exact pow_le_pow_left₀ (norm_nonneg _) h 2
 
+/-- **Cauchy–Schwarz for the bilinear form** `u ⬝ᵥ v` (without conjugation) on `ι → 𝕜`:
+`‖u ⬝ᵥ v‖ ≤ ‖u‖ ‖v‖` for the Euclidean norms. -/
+theorem norm_dotProduct_le {ι : Type*} [Fintype ι] (u v : ι → 𝕜) :
+    ‖u ⬝ᵥ v‖ ≤ ‖WithLp.toLp 2 u‖ * ‖WithLp.toLp 2 v‖ := by
+  have h := norm_inner_le_norm (𝕜 := 𝕜) (WithLp.toLp 2 (star u)) (WithLp.toLp 2 v)
+  have hs : ‖WithLp.toLp 2 (star u)‖ = ‖WithLp.toLp 2 u‖ := by simp [EuclideanSpace.norm_eq]
+  rwa [EuclideanSpace.inner_eq_star_dotProduct, WithLp.ofLp_toLp, WithLp.ofLp_toLp,
+    dotProduct_comm, star_star, hs] at h
+
 /-- The Hermitian square of a vector `z : ι → 𝕜` is its squared Euclidean norm, as an element
 of `𝕜`: `star z ⬝ᵥ z = ∑ᵢ ‖zᵢ‖²`. -/
 theorem star_dotProduct_self {ι : Type*} [Fintype ι] (z : ι → 𝕜) :
@@ -113,6 +128,7 @@ theorem single_one_mem_sphere {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι] [Deci
   simp
 
 /-- The vector whose coordinates are the conjugates of those of `z` has the norm of `z`. -/
+@[simp]
 theorem norm_toLp_conj {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι] (z : EuclideanSpace 𝕜 ι) :
     ‖(WithLp.toLp 2 fun j ↦ starRingEnd 𝕜 (z j) : EuclideanSpace 𝕜 ι)‖ = ‖z‖ := by
   simp [EuclideanSpace.norm_eq]
@@ -191,6 +207,18 @@ theorem norm_toLp_apply_mk_le {𝕜 κ ι : Type*} [RCLike 𝕜] [Fintype κ] [F
   refine Real.sqrt_le_sqrt ?_
   exact Finset.single_le_sum (f := fun i ↦ ∑ j, ‖w (i, j)‖ ^ 2)
     (fun _ _ ↦ by positivity) (Finset.mem_univ i)
+
+/-- The vector of values of a continuous linear functional `W` on `EuclideanSpace 𝕜 ι` at the
+standard basis vectors has the operator norm of `W`. -/
+theorem norm_toLp_apply_single {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι]
+    (W : EuclideanSpace 𝕜 ι →L[𝕜] 𝕜) :
+    ‖(WithLp.toLp 2 fun i ↦ W (EuclideanSpace.single i 1) : EuclideanSpace 𝕜 ι)‖ = ‖W‖ := by
+  set v := (InnerProductSpace.toDual 𝕜 (EuclideanSpace 𝕜 ι)).symm W
+  have hv (i : ι) : W (EuclideanSpace.single i 1) = starRingEnd 𝕜 (v i) := by
+    rw [← InnerProductSpace.toDual_symm_apply, EuclideanSpace.inner_single_right, one_mul]
+  rw [← (InnerProductSpace.toDual 𝕜 (EuclideanSpace 𝕜 ι)).symm.norm_map W, EuclideanSpace.norm_eq,
+    EuclideanSpace.norm_eq]
+  simp only [hv, RCLike.norm_conj, v]
 
 section largestCoordinate
 

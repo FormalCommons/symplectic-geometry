@@ -107,8 +107,7 @@ variable {c : ℝ} {z : EuclideanSpace ℂ σ}
 private theorem inner_toLp_conj_self (z : EuclideanSpace ℂ σ) :
     inner ℂ (WithLp.toLp 2 fun j ↦ conj (z j) : EuclideanSpace ℂ σ)
       (WithLp.toLp 2 fun j ↦ conj (z j)) = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
-  rw [inner_self_eq_norm_sq_to_K, EuclideanSpace.norm_toLp_conj]
-  norm_cast
+  simp
 
 /-- The coefficient `c / (1 - c ‖z‖ ^ 2)` of the inverse, written as in the general
 Sherman–Morrison lemmas. -/
