@@ -25,7 +25,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Diffeotopy
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Submanifold
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Rescaling
-import TauCeti.Data.Set.Function
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Extend
@@ -137,7 +137,7 @@ To change the profile, both profiles are read with the larger of their two radii
 (`IsTwistProfile.mono`, `modelTwist_congr`).
 `exists_isCompactlySupportedHamiltonian_modelTwist` joins their model twists by a diffeotopy of
 `T*Sⁿ` that preserves `ω_can` and fixes `{z | r ≤ μ z}`. Its time slices are injective, so they
-map `U` onto itself (Tau Ceti's `Function.Injective.apply_mem_iff_of_eq_self`); it restricts to
+map `U` onto itself (`TauCeti.Diffeotopy.timeSlice_apply_mem_iff_of_forall_notMem`); it restricts to
 `U` (`TauCeti.Diffeotopy.subtype`), and Tau Ceti's `TauCeti.Diffeotopy.exists_extend_of_isCompact`
 carries it along `ι` to `M`. Its slices preserve `σ` by
 `mem_diffeomorphStabilizer_of_semiconj_cotangent`, as the twist does.
@@ -448,18 +448,18 @@ theorem exists_diffeotopy_dehnTwist_eq_of_isTwistProfile [IsManifold I ∞ M]
     rcases max_choice r₁ r₂ with h | h <;> rw [h]
     exacts [hU₁, hU₂]
   obtain ⟨Φ₀, hΦ₀, hΦ₀r, hΦ₀τ⟩ := exists_isCompactlySupportedHamiltonian_modelTwist h₁ h₂
-  have hΦ₀K (t) : ∀ z ∉ {z : 𝕋 n | cotangentNorm z ≤ max r₁ r₂}, Φ₀.timeSlice t z = z :=
-    fun z hz ↦ by rw [Diffeotopy.timeSlice_apply]; exact hΦ₀r t z (le_of_not_ge hz)
+  have hΦ₀K (t) : ∀ z ∉ {z : 𝕋 n | cotangentNorm z ≤ max r₁ r₂}, Φ₀ (t, z) = z :=
+    fun z hz ↦ hΦ₀r t z (le_of_not_ge hz)
   -- The diffeotopy maps `U` onto itself, so it restricts to `U`, and `ι` carries it to `M`.
   have hΦ₀U (t) (z : 𝕋 n) : z ∈ U ↔ Φ₀ (t, z) ∈ U := by
     rw [← Diffeotopy.timeSlice_apply]
-    exact ((Φ₀.timeSlice t).injective.apply_mem_iff_of_eq_self (hΦ₀K t) hU z).symm
+    exact (Diffeotopy.timeSlice_apply_mem_iff_of_forall_notMem (hΦ₀K t) hU z).symm
   let Ψ := Φ₀.subtype U hΦ₀U
   obtain ⟨Φ, hΦι, hΦK⟩ := Ψ.exists_extend_of_isCompact (χ := fun z : U ↦ (ι z : M))
     ι.isLocalDiffeomorph_subtypeVal_comp
     (V.isOpen.isOpenEmbedding_subtypeVal.comp ι.toHomeomorph.isOpenEmbedding)
     (isCompact_setOfPred_cotangentNorm_coe_le hU) fun t z hz ↦ Subtype.ext <| by
-      rw [Diffeotopy.subtype_apply_coe, ← Diffeotopy.timeSlice_apply]; exact hΦ₀K t z hz
+      rw [Diffeotopy.subtype_apply_coe]; exact hΦ₀K t z hz
   refine ⟨Φ, _, isCompact_image_setOfPred_cotangentNorm_le ι hU, fun t ↦ ?_, hΦK, fun x ↦ ?_⟩
   · -- The slices of `Φ` are transplanted along `ι` from those of `Φ₀`, which preserve `ω_can`.
     refine mem_diffeomorphStabilizer_of_semiconj_cotangent ι hι hU
