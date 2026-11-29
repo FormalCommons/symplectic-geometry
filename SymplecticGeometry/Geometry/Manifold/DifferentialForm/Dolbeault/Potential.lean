@@ -193,17 +193,10 @@ theorem mextDerivₗ_covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_ha
           (J.covectorComplexStructure (mextDerivₗ I 0 (SmoothForm.ofFunction f)))) +
         SmoothForm.funSMulₗ b (SmoothForm.extDerivWedgeₗ f 1
           (J.covectorComplexStructure (mextDerivₗ I 0 (SmoothForm.ofFunction f)))) := by
-  have hda := SmoothForm.mextDerivₗ_ofFunction_comp_of_hasDerivAt (g' := b) ha
-    fun x ↦ hb x ▸ hg' x
   rw [covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt (g' := a) hh
       fun x ↦ ha x ▸ hg x,
-    SmoothForm.mextDerivₗ_funSMulₗ, add_comm (SmoothForm.extDerivWedgeₗ _ _ _)]
-  congr 1
-  -- `d a ∧ λ = (b df) ∧ λ = b (df ∧ λ)`.
-  rw [SmoothForm.extDerivWedgeₗ_def, SmoothForm.extDerivWedgeₗ_def, hda,
-    SmoothForm.wedge_funSMulₗ_left]
-  ext x v
-  simp [SmoothForm.coe_funSMulₗ]
+    SmoothForm.mextDerivₗ_funSMulₗ, add_comm (SmoothForm.extDerivWedgeₗ _ _ _),
+    SmoothForm.extDerivWedgeₗ_eq_funSMulₗ_of_hasDerivAt ha fun x ↦ hb x ▸ hg' x]
 
 /-- **The form of a composite potential.** Let `h = g ∘ f` for a smooth real function `f` and a
 function `g : ℝ → ℝ` whose derivative at `f x` is `g' (f x)`, and the derivative of `g'` at

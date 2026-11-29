@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.FiberBundle.Associated.TrivializationOfSection
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Topology.FiberBundle.Trivialization
 public import TauCeti.Geometry.Manifold.FiberBundle.Associated.Basic
 
@@ -36,6 +37,8 @@ Ceti's `TauCeti.AssociatedBundle.contMDiff_sectionFunction`.
   `C^n` local section is `C^n` on its source, for the charts through the fibre.
 * `TauCeti.AssociatedBundle.contMDiffOn_trivializationOfSection_symm`: its inverse is `C^n` on
   its target.
+* `TauCeti.AssociatedBundle.isContMDiff_trivializationOfSection`: both together, as
+  `Bundle.Trivialization.IsContMDiff`.
 
 ## References
 
@@ -115,6 +118,16 @@ theorem contMDiffOn_trivializationOfSection_symm
     (hσ'.comp contMDiffOn_fst fun _ (hx : _ ∈ U ×ˢ univ) ↦ hx.1) contMDiffOn_snd).congr fun x _ ↦ ?_
   rw [Trivialization.compHomeomorph_symm_apply, trivializationOfSection_symm_apply,
     Homeomorph.symm_symm]
+
+/-- The trivialization of `P ×_G F` given by a section `σ` that is `C^n` on an open set `U`, read
+on the total space charted through the fibre, is `C^n` on its source with `C^n` inverse on its
+target. -/
+theorem isContMDiff_trivializationOfSection [LieGroup IG n G]
+    (hσ' : ContMDiffOn IB (IB.prod IG) n (fun b ↦ ManifoldTotalSpace.homeomorph G P ⟨b, σ b⟩) U) :
+    ((trivializationOfSection σ hU hσ).compHomeomorph
+      (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm).IsContMDiff n IB IF
+        (IB.prod IF) :=
+  ⟨contMDiffOn_trivializationOfSection hσ', contMDiffOn_trivializationOfSection_symm hσ'⟩
 
 end TauCeti.AssociatedBundle
 
