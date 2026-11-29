@@ -74,8 +74,8 @@ smoothness proof here follows.
   `TauCeti.AssociatedBundle.contMDiff_fixedPointSection`: it is continuous, and `C^n` into the
   charted total space.
 * `TauCeti.AssociatedBundle.fiberInclusionMap_trivAt_mapFiberAtlas_smul`: in the chart at `b`
-  of the atlas of the associated bundle, `w ↦ [p, w]` is the fibre inclusion after the action of
-  the coordinate of `p`.
+  of the atlas of the associated bundle, for `p` over any point of its base set, `w ↦ [p, w]` is
+  the fibre inclusion over that point after the action of the coordinate of `p`.
 * `TauCeti.AssociatedBundle.coe_mfderivMkEquiv_apply`: `mfderivMkEquiv` is that derivative.
 * `TauCeti.AssociatedBundle.mfderivMkEquiv_smul_apply`: the isomorphism at `op g • p` is that at
   `p` after the derivative at `v` of `w ↦ g • w`.
@@ -210,26 +210,28 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P]
   [MulAction G F] [ContinuousSMul G F] {v : F}
 
-/-- The fibre inclusion over `b` of the chart at `b` of the atlas
+/-- The fibre inclusion over a point `b'` of the base set of the chart at `b` of the atlas
 `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of the associated bundle sends `g • w` to `[p, w]`,
 where `g` is the coordinate of `p` in the trivialization of `P` at `b`. -/
-theorem fiberInclusionMap_trivAt_mapFiberAtlas_smul {b : B} (p : P b) (w : F) :
-    ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).fiberInclusionMap
-        ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).mem_baseSet_trivAt b)
-        ((trivializationAt G P b ⟨b, p⟩).2 • w) =
-      ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩ := by
-  have hx : ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩ ∈
+theorem fiberInclusionMap_trivAt_mapFiberAtlas_smul {b b' : B}
+    (hb' : b' ∈ ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).baseSet)
+    (p : P b') (w : F) :
+    ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).fiberInclusionMap hb'
+        ((trivializationAt G P b ⟨b', p⟩).2 • w) =
+      ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b', mk G p w⟩ := by
+  have hb : b' ∈ (trivializationAt F (AssociatedBundle G P F) b).baseSet := by
+    rwa [ManifoldTotalSpace.trivAt_mapFiberAtlas, Trivialization.compHomeomorph_baseSet] at hb'
+  have hx : ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b', mk G p w⟩ ∈
       ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).source := by
     rw [ManifoldTotalSpace.trivAt_mapFiberAtlas, Trivialization.compHomeomorph_source,
       Set.mem_preimage, Homeomorph.symm_apply_apply]
-    exact (trivializationAt F (AssociatedBundle G P F) b).mem_source.2
-      (FiberBundle.mem_baseSet_trivializationAt F (AssociatedBundle G P F) b)
+    exact (trivializationAt F (AssociatedBundle G P F) b).mem_source.2 hb
   have hex : (ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b
-      (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩) =
-      (b, (trivializationAt G P b ⟨b, p⟩).2 • w) := by
+      (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b', mk G p w⟩) =
+      (b', (trivializationAt G P b ⟨b', p⟩).2 • w) := by
     rw [ManifoldTotalSpace.trivAt_mapFiberAtlas, Trivialization.compHomeomorph_apply,
       Homeomorph.symm_apply_apply]
-    exact trivializationAt_mk (FiberBundle.mem_baseSet_trivializationAt G P b) p w
+    exact trivializationAt_mk (baseSet_trivializationAt (G := G) (F := F) (P := P) b ▸ hb) p w
   rw [Trivialization.fiberInclusionMap_apply, ← hex]
   exact ((ManifoldTotalSpace.mapFiberAtlas F _).trivAt b).toOpenPartialHomeomorph.left_inv hx
 
@@ -256,7 +258,8 @@ def mfderivMkEquiv (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} (p : P b
     (Trivialization.mfderivFiberInclusionMapEquiv
       (ManifoldTotalSpace.isContMDiff_mapFiberAtlas.mdifferentiable_trivAt hn b) _ _).trans <|
     .ofEq _ _ <| by
-      rw [Diffeomorph.smul_apply, fiberInclusionMap_trivAt_mapFiberAtlas_smul,
+      rw [Diffeomorph.smul_apply, fiberInclusionMap_trivAt_mapFiberAtlas_smul
+        ((ManifoldTotalSpace.mapFiberAtlas F _).mem_baseSet_trivAt b) p,
         fixedPointSection_eq_mk hv p]
 
 /-- `TauCeti.AssociatedBundle.mfderivMkEquiv` is the derivative at `v` of `w ↦ [p, w]`. -/
@@ -275,7 +278,8 @@ theorem coe_mfderivMkEquiv_apply (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b
       ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).fiberInclusionMap
         ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).mem_baseSet_trivAt b) ∘
         h :=
-    funext fun w ↦ (fiberInclusionMap_trivAt_mapFiberAtlas_smul p w).symm
+    funext fun w ↦ (fiberInclusionMap_trivAt_mapFiberAtlas_smul
+      ((ManifoldTotalSpace.mapFiberAtlas F _).mem_baseSet_trivAt b) p w).symm
   have he := (ManifoldTotalSpace.isContMDiff_mapFiberAtlas (n := n) (F := F)
     (E := AssociatedBundle G P F) (IB := IB) (IF := IF)).mdifferentiable_trivAt hn b
   -- The last factor of `mfderivMkEquiv`, `ContinuousLinearEquiv.ofEq`, leaves vectors unchanged
@@ -369,7 +373,8 @@ theorem isPositive_mpullback_mk [FiniteDimensional ℝ EF] [IsManifold IF 1 F] (
       ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).fiberInclusionMap
         ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).mem_baseSet_trivAt b) ∘
         Diffeomorph.smul IG IF n g :=
-    funext fun w ↦ (fiberInclusionMap_trivAt_mapFiberAtlas_smul p w).symm
+    funext fun w ↦ (fiberInclusionMap_trivAt_mapFiberAtlas_smul
+      ((ManifoldTotalSpace.mapFiberAtlas F _).mem_baseSet_trivAt b) p w).symm
   have he := (ManifoldTotalSpace.isContMDiff_mapFiberAtlas (n := n) (F := F)
     (E := AssociatedBundle G P F) (IB := IB) (IF := IF)).mdifferentiable_trivAt hn b
   rw [hc, mpullback_comp ((Diffeomorph.smul IG IF n g).contMDiff.mdifferentiable hn)

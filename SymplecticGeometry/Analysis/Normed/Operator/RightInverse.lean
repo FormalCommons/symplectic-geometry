@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import SymplecticGeometry.Analysis.Normed.Operator.SmulAddSmulRight
 import TauCeti.Analysis.Normed.Operator.Basic
 import TauCeti.Analysis.Normed.Operator.Surjective
 
@@ -477,25 +478,14 @@ theorem exists_div_le_maxNormInvRightInverseNorm_smul_add_smulRight [ProperSpace
     rw [div_mul_eq_mul_div, div_le_iff₀ hC]
     have := (div_le_iff₀ (by positivity)).1 (le_max_right 1 ((r + K') / r ^ 2))
     nlinarith
-  rw [norm_smul] at hsmall
-  have hv := norm_nonneg v
-  have ha : ‖a‖ * r < θ' :=
-    (mul_le_mul_of_nonneg_left hγ (norm_nonneg a)).trans_lt (by rwa [mul_comm])
+  -- Since `‖γ • a‖ < θ'` and `θ' ≤ θ r ≤ θ ‖γ‖`, also `‖a‖ < θ`, so `f` is bounded below by `θ`.
+  have ha : ‖a‖ * r < θ' := (mul_le_mul_of_nonneg_left hγ (norm_nonneg a)).trans_lt
+    (by rwa [norm_smul, mul_comm] at hsmall)
   have hθr : θ' ≤ θ * r := by
     have : 0 ≤ θ' := by positivity
     exact le_of_mul_le_mul_right (by nlinarith : θ' * r ≤ θ * r * r) hr
-  have hfv := hθ (lt_of_mul_lt_mul_right (ha.trans_le hθr) hr.le) v
-  have hev : ‖e v‖ ≤ K' * ‖v‖ := e.le_of_opNorm_le (he.trans (le_max_left _ _)) v
-  have hlow : ‖γ‖ * ‖f v‖ - ‖e v‖ * ‖a‖ ≤ ‖(γ • f + e.smulRight a) v‖ := by
-    rw [add_apply, smul_apply, smulRight_apply, ← norm_smul, ← norm_smul]
-    exact norm_sub_le_norm_add (γ • f v) (e v • a)
-  have h1 : r * θ * ‖v‖ ≤ ‖γ‖ * ‖f v‖ := by
-    rw [mul_assoc]
-    exact mul_le_mul hγ hfv (by positivity) (hr.le.trans hγ)
-  have h2 : ‖e v‖ * (‖a‖ * r) ≤ K' * ‖v‖ * θ' :=
-    mul_le_mul hev ha.le (by positivity) (by positivity)
-  have h3 : θ' * ‖v‖ * r ≤ (‖γ‖ * ‖f v‖ - ‖e v‖ * ‖a‖) * r := by nlinarith
-  exact (le_of_mul_le_mul_right h3 hr).trans hlow
+  exact mul_norm_le_norm_smul_add_smulRight_apply hr hγ (he.trans (le_max_left _ _)) hθ'
+    hsmall.le (hθ (lt_of_mul_lt_mul_right (ha.trans_le hθr) hr.le) v)
 
 end ContinuousLinearMap
 

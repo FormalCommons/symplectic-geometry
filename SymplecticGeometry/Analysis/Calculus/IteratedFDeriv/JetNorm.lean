@@ -61,6 +61,11 @@ norms `‖iteratedFDeriv 𝕜 j f z‖` of the derivatives of `f` at `z`.
 * `SymplecticGeometry.jetNormAt_comp_left_le`: the jet norm of `L ∘ f`, for a continuous linear
   map `L`, is at most `‖L‖` times that of `f`, from Mathlib's
   `ContinuousLinearMap.norm_iteratedFDeriv_comp_left`.
+* `SymplecticGeometry.jetNormAt_comp_linearIsometryEquiv`: the jet norm of `f ∘ g`, for a linear
+  isometry equivalence `g`, at `x` is that of `f` at `g x`, from Mathlib's
+  `LinearIsometryEquiv.norm_iteratedFDeriv_comp_right`;
+  `SymplecticGeometry.jetNormAt_clm_apply_const_le`: the jet norm of `y ↦ f y c` is at most `‖c‖`
+  times that of `f`, from Mathlib's `norm_iteratedFDeriv_clm_apply_const`.
 * `SymplecticGeometry.jetNormAt_comp_const_smul_le`: for `‖a‖ ≤ 1`, the jet norm of
   `z ↦ f (a • z)` at `z` is at most that of `f` at `a • z`, from Tau Ceti's
   `TauCeti.norm_iteratedFDeriv_comp_const_smul`.
@@ -310,6 +315,21 @@ open scoped Nat
 theorem jetNormAt_comp_fst (r : ℕ) (f : E → F) (p : E × G) :
     jetNormAt 𝕜 r (f ∘ Prod.fst) p = jetNormAt 𝕜 r f p.1 := by
   simp only [jetNormAt_def, Prod.norm_iteratedFDeriv_comp_fst]
+
+/-- Composing on the right with a linear isometry equivalence `g` does not change the jet norm:
+the jet norm of `f ∘ g` at `x` is that of `f` at `g x`. -/
+theorem jetNormAt_comp_linearIsometryEquiv (g : G ≃ₗᵢ[𝕜] E) (r : ℕ) (f : E → F) (x : G) :
+    jetNormAt 𝕜 r (f ∘ g) x = jetNormAt 𝕜 r f (g x) := by
+  simp only [jetNormAt_def, g.norm_iteratedFDeriv_comp_right]
+
+/-- For a family `f` of continuous linear maps that is `C^r` at `x` and a vector `c`, the jet norm
+of `y ↦ f y c` at `x` is at most `‖c‖` times that of `f`. -/
+theorem jetNormAt_clm_apply_const_le {f : E → F →L[𝕜] G} {r : ℕ} {x : E}
+    (hf : ContDiffAt 𝕜 r f x) (c : F) :
+    jetNormAt 𝕜 r (fun y ↦ f y c) x ≤ ‖c‖ * jetNormAt 𝕜 r f x := by
+  simp only [jetNormAt_def, Finset.mul_sum]
+  exact Finset.sum_le_sum fun j hj ↦ norm_iteratedFDeriv_clm_apply_const hf
+    (by exact_mod_cast Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))
 
 /-- The jet norm of `L ∘ f`, for a continuous linear map `L` and a map `f` that is `C^r` at `z`,
 is at most `‖L‖` times the jet norm of `f`. -/
