@@ -100,8 +100,8 @@ Eliashberg describe the hypersurfaces of their model handle by curves `R = χ(r)
   reduces it to `ρ' / R < 1 / ρ`, `ρ'' < 1 / ρ - ρ'³ / R` and `ρ'' < (1 + ρ'²) / ρ` at `R`, the
   last of which follows from the second when `ρ' ≥ -R / ρ`
   (`SymplecticGeometry.isConvexShapeOverRAt_of_neg_div_le_deriv`, and
-  `SymplecticGeometry.isConvexShapeOverRAt_of_deriv_nonneg` for `ρ' ≥ 0`); where moreover
-  `ρ'' ≤ 0`, `ρ' ρ < R` and `ρ'³ ρ < R` suffice
+  `SymplecticGeometry.isConvexShapeOverRAt_of_deriv_nonneg` for `ρ' ≥ 0`), and the last holds by
+  itself where `ρ'' ≤ 0`, so that there `0 < R`, `0 < ρ`, `ρ' ρ < R` and `ρ'³ ρ < R` suffice
   (`SymplecticGeometry.isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos`). For the inverse of a
   shape the first two are (4.3) and the case `σ = r` of (4.4). Unlike the slope of a shape, `ρ'`
   may vanish, as on the cylinder itself.
@@ -1008,19 +1008,12 @@ theorem isConvexShapeOverRAt_of_deriv_nonneg (hR : 0 < R) (hr : 0 < ρ R)
   isConvexShapeOverRAt_of_neg_div_le_deriv hR hr
     ((div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 hR.le) hr.le).trans hd) h₁ h₂
 
-/-- The criterion over `R` where `ρ'' R ≤ 0`: it holds if `0 < ρ R`, `ρ' R ≥ -R / ρ R`,
-`ρ' R ρ R < R` and `ρ' R ³ ρ R < R`. -/
-theorem isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos (hr : 0 < ρ R)
-    (hd : -R / ρ R ≤ deriv ρ R) (he : iteratedDeriv 2 ρ R ≤ 0)
-    (hdρ : deriv ρ R * ρ R < R) (hd₃ : deriv ρ R ^ 3 * ρ R < R) : IsConvexShapeOverRAt ρ R := by
-  -- If `R ≤ 0`, then `ρ' R ³ ρ R < 0` forces `ρ' R < 0 ≤ -R / ρ R`.
-  have hR : 0 < R := by
-    by_contra! hR
-    have : deriv ρ R < 0 := by
-      by_contra! h
-      nlinarith [mul_nonneg (pow_nonneg h 3) hr.le]
-    linarith [div_nonneg (neg_nonneg.2 hR) hr.le]
-  refine isConvexShapeOverRAt_of_neg_div_le_deriv hR hr hd ?_ ?_
+/-- The criterion over `R` where `ρ'' R ≤ 0`: it holds if `0 < R`, `0 < ρ R`, `ρ' R ρ R < R`
+and `ρ' R ³ ρ R < R`. -/
+theorem isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos (hR : 0 < R) (hr : 0 < ρ R)
+    (he : iteratedDeriv 2 ρ R ≤ 0) (hdρ : deriv ρ R * ρ R < R)
+    (hd₃ : deriv ρ R ^ 3 * ρ R < R) : IsConvexShapeOverRAt ρ R := by
+  refine isConvexShapeOverRAt_iff.2 ⟨hR, hr, ?_, ?_, he.trans_lt (by positivity)⟩
   · rwa [div_lt_div_iff₀ hR hr, one_mul]
   · have : 0 < 1 / ρ R - deriv ρ R ^ 3 / R := by
       rwa [sub_pos, div_lt_div_iff₀ hR hr, one_mul]

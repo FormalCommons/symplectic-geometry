@@ -314,16 +314,16 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_le_div_two {w : ℝ} (hw : 0 < w) 
     simpa only [deriv_const_add, iteratedDeriv_const_add two_pos]
 
 /-- On a straight part of `c u + Q`, where the curve is `c u + Q` near `R` and `Q'' R ≤ 0`: it
-satisfies the criterion over `R` if `0 < c u + Q R`, `Q' R ≥ -R / (c u + Q R)`,
-`Q' R (c u + Q R) < R` and `Q' R ³ (c u + Q R) < R`. -/
+satisfies the criterion over `R` if `0 < R`, `0 < c u + Q R`, `Q' R (c u + Q R) < R` and
+`Q' R ³ (c u + Q R) < R`. -/
 theorem isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_nonpos_left {w : ℝ}
     (hw : 0 < w) (c : ℝ → ℝ) {V Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ} {u R : ℝ} (hV : 2 * w ≤ V u)
-    (h : ∀ᶠ R' in 𝓝 R, Q R' + 2 * w ≤ P u R' + V u) (hq : 0 < c u + Q R)
-    (hd : -R / (c u + Q R) ≤ deriv Q R) (he : iteratedDeriv 2 Q R ≤ 0)
+    (h : ∀ᶠ R' in 𝓝 R, Q R' + 2 * w ≤ P u R' + V u) (hR : 0 < R) (hq : 0 < c u + Q R)
+    (he : iteratedDeriv 2 Q R ≤ 0)
     (hdq : deriv Q R * (c u + Q R) < R) (hd₃ : deriv Q R ^ 3 * (c u + Q R) < R) :
     IsConvexShapeOverRAt (cylinderCurve w c V Q P u) R := by
   refine (isConvexShapeOverRAt_cylinderCurve_iff_add_left hw c hV h).2 ?_
-  refine isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos hq ?_ ?_ ?_ ?_ <;>
+  refine isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos hR hq ?_ ?_ ?_ <;>
     simpa only [deriv_const_add, iteratedDeriv_const_add two_pos]
 
 /-- On the bend of `c u + P u`, where the curve is `c u + P u` near `R` (the step `V u` vanishes
@@ -348,17 +348,17 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_le {w : ℝ} (hw
 
 /-- On a straight part of `c u + P u`, where the curve is `c u + P u` near `R` (the step `V u`
 vanishes and `P u ≤ Q` there) and `(P u)'' R ≤ 0`: it satisfies the criterion over `R` if
-`0 < c u + P u R`, `(P u)' R ≥ -R / (c u + P u R)`, `(P u)' R (c u + P u R) < R` and
+`0 < R`, `0 < c u + P u R`, `(P u)' R (c u + P u R) < R` and
 `(P u)' R ³ (c u + P u R) < R`. -/
 theorem isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_nonpos_right {w : ℝ}
     (hw : 0 < w) (c : ℝ → ℝ) {V Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ} {u R : ℝ} (hV : V u = 0)
-    (h : ∀ᶠ R' in 𝓝 R, P u R' ≤ Q R') (hq : 0 < c u + P u R)
-    (hd : -R / (c u + P u R) ≤ deriv (P u) R) (he : iteratedDeriv 2 (P u) R ≤ 0)
+    (h : ∀ᶠ R' in 𝓝 R, P u R' ≤ Q R') (hR : 0 < R) (hq : 0 < c u + P u R)
+    (he : iteratedDeriv 2 (P u) R ≤ 0)
     (hdq : deriv (P u) R * (c u + P u R) < R)
     (hd₃ : deriv (P u) R ^ 3 * (c u + P u R) < R) :
     IsConvexShapeOverRAt (cylinderCurve w c V Q P u) R := by
   refine (isConvexShapeOverRAt_cylinderCurve_iff_add_right hw c hV h).2 ?_
-  refine isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos hq ?_ ?_ ?_ ?_ <;>
+  refine isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos hR hq ?_ ?_ ?_ <;>
     simpa only [deriv_const_add, iteratedDeriv_const_add two_pos]
 
 end SymplecticGeometry
