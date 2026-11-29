@@ -851,18 +851,12 @@ theorem parallelTransportIn_loopConcat (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1
     (hy : γ₂ 0 ∈ e'.baseSet) :
     hD.parallelTransportIn e e'' (SymplecticGeometry.loopConcat γ₁ γ₂) 0 1 =
       hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
-  have hφ₁ {k : ℕ∞} : ContDiff ℝ k fun r : ℝ ↦ Real.smoothTransition (2 * r - 1) :=
-    Real.smoothTransition.contDiff.comp (by fun_prop)
-  have hφ₂ {k : ℕ∞} : ContDiff ℝ k fun r : ℝ ↦ Real.smoothTransition (2 * r) :=
-    Real.smoothTransition.contDiff.comp (by fun_prop)
-  rw [hD.parallelTransportIn_congr
-      ((SymplecticGeometry.eqOn_loopConcat h₂).mono (uIcc_of_le zero_le_one).subset),
-    hD.parallelTransportIn_curveConcat hn hf hfp (hγ₁.comp hφ₁.contMDiff) (hγ₂.comp hφ₂.contMDiff)
-      (y := γ₁ 1) (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.one_of_one_le (by linarith)])
-      (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.zero_of_nonpos (by linarith), h₁]) e''
-      (by rwa [comp_apply, Real.smoothTransition.zero_of_nonpos (by norm_num)]) (h₁ ▸ hy),
-    hD.parallelTransportIn_comp hn hf hfp hγ₁ hφ₁, hD.parallelTransportIn_comp hn hf hfp hγ₂ hφ₂]
-  norm_num [Real.smoothTransition.zero_of_nonpos, Real.smoothTransition.one_of_one_le]
+  have ht : γ₁ 1 ∈ e'.baseSet := h₁ ▸ hy
+  funext v
+  rw [comp_apply, hD.parallelTransportIn_def e' e'' γ₂, ← h₁, ← e'.fiberInclusionMap_apply ht,
+    hD.fiberInclusionMap_parallelTransportIn hn hf hfp hγ₁ hs ht, e.fiberInclusionMap_apply hs,
+    parallelTransportIn_def, SymplecticGeometry.loopConcat_zero,
+    hD.parallelTransport_loopConcat hn hf hfp hγ₁ hγ₂ h₁ h₂ (e.proj_symm_apply' hs)]
 
 /-- **Smoothness of transport in trivializations, in a family of curves and in its two times.**
 Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of
