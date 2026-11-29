@@ -9,7 +9,7 @@ public import Mathlib.Topology.Homotopy.Path
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Skeleton
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 public import TauCeti.Topology.Homotopy.HomotopyGroup.ConnectedMap.Basic
-import Mathlib.Order.Interval.Set.Union
+import SymplecticGeometry.Topology.UnitInterval
 import TauCeti.AlgebraicTopology.Homotopy.Relative.Skeleton
 import TauCeti.AlgebraicTopology.Singular.Homotopy.ConnectedMap
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Map
@@ -49,9 +49,9 @@ realization of the `1`-skeleton is the union of finitely many compact connected 
 a member of a given open cover, any two of which meet in finitely many points
 (`AbstractSimplicialComplex.exists_finite_cover_image_skeleton_one`). Each edge is an arc
 (`AbstractSimplicialComplex.exists_continuous_injective_range_eq_range_faceInclusion`), and is
-cut into short arcs by Mathlib's `exists_monotone_Icc_subset_open_cover_unitInterval`; the
-pieces are these arcs and the vertices, and two of them meet at most in a common endpoint or
-vertex.
+cut into short arcs by `exists_finite_cover_range_unitInterval`; the pieces are these arcs and
+the vertices. Arcs of two distinct edges meet only at vertices
+(`AbstractSimplicialComplex.mem_range_vertex_of_mem_range_faceInclusion_of_ne`).
 
 ## References
 
@@ -216,6 +216,23 @@ theorem mem_range_vertex_of_mem_range_faceInclusion_of_ne {σ τ : Face K} (hσ 
     (by rw [hσ]; exact h')).symm.trans
     (Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by rw [hτ]; exact h'))
 
+/-- The realization of the `1`-skeleton is made of the vertices and the closed simplices of the
+faces with two vertices. -/
+theorem range_realizationMap_skeleton_one :
+    range (realizationMap (K.skeleton_le 1)) =
+      range (vertex K) ∪ ⋃ (σ : Face K) (_ : σ.val.card = 2), range (faceInclusion K σ) := by
+  classical
+  ext x
+  rw [range_realizationMap_skeleton, mem_ofPred_eq, mem_union, mem_iUnion₂]
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · rcases h.lt_or_eq with h | h
+    · exact .inl (Realization.mem_range_vertex_of_card_support_le_one (Nat.lt_succ_iff.1 h))
+    · exact .inr ⟨⟨x.val.support, support_mem K x⟩, h, by rw [mem_range_faceInclusion_iff]⟩
+  · rintro (⟨v, rfl⟩ | ⟨σ, hσ, hx⟩)
+    · simp
+    · rw [mem_range_faceInclusion_iff] at hx
+      exact (Finset.card_le_card hx).trans hσ.le
+
 /-- **The image of the `1`-skeleton cut into pieces subordinate to an open cover**: let `K` have
 finitely many vertices, and let `f : Realization K → X` be continuous and injective. If open sets
 `O i` cover the image under `f` of the realization of the `1`-skeleton of `K`, that image is the
@@ -230,86 +247,54 @@ theorem exists_finite_cover_image_skeleton_one [Finite ι] {X : Type*} [Topologi
       ⋃₀ (P : Set (Set X)) = f '' range (realizationMap (K.skeleton_le 1)) := by
   classical
   have : Fintype ι := Fintype.ofFinite ι
-  have hS : ∀ x : Realization K,
-      x ∈ range (realizationMap (K.skeleton_le 1)) ↔ x.val.support.card ≤ 2 := fun x ↦ by
-    rw [range_realizationMap_skeleton, mem_ofPred_eq]
-  -- The edges of `K`, each parametrized by an embedded path.
+  rw [range_realizationMap_skeleton_one, image_union, image_iUnion₂] at hfO ⊢
+  -- The edges of `K`, each an arc, cut into short arcs.
   let E := {σ : Face K // σ.val.card = 2}
   choose γ hγc hγi hγr using fun e : E ↦
     exists_continuous_injective_range_eq_range_faceInclusion e.val e.property
-  have hγS (e : E) (s : unitInterval) : γ e s ∈ range (realizationMap (K.skeleton_le 1)) := by
-    have h : γ e s ∈ range (faceInclusion K e.val) := hγr e ▸ mem_range_self s
-    rw [mem_range_faceInclusion_iff] at h
-    exact (hS _).2 ((Finset.card_le_card h).trans e.property.le)
-  -- Cut each edge into arcs, each inside one of the open sets.
-  have hcov (e : E) : univ ⊆ ⋃ i, (f ∘ γ e) ⁻¹' O i := fun s _ ↦ by
-    simpa using hfO (mem_image_of_mem f (hγS e s))
-  choose t ht0 htm hN hsub using fun e : E ↦
-    exists_monotone_Icc_subset_open_cover_unitInterval (fun i ↦ (hO i).preimage
-      (hf.comp (hγc e))) (hcov e)
-  choose n hn using hN
-  set N := Finset.univ.sup n
-  have htN (e : E) {m : ℕ} (hm : N ≤ m) : t e m = 1 :=
-    hn e m ((Finset.le_sup (Finset.mem_univ e)).trans hm)
-  let piece : ι ⊕ (E × Fin (N + 1)) → Set X
-    | .inl v => {f (vertex K v)}
-    | .inr p => (f ∘ γ p.1) '' Icc (t p.1 p.2) (t p.1 (p.2 + 1))
-  have hvS (v : ι) : vertex K v ∈ range (realizationMap (K.skeleton_le 1)) :=
-    (hS _).2 (by simp)
-  have hpw (j j' : ι ⊕ (E × Fin (N + 1))) (hne : j ≠ j') : (piece j ∩ piece j').Finite := by
-    rcases j with v | ⟨e, k⟩
-    · exact (subsingleton_singleton.anti inter_subset_left).finite
-    rcases j' with v' | ⟨e', k'⟩
-    · exact (subsingleton_singleton.anti inter_subset_right).finite
+  choose Q hQ hQp hQr using fun e : E ↦ exists_finite_cover_range_unitInterval
+    (hf.comp (hγc e)) (hf'.comp (hγi e)) hO (by
+      rw [range_comp, hγr]
+      exact hfO.trans' (subset_union_right.trans'
+        (subset_iUnion₂ (s := fun σ (_ : σ.val.card = 2) ↦ f '' range (faceInclusion K σ))
+          e.val e.property)))
+  have hQr' (e : E) : ⋃₀ (Q e : Set (Set X)) = f '' range (faceInclusion K e.val) := by
+    rw [hQr, range_comp, hγr]
+  let V : Finset (Set X) := Finset.univ.image fun v ↦ {f (vertex K v)}
+  have hV {A : Set X} : A ∈ V ↔ ∃ v, A = {f (vertex K v)} := by simp [V, eq_comm]
+  refine ⟨V ∪ Finset.univ.biUnion Q, ?_, ?_, ?_⟩
+  · intro A hA
+    rcases Finset.mem_union.1 hA with hA | hA
+    · obtain ⟨v, rfl⟩ := hV.1 hA
+      obtain ⟨i, hi⟩ := mem_iUnion.1 (hfO (.inl (mem_image_of_mem f (mem_range_self v))))
+      exact ⟨isCompact_singleton, isConnected_singleton, i, singleton_subset_iff.2 hi⟩
+    · obtain ⟨e, -, hA⟩ := Finset.mem_biUnion.1 hA
+      exact hQ e A hA
+  · intro A hA B hB hne
+    rw [Finset.mem_coe, Finset.mem_union, Finset.mem_biUnion] at hA hB
+    rcases hA with hA | ⟨e, -, hA⟩
+    · obtain ⟨v, rfl⟩ := hV.1 hA
+      exact (subsingleton_singleton.anti inter_subset_left).finite
+    rcases hB with hB | ⟨e', -, hB⟩
+    · obtain ⟨v, rfl⟩ := hV.1 hB
+      exact (subsingleton_singleton.anti inter_subset_right).finite
     by_cases he : e = e'
     · subst he
-      have hk : (k : ℕ) ≠ k' := fun h ↦ hne (by rw [Fin.ext h])
-      have key (a b : ℕ) (hab : a < b) :
-          Icc (t e a) (t e (a + 1)) ∩ Icc (t e b) (t e (b + 1)) ⊆ {t e b} :=
-        fun x hx ↦ le_antisymm (hx.1.2.trans (htm e hab)) hx.2.1
-      -- Unfold `piece` on both arcs.
-      change ((f ∘ γ e) '' _ ∩ (f ∘ γ e) '' _).Finite
-      rw [← image_inter (hf'.comp (hγi e))]
-      rcases lt_or_gt_of_ne hk with h | h
-      · exact ((finite_singleton _).subset (key _ _ h)).image _
-      · exact ((finite_singleton _).subset ((inter_comm _ _).subset.trans (key _ _ h))).image _
-    · refine ((finite_range (vertex K)).image f).subset ?_
-      rintro y ⟨⟨a, -, rfl⟩, ⟨b, -, hb⟩⟩
-      refine mem_image_of_mem f (mem_range_vertex_of_mem_range_faceInclusion_of_ne e.property
-        e'.property (fun h ↦ he (Subtype.ext h)) ?_ ?_)
-      · exact hγr e ▸ mem_range_self a
-      · exact hγr e' ▸ ⟨b, hf' hb⟩
-  refine ⟨(finite_range piece).toFinset, ?_, ?_, ?_⟩
-  · simp only [Finite.mem_toFinset, forall_mem_range]
-    rintro (v | ⟨e, k⟩)
-    · obtain ⟨i, hi⟩ := mem_iUnion.1 (hfO (mem_image_of_mem f (hvS v)))
-      exact ⟨isCompact_singleton, isConnected_singleton, i, singleton_subset_iff.2 hi⟩
-    · obtain ⟨i, hi⟩ := hsub e k
-      exact ⟨isCompact_Icc.image (hf.comp (hγc e)),
-        (isConnected_Icc (htm e (Nat.le_succ k))).image _ (hf.comp (hγc e)).continuousOn,
-        i, image_subset_iff.2 hi⟩
-  · rw [Finite.coe_toFinset]
-    rintro _ ⟨j, rfl⟩ _ ⟨j', rfl⟩ hne
-    exact hpw j j' fun h ↦ hne (h ▸ rfl)
-  · rw [Finite.coe_toFinset, sUnion_range]
-    refine (iUnion_subset ?_).antisymm ?_
-    · rintro (v | ⟨e, k⟩)
-      · exact singleton_subset_iff.2 (mem_image_of_mem f (hvS v))
-      · rintro _ ⟨s, -, rfl⟩
-        exact mem_image_of_mem f (hγS e s)
-    · rintro _ ⟨x, hx, rfl⟩
-      rcases ((hS x).1 hx).lt_or_eq with h | h
-      · obtain ⟨w, rfl⟩ := Realization.mem_range_vertex_of_card_support_le_one (Nat.lt_succ_iff.1 h)
-        exact mem_iUnion.2 ⟨.inl w, rfl⟩
-      · let e : E := ⟨⟨x.val.support, support_mem K x⟩, h⟩
-        obtain ⟨s, hs⟩ : x ∈ range (γ e) := by rw [hγr, mem_range_faceInclusion_iff]
-        obtain ⟨k, hk, hsk⟩ : ∃ k < N + 1, s ∈ Icc (t e k) (t e (k + 1)) := by
-          rcases (unitInterval.le_one' : s ≤ 1).lt_or_eq with hs1 | rfl
-          · obtain ⟨k, hk, hsk⟩ := mem_iUnion₂.1 (Ico_subset_biUnion_Ico N (t e)
-              (show s ∈ Ico (t e 0) (t e N) from
-                ⟨ht0 e ▸ unitInterval.nonneg', (htN e le_rfl).symm ▸ hs1⟩))
-            exact ⟨k, by simp at hk; omega, Ico_subset_Icc_self hsk⟩
-          · exact ⟨N, by omega, by rw [htN e le_rfl, htN e N.le_succ]; exact ⟨le_rfl, le_rfl⟩⟩
-        exact mem_iUnion.2 ⟨.inr (e, ⟨k, hk⟩), s, hsk, by simp [hs]⟩
+      exact hQp e hA hB hne
+    -- Arcs of two distinct edges meet only at vertices.
+    refine ((finite_range (vertex K)).image f).subset ?_
+    rintro y ⟨hyA, hyB⟩
+    obtain ⟨x, hx, rfl⟩ := (hQr' e).subset (subset_sUnion_of_mem hA hyA)
+    obtain ⟨x', hx', hxx'⟩ := (hQr' e').subset (subset_sUnion_of_mem hB hyB)
+    exact mem_image_of_mem f (mem_range_vertex_of_mem_range_faceInclusion_of_ne e.property
+      e'.property (fun h ↦ he (Subtype.ext h)) hx (hf' hxx' ▸ hx'))
+  · rw [Finset.coe_union, sUnion_union, Finset.coe_biUnion]
+    simp only [Finset.coe_univ, mem_univ, iUnion_true, sUnion_iUnion, hQr']
+    congr 1
+    · rw [Finset.coe_image, Finset.coe_univ, image_univ, sUnion_range, iUnion_singleton_eq_range,
+        ← range_comp f, Function.comp_def]
+    · ext y
+      simp only [mem_iUnion]
+      exact ⟨fun ⟨e, hy⟩ ↦ ⟨e.val, e.property, hy⟩, fun ⟨σ, hσ, hy⟩ ↦ ⟨⟨σ, hσ⟩, hy⟩⟩
 
 end AbstractSimplicialComplex
