@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 public import Mathlib.Topology.LocallyConstant.Basic
 public import Mathlib.Analysis.Convex.Basic
@@ -31,7 +32,8 @@ takes inline: near each point the map agrees with a constant map, whose differen
 
 The same argument gives `mfderiv_of_notMem_tsupport`, the manifold form of Mathlib's
 `fderiv_of_notMem_tsupport`: near a point outside its topological support a map is the
-constant `0`, so its differential vanishes there.
+constant `0`, so its differential vanishes there. Its form `mvfderiv_of_notMem_tsupport` is
+for a function into a normed space and its differential `mvfderiv`.
 
 In the other direction, `Convex.apply_eq_of_hasMFDerivWithinAt_zero`: a map from a convex subset
 of a real normed space to a manifold, whose derivative within that subset vanishes at each of its
@@ -82,6 +84,11 @@ every point outside its topological support. -/
 theorem mfderiv_of_notMem_tsupport (h : x ∉ tsupport f) : mfderiv I J f x = 0 := by
   rw [((hasMFDerivAt_const (0 : N) x).congr_of_eventuallyEq
     (notMem_tsupport_iff_eventuallyEq.1 h)).mfderiv, ContinuousLinearMap.comp_zero]
+
+/-- A function on a manifold with values in a normed space has zero differential `mvfderiv` at
+every point outside its topological support. -/
+theorem mvfderiv_of_notMem_tsupport {g : M → F} (h : x ∉ tsupport g) : mvfderiv I g x = 0 := by
+  simp [mvfderiv, mfderiv_of_notMem_tsupport h]
 
 end tsupport
 
