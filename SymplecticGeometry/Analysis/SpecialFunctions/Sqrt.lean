@@ -23,11 +23,12 @@ import TauCeti.Analysis.Real.Sqrt
 * `Real.deriv_sqrt_mul_sq_add_le`: for `0 ≤ a` and `0 ≤ c`, the slope of `r ↦ √(a r² + c)` is at
   most `√a` at every `r`, and `Real.sqrt_div_two_le_deriv_sqrt_mul_sq_add`: for `0 ≤ a` it is
   at least `√a / 2` at each `r ≥ 0` with `0 < a r² + c` and `c ≤ 3 a r²`.
-* `Real.iteratedDeriv_two_sqrt_sub`: its second derivative is `-a c / √(a r² - c)³` at each
-  `r` with `a r² - c > 0`. `Real.iteratedDeriv_two_sqrt_quadratic` is the case `c = -ℓ²`:
-  the second derivative of `r ↦ √(ℓ² + a r²)` is `a ℓ² / √(ℓ² + a r²)³` where
-  `ℓ² + a r² > 0`. The first lemma is the case `b = 0` of Tau Ceti's
-  `TauCeti.deriv_deriv_sqrt_quadratic`.
+* `Real.iteratedDeriv_two_sqrt_mul_sq_add`: the second derivative of `r ↦ √(a r² + c)` is
+  `a c / √(a r² + c)³` at each `r` with `a r² + c > 0`; it is the case `b = 0` of Tau Ceti's
+  `TauCeti.deriv_deriv_sqrt_quadratic`. `Real.iteratedDeriv_two_sqrt_sub` is its form for
+  `r ↦ √(a r² - c)`, with second derivative `-a c / √(a r² - c)³` where `a r² - c > 0`, and
+  `Real.iteratedDeriv_two_sqrt_quadratic` its form for `r ↦ √(ℓ² + a r²)`, with second
+  derivative `a ℓ² / √(ℓ² + a r²)³` where `ℓ² + a r² > 0`.
 * `Real.iteratedDeriv_two_sqrt`: the second derivative of `√·` at `x > 0` is
   `-1 / (4 x √x)`. It is the case `a = c = 0`, `b = 1` of Tau Ceti's
   `TauCeti.deriv_deriv_sqrt_quadratic`.
@@ -94,31 +95,34 @@ theorem deriv_sqrt_mul_sq_add_le {a c r : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) :
 theorem sqrt_div_two_le_deriv_sqrt_mul_sq_add {a c r : ℝ} (ha : 0 ≤ a) (hr : 0 ≤ r)
     (hpos : 0 < a * r ^ 2 + c) (hc : c ≤ 3 * a * r ^ 2) :
     √a / 2 ≤ deriv (fun r ↦ √(a * r ^ 2 + c)) r := by
-  have e : (fun r ↦ √(a * r ^ 2 + c)) = fun r ↦ √(a * r ^ 2 - -c) := by
-    simp only [sub_neg_eq_add]
-  rw [e, deriv_sqrt_sub (by rw [sub_neg_eq_add]; exact hpos.ne'), sub_neg_eq_add,
-    le_div_iff₀ (sqrt_pos.2 hpos), div_mul_eq_mul_div, div_le_iff₀ two_pos, ← sqrt_mul ha]
+  rw [deriv_sqrt_mul_sq_add hpos.ne', le_div_iff₀ (sqrt_pos.2 hpos), div_mul_eq_mul_div,
+    div_le_iff₀ two_pos, ← sqrt_mul ha]
   refine sqrt_le_iff.2 ⟨by positivity, ?_⟩
   nlinarith [mul_nonneg ha (sub_nonneg.2 hc)]
 
-/-- The second derivative of `r ↦ √(a r² - c)` at each `r` with `a r² - c > 0` is
-`-a c / √(a r² - c)³`. -/
-theorem iteratedDeriv_two_sqrt_sub {a c r : ℝ} (h : 0 < a * r ^ 2 - c) :
-    iteratedDeriv 2 (fun r ↦ √(a * r ^ 2 - c)) r = -a * c / √(a * r ^ 2 - c) ^ 3 := by
-  have e (s : ℝ) : a * s ^ 2 - c = -c + 0 * s + a * s ^ 2 := by ring
+/-- The second derivative of `r ↦ √(a r² + c)` at each `r` with `a r² + c > 0` is
+`a c / √(a r² + c)³`. -/
+theorem iteratedDeriv_two_sqrt_mul_sq_add {a c r : ℝ} (h : 0 < a * r ^ 2 + c) :
+    iteratedDeriv 2 (fun r ↦ √(a * r ^ 2 + c)) r = a * c / √(a * r ^ 2 + c) ^ 3 := by
+  have e (s : ℝ) : a * s ^ 2 + c = c + 0 * s + a * s ^ 2 := by ring
   simp only [e, iteratedDeriv_succ, iteratedDeriv_zero]
   rw [deriv_deriv_sqrt_quadratic (by linarith [e r]), ← e, pow_succ _ 2, sq_sqrt h.le]
   field_simp
   ring
 
+/-- The second derivative of `r ↦ √(a r² - c)` at each `r` with `a r² - c > 0` is
+`-a c / √(a r² - c)³`. -/
+theorem iteratedDeriv_two_sqrt_sub {a c r : ℝ} (h : 0 < a * r ^ 2 - c) :
+    iteratedDeriv 2 (fun r ↦ √(a * r ^ 2 - c)) r = -a * c / √(a * r ^ 2 - c) ^ 3 := by
+  simpa only [← sub_eq_add_neg, mul_neg, neg_mul] using
+    iteratedDeriv_two_sqrt_mul_sq_add (c := -c) (by rwa [← sub_eq_add_neg])
+
 /-- The second derivative of `r ↦ √(ℓ² + a r²)` at each `r` with `ℓ² + a r² > 0` is
 `a ℓ² / √(ℓ² + a r²)³`. -/
 theorem iteratedDeriv_two_sqrt_quadratic {a ℓ r : ℝ} (h : 0 < ℓ ^ 2 + a * r ^ 2) :
     iteratedDeriv 2 (fun r ↦ √(ℓ ^ 2 + a * r ^ 2)) r = a * ℓ ^ 2 / √(ℓ ^ 2 + a * r ^ 2) ^ 3 := by
-  have e : ∀ r : ℝ, ℓ ^ 2 + a * r ^ 2 = a * r ^ 2 - -ℓ ^ 2 := fun r ↦ by ring
-  simp only [e]
-  rw [iteratedDeriv_two_sqrt_sub (by linarith [e r])]
-  ring
+  simp only [add_comm (ℓ ^ 2)] at h ⊢
+  exact iteratedDeriv_two_sqrt_mul_sq_add h
 
 /-- The second derivative of `√·` at `x > 0` is `-1 / (4 x √x)`. -/
 theorem iteratedDeriv_two_sqrt {x : ℝ} (hx : 0 < x) :

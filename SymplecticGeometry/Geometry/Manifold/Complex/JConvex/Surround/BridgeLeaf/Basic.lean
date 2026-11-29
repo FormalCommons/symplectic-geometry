@@ -293,12 +293,9 @@ theorem isConvexShapeAt_bridgeLeaf_sqrt (hδ : 0 < δ) {ℓ η t r : ℝ} (hℓ 
     IsConvexShapeAt (bridgeLeaf δ η (fun r ↦ √(64 * r ^ 2 + ℓ ^ 2)) t) r := by
   obtain ⟨hη₀, hη₁⟩ := hη
   have hr₀ : 0 < r := hδ.trans hr
-  have hQe : (fun x ↦ √(64 * x ^ 2 + ℓ ^ 2)) = fun x ↦ √(64 * x ^ 2 - -ℓ ^ 2) := by
-    simp only [sub_neg_eq_add]
-  have hpos : 0 < 64 * r ^ 2 - -ℓ ^ 2 := by nlinarith [sq_nonneg ℓ]
-  have hQc : ContDiffAt ℝ 2 (fun x ↦ √(64 * x ^ 2 + ℓ ^ 2)) r := by
-    rw [hQe]
-    exact (by fun_prop : ContDiffAt ℝ 2 (fun x ↦ 64 * x ^ 2 - -ℓ ^ 2) r).sqrt hpos.ne'
+  have hpos : 0 < 64 * r ^ 2 + ℓ ^ 2 := by nlinarith [sq_nonneg ℓ]
+  have hQc : ContDiffAt ℝ 2 (fun x ↦ √(64 * x ^ 2 + ℓ ^ 2)) r :=
+    ContDiffAt.sqrt (by fun_prop) hpos.ne'
   have hS2 : ContDiffAt ℝ 2 (struweLineShape δ) r :=
     (contDiffOn_struweLineShape hδ).contDiffAt (Ioi_mem_nhds hr)
   have hPc : ContDiffAt ℝ 2 (fun x ↦ struweLineShape δ x + t) r :=
@@ -318,9 +315,7 @@ theorem isConvexShapeAt_bridgeLeaf_sqrt (hδ : 0 < δ) {ℓ η t r : ℝ} (hℓ 
   rw [show bridgeLeaf δ η (fun r ↦ √(64 * r ^ 2 + ℓ ^ 2)) t = _ from
     funext (bridgeLeaf_def δ η _ t)]
   refine isConvexShapeAt_smoothedMax_of_imp hQc hPc hη₀ (fun _ ↦ ?_) (fun h ↦ ?_) (fun h ↦ ?_)
-  · rw [show (fun x ↦ √(64 * x ^ 2 + ℓ ^ 2)) = fun x ↦ √(ℓ ^ 2 + 64 * x ^ 2) from
-      funext fun x ↦ by rw [add_comm]]
-    exact isConvexShapeAt_sqrt (by norm_num) hr₀
+  · exact isConvexShapeAt_sqrt_mul_sq_add (by norm_num) hr₀ hpos
   · -- Where the raised Struwe/line shape is used, it is high enough to be an `i`-convex shape.
     exact isConvexShapeAt_struweLineShape_add_of_le hδ hr (fun _ ↦ by linarith)
       (fun _ ↦ by linarith)
