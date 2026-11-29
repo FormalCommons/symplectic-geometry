@@ -135,12 +135,8 @@ theorem abs_leafContinuation_sub_le (hu : 0 ≤ u) :
 theorem hasDerivAt_leafContinuation {d : ℝ} (hχ : HasDerivAt χ₁ d r) (h : 64 * r ^ 2 + u ≠ 0) :
     HasDerivAt (leafContinuation χ₁ u)
       (d + 64 * r / √(64 * r ^ 2 + u) - 64 * r / √(64 * r ^ 2 + 1)) r := by
-  have hs (c : ℝ) (hc : 64 * r ^ 2 + c ≠ 0) :
-      HasDerivAt (fun r ↦ √(64 * r ^ 2 + c)) (64 * r / √(64 * r ^ 2 + c)) r := by
-    simpa only [sub_neg_eq_add] using
-      hasDerivAt_sqrt_sub (a := 64) (c := -c) (r := r) (by rwa [sub_neg_eq_add])
   rw [leafContinuation_eq_fun]
-  exact (hχ.add (hs u h)).sub (hs 1 (by positivity))
+  exact (hχ.add (hasDerivAt_sqrt_mul_sq_add h)).sub (hasDerivAt_sqrt_mul_sq_add (by positivity))
 
 /-- For `0 < r` and `0 ≤ u`, the slope of the leaf `u` of the continuation differs from that of
 `χ₁` by at most `|u - 1| / (16 r²)`, where `χ₁` is differentiable. -/
