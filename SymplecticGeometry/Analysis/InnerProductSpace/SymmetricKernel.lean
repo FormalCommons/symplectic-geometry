@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Data.Sym.Card
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -32,7 +31,7 @@ For `a : σ`, write `τ = {i // i ≠ a}`. The chart `SymplecticGeometry.symmKer
 `S' = Rᵀ T R` with `R = 1 - u eₐᵀ` and `T` the matrix of the entries off row and column `a`:
 row `a` of `R` vanishes, so `Rᵀ X R` only sees the entries of `X` off row and column `a`.
 The chart has `card τ + card (Sym2 τ) = n (n + 1) / 2 - 1` complex variables, one fewer than the
-dimension of the symmetric matrices.
+dimension of the symmetric matrices (`Fintype.card_sum_sym2_subtype_ne_add_one`).
 
 If `v ≠ 0` and `|v a|` is largest among the coordinates of `v`, then with `u = (v a)⁻¹ v` and
 `w = S u`, the matrix `S' = Rᵀ S R` is the value of the chart at the coordinates of `u` and of
@@ -52,8 +51,6 @@ If `v ≠ 0` and `|v a|` is largest among the coordinates of `v`, then with `u =
   column `a`.
 * `SymplecticGeometry.eq_symmKernelChart`: every symmetric matrix with such a null vector and such
   entries is the value of the chart.
-* `Fintype.card_sum_sym2_subtype_ne_add_one`: the chart has one variable fewer than `Sym2 σ`
-  has elements.
 * `SymplecticGeometry.contDiff_toEuclideanCLM_symmKernelChart` and
   `SymplecticGeometry.norm_toEuclideanCLM_symmKernelChart_le`: the chart is holomorphic, and
   bounded where its variables are.
@@ -77,22 +74,6 @@ transversality, the symmetric counterpart of
 public section
 
 open WithLp
-
-namespace Fintype
-
-/-- For `a : σ` and `τ = {i // i ≠ a}`, the sum type `τ ⊕ Sym2 τ` has one element fewer than
-`Sym2 σ`. It is the number of variables of the chart `SymplecticGeometry.symmKernelChart a`,
-`n (n + 1) / 2 - 1` for `n = card σ`, one fewer than the dimension of the symmetric matrices. -/
-theorem card_sum_sym2_subtype_ne_add_one {σ : Type*} [Fintype σ] [DecidableEq σ] (a : σ) :
-    card ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a}) + 1 = card (Sym2 σ) := by
-  have hσ : card σ = card {i // i ≠ a} + 1 := by
-    rw [card_subtype_compl, card_subtype_eq]
-    have := card_pos_iff.2 ⟨a⟩
-    omega
-  rw [card_sum, Sym2.card, Sym2.card, hσ, Nat.choose_succ_succ (_ + 1), Nat.choose_one_right]
-  ring
-
-end Fintype
 
 namespace SymplecticGeometry
 
