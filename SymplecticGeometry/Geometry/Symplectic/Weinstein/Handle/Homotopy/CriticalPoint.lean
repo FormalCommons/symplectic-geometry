@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.NearFixedPoint
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -343,18 +342,9 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
     -- The two proofs of `x ∈ V` agree by proof irrelevance.
     rfl
   have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
-  -- `e.symm` maps a neighbourhood of `e p` into `V`.
-  have hV' : ∀ᶠ z in 𝓝 (e p), e.symm z ∈ V := e.tendsto_symm hpe (V.isOpen.mem_nhds hpV)
   -- `Y'` reads in `e` as `Z` near `e p`.
-  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z := by
-    filter_upwards [hV', e.open_target.mem_nhds hep] with z hz hzt
-    have hΦ : IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (fun x : V ↦ e x) ⟨_, hz⟩ :=
-      e.isLocalDiffeomorph_restrict_of_mem_maximalAtlas he hVe ⟨_, hz⟩
-    have h := hΦ.mfderiv_apply_mpullback (by simp) Z
-    rw [e.right_inv hzt] at h
-    rw [VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas Y' he₁ hzt,
-      mvfderiv_apply_eq_mfderiv_apply, hY'X' _ hz]
-    exact (TauCeti.Manifold.mfderiv_comp_subtype_val_apply (U := V) (f := e) _).symm.trans h
+  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z :=
+    VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback he₁ hVe Z hY'X' hpV
   have hY'f : IsGradientLikeAt f Y' p :=
     isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub he hpe hBd hp'.fderiv_eq_zero hY'e hc hcB
   -- Step 1: the field, with `f` fixed.
