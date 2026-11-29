@@ -92,6 +92,11 @@ basis is nonzero.
 * `EuclideanSpace.norm_fderiv_clm_le_sum_norm_fderiv_apply_single`: `‖DT(x)‖` is at most the
   sum over `k` of the norms of the derivatives of the columns, by the library's
   `DifferentiableAt.fderiv_clm_apply_const_apply`.
+* `EuclideanSpace.norm_clm_prod_le`: a linear map into pairs of a vector and an endomorphism of
+  `EuclideanSpace 𝕜 σ` whose coordinates and matrix entries are at most `c` on unit vectors has
+  operator norm at most `(card σ + card σ * card σ) * c`, by
+  `ContinuousLinearMap.opNorm_le_of_norm_apply_single_apply_le` and the library's
+  `PiLp.norm_le_card_mul_of_norm_apply_le`.
 * `EuclideanSpace.norm_fderiv_clm_prod_apply_le`: for `T` into the operators from
   `EuclideanSpace 𝕜 ι` to pairs of a vector and an endomorphism of `EuclideanSpace 𝕜 σ`, a
   bound on `‖DT(x) v‖` from bounds on the derivatives of the coordinates and the matrix entries
@@ -395,6 +400,23 @@ theorem norm_fderiv_clm_le_sum_norm_fderiv_apply_single :
 end clm
 
 section clmProd
+
+/-- A linear map `T` from a normed space to pairs of a vector and an endomorphism of
+`EuclideanSpace 𝕜 σ`, whose coordinates `(T w).1 i` and matrix entries `(T w).2 eⱼ i` have norm
+at most `c` for every unit vector `w`, has operator norm at most
+`(card σ + card σ * card σ) * c`. -/
+theorem norm_clm_prod_le {𝕜 E σ : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    [Fintype σ] [DecidableEq σ]
+    {T : E →L[𝕜] EuclideanSpace 𝕜 σ × (EuclideanSpace 𝕜 σ →L[𝕜] EuclideanSpace 𝕜 σ)}
+    {c : ℝ} (hc : 0 ≤ c) (h₁ : ∀ w, ‖w‖ = 1 → ∀ i, ‖(T w).1 i‖ ≤ c)
+    (h₂ : ∀ w, ‖w‖ = 1 → ∀ i j, ‖(T w).2 (EuclideanSpace.single j 1) i‖ ≤ c) :
+    ‖T‖ ≤ (Fintype.card σ + Fintype.card σ * Fintype.card σ) * c := by
+  have hn : (0 : ℝ) ≤ Fintype.card σ := Nat.cast_nonneg _
+  refine T.opNorm_le_of_unit_norm (by positivity) fun w hw ↦ norm_prod_le_iff.2 ⟨?_, ?_⟩
+  · refine (PiLp.norm_le_card_mul_of_norm_apply_le (h₁ w hw)).trans ?_
+    nlinarith [mul_nonneg (mul_nonneg hn hn) hc]
+  · refine ((T w).2.opNorm_le_of_norm_apply_single_apply_le (h₂ w hw)).trans ?_
+    nlinarith [mul_nonneg hn hc]
 
 variable {𝕜' 𝕜 V ι σ : Type*} [NontriviallyNormedField 𝕜'] [RCLike 𝕜] [NormedAlgebra 𝕜' 𝕜]
   [NormedAddCommGroup V] [NormedSpace 𝕜' V] [Fintype ι] [DecidableEq ι] [Fintype σ]
