@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.CStarAlgebra.Basic
 public import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 
 /-!
@@ -15,8 +16,11 @@ equivalence `e : ι ≃ ι'`. Tau Ceti shows that the identity of `ι` gives the
 (`LinearIsometryEquiv.piLpCongrLeft_refl`). This file adds the matching statement for
 composition. It also bounds the operator norm of a coordinate projection `PiLp.proj p β i` by
 one, so that following a continuous semilinear map into `PiLp p β` by a coordinate projection
-does not increase its operator norm. Finally, from Tau Ceti's `PiLp.norm_le_sum_norm`, a vector
-whose coordinates all have norm at most `B` has norm at most `card ι * B`.
+does not increase its operator norm. From Tau Ceti's `PiLp.norm_le_sum_norm`, a vector
+whose coordinates all have norm at most `B` has norm at most `card ι * B`. When the coordinates
+lie in normed star groups, applying `star` to every coordinate preserves the norm, for every `p`;
+the proof compares the two norms both ways with Tau Ceti's `PiLp.norm_mono`, as Tau Ceti's
+`PiLp.norm_norm` does.
 
 ## Main results
 
@@ -26,6 +30,8 @@ whose coordinates all have norm at most `B` has norm at most `card ι * B`.
 * `PiLp.norm_proj_comp_le`: `‖PiLp.proj p β i ∘L L‖ ≤ ‖L‖` for every continuous semilinear
   map `L` into `PiLp p β`.
 * `PiLp.norm_le_card_mul_of_norm_apply_le`: `‖x‖ ≤ card ι * B` when `‖x i‖ ≤ B` for every `i`.
+* `PiLp.norm_toLp_star`, `PiLp.norm_toLp_conj`: `‖toLp p (star f)‖ = ‖toLp p f‖`, and the same
+  with the conjugation `starRingEnd R` written coordinatewise.
 -/
 
 public section
@@ -68,6 +74,31 @@ most `card ι * B`. -/
 theorem norm_le_card_mul_of_norm_apply_le {γ : ι → Type*} [∀ i, SeminormedAddCommGroup (γ i)]
     {x : PiLp p γ} {B : ℝ} (h : ∀ i, ‖x i‖ ≤ B) : ‖x‖ ≤ Fintype.card ι * B :=
   (norm_le_sum_norm x).trans <| (Finset.sum_le_sum fun i _ ↦ h i).trans_eq <| by simp
+
+end PiLp
+
+namespace PiLp
+
+variable {p : ENNReal} {ι : Type*} [Fintype ι]
+
+/-- Applying `star` to every coordinate preserves the `Lᵖ` norm, when each coordinate lies in a
+normed star group: `‖toLp p (star f)‖ = ‖toLp p f‖`. -/
+@[simp]
+theorem norm_toLp_star {β : ι → Type*} [∀ i, SeminormedAddCommGroup (β i)]
+    [∀ i, StarAddMonoid (β i)] [∀ i, NormedStarGroup (β i)] (f : ∀ i, β i) :
+    ‖WithLp.toLp p (star f)‖ = ‖WithLp.toLp p f‖ :=
+  le_antisymm (norm_mono fun i ↦ by simp) (norm_mono fun i ↦ by simp)
+
+/-- The vector whose coordinates are the conjugates `starRingEnd R (f i)` of those of `f` has the
+`Lᵖ` norm of `f`. This is `PiLp.norm_toLp_star` with the conjugation written coordinatewise. -/
+@[simp]
+theorem norm_toLp_conj {R : Type*} [SeminormedCommRing R] [StarRing R] [NormedStarGroup R]
+    (f : PiLp p fun _ : ι ↦ R) :
+    ‖WithLp.toLp p fun i ↦ starRingEnd R (f i)‖ = ‖f‖ := by
+  have h : (fun i ↦ starRingEnd R (f i)) = star (WithLp.ofLp f) := by
+    ext i
+    rw [starRingEnd_apply, Pi.star_apply]
+  rw [h, norm_toLp_star, WithLp.toLp_ofLp]
 
 end PiLp
 
