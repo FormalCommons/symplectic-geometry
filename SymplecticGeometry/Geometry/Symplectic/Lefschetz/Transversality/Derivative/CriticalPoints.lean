@@ -179,7 +179,7 @@ theorem exists_norm_fderiv_dbarFun_quotientReading_le {η : ℝ} (hη : 0 < η)
   set q := D.quotientReading k y (s k)
   have h1 : ((1 : ℕ) : WithTop ℕ∞) ≤ ∞ := by exact_mod_cast le_top
   -- The first component is at least `η / 4` at `y`.
-  have hf₀ : ‖f₀ 0‖ = ‖(s k y).1‖ := by rw [norm_reading, D.chart_symm_zero hk y]
+  have hf₀ : ‖f₀ 0‖ = ‖(s k y).1‖ := by rw [D.norm_reading_apply_zero hk]
   have hη₀ : η / 4 ≤ ‖f₀ 0‖ := by rw [hf₀]; linarith
   have hne : f₀ 0 ≠ 0 := norm_pos_iff.1 (by linarith)
   have hq : ContDiffAt ℝ ∞ q 0 := D.contDiffAt_quotientReading (h₀ y).1 (h₁ y).1 hne
@@ -267,7 +267,7 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
   set q := D.quotientReading k y (s k)
   have hx := D.chart_symm_zero hk y
   -- The first component is at least `η / 4` at `y`.
-  have hf₀ : ‖f₀ 0‖ = ‖(s k y).1‖ := by rw [norm_reading, hx]
+  have hf₀ : ‖f₀ 0‖ = ‖(s k y).1‖ := by rw [D.norm_reading_apply_zero hk]
   have hη₀ : η / 4 ≤ ‖f₀ 0‖ := by rw [hf₀]; linarith
   have hne : f₀ 0 ≠ 0 := norm_pos_iff.1 (by linarith)
   have hgw (w : StdSpace ι) : pencilQuotient k (s k) ((D.chart k y).symm w) = q w :=
@@ -595,7 +595,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_complexAntilinearPart_fderiv_quo
   obtain ⟨hdq, hq⟩ := hCk y hy hy₁
   -- The first component does not vanish at `y`, so the quotient reading is smooth at `0`.
   have hne : D.reading k y (fun y ↦ (s k y).1) 0 ≠ 0 := by
-    rw [← norm_pos_iff, norm_reading, D.chart_symm_zero hk y]
+    rw [← norm_pos_iff, D.norm_reading_apply_zero hk]
     linarith [norm_nonneg (s k y)]
   have h2 : (2 : WithTop ℕ∞) ≤ ∞ := by simp
   have hq2 : ContDiffAt ℝ 2 q 0 :=

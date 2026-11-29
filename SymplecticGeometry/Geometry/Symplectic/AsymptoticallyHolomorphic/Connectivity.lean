@@ -292,7 +292,7 @@ private theorem criticalHessian_add_criticalHessian_eq [I.Boundaryless]
   have hfg : f ∘ (D.chart k x).symm = g := funext fun z ↦ by
     simp only [f, g, Function.comp_apply, D.norm_reading]
   have hF0 : D.reading k x s 0 ≠ 0 := by
-    rw [← norm_ne_zero_iff, D.norm_reading, D.chart_symm_zero hk x]
+    rw [← norm_ne_zero_iff, D.norm_reading_apply_zero hk]
     exact norm_ne_zero_iff.2 hx
   have hg : ContDiffAt ℝ 2 (f ∘ (D.chart k x).symm) (D.chart k x x) := by
     rw [hfg, hx0]
@@ -374,7 +374,7 @@ theorem IsUniformlyTransverse.isComplexNegativeAt_log_norm_sq [I.Boundaryless]
   have h0 : (0 : StdSpace ι) ∈ (D.chart k x).target :=
     D.apply_self hk x ▸ (D.chart k x).map_source hsrc
   have hF0 : ‖D.reading k x (s k) 0‖ = ‖s k x‖ := by
-    rw [D.norm_reading, D.chart_symm_zero hk x]
+    rw [D.norm_reading_apply_zero hk]
   have hJd : DifferentiableAt ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0 :=
     (J.contDiffAt_chartPushforward (D.chart k x) h0).differentiableAt (by simp)
   rw [criticalHessian_add_criticalHessian_eq D hk (hF.of_le (by simp)) hx hcrit v]
