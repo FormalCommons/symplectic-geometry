@@ -256,8 +256,7 @@ theorem proj_comp_wirtingerDeriv_sub_const_sub_sum_mul {σ ι : Type*} [Fintype 
   have hc : DifferentiableAt ℂ (fun u : EuclideanSpace ℂ σ ↦
       WithLp.toLp 2 (fun i ↦ c i + ∑ j, a i j * u j)) z :=
     by fun_prop
-  have hfi : DifferentiableAt ℝ (fun y ↦ f y i) z :=
-    ((EuclideanSpace.proj (𝕜 := ℂ) i).restrictScalars ℝ).differentiableAt.comp z hf
+  have hfi : DifferentiableAt ℝ (fun y ↦ f y i) z := by fun_prop
   have hfw : DifferentiableAt ℝ (fun u ↦ f u -
       WithLp.toLp 2 (fun i ↦ c i + ∑ j, a i j * u j)) z :=
     hf.sub (hc.restrictScalars ℝ)

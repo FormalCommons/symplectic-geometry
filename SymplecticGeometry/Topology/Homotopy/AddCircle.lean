@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Topology.Circle.Loop
 public import TauCeti.Topology.Homotopy.AddCircle
+import TauCeti.AlgebraicTopology.FundamentalGroup.FreeLoop
+import TauCeti.Topology.Homotopy.Homotopic.With
 
 /-!
 # Loops and maps from `AddCircle p`
@@ -21,6 +23,10 @@ This file adds the inverse construction and the behaviour of `toLoop` under comp
   `ContinuousMap.toAddCircle_toLoop` show that it is inverse to `toLoop`. The lemmas follow
   Tau Ceti's `Path.toCircle_refl` and `ContinuousMap.toBasedLoop_toCircle`, which do the same
   for `Circle`.
+* `Path.Homotopic.toAddCircle`: loops homotopic relative to their ends give freely homotopic
+  circle maps, by Tau Ceti's `Path.Homotopic.joined_toCircle` and
+  `ContinuousMap.homotopic_iff_joined`. Hence circle maps whose loops, read at a common point,
+  are homotopic are themselves homotopic (`ContinuousMap.homotopic_of_homotopic_toLoop`).
 
 ## Main definitions
 
@@ -31,6 +37,8 @@ This file adds the inverse construction and the behaviour of `toLoop` under comp
 * `ContinuousMap.toLoop_comp`: `(f.comp g).toLoop = g.toLoop.map f.continuous`.
 * `ContinuousMap.toLoop_toAddCircle`: the loop of `γ.toAddCircle p` is `γ`.
 * `ContinuousMap.toAddCircle_toLoop`: a map `f : C(AddCircle p, X)` is recovered from its loop.
+* `Path.Homotopic.toAddCircle`, `ContinuousMap.homotopic_of_homotopic_toLoop`: a homotopy of
+  loops relative to their ends gives a free homotopy of circle maps.
 -/
 
 public section
@@ -104,6 +112,21 @@ theorem toAddCircle_refl (x : X) :
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
   simp
 
+/-- Changing the base point of a loop by an equality does not change its circle map. -/
+@[simp]
+theorem toAddCircle_cast (γ : Path x x) {y : X} (h₀ h₁ : y = x) :
+    (γ.cast h₀ h₁).toAddCircle p = γ.toAddCircle p := by
+  ext θ
+  obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
+  rw [AddCircle.ofUnitInterval_apply, toAddCircle_apply_mul, toAddCircle_apply_mul, cast_coe]
+
+/-- **Homotopic loops give homotopic circle maps.** If two loops at `x` are homotopic relative to
+their endpoints, their circle maps are freely homotopic. -/
+theorem Homotopic.toAddCircle {γ γ' : Path x x} (h : γ.Homotopic γ') :
+    (γ.toAddCircle p).Homotopic (γ'.toAddCircle p) := by
+  rw [toAddCircle_def, toAddCircle_def]
+  exact (ContinuousMap.homotopic_iff_joined.2 h.joined_toCircle).comp (.refl _)
+
 end Path
 
 namespace ContinuousMap
@@ -123,5 +146,13 @@ theorem toAddCircle_toLoop (f : C(AddCircle p, X)) : f.toLoop.toAddCircle p = f 
   ext θ
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
   simp
+
+/-- **Circle maps with homotopic loops are homotopic.** If `f` and `g` both send `0` to `x`, and
+their loops, read at `x`, are homotopic relative to their endpoints, then `f` and `g` are freely
+homotopic. -/
+theorem homotopic_of_homotopic_toLoop {f g : C(AddCircle p, X)} (hf : f 0 = x) (hg : g 0 = x)
+    (h : (f.toLoop.cast hf.symm hf.symm).Homotopic (g.toLoop.cast hg.symm hg.symm)) :
+    f.Homotopic g := by
+  simpa using h.toAddCircle (p := p)
 
 end ContinuousMap

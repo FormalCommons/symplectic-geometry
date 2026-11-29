@@ -54,9 +54,9 @@ restricts to `σ` and is vertically closed, so its connection is symplectic, and
 above its holonomy flux along a loop `γ` at `b₀` is the class of `g [γ] - g [γ] = 0`. The
 Hamiltonian criterion at one point
 (`TauCeti.IsEhresmannConnection.IsSymplectic.isHamiltonian_iff_forall_loop_at_holonomyFlux_eq_zero`)
-concludes. The symplectic step is `TauCeti.IsEhresmannConnection.isSymplectic_add_sum_wedge`,
-which the shift uses too. This route needs no triangulation of the base, unlike the proof of
-[McDuffSalamon2017]; `τ'` need not be closed.
+concludes. The symplectic step is `TauCeti.IsEhresmannConnection.isSymplectic_add_sum_wedge`
+of `Fibration/Connection.lean`, which the shift uses too. This route needs no triangulation of
+the base, unlike the proof of [McDuffSalamon2017]; `τ'` need not be closed.
 
 ## References
 
@@ -112,29 +112,6 @@ section Lift
 
 variable {τ : SmoothTwoForm IM M}
   {hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ)}
-
-omit [PathConnectedSpace B] [FiniteDimensional ℝ EF] [IF.Boundaryless] [T2Space F] [CompactSpace F]
-  [ConnectedSpace F] in
-/-- **Wedges with fibrewise closed one-forms keep a connection symplectic.** Let `A` be a smooth
-atlas of a proper map `proj`, and `τ` a vertically closed two-form on `M` that restricts to `ρ`
-on the fibres of `A`. Let `α k` be one-forms on `M` that pull back to closed forms along the fibre
-inclusion of `A.trivAt (proj x)` through each point `x`, and `b k` one-forms on `B`. If the
-horizontal spaces of `τ + ∑ k, proj^* (b k) ∧ α k` form a smooth Ehresmann connection `hD'`, then
-`hD'` is symplectic for `A` and `ρ`. -/
-theorem isSymplectic_add_sum_wedge {ρ : SmoothTwoForm IF F} {ι : Type*} [Fintype ι]
-    {b : ι → SmoothForm IB B ℝ 1} {α : ι → SmoothForm IM M ℝ 1} (hA : A.IsContMDiff ∞ IB IF IM)
-    (hD' : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj
-      (τ + ∑ k, SmoothForm.wedge (SmoothForm.mpullback proj hA.contMDiff_proj (b k)) (α k))))
-    (hfp : IsProperMap proj) (hr : A.RestrictsTo ρ τ)
-    (hvc : SmoothTwoForm.IsVerticallyClosed IB proj τ)
-    (hα : ∀ k (x : M), (SmoothForm.mpullback _
-      ((A.trivAt (proj x)).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm _)
-        (A.mem_baseSet_trivAt (proj x))) (α k)).IsClosed) :
-    hD'.IsSymplectic A ρ := by
-  have hvc' := hvc.add_sum_wedge_mpullback hA.contMDiff_proj Finset.univ b fun k _ x _ hη₁ _ hη₂ ↦
-    A.mextDeriv_apply_eq_zero_of_isClosed hA (hα k x) (Fin.forall_fin_two.2 ⟨hη₁, hη₂⟩)
-  exact hvc'.isSymplectic hfp hA hD'
-    (hr.add_sum_wedge_mpullback one_ne_zero hA.contMDiff_proj Finset.univ _ α)
 
 omit [PathConnectedSpace B] [CompactSpace F] [ConnectedSpace F] in
 /-- **Wedges with closed one-forms from the base shift the holonomy flux.** Let `τ` be vertically
