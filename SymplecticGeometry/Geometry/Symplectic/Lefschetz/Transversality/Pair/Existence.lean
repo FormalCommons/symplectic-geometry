@@ -91,13 +91,13 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
       b (j + 1) ≤ δ j / Real.log (1 / δ j) ^ p / 8 - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
     (hsep : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → c x = c x' → R ≤ rescaledDist I k x x')
     (hs : ∀ y, ContDiffAt ℝ ∞ (D.reading k y s) 0 ∧ ContDiffAt ℝ ∞ (D.dbarReading k y s) 0)
-    (hsB : ∀ y, D.jetNorm k 2 s y ≤ B₀ ∧ D.dbarJetNorm k 1 s y ≤ B₀ * (k : ℝ) ^ (-1 / 2 : ℝ))
+    (hsB : ∀ y, D.jetNorm k 2 s y ≤ B₀ ∧ D.dbarJetNorm k 2 s y ≤ B₀ * (k : ℝ) ^ (-1 / 2 : ℝ))
     (hsm : ∀ (U : Finset M) (w : M → EuclideanSpace ℂ (Option ι)) (y : M),
       ContDiffAt ℝ ∞ (D.reading k y (∑ x ∈ U, D.affinePeakSection k x (w x))) 0 ∧
         ContDiffAt ℝ ∞ (D.dbarReading k y (∑ x ∈ U, D.affinePeakSection k x (w x))) 0)
     (hB : ∀ U ⊆ S, ∀ w : M → EuclideanSpace ℂ (Option ι), (∀ x ∈ U, ‖w x‖ ≤ 1) → ∀ y,
       D.jetNorm k 2 (∑ x ∈ U, D.affinePeakSection k x (w x)) y ≤ B ∧
-        D.dbarJetNorm k 1 (∑ x ∈ U, D.affinePeakSection k x (w x)) y ≤
+        D.dbarJetNorm k 2 (∑ x ∈ U, D.affinePeakSection k x (w x)) y ≤
           B * (k : ℝ) ^ (-1 / 2 : ℝ))
     (hcorr : ∀ j < N, ∀ T ⊆ S, (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
       ∀ t : Π y, PowerBundle P k y × PowerBundle P k y,
@@ -152,8 +152,9 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
     rw [← sub_eq_add_neg] at hadd
     refine ⟨⟨hadd.1.of_le (by simp), hadd.2.of_le (by simp)⟩, ?_⟩
     rw [sub_eq_add_neg]
-    exact D.jetNorm_and_dbarJetNorm_add_le_add (hs y) hneg (hsB y)
+    have h := D.jetNorm_and_dbarJetNorm_add_le_add (hs y) hneg (hsB y)
       (by rw [jetNorm_neg, dbarJetNorm_neg]; exact hB U hU u hu y)
+    exact ⟨h.1, (D.dbarJetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans h.2⟩
   have hnorm (w : EuclideanSpace ℂ (Fin 2 × Option ι)) (hw : ‖w‖ ≤ 1) (i : Fin 2) :
       ‖(WithLp.toLp 2 fun j ↦ (lam • w) (i, j) : EuclideanSpace ℂ (Option ι))‖ ≤ lam := by
     refine (EuclideanSpace.norm_toLp_apply_mk_le (lam • w) i).trans ?_
@@ -261,10 +262,7 @@ theorem exists_isUniformlyTransversePair [FiniteDimensional ℝ E] [CompactSpace
           have := hnew j (Nat.lt_ceil.1 (hj.trans_le hN))
           linarith)
         hc hs0
-        (fun y ↦ ⟨(hB0 y).1, (D.dbarJetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans (hB0 y).2⟩)
-        hsm
-        (fun U hU w hw y ↦ have h := hBk S hS U hU w hw y
-          ⟨h.1, (D.dbarJetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans h.2⟩) hcorr)
+        hB0 hsm (hBk S hS) hcorr)
   set N₀ := ⌈C₀ * R ^ m⌉₊
   -- Choose the centres and the coefficients for each `k`.
   obtain ⟨S, hSw⟩ := hgood.choice

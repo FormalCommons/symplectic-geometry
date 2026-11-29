@@ -611,11 +611,8 @@ theorem exists_jetNorm_sum_affinePeakSection_le_of_subset [T2Space M] [I.Boundar
   obtain ⟨B, c, -, h⟩ := D.exists_jetNorm_sum_affinePeakSection_le hg hJ hα hρ₀ C₀ m r
   refine ⟨B, ?_⟩
   filter_upwards [h] with k h S hS U hU w hw y
-  have hcount (ρ : ℝ) (hρ : 0 ≤ ρ) :
-      ((U.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m :=
-    le_trans (by exact_mod_cast Finset.card_le_card (Finset.filter_subset_filter _ hU))
-      (hS y ρ hρ)
-  obtain ⟨e₁, e₂, -⟩ := h y U hcount 1 w zero_le_one hw
+  obtain ⟨e₁, e₂, -⟩ :=
+    h y U (card_filter_rescaledDist_le_of_subset hU (hS y)) 1 w zero_le_one hw
   rw [mul_one] at e₁ e₂
   exact ⟨e₁, e₂⟩
 

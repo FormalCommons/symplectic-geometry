@@ -349,7 +349,7 @@ theorem exists_separated_chart_cover_coloring [CompactSpace M] [T2Space M]
     ∃ r₀ > 0, ∃ C, ∀ {k : ℕ}, max k₀ 1 ≤ k → ∃ S : Finset M,
       (∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → r₀ ≤ rescaledDist I k x x') ∧
       (∀ y : M, ∃ x ∈ S, ∃ z ∈ closedBall (0 : StdSpace ι) 1, (D.chart k x).symm z = y) ∧
-      (∀ (y : M) {r : ℝ}, 0 ≤ r →
+      (∀ (y : M) (r : ℝ), 0 ≤ r →
         ((S.filter fun x ↦ rescaledDist I k x y ≤ r).card : ℝ) ≤
           C * (1 + r) ^ finrank ℝ (StdSpace ι)) ∧
       ∀ {R : ℝ}, 1 ≤ R → ∃ N : ℕ, (N : ℝ) ≤ C * R ^ finrank ℝ (StdSpace ι) ∧
@@ -378,10 +378,10 @@ theorem exists_separated_chart_cover_coloring [CompactSpace M] [T2Space M]
   obtain ⟨S, hS, hmax⟩ := Finset.exists_separated_forall_exists_lt (rescaledDist_comm (I := I) k)
     (fun x ↦ by rw [rescaledDist_self]; exact hr₀)
     (K := ⌊A * (1 + √(k : ℝ)) ^ n⌋₊) fun S hS ↦ Nat.le_floor (hA hk S hS)
-  have hcount (y : M) {r : ℝ} (hr : 0 ≤ r) :
+  have hcount (y : M) (r : ℝ) (hr : 0 ≤ r) :
       ((S.filter fun x ↦ rescaledDist I k x y ≤ r).card : ℝ) ≤ B' * (1 + r) ^ n :=
     (hB hk S hS y hr).trans (by gcongr; exact le_max_left _ _)
-  refine ⟨S, hS, fun y ↦ ?_, fun y r hr ↦ (hcount y hr).trans ?_, fun {R} hR ↦ ?_⟩
+  refine ⟨S, hS, fun y ↦ ?_, fun y r hr ↦ (hcount y r hr).trans ?_, fun {R} hR ↦ ?_⟩
   · -- The cover, from maximality and the comparison of `d_k` with the chart norm.
     obtain ⟨x, hx, hxy⟩ := hmax y
     rw [← ENNReal.ofReal_lt_ofReal_iff hr₀, ofReal_rescaledDist] at hxy
@@ -394,7 +394,7 @@ theorem exists_separated_chart_cover_coloring [CompactSpace M] [T2Space M]
     linarith
   · -- The colouring, by the greedy colouring of the graph of nearby centres.
     exact Finset.exists_coloring_le_of_card_le_mul_pow (rescaledDist_comm (I := I) k) S
-      (le_max_right B 0) (fun y _ r hr ↦ hcount y hr) hR
+      (le_max_right B 0) (fun y _ r hr ↦ hcount y r hr) hR
 
 end RescaledUnitaryCharts
 
