@@ -39,6 +39,8 @@ conjugated by a path (`TauCeti.HurewiczOne.loopClass_trans_trans_symm`), by Tau 
 * `TauCeti.HurewiczOne.H₁.closure_loopClass`: the classes of loops generate `H₁ R X`.
 * `TauCeti.HurewiczOne.closure_H₁AddEquivHomology_loopClass`: the same for the first homology
   group of the singular chain complex.
+* `TauCeti.HurewiczOne.mem_of_forall_H₁AddEquivHomology_loopClass_mem`: a subgroup of it that
+  contains the classes of all loops is the whole group.
 * `TauCeti.HurewiczOne.loopClass_eq_of_homotopic`: homotopic loops have the same class.
 * `TauCeti.HurewiczOne.loopClass_trans_trans_symm`: the loop `p · q · p⁻¹` has the class of
   `q`.
@@ -189,6 +191,17 @@ theorem closure_H₁AddEquivHomology_loopClass (e : R ≃+* ℤ) :
   convert this using 2
   ext h
   simp
+
+/-- **Subgroups that contain the classes of loops.** For a coefficient ring `R ≅ ℤ`, an additive
+subgroup of the first homology group of the singular chain complex of `X` that contains the
+images of the homology classes of all loops, at all base points, contains every class. -/
+theorem mem_of_forall_H₁AddEquivHomology_loopClass_mem (e : R ≃+* ℤ)
+    {S : AddSubgroup (((singularChains R).obj X).homology 1)}
+    (h : ∀ (x : X) (γ : Path x x), H₁AddEquivHomology R X (loopClass R γ) ∈ S)
+    (z : ((singularChains R).obj X).homology 1) : z ∈ S := by
+  refine (AddSubgroup.closure_le S).2 ?_ ((closure_H₁AddEquivHomology_loopClass e).ge trivial)
+  rintro _ ⟨⟨x, γ⟩, rfl⟩
+  exact h x γ
 
 end TauCeti.HurewiczOne
 

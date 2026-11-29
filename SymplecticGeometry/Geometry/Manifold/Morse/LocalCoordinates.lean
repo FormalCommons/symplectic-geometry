@@ -11,6 +11,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
+import SymplecticGeometry.Algebra.Order.Ring.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 
@@ -124,15 +125,11 @@ private theorem mul_le_inner_of_forall_mul_norm_le {V : Type*} [NormedAddCommGro
     exact this
   -- `‖G‖ ^ 2 = D (A G) ≤ ‖D‖ ‖A G‖ ≤ C ‖D‖ ‖G‖`, so `‖G‖ ^ 2 ≤ C ^ 2 ‖D‖ ^ 2`.
   have h₂ : ‖G‖ ^ 2 ≤ C ^ 2 * ‖D‖ ^ 2 := by
-    have hG : ‖G‖ ^ 2 ≤ ‖D‖ * (C * ‖G‖) := by
+    have hG : ‖G‖ ^ 2 ≤ C * ‖D‖ * ‖G‖ := by
       calc ‖G‖ ^ 2 = D (A G) := by rw [hD, real_inner_self_eq_norm_sq]
-        _ ≤ _ := (le_abs_self _).trans (D.le_opNorm_of_le (hup G))
-    rcases (norm_nonneg G).eq_or_lt with h0 | h0
-    · rw [← h0, zero_pow two_ne_zero]
-      positivity
-    · have hG' : ‖G‖ ≤ C * ‖D‖ := by nlinarith
-      calc _ ≤ (C * ‖D‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hG' 2
-        _ = _ := mul_pow _ _ _
+        _ ≤ ‖D‖ * (C * ‖G‖) := (le_abs_self _).trans (D.le_opNorm_of_le (hup G))
+        _ = _ := by ring
+    exact (sq_le_sq_of_sq_le_mul hG).trans_eq (mul_pow _ _ _)
   rw [← hD]
   calc c / (C ^ 2 + 1 / a ^ 2 + 1) * (‖x‖ ^ 2 + ‖G‖ ^ 2)
       ≤ c / (C ^ 2 + 1 / a ^ 2 + 1) * ((C ^ 2 + 1 / a ^ 2 + 1) * (‖A x‖ ^ 2 + ‖D‖ ^ 2)) := by

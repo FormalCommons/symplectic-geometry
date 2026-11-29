@@ -357,11 +357,8 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_add {δ w c u R_q
     hR (contDiffAt_const.add hQ.contDiffAt) (fun h ↦ ?_) (fun h ↦ ?_)
   · rcases lt_or_ge R R_q with hR' | hR'
     · -- On the cylinder, `c + Q` is the constant `c` near `R`.
-      refine IsConvexShapeOverRAt.congr_of_eventuallyEq (ρ := fun _ ↦ c) ?_
+      exact (isConvexShapeOverRAt_const hR hc).congr_of_eventuallyEq
         ((hQloc hR').mono fun x hx ↦ by simpa using hx)
-      refine isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos hR hc
-        (by rw [iteratedDeriv_two]; simp) ?_ ?_ <;>
-        simpa using hR
     -- On the bend and the straight part of `Q`.
     have hmem : R ∈ Icc R_q (4 * R_q + 6 * δ) := ⟨hR', (hRe h).le⟩
     obtain ⟨hd₀, hd₁⟩ := hQ' R hmem

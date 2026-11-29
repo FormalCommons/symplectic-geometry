@@ -3497,14 +3497,14 @@ agree (forms pulled back by `Subtype.val`).
     homotopies with disjoint supports. For `hW`, sets `U i`, `K i` as in
     18g3 for `X`, and for each `i` a Weinstein homotopy
     `(fun _ ↦ ω, Xi i, Fi i)` starting at `(X, f)`, equal to it off
-    `K i`, with `|Fi i t x - f x| ≤ 1`, and a strictly increasing `b`
+    `K i`, with `|Fi i t x - f x| ≤ C`, and a strictly increasing `b`
     tending to infinity with each `b k` a regular value of every
     `Fi i t`: the family equal to `(Xi i t, Fi i t)` on `K i` and to
     `(X, f)` off `⋃ i, K i` is a Weinstein homotopy with form `ω`, and
     each `b k` is a regular value of each of its functions. Smoothness,
     the Liouville condition, `IsGeneralizedMorse` and the gradient-like
     condition (`isGradientLike_iff_forall_isGradientLikeAt`) are local;
-    completeness is 18g3; properness follows from the bound by `1`; the
+    completeness is 18g3; properness follows from the bound by `C`; the
     barrier is `isRegularBarrier_const`. Name:
     `IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite`.
     Expected size: 350 lines.
