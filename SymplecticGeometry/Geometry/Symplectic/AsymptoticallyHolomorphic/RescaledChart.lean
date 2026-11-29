@@ -408,6 +408,11 @@ theorem bound_nonneg [Nonempty M] (r : ℕ) : 0 ≤ D.bound r :=
   (norm_nonneg _).trans
     (D.norm_iteratedFDeriv_le r (Classical.arbitrary M) 0 (mem_ball_self D.radius_pos))
 
+/-- At the centre `0`, the structure `J` pushed forward by the chart centred at `x` is `J₀`. -/
+theorem chartPushforward_zero_eq :
+    J.chartPushforward (D.chart x).toOpenPartialHomeomorph 0 = stdComplexStructureCLM ι :=
+  ContinuousLinearMap.ext fun w ↦ by rw [D.chartPushforward_zero x w, stdComplexStructureCLM_apply]
+
 /-- The centred chart at `x` rescaled by `c`: the chart `D.chart x` followed by `z ↦ c • z`. -/
 noncomputable def rescaledChart : PartialDiffeomorph I 𝓘(ℝ, StdSpace ι) M (StdSpace ι) ∞ :=
   (D.chart x).transAffine 0 (ContinuousLinearEquiv.smulLeft c)
@@ -510,9 +515,7 @@ theorem norm_chartPushforward_rescaledChart_sub_le [I.Boundaryless] {z : StdSpac
   set ψ := (D.chart x).toOpenPartialHomeomorph
   have hz' : (c : ℝ)⁻¹ • z ∈ ball (0 : StdSpace ι) D.radius :=
     (inv_smul_mem_ball_zero_iff c.ne_zero).2 (by rwa [Real.norm_eq_abs])
-  have h0 : J.chartPushforward ψ 0 = stdComplexStructureCLM ι :=
-    ContinuousLinearMap.ext fun w ↦ by
-      rw [D.chartPushforward_zero x w, stdComplexStructureCLM_apply]
+  have h0 : J.chartPushforward ψ 0 = stdComplexStructureCLM ι := D.chartPushforward_zero_eq x
   have hdiff : ∀ y ∈ ball (0 : StdSpace ι) D.radius, DifferentiableAt ℝ (J.chartPushforward ψ) y :=
     fun y hy ↦ (J.contDiffAt_chartPushforward (D.chart x)
       (D.ball_subset_target x hy)).differentiableAt (by simp)
@@ -846,6 +849,13 @@ variable {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
 theorem chart_symm_zero {k : ℕ} (hk : k₀ ≤ k) (x : M) : (D.chart k x).symm 0 = x := by
   rw [← D.apply_self hk x]
   exact (D.chart k x).left_inv (D.mem_source hk x)
+
+/-- For `k₀ ≤ k`, at the centre `0`, the structure `J` pushed forward by the chart centred at
+`x` is `J₀`. -/
+theorem chartPushforward_zero_eq {k : ℕ} (hk : k₀ ≤ k) (x : M) :
+    J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 = stdComplexStructureCLM ι :=
+  ContinuousLinearMap.ext fun w ↦ by
+    rw [D.chartPushforward_zero hk x w, stdComplexStructureCLM_apply]
 
 /-- For `r ≤ ρ₀ * √k`, the image of the ball of radius `r` under the inverse of the chart centred
 at `x` is open. -/

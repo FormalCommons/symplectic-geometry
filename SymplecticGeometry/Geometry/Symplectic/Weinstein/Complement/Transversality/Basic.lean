@@ -363,8 +363,7 @@ theorem modelDelWith_chartPushforward_zero {k : ℕ} (hk : k₀ ≤ k) (x : M)
     modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) f 0 =
       modelDel f 0 := by
   have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 = stdComplexStructureCLM ι :=
-    ContinuousLinearMap.ext fun w ↦ by
-      rw [D.chartPushforward_zero hk x w, stdComplexStructureCLM_apply]
+    D.chartPushforward_zero_eq hk x
   rw [modelDelWith_def, modelDel_def, modelDelWith_def, hJ]
 
 /-- **The reading of `∂ s` at the centre as an operator norm.** For `k₀ ≤ k`, the norm of the

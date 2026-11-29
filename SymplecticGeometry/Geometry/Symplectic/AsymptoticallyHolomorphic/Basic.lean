@@ -384,8 +384,7 @@ theorem norm_oneZeroPart_powerConnection_apply [∀ y, Nonempty (P y)]
   -- At the centre, the structure pushed forward by the chart is `J₀`.
   have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 =
       stdComplexStructureCLM ι :=
-    ContinuousLinearMap.ext fun w ↦ by
-      rw [D.chartPushforward_zero hk x w, stdComplexStructureCLM_apply]
+    D.chartPushforward_zero_eq hk x
   rw [D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x, D.chart_symm_zero hk x, hJ,
     coe_stdComplexStructureCLM] at h
   rw [h, modelDel_apply_eq_complexLinearPart, connectionReading_def]

@@ -435,11 +435,18 @@ theorem coe_stdComplexStructureCLM :
       (stdComplexStructure ι).toLinearMap :=
   (rfl)
 
-/-- `J₀ ∘ J₀ = -1`, for `J₀` as a continuous linear map. -/
+/-- `J₀ * J₀ = -1`, for `J₀` as a continuous linear map. -/
+@[simp]
 theorem stdComplexStructureCLM_mul_self :
     stdComplexStructureCLM ι * stdComplexStructureCLM ι = -1 := by
   rw [stdComplexStructureCLM_def]
   exact (stdComplexStructure ι).toContinuousLinearMap_mul_self
+
+/-- `J₀ ∘L J₀ = -1`, for `J₀` as a continuous linear map. -/
+@[simp]
+theorem stdComplexStructureCLM_comp_self :
+    (stdComplexStructureCLM ι).comp (stdComplexStructureCLM ι) = -1 := by
+  rw [← ContinuousLinearMap.mul_def, stdComplexStructureCLM_mul_self]
 
 /-- `complexToRealEuclideanIsometry ι` carries multiplication by `I` on `ℂⁿ` to `J₀`. -/
 theorem stdComplexStructure_complexToRealEuclideanIsometry (v : EuclideanSpace ℂ ι) :

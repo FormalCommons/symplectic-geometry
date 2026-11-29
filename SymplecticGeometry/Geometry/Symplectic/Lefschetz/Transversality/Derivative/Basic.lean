@@ -441,8 +441,7 @@ theorem quotientDelReading_zero_apply [DecidableEq ι] {k : ℕ} (hk : k₀ ≤ 
       flatDel (D.quotientReading k x s) 0
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
   have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 = stdComplexStructureCLM ι :=
-    ContinuousLinearMap.ext fun w ↦ by
-      rw [D.chartPushforward_zero hk x w, stdComplexStructureCLM_apply]
+    D.chartPushforward_zero_eq hk x
   rw [quotientDelReading_def, PiLp.toLp_apply, flatDelWith_def, hJ, flatDel_eq]
 
 /-- The reading of `∂` of the pencil quotient at the centre of the chart has the operator norm of
