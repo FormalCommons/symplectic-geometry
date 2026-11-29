@@ -58,6 +58,8 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
   preserve `σ` (a symplectic trivialization over its base set) is trivialized by `Φ`;
   `HasStructureGroup.isSymplecticTrivializationAlong_trivAt`: for a smooth atlas whose
   coordinate changes preserve `σ`, a loop inside one base set is trivialized by that chart;
+  `isSymplecticTrivializationAlong_of_trivialization_subtypeVal`: the same for a loop with values
+  in an open set `U` contained in the base set of `Φ`, read as a loop of the base;
   `IsSymplecticTrivializationAlong.coe_diffeomorph_eq_coordChange`: read in another chart, the
   slices of such a trivialization are coordinate changes.
 * `HasStructureGroup.exists_family_coordChange`: along a smooth curve inside one base set of a
@@ -382,6 +384,21 @@ theorem HasStructureGroup.isSymplecticTrivializationAlong_trivAt {σ : SmoothTwo
       fun p ↦ (A.trivAt b).toOpenPartialHomeomorph.symm (γ p.1, p.2) :=
   isSymplecticTrivializationAlong_of_trivialization (hA.isContMDiffCoordChangeMem_trivAt hS b) hγ
     hγp hγb
+
+variable {A} in
+/-- **Loops in an open set inside the base set of a symplectic trivialization.** Let `Φ` be a
+symplectic trivialization over its base set and `U` an open set contained in the base set. Then
+every smooth `1`-periodic loop `γ` in `U` has the symplectic trivialization
+`(t, v) ↦ Φ⁻¹ (γ t, v)` along it, as a loop of the base. -/
+theorem isSymplecticTrivializationAlong_of_trivialization_subtypeVal {σ : SmoothTwoForm IF F}
+    {Φ : Bundle.Trivialization F proj}
+    (hΦ : Φ.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ))
+    {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ Φ.baseSet) {γ : ℝ → U}
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) :
+    A.IsSymplecticTrivializationAlong IM σ (Subtype.val ∘ γ)
+      fun p ↦ Φ.toOpenPartialHomeomorph.symm ((Subtype.val ∘ γ) p.1, p.2) :=
+  isSymplecticTrivializationAlong_of_trivialization hΦ (contMDiff_subtypeVal.comp hγ)
+    (hγp.comp _) (range_subset_iff.2 fun t ↦ hU (γ t).property)
 
 variable {A} in
 omit [IsManifold IF ∞ F] in

@@ -14,6 +14,10 @@ public import Mathlib.Logic.Equiv.PartialEquiv
 A partial equivalence `e` defined on all of `α` has its target as range
 (`PartialEquiv.range_eq_target_of_source_eq_univ`).
 
+If `f` agrees with `g ∘ e` on the source of `e`, then `f ∘ e.symm` agrees with `g` on the target
+of `e` (`PartialEquiv.eqOn_comp_symm_of_eqOn`). Along a chart, this turns a formula for a
+function on the chart's source into one for its reading on the chart's target.
+
 For a partial equivalence `e : PartialEquiv α β` and a function `χ` on `α`, the function
 `χ ∘ e.symm` on `e '' W`, extended by `0` off `e '' W`, takes the value `χ z` at `e z` for each
 `z ∈ W` in the source of `e` (`PartialEquiv.indicator_image_comp_symm_apply_self`), and likewise
@@ -28,11 +32,17 @@ open Set
 
 namespace PartialEquiv
 
-variable {α β M : Type*} [Zero M] (e : PartialEquiv α β)
+variable {α β γ M : Type*} [Zero M] (e : PartialEquiv α β)
 
 /-- A partial equivalence whose source is all of `α` has its target as range. -/
 theorem range_eq_target_of_source_eq_univ (h : e.source = univ) : range e = e.target := by
   rw [← image_univ, ← h, e.image_source_eq_target]
+
+/-- If `f` agrees with `g ∘ e` on the source of `e`, then `f ∘ e.symm` agrees with `g` on the
+target of `e`. -/
+theorem eqOn_comp_symm_of_eqOn {f : α → γ} {g : β → γ} (h : EqOn f (g ∘ e) e.source) :
+    EqOn (f ∘ e.symm) g e.target := fun _ hy ↦ by
+  rw [Function.comp_apply, h (e.map_target hy), Function.comp_apply, e.right_inv hy]
 
 /-- The function `χ ∘ e.symm` on `e '' W`, extended by `0` off `e '' W`, takes the value `χ z`
 at `e z` for each `z ∈ W` in the source of `e`. -/
