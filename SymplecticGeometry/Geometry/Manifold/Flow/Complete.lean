@@ -64,9 +64,9 @@ neighbourhoods by continuity of the flow and the tube lemma
   bounded time interval.
 * `TauCeti.IsCompleteVectorField.of_eqOn_compl`: a `C¹` field that agrees with a complete `C¹`
   field off a compact set is complete.
-* `IsMIntegralCurveOn.lt_sub_of_eqOn_diff`: the time needed to go from `K` out of `U`.
 * `TauCeti.IsCompleteVectorField.subset_of_forall_isMIntegralCurve`: a set whose trajectories
-  stay in `U` for times in `[0, 1]` lies in `U`.
+  stay in `U` for times in `[0, c]`, with `0 ≤ c`, lies in `U`.
+* `IsMIntegralCurveOn.lt_sub_of_eqOn_diff`: the time needed to go from `K` out of `U`.
 * `TauCeti.IsCompleteVectorField.of_eqOn_compl_iUnion`: a `C¹` field that agrees with a complete
   `C¹` field off the union of compact sets `K i ⊆ U i` as above is complete.
 * `TauCeti.eventually_forall_mem_of_eq_zero`: near a zero of a `C¹` field, integral curves stay in
@@ -132,6 +132,19 @@ theorem IsMIntegralCurveOn.exists_mem_of_eqOn_compl [T2Space M] [IsManifold I 1 
   rw [hσb]
   exact hσ.2
 
+/-- If every global integral curve of a complete `C¹` vector field `v` that starts in `K` lies in
+`U` for times in `[0, c]`, where `0 ≤ c`, then `K ⊆ U`: the integral curve through a point of `K`
+lies in `U` at time `0`. -/
+theorem TauCeti.IsCompleteVectorField.subset_of_forall_isMIntegralCurve [T2Space M]
+    [BoundarylessManifold I M] [IsManifold I 1 M] {v : (x : M) → TangentSpace I x}
+    (hv : TauCeti.IsCompleteVectorField v)
+    (hvd : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M))) {K U : Set M}
+    {c : ℝ} (hc : 0 ≤ c)
+    (hvU : ∀ δ : ℝ → M, IsMIntegralCurve δ v → δ 0 ∈ K → ∀ t ∈ Icc (0 : ℝ) c, δ t ∈ U) :
+    K ⊆ U := fun y hy ↦ by
+  obtain ⟨δ, hδ0, hδ⟩ := hv.exists_isMIntegralCurve hvd y
+  exact hδ0 ▸ hvU δ hδ (hδ0 ▸ hy) 0 ⟨le_rfl, hc⟩
+
 /-- Let the vector field `w` agree with the complete `C¹` vector field `v` on `U \ K`, where `K`
 is closed and `U` is open, and let every global integral curve of `v` that starts in `K` stay in
 `U` for times in `[0, c]`. If an integral curve `γ` of `w` on `[a, b]` starts in `K` and ends
@@ -145,9 +158,7 @@ theorem IsMIntegralCurveOn.lt_sub_of_eqOn_diff [T2Space M] [BoundarylessManifold
     (hb : γ b ∉ U) : c < b - a := by
   rcases lt_or_ge c 0 with hc0 | hc0
   · linarith
-  have hKU' : K ⊆ U := fun y hy ↦ by
-    obtain ⟨δ, hδ0, hδ⟩ := hv.exists_isMIntegralCurve hvd y
-    exact hδ0 ▸ hKU δ hδ (hδ0 ▸ hy) 0 ⟨le_rfl, hc0⟩
+  have hKU' : K ⊆ U := hv.subset_of_forall_isMIntegralCurve hvd hc0 hKU
   have hc := hγ.continuousOn
   -- `σ` is the last time in `[a, b]` at which `γ` lies in `K`.
   set A := Icc a b ∩ γ ⁻¹' K
@@ -292,17 +303,6 @@ theorem of_eqOn_compl [CompleteSpace E] {v w : (x : M) → TangentSpace I x}
     IsCompleteVectorField w :=
   hv.of_forall_exists_isCompact hvd hwd fun _ _ ↦ ⟨K, hK, fun _ _ ht ↦ hvw ht⟩
 
-/-- If every global integral curve of a complete `C¹` vector field `v` that starts in `K` lies in
-`U` for times in `[0, 1]`, then `K ⊆ U`: the integral curve through a point of `K` lies in `U` at
-time `0`. -/
-theorem subset_of_forall_isMIntegralCurve [CompleteSpace E] {v : (x : M) → TangentSpace I x}
-    (hv : IsCompleteVectorField v)
-    (hvd : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M))) {K U : Set M}
-    (hvU : ∀ δ : ℝ → M, IsMIntegralCurve δ v → δ 0 ∈ K → ∀ t ∈ Icc (0 : ℝ) 1, δ t ∈ U) :
-    K ⊆ U := fun y hy ↦ by
-  obtain ⟨δ, hδ0, hδ⟩ := hv.exists_isMIntegralCurve hvd y
-  exact hδ0 ▸ hvU δ hδ (hδ0 ▸ hy) 0 ⟨le_rfl, zero_le_one⟩
-
 /-- Let `v` be a complete `C¹` vector field, `U i` pairwise disjoint open sets and `K i` compact
 sets such that every global integral curve of `v` that starts in `K i` stays in `U i` for times in
 `[0, 1]`; in particular `K i ⊆ U i`. Then a `C¹` vector field `w` that agrees with `v` off
@@ -316,7 +316,8 @@ theorem of_eqOn_compl_iUnion [CompleteSpace E] {v w : (x : M) → TangentSpace I
     (hvU : ∀ i, ∀ δ : ℝ → M, IsMIntegralCurve δ v → δ 0 ∈ K i → ∀ t ∈ Icc (0 : ℝ) 1, δ t ∈ U i)
     (hvw : EqOn w v (⋃ i, K i)ᶜ) :
     IsCompleteVectorField w := by
-  have hKU : ∀ i, K i ⊆ U i := fun i ↦ hv.subset_of_forall_isMIntegralCurve hvd (hvU i)
+  have hKU : ∀ i, K i ⊆ U i := fun i ↦
+    hv.subset_of_forall_isMIntegralCurve hvd zero_le_one (hvU i)
   refine hv.of_forall_exists_isCompact hvd hwd fun x T ↦ ?_
   set J := maximalIntegralCurveInterval w x ∩ Icc (-T) T
   set γ := maximalIntegralCurve w x

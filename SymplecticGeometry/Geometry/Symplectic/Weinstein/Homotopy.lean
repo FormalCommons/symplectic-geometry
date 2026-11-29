@@ -760,9 +760,9 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite
   -- The sets `K i` are pairwise disjoint, since `K i ⊆ U i`.
   have hKd : Pairwise (Disjoint on K) := fun i j hij ↦ (hUd hij).mono
     (hW.isCompleteVectorField.subset_of_forall_isMIntegralCurve
-      (hW.contMDiff_field.of_le (by simp)) (hXU i))
+      (hW.contMDiff_field.of_le (by simp)) zero_le_one (hXU i))
     (hW.isCompleteVectorField.subset_of_forall_isMIntegralCurve
-      (hW.contMDiff_field.of_le (by simp)) (hXU j))
+      (hW.contMDiff_field.of_le (by simp)) zero_le_one (hXU j))
   -- The index of the model at each point.
   set c : M → Option ι := fun x ↦ if h : ∃ i, x ∈ K i then some h.choose else none with hc
   have hc_of_mem {i : ι} {x : M} (hx : x ∈ K i) : c x = some i := by
