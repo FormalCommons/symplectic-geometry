@@ -250,20 +250,8 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub [T2Space M]
     rfl
   have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
   -- `Y'` reads in `e` as `Z` near `e p`.
-  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z := by
-    have hV' : ∀ᶠ z in 𝓝 (e p), e.symm z ∈ V := by
-      have := e.continuousAt_symm (e.map_source hpe)
-      rw [ContinuousAt, e.left_inv hpe] at this
-      exact this (V.isOpen.mem_nhds hpV)
-    filter_upwards [hV', e.open_target.mem_nhds (e.map_source hpe)] with z hz hzt
-    have hΦ : IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (fun x : V ↦ e x) ⟨_, hz⟩ :=
-      (TauCeti.isLocalDiffeomorph_subtype_val _).comp
-        (hg := e.isLocalDiffeomorphAt_of_mem_maximalAtlas he (hVe hz))
-    have h := hΦ.mfderiv_apply_mpullback (by simp) Z
-    rw [e.right_inv hzt] at h
-    rw [VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas Y' he₁ hzt,
-      mvfderiv_apply_eq_mfderiv_apply, hY'X' _ hz]
-    exact (TauCeti.Manifold.mfderiv_comp_subtype_val_apply (U := V) (f := e) _).symm.trans h
+  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z :=
+    VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback he₁ hVe Z hY'X' hpV
   -- A field that reads as `Z` near `e p` is gradient-like near `p` for every quadratic model
   -- whose form is a Lyapunov form of `A`.
   have hgl (B : E →L[ℝ] E →L[ℝ] ℝ) (hB : ∀ u v, B u v = B v u) {b : ℝ} (hb : 0 < b)
@@ -288,12 +276,8 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub [T2Space M]
       (hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty hpc) hpV hX's hX'ω
       hY'X' hY'f
   have hW1 : IsWeinsteinStructure ω (Y 1) f := hYW.isWeinsteinStructure 1
-  have hY1e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Y 1) =ᶠ[𝓝 (e p)] Z := by
-    refine EventuallyEq.trans ?_ hY'e
-    have := e.continuousAt_symm (e.map_source hpe)
-    rw [ContinuousAt, e.left_inv hpe] at this
-    filter_upwards [this.eventually hY1.eventually_nhds] with z hz
-    rw [VectorField.mpullback_apply, VectorField.mpullback_apply, hz.self_of_nhds]
+  have hY1e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Y 1) =ᶠ[𝓝 (e p)] Z :=
+    (VectorField.mpullback_symm_eventuallyEq_of_eventuallyEq hpe hY1).trans hY'e
   -- Step 2: the function, with the field `Y 1` fixed.
   set f' : M → ℝ := fun x ↦ f p + Q (e x - e p) (e x - e p) / 2
   have hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f' V := by
@@ -306,13 +290,6 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub [T2Space M]
   -- Glue the two at the barriers of `f`.
   obtain ⟨hH, hHreg⟩ := hYW.trans_of_isRegularValue hFW rfl rfl hF0.symm hW.isGeneralizedMorse
     hW.isProperMap bddAbove_Ioo (fun c hc _ _ ↦ hc) hFreg
-  -- Each time slice of the glued family is one of the first half or one of the second.
-  have hsl (t : unitInterval) : ∃ s,
-      (collaredConcat Y (fun _ ↦ Y 1) t = Y s ∧ collaredConcat (fun _ ↦ f) F t = f) ∨
-        (collaredConcat Y (fun _ ↦ Y 1) t = Y 1 ∧ collaredConcat (fun _ ↦ f) F t = F s) := by
-    simp only [collaredConcat_def]
-    split_ifs
-    exacts [⟨_, .inl ⟨rfl, rfl⟩⟩, ⟨_, .inr ⟨rfl, rfl⟩⟩]
   -- Every field of the family is gradient-like for `f`, so its zeros in `U` are `p`.
   have hzero (s : unitInterval) (x : M) (hx : x ∈ U) (h0 : Y s x = 0) : x = p :=
     hcrit x hx ((hYW.isWeinsteinStructure s).isGradientLike.eq_zero_iff.1 h0)
@@ -321,10 +298,12 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub [T2Space M]
     (collaredConcat_zero _ _).trans hY0, collaredConcat_zero _ _, fun t x hx ↦ ?_,
     fun t x hx h0 ↦ ?_, fun x hx hx' ↦ ?_, ?_, ?_, fun t ↦ ?_, hHreg⟩
   · simpa only [collaredConcat_const] using hH
-  · obtain ⟨s, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := hsl t <;> rw [h1, h2]
-    · exact ⟨hCX s fun h ↦ hx (.inl h), rfl⟩
-    · exact ⟨hCX 1 fun h ↦ hx (.inl h), hFK s x fun h ↦ hx (.inr h)⟩
-  · obtain ⟨s, ⟨h1, -⟩ | ⟨h1, -⟩⟩ := hsl t <;> rw [h1] at h0
+  · constructor
+    · obtain ⟨s, h⟩ | ⟨-, h⟩ := exists_collaredConcat_eq Y (fun _ ↦ Y 1) t <;> rw [h]
+      exacts [hCX s fun h ↦ hx (.inl h), hCX 1 fun h ↦ hx (.inl h)]
+    · obtain ⟨-, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq (fun _ ↦ f) F t <;> rw [h]
+      exact hFK s x fun h ↦ hx (.inr h)
+  · obtain ⟨s, h⟩ | ⟨-, h⟩ := exists_collaredConcat_eq Y (fun _ ↦ Y 1) t <;> rw [h] at h0
     exacts [hzero s x hx h0, hzero 1 x hx h0]
   · rw [collaredConcat_one] at hx'
     exact hzero 1 x hx ((hFW.isWeinsteinStructure 1).isGradientLike.eq_zero_iff.2 hx')
@@ -334,7 +313,7 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub [T2Space M]
     exact hF1
   · rintro _ ⟨x, hx, rfl⟩
     have hxV : x ∈ V := hx.elim (fun h ↦ hCV h) fun h ↦ hKV h
-    obtain ⟨s, ⟨-, h2⟩ | ⟨-, h2⟩⟩ := hsl t <;> rw [h2]
+    obtain ⟨-, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq (fun _ ↦ f) F t <;> rw [h]
     · exact hVf hxV
     · by_cases hxK : x ∈ K
       · exact hFim s ⟨x, hxK, rfl⟩
