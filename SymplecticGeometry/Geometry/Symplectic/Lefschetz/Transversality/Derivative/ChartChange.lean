@@ -488,7 +488,7 @@ theorem norm_flatDelWith_quotientReading_le {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ
   set y := (D.chart k x).symm z
   set τ' := D.chartTransition k y x
   have hzt : z ∈ (D.chart k x).target :=
-    (D.mem_ball_and_mem_chart_target_of_mem_ball hρ₁ hk x hz).2
+    (D.mem_ball_and_mem_chart_target_of_norm_lt hρ₁ hk x (mem_ball_zero_iff.1 hz)).2.2
   -- The transitions `τ` from the chart at `y` and `τ'` back to it.
   have h0 : 0 ∈ (D.chartTransition k x y).source :=
     D.zero_mem_chartTransition_source hk ((D.chart k x).map_target hzt)
@@ -562,7 +562,7 @@ theorem exists_norm_quotientDel_le_norm_quotientDelReading_chart_symm_zero [Deci
   set r₁ := D.reading k x fun y ↦ (s y).2
   set q := D.quotientReading k x s
   obtain ⟨hz₁, hz₀, -⟩ :=
-    D.mem_ball_and_mem_chart_target_of_norm_le hρ₁₀ hk hk1 x hz
+    D.mem_ball_and_mem_chart_target_of_norm_lt hρ₁₀ hk x (hz.trans_lt hk1)
   have hqfun : q = fun w ↦ r₁ w / r₀ w := funext (D.quotientReading_def k x s)
   have hq : ContDiffAt ℝ 1 q z :=
     D.contDiffAt_quotientReading h₀ h₁ (norm_pos_iff.1 (hc.trans_le hc₀))
@@ -644,7 +644,7 @@ theorem exists_norm_fderiv_flatDelWith_quotientReading_zero_sub_le [I.Boundaryle
   have hK : 0 ≤ K := by positivity
   have hKs : (√k)⁻¹ = K := Real.inv_sqrt_eq_rpow _
   obtain ⟨hz₁, hz₀, hzt⟩ :=
-    D.mem_ball_and_mem_chart_target_of_norm_le hρ₁₀ hk hk1 x hz
+    D.mem_ball_and_mem_chart_target_of_norm_lt hρ₁₀ hk x (hz.trans_lt hk1)
   have hy : y ∈ (D.chart k x).source := (D.chart k x).map_target hzt
   have h0 : 0 ∈ τ.source := D.zero_mem_chartTransition_source hk hy
   have hτ0 : τ 0 = z := D.chartTransition_symm_zero hk hzt
@@ -960,7 +960,7 @@ theorem exists_norm_wirtingerDeriv_quotientDel_le [I.Boundaryless] [DecidableEq 
   have hKs : (√k)⁻¹ = K := Real.inv_sqrt_eq_rpow _
   have hw : ‖w‖ = ‖v‖ := e.norm_map v
   obtain ⟨hz₁, hz₀, hzt⟩ :=
-    D.mem_ball_and_mem_chart_target_of_norm_le hρ₁₀ hk hk1 x hz
+    D.mem_ball_and_mem_chart_target_of_norm_lt hρ₁₀ hk x (hz.trans_lt hk1)
   have hy : y ∈ (D.chart k x).source := (D.chart k x).map_target hzt
   have h0 : 0 ∈ τ.source := D.zero_mem_chartTransition_source hk hy
   have hτ0 : τ 0 = z := D.chartTransition_symm_zero hk hzt
@@ -1131,7 +1131,7 @@ theorem exists_le_quotientDelTransversalityQuantity_of_flat [I.Boundaryless] [De
   rw [D.le_quotientDelTransversalityQuantity_iff]
   intro hN w
   obtain ⟨hz₁, -, hzt⟩ :=
-    D.mem_ball_and_mem_chart_target_of_norm_le hρ₁₀ hk hk1 x hz
+    D.mem_ball_and_mem_chart_target_of_norm_lt hρ₁₀ hk x (hz.trans_lt hk1)
   set T := fderiv ℝ (D.chartTransition k x y) 0
   set S := fderiv ℝ (D.chartTransition k y x) z
   have hS : ‖S‖ ≤ √2 := D.norm_fderiv_chartTransition_chart_symm_le hk (hcmp hk x) hzt hz₁
