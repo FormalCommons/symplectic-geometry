@@ -264,15 +264,6 @@ theorem transportBack_apply (t : ℝ) (w : F) :
     IsEhresmannConnection.parallelTransportIn_def, hΦ.symm_apply_diffeomorph,
     Diffeomorph.inv_def]
 
-/-- Transport from time `t` back to time `0` keeps `Φ (t, w)` in the source of the chart at
-`γ 0`. -/
-private theorem parallelTransport_mem_source (t : ℝ) (w : F) :
-    hD.parallelTransport γ t 0 (Φ (t, w)) ∈ (A.trivAt (γ 0)).source := by
-  refine (A.trivAt (γ 0)).mem_source.2 ?_
-  rw [hD.apply_parallelTransport le_top (hA.contMDiff_proj.of_le (by simp)) hfp
-    (hγ.of_le (by simp)) (hΦ.proj_apply t w)]
-  exact A.mem_baseSet_trivAt _
-
 /-- Transport back to time `0` read in `Φ` is jointly smooth in the time and the point. -/
 theorem contMDiff_transportBack :
     ContMDiff (𝓘(ℝ, ℝ).prod IF) IF ∞ fun p : ℝ × F ↦ hΦ.transportBack hD hfp hA hγ p.1 p.2 := by
@@ -280,7 +271,8 @@ theorem contMDiff_transportBack :
     (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) 0).comp_contMDiff
     (contMDiff_fst.prodMk hΦ.contMDiff) fun p ↦ hΦ.proj_apply p.1 p.2
   have he := (hA.contMDiffOn_trivAt (γ 0)).comp_contMDiff hQ fun p ↦
-    hΦ.parallelTransport_mem_source hD hfp hA hγ p.1 p.2
+    hD.parallelTransport_mem_source le_top (hA.contMDiff_proj.of_le (by simp)) hfp
+      (hγ.of_le (by simp)) (hΦ.proj_apply p.1 p.2) (A.mem_baseSet_trivAt _)
   exact ((hΦ.diffeomorph 0 (γ 0) (A.mem_baseSet_trivAt _)).symm.contMDiff.comp
     (contMDiff_snd.comp he)).congr fun p ↦ hΦ.transportBack_apply hD hfp hA hγ p.1 p.2
 
@@ -327,7 +319,9 @@ theorem apply_transportDiffeotopy (p : unitInterval × F) :
       ((A.trivAt (γ 0)) (Φ (0, p.2))).2 := by
     rw [← hΦ.diffeomorph_apply 0 (γ 0) (A.mem_baseSet_trivAt _), ← hk,
       Diffeomorph.apply_symm_apply]
-  have h₁ := hΦ.parallelTransport_mem_source hD hfp hA hγ t w
+  have h₁ : hD.parallelTransport γ t 0 (Φ (t, w)) ∈ (A.trivAt (γ 0)).source :=
+    hD.parallelTransport_mem_source le_top (hA.contMDiff_proj.of_le (by simp)) hfp
+      (hγ.of_le (by simp)) (hΦ.proj_apply t w) (A.mem_baseSet_trivAt _)
   have h₂ := hΦ.mem_source (A.mem_baseSet_trivAt (γ 0)) p.2
   have hy : hD.parallelTransport γ t 0 (Φ (t, w)) = Φ (0, p.2) := by
     refine (A.trivAt (γ 0)).toOpenPartialHomeomorph.injOn h₁ h₂ (Prod.ext ?_ hk')

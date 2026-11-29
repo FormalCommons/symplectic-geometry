@@ -529,7 +529,7 @@ theorem exists_eqOn_bridgeLeaf_struweShape (hδ : 0 < δ) {η t : ℝ} {G : ℝ 
   rw [bridgeLeaf_def, hS]
   refine (hS' ⟨hr.1, hr.2.trans_le (min_le_left _ _)⟩).trans ?_
   beta_reduce
-  rw [add_comm, ← struweShape_add, add_zero]
+  rw [add_comm, ← struweShape_eq_add_struweShape_zero]
 
 /-- **Far out a bridge leaf is the standard leaf.** Let `δ > 0`, `0 < η ≤ δ`, `r ≥ δ` and
 `t + 2 δ ≤ 6 r`. If `G r = √(64 r² + ℓ²)`, then the bridge leaf of width `η` of `G` and the
