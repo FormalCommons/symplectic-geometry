@@ -148,6 +148,7 @@ theorem polyBadParameterNumerator_def (c : ℝ) (s : ℂ) (a : σ → ℂ) (P₀
         (cramer (of (polyBadParameterMatrix c s)) (polyBadParameterRhs c s a P₀ P₁ P₂))
         (readW X) := (rfl)
 
+/-- The denominator `polyBadParameterDenom c s` has total degree at most `7 n + 2`, `n = card σ`. -/
 theorem totalDegree_polyBadParameterDenom_le (c : ℝ) (s : ℂ) :
     (polyBadParameterDenom c s : MvPolynomial (BadParameterChartVar k) ℂ).totalDegree ≤
       7 * Fintype.card σ + 2 := by
@@ -157,6 +158,9 @@ theorem totalDegree_polyBadParameterDenom_le (c : ℝ) (s : ℂ) :
   exact add_le_add (totalDegree_polyOneSubMulNormSq_le c)
     (totalDegree_det_le fun i j ↦ totalDegree_polyBadParameterMatrix_le c s i j)
 
+/-- If `P₀`, the `P₁ i` and the `P₂ i j` have total degree at most `d`, each numerator
+`polyBadParameterNumerator c s a P₀ P₁ P₂ e'` has total degree at most `8 (n + 1) (d + 1)`,
+`n = card σ`. -/
 theorem totalDegree_polyBadParameterNumerator_le {d : ℕ} (c : ℝ) (s : ℂ) (a : σ → ℂ)
     {P₀ : MvPolynomial σ ℂ} {P₁ : σ → MvPolynomial σ ℂ} {P₂ : σ → σ → MvPolynomial σ ℂ}
     (h₀ : P₀.totalDegree ≤ d) (h₁ : ∀ i, (P₁ i).totalDegree ≤ d)
