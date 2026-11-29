@@ -68,7 +68,7 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   norm of the derivative of the reading of `∂ s` in the direction `b` plus `‖b‖` times the norm
   of its value. Differentiating the complex linearity of the model `∂` at `0`, where the
   structure is `J₀`, bounds its failure to be complex linear for `J₀`
-  (`SymplecticGeometry.mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add`).
+  (`SymplecticGeometry.mul_norm_le_norm_stdFrameCoords_add`).
 * `SymplecticGeometry.RescaledUnitaryCharts.delTransversalityQuantity`: for
   `u = D.delReading k x s`, the larger of `‖u 0‖` and the reciprocal of the least norm of a right
   inverse of `fderiv ℝ u 0` (`ContinuousLinearMap.maxNormInvRightInverseNorm`), and
@@ -391,7 +391,7 @@ most `K` times `‖d(D.delReading k x s)_0 b‖ + ‖D.delReading k x s 0‖ * �
 The model `∂` is complex linear for `J_x` near `0`, and `J_x 0 = J₀`; differentiating this at `0`
 shows that its derivative fails to be complex linear for `J₀` by at most a multiple of its value
 at `0`, so its norm is controlled by its values on the vectors `e_i`
-(`SymplecticGeometry.mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add`). -/
+(`SymplecticGeometry.mul_norm_le_norm_stdFrameCoords_add`). -/
 theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ {k : ℕ}, k₀ ≤ k → k ≠ 0 → ∀ (x : M) (s : Π y, PowerBundle P k y),
       ContDiffAt ℝ 2 (D.reading k x s) 0 → ∀ b : StdSpace ι,
@@ -432,14 +432,13 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
   have hdiff : L ∘L J₀ - Complex.I • L = -((ℓ 0).comp (fderiv ℝ Jy 0 b)) := by
     rw [← hder]
     abel
-  have hmain := mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add
+  have hmain := mul_norm_le_norm_stdFrameCoords_add
     stdComplexStructureCLM_comp_self L
   rw [sub_self, norm_zero, sub_zero, one_mul] at hmain
   -- The vector `(L e_i)ᵢ` is the derivative of the reading of `∂ s` in the direction `b`.
-  have hvec : (WithLp.toLp 2 fun i ↦ L (complexToRealEuclideanIsometry ι
-      (EuclideanSpace.single i 1)) : EuclideanSpace ℂ ι) = fderiv ℝ (D.delReading k x s) 0 b := by
-    rw [delReading_def, ((stdFrameCoords ι).hasFDerivAt.comp 0 hℓd.hasFDerivAt).fderiv,
-      ContinuousLinearMap.comp_apply, stdFrameCoords_apply]
+  have hvec : stdFrameCoords ι ℂ L = fderiv ℝ (D.delReading k x s) 0 b := by
+    rw [delReading_def, ((stdFrameCoords ι ℂ).hasFDerivAt.comp 0 hℓd.hasFDerivAt).fderiv,
+      ContinuousLinearMap.comp_apply]
   have hJ' : ‖fderiv ℝ Jy 0‖ ≤ B := by
     refine (D.norm_fderiv_chartPushforward_le hk x h0b).trans ?_
     calc D.bound 1 * (√k)⁻¹ ≤ |D.bound 1| * (√k)⁻¹ := by gcongr; exact le_abs_self _
