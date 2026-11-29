@@ -687,7 +687,7 @@ theorem curvatureIn_eq_snd_sum_curvature
   have hproj : ContMDiff IM IB ∞ proj := hA.contMDiff_proj
   -- The points over which `Φ` is a chart.
   have hU : e.source ∩ proj ⁻¹' (chartAt HB b₀).source ∈ 𝓝 x :=
-    inter_mem (e.open_source.mem_nhds hxe) ((hproj.continuous.continuousAt).preimage_mem_nhds
+    inter_mem (e.open_source.mem_nhds hxe) (A.continuous_proj.continuousAt.preimage_mem_nhds
       ((chartAt HB b₀).open_source.mem_nhds (by rw [hpx]; exact hb₀)))
   have hΦ (z : M) (hz : z ∈ e.source ∩ proj ⁻¹' (chartAt HB b₀).source) :
       ContMDiffAt IM (𝓘(ℝ, EB).prod IF) 2 Φ z ∧
