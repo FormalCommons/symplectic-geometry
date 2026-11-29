@@ -820,7 +820,7 @@ omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [IB.Boundaryless]
   [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] in
 /-- The inclusion of the disc bundle `discBundleOpens Q k`, read in the total space of
 `PowerBundle Q k` through `TauCeti.ManifoldTotalSpace.homeomorph`, has an invertible derivative at
-every point: it is a local diffeomorphism. -/
+every point. -/
 theorem isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal (x : discBundleOpens Q k) :
     (mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k))
       ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm ∘ Subtype.val)
