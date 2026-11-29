@@ -23,7 +23,7 @@ import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
 import TauCeti.Topology.Maps.Proper.Basic
 import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
-import TauCeti.Geometry.Manifold.ContMDiff.Curve
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 
 /-!
 # Trivializations of bundles across bands of a function
@@ -96,7 +96,7 @@ homotopy `SymplecticGeometry.CoordinateDisc.exists_contMDiffOn_radial_homotopy` 
 loop read on one circle of the collar, Smale's theorem in the form
 `SymplecticGeometry.exists_contMDiff_homotopy_mul_rotationLoop` brings that loop to a rotation
 loop, and Tau Ceti's `TauCeti.curveConcat` joins the two homotopies. Both rest at their common
-end near the junction, so the concatenation stays smooth.
+end near the junction, so the concatenation stays smooth (`ContMDiffOn.curveConcat`).
 
 ## Main results
 
@@ -685,34 +685,26 @@ theorem CoordinateDisc.exists_contMDiffOn_homotopy_mul_rotationLoop {S : Type}
         (fun p : (ℝ × AddCircle (1 : ℝ)) × OnePoint ℂ ↦ j (h₂ p.1.1 p.1.2) p.2)) :
       ContMDiffOn ((𝓘(ℝ, ℝ).prod IM).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
         (fun p : (ℝ × S) × OnePoint ℂ ↦ j (h p.1.1 p.1.2) p.2) ((univ ×ˢ A) ×ˢ univ) := by
-    have hF₁ : ContMDiffOn ((𝓘(ℝ, ℝ).prod IM).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
-        (fun p : (ℝ × S) × OnePoint ℂ ↦ j (h₁ (3 * p.1.1) p.1.2) p.2) ((univ ×ˢ A) ×ˢ univ) :=
-      hj₁.comp ((((contDiff_const.mul contDiff_id).contMDiff.comp
-        (contMDiff_fst.comp contMDiff_fst)).prodMk (contMDiff_snd.comp contMDiff_fst)).prodMk
-          contMDiff_snd).contMDiffOn fun p hp ↦ ⟨⟨trivial, hp.1.2⟩, trivial⟩
-    have hF₂ : ContMDiffOn ((𝓘(ℝ, ℝ).prod IM).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
-        (fun p : (ℝ × S) × OnePoint ℂ ↦ j (h₂ (s (3 * p.1.1 - 2)) (φ.angle p.1.2)) p.2)
-        ((univ ×ˢ A) ×ˢ univ) :=
-      hj₂.comp_contMDiffOn (((((hs.comp ((contDiff_const.mul contDiff_id).sub
-        contDiff_const)).contMDiff.comp (contMDiff_fst.comp contMDiff_fst)).contMDiffOn).prodMk
-          (hθ.comp (contMDiff_snd.comp contMDiff_fst).contMDiffOn
-            fun p (hp : p ∈ (univ ×ˢ A) ×ˢ univ) ↦ hp.1.2)).prodMk contMDiffOn_snd)
-    have hV₁ : ContMDiffOn ((𝓘(ℝ, ℝ).prod IM).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
-        (fun p : (ℝ × S) × OnePoint ℂ ↦ j (h p.1.1 p.1.2) p.2) ((Iio (2 / 3) ×ˢ A) ×ˢ univ) :=
-      (hF₁.mono (prod_mono (prod_mono (subset_univ _) subset_rfl) subset_rfl)).congr
-        fun p hp ↦ by
-          rw [hh, TauCeti.eqOn_curveConcat_left (hend₁ p.1.2) (hend₂ hp.1.2) hp.1.1]
-    have hV₂ : ContMDiffOn ((𝓘(ℝ, ℝ).prod IM).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
-        (fun p : (ℝ × S) × OnePoint ℂ ↦ j (h p.1.1 p.1.2) p.2) ((Ioi (1 / 3) ×ˢ A) ×ˢ univ) :=
-      (hF₂.mono (prod_mono (prod_mono (subset_univ _) subset_rfl) subset_rfl)).congr
-        fun p hp ↦ by
-          rw [hh, TauCeti.eqOn_curveConcat_right (hend₁ p.1.2) (hend₂ hp.1.2) hp.1.1]
-    refine (hV₁.union_of_isOpen hV₂ ((isOpen_Iio.prod hAo).prod isOpen_univ)
-      ((isOpen_Ioi.prod hAo).prod isOpen_univ)).mono ?_
-    rintro p ⟨⟨-, hx⟩, -⟩
-    by_cases ht : p.1.1 < 2 / 3
-    · exact Or.inl ⟨⟨ht, hx⟩, trivial⟩
-    · exact Or.inr ⟨⟨show 1 / 3 < p.1.1 by linarith [not_lt.1 ht], hx⟩, trivial⟩
+    -- Read both homotopies as families of curves with parameter `(x, v) ∈ A × OnePoint ℂ`.
+    have hF₁ : ContMDiffOn (𝓘(ℝ, ℝ).prod (IM.prod 𝓘(ℝ, ℂ))) 𝓘(ℝ, ℂ) ∞
+        (fun p : ℝ × S × OnePoint ℂ ↦ j (h₁ p.1 p.2.1) p.2.2) (univ ×ˢ (A ×ˢ univ)) :=
+      hj₁.comp ((contMDiff_fst.prodMk (contMDiff_fst.comp contMDiff_snd)).prodMk
+        (contMDiff_snd.comp contMDiff_snd)).contMDiffOn fun p hp ↦ ⟨⟨trivial, hp.2.1⟩, trivial⟩
+    have hF₂ : ContMDiffOn (𝓘(ℝ, ℝ).prod (IM.prod 𝓘(ℝ, ℂ))) 𝓘(ℝ, ℂ) ∞
+        (fun p : ℝ × S × OnePoint ℂ ↦ j (h₂ (s p.1) (φ.angle p.2.1)) p.2.2)
+        (univ ×ˢ (A ×ˢ univ)) :=
+      hj₂.comp_contMDiffOn (((hs.contMDiff.comp contMDiff_fst).contMDiffOn.prodMk
+        (hθ.comp (contMDiff_fst.comp contMDiff_snd).contMDiffOn
+          fun p (hp : p ∈ univ ×ˢ (A ×ˢ univ)) ↦ hp.2.1)).prodMk
+        (contMDiff_snd.comp contMDiff_snd).contMDiffOn)
+    have hc := ContMDiffOn.curveConcat (H₁ := fun t (q : S × OnePoint ℂ) ↦ j (h₁ t q.1) q.2)
+      (H₂ := fun t q ↦ j (h₂ (s t) (φ.angle q.1)) q.2) (hAo.prod isOpen_univ) hF₁ hF₂
+      (fun q _ t ht ↦ by rw [hend₁ q.1 t ht]) fun q hq t ht ↦ by rw [hend₂ hq.1 t ht]
+    refine (hc.comp ((contMDiff_fst.comp contMDiff_fst).prodMk
+      ((contMDiff_snd.comp contMDiff_fst).prodMk contMDiff_snd)).contMDiffOn
+        fun p (hp : p ∈ (univ ×ˢ A) ×ˢ univ) ↦ ⟨trivial, hp.1.2, trivial⟩).congr fun p _ ↦ ?_
+    rw [hh, TauCeti.apply_curveConcat (fun k ↦ j k p.2)]
+    simp only [Function.comp_apply]
   refine ⟨ε, γ 0, h, hε, key (fun k ↦ k) h₁s h₂s, key (fun k ↦ (k⁻¹ : diffPlus)) ?_ ?_,
     fun x hx ↦ ?_, fun x ↦ ?_⟩
   · simpa only [Subgroup.coe_inv] using h₁s'
