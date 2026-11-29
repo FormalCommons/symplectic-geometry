@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Topology.Maps.Proper.Basic
@@ -103,22 +103,17 @@ theorem exists_trivialization_sublevel_diff [CompactSpace B] (hA : A.IsContMDiff
     (hDfr : ∀ i, ∀ z ∈ frontier (D i), f z ≤ c i) {a b : ℝ} (hab : a ≤ b)
     (hreg : ∀ x ∉ ⋃ i, D i, a ≤ f x → f x ≤ b → mfderiv J 𝓘(ℝ) f x ≠ 0)
     (e : Trivialization Z p) (hae : f ⁻¹' Iic a \ ⋃ i, D i ⊆ e.baseSet)
-    (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
-    (heK : e.CoordChangeMem A K) :
+    (he : e.IsContMDiffCoordChangeMem I J A K) :
     ∃ e' : Trivialization Z p, f ⁻¹' Iic b \ ⋃ i, D i ⊆ e'.baseSet ∧
-      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
-      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
-      e'.CoordChangeMem A K := by
+      e'.IsContMDiffCoordChangeMem I J A K := by
   have hfp : IsProperMap p := A.isProperMap_proj
   have := hfp.compactSpace
   have hW := forall_exists_subset_frontier_lt_iUnion (f := f) hDc hDfr
   have hcompact : IsCompact (f ⁻¹' Icc a b \ ⋃ i, D i) :=
     ((isClosed_Icc.preimage hf.continuous).sdiff (isOpen_iUnion hD)).isCompact
   obtain ⟨φ, hφ, -, -, hmaps⟩ := exists_flow_mapsTo_sublevel_diff hf hab hW hcompact hreg
-  obtain ⟨e', he'base, he', he'_symm, he'K⟩ :=
-    exists_trivialization_flow_preimage hA hAK hK φ hφ (b - a) e he he_symm heK
-  exact ⟨e', fun x hx ↦ he'base ▸ hae (hmaps hx), he', he'_symm, he'K⟩
+  obtain ⟨e', he'base, he'⟩ := exists_trivialization_flow_preimage hA hAK hK φ hφ (b - a) e he
+  exact ⟨e', fun x hx ↦ he'base ▸ hae (hmaps hx), he'⟩
 
 end Band
 
@@ -174,14 +169,10 @@ private theorem exists_trivialization_union_descendingArc [T2Space B]
     (hSf : ∀ x ∈ S, x ∈ ψ.source → f x ≤ c - ε) {b₀ : B}
     (hψA : ψ.source ⊆ (A.trivAt b₀).baseSet) (e : Trivialization Z p) (hSe : S ⊆ e.baseSet)
     (hends : ∀ x ∈ ψ.source, ‖ψ x‖ ^ 2 ≤ ε → ψ x 1 = 0 → f x ≤ c - ε → x ∈ e.baseSet)
-    (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
-    (heK : e.CoordChangeMem A K) :
+    (he : e.IsContMDiffCoordChangeMem I J A K) :
     ∃ e' : Trivialization Z p,
       S ∪ (ψ.source ∩ ψ ⁻¹' {y | ‖y‖ ^ 2 ≤ ε ∧ y 1 = 0}) ⊆ e'.baseSet ∧
-      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
-      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
-      e'.CoordChangeMem A K := by
+      e'.IsContMDiffCoordChangeMem I J A K := by
   have hnorm (y : EuclideanSpace ℝ (Fin 2)) : ‖y‖ ^ 2 = y 0 ^ 2 + y 1 ^ 2 := by
     rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
   have hball {y : EuclideanSpace ℝ (Fin 2)} (hy : y 0 ^ 2 + y 1 ^ 2 ≤ ρ ^ 2) : y ∈ ψ.target :=
@@ -247,10 +238,9 @@ private theorem exists_trivialization_union_descendingArc [T2Space B]
     rcases (hq.1 : q.1 = -1 ∨ q.1 = 1) with h | h <;> rw [h] at hd ⊢
     exacts [(hr₁O (Metric.mem_ball.2 (hd.trans_lt hδr₁))).2,
       (hr₂O (Metric.mem_ball.2 (hd.trans_lt hδr₂))).2]
-  obtain ⟨e', he'S, he', he'_symm, he'K⟩ := exists_trivialization_union_square hA hAK hKc hKp φ
+  obtain ⟨e', he'S, he'⟩ := exists_trivialization_union_square hA hAK hKc hKp φ
     hφ hφ_symm (fun q hq ↦ (hφ_target q).2 (hLsq hq)) (hφ_source ▸ hψA) hSQ e hSe hends' he
-    he_symm heK
-  refine ⟨e', fun x hx ↦ he'S ?_, he', he'_symm, he'K⟩
+  refine ⟨e', fun x hx ↦ he'S ?_, he'⟩
   rcases hx with hx | ⟨hxs, hx0, hx1⟩
   · exact Or.inl hx
   · refine Or.inr ⟨φ x, ⟨?_, ?_⟩, φ.left_inv (hφ_source ▸ hxs)⟩
@@ -283,30 +273,24 @@ theorem exists_trivialization_union_descendingArcs [T2Space B] (hA : A.IsContMDi
     (hfψ : ∀ i, ∀ x ∈ (ψ i).source, f x = c - ψ i x 0 ^ 2 + ψ i x 1 ^ 2) {b : ι → B}
     (hψA : ∀ i, (ψ i).source ⊆ (A.trivAt (b i)).baseSet) (e : Trivialization Z p)
     (hSe : f ⁻¹' Iic (c - ε) \ ⋃ k, D k ⊆ e.baseSet)
-    (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
-    (heK : e.CoordChangeMem A K) :
+    (he : e.IsContMDiffCoordChangeMem I J A K) :
     ∃ e' : Trivialization Z p, (f ⁻¹' Iic (c - ε) \ ⋃ k, D k) ∪
         ⋃ i, (ψ i).source ∩ ψ i ⁻¹' {y | ‖y‖ ^ 2 ≤ ε ∧ y 1 = 0} ⊆ e'.baseSet ∧
-      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
-      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
-      e'.CoordChangeMem A K := by
+      e'.IsContMDiffCoordChangeMem I J A K := by
   classical
   have := Fintype.ofFinite ι
   set S := f ⁻¹' Iic (c - ε) \ ⋃ k, D k
   set arc : ι → Set B := fun i ↦ (ψ i).source ∩ ψ i ⁻¹' {y | ‖y‖ ^ 2 ≤ ε ∧ y 1 = 0}
   -- Add the arcs one at a time.
   suffices h : ∀ s : Finset ι, ∃ e' : Trivialization Z p, S ∪ ⋃ i ∈ s, arc i ⊆ e'.baseSet ∧
-      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
-      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
-      e'.CoordChangeMem A K by
+      e'.IsContMDiffCoordChangeMem I J A K by
     obtain ⟨e', h₁, h₂⟩ := h Finset.univ
     exact ⟨e', fun x hx ↦ h₁ (by simpa using hx), h₂⟩
   intro s
   induction s using Finset.induction_on with
-  | empty => exact ⟨e, by simpa using hSe, he, he_symm, heK⟩
+  | empty => exact ⟨e, by simpa using hSe, he⟩
   | @insert j s hj ih =>
-    obtain ⟨e₁, h₁, he₁, he₁_symm, he₁K⟩ := ih
+    obtain ⟨e₁, h₁, he₁⟩ := ih
     -- A point of `S` or of an earlier arc in the source of `ψ j` lies in `S`.
     have hSf : ∀ x ∈ S ∪ ⋃ i ∈ s, arc i, x ∈ (ψ j).source → f x ≤ c - ε := by
       rintro x (hx | hx) hxj
@@ -317,7 +301,7 @@ theorem exists_trivialization_union_descendingArcs [T2Space B] (hA : A.IsContMDi
         x ∈ e₁.baseSet := fun x hxj _ _ hfx ↦
       h₁ (Or.inl ⟨hfx, by simpa using fun k hk ↦ (hDψ k j).ne_of_mem hk hxj rfl⟩)
     obtain ⟨e₂, h₂, he₂⟩ := exists_trivialization_union_descendingArc hA hAK hKc hKp (ψ j)
-      (hψ j) (hψ_symm j) hε hρ hερ (hρt j) (hfψ j) hSf (hψA j) e₁ h₁ hends he₁ he₁_symm he₁K
+      (hψ j) (hψ_symm j) hε hρ hερ (hρt j) (hfψ j) hSf (hψA j) e₁ h₁ hends he₁
     refine ⟨e₂, fun x hx ↦ h₂ ?_, he₂⟩
     simp only [Finset.mem_insert, iUnion_iUnion_eq_or_left, mem_union] at hx ⊢
     tauto
