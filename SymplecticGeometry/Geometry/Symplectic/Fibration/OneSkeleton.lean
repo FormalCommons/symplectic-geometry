@@ -30,18 +30,41 @@ Restricting `Φ` to a smooth `1`-periodic loop `γ` inside `U` gives the map
 `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong`. So the loops in `U` can all be
 trivialized compatibly, through one trivialization of the fibration over `U`.
 
+The transgression along these trivializations is additive under the loop concatenation
+`SymplecticGeometry.loopConcat`. On `[0, 1/2]` the concatenation of `γ₁` and `γ₂` is `γ₁`
+reparametrized by `β (6 t - 1)`, and on `[1/2, 1]` it is `γ₂` reparametrized by `β (6 t - 4)`,
+where `β = Real.smoothTransition`; each reparametrization runs once from `0` to `1`. The
+integrand of the transgression form at time `t` depends on `t` only through the trivialization
+and its time derivative there, so it scales by the derivative of the reparametrization, and a
+change of variables in each half of the time interval gives the transgression forms along `γ₁`
+and along `γ₂`.
+
 ## Main results
 
 * `TauCeti.MapFiber.Atlas.isSymplecticTrivializationAlong_of_trivialization`: a smooth
   `1`-periodic loop in the base set of a symplectic trivialization `Φ` has the symplectic
   trivialization `(t, v) ↦ Φ⁻¹ (γ t, v)` along it.
+* `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.transgressionForm_loopConcat`: for a
+  map `Θ : B × F → M` that restricts to symplectic trivializations `(t, v) ↦ Θ (γ t, v)` along
+  `γ₁`, `γ₂` and `loopConcat γ₁ γ₂`, the transgression form along the concatenation is the sum
+  of the two others. With `Θ (b, v) = Φ⁻¹ (b, v)` this is the additivity for loops in the base
+  set of `Φ`, since their concatenation lies there (`SymplecticGeometry.range_loopConcat_subset`).
+* `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.loopTransgression_loopConcat`: the
+  same for the loop transgressions `H²(M) → H¹(F)`.
 
 ## Implementation notes
 
-The proof adapts that of
+The proof of `isSymplecticTrivializationAlong_of_trivialization` adapts that of
 `TauCeti.MapFiber.Atlas.HasStructureGroup.isSymplecticTrivializationAlong_trivAt`
 (`Fibration/LoopTrivialization.lean`), for a chart of the atlas, with the coordinate changes of
 `Φ` in place of those between two charts.
+
+The change of variables in the proof of `transgressionForm_loopConcat` follows that of Tau Ceti's
+`TauCeti.rectangleIntegral_comp_prodMap`, for the integrals of two-forms over rectangles: the
+integrand along `Ψ ∘ Prod.map φ id` is the integrand along `Ψ` at `φ t` times `φ' t`, and
+`intervalIntegral.integral_comp_mul_deriv` applies to it. The integrand along `Ψ` is continuous
+in `t` by `TauCeti.IsSmoothForm.continuous_mpullback_prodMk_apply`, applied to the map
+`((s, v), t) ↦ Ψ (s + t, v)`.
 
 ## References
 
@@ -112,6 +135,12 @@ private theorem mfderiv_comp_prodMap_id_apply {Ψ : ℝ × F → M} {φ : ℝ �
   exact congrArg (mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (φ s, v))
     (Prod.ext (mul_comm a φ') (by rw [mfderiv_id]; rfl))
 
+/-- A two-form takes the same value at equal points on the same vectors. -/
+private theorem apply_eq_of_eq (τ : SmoothForm IM M ℝ 2) {x y : M} (h : x = y) (c : Fin 2 → EM) :
+    τ.val x c = τ.val y c := by
+  subst h
+  rfl
+
 /-- For a smooth map `Ψ : ℝ × F → M` and a smooth two-form `τ` on `M`, the value of `τ` on the
 derivatives of `Ψ` at `(s, v)` along `(1, 0)` and `(0, w)` is continuous in `s`. -/
 private theorem continuous_apply_mfderiv_prod {Ψ : ℝ × F → M}
@@ -128,9 +157,6 @@ private theorem continuous_apply_mfderiv_prod {Ψ : ℝ × F → M}
     ((hΨ.of_le (by simp)).comp hT) ((0 : ℝ), v)
     (![(1, 0), (0, w)] : Fin 2 → TangentSpace (𝓘(ℝ, ℝ).prod IF) ((0 : ℝ), v))
   refine h.congr fun s ↦ ?_
-  have key (x y : M) (hxy : x = y) (a : Fin 2 → EM) : τ.val x a = τ.val y a := by
-    subst hxy
-    rfl
   have hd := (hasDerivAt_id' (0 : ℝ)).add_const s
   have hs : (fun x : ℝ ↦ x + s) 0 = s := zero_add s
   have hΨs := (hΨ (s, v)).mdifferentiableAt (by simp)
@@ -139,7 +165,7 @@ private theorem continuous_apply_mfderiv_prod {Ψ : ℝ × F → M}
   refine (mpullback_apply_pair _ _ ((0 : ℝ), v) ((1, 0) : ℝ × EF) ((0, w) : ℝ × EF)).trans ?_
   rw [mfderiv_comp_prodMap_id_apply hd hs hΨs, mfderiv_comp_prodMap_id_apply hd hs hΨs, mul_one,
     mul_zero]
-  exact key _ _ (by simp) _
+  exact apply_eq_of_eq τ (by simp) _
 
 /-- **One half of a loop concatenation.** Let `Ψ` and `Ψ'` be smooth maps `ℝ × F → M` such that
 near every `(t, v)` with `t ∈ (a, b)`, `Ψ'` is the time reparametrization `Ψ ∘ Prod.map φ id` by a
@@ -163,16 +189,15 @@ private theorem integral_apply_mfderiv_prod_eq {Ψ Ψ' : ℝ × F → M}
   have hev := h t ⟨ht.1, lt_of_le_of_ne ht.2 htb⟩
   have hΨt : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Ψ (φ t, v) :=
     (hΨ _).mdifferentiableAt (by simp)
-  have key (x y : M) (hxy : x = y) (c : Fin 2 → EM) : τ.val x c = τ.val y c := by
-    subst hxy
-    rfl
   have hd (c : ℝ × EF) : mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ' (t, v) c =
       mfderiv (𝓘(ℝ, ℝ).prod IF) IM (Ψ ∘ Prod.map φ id) (t, v) c := by
     rw [hev.mfderiv_eq]
+    -- `tangentSpaceCast` is the identity of the model space, by definition; Mathlib states no
+    -- evaluation lemma for it.
     rfl
   rw [hd, hd, mfderiv_comp_prodMap_id_apply (hφ t) rfl hΨt,
     mfderiv_comp_prodMap_id_apply (hφ t) rfl hΨt, mul_zero, mul_one, Function.comp_apply]
-  refine (key _ _ hev.eq_of_nhds _).trans ?_
+  refine (apply_eq_of_eq τ hev.eq_of_nhds _).trans ?_
   generalize mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (φ t, v) = L
   have hL : L (φ' t, 0) = φ' t • L (1, 0) := by
     refine (congrArg L ?_).trans (L.map_smul _ _)

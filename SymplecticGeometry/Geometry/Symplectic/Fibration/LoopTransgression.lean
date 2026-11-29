@@ -50,6 +50,8 @@ forms `dβ` to exact forms, `T (dβ) = -d (h (Ψ^* β))`. So `T` induces a linea
 
 ## Main results
 
+* `IsSymplecticTrivializationAlong.transgressionForm_apply`: the value of the transgression form
+  at `v` on `w` is `∫₀¹ τ (∂ₜ Φ (t, v), ∂_v Φ (t, v) w) dt`.
 * `IsSymplecticTrivializationAlong.transgressionForm_add`,
   `IsSymplecticTrivializationAlong.transgressionForm_smul`: the transgression form is
   additive and homogeneous in `τ`, as a linear map.
