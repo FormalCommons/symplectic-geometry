@@ -1059,7 +1059,7 @@ theorem exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet {p : M}
     rw [Function.comp_apply, Function.comp_apply, (hιπ z hz).2, ← Flow.map_add, sub_add_cancel]
   rw [heq.mvfderiv_eq,
     mvfderiv_comp_apply_of_differentiableAt (M := N) (g := D.π ∘ fun z ↦ hW.flow T (γ z)) hd hh v]
-  exact ((fderiv ℝ _ _).le_opNorm _).trans (mul_le_mul_of_nonneg_right hn (norm_nonneg _))
+  exact (fderiv ℝ _ _).le_of_opNorm_le hn _
 
 /-- **Stable sets are `ι_X ω`-isotropic.** Let `(ω, X, f)` be a Weinstein structure, `p` a
 nondegenerate critical point of `f`, and `γ : N → M` differentiable at `y`, with range in the
