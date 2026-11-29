@@ -523,7 +523,7 @@ theorem contDiff_seeleyExtend {f : ℝ → F} (hf : ContDiffOn ℝ ∞ f (Ici 0)
     hf.comp contDiff_fst.contDiffOn fun p hp ↦ hp.1
   have hg := contDiffOn_seeleyExtend isOpen_univ h
   rw [univ_prod_univ, contDiffOn_univ] at hg
-  exact hg.comp (contDiff_id.prodMk contDiff_const : ContDiff ℝ ∞ fun t : ℝ ↦ (t, (0 : ℝ)))
+  exact hg.comp (contDiff_prodMk_left _ : ContDiff ℝ ∞ fun t : ℝ ↦ (t, (0 : ℝ)))
 
 /-- **Seeley's extension theorem** on `[0, 1]`, with parameters in a convex set with unique
 differentials cut by an open set: if `f` is smooth on `Icc 0 1 ×ˢ (C ∩ O)`, then

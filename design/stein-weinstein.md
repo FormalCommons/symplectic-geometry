@@ -1276,7 +1276,7 @@ containing `ι '' closedBall 0 1`:
       `ℓ ≥ 0`, `η ∈ Ioc 0 (δ / 200)`, `t` with
       `3 * ℓ + 30 * δ ≤ S δ + t` and `δ < r`,
       `r ↦ smoothedMax η (√(64 * r ^ 2 + ℓ ^ 2)) (P t r)` is a convex
-      shape at `r` (`isConvexShapeAt_sqrt`; where `P t` is used it is
+      shape at `r` (`isConvexShapeAt_sqrt_mul_sq_add`; where `P t` is used it is
       above `8 * r - δ`; the two meet only where
       `√(64 * r ^ 2 + ℓ ^ 2) ≥ 3 * ℓ + 29 * δ`, so at `r > 7 * δ / 2`,
       where the slopes are at most `8` and `2`).
@@ -4037,9 +4037,9 @@ stated for any pointwise quantity `Q`, here
   images of the closed unit balls, and `r₁ < 1`. Since `gaussianDel` is
   not invariant under translations, the estimate is applied in the chart
   at each centre, so the net must cover by balls of radius `r₁`. 25h
-  gives that lemma a cover radius `0 < r ≤ 1` as an argument, with the
+  gives that lemma a cover radius `0 < r` as an argument, with the
   same proof (the separation becomes a multiple of `r`), and moves its
-  one use, in `exists_isUniformlyTransverse`, to `r = 1`;
+  one use, in `exists_eventually_forall_le_of_coloring`, to `r = 1`;
 - `exists_correction_del_of_separated`, the counterpart of
   `exists_correction_of_separated`: all centres of one colour at once,
   with `Q` at least `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)`

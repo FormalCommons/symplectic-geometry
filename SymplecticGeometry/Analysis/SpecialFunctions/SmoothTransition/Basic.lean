@@ -352,11 +352,10 @@ theorem sub_sq_div_le_concaveTruncation {a b : ℝ} (hab : a < b) (s : ℝ) :
     field_simp
     ring
   have hm : MonotoneOn g (Set.Ici a) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici a)
-      (fun x _ ↦ (hg x).continuousAt.continuousWithinAt) (fun x _ ↦ (hg x).differentiableAt
-        |>.differentiableWithinAt) fun x hx ↦ ?_
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici a)
+      (fun x _ ↦ (hg x).continuousAt.continuousWithinAt) (fun x _ ↦ (hg x).hasDerivWithinAt)
+      fun x hx ↦ ?_
     rw [interior_Ici] at hx
-    rw [(hg x).deriv]
     have := Real.smoothTransition.le_two_mul (div_nonneg (sub_nonneg.2 (le_of_lt hx)) hba.le)
     linarith
   have := hm Set.self_mem_Ici h h

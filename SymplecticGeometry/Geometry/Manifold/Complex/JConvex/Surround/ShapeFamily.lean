@@ -418,7 +418,7 @@ theorem exists_convexShapeFamily_struweShape_sqrt {γ : ℝ} (hγ : 0 < γ) :
   -- Near the cylinder every leaf is `ℓ` plus `S₀ = struweShape δ K (d K δ)`.
   have hFδ (ℓ : ℝ) : F ℓ δ = ℓ + struweShape δ K (d * K * δ) δ := hFS ℓ δ (by nlinarith)
   have hcont {ℓ : ℝ} (hℓ : ℓ₀ ≤ ℓ) : ContDiffOn ℝ ∞ (F ℓ) (Ioi δ) := fun r hr ↦
-    ((hFs (ℓ, r) ⟨hℓ, hr⟩).comp r (contDiffAt_const.prodMk contDiffAt_id)).contDiffWithinAt
+    (hFs (ℓ, r) ⟨hℓ, hr⟩).uncurry_left.contDiffWithinAt
   have hcontI {ℓ : ℝ} (hℓ : ℓ₀ ≤ ℓ) : ContinuousOn (F ℓ) (Ici δ) := by
     refine continuousOn_Ici_of_eqOn_struweShape hδ (K := K) (c := ℓ + d * K * δ) (by linarith)
       (hcont hℓ).continuousOn (show δ < 3 * K * δ / 4 by nlinarith) fun r hr ↦ ?_
