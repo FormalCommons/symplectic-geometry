@@ -107,8 +107,7 @@ theorem normalClass_mfderiv_discBundlePolar_zero (x : B)
         (discBundlePolar Q k (Φ, 0)) _).symm.trans (mfderiv_comp_apply _
           (contMDiff_subtypeVal.mdifferentiableAt (n := 1) (by simp)) hslice _).symm)
   rw [ContinuousLinearEquiv.eq_symm_apply, hderiv]
-  refine (discBundleZeroSectionNormalEquiv_normalClass_mfderiv
-    ((contMDiff_subtypeVal.mdifferentiableAt (n := 1) (by simp)).comp _ hslice) hline 1).trans ?_
+  refine (discBundleZeroSectionNormalEquiv_normalClass_mfderiv hline 1).trans ?_
   exact (ContinuousLinearMap.toSpanSingleton_apply _ _ _).trans (one_smul ℝ _)
 
 end PowerBundle
