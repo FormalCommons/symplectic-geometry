@@ -39,6 +39,8 @@ which is smooth with onto derivative.
 
 ## Main definitions
 
+* `Bundle.Trivialization.IsContMDiff`: a trivialization is `C^n` when it is `C^n` on its source
+  and its inverse is `C^n` on its target.
 * `Bundle.Trivialization.mfderivFiberInclusionMapEquiv`: the derivative of a fibre inclusion, as
   a continuous linear isomorphism from the tangent space of the model fibre onto the vertical
   space.
@@ -100,14 +102,20 @@ which is smooth with onto derivative.
 * `Bundle.Trivialization.contMDiffOn_compHomeomorphOver` and
   `Bundle.Trivialization.contMDiffOn_compHomeomorphOver_symm`: the pull-back of a smooth
   trivialization along a diffeomorphism of total spaces over a diffeomorphism of bases
-  (`Bundle.Trivialization.compHomeomorphOver`) is smooth, with smooth inverse.
+  (`Bundle.Trivialization.compHomeomorphOver`) is smooth, with smooth inverse; together they give
+  `Bundle.Trivialization.IsContMDiff.compHomeomorphOver`.
 * `Bundle.Trivialization.contMDiffOn_glueOfEqOn` and
   `Bundle.Trivialization.contMDiffOn_glueOfEqOn_symm`: the gluing
   `Bundle.Trivialization.glueOfEqOn` of two trivializations over open sets on whose overlap they
-  agree is `C^n` on its source, with `C^n` inverse on its target, when both pieces are.
+  agree is `C^n` on its source, with `C^n` inverse on its target, when both pieces are; together
+  they give `Bundle.Trivialization.IsContMDiff.glueOfEqOn`.
 * `Bundle.Trivialization.contMDiffOn_restrOpen` and
   `Bundle.Trivialization.contMDiffOn_restrOpen_symm`: so is the restriction
-  `Bundle.Trivialization.restrOpen` of a trivialization to an open set of the base.
+  `Bundle.Trivialization.restrOpen` of a trivialization to an open set of the base
+  (`Bundle.Trivialization.IsContMDiff.restrOpen`).
+* `TauCeti.MapFiber.Atlas.IsContMDiff.isContMDiff_trivAt` and
+  `TauCeti.MapFiber.Atlas.isContMDiff_iff_forall_isContMDiff_trivAt`: an atlas is `C^n` exactly
+  when its charts are `C^n` trivializations.
 * `TauCeti.MapFiber.Atlas.apply_eq_of_mfderiv_eq_zero_of_proj_eq`: over a preconnected model
   fibre, a real function whose derivative vanishes on vertical vectors at every point of a fibre
   takes the same value at any two points of that fibre.
@@ -159,6 +167,38 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
   {EM : Type*} [NormedAddCommGroup EM] [NormedSpace 𝕜 EM] {HM : Type*} [TopologicalSpace HM]
   {IM : ModelWithCorners 𝕜 EM HM} {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
   {proj : M → B} (e e' : Trivialization F proj) {b : B}
+
+/-! ### Trivializations that are smooth with a smooth inverse -/
+
+variable (n IB IF IM) in
+/-- A trivialization `e` of `proj : M → B` with model fibre `F` is `C^n` when it is `C^n` on its
+source and its inverse is `C^n` on its target. -/
+structure IsContMDiff : Prop where
+  /-- The trivialization is `C^n` on its source. -/
+  contMDiffOn : ContMDiffOn IM (IB.prod IF) n e e.source
+  /-- The inverse of the trivialization is `C^n` on its target. -/
+  contMDiffOn_symm : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target
+
+/-- A trivialization is `C^n` exactly when it is `C^n` on its source and its inverse is `C^n` on
+its target. -/
+theorem isContMDiff_iff : e.IsContMDiff n IB IF IM ↔
+    ContMDiffOn IM (IB.prod IF) n e e.source ∧
+      ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target :=
+  ⟨fun h ↦ ⟨h.contMDiffOn, h.contMDiffOn_symm⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
+variable {e}
+
+/-- A `C^n` trivialization is `C^m` for every `m ≤ n`. -/
+theorem IsContMDiff.of_le {m : ℕ∞ω} (he : e.IsContMDiff n IB IF IM) (hmn : m ≤ n) :
+    e.IsContMDiff m IB IF IM :=
+  ⟨he.contMDiffOn.of_le hmn, he.contMDiffOn_symm.of_le hmn⟩
+
+/-- A `C^n` trivialization, `n ≠ 0`, is differentiable with a differentiable inverse. -/
+theorem IsContMDiff.mdifferentiable (he : e.IsContMDiff n IB IF IM) (hn : n ≠ 0) :
+    e.toOpenPartialHomeomorph.MDifferentiable IM (IB.prod IF) :=
+  ⟨he.contMDiffOn.mdifferentiableOn hn, he.contMDiffOn_symm.mdifferentiableOn hn⟩
+
+variable (e)
 
 /-! ### Fibre inclusions -/
 
@@ -462,30 +502,23 @@ theorem contMDiffOn_coordChange_uncurry
 /-- The coordinate change from `e` to `e'` over a point `b` of both base sets, as a `C^n`
 diffeomorphism of the model fibre, when both trivializations are `C^n` with `C^n` inverses.
 Its underlying homeomorphism is `Bundle.Trivialization.coordChangeHomeomorph`. -/
-def coordChangeDiffeomorph (he : ContMDiffOn IM (IB.prod IF) n e e.source)
-    (he_symm : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
-    (he' : ContMDiffOn IM (IB.prod IF) n e' e'.source)
-    (he'_symm : ContMDiffOn (IB.prod IF) IM n e'.toOpenPartialHomeomorph.symm e'.target)
+def coordChangeDiffeomorph (he : e.IsContMDiff n IB IF IM) (he' : e'.IsContMDiff n IB IF IM)
     (hb : b ∈ e.baseSet) (hb' : b ∈ e'.baseSet) : F ≃ₘ^n⟮IF, IF⟯ F where
   toEquiv := (e.coordChangeHomeomorph e' hb hb').toEquiv
-  contMDiff_toFun := e.contMDiff_coordChange e' he_symm he' hb hb'
-  contMDiff_invFun := e'.contMDiff_coordChange e he'_symm he hb' hb
+  contMDiff_toFun := e.contMDiff_coordChange e' he.contMDiffOn_symm he'.contMDiffOn hb hb'
+  contMDiff_invFun := e'.contMDiff_coordChange e he'.contMDiffOn_symm he.contMDiffOn hb' hb
 
-variable (he : ContMDiffOn IM (IB.prod IF) n e e.source)
-  (he_symm : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
-  (he' : ContMDiffOn IM (IB.prod IF) n e' e'.source)
-  (he'_symm : ContMDiffOn (IB.prod IF) IM n e'.toOpenPartialHomeomorph.symm e'.target)
+variable (he : e.IsContMDiff n IB IF IM) (he' : e'.IsContMDiff n IB IF IM)
   (hb : b ∈ e.baseSet) (hb' : b ∈ e'.baseSet)
 
 @[simp]
 theorem coe_coordChangeDiffeomorph :
-    ⇑(e.coordChangeDiffeomorph e' he he_symm he' he'_symm hb hb') = e.coordChange e' b :=
+    ⇑(e.coordChangeDiffeomorph e' he he' hb hb') = e.coordChange e' b :=
   (rfl)
 
 @[simp]
 theorem coordChangeDiffeomorph_symm :
-    (e.coordChangeDiffeomorph e' he he_symm he' he'_symm hb hb').symm =
-      e'.coordChangeDiffeomorph e he' he'_symm he he_symm hb' hb :=
+    (e.coordChangeDiffeomorph e' he he' hb hb').symm = e'.coordChangeDiffeomorph e he' he hb' hb :=
   Diffeomorph.ext fun _ ↦ (rfl)
 
 /-! ### Fibres as manifolds -/
@@ -501,38 +534,36 @@ a `C^n` inverse on its target, and let `b` be a point of its base set. If the fi
 `TauCeti.MapFiber proj b` carries a manifold structure for which its inclusion into `M` is a
 `C^n` embedding, then the fibre coordinate `x ↦ (e x).2` of `e` is a `C^n` diffeomorphism from
 the fibre onto `F`, with inverse `v ↦ e.symm (b, v)`. -/
-def mapFiberDiffeomorph (he : ContMDiffOn IM (IB.prod IF) n e e.source)
-    (he_symm : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
-    (hb : b ∈ e.baseSet)
+def mapFiberDiffeomorph (he : e.IsContMDiff n IB IF IM) (hb : b ∈ e.baseSet)
     (hι : Manifold.IsSmoothEmbedding IZ IM n (Subtype.val : TauCeti.MapFiber proj b → M)) :
     TauCeti.MapFiber proj b ≃ₘ^n⟮IZ, IF⟯ F where
   toFun x := (e x).2
   invFun v := ⟨e.toOpenPartialHomeomorph.symm (b, v), e.proj_symm_apply' hb⟩
   left_inv x := by simpa using (e.mapFiberHomeomorph hb).symm_apply_apply x
   right_inv v := by simpa using (e.mapFiberHomeomorph hb).apply_symm_apply v
-  contMDiff_toFun :=
-    (he.comp_contMDiff hι.contMDiff fun x ↦ e.mem_source.2 (x.property.symm ▸ hb)).snd
+  contMDiff_toFun := (he.contMDiffOn.comp_contMDiff hι.contMDiff fun x ↦
+    e.mem_source.2 (x.property.symm ▸ hb)).snd
   contMDiff_invFun := hι.contMDiff_iff_comp.2 <|
-    (e.contMDiff_fiberInclusionMap he_symm hb).congr fun v ↦
+    (e.contMDiff_fiberInclusionMap he.contMDiffOn_symm hb).congr fun v ↦
       (e.fiberInclusionMap_apply hb v).symm
 
 variable (hι : Manifold.IsSmoothEmbedding IZ IM n (Subtype.val : TauCeti.MapFiber proj b → M))
 
 @[simp]
 theorem mapFiberDiffeomorph_apply (x : TauCeti.MapFiber proj b) :
-    e.mapFiberDiffeomorph he he_symm hb hι x = (e x).2 :=
+    e.mapFiberDiffeomorph he hb hι x = (e x).2 :=
   (rfl)
 
 @[simp]
 theorem mapFiberDiffeomorph_symm_apply (v : F) :
-    (e.mapFiberDiffeomorph he he_symm hb hι).symm v =
+    (e.mapFiberDiffeomorph he hb hι).symm v =
       ⟨e.toOpenPartialHomeomorph.symm (b, v), e.proj_symm_apply' hb⟩ :=
   (rfl)
 
 /-- The homeomorphism underlying `Bundle.Trivialization.mapFiberDiffeomorph` is
 `Bundle.Trivialization.mapFiberHomeomorph`. -/
 theorem toHomeomorph_mapFiberDiffeomorph :
-    (e.mapFiberDiffeomorph he he_symm hb hι).toHomeomorph = e.mapFiberHomeomorph hb :=
+    (e.mapFiberDiffeomorph he hb hι).toHomeomorph = e.mapFiberHomeomorph hb :=
   Homeomorph.ext fun x ↦ (e.mapFiberHomeomorph_apply hb x).symm
 
 end mapFiberDiffeomorph
@@ -772,6 +803,16 @@ theorem contMDiffOn_compHomeomorphOver_symm
     exact e.mem_target.2 hx.1
   · rw [compHomeomorphOver_symm_apply, comp_apply, comp_apply, Prod.map_apply, id]
 
+variable {e} in
+/-- Let `Φ` be a homeomorphism of total spaces over a homeomorphism `ψ` of bases, with `Φ`, `ψ`
+and their inverses all `C^n`. The pull-back along `Φ` of a `C^n` trivialization is `C^n`. -/
+theorem IsContMDiff.compHomeomorphOver (he : e.IsContMDiff n IB IF IM)
+    (hΦ : ContMDiff IM' IM n Φ) (hΦ_symm : ContMDiff IM IM' n Φ.symm) (hψ : ContMDiff IB' IB n ψ)
+    (hψ_symm : ContMDiff IB IB' n ψ.symm) :
+    (e.compHomeomorphOver Φ ψ h).IsContMDiff n IB' IF IM' :=
+  ⟨e.contMDiffOn_compHomeomorphOver h he.contMDiffOn hΦ hψ_symm,
+    e.contMDiffOn_compHomeomorphOver_symm h he.contMDiffOn_symm hΦ_symm hψ⟩
+
 end compHomeomorphOver
 
 /-! ### Gluing over open sets on whose overlap the trivializations agree -/
@@ -808,6 +849,14 @@ theorem contMDiffOn_glueOfEqOn_symm
     (he'.mono fun _ (hq : _ ∈ U' ×ˢ univ) ↦ e'.mem_target.2 (hUe' hq.1)).congr fun _ hq ↦
       glueOfEqOn_symm_apply_of_mem_right e e' hU hU' hUe hUe' heq hq.1⟩
 
+variable {e e'} in
+/-- The gluing of two `C^n` trivializations over open sets on whose overlap they agree is
+`C^n`. -/
+theorem IsContMDiff.glueOfEqOn (he : e.IsContMDiff n IB IF IM) (he' : e'.IsContMDiff n IB IF IM) :
+    (e.glueOfEqOn e' hU hU' hUe hUe' heq).IsContMDiff n IB IF IM :=
+  ⟨e.contMDiffOn_glueOfEqOn e' hU hU' hUe hUe' heq he.contMDiffOn he'.contMDiffOn,
+    e.contMDiffOn_glueOfEqOn_symm e' hU hU' hUe hUe' heq he.contMDiffOn_symm he'.contMDiffOn_symm⟩
+
 end glueOfEqOn
 
 /-! ### Restriction to an open set of the base -/
@@ -829,6 +878,12 @@ theorem contMDiffOn_restrOpen_symm {s : Set B} (hs : IsOpen s)
   rw [coe_restrOpen_symm, restrOpen_target]
   exact he.mono inter_subset_left
 
+variable {e} in
+/-- The restriction of a `C^n` trivialization to an open set of the base is `C^n`. -/
+theorem IsContMDiff.restrOpen (he : e.IsContMDiff n IB IF IM) {s : Set B} (hs : IsOpen s) :
+    (e.restrOpen s hs).IsContMDiff n IB IF IM :=
+  ⟨e.contMDiffOn_restrOpen hs he.contMDiffOn, e.contMDiffOn_restrOpen_symm hs he.contMDiffOn_symm⟩
+
 end Bundle.Trivialization
 
 /-! ### Smooth atlases -/
@@ -844,12 +899,22 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
   {IM : ModelWithCorners 𝕜 EM HM} {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
   {proj : M → B} {A : Atlas F proj}
 
+/-- The trivializations of a `C^n` atlas are `C^n`. -/
+theorem IsContMDiff.isContMDiff_trivAt (hA : A.IsContMDiff n IB IF IM) (b : B) :
+    (A.trivAt b).IsContMDiff n IB IF IM :=
+  ⟨hA.contMDiffOn_trivAt b, hA.contMDiffOn_trivAt_symm b⟩
+
+/-- An atlas is `C^n` exactly when its trivializations are `C^n`. -/
+theorem isContMDiff_iff_forall_isContMDiff_trivAt :
+    A.IsContMDiff n IB IF IM ↔ ∀ b, (A.trivAt b).IsContMDiff n IB IF IM :=
+  ⟨fun hA ↦ hA.isContMDiff_trivAt,
+    fun h ↦ ⟨fun b ↦ (h b).contMDiffOn, fun b ↦ (h b).contMDiffOn_symm⟩⟩
+
 /-- The trivializations of a `C^n` atlas, `n ≠ 0`, are differentiable with differentiable
 inverses. -/
 theorem IsContMDiff.mdifferentiable_trivAt (hA : A.IsContMDiff n IB IF IM) (hn : n ≠ 0)
     (b : B) : (A.trivAt b).toOpenPartialHomeomorph.MDifferentiable IM (IB.prod IF) :=
-  ⟨(hA.contMDiffOn_trivAt b).mdifferentiableOn hn,
-    (hA.contMDiffOn_trivAt_symm b).mdifferentiableOn hn⟩
+  (hA.isContMDiff_trivAt b).mdifferentiable hn
 
 /-- **The dimension count of an atlas.** If `proj : M → B` has a `C^n` atlas with model fibre
 `F`, `n ≠ 0`, `M` is finite-dimensional and has a point, then `dim M = dim B + dim F`: the

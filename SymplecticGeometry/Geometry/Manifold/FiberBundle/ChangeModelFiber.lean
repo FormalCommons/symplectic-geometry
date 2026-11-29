@@ -44,7 +44,8 @@ diffeomorphisms of the model fibre, given as a homeomorphism of `U × F` over `U
 * `Bundle.Trivialization.contMDiffOn_transFiberwiseHomeomorph`,
   `Bundle.Trivialization.contMDiffOn_transFiberwiseHomeomorph_symm`: the same for the change of
   fibre coordinate by a `C^n` family over an open set `U` of the base set, given by a
-  homeomorphism of `U × F` over `U` that is `C^n` with `C^n` inverse.
+  homeomorphism of `U × F` over `U` that is `C^n` with `C^n` inverse; together they give
+  `Bundle.Trivialization.IsContMDiff.transFiberwiseHomeomorph`.
 * `Bundle.Trivialization.coordChangeDiffeomorph_transFiberwiseHomeomorph_symm_left`, `_right`:
   for `Φ (p, v) = (p, χ p v)` with each `χ p` a `C^n` diffeomorphism of `F`, the coordinate
   changes, as diffeomorphisms of `F`, of the trivialization `e` followed by `Φ⁻¹` with another
@@ -211,6 +212,15 @@ theorem contMDiffOn_transFiberwiseHomeomorph_symm
   rw [transFiberwiseHomeomorph_target]
   exact contMDiff_subtype_iff.1 h
 
+/-- Let `e` be a `C^n` trivialization, and `Φ` a homeomorphism of `U × F` over an open set `U`
+of its base set. If `Φ` and its inverse are `C^n`, then `e` followed by `Φ` is `C^n`. -/
+theorem IsContMDiff.transFiberwiseHomeomorph (he : e.IsContMDiff n J IF I)
+    (hΦs : ContMDiff (J.prod IF) (J.prod IF) n Φ)
+    (hΦs_symm : ContMDiff (J.prod IF) (J.prod IF) n Φ.symm) :
+    (e.transFiberwiseHomeomorph hU Φ hΦ).IsContMDiff n J IF I :=
+  ⟨e.contMDiffOn_transFiberwiseHomeomorph hU Φ hΦ he.contMDiffOn hΦs,
+    e.contMDiffOn_transFiberwiseHomeomorph_symm hU Φ hΦ he.contMDiffOn_symm hΦs_symm⟩
+
 /-! In the rest of this section, `Φ (p, v) = (p, χ p v)` for a family `χ` of `C^n`
 diffeomorphisms of `F`, and `e` is followed by the inverse of `Φ`, so that over `b ∈ U` the new
 trivialization reads the fibre coordinate `v` of `e` as `(χ b)⁻¹ v`. -/
@@ -220,19 +230,9 @@ section Family
 variable {Φ} {χ : U → F ≃ₘ^n⟮IF, IF⟯ F} (hχ : ∀ q, Φ q = (q.1, χ q.1 q.2))
 include hχ
 
-variable {e' : Trivialization F f} (he : ContMDiffOn I (J.prod IF) n e e.source)
-  (he_symm : ContMDiffOn (J.prod IF) I n e.toOpenPartialHomeomorph.symm e.target)
-  (he' : ContMDiffOn I (J.prod IF) n e' e'.source)
-  (he'_symm : ContMDiffOn (J.prod IF) I n e'.toOpenPartialHomeomorph.symm e'.target)
-  (hτ : ContMDiffOn I (J.prod IF) n
-    (e.transFiberwiseHomeomorph hU Φ.symm (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hχ))
-    (e.transFiberwiseHomeomorph hU Φ.symm
-      (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hχ)).source)
-  (hτ_symm : ContMDiffOn (J.prod IF) I n
-    (e.transFiberwiseHomeomorph hU Φ.symm
-      (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hχ)).toOpenPartialHomeomorph.symm
-    (e.transFiberwiseHomeomorph hU Φ.symm
-      (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hχ)).target)
+variable {e' : Trivialization F f} (he : e.IsContMDiff n J IF I) (he' : e'.IsContMDiff n J IF I)
+  (hτ : (e.transFiberwiseHomeomorph hU Φ.symm
+    (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hχ)).IsContMDiff n J IF I)
   {b : B} (hb : b ∈ U) (hb' : b ∈ e'.baseSet)
 
 /-- If `Φ (p, v) = (p, χ p v)`, the coordinate change over `b ∈ U` from `e` followed by the
@@ -241,8 +241,8 @@ coordinate change from `e`. -/
 theorem coordChangeDiffeomorph_transFiberwiseHomeomorph_symm_left :
     coordChangeDiffeomorph (b := b)
         (e.transFiberwiseHomeomorph hU Φ.symm (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hχ))
-        e' hτ hτ_symm he' he'_symm (by rwa [transFiberwiseHomeomorph_baseSet]) hb' =
-      (χ ⟨b, hb⟩).trans (e.coordChangeDiffeomorph e' he he_symm he' he'_symm (hU hb) hb') :=
+        e' hτ he' (by rwa [transFiberwiseHomeomorph_baseSet]) hb' =
+      (χ ⟨b, hb⟩).trans (e.coordChangeDiffeomorph e' he he' (hU hb) hb') :=
   Diffeomorph.ext fun v ↦ by
     rw [coe_coordChangeDiffeomorph,
       coordChange_transFiberwiseHomeomorph_symm_left e hU (χ := fun p ↦ (χ p).toHomeomorph)
@@ -255,8 +255,8 @@ is the coordinate change to `e` followed by the inverse of `χ b`. -/
 theorem coordChangeDiffeomorph_transFiberwiseHomeomorph_symm_right :
     e'.coordChangeDiffeomorph (b := b)
         (e.transFiberwiseHomeomorph hU Φ.symm (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hχ))
-        he' he'_symm hτ hτ_symm hb' (by rwa [transFiberwiseHomeomorph_baseSet]) =
-      (e'.coordChangeDiffeomorph e he' he'_symm he he_symm hb' (hU hb)).trans
+        he' hτ hb' (by rwa [transFiberwiseHomeomorph_baseSet]) =
+      (e'.coordChangeDiffeomorph e he' he hb' (hU hb)).trans
         (χ ⟨b, hb⟩).symm :=
   Diffeomorph.ext fun v ↦ by
     rw [coe_coordChangeDiffeomorph,
