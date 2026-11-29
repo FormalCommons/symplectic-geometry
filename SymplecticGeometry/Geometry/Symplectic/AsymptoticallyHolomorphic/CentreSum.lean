@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
 import SymplecticGeometry.Analysis.SpecialFunctions.Gaussian.Basic
-import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
 /-!
 # Sums of sections over a set of centres
@@ -60,7 +59,7 @@ are such families.
 
 public section
 
-open scoped Manifold ContDiff Topology
+open scoped Manifold ContDiff
 open TauCeti Metric Bundle
 
 namespace SymplecticGeometry
@@ -128,7 +127,7 @@ theorem exists_jetNorm_sum_le_mul_sum_of_forall_jetNorm_le {r : ℕ}
   obtain ⟨C, N, c, hc, h⟩ := hF
   refine ⟨max C 0, le_max_right _ _, N, c, hc, ?_⟩
   filter_upwards [h, hs] with k h hs y S δ w hw
-  refine (D.jetNorm_sum_le fun x _ ↦ (hs x y (w x)).of_le (by exact_mod_cast le_top)).trans ?_
+  refine (D.jetNorm_sum_le_of_contDiffAt_infty fun x _ ↦ hs x y (w x)).trans ?_
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun x hx ↦ (h x y (w x)).trans ?_
   have := rescaledDist_nonneg I k x y
@@ -160,10 +159,7 @@ theorem exists_dbarJetNorm_sum_le_mul_sum_of_forall_dbarJetNorm_le {r : ℕ}
   obtain ⟨C, N, c, hc, h⟩ := hF
   refine ⟨max C 0, le_max_right _ _, N, c, hc, ?_⟩
   filter_upwards [h, hs] with k h hs y S δ w hw
-  have hdiff : ∀ x ∈ S, ∀ᶠ z in 𝓝 0, DifferentiableAt ℝ (D.reading k y (F k x (w x))) z :=
-    fun x _ ↦ (hs x y (w x)).1.eventually_differentiableAt (by exact_mod_cast le_top)
-  refine (D.dbarJetNorm_sum_le hdiff fun x _ ↦
-    (hs x y (w x)).2.of_le (by exact_mod_cast le_top)).trans ?_
+  refine (D.dbarJetNorm_sum_le_of_contDiffAt_infty fun x _ ↦ hs x y (w x)).trans ?_
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun x hx ↦ (h x y (w x)).trans ?_
   have := rescaledDist_nonneg I k x y

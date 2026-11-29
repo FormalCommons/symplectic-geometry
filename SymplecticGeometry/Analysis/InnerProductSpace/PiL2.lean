@@ -12,6 +12,7 @@ import Mathlib.Analysis.InnerProductSpace.Dual
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
+import TauCeti.Analysis.InnerProductSpace.Orthonormal.Multilinear
 import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 
 /-!
@@ -69,6 +70,11 @@ is nonzero exactly when one of its coordinates in an orthonormal basis is nonzer
   chart of the nonzero vectors for each `k`; such a `k` exists, and `‖v‖ ≤ √(card ι) * ‖v k‖`.
 * `OrthonormalBasis.toFinset_setOf_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
   orthonormal basis is nonzero iff `x ≠ 0`.
+* `ContinuousLinearMap.opNorm_le_of_norm_apply_single_apply_le`: a linear map between Euclidean
+  spaces whose matrix entries have norm at most `c` has operator norm at most
+  `card ι * card σ * c`, by Tau Ceti's
+  `ContinuousLinearMap.opNorm_le_sum_norm_apply_orthonormalBasis` and
+  `PiLp.norm_le_card_mul_of_norm_apply_le`.
 -/
 
 public section
@@ -293,5 +299,24 @@ theorem toFinset_setOf_repr_ne_zero_nonempty_iff {ι 𝕜 E : Type*} [Fintype ι
   simp [Set.Nonempty]
 
 end OrthonormalBasis
+
+namespace ContinuousLinearMap
+
+/-- A linear map between Euclidean spaces whose matrix entries `L eⱼ i` all have norm at most `c`
+has operator norm at most `card ι * card σ * c`. -/
+theorem opNorm_le_of_norm_apply_single_apply_le {𝕜 ι σ : Type*} [RCLike 𝕜] [Fintype ι]
+    [Fintype σ] [DecidableEq σ] (L : EuclideanSpace 𝕜 σ →L[𝕜] EuclideanSpace 𝕜 ι) {c : ℝ}
+    (h : ∀ i j, ‖L (EuclideanSpace.single j 1) i‖ ≤ c) :
+    ‖L‖ ≤ Fintype.card ι * Fintype.card σ * c := by
+  refine (L.opNorm_le_sum_norm_apply_orthonormalBasis (EuclideanSpace.basisFun σ 𝕜)).trans ?_
+  calc ∑ j, ‖L (EuclideanSpace.basisFun σ 𝕜 j)‖ ≤ ∑ _j : σ, Fintype.card ι * c :=
+        Finset.sum_le_sum fun j _ ↦ by
+          rw [EuclideanSpace.basisFun_apply]
+          exact PiLp.norm_le_card_mul_of_norm_apply_le (h · j)
+    _ = Fintype.card ι * Fintype.card σ * c := by
+        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+        ring
+
+end ContinuousLinearMap
 
 end

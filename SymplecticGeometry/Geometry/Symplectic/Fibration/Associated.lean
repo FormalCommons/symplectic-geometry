@@ -58,6 +58,8 @@ on every fibre: this is Weinstein's construction.
 * `SymplecticGeometry.momentPairing_apply`: `⟨μ, A⟩_{(x, v)}(a, b) = μ(v)(A_x a)`.
 * `SymplecticGeometry.mextDerivₗ_momentPairing_apply`: `d ⟨μ, A⟩` on two tangent vectors, by the
   Leibniz rule.
+* `SymplecticGeometry.mextDerivₗ_momentPairing_apply_eq_zero`: `d ⟨μ, A⟩` vanishes where `μ`
+  vanishes to second order.
 * `SymplecticGeometry.mpullback_prodMap_id_momentPairing`: `⟨μ, A⟩` pulls back along `id × g`
   to `⟨μ ∘ g, A⟩`.
 * `SymplecticGeometry.weinsteinForm_apply`: Weinstein's form in terms of the curvature `F_A`,
@@ -224,6 +226,18 @@ theorem mextDerivₗ_momentPairing_apply (μ : F → Module.Dual ℝ (GroupLieAl
     ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero, h₁, h₂]
   rw [← mvfderiv_clm_apply_const hd, ← mvfderiv_clm_apply_const hd]
   simp only [momentMapCLM_apply]
+
+/-- The exterior derivative `d ⟨μ, A⟩` vanishes at a point `(x, v)` where `μ` vanishes to second
+order: where `μ(v) = 0` and the derivative at `v` of every component `μ_ξ` is zero. -/
+theorem mextDerivₗ_momentPairing_apply_eq_zero (μ : F → Module.Dual ℝ (GroupLieAlgebra IG G))
+    (hμs : ∀ ξ, ContMDiff IF 𝓘(ℝ) ∞ fun v ↦ μ v ξ)
+    (A : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) EG 1) {p : ManifoldTotalSpace G P × F}
+    (hμ : μ p.2 = 0) (hdμ : ∀ ξ, mvfderiv IF (fun v ↦ μ v ξ) p.2 = 0)
+    (w₁ w₂ : TangentSpace ((IB.prod IG).prod IF) p) :
+    (mextDerivₗ ((IB.prod IG).prod IF) 1 (momentPairing μ hμs A)).val p ![w₁, w₂] = 0 := by
+  rw [mextDerivₗ_momentPairing_apply, hdμ (A.val p.1 _), hdμ (A.val p.1 _)]
+  simp only [zero_apply, sub_self, zero_add]
+  exact (DFunLike.congr_fun hμ _).trans (LinearMap.zero_apply _)
 
 /-- **Naturality of the pairing in the fibre**: pulling `⟨μ, A⟩` back along `id × g`, for a
 smooth map `g : F' → F`, gives the pairing `⟨μ ∘ g, A⟩` on `P × F'`. -/

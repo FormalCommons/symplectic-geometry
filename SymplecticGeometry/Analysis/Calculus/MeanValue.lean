@@ -52,6 +52,8 @@ of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
 * `Convex.norm_fderivWithin_sub_le_of_norm_iteratedFDerivWithin_two_le`: on a convex set with
   unique derivatives, a bound `c` on the second derivative within the set makes the derivative
   within the set `c`-Lipschitz there, by the mean value inequality applied to the derivative.
+* `Convex.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le`: in the same way, on a
+  convex set where `f` is `C^(k+1)`, a bound `A` on `D^(k+1) f` makes `D^k f` `A`-Lipschitz.
 
 ## References
 
@@ -231,5 +233,16 @@ theorem Convex.norm_fderivWithin_sub_le_of_norm_iteratedFDerivWithin_two_le {f :
         norm_iteratedFDerivWithin_fderivWithin hs' hz]
       exact hf₂ z hz)
     hx hy
+
+/-- **A bound on the next derivative makes an iterated derivative Lipschitz.** Let `s` be a convex
+set and `f` be `C^(k+1)` at each point of `s`, with `‖D^(k+1) f‖ ≤ A` on `s`. Then the `k`-th
+derivative satisfies `‖D^k f(y) - D^k f(x)‖ ≤ A ‖y - x‖` for all `x, y ∈ s`. -/
+theorem Convex.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le {f : E → F} {s : Set E}
+    {k : ℕ} {A : ℝ} {x y : E} (hs : Convex ℝ s) (hf : ∀ z ∈ s, ContDiffAt ℝ (k + 1) f z)
+    (hA : ∀ z ∈ s, ‖iteratedFDeriv ℝ (k + 1) f z‖ ≤ A) (hx : x ∈ s) (hy : y ∈ s) :
+    ‖iteratedFDeriv ℝ k f y - iteratedFDeriv ℝ k f x‖ ≤ A * ‖y - x‖ :=
+  hs.norm_image_sub_le_of_norm_fderiv_le
+    (fun z hz ↦ (hf z hz).differentiableAt_iteratedFDeriv (by exact_mod_cast k.lt_succ_self))
+    (fun z hz ↦ norm_fderiv_iteratedFDeriv.trans_le (hA z hz)) hx hy
 
 end
