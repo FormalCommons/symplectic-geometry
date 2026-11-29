@@ -1187,7 +1187,7 @@ theorem differentiableAt_smoothedMaxChain (δ : ℝ)
 theorem smoothedMaxChain_le_succ (hδ : 0 < δ) (A : ℕ → ℝ → ℝ) (i : ℕ) (r : ℝ) :
     smoothedMaxChain δ A i r ≤ smoothedMaxChain δ A (i + 1) r := by
   rw [smoothedMaxChain_succ_apply]
-  exact (le_max_left _ _).trans (max_le_smoothedMax hδ _ _)
+  exact le_smoothedMax_left hδ _ _
 
 /-- For `δ > 0`, the chain of smoothed maxima increases at each point. -/
 theorem monotone_smoothedMaxChain (hδ : 0 < δ) (A : ℕ → ℝ → ℝ) (r : ℝ) :
@@ -1201,7 +1201,7 @@ theorem le_smoothedMaxChain (hδ : 0 < δ) (A : ℕ → ℝ → ℝ) (i : ℕ) (
   | zero => rw [smoothedMaxChain_zero]
   | succ i =>
     rw [smoothedMaxChain_succ_apply]
-    exact (le_max_right _ _).trans (max_le_smoothedMax hδ _ _)
+    exact le_smoothedMax_right hδ _ _
 
 /-- For `δ > 0`, the `i`-th member of the chain of smoothed maxima lies above every `A j` with
 `j ≤ i`. -/

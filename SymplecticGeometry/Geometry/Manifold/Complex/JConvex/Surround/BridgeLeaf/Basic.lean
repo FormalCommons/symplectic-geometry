@@ -146,7 +146,7 @@ theorem bridgeLeaf_eq_right {η : ℝ} (hη : 0 < η) {G : ℝ → ℝ} {t r : �
 theorem le_bridgeLeaf_left {η : ℝ} (hη : 0 < η) (G : ℝ → ℝ) (t r : ℝ) :
     G r ≤ bridgeLeaf δ η G t r := by
   rw [bridgeLeaf_def]
-  exact (le_max_left _ _).trans (max_le_smoothedMax hη _ _)
+  exact le_smoothedMax_left hη _ _
 
 /-- For `δ < r` and `G` differentiable at `r`, the slope of the bridge leaf at `r` is at least the
 smaller of the slopes of `G` and of the Struwe/line shape there, whatever the width `η`. -/
@@ -404,7 +404,7 @@ theorem isConvexShapeAt_bridgeLeaf_of_eq_struweShape (hδ : 0 < δ) {ℓ M c₀ 
   · -- Up to `7 δ / 2` both pieces are Struwe's shape plus constants, so the leaf is `G` plus the
     -- constant `smoothedMax η c₀ t - c₀ ≥ 0`.
     have hc : 0 ≤ smoothedMax η c₀ t - c₀ := by
-      linarith [le_max_left c₀ t, max_le_smoothedMax hη₀ c₀ t]
+      linarith [le_smoothedMax_left hη₀ c₀ t]
     refine ((hGc r hr).add_const hc).congr_of_eventuallyEq ?_
     filter_upwards [Ioo_mem_nhds hr hr₇] with x hx
     rw [bridgeLeaf_def, struweLineShape_eq_struweShape hδ ⟨hx.1.le, hx.2.le⟩,
