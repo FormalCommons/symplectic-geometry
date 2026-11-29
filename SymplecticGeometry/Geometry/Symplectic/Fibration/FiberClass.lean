@@ -7,8 +7,12 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivialization
 public import TauCeti.Geometry.Manifold.DeRham.Map
+import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartitionOfUnity
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.DeRham
+import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
 
 /-!
 # Flat families of fibre classes
@@ -52,6 +56,19 @@ transport is the composite (`TauCeti.IsEhresmannConnection.parallelTransportIn_c
 the same concatenation, as in the proof of `TauCeti.exists_contMDiff_curve`, shows that `b'` is
 joined to `b₀` exactly when `b` is.
 
+For a class `c` of degree one, over a σ-compact base, a single smooth one-form `α` on `M`
+represents all these classes at once: its pull-back along each fibre inclusion of a chart of `A`
+is closed, with the fibre class as its class (`IsSymplectic.exists_oneForm_fiberClass`). Each
+point `q` has an open neighbourhood `U q` in the base set of `A.trivAt q` on which the fibre class
+read in `A.trivAt q` is its value at `q`. Pull a closed representative of that value back along
+the fibre coordinate of `A.trivAt q`, and glue these forms with the weights `ρ q ∘ proj` of a
+smooth partition of unity `ρ` of `B` subordinate to `U`
+(`SmoothPartitionOfUnity.isSmoothForm_sum_finsupport_smul`). The weights are constant on a fibre,
+so there `α` pulls back to a combination, with weights summing to one, of pull-backs of the
+representatives along coordinate changes (`TauCeti.mpullback_sum_smul`,
+`TauCeti.mpullback_comp_at`), each closed and in the fibre class by
+`IsSymplectic.fiberClass_coordChange`.
+
 ## Main results
 
 * `IsSymplectic.deRhamCohomology_map_parallelTransportInDiffeomorph_eq`, in the namespace
@@ -62,6 +79,9 @@ joined to `b₀` exactly when `b` is.
   `IsSymplectic.fiberClass_coordChange`.
 * `IsSymplectic.isLocallyConstant_fiberClass`, in the same namespace: in a chart, the class is a
   locally constant function on the base set.
+* `IsSymplectic.exists_oneForm_fiberClass`, in the same namespace: for a class of degree one, a
+  smooth one-form on `M` whose pull-back along every fibre inclusion of the atlas is closed and
+  represents the fibre class.
 * `TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat`: transport along a
   concatenation of two curves, read in trivializations, is the composite of the transports.
 
@@ -377,6 +397,98 @@ theorem IsSymplectic.isLocallyConstant_fiberClass (h : hD.IsSymplectic A σ)
   (IsLocallyConstant.iff_eventually_eq _).2 fun b ↦
     ((continuous_subtypeVal.tendsto b).eventually
       (h.eventually_fiberClass_eq hfp hA hL b₀ c b.property)).mono fun b' hb' ↦ hb' b'.property
+
+/-- **A one-form representing the fibre classes.** Let `D` be a symplectic smooth Ehresmann
+connection on a proper map with a smooth atlas `A`, over a σ-compact base, such that every smooth
+`1`-periodic loop has a symplectic trivialization along it, and let `c` be a class in `H¹_dR(F)`,
+read in the chart `A.trivAt b₀`. Then some smooth one-form `α` on `M` pulls back, along the fibre
+inclusion `v ↦ (A.trivAt p)⁻¹ (b, v)` of every chart `A.trivAt p` over every point `b` of its base
+set, to a closed form whose class is the fibre class `h.fiberClass hfp hA b₀ c p b hb`. -/
+theorem IsSymplectic.exists_oneForm_fiberClass [SigmaCompactSpace B] (h : hD.IsSymplectic A σ)
+    (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM)
+    (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ) (b₀ : B)
+    (c : deRhamCohomology IF F 1) :
+    ∃ α : SmoothForm IM M ℝ 1, ∀ (p b : B) (hb : b ∈ (A.trivAt p).baseSet),
+      ∃ hα : SmoothForm.mpullback ((A.trivAt p).fiberInclusionMap hb)
+          ((A.trivAt p).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm p) hb) α ∈
+          closedForms IF F 1,
+        deRhamCohomology.mk IF 1 ⟨_, hα⟩ = h.fiberClass hfp hA b₀ c p b hb := by
+  classical
+  have hproj := hA.contMDiff_proj
+  -- Around each `q`, an open set `U q` of the base set of `A.trivAt q` on which the fibre class,
+  -- read in `A.trivAt q`, is its value at `q`.
+  have hU (q : B) : ∃ U : Set B, IsOpen U ∧ q ∈ U ∧ U ⊆ (A.trivAt q).baseSet ∧
+      ∀ b (hb : b ∈ (A.trivAt q).baseSet), b ∈ U →
+        h.fiberClass hfp hA b₀ c q b hb =
+          h.fiberClass hfp hA b₀ c q q (A.mem_baseSet_trivAt q) := by
+    obtain ⟨t, ht, hto, hqt⟩ := eventually_nhds_iff.1
+      (h.eventually_fiberClass_eq hfp hA hL b₀ c (A.mem_baseSet_trivAt q))
+    exact ⟨t ∩ (A.trivAt q).baseSet, hto.inter (A.trivAt q).open_baseSet,
+      ⟨hqt, A.mem_baseSet_trivAt q⟩, inter_subset_right, fun b hb hbU ↦ ht b hbU.1 hb⟩
+  choose U hUo hqU hUe hUc using hU
+  obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ U hUo
+    fun q _ ↦ mem_iUnion.2 ⟨q, hqU q⟩
+  -- A closed representative `β q` of the fibre class at `q`, read in `A.trivAt q`, and its
+  -- pull-back `θ q` along the fibre coordinate of `A.trivAt q`.
+  choose β hβ using fun q ↦ deRhamCohomology.mk_surjective IF 1
+    (h.fiberClass hfp hA b₀ c q q (A.mem_baseSet_trivAt q))
+  set θ : B → RoughForm IM M ℝ 1 := fun q ↦
+    TauCeti.mpullback IM IF (fun y ↦ (A.trivAt q y).2) (β q).val.val
+  -- The glued form `α = ∑ q, (ρ q ∘ proj) • θ q`.
+  have hsmooth : IsSmoothForm IM ∞ fun x ↦ ∑ q ∈ ρ.finsupport (proj x), ρ q (proj x) • θ q x :=
+    SmoothPartitionOfUnity.isSmoothForm_sum_finsupport_smul hproj.continuous fun q ↦
+      isSmoothForm_fun_smul_mpullback ((ρ q).contMDiff.comp hproj)
+        ((hUo q).preimage hproj.continuous)
+        ((tsupport_comp_subset_preimage _ hproj.continuous).trans (preimage_mono (hρ q)))
+        (fun x hx ↦ hA.contMDiffAt_snd_trivAt (hUe q hx)) (by simp) (β q).val.isSmoothForm
+  refine ⟨⟨_, hsmooth.mem_smoothBundleForms⟩, fun p b hb ↦ ?_⟩
+  set e := A.trivAt p
+  set j := e.fiberInclusionMap hb
+  have hj : ContMDiff IF IM ∞ j := e.contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm p) hb
+  -- The indices whose weight does not vanish at `b` are charts over `b`.
+  have hmemU (q : B) (hq : q ∈ ρ.finsupport b) : b ∈ U q := hρ.mem_of_mem_finsupport hq
+  have hmem (q : B) (hq : q ∈ ρ.finsupport b) : b ∈ (A.trivAt q).baseSet := hUe q (hmemU q hq)
+  -- The coordinate change from `e` to `A.trivAt q` over `b`, and the pull-back of `β q` along it.
+  let φ (q : B) (hq : b ∈ (A.trivAt q).baseSet) : F ≃ₘ⟮IF, IF⟯ F :=
+    e.coordChangeDiffeomorph (A.trivAt q) (hA.contMDiffOn_trivAt p)
+      (hA.contMDiffOn_trivAt_symm p) (hA.contMDiffOn_trivAt q) (hA.contMDiffOn_trivAt_symm q) hb hq
+  let Ψ (q : B) : closedForms IF F 1 := if hq : b ∈ (A.trivAt q).baseSet then
+    closedForms.mpullback (φ q hq) (φ q hq).contMDiff 1 (β q) else 0
+  have hΨ (q : B) (hq : b ∈ (A.trivAt q).baseSet) :
+      Ψ q = closedForms.mpullback (φ q hq) (φ q hq).contMDiff 1 (β q) := by
+    simp only [Ψ, hq, ↓reduceDIte]
+  -- On the fibre over `b`, the pull-back of `α` is the sum of the `Ψ q` with the weights `ρ q b`.
+  have key : (SmoothForm.mpullback j hj ⟨_, hsmooth.mem_smoothBundleForms⟩).val =
+      ((∑ q ∈ ρ.finsupport b, ρ q b • Ψ q : closedForms IF F 1) : SmoothForm IF F ℝ 1).val := by
+    rw [SmoothForm.coe_mpullback]
+    refine (mpullback_sum_smul (I := IF) (I' := IM) j (fun y ↦ ρ.finsupport (proj y))
+      (fun q y ↦ ρ q (proj y)) θ).trans (funext fun v ↦ ?_)
+    simp only [j, e.proj_fiberInclusionMap hb v, Submodule.coe_sum, Submodule.coe_smul,
+      Finset.sum_apply, Pi.smul_apply]
+    refine Finset.sum_congr rfl fun q hq ↦ ?_
+    rw [hΨ q (hmem q hq), closedForms.coe_mpullback, SmoothForm.coe_mpullback]
+    congr 1
+    -- The coordinate change is the fibre coordinate of `A.trivAt q` along the fibre inclusion.
+    have hcomp : (fun y ↦ (A.trivAt q y).2) ∘ j = ⇑(φ q (hmem q hq)) := funext fun w ↦ by
+      rw [comp_apply, e.fiberInclusionMap_apply hb,
+        Bundle.Trivialization.coe_coordChangeDiffeomorph,
+        ← e.mk_coordChange (A.trivAt q) hb (hmem q hq) w]
+    rw [← hcomp, mpullback_comp_at (hj.mdifferentiableAt (by simp))
+      ((hA.contMDiffAt_snd_trivAt
+        (by rw [e.proj_fiberInclusionMap hb v]; exact hmem q hq)).mdifferentiableAt
+        (by simp))]
+  have hα : SmoothForm.mpullback j hj ⟨_, hsmooth.mem_smoothBundleForms⟩ ∈ closedForms IF F 1 := by
+    rw [Subtype.ext key]
+    exact Submodule.coe_mem _
+  refine ⟨hα, ?_⟩
+  rw [show (⟨_, hα⟩ : closedForms IF F 1) = ∑ q ∈ ρ.finsupport b, ρ q b • Ψ q from
+    Subtype.ext (Subtype.ext key), map_sum]
+  -- Each `Ψ q` has the class of the fibre class at `b`, read in `e`, and the weights sum to `1`.
+  rw [Finset.sum_congr rfl fun q hq ↦ show deRhamCohomology.mk IF 1 (ρ q b • Ψ q) =
+      ρ q b • h.fiberClass hfp hA b₀ c p b hb by
+    rw [map_smul, hΨ q (hmem q hq), ← deRhamCohomology.map_mk, hβ,
+      ← hUc q b (hmem q hq) (hmemU q hq), ← h.fiberClass_coordChange hfp hA b₀ c hb (hmem q hq)],
+    ← Finset.sum_smul, ρ.sum_finsupport b (mem_univ b), one_smul]
 
 end IsEhresmannConnection
 
