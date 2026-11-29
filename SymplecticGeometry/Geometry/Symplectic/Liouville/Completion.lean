@@ -759,7 +759,8 @@ theorem mlieDerivForm_completionField_completionEnd {q : ℝ × (𝓡∂ (n + 1)
       (-fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩))) q
   rw [← mextDerivₗ_apply] at hL
   exact ((h.isLocalDiffeomorphOn_completionEnd ⟨q, hq⟩).mlieDerivForm_apply_eq_iff
-    (by simp) (h.eventually_mpullback_completionEnd_completionForm hq)
+    (by simp) ((h.completionForm.contMDiff _).of_le (by simp))
+    (SmoothForm.mdifferentiableAt _ q) (h.eventually_mpullback_completionEnd_completionForm hq)
     (Manifold.contMDiff_prodVectorField_constVectorField_zero 1 q)
     ((h.contMDiff_completionField _).of_le (by simp))
     (h.eventually_mfderiv_completionEnd_apply hq)).2
@@ -775,7 +776,8 @@ theorem mlieDerivForm_completionField_of_mem {z : h.Completion}
   obtain ⟨p', hp', hpp'⟩ | hpE := hz
   · rw [h.injective_toCompletion hpp'] at hp'
     exact ((h.isLocalDiffeomorphAt_toCompletion hp).mlieDerivForm_apply_eq_iff
-      (by simp) (Filter.Eventually.of_forall h.mpullback_toCompletion_completionForm_apply)
+      (by simp) ((h.completionForm.contMDiff _).of_le (by simp)) (σ.mdifferentiableAt p)
+      (Filter.Eventually.of_forall h.mpullback_toCompletion_completionForm_apply)
       ((h.isOutwardPointingField.contMDiff p).of_le (by simp))
       ((h.contMDiff_completionField _).of_le (by simp))
       (Filter.Eventually.of_forall h.mfderiv_toCompletion_apply)).2

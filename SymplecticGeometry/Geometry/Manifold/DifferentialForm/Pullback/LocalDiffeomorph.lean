@@ -391,20 +391,24 @@ theorem mextDeriv_apply_eq_iff (hf : IsLocalDiffeomorphAt I I' n f x) (hn : 2 �
     mpullback_apply_eq_mpullback_apply_iff
       (hf.isInvertible_mfderiv (lt_of_lt_of_le (by simp) hn).ne').surjective]
 
-/-- Let `f` be a `C^n` local diffeomorphism at `x`, `2 ≤ n`, that pulls the smooth form `σ` back
-to `η` near `x`, and whose differential sends the field `X`, `C¹` at `x`, to the field `Z`, `C¹`
-at `f x`, near `x`. Then `L_Z σ` agrees with a form `ψ` at `f x` exactly when `L_X η` agrees with
-`f^* ψ` at `x`. -/
+/-- Let `f` be a `C^n` local diffeomorphism at `x`, `2 ≤ n`, that pulls a form `σ`, `C¹` at
+`f x`, back near `x` to a form `η` differentiable at `x`, and whose differential sends the field
+`X`, `C¹` at `x`, to the field `Z`, `C¹` at `f x`, near `x`. Then `L_Z σ` agrees with a form `ψ`
+at `f x` exactly when `L_X η` agrees with `f^* ψ` at `x`. -/
 theorem mlieDerivForm_apply_eq_iff (hf : IsLocalDiffeomorphAt I I' n f x) (hn : 2 ≤ n)
-    {σ : SmoothForm I' M' F k} {η : SmoothForm I M F k}
-    (hση : ∀ᶠ y in 𝓝 x, mpullback I I' f σ.val y = η.val y)
+    {σ : RoughForm I' M' F k}
+    (hσ : ContMDiffAt I' (I'.prod 𝓘(ℝ, E' [⋀^Fin k]→L[ℝ] F)) 1
+      (fun y ↦ Bundle.TotalSpace.mk' (E' [⋀^Fin k]→L[ℝ] F) y (σ y)) (f x))
+    {η : RoughForm I M F k}
+    (hη : MDifferentiableAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F))
+      (fun y ↦ Bundle.TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) y (η y)) x)
+    (hση : ∀ᶠ y in 𝓝 x, mpullback I I' f σ y = η y)
     {X : (x : M) → TangentSpace I x} {Z : (y : M') → TangentSpace I' y}
     (hX : ContMDiffAt I I.tangent 1 (T% X) x) (hZ : ContMDiffAt I' I'.tangent 1 (T% Z) (f x))
     (hXZ : ∀ᶠ y in 𝓝 x, mfderiv I I' f y (X y) = Z (f y)) {ψ : RoughForm I' M' F k} :
-    mlieDerivForm Z σ.val (f x) = ψ (f x) ↔ mlieDerivForm X η.val x = mpullback I I' f ψ x := by
-  rw [← mpullback_mlieDerivForm_apply_of_eventually_related (hf.contMDiffAt.of_le hn)
-    ((σ.contMDiff (f x)).of_le (by simp)) (η.mdifferentiableAt x) hση hZ
-    (hX.mdifferentiableAt (by simp)) hXZ,
+    mlieDerivForm Z σ (f x) = ψ (f x) ↔ mlieDerivForm X η x = mpullback I I' f ψ x := by
+  rw [← mpullback_mlieDerivForm_apply_of_eventually_related (hf.contMDiffAt.of_le hn) hσ hη hση
+    hZ (hX.mdifferentiableAt (by simp)) hXZ,
     mpullback_apply_eq_mpullback_apply_iff
       (hf.isInvertible_mfderiv (lt_of_lt_of_le (by simp) hn).ne').surjective]
 
