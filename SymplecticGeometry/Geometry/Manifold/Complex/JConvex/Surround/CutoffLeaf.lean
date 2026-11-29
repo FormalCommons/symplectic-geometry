@@ -382,11 +382,6 @@ theorem cutoffLeaf_eq_mul_cutoffLeaf_one (hδ : 0 < δ) (L b c : ℝ) :
   · congr 1
     field_simp
 
-/-- The square root `√(64 x - 64 y)` of the bottom leaf is `8 √(x - y)`. -/
-theorem sqrt_sixtyFour_mul_sub_sixtyFour_mul (x y : ℝ) :
-    √(64 * x - 64 * y) = 8 * √(x - y) := by
-  rw [← mul_sub, show (64 : ℝ) = 8 ^ 2 by norm_num, sqrt_sq_mul, abs_of_pos (by norm_num)]
-
 /-- Up to `2 δ`, the cutoff leaf is the bottom leaf `√(64 r² - 64 δ²)` raised by `b`. -/
 theorem cutoffLeaf_of_le {L b c r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ) (hr : r ≤ 2 * δ) :
     cutoffLeaf L δ b c r = √(64 * r ^ 2 - 64 * δ ^ 2) + b := by
