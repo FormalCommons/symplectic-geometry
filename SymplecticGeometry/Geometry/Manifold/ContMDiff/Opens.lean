@@ -1,4 +1,5 @@
 /-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The FormalCommons contributors
 -/
@@ -88,7 +89,6 @@ theorem ContMDiff.restrict_opens {n : WithTop ℕ∞} {f : M → N} (hf : ContMD
     {U : Opens M} {W : Opens N} {g : U → W} (hfg : ∀ x, (g x : N) = f x) :
     ContMDiff J I' n g :=
   (TauCeti.ContMDiff.subtypeVal_comp_iff W g).1 ((hf.comp contMDiff_subtypeVal).congr hfg)
-
 
 /-- Let `U` be an open subset of `M` and `g : P × U → N` a map that is `C^n` at `(p, x)`. A map
 `f : P × M → N` with `f (p', x') = g (p', ⟨x', _⟩)` for every `p'` and every `x' ∈ U` is `C^n`
