@@ -58,11 +58,14 @@ The family of Cieliebak and Eliashberg's Proposition 4.27, glued from the famili
   (`SymplecticGeometry.two_div_three_le_deriv_surroundFamily`), and the leaves
   `ℓ ∈ [ℓ₀, ℓₜ]` are above `ℓ₀` at `δ` (`SymplecticGeometry.lt_surroundFamily_self`).
 
-* `SymplecticGeometry.exists_convexShapeFamily_surround` (Proposition 4.27): for `0 < γ` and
-  every small enough `δ > 0`, the glued family with `L` large, `F` and `ℓ₀ = C δ` from
-  `SymplecticGeometry.exists_convexShapeFamily_struweShape_sqrt`, and `ℓₜ = 1`. Its leaves are
+* `SymplecticGeometry.exists_convexShapeFamily_surround` (Proposition 4.27): for `0 < γ`, every
+  `N` and every small enough `δ > 0`, the glued family with `L` large, `F` and `ℓ₀ = C δ` from
+  `SymplecticGeometry.exists_convexShapeFamily_struweShape_sqrt`, with `C ≥ N (3 + L)`, and
+  `ℓₜ = 1`. Its leaves are
   standard from `γ` on once `t₁ + 2 δ ≤ 6 γ`, lie below the top leaf once `2 t₁ + 18 ℓ₀ ≤ 1`,
-  the leaves near the bottom one are standard from `(2 + L) δ` on, and the family is jointly
+  the leaves near the bottom one are standard from `r₀ = (2 + L) δ` on, the leaves whose value at
+  `δ` is at most `N (r₀ + δ) ≤ ℓ₀` are leaves `ℓ < ℓ₀` and have slope at least `2 / 3`, and the
+  family is jointly
   smooth on a neighbourhood of `[-8 δ, ℓ₃] × (δ, ∞)`, with a positive derivative in `ℓ` there,
   for `ℓ₃ = -4 δ`; both bounds on `t₁` hold for small `δ`, as `t₁ ≤ 6 ℓ₀ + (30 + 8 L) δ`
   (`SymplecticGeometry.bridgeHeight_le`).
@@ -545,28 +548,31 @@ theorem lt_surroundFamily_self {ℓₜ : ℝ} (hδ : 0 < δ) (hℓ₀ : 15 * δ 
 
 end surroundFamily
 
-/-- **The surrounding family** (Cieliebak–Eliashberg, Proposition 4.27). For `0 < γ` and every
-small enough `δ > 0` there is a family `χ ℓ`, `ℓ ∈ [-8 δ, 1]`, of shapes over the cylinder of
-radius `δ` such that
+/-- **The surrounding family** (Cieliebak–Eliashberg, Proposition 4.27). For `0 < γ`, every `N`
+and every small enough `δ > 0` there is a family `χ ℓ`, `ℓ ∈ [-8 δ, 1]`, of shapes over the
+cylinder of radius `δ` such that
 * every `r`-derivative `(ℓ, r) ↦ ∂ᵏχ/∂rᵏ (ℓ, r)`, `χ` itself included, is jointly continuous
   on `[-8 δ, 1] × (δ, ∞)`;
 * each leaf `χ ℓ` is smooth on `(δ, ∞)`, continuous and strictly increasing on `[δ, ∞)`, an
   `i`-convex shape at every `r > δ`, and its slope tends to `+∞` at `δ`;
 * the bottom leaf is `χ (-8 δ) r = √(64 r² - 64 δ²)`;
-* every leaf is the standard leaf `√(64 r² + ℓ |ℓ|)` from `γ` on, and, for some `r₀ ∈ (δ, γ)`,
-  every leaf with `ℓ` close to `-8 δ` from above is standard from `r₀` on;
+* every leaf is the standard leaf `√(64 r² + ℓ |ℓ|)` from `γ` on, and, for some `r₀ ∈ (δ, γ)`
+  with `3 δ ≤ r₀`, every leaf with `ℓ` close to `-8 δ` from above is standard from `r₀` on, and
+  every leaf with `χ ℓ δ ≤ N (r₀ + δ)` has slope at least `2 / 3` at every `r > δ`;
 * for some `ℓ₃ ∈ (-8 δ, 0)`, `(ℓ, r) ↦ χ ℓ r` is smooth on a neighbourhood of
   `[-8 δ, ℓ₃] × (δ, ∞)`, and its derivative in `ℓ` is positive on `[-8 δ, ℓ₃] × (δ, ∞)`;
+* on `(δ, 3 δ]` the slope of every leaf is at least the Struwe slope `1 / √(log (r / δ))`;
 * every leaf lies below the top leaf `χ 1` on `(δ, ∞)`, and `1 < χ 1 δ < 1 + γ`.
 
 The family is `SymplecticGeometry.surroundFamily L δ ℓ₀ M F` for a cutoff parameter `L` large
 compared with bounds of the first two derivatives of `smoothTransition`, the family `F`, base
 point `ℓ₀ = C δ` and slope bound `M` of
-`SymplecticGeometry.exists_convexShapeFamily_struweShape_sqrt`, and `δ` so small that
-`2 t₁ + 18 ℓ₀ ≤ 1` and `t₁ + 2 δ ≤ 6 γ` for the height `t₁ = bridgeHeight L δ ℓ₀` of its
-bridge leaves. The leaves near `-8 δ` are standard from `r₀ = (2 + L) δ` on, and the clause on
-the low leaves holds with `ℓ₃ = -4 δ`. -/
-theorem exists_convexShapeFamily_surround {γ : ℝ} (hγ : 0 < γ) :
+`SymplecticGeometry.exists_convexShapeFamily_struweShape_sqrt` for a constant `C` that is at
+least `N (3 + L)`, and `δ` so small that `2 t₁ + 18 ℓ₀ ≤ 1` and `t₁ + 2 δ ≤ 6 γ` for the height
+`t₁ = bridgeHeight L δ ℓ₀` of its bridge leaves. The leaves near `-8 δ` are standard from
+`r₀ = (2 + L) δ` on, and the clause on the low leaves holds with `ℓ₃ = -4 δ`. A leaf with
+`χ ℓ δ ≤ N (r₀ + δ) ≤ ℓ₀` has `ℓ < ℓ₀`, since the leaves `ℓ ≥ ℓ₀` lie above `ℓ₀` at `δ`. -/
+theorem exists_convexShapeFamily_surround {γ : ℝ} (hγ : 0 < γ) (N : ℝ) :
     ∀ᶠ δ in 𝓝[>] 0, ∃ χ : ℝ → ℝ → ℝ,
       (∀ k : ℕ, ContinuousOn (fun q : ℝ × ℝ ↦ iteratedDeriv k (χ q.1) q.2)
         (Icc (-8 * δ) 1 ×ˢ Ioi δ)) ∧
@@ -576,18 +582,25 @@ theorem exists_convexShapeFamily_surround {γ : ℝ} (hγ : 0 < γ) :
       (∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r) ∧
       (∀ r, χ (-8 * δ) r = √(64 * r ^ 2 - 64 * δ ^ 2)) ∧
       (∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, γ ≤ r → χ ℓ r = √(64 * r ^ 2 + ℓ * |ℓ|)) ∧
-      (∃ r₀ ∈ Ioo δ γ, ∀ᶠ ℓ in 𝓝[≥] (-8 * δ), ∀ r, r₀ ≤ r →
-        χ ℓ r = √(64 * r ^ 2 + ℓ * |ℓ|)) ∧
+      (∃ r₀ ∈ Ioo δ γ, 3 * δ ≤ r₀ ∧
+        (∀ᶠ ℓ in 𝓝[≥] (-8 * δ), ∀ r, r₀ ≤ r → χ ℓ r = √(64 * r ^ 2 + ℓ * |ℓ|)) ∧
+        ∀ ℓ ∈ Icc (-8 * δ) 1, χ ℓ δ ≤ N * (r₀ + δ) → ∀ r, δ < r → 2 / 3 ≤ deriv (χ ℓ) r) ∧
       (∃ ℓ₃ ∈ Ioo (-8 * δ) 0,
         (∃ U ∈ 𝓝ˢ (Icc (-8 * δ) ℓ₃ ×ˢ Ioi δ), ContDiffOn ℝ ∞ (Function.uncurry χ) U) ∧
         ∀ ℓ ∈ Icc (-8 * δ) ℓ₃, ∀ r, δ < r → 0 < deriv (fun ℓ' ↦ χ ℓ' r) ℓ) ∧
       (∀ ℓ ∈ Icc (-8 * δ) 1, Tendsto (deriv (χ ℓ)) (𝓝[>] δ) atTop) ∧
+      (∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r ∈ Ioc δ (3 * δ), 1 / √(log (r / δ)) ≤ deriv (χ ℓ) r) ∧
       (∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → χ ℓ r ≤ χ 1 r) ∧
       1 < χ 1 δ ∧ χ 1 δ < 1 + γ := by
   obtain ⟨L, hL⟩ := eventually_isCutoffScale.exists
   have hL₀ : 0 < L := by linarith [hL.one_le]
-  obtain ⟨C, hC, hF⟩ := exists_convexShapeFamily_struweShape_sqrt hγ
-  replace hF := hF C le_rfl
+  obtain ⟨C₀, hC₀, hF⟩ := exists_convexShapeFamily_struweShape_sqrt hγ
+  -- The base point `ℓ₀ = C δ` is raised to at least `N (3 + L) δ`, the height `N (r₀ + δ)` of
+  -- the slope clause, so that every leaf with a lower corner has `ℓ < ℓ₀`.
+  obtain ⟨C, hC₀C, hNC⟩ : ∃ C, C₀ ≤ C ∧ N * (3 + L) ≤ C :=
+    ⟨max C₀ (N * (3 + L)), le_max_left _ _, le_max_right _ _⟩
+  have hC : 24 ≤ C := hC₀.trans hC₀C
+  replace hF := hF C hC₀C
   -- The bounds on `δ`: `(6 C + 32 + 8 L) δ < 6 γ` and `(30 C + 60 + 16 L) δ < 1`.
   have hP : 0 < 6 * C + 32 + 8 * L := by linarith
   have hQ : 0 < 30 * C + 60 + 16 * L := by linarith
@@ -622,11 +635,11 @@ theorem exists_convexShapeFamily_surround {γ : ℝ} (hγ : 0 < γ) :
     fun ℓ h ↦ hF4 ℓ h.1
   refine ⟨surroundFamily L δ ℓ₀ M F, fun k ↦ ?_, fun ℓ hℓ ↦ ?_, fun ℓ hℓ ↦ ?_, fun ℓ hℓ ↦ ?_,
     fun ℓ hℓ r hr ↦ ?_, surroundFamily_neg_eight_mul hδ.le, fun ℓ hℓ r hr ↦ ?_,
-    ⟨(2 + L) * δ, ⟨by nlinarith, by nlinarith⟩, ?_⟩,
+    ⟨(2 + L) * δ, ⟨by nlinarith, by nlinarith⟩, by nlinarith [hL.one_le], ?_, ?_⟩,
     ⟨-4 * δ, ⟨by linarith, by linarith⟩, ⟨_, ?_, contDiffOn_uncurry_surroundFamily_of_neg hδ.le⟩,
       fun ℓ hℓ r hr ↦ deriv_surroundFamily_param_pos hδ.le hr (by linarith [hℓ.1])
         (by linarith [hℓ.2])⟩,
-    fun ℓ hℓ ↦ ?_, fun ℓ hℓ r hr ↦ ?_, ?_⟩
+    fun ℓ hℓ ↦ ?_, fun ℓ hℓ r hr ↦ ?_, fun ℓ hℓ r hr ↦ ?_, ?_⟩
   · exact continuousOn_iteratedDeriv_surroundFamily hL₀ hδ hℓ₀ hM₀ hℓₜ
       (fun q hq ↦ hFs q ⟨hq.1.1, hq.2⟩) (hFc ℓ₀ le_rfl) (hF4 ℓ₀ le_rfl)
       (fun r hr ↦ (hFℓ _ (by linarith) r hr.le).le) (hF4 _ (by linarith)) k
@@ -645,6 +658,16 @@ theorem exists_convexShapeFamily_surround {γ : ℝ} (hγ : 0 < γ) :
     exact hFγ ℓ h.1 r (this.trans hr)
   · filter_upwards [Ico_mem_nhdsGE (by linarith : -8 * δ < 7 * δ)] with ℓ hℓ r hr
     exact surroundFamily_eq_sqrt_of_le hL₀ hδ hℓ.2.le hr
+  · -- A leaf `ℓ ≥ ℓ₀` has its corner above `ℓ₀ ≥ N (r₀ + δ)`, so a lower corner means `ℓ < ℓ₀`.
+    intro ℓ hℓ hχ r hr
+    refine two_div_three_le_deriv_surroundFamily hL hδ hM₀ ⟨hℓ.1, ?_⟩ hr
+    by_contra! h
+    have hN : N * ((2 + L) * δ + δ) ≤ ℓ₀ := by
+      rw [hℓ₀def, show (2 + L) * δ + δ = (3 + L) * δ by ring, ← mul_assoc]
+      exact mul_le_mul_of_nonneg_right hNC hδ.le
+    have := lt_surroundFamily_self (L := L) hδ hℓ₀' hM₀ hℓₜ hFS'
+      (fun ℓ h r hr ↦ (hFℓ ℓ h.1 r hr).le) ⟨h.le, hℓ.2⟩
+    linarith
   · refine ((isOpen_setOf_lt_snd_and_abs_fst_lt δ).inter
       (isOpen_lt continuous_fst continuous_const)).mem_nhdsSet.2 ?_
     rintro ⟨ℓ, r⟩ ⟨hℓ, hr⟩
@@ -652,6 +675,7 @@ theorem exists_convexShapeFamily_surround {γ : ℝ} (hγ : 0 < γ) :
     exact ⟨⟨hr, (abs_of_neg (by linarith [hℓ.2])).trans_lt (by linarith [hℓ.1])⟩,
       show ℓ < 0 by linarith [hℓ.2]⟩
   · exact tendsto_deriv_surroundFamily hL₀.le hδ hℓ₀' hM₀ hℓₜ hFS' hℓ.2
+  · exact one_div_sqrt_log_le_deriv_surroundFamily hL hδ hℓ₀' hM₀ hℓₜ hFS' hℓ hr
   · exact surroundFamily_le_surroundFamily_one hL₀ hδ hℓ₀' hM₀ hsmall (min_le_right _ _)
       (fun r hr ↦ (hFℓ 1 hℓ₀1 r hr.le).le)
       (fun r hr ↦ by rw [hFγ 1 hℓ₀1 r (by rwa [one_mul]), one_pow])
