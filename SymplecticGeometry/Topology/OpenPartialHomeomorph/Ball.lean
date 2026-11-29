@@ -5,11 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Module.RCLike.Real
+public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.LinearAlgebra.Dimension.Basic
+public import Mathlib.Topology.MetricSpace.ProperSpace
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import Mathlib.Topology.OpenPartialHomeomorph.Basic
 import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.Analysis.Normed.Module.RCLike.Real
 import Mathlib.Topology.OpenPartialHomeomorph.Continuity
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
 import TauCeti.Topology.ConnectedComponents
@@ -78,16 +80,15 @@ target of `e` is the image of the closed ball. -/
 theorem closure_symm_image_ball (hρ : ρ ≠ 0) (hc : closedBall c ρ ⊆ e.target) :
     closure (e.symm '' ball c ρ) = e.symm '' closedBall c ρ := by
   rw [← closure_ball c hρ] at hc ⊢
-  exact e.closure_symm_image_of_isCompact
-    ((closure_ball c hρ).symm ▸ isCompact_closedBall c ρ) hc
+  exact e.closure_symm_image_of_isCompact isCompact_closure_ball hc
 
 /-- The frontier of the image under `e.symm` of a ball of nonzero radius whose closure lies in the
 target of `e` is the image of its bounding sphere. -/
 theorem frontier_symm_image_ball (hρ : ρ ≠ 0) (hc : closedBall c ρ ⊆ e.target) :
     frontier (e.symm '' ball c ρ) = e.symm '' sphere c ρ := by
   rw [← closure_ball c hρ] at hc
-  rw [e.frontier_symm_image_of_isCompact isOpen_ball
-    ((closure_ball c hρ).symm ▸ isCompact_closedBall c ρ) hc, frontier_ball c hρ]
+  rw [e.frontier_symm_image_of_isCompact isOpen_ball isCompact_closure_ball hc,
+    frontier_ball c hρ]
 
 /-- In a preconnected space, the complement of the image under `e.symm` of a ball of nonzero
 radius whose closure lies in the target of `e` is preconnected when `dim E ≥ 2`: the image is
