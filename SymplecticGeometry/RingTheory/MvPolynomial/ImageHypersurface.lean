@@ -5,15 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 import Mathlib.Algebra.MvPolynomial.Equiv
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import TauCeti.Algebra.MvPolynomial.Degrees
 import TauCeti.RingTheory.MvPolynomial.Dehomogenization
+import SymplecticGeometry.RingTheory.MvPolynomial.LineRestriction
 import TauCeti.RingTheory.MvPolynomial.Finrank
-import TauCeti.RingTheory.MvPolynomial.LineRestriction
+import TauCeti.RingTheory.MvPolynomial.Homogeneous
 
 /-!
 # Images of polynomial and rational maps lie on hypersurfaces
@@ -41,9 +41,7 @@ vanishes at `(N₀(x) / q(x), …, Nₙ(x) / q(x))` wherever `q(x) ≠ 0`
 needed. The proof homogenizes: the polynomial case, applied to the `n + 2` polynomials
 `T * Nᵢ` and `T * q` in `n + 1` variables, gives a relation `Q`; reading it as a polynomial in
 `T`, every homogeneous component of `Q` vanishes at `(N, q)`
-(`MvPolynomial.coeff_aeval_C_mul_X_eq_aeval`, which extends Tau Ceti's
-`MvPolynomial.coeff_aeval_C_mul_X` to values in an algebra, by the argument of the proof of
-Tau Ceti's `TauCeti.aeval_eq_zero_of_liesOnCone`). Setting the last variable of a nonzero
+(`MvPolynomial.coeff_aeval_C_mul_X_eq_aeval`). Setting the last variable of the top homogeneous
 component to `1` (Tau Ceti's `TauCeti.dehomogenize`) gives the relation for `N / q`.
 
 This is the algebraic step of Auroux's avoidance estimate [Auroux2000], Proposition 2; the
@@ -55,19 +53,6 @@ degree bound is the one that the dimension count gives.
 -/
 
 public section
-
-namespace MvPolynomial
-
-/-- The coefficient of `T ^ k` in `p (v₀ T, …, vₙ T)` is the `k`-th homogeneous component of `p`
-at `v`, for `v` with values in any commutative `R`-algebra `A`. -/
-theorem coeff_aeval_C_mul_X_eq_aeval {R A ι : Type*} [CommSemiring R] [CommSemiring A]
-    [Algebra R A] (p : MvPolynomial ι R) (v : ι → A) (k : ℕ) :
-    (aeval (fun i ↦ Polynomial.C (v i) * Polynomial.X) p).coeff k =
-      aeval v (homogeneousComponent k p) := by
-  have h := coeff_aeval_C_mul_X (p.map (algebraMap R A)) v k
-  rwa [aeval_map_algebraMap, ← map_homogeneousComponent, eval_map, ← aeval_def] at h
-
-end MvPolynomial
 
 namespace SymplecticGeometry
 
@@ -165,18 +150,15 @@ theorem exists_mvPolynomial_ne_zero_eval_div_eq_zero
         ext i : 1; simp [optionEquivLeft_X_some]
       simpa [optionEquivLeft_X_none] using congrArg (· (y j)) h
     rw [← coeff_aeval_C_mul_X_eq_aeval, ← hT, hQ, map_zero, Polynomial.coeff_zero]
-  obtain ⟨k, hk⟩ : ∃ k, homogeneousComponent k Q ≠ 0 := by
-    by_contra! h
-    exact hQ0 (by rw [← sum_homogeneousComponent Q]; simp [h])
+  -- Set the last variable of the top homogeneous component to `1`.
+  set k := Q.totalDegree
+  have hk := homogeneousComponent_totalDegree_ne_zero Q hQ0
   have hkh := homogeneousComponent_isHomogeneous k Q
-  -- Set the last variable of that component to `1`.
   refine ⟨rename e.symm (TauCeti.dehomogenize (Fin.last m) (homogeneousComponent k Q)),
     (rename_injective _ e.symm.injective).ne_iff.2
       (TauCeti.dehomogenize_ne_zero_of_isHomogeneous _ hkh hk), ?_, fun x hx ↦ ?_⟩
   · refine (totalDegree_rename_le _ _).trans <| (TauCeti.totalDegree_dehomogenize_le _ _).trans ?_
-    have hkQ : k ≤ Q.totalDegree :=
-      le_of_not_gt fun h ↦ hk (homogeneousComponent_eq_zero k Q h)
-    refine hkh.totalDegree_le.trans <| hkQ.trans ?_
+    refine hkh.totalDegree_le.trans ?_
     simpa [Fintype.card_option] using hQd
   · have hb : eval x (y (Fin.last m)) ≠ 0 := by simpa [y] using hx
     have hfun : (fun i ↦ eval x (N i) / eval x q) ∘ e.symm =
@@ -184,8 +166,8 @@ theorem exists_mvPolynomial_ne_zero_eval_div_eq_zero
       ext j; simp [y]
     have hev : eval (fun j ↦ eval x (y j)) (homogeneousComponent k Q) =
         eval x (aeval y (homogeneousComponent k Q)) := by
-      simpa [coe_aeval_eq_eval] using
-        (comp_aeval_apply (f := y) (aeval x) (homogeneousComponent k Q)).symm
+      rw [aeval_def, algebraMap_eq]
+      exact eval_assoc y x _
     rw [eval_rename, hfun,
       TauCeti.eval_dehomogenize_div (Fin.last m) hkh (fun j ↦ eval x (y j)) hb, hev, hcomp,
       map_zero, mul_zero]
