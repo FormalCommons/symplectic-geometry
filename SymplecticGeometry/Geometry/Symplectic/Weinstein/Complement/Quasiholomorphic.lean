@@ -14,6 +14,10 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.BoundedSMul
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Log
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Primitive
+public import TauCeti.Geometry.Symplectic.Liouville.VectorField
+public import TauCeti.Geometry.Symplectic.Manifold.Flat
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # Quasiholomorphic sections
@@ -40,6 +44,11 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
 ## Main definitions
 
 * `SymplecticGeometry.IsQuasiholomorphic`: `κ`-quasiholomorphic sections of `PowerBundle P k`.
+* `SymplecticGeometry.zeroSetLiouvilleField`: for a nondegenerate two-form `σ` and a smooth
+  section `s`, the smooth vector field `Z` on the open set where `s` does not vanish with
+  `ι_Z σ = λ_s`, for the primitive `λ_s = SymplecticGeometry.zeroSetPrimitive α k hα hs`
+  (`Weinstein/Complement/Liouville/Primitive.lean`). It is
+  `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` of the restriction of `σ`, inverted.
 
 ## Main results
 
@@ -67,6 +76,20 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
   `‖dφ_x + β_x ∘ J x‖ ≤ κ ‖dφ_x - β_x ∘ J x‖`, and
   `one_sub_sq_mul_le_real_inner_neg_of_norm_add_le_mul_norm_sub`, applied to the dual vectors
   (`InnerProductSpace.toDual` is an isometry), gives the estimate.
+* `SymplecticGeometry.interior_zeroSetLiouvilleField` and
+  `SymplecticGeometry.eval₂_zeroSetLiouvilleField`: `ι_Z σ = λ_s`, and its value
+  `σ_x(Z x, v) = -(2πk)⁻¹ β_x v`.
+* `SymplecticGeometry.isLiouvilleVectorField_zeroSetLiouvilleField`: Giroux's Lemma 12, first
+  part. If the curvature of `α` is `-(2π) σ` and `k ≠ 0`, then `Z` is a Liouville vector field
+  of the restriction of `σ`, by `TauCeti.isLiouvilleVectorField_mextDeriv_of_interior_eq` and
+  `dλ_s = σ` (`SymplecticGeometry.mextDeriv_zeroSetPrimitive`).
+* `SymplecticGeometry.IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField`:
+  Giroux's Lemma 12, second part, at each point `x` where `s x ≠ 0` and the metric is
+  `2πk σ(·, J ·)`: `(1 - κ²) / (2 (1 + κ²)) (‖Z x‖² + ‖dφ_x‖²) ≤ dφ_x (Z x)` for
+  `φ = -log ‖s‖`. For this metric `g(Z x, v) = 2πk λ_s(J x v) = -β_x (J x v)`, so `Z x` is the
+  vector `X` of the pointwise estimate, and `J x` preserves the norm since `σ` is alternating.
+  The model `I` is general, so the inequality is stated at each point rather than as
+  `SymplecticGeometry.IsGradientLike`, which needs the model `𝓘(ℝ, E)`.
 
 ## References
 
@@ -242,6 +265,125 @@ theorem IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply [Comple
   have := one_sub_sq_mul_le_real_inner_neg_of_norm_add_le_mul_norm_sub key
   rw [add_comm, InnerProductSpace.toDual_symm_apply] at this
   simpa only [norm_neg, LinearIsometryEquiv.norm_map, map_neg, inner_neg_right] using this
+
+/-! ### The Liouville field of `λ_s` -/
+
+section LiouvilleField
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+
+variable [FiniteDimensional ℝ E] {σ : SmoothTwoForm I M}
+
+variable (α k) in
+/-- **The Liouville field of `λ_s`.** For a nondegenerate two-form `σ` and a smooth section `s`
+of `PowerBundle P k`, the smooth vector field `Z` on the open set `W = Bundle.nonzeroOpens hs`
+where `s` does not vanish that contracts with the restriction of `σ` to `W` to the primitive
+`λ_s = zeroSetPrimitive α k hα hs`: `ι_Z σ = λ_s`, that is, `σ(Z, ·) = λ_s`. -/
+noncomputable def zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) :
+    Cₛ^∞⟮I; E, TangentSpace I (M := nonzeroOpens hs)⟯ :=
+  (hσ.isNondegenerate_mpullback_of_isLocalDiffeomorph
+    (isLocalDiffeomorph_subtype_val (I := I) (n := ∞))).interiorEquiv.symm
+      (zeroSetPrimitive α k hα hs)
+
+variable (α k) in
+/-- The field `zeroSetLiouvilleField` contracts with the restriction of `σ` to the primitive
+`λ_s`: `ι_Z σ = λ_s`. -/
+theorem interior_zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) :
+    RoughForm.interior (zeroSetLiouvilleField α k hα hσ hs)
+        (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ).val =
+      (zeroSetPrimitive α k hα hs).val :=
+  SmoothTwoForm.IsNondegenerate.interior_interiorEquiv_symm _ _
+
+variable (α k) in
+/-- At a point `x` of the open set where `s` does not vanish, `σ_x(Z x, v) = λ_s(v)` for the
+field `Z = zeroSetLiouvilleField α k hα hσ hs`, so
+`σ_x(Z x, v) = -(2πk)⁻¹ β_x v` for the connection covector `β_x = connectionCovector α k u x`
+of the unit section `u = ‖s‖⁻¹ • s`. -/
+theorem eval₂_zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    (x : nonzeroOpens hs) (v : TangentSpace I (x : M)) :
+    σ.eval₂ x (zeroSetLiouvilleField α k hα hσ hs x) v =
+      -(2 * Real.pi * k)⁻¹ * connectionCovector α k (fun z ↦ ‖s z‖⁻¹ • s z) x v := by
+  have h := congrArg (fun γ : RoughForm I (nonzeroOpens hs) ℝ 1 ↦ γ x ![v])
+    (interior_zeroSetLiouvilleField α k hα hσ hs)
+  rw [SmoothTwoForm.interior_apply_eq_ofSubsingleton_flat,
+    ContinuousAlternatingMap.ofSubsingleton_apply_apply, SmoothTwoForm.flat_apply,
+    SmoothBundleForm.eval₂_apply, SmoothForm.coe_mpullback_subtype_val_apply] at h
+  exact (SmoothBundleForm.eval₂_apply σ x _ v).trans
+    (h.trans (zeroSetPrimitive_apply α k hα hs x v))
+
+variable [I.Boundaryless] [CompleteSpace E]
+
+variable (α) in
+/-- **The Liouville field of `λ_s` is Liouville.** Let `α` be a connection form with curvature
+`-(2π) σ` for a nondegenerate two-form `σ`, `k ≠ 0`, and `s` a smooth section of
+`PowerBundle P k`. On the open set where `s` does not vanish, the field
+`Z = zeroSetLiouvilleField α k hα hσ hs` with `ι_Z σ = λ_s` is a Liouville vector field of the
+restriction of `σ`, since `dλ_s` is that restriction (`mextDeriv_zeroSetPrimitive`). -/
+theorem isLiouvilleVectorField_zeroSetLiouvilleField (hα : IsCircleConnectionForm α)
+    (hσ : σ.IsNondegenerate) (hασ : hα.curvature = -(2 * Real.pi) • σ) (hk : k ≠ 0)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) :
+    IsLiouvilleVectorField (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ).val
+      (zeroSetLiouvilleField α k hα hσ hs) := by
+  have hd := mextDeriv_zeroSetPrimitive α hα hασ hk hs
+  rw [← hd]
+  refine isLiouvilleVectorField_mextDeriv_of_interior_eq
+    ((zeroSetPrimitive α k hα hs).isSmoothForm.of_le (by simp))
+    ((zeroSetLiouvilleField α k hα hσ hs).contMDiff.mdifferentiable (by simp)) ?_
+  rw [hd, interior_zeroSetLiouvilleField]
+
+end LiouvilleField
+
+variable [FiniteDimensional ℝ E] {σ : SmoothTwoForm I M}
+
+/-- **The pseudogradient estimate of Giroux's Lemma 12.** Let `s` be a smooth
+`κ`-quasiholomorphic section of `PowerBundle P k` with `k ≠ 0`, `σ` a nondegenerate two-form,
+`Z = zeroSetLiouvilleField α k hα hσ hs` the field with `ι_Z σ = λ_s` on the open set where `s`
+does not vanish, and `x` a point of that set at which the Riemannian metric is `2πk σ(·, J ·)`.
+Then, for `φ = -log ‖s‖`,
+`(1 - κ²) / (2 (1 + κ²)) * (‖Z x‖² + ‖dφ_x‖²) ≤ dφ_x (Z x)`.
+
+The metric `2πk σ(·, J ·)` makes `Z x` the vector of
+`IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply`, the metric dual of
+`-β_x ∘ J x`, and `J x` preserves its norm. The model `I` is arbitrary, so this is the inequality
+of `SymplecticGeometry.IsGradientLike` at one point, for this metric and the constant
+`(1 - κ²) / (2 (1 + κ²))`, which is positive for `0 ≤ κ < 1`, as Giroux takes it. -/
+theorem IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField [CompleteSpace E]
+    (hq : IsQuasiholomorphic J α k κ s) (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
+    (hk : k ≠ 0)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    {x : nonzeroOpens hs}
+    (hg : ∀ u v : TangentSpace I (x : M), ⟪u, v⟫_ℝ = 2 * Real.pi * k * σ.eval₂ x u (J x v)) :
+    (1 - κ ^ 2) / (2 * (1 + κ ^ 2)) *
+        (‖(show TangentSpace I (x : M) from zeroSetLiouvilleField α k hα hσ hs x)‖ ^ 2 +
+          ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
+      mvfderiv I (fun y ↦ -Real.log ‖s y‖) x (zeroSetLiouvilleField α k hα hσ hs x) := by
+  -- `J x` preserves the norm of the metric `2πk σ(·, J ·)`.
+  have hJ (v : TangentSpace I (x : M)) : ‖J x v‖ = ‖v‖ := by
+    have h : ⟪J x v, J x v⟫_ℝ = ⟪v, v⟫_ℝ := by
+      rw [hg, hg, J.apply_apply, SmoothBundleForm.eval₂_neg_right,
+        ← SmoothBundleForm.eval₂_swap]
+    rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner, h]
+  -- `Z x` is the metric dual of `-β_x ∘ J x`.
+  have hX (v : TangentSpace I (x : M)) :
+      ⟪(show TangentSpace I (x : M) from zeroSetLiouvilleField α k hα hσ hs x), v⟫_ℝ =
+        -connectionCovector α k (fun y ↦ ‖s y‖⁻¹ • s y) x (J x v) := by
+    have hk' : (2 * Real.pi * k : ℝ) ≠ 0 := by
+      have := Real.pi_pos.ne'
+      have : (k : ℝ) ≠ 0 := Int.cast_ne_zero.2 hk
+      positivity
+    rw [hg, eval₂_zeroSetLiouvilleField, ← mul_assoc, mul_neg, mul_inv_cancel₀ hk', neg_one_mul]
+  have h := hq.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply hJ
+    ((hs x).mdifferentiableAt (by simp)) (mem_nonzeroOpens.1 x.property) hX
+  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  linarith
 
 end SymplecticGeometry
 
