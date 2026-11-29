@@ -9,7 +9,10 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.De
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 
 /-!
-# Changing the order of the pair in the transversality quantity of `∂` of the quotient
+# Swapping the pair, and `C²` perturbations, for the transversality of `∂` of the quotient
+
+The swap of the pair, and the stability of uniform transversality in the sense of `∂` of the
+pencil quotient under perturbations small in `C²`, which uses it.
 
 Swapping the two components of a pair `s = (s⁰, s¹)` of sections of `PowerBundle P k` inverts
 the reading of its pencil quotient in every chart
@@ -23,13 +26,18 @@ follows by the product rule
 its complex-linear part
 (`RescaledUnitaryCharts.complexLinearPartContinuousLinearMap_fderiv_quotientDelReading_swap`).
 
-## Main result
+## Main results
 
 * `SymplecticGeometry.RescaledUnitaryCharts.le_quotientDelTransversalityQuantity_swap`: for
   `c > 0` and `B` there is `C ≥ 1` such that, where both components of `s` have norm at least `c`
   at `y` and the readings of both in the chart centred at `y` are `C²` at `0` with `1`-jet norms
   at most `B`, a lower bound `θ` on the transversality quantity of `∂` of the quotient of `s` at
   `y` gives the lower bound `θ / C` on that of the swapped pair.
+* `SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseQuotientDel.add_of_jetNorm_le`:
+  given a bound `B` on the `2`-jets of the readings of the components of `s k`, there is `C ≥ 1`
+  such that adding `t` whose components have `2`-jet norms at most `δ ≤ ε / C` turns uniform
+  transversality with constants `ε` and `η` into uniform transversality of `s + t` with
+  constants `2 * ε` and `η / C - C * δ`.
 
 The value at `0` of the reading `-g ^ 2 • u` of `∂` of the swapped quotient is
 `-g(0) ^ 2 • u 0`, and the complex-linear part of its derivative there is `-g(0) ^ 2` times that
@@ -38,6 +46,13 @@ general estimate `ContinuousLinearMap.exists_div_le_maxNormInvRightInverseNorm_s
 gives the constant. This is the comparison of `s¹ / s⁰` with
 `s⁰ / s¹` behind the symmetry of Donaldson's transversality condition for the derivative of the
 pencil map in the two affine charts of `ℂP¹` [Donaldson1999] (see also [Auroux1997]).
+
+For the stability result, a point `y` where `2 * ε ≤ ‖(s + t) y‖ ≤ 2 * ‖((s + t) y).1‖` has
+`ε ≤ ‖s y‖` and `ε / 2 ≤ ‖(s y).1‖`, since `‖t y‖ ≤ ε / 4`. There the lower bound for `s` holds,
+either directly or, where the second component of `s` dominates, through the swap lemma applied
+to the swapped pair; `abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm` then passes it
+to `s + t`. The second half of the predicate is the first one for the swapped pairs
+(`isUniformlyTransverseQuotientDel_swap`).
 
 ## References
 
@@ -242,6 +257,147 @@ theorem le_quotientDelTransversalityQuantity_swap [I.Boundaryless] [DecidableEq 
   rw [hw0, D.complexLinearPartContinuousLinearMap_fderiv_quotientDelReading_swap hz hs₁ hs₂ hne₁
     hne₂]
   exact hCθ (by rwa [norm_neg, norm_pow]) hE hθ
+
+/-! ### Adding a pair small in `C²` -/
+
+/-- The step of `IsUniformlyTransverseQuotientDel.add_of_jetNorm_le` at one point `y`, for the
+first component: where `2 * ε ≤ ‖(s + t) y‖ ≤ 2 * ‖((s + t) y).1‖`, the first component of `s` has
+norm at least `ε / 2`, and the lower bound comes from that for `s` or, where the second component
+of `s` dominates, from that for the swapped pair through
+`le_quotientDelTransversalityQuantity_swap`. -/
+private theorem exists_le_quotientDelTransversalityQuantity_add [I.Boundaryless]
+    [DecidableEq ι] (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 < ε) (B : ℝ) :
+    ∃ C : ℝ, 4 ≤ C ∧ ∀ {k : ℕ}, k₀ ≤ k → k ≠ 0 → ∀ {η δ : ℝ} (y : M)
+      (s t : Π y, PowerBundle P k y × PowerBundle P k y),
+      ContDiffAt ℝ 2 (D.reading k y fun y ↦ (s y).1) 0 →
+      ContDiffAt ℝ 2 (D.reading k y fun y ↦ (s y).2) 0 →
+      ContDiffAt ℝ 2 (D.reading k y fun y ↦ (t y).1) 0 →
+      ContDiffAt ℝ 2 (D.reading k y fun y ↦ (t y).2) 0 →
+      D.jetNorm k 2 (fun y ↦ (s y).1) y ≤ B → D.jetNorm k 2 (fun y ↦ (s y).2) y ≤ B →
+      D.jetNorm k 2 (fun y ↦ (t y).1) y ≤ δ → D.jetNorm k 2 (fun y ↦ (t y).2) y ≤ δ →
+      δ ≤ ε / C →
+      (ε ≤ ‖s y‖ →
+        (‖s y‖ ≤ 2 * ‖(s y).1‖ → η ≤ D.quotientDelTransversalityQuantity k s y) ∧
+        (‖s y‖ ≤ 2 * ‖(s y).2‖ →
+          η ≤ D.quotientDelTransversalityQuantity k (fun y ↦ (s y).swap) y)) →
+      2 * ε ≤ ‖(s + t) y‖ → ‖(s + t) y‖ ≤ 2 * ‖((s + t) y).1‖ →
+      η / C - C * δ ≤ D.quotientDelTransversalityQuantity k (s + t) y := by
+  obtain ⟨Cs, hCs, hCsθ⟩ := D.le_quotientDelTransversalityQuantity_swap (c := ε / 2)
+    (by positivity) B
+  obtain ⟨C₁, hC₁⟩ := D.abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm hρ₀
+    (c := ε / 2) (by positivity) B
+  refine ⟨max 4 (max Cs C₁), le_max_left _ _,
+    fun {k} hk hk0 η δ y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ hδ₁ hδ₂ hδ hs hst hst₁ ↦ ?_⟩
+  set C := max 4 (max Cs C₁)
+  have hC4 : 4 ≤ C := le_max_left _ _
+  have hCs' : Cs ≤ C := (le_max_left _ _).trans (le_max_right _ _)
+  have hC₁' : C₁ ≤ C := (le_max_right _ _).trans (le_max_right _ _)
+  -- The perturbation is small at `y`: `‖t y‖ ≤ m ≤ δ ≤ ε / 4`.
+  set m := max (D.jetNorm k 2 (fun y ↦ (t y).1) y) (D.jetNorm k 2 (fun y ↦ (t y).2) y)
+  have hm : 0 ≤ m := (D.jetNorm_nonneg k 2 _ y).trans (le_max_left _ _)
+  have hmδ : m ≤ δ := max_le hδ₁ hδ₂
+  have hmε : m ≤ ε / 4 :=
+    hmδ.trans (hδ.trans (div_le_div_of_nonneg_left hε.le (by norm_num) hC4))
+  have h0 (r : Π y, PowerBundle P k y) : ‖r y‖ ≤ D.jetNorm k 2 r y :=
+    (D.jetNorm_zero hk r y).ge.trans (D.jetNorm_mono k r y (by norm_num))
+  have hty : ‖t y‖ ≤ m := by
+    rw [Prod.norm_def]
+    exact max_le_max (h0 fun y ↦ (t y).1) (h0 fun y ↦ (t y).2)
+  have hn : ‖(s + t) y‖ ≤ ‖s y‖ + m := by
+    rw [Pi.add_apply]
+    exact (norm_add_le _ _).trans (by linarith)
+  have hn₁ : ‖((s + t) y).1‖ ≤ ‖(s y).1‖ + m := by
+    rw [Pi.add_apply, Prod.fst_add]
+    exact (norm_add_le _ _).trans (by linarith [norm_fst_le (t y)])
+  have hsε : ε ≤ ‖s y‖ := by linarith
+  have hc₁ : ε / 2 ≤ ‖(s y).1‖ := by linarith
+  -- A lower bound for `s` at `y`, from `s` itself or from the swapped pair.
+  have hQs : min η (η / Cs) ≤ D.quotientDelTransversalityQuantity k s y := by
+    rcases le_total ‖s y‖ (2 * ‖(s y).1‖) with h | h
+    · exact (min_le_left _ _).trans ((hs hsε).1 h)
+    · have h2 : ‖s y‖ ≤ 2 * ‖(s y).2‖ := by
+        rw [Prod.norm_def] at h ⊢
+        rcases le_total ‖(s y).1‖ ‖(s y).2‖ with h' | h'
+        · rw [max_eq_right h']; linarith [norm_nonneg (s y).2]
+        · rw [max_eq_left h'] at h; linarith
+      have h := hCsθ hk y (fun y ↦ (s y).swap) (by simpa only [Prod.fst_swap] using hs₂)
+        (by simpa only [Prod.snd_swap] using hs₁)
+        (by simpa only [Prod.fst_swap] using
+          (D.jetNorm_mono k (fun y ↦ (s y).2) y (by norm_num : 1 ≤ 2)).trans hB₂)
+        (by simpa only [Prod.snd_swap] using
+          (D.jetNorm_mono k (fun y ↦ (s y).1) y (by norm_num : 1 ≤ 2)).trans hB₁)
+        (by rw [Prod.fst_swap]; linarith) (by rwa [Prod.snd_swap]) ((hs hsε).2 h2)
+      simp only [Prod.swap_swap] at h
+      exact (min_le_right _ _).trans h
+  -- The change from `s` to `s + t`.
+  have hQst : D.quotientDelTransversalityQuantity k s y - C₁ * m ≤
+      D.quotientDelTransversalityQuantity k (s + t) y := by
+    have h := hC₁ hk hk0 y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ hc₁
+      ((le_max_left _ _ : _ ≤ m).trans (hmε.trans (by linarith)))
+      ((le_max_right _ _ : _ ≤ m).trans (hmε.trans (by linarith)))
+    linarith [(abs_le.1 h).1]
+  have hCδ : C₁ * m ≤ C * δ := (mul_le_mul_of_nonneg_right hC₁' hm).trans
+    (mul_le_mul_of_nonneg_left hmδ (by linarith))
+  rcases le_or_gt 0 η with hη | hη
+  · have h1 : η / C ≤ η / Cs := div_le_div_of_nonneg_left hη (by linarith) hCs'
+    have h3 : η / C ≤ min η (η / Cs) := le_min (h1.trans (div_le_self hη hCs)) h1
+    linarith
+  · have : η / C < 0 := div_neg_of_neg_of_pos hη (by linarith)
+    have : 0 ≤ C * δ := mul_nonneg (by linarith) (hm.trans hmδ)
+    linarith [D.quotientDelTransversalityQuantity_nonneg k (s + t) y]
+
+/-- **Condition 3 under `C²` perturbations.** On a boundaryless manifold, for `ρ₀ > 0`, `ε > 0`
+and `B` there is a constant `C ≥ 1` with the following property. Let `s` be uniformly transverse
+in the sense of `∂` of the pencil quotient with constants `ε` and `η`, and let, for `k` large and
+every `y`, the readings in the chart centred at `y` of the components of `s k` and `t k` be `C²`
+at `0`, those of `s k` with `2`-jet norms at most `B` and those of `t k` with `2`-jet norms at
+most `δ`, where `δ ≤ ε / C`. Then `s + t` is uniformly transverse in the sense of `∂` of the
+pencil quotient with constants `2 * ε` and `η / C - C * δ`. -/
+theorem IsUniformlyTransverseQuotientDel.add_of_jetNorm_le [I.Boundaryless] [DecidableEq ι]
+    (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 < ε) (B : ℝ) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ {η δ : ℝ} {s t : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y},
+      D.IsUniformlyTransverseQuotientDel ε η s →
+      (∀ᶠ k in Filter.atTop, ∀ y : M,
+        ContDiffAt ℝ 2 (D.reading k y fun y ↦ (s k y).1) 0 ∧
+          ContDiffAt ℝ 2 (D.reading k y fun y ↦ (s k y).2) 0) →
+      (∀ᶠ k in Filter.atTop, ∀ y : M,
+        D.jetNorm k 2 (fun y ↦ (s k y).1) y ≤ B ∧ D.jetNorm k 2 (fun y ↦ (s k y).2) y ≤ B) →
+      (∀ᶠ k in Filter.atTop, ∀ y : M,
+        ContDiffAt ℝ 2 (D.reading k y fun y ↦ (t k y).1) 0 ∧
+          ContDiffAt ℝ 2 (D.reading k y fun y ↦ (t k y).2) 0) →
+      (∀ᶠ k in Filter.atTop, ∀ y : M,
+        D.jetNorm k 2 (fun y ↦ (t k y).1) y ≤ δ ∧ D.jetNorm k 2 (fun y ↦ (t k y).2) y ≤ δ) →
+      δ ≤ ε / C →
+      D.IsUniformlyTransverseQuotientDel (2 * ε) (η / C - C * δ) (s + t) := by
+  obtain ⟨C, hC, hCq⟩ := D.exists_le_quotientDelTransversalityQuantity_add hρ₀ hε B
+  refine ⟨C, by linarith, fun {η δ s t} hs hsd hsB htd htδ hδ ↦ ?_⟩
+  have hs' := D.isUniformlyTransverseQuotientDel_swap.2 hs
+  rw [isUniformlyTransverseQuotientDel_def] at hs hs' ⊢
+  filter_upwards [hs, hs', hsd, hsB, htd, htδ, Filter.eventually_ge_atTop k₀,
+    Filter.eventually_ne_atTop 0] with k hk hk' hsk hsBk htk htδk hk₀ hk0 y hy
+  rw [Pi.add_apply] at hy ⊢
+  refine ⟨fun h ↦ hCq hk₀ hk0 y (s k) (t k) (hsk y).1 (hsk y).2 (htk y).1 (htk y).2
+    (hsBk y).1 (hsBk y).2 (htδk y).1 (htδk y).2 hδ (hk y) hy h, fun h ↦ ?_⟩
+  -- The second half is the first for the swapped pairs.
+  set s' : Π y, PowerBundle P k y × PowerBundle P k y := fun y ↦ (s k y).swap
+  set t' : Π y, PowerBundle P k y × PowerBundle P k y := fun y ↦ (t k y).swap
+  have hswap : (fun y ↦ ((s k + t k) y).swap) = s' + t' :=
+    funext fun y ↦ Prod.ext (by simp [s', t']) (by simp [s', t'])
+  have hn : ‖(s' + t') y‖ = ‖(s k + t k) y‖ := by
+    rw [← hswap, Prod.norm_def, Prod.norm_def, Prod.fst_swap, Prod.snd_swap, max_comm]
+  have h1 : ‖(s' + t') y‖ ≤ 2 * ‖((s' + t') y).1‖ := by
+    rw [hn, ← hswap, Prod.fst_swap]
+    exact h
+  rw [hswap]
+  exact hCq hk₀ hk0 y s' t' (by simpa only [s', Prod.fst_swap] using (hsk y).2)
+    (by simpa only [s', Prod.snd_swap] using (hsk y).1)
+    (by simpa only [t', Prod.fst_swap] using (htk y).2)
+    (by simpa only [t', Prod.snd_swap] using (htk y).1)
+    (by simpa only [s', Prod.fst_swap] using (hsBk y).2)
+    (by simpa only [s', Prod.snd_swap] using (hsBk y).1)
+    (by simpa only [t', Prod.fst_swap] using (htδk y).2)
+    (by simpa only [t', Prod.snd_swap] using (htδk y).1)
+    hδ (hk' y) (hn ▸ hy) h1
 
 end RescaledUnitaryCharts
 
