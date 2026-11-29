@@ -142,7 +142,7 @@ theorem deriv_add_two_mul_max_iteratedDeriv_two_smoothedMin_sqrt_sub_div_eight_s
   have hF2 : ContDiffAt ℝ 2 (fun s ↦ √(s - u) / 8) s :=
     ((contDiffAt_sqrt hsu.ne').comp s (contDiffAt_id.sub contDiffAt_const)).div_const 8
   have hm2 : ContDiffAt ℝ 2 m s := hF2.smoothedMin contDiffAt_const w
-  have hmF : m s ≤ √(s - u) / 8 := (smoothedMin_le_min hw _ a).trans (min_le_left _ _)
+  have hmF : m s ≤ √(s - u) / 8 := smoothedMin_le_left hw _ a
   obtain ⟨hd₀, hd₁⟩ := deriv_smoothedMin_sqrt_sub_div_eight_mem_Icc (w := w) (a := a) h
   -- `m'' ≤ max F'' 0 = 0`.
   have he : iteratedDeriv 2 m s ≤ 0 := by
