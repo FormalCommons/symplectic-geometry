@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow
+import SymplecticGeometry.Geometry.Diffeomorphism.Smoothing
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Topology.Maps.Proper.Basic
 
@@ -250,6 +251,137 @@ theorem exists_trivialization_union_of_finite [RegularSpace B]
     exact (insert_subset_insert (union_subset_union_right S subset_closure)).trans h₂
 
 end Points
+
+section Arc
+
+variable [FiniteDimensional ℝ EZ] [IZ.Boundaryless] [T2Space Z] [CompactSpace Z]
+  [IsManifold IZ ∞ Z]
+
+/-- **Extending a trivialization across a square.** Let `p` have a smooth atlas `A` with compact
+fibre `Z` and structure group `K`, a path-connected clopen set of diffeomorphisms of `Z` for the
+weak Whitney topology, such as `SymplecticGeometry.diffPlus`. Let `e` be a trivialization of `p`
+over a set containing a closed set `S`, smooth with a smooth inverse and with coordinate changes
+with the charts of `A` in `K`. Let `φ` be a chart of `B` onto an open set of `ℝ × ℝ`, smooth with
+a smooth inverse, whose target contains the square `Q = [-1, 1]²` and whose source lies in the
+base set of a chart of `A`. Suppose that `φ⁻¹` maps the two ends `{±1} × [-1, 1]` of `Q` into
+`e.baseSet`, and that `S` meets `φ⁻¹ '' Q` only in the image of the ends. Then some
+trivialization with the same three properties has a base set containing `S` and the image of
+`[-1, 1] × (-1, 1)`. -/
+theorem exists_trivialization_union_square [T2Space B] (hA : A.IsContMDiff ∞ J IZ I)
+    (hAK : A.HasStructureGroup K) (hKc : IsClopen (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z)))
+    (hKp : IsPathConnected (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z))) {S : Set B}
+    (φ : OpenPartialHomeomorph B (ℝ × ℝ)) (hφ : ContMDiffOn J 𝓘(ℝ, ℝ × ℝ) ∞ φ φ.source)
+    (hφ_symm : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) J ∞ φ.symm φ.target)
+    (hQ : Icc (-1 : ℝ) 1 ×ˢ Icc (-1 : ℝ) 1 ⊆ φ.target) {b₀ : B}
+    (hφA : φ.source ⊆ (A.trivAt b₀).baseSet)
+    (hSQ : ∀ z ∈ Icc (-1 : ℝ) 1 ×ˢ Icc (-1 : ℝ) 1, φ.symm z ∈ S → z.1 = -1 ∨ z.1 = 1)
+    (e : Trivialization Z p) (hSe : S ⊆ e.baseSet)
+    (hends : ∀ z ∈ ({-1, 1} : Set ℝ) ×ˢ Icc (-1 : ℝ) 1, φ.symm z ∈ e.baseSet)
+    (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
+    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (heK : e.CoordChangeMem A K) :
+    ∃ e' : Trivialization Z p, S ∪ φ.symm '' (Icc (-1 : ℝ) 1 ×ˢ Ioo (-1 : ℝ) 1) ⊆ e'.baseSet ∧
+      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
+      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
+      e'.CoordChangeMem A K := by
+  classical
+  set Q := Icc (-1 : ℝ) 1 ×ˢ Icc (-1 : ℝ) 1
+  set E := ({-1, 1} : Set ℝ) ×ˢ Icc (-1 : ℝ) 1
+  set e₀ := A.trivAt b₀
+  have he₀ := hA.contMDiffOn_trivAt b₀
+  have he₀_symm := hA.contMDiffOn_trivAt_symm b₀
+  have hEQ : E ⊆ Q := fun z hz ↦ ⟨by rcases hz.1 with h | h <;> rw [h] <;> norm_num, hz.2⟩
+  -- The chart points over `e.baseSet`, where the coordinate change from `e₀` to `e` is defined.
+  set V : Set (ℝ × ℝ) := φ.target ∩ φ.symm ⁻¹' e.baseSet
+  have hVo : IsOpen V := φ.isOpen_inter_preimage_symm e.open_baseSet
+  have hEV : E ⊆ V := fun z hz ↦ ⟨hQ (hEQ hz), hends z hz⟩
+  have hV₀ {z : ℝ × ℝ} (hz : z ∈ V) : φ.symm z ∈ e₀.baseSet := hφA (φ.map_target hz.1)
+  let g : ℝ × ℝ → Z ≃ₘ⟮IZ, IZ⟯ Z := fun z ↦ if hz : z ∈ V then
+    e₀.coordChangeDiffeomorph e he₀ he₀_symm he he_symm (hV₀ hz) hz.2 else 1
+  have hg {z : ℝ × ℝ} (hz : z ∈ V) : ⇑(g z) = e₀.coordChange e (φ.symm z) := by
+    simp only [g, hz, ↓reduceDIte, Trivialization.coe_coordChangeDiffeomorph]
+  have hgK : MapsTo g V K := fun z hz ↦ by
+    obtain ⟨k, hk, hk'⟩ :=
+      heK.exists_mem_coe_eq_coordChange_trivAt b₀ (hV₀ hz) hz.2
+    rw [show g z = k from DFunLike.coe_injective ((hg hz).trans hk'.symm)]
+    exact hk
+  have hgs : ContMDiffOn (𝓘(ℝ, ℝ × ℝ).prod IZ) IZ ∞ (fun q : (ℝ × ℝ) × Z ↦ g q.1 q.2)
+      (V ×ˢ univ) := by
+    have h₁ : ContMDiffOn (𝓘(ℝ, ℝ × ℝ).prod IZ) (J.prod IZ) ∞
+        (fun q : (ℝ × ℝ) × Z ↦ (φ.symm q.1, q.2)) (V ×ˢ univ) :=
+      (hφ_symm.comp contMDiffOn_fst fun q (hq : q ∈ V ×ˢ univ) ↦ hq.1.1).prodMk contMDiffOn_snd
+    refine ((contMDiff_snd.comp_contMDiffOn he).comp (he₀_symm.comp h₁ fun q hq ↦
+      e₀.mem_target.2 (hV₀ hq.1)) fun q hq ↦ ?_).congr fun q hq ↦ ?_
+    · rw [mem_preimage, comp_apply, e.mem_source,
+        e₀.proj_symm_apply (e₀.mem_target.2 (hV₀ hq.1))]
+      exact hq.1.2
+    · simp only [hg hq.1, Trivialization.coordChange, comp_apply, e₀]
+  -- The band extension `g'`, equal to `g` on an open set `W ⊆ V` around the ends.
+  obtain ⟨g', hg', hg'_symm, hg'K, hg'g⟩ :=
+    Diffeomorph.exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends hKc hKp hVo hEV hgs hgK
+  obtain ⟨W, hWo, hEW, hWg⟩ := mem_nhdsSet_iff_exists.1 (hg'g.and (hVo.mem_nhdsSet.2 hEV))
+  -- The chart `e₀` over `φ.source`, twisted by `g' ∘ φ`.
+  let e₁ := e₀.restrOpen φ.source φ.open_source
+  have he₁base : e₁.baseSet = φ.source := by
+    rw [Trivialization.restrOpen_baseSet, inter_eq_right.2 hφA]
+  let G : B → K := fun x ↦ ⟨g' (φ x), hg'K _⟩
+  have hφ₁ : ContMDiffOn (J.prod IZ) (𝓘(ℝ, ℝ × ℝ).prod IZ) ∞ (fun q : B × Z ↦ (φ q.1, q.2))
+      (e₁.baseSet ×ˢ univ) :=
+    (hφ.comp contMDiffOn_fst fun q hq ↦ he₁base ▸ hq.1).prodMk contMDiffOn_snd
+  obtain ⟨e₂, he₂base, he₂apply, he₂, he₂_symm, he₂K⟩ := exists_trivialization_twist e₁
+    (e₀.contMDiffOn_restrOpen _ he₀) (e₀.contMDiffOn_restrOpen_symm _ he₀_symm)
+    ((hAK.coordChangeMem_trivAt b₀).restrOpen _) G (hg'.comp_contMDiffOn hφ₁)
+    ((hg'_symm.comp_contMDiffOn hφ₁).congr fun q _ ↦ by
+      simp only [G, Diffeomorph.inv_apply, comp_apply])
+  rw [he₁base] at he₂base
+  -- The two open sets to glue over.
+  have hQW : IsClosed (φ.symm '' (Q \ W)) :=
+    (((isCompact_Icc.prod isCompact_Icc).diff hWo).image_of_continuousOn
+      (φ.continuousOn_symm.mono (sdiff_subset.trans hQ))).isClosed
+  set U₁ := e.baseSet \ φ.symm '' (Q \ W)
+  set U₂ := φ.symm '' (Ioo (-1 : ℝ) 1 ×ˢ Ioo (-1 : ℝ) 1 ∪ W)
+  have hWV : W ⊆ V := fun z hz ↦ (hWg hz).2
+  have hIQ : Ioo (-1 : ℝ) 1 ×ˢ Ioo (-1 : ℝ) 1 ⊆ Q :=
+    prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self
+  have hU₂t : Ioo (-1 : ℝ) 1 ×ˢ Ioo (-1 : ℝ) 1 ∪ W ⊆ φ.target :=
+    union_subset (hIQ.trans hQ) fun z hz ↦ (hWV hz).1
+  have hU₁ : IsOpen U₁ := e.open_baseSet.sdiff hQW
+  have hU₂ : IsOpen U₂ := φ.isOpen_image_symm_of_subset_target
+    ((isOpen_Ioo.prod isOpen_Ioo).union hWo) hU₂t
+  have hU₂e₂ : U₂ ⊆ e₂.baseSet := by
+    rw [he₂base]
+    rintro _ ⟨z, hz, rfl⟩
+    exact φ.map_target (hU₂t hz)
+  -- Over `U₁ ∩ U₂` the base point reads in `W`, where `g' = g`, so `e₂` agrees with `e` there.
+  have heq : EqOn e e₂ (p ⁻¹' (U₁ ∩ U₂)) := by
+    rintro y ⟨⟨hye, hyQ⟩, z, hz, hzy⟩
+    have hzW : z ∈ W := by
+      by_contra hzW
+      exact hyQ ⟨z, ⟨hIQ (hz.resolve_right hzW), hzW⟩, hzy⟩
+    have hφy : φ (p y) = z := by rw [← hzy, φ.right_inv (hU₂t hz)]
+    have hy₂ : y ∈ e₂.source := e₂.mem_source.2 (hU₂e₂ ⟨z, hz, hzy⟩)
+    have hy₀ : p y ∈ e₁.baseSet := he₁base ▸ he₂base ▸ e₂.mem_source.1 hy₂
+    rw [he₂apply y hy₂]
+    refine Prod.ext (e.coe_fst' hye) ?_
+    simp only [G]
+    rw [hφy, (hWg hzW).1, hg (hWV hzW), hzy, ← Trivialization.coordChange_restrOpen_left e₀ φ.open_source e,
+      Trivialization.coordChange_apply_snd _ _ hy₀]
+  refine ⟨e.glueOfEqOn e₂ hU₁ hU₂ sdiff_subset hU₂e₂ heq, ?_,
+    e.contMDiffOn_glueOfEqOn e₂ hU₁ hU₂ sdiff_subset hU₂e₂ heq he he₂,
+    e.contMDiffOn_glueOfEqOn_symm e₂ hU₁ hU₂ sdiff_subset hU₂e₂ heq he_symm he₂_symm,
+    heK.glueOfEqOn hU₁ hU₂ sdiff_subset hU₂e₂ heq he₂K⟩
+  rw [Trivialization.glueOfEqOn_baseSet]
+  rintro x (hx | ⟨z, ⟨hz₁, hz₂⟩, rfl⟩)
+  · refine Or.inl ⟨hSe hx, ?_⟩
+    rintro ⟨z, ⟨hzQ, hzW⟩, rfl⟩
+    exact hzW (hEW ⟨by rcases hSQ z hzQ hx with h | h <;> simp [h], hzQ.2⟩)
+  · refine Or.inr ⟨z, ?_, rfl⟩
+    by_cases h : z.1 = -1 ∨ z.1 = 1
+    · exact Or.inr (hEW ⟨by rcases h with h | h <;> simp [h], Ioo_subset_Icc_self hz₂⟩)
+    · push Not at h
+      exact Or.inl ⟨⟨lt_of_le_of_ne hz₁.1 h.1.symm, lt_of_le_of_ne hz₁.2 h.2⟩, hz₂⟩
+
+end Arc
 
 end SymplecticGeometry
 
