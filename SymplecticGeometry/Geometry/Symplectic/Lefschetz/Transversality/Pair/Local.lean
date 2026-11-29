@@ -165,14 +165,10 @@ private theorem norm_holoPart_le {k : Fin 2} {x : EuclideanSpace ℂ (σ ⊕ Opt
     nlinarith [hr i, hx (Sum.inr (some j)), norm_nonneg (rowCoeff k i x),
       norm_nonneg (x (Sum.inr (some j)))]
   obtain ⟨i, _ | j⟩ := p
-  · calc _ ≤ ∑ j, ‖x (Sum.inl j) * (rowCoeff k i x * x (Sum.inr (some j)))‖ := by
-          rw [holoPart_none, norm_neg]
-          exact norm_sum_le _ _
-      _ ≤ ∑ _j : σ, (27 : ℝ) := Finset.sum_le_sum fun j _ ↦ by
-          rw [norm_mul]
-          nlinarith [hm i j, hx (Sum.inl j), norm_nonneg (x (Sum.inl j)),
-            norm_nonneg (rowCoeff k i x * x (Sum.inr (some j)))]
-      _ ≤ _ := by simp; linarith
+  · rw [holoPart_none, norm_neg]
+    have := norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hx (Sum.inl j)) (hm i j)
+    norm_num at this
+    linarith
   · rw [holoPart_some]
     linarith [hm i j]
 

@@ -429,15 +429,14 @@ trivialization of `proj`, smooth with a smooth inverse, whose base set contains 
 on `[0, 1] × F`. -/
 theorem contMDiff_parallelTransportIn_isSmoothDisc
     (hD : IsEhresmannConnection IM IB ∞ proj D) (hf : ContMDiff IM IB ∞ proj)
-    (hfp : IsProperMap proj) (he : ContMDiffOn IM (IB.prod IF) ∞ e e.source)
-    (he_symm : ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (hfp : IsProperMap proj) (he : e.IsContMDiff ∞ IB IF IM)
     (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e.baseSet) :
     ContMDiff ((𝓡∂ 1).prod IF) IF ∞
       fun p : unitInterval × F ↦ hD.parallelTransportIn e e (fun t ↦ Δ (p.1, t)) 0 1 p.2 := by
   have hΔc : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) IB ((⊤ : ℕ∞) + 1) Δ :=
     contMDiff_prod_modelWithCornersSelf_iff.2 (hΔ.contMDiff.of_le (by simp))
   have hT := hD.contMDiffOn_parallelTransportIn_param le_top (hf.of_le (by simp)) hfp
-    isOpen_univ hΔc.contMDiffOn he_symm he 0 1
+    isOpen_univ hΔc.contMDiffOn he.contMDiffOn_symm he.contMDiffOn 0 1
   exact hT.comp_contMDiff ((contMDiff_subtypeVal_Icc.comp contMDiff_fst).prodMk contMDiff_snd)
     fun p ↦ ⟨mem_univ _, (hΔ.apply_seam p.1).symm ▸ hx, (hΔ.apply_seam_one p.1).symm ▸ hx⟩
 
@@ -450,30 +449,28 @@ the loop at `s = 0` is constant, and ends at the holonomy of the boundary loop
 `t ↦ Δ (1, t)`. -/
 def holonomyDiffeotopy (hD : IsEhresmannConnection IM IB ∞ proj D)
     (hf : ContMDiff IM IB ∞ proj) (hfp : IsProperMap proj)
-    (he : ContMDiffOn IM (IB.prod IF) ∞ e e.source)
-    (he_symm : ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (he : e.IsContMDiff ∞ IB IF IM)
     (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e.baseSet) : Diffeotopy IF ∞ F :=
   Diffeotopy.ofContMDiff
     (fun s ↦ hD.parallelTransportInDiffeomorph e e (fun t ↦ Δ (s, t)) 0 1 le_top
       (hf.of_le (by simp)) hfp
-      ((hΔ.contMDiff_slice _).of_le (by simp)) ⟨he, he_symm⟩ ⟨he, he_symm⟩
+      ((hΔ.contMDiff_slice _).of_le (by simp)) he he
         ((hΔ.apply_seam s).symm ▸ hx) ((hΔ.apply_seam_one s).symm ▸ hx))
     (by simpa only [coe_parallelTransportInDiffeomorph] using
-      hD.contMDiff_parallelTransportIn_isSmoothDisc hf hfp he he_symm hΔ hx)
+      hD.contMDiff_parallelTransportIn_isSmoothDisc hf hfp he hΔ hx)
     fun v ↦ by
       simp only [coe_parallelTransportInDiffeomorph, Set.Icc.coe_zero, hΔ.apply_zero_eq]
       exact hD.parallelTransportIn_const (by simp) (hf.of_le (by simp)) hx 0 1 v
 
 variable {hD : IsEhresmannConnection IM IB ∞ proj D} {hf : ContMDiff IM IB ∞ proj}
-  {hfp : IsProperMap proj} {he : ContMDiffOn IM (IB.prod IF) ∞ e e.source}
-  {he_symm : ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target}
+  {hfp : IsProperMap proj} {he : e.IsContMDiff ∞ IB IF IM}
 
 /-- The holonomy diffeotopy of a disc `Δ` sends `(s, v)` to the transport of `v` along the loop
 `t ↦ Δ (s, t)` from `0` to `1`, read in `e`. -/
 @[simp]
 theorem holonomyDiffeotopy_apply (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e.baseSet)
     (p : unitInterval × F) :
-    hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx p =
+    hD.holonomyDiffeotopy hf hfp he hΔ hx p =
       hD.parallelTransportIn e e (fun t ↦ Δ (p.1, t)) 0 1 p.2 := by
   rw [holonomyDiffeotopy, Diffeotopy.ofContMDiff_apply, coe_parallelTransportInDiffeomorph]
 
@@ -481,10 +478,10 @@ theorem holonomyDiffeotopy_apply (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e.bas
 `t ↦ Δ (s, t)` read in `e`, as a diffeomorphism. -/
 theorem timeSlice_holonomyDiffeotopy (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e.baseSet)
     (s : unitInterval) :
-    (hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx).timeSlice s =
+    (hD.holonomyDiffeotopy hf hfp he hΔ hx).timeSlice s =
       hD.parallelTransportInDiffeomorph e e (fun t ↦ Δ (s, t)) 0 1 le_top
         (hf.of_le (by simp)) hfp
-        ((hΔ.contMDiff_slice _).of_le (by simp)) ⟨he, he_symm⟩ ⟨he, he_symm⟩
+        ((hΔ.contMDiff_slice _).of_le (by simp)) he he
         ((hΔ.apply_seam s).symm ▸ hx) ((hΔ.apply_seam_one s).symm ▸ hx) :=
   by rw [holonomyDiffeotopy, Diffeotopy.timeSlice_ofContMDiff]
 
@@ -493,9 +490,9 @@ a disc `Δ` is the holonomy, read in `e`, of its boundary loop `t ↦ Δ (1, t)`
 smooth loop that agrees with `γ` on `[0, 1]`: transport along it from `0` to `1`, as a
 diffeomorphism. -/
 theorem final_holonomyDiffeotopy (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e.baseSet) :
-    (hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx).final =
+    (hD.holonomyDiffeotopy hf hfp he hΔ hx).final =
       hD.parallelTransportInDiffeomorph e e (fun t ↦ Δ (1, t)) 0 1 le_top (hf.of_le (by simp))
-        hfp ((hΔ.contMDiff_slice _).of_le (by simp)) ⟨he, he_symm⟩ ⟨he, he_symm⟩
+        hfp ((hΔ.contMDiff_slice _).of_le (by simp)) he he
         ((hΔ.apply_seam 1).symm ▸ hx) ((hΔ.apply_seam_one 1).symm ▸ hx) := by
   rw [Diffeotopy.final_def, timeSlice_holonomyDiffeotopy]
   simp only [Set.Icc.coe_one]
@@ -508,8 +505,7 @@ theorem IsSymplectic.timeSlice_holonomyDiffeotopy_mem_diffeomorphStabilizer
     {A : MapFiber.Atlas F proj} {σ : SmoothTwoForm IF F} (h : hD.IsSymplectic A σ)
     (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) {b : B}
     (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ (A.trivAt b).baseSet) (s : unitInterval) :
-    (hD.holonomyDiffeotopy hA.contMDiff_proj hfp (hA.contMDiffOn_trivAt b)
-        (hA.contMDiffOn_trivAt_symm b) hΔ hx).timeSlice s ∈
+    (hD.holonomyDiffeotopy hA.contMDiff_proj hfp (hA.isContMDiff_trivAt b) hΔ hx).timeSlice s ∈
       SmoothForm.diffeomorphStabilizer σ := by
   rw [timeSlice_holonomyDiffeotopy]
   exact h.parallelTransportInDiffeomorph_mem_diffeomorphStabilizer hfp hA
@@ -872,11 +868,10 @@ trivialization `e` whose base set contains `x`, and `s ∈ [0, 1]`, the transpor
 `(s, 1, θ)` is the point with coordinates `(x, Φ (s, c θ))` in `e`, where `Φ` is the holonomy
 diffeotopy of `Δ` read in `e`. -/
 theorem transportedCylinder_one_of_isSmoothDisc (hf : ContMDiff IM IB ∞ proj)
-    (hfp : IsProperMap proj) (he : ContMDiffOn IM (IB.prod IF) ∞ e e.source)
-    (he_symm : ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (hfp : IsProperMap proj) (he : e.IsContMDiff ∞ IB IF IM)
     (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e.baseSet) (s : unitInterval) (θ : ℝ) :
     hD.transportedCylinder e Δ c (s, 1, θ) = e.toOpenPartialHomeomorph.symm
-      (x, hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx (s, c θ)) := by
+      (x, hD.holonomyDiffeotopy hf hfp he hΔ hx (s, c θ)) := by
   have h₀ : Δ ((s : ℝ), 0) ∈ e.baseSet := (hΔ.apply_seam s).symm ▸ hx
   have h₁ : Δ ((s : ℝ), 1) ∈ e.baseSet := (hΔ.apply_seam_one s).symm ▸ hx
   have h := hD.fiberInclusionMap_parallelTransportIn le_top (hf.of_le (by simp)) hfp
@@ -888,12 +883,11 @@ theorem transportedCylinder_one_of_isSmoothDisc (hf : ContMDiff IM IB ∞ proj)
 transported cylinder at `(s, 1, θ)` to `(x, Φ (s, c θ))`, where `Φ` is the holonomy diffeotopy
 of `Δ` read in `e`. -/
 theorem apply_transportedCylinder_one (hf : ContMDiff IM IB ∞ proj)
-    (hfp : IsProperMap proj) (he : ContMDiffOn IM (IB.prod IF) ∞ e e.source)
-    (he_symm : ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (hfp : IsProperMap proj) (he : e.IsContMDiff ∞ IB IF IM)
     (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e.baseSet) (s : unitInterval) (θ : ℝ) :
     e (hD.transportedCylinder e Δ c (s, 1, θ)) =
-      (x, hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx (s, c θ)) := by
-  rw [transportedCylinder_one_of_isSmoothDisc hf hfp he he_symm hΔ hx, e.apply_symm_apply' hx]
+      (x, hD.holonomyDiffeotopy hf hfp he hΔ hx (s, c θ)) := by
+  rw [transportedCylinder_one_of_isSmoothDisc hf hfp he hΔ hx, e.apply_symm_apply' hx]
 
 /-- **The derivative in `s` of the transported cylinder at `t = 1`.** Let `Δ` be a smooth disc
 with centre `x`, `e` a trivialization, smooth with a smooth inverse, whose base set contains `x`,
@@ -902,31 +896,30 @@ included, the derivative of the transported cylinder at `(s, 1, θ)` in the dire
 image, under the derivative of `e⁻¹` at `(x, Φ (s, c θ))`, of `(0, X_s (Φ (s, c θ)))`, where
 `X_s` is the velocity of `Φ`. -/
 theorem mfderiv_transportedCylinder_one_apply (hf : ContMDiff IM IB ∞ proj)
-    (hfp : IsProperMap proj) (he : ContMDiffOn IM (IB.prod IF) ∞ e e.source)
-    (he_symm : ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (hfp : IsProperMap proj) (he : e.IsContMDiff ∞ IB IF IM)
     (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e.baseSet)
     (hc : ContMDiff 𝓘(ℝ, ℝ) IF ∞ c) (s : unitInterval) (θ : ℝ) :
     mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e Δ c) ((s : ℝ), 1, θ) (1, 0, 0) =
       mfderiv (IB.prod IF) IM e.toOpenPartialHomeomorph.symm
-        (x, hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx (s, c θ))
-        ((0 : EB), (hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx).velocity s
-          (hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx (s, c θ))) := by
-  set Φ := hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx
+        (x, hD.holonomyDiffeotopy hf hfp he hΔ hx (s, c θ))
+        ((0 : EB), (hD.holonomyDiffeotopy hf hfp he hΔ hx).velocity s
+          (hD.holonomyDiffeotopy hf hfp he hΔ hx (s, c θ))) := by
+  set Φ := hD.holonomyDiffeotopy hf hfp he hΔ hx
   -- On `[0, 1]`, the slice `t = 1` of the cylinder is `r ↦ e⁻¹ (x, Φ (r, c θ))`.
   have hC1 (r : unitInterval) : hD.transportedCylinder e Δ c ((r : ℝ), 1, θ) =
       e.toOpenPartialHomeomorph.symm (x, Φ (r, c θ)) :=
-    transportedCylinder_one_of_isSmoothDisc hf hfp he he_symm hΔ hx r θ
+    transportedCylinder_one_of_isSmoothDisc hf hfp he hΔ hx r θ
   obtain ⟨C, hC⟩ : ∃ C, C = hD.transportedCylinder e Δ c := ⟨_, rfl⟩
   rw [← hC]
   rw [← hC] at hC1
   have hCd : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ × ℝ) IM C ((s : ℝ), 1, θ) :=
-    hC ▸ (hD.contMDiffAt_transportedCylinder hf hfp he_symm hΔ.contMDiff hc
+    hC ▸ (hD.contMDiffAt_transportedCylinder hf hfp he.contMDiffOn_symm hΔ.contMDiff hc
       ((congrArg (· ∈ e.baseSet) (hΔ.apply_seam s)).mpr hx)).mdifferentiableAt (by simp)
   have hmem : C ((s : ℝ), 1, θ) ∈ e.source := by
     rw [hC1]
     exact e.toOpenPartialHomeomorph.map_target (e.mem_target.2 hx)
   have hed : MDifferentiableAt IM (IB.prod IF) e (C ((s : ℝ), 1, θ)) :=
-    (he.contMDiffAt (e.open_source.mem_nhds hmem)).mdifferentiableAt (by simp)
+    (he.contMDiffOn.contMDiffAt (e.open_source.mem_nhds hmem)).mdifferentiableAt (by simp)
   -- The line `r ↦ (r, 1, θ)` and its derivative.
   have hι : HasMFDerivAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) (fun r : ℝ ↦ (r, (1 : ℝ), θ)) s
       (ContinuousLinearMap.inl ℝ ℝ (ℝ × ℝ)) :=
@@ -939,8 +932,8 @@ theorem mfderiv_transportedCylinder_one_apply (hf : ContMDiff IM IB ∞ proj)
     rw [hgdef]; dsimp only; rw [hC1 r, e.apply_symm_apply' hx]
   have hX := Φ.velocity_apply_eq_mfderiv (by simp) hgΦ hg
   have hesd : MDifferentiableAt (IB.prod IF) IM e.toOpenPartialHomeomorph.symm (x, g s) :=
-    (he_symm.contMDiffAt (e.open_target.mem_nhds (e.mem_target.2 hx))).mdifferentiableAt
-      (by simp)
+    (he.contMDiffOn_symm.contMDiffAt
+      (e.open_target.mem_nhds (e.mem_target.2 hx))).mdifferentiableAt (by simp)
   -- Along the line, the cylinder agrees on `[0, 1]` with `r ↦ e⁻¹ (x, g r)`.
   refine ((uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.2
     (uniqueDiffOn_Icc zero_lt_one s s.property)).mfderiv_apply_eq_of_eqOn_comp s.property hCd
@@ -963,25 +956,24 @@ the line integral of the contraction of `σ` with `X_s` along the curve `θ ↦ 
 theorem apply_mfderiv_transportedCylinder_one_of_restrictsTo {A : MapFiber.Atlas F proj} {b : B}
     (hA : A.trivAt b = e) {σ : SmoothTwoForm IF F} {τ : SmoothTwoForm IM M}
     (hτ : A.RestrictsTo σ τ) (hf : ContMDiff IM IB ∞ proj)
-    (hfp : IsProperMap proj) (he : ContMDiffOn IM (IB.prod IF) ∞ e e.source)
-    (he_symm : ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (hfp : IsProperMap proj) (he : e.IsContMDiff ∞ IB IF IM)
     (hΔ : IsSmoothDisc IB γ Δ) (hx : x ∈ e.baseSet)
     (hc : ContMDiff 𝓘(ℝ, ℝ) IF ∞ c) (s : unitInterval) (θ : ℝ) :
     τ.val (hD.transportedCylinder e Δ c ((s : ℝ), 1, θ))
         ![mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e Δ c) ((s : ℝ), 1, θ) (1, 0, 0),
           mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e Δ c) ((s : ℝ), 1, θ) (0, 0, 1)] =
-      σ.val (hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx (s, c θ))
-        ![(hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx).velocity s
-            (hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx (s, c θ)),
+      σ.val (hD.holonomyDiffeotopy hf hfp he hΔ hx (s, c θ))
+        ![(hD.holonomyDiffeotopy hf hfp he hΔ hx).velocity s
+            (hD.holonomyDiffeotopy hf hfp he hΔ hx (s, c θ)),
           Manifold.curveVelocity IF
-            (fun θ ↦ hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx (s, c θ)) θ] := by
+            (fun θ ↦ hD.holonomyDiffeotopy hf hfp he hΔ hx (s, c θ)) θ] := by
   subst hA
   set C := hD.transportedCylinder (A.trivAt b) Δ c
-  set Φ := hD.holonomyDiffeotopy hf hfp he he_symm hΔ hx
+  set Φ := hD.holonomyDiffeotopy hf hfp he hΔ hx
   set ι := (A.trivAt b).fiberInclusionMap hx
   have hesd : MDifferentiableAt (IB.prod IF) IM (A.trivAt b).toOpenPartialHomeomorph.symm
       (x, Φ (s, c θ)) :=
-    (he_symm.contMDiffAt ((A.trivAt b).open_target.mem_nhds
+    (he.contMDiffOn_symm.contMDiffAt ((A.trivAt b).open_target.mem_nhds
       ((A.trivAt b).mem_target.2 hx))).mdifferentiableAt (by simp)
   -- The loop `θ ↦ Φ (s, c θ)` and the slice `θ ↦ C (s, 1, θ)`, which is its image under `ι`.
   set φ : ℝ → F := fun θ ↦ Φ (s, c θ)
@@ -989,11 +981,11 @@ theorem apply_mfderiv_transportedCylinder_one_of_restrictsTo {A : MapFiber.Atlas
     ((Φ.contMDiff.comp (contMDiff_const.prodMk hc)).mdifferentiable (by simp)) θ
   have hCι : (fun θ' : ℝ ↦ C ((s : ℝ), 1, θ')) = ι ∘ φ := funext fun θ' ↦ by
     simp only [comp_apply, C, ι, φ, Φ, (A.trivAt b).fiberInclusionMap_apply,
-      transportedCylinder_one_of_isSmoothDisc hf hfp he he_symm hΔ hx]
+      transportedCylinder_one_of_isSmoothDisc hf hfp he hΔ hx]
   have hιd : MDifferentiableAt IF IM ι (φ θ) :=
-    ((A.trivAt b).contMDiff_fiberInclusionMap he_symm hx).mdifferentiableAt (by simp)
+    ((A.trivAt b).contMDiff_fiberInclusionMap he.contMDiffOn_symm hx).mdifferentiableAt (by simp)
   have hCd : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ × ℝ) IM C ((s : ℝ), 1, θ) :=
-    (hD.contMDiffAt_transportedCylinder hf hfp he_symm hΔ.contMDiff hc
+    (hD.contMDiffAt_transportedCylinder hf hfp he.contMDiffOn_symm hΔ.contMDiff hc
       ((congrArg (· ∈ (A.trivAt b).baseSet) (hΔ.apply_seam s)).mpr hx)).mdifferentiableAt
       (by simp)
   -- The derivative in `θ`.
@@ -1005,7 +997,7 @@ theorem apply_mfderiv_transportedCylinder_one_of_restrictsTo {A : MapFiber.Atlas
   -- The derivative in `s`.
   have hds : mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM C ((s : ℝ), 1, θ) (1, 0, 0) =
       mfderiv IF IM ι (φ θ) (Φ.velocity s (Φ (s, c θ))) := by
-    rw [mfderiv_transportedCylinder_one_apply hf hfp he he_symm hΔ hx hc,
+    rw [mfderiv_transportedCylinder_one_apply hf hfp he hΔ hx hc,
       (A.trivAt b).mfderiv_fiberInclusionMap_apply hx _ hesd]
   have hp : C ((s : ℝ), 1, θ) = ι (φ θ) := congrFun hCι θ
   rw [hds, hdθ, hp, ← TauCeti.mpullback_apply_pair, MapFiber.Atlas.restrictsTo_iff.1 hτ b x hx]
@@ -1099,19 +1091,18 @@ theorem period_interior_velocity_holonomyDiffeotopy {σ : SmoothTwoForm IF F}
     (hτ : A.RestrictsTo σ τ) (hσ : σ.IsClosed) (hfp : IsProperMap proj)
     (hA : A.IsContMDiff ∞ IB IF IM) (hΔ : IsSmoothDisc IB γ Δ)
     (hx : x ∈ (A.trivAt b).baseSet)
-    (hΦ : ∀ s, (hD.holonomyDiffeotopy hA.contMDiff_proj hfp (hA.contMDiffOn_trivAt b)
-        (hA.contMDiffOn_trivAt_symm b) hΔ hx).timeSlice s ∈ SmoothForm.diffeomorphStabilizer σ)
+    (hΦ : ∀ s, (hD.holonomyDiffeotopy hA.contMDiff_proj hfp (hA.isContMDiff_trivAt b) hΔ
+        hx).timeSlice s ∈ SmoothForm.diffeomorphStabilizer σ)
     (hc : ContMDiff 𝓘(ℝ, ℝ) IF ∞ c) (hcp : Periodic c 1) (s : unitInterval) :
     pathIntegral (σ.interiorₗ ((hD.holonomyDiffeotopy hA.contMDiff_proj hfp
-        (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) hΔ hx).smoothVelocity s)).val
+        (hA.isContMDiff_trivAt b) hΔ hx).smoothVelocity s)).val
         c 0 1 =
       -∫ t in 0..1, ∫ θ in 0..1, mpullback 𝓘(ℝ, ℝ × ℝ × ℝ) IM
         (hD.transportedCylinder (A.trivAt b) Δ c) (mextDeriv τ.val) ((s : ℝ), t, θ)
           ![(1, 0, 0), (0, 1, 0), (0, 0, 1)] := by
   have key := integral_mpullback_mextDeriv_transportedCylinder_add_eq_zero (hD := hD) hτD
     hA.contMDiff_proj hfp (hA.contMDiffOn_trivAt_symm b) hΔ hx hc hcp s
-  set Φ := hD.holonomyDiffeotopy hA.contMDiff_proj hfp (hA.contMDiffOn_trivAt b)
-    (hA.contMDiffOn_trivAt_symm b) hΔ hx
+  set Φ := hD.holonomyDiffeotopy hA.contMDiff_proj hfp (hA.isContMDiff_trivAt b) hΔ hx
   set C := hD.transportedCylinder (A.trivAt b) Δ c
   set α := σ.interiorₗ (Φ.smoothVelocity s)
   -- At `t = 1` the integrand is that of the line integral of `ι_{X_s} σ` along the moved loop.
@@ -1121,7 +1112,7 @@ theorem period_interior_velocity_holonomyDiffeotopy {σ : SmoothTwoForm IF F}
     rw [SmoothTwoForm.coe_interiorₗ, RoughForm.interior_apply, Diffeotopy.coe_smoothVelocity]
     refine (mpullback_apply_pair _ _ _ _ _).trans <|
       (apply_mfderiv_transportedCylinder_one_of_restrictsTo (hD := hD) rfl hτ hA.contMDiff_proj
-        hfp (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) hΔ hx hc s θ).trans ?_
+        hfp (hA.isContMDiff_trivAt b) hΔ hx hc s θ).trans ?_
     congr 1
     ext i
     fin_cases i <;> rfl
