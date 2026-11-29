@@ -24,8 +24,8 @@ a map smooth on the disc of radius `2` that still agrees with `γ` on the unit c
 
 ## Main results
 
-* `SymplecticGeometry.boundsSmoothDisc_of_nullhomotopic`: a smooth `1`-periodic loop whose map
-  from the circle is null-homotopic bounds a smooth disc.
+* `SymplecticGeometry.boundsSmoothDisc_of_nullhomotopic`: a smooth loop given by a null-homotopic
+  map from the circle bounds a smooth disc.
 * `SymplecticGeometry.boundsSmoothDisc_of_homotopic_refl`: a smooth `1`-periodic loop whose based
   loop on `[0, 1]` is homotopic to the constant loop bounds a smooth disc.
 
@@ -46,20 +46,20 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} [IB.Boundaryless]
   {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [T2Space B]
 
-/-- A smooth `1`-periodic loop `γ` bounds a smooth disc if a null-homotopic map `c` from the circle
-has `c (exp (2πit)) = γ t` for every `t`. -/
+/-- A smooth loop `γ : ℝ → B` bounds a smooth disc if a null-homotopic map `c` from the circle
+has `c (exp (2πit)) = γ t` for every `t` (which makes `γ` `1`-periodic). -/
 theorem boundsSmoothDisc_of_nullhomotopic {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
-    (hper : Periodic γ 1) (c : C(Circle, B)) (hc : ∀ t : ℝ, c (Circle.exp (2 * π * t)) = γ t)
+    (c : C(Circle, B)) (hc : ∀ t : ℝ, c (Circle.exp (2 * π * t)) = γ t)
     (h : c.Nullhomotopic) : BoundsSmoothDisc IB γ := by
   have hπ : (2 * π) ≠ 0 := by positivity
+  have hper : Periodic γ 1 := fun t ↦ by
+    rw [← hc, ← hc, mul_add, mul_one, Circle.periodic_exp]
   -- `γ` as a function of the angle `2πt` is `2π`-periodic.
   have hper' : Periodic (fun a ↦ γ (a / (2 * π))) (2 * π) := fun a ↦ by
     simpa only [add_div, div_self hπ] using hper (a / (2 * π))
   have hγ' : ContMDiff 𝓘(ℝ, ℝ) IB ∞ fun a ↦ γ (a / (2 * π)) :=
     hγ.comp (contDiff_id.div_const _).contMDiff
-  have harg (t : ℝ) : γ (arg (Circle.exp (2 * π * t)) / (2 * π)) = γ t := by
-    rw [Circle.coe_exp, arg_exp_mul_I, toIocMod]
-    rw [hper'.sub_zsmul_eq, mul_div_cancel_left₀ _ hπ]
+  have harg := hper.apply_arg_circleExp_div
   set f : ℂ → B := fun z ↦ γ (arg z / (2 * π))
   have hf : ContMDiffOn 𝓘(ℝ, ℂ) IB ∞ f (annulus ℂ 0 2) := fun z hz ↦
     (hγ'.contMDiffAt_comp_arg hper' (ne_zero_of_mem_annulus le_rfl hz)).contMDiffWithinAt
@@ -78,7 +78,7 @@ theorem boundsSmoothDisc_of_nullhomotopic {γ : ℝ → B} (hγ : ContMDiff 𝓘
 theorem boundsSmoothDisc_of_homotopic_refl {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
     (hper : Periodic γ 1) (p : Path (γ 0) (γ 0)) (hp : ∀ t : I, p t = γ t)
     (h : p.Homotopic (Path.refl (γ 0))) : BoundsSmoothDisc IB γ := by
-  refine boundsSmoothDisc_of_nullhomotopic hγ hper p.toCircle (fun t ↦ ?_)
+  refine boundsSmoothDisc_of_nullhomotopic hγ p.toCircle (fun t ↦ ?_)
     h.nullhomotopic_toCircle
   -- Both sides only depend on the fractional part `u` of `t`.
   set u : I := ⟨Int.fract t, Int.fract_nonneg t, (Int.fract_lt_one t).le⟩

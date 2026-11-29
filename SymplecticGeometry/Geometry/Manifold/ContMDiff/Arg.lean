@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import TauCeti.Analysis.SpecialFunctions.Complex.Arg
@@ -20,10 +21,15 @@ away from the origin, although `arg` jumps across the negative real axis: near s
 The proof is that of Tau Ceti's `ContDiff.contDiffAt_comp_arg`, which treats maps to a normed
 space, for maps to a manifold.
 
+The file also records how a `1`-periodic function reads on the circle through the normalized
+argument `arg z / 2π`, the form in which a loop `ℝ → M` of period `1` meets such maps.
+
 ## Main results
 
 * `ContMDiff.contMDiffAt_comp_arg`: a smooth `2π`-periodic map of the argument is smooth away
   from the origin.
+* `Function.Periodic.apply_arg_circleExp_div`: a `1`-periodic function takes the same value at
+  `t` and at `arg (exp (2πit)) / 2π`.
 -/
 
 public section
@@ -46,5 +52,15 @@ theorem ContMDiff.contMDiffAt_comp_arg {n : WithTop ℕ∞} {g : ℝ → M}
     refine (hg.contMDiffAt.comp z h'.contMDiffAt).congr_of_eventuallyEq ?_
     filter_upwards [isOpen_ne.mem_nhds hz] with w hw
     exact hper.apply_arg_eq_apply_arg_neg_add_pi hw
+
+/-- A `1`-periodic function `g` on `ℝ` takes the same value at `t` and at the normalized argument
+`arg (exp (2πit)) / 2π` of the point `exp (2πit)` of the circle. -/
+theorem Function.Periodic.apply_arg_circleExp_div {α : Type*} {g : ℝ → α} (h : Periodic g 1)
+    (t : ℝ) : g (arg (Circle.exp (2 * π * t)) / (2 * π)) = g t := by
+  have hπ : (2 * π) ≠ 0 := by positivity
+  have h' : Periodic (fun a ↦ g (a / (2 * π))) (2 * π) := fun a ↦ by
+    simpa only [add_div, div_self hπ] using h (a / (2 * π))
+  rw [Circle.coe_exp, arg_exp_mul_I, ← self_sub_toIocDiv_zsmul, h'.sub_zsmul_eq,
+    mul_div_cancel_left₀ _ hπ]
 
 end
