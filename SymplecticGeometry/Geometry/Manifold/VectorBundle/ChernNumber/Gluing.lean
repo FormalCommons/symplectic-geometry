@@ -381,6 +381,21 @@ theorem fiberEquiv_clutchingFrame (i : Bool) {x : M}
   rw [clutchingFrame_apply, VectorBundleCore.fiberEquiv_localTriv_symm _ i hx,
     coordChange_twoChartCore, Circle.lsmul_apply]
 
+/-- On the overlap of the charts of the clutching line bundle, the vector that the chart `true`
+reads as `v` is `e^{-ikθ}` times the one that the chart `false` reads as `v`. -/
+theorem clutchingLineBundle_localTriv_true_symm {x : M}
+    (ht : x ∈ (clutchingLineBundle φ k).baseSet true)
+    (hf : x ∈ (clutchingLineBundle φ k).baseSet false) (v : ℂ) :
+    ((clutchingLineBundle φ k).localTriv true).symm x v =
+      (((φ.phase x ^ k)⁻¹ : Circle) : ℂ) •
+        ((clutchingLineBundle φ k).localTriv false).symm x v := by
+  refine ((clutchingLineBundle φ k).fiberEquiv x).injective ?_
+  rw [fiberEquiv_clutchingLineBundle_smul, VectorBundleCore.fiberEquiv_localTriv_symm _ _ ht,
+    VectorBundleCore.fiberEquiv_localTriv_symm _ _ hf, coordChange_twoChartCore,
+    coordChange_twoChartCore, Circle.lsmul_apply, Circle.lsmul_apply,
+    ← twoChartCocycle_mul _ true false, twoChartCocycle_true_false, Circle.coe_mul]
+  ring
+
 /-- The frames of the charts are symplectic for the form of the Hermitian metric
 `clutchingMetric φ k n`: they carry the standard form of the plane to it. -/
 theorem bilinFormAt_clutchingFrame (n : ℕ∞) (i : Bool) {x : M}
