@@ -7,8 +7,10 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.ChartPolynomials
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.ClearedQuotient
+public import TauCeti.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Algebra.MvPolynomial.Degrees
 import SymplecticGeometry.Analysis.Complex.Circle
+import SymplecticGeometry.Analysis.Complex.MvPolynomial.RealCoordinates
 import SymplecticGeometry.LinearAlgebra.Matrix.Cramer
 import TauCeti.Algebra.MvPolynomial.Degrees
 
@@ -48,6 +50,10 @@ values of these polynomials at `x'` are the numerators and the denominator of
 * `SymplecticGeometry.BadParameterChartVar.badParameterSolution_eq_aeval_div`: near `z = 0`, each
   coordinate of the right inverse at the model value and derivative is the quotient of the values
   of `polyBadParameterNumerator` and `polyBadParameterDenom`.
+* `BadParameterChartVar.exists_complexToRealEuclideanIsometry_badParameterSolution_eq`:
+  its real coordinates are then quotients of real polynomials on the chart, by
+  `MvPolynomial.exists_complexToRealEuclidean_eval_div_eval_ofReal`, with denominator at least
+  `(2⁻¹ ^ (n + 1))²`.
 
 ## References
 
@@ -353,6 +359,63 @@ theorem badParameterSolution_eq_aeval_div
     aeval_polyBadParameterNumerator x hz1 s a P₀ P₁ P₂ hw, aeval_polyBadParameterDenom x hz1]
 
 end Quotient
+
+/-! ### Their real coordinates -/
+
+section RealCoordinates
+
+/-- **The real coordinates of the right inverse as quotients of real polynomials.** Let
+`‖s‖ ≤ 1`, and let `P₀`, `P₁ i`, `P₂ i j` have total degree at most `d`. There are real
+polynomials `N i` and `D` on the chart, of total degree at most `15 (n + 1) (d + 1)`,
+`n = card σ`, such that at every real point `x` with `4 (n + 1) (|c| + 1) ‖z‖ ≤ 1`, `z = pointZ x`,
+and `‖uⱼ‖ ≤ 1` for all `j`, `u = pointU x`, the value `D(x)` is at least `(2⁻¹ ^ (n + 1))²`, and
+for every `w` whose coordinates `w (.inr e)`, `k ∉ e`, are the readings of `x`, the real
+coordinates of `badParameterSolution c z u μ k U L' w`, with `μ = s (1 - t² + 2 t i) / (1 + t²)`,
+the model value `U` and the model derivative `L'`, are the quotients `N i (x) / D(x)`. -/
+theorem exists_complexToRealEuclideanIsometry_badParameterSolution_eq {d : ℕ} (c : ℝ) {s : ℂ}
+    (hs : ‖s‖ ≤ 1) (a : σ → ℂ) {P₀ : MvPolynomial σ ℂ} {P₁ : σ → MvPolynomial σ ℂ}
+    {P₂ : σ → σ → MvPolynomial σ ℂ} (h₀ : P₀.totalDegree ≤ d) (h₁ : ∀ i, (P₁ i).totalDegree ≤ d)
+    (h₂ : ∀ i j, (P₂ i j).totalDegree ≤ d) :
+    ∃ (N : (σ ⊕ Sym2 σ) ⊕ (σ ⊕ Sym2 σ) → MvPolynomial (BadParameterChartVar k) ℝ)
+      (D : MvPolynomial (BadParameterChartVar k) ℝ),
+      (∀ i, (N i).totalDegree ≤ 15 * (Fintype.card σ + 1) * (d + 1)) ∧
+      D.totalDegree ≤ 15 * (Fintype.card σ + 1) * (d + 1) ∧
+      ∀ x : BadParameterChartVar k → ℝ,
+        4 * (Fintype.card σ + 1) * (|c| + 1) * ‖pointZ x‖ ≤ 1 → (∀ j, ‖pointU x j‖ ≤ 1) →
+        ((2⁻¹ : ℝ) ^ (Fintype.card σ + 1)) ^ 2 ≤ eval x D ∧
+        ∀ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ),
+          (∀ e, k ∉ e → w (.inr e) = readW (fun i ↦ (x i : ℂ)) e) →
+          TauCeti.complexToRealEuclideanIsometry _ (badParameterSolution c (pointZ x) (pointU x)
+              (s * (1 - (x t : ℂ) ^ 2 + 2 * x t * Complex.I) / (1 + (x t : ℂ) ^ 2)) k
+              (WithLp.toLp 2 fun i ↦ eval ((pointZ x).ofLp - a) (P₁ i) -
+                c * conj (pointZ x i) * eval ((pointZ x).ofLp - a) P₀)
+              (fun i ↦ ∑ j, pointU x j * eval ((pointZ x).ofLp - a) (P₂ i j) -
+                c * (s * (1 - (x t : ℂ) ^ 2 + 2 * x t * Complex.I) / (1 + (x t : ℂ) ^ 2) *
+                    conj (pointU x i) * eval ((pointZ x).ofLp - a) P₀ +
+                  conj (pointZ x i) * ∑ j, pointU x j * eval ((pointZ x).ofLp - a) (P₁ j)))
+              w) =
+            WithLp.toLp 2 fun i ↦ eval x (N i) / eval x D := by
+  obtain ⟨N, D, hN, hD, hND⟩ := exists_complexToRealEuclidean_eval_div_eval_ofReal
+    (polyBadParameterNumerator (k := k) c s a P₀ P₁ P₂) (polyBadParameterDenom c s)
+  have hden := totalDegree_polyBadParameterDenom_le (k := k) c s
+  refine ⟨N, D, fun i ↦ (hN i).trans ?_, hD.trans (by nlinarith), fun x hz hu ↦ ⟨?_, ?_⟩⟩
+  · rcases i with i | i <;>
+    · have := totalDegree_polyBadParameterNumerator_le (k := k) c s a h₀ h₁ h₂ i
+      simp only [Sum.elim_inl, Sum.elim_inr]
+      nlinarith
+  · have h := two_inv_pow_le_norm_aeval_polyBadParameterDenom (c := c) hz hu hs
+    rw [aeval_eq_eval] at h
+    rw [(hND x).1, Complex.normSq_eq_norm_sq]
+    gcongr
+  · intro w hw
+    have hsol := badParameterSolution_eq_aeval_div hz hu hs a P₀ P₁ P₂ hw
+    simp only [aeval_eq_eval] at hsol
+    rw [← WithLp.toLp_ofLp (p := 2) (TauCeti.complexToRealEuclideanIsometry _ _)]
+    refine congrArg (WithLp.toLp 2) (funext fun i ↦ ?_)
+    rw [← (hND x).2 i, TauCeti.complexToRealEuclideanIsometry_apply]
+    simp only [← hsol]
+
+end RealCoordinates
 
 end BadParameterChartVar
 
