@@ -163,10 +163,10 @@ theorem eventually_exists_cylinderLeafData {γ : ℝ} (hγ : 0 < γ) :
   -- The height of the bend is below `8 r₀` on the kept strip.
   have hRa : ∀ u ∈ Icc (-64 * δ ^ 2) u₃', ψ u (5 * δ / 4) < 8 * r₀ := fun u hu ↦ by
     have hv1 : u ≤ 1 := by linarith [hu.2]
-    have hℓ := signedSqrt_mem_Icc_neg_eight_mul hδ.le ⟨hu.1, hv1⟩
     have hlt : ψ u (5 * δ / 4) < ψ u r₀ := by
-      rw [hkeep u hu.2, gluedLeafFamily_of_le_one hv1]
-      exact hmono _ hℓ (mem_Ici.2 (by linarith)) (mem_Ici.2 (by linarith)) (by linarith)
+      rw [hkeep u hu.2]
+      exact strictMonoOn_gluedLeafFamily hδ.le hmono ⟨hu.1, hv1⟩ (mem_Ici.2 (by linarith))
+        (mem_Ici.2 (by linarith)) (by linarith)
     rw [hkeep u hu.2, hvstd u ⟨hu.1, by linarith [hu.2]⟩ r₀ le_rfl] at hlt
     have : √(64 * r₀ ^ 2 + u) < 8 * r₀ := by
       rw [Real.sqrt_lt' (by nlinarith [hr₀.1])]
