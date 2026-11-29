@@ -359,10 +359,9 @@ theorem diffeomorphicOver_clutchingSphere_add_two (n : ℤ)
     (fun _ ↦ hH'.comp_contMDiffOn hg) (fun _ x hx v ↦ ?_) (fun _ x hx v ↦ ?_)
   · by_cases hx : x ∈ φ.openDisc
     · exact Or.inr ⟨(), φ.openDisc_def ▸ hx⟩
-    · have hcover := eq_univ_iff_forall.1
-        (compl_iUnion_image_union_iUnion_openDisc fun _ : Unit ↦ φ) x
-      simp only [iUnion_const] at hcover
-      exact Or.inl (hcover.resolve_right hx)
+    · exact Or.inl fun hxC ↦ hx <| by
+        simpa using iUnion_image_norm_le_half_subset_iUnion_openDisc (fun _ : Unit ↦ φ)
+          (mem_iUnion.2 ⟨(), hxC⟩)
   -- On the collar, the coordinate changes are the rotations by `e^{inθ}` and `e^{i(n+2)θ}`.
   · rw [coordChange_clutchingSphereTrivialization_eq_circleMobiusHom _ _ _ (hA n hx.2).2
       (hA n hx.2).1, hH₀]

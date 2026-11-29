@@ -110,6 +110,13 @@ theorem eq_of_mem_openDisc_of_mem_disc (hφ : Pairwise (Disjoint on fun i ↦ (�
   by_contra h
   exact (hφ h).notMem_of_mem_left ((φ i).openDisc_subset_disc hi) hj
 
+/-- The closed discs `φ j '' {‖z‖ ≤ 1 / 2}` of radius `1 / 2` lie in the union of the open
+discs. -/
+theorem iUnion_image_norm_le_half_subset_iUnion_openDisc :
+    ⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ 1 / 2} ⊆ ⋃ i, (φ i).openDisc :=
+  iUnion_mono fun i ↦ image_subset_iff.2 fun _ hz ↦
+    (φ i).apply_mem_openDisc_iff.2 (lt_of_le_of_lt hz (by norm_num))
+
 /-- If the closed discs are pairwise disjoint, so are the open discs. -/
 theorem pairwise_disjoint_openDisc (hφ : Pairwise (Disjoint on fun i ↦ (φ i).disc)) :
     Pairwise (Disjoint on fun i ↦ (φ i).openDisc) :=

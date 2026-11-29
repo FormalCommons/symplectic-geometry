@@ -166,17 +166,6 @@ private theorem inter_subset_coord_ne_zero (i : ι) :
   exact (φ i).image_annulus_subset_coord_ne_zero (a := 1 / 2) (by norm_num)
     ⟨z, ⟨lt_of_not_ge fun h ↦ h₂ (mem_iUnion.2 ⟨i, z, h, rfl⟩), hz⟩, rfl⟩
 
-/-- The complement of the closed discs `φ i '' {‖z‖ ≤ 1 / 2}` and the open discs of the `φ i`
-cover `M`. These are the base sets of the charts of the clutching line bundle
-(`baseSet_clutchingLineBundle_none`, `baseSet_clutchingLineBundle_some`). -/
-theorem compl_iUnion_image_union_iUnion_openDisc :
-    (⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ ∪ ⋃ i, (φ i).openDisc = univ := by
-  refine eq_univ_of_forall fun x ↦ or_iff_not_imp_right.2 fun hx ↦ ?_
-  rintro hx'
-  obtain ⟨i, z, hz, rfl⟩ := mem_iUnion.1 hx'
-  exact hx (mem_iUnion.2 ⟨i, (φ i).apply_mem_openDisc_iff.2
-    (by linarith [show ‖(z : ℂ)‖ ≤ 1 / 2 from hz])⟩)
-
 variable {φ} in
 /-- On the overlap of the outer chart with the chart of the disc `i`, the multiplication by
 `e^{ik_iθ}` is `Cⁿ` if the coordinate of `φ i` is. -/
@@ -209,7 +198,8 @@ abbrev clutchingLineBundle : VectorBundleCore ℝ M ℂ (Option ι) :=
         (discComplementInterior fun j ↦
           (φ j).scale (1 / 2) (by norm_num) (by norm_num)).isOpen)
     (fun i ↦ (φ i).isOpen_openDisc) (pairwise_disjoint_openDisc φ hdisj)
-    (by exact compl_iUnion_image_union_iUnion_openDisc φ)
+    (univ_subset_iff.1 ((compl_union_self _).symm.subset.trans
+      (union_subset_union_right _ (iUnion_image_norm_le_half_subset_iUnion_openDisc φ))))
     (fun i ↦ by exact contMDiffOn_zero_iff.1 (contMDiffOn_lsmul_phase_zpow k i
       (contMDiffOn_zero_iff.2 (φ i).continuousOn_coord)))
 
@@ -234,12 +224,9 @@ theorem image_annulus_subset_baseSet_clutchingLineBundle (i : ι) {r : ℝ} (hr 
   rw [baseSet_clutchingLineBundle_none, baseSet_clutchingLineBundle_some]
   rintro _ ⟨z, hz, rfl⟩
   refine ⟨fun hzC ↦ ?_, (φ i).apply_mem_openDisc_iff.2 hz.2⟩
-  obtain ⟨j, w, hw, hwz⟩ := mem_iUnion.1 hzC
-  have hw : ‖(w : ℂ)‖ ≤ 1 / 2 := hw
-  obtain rfl : j = i := by
-    by_contra hji
-    exact (hdisj hji).ne_of_mem ((φ j).apply_mem_disc_iff.2 (by linarith))
-      ((φ i).openDisc_subset_disc ((φ i).apply_mem_openDisc_iff.2 hz.2)) hwz
+  obtain ⟨j, w, hw : ‖(w : ℂ)‖ ≤ 1 / 2, hwz⟩ := mem_iUnion.1 hzC
+  obtain rfl := eq_of_mem_openDisc_of_mem_disc φ hdisj ((φ i).apply_mem_openDisc_iff.2 hz.2)
+    (hwz ▸ (φ j).apply_mem_disc_iff.2 (by linarith))
   rw [(φ _).injective hwz] at hw
   linarith [hz.1]
 
