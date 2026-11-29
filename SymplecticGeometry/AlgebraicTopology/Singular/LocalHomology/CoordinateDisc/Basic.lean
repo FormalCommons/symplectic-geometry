@@ -293,6 +293,11 @@ theorem isCompact_disc : IsCompact φ.disc :=
 theorem isOpen_image_ball (ρ : ℝ) : IsOpen (φ '' {z | ‖(z : ℂ)‖ < ρ}) :=
   φ.isOpenEmbedding.isOpenMap _ (isOpen_lt continuous_subtypeVal.norm continuous_const)
 
+/-- The image of an open annulus `a < ‖z‖ < b` about the centre is open. -/
+theorem isOpen_image_annulus (a b : ℝ) : IsOpen (φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}) :=
+  φ.isOpenEmbedding.isOpenMap _ ((isOpen_lt continuous_const continuous_subtypeVal.norm).inter
+    (isOpen_lt continuous_subtypeVal.norm continuous_const))
+
 theorem isOpen_openDisc : IsOpen φ.openDisc :=
   φ.isOpen_image_ball 1
 
@@ -312,6 +317,13 @@ def coord : M → ℂ :=
 @[simp]
 theorem coord_apply (z : ball) : φ.coord (φ z) = z :=
   congrArg Subtype.val (φ.isOpenEmbedding.toOpenPartialHomeomorph_left_inv φ)
+
+/-- For `0 ≤ a`, the image of the open annulus `a < ‖z‖ < b` lies in the range of `φ`, and the
+coordinate of `φ` does not vanish on it. -/
+theorem image_annulus_subset_coord_ne_zero {a b : ℝ} (ha : 0 ≤ a) :
+    φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b} ⊆ {x ∈ Set.range φ | φ.coord x ≠ 0} := by
+  rintro _ ⟨z, hz, rfl⟩
+  exact ⟨Set.mem_range_self z, by rw [coord_apply]; exact norm_pos_iff.1 (ha.trans_lt hz.1)⟩
 
 /-- The coordinate of a coordinate disc is continuous on the range of `φ`. -/
 theorem continuousOn_coord : ContinuousOn φ.coord (Set.range φ) :=

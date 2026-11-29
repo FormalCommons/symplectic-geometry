@@ -669,11 +669,7 @@ theorem CoordinateDisc.exists_contMDiffOn_homotopy_mul_rotationLoop {S : Type}
   have hend₁ (x : S) (t : ℝ) (ht : 1 ≤ t) : h₁ t x = h₁ 1 x := congrFun (h₁hi t (by linarith)) x
   have hend₂ {x : S} (hx : x ∈ A) (t : ℝ) (ht : t ≤ 0) : h₂ (s t) (φ.angle x) = h₁ 1 x := by
     rw [hs0 (by linarith), h₂0, hγA x hx]
-  have hAθ : A ⊆ {x ∈ range φ | φ.coord x ≠ 0} := by
-    rintro _ ⟨z, hz, rfl⟩
-    exact ⟨mem_range_self z, by
-      rw [CoordinateDisc.coord_apply]; exact norm_pos_iff.1 (ha.trans_lt hz.1)⟩
-  have hθ := (φ.contMDiffOn_angle hφ).mono hAθ
+  have hθ := (φ.contMDiffOn_angle hφ).mono (φ.image_annulus_subset_coord_ne_zero (b := b) ha)
   -- Smoothness of the concatenation, for `h` and for its inverse alike.
   have key (j : diffPlus → TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞)
       (hj₁ : ContMDiffOn ((𝓘(ℝ, ℝ).prod IM).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
