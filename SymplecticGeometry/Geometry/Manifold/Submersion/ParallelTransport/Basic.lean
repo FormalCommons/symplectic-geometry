@@ -150,7 +150,7 @@ second one run backwards).
   (`TauCeti.IsEhresmannConnection.parallelTransport_curveConcat_comp_smoothTransition`).
 * `TauCeti.IsEhresmannConnection.exists_parallelTransport_eq_parallelTransport_parallelTransport`:
   for a proper map, two smooth curves that meet are joined by a smooth curve whose transport is
-  the composite of the transports along them.
+  the composite of the transports along them, and which is homotopic to their concatenation.
 * `TauCeti.IsEhresmannConnection.parallelTransport_comp_collaredSmoothTransition_fract`: for a
   proper map, transport from `0` to `1` along the periodization of a closed curve is transport
   along the curve.
@@ -159,10 +159,12 @@ second one run backwards).
   them.
 * `TauCeti.IsEhresmannConnection.exists_periodic_parallelTransport_eq`:
   for a proper map, two curves with the same ends give a smooth periodic loop whose transport
-  from `0` to `1` is transport along the first curve followed by transport back along the second.
+  from `0` to `1` is transport along the first curve followed by transport back along the second;
+  up to homotopy, the loop is the first curve followed by the second one run backwards.
 * `TauCeti.IsEhresmannConnection.exists_periodic_parallelTransport_parallelTransport_eq`:
   for a proper map, transport along a curve conjugates the holonomy of a loop at its end point to
-  that of a smooth periodic loop at its starting point.
+  that of a smooth periodic loop at its starting point, homotopic to the loop conjugated by the
+  curve.
 
 ## References
 
@@ -910,18 +912,24 @@ theorem parallelTransport_curveConcat_comp_smoothTransition (hn : 1 ≤ n)
 `C^(n+1)` map `f : P → B`, and `γ₁ γ₂` two `C^m` curves in `B`, `n + 1 ≤ m`, with `γ₁ 1 = γ₂ 0`.
 There is a `C^m` curve `q` in `B` from `q 0 = γ₁ 0` to `q 1 = γ₂ 1` such that on the fibre over
 `γ₁ 0`, parallel transport along `q` from `0` to `1` is transport along `γ₁` from `0` to `1`
-followed by transport along `γ₂` from `0` to `1`. -/
+followed by transport along `γ₂` from `0` to `1`. Up to homotopy, `q` is `γ₁` followed by `γ₂`:
+a path that agrees with `q` on `[0, 1]` is homotopic, relative to its endpoints, to the
+concatenation `p₁.trans p₂` of paths that agree with `γ₁` and with `γ₂` on `[0, 1]`. -/
 theorem exists_parallelTransport_eq_parallelTransport_parallelTransport (hn : 1 ≤ n)
     (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f) {m : ℕ∞} (hnm : n + 1 ≤ m)
     {γ₁ γ₂ : ℝ → B} (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) J m γ₁) (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) J m γ₂)
     (h : γ₁ 1 = γ₂ 0) :
     ∃ q : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) J m q ∧ q 0 = γ₁ 0 ∧ q 1 = γ₂ 1 ∧
-      ∀ x, f x = γ₁ 0 →
+      (∀ x, f x = γ₁ 0 →
         hD.parallelTransport q 0 1 x =
-          hD.parallelTransport γ₂ 0 1 (hD.parallelTransport γ₁ 0 1 x) := by
+          hD.parallelTransport γ₂ 0 1 (hD.parallelTransport γ₁ 0 1 x)) ∧
+      ∀ {b₀ b₁ b₂ : B} {p₁ : Path b₀ b₁} {p₂ : Path b₁ b₂} {r : Path b₀ b₂},
+        (∀ t : unitInterval, p₁ t = γ₁ t) → (∀ t : unitInterval, p₂ t = γ₂ t) →
+          (∀ t : unitInterval, r t = q t) → r.Homotopic (p₁.trans p₂) := by
   have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
   refine ⟨curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition),
-    hγ₁.curveConcat_comp_smoothTransition hγ₂ h, ?_, ?_, fun x hx ↦ ?_⟩
+    hγ₁.curveConcat_comp_smoothTransition hγ₂ h, ?_, ?_, fun x hx ↦ ?_,
+    fun hp₁ hp₂ hr ↦ homotopic_trans_of_apply_eq_curveConcat_comp_smoothTransition hp₁ hp₂ hr⟩
   · rw [curveConcat_zero, comp_apply, Real.smoothTransition.zero]
   · rw [curveConcat_one, comp_apply, Real.smoothTransition.one]
   exact hD.parallelTransport_curveConcat_comp_smoothTransition hn hf hfp (hγ₁.of_le hnm')
@@ -969,15 +977,21 @@ theorem parallelTransport_loopConcat (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) 
 `C^(n+1)` map `f : P → B`, and `γ₁ γ₂` two `C^m` curves in `B`, `n + 1 ≤ m`, with the same values
 at `0` and at `1`. There is a `C^m` curve `δ` in `B`, `1`-periodic, with `δ 0 = γ₁ 0`, such that on
 the fibre over `γ₁ 0` parallel transport along `δ` from `0` to `1` is transport along `γ₁` from `0`
-to `1` followed by transport along `γ₂` from `1` back to `0`. -/
+to `1` followed by transport along `γ₂` from `1` back to `0`. Up to homotopy, `δ` is `γ₁`
+followed by `γ₂` run backwards: a loop that agrees with `δ` on `[0, 1]` is homotopic, relative to
+its endpoints, to `p₁.trans p₂.symm` for paths `p₁` and `p₂` that agree with `γ₁` and with `γ₂`
+on `[0, 1]`. -/
 theorem exists_periodic_parallelTransport_eq (hn : 1 ≤ n)
     (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f) {m : ℕ∞} (hnm : n + 1 ≤ m)
     {γ₁ γ₂ : ℝ → B} (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) J m γ₁) (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) J m γ₂)
     (h₀ : γ₁ 0 = γ₂ 0) (h₁ : γ₁ 1 = γ₂ 1) :
     ∃ δ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) J m δ ∧ Periodic δ 1 ∧ δ 0 = γ₁ 0 ∧
-      ∀ x, f x = γ₁ 0 →
+      (∀ x, f x = γ₁ 0 →
         hD.parallelTransport δ 0 1 x =
-          hD.parallelTransport γ₂ 1 0 (hD.parallelTransport γ₁ 0 1 x) := by
+          hD.parallelTransport γ₂ 1 0 (hD.parallelTransport γ₁ 0 1 x)) ∧
+      ∀ {b₀ b₁ : B} {p₁ p₂ : Path b₀ b₁} {r : Path b₀ b₀},
+        (∀ t : unitInterval, p₁ t = γ₁ t) → (∀ t : unitInterval, p₂ t = γ₂ t) →
+          (∀ t : unitInterval, r t = δ t) → r.Homotopic (p₁.trans p₂.symm) := by
   have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
   -- The loop concatenation of `γ₁` and of `γ₂` run backwards.
   have hr : ContDiff ℝ ∞ fun t : ℝ ↦ 1 - t := by fun_prop
@@ -987,7 +1001,8 @@ theorem exists_periodic_parallelTransport_eq (hn : 1 ≤ n)
   have hj₂ : (γ₂ ∘ fun t ↦ 1 - t) 1 = γ₁ 0 := by rw [comp_apply, sub_self, h₀]
   refine ⟨SymplecticGeometry.loopConcat γ₁ (γ₂ ∘ fun t ↦ 1 - t), hγ₁.loopConcat hγ₂' hj₁ hj₂,
     SymplecticGeometry.loopConcat_periodic _ _, SymplecticGeometry.loopConcat_zero _ _,
-    fun x hx ↦ ?_⟩
+    fun x hx ↦ ?_, fun hp₁ hp₂ hr ↦ SymplecticGeometry.homotopic_trans_of_apply_eq_loopConcat hp₁
+      (fun t ↦ by rw [Path.symm_apply, comp_apply, hp₂, unitInterval.coe_symm_eq, comp_apply]) hr⟩
   rw [hD.parallelTransport_loopConcat hn hf hfp (hγ₁.of_le hnm') (hγ₂'.of_le hnm') hj₁ hj₂ hx,
     hD.parallelTransport_comp (φ := fun t ↦ 1 - t) hn hf hfp (hγ₂.of_le hnm')
       (hr.of_le (by norm_cast)),
@@ -998,25 +1013,37 @@ proper `C^(n+1)` map `f : P → B`, `γ` a `C^m` curve in `B`, `n + 1 ≤ m`, wi
 `c` a `C^m` curve with `c 1 = γ 0`. There is a `C^m` curve `δ`, `1`-periodic with `δ 0 = c 0`,
 such that on the fibre over `c 0`, transport along `δ` from `0` to `1` followed by transport along
 `c` from `0` to `1` is transport along `c` from `0` to `1` followed by transport along `γ` from
-`0` to `1`: `δ` runs along `c`, around `γ` and back along `c`. -/
+`0` to `1`: `δ` runs along `c`, around `γ` and back along `c`. Up to homotopy it is that loop: a
+loop that agrees with `δ` on `[0, 1]` is homotopic, relative to its endpoints, to
+`p.trans (g.trans p.symm)` for paths `p` and `g` that agree with `c` and with `γ` on `[0, 1]`. -/
 theorem exists_periodic_parallelTransport_parallelTransport_eq (hn : 1 ≤ n)
     (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f) {m : ℕ∞} (hnm : n + 1 ≤ m)
     {c γ : ℝ → B} (hc : ContMDiff 𝓘(ℝ, ℝ) J m c) (hγ : ContMDiff 𝓘(ℝ, ℝ) J m γ)
     (hγ₁ : γ 1 = γ 0) (hcγ : c 1 = γ 0) :
     ∃ δ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) J m δ ∧ Periodic δ 1 ∧ δ 0 = c 0 ∧
-      ∀ x, f x = c 0 →
+      (∀ x, f x = c 0 →
         hD.parallelTransport c 0 1 (hD.parallelTransport δ 0 1 x) =
-          hD.parallelTransport γ 0 1 (hD.parallelTransport c 0 1 x) := by
+          hD.parallelTransport γ 0 1 (hD.parallelTransport c 0 1 x)) ∧
+      ∀ {b₀ b₁ : B} {p : Path b₀ b₁} {g : Path b₁ b₁} {r : Path b₀ b₀},
+        (∀ t : unitInterval, p t = c t) → (∀ t : unitInterval, g t = γ t) →
+          (∀ t : unitInterval, r t = δ t) → r.Homotopic (p.trans (g.trans p.symm)) := by
   have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
   have hc' := hc.of_le hnm'
   have hγ' := hγ.of_le hnm'
   -- The curve `q`: along `c`, then around `γ`.
-  obtain ⟨q, hq, hq0, hq1, hqT⟩ :=
+  obtain ⟨q, hq, hq0, hq1, hqT, hqH⟩ :=
     hD.exists_parallelTransport_eq_parallelTransport_parallelTransport hn hf hfp hnm hc hγ hcγ
   -- The loop `δ`: along `q`, and back along `c`.
-  obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ := hD.exists_periodic_parallelTransport_eq hn hf hfp hnm hq hc
+  obtain ⟨δ, hδ, hδp, hδ0, hδT, hδH⟩ := hD.exists_periodic_parallelTransport_eq hn hf hfp hnm hq hc
     hq0 (hq1.trans (hγ₁.trans hcγ.symm))
-  refine ⟨δ, hδ, hδp, hδ0.trans hq0, fun x hx ↦ ?_⟩
+  refine ⟨δ, hδ, hδp, hδ0.trans hq0, fun x hx ↦ ?_, fun {b₀ b₁} p g r hp hg hr ↦ ?_⟩
+  swap
+  · -- The restriction of `q` to `[0, 1]`, a path from `b₀` to `b₁`.
+    let Q : Path b₀ b₁ := Path.ofLine hq.continuous.continuousOn
+      (by simpa [hq0] using (hp 0).symm) (by simpa [hq1, hγ₁, ← hcγ] using (hp 1).symm)
+    exact (hδH (p₁ := Q) (fun _ ↦ rfl) hp hr).trans
+      (((hqH hp hg fun _ ↦ rfl).hcomp (Path.Homotopic.refl _)).trans
+        (Path.Homotopic.trans_assoc p g p.symm))
   have hy : f (hD.parallelTransport c 0 1 x) = γ 0 :=
     (hD.apply_parallelTransport hn hf hfp hc' hx 1).trans hcγ
   have hz : f (hD.parallelTransport γ 0 1 (hD.parallelTransport c 0 1 x)) = c 1 :=
