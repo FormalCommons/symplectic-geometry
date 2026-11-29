@@ -69,6 +69,9 @@ the connection term.
 * `SymplecticGeometry.delFunction_eq_flatDel_comp`,
   `SymplecticGeometry.flatDel_apply_eq_delFunction`: the flat `∂` is Tau Ceti's `∂` on functions,
   `TauCeti.SmoothAlmostComplexStructure.delFunction`, for `J₀.constSmooth`;
+  `SymplecticGeometry.flatDel_eq_zero_iff`: it vanishes at `z` exactly when `df_z` is complex
+  antilinear for `J₀`; `SymplecticGeometry.contDiffAt_flatDel`,
+  `SymplecticGeometry.contDiff_flatDel`: the flat `∂` of a `C^(n + 1)` function is `C^n`;
   `SymplecticGeometry.flatDel_add`, `SymplecticGeometry.flatDel_neg`,
   `SymplecticGeometry.flatDel_smul`, `SymplecticGeometry.flatDel_mul`: it is additive, commutes
   with negation and complex scalars and satisfies the Leibniz rule;
@@ -120,6 +123,8 @@ Leibniz rule and the dependence on germs are the constant-`J₀` cases of the le
 `flatDbarWith_congr_of_eventuallyEq` and `flatDbarWith_eventuallyEq` for a field of structures.
 In the same way the flat `∂` agrees with Tau Ceti's `delFunction` by
 `delFunction_eq_flatDel_comp`, and its API is the constant-`J₀` case of that of `flatDelWith`.
+Tau Ceti has no vanishing criterion for `delFunction`, so that of the flat `∂` comes from
+`isComplexAntilinear_iff_complexLinearPart_eq_zero` through `toLinearMap_flatDel`.
 
 The model `∂̄` is `modelDbarWith` for the constant field `J₀`, and its API is the constant-`J₀`
 case of that of `modelDbarWith`. The model `∂` is
@@ -301,6 +306,28 @@ theorem flatDel_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
     flatDel f z v =
       (2⁻¹ : ℝ) • (fderiv ℝ f z v - Complex.I * fderiv ℝ f z (stdComplexStructure ι v)) := by
   rw [flatDel_def, flatDelWith_apply, LinearMap.coe_toContinuousLinearMap']
+
+/-- The flat `∂` of `f` is `C^n` at a point where `f` is `C^(n + 1)`. -/
+theorem contDiffAt_flatDel {n : ℕ∞} {f : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hf : ContDiffAt ℝ (n + 1) f z) : ContDiffAt ℝ n (flatDel f) z := by
+  rw [show flatDel f = _ from funext (flatDel_def f)]
+  exact contDiffAt_flatDelWith contDiffAt_const hf
+
+/-- The flat `∂` of a `C^(n + 1)` function is `C^n`. -/
+theorem contDiff_flatDel {n : ℕ∞} {f : StdSpace ι → ℂ} (hf : ContDiff ℝ (n + 1) f) :
+    ContDiff ℝ n (flatDel f) :=
+  contDiff_iff_contDiffAt.2 fun _ ↦ contDiffAt_flatDel hf.contDiffAt
+
+/-- The flat `∂` of `f` vanishes at `z` exactly when `df_z` is complex antilinear for `J₀`:
+`df_z (J₀ v) = -(i df_z v)` for all `v`. -/
+theorem flatDel_eq_zero_iff (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    flatDel f z = 0 ↔
+      ∀ v, fderiv ℝ f z (stdComplexStructure ι v) = -(Complex.I * fderiv ℝ f z v) := by
+  rw [← ContinuousLinearMap.coe_inj, ContinuousLinearMap.toLinearMap_zero, toLinearMap_flatDel,
+    ← isComplexAntilinear_iff_complexLinearPart_eq_zero
+      (AlmostComplexStructure.ofComplexModule ℂ).square_neg,
+    isComplexAntilinear_iff, LinearMap.ext_iff]
+  simp [AlmostComplexStructure.ofComplexModule_apply]
 
 /-- The differential of `f` at `z` is the sum of its flat `∂` and its flat `∂̄`. -/
 theorem flatDel_add_flatDbar (f : StdSpace ι → ℂ) (z : StdSpace ι) :

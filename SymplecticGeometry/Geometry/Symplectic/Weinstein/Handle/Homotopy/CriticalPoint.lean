@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.Morse.Index
 public import SymplecticGeometry.LinearAlgebra.Symplectic.LiouvilleSpectrum
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
@@ -20,11 +21,15 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LinearPath
+import SymplecticGeometry.Geometry.Manifold.Morse.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.Morse.Submersion
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LiouvilleField
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import TauCeti.Geometry.Manifold.Morse.Hessian
+import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
+import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 
 /-!
 # Weinstein structures near a critical point
@@ -188,6 +193,36 @@ fields joins them (`TauCeti.SymplecticForm.joinedIn_hyperbolicLiouvilleEnds`). T
 the linear model at `p`, then the path, then the way back to `(X', f')`, glued at the barriers of
 `f` (`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`).
 
+## The standard handle at a nondegenerate critical point
+
+Let `p` be a nondegenerate critical point of `f` of Morse index `k`, the only zero of `X` in
+`U`, and `e` a chart of the maximal atlas at `p` in which `ω` reads, near `e p`, as the
+constant form of `σ`, with `L` a linear isomorphism carrying `σ` to the form of the standard
+handle on `ℂᵏ × ℂᵐ` (`Handle/Model.lean`). Then a Weinstein homotopy with the form fixed,
+supported in a compact subset of `U`, ends with the field `modelHandleField k m` and the function
+`f p + modelHandle k m a b` near `p`, read in `e` through `L` and centred at `e p`
+(`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`). This is Corollary 12.13
+of [CieliebakEliashberg2012].
+
+It is the previous section for the local structure given by the model. On the part of `U` where
+`ω` is constant in `e`, the handle field read in `E`, `A = L⁻¹ ∘ modelHandleField k m ∘ L`, is
+a smooth Liouville field
+(`TauCeti.SymplecticForm.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub`, by
+`SymplecticGeometry.prod_imInnerSymplecticForm_modelHandleField_add`). The model function is
+`f p + Q (e x - e p) (e x - e p) / 2` for the bilinear form `Q` of
+`SymplecticGeometry.modelHandleBilin` read through `L`, a Lyapunov form of `A`: the bound
+`SymplecticGeometry.min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField` of the model moves
+along `L` by `ContinuousLinearEquiv.mul_norm_sq_le_comp`. So the field is
+gradient-like for it near `p`
+(`SymplecticGeometry.isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq`).
+The map `x ↦ L (e x - e p)` is a local diffeomorphism, since `z ↦ L (z - e p)` is the
+diffeomorphism `Diffeomorph.smulAdd` followed by `ContinuousLinearEquiv.toDiffeomorph`. Along it,
+the nondegenerate critical point `0` of
+`modelHandle k m a b`, of index `k` (`SymplecticGeometry.isMorse_modelHandle`,
+`SymplecticGeometry.manifoldMorseIndex_modelHandle`), pulls back to one at `p` of the same index
+(`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp`,
+`TauCeti.IsRegularPoint.manifoldMorseIndex_comp`).
+
 ## Main results
 
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_mpullback`: a
@@ -214,11 +249,14 @@ the linear model at `p`, then the path, then the way back to `(X', f')`, glued a
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`: a Weinstein
   homotopy with the form fixed, supported near a nondegenerate critical point `p`, to a local
   structure with a nondegenerate critical point of the same value and index at `p`.
+* `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`: a Weinstein homotopy
+  with the form fixed, supported near a nondegenerate critical point `p`, to the standard handle
+  read in a chart where the form is constant.
 
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  §12.4, the proof of Proposition 12.12
+  §12.4, the proof of Proposition 12.12 and Corollary 12.13
 -/
 
 public section
@@ -1053,6 +1091,148 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhds [T2Space M]
         hY'f' hε
     exact ⟨K, hK, hKU, Xt, ft, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1,
       h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2, fun h' ↦ absurd h' hff⟩
+
+/-- **The standard handle as the normal form at a nondegenerate critical point.** Let
+`(ω, X, f)` be a Weinstein structure on a Hausdorff manifold, `p` a nondegenerate critical point
+of `f` of Morse index `k`, and `U ∋ p` an open set in which `p` is the only zero of `X`. Let `e` be
+a chart of the maximal atlas at `p` in which `ω` reads, near `e p`, as the constant form of `σ`,
+and `L` a linear isomorphism of the model space with `ℂᵏ × ℂᵐ` carrying `σ` to the form
+`Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ` of the standard handle. Then for `0 < a`, `0 < b` and `ε > 0` there
+are a compact `K ⊆ U` and a Weinstein homotopy `(ω, X t, f t)` with the form fixed such that
+
+* it starts at `(X, f)` and equals it at every time outside `K`;
+* `p` is the only zero of each `X t` in `U`;
+* near `p`, `X 1` reads in `e` as `z ↦ L⁻¹ (modelHandleField k m (L (z - e p)))`, and `f 1` is
+  `f p + modelHandle k m a b (L (e x - e p))`;
+* every `f t` maps `K` into `(f p - ε, f p + ε)`, and every regular value of `f` outside that
+  interval is a regular value of every `f t`. -/
+theorem exists_isWeinsteinHomotopy_eq_modelHandle_nhds [T2Space M]
+    (hW : IsWeinsteinStructure ω X f) {p : M}
+    (hpf : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {k m : ℕ}
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = k) {U : TopologicalSpace.Opens M} (hp : p ∈ U)
+    (h0 : ∀ x ∈ U, X x = 0 → x = p) {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) (⊤ : ℕ∞) M) (hpe : p ∈ e.source)
+    {σ : SymplecticForm E}
+    (hσ : ∀ᶠ z in 𝓝 (e p),
+      mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm ω.val z = σ.constSmooth.val z)
+    (L : E ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+    (hσL : ∀ u v, σ u v =
+      (imInnerSymplecticForm _).prod (imInnerSymplecticForm _) (L u) (L v))
+    {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : Set M, IsCompact K ∧ K ⊆ U ∧
+      ∃ (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ),
+        IsWeinsteinHomotopy (fun _ ↦ ω) Xt ft ∧ Xt 0 = X ∧ ft 0 = f ∧
+        (∀ t, ∀ x ∉ K, Xt t x = X x ∧ ft t x = f x) ∧
+        (∀ t, ∀ x ∈ U, Xt t x = 0 → x = p) ∧
+        VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Xt 1) =ᶠ[𝓝 (e p)]
+          (fun z ↦ L.symm (modelHandleField k m (L (z - e p)))) ∧
+        (∀ᶠ x in 𝓝 p, ft 1 x = f p + modelHandle k m a b (L (e x - e p))) ∧
+        (∀ t, ft t '' K ⊆ Ioo (f p - ε) (f p + ε)) ∧
+        ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo (f p - ε) (f p + ε) →
+          ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c := by
+  have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
+  -- The part `V` of `U` inside `e.source` where `ω` reads as the constant form of `σ`.
+  obtain ⟨T, hT, hTo, hpT⟩ := eventually_nhds_iff.1 hσ
+  set V : TopologicalSpace.Opens M :=
+    ⟨U ∩ (e.source ∩ e ⁻¹' T), U.isOpen.inter (e.isOpen_inter_preimage hTo)⟩
+  have hpV : p ∈ V := ⟨hp, hpe, hpT⟩
+  have hVe : (V : Set M) ⊆ e.source := fun x hx ↦ hx.2.1
+  -- The handle field and the model handle function, read in `E` through `L`.
+  set A : E →L[ℝ] E :=
+    L.symm.toContinuousLinearMap ∘L modelHandleField k m ∘L L.toContinuousLinearMap
+  set Q : E →L[ℝ] E →L[ℝ] ℝ :=
+    (modelHandleBilin k m a b).bilinearComp L.toContinuousLinearMap L.toContinuousLinearMap
+  have hLA (v : E) : L (A v) = modelHandleField k m (L v) := by simp [A]
+  have hA (u v : E) : σ (A u) v + σ u (A v) = σ u v := by
+    rw [hσL, hσL, hσL, hLA, hLA]
+    exact prod_imInnerSymplecticForm_modelHandleField_add _ _
+  have hQ (u v : E) : Q u v = Q v u := by
+    simp only [Q, ContinuousLinearMap.bilinearComp_apply, ContinuousLinearEquiv.coe_coe]
+    exact modelHandleBilin_comm a b _ _
+  have hQ2 (z : E) : Q z z / 2 = modelHandle k m a b (L z) := by
+    simp only [Q, ContinuousLinearMap.bilinearComp_apply, ContinuousLinearEquiv.coe_coe,
+      modelHandleBilin_apply_self]
+    ring
+  -- A Lyapunov constant of `A` for `Q`, moved from the model along `L`.
+  have hc : 0 < min (2 * a) b / (‖L.symm.toContinuousLinearMap‖ + 1) ^ 2 :=
+    div_pos (lt_min (by linarith) hb) (by positivity)
+  have hcQ (v : E) :
+      min (2 * a) b / (‖L.symm.toContinuousLinearMap‖ + 1) ^ 2 * ‖v‖ ^ 2 ≤ Q v (A v) := by
+    refine le_of_le_of_eq (L.mul_norm_sq_le_comp
+      (q := fun w ↦ fderiv ℝ (modelHandle k m a b) w (modelHandleField k m w))
+      (le_min (by linarith) hb.le) (min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField ha hb)
+      v) ?_
+    simp only [Q, ContinuousLinearMap.bilinearComp_apply, ContinuousLinearEquiv.coe_coe, hLA,
+      modelHandleBilin_apply]
+  -- The field reading as `z ↦ A (z - e p)` on `V`, and its extension by `0`.
+  set Z : (z : E) → TangentSpace 𝓘(ℝ, E) z := fun z ↦ A (z - e p)
+  set X' := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : V ↦ e x) Z
+  obtain ⟨hX's, hX'ω⟩ := σ.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub he hVe
+    (fun x hx ↦ hT _ hx.2.2) hA (e p)
+  classical
+  set Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ if hx : x ∈ V then X' ⟨x, hx⟩ else 0
+  have hY'X' (x : M) (hx : x ∈ V) : Y' x = X' ⟨x, hx⟩ := by
+    simp only [Y', hx, ↓reduceDIte]
+    -- The two proofs of `x ∈ V` agree by proof irrelevance.
+    rfl
+  have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
+  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z :=
+    VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback he₁ hVe Z hY'X' hpV
+  -- The model function `f p + modelHandle k m a b (L (e x - e p))`, as `g ∘ ψ`.
+  set ψ : M → EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) := fun x ↦ L (e x - e p)
+  set g : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ :=
+    fun z ↦ f p + modelHandle k m a b z
+  have hψp : ψ p = 0 := by simp [ψ]
+  have hY'f : IsGradientLikeAt (g ∘ ψ) Y' p := by
+    have h := isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq he hpe
+      hQ hY'e hc hcQ (f p)
+    simp only [hQ2] at h
+    exact h
+  have hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (g ∘ ψ) V := by
+    have hq : ContDiff ℝ (⊤ : ℕ∞) fun z : E ↦ f p + modelHandle k m a b (L (z - e p)) := by
+      fun_prop
+    exact (hq.contMDiff.comp_contMDiffOn
+      ((contMDiffOn_of_mem_maximalAtlas he).of_le (by simp))).mono hVe
+  -- `ψ` is a local diffeomorphism at `p`, so `g ∘ ψ` has a nondegenerate critical point of index
+  -- `k` there.
+  have hτ : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      (⊤ : ℕ∞) fun z : E ↦ L (z - e p) := by
+    have h := ((Diffeomorph.smulAdd (⊤ : ℕ∞) (1 : ℝ) (-e p) one_ne_zero).trans
+      L.toDiffeomorph).isLocalDiffeomorph
+    convert h using 1
+    funext z
+    simp [sub_eq_add_neg]
+  have hψ : IsLocalDiffeomorphAt 𝓘(ℝ, E)
+      𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (⊤ : ℕ∞) ψ p :=
+    (e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hpe).comp (hg := hτ (e p))
+  have hmh0 : IsNondegenerateCriticalPoint (modelHandle k m a b) 0 :=
+    isManifoldNondegenerateCriticalPoint_modelSpace_iff.1
+      ((isMorse_modelHandle ha hb).isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
+        (by rw [criticalPoints_modelHandle ha hb]; rfl))
+  have hg : IsManifoldNondegenerateCriticalPoint
+      𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) g (ψ p) := by
+    rw [hψp, isManifoldNondegenerateCriticalPoint_modelSpace_iff,
+      show g = fun z ↦ modelHandle k m a b z + f p from funext fun z ↦ add_comm _ _]
+    exact (isNondegenerateCriticalPoint_add_const_iff _).2 hmh0
+  have hpf' := hψ.isManifoldNondegenerateCriticalPoint_comp (by simp) hg
+  have hk' : manifoldMorseIndex 𝓘(ℝ, E) (g ∘ ψ) p = manifoldMorseIndex 𝓘(ℝ, E) f p := by
+    rw [(hψ.isRegularPoint (by simp)).manifoldMorseIndex_comp
+        (hg.contMDiffAt) (hψ.contMDiffAt.of_le (by simp)) hg.mem_criticalPoints, hψp,
+      manifoldMorseIndex_modelSpace, morseIndex_const_add, ← manifoldMorseIndex_modelSpace,
+      manifoldMorseIndex_modelHandle ha hb, hk]
+  have hff' : (g ∘ ψ) p = f p := by simp [g, hψp, modelHandle_def]
+  obtain ⟨K, hK, hKV, Xt, ft, hH, hX0, hf0, hKeq, hzero, hX1, him, hreg, -⟩ :=
+    hW.exists_isWeinsteinHomotopy_field_function_eq_nhds hpf hpV (fun x hx ↦ h0 x hx.1) hX's
+      hX'ω hY'X' hf' hpf' hff' hk' hY'f hε
+  refine ⟨K, hK, hKV.trans fun x hx ↦ hx.1, Xt, ft, hH, hX0, hf0, hKeq, fun t x hx hx0 ↦ ?_,
+    ?_, hX1.mono fun x hx ↦ hx.2, him, hreg⟩
+  · by_cases hxK : x ∈ K
+    · exact hzero t x (hKV hxK) hx0
+    · rw [(hKeq t x hxK).1] at hx0
+      exact h0 x hx hx0
+  · refine ((VectorField.mpullback_eventuallyEq_of_tendsto (e.tendsto_symm hpe)
+      (hX1.mono fun x hx ↦ hx.1)).trans hY'e).trans (Eventually.of_forall fun z ↦ ?_)
+    simp [Z, A]
 
 end IsWeinsteinStructure
 
