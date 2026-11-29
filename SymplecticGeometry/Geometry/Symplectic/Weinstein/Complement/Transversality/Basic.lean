@@ -62,7 +62,7 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   `(1,0)`-part of `D_k s` at `x`, from
   `SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq`, since
   `J_0 = J₀` and the norm of a functional complex linear for `J₀` is that of its values on the
-  `e_i` (`SymplecticGeometry.norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single`).
+  `e_i` (`SymplecticGeometry.norm_stdFrameCoords_of_isComplexLinear`).
 * `SymplecticGeometry.RescaledUnitaryCharts.delTransversalityQuantity`: for
   `u = D.delReading k x s`, the larger of `‖u 0‖` and the reciprocal of the least norm of a right
   inverse of `fderiv ℝ u 0` (`ContinuousLinearMap.maxNormInvRightInverseNorm`), and
@@ -124,23 +124,16 @@ forward by the chart: the complex-linear part of the connection read in the char
 `D.connectionReading k x s z`, for that structure at `z` and multiplication by `i` on `ℂ`. -/
 noncomputable def delReading (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) :
     StdSpace ι → EuclideanSpace ℂ ι :=
-  fun z ↦ WithLp.toLp 2 fun i ↦
-    modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.reading k x s) z
-      (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
-
-theorem delReading_def (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
-    D.delReading k x s z = WithLp.toLp 2 fun i ↦
-      modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.reading k x s) z
-        (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) :=
-  (rfl)
+  stdFrameCoords ι ∘
+    modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.reading k x s)
 
 /-- The reading of `∂ s` is the model `∂` `SymplecticGeometry.modelDelWith` of the reading of `s`,
 for the structure `J` pushed forward by the chart, followed by the coordinates
 `SymplecticGeometry.stdFrameCoords` on the vectors `e_i`. -/
-theorem delReading_eq_comp (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) :
+theorem delReading_def (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) :
     D.delReading k x s = stdFrameCoords ι ∘
       modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.reading k x s) :=
-  funext fun z ↦ (D.delReading_def k x s z).trans (stdFrameCoords_apply _).symm
+  (rfl)
 
 /-- The `i`-th coordinate of the reading of `∂ s` at `z` is the value at
 `e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` of Tau Ceti's complex-linear
@@ -156,8 +149,8 @@ theorem delReading_apply (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : St
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (D.connectionReading k x s z : StdSpace ι →ₗ[ℝ] ℂ)
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
-  rw [delReading_def, PiLp.toLp_apply, modelDelWith_def, ← connectionReading_def,
-    complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply]
+  rw [delReading_def, Function.comp_apply, stdFrameCoords_apply_apply, modelDelWith_def,
+    ← connectionReading_def, complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply]
 
 /-- The `i`-th coordinate of the reading of `∂ s` at `z`, written out: `½ (∇e_i - i ∇(J_z e_i))`,
 for `∇` the connection read in the chart at `z` and `J_z` the structure `J` pushed forward by the
@@ -169,7 +162,8 @@ theorem delReading_apply_eq_smul_sub (k : ℕ) (x : M) (s : Π y, PowerBundle P 
         Complex.I * D.connectionReading k x s z
           (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
             (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))) := by
-  rw [delReading_def, PiLp.toLp_apply, modelDelWith_apply, connectionReading_def]
+  rw [delReading_def, Function.comp_apply, stdFrameCoords_apply_apply, modelDelWith_apply,
+    connectionReading_def]
 
 /-- **`∂ = ∇ - ∂̄` in the chart.** The `i`-th coordinate of the reading of `∂ s` at `z` is the
 connection read in the chart minus the `∂̄` reading, both evaluated on
@@ -179,22 +173,24 @@ theorem delReading_apply_eq_sub (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) 
     D.delReading k x s z i =
       D.connectionReading k x s z (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) -
         D.dbarReading k x s z (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
-  rw [delReading_def, PiLp.toLp_apply, eq_sub_iff_add_eq, dbarReading_def, ← add_apply,
-    modelDelWith_add_modelDbarWith, connectionReading_def]
+  rw [delReading_def, Function.comp_apply, stdFrameCoords_apply_apply, eq_sub_iff_add_eq,
+    dbarReading_def, ← add_apply, modelDelWith_add_modelDbarWith, connectionReading_def]
 
 /-- The reading of `∂ s` is additive on sections whose readings are differentiable at `z`. -/
 theorem delReading_add {k : ℕ} {x : M} {s t : Π y, PowerBundle P k y} {z : StdSpace ι}
     (hs : DifferentiableAt ℝ (D.reading k x s) z) (ht : DifferentiableAt ℝ (D.reading k x t) z) :
     D.delReading k x (s + t) z = D.delReading k x s z + D.delReading k x t z := by
   ext i
-  simp only [delReading_def, reading_add, modelDelWith_add hs ht, add_apply, PiLp.toLp_apply,
+  simp only [delReading_def, Function.comp_apply, stdFrameCoords_apply_apply, reading_add,
+    modelDelWith_add hs ht, add_apply,
     PiLp.add_apply]
 
 @[simp]
 theorem delReading_smul (k : ℕ) (x : M) (c : ℂ) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
     D.delReading k x (c • s) z = c • D.delReading k x s z := by
   ext i
-  simp only [delReading_def, reading_smul, modelDelWith_smul, smul_apply, PiLp.toLp_apply,
+  simp only [delReading_def, Function.comp_apply, stdFrameCoords_apply_apply, reading_smul,
+    modelDelWith_smul, smul_apply,
     PiLp.smul_apply]
 
 @[simp]
@@ -225,7 +221,8 @@ theorem contDiffAt_delReading [I.Boundaryless] {n : ℕ∞} {k : ℕ} {x : M}
     ContDiffAt ℝ n (D.delReading k x s) z := by
   have hJ : ContDiffAt ℝ n (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) z :=
     (J.contDiffAt_chartPushforward (D.chart k x) hz).of_le (by exact_mod_cast le_top)
-  exact contDiffAt_piLp' 2 fun i ↦ (contDiffAt_modelDelWith hJ hs).clm_apply contDiffAt_const
+  rw [delReading_def]
+  exact (stdFrameCoords ι).contDiff.contDiffAt.comp z (contDiffAt_modelDelWith hJ hs)
 
 /-- **Jets of the reading of `∂ s`.** On a boundaryless manifold, for every order `r` there is a
 constant `C ≥ 0`, independent of `k ≥ k₀`, of the centre `x` and of the section `s`, such that at
@@ -303,7 +300,7 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
   have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz
   -- The reading of `∂ s` vanishes exactly when the complex-linear part `ℓ` of the connection
   -- reading does, since `J_z` squares to `-1` and is close to `J₀`.
-  rw [delReading_def]
+  rw [delReading_def, Function.comp_apply, stdFrameCoords_apply]
   simp only [modelDelWith_def, ← connectionReading_def]
   rw [
   toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
@@ -371,10 +368,9 @@ theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 =
       LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
     ContinuousLinearMap.ext (D.chartPushforward_zero hk x)
-  have hdel : D.delReading k x s 0 = WithLp.toLp 2 fun i ↦ modelDel (D.reading k x s) 0
-      (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
+  have hdel : D.delReading k x s 0 = stdFrameCoords ι (modelDel (D.reading k x s) 0) := by
     ext i
-    rw [delReading_apply, hJ, LinearMap.coe_toContinuousLinearMap, PiLp.toLp_apply,
+    rw [delReading_apply, hJ, LinearMap.coe_toContinuousLinearMap, stdFrameCoords_apply_apply,
       modelDel_apply_eq_complexLinearPart, connectionReading_def]
   have hJ₀ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
     (stdComplexStructure ι).toContinuousLinearMap_mul_self (modelConnection (D.reading k x s) 0)
@@ -382,7 +378,7 @@ theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
       (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap),
     ← modelDel_def, LinearMap.coe_toContinuousLinearMap] at hJ₀
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs,
-    norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single hJ₀, hdel]
+    hdel, norm_stdFrameCoords_of_isComplexLinear hJ₀]
 
 /-! ### The transversality quantity of `∂ s` -/
 

@@ -32,14 +32,13 @@ vectors `e_i` form a complex basis, and so do they for a real-linear map `J` clo
   vector `(ℓ e_i)ᵢ`.
 * `SymplecticGeometry.eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero`:
   if `‖J - J₀‖ < 1`, a map that is complex linear for `J` and vanishes on every `e_i` is zero.
-* `SymplecticGeometry.norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single`: the
-  operator norm of a functional `ℓ : StdSpace ι →L[ℝ] ℂ` that is complex linear for `J₀` is the
-  Euclidean norm of the vector `(ℓ e_i)ᵢ`.
 * If `J ∘L J = -1` and `‖J - J₀‖ < 1`, the complex-linear part of a real-linear map `L` for `J`
   and multiplication by `i` is zero exactly when the vector of its values on the `e_i` is:
 `toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff`.
 * `SymplecticGeometry.stdFrameCoords`: the real-linear map sending `ℓ : StdSpace ι →L[ℝ] ℂ` to the
-  vector `(ℓ e_i)ᵢ` of `EuclideanSpace ℂ ι`, with `SymplecticGeometry.norm_stdFrameCoords_le`.
+  vector `(ℓ e_i)ᵢ` of `EuclideanSpace ℂ ι`, with `SymplecticGeometry.norm_stdFrameCoords_le`, and
+  `SymplecticGeometry.norm_stdFrameCoords_of_isComplexLinear`: for `ℓ` complex linear for `J₀`,
+  the Euclidean norm of `stdFrameCoords ι ℓ` is the operator norm of `ℓ`.
 -/
 
 public section
@@ -140,36 +139,6 @@ theorem eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero {F
   rw [← norm_le_zero_iff]
   nlinarith [norm_nonneg ℓ]
 
-/-- **The norm of a complex-linear functional on `StdSpace ι`.** If `ℓ : StdSpace ι →L[ℝ] ℂ` is
-complex linear for `J₀` and multiplication by `i`, so `ℓ (J₀ v) = i * ℓ v`, then its operator
-norm is the Euclidean norm of the vector `(ℓ e_i)ᵢ`, for
-`e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
-theorem norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single
-    {ℓ : StdSpace ι →L[ℝ] ℂ}
-    (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
-      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ)) :
-    ‖ℓ‖ = ‖(WithLp.toLp 2 fun i ↦
-      ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) : EuclideanSpace ℂ ι)‖ := by
-  have hℓJ (v : StdSpace ι) : ℓ (stdComplexStructure ι v) = Complex.I * ℓ v := by
-    simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
-  set a : ι → ℂ := fun i ↦ ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
-  set b : EuclideanSpace ℂ ι := WithLp.toLp 2 (star a)
-  have hcomp : ℓ.comp ((complexToRealEuclideanIsometry ι).toContinuousLinearEquiv :
-      EuclideanSpace ℂ ι →L[ℝ] StdSpace ι) = (innerSL ℂ b).restrictScalars ℝ := by
-    ext w
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-      LinearIsometryEquiv.coe_toContinuousLinearEquiv]
-    rw [complexToRealEuclideanIsometry_eq_sum]
-    simp only [map_sum, map_add, map_smul, hℓJ, ContinuousLinearMap.coe_restrictScalars',
-      innerSL_apply_apply, PiLp.inner_apply, b, Pi.star_apply, RCLike.inner_apply,
-      starRingEnd_apply, star_star]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    simp only [a, Complex.real_smul]
-    conv_rhs => rw [← Complex.re_add_im (w i)]
-    ring
-  rw [← ℓ.opNorm_comp_linearIsometryEquiv (complexToRealEuclideanIsometry ι), hcomp,
-    ContinuousLinearMap.norm_restrictScalars, innerSL_apply_norm, PiLp.norm_toLp_star]
-
 /-- **The complex-linear part of a map vanishes exactly when it does on the `e_i`.** Let `J` be
 a real-linear map with `J ∘L J = -1` and `‖J - J₀‖ < 1`, and `L` a real-linear map to a complex
 normed space `F`. The complex-linear part `ℓ` of `L` for `J` and multiplication by `i` is zero
@@ -219,6 +188,35 @@ theorem norm_stdFrameCoords_le : ‖stdFrameCoords ι‖ ≤ √(Fintype.card ι
     EuclideanSpace.norm_le_sqrt_card_mul_of_norm_apply_le fun i ↦ ?_
   rw [stdFrameCoords_apply_apply]
   exact ℓ.unit_le_opNorm _ (by rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one])
+
+/-- **The norm of a complex-linear functional on `StdSpace ι`.** If `ℓ : StdSpace ι →L[ℝ] ℂ` is
+complex linear for `J₀` and multiplication by `i`, so `ℓ (J₀ v) = i * ℓ v`, then the Euclidean
+norm of its coordinates `stdFrameCoords ι ℓ = (ℓ e_i)ᵢ` on the vectors
+`e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` is its operator norm. -/
+theorem norm_stdFrameCoords_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
+    (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ)) :
+    ‖stdFrameCoords ι ℓ‖ = ‖ℓ‖ := by
+  have hℓJ (v : StdSpace ι) : ℓ (stdComplexStructure ι v) = Complex.I * ℓ v := by
+    simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
+  set a : ι → ℂ := fun i ↦ ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
+  set b : EuclideanSpace ℂ ι := WithLp.toLp 2 (star a)
+  have hcomp : ℓ.comp ((complexToRealEuclideanIsometry ι).toContinuousLinearEquiv :
+      EuclideanSpace ℂ ι →L[ℝ] StdSpace ι) = (innerSL ℂ b).restrictScalars ℝ := by
+    ext w
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      LinearIsometryEquiv.coe_toContinuousLinearEquiv]
+    rw [complexToRealEuclideanIsometry_eq_sum]
+    simp only [map_sum, map_add, map_smul, hℓJ, ContinuousLinearMap.coe_restrictScalars',
+      innerSL_apply_apply, PiLp.inner_apply, b, Pi.star_apply, RCLike.inner_apply,
+      starRingEnd_apply, star_star]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    simp only [a, Complex.real_smul]
+    conv_rhs => rw [← Complex.re_add_im (w i)]
+    ring
+  rw [← ℓ.opNorm_comp_linearIsometryEquiv (complexToRealEuclideanIsometry ι), hcomp,
+    ContinuousLinearMap.norm_restrictScalars, innerSL_apply_norm, PiLp.norm_toLp_star,
+    stdFrameCoords_apply]
 
 end SymplecticGeometry
 

@@ -292,29 +292,20 @@ pushed forward by the chart, that is of the complex-linear part of
 `ℂ`, on the images `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` of the complex
 basis vectors. -/
 noncomputable def quotientDelReading [DecidableEq ι] (k : ℕ) (x : M)
-    (s : Π y, PowerBundle P k y × PowerBundle P k y) (z : StdSpace ι) : EuclideanSpace ℂ ι :=
-  WithLp.toLp 2 fun i ↦ flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
-    (D.quotientReading k x s) z (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
-
-theorem quotientDelReading_def [DecidableEq ι] (k : ℕ) (x : M)
-    (s : Π y, PowerBundle P k y × PowerBundle P k y) (z : StdSpace ι) :
-    D.quotientDelReading k x s z =
-      WithLp.toLp 2 fun i ↦
-        flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
-          (D.quotientReading k x s) z
-          (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) :=
-  (rfl)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) : StdSpace ι → EuclideanSpace ℂ ι :=
+  stdFrameCoords ι ∘
+    flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.quotientReading k x s)
 
 /-- The reading of `∂` of the pencil quotient is the flat `∂` `SymplecticGeometry.flatDelWith` of
 `D.quotientReading k x s`, for the structure `J` pushed forward by the chart, followed by the
 coordinates `SymplecticGeometry.stdFrameCoords` on the vectors
 `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
-theorem quotientDelReading_eq_comp [DecidableEq ι] (k : ℕ) (x : M)
+theorem quotientDelReading_def [DecidableEq ι] (k : ℕ) (x : M)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) :
     D.quotientDelReading k x s = stdFrameCoords ι ∘
       flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
         (D.quotientReading k x s) :=
-  funext fun z ↦ (D.quotientDelReading_def k x s z).trans (stdFrameCoords_apply _).symm
+  (rfl)
 
 /-- The `i`-th coordinate of the reading of `∂` of the pencil quotient at `z` is the value of Tau
 Ceti's complex-linear part `TauCeti.complexLinearPart` of `fderiv ℝ (D.quotientReading k x s) z`,
@@ -328,7 +319,7 @@ theorem quotientDelReading_apply [DecidableEq ι] (k : ℕ) (x : M)
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (fderiv ℝ (D.quotientReading k x s) z : StdSpace ι →ₗ[ℝ] ℂ)
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
-  rw [quotientDelReading_def, PiLp.toLp_apply, flatDelWith_def,
+  rw [quotientDelReading_def, Function.comp_apply, stdFrameCoords_apply_apply, flatDelWith_def,
     complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply]
 
 /-- On a boundaryless manifold, at a point `z` of the target of the chart where the readings of
@@ -346,9 +337,8 @@ theorem contDiffAt_quotientDelReading [I.Boundaryless] [DecidableEq ι] {n : ℕ
   have hJ : ContDiffAt ℝ n (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) z :=
     (J.contDiffAt_chartPushforward (D.chart k x) hz).of_le (by exact_mod_cast le_top)
   have hℓ := contDiffAt_flatDelWith hJ hq
-  rw [funext (D.quotientDelReading_def k x s)]
-  exact contDiffAt_piLp' _ fun i ↦ by
-    simpa only [PiLp.toLp_apply] using hℓ.clm_apply contDiffAt_const
+  rw [quotientDelReading_def]
+  exact (stdFrameCoords ι).contDiff.contDiffAt.comp z hℓ
 
 /-- **The chain rule in the chart.** At a point `z` of the target of the chart `D.chart k x`
 where the reading of the pencil quotient is differentiable, its derivative is the derivative of
@@ -398,7 +388,7 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
       J.delFunction (pencilQuotient k s) ((D.chart k x).symm z) = 0 := by
   -- The reading of `∂` vanishes exactly when the complex-linear part `ℓ` of the derivative
   -- does, since `J_z` squares to `-1` and is close to `J₀`.
-  rw [quotientDelReading_def]
+  rw [quotientDelReading_def, Function.comp_apply, stdFrameCoords_apply]
   simp only [flatDelWith_def]
   rw [
   toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
@@ -444,7 +434,8 @@ theorem quotientDelReading_zero_apply [DecidableEq ι] {k : ℕ} (hk : k₀ ≤ 
   have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 =
       LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
     ContinuousLinearMap.ext (D.chartPushforward_zero hk x)
-  rw [quotientDelReading_def, PiLp.toLp_apply, flatDelWith_def, hJ, flatDel_eq]
+  rw [quotientDelReading_def, Function.comp_apply, stdFrameCoords_apply_apply,
+    flatDelWith_def, hJ, flatDel_eq]
 
 /-- The reading of `∂` of the pencil quotient at the centre of the chart has the operator norm of
 the flat `∂` `SymplecticGeometry.flatDel` of the reading of the quotient at `0`. -/
@@ -664,7 +655,7 @@ theorem exists_forall_jetNormAt_quotientDelReading_le [I.Boundaryless] [Decidabl
     rwa [← funext (D.quotientReading_def k x s)] at h
   have hJc : ContDiffAt ℝ 2 Jp z :=
     (J.contDiffAt_chartPushforward (D.chart k x) (D.ball_subset_target hk x hz)).of_le (by simp)
-  rw [quotientDelReading_eq_comp]
+  rw [quotientDelReading_def]
   refine (jetNormAt_comp_left_le T (contDiffAt_flatDelWith hJc (by exact_mod_cast hq))).trans ?_
   gcongr
   refine (jetNormAt_flatDelWith_le hJc hq).trans ?_
@@ -749,7 +740,7 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
   -- The readings of `∂` of the quotients, and their difference near `0`.
   have hu (p : Π y, PowerBundle P k y × PowerBundle P k y) :
       D.quotientDelReading k y p = T ∘ flatDelWith Jp (D.quotientReading k y p) :=
-    D.quotientDelReading_eq_comp k y p
+    D.quotientDelReading_def k y p
   have hdiff : D.quotientDelReading k y (s + t) - D.quotientDelReading k y s =ᶠ[nhds 0]
       T ∘ flatDelWith Jp Δ := by
     filter_upwards [hq.eventually (by simp), hq'.eventually (by simp)] with w hw hw'
