@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Glued
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ShapeFoliation.Patch
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ShapeFoliation.Smoothing
 import SymplecticGeometry.Topology.Constructions.SumProd
 
@@ -110,20 +111,7 @@ theorem exists_smoothed_gluedLeafFamily {γ ℓ₃ u₃ r₁ r₂ : ℝ}
   set ψ : ℝ → ℝ → ℝ := fun u r ↦ if (u, r) ∈ Q then ψ₀ u r else gluedLeafFamily χ u r with hψ
   have hψQ : ∀ x ∈ Q, ψ x.1 x.2 = ψ₀ x.1 x.2 := fun x hx ↦ by simp [hψ, hx]
   have hψQc : ∀ x ∉ Q, ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2 := fun x hx ↦ by simp [hψ, hx]
-  have hψW : ∀ x ∈ W, ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2 := fun x hx ↦ by
-    by_cases h : x ∈ Q
-    · rw [hψQ x h, hW0 x hx]
-    · exact hψQc x h
-  have hQc : IsClosed Q := isClosed_Icc.prod isClosed_Icc
-  -- Near a point of `W` or outside `Q`, `ψ` is the glued family.
-  have hevW : ∀ x ∈ W, Function.uncurry ψ =ᶠ[𝓝 x] Function.uncurry (gluedLeafFamily χ) :=
-    fun x hx ↦ by
-      filter_upwards [hWo.mem_nhds hx] with y hy
-      exact hψW y hy
-  have hevQc : ∀ x ∉ Q, Function.uncurry ψ =ᶠ[𝓝 x] Function.uncurry (gluedLeafFamily χ) :=
-    fun x hx ↦ by
-      filter_upwards [hQc.isOpen_compl.mem_nhds hx] with y hy
-      exact hψQc y hy
+  have hψW : ∀ x ∈ Q ∩ W, ψ₀ x.1 x.2 = gluedLeafFamily χ x.1 x.2 := fun x hx ↦ hW0 x hx.2
   -- Outside `Q`, a point of `[-64 δ², u₂] × [r₁, ∞)` lies in `G`.
   have hQcG : ∀ x ∈ Icc (-64 * δ ^ 2) u₂ ×ˢ Ici r₁, x ∉ Q → x ∈ G := by
     rintro ⟨u, r⟩ ⟨hu, hr'⟩ hx
@@ -135,63 +123,29 @@ theorem exists_smoothed_gluedLeafFamily {γ ℓ₃ u₃ r₁ r₂ : ℝ}
     · exact Or.inl (Or.inr ⟨hu₄.1.trans h', hr₁.trans_le hr'⟩)
     have : r₂ < r := lt_of_not_ge fun h'' ↦ hx ⟨⟨h, h'⟩, hr', h''⟩
     exact Or.inr ⟨hu₃.1.trans_le h, max_lt (hr₂.trans this) (hr₁.trans (hr.trans this))⟩
-  -- A point of `Q` outside `W` lies in the open set `(u₃, u₄) × (-∞, r₂)`.
-  have hQW : ∀ x ∈ Q, x ∉ W → x ∈ Ioo u₃ u₄ ×ˢ Iio r₂ := by
-    rintro ⟨u, r⟩ ⟨hu, hr'⟩ hx
-    refine ⟨⟨lt_of_le_of_ne hu.1 ?_, lt_of_le_of_ne hu.2 ?_⟩, lt_of_le_of_ne hr'.2 ?_⟩
-    · rintro rfl; exact hx (hEW (Or.inl ⟨Or.inl rfl, hr'⟩))
-    · rintro rfl; exact hx (hEW (Or.inl ⟨Or.inr rfl, hr'⟩))
-    · rintro rfl; exact hx (hEW (Or.inr ⟨hu, rfl⟩))
-  have hO : IsOpen (Ioo u₃ u₄ ×ˢ Iio r₂) := isOpen_Ioo.prod isOpen_Iio
-  have hOQ : ∀ y ∈ Ioo u₃ u₄ ×ˢ Iio r₂, r₁ ≤ y.2 → y ∈ Q := fun y hy hy' ↦
-    ⟨Ioo_subset_Icc_self hy.1, hy', hy.2.out.le⟩
   -- The band at the top and the strip at `u₃`, which `ψ` keeps.
   have hkeep' : ∀ u r, ((u, r) ∈ Q → (u, r) ∈ W) → ψ u r = gluedLeafFamily χ u r :=
     fun u r h ↦ by
       by_cases hq : (u, r) ∈ Q
-      · exact hψW (u, r) (h hq)
+      · exact (hψQ (u, r) hq).trans (hW0 (u, r) (h hq))
       · exact hψQc (u, r) hq
   have htopband : ∀ᶠ r₃' in 𝓝[<] r₂, ∀ u r, r₃' ≤ r → ψ u r = gluedLeafFamily χ u r := by
     filter_upwards [Ioo_mem_nhdsLT hr₃.2] with r₃' hr₃' u r hr'
     exact hkeep' u r fun hq ↦ hU'W (hband ⟨hq.1, hr₃'.1.le.trans hr', hq.2.2⟩)
   refine ⟨ψ, fun x hx ↦ hψQc x hx, ?_, ?_, ?_, ?_, ?_, htopband, ?_, ?_⟩
   · -- Smoothness on `[-64 δ², u₂] × [r₁, ∞)`.
-    intro x hx
-    by_cases hxW : x ∈ W
-    · exact ((hUs.contDiffAt (mem_of_superset (hWo.mem_nhds hxW) fun y hy ↦ (hWsub hy).2)
-        ).congr_of_eventuallyEq (hevW x hxW)).contDiffWithinAt
-    by_cases hxQ : x ∈ Q
-    · have hxO := hQW x hxQ hxW
-      refine (contDiffWithinAt_inter (hO.mem_nhds hxO)).1 ?_
-      have hDO : Icc (-64 * δ ^ 2) u₂ ×ˢ Ici r₁ ∩ Ioo u₃ u₄ ×ˢ Iio r₂ ⊆ Q :=
-        fun y hy ↦ hOQ y hy.2 hy.1.2
-      exact ((hs₀ x hxQ).mono hDO).congr (fun y hy ↦ hψQ y (hDO hy)) (hψQ x hxQ)
-    · exact ((hGs.contDiffAt (hGo.mem_nhds (hQcG x hx hxQ))).congr_of_eventuallyEq
-        (hevQc x hxQ)).contDiffWithinAt
+    refine contDiffOn_uncurry_of_eqOn_rectangle hWo hEW hψQ hψQc hψW hs₀ ?_
+    rintro x hx (hxQ | hxW)
+    · exact hGs.contDiffAt (hGo.mem_nhds (hQcG x hx hxQ))
+    · exact hUs.contDiffAt (mem_of_superset (hWo.mem_nhds hxW) fun y hy ↦ (hWsub hy).2)
   · -- `∂ψ/∂u > 0` on `[-64 δ², u₂] × [r₁, ∞)`.
-    intro x hx
-    by_cases hxW : x ∈ W
-    · rw [(hevW x hxW).uncurry_right.deriv_eq]
-      exact hUm x (hWsub hxW).2
-    by_cases hxQ : x ∈ Q
-    · have hxO := hQW x hxQ hxW
-      have hev : (fun u' ↦ ψ u' x.2) =ᶠ[𝓝 x.1] fun u' ↦ ψ₀ u' x.2 := by
-        filter_upwards [isOpen_Ioo.mem_nhds hxO.1] with u' hu'
-        exact hψQ (u', x.2) ⟨Ioo_subset_Icc_self hu', hxQ.2⟩
-      rw [hev.deriv_eq]
-      exact hm₀ x hxQ
-    · rw [(hevQc x hxQ).uncurry_right.deriv_eq]
-      exact hGm x (hQcG x hx hxQ) hx.1.1
+    refine deriv_pos_of_eqOn_rectangle hWo hEW hψQ hψQc hψW hm₀ ?_
+    rintro x hx (hxQ | hxW)
+    · exact hGm x (hQcG x hx hxQ) hx.1.1
+    · exact hUm x (hWsub hxW).2
   · -- The leaves are convex shapes on `[-64 δ², u₂] × (r₁, ∞)`.
-    intro x hx
-    by_cases hxW : x ∈ W
-    · exact (hglconv x.1 hx.1 x.2 hx.2.out.le).congr_of_eventuallyEq (hevW x hxW).uncurry_left
-    by_cases hxQ : x ∈ Q
-    · have hxO := hQW x hxQ hxW
-      refine (hc₀ x hxQ).congr_of_eventuallyEq ?_
-      filter_upwards [isOpen_Ioo.mem_nhds ⟨hx.2.out, hxO.2.out⟩] with r' hr'
-      exact hψQ (x.1, r') ⟨hxQ.1, Ioo_subset_Icc_self hr'⟩
-    · exact (hglconv x.1 hx.1 x.2 hx.2.out.le).congr_of_eventuallyEq (hevQc x hxQ).uncurry_left
+    exact isConvexShapeAt_of_eqOn_rectangle hWo hEW hψQ hψQc hψW hc₀
+      fun x hx _ ↦ hglconv x.1 hx.1 x.2 hx.2.out.le
   · -- The leaves are standard from `r₂` on.
     intro u hu r hr'
     obtain ⟨r₃', hr₃'⟩ := (htopband.and self_mem_nhdsWithin).exists
@@ -212,12 +166,10 @@ theorem exists_smoothed_gluedLeafFamily {γ ℓ₃ u₃ r₁ r₂ : ℝ}
       rcases hr'.2.lt_or_eq with h | rfl
       · filter_upwards [isOpen_Ioo.mem_nhds ⟨hr'.1, h⟩] with r' hr''
         exact hψQ (u, r') ⟨hu, Ioo_subset_Icc_self hr''⟩
-      · have hxW : (u, r) ∈ W := hEW (Or.inr ⟨hu, rfl⟩)
-        have hev' : ∀ᶠ r' in 𝓝 r, (u, r') ∈ W :=
-          (continuous_const.prodMk continuous_id).continuousAt.preimage_mem_nhds
-            (hWo.mem_nhds hxW)
-        filter_upwards [hev'] with r' hr''
-        exact (hψW _ hr'').trans (hW0 _ hr'').symm
+      · have hev' : Function.uncurry ψ =ᶠ[𝓝 (u, r)] Function.uncurry ψ₀ := by
+          filter_upwards [hWo.mem_nhds (hEW (Or.inr ⟨hu, rfl⟩))] with y hy
+          exact (hkeep' y.1 y.2 fun _ ↦ hy).trans (hW0 y hy).symm
+        exact hev'.uncurry_left
     rw [hev.deriv_eq]
     exact hslope₀ u hu r ⟨hr'.1.le, hr'.2⟩ μ hμ
 
