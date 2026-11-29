@@ -125,9 +125,7 @@ changes with the charts of `A` lie in a subgroup `K` of the diffeomorphisms of `
 theorem exists_trivialization_twist (e : Trivialization Z p)
     (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
     (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
-    (heK : ∀ y, ∀ x ∈ e.baseSet, x ∈ (A.trivAt y).baseSet →
-      ∃ g ∈ K, ⇑g = e.coordChange (A.trivAt y) x)
-    (g : B → K)
+    (heK : e.CoordChangeMem A K) (g : B → K)
     (hg : ContMDiffOn (J.prod IZ) IZ ∞ (fun q : B × Z ↦ (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) q.2)
       (e.baseSet ×ˢ univ))
     (hg_inv : ContMDiffOn (J.prod IZ) IZ ∞ (fun q : B × Z ↦ (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ q.2)
@@ -136,8 +134,7 @@ theorem exists_trivialization_twist (e : Trivialization Z p)
       (∀ y ∈ e'.source, e' y = (p y, (g (p y) : Z ≃ₘ⟮IZ, IZ⟯ Z) (e y).2)) ∧
       ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
       ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
-      ∀ y, ∀ x ∈ e'.baseSet, x ∈ (A.trivAt y).baseSet →
-        ∃ k ∈ K, ⇑k = e'.coordChange (A.trivAt y) x := by
+      e'.CoordChangeMem A K := by
   let U : TopologicalSpace.Opens B := e.baseSetOpens
   have hU : (U : Set B) ⊆ e.baseSet := e.coe_baseSetOpens.subset
   have hincl : ContMDiff (J.prod IZ) (J.prod IZ) ∞ fun q : U × Z ↦ ((q.1 : B), q.2) :=
@@ -159,11 +156,11 @@ theorem exists_trivialization_twist (e : Trivialization Z p)
       (contMDiff_fst.prodMk hgU |>.congr fun q ↦ hΦ q),
     e.contMDiffOn_transFiberwiseHomeomorph_symm hU Φ hΦ1 he_symm
       (contMDiff_fst.prodMk hgU' |>.congr fun q ↦ hΦ_symm q),
-    fun y x hx hy ↦ ?_⟩
+    Trivialization.coordChangeMem_iff.2 fun y x hx hy ↦ ?_⟩
   · rw [Trivialization.transFiberwiseHomeomorph_source] at hy
     rw [Trivialization.transFiberwiseHomeomorph_apply e hU Φ hΦ1 hy, hΦ]
   · rw [Trivialization.transFiberwiseHomeomorph_baseSet] at hx
-    obtain ⟨k, hk, hk'⟩ := heK y x (hU hx) hy
+    obtain ⟨k, hk, hk'⟩ := Trivialization.coordChangeMem_iff.1 heK y x (hU hx) hy
     refine ⟨k * (g x)⁻¹, K.mul_mem hk (K.inv_mem (g x).property), funext fun v ↦ ?_⟩
     rw [Trivialization.coordChange_transFiberwiseHomeomorph_left e hU Φ hΦ1 _ hx, hΦ_symm, ← hk',
       Diffeomorph.mul_apply, Subgroup.coe_inv]
