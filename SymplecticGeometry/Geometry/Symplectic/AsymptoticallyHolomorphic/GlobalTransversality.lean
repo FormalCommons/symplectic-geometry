@@ -701,18 +701,14 @@ private theorem exists_forall_le_transversalityQuantity_of_coloring [∀ y, None
     (fun x ↦ (D.chart k x).symm '' closedBall 0 1) c (fun j _ ↦ hold j) hnew
     (fun j hj U hUS w hw ↦ by
       set s : Π y, PowerBundle P k y := -∑ x ∈ U, D.affinePeakSection k x (w x)
-      have hdbar_neg (y : M) : D.dbarReading k y s =
-          -D.dbarReading k y (∑ x ∈ U, D.affinePeakSection k x (w x)) :=
-        funext (D.dbarReading_neg k y _)
       obtain ⟨w', hw', hT, hall⟩ := hcorr j hj (S.filter fun x ↦ (c x : ℕ) = j)
         (Finset.filter_subset _ _)
         (fun x hx x' hx' hne ↦ hsep x (Finset.mem_filter.1 hx).1 x'
           (Finset.mem_filter.1 hx').1 hne
           (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm))) s
-        (fun y ↦ by
-          rw [reading_neg, hdbar_neg]
-          exact ⟨((hsm _ w y).1.of_le (by simp)).neg,
-            ((hsm _ w y).2.of_le (by simp)).neg⟩)
+        (fun y ↦
+          have h := D.contDiffAt_reading_and_dbarReading_neg (hsm _ w y)
+          ⟨h.1.of_le (by simp), h.2.of_le (by simp)⟩)
         (fun y ↦ by rw [jetNorm_neg, dbarJetNorm_neg]; exact hB _ hUS w hw y)
       refine ⟨w', fun x hx ↦ (hw' x hx).trans (hδ j), fun x hx y hy ↦ ?_, fun x _ y _ ↦ ?_⟩
       · obtain ⟨z, hz, rfl⟩ := hy

@@ -286,9 +286,8 @@ theorem hasDerivAt_smoothLowerTruncation (a b s : ℝ) :
 
 /-- The smooth lower truncation is monotone. -/
 theorem monotone_smoothLowerTruncation (a b : ℝ) : Monotone (smoothLowerTruncation a b) := by
-  refine monotone_of_deriv_nonneg
-    ((contDiff_smoothLowerTruncation a b (n := 1)).differentiable one_ne_zero) fun s ↦ ?_
-  rw [(hasDerivAt_smoothLowerTruncation a b s).deriv]
+  refine monotone_of_hasDerivAt_nonneg (hasDerivAt_smoothLowerTruncation a b) fun s ↦ ?_
+  rw [Pi.zero_apply]
   have h₁ := Real.smoothTransition.mul_deriv_nonneg ((s - a) / (b - a))
   have h₂ := Real.smoothTransition.nonneg ((s - a) / (b - a))
   have : deriv Real.smoothTransition ((s - a) / (b - a)) / (b - a) * (s - a) =
