@@ -40,9 +40,9 @@ For `g = max δ (ψ̂ u)`, the hypotheses on `g` past `R_a u = ψ u rₐ ≤ R_p
 facts about the one leaf `ψ u`: it is an `i`-convex shape above its corner and `C²` above `rₐ`,
 so at every height `R > R_a u` the clamped leaf is `C²`
 (`contDiffAt_max_leafOverR_right_of_apply_lt`, `CylinderLeaves/OverR.lean`), a convex shape over
-`R` (`isConvexShapeOverRAt_max_leafOverR_of_apply_lt`), and of slope `(∂ψ/∂r)⁻¹ > 0`
-(`deriv_max_leafOverR_of_apply_lt`, `deriv_max_leafOverR_pos_of_apply_lt`), the slope of the leaf
-over `R` (`deriv_leafOverR_of_apply_lt`).
+`R` (`isConvexShapeOverRAt_max_leafOverR_of_apply_lt`), and has the slope of the leaf over `R`
+(`deriv_max_leafOverR_of_apply_lt`), which is `(∂ψ/∂r)⁻¹ > 0` (`deriv_leafOverR_of_apply_lt`,
+`deriv_max_leafOverR_pos_of_apply_lt`).
 
 * `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_mem_Icc`:
   the first case, given the bound `ψ̂ u R ≤ R / 8 + r₀ + δ` (`leafOverR_le`,
