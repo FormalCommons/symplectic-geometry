@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Conv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Profile
 
 /-!
 # The curve of the cylinder leaves
@@ -47,7 +48,10 @@ Its values where one smoothed minimum or both take an argument, by `smoothedMin_
 
 * `SymplecticGeometry.cylinderCurve_eq_add_left`: `q u R = c u + Q R` where `2 w ≤ V u` and
   `Q R + 2 w ≤ P u R + V u`.
-* `SymplecticGeometry.cylinderCurve_eq_of_eq_zero`: `q u R = c u` where `Q R = 0 = P u R`.
+* `SymplecticGeometry.cylinderCurve_eq_of_eq_zero`: `q u R = c u` where `Q R = 0 = P u R`;
+  `SymplecticGeometry.cylinderCurve_eq_of_le_bendRadius`: so `q u R = c u` for the profile
+  `P (R - R_p u) + S (R - R_s u)`, with `P` and `S` zero on `(-∞, 0]`, where `Q R = 0`,
+  `R ≤ R_p u` and `R ≤ R_s u` (`cylinderProfile_eq_zero_of_le`).
 * `SymplecticGeometry.cylinderCurve_eq_of_step_eq_zero`: where `V u = 0`,
   `q u R = c u + m (Q R + w) (P u R)`; so `q u R = c u + P u R` where moreover `P u R ≤ Q R`
   (`SymplecticGeometry.cylinderCurve_eq_add_right`), and `q u R = c u` where `P u R = 0 ≤ Q R`
@@ -242,6 +246,14 @@ height `c u`. -/
 theorem cylinderCurve_eq_of_eq_zero (w : ℝ) (c V : ℝ → ℝ) {Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ} {u R : ℝ}
     (hQ : Q R = 0) (hP : P u R = 0) : cylinderCurve w c V Q P u R = c u := by
   rw [cylinderCurve_def, hQ, hP, zero_add, zero_add, add_sub_cancel_right]
+
+/-- Let `P` and `S` vanish on `(-∞, 0]`. Where `Q R = 0`, `R ≤ R_p u` and `R ≤ R_s u`, the curve
+with the profile `P (R - R_p u) + S (R - R_s u)` is the height `c u`. -/
+theorem cylinderCurve_eq_of_le_bendRadius (w : ℝ) (c V : ℝ → ℝ) {Q P S R_p R_s : ℝ → ℝ}
+    {u R : ℝ} (hQ : Q R = 0) (hP : Set.EqOn P 0 (Set.Iic 0)) (hS : Set.EqOn S 0 (Set.Iic 0))
+    (hR : R ≤ R_p u) (hRs : R ≤ R_s u) :
+    cylinderCurve w c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R = c u :=
+  cylinderCurve_eq_of_eq_zero w c V hQ (cylinderProfile_eq_zero_of_le hP hS hR hRs)
 
 /-- Where the step `V u` vanishes, the curve is `c u + smoothedMin w (Q R + w) (P u R)`. -/
 theorem cylinderCurve_eq_of_step_eq_zero {w : ℝ} (hw : 0 < w) (c : ℝ → ℝ) {V Q : ℝ → ℝ}
