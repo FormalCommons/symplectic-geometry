@@ -140,9 +140,8 @@ theorem snd_trivialization_sectionLinearization_apply {b : M → B} {s : ∀ y, 
     (e ⟨b x, sectionLinearization (F := F) I b s x w⟩).2 =
       mfderiv I 𝓘(𝕜, F) (fun y ↦ (e ⟨b y, s y⟩).2) x w := by
   have hL := DFunLike.congr_fun (continuousLinearMapAt_comp_sectionLinearization hb he hs hzero) w
-  rwa [ContinuousLinearMap.comp_apply, e.continuousLinearMapAt_apply_of_mem 𝕜 he, mvfderiv,
-    ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-    NormedSpace.fromTangentSpace_apply] at hL
+  simp only [ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_mfderiv_apply] at hL
+  rwa [e.continuousLinearMapAt_apply_of_mem 𝕜 he] at hL
 
 /-- On a manifold with a boundaryless model `I`, the fibre coordinates of a section along `b` at a
 zero `x`, read in the extended chart of `I` at `x`, have Fréchet derivative the linearization of
