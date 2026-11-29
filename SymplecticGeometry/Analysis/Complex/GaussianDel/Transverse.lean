@@ -33,10 +33,10 @@ quantitative Sard argument [Donaldson1996] in its real form.
 
 ## Proof
 
-Cover `closedBall 0 r₀` by finitely many small polydiscs (`exists_finset_polydisc_cover`); the
-cover depends only on `r₀` and `n`. With `d = ⌈3 log (1 / δ)⌉₊`, the jet of `f` is within
-`K (η + (d + 1) / 2 ^ d)` of polynomial models `U` and `L` on each polydisc
-(`exists_mvPolynomial_model_gaussianDel`, whose pointwise hypotheses come from the jet norms by
+Cover `closedBall 0 r₀` by finitely many small polydiscs; the cover depends only on `r₀` and `n`.
+With `d = ⌈3 log (1 / δ)⌉₊`, the jet of `f` is within `K (η + (d + 1) / 2 ^ d)` of polynomial
+models `U` and `L` on each polydisc (`exists_finset_mvPolynomial_model_gaussianDel`, which fixes
+the cover before `f`; its hypotheses come from the jet norms by
 `norm_wirtingerDeriv_single_le_of_jetNormAt_le` and
 `norm_conjWirtingerDeriv_single_le_of_jetNormAt_le`). If `w` failed to be
 transverse at `z`, it would be nearly bad for the model there, so by
@@ -134,13 +134,13 @@ private theorem le_mul_pow_mul_add_div_two_pow {C₁ C₂ K η δ : ℝ} {D₀ d
 variable (σ) in
 omit [DecidableEq σ] in
 /-- A radius `0 < r₀ ≤ 1 / 8` with `4 (n + 1) (|c| + 1) r₀ ≤ 1`, as the rational images ask, and
-a finite cover of `closedBall 0 r₀` by polydiscs of radius `ρ / 4`, for some `0 < ρ ≤ 1`,
-whose concentric polydiscs of radius `ρ` lie in the unit ball. -/
-private theorem exists_radius_polydisc_cover (c : ℝ) :
+a polydisc radius `0 < ρ ≤ 1` with `n ρ < 1 / 2`, so that the `1 / 2`-thickening of
+`closedBall 0 r₀`, which contains the polydiscs of radius `ρ` of a cover of it
+(`exists_finset_mvPolynomial_model_gaussianDel`), lies in the unit ball. -/
+private theorem exists_radius_polydisc_radius (c : ℝ) :
     ∃ r₀ > 0, 4 * (Fintype.card σ + 1) * (|c| + 1) * r₀ ≤ 1 ∧ r₀ ≤ 1 / 8 ∧
-      ∃ ρ > 0, ρ ≤ 1 ∧ ∃ T : Finset (σ → ℂ),
-        (∀ a ∈ T, ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall a ρ → z ∈ ball 0 1) ∧
-        ∀ z ∈ closedBall (0 : EuclideanSpace ℂ σ) r₀, ∃ a ∈ T, z.ofLp ∈ closedBall a (ρ / 4) := by
+      ∃ ρ > 0, ρ ≤ 1 ∧ (Fintype.card σ : ℝ) * ρ < 1 / 2 ∧
+        thickening (1 / 2) (closedBall (0 : EuclideanSpace ℂ σ) r₀) ⊆ ball 0 1 := by
   set n := Fintype.card σ
   set r₀ : ℝ := 1 / (8 * (n + 1) * (|c| + 1))
   have hr₀ : 0 < r₀ := by positivity
@@ -162,12 +162,10 @@ private theorem exists_radius_polydisc_cover (c : ℝ) :
     simp only [ρ]
     rw [mul_one_div, div_lt_iff₀ (by positivity)]
     linarith
-  obtain ⟨T, hT, hcov⟩ := exists_finset_polydisc_cover (isCompact_closedBall (0 : _) r₀) hρ hρr
   have hTball : thickening (1 / 2) (closedBall (0 : EuclideanSpace ℂ σ) r₀) ⊆ ball 0 1 := by
     rw [thickening_closedBall (by norm_num) hr₀.le]
     exact ball_subset_ball (by linarith)
-  exact ⟨r₀, hr₀, hr₀c, hr₀1, ρ, hρ, hρ1, T, fun a ha z hz ↦ hTball (by simpa using hT a ha _ hz),
-    hcov⟩
+  exact ⟨r₀, hr₀, hr₀c, hr₀1, ρ, hρ, hρ1, hρr, hTball⟩
 
 variable (σ) in
 /-- **The local step of Giroux's Lemma 14.** For every `c : ℝ` there are `r₀ > 0`, `p > 0` and
@@ -194,7 +192,9 @@ theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
     exact ⟨1, one_pos, 1, one_pos, 1, one_pos, fun δ hδ _ f _ _ ↦
       ⟨0, norm_zero.trans_le hδ.le, .of_subsingleton⟩⟩
   -- The radius, the polydiscs and their cover, which depend only on `c` and `n`.
-  obtain ⟨r₀, hr₀, hr₀c, hr₀1, ρ, hρ, hρ1, T, hmem, hcov⟩ := exists_radius_polydisc_cover σ c
+  obtain ⟨r₀, hr₀, hr₀c, hr₀1, ρ, hρ, hρ1, hρr, hball₁⟩ := exists_radius_polydisc_radius σ c
+  obtain ⟨T, hcov, hmodel⟩ :=
+    exists_finset_mvPolynomial_model_gaussianDel (isCompact_closedBall (0 : _) r₀) hρ hρr
   -- The rational images of nearly bad parameters, and real avoidance for them.
   obtain ⟨C₁, D₀, b, hb, hRI⟩ := exists_forall_dist_eval_div_le_of_norm_sub_le σ
   -- The space of parameters has real dimension `n ^ 2 + 3 n`, one more than the charts.
@@ -223,15 +223,14 @@ theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
   have hη1 : η ≤ 1 :=
     (div_le_self hδ.le (one_le_pow₀ hL1.le)).trans hδ1.le
   -- The polynomial models on the polydiscs.
-  have hmodel (a' : T) := exists_mvPolynomial_model_gaussianDel c (a := a'.val) (M := 1) hη0
-    (fun z hz ↦ (hf z (hmem _ a'.prop z hz)).1)
+  obtain ⟨P₀, P₁, P₂, hP⟩ := hmodel c (M := 1) hη0
+    (fun z hz ↦ (hf z (hball₁ hz)).1)
     (fun z hz ↦ norm_wirtingerDeriv_single_le_of_jetNormAt_le
-      ((hf z (hmem _ a'.prop z hz)).1.of_le (by norm_num)) (hf z (hmem _ a'.prop z hz)).2)
+      ((hf z (hball₁ hz)).1.of_le (by norm_num)) (hf z (hball₁ hz)).2)
     (fun z hz ↦ norm_conjWirtingerDeriv_single_le_of_jetNormAt_le
-      (hf z (hmem _ a'.prop z hz)).1 (hdf z (hmem _ a'.prop z hz))) d
-  choose P₀ P₁ P₂ hP₀ hP₁ hP₂ hP using hmodel
-  choose N q hN hq hNq using fun a' : T ↦ hRI c a'.val d (P₀ a') (P₁ a') (P₂ a') (hP₀ a')
-    (hP₁ a') (hP₂ a')
+      (hf z (hball₁ hz)).1 (hdf z (hball₁ hz))) d
+  choose N q hN hq hNq using fun a' : T ↦ hRI c a'.val d (P₀ a') (P₁ a') (P₂ a')
+    (hP a' a'.prop).1 (hP a' a'.prop).2.1 (hP a' a'.prop).2.2.1
   -- The parameter given by real avoidance.
   set d' := (D₀ + 1) * (d + 1)
   have hdd' : D₀ * (d + 1) ≤ d' := Nat.mul_le_mul_right _ (Nat.le_succ D₀)
@@ -258,7 +257,7 @@ theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
   obtain ⟨a', ha', hza⟩ := hcov z hz
   set A : T := ⟨a', ha'⟩
   have hz0 : ‖z‖ ≤ r₀ := by simpa using hz
-  obtain ⟨hU, hL⟩ := hP A z hza
+  obtain ⟨hU, hL⟩ := (hP a' ha').2.2.2 z hza
   have hB := model_error_le (n := n) (c := c) d hρ.le hρ1 hη0 hη1 (hz0.trans (by linarith))
   refine le_norm_fderiv_gaussianDel_sub (hGf (hball hz)) (hU.trans hB)
     ((hL v').trans (by rw [hv', mul_one]; exact hB)) hzη fun hU' hL' ↦ ?_

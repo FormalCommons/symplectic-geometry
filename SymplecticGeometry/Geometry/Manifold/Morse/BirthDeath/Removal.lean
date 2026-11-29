@@ -186,18 +186,15 @@ theorem exists_norm_sq_le_mul_norm_fderiv_normalForm_sq_add_coord_sq :
       rw [← φ.toMorseBottChart.coordL_symm_apply] at hD
       calc |φ.toMorseBottChart.coord z i| = |D (L.symm (Pi.single i 1))| := by
             rw [hD, abs_mul, hw, one_mul]
-        _ ≤ ‖D‖ * ‖L.symm (Pi.single i 1)‖ := by
-            rw [← Real.norm_eq_abs]; exact D.le_opNorm _
-        _ ≤ ‖D‖ * C₁ := by gcongr; exact hC₁ i
+        _ ≤ ‖D‖ * C₁ := by rw [← Real.norm_eq_abs]; exact D.le_opNorm_of_le (hC₁ i)
         _ ≤ C₁ * (‖D‖ + |t|) := by nlinarith [abs_nonneg t, norm_nonneg D]
   have hLz : ‖L z‖ ≤ C₁ * (‖D‖ + |t|) :=
     (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ by
       simpa [L, Real.norm_eq_abs] using hi i
   have hz : ‖z‖ ≤ C₂ * (‖D‖ + |t|) :=
     calc ‖z‖ = ‖(L.symm : (Fin (Module.finrank ℝ E) → ℝ) →L[ℝ] E) (L z)‖ := by simp
-      _ ≤ ‖(L.symm : (Fin (Module.finrank ℝ E) → ℝ) →L[ℝ] E)‖ * ‖L z‖ :=
-        ContinuousLinearMap.le_opNorm _ _
-      _ ≤ C₂ * (‖D‖ + |t|) := by rw [mul_assoc]; gcongr
+      _ ≤ C₂ * (‖D‖ + |t|) := by
+        rw [mul_assoc]; exact ContinuousLinearMap.le_opNorm_of_le _ hLz
   nlinarith [pow_le_pow_left₀ (norm_nonneg z) hz 2, sq_nonneg (‖D‖ - |t|), sq_abs t,
     mul_nonneg (sq_nonneg C₂) (sq_nonneg (‖D‖ - |t|))]
 

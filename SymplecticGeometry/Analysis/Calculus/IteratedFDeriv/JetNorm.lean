@@ -10,6 +10,7 @@ public import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Nat.Choose.Bounds
 import TauCeti.Analysis.Calculus.ContDiff.Bounds
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear
@@ -31,7 +32,9 @@ norms `‖iteratedFDeriv 𝕜 j f z‖` of the derivatives of `f` at `z`.
   nonnegative and monotone in the order.
 * `SymplecticGeometry.norm_iteratedFDeriv_le_jetNormAt`: each derivative of order at most `r` is
   bounded in norm by the `r`-jet norm, and its cases `SymplecticGeometry.norm_le_jetNormAt` for the
-  value and `SymplecticGeometry.norm_fderiv_le_jetNormAt` for the first derivative.
+  value, `SymplecticGeometry.norm_fderiv_le_jetNormAt` for the first derivative and
+  `SymplecticGeometry.norm_fderiv_fderiv_le_jetNormAt` for the second, from Tau Ceti's
+  `TauCeti.norm_fderiv_fderiv`.
 * `SymplecticGeometry.continuous_jetNormAt`: the `r`-jet norm of a `C^r` function is continuous,
   and so bounded on compact sets (`SymplecticGeometry.exists_jetNormAt_le_of_isCompact`).
 * `SymplecticGeometry.jetNormAt_zero`: the jet norm of order `0` is `‖f z‖`.
@@ -161,6 +164,11 @@ theorem norm_le_jetNormAt (r : ℕ) (f : E → F) (z : E) : ‖f z‖ ≤ jetNor
 theorem norm_fderiv_le_jetNormAt {r : ℕ} (hr : 1 ≤ r) (f : E → F) (z : E) :
     ‖fderiv 𝕜 f z‖ ≤ jetNormAt 𝕜 r f z := by
   simpa only [norm_iteratedFDeriv_one] using norm_iteratedFDeriv_le_jetNormAt hr f z
+
+/-- The second derivative is bounded in norm by the `r`-jet norm for `2 ≤ r`. -/
+theorem norm_fderiv_fderiv_le_jetNormAt {r : ℕ} (hr : 2 ≤ r) (f : E → F) (z : E) :
+    ‖fderiv 𝕜 (fderiv 𝕜 f) z‖ ≤ jetNormAt 𝕜 r f z := by
+  simpa only [TauCeti.norm_fderiv_fderiv] using norm_iteratedFDeriv_le_jetNormAt hr f z
 
 /-- The `r`-jet norm of a `C^r` function is a continuous function of the point. -/
 theorem continuous_jetNormAt {r : ℕ} {f : E → F} (hf : ContDiff 𝕜 r f) :

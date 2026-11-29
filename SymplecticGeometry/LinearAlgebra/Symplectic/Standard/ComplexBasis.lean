@@ -95,6 +95,14 @@ theorem stdFrameCoords_apply_apply (ℓ : StdSpace ι →L[ℝ] F) (i : ι) :
       ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
   rw [stdFrameCoords_apply, PiLp.toLp_apply]
 
+/-- For a complex normed target, the coordinates on the vectors `e_i` commute with complex
+scalars, acting on maps by multiplication of their values. -/
+@[simp]
+theorem stdFrameCoords_smul {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] (c : ℂ)
+    (ℓ : StdSpace ι →L[ℝ] G) : stdFrameCoords ι G (c • ℓ) = c • stdFrameCoords ι G ℓ := by
+  ext i
+  simp
+
 variable (ι F) in
 /-- The coordinates on the vectors `e_i` have operator norm at most `√(card ι)`: each coordinate
 of `stdFrameCoords ι F ℓ` has norm at most `‖ℓ‖`, since each `e_i` is a unit vector. -/
