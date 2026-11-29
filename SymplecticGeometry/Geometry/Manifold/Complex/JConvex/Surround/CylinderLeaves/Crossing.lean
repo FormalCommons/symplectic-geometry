@@ -125,8 +125,8 @@ second, the curve stays at least `w` above the leaf over `R`, so the leaf `ρ u`
 * `SymplecticGeometry.smoothedMin_cylinderCurve_eq_of_div_le`: in the first case,
   `ρ u R = g R` for `R ≥ R_x`, for `g` of slope at most `7 / 4` (the leaves `u ≤ u_B - ε`).
   With the lemma up to `R_x`, this gives
-  `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_add_lt`: in the first
-  case the leaf satisfies the criterion over `R` at every `R > R_p u + a`.
+  `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_add_lt_of_mem_Icc`: in
+  the first case the leaf satisfies the criterion over `R` at every `R > R_p u + a`.
 * `SymplecticGeometry.smoothedMax_eq_add_add_div`: in the second case, for the leaves
   `u > u_B - ε`, `R_s u = R_p u + a + 6 δ / 5`, so `S` has its full slope from
   `R_a u + 7 δ / 5` on, before the leaf over `R` reaches `3 δ`.
@@ -728,16 +728,16 @@ theorem smoothedMin_cylinderCurve_eq_of_div_le {w_Q w : ℝ} (hw_Q : 0 < w_Q)
 
 /-- **The leaf is a shape over `R` past the bend, first case.** Under the hypotheses of
 `isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_div`, let moreover `S` be differentiable
-with nonnegative slope and `w_Q ≤ w`. Let the curve `q u` be `C²` at every `R > R_p u + a`, and
-let `g` be `C²` at every such `R`, satisfy the criterion over `R` there, and have
-`δ ≤ g R ≤ R / 8 + r₀ + δ` and `|g' R| ≤ 31 / 20` there. Then the leaf
-`R ↦ smoothedMin w (g R) (q u R)` satisfies the criterion over `R` at every `R > R_p u + a`: up
-to `R_x = (7 / 4 (R_p u + a) + r₀ + 2 δ) / (7 / 4 - 1 / 8)` by
-`isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_div`, and beyond it, where the leaf is `g`
-by `smoothedMin_cylinderCurve_eq_of_div_le`, as `g` does. -/
-theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_add_lt {w_Q w : ℝ} (hw_Q : 0 < w_Q)
-    {c V Q P S R_p R_s g : ℝ → ℝ} {u R : ℝ} (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a) (ha : a ≤ δ)
-    (hw_R : w_R ≤ δ / 100)
+with nonnegative slope and `w_Q ≤ w`. Let `g` be `C²` at every `R' > R_p u + a`, with
+`g R' ≤ R' / 8 + r₀ + δ` and `|g' R'| ≤ 31 / 20` there. Let `R > R_p u + a` be a point where the
+curve `q u` is `C²`, `g` satisfies the criterion over `R`, and `δ ≤ g R`. Then the leaf
+`R ↦ smoothedMin w (g R) (q u R)` satisfies the criterion over `R` at `R`: for
+`R ≤ R_x = (7 / 4 (R_p u + a) + r₀ + 2 δ) / (7 / 4 - 1 / 8)` by
+`isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_div`, and for `R > R_x` as `g` does, since
+near `R` the leaf is `g` by `smoothedMin_cylinderCurve_eq_of_div_le`. -/
+theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_add_lt_of_mem_Icc {w_Q w : ℝ}
+    (hw_Q : 0 < w_Q) {c V Q P S R_p R_s g : ℝ → ℝ} {u R : ℝ} (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a)
+    (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
     (hR_p : R_p u ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
     (hP : Differentiable ℝ P) (hP0 : EqOn P 0 (Iic 0)) (hdP : Monotone (deriv P))
     (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (hS : EqOn S 0 (Iic 0))
@@ -745,25 +745,24 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_add_lt {w_Q w : ℝ} (
     (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
     (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u) (hV : V u = 0) (hc : 0 < c u) (hw : 0 < w)
     (hw_Qw : w_Q ≤ w) (hwδ : 2 * w ≤ δ)
-    (hq : ∀ R, R_p u + a < R →
-      ContDiffAt ℝ 2 (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R)
-    (hg : ∀ R, R_p u + a < R → ContDiffAt ℝ 2 g R)
-    (hgc : ∀ R, R_p u + a < R → IsConvexShapeOverRAt g R)
-    (hgδ : ∀ R, R_p u + a < R → δ ≤ g R) (hgR : ∀ R, R_p u + a < R → g R ≤ R / 8 + r₀ + δ)
+    (hq : ContDiffAt ℝ 2
+      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R)
+    (hg : ∀ R, R_p u + a < R → ContDiffAt ℝ 2 g R) (hgc : IsConvexShapeOverRAt g R)
+    (hgδ : δ ≤ g R) (hgR : ∀ R, R_p u + a < R → g R ≤ R / 8 + r₀ + δ)
     (hdg : ∀ R, R_p u + a < R → |deriv g R| ≤ 31 / 20) (hR : R_p u + a < R) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (g R)
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
   rcases le_or_gt R ((7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) with hRx | hRx
   · exact isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_div hw_Q hr₀ ha₀ ha hw_R hR_p hP
-      hP0 hdP hdPa hS hQ hQ0 hRs hV hc hw hwδ hR hRx (hq R hR) (hg R hR) (hgc R hR) (hgδ R hR)
-      (hgR R hR) (hdg R hR)
+      hP0 hdP hdPa hS hQ hQ0 hRs hV hc hw hwδ hR hRx hq (hg R hR) hgc hgδ (hgR R hR)
+      (hdg R hR)
   -- Past `R_x`, which is past `R_p u + a` as `δ > 0`, the leaf is `g`.
   have hRx₀ : R_p u + a < (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8) := by
     rw [lt_div_iff₀ (by norm_num)]
     linarith [hR_p.1]
   have hx : ∀ x, (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8) ≤ x → R_p u + a < x :=
     fun x hx ↦ hRx₀.trans_le hx
-  refine (hgc R hR).congr_of_eventuallyEq ?_
+  refine hgc.congr_of_eventuallyEq ?_
   filter_upwards [Ioi_mem_nhds hRx] with y hy
   exact smoothedMin_cylinderCurve_eq_of_div_le hw_Q hr₀ ha₀ ha hw_R hR_p hP hP0 hdP hdPa hS hSd
     hS0 hQ hQ0 hRs hV hc.le hw hw_Qw hwδ
