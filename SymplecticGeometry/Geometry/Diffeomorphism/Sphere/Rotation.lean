@@ -13,6 +13,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
 import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 import SymplecticGeometry.Geometry.Diffeomorphism.LieGroup
+import TauCeti.Analysis.Complex.Circle.Basic
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
 import TauCeti.Geometry.Manifold.Instances.OnePoint.FirstJet
@@ -69,6 +70,9 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
   `SymplecticGeometry.rotationLoop_sub`: the rotation loops multiply pointwise as their degrees
   add, and `SymplecticGeometry.coe_rotationLoop_mem_rotationSubgroup`: they take values in the
   rotations.
+* `SymplecticGeometry.exists_homotopy_circleMobiusHom_zpow_add_two`: the rotations by `u ^ n` and
+  by `u ^ (n + 2)`, for `u` in the circle, are joined by a smooth homotopy through Möbius
+  transformations.
 
 ## Implementation notes
 
@@ -92,6 +96,14 @@ The derivative at `0` is Tau Ceti's `OnePoint.mfderiv_smul_coe_apply` for the ma
 the rotation by `u` is the transformation `pglFixingZeroInftyEquiv.symm u⁻¹`; it passes to
 the real derivative by Tau Ceti's
 `MDifferentiableAt.mfderiv_modelWithCornersSelf_restrictScalars_apply`.
+
+The homotopy from the rotations by `u ^ n` to those by `u ^ (n + 2)` is the Möbius transformation
+of `diag(u⁻ⁿ, 1) * B(t, u) * B(t, 1)⁻¹`, where `B(t, u) = !![t * u⁻¹, -(1 - t); 1 - t, t * u]`.
+Its determinant `t ^ 2 + (1 - t) ^ 2` is positive, so `B(t, u)` is a positive multiple of a
+matrix of `SU(2)`. At `t = 0` it does not depend on `u`, so the product is `diag(u⁻ⁿ, 1)`; at
+`t = 1` it is `diag(u⁻¹, u)`, which acts as the rotation by `u ^ 2`. Every invertible matrix acts
+as an element of `PSL(2, ℂ)` (`SymplecticGeometry.diffeomorphSmul_GL_mem_mobiusSubgroup`), and the
+smoothness in `(t, u, x)` is that of the action of `GL(2, ℂ)`.
 
 The rotation loop is parametrized by `AddCircle 1`, the circle of the smoothing of homotopies
 that the clutching argument uses, and `AddCircle.toCircle` sends `θ` to `e^{2πiθ}`.
@@ -212,6 +224,70 @@ instance instContMDiffSMulCircle (n : ℕ∞ω) :
 /-- The action of the circle on the Riemann sphere is continuous. -/
 instance instContinuousSMulCircle : ContinuousSMul Circle (OnePoint ℂ) :=
   ContMDiffSMul.continuousSMul (I := 𝓡 1) (I' := 𝓘(ℝ, ℂ)) 0
+
+/-- The matrix `!![t * conj u, -(1 - t); 1 - t, t * u]` is invertible: its determinant is
+`t ^ 2 + (1 - t) ^ 2`, which is positive. -/
+private theorem det_rotationJoin_ne_zero (t : ℝ) (u : Circle) :
+    (!![(t : ℂ) * starRingEnd ℂ u, -(1 - t : ℂ); (1 - t : ℂ), (t : ℂ) * u]).det ≠ 0 := by
+  have h : (t : ℂ) * starRingEnd ℂ u * (t * u) - -(1 - t : ℂ) * (1 - t) =
+      ((t ^ 2 + (1 - t) ^ 2 : ℝ) : ℂ) := by
+    push_cast
+    linear_combination (t : ℂ) ^ 2 * Circle.conj_coe_mul_self u
+  rw [Matrix.det_fin_two_of, h, Complex.ofReal_ne_zero]
+  nlinarith [sq_nonneg (t - 1 / 2)]
+
+/-- The invertible matrix `!![t * u⁻¹, -(1 - t); 1 - t, t * u]`, a positive multiple of a matrix
+of `SU(2)`. At `t = 0` it does not depend on `u`, and at `t = 1` it is `diag(u⁻¹, u)`, whose
+Möbius transformation is the rotation by `u ^ 2`. -/
+private noncomputable def rotationJoin (t : ℝ) (u : Circle) : GL (Fin 2) ℂ :=
+  GeneralLinearGroup.mkOfDetNeZero _ (det_rotationJoin_ne_zero t u)
+
+private theorem coe_rotationJoin (t : ℝ) (u : Circle) :
+    (rotationJoin t u : Matrix (Fin 2) (Fin 2) ℂ) =
+      !![(t : ℂ) * starRingEnd ℂ u, -(1 - t : ℂ); (1 - t : ℂ), (t : ℂ) * u] :=
+  (rfl)
+
+private theorem rotationJoin_zero (u : Circle) : rotationJoin 0 u = rotationJoin 0 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [coe_rotationJoin]
+
+private theorem rotationJoin_one_one : rotationJoin 1 1 = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [coe_rotationJoin]
+
+private theorem rotationJoin_one_smul (u : Circle) (x : OnePoint ℂ) :
+    rotationJoin 1 u • x = (u ^ 2 : Circle) • x := by
+  induction x using OnePoint.rec with
+  | infty => simp [smul_infty_eq_ite, coe_rotationJoin]
+  | coe z =>
+    rw [smul_some_eq_ite, circle_smul_coe]
+    simp only [coe_rotationJoin, ← Circle.coe_inv_eq_conj]
+    simp
+    ring
+
+attribute [local instance] finrank_real_complex_fact' in
+private theorem contMDiff_rotationJoin :
+    ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 1)) 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) ω
+      fun p : ℝ × Circle ↦ rotationJoin p.1 p.2 := by
+  apply ContMDiff.of_comp_isOpenEmbedding Units.isOpenEmbedding_val
+  have hc : ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 1)) 𝓘(ℝ, ℝ × ℂ) ω
+      fun p : ℝ × Circle ↦ (p.1, (p.2 : ℂ)) :=
+    contMDiff_fst.prodMk_space (contMDiff_coe_sphere.comp contMDiff_snd)
+  have h1 : ContDiff ℝ ω fun p : ℝ × ℂ ↦ (p.1 : ℂ) :=
+    Complex.ofRealCLM.contDiff.comp contDiff_fst
+  have h2 : ContDiff ℝ ω fun p : ℝ × ℂ ↦ starRingEnd ℂ p.2 :=
+    Complex.conjCLE.contDiff.comp contDiff_snd
+  -- The matrix is a combination of the four matrix units with smooth coefficients.
+  have hA : ContDiff ℝ ω fun p : ℝ × ℂ ↦
+      ((p.1 : ℂ) * starRingEnd ℂ p.2) • !![(1 : ℂ), 0; 0, 0] +
+        (-(1 - p.1 : ℂ)) • !![(0 : ℂ), 1; 0, 0] + (1 - p.1 : ℂ) • !![(0 : ℂ), 0; 1, 0] +
+        ((p.1 : ℂ) * p.2) • !![(0 : ℂ), 0; 0, 1] :=
+    ((((h1.mul h2).smul contDiff_const).add ((contDiff_const.sub h1).neg.smul
+      contDiff_const)).add ((contDiff_const.sub h1).smul contDiff_const)).add
+      ((h1.mul contDiff_snd).smul contDiff_const)
+  refine (hA.comp_contMDiff hc).congr fun p ↦ ?_
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [coe_rotationJoin]
 
 end Smooth
 
@@ -377,6 +453,66 @@ theorem coe_rotationLoop (n : ℤ) (θ : AddCircle (1 : ℝ)) :
 theorem coe_rotationLoop_mem_rotationSubgroup (n : ℤ) (θ : AddCircle (1 : ℝ)) :
     (rotationLoop n θ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) ∈ rotationSubgroup :=
   coe_rotationLoop n θ ▸ (circleRotationHom _).property
+
+section Homotopy
+
+open scoped Matrix.Norms.Operator
+
+attribute [local instance] Matrix.linftyOpTopologicalSpace
+
+attribute [local instance] finrank_real_complex_fact' in
+/-- **The rotations by `u ^ n` and by `u ^ (n + 2)` are smoothly homotopic through Möbius
+transformations.** There is a family `h t u` of orientation preserving diffeomorphisms of the
+sphere, for `t : ℝ` and `u` in the circle, each a Möbius transformation, which is the rotation
+by `u ^ n` at `t = 0` and the rotation by `u ^ (n + 2)` at `t = 1`, and such that
+`(t, u, x) ↦ h t u x` and `(t, u, x) ↦ (h t u)⁻¹ x` are smooth. -/
+theorem exists_homotopy_circleMobiusHom_zpow_add_two (n : ℤ) :
+    ∃ h : ℝ → Circle → diffPlus,
+      (∀ u, h 0 u = Subgroup.inclusion mobiusSubgroup_le_diffPlus (circleMobiusHom (u ^ n))) ∧
+      (∀ u, h 1 u =
+        Subgroup.inclusion mobiusSubgroup_le_diffPlus (circleMobiusHom (u ^ (n + 2)))) ∧
+      (∀ t u, (h t u : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) ∈ mobiusSubgroup) ∧
+      ContMDiff ((𝓘(ℝ, ℝ).prod (𝓡 1)).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+        (fun p : (ℝ × Circle) × OnePoint ℂ ↦
+          (h p.1.1 p.1.2 : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) p.2) ∧
+      ContMDiff ((𝓘(ℝ, ℝ).prod (𝓡 1)).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+        (fun p : (ℝ × Circle) × OnePoint ℂ ↦
+          ((h p.1.1 p.1.2)⁻¹ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) p.2) := by
+  -- The Möbius transformation of `G (t, u)` is the homotopy.
+  let G : ℝ × Circle → GL (Fin 2) ℂ := fun q ↦
+    OnePoint.circleToGL (q.2 ^ n) * OnePoint.rotationJoin q.1 q.2 *
+      (OnePoint.rotationJoin q.1 1)⁻¹
+  have hG : ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 1)) 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) ∞ G := by
+    have h1 : ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 1)) 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) ∞
+        fun q : ℝ × Circle ↦ OnePoint.circleToGL (q.2 ^ n) :=
+      (OnePoint.contMDiff_circleToGL.of_le le_top).comp
+        ((TauCeti.contMDiff_zpow n).comp contMDiff_snd)
+    have h2 : ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 1)) 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) ∞
+        fun q : ℝ × Circle ↦ OnePoint.rotationJoin q.1 q.2 :=
+      OnePoint.contMDiff_rotationJoin.of_le le_top
+    have hc : ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 1)) (𝓘(ℝ, ℝ).prod (𝓡 1)) ∞
+        fun q : ℝ × Circle ↦ (q.1, (1 : Circle)) :=
+      contMDiff_fst.prodMk contMDiff_const
+    have h3 : ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 1)) 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) ∞
+        fun q : ℝ × Circle ↦ OnePoint.rotationJoin q.1 1 :=
+      (h2.comp hc).congr fun _ ↦ rfl
+    exact (h1.mul h2).mul h3.inv
+  refine ⟨fun t u ↦ ⟨Diffeomorph.smul 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) 𝓘(ℝ, ℂ) ∞ (G (t, u)),
+    mobiusSubgroup_le_diffPlus (diffeomorphSmul_GL_mem_mobiusSubgroup _)⟩,
+    fun u ↦ ?_, fun u ↦ ?_, fun t u ↦ diffeomorphSmul_GL_mem_mobiusSubgroup _, ?_, ?_⟩
+  · refine Subtype.ext <| Diffeomorph.ext fun x ↦ ?_
+    simp only [Subgroup.coe_inclusion, coe_circleMobiusHom_apply, Diffeomorph.smul_apply, G,
+      OnePoint.rotationJoin_zero, mul_inv_cancel_right, ← OnePoint.circle_smul_def]
+  · refine Subtype.ext <| Diffeomorph.ext fun x ↦ ?_
+    simp only [Subgroup.coe_inclusion, coe_circleMobiusHom_apply, Diffeomorph.smul_apply, G,
+      OnePoint.rotationJoin_one_one, inv_one, mul_one, mul_smul, OnePoint.rotationJoin_one_smul,
+      ← OnePoint.circle_smul_def, _root_.zpow_add, zpow_ofNat]
+  · exact contMDiff_smul.comp ((hG.comp contMDiff_fst).prodMk contMDiff_snd)
+  · refine (contMDiff_smul.comp ((hG.comp contMDiff_fst).inv.prodMk contMDiff_snd)).congr
+      fun p ↦ ?_
+    simp only [Function.comp_apply, Diffeomorph.inv_apply, Diffeomorph.smul_symm_apply]
+
+end Homotopy
 
 end SymplecticGeometry
 
