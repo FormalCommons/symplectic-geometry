@@ -296,30 +296,22 @@ theorem eventually_gluedLeafFamily_hypotheses {γ ℓ₃ u₃ r₁ r₂ : ℝ}
   have hδ : 0 < δ := by linarith [hℓ₃.1, hℓ₃.2]
   have h1 : (1 : ℝ) ∈ Icc (-8 * δ) 1 := ⟨by linarith, le_rfl⟩
   have hsub : Icc r₁ r₂ ⊆ Ioi δ := fun r hr ↦ hr₁.trans_le hr.1
-  obtain ⟨η, hη, hη'⟩ := exists_forall_isConvexShapeAt_leafContinuation (χ₁ := χ 1)
-    (fun r hr ↦ ((hχ 1 h1).of_le (by simp)).contDiffAt (Ioi_mem_nhds (hsub hr)))
-    fun r hr ↦ hconv 1 h1 r (hsub hr)
-  filter_upwards [Ioo_mem_nhdsGT (show (1 : ℝ) < 1 + η by linarith)] with u₄ hu₄
+  filter_upwards [self_mem_nhdsWithin, eventually_isConvexShapeAt_gluedLeafFamily hδ.le
+    ((hχ 1 h1).of_le (by simp)) hconv hstd hr₁] with u₄ (hu₄ : 1 < u₄) hconv₄
   have hlow : ∀ u ∈ Icc u₃ u₄, -64 * δ ^ 2 ≤ u := fun u hu ↦ hu₃.1.le.trans hu.1
   refine ⟨fun x hx ↦ contDiffAt_gluedLeafFamily hδ.le
       (fun ℓ hℓ ↦ (hχ ℓ hℓ).of_le (by simp)) (hlow _ hx.1) (hsub hx.2),
-    fun x hx ↦ ?_, fun k hk ↦ ?_, fun u hu r hr ↦ ?_, ?_⟩
-  · rcases le_or_gt x.1 1 with h | h
-    · rw [gluedLeafFamily_of_le_one h]
-      exact hconv _ (signedSqrt_mem_Icc_neg_eight_mul hδ.le ⟨hlow _ hx.1, h⟩) _ (hsub hx.2)
-    · rw [gluedLeafFamily_of_one_le h.le]
-      exact hη' _ (by rw [abs_of_pos (by linarith)]; linarith [hx.1.2, hu₄.2]) _ hx.2
+    fun x hx ↦ hconv₄ x.1 ⟨hlow _ hx.1, hx.1.2⟩ x.2 hx.2.1, fun k hk ↦ ?_, fun u hu r hr ↦ ?_, ?_⟩
   · exact (continuousOn_iteratedDeriv_gluedLeafFamily hδ.le hr₁ (hcont k hk)
       ((hχ 1 h1).of_le (by simp))).mono
       (prod_mono (Icc_subset_Icc_left hu₃.1.le) subset_rfl)
-  · exact gluedLeafFamily_lt hδ.le htop hu₄.1 ⟨hu₃.1.le.trans hu.1, hu.2⟩ (hsub hr)
+  · exact gluedLeafFamily_lt hδ.le htop hu₄ ⟨hu₃.1.le.trans hu.1, hu.2⟩ (hsub hr)
   · obtain ⟨U, hUo, hU, hUχ, hUpos⟩ := exists_isOpen_gluedLeafFamily (hχ 1 h1) hstd hℓ₃ hV hVχ hpos
     refine ⟨U ∩ Ioi (-64 * δ ^ 2) ×ˢ univ, (hUo.inter (isOpen_Ioi.prod isOpen_univ)).mem_nhdsSet.2
       ?_, hUχ.mono inter_subset_left, fun x hx ↦ hUpos x hx.1 hx.2.1.out.le⟩
     rintro ⟨u, r⟩ (⟨rfl | rfl, hx2⟩ | ⟨hx1, rfl⟩)
     · exact ⟨hU (Or.inl (Or.inl ⟨⟨hu₃.1.le, hu₃.2⟩, hr₁.trans_le hx2.1⟩)), hu₃.1, trivial⟩
-    · have h := hu₄.1
-      simp only at h
+    · have h : 1 < u := hu₄
       exact ⟨hU (Or.inl (Or.inr ⟨h, hr₁.trans_le hx2.1⟩)),
         (by nlinarith [sq_nonneg δ] : -64 * δ ^ 2 < u), trivial⟩
     · exact ⟨hU (Or.inr ⟨hu₃.1.trans_le hx1.1, max_lt hr₂ (hr₁.trans_le hr)⟩),
