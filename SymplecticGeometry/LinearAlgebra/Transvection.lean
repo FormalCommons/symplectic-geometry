@@ -17,6 +17,9 @@ of units of the ring.
 
 ## Main results
 
+* `LinearEquiv.dilatransvection.symm_toLinearMap`: as a linear map, `(dilatransvection h).symm`
+  is `LinearMap.transvection f (-(1 + f v)⁻¹ • v)`, the counterpart of Mathlib's
+  `LinearEquiv.dilatransvection.coe_toLinearMap`.
 * `LinearEquiv.dilatransvection.symm_apply`: `(dilatransvection h).symm x` is
   `x - f x • (1 + f v)⁻¹ • v`.
 -/
@@ -29,14 +32,20 @@ open Module
 
 variable {R V : Type*} [Ring R] [AddCommGroup V] [Module R V]
 
+/-- As a linear map, the inverse of `dilatransvection h` is the transvection
+`LinearMap.transvection f (-(1 + f v)⁻¹ • v)`, the inverse being taken in the group of units of
+the ring. -/
+@[simp]
+theorem symm_toLinearMap {f : Dual R V} {v : V} (h : IsUnit (1 + f v)) :
+    (dilatransvection h).symm.toLinearMap = LinearMap.transvection f (-h.unit⁻¹ • v) :=
+  (rfl)
+
 /-- The inverse of the dilatransvection `x ↦ x + f x • v` sends `x` to
 `x - f x • (1 + f v)⁻¹ • v`. -/
 theorem symm_apply {f : Dual R V} {v : V} (h : IsUnit (1 + f v)) (x : V) :
     (dilatransvection h).symm x = x - f x • ((h.unit⁻¹ : Rˣ) : R) • v := by
-  have hu : ((h.unit⁻¹ : Rˣ) : R) * f v = 1 - ((h.unit⁻¹ : Rˣ) : R) := by
-    rw [eq_sub_iff_add_eq, ← mul_add_one, add_comm (f v), h.val_inv_mul]
-  rw [symm_apply_eq, dilatransvection.apply, map_sub, LinearMap.map_smul, LinearMap.map_smul,
-    smul_eq_mul, smul_eq_mul, hu, mul_one_sub, sub_sub_cancel, smul_smul, sub_add_cancel]
+  rw [← coe_coe, symm_toLinearMap, LinearMap.transvection.apply, Units.smul_def, Units.val_neg,
+    neg_smul, smul_neg, sub_eq_add_neg]
 
 end LinearEquiv.dilatransvection
 
