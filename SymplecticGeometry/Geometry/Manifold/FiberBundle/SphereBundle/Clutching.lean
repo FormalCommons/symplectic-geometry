@@ -8,6 +8,7 @@ module
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
 public import TauCeti.Geometry.Manifold.Morse.Basic
+public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow
@@ -63,6 +64,15 @@ arcs of saddle charts chosen inside the charts of `A` and away from the closure 
 step adds the minima, whose cells are points, and the flow pulls the result back
 (`SymplecticGeometry.exists_trivialization_sublevel_diff_of_critical`).
 
+For a Morse function on a compact surface whose critical points off `⋃ i, D i` avoid the closure
+of `⋃ i, D i` and have index `0` or `1`, as when the `D i` are discs around the local maxima,
+these steps give a trivialization over a neighbourhood of the complement of `⋃ i, D i`
+(`SymplecticGeometry.exists_trivialization_compl_discs`). The proof is an induction on the
+number of critical values off `⋃ i, D i` up to a level `b`: with none, the band step starts from
+a level below the minimum of `f`, where the sublevel set is empty; otherwise the highest such
+value `v` is isolated among them, the induction covers the level just below `v`, the step
+across one critical level covers the level just above it, and the band step reaches `b`.
+
 ## Main results
 
 * `SymplecticGeometry.exists_trivialization_sublevel_diff`: the band step.
@@ -70,6 +80,8 @@ step adds the minima, whose cells are points, and the flow pulls the result back
   surface, adding the descending arcs of finitely many Morse charts.
 * `SymplecticGeometry.exists_trivialization_sublevel_diff_of_critical`: the step across one
   critical level whose critical points off the sets `D i` have index `0` or `1`.
+* `SymplecticGeometry.exists_trivialization_compl_discs`: triviality over a neighbourhood of the
+  complement of the sets `D i`, for a Morse function on a compact surface.
 
 ## References
 
@@ -438,6 +450,95 @@ theorem exists_trivialization_sublevel_diff_of_critical [CompactSpace B] [IsMani
           he₃b (Or.inl (Or.inr (mem_iUnion.2 ⟨⟨q, h1⟩, hy⟩)))
   obtain ⟨e', he'b, he'⟩ := exists_trivialization_flow_preimage hA hAK hK Φ hΦ T₀ e₃ he₃
   exact ⟨e', fun x hx ↦ he'b ▸ hT₀ hx, he'⟩
+
+/-- **Triviality away from the maxima.** Let `p : M → B` have a smooth atlas `A` with compact
+fibre `Z` and structure group `K`, a path-connected clopen set of diffeomorphisms of `Z` for the
+weak Whitney topology, such as `SymplecticGeometry.diffPlus` for an oriented $S^2$-bundle, over a
+nonempty compact surface `B`. Let `f : B → ℝ` be a Morse function and `D i` open sets with
+`c i < f` on `D i` and `f ≤ c i` on the frontier of `D i`, such that every critical point of `f`
+outside `⋃ i, D i` lies outside its closure and does not have Morse index `2`; for instance the
+discs of `TauCeti.IsMorse.exists_superlevel_discs` around the local maxima. Then `p` has a
+trivialization over a set containing the complement of `⋃ i, D i`, smooth with a smooth inverse
+for the smooth structure of `B`, and with coordinate changes with the charts of `A` in `K`. -/
+theorem exists_trivialization_compl_discs [CompactSpace B] [IsManifold 𝓘(ℝ, EB) ∞ B]
+    [T2Space B] [Nonempty B] (hdim : Module.finrank ℝ EB = 2)
+    (hA : A.IsContMDiff ∞ 𝓘(ℝ, EB) IZ I) (hAK : A.HasStructureGroup K)
+    (hKc : IsClopen (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z))) (hKp : IsPathConnected (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z)))
+    (hf : IsMorse 𝓘(ℝ, EB) f) {ι : Type*} {D : ι → Set B} {c : ι → ℝ}
+    (hD : ∀ i, IsOpen (D i)) (hDc : ∀ i, ∀ y ∈ D i, c i < f y)
+    (hDfr : ∀ i, ∀ z ∈ frontier (D i), f z ≤ c i)
+    (hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, EB) f, x ∉ ⋃ i, D i →
+      x ∉ closure (⋃ i, D i) ∧ manifoldMorseIndex 𝓘(ℝ, EB) f x ≠ 2) :
+    ∃ e : Trivialization Z p, (⋃ i, D i)ᶜ ⊆ e.baseSet ∧
+      e.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A K := by
+  classical
+  have : FiniteDimensional ℝ EB := Module.finite_of_finrank_pos (by rw [hdim]; norm_num)
+  have hK : IsOpen (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z)) := hKc.isOpen
+  have hfs : ContMDiff 𝓘(ℝ, EB) 𝓘(ℝ) ∞ f := hf.contMDiff
+  set W := ⋃ i, D i
+  -- The critical values of `f` off `W`.
+  have hV : (f '' (criticalPoints 𝓘(ℝ, EB) f \ W)).Finite :=
+    (hf.finite_criticalPoints.subset sdiff_subset).image f
+  set T := hV.toFinset
+  have hT {x : B} (hx : x ∉ W) (hd : mfderiv 𝓘(ℝ, EB) 𝓘(ℝ) f x = 0) : f x ∈ T :=
+    hV.mem_toFinset.2 ⟨x, ⟨mem_criticalPoints_iff_mfderiv_eq_zero.2 hd, hx⟩, rfl⟩
+  -- Induction on the number of critical values off `W` up to the level `b`.
+  have key (n : ℕ) : ∀ b : ℝ, (T.filter (· ≤ b)).card = n → ∃ e : Trivialization Z p,
+      f ⁻¹' Iic b \ W ⊆ e.baseSet ∧ e.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A K := by
+    induction n using Nat.strong_induction_on with
+    | _ n ih =>
+    intro b hn
+    rcases (T.filter (· ≤ b)).eq_empty_or_nonempty with h | hne
+    · -- No critical value off `W` up to `b`: the band step from below the minimum of `f`.
+      obtain ⟨m, hm⟩ := (isCompact_range hfs.continuous).bddBelow
+      have hempty : f ⁻¹' Iic (min b (m - 1)) = ∅ := eq_empty_of_forall_notMem fun x hx ↦ by
+        linarith [hm (mem_range_self x), min_le_right b (m - 1), mem_Iic.1 hx]
+      exact exists_trivialization_sublevel_diff hA hAK hK hfs hD hDc hDfr (min_le_left b (m - 1))
+        (fun x hx _ hxb hd ↦ (Finset.eq_empty_iff_forall_notMem.1 h) (f x)
+          (Finset.mem_filter.2 ⟨hT hx hd, hxb⟩))
+        (A.trivAt (Classical.arbitrary B)) (by simp [hempty])
+        (hA.isContMDiffCoordChangeMem_trivAt hAK _)
+    -- The highest critical value `v` off `W` up to `b`, and a gap `ε` around it.
+    set v := (T.filter (· ≤ b)).max' hne
+    have hvT : v ∈ T.filter (· ≤ b) := Finset.max'_mem _ hne
+    have hvb : v ≤ b := (Finset.mem_filter.1 hvT).2
+    obtain ⟨ε, hε, hεO⟩ := Metric.isOpen_iff.1
+      ((T.erase v).finite_toSet.isClosed.isOpen_compl) v (by simp)
+    have hgap {w : ℝ} (hw : w ∈ T) (h₁ : v - ε / 2 ≤ w) (h₂ : w ≤ v + ε / 2) : w = v := by
+      by_contra hne'
+      refine hεO (Metric.mem_ball.2 ?_) (Finset.mem_coe.2 (Finset.mem_erase.2 ⟨hne', hw⟩))
+      rw [Real.dist_eq, abs_lt]
+      constructor <;> linarith
+    -- The trivialization below the gap, by induction.
+    have hlt : (T.filter (· ≤ v - ε / 2)).card < n := by
+      rw [← hn]
+      refine Finset.card_lt_card ⟨fun w hw ↦ Finset.mem_filter.2 ⟨(Finset.mem_filter.1 hw).1,
+        by linarith [(Finset.mem_filter.1 hw).2]⟩, fun hsub ↦ ?_⟩
+      have := (Finset.mem_filter.1 (hsub hvT)).2
+      linarith
+    obtain ⟨e₁, he₁b, he₁⟩ := ih _ hlt _ rfl
+    -- The step across the level `v`.
+    obtain ⟨e₂, he₂b, he₂⟩ := exists_trivialization_sublevel_diff_of_critical hdim hA hAK hKc
+      hKp hfs hD hDc hDfr (half_pos hε)
+      (fun x hx h₁ h₂ hd ↦ by
+        have hc := mem_criticalPoints_iff_mfderiv_eq_zero.2 hd
+        have hidx := manifoldMorseIndex_le_finrank (I := 𝓘(ℝ, EB)) (f := f) (x := x)
+        refine ⟨hgap (hT hx hd) h₁ h₂, (hcrit x hc hx).1,
+          hf.isManifoldNondegenerateCriticalPoint_of_mfderiv_eq_zero hd, ?_⟩
+        have := (hcrit x hc hx).2
+        omega)
+      e₁ he₁b he₁
+    rcases le_or_gt b (v + ε / 2) with hb | hb
+    · exact ⟨e₂, fun x hx ↦ he₂b ⟨(mem_Iic.1 hx.1).trans hb, hx.2⟩, he₂⟩
+    -- The band step from `v + ε / 2` up to `b`, which has no critical value off `W`.
+    exact exists_trivialization_sublevel_diff hA hAK hK hfs hD hDc hDfr hb.le
+      (fun x hx h₁ h₂ hd ↦ by
+        have := (T.filter (· ≤ b)).le_max' (f x) (Finset.mem_filter.2 ⟨hT hx hd, h₂⟩)
+        linarith)
+      e₂ he₂b he₂
+  obtain ⟨b, hb⟩ := (isCompact_range hfs.continuous).bddAbove
+  obtain ⟨e, heb, he⟩ := key _ b rfl
+  exact ⟨e, fun x hx ↦ heb ⟨mem_Iic.2 (hb (mem_range_self x)), hx⟩, he⟩
 
 end CriticalLevel
 
