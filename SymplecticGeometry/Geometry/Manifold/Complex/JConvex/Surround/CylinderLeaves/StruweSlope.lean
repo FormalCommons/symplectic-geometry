@@ -176,14 +176,11 @@ theorem deriv_leafOverR_le_fifteen_div_fourteen_of_mem_Ioc {u₂ u₃ u₃' u₄
   have hc : ContinuousOn (ψ u) (Icc r₁ (3 * δ)) :=
     hψ.continuousOn.comp (continuousOn_const.prodMk continuousOn_id)
       fun r hr ↦ ⟨Ioo_subset_Icc_self hu, hr.1⟩
-  obtain ⟨r, hr, rfl⟩ := intermediate_value_Icc hr₁₃ hc (Ioc_subset_Icc_self hR)
-  have hr' : r₁ < r := lt_of_le_of_ne hr.1 fun h ↦ hR.1.ne (h ▸ rfl)
+  obtain ⟨r, hr, rfl⟩ := intermediate_value_Ioc hr₁₃ hc hR
   have hs : ContDiffAt ℝ 1 (Function.uncurry ψ) (u, r) :=
-    hψ.contDiffAt <| Filter.mem_of_superset
-      (prod_mem_nhds (Icc_mem_nhds hu.1 hu.2) (Ioi_mem_nhds hr'))
-      (prod_mono subset_rfl Ioi_subset_Ici_self)
+    hψ.contDiffAt (prod_mem_nhds (Icc_mem_nhds hu.1 hu.2) (Ici_mem_nhds hr.1))
   exact deriv_leafOverR_le_fifteen_div_fourteen one_ne_zero hδ hd hS hu₃ hr₁ hr₂ hu₃' hu₄ hu₂ hε
-    hout hslope hkeep hconv (Or.inr ⟨hu, hr', hr.2⟩) hs
+    hout hslope hkeep hconv (Or.inr ⟨hu, hr.1, hr.2⟩) hs
 
 end SymplecticGeometry
 
