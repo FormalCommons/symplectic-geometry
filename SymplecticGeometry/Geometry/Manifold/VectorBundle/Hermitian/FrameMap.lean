@@ -6,6 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
+public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
+public import TauCeti.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 
@@ -16,16 +19,14 @@ Let `V` and `V'` be complex line bundles over the same base whose fibres carry H
 and real inner products for the same norm, and let `Ψ x : V x →ₗ[ℝ] V' x` be a family of real
 linear maps that preserves the forms `ω(v, w) = ⟪i v, w⟫_ℝ`, as a symplectic isomorphism of the
 underlying real bundles does. Such a map need not be complex linear, nor isometric, so it does not
-act on unitary frames. Its complex-linear part `v ↦ Ψ x v - i • Ψ x (i • v)` (twice Tau Ceti's
-`TauCeti.complexLinearPart` for multiplication by `i`) is complex linear, and it has no zero
-besides `0`: if it vanished on `v ≠ 0`, then `Ψ x v = i • w` for `w = Ψ x (i • v)`, and
-`ω(v, i v) = ‖i v‖² > 0` would equal `ω'(i w, w) = -‖w‖² ≤ 0`
-(`SymplecticGeometry.Bundle.sub_I_smul_map_I_smul_ne_zero`). So normalizing the image of the unit
-vector of a frame,
-`φ ↦ normalizedFrame (Ψ x (φ 1) - i • Ψ x (i • φ 1))`, is a map of unitary frame bundles over the
-identity (`SymplecticGeometry.Bundle.symplecticFrameMap`) that commutes with the right action of
-`Circle` (`SymplecticGeometry.Bundle.symplecticFrameMap_op_circle_smul`), and it is smooth when
-`Ψ` is (`SymplecticGeometry.Bundle.contMDiff_symplecticFrameMap`). Such a map is what Tau Ceti's
+act on unitary frames. Its complex-linear part for multiplication by `i`, Tau Ceti's
+`TauCeti.complexLinearPart`, is complex linear (`TauCeti.isComplexLinear_complexLinearPart` and
+`LinearMap.map_smul_of_map_I_smul`), and it vanishes only at `0`
+(`TauCeti.complexLinearPart_apply_ne_zero`). So normalizing the image under this part of the unit
+vector of a frame is a map of unitary frame bundles over the identity
+(`SymplecticGeometry.Bundle.symplecticFrameMap`) that commutes with the right action of `Circle`
+(`SymplecticGeometry.Bundle.symplecticFrameMap_op_circle_smul`), and it is smooth when `Ψ` is
+(`SymplecticGeometry.Bundle.contMDiff_symplecticFrameMap`). Such a map is what Tau Ceti's
 `TauCeti.AssociatedBundle.diffeomorphOfEquivariant` takes to compare associated bundles.
 
 ## Main definitions
@@ -35,10 +36,6 @@ identity (`SymplecticGeometry.Bundle.symplecticFrameMap`) that commutes with the
 
 ## Main results
 
-* `SymplecticGeometry.Bundle.sub_I_smul_map_I_smul_ne_zero`: a real linear map preserving the
-  forms `⟪i v, w⟫_ℝ` has a complex-linear part with no zero besides `0`.
-* `SymplecticGeometry.Bundle.sub_I_smul_map_I_smul_complex_smul`: that part commutes with
-  multiplication by complex numbers.
 * `SymplecticGeometry.Bundle.symplecticFrameMap_op_circle_smul`: the frame map is
   `Circle`-equivariant.
 * `SymplecticGeometry.Bundle.contMDiff_symplecticFrameMap`: it is smooth on the total spaces of
@@ -56,58 +53,9 @@ public section
 noncomputable section
 
 open Bundle Module MulOpposite TauCeti TauCeti.OrthonormalFrameBundle
-open scoped Manifold ContDiff RealInnerProductSpace
+open scoped Manifold ContDiff
 
 namespace SymplecticGeometry.Bundle
-
-section Linear
-
-variable {E E' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Module ℂ E]
-  [IsScalarTower ℝ ℂ E] [NormedAddCommGroup E'] [InnerProductSpace ℝ E'] [Module ℂ E']
-  [IsScalarTower ℝ ℂ E']
-
-omit [IsScalarTower ℝ ℂ E] [IsScalarTower ℝ ℂ E'] in
-/-- **The complex-linear part of a symplectic map has no zero besides `0`.** If a real linear map
-`L` between complex vector spaces with real inner products preserves the forms
-`ω(v, w) = ⟪i v, w⟫_ℝ`, then `L v - i • L (i • v) ≠ 0` for every `v ≠ 0`. -/
-theorem sub_I_smul_map_I_smul_ne_zero (L : E →ₗ[ℝ] E')
-    (hL : ∀ v w, inner ℝ (Complex.I • L v) (L w) = inner ℝ (Complex.I • v) w) {v : E}
-    (hv : v ≠ 0) :
-    L v - Complex.I • L (Complex.I • v) ≠ 0 := by
-  intro h
-  have hIv : Complex.I • v ≠ 0 := smul_ne_zero Complex.I_ne_zero hv
-  have h1 := hL v (Complex.I • v)
-  rw [sub_eq_zero.1 h, smul_smul, Complex.I_mul_I, neg_one_smul, inner_neg_left,
-    real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq] at h1
-  have := pow_pos (norm_pos_iff.2 hIv) 2
-  nlinarith [sq_nonneg ‖L (Complex.I • v)‖]
-
-/-- The complex-linear part `v ↦ L v - i • L (i • v)` of a real linear map `L` commutes with
-multiplication by complex numbers. -/
-theorem sub_I_smul_map_I_smul_complex_smul (L : E →ₗ[ℝ] E') (z : ℂ) (v : E) :
-    L (z • v) - Complex.I • L (Complex.I • z • v) =
-      z • (L v - Complex.I • L (Complex.I • v)) := by
-  have hc : ∀ (r : ℝ) (u : E), Complex.I • r • u = r • Complex.I • u := fun r u ↦ by
-    rw [← smul_one_smul ℂ r u, ← smul_one_smul ℂ r (Complex.I • u), smul_smul, smul_smul,
-      mul_comm]
-  have hc' : ∀ (r : ℝ) (u : E'), Complex.I • r • u = r • Complex.I • u := fun r u ↦ by
-    rw [← smul_one_smul ℂ r u, ← smul_one_smul ℂ r (Complex.I • u), smul_smul, smul_smul,
-      mul_comm]
-  have hz : ∀ u : E, z • u = z.re • u + z.im • Complex.I • u := fun u ↦ by
-    conv_lhs => rw [← Complex.re_add_im z]
-    rw [add_smul, mul_smul, ← Complex.coe_algebraMap, algebraMap_smul, algebraMap_smul]
-  have hz' : ∀ u : E', z • u = z.re • u + z.im • Complex.I • u := fun u ↦ by
-    conv_lhs => rw [← Complex.re_add_im z]
-    rw [add_smul, mul_smul, ← Complex.coe_algebraMap, algebraMap_smul, algebraMap_smul]
-  have hII : ∀ u : E, Complex.I • Complex.I • u = -u := fun u ↦ by
-    rw [smul_smul, Complex.I_mul_I, neg_one_smul]
-  have hII' : ∀ u : E', Complex.I • Complex.I • u = -u := fun u ↦ by
-    rw [smul_smul, Complex.I_mul_I, neg_one_smul]
-  simp only [hz, hz', smul_add, smul_sub, hc, hc', hII, hII', map_add, map_neg, L.map_smul,
-    smul_neg]
-  abel
-
-end Linear
 
 section Frame
 
@@ -122,28 +70,35 @@ variable {B F F' : Type*} [NormedAddCommGroup F']
 
 variable (F') in
 /-- The **map of unitary frames** of a family `Ψ x : V x →ₗ[ℝ] V' x` of real linear maps: a frame
-`φ` of `V x` goes to the normalization of `Ψ x (φ 1) - i • Ψ x (i • φ 1)`, the complex-linear part
-of `Ψ x` applied to the unit vector of `φ`. -/
+`φ` of `V x` goes to the normalization of the complex-linear part of `Ψ x`, for multiplication by
+`i` on both sides, applied to the unit vector `φ 1` of `φ`. -/
 def symplecticFrameMap (Ψ : ∀ x, V x →ₗ[ℝ] V' x) (x : B) (φ : Fiber ℂ F V ℂ x) :
     Fiber ℂ F' V' ℂ x :=
-  normalizedFrame (F := F') (Ψ x (φ.frame 1) - Complex.I • Ψ x (Complex.I • φ.frame 1))
+  normalizedFrame (F := F') (complexLinearPart
+    (AlmostComplexStructure.ofComplexModule (V x)).toLinearMap
+    (AlmostComplexStructure.ofComplexModule (V' x)).toLinearMap (Ψ x) (φ.frame 1))
 
-omit [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, IsScalarTower ℝ ℂ (V' x)] in
 theorem symplecticFrameMap_def (Ψ : ∀ x, V x →ₗ[ℝ] V' x) (x : B) (φ : Fiber ℂ F V ℂ x) :
     symplecticFrameMap F' Ψ x φ =
-      normalizedFrame (F := F') (Ψ x (φ.frame 1) - Complex.I • Ψ x (Complex.I • φ.frame 1)) :=
+      normalizedFrame (F := F') (complexLinearPart
+        (AlmostComplexStructure.ofComplexModule (V x)).toLinearMap
+        (AlmostComplexStructure.ofComplexModule (V' x)).toLinearMap (Ψ x) (φ.frame 1)) :=
   (rfl)
 
 /-- **The map of unitary frames of a symplectic map is `Circle`-equivariant**: for a family `Ψ`
 preserving the forms `⟪i v, w⟫_ℝ`, it commutes with the right action of `Circle` on frames. -/
 theorem symplecticFrameMap_op_circle_smul {Ψ : ∀ x, V x →ₗ[ℝ] V' x}
     (hΨ : ∀ x v w, inner ℝ (Complex.I • Ψ x v) (Ψ x w) = inner ℝ (Complex.I • v) w) (x : B)
-    (z : Circle)
-    (φ : Fiber ℂ F V ℂ x) :
+    (z : Circle) (φ : Fiber ℂ F V ℂ x) :
     symplecticFrameMap F' Ψ x (op z • φ) = op z • symplecticFrameMap F' Ψ x φ := by
+  -- The complex-linear part commutes with `i`, hence with every complex scalar.
+  have hL := isComplexLinear_complexLinearPart
+    (AlmostComplexStructure.ofComplexModule (V x)).square_neg
+    (AlmostComplexStructure.ofComplexModule (V' x)).square_neg (Ψ x)
   rw [symplecticFrameMap_def, symplecticFrameMap_def, Fiber.frame_one_op_circle_smul,
-    sub_I_smul_map_I_smul_complex_smul]
-  exact normalizedFrame_circle_smul z (sub_I_smul_map_I_smul_ne_zero (Ψ x) (hΨ x)
+    LinearMap.map_smul_of_map_I_smul _ fun w ↦ by
+      simpa only [AlmostComplexStructure.ofComplexModule_apply] using hL.apply w]
+  exact normalizedFrame_circle_smul z (complexLinearPart_apply_ne_zero (hΨ x)
     (φ.frame.map_ne_zero_iff.2 one_ne_zero))
 
 end Frame
@@ -188,11 +143,15 @@ theorem contMDiff_symplecticFrameMap {Ψ : ∀ x, V x →ₗ[ℝ] V' x}
           Complex.I • ((ManifoldTotalSpace.homeomorph _ _).symm x).snd.frame 1⟩ :
             TotalSpace F V) :=
     (contMDiff_const (c := Complex.I)).smul_totalSpace h1
-  have hsub := (hs.comp h1).sub_sectionAlong
-    ((contMDiff_const (c := Complex.I)).smul_totalSpace (hs.comp hI))
+  have hsub := (contMDiff_const (c := (2⁻¹ : ℝ))).smul_totalSpace
+    ((hs.comp h1).sub_sectionAlong
+      ((contMDiff_const (c := Complex.I)).smul_totalSpace (hs.comp hI)))
   rw [← contMDiffOn_univ]
-  exact contMDiffOn_normalizedFrame isOpen_univ hsub.contMDiffOn fun x _ ↦
-    sub_I_smul_map_I_smul_ne_zero _ (hΨ _) (Fiber.frame _ |>.map_ne_zero_iff.2 one_ne_zero)
+  refine contMDiffOn_normalizedFrame isOpen_univ (hsub.contMDiffOn.congr fun x _ ↦ ?_)
+    fun x _ ↦ complexLinearPart_apply_ne_zero (hΨ _)
+      (Fiber.frame _ |>.map_ne_zero_iff.2 one_ne_zero)
+  simp only [complexLinearPart_apply, AlmostComplexStructure.ofComplexModule_apply,
+    Function.comp_apply]
 
 end Smooth
 

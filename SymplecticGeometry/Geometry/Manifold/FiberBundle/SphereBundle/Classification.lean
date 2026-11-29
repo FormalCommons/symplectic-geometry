@@ -28,7 +28,6 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.P
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.ChernNumber
 import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 import TauCeti.Geometry.Manifold.FiberBundle.Associated.Principal
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Basic
 
 /-!
 # Oriented sphere bundles over a surface: the vertical Chern number and the ruled surface
@@ -151,7 +150,8 @@ of McDuff–Salamon, Exercise 6.2.4.
   line bundles over `S` with equal first Chern numbers, the associated bundles
   `P ×_{S¹} OnePoint ℂ` are diffeomorphic over `S`. The isomorphism property of the first Chern
   number (`SymplecticSurfaceBundle.symplecticChernNumber_nonempty_iso_iff`) gives a symplectic
-  isomorphism of the line bundles for the forms of their metrics; its map of unitary frames
+  isomorphism of the line bundles for the forms of their metrics
+  (`SymplecticSurfaceBundle.hermitian`); its map of unitary frames
   (`SymplecticGeometry.Bundle.symplecticFrameMap` of `Hermitian/FrameMap.lean`) is smooth and
   `Circle`-equivariant, so Tau Ceti's `TauCeti.AssociatedBundle.diffeomorphOfEquivariant`
   applies.
@@ -903,38 +903,6 @@ variable {S : ClosedConnectedOrientedSurface}
   [TopologicalSpace (TotalSpace F' V')] [FiberBundle F' V'] [VectorBundle ℂ F' V']
   [ContMDiffVectorBundle ∞ F' V' (𝓡 2)] [ContMDiffHermitianMetric (𝓡 2) ∞ F' V']
 
-variable (F V) in
-/-- The symplectic bundle of a complex line bundle `V` with a smooth Hermitian metric `g`: the
-form `ω(v, w) = g(i v, w)` of `g` and of multiplication by `i`. -/
-@[reducible] private def hermitianSymplecticSurfaceBundle : SymplecticSurfaceBundle S :=
-  haveI : FiniteDimensional ℂ F := Module.finite_of_finrank_eq_succ (Fact.out (p := _ = 1))
-  haveI : FiniteDimensional ℝ F := Module.Finite.trans ℂ F
-  { n := 1
-    F := F
-    finrank_eq := by
-      rw [← Module.finrank_mul_finrank ℝ ℂ F, Complex.finrank_real_complex,
-        Fact.out (p := finrank ℂ F = 1)]
-    V := V
-    form := (ContMDiffComplexStructure.ofComplexModule (𝓡 2) ⊤ F V).compatibleForm
-      (ContMDiffHermitianMetric.metric (I := 𝓡 2) (F := F) (V := V))
-    isNondegenerate := (ContMDiffComplexStructure.compatible_compatibleForm _ _).isNondegenerate }
-
-/-- The first Chern number of `hermitianSymplecticSurfaceBundle F V` is that of `V`, since its
-form is compatible with multiplication by `i`. -/
-private theorem symplecticChernNumber_hermitianSymplecticSurfaceBundle :
-    (hermitianSymplecticSurfaceBundle F V (S := S)).symplecticChernNumber =
-      chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
-        (finrank_euclideanSpace_fin (n := 2)) F V := by
-  have : FiniteDimensional ℂ F := Module.finite_of_finrank_eq_succ (Fact.out (p := _ = 1))
-  have : FiniteDimensional ℝ F := Module.Finite.trans ℂ F
-  have : Fact (finrank ℝ F = 2 * finrank ℂ (Fin 1 → ℂ)) := ⟨by
-    rw [← Module.finrank_mul_finrank ℝ ℂ F, Complex.finrank_real_complex,
-      Fact.out (p := finrank ℂ F = 1), Module.finrank_fin_fun]⟩
-  rw [SymplecticSurfaceBundle.symplecticChernNumber_def]
-  exact (symplecticChernNumber_eq_chernNumber _ _ _
-    (ContMDiffComplexStructure.compatible_compatibleForm _ _).tames).trans
-    (chernNumber_ofComplexModule _ _ _ _)
-
 /-- **Hermitian line bundles with equal Chern numbers have diffeomorphic associated sphere
 bundles.** Let `V` and `V'` be complex line bundles with smooth Hermitian metrics over `S`, with
 the same first Chern number, and `P`, `P'` their principal `Circle`-bundles of unitary frames.
@@ -949,18 +917,22 @@ theorem exists_diffeomorph_associatedBundle_of_chernNumber_eq
       ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F' V' ℂ) (OnePoint ℂ)),
       ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
         ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+  have : FiniteDimensional ℂ F := Module.finite_of_finrank_eq_succ (Fact.out (p := _ = 1))
+  have : FiniteDimensional ℝ F := Module.Finite.trans ℂ F
+  have : FiniteDimensional ℂ F' := Module.finite_of_finrank_eq_succ (Fact.out (p := _ = 1))
+  have : FiniteDimensional ℝ F' := Module.Finite.trans ℂ F'
   -- A symplectic isomorphism `Φ : V ≅ V'` for the forms of the metrics.
   obtain ⟨Φ⟩ := (SymplecticSurfaceBundle.symplecticChernNumber_nonempty_iso_iff
-    (E := hermitianSymplecticSurfaceBundle F V) (E' := hermitianSymplecticSurfaceBundle F' V')).2
-    ⟨rfl, symplecticChernNumber_hermitianSymplecticSurfaceBundle.trans
-      (h.trans symplecticChernNumber_hermitianSymplecticSurfaceBundle.symm)⟩
+    (E := SymplecticSurfaceBundle.hermitian S F V)
+    (E' := SymplecticSurfaceBundle.hermitian S F' V')).2
+    ⟨by rw [SymplecticSurfaceBundle.hermitian_n, SymplecticSurfaceBundle.hermitian_n,
+        Fact.out (p := finrank ℂ F = 1), Fact.out (p := finrank ℂ F' = 1)],
+      (SymplecticSurfaceBundle.symplecticChernNumber_hermitian F V).trans
+        (h.trans (SymplecticSurfaceBundle.symplecticChernNumber_hermitian F' V').symm)⟩
   have hΨ : ∀ x (v w : V x), inner ℝ (Complex.I • (Φ.toFun x : V x →ₗ[ℝ] V' x) v)
       ((Φ.toFun x : V x →ₗ[ℝ] V' x) w) = inner ℝ (Complex.I • v) w := fun x v w ↦ by
-    rw [ContMDiffHermitianMetric.real_inner_eq, ContMDiffHermitianMetric.real_inner_eq,
-      ← ContMDiffComplexStructure.compatibleForm_ofComplexModule_apply _
-        ContMDiffHermitianMetric.inner_I_smul,
-      ← ContMDiffComplexStructure.compatibleForm_ofComplexModule_apply _
-        ContMDiffHermitianMetric.inner_I_smul]
+    rw [← SymplecticSurfaceBundle.hermitian_form_apply,
+      ← SymplecticSurfaceBundle.hermitian_form_apply]
     exact Φ.form_apply_toFun x v w
   refine ⟨AssociatedBundle.diffeomorphOfEquivariant (IF := 𝓘(ℝ, ℂ)) (MonoidHom.id Circle)
     (symplecticFrameMap F' fun x ↦ (Φ.toFun x : V x →ₗ[ℝ] V' x))
