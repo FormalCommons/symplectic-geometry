@@ -71,9 +71,9 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
   such as `RescaledUnitaryCharts.exists_jetNorm_sum_le_of_forall_jetNorm_le`, to the bounds at
   one centre above.
 
-The proofs of the bounds of `peakFunction_mul₂` follow those of
-`SymplecticGeometry.exists_jetNormAt_peakFunction_mul_le` and
-`SymplecticGeometry.exists_jetNormAt_modelDbar_peakFunction_mul_le`.
+The jet bounds of `peakFunction_mul₂` come from those of `peakFunction_mul` through
+`SymplecticGeometry.jetNormAt_coord_smul_le` and
+`SymplecticGeometry.jetNormAt_modelDbar_coord_smul_le`, which add one coordinate factor.
 
 ## References
 
@@ -152,16 +152,8 @@ theorem exists_jetNormAt_peakFunction_mul₂_le (r : ℕ) :
   refine ⟨2 ^ r * C, N + 1, c, hc, fun k e z ↦ ?_⟩
   induction e using Sym2.ind with
   | h i j =>
-    set L := complexToRealEuclideanCoord ι i
     rw [peakFunction_mul₂_mk]
-    refine (jetNormAt_fun_smul_le L.contDiff.contDiffAt
-      (contDiff_peakFunction_mul k j).contDiffAt).trans ?_
-    calc (2 : ℝ) ^ r * jetNormAt ℝ r L z * jetNormAt ℝ r (peakFunction_mul k j) z
-        ≤ 2 ^ r * (1 + ‖z‖) * (C * (1 + ‖z‖) ^ N * Real.exp (-c * ‖z‖ ^ 2)) :=
-          mul_le_mul (mul_le_mul_of_nonneg_left (jetNormAt_continuousLinearMap_le_one_add_norm
-            (norm_complexToRealEuclideanCoord_le i) r z) (by positivity)) (h k j z)
-            (jetNormAt_nonneg _ _ _) (by positivity)
-      _ = _ := by ring
+    exact jetNormAt_coord_smul_le (contDiff_peakFunction_mul k j).contDiffAt i (h k j z)
 
 /-- The model `∂̄` of `z_i * z_j` times the cut-off Gaussian is smooth. -/
 theorem contDiff_modelDbar_peakFunction_mul₂ {n : ℕ∞} (k : ℕ) (e : Sym2 ι) :
@@ -180,27 +172,11 @@ theorem exists_jetNormAt_modelDbar_peakFunction_mul₂_le (r : ℕ) :
   refine ⟨2 ^ r * C, N + 1, c, hc, fun k hk e z ↦ ?_⟩
   induction e using Sym2.ind with
   | h i j =>
-    set L := complexToRealEuclideanCoord ι i
-    have hEq : modelDbar (peakFunction_mul₂ k s(i, j)) =
-        fun z ↦ L z • modelDbar (peakFunction_mul k j) z := by
-      ext z : 1
-      have hf : peakFunction_mul₂ k s(i, j) =
-          fun y ↦ (complexToRealEuclidean ι).symm y i * peakFunction_mul k j y := by
-        rw [peakFunction_mul₂_mk]
-        simp only [complexToRealEuclideanCoord_apply, smul_eq_mul]
-      rw [hf, modelDbar_coord_mul
-        ((contDiff_peakFunction_mul (n := 1) k j).differentiable one_ne_zero z),
-        complexToRealEuclideanCoord_apply]
-    rw [hEq]
-    refine (jetNormAt_fun_smul_le L.contDiff.contDiffAt
-      (contDiff_modelDbar_peakFunction_mul (n := r) k j).contDiffAt).trans ?_
-    calc (2 : ℝ) ^ r * jetNormAt ℝ r L z * jetNormAt ℝ r (modelDbar (peakFunction_mul k j)) z
-        ≤ 2 ^ r * (1 + ‖z‖) *
-            (C * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + ‖z‖) ^ N * Real.exp (-c * ‖z‖ ^ 2)) :=
-          mul_le_mul (mul_le_mul_of_nonneg_left (jetNormAt_continuousLinearMap_le_one_add_norm
-            (norm_complexToRealEuclideanCoord_le i) r z) (by positivity)) (h k hk j z)
-            (jetNormAt_nonneg _ _ _) (by positivity)
-      _ = _ := by ring
+    rw [peakFunction_mul₂_mk]
+    exact (jetNormAt_modelDbar_coord_smul_le
+      (.of_forall fun _ ↦
+        ((contDiff_peakFunction_mul (n := 1) k j).differentiable one_ne_zero).differentiableAt)
+      (contDiff_modelDbar_peakFunction_mul k j).contDiffAt i (h k hk j z)).trans_eq (by ring)
 
 end Function
 
