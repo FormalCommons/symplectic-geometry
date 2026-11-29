@@ -58,11 +58,22 @@ fibration* when it admits a smooth Hamiltonian connection.
   with a chart of `A` is transport read in two charts of `A`, which preserves `σ`.
 * `TauCeti.IsEhresmannConnection.IsHamiltonian.isHamiltonianFibration`: an atlas with a smooth
   Hamiltonian connection is a Hamiltonian fibration.
+* `TauCeti.MapFiber.Atlas.HasStructureGroup.isHamiltonian_transportDiffeotopy_glueForm`: for an
+  atlas whose coordinate changes are Hamiltonian, and the connection of the form glued from `σ`
+  by a partition of unity, the transport diffeotopy along a loop inside one base set, read in
+  that chart, is a Hamiltonian isotopy. Write `X_t` for its velocity and
+  `g_i (s) = (A.trivAt b).coordChange (A.trivAt i) (γ s)`. The contraction `ι(X_t) σ` is minus
+  the time contraction of the pulled-back glued form
+  (`IsSymplecticTrivializationAlong.interior_velocity_transportDiffeotopy_apply`), which is
+  `∑ᵢ ρ i (γ t) • g_i(t)^* ι(Y_i) σ` with `Y_i` the Eulerian field of `s ↦ g_i (s)` at `t`. Each
+  `ι(Y_i) σ` is exact, since `g_i` is a smooth family in the Hamiltonian group on the open set of
+  times where it is defined (`TauCeti.SmoothTwoForm.exists_interiorₗ_eulerianField_mem_exactForms`,
+  McDuff–Salamon, Proposition 10.2.12), so `ι(X_t) σ` is exact.
 
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
-  §6.5.
+  §6.5 and §10.2.
 -/
 
 public section
