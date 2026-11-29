@@ -59,6 +59,8 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `SymplecticGeometry.contDiffAt_modelDbarWith`: where `f` is `C^(n + 1)` and `J` is `C^n`, all
   three are `C^n`, and so are the flat and the model `∂`
   (`SymplecticGeometry.contDiffAt_flatDelWith`, `SymplecticGeometry.contDiffAt_modelDelWith`).
+* `SymplecticGeometry.modelDelWith_comp_eq_I_smul`: where `J z` squares to `-1`, the model `∂`
+  at `z` is complex linear for `J z`.
 * `SymplecticGeometry.hasFDerivAt_flatDelWith`: where `J` and `df` are differentiable at `z`, the
   derivative of the flat `∂` at `z` in the direction `a` is the complex-linear part, for `J z`,
   of `d²f_z a`, minus `½ i • df_z ∘L dJ_z a` (from
@@ -556,6 +558,17 @@ theorem toLinearMap_modelDbarWith (J : StdSpace ι → StdSpace ι →L[ℝ] Std
         (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
   rw [modelDbarWith_def, toLinearMap_complexAntilinearPartContinuousLinearMap_smulIEquiv_apply]
 
+/-- The model `∂̄` of `f` at `z` for `J`, evaluated on `v`, is Tau Ceti's complex-antilinear part
+`TauCeti.complexAntilinearPart` of the model connection of `f` at `z`, for `J z` and
+multiplication by `i`, evaluated on `v`. -/
+theorem modelDbarWith_apply_eq_complexAntilinearPart
+    (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
+    modelDbarWith J f z v =
+      complexAntilinearPart (J z : StdSpace ι →ₗ[ℝ] StdSpace ι)
+        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+        (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) v := by
+  rw [← toLinearMap_modelDbarWith, ContinuousLinearMap.coe_coe]
+
 /-- **Change of structure in the model `∂̄`.** For two fields `J` and `J'` of real-linear
 endomorphisms of `StdSpace ι`, the model `∂̄` of `f` for `J` at `z` is that for `J'` plus
 `(i / 2) L ∘ (J z - J' z)`, for `L` the model connection of `f` at `z`. -/
@@ -691,6 +704,17 @@ theorem toLinearMap_modelDelWith (J : StdSpace ι → StdSpace ι →L[ℝ] StdS
         (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
   rw [modelDelWith_def, toLinearMap_complexLinearPartContinuousLinearMap_smulIEquiv_apply]
 
+/-- The model `∂` of `f` at `z` for `J`, evaluated on `v`, is Tau Ceti's complex-linear part
+`TauCeti.complexLinearPart` of the model connection of `f` at `z`, for `J z` and multiplication
+by `i`, evaluated on `v`. -/
+theorem modelDelWith_apply_eq_complexLinearPart (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
+    modelDelWith J f z v =
+      complexLinearPart (J z : StdSpace ι →ₗ[ℝ] StdSpace ι)
+        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+        (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) v := by
+  rw [← toLinearMap_modelDelWith, ContinuousLinearMap.coe_coe]
+
 theorem modelDelWith_apply (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ)
     (z v : StdSpace ι) :
     modelDelWith J f z v =
@@ -698,6 +722,20 @@ theorem modelDelWith_apply (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace �
   simp only [modelDelWith_def, complexLinearPartContinuousLinearMap_apply_apply,
     TauCeti.complexLinearPart_apply, coe_coe, ContinuousLinearEquiv.coe_coe,
     Complex.smulIEquiv_apply, smul_eq_mul]
+
+/-- Where `J z` squares to `-1`, the model `∂` of `f` at `z` is complex linear for `J z`:
+precomposing it with `J z` multiplies it by `i`. -/
+theorem modelDelWith_comp_eq_I_smul {J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι}
+    {z : StdSpace ι} (hJ : J z ∘L J z = -1) (f : StdSpace ι → ℂ) :
+    (modelDelWith J f z).comp (J z) = Complex.I • modelDelWith J f z := by
+  ext v
+  have h := LinearMap.congr_fun (isComplexLinear_iff.1 <|
+    isComplexLinear_complexLinearPartContinuousLinearMap hJ
+      (Complex.smulIEquiv_comp_smulIEquiv ℂ) (modelConnection f z)) v
+  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
+    ContinuousLinearEquiv.coe_coe, Complex.smulIEquiv_apply, ← modelDelWith_def] at h
+  rw [ContinuousLinearMap.comp_apply, smul_apply]
+  exact h
 
 /-- The model connection of `f` at `z` is the sum of its model `∂` and its model `∂̄`, for the
 same field of structures. -/
