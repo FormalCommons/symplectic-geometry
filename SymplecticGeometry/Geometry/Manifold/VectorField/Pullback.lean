@@ -47,6 +47,9 @@ pullback is the restriction of a vector field to `U`.
   `C^m` on `U`.
 * `VectorField.mpullback_subtypeVal_apply`: at a point of `U`, the restriction of `V` takes the
   value of `V`.
+* `VectorField.mpullback_apply_eq_mpullback_of_subtypeVal_comp_eq`: if `Ψ : U → U'` is the
+  restriction of `χ : M → N` to open sets, the pullbacks of two fields along `χ` and along `Ψ`
+  agree at each point where the fields agree at its image.
 * `VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff`: a curve in `U` is an integral curve
   of the restriction of `V` exactly when, read in `M`, it is an integral curve of `V`.
 
@@ -172,6 +175,21 @@ theorem mpullback_subtypeVal_apply {U : Opens M} (V : Π x : M, TangentSpace I x
   have h := mfderiv_subtypeVal_mpullback_subtypeVal V x
   rwa [TauCeti.Manifold.mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe,
     TauCeti.Manifold.tangentSpaceOpenEquiv_apply] at h
+
+/-- Let `Ψ : U → U'` be the restriction of a map `χ : M → N` to open sets `U` of `M` and `U'` of
+`N`, and let `V` and `W` be vector fields on `N` and on `U'` that take the same value at `Ψ y`.
+Then the pullbacks of `V` along `χ` and of `W` along `Ψ` take the same value at `y`. -/
+theorem mpullback_apply_eq_mpullback_of_subtypeVal_comp_eq {U : Opens M} {U' : Opens N}
+    {Ψ : U → U'} {χ : M → N} (h : Subtype.val ∘ Ψ = χ ∘ Subtype.val) {y : U}
+    {V : Π x : N, TangentSpace J x} {W : Π x : U', TangentSpace J x}
+    (hVW : V (Ψ y) = W (Ψ y)) :
+    VectorField.mpullback I J χ V y = VectorField.mpullback I J Ψ W y := by
+  -- The differentials of `χ` and `Ψ` at `y` agree, the tangent spaces of `U` and `M` at `y`
+  -- being the same model space, and so do those of `U'` and `N` at `Ψ y`.
+  have hd : mfderiv I J χ y = mfderiv I J Ψ y := ContinuousLinearMap.ext fun v ↦
+    (TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq h v).symm
+  simp only [VectorField.mpullback, hd]
+  exact congrArg (mfderiv I J Ψ y).inverse ((congrArg V (congr_fun h y)).symm.trans hVW)
 
 /-- On an open set `U`, the restriction `VectorField.mpullback I I Subtype.val V` of a vector field
 `V` that is `C^m` on `U` is a `C^m` vector field on `U`. -/
