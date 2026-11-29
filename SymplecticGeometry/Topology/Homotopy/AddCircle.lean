@@ -7,8 +7,7 @@ module
 
 public import TauCeti.Topology.Circle.Loop
 public import TauCeti.Topology.Homotopy.AddCircle
-import TauCeti.AlgebraicTopology.FundamentalGroup.FreeLoop
-import TauCeti.Topology.Homotopy.Homotopic.With
+import SymplecticGeometry.Topology.Homotopy.Path
 
 /-!
 # Loops and maps from `AddCircle p`
@@ -24,9 +23,9 @@ This file adds the inverse construction and the behaviour of `toLoop` under comp
   Tau Ceti's `Path.toCircle_refl` and `ContinuousMap.toBasedLoop_toCircle`, which do the same
   for `Circle`.
 * `Path.Homotopic.toAddCircle`: loops homotopic relative to their ends give freely homotopic
-  circle maps, by Tau Ceti's `Path.Homotopic.joined_toCircle` and
-  `ContinuousMap.homotopic_iff_joined`. Hence circle maps whose loops, read at a common point,
-  are homotopic are themselves homotopic (`ContinuousMap.homotopic_of_homotopic_toLoop`).
+  circle maps, by `Path.Homotopic.toCircle` composed with `AddCircle.homeomorphCircle`. Hence
+  circle maps whose loops, read at a common point, are homotopic are themselves homotopic
+  (`ContinuousMap.homotopic_of_homotopic_toLoop`).
 
 ## Main definitions
 
@@ -125,7 +124,7 @@ their endpoints, their circle maps are freely homotopic. -/
 theorem Homotopic.toAddCircle {γ γ' : Path x x} (h : γ.Homotopic γ') :
     (γ.toAddCircle p).Homotopic (γ'.toAddCircle p) := by
   rw [toAddCircle_def, toAddCircle_def]
-  exact (ContinuousMap.homotopic_iff_joined.2 h.joined_toCircle).comp (.refl _)
+  exact h.toCircle.comp (.refl _)
 
 end Path
 

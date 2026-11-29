@@ -147,7 +147,7 @@ theorem norm_iteratedFDeriv_sum_smul_sub_le (hU : ∀ i ∈ s, IsOpen (U i))
     simp [smul_sub]
   rw [((sum_smul_sub_eventuallyEq hsum).iteratedFDeriv ℝ j).eq_of_nhds,
     iteratedFDeriv_fun_sum_apply hterm]
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum key).trans_eq ?_)
+  refine (norm_sum_le_of_le _ key).trans_eq ?_
   rw [Finset.sum_const, nsmul_eq_mul]
   ring
 

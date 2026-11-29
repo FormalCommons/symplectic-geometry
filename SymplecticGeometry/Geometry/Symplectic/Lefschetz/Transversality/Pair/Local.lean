@@ -687,13 +687,13 @@ private theorem conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_bounds
   · refine (PiLp.norm_le_card_mul_of_norm_apply_le (B := ε * ‖v‖) fun i ↦ ?_).trans_eq
       (by simp; ring)
     rw [conjWirtingerDeriv_euclidean_apply (hu.differentiableAt two_ne_zero), hFi]
-    refine (le_opNorm _ v).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+    refine le_of_opNorm_le _ ?_ v
     rw [norm_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry]
     exact (hdbar i).1
   · refine (PiLp.norm_le_card_mul_of_norm_apply_le (B := ε * ‖b‖ * ‖v‖) fun i ↦ ?_).trans_eq
       (by simp; ring)
     rw [fderiv_conjWirtingerDeriv_euclidean_apply hu, hFi]
-    refine (le_opNorm _ v).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+    refine le_of_opNorm_le _ ?_ v
     rw [norm_fderiv_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply,
       ← LinearIsometryEquiv.norm_map e b]
     exact (hdbar i).2 (e b)
