@@ -101,8 +101,7 @@ theorem exists_trivialization_flow_preimage [SigmaCompactSpace M] (hA : A.IsCont
   have hxy' : γ (-T) ∈ (A.trivAt y).baseSet := hγT ▸ hxy
   obtain ⟨g₀, hg₀K, hg₀⟩ := Trivialization.coordChangeMem_iff.1 he.coordChangeMem (γ 0) (γ 0) hx' h0
   refine ⟨hD.parallelTransportInDiffeomorph (A.trivAt (γ 0)) (A.trivAt y) γ 0 (-T) hn hp hfp hγ
-      (hA.contMDiffOn_trivAt _) (hA.contMDiffOn_trivAt_symm _) (hA.contMDiffOn_trivAt y)
-      (hA.contMDiffOn_trivAt_symm y) h0 hxy' * g₀,
+      (hA.isContMDiff_trivAt _) (hA.isContMDiff_trivAt y) h0 hxy' * g₀,
     mul_mem (hD.parallelTransportInDiffeomorph_mem hA hn hp hfp hγ hAK hK h0 hxy') hg₀K, ?_⟩
   ext v
   have h := hD.parallelTransportIn_coordChange_left (e' := A.trivAt y) (t := -T) h0 hx' v

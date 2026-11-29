@@ -11,6 +11,9 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import TauCeti.Analysis.InnerProductSpace.PiL2
+import TauCeti.Analysis.Complex.Wirtinger.Holder
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 
 /-!
@@ -60,6 +63,14 @@ symmetric, with no correction by conjugate derivatives.
 * `SymplecticGeometry.quotientDelJet_snd_apply_single_apply_comm`,
   `SymplecticGeometry.quotientDelJetMap_snd_apply_single_apply_comm`: the matrices of the second
   components are symmetric.
+* `SymplecticGeometry.exists_norm_quotientDelJetMap_le`: for `h` that is `C³` on the unit ball
+  with `3`-jet norm at most `A` and `‖h‖ ≥ A⁻¹`, the norm of `M z` is bounded on the ball and
+  `‖M z - M 0‖ ≤ C ‖z‖`, with `C` depending only on `A` and `σ`. Each coefficient of `M z` is a
+  polynomial in `z`, `1 / h z`, `∂ᵢh z` and `∂ⱼ∂ᵢh z`; these are bounded on the ball, and move by
+  at most a constant times `‖z‖` from their values at `0` by the mean value inequality for
+  iterated derivatives (`Convex.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le`) and
+  the bounds on the next derivative of `h`. The operator norm is then bounded through the matrix
+  entries (`ContinuousLinearMap.opNorm_le_of_norm_apply_single_apply_le`).
 * `SymplecticGeometry.symmetrizedJetProj_quotientDelJetMap_zero_apply_inl`,
   `SymplecticGeometry.symmetrizedJetProj_quotientDelJetMap_zero_apply_inr_mk`: `π ∘L M 0` is
   block lower triangular in the linear and quadratic coordinates of `w`, with diagonal `1 / h 0`,
@@ -370,6 +381,246 @@ theorem quotientDelJetMap_snd_apply_single_apply_comm (hh : ContDiffAt ℝ 2 h z
     quotientDelJetMap_apply_snd_apply_single_apply,
     wirtingerDeriv_wirtingerDeriv_comm hh, (isSymm_quadraticPerturbationMatrix w).apply i j]
   ring
+
+/-! ### Bounds on the jet map on the unit ball -/
+
+section Bounds
+
+open Metric
+
+variable {A : ℝ}
+
+section Pinned
+
+omit [DecidableEq σ]
+
+/-- `f` is bounded by `C` on the unit ball and moves by at most `C ‖z‖` from `f 0` there: the
+bookkeeping of the proof of `exists_norm_quotientDelJetMap_le`, closed under sums and products. -/
+private def IsPinned (C : ℝ) (f : EuclideanSpace ℂ σ → ℂ) : Prop :=
+  ∀ z ∈ ball (0 : EuclideanSpace ℂ σ) 1, ‖f z‖ ≤ C ∧ ‖f z - f 0‖ ≤ C * ‖z‖
+
+namespace IsPinned
+
+variable {a b : ℝ} {f₁ f₂ : EuclideanSpace ℂ σ → ℂ}
+
+private theorem nonneg (hf : IsPinned a f₁) : 0 ≤ a :=
+  (norm_nonneg _).trans (hf 0 (mem_ball_self one_pos)).1
+
+private theorem mono (hf : IsPinned a f₁) (hab : a ≤ b) : IsPinned b f₁ := fun z hz ↦
+  ⟨(hf z hz).1.trans hab, (hf z hz).2.trans (mul_le_mul_of_nonneg_right hab (norm_nonneg _))⟩
+
+private theorem const {c : ℂ} (hc : ‖c‖ ≤ 2) : IsPinned (σ := σ) 2 fun _ ↦ c :=
+  fun z _ ↦ ⟨hc, by simp only [sub_self, norm_zero]; positivity⟩
+
+private theorem coord (j : σ) : IsPinned 1 fun z : EuclideanSpace ℂ σ ↦ z j := fun z hz ↦
+  ⟨(PiLp.norm_apply_le z j).trans (mem_ball_zero_iff.1 hz).le, by
+    simpa using PiLp.norm_apply_le z j⟩
+
+private theorem add (hf : IsPinned a f₁) (hg : IsPinned b f₂) :
+    IsPinned (a + b) fun z ↦ f₁ z + f₂ z := fun z hz ↦
+  ⟨(norm_add_le _ _).trans (add_le_add (hf z hz).1 (hg z hz).1), by
+    rw [add_sub_add_comm, add_mul]
+    exact (norm_add_le _ _).trans (add_le_add (hf z hz).2 (hg z hz).2)⟩
+
+private theorem sub (hf : IsPinned a f₁) (hg : IsPinned b f₂) :
+    IsPinned (a + b) fun z ↦ f₁ z - f₂ z := fun z hz ↦
+  ⟨(norm_sub_le _ _).trans (add_le_add (hf z hz).1 (hg z hz).1), by
+    rw [sub_sub_sub_comm, add_mul]
+    exact (norm_sub_le _ _).trans (add_le_add (hf z hz).2 (hg z hz).2)⟩
+
+private theorem mul (hf : IsPinned a f₁) (hg : IsPinned b f₂) :
+    IsPinned (2 * a * b) fun z ↦ f₁ z * f₂ z := by
+  intro z hz
+  have ha := hf.nonneg
+  have hb := hg.nonneg
+  obtain ⟨hf₁, hf₂⟩ := hf z hz
+  obtain ⟨hg₁, hg₂⟩ := hg z hz
+  have hg₀ := (hg 0 (mem_ball_self one_pos)).1
+  have h₁ : ‖f₁ z‖ * ‖f₂ z - f₂ 0‖ ≤ a * (b * ‖z‖) :=
+    mul_le_mul hf₁ hg₂ (norm_nonneg _) ha
+  have h₂ : ‖f₁ z - f₁ 0‖ * ‖f₂ 0‖ ≤ a * ‖z‖ * b :=
+    mul_le_mul hf₂ hg₀ (norm_nonneg _) (by positivity)
+  refine ⟨?_, ?_⟩
+  · rw [norm_mul]
+    nlinarith [mul_le_mul hf₁ hg₁ (norm_nonneg _) ha]
+  · rw [show f₁ z * f₂ z - f₁ 0 * f₂ 0 = f₁ z * (f₂ z - f₂ 0) + (f₁ z - f₁ 0) * f₂ 0 by ring]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_mul, norm_mul]
+    linarith
+
+private theorem sum {ι : Type*} (s : Finset ι) {a : ι → ℝ} {f : ι → EuclideanSpace ℂ σ → ℂ}
+    (h : ∀ i ∈ s, IsPinned (a i) (f i)) : IsPinned (∑ i ∈ s, a i) fun z ↦ ∑ i ∈ s, f i z :=
+  fun z hz ↦
+    ⟨(norm_sum_le _ _).trans (Finset.sum_le_sum fun i hi ↦ (h i hi z hz).1), by
+      rw [← Finset.sum_sub_distrib, Finset.sum_mul]
+      exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i hi ↦ (h i hi z hz).2)⟩
+
+end IsPinned
+
+/-- The hypotheses of the bounds on the jet map: on the unit ball, `h` is `C³`, its `3`-jet norm
+is at most `A`, and `‖h‖ ≥ A⁻¹`. -/
+private abbrev JetBounded (A : ℝ) (h : EuclideanSpace ℂ σ → ℂ) : Prop :=
+  ∀ z ∈ ball (0 : EuclideanSpace ℂ σ) 1,
+    ContDiffAt ℝ 3 h z ∧ jetNormAt ℝ 3 h z ≤ A ∧ A⁻¹ ≤ ‖h z‖
+
+/-- On the unit ball, `‖D^k h z - D^k h 0‖ ≤ A ‖z‖` for `k < 3`. -/
+private theorem norm_iteratedFDeriv_sub_le (hh : JetBounded A h) {k : ℕ} (hk : k < 3)
+    {z : EuclideanSpace ℂ σ} (hz : z ∈ ball (0 : EuclideanSpace ℂ σ) 1) :
+    ‖iteratedFDeriv ℝ k h z - iteratedFDeriv ℝ k h 0‖ ≤ A * ‖z‖ := by
+  simpa using Convex.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le (convex_ball _ _)
+    (fun y hy ↦ (hh y hy).1.of_le (by exact_mod_cast hk))
+    (fun y hy ↦ (norm_iteratedFDeriv_le_jetNormAt hk h y).trans (hh y hy).2.1)
+    (mem_ball_self one_pos) hz
+
+private theorem isPinned_inv (hA : 1 ≤ A) (hh : JetBounded A h) :
+    IsPinned (A ^ 3) fun z ↦ (h z)⁻¹ := by
+  have hA₀ : 0 < A := one_pos.trans_le hA
+  have h₀ := mem_ball_self (x := (0 : EuclideanSpace ℂ σ)) one_pos
+  have hinv (y) (hy : y ∈ ball (0 : EuclideanSpace ℂ σ) 1) : ‖(h y)⁻¹‖ ≤ A := by
+    rw [norm_inv]
+    exact inv_le_of_inv_le₀ hA₀ (hh y hy).2.2
+  have hne (y) (hy : y ∈ ball (0 : EuclideanSpace ℂ σ) 1) : h y ≠ 0 := by
+    rw [← norm_pos_iff]
+    exact (inv_pos.2 hA₀).trans_le (hh y hy).2.2
+  intro z hz
+  have hmv : ‖h z - h 0‖ ≤ A * ‖z‖ := by
+    simpa only [iteratedFDeriv_zero_eq_comp, Function.comp_apply, ← LinearIsometryEquiv.map_sub,
+      LinearIsometryEquiv.norm_map] using norm_iteratedFDeriv_sub_le hh (k := 0) (by norm_num) hz
+  refine ⟨(hinv z hz).trans (le_self_pow₀ hA (by norm_num)), ?_⟩
+  rw [show (h z)⁻¹ - (h 0)⁻¹ = -(h z - h 0) * ((h z)⁻¹ * (h 0)⁻¹) by
+    field_simp [hne z hz, hne 0 h₀]; ring, norm_mul, norm_neg, norm_mul]
+  calc ‖h z - h 0‖ * (‖(h z)⁻¹‖ * ‖(h 0)⁻¹‖) ≤ A * ‖z‖ * (A * A) :=
+        mul_le_mul hmv (mul_le_mul (hinv z hz) (hinv 0 h₀) (norm_nonneg _) hA₀.le)
+          (by positivity) (by positivity)
+    _ = A ^ 3 * ‖z‖ := by ring
+
+end Pinned
+
+private theorem isPinned_wirtingerDeriv (hh : JetBounded A h) (i : σ) :
+    IsPinned A fun z ↦ wirtingerDeriv h z (EuclideanSpace.single i 1) := fun z hz ↦ by
+  refine ⟨?_, ?_⟩
+  · refine (norm_wirtingerDeriv_apply_le h z _).trans ?_
+    rw [PiLp.norm_single, norm_one, mul_one]
+    exact (norm_fderiv_le_jetNormAt (by norm_num) h z).trans (hh z hz).2.1
+  · refine (norm_wirtingerDeriv_apply_sub_le z 0 _).trans ?_
+    rw [PiLp.norm_single, norm_one, mul_one]
+    simpa only [iteratedFDeriv_succ_eq_comp_right, iteratedFDeriv_zero_eq_comp,
+      Function.comp_apply, ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map] using
+      norm_iteratedFDeriv_sub_le hh (k := 1) (by norm_num) hz
+
+private theorem isPinned_wirtingerDeriv_wirtingerDeriv (hh : JetBounded A h) (i j : σ) :
+    IsPinned A fun z ↦ wirtingerDeriv (fun y ↦ wirtingerDeriv h y (EuclideanSpace.single i 1)) z
+      (EuclideanSpace.single j 1) := fun z hz ↦ by
+  have h₀ := mem_ball_self (x := (0 : EuclideanSpace ℂ σ)) one_pos
+  have h2 (y) (hy : y ∈ ball (0 : EuclideanSpace ℂ σ) 1) : ContDiffAt ℝ 2 h y :=
+    (hh y hy).1.of_le (by norm_num)
+  refine ⟨?_, ?_⟩
+  · refine (norm_wirtingerDeriv_apply_le _ z _).trans ?_
+    rw [PiLp.norm_single, norm_one, mul_one]
+    refine ((h2 z hz).norm_fderiv_wirtingerDeriv_apply_le _).trans ?_
+    rw [PiLp.norm_single, norm_one, mul_one, ← norm_iteratedFDeriv_one,
+      norm_iteratedFDeriv_fderiv]
+    exact (norm_iteratedFDeriv_le_jetNormAt (by norm_num) h z).trans (hh z hz).2.1
+  · refine (norm_wirtingerDeriv_apply_sub_le z 0 _).trans ?_
+    rw [PiLp.norm_single, norm_one, mul_one]
+    refine (norm_fderiv_wirtingerDeriv_apply_sub_le (h2 z hz) (h2 0 h₀) _).trans ?_
+    rw [PiLp.norm_single, norm_one, mul_one]
+    simpa only [iteratedFDeriv_succ_eq_comp_right, iteratedFDeriv_zero_eq_comp,
+      Function.comp_apply, ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map] using
+      norm_iteratedFDeriv_sub_le hh (k := 2) (by norm_num) hz
+
+omit [DecidableEq σ] in
+/-- The linear coefficients of `w` and the entries of `quadraticPerturbationMatrix w` have norm at
+most `2` for `‖w‖ ≤ 1`. -/
+private theorem norm_apply_le_two {w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)} (hw : ‖w‖ ≤ 1)
+    (k : σ ⊕ Sym2 σ) : ‖w k‖ ≤ 2 :=
+  (PiLp.norm_apply_le w k).trans (hw.trans one_le_two)
+
+private theorem norm_quadraticPerturbationMatrix_apply_le_two
+    {w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)} (hw : ‖w‖ ≤ 1) (i j : σ) :
+    ‖quadraticPerturbationMatrix w i j‖ ≤ 2 :=
+  (norm_quadraticPerturbationMatrix_apply_le w i j).trans (by linarith)
+
+private theorem exists_isPinned_quotientDelJetMap_fst (hA : 1 ≤ A) :
+    ∃ C, ∀ h : EuclideanSpace ℂ σ → ℂ, JetBounded A h →
+      ∀ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ 1 →
+        ∀ i, IsPinned C fun z ↦ (quotientDelJetMap h z w).1 i := by
+  apply Exists.intro
+  · intro h hh w hw i
+    have hk := isPinned_inv hA hh
+    have hd := isPinned_wirtingerDeriv hh
+    simp only [quotientDelJetMap_apply_fst_apply,
+      quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix, div_eq_mul_inv, sq, mul_inv]
+    repeat' first
+      | exact hk | exact hd _ | exact IsPinned.coord _
+      | apply IsPinned.add | apply IsPinned.sub | apply IsPinned.mul
+      | (apply IsPinned.sum; intro _ _) | apply IsPinned.const
+    all_goals first
+      | exact norm_apply_le_two hw _ | exact norm_quadraticPerturbationMatrix_apply_le_two hw _ _
+      | norm_num
+
+private theorem exists_isPinned_quotientDelJetMap_snd (hA : 1 ≤ A) :
+    ∃ C, ∀ h : EuclideanSpace ℂ σ → ℂ, JetBounded A h →
+      ∀ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ 1 →
+        ∀ i j, IsPinned C fun z ↦ (quotientDelJetMap h z w).2 (EuclideanSpace.single j 1) i := by
+  apply Exists.intro
+  · intro h hh w hw i j
+    have hk := isPinned_inv hA hh
+    have hd := isPinned_wirtingerDeriv hh
+    have hH := isPinned_wirtingerDeriv_wirtingerDeriv hh
+    simp only [quotientDelJetMap_apply_snd_apply_single_apply,
+      quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix, div_eq_mul_inv, sq,
+      pow_three, mul_inv]
+    repeat' first
+      | exact hk | exact hd _ | exact hH _ _ | exact IsPinned.coord _
+      | apply IsPinned.add | apply IsPinned.sub | apply IsPinned.mul
+      | (apply IsPinned.sum; intro _ _) | apply IsPinned.const
+    all_goals first
+      | exact norm_apply_le_two hw _ | exact norm_quadraticPerturbationMatrix_apply_le_two hw _ _
+      | norm_num
+
+/-- A complex-linear map into `EuclideanSpace ℂ σ × (EuclideanSpace ℂ σ →L[ℂ] EuclideanSpace ℂ σ)`
+whose coordinates and matrix entries on unit vectors have norm at most `c` has norm at most
+`(n + n * n) * c`, for `n = card σ`. -/
+private theorem norm_le_of_forall_norm_apply_le {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E]
+    {T : E →L[ℂ] EuclideanSpace ℂ σ × (EuclideanSpace ℂ σ →L[ℂ] EuclideanSpace ℂ σ)}
+    {c : ℝ} (hc : 0 ≤ c) (h₁ : ∀ w, ‖w‖ = 1 → ∀ i, ‖(T w).1 i‖ ≤ c)
+    (h₂ : ∀ w, ‖w‖ = 1 → ∀ i j, ‖(T w).2 (EuclideanSpace.single j 1) i‖ ≤ c) :
+    ‖T‖ ≤ (Fintype.card σ + Fintype.card σ * Fintype.card σ) * c := by
+  have hn : (0 : ℝ) ≤ Fintype.card σ := Nat.cast_nonneg _
+  refine T.opNorm_le_of_unit_norm (by positivity) fun w hw ↦ norm_prod_le_iff.2 ⟨?_, ?_⟩
+  · refine (PiLp.norm_le_card_mul_of_norm_apply_le (h₁ w hw)).trans ?_
+    nlinarith [mul_nonneg (mul_nonneg hn hn) hc]
+  · refine ((T w).2.opNorm_le_of_norm_apply_single_apply_le (h₂ w hw)).trans ?_
+    nlinarith [mul_nonneg hn hc]
+
+/-- **Bounds on the jet map.** For `1 ≤ A` there is a constant `C`, depending only on `A` and the
+index type `σ`, such that for every `h` that is `C³` on the unit ball of `EuclideanSpace ℂ σ`
+with `3`-jet norm at most `A` and `‖h‖ ≥ A⁻¹` there, the map `quotientDelJetMap h z` has norm at
+most `C` on the unit ball and moves from `quotientDelJetMap h 0` by at most `C ‖z‖`. -/
+theorem exists_norm_quotientDelJetMap_le {A : ℝ} (hA : 1 ≤ A) :
+    ∃ C, ∀ h : EuclideanSpace ℂ σ → ℂ,
+      (∀ z ∈ ball 0 1, ContDiffAt ℝ 3 h z ∧ jetNormAt ℝ 3 h z ≤ A ∧ A⁻¹ ≤ ‖h z‖) →
+        ∀ z ∈ ball 0 1, ‖quotientDelJetMap h z‖ ≤ C ∧
+          ‖quotientDelJetMap h z - quotientDelJetMap h 0‖ ≤ C * ‖z‖ := by
+  obtain ⟨C₁, hC₁⟩ := exists_isPinned_quotientDelJetMap_fst (σ := σ) hA
+  obtain ⟨C₂, hC₂⟩ := exists_isPinned_quotientDelJetMap_snd (σ := σ) hA
+  set C := max (max C₁ C₂) 0
+  refine ⟨(Fintype.card σ + Fintype.card σ * Fintype.card σ) * C, fun h hh z hz ↦ ?_⟩
+  have hp₁ (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (hw : ‖w‖ = 1) (i : σ) :=
+    (hC₁ h hh w hw.le i).mono ((le_max_left C₁ C₂).trans (le_max_left _ (0 : ℝ))) z hz
+  have hp₂ (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (hw : ‖w‖ = 1) (i j : σ) :=
+    (hC₂ h hh w hw.le i j).mono ((le_max_right C₁ C₂).trans (le_max_left _ (0 : ℝ))) z hz
+  have hC : 0 ≤ C := le_max_right _ _
+  refine ⟨norm_le_of_forall_norm_apply_le hC (fun w hw i ↦ (hp₁ w hw i).1)
+    fun w hw i j ↦ (hp₂ w hw i j).1, ?_⟩
+  rw [mul_assoc]
+  refine norm_le_of_forall_norm_apply_le (by positivity) (fun w hw i ↦ ?_) fun w hw i j ↦ ?_
+  · simpa using (hp₁ w hw i).2
+  · simpa using (hp₂ w hw i j).2
+
+end Bounds
 
 /-! ### The symmetrised projection and the jet map at the origin -/
 

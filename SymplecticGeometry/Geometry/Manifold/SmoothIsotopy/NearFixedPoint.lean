@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.CoordinateBall
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.DiscTheorem
 import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Extend
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Topology.Algebra.Module.Determinant
 
@@ -102,9 +103,9 @@ private theorem exists_smoothEmbedding_det_chartAt_mul_pos [T2Space M] {p : M}
   have hch (z : V) : chartAt E (F 0) z = φ z := by
     rw [TopologicalSpace.Opens.chartAt_eq, subtypeRestr_coe, hF, hf0, domRestrict_apply]
   have hdiff : DifferentiableAt ℝ (φ ∘ ψ ∘ φ.symm) ((φ ∘ f) 0) := by
-    have h := ((mdifferentiableAt_iff _ _).1 hψp').2
-    simp only [writtenInExtChartAt, extChartAt, OpenPartialHomeomorph.extend,
-      modelWithCornersSelf_coe, range_id, differentiableWithinAt_univ, hψp] at h
+    have h := hψp'.differentiableAt_writtenInExtChartAt
+    simp only [writtenInExtChartAt, hψp, extChartAt_coe, extChartAt_coe_symm,
+      modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, id_comp, comp_id] at h
     rwa [comp_apply, hf0]
   have hFc : chartAt E (F 0) ∘ F = φ ∘ f := by
     funext x
