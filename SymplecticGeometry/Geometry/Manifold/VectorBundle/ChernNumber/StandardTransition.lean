@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Existence
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.UnitSection
 import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.LinearAlgebra.Complex.FiniteDimensional

@@ -99,12 +99,12 @@ curvature of [McDuffSalamon2017] is its negative.
   holonomy of a loop that bounds a disc; so each `ι(X_s)σ` is exact and its periods vanish
   (`HasHamiltonianDiscHolonomy.pathIntegral_interiorₗ_velocity_holonomyDiffeotopy_eq_zero`).
 * `TauCeti.IsEhresmannConnection.hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature`: a
-  symplectic connection with Hamiltonian curvature, on a proper map with a symplectic atlas and a
-  preconnected fibre, has Hamiltonian holonomy around discs. For a vertically closed connection
-  two-form, the period formula above and the vanishing of its inner integral kill every period of
-  `ι(X_s)σ` on a smooth periodic loop. Since `ι(X_s)σ` is closed, it is exact
-  (`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero`), so the holonomy
-  diffeotopy is Hamiltonian and its end, the holonomy of the boundary loop, lies in the
+  symplectic connection with Hamiltonian curvature, on a proper map with a symplectic atlas, has
+  Hamiltonian holonomy around discs; the fibre need not be connected. For a vertically closed
+  connection two-form, the period formula above and the vanishing of its inner integral kill every
+  period of `ι(X_s)σ` on a smooth periodic loop. Since `ι(X_s)σ` is closed, it is exact
+  (`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero_of_boundaryless`), so the
+  holonomy diffeotopy is Hamiltonian and its end, the holonomy of the boundary loop, lies in the
   Hamiltonian group.
 * `HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero`, in the namespace
   `TauCeti.IsEhresmannConnection`: conversely, for a symplectic connection on a proper map with a
@@ -122,8 +122,8 @@ curvature of [McDuffSalamon2017] is its negative.
   is the period of `ι_X σ` (`integral_chartDiscCurvatureIntegrand_zero`),
   since `1 - cos 2πt` has integral `1`.
 * `TauCeti.IsEhresmannConnection.hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy`: so a
-  symplectic connection on a proper map with a symplectic atlas and a preconnected fibre whose
-  holonomy around discs is Hamiltonian has Hamiltonian curvature. By
+  symplectic connection on a proper map with a symplectic atlas whose holonomy around discs is
+  Hamiltonian has Hamiltonian curvature, whether or not the fibre is connected. By
   `hasHamiltonianCurvature_iff_forall_exists` it suffices to read the curvature at `b` in the
   chart `A.trivAt b`; there the vanishing periods above make it Hamiltonian
   (`IsSymplectic.exists_isHamiltonianVectorField_curvatureIn`).
@@ -536,11 +536,11 @@ theorem HasHamiltonianDiscHolonomy.pathIntegral_interiorₗ_velocity_holonomyDif
 
 /-- **Hamiltonian curvature gives Hamiltonian holonomy around discs.** Let `D` be a smooth
 Ehresmann connection on a proper map `proj` with a smooth atlas `A` whose coordinate changes
-preserve a symplectic form `σ` on the preconnected model fibre `F`. If `D` is symplectic for `A`
-and `σ` and has Hamiltonian curvature, then its holonomy around every loop that bounds a smooth
-disc, read in any chart of `A` at the base point of the loop, is a Hamiltonian diffeomorphism of
-`σ`. -/
-theorem hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature [PreconnectedSpace F]
+preserve a symplectic form `σ` on the model fibre `F`, connected or not. If `D` is symplectic
+for `A` and `σ` and has Hamiltonian curvature, then its holonomy around every loop that bounds a
+smooth disc, read in any chart of `A` at the base point of the loop, is a Hamiltonian
+diffeomorphism of `σ`. -/
+theorem hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature
     {σ : SmoothTwoForm IF F} (hσ : σ.IsSymplectic) (hfp : IsProperMap proj)
     (hA : A.IsContMDiff ∞ IB IF IM)
     (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hS : hD.IsSymplectic A σ)
@@ -553,7 +553,7 @@ theorem hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature [PreconnectedSpace
   -- Every period of `ι(X_s)σ` on a smooth periodic loop vanishes, so the diffeotopy is
   -- Hamiltonian.
   have hHam := (Diffeotopy.isHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms hΦ).2
-    fun s ↦ (mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero
+    fun s ↦ (mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero_of_boundaryless
       (Diffeotopy.interiorₗ_smoothVelocity_mem_closedForms _ hσ.isClosed hΦ s)).2 fun c hc hcp ↦ by
         have hs : Δ ((s : ℝ), 0) ∈ (A.trivAt b).baseSet := (hΔ.apply_seam s).symm ▸ hb
         rw [period_interior_velocity_holonomyDiffeotopy_eq_integral_curvatureTensor hτD hτ
@@ -714,9 +714,10 @@ theorem HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero
 
 /-- **Hamiltonian holonomy around discs gives Hamiltonian curvature.** Let `D` be a smooth
 Ehresmann connection on a proper map `proj` with a smooth atlas `A` whose coordinate changes
-preserve a symplectic form `σ` on the preconnected model fibre `F`. If `D` is symplectic for `A`
-and `σ` and its holonomy around discs is Hamiltonian, then `D` has Hamiltonian curvature. -/
-theorem hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy [PreconnectedSpace F]
+preserve a symplectic form `σ` on the model fibre `F`, connected or not. If `D` is symplectic
+for `A` and `σ` and its holonomy around discs is Hamiltonian, then `D` has Hamiltonian
+curvature. -/
+theorem hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy
     {σ : SmoothTwoForm IF F} (hσ : σ.IsSymplectic) (hfp : IsProperMap proj)
     (hA : A.IsContMDiff ∞ IB IF IM)
     (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hS : hD.IsSymplectic A σ)
@@ -752,7 +753,7 @@ theorem hasHamiltonianDiscHolonomy_tfae [CompactSpace M] [PreconnectedSpace F]
     List.TFAE [hD.HasHamiltonianDiscHolonomy A σ, hD.HasHamiltonianCurvature A σ,
       ∀ τ : SmoothTwoForm IM M, A.RestrictsTo σ τ → SmoothTwoForm.IsVerticallyClosed IB proj τ →
         SmoothTwoForm.horizontalDistribution IB proj τ = D → A.HasExactMixedCurl IB IF τ bs] := by
-  have hfp : IsProperMap proj := hA.contMDiff_proj.continuous.isProperMap
+  have hfp : IsProperMap proj := A.continuous_proj.isProperMap
   tfae_have 1 → 2 := hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy hσ hfp hA hG hS
   tfae_have 2 → 1 := hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature hσ hfp hA hG hS
   tfae_have 2 → 3 := by

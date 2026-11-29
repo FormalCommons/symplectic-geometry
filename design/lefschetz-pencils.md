@@ -585,7 +585,7 @@ norm at least `c`, a lower bound `θ` for `s` gives `θ / C` for the swap,
 since $\partial(1/f)=-\partial f/f^2$ and the derivative of that at a point
 where $\partial f$ is small is $-\nabla\partial f/f^2$ up to
 $2\,\partial f\otimes\partial f/f^3$. With it,
-`IsUniformlyTransverseQuotientDel.add_of_jetNorm_le`, the form in which
+`exists_isUniformlyTransverseQuotientDel_add_of_jetNorm_le`, the form in which
 issue 7 keeps condition 3: given a bound `B` on the `2`-jets of the readings
 of `s` (from asymptotic holomorphy) there is `C ≥ 1` such that adding `t`
 whose components have `2`-jet norms at most `λ ≤ ε / C` turns
@@ -736,7 +736,7 @@ modifies, and adds no lemma for it here.
 - 6d, `Derivative/ChartChange.lean`:
   `exists_le_quotientDelTransversalityQuantity_of_flat`,
   `le_quotientDelTransversalityQuantity_swap`,
-  `IsUniformlyTransverseQuotientDel.add_of_jetNorm_le`. 400 lines.
+  `exists_isUniformlyTransverseQuotientDel_add_of_jetNorm_le`. 400 lines.
 - 6e, `Derivative/LocalCorrection.lean`: `exists_local_correction_quotientDel`.
   350 lines.
 - 6f, `Derivative/Existence.lean`: `exists_correction_quotientDel_of_separated`,

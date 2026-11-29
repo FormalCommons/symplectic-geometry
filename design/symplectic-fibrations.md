@@ -340,8 +340,8 @@ About 450 lines.
 - The milestone, `IsEhresmannConnection.isSymplectic_iff_isVerticallyClosed`:
   for `[CompactSpace F]`, `hA`,
   `σ.IsSymplectic` and `hτ : A.RestrictsTo σ τ`, the connection
-  `(hτ.isVerticallyNondegenerate hA _).isEhresmannConnection
-  (hA.isSubmersion ENat.LEInfty.out)`
+  `hτ.isEhresmannConnection hA _`
+  (`TauCeti.MapFiber.Atlas.RestrictsTo.isEhresmannConnection`)
   is symplectic exactly when `τ.IsVerticallyClosed π`. Its docstring ends
   with "Milestone: *Symplectic connections correspond to vertically closed
   2-forms*." One direction is the previous item. For the other, the time
