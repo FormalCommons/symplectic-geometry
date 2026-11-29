@@ -11,8 +11,7 @@ import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartitionOfUnity
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
 import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.DeRham
 import TauCeti.Geometry.Manifold.DeRham.HomotopyInvariance
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
@@ -66,12 +65,12 @@ is closed, with the fibre class as its class (`IsSymplectic.exists_oneForm_fiber
 point `q` has an open neighbourhood `U q` in the base set of `A.trivAt q` on which the fibre class
 read in `A.trivAt q` is its value at `q`. Pull a closed representative of that value back along
 the fibre coordinate of `A.trivAt q`, and glue these forms with the weights `ρ q ∘ proj` of a
-smooth partition of unity `ρ` of `B` subordinate to `U`
-(`SmoothPartitionOfUnity.isSmoothForm_sum_finsupport_smul`). The weights are constant on a fibre,
+smooth partition of unity `ρ` of `B` subordinate to `U` (`TauCeti.MapFiber.Atlas.glueForm`,
+smooth by `TauCeti.MapFiber.Atlas.isSmoothForm_glueForm`). The weights are constant on a fibre,
 so there `α` pulls back to a combination, with weights summing to one, of pull-backs of the
-representatives along coordinate changes (`TauCeti.mpullback_sum_smul`,
-`TauCeti.mpullback_comp_at`), each closed and in the fibre class by
-`IsSymplectic.fiberClass_coordChange`.
+representatives along coordinate changes
+(`TauCeti.MapFiber.Atlas.mpullback_fiberInclusionMap_glueForm`), each closed and in the fibre
+class by `IsSymplectic.fiberClass_coordChange`.
 
 Such a form also sees the class `c` itself on every slice of a symplectic trivialization `Φ`
 along a smooth curve `γ` from `b₀` that starts at the chart `A.trivAt b₀`
@@ -390,7 +389,6 @@ theorem IsSymplectic.exists_oneForm_fiberClass [SigmaCompactSpace B] (h : hD.IsS
           closedForms IF F 1,
         deRhamCohomology.mk IF 1 ⟨_, hα⟩ = h.fiberClass hfp hA b₀ c p b hb := by
   classical
-  have hproj := hA.contMDiff_proj
   -- Around each `q`, an open set `U q` of the base set of `A.trivAt q` on which the fibre class,
   -- read in `A.trivAt q`, is its value at `q`.
   have hU (q : B) : ∃ U : Set B, IsOpen U ∧ q ∈ U ∧ U ⊆ (A.trivAt q).baseSet ∧
@@ -404,19 +402,12 @@ theorem IsSymplectic.exists_oneForm_fiberClass [SigmaCompactSpace B] (h : hD.IsS
   choose U hUo hqU hUe hUc using hU
   obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ U hUo
     fun q _ ↦ mem_iUnion.2 ⟨q, hqU q⟩
-  -- A closed representative `β q` of the fibre class at `q`, read in `A.trivAt q`, and its
-  -- pull-back `θ q` along the fibre coordinate of `A.trivAt q`.
+  have hρe : ρ.IsSubordinate fun q ↦ (A.trivAt q).baseSet := fun q ↦ (hρ q).trans (hUe q)
+  -- A closed representative `β q` of the fibre class at `q`, read in `A.trivAt q`; `α` glues
+  -- their pull-backs along the fibre coordinates of the charts.
   choose β hβ using fun q ↦ deRhamCohomology.mk_surjective IF 1
     (h.fiberClass hfp hA b₀ c q q (A.mem_baseSet_trivAt q))
-  set θ : B → RoughForm IM M ℝ 1 := fun q ↦
-    TauCeti.mpullback IM IF (fun y ↦ (A.trivAt q y).2) (β q).val.val
-  -- The glued form `α = ∑ q, (ρ q ∘ proj) • θ q`.
-  have hsmooth : IsSmoothForm IM ∞ fun x ↦ ∑ q ∈ ρ.finsupport (proj x), ρ q (proj x) • θ q x :=
-    SmoothPartitionOfUnity.isSmoothForm_sum_finsupport_smul hproj.continuous fun q ↦
-      isSmoothForm_fun_smul_mpullback ((ρ q).contMDiff.comp hproj)
-        ((hUo q).preimage hproj.continuous)
-        ((tsupport_comp_subset_preimage _ hproj.continuous).trans (preimage_mono (hρ q)))
-        (fun x hx ↦ hA.contMDiffAt_snd_trivAt (hUe q hx)) (by simp) (β q).val.isSmoothForm
+  have hsmooth := MapFiber.Atlas.isSmoothForm_glueForm hA hρe fun q ↦ (β q).val
   refine ⟨⟨_, hsmooth.mem_smoothBundleForms⟩, fun p b hb ↦ ?_⟩
   set e := A.trivAt p
   set j := e.fiberInclusionMap hb
@@ -436,23 +427,11 @@ theorem IsSymplectic.exists_oneForm_fiberClass [SigmaCompactSpace B] (h : hD.IsS
   -- On the fibre over `b`, the pull-back of `α` is the sum of the `Ψ q` with the weights `ρ q b`.
   have key : (SmoothForm.mpullback j hj ⟨_, hsmooth.mem_smoothBundleForms⟩).val =
       ((∑ q ∈ ρ.finsupport b, ρ q b • Ψ q : closedForms IF F 1) : SmoothForm IF F ℝ 1).val := by
-    rw [SmoothForm.coe_mpullback]
-    refine (mpullback_sum_smul (I := IF) (I' := IM) j (fun y ↦ ρ.finsupport (proj y))
-      (fun q y ↦ ρ q (proj y)) θ).trans (funext fun v ↦ ?_)
-    simp only [j, e.proj_fiberInclusionMap hb v, Submodule.coe_sum, Submodule.coe_smul,
-      Finset.sum_apply, Pi.smul_apply]
+    rw [SmoothForm.coe_mpullback, MapFiber.Atlas.mpullback_fiberInclusionMap_glueForm hA hρe _ hb,
+      Submodule.coe_sum, Submodule.coe_sum]
     refine Finset.sum_congr rfl fun q hq ↦ ?_
-    rw [hΨ q (hmem q hq), closedForms.coe_mpullback, SmoothForm.coe_mpullback]
-    congr 1
-    -- The coordinate change is the fibre coordinate of `A.trivAt q` along the fibre inclusion.
-    have hcomp : (fun y ↦ (A.trivAt q y).2) ∘ j = ⇑(φ q (hmem q hq)) := funext fun w ↦ by
-      rw [comp_apply, e.fiberInclusionMap_apply hb,
-        Bundle.Trivialization.coe_coordChangeDiffeomorph,
-        ← e.mk_coordChange (A.trivAt q) hb (hmem q hq) w]
-    rw [← hcomp, mpullback_comp_at (hj.mdifferentiableAt (by simp))
-      ((hA.contMDiffAt_snd_trivAt
-        (by rw [e.proj_fiberInclusionMap hb v]; exact hmem q hq)).mdifferentiableAt
-        (by simp))]
+    rw [Submodule.coe_smul, Submodule.coe_smul, hΨ q (hmem q hq), closedForms.coe_mpullback,
+      SmoothForm.coe_mpullback, Bundle.Trivialization.coe_coordChangeDiffeomorph]
   have hα : SmoothForm.mpullback j hj ⟨_, hsmooth.mem_smoothBundleForms⟩ ∈ closedForms IF F 1 := by
     rw [Subtype.ext key]
     exact Submodule.coe_mem _

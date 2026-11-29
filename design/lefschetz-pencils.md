@@ -832,6 +832,14 @@ a fibre.
 - *Poincaré duals of submanifolds*: `DualClass/Basic.lean`,
   `Orientation/DualClass.lean`.
 - *Parallel transport*: `RadialTrivialization.lean`.
+- *Stein and Weinstein structures*, for issue 6 only: `quadraticPerturbation`
+  (25f, `Analysis/Complex/GaussianDel/BadParameters.lean`), the separated
+  nets of any radius (25h, `AsymptoticallyHolomorphic/SeparatedNet.lean`) and
+  `quadraticPeakSection` (25i,
+  `AsymptoticallyHolomorphic/QuadraticPeakSection.lean`).
+- The library's `Analysis/Complex/Avoidance.lean`
+  (`exists_infDist_iUnion_image_ge`) and
+  `Analysis/Complex/Wirtinger/Commutator.lean`, for issue 6.
 - Merged: *Adjunction* (`adjunction_formula`), *First Chern number*
   (`chernNumber`, on Tau Ceti's `TauCeti.firstChernClass`), *First Chern
   class of nondegenerate forms* (invariance of $c_1$), *Complex projective space* (`fubiniStudyForm`), the library's

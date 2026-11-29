@@ -586,9 +586,10 @@ and the prerequisites, placed by topic.
   `exists_rescaledUnitaryCharts`, and
   `rescaledEDist_symm_mem_Icc` compares $d_k$ with
   chart distances.
-- `Basic.lean`: `jetNorm`, `IsAsymptoticallyHolomorphic`,
+- `Basic.lean`: `IsAsymptoticallyHolomorphic`,
   `IsUniformlyTransverse`, closure under sums and under products with
-  sequences of bounded functions; `jetNorm_le_of_chart_change` (a
+  sequences of bounded functions; `jetNorm` is in `Reading.lean`, and
+  `jetNorm_le_of_chart_change` (a
   polynomial in $d_k(x,y)$ bounds the change between the charts at $x$ and
   $y$) is in `ChartChange.lean`.
 - `PeakSection.lean`: `peakSection k x` and `peakSection_mul k x j`, the
