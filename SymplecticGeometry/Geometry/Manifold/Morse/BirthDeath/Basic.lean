@@ -106,7 +106,7 @@ of the chart of `g` along the chosen local inverse `Ψ` of `Φ`, a chart for `g 
 to `f` by `BirthDeathChart.congr` after restricting it to where `g ∘ Ψ = f`. In
 `isGeneralizedMorse_of_forall_exists_comp_eventuallyEq`, critical points and nondegeneracy
 go from `g` to `F ∘ Φ` by their germ invariance (`Filter.EventuallyEq.mem_criticalPoints_iff`,
-`IsManifoldNondegenerateCriticalPoint.congr_of_eventuallyEq`), and then to `F` by
+`TauCeti.IsManifoldNondegenerateCriticalPoint.congr_of_eventuallyEq`), and then to `F` by
 `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff` and
 `IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_of_comp`.
 
