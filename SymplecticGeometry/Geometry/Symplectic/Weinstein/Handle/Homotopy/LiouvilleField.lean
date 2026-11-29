@@ -15,7 +15,6 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates
 import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Basic
-import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.LogCutoff
@@ -60,8 +59,11 @@ logarithmic cut-off `β` of
 * near `p`, where `β = 1`, `Y 1` and `X + X_H = X'` have the same reading in the chart, so they
   agree (`OpenPartialHomeomorph.eventuallyEq_of_eventually_mfderiv_apply_eq`).
 
-The function stays `f`, so the barrier of the constant homotopy
-(`SymplecticGeometry.IsWeinsteinHomotopy.refl`) serves. The logarithmic cut-off needs no
+The function stays `f`. The homotopy is assembled by
+`IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField`, the case `a = 1`,
+`b = 0` of `IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField_add_mul`,
+whose barrier is the time-independent one of
+`IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl`. The logarithmic cut-off needs no
 smallness of `X' - X`, so one step suffices, where the book takes several.
 
 The file also proves the version along a disc `Δ = ι '' closedBall 0 1`, the image of the closed

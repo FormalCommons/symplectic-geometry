@@ -491,7 +491,7 @@ theorem of_isCompact [CompactSpace M] (hω : IsSmoothFamily (𝓡∂ 1) ω)
 
 end IsWeinsteinHomotopy
 
-/-- **Changing the field and the function of a Weinstein structure on a closed set.** Let
+/-- **Changing the field, and the function on a closed set, of a Weinstein structure.** Let
 `(ω, X, f)` be a Weinstein structure, and `Y t` and `G t`, `t ∈ [0, 1]`, families of fields and of
 functions, each jointly smooth in `t` and the point, such that each `(ω, Y t, G t)` is a Weinstein
 structure and each `G t` equals `f` off a closed set `C`. If the values of every `G t` on `C` lie
