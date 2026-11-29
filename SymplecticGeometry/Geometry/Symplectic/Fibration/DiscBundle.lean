@@ -137,8 +137,7 @@ theorem mpullback_zeroSection_modelForm (τ : SmoothForm IB B ℝ 2)
     rw [map_zero, SmoothForm.mpullback_mpullback_of_comp_eq _ _
       (contMDiff_id.prodMk contMDiff_const) (AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _)
       AssociatedBundle.zeroSection_comp_projContMDiffMap, mpullback_chartedMk_associatedForm]
-    exact mpullback_prodMk_weinsteinForm_eq_zero
-      (PowerModel.isEquivariantMomentMap_neg_momentMap k) A (PowerModel.momentMap_zero k)
+    exact mpullback_prodMk_weinsteinForm_eq_zero A (PowerModel.momentMap_zero k)
   rw [modelForm_def, map_add, hω, add_zero, SmoothForm.mpullback_mpullback,
     SmoothForm.mpullback_eq_self_of_eq_id _ ManifoldTotalSpace.projContMDiffMap_comp_zeroSection]
 

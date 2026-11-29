@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 public import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Dual
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Leibniz
@@ -58,14 +59,14 @@ on every fibre: this is Weinstein's construction.
 * `SymplecticGeometry.weinsteinForm_apply`: Weinstein's form in terms of the curvature `F_A`,
   `σ(b₁ + X_{A a₁}, b₂ + X_{A a₂}) + ⟨μ, F_A(a₁, a₂)⟩`.
 * `SymplecticGeometry.isClosed_weinsteinForm`: Weinstein's form is closed.
+* `SymplecticGeometry.mpullback_prodMk_weinsteinForm_eq_zero`: Weinstein's form pulls back to
+  zero along `x ↦ (x, v₀)` when `μ` vanishes at `v₀`.
 * `SymplecticGeometry.mpullback_smul_momentPairing`: `⟨μ, A⟩` is invariant under the diagonal
   action when `A` is equivariant and `μ` is coadjoint-equivariant.
 * `SymplecticGeometry.mpullback_smul_weinsteinForm`: Weinstein's form is invariant under the
   diagonal action of `G`.
 * `SymplecticGeometry.weinsteinForm_apply_eq_zero_of_fundamental`: Weinstein's form vanishes on
   the fundamental vectors `(x ξ, -X_ξ(v))` of the diagonal action.
-* `SymplecticGeometry.mpullback_prodMk_weinsteinForm_eq_zero`: Weinstein's form pulls back to
-  zero along `x ↦ (x, v₀)` when the moment map vanishes at `v₀`.
 * `SymplecticGeometry.mpullback_chartedMk_associatedForm`,
   `SymplecticGeometry.isClosed_associatedForm`, `SymplecticGeometry.mpullback_associatedForm_fiber`:
   the associated form pulls back to Weinstein's form, is closed, and pulls back to `σ` along each
@@ -304,6 +305,25 @@ theorem isClosed_weinsteinForm {σ : SmoothTwoForm IF F} (hσ : σ.IsClosed)
     (weinsteinForm σ μ hμs A).IsClosed :=
   (hσ.mpullback Prod.snd contMDiff_snd).add (SmoothForm.isClosed_mextDerivₗ _)
 
+/-- **Weinstein's form vanishes along a zero of the moment map**: at a point `v₀` of `F` where
+`μ` vanishes, the pull-back of Weinstein's form along `x ↦ (x, v₀)` is zero. -/
+theorem mpullback_prodMk_weinsteinForm_eq_zero {σ : SmoothTwoForm IF F}
+    {μ : F → Module.Dual ℝ (GroupLieAlgebra IG G)} {hμs : ∀ ξ, ContMDiff IF 𝓘(ℝ) ∞ fun v ↦ μ v ξ}
+    (A : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) EG 1) {v₀ : F} (hμ₀ : μ v₀ = 0) :
+    SmoothForm.mpullback (fun x : ManifoldTotalSpace G P ↦ (x, v₀))
+        (contMDiff_id.prodMk contMDiff_const) (weinsteinForm σ μ hμs A) = 0 := by
+  -- The map to `F` is constant, so `σ` pulls back to zero; the pairing pulls back to `μ v₀ ∘ A`.
+  have h0 : SmoothForm.mpullback (fun x : ManifoldTotalSpace G P ↦ (x, v₀))
+      (contMDiff_id.prodMk contMDiff_const) (momentPairing μ hμs A) = 0 := by
+    apply Subtype.ext
+    ext x w
+    rw [show w = ![w 0] from funext fun i ↦ by fin_cases i; rfl]
+    rw [SmoothForm.coe_mpullback, TauCeti.mpullback_apply_one, momentPairing_apply, hμ₀]
+    -- The values of `A` lie in the model space `EG`, which is the Lie algebra by definition.
+    exact LinearMap.zero_apply (_ : GroupLieAlgebra IG G)
+  rw [weinsteinForm_def, map_add, SmoothForm.mpullback_prodMk_left_mpullback_snd,
+    ← SmoothForm.mextDerivₗ_mpullback, h0, map_zero, add_zero]
+
 variable [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P] [MulAction G F]
   [ContMDiffSMul IG IF ∞ G F]
 
@@ -421,35 +441,6 @@ theorem weinsteinForm_apply_eq_zero_of_fundamental [CompleteSpace EF] {σ : Smoo
   · rw [hw01]
     exact key _ _ hw
   · rw [hw01, ContinuousAlternatingMap.apply_vecCons_swap, key _ _ hw, neg_zero]
-
-omit [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P] [IB.Boundaryless] [IG.Boundaryless] in
-/-- **Weinstein's form vanishes along a zero of the moment map**: at a point `v₀` of `F` where
-the moment map vanishes, the pull-back of Weinstein's form along `x ↦ (x, v₀)` is zero. -/
-theorem mpullback_prodMk_weinsteinForm_eq_zero [CompleteSpace EF] {σ : SmoothTwoForm IF F}
-    {μ : F → Module.Dual ℝ (GroupLieAlgebra IG G)} (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
-    {hμs : ∀ ξ, ContMDiff IF 𝓘(ℝ) ∞ fun v ↦ μ v ξ}
-    (A : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) EG 1) {v₀ : F} (hμ₀ : μ v₀ = 0) :
-    SmoothForm.mpullback (fun x : ManifoldTotalSpace G P ↦ (x, v₀))
-        (contMDiff_id.prodMk contMDiff_const) (weinsteinForm σ μ hμs A) = 0 := by
-  -- The values of `A` lie in the model space `EG`, which is the Lie algebra by definition.
-  have hμ₀' (ξ : EG) : μ v₀ ξ = 0 := by
-    rw [hμ₀]
-    exact LinearMap.zero_apply (ξ : GroupLieAlgebra IG G)
-  refine SmoothBundleForm.ext_eval₂ fun x a b ↦ ?_
-  rw [SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_apply, SmoothForm.coe_mpullback,
-    TauCeti.mpullback_apply_pair, weinsteinForm_apply hμ,
-    Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left,
-    Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left, hμ₀']
-  -- Infinitesimal equivariance: `σ(X_ξ, X_η) = -μ(⁅ξ, η⁆)`, which vanishes at `v₀`.
-  have hc := SmoothTwoForm.momentCocycle_eq_zero_iff.1 (hμ.momentCocycle_eq_zero v₀)
-    (A.val x ![a]) (A.val x ![b])
-  simp only [LinearMap.neg_apply] at hc
-  rw [InfinitesimalAction.fundamental_apply (I' := IF) (M := F) (A.val x ![a]),
-    InfinitesimalAction.fundamental_apply (I' := IF) (M := F) (A.val x ![b])] at hc
-  simp only [SmoothBundleForm.eval₂_apply, zero_add, add_zero, SmoothBundleForm.zero_apply,
-    ContinuousAlternatingMap.coe_zero, Pi.zero_apply] at hc ⊢
-  rw [hc]
-  simp [hμ₀]
 
 variable [ContinuousSMul G F] [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] [IF.Boundaryless]
   [ContMDiffFiberBundle ∞ F (AssociatedBundle G P F) IB IF] [CompleteSpace EF]
