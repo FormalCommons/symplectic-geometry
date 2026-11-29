@@ -148,7 +148,7 @@ of every `A t` for `t ∈ [i / N, (i + 1) / N]`
 previous section moves the field near `p` to `A 0` and the function from `Q` to `R 0`; then the
 `k`-th piece moves the field to `A (k / N)` and the function from `R (k - 1)` to `R k`, or to
 `Q'` for the last. The pieces are appended one by one, each glued to the homotopy so far at the
-barriers of `f` (`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`).
+barriers of `f` (`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`).
 
 ## From the linear model back to a local structure
 
@@ -250,7 +250,7 @@ diffeomorphism at `p` by the inverse function theorem
 (`SymplecticGeometry.IsGradientLikeAt.exists_isLiouvilleVectorField_of_isLocalDiffeomorphAt`)
 gives a local structure for `ω` itself, which the fixed-form normal form reaches; transport along
 `ψ` then ends at `(ω', X', f')`, and the two homotopies are glued at the barriers of `f`
-(`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`).
+(`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`).
 
 ## Main results
 
@@ -493,14 +493,16 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_subset [T
   -- Glue the two at the barriers of `f`.
   have hfV : f '' C ⊆ Ioo (f p - ε) (f p + ε) := image_subset_iff.2 fun x hx ↦ hVf (hCV hx)
   obtain ⟨hH, hsl, hHC, hHim, hHreg⟩ := hYW.trans_of_isRegularValue_of_notMem hFW rfl
-    hF0.symm bddAbove_Ioo (fun t x hx ↦ ⟨(hCX t hx).trans (hCX 0 hx).symm, rfl⟩)
-    (fun t x hx ↦ ⟨rfl, by rw [hFK t x hx, hF0]⟩) (fun _ ↦ hfV) hFim (fun c hc _ _ ↦ hc) hFreg
+    rfl hF0.symm bddAbove_Ioo (fun t x hx ↦ ⟨rfl, (hCX t hx).trans (hCX 0 hx).symm, rfl⟩)
+    (fun t x hx ↦ ⟨rfl, rfl, by rw [hFK t x hx, hF0]⟩) (fun _ ↦ hfV) hFim (fun c hc _ _ ↦ hc)
+    hFreg
+  rw [collaredConcat_const] at hH
   refine ⟨C ∪ K, hC.union hK, union_subset hCV hKV,
     collaredConcat Y (fun _ ↦ Y 1), collaredConcat (fun _ ↦ f) F, hH,
     (collaredConcat_zero _ _).trans hY0, collaredConcat_zero _ _,
-    fun t x hx ↦ hY0 ▸ hHC t x hx, fun t x ↦ ?_, ?_, ?_, hHim, hHreg⟩
+    fun t x hx ↦ hY0 ▸ (hHC t x hx).2, fun t x ↦ ?_, ?_, ?_, hHim, hHreg⟩
   · -- Every field of the family is one of `Y`, gradient-like for `f`.
-    obtain ⟨s, h, -⟩ | ⟨-, h, -⟩ := hsl t <;> rw [h]
+    obtain ⟨s, -, h, -⟩ | ⟨-, -, h, -⟩ := hsl t <;> rw [h]
     exacts [(hYW.isWeinsteinStructure s).isGradientLike.eq_zero_iff,
       (hYW.isWeinsteinStructure 1).isGradientLike.eq_zero_iff]
   · rw [collaredConcat_one]
@@ -655,7 +657,7 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub [T2Space M]
 quadratic model near `p`: a step of the proof of
 `exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_continuous`. -/
 private theorem exists_isWeinsteinHomotopy_trans_mpullback_eventuallyEq_apply_sub [T2Space M]
-    (hW : IsWeinsteinStructure ω X f) {U : TopologicalSpace.Opens M} {p : M} (hp : p ∈ U)
+    {U : TopologicalSpace.Opens M} {p : M} (hp : p ∈ U)
     {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) (⊤ : ℕ∞) M)
     (hpe : p ∈ e.source) {ω₀ : SymplecticForm E}
     (hω : ∀ᶠ x in 𝓝 p, mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm ω.val (e x) = ω₀.constSmooth.val (e x))
@@ -692,26 +694,19 @@ private theorem exists_isWeinsteinHomotopy_trans_mpullback_eventuallyEq_apply_su
       hcrit he hpe hω hR (by rw [hp1]; exact hf1) hA hc hcR hQ hc' hcQ hε
   rw [hp1] at hF1 hFim hFreg
   -- Glue the two at the barriers of `f`.
-  obtain ⟨hG, hGreg⟩ := hH.trans_of_isRegularValue hYF rfl hY0.symm hF0.symm
-    hW.isGeneralizedMorse hW.isProperMap bddAbove_Ioo hreg
-    fun c hc hcI ↦ hFreg c (hreg c hc hcI 1) hcI
+  obtain ⟨hG, hsl, hGK, hGim, hGreg⟩ := hH.trans_of_isRegularValue_of_notMem hYF rfl hY0.symm
+    hF0.symm bddAbove_Ioo (fun t x hx ↦ ⟨rfl, by rw [hX0, hf0]; exact hKeq t x hx⟩)
+    (fun t x hx ↦ ⟨rfl, by rw [hY0, hF0]; exact hK'eq t x hx⟩) him hFim
+    (fun c hc ↦ hreg c (by rwa [hf0] at hc))
+    fun c hc hcI ↦ hFreg c (hreg c (by rwa [hf0] at hc) hcI 1) hcI
+  rw [collaredConcat_const] at hG
   refine ⟨K ∪ K', hK.union hK', union_subset hKU hK'U, collaredConcat Xt Y,
-    collaredConcat ft F, ?_, (collaredConcat_zero _ _).trans hX0,
+    collaredConcat ft F, hG, (collaredConcat_zero _ _).trans hX0,
     (collaredConcat_zero _ _).trans hf0, fun t x hx ↦ ?_, fun t x hx h0 ↦ ?_,
-    fun x hx hx' ↦ ?_, ?_, ?_, fun t ↦ ?_, hGreg⟩
-  · simpa only [collaredConcat_const] using hG
-  · have hxK : x ∉ K := fun h ↦ hx (.inl h)
-    have hxK' : x ∉ K' := fun h ↦ hx (.inr h)
-    constructor
-    · obtain ⟨s, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq Xt Y t <;> rw [h]
-      · exact (hKeq s x hxK).1
-      · rw [(hK'eq s x hxK').1]
-        exact (hKeq 1 x hxK).1
-    · obtain ⟨s, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq ft F t <;> rw [h]
-      · exact (hKeq s x hxK).2
-      · rw [(hK'eq s x hxK').2]
-        exact (hKeq 1 x hxK).2
-  · obtain ⟨s, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq Xt Y t <;> rw [h] at h0
+    fun x hx hx' ↦ ?_, ?_, ?_, hGim, fun c hc ↦ hGreg c (by rwa [hf0])⟩
+  · rw [← hX0, ← hf0]
+    exact (hGK t x hx).2
+  · obtain ⟨s, -, h, -⟩ | ⟨s, -, h, -⟩ := hsl t <;> rw [h] at h0
     exacts [hzero s x hx h0, hYzero s x hx h0]
   · rw [collaredConcat_one] at hx'
     exact hFcrit x hx hx'
@@ -719,19 +714,6 @@ private theorem exists_isWeinsteinHomotopy_trans_mpullback_eventuallyEq_apply_su
     exact hY1
   · rw [collaredConcat_one]
     exact hF1
-  · rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨s, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq ft F t <;> rw [h]
-    · by_cases hxK : x ∈ K
-      · exact him s ⟨x, hxK, rfl⟩
-      · -- Off `K`, the first homotopy is `f`, and `f = ft 1 = F 0` maps `K'` near `f p`.
-        have h0 := hFim 0 ⟨x, hx.resolve_left hxK, rfl⟩
-        rw [hF0, (hKeq 1 x hxK).2] at h0
-        rw [(hKeq s x hxK).2]
-        exact h0
-    · by_cases hxK' : x ∈ K'
-      · exact hFim s ⟨x, hxK', rfl⟩
-      · rw [(hK'eq s x hxK').2]
-        exact him 1 ⟨x, hx.resolve_right hxK', rfl⟩
 
 /-- **Moving the linear model near a critical point along a path of linear fields.** Let
 `(ω, X, f)` be a Weinstein structure on a Hausdorff manifold, `U` an open set in which `p` is the
@@ -831,7 +813,7 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_continuou
         ih (by omega)
       obtain ⟨b, hb, hbA⟩ := hTA' k (by omega)
       obtain ⟨b', hb', hb'A⟩ := hTA (k + 1) hk
-      exact exists_isWeinsteinHomotopy_trans_mpullback_eventuallyEq_apply_sub hW hp he hpe hω hε
+      exact exists_isWeinsteinHomotopy_trans_mpullback_eventuallyEq_apply_sub hp he hpe hω hε
         hK hKU hH hX0 hf0 hKeq hzero hcrit' (hTs k) hf1 him hreg (hA _) hb hbA (hTs _) hb' hb'A
   have := key N le_rfl
   rwa [hτN, hTN] at this
@@ -909,18 +891,19 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback_eventuallyEq_apply_sub [
     · exact hFim 1 ⟨x, hxK, rfl⟩
     · rw [hFK 1 x hxK]
       exact hVf (hCV hx)
-  obtain ⟨hH, hsl, hHC, hHim, hHreg⟩ := hFW.trans_of_isRegularValue_of_notMem hYW hY0.symm rfl
-    bddAbove_Ioo (fun t x hx ↦ ⟨rfl, by rw [hFK t x hx, hF0]⟩)
-    (fun t x hx ↦ ⟨(hCX t hx).trans (congrFun hY0 x).symm, rfl⟩) hFim (fun _ ↦ hFC)
+  obtain ⟨hH, hsl, hHC, hHim, hHreg⟩ := hFW.trans_of_isRegularValue_of_notMem hYW rfl hY0.symm
+    rfl bddAbove_Ioo (fun t x hx ↦ ⟨rfl, rfl, by rw [hFK t x hx, hF0]⟩)
+    (fun t x hx ↦ ⟨rfl, (hCX t hx).trans (congrFun hY0 x).symm, rfl⟩) hFim (fun _ ↦ hFC)
     (fun c hc ↦ hFreg c (hF0 ▸ hc)) fun c hc hcS _ ↦ hFreg c (hF0 ▸ hc) hcS 1
+  rw [collaredConcat_const] at hH
   refine ⟨K ∪ C, hK.union hC, union_subset (hKV.trans hVU) (hCV.trans hVU),
     collaredConcat (fun _ ↦ X) Y, collaredConcat F (fun _ ↦ F 1), hH,
-    collaredConcat_zero _ _, (collaredConcat_zero _ _).trans hF0, fun t x hx ↦ hF0 ▸ hHC t x hx,
+    collaredConcat_zero _ _, (collaredConcat_zero _ _).trans hF0, fun t x hx ↦ hF0 ▸ (hHC t x hx).2,
     ?_, hHim, fun c hc ↦ hHreg c (hF0.symm ▸ hc), fun h0 t x hx hx0 ↦ ?_⟩
   · rw [collaredConcat_one, collaredConcat_one]
     filter_upwards [hY1, hF1] with x hxY hxF
     exact ⟨hxY, hxF⟩
-  · obtain ⟨-, h, -⟩ | ⟨s, h, -⟩ := hsl t <;> rw [h] at hx0
+  · obtain ⟨-, -, h, -⟩ | ⟨s, -, h, -⟩ := hsl t <;> rw [h] at hx0
     · exact h0 x hx hx0
     -- A zero of `Y s` is a critical point of `F 1`: in `K` it is `p`, and off `K`, where
     -- `F 1 = f` near it, it is a zero of `X`.
@@ -1044,23 +1027,28 @@ private theorem exists_isWeinsteinHomotopy_eq_nhds_of_linear [T2Space M]
   rw [hp₂] at him₃ hreg₃
   -- Glue the three at the barriers of `f`.
   obtain ⟨hH₁₂, hsl₁₂, hK₁₂, him₁₂, hreg₁₂⟩ := hH₁.trans_of_isRegularValue_of_notMem hH₂
-    hX₂0.symm hf₂0.symm bddAbove_Ioo (by rwa [hX₁0, hf₁0]) (by rwa [hX₂0, hf₂0]) him₁ him₂
+    rfl hX₂0.symm hf₂0.symm bddAbove_Ioo
+    (fun t x hx ↦ ⟨rfl, by rw [hX₁0, hf₁0]; exact hK₁eq t x hx⟩)
+    (fun t x hx ↦ ⟨rfl, by rw [hX₂0, hf₂0]; exact hK₂eq t x hx⟩) him₁ him₂
     (by rwa [hf₁0]) fun c hc hcS ↦ hreg₂ c (hreg₁ c (by rwa [hf₁0] at hc) hcS 1) hcS
-  obtain ⟨hH, hsl, hKeq, him, hreg⟩ := hH₁₂.trans_of_isRegularValue_of_notMem hH₃
+  rw [collaredConcat_const] at hH₁₂
+  obtain ⟨hH, hsl, hKeq, him, hreg⟩ := hH₁₂.trans_of_isRegularValue_of_notMem hH₃ rfl
     (by rw [collaredConcat_one, hX₃0]) (by rw [collaredConcat_one, hf₃0]) bddAbove_Ioo
-    (by rwa [collaredConcat_zero, collaredConcat_zero])
-    (by rwa [hX₃0, hf₃0]) him₁₂ him₃ (by rwa [collaredConcat_zero]) fun c hc hcS ↦ hreg₃ c
+    (fun t x hx ↦ ⟨rfl, by simpa only [collaredConcat_zero] using (hK₁₂ t x hx).2⟩)
+    (fun t x hx ↦ ⟨rfl, by rw [hX₃0, hf₃0]; exact hK₃eq t x hx⟩) him₁₂ him₃
+    (by rwa [collaredConcat_zero]) fun c hc hcS ↦ hreg₃ c
       (by simpa only [collaredConcat_one] using
         hreg₁₂ c (by rwa [collaredConcat_zero] at hc) hcS 1) hcS
+  rw [collaredConcat_const] at hH
   refine ⟨K₁ ∪ K₂ ∪ K₃, (hK₁.union hK₂).union hK₃, union_subset (union_subset hK₁U hK₂U) hK₃U,
     collaredConcat (collaredConcat X₁ X₂) X₃, collaredConcat (collaredConcat f₁ f₂) f₃, hH,
     by rw [collaredConcat_zero, collaredConcat_zero, hX₁0],
     by rw [collaredConcat_zero, collaredConcat_zero, hf₁0], fun t x hx ↦ ?_,
     fun t x hx hx0 ↦ ?_, ?_, him, fun c hc hcS ↦ hreg c
       (by simp only [collaredConcat_zero, hf₁0]; exact hc) hcS⟩
-  · simpa only [collaredConcat_zero, hX₁0, hf₁0] using hKeq t x hx
-  · obtain ⟨s, h, -⟩ | ⟨s, h, -⟩ := hsl t <;> rw [h] at hx0
-    · obtain ⟨s', h', -⟩ | ⟨s', h', -⟩ := hsl₁₂ s <;> rw [h'] at hx0
+  · simpa only [collaredConcat_zero, hX₁0, hf₁0] using (hKeq t x hx).2
+  · obtain ⟨s, -, h, -⟩ | ⟨s, -, h, -⟩ := hsl t <;> rw [h] at hx0
+    · obtain ⟨s', -, h', -⟩ | ⟨s', -, h', -⟩ := hsl₁₂ s <;> rw [h'] at hx0
       exacts [hzero₁ h0 s' x hx hx0, hzero₂ s' x hx hx0]
     · exact hzero₃ (hzero₂ 1) s x hx hx0
   · rw [collaredConcat_one, collaredConcat_one]
@@ -1319,10 +1307,11 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoi
       hX₂ω (fun x hx ↦ hY₁ x hx.2) (hf₁.mono fun _ hx ↦ hx.2) hpf₁ (hf₁p.trans hff')
       (hk₁.trans hk) hY₁f₁ hε
   have hp1 : ft 1 p = f p := hend.self_of_nhds.2.trans (hf₁p.trans hff')
-  have hzero1 : ∀ x ∈ U, Xt 1 x = 0 → x = p := fun x hx hx0 ↦ by
+  -- `p` is the only zero in `U` of each `Xt s`: in `K₁` by `hzero`, and off it by `h0`.
+  have hzeroU (s : unitInterval) : ∀ x ∈ U, Xt s x = 0 → x = p := fun x hx hx0 ↦ by
     by_cases hxK : x ∈ K₁
-    · exact hzero 1 x (hK₁U₂ hxK) hx0
-    · rw [(hK₁eq 1 x hxK).1] at hx0
+    · exact hzero s x (hK₁U₂ hxK) hx0
+    · rw [(hK₁eq s x hxK).1] at hx0
       exact h0 x hx hx0
   -- Then along `ψ`, from `(ω, Xt 1, ft 1)` to `(ω', X', f')` near `p`.
   have hψt : Tendsto (fun y : U ↦ ψ y) (𝓝 ⟨p, hp⟩) (𝓝 p) := by
@@ -1336,48 +1325,22 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoi
       (by filter_upwards [hψf, hend'] with y h1 h2 using h2.2.trans h1) hε
   rw [hp1] at him₂
   -- Glue the two at the barriers of `f`.
-  obtain ⟨hG, hGreg⟩ := hH.trans_of_isRegularValue hH₂ hω₂0.symm hY0.symm hF0.symm
-    hW.isGeneralizedMorse hW.isProperMap bddAbove_Ioo hreg
-    fun c hc hcI ↦ hreg₂ c (hreg c hc hcI 1)
+  obtain ⟨hG, hsl, hGK, hGim, hGreg⟩ := hH.trans_of_isRegularValue_of_notMem hH₂ hω₂0.symm
+    hY0.symm hF0.symm bddAbove_Ioo (fun t x hx ↦ ⟨rfl, by rw [hX0, hf0]; exact hK₁eq t x hx⟩)
+    (fun t x hx ↦ by rw [hω₂0, hY0, hF0]; exact hK₂eq t x hx) him him₂
+    (fun c hc ↦ hreg c (by rwa [hf0] at hc))
+    fun c hc hcI ↦ hreg₂ c (hreg c (by rwa [hf0] at hc) hcI 1)
   refine ⟨K₁ ∪ K₂, hK₁.union hK₂, union_subset (hK₁U₂.trans fun _ hx ↦ hx.1) hK₂U,
     collaredConcat (fun _ ↦ ω) ωt, collaredConcat Xt Yt, collaredConcat ft Ft, hG,
     collaredConcat_zero _ _, (collaredConcat_zero _ _).trans hX0,
-    (collaredConcat_zero _ _).trans hf0, fun t x hx ↦ ?_, fun t x hx hx0 ↦ ?_, ?_, fun t ↦ ?_,
-    hGreg⟩
-  · have hxK₁ : x ∉ K₁ := fun h ↦ hx (.inl h)
-    have hxK₂ : x ∉ K₂ := fun h ↦ hx (.inr h)
-    refine ⟨?_, ?_, ?_⟩
-    · obtain ⟨_, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq (fun _ ↦ ω) ωt t <;> rw [h]
-      exact (hK₂eq s x hxK₂).1
-    · obtain ⟨s, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq Xt Yt t <;> rw [h]
-      · exact (hK₁eq s x hxK₁).1
-      · rw [(hK₂eq s x hxK₂).2.1]
-        exact (hK₁eq 1 x hxK₁).1
-    · obtain ⟨s, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq ft Ft t <;> rw [h]
-      · exact (hK₁eq s x hxK₁).2
-      · rw [(hK₂eq s x hxK₂).2.2]
-        exact (hK₁eq 1 x hxK₁).2
-  · obtain ⟨s, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq Xt Yt t <;> rw [h] at hx0
-    · by_cases hxK : x ∈ K₁
-      · exact hzero s x (hK₁U₂ hxK) hx0
-      · rw [(hK₁eq s x hxK).1] at hx0
-        exact h0 x hx hx0
-    · exact hzero₂ hzero1 s x hx hx0
+    (collaredConcat_zero _ _).trans hf0, fun t x hx ↦ ?_, fun t x hx hx0 ↦ ?_, ?_, hGim,
+    fun c hc ↦ hGreg c (by rwa [hf0])⟩
+  · rw [← hX0, ← hf0]
+    exact hGK t x hx
+  · obtain ⟨s, -, h, -⟩ | ⟨s, -, h, -⟩ := hsl t <;> rw [h] at hx0
+    exacts [hzeroU s x hx hx0, hzero₂ (hzeroU 1) s x hx hx0]
   · simp only [collaredConcat_one]
     exact hend₂
-  · rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨s, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq ft Ft t <;> rw [h]
-    · by_cases hxK : x ∈ K₁
-      · exact him s ⟨x, hxK, rfl⟩
-      · -- Off `K₁`, the first homotopy is `f`, and `f = ft 1 = Ft 0` maps `K₂` near `f p`.
-        have h0 := him₂ 0 ⟨x, hx.resolve_left hxK, rfl⟩
-        rw [hF0, (hK₁eq 1 x hxK).2] at h0
-        rw [(hK₁eq s x hxK).2]
-        exact h0
-    · by_cases hxK₂ : x ∈ K₂
-      · exact him₂ s ⟨x, hxK₂, rfl⟩
-      · rw [(hK₂eq s x hxK₂).2.2]
-        exact him 1 ⟨x, hx.resolve_right hxK₂, rfl⟩
 
 end IsWeinsteinStructure
 

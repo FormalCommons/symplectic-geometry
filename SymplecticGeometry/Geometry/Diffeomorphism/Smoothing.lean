@@ -35,6 +35,10 @@ with corners. A continuous family `γ : C(K, TauCeti.Diff IF F ∞)` whose uncur
 smooth near a closed set `C ⊆ K` is homotopic relative to `C`, through diffeomorphisms, to a
 family whose uncurried map is smooth.
 
+`ContinuousMap.exists_contMDiff_uncurry_mem_eqOn` reads off what this gives when `K` has no
+boundary and `γ` lies in a clopen set `S` of diffeomorphisms: a smooth family in `S` that agrees
+with `γ` on `C` and whose inverses are smooth too (Tau Ceti's `Diffeomorph.contMDiff_symm_family`).
+
 The proof embeds `F` by `e` in a Euclidean space `V` (Tau Ceti's
 `TauCeti.SmoothEmbedding.exists_nonempty_euclidean_of_compact`) and takes a smooth retraction
 `r` of an open neighbourhood `W` of the image onto `F` (Tau Ceti's
@@ -76,10 +80,9 @@ the ends with a family in `S` over the whole plane whose uncurried map and that 
 are smooth. A family that is jointly smooth on an open set is continuous there
 (`ContMDiffOn.continuousOn_diffeomorphWeakWhitney`), so
 `IsPathConnected.exists_continuous_eventuallyEq_nhdsSet_ends` extends it continuously, and
-`ContinuousMap.exists_contMDiff_uncurry_homotopyRel_diff` smooths the extension relative to a
-closed neighbourhood of the ends. The smoothing homotopy starts in `S` and `S` is clopen, so it
-ends in `S`. The inverses are smooth by Tau Ceti's `Diffeomorph.contMDiff_symm_family`. This is
-the step of attaching a handle of index one in Milnor's handle induction.
+`ContinuousMap.exists_contMDiff_uncurry_mem_eqOn` smooths the extension inside `S`, with smooth
+inverses, leaving it unchanged on a closed neighbourhood of the ends. This is the step
+of attaching a handle of index one in Milnor's handle induction.
 
 ## References
 
@@ -210,6 +213,27 @@ theorem exists_contMDiff_uncurry_homotopyRel_diff (γ : C(K, TauCeti.Diff IF F �
     map_one_left := fun k ↦ by simp only [γ', Diffeomorph.ofSmoothFamily_apply]
     prop' := fun _ k hk ↦ hH_eq (by simp [seg, hgC.self_of_nhdsSet k hk]) }⟩⟩
 
+/-- **Smoothing a family of diffeomorphisms inside a clopen set.** Let `F` be a compact Hausdorff
+manifold with a boundaryless finite-dimensional model, `K` a σ-compact Hausdorff manifold without
+boundary over a finite-dimensional model, and `S` a clopen set of diffeomorphisms of `F`. Let
+`γ : C(K, TauCeti.Diff IF F ∞)` take values in `S`, with uncurried map `K × F → F` smooth on
+`U ×ˢ univ` for a neighbourhood `U` of a closed set `C`. Then some continuous family `γ'` with
+values in `S` agrees with `γ` on `C`, and the uncurried maps `(k, x) ↦ γ' k x` and
+`(k, x) ↦ (γ' k).symm x` are smooth. -/
+theorem exists_contMDiff_uncurry_mem_eqOn [BoundarylessManifold IK K]
+    (γ : C(K, TauCeti.Diff IF F ∞)) {S : Set (TauCeti.Diff IF F ∞)} (hS : IsClopen S)
+    (hγS : ∀ k, γ k ∈ S) {C U : Set K} (hC : IsClosed C) (hU : U ∈ 𝓝ˢ C)
+    (hγU : ContMDiffOn (IK.prod IF) IF ∞ (fun p : K × F ↦ γ p.1 p.2) (U ×ˢ univ)) :
+    ∃ γ' : C(K, TauCeti.Diff IF F ∞),
+      ContMDiff (IK.prod IF) IF ∞ (fun p : K × F ↦ γ' p.1 p.2) ∧
+      ContMDiff (IK.prod IF) IF ∞ (fun p : K × F ↦ (γ' p.1).symm p.2) ∧
+      (∀ k, γ' k ∈ S) ∧ EqOn γ' γ C := by
+  obtain ⟨γ', hγ', ⟨H⟩⟩ := γ.exists_contMDiff_uncurry_homotopyRel_diff hC hU hγU
+  -- `γ' k` is joined to `γ k ∈ S` by a path, and `S` is clopen.
+  exact ⟨γ', hγ', Diffeomorph.contMDiff_symm_family hγ' (by simp),
+    fun k ↦ by simpa using H.toHomotopy.apply_mem hS.pathComponent_subset (hγS k) 1,
+    fun k hk ↦ (H.fst_eq_snd hk).symm⟩
+
 end ContinuousMap
 
 namespace Diffeomorph
@@ -246,13 +270,11 @@ theorem exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends {S : Set (TauCeti.Dif
       (U ×ˢ univ) :=
     (hg.mono (prod_mono (fun x hx ↦ (hUγ hx).2) subset_rfl)).congr fun q hq ↦ by
       rw [(hUγ hq.1).1]
-  obtain ⟨γ', hγ', ⟨H⟩⟩ := γ.exists_contMDiff_uncurry_homotopyRel_diff isClosed_closure
-    (hUo.mem_nhdsSet.2 hOU) hsm
-  refine ⟨γ', hγ', contMDiff_symm_family hγ' (by simp), fun x ↦ ?_, ?_⟩
-  · -- `γ' x` is joined to `γ x ∈ S` by a path, and `S` is clopen.
-    simpa using H.toHomotopy.apply_mem hS.pathComponent_subset (hγS x) 1
-  · filter_upwards [hOo.mem_nhdsSet.2 hQO] with x hx
-    rw [← H.fst_eq_snd (subset_closure hx), (hUγ (hOU (subset_closure hx))).1]
+  obtain ⟨γ', hγ', hγ'inv, hγ'S, hγ'γ⟩ := γ.exists_contMDiff_uncurry_mem_eqOn hS hγS
+    isClosed_closure (hUo.mem_nhdsSet.2 hOU) hsm
+  refine ⟨γ', hγ', hγ'inv, hγ'S, ?_⟩
+  filter_upwards [hOo.mem_nhdsSet.2 hQO] with x hx
+  rw [hγ'γ (subset_closure hx), (hUγ (hOU (subset_closure hx))).1]
 
 end Diffeomorph
 

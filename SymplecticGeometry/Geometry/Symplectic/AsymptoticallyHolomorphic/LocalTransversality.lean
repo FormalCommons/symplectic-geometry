@@ -177,8 +177,8 @@ theorem norm_conjWirtingerDeriv_transversalityMap_le {f : EuclideanSpace ℂ σ 
       (hcj _).conjWirtingerDeriv_eq_zero, smul_zero, add_zero]
     calc _ ≤ ε * ‖v‖ + ∑ _j : σ, 2 * (ε * ‖v‖) := by
           simp only [sub_apply, sum_apply, smul_apply]
-          refine (norm_sub_le _ _).trans (add_le_add ((ContinuousLinearMap.le_opNorm _ v).trans
-            (mul_le_mul_of_nonneg_right hε0 (norm_nonneg _))) ?_)
+          refine (norm_sub_le _ _).trans (add_le_add
+            ((conjWirtingerDeriv f z).le_of_opNorm_le hε0 v) ?_)
           exact norm_sum_le_of_le Finset.univ fun j _ ↦ (norm_smul _ _).trans_le
             (mul_le_mul ((PiLp.norm_apply_le z j).trans hz) (hsome j) (norm_nonneg _)
               zero_le_two)
