@@ -215,8 +215,7 @@ theorem IsSymplectic.parallelTransportInDiffeomorph_mem_diffeomorphStabilizer
     (hs : γ s ∈ (A.trivAt b).baseSet) (ht : γ t ∈ (A.trivAt b').baseSet) :
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b') γ s t le_top
         (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp))
-        (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b')
-        (hA.contMDiffOn_trivAt_symm b') hs ht ∈
+        (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b') hs ht ∈
       SmoothForm.diffeomorphStabilizer σ := by
   rw [SmoothForm.mem_diffeomorphStabilizer_iff_forall, coe_parallelTransportInDiffeomorph]
   exact congrFun (h γ hγ s t b b' hs ht)
