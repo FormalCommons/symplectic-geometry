@@ -405,8 +405,7 @@ the factor goes into $\eta$. Issue 7 defines the map `[s⁰ : s¹]`; in the
 affine chart of $\mathbb CP^1$ where the first coordinate is nonzero it is
 `pencilQuotient`, so its critical points off $B$ in the region are those of
 `pencilQuotient`. Below, `∂f y` and `∂̄f y` stand for
-`J.oneZeroPart (mfderiv I 𝓘(ℝ, ℂ) (pencilQuotient k (s k)) y)` and the
-matching `zeroOnePart`.
+`J.delFunction (pencilQuotient k (s k)) y` and `J.dbarFunction (pencilQuotient k (s k)) y`.
 
 **The reading.** `D.quotientReading k x s : StdSpace ι → ℂ` is the quotient
 of the readings, `D.reading k x (fun y ↦ (s y).2) z / D.reading k x (fun y ↦ (s y).1) z`.

@@ -22,6 +22,7 @@ import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Equivariant
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Data.Fin.VecNotation
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Weinstein's form on `P × F` and its descent to `P ×_G F`
@@ -57,6 +58,8 @@ on every fibre: this is Weinstein's construction.
 * `SymplecticGeometry.momentPairing_apply`: `⟨μ, A⟩_{(x, v)}(a, b) = μ(v)(A_x a)`.
 * `SymplecticGeometry.mextDerivₗ_momentPairing_apply`: `d ⟨μ, A⟩` on two tangent vectors, by the
   Leibniz rule.
+* `SymplecticGeometry.mpullback_prodMap_id_momentPairing`: `⟨μ, A⟩` pulls back along `id × g`
+  to `⟨μ ∘ g, A⟩`.
 * `SymplecticGeometry.weinsteinForm_apply`: Weinstein's form in terms of the curvature `F_A`,
   `σ(b₁ + X_{A a₁}, b₂ + X_{A a₂}) + ⟨μ, F_A(a₁, a₂)⟩`.
 * `SymplecticGeometry.isClosed_weinsteinForm`: Weinstein's form is closed.
@@ -221,6 +224,23 @@ theorem mextDerivₗ_momentPairing_apply (μ : F → Module.Dual ℝ (GroupLieAl
     ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero, h₁, h₂]
   rw [← mvfderiv_clm_apply_const hd, ← mvfderiv_clm_apply_const hd]
   simp only [momentMapCLM_apply]
+
+/-- **Naturality of the pairing in the fibre**: pulling `⟨μ, A⟩` back along `id × g`, for a
+smooth map `g : F' → F`, gives the pairing `⟨μ ∘ g, A⟩` on `P × F'`. -/
+theorem mpullback_prodMap_id_momentPairing {EF' HF' F' : Type*} [NormedAddCommGroup EF']
+    [NormedSpace ℝ EF'] [TopologicalSpace HF'] {IF' : ModelWithCorners ℝ EF' HF'}
+    [TopologicalSpace F'] [ChartedSpace HF' F'] [IsManifold IF' ∞ F'] {g : F' → F}
+    (hg : ContMDiff IF' IF ∞ g) (μ : F → Module.Dual ℝ (GroupLieAlgebra IG G))
+    (hμs : ∀ ξ, ContMDiff IF 𝓘(ℝ) ∞ fun v ↦ μ v ξ)
+    (A : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) EG 1) :
+    SmoothForm.mpullback (Prod.map id g) (contMDiff_id.prodMap hg) (momentPairing μ hμs A) =
+      momentPairing (μ ∘ g) (fun ξ ↦ (hμs ξ).comp hg) A := by
+  refine SmoothBundleForm.ext_eval₁ fun p w ↦ ?_
+  rw [SmoothForm.mpullback_apply_one, momentPairing_apply, momentPairing_apply,
+    mfderiv_prodMap_apply_fst (hg.mdifferentiableAt (by simp))]
+  -- The derivative of `id` is the identity, but `ContinuousLinearMap.id_apply` cannot be
+  -- rewritten here: its domain is the model space, the tangent space only by definition.
+  exact congrArg (fun a ↦ μ (g p.2) (A.val p.1 ![a])) (DFunLike.congr_fun mfderiv_id w.1)
 
 /-! ### Weinstein's form -/
 

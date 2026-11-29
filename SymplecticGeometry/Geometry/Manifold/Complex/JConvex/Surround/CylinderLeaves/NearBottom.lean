@@ -57,11 +57,6 @@ about one leaf, with `c = c u` a number, except for the derivative in `u`.
   the cylinder, and on the bend and the straight part of `Q` by
   `SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left`; and
   its slope is `0` on the cylinder and at most `1 / 2` beyond.
-* `SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_add_nonneg` and
-  `SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_add_neg`: the leaf is nondecreasing in
-  `R` on `[0, ∞)` where `Q' ≥ 0`, and decreasing in `u` where `c' < 0`, as the derivatives of the
-  smoothed minimum are convex combinations of those of the two curves
-  (`min_deriv_le_deriv_smoothedMin`, `deriv_smoothedMin_le_max`).
 
 The section on the standard leaf also has these facts for the smoothed minimum of the standard
 leaf and an arbitrary curve `g`, which the later leaves use
@@ -80,6 +75,12 @@ the criterion for a shifted gentle bend `x + Q` below the standard leaf
 (`isConvexShapeOverRAt_of_le_of_iteratedDeriv_two_le_one_div_two_mul`, `Curve.lean`);
 `SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg` and
 `SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_neg` the signs of the derivatives.
+The proofs below use `SymplecticGeometry.sqrt_sq_sub_div_eight_le`,
+`SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_eq_of_le`,
+`SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight` and
+`SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left`. For the
+leaves near the bottom, the signs of `∂ρ/∂R` and `∂ρ/∂u` are the last two, with `g = c + Q` and
+`g u R = c u + Q R`.
 
 The book has no counterpart of this step: it smooths the corner of its shapes in another way
 (see the paragraph on the corner in `design/stein-weinstein.md`).
@@ -312,8 +313,7 @@ theorem sqrt_sq_sub_div_eight_add_lt_add {δ w c u R_q R : ℝ} {Q : ℝ → ℝ
     (hu : -(64 * δ ^ 2) ≤ u) (hc : 0 < c) (hw : w ≤ 5 * δ / 4) (hR_q : 0 ≤ R_q)
     (hQ : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hR : 4 * R_q + 6 * δ ≤ R) :
     √(R ^ 2 - u) / 8 + w < c + Q R := by
-  have : √(R ^ 2 - u) ≤ R + 8 * δ := sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
-  linarith [hQ R]
+  linarith [hQ R, sqrt_sq_sub_div_eight_le hδ hu (by linarith : 0 ≤ R)]
 
 /-- Under the hypotheses of `sqrt_sq_sub_div_eight_add_lt_add`, with `0 < w`, the smoothed
 minimum of the standard leaf and `c + Q` is the standard leaf from `4 R_q + 6 δ` on. -/
@@ -384,34 +384,6 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_add {δ w c u R_q
       exact ⟨le_rfl, hR.le⟩
     · obtain ⟨hd₀, hd₁⟩ := hQ' R ⟨hR', (hRe (by linarith [(abs_le.1 h).2])).le⟩
       exact ⟨hd₀, by nlinarith [mul_le_mul_of_nonneg_left hd₁ hw.le]⟩
-
-/-! ### The partial derivatives -/
-
-/-- For `u < 0` and `R ≥ 0`, where `Q` is differentiable with `Q' R ≥ 0`, the smoothed minimum of
-the standard leaf and `c + Q` has nonnegative slope in `R`. -/
-theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_add_nonneg {w c u R : ℝ} {Q : ℝ → ℝ} (hu : u < 0)
-    (hR : 0 ≤ R) (hQ : DifferentiableAt ℝ Q R) (hQ' : 0 ≤ deriv Q R) :
-    0 ≤ deriv (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8) (c + Q R)) R := by
-  have hpos : 0 < R ^ 2 - u := by nlinarith
-  have hfd := hasDerivAt_sqrt_sq_sub_div_eight hpos.ne'
-  refine le_trans ?_ (min_deriv_le_deriv_smoothedMin hfd.differentiableAt
-    ((differentiableAt_const c).add hQ))
-  rw [hfd.deriv, deriv_const_add]
-  exact le_min (by positivity) hQ'
-
-/-- For `u < 0`, where the cylinder radius `c` is differentiable in `u` with `c' u < 0`, the
-smoothed minimum of the standard leaf `√(R² - u) / 8` and `c u + Q R` is decreasing in `u`: both
-curves are. -/
-theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_add_neg {w u R : ℝ} {c : ℝ → ℝ} {Q : ℝ → ℝ}
-    (hu : u < 0) (hc : DifferentiableAt ℝ c u) (hc' : deriv c u < 0) :
-    deriv (fun u ↦ smoothedMin w (√(R ^ 2 - u) / 8) (c u + Q R)) u < 0 := by
-  have hpos : 0 < R ^ 2 - u := by nlinarith
-  have hfd : HasDerivAt (fun u ↦ √(R ^ 2 - u) / 8) (-1 / (2 * √(R ^ 2 - u)) / 8) u :=
-    (((hasDerivAt_id u).const_sub (R ^ 2)).sqrt hpos.ne').div_const 8
-  refine (deriv_smoothedMin_le_max hfd.differentiableAt (hc.add_const (Q R))).trans_lt ?_
-  rw [hfd.deriv, deriv_add_const]
-  have : 0 < √(R ^ 2 - u) := sqrt_pos.2 hpos
-  exact max_lt (by rw [neg_div, neg_div]; simp only [Left.neg_neg_iff]; positivity) hc'
 
 end SymplecticGeometry
 
