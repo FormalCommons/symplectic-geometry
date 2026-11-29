@@ -191,7 +191,7 @@ private theorem exists_isNondegenerate_chart {e : E → M} (de : IsLocalDiffeomo
   let k : W → V := fun x ↦ ⟨e x, hV x x.property⟩
   have hvk : Subtype.val ∘ k = e ∘ Subtype.val := rfl
   have dk : IsLocalDiffeomorph 𝓘(ℝ, E) I ∞ k := IsLocalDiffeomorph.subtypeVal_comp_iff.1
-    (hvk ▸ fun x ↦ (TauCeti.isLocalDiffeomorph_subtype_val x).comp (hg := de x))
+    (hvk ▸ (de.isLocalDiffeomorphOn W).comp_subtypeVal)
   have hk : ContMDiff 𝓘(ℝ, E) I ∞ k := dk.contMDiff
   obtain ⟨τ, hτ, -, hτR⟩ := exists_isNondegenerate_eq_of_lt_norm hρ hρR (V := W)
     (fun w hw ↦ hw) (hα.isNondegenerate_mpullback_of_isLocalDiffeomorph de)
