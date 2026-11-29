@@ -52,8 +52,8 @@ complex-linear equivalences `J.Fiber b ≃ W b`
 The trivialization of `J.Fiber` at `b₀` is read in that of `V` at `b₀`
 (`TauCeti.Bundle.ContinuousComplexStructure.trivializationAt_fiberEquiv_symm_apply_snd`): over
 `J.unitSet b₀`, a coordinate in `V` is sent to the inverse of `J.complexLinearPart b₀ b` applied to
-it, followed by `J.modelEquiv G b₀`. Along a map `b : X → B` continuous at `x`, these linear
-maps form a family continuous at `x`
+it, followed by `J.modelEquiv G b₀`. Along a map `b : X → B` continuous at `x`, the maps
+`(J.modelEquiv G (b x)).symm ∘ (J.complexLinearPart (b x) (b y))⁻¹` are continuous at `x`
 (`continuousAt_modelEquiv_symm_comp_inverse_complexLinearPart`). So the field of maps
 `y ↦ (J.fiberEquiv (b y)).symm` is continuous at `x` as a section of the bundle of linear maps
 from `V` to `J.Fiber` (`continuousAt_fiberEquiv_symm`).
