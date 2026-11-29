@@ -110,12 +110,12 @@ reading of a section).
 
 ## Jets
 
-The `i`-th coordinate of the reading of `∂` at `w` is `½ (ℓ eᵢ - i ℓ (J_w eᵢ))`, for `ℓ` the
-derivative of the reading of the quotient at `w` and `J_w` the pushed-forward structure
-(`SymplecticGeometry.flatDelWith_apply`). So its
-`2`-jet is bounded by the `3`-jet of the quotient and the `2`-jet of `J_w`. The first is bounded,
-where the readings of both components have `3`-jet at most `B` and that of the first has norm at
-least `c > 0`, by the bound on the jets of a quotient `SymplecticGeometry.jetNormAt_div_le`; the
+The reading of `∂` is a fixed continuous linear map, the coordinates on the vectors `eᵢ`, applied
+to the flat `∂` of the reading of the quotient for the pushed-forward structure `J_w`. So, by
+`SymplecticGeometry.jetNormAt_flatDelWith_le`, its `2`-jet is bounded by the `3`-jet of the
+quotient and the `2`-jet of `J_w`. The first is bounded, where the readings of both components
+have `3`-jet at most `B` and that of the first has norm at least `c > 0`, by the uniform bound on
+the jets of a quotient `SymplecticGeometry.exists_jetNormAt_div_le`; the
 second is bounded on the ball of radius `ρ₀ * √k`, uniformly in `k ≥ k₀`, by
 `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_chartPushforward_le`. This gives
 `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_jetNormAt_quotientDelReading_le`. The
@@ -483,77 +483,33 @@ theorem exists_forall_jetNormAt_quotientDelReading_le [I.Boundaryless] [Decidabl
       c ≤ ‖D.reading k x (fun y ↦ (s y).1) z‖ →
       jetNormAt ℝ 2 (D.quotientDelReading k x s) z ≤ C := by
   obtain ⟨Jb, hJb⟩ := D.exists_jetNormAt_chartPushforward_le 2
-  set e : ι → StdSpace ι := fun i ↦ complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)
-  -- The evaluations at `eᵢ`, the product `(ℓ, v) ↦ ℓ v` and the coordinates of `EuclideanSpace`.
-  set A : ι → (StdSpace ι →L[ℝ] ℂ) →L[ℝ] ℂ := fun i ↦ ContinuousLinearMap.apply ℝ ℂ (e i)
-  set A' : ι → (StdSpace ι →L[ℝ] StdSpace ι) →L[ℝ] StdSpace ι :=
-    fun i ↦ ContinuousLinearMap.apply ℝ (StdSpace ι) (e i)
-  set Bid := ContinuousLinearMap.id ℝ (StdSpace ι →L[ℝ] ℂ)
-  set L : (ι → ℂ) →L[ℝ] EuclideanSpace ℂ ι :=
-    ((PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℂ).symm : (ι → ℂ) →L[ℝ] EuclideanSpace ℂ ι)
-  set Si : ι → ℂ →L[ℝ] (ι → ℂ) := fun i ↦ ContinuousLinearMap.single ℝ (fun _ : ι ↦ ℂ) i
-  -- The bound on the `3`-jet of the quotient.
-  set Q : ℝ := 2 ^ 3 * ((3 + 1).factorial *
-    (∑ j ∈ Finset.range (3 + 1), (j.factorial : ℝ) / c ^ (j + 1)) * max 1 B ^ 3) * B
-  set K : ι → ℝ := fun i ↦ ‖(2⁻¹ : ℝ)‖ * (‖A i‖ * Q + 2 ^ 2 * ‖Bid‖ * Q * (‖A' i‖ * Jb))
-  refine ⟨‖L‖ * ∑ i, ‖Si i‖ * K i, fun {k} hk x s z hz h₀ h₁ hB₀ hB₁ hcz ↦ ?_⟩
+  obtain ⟨Q, hQ⟩ := exists_jetNormAt_div_le (E := StdSpace ι) (𝕜' := ℂ) 3 hc B
+  -- The coordinates on the vectors `e_i`, as a continuous linear map.
+  set T : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] EuclideanSpace ℂ ι :=
+    ((PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℂ).symm : (ι → ℂ) →L[ℝ] EuclideanSpace ℂ ι).comp
+      (ContinuousLinearMap.pi fun i ↦ ContinuousLinearMap.apply ℝ ℂ
+        (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))
+  refine ⟨‖T‖ * (2 ^ 2 * Q * max 1 Jb), fun {k} hk x s z hz h₀ h₁ hB₀ hB₁ hcz ↦ ?_⟩
   set q := D.quotientReading k x s
   set Jp := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
   have hne : D.reading k x (fun y ↦ (s y).1) z ≠ 0 := norm_pos_iff.1 (hc.trans_le hcz)
-  -- The `2`-jet of the derivative of the quotient.
-  have hqd : ContDiffAt ℝ 3 q z := D.contDiffAt_quotientReading h₀ h₁ hne
-  have hdq : jetNormAt ℝ 2 (fderiv ℝ q) z ≤ Q := by
-    have hjq : jetNormAt ℝ 3 q z ≤ Q := by
-      rw [show q = _ from funext (D.quotientReading_def k x s)]
-      refine (jetNormAt_div_le hc h₁ h₀ hcz).trans (mul_le_mul ?_ hB₁ (jetNormAt_nonneg _ _ _)
-        (by positivity))
-      gcongr
-    have h := jetNormAt_succ (𝕜 := ℝ) 2 q z
-    linarith [norm_nonneg (q z)]
-  have hQ : 0 ≤ Q := (jetNormAt_nonneg _ _ _).trans hdq
-  have hdqc : ContDiffAt ℝ 2 (fderiv ℝ q) z := hqd.fderiv_right (by norm_num)
+  have hq : ContDiffAt ℝ (2 + 1 : ℕ) q z := D.contDiffAt_quotientReading h₀ h₁ hne
+  have hjq : jetNormAt ℝ 3 q z ≤ Q := by
+    have h := hQ h₁ h₀ hB₁ hB₀ hcz
+    rwa [← funext (D.quotientReading_def k x s)] at h
   have hJc : ContDiffAt ℝ 2 Jp z :=
     (J.contDiffAt_chartPushforward (D.chart k x) (D.ball_subset_target hk x hz)).of_le (by simp)
-  -- The coordinates, by `flatDelWith_apply`.
-  set cf : ι → StdSpace ι → ℂ := fun i ↦
-    (2⁻¹ : ℝ) • ((A i ∘ fderiv ℝ q) +
-      -(Complex.I • fun w ↦ Bid (fderiv ℝ q w) ((A' i ∘ Jp) w)))
-  have hu : D.quotientDelReading k x s = L ∘ ∑ i, Si i ∘ cf i := by
+  have heq : D.quotientDelReading k x s = T ∘ flatDelWith Jp q := by
     funext w
     ext i
-    simp [L, Si, cf, A, A', Bid, e, D.quotientDelReading_def, flatDelWith_apply, Finset.sum_apply,
-      Pi.single_apply, sub_eq_add_neg, q, Jp]
-  have hA (i : ι) : ContDiffAt ℝ 2 (A i ∘ fderiv ℝ q) z :=
-    (A i).contDiff.contDiffAt.comp z hdqc
-  have hA' (i : ι) : ContDiffAt ℝ 2 (A' i ∘ Jp) z :=
-    (A' i).contDiff.contDiffAt.comp z hJc
-  have hIb (i : ι) : ContDiffAt ℝ 2
-      (-(Complex.I • fun w ↦ Bid (fderiv ℝ q w) ((A' i ∘ Jp) w))) z :=
-    ((((contDiffAt_const (c := Bid)).clm_apply hdqc).clm_apply (hA' i)).const_smul
-      Complex.I).neg
-  have hcf (i : ι) : ContDiffAt ℝ 2 (cf i) z := ((hA i).add (hIb i)).const_smul (2⁻¹ : ℝ)
-  -- Each coordinate is bounded by `K i`.
-  have hjcf (i : ι) : jetNormAt ℝ 2 (cf i) z ≤ K i := by
-    simp only [cf, K]
-    rw [jetNormAt_smul]
-    gcongr
-    refine (jetNormAt_add_le (hA i) (hIb i)).trans ?_
-    rw [jetNormAt_neg, jetNormAt_smul, Complex.norm_I, one_mul]
-    refine add_le_add ((jetNormAt_comp_left_le (A i) hdqc).trans (by gcongr)) ?_
-    refine (jetNormAt_bilinear_le Bid hdqc (hA' i)).trans ?_
-    exact mul_le_mul (mul_le_mul_of_nonneg_left hdq (by positivity))
-      ((jetNormAt_comp_left_le (A' i) hJc).trans
-        (mul_le_mul_of_nonneg_left (hJb hk x hz) (norm_nonneg _)))
-      (jetNormAt_nonneg _ _ _) (mul_nonneg (by positivity) hQ)
-  have hsum : ContDiffAt ℝ 2 (∑ i, Si i ∘ cf i) z := by
-    rw [Finset.sum_fn]
-    exact ContDiffAt.sum fun i _ ↦ (Si i).contDiff.contDiffAt.comp z (hcf i)
-  rw [hu]
-  refine (jetNormAt_comp_left_le L hsum).trans ?_
+    simp [T, D.quotientDelReading_def, q, Jp]
+  rw [heq]
+  refine (jetNormAt_comp_left_le T (contDiffAt_flatDelWith hJc (by exact_mod_cast hq))).trans ?_
   gcongr
-  refine (jetNormAt_sum_le fun i _ ↦ (Si i).contDiff.contDiffAt.comp z (hcf i)).trans ?_
-  gcongr with i
-  exact (jetNormAt_comp_left_le (Si i) (hcf i)).trans (by gcongr; exact hjcf i)
+  refine (jetNormAt_flatDelWith_le hJc hq).trans ?_
+  have := (jetNormAt_nonneg (𝕜 := ℝ) _ _ _).trans hjq
+  gcongr
+  exact hJb hk x hz
 
 end RescaledUnitaryCharts
 

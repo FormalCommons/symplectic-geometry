@@ -78,7 +78,9 @@ norms `‖iteratedFDeriv 𝕜 j f z‖` of the derivatives of `f` at `z`.
   `0 < c`, the `r`-jet norm of `w ↦ (h w)⁻¹` at `z` is bounded in terms of `r`, `c` and the
   `r`-jet norm of `h` at `z`, from `jetNormAt_comp_le` and `jetNormAt_inv`, and so is that of
   `w ↦ g w / h w` in terms of the jets of `g` and `h`
-  (`SymplecticGeometry.jetNormAt_div_le`, from `jetNormAt_fun_smul_le`).
+  (`SymplecticGeometry.jetNormAt_div_le`, from `jetNormAt_fun_smul_le`). So a bound on the jets
+  of `g` and `h` and a lower bound on `‖h z‖` give a bound on the jets of the quotient
+  (`SymplecticGeometry.exists_jetNormAt_div_le`).
 
 ## References
 
@@ -432,6 +434,19 @@ theorem jetNormAt_div_le {r : ℕ} {g h : E → 𝕜'} {z : E} {c : ℝ} (hc : 0
   have := jetNormAt_nonneg (𝕜 := ℝ) r g z
   gcongr
   exact jetNormAt_inv_comp_le hc hh hz
+
+/-- The **uniform jet bound for a quotient**: for `0 < c` and `A`, there is a constant `C` such
+that, for all `g, h : E → 𝕜'`, with `𝕜' = ℝ` or `ℂ`, and every point `z` where both are `C^r` with
+`r`-jet norms at most `A` and `c ≤ ‖h z‖`, the `r`-jet norm of `w ↦ g w / h w` at `z` is at most
+`C`. -/
+theorem exists_jetNormAt_div_le (r : ℕ) {c : ℝ} (hc : 0 < c) (A : ℝ) :
+    ∃ C : ℝ, ∀ {g h : E → 𝕜'} {z : E}, ContDiffAt ℝ r g z → ContDiffAt ℝ r h z →
+      jetNormAt ℝ r g z ≤ A → jetNormAt ℝ r h z ≤ A → c ≤ ‖h z‖ →
+      jetNormAt ℝ r (fun w ↦ g w / h w) z ≤ C := by
+  refine ⟨2 ^ r * ((r + 1)! * (∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / c ^ (j + 1)) *
+      max 1 A ^ r) * A, fun {g} _ {z} hg hh hgA hhA hz ↦ (jetNormAt_div_le hc hg hh hz).trans ?_⟩
+  have := jetNormAt_nonneg (𝕜 := ℝ) r g z
+  gcongr
 
 end Inv
 
