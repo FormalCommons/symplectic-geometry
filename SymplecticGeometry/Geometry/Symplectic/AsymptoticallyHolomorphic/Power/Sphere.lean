@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullba
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Polar
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
+import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.FundamentalVectorField
@@ -83,6 +84,20 @@ Tau Ceti's `ManifoldTotalSpace.fiberwiseMap`, so that it lies over `B`
 scaling map, it gives the classes: `sphereScale (unitFrame k q, r) = [q, r]`
 (`PowerBundle.sphereScale_unitFrame`, `PowerBundle.homeomorph_sphereScale_unitFrame`).
 
+For `k ≠ 0` the unit frame map is a surjective submersion. A frame over `b` is the unit frame of
+a point over `b` acted on by some `g : Circle`, and `g = h ^ k` for some `h`
+(`PowerBundle.surjective_unitFrame`). By the equivariance, the differential sends the fundamental
+vector field of `Q` to `k` times that of `S`
+(`PowerBundle.mfderiv_unitFrame_rightFundamentalVectorField`), so its image contains the vertical
+vectors of `S`, which are the multiples of this field
+(`exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero`); since the map lies over
+`B`, its image also maps onto the tangent space of `B` (`PowerBundle.surjective_mfderiv_unitFrame`).
+Pulling smooth forms back along it, or along `(q, r) ↦ (unitFrame k q, r)` on the products with
+`ℝ`, is then injective (`PowerBundle.mpullback_unitFrame_injective`,
+`PowerBundle.mpullback_prodMap_unitFrame_id_injective`), by Tau Ceti's
+`SmoothForm.mpullback_injective_of_surjective`. For `k = 0` the map is not surjective: the unit
+vector `[q, 1]` of its frames is then the same for all `q` over `b`.
+
 ## Main definitions
 
 * `SymplecticGeometry.PowerBundle.sphereConnectionFormAt`: the one-form `ξ ↦ ⟪i φ 1, D_k V ξ⟫`
@@ -113,6 +128,12 @@ scaling map, it gives the classes: `sphereScale (unitFrame k q, r) = [q, r]`
   `SymplecticGeometry.PowerBundle.unitFrame_op_smul`,
   `SymplecticGeometry.PowerBundle.sphereScale_unitFrame`: the unit frame map is smooth,
   equivariant with weight `k`, and followed by `sphereScale` gives the classes `[q, r]`.
+* `SymplecticGeometry.PowerBundle.surjective_unitFrame`,
+  `SymplecticGeometry.PowerBundle.surjective_mfderiv_unitFrame`: for `k ≠ 0`, the unit frame map
+  is a surjective submersion.
+* `SymplecticGeometry.PowerBundle.mpullback_unitFrame_injective`,
+  `SymplecticGeometry.PowerBundle.mpullback_prodMap_unitFrame_id_injective`: for `k ≠ 0`, pulling
+  smooth forms back along it, or along its product with the identity of `ℝ`, is injective.
 
 ## References
 
@@ -678,6 +699,83 @@ theorem contMDiff_unitFrame :
     (AssociatedBundle.contMDiff_chartedMk_left ∞ IB 𝓘(ℝ, PowerModel k) (IG := 𝓡 1) (P := Q)
       (PowerModel.toComplex.symm 1))).contMDiffOn.congr fun q _ ↦
         (AssociatedBundle.homeomorph_symm_chartedMk (q, _)).symm
+
+omit [∀ b, Nonempty (Q b)] in
+/-- **The unit frame map scales the fundamental vector fields by `k`**: its differential sends
+the fundamental vector field of `ξ` at `q` to `k` times the fundamental vector field of `ξ` at
+`unitFrame k q`. -/
+theorem mfderiv_unitFrame_rightFundamentalVectorField (q : ManifoldTotalSpace Circle Q)
+    (ξ : GroupLieAlgebra (𝓡 1) Circle) :
+    mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q
+        (rightFundamentalVectorField (IB.prod (𝓡 1)) ξ q) =
+      (k : ℝ) • rightFundamentalVectorField (IB.prod (𝓡 1)) ξ (unitFrame k q) :=
+  mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow
+    ((contMDiff_unitFrame k).mdifferentiableAt (by simp))
+    (PrincipalBundle.mdifferentiableAt_orbit (n := ∞) (by simp) q 1)
+    (PrincipalBundle.mdifferentiableAt_orbit (n := ∞) (by simp) _ 1)
+    (fun g ↦ unitFrame_op_smul k g q) ξ
+
+variable {k}
+
+/-- **The unit frame map is surjective for `k ≠ 0`.** A unitary frame over `b` is `g • φ` for the
+frame `φ` of any point `p` over `b` and some `g : Circle`; since `k ≠ 0`, `g = h ^ k` for some
+`h : Circle`, and then it is the frame of `p · h`. -/
+theorem surjective_unitFrame (hk : k ≠ 0) : Function.Surjective (unitFrame (Q := Q) k) := by
+  intro φ
+  obtain ⟨⟨b, ψ⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective φ
+  obtain ⟨p⟩ := ‹∀ b, Nonempty (Q b)› b
+  obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq Circleᵐᵒᵖ (unitFrameAt k p) ψ
+  obtain ⟨t, ht⟩ := Circle.exp_surjective g.unop
+  refine ⟨ManifoldTotalSpace.homeomorph Circle Q ⟨b, op (Circle.exp (t / k)) • p⟩, ?_⟩
+  rw [unitFrame_homeomorph, unitFrameAt_op_smul, ← Circle.exp_intCast_mul,
+    mul_div_cancel₀ t (Int.cast_ne_zero.2 hk), ht, op_unop]
+
+omit [∀ b, Nonempty (Q b)] in
+/-- **The unit frame map is a submersion for `k ≠ 0`**: its differential is surjective at every
+point. It lies over the identity of `B`, so its image maps onto the tangent space of `B`, and it
+contains the vertical vectors, since it sends the fundamental vector field of `circleLieGenerator`
+to `k` times that of the frame bundle. -/
+theorem surjective_mfderiv_unitFrame (hk : k ≠ 0) (q : ManifoldTotalSpace Circle Q) :
+    Function.Surjective (mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q) := by
+  intro ξ
+  set pS := ManifoldTotalSpace.projContMDiffMap ∞ Circle
+    (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1)
+  obtain ⟨v, hv⟩ := (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle Q IB
+    (𝓡 1)).surjective_mfderiv (by simp) q (mfderiv (IB.prod (𝓡 1)) IB pS (unitFrame k q) ξ)
+  have hdf := (contMDiff_unitFrame (Q := Q) (IB := IB) k).mdifferentiableAt (x := q) (by simp)
+  rw [← projContMDiffMap_comp_unitFrame k ∞,
+    mfderiv_comp_apply q (ManifoldTotalSpace.mdifferentiable_projContMDiffMap _) hdf] at hv
+  -- `ξ - df v` is vertical, so it is a multiple of the fundamental vector field.
+  obtain ⟨c, hc⟩ := exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero (n := ∞)
+    circleLieGenerator_ne_zero (v := ξ - mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q v)
+    (by rw [map_sub, hv, sub_self])
+  refine ⟨v + (c / k) • rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator q, ?_⟩
+  rw [map_add, _root_.map_smul, mfderiv_unitFrame_rightFundamentalVectorField, smul_smul,
+    div_mul_cancel₀ c (Int.cast_ne_zero.2 hk), ← hc, add_sub_cancel]
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {m : ℕ}
+
+/-- **Pulling forms back along the unit frame map is injective for `k ≠ 0`**, since the map is a
+surjective submersion. -/
+theorem mpullback_unitFrame_injective (hk : k ≠ 0) :
+    Function.Injective (SmoothForm.mpullback (F := F) (k := m) (unitFrame (Q := Q) k)
+      (contMDiff_unitFrame (IB := IB) k)) :=
+  SmoothForm.mpullback_injective_of_surjective _ (surjective_unitFrame hk)
+    (surjective_mfderiv_unitFrame hk)
+
+/-- **Pulling forms back along `(q, r) ↦ (unitFrame k q, r)` is injective for `k ≠ 0`**, from
+the frame bundle times `ℝ` to the total space of `Q` times `ℝ`. -/
+theorem mpullback_prodMap_unitFrame_id_injective (hk : k ≠ 0) :
+    Function.Injective (SmoothForm.mpullback (F := F) (k := m)
+      (I := (IB.prod (𝓡 1)).prod 𝓘(ℝ)) (I' := (IB.prod (𝓡 1)).prod 𝓘(ℝ))
+      (Prod.map (unitFrame (Q := Q) k) (id : ℝ → ℝ))
+      ((contMDiff_unitFrame (IB := IB) k).prodMap contMDiff_id)) := by
+  refine SmoothForm.mpullback_injective_of_surjective _
+    ((surjective_unitFrame hk).prodMap Function.surjective_id) fun x ↦ ?_
+  rw [mfderiv_prodMap ((contMDiff_unitFrame k).mdifferentiableAt (by simp)) mdifferentiableAt_id,
+    mfderiv_id]
+  exact fun w ↦ ⟨(Function.surjInv (surjective_mfderiv_unitFrame hk x.1) w.1, w.2),
+    Prod.ext (Function.surjInv_eq _ _) rfl⟩
 
 end UnitFrame
 

@@ -25,6 +25,15 @@ its fundamental vector field `X_{ξ₁}` that later work on circle actions uses.
   `TauCeti.mulInvariantExp_smul_smul_eq_iff` together with the surjectivity of
   `t ↦ exp (t • ξ₁)`.
 
+For right actions of `Circle`, a map `f` with `f (x · g) = f x · g ^ k` sends the fundamental
+vector field of any `ξ` at `x` to `k` times that at `f x`
+(`SymplecticGeometry.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow`). For `k = 1` this
+is Tau Ceti's `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul`, and the proof follows
+the same chain rule, along the curve `t ↦ x · Circle.exp t`, whose velocity at `0` is the
+fundamental vector field of `circleLieGenerator`
+(`SymplecticGeometry.rightFundamentalVectorField_circleLieGenerator_eq_mfderiv`): `f` sends it to
+the curve `t ↦ f x · Circle.exp (k t)`.
+
 ## Main definitions
 
 * `SymplecticGeometry.circlePeriodOneGenerator`: the generator `ξ₁` of the Lie algebra of `Circle`
@@ -53,6 +62,9 @@ its fundamental vector field `X_{ξ₁}` that later work on circle actions uses.
   flow has period one.
 * `SymplecticGeometry.fixedPoints_circle_eq_setOfPred_fundamentalVectorField_eq_zero`: the fixed
   points of a circle action are the zeros of `X_{ξ₁}`.
+* `SymplecticGeometry.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow`: a map that is
+  equivariant with weight `k` for right circle actions multiplies the fundamental vector fields
+  by `k`.
 
 ## References
 
@@ -175,6 +187,80 @@ theorem periodic_mulInvariantExp_smul_circlePeriodOneGenerator :
   fun t ↦ by
     simp only [mulInvariantExp_smul_circlePeriodOneGenerator, mul_add, mul_one,
       Circle.exp_add_two_pi]
+
+section RightAction
+
+open MulOpposite
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H' M] [MulAction Circleᵐᵒᵖ M]
+  {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E'']
+  {H'' : Type*} [TopologicalSpace H''] {I'' : ModelWithCorners ℝ E'' H''}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace H'' N] [MulAction Circleᵐᵒᵖ N]
+
+/-- For a right action of `Circle` whose orbit map at `x` is differentiable at `1`, the
+fundamental vector field of `circleLieGenerator` at `x` is the velocity at `0` of the curve
+`t ↦ x · Circle.exp t`. -/
+theorem rightFundamentalVectorField_circleLieGenerator_eq_mfderiv {x : M}
+    (horbit : MDifferentiableAt (𝓡 1) I' (fun g : Circle ↦ op g • x) 1) :
+    rightFundamentalVectorField I' circleLieGenerator x =
+      mfderiv 𝓘(ℝ) I' (fun t : ℝ ↦ op (Circle.exp t) • x) 0 1 := by
+  rw [rightFundamentalVectorField_apply, circleLieGenerator_def]
+  exact (mfderiv_comp_apply_of_eq 0 horbit
+    (contMDiff_circleExp.mdifferentiableAt (n := 1) one_ne_zero) Circle.exp_zero 1).symm
+
+/-- **Maps of weight `k` scale the fundamental vector fields by `k`.** Let `Circle` act on the
+right on `M` and on `N`, and let `f : M → N` satisfy `f (x · g) = f x · g ^ k` for every `g`. If
+`f` is differentiable at `x` and the orbit maps of `x` and `f x` are differentiable at `1`, then
+`df_x` sends the fundamental vector field of `ξ` at `x` to `k` times that at `f x`. -/
+theorem mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow {f : M → N} {x : M} {k : ℤ}
+    (hf : MDifferentiableAt I' I'' f x)
+    (horbit : MDifferentiableAt (𝓡 1) I' (fun g : Circle ↦ op g • x) 1)
+    (horbit' : MDifferentiableAt (𝓡 1) I'' (fun g : Circle ↦ op g • f x) 1)
+    (hfx : ∀ g : Circle, f (op g • x) = op (g ^ k) • f x) (ξ : GroupLieAlgebra (𝓡 1) Circle) :
+    mfderiv I' I'' f x (rightFundamentalVectorField I' ξ x) =
+      (k : ℝ) • rightFundamentalVectorField I'' ξ (f x) := by
+  obtain ⟨c, rfl⟩ := exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle
+    circleLieGenerator_ne_zero ξ
+  simp only [rightFundamentalVectorField_smul, Pi.smul_apply, map_smul, smul_comm (k : ℝ) c]
+  congr 1
+  have hexp (t : ℝ) : MDifferentiableAt 𝓘(ℝ) (𝓡 1) Circle.exp t :=
+    contMDiff_circleExp.mdifferentiableAt (n := 1) one_ne_zero
+  have hγ : MDifferentiableAt 𝓘(ℝ) I' (fun t : ℝ ↦ op (Circle.exp t) • x) 0 :=
+    horbit.comp_of_eq (x := 0) (hexp 0) Circle.exp_zero
+  -- Along `t ↦ Circle.exp t`, `f` sends the orbit of `x` to the orbit of `f x` run at speed `k`.
+  have hcomp : (f ∘ fun t : ℝ ↦ op (Circle.exp t) • x) =
+      (fun t : ℝ ↦ op (Circle.exp t) • f x) ∘ fun t : ℝ ↦ (k : ℝ) * t := by
+    funext t
+    simp [hfx]
+  -- The velocity of the orbit of `f x` is read at the point `k * 0`, where the chain rule puts
+  -- it: identifying the tangent spaces at `k * 0` and at `0` by unfolding `k * 0 = 0` in the
+  -- real numbers is too slow for the kernel.
+  have hX (t₀ : ℝ) (ht₀ : t₀ = 0) : rightFundamentalVectorField I'' circleLieGenerator (f x) =
+      mfderiv 𝓘(ℝ) I'' (fun t : ℝ ↦ op (Circle.exp t) • f x) t₀ 1 := by
+    subst ht₀
+    exact rightFundamentalVectorField_circleLieGenerator_eq_mfderiv horbit'
+  have hγ' : MDifferentiableAt 𝓘(ℝ) I'' (fun t : ℝ ↦ op (Circle.exp t) • f x) ((k : ℝ) * 0) :=
+    horbit'.comp_of_eq (x := (k : ℝ) * 0) (hexp _) (by rw [mul_zero, Circle.exp_zero])
+  rw [rightFundamentalVectorField_circleLieGenerator_eq_mfderiv horbit,
+    hX ((k : ℝ) * 0) (mul_zero _),
+    ← mfderiv_comp_apply_of_eq 0 hf hγ (by rw [Circle.exp_zero, op_one, one_smul])]
+  -- The two composites are equal, but their values at `0` only propositionally, so their
+  -- derivatives are compared as vectors of the model space `E''`.
+  have hcomp' : (mfderiv 𝓘(ℝ) I'' (f ∘ fun t : ℝ ↦ op (Circle.exp t) • x) 0 1 : E'') =
+      mfderiv 𝓘(ℝ) I'' ((fun t : ℝ ↦ op (Circle.exp t) • f x) ∘ fun t : ℝ ↦ (k : ℝ) * t) 0 1 := by
+    rw [hcomp]
+  refine hcomp'.trans ?_
+  have hk : mfderiv 𝓘(ℝ) 𝓘(ℝ) (fun t : ℝ ↦ (k : ℝ) * t) 0 1 = (k : ℝ) * 1 := by
+    rw [((hasDerivAt_id' (0 : ℝ)).const_mul (k : ℝ)).hasFDerivAt.hasMFDerivAt.mfderiv]
+    exact ContinuousLinearMap.toSpanSingleton_apply_one (R₁ := ℝ) ((k : ℝ) * 1)
+  rw [mfderiv_comp_apply_of_eq 0 hγ' ((differentiableAt_id.const_mul _).mdifferentiableAt) rfl,
+    hk]
+  exact (mfderiv 𝓘(ℝ) I'' (fun t : ℝ ↦ op (Circle.exp t) • f x) ((k : ℝ) * 0)).map_smul (k : ℝ)
+    (1 : TangentSpace 𝓘(ℝ) ((k : ℝ) * 0))
+
+end RightAction
 
 variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
