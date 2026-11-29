@@ -16,7 +16,8 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Log
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Primitive
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField
-public import TauCeti.Geometry.Symplectic.Manifold.Flat
+public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
+import TauCeti.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
