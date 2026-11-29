@@ -268,7 +268,7 @@ private theorem mul_le_fderiv_normalForm_add_smul_apply_add_smul_of_le (hc : 0 <
   · -- `DN z y` is `(L z)_{i₀}²` up to `‖DN z‖ ε`.
     have he : |D (y - v₀)| ≤ ‖D‖ * ε := by
       rw [← Real.norm_eq_abs]
-      exact (D.le_opNorm _).trans (by gcongr)
+      exact D.le_opNorm_of_le hy
     have : D y = t ^ 2 + D (y - v₀) := by rw [map_sub, hDv₀]; ring
     rw [this]
     linarith [neg_abs_le (D (y - v₀))]
@@ -277,7 +277,7 @@ private theorem mul_le_fderiv_normalForm_add_smul_apply_add_smul_of_le (hc : 0 <
   · -- `μ y` is `1` up to `‖μ‖ ε`.
     have he : |μ (y - v₀)| ≤ ‖μ‖ * ε := by
       rw [← Real.norm_eq_abs]
-      exact (μ.le_opNorm _).trans (by gcongr)
+      exact μ.le_opNorm_of_le hy
     have : μ y = 1 + μ (y - v₀) := by rw [map_sub, hμ]; ring
     rw [this]
     linarith [neg_abs_le (μ (y - v₀))]
