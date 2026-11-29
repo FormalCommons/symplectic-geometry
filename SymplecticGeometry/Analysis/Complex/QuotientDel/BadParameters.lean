@@ -12,8 +12,8 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import TauCeti.Analysis.InnerProductSpace.PiL2
 import TauCeti.Analysis.Complex.Wirtinger.Holder
-import TauCeti.Analysis.InnerProductSpace.Orthonormal.Multilinear
-import Mathlib.Analysis.Calculus.MeanValue
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 
 /-!
@@ -62,8 +62,10 @@ symmetric, with no correction by conjugate derivatives.
   with `3`-jet norm at most `A` and `‖h‖ ≥ A⁻¹`, the norm of `M z` is bounded on the ball and
   `‖M z - M 0‖ ≤ C ‖z‖`, with `C` depending only on `A` and `σ`. Each coefficient of `M z` is a
   polynomial in `z`, `1 / h z`, `∂ᵢh z` and `∂ⱼ∂ᵢh z`; these are bounded on the ball, and move by
-  at most a constant times `‖z‖` from their values at `0` by the mean value inequality
-  (`Convex.norm_image_sub_le_of_norm_fderiv_le`) and the bounds on the next derivative of `h`.
+  at most a constant times `‖z‖` from their values at `0` by the mean value inequality for
+  iterated derivatives (`Convex.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le`) and
+  the bounds on the next derivative of `h`. The operator norm is then bounded through the matrix
+  entries (`ContinuousLinearMap.opNorm_le_of_norm_apply_single_apply_le`).
 
 ## References
 
@@ -449,6 +451,15 @@ private abbrev JetBounded (A : ℝ) (h : EuclideanSpace ℂ σ → ℂ) : Prop :
   ∀ z ∈ ball (0 : EuclideanSpace ℂ σ) 1,
     ContDiffAt ℝ 3 h z ∧ jetNormAt ℝ 3 h z ≤ A ∧ A⁻¹ ≤ ‖h z‖
 
+/-- On the unit ball, `‖D^k h z - D^k h 0‖ ≤ A ‖z‖` for `k < 3`. -/
+private theorem norm_iteratedFDeriv_sub_le (hh : JetBounded A h) {k : ℕ} (hk : k < 3)
+    {z : EuclideanSpace ℂ σ} (hz : z ∈ ball (0 : EuclideanSpace ℂ σ) 1) :
+    ‖iteratedFDeriv ℝ k h z - iteratedFDeriv ℝ k h 0‖ ≤ A * ‖z‖ := by
+  simpa using Convex.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le (convex_ball _ _)
+    (fun y hy ↦ (hh y hy).1.of_le (by exact_mod_cast hk))
+    (fun y hy ↦ (norm_iteratedFDeriv_le_jetNormAt hk h y).trans (hh y hy).2.1)
+    (mem_ball_self one_pos) hz
+
 private theorem isPinned_inv (hA : 1 ≤ A) (hh : JetBounded A h) :
     IsPinned (A ^ 3) fun z ↦ (h z)⁻¹ := by
   have hA₀ : 0 < A := one_pos.trans_le hA
@@ -460,11 +471,9 @@ private theorem isPinned_inv (hA : 1 ≤ A) (hh : JetBounded A h) :
     rw [← norm_pos_iff]
     exact (inv_pos.2 hA₀).trans_le (hh y hy).2.2
   intro z hz
-  have hmv : ‖h z - h 0‖ ≤ A * ‖z - 0‖ :=
-    (convex_ball 0 1).norm_image_sub_le_of_norm_fderiv_le
-      (fun y hy ↦ (hh y hy).1.differentiableAt (by norm_num))
-      (fun y hy ↦ (norm_fderiv_le_jetNormAt (by norm_num) h y).trans (hh y hy).2.1) h₀ hz
-  rw [sub_zero] at hmv
+  have hmv : ‖h z - h 0‖ ≤ A * ‖z‖ := by
+    simpa only [iteratedFDeriv_zero_eq_comp, Function.comp_apply, ← LinearIsometryEquiv.map_sub,
+      LinearIsometryEquiv.norm_map] using norm_iteratedFDeriv_sub_le hh (k := 0) (by norm_num) hz
   refine ⟨(hinv z hz).trans (le_self_pow₀ hA (by norm_num)), ?_⟩
   rw [show (h z)⁻¹ - (h 0)⁻¹ = -(h z - h 0) * ((h z)⁻¹ * (h 0)⁻¹) by
     field_simp [hne z hz, hne 0 h₀]; ring, norm_mul, norm_neg, norm_mul]
@@ -472,30 +481,6 @@ private theorem isPinned_inv (hA : 1 ≤ A) (hh : JetBounded A h) :
         mul_le_mul hmv (mul_le_mul (hinv z hz) (hinv 0 h₀) (norm_nonneg _) hA₀.le)
           (by positivity) (by positivity)
     _ = A ^ 3 * ‖z‖ := by ring
-
-/-- On the unit ball, `‖fderiv ℝ h z - fderiv ℝ h 0‖ ≤ A ‖z‖`. -/
-private theorem norm_fderiv_sub_le (hh : JetBounded A h) {z : EuclideanSpace ℂ σ}
-    (hz : z ∈ ball (0 : EuclideanSpace ℂ σ) 1) : ‖fderiv ℝ h z - fderiv ℝ h 0‖ ≤ A * ‖z‖ := by
-  simpa using (convex_ball (0 : EuclideanSpace ℂ σ) 1).norm_image_sub_le_of_norm_fderiv_le
-    (f := fderiv ℝ h)
-    (fun y hy ↦ ((hh y hy).1.fderiv_right (m := 2) (by norm_num)).differentiableAt (by norm_num))
-    (fun y hy ↦ by
-      rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]
-      exact (norm_iteratedFDeriv_le_jetNormAt (by norm_num) h y).trans (hh y hy).2.1)
-    (mem_ball_self one_pos) hz
-
-/-- On the unit ball, `‖D²h z - D²h 0‖ ≤ A ‖z‖`. -/
-private theorem norm_fderiv_fderiv_sub_le (hh : JetBounded A h) {z : EuclideanSpace ℂ σ}
-    (hz : z ∈ ball (0 : EuclideanSpace ℂ σ) 1) :
-    ‖fderiv ℝ (fderiv ℝ h) z - fderiv ℝ (fderiv ℝ h) 0‖ ≤ A * ‖z‖ := by
-  simpa using (convex_ball (0 : EuclideanSpace ℂ σ) 1).norm_image_sub_le_of_norm_fderiv_le
-    (f := fderiv ℝ (fderiv ℝ h))
-    (fun y hy ↦ (((hh y hy).1.fderiv_right (m := 2) (by norm_num)).fderiv_right (m := 1)
-      (by norm_num)).differentiableAt (by norm_num))
-    (fun y hy ↦ by
-      rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv, norm_iteratedFDeriv_fderiv]
-      exact (norm_iteratedFDeriv_le_jetNormAt le_rfl h y).trans (hh y hy).2.1)
-    (mem_ball_self one_pos) hz
 
 end Pinned
 
@@ -507,7 +492,9 @@ private theorem isPinned_wirtingerDeriv (hh : JetBounded A h) (i : σ) :
     exact (norm_fderiv_le_jetNormAt (by norm_num) h z).trans (hh z hz).2.1
   · refine (norm_wirtingerDeriv_apply_sub_le z 0 _).trans ?_
     rw [PiLp.norm_single, norm_one, mul_one]
-    exact norm_fderiv_sub_le hh hz
+    simpa only [iteratedFDeriv_succ_eq_comp_right, iteratedFDeriv_zero_eq_comp,
+      Function.comp_apply, ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map] using
+      norm_iteratedFDeriv_sub_le hh (k := 1) (by norm_num) hz
 
 private theorem isPinned_wirtingerDeriv_wirtingerDeriv (hh : JetBounded A h) (i j : σ) :
     IsPinned A fun z ↦ wirtingerDeriv (fun y ↦ wirtingerDeriv h y (EuclideanSpace.single i 1)) z
@@ -526,7 +513,9 @@ private theorem isPinned_wirtingerDeriv_wirtingerDeriv (hh : JetBounded A h) (i 
     rw [PiLp.norm_single, norm_one, mul_one]
     refine (norm_fderiv_wirtingerDeriv_apply_sub_le (h2 z hz) (h2 0 h₀) _).trans ?_
     rw [PiLp.norm_single, norm_one, mul_one]
-    exact norm_fderiv_fderiv_sub_le hh hz
+    simpa only [iteratedFDeriv_succ_eq_comp_right, iteratedFDeriv_zero_eq_comp,
+      Function.comp_apply, ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map] using
+      norm_iteratedFDeriv_sub_le hh (k := 2) (by norm_num) hz
 
 omit [DecidableEq σ] in
 /-- The linear coefficients of `w` and the entries of `quadraticPerturbationMatrix w` have norm at
@@ -591,15 +580,8 @@ private theorem norm_le_of_forall_norm_apply_le {E : Type*} [NormedAddCommGroup 
   refine T.opNorm_le_of_unit_norm (by positivity) fun w hw ↦ norm_prod_le_iff.2 ⟨?_, ?_⟩
   · refine (PiLp.norm_le_card_mul_of_norm_apply_le (h₁ w hw)).trans ?_
     nlinarith [mul_nonneg (mul_nonneg hn hn) hc]
-  · refine ((T w).2.opNorm_le_sum_norm_apply_orthonormalBasis
-      (EuclideanSpace.basisFun σ ℂ)).trans ?_
-    calc ∑ j, ‖(T w).2 (EuclideanSpace.basisFun σ ℂ j)‖ ≤ ∑ _j : σ, Fintype.card σ * c :=
-          Finset.sum_le_sum fun j _ ↦ by
-            rw [EuclideanSpace.basisFun_apply]
-            exact PiLp.norm_le_card_mul_of_norm_apply_le (h₂ w hw · j)
-      _ ≤ _ := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-        nlinarith [mul_nonneg hn hc]
+  · refine ((T w).2.opNorm_le_of_norm_apply_single_apply_le (h₂ w hw)).trans ?_
+    nlinarith [mul_nonneg hn hc]
 
 /-- **Bounds on the jet map.** For `1 ≤ A` there is a constant `C`, depending only on `A` and the
 index type `σ`, such that for every `h` that is `C³` on the unit ball of `EuclideanSpace ℂ σ`
