@@ -50,15 +50,6 @@ namespace SymplecticGeometry
 
 variable {χ : ℝ → ℝ → ℝ} {δ N r₀ rₐ : ℝ}
 
-/-- If `χ` is continuous on `[-8 δ, 1] × (δ, ∞)`, then for `δ < r` the glued family at the radius
-`r`, `u ↦ gluedLeafFamily χ u r`, is continuous on `[-64 δ², 1]`. -/
-theorem continuousOn_gluedLeafFamily_apply {r : ℝ} (hδ : 0 ≤ δ)
-    (hcont : ContinuousOn (Function.uncurry χ) (Icc (-8 * δ) 1 ×ˢ Ioi δ)) (hr : δ < r) :
-    ContinuousOn (fun u ↦ gluedLeafFamily χ u r) (Icc (-64 * δ ^ 2) 1) := by
-  refine (hcont.comp ((continuous_signedSqrt.prodMk continuous_const).continuousOn)
-    fun u hu ↦ ⟨signedSqrt_mem_Icc_neg_eight_mul hδ hu, hr⟩).congr fun u hu ↦ ?_
-  simp [gluedLeafFamily_of_le_one hu.2]
-
 /-- **The leaf `u_B`.** Let the leaves `ℓ ∈ [-8 δ, 1]` of `χ` be nondecreasing on
 `[δ, ∞)`, with `χ` continuous on `[-8 δ, 1] × (δ, ∞)` and `1 < χ 1 δ`. Let `δ < rₐ ≤ r₀`,
 `8 ≤ N` and `N * (r₀ + δ) ≤ 1`, and let `u₃ ∈ [-64 δ², 0]` be a leaf of the glued family that is
