@@ -150,7 +150,7 @@ theorem fderiv_gaussianDel_apply (c : ℝ) {f : EuclideanSpace ℂ σ → ℂ} {
     funext y
     rw [gaussianDel_apply, hL]
   have hcL : DifferentiableAt ℝ (fun y ↦ (c : ℂ) * L y) z :=
-    (differentiableAt_const _).mul L.differentiableAt
+    by fun_prop
   rw [← hG.fderiv_piLp_apply, hfun, fderiv_fun_sub hW (hcL.fun_mul hf1), fderiv_fun_mul hcL hf1,
     fderiv_const_mul L.differentiableAt, L.fderiv]
   simp only [sub_apply, add_apply, smul_apply, hL, smul_eq_mul]
