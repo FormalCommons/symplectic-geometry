@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.B
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakFunction
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
+import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
@@ -308,14 +309,10 @@ theorem exists_jetNormAt_flatDbar_reading_div_peakFunction_le (hρ₀ : 0 < ρ�
   obtain ⟨C₀, hC₀0, hC₀⟩ := D.exists_jetNormAt_chartPushforward_sub_le r
   set C' := C₀ * (1 + |R|)
   have hC' : 0 ≤ C' := by positivity
-  have h6 : ∀ᶠ k : ℕ in Filter.atTop, R < (k : ℝ) ^ (1 / 6 : ℝ) :=
-    ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 6)).comp
-      tendsto_natCast_atTop_atTop).eventually_gt_atTop R
-  have hρ : ∀ᶠ k : ℕ in Filter.atTop, R < ρ₀ * √k :=
-    (((Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop
-      hρ₀).eventually_gt_atTop R)
   refine ⟨C * (1 + C'), by positivity, ?_⟩
-  filter_upwards [Filter.eventually_ge_atTop k₀, h6, hρ] with k hk hk6 hkρ x s z hz hf
+  filter_upwards [Filter.eventually_ge_atTop k₀,
+    Real.eventually_lt_rpow R (by norm_num : (0 : ℝ) < 1 / 6), Real.eventually_lt_mul_sqrt R hρ₀]
+    with k hk hk6 hkρ x s z hz hf
   have hzb : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hkρ)
   have hJ : ContDiffAt ℝ r (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) z :=
     (J.contDiffAt_chartPushforward (D.chart k x) (D.ball_subset_target hk x hzb)).of_le
@@ -371,11 +368,9 @@ theorem exists_forall_norm_reading_div_peakFunction_le (hρ₀ : 0 < ρ₀) (B :
   obtain ⟨C₁, hC₁0, hC₁⟩ := exists_jetNormAt_div_peakFunction_le (ι := ι) 1 (11 / 10)
   obtain ⟨C₂, hC₂0, hC₂⟩ :=
     D.exists_jetNormAt_flatDbar_reading_div_peakFunction_le hρ₀ 1 (11 / 10)
-  have h6 : ∀ᶠ k : ℕ in Filter.atTop, (11 / 10 : ℝ) < (k : ℝ) ^ (1 / 6 : ℝ) :=
-    ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 6)).comp
-      tendsto_natCast_atTop_atTop).eventually_gt_atTop (11 / 10 : ℝ)
   refine ⟨max 1 (C₁ * B), le_max_left _ _, 2 * C₂ * B, ?_⟩
-  filter_upwards [h6, hC₂] with k hk6 hk x s hs z hz
+  filter_upwards [Real.eventually_lt_rpow (11 / 10) (by norm_num : (0 : ℝ) < 1 / 6), hC₂]
+    with k hk6 hk x s hs z hz
   obtain ⟨hf, hfB, hdB⟩ := hs z hz
   set f := D.reading k x s
   set q := fun y ↦ f y / peakFunction k y
@@ -458,9 +453,9 @@ theorem eventually_mem_ball_and_mul_le (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 
   have hC : 0 ≤ C := le_max_right _ _
   have hsqrt := Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
   filter_upwards [Filter.eventually_ge_atTop k₀,
-    (hsqrt.const_mul_atTop hρ₀).eventually_gt_atTop 1, hsqrt.eventually_gt_atTop (4 * C),
+    Real.eventually_lt_mul_sqrt 1 hρ₀, hsqrt.eventually_gt_atTop (4 * C),
     hsqrt.eventually_gt_atTop (c' * C * B' / ε)] with k hk hkρ hk4 hkc
-  simp only [Function.comp_apply] at hkρ hk4 hkc
+  simp only [Function.comp_apply] at hk4 hkc
   refine ⟨hk, fun z hz N hN0 hN ↦ ?_⟩
   have hk0 : 0 < √(k : ℝ) := hC.trans_lt (by linarith)
   have hz0 : 0 ≤ ‖z‖ := norm_nonneg _
