@@ -73,39 +73,40 @@ theorem totalDegree_badParameterNumerator_le {ι : Type*} {c : ℂ} {k : σ}
     (hp : ∀ j, (p j).totalDegree ≤ m) (hB : ∀ i j, (B i j).totalDegree ≤ 1)
     (hX : ∀ j, (X j).totalDegree ≤ b) (hw : ∀ e, (w e).totalDegree ≤ 1) (e' : σ ⊕ Sym2 σ) :
     (badParameterNumerator c k D d z zbar p B X w e').totalDegree ≤ b + m + 6 := by
-  have hmul {P Q : MvPolynomial ι ℂ} {i j : ℕ} (hP : P.totalDegree ≤ i)
-      (hQ : Q.totalDegree ≤ j) : (P * Q).totalDegree ≤ i + j :=
-    (totalDegree_mul _ _).trans (add_le_add hP hQ)
   have hsmul {P : MvPolynomial ι ℂ} {i : ℕ} (a : ℂ) (hP : P.totalDegree ≤ i) :
       (a • P).totalDegree ≤ i :=
     (totalDegree_smul_le _ _).trans hP
-  have hite {P : MvPolynomial ι ℂ} {i : ℕ} (q : Prop) [Decidable q] (hP : P.totalDegree ≤ i) :
-      (if q then P else 0).totalDegree ≤ i := by
-    split_ifs
-    exacts [hP, by simp]
   have hA (i j : σ) : (clearedBadParameterHessian k d B X i j).totalDegree ≤ b + 1 := by
     rw [clearedBadParameterHessian_apply]
-    refine (totalDegree_add _ _).trans (max_le (hmul hd (hB i j)) ((totalDegree_add _ _).trans
-      (max_le ((hite _ (hX i)).trans (by omega)) ((hite _ (hX j)).trans (by omega)))))
+    refine (totalDegree_add _ _).trans (max_le (totalDegree_mul_le_of_le hd (hB i j))
+      ((totalDegree_add _ _).trans (max_le ?_ ?_)))
+    · exact (totalDegree_ite_zero_le _ (hX i)).trans (by omega)
+    · exact (totalDegree_ite_zero_le _ (hX j)).trans (by omega)
   have hV (i : σ) :
       (clearedBadParameterTarget c k d z zbar p B X i).totalDegree ≤ b + m + 4 := by
     rw [clearedBadParameterTarget_apply]
-    refine (totalDegree_sub _ _).trans (max_le ((hmul hd (hp i)).trans (by omega))
-      ((totalDegree_sub _ _).trans (max_le ?_ ?_)))
-    · exact totalDegree_finsetSum_le fun j _ ↦ (hmul (hA i j) (hz j)).trans (by omega)
-    · refine hsmul _ ((hmul (hzbar i) (hsmul _ (totalDegree_finsetSum_le (d := b + 3)
-        fun j _ ↦ totalDegree_finsetSum_le fun l _ ↦ ?_))).trans (by omega))
-      exact (hmul (hmul (hA j l) (hz j)) (hz l)).trans (by omega)
+    refine (totalDegree_sub _ _).trans
+      (max_le ((totalDegree_mul_le_of_le hd (hp i)).trans (by omega))
+        ((totalDegree_sub _ _).trans (max_le ?_ ?_)))
+    · exact totalDegree_finsetSum_le fun j _ ↦
+        (totalDegree_mul_le_of_le (hA i j) (hz j)).trans (by omega)
+    · refine hsmul _ ((totalDegree_mul_le_of_le (hzbar i)
+        (hsmul _ (totalDegree_finsetSum_le (d := b + 3)
+          fun j _ ↦ totalDegree_finsetSum_le fun l _ ↦ ?_))).trans (by omega))
+      exact (totalDegree_mul_le_of_le (totalDegree_mul_le_of_le (hA j l) (hz j)) (hz l)).trans
+        (by omega)
   rcases e' with i | e
   · rw [badParameterNumerator_inl]
-    refine (totalDegree_add _ _).trans (max_le ((hmul hD (hV i)).trans (by omega)) ?_)
-    refine hsmul _ ((hmul (hzbar i) (totalDegree_finsetSum_le (d := b + m + 5)
-      fun j _ ↦ (hmul (hz j) (hV j)).trans (by omega))).trans (by omega))
+    refine (totalDegree_add _ _).trans
+      (max_le ((totalDegree_mul_le_of_le hD (hV i)).trans (by omega)) ?_)
+    refine hsmul _ ((totalDegree_mul_le_of_le (hzbar i) (totalDegree_finsetSum_le
+      (d := b + m + 5) fun j _ ↦ (totalDegree_mul_le_of_le (hz j) (hV j)).trans (by omega))).trans
+        (by omega))
   · by_cases h : k ∈ e
     · rw [badParameterNumerator_inr_of_mem _ _ _ _ _ _ _ _ _ h]
-      exact (hmul hD (hX _)).trans (by omega)
+      exact (totalDegree_mul_le_of_le hD (hX _)).trans (by omega)
     · rw [badParameterNumerator_inr_of_notMem _ _ _ _ _ _ _ _ _ h]
-      exact (hmul (hmul hD hd) (hw e)).trans (by omega)
+      exact (totalDegree_mul_le_of_le (totalDegree_mul_le_of_le hD hd) (hw e)).trans (by omega)
 
 namespace BadParameterChartVar
 

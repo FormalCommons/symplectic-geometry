@@ -21,6 +21,8 @@ Facts about the total degree of multivariate polynomials.
   arbitrary ones, possibly in another semiring, does not raise the total degree.
 * `MvPolynomial.totalDegree_addMonoidAlgebra_map_le`: neither does mapping the coefficients along
   an additive monoid homomorphism.
+* `MvPolynomial.totalDegree_mul_le_of_le`, `MvPolynomial.totalDegree_ite_zero_le`: bounds on the
+  total degree of a product and of `if q then P else 0`, from bounds on the factors and on `P`.
 * `MvPolynomial.totalDegree_cramer_apply_le`: the entries of `cramer A b` have total degree at
   most the size of `A` times a bound on the degrees of the entries of `A` and `b`, from Tau
   Ceti's `MvPolynomial.totalDegree_det_le`.
@@ -54,6 +56,19 @@ theorem totalDegree_addMonoidAlgebra_map_le {σ R S : Type*} [CommSemiring R] [C
   simp only [mem_support_iff] at hd ⊢
   exact fun h ↦ hd (by simp [AddMonoidAlgebra.coeff_map, h])
 
+/-- If `P` and `Q` have total degree at most `i` and `j`, then `P * Q` has total degree at most
+`i + j`. -/
+theorem totalDegree_mul_le_of_le {σ R : Type*} [CommSemiring R] {P Q : MvPolynomial σ R}
+    {i j : ℕ} (hP : P.totalDegree ≤ i) (hQ : Q.totalDegree ≤ j) :
+    (P * Q).totalDegree ≤ i + j :=
+  (totalDegree_mul _ _).trans (add_le_add hP hQ)
+
+/-- If `P` has total degree at most `i`, then so has `if q then P else 0`. -/
+theorem totalDegree_ite_zero_le {σ R : Type*} [CommSemiring R] {P : MvPolynomial σ R} {i : ℕ}
+    (q : Prop) [Decidable q] (hP : P.totalDegree ≤ i) :
+    (if q then P else 0).totalDegree ≤ i := by
+  split_ifs
+  exacts [hP, by simp]
 
 /-- If the entries of a square matrix `A` and of a vector `b` of polynomials have total degree at
 most `d`, then each entry of `cramer A b` has total degree at most `d` times the size of `A`. -/
