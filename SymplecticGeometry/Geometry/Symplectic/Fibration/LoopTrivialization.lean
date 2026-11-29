@@ -416,29 +416,13 @@ theorem HasStructureGroup.exists_family_coordChange {G : Subgroup (F ≃ₘ⟮IF
         ψ s ∈ G ∧ ⇑(ψ s) = (A.trivAt b).coordChange (A.trivAt b') (γ s)) ∧
       ContMDiffOn (𝓘(ℝ, ℝ).prod IF) IF ∞ (fun p : ℝ × F ↦ ψ p.1 p.2)
         ((γ ⁻¹' (A.trivAt b').baseSet) ×ˢ univ) := by
-  classical
-  have hmem (s : ℝ) (hs : γ s ∈ (A.trivAt b').baseSet) :=
-    hasStructureGroup_iff.1 hG b b' (γ s) (hγb (mem_range_self s)) hs
-  let ψ : ℝ → F ≃ₘ⟮IF, IF⟯ F := fun s ↦ if hs : γ s ∈ (A.trivAt b').baseSet then
-    (hmem s hs).choose else 1
-  have hψ (s : ℝ) (hs : γ s ∈ (A.trivAt b').baseSet) :
-      ψ s ∈ G ∧ ⇑(ψ s) = (A.trivAt b).coordChange (A.trivAt b') (γ s) := by
-    simp only [ψ, hs, ↓reduceDIte]
-    exact (hmem s hs).choose_spec
-  refine ⟨ψ, hψ, fun p hp ↦ ?_⟩
-  -- Near `p`, the family is the fibre coordinate in `A.trivAt b'` of the chart trivialization.
-  set Φ : ℝ × F → M := fun q ↦ (A.trivAt b).toOpenPartialHomeomorph.symm (γ q.1, q.2)
-  have hΦ : ContMDiff (𝓘(ℝ, ℝ).prod IF) IM ∞ Φ :=
-    (A.trivAt b).contMDiff_symm_comp_prodMap (hA.contMDiffOn_trivAt_symm b) hγ hγb
-  have hprojΦ (q : ℝ × F) : proj (Φ q) = γ q.1 :=
-    (A.trivAt b).proj_symm_apply' (hγb (mem_range_self q.1))
-  have hev : (fun q : ℝ × F ↦ (A.trivAt b' (Φ q)).2) =ᶠ[nhds p] fun q ↦ ψ q.1 q.2 :=
-    Filter.eventually_of_mem (continuous_fst.continuousAt.preimage_mem_nhds
-      (((A.trivAt b').open_baseSet.preimage hγ.continuous).mem_nhds hp.1)) fun q hq ↦ by
-      beta_reduce
-      rw [(hψ q.1 hq).2, Bundle.Trivialization.coordChange]
-  exact (((hA.contMDiffAt_snd_trivAt ((hprojΦ p).symm ▸ hp.1)).comp p (hΦ p)).congr_of_eventuallyEq
-    hev.symm).contMDiffWithinAt
+  obtain ⟨g, hg, hgs, -⟩ :=
+    (hA.isContMDiffCoordChangeMem_trivAt hG b).exists_coe_eq_coordChange_contMDiffOn
+      (hA.isContMDiffCoordChangeMem_trivAt hG b')
+  refine ⟨fun s ↦ g (γ s),
+    fun s hs ↦ ⟨(g (γ s)).property, (hg _ ⟨hγb (mem_range_self s), hs⟩).1⟩, ?_⟩
+  exact hgs.comp ((hγ.comp contMDiff_fst).prodMk contMDiff_snd).contMDiffOn
+    fun q hq ↦ ⟨⟨hγb (mem_range_self _), hq.1⟩, mem_univ _⟩
 
 section Transport
 

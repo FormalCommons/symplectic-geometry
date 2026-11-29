@@ -95,7 +95,7 @@ theorem norm_fderiv_add_smul_sub_sub_apply_le {s₁ s₂ : E → F} {c : E → �
   refine (norm_add_le _ _).trans (add_le_add (norm_add_smul_sub_sub_le_max _ _ _ hc₀ hc₁) ?_)
   rw [norm_smul]
   gcongr
-  exact ((fderiv ℝ c x).le_opNorm w).trans (by gcongr)
+  exact (fderiv ℝ c x).le_of_opNorm_le hL w
 
 /-- The case of `norm_fderiv_add_smul_sub_sub_le` where the scalar function is a cutoff `χ` in a
 linear coordinate `ℓ`: if `0 ≤ χ (ℓ x) ≤ 1` and `|deriv χ (ℓ x)| ≤ L`, then the derivative at `x`
