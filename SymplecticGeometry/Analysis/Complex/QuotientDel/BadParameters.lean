@@ -532,9 +532,8 @@ end Pinned
 private theorem isPinned_wirtingerDeriv (hh : JetBounded A h) (i : σ) :
     IsPinned A fun z ↦ wirtingerDeriv h z (EuclideanSpace.single i 1) := fun z hz ↦ by
   refine ⟨?_, ?_⟩
-  · refine (norm_wirtingerDeriv_apply_le h z _).trans ?_
-    rw [PiLp.norm_single, norm_one, mul_one]
-    exact (norm_fderiv_le_jetNormAt (by norm_num) h z).trans (hh z hz).2.1
+  · exact (norm_wirtingerDeriv_apply_single_le h z i).trans
+      ((norm_fderiv_le_jetNormAt (by norm_num) h z).trans (hh z hz).2.1)
   · refine (norm_wirtingerDeriv_apply_sub_le z 0 _).trans ?_
     rw [PiLp.norm_single, norm_one, mul_one]
     simpa only [iteratedFDeriv_succ_eq_comp_right, iteratedFDeriv_zero_eq_comp,
@@ -548,10 +547,8 @@ private theorem isPinned_wirtingerDeriv_wirtingerDeriv (hh : JetBounded A h) (i 
   have h2 (y) (hy : y ∈ ball (0 : EuclideanSpace ℂ σ) 1) : ContDiffAt ℝ 2 h y :=
     (hh y hy).1.of_le (by norm_num)
   refine ⟨?_, ?_⟩
-  · refine (norm_wirtingerDeriv_apply_le _ z _).trans ?_
-    rw [PiLp.norm_single, norm_one, mul_one]
-    refine ((h2 z hz).norm_fderiv_wirtingerDeriv_apply_le _).trans ?_
-    rw [PiLp.norm_single, norm_one, mul_one]
+  · refine ((h2 z hz).norm_wirtingerDeriv_wirtingerDeriv_apply_le _ _).trans ?_
+    rw [PiLp.norm_single, PiLp.norm_single, norm_one, mul_one, mul_one]
     exact (norm_iteratedFDeriv_le_jetNormAt (by norm_num) h z).trans (hh z hz).2.1
   · refine (norm_wirtingerDeriv_apply_sub_le z 0 _).trans ?_
     rw [PiLp.norm_single, norm_one, mul_one]
@@ -914,8 +911,8 @@ theorem norm_quotientDelJetMapZeroEquiv_symm_le_of_jetNormAt_le {h : EuclideanSp
       EuclideanSpace ℂ (σ ⊕ Sym2 σ) →L[ℂ] EuclideanSpace ℂ (σ ⊕ Sym2 σ))‖ ≤
       3 * Fintype.card (σ ⊕ Sym2 σ) * A := by
   have hD (j : σ) : ‖wirtingerDeriv h 0 (EuclideanSpace.single j 1)‖ ≤ A := by
-    refine (norm_wirtingerDeriv_apply_le h 0 _).trans ?_
-    simpa using (norm_fderiv_le_jetNormAt hr h 0).trans hA
+    exact (norm_wirtingerDeriv_apply_single_le h 0 j).trans
+      ((norm_fderiv_le_jetNormAt hr h 0).trans hA)
   refine (norm_quotientDelJetMapZeroEquiv_symm_le hz hD).trans ?_
   have h0 : ‖h 0‖ + 2 * A ≤ 3 * A := by
     linarith [(norm_le_jetNormAt (𝕜 := ℝ) r h 0).trans hA]

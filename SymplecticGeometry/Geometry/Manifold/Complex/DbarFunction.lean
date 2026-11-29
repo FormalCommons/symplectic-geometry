@@ -63,13 +63,8 @@ theorem dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv
     (ofComplexManifold_apply (E := ℂ) w z).symm ▸
       ((ψ.toOpenPartialHomeomorph_mdifferentiable hn).isPseudoholomorphicAt_symm hw
         (hψ _ (ψ.map_target hw))).mfderiv_apply_commute z
-  have hd (v : ℂ) : fderiv ℝ (f ∘ ψ.symm) w v =
-      mvfderiv I f (ψ.symm w) (mfderiv 𝓘(ℝ, ℂ) I ψ.symm w v) := by
-    -- `ContinuousLinearMap.comp_apply` cannot rewrite here: `v` lives in `ℂ` and not in its type
-    -- synonym `TangentSpace 𝓘(ℝ, ℂ) w`.
-    rw [mvfderiv_apply_eq_mfderiv_apply]
-    exact congrArg (· v) (ψ.fderiv_comp_symm hn f hw)
-  rw [conjWirtingerDeriv_apply, hd, hd, hJ, dbarFunction_apply, ← Complex.coe_smul]
+  rw [conjWirtingerDeriv_apply, ψ.fderiv_comp_symm_apply hn f hw,
+    ψ.fderiv_comp_symm_apply hn f hw, hJ, dbarFunction_apply, ← Complex.coe_smul]
   norm_num
   rfl
 

@@ -128,8 +128,7 @@ theorem image_annulus_subset_compl_iUnion_image (hφ : Pairwise (Disjoint on fun
 open discs. -/
 theorem iUnion_image_norm_le_subset_iUnion_openDisc {ρ : ℝ} (hρ : ρ < 1) :
     ⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ ρ} ⊆ ⋃ i, (φ i).openDisc :=
-  iUnion_mono fun i ↦ image_subset_iff.2 fun _ hz ↦
-    (φ i).apply_mem_openDisc_iff.2 (hz.trans_lt hρ)
+  iUnion_mono fun i ↦ (φ i).image_norm_le_subset_openDisc hρ
 
 /-- If the closed discs are pairwise disjoint, so are the open discs. -/
 theorem pairwise_disjoint_openDisc (hφ : Pairwise (Disjoint on fun i ↦ (φ i).disc)) :
