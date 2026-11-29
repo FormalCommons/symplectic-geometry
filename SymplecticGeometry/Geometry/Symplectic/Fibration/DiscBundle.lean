@@ -392,6 +392,8 @@ def discBundleOpens :
     ((ContinuousFiberNorm.continuous_norm (F := PowerModel k) (E := PowerBundle Q k)).pow 2))
       continuous_const).preimage (ManifoldTotalSpace.homeomorph _ _).symm.continuous
 
+/-- A point of the total space lies in the disc bundle of area `1/k` exactly when `π k ‖v‖² < 1`
+for the vector `v` it represents. -/
 theorem mem_discBundleOpens {x : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)} :
     x ∈ discBundleOpens Q k ↔
       π * k * ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ ^ 2
