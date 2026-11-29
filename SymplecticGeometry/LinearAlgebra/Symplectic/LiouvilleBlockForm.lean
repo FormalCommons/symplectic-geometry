@@ -188,17 +188,12 @@ private theorem sub_mem_sp_and_spectralSubspace_eq_top
     D - (1 / 2 : ℝ) • 1 ∈ LieAlgebra.Symplectic.sp (Fin m) ℝ ∧
       Module.End.spectralSubspace (toLin' (D - (1 / 2 : ℝ) • 1))
         {z | z.re ∈ Set.Ioo (-1 / 2) (1 / 2)} = ⊤ := by
-  have hφ' (a b : StdSpace (Fin m)) : stdForm (Fin m) a b = ω (φ a) (φ b) := by
-    rw [← hφ.apply a b, SymplecticForm.restrict_apply]
   refine ⟨?_, ?_⟩
   · rw [← toEuclideanLin_mem_skewAdjointLieSubalgebra_iff, map_sub, map_smul, toLpLin_one,
-      ← Module.End.one_eq_id, SymplecticForm.sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff,
-      hD]
-    intro v w
-    have h := SymplecticForm.sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff.1 hA
-      (φ v : V) (φ w : V)
-    simpa only [hφ', LinearEquiv.conj_apply_apply, LinearEquiv.symm_symm,
-      LinearEquiv.apply_symm_apply, LinearMap.coe_restrict_apply] using h
+      ← Module.End.one_eq_id, hD]
+    refine hφ.symm.conj_sub_smul_one_mem_skewAdjointLieSubalgebra ?_
+    rw [SymplecticForm.sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff] at hA ⊢
+    exact fun u v => hA u v
   · have h₁ : toLin' (D - (1 / 2 : ℝ) • 1) = (1 : ℝ) • toLin' D + (-1 / 2 : ℝ) • 1 := by
       rw [map_sub, map_smul, toLin'_one, one_smul, Module.End.one_eq_id]
       module
