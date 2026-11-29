@@ -485,8 +485,7 @@ theorem mk_mpullback_eq {γ : ℝ → B} {Φ : ℝ × F → M}
           closedForms IF F k,
         deRhamCohomology.mk IF k ⟨_, hα⟩ = h.fiberClass hfp hA b₀ c p b hb)
     (t : ℝ) :
-    ∃ hαt : SmoothForm.mpullback (fun v ↦ Φ (t, v))
-        (hΦ.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)) α ∈ closedForms IF F k,
+    ∃ hαt : SmoothForm.mpullback (fun v ↦ Φ (t, v)) (hΦ.contMDiff_slice t) α ∈ closedForms IF F k,
       deRhamCohomology.mk IF k ⟨_, hαt⟩ = c := by
   subst hγ₀
   have hb : γ t ∈ (A.trivAt (γ t)).baseSet := A.mem_baseSet_trivAt _
@@ -495,8 +494,7 @@ theorem mk_mpullback_eq {γ : ℝ → B} {Φ : ℝ × F → M}
   set g := hΦ.diffeomorph t (γ t) hb
   obtain ⟨hαb, hcb⟩ := hα (γ t) (γ t) hb
   -- The slice at `t` is the fibre inclusion of the chart at `γ t` after the slice read in it.
-  have hpb : SmoothForm.mpullback (fun v ↦ Φ (t, v))
-      (hΦ.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)) α =
+  have hpb : SmoothForm.mpullback (fun v ↦ Φ (t, v)) (hΦ.contMDiff_slice t) α =
       SmoothForm.mpullback g g.contMDiff (SmoothForm.mpullback j hj α) := by
     rw [← SmoothForm.mpullback_congr (hj.comp g.contMDiff) _
       (hΦ.fiberInclusionMap_comp_diffeomorph t (γ t) hb),
