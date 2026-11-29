@@ -45,11 +45,12 @@ Darboux basis on `(x₂, y₂)`, the form `ω` becomes `stdForm` and `A` becomes
   `N`, `W` and `P`, a basis of `N` and a basis of `P` satisfy the Darboux relations, and `W` is
   symplectic and `ω`-orthogonal to `N` and `P`, then these bases and a Darboux map of `W` give a
   linear symplectomorphism from the standard model onto `V`.
-* `SymplecticGeometry.exists_isSymplectomorphism_conj_eq_symplecticSum`: the block form. There is
-  a linear symplectomorphism `Φ : StdSpace (Fin k ⊕ Fin m) ≃ V` from `stdForm` to `ω` with
-  `Φ⁻¹ A Φ` the map of `symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2) • 1 + B)`, where all
-  eigenvalues of `C` have negative real part and `B ∈ sp` has all eigenvalues of real part in
-  `(-½, ½)`.
+* `SymplecticGeometry.exists_isSymplectomorphism_conj_eq_symplecticSum`: the block form. For `A`
+  in `TauCeti.SymplecticForm.hyperbolicLiouvilleEnds k` of `ω`, with spectral subspace of
+  dimension `2 m` for real part in `(0, 1)`, there is a linear symplectomorphism
+  `Φ : StdSpace (Fin k ⊕ Fin m) ≃ V` from `stdForm` to `ω` with `Φ⁻¹ A Φ` the map of
+  `symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2) • 1 + B)`, where all eigenvalues of `C` have
+  negative real part and `B ∈ sp` has all eigenvalues of real part in `(-½, ½)`.
 * `SymplecticGeometry.hyperbolicLiouvilleMatrices k m`: the set of real matrices `M` whose map on
   `StdSpace (Fin k ⊕ Fin m)` lies in `TauCeti.SymplecticForm.hyperbolicLiouvilleEnds k` of
   `stdForm`: such a field, with spectral subspace of dimension `k` for real part `< 0`.
@@ -218,9 +219,10 @@ private theorem sub_mem_sp_and_spectralSubspace_eq_top
       Module.End.spectralSubspace_restrict_spectralSubspace]
     simp
 
-/-- The block form of a hyperbolic linear Liouville field. Let `A - ½ • 1` lie in the symplectic
-Lie algebra of `ω`, let `A` have no eigenvalue on the imaginary axis, and let its spectral
-subspaces for real part `< 0` and in `(0, 1)` have dimensions `k` and `2 m`. Then there are a
+/-- The block form of a hyperbolic linear Liouville field. Let `A` lie in
+`ω.hyperbolicLiouvilleEnds k`: `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, `A` has no
+eigenvalue on the imaginary axis, and its spectral subspace for real part `< 0` has dimension `k`.
+Let its spectral subspace for real part in `(0, 1)` have dimension `2 m`. Then there are a
 linear symplectomorphism `Φ : StdSpace (Fin k ⊕ Fin m) ≃ V` from `stdForm` to `ω`, a `k × k`
 matrix `C` all of whose eigenvalues have negative real part, and `B ∈ sp(2m)` all of whose
 eigenvalues have real part in `(-½, ½)`, such that `Φ⁻¹ ∘ A ∘ Φ` is the map of the block matrix
@@ -228,9 +230,7 @@ eigenvalues have real part in `(-½, ½)`, such that `Φ⁻¹ ∘ A ∘ Φ` is t
 indexed by `Fin k`, `1 - Cᵀ` on the `y`-coordinates indexed by `Fin k`, and `(1 / 2) • 1 + B` on
 the coordinate pairs indexed by `Fin m`. -/
 theorem exists_isSymplectomorphism_conj_eq_symplecticSum
-    (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm)
-    (hhyp : ∀ (b : ℝ) (v w : V), A v = -b • w → A w = b • v → v = 0 ∧ w = 0) {k m : ℕ}
-    (hk : finrank ℝ (A.spectralSubspace {z | z.re < 0}) = k)
+    {k m : ℕ} (hA : A ∈ ω.hyperbolicLiouvilleEnds k)
     (hm : finrank ℝ (A.spectralSubspace {z | z.re ∈ Set.Ioo 0 1}) = 2 * m) :
     ∃ (Φ : StdSpace (Fin k ⊕ Fin m) ≃ₗ[ℝ] V) (C : Matrix (Fin k) (Fin k) ℝ)
       (B : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) ℝ),
@@ -241,6 +241,7 @@ theorem exists_isSymplectomorphism_conj_eq_symplecticSum
       Φ.symm.conj A =
         toEuclideanLin (symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2 : ℝ) • 1 + B)) := by
   classical
+  obtain ⟨hA, hhyp, hk⟩ := SymplecticForm.mem_hyperbolicLiouvilleEnds_iff.1 hA
   set N := A.spectralSubspace {z | z.re < 0}
   set W := A.spectralSubspace {z | z.re ∈ Set.Ioo 0 1}
   set P := A.spectralSubspace {z | 1 < z.re}
@@ -333,11 +334,11 @@ theorem exists_mem_symplecticGroup_inv_mul_mul_eq_symplecticSum {k m : ℕ}
       B ∈ LieAlgebra.Symplectic.sp (Fin m) ℝ ∧
       Module.End.spectralSubspace (toLin' B) {z | z.re ∈ Set.Ioo (-1 / 2) (1 / 2)} = ⊤ ∧
       S⁻¹ * M * S = symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2 : ℝ) • 1 + B) := by
-  obtain ⟨hskew, hhyp, hk⟩ :=
-    SymplecticForm.mem_hyperbolicLiouvilleEnds_iff.1 (mem_hyperbolicLiouvilleMatrices_iff.1 hM)
-  obtain ⟨m', hm'⟩ := (SymplecticForm.isSymplectic_spectralSubspace_re_mem_Ioo hskew).even_finrank
+  have hA := mem_hyperbolicLiouvilleMatrices_iff.1 hM
+  obtain ⟨m', hm'⟩ := (SymplecticForm.isSymplectic_spectralSubspace_re_mem_Ioo
+    (SymplecticForm.mem_hyperbolicLiouvilleEnds_iff.1 hA).1).even_finrank
   obtain ⟨Φ, C, B, hΦ, hC, hB, hBspec, hconj⟩ :=
-    exists_isSymplectomorphism_conj_eq_symplecticSum hskew hhyp hk (m := m') (by omega)
+    exists_isSymplectomorphism_conj_eq_symplecticSum hA (m := m') (by omega)
   /- The middle part has dimension `2 m`, by the dimension count `2 (k + m') = 2 (k + m)`. -/
   obtain rfl : m' = m := by
     have := Φ.finrank_eq
