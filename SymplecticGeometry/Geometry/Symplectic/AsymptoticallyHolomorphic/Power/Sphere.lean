@@ -352,9 +352,8 @@ theorem isSmoothForm_sphereConnectionFormAt (hα : IsCircleConnectionForm α) :
     (hβ.mpullback_form (hp φ₀) (by rw [htop]))).congr_of_eventuallyEq ?_
   filter_upwards [hx₀'] with φ hφ
   simp only [TotalSpace.mk_inj]
-  refine ContinuousAlternatingMap.ext fun w ↦ ?_
-  have hw : w = ![w 0] := funext fun i ↦ by rw [Matrix.cons_val_fin_one, Subsingleton.elim i 0]
-  rw [hw, sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hφ]
+  refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
+  rw [sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hφ]
   simp only [Pi.add_apply, ContinuousAlternatingMap.add_apply,
     ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero,
     TauCeti.mpullback_apply, Pi.sub_apply,

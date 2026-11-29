@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 
@@ -206,22 +207,21 @@ theorem interior_rescaledField_rescaledForm (hσ : σ.IsClosed)
     RoughForm.interior (rescaledField X h) (rescaledForm σ X h).val =
       (SmoothForm.funSMulₗ h (σ.interiorₗ X)).val := by
   funext x
-  ext v
-  have hv : v = ![v 0] := (FinVec.etaExpand_eq v).symm
-  rw [hv, RoughForm.interior_apply, SmoothForm.coe_funSMulₗ, SmoothTwoForm.coe_interiorₗ,
+  refine ContinuousAlternatingMap.ext_fin_one fun v ↦ ?_
+  rw [RoughForm.interior_apply, SmoothForm.coe_funSMulₗ, SmoothTwoForm.coe_interiorₗ,
     ContinuousAlternatingMap.smul_apply, RoughForm.interior_apply, rescaledField_apply]
-  -- The pair `![c • X x, v 0]`, written so that the formula of the rescaled form applies.
-  rw [show (Matrix.vecCons ((h x / (h x + mvfderiv I h x (X x))) • X x) ![v 0] :
-      Fin 2 → TangentSpace I x) = ![(h x / (h x + mvfderiv I h x (X x))) • X x, v 0] from rfl,
+  -- The pair `![c • X x, v]`, written so that the formula of the rescaled form applies.
+  rw [show (Matrix.vecCons ((h x / (h x + mvfderiv I h x (X x))) • X x) ![v] :
+      Fin 2 → TangentSpace I x) = ![(h x / (h x + mvfderiv I h x (X x))) • X x, v] from rfl,
     rescaledForm_apply_of_isLiouvilleVectorField hσ hX]
   set c := h x / (h x + mvfderiv I h x (X x))
   have hc : c * (h x + mvfderiv I h x (X x)) = h x := div_mul_cancel₀ _ (hne x)
   -- Read the values of `σ` at `x` through its bilinear form, which is linear in each slot.
   simp only [← SmoothBundleForm.eval₂_apply, ← SmoothForm.bilinFormAt_apply, map_smul,
     LinearMap.smul_apply, SmoothForm.isAlt_bilinFormAt σ x (X x), smul_eq_mul]
-  have hB : σ.val x ![X x, v 0] = σ.bilinFormAt x (X x) (v 0) := by
+  have hB : σ.val x ![X x, v] = σ.bilinFormAt x (X x) v := by
     rw [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply]
-  linear_combination σ.bilinFormAt x (X x) (v 0) * hc - h x * hB
+  linear_combination σ.bilinFormAt x (X x) v * hc - h x * hB
 
 /-- **The rescaled field is a Liouville field of the rescaled form**, when `X` is a Liouville
 field of a closed form `σ` and `h + dh(X)` vanishes nowhere. -/
