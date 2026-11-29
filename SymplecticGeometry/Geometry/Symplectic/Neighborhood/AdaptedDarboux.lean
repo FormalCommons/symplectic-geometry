@@ -23,6 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffe
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Topology.Maps.Embedding
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CharacteristicFoliation
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 
 /-!
@@ -217,11 +218,10 @@ private theorem exists_partialDiffeomorph_apply_eq_of_mpullback_eq {H : StdSpace
   set Λ := hH.localInverse
   obtain ⟨O, hOsub, hOo, h0O⟩ := mem_nhds_iff.1 hHpb
   have hOΛ : IsOpen (Λ.source ∩ Λ ⁻¹' O) := Λ.toOpenPartialHomeomorph.isOpen_inter_preimage hOo
-  refine ⟨Λ.restrOpen _ hOΛ, fun x hx v w ↦ ?_, ?_⟩
+  refine ⟨Λ.restrOpen _ hOΛ, restrOpen_darbouxChart hOΛ fun x hx v w ↦ ?_, ?_⟩
   · -- `Λ` pulls `stdForm` back to `σ` at `x`, since `H^* σ = stdForm` at `Λ x`.
-    rw [PartialDiffeomorph.restrOpen_source] at hx
     obtain ⟨hxΛ, -, hxO⟩ := hx
-    rw [PartialDiffeomorph.coe_restrOpen, SmoothBundleForm.eval₂_apply,
+    rw [SmoothBundleForm.eval₂_apply,
       ← hH.mpullback_localInverse_apply_eq (by simp) hxΛ (hOsub hxO),
       mpullback_apply_pair, ← SmoothBundleForm.eval₂_apply]
     exact SymplecticForm.eval₂_constSmooth_mfderiv_eq _ _ x v w
@@ -286,12 +286,10 @@ theorem exists_darbouxChart_inter_range_eq_of_chart (hσ : σ.IsNondegenerate)
     have h := hfe₀.self_of_nhds.2
     rwa [comp_apply, hcs0, map_zero] at h
   replace hUsub : U ⊆ e₀.source := by simpa using hUsub
-  refine ⟨e₀.restrOpen U hUo, ?_, by rwa [PartialDiffeomorph.coe_restrOpen], fun x hx ↦ ?_, ?_⟩
+  refine ⟨e₀.restrOpen U hUo, ?_, by rwa [PartialDiffeomorph.coe_restrOpen],
+    restrOpen_darbouxChart hUo fun x hx ↦ he₀σ x hx.1, ?_⟩
   · rw [PartialDiffeomorph.restrOpen_source]
     exact ⟨hUsub hU0, hU0⟩
-  · rw [PartialDiffeomorph.restrOpen_source] at hx
-    rw [PartialDiffeomorph.coe_restrOpen]
-    exact he₀σ x hx.1
   · rw [PartialDiffeomorph.restrOpen_source, PartialDiffeomorph.coe_restrOpen,
       inter_eq_right.2 hUsub]
     simpa using hU
