@@ -10,8 +10,10 @@ public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import TauCeti.Geometry.Manifold.ContMDiff.Curve
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Topology.PathSpace.CollaredTrans
+public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Basic
 import SymplecticGeometry.Topology.Homotopy.Path
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
+import TauCeti.GroupTheory.Abelianization.Basic
 
 /-!
 # Joining smooth curves end to end
@@ -72,6 +74,9 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
   constant curve.
 * `FundamentalGroup.exists_contMDiff_periodic_rep`: so every element of the fundamental group is
   the class of such a loop.
+* `TauCeti.HurewiczOne.exists_contMDiff_periodic_loopClass_eq`: on a path-connected manifold,
+  so is every class of `H₁(M; ℤ)`, through the Hurewicz isomorphism
+  `TauCeti.HurewiczOne.hurewiczHomologyAddEquiv`.
 -/
 
 public section
@@ -406,3 +411,26 @@ theorem exists_contMDiff_periodic_rep (n : ℕ∞) (g : FundamentalGroup M x) :
   exact ⟨γ, hγ, hγp, q, hq, by rw [← Path.Homotopic.Quotient.eq.2 hpq, hp]⟩
 
 end FundamentalGroup
+
+namespace TauCeti.HurewiczOne
+
+variable {F G : Type*} {M : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  [TopologicalSpace G] {J : ModelWithCorners ℝ F G}
+  [TopologicalSpace M] [ChartedSpace G M] [IsManifold J ∞ M] [BoundarylessManifold J M]
+  [T2Space M] [PathConnectedSpace M]
+
+/-- Every class of the first singular homology group `H₁(M; ℤ)` of a path-connected Hausdorff
+manifold without boundary points is the class of a loop at any given point `x` that agrees on
+`[0, 1]` with a `C^n` `1`-periodic curve. -/
+theorem exists_contMDiff_periodic_loopClass_eq (n : ℕ∞) (x : M)
+    (c : ((singularChains ℤ).obj (TopCat.of M)).homology 1) :
+    ∃ γ : ℝ → M, ContMDiff 𝓘(ℝ, ℝ) J n γ ∧ Periodic γ 1 ∧ ∃ q : Path x x,
+      (∀ t : unitInterval, q t = γ t) ∧
+        H₁AddEquivHomology ℤ (TopCat.of M) (loopClass ℤ q) = c := by
+  obtain ⟨a, rfl⟩ := (hurewiczHomologyAddEquiv (X := TopCat.of M) x (.refl ℤ)).surjective c
+  obtain ⟨g, rfl⟩ := Group.Abelianization.exists_eq_ofMul_of a
+  obtain ⟨γ, hγ, hγp, q, hq, rfl⟩ :=
+    FundamentalGroup.exists_contMDiff_periodic_rep (J := J) n g
+  exact ⟨γ, hγ, hγp, q, hq, (hurewiczHomologyAddEquiv_ofMul_of_mk (X := TopCat.of M) _ q).symm⟩
+
+end TauCeti.HurewiczOne

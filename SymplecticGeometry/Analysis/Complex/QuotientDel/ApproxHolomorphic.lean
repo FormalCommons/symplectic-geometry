@@ -209,9 +209,7 @@ theorem exists_norm_conjWirtingerDeriv_wirtingerDeriv_apply_le (A : ℝ) :
     ?_, ?_, ?_⟩
   · refine ((norm_wirtingerDeriv_apply_single_le h z i).trans ?_).trans hAC
     simpa using hD 1 (by norm_num)
-  · refine ((h2.norm_fderiv_wirtingerDeriv_apply_le _).trans ?_).trans hAC
-    rw [PiLp.norm_single, norm_one, mul_one]
-    exact hD 2 le_rfl
+  · exact ((h2.norm_fderiv_wirtingerDeriv_apply_single_le _).trans (hD 2 le_rfl)).trans hAC
   · refine (norm_conjWirtingerDeriv_wirtingerDeriv_apply_le h2 _ fun k ↦
       (norm_fderiv_le_jetNormAt (by norm_num) _ z).trans (hb z hz k)).trans ?_
     rw [PiLp.norm_single, norm_one, mul_one, mul_comm _ ε, mul_comm _ ε]
@@ -252,17 +250,13 @@ theorem exists_norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le (A
   -- The `k`-th derivative of `y ↦ ∂h(y) eᵢ` is bounded by the `(k + 1)`-th of `h`.
   have hD (k : ℕ) (hk : k ≤ 2) :
       ‖iteratedFDeriv ℝ k (fun y ↦ wirtingerDeriv h y (EuclideanSpace.single i 1)) z‖ ≤ A := by
-    refine ((h3.of_le (by norm_cast; omega)).norm_iteratedFDeriv_wirtingerDeriv_apply_le
-      _).trans ?_
-    rw [PiLp.norm_single, norm_one, mul_one]
-    exact (norm_iteratedFDeriv_le_jetNormAt (by omega) h z).trans hJ
+    exact ((h3.of_le (by norm_cast; omega)).norm_iteratedFDeriv_wirtingerDeriv_apply_single_le
+      i).trans ((norm_iteratedFDeriv_le_jetNormAt (by omega) h z).trans hJ)
   refine ⟨(hu.wirtingerDeriv_apply (m := 1) (by norm_num) _).differentiableAt one_ne_zero,
     ?_, ?_, ?_⟩
   · refine ((norm_wirtingerDeriv_apply_single_le _ z j).trans ?_).trans hAC
     simpa using hD 1 (by norm_num)
-  · refine ((hu.norm_fderiv_wirtingerDeriv_apply_le _).trans ?_).trans hAC
-    rw [PiLp.norm_single, norm_one, mul_one]
-    exact hD 2 le_rfl
+  · exact ((hu.norm_fderiv_wirtingerDeriv_apply_single_le _).trans (hD 2 le_rfl)).trans hAC
   · refine (norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le h3 _ _ fun k ↦
       (norm_iteratedFDeriv_le_jetNormAt le_rfl _ z).trans (hb z hz k)).trans ?_
     rw [PiLp.norm_single, norm_one, mul_one, PiLp.norm_single, norm_one, mul_one,

@@ -273,6 +273,7 @@ theorem IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPar
     IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zero D hg hJ hα hρ₀ hη
       one_pos hs ht
   obtain ⟨ρ₁, hρ₁, hsep⟩ := D.exists_eventually_le_rescaledDist_of_chart_symm_mem hg hρ₀
+    (S := fun k ↦ {a | J.oneZeroPart (powerConnection α k (s k) a) = 0})
     (Z := fun k ↦ {a | J.oneZeroPart (powerConnection α k (s k) a) = 0}) hr (by
       filter_upwards [hU, Filter.eventually_ge_atTop k₀,
         ((D.isAsymptoticallyHolomorphic_def s).1 hs).1, Filter.eventually_ne_atTop 0]

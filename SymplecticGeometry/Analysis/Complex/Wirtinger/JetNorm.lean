@@ -36,9 +36,10 @@ in terms of the jet norms of the `\bar∂` of those maps.
   the `2`-jet norm of `f`.
 * `SymplecticGeometry.norm_conjWirtingerDeriv_single_le_of_jetNormAt_le`: for `f` of class `C³`,
   `\bar∂ⱼ f`, `\bar∂ⱼ ∂ᵢ f` and `\bar∂ₖ ∂ⱼ ∂ᵢ f` are bounded by the `2`-jet norms of the
-  `y ↦ \bar∂f(y) eₖ`; `ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_apply_apply_le` and
-  `ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_apply_le` move the
-  `\bar∂` inside.
+  `y ↦ \bar∂f(y) eₖ`;
+  `ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_apply_single_apply_le` and
+  `ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_single_apply_le` move
+  the `\bar∂` inside.
 
 These two turn a bound on `2`-jets into pointwise bounds on the Wirtinger jet of `f`, as in the
 local transversality step of Giroux's construction.
@@ -135,10 +136,8 @@ theorem norm_wirtingerDeriv_single_le_of_jetNormAt_le {f : EuclideanSpace ℂ σ
   refine ⟨(norm_le_jetNormAt 2 f z).trans hA, fun i ↦ ?_, fun i j ↦ ?_⟩
   · exact (norm_wirtingerDeriv_apply_single_le f z i).trans
       ((norm_fderiv_le_jetNormAt (by norm_num) f z).trans hA)
-  · have h := hf.norm_wirtingerDeriv_wirtingerDeriv_apply_le (EuclideanSpace.single i (1 : ℂ))
-      (EuclideanSpace.single j 1)
-    rw [PiLp.norm_single, PiLp.norm_single, norm_one, mul_one, mul_one] at h
-    exact h.trans ((norm_iteratedFDeriv_le_jetNormAt le_rfl f z).trans hA)
+  · exact (hf.norm_wirtingerDeriv_wirtingerDeriv_apply_single_le i j).trans
+      ((norm_iteratedFDeriv_le_jetNormAt le_rfl f z).trans hA)
 
 /-- At a point `z` where `f : ℂⁿ → ℂ` is real `C³` and each `y ↦ \bar∂ⱼ f(y)` has `2`-jet norm at
 most `ε` at `z`, the derivatives `\bar∂ⱼ f`, `\bar∂ⱼ ∂ᵢ f` and `\bar∂ₖ ∂ⱼ ∂ᵢ f` along the
@@ -153,14 +152,10 @@ theorem norm_conjWirtingerDeriv_single_le_of_jetNormAt_le {f : EuclideanSpace �
         (fun y' ↦ wirtingerDeriv f y' (EuclideanSpace.single i 1)) y
           (EuclideanSpace.single j 1)) z (EuclideanSpace.single k 1)‖ ≤ ε := by
   refine ⟨fun j ↦ (norm_le_jetNormAt 2 _ z).trans (hε j), fun i j ↦ ?_, fun i j k ↦ ?_⟩
-  · have h := ContDiffAt.norm_conjWirtingerDeriv_wirtingerDeriv_apply_apply_le
-      (hf.of_le (by norm_num)) (EuclideanSpace.single i (1 : ℂ)) (EuclideanSpace.single j 1)
-    rw [PiLp.norm_single, norm_one, mul_one] at h
-    exact h.trans ((norm_fderiv_le_jetNormAt (by norm_num) _ z).trans (hε j))
-  · have h := hf.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_apply_le
-      (EuclideanSpace.single i (1 : ℂ)) (EuclideanSpace.single j 1) (EuclideanSpace.single k 1)
-    rw [PiLp.norm_single, PiLp.norm_single, norm_one, mul_one, mul_one] at h
-    exact h.trans ((norm_iteratedFDeriv_le_jetNormAt le_rfl _ z).trans (hε k))
+  · exact ((hf.of_le (by norm_num)).norm_conjWirtingerDeriv_wirtingerDeriv_apply_single_apply_le i
+      _).trans ((norm_fderiv_le_jetNormAt (by norm_num) _ z).trans (hε j))
+  · exact (hf.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_single_apply_le i j
+      _).trans ((norm_iteratedFDeriv_le_jetNormAt le_rfl _ z).trans (hε k))
 
 end EuclideanSpace
 
