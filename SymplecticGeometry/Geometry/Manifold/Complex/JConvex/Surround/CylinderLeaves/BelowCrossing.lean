@@ -40,6 +40,18 @@ The height `R_a u` is at most `R_p u + a` by `le_smoothedMax_right`.
   `c u + P_u`, up to `R_p u + a`, the curve satisfies the criterion over `R` from `R ≥ 40 δ`, by
   `isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_le`.
 
+For the top leaves, where the step `V u` vanishes and `R_a u` is above `b + δ` for some `b > 1`
+(`exists_forall_add_lt_apply`, `CylinderLeaves/BendHeight.lean`, with `b = χ 1 δ`):
+
+* `SymplecticGeometry.one_lt_smoothedMax_sub`: for `a ≤ δ`, the bend starts above `1`,
+  `1 < R_a u - a ≤ R_p u`.
+* `SymplecticGeometry.smoothedMin_cylinderCurve_eq_of_le`: up to `R_p u`, the leaf `ρ u` is the
+  radius `c u` of the cylinder, as `q u = c u` there by
+  `cylinderCurve_eq_of_step_eq_zero_of_eq_zero` and `c u ≤ δ / 32 < δ - w`.
+  `SymplecticGeometry.smoothedMin_cylinderCurve_mem_Ioc_of_le`: so it lies in `(0, δ / 32]` when
+  `0 < c u`; at `u = 1` and `R = 0` this is the radius of the leaf `1`.
+* `SymplecticGeometry.smoothedMin_cylinderCurve_eq_of_mem_Icc`: hence `ρ u = c u` on `[0, 1]`.
+
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
 
@@ -152,6 +164,58 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_le_add {w_Q δ a : ℝ} (hw_Q : 0 
     exact (hdP (by linarith : R - R_p u ≤ a)).trans_eq (hdPa (mem_Ici.2 le_rfl))
   · rw [hdd, hSR]
     exact hddP _
+
+/-! ### The cylinders at the top -/
+
+/-- **The bend starts above `1` at the top.** For `0 < w_R`, `a ≤ δ`, `1 < b` and
+`b + δ < R_a`, the smoothed maximum `smoothedMax w_R R₀ (R_a - a)` is above `1`: it is at least
+`R_a - a > b`. -/
+theorem one_lt_smoothedMax_sub {w_R a δ b R₀ R_a : ℝ} (hw_R : 0 < w_R) (ha : a ≤ δ) (hb : 1 < b)
+    (hR_a : b + δ < R_a) : 1 < smoothedMax w_R R₀ (R_a - a) := by
+  linarith [le_smoothedMax_right hw_R R₀ (R_a - a)]
+
+/-- **The leaf is the cylinder up to `R_p u`.** Let `P` and `S` vanish on `(-∞, 0]`, let the
+step `V u` vanish, and let `c u ≤ δ / 32`, `0 < w ≤ δ / 16` and `0 < w_Q`. At a height
+`R ≤ R_p u` with `R ≤ R_s u`, `0 ≤ Q R` and `δ ≤ g R`, the leaf `smoothedMin w (g R) (q u R)`,
+for the curve `q` of width `w_Q` with the profile `P (R - R_p u) + S (R - R_s u)`, is the radius
+`c u` of the cylinder. -/
+theorem smoothedMin_cylinderCurve_eq_of_le {w_Q w δ : ℝ} (hw_Q : 0 < w_Q) (hw : 0 < w)
+    (hwδ : w ≤ δ / 16) {c V Q P S R_p R_s g : ℝ → ℝ} {u R : ℝ} (hP : EqOn P 0 (Iic 0))
+    (hS : EqOn S 0 (Iic 0)) (hV : V u = 0) (hc : c u ≤ δ / 32) (hR : R ≤ R_p u)
+    (hRs : R ≤ R_s u) (hQ : 0 ≤ Q R) (hg : δ ≤ g R) :
+    smoothedMin w (g R)
+        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) = c u := by
+  rw [cylinderCurve_eq_of_step_eq_zero_of_eq_zero hw_Q c hV
+    (cylinderProfile_eq_zero_of_le hP hS hR hRs) hQ]
+  exact smoothedMin_eq_right hw (by linarith)
+
+/-- **The radius of the cylinder.** Under the hypotheses of `smoothedMin_cylinderCurve_eq_of_le`,
+with `0 < c u`, the leaf `smoothedMin w (g R) (q u R)` lies in `(0, δ / 32]`. -/
+theorem smoothedMin_cylinderCurve_mem_Ioc_of_le {w_Q w δ : ℝ} (hw_Q : 0 < w_Q) (hw : 0 < w)
+    (hwδ : w ≤ δ / 16) {c V Q P S R_p R_s g : ℝ → ℝ} {u R : ℝ} (hP : EqOn P 0 (Iic 0))
+    (hS : EqOn S 0 (Iic 0)) (hV : V u = 0) (hc₀ : 0 < c u) (hc : c u ≤ δ / 32)
+    (hR : R ≤ R_p u) (hRs : R ≤ R_s u) (hQ : 0 ≤ Q R) (hg : δ ≤ g R) :
+    smoothedMin w (g R)
+        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) ∈
+      Ioc 0 (δ / 32) := by
+  rw [smoothedMin_cylinderCurve_eq_of_le hw_Q hw hwδ hP hS hV hc hR hRs hQ hg]
+  exact ⟨hc₀, hc⟩
+
+/-- **The top leaves are cylinders on `[0, 1]`.** Let `P`, `S`, `V`, `c`, `w` and `w_Q` be as in
+`smoothedMin_cylinderCurve_eq_of_le`, and let the bend start at
+`R_p u = smoothedMax w_R (R₀ u) (R_a u - a)`, with `0 < w_R`, `a ≤ δ`, `1 < b` and
+`b + δ < R_a u`. If `1 ≤ R_s u`, and `0 ≤ Q` and `δ ≤ g` on `[0, 1]`, then the leaf
+`smoothedMin w (g R) (q u R)` is the radius `c u` of the cylinder at every `R ∈ [0, 1]`. -/
+theorem smoothedMin_cylinderCurve_eq_of_mem_Icc {w_Q w δ w_R a b : ℝ} (hw_Q : 0 < w_Q)
+    (hw : 0 < w) (hwδ : w ≤ δ / 16) (hw_R : 0 < w_R) (ha : a ≤ δ) (hb : 1 < b)
+    {c V Q P S R₀ R_a R_s g : ℝ → ℝ} {u : ℝ} (hP : EqOn P 0 (Iic 0)) (hS : EqOn S 0 (Iic 0))
+    (hV : V u = 0) (hc : c u ≤ δ / 32) (hR_a : b + δ < R_a u) (hRs : 1 ≤ R_s u)
+    (hQ : ∀ R ∈ Icc (0 : ℝ) 1, 0 ≤ Q R) (hg : ∀ R ∈ Icc (0 : ℝ) 1, δ ≤ g R) :
+    ∀ R ∈ Icc (0 : ℝ) 1, smoothedMin w (g R) (cylinderCurve w_Q c V Q
+      (fun u R ↦ P (R - smoothedMax w_R (R₀ u) (R_a u - a)) + S (R - R_s u)) u R) = c u :=
+  fun R hR ↦ smoothedMin_cylinderCurve_eq_of_le
+    (R_p := fun u ↦ smoothedMax w_R (R₀ u) (R_a u - a)) hw_Q hw hwδ hP hS hV hc
+    (hR.2.trans (one_lt_smoothedMax_sub hw_R ha hb hR_a).le) (hR.2.trans hRs) (hQ R hR) (hg R hR)
 
 end SymplecticGeometry
 
