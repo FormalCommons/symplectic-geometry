@@ -45,8 +45,8 @@ nonincreasing shift `V` of the curve are built from the same cutoff.
   `[u_T, ∞)`.
 * `SymplecticGeometry.exists_cylinderRadius_shift`: for `x₁ < x₂`, `x₁ ≤ x₃ < x₄`, `x₂ < x₅`,
   `0 ≤ h`, `2 h < B ≤ A`, a smooth radius `c` with negative slope, at least `A` on `(-∞, x₁]`,
-  at most `B` on `[x₂, ∞)` and positive on `(-∞, x₅]`, and a smooth nonincreasing shift `V`,
-  `h` on `(-∞, x₃]` and `0` on `[x₄, ∞)`, with `|V'| ≤ -c' / 2`. The radius is
+  at most `B` on `[x₂, ∞)` and positive on `(-∞, x₅]`, and a smooth nonincreasing shift `V` with
+  values in `[0, h]`, `h` on `(-∞, x₃]` and `0` on `[x₄, ∞)`, with `|V'| ≤ -c' / 2`. The radius is
   `c u = μ u + 2 V u + k - ε u` for a cutoff `μ` from `A - B` to `0` on `[x₁, x₂]` and constants
   `k` and `ε > 0`: the term `2 V` makes `c` fall wherever `V` does, twice as fast.
 * `SymplecticGeometry.smoothedMax_sub_eqOn_Iic`: for `R₀ ≥ R_q`, a height `R_a ≤ R_q` on
@@ -178,13 +178,13 @@ theorem exists_cylinderBendRadius {R_q R_T u_V u_T : ℝ} (hR : R_q ≤ R_T) (hu
 open TauCeti in
 /-- For `x₁ < x₂`, `x₁ ≤ x₃ < x₄`, `x₂ < x₅`, `0 ≤ h` and `2 h < B ≤ A` there are smooth functions
 `c` and `V` such that `c` has negative derivative everywhere, `A ≤ c` on `(-∞, x₁]`, `c ≤ B` on
-`[x₂, ∞)` and `0 < c` on `(-∞, x₅]`, while `V` is nonincreasing, `h` on `(-∞, x₃]` and `0` on
-`[x₄, ∞)`, with `|V'| ≤ -c' / 2` everywhere. -/
+`[x₂, ∞)` and `0 < c` on `(-∞, x₅]`, while `V` is nonincreasing with values in `[0, h]`, `h` on
+`(-∞, x₃]` and `0` on `[x₄, ∞)`, with `|V'| ≤ -c' / 2` everywhere. -/
 theorem exists_cylinderRadius_shift {x₁ x₂ x₃ x₄ x₅ h A B : ℝ} (h₁₂ : x₁ < x₂) (h₁₃ : x₁ ≤ x₃)
     (h₃₄ : x₃ < x₄) (h₂₅ : x₂ < x₅) (hh : 0 ≤ h) (hhB : 2 * h < B) (hBA : B ≤ A) :
     ∃ c V : ℝ → ℝ, ContDiff ℝ ∞ c ∧ ContDiff ℝ ∞ V ∧ (∀ u, deriv c u < 0) ∧
       (∀ u ≤ x₁, A ≤ c u) ∧ (∀ u, x₂ ≤ u → c u ≤ B) ∧ (∀ u ≤ x₅, 0 < c u) ∧
-      Antitone V ∧ (∀ u ≤ x₃, V u = h) ∧ (∀ u, x₄ ≤ u → V u = 0) ∧
+      Antitone V ∧ (∀ u, V u ∈ Icc 0 h) ∧ (∀ u ≤ x₃, V u = h) ∧ (∀ u, x₄ ≤ u → V u = 0) ∧
       ∀ u, |deriv V u| ≤ -deriv c u / 2 := by
   obtain ⟨μ, hμ, hμm, hμnn, hμ0, hμv, -⟩ := exists_contDiff_antitone_cutoff h₁₂ (sub_nonneg.2 hBA)
   obtain ⟨V, hV, hVm, hVnn, hV0, hVv, -⟩ := exists_contDiff_antitone_cutoff h₃₄ hh
@@ -207,7 +207,8 @@ theorem exists_cylinderRadius_shift {x₁ x₂ x₃ x₄ x₅ h A B : ℝ} (h₁
   have hVle u : V u ≤ h := by linarith [hVm (min_le_left u x₃), hVv _ (min_le_right u x₃)]
   refine ⟨fun u ↦ μ u + 2 * V u + (k - ε * u), V,
     (hμ.add (contDiff_const.mul hV)).add (contDiff_const.sub (contDiff_const.mul contDiff_id)),
-    hV, fun u ↦ ?_, fun u hu ↦ ?_, fun u hu ↦ ?_, fun u hu ↦ ?_, hVm, hVv, hV0, fun u ↦ ?_⟩
+    hV, fun u ↦ ?_, fun u hu ↦ ?_, fun u hu ↦ ?_, fun u hu ↦ ?_, hVm, fun u ↦ ⟨hVnn u, hVle u⟩, hVv,
+    hV0, fun u ↦ ?_⟩
   · rw [(hd u).deriv]
     linarith [hμd u, hVd u]
   · simp only [hμv u hu, hVv u (hu.trans h₁₃)]

@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap
 public import TauCeti.Geometry.Symplectic.StandardCompatible
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
 # A moment map read in a symplectic chart
@@ -55,11 +56,7 @@ theorem fderiv_comp_symm_apply (h : σ.IsMomentMap a μ)
   -- `chart (chart.symm z)` where one at `z` is expected, so only the left side is rewritten.
   conv_lhs => erw [chart.right_inv hz]
   set u := mfderiv 𝓘(ℝ, V × V) I' chart.symm z w
-  have h1 := (mvfderiv_eq_fderiv_apply (𝕜 := ℝ) ((fun x ↦ μ x Z) ∘ chart.symm) z w).symm
-  have h2 := mvfderiv_apply_eq_mfderiv_apply (𝕜 := ℝ) (I := 𝓘(ℝ, V × V))
-    ((fun x ↦ μ x Z) ∘ chart.symm) z w
-  have h3 := mfderiv_comp_apply_of_eq z (h.mdifferentiableAt Z _)
-    (chart.symm.mdifferentiableAt (by simp) hz) rfl w
+  have h1 := congrArg (· w) (chart.fderiv_comp_symm (by simp) (fun x ↦ μ x Z) hz)
   have h4 := mvfderiv_apply_eq_mfderiv_apply (𝕜 := ℝ) (I := I') (fun x ↦ μ x Z) (chart.symm z) u
   have h5 := h.eval₂_apply Z (chart.symm z) u
   have h6 := hform (a Z (chart.symm z)) u
@@ -67,7 +64,7 @@ theorem fderiv_comp_symm_apply (h : σ.IsMomentMap a μ)
     rw [mvfderiv_apply_eq_mfderiv_apply]
     exact chart.mfderiv_apply_mfderiv_symm_apply (by simp) hz w
   rw [h7, mvfderiv_apply_eq_mfderiv_apply] at h6
-  exact h1.trans (h2.trans (h3.trans (h4.symm.trans (h5.symm.trans h6))))
+  exact h1.trans (h4.symm.trans (h5.symm.trans h6))
 
 end TauCeti.SmoothTwoForm.IsMomentMap
 

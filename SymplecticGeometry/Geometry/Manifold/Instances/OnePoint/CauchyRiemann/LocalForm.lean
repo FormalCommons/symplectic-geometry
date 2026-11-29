@@ -362,8 +362,6 @@ theorem exists_conjWirtingerDeriv_apply_one_eq_mul_of_mem_twistOneKernel
     hv.differentiableOn (by simp), fun w hw ↦ ?_⟩
   set p := ψ.symm w
   set u := mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ψ.symm w (1 : ℂ)
-  have hpd : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ p :=
-    (hφ.contMDiffAt ((chartAt ℂ y).open_source.mem_nhds hw.2)).mdifferentiableAt (by simp)
   have h0 := congrArg (fun L ↦ L u) (congrFun hsm.2 p)
   beta_reduce at h0
   rw [twistOneDelBar_eq_symmL_comp_dbarFunction_add_smul hw.2
@@ -377,7 +375,7 @@ theorem exists_conjWirtingerDeriv_apply_one_eq_mul_of_mem_twistOneKernel
     smul_apply, Pi.zero_apply, zero_apply] at h0
   rw [OnePoint.twistCore_localTriv_symmL_apply hw.2, hcoord] at h0
   have hB := SmoothAlmostComplexStructure.dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv
-    J hψ hw.1 hpd 1
+    J hψ hw.1 φ 1
   simp only [φ, Function.comp_def] at hB
   set d : ℂ := J.dbarFunction (fun p ↦ (e ⟨p, s p⟩).2) p u
   set D : ℂ := twistOneDelBar J (e.localFrame Complex.basisOneI 0) p u
