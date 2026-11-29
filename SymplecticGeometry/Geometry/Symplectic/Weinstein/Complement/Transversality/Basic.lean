@@ -66,13 +66,13 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   `e_i` (`SymplecticGeometry.norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single`).
 * `SymplecticGeometry.RescaledUnitaryCharts.delTransversalityQuantity`: for
   `u = D.delReading k x s`, the larger of `‖u 0‖` and the reciprocal of the least norm of a right
-  inverse of `fderiv ℝ u 0` (`ContinuousLinearMap.rightInverseNorm`), and
+  inverse of `fderiv ℝ u 0` (`ContinuousLinearMap.maxNormInvRightInverseNorm`), and
   `SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseDel η s`: for `k` large, `η` is at
   most this quantity at every point.
 * `SymplecticGeometry.RescaledUnitaryCharts.le_delTransversalityQuantity_iff`: for `ι` nonempty,
   `η` is at most the quantity exactly when `‖u 0‖ < η` forces
   `η * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖` for every `v`, since source and target have the same real
-  dimension (`ContinuousLinearMap.le_max_inv_rightInverseNorm_iff`). So real
+  dimension (`ContinuousLinearMap.le_maxNormInvRightInverseNorm_iff`). So real
   transversality of `u` at `0` (`SymplecticGeometry.IsRealTransverseOn`) bounds the quantity
   below:
   `SymplecticGeometry.RescaledUnitaryCharts.le_delTransversalityQuantity_of_isRealTransverseOn`.
@@ -85,8 +85,9 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   adding `t` to `s` changes the quantity at `x` by at most `C * D.jetNorm k 2 t x`, for a
   constant `C` independent of `k`, `x` and the sections. The value and the derivative at `0` of
   the reading of `∂ t` are bounded by its `1`-jet norm there, hence by the `2`-jet norm of the
-  reading of `t` (`exists_jetNormAt_delReading_le`), and the reciprocal of the right inverse norm
-  is `1`-Lipschitz (`ContinuousLinearMap.abs_inv_rightInverseNorm_add_sub_le`). The proof follows
+  reading of `t` (`exists_jetNormAt_delReading_le`), and the quantity moves by at most the larger
+  of the changes of the value and the map
+  (`ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le`). The proof follows
   `SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`.
   So the predicate survives perturbations small in `C²`:
   `SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverseDel_add_of_jetNorm_le`.
@@ -392,47 +393,45 @@ theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 /-! ### The transversality quantity of `∂ s` -/
 
 /-- The **transversality quantity of `∂ s`** at `x`, read in the chart and the frame centred at
-`x`: `max ‖u 0‖ (rightInverseNorm (fderiv ℝ u 0))⁻¹` for `u = D.delReading k x s`, where
-`ContinuousLinearMap.rightInverseNorm` is the least norm of a right inverse, and its reciprocal
-is `0` when the derivative is not onto.
+`x`: `max ‖u 0‖ (rightInverseNorm (fderiv ℝ u 0))⁻¹` for `u = D.delReading k x s`
+(`ContinuousLinearMap.maxNormInvRightInverseNorm`), where
+`ContinuousLinearMap.rightInverseNorm` is the least norm of a right inverse, and its reciprocal is
+`0` when the derivative is not onto.
 
 The reciprocal is also `0` when `ι` is empty, since then `0` is a right inverse of the zero map
 between zero spaces: the quantity is then `0` (`delTransversalityQuantity_of_isEmpty`), and
 `le_delTransversalityQuantity_iff` takes `[Nonempty ι]`. -/
 noncomputable def delTransversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) : ℝ :=
-  max ‖D.delReading k x s 0‖
-    (ContinuousLinearMap.rightInverseNorm (fderiv ℝ (D.delReading k x s) 0))⁻¹
+  ContinuousLinearMap.maxNormInvRightInverseNorm (D.delReading k x s 0)
+    (fderiv ℝ (D.delReading k x s) 0)
 
 theorem delTransversalityQuantity_def (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
     D.delTransversalityQuantity k s x =
-      max ‖D.delReading k x s 0‖
-        (ContinuousLinearMap.rightInverseNorm (fderiv ℝ (D.delReading k x s) 0))⁻¹ :=
+      ContinuousLinearMap.maxNormInvRightInverseNorm (D.delReading k x s 0)
+        (fderiv ℝ (D.delReading k x s) 0) :=
   (rfl)
 
 /-- The norm of the reading of `∂ s` at the centre is at most the transversality quantity. -/
 theorem norm_le_delTransversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
-    ‖D.delReading k x s 0‖ ≤ D.delTransversalityQuantity k s x := by
-  rw [delTransversalityQuantity_def]
-  exact le_max_left _ _
+    ‖D.delReading k x s 0‖ ≤ D.delTransversalityQuantity k s x :=
+  ContinuousLinearMap.norm_le_maxNormInvRightInverseNorm _ _
 
 /-- The reciprocal of the least norm of a right inverse of the derivative at the centre of the
 reading of `∂ s` is at most the transversality quantity. -/
 theorem inv_rightInverseNorm_le_delTransversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y)
     (x : M) :
     (ContinuousLinearMap.rightInverseNorm (fderiv ℝ (D.delReading k x s) 0))⁻¹ ≤
-      D.delTransversalityQuantity k s x := by
-  rw [delTransversalityQuantity_def]
-  exact le_max_right _ _
+      D.delTransversalityQuantity k s x :=
+  ContinuousLinearMap.inv_rightInverseNorm_le_maxNormInvRightInverseNorm _ _
 
 theorem delTransversalityQuantity_nonneg (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
     0 ≤ D.delTransversalityQuantity k s x :=
-  (norm_nonneg _).trans (D.norm_le_delTransversalityQuantity k s x)
+  ContinuousLinearMap.maxNormInvRightInverseNorm_nonneg _ _
 
 /-- In dimension zero the transversality quantity of `∂ s` is `0`. -/
 theorem delTransversalityQuantity_of_isEmpty [IsEmpty ι] (k : ℕ) (s : Π y, PowerBundle P k y)
-    (x : M) : D.delTransversalityQuantity k s x = 0 := by
-  rw [delTransversalityQuantity_def, Subsingleton.elim (D.delReading k x s 0) 0, norm_zero,
-    ContinuousLinearMap.rightInverseNorm_eq_zero_of_subsingleton, inv_zero, max_self]
+    (x : M) : D.delTransversalityQuantity k s x = 0 :=
+  ContinuousLinearMap.maxNormInvRightInverseNorm_of_subsingleton _ _
 
 /-- **The transversality quantity of `∂ s` and lower bounds.** For `ι` nonempty, `η` is at
 most the transversality quantity of `∂ s` at `x` exactly when, if the reading
@@ -442,9 +441,9 @@ theorem le_delTransversalityQuantity_iff [Nonempty ι] {η : ℝ} (k : ℕ)
     (s : Π y, PowerBundle P k y) (x : M) :
     η ≤ D.delTransversalityQuantity k s x ↔
       (‖D.delReading k x s 0‖ < η →
-        ∀ v, η * ‖v‖ ≤ ‖fderiv ℝ (D.delReading k x s) 0 v‖) := by
-  rw [delTransversalityQuantity_def, ContinuousLinearMap.le_max_inv_rightInverseNorm_iff
-    (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm]
+        ∀ v, η * ‖v‖ ≤ ‖fderiv ℝ (D.delReading k x s) 0 v‖) :=
+  ContinuousLinearMap.le_maxNormInvRightInverseNorm_iff
+    (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm
 
 /-- **Real transversality bounds the transversality quantity of `∂ s`.** For `ι` nonempty, if
 the reading of `∂ s` in the chart centred at `x` is real transverse to `0` with
@@ -520,12 +519,8 @@ theorem exists_abs_delTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless]
     rwa [norm_zero, add_zero, one_pow, mul_one, ← jetNorm_def] at h
   rw [delTransversalityQuantity_def, delTransversalityQuantity_def, hadd.eq_of_nhds,
     hadd.fderiv_eq, Pi.add_apply, fderiv_add hus hut]
-  refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le ?_ ?_)
-  · refine (abs_norm_sub_norm_le _ _).trans ?_
-    rw [add_sub_cancel_left]
-    exact (norm_le_jetNormAt 1 _ _).trans hJ
-  · exact (ContinuousLinearMap.abs_inv_rightInverseNorm_add_sub_le _ _).trans
-      ((norm_fderiv_le_jetNormAt le_rfl _ _).trans hJ)
+  exact (ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le _ _ _ _).trans
+    (max_le ((norm_le_jetNormAt 1 _ _).trans hJ) ((norm_fderiv_le_jetNormAt le_rfl _ _).trans hJ))
 
 /-- **Adding a section small in `C²` keeps uniform transversality in the sense of `∂`.** On a
 boundaryless manifold with `ρ₀ > 0`, there is a constant `C ≥ 0` such that, whenever `s` is
