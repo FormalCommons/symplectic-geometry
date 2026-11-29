@@ -581,18 +581,12 @@ theorem unitFrameAt_def (p : Q b) :
   (rfl)
 
 omit [∀ b, Nonempty (Q b)] in
-/-- The class `[p, 1]` in the fibre of `PowerBundle Q k` is nonzero. -/
-theorem mk_one_ne_zero (p : Q b) :
-    (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k b) ≠ 0 :=
-  norm_ne_zero_iff.1 (by simp)
-
-omit [∀ b, Nonempty (Q b)] in
 /-- The frame `unitFrameAt k p` sends `z` to the class `[p, z]`. -/
 @[simp]
 theorem frame_unitFrameAt (p : Q b) (z : ℂ) :
     (unitFrameAt k p).frame z = AssociatedBundle.mk Circle p (PowerModel.toComplex.symm z) := by
   rw [unitFrameAt_def,
-    Bundle.frame_normalizedFrame_apply_of_norm_eq_one (by simp [AssociatedBundle.norm_mk]),
+    Bundle.frame_normalizedFrame_apply_of_norm_eq_one (by simp),
     ← AssociatedBundle.mk_smul_scalar, ← _root_.map_smul, smul_eq_mul, mul_one]
 
 omit [∀ b, Nonempty (Q b)] in
@@ -602,7 +596,7 @@ theorem unitFrameAt_op_smul (p : Q b) (g : Circle) :
     unitFrameAt k (op g • p) = op (g ^ k) • unitFrameAt k p := by
   rw [unitFrameAt_def, mk_op_smul, ← Circle.coe_zpow, Bundle.normalizedFrame_circle_smul,
     unitFrameAt_def]
-  exact mk_one_ne_zero k p
+  exact mk_one_ne_zero p
 
 /-- The **unit frame map** from the total space of `Q` to the bundle `S` of unitary frames of
 `PowerBundle Q k`: a point `q` over `b` goes to the frame `z ↦ [q, z]` of the fibre over `b`
@@ -679,7 +673,7 @@ unitary frames of `PowerBundle Q k`. -/
 theorem contMDiff_unitFrame :
     ContMDiff (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) ∞ (unitFrame (Q := Q) k) := by
   rw [← contMDiffOn_univ, unitFrame_def, ManifoldTotalSpace.fiberwiseMap_eq]
-  refine Bundle.contMDiffOn_normalizedFrame isOpen_univ ?_ fun q _ ↦ mk_one_ne_zero k _
+  refine Bundle.contMDiffOn_normalizedFrame isOpen_univ ?_ fun q _ ↦ mk_one_ne_zero _
   exact ((ManifoldTotalSpace.contMDiff_homeomorph_symm _ _ _ _).comp
     (AssociatedBundle.contMDiff_chartedMk_left ∞ IB 𝓘(ℝ, PowerModel k) (IG := 𝓡 1) (P := Q)
       (PowerModel.toComplex.symm 1))).contMDiffOn.congr fun q _ ↦
