@@ -251,6 +251,10 @@ instance : Zero ball :=
 theorem coe_zero : ((0 : ball) : ℂ) = 0 :=
   (rfl)
 
+@[simp]
+theorem mk_zero (h : (0 : ℂ) ∈ ball) : (⟨0, h⟩ : ball) = 0 :=
+  (rfl)
+
 theorem conj_mem_ball {z : ℂ} (hz : z ∈ ball) : conj z ∈ ball := by
   simpa using hz
 
@@ -809,70 +813,76 @@ theorem ofReal_mul_mem_ball {r : ℝ} (hr : 0 ≤ r) (hr1 : r ≤ 1) (z : ball) 
 
 /-- The coordinate disc `z ↦ φ (r z)`, for `0 < r ≤ 1`: its closed and open discs are the images
 under `φ` of those of radius `r` (`disc_scale`, `openDisc_scale`). -/
-def scale {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) : CoordinateDisc o :=
+def scale (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) : CoordinateDisc o :=
   φ.comp (affineBall 0 fun z ↦ by simpa using ofReal_mul_mem_ball hr.le hr1 z)
     (isOpenEmbedding_affineBall _ _ hr.ne')
     (comap_affineBall_complexHomologicalOrientation _ _ hr.ne')
 
-theorem scale_apply {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) (z : ball) :
-    φ.scale hr hr1 z = φ ⟨r * z, ofReal_mul_mem_ball hr.le hr1 z⟩ := by
+@[simp]
+theorem scale_apply (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) (z : ball) :
+    φ.scale r hr hr1 z = φ ⟨r * z, ofReal_mul_mem_ball hr.le hr1 z⟩ := by
   rw [scale, comp_apply]
   congr 1
   ext
   rw [coe_affineBall_apply, zero_add]
 
-@[simp]
-theorem scale_apply_zero {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) : φ.scale hr hr1 0 = φ 0 := by
-  rw [scale_apply]
-  congr 1
-  ext
-  simp
-
-/-- The image under `φ.scale` of a set of points of the ball given by a condition on their norm,
-which holds only for norms at most `1`, is the image under `φ` of the points `w` whose norm
-divided by `r` satisfies it. -/
-theorem image_scale_setOf_norm {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) (p : ℝ → Prop)
-    (hp : ∀ t, p t → t ≤ 1) :
-    φ.scale hr hr1 '' {z | p ‖(z : ℂ)‖} = φ '' {w | p (‖(w : ℂ)‖ / r)} := by
-  have hn : ∀ w : ℂ, ‖(r : ℂ) * w‖ = r * ‖w‖ := fun w ↦ by
-    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr.le]
+/-- For `ρ < 2`, the image under `φ.scale r` of the points of norm at most `ρ` is the image
+under `φ` of the points of norm at most `r * ρ`. -/
+theorem image_scale_setOf_norm_le (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) {ρ : ℝ} (hρ : ρ < 2) :
+    φ.scale r hr hr1 '' {z | ‖(z : ℂ)‖ ≤ ρ} = φ '' {w | ‖(w : ℂ)‖ ≤ r * ρ} := by
   ext x
   constructor
   · rintro ⟨z, hz, rfl⟩
-    refine ⟨⟨r * z, ofReal_mul_mem_ball hr.le hr1 z⟩, ?_, (φ.scale_apply hr hr1 z).symm⟩
-    simpa only [Set.mem_ofPred_eq, hn, mul_div_cancel_left₀ _ hr.ne'] using hz
+    refine ⟨_, ?_, (φ.scale_apply r hr hr1 z).symm⟩
+    simpa [abs_of_pos hr] using mul_le_mul_of_nonneg_left hz hr.le
   · rintro ⟨w, hw, rfl⟩
-    have h : ‖(w : ℂ) / r‖ = ‖(w : ℂ)‖ / r := by
-      rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hr.le]
-    refine ⟨⟨(w : ℂ) / r, mem_ball_of_norm_le_one (h ▸ hp _ hw)⟩,
-      by simpa only [Set.mem_ofPred_eq, h] using hw, ?_⟩
+    have h : ‖(w : ℂ) / r‖ ≤ ρ := by
+      rwa [norm_div, Complex.norm_real, Real.norm_of_nonneg hr.le, div_le_iff₀' hr]
+    refine ⟨⟨(w : ℂ) / r, mem_ball_iff.2 (h.trans_lt hρ)⟩, h, ?_⟩
     rw [scale_apply]
     congr 1
     ext
     exact mul_div_cancel₀ _ (Complex.ofReal_ne_zero.2 hr.ne')
 
-/-- The closed disc of `φ.scale` is the image under `φ` of the closed disc of radius `r`. -/
-theorem disc_scale {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
-    (φ.scale hr hr1).disc = φ '' {z | ‖(z : ℂ)‖ ≤ r} := by
-  rw [disc_def, image_scale_setOf_norm φ hr hr1 (· ≤ 1) fun _ ↦ id]
-  simp only [div_le_one hr]
+/-- For `ρ ≤ 2`, the image under `φ.scale r` of the points of norm less than `ρ` is the image
+under `φ` of the points of norm less than `r * ρ`. -/
+theorem image_scale_setOf_norm_lt (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) {ρ : ℝ} (hρ : ρ ≤ 2) :
+    φ.scale r hr hr1 '' {z | ‖(z : ℂ)‖ < ρ} = φ '' {w | ‖(w : ℂ)‖ < r * ρ} := by
+  ext x
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    refine ⟨_, ?_, (φ.scale_apply r hr hr1 z).symm⟩
+    simpa [abs_of_pos hr] using mul_lt_mul_of_pos_left hz hr
+  · rintro ⟨w, hw, rfl⟩
+    have h : ‖(w : ℂ) / r‖ < ρ := by
+      rwa [norm_div, Complex.norm_real, Real.norm_of_nonneg hr.le, div_lt_iff₀' hr]
+    refine ⟨⟨(w : ℂ) / r, mem_ball_iff.2 (h.trans_le hρ)⟩, h, ?_⟩
+    rw [scale_apply]
+    congr 1
+    ext
+    exact mul_div_cancel₀ _ (Complex.ofReal_ne_zero.2 hr.ne')
 
-/-- The open disc of `φ.scale` is the image under `φ` of the open disc of radius `r`. -/
-theorem openDisc_scale {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
-    (φ.scale hr hr1).openDisc = φ '' {z | ‖(z : ℂ)‖ < r} := by
-  rw [openDisc_def, image_scale_setOf_norm φ hr hr1 (· < 1) fun _ ↦ le_of_lt]
-  simp only [div_lt_one hr]
+/-- The closed disc of `φ.scale r` is the image under `φ` of the closed disc of radius `r`. -/
+theorem disc_scale (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) :
+    (φ.scale r hr hr1).disc = φ '' {z | ‖(z : ℂ)‖ ≤ r} := by
+  rw [disc_def, image_scale_setOf_norm_le φ r hr hr1 one_lt_two, mul_one]
 
-/-- For `r < 1`, the closed disc of `φ.scale` lies in the open disc of `φ`. -/
-theorem disc_scale_subset_openDisc {r : ℝ} (hr : 0 < r) (hr1 : r < 1) :
-    (φ.scale hr hr1.le).disc ⊆ φ.openDisc := by
+/-- The open disc of `φ.scale r` is the image under `φ` of the open disc of radius `r`. -/
+theorem openDisc_scale (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) :
+    (φ.scale r hr hr1).openDisc = φ '' {z | ‖(z : ℂ)‖ < r} := by
+  rw [openDisc_def, image_scale_setOf_norm_lt φ r hr hr1 one_le_two, mul_one]
+
+/-- For `r < 1`, the closed disc of `φ.scale r` lies in the open disc of `φ`. -/
+theorem disc_scale_subset_openDisc (r : ℝ) (hr : 0 < r) (hr1 : r < 1) :
+    (φ.scale r hr hr1.le).disc ⊆ φ.openDisc := by
   rw [disc_scale, openDisc_def]
   exact Set.image_mono fun _ hz ↦ lt_of_le_of_lt hz hr1
 
-/-- The angular coordinate of `φ` at the point `ζ` of the boundary circle of `φ.scale` is `ζ`. -/
+/-- The angular coordinate of `φ` at the point `ζ` of the boundary circle of `φ.scale r` is
+`ζ`. -/
 @[simp]
-theorem phase_boundaryCircle_scale {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) (ζ : Circle) :
-    φ.phase ((φ.scale hr hr1).boundaryCircle ζ) = ζ := by
+theorem phase_boundaryCircle_scale (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) (ζ : Circle) :
+    φ.phase ((φ.scale r hr hr1).boundaryCircle ζ) = ζ := by
   rw [boundaryCircle_apply, scale_apply]
   exact φ.phase_apply_of_coe_eq_mul hr rfl
 

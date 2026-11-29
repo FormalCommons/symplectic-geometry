@@ -129,14 +129,14 @@ theorem sectionIndex_eq_degree_sphereCone (hn : finrank ℝ E = 2) (hG : finrank
   -- The coordinate disc `ψ w = φ (w / 2)`, whose image lies in the open unit disc of `φ`.
   have hr : (0 : ℝ) < 1 / 2 := by norm_num
   have hr1 : (1 / 2 : ℝ) ≤ 1 := by norm_num
-  let ψ := φ.scale hr hr1
+  let ψ := φ.scale (1 / 2) hr hr1
   let f : ball → ball := fun w ↦ ⟨((1 / 2 : ℝ) : ℂ) * w, ofReal_mul_mem_ball hr.le hr1 w⟩
   have hf : ∀ w : ball, (f w : ℂ) = ((1 / 2 : ℝ) : ℂ) * w := fun _ ↦ rfl
   have hfc : Continuous f := by fun_prop
   have hf1 : ∀ w : ball, ‖(f w : ℂ)‖ < 1 := fun w ↦ by
     rw [hf, norm_mul, Complex.norm_real, Real.norm_of_nonneg hr.le]
     linarith [mem_ball_iff.1 w.property]
-  have hψ : ⇑ψ = fun w ↦ φ (f w) := funext (φ.scale_apply hr hr1)
+  have hψ : ⇑ψ = fun w ↦ φ (f w) := funext (φ.scale_apply _ hr hr1)
   have hf0 : f 0 = 0 := by
     ext1
     rw [hf, coe_zero, mul_zero]

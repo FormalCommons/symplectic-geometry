@@ -203,7 +203,7 @@ abbrev clutchingLineBundle : VectorBundleCore ℝ M ℂ (Option ι) :=
     Circle.lsmul (fun i x ↦ (φ i).phase x ^ k i) (by
       simpa only [coe_discComplementInterior, CoordinateDisc.disc_scale] using
         (discComplementInterior fun j ↦
-          (φ j).scale (r := 1 / 2) (by norm_num) (by norm_num)).isOpen)
+          (φ j).scale (1 / 2) (by norm_num) (by norm_num)).isOpen)
     (fun i ↦ (φ i).isOpen_openDisc) (pairwise_disjoint_openDisc φ hdisj)
     (by exact compl_iUnion_image_union_iUnion_openDisc φ)
     (fun i ↦ by exact contMDiffOn_zero_iff.1 (contMDiffOn_lsmul_phase_zpow k i
@@ -340,24 +340,13 @@ theorem clutchingMetric_inner_I_smul (n : WithTop ℕ∞) (x : M)
 
 /-- The coordinate disc `z ↦ φ i (3 z / 4)`: its closed disc lies in the chart `some i` of the
 clutching line bundle, and the complement of the open discs of all of them in the outer chart. -/
-private def clutchingDisc (i : ι) : CoordinateDisc o :=
-  (φ i).scale (r := 3 / 4) (by norm_num) (by norm_num)
-
-omit [Finite ι] in
-private theorem clutchingDisc_def (i : ι) :
-    clutchingDisc φ i = (φ i).scale (r := 3 / 4) (by norm_num) (by norm_num) :=
-  (rfl)
-
-omit [Finite ι] in
-private theorem disc_clutchingDisc_subset_openDisc (i : ι) :
-    (clutchingDisc φ i).disc ⊆ (φ i).openDisc := by
-  rw [clutchingDisc_def]
-  exact (φ i).disc_scale_subset_openDisc _ (by norm_num)
+private abbrev clutchingDisc (i : ι) : CoordinateDisc o :=
+  (φ i).scale (3 / 4) (by norm_num) (by norm_num)
 
 private theorem disc_clutchingDisc_subset (i : ι) :
     (clutchingDisc φ i).disc ⊆ (clutchingLineBundle φ k hdisj).baseSet (some i) := by
   rw [baseSet_clutchingLineBundle_some]
-  exact disc_clutchingDisc_subset_openDisc φ i
+  exact (φ i).disc_scale_subset_openDisc _ _ (by norm_num)
 
 omit [Finite ι] in
 variable {φ} in
@@ -365,8 +354,8 @@ private theorem pairwise_disjoint_disc_clutchingDisc
     (hdisj : Pairwise (Disjoint on fun i ↦ (φ i).disc)) :
     Pairwise (Disjoint on fun i ↦ (clutchingDisc φ i).disc) :=
   hdisj.mono fun i j h ↦ h.mono
-    ((disc_clutchingDisc_subset_openDisc φ i).trans (φ i).openDisc_subset_disc)
-    ((disc_clutchingDisc_subset_openDisc φ j).trans (φ j).openDisc_subset_disc)
+    (((φ i).disc_scale_subset_openDisc _ _ (by norm_num)).trans (φ i).openDisc_subset_disc)
+    (((φ j).disc_scale_subset_openDisc _ _ (by norm_num)).trans (φ j).openDisc_subset_disc)
 
 private theorem discComplement_clutchingDisc_subset :
     discComplement (clutchingDisc φ) ⊆ (clutchingLineBundle φ k hdisj).baseSet none := by
@@ -374,13 +363,8 @@ private theorem discComplement_clutchingDisc_subset :
   intro x hx hx'
   obtain ⟨i, w, hw, rfl⟩ := mem_iUnion.1 hx'
   refine (mem_discComplement_iff _).1 hx i ?_
-  rw [clutchingDisc_def, CoordinateDisc.openDisc_scale]
+  rw [CoordinateDisc.openDisc_scale]
   exact ⟨w, (lt_of_le_of_lt hw (by norm_num) : ‖(w : ℂ)‖ < 3 / 4), rfl⟩
-
-omit [Finite ι] in
-private theorem phase_boundaryCircle_clutchingDisc (i : ι) (ζ : Circle) :
-    (φ i).phase ((clutchingDisc φ i).boundaryCircle ζ) = ζ := by
-  rw [clutchingDisc_def, CoordinateDisc.phase_boundaryCircle_scale]
 
 /-! ### The frames of the charts -/
 
@@ -503,7 +487,7 @@ theorem symplecticChernNumber_clutchingLineBundle (hn : finrank ℝ EM = 2)
   rw [fiberEquiv_clutchingFrame, fiberEquiv_clutchingFrame,
     coe_circlePowLoop_apply, equivComplex_toEuclideanLin_realify_diagonal,
     ← disjointChartsCocycle_mul _ none (some i), disjointChartsCocycle_none_some,
-    phase_boundaryCircle_clutchingDisc, Circle.coe_mul, Circle.coe_zpow]
+    CoordinateDisc.phase_boundaryCircle_scale, Circle.coe_mul, Circle.coe_zpow]
   ring
 
 /-- **The first Chern number of the clutching line bundle**, as a complex line bundle: for a
