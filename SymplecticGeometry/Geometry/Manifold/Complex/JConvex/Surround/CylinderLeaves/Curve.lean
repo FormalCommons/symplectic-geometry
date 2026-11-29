@@ -144,15 +144,16 @@ theorem deriv_cylinderCurve_le (w : ℝ) {c V Q : ℝ → ℝ} {P : ℝ → ℝ 
     rw [min_eq_right h0] at h₂
     linarith
 
-/-- Where `c` and `V` are differentiable at `u` with `c' u < 0` and `|V' u| ≤ -c' u / 2`, and
-`P · R` is differentiable at `u` with nonpositive derivative, the `u`-derivative of
-`cylinderCurve w c V Q P · R` is negative. -/
+/-- Where `c' u < 0`, `V` is differentiable at `u` with `|V' u| ≤ -c' u / 2`, and `P · R` is
+differentiable at `u` with nonpositive derivative, the `u`-derivative of
+`cylinderCurve w c V Q P · R` is negative. (A nonzero derivative of `c` at `u` makes `c`
+differentiable there.) -/
 theorem deriv_cylinderCurve_neg (w : ℝ) {c V Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ} {u R : ℝ}
-    (hc : DifferentiableAt ℝ c u) (hV : DifferentiableAt ℝ V u)
-    (hP : DifferentiableAt ℝ (P · R) u) (hP' : deriv (P · R) u ≤ 0) (hc' : deriv c u < 0)
-    (hV' : |deriv V u| ≤ -deriv c u / 2) :
+    (hV : DifferentiableAt ℝ V u) (hP : DifferentiableAt ℝ (P · R) u)
+    (hP' : deriv (P · R) u ≤ 0) (hc' : deriv c u < 0) (hV' : |deriv V u| ≤ -deriv c u / 2) :
     deriv (fun u ↦ cylinderCurve w c V Q P u R) u < 0 := by
-  linarith [deriv_cylinderCurve_le w (Q := Q) hc hV hP hP']
+  linarith [deriv_cylinderCurve_le w (Q := Q) (differentiableAt_of_deriv_ne_zero hc'.ne) hV hP
+    hP']
 
 /-- When `Q` and `P u` are nondecreasing, `cylinderCurve w c V Q P u` is nondecreasing in `R`;
 so its `R`-derivative is nonnegative (`Monotone.deriv_nonneg`). -/
@@ -186,19 +187,19 @@ theorem deriv_smoothedMin_cylinderCurve_nonneg {w_Q w : ℝ} {c V Q g : ℝ → 
     0 ≤ deriv (fun R ↦ smoothedMin w (g R) (cylinderCurve w_Q c V Q P u R)) R :=
   deriv_smoothedMin_nonneg hg hq hg' (monotone_cylinderCurve w_Q c V u hQ hP).deriv_nonneg
 
-/-- **A smoothed minimum with the curve is decreasing in `u`.** Let `c` and `V` be
-differentiable at `u` with `c' u < 0` and `|V' u| ≤ -c' u / 2`, let `P · R` be differentiable at
+/-- **A smoothed minimum with the curve is decreasing in `u`.** Let `c' u < 0`, let `V` be
+differentiable at `u` with `|V' u| ≤ -c' u / 2`, let `P · R` be differentiable at
 `u` with nonpositive derivative, and let `g · R` have negative derivative at `u`. Then
 `u ↦ smoothedMin w (g u R) (cylinderCurve w_Q c V Q P u R)` has negative derivative at `u`:
 that of the curve is negative (`deriv_cylinderCurve_neg`), so that of the smoothed minimum is
 too (`deriv_smoothedMin_neg`). -/
 theorem deriv_smoothedMin_cylinderCurve_neg {w_Q w : ℝ} {c V Q : ℝ → ℝ} {P g : ℝ → ℝ → ℝ}
-    {u R : ℝ} (hc : DifferentiableAt ℝ c u) (hV : DifferentiableAt ℝ V u)
-    (hc' : deriv c u < 0) (hV' : |deriv V u| ≤ -deriv c u / 2)
+    {u R : ℝ} (hV : DifferentiableAt ℝ V u) (hc' : deriv c u < 0)
+    (hV' : |deriv V u| ≤ -deriv c u / 2)
     (hPu : DifferentiableAt ℝ (P · R) u) (hP' : deriv (P · R) u ≤ 0)
     (hg' : deriv (g · R) u < 0) :
     deriv (fun u ↦ smoothedMin w (g u R) (cylinderCurve w_Q c V Q P u R)) u < 0 :=
-  deriv_smoothedMin_neg hg' (deriv_cylinderCurve_neg w_Q hc hV hPu hP' hc' hV')
+  deriv_smoothedMin_neg hg' (deriv_cylinderCurve_neg w_Q hV hPu hP' hc' hV')
 
 /-! ### Values of the curve -/
 
