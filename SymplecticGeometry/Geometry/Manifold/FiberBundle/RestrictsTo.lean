@@ -584,7 +584,7 @@ fibre is smooth. -/
 theorem isSmoothForm_glueForm (hA : A.IsContMDiff ∞ IB IF IM)
     {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
     (σ : B → SmoothForm IF F V k) : TauCeti.IsSmoothForm IM ∞ (glueForm A ρ fun i ↦ (σ i).val) :=
-  SmoothPartitionOfUnity.isSmoothForm_sum_finsupport_smul hA.contMDiff_proj.continuous fun i ↦
+  SmoothPartitionOfUnity.isSmoothForm_sum_finsupport_smul A.continuous_proj fun i ↦
     hρ.isSmoothForm_fun_smul_mpullback (A.trivAt i).open_baseSet hA.contMDiff_proj
       (fun _ hx ↦ hA.contMDiffAt_snd_trivAt hx) le_rfl (by simp) (σ i).isSmoothForm
 

@@ -118,7 +118,7 @@ theorem exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology [CompactSpa
   · -- Over an empty base, `M` is empty and every form will do.
     have : IsEmpty M := proj.isEmpty
     exact ⟨0, SmoothForm.isClosed_zero, restrictsTo_iff.2 fun b' ↦ isEmptyElim b'⟩
-  have hp : IsProperMap proj := hA.contMDiff_proj.continuous.isProperMap
+  have hp : IsProperMap proj := A.continuous_proj.isProperMap
   have : CompactSpace F := A.compactSpace_of_isProperMap b₀ hp
   -- `B` is compact, being the image of `M`.
   have : CompactSpace B := A.compactSpace_base

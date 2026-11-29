@@ -9,7 +9,9 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivializatio
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
+public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Continuity
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 
 /-!
@@ -31,11 +33,27 @@ Restricting `Φ` to a smooth `1`-periodic loop `γ` inside `U` gives the map
 `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong`. So the loops in `U` can all be
 trivialized compatibly, through one trivialization of the fibration over `U`.
 
+The transgression along these trivializations is additive under the loop concatenation
+`SymplecticGeometry.loopConcat`. On `[0, 1/2]` the concatenation of `γ₁` and `γ₂` is `γ₁`
+reparametrized by `β (6 t - 1)`, and on `[1/2, 1]` it is `γ₂` reparametrized by `β (6 t - 4)`,
+where `β = Real.smoothTransition`; each reparametrization runs once from `0` to `1`. The
+integrand of the transgression form at time `t` depends on `t` only through the trivialization
+and its time derivative there, so it scales by the derivative of the reparametrization, and a
+change of variables in each half of the time interval gives the transgression forms along `γ₁`
+and along `γ₂`.
+
 ## Main results
 
 * `TauCeti.MapFiber.Atlas.loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc`: if
   `γ` bounds a smooth disc inside an open subset of the base set of `Φ`, the loop
   transgression of the trivialization `(t, v) ↦ Φ⁻¹ (γ t, v)` along `γ` is zero.
+* `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.transgressionForm_loopConcat`: for a
+  map `Θ : B × F → M` that restricts to symplectic trivializations `(t, v) ↦ Θ (γ t, v)` along
+  `γ₁`, `γ₂` and `loopConcat γ₁ γ₂`, the transgression form along the concatenation is the sum
+  of the two others. With `Θ (b, v) = Φ⁻¹ (b, v)` this is the additivity for loops in the base
+  set of `Φ`, since their concatenation lies there (`SymplecticGeometry.range_loopConcat_subset`).
+* `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.loopTransgression_loopConcat`: the
+  same for the loop transgressions `H²(M) → H¹(F)`.
 
 ## Implementation notes
 
@@ -45,7 +63,8 @@ The restriction of `Φ` to a loop is
 `TauCeti.MapFiber.Atlas.HasStructureGroup.isSymplecticTrivializationAlong_trivAt`, which it
 proves.
 
-For the main result, a class of degree one on `F` is zero once its periods on smooth loops vanish
+For `loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc`, a class of degree one on `F`
+is zero once its periods on smooth loops vanish
 (`TauCeti.deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero`). The period of
 the loop transgression of `[τ]` on a smooth loop `c` is minus the integral of `τ` over the torus
 `(s, t) ↦ Φ⁻¹ (γ t, c s)` (`homologyPeriod_loopTransgression`). A smooth disc `D` bounding `γ`
@@ -56,6 +75,13 @@ the deformation, Tau Ceti's Stokes formula for a homotopy of maps of a rectangle
 form `τ` unchanged, since the faces swept out by opposite edges of the square agree: `c` closes
 up on `[0, 1]`, and `D` is `1`-periodic in `t`.
 
+The proof of `transgressionForm_loopConcat` adapts that of Tau Ceti's
+`TauCeti.rectangleIntegral_loopwiseTrans`, for the integrals of two-forms over rectangles along
+`TauCeti.loopwiseTrans`, to the time integral in the transgression form: split the time interval
+at `1/2`, identify each half with a reparametrization of one of the two loops, change variables
+in each half, and evaluate the smooth transition function at the endpoints. The change of
+variables is `TauCeti.IsSmoothForm.intervalIntegral_apply_mfderiv_prod_comp_prodMap`.
+
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
@@ -64,8 +90,8 @@ up on `[0, 1]`, and `D` is `1`-periodic in `t`.
 
 public section
 
-open Set Function
-open scoped Manifold ContDiff
+open Set Function SymplecticGeometry
+open scoped Manifold ContDiff Topology
 
 namespace TauCeti.MapFiber.Atlas
 
@@ -78,6 +104,73 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF]
   {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF}
   {proj : M → B}
+
+section Concat
+
+variable [IsManifold IM ∞ M] {F : Type*} [TopologicalSpace F] [ChartedSpace HF F]
+  [IsManifold IF ∞ F] {A : Atlas F proj} {σ : SmoothTwoForm IF F}
+
+/-- **The transgression form is additive under loop concatenation.** Let `Θ : B × F → M` and
+let `γ₁`, `γ₂` be loops of the base such that `(t, v) ↦ Θ (γ t, v)` is a symplectic
+trivialization along `γ`, for `γ` each of `γ₁`, `γ₂` and their loop concatenation
+`SymplecticGeometry.loopConcat γ₁ γ₂`. Then the transgression form along the concatenation is the
+sum of those along `γ₁` and along `γ₂`. This applies to the trivializations
+`(t, v) ↦ Φ⁻¹ (γ t, v)` that a symplectic trivialization `Φ` over an open set gives along the
+loops in its base set (`isSymplecticTrivializationAlong_of_trivialization`), since the loop
+concatenation of two of them lies in the base set (`SymplecticGeometry.range_loopConcat_subset`). -/
+theorem IsSymplecticTrivializationAlong.transgressionForm_loopConcat {Θ : B × F → M}
+    {γ₁ γ₂ : ℝ → B}
+    (hc : A.IsSymplecticTrivializationAlong IM σ (loopConcat γ₁ γ₂)
+      fun p ↦ Θ (loopConcat γ₁ γ₂ p.1, p.2))
+    (h₁ : A.IsSymplecticTrivializationAlong IM σ γ₁ fun p ↦ Θ (γ₁ p.1, p.2))
+    (h₂ : A.IsSymplecticTrivializationAlong IM σ γ₂ fun p ↦ Θ (γ₂ p.1, p.2))
+    (τ : SmoothForm IM M ℝ 2) :
+    hc.transgressionForm τ = h₁.transgressionForm τ + h₂.transgressionForm τ := by
+  refine Subtype.ext (funext fun v ↦ ContinuousAlternatingMap.ext fun w ↦ ?_)
+  rw [Submodule.coe_add, Pi.add_apply, ContinuousAlternatingMap.add_apply,
+    hc.transgressionForm_apply, h₁.transgressionForm_apply, h₂.transgressionForm_apply]
+  -- On `[0, 1/2]` the concatenation runs through `γ₁` reparametrized by `β (6 t - 1)`, and on
+  -- `[1/2, 1]` through `γ₂` reparametrized by `β (6 t - 4)`, where `β = Real.smoothTransition`.
+  have hd (c : ℝ) : ContDiff ℝ 1 fun t ↦ Real.smoothTransition (6 * t - c) :=
+    Real.smoothTransition.contDiff.comp (by fun_prop)
+  have hτ := τ.isSmoothForm.of_le (m := 0) (by simp)
+  have hcc := (hτ.continuous_apply_mfderiv_prod (hc.contMDiff.of_le (by simp)) v
+    (w 0)).intervalIntegrable (μ := MeasureTheory.volume)
+  rw [← intervalIntegral.integral_add_adjacent_intervals (b := 1 / 2) (hcc _ _) (hcc _ _),
+    hτ.intervalIntegral_apply_mfderiv_prod_comp_prodMap (h₁.contMDiff.of_le (by simp))
+      (Ψ' := fun p ↦ Θ (loopConcat γ₁ γ₂ p.1, p.2)) (hd 1) v (w 0) (by norm_num) fun t ht ↦ ?_,
+    hτ.intervalIntegral_apply_mfderiv_prod_comp_prodMap (h₂.contMDiff.of_le (by simp))
+      (Ψ' := fun p ↦ Θ (loopConcat γ₁ γ₂ p.1, p.2)) (hd 4) v (w 0) (by norm_num) fun t ht ↦ ?_]
+  · norm_num [Real.smoothTransition.zero_of_nonpos, Real.smoothTransition.one_of_one_le]
+  · filter_upwards [(isOpen_Ioo.prod isOpen_univ).mem_nhds (mk_mem_prod ht (mem_univ v))]
+      with p hp
+    simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, id_eq]
+    rw [loopConcat_def, loopwiseTrans_of_lt _ _ hp.1.1 hp.1.2]
+    rfl
+  · filter_upwards [(isOpen_Ioo.prod isOpen_univ).mem_nhds (mk_mem_prod ht (mem_univ v))]
+      with p hp
+    simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, id_eq]
+    rw [loopConcat_def, loopwiseTrans_of_le _ _ hp.1.1.le hp.1.2.le]
+    rfl
+
+/-- **The loop transgression is additive under loop concatenation.** With the trivializations of
+`IsSymplecticTrivializationAlong.transgressionForm_loopConcat`, the loop transgression
+`H²(M) → H¹(F)` along the loop concatenation `SymplecticGeometry.loopConcat γ₁ γ₂` is the sum of
+those along `γ₁` and along `γ₂`. -/
+theorem IsSymplecticTrivializationAlong.loopTransgression_loopConcat {Θ : B × F → M}
+    {γ₁ γ₂ : ℝ → B}
+    (hc : A.IsSymplecticTrivializationAlong IM σ (loopConcat γ₁ γ₂)
+      fun p ↦ Θ (loopConcat γ₁ γ₂ p.1, p.2))
+    (h₁ : A.IsSymplecticTrivializationAlong IM σ γ₁ fun p ↦ Θ (γ₁ p.1, p.2))
+    (h₂ : A.IsSymplecticTrivializationAlong IM σ γ₂ fun p ↦ Θ (γ₂ p.1, p.2)) :
+    hc.loopTransgression = h₁.loopTransgression + h₂.loopTransgression := by
+  refine LinearMap.ext fun x ↦ ?_
+  obtain ⟨τ, rfl⟩ := deRhamCohomology.mk_surjective IM (M := M) 2 x
+  rw [LinearMap.add_apply, loopTransgression_mk, loopTransgression_mk, loopTransgression_mk,
+    ← map_add]
+  exact congrArg _ (Subtype.ext (hc.transgressionForm_loopConcat h₁ h₂ τ))
+
+end Concat
 
 section Disc
 

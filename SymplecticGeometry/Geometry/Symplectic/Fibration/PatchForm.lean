@@ -187,10 +187,9 @@ theorem MapFiber.Atlas.IsContMDiff.exists_isVerticallyClosed_eq_mpullback_patchM
     set p₀ := e.toOpenPartialHomeomorph.symm (c, y)
     have hp₀ : proj p₀ = c := e.proj_symm_apply' hc.1
     have hep₀ : e p₀ = (c, y) := e.apply_symm_apply' hc.1
-    have hproj := hA.contMDiff_proj (n := ∞)
     set S := e.source ∩ proj ⁻¹' (chartAt HB b₀).source
     have hS : IsOpen S :=
-      e.open_source.inter ((chartAt HB b₀).open_source.preimage hproj.continuous)
+      e.open_source.inter ((chartAt HB b₀).open_source.preimage A.continuous_proj)
     have hp₀S : p₀ ∈ S := ⟨e.mem_source.2 (by rw [hp₀]; exact hc.1),
       by rw [mem_preimage, hp₀]; exact hc.2⟩
     have hΦ {p : M} (hp : p ∈ S) : ContMDiffAt IM (𝓘(ℝ, EB).prod IF) ∞ Φ p :=
