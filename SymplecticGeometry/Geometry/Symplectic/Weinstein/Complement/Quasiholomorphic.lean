@@ -167,9 +167,10 @@ variable (α k) in
 /-- The **connection covector** of a section `s` of `PowerBundle P k` at a point `x`: the real
 covector `β_x v = ⟪i u x, D_k u x v⟫` on the tangent space at `x`, where `u = ‖s‖⁻¹ • s` is the
 unit section, `D_k = powerConnection α k`, and the inner product is the real inner product of the
-fibre. Where `s x ≠ 0`, the section `u` has norm one near `x`, so `D_k u x v = (i β_x v) • u x`
-(`powerConnection_eq_I_mul_real_inner_smul`), and `β_x` enters the local form
-`powerConnection_eq_smul_inv_norm_smul` of `D_k s x`. Where `s x = 0`, it is `0`. -/
+fibre. Where `s` is differentiable at `x` and `s x ≠ 0`, the section `u` has norm one near `x`,
+so `D_k u x v = (i β_x v) • u x`
+(`powerConnection_inv_norm_smul_eq_I_mul_connectionCovector_smul`), and `β_x` enters the local
+form `powerConnection_eq_smul_inv_norm_smul` of `D_k s x`. Where `s x = 0`, it is `0`. -/
 noncomputable def connectionCovector (s : Π y, PowerBundle P k y) (x : M) :
     TangentSpace I x →L[ℝ] ℝ :=
   innerSL ℝ (Complex.I • (‖s x‖⁻¹ • s x)) ∘L powerConnection α k (fun y ↦ ‖s y‖⁻¹ • s y) x
@@ -193,6 +194,25 @@ theorem connectionCovector_of_eq_zero {s : Π y, PowerBundle P k y} {x : M} (hx 
   ext v
   simp [connectionCovector_apply, hx]
 
+/-- Let `s` be a section of `PowerBundle P k` that is differentiable at `x`, with `s x ≠ 0`. The
+unit section `u = ‖s‖⁻¹ • s` has norm one near `x`, so its covariant derivative at `x` is an
+imaginary multiple of `u x`: `D_k u x v = (i β_x v) • u x`, where
+`β_x = connectionCovector α k s x`. -/
+theorem powerConnection_inv_norm_smul_eq_I_mul_connectionCovector_smul
+    {s : Π y, PowerBundle P k y} {x : M}
+    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hx : s x ≠ 0) (v : TangentSpace I x) :
+    powerConnection α k (fun y ↦ ‖s y‖⁻¹ • s y) x v =
+      (Complex.I * (connectionCovector α k s x v : ℂ)) • (‖s x‖⁻¹ • s x) := by
+  have hρ : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ ‖s y‖) x := hs.norm_bundle hx
+  have hρx : ‖s x‖ ≠ 0 := norm_ne_zero_iff.2 hx
+  rw [connectionCovector_apply]
+  refine powerConnection_eq_I_mul_real_inner_smul α k
+    (((differentiableAt_inv hρx).mdifferentiableAt.comp x hρ).smul_section hs) ?_ v
+  filter_upwards [hρ.continuousAt.eventually_ne hρx] with y hy
+  exact norm_smul_inv_norm (𝕜 := ℝ) (norm_ne_zero_iff.1 hy)
+
 /-- **The local form of `D_k s` at a point where `s ≠ 0`.** Let `s` be a section of
 `PowerBundle P k` that is differentiable at `x`, with `s x ≠ 0`. Write `ρ = ‖s‖` and let
 `u = ‖s‖⁻¹ • s`, a section of norm one near `x`. Then `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`,
@@ -205,7 +225,7 @@ theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x :
     powerConnection α k s x v =
       ((mvfderiv I (fun y ↦ ‖s y‖) x v : ℝ) +
         Complex.I * ((‖s x‖ * connectionCovector α k s x v : ℝ) : ℂ)) • (‖s x‖⁻¹ • s x) := by
-  rw [connectionCovector_apply]
+  have hDu := powerConnection_inv_norm_smul_eq_I_mul_connectionCovector_smul (α := α) hs hx v
   set ρ : M → ℝ := fun y ↦ ‖s y‖
   set u : Π y, PowerBundle P k y := fun y ↦ ‖s y‖⁻¹ • s y
   have hρ : MDifferentiableAt I 𝓘(ℝ) ρ x := hs.norm_bundle hx
@@ -213,19 +233,13 @@ theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x :
   have hu : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x :=
     ((differentiableAt_inv hρx).mdifferentiableAt.comp x hρ).smul_section hs
-  have hun (y : M) (hy : s y ≠ 0) : ‖u y‖ = 1 := norm_smul_inv_norm hy
   -- `s = ρ • u` everywhere: both sides vanish where `s` does.
   have hsu : s = ρ • u := by
     funext y
     by_cases h : s y = 0
     · simp [u, h]
     · simp [ρ, u, smul_inv_smul₀ (norm_ne_zero_iff.2 h)]
-  -- `u` has norm one near `x`, so `D_k u x v` is an imaginary multiple of `u x`.
-  have hDu := powerConnection_eq_I_mul_real_inner_smul α k hu
-    (by
-      filter_upwards [hρ.continuousAt.eventually_ne hρx] with y hy
-      exact hun y (norm_ne_zero_iff.1 hy)) v
-  set β := ⟪Complex.I • u x, powerConnection α k u x v⟫_ℝ
+  set β := connectionCovector α k s x v
   -- The Leibniz rule for `s = ρ • u`.
   conv_lhs => rw [hsu]
   rw [(powerConnection α k).isCovariantDerivativeOnUniv.leibniz_apply hu hρ v, hDu, add_smul,
