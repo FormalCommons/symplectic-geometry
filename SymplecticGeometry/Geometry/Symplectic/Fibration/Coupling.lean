@@ -513,8 +513,7 @@ theorem apply_sub_eq_of_horizontalDistribution_eq [PreconnectedSpace F]
     (hvw : ∀ i, mfderiv IM IB proj x (v i) =
       tangentSpaceCast IB (proj y) (proj x) (mfderiv IM IB proj y (w i))) :
     (τ' - τ).val x v = (τ' - τ).val y w := by
-  have hE := (hτ.isVerticallyNondegenerate hA hσ).isEhresmannConnection
-    (hA.isSubmersion ENat.LEInfty.out)
+  have hE := hτ.isEhresmannConnection hA hσ
   have hproj : ContMDiff IM IB 2 proj := (hA.isSubmersion ENat.LEInfty.out).contMDiff.of_le
     (by simp)
   have hsemi := isSemibasic_sub_of_horizontalDistribution_eq hA hσ hτ hτ' hD
