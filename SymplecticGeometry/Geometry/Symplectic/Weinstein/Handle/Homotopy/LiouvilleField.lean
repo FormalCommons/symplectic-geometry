@@ -70,7 +70,7 @@ function `H` defined near `Δ` that vanishes to first order along `Δ` and near 
 For a cut-off `β` equal to `1` near `Δ`, the field `X + t X_{βH}` is
 `(1 - t β) X + t β X' + t H X_β` near `Δ`. The last term is measured in the metric of an almost
 complex structure compatible with `ω` (`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible`),
-in which `‖X_β‖ = ‖dβ‖` (`TauCeti.SmoothTwoForm.IsNondegenerate.norm_hamiltonianVectorField`),
+in which `‖X_β‖ = ‖dβ‖` (`TauCeti.SmoothTwoForm.norm_hamiltonianVectorField_of_inner_eq`),
 so the cut-off of `IsCompact.exists_cutoff_of_mfderiv_eq_zero`, with `|H| ‖dβ‖` small, makes it
 small. Then `SymplecticGeometry.exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add`
 keeps the fields gradient-like near `Δ`; away from the support of `β` they equal `X`.
@@ -374,8 +374,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
   obtain ⟨β, hβs, hβI, hβ1, hβc, hβW, hβH⟩ :=
     hΔc.exists_cutoff_of_mfderiv_eq_zero V.isOpen hΔV (hHs.of_le (by simp))
       (fun x hx ↦ (hH0 x hx).1)
-      (fun x hx ↦ ContinuousLinearMap.ext fun v ↦ by
-        rw [← mvfderiv_apply_eq_mfderiv_apply, (hH0 x hx).2]; rfl) hε
+      (fun x hx ↦ mvfderiv_eq_zero_iff.1 (hH0 x hx).2) hε
       ((V.isOpen.inter hV₃).inter (hO₁.union hL.isClosed.isOpen_compl)) hΔW
   have hβV {x : M} (hx : x ∈ tsupport β) : x ∈ V := (hβW hx).1.1
   have hβa (x : M) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) β x := (hβs x).mdifferentiableAt (by simp)
@@ -387,12 +386,15 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
   have hZoff (x : M) (hx : x ∉ tsupport β) : Z x = 0 :=
     SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport fun h ↦
       hx (tsupport_mul_subset_left h)
+  have hYoff (t : ℝ) (x : M) (hx : x ∉ tsupport β) : (X + t • Z) x = X x := by
+    simp [hZoff x hx]
   have hZV (x : M) (hx : x ∈ V) :
       Z x = β x • (Y' x - X x) + H x • ω.hamiltonianVectorField β x := by
     rw [hZ, SmoothTwoForm.hamiltonianVectorField_mul (hβa x)
       ((hHa x hx).mdifferentiableAt (by simp)), hXH x hx]
   have hbound (x : M) : ‖H x • ω.hamiltonianVectorField β x‖ ≤ ε := by
-    rw [norm_smul, hωn.norm_hamiltonianVectorField hJ.inner_eq_eval₂, Real.norm_eq_abs]
+    rw [norm_smul, SmoothTwoForm.norm_hamiltonianVectorField_of_inner_eq hJ.inner_eq_eval₂,
+      Real.norm_eq_abs]
     rcases eq_or_ne (H x) 0 with h0 | h0
     · simp [h0, hε.le]
     have hpos : 0 < |H x| := abs_pos.2 h0
@@ -434,12 +436,10 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
     · refine (hW.isGradientLike.isGradientLikeAt x).congr_field ?_
       have hx' : x ∉ tsupport β := fun h ↦ hx (hβW h).1.2
       filter_upwards [(isClosed_tsupport β).isOpen_compl.mem_nhds hx'] with y hy
-      rw [Pi.add_apply, Pi.smul_apply, hZoff y hy, smul_zero, add_zero]
+      exact hYoff t y hy
   refine ⟨fun t ↦ X + (t : ℝ) • Z,
     hW.isWeinsteinHomotopy_add_smul_hamiltonianVectorField hGs hβc.mul_right hYgl, by simp,
-    ⟨tsupport β, hβc, fun x hx ↦ hVU (hβV hx), fun t x hx ↦ by
-      beta_reduce
-      rw [Pi.add_apply, Pi.smul_apply, hZoff x hx, smul_zero, add_zero]⟩,
+    ⟨tsupport β, hβc, fun x hx ↦ hVU (hβV hx), fun t ↦ hYoff t⟩,
     ⟨(tsupport β)ᶜ ∪ (V ∩ O ∩ O₁),
       (isClosed_tsupport β).isOpen_compl.union ((V.isOpen.inter hO).inter hO₁),
       fun x hxL ↦ ?_, fun t x hx ↦ ?_⟩, ?_⟩
@@ -447,8 +447,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
     · exact Or.inr ⟨⟨hβV hx, hLO hxL⟩, (hβW hx).2.resolve_right (· hxL)⟩
     · exact Or.inl hx
   · rcases hx with hx | ⟨⟨hxV, hxO⟩, hxO₁⟩
-    · beta_reduce
-      rw [Pi.add_apply, Pi.smul_apply, hZoff x hx, smul_zero, add_zero]
+    · exact hYoff t x hx
     · beta_reduce
       rw [Pi.add_apply, Pi.smul_apply, hZV x hxV, hY'O x ⟨hVU hxV, hxO⟩, hHO₁ x hxO₁, sub_self,
         smul_zero, zero_smul, add_zero, smul_zero, add_zero]
