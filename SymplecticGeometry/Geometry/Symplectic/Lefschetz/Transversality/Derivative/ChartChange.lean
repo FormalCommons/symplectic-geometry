@@ -104,6 +104,10 @@ so by the reading of `∂` of the quotient at the centre `y`, times the bound on
 derivatives of the transitions
 (`RescaledUnitaryCharts.exists_forall_norm_iteratedFDeriv_chartTransition_le`).
 
+For `e = complexToRealEuclideanIsometry ι`, the vector of Wirtinger derivatives of
+`(f ∘ e) / (h ∘ e)` is the vector of coordinates of the flat `∂` of `f / h` on the vectors `e_i`,
+read through `e` (`SymplecticGeometry.quotientDel_comp_complexToRealEuclideanIsometry`).
+
 This comparison gives `RescaledUnitaryCharts.exists_norm_wirtingerDeriv_quotientDel_le`: the
 Wirtinger derivative at `e⁻¹ z` of the vector `u` of Wirtinger derivatives of the quotient, in the
 coordinates of `e = complexToRealEuclideanIsometry ι`, is bounded by the complex-linear part `A`
@@ -116,7 +120,8 @@ composed with `dτ_0`, as the same expression for the reading at `y`, up to the 
 change from `J_x(z)` to `J₀`. Composing with `dτ'_z`, of norm at most `√2`, removes `dτ_0`. Last,
 the reading at `y` is complex linear for `J_y`, which is `J₀` at `0`, so the derivative at `0` of
 its flat `∂` fails to be complex linear for `J₀` by a multiple of its value there
-(`RescaledUnitaryCharts.norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le`), and its norm
+(`SymplecticGeometry.norm_fderiv_apply_comp_sub_I_smul_le`,
+`RescaledUnitaryCharts.norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le`), and its norm
 is controlled by its coordinates on the vectors `e_i`, as in the proof of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_modelDelWith_zero_apply_le` for the
 model `∂` of a section, which that lemma adapts.
@@ -134,6 +139,19 @@ open scoped Manifold ContDiff Topology
 open Metric
 
 namespace SymplecticGeometry
+
+/-- For the isometry `e = complexToRealEuclideanIsometry ι`, the vector of Wirtinger derivatives
+of `(f ∘ e) / (h ∘ e)` at `u` is the vector of coordinates on the vectors `e_i` of the flat `∂` of
+`f / h` at `e u`. -/
+theorem quotientDel_comp_complexToRealEuclideanIsometry {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (f h : StdSpace ι → ℂ) :
+    quotientDel (f ∘ complexToRealEuclideanIsometry ι) (h ∘ complexToRealEuclideanIsometry ι) =
+      stdFrameCoords ι ℂ ∘ flatDel (fun w ↦ f w / h w) ∘ complexToRealEuclideanIsometry ι := by
+  funext p
+  ext i
+  rw [quotientDel_apply, Function.comp_apply, Function.comp_apply, stdFrameCoords_apply_apply,
+    ← wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply]
+  simp only [Function.comp_def]
 
 namespace RescaledUnitaryCharts
 
@@ -518,12 +536,12 @@ theorem exists_norm_quotientDel_le_norm_quotientDelReading_chart_symm_zero [Deci
     (hq.differentiableAt one_ne_zero)
   -- The vector of Wirtinger derivatives has the norm of the flat `∂` of `q` at `z`.
   have hlhs : ‖quotientDel (r₁ ∘ e) (r₀ ∘ e) (e.symm z)‖ = ‖flatDel q z‖ := by
-    have h : quotientDel (r₁ ∘ e) (r₀ ∘ e) (e.symm z) = WithLp.toLp 2 fun i ↦
-        wirtingerDeriv (q ∘ e) (e.symm z) (EuclideanSpace.single i 1) := by
-      rw [quotientDel_def, hqfun]
-      simp only [Function.comp_def]
-    rw [h, EuclideanSpace.norm_toLp_apply_single,
-      norm_wirtingerDeriv_comp_complexToRealEuclideanIsometry, LinearIsometryEquiv.apply_symm_apply]
+    have hJ₀ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
+      stdComplexStructureCLM_comp_self (fderiv ℝ q z)
+    rw [← flatDel_eq, coe_stdComplexStructureCLM] at hJ₀
+    rw [quotientDel_comp_complexToRealEuclideanIsometry, ← hqfun, Function.comp_apply,
+      Function.comp_apply, LinearIsometryEquiv.apply_symm_apply,
+      norm_stdFrameCoords_of_isComplexLinear hJ₀]
   rw [hlhs, D.norm_quotientDelReading_zero_eq_norm_flatDel hk]
   have hC₁ : √2 ≤ C := le_max_left _ _
   have hC₂ : max Q 0 * C₀ ≤ C := le_max_right _ _
@@ -722,22 +740,14 @@ theorem norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le [I.Boundaryle
     refine flatDelWith_comp_eq_I_smul ?_ f
     rw [← ContinuousLinearMap.mul_def]
     exact J.chartPushforward_mul_self (D.chart k y) hp
-  -- Differentiating at `0`, where `Jy 0 = J₀`.
-  have hR (b' : StdSpace ι) : fderiv ℝ ℓ 0 b' ∘L J₀ - Complex.I • fderiv ℝ ℓ 0 b' =
-      -((ℓ 0).comp (fderiv ℝ Jy 0 b')) := by
-    have hder : fderiv ℝ (fun p ↦ (ℓ p).comp (Jy p)) 0 b' = fderiv ℝ (Complex.I • ℓ) 0 b' := by
-      rw [hlin.fderiv_eq]
-    rw [fderiv_clm_comp hℓd hJd, (hℓd.hasFDerivAt.const_smul Complex.I).fderiv, hJ0] at hder
-    simp only [add_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.compL_apply,
-      ContinuousLinearMap.flip_apply, smul_apply] at hder
-    rw [← hder]
-    abel
   have hℓ0 : ‖ℓ 0‖ = N := by
     rw [show N = _ from D.norm_quotientDelReading_zero_eq_norm_flatDel hk y s, flatDel_eq,
       show ℓ 0 = _ from flatDelWith_def Jy f 0, hJ0]
-  have hRb (b' : StdSpace ι) : ‖(ℓ 0).comp (fderiv ℝ Jy 0 b')‖ ≤ N * ‖fderiv ℝ Jy 0‖ * ‖b'‖ := by
-    rw [← hℓ0, mul_assoc]
-    exact (opNorm_comp_le _ _).trans (by gcongr; exact le_opNorm _ _)
+  -- Differentiating at `0`, where `Jy 0 = J₀`.
+  have hR (b' : StdSpace ι) :
+      ‖fderiv ℝ ℓ 0 b' ∘L J₀ - Complex.I • fderiv ℝ ℓ 0 b'‖ ≤ N * ‖fderiv ℝ Jy 0‖ * ‖b'‖ := by
+    have h := norm_fderiv_apply_comp_sub_I_smul_le hℓd hJd hlin b'
+    rwa [hJ0, hℓ0] at h
   set X := fderiv ℝ ℓ 0 b - Complex.I • fderiv ℝ ℓ 0 (J₀ b)
   have hmain := mul_norm_le_norm_stdFrameCoords_add
     stdComplexStructureCLM_comp_self X
@@ -760,10 +770,10 @@ theorem norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le [I.Boundaryle
           Complex.I • (fderiv ℝ ℓ 0 (J₀ b) ∘L J₀ - Complex.I • fderiv ℝ ℓ 0 (J₀ b)) := by
       simp only [X, sub_comp, smul_comp]
       module
-    rw [hX, hR, hR]
+    rw [hX]
     refine (norm_sub_le _ _).trans ?_
-    rw [norm_smul, Complex.norm_I, one_mul, norm_neg, norm_neg, two_mul]
-    refine add_le_add (hRb b) ((hRb _).trans_eq ?_)
+    rw [norm_smul, Complex.norm_I, one_mul, two_mul]
+    refine add_le_add (hR b) ((hR _).trans_eq ?_)
     rw [stdComplexStructureCLM_apply, norm_stdComplexStructure]
   rw [hvec, norm_smul, Real.norm_two] at hmain
   calc ‖X‖ ≤ 2 * ‖complexLinearPartContinuousLinearMap J₀
@@ -798,12 +808,8 @@ private theorem norm_wirtingerDeriv_quotientDel_comp_le [DecidableEq ι] {f h : 
   set A := complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
     (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
   set M2 := fderiv ℝ (fderiv ℝ q) z
-  have hu : quotientDel (f ∘ e) (h ∘ e) = stdFrameCoords ι ℂ ∘ flatDel q ∘ e := by
-    funext p
-    ext i
-    rw [quotientDel_apply, Function.comp_apply, Function.comp_apply, stdFrameCoords_apply_apply,
-      ← wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply]
-    simp only [Function.comp_def, q, e]
+  have hu : quotientDel (f ∘ e) (h ∘ e) = stdFrameCoords ι ℂ ∘ flatDel q ∘ e :=
+    quotientDel_comp_complexToRealEuclideanIsometry f h
   have hflat : HasFDerivAt (flatDel q) (A ∘L M2) z := by
     rw [show flatDel q = fun p ↦ A (fderiv ℝ q p) from funext (flatDel_eq q)]
     exact A.hasFDerivAt.comp z hd.hasFDerivAt

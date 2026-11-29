@@ -78,6 +78,9 @@ as real-linear maps, the two parts for `Complex.smulIEquiv W` are Tau Ceti's alg
 vanishes on the maps of the other kind for that structure
 (`TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero`,
 `TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_smulIEquiv_eq_zero`).
+When `J` squares to `-1`, the complex-linear part `A` of an operator for `J` and `i` then
+satisfies `A ∘L J = i • A`
+(`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul`).
 With this `J'`, both parts have closed formulas: `½ (F - i • F ∘L J)` for the linear one and
 `½ (F + i • F ∘L J)` for the antilinear one
 (`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_eq`,
@@ -588,6 +591,21 @@ theorem isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap {J 
   rw [← Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
   exact isComplexLinear_complexLinearPartContinuousLinearMap hJ
     (Complex.smulIEquiv_comp_smulIEquiv W) F
+
+/-- For multiplication by `i` on a complex normed space `W` and `J` squaring to `-1`, the
+continuous complex-linear part `A` of `F` for `J` satisfies `A ∘L J = i • A`. -/
+theorem complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul {J : V →L[ℝ] V}
+    (hJ : J ∘L J = -1) (F : V →L[ℝ] W) :
+    (complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F).comp J =
+      Complex.I • complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F := by
+  ext v
+  have h := LinearMap.congr_fun (isComplexLinear_iff.1 <|
+    isComplexLinear_complexLinearPartContinuousLinearMap hJ
+      (Complex.smulIEquiv_comp_smulIEquiv W) F) v
+  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
+    ContinuousLinearEquiv.coe_coe, Complex.smulIEquiv_apply] at h
+  rw [ContinuousLinearMap.comp_apply, smul_apply]
+  exact h
 
 /-- For multiplication by `i` on a complex normed space `W`, the value at `F` of
 `TauCeti.complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W)` is complex antilinear

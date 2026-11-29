@@ -60,7 +60,12 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   three are `C^n`, and so are the flat and the model `∂`
   (`SymplecticGeometry.contDiffAt_flatDelWith`, `SymplecticGeometry.contDiffAt_modelDelWith`).
 * `SymplecticGeometry.modelDelWith_comp_eq_I_smul`: where `J z` squares to `-1`, the model `∂`
-  at `z` is complex linear for `J z`.
+  at `z` is complex linear for `J z`, and so is the flat `∂`
+  (`SymplecticGeometry.flatDelWith_comp_eq_I_smul`). For any field `ℓ` of real-linear maps that
+  is complex linear for `J` near `z`, the derivative of `ℓ` at `z` in the direction `b` fails to
+  be complex linear for `J z` by `-(ℓ z ∘L dJ_z b)`
+  (`SymplecticGeometry.fderiv_apply_comp_sub_I_smul_eq_neg_comp_fderiv_apply`), of norm at most
+  `‖ℓ z‖ ‖dJ_z‖ ‖b‖` (`SymplecticGeometry.norm_fderiv_apply_comp_sub_I_smul_le`).
 * `SymplecticGeometry.hasFDerivAt_flatDelWith`: where `J` and `df` are differentiable at `z`, the
   derivative of the flat `∂` at `z` in the direction `a` is the complex-linear part, for `J z`,
   of `d²f_z a`, minus `½ i • df_z ∘L dJ_z a` (from
@@ -368,14 +373,8 @@ precomposing it with `J z` multiplies it by `i`. -/
 theorem flatDelWith_comp_eq_I_smul {J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι}
     {z : StdSpace ι} (hJ : J z ∘L J z = -1) (f : StdSpace ι → ℂ) :
     (flatDelWith J f z).comp (J z) = Complex.I • flatDelWith J f z := by
-  ext v
-  have h := LinearMap.congr_fun (isComplexLinear_iff.1 <|
-    isComplexLinear_complexLinearPartContinuousLinearMap hJ
-      (Complex.smulIEquiv_comp_smulIEquiv ℂ) (fderiv ℝ f z)) v
-  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
-    ContinuousLinearEquiv.coe_coe, Complex.smulIEquiv_apply, ← flatDelWith_def] at h
-  rw [ContinuousLinearMap.comp_apply, smul_apply]
-  exact h
+  rw [flatDelWith_def]
+  exact complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul hJ _
 
 /-- The flat `∂` is additive on functions differentiable at `z`. -/
 theorem flatDelWith_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
@@ -742,14 +741,40 @@ precomposing it with `J z` multiplies it by `i`. -/
 theorem modelDelWith_comp_eq_I_smul {J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι}
     {z : StdSpace ι} (hJ : J z ∘L J z = -1) (f : StdSpace ι → ℂ) :
     (modelDelWith J f z).comp (J z) = Complex.I • modelDelWith J f z := by
-  ext v
-  have h := LinearMap.congr_fun (isComplexLinear_iff.1 <|
-    isComplexLinear_complexLinearPartContinuousLinearMap hJ
-      (Complex.smulIEquiv_comp_smulIEquiv ℂ) (modelConnection f z)) v
-  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
-    ContinuousLinearEquiv.coe_coe, Complex.smulIEquiv_apply, ← modelDelWith_def] at h
-  rw [ContinuousLinearMap.comp_apply, smul_apply]
-  exact h
+  rw [modelDelWith_def]
+  exact complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul hJ _
+
+section ComplexLinearField
+
+variable {E F W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
+  [NormedSpace ℝ F] [NormedAddCommGroup W] [NormedSpace ℂ W]
+
+/-- If a field `ℓ` of real-linear maps is complex linear for a field `J` of endomorphisms near
+`z`, that is `ℓ p ∘L J p = i • ℓ p`, and both are differentiable at `z`, then the derivative of
+`ℓ` at `z` in the direction `b` fails to be complex linear for `J z` by `-(ℓ z ∘L dJ_z b)`. -/
+theorem fderiv_apply_comp_sub_I_smul_eq_neg_comp_fderiv_apply {ℓ : E → F →L[ℝ] W}
+    {J : E → F →L[ℝ] F} {z : E} (hℓ : DifferentiableAt ℝ ℓ z) (hJ : DifferentiableAt ℝ J z)
+    (h : (fun p ↦ (ℓ p).comp (J p)) =ᶠ[𝓝 z] Complex.I • ℓ) (b : E) :
+    fderiv ℝ ℓ z b ∘L J z - Complex.I • fderiv ℝ ℓ z b = -((ℓ z).comp (fderiv ℝ J z b)) := by
+  have hder : fderiv ℝ (fun p ↦ (ℓ p).comp (J p)) z b = fderiv ℝ (Complex.I • ℓ) z b := by
+    rw [h.fderiv_eq]
+  rw [fderiv_clm_comp hℓ hJ, (hℓ.hasFDerivAt.const_smul Complex.I).fderiv] at hder
+  simp only [add_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.compL_apply,
+    ContinuousLinearMap.flip_apply, smul_apply] at hder
+  rw [← hder]
+  abel
+
+/-- If a field `ℓ` of real-linear maps is complex linear for a field `J` of endomorphisms near
+`z`, and both are differentiable at `z`, then the derivative of `ℓ` at `z` in the direction `b`
+fails to be complex linear for `J z` by at most `‖ℓ z‖ * ‖dJ_z‖ * ‖b‖` in operator norm. -/
+theorem norm_fderiv_apply_comp_sub_I_smul_le {ℓ : E → F →L[ℝ] W} {J : E → F →L[ℝ] F} {z : E}
+    (hℓ : DifferentiableAt ℝ ℓ z) (hJ : DifferentiableAt ℝ J z)
+    (h : (fun p ↦ (ℓ p).comp (J p)) =ᶠ[𝓝 z] Complex.I • ℓ) (b : E) :
+    ‖fderiv ℝ ℓ z b ∘L J z - Complex.I • fderiv ℝ ℓ z b‖ ≤ ‖ℓ z‖ * ‖fderiv ℝ J z‖ * ‖b‖ := by
+  rw [fderiv_apply_comp_sub_I_smul_eq_neg_comp_fderiv_apply hℓ hJ h, norm_neg, mul_assoc]
+  exact (opNorm_comp_le _ _).trans (by gcongr; exact le_opNorm _ _)
+
+end ComplexLinearField
 
 /-- The model connection of `f` at `z` is the sum of its model `∂` and its model `∂̄`, for the
 same field of structures. -/
