@@ -831,8 +831,8 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite
   · obtain ⟨o, ho⟩ := hloc p.2
     exact ((hYG o).contMDiff_function p).congr_of_eventuallyEq
       ((continuous_snd.tendsto p).eventually ho |>.mono fun q hq ↦ (hq q.1).2)
-  · filter_upwards [(hKlf.isClosed_iUnion fun i ↦ (hK i).isClosed).isOpen_compl.mem_nhds hx]
-      with y hy using (hoff t y hy).2
+  · exact hKlf.eventually_eq_of_notMem_iUnion (fun i ↦ (hK i).isClosed)
+      (fun y hy ↦ (hoff t y hy).2) hx
   · rcases hcx : c x with _ | i <;> simp [hcx, hY, h]
   · rcases hcx : c x with _ | i <;> simp [hcx, hG, h]
 
