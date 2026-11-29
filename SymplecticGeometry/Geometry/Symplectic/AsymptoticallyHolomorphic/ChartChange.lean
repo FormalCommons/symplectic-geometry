@@ -84,6 +84,9 @@ sequence the bounds at the centres become bounds on balls of fixed radius.
   `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_dbarReading_of_chart_change`: if the
   reading (and the `∂̄` reading) of `s` in the chart at `y` is `C^n` at `0`, then so is the
   reading (and the `∂̄` reading) in the chart at `x` at `z`.
+* `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_chart_symm_zero`: conversely, if
+  the reading of `s` in the chart at `x` is `C^n` at `z`, then so is its reading in the chart at
+  `y` at `0`.
 * `SymplecticGeometry.RescaledUnitaryCharts.jetNormAt_reading_le_of_chart_change`: for every `r`,
   `jetNormAt ℝ r (D.reading k x s) z ≤ C * (1 + d_k(x, y)) ^ r * D.jetNorm k r s y`.
 * `SymplecticGeometry.RescaledUnitaryCharts.jetNormAt_dbarReading_le_of_chart_change`: for every
@@ -459,15 +462,21 @@ at `z`. -/
 theorem contDiffAt_reading_of_chart_change {n : ℕ∞} {k : ℕ} (hk : k₀ ≤ k) (x : M)
     {z : StdSpace ι} (hz : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) {s : Π y, PowerBundle P k y}
     (hs : ContDiffAt ℝ n (D.reading k ((D.chart k x).symm z) s) 0) :
-    ContDiffAt ℝ n (D.reading k x s) z := by
-  have hzW := D.mem_chartTransitionDomain_chart_symm hk x hz
-  have hzs := D.chartTransitionDomain_subset_source k _ x hzW
-  have hs' : ContDiffAt ℝ n (D.reading k ((D.chart k x).symm z) s)
-      (D.chartTransition k ((D.chart k x).symm z) x z) := by
-    rwa [D.chartTransition_chart_symm_apply_self hk]
-  exact ((D.contDiffAt_frameChange hk hzW).mul
-    (hs'.comp z (D.contDiffAt_chartTransition hzs))).congr_of_eventuallyEq
-    (D.reading_eventuallyEq_frameChange_mul hzs s)
+    ContDiffAt ℝ n (D.reading k x s) z :=
+  D.contDiffAt_reading_of_mem_chartTransitionDomain hk
+    (D.mem_chartTransitionDomain_chart_symm hk x hz)
+    (by rwa [D.chartTransition_chart_symm_apply_self hk])
+
+/-- **Smoothness moves to the centre.** For `k ≥ k₀`, a point `x`, `z` in the ball of radius
+`ρ₀ * √k` and a section `s` of `PowerBundle P k`, if the reading of `s` in the chart centred at `x`
+is `C^n` at `z`, then the reading of `s` in the chart centred at `(D.chart k x)⁻¹ z` is `C^n` at
+`0`. -/
+theorem contDiffAt_reading_chart_symm_zero {n : ℕ∞} {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    {z : StdSpace ι} (hz : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) {s : Π y, PowerBundle P k y}
+    (hs : ContDiffAt ℝ n (D.reading k x s) z) :
+    ContDiffAt ℝ n (D.reading k ((D.chart k x).symm z) s) 0 :=
+  D.contDiffAt_reading_of_mem_chartTransitionDomain hk (D.zero_mem_chartTransitionDomain hk x hz)
+    (by rwa [D.chartTransition_symm_zero hk (D.ball_subset_target hk x hz)])
 
 /-- **Smoothness of `∂̄` moves back to the centre.** Let `α` be a connection form, `k ≥ k₀`, `x` a
 point, `z` in the ball of radius `ρ₀ * √k` and `s` a section of `PowerBundle P k` whose reading in

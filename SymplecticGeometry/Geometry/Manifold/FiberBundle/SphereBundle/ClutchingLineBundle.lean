@@ -360,8 +360,8 @@ theorem diffeomorphicOver_clutchingSphere_add_two (n : ℤ)
   · by_cases hx : x ∈ φ.openDisc
     · exact Or.inr ⟨(), φ.openDisc_def ▸ hx⟩
     · exact Or.inl fun hxC ↦ hx <| by
-        simpa using iUnion_image_norm_le_half_subset_iUnion_openDisc (fun _ : Unit ↦ φ)
-          (mem_iUnion.2 ⟨(), hxC⟩)
+        simpa using iUnion_image_norm_le_subset_iUnion_openDisc (fun _ : Unit ↦ φ)
+          (by norm_num : (1 : ℝ) / 2 < 1) (mem_iUnion.2 ⟨(), hxC⟩)
   -- On the collar, the coordinate changes are the rotations by `e^{inθ}` and `e^{i(n+2)θ}`.
   · rw [coordChange_clutchingSphereTrivialization_eq_circleMobiusHom _ _ _ (hA n hx.2).2
       (hA n hx.2).1, hH₀]
