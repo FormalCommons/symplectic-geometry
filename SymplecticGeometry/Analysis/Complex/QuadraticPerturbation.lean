@@ -45,8 +45,8 @@ isometry, and the file compares the two sizes in both directions.
 * `SymplecticGeometry.quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix`:
   `quadraticPerturbation w z = ∑ᵢ w (.inl i) zᵢ + ½ ∑ᵢⱼ Aᵢⱼ zᵢ zⱼ`.
 * `SymplecticGeometry.contDiff_quadraticPerturbation`: it is complex smooth in `z`.
-* `SymplecticGeometry.exists_jetNormAt_quadraticPerturbation_le`: its `2`-jet on the closed unit
-  ball is at most a constant times `‖w‖`.
+* `SymplecticGeometry.exists_jetNormAt_quadraticPerturbation_le`: on a compact set, its `2`-jet is
+  at most a constant times `‖w‖`.
 * `SymplecticGeometry.conjWirtingerDeriv_quadraticPerturbation`: `∂̄` of it vanishes.
 * `SymplecticGeometry.hasFDerivAt_quadraticPerturbation`,
   `SymplecticGeometry.wirtingerDeriv_quadraticPerturbation_apply`: its complex derivative, which
@@ -325,17 +325,16 @@ theorem differentiable_quadraticPerturbation (w : EuclideanSpace ℂ (σ ⊕ Sym
     Differentiable ℂ (quadraticPerturbation w) :=
   (contDiff_quadraticPerturbation w (n := 1)).differentiable one_ne_zero
 
-variable (σ) in
-/-- The `2`-jet of `quadraticPerturbation w` on the closed unit ball is at most a constant times
-`‖w‖`. -/
-theorem exists_jetNormAt_quadraticPerturbation_le :
-    ∃ K, 0 ≤ K ∧ ∀ (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (y : EuclideanSpace ℂ σ), ‖y‖ ≤ 1 →
-      jetNormAt ℝ 2 (quadraticPerturbation w) y ≤ K * ‖w‖ := by
+/-- On a compact set `K`, the `2`-jet of `quadraticPerturbation w` is at most a constant times
+`‖w‖`, with the constant independent of `w`. -/
+theorem exists_jetNormAt_quadraticPerturbation_le {K : Set (EuclideanSpace ℂ σ)}
+    (hK : IsCompact K) :
+    ∃ C, 0 ≤ C ∧ ∀ (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)), ∀ y ∈ K,
+      jetNormAt ℝ 2 (quadraticPerturbation w) y ≤ C * ‖w‖ := by
   classical
-  choose K hK0 hK using fun a : σ ⊕ Sym2 σ ↦ exists_jetNormAt_le_of_isCompact (𝕜 := ℝ) (r := 2)
-    ((contDiff_quadraticPerturbation (EuclideanSpace.single a (1 : ℂ))).restrict_scalars ℝ)
-    (isCompact_closedBall (0 : EuclideanSpace ℂ σ) 1)
-  refine ⟨∑ a, K a, Finset.sum_nonneg fun a _ ↦ hK0 a, fun w y hy ↦ ?_⟩
+  choose C hC0 hC using fun a : σ ⊕ Sym2 σ ↦ exists_jetNormAt_le_of_isCompact (𝕜 := ℝ) (r := 2)
+    ((contDiff_quadraticPerturbation (EuclideanSpace.single a (1 : ℂ))).restrict_scalars ℝ) hK
+  refine ⟨∑ a, C a, Finset.sum_nonneg fun a _ ↦ hC0 a, fun w y hy ↦ ?_⟩
   have hw : quadraticPerturbation w =
       ∑ a, w a • quadraticPerturbation (EuclideanSpace.single a (1 : ℂ)) := by
     let φ : EuclideanSpace ℂ (σ ⊕ Sym2 σ) →+ (EuclideanSpace ℂ σ → ℂ) :=
@@ -353,10 +352,8 @@ theorem exists_jetNormAt_quadraticPerturbation_le :
   refine Finset.sum_le_sum fun a _ ↦ ?_
   have h := jetNormAt_smul (𝕜 := ℝ) 2 (quadraticPerturbation (EuclideanSpace.single a 1)) y (w a)
   rw [Pi.smul_def] at h
-  rw [h, mul_comm (K a)]
-  exact mul_le_mul (PiLp.norm_apply_le w a) (hK a y (mem_closedBall_zero_iff.2 hy))
-    (jetNormAt_nonneg _ _ _) (norm_nonneg _)
-
+  rw [h, mul_comm (C a)]
+  exact mul_le_mul (PiLp.norm_apply_le w a) (hC a y hy) (jetNormAt_nonneg _ _ _) (norm_nonneg _)
 
 /-- `quadraticPerturbation w` is holomorphic: its `∂̄` vanishes. -/
 @[simp]
