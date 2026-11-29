@@ -12,7 +12,6 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.UnitSection
 import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CircleLog
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.CoordinateDisc
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Section.Generic
 
