@@ -70,6 +70,8 @@ products of related fields (`TauCeti.mpullback_interior_at`) and with the exteri
   along the zero field.
 * `TauCeti.mlieDerivFormWithin_const_smul_left`, `TauCeti.mlieDerivForm_const_smul_left`:
   homogeneity in the field.
+* `Filter.EventuallyEq.mlieDerivForm_apply_eq`: at a point, the Lie derivative only depends on
+  the germ of the field there.
 * `TauCeti.mlieDerivForm_apply_of_eq_zero`: the Lie derivative at a zero of the field.
 * `TauCeti.SmoothForm.lieDeriv`: the Lie derivative of smooth forms along a smooth vector field,
   as a linear map.
@@ -134,6 +136,28 @@ theorem mlieDerivForm_const_smul_left (c : ℝ) (V : (x : M) → TangentSpace I 
     mlieDerivForm (c • V) φ = c • mlieDerivForm V φ := by
   rw [← mlieDerivFormWithin_univ, ← mlieDerivFormWithin_univ]
   exact funext fun _ ↦ mlieDerivFormWithin_const_smul_left c V φ (uniqueMDiffWithinAt_univ I)
+
+/-- **The Lie derivative at a point only sees the field near that point.** If the vector fields
+`X` and `Y` agree near `x`, then `(L_Y σ)_x = (L_X σ)_x` for every form `σ`, of any degree. -/
+theorem _root_.Filter.EventuallyEq.mlieDerivForm_apply_eq {x : M} {σ : RoughForm I M F k}
+    {X Y : (y : M) → TangentSpace I y} (hXY : Y =ᶠ[𝓝 x] X) :
+    mlieDerivForm Y σ x = mlieDerivForm X σ x := by
+  -- The chart pullbacks of `Y` and `X` agree near the image of `x` in the chart.
+  have h : VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm Y (range I)
+      =ᶠ[𝓝 (extChartAt I x x)]
+        VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm X (range I) := by
+    filter_upwards [(continuousAt_extChartAt_symm x).preimage_mem_nhds
+      (by rwa [extChartAt_to_inv] :
+        {y | Y y = X y} ∈ 𝓝 ((extChartAt I x).symm (extChartAt I x x)))] with y hy
+    rw [VectorField.mpullbackWithin_apply, VectorField.mpullbackWithin_apply, hy]
+  -- In the chart, fields are functions `E → E`; the pullbacks are read as such.
+  have key {V W : E → E} (hVW : V =ᶠ[𝓝 (extChartAt I x x)] W) :
+      lieDerivFormWithin V (σ.inChartAt x) (range I) (extChartAt I x x) =
+        lieDerivFormWithin W (σ.inChartAt x) (range I) (extChartAt I x x) := by
+    rw [lieDerivFormWithin_def, lieDerivFormWithin_def, hVW.self_of_nhds,
+      hVW.fderivWithin_eq_of_nhds]
+  rw [mlieDerivForm_def, mlieDerivForm_def]
+  exact key h
 
 /-! ### The Lie derivative at a zero of the field -/
 
