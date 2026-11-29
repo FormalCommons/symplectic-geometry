@@ -8,8 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakFunction
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.CentreSum
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LinearCombination
 import SymplecticGeometry.Analysis.SpecialFunctions.Gaussian.Basic
-import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
 /-!
 # Peak sections
@@ -57,15 +57,17 @@ latter, and that peak sections at any sequence of centres are asymptotically hol
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_peakSection_le`,
   `SymplecticGeometry.RescaledUnitaryCharts.exists_dbarJetNorm_peakSection_le` and their
   versions for `peakSection_mul`: the Gaussian decay of the jet norms and of the `∂̄` jet norms.
-* `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_smul_le_of_forall_jetNorm_le`,
-  `RescaledUnitaryCharts.exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le`: for any
-  finite family of sections with such Gaussian bounds, the same bounds for their linear
-  combinations `∑ j, w j • s k x j`, with a factor `‖w‖`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_affinePeakSection_le`,
   `SymplecticGeometry.RescaledUnitaryCharts.exists_dbarJetNorm_affinePeakSection_le`: the same
   Gaussian decay for `affinePeakSection k x w`, with constants uniform in `w` and a factor `‖w‖`.
-  They are the two bounds above for the family of the `n + 1` peak sections indexed by
-  `Option ι`, through `SymplecticGeometry.RescaledUnitaryCharts.affinePeakSection_eq_sum`.
+  They apply the bounds for the linear combinations `∑ j, w j • s k x j` of any finite family in
+  `LinearCombination.lean`
+  (`RescaledUnitaryCharts.exists_jetNorm_sum_smul_le_of_forall_jetNorm_le` and its `∂̄` version)
+  to the family of the `n + 1` peak sections indexed by `Option ι`, through
+  `SymplecticGeometry.RescaledUnitaryCharts.affinePeakSection_eq_sum`. Their smoothness,
+  `RescaledUnitaryCharts.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection`, comes
+  the same way from
+  `RescaledUnitaryCharts.eventually_contDiffAt_reading_and_dbarReading_sum_smul`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_affinePeakSection_le`: for a sum
   `∑ x ∈ S, affinePeakSection k x (w x)` over a finite set `S` of centres that has at most
   `C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from `y`, with `‖w x‖ ≤ δ`, the jet
@@ -273,22 +275,6 @@ theorem eventually_contDiffAt_reading_and_dbarReading_elim_peakSection [T2Space 
   cases j
   exacts [h₀ x y, h₁ x y _]
 
-/-- **Smoothness of the readings of linear combinations of a finite family.** Let `s k x j`, for
-`j` in a finite type `κ`, be sections of `PowerBundle P k` whose readings and `∂̄` readings in
-every chart are smooth at `0` for large `k`. Then for large `k`, at every point `y`, the reading
-and the `∂̄` reading in the chart at `y` of every combination `∑ j, w j • s k x j` are smooth at
-`0`. -/
-theorem eventually_contDiffAt_reading_and_dbarReading_sum_smul {κ : Type*} [Fintype κ]
-    {s : (k : ℕ) → M → κ → Π y, PowerBundle P k y}
-    (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (j : κ),
-      ContDiffAt ℝ ∞ (D.reading k y (s k x j)) 0 ∧
-        ContDiffAt ℝ ∞ (D.dbarReading k y (s k x j)) 0) :
-    ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : EuclideanSpace ℂ κ),
-      ContDiffAt ℝ ∞ (D.reading k y (∑ j, w j • s k x j)) 0 ∧
-        ContDiffAt ℝ ∞ (D.dbarReading k y (∑ j, w j • s k x j)) 0 :=
-  hs.mono fun _ h x y w ↦ D.contDiffAt_reading_and_dbarReading_sum fun j _ ↦
-    D.contDiffAt_reading_and_dbarReading_const_smul (h x y j) (w j)
-
 /-- On a Hausdorff boundaryless manifold with `ρ₀ > 0`, for large `k`, at every point `y`, the
 reading and the `∂̄` reading in the chart at `y` of `D.affinePeakSection k x w` are smooth at `0`,
 for every centre `x` and all coefficients `w`. -/
@@ -412,92 +398,6 @@ theorem exists_dbarJetNorm_peakSection_mul_le [T2Space M] [I.Boundaryless]
     (fun _ hε ↦ (eventually_tsupport_peakFunction_mul_subset_ball hε).mono fun _ h ↦ h j)
     ⟨A, N, c, hc, .of_forall fun k ↦ h k j⟩
     ⟨A', N', c', hc', Filter.eventually_ge_atTop 1 |>.mono fun k hk ↦ h' k hk j⟩
-
-/-- **Gaussian decay of linear combinations of a finite family of sections.** Let `s k x j`, for
-`j` in a finite type `κ`, be sections of `PowerBundle P k` whose readings in every chart
-are smooth at `0` for large `k`, and whose `r`-jet norms at `y` each have a bound
-`C * (1 + d) ^ N * exp (-c * d ^ 2)`, for `d` the rescaled distance `√(2π k) · d_g(x, y)`. Then
-there are `C`, `N` and `c > 0` such that for large `k`, all points `x` and `y` and all
-coefficients `w`, the `r`-jet norm at `y` of `∑ j, w j • s k x j` is at most
-`C * ‖w‖ * (1 + d) ^ N * exp (-c * d ^ 2)`. -/
-theorem exists_jetNorm_sum_smul_le_of_forall_jetNorm_le {κ : Type*} [Fintype κ] {r : ℕ}
-    {s : (k : ℕ) → M → κ → Π y, PowerBundle P k y}
-    (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (j : κ),
-      ContDiffAt ℝ ∞ (D.reading k y (s k x j)) 0)
-    (hb : ∀ j : κ, ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ x y : M,
-      D.jetNorm k r (s k x j) y ≤
-        C * (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)) :
-    ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : EuclideanSpace ℂ κ),
-      D.jetNorm k r (∑ j, w j • s k x j) y ≤
-        C * ‖w‖ * (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2) := by
-  obtain ⟨C, -, N, c, hc, h⟩ := Real.exists_forall_le_one_add_pow_mul_exp_neg_mul_sq
-    (F := fun j k (p : M × M) ↦ D.jetNorm k r (s k p.1 j) p.2) (w := fun _ _ ↦ 1)
-    (fun k (p : M × M) ↦ rescaledDist_nonneg I k p.1 p.2) (fun _ _ ↦ zero_le_one)
-    fun j ↦ let ⟨C, N, c, hc, h⟩ := hb j
-      ⟨C, N, c, hc, h.mono fun k h p ↦ by simpa using h p.1 p.2⟩
-  refine ⟨C * Fintype.card κ, N, c, hc, ?_⟩
-  filter_upwards [h, hs] with k h hs x y w
-  set W := (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)
-  refine (D.jetNorm_sum_le fun j _ ↦ ?_).trans ?_
-  · rw [reading_smul]
-    exact ((hs x y j).of_le (by simp)).const_smul (w j)
-  · calc ∑ j, D.jetNorm k r (w j • s k x j) y
-        ≤ ∑ _j : κ, ‖w‖ * (C * W) := by
-          refine Finset.sum_le_sum fun j _ ↦ ?_
-          rw [jetNorm_smul]
-          exact mul_le_mul (PiLp.norm_apply_le w j) ((h j (x, y)).trans_eq (by ring))
-            (D.jetNorm_nonneg _ _ _ _) (norm_nonneg _)
-      _ = C * Fintype.card κ * ‖w‖ * W := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-          ring
-      _ = _ := by simp only [W]; ring
-
-/-- **Gaussian decay of `∂̄` of linear combinations of a finite family of sections.** Let
-`s k x j`, for `j` in a finite type `κ`, be sections of `PowerBundle P k` whose readings and `∂̄`
-readings in every chart are smooth at `0` for large `k`, and the
-`r`-jet norms at `y` of whose `∂̄` each have a bound
-`C * k ^ (-1 / 2) * (1 + d) ^ N * exp (-c * d ^ 2)`, for `d` the rescaled distance
-`√(2π k) · d_g(x, y)`. Then there are `C`, `N` and `c > 0` such that for large `k`, all points
-`x` and `y` and all coefficients `w`, the `r`-jet norm at `y` of `∂̄` of `∑ j, w j • s k x j` is
-at most `C * ‖w‖ * k ^ (-1 / 2) * (1 + d) ^ N * exp (-c * d ^ 2)`. -/
-theorem exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le {κ : Type*} [Fintype κ]
-    {r : ℕ} {s : (k : ℕ) → M → κ → Π y, PowerBundle P k y}
-    (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (j : κ),
-      ContDiffAt ℝ ∞ (D.reading k y (s k x j)) 0 ∧
-        ContDiffAt ℝ ∞ (D.dbarReading k y (s k x j)) 0)
-    (hb : ∀ j : κ, ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ x y : M,
-      D.dbarJetNorm k r (s k x j) y ≤
-        C * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + rescaledDist I k x y) ^ N *
-          Real.exp (-c * rescaledDist I k x y ^ 2)) :
-    ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : EuclideanSpace ℂ κ),
-      D.dbarJetNorm k r (∑ j, w j • s k x j) y ≤
-        C * ‖w‖ * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + rescaledDist I k x y) ^ N *
-          Real.exp (-c * rescaledDist I k x y ^ 2) := by
-  obtain ⟨C, -, N, c, hc, h⟩ := Real.exists_forall_le_one_add_pow_mul_exp_neg_mul_sq
-    (F := fun j k (p : M × M) ↦ D.dbarJetNorm k r (s k p.1 j) p.2)
-    (w := fun _ (k : ℕ) ↦ (k : ℝ) ^ (-1 / 2 : ℝ))
-    (fun k (p : M × M) ↦ rescaledDist_nonneg I k p.1 p.2) (fun _ _ ↦ by positivity)
-    fun j ↦ let ⟨C, N, c, hc, h⟩ := hb j
-      ⟨C, N, c, hc, h.mono fun k h p ↦ by simpa using h p.1 p.2⟩
-  refine ⟨C * Fintype.card κ, N, c, hc, ?_⟩
-  filter_upwards [h, hs] with k h hs x y w
-  set W := (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)
-  refine (D.dbarJetNorm_sum_le (fun j _ ↦ ?_) (fun j _ ↦ ?_)).trans ?_
-  · rw [reading_smul]
-    exact ((hs x y j).1.eventually_differentiableAt (by exact_mod_cast le_top)).mono
-      fun z hz ↦ hz.const_smul _
-  · rw [funext (D.dbarReading_smul k y (w j) _)]
-    exact ((hs x y j).2.of_le (by simp)).const_smul (w j)
-  · calc ∑ j, D.dbarJetNorm k r (w j • s k x j) y
-        ≤ ∑ _j : κ, ‖w‖ * (C * (k : ℝ) ^ (-1 / 2 : ℝ) * W) := by
-          refine Finset.sum_le_sum fun j _ ↦ ?_
-          rw [dbarJetNorm_smul]
-          exact mul_le_mul (PiLp.norm_apply_le w j) ((h j (x, y)).trans_eq (by ring))
-            (D.dbarJetNorm_nonneg _ _ _ _) (norm_nonneg _)
-      _ = C * Fintype.card κ * ‖w‖ * (k : ℝ) ^ (-1 / 2 : ℝ) * W := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-          ring
-      _ = _ := by simp only [W]; ring
 
 /-- **Gaussian decay of the affine combinations of peak sections, linear in the coefficients.**
 Under the hypotheses of `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_peakSection_le`,
