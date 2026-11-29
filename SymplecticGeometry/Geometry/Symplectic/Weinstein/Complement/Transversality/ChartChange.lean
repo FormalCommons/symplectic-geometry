@@ -290,7 +290,7 @@ theorem norm_delReading_le_mul_norm_modelDelWith_mul_norm_fderiv
           (D.reading k x s) (D.chartTransition k x y w)‖ *
         ‖fderiv ℝ (D.chartTransition k x y) w‖) := by
   rw [D.delReading_eq_frameChange_smul_comp hα hk hw hs, norm_smul, D.norm_frameChange, one_mul]
-  exact ((stdFrameCoords ι ℂ).le_of_opNorm_le (norm_stdFrameCoords_le ι ℂ) _).trans
+  exact (norm_stdFrameCoords_apply_le _).trans
     (by gcongr; exact ContinuousLinearMap.opNorm_comp_le _ _)
 
 /-- **The reading of `∂ s` at `z` is bounded by its reading at the centre `y`.** Let `α` be a
@@ -524,8 +524,8 @@ theorem exists_norm_fderiv_delReading_le_fderiv_modelDelWith_chart_symm [I.Bound
     rw [hτz, norm_zero, add_zero, pow_one] at h
     refine (norm_fderiv_le_jetNormAt le_rfl e z).trans (h.trans ?_)
     nlinarith
-  have hT : ∀ v, ‖stdFrameCoords ι ℂ v‖ ≤ N * ‖v‖ :=
-    (stdFrameCoords ι ℂ).le_of_opNorm_le (norm_stdFrameCoords_le ι ℂ)
+  have hT : ∀ v, ‖stdFrameCoords ι ℂ v‖ ≤ N * ‖v‖ := fun v ↦
+    norm_stdFrameCoords_apply_le v
   have h1 : ‖ℓ 0 ∘L fderiv ℝ (fderiv ℝ τ') z a‖ ≤ m * Cτ * ‖a‖ := by
     refine ((ℓ 0).opNorm_comp_le _).trans ?_
     rw [mul_assoc]
