@@ -433,11 +433,8 @@ theorem smoothedAbs_eq_abs (hδ : 0 < δ) {t : ℝ} (ht : δ ≤ |t|) : smoothed
 /-- `t ↦ smoothedAbs δ t - t` is nonincreasing, since the slope of `smoothedAbs δ` is at most
 `1`. -/
 theorem antitone_smoothedAbs_sub_id (δ : ℝ) : Antitone fun t ↦ smoothedAbs δ t - t :=
-  antitone_of_deriv_nonpos ((differentiable_smoothedAbs δ).sub differentiable_id) fun t ↦ by
-    have : HasDerivAt (fun t ↦ smoothedAbs δ t - t) _ t :=
-      (hasDerivAt_smoothedAbs δ t).sub (hasDerivAt_id t)
-    rw [this.deriv]
-    linarith [(abs_le.1 (abs_smoothedSign_le_one δ t)).2]
+  antitone_of_hasDerivAt_nonpos (fun t ↦ (hasDerivAt_smoothedAbs δ t).sub (hasDerivAt_id t))
+    fun t ↦ sub_nonpos.2 (abs_le.1 (abs_smoothedSign_le_one δ t)).2
 
 /-- For `δ > 0`, `smoothedAbs δ` lies above the absolute value. -/
 theorem abs_le_smoothedAbs (hδ : 0 < δ) (t : ℝ) : |t| ≤ smoothedAbs δ t := by

@@ -335,8 +335,7 @@ private theorem bendOne_nonneg (x : ℝ) : 0 ≤ bendOne x := by
   · exact integral_nonneg hx fun t _ ↦ bendClamp_nonneg _
 
 private theorem monotone_bendOne : Monotone bendOne :=
-  monotone_of_deriv_nonneg (contDiff_bendOne.differentiable (by simp)) fun x ↦ by
-    rw [deriv_bendOne]; exact bendClamp_nonneg _
+  monotone_of_hasDerivAt_nonneg hasDerivAt_bendOne fun _ ↦ bendClamp_nonneg _
 
 private theorem bendSlope_mem_Icc {x : ℝ} (hx : x ∈ Icc 0 (bendTime (113 / 64))) :
     bendSlope x ∈ Icc 0 (113 / 64) :=
