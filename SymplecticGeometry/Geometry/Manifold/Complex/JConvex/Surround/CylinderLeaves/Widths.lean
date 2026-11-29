@@ -66,7 +66,7 @@ private lemma exists_cylinderRadius_shift_scaled {x₁ x₂ x₃ x₄ u₂ w₀ 
         ∀ u, |deriv V u| ≤ -deriv c u / 2) := by
   set h₀ := 2 * w₀ + d
   have hh₀ : 0 < h₀ := by positivity
-  obtain ⟨c, V₀, hc, hV₀, hc', hcA, hcB, hc₀, hV₀m, hV₀h, hV₀0, hV₀c⟩ :=
+  obtain ⟨c, V₀, hc, hV₀, hc', hcA, hcB, hc₀, hV₀m, hV₀I, hV₀h, hV₀0, hV₀c⟩ :=
     exists_cylinderRadius_shift (x₅ := max u₂ x₂ + 1) (h := h₀) h₁₂ h₁₃ h₃₄
       (by linarith [le_max_right u₂ x₂]) hh₀.le hB hBA
   -- The width `w_Q` lies below `c u₂`, and `V` is `V₀` scaled to the level of `w_Q`.
@@ -79,17 +79,13 @@ private lemma exists_cylinderRadius_shift_scaled {x₁ x₂ x₃ x₄ u₂ w₀ 
   have hk₀ : 0 < k := div_pos hh hh₀
   have hk₁ : k ≤ 1 := (div_le_one hh₀).2 (by simp only [h, h₀]; linarith)
   have hkh₀ : k * h₀ = h := div_mul_cancel₀ h hh₀.ne'
-  have hV₀nn : ∀ u, 0 ≤ V₀ u := fun u ↦ by
-    rw [← hV₀0 (max u x₄) (le_max_right _ _)]; exact hV₀m (le_max_left _ _)
-  have hV₀le : ∀ u, V₀ u ≤ h₀ := fun u ↦ by
-    rw [← hV₀h (min u x₃) (min_le_right _ _)]; exact hV₀m (min_le_left _ _)
   refine ⟨w_Q, c, fun u ↦ k * V₀ u, ⟨hw_Q, hw_Q₀⟩,
     ⟨hc, hc', hcA, hcB,
       fun u hu ↦ (min_le_right _ _).trans ((strictAnti_of_deriv_neg hc').antitone hu)⟩,
     ⟨contDiff_const.mul hV₀, fun u v huv ↦ mul_le_mul_of_nonneg_left (hV₀m huv) hk₀.le,
-      fun u ↦ ⟨mul_nonneg hk₀.le (hV₀nn u), ?_⟩, fun u hu ↦ by beta_reduce; rw [hV₀h u hu, hkh₀],
+      fun u ↦ ⟨mul_nonneg hk₀.le (hV₀I u).1, ?_⟩, fun u hu ↦ by beta_reduce; rw [hV₀h u hu, hkh₀],
       fun u hu ↦ by simp [hV₀0 u hu], fun u ↦ ?_⟩⟩
-  · calc k * V₀ u ≤ k * h₀ := mul_le_mul_of_nonneg_left (hV₀le u) hk₀.le
+  · calc k * V₀ u ≤ k * h₀ := mul_le_mul_of_nonneg_left (hV₀I u).2 hk₀.le
       _ = h := hkh₀
   · rw [deriv_const_mul k ((hV₀.differentiable (by simp)) u), abs_mul, abs_of_pos hk₀]
     calc k * |deriv V₀ u| ≤ 1 * |deriv V₀ u| :=
