@@ -256,7 +256,7 @@ theorem exists_isClosed_restricts_of_map_eq [IsManifold IB ∞ B] [FiniteDimensi
     (I := IB) ((A.trivAt b).open_baseSet.mem_nhds (A.mem_baseSet_trivAt b))
   obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ
     (fun b ↦ (U b : Set B)) (fun b ↦ (U b).isOpen) fun b _ ↦ mem_iUnion.2 ⟨b, hbU b⟩
-  let W : B → Opens M := fun b ↦ ⟨proj ⁻¹' U b, (U b).isOpen.preimage hproj.continuous⟩
+  let W : B → Opens M := fun b ↦ ⟨proj ⁻¹' U b, (U b).isOpen.preimage A.continuous_proj⟩
   have hW : ∀ b, proj ⁻¹' tsupport (ρ b) ⊆ W b := fun b ↦ preimage_mono (hρ b)
   -- The pull-back of `σ` along the fibre coordinate of the chart `A.trivAt b`.
   set θ : B → RoughForm IM M ℝ (k + 1) := fun b ↦

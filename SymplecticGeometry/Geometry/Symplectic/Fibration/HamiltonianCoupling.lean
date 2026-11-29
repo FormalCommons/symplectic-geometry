@@ -120,7 +120,7 @@ theorem exists_isCouplingTwoForm_of_hasHamiltonianCurvature [ConnectedSpace F] [
   -- Any two of the forms `τ₀ c` agree where both are defined, so they glue to a form `τc`
   -- equal to `τ₀ c`, with the same exterior derivative, over `V c`.
   obtain ⟨τc, hτc⟩ := SmoothForm.exists_eq_of_eqOn_inter (η := τ₀) (V := fun c ↦ proj ⁻¹' V c)
-    (fun c ↦ (hV c).preimage hA.contMDiff_proj.continuous) (fun p ↦ ⟨proj p, hcV _⟩)
+    (fun c ↦ (hV c).preimage A.continuous_proj) (fun p ↦ ⟨proj p, hcV _⟩)
     fun c c' p hp ↦ val_eq_of_fiberMean_eq_zero (V := V c ∩ V c') hD hA hσ.isNondegenerate hk
       (hτ₀σ c) (hτ₀σ c') (hτ₀D c) (hτ₀D c') (fun q hq ↦ hτ₀d c q hq.1)
       (fun q hq ↦ hτ₀d c' q hq.2) (fun d _ ↦ hτ₀m c d) (fun d _ ↦ hτ₀m c' d) p hp
@@ -184,7 +184,7 @@ theorem exists_isClosed_iff_and_existsUnique_isCouplingTwoForm [CompactSpace M]
       A.RestrictsTo σ τ' → SmoothTwoForm.horizontalDistribution IB proj τ' = D →
       ∃! β : SmoothTwoForm IB B,
         β.IsClosed ∧ τ' = τ + SmoothForm.mpullback proj hA.contMDiff_proj β := by
-  have hfp : IsProperMap proj := hA.contMDiff_proj.continuous.isProperMap
+  have hfp : IsProperMap proj := A.continuous_proj.isProperMap
   -- The model fibre is nonempty and carries a nondegenerate form, so its dimension is even.
   obtain ⟨k, hk⟩ := even_iff_two_dvd.1 hσ.isNondegenerate.even_finrank
   have ho := hAσ.mono
