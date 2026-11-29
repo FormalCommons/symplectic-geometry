@@ -1,0 +1,218 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
+public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+
+/-!
+# Descending cells of a Morse chart in normalized coordinates
+
+Let `φ` be a Morse chart of `f` at `x`, on a manifold modelled on a finite-dimensional space `E`.
+For `r ≥ 0`, the *descending cell* of radius `r` is the image of the closed Euclidean ball of
+radius `r` in the coordinates of negative weight, the other coordinates being `0`, under the
+inverse of the chart. This is the set that
+`SymplecticGeometry.exists_morseChart_flow_mapsTo_sublevel_union_cells` attaches to a sublevel
+set, for `r = √(2δ)`. This file reads it in the normalized chart
+`TauCeti.MorseChart.normalizedChart` of Tau Ceti, where `f` is `f x` plus the signed sum of
+squares of the Morse index `λ`.
+
+## Main results
+
+* `TauCeti.MorseChart.image_closedBall_negativeExtend_eq`: if the ball of radius `r ≥ 0` lies in
+  the target, the descending cell is the set of points of the source whose normalized
+  coordinates `u` have `‖u‖² ≤ r² / 2` and `u k = 0` for `k ≥ λ`.
+* `TauCeti.MorseChart.image_closedBall_negativeExtend_of_manifoldMorseIndex_eq_zero`: at a
+  critical point of index `0`, the descending cell is the point `x`, in any dimension.
+* `TauCeti.MorseChart.exists_saddleChart_image_closedBall_negativeExtend`: at a critical point of
+  index `1` on a surface, a chart `ψ` onto an open subset of `EuclideanSpace ℝ (Fin 2)`, with the
+  source of `φ`, smooth with a smooth inverse, in which `f = f x - u₀² + u₁²` and in which the
+  descending cell of radius `√(2δ)` is the arc `{‖u‖² ≤ δ, u₁ = 0}`. These are the charts of
+  `SymplecticGeometry.exists_trivialization_union_descendingArcs`.
+
+The last proof follows that of Tau Ceti's
+`TauCeti.IsManifoldNondegenerateCriticalPoint.exists_saddle_chart_of_finrank_eq_two` for the
+normal form; that theorem gives a saddle chart, but not one attached to a given Morse chart.
+
+## References
+
+* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+  Lemma 2.2 and §3.
+-/
+
+public section
+
+open Function Set
+open scoped ContDiff Manifold
+
+namespace TauCeti
+
+namespace MorseChart
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] {f : M → ℝ} {x : M}
+  (φ : MorseChart E f x)
+
+/-- The squares of the coordinates of `φ.negativeExtend c` add up to the squared Euclidean norm
+of `c`. -/
+theorem sum_coord_negativeExtend_sq (c : EuclideanSpace ℝ {i // φ.weight i < 0}) :
+    ∑ i, φ.coord (φ.negativeExtend c.ofLp) i ^ 2 = ‖c‖ ^ 2 := by
+  rw [← Fintype.sum_subtype_add_sum_subtype (fun i ↦ φ.weight i < 0), EuclideanSpace.norm_sq_eq]
+  have h0 : ∑ i : {i // ¬φ.weight i < 0}, φ.coord (φ.negativeExtend c.ofLp) i ^ 2 = 0 :=
+    Finset.sum_eq_zero fun i _ ↦ by
+      rw [φ.coord_negativeExtend_of_not_weight_neg _ i.property]; ring
+  rw [h0, add_zero]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [φ.coord_negativeExtend_of_weight_neg, Real.norm_eq_abs, sq_abs]
+
+/-- **The descending cell of index `0`.** At a critical point of index `0`, the image of a closed
+ball of radius `r ≥ 0` in the (trivial) space of coordinates of negative weight under the inverse
+of the Morse chart is the critical point. -/
+theorem image_closedBall_negativeExtend_of_manifoldMorseIndex_eq_zero
+    (h : manifoldMorseIndex 𝓘(ℝ, E) f x = 0) {r : ℝ} (hr : 0 ≤ r) :
+    (fun v : EuclideanSpace ℝ {i // φ.weight i < 0} ↦
+      φ.toChart.symm (φ.negativeExtend v.ofLp)) '' Metric.closedBall 0 r = {x} := by
+  have : IsEmpty {i // φ.weight i < 0} := ⟨fun i ↦ by
+    have := i.property
+    rw [φ.weight_eq_one_of_manifoldMorseIndex_eq_zero h] at this
+    norm_num at this⟩
+  have hconst : (fun v : EuclideanSpace ℝ {i // φ.weight i < 0} ↦
+      φ.toChart.symm (φ.negativeExtend v.ofLp)) = fun _ ↦ x := by
+    funext v
+    rw [Subsingleton.elim v.ofLp 0, map_zero, φ.toChart_symm_zero]
+  rw [hconst, (Metric.nonempty_closedBall.2 hr).image_const]
+
+variable [FiniteDimensional ℝ E]
+
+/-- The squared norm of the normalized coordinates is half the sum of the squares of the
+coordinates of the Morse chart. -/
+theorem norm_normalizedCoord_sq (v : E) :
+    ‖φ.normalizedCoord v‖ ^ 2 = 2⁻¹ * ∑ i, φ.coord v i ^ 2 := by
+  rw [← real_inner_self_eq_norm_sq, inner_normalizedCoord, dotProduct]
+  simp_rw [sq]
+
+/-- The normalized coordinates of index at least the Morse index vanish exactly when the
+coordinates of positive weight do. -/
+theorem forall_normalizedCoord_eq_zero_iff (v : E) :
+    (∀ k : Fin (Module.finrank ℝ E), manifoldMorseIndex 𝓘(ℝ, E) f x ≤ k.val →
+        φ.normalizedCoord v k = 0) ↔
+      ∀ i, ¬φ.weight i < 0 → φ.coord v i = 0 := by
+  have hw (k : Fin (Module.finrank ℝ E)) :
+      ¬φ.weight (Tuple.sort φ.weight k) < 0 ↔ manifoldMorseIndex 𝓘(ℝ, E) f x ≤ k.val := by
+    rw [φ.weight_sort_apply]
+    split_ifs with h <;> norm_num <;> omega
+  simp only [normalizedCoord_apply, mul_eq_zero, inv_eq_zero, Real.sqrt_eq_zero',
+    show ¬(2 : ℝ) ≤ 0 by norm_num, false_or]
+  refine ⟨fun H i hi ↦ ?_, fun H k hk ↦ H _ ((hw k).2 hk)⟩
+  have hi' : Tuple.sort φ.weight ((Tuple.sort φ.weight).symm i) = i :=
+    (Tuple.sort φ.weight).apply_symm_apply i
+  rw [← hi'] at hi ⊢
+  exact H _ ((hw _).1 hi)
+
+/-- **The descending cell in normalized coordinates.** If the closed ball of radius `r ≥ 0` in
+the coordinates of negative weight lies in the target of the Morse chart, its image under the
+inverse of the chart is the set of points of the source whose normalized coordinates `u` have
+`‖u‖² ≤ r² / 2` and vanish from the index `λ` on, `λ` being the Morse index. -/
+theorem image_closedBall_negativeExtend_eq {r : ℝ} (hr : 0 ≤ r)
+    (hT : ∀ v : EuclideanSpace ℝ {i // φ.weight i < 0}, ‖v‖ ≤ r →
+      φ.negativeExtend v.ofLp ∈ φ.toChart.target) :
+    (fun v : EuclideanSpace ℝ {i // φ.weight i < 0} ↦
+      φ.toChart.symm (φ.negativeExtend v.ofLp)) '' Metric.closedBall 0 r =
+      φ.toChart.source ∩ φ.normalizedChart ⁻¹' {u | ‖u‖ ^ 2 ≤ r ^ 2 / 2 ∧
+        ∀ k : Fin (Module.finrank ℝ E), manifoldMorseIndex 𝓘(ℝ, E) f x ≤ k.val → u k = 0} := by
+  ext y
+  simp only [mem_image, Metric.mem_closedBall, dist_zero_right, mem_inter_iff, mem_preimage,
+    mem_ofPred_eq, normalizedChart_apply]
+  constructor
+  · rintro ⟨v, hv, rfl⟩
+    have hvT := hT v hv
+    refine ⟨φ.toChart.map_target hvT, ?_, ?_⟩
+    · rw [φ.toChart.right_inv hvT, norm_normalizedCoord_sq, sum_coord_negativeExtend_sq]
+      have := pow_le_pow_left₀ (norm_nonneg v) hv 2
+      linarith
+    · rw [φ.toChart.right_inv hvT, forall_normalizedCoord_eq_zero_iff]
+      exact fun i hi ↦ φ.coord_negativeExtend_of_not_weight_neg _ hi
+  · rintro ⟨hy, hnorm, hzero⟩
+    set w := φ.toChart y
+    have hw : φ.negativeExtend (φ.negativeCoord w) = w :=
+      φ.negativeExtend_negativeCoord ((φ.forall_normalizedCoord_eq_zero_iff w).1 hzero)
+    set v : EuclideanSpace ℝ {i // φ.weight i < 0} := WithLp.toLp 2 (φ.negativeCoord w)
+    have hvw : φ.negativeExtend v.ofLp = w := hw
+    refine ⟨v, ?_, by rw [hvw, φ.toChart.left_inv hy]⟩
+    have hsq : ‖v‖ ^ 2 ≤ r ^ 2 := by
+      rw [← sum_coord_negativeExtend_sq, hvw]
+      rw [norm_normalizedCoord_sq] at hnorm
+      linarith
+    exact (pow_le_pow_iff_left₀ (norm_nonneg v) hr two_ne_zero).1 hsq
+
+omit [FiniteDimensional ℝ E] in
+/-- **The descending arc of index `1` on a surface.** At a critical point of index `1` of `f` on
+a manifold modelled on a plane, the Morse chart `φ` followed by its normalized coordinates is a
+chart `ψ` onto an open subset of `EuclideanSpace ℝ (Fin 2)` with the same source, centred at `x`,
+smooth with a smooth inverse, in which `f = f x - u₀² + u₁²`; its target contains a closed ball
+around `0`, and for `δ ≥ 0` such that the ball of radius `√(2δ)` in the coordinate of negative
+weight lies in the target of `φ`, the image of that ball under the inverse of `φ` is the arc of
+the points of the source with `‖ψ y‖² ≤ δ` and `ψ y 1 = 0`. -/
+theorem exists_saddleChart_image_closedBall_negativeExtend (hdim : Module.finrank ℝ E = 2)
+    (hindex : manifoldMorseIndex 𝓘(ℝ, E) f x = 1) :
+    ∃ ψ : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin 2)),
+      ψ.source = φ.toChart.source ∧ ψ x = 0 ∧
+      ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) ∞ ψ ψ.source ∧
+      ContMDiffOn 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) 𝓘(ℝ, E) ∞ ψ.symm ψ.target ∧
+      (∀ y ∈ ψ.source, f y = f x - ψ y 0 ^ 2 + ψ y 1 ^ 2) ∧
+      (∃ ρ > 0, Metric.closedBall 0 ρ ⊆ ψ.target) ∧
+      ∀ δ, 0 ≤ δ → (∀ v : EuclideanSpace ℝ {i // φ.weight i < 0}, ‖v‖ ≤ √(2 * δ) →
+          φ.negativeExtend v.ofLp ∈ φ.toChart.target) →
+        (fun v : EuclideanSpace ℝ {i // φ.weight i < 0} ↦
+          φ.toChart.symm (φ.negativeExtend v.ofLp)) '' Metric.closedBall 0 √(2 * δ) =
+          ψ.source ∩ ψ ⁻¹' {u | ‖u‖ ^ 2 ≤ δ ∧ u 1 = 0} := by
+  have : FiniteDimensional ℝ E := Module.finite_of_finrank_pos (by rw [hdim]; norm_num)
+  -- Relabel the normalized coordinates by `Fin 2`.
+  set e : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) ≃L[ℝ] EuclideanSpace ℝ (Fin 2) :=
+    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (finCongr hdim)).toContinuousLinearEquiv
+  set ψ := φ.normalizedChart.toOpenPartialHomeomorph.transHomeomorph e.toHomeomorph
+  have hψe (y : M) : ψ y = LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (finCongr hdim)
+      (φ.normalizedChart y) := by
+    simp only [ψ, e, OpenPartialHomeomorph.transHomeomorph_apply,
+      PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, ContinuousLinearEquiv.coe_toHomeomorph,
+      LinearIsometryEquiv.coe_toContinuousLinearEquiv, Function.comp_apply]
+  have hsource : ψ.source = φ.toChart.source := by
+    rw [OpenPartialHomeomorph.transHomeomorph_source,
+      PartialDiffeomorph.toOpenPartialHomeomorph_source, φ.normalizedChart_source]
+  have hψ (y : M) (k : Fin 2) : ψ y k = φ.normalizedChart y ((finCongr hdim).symm k) := by
+    simp [hψe]
+  have hnorm (y : M) : ‖ψ y‖ = ‖φ.normalizedChart y‖ := by
+    rw [hψe, LinearIsometryEquiv.norm_map]
+  have h1 : ((finCongr hdim).symm 1).val = 1 := by simp
+  have hψx : ψ x = 0 := by
+    rw [hψe, φ.normalizedChart_apply_self, map_zero]
+  refine ⟨ψ, hsource, hψx, ?_, ?_, fun y hy ↦ ?_, ?_, fun δ hδ hT ↦ ?_⟩
+  · exact e.contDiff.contMDiff.comp_contMDiffOn φ.normalizedChart.contMDiffOn_toFun
+  · exact φ.normalizedChart.contMDiffOn_invFun.comp e.symm.contDiff.contMDiff.contMDiffOn
+      fun _ hv ↦ hv
+  · rw [φ.eq_quadratic_normalizedChart (hsource ▸ hy), hindex, ← Equiv.sum_comp (finCongr hdim.symm)
+      (fun i ↦ (if i.val < 1 then -1 else 1) * φ.normalizedChart y i ^ 2), Fin.sum_univ_two,
+      hψ, hψ]
+    norm_num [Fin.val_cast]
+    ring
+  · obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 ψ.open_target 0
+      (hψx ▸ ψ.map_source (hsource ▸ φ.mem_source))
+    exact ⟨ε / 2, half_pos hε, (Metric.closedBall_subset_ball (half_lt_self hε)).trans hball⟩
+  · rw [φ.image_closedBall_negativeExtend_eq (Real.sqrt_nonneg _) hT,
+      Real.sq_sqrt (by linarith), mul_div_cancel_left₀ _ two_ne_zero]
+    ext y
+    simp only [mem_inter_iff, mem_preimage, mem_ofPred_eq, hnorm, hindex, hsource]
+    refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
+    rw [hψ]
+    refine ⟨fun H ↦ H _ (by rw [h1]), fun H k hk ↦ ?_⟩
+    rwa [show k = (finCongr hdim).symm 1 from Fin.ext (by have := k.isLt; omega)]
+
+end MorseChart
+
+end TauCeti
+
+end
