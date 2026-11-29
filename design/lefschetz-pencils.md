@@ -579,7 +579,11 @@ and `C * k ^ (-1/2)` (the pushed-forward structure,
 gives `C ≥ 1` such that, for `k` large, `‖z‖ ≤ 1`, readings with `3`-jet
 at most `B` and denominator at least `c` near `z`, and `0 < θ ≤ 1`, the
 alternative of the local estimate at `z` for `u` built from the readings
-divided by the Gaussian gives `θ / C ≤ D.quotientDelTransversalityQuantity k s y`.
+divided by the Gaussian gives
+`θ / C - C * (k : ℝ) ^ (-1 / 2 : ℝ) ≤ D.quotientDelTransversalityQuantity k s y`.
+The additive term stays: `u` is flat, for `J₀`, while the quantity at `y`
+uses `J` read in the chart, which differs from `J₀` at `z` by up to
+`C * k ^ (-1/2)`, and the bound holds for all `θ` at once.
 `le_quotientDelTransversalityQuantity_swap`: where both components have
 norm at least `c`, a lower bound `θ` for `s` gives `θ / C` for the swap,
 since $\partial(1/f)=-\partial f/f^2$ and the derivative of that at a point
@@ -633,7 +637,9 @@ bounded below, to the unit ball, and apply the local estimate with `A` from
 `δ₀` and `p`; the `∂̄`-hypothesis holds for `k` large by
 `eventually_mul_rpow_neg_half_le_div_log_pow`. The chart change of 6d turns
 its alternative into the lower bound, and the constant is absorbed by
-taking `p + 1`, as `exists_pos_forall_mul_div_log_pow_le` does.
+taking `p + 1`, as `exists_pos_forall_mul_div_log_pow_le` does; its
+additive `C * k ^ (-1/2)` is at most half the lower bound for `k` large,
+since `δ` is fixed before `k`.
 
 **The global step** (6f). `exists_coloring_iteration_constants` and
 `exists_forall_le_sum_of_coloring` apply with

@@ -365,7 +365,7 @@ theorem opNorm_le_sum_norm_apply_single {𝕜 𝕜₂ ι G : Type*} [RCLike 𝕜
     simpa using ((EuclideanSpace.basisFun ι 𝕜).toBasis.sum_repr v).symm
   conv_lhs => rw [hv]
   rw [map_sum, Finset.sum_mul]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+  refine norm_sum_le_of_le _ fun i _ ↦ ?_
   rw [map_smulₛₗ, norm_smul, RingHomIsometric.norm_map, mul_comm]
   gcongr
   exact PiLp.norm_apply_le v i

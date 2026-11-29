@@ -199,17 +199,14 @@ theorem exists_jetNormAt_div_peakFunction_le (r : ℕ) (R : ℝ) :
     (contDiff_ofReal_exp_norm_sq_div_four (E := StdSpace ι) (n := r)) (isCompact_closedBall 0 R)
   refine ⟨2 ^ r * A, by positivity, fun k f z hz hk hf ↦ ?_⟩
   rw [jetNormAt_congr_of_eventuallyEq r (div_peakFunction_eventuallyEq k f (hz.trans_lt hk))]
-  have he : (fun y ↦ f y * (Real.exp (‖y‖ ^ 2 / 4) : ℂ)) =
-      fun y ↦ (Real.exp (‖y‖ ^ 2 / 4) : ℂ) • f y :=
-    funext fun y ↦ by rw [smul_eq_mul, mul_comm]
-  rw [he]
-  calc _ ≤ 2 ^ r * jetNormAt ℝ r (fun y : StdSpace ι ↦ (Real.exp (‖y‖ ^ 2 / 4) : ℂ)) z *
-        jetNormAt ℝ r f z :=
-        jetNormAt_fun_smul_le contDiff_ofReal_exp_norm_sq_div_four.contDiffAt hf
-    _ ≤ 2 ^ r * A * jetNormAt ℝ r f z := by
+  calc _ ≤ 2 ^ r * jetNormAt ℝ r f z *
+        jetNormAt ℝ r (fun y : StdSpace ι ↦ (Real.exp (‖y‖ ^ 2 / 4) : ℂ)) z :=
+        jetNormAt_fun_mul_le hf contDiff_ofReal_exp_norm_sq_div_four.contDiffAt
+    _ ≤ 2 ^ r * jetNormAt ℝ r f z * A := by
+        have := jetNormAt_nonneg (𝕜 := ℝ) r f z
         gcongr
-        · exact jetNormAt_nonneg _ _ _
-        · exact hA z (mem_closedBall_zero_iff.2 hz)
+        exact hA z (mem_closedBall_zero_iff.2 hz)
+    _ = 2 ^ r * A * jetNormAt ℝ r f z := by ring
 
 /-- **Jets of the flat `∂̄` of the quotient by the cut-off Gaussian.** For every order `r` and
 radius `R` there is a constant `C ≥ 0` such that, for every `k` with `R < k ^ (1 / 6)`, every field

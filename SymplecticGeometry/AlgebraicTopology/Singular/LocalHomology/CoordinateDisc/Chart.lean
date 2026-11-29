@@ -49,6 +49,8 @@ The disc `ofChart` has the form above, with `L = Complex.orthonormalBasisOneI.re
   `z ↦ e.symm (c + r • L z)`, with `L` a linear isometry, the images of the balls about the
   centre, its image, and its coordinate, which is `Cⁿ` on the image when `e` is `Cⁿ` on its
   source.
+* `SymplecticGeometry.CoordinateDisc.contMDiff_of_apply_eq`: such a disc is `Cⁿ` when `e.symm` is
+  `Cⁿ` on the ball of radius `2 * r` about `c`.
 * `SymplecticGeometry.CoordinateDisc.ofChart_apply`,
   `SymplecticGeometry.CoordinateDisc.ofChart_apply_zero`: the formula of `ofChart`, and its centre.
 * `SymplecticGeometry.CoordinateDisc.contMDiffOn_coord_ofChart`: for a chart of the maximal atlas,
@@ -156,6 +158,19 @@ theorem contMDiffOn_coord_of_apply_eq {EM : Type*} [NormedAddCommGroup EM] [Norm
   rw [range_of_apply_eq hφ hr]
   rintro _ ⟨y, hy, rfl⟩
   exact e.map_target (hc hy)
+
+/-- If `φ z = e.symm (c + r • L z)` for a linear isometry `L`, and `e.symm` is `Cⁿ` on the ball
+of radius `2 * r` about `c` for a model `I` of `M`, then `φ` is `Cⁿ` as a map from the ball of
+`ℂ`. -/
+theorem contMDiff_of_apply_eq {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM]
+    {HM : Type*} [TopologicalSpace HM] {I : ModelWithCorners ℝ EM HM} [ChartedSpace HM M]
+    {n : WithTop ℕ∞} (hφ : ∀ z, φ z = e.symm (c + r • L z)) (hr : 0 < r)
+    (he : ContMDiffOn 𝓘(ℝ, F) I n e.symm (Metric.ball c (2 * r))) :
+    ContMDiff 𝓘(ℝ, ℂ) I n φ := by
+  have hA : ContDiff ℝ n fun w : ℂ ↦ c + r • L w :=
+    contDiff_const.add (L.toContinuousLinearEquiv.contDiff.const_smul r)
+  exact (he.comp_contMDiff (hA.contMDiff.comp contMDiff_subtypeVal)
+    fun z ↦ add_smul_mem_ball_two_mul L c hr z).congr hφ
 
 end CoordinateDisc
 
