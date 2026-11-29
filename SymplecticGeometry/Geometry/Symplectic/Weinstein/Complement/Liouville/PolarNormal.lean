@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
@@ -34,9 +33,8 @@ back along the tube in polar coordinates and divided by the radius.
 The derivative on `(0, 1)` is that of the slice `r ↦ discBundlePolar Q k (φ, r)` at `0` on `1`
 (Tau Ceti's `MDifferentiableAt.mfderiv_uncurry_apply_zero_mk`). Read in the total space of
 `PowerBundle Q k`, this slice is near `0` the line `r ↦ r • φ 1` of the fibre over `x`, whose
-velocity has vertical part `φ 1`
-(`TauCeti.Bundle.zeroSectionVerticalPart_mfderiv_totalSpaceMk_comp`), and
-`discBundleZeroSectionNormalEquiv_normalClass` reads the normal class through that vertical part.
+velocity has normal class `φ 1` under `discBundleZeroSectionNormalEquiv`
+(`discBundleZeroSectionNormalEquiv_normalClass_mfderiv`).
 
 ## References
 
@@ -99,33 +97,18 @@ theorem normalClass_mfderiv_discBundlePolar_zero (x : B)
         (by simp)
     filter_upwards [h0] with r hr
     simp [val_discBundlePolar (p := (Φ, r)) hr, e, Φ]
-  have key : ∀ y, discBundlePolar Q k (Φ, 0) = y →
-      mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k)) e.symm y
-          (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
-            (discBundlePolar Q k) (Φ, 0) (0, 1)) =
+  -- The derivative on `(0, 1)` is the velocity of the slice at `0`.
+  have hderiv : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
+      (discBundlePolar Q k) (Φ, 0) (0, 1) =
         mfderiv 𝓘(ℝ) (IB.prod 𝓘(ℝ, PowerModel k))
-          (fun r ↦ TotalSpace.mk' (PowerModel k) x
-            (ContinuousLinearMap.toSpanSingleton ℝ (φ.frame 1) r)) 0 1 := by
-    rintro _ rfl
-    have he : MDifferentiableAt (IB.prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k))
-        e.symm (discBundlePolar Q k (Φ, 0) : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)) :=
-      (ManifoldTotalSpace.contMDiff_homeomorph_symm (IB := IB) ∞ (PowerModel k)
-        (PowerBundle Q k) _).mdifferentiableAt (by simp)
-    have hval : MDifferentiableAt (IB.prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k))
-        (Subtype.val : discBundleOpens Q k → _) (discBundlePolar Q k (Φ, 0)) :=
-      contMDiff_subtypeVal.mdifferentiableAt (n := 1) (by simp)
-    refine (congrArg _ ((hpolar.mfderiv_uncurry_apply_zero_mk
-      (f := Function.curry (discBundlePolar Q k)) (1 : ℝ)).trans
-        (TauCeti.Manifold.mfderiv_subtype_val_apply (I := IB.prod 𝓘(ℝ, PowerModel k))
-          (discBundlePolar Q k (Φ, 0)) _).symm)).trans ?_
-    refine ((mfderiv_comp_apply _ he hval _).symm.trans
-      (mfderiv_comp_apply (0 : ℝ) (he.comp _ hval) hslice _).symm).trans ?_
-    exact (DFunLike.congr_fun hline.mfderiv_eq (1 : ℝ)).trans (tangentSpaceCast_apply _ _ _)
-  rw [ContinuousLinearEquiv.eq_symm_apply]
-  refine ((discBundleZeroSectionNormalEquiv_normalClass x _).trans
-    ((congrArg _ (key _ (by rw [discBundlePolar_zero IB Φ]; simp [Φ]))).trans
-      (TauCeti.Bundle.zeroSectionVerticalPart_mfderiv_totalSpaceMk_comp (IB := IB) x _ 1))).trans
-    ?_
+          (Subtype.val ∘ fun r : ℝ ↦ discBundlePolar Q k (Φ, r)) 0 1 :=
+    (hpolar.mfderiv_uncurry_apply_zero_mk (f := Function.curry (discBundlePolar Q k)) 1).trans
+      ((TauCeti.Manifold.mfderiv_subtype_val_apply (I := IB.prod 𝓘(ℝ, PowerModel k))
+        (discBundlePolar Q k (Φ, 0)) _).symm.trans (mfderiv_comp_apply _
+          (contMDiff_subtypeVal.mdifferentiableAt (n := 1) (by simp)) hslice _).symm)
+  rw [ContinuousLinearEquiv.eq_symm_apply, hderiv]
+  refine (discBundleZeroSectionNormalEquiv_normalClass_mfderiv
+    ((contMDiff_subtypeVal.mdifferentiableAt (n := 1) (by simp)).comp _ hslice) hline 1).trans ?_
   exact (ContinuousLinearMap.toSpanSingleton_apply _ _ _).trans (one_smul ℝ _)
 
 end PowerBundle
