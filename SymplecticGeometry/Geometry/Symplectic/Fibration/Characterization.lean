@@ -122,7 +122,7 @@ variable {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimens
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
   {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless]
   {F : Type} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
-  [CompactSpace F] [ConnectedSpace F]
+  [CompactSpace F]
   {proj : M → B} {A : MapFiber.Atlas F proj} {σ : closedForms IF F 2}
   {D : Π x : M, Submodule ℝ (TangentSpace IM x)} {hD : IsEhresmannConnection IM IB ∞ proj D}
 
@@ -133,7 +133,7 @@ symplectic trivializations along loops. If a smooth Ehresmann connection `hD` on
 Hamiltonian for `A` and `σ`, then it has a coupling two-form `τ`; this `τ` is closed, restricts
 to `σ` on the fibres, has `D` as its horizontal distribution, and for every `b₀ : B` the flux
 homomorphism `H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` of its connection, based at `b₀`, is zero. -/
-theorem IsHamiltonian.exists_closed_holonomyFluxHom_eq_zero [CompactSpace M]
+theorem IsHamiltonian.exists_closed_holonomyFluxHom_eq_zero [CompactSpace M] [ConnectedSpace F]
     (h : hD.IsHamiltonian A σ.val) (hA : A.IsContMDiff ∞ IB IF IM)
     (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ.val))
     (hσ : SmoothTwoForm.IsSymplectic σ.val)
@@ -155,7 +155,7 @@ section Lift
 variable {τ : SmoothTwoForm IM M}
   {hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ)}
 
-omit [PathConnectedSpace B] [CompactSpace F] [ConnectedSpace F] in
+omit [PathConnectedSpace B] [CompactSpace F] in
 /-- **Wedges with closed one-forms from the base shift the holonomy flux.** Let `τ` be vertically
 closed and restrict to `σ` along a smooth atlas `A` that has symplectic trivializations along
 loops, with a symplectic connection `hD`. Let `b k` be finitely many closed one-forms on `B`, and
@@ -197,7 +197,7 @@ theorem IsSymplectic.holonomyFlux_add_sum_wedge (h : hD.IsSymplectic A σ.val)
 
 /-- **A lift of the flux homomorphism gives a Hamiltonian connection.** Let `A` be a smooth atlas
 of `proj : M → B`, over a path-connected σ-compact base, whose coordinate changes preserve a
-symplectic form `σ` on the compact connected model fibre `F`, and which has symplectic
+symplectic form `σ` on the compact model fibre `F`, and which has symplectic
 trivializations along loops. Let `τ` be a closed two-form on `M` that restricts to `σ` on the
 fibres, with connection `hD`, and `b₀ : B`. If the flux homomorphism
 `H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` of `hD` at `b₀` lifts to a homomorphism `g : H₁(B; ℤ) → H¹_dR(F)`,
@@ -245,7 +245,7 @@ theorem IsSymplectic.exists_isHamiltonian_of_lift [SigmaCompactSpace B]
 
 /-- **A lift of the flux homomorphism puts torsion loop transgressions in the flux group.** Let
 `A` be a smooth atlas of `proj : M → B`, over a path-connected base, whose coordinate changes
-preserve a symplectic form `σ` on the compact connected model fibre `F`, and which has symplectic
+preserve a symplectic form `σ` on the compact model fibre `F`, and which has symplectic
 trivializations along loops. Let `τ` be a closed two-form on `M` that restricts to `σ` on the
 fibres, with connection `hD`, and `b₀ : B`, and suppose that the flux homomorphism
 `H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` of `hD` at `b₀` lifts to a homomorphism
@@ -276,7 +276,7 @@ theorem loopTransgression_mem_fluxGroup_of_lift (hA : A.IsContMDiff ∞ IB IF IM
 
 /-- **Torsion loop transgressions in the flux group give a lift of the flux homomorphism.** Let
 `A` be a smooth atlas of `proj : M → B`, over a compact path-connected base, whose coordinate
-changes preserve a symplectic form `σ` on the compact connected model fibre `F`, and which has
+changes preserve a symplectic form `σ` on the compact model fibre `F`, and which has
 symplectic trivializations along loops, and let `b₀ : B`. Let `a ∈ H²_dR(M)` pull back to `[σ]`
 along the inclusion of every fibre read in every chart of `A`, and suppose that for every smooth
 `1`-periodic loop `γ` that agrees on `[0, 1]` with a loop `q` whose class in `H₁(B; ℤ)` is
