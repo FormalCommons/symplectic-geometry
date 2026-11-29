@@ -11,7 +11,12 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.P
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
+public import TauCeti.Geometry.Symplectic.Lagrangian.SymplecticTangent
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
+import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.FunSMul
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
@@ -43,6 +48,9 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
   `S × ℝ`, for `c = (2 π k)⁻¹`, with `S`, `r` and `A_S` as below.
 * `SymplecticGeometry.PowerBundle.discBundleOpens Q k`: the open set of the points `v` of the
   total space of `L` with `π k ‖v‖² < 1`, the disc bundle of area `1/k`.
+* `SymplecticGeometry.PowerBundle.discBundleZeroSection IB Q k`: the zero section of `L`, as a
+  smooth embedding of `B` into `discBundleOpens Q k`; `val_discBundleZeroSection_apply` says
+  that it is `TauCeti.ManifoldTotalSpace.zeroSection`.
 
 ## Main results
 
@@ -79,6 +87,9 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.isSymplectic_mpullback_subtypeVal_modelForm`: if moreover `τ` is
   symplectic, the model form restricts to a symplectic form on the disc bundle
   `PowerBundle.discBundleOpens Q k` of area `1/k`.
+* `SymplecticGeometry.PowerBundle.hasSymplecticTangentImages_discBundleZeroSection`: under the
+  same hypotheses, the zero section `discBundleZeroSection IB Q k` has symplectic tangent images
+  for this restricted form.
 
 ## Implementation notes
 
@@ -125,6 +136,14 @@ pull-back `d λ₀` at `(φ, ‖v‖)` to the model form at `v`.
 
 On the disc bundle of area `1/k` the two cases cover every point, and the model form is closed,
 so it is symplectic there by `TauCeti.SmoothForm.IsClosed.isSymplectic_mpullback_subtypeVal`.
+
+The zero section pulls the restricted form back to `τ` (`mpullback_zeroSection_modelForm`),
+which is nondegenerate, so it has symplectic tangent images by Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.isNondegenerate_mpullback_iff`, as in
+`SymplecticGeometry.hasSymplecticTangentImages_of_mpullback_eq_smul_fubiniStudyForm`. The
+model form is in general degenerate where `π k ‖v‖² = 1` for `k > 0`, so
+`TauCeti.SmoothTwoForm.IsNondegenerate.hasSymplecticTangentImages_codRestrict_iff` does not
+apply.
 
 ## References
 
@@ -406,6 +425,35 @@ disc bundle of area `1/k` exactly when `π k ‖v‖² < 1`. -/
 theorem homeomorph_mem_discBundleOpens (v : TotalSpace (PowerModel k) (PowerBundle Q k)) :
     ManifoldTotalSpace.homeomorph _ _ v ∈ discBundleOpens Q k ↔ π * k * ‖v.snd‖ ^ 2 < 1 := by
   rw [mem_discBundleOpens, Homeomorph.symm_apply_apply]
+
+variable (IB Q k) in
+/-- The **zero section of `PowerBundle Q k` into the disc bundle** of area `1/k`, as a smooth
+embedding of `B` into the open set `discBundleOpens Q k`: the zero section
+`Bundle.zeroSectionEmbedding`, read in the charted copy of the total space and corestricted. -/
+def discBundleZeroSection :
+    SmoothEmbedding IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞ B (discBundleOpens Q k) :=
+  ((Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (by simp))
+      |>.transDiffeomorphOfBoundaryless
+        (ManifoldTotalSpace.homeomorphDiffeomorph ∞ IB (PowerModel k) (PowerBundle Q k))
+        (by simp)).codRestrict (discBundleOpens Q k) fun b ↦ by
+    simp [Bundle.zeroSection]
+
+/-- The point `discBundleZeroSection IB Q k b` of the disc bundle is the point `0_b` of the zero
+section `TauCeti.ManifoldTotalSpace.zeroSection`. -/
+@[simp]
+theorem val_discBundleZeroSection_apply (b : B) :
+    (discBundleZeroSection IB Q k b : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)) =
+      ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) b := by
+  rw [discBundleZeroSection, SmoothEmbedding.val_codRestrict_apply,
+    SmoothEmbedding.transDiffeomorphOfBoundaryless_apply, Bundle.coe_zeroSectionEmbedding,
+    ManifoldTotalSpace.coe_homeomorphDiffeomorph, ManifoldTotalSpace.zeroSection_def]
+
+/-- Followed by the inclusion of the disc bundle, `discBundleZeroSection IB Q k` is the zero section
+`TauCeti.ManifoldTotalSpace.zeroSection`. -/
+theorem val_comp_discBundleZeroSection :
+    Subtype.val ∘ discBundleZeroSection IB Q k =
+      ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) :=
+  funext val_discBundleZeroSection_apply
 
 variable [∀ b, Nonempty (Q b)]
 
@@ -705,6 +753,24 @@ theorem isSymplectic_mpullback_subtypeVal_modelForm (hk : k ≠ 0)
     -- `Bundle.zeroSection _ _ b` is `⟨b, 0⟩` by definition.
     rwa [ManifoldTotalSpace.zeroSection_def] at h
   · exact nondegenerate_bilinFormAt_modelForm_of_snd_ne_zero hk hα hcurv hv hx.ne hτv
+
+/-- **The zero section is a symplectic submanifold of the disc bundle.** For `k ≠ 0`, a circle
+connection form `α` on `Q` and a symplectic form `τ` on `B` with `k F_α = -(2 π k) τ`, the zero
+section `discBundleZeroSection IB Q k` has symplectic tangent images for the restriction of the
+model form `modelForm k τ _` to the disc bundle of area `1/k`. -/
+theorem hasSymplecticTangentImages_discBundleZeroSection (hk : k ≠ 0)
+    (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2} (hτ : SmoothTwoForm.IsSymplectic τ)
+    (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ) :
+    SmoothTwoForm.IsNondegenerate.HasSymplecticTangentImages IB
+      (isSymplectic_mpullback_subtypeVal_modelForm hk hα hτ hcurv).isNondegenerate
+      (discBundleZeroSection IB Q k) := by
+  refine ((SmoothTwoForm.IsNondegenerate.isNondegenerate_mpullback_iff
+    (discBundleZeroSection IB Q k).contMDiff).1 ?_).1
+  rw [SmoothForm.mpullback_mpullback_of_comp_eq _ _
+    (ManifoldTotalSpace.contMDiff_zeroSection _ _ ℝ IB) contMDiff_id
+    (by rw [val_comp_discBundleZeroSection, Function.id_comp]),
+    SmoothForm.mpullback_id, LinearMap.id_apply, mpullback_zeroSection_modelForm]
+  exact hτ.isNondegenerate
 
 end Polar
 
