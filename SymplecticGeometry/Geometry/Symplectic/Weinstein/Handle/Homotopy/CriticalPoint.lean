@@ -109,11 +109,11 @@ gradient-like for `f`, so its zeros in `U` are the critical points of `f` there,
 ## Along a path of linear fields
 
 With `e`, `ω₀` and `f` as in the previous section, the model function being
-`f p + Q (z - e p) (z - e p) / 2`, let `A` be a continuous path in `[0, 1]` of linear Liouville
-fields of `ω₀`, none of which has a rotating pair, with `Q` a Lyapunov form of `A 0`, and let `Q'`
-be a Lyapunov form of `A 1`. Then a Weinstein homotopy with the form fixed, supported in a compact
-subset of `U`, ends with the field `z ↦ A 1 (z - e p)` and the function
-`f p + Q' (z - e p) (z - e p) / 2` near `p`, read in `e`
+`f p + Q (z - e p) (z - e p) / 2`, let `t ↦ A t`, `t ∈ [0, 1]`, be a continuous family of
+linear Liouville fields of `ω₀`, none of which has a rotating pair, with `Q` a Lyapunov form of
+`A 0`, and let `Q'` be a Lyapunov form of `A 1`. Then a Weinstein homotopy with the form
+fixed, supported in a compact subset of `U`, ends with the field `z ↦ A 1 (z - e p)` and the
+function `f p + Q' (z - e p) (z - e p) / 2` near `p`, read in `e`
 (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_continuous`).
 These are steps 3 and 4 of the hyperbolic case of the proof of Proposition 12.12 of
 [CieliebakEliashberg2012]; again, the field near `p` at the start plays no role.
