@@ -92,6 +92,8 @@ basis is nonzero.
   norm at most the sum of the norms of its values on the coordinate vectors. The proof is that of
   Tau Ceti's `ContinuousLinearMap.opNorm_le_sum_norm_apply_orthonormalBasis`, for semilinear
   maps and the standard basis.
+* `ContinuousLinearMap.opNorm_le_card_mul_of_norm_apply_single_le`: if its values on the
+  coordinate vectors all have norm at most `c`, its operator norm is at most `card ι * c`.
 * `EuclideanSpace.clm_eq_sum_smulRightL_apply_single`: a linear map `L` on
   `EuclideanSpace 𝕜 ι` is the sum of the rank-one maps `v ↦ v k • L eₖ`, by Tau Ceti's
   `Module.Basis.sum_coord_smulRight` for the standard basis.
@@ -373,6 +375,18 @@ theorem opNorm_le_sum_norm_apply_single {𝕜 𝕜₂ ι G : Type*} [RCLike 𝕜
   rw [map_smulₛₗ, norm_smul, RingHomIsometric.norm_map, mul_comm]
   gcongr
   exact PiLp.norm_apply_le v i
+
+/-- A semilinear map on `EuclideanSpace 𝕜 ι`, along an isometric ring homomorphism
+`σ₁₂ : 𝕜 →+* 𝕜₂`, whose values on the coordinate vectors all have norm at most `c` has operator
+norm at most `card ι * c`. -/
+theorem opNorm_le_card_mul_of_norm_apply_single_le {𝕜 𝕜₂ ι G : Type*} [RCLike 𝕜]
+    [NontriviallyNormedField 𝕜₂] [Fintype ι] [DecidableEq ι] [NormedAddCommGroup G]
+    [NormedSpace 𝕜₂ G] {σ₁₂ : 𝕜 →+* 𝕜₂} [RingHomIsometric σ₁₂]
+    (L : EuclideanSpace 𝕜 ι →SL[σ₁₂] G) {c : ℝ}
+    (h : ∀ i, ‖L (EuclideanSpace.single i 1)‖ ≤ c) :
+    ‖L‖ ≤ Fintype.card ι * c := by
+  refine L.opNorm_le_sum_norm_apply_single.trans ?_
+  simpa using Finset.sum_le_card_nsmul Finset.univ _ c fun i _ ↦ h i
 
 end ContinuousLinearMap
 
