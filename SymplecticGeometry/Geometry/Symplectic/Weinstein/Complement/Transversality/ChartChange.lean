@@ -534,13 +534,12 @@ theorem exists_norm_fderiv_delReading_le_fderiv_modelDelWith_chart_symm [I.Bound
     refine ((ℓ 0).opNorm_comp_le _).trans ?_
     rw [mul_assoc]
     gcongr
-    exact ((fderiv ℝ (fderiv ℝ τ') z).le_opNorm a).trans (by gcongr)
+    exact (fderiv ℝ (fderiv ℝ τ') z).le_of_opNorm_le hdτ2 a
   have h2 : ‖fderiv ℝ ℓ 0 (fderiv ℝ τ' z a) ∘L fderiv ℝ τ' z‖ ≤ X * √2 :=
     (ContinuousLinearMap.opNorm_comp_le _ _).trans (by gcongr)
   have h3 : ‖ℓ 0 ∘L fderiv ℝ τ' z‖ ≤ m * √2 :=
     (ContinuousLinearMap.opNorm_comp_le _ _).trans (by gcongr)
-  have h4 : ‖fderiv ℝ e z a‖ ≤ 2 * Ce * ‖a‖ :=
-    ((fderiv ℝ e z).le_opNorm a).trans (by gcongr)
+  have h4 : ‖fderiv ℝ e z a‖ ≤ 2 * Ce * ‖a‖ := (fderiv ℝ e z).le_of_opNorm_le hde a
   rw [← hm]
   calc _ ≤ ‖e z‖ * (N * (m * Cτ * ‖a‖) + N * (X * √2)) +
         ‖fderiv ℝ e z a‖ * (N * (m * √2)) := by
@@ -592,7 +591,7 @@ theorem exists_mul_norm_fderiv_delReading_sub_le_norm_fderiv_delReading_chart_sy
   have hz₁ : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hk1)
   have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz₁
   set a := fderiv ℝ (D.chartTransition k x y) 0 v
-  have ha : ‖a‖ ≤ √2 * ‖v‖ := ((fderiv ℝ _ 0).le_opNorm v).trans (by gcongr; exact hτ hk x z hz₁)
+  have ha : ‖a‖ ≤ √2 * ‖v‖ := (fderiv ℝ _ 0).le_of_opNorm_le (hτ hk x z hz₁) v
   -- Reading back through the chart at `y`, `dτ'_z a = v`.
   have h1 := hK₁k x z hz s hs a
   rw [D.fderiv_chartTransition_apply_fderiv_chartTransition_zero_apply hk
