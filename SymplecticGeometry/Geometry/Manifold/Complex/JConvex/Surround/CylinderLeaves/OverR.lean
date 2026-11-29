@@ -31,7 +31,7 @@ hence strictly increasing in `r`, so that `leafOverR` inverts them; smoothness o
 only at the point considered. The smoothness, the partial derivatives `∂/∂R = (∂ψ/∂r)⁻¹` and
 `∂/∂u = -(∂ψ/∂u) / (∂ψ/∂r)`, and their signs hold at the heights of the points of the open set
 `(u₀, u₃') × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)`, since they need the inverse on a neighbourhood; they
-follow from `ContDiffAt.uncurry_of_local_left_inverse` and its companions
+follow from `ContDiffAt.uncurry_to_local_left_inverse` and its companions
 (`Analysis/Calculus/InverseFunctionTheorem/Family.lean`), which need no continuity of the
 inverse.
 
@@ -144,7 +144,7 @@ theorem contDiffAt_uncurry_leafOverR {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : 
     {u r : ℝ} (hx : (u, r) ∈ Ioo u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ)
     (hs : ContDiffAt ℝ n (Function.uncurry ψ) (u, r)) :
     ContDiffAt ℝ n (Function.uncurry (leafOverR ψ δ rₐ u₃')) (u, ψ u r) :=
-  hs.uncurry_of_local_left_inverse hn
+  hs.uncurry_to_local_left_inverse hn
     (hconv _ (union_subset_union_left _ (prod_mono Ioo_subset_Ioc_self subset_rfl)
       hx)).deriv_pos.ne'
     (eventually_leafOverR_apply_apply hδ hconv hx)
@@ -156,7 +156,7 @@ theorem deriv_leafOverR {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ ≤ rₐ)
     {u r : ℝ} (hx : (u, r) ∈ Ioo u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ)
     (hs : ContDiffAt ℝ n (Function.uncurry ψ) (u, r)) :
     deriv (leafOverR ψ δ rₐ u₃' u) (ψ u r) = (deriv (ψ u) r)⁻¹ :=
-  hs.deriv_right_of_local_left_inverse hn
+  hs.deriv_right_to_local_left_inverse hn
     (hconv _ (union_subset_union_left _ (prod_mono Ioo_subset_Ioc_self subset_rfl)
       hx)).deriv_pos.ne'
     (eventually_leafOverR_apply_apply hδ hconv hx)
@@ -181,7 +181,7 @@ theorem deriv_leafOverR_left {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ ≤ r
     (hs : ContDiffAt ℝ n (Function.uncurry ψ) (u, r)) :
     deriv (fun u' ↦ leafOverR ψ δ rₐ u₃' u' (ψ u r)) u =
       -deriv (fun u' ↦ ψ u' r) u / deriv (ψ u) r :=
-  hs.deriv_left_of_local_left_inverse hn
+  hs.deriv_left_to_local_left_inverse hn
     (hconv _ (union_subset_union_left _ (prod_mono Ioo_subset_Ioc_self subset_rfl)
       hx)).deriv_pos.ne'
     (eventually_leafOverR_apply_apply hδ hconv hx)
