@@ -506,7 +506,8 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
   rw [e.extend_modelWithCornersSelf] at hp'
   have hBd : HasFDerivAt (fderiv ℝ (f ∘ e.symm)) B (e p) :=
     hB ▸ hp'.contDiffAt.hasFDerivAt_fderiv le_rfl
-  have hBs : ∀ u v, B u v = B v u := hB ▸ hp'.contDiffAt.isSymmSndFDerivAt (by simp)
+  have hBs : ∀ u v, B u v = B v u :=
+    hB ▸ hpf.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas he hpe
   obtain ⟨c, hc, hcB⟩ := hXf.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hpf he
     hpe hAd
   rw [← hB] at hcB
@@ -823,13 +824,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback_eventuallyEq_apply_sub [
   have hVU : V ≤ U := inf_le_left
   have hpV : p ∈ V := ⟨hp, by simp [hε]⟩
   have hVf {x : M} (hx : x ∈ V) : f x ∈ Ioo (f p - ε) (f p + ε) := hx.2
-  let X'₀ : (x : V) → TangentSpace 𝓘(ℝ, E) x :=
-    fun x ↦ X' (TopologicalSpace.Opens.inclusion hVU x)
-  have hX'₀ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'₀) :=
-    Manifold.contMDiff_tangentBundle_comp_inclusion hVU hX'
-  have hX'₀ω : IsLiouvilleVectorField
-      (SmoothForm.mpullback (Subtype.val : V → M) contMDiff_subtypeVal ω).val X'₀ :=
-    hX'ω.mpullback_inclusion hVU (hX'.of_le (by simp))
+  obtain ⟨hX'₀, hX'₀ω⟩ := hX'ω.contMDiff_and_mpullback_inclusion (by simp) hVU hX'
   -- In `e`, the second derivative of `f'` at `e p` is a Lyapunov form of `A'`.
   obtain ⟨c, hc, hcB⟩ :=
     hY'f'.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hpf' he hpe hA'
@@ -905,13 +900,7 @@ private theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_forall_eq [T2Space M
     U ⊓ ⟨f ⁻¹' Ioo (f p - ε) (f p + ε), isOpen_Ioo.preimage hfc.continuous⟩
   have hVU : V ≤ U := inf_le_left
   have hpV : p ∈ V := ⟨hp, by simp [hε]⟩
-  let X'₀ : (x : V) → TangentSpace 𝓘(ℝ, E) x :=
-    fun x ↦ X' (TopologicalSpace.Opens.inclusion hVU x)
-  have hX'₀ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'₀) :=
-    Manifold.contMDiff_tangentBundle_comp_inclusion hVU hX'
-  have hX'₀ω : IsLiouvilleVectorField
-      (SmoothForm.mpullback (Subtype.val : V → M) contMDiff_subtypeVal ω).val X'₀ :=
-    hX'ω.mpullback_inclusion hVU (hX'.of_le (by simp))
+  obtain ⟨hX'₀, hX'₀ω⟩ := hX'ω.contMDiff_and_mpullback_inclusion (by simp) hVU hX'
   have hff' : f =ᶠ[𝓝 p] f' :=
     Filter.mem_of_superset (U.isOpen.mem_nhds hp) fun x hx ↦ (hff x hx).symm
   obtain ⟨Y, hYW, hY0, ⟨C, hC, hCV, hCX⟩, hY1⟩ :=
