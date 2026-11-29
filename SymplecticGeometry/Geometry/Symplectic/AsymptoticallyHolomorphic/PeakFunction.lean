@@ -64,7 +64,9 @@ The power `k ^ (1 / 6)` is the real power `(k : ℝ) ^ (1 / 6 : ℝ)`.
   `SymplecticGeometry.eventually_tsupport_peakFunction_mul_subset_ball`).
 * `SymplecticGeometry.contDiff_gaussian`, `SymplecticGeometry.contDiff_ofReal_gaussian`,
   `SymplecticGeometry.contDiff_ofReal_exp_norm_sq_div_four`:
-  the Gaussian `exp (-‖z‖ ^ 2 / 4)` and its inverse `exp (‖z‖ ^ 2 / 4)` are smooth.
+  the Gaussian `exp (-‖z‖ ^ 2 / 4)` and its inverse `exp (‖z‖ ^ 2 / 4)` are smooth;
+  `SymplecticGeometry.three_div_four_le_exp_neg_norm_sq_div_four`: the Gaussian is at least
+  `3 / 4` on the closed unit ball.
 * `SymplecticGeometry.peakFunction_eqOn_ball`: on the ball of radius `k ^ (1 / 6)` the cut-off
   Gaussian is the Gaussian `exp (-‖z‖ ^ 2 / 4)`; so near a point of that ball, `f / peakFunction k`
   is `f * exp (‖z‖ ^ 2 / 4)` (`SymplecticGeometry.div_peakFunction_eventuallyEq`).
@@ -241,6 +243,13 @@ theorem contDiff_gaussian [InnerProductSpace ℝ E] {n : WithTop ℕ∞} :
 theorem contDiff_ofReal_gaussian [InnerProductSpace ℝ E] {n : WithTop ℕ∞} :
     ContDiff ℝ n fun z : E ↦ (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) :=
   Complex.ofRealCLM.contDiff.comp (contDiff_gaussian (E := E))
+
+/-- On the closed unit ball the Gaussian `exp (-‖z‖ ^ 2 / 4)` is at least `3 / 4`. -/
+theorem three_div_four_le_exp_neg_norm_sq_div_four {z : E} (hz : ‖z‖ ≤ 1) :
+    3 / 4 ≤ Real.exp (-‖z‖ ^ 2 / 4) := by
+  have := Real.add_one_le_exp (-‖z‖ ^ 2 / 4)
+  have := norm_nonneg z
+  nlinarith
 
 /-- The inverse Gaussian `exp (‖z‖ ^ 2 / 4)`, as a complex function, is smooth: Tau Ceti's
 `TauCeti.contDiff_exp_mul_norm_sq` for `α = 1 / 4`. -/
@@ -523,6 +532,16 @@ theorem toLinearMap_modelDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
         (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
   rw [modelDel_def, toLinearMap_complexLinearPartContinuousLinearMap_apply,
     LinearMap.coe_toContinuousLinearMap, Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+
+/-- The model `∂` of `f` at `z`, evaluated on `v`, is the complex-linear part
+`TauCeti.complexLinearPart` of the model connection of `f` at `z`, for `J₀` and multiplication
+by `i`, evaluated on `v`. -/
+theorem modelDel_apply_eq_complexLinearPart (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
+    modelDel f z v =
+      complexLinearPart (stdComplexStructure ι).toLinearMap
+        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+        (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) v := by
+  rw [← toLinearMap_modelDel, ContinuousLinearMap.coe_coe]
 
 theorem modelDel_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
     modelDel f z v = (2⁻¹ : ℝ) •

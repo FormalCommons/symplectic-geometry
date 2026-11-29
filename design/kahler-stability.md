@@ -685,9 +685,11 @@ of `μ` in the closure of the orbit, because its proof follows the flow
 into the chart.
 
 - `exists_mem_nonzeroPeriods_tendsto_expI_smul`
-  (`KempfNess/HolomorphicSlice.lean`), the local criterion: in the setting
-  of `tendsto_limitPoint`, with the hypotheses of `kempfNess`, the
-  invariance of `J` under `G` and `hJi`, if the negative gradient flow of
+  (`KempfNess/LocalCriterion.lean`), the local criterion: in the setting
+  of `tendsto_limitPoint`, for any boundaryless model `I'`, with `h`,
+  `hμ`, `hg`, `B.IsSymm`, the invariance of `J` under `G`, `hJi` and
+  the invariance of `σ` under the stabilizer of `x`, if the negative
+  gradient flow of
   `momentNormSq μ (B.toDual hB).symm` from `p` tends to `x`, `μ x = 0`
   and `x ∉ MulAction.orbit Gc p`, then there are
   `y ∈ MulAction.orbit Gc p` and `λ ∈ nonzeroPeriods I G` with
@@ -926,7 +928,8 @@ because the orbit of a zero of `μ` is isotropic (Tau Ceti's
   `expI_smul_chart_symm`. In an orthonormal basis of `S` for the
   Hermitian product of `g_J` and `J x`, `ρ` is a representation of
   `h.stabilizerComplexification hμ hg hx` as `Projective.lean` takes it.
-- The local criterion (Step 5): `v t₀ ≠ 0`, since otherwise
+- The local criterion (Step 5, in `KempfNess/LocalCriterion.lean`):
+  `v t₀ ≠ 0`, since otherwise
   `x ∈ MulAction.orbit Gc p`; `v t → 0` lies in the `Gc₀`-orbit of `v t₀`,
   so `exists_mem_nonzeroPeriods_tendsto_smul_zero` gives a period `λ` of
   `H₀` with `ρ (expI (t • λ)) (v t₀) → 0` and antitone norm. The curve

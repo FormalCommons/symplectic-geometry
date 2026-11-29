@@ -243,7 +243,8 @@ Symplectic trivializations along loops, and holonomy read in them. About
 
 The flux of a holonomy as a transgression. About 350 lines.
 
-- `IsSymplecticTrivializationAlong.transgressionForm hΦ τ : SmoothForm IF F ℝ 1`:
+- `IsSymplecticTrivializationAlong.transgressionForm hΦ :
+  SmoothForm IM M ℝ 2 →ₗ[ℝ] SmoothForm IF F ℝ 1`, a linear map; its value at `τ` is
   Tau Ceti's `TauCeti.homotopyOperator` of the rough pull-back of `τ.val`
   along `(v, t) ↦ Φ (t, v)` on `F × Icc 0 1`. With `transgressionForm_def`,
   and `transgressionForm_add` and `transgressionForm_smul` (it is linear in
@@ -284,13 +285,13 @@ runs over, 2 ⇒ 1 moves to `Geometry/Symplectic/Fibration/HamiltonianAtlas.lean
   `hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ 0 1` lies
   in `TauCeti.SmoothForm.hamiltonianGroup σ`. The page's Hamiltonian
   connection, with `isHamiltonian_iff`.
-- `TauCeti.MapFiber.Atlas.IsHamiltonianFibration A σ`:
+- `TauCeti.MapFiber.Atlas.IsHamiltonianFibration A IM IB σ`:
   `∃ D, ∃ hD : TauCeti.IsEhresmannConnection IM IB ∞ π D, hD.IsHamiltonian A σ`.
 - `IsHamiltonian.of_forall_loop_at` (Decision 3): for connected `B`, a
   symplectic connection whose holonomy in `e₀` around every loop at `b₀` is
   in `hamiltonianGroup` is Hamiltonian. The proof conjugates by transport
   along a path to `b₀` and uses Tau Ceti's
-  `normal_hamiltonianGroup_subgroupOf_diffeomorphStabilizer`.
+  `SmoothForm.mul_mul_inv_mem_hamiltonianGroup`.
 - `IsHamiltonian.exists_reduction` (1 ⇒ 2, Decision 7): a smooth atlas `A'`
   with `A'.HasStructureGroup (hamiltonianGroup σ)` and
   `A.CoordChangeMem A' (diffeomorphStabilizer σ)`, the conjunction that
@@ -298,7 +299,7 @@ runs over, 2 ⇒ 1 moves to `Geometry/Symplectic/Fibration/HamiltonianAtlas.lean
 - `isHamiltonianFibration_of_hasStructureGroup_hamiltonianGroup` (2 ⇒ 1,
   Decision 7): for `A'` as above with `σ` symplectic and `F` compact, the
   connection of the partition-of-unity form of *Symplectic fibrations* for
-  `A'` is Hamiltonian, so `A.IsHamiltonianFibration σ`. That form is the sum
+  `A'` is Hamiltonian, so `A.IsHamiltonianFibration IM IB σ`. That form is the sum
   in the proof of `exists_restrictsTo_isVerticallyClosed`. This issue
   needs the sum as a public definition with its formula in each chart. If
   *Symplectic fibrations* keeps it inside that proof, this issue makes it
@@ -377,7 +378,7 @@ lines.
   under the hypotheses of *Setting*, with `hA`, `hS`, `σ.IsSymplectic`,
   `hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ` and `b₀ : B`,
   `List.TFAE` of
-  1. `A.IsHamiltonianFibration σ`;
+  1. `A.IsHamiltonianFibration IM IB σ`;
   2. `∃ A', A'.IsContMDiff ∞ IB IF IM ∧ A'.HasStructureGroup (hamiltonianGroup σ)
      ∧ A.CoordChangeMem A' (diffeomorphStabilizer σ)`;
   3. there are a closed `τ` with `hr : A.RestrictsTo σ τ` and

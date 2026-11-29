@@ -11,6 +11,7 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
+import SymplecticGeometry.Analysis.InnerProductSpace.RightInverse
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
@@ -75,6 +76,10 @@ functions.
   `SymplecticGeometry.norm_adjoint_wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`: for
   a map `g : StdSpace ι → ℂ^κ`, coordinate `i` of `∂(g ∘ e)` is the flat `∂` of `g_i` read through
   `e`, and the norm of `∂(g ∘ e)(u)† y` is that of the covector `Σ_i conj (y_i) ∂g_i(e u)`.
+  So a lower bound `ε ‖y‖` on these covectors gives a right inverse of norm at most `ε⁻¹` of the
+  real-linear map `v ↦ (∂g_i(z) v)_i`
+  (`SymplecticGeometry.exists_comp_pi_flatDel_eq_id_and_norm_le`), by the adjoint
+  criterion `ContinuousLinearMap.exists_comp_eq_id_and_norm_le_of_forall_mul_norm_le_norm_adjoint`.
 
 ## Implementation notes
 
@@ -448,6 +453,48 @@ theorem norm_adjoint_wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply {�
   rw [← innerSL_apply_norm ℂ, ← ContinuousLinearMap.innerSL_apply_comp,
     ← ((innerSL ℂ y).comp T).norm_restrictScalars (𝕜' := ℝ), hS]
   exact ContinuousLinearMap.opNorm_comp_linearIsometryEquiv _ _
+
+/-- **A lower bound on the covectors of the flat `∂` gives a bounded right inverse.** Let
+`g : StdSpace ι → ℂ^κ` be differentiable at `z` and `ε > 0`. If the covectors
+`Σ_i conj (y_i) ∂g_i(z)` on `StdSpace ι`, for the flat `∂` of the components `g_i`, have norm at
+least `ε ‖y‖` for every `y`, then the real-linear map `v ↦ (∂g_i(z) v)_i` to `ℂ^κ` has a right
+inverse of norm at most `ε⁻¹`. -/
+theorem exists_comp_pi_flatDel_eq_id_and_norm_le {κ : Type*} [Fintype κ]
+    {g : StdSpace ι → EuclideanSpace ℂ κ} {z : StdSpace ι} (hg : DifferentiableAt ℝ g z)
+    {ε : ℝ} (hε : 0 < ε)
+    (h : ∀ y : EuclideanSpace ℂ κ, ε * ‖y‖ ≤ ‖∑ i, starRingEnd ℂ (y i) • flatDel (g · i) z‖) :
+    ∃ r : EuclideanSpace ℂ κ →L[ℝ] StdSpace ι,
+      (((PiLp.continuousLinearEquiv 2 ℝ fun _ : κ ↦ ℂ).symm : (κ → ℂ) →L[ℝ] _) ∘L
+        ContinuousLinearMap.pi fun i ↦ flatDel (g · i) z) ∘L r =
+        ContinuousLinearMap.id ℝ (EuclideanSpace ℂ κ) ∧ ‖r‖ ≤ ε⁻¹ := by
+  set e := complexToRealEuclideanIsometry ι
+  set u := e.symm z
+  have heu : e u = z := e.apply_symm_apply z
+  have hgu : DifferentiableAt ℝ g (e u) := heu ▸ hg
+  set A := wirtingerDeriv (g ∘ e) u
+  obtain ⟨r₀, hr₀, hr₀ε⟩ :=
+    ContinuousLinearMap.exists_comp_eq_id_and_norm_le_of_forall_mul_norm_le_norm_adjoint A hε
+      fun y ↦ by
+        rw [norm_adjoint_wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply hgu, heu]
+        exact h y
+  refine ⟨(e.toContinuousLinearEquiv : EuclideanSpace ℂ ι →L[ℝ] StdSpace ι) ∘L
+    r₀.restrictScalars ℝ, ?_, ?_⟩
+  · ext1 w
+    refine PiLp.ext fun i ↦ ?_
+    have hA := wirtingerDeriv_comp_complexToRealEuclideanIsometry_euclidean_apply hgu (r₀ w) i
+    rw [← ContinuousLinearMap.comp_apply, hr₀, ContinuousLinearMap.id_apply, heu] at hA
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars',
+      ContinuousLinearEquiv.coe_coe, PiLp.continuousLinearEquiv_symm_apply,
+      ContinuousLinearMap.pi_apply, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
+      ContinuousLinearMap.id_apply, PiLp.toLp_apply]
+    exact hA.symm
+  · calc _ ≤ ‖(e.toContinuousLinearEquiv : EuclideanSpace ℂ ι →L[ℝ] StdSpace ι)‖ *
+          ‖r₀.restrictScalars ℝ‖ := ContinuousLinearMap.opNorm_comp_le _ _
+      _ ≤ 1 * ε⁻¹ := by
+          gcongr
+          · exact ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ by simp
+          · rwa [ContinuousLinearMap.norm_restrictScalars]
+      _ = ε⁻¹ := one_mul _
 
 end Wirtinger
 

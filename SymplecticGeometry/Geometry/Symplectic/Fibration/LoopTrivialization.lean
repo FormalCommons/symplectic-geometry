@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
 import TauCeti.Algebra.Order.ToIntervalMod
+import TauCeti.Geometry.Manifold.Diffeomorph.Family
 
 /-!
 # Symplectic trivializations along loops
@@ -48,8 +49,12 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
 * `IsSymplecticTrivializationAlong.normalize`, `IsSymplecticTrivializationAlong.comp_add_const`,
   `IsSymplecticTrivializationAlong.of_eqOn_Ico`: a trivialization can be made to start at a given
   chart, shifted in time, and only depends on a periodic loop through its values on `[0, 1)`.
-* `IsSymplecticTrivializationAlong.apply_transportDiffeotopy`: the transport diffeotopy moves
-  `Φ (0, v)` along the horizontal lift of `γ`.
+* `IsSymplecticTrivializationAlong.apply_transportBack_symm`,
+  `IsSymplecticTrivializationAlong.apply_transportDiffeotopy`: the inverses of the transports
+  back, and so the transport diffeotopy, move `Φ (0, v)` along the horizontal lift of `γ`.
+* `IsSymplecticTrivializationAlong.mfderiv_one_velocity_transportDiffeotopy_mem`: the derivative
+  of `Φ` at `(t, v)` sends `(1, X_t v)` into `D`, where `X_t` is the velocity of the transport
+  diffeotopy.
 * `IsSymplecticTrivializationAlong.timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer`: for
   a symplectic connection, its slices preserve `σ`.
 * `IsSymplecticTrivializationAlong.final_transportDiffeotopy`: for a trivialization starting at
@@ -60,6 +65,16 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
 * `TauCeti.IsEhresmannConnection.IsSymplectic.parallelTransportInDiffeomorph_mem_isotopyStabilizer`:
   if every smooth loop has a symplectic trivialization along it, the holonomy of a symplectic
   connection lies in the isotopy stabilizer of `σ`.
+
+## Implementation notes
+
+`mfderiv_one_velocity_transportDiffeotopy_mem` reads the velocity off the curve
+`u ↦ (hΦ.transportBack … u).symm y`, which is defined for every real `u`, by
+`TauCeti.Diffeotopy.velocity_apply_eq_mfderiv`. So the ends of `[0, 1]` need no separate
+argument. This follows the proof of
+`TauCeti.IsEhresmannConnection.mfderiv_transportedCylinder_one_apply`. Its image under `Φ` is a
+transport curve (`apply_transportBack_symm`), which is horizontal, and the chain rule gives the
+claim.
 
 ## References
 
@@ -281,6 +296,32 @@ theorem transportBack_zero (w : F) : hΦ.transportBack hD hfp hA hγ 0 w = w := 
   rw [transportBack_apply, IsEhresmannConnection.parallelTransport_self,
     ← hΦ.diffeomorph_apply 0 (γ 0) (A.mem_baseSet_trivAt _), Diffeomorph.symm_apply_apply]
 
+/-- **Inverted transport back follows horizontal lifts.** For every real time `u`, the point
+of `Φ` at time `u` whose fibre coordinate is the inverse of `hΦ.transportBack … u` applied to `w`
+is the transport along `γ` from `0` to `u` of `Φ (0, w)`. -/
+theorem apply_transportBack_symm (u : ℝ) (w : F) :
+    Φ (u, (hΦ.transportBack hD hfp hA hγ u).symm w) =
+      hD.parallelTransport γ 0 u (Φ (0, w)) := by
+  set w' := (hΦ.transportBack hD hfp hA hγ u).symm w
+  have hk : hΦ.transportBack hD hfp hA hγ u w' = w := Diffeomorph.apply_symm_apply _ _
+  rw [transportBack_apply] at hk
+  have hk' : ((A.trivAt (γ 0)) (hD.parallelTransport γ u 0 (Φ (u, w')))).2 =
+      ((A.trivAt (γ 0)) (Φ (0, w))).2 := by
+    rw [← hΦ.diffeomorph_apply 0 (γ 0) (A.mem_baseSet_trivAt _), ← hk,
+      Diffeomorph.apply_symm_apply]
+  have h₁ : hD.parallelTransport γ u 0 (Φ (u, w')) ∈ (A.trivAt (γ 0)).source :=
+    hD.parallelTransport_mem_source le_top (hA.contMDiff_proj.of_le (by simp)) hfp
+      (hγ.of_le (by simp)) (hΦ.proj_apply u w') (A.mem_baseSet_trivAt _)
+  have h₂ := hΦ.mem_source (A.mem_baseSet_trivAt (γ 0)) w
+  have hy : hD.parallelTransport γ u 0 (Φ (u, w')) = Φ (0, w) := by
+    refine (A.trivAt (γ 0)).toOpenPartialHomeomorph.injOn h₁ h₂ (Prod.ext ?_ hk')
+    rw [Bundle.Trivialization.coe_coe, (A.trivAt (γ 0)).coe_fst h₁,
+      (A.trivAt (γ 0)).coe_fst h₂, hD.apply_parallelTransport le_top
+      (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hΦ.proj_apply u w'),
+      hΦ.proj_apply]
+  rw [← hy, hD.parallelTransport_parallelTransport le_top (hA.contMDiff_proj.of_le (by simp))
+    hfp (hγ.of_le (by simp)) (hΦ.proj_apply u w'), IsEhresmannConnection.parallelTransport_self]
+
 variable [CompleteSpace EF] [BoundarylessManifold IF F]
 
 /-- **Transport read in a symplectic trivialization.** For a smooth Ehresmann connection `D` on a
@@ -310,27 +351,7 @@ fibre coordinate `hΦ.transportDiffeotopy … (t, v)` is the transport along `γ
 theorem apply_transportDiffeotopy (p : unitInterval × F) :
     Φ (p.1, hΦ.transportDiffeotopy hD hfp hA hγ p) =
       hD.parallelTransport γ 0 p.1 (Φ (0, p.2)) := by
-  set t : ℝ := (p.1 : ℝ)
-  set w := (hΦ.transportBack hD hfp hA hγ t).symm p.2
-  rw [transportDiffeotopy_def, Diffeotopy.symm_ofReal_apply]
-  have hk : hΦ.transportBack hD hfp hA hγ t w = p.2 := Diffeomorph.apply_symm_apply _ _
-  rw [transportBack_apply] at hk
-  have hk' : ((A.trivAt (γ 0)) (hD.parallelTransport γ t 0 (Φ (t, w)))).2 =
-      ((A.trivAt (γ 0)) (Φ (0, p.2))).2 := by
-    rw [← hΦ.diffeomorph_apply 0 (γ 0) (A.mem_baseSet_trivAt _), ← hk,
-      Diffeomorph.apply_symm_apply]
-  have h₁ : hD.parallelTransport γ t 0 (Φ (t, w)) ∈ (A.trivAt (γ 0)).source :=
-    hD.parallelTransport_mem_source le_top (hA.contMDiff_proj.of_le (by simp)) hfp
-      (hγ.of_le (by simp)) (hΦ.proj_apply t w) (A.mem_baseSet_trivAt _)
-  have h₂ := hΦ.mem_source (A.mem_baseSet_trivAt (γ 0)) p.2
-  have hy : hD.parallelTransport γ t 0 (Φ (t, w)) = Φ (0, p.2) := by
-    refine (A.trivAt (γ 0)).toOpenPartialHomeomorph.injOn h₁ h₂ (Prod.ext ?_ hk')
-    rw [Bundle.Trivialization.coe_coe, (A.trivAt (γ 0)).coe_fst h₁,
-      (A.trivAt (γ 0)).coe_fst h₂, hD.apply_parallelTransport le_top
-      (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hΦ.proj_apply t w),
-      hΦ.proj_apply]
-  rw [← hy, hD.parallelTransport_parallelTransport le_top (hA.contMDiff_proj.of_le (by simp))
-    hfp (hγ.of_le (by simp)) (hΦ.proj_apply t w), IsEhresmannConnection.parallelTransport_self]
+  rw [transportDiffeotopy_def, Diffeotopy.symm_ofReal_apply, hΦ.apply_transportBack_symm]
 
 /-- The transport diffeotopy read in a chart `A.trivAt b` at `γ t`: its value at `(t, v)` is the
 inverse of the slice of `Φ` at `t`, read in that chart, applied to the coordinate of the
@@ -340,6 +361,44 @@ theorem transportDiffeotopy_apply (p : unitInterval × F) {b : B}
     hΦ.transportDiffeotopy hD hfp hA hγ p = (hΦ.diffeomorph p.1 b hb).symm
       ((A.trivAt b) (hD.parallelTransport γ 0 p.1 (Φ (0, p.2)))).2 := by
   rw [← hΦ.apply_transportDiffeotopy, ← hΦ.diffeomorph_apply p.1 b hb, Diffeomorph.symm_apply_apply]
+
+/-- **The velocity of the transport diffeotopy, pushed by `Φ`, is horizontal.** Let `X_t` be the
+velocity of the transport diffeotopy at time `t ∈ [0, 1]`, ends included. The derivative of `Φ`
+at `(t, v)` sends `(1, X_t v)`, the unit time vector plus `X_t v`, into the horizontal space
+`D (Φ (t, v))`. -/
+theorem mfderiv_one_velocity_transportDiffeotopy_mem (t : unitInterval) (v : F) :
+    mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v)
+        (1, (hΦ.transportDiffeotopy hD hfp hA hγ).velocity t v) ∈ D (Φ ((t : ℝ), v)) := by
+  set ψ := hΦ.transportBack hD hfp hA hγ
+  set φ := hΦ.transportDiffeotopy hD hfp hA hγ
+  set y := ψ t v
+  -- The curve `g u = ψ_u⁻¹ y`, defined for all real `u`, extends the trajectory of `y` under `φ`.
+  set g : ℝ → F := fun u ↦ (ψ u).symm y
+  have hg : MDifferentiableAt 𝓘(ℝ, ℝ) IF g t :=
+    ((Diffeomorph.contMDiff_symm_family (hΦ.contMDiff_transportBack hD hfp hA hγ) (by simp)).comp
+      (contMDiff_id.prodMk contMDiff_const)).mdifferentiableAt (by simp)
+  have hgφ (s : unitInterval) : g s = φ (s, y) := by
+    rw [show φ = _ from hΦ.transportDiffeotopy_def hD hfp hA hγ, Diffeotopy.symm_ofReal_apply]
+  have hgt : g t = v := Diffeomorph.symm_apply_apply _ _
+  have hX : φ.velocity t v = mfderiv 𝓘(ℝ, ℝ) IF g t 1 := by
+    rw [← φ.velocity_apply_eq_mfderiv (by simp) hgφ hg, ← hgφ, hgt]
+  -- The curve `u ↦ Φ (u, g u)` is the transport of `Φ (0, y)` along `γ`, so it is horizontal.
+  have hc : (fun u ↦ Φ (u, g u)) = fun u ↦ hD.parallelTransport γ 0 u (Φ (0, y)) :=
+    funext fun u ↦ hΦ.apply_transportBack_symm hD hfp hA hγ u y
+  have hh := ((hc ▸ hD.isHorizontalMap_parallelTransport (by simp)
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hΦ.proj_apply 0 y) :
+    IsHorizontalMap 𝓘(ℝ, ℝ) D fun u ↦ Φ (u, g u))).range_mfderiv_le t
+    (LinearMap.mem_range_self _ 1)
+  -- The chain rule at `u = t`.
+  have hΦd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), g t) :=
+    hΦ.contMDiff.mdifferentiableAt (by simp)
+  have hd := (hΦd.hasMFDerivAt.comp (t : ℝ)
+    ((hasMFDerivAt_id (t : ℝ)).prodMk hg.hasMFDerivAt)).mfderiv
+  rw [hX, ← hgt]
+  convert hh using 1
+  -- The tangent space of `ℝ × F` is `ℝ × EF` only by definition, so the composite is evaluated
+  -- on the unit vector through `exact`, up to that unfolding.
+  exact (congrArg (fun L ↦ L 1) hd).symm
 
 /-- **The transport diffeotopy of a symplectic connection is symplectic.** For a symplectic
 connection, every slice of the transport diffeotopy read in a symplectic trivialization preserves

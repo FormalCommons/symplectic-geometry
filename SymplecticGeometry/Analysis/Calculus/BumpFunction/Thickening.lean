@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Algebra.Order.BigOperators.Group.Finset
+import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
 import SymplecticGeometry.Topology.MetricSpace.Thickening
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Analysis.Calculus.FDeriv.Const
@@ -46,10 +47,12 @@ for any function that is constant on a thickening of `K` (Tau Ceti's
 (`SymplecticGeometry.fderiv_eq_zero_of_tsupport_subset_cthickening` and
 `SymplecticGeometry.infDist_mul_norm_fderiv_le_of_tsupport_subset_cthickening`).
 
-The second of these gives an estimate for a cut-off `b` like the first one above, at scale `δ`:
-if `|f| ≤ A d²` on the closed `3 δ`-thickening of `K`, `d` the distance to `K` and `A ≥ 0`, then
-`|f| * ‖db‖ ≤ A d * (d * ‖db‖) ≤ 9 A δ` everywhere
-(`SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`).
+For a compact `K` inside an open `O` and a function `f` that is `C¹` on `O` and zero on `K`, this
+gives a smooth cut-off `β` equal to `1` near `K`, with compact support in `O`, such that
+`‖f x‖ * ‖fderiv ℝ β x‖ ≤ η` everywhere
+(`IsCompact.exists_contDiff_cutoff_norm_mul_norm_fderiv_le`): near `K`, `‖f‖` is at most a
+constant times the distance to `K` (`IsCompact.exists_eventually_norm_le_mul_infDist`), and the
+averaged cut-off is taken inside a thickening of `K` on which that bound holds.
 -/
 
 public section
@@ -146,29 +149,6 @@ theorem infDist_mul_norm_fderiv_le_of_tsupport_subset_cthickening {K : Set E} {R
     exact mul_nonneg hR ((norm_nonneg _).trans hC)
   · exact mul_le_mul (not_lt.1 hx) hC (norm_nonneg _) hR
 
-/-- Let `b` be supported in the closed `3 δ`-thickening of `K`, with derivative of norm at most
-`1 / δ`, and let `|f| ≤ A d²` on that thickening, `d` the distance to `K` and `A ≥ 0`. Then
-`|f| * ‖db‖ ≤ 9 A δ` everywhere. -/
-theorem abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening {f : E → ℝ} {b : E → F}
-    {K : Set E} {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) (hb : tsupport b ⊆ cthickening (3 * δ) K)
-    (hbd : ∀ y, ‖fderiv 𝕜 b y‖ ≤ 1 / δ)
-    (hf : ∀ y ∈ cthickening (3 * δ) K, |f y| ≤ A * infDist y K ^ 2) (y : E) :
-    |f y| * ‖fderiv 𝕜 b y‖ ≤ 9 * A * δ := by
-  by_cases hy : y ∈ cthickening (3 * δ) K
-  · -- `|f| ≤ A d * d` and `d * ‖db‖ ≤ 3 δ * (1 / δ)`.
-    have hd : infDist y K ≤ 3 * δ := infDist_le_of_mem_cthickening (by positivity) hy
-    have hdb := infDist_mul_norm_fderiv_le_of_tsupport_subset_cthickening (by positivity) hb
-      (hbd y)
-    calc |f y| * ‖fderiv 𝕜 b y‖ ≤ A * infDist y K * (infDist y K * ‖fderiv 𝕜 b y‖) := by
-          rw [← mul_assoc, mul_assoc A, ← sq]
-          gcongr
-          exact hf y hy
-      _ ≤ A * (3 * δ) * (3 * δ * (1 / δ)) := by
-          gcongr; exact mul_nonneg infDist_nonneg (norm_nonneg _)
-      _ = 9 * A * δ := by field_simp; ring
-  · rw [fderiv_of_notMem_tsupport 𝕜 fun h ↦ hy (hb h), norm_zero, mul_zero]
-    positivity
-
 end Band
 
 /-- For a set `K` in a finite-dimensional real normed space, `r > 0` and `N ≥ 1`, there is a
@@ -258,5 +238,42 @@ theorem exists_contDiff_cutoff_infDist_mul_norm_fderiv_le (K : Set E) {r η : �
   linarith [(div_lt_iff₀ hη).1 hN]
 
 end SymplecticGeometry
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- Let `K` be a compact subset of an open set `O` of a finite-dimensional real normed space, and
+let `f` be `C¹` on `O` and zero on `K`. For every `η > 0` there is a smooth function `β` with
+values in `[0, 1]`, equal to `1` on a neighbourhood of `K`, with compact support inside `O`, such
+that `‖f x‖ * ‖fderiv ℝ β x‖ ≤ η` for every `x`. -/
+theorem IsCompact.exists_contDiff_cutoff_norm_mul_norm_fderiv_le {K O : Set E} (hK : IsCompact K)
+    (hO : IsOpen O) (hKO : K ⊆ O) {f : E → F} (hf : ContDiffOn ℝ 1 f O)
+    (hf0 : ∀ x ∈ K, f x = 0) {η : ℝ} (hη : 0 < η) :
+    ∃ β : E → ℝ, ContDiff ℝ ∞ β ∧ (∀ x, β x ∈ Icc 0 1) ∧ (∀ᶠ x in 𝓝ˢ K, β x = 1) ∧
+      HasCompactSupport β ∧ tsupport β ⊆ O ∧ ∀ x, ‖f x‖ * ‖fderiv ℝ β x‖ ≤ η := by
+  -- `‖f‖ ≤ A d` on an open `V ⊇ K`, `d` the distance to `K`; take a closed thickening inside.
+  obtain ⟨A, hA⟩ := hK.exists_eventually_norm_le_mul_infDist subset_rfl hO hKO hf
+    fun z hz ↦ hf0 z hz.1
+  obtain ⟨V, hVo, hKV, hVA⟩ := mem_nhdsSet_iff_exists.1 hA
+  obtain ⟨r, hr, hrV⟩ := hK.exists_cthickening_subset_open (hVo.inter hO) (subset_inter hKV hKO)
+  set A' := max A 0
+  obtain ⟨β, hβ, hβ01, ⟨δ, hδ, hβ1⟩, hβs, hβd⟩ :=
+    SymplecticGeometry.exists_contDiff_cutoff_infDist_mul_norm_fderiv_le K hr
+      (by positivity : 0 < η / (A' + 1))
+  refine ⟨β, hβ, hβ01, ?_, hK.cthickening.of_isClosed_subset (isClosed_tsupport β) hβs,
+    hβs.trans (hrV.trans inter_subset_right), fun x ↦ ?_⟩
+  · exact Filter.eventually_of_mem (isOpen_thickening.mem_nhdsSet.2 (self_subset_thickening hδ K))
+      fun x hx ↦ hβ1 (thickening_subset_cthickening _ _ hx)
+  by_cases hx : x ∈ tsupport β
+  · have hfx : ‖f x‖ ≤ A' * infDist x K :=
+      (hVA (hrV (hβs hx)).1).trans (by gcongr; exacts [infDist_nonneg, le_max_left A 0])
+    calc ‖f x‖ * ‖fderiv ℝ β x‖ ≤ A' * (infDist x K * ‖fderiv ℝ β x‖) := by
+          rw [← mul_assoc]; gcongr
+      _ ≤ A' * (η / (A' + 1)) := by gcongr; exact hβd x
+      _ ≤ η := by
+          rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+          nlinarith [le_max_right A 0]
+  · rw [fderiv_of_notMem_tsupport ℝ hx, norm_zero, mul_zero]
+    exact hη.le
 
 end

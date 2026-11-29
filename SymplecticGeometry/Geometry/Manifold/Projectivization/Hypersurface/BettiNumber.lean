@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicTopology.Singular.BettiNumber
 import SymplecticGeometry.AlgebraicTopology.Cellular.ComplexProjective.BettiNumber
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.PoincareDuality
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Lefschetz
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import TauCeti.Algebra.BigOperators.Finset.Range
 import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Manifold
 import TauCeti.Geometry.Manifold.Morse.BettiNumber
@@ -105,7 +106,7 @@ theorem bettiNumber_of_ne (hd : d ≠ 0) {k : ℕ} (hk : k ≠ n) :
   · rw [ite_eq_right_iff.2 fun h ↦ absurd h.2 hk']
     exact bettiNumber_eq_zero_of_finrank_lt X
       (𝓘(ℂ, Fin n → ℂ).restrictScalars ℝ) ℚ
-      (by rw [finrank_real_of_complex, Module.finrank_fin_fun]; omega)
+      (by rw [Complex.finrank_real_pi, Fintype.card_fin]; omega)
 
 /-- **The middle Betti number of a hypersurface.** For `d ≠ 0`, the `n`-th rational Betti number
 of a smooth hypersurface `X ⊆ ℂℙⁿ⁺¹` satisfies `(-1)ⁿ b_n = χ(X) - (n + 1) + [n even]`, where
@@ -114,7 +115,7 @@ theorem bettiNumber_middle (hd : d ≠ 0) :
     (-1 : ℤ) ^ n * bettiNumber ℚ X n = eulerChar X - (n + 1) + if Even n then 1 else 0 := by
   have h := eulerChar_eq_sum_range_finrank_singularHomology
     (E := Fin n → ℂ) X ℚ
-  simp only [← bettiNumber_def, finrank_real_of_complex, Module.finrank_fin_fun] at h
+  simp only [← bettiNumber_def, Complex.finrank_real_pi, Fintype.card_fin] at h
   have hn : n ∈ Finset.range (2 * n + 1) := Finset.mem_range.2 (by omega)
   have hterm : ∀ i ∈ (Finset.range (2 * n + 1)).erase n,
       (-1 : ℤ) ^ i * bettiNumber ℚ X i = if Even i then 1 else 0 := by

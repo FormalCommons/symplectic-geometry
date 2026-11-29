@@ -13,7 +13,6 @@ public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
@@ -1146,11 +1145,34 @@ theorem norm_oneZeroPart_powerConnection_apply [∀ y, Nonempty (P y)]
     ContinuousLinearMap.ext (D.chartPushforward_zero hk x)
   rw [D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x, D.chart_symm_zero hk x, hJ,
     LinearMap.coe_toContinuousLinearMap] at h
-  rw [h, modelDel_def, complexLinearPartContinuousLinearMap_apply_apply,
-    LinearMap.coe_toContinuousLinearMap, Complex.toLinearMap_smulIEquiv_eq_ofComplexModule,
-    connectionReading_def]
+  rw [h, modelDel_apply_eq_complexLinearPart, connectionReading_def]
 
 /-! ### The `(1,0)`-part of the connection away from the centre of a chart -/
+
+/-- **The model `∂` and the structure of the chart.** For `z` in the ball of radius `ρ₀ * √k`, the
+complex-linear part of `∇ = D.connectionReading k x s z` for `J_z` and `i` differs on `u` from
+`modelDel (D.reading k x s) z u` by at most `½ (C ‖z‖ / √k) ‖∇‖ ‖u‖`, `C = max (D.bound 1) 0`. -/
+theorem norm_complexLinearPart_sub_modelDel_apply_le {k : ℕ} (hk : k₀ ≤ k)
+    (x : M) (s : Π y, PowerBundle P k y) {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k))
+    (u : StdSpace ι) :
+    ‖complexLinearPart
+          (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z :
+            StdSpace ι →ₗ[ℝ] StdSpace ι)
+          (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+          (D.connectionReading k x s z : StdSpace ι →ₗ[ℝ] ℂ) u -
+        modelDel (D.reading k x s) z u‖ ≤
+      2⁻¹ * (max (D.bound 1) 0 * ‖z‖ / √k) * ‖D.connectionReading k x s z‖ * ‖u‖ := by
+  set J₀ := LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
+  set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
+  rw [modelDel_apply_eq_complexLinearPart, ← connectionReading_def, norm_sub_rev]
+  have h := norm_complexLinearPart_apply_sub_complexLinearPart_apply_le J₀ Jz
+    (J' := (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap)
+    (fun w ↦ by simp [AlmostComplexStructure.ofComplexModule_apply])
+    (D.connectionReading k x s z) u
+  rw [LinearMap.coe_toContinuousLinearMap, norm_sub_rev J₀] at h
+  have := mul_le_mul_of_nonneg_left (D.norm_chartPushforward_sub_le hk x hz)
+    (mul_nonneg (norm_nonneg (D.connectionReading k x s z)) (norm_nonneg u))
+  linarith
 
 /-- **The flat `∂` reading is controlled by `∂ s`.** Let `k₀ ≤ k`, `z` a point of the ball of
 radius `ρ₀ * √k` where the reading of `s` is differentiable, `y = (D.chart k x).symm z`, and
@@ -1171,47 +1193,22 @@ theorem norm_modelDel_reading_le [∀ y, Nonempty (P y)]
       (1 + max (D.bound 1) 0 * ‖z‖ / √k) * ((2 * Real.pi * k) ^ (-1 / 2 : ℝ) * A) +
         2⁻¹ * (max (D.bound 1) 0 * ‖z‖ / √k) * ‖D.connectionReading k x s z‖ := by
   set L := D.connectionReading k x s z
-  set J₀ := LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
-  set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
   set t := max (D.bound 1) 0 * ‖z‖ / √k
   set p := (2 * Real.pi * k) ^ (-1 / 2 : ℝ)
-  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz
-  have hy : D.chart k x ((D.chart k x).symm z) = z := (D.chart k x).right_inv hzt
-  have hJ : ‖J₀ - Jz‖ ≤ t := by
-    rw [norm_sub_rev]
-    refine (D.jStruct_sub_le hk x z hz).trans ?_
-    simp only [t, div_eq_mul_inv, mul_right_comm _ (√(k : ℝ))⁻¹]
-    gcongr
-    exact le_max_left _ _
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_
-  rw [modelDel_def, complexLinearPartContinuousLinearMap_apply_apply,
-    LinearMap.coe_toContinuousLinearMap, Complex.toLinearMap_smulIEquiv_eq_ofComplexModule,
-    ← connectionReading_def]
   -- For the structure `J_z` of the chart, the complex-linear part is `∂ s` read in the chart.
-  have h1 : ‖complexLinearPart (Jz : StdSpace ι →ₗ[ℝ] StdSpace ι)
+  have h1 : ‖complexLinearPart
+      (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z : StdSpace ι →ₗ[ℝ] StdSpace ι)
       (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (L : StdSpace ι →ₗ[ℝ] ℂ) u‖ ≤
         (1 + t) * (p * A) * ‖u‖ := by
     rw [← D.norm_oneZeroPart_powerConnection_chart_symm_apply hα hk hz hs u]
-    have hu : mvfderiv I (D.chart k x) ((D.chart k x).symm z)
-        (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u) = u := by
-      rw [mvfderiv_apply_eq_mfderiv_apply]
-      exact (D.chart k x).mfderiv_apply_mfderiv_symm_apply (by simp) hzt u
-    have hv := D.sqrt_eval₂_apply_le hk x (y := (D.chart k x).symm z)
-      ((D.chart k x).map_target hzt) (by rw [hy]; exact hz)
-      (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u)
-    rw [hu, hy] at hv
     calc _ ≤ A * √(σ.eval₂ ((D.chart k x).symm z) _ (J ((D.chart k x).symm z) _)) := hA _
-      _ ≤ A * (p * ((1 + t) * ‖u‖)) := by gcongr
+      _ ≤ A * (p * ((1 + t) * ‖u‖)) := by
+          gcongr; exact D.sqrt_eval₂_mfderiv_chart_symm_apply_le hk x hz u
       _ = (1 + t) * (p * A) * ‖u‖ := by ring
-  -- Replacing `J_z` by `J₀` moves the complex-linear part by at most `½ ‖L‖ ‖J₀ - J_z‖ ‖u‖`.
-  have h2 := norm_complexLinearPart_apply_sub_complexLinearPart_apply_le J₀ Jz
-    (J' := (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap)
-    (fun w ↦ by simp [AlmostComplexStructure.ofComplexModule_apply]) L u
-  rw [LinearMap.coe_toContinuousLinearMap] at h2
-  calc _ ≤ _ + _ := norm_le_norm_add_norm_sub' _ _
-    _ ≤ (1 + t) * (p * A) * ‖u‖ + 2⁻¹ * (‖L‖ * t * ‖u‖) := by
-        gcongr
-        exact h2.trans (by gcongr)
+  calc _ ≤ _ + _ := norm_le_insert _ _
+    _ ≤ (1 + t) * (p * A) * ‖u‖ + 2⁻¹ * t * ‖L‖ * ‖u‖ :=
+        add_le_add h1 (D.norm_complexLinearPart_sub_modelDel_apply_le hk x s hz u)
     _ = ((1 + t) * (p * A) + 2⁻¹ * t * ‖L‖) * ‖u‖ := by ring
 
 section Riemannian

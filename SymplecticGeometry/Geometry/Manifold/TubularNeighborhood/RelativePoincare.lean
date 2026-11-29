@@ -47,9 +47,11 @@ on which `θ` is closed and at whose points `f q` it vanishes. Then on an open s
 coordinate expressions have zero derivative there. The proof applies the relative Poincaré lemma
 on the open submanifold `U` to the restriction `f⁻¹(U) → U` of `f`, and pulls the primitive
 back from the tube in `U` to its image `W` in `M` along the diffeomorphism
-`TopologicalSpace.Opens.diffeomorphImageVal`; Tau Ceti's
-`TauCeti.hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero` shows that this pullback keeps
-the zero first jet at the points `f q`.
+`TopologicalSpace.Opens.diffeomorphImageVal`;
+`TauCeti.SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq` gives its exterior
+derivative, and `TauCeti.hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero`, the form of Tau
+Ceti's `TauCeti.hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero` for a boundaryless
+source model, shows that this pullback keeps the zero first jet at the points `f q`.
 
 **Vanishing near a set where the forms agree.** Let `f`, `η₀` and `η₁` be as in the first
 theorem, of degree `k + 2`, let `O₁` be an open set on which `η₁ = η₀`, and `L ⊆ O₁` closed.
@@ -223,26 +225,19 @@ theorem exists_smoothForm_relative_primitive_of_isOpen (f : SmoothEmbedding J I 
     Subtype.ext (Subtype.ext (by
       rw [Opens.coe_diffeomorphImageVal_symm_apply]; exact (hg ⟨q, hq⟩).symm))
   let β' : SmoothForm I T F k := ⟨β, hβ.mem_smoothBundleForms⟩
-  have hdβ' : mextDerivₗ I k β' = SmoothForm.mpullback (Subtype.val : T → V) contMDiff_subtypeVal
-      (SmoothForm.mpullback (Subtype.val : V → M) contMDiff_subtypeVal θ) :=
-    Subtype.ext (by rw [mextDerivₗ_apply, SmoothForm.coe_mpullback,
-      SmoothForm.coe_mpullback]; exact hdβ)
   refine ⟨W, Opens.imageVal_le T, hfW, SmoothForm.mpullback e.symm e.symm.contMDiff β', ?_,
     fun q hq ↦ ?_, fun q hq ↦ ?_⟩
-  · rw [← mextDerivₗ_apply, SmoothForm.mextDerivₗ_mpullback, hdβ',
-      SmoothForm.mpullback_mpullback, SmoothForm.mpullback_mpullback]
-    have hc : (Subtype.val ∘ Subtype.val ∘ e.symm : W → M) = Subtype.val :=
-      funext (Opens.coe_diffeomorphImageVal_symm_apply T)
-    simp only [hc]
+  · rw [SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq (η := SmoothForm.mpullback
+        (Subtype.val : V → M) contMDiff_subtypeVal θ)
+        (by rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback]; exact hdβ),
+      SmoothForm.mpullback_inclusion_mpullback_subtypeVal]
   · rw [SmoothForm.coe_mpullback]
     exact mpullback_apply_eq_zero (by rw [he]; exact hβ0 ⟨q, hq⟩)
   · rw [SmoothForm.coe_mpullback]
-    have h := hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero
-      (e.symm.contMDiff.contMDiffAt.of_le (by simp)) (φ := β)
-      (x := ⟨f q, hfW ⟨mem_range_self q, hq⟩⟩) (by rw [he]; exact hβ0 ⟨q, hq⟩) (by
-        rw [he, I.range_eq_univ, hasFDerivWithinAt_univ]
-        exact hβ1 ⟨q, hq⟩ (by rw [hηx, hg]; exact hθf q hq))
-    rwa [I.range_eq_univ, hasFDerivWithinAt_univ] at h
+    refine hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero
+      (e.symm.contMDiff.contMDiffAt.of_le (by simp)) (by rw [he]; exact hβ0 ⟨q, hq⟩) ?_
+    rw [he]
+    exact (hβ1 ⟨q, hq⟩ (by rw [hηx, hg]; exact hθf q hq)).hasFDerivWithinAt
 
 open TopologicalSpace Filter Topology in
 /-- **A relative primitive vanishing near a set where the forms agree.** Let `f : Q → M` be a
@@ -313,15 +308,9 @@ theorem exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn
     Subtype.ext (Subtype.ext (by rw [Opens.coe_diffeomorphImageVal_symm_apply, hf₀]))
   let φ₁ : SmoothForm I W₁ F k := SmoothForm.mpullback e.symm e.symm.contMDiff φ
   have hdφ₁ : mextDeriv φ₁.val = mpullback I I (Subtype.val : W₁ → M) b₀ := by
-    have hdφ' : mextDerivₗ I k φ =
-        SmoothForm.mpullback (Subtype.val : W₁' → W₀) contMDiff_subtypeVal β₀ :=
-      Subtype.ext (by rw [mextDerivₗ_apply, hdφ])
-    have hcomp : Subtype.val ∘ (Subtype.val ∘ e.symm : W₁ → W₀) = _root_.id ∘ Subtype.val :=
-      funext fun x ↦ Opens.coe_diffeomorphImageVal_symm_apply W₁' x
-    rw [← mextDerivₗ_apply, SmoothForm.mextDerivₗ_mpullback, hdφ', SmoothForm.mpullback_mpullback,
-      SmoothForm.coe_mpullback, ← mpullback_id b₀,
-      ← mpullback_mpullback_subtype_val_of_comp_eq hcomp,
-      RoughForm.mpullback_subtypeVal_extendByZeroOfOpens]
+    rw [SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq hdφ, SmoothForm.coe_mpullback,
+      ← mpullback_inclusion_mpullback_subtype_val (Opens.imageVal_le W₁') b₀]
+    exact congrArg _ (RoughForm.mpullback_subtypeVal_extendByZeroOfOpens β₀.val).symm
   let φ' : RoughForm I M F k := RoughForm.extendByZeroOfOpens φ₁.val
   let c : RoughForm I M F k := fun x ↦ χ x • φ' x
   have hb₀ : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin (k + 1)]→L[ℝ] F)) ∞
@@ -365,9 +354,8 @@ theorem exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn
         exact mpullback_apply_eq_zero (by rw [he q hqO]; exact hφf q hqU)
       have hφ₁f' := hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero
         (e.symm.contMDiff.contMDiffAt.of_le (by simp)) (φ := φ.val)
-        (x := ⟨f q, hfW₁ q hqO⟩) (by rw [he q hqO]; exact hφf q hqU) (by
-          rw [he q hqO, I.range_eq_univ, hasFDerivWithinAt_univ]
-          exact hφf' q hqU)
+        (x := ⟨f q, hfW₁ q hqO⟩) (by rw [he q hqO]; exact hφf q hqU)
+        (by rw [he q hqO]; exact (hφf' q hqU).hasFDerivWithinAt)
       rw [← SmoothForm.coe_mpullback _ e.symm.contMDiff] at hφ₁f'
       have hc' : c = RoughForm.extendByZeroOfOpens (fun y : W₁ ↦ χ y • φ₁.val y) :=
         (RoughForm.extendByZeroOfOpens_fun_smul _ _).symm
