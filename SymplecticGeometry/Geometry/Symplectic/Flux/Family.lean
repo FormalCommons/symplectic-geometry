@@ -49,6 +49,9 @@ the Eulerian field of `ψ` at time `t`
 
 * `TauCeti.Diffeotopy.isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup`: a diffeotopy all
   of whose maps lie in the Hamiltonian group is Hamiltonian.
+* `TauCeti.Diffeotopy.isHamiltonian_iff_forall_timeSlice_mem_hamiltonianGroup`: with
+  `TauCeti.Diffeotopy.IsHamiltonian.timeSlice_mem_hamiltonianGroup` for the converse, a diffeotopy
+  is Hamiltonian exactly when all its maps lie in the Hamiltonian group.
 * `TauCeti.SmoothTwoForm.exists_interiorₗ_eulerianField_mem_exactForms`: for a family that is
   smooth and lies in the Hamiltonian group on an open set of times, the Eulerian field at each of
   these times is a smooth vector field, and the contraction of `σ` with it is exact.
@@ -78,8 +81,7 @@ theorem isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup [CompactSpace M]
     (h : ∀ t, Φ.timeSlice t ∈ SmoothForm.hamiltonianGroup σ.val) :
     Φ.IsHamiltonian σ.val := by
   have hΦ (t : unitInterval) : Φ.timeSlice t ∈ SmoothForm.diffeomorphStabilizer σ.val :=
-    (SmoothForm.hamiltonianGroup_le_isotopyStabilizer.trans
-      SmoothForm.isotopyStabilizer_le_diffeomorphStabilizer) (h t)
+    SmoothForm.hamiltonianGroup_le_diffeomorphStabilizer (h t)
   -- The flux of every truncation lies in the flux group.
   have hmem (T : unitInterval) : (Φ.truncate T).flux σ (SmoothForm.final_mem_diffeomorphStabilizer
       (SmoothForm.timeSlice_truncate_mem_diffeomorphStabilizer hΦ T)) ∈ fluxGroup σ := by
@@ -109,6 +111,14 @@ theorem isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup [CompactSpace M]
   rw [homologyPeriod_flux_truncate hΦ T c, AddMonoidHom.zero_apply]
   have h0 : F 0 = 0 := intervalIntegral.integral_same
   exact (hsub (mem_range_self T) (mem_range_self 0)).trans h0
+
+/-- Let `σ` be a closed two-form on a closed manifold. A diffeotopy `φ_t` is a Hamiltonian
+diffeotopy of `σ` exactly when every `φ_t` is a Hamiltonian diffeomorphism of `σ`. -/
+theorem isHamiltonian_iff_forall_timeSlice_mem_hamiltonianGroup [CompactSpace M]
+    {σ : closedForms J M 2} {Φ : Diffeotopy J ∞ M} :
+    Φ.IsHamiltonian σ.val ↔ ∀ t, Φ.timeSlice t ∈ SmoothForm.hamiltonianGroup σ.val :=
+  ⟨IsHamiltonian.timeSlice_mem_hamiltonianGroup,
+    isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup⟩
 
 /-- **Smooth families in the Hamiltonian group, locally in time.** Let `σ` be a closed two-form on
 a closed manifold and `ψ_s` a family of diffeomorphisms that is jointly smooth in `(s, x)` for `s`
