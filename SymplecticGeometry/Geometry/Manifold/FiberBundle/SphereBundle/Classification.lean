@@ -111,6 +111,15 @@ of McDuff–Salamon, Exercise 6.2.4.
   `SymplecticGeometry.PowerBundle.contMDiff_verticalEquivInfty`: these isomorphisms form smooth
   maps into the pull-backs of the vertical bundle along the pole sections, in the form that
   `SymplecticGeometry.Bundle.symplecticChernNumber_congr` takes.
+* `SymplecticGeometry.PowerBundle.bilinFormAt_verticalEquivZero_I_smul_pos`,
+  `SymplecticGeometry.PowerBundle.bilinFormAt_verticalEquivInfty_I_smul_pos`: for a two-form `τ`
+  whose pull-backs to the fibres are positive for the complex orientation of `OnePoint ℂ`,
+  `τ(Φ e, Φ (i e)) > 0` for these isomorphisms `Φ` and every nonzero `e`: this is what taming
+  asks of the pull-back of `τ` to the power bundle, for multiplication by `i`. The pull-back of
+  `τ` along `w ↦ [p, w]` is positive (`TauCeti.AssociatedBundle.isPositive_mpullback_mk`), since
+  the rotations preserve the complex orientation (`OnePoint.isOrientationPreservingAt_circle_smul`),
+  and a form positive for it is positive on `(v, i v)`
+  (`SymplecticGeometry.apply_pos_of_isPositiveAt_complexCurveOrientation`).
 * `SymplecticGeometry.isContMDiff_ruledSurfaceAtlas`,
   `SymplecticGeometry.hasStructureGroup_ruledSurfaceAtlas`: the ruled surface is an oriented
   `S²`-bundle over `S`.
@@ -605,6 +614,103 @@ theorem contMDiff_verticalEquivInfty :
           x.proj (verticalEquivInfty IB P x.proj x.snd)) :=
   AssociatedBundle.contMDiff_fixedPointVerticalEquiv _ le_rfl _ _
     PowerModel.toTangentSpace_smul_infty hD
+
+/-! ### The complex orientation along the pole sections -/
+
+/-- **The vertical isomorphisms along a pole section carry `i` to the complex orientation.** Let
+`z` be fixed by the rotations, with `PowerModel.toTangentSpace k z` intertwining the weight `k`
+action with the derivatives of the rotations at `z`. Let `τ` be a two-form on
+`P ×_{S¹} OnePoint ℂ` that pulls back along the fibre inclusion over `b` of the chart at `b` to a
+form positive for the complex orientation of `OnePoint ℂ`. Then `τ(Φ e, Φ (i e)) > 0` for every
+nonzero `e` in the fibre over `b` of `PowerBundle P k`, where `Φ` is the isomorphism
+`TauCeti.AssociatedBundle.fixedPointVerticalEquiv` onto the vertical space along the section
+through `z`. -/
+theorem bilinFormAt_fixedPointVerticalEquiv_I_smul_pos {k : ℤ} {z : OnePoint ℂ}
+    (hz : ∀ u : Circle, u • z = z)
+    (hL : ∀ (u : Circle) (e : PowerModel k), PowerModel.toTangentSpace k z (u • e) =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) z
+        (PowerModel.toTangentSpace k z e))
+    {τ : SmoothTwoForm (IB.prod 𝓘(ℝ, ℂ))
+      (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))} {b : B}
+    (hτ : (complexCurveOrientation ℂ (OnePoint ℂ)).IsPositive (SmoothForm.mpullback _
+      (((ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ)
+        (AssociatedBundle Circle P (OnePoint ℂ))).trivAt b).contMDiff_fiberInclusionMap
+        (ManifoldTotalSpace.isContMDiff_mapFiberAtlas.contMDiffOn_trivAt_symm b)
+        ((ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ)
+          (AssociatedBundle Circle P (OnePoint ℂ))).mem_baseSet_trivAt b)) τ).val)
+    {e : PowerBundle P k b} (he : e ≠ 0) :
+    0 < τ.bilinFormAt (ManifoldTotalSpace.homeomorph (OnePoint ℂ)
+        (AssociatedBundle Circle P (OnePoint ℂ))
+        ⟨b, AssociatedBundle.fixedPointSection Circle P hz b⟩)
+      (AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) hz
+        (PowerModel.toTangentSpace k z) b e)
+      (AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) hz
+        (PowerModel.toTangentSpace k z) b (Complex.I • e)) := by
+  obtain ⟨p, c, rfl⟩ := AssociatedBundle.exists_mk e
+  have hc : PowerModel.toComplex c ≠ 0 := fun h ↦
+    he (by rw [(LinearIsometryEquiv.map_eq_zero_iff _).1 h, AssociatedBundle.mk_zero])
+  rw [← AssociatedBundle.mk_smul_scalar, AssociatedBundle.fixedPointVerticalEquiv_mk _ _ _ hL,
+    AssociatedBundle.fixedPointVerticalEquiv_mk _ _ _ hL, SmoothForm.bilinFormAt_apply,
+    SmoothBundleForm.eval₂_apply]
+  -- `τ` on these vectors is its pull-back along `w ↦ [p, w]`, which is positive at `z`.
+  have key := AssociatedBundle.apply_mfderivMkEquiv (IB := IB) (IG := 𝓡 1) (n := ∞) (by simp) hz
+    p τ.val ![PowerModel.toTangentSpace k z c, PowerModel.toTangentSpace k z (Complex.I • c)]
+  have hpos := apply_pos_of_isPositiveAt_complexCurveOrientation (E := ℂ) (M := OnePoint ℂ)
+    (by simp) ((AssociatedBundle.isPositive_mpullback_mk (IG := 𝓡 1) (n := ∞) (by simp)
+      OnePoint.isOrientationPreservingAt_circle_smul
+      (by simpa only [SmoothForm.coe_mpullback] using hτ) p).isPositiveAt z) hc
+  have e1 : (![PowerModel.toComplex c, Complex.I • PowerModel.toComplex c] :
+      Fin 2 → TangentSpace 𝓘(ℝ, ℂ) z) =
+      ![PowerModel.toTangentSpace k z c, PowerModel.toTangentSpace k z (Complex.I • c)] := by
+    simp
+  rw [e1, ← key] at hpos
+  convert hpos using 2
+  funext i
+  fin_cases i <;> simp
+
+/-- **Along the section through `0`, `i` goes to the complex orientation.** For a two-form `τ` on
+`P ×_{S¹} OnePoint ℂ` that pulls back along the fibre inclusion over `b` of the chart at `b` to a
+form positive for the complex orientation of `OnePoint ℂ`, and every nonzero `e` in the fibre over
+`b` of `PowerBundle P (-1)`, `τ(Φ e, Φ (i e)) > 0` for `Φ = verticalEquivZero IB P b`. -/
+theorem bilinFormAt_verticalEquivZero_I_smul_pos
+    {τ : SmoothTwoForm (IB.prod 𝓘(ℝ, ℂ))
+      (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))} {b : B}
+    (hτ : (complexCurveOrientation ℂ (OnePoint ℂ)).IsPositive (SmoothForm.mpullback _
+      (((ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ)
+        (AssociatedBundle Circle P (OnePoint ℂ))).trivAt b).contMDiff_fiberInclusionMap
+        (ManifoldTotalSpace.isContMDiff_mapFiberAtlas.contMDiffOn_trivAt_symm b)
+        ((ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ)
+          (AssociatedBundle Circle P (OnePoint ℂ))).mem_baseSet_trivAt b)) τ).val)
+    {e : PowerBundle P (-1) b} (he : e ≠ 0) :
+    0 < τ.bilinFormAt (ManifoldTotalSpace.homeomorph (OnePoint ℂ)
+        (AssociatedBundle Circle P (OnePoint ℂ))
+        ⟨b, AssociatedBundle.fixedPointSection Circle P OnePoint.circle_smul_zero b⟩)
+      (verticalEquivZero IB P b e) (verticalEquivZero IB P b (Complex.I • e)) := by
+  rw [verticalEquivZero_def]
+  exact bilinFormAt_fixedPointVerticalEquiv_I_smul_pos OnePoint.circle_smul_zero
+    PowerModel.toTangentSpace_smul_zero hτ he
+
+/-- **Along the section through `∞`, `i` goes to the complex orientation.** For a two-form `τ` on
+`P ×_{S¹} OnePoint ℂ` that pulls back along the fibre inclusion over `b` of the chart at `b` to a
+form positive for the complex orientation of `OnePoint ℂ`, and every nonzero `e` in the fibre over
+`b` of `PowerBundle P 1`, `τ(Φ e, Φ (i e)) > 0` for `Φ = verticalEquivInfty IB P b`. -/
+theorem bilinFormAt_verticalEquivInfty_I_smul_pos
+    {τ : SmoothTwoForm (IB.prod 𝓘(ℝ, ℂ))
+      (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))} {b : B}
+    (hτ : (complexCurveOrientation ℂ (OnePoint ℂ)).IsPositive (SmoothForm.mpullback _
+      (((ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ)
+        (AssociatedBundle Circle P (OnePoint ℂ))).trivAt b).contMDiff_fiberInclusionMap
+        (ManifoldTotalSpace.isContMDiff_mapFiberAtlas.contMDiffOn_trivAt_symm b)
+        ((ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ)
+          (AssociatedBundle Circle P (OnePoint ℂ))).mem_baseSet_trivAt b)) τ).val)
+    {e : PowerBundle P 1 b} (he : e ≠ 0) :
+    0 < τ.bilinFormAt (ManifoldTotalSpace.homeomorph (OnePoint ℂ)
+        (AssociatedBundle Circle P (OnePoint ℂ))
+        ⟨b, AssociatedBundle.fixedPointSection Circle P OnePoint.circle_smul_infty b⟩)
+      (verticalEquivInfty IB P b e) (verticalEquivInfty IB P b (Complex.I • e)) := by
+  rw [verticalEquivInfty_def]
+  exact bilinFormAt_fixedPointVerticalEquiv_I_smul_pos OnePoint.circle_smul_infty
+    PowerModel.toTangentSpace_smul_infty hτ he
 
 end PowerBundle
 
