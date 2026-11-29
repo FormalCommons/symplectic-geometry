@@ -17,6 +17,7 @@ import TauCeti.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Glaeser
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
 import SymplecticGeometry.Geometry.Manifold.Immersion.InfDist
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Topology.OpenPartialHomeomorph.Ball
 import TauCeti.Geometry.Manifold.Complex.Analytic
@@ -281,7 +282,7 @@ theorem exists_closedBall_abs_sub_le_and_le_re_leviForm [I'.Boundaryless]
     · exact ⟨1, one_pos, Eventually.of_forall fun _ h ↦ absurd h0 h⟩
     have hne : 0 < ‖fderiv ℝ (φ ∘ e.symm) z₀‖ := by
       rw [norm_pos_iff]
-      simpa using (mvfderiv_eq_zero_iff_fderiv_comp_extend_symm_eq_zero
+      exact (SymplecticGeometry.mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero
         (IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero 1 two_ne_zero he) hy).not.1 h0
     refine ⟨‖fderiv ℝ (φ ∘ e.symm) z₀‖ / 2, by positivity, ?_⟩
     filter_upwards [continuousAt_const.eventually_lt
@@ -525,7 +526,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate [T2Space M] [I'.
     rw [hΛ, hsδ, div_div_eq_mul_div, div_one, ← hθe] at hk
     intro h0
     have h0' : fderiv ℝ (θ ∘ (e y).symm) z = 0 := by
-      simpa using (mvfderiv_eq_zero_iff_fderiv_comp_extend_symm_eq_zero
+      exact (SymplecticGeometry.mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero
         (IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero 1 two_ne_zero (he y)) hxs).1 h0
     rw [h0', norm_zero] at hk
     linarith [(hηt y hy).2]

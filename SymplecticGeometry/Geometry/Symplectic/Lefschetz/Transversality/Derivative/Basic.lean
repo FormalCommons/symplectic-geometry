@@ -83,8 +83,9 @@ in the chart identifies the complex-linear part above with `∂` of the pencil q
 `TauCeti.SmoothAlmostComplexStructure.delFunction`, read through the derivative of the inverse
 chart. Where the pushed-forward structure is within distance `1` of `J₀`, which holds for `k` large
 and `‖z‖ ≤ 2`, the vectors `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` span for
-it (`SymplecticGeometry.eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero`), so
-the reading of `∂` vanishes at `z` exactly when `∂` of the pencil quotient vanishes at
+it, by
+`toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff`,
+so the reading of `∂` vanishes at `z` exactly when `∂` of the pencil quotient vanishes at
 `(D.chart k x).symm z`
 (`SymplecticGeometry.RescaledUnitaryCharts.quotientDelReading_eq_zero_iff`). The argument follows
 the proof of `SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff` for the reading of a
@@ -372,24 +373,19 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
         stdComplexStructureCLM ι‖ < 1) :
     D.quotientDelReading k x s z = 0 ↔
       J.delFunction (pencilQuotient k s) ((D.chart k x).symm z) = 0 := by
+  -- The reading of `∂` vanishes exactly when the complex-linear part `ℓ` of the derivative
+  -- does, since `J_z` squares to `-1` and is close to `J₀`.
+  rw [quotientDelReading_def]
+  simp only [flatDelWith_def]
+  rw [
+  toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
+    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hz ▸
+      ((D.chart k x).pushforwardAt J hz).toContinuousLinearMap_mul_self) hJ]
   set f := D.quotientReading k x s
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
   set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
     (fderiv ℝ f z)
   have hf : DifferentiableAt ℝ f z := D.differentiableAt_quotientReading h₀ h₁ hne
-  -- `J_z` squares to `-1`, so the complex-linear part `ℓ` is complex linear for `J_z`.
-  have hℓJ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
-    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hz ▸
-      ((D.chart k x).pushforwardAt J hz).toContinuousLinearMap_mul_self) (fderiv ℝ f z)
-  have hdi (i : ι) : D.quotientDelReading k x s z i =
-      ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
-    rw [quotientDelReading_def, PiLp.toLp_apply, flatDelWith_def]
-  have hdel : D.quotientDelReading k x s z = 0 ↔ ℓ = 0 := by
-    refine ⟨fun h0 ↦ eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero hJ hℓJ
-      fun i ↦ ?_, fun h0 ↦ ?_⟩
-    · rw [← hdi, h0, PiLp.zero_apply]
-    · ext i
-      rw [hdi, h0, zero_apply, PiLp.zero_apply]
   -- `ℓ` is `∂` of the pencil quotient read through the derivative of the inverse chart.
   have hpart (u : StdSpace ι) :
       J.delFunction (pencilQuotient k s) ((D.chart k x).symm z)
@@ -404,7 +400,6 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
       hd, complexLinearPartContinuousLinearMap_apply_apply,
       Complex.toLinearMap_smulIEquiv_eq_ofComplexModule, complexLinearPart_apply]
     simp [Jz]
-  rw [hdel]
   constructor
   · intro h0
     ext v

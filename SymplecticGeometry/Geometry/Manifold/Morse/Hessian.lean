@@ -29,7 +29,9 @@ manifold modelled on a normed space `E` with the model `𝓘(ℝ, E)`, nondegene
 point is read in such a chart `e` itself, on `f ∘ e.symm`
 (`TauCeti.isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas`), by
 Tau Ceti's `TauCeti.isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas` and
-`OpenPartialHomeomorph.extend_modelWithCornersSelf`.
+`OpenPartialHomeomorph.extend_modelWithCornersSelf`, and so is the Morse index
+(`TauCeti.manifoldMorseIndex_modelWithCornersSelf_eq_morseIndex_of_mem_maximalAtlas`), by Tau
+Ceti's `TauCeti.manifoldMorseIndex_eq_morseIndex_of_mem_maximalAtlas`.
 
 The same holds along a map `π` which is `C²` at `z` with onto differential, between
 boundaryless manifolds: at a critical point `π z` of `f`, the critical Hessian of `f` is positive
@@ -277,6 +279,19 @@ theorem isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_max
     IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f x ↔
       IsNondegenerateCriticalPoint (f ∘ e.symm) (e x) := by
   rw [isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas he hx,
+    e.extend_modelWithCornersSelf, e.coe_toPartialEquiv, e.coe_toPartialEquiv_symm]
+
+/-- On a manifold modelled on a real normed space `E` itself, the Morse index of a function `f`
+at a critical point `x` where `f` is `C²` is the Morse index of `f ∘ e.symm` at `e x`, for any
+chart `e` of the `C²` maximal atlas whose source contains `x`. This is
+`TauCeti.manifoldMorseIndex_eq_morseIndex_of_mem_maximalAtlas` for the model `𝓘(ℝ, E)`, read in
+`e` itself rather than in its extension. -/
+theorem manifoldMorseIndex_modelWithCornersSelf_eq_morseIndex_of_mem_maximalAtlas
+    {f : M → ℝ} {x : M} {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M) (hx : x ∈ e.source)
+    (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x) (hcrit : mvfderiv 𝓘(ℝ, E) f x = 0) :
+    manifoldMorseIndex 𝓘(ℝ, E) f x = morseIndex (f ∘ e.symm) (e x) := by
+  rw [manifoldMorseIndex_eq_morseIndex_of_mem_maximalAtlas he hx hf hcrit,
     e.extend_modelWithCornersSelf, e.coe_toPartialEquiv, e.coe_toPartialEquiv_symm]
 
 end ModelSelf
