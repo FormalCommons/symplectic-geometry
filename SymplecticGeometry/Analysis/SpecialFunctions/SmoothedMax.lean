@@ -1107,12 +1107,12 @@ theorem deriv_smoothedMin_nonneg {f g : ℝ → ℝ} {x : ℝ} (hf : Differentia
     0 ≤ deriv (fun x ↦ smoothedMin δ (f x) (g x)) x :=
   (le_min hf' hg').trans (min_deriv_le_deriv_smoothedMin hf hg)
 
-/-- The derivative of the smoothed minimum of two functions differentiable at `x` is negative
-where both of their derivatives are. -/
-theorem deriv_smoothedMin_neg {f g : ℝ → ℝ} {x : ℝ} (hf : DifferentiableAt ℝ f x)
-    (hg : DifferentiableAt ℝ g x) (hf' : deriv f x < 0) (hg' : deriv g x < 0) :
-    deriv (fun x ↦ smoothedMin δ (f x) (g x)) x < 0 :=
-  (deriv_smoothedMin_le_max hf hg).trans_lt (max_lt hf' hg')
+/-- The derivative of the smoothed minimum of two functions is negative at `x` where both of
+their derivatives are. -/
+theorem deriv_smoothedMin_neg {f g : ℝ → ℝ} {x : ℝ} (hf' : deriv f x < 0)
+    (hg' : deriv g x < 0) : deriv (fun x ↦ smoothedMin δ (f x) (g x)) x < 0 :=
+  (deriv_smoothedMin_le_max (differentiableAt_of_deriv_ne_zero hf'.ne)
+    (differentiableAt_of_deriv_ne_zero hg'.ne)).trans_lt (max_lt hf' hg')
 
 /-- The second derivative of the smoothed minimum of two functions `C²` at `x`: with the weight
 `w = (1 + smoothedSign δ (g x - f x)) / 2` of `deriv_smoothedMin_weighted`, it is

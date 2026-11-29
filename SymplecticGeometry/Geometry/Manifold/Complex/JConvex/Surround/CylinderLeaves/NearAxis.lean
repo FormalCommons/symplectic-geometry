@@ -194,27 +194,25 @@ theorem deriv_add_two_mul_max_iteratedDeriv_two_smoothedMin_sqrt_sub_div_eight_s
   have := mul_le_mul_of_nonneg_left hmax (by positivity : 0 ≤ 2 * s)
   linarith
 
-/-- For `u < s`, where `g` is differentiable at `u` with negative derivative, the smoothed
-minimum of the standard leaf `√(s - u) / 8` and `g u` is decreasing in `u` at `u`: both curves
-are. -/
+/-- For `u < s`, where `g` has negative derivative at `u`, the smoothed minimum of the standard
+leaf `√(s - u) / 8` and `g u` is decreasing in `u` at `u`: both curves are. -/
 theorem deriv_smoothedMin_sqrt_sub_div_eight_neg {w u s : ℝ} {g : ℝ → ℝ} (h : u < s)
-    (hg : DifferentiableAt ℝ g u) (hg' : deriv g u < 0) :
+    (hg' : deriv g u < 0) :
     deriv (fun u ↦ smoothedMin w (√(s - u) / 8) (g u)) u < 0 := by
   have hF := hasDerivAt_sqrt_const_sub_div_eight (sub_pos.2 h).ne'
-  refine deriv_smoothedMin_neg hF.differentiableAt hg ?_ hg'
+  refine deriv_smoothedMin_neg ?_ hg'
   rw [hF.deriv, Left.neg_neg_iff]
   have : 0 < √(s - u) := sqrt_pos.2 (sub_pos.2 h)
   positivity
 
-/-- **The leaves near the axis decrease in their label.** Let `u < s`, let `c` be
-differentiable at `u` with `c' u < 0`, and let the radius
-`smoothedMin w (√(s - u) / 8) (c u)` be positive. Then
+/-- **The leaves near the axis decrease in their label.** Let `u < s`, let `c' u < 0`, and let the
+radius `smoothedMin w (√(s - u) / 8) (c u)` be positive. Then
 `T u s = smoothedMin w (√(s - u) / 8) (c u) ^ 2` is decreasing in `u` at `u`. -/
 theorem deriv_smoothedMin_sqrt_sub_div_eight_sq_neg {w u s : ℝ} {c : ℝ → ℝ} (h : u < s)
-    (hc : DifferentiableAt ℝ c u) (hc' : deriv c u < 0)
+    (hc' : deriv c u < 0)
     (hm : 0 < smoothedMin w (√(s - u) / 8) (c u)) :
     deriv (fun u ↦ smoothedMin w (√(s - u) / 8) (c u) ^ 2) u < 0 := by
-  have hneg := deriv_smoothedMin_sqrt_sub_div_eight_neg (w := w) h hc hc'
+  have hneg := deriv_smoothedMin_sqrt_sub_div_eight_neg (w := w) h hc'
   rw [deriv_fun_pow (differentiableAt_of_deriv_ne_zero hneg.ne)]
   have : (2 : ℝ) * smoothedMin w (√(s - u) / 8) (c u) ^ (2 - 1) *
       deriv (fun u ↦ smoothedMin w (√(s - u) / 8) (c u)) u < 0 := by
