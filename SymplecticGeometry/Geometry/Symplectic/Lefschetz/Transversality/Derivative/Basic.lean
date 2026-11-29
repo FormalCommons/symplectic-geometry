@@ -808,9 +808,9 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
 
 /-- The **cut-off transversality quantity of `∂` of the quotient** of a pair `s` at `y`, for a
 constant `ε`: the smaller of `ε / 16` and the largest of `ε - ‖s y‖`, `‖s y‖ - 3 * ‖(s y).1‖` and
-the transversality quantity `D.quotientDelTransversalityQuantity k s y`. The first two terms make
-it stable under small perturbations where `s y` is small or its first component is small compared
-with it, where the transversality quantity itself is not. -/
+the transversality quantity `D.quotientDelTransversalityQuantity k s y`. Where the first component
+`(s y).1` is small, the transversality quantity is not stable under small perturbations, but the
+first two terms make the cut-off quantity equal to `ε / 16`. -/
 noncomputable def quotientDelCutQuantity [DecidableEq ι] (ε : ℝ) (k : ℕ)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (y : M) : ℝ :=
   min (ε / 16) (max (max (ε - ‖s y‖) (‖s y‖ - 3 * ‖(s y).1‖))
