@@ -7,8 +7,13 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Associated
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.MomentMap
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Sphere
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
+public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 
 /-!
 # The model form on the total space of a complex line bundle of weight `k`
@@ -39,6 +44,11 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.mpullback_fiber_modelForm`: its pull-back along each fibre
   inclusion `z ↦ [q, z]` is the area form of `ℂ`; along the zero section, the model form is thus
   the area form on the normal directions.
+* `SymplecticGeometry.PowerBundle.mpullback_sphereScale_modelForm`: for `k ≠ 0` and a circle
+  connection form `α`, its pull-back to `S × ℝ` along the polar coordinates `Bundle.sphereScale`
+  is `p^* τ + d ((r² / 2) A_S)`, where `S` is the bundle of unitary frames of `L`, `p` its
+  projection to `B`, `r` the coordinate of `ℝ` and `A_S` the connection form
+  `PowerBundle.sphereConnectionForm` of `S`.
 
 ## Implementation notes
 
@@ -47,6 +57,16 @@ composed with the projection of `Q` is the composite of `q ↦ (q, 0)` with the 
 `Q × ℂ → L`, so the pull-back to `Q` is that of Weinstein's form along `q ↦ (q, 0)`, which
 vanishes since `μ 0 = 0` (`SymplecticGeometry.mpullback_prodMk_weinsteinForm_eq_zero`).
 The projection of `Q` is a surjective submersion, so pulling back along it is injective.
+
+The polar form is also checked after a pull-back, along `(q, r) ↦ (unitFrame k q, r)` from
+`Q × ℝ`, which is injective on forms for `k ≠ 0`
+(`PowerBundle.mpullback_prodMap_unitFrame_id_injective`). Followed by `sphereScale`, this map is
+the quotient map at `(q, r)` (`PowerBundle.homeomorph_sphereScale_unitFrame`), so the left side
+becomes Weinstein's form restricted to `Q × ℝ`: the area form of `ℂ` vanishes on the real line,
+and `⟨μ, A⟩` there is `(k r² / 2) α`, since `μ(r)` pairs with `circleLieGenerator` to `k r² / 2`.
+On the right side, `A_S` pulls back to `k α`
+(`PowerBundle.mpullback_unitFrame_sphereConnectionForm`) and the unit frame map lies over `B`.
+For `k = 0` the unit frame map is not onto, and the theorem is not stated.
 
 ## References
 
@@ -60,7 +80,7 @@ public section
 
 noncomputable section
 
-open Bundle Manifold TauCeti TauCeti.Lie
+open Bundle Manifold TauCeti TauCeti.Lie OrthonormalFrameBundle
 open TauCeti.PrincipalBundle (IsConnectionForm)
 open TauCeti.ManifoldTotalSpace (projContMDiffMap surjective_projContMDiffMap
   isSubmersion_projContMDiffMap)
@@ -156,6 +176,104 @@ theorem mpullback_fiber_modelForm (τ : SmoothForm IB B ℝ 2)
   rw [SmoothForm.mpullback_congr _ contMDiff_const (by funext z; simp :
       _ = fun _ : PowerModel k ↦ ((ManifoldTotalSpace.homeomorph Circle Q).symm q).proj),
     SmoothForm.mpullback_const]
+
+/-! ### The model form in polar coordinates -/
+
+section Polar
+
+attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
+
+/-- The real line `r ↦ r` of the model fibre `PowerModel k`. -/
+private def realLine (k : ℤ) : ℝ →L[ℝ] PowerModel k :=
+  (PowerModel.toComplex.symm.toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars ℝ).comp
+    Complex.ofRealCLM
+
+private theorem realLine_apply (r : ℝ) : realLine k r = PowerModel.toComplex.symm r :=
+  (rfl)
+
+variable {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1}
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [∀ b, MulAction Circleᵐᵒᵖ (Q b)]
+  [PrincipalBundle Circle Q] in
+/-- On `Q × ℝ`, read in `Q × ℂ` through the real line, the pairing `⟨μ, A⟩` of the moment map
+with `A = α ξ₀` is `(k r² / 2) α`. -/
+private theorem mpullback_prodMap_realLine_momentPairing :
+    SmoothForm.mpullback (Prod.map id (realLine k))
+        (contMDiff_id.prodMap (realLine k).contMDiff)
+        (momentPairing (PowerModel.momentMap k)
+          (PowerModel.isEquivariantMomentMap_neg_momentMap k).toIsMomentMap.contMDiff_of_neg
+          (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
+            (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α)) =
+      SmoothForm.funSMulₗ ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2)
+        (SmoothForm.mpullback Prod.fst contMDiff_fst ((k : ℝ) • α)) := by
+  refine Subtype.ext (funext fun p ↦ ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_)
+  -- Both maps act on the first component of `w` as the identity; the two `rfl` read the
+  -- product of the differentials as the differential on the product.
+  have h1 : (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k))
+      (Prod.map id (realLine k)) p w).1 = w.1 := by
+    rw [mfderiv_prodMap mdifferentiableAt_id ((realLine k).contMDiff.mdifferentiableAt (n := ∞)
+      (by simp)), mfderiv_id]
+    rfl
+  have h2 : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod (𝓡 1)) Prod.fst p w = w.1 := by
+    rw [mfderiv_fst]
+    rfl
+  rw [SmoothForm.mpullback_apply_one, momentPairing_apply, h1, SmoothForm.coe_funSMulₗ,
+    ContinuousAlternatingMap.smul_apply, SmoothForm.mpullback_apply_one, h2]
+  simp [toSpanSingleton_circleLieGenerator_apply, PowerModel.momentMap_apply,
+    circlePeriodOneCoord_circleLieGenerator, realLine_apply, ContMDiffMap.snd_apply]
+  field_simp
+
+variable [∀ b, Nonempty (Q b)]
+
+/-- **The model form in polar coordinates.** For `k ≠ 0`, a circle connection form `α` on `Q`
+and a two-form `τ` on `B`, let `S` be the bundle of unitary frames of `PowerBundle Q k`, with its
+connection form `A_S = sphereConnectionForm hα k`. The pull-back of the model form
+`modelForm k τ _`, for the connection form `α ξ₀`, along the polar coordinates
+`(φ, r) ↦ r • φ 1` of `Bundle.sphereScale` is `p^* τ + d ((r² / 2) A_S)` on `S × ℝ`, where `p` is
+the projection of `S × ℝ` to `B` and `r` the coordinate of `ℝ`.
+
+The case `k = 0`, where `PowerBundle Q 0` is trivial, is left out. -/
+theorem mpullback_sphereScale_modelForm (hk : k ≠ 0) (hα : IsCircleConnectionForm α)
+    (τ : SmoothForm IB B ℝ 2) :
+    SmoothForm.mpullback
+        (fun p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+          ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k) (Bundle.sphereScale p))
+        ((ManifoldTotalSpace.contMDiff_homeomorph ∞ _ _ IB).comp
+          (Bundle.contMDiff_sphereScale IB ∞))
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hα)) =
+      SmoothForm.mpullback Prod.fst contMDiff_fst
+          (SmoothForm.mpullback
+            (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1))
+            (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB
+              (𝓡 1)).contMDiff τ) +
+        mextDerivₗ _ 1 (SmoothForm.funSMulₗ ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2)
+          (SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k))) := by
+  refine mpullback_prodMap_unitFrame_id_injective hk ?_
+  -- Along `unitFrame k × id`, the scaling map is the quotient map on the real line of `ℂ`.
+  have hcomp : (fun p ↦ ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
+      (Bundle.sphereScale p)) ∘ Prod.map (unitFrame (Q := Q) k) id =
+      AssociatedBundle.chartedMk Circle _ Q ∘ Prod.map id (realLine k) :=
+    funext fun p ↦ homeomorph_sphereScale_unitFrame k p.1 p.2
+  -- Both sides become `π^* τ + d ((r² / 2) k α)` on `Q × ℝ`; the area form of `ℂ` pulls back to
+  -- a two-form on `ℝ`, which vanishes.
+  rw [SmoothForm.mpullback_mpullback_of_comp_eq _ _ (contMDiff_id.prodMap (realLine k).contMDiff)
+      (AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _) hcomp,
+    modelForm_def, map_add, map_add, mpullback_chartedMk_associatedForm, weinsteinForm_def,
+    map_add, SmoothForm.mpullback_prodMap_mpullback_snd contMDiff_id (realLine k).contMDiff,
+    SmoothForm.eq_zero_of_finrank_lt (by simp) (SmoothForm.mpullback _ _ (PowerModel.areaForm k)),
+    map_zero, zero_add, ← SmoothForm.mextDerivₗ_mpullback,
+    mpullback_prodMap_realLine_momentPairing, map_add,
+    SmoothForm.mpullback_prodMap_mpullback_fst (contMDiff_unitFrame k) contMDiff_id,
+    ← SmoothForm.mextDerivₗ_mpullback, SmoothForm.mpullback_funSMulₗ,
+    SmoothForm.mpullback_prodMap_mpullback_fst (contMDiff_unitFrame k) contMDiff_id,
+    mpullback_unitFrame_sphereConnectionForm, SmoothForm.mpullback_mpullback,
+    SmoothForm.mpullback_mpullback, SmoothForm.mpullback_mpullback, SmoothForm.mpullback_mpullback]
+  refine congrArg₂ (· + ·) (SmoothForm.mpullback_congr _ _ (funext fun p ↦ by simp) τ)
+    (congrArg (fun g ↦ mextDerivₗ _ 1 (SmoothForm.funSMulₗ g _)) (ContMDiffMap.ext fun p ↦ ?_))
+  refine Eq.trans ?_ (ContMDiffMap.comp_apply _ _ p).symm
+  simp [ContMDiffMap.snd_apply]
+
+end Polar
 
 end PowerBundle
 
