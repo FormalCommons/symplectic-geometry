@@ -42,6 +42,8 @@ derivatives preserve that form.
   `TauCeti.SmoothTwoForm.mpullback_symm_apply_eq_constSmooth`: the inverse of a Darboux chart is
   a symplectic map from the constant form on its target, by Tau Ceti's
   `PartialDiffeomorph.isSymplecticMapOn_symm`, so it pulls `σ` back to that form.
+* `TauCeti.SmoothTwoForm.restrOpen_darbouxChart`: the restriction of a Darboux chart to an open
+  set is a Darboux chart for the same constant form.
 * `TauCeti.SmoothTwoForm.exists_darbouxChart_source_subset`: a Darboux chart can be shrunk, keeping
   its values, so that its source lies in a given neighbourhood of a point of it.
 * `TauCeti.SymplecticForm.apply_fderiv_transition_eq`: the derivatives of transition maps between
@@ -152,6 +154,19 @@ theorem mpullback_symm_apply_eq_constSmooth {F : Type*} [NormedAddCommGroup F]
     mpullback 𝓘(ℝ, F) I φ.symm σ.val z = form₀.constSmooth.val z :=
   (isSymplecticMapOn_constSmooth_symm hφ).mpullback_apply hz
 
+/-- If a chart `φ` into `F` pulls the constant form `form₀` back to `σ` at the points of
+`φ.source ∩ U`, for an open set `U`, then its restriction `φ.restrOpen U hU` pulls `form₀` back to
+`σ` on its whole source, which is `φ.source ∩ U`. This is the pointwise form of Tau Ceti's
+`PartialDiffeomorph.isSymplecticMapOn_restrOpen`. -/
+theorem restrOpen_darbouxChart {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F} {φ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞}
+    {U : Set M} (hU : IsOpen U) (hφ : ∀ x ∈ φ.source ∩ U, ∀ v w : TangentSpace I x,
+      σ.eval₂ x v w = form₀ (mvfderiv I φ x v) (mvfderiv I φ x w)) :
+    ∀ x ∈ (φ.restrOpen U hU).source, ∀ v w : TangentSpace I x,
+      σ.eval₂ x v w = form₀ (mvfderiv I (φ.restrOpen U hU) x v)
+        (mvfderiv I (φ.restrOpen U hU) x w) := fun x hx ↦ by
+  simpa using hφ x (by simpa using hx)
+
 /-- If a chart `φ` into `F` pulls the constant form `form₀` back to `σ` on its source, and `s` is
 a neighbourhood of a point `p` of that source, then there is a chart `ψ` with the same values as
 `φ`, with `p ∈ ψ.source ⊆ s`, which still pulls `form₀` back to `σ` on its source. It is the
@@ -164,14 +179,12 @@ theorem exists_darbouxChart_source_subset {F : Type*} [NormedAddCommGroup F] [No
     ∃ ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞, p ∈ ψ.source ∧ ψ.source ⊆ s ∧ ⇑ψ = ⇑φ ∧
       ∀ x ∈ ψ.source, ∀ v w : TangentSpace I x,
         σ.eval₂ x v w = form₀ (mvfderiv I ψ x v) (mvfderiv I ψ x w) := by
-  refine ⟨φ.restrOpen (interior s) isOpen_interior, ?_, ?_, φ.coe_restrOpen _, fun x hx ↦ ?_⟩
+  refine ⟨φ.restrOpen (interior s) isOpen_interior, ?_, ?_, φ.coe_restrOpen _,
+    restrOpen_darbouxChart isOpen_interior fun x hx ↦ hφ x hx.1⟩
   · rw [PartialDiffeomorph.restrOpen_source]
     exact ⟨hp, mem_interior_iff_mem_nhds.2 hs⟩
   · rw [PartialDiffeomorph.restrOpen_source]
     exact Set.inter_subset_right.trans interior_subset
-  · rw [PartialDiffeomorph.restrOpen_source] at hx
-    rw [PartialDiffeomorph.coe_restrOpen]
-    exact hφ x hx.1
 
 end SmoothTwoForm
 

@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
+import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Tactic.LinearCombination
@@ -178,14 +179,10 @@ theorem wirtingerDeriv_sub_const_sub_sum_mul {σ : Type*} [Fintype σ]
     (a : σ → ℂ) :
     wirtingerDeriv (fun y ↦ f y - c - ∑ j, a j * y j) z =
       wirtingerDeriv f z - ∑ j, a j • EuclideanSpace.proj j := by
-  set L : EuclideanSpace ℂ σ →L[ℂ] ℂ := ∑ j, a j • EuclideanSpace.proj j
-  have hL (y : EuclideanSpace ℂ σ) : L y = ∑ j, a j * y j := by simp [L]
-  have hfun : (fun y ↦ f y - c - ∑ j, a j * y j) = f - fun y ↦ c + L y := by
-    funext y; simp [hL, sub_sub]
-  have hh : DifferentiableAt ℂ (fun y ↦ c + L y) z :=
-    (differentiableAt_const _).add L.differentiableAt
-  rw [hfun, wirtingerDeriv_sub hf (hh.restrictScalars ℝ), hh.wirtingerDeriv_eq_fderiv,
-    fderiv_const_add, L.fderiv]
+  have hfun : (fun y ↦ f y - c - ∑ j, a j * y j) =
+      f - fun y : EuclideanSpace ℂ σ ↦ c + ∑ j, a j * y j := by
+    funext y; simp [sub_sub]
+  rw [hfun, wirtingerDeriv_sub hf (by fun_prop), wirtingerDeriv_const_add_sum_mul]
 
 /-- For `f : ℂ^σ → ℂ^ι` and the affine map `u ↦ (c_i + Σ_j a_ij u_j)_i`, row `i` of the Wirtinger
 derivative of the difference is `∂f_i - Σ_j a_ij dz_j`. -/
