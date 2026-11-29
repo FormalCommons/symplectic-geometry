@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
-import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import SymplecticGeometry.Geometry.Symplectic.Orientation
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
@@ -19,29 +19,21 @@ import TauCeti.Geometry.Symplectic.ExistsCompatible
 /-!
 # Symplectic orientations and changes of chart
 
-A linear map `L` of a finite-dimensional real vector space `V` with `ω₂ (L v) (L w) = ω₁ v w`, for
-symplectic forms `ω₁` and `ω₂` on `V`, is a linear symplectomorphism from `ω₁` to `ω₂`. By Tau
-Ceti's `TauCeti.SymplecticForm.IsSymplectomorphism.map_orientation` it carries the symplectic
-orientation of `ω₁` to that of `ω₂`, so its determinant is positive exactly when the two
-orientations agree, and negative exactly when they differ.
-
 On a manifold `M` modelled on `E`, with a nondegenerate two-form `σ`, an open set `U ∋ p` and a
-nondegenerate two-form `σ'` on `U`, this applies to the derivative at `p` of a map `ψ : M → M`
-fixing `p` with `ψ^* σ = σ'` at `p`, read in the chart at `p`.
+nondegenerate two-form `σ'` on `U`, let `ψ : M → M` fix `p` with `ψ^* σ = σ'` at `p`. Read in the
+chart at `p`, the derivative of `ψ` at `p` carries the form of `σ'` at `p` to that of `σ`, so by
+`TauCeti.SymplecticForm.det_pos_iff_orientation_eq` and
+`TauCeti.SymplecticForm.det_neg_iff_orientation_ne` (`Geometry/Symplectic/Orientation.lean`) the
+sign of its determinant compares the symplectic orientations of `σ'` and `σ` at `p`.
 
-Conversely, if `σ` and `σ'` are symplectic, `M` has no boundary, and the symplectic orientations
-of `σ` and `σ'` at `p` agree, there is such a `ψ` with positive determinant, smooth on an open
-`O ∋ p` inside `U`, with `ψ^* σ = σ'` on `O`: the inverse of a Darboux chart of `σ` after a
-Darboux chart of `σ'`, both onto the standard model and centred at `p`
+Conversely, if `σ` and `σ'` are symplectic and their symplectic orientations at `p` agree,
+there is such a `ψ` with positive determinant, smooth on an open `O ∋ p` inside `U`, with
+`ψ^* σ = σ'` on `O`: the inverse of a Darboux chart of `σ` after a Darboux chart of `σ'`,
+both onto the standard model and centred at `p`
 (`TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_stdForm`).
 
 ## Main results
 
-* `TauCeti.SymplecticForm.exists_linearEquiv_map_orientation`: such a map is a linear equivalence
-  carrying the symplectic orientation of `ω₁` to that of `ω₂`.
-* `TauCeti.SymplecticForm.det_pos_iff_orientation_eq` and
-  `TauCeti.SymplecticForm.det_neg_iff_orientation_ne`: the sign of the determinant of a linear map
-  carrying one symplectic form to another compares their symplectic orientations.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.apply_fderiv_chartAt_eq`: the derivative at `p`, read in
   the chart at `p`, of a map fixing `p` that pulls `σ` back to `σ'` at `p` carries the form of
   `σ'` at `p` to that of `σ`.
@@ -68,44 +60,6 @@ open Module
 
 namespace TauCeti
 
-namespace SymplecticForm
-
-variable {V : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
-  {ω₁ ω₂ : SymplecticForm V} {L : V →ₗ[ℝ] V} {k : ℕ}
-
-/-- A linear endomorphism `L` with `ω₂ (L v) (L w) = ω₁ v w`, for symplectic forms `ω₁` and `ω₂`,
-is a linear equivalence, injective since `ω₁` is nondegenerate, which carries the symplectic
-orientation of `ω₁` to that of `ω₂`. -/
-theorem exists_linearEquiv_map_orientation (hL : ∀ v w, ω₂ (L v) (L w) = ω₁ v w)
-    (hk : finrank ℝ V = k) :
-    ∃ e : V ≃ₗ[ℝ] V, (e : V →ₗ[ℝ] V) = L ∧
-      Orientation.map (Fin k) e (ω₁.orientation hk) = ω₂.orientation hk := by
-  let e := LinearEquiv.ofInjectiveEndo L fun v w hvw ↦ by
-    rw [← sub_eq_zero]
-    refine ω₁.nondegenerate.1 _ fun u ↦ ?_
-    simpa [hvw] using (hL (v - w) u).symm
-  exact ⟨e, rfl, IsSymplectomorphism.map_orientation (isSymplectomorphism_iff.2 hL) hk⟩
-
-/-- The determinant of a linear map `L` with `ω₂ (L v) (L w) = ω₁ v w`, for symplectic forms `ω₁`
-and `ω₂`, is positive exactly when the symplectic orientations of `ω₁` and `ω₂` agree. -/
-theorem det_pos_iff_orientation_eq (hL : ∀ v w, ω₂ (L v) (L w) = ω₁ v w)
-    (hk : finrank ℝ V = k) :
-    0 < LinearMap.det L ↔ ω₁.orientation hk = ω₂.orientation hk := by
-  obtain ⟨e, rfl, he⟩ := exists_linearEquiv_map_orientation hL hk
-  rw [← he, eq_comm]
-  exact ((ω₁.orientation hk).map_eq_iff_det_pos e (by simp [hk])).symm
-
-/-- The determinant of a linear map `L` with `ω₂ (L v) (L w) = ω₁ v w`, for symplectic forms `ω₁`
-and `ω₂`, is negative exactly when the symplectic orientations of `ω₁` and `ω₂` differ. -/
-theorem det_neg_iff_orientation_ne (hL : ∀ v w, ω₂ (L v) (L w) = ω₁ v w)
-    (hk : finrank ℝ V = k) :
-    LinearMap.det L < 0 ↔ ω₁.orientation hk ≠ ω₂.orientation hk := by
-  obtain ⟨e, rfl, he⟩ := exists_linearEquiv_map_orientation hL hk
-  rw [ne_comm, Orientation.ne_iff_eq_neg _ _ (by simp [hk]), ← he]
-  exact ((ω₁.orientation hk).map_eq_neg_iff_det_neg e (by simp [hk])).symm
-
-end SymplecticForm
-
 namespace SmoothTwoForm
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -126,11 +80,9 @@ theorem IsNondegenerate.apply_fderiv_chartAt_eq (hσ : σ.IsNondegenerate)
       (hσ'.symplecticFormAt ⟨p, hp⟩ : SymplecticForm E) v w := by
   have hD : (fderiv ℝ (chartAt E p ∘ ψ ∘ (chartAt E p).symm) (chartAt E p p) : E →L[ℝ] E) =
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ψ p := by
-    rw [hψd.mfderiv_abuse]
-    simp only [writtenInExtChartAt, extChartAt, OpenPartialHomeomorph.extend,
-      modelWithCornersSelf_coe, Set.range_id, fderivWithin_univ, hψp]
-    -- Both sides are the same map, typed once on `E` and once on the tangent spaces at `p`.
-    rfl
+    rw [hψd.mfderiv_eq_fderiv_extChartAt_conj hψp]
+    simp only [extChartAt_coe, extChartAt_coe_symm, modelWithCornersSelf_coe,
+      modelWithCornersSelf_coe_symm, Function.id_comp, Function.comp_id]
   -- The forms at `ψ p` and at `p` agree, as functions on the common model space `E`.
   have key : ∀ q, q = p → ∀ a b : E, σ.val q ![a, b] = σ.val p ![a, b] := by
     rintro _ rfl a b
@@ -171,12 +123,12 @@ theorem IsNondegenerate.det_fderiv_neg_iff_orientation_ne (hσ : σ.IsNondegener
     (hσ.apply_fderiv_chartAt_eq (hp := hp) hσ' hψd hψp hpull) rfl
 
 /-- **A change of chart carrying one symplectic form to another of the same orientation.** Let
-`σ` be a symplectic form on a boundaryless manifold `M` modelled on a finite-dimensional space
-`E`, `U ∋ p` open, and `σ'` a symplectic form on `U` whose symplectic orientation at `p` is that
-of `σ`. Then there are an open `O` with `p ∈ O ⊆ U` and a map `ψ : M → M`, smooth on `O`, with
+`σ` be a symplectic form on a manifold `M` modelled on a finite-dimensional space `E`, `U ∋ p`
+open, and `σ'` a symplectic form on `U` whose symplectic orientation at `p` is that of `σ`.
+Then there are an open `O` with `p ∈ O ⊆ U` and a map `ψ : M → M`, smooth on `O`, with
 `ψ p = p`, whose derivative at `p`, read in the chart at `p`, has positive determinant, and which
 pulls `σ` back to `σ'` at every point of `O`. -/
-theorem IsSymplectic.exists_mpullback_eq_of_orientation_eq [BoundarylessManifold 𝓘(ℝ, E) M]
+theorem IsSymplectic.exists_mpullback_eq_of_orientation_eq
     (hσ : σ.IsSymplectic) (hσ' : σ'.IsSymplectic)
     (hor : (hσ'.isNondegenerate.symplecticFormAt ⟨p, hp⟩).orientation (k := finrank ℝ E) rfl =
       (hσ.isNondegenerate.symplecticFormAt p).orientation rfl) :
