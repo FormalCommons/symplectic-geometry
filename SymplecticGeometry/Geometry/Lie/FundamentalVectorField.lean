@@ -103,7 +103,7 @@ adapts that of Tau Ceti's `TauCeti.contMDiff_fundamentalVectorField`, the case o
 with the varying `ξ` in place of the constant one. It pushes the field
 `(ξ, x) ↦ ((1, x), (ξ, 0))` forward along the action with
 `ContMDiffAt.contMDiffAt_mk_mfderiv`, and reads the derivative of the action at `(1, x)` on
-`(ξ, 0)` as `ξ_M(x)` with `MDifferentiableAt.mfderiv_uncurry_apply_mk_zero`. Composing with a
+`(ξ, 0)` as `ξ_M(x)` with `MDifferentiableAt.mfderiv_apply_mk_zero`. Composing with a
 `C^m` map `ζ : N → E` gives `ContMDiff.contMDiff_prod_fundamentalVectorField`, the regularity of
 `(t, x) ↦ (ζ t)_M(x)`: for `N = ℝ`, a time-dependent vector field.
 
@@ -552,7 +552,7 @@ theorem contMDiff_prod_fundamentalVectorField [ContMDiffSMul I I' n G M] (hmn : 
   have hdiff : MDifferentiableAt (I.prod I') I'
       (Function.uncurry fun (g : G) (y : M) ↦ g • y) (1, x) :=
     (hA.of_le (le_add_self.trans hmn)).mdifferentiableAt one_ne_zero
-  exact congrArg (Bundle.TotalSpace.mk x) ((hdiff.mfderiv_uncurry_apply_mk_zero ξ).trans
+  exact congrArg (Bundle.TotalSpace.mk x) ((hdiff.mfderiv_apply_mk_zero ξ).trans
     (fundamentalVectorField_apply (I' := I') (G := G) (M := M) ξ x).symm).symm
 
 /-- **Fundamental vector fields of a varying Lie algebra element.** For a `C^n` action,
