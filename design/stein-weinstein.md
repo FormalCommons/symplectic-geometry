@@ -3344,20 +3344,20 @@ agree (forms pulled back by `Subtype.val`).
     Expected size: 300 lines.
   - **18f4** (`Handle/Homotopy/Function.lean`, existing; Proposition
     9.23 along a disc): functions along a disc with `ω` and `X` fixed.
-    For `ι`, `Δ ⊆ U` and `O` as in 18f3, with `X` tangent to `ι` at the
-    points of `Δ` and without zeros on `Δ \ O`, and `f'` smooth on `U`
-    with `X` gradient-like for `f'` near each point of `Δ`, `f' = f` on
-    `Δ` and on `O`: for every `ε > 0` a Weinstein homotopy
+    For a compact `K ⊆ U` in place of `Δ` (18f passes `Δ`), `O` as in
+    18f3, `X` without zeros on `K \ O`, and `f'` smooth on `U`
+    with `X` gradient-like for `f'` near each point of `K`, `f' = f` on
+    `K` and on `U ∩ O`: for every `ε > 0` a Weinstein homotopy
     `(ω, X, G t)` with `G 0 = f`, `G t = f` off a compact `C ⊆ U` and on
-    an open `O'` as in 18f3, `G 1 = f'` near `Δ`,
-    `G t '' C ⊆ thickening ε (f '' Δ)`, every critical point of `G t` in
+    `O`, `G 1 = f'` near `K`,
+    `G t '' C ⊆ thickening ε (f '' K)`, every critical point of `G t` in
     `C` a critical point of `f`, and every regular value of `f` outside
     the thickening a regular value of every `G t`. The family is
-    `f + t β (f' - f)`. Near `Δ`, `X` is gradient-like for both `f` and
-    `f'`, and in the derivative the term `t (f' - f) dβ(X)` is `O(δ)`:
-    `f' - f` vanishes on `Δ` and on `O`, and `dβ(X)` stays bounded
-    because `X` is tangent to the disc. Name:
-    `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_image_closedBall`.
+    `f + t β (f' - f)`. Near `K`, `X` is gradient-like for both `f` and
+    `f'`, and in the derivative the term `t (f' - f) dβ` is small for
+    the cut-off of `IsCompact.exists_cutoff_of_forall_eq_zero`, as
+    `f' - f` vanishes on `K`. Name:
+    `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet`.
     Expected size: 300 lines.
 
   Issue 19 uses the theorem in step 3 of Proposition 13.12. There the
@@ -3649,8 +3649,8 @@ sign of *Liouville structures*.
   `normalSpaceEquivOfTransverseSection`, which `hdom` gives.
   400 lines.
 - 22d, `Geometry/Symplectic/Weinstein/Complement/Liouville/Primitive.lean`: `zeroSetPrimitive`,
-  the form $\lambda_s=-c\,\langle i u, D_k u\rangle$ on `(range ι)ᶜ`
-  (`isSmoothForm_connectionCovector`), with
+  the form $\lambda_s=-c\,\langle i u, D_k u\rangle$ on `Bundle.nonzeroOpens hs`,
+  which is `(range ι)ᶜ` (`contMDiffAt_connectionCovector`), with
   `mextDeriv_zeroSetPrimitive` ($d\lambda_s=\sigma$); and its pull-back
   along `Φ ∘ sphereScale`, which extends smoothly to `S × (-r₀, r₀)`
   (write $s\circ\Phi(r v)=r\,\hat s(v,r)$ by Hadamard's lemma, with
