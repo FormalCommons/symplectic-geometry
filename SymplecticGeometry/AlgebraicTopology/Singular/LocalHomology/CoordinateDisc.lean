@@ -457,17 +457,19 @@ theorem phase_apply_of_coe_eq_mul {z : ball} {r : ℝ} (hr : 0 < r) {ζ : Circle
 /-- If the coordinate of a coordinate disc is `Cⁿ` on the range of `φ`, then its angular
 coordinate, as a map to the circle, is `Cⁿ` on the points of that range where the coordinate does
 not vanish. -/
-theorem contMDiffOn_phase {n : WithTop ℕ∞}
-    (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) n φ.coord (Set.range φ)) :
-    ContMDiffOn 𝓘(ℝ, E) (𝓡 1) n φ.phase {x ∈ Set.range φ | φ.coord x ≠ 0} :=
+theorem contMDiffOn_phase {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM]
+    {HM : Type*} [TopologicalSpace HM] {I : ModelWithCorners ℝ EM HM} [ChartedSpace HM M]
+    {n : WithTop ℕ∞} (hφ : ContMDiffOn I 𝓘(ℝ, ℂ) n φ.coord (Set.range φ)) :
+    ContMDiffOn I (𝓡 1) n φ.phase {x ∈ Set.range φ | φ.coord x ≠ 0} :=
   (Circle.contMDiffOn_exp_arg.comp (hφ.mono (Set.sep_subset _ _)) fun _ hx ↦ hx.2).congr
     fun x _ ↦ φ.phase_def x
 
 /-- If the coordinate of a coordinate disc is `Cⁿ` on the range of `φ`, then its angular
 coordinate is `Cⁿ` on the points of that range where the coordinate does not vanish. -/
-theorem contMDiffOn_coe_phase {n : WithTop ℕ∞}
-    (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) n φ.coord (Set.range φ)) :
-    ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) n (fun x ↦ (φ.phase x : ℂ))
+theorem contMDiffOn_coe_phase {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM]
+    {HM : Type*} [TopologicalSpace HM] {I : ModelWithCorners ℝ EM HM} [ChartedSpace HM M]
+    {n : WithTop ℕ∞} (hφ : ContMDiffOn I 𝓘(ℝ, ℂ) n φ.coord (Set.range φ)) :
+    ContMDiffOn I 𝓘(ℝ, ℂ) n (fun x ↦ (φ.phase x : ℂ))
       {x ∈ Set.range φ | φ.coord x ≠ 0} := by
   have := finrank_real_complex_fact'
   exact (contMDiff_coe_sphere (E := ℂ) (n := 1)).comp_contMDiffOn (φ.contMDiffOn_phase hφ)

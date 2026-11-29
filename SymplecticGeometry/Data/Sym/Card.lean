@@ -16,6 +16,9 @@ import Mathlib.Tactic.Ring
   `τ ⊕ Sym2 τ` has one element fewer than `Sym2 σ`. Removing `a` from `σ` removes from `Sym2 σ`
   exactly the pairs `s(a, i)`, which are as many as the elements of `τ ⊕ Unit`. The proof
   counts both sides with Mathlib's `Sym2.card`.
+* `Sym2.equivSubtypeMem`: `i ↦ s(a, i)` is a bijection from `σ` onto the pairs that contain `a`,
+  with inverse `Sym2.Mem.other`.
+* `Sym2.card_subtype_notMem`: so there are `(card σ).choose 2` pairs that do not contain `a`.
 -/
 
 public section
@@ -34,5 +37,33 @@ theorem card_sum_sym2_subtype_ne_add_one {σ : Type*} [Fintype σ] [DecidableEq 
   ring
 
 end Fintype
+
+namespace Sym2
+
+variable {α : Type*}
+
+/-- The pairs `s(a, i)`, `i : α`, are exactly the elements of `Sym2 α` that contain `a`, each
+once. The inverse is `Sym2.Mem.other`. -/
+noncomputable def equivSubtypeMem (a : α) : α ≃ {z : Sym2 α // a ∈ z} where
+  toFun i := ⟨s(a, i), mem_mk_left a i⟩
+  invFun z := Mem.other z.property
+  left_inv i := congr_right.1 (other_spec (mem_mk_left a i))
+  right_inv z := Subtype.ext (other_spec z.property)
+
+@[simp]
+theorem coe_equivSubtypeMem_apply (a i : α) : (equivSubtypeMem a i : Sym2 α) = s(a, i) := (rfl)
+
+@[simp]
+theorem equivSubtypeMem_symm_apply (a : α) (z : {z : Sym2 α // a ∈ z}) :
+    (equivSubtypeMem a).symm z = Mem.other z.property := (rfl)
+
+/-- There are `n.choose 2` elements of `Sym2 α` that do not contain a given `a`, `n = card α`:
+the `n` pairs `s(a, i)` are left out of the `(n + 1).choose 2` pairs. -/
+theorem card_subtype_notMem [Fintype α] [DecidableEq α] (a : α) :
+    Fintype.card {z : Sym2 α // a ∉ z} = (Fintype.card α).choose 2 := by
+  rw [Fintype.card_subtype_compl, Fintype.card_congr (equivSubtypeMem a).symm, Sym2.card,
+    Nat.choose_succ_succ, Nat.choose_one_right, Nat.add_sub_cancel_left]
+
+end Sym2
 
 end
