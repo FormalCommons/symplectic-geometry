@@ -42,8 +42,8 @@ target, with `mvfderiv`. On a manifold modelled on `E` itself,
 `VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas` gives the same value for any
 chart of the `C¹` maximal atlas, such as a Darboux chart, which need not be the chart at a point.
 
-For a chart `e` of the maximal atlas over any boundaryless model,
-`VectorField.mpullback_extend_symm_apply_eq_mfderiv` is Tau Ceti's
+For a chart `e` of the maximal atlas over any model with corners, at a point whose image has the
+model range as a neighbourhood, `VectorField.mpullback_extend_symm_apply_eq_mfderiv` is Tau Ceti's
 `VectorField.mpullback_extChartAt_symm_apply_eq_mfderiv` for `e.extend I` in place of an
 extended chart `extChartAt`, with the same proof from Mathlib's
 `isInvertible_mfderivWithin_extend_symm` and `mfderivWithin_extend_symm_comp_mfderiv_extend'`.
@@ -136,19 +136,19 @@ theorem MDifferentiableAt.hasFDerivAt_mpullback_extChartAt_symm
   rw [TauCeti.sectionLinearization_eq_fderiv_mpullback_extChartAt_symm]
   exact hU.hasFDerivAt
 
-omit [IsManifold I 1 M] in
-/-- On a boundaryless model, for a chart `e` of the `C¹` maximal atlas and a point `y` of its
-source, the coordinate field of `V` in `e.extend I` takes at `e.extend I y` the value
-`d(e.extend I)_y (V y)`. -/
+omit [I.Boundaryless] [IsManifold I 1 M] in
+/-- For a chart `e` of the `C¹` maximal atlas and a point `y` of its source such that the model
+range is a neighbourhood of `e.extend I y`, the coordinate field of `V` in `e.extend I` takes at
+`e.extend I y` the value `d(e.extend I)_y (V y)`. -/
 theorem VectorField.mpullback_extend_symm_apply_eq_mfderiv (V : (x : M) → TangentSpace I x)
     {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I 1 M) {y : M}
-    (hy : y ∈ e.source) :
+    (hy : y ∈ e.source) (hr : range I ∈ 𝓝 (e.extend I y)) :
     mpullback 𝓘(𝕜, E) I (e.extend I).symm V (e.extend I y) =
       mfderiv I 𝓘(𝕜, E) (e.extend I) y (V y) := by
   have hy' : y ∈ (e.extend I).source := by rwa [e.extend_source]
   have hinv := isInvertible_mfderivWithin_extend_symm he ((e.extend I).map_source hy')
   have hcomp := mfderivWithin_extend_symm_comp_mfderiv_extend' he hy
-  rw [I.range_eq_univ, mfderivWithin_univ] at hinv hcomp
+  rw [mfderivWithin_of_mem_nhds hr] at hinv hcomp
   rw [mpullback_apply, hinv.inverse_apply_eq, (e.extend I).left_inv hy']
   exact (DFunLike.congr_fun hcomp (V y)).symm
 
@@ -181,7 +181,7 @@ theorem VectorField.mpullback_extend_symm_apply_eq_fderiv (V : (x : M) → Tange
     -- the tangent space at `(e.extend I ∘ φ.symm) (φ y)`, and that of the derivative of
     -- `e.extend I` the one at `e.extend I y`.
     rfl
-  rw [mpullback_extend_symm_apply_eq_mfderiv V he hye, hc,
+  rw [mpullback_extend_symm_apply_eq_mfderiv V he hye (by simp [I.range_eq_univ]), hc,
     ← mpullback_extChartAt_symm_apply_eq_mfderiv V hyx (by simp [I.range_eq_univ]),
     mfderiv_eq_fderiv]
   -- The two sides differ only in typing the derivative with tangent spaces or with `E`.
