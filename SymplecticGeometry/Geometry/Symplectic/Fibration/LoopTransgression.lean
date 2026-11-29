@@ -50,14 +50,17 @@ forms `dβ` to exact forms, `T (dβ) = -d (h (Ψ^* β))`. So `T` induces a linea
   (`IsSymplecticTrivializationAlong.transgressionForm_mextDeriv_mem_exactForms`).
 * `IsSymplecticTrivializationAlong.loopTransgression_mk`: the loop transgression sends the class
   of a closed form to the class of its transgression form.
-* `IsSymplecticTrivializationAlong.homologyPeriod_loopTransgression`: the period of the loop
-  transgression of `[τ]` on the class of a `C¹` loop `δ` of `F` is minus the integral of `τ` over
-  the torus `(s, t) ↦ Φ (t, δ s)`, with the coordinates in the order `(s, t)` of
+* `IsSymplecticTrivializationAlong.pathIntegral_transgressionForm`: the line integral of the
+  transgression form of `τ` along a curve `c` of `F` is minus the integral of `τ` over the
+  surface `(s, t) ↦ Φ (t, c s)`, with the coordinates in the order `(s, t)` of
   `TauCeti.rectangleIntegral`.
+* `IsSymplecticTrivializationAlong.homologyPeriod_loopTransgression`: let `c` be a `C¹` curve of
+  `F` that is a loop `δ` on `[0, 1]`. The period of the loop transgression of `[τ]` on the class
+  of `δ` is minus the integral of `τ` over the torus `(s, t) ↦ Φ (t, c s)`, `(s, t) ∈ [0, 1]²`.
 
-The last result follows the proofs of `TauCeti.Diffeotopy.pathIntegral_fluxForm` and
-`TauCeti.Diffeotopy.homologyPeriodHom_fluxForm_loopClass`: it integrates the homotopy operator
-along the loop with `TauCeti.pathIntegral_homotopyOperator`.
+These two results follow the proofs of `TauCeti.Diffeotopy.pathIntegral_fluxForm` and
+`TauCeti.Diffeotopy.homologyPeriodHom_fluxForm_loopClass`: the first integrates the homotopy
+operator along the curve with `TauCeti.pathIntegral_homotopyOperator`.
 
 ## References
 
@@ -70,7 +73,7 @@ along the loop with `TauCeti.pathIntegral_homotopyOperator`.
 public noncomputable section
 
 open Set TauCeti.HurewiczOne TauCeti.TopCat
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Interval
 
 namespace TauCeti
 
@@ -198,6 +201,26 @@ theorem loopTransgression_mk (τ : closedForms IM M 2) :
     LinearMap.comp_apply]
   exact congrArg _ (Subtype.ext (LinearMap.coe_restrict_apply _ τ))
 
+/-- **The line integral of the transgression form is a rectangle integral.** Along a curve `c`
+of `F`, differentiable on `[a, b]`, the line integral of the transgression form of a two-form
+`τ` is minus the integral of `τ` over the surface `(s, t) ↦ Φ (t, c s)` on `[a, b] × [0, 1]`,
+with the coordinates in the order `(s, t)` of `TauCeti.rectangleIntegral`. The time is clamped
+to `[0, 1]` by `projIcc`, as the cylinder `F × [0, 1]` requires. -/
+theorem pathIntegral_transgressionForm (τ : SmoothForm IM M ℝ 2) {c : ℝ → F} {a b : ℝ}
+    (hc : ∀ s ∈ [[a, b]], MDifferentiableAt 𝓘(ℝ) IF c s) :
+    pathIntegral (hΦ.transgressionForm τ).val c a b =
+      -rectangleIntegral τ.val (fun p ↦ Φ (projIcc 0 1 zero_le_one p.2, c p.1)) (a, 0) (b, 1) := by
+  have hβ := (SmoothForm.mpullback _ hΦ.contMDiff_cylinder τ).isSmoothForm
+  rw [SmoothForm.coe_mpullback] at hβ
+  -- On the open rectangle, the curve and the interval coordinate are both differentiable.
+  have hu : ∀ z ∈ uIoo a b ×ˢ uIoo (0 : ℝ) 1, MDifferentiableAt 𝓘(ℝ, ℝ × ℝ)
+      (IF.prod (𝓡∂ 1)) (fun p ↦ (c p.1, projIcc 0 1 zero_le_one p.2)) z := fun z hz ↦
+    (hasMFDerivAt_prodMk_projIcc (hc z.1 (uIoo_subset_uIcc_self hz.1))
+      (uIoo_of_le (zero_le_one (α := ℝ)) ▸ hz.2)).mdifferentiableAt
+  rw [coe_transgressionForm, pathIntegral_homotopyOperator (hβ.of_le (by simp)) hc,
+    rectangleIntegral_mpullback τ.val
+      (fun _ _ ↦ hΦ.contMDiff_cylinder.mdifferentiableAt (by simp)) hu, Function.comp_def]
+
 end IsSymplecticTrivializationAlong
 
 /-! ### Periods of the loop transgression -/
@@ -227,25 +250,14 @@ theorem homologyPeriod_loopTransgression (τ : closedForms IM M 2) {c : ℝ → 
     deRhamCohomology.homologyPeriod (hΦ.loopTransgression (deRhamCohomology.mk IM 2 τ))
         (H₁AddEquivHomology ℤ (.of F) (loopClass ℤ (X := .of F) δ)) =
       -rectangleIntegral τ.val.val (fun p ↦ Φ (p.2, c p.1)) (0, 0) (1, 1) := by
-  have hT := hΦ.transgressionForm_mem_closedForms τ.property
-  have hβ := (SmoothForm.mpullback _ hΦ.contMDiff_cylinder τ.val).isSmoothForm
-  rw [SmoothForm.coe_mpullback] at hβ
-  -- On the open square, the curve and the interval coordinate are both differentiable.
-  have hu : ∀ z ∈ uIoo (0 : ℝ) 1 ×ˢ uIoo (0 : ℝ) 1, MDifferentiableAt 𝓘(ℝ, ℝ × ℝ)
-      (IF.prod (𝓡∂ 1)) (fun p ↦ (c p.1, projIcc 0 1 zero_le_one p.2)) z := fun z hz ↦
-    (hasMFDerivAt_prodMk_projIcc (hc.mdifferentiableAt one_ne_zero (x := z.1))
-      (uIoo_of_le (zero_le_one (α := ℝ)) ▸ hz.2)).mdifferentiableAt
   rw [loopTransgression_mk, deRhamCohomology.homologyPeriod_mk, homologyPeriodHom_loopClass,
     pathClassIntegral_mk_eq_pathIntegral ((hΦ.transgressionForm τ).isSmoothForm.of_le (by simp))
-      ((mem_closedForms IF _).mp hT) hc hδ,
-    coe_transgressionForm, pathIntegral_homotopyOperator (hβ.of_le (by simp))
-      fun s _ ↦ hc.mdifferentiableAt one_ne_zero,
-    rectangleIntegral_mpullback τ.val.val
-      (fun _ _ ↦ hΦ.contMDiff_cylinder.mdifferentiableAt (by simp)) hu]
+      ((mem_closedForms IF _).mp (hΦ.transgressionForm_mem_closedForms τ.property)) hc hδ,
+    hΦ.pathIntegral_transgressionForm _ fun s _ ↦ hc.mdifferentiableAt one_ne_zero]
   -- On the closed square the clamped time is the time itself.
   refine congrArg Neg.neg (rectangleIntegral_congr fun p hp ↦ ?_)
   rw [uIcc_of_le zero_le_one] at hp
-  simp only [Function.comp_apply, projIcc_of_mem _ hp.2]
+  simp only [projIcc_of_mem _ hp.2]
 
 end IsSymplecticTrivializationAlong
 
