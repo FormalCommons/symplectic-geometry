@@ -83,6 +83,10 @@ The model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
   `SymplecticGeometry.exists_jetNormAt_modelDbar_peakFunction_mul_le`: the **model `∂̄` bounds**,
   `jetNormAt ℝ r (modelDbar (peakFunction k)) z ≤ C * k ^ (-1 / 2) * (1 + ‖z‖) ^ N *
   exp (-c * ‖z‖ ^ 2)` for `k ≥ 1`, and the same for `peakFunction_mul k j`, uniformly in `j`.
+* `SymplecticGeometry.jetNormAt_coord_smul_le`,
+  `SymplecticGeometry.jetNormAt_modelDbar_coord_smul_le`: a complex coordinate factor `z_i`
+  turns a bound `C * (1 + ‖z‖) ^ N * exp (-c * ‖z‖ ^ 2)` on the jet norm of a function, or of
+  its model `∂̄`, into `2 ^ r * C * (1 + ‖z‖) ^ (N + 1) * exp (-c * ‖z‖ ^ 2)`.
 
 ## Implementation notes
 
@@ -389,6 +393,25 @@ theorem eventually_tsupport_peakFunction_mul_subset_ball {ε : ℝ} (hε : 0 < �
     Filter.eventually_ge_atTop 1] with k hk hk1 j
   exact (tsupport_peakFunction_mul_subset (by omega) j).trans (closedBall_subset_ball hk)
 
+/-- **A coordinate factor in a Gaussian jet bound.** If `f` is `C^r` at `z` and its `r`-jet norm
+at `z` is at most `C * (1 + ‖z‖) ^ N * exp (-c * ‖z‖ ^ 2)`, then the `r`-jet norm at `z` of the
+`i`-th complex coordinate `z_i` times `f` is at most
+`2 ^ r * C * (1 + ‖z‖) ^ (N + 1) * exp (-c * ‖z‖ ^ 2)`. -/
+theorem jetNormAt_coord_smul_le {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F] {r : ℕ} {f : StdSpace ι → F} {z : StdSpace ι}
+    (hf : ContDiffAt ℝ r f z) (i : ι) {C c : ℝ} {N : ℕ}
+    (h : jetNormAt ℝ r f z ≤ C * (1 + ‖z‖) ^ N * Real.exp (-c * ‖z‖ ^ 2)) :
+    jetNormAt ℝ r (fun y ↦ complexToRealEuclideanCoord ι i y • f y) z ≤
+      2 ^ r * C * (1 + ‖z‖) ^ (N + 1) * Real.exp (-c * ‖z‖ ^ 2) := by
+  set L := complexToRealEuclideanCoord ι i
+  refine (jetNormAt_fun_smul_le L.contDiff.contDiffAt hf).trans ?_
+  calc (2 : ℝ) ^ r * jetNormAt ℝ r L z * jetNormAt ℝ r f z
+      ≤ 2 ^ r * (1 + ‖z‖) * (C * (1 + ‖z‖) ^ N * Real.exp (-c * ‖z‖ ^ 2)) :=
+        mul_le_mul (mul_le_mul_of_nonneg_left (jetNormAt_continuousLinearMap_le_one_add_norm
+          (norm_complexToRealEuclideanCoord_le i) r z) (by positivity)) h
+          (jetNormAt_nonneg _ _ _) (by positivity)
+    _ = _ := by ring
+
 /-- The **uniform Gaussian jet bound** for the coordinates times the cut-off Gaussians: for every
 order `r` there are `C`, `N` and `c > 0` such that
 `jetNormAt ℝ r (peakFunction_mul k j) z ≤ C * (1 + ‖z‖) ^ N * exp (-c * ‖z‖ ^ 2)` for all `k`,
@@ -398,17 +421,8 @@ theorem exists_jetNormAt_peakFunction_mul_le (r : ℕ) :
       jetNormAt ℝ r (peakFunction_mul k j) z ≤ C * (1 + ‖z‖) ^ N * Real.exp (-c * ‖z‖ ^ 2) := by
   obtain ⟨C, N, c, hc, h⟩ := exists_jetNormAt_peakFunction_le (E := StdSpace ι) r
   refine ⟨2 ^ r * C, N + 1, c, hc, fun k j z ↦ ?_⟩
-  set L := TauCeti.complexToRealEuclideanCoord ι j
-  have hL : jetNormAt ℝ r L z ≤ 1 + ‖z‖ :=
-    jetNormAt_continuousLinearMap_le_one_add_norm (norm_complexToRealEuclideanCoord_le j) r z
   rw [peakFunction_mul_eq]
-  refine (jetNormAt_fun_smul_le L.contDiff.contDiffAt
-    (contDiff_peakFunction k).contDiffAt).trans ?_
-  calc (2 : ℝ) ^ r * jetNormAt ℝ r L z * jetNormAt ℝ r (peakFunction k) z
-      ≤ 2 ^ r * (1 + ‖z‖) * (C * (1 + ‖z‖) ^ N * Real.exp (-c * ‖z‖ ^ 2)) := by
-        exact mul_le_mul (mul_le_mul_of_nonneg_left hL (by positivity)) (h k z)
-          (jetNormAt_nonneg _ _ _) (by positivity)
-    _ = _ := by ring
+  exact jetNormAt_coord_smul_le (contDiff_peakFunction k).contDiffAt j (h k z)
 
 /-! ### The model `∂̄` and `∂` of the Gaussian -/
 
@@ -689,6 +703,24 @@ theorem exists_jetNormAt_modelDbar_peakFunction_le (r : ℕ) :
           (by positivity)
     _ = _ := by ring_nf
 
+/-- **A coordinate factor in a Gaussian bound on the model `∂̄`.** If `g` is differentiable, the
+model `∂̄` of `g` is `C^r` at `z`, and its `r`-jet norm at `z` is at most
+`C * (1 + ‖z‖) ^ N * exp (-c * ‖z‖ ^ 2)`, then the `r`-jet norm at `z` of the model `∂̄` of the
+`i`-th complex coordinate `z_i` times `g` is at most
+`2 ^ r * C * (1 + ‖z‖) ^ (N + 1) * exp (-c * ‖z‖ ^ 2)`. -/
+theorem jetNormAt_modelDbar_coord_smul_le {r : ℕ} {g : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hg : Differentiable ℝ g) (hdg : ContDiffAt ℝ r (modelDbar g) z) (i : ι) {C c : ℝ} {N : ℕ}
+    (h : jetNormAt ℝ r (modelDbar g) z ≤ C * (1 + ‖z‖) ^ N * Real.exp (-c * ‖z‖ ^ 2)) :
+    jetNormAt ℝ r (modelDbar fun y ↦ complexToRealEuclideanCoord ι i y • g y) z ≤
+      2 ^ r * C * (1 + ‖z‖) ^ (N + 1) * Real.exp (-c * ‖z‖ ^ 2) := by
+  have hEq : modelDbar (fun y ↦ complexToRealEuclideanCoord ι i y • g y) =
+      fun y ↦ complexToRealEuclideanCoord ι i y • modelDbar g y := by
+    ext y : 1
+    simpa only [complexToRealEuclideanCoord_apply, smul_eq_mul] using
+      modelDbar_coord_mul (hg y) i
+  rw [hEq]
+  exact jetNormAt_coord_smul_le hdg i h
+
 /-- The **model `∂̄` bound** for the coordinates times the cut-off Gaussians: for every order `r`
 there are `C`, `N` and `c > 0` such that `jetNormAt ℝ r (modelDbar (peakFunction_mul k j)) z` is
 at most `C * k ^ (-1 / 2) * (1 + ‖z‖) ^ N * exp (-c * ‖z‖ ^ 2)` for all `k ≥ 1`, `j` and `z`. -/
@@ -698,23 +730,10 @@ theorem exists_jetNormAt_modelDbar_peakFunction_mul_le (r : ℕ) :
         C * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + ‖z‖) ^ N * Real.exp (-c * ‖z‖ ^ 2) := by
   obtain ⟨C, N, c, hc, h⟩ := exists_jetNormAt_modelDbar_peakFunction_le (ι := ι) r
   refine ⟨2 ^ r * C, N + 1, c, hc, fun k hk j z ↦ ?_⟩
-  set L := complexToRealEuclideanCoord ι j
-  have hEq : modelDbar (peakFunction_mul k j) = fun z ↦ L z • modelDbar (peakFunction k) z := by
-    ext z : 1
-    rw [show peakFunction_mul k j = fun y ↦ (complexToRealEuclidean ι).symm y j * peakFunction k y
-      from funext (peakFunction_mul_def k j),
-      modelDbar_coord_mul ((contDiff_peakFunction (n := 1) k).differentiable one_ne_zero z),
-      complexToRealEuclideanCoord_apply]
-  rw [hEq]
-  refine (jetNormAt_fun_smul_le L.contDiff.contDiffAt
-    (contDiff_modelDbar_peakFunction (n := r) k).contDiffAt).trans ?_
-  calc (2 : ℝ) ^ r * jetNormAt ℝ r L z * jetNormAt ℝ r (modelDbar (peakFunction k)) z
-      ≤ 2 ^ r * (1 + ‖z‖) *
-          (C * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + ‖z‖) ^ N * Real.exp (-c * ‖z‖ ^ 2)) :=
-        mul_le_mul (mul_le_mul_of_nonneg_left (jetNormAt_continuousLinearMap_le_one_add_norm
-          (norm_complexToRealEuclideanCoord_le j) r z)
-          (by positivity)) (h k hk z) (jetNormAt_nonneg _ _ _) (by positivity)
-    _ = _ := by ring
+  rw [peakFunction_mul_eq]
+  exact (jetNormAt_modelDbar_coord_smul_le
+    ((contDiff_peakFunction (E := StdSpace ι) (n := 1) k).differentiable one_ne_zero)
+    (contDiff_modelDbar_peakFunction k).contDiffAt j (h k hk z)).trans_eq (by ring)
 
 end SymplecticGeometry
 
