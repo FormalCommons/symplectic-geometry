@@ -413,11 +413,11 @@ For `f : SmoothEmbedding (ℙ ℂ E) M` and the normal bundle isomorphism of
   `openNbhd n ε` with `blowupForm n λ`, sending `f` to `zeroSection`, stated
   as a `PartialDiffeomorph` with target `openNbhd n ε` that is symplectic on its
   source. By
-  `HasSymplecticTangentImages.exists_symplectomorphism_opens_of_finrank_eq_two`
+  `HasSymplecticTangentImages.exists_partialDiffeomorph_of_finrank_eq_two`
   (`Geometry/Symplectic/Neighborhood/CodimTwo.lean`), which rescales the normal
   isomorphism to a symplectic one, applied to `f` and
-  `zeroSectionRealEmbedding n` with $\tilde\omega_\lambda$; then shrink to `openNbhd n ε`
-  inside the image, by compactness of $Z$ (McDuff, Lemma 2.1 and
+  `zeroSectionRealEmbedding n` with $\tilde\omega_\lambda$ and the basis of
+  neighbourhoods `openNbhd n ε` of $Z$, a basis by compactness of $Z$ (McDuff, Lemma 2.1 and
   Corollary 2.2). For `n = 0`, $Z$ is a point and this is Darboux's
   theorem, with $\lambda$ as data, as the page notes.
 
