@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
 import SymplecticGeometry.Analysis.SpecialFunctions.Gaussian.Basic
-import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
 /-!
 # Linear combinations of a finite family of sections
@@ -107,9 +106,9 @@ theorem exists_jetNorm_sum_smul_le_of_forall_jetNorm_le {κ : Type*} [Fintype κ
   refine ⟨C * Fintype.card κ, N, c, hc, ?_⟩
   filter_upwards [h, hs] with k h hs x y w
   set W := (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)
-  refine (D.jetNorm_sum_le fun j _ ↦ ?_).trans ?_
+  refine (D.jetNorm_sum_le_of_contDiffAt_infty fun j _ ↦ ?_).trans ?_
   · rw [reading_smul]
-    exact ((hs x y j).of_le (by simp)).const_smul (w j)
+    exact (hs x y j).const_smul (w j)
   · calc ∑ j, D.jetNorm k r (w j • s k x j) y
         ≤ ∑ _j : κ, ‖w‖ * (C * W) := by
           refine Finset.sum_le_sum fun j _ ↦ ?_
@@ -151,22 +150,18 @@ theorem exists_dbarJetNorm_sum_smul_le_of_forall_dbarJetNorm_le {κ : Type*} [Fi
   refine ⟨C * Fintype.card κ, N, c, hc, ?_⟩
   filter_upwards [h, hs] with k h hs x y w
   set W := (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2)
-  refine (D.dbarJetNorm_sum_le (fun j _ ↦ ?_) (fun j _ ↦ ?_)).trans ?_
-  · rw [reading_smul]
-    exact ((hs x y j).1.eventually_differentiableAt (by exact_mod_cast le_top)).mono
-      fun z hz ↦ hz.const_smul _
-  · rw [funext (D.dbarReading_smul k y (w j) _)]
-    exact ((hs x y j).2.of_le (by simp)).const_smul (w j)
-  · calc ∑ j, D.dbarJetNorm k r (w j • s k x j) y
-        ≤ ∑ _j : κ, ‖w‖ * (C * (k : ℝ) ^ (-1 / 2 : ℝ) * W) := by
-          refine Finset.sum_le_sum fun j _ ↦ ?_
-          rw [dbarJetNorm_smul]
-          exact mul_le_mul (PiLp.norm_apply_le w j) ((h j (x, y)).trans_eq (by ring))
-            (D.dbarJetNorm_nonneg _ _ _ _) (norm_nonneg _)
-      _ = C * Fintype.card κ * ‖w‖ * (k : ℝ) ^ (-1 / 2 : ℝ) * W := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-          ring
-      _ = _ := by simp only [W]; ring
+  refine (D.dbarJetNorm_sum_le_of_contDiffAt_infty fun j _ ↦
+    D.contDiffAt_reading_and_dbarReading_const_smul (hs x y j) (w j)).trans ?_
+  calc ∑ j, D.dbarJetNorm k r (w j • s k x j) y
+      ≤ ∑ _j : κ, ‖w‖ * (C * (k : ℝ) ^ (-1 / 2 : ℝ) * W) := by
+        refine Finset.sum_le_sum fun j _ ↦ ?_
+        rw [dbarJetNorm_smul]
+        exact mul_le_mul (PiLp.norm_apply_le w j) ((h j (x, y)).trans_eq (by ring))
+          (D.dbarJetNorm_nonneg _ _ _ _) (norm_nonneg _)
+    _ = C * Fintype.card κ * ‖w‖ * (k : ℝ) ^ (-1 / 2 : ℝ) * W := by
+        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+        ring
+    _ = _ := by simp only [W]; ring
 
 end RiemannianEDist
 
