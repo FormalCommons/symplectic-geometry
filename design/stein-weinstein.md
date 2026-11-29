@@ -1040,7 +1040,7 @@ containing `ι '' closedBall 0 1`:
         the family is `A` on both sides of `ℓ = 6`.
       - Monotonicity in `ℓ`: `A` (`strictMonoOn_sqrtAddLeaf`) and `T`
         are strictly increasing in `ℓ`. For `ℓ ≤ 6 < ℓ'` use
-        `max_le_smoothedMax`. For `6 < ℓ < ℓ'` the width grows
+        `le_smoothedMax_left`. For `6 < ℓ < ℓ'` the width grows
         (`monotoneOn_smoothedMax_width`) and both arguments grow by at
         least some `m > 0`, so `smoothedMax_add_add_right` and
         `smoothedMax_le_smoothedMax` give a strict increase.
