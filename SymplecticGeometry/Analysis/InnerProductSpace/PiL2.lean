@@ -31,7 +31,8 @@ It proves Cauchy–Schwarz for the Hermitian product `star z ⬝ᵥ v` and for t
 norm. It also places
 the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, and shows
 that splitting `EuclideanSpace 𝕜 (ι ⊕ κ)` into two blocks by `EuclideanSpace.sumEquivProd`
-preserves the squared norm, and gives the coordinates of the inverse map. Tau Ceti's
+preserves the squared norm, so that each block has norm at most that of the point, and gives
+the coordinates of the inverse map. Tau Ceti's
 `EuclideanSpace.sumEquivProd_apply_fst` and `EuclideanSpace.sumEquivProd_apply_snd` give those
 of the two blocks. Since a coordinate projection has operator norm at most one
 (`PiLp.norm_proj_le`), the derivative of a coordinate of a map into `EuclideanSpace 𝕜 ι` is
@@ -62,6 +63,8 @@ basis is nonzero.
 * `EuclideanSpace.single_one_mem_sphere`: each standard basis vector has norm one.
 * `EuclideanSpace.norm_sq_sumEquivProd`: the squared norms of the two blocks of
   `sumEquivProd x` add up to `‖x‖²`.
+* `EuclideanSpace.norm_sumEquivProd_fst_le`, `EuclideanSpace.norm_sumEquivProd_snd_le`: each
+  block of `sumEquivProd x` has norm at most `‖x‖`.
 * `EuclideanSpace.sumEquivProd_symm_apply_inl`, `EuclideanSpace.sumEquivProd_symm_apply_inr`:
   the coordinates of `sumEquivProd.symm p`. `simp` proves them by unfolding `sumEquivProd`, so
   they are stated for rewriting and are not `@[simp]`.
@@ -198,6 +201,18 @@ theorem norm_sq_sumEquivProd {𝕜 : Type*} [RCLike 𝕜] {ι κ : Type*} [Finty
   rw [EuclideanSpace.norm_sq_eq x, Fintype.sum_sum_type, EuclideanSpace.norm_sq_eq,
     EuclideanSpace.norm_sq_eq]
   simp
+
+/-- The first block of `EuclideanSpace.sumEquivProd x` has norm at most `‖x‖`. -/
+theorem norm_sumEquivProd_fst_le {𝕜 : Type*} [RCLike 𝕜] {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (x : EuclideanSpace 𝕜 (ι ⊕ κ)) : ‖(sumEquivProd x).1‖ ≤ ‖x‖ := by
+  refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
+  nlinarith [norm_sq_sumEquivProd x, sq_nonneg ‖(sumEquivProd x).2‖]
+
+/-- The second block of `EuclideanSpace.sumEquivProd x` has norm at most `‖x‖`. -/
+theorem norm_sumEquivProd_snd_le {𝕜 : Type*} [RCLike 𝕜] {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (x : EuclideanSpace 𝕜 (ι ⊕ κ)) : ‖(sumEquivProd x).2‖ ≤ ‖x‖ := by
+  refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
+  nlinarith [norm_sq_sumEquivProd x, sq_nonneg ‖(sumEquivProd x).1‖]
 
 section sumEquivProd
 
