@@ -864,10 +864,8 @@ theorem parallelTransportIn_loopConcat (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1
     (hy : γ₂ 0 ∈ e'.baseSet) :
     hD.parallelTransportIn e e'' (SymplecticGeometry.loopConcat γ₁ γ₂) 0 1 =
       hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
-  have ht : γ₁ 1 ∈ e'.baseSet := h₁ ▸ hy
   funext v
-  rw [comp_apply, hD.parallelTransportIn_def e' e'' γ₂, ← h₁, ← e'.fiberInclusionMap_apply ht,
-    hD.fiberInclusionMap_parallelTransportIn hn hf hfp hγ₁ hs ht, e.fiberInclusionMap_apply hs,
+  rw [comp_apply, hD.parallelTransportIn_parallelTransportIn_of_eq hn hf hfp hγ₁ e'' h₁ hs hy,
     parallelTransportIn_def, SymplecticGeometry.loopConcat_zero,
     hD.parallelTransport_loopConcat hn hf hfp hγ₁ hγ₂ h₁ h₂ (e.proj_symm_apply' hs)]
 
