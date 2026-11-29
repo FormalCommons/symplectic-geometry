@@ -10,6 +10,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.InnerProductSpace.Dual
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
@@ -91,6 +92,11 @@ basis is nonzero.
 * `EuclideanSpace.norm_fderiv_clm_le_sum_norm_fderiv_apply_single`: `‖DT(x)‖` is at most the
   sum over `k` of the norms of the derivatives of the columns, by the library's
   `DifferentiableAt.fderiv_clm_apply_const_apply`.
+* `EuclideanSpace.norm_fderiv_clm_prod_apply_le`: for `T` into the operators from
+  `EuclideanSpace 𝕜 ι` to pairs of a vector and an endomorphism of `EuclideanSpace 𝕜 σ`, a
+  bound on `‖DT(x) v‖` from bounds on the derivatives of the coordinates and the matrix entries
+  of its columns, by the two bounds above and the library's
+  `SymplecticGeometry.norm_fderiv_prodMk_le`.
 -/
 
 public section
@@ -387,6 +393,47 @@ theorem norm_fderiv_clm_le_sum_norm_fderiv_apply_single :
   exact ContinuousLinearMap.le_opNorm _ v
 
 end clm
+
+section clmProd
+
+variable {𝕜' 𝕜 V ι σ : Type*} [NontriviallyNormedField 𝕜'] [RCLike 𝕜] [NormedAlgebra 𝕜' 𝕜]
+  [NormedAddCommGroup V] [NormedSpace 𝕜' V] [Fintype ι] [DecidableEq ι] [Fintype σ]
+  [DecidableEq σ]
+  {T : V → EuclideanSpace 𝕜 ι →L[𝕜]
+    EuclideanSpace 𝕜 σ × (EuclideanSpace 𝕜 σ →L[𝕜] EuclideanSpace 𝕜 σ)} {x : V}
+
+/-- Let `T` map into the operators from `EuclideanSpace 𝕜 ι` to pairs of a vector and an
+endomorphism of `EuclideanSpace 𝕜 σ`. If, for each basis vector `eₖ`, the derivatives over `𝕜'`
+at `x` of the coordinates `y ↦ (T y eₖ).1 i` and of the matrix entries `y ↦ (T y eₖ).2 eⱼ i`
+have norm at most `c`, then `‖DT(x) v‖ ≤ card ι * ((card σ + card σ * card σ) * c) * ‖v‖` for
+every `v`. The bound is stated on each vector, since instance search finds no norm on the space
+in which `DT(x)` lies. -/
+theorem norm_fderiv_clm_prod_apply_le {c : ℝ} (hc : 0 ≤ c)
+    (h₁ : ∀ k i, ‖fderiv 𝕜' (fun y ↦ (T y (EuclideanSpace.single k 1)).1 i) x‖ ≤ c)
+    (h₂ : ∀ k i j, ‖fderiv 𝕜'
+      (fun y ↦ (T y (EuclideanSpace.single k 1)).2 (EuclideanSpace.single j 1) i) x‖ ≤ c)
+    (v : V) :
+    ‖fderiv 𝕜' T x v‖ ≤
+      Fintype.card ι * ((Fintype.card σ + Fintype.card σ * Fintype.card σ) * c) * ‖v‖ := by
+  have hn : (0 : ℝ) ≤ Fintype.card σ := Nat.cast_nonneg _
+  have hT := norm_fderiv_clm_le_sum_norm_fderiv_apply_single (𝕜' := 𝕜') (T := T) (x := x)
+  refine ContinuousLinearMap.le_of_opNorm_le _ (hT.trans ?_) v
+  refine (Finset.sum_le_card_nsmul _ _ ((Fintype.card σ + Fintype.card σ * Fintype.card σ) * c)
+    fun k _ ↦ ?_).trans (by simp)
+  refine SymplecticGeometry.norm_fderiv_prodMk_le.trans (max_le ?_ ?_)
+  · refine norm_fderiv_le_sum_norm_fderiv_apply.trans ?_
+    refine (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ h₁ k i).trans ?_
+    simp only [nsmul_eq_mul, Finset.card_univ]
+    nlinarith [mul_nonneg (mul_nonneg hn hn) hc]
+  · refine norm_fderiv_clm_le_sum_norm_fderiv_apply_single.trans ?_
+    refine (Finset.sum_le_card_nsmul _ _ (Fintype.card σ * c) fun j _ ↦ ?_).trans ?_
+    · refine norm_fderiv_le_sum_norm_fderiv_apply.trans ?_
+      refine (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ h₂ k i j).trans (le_of_eq ?_)
+      simp only [nsmul_eq_mul, Finset.card_univ]
+    simp only [nsmul_eq_mul, Finset.card_univ]
+    nlinarith [mul_nonneg hn hc]
+
+end clmProd
 
 end EuclideanSpace
 
