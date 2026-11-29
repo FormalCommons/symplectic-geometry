@@ -10,9 +10,16 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Chart
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
 
 /-!
-# Two Liouville fields read in a chart of the maximal atlas
+# Liouville fields read in a chart of the maximal atlas
+
+## Two Liouville fields
 
 Let `σ` be a closed nondegenerate two-form on a manifold `M` modelled on a finite-dimensional
 space `E`, let `X` be a smooth Liouville field of `σ` on `M`, and let `X'` be a smooth Liouville
@@ -38,16 +45,45 @@ These are the estimates that the cut-off step in the proof of Lemma 12.9 of
 [CieliebakEliashberg2012] needs, in any chart; in a Morse or birth–death chart the radial
 control of the normal form turns the last one into a bound on `H ∘ e.symm` itself.
 
+## Charts in which the form is constant
+
+Let `e` be a chart of the maximal atlas in which a smooth two-form `σ` reads, near `e p`, as
+the constant form `ω₀` of a linear symplectic form, as in a Darboux chart. If `X` is a Liouville
+field of `σ` that is `C¹` at a zero `p`, its derivative `A` at `e p`, read in `e`, satisfies
+`ω₀ (A u) v + ω₀ u (A v) = ω₀ u v`
+(`TauCeti.IsLiouvilleVectorField.apply_fderiv_mpullback_symm_add`). The form reads as `ω₀`, which
+is closed, so `σ` is closed at `p`, and the pointwise transfer of `L_X σ = σ` along a local
+diffeomorphism (`IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`) gives `L_Y ω₀ = ω₀` at `e p`
+for the field `Y` read in the chart; at a zero, this Lie derivative is read off `A`
+(`TauCeti.mlieDerivForm_apply_of_eq_zero`). No closedness of `σ` is assumed.
+
+Conversely, a `C¹` Liouville field of a form `η` on the model space, pulled back along `e` to an
+open subset `U` of its source on which `σ` reads as `η`, is a Liouville field of the restriction
+of `σ` to `U` (`TauCeti.IsLiouvilleVectorField.mpullback_of_mem_maximalAtlas`, by
+`TauCeti.IsLiouvilleVectorField.mpullback` along the restriction of `e` to `U`, which pulls `η`
+back to that restriction). For `η = ω₀` and the linear field `z ↦ A (z - c)` with `A` as above,
+the field on `U` is smooth and is a Liouville field there
+(`TauCeti.SymplecticForm.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub`, with
+`TauCeti.SymplecticForm.isLiouvilleVectorField_constSmooth_of_fderiv`). These are the two ends of
+the replacement of a Liouville field near a zero by its linearization, in the proof of
+Proposition 12.12 of [CieliebakEliashberg2012].
+
 ## Main results
 
 * `TauCeti.IsLiouvilleVectorField.exists_ball_mvfderiv_sub_eq_inverseFlatInChart`: the
   gradient-like inequalities, the Hamiltonian reading of `Ỹ - X̃`, the bound on `J`, and the
   bound on the derivative of the Hamiltonian, on a ball around `e p`.
+* `TauCeti.IsLiouvilleVectorField.apply_fderiv_mpullback_symm_add`: the linearization at a zero,
+  read in a chart where the form is constant, is a linear Liouville field of that form.
+* `TauCeti.IsLiouvilleVectorField.mpullback_of_mem_maximalAtlas`: a Liouville field of the form
+  read in a chart, pulled back along the chart, is a Liouville field of the form.
+* `TauCeti.SymplecticForm.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub`: a linear
+  Liouville field of the constant form, read in such a chart, is a smooth Liouville field.
 
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  Lemma 12.9
+  Lemma 12.9 and the proof of Proposition 12.12
 -/
 
 public section
@@ -141,5 +177,132 @@ theorem exists_ball_mvfderiv_sub_eq_inverseFlatInChart {σ : SmoothTwoForm 𝓘(
     _ = 2 * max B' 0 / c * ‖fderiv ℝ (f ∘ e.symm) z‖ := by ring
 
 end TauCeti.IsLiouvilleVectorField
+
+namespace TauCeti
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  {σ : SmoothTwoForm 𝓘(ℝ, E) M} {e : OpenPartialHomeomorph M E} {ω₀ : SymplecticForm E}
+
+/-- **The linearization of a Liouville field in a chart where the form is constant.** Let `X` be
+a Liouville field of a smooth two-form `σ`, `C¹` at a zero `p`, and `e` a chart of the maximal
+atlas at `p` in which `σ` reads, near `e p`, as the constant form `ω₀`. Then the derivative `A`
+at `e p` of `X` read in `e` satisfies `ω₀ (A u) v + ω₀ u (A v) = ω₀ u v`. -/
+theorem IsLiouvilleVectorField.apply_fderiv_mpullback_symm_add
+    {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {p : M}
+    (hX : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X) p)
+    (hXσ : IsLiouvilleVectorField σ.val X) (hXp : X p = 0)
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) (hpe : p ∈ e.source)
+    (hσω₀ : ∀ᶠ z in 𝓝 (e p),
+      TauCeti.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm σ.val z = ω₀.constSmooth.val z)
+    (u v : E) :
+    ω₀ (fderiv ℝ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X) (e p) u) v +
+        ω₀ u (fderiv ℝ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X) (e p) v) = ω₀ u v := by
+  set Y := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X
+  have hep : e p ∈ e.target := e.map_source hpe
+  have hp : e.symm (e p) = p := e.left_inv hpe
+  have hf := e.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas he hep
+  have hX' : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X) (e.symm (e p)) := by
+    rw [hp]; exact hX
+  have hY : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% Y) (e p) :=
+    hX'.mpullback_vectorField_preimage hf.contMDiffAt (hf.isInvertible_mfderiv (by simp))
+      (by simp)
+  have hYX : ∀ᶠ z in 𝓝 (e p), mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm z (Y z) = X (e.symm z) := by
+    filter_upwards [e.open_target.mem_nhds hep] with z hz
+    exact (e.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas he hz).mfderiv_apply_mpullback
+      (by simp) X
+  -- The form `σ` is closed at `p`, since it reads as a constant form near `e p`.
+  have hdσ : mextDeriv σ.val (e.symm (e p)) = 0 := by
+    refine (hf.mextDeriv_apply_eq_iff (by simp) ((σ.contMDiff _).of_le (by simp)) (ψ := 0)).2 ?_
+    rw [mpullback_zero, mextDeriv_congr_of_eventuallyEq hσω₀]
+    exact (SmoothForm.isClosed_iff_forall_mextDeriv_apply_eq_zero _).1 ω₀.isClosed_constSmooth _
+  -- Read in the chart, `Y` is a Liouville field of the constant form at `e p`.
+  have hL := (hf.mlieDerivForm_apply_eq_iff (σ := σ) (η := ω₀.constSmooth) hσω₀ hY hX' hYX hdσ
+    (ψ := σ.val)).1 (by rw [isLiouvilleVectorField_iff.1 hXσ])
+  rw [hσω₀.self_of_nhds] at hL
+  have hY0 : Y (e p) = 0 :=
+    (VectorField.mpullback_apply_eq_zero_iff (hf.isInvertible_mfderiv (by simp)) X).2
+      (by rw [hp]; exact hXp)
+  have h : mlieDerivForm Y ω₀.constSmooth.val (e p) ![u, v] =
+      ω₀.constSmooth.val (e p) ![u, v] := by
+    rw [hL]
+  rw [mlieDerivForm_apply_of_eq_zero hY0, Fin.sum_univ_two,
+    vectorFieldChartDerivative_modelSpace] at h
+  -- On pairs of vectors the constant form is `ω₀`. The pairs updated at one entry are the pairs
+  -- of the goal; they are tangent vectors at `e p`, which `simp` does not match against vectors
+  -- of `E`.
+  have hc (a b : E) : ω₀.constSmooth.val (e p) ![a, b] = ω₀ a b :=
+    (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans (ω₀.constSmooth_apply _ a b)
+  rw [← hc (fderiv ℝ Y (e p) u) v, ← hc u (fderiv ℝ Y (e p) v), ← hc u v]
+  convert h using 2 <;> congr 1 <;> funext i <;> fin_cases i <;> rfl
+
+/-- **Liouville fields of a form read in a chart.** Let `e` be a chart of the maximal atlas, `U`
+an open subset of its source, and `η` a two-form on the model space that is, at the points of
+`e '' U`, the form `σ` read in `e`. A `C¹` Liouville field `Z` of `η`, pulled back along `e` to
+`U`, is a Liouville field of the restriction of `σ` to `U`. -/
+theorem IsLiouvilleVectorField.mpullback_of_mem_maximalAtlas
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) {U : Opens M} (hU : (U : Set M) ⊆ e.source)
+    {η : SmoothTwoForm 𝓘(ℝ, E) E}
+    (hση : ∀ x ∈ U, TauCeti.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm σ.val (e x) = η.val (e x))
+    {Z : (z : E) → TangentSpace 𝓘(ℝ, E) z} (hZ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% Z))
+    (hZη : IsLiouvilleVectorField η.val Z) :
+    IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ).val
+      (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : U ↦ e x) Z) := by
+  have hΦ : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (fun x : U ↦ e x) :=
+    IsLocalDiffeomorphOn.comp_subtypeVal fun x ↦
+      e.isLocalDiffeomorphAt_of_mem_maximalAtlas he (hU x.property)
+  have hY := hZ.mpullback_vectorField hΦ.contMDiff
+    (fun x ↦ (hΦ x).isInvertible_mfderiv (by simp)) (by simp)
+  have h := hZη.mpullback hΦ.contMDiff hZ (hY.mdifferentiable one_ne_zero)
+    fun x ↦ (hΦ x).mfderiv_apply_mpullback (by simp) Z
+  convert h using 1
+  funext x
+  have hx := hU x.property
+  have hd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) e x :=
+    (e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hx).mdifferentiableAt (by simp)
+  have hds : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (e x) :=
+    (e.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas he (e.map_source hx)).mdifferentiableAt
+      (by simp)
+  -- At `x`, the form `η` pulls back along `e` to `σ`.
+  have hσ : TauCeti.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e η.val x = σ.val x := by
+    rw [← e.mpullback_mpullback_symm_apply σ.val hx hd hds]
+    exact mpullback_apply_congr (hση x x.property).symm
+  rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback]
+  -- `mpullback_comp_at` is stated for a composite `g ∘ f`, which the restriction of `e` to `U`
+  -- is only after unfolding `Function.comp`.
+  change _ = TauCeti.mpullback _ _ (e ∘ Subtype.val) _ x
+  rw [mpullback_comp_at ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero) hd]
+  exact (mpullback_apply_congr hσ).symm
+
+/-- **Linear Liouville fields read in a chart where the form is constant.** Let `e` be a chart of
+the maximal atlas, `U` an open subset of its source on which `σ` reads in `e` as the constant form
+`ω₀`, and `A` an operator with `ω₀ (A u) v + ω₀ u (A v) = ω₀ u v` for all `u`, `v`. Then for every
+`c`, the field on `U` that reads in `e` as `z ↦ A (z - c)` is smooth, and is a Liouville field of
+the restriction of `σ` to `U`. -/
+theorem SymplecticForm.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) {U : Opens M} (hU : (U : Set M) ⊆ e.source)
+    (hσω₀ : ∀ x ∈ U,
+      TauCeti.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm σ.val (e x) = ω₀.constSmooth.val (e x))
+    {A : E →L[ℝ] E} (hA : ∀ u v, ω₀ (A u) v + ω₀ u (A v) = ω₀ u v) (c : E) :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+        (T% (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : U ↦ e x) fun z ↦ A (z - c))) ∧
+      IsLiouvilleVectorField
+        (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ).val
+        (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : U ↦ e x) fun z ↦ A (z - c)) := by
+  have hΦ : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (fun x : U ↦ e x) :=
+    IsLocalDiffeomorphOn.comp_subtypeVal fun x ↦
+      e.isLocalDiffeomorphAt_of_mem_maximalAtlas he (hU x.property)
+  set Z : (z : E) → TangentSpace 𝓘(ℝ, E) z := fun z ↦ A (z - c)
+  have hZ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (T% Z) :=
+    contMDiff_vectorSpace_iff_contDiff.2 (A.contDiff.comp (contDiff_id.sub contDiff_const))
+  refine ⟨hZ.mpullback_vectorField hΦ.contMDiff
+    (fun x ↦ (hΦ x).isInvertible_mfderiv (by simp)) (by simp),
+    IsLiouvilleVectorField.mpullback_of_mem_maximalAtlas he hU hσω₀ (hZ.of_le (by simp)) ?_⟩
+  exact ω₀.isLiouvilleVectorField_constSmooth_of_fderiv fun x u v ↦ by
+    rw [fderiv_comp_sub, A.fderiv]
+    exact hA u v
+
+end TauCeti
 
 end

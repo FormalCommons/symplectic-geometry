@@ -79,6 +79,8 @@ value `‖φ 1‖ ^ 2 = 1` there
 * `SymplecticGeometry.PowerBundle.sphereConnectionFormAt_apply_rightFundamentalVectorField`: the
   form takes the value `1` on the fundamental vector field of `circleLieGenerator`, for every
   `α`.
+* `SymplecticGeometry.PowerBundle.isCircleConnectionForm_sphereConnectionForm`: for a connection
+  form `α`, `sphereConnectionForm hα k` is a connection form on `S`.
 
 ## References
 
@@ -476,6 +478,17 @@ theorem mpullback_op_smul_sphereConnectionForm (hα : IsCircleConnectionForm α)
   Subtype.ext (funext fun φ ↦ ContinuousAlternatingMap.ext_fin_one fun w ↦ by
     rw [SmoothForm.mpullback_apply_one, sphereConnectionForm_val,
       sphereConnectionFormAt_op_smul_apply_mfderiv])
+
+/-- **The connection form of the frame bundle of a power is a connection form.** For a connection
+form `α` on `Q` and `k : ℤ`, `sphereConnectionForm hα k` is a connection form on the principal
+`Circle`-bundle of unitary frames of `PowerBundle Q k`: it is invariant under the action of
+`Circle` and takes the value `1` on the fundamental vector field of `circleLieGenerator`. -/
+theorem isCircleConnectionForm_sphereConnectionForm (hα : IsCircleConnectionForm α) :
+    IsCircleConnectionForm (sphereConnectionForm hα k) where
+  mpullback_op_smul := mpullback_op_smul_sphereConnectionForm k hα
+  apply_rightFundamentalVectorField φ := by
+    rw [sphereConnectionForm_val]
+    exact sphereConnectionFormAt_apply_rightFundamentalVectorField α k φ
 
 end PowerBundle
 
