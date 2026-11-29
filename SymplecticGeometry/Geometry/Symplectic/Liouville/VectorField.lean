@@ -29,6 +29,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.MFDeriv.Constancy
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import Mathlib.Analysis.Normed.Module.Ball.Pointwise
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 
 /-!
 # Liouville vector fields: pullback, linearization at a zero, linear fields, local differences
@@ -51,8 +52,10 @@ at `p`, says that the linearization `A` of `Z` (Tau Ceti's `TauCeti.sectionLinea
 satisfies `σ_p (A u, v) + σ_p (u, A v) = σ_p (u, v)`
 (`TauCeti.IsLiouvilleVectorField.apply_sectionLinearization_add`). The Lie derivative at a zero
 of the field involves only the derivative of the field (`TauCeti.mlieDerivForm_apply_of_eq_zero`),
-so no regularity of `Z` or `σ` is needed. Along the flow of `A` the form `σ_p` then grows like
-`e ^ t`, so it vanishes on the stable subspace of `A`
+so no regularity of `Z` or `σ` is needed. Only the value of `L_Z σ` at `p` enters: the identity
+holds as soon as `(L_Z σ)_p = σ_p`
+(`TauCeti.apply_sectionLinearization_add_of_mlieDerivForm_eq`). Along the flow of `A` the form
+`σ_p` then grows like `e ^ t`, so it vanishes on the stable subspace of `A`
 (`TauCeti.IsLiouvilleVectorField.apply_eq_zero_of_mem_stableSubspace`, by
 `ContinuousLinearMap.apply_eq_zero_of_mem_stableSubspace`).
 
@@ -173,22 +176,34 @@ section Linearization
 
 variable {N : Type*} [TopologicalSpace N] [ChartedSpace H N] [I.Boundaryless] [IsManifold I 1 N]
 
-/-- **The linearized Liouville identity.** Let `Z` be a Liouville vector field of a two-form `σ`
-(`L_Z σ = σ`) on a boundaryless manifold, and let `p` be a zero of `Z`, with linearization `A`.
-Then `σ_p (A u, v) + σ_p (u, A v) = σ_p (u, v)` for all tangent vectors `u`, `v` at `p`: the
-Lie derivative at a zero of the field is read off its linearization. -/
-theorem IsLiouvilleVectorField.apply_sectionLinearization_add {σ : RoughForm I N ℝ 2}
-    {Z : (x : N) → TangentSpace I x} (hZ : IsLiouvilleVectorField σ Z) {p : N} (hp : Z p = 0)
+/-- **The linearized Liouville identity at a point.** Let `Z` be a vector field on a boundaryless
+manifold and `σ` a two-form with `(L_Z σ)_p = σ_p` at a zero `p` of `Z`, and let `A` be the
+linearization of `Z` at `p`. Then `σ_p (A u, v) + σ_p (u, A v) = σ_p (u, v)` for all tangent
+vectors `u`, `v` at `p`: the Lie derivative at a zero of the field is read off its linearization.
+-/
+theorem apply_sectionLinearization_add_of_mlieDerivForm_eq {σ : RoughForm I N ℝ 2}
+    {Z : (x : N) → TangentSpace I x} {p : N} (hZ : mlieDerivForm Z σ p = σ p) (hp : Z p = 0)
     (u v : TangentSpace I p) :
     σ p ![sectionLinearization (F := E) I id Z p u, v] +
         σ p ![u, sectionLinearization (F := E) I id Z p v] = σ p ![u, v] := by
-  conv_rhs => rw [← isLiouvilleVectorField_iff.1 hZ]
+  conv_rhs => rw [← hZ]
   rw [mlieDerivForm_apply_of_eq_zero hp, Fin.sum_univ_two,
     sectionLinearization_apply_eq_vectorFieldChartDerivative,
     sectionLinearization_apply_eq_vectorFieldChartDerivative]
   -- Each entry of the updated pairs is computed by `Function.update` on `Fin 2`; the entries are
   -- tangent vectors at `p`, which `simp` does not match against vectors of `E`.
   congr 2 <;> funext i <;> fin_cases i <;> rfl
+
+/-- **The linearized Liouville identity.** Let `Z` be a Liouville vector field of a two-form `σ`
+(`L_Z σ = σ`) on a boundaryless manifold, and let `p` be a zero of `Z`, with linearization `A`.
+Then `σ_p (A u, v) + σ_p (u, A v) = σ_p (u, v)` for all tangent vectors `u`, `v` at `p`. -/
+theorem IsLiouvilleVectorField.apply_sectionLinearization_add {σ : RoughForm I N ℝ 2}
+    {Z : (x : N) → TangentSpace I x} (hZ : IsLiouvilleVectorField σ Z) {p : N} (hp : Z p = 0)
+    (u v : TangentSpace I p) :
+    σ p ![sectionLinearization (F := E) I id Z p u, v] +
+        σ p ![u, sectionLinearization (F := E) I id Z p v] = σ p ![u, v] :=
+  apply_sectionLinearization_add_of_mlieDerivForm_eq
+    (by rw [isLiouvilleVectorField_iff.1 hZ]) hp u v
 
 /-- **The stable subspace at a zero of a Liouville field is isotropic.** Let `Z` be a Liouville
 vector field of a two-form `σ` on a boundaryless manifold, let `p` be a zero of `Z`, and let `A`
@@ -223,7 +238,7 @@ theorem SymplecticForm.isLiouvilleVectorField_constSmooth_of_fderiv (σ : Symple
       (fun x ↦ Z x : (x : V) → TangentSpace 𝓘(ℝ, V) x) := by
   refine isLiouvilleVectorField_iff.2 (funext fun x ↦ ?_)
   refine (mlieDerivForm_eq_lieDerivForm _ _ x).trans ?_
-  ext v
+  refine ContinuousAlternatingMap.ext fun v ↦ ?_
   refine (lieDerivForm_apply _ v).trans ?_
   rw [Fin.sum_univ_two]
   -- The form, read in the model space, is the constant map `u ↦ σ (u 0) (u 1)`.
@@ -436,8 +451,8 @@ private theorem exists_eval₂_sub_eq_mvfderiv_of_eq_image_closedBall_aux [I.Bou
     rw [hθdef]
     simp [SmoothBundleForm.eval₂_apply, RoughForm.interior_apply]
   have hθ0 (y : U) (hy : X' y = X y) : θ.val y = 0 := by
-    ext w
-    rw [show w = ![w 0] from (FinVec.etaExpand_eq w).symm, hθv,
+    refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
+    rw [hθv,
       SmoothForm.eval₂_mpullback_subtypeVal,
       SmoothForm.eval₂_mpullback_subtypeVal_mpullback, hy, sub_self]
     exact (congrFun ContinuousAlternatingMap.coe_zero _).symm
