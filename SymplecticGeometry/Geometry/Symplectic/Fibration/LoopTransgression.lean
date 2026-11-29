@@ -292,9 +292,6 @@ theorem interior_velocity_transportDiffeotopy_apply (hτ : A.RestrictsTo σ τ) 
     (congrArg P (Prod.ext (sub_zero 1).symm (sub_self X).symm :
       ((1, 0) : ℝ × EF) = (1, X) - (0, X))).trans
       ((map_sub P _ _).trans (congrArg (P (1, X) - ·) (hS X)))
-  have hsub : τ.val x ![P (1, X) - S X, S (w 0)] =
-      τ.val x ![P (1, X), S (w 0)] - τ.val x ![S X, S (w 0)] := by
-    simp only [← SmoothBundleForm.eval₂_apply, ← SmoothForm.bilinFormAt_apply, LinearMap.map_sub₂]
   have hσ : τ.val x ![S X, S (w 0)] = σ.val v ![X, w 0] :=
     (mpullback_apply_pair _ _ _ X (w 0)).symm.trans
       (DFunLike.congr_fun (congrFun (hΦ.mpullback_slice_eq hA hτ t) v) ![X, w 0])
@@ -319,7 +316,8 @@ theorem interior_velocity_transportDiffeotopy_apply (hτ : A.RestrictsTo σ τ) 
     refine Fin.cases rfl (fun j ↦ ?_) i
     rw [Fin.fin_one_eq_zero j]
     rfl
-  rw [RoughForm.interior_apply, mpullback_apply, hargs, hP, hsub, h0, hσ, zero_sub, neg_neg]
+  rw [RoughForm.interior_apply, mpullback_apply, hargs, hP,
+    ContinuousAlternatingMap.map_vecCons_sub, h0, hσ, zero_sub, neg_neg]
   exact congrArg (σ.val v) hX
 
 end Transport
