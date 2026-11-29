@@ -16,6 +16,7 @@ import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.FirstOrderSystem
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Christoffel
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
 import SymplecticGeometry.Geometry.Symplectic.SymplecticTransport
+import TauCeti.Analysis.Calculus.FDeriv.Equiv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
@@ -132,6 +133,12 @@ for it, for `k ≥ k₀`:
   `mem_chartTransitionDomain_chart_symm` and `norm_fderiv_chartTransition_chart_symm_le`). Both
   bounds by `√2` come from one comparison of the charts
   (`norm_fderiv_chartTransition_le_of_norm_mvfderiv_le`).
+* the transition from the chart at `x` to the chart at `y` is the inverse of the transition
+  back (`SymplecticGeometry.RescaledUnitaryCharts.chartTransition_symm`), so, for
+  `y = (D.chart k x)⁻¹ z`, the derivative at `z` of the first is a left inverse of the
+  derivative at `0` of the second (in the same namespace,
+  `fderiv_chartTransition_comp_fderiv_chartTransition_zero`, from Tau Ceti's
+  `OpenPartialHomeomorph.fderiv_symm_comp_fderiv_of_mem_source`).
 
 ## References
 
@@ -924,6 +931,42 @@ theorem chartTransition_chart_symm_apply_self {k : ℕ} (hk : k₀ ≤ k) (x : M
     D.chartTransition k ((D.chart k x).symm z) x z = 0 := by
   rw [chartTransition_apply]
   exact D.apply_self hk _
+
+/-- The transition from the chart centred at `x` to the chart centred at `y` is the inverse of
+the transition from the chart at `y` to the chart at `x`. -/
+@[simp]
+theorem chartTransition_symm (k : ℕ) (x y : M) :
+    (D.chartTransition k x y).symm = D.chartTransition k y x := by
+  simp [chartTransition_def, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm]
+
+/-- **The chain rule for a transition and the transition back.** For `k ≥ k₀`, `z` in the
+target of the chart centred at `x` and `y = (D.chart k x)⁻¹ z`, the derivative at `z` of the
+transition from the chart at `x` to the chart at `y`, composed with the derivative at `0` of the
+transition from the chart at `y` to the chart at `x`, is the identity. -/
+theorem fderiv_chartTransition_comp_fderiv_chartTransition_zero {k : ℕ} (hk : k₀ ≤ k) {x : M}
+    {z : StdSpace ι} (hz : z ∈ (D.chart k x).target) :
+    fderiv ℝ (D.chartTransition k ((D.chart k x).symm z) x) z ∘L
+        fderiv ℝ (D.chartTransition k x ((D.chart k x).symm z)) 0 =
+      ContinuousLinearMap.id ℝ (StdSpace ι) := by
+  have hd := D.differentiableAt_chartTransition (D.mem_chartTransition_source_iff.2
+    ⟨hz, D.mem_source hk ((D.chart k x).symm z)⟩)
+  have h0 : 0 ∈ (D.chartTransition k x ((D.chart k x).symm z)).source :=
+    D.zero_mem_chartTransition_source hk ((D.chart k x).map_target hz)
+  have h := (D.chartTransition k x _).fderiv_symm_comp_fderiv_of_mem_source h0
+    (D.differentiableAt_chartTransition h0)
+    (by rwa [chartTransition_symm, D.chartTransition_symm_zero hk hz])
+  rwa [chartTransition_symm, D.chartTransition_symm_zero hk hz] at h
+
+/-- Pointwise form of `fderiv_chartTransition_comp_fderiv_chartTransition_zero`: for `k ≥ k₀`,
+`z` in the target of the chart centred at `x` and `y = (D.chart k x)⁻¹ z`, writing `τ` for the
+transition from the chart at `y` to the chart at `x` and `τ'` for the transition back,
+`dτ'_z (dτ_0 v) = v`. -/
+theorem fderiv_chartTransition_apply_fderiv_chartTransition_zero_apply {k : ℕ} (hk : k₀ ≤ k)
+    {x : M} {z : StdSpace ι} (hz : z ∈ (D.chart k x).target) (v : StdSpace ι) :
+    fderiv ℝ (D.chartTransition k ((D.chart k x).symm z) x) z
+        (fderiv ℝ (D.chartTransition k x ((D.chart k x).symm z)) 0 v) = v := by
+  simpa using
+    DFunLike.congr_fun (D.fderiv_chartTransition_comp_fderiv_chartTransition_zero hk hz) v
 
 /-- For `k ≥ k₀` and `z` in the ball of radius `ρ₀ * √k`, the domain of the transition from the
 chart centred at `x` to the chart centred at `(D.chart k x)⁻¹ z` contains `z`. -/
