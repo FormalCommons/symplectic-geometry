@@ -56,6 +56,10 @@ on every fibre: this is Weinstein's construction.
 * `SymplecticGeometry.weinsteinForm σ μ hμs A`: the two-form `σ + d ⟨μ, A⟩` on `P × F`.
 * `SymplecticGeometry.associatedForm σ hμ hσG hA`: the two-form on `P ×_G F` whose pull-back
   to `P × F` is Weinstein's form.
+* `SymplecticGeometry.circleMomentFunction hμ` and `SymplecticGeometry.associatedMomentFunction`:
+  for `G = Circle`, the function `v ↦ μ(v)(ξ₀)` on `F`, `ξ₀` being
+  `SymplecticGeometry.circleLieGenerator`, and the function `μ̃ : [x, v] ↦ μ(v)(ξ₀)` that it
+  induces on `P ×_G F`.
 
 ## Main results
 
@@ -96,6 +100,13 @@ on every fibre: this is Weinstein's construction.
   through `v₀` to `μ(v₀)(ξ₀)` times the curvature of `α` on the base, `ξ₀` being
   `SymplecticGeometry.circleLieGenerator`.
 * `SymplecticGeometry.exists_isClosed_mpullback_eq_weinsteinForm`: Weinstein's construction.
+* `SymplecticGeometry.restrictsTo_funSMulₗ_associatedForm`: for `G = Circle`, `μ̃` times the
+  associated form restricts on the fibres of the atlas to `v ↦ μ(v)(ξ₀)` times `σ`.
+* `SymplecticGeometry.IsCircleConnectionForm.wedge_weinsteinForm_self` and
+  `SymplecticGeometry.IsCircleConnectionForm.wedge_associatedForm_self`: for a circle connection
+  form `α` and a base and a fibre of dimension at most `3`, the square of Weinstein's form is
+  `2 (μ_{ξ₀} W) ∧ F_α`, and that of the associated form `Θ` is `Θ ∧ Θ = 2 (μ̃ Θ) ∧ π^* F_α`,
+  `F_α` being the curvature of `α` and `π` the projection of `P ×_G F`.
 
 ## Implementation notes
 
@@ -121,6 +132,13 @@ along the quotient map, a surjective submersion
 associated bundle as an instance argument, since smooth forms on `P ×_G F` need it; it holds by
 `TauCeti.AssociatedBundle.contMDiffFiberBundle`, which is not an instance. Neither `F` nor `G`
 need be compact, and `σ` need not be nondegenerate.
+
+The identity `Θ ∧ Θ = 2 (μ̃ Θ) ∧ π^* F_α` is proved on `P × F`, where pull-back along the
+quotient map is injective. There Weinstein's form is `a + μ_{ξ₀} F_α` by
+`weinsteinForm_apply`, where `a` is `σ` pulled back pointwise by the linear map
+`(a', b) ↦ b + α(a') X_{ξ₀}(v)` to the tangent space of `F`; so `a ∧ a` and `F_α ∧ F_α`
+vanish as `4`-forms pulled back from spaces of dimension at most `3`, and the two even forms
+`a` and `F_α` commute.
 
 ## References
 

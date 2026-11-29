@@ -78,6 +78,10 @@ form on `M`.
   `TauCeti.AssociatedBundle.existsUnique_mpullback_chartedMk_eq`: a smooth form on `P × F`
   invariant under the diagonal action and vanishing on the vectors `(x ξ, -X_ξ(v))` is basic for
   `q`, and is the pull-back along `q` of a unique smooth form on `M`.
+* `TauCeti.AssociatedBundle.descendMap` and `TauCeti.AssociatedBundle.descendMap_chartedMk`: a
+  smooth map on `F` invariant under `G` induces the smooth map `[x, v] ↦ f v` on `M`, by
+  Tau Ceti's descent of smoothness along surjective submersions,
+  `Manifold.IsSubmersion.contMDiff_comp_iff`.
 
 ## Implementation notes
 
