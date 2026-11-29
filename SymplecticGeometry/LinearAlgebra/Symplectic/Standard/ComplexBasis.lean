@@ -65,13 +65,8 @@ theorem complexToRealEuclideanIsometry_eq_sum (w : EuclideanSpace ℂ ι) :
   conv_lhs => rw [hw]
   rw [map_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  have hc : w i • EuclideanSpace.single i (1 : ℂ) =
-      (w i).re • EuclideanSpace.single i (1 : ℂ) +
-        (w i).im • (Complex.I • EuclideanSpace.single i (1 : ℂ)) := by
-    rw [← Complex.coe_smul, ← Complex.coe_smul, smul_smul, ← add_smul]
-    congr 1
-    conv_lhs => rw [← Complex.re_add_im (w i)]
-  rw [hc, map_add, map_smul, map_smul, stdComplexStructure_complexToRealEuclideanIsometry]
+  rw [← Complex.re_smul_add_im_smul, map_add, map_smul, map_smul,
+    stdComplexStructure_complexToRealEuclideanIsometry]
 
 /-- **A lower bound on a complex-linear functional by its values on the `e_i`.** Let `J` be a
 real-linear map and `ℓ` a real-linear map to a complex normed space `F` that is complex linear
@@ -83,12 +78,12 @@ theorem mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single {F : T
     {ℓ : StdSpace ι →L[ℝ] F}
     (hℓ : IsComplexLinear (J : StdSpace ι →ₗ[ℝ] StdSpace ι)
       (AlmostComplexStructure.ofComplexModule F).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] F)) :
-    (1 - ‖J - LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖) * ‖ℓ‖ ≤
+    (1 - ‖J - stdComplexStructureCLM ι‖) * ‖ℓ‖ ≤
       ‖(WithLp.toLp 2 fun i ↦ ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) :
         PiLp 2 fun _ : ι ↦ F)‖ := by
   have hℓJ (v : StdSpace ι) : ℓ (J v) = Complex.I • ℓ v := by
     simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
-  set T := LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap - J with hT
+  set T := stdComplexStructureCLM ι - J with hT
   set a : ι → F := fun i ↦ ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
   -- The vector of imaginary parts of the coordinates of `w`.
   set imPart : EuclideanSpace ℂ ι → EuclideanSpace ℂ ι :=
@@ -99,7 +94,7 @@ theorem mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single {F : T
     simp only [map_sum, map_add, map_smul, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     simp only [imPart, Complex.ofReal_re, Complex.ofReal_im, zero_smul, add_zero,
-      hT, sub_apply, map_sub, hℓJ, LinearMap.coe_toContinuousLinearMap', a]
+      hT, sub_apply, map_sub, hℓJ, stdComplexStructureCLM_apply, a]
     rw [← Complex.re_smul_add_im_smul (w i) (a i), smul_sub]
     abel
   have himPart (w : EuclideanSpace ℂ ι) : ‖imPart w‖ ≤ ‖w‖ := by
@@ -133,11 +128,11 @@ Then `(1 - ‖J - J₀‖) * ‖L‖` is at most the `L²` norm of the vector `(
 theorem mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℂ F] {J : StdSpace ι →L[ℝ] StdSpace ι}
     (hJJ : J ∘L J = -1) (L : StdSpace ι →L[ℝ] F) :
-    (1 - ‖J - LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖) * ‖L‖ ≤
+    (1 - ‖J - stdComplexStructureCLM ι‖) * ‖L‖ ≤
       ‖(WithLp.toLp 2 fun i ↦ L (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) :
         PiLp 2 fun _ : ι ↦ F)‖ +
         (1 + √(Fintype.card ι)) / 2 * ‖L ∘L J - Complex.I • L‖ := by
-  set δ := ‖J - LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖
+  set δ := ‖J - stdComplexStructureCLM ι‖
   set e : ι → StdSpace ι := fun i ↦ complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)
   set L' := complexLinearPartContinuousLinearMap J (Complex.smulIEquiv F : F →L[ℝ] F) L
   set A := complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv F : F →L[ℝ] F) L
@@ -187,7 +182,7 @@ theorem mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add {F
 `e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`, then `ℓ = 0`. -/
 theorem eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℂ F] {J : StdSpace ι →L[ℝ] StdSpace ι}
-    (hJ : ‖J - LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1)
+    (hJ : ‖J - stdComplexStructureCLM ι‖ < 1)
     {ℓ : StdSpace ι →L[ℝ] F}
     (hℓ : IsComplexLinear (J : StdSpace ι →ₗ[ℝ] StdSpace ι)
       (AlmostComplexStructure.ofComplexModule F).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] F))
@@ -207,7 +202,7 @@ theorem
   toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] {J : StdSpace ι →L[ℝ] StdSpace ι}
     (hJJ : J ∘L J = -1)
-    (hJ : ‖J - LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1)
+    (hJ : ‖J - stdComplexStructureCLM ι‖ < 1)
     (L : StdSpace ι →L[ℝ] F) :
     (WithLp.toLp 2 fun i ↦ complexLinearPartContinuousLinearMap J
         (Complex.smulIEquiv F : F →L[ℝ] F) L

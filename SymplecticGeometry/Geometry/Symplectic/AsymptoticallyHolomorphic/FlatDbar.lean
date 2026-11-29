@@ -151,11 +151,11 @@ variable {ι : Type*} [Fintype ι]
 is the complex-antilinear part of `df_z` for `J₀` and multiplication by `i` on `ℂ`,
 `v ↦ ½ (df_z v + i df_z (J₀ v))`. -/
 noncomputable def flatDbar (f : StdSpace ι → ℂ) (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ :=
-  flatDbarWith (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap) f z
+  flatDbarWith (fun _ ↦ stdComplexStructureCLM ι) f z
 
 theorem flatDbar_def (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     flatDbar f z =
-      flatDbarWith (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+      flatDbarWith (fun _ ↦ stdComplexStructureCLM ι)
         f z :=
   (rfl)
 
@@ -163,14 +163,14 @@ theorem flatDbar_def (f : StdSpace ι → ℂ) (z : StdSpace ι) :
 for `J₀` and multiplication by `i`, applied to `df_z`. -/
 theorem flatDbar_eq (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     flatDbar f z = complexAntilinearPartContinuousLinearMap
-      (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+      (stdComplexStructureCLM ι)
       (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (fderiv ℝ f z) := by
   rw [flatDbar_def, flatDbarWith_def]
 
 theorem flatDbar_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
     flatDbar f z v =
       (2⁻¹ : ℝ) • (fderiv ℝ f z v + Complex.I * fderiv ℝ f z (stdComplexStructure ι v)) := by
-  rw [flatDbar_def, flatDbarWith_apply, LinearMap.coe_toContinuousLinearMap']
+  rw [flatDbar_def, flatDbarWith_apply, stdComplexStructureCLM_apply]
 
 /-- The flat `∂̄` of `f` is `C^n` at a point where `f` is `C^(n + 1)`. -/
 theorem contDiffAt_flatDbar {n : ℕ∞} {f : StdSpace ι → ℂ} {z : StdSpace ι}
@@ -262,7 +262,7 @@ theorem flatDbar_complexToRealEuclideanCoord (j : ι) :
     flatDbar (complexToRealEuclideanCoord ι j) = 0 := by
   ext z : 1
   have h := isComplexLinear_complexToRealEuclideanCoord (ι := ι) j
-  rw [← LinearMap.coe_toContinuousLinearMap (stdComplexStructure ι).toLinearMap] at h
+  rw [← coe_stdComplexStructureCLM] at h
   rw [flatDbar_eq, (complexToRealEuclideanCoord ι j).fderiv,
     h.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero, Pi.zero_apply]
 
@@ -274,11 +274,11 @@ is the complex-linear part of `df_z` for `J₀` and multiplication by `i` on `�
 `v ↦ ½ (df_z v - i df_z (J₀ v))`. It is the `(1,0)` counterpart of the flat `∂̄`
 `SymplecticGeometry.flatDbar`. -/
 noncomputable def flatDel (f : StdSpace ι → ℂ) (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ :=
-  flatDelWith (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap) f z
+  flatDelWith (fun _ ↦ stdComplexStructureCLM ι) f z
 
 theorem flatDel_def (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     flatDel f z =
-      flatDelWith (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+      flatDelWith (fun _ ↦ stdComplexStructureCLM ι)
         f z :=
   (rfl)
 
@@ -286,7 +286,7 @@ theorem flatDel_def (f : StdSpace ι → ℂ) (z : StdSpace ι) :
 for `J₀` and multiplication by `i`, applied to `df_z`. -/
 theorem flatDel_eq (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     flatDel f z = complexLinearPartContinuousLinearMap
-      (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+      (stdComplexStructureCLM ι)
       (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (fderiv ℝ f z) := by
   rw [flatDel_def, flatDelWith_def]
 
@@ -298,12 +298,12 @@ theorem toLinearMap_flatDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (fderiv ℝ f z : StdSpace ι →ₗ[ℝ] ℂ) := by
   rw [flatDel_eq, toLinearMap_complexLinearPartContinuousLinearMap_smulIEquiv_apply,
-    LinearMap.coe_toContinuousLinearMap]
+    coe_stdComplexStructureCLM]
 
 theorem flatDel_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
     flatDel f z v =
       (2⁻¹ : ℝ) • (fderiv ℝ f z v - Complex.I * fderiv ℝ f z (stdComplexStructure ι v)) := by
-  rw [flatDel_def, flatDelWith_apply, LinearMap.coe_toContinuousLinearMap']
+  rw [flatDel_def, flatDelWith_apply, stdComplexStructureCLM_apply]
 
 /-- The flat `∂` of `f` is `C^n` at a point where `f` is `C^(n + 1)`. -/
 theorem contDiffAt_flatDel {n : ℕ∞} {f : StdSpace ι → ℂ} {z : StdSpace ι}
@@ -559,11 +559,11 @@ multiplication by `i` on `ℂ`, of the model connection `SymplecticGeometry.mode
 `RescaledUnitaryCharts.dbarReading` is `SymplecticGeometry.modelDbarWith` for the structure of
 the chart instead. -/
 noncomputable def modelDbar (f : StdSpace ι → ℂ) (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ :=
-  modelDbarWith (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap) f z
+  modelDbarWith (fun _ ↦ stdComplexStructureCLM ι) f z
 
 theorem modelDbar_def (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     modelDbar f z =
-      modelDbarWith (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+      modelDbarWith (fun _ ↦ stdComplexStructureCLM ι)
         f z :=
   (rfl)
 
@@ -574,7 +574,7 @@ theorem modelDbar_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
       flatDbar f z v +
         (4⁻¹ : ℝ) • ((inner ℝ z v : ℝ) - Complex.I * (stdForm ι z v : ℝ)) * f z := by
   rw [modelDbar_def, modelDbarWith_apply, flatDbar_apply, modelConnection_apply,
-    modelConnection_apply, LinearMap.coe_toContinuousLinearMap']
+    modelConnection_apply, stdComplexStructureCLM_apply]
   simp only [stdForm_apply_stdComplexStructure,
     Complex.real_smul]
   push_cast
@@ -637,11 +637,11 @@ the complex-linear part of the model connection `SymplecticGeometry.modelConnect
 and multiplication by `i` on `ℂ`. It is the `(1,0)` counterpart of the model `∂̄`
 `SymplecticGeometry.modelDbar`. -/
 noncomputable def modelDel (f : StdSpace ι → ℂ) (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ :=
-  modelDelWith (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap) f z
+  modelDelWith (fun _ ↦ stdComplexStructureCLM ι) f z
 
 theorem modelDel_def (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     modelDel f z =
-      modelDelWith (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+      modelDelWith (fun _ ↦ stdComplexStructureCLM ι)
         f z :=
   (rfl)
 
@@ -653,7 +653,7 @@ theorem toLinearMap_modelDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
       complexLinearPart (stdComplexStructure ι).toLinearMap
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
-  rw [modelDel_def, toLinearMap_modelDelWith, LinearMap.coe_toContinuousLinearMap]
+  rw [modelDel_def, toLinearMap_modelDelWith, coe_stdComplexStructureCLM]
 
 /-- The model `∂` of `f` at `z`, evaluated on `v`, is the complex-linear part
 `TauCeti.complexLinearPart` of the model connection of `f` at `z`, for `J₀` and multiplication
@@ -668,7 +668,7 @@ theorem modelDel_apply_eq_complexLinearPart (f : StdSpace ι → ℂ) (z v : Std
 theorem modelDel_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
     modelDel f z v = (2⁻¹ : ℝ) •
       (modelConnection f z v - Complex.I * modelConnection f z (stdComplexStructure ι v)) := by
-  rw [modelDel_def, modelDelWith_apply, LinearMap.coe_toContinuousLinearMap']
+  rw [modelDel_def, modelDelWith_apply, stdComplexStructureCLM_apply]
 
 /-- The model connection of `f` at `z` is the sum of its model `∂` and its model `∂̄`. -/
 theorem modelDel_add_modelDbar (f : StdSpace ι → ℂ) (z : StdSpace ι) :
@@ -711,7 +711,7 @@ theorem norm_modelDel_le (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     ‖modelDel f z‖ ≤ ‖modelConnection f z‖ := by
   rw [modelDel_def, modelDelWith_def]
   exact norm_complexLinearPartContinuousLinearMap_le
-    (fun v ↦ (norm_stdComplexStructure v).le) (fun w ↦ by simp) _
+    (fun v ↦ by simp [norm_stdComplexStructure]) (fun w ↦ by simp) _
 
 /-- The **Leibniz rule** for the model `∂`: for `f` and `g` differentiable at `z`, the model
 `∂` of `f * g` at `z` is `f z` times the model `∂` of `g` plus `g z` times the flat `∂` of

@@ -766,30 +766,9 @@ theorem CoordinateDisc.exists_trivialization_coordChange_eq_rotationLoop {EB B :
     exact image_mono fun z hz ↦ hz.2
   have hC : C ⊆ e₀.baseSet ∩ e₁.baseSet := fun x hx ↦ ⟨he₀A hx, he₁D (hCD hx)⟩
   -- The coordinate change from `e₀` to `e₁`, as a family in `diffPlus`.
-  have hg : ∀ x, ∃ k : diffPlus, x ∈ e₀.baseSet ∩ e₁.baseSet →
-      ⇑(k : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) = e₀.coordChange e₁ x := fun x ↦ by
-    by_cases hx : x ∈ e₀.baseSet ∩ e₁.baseSet
-    · obtain ⟨k, hk, hk'⟩ := he₀.coordChangeMem.exists_mem_coe_eq_coordChange he₁.coordChangeMem
-        hx.1 hx.2
-      exact ⟨⟨k, hk⟩, fun _ ↦ hk'⟩
-    · exact ⟨1, fun h ↦ absurd h hx⟩
-  choose g hg using hg
-  have hg' (x : B) (hx : x ∈ e₀.baseSet ∩ e₁.baseSet) :
-      ⇑((g x)⁻¹ : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) = e₁.coordChange e₀ x := by
-    rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
-    exact Trivialization.symm_eq_coordChange_of_eq_coordChange hx.1 hx.2
-      (by rw [Diffeomorph.coe_toEquiv, hg x hx])
-  have hgs : ContMDiffOn (𝓘(ℝ, EB).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
-      (fun q : B × OnePoint ℂ ↦ (g q.1 : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) q.2) (C ×ˢ univ) :=
-    ((e₀.contMDiffOn_coordChange_uncurry e₁ he₀.isContMDiff.contMDiffOn_symm
-      he₁.isContMDiff.contMDiffOn).mono (prod_mono hC subset_rfl)).congr fun q hq ↦ by
-        rw [hg q.1 (hC hq.1)]
-  have hgs' : ContMDiffOn (𝓘(ℝ, EB).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
-      (fun q : B × OnePoint ℂ ↦ ((g q.1)⁻¹ : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) q.2) (C ×ˢ univ) :=
-    ((e₁.contMDiffOn_coordChange_uncurry e₀ he₁.isContMDiff.contMDiffOn_symm
-      he₀.isContMDiff.contMDiffOn).mono
-        (prod_mono (hC.trans (inter_comm _ _).subset) subset_rfl)).congr fun q hq ↦ by
-          rw [hg' q.1 (hC hq.1)]
+  obtain ⟨g, hg, hgs, hgs'⟩ := he₀.exists_coe_eq_coordChange_contMDiffOn he₁
+  replace hgs := hgs.mono (prod_mono hC subset_rfl)
+  replace hgs' := hgs'.mono (prod_mono hC subset_rfl)
   -- A homotopy from `g` to `g₀ * rotationLoop ε`, cut off along the collar.
   obtain ⟨ε, g₀, h, hε, hhs, hhs', hh0, hh1⟩ :=
     φ.exists_contMDiffOn_homotopy_mul_rotationLoop (b := 1) hφ hφ' ha (by linarith) one_le_two hgs
@@ -835,7 +814,7 @@ theorem CoordinateDisc.exists_trivialization_coordChange_eq_rotationLoop {EB B :
     exact hxD
   rw [Trivialization.coordChange, heapp _ hye, hy, ← hrot]
   simp only [Subgroup.coe_mul, Diffeomorph.mul_apply]
-  rw [hg _ (hC hxC), ← Trivialization.coordChange_restrOpen_right e₁ φ.isOpen_openDisc e₀,
+  rw [(hg _ (hC hxC)).1, ← Trivialization.coordChange_restrOpen_right e₁ φ.isOpen_openDisc e₀,
     Trivialization.coordChange]
 
 variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [I.Boundaryless] [T2Space M]
