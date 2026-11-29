@@ -71,7 +71,9 @@ is its coordinate field in `e.extend I` at `e.extend I x`. A second derivative o
 map enters there, since that derivative is applied to the coordinate field at `x`. The proof
 adapts that of Tau Ceti's `TauCeti.hasFDerivAt_mpullback_extChartAt_symm_of_eq_zero` from two
 extended charts `extChartAt` to a chart of the maximal atlas. For the model `E` itself,
-`e.extend 𝓘(𝕜, E)` is `e` (Tau Ceti's `OpenPartialHomeomorph.extend_modelWithCornersSelf`).
+`e.extend 𝓘(𝕜, E)` is `e` (Tau Ceti's `OpenPartialHomeomorph.extend_modelWithCornersSelf`), and
+`MDifferentiableAt.hasFDerivAt_mpullback_symm_of_mem_maximalAtlas` is the derivative of the
+coordinate field in `e` itself.
 
 Away from the centre, and over any model with corners,
 `HasMFDerivWithinAt.hasDerivWithinAt_extChartAt_comp_mpullbackWithin` says that a curve moving
@@ -302,6 +304,24 @@ theorem MDifferentiableAt.hasFDerivAt_mpullback_chartAt_symm [IsManifold 𝓘(�
   rw [← TauCeti.extChartAt_model_symm_eq_chartAt_symm (𝕜 := 𝕜),
     ← TauCeti.extChartAt_model_apply_eq_chartAt_apply (𝕜 := 𝕜)]
   exact hV.hasFDerivAt_mpullback_extChartAt_symm
+
+/-- On a manifold modelled on `E`, let `e` be a chart of the `C^n` maximal atlas, with `2 ≤ n`,
+whose source contains `x`. If the vector field `V` is differentiable at `x` as a section of the
+tangent bundle, its coordinate field `VectorField.mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm V` in `e` has
+at `e x` the derivative `fderiv 𝕜 (VectorField.mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm V) (e x)`. -/
+theorem MDifferentiableAt.hasFDerivAt_mpullback_symm_of_mem_maximalAtlas {n : WithTop ℕ∞}
+    [IsManifold 𝓘(𝕜, E) 1 M'] [IsManifold 𝓘(𝕜, E) n M'] (hn : 2 ≤ n)
+    {V : (x : M') → TangentSpace 𝓘(𝕜, E) x} {x : M'}
+    {e : OpenPartialHomeomorph M' E} (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) n M')
+    (hx : x ∈ e.source)
+    (hV : MDifferentiableAt 𝓘(𝕜, E) 𝓘(𝕜, E).tangent
+      (fun y ↦ (⟨y, V y⟩ : TangentBundle 𝓘(𝕜, E) M')) x) :
+    HasFDerivAt (mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm V)
+      (fderiv 𝕜 (mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm V) (e x)) (e x) := by
+  have h := hV.hasFDerivAt_mpullback_extend_symm hn he hx
+  -- For the model `E` itself, `e.extend 𝓘(𝕜, E)` is `e`.
+  rwa [e.extend_modelWithCornersSelf, OpenPartialHomeomorph.coe_toPartialEquiv_symm,
+    OpenPartialHomeomorph.coe_toPartialEquiv] at h
 
 /-- Let `e` be a chart of the `C¹` maximal atlas of a manifold modelled on `E`, `U ⊆ e.source`
 open, and `Z` a vector field on `E`. If the vector field `V` agrees on `U` with the pullback of
