@@ -179,39 +179,25 @@ theorem oneAddSmulRankOneEquiv_symm_apply (a : 𝕜) (x y : F) (h : 1 + a * inne
       (1 - (a / (1 + a * inner 𝕜 y x)) • rankOne 𝕜 x y) v := by
   rw [← coe_oneAddSmulRankOneEquiv_symm a x y h, ContinuousLinearEquiv.coe_coe]
 
-/-- The hypothesis `a ⟪y, x⟫ ≠ 1` of the Sherman–Morrison formula for `1 - a • rankOne 𝕜 x y`,
-written as that of `oneAddSmulRankOneEquiv (-a) x y`. -/
-private theorem one_add_neg_mul_inner_ne_zero {a : 𝕜} {x y : F} (h : a * inner 𝕜 y x ≠ 1) :
-    1 + -a * inner 𝕜 y x ≠ 0 := by
-  rw [neg_mul, ← sub_eq_add_neg]
-  exact sub_ne_zero.2 h.symm
-
-/-- `oneAddSmulRankOneEquiv (-a) x y` and its inverse, written as `1 - a • rankOne 𝕜 x y` and
-`1 + (a / (1 - a ⟪y, x⟫)) • rankOne 𝕜 x y`. -/
-private theorem coe_oneAddSmulRankOneEquiv_neg {a : 𝕜} {x y : F} (h : a * inner 𝕜 y x ≠ 1) :
-    (oneAddSmulRankOneEquiv (-a) x y (one_add_neg_mul_inner_ne_zero h) : F →L[𝕜] F) =
-        1 - a • rankOne 𝕜 x y ∧
-      ((oneAddSmulRankOneEquiv (-a) x y (one_add_neg_mul_inner_ne_zero h)).symm : F →L[𝕜] F) =
-        1 + (a / (1 - a * inner 𝕜 y x)) • rankOne 𝕜 x y := by
-  rw [coe_oneAddSmulRankOneEquiv, coe_oneAddSmulRankOneEquiv_symm, neg_smul, ← sub_eq_add_neg,
-    sub_eq_add_neg _ ((-a / _) • _), ← neg_smul, neg_mul, ← sub_eq_add_neg, neg_div, neg_neg]
-  exact ⟨rfl, rfl⟩
-
 /-- **Sherman–Morrison formula.** For `a ⟪y, x⟫ ≠ 1`, `1 + (a / (1 - a ⟪y, x⟫)) • rankOne 𝕜 x y`
 is a right inverse of `1 - a • rankOne 𝕜 x y`. -/
 theorem one_sub_smul_rankOne_mul_one_add_smul_rankOne_div {a : 𝕜} {x y : F}
     (h : a * inner 𝕜 y x ≠ 1) :
     (1 - a • rankOne 𝕜 x y) * (1 + (a / (1 - a * inner 𝕜 y x)) • rankOne 𝕜 x y) = 1 := by
-  rw [← (coe_oneAddSmulRankOneEquiv_neg h).1, ← (coe_oneAddSmulRankOneEquiv_neg h).2, mul_def,
-    ContinuousLinearEquiv.coe_comp_coe_symm, one_def]
+  have e := (oneAddSmulRankOneEquiv (-a) x y
+    (by rw [neg_mul, ← sub_eq_add_neg]; exact sub_ne_zero.2 h.symm)).coe_comp_coe_symm
+  simpa only [coe_oneAddSmulRankOneEquiv, coe_oneAddSmulRankOneEquiv_symm, neg_mul, neg_div,
+    neg_smul, sub_neg_eq_add, ← sub_eq_add_neg, ← one_def, ← mul_def] using e
 
 /-- **Sherman–Morrison formula.** For `a ⟪y, x⟫ ≠ 1`, `1 + (a / (1 - a ⟪y, x⟫)) • rankOne 𝕜 x y`
 is a left inverse of `1 - a • rankOne 𝕜 x y`. -/
 theorem one_add_smul_rankOne_div_mul_one_sub_smul_rankOne {a : 𝕜} {x y : F}
     (h : a * inner 𝕜 y x ≠ 1) :
     (1 + (a / (1 - a * inner 𝕜 y x)) • rankOne 𝕜 x y) * (1 - a • rankOne 𝕜 x y) = 1 := by
-  rw [← (coe_oneAddSmulRankOneEquiv_neg h).1, ← (coe_oneAddSmulRankOneEquiv_neg h).2, mul_def,
-    ContinuousLinearEquiv.coe_symm_comp_coe, one_def]
+  have e := (oneAddSmulRankOneEquiv (-a) x y
+    (by rw [neg_mul, ← sub_eq_add_neg]; exact sub_ne_zero.2 h.symm)).coe_symm_comp_coe
+  simpa only [coe_oneAddSmulRankOneEquiv, coe_oneAddSmulRankOneEquiv_symm, neg_mul, neg_div,
+    neg_smul, sub_neg_eq_add, ← sub_eq_add_neg, ← one_def, ← mul_def] using e
 
 /-- The rank-one update `1 + a • rankOne 𝕜 x y` of the identity has operator norm at most
 `1 + ‖a‖ ‖x‖ ‖y‖`. -/
