@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Dynamics.Flow.OmegaLimit
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Flow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Core.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.ModelTransport.Boundaryless
@@ -37,10 +38,11 @@ of that set has its whole orbit in `S`, and its backward orbit clusters at a poi
 of `S` with `dg(Y) = 0` at `z`, at a level `g z` no lower than its own
 (`TauCeti.exists_mapClusterPt_atBot_globalFlow_of_mem_omegaLimit`).
 
-Running the flow for a late time is a diffeotopy, Tau Ceti's `TauCeti.globalFlowDiffeotopy` (for a
-compactly supported field, `TauCeti.compactlySupportedFlowDiffeotopy`), which fixes the zeros of
-`Y` at all times. So a bound on the ω-limit set gives a diffeotopy fixing the zeros of `Y` whose
-final map carries `S` into the given neighbourhood
+Running the flow for a late time `T` is a diffeotopy, Tau Ceti's `TauCeti.globalFlowDiffeotopy`
+(for a compactly supported field, `TauCeti.compactlySupportedFlowDiffeotopy`), which fixes the
+zeros of `Y` at all times and whose final map is the time-`T` map of the flow
+(`TauCeti.Diffeotopy.final_globalFlowDiffeotopy`). So a bound on the ω-limit set gives a
+diffeotopy fixing the zeros of `Y` whose final map carries `S` into the given neighbourhood
 (`TauCeti.exists_diffeotopy_mapsTo_of_omegaLimit_subset`). Its proof follows the end of that of
 `TauCeti.exists_diffeotopy_mapsTo_of_sublevel_subset`
 (`SymplecticGeometry/Geometry/Manifold/Morse/Core/Basic.lean`), with the ω-limit bound in place
@@ -97,8 +99,6 @@ identity diffeomorphism `TauCeti.BoundarylessModel.diffeomorph` by
 * `TauCeti.eventually_mapsTo_globalFlow_of_unstableSet_subset`: under the same hypotheses, late
   time maps of the flow of `Y` carry `S` into each open set containing `S ∩ {g ≤ a}` and those
   parts of the unstable sets.
-* `TauCeti.exists_diffeotopy_mapsTo_of_mapsTo_globalFlow`: a diffeotopy fixing the zeros of a
-  complete field, whose final map is the time-`T` map of its flow.
 * `TauCeti.exists_diffeotopy_mapsTo_of_omegaLimit_subset`: a diffeotopy fixing the zeros of a
   complete field, whose final map carries a compact forward invariant set into a given open
   neighbourhood of its ω-limit set.
@@ -295,20 +295,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [BoundarylessManifold I M]
   {n : ℕ∞} [IsManifold I n M] [IsManifold I 1 M] {Y : (x : M) → TangentSpace I x}
 
-/-- **The time-`T` map of a flow as a diffeotopy.** Let `Y` be a complete `Cⁿ` vector field,
-`1 ≤ n`, whose time-`T` map carries a set `S` into a set `U`. Then there is a `Cⁿ` diffeotopy that
-fixes every zero of `Y` at all times and whose final diffeomorphism maps `S` into `U`. -/
-theorem exists_diffeotopy_mapsTo_of_mapsTo_globalFlow (hn : 1 ≤ n)
-    (hY : ContMDiff I I.tangent n (fun x ↦ (⟨x, Y x⟩ : TangentBundle I M)))
-    (hc : IsCompleteVectorField Y) {S U : Set M} {T : ℝ}
-    (hT : MapsTo (globalFlow Y (hY.of_le (mod_cast hn)) hc T) S U) :
-    ∃ Φ : Diffeotopy I n M, (∀ t, ∀ x, Y x = 0 → Φ (t, x) = x) ∧ MapsTo Φ.final S U := by
-  refine ⟨globalFlowDiffeotopy hn hY hc T,
-    fun t x hx ↦ globalFlowDiffeotopy_apply_of_eq_zero hn hY hc T hx t, fun x hx ↦ ?_⟩
-  rw [Diffeotopy.final_apply, globalFlowDiffeotopy_apply, Set.Icc.coe_one, mul_one,
-    ← globalFlow_apply (hY.of_le (mod_cast hn)) hc]
-  exact hT hx
-
 /-- **Compressing a forward invariant set towards its ω-limit set.** Let `Y` be a complete `Cⁿ`
 vector field, `1 ≤ n`, with flow `Φ`, let `S` be a compact set with `Φ t` mapping `S` into itself
 for `t ≥ 0`, and let `U` be an open set containing the ω-limit set `ω atTop Φ S`. Then there is a
@@ -324,7 +310,8 @@ theorem exists_diffeotopy_mapsTo_of_omegaLimit_subset (hn : 1 ≤ n)
   -- Late time maps of the flow carry `S` into `U`; take one of them.
   obtain ⟨T, hT⟩ := (eventually_mapsTo_of_isCompact_absorbing_of_isOpen_of_omegaLimit_subset
     atTop _ S hS ((eventually_ge_atTop 0).mono hmaps) hU hωU).exists
-  exact exists_diffeotopy_mapsTo_of_mapsTo_globalFlow hn hY hc hT
+  exact ⟨globalFlowDiffeotopy hn hY hc T,
+    fun t x hx ↦ globalFlowDiffeotopy_apply_of_eq_zero hn hY hc T hx t, by simpa using hT⟩
 
 end Diffeotopy
 
@@ -387,10 +374,12 @@ theorem exists_diffeotopy_mapsTo_of_unstableSet_subset
     fun p hp y ⟨hyu, hyd⟩ ↦
       hunst p hp.1 ⟨hyu, (show d < g y from hyd).trans' (by linarith)⟩).exists
   -- The diffeotopy fixes the zeros of `Y`, among them the points below `c`.
-  obtain ⟨Φ, hΦ0, hΦS⟩ := exists_diffeotopy_mapsTo_of_mapsTo_globalFlow (by simp) hYs hYc hT
-  exact ⟨Φ, ⟨{x | g x < c}, (isOpen_lt hg.continuous continuous_const).mem_nhdsSet.2
-    fun x hx ↦ (show g x ≤ a from hx).trans_lt (by linarith),
-    fun t x hx ↦ hΦ0 t x (hY0 x (show g x < c from hx).le)⟩, hΦS⟩
+  exact ⟨globalFlowDiffeotopy (by simp) hYs hYc T, ⟨{x | g x < c},
+    (isOpen_lt hg.continuous continuous_const).mem_nhdsSet.2
+      fun x hx ↦ (show g x ≤ a from hx).trans_lt (by linarith),
+    fun t x hx ↦ globalFlowDiffeotopy_apply_of_eq_zero _ hYs hYc T
+      (hY0 x (show g x < c from hx).le) t⟩,
+    by rw [Diffeotopy.final_globalFlowDiffeotopy]; exact hT⟩
 
 end Cutoff
 
