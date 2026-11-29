@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.DeRham.RadialAngularForm
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CircleConnection
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Circle
 import SymplecticGeometry.Analysis.Complex.RadialProjection
+import SymplecticGeometry.Data.Set.Pairwise.Index
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Topology.Sets.Annulus
@@ -283,22 +284,20 @@ theorem exists_isCircleConnectionForm_of_collar_eq_zpow_smul {ι : Type*} [Finit
     simp only [hA, hs, hη]
     exact mpullback_apply_eq_add_of_collar hα₀ (φ i) (hcoord i) (hσ i) (hrel i) hβb hz0 hbz.le hz1
       (hsout hxC)
-  -- the glued `1`-form `a` on `M`
+  -- the glued `1`-form `a` on `M`, read on the open disc that contains the point, if any
   let a : RoughForm (𝓡 2) M ℝ 1 := fun x ↦
-    if h : ∃ i, x ∈ (φ i).openDisc then -A (σ h.choose) x - (k h.choose : ℝ) • η h.choose x
-    else -A σout x
+    (Set.indexOf (fun i ↦ (φ i).openDisc) x).elim (-A σout x)
+      fun i ↦ -A (σ i) x - (k i : ℝ) • η i x
   have ha_disc {i : ι} {x : M} (hx : x ∈ (φ i).openDisc) :
       a x = -A (σ i) x - (k i : ℝ) • η i x := by
-    have h : ∃ i, x ∈ (φ i).openDisc := ⟨i, hx⟩
-    have hi : h.choose = i := huniq (hDr _ h.choose_spec) (hDr i hx)
-    simp only [a, h, dite_true, hi]
+    simp only [a, Set.indexOf_of_mem (pairwise_disjoint_mono hdisj hDr) hx, Option.elim_some]
   have ha_out {x : M} (hx : x ∈ U) : a x = -A σout x := by
     by_cases h : ∃ i, x ∈ (φ i).openDisc
     · obtain ⟨i, hi⟩ := h
       obtain ⟨z, hz1, rfl⟩ := (φ i).mem_openDisc_iff.1 hi
       have hbz : b < ‖(z : ℂ)‖ := not_le.1 fun h ↦ mem_iInter.1 hx i ⟨z, h, rfl⟩
       rw [ha_disc hi, hcollar i z hbz hz1, neg_add, sub_eq_add_neg]
-    · simp only [a, h, dite_false]
+    · simp only [a, Set.indexOf_of_notMem (mt mem_iUnion.1 h), Option.elim_none]
   have hasmooth : IsSmoothForm (𝓡 2) ∞ a := by
     rw [isSmoothForm_def]
     intro x

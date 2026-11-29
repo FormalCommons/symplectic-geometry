@@ -145,12 +145,10 @@ theorem mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add {F
         rw [smul_sub, smul_smul, Complex.I_mul_I, neg_one_smul, sub_neg_eq_add, add_comm]
     rw [hAi, norm_smul, norm_smul, Complex.norm_I, one_mul, Real.norm_of_nonneg (by norm_num)]
   have hA' : ‖(WithLp.toLp 2 fun i ↦ A (e i) : PiLp 2 fun _ : ι ↦ F)‖ ≤
-      √(Fintype.card ι) * ‖A‖ := by
-    have h : ∀ i, ‖A (e i)‖ ≤ ‖A‖ := fun i ↦ A.unit_le_opNorm _
-      (by rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one])
-    simpa [dist_zero_right] using (PiLp.dist_le_sqrt_card_mul_dist_ofLp
-      (WithLp.toLp 2 fun i ↦ A (e i) : PiLp 2 fun _ : ι ↦ F) 0).trans (by
-        gcongr; simpa [dist_zero_right] using (pi_norm_le_iff_of_nonneg (norm_nonneg A)).2 h)
+      √(Fintype.card ι) * ‖A‖ :=
+    PiLp.norm_le_sqrt_card_mul_of_norm_apply_le fun i ↦ by
+      rw [PiLp.toLp_apply]
+      exact A.unit_le_opNorm _ (by rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one])
   have hL' : (1 - δ) * ‖L'‖ ≤ ‖(WithLp.toLp 2 fun i ↦ L' (e i) : PiLp 2 fun _ : ι ↦ F)‖ :=
     mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single
       (isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap hJJ L)
@@ -239,7 +237,7 @@ variable (ι) in
 of `stdFrameCoords ι ℓ` has norm at most `‖ℓ‖`, since each `e_i` is a unit vector. -/
 theorem norm_stdFrameCoords_le : ‖stdFrameCoords ι‖ ≤ √(Fintype.card ι) := by
   refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun ℓ ↦
-    EuclideanSpace.norm_le_sqrt_card_mul_of_norm_apply_le fun i ↦ ?_
+    PiLp.norm_le_sqrt_card_mul_of_norm_apply_le fun i ↦ ?_
   rw [stdFrameCoords_apply_apply]
   exact ℓ.unit_le_opNorm _ (by rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one])
 
