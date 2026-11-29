@@ -53,7 +53,7 @@ inverse, `TauCeti.norm_conjWirtingerDeriv_inv_le` bounds `\bar∂(h⁻¹)` by `�
   the conjugate Wirtinger derivatives of `y ↦ ∂g(y) u` and of `y ↦ ∂(∂g(·) u)(y) v` are bounded
   by the first and the second derivatives there of the functions `y ↦ \bar∂g(y) eₖ`. The
   operator norm is bounded through the values on the coordinate vectors by
-  `ContinuousLinearMap.opNorm_le_sum_norm_apply_single`.
+  `ContinuousLinearMap.opNorm_le_card_mul_of_norm_apply_single_le`.
 * `SymplecticGeometry.exists_norm_conjWirtingerDeriv_inv_le`,
   `SymplecticGeometry.exists_norm_conjWirtingerDeriv_wirtingerDeriv_apply_le`,
   `SymplecticGeometry.exists_norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le`: the
@@ -112,13 +112,10 @@ theorem norm_conjWirtingerDeriv_wirtingerDeriv_apply_le {g : EuclideanSpace ℂ 
     (hg : ContDiffAt ℝ 2 g z) (u : EuclideanSpace ℂ σ)
     (hb : ∀ k, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv g y (EuclideanSpace.single k 1)) z‖ ≤ ε) :
     ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv g y u) z‖ ≤ Fintype.card σ * ε * ‖u‖ := by
-  refine (ContinuousLinearMap.opNorm_le_sum_norm_apply_single _).trans ?_
-  calc ∑ k, ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv g y u) z (EuclideanSpace.single k 1)‖
-      ≤ ∑ _k : σ, ε * ‖u‖ := Finset.sum_le_sum fun k _ ↦
-        (hg.norm_conjWirtingerDeriv_wirtingerDeriv_apply_apply_le u _).trans
-          (mul_le_mul_of_nonneg_right (hb k) (norm_nonneg _))
-    _ = Fintype.card σ * ε * ‖u‖ := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_assoc]
+  rw [mul_assoc]
+  exact ContinuousLinearMap.opNorm_le_card_mul_of_norm_apply_single_le _ fun k ↦
+    (hg.norm_conjWirtingerDeriv_wirtingerDeriv_apply_apply_le u _).trans
+      (mul_le_mul_of_nonneg_right (hb k) (norm_nonneg _))
 
 /-- **The conjugate Wirtinger derivative of a second Wirtinger derivative.** For `g` real `C³` at
 `z`, if the second derivatives at `z` of the functions `y ↦ \bar∂g(y) eₖ` have norm at most `ε`,
@@ -130,15 +127,10 @@ theorem norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le
       (fun y ↦ conjWirtingerDeriv g y (EuclideanSpace.single k 1)) z‖ ≤ ε) :
     ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv (fun y ↦ wirtingerDeriv g y u) y v) z‖ ≤
       Fintype.card σ * ε * ‖u‖ * ‖v‖ := by
-  refine (ContinuousLinearMap.opNorm_le_sum_norm_apply_single _).trans ?_
-  calc ∑ k, ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv (fun y ↦ wirtingerDeriv g y u) y v) z
-        (EuclideanSpace.single k 1)‖
-      ≤ ∑ _k : σ, ε * ‖u‖ * ‖v‖ := Finset.sum_le_sum fun k _ ↦
-        (hg.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_apply_le u v _).trans
-          (by gcongr; exact hb k)
-    _ = Fintype.card σ * ε * ‖u‖ * ‖v‖ := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-        ring
+  rw [mul_assoc, mul_assoc]
+  exact ContinuousLinearMap.opNorm_le_card_mul_of_norm_apply_single_le _ fun k ↦
+    (hg.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_apply_le u v _).trans
+      (by rw [← mul_assoc]; gcongr; exact hb k)
 
 end Pointwise
 
@@ -179,9 +171,8 @@ theorem exists_norm_conjWirtingerDeriv_inv_le (hA : 1 ≤ A) :
             ((norm_fderiv_le_jetNormAt (by norm_num) h z).trans hJ) (norm_nonneg _)
             (by positivity)
       _ = A ^ 3 := by ring
-  · have hc : ‖conjWirtingerDeriv h z‖ ≤ Fintype.card σ * ε := by
-      refine (ContinuousLinearMap.opNorm_le_sum_norm_apply_single _).trans ?_
-      simpa using Finset.sum_le_card_nsmul Finset.univ _ ε fun k _ ↦
+  · have hc : ‖conjWirtingerDeriv h z‖ ≤ Fintype.card σ * ε :=
+      ContinuousLinearMap.opNorm_le_card_mul_of_norm_apply_single_le _ fun k ↦
         (norm_le_jetNormAt 2 _ z).trans (hb z hz k)
     calc ‖conjWirtingerDeriv (fun y ↦ (h y)⁻¹) z‖
         ≤ ‖(h z)⁻¹‖ ^ 2 * ‖conjWirtingerDeriv h z‖ := norm_conjWirtingerDeriv_inv_le hd hne
