@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
@@ -18,11 +19,15 @@ import TauCeti.Analysis.Normed.Module.Alternating.Curry
 import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 import TauCeti.Geometry.Manifold.DifferentialForm.LieDeriv
 import TauCeti.Geometry.Manifold.DifferentialForm.LocalPrimitive
-import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Geometry.Manifold.MFDeriv.Constancy
+import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
+import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 
 /-!
 # Liouville vector fields: pullback, linearization at a zero, linear fields, local differences
@@ -73,15 +78,32 @@ Liouville field of `σ` for every real `t`
 Two smooth Liouville fields `X`, `X'` of one closed two-form `σ` differ, near any point, by a
 Hamiltonian field (`TauCeti.IsLiouvilleVectorField.exists_eval₂_sub_eq_mvfderiv`). By
 `TauCeti.IsLiouvilleVectorField.mextDerivₗ_interiorₗ`, both `ι_X σ` and `ι_{X'} σ` are
-primitives of `σ`, so `ι_{X' - X} σ` is closed, and Tau Ceti's local primitives of closed
-`1`-forms, `TauCeti.exists_contMDiff_isPrimitiveOn`, write it near `p` as `dg`; the function
-`K` is `g - g p`. In the convention of `TauCeti.SmoothTwoForm.IsHamiltonianVectorField`,
-`σ (X' - X, ·) = dK`. The same holds when `X'` is only defined on an open set `U`, seen as a
-manifold, with `K` smooth on `U`
-(`TauCeti.IsLiouvilleVectorField.exists_eval₂_sub_eq_mvfderiv_opens`): restrict `X` to `U` and
-apply the first statement there. Where `X'` and `X` agree at `p`, as when both vanish there,
-`p` is a critical point of `K`
+primitives of `σ`, so `ι_{X' - X} σ` is closed
+(`TauCeti.IsLiouvilleVectorField.isClosed_interiorₗ_sub_interiorₗ`), and Tau Ceti's local
+primitives of closed `1`-forms, `TauCeti.exists_contMDiff_isPrimitiveOn`, write it near `p` as
+`dg`; the function `K` is `g - g p`. In the convention of
+`TauCeti.SmoothTwoForm.IsHamiltonianVectorField`, `σ (X' - X, ·) = dK`. The same holds when `X'`
+is only defined on an open set `U`, seen as a manifold, with `K` smooth on `U`
+(`TauCeti.IsLiouvilleVectorField.exists_eval₂_sub_eq_mvfderiv_opens`): restrict `X` to `U`, where
+it is a Liouville field of the restriction of `σ`
+(`TauCeti.IsLiouvilleVectorField.mpullback_subtypeVal`), apply the first statement there, and
+extend the primitive to `N`
+(`TauCeti.SmoothForm.exists_comp_subtypeVal_eq_and_eval₂_sub_eq_mvfderiv`).
+Where `X'` and `X` agree at `p`, as when both vanish there, `p` is a critical point of `K`
 (`TauCeti.IsLiouvilleVectorField.exists_eval₂_sub_eq_mvfderiv_opens_of_eq`).
+
+The same holds along a disc instead of at a point
+(`TauCeti.IsLiouvilleVectorField.exists_eval₂_sub_eq_mvfderiv_opens_of_eq_image_closedBall`).
+Let `ι : F → N` be a smooth embedding of a finite-dimensional normed space whose disc
+`Δ = ι '' closedBall 0 1` lies in `U`, with `X' = X` at the points of `Δ` and on an open set `O`.
+Then `K` can be taken smooth near `Δ`, with `K` and `dK` zero along `Δ`, and `K` zero near
+`Δ ∩ O`. The closed form `ι_{X' - X} σ` on `U` vanishes along `Δ`. On a ball `B` of radius
+`r' > 1` that `ι` maps into `U`, the restriction of `ι` is a smooth embedding `B → U`, so
+`TauCeti.SmoothEmbedding.exists_mextDeriv_ofFunction_eq_and_eq_zero_of_starConvex` gives a
+primitive of `ι_{X' - X} σ` near `Δ` that vanishes on `Δ`, and it is extended to `N` as
+before. On `O` the form vanishes, so `K` is locally constant there (Tau Ceti's
+`MDifferentiableOn.eventuallyEq_const_of_mfderiv_eq_zero`), and it vanishes near each point of
+`Δ ∩ O`.
 
 ## References
 
@@ -221,6 +243,14 @@ theorem mextDerivₗ_interiorₗ {σ : SmoothTwoForm I M} (hσ : σ.IsClosed)
     exact (isLiouvilleVectorField_iff_mextDeriv_interior_eq σ.mdifferentiable
       (X.contMDiff.mdifferentiable (by simp)) ((SmoothForm.isClosed_def _).1 hσ)).1 hX
 
+/-- For a closed smooth two-form `σ` and two smooth Liouville vector fields `X`, `X'` of `σ`, the
+one-form `ι_{X'} σ - ι_X σ` is closed. -/
+theorem isClosed_interiorₗ_sub_interiorₗ {σ : SmoothTwoForm I M} (hσ : σ.IsClosed)
+    {X X' : Cₛ^∞⟮I; E, TangentSpace I (M := M)⟯} (hXσ : IsLiouvilleVectorField σ.val X)
+    (hX'σ : IsLiouvilleVectorField σ.val X') : (σ.interiorₗ X' - σ.interiorₗ X).IsClosed := by
+  rw [SmoothForm.isClosed_iff_mextDerivₗ_eq_zero, map_sub, mextDerivₗ_interiorₗ hσ hX'σ,
+    mextDerivₗ_interiorₗ hσ hXσ, sub_self]
+
 section AddField
 
 /-! ### Adding a field that preserves the form -/
@@ -259,7 +289,8 @@ section LocalHamiltonian
 
 /-! ### The difference of two Liouville fields is locally Hamiltonian -/
 
-open TopologicalSpace
+open TopologicalSpace Set Metric
+open scoped Topology
 
 variable {N : Type*} [TopologicalSpace N] [ChartedSpace H N] [FiniteDimensional ℝ E]
   [IsManifold I ∞ N] [T2Space N]
@@ -280,15 +311,26 @@ theorem exists_eval₂_sub_eq_mvfderiv {σ : SmoothTwoForm I N}
   -- Both `ι_X σ` and `ι_{X'} σ` are primitives of `σ`, so their difference is closed.
   set β := σ.interiorₗ ⟨X, hX⟩
   set β' := σ.interiorₗ ⟨X', hX'⟩
-  have hcl : mextDeriv (β' - β).val = 0 := by
-    rw [← mextDerivₗ_apply, map_sub, mextDerivₗ_interiorₗ hσ hX'σ, mextDerivₗ_interiorₗ hσ hXσ,
-      sub_self, ZeroMemClass.coe_zero]
+  have hcl : mextDeriv (β' - β).val = 0 :=
+    (SmoothForm.isClosed_def _).1 (isClosed_interiorₗ_sub_interiorₗ hσ hXσ hX'σ)
   obtain ⟨g, hg, V, hpV, hgV⟩ := exists_contMDiff_isPrimitiveOn le_top (β' - β).isSmoothForm hcl p
   have hK := hgV.add_const (-g p)
   refine ⟨V, hK.isOpen, hpV, fun y ↦ g y + -g p, hg.add contMDiff_const, add_neg_cancel _,
     fun x hx v ↦ ?_⟩
   rw [mvfderiv_apply_eq_mfderiv_apply, ← mextDeriv_ofFunction_apply, hK.mextDeriv_eq x hx]
   simp [β, β', SmoothBundleForm.eval₂_apply, RoughForm.interior_apply]
+
+omit [T2Space N] in
+/-- **Liouville fields restrict to open sets.** The restriction to an open set `U` of a smooth
+Liouville field `X` of a smooth two-form `σ` is a Liouville field of the restriction of `σ` to
+`U`. -/
+theorem mpullback_subtypeVal {σ : SmoothTwoForm I N} {X : (x : N) → TangentSpace I x}
+    (hX : ContMDiff I I.tangent ∞ (T% X)) (hXσ : IsLiouvilleVectorField σ.val X) (U : Opens N) :
+    IsLiouvilleVectorField (SmoothForm.mpullback (Subtype.val : U → N) contMDiff_subtypeVal σ).val
+      (VectorField.mpullback I I (Subtype.val : U → N) X) :=
+  hXσ.mpullback contMDiff_subtypeVal (hX.of_le (by simp))
+    ((VectorField.contMDiff_mpullback_subtypeVal hX.contMDiffOn).mdifferentiable (by simp))
+    (VectorField.mfderiv_subtypeVal_mpullback_subtypeVal X)
 
 /-- **The difference of two Liouville fields is locally Hamiltonian, on an open set.** Let `σ` be
 a closed two-form on `N`, `X` a smooth Liouville field of `σ` on `N`, and `X'` a smooth Liouville
@@ -307,30 +349,14 @@ theorem exists_eval₂_sub_eq_mvfderiv_opens {σ : SmoothTwoForm I N}
       ∀ x (hx : x ∈ V) (v : TangentSpace I x),
         SmoothBundleForm.eval₂ σ x (X' ⟨x, hVU hx⟩) v - SmoothBundleForm.eval₂ σ x (X x) v =
           mvfderiv I K x v := by
-  classical
   -- Restrict `X` to `U`, where it is a Liouville field of the restriction of `σ`.
-  set Y := VectorField.mpullback I I (Subtype.val : U → N) X
-  have hY : ContMDiff I I.tangent ∞ (T% Y) :=
-    VectorField.contMDiff_mpullback_subtypeVal hX.contMDiffOn
-  have hYσ := hXσ.mpullback contMDiff_subtypeVal (hX.of_le (by simp)) (hY.mdifferentiable (by simp))
-    (VectorField.mfderiv_subtypeVal_mpullback_subtypeVal X)
-  obtain ⟨W, hW, hpW, g, hg, hgp, hgW⟩ :=
-    exists_eval₂_sub_eq_mvfderiv (hσ.mpullback _ contMDiff_subtypeVal) hY hYσ hX' hX'σ ⟨p, hp⟩
-  -- `K` is `g` on `U`, extended by `0`.
-  set K : N → ℝ := fun x ↦ if hx : x ∈ U then g ⟨x, hx⟩ else 0
-  have hK : K ∘ (Subtype.val : U → N) = g := funext fun y ↦ dite_eq_left y.property
-  refine ⟨⟨Subtype.val '' W, U.isOpen.isOpenMap_subtypeVal W hW⟩,
-    by rintro _ ⟨y, -, rfl⟩; exact y.property, ⟨⟨p, hp⟩, hpW, rfl⟩, K,
-    contMDiff_subtype_iff.1 (by rwa [← hK] at hg), by simp [K, hp, hgp], ?_⟩
-  rintro _ ⟨y, hyW, rfl⟩ v
-  rw [← Manifold.mvfderiv_comp_subtype_val K y, hK]
-  refine Eq.trans ?_ (hgW y hyW v)
-  -- The tangent spaces of `U` at `y` and of `N` at `↑y` are both `E`, which `rw` does not see
-  -- through, so the two sides are matched term by term.
-  exact congrArg₂ (· - ·) (SmoothForm.eval₂_mpullback_subtypeVal σ y _ v).symm
-    ((SmoothForm.eval₂_mpullback_subtypeVal σ y _ v).trans
-      (congrArg (SmoothBundleForm.eval₂ σ (y : N) · v)
-        (VectorField.mpullback_subtypeVal_apply X y))).symm
+  obtain ⟨W, hW, hpW, g, hg, hgp, hgW⟩ := exists_eval₂_sub_eq_mvfderiv
+    (hσ.mpullback _ contMDiff_subtypeVal) (VectorField.contMDiff_mpullback_subtypeVal
+      hX.contMDiffOn) (hXσ.mpullback_subtypeVal hX U) hX' hX'σ ⟨p, hp⟩
+  obtain ⟨V, hVU, hV, K, hK, hKV⟩ :=
+    SmoothForm.exists_comp_subtypeVal_eq_and_eval₂_sub_eq_mvfderiv σ X X' hW hgW
+  refine ⟨V, hVU, SetLike.mem_coe.1 (hV ▸ ⟨⟨p, hp⟩, hpW, rfl⟩), K,
+    contMDiff_subtype_iff.1 (by rwa [← hK] at hg), (congrFun hK ⟨p, hp⟩).trans hgp, hKV⟩
 
 /-- If moreover `X'` and `X` agree at `p`, for instance when both vanish there, the function `K`
 of `TauCeti.IsLiouvilleVectorField.exists_eval₂_sub_eq_mvfderiv_opens` also has `dK p = 0`: `p`
@@ -350,6 +376,133 @@ theorem exists_eval₂_sub_eq_mvfderiv_opens_of_eq {σ : SmoothTwoForm I N}
     hXσ.exists_eval₂_sub_eq_mvfderiv_opens hσ hX hX' hX'σ hp
   refine ⟨V, hVU, hpV, K, hK, hKp, ContinuousLinearMap.ext fun v ↦ ?_, hdK⟩
   rw [← hdK p hpV v, zero_apply, hXp, sub_self]
+
+/-- The first step of `exists_eval₂_sub_eq_mvfderiv_opens_of_eq_image_closedBall`, on `U`: the
+one-form `σ (X' - X, ·)` on `U` has, near the disc, a primitive that vanishes on the disc. -/
+private theorem exists_eval₂_sub_eq_mvfderiv_of_eq_image_closedBall_aux [I.Boundaryless]
+    [SecondCountableTopology N] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [FiniteDimensional ℝ F] {σ : SmoothTwoForm I N}
+    (hσ : σ.IsClosed) {X : (x : N) → TangentSpace I x} (hX : ContMDiff I I.tangent ∞ (T% X))
+    (hXσ : IsLiouvilleVectorField σ.val X) {U : Opens N} {X' : (x : U) → TangentSpace I x}
+    (hX' : ContMDiff I I.tangent ∞ (T% X'))
+    (hX'σ : IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : U → N) contMDiff_subtypeVal σ).val X')
+    {ι : F → N} (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) I ∞ ι)
+    (hΔ : ι '' closedBall 0 1 ⊆ U)
+    (hXΔ : ∀ x (hx : x ∈ ι '' closedBall 0 1), X' ⟨x, hΔ hx⟩ = X x) :
+    ∃ W : Set U, IsOpen W ∧ (∀ z (hz : z ∈ closedBall 0 1), ⟨ι z, hΔ ⟨z, hz, rfl⟩⟩ ∈ W) ∧
+      ∃ g : U → ℝ, (∀ y ∈ W, ContMDiffAt I 𝓘(ℝ) ∞ g y) ∧
+      (∀ z (hz : z ∈ closedBall 0 1), g ⟨ι z, hΔ ⟨z, hz, rfl⟩⟩ = 0) ∧
+      ∀ y ∈ W, ∀ v : TangentSpace I y,
+        SmoothBundleForm.eval₂ (SmoothForm.mpullback (Subtype.val : U → N) contMDiff_subtypeVal σ)
+            y (X' y) v -
+          SmoothBundleForm.eval₂
+            (SmoothForm.mpullback (Subtype.val : U → N) contMDiff_subtypeVal σ) y
+            (VectorField.mpullback I I (Subtype.val : U → N) X y) v = mvfderiv I g y v := by
+  set σU : SmoothTwoForm I U :=
+    SmoothForm.mpullback (Subtype.val : U → N) contMDiff_subtypeVal σ
+  set Y := VectorField.mpullback I I (Subtype.val : U → N) X
+  have hY : ContMDiff I I.tangent ∞ (T% Y) :=
+    VectorField.contMDiff_mpullback_subtypeVal hX.contMDiffOn
+  -- The closed one-form `ι_{X' - X} σ` on `U`, which vanishes where `X' = X`.
+  obtain ⟨θ, hθdef⟩ : ∃ θ : SmoothForm I U ℝ 1,
+      θ = σU.interiorₗ ⟨X', hX'⟩ - σU.interiorₗ ⟨Y, hY⟩ := ⟨_, rfl⟩
+  have hθ : θ.IsClosed := hθdef ▸ isClosed_interiorₗ_sub_interiorₗ
+    (hσ.mpullback _ contMDiff_subtypeVal) (hXσ.mpullback_subtypeVal hX U) hX'σ
+  have hθv (y : U) (v : TangentSpace I y) : θ.val y ![v] =
+      SmoothBundleForm.eval₂ σU y (X' y) v - SmoothBundleForm.eval₂ σU y (Y y) v := by
+    rw [hθdef]
+    simp [SmoothBundleForm.eval₂_apply, RoughForm.interior_apply]
+  have hθ0 (y : U) (hy : X' y = X y) : θ.val y = 0 := by
+    ext w
+    rw [show w = ![w 0] from (FinVec.etaExpand_eq w).symm, hθv,
+      SmoothForm.eval₂_mpullback_subtypeVal,
+      SmoothForm.eval₂_mpullback_subtypeVal_mpullback, hy, sub_self]
+    exact (congrFun ContinuousAlternatingMap.coe_zero _).symm
+  -- A ball `B` of radius `δ + 1` that `ι` maps into `U`, and the restriction of `ι` to `B`, as a
+  -- smooth embedding into `U`.
+  obtain ⟨δ, hδ, hδU⟩ := (isCompact_closedBall (0 : F) 1).exists_thickening_subset_open
+    (U.isOpen.preimage hι.contMDiff.continuous) (image_subset_iff.1 hΔ)
+  rw [thickening_closedBall hδ zero_le_one] at hδU
+  set B : Opens F := ⟨ball 0 (δ + 1), isOpen_ball⟩
+  let ι' : SmoothEmbedding 𝓘(ℝ, F) I ∞ B N :=
+    (SmoothEmbedding.ofIsSmoothEmbedding ι hι).compLocalDiffeomorph (Subtype.val : B → F)
+      isLocalDiffeomorph_subtype_val Topology.IsEmbedding.subtypeVal
+  have hι' (z : B) : ι' z = ι z := by
+    rw [SmoothEmbedding.compLocalDiffeomorph_apply, SmoothEmbedding.ofIsSmoothEmbedding_apply]
+  have hBU (z : B) : ι' z ∈ U := hι' z ▸ hδU z.property
+  let j := ι'.codRestrict U hBU
+  have hj (z : F) (hz : z ∈ closedBall (0 : F) 1) :
+      j ⟨z, closedBall_subset_ball (by linarith) hz⟩ = ⟨ι z, hΔ ⟨z, hz, rfl⟩⟩ :=
+    Subtype.ext ((SmoothEmbedding.val_codRestrict_apply ι' U hBU _).trans (hι' _))
+  -- `θ` vanishes along the disc, so it has a primitive near the disc that vanishes on it.
+  obtain ⟨W, hW, hjW, g, hgs, hdg, hg0⟩ :=
+    j.exists_mextDeriv_ofFunction_eq_and_eq_zero_of_starConvex
+      ((convex_ball (0 : F) (δ + 1)).starConvex (mem_ball_self (by linarith)))
+      ((convex_closedBall (0 : F) 1).starConvex (mem_closedBall_self zero_le_one)) hθ
+      fun z hz ↦ hθ0 _ (by rw [hj z hz]; exact hXΔ (ι z) ⟨z, hz, rfl⟩)
+  refine ⟨W, hW, fun z hz ↦ hj z hz ▸ hjW ⟨_, rfl⟩, g, hgs, fun z hz ↦ hj z hz ▸ hg0 _ hz,
+    fun y hy v ↦ ?_⟩
+  rw [mvfderiv_apply_eq_mfderiv_apply, ← mextDeriv_ofFunction_apply, hdg y hy, hθv]
+
+/-- **The difference of two Liouville fields is Hamiltonian near a disc.** Let `σ` be a closed
+two-form on `N`, `X` a smooth Liouville field of `σ` on `N`, and `X'` a smooth Liouville field, on
+an open set `U` seen as a manifold, of the restriction of `σ` to `U`. Let `ι : F → N` be a smooth
+embedding of a finite-dimensional real normed space whose disc `Δ = ι '' closedBall 0 1` lies in
+`U`, with `X' = X` at the points of `Δ` and at the points of `U` in an open set `O`. Then there are
+an open `V` with `Δ ⊆ V ⊆ U` and a function `K : N → ℝ`, smooth on `V`, with
+`σ (X' - X, v) = dK (v)` on `V` (the convention of `SmoothTwoForm.IsHamiltonianVectorField`),
+`K = 0` and `dK = 0` at the points of `Δ`, and `K = 0` on an open set containing `Δ ∩ O`. -/
+theorem exists_eval₂_sub_eq_mvfderiv_opens_of_eq_image_closedBall [I.Boundaryless]
+    [SecondCountableTopology N] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [FiniteDimensional ℝ F] {σ : SmoothTwoForm I N}
+    (hσ : σ.IsClosed) {X : (x : N) → TangentSpace I x} (hX : ContMDiff I I.tangent ∞ (T% X))
+    (hXσ : IsLiouvilleVectorField σ.val X) {U : Opens N} {X' : (x : U) → TangentSpace I x}
+    (hX' : ContMDiff I I.tangent ∞ (T% X'))
+    (hX'σ : IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : U → N) contMDiff_subtypeVal σ).val X')
+    {ι : F → N} (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) I ∞ ι)
+    (hΔ : ι '' closedBall 0 1 ⊆ U)
+    (hXΔ : ∀ x (hx : x ∈ ι '' closedBall 0 1), X' ⟨x, hΔ hx⟩ = X x) {O : Set N} (hO : IsOpen O)
+    (hXO : ∀ x (hx : x ∈ U), x ∈ O → X' ⟨x, hx⟩ = X x) :
+    ∃ V : Opens N, ∃ hVU : V ≤ U, ι '' closedBall 0 1 ⊆ V ∧ ∃ K : N → ℝ,
+      ContMDiffOn I 𝓘(ℝ) ∞ K V ∧ (∀ x ∈ ι '' closedBall 0 1, K x = 0 ∧ mvfderiv I K x = 0) ∧
+      (∃ O' : Set N, IsOpen O' ∧ ι '' closedBall 0 1 ∩ O ⊆ O' ∧ ∀ x ∈ O', K x = 0) ∧
+      ∀ x (hx : x ∈ V) (v : TangentSpace I x),
+        SmoothBundleForm.eval₂ σ x (X' ⟨x, hVU hx⟩) v - SmoothBundleForm.eval₂ σ x (X x) v =
+          mvfderiv I K x v := by
+  -- A primitive `g` on `U`, near the disc, extended to `N`.
+  obtain ⟨W, hW, hΔW, g, hgs, hg0, hdg⟩ :=
+    exists_eval₂_sub_eq_mvfderiv_of_eq_image_closedBall_aux hσ hX hXσ hX' hX'σ hι hΔ hXΔ
+  obtain ⟨V, hVU, hV, K, hK, hdK⟩ :=
+    SmoothForm.exists_comp_subtypeVal_eq_and_eval₂_sub_eq_mvfderiv σ X X' hW hdg
+  have hΔV : ι '' closedBall 0 1 ⊆ V := by
+    rintro _ ⟨z, hz, rfl⟩
+    exact SetLike.mem_coe.1 (hV ▸ ⟨_, hΔW z hz, rfl⟩)
+  have hKV : ContMDiffOn I 𝓘(ℝ) ∞ K V := by
+    intro x hx
+    rw [hV] at hx
+    obtain ⟨y, hy, rfl⟩ := hx
+    have h : ContMDiffAt I 𝓘(ℝ) ∞ (fun x : U ↦ K x) y := by
+      rw [show (fun x : U ↦ K x) = g from hK]; exact hgs y hy
+    exact (contMDiffAt_subtype_iff.1 h).contMDiffWithinAt
+  have hKΔ (x : N) (hx : x ∈ ι '' closedBall 0 1) : K x = 0 := by
+    obtain ⟨z, hz, rfl⟩ := hx
+    exact (congrFun hK ⟨ι z, hΔ ⟨z, hz, rfl⟩⟩).trans (hg0 z hz)
+  refine ⟨V, hVU, hΔV, K, hKV, fun x hx ↦ ⟨hKΔ x hx, ?_⟩, ?_, hdK⟩
+  · exact ContinuousLinearMap.ext fun v ↦ by rw [← hdK x (hΔV hx) v, hXΔ x hx, sub_self, zero_apply]
+  -- On `O`, `dK = 0`, so `K` is locally constant there, and vanishes near `Δ ∩ O`.
+  refine ⟨{x | ∀ᶠ y in 𝓝 x, K y = 0}, isOpen_setOfPred_eventually_nhds, ?_,
+    fun x hx ↦ hx.self_of_nhds⟩
+  rintro p ⟨hpΔ, hpO⟩
+  have hVO : IsOpen ((V : Set N) ∩ O) := V.isOpen.inter hO
+  have h0 (y : N) (hy : y ∈ (V : Set N) ∩ O) : mfderiv I 𝓘(ℝ) K y = 0 :=
+    mvfderiv_eq_zero_iff.1 <| ContinuousLinearMap.ext fun v ↦ by
+      rw [← hdK y hy.1 v, hXO y (hVU hy.1) hy.2, sub_self, zero_apply]
+  have hKd : MDifferentiableOn I 𝓘(ℝ) K ((V : Set N) ∩ O) :=
+    (hKV.mono inter_subset_left).mdifferentiableOn (by simp)
+  filter_upwards [hKd.eventuallyEq_const_of_mfderiv_eq_zero hVO h0 ⟨hΔV hpΔ, hpO⟩] with y hy
+  rw [hy, hKΔ p hpΔ]
 
 end LocalHamiltonian
 

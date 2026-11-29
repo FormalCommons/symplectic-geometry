@@ -8,11 +8,9 @@ module
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Geometry.Manifold.Riemannian.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-public import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Geometry.Manifold.Algebra.Structures
 import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import Mathlib.Topology.Separation.Basic
-import TauCeti.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
 import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
@@ -44,12 +42,16 @@ and vanishes to first order on `K`. Read in the chart, `h` is `C²`
 The Euclidean cut-off `b` of the `δ`-thickening of `K̃`
 (`SymplecticGeometry.exists_contDiff_cutoff_cthickening`) is supported where `d ≤ 3 δ` and has
 `‖db‖ ≤ 1 / δ`, so `|h| * ‖db‖ ≤ 9 A δ`
-(`SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`). Pulled back by `ψ`
+(`SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`, in
+`SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening`). Pulled back by `ψ`
 and extended by `0`, its differential is at most a constant times `‖db‖`, the constant depending
 only on `ψ` and a compact set of the chart containing the support, since the differential of `ψ`
 is bounded there for the Riemannian
 norm (`PartialDiffeomorph.exists_norm_mfderiv_indicator_comp_le`, which rests on
 `PartialDiffeomorph.exists_norm_mvfderiv_le_mul_norm`). Taking `δ` small gives the bound `ε`.
+
+With the reduction above, this gives the cut-off for every compact `K` of a boundaryless manifold
+on which `h` vanishes to first order.
 
 ## Main definitions
 
@@ -63,11 +65,11 @@ norm (`PartialDiffeomorph.exists_norm_mfderiv_indicator_comp_le`, which rests on
 * `IsCompact.exists_cutoff_of_forall_subset_chart_source`: if every compact subset of `K` inside
   the source of a chart has cut-offs whose differential is as small as wanted against `h`, so has
   `K`.
-* `SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`: the Euclidean
-  estimate `|f| * ‖db‖ ≤ 9 A δ` for `|f| ≤ A d²` and a cut-off `b` of the `δ`-thickening.
 * `IsCompact.exists_cutoff_of_subset_chart_source`: the cut-off for a compact set inside the
   source of one chart of a boundaryless manifold, when `h` is `C²` near `K` and `h` and `dh`
   vanish on `K`.
+* `IsCompact.exists_cutoff_of_mfderiv_eq_zero`: the cut-off for any compact `K` of a Hausdorff
+  boundaryless manifold, under the same hypotheses on `h`, from the two results above.
 
 ## References
 
@@ -234,35 +236,6 @@ theorem IsCompact.exists_cutoff_of_forall_subset_chart_source {h : M → ℝ} {K
   rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
   nlinarith
 
-/-! ### The Euclidean estimate -/
-
-namespace SymplecticGeometry
-
-/-- Let `b : E → ℝ` be supported in the closed `3 δ`-thickening of `K`, with derivative of norm at
-most `1 / δ`, and let `|f| ≤ A d²` on that thickening, `d` the distance to `K` and `A ≥ 0`. Then
-`|f| * ‖db‖ ≤ 9 A δ` everywhere. -/
-theorem abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening {f b : E → ℝ} {K : Set E}
-    {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) (hb : tsupport b ⊆ Metric.cthickening (3 * δ) K)
-    (hbd : ∀ y, ‖fderiv ℝ b y‖ ≤ 1 / δ)
-    (hf : ∀ y ∈ Metric.cthickening (3 * δ) K, |f y| ≤ A * Metric.infDist y K ^ 2) (y : E) :
-    |f y| * ‖fderiv ℝ b y‖ ≤ 9 * A * δ := by
-  by_cases hyb : y ∈ tsupport b
-  · have hy3 := hb hyb
-    have hKne : K.Nonempty := by
-      by_contra hne
-      rw [not_nonempty_iff_eq_empty.1 hne, Metric.cthickening_empty] at hy3
-      exact hy3
-    have hdist : Metric.infDist y K ≤ 3 * δ :=
-      (TauCeti.mem_cthickening_iff_infDist_le hKne (by positivity)).1 hy3
-    have hfy : |f y| ≤ A * (3 * δ) ^ 2 :=
-      (hf y hy3).trans (by gcongr; exact Metric.infDist_nonneg)
-    calc |f y| * ‖fderiv ℝ b y‖ ≤ A * (3 * δ) ^ 2 * (1 / δ) := by gcongr; exact hbd y
-      _ = 9 * A * δ := by field_simp; ring
-  · rw [fderiv_of_notMem_tsupport ℝ hyb, norm_zero, mul_zero]
-    positivity
-
-end SymplecticGeometry
-
 /-! ### The cut-off inside one chart -/
 
 /-- Let `K` be a compact subset of the source of one chart of a Hausdorff boundaryless manifold,
@@ -375,3 +348,23 @@ theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E]
           gcongr
           rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
           nlinarith
+
+/-! ### The cut-off near a compact set -/
+
+/-- Let `K` be a compact subset of a Hausdorff boundaryless manifold, modelled on a
+finite-dimensional real normed space, with a continuous Riemannian metric on its tangent spaces.
+Let `h : M → ℝ` be `C²` on an open `U ⊇ K`, with `h` and its differential zero on `K`. Then for
+every `ε > 0` and every open `W ⊇ K` there is a cut-off for `K` inside `W` whose differential is
+at most `ε` against `h` (`SymplecticGeometry.IsSmallCutoff`). -/
+theorem IsCompact.exists_cutoff_of_mfderiv_eq_zero [FiniteDimensional ℝ E] [I.Boundaryless]
+    [IsManifold I ∞ M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    {h : M → ℝ} {K U : Set M} (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U)
+    (hh : ContMDiffOn I 𝓘(ℝ) 2 h U) (h0 : ∀ x ∈ K, h x = 0)
+    (h1 : ∀ x ∈ K, mfderiv I 𝓘(ℝ) h x = 0) {ε : ℝ} (hε : 0 < ε) {W : Set M} (hW : IsOpen W)
+    (hKW : K ⊆ W) :
+    ∃ β, IsSmallCutoff I h K W ε β :=
+  hK.exists_cutoff_of_forall_subset_chart_source
+    (fun _ hK'K hK' ⟨_, hK'p⟩ _ hε' _ hW' hK'W ↦
+      hK'.exists_cutoff_of_subset_chart_source hU (hK'K.trans hKU) hh
+        (fun x hx ↦ h0 x (hK'K hx)) (fun x hx ↦ h1 x (hK'K hx)) hK'p hε' hW' hK'W)
+    hε hW hKW

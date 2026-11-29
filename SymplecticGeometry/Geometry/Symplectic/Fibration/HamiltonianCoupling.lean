@@ -8,22 +8,26 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Coupling
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Exhaustion
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedNearFiber
+import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianHolonomy
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
+import TauCeti.Geometry.Symplectic.ExistsCompatible
 
 /-!
-# Existence of the coupling form for Hamiltonian curvature
+# The coupling form of a symplectic connection
 
 Let `A` be a smooth atlas of `proj : M → B` whose coordinate changes preserve a symplectic form
 `σ` on the compact, connected model fibre `F`, and let `hD` be a smooth Ehresmann connection on
-`proj` that is symplectic for `A` and `σ` and has Hamiltonian curvature. This file shows that `hD`
-has a coupling two-form (`TauCeti.IsEhresmannConnection.IsCouplingTwoForm`): the existence part
-of McDuff–Salamon [McDuffSalamon2017], Theorem 6.4.1, and of Guillemin–Lerman–Sternberg
-[GuilleminLermanSternberg1996], Theorem 1.4.1.
+`proj` that is symplectic for `A` and `σ`. This file shows that `hD` has a coupling two-form
+(`TauCeti.IsEhresmannConnection.IsCouplingTwoForm`) when its curvature is Hamiltonian, and
+assembles the coupling form theorem: McDuff–Salamon [McDuffSalamon2017], Theorem 6.4.1 and
+Remark 6.4.2, and Guillemin–Lerman–Sternberg [GuilleminLermanSternberg1996], Theorems 1.4.1
+and 1.4.3.
 
-The proof glues local forms, as in [McDuffSalamon2017], proof of Theorem 6.4.1. Start from a
-two-form `τ` that restricts to `σ`, is vertically closed and has `hD` as its connection
+The existence proof glues local forms, as in [McDuffSalamon2017], proof of Theorem 6.4.1. Start
+from a two-form `τ` that restricts to `σ`, is vertically closed and has `hD` as its connection
 (`TauCeti.IsEhresmannConnection.IsSymplectic.exists_restrictsTo_isVerticallyClosed`). For every
 `c : B`, `HasHamiltonianCurvature.exists_mextDeriv_eq_zero_fiberMean_eq_zero_near_fiber`
 (`Fibration/ClosedNearFiber.lean`) gives an open `V c ∋ c` and a form `τ₀ c` that is closed over
@@ -43,11 +47,24 @@ is a coupling two-form.
 
 * `TauCeti.IsEhresmannConnection.exists_isCouplingTwoForm_of_hasHamiltonianCurvature`: a
   symplectic connection with Hamiltonian curvature has a coupling two-form.
+* `TauCeti.IsEhresmannConnection.exists_isClosed_iff_and_existsUnique_isCouplingTwoForm`: for a
+  compact total space, a closed two-form with fibres `σ` and connection `hD` exists exactly when
+  the holonomy of `hD` around discs is Hamiltonian; then `hD` has a unique coupling two-form, and
+  every such closed form is the coupling two-form plus the pull-back of a unique closed two-form
+  on `B`. The directions of the equivalence are
+  `TauCeti.IsEhresmannConnection.hasHamiltonianCurvature_of_isClosed` with
+  `hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature`, and
+  `hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy` with the existence result above;
+  uniqueness is `TauCeti.IsEhresmannConnection.IsCouplingTwoForm.unique`, and the last part is
+  `TauCeti.MapFiber.Atlas.eq_add_mpullback_of_isClosed`.
 
 ## Implementation notes
 
-The statement takes `[CompactSpace F]` and `[T2Space F]`, which `IsCouplingTwoForm` needs in
-order to be stated, since its normalization is a fibre integral.
+Both statements take `[CompactSpace F]` and `[T2Space F]`, which `IsCouplingTwoForm` needs in
+order to be stated, since its normalization is a fibre integral. The milestone also takes a
+compact `M`, which makes `proj` proper, as the holonomy results need. Its model fibre lies in
+`Type`, as in `Fibration/HamiltonianHolonomy.lean`. It needs no hypothesis on the dimension of
+`F`: a nondegenerate form makes that dimension even (`TauCeti.SymplecticForm.even_finrank`).
 
 ## References
 
@@ -123,6 +140,70 @@ theorem exists_isCouplingTwoForm_of_hasHamiltonianCurvature [ConnectedSpace F] [
     rw [(hτc c _ (by
       rw [Set.mem_preimage, (A.trivAt c).proj_symm_apply' (A.mem_baseSet_trivAt c)]
       exact hcV c)).1]
+
+end TauCeti.IsEhresmannConnection
+
+namespace TauCeti.IsEhresmannConnection
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type*}
+  [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [IB.Boundaryless] [T2Space B]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF] {HF : Type*}
+  [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless] {F : Type}
+  [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM] {HM : Type*}
+  [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM} {M : Type*} [TopologicalSpace M]
+  [ChartedSpace HM M] [IsManifold IM ∞ M] [IM.Boundaryless] [T2Space M]
+  {proj : M → B} {A : MapFiber.Atlas F proj} {D : Π x : M, Submodule ℝ (TangentSpace IM x)}
+  {hD : IsEhresmannConnection IM IB ∞ proj D}
+
+/-- **The coupling form of a symplectic connection.** Let `A` be a smooth atlas of
+`proj : M → B`, with `M` compact, whose coordinate changes preserve a symplectic form `σ` on the
+compact, connected model fibre `F`, and let `hD` be a smooth Ehresmann connection on `proj` that
+is symplectic for `A` and `σ`. Then:
+1. some closed two-form on `M` restricts to `σ` on the fibres and has `D` as its horizontal
+   distribution exactly when the holonomy of `hD` around every loop that bounds a smooth disc,
+   read in any chart of `A` at its base point, is a Hamiltonian diffeomorphism of `σ`;
+2. in that case `hD` has exactly one coupling two-form;
+3. if `τ` is a coupling two-form of `hD`, every closed two-form `τ'` that restricts to `σ` and has
+   `D` as its horizontal distribution is `τ + proj^* β` for exactly one closed two-form `β`
+   on `B`.
+
+Milestone: *Coupling form of a symplectic connection*. -/
+theorem exists_isClosed_iff_and_existsUnique_isCouplingTwoForm [CompactSpace M]
+    [CompactSpace F] [ConnectedSpace F] {σ : SmoothTwoForm IF F} (hσ : σ.IsSymplectic)
+    (hA : A.IsContMDiff ∞ IB IF IM)
+    (hAσ : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hS : hD.IsSymplectic A σ) :
+    ((∃ τ : SmoothTwoForm IM M, τ.IsClosed ∧ A.RestrictsTo σ τ ∧
+        SmoothTwoForm.horizontalDistribution IB proj τ = D) ↔
+      hD.HasHamiltonianDiscHolonomy A σ) ∧
+    (hD.HasHamiltonianDiscHolonomy A σ → ∃! τ : SmoothTwoForm IM M, hD.IsCouplingTwoForm A σ τ) ∧
+    ∀ τ τ' : SmoothTwoForm IM M, hD.IsCouplingTwoForm A σ τ → τ'.IsClosed →
+      A.RestrictsTo σ τ' → SmoothTwoForm.horizontalDistribution IB proj τ' = D →
+      ∃! β : SmoothTwoForm IB B,
+        β.IsClosed ∧ τ' = τ + SmoothForm.mpullback proj hA.contMDiff_proj β := by
+  have hfp : IsProperMap proj := hA.contMDiff_proj.continuous.isProperMap
+  -- The model fibre is nonempty and carries a nondegenerate form, so its dimension is even.
+  obtain ⟨y⟩ := (inferInstance : Nonempty F)
+  obtain ⟨k, hk⟩ := (hσ.isNondegenerate.symplecticFormAt y).even_finrank
+  -- `TangentSpace IF y` is `EF` by definition, so `hk` is a statement about `EF`.
+  replace hk : Module.finrank ℝ EF = 2 * k := hk.trans (two_mul k).symm
+  have ho := hAσ.mono
+    (SmoothForm.diffeomorphStabilizer_le_orientationPreservingSubgroup hσ.isNondegenerate hk)
+  have hex (hH : hD.HasHamiltonianDiscHolonomy A σ) :
+      ∃ τ : SmoothTwoForm IM M, hD.IsCouplingTwoForm A σ τ :=
+    exists_isCouplingTwoForm_of_hasHamiltonianCurvature hA hAσ hσ hk hS
+      (hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy hσ hfp hA hAσ hS hH)
+  refine ⟨⟨?_, fun hH ↦ ?_⟩, fun hH ↦ ?_, fun τ τ' h hτ'c hτ' hτ'D ↦ ?_⟩
+  · rintro ⟨τ, hτc, hτσ, rfl⟩
+    exact hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature hσ hfp hA hAσ hS
+      (hasHamiltonianCurvature_of_isClosed hD le_rfl hA hτc hτσ)
+  · obtain ⟨τ, h⟩ := hex hH
+    exact ⟨τ, h.isClosed, h.restrictsTo, h.horizontalDistribution_eq⟩
+  · obtain ⟨τ, h⟩ := hex hH
+    exact ⟨τ, h, fun τ' h' ↦ (h.unique hA hσ.isNondegenerate hk ho h').symm⟩
+  · exact MapFiber.Atlas.eq_add_mpullback_of_isClosed hA hσ.isNondegenerate h.isClosed hτ'c
+      h.restrictsTo hτ' (h.horizontalDistribution_eq.trans hτ'D.symm)
 
 end TauCeti.IsEhresmannConnection
 

@@ -6,10 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+public import Mathlib.Topology.VectorBundle.Hom
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 
 import Mathlib.Analysis.Calculus.FDeriv.Equiv
 import TauCeti.Geometry.Manifold.ExtChartAt
+import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.VectorBundle.Trivialization
@@ -49,7 +51,11 @@ Since an invertible derivative keeps a function away from its value near the poi
 isolated (`TauCeti.eventually_ne_zero_of_coe_eq_sectionLinearization`), and on a compact manifold
 a section with only such zeros has finitely many
 (`TauCeti.finite_setOf_eq_zero_of_coe_eq_sectionLinearization`, with
-`IsClosed.finite_inter_of_forall_eventually_notMem`). Tau Ceti's
+`IsClosed.finite_inter_of_forall_eventually_notMem`). When the model space and the fibre have the
+same finite dimension, a surjective linearization is invertible (Tau Ceti's
+`TauCeti.exists_continuousLinearEquiv_eq_sectionLinearization_of_surjective`), so surjectivity at
+each zero also suffices (`TauCeti.finite_setOf_eq_zero_of_surjective_sectionLinearization`).
+Tau Ceti's
 `TauCeti.finite_sectionZero_of_contMDiff` proves finiteness for manifolds charted on
 `𝓘(𝕜, X)`.
 
@@ -58,6 +64,13 @@ its two components, when their fibre coordinates are differentiable
 (`TauCeti.sectionLinearization_prod`): the preferred trivialization of `E₁ ×ᵇ E₂` is the product
 of those of `E₁` and `E₂` (Tau Ceti's `FiberBundle.trivializationAt_prod`), and the derivative of
 a pair of functions is the pair of their derivatives.
+
+At a zero `x` of a section `t` of `E₁` along `b`, a field `Φ y : E₁ (b y) →L E₂ (b y)` of linear
+maps that is only continuous at `x`, as a section of the bundle of linear maps, composes the
+linearization with `Φ x` (`TauCeti.sectionLinearization_clm_apply_of_eq_zero`). Read in the
+trivializations at `b x`, the section `y ↦ Φ y (t y)` is `Φ` in coordinates applied to `t` in
+coordinates, and Tau Ceti's `TauCeti.mvfderiv_eq_comp_of_eventuallyEq_clm_apply` differentiates
+such a product at a zero of its second factor.
 
 ## Main results
 
@@ -72,8 +85,13 @@ a pair of functions is the pair of their derivatives.
 * `TauCeti.eventually_ne_zero_of_coe_eq_sectionLinearization`,
   `TauCeti.finite_setOf_eq_zero_of_coe_eq_sectionLinearization`: on a boundaryless model, zeros
   with invertible linearization are isolated, and finitely many on a compact manifold.
+* `TauCeti.finite_setOf_eq_zero_of_surjective_sectionLinearization`: the same finiteness for
+  zeros with surjective linearization, the model space and the fibre having equal finite
+  dimension.
 * `TauCeti.sectionLinearization_prod`: the linearization of a section of a direct sum is the
   pair of the linearizations of its components.
+* `TauCeti.sectionLinearization_clm_apply_of_eq_zero`: at a zero of a section, applying a field
+  of linear maps continuous there composes the linearization with its value.
 -/
 
 public section
@@ -158,6 +176,22 @@ theorem finite_setOf_eq_zero_of_coe_eq_sectionLinearization [CompactSpace M] {b 
       isCompact_univ fun z ⟨hz, _⟩ ↦ by
         obtain ⟨D, hD⟩ := hD z hz
         exact eventually_ne_zero_of_coe_eq_sectionLinearization hb.continuousAt hz (hsd z hz) D hD
+
+/-- **A section whose zeros have surjective linearization has finitely many zeros**, on a
+compact manifold with a boundaryless model `I` on a finite-dimensional space `EM` of the same
+dimension as the fibre `F`: let `s` be a continuous section along `b : M → B` such that at each
+zero `z` its fibre coordinate in the trivialization at `b z` is differentiable at `z` and its
+linearization is surjective. Then the zero set of `s` is finite. -/
+theorem finite_setOf_eq_zero_of_surjective_sectionLinearization [CompactSpace M]
+    [CompleteSpace 𝕜] [FiniteDimensional 𝕜 EM] [FiniteDimensional 𝕜 F]
+    (hfin : Module.finrank 𝕜 EM = Module.finrank 𝕜 F) {b : M → B} {s : ∀ y, E (b y)}
+    (hs : Continuous fun y ↦ (⟨b y, s y⟩ : TotalSpace F E))
+    (hsd : ∀ z, s z = 0 →
+      MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (trivializationAt F E (b z) ⟨b y, s y⟩).2) z)
+    (hreg : ∀ z, s z = 0 → Surjective (sectionLinearization (F := F) I b s z)) :
+    {x | s x = 0}.Finite :=
+  finite_setOf_eq_zero_of_coe_eq_sectionLinearization hs hsd fun z hz ↦
+    exists_continuousLinearEquiv_eq_sectionLinearization_of_surjective hfin (hreg z hz)
 
 end Derivative
 
@@ -307,6 +341,51 @@ theorem sectionLinearization_prod
     ContinuousLinearMap.comp_apply,
     Trivialization.symmL_apply _ (mem_baseSet_trivializationAt _ _ _),
     Trivialization.symmL_apply _ (mem_baseSet_trivializationAt _ _ _)]
+
+/-- **The linearization of a section composed with a field of linear maps, at a zero.** Let
+`Φ y : E₁ (b y) →L[𝕜] E₂ (b y)` be a field of continuous linear maps along `b`, continuous at `x`
+as a section of the bundle of continuous linear maps from `E₁` to `E₂`, and let `t` be a section
+of `E₁` along `b` that vanishes at `x` and whose fibre coordinate in the preferred trivialization
+at `b x` is differentiable at `x`. Then the linearization at `x` of the section `y ↦ Φ y (t y)`
+of `E₂` is `Φ x` composed with the linearization of `t` at `x`. -/
+theorem sectionLinearization_clm_apply_of_eq_zero
+    [∀ a, IsTopologicalAddGroup (E₂ a)] [∀ a, ContinuousSMul 𝕜 (E₂ a)]
+    {Φ : ∀ y, E₁ (b y) →L[𝕜] E₂ (b y)} {t : ∀ y, E₁ (b y)}
+    (hΦ : ContinuousAt (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂)
+      (E := fun a ↦ E₁ a →L[𝕜] E₂ a) (b y) (Φ y)) x)
+    (ht : MDifferentiableAt IM 𝓘(𝕜, F₁)
+      (fun y ↦ (trivializationAt F₁ E₁ (b x) ⟨b y, t y⟩).2) x)
+    (hx : t x = 0) :
+    sectionLinearization (F := F₂) IM b (fun y ↦ Φ y (t y)) x =
+      (Φ x).comp (sectionLinearization (F := F₁) IM b t x) := by
+  have h₁ := mem_baseSet_trivializationAt F₁ E₁ (b x)
+  have h₂ := mem_baseSet_trivializationAt F₂ E₂ (b x)
+  have hb : ContinuousAt b x := ((continuousAt_hom_bundle (RingHom.id 𝕜) _).1 hΦ).1
+  -- Read in the trivializations at `b x`, the section `y ↦ Φ y (t y)` is `Φ` in coordinates,
+  -- which is continuous at `x`, applied to `t` in coordinates, which vanishes at `x`.
+  have hc : ContinuousAt (fun y ↦ ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂
+      (b x) (b y) (b x) (b y) (Φ y)) x :=
+    ((continuousAt_hom_bundle (RingHom.id 𝕜) _).1 hΦ).2
+  have ht0 : (trivializationAt F₁ E₁ (b x) ⟨b x, t x⟩).2 = 0 := by
+    rw [hx]
+    exact congrArg Prod.snd ((trivializationAt F₁ E₁ (b x)).zeroSection 𝕜 h₁)
+  have hf : (fun y ↦ ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ (b x) (b y) (b x) (b y)
+      (Φ y) ((trivializationAt F₁ E₁ (b x) ⟨b y, t y⟩).2)) =ᶠ[𝓝 x]
+      fun y ↦ (trivializationAt F₂ E₂ (b x) ⟨b y, Φ y (t y)⟩).2 := by
+    filter_upwards [hb.eventually_mem_baseSet_trivializationAt F₁ E₁,
+      hb.eventually_mem_baseSet_trivializationAt F₂ E₂] with y hy₁ hy₂
+    rw [ContinuousLinearMap.inCoordinates_eq hy₁ hy₂]
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      Trivialization.continuousLinearEquivAt_apply,
+      Trivialization.continuousLinearEquivAt_symm_apply, Trivialization.symm_apply_apply_mk _ hy₁]
+  rw [sectionLinearization_def, sectionLinearization_def,
+    mvfderiv_eq_comp_of_eventuallyEq_clm_apply hf hc ht ht0]
+  ext v
+  rw [ContinuousLinearMap.inCoordinates_eq h₁ h₂]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    Trivialization.continuousLinearEquivAt_apply, Trivialization.continuousLinearEquivAt_symm_apply,
+    Trivialization.symmL_apply _ h₁, Trivialization.symmL_apply _ h₂,
+    Trivialization.symm_apply_apply_mk _ h₂]
 
 end TauCeti
 
