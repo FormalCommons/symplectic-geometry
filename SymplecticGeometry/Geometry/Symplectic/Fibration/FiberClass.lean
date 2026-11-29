@@ -151,26 +151,22 @@ theorem IsSymplectic.deRhamCohomology_map_parallelTransportInDiffeomorph_eq
     deRhamCohomology.map
         (hD.parallelTransportInDiffeomorph (A.trivAt b₀) (A.trivAt b) γ₁ 0 1 le_top
           (hA.contMDiff_proj.of_le (by simp)) hfp (hγ₁.of_le (by simp))
-          (hA.contMDiffOn_trivAt b₀) (hA.contMDiffOn_trivAt_symm b₀) (hA.contMDiffOn_trivAt b)
-          (hA.contMDiffOn_trivAt_symm b) hs₁ ht₁)
+          (hA.isContMDiff_trivAt b₀) (hA.isContMDiff_trivAt b) hs₁ ht₁)
         (Diffeomorph.contMDiff _) k =
       deRhamCohomology.map
         (hD.parallelTransportInDiffeomorph (A.trivAt b₀) (A.trivAt b) γ₂ 0 1 le_top
           (hA.contMDiff_proj.of_le (by simp)) hfp (hγ₂.of_le (by simp))
-          (hA.contMDiffOn_trivAt b₀) (hA.contMDiffOn_trivAt_symm b₀) (hA.contMDiffOn_trivAt b)
-          (hA.contMDiffOn_trivAt_symm b) hs₂ ht₂)
+          (hA.isContMDiff_trivAt b₀) (hA.isContMDiff_trivAt b) hs₂ ht₂)
         (Diffeomorph.contMDiff _) k := by
   have hf : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj := hA.contMDiff_proj.of_le (by simp)
   set e₀ := A.trivAt b₀
   set e := A.trivAt b
   set T₁ := hD.parallelTransportInDiffeomorph e₀ e γ₁ 0 1 le_top
-    (hA.contMDiff_proj.of_le (by simp)) hfp (hγ₁.of_le (by simp)) (hA.contMDiffOn_trivAt b₀)
-    (hA.contMDiffOn_trivAt_symm b₀) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
-    hs₁ ht₁
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hγ₁.of_le (by simp)) (hA.isContMDiff_trivAt b₀)
+    (hA.isContMDiff_trivAt b) hs₁ ht₁
   set T₂ := hD.parallelTransportInDiffeomorph e₀ e γ₂ 0 1 le_top
-    (hA.contMDiff_proj.of_le (by simp)) hfp (hγ₂.of_le (by simp)) (hA.contMDiffOn_trivAt b₀)
-    (hA.contMDiffOn_trivAt_symm b₀) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
-    hs₂ ht₂
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hγ₂.of_le (by simp)) (hA.isContMDiff_trivAt b₀)
+    (hA.isContMDiff_trivAt b) hs₂ ht₂
   -- The loop of the two paths, and its holonomy read in `e₀`.
   obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ := hD.exists_periodic_parallelTransport_eq le_top hf hfp le_rfl
     hγ₁ hγ₂ h₀ h₁
@@ -211,8 +207,7 @@ def IsSymplectic.fiberClass {hD : IsEhresmannConnection IM IB ∞ proj D}
     deRhamCohomology.map
       (hD.parallelTransportInDiffeomorph (A.trivAt p) (A.trivAt b₀) hγ.choose 0 1 le_top
         (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.choose_spec.1.of_le (by simp))
-        (hA.contMDiffOn_trivAt p) (hA.contMDiffOn_trivAt_symm p) (hA.contMDiffOn_trivAt b₀)
-        (hA.contMDiffOn_trivAt_symm b₀) (by rw [hγ.choose_spec.2.1]; exact hb)
+        (hA.isContMDiff_trivAt p) (hA.isContMDiff_trivAt b₀) (by rw [hγ.choose_spec.2.1]; exact hb)
         (by rw [hγ.choose_spec.2.2]; exact A.mem_baseSet_trivAt b₀))
       (Diffeomorph.contMDiff _) k c
   else 0
@@ -227,8 +222,8 @@ theorem IsSymplectic.fiberClass_def {hD : IsEhresmannConnection IM IB ∞ proj D
         deRhamCohomology.map
           (hD.parallelTransportInDiffeomorph (A.trivAt p) (A.trivAt b₀) hγ.choose 0 1 le_top
             (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.choose_spec.1.of_le (by simp))
-            (hA.contMDiffOn_trivAt p) (hA.contMDiffOn_trivAt_symm p) (hA.contMDiffOn_trivAt b₀)
-            (hA.contMDiffOn_trivAt_symm b₀) (by rw [hγ.choose_spec.2.1]; exact hb)
+            (hA.isContMDiff_trivAt p) (hA.isContMDiff_trivAt b₀)
+            (by rw [hγ.choose_spec.2.1]; exact hb)
             (by rw [hγ.choose_spec.2.2]; exact A.mem_baseSet_trivAt b₀))
           (Diffeomorph.contMDiff _) k c
       else 0 :=
@@ -249,8 +244,8 @@ theorem IsSymplectic.fiberClass_eq (h : hD.IsSymplectic A σ) (hfp : IsProperMap
       deRhamCohomology.map
         (hD.parallelTransportInDiffeomorph (A.trivAt p) (A.trivAt b₀) γ 0 1 le_top
           (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp))
-          (hA.contMDiffOn_trivAt p) (hA.contMDiffOn_trivAt_symm p) (hA.contMDiffOn_trivAt b₀)
-          (hA.contMDiffOn_trivAt_symm b₀) (h₀ ▸ hb) (h₁ ▸ A.mem_baseSet_trivAt b₀))
+          (hA.isContMDiff_trivAt p) (hA.isContMDiff_trivAt b₀) (h₀ ▸ hb)
+          (h₁ ▸ A.mem_baseSet_trivAt b₀))
         (Diffeomorph.contMDiff _) k c := by
   have hex : ∃ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ γ 0 = b ∧ γ 1 = b₀ := ⟨γ, hγ, h₀, h₁⟩
   simp only [fiberClass_def, hex, ↓reduceDIte]
@@ -336,12 +331,11 @@ theorem IsSymplectic.eventually_fiberClass_eq (h : hD.IsSymplectic A σ) (hfp : 
   have hη₁ : η 1 = b := h₀ _ (by norm_num)
   have hηe : MapsTo η (uIcc 0 1) (A.trivAt p).baseSet := fun t _ ↦ hγe _
   set Tη := hD.parallelTransportInDiffeomorph (A.trivAt p) (A.trivAt p) η 0 1 le_top
-    (hA.contMDiff_proj.of_le (by simp)) hfp (hη.of_le (by simp)) (hA.contMDiffOn_trivAt p)
-    (hA.contMDiffOn_trivAt_symm p) (hA.contMDiffOn_trivAt p) (hA.contMDiffOn_trivAt_symm p)
-    (hηe left_mem_uIcc) (hηe right_mem_uIcc) with hTη
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hη.of_le (by simp)) (hA.isContMDiff_trivAt p)
+    (hA.isContMDiff_trivAt p) (hηe left_mem_uIcc) (hηe right_mem_uIcc) with hTη
   have hid : deRhamCohomology.map Tη Tη.contMDiff k = LinearMap.id :=
     hD.deRhamCohomology_map_parallelTransportInDiffeomorph_eq_id _ η 0 1 hA.contMDiff_proj hfp
-      hη (hA.contMDiffOn_trivAt p) (hA.contMDiffOn_trivAt_symm p) hηe k
+      hη (hA.isContMDiff_trivAt p) hηe k
   -- Join `η` to a curve `δ` from `b` to `b₀`: transport along the result is the composite.
   obtain ⟨δ, hδ, hδ0, hδ1⟩ := hex
   have h₀ : curveConcat (η ∘ Real.smoothTransition) (δ ∘ Real.smoothTransition) 0 = b' := by
@@ -511,8 +505,7 @@ theorem mk_mpullback_eq {γ : ℝ → B} {Φ : ℝ × F → M}
   set ψ := hΦ.transportBack hD hfp hA hγ
   have hψ : (⇑(hD.parallelTransportInDiffeomorph (A.trivAt (γ t)) (A.trivAt (γ 0)) (γ ∘ φ) 0 1
       le_top (hA.contMDiff_proj.of_le (by simp)) hfp (hγφ.of_le (by simp))
-      (hA.contMDiffOn_trivAt _) (hA.contMDiffOn_trivAt_symm _) (hA.contMDiffOn_trivAt (γ 0))
-      (hA.contMDiffOn_trivAt_symm (γ 0)) (by simpa [φ] using hb)
+      (hA.isContMDiff_trivAt _) (hA.isContMDiff_trivAt (γ 0)) (by simpa [φ] using hb)
       (by simpa [φ] using A.mem_baseSet_trivAt (γ 0))) ∘ ⇑g) = ⇑(ψ t) := funext fun w ↦ by
     rw [comp_apply, IsEhresmannConnection.coe_parallelTransportInDiffeomorph,
       hD.parallelTransportIn_comp le_top (hA.contMDiff_proj.of_le (by simp)) hfp
