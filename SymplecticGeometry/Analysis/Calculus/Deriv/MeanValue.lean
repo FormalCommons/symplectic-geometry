@@ -36,9 +36,15 @@ is nondecreasing (`monotone_of_eqOn_Iic_of_monotone_deriv`), hence at least `c` 
 (`le_of_eqOn_Iic_of_monotone_deriv`): its derivative vanishes below `a`, so by monotonicity it is
 nonnegative everywhere, and Mathlib's `monotone_of_deriv_nonneg` applies.
 
+If `f` and `g` are continuous on a convex set `D ⊆ ℝ` and differentiable on its interior, where
+the slope of `g` is at most that of `f`, then `f - g` is monotone on `D`
+(`monotoneOn_sub_of_deriv_le`), by Mathlib's `monotoneOn_of_deriv_nonneg`.
+
 A real function, continuous on `[a, ∞)` and differentiable on `(a, ∞)` with derivative at least
 `C` there, is at least `f a + C (x - a)` at every `x ≥ a` (`add_mul_sub_le_of_le_deriv_Ioi`), by
-Mathlib's `Convex.mul_sub_le_image_sub_of_le_deriv` on `[a, ∞)`.
+Mathlib's `Convex.mul_sub_le_image_sub_of_le_deriv` on `[a, ∞)`. If the slope bound holds only
+on `(x₀, x₁)`, but `f` is nondecreasing on `[x₁, ∞)`, then `f x₀ + m (x₁ - x₀) ≤ f x` at every
+`x ≥ x₁` (`add_mul_sub_le_of_le_deriv_of_monotoneOn`).
 
 A function `f : ℝ → ℝ`, nonnegative on `[a, b]`, whose derivative there is at most `2 * K * √f`,
 with `0 ≤ K`, has a square root that grows on `[a, b]` at most like `K` times the elapsed time
@@ -128,6 +134,18 @@ theorem le_of_eqOn_Iic_of_monotone_deriv {f : ℝ → ℝ} {a c : ℝ} (hf : Dif
   · exact (hfa (mem_Iic.2 hx)).ge
   · simpa [hfa (mem_Iic.2 le_rfl)] using monotone_of_eqOn_Iic_of_monotone_deriv hf hfa hdf hx
 
+/-- If `f g : ℝ → ℝ` are continuous on a convex set `D ⊆ ℝ` and differentiable on its interior,
+with `deriv g x ≤ deriv f x` there, then `f - g` is monotone on `D`. -/
+theorem monotoneOn_sub_of_deriv_le {D : Set ℝ} (hD : Convex ℝ D) {f g : ℝ → ℝ}
+    (hf : ContinuousOn f D) (hf' : DifferentiableOn ℝ f (interior D))
+    (hg : ContinuousOn g D) (hg' : DifferentiableOn ℝ g (interior D))
+    (hfg : ∀ x ∈ interior D, deriv g x ≤ deriv f x) :
+    MonotoneOn (fun x ↦ f x - g x) D :=
+  monotoneOn_of_deriv_nonneg hD (hf.sub hg) (hf'.sub hg') fun x hx ↦ by
+    have hx' := isOpen_interior.mem_nhds hx
+    rw [deriv_fun_sub (hf'.differentiableAt hx') (hg'.differentiableAt hx')]
+    exact sub_nonneg.2 (hfg x hx)
+
 open Set in
 /-- A function `f : ℝ → ℝ`, continuous on `[a, ∞)` and differentiable on `(a, ∞)` with slope at
 least `C` there, lies above the line of slope `C` through `(a, f a)` on `[a, ∞)`:
@@ -138,6 +156,18 @@ theorem add_mul_sub_le_of_le_deriv_Ioi {f : ℝ → ℝ} {a C x : ℝ} (hf : Con
   have := (convex_Ici a).mul_sub_le_image_sub_of_le_deriv hf (by rwa [interior_Ici])
     (fun y hy ↦ hC y (by rwa [interior_Ici] at hy)) a self_mem_Ici x hx hx
   linarith
+
+open Set in
+/-- A function `f : ℝ → ℝ`, continuous on `[x₀, x₁]` with slope at least `m` on `(x₀, x₁)`, and
+nondecreasing on `[x₁, ∞)`, is at least `f x₀ + m (x₁ - x₀)` at every `x ≥ x₁`. -/
+theorem add_mul_sub_le_of_le_deriv_of_monotoneOn {f : ℝ → ℝ} {x₀ x₁ m x : ℝ} (hx₁ : x₀ ≤ x₁)
+    (hf : ContinuousOn f (Icc x₀ x₁)) (hd : DifferentiableOn ℝ f (Ioo x₀ x₁))
+    (hf' : ∀ y ∈ Ioo x₀ x₁, m ≤ deriv f y) (hmono : MonotoneOn f (Ici x₁)) (hx : x₁ ≤ x) :
+    f x₀ + m * (x₁ - x₀) ≤ f x := by
+  have := (convex_Icc x₀ x₁).mul_sub_le_image_sub_of_le_deriv hf (by rwa [interior_Icc])
+    (fun y hy ↦ hf' y (by rwa [interior_Icc] at hy)) x₀ (left_mem_Icc.2 hx₁) x₁
+    (right_mem_Icc.2 hx₁) hx₁
+  linarith [hmono self_mem_Ici hx hx]
 
 open Set in
 /-- If `f : ℝ → ℝ` is nonnegative on `[a, b]`, has a derivative `f' s` at every `s ∈ [a, b]`,

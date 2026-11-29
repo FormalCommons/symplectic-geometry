@@ -11,6 +11,7 @@ public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.Morse.Index
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import TauCeti.Geometry.Manifold.VectorField.Regularity
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
@@ -111,8 +112,9 @@ needed for this; at a nondegenerate critical point, the invertibility of the Hes
 Morse index are read off `f ∘ e.symm` by
 `TauCeti.isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas`, the
 case `𝓘(ℝ, E)` of Tau Ceti's `isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas`,
-and by Tau Ceti's `manifoldMorseIndex_eq_morseIndex_of_mem_maximalAtlas`, so that the argument
-runs in `e` itself, with no change of chart for `A` or `B`. There `B` is symmetric, as
+and by `TauCeti.manifoldMorseIndex_modelWithCornersSelf_eq_morseIndex_of_mem_maximalAtlas`, the
+same case of Tau Ceti's `manifoldMorseIndex_eq_morseIndex_of_mem_maximalAtlas`, so that the
+argument runs in `e` itself, with no change of chart for `A` or `B`. There `B` is symmetric, as
 `f ∘ e.symm` is `C²` at `e p`
 (`IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas`).
 
@@ -228,10 +230,9 @@ theorem exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas 
   set B := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)
   obtain ⟨κ, hκ, hev⟩ := hX.exists_pos_eventually_mul_norm_sq_add_sq_le he hpe (Y := Y) rfl
   have hB : HasFDerivAt (fderiv ℝ (f ∘ e.symm)) B (e p) := hf.hasFDerivAt_fderiv le_rfl
-  have hD₀ : fderiv ℝ (f ∘ e.symm) (e p) = 0 := by
-    have h := (mvfderiv_eq_zero_iff_fderiv_comp_extend_symm_eq_zero he₁ hpe).1
+  have hD₀ : fderiv ℝ (f ∘ e.symm) (e p) = 0 :=
+    (mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero he₁ hpe).1
       (mem_criticalPoints.1 hp)
-    rwa [e.extend_modelWithCornersSelf] at h
   -- The inequality at second order, for each `w` with `‖w‖ ≤ 1`.
   have hBw (v w : E) (hw : ‖w‖ ≤ 1) : κ * (‖A v‖ ^ 2 + B v w ^ 2) ≤ B v (A v) :=
     hB.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually hD₀ hA hY₀ (hev w hw) v
@@ -414,10 +415,9 @@ theorem IsGradientLikeAt.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_max
   have he₂ := IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he
   obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hp he hpe hA
   have hB := hp.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas he hpe
-  rw [manifoldMorseIndex_eq_morseIndex_of_mem_maximalAtlas he₂ hpe hp.contMDiffAt
-      (mem_criticalPoints.1 hp.mem_criticalPoints), e.extend_modelWithCornersSelf,
-    OpenPartialHomeomorph.coe_toPartialEquiv, OpenPartialHomeomorph.coe_toPartialEquiv_symm,
-    morseIndex_def, hessianQuadraticForm_def,
+  rw [manifoldMorseIndex_modelWithCornersSelf_eq_morseIndex_of_mem_maximalAtlas he₂ hpe
+      hp.contMDiffAt (mem_criticalPoints.1 hp.mem_criticalPoints), morseIndex_def,
+    hessianQuadraticForm_def,
     ContinuousLinearMap.sigNeg_toQuadraticMap_eq_finrank_stableSubspace hB hc hcB]
 
 /-- **The stable dimension of the linearization is the Morse index.** Let `X` be gradient-like
