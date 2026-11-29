@@ -440,16 +440,16 @@ About 900 lines over three issues.
   along a section, with `verticalChernNumber_modEq_of_diffeomorph`,
   `even_verticalChernNumber_prod` and
   `verticalChernNumber_poleSection` ($=\pm e(P)$).
-- The milestone,
-  `nonempty_diffeomorph_prod_or_ruledSurface_and_associated_iff_even`:
-  for every oriented $S^2$-bundle over `S`, it is isomorphic over `S` to
-  exactly one of `Prod.fst` and `ruledSurface S`; and for every
-  Hermitian line bundle `V` over `S`,
+- The milestone, in two theorems.
+  `exists_diffeomorph_prod_xor_ruledSurface`: every oriented
+  $S^2$-bundle over `S` is isomorphic over `S` to exactly one of
+  `Prod.fst` and `ruledSurface S`; its docstring ends with "Milestone:
+  *Classification of oriented 2-sphere bundles over surfaces*."
+  `exists_diffeomorph_prod_iff_even_chernNumber`: for every Hermitian
+  line bundle `V` over `S`,
   `TauCeti.AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ)` is
   isomorphic over `S` to the product exactly when its Chern number is
-  even. Its docstring ends with "Milestone: *Classification of oriented
-  2-sphere bundles over surfaces*." The issue splits the statement into
-  named conjuncts if one theorem reads badly.
+  even.
 
 About 500 lines.
 

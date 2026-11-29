@@ -9,6 +9,7 @@ public import Mathlib.Topology.FiberBundle.Basic
 public import Mathlib.Topology.Sets.OpenCover
 public import TauCeti.Topology.FiberBundle.MapFiber
 import TauCeti.Topology.FiberBundle.Proper
+import TauCeti.Topology.FiberBundle.Separation
 public import SymplecticGeometry.Topology.FiberBundle.Trivialization
 public import TauCeti.Topology.FiberBundle.Trivialization
 
@@ -73,6 +74,10 @@ is trivial when it is isomorphic to `Prod.fst` with this atlas.
   fibre is surjective; the analogue of Mathlib's `FiberBundle.surjective_proj`.
 * `TauCeti.MapFiber.Atlas.continuous_proj`: the projection of an atlas is continuous; the
   analogue of Mathlib's `FiberBundle.continuous_proj`.
+* `TauCeti.MapFiber.Atlas.t2Space`: the total space of an atlas is Hausdorff when its base and
+  model fibre are: Tau Ceti's instance `TauCeti.FiberBundle.t2Space_totalSpace` for the fibre
+  bundle `TauCeti.MapFiber.Atlas.fiberBundle`, transported to `Z` along Tau Ceti's
+  `TauCeti.MapFiber.totalSpaceHomeomorph`.
 * `TauCeti.MapFiber.Atlas.compactSpace_base` and `TauCeti.MapFiber.Atlas.connectedSpace_base`: the
   base of an atlas with a nonempty model fibre is compact, or connected, when its total space is.
 * `TauCeti.MapFiber.Atlas.isProperMap_proj`: the projection of an atlas with a compact model
@@ -299,6 +304,12 @@ include A in
 continuous on its open source; the analogue of Mathlib's `FiberBundle.continuous_proj`. -/
 theorem continuous_proj : Continuous proj :=
   continuous_of_forall_exists_trivialization fun b ↦ ⟨A.trivAt b, A.mem_baseSet_trivAt b⟩
+
+include A in
+/-- The total space of an atlas is Hausdorff when its base and its model fibre are. -/
+theorem t2Space [T2Space B] [T2Space F] : T2Space Z :=
+  letI := A.fiberBundle
+  (MapFiber.totalSpaceHomeomorph F proj).symm.isEmbedding.t2Space
 
 include A in
 /-- If the total space of an atlas with a nonempty model fibre is compact, then so is the base,
