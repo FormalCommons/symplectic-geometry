@@ -45,16 +45,28 @@ smoothness `Bundle.Trivialization.contMDiffOn_transFiberwiseHomeomorph` gives, a
 changes with the charts of `A` are those of `e` composed with `(g x)⁻¹`, so they stay in `K`.
 This is how a trivialization is corrected over a handle so that it matches another one.
 
+Finally, the base set of such a trivialization over a neighbourhood of a closed set `S` can be
+enlarged to contain any finitely many more points. Near a point `x` outside `S`, take a closed
+neighbourhood `C` of `x` that misses `S` and lies in the base set of the chart `A.trivAt x`; the
+old trivialization restricted to the complement of `C` and the chart restricted to the interior
+of `C` have disjoint base sets, and `Bundle.Trivialization.disjointUnion` glues them. This is the
+step of the handle induction at the local minima (Milnor's cell of index `0`): the sublevel set
+`{f ≤ c - ε} \ ⋃ i, D i` is closed and does not contain the minima of `f` at level `c`.
+
 ## Main results
 
 * `SymplecticGeometry.exists_trivialization_sublevel_diff`: the band step.
 * `SymplecticGeometry.exists_trivialization_twist`: twisting a trivialization by a smooth family
   of elements of the structure group.
+* `SymplecticGeometry.exists_trivialization_insert`,
+  `SymplecticGeometry.exists_trivialization_union_of_finite`: adding one point, or finitely many,
+  to the base set of such a trivialization over a neighbourhood of a closed set; the index-`0`
+  step.
 
 ## References
 
 * J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
-  §3 (Theorem 3.1).
+  §3 (Theorems 3.1 and 3.2).
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   §6.2, where sphere bundles over surfaces are classified.
 -/
@@ -167,6 +179,75 @@ theorem exists_trivialization_twist (e : Trivialization Z p)
     refine ⟨k * (g x)⁻¹, K.mul_mem hk (K.inv_mem (g x).property), funext fun v ↦ ?_⟩
     rw [Trivialization.coordChange_transFiberwiseHomeomorph_left e hU Φ hΦ1 _ hx, hΦ_symm, ← hk',
       Diffeomorph.mul_apply, Subgroup.coe_inv]
+
+section Points
+
+/-- **Adding a point to the base set of a trivialization.** Let `p` have a smooth atlas `A` with
+structure group `K`, over a regular space `B`, and let `e` be a trivialization of `p` over a set
+containing a closed set `S`, smooth with a smooth inverse and with coordinate changes with the
+charts of `A` in `K`. Then for every point `x` there is a trivialization with the same properties
+over a set containing `S` and `x`. -/
+theorem exists_trivialization_insert [RegularSpace B] (hA : A.IsContMDiff ∞ J IZ I)
+    (hAK : A.HasStructureGroup K) {S : Set B} (hS : IsClosed S) (x : B) (e : Trivialization Z p)
+    (hSe : S ⊆ e.baseSet) (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
+    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (heK : e.CoordChangeMem A K) :
+    ∃ e' : Trivialization Z p, insert x S ⊆ e'.baseSet ∧
+      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
+      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
+      e'.CoordChangeMem A K := by
+  by_cases hx : x ∈ S
+  · exact ⟨e, by rwa [insert_eq_of_mem hx], he, he_symm, heK⟩
+  -- A closed neighbourhood `C` of `x` in the base set of `A.trivAt x` that misses `S`.
+  obtain ⟨C, hCx, hC, hCsub⟩ := exists_mem_nhds_isClosed_subset <|
+    Filter.inter_mem ((A.trivAt x).open_baseSet.mem_nhds (A.mem_baseSet_trivAt x))
+      (hS.isOpen_compl.mem_nhds hx)
+  let e₁ := e.restrOpen Cᶜ hC.isOpen_compl
+  let e₂ := (A.trivAt x).restrOpen (interior C) isOpen_interior
+  have hdisj : Disjoint e₁.baseSet e₂.baseSet := by
+    rw [Trivialization.restrOpen_baseSet, Trivialization.restrOpen_baseSet]
+    exact (disjoint_compl_left.mono_right interior_subset).mono inter_subset_right
+      inter_subset_right
+  refine ⟨e₁.disjointUnion e₂ hdisj, ?_,
+    e₁.contMDiffOn_disjointUnion e₂ hdisj (e.contMDiffOn_restrOpen _ he)
+      ((A.trivAt x).contMDiffOn_restrOpen _ (hA.contMDiffOn_trivAt x)),
+    e₁.contMDiffOn_disjointUnion_symm e₂ hdisj (e.contMDiffOn_restrOpen_symm _ he_symm)
+      ((A.trivAt x).contMDiffOn_restrOpen_symm _ (hA.contMDiffOn_trivAt_symm x)),
+    (heK.restrOpen _).disjointUnion hdisj ((hAK.coordChangeMem_trivAt x).restrOpen _)⟩
+  rw [Trivialization.disjointUnion_baseSet, Trivialization.restrOpen_baseSet,
+    Trivialization.restrOpen_baseSet]
+  rintro y (rfl | hy)
+  · exact Or.inr ⟨A.mem_baseSet_trivAt y, mem_interior_iff_mem_nhds.2 hCx⟩
+  · exact Or.inl ⟨hSe hy, fun hyC ↦ (hCsub hyC).2 hy⟩
+
+/-- **Adding finitely many points to the base set of a trivialization.** Let `p` have a smooth
+atlas `A` with structure group `K`, over a `T₁` regular space `B`, and let `e` be a trivialization
+of `p` over a set containing a closed set `S`, smooth with a smooth inverse and with coordinate
+changes with the charts of `A` in `K`. Then for every finite set `T` there is a trivialization
+with the same properties over a set containing `S ∪ T`.
+
+This is the index-`0` step of the handle induction: for `S = {f ≤ c - ε} \ ⋃ i, D i`, with `f`
+continuous and the `D i` open, and `T` the local minima of `f` at level `c`, the new base set is
+an open neighbourhood of each of these minima. -/
+theorem exists_trivialization_union_of_finite [T1Space B] [RegularSpace B]
+    (hA : A.IsContMDiff ∞ J IZ I) (hAK : A.HasStructureGroup K) {S : Set B} (hS : IsClosed S)
+    {T : Set B} (hT : T.Finite) (e : Trivialization Z p) (hSe : S ⊆ e.baseSet)
+    (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
+    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (heK : e.CoordChangeMem A K) :
+    ∃ e' : Trivialization Z p, S ∪ T ⊆ e'.baseSet ∧
+      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
+      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
+      e'.CoordChangeMem A K := by
+  induction T, hT using Set.Finite.induction_on with
+  | empty => exact ⟨e, by rwa [union_empty], he, he_symm, heK⟩
+  | @insert x T _ hT ih =>
+    obtain ⟨e₁, h₁, he₁, he₁_symm, he₁K⟩ := ih
+    obtain ⟨e₂, h₂, he₂, he₂_symm, he₂K⟩ :=
+      exists_trivialization_insert hA hAK (hS.union hT.isClosed) x e₁ h₁ he₁ he₁_symm he₁K
+    exact ⟨e₂, by rwa [union_insert], he₂, he₂_symm, he₂K⟩
+
+end Points
 
 end SymplecticGeometry
 

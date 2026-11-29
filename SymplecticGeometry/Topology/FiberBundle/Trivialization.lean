@@ -59,6 +59,10 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
   `Bundle.Trivialization.disjointUnion`, which glues two trivializations with disjoint base sets,
   agrees with each of them on its source, and so do its inverse and its coordinate changes; with
   its base set, source and target.
+* `Bundle.Trivialization.restrOpen_source`, `_target`,
+  `Bundle.Trivialization.coordChange_restrOpen_left`, `_right`: the source and target of
+  Mathlib's restriction `Bundle.Trivialization.restrOpen` of a trivialization to an open set of
+  the base, and its coordinate changes, which are those of the trivialization.
 * `Bundle.Trivialization.range_symm_comp_prodMap`: for `φ : U → B` with range in the base set,
   the map `(u, y) ↦ e⁻¹ (φ u, y)` from `U × F` has range `proj ⁻¹' range φ`.
 * `Bundle.Trivialization.isOpenEmbedding_symm_comp_prodMap`: that map is an open embedding when
@@ -483,6 +487,36 @@ theorem coordChange_disjointUnion_right (e₂ : Trivialization F proj) {b : B}
     disjointUnion_symm_apply_of_mem_right e e' H (e'.mem_target.2 hb)]
 
 end disjointUnion
+
+section restrOpen
+
+open Set
+
+variable {B F Z : Type*} [TopologicalSpace B] [TopologicalSpace F] [TopologicalSpace Z]
+  {proj : Z → B} (e : Trivialization F proj) {s : Set B} (hs : IsOpen s)
+
+@[simp]
+theorem restrOpen_source : (e.restrOpen s hs).source = e.source ∩ proj ⁻¹' s := by
+  rw [source_eq, restrOpen_baseSet, preimage_inter, source_eq]
+
+@[simp]
+theorem restrOpen_target : (e.restrOpen s hs).target = e.target ∩ s ×ˢ univ := by
+  rw [target_eq, restrOpen_baseSet, target_eq, prod_inter_prod, inter_univ]
+
+/-- The coordinate change from the restriction of `e` to an open set of the base is that
+from `e`. -/
+theorem coordChange_restrOpen_left (e₂ : Trivialization F proj) (b : B) :
+    (e.restrOpen s hs).coordChange e₂ b = e.coordChange e₂ b := by
+  ext v
+  rw [coordChange, coordChange, coe_restrOpen_symm]
+
+/-- The coordinate change to the restriction of `e` to an open set of the base is that to `e`. -/
+theorem coordChange_restrOpen_right (e₁ : Trivialization F proj) (b : B) :
+    e₁.coordChange (e.restrOpen s hs) b = e₁.coordChange e b := by
+  ext v
+  rw [coordChange, coordChange, coe_restrOpen]
+
+end restrOpen
 
 section symmCompProdMap
 
