@@ -41,7 +41,7 @@ Jacobian.
 
 ## Proof
 
-Shrink `φ` to the coordinate disc `ψ w = φ (w / 2)` (`SymplecticGeometry.CoordinateDisc.comp`),
+Shrink `φ` to the coordinate disc `ψ w = φ (w / 2)` (`SymplecticGeometry.CoordinateDisc.scale`),
 whose image lies in the open unit disc, so that `w ↦ σ (w / 2)` is a frame along `ψ` over the
 whole ball. In it `s` reads `g w = sphereCone u (w / 2)`, so the local index of `s` at `φ 0` is
 the local index of `g` at the origin, for the canonical orientations of the ball and of `ℂ`
@@ -128,17 +128,15 @@ theorem sectionIndex_eq_degree_sphereCone (hn : finrank ℝ E = 2) (hG : finrank
       Circle.degree (u.normalizeToCircle hu).toBasedLoop := by
   -- The coordinate disc `ψ w = φ (w / 2)`, whose image lies in the open unit disc of `φ`.
   have hr : (0 : ℝ) < 1 / 2 := by norm_num
-  have hr2 : ‖(0 : ℂ)‖ + 2 * (1 / 2 : ℝ) ≤ 2 := by norm_num
-  have hmem := add_mul_mem_ball hr hr2
-  set f := affineBall 0 hmem
-  let ψ := φ.comp f (isOpenEmbedding_affineBall 0 hmem hr.ne')
-    (comap_affineBall_complexHomologicalOrientation 0 hmem hr.ne')
-  have hf : ∀ w : ball, (f w : ℂ) = ((1 / 2 : ℝ) : ℂ) * w := fun w ↦ by
-    rw [coe_affineBall_apply, zero_add]
+  have hr1 : (1 / 2 : ℝ) ≤ 1 := by norm_num
+  let ψ := φ.scale (1 / 2) hr hr1
+  let f : ball → ball := fun w ↦ ⟨((1 / 2 : ℝ) : ℂ) * w, ofReal_mul_mem_ball hr.le hr1 w⟩
+  have hf : ∀ w : ball, (f w : ℂ) = ((1 / 2 : ℝ) : ℂ) * w := fun _ ↦ rfl
+  have hfc : Continuous f := by fun_prop
   have hf1 : ∀ w : ball, ‖(f w : ℂ)‖ < 1 := fun w ↦ by
     rw [hf, norm_mul, Complex.norm_real, Real.norm_of_nonneg hr.le]
     linarith [mem_ball_iff.1 w.property]
-  have hψ : ⇑ψ = fun w ↦ φ (f w) := funext fun w ↦ comp_apply _ _ _ _ w
+  have hψ : ⇑ψ = fun w ↦ φ (f w) := funext (φ.scale_apply _ hr hr1)
   have hf0 : f 0 = 0 := by
     ext1
     rw [hf, coe_zero, mul_zero]
@@ -157,7 +155,7 @@ theorem sectionIndex_eq_degree_sphereCone (hn : finrank ℝ E = 2) (hG : finrank
     (hF w).trans (congrArg _ (hf w).symm)
   -- In the frame `w ↦ σ (f w)` along `ψ`, the local index of `s` is the local index of `g`.
   have h3 := sectionIndex_eq_localIndex_of_eq_smul hn hG ψ hψ (σ := fun w ↦ σ (f w))
-    (hσ.comp_continuous (isOpenEmbedding_affineBall 0 hmem hr.ne').continuous hf1)
+    (hσ.comp_continuous hfc hf1)
     (fun w ↦ hσ0 (f w) (hf1 w)) g hs (fun w ↦ (hsσ (f w) (hf1 w)).trans (by rw [hg]))
     ((hF0 _).2 coe_zero) isOpen_univ (mem_univ 0) fun w _ h ↦ Subtype.ext ((hF0 w).1 h)
   rw [hf0] at h3
