@@ -31,7 +31,8 @@ of the two blocks. Since a coordinate projection has operator norm at most one
 bounded by that of the map, and conversely the derivative of the map is bounded by the sum of
 those of its coordinates. Each row `j ↦ w (i, j)` of a point `w` of `EuclideanSpace 𝕜 (κ × ι)`
 has norm at most `‖w‖`. The vector of values of a linear functional at the standard basis
-vectors has the operator norm of the functional, by the Fréchet–Riesz theorem. Last, a vector
+vectors has the operator norm of the functional, by the Fréchet–Riesz theorem. A nonzero vector,
+divided by a coordinate of largest norm, has all coordinates of norm at most one. Last, a vector
 is nonzero exactly when one of its coordinates in an orthonormal basis is nonzero.
 
 ## Main results
@@ -55,6 +56,12 @@ is nonzero exactly when one of its coordinates in an orthonormal basis is nonzer
 * `EuclideanSpace.norm_toLp_apply_mk_le`: `‖(w (i, j))ⱼ‖ ≤ ‖w‖`.
 * `EuclideanSpace.norm_toLp_apply_single`: `‖(W eᵢ)ᵢ‖ = ‖W‖` for a continuous linear functional
   `W`, by Mathlib's `InnerProductSpace.toDual`.
+* `EuclideanSpace.norm_le_sqrt_card_mul_of_norm_apply_le`: coordinates of norm at most `B` give
+  `‖x‖ ≤ √(card ι) * B`.
+* `EuclideanSpace.exists_eq_smul_of_forall_norm_apply_le`,
+  `EuclideanSpace.exists_forall_norm_apply_le_and_eq_smul`: a nonzero vector `v` with a
+  coordinate `k` of largest norm is `v k • u` with `u k = 1` and `‖u j‖ ≤ 1` for every `j`, one
+  chart of the nonzero vectors for each `k`; such a `k` exists, and `‖v‖ ≤ √(card ι) * ‖v k‖`.
 * `OrthonormalBasis.toFinset_setOf_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
   orthonormal basis is nonzero iff `x ≠ 0`.
 -/
@@ -193,6 +200,49 @@ theorem norm_toLp_apply_single {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι] [Dec
   rw [← (InnerProductSpace.toDual 𝕜 (EuclideanSpace 𝕜 ι)).symm.norm_map W, EuclideanSpace.norm_eq,
     EuclideanSpace.norm_eq]
   simp only [hv, RCLike.norm_conj, v]
+
+section largestCoordinate
+
+variable {𝕜 ι : Type*} [RCLike 𝕜]
+
+/-- A vector of `EuclideanSpace 𝕜 ι` whose coordinates all have norm at most `B` has norm at
+most `√(card ι) * B`. -/
+theorem norm_le_sqrt_card_mul_of_norm_apply_le [Fintype ι] {x : EuclideanSpace 𝕜 ι} {B : ℝ}
+    (h : ∀ i, ‖x i‖ ≤ B) : ‖x‖ ≤ √(Fintype.card ι) * B := by
+  rcases isEmpty_or_nonempty ι with hι | _
+  · simp [Subsingleton.elim x 0]
+  refine ((EuclideanSpace.basisFun ι 𝕜).norm_le_card_mul_iSup_norm_inner x).trans ?_
+  gcongr
+  exact ciSup_le fun i ↦ by simpa using h i
+
+/-- The chart of the nonzero vectors at the coordinate `k`: if no coordinate of `v ≠ 0` has
+larger norm than `v k`, then `v = v k • u` for a `u` with `u k = 1` whose coordinates all have
+norm at most one. -/
+theorem exists_eq_smul_of_forall_norm_apply_le {v : EuclideanSpace 𝕜 ι} (hv : v ≠ 0) {k : ι}
+    (hk : ∀ j, ‖v j‖ ≤ ‖v k‖) :
+    ∃ u : EuclideanSpace 𝕜 ι, u k = 1 ∧ (∀ j, ‖u j‖ ≤ 1) ∧ v = v k • u := by
+  have hvk : v k ≠ 0 := by
+    contrapose hv
+    ext j
+    simpa [hv] using hk j
+  refine ⟨(v k)⁻¹ • v, by simp [hvk], fun j ↦ ?_, by simp [smul_smul, hvk]⟩
+  rw [PiLp.smul_apply, smul_eq_mul, norm_mul, norm_inv, inv_mul_le_one₀ (norm_pos_iff.2 hvk)]
+  exact hk j
+
+/-- Normalizing a nonzero vector at a coordinate of largest norm: `v ≠ 0` has a coordinate `k`
+of largest norm, so that `‖v‖ ≤ √(card ι) * ‖v k‖`, and `v = v k • u` for a `u` with `u k = 1`
+whose coordinates all have norm at most one. -/
+theorem exists_forall_norm_apply_le_and_eq_smul [Fintype ι] {v : EuclideanSpace 𝕜 ι}
+    (hv : v ≠ 0) :
+    ∃ k, (∀ j, ‖v j‖ ≤ ‖v k‖) ∧ ‖v‖ ≤ √(Fintype.card ι) * ‖v k‖ ∧
+      ∃ u : EuclideanSpace 𝕜 ι, u k = 1 ∧ (∀ j, ‖u j‖ ≤ 1) ∧ v = v k • u := by
+  rcases isEmpty_or_nonempty ι with hι | hι
+  · exact absurd (PiLp.ext fun j ↦ isEmptyElim j) hv
+  obtain ⟨k, hk⟩ := Finite.exists_max fun j ↦ ‖v j‖
+  exact ⟨k, hk, norm_le_sqrt_card_mul_of_norm_apply_le hk,
+    exists_eq_smul_of_forall_norm_apply_le hv hk⟩
+
+end largestCoordinate
 
 end EuclideanSpace
 
