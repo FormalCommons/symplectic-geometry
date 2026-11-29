@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Geometry.Manifold.ContMDiff.Fract
+import SymplecticGeometry.Algebra.Order.Floor.Ring
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 
 /-!
 # Smooth periodization of curves with equal endpoints
@@ -39,10 +41,8 @@ theorem eqOn_comp_collaredSmoothTransition_fract {X : Type*} {γ : ℝ → X} (h
       (Set.Icc 0 1) := by
   intro t ht
   rcases ht.2.lt_or_eq with h' | rfl
-  · simp only [Function.comp_apply, Int.fract_eq_self.2 ⟨ht.1, h'⟩]
-  · simp only [Function.comp_apply, Int.fract_one,
-      collaredSmoothTransition_eq_zero_of_le (by norm_num : (0 : ℝ) ≤ 1 / 4),
-      collaredSmoothTransition_eq_one_of_ge (by norm_num : (3 / 4 : ℝ) ≤ 1), h]
+  · exact Int.eqOn_comp_fract_Ico (γ ∘ collaredSmoothTransition) ⟨ht.1, h'⟩
+  · simp [h]
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]

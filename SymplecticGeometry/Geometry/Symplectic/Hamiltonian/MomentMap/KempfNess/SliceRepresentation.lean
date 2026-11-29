@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.HolomorphicSlice
-import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stabilizer
+public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stabilizer
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
@@ -84,6 +84,9 @@ read in the chart at `x`, that is, its linearization at the zero `x`
   restriction to `S`.
 * `SymplecticGeometry.IsComplexifiedAction.contMDiff_sliceRepresentation_apply`: it is smooth on
   `Gc₀`.
+* `SymplecticGeometry.IsComplexifiedAction.coe_sliceRepresentation_expI_apply`: for `Gc₀` as a
+  complexification of the identity component of the stabilizer of `x` in `G`, its element
+  `expI l` acts as `exp (J x ∘ A_ξ)`, with `ξ` the image of `l` in the isotropy algebra.
 
 ## References
 
@@ -447,6 +450,37 @@ theorem IsComplexifiedAction.contMDiff_sliceRepresentation_apply [FiniteDimensio
   exact (h.coe_sliceRepresentation_apply g v).trans
     (congrArg (fun L : E' →L[ℝ] E' ↦ L (v : TangentSpace I' x))
       (tangentRepresentation_apply _ (Subgroup.inclusion _ g))).symm
+
+/-- **The representation on the complex orbit normal space on imaginary exponentials.** Let `H₀`
+and `Gc₀` be the identity components of the stabilizers of `x` in `G` and in `Gc`, and give `Gc₀`
+the structure of a complexification of `H₀`
+(`SymplecticGeometry.IsComplexifiedAction.stabilizerComplexification`). For `l` in the Lie algebra
+of `H₀` whose image in the Lie algebra of `G` is the element `ξ` of the isotropy algebra of `x`,
+the element `expI l` of `Gc₀` acts on the complex orbit normal space as `exp (J x ∘ A_ξ)`, where
+`A_ξ` is the linearized isotropy action (`TauCeti.isotropyLinearization`). -/
+theorem IsComplexifiedAction.coe_sliceRepresentation_expI_apply
+    [FiniteDimensional ℝ EC] [T2Space G] [IsTopologicalGroup G] [I.Boundaryless]
+    [IC.Boundaryless] [BoundarylessManifold I' M] :
+    let H₀ := (stabilizer G x).ambientConnectedComponentOfOne
+    let E₀ := (Lie.lieSubalgebraOfSubgroup (I := I) H₀).toSubmodule
+    let dH := Lie.EmbeddedLieSubgroupData.ambientConnectedComponentOfOneStabilizer I G I' x
+    let dK := Lie.EmbeddedLieSubgroupData.ambientConnectedComponentOfOneStabilizer IC Gc I' x
+    let _ := dH.chartedSpace
+    let _ := dK.chartedSpace
+    let _ := dH.lieGroup
+    let _ := dK.lieGroup
+    ∀ (l : GroupLieAlgebra 𝓘(ℝ, E₀) H₀)
+      (ξ : (InfinitesimalAction.fundamental I G I' M).isotropy x),
+      (ξ : GroupLieAlgebra I G) = H₀.subtype.groupLieAlgebraMap 𝓘(ℝ, E₀) I l →
+      ∀ v : complexOrbitNormal I G J x,
+        (h.sliceRepresentation hμ hg hJi hJG hx hK hσG
+            ((h.stabilizerComplexification hμ hg hx).expI l) v : TangentSpace I' x) =
+          NormedSpace.exp (J.toEndomorphism x ∘L isotropyLinearization I' x ξ : E' →L[ℝ] E')
+            (v : TangentSpace I' x) := by
+  intro H₀ E₀ dH dK _ _ _ _ l ξ hξ v
+  obtain ⟨e, he⟩ := exists_equivariant_holomorphic_chart I hJi hJG hK
+  rw [h.coe_sliceRepresentation_apply, h.stabilizerComplexification_expI, ← hξ]
+  exact DFunLike.congr_fun (mfderiv_expI_smul_eq_exp h e he ξ) (v : TangentSpace I' x)
 
 end SymplecticGeometry
 

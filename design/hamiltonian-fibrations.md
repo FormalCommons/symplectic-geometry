@@ -291,7 +291,7 @@ runs over, 2 ⇒ 1 moves to `Geometry/Symplectic/Fibration/HamiltonianAtlas.lean
   symplectic connection whose holonomy in `e₀` around every loop at `b₀` is
   in `hamiltonianGroup` is Hamiltonian. The proof conjugates by transport
   along a path to `b₀` and uses Tau Ceti's
-  `normal_hamiltonianGroup_subgroupOf_diffeomorphStabilizer`.
+  `SmoothForm.mul_mul_inv_mem_hamiltonianGroup`.
 - `IsHamiltonian.exists_reduction` (1 ⇒ 2, Decision 7): a smooth atlas `A'`
   with `A'.HasStructureGroup (hamiltonianGroup σ)` and
   `A.CoordChangeMem A' (diffeomorphStabilizer σ)`, the conjunction that
