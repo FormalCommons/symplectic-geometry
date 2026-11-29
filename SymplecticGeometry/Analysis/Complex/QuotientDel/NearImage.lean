@@ -388,20 +388,13 @@ theorem exists_norm_sub_badParameterMap_le_and_norm_conjWirtingerDeriv_le {A : �
     exact ⟨h₁, h₂⟩
   refine ⟨fun a ↦ ?_, fun g h hgh ↦ ⟨fun z hz w hw θ hu v hv hv' ↦ ?_, fun ε hε hb a x hx ↦ ?_⟩⟩
   · -- `S a` is the preimage under `Φ a` of a product of compact sets
-    have hY : IsCompact {y : EuclideanSpace ℂ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a}) |
-        ∀ i, ‖y i‖ ≤ B} :=
-      Metric.isCompact_of_isClosed_isBounded
-        (by
-          rw [Set.ofPred_forall]
-          exact isClosed_iInter fun i ↦ isClosed_le (by fun_prop) continuous_const)
-        (isBounded_iff_forall_norm_le.2 ⟨_, fun y hy ↦
-          PiLp.norm_le_sqrt_card_mul_of_norm_apply_le hy⟩)
     have hS : S a = Φ a ⁻¹' (closedBall 0 r₀ ×ˢ
         {y : EuclideanSpace ℂ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a}) | ∀ i, ‖y i‖ ≤ B}) := by
       ext x
       simp [S]
     rw [hS]
-    exact (Φ a).toHomeomorph.isCompact_preimage.2 ((isCompact_closedBall 0 r₀).prod hY)
+    exact (Φ a).toHomeomorph.isCompact_preimage.2
+      ((isCompact_closedBall 0 r₀).prod (PiLp.isCompact_setOf_forall_norm_apply_le B))
   · -- the bad parameters
     obtain ⟨a, y, hyB, hwy⟩ := hCN g h hgh z (closedBall_subset_closedBall (min_le_left _ _) hz)
       w hw θ hu v hv hv'
@@ -412,7 +405,7 @@ theorem exists_norm_sub_badParameterMap_le_and_norm_conjWirtingerDeriv_le {A : �
     · rw [ContinuousLinearEquiv.apply_symm_apply, badParameterMap_def]
       exact hwy.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hθ)
   · -- regularity on the thickening
-    obtain ⟨s, ⟨hs₁, hs₂⟩, hxs⟩ := mem_thickening_iff.1 hx
+    obtain ⟨s, ⟨hs₁, -⟩, hxs⟩ := mem_thickening_iff.1 hx
     have hxs' : ‖x - s‖ < min 1 (rR / 2) := by rwa [← dist_eq_norm]
     have hd := hΦ a (x - s)
     rw [map_sub, Prod.fst_sub, Prod.snd_sub] at hd
@@ -420,12 +413,12 @@ theorem exists_norm_sub_badParameterMap_le_and_norm_conjWirtingerDeriv_le {A : �
       rw [mem_closedBall_zero_iff]
       have := norm_le_insert' (Φ a x).1 (Φ a s).1
       linarith [min_le_right rN (rR / 2), min_le_right 1 (rR / 2)]
+    have hΦ₂ (y : EuclideanSpace ℂ ρ) (i) : (Φ a y).2 i = y ((e a).symm (.inr i)) := by
+      simp [Φ, LinearIsometryEquiv.piLpCongrLeft_apply]
     have hp₂ (i) : ‖(Φ a x).2 i‖ ≤ B + 1 := by
-      have := norm_le_insert' ((Φ a x).2 i) ((Φ a s).2 i)
-      have hi : ‖(Φ a x).2 i - (Φ a s).2 i‖ ≤ ‖(Φ a x).2 - (Φ a s).2‖ := by
-        rw [← PiLp.sub_apply]
-        exact PiLp.norm_apply_le _ i
-      linarith [hs₂ i, min_le_left 1 (rR / 2)]
+      rw [hΦ₂]
+      exact (PiLp.norm_apply_lt_of_mem_thickening (fun y hy ↦ hΦ₂ y i ▸ hy.2 i) hx).le.trans
+        (by linarith [min_le_left 1 (rR / 2)])
     obtain ⟨hc, hn, hd'⟩ := hCR g h ε hε hgh hb a (Φ a x) hp₁ hp₂
     refine ⟨hc.comp x ((Φ a).contDiff.restrict_scalars ℝ).contDiffAt,
       hn.trans ((le_max_left _ _).trans

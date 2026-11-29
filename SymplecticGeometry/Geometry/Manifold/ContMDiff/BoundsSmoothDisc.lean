@@ -5,43 +5,62 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
 public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
+public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Disc
+import SymplecticGeometry.Analysis.Complex.Circle
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Arg
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.ExtendOverDisc
 import SymplecticGeometry.Topology.Homotopy.Path
+import SymplecticGeometry.Topology.Path
 
 /-!
-# Null-homotopic smooth loops bound smooth discs
+# Loops that bound smooth discs
 
-A smooth `1`-periodic loop `γ : ℝ → B` in a Hausdorff boundaryless manifold modelled on a
-finite-dimensional real space bounds a smooth disc (`SymplecticGeometry.BoundsSmoothDisc`) as soon
-as it is null-homotopic.
+A loop `γ : ℝ → B` in a manifold *bounds a smooth disc* (`SymplecticGeometry.BoundsSmoothDisc IB γ`)
+when it is the boundary `t ↦ w (exp (2πit))` of a map `w` of the plane that is smooth on the
+closed unit disc. Such a loop is smooth and `1`-periodic, and it is the boundary of a smooth disc
+in the sense of Tau Ceti (`TauCeti.IsSmoothDisc`): `D (s, t) = w ((1 - φ s) + φ s · exp (2πit))`,
+for a smooth profile `φ` from `0` to `1`. Conversely, each loop `t ↦ D (s, t)` of a smooth disc
+`D` bounds a smooth disc, namely `z ↦ D (s · ψ ‖z‖, arg z / 2π)`, where `ψ` vanishes near `0` and
+is `1` at `1`: the map is constant near the origin, where the polar angle is not smooth, and away
+from it smooth by `ContMDiff.contMDiffAt_comp_prodMk_arg`.
 
-The map `z ↦ γ (arg z / 2π)` is smooth away from the origin (`ContMDiff.contMDiffAt_comp_arg`),
-and agrees with `γ` on the unit circle. Its loop on the unit circle being null-homotopic, the
-smooth extension over the disc (`ContMDiffOn.exists_contMDiffOn_ball_eq_of_nullhomotopic`) gives
-a map smooth on the disc of radius `2` that still agrees with `γ` on the unit circle.
+In a Hausdorff boundaryless manifold modelled on a finite-dimensional real space, a smooth
+`1`-periodic loop bounds a smooth disc as soon as it is null-homotopic. The map
+`z ↦ γ (arg z / 2π)` is smooth away from the origin (`ContMDiff.contMDiffAt_comp_arg`), and
+agrees with `γ` on the unit circle. Its loop on the unit circle being null-homotopic, the smooth
+extension over the disc (`ContMDiffOn.exists_contMDiffOn_ball_eq_of_nullhomotopic`) gives a map
+smooth on the disc of radius `2` that still agrees with `γ` on the unit circle.
+
+For the homotopy invariance of a function `f` on smooth loops that is additive and vanishes on
+loops bounding discs, let `γ₃` be `γ₂` run backwards. A loop homotopic to `γ₂`, followed by `γ₃`,
+is null-homotopic, so it bounds a smooth disc and `f` vanishes on it; by additivity,
+`f γ₁ + f γ₃ = 0 = f γ₂ + f γ₃`. The homomorphism on the fundamental group sends a class to the
+value of `f` on a smooth representative (`FundamentalGroup.exists_contMDiff_periodic_rep`), which
+does not depend on the representative by the homotopy invariance, and is multiplicative by
+additivity, since the loop concatenation agrees on `[0, 1]` with `Path.collaredTrans`.
+
+## Main definitions
+
+* `SymplecticGeometry.BoundsSmoothDisc IB γ`: the loop `γ` bounds a smooth disc.
+* `SymplecticGeometry.BoundsSmoothDisc.path`: such a loop, as a based loop `Path (γ 0) (γ 0)`.
+* `SymplecticGeometry.smoothLoopHom`: a function `f` on smooth `1`-periodic loops at `x`, with
+  values in an additive commutative group, that is additive under `SymplecticGeometry.loopConcat`
+  and vanishes on loops that bound a smooth disc, as a homomorphism on the fundamental group at
+  `x`, with `SymplecticGeometry.smoothLoopHom_apply`, its value on the class of a smooth loop.
 
 ## Main results
 
+* `SymplecticGeometry.BoundsSmoothDisc.exists_isSmoothDisc`: a loop that bounds a smooth disc is
+  the boundary of a smooth disc in the sense of Tau Ceti.
+* `SymplecticGeometry.BoundsSmoothDisc.of_isSmoothDisc_slice`: every loop `t ↦ D (s, t)` of a
+  smooth disc `D` bounds a smooth disc.
 * `SymplecticGeometry.boundsSmoothDisc_of_nullhomotopic`: a smooth loop given by a null-homotopic
   map from the circle bounds a smooth disc.
 * `SymplecticGeometry.boundsSmoothDisc_of_homotopic_refl`: a smooth `1`-periodic loop whose based
   loop on `[0, 1]` is homotopic to the constant loop bounds a smooth disc.
-* `SymplecticGeometry.smoothLoop_eq_of_homotopic`: a function `f` on smooth `1`-periodic loops at
-  `x`, with values in an additive commutative group, that is additive under
-  `SymplecticGeometry.loopConcat` and vanishes on loops that bound a smooth disc, takes the same
-  value on loops that are homotopic as based loops.
-* `SymplecticGeometry.smoothLoopHom`: such an `f` as a homomorphism on the fundamental group at
-  `x`, with `SymplecticGeometry.smoothLoopHom_apply`, its value on the class of a smooth loop.
-
-For the homotopy invariance, let `γ₃` be `γ₂` run backwards. A loop homotopic to `γ₂`, followed
-by `γ₃`, is null-homotopic, so it bounds a smooth disc and `f` vanishes on it; by additivity,
-`f γ₁ + f γ₃ = 0 = f γ₂ + f γ₃`. The homomorphism sends a class to the value of `f` on a smooth
-representative (`FundamentalGroup.exists_contMDiff_periodic_rep`), which does not depend on the
-representative by the homotopy invariance, and is multiplicative by additivity, since the loop
-concatenation agrees on `[0, 1]` with `Path.collaredTrans`.
+* `SymplecticGeometry.smoothLoop_eq_of_homotopic`: a function `f` as above takes the same value on
+  loops that are homotopic as based loops.
 
 ## References
 
@@ -55,6 +74,136 @@ open Complex Function
 open scoped Manifold ContDiff Real unitInterval
 
 namespace SymplecticGeometry
+
+section Disc
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+
+variable (IB) in
+/-- A loop `γ : ℝ → B` *bounds a smooth disc* when some map `w` of the complex plane to `B`,
+smooth on the closed unit disc, has `w (exp (2πit)) = γ t` for every `t`. -/
+def BoundsSmoothDisc (γ : ℝ → B) : Prop :=
+  ∃ w : ℂ → B, ContMDiffOn 𝓘(ℝ, ℂ) IB ∞ w (Metric.closedBall 0 1) ∧
+    ∀ t : ℝ, w (Circle.exp (2 * π * t)) = γ t
+
+theorem boundsSmoothDisc_def (γ : ℝ → B) :
+    BoundsSmoothDisc IB γ ↔ ∃ w : ℂ → B, ContMDiffOn 𝓘(ℝ, ℂ) IB ∞ w (Metric.closedBall 0 1) ∧
+      ∀ t : ℝ, w (Circle.exp (2 * π * t)) = γ t :=
+  Iff.rfl
+
+/-- A constant loop bounds a smooth disc. -/
+theorem boundsSmoothDisc_const (b : B) : BoundsSmoothDisc IB fun _ : ℝ ↦ b :=
+  ⟨fun _ ↦ b, contMDiffOn_const, fun _ ↦ rfl⟩
+
+namespace BoundsSmoothDisc
+
+variable {γ : ℝ → B}
+
+/-- A loop that bounds a smooth disc is `1`-periodic. -/
+theorem periodic (h : BoundsSmoothDisc IB γ) : Periodic γ 1 := by
+  obtain ⟨w, -, hw⟩ := h
+  intro t
+  rw [← hw, ← hw, mul_add, mul_one, Circle.exp_add, Circle.exp_two_pi, mul_one]
+
+/-- A loop that bounds a smooth disc ends where it starts. -/
+theorem apply_one (h : BoundsSmoothDisc IB γ) : γ 1 = γ 0 := by
+  simpa using h.periodic 0
+
+/-- A loop that bounds a smooth disc is smooth. -/
+theorem contMDiff (h : BoundsSmoothDisc IB γ) : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ := by
+  obtain ⟨w, hw, hγ⟩ := h
+  have hc : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℂ) ∞ fun t : ℝ ↦ (Circle.exp (2 * π * t) : ℂ) :=
+    (Circle.contDiff_coe_exp.comp (contDiff_const.mul contDiff_id)).contMDiff
+  refine (hw.comp_contMDiff hc fun t ↦ ?_).congr fun t ↦ (hγ t).symm
+  rw [mem_closedBall_zero_iff, Circle.norm_coe]
+
+/-- A loop that bounds a smooth disc is continuous. -/
+theorem continuous (h : BoundsSmoothDisc IB γ) : Continuous γ :=
+  h.contMDiff.continuous
+
+/-- A loop `γ` that bounds a smooth disc, as a loop based at `γ 0` parametrized by the unit
+interval. -/
+def path (h : BoundsSmoothDisc IB γ) : Path (γ 0) (γ 0) :=
+  Path.ofLine h.continuous.continuousOn rfl h.apply_one
+
+@[simp]
+theorem path_apply (h : BoundsSmoothDisc IB γ) (t : unitInterval) : h.path t = γ t :=
+  Path.ofLine_apply _ _ _ t
+
+/-- **A loop that bounds a smooth disc bounds a disc of Tau Ceti.** If `γ` is the boundary of a
+map `w` smooth on the closed unit disc, then `(s, t) ↦ w ((1 - φ s) + φ s · exp (2πit))`, for a
+smooth profile `φ` from `0` to `1`, is a smooth disc bounding `γ` with centre `γ 0`. -/
+theorem exists_isSmoothDisc (h : BoundsSmoothDisc IB γ) :
+    ∃ D : ℝ × ℝ → B, TauCeti.IsSmoothDisc IB h.path D := by
+  obtain ⟨w, hw, hγ⟩ := id h
+  set φ := Real.smoothTransition
+  let c : ℝ × ℝ → ℂ := fun z ↦ (1 - φ z.1 : ℝ) + (φ z.1 : ℝ) * Circle.exp (2 * π * z.2)
+  have hc : ContDiff ℝ ∞ c := by
+    have hφ : ContDiff ℝ ∞ φ := Real.smoothTransition.contDiff (n := ⊤)
+    have hof : ContDiff ℝ ∞ fun t : ℝ ↦ (t : ℂ) := ofRealCLM.contDiff
+    exact (hof.comp (contDiff_const.sub (hφ.comp contDiff_fst))).add
+      ((hof.comp (hφ.comp contDiff_fst)).mul
+        (Circle.contDiff_coe_exp.comp (contDiff_const.mul contDiff_snd)))
+  have hcmem (z : ℝ × ℝ) : c z ∈ Metric.closedBall (0 : ℂ) 1 := by
+    have h0 := Real.smoothTransition.nonneg z.1
+    have h1 := Real.smoothTransition.le_one z.1
+    rw [mem_closedBall_zero_iff]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_mul, Circle.norm_coe, mul_one, Complex.norm_real, Complex.norm_real,
+      Real.norm_of_nonneg (sub_nonneg.2 h1), Real.norm_of_nonneg h0, sub_add_cancel]
+  have hc_one (t : ℝ) : c (1, t) = Circle.exp (2 * π * t) := by
+    simp [c, φ]
+  have hw1 : w 1 = γ 0 := by simpa using hγ 0
+  refine ⟨w ∘ c, ⟨hw.comp_contMDiff hc.contMDiff hcmem, fun z ↦ ?_, fun t ↦ ?_, fun t ↦ ?_,
+    fun s ↦ ?_⟩⟩
+  · simp only [comp_apply, c]
+    rw [mul_add, mul_one, Circle.exp_add, Circle.exp_two_pi, mul_one]
+  · simp [c, φ, hw1]
+  · simp only [comp_apply, hc_one, hγ, path_apply]
+  · simp [c, hw1]
+
+/-- **The slices of a smooth disc bound smooth discs.** For a smooth disc `D` and every `s`, the
+loop `t ↦ D (s, t)` bounds a smooth disc: `z ↦ D (s · ψ ‖z‖, arg z / 2π)`, with `ψ` vanishing
+near `0` and equal to `1` at `1`. -/
+theorem of_isSmoothDisc_slice {x : B} {γ' : Path x x} {D : ℝ × ℝ → B}
+    (hD : TauCeti.IsSmoothDisc IB γ' D) (s : ℝ) : BoundsSmoothDisc IB fun t ↦ D (s, t) := by
+  set ψ : ℝ → ℝ := fun r ↦ Real.smoothTransition (2 * r - 1)
+  have hψ : ContDiff ℝ ∞ ψ := Real.smoothTransition.contDiff.comp (by fun_prop)
+  refine ⟨fun z ↦ D (s * ψ ‖z‖, arg z / (2 * π)),
+    fun z _ ↦ (?_ : ContMDiffAt 𝓘(ℝ, ℂ) IB ∞ _ z).contMDiffWithinAt, fun t ↦ ?_⟩
+  · rcases lt_or_ge ‖z‖ (1 / 2) with hz | hz
+    · -- Near the origin, the map is the centre of the disc.
+      refine (contMDiffAt_const (c := x)).congr_of_eventuallyEq ?_
+      filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds hz] with y hy
+      have : ψ ‖y‖ = 0 := Real.smoothTransition.zero_of_nonpos (by simp at hy; linarith)
+      simp only [this, mul_zero]
+      exact hD.apply_zero_eq _
+    · have hz0 : z ≠ 0 := by rintro rfl; norm_num at hz
+      have hr : ContDiffAt ℝ ∞ (fun y : ℂ ↦ s * ψ ‖y‖) z :=
+        contDiffAt_const.mul (hψ.contDiffAt.comp z (contDiffAt_norm ℝ hz0))
+      -- The disc, as a function of the radius and the angle `2πt`, is `2π`-periodic in the angle.
+      exact ContMDiff.contMDiffAt_comp_prodMk_arg (G := fun q : ℝ × ℝ ↦ D (q.1, q.2 / (2 * π)))
+        (hD.contMDiff.comp (contDiff_fst.prodMk (contDiff_snd.div_const _)).contMDiff)
+        (fun r a ↦ by
+          simpa only [one_mul] using
+            Function.Periodic.div_const (f := fun t ↦ D (r, t))
+              (fun t ↦ hD.apply_add_one (r, t)) (2 * π) a)
+        hr hz0
+  · have : ψ 1 = 1 := Real.smoothTransition.one_of_one_le (by norm_num)
+    simp only [Circle.norm_coe, this, mul_one]
+    exact Periodic.apply_arg_circleExp_div (g := fun t ↦ D (s, t))
+      (fun t ↦ hD.apply_add_one (s, t)) t
+
+end BoundsSmoothDisc
+
+/-- Each loop `t ↦ Δ (s, t)` of a smooth disc `Δ` is smooth. -/
+theorem _root_.TauCeti.IsSmoothDisc.contMDiff_slice {x : B} {γ : Path x x} {Δ : ℝ × ℝ → B}
+    (hΔ : TauCeti.IsSmoothDisc IB γ Δ) (s : ℝ) : ContMDiff 𝓘(ℝ, ℝ) IB ∞ fun t ↦ Δ (s, t) :=
+  hΔ.contMDiff.comp (contDiff_prodMk_right _).contMDiff
+
+end Disc
 
 variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
   {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} [IB.Boundaryless]
