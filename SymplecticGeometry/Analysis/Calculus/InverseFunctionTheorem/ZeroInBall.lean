@@ -42,6 +42,9 @@ approximates `f` by `Df(a)` with the uniform constant `c ρ` on the whole ball, 
   `existsUnique_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq`: the same, for `E`
   and `F` finite-dimensional of the same dimension, where `Df(a)` is onto as soon as it is
   bounded below.
+* `exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq`: in the same setting, a
+  radius `r` that depends only on `c`, `δ` and the radius of the ball where the bounds hold, and
+  serves every such `f` at once; this is the form a family of maps with uniform bounds uses.
 * `eq_of_apply_eq_zero_of_norm_fderiv_sub_le`: the uniqueness alone, without completeness.
 * `SymplecticGeometry.exists_mem_closedBall_eq_zero_of_hasFDerivWithinAt`,
   `SymplecticGeometry.existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt` and their
@@ -310,6 +313,32 @@ theorem existsUnique_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq
   existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt_of_finrank_eq
     (f' := fderiv ℝ f) hEF hc hδ hbelow (fun x hx ↦ (hf x hx).hasFDerivAt.hasFDerivWithinAt) hf'
     hfa hcρ
+
+/-- **A radius of uniqueness that depends only on the constants.** Let `E` and `F` be
+finite-dimensional of the same dimension, and let `R > 0`, `c ≥ 0` and `δ > 0`. There is a
+radius `0 < r ≤ R` such that every `f : E → F` that is differentiable at every point of
+`closedBall a R`, with `‖Df(x) - Df(a)‖ ≤ c ‖x - a‖` there, `δ ‖v‖ ≤ ‖Df(a) v‖` for all `v` and
+`‖f a‖ ≤ δ r / 2`, has a zero `x` with `‖x - a‖ ≤ 2 δ⁻¹ ‖f a‖`, and every zero of `f` in
+`closedBall a r` is `x`. -/
+theorem exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq
+    [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] (hEF : finrank ℝ E = finrank ℝ F)
+    {R c δ : ℝ} (hR : 0 < R) (hc : 0 ≤ c) (hδ : 0 < δ) :
+    ∃ r > 0, r ≤ R ∧ ∀ (f : E → F) (a : E), (∀ v, δ * ‖v‖ ≤ ‖fderiv ℝ f a v‖) →
+      (∀ x ∈ closedBall a R, DifferentiableAt ℝ f x) →
+      (∀ x ∈ closedBall a R, ‖fderiv ℝ f x - fderiv ℝ f a‖ ≤ c * ‖x - a‖) →
+      ‖f a‖ ≤ δ * r / 2 →
+      ∃ x ∈ closedBall a (2 * δ⁻¹ * ‖f a‖), f x = 0 ∧
+        ∀ y ∈ closedBall a r, f y = 0 → y = x := by
+  set r := min R (δ / (c + 1))
+  have hr : 0 < r := lt_min hR (by positivity)
+  have hcr : c * r ≤ δ :=
+    calc c * r ≤ (c + 1) * (δ / (c + 1)) :=
+          mul_le_mul (by linarith) (min_le_right _ _) hr.le (by positivity)
+      _ = δ := by field_simp
+  refine ⟨r, hr, min_le_left _ _, fun f a hbelow hf hf' hfa ↦ ?_⟩
+  have hrR : closedBall a r ⊆ closedBall a R := closedBall_subset_closedBall (min_le_left _ _)
+  exact exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq hEF hc hδ hbelow
+    (fun x hx ↦ hf x (hrR hx)) (fun x hx ↦ hf' x (hrR hx)) hfa hcr
 
 /-- Let `E` and `F` be finite-dimensional of the same dimension, and let `f : E → F` be `C²` on
 the closed unit ball `B = closedBall 0 1`, with second derivative within `B` bounded by `c` on
