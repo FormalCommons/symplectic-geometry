@@ -3098,14 +3098,18 @@ agree (forms pulled back by `Subtype.val`).
 - **Issue 18d** (`Handle/Homotopy/CriticalPoint.lean`; Proposition 12.12,
   hyperbolic case, and Corollary 12.13). The local normal form: for
   `hW : IsWeinsteinStructure ω X f`, `p` a nondegenerate critical point
-  of `f` of index `k`, and a local structure `(ω', X', f')` on an open
-  `U ∋ p` with `p` a nondegenerate critical point of `f'` of value `f p`
-  and index `k`, and `ε > 0`, there is a Weinstein homotopy
+  of `f` of index `k`, the only zero of `X` in an open `U ∋ p`, a local
+  structure `(ω', X', f')` on `U` with `p` a nondegenerate critical point
+  of `f'` of value `f p` and index `k`, the symplectic orientation of
+  `ω'` at `p` being that of `ω` (`ERRATA.md`), and `ε > 0`, there is a
+  Weinstein homotopy
   `(ω t, X t, f t)` starting at `(ω, X, f)`, equal to it off a compact
-  subset of `U`, with `p` the only zero of `X t` in `U` and nondegenerate,
-  ending equal to `(ω', X', f')` near `p`, with the barriers of *Barriers*;
-  if `ω' = ω` on `U` then `ω t = ω`, and if `f' = f` on `U` then
-  `f t = f`. The proof follows the book, with a linear step that 18b
+  subset of `U`, with `p` the only zero of `X t` in `U`,
+  ending equal to `(ω', X', f')` near `p`, with the barriers of *Barriers*.
+  If `ω' = ω` on `U`,
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`
+  gives one with `ω t = ω`, and with `f t = f` if also `f' = f` on
+  `U`. The proof follows the book, with a linear step that 18b
   and 18c do not give. Darboux charts for `ω` and `ω'` at `p` (Tau Ceti's
   `IsSymplectic.exists_standardDarbouxChart`) let the local structure be
   pulled back so that `ω' = ω` is the constant form near `p` in one
@@ -4217,7 +4221,7 @@ same sets. Steps:
    `b` with `rescaledDist I k a b < 2 * ρ₁` lies in the image of that
    ball for `ρ₁` small, by the comparison of distances of
    `RescaledChart.lean` (`IsComparisonRadius`,
-   `norm_le_sqrt_two_mul_rescaledDist_symm`), so `b = a`.
+   `exists_norm_lt_symm_eq_of_rescaledEDist_lt`), so `b = a`.
 5. Finiteness: a set whose distinct points are at rescaled distance at
    least `2 * ρ₁` in a compact `M` is finite, by the counting of
    `SeparatedNet.lean` (`exists_forall_card_le_of_le_rescaledDist`).

@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
-import Mathlib.Analysis.Calculus.FDeriv.WithLp
+import SymplecticGeometry.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 
@@ -144,7 +144,7 @@ theorem eventually_div_eight_le_pairTransversalityQuantity_of_mul_gaussian
     hkz z hz N ((norm_nonneg _).trans (le_max_left _ _)) (max_le hB₁ hB₂)
   have hGd : DifferentiableAt ℝ (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z :=
     (contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero z
-  have hqi (i : Fin 2) : DifferentiableAt ℝ (fun u ↦ q u i) z := (differentiableAt_piLp 2).1 hq i
+  have hqi (i : Fin 2) : DifferentiableAt ℝ (fun u ↦ q u i) z := by fun_prop
   have hs₁ : DifferentiableAt ℝ (D.reading k x fun y ↦ (s y).1) z :=
     ((hqi 0).mul hGd).congr_of_eventuallyEq hf₁
   have hs₂ : DifferentiableAt ℝ (D.reading k x fun y ↦ (s y).2) z :=
