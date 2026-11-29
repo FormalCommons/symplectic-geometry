@@ -71,9 +71,10 @@ over `R`, which holds for the standard leaf as `u < 0`
 `SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left` gives
 the criterion for a shifted gentle bend `x + Q` below the standard leaf
 (`isConvexShapeOverRAt_of_le_of_iteratedDeriv_two_le_one_div_two_mul`, `Curve.lean`);
-`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg` and
-`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_neg` give the sign of the derivative
-in `R` where `g` has nonnegative slope, and in `u` for a family `g u R` with negative slope in `u`.
+`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg` gives the sign of the
+derivative in `R` where `g` has nonnegative slope. The sign of the derivative in `u`, for a
+curve `g u` with negative slope, is `SymplecticGeometry.deriv_smoothedMin_sqrt_sub_div_eight_neg`
+(`CylinderLeaves/NearAxis.lean`) at `s = R²`.
 The proofs below use `SymplecticGeometry.sqrt_sq_sub_div_eight_le`,
 `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_eq_of_le`,
 `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight` and
@@ -233,20 +234,6 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg {w u R : ℝ} {g : ℝ �
   refine le_trans ?_ (min_deriv_le_deriv_smoothedMin hfd.differentiableAt hg)
   rw [hfd.deriv]
   exact le_min (by positivity) hg'
-
-/-- For `u < 0`, where `g · R` is differentiable at `u` with negative derivative, the smoothed
-minimum of the standard leaf `√(R² - u) / 8` and `g u R` is decreasing in `u` at `u`: both
-curves are. -/
-theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_neg {w u R : ℝ} {g : ℝ → ℝ → ℝ} (hu : u < 0)
-    (hg : DifferentiableAt ℝ (g · R) u) (hg' : deriv (g · R) u < 0) :
-    deriv (fun u ↦ smoothedMin w (√(R ^ 2 - u) / 8) (g u R)) u < 0 := by
-  have hpos : 0 < R ^ 2 - u := by nlinarith
-  have hfd : HasDerivAt (fun u ↦ √(R ^ 2 - u) / 8) (-1 / (2 * √(R ^ 2 - u)) / 8) u :=
-    (((hasDerivAt_id u).const_sub (R ^ 2)).sqrt hpos.ne').div_const 8
-  refine (deriv_smoothedMin_le_max hfd.differentiableAt hg).trans_lt ?_
-  rw [hfd.deriv]
-  have : 0 < √(R ^ 2 - u) := sqrt_pos.2 hpos
-  exact max_lt (by rw [neg_div, neg_div]; simp only [Left.neg_neg_iff]; positivity) hg'
 
 /-! ### The leaves just above the bottom one -/
 
