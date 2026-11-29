@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
@@ -64,7 +65,7 @@ bend profile `SymplecticGeometry.exists_bendProfile`.
   `s (R_x - R_p u) ≤ (R_x - 3 R_q) / 2`, when `(x - 3 R_q) / 2 ≤ Q x`, `0 ≤ Q x` and `1 / 2 ≤ s`:
   the difference of the two sides grows with `R`.
 * `SymplecticGeometry.monotoneOn_cylinderProfile_sub`: `P_u - g` is monotone on a convex set
-  where the slope of `g` is at most that of `P_u`.
+  where the slope of `g` is at most that of `P_u` (`monotoneOn_sub_of_deriv_le`).
 * `SymplecticGeometry.deriv_le_deriv_cylinderProfile`: past `R_p u + a`, the slope of `P_u` is at
   least that of `Q`, as `S` reaches its full slope before `C_L + δ`.
 * `SymplecticGeometry.sub_le_cylinderProfile`: when `R_p u = R_q`, `P_u ≥ Q - ε` everywhere, for
@@ -277,10 +278,9 @@ theorem monotoneOn_cylinderProfile_sub {P S g : ℝ → ℝ} {R_p R_s : ℝ} {D 
     (hdg : ∀ x ∈ interior D, deriv g x ≤ deriv P (x - R_p) + deriv S (x - R_s)) :
     MonotoneOn (fun R ↦ P (R - R_p) + S (R - R_s) - g R) D := by
   have hf x := hasDerivAt_cylinderProfile (R_p := R_p) (R_s := R_s) (R := x) (hP _) (hS _)
-  refine monotoneOn_of_hasDerivWithinAt_nonneg hD
-    (fun x hx ↦ (hf x).continuousAt.continuousWithinAt.sub (hg x hx))
-    (fun x hx ↦ ((hf x).sub (hg'.differentiableAt (isOpen_interior.mem_nhds hx)).hasDerivAt)
-      |>.hasDerivWithinAt) fun x hx ↦ sub_nonneg.2 (hdg x hx)
+  exact monotoneOn_sub_of_deriv_le hD (fun x _ ↦ (hf x).continuousAt.continuousWithinAt)
+    (fun x _ ↦ (hf x).differentiableAt.differentiableWithinAt) hg hg' fun x hx ↦
+      (hf x).deriv ▸ hdg x hx
 
 /-- Past `R_p + a`, the slope of the profile `P (R - R_p) + S (R - R_s)` is at least that of `Q`,
 when `P` has slope `s₀` on `[a, ∞)`, `S` has nonnegative slope that is `M₀ - s₀` on `[δ / 5, ∞)`,
@@ -321,13 +321,12 @@ theorem sub_le_cylinderProfile {P S Q : ℝ → ℝ} {a ε R_q R_s : ℝ} (hP : 
   rcases le_total R (R_q + a) with hR | hR
   · linarith [hle R hR, hP0 (R - R_q), hS0 (R - R_s)]
   -- Beyond `R_q + a`, the profile minus `Q` is nondecreasing.
+  have hf : Differentiable ℝ fun R ↦ P (R - R_q) + S (R - R_s) := by fun_prop
   set f := fun R ↦ P (R - R_q) + S (R - R_s)
   have hg : MonotoneOn (fun x ↦ f x - Q x) (Ici (R_q + a)) :=
-    monotoneOn_cylinderProfile_sub hP hS (convex_Ici _) hQ.continuous.continuousOn
-      hQ.differentiableOn fun x hx ↦ by
-        rw [interior_Ici] at hx
-        rw [← (hasDerivAt_cylinderProfile (hP _) (hS _)).deriv]
-        exact hQ' x hx.le
+    monotoneOn_sub_of_deriv_le (convex_Ici _) hf.continuous.continuousOn hf.differentiableOn
+      hQ.continuous.continuousOn hQ.differentiableOn fun x hx ↦
+        hQ' x (by rw [interior_Ici] at hx; exact hx.le)
   have := hg (mem_Ici.2 le_rfl) hR hR
   have h0 : 0 ≤ f (R_q + a) := add_nonneg (hP0 _) (hS0 _)
   simp only [f] at this h0 ⊢
