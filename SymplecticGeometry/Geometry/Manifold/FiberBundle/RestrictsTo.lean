@@ -124,9 +124,9 @@ chain rule, and so take the smoothness of the atlas as a hypothesis.
 
 The glued form is smooth by the library's
 `SmoothPartitionOfUnity.isSmoothForm_sum_finsupport_smul`, each term being smooth by
-`SmoothPartitionOfUnity.isSmoothForm_fun_smul_mpullback`. Its derivative on vertical vectors comes
-from the library's `SmoothPartitionOfUnity.mextDeriv_glueForms_apply_of_mem_ker`, and the
-naturality of the exterior derivative, Tau Ceti's `TauCeti.mpullback_mextDeriv_at`.
+`SmoothPartitionOfUnity.IsSubordinate.isSmoothForm_fun_smul_mpullback`. Its derivative on vertical
+vectors comes from the library's `SmoothPartitionOfUnity.mextDeriv_glueForms_apply_of_mem_ker`, and
+the naturality of the exterior derivative, Tau Ceti's `TauCeti.mpullback_mextDeriv_at`.
 
 ## References
 
@@ -544,9 +544,8 @@ theorem isSmoothForm_glueForm (hA : A.IsContMDiff ∞ IB IF IM)
     {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
     (σ : B → SmoothForm IF F V k) : TauCeti.IsSmoothForm IM ∞ (glueForm A ρ fun i ↦ (σ i).val) :=
   SmoothPartitionOfUnity.isSmoothForm_sum_finsupport_smul hA.contMDiff_proj.continuous fun i ↦
-    SmoothPartitionOfUnity.isSmoothForm_fun_smul_mpullback hρ (fun i ↦ (A.trivAt i).open_baseSet)
-      hA.contMDiff_proj i (fun _ hx ↦ hA.contMDiffAt_snd_trivAt hx) le_rfl (by simp)
-      (σ i).isSmoothForm
+    hρ.isSmoothForm_fun_smul_mpullback (A.trivAt i).open_baseSet hA.contMDiff_proj
+      (fun _ hx ↦ hA.contMDiffAt_snd_trivAt hx) le_rfl (by simp) (σ i).isSmoothForm
 
 section Pullback
 
