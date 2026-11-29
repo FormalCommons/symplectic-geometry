@@ -44,7 +44,9 @@ local estimate is the one that
 `RescaledUnitaryCharts.exists_le_quotientDelTransversalityQuantity_of_flat` turns into a lower
 bound on the transversality quantity. Its constant and its additive `C * k ^ (-1/2)` are absorbed
 into one more power of `log (1 / δ)` (`SymplecticGeometry.exists_pos_forall_mul_div_log_pow_le`
-and `RescaledUnitaryCharts.eventually_mul_rpow_neg_half_le_div_log_pow`).
+and `SymplecticGeometry.eventually_mul_rpow_neg_half_le_div_log_pow`). The proof follows that of
+`RescaledUnitaryCharts.exists_local_correction_del`, with the local estimate and the change of
+chart for the quotient in place of those for `∂ s`.
 
 ## References
 
@@ -63,13 +65,82 @@ namespace RescaledUnitaryCharts
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I ∞ M] [I.Boundaryless] {ι : Type*} [Fintype ι] [DecidableEq ι]
+  [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
   [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+
+/-- A step of `exists_local_correction_quotientDel`: the reading of a section corrected by a
+quadratic peak section near a point `z` of the open unit ball, for `k₀ ≤ k` with
+`1 < k ^ (1 / 6)` and `1 < ρ₀ * √k`. Let `e = complexToRealEuclideanIsometry ι` and let `g₀` be
+the reading of `s` in the chart at `x` divided by the cut-off Gaussian, read through `e`, `C³` at
+`e⁻¹ z` with `3`-jet norm at most `C₁` there. If the `2`-jet norms of `quadraticPerturbation w`
+at `e⁻¹ z` and of the Gaussian at `z` are at most `KQ` and `LG`, then the reading of
+`s - D.quadraticPeakSection k x w` is `C²` at `z` with `2`-jet norm at most
+`4 * (C₁ + KQ) * LG` there, and near `e⁻¹ z` that reading divided by the cut-off Gaussian, read
+through `e`, is `g₀ - quadraticPerturbation w`. -/
+private theorem reading_sub_quadraticPeakSection_near {k : ℕ} (hk : k₀ ≤ k)
+    (hk6 : 1 < (k : ℝ) ^ (1 / 6 : ℝ)) (hkρ : 1 < ρ₀ * √k) (x : M) (s : Π y, PowerBundle P k y)
+    (w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)) {z : StdSpace ι} (hz : ‖z‖ < 1) {C₁ KQ LG : ℝ}
+    (hC : ContDiffAt ℝ 3 ((fun y ↦ D.reading k x s y / peakFunction k y) ∘
+      complexToRealEuclideanIsometry ι) ((complexToRealEuclideanIsometry ι).symm z))
+    (hJ : jetNormAt ℝ 3 ((fun y ↦ D.reading k x s y / peakFunction k y) ∘
+      complexToRealEuclideanIsometry ι) ((complexToRealEuclideanIsometry ι).symm z) ≤ C₁)
+    (hKQ : jetNormAt ℝ 2 (quadraticPerturbation w) ((complexToRealEuclideanIsometry ι).symm z) ≤
+      KQ)
+    (hLG : jetNormAt ℝ 2 (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z ≤ LG) :
+    ContDiffAt ℝ 2 (D.reading k x (s - D.quadraticPeakSection k x w)) z ∧
+      jetNormAt ℝ 2 (D.reading k x (s - D.quadraticPeakSection k x w)) z ≤
+        4 * (C₁ + KQ) * LG ∧
+      (fun v ↦ D.reading k x (s - D.quadraticPeakSection k x w)
+          (complexToRealEuclideanIsometry ι v) /
+          peakFunction k (complexToRealEuclideanIsometry ι v))
+        =ᶠ[𝓝 ((complexToRealEuclideanIsometry ι).symm z)]
+        fun v ↦ ((fun y ↦ D.reading k x s y / peakFunction k y) ∘
+          complexToRealEuclideanIsometry ι) v - quadraticPerturbation w v := by
+  set e := complexToRealEuclideanIsometry ι
+  set g₀ := (fun y ↦ D.reading k x s y / peakFunction k y) ∘ e
+  -- The corrected reading, divided by the Gaussian, read in complex coordinates.
+  set Φ : StdSpace ι → ℂ := (fun v ↦ g₀ v - quadraticPerturbation w v) ∘ e.symm
+  have hev : D.reading k x (s - D.quadraticPeakSection k x w) =ᶠ[𝓝 z]
+      fun y ↦ Φ y * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := by
+    filter_upwards [D.reading_sub_quadraticPeakSection_eventuallyEq hk x s w (by linarith)
+      (by linarith)] with y hy
+    rw [hy]
+    simp [Φ, g₀, e]
+  have hqp : ContDiff ℝ 3 (quadraticPerturbation w) :=
+    (contDiff_quadraticPerturbation w).restrict_scalars ℝ
+  have hΦC : ContDiffAt ℝ 2 Φ z :=
+    ((hC.sub hqp.contDiffAt).of_le (by norm_num)).comp z e.symm.contDiff.contDiffAt
+  have hΦJ : jetNormAt ℝ 2 Φ z ≤ C₁ + KQ := by
+    rw [jetNormAt_comp_linearIsometryEquiv]
+    refine (jetNormAt_sub_le (hC.of_le (by norm_num)) (hqp.contDiffAt.of_le (by norm_num))).trans
+      (add_le_add ((jetNormAt_mono _ _ (by norm_num : (2 : ℕ) ≤ 3)).trans hJ) hKQ)
+  have hGC : ContDiffAt ℝ 2 (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z :=
+    contDiff_ofReal_gaussian.contDiffAt
+  refine ⟨(hΦC.mul hGC).congr_of_eventuallyEq hev, ?_, ?_⟩
+  · rw [jetNormAt_congr_of_eventuallyEq 2 hev]
+    refine (jetNormAt_fun_mul_le hΦC hGC).trans ?_
+    have h0 := jetNormAt_nonneg (𝕜 := ℝ) 2 Φ z
+    calc (2 : ℝ) ^ 2 * jetNormAt ℝ 2 Φ z *
+          jetNormAt ℝ 2 (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z ≤
+          2 ^ 2 * (C₁ + KQ) * LG :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hΦJ (by norm_num)) hLG (jetNormAt_nonneg _ _ _)
+            (mul_nonneg (by norm_num) (h0.trans hΦJ))
+      _ = 4 * (C₁ + KQ) * LG := by norm_num
+  · have h1 := hev.comp_tendsto (e.continuous.tendsto' (e.symm z) z (by simp))
+    have hm : e (e.symm z) ∈ ball (0 : StdSpace ι) ((k : ℝ) ^ (1 / 6 : ℝ)) := by
+      rw [e.apply_symm_apply, mem_ball_zero_iff]
+      linarith
+    filter_upwards [h1, e.continuous.continuousAt.preimage_mem_nhds (isOpen_ball.mem_nhds hm)]
+      with v hv hv1
+    simp only [Function.comp_apply] at hv ⊢
+    rw [hv, peakFunction_eqOn_ball k hv1,
+      mul_div_cancel_right₀ _ (Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne')]
+    simp [Φ, g₀]
 
 /-- **The local correction for `∂` of the pencil quotient.** On a boundaryless manifold, let `J`
 be compatible with `σ`, `ρ₀ > 0`, `ι` nonempty, `ε > 0` and `B : ℝ`. There are `r₁ > 0`, `p > 0`
@@ -79,8 +150,8 @@ and `δ₀ > 0` such that for every `0 < δ < δ₀`, for all large `k`, every c
 at every point of the ball of radius `11 / 10`, some `w` with `‖w‖ ≤ δ` makes the cut-off
 transversality quantity of the pair `(s.1, s.2 - D.quadraticPeakSection k x w)` at least
 `δ / log (1 / δ) ^ p` at every point `(D.chart k x)⁻¹ z` with `‖z‖ ≤ r₁`. -/
-theorem exists_local_correction_quotientDel [Nonempty ι] (hJ : σ.Compatible J) (hρ₀ : 0 < ρ₀)
-    {ε : ℝ} (hε : 0 < ε) (B : ℝ) :
+theorem exists_local_correction_quotientDel [I.Boundaryless] [DecidableEq ι] [Nonempty ι]
+    (hJ : σ.Compatible J) (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 < ε) (B : ℝ) :
     ∃ r₁ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
       ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y × PowerBundle P k y),
         (∀ z ∈ ball (0 : StdSpace ι) (11 / 10),
@@ -223,49 +294,21 @@ theorem exists_local_correction_quotientDel [Nonempty ι] (hJ : σ.Compatible J)
   set s' : Π y, PowerBundle P k y × PowerBundle P k y := fun y ↦ ((s y).1, (s y).2 - Q y)
   have hs'2 : (fun y ↦ (s' y).2) = (fun y ↦ (s y).2) - Q :=
     funext fun y ↦ (Pi.sub_apply (fun y ↦ (s y).2) Q y).symm
-  -- The corrected numerator, divided by the Gaussian, read in complex coordinates.
-  set Φ : StdSpace ι → ℂ := (fun v ↦ g₀ v - quadraticPerturbation w v) ∘ e.symm
-  have hev2 : D.reading k x (fun y ↦ (s' y).2) =ᶠ[𝓝 z]
-      fun y ↦ Φ y * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := by
-    rw [hs'2]
-    filter_upwards [D.reading_sub_quadraticPeakSection_eventuallyEq hk x _ w (by linarith)
-      (by linarith)] with y hy
-    rw [hy]
-    simp [Φ, g₀, f₂, e]
-  have hqp : ContDiff ℝ 3 (quadraticPerturbation w) :=
-    (contDiff_quadraticPerturbation w).restrict_scalars ℝ
   obtain ⟨hg₀C, hg₀J, -⟩ := hq₂ (e.symm z) hez
-  have hΦ' : ContDiffAt ℝ 2 (fun v ↦ g₀ v - quadraticPerturbation w v) (e.symm z) :=
-    (hg₀C.sub hqp.contDiffAt).of_le (by norm_num)
-  have hΦC : ContDiffAt ℝ 2 Φ z := hΦ'.comp z e.symm.contDiff.contDiffAt
-  have hΦJ : jetNormAt ℝ 2 Φ z ≤ C₁ + KQ := by
-    rw [jetNormAt_comp_linearIsometryEquiv]
-    refine (jetNormAt_sub_le (hg₀C.of_le (by norm_num))
-      (hqp.contDiffAt.of_le (by norm_num))).trans ?_
-    refine add_le_add ((jetNormAt_mono _ _ (by norm_num : (2 : ℕ) ≤ 3)).trans hg₀J) ?_
-    refine (hKQ w _ (by rw [mem_closedBall_zero_iff, hzu]; exact hz1)).trans ?_
-    exact mul_le_of_le_one_right hKQ0 (hw.trans hδ1.le)
-  have hGC : ContDiffAt ℝ 2 (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z :=
-    contDiff_ofReal_gaussian.contDiffAt
+  have hKQw : jetNormAt ℝ 2 (quadraticPerturbation w) (e.symm z) ≤ KQ :=
+    (hKQ w _ (by rw [mem_closedBall_zero_iff, hzu]; exact hz1)).trans
+      (mul_le_of_le_one_right hKQ0 (hw.trans hδ1.le))
+  obtain ⟨h₁C, h₁J, hnum⟩ := D.reading_sub_quadraticPeakSection_near hk hk6 hkρ x
+    (fun y ↦ (s y).2) w (by linarith) hg₀C hg₀J hKQw (hLG z (mem_closedBall_zero_iff.2 hz1))
+  rw [← hs'2] at h₁C h₁J hnum
   -- The hypotheses of the change of chart.
   have h₀C : ContDiffAt ℝ 2 (D.reading k x fun y ↦ (s' y).1) z :=
     (hs₁ z hz11).1.of_le (by norm_num)
-  have h₁C : ContDiffAt ℝ 2 (D.reading k x fun y ↦ (s' y).2) z :=
-    (hΦC.mul hGC).congr_of_eventuallyEq hev2
   have hB₀ : jetNormAt ℝ 2 (D.reading k x fun y ↦ (s' y).1) z ≤ max B (4 * (C₁ + KQ) * LG) :=
     ((jetNormAt_mono _ z (by norm_num : (2 : ℕ) ≤ 3)).trans (hs₁ z hz11).2.1).trans
       (le_max_left _ _)
-  have hB₁ : jetNormAt ℝ 2 (D.reading k x fun y ↦ (s' y).2) z ≤ max B (4 * (C₁ + KQ) * LG) := by
-    rw [jetNormAt_congr_of_eventuallyEq 2 hev2]
-    refine ((jetNormAt_fun_mul_le hΦC hGC).trans ?_).trans (le_max_right _ _)
-    have h0 := jetNormAt_nonneg (𝕜 := ℝ) 2 Φ z
-    have hG := hLG z (mem_closedBall_zero_iff.2 hz1)
-    calc (2 : ℝ) ^ 2 * jetNormAt ℝ 2 Φ z *
-          jetNormAt ℝ 2 (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z ≤
-          2 ^ 2 * (C₁ + KQ) * LG :=
-          mul_le_mul (mul_le_mul_of_nonneg_left hΦJ (by norm_num)) hG (jetNormAt_nonneg _ _ _)
-            (mul_nonneg (by norm_num) (h0.trans hΦJ))
-      _ = 4 * (C₁ + KQ) * LG := by norm_num
+  have hB₁ : jetNormAt ℝ 2 (D.reading k x fun y ↦ (s' y).2) z ≤ max B (4 * (C₁ + KQ) * LG) :=
+    h₁J.trans (le_max_right _ _)
   have hc₀ : ε / 10 ≤ ‖D.reading k x (fun y ↦ (s' y).1) z‖ := hf₁ z (by linarith)
   have hG : ∀ᶠ v in 𝓝 (e.symm z), (peakFunction k ∘ e) v ≠ 0 := by
     have hm : e (e.symm z) ∈ ball (0 : StdSpace ι) 1 := by
@@ -275,19 +318,6 @@ theorem exists_local_correction_quotientDel [Nonempty ι] (hJ : σ.Compatible J)
       with v hv
     rw [Function.comp_apply, hpeak _ (mem_ball_zero_iff.1 hv)]
     exact Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne'
-  -- Near `e⁻¹ z`, the divided corrected numerator is `g₀ - quadraticPerturbation w`.
-  have hnum : (fun v ↦ D.reading k x (fun y ↦ (s' y).2) (e v) / (peakFunction k ∘ e) v)
-      =ᶠ[𝓝 (e.symm z)] fun v ↦ g₀ v - quadraticPerturbation w v := by
-    have h1 := hev2.comp_tendsto (e.continuous.tendsto' (e.symm z) z (by simp))
-    have hm : e (e.symm z) ∈ ball (0 : StdSpace ι) 1 := by
-      rw [e.apply_symm_apply, mem_ball_zero_iff]
-      linarith
-    filter_upwards [h1, e.continuous.continuousAt.preimage_mem_nhds (isOpen_ball.mem_nhds hm)]
-      with v hv hv1
-    simp only [Function.comp_apply] at hv ⊢
-    rw [hv, hpeak _ (mem_ball_zero_iff.1 hv1),
-      mul_div_cancel_right₀ _ (Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne')]
-    simp [Φ]
   have hU : quotientDel (fun v ↦ D.reading k x (fun y ↦ (s' y).2) (e v) / (peakFunction k ∘ e) v)
       (fun v ↦ D.reading k x (fun y ↦ (s' y).1) (e v) / (peakFunction k ∘ e) v)
       =ᶠ[𝓝 (e.symm z)] quotientDel (fun v ↦ g₀ v - quadraticPerturbation w v) h₀ := by
@@ -296,7 +326,7 @@ theorem exists_local_correction_quotientDel [Nonempty ι] (hJ : σ.Compatible J)
     simp only [quotientDel_apply]
     rw [Filter.EventuallyEq.wirtingerDeriv_eq]
     filter_upwards [hy] with v hv
-    rw [hv]
+    rw [Function.comp_apply, hv]
     -- the denominators agree by the definitions of `s'` and `h₀`
     rfl
   have halt := hT (e.symm z) (mem_closedBall_zero_iff.2 (hzu ▸ hzR₀))
