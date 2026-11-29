@@ -260,16 +260,6 @@ private theorem exists_zeroLocus_near_image (hι : Fintype.card ι = Fintype.car
   · rw [dist_eq_norm]
     exact hPG c hc _ hzc
 
-/-- The choice of the degree in the avoidance estimate: for `1 < L`, the degree `d = ⌈3 L⌉₊` is
-positive and at most `4 L`. -/
-private theorem natCeil_three_mul_bounds {L : ℝ} (hL : 1 < L) :
-    1 ≤ ⌈3 * L⌉₊ ∧ (⌈3 * L⌉₊ : ℝ) ≤ 4 * L := by
-  have hd3 : 3 * L ≤ ⌈3 * L⌉₊ := Nat.le_ceil _
-  have hd4 : (⌈3 * L⌉₊ : ℝ) ≤ 4 * L := by
-    have := Nat.ceil_lt_add_one (by positivity : 0 ≤ 3 * L)
-    linarith
-  exact ⟨by exact_mod_cast (show (1 : ℝ) ≤ ⌈3 * L⌉₊ by linarith), hd4⟩
-
 /-- The final comparison in the avoidance estimate: with `η = c δ / L ^ p`, the width
 `η + K (ρ η + (1 + d) (1 + ρ η) / 2 ^ d)` of the neighbourhood of the zero set, times
 `B d ^ p`, is at most `V δ / 2`, once `c` and `L ^ (p + 1) δ` are small enough. -/
@@ -319,13 +309,12 @@ private theorem mul_width_le {B K ρ V δ L c θ : ℝ} {p d : ℕ} (hB : 0 < B)
 
 /-- The bounds that a small `δ` satisfies in the avoidance estimate, with `L = log (1 / δ)`: if
 `δ < exp (-1)` and `δ < 1 / max X 1`, where `log x ^ (p + 1) / x < θ` for all `x ≥ X`, then
-`1 < L`, `L ^ (p + 1) * δ < θ`, `c * δ / L ^ p ≤ 1` for `c ≤ 1`, and
-`1 / δ ^ 2 ≤ 2 ^ ⌈3 * L⌉₊`. -/
+`1 < L`, `L ^ (p + 1) * δ < θ`, and `c * δ / L ^ p ≤ 1` for `c ≤ 1`. -/
 private theorem small_delta_bounds {X θ δ c : ℝ} {p : ℕ}
     (hX : ∀ x ≥ X, Real.log x ^ (p + 1) / (1 * x + 0) < θ) (hδ : 0 < δ)
     (hδ₀ : δ < min (Real.exp (-1)) (1 / max X 1)) (hc1 : c ≤ 1) :
     1 < Real.log (1 / δ) ∧ Real.log (1 / δ) ^ (p + 1) * δ < θ ∧
-      c * δ / Real.log (1 / δ) ^ p ≤ 1 ∧ 1 / δ ^ 2 ≤ 2 ^ ⌈3 * Real.log (1 / δ)⌉₊ := by
+      c * δ / Real.log (1 / δ) ^ p ≤ 1 := by
   have hδ1 : δ < Real.exp (-1) := hδ₀.trans_le (min_le_left _ _)
   have hδX : max X 1 < 1 / δ :=
     (lt_one_div hδ (by positivity)).1 (hδ₀.trans_le (min_le_right _ _))
@@ -335,7 +324,7 @@ private theorem small_delta_bounds {X θ δ c : ℝ} {p : ℕ}
     rw [Real.lt_log_iff_exp_lt (by positivity), lt_one_div (Real.exp_pos 1) hδ, one_div,
       ← Real.exp_neg]
     exact hδ1
-  refine ⟨hL, ?_, ?_, ?_⟩
+  refine ⟨hL, ?_, ?_⟩
   · have h := hX (1 / δ) ((le_max_left _ _).trans hδX.le)
     have e : L ^ (p + 1) / (1 * (1 / δ) + 0) = L ^ (p + 1) * δ := by
       rw [one_mul, add_zero, div_div_eq_mul_div, div_one]
@@ -343,7 +332,6 @@ private theorem small_delta_bounds {X θ δ c : ℝ} {p : ℕ}
   · have hcδ : c * δ ≤ 1 := by nlinarith
     have : 1 ≤ L ^ p := one_le_pow₀ hL.le
     exact (div_le_one (by positivity)).2 (hcδ.trans this)
-  · exact Real.one_div_sq_le_two_pow_natCeil_three_mul_log hδ
 
 /-- **Auroux's avoidance estimate for finitely many maps.** Let `card ι = card σ + 1`, let
 `S k`, for `k` in a finite type `κ`, be compact sets of `ℂ^σ`, not all empty, and let `r > 0`.
@@ -394,13 +382,13 @@ theorem exists_infDist_iUnion_image_ge (hι : Fintype.card ι = Fintype.card σ 
     (Real.tendsto_pow_log_div_mul_add_atTop 1 0 (p + 1) one_ne_zero)).2 θ hθ
   refine ⟨c, hc, min (Real.exp (-1)) (1 / max X 1), by positivity,
     fun δ hδ hδ₀ G hG hM hdG ↦ ?_⟩
-  obtain ⟨hL, hLδ, hη1, h2d⟩ := small_delta_bounds hX hδ hδ₀ (min_le_left _ _)
+  obtain ⟨hL, hLδ, hη1⟩ := small_delta_bounds hX hδ hδ₀ (min_le_left _ _)
   set L := Real.log (1 / δ)
   set η := c * δ / L ^ p
   have hη0 : 0 ≤ η := by positivity
   -- The degree of the polynomial approximations.
   set d := ⌈3 * L⌉₊
-  obtain ⟨hd1, hd4⟩ := natCeil_three_mul_bounds hL
+  have hd1 : 1 ≤ d := Nat.one_le_ceil_iff.2 (by linarith)
   choose Q hQ0 hQd hQG using fun k ↦
     exists_zeroLocus_near_image hι (hT k) (hcov k) hη0 (hG k) (hM k) (hdG k) hd1
   set D := (N + 1) * ((s + 1).factorial * d ^ s)
@@ -441,7 +429,8 @@ theorem exists_infDist_iUnion_image_ge (hι : Fintype.card ι = Fintype.card σ 
   have hθV : 8 * B * K * (1 + ρ) * 4 ^ (p + 1) * θ ≤ V := by
     have : θ * (8 * B * K * (1 + ρ) * 4 ^ (p + 1) + 1) = V := div_mul_cancel₀ _ (by positivity)
     linarith
-  have := mul_width_le hB hK hρ hδ hL hc.le hd1 hd4 h2d hcV hθV hLδ hη1
+  have := mul_width_le hB hK hρ hδ hL hc.le hd1 (Real.natCeil_three_mul_le_four_mul hL.le)
+    (Real.one_div_sq_le_two_pow_natCeil_three_mul_log hδ) hcV hθV hLδ hη1
   rw [hD] at hmain
   linarith [mul_pos hV hδ]
 

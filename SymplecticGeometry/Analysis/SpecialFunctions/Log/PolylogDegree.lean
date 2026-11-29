@@ -20,6 +20,7 @@ a power of `d + 1`, which is only a power of `log (1 / δ)`. This file compares 
 
 * `Real.one_div_sq_le_two_pow_natCeil_three_mul_log`: for every `δ > 0`,
   `1 / δ ^ 2 ≤ 2 ^ ⌈3 * log (1 / δ)⌉₊`, since `3 * log 2 ≥ 2`.
+* `Real.natCeil_three_mul_le_four_mul`: for `1 ≤ L`, the degree `⌈3 * L⌉₊` is at most `4 * L`.
 * `Real.eventually_mul_pow_mul_add_div_two_pow_lt`: for every constant `C` and all exponents
   `a < p`, with `L = log (1 / δ)` and `d = ⌈3 * L⌉₊`, every `δ > 0` close enough to `0` has
   `1 < L` and `C * (d + 1) ^ a * (δ / L ^ p + (d + 1) / 2 ^ d) < δ`. This holds since
@@ -54,6 +55,11 @@ theorem one_div_sq_le_two_pow_natCeil_three_mul_log {δ : ℝ} (hδ : 0 < δ) :
     _ ≤ exp (⌈3 * L⌉₊ * log 2) := exp_le_exp.2 hle
     _ = 2 ^ ⌈3 * L⌉₊ := by rw [exp_natCast_mul, exp_log two_pos]
 
+/-- For `1 ≤ L`, the degree `⌈3 * L⌉₊` is at most `4 * L`. -/
+theorem natCeil_three_mul_le_four_mul {L : ℝ} (hL : 1 ≤ L) : (⌈3 * L⌉₊ : ℝ) ≤ 4 * L := by
+  have := Nat.ceil_lt_add_one (by positivity : 0 ≤ 3 * L)
+  linarith
+
 /-- For every constant `C` and all exponents `a < p`, with `L = log (1 / δ)` and
 `d = ⌈3 * L⌉₊`, every `δ > 0` close enough to `0` has `1 < L` and
 `C * (d + 1) ^ a * (δ / L ^ p + (d + 1) / 2 ^ d) < δ`. -/
@@ -82,9 +88,7 @@ theorem eventually_mul_pow_mul_add_div_two_pow_lt (C : ℝ) {a p : ℕ} (hap : a
   have hKL : 2 * K < L := (le_max_right _ _).trans_lt hML
   refine ⟨hL1, ?_⟩
   -- `d + 1 ≤ 5 L` and `1 / 2 ^ d ≤ δ ^ 2`.
-  have hd5 : (d : ℝ) + 1 ≤ 5 * L := by
-    have := Nat.ceil_lt_add_one (by positivity : 0 ≤ 3 * L)
-    linarith
+  have hd5 : (d : ℝ) + 1 ≤ 5 * L := by linarith [natCeil_three_mul_le_four_mul hL1.le]
   have h2d : 1 / (2 : ℝ) ^ d ≤ δ ^ 2 :=
     (one_div_le (by positivity) (by positivity)).2
       (one_div_sq_le_two_pow_natCeil_three_mul_log hδ)
