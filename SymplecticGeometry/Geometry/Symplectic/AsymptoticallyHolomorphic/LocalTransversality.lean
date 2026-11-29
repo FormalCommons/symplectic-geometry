@@ -156,8 +156,7 @@ theorem norm_conjWirtingerDeriv_transversalityMap_le {f : EuclideanSpace ℂ σ 
   have hdj (j : σ) : DifferentiableAt ℝ
       (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single j 1)) z :=
     (hf.wirtingerDeriv_apply (m := 1) (by norm_num) _).differentiableAt one_ne_zero
-  have hcj (j : σ) : DifferentiableAt ℂ (fun y : EuclideanSpace ℂ σ ↦ y j) z :=
-    (EuclideanSpace.proj (𝕜 := ℂ) j).differentiableAt
+  have hcj (j : σ) : DifferentiableAt ℂ (fun y : EuclideanSpace ℂ σ ↦ y j) z := by fun_prop
   have hsome (j : σ) : ‖conjWirtingerDeriv
       (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single j 1)) z v‖ ≤ ε * ‖v‖ := by
     -- `∂̄` of `∂_j f` is `∂_j` of `∂̄f(·) v`, which the `C¹` bound on `∂̄f` controls.

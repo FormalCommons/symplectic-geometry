@@ -213,8 +213,7 @@ private theorem norm_conjWirtingerDeriv_transPart_le
     have hTd : DifferentiableAt ℝ (transversalityMap (fun y ↦ f y p.1)) (zPart x) :=
       (contDiffAt_transversalityMap (hfi p.1)).differentiableAt one_ne_zero
     set T := transversalityMap (fun y ↦ f y p.1)
-    have hg : DifferentiableAt ℝ (fun u ↦ T u p.2) (zPart x) :=
-      ((EuclideanSpace.proj (𝕜 := ℂ) p.2).restrictScalars ℝ).differentiableAt.comp _ hTd
+    have hg : DifferentiableAt ℝ (fun u ↦ T u p.2) (zPart x) := by fun_prop
     have h2 : (fun x' ↦ transPart f x' p) = (fun u ↦ T u p.2) ∘ zPart := by
       funext x'
       simp [T, transPart_apply]
