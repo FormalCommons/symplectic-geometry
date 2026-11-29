@@ -31,12 +31,13 @@ The proof reads both sides in the preferred local section `τ` of `P` at `f b`. 
 pulls `f^* α` back to `f^* (τ^* α)`, so the local formula `powerConnection_apply_frame` gives
 `[τ (f b), dg + i k (τ^* α)(df ·) g(b)]` on the left. On the right, `alongMap` is the derivative
 of `g` plus the Christoffel form of `D_k` in the preferred frame at `f b`, which is the same
-`i k τ^* α` by `powerConnection_apply_trivializationAt` on sections with constant coordinate.
+`i k τ^* α` (`SymplecticGeometry.christoffelForm_powerConnection`).
 
 For a section `u₀` of `PowerBundle P k` differentiable at `f b`, Tau Ceti's
 `CovariantDerivative.alongMap_pullback` then gives the naturality of the connection covector of
 `UnitFrame.lean`: the covector of the pulled-back section at `b` is that of `u₀` at `f b`
-composed with `mfderiv f b`.
+composed with `mfderiv f b`, since the comparison preserves the real inner product of the fibres
+(`TauCeti.AssociatedBundle.inner_pullbackContinuousLinearEquiv`).
 
 ## Main results
 
@@ -101,7 +102,6 @@ theorem pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift
   have hy₀ : y₀ ∈ U := mem_baseSet_trivializationAt Circle P y₀
   have heU : e₀.baseSet = U := AssociatedBundle.baseSet_trivializationAt y₀
   have hy₀e : y₀ ∈ e₀.baseSet := heU ▸ hy₀
-  have hg : MDifferentiableAt IB' 𝓘(ℝ, PowerModel k) g b := hu
   -- Where `f y ∈ U`, the section `u` reads `[τ (f y), g y]`.
   have hug (y : B') (hy : f y ∈ U) :
       u y = AssociatedBundle.mk Circle (τ (f y)) (g y) := by
@@ -124,28 +124,12 @@ theorem pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift
   have hb : b ∈ (f : B' → B) ⁻¹' U := hy₀
   have hUf : IsOpen ((f : B' → B) ⁻¹' U) := hU.preimage f.contMDiff.continuous
   -- The left side, by the local formula in the section `τ ∘ f` of `f *ᵖ P`.
-  have hL := powerConnection_apply_frame _ k (hα.mpullback_pullbackLift f) hUf hσ hb hg
+  have hL := powerConnection_apply_frame _ k (hα.mpullback_pullbackLift f) hUf hσ hb hu
     (s := fun y ↦ (AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y).symm (u y))
     (fun y hy ↦ (AssociatedBundle.pullbackContinuousLinearEquiv_symm_apply
       (F := PowerModel k) f y (u y)).trans (by
         rw [hug y hy]
         exact AssociatedBundle.pullbackEquiv_symm_mk (F := PowerModel k) f y _ _)) v
-  -- The right side: the Christoffel form of `D_k` in the preferred frame at `y₀`.
-  have hΓ (w : PowerModel k) (v' : TangentSpace IB y₀) :
-      christoffelForm (Module.finBasis ℝ (PowerModel k))
-        ((powerConnection α k).isCovariantDerivativeOn (s := e₀.baseSet)) y₀ (e₀.symm y₀ w) v' =
-      AssociatedBundle.mk Circle (τ y₀)
-        ((Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
-          (manifoldLocalSection Circle P y₀) α.val y₀ ![v'] : ℝ)) • w) := by
-    rw [← covariantDerivative_symm_eq_christoffelForm _ _ hy₀e w,
-      powerConnection_apply_trivializationAt α k (f := fun _ ↦ w) mdifferentiableAt_const
-        (Filter.eventually_of_mem (hU.mem_nhds hy₀) fun y hy ↦
-          AssociatedBundle.trivializationAt_symm_eq_mk hy w) v']
-    congr 1
-    convert zero_add _ using 2
-    simp only [mvfderiv_apply_eq_mfderiv_apply, mfderiv_const]
-    -- The zero of the tangent space of the model fibre is that of the model fibre.
-    rfl
   -- The pull-back of `f^* α` along `τ ∘ f` is the pull-back of `τ^* α` along `f`.
   have hlift : (fun z : ManifoldTotalSpace Circle ((f : B' → B) *ᵖ P) ↦
         ManifoldTotalSpace.homeomorph Circle P
@@ -171,11 +155,11 @@ theorem pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift
     congr 1
     ext i
     fin_cases i
-    rfl
-  have hub : u b = e₀.symm y₀ (g b) := by
-    rw [hug b hy₀, AssociatedBundle.trivializationAt_symm_eq_mk hy₀]
-  rw [hL, CovariantDerivative.alongMap_apply, hub, hΓ, Trivialization.symmL_apply _ hy₀e,
-    AssociatedBundle.trivializationAt_symm_eq_mk hy₀, ← AssociatedBundle.mk_add, hA,
+    simp
+  rw [hL, CovariantDerivative.alongMap_apply, christoffelForm_powerConnection,
+    powerConnectionForm_apply, hug b hy₀, Trivialization.symmL_apply _ hy₀e,
+    AssociatedBundle.trivializationAt_symm_eq_mk hy₀, ← AssociatedBundle.mk_smul_scalar,
+    ← AssociatedBundle.mk_add, hA,
     AssociatedBundle.pullbackContinuousLinearEquiv_apply (F := PowerModel k),
     AssociatedBundle.pullbackEquiv_mk (F := PowerModel k)]
 

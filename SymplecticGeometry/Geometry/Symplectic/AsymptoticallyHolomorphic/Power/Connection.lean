@@ -97,6 +97,9 @@ The statements take `[∀ b, Nonempty (P b)]`, since `localSection`, through Mat
   `[σ_x x, df_x + i k (σ_x^* α)_x f(x)]`.
 * `SymplecticGeometry.powerConnection_apply_of_mdifferentiableAt`: the same formula for a section
   differentiable at `x`, with `f` its coordinate in the preferred trivialization at `x`.
+* `SymplecticGeometry.powerConnection_neg`: `D_k (-s) = -D_k s`, for every section `s`.
+* `SymplecticGeometry.christoffelForm_powerConnection`: the Christoffel form of `D_k` in the
+  preferred trivialization at `x` is `powerConnectionForm α k x x`.
 * `SymplecticGeometry.powerConnection_apply_frame`: for a connection form `α` and a local section
   `σ` of `P`, smooth on an open set `U`, the derivative of a section reading `[σ, f]` on `U` is
   `[σ x, df_x + i k (σ^* α)_x f(x)]` at a point `x ∈ U` where `f` is differentiable.
@@ -255,6 +258,34 @@ theorem powerConnection_apply_of_mdifferentiableAt {s : Π x, PowerBundle P k x}
             (trivializationAt (PowerModel k) (PowerBundle P k) x ⟨x, s x⟩).2) :=
   powerConnection_apply_trivializationAt α k ((mdifferentiableAt_section _ _).1 hs)
     (AssociatedBundle.eventually_eq_mk_localSection_trivializationAt s x) v
+
+/-- **The Christoffel form of `D_k`.** In the preferred trivialization of `PowerBundle P k` at
+`x`, with the real basis `Module.finBasis ℝ (PowerModel k)` of the model fibre, the Christoffel
+form of `D_k` at `x` is `powerConnectionForm α k x x`, that is
+`w ↦ (v ↦ (i k (σ_x^* α)_x v) • w)`. -/
+theorem christoffelForm_powerConnection (x : B) (w : PowerBundle P k x)
+    (v : TangentSpace IB x) :
+    christoffelForm (Module.finBasis ℝ (PowerModel k))
+        ((powerConnection α k).isCovariantDerivativeOn
+          (s := (trivializationAt (PowerModel k) (PowerBundle P k) x).baseSet)) x w v =
+      powerConnectionForm α k x x w v := by
+  set e := trivializationAt (PowerModel k) (PowerBundle P k) x
+  have hx := mem_baseSet_trivializationAt Circle P x
+  have hxe : x ∈ e.baseSet := by rwa [AssociatedBundle.baseSet_trivializationAt]
+  -- Write `w` as the value at `x` of the section with constant coordinate `z`.
+  set z := (e ⟨x, w⟩).2
+  have hw : w = e.symm x z := (e.symm_apply_apply_mk hxe w).symm
+  rw [hw, ← covariantDerivative_symm_eq_christoffelForm _ _ hxe z,
+    powerConnection_apply_trivializationAt α k (f := fun _ ↦ z) mdifferentiableAt_const
+      (Filter.eventually_of_mem ((trivializationAt Circle P x).open_baseSet.mem_nhds hx)
+        fun y hy ↦ AssociatedBundle.trivializationAt_symm_eq_mk hy z) v,
+    powerConnectionForm_apply, AssociatedBundle.trivializationAt_symm_eq_mk hx,
+    ← AssociatedBundle.mk_smul_scalar]
+  congr 1
+  convert zero_add _ using 2
+  simp only [mvfderiv_apply_eq_mfderiv_apply, mfderiv_const]
+  -- The zero of the tangent space of the model fibre is that of the model fibre.
+  rfl
 
 attribute [local instance] finrank_real_complex_fact'
 

@@ -51,7 +51,6 @@ variable {𝕜 𝕜' B B' G F : Type*} [NontriviallyNormedField 𝕜] [RCLike �
 /-- The pull-back comparison `pullbackContinuousLinearEquiv 𝕜 f b`, from the fibre of
 `AssociatedBundle G (f *ᵖ P) F` at `b` to that of `AssociatedBundle G P F` at `f b`, preserves
 the inner product of the fibres. -/
-@[simp]
 theorem inner_pullbackContinuousLinearEquiv (b : B')
     (x y : AssociatedBundle G ((f : B' → B) *ᵖ P) F b) :
     ⟪pullbackContinuousLinearEquiv 𝕜 f b x, pullbackContinuousLinearEquiv 𝕜 f b y⟫_𝕜' =
