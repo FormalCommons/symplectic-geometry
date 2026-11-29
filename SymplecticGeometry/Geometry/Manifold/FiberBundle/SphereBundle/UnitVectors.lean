@@ -7,25 +7,19 @@ module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Smale
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
+public import SymplecticGeometry.Topology.VectorBundle.SphereBundle.UnitVectors
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Sphere
-public import TauCeti.Topology.VectorBundle.SphereBundle.LocallyTrivial
+public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
-import TauCeti.Geometry.Manifold.Riemannian.Basic
+import TauCeti.Geometry.Diffeomorphism.Topology
 
 /-!
 # The unit vectors of a rank-three bundle as an `S²`-bundle
 
-Let `V` be a real vector bundle over `B` with inner products on its fibres. Its unit vectors
-`{p : TotalSpace F V // ‖p.snd‖ = 1}` lie over `B` by `p ↦ p.val.proj`. A linear
-trivialization `e` of `V`, followed by normalization, restricts to a trivialization
-`e.unitVectors hnorm` of the unit vectors with fibre the unit sphere of `F`; this is Tau Ceti's
-`Bundle.Trivialization.sphereBundle`, read on the subtype instead of the set
-`TauCeti.sphereBundle F V` (`TauCeti.unitVectorsHomeomorphSphereBundle`). When `e` is an isometry
-on the fibres the normalization does nothing, so `e.unitVectors hnorm` reads a unit vector in `e`
-(`Bundle.Trivialization.coe_unitVectors_apply_snd`), and the coordinate change of two such
-trivializations is the restriction of their linear coordinate change
-(`Bundle.Trivialization.coe_coordChange_unitVectors`).
+Let `V` be a real vector bundle over `B` with a continuous fibre norm, and
+`e.unitVectors hnorm` the trivialization of its unit vectors `{p : TotalSpace F V // ‖p.snd‖ = 1}`
+given by a linear trivialization `e` of `V` (`Topology/VectorBundle/SphereBundle/UnitVectors.lean`).
 
 For a smooth Riemannian bundle over a boundaryless finite-dimensional manifold, with model fibre
 `F` of dimension `d + 1`, the unit vectors carry Tau Ceti's smooth structure as a regular level
@@ -36,29 +30,27 @@ inverse for every smooth `e` that is an isometry on the fibres
 In rank three, following the charts `trivializationAt ℝ³ V b` by the inverse of
 `SymplecticGeometry.roundSphereDiffeomorph` gives an atlas
 `SymplecticGeometry.Bundle.unitVectorsAtlas` of the unit vectors with fibre the Riemann sphere
-`OnePoint ℂ`. When those charts are isometries on the fibres, the atlas is smooth
-(`SymplecticGeometry.Bundle.isContMDiff_unitVectorsAtlas`); when moreover their coordinate
-changes have determinant one, they are rotations, and the atlas has structure group
-`SymplecticGeometry.diffPlus`
-(`SymplecticGeometry.Bundle.hasStructureGroup_unitVectorsAtlas`), since a rotation restricted to
-the round sphere is orientation preserving
-(`SymplecticGeometry.range_specialOrthogonalToDiffSphere_le_roundDiffPlus`) and conjugation by
-`roundSphereDiffeomorph` carries `diffPlus` onto the orientation-preserving diffeomorphisms of the
-round sphere (`SymplecticGeometry.map_diffPlus_diffCongr`). The hypotheses are on the charts
+`OnePoint ℂ`; it needs only a continuous fibre norm (`TauCeti.ContinuousFiberNorm`). When those
+charts are isometries on the fibres, a coordinate change of the atlas, read on the round sphere,
+is the linear coordinate change of `V`
+(`SymplecticGeometry.Bundle.coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas`). The atlas
+is then smooth (`SymplecticGeometry.Bundle.isContMDiff_unitVectorsAtlas`); when moreover the
+linear coordinate changes have determinant one, they are rotations, and the atlas has structure
+group `SymplecticGeometry.diffPlus`
+(`SymplecticGeometry.Bundle.hasStructureGroup_unitVectorsAtlas`), through the inclusion
+`SymplecticGeometry.specialOrthogonalToRoundDiffPlus` of `SO(3)` in the orientation-preserving
+diffeomorphisms of the round sphere and the isomorphism
+`SymplecticGeometry.diffPlusEquivRoundDiffPlus`. The hypotheses are on the charts
 `trivializationAt`, so that the atlas applies to any bundle whose charts are isometric rotations,
 such as a bundle built from a cocycle of rotations and its pull-backs.
 
 ## Main definitions
 
-* `Bundle.Trivialization.unitVectors`: the trivialization of the unit vectors given by a linear
-  trivialization of `V`.
 * `SymplecticGeometry.Bundle.unitVectorsAtlas`: the atlas with fibre `OnePoint ℂ` of the unit
   vectors of a rank-three bundle.
 
 ## Main results
 
-* `IsContMDiffRiemannianBundle.continuous_norm_snd`: the fibre norm of a `C^n` Riemannian bundle
-  is continuous, by Tau Ceti's `IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle`.
 * `Bundle.Trivialization.isContMDiff_unitVectors`: smoothness of `e.unitVectors hnorm` for an
   isometric smooth `e`.
 * `SymplecticGeometry.Bundle.isContMDiff_unitVectorsAtlas`: the atlas is smooth.
@@ -80,140 +72,7 @@ open scoped Manifold ContDiff
 
 universe u
 
-namespace TauCeti
-
-variable {B : Type u} {F : Type*} {V : B → Type u} [∀ b, NormedAddCommGroup (V b)]
-  [TopologicalSpace (TotalSpace F V)]
-
-/-- The unit vectors of `V`, `{p : TotalSpace F V // ‖p.snd‖ = 1}`, are Tau Ceti's sphere bundle
-`TauCeti.sphereBundle F V`. -/
-noncomputable def unitVectorsHomeomorphSphereBundle :
-    {p : TotalSpace F V // ‖p.snd‖ = 1} ≃ₜ TauCeti.sphereBundle F V :=
-  Homeomorph.setCongr (s := {p : TotalSpace F V | ‖p.snd‖ = 1}) (by ext; simp)
-
-@[simp]
-theorem coe_unitVectorsHomeomorphSphereBundle
-    (p : {p : TotalSpace F V // ‖p.snd‖ = 1}) :
-    (unitVectorsHomeomorphSphereBundle p : TotalSpace F V) = p.val :=
-  (rfl)
-
-@[simp]
-theorem coe_unitVectorsHomeomorphSphereBundle_symm (p : TauCeti.sphereBundle F V) :
-    (unitVectorsHomeomorphSphereBundle.symm p).val = (p : TotalSpace F V) :=
-  (rfl)
-
-end TauCeti
-
-namespace Bundle.Trivialization
-
-variable {B : Type u} [TopologicalSpace B] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-  {V : B → Type u} [∀ b, NormedAddCommGroup (V b)] [∀ b, NormedSpace ℝ (V b)]
-  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V]
-  (e : Trivialization F (π F V)) [e.IsLinear ℝ]
-  (hnorm : Continuous fun v : TotalSpace F V ↦ ‖v.snd‖)
-
-/-- The trivialization of the unit vectors `{p : TotalSpace F V // ‖p.snd‖ = 1}` over `B`
-given by a linear trivialization `e` of `V`, with fibre the unit sphere of `F`: Tau Ceti's
-`Bundle.Trivialization.sphereBundle`, which reads a unit vector in `e` and normalizes it. -/
-noncomputable def unitVectors :
-    Trivialization (sphere (0 : F) 1)
-      fun p : {p : TotalSpace F V // ‖p.snd‖ = 1} ↦ p.val.proj :=
-  let t := (e.sphereBundle hnorm).compHomeomorph unitVectorsHomeomorphSphereBundle
-  { toOpenPartialHomeomorph := t.toOpenPartialHomeomorph
-    baseSet := t.baseSet
-    open_baseSet := t.open_baseSet
-    source_eq := by rw [t.source_eq]; ext p; simp [t]
-    target_eq := t.target_eq
-    proj_toFun p hp := by rw [t.proj_toFun p hp]; simp }
-
-@[simp]
-theorem unitVectors_baseSet : (e.unitVectors hnorm).baseSet = e.baseSet :=
-  e.sphereBundle_baseSet hnorm
-
-@[simp]
-theorem unitVectors_source :
-    (e.unitVectors hnorm).source =
-      (fun p : {p : TotalSpace F V // ‖p.snd‖ = 1} ↦ p.val.proj) ⁻¹' e.baseSet := by
-  rw [Trivialization.source_eq, unitVectors_baseSet]
-
-@[simp]
-theorem unitVectors_target : (e.unitVectors hnorm).target = e.baseSet ×ˢ univ := by
-  rw [Trivialization.target_eq, unitVectors_baseSet]
-
-/-- The trivialization `e.unitVectors hnorm` is Tau Ceti's `e.sphereBundle hnorm`. -/
-theorem unitVectors_apply (p : {p : TotalSpace F V // ‖p.snd‖ = 1}) :
-    e.unitVectors hnorm p = e.sphereBundle hnorm (unitVectorsHomeomorphSphereBundle p) :=
-  (rfl)
-
-/-- The inverse of `e.unitVectors hnorm` is that of Tau Ceti's `e.sphereBundle hnorm`. -/
-theorem unitVectors_symm_apply (q : B × sphere (0 : F) 1) :
-    (e.unitVectors hnorm).toOpenPartialHomeomorph.symm q =
-      unitVectorsHomeomorphSphereBundle.symm
-        ((e.sphereBundle hnorm).toOpenPartialHomeomorph.symm q) :=
-  (rfl)
-
-/-- Over its base set, the trivialization `e.unitVectors hnorm` reads a unit vector `p` in `e`
-and normalizes it; when `e` sends `p` to a unit vector, it reads `p` in `e`. -/
-theorem coe_unitVectors_apply_snd {p : {p : TotalSpace F V // ‖p.snd‖ = 1}}
-    (hp : p.val.proj ∈ e.baseSet) (h : ‖(e p.val).2‖ = 1) :
-    ((e.unitVectors hnorm p).2 : F) = (e p.val).2 := by
-  rw [unitVectors_apply, e.coe_sphereBundle_apply_snd hnorm (by simpa using hp),
-    coe_unitVectorsHomeomorphSphereBundle, NormedSpace.normalize_eq_self_of_norm_eq_one h]
-
-/-- Over its base set, the inverse of `e.unitVectors hnorm` is the inverse of `e` followed by
-normalization; at a point that `e` sends to a unit vector, it is the inverse of `e`. -/
-theorem coe_unitVectors_symm_apply {b : B} (hb : b ∈ e.baseSet) (w : sphere (0 : F) 1)
-    (h : ‖e.symm b w‖ = 1) :
-    ((e.unitVectors hnorm).toOpenPartialHomeomorph.symm (b, w) : TotalSpace F V) =
-      ⟨b, e.symm b w⟩ := by
-  rw [unitVectors_symm_apply, coe_unitVectorsHomeomorphSphereBundle_symm,
-    e.coe_sphereBundle_symm_apply hnorm hb, NormedSpace.normalize_eq_self_of_norm_eq_one h]
-
-omit [NormedSpace ℝ F] [∀ b, NormedSpace ℝ (V b)] [FiberBundle F V] [VectorBundle ℝ F V]
-  [e.IsLinear ℝ] in
-variable {e} in
-/-- If a trivialization `e` of `V` is an isometry on the fibres over its base set, so is its
-inverse. -/
-theorem norm_symm_apply_of_forall_norm_eq
-    (he : ∀ p : TotalSpace F V, p.proj ∈ e.baseSet → ‖(e p).2‖ = ‖p.snd‖) {b : B}
-    (hb : b ∈ e.baseSet) (v : F) : ‖e.symm b v‖ = ‖v‖ := by
-  have h := he ⟨b, e.symm b v⟩ hb
-  rwa [e.apply_mk_symm hb, eq_comm] at h
-
-variable {e} in
-/-- For two linear trivializations `e`, `e'` of `V` that are isometries on the fibres, the
-coordinate change of `e.unitVectors hnorm` and `e'.unitVectors hnorm` over a point `x` of both
-base sets is the restriction to the unit sphere of the linear coordinate change of `e` and
-`e'`. -/
-theorem coe_coordChange_unitVectors {e' : Trivialization F (π F V)} [e'.IsLinear ℝ]
-    (he : ∀ p : TotalSpace F V, p.proj ∈ e.baseSet → ‖(e p).2‖ = ‖p.snd‖)
-    (he' : ∀ p : TotalSpace F V, p.proj ∈ e'.baseSet → ‖(e' p).2‖ = ‖p.snd‖) {x : B}
-    (hx : x ∈ e.baseSet) (hx' : x ∈ e'.baseSet) (w : sphere (0 : F) 1) :
-    ((e.unitVectors hnorm).coordChange (e'.unitVectors hnorm) x w : F) =
-      e.coordChangeL ℝ e' x w := by
-  have h1 : ‖e.symm x w‖ = 1 := by
-    rw [norm_symm_apply_of_forall_norm_eq he hx, norm_eq_of_mem_sphere w]
-  set p := (e.unitVectors hnorm).toOpenPartialHomeomorph.symm (x, w)
-  have hp : p.val = ⟨x, e.symm x w⟩ := e.coe_unitVectors_symm_apply hnorm hx w h1
-  have hp' : p.val.proj ∈ e'.baseSet := by rw [hp]; exact hx'
-  rw [coordChange, e'.coe_unitVectors_apply_snd hnorm hp' (by rw [he' _ hp', p.property]), hp,
-    e.coordChangeL_apply e' ⟨hx, hx'⟩]
-
-end Bundle.Trivialization
-
 /-! ### Smoothness for trivializations that are isometries on the fibres -/
-
-/-- In a `C^n` Riemannian bundle the fibre norm is a continuous function on the total space. -/
-theorem IsContMDiffRiemannianBundle.continuous_norm_snd {EB HB : Type*} [NormedAddCommGroup EB]
-    [NormedSpace ℝ EB] [TopologicalSpace HB] (I : ModelWithCorners ℝ EB HB) {n : ℕ∞ω}
-    {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] (F : Type*) [NormedAddCommGroup F]
-    [NormedSpace ℝ F] (V : B → Type*) [∀ b, NormedAddCommGroup (V b)]
-    [∀ b, InnerProductSpace ℝ (V b)] [TopologicalSpace (TotalSpace F V)] [FiberBundle F V]
-    [VectorBundle ℝ F V] [IsContMDiffRiemannianBundle I n F V] :
-    Continuous fun v : TotalSpace F V ↦ ‖v.snd‖ :=
-  letI := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := n) (F := F)
-    (V := V)
-  continuous_norm_bundle F V
 
 namespace Bundle.Trivialization
 
@@ -282,21 +141,21 @@ end Bundle.Trivialization
 namespace SymplecticGeometry.Bundle
 
 open Bundle.Trivialization Matrix
+open scoped TauCeti.ComplexManifold TauCeti.DiffeomorphWeakWhitney
 
 attribute [local instance] finrank_euclideanSpace_fin_succ_fact
 
-variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
-  [TopologicalSpace HB] {I : ModelWithCorners ℝ EB HB}
-  {B : Type u} [TopologicalSpace B] [ChartedSpace HB B]
-  (V : B → Type u) [∀ b, NormedAddCommGroup (V b)] [∀ b, InnerProductSpace ℝ (V b)]
+section Atlas
+
+variable {B : Type u} [TopologicalSpace B]
+  (V : B → Type u) [∀ b, NormedAddCommGroup (V b)] [∀ b, NormedSpace ℝ (V b)]
   [TopologicalSpace (TotalSpace (EuclideanSpace ℝ (Fin 3)) V)]
   [FiberBundle (EuclideanSpace ℝ (Fin 3)) V] [VectorBundle ℝ (EuclideanSpace ℝ (Fin 3)) V]
-  [IsContMDiffRiemannianBundle I ∞ (EuclideanSpace ℝ (Fin 3)) V]
+  [ContinuousFiberNorm (EuclideanSpace ℝ (Fin 3)) V]
 
-variable (I) in
 /-- The atlas with fibre the Riemann sphere `OnePoint ℂ` of the projection of the unit vectors
-`{p : TotalSpace ℝ³ V // ‖p.snd‖ = 1}` of a rank-three Riemannian bundle `V`: its chart at
-`b` is the trivialization `trivializationAt ℝ³ V b` restricted to unit vectors
+`{p : TotalSpace ℝ³ V // ‖p.snd‖ = 1}` of a rank-three bundle `V` with a continuous fibre norm:
+its chart at `b` is the trivialization `trivializationAt ℝ³ V b` restricted to unit vectors
 (`Bundle.Trivialization.unitVectors`), followed on the fibre by the inverse of
 `roundSphereDiffeomorph`. -/
 noncomputable def unitVectorsAtlas :
@@ -304,22 +163,54 @@ noncomputable def unitVectorsAtlas :
       fun p : {p : TotalSpace (EuclideanSpace ℝ (Fin 3)) V // ‖p.snd‖ = 1} ↦
         p.val.proj where
   trivAt b := ((trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).unitVectors
-    (IsContMDiffRiemannianBundle.continuous_norm_snd I (n := ∞) _ V)).transFiberHomeomorph
+    ContinuousFiberNorm.continuous_norm).transFiberHomeomorph
       roundSphereDiffeomorph.symm.toHomeomorph
   mem_baseSet_trivAt b := by simpa using mem_baseSet_trivializationAt _ V b
 
-/-- The chart of `unitVectorsAtlas I V` at `b`, for any proof `hnorm` that the fibre norm is
-continuous. -/
-theorem unitVectorsAtlas_trivAt
-    (hnorm : Continuous fun v : TotalSpace (EuclideanSpace ℝ (Fin 3)) V ↦ ‖v.snd‖) (b : B) :
-    (unitVectorsAtlas I V).trivAt b =
-      ((trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).unitVectors hnorm).transFiberHomeomorph
-        roundSphereDiffeomorph.symm.toHomeomorph :=
+/-- The chart of `unitVectorsAtlas V` at `b`. -/
+theorem unitVectorsAtlas_trivAt (b : B) :
+    (unitVectorsAtlas V).trivAt b =
+      ((trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).unitVectors
+        ContinuousFiberNorm.continuous_norm).transFiberHomeomorph
+          roundSphereDiffeomorph.symm.toHomeomorph :=
   (rfl)
+
+/-- The base set of the chart of `unitVectorsAtlas V` at `b` is that of
+`trivializationAt ℝ³ V b`. -/
+@[simp]
+theorem unitVectorsAtlas_trivAt_baseSet (b : B) :
+    ((unitVectorsAtlas V).trivAt b).baseSet =
+      (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet := by
+  rw [unitVectorsAtlas_trivAt, transFiberHomeomorph_baseSet, unitVectors_baseSet]
+
+variable {V} in
+/-- If the trivializations `trivializationAt ℝ³ V b` and `trivializationAt ℝ³ V b'` are
+isometries on the fibres, the coordinate change of their charts in `unitVectorsAtlas V` over a
+point `x` of both base sets, read on the round sphere through `roundSphereDiffeomorph`, is their
+linear coordinate change over `x`. -/
+theorem coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas {b b' x : B}
+    (he : ∀ p : TotalSpace (EuclideanSpace ℝ (Fin 3)) V,
+      p.proj ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet →
+        ‖(trivializationAt (EuclideanSpace ℝ (Fin 3)) V b p).2‖ = ‖p.snd‖)
+    (he' : ∀ p : TotalSpace (EuclideanSpace ℝ (Fin 3)) V,
+      p.proj ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b').baseSet →
+        ‖(trivializationAt (EuclideanSpace ℝ (Fin 3)) V b' p).2‖ = ‖p.snd‖)
+    (hx : x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet)
+    (hx' : x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b').baseSet) (z : OnePoint ℂ) :
+    (roundSphereDiffeomorph
+        (((unitVectorsAtlas V).trivAt b).coordChange ((unitVectorsAtlas V).trivAt b') x z) :
+      EuclideanSpace ℝ (Fin 3)) =
+      (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).coordChangeL ℝ
+        (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b') x (roundSphereDiffeomorph z) := by
+  rw [coordChange, unitVectorsAtlas_trivAt, unitVectorsAtlas_trivAt,
+    transFiberHomeomorph_symm_apply, transFiberHomeomorph_apply]
+  rw [Diffeomorph.coe_toHomeomorph, Diffeomorph.coe_toHomeomorph_symm,
+    Diffeomorph.apply_symm_apply]
+  exact coe_coordChange_unitVectors _ he he' hx hx' (roundSphereDiffeomorph z)
 
 /-- If the trivializations `trivializationAt ℝ³ V b` are isometries on the fibres and their
 coordinate changes have determinant one, so that these are rotations, the atlas
-`unitVectorsAtlas I V` has structure group `diffPlus`: read on the Riemann sphere through
+`unitVectorsAtlas V` has structure group `diffPlus`: read on the Riemann sphere through
 `roundSphereDiffeomorph`, a rotation of `ℝ³` restricted to the unit sphere preserves the
 orientation. -/
 theorem hasStructureGroup_unitVectorsAtlas
@@ -331,16 +222,13 @@ theorem hasStructureGroup_unitVectorsAtlas
         LinearMap.det ((trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).coordChangeL ℝ
           (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b') x :
             EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3)) = 1) :
-    (unitVectorsAtlas I V).HasStructureGroup diffPlus := by
-  have hnorm :=
-    IsContMDiffRiemannianBundle.continuous_norm_snd I (n := ∞) (EuclideanSpace ℝ (Fin 3)) V
+    (unitVectorsAtlas V).HasStructureGroup diffPlus := by
   rw [MapFiber.Atlas.hasStructureGroup_iff]
   intro b b' x hx hx'
+  rw [unitVectorsAtlas_trivAt_baseSet] at hx hx'
   set e := trivializationAt (EuclideanSpace ℝ (Fin 3)) V b
   set e' := trivializationAt (EuclideanSpace ℝ (Fin 3)) V b'
-  rw [unitVectorsAtlas_trivAt V hnorm, transFiberHomeomorph_baseSet, unitVectors_baseSet] at hx
-  rw [unitVectorsAtlas_trivAt V hnorm, transFiberHomeomorph_baseSet, unitVectors_baseSet] at hx'
-  -- The linear coordinate change `L` of `e` and `e'` over `x` is an isometry of determinant one.
+  -- The linear coordinate change `L` of `e` and `e'` over `x` is a rotation `k`.
   set L := e.coordChangeL ℝ e' x
   have hL (v : EuclideanSpace ℝ (Fin 3)) : ‖L v‖ = ‖v‖ := by
     rw [e.coordChangeL_apply e' ⟨hx, hx'⟩, hV b' ⟨x, e.symm x v⟩ hx',
@@ -353,48 +241,55 @@ theorem hasStructureGroup_unitVectorsAtlas
       rw [← UnitaryGroup.det_toLinearIsometryEquiv,
         UnitaryGroup.toLinearIsometryEquiv_ofLinearIsometryEquiv]
       exact hdet b b' x hx hx'⟩
-  -- Its restriction to the sphere is the conjugate by `roundSphereDiffeomorph` of an element `φ`
-  -- of `diffPlus`.
-  obtain ⟨φ, hφ, hφR⟩ : specialOrthogonalToDiffSphere 2 ∞ ⟨_, hA⟩ ∈
-      diffPlus.map (Diffeomorph.diffCongr roundSphereDiffeomorph).toMonoidHom :=
-    map_diffPlus_diffCongr ▸ range_specialOrthogonalToDiffSphere_le_roundDiffPlus ⟨_, rfl⟩
-  refine ⟨φ, hφ, funext fun z ↦ ?_⟩
-  have hR := DFunLike.congr_fun hφR (roundSphereDiffeomorph z)
-  rw [MulEquiv.coe_toMonoidHom, Diffeomorph.diffCongr_apply_apply,
-    Diffeomorph.symm_apply_apply] at hR
-  rw [← roundSphereDiffeomorph.symm_apply_apply (φ z), hR, coordChange,
-    unitVectorsAtlas_trivAt V hnorm, unitVectorsAtlas_trivAt V hnorm,
-    transFiberHomeomorph_symm_apply, transFiberHomeomorph_apply]
+  refine ⟨_, (diffPlusEquivRoundDiffPlus.symm (specialOrthogonalToRoundDiffPlus ⟨_, hA⟩)).property,
+    funext fun z ↦ ?_⟩
+  -- Compare the two sides on the round sphere, where the right one is `L`.
+  rw [← roundSphereDiffeomorph.symm_apply_apply
+    (((unitVectorsAtlas V).trivAt b).coordChange ((unitVectorsAtlas V).trivAt b') x z)]
+  have hk : (diffPlusEquivRoundDiffPlus.symm (specialOrthogonalToRoundDiffPlus ⟨_, hA⟩) :
+      Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) z = roundSphereDiffeomorph.symm
+        (specialOrthogonalToDiffSphere 2 ∞ ⟨_, hA⟩ (roundSphereDiffeomorph z)) := by
+    simp [Diffeomorph.diffCongr_symm, Diffeomorph.diffCongr_apply_apply]
+  rw [hk]
   refine congrArg roundSphereDiffeomorph.symm (Subtype.ext ?_)
+  rw [coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas (hV b) (hV b') hx hx']
   have hO : specialOrthogonalGroup.toOrthogonalGroup ⟨_, hA⟩ =
       UnitaryGroup.ofLinearIsometryEquiv Li :=
     Subtype.ext (specialOrthogonalGroup.coe_toOrthogonalGroup _)
   rw [specialOrthogonalToDiffSphere_apply, coe_orthogonalToDiffSphere_apply, hO,
     UnitaryGroup.toLinearIsometryEquiv_ofLinearIsometryEquiv]
-  -- `Li` is `L` with its norm-preserving property, so `Li v` is `L v`.
-  exact (e.coe_coordChange_unitVectors _ (hV b) (hV b') hx hx' (roundSphereDiffeomorph z)).symm
+  simp only [Li, L, e, e', LinearIsometryEquiv.coe_mk, ContinuousLinearEquiv.coe_toLinearEquiv]
 
-variable [FiniteDimensional ℝ EB] [I.Boundaryless] [IsManifold I ∞ B]
+end Atlas
+
+variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  [TopologicalSpace HB] {I : ModelWithCorners ℝ EB HB} [I.Boundaryless]
+  {B : Type u} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold I ∞ B]
+  (V : B → Type u) [∀ b, NormedAddCommGroup (V b)] [∀ b, InnerProductSpace ℝ (V b)]
+  [TopologicalSpace (TotalSpace (EuclideanSpace ℝ (Fin 3)) V)]
+  [FiberBundle (EuclideanSpace ℝ (Fin 3)) V] [VectorBundle ℝ (EuclideanSpace ℝ (Fin 3)) V]
   [ContMDiffVectorBundle ∞ (EuclideanSpace ℝ (Fin 3)) V I]
+  [IsContMDiffRiemannianBundle I ∞ (EuclideanSpace ℝ (Fin 3)) V]
+  [ContinuousFiberNorm (EuclideanSpace ℝ (Fin 3)) V]
 
-/-- If the trivializations `trivializationAt ℝ³ V b` are isometries on the fibres, the atlas
-`unitVectorsAtlas I V` is smooth for the smooth structure of the unit vectors as a regular level
-set (`TauCeti.sphereBundleChartedSpace`). -/
+/-- If the trivializations `trivializationAt ℝ³ V b` of a smooth Riemannian bundle `V` are
+isometries on the fibres, the atlas `unitVectorsAtlas V` is smooth for the smooth structure of
+the unit vectors as a regular level set (`TauCeti.sphereBundleChartedSpace`). -/
 theorem isContMDiff_unitVectorsAtlas
     (hV : ∀ b, ∀ p : TotalSpace (EuclideanSpace ℝ (Fin 3)) V,
       p.proj ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet →
         ‖(trivializationAt (EuclideanSpace ℝ (Fin 3)) V b p).2‖ = ‖p.snd‖) :
     letI := sphereBundleChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := V)
       (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
-    (unitVectorsAtlas I V).IsContMDiff ∞ I 𝓘(ℝ, ℂ)
+    (unitVectorsAtlas V).IsContMDiff ∞ I 𝓘(ℝ, ℂ)
       𝓘(ℝ, Fin (finrank ℝ (EB × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) := by
   let := sphereBundleChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := V)
     (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
-  have hnorm :=
-    IsContMDiffRiemannianBundle.continuous_norm_snd I (n := ∞) (EuclideanSpace ℝ (Fin 3)) V
   refine MapFiber.Atlas.isContMDiff_iff_forall_isContMDiff_trivAt.2 fun b ↦ ?_
-  rw [unitVectorsAtlas_trivAt V hnorm]
+  rw [unitVectorsAtlas_trivAt]
   exact ((trivializationAt _ V b).isContMDiff_unitVectors I _
     (hV b)).transFiberHomeomorph_toHomeomorph roundSphereDiffeomorph.symm
 
 end SymplecticGeometry.Bundle
+
+end
