@@ -144,7 +144,7 @@ theorem exists_forall_half_mul_norm_sq_le_apply (hc : 0 < c)
   have herr : |B (P w) (P (Y w - A w))| ≤ c / 2 * ‖P w‖ ^ 2 :=
     calc |B (P w) (P (Y w - A w))| ≤ ‖B‖ * ‖P w‖ * (‖P‖ * ‖Y w - A w‖) := by
           rw [← Real.norm_eq_abs]
-          exact (B.le_opNorm₂ _ _).trans (by gcongr; exact P.le_opNorm _)
+          exact B.le_of_opNorm₂_le_of_le le_rfl le_rfl (P.le_opNorm _)
       _ ≤ ‖B‖ * ‖P w‖ * (‖P‖ * (ε * (max C 0 * ‖P w‖))) := by
           gcongr
           exact hYw.trans (mul_le_mul_of_nonneg_left
