@@ -54,6 +54,22 @@ of `C` have disjoint base sets, and `Bundle.Trivialization.disjointUnion` glues 
 step of the handle induction at the local minima (Milnor's cell of index `0`): the sublevel set
 `{f ≤ c - ε} \ ⋃ i, D i` is closed and does not contain the minima of `f` at level `c`.
 
+On a surface, the step at a critical point of index `1` adds a descending arc, which meets
+`{f ≤ c - ε}` in its two ends. The step is first proved for the square `[-1, 1]²` of a chart `φ`
+to `ℝ × ℝ` whose source lies in the base set of a chart `e₀` of `A`, when the set `S` meets the
+square only in its sides `{±1} × [-1, 1]` and these lie in the base set of the old
+trivialization `e`. Near those sides the coordinate change from `e₀` to `e` is a smooth family
+of elements of `K`. As `K` is clopen and path connected,
+`Diffeomorph.exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends` gives a smooth family `g'` on
+the whole plane that equals it near the two sides. Twisting `e₀` by `g' ∘ φ` with
+`exists_trivialization_twist` gives a trivialization that equals `e` near the two sides, and
+`Bundle.Trivialization.glueOfEqOn` glues the two over open sets that overlap only there.
+In a Morse chart `ψ` where `f = c - y₀² + y₁²`, the square is the rectangle
+`[-√ε, √ε] × [-δ, δ]` of the coordinates of `ψ`. It meets `{f ≤ c - ε}` only at the ends
+`(±√ε, 0)` of the arc, and its short sides lie in the base set of `e` when `δ` is small. The arcs
+of finitely many charts are added one after another. They are the cells of index `1` in
+dimension `2` of `TauCeti.exists_inter_sublevel_union_cells_deformation`.
+
 ## Main results
 
 * `SymplecticGeometry.exists_trivialization_sublevel_diff`: the band step.
@@ -63,6 +79,10 @@ step of the handle induction at the local minima (Milnor's cell of index `0`): t
   `SymplecticGeometry.exists_trivialization_union_of_finite`: adding one point, or finitely many,
   to the base set of such a trivialization over a neighbourhood of a closed set; the index-`0`
   step.
+* `SymplecticGeometry.exists_trivialization_union_square`: adding the square of a chart that
+  meets the set only in two opposite sides.
+* `SymplecticGeometry.exists_trivialization_union_descendingArcs`: the index-`1` step on a
+  surface, adding the descending arcs of finitely many Morse charts.
 
 ## References
 
@@ -364,7 +384,8 @@ theorem exists_trivialization_union_square [T2Space B] (hA : A.IsContMDiff ∞ J
     rw [he₂apply y hy₂]
     refine Prod.ext (e.coe_fst' hye) ?_
     simp only [G]
-    rw [hφy, (hWg hzW).1, hg (hWV hzW), hzy, ← Trivialization.coordChange_restrOpen_left e₀ φ.open_source e,
+    rw [hφy, (hWg hzW).1, hg (hWV hzW), hzy,
+      ← Trivialization.coordChange_restrOpen_left e₀ φ.open_source e,
       Trivialization.coordChange_apply_snd _ _ hy₀]
   refine ⟨e.glueOfEqOn e₂ hU₁ hU₂ sdiff_subset hU₂e₂ heq, ?_,
     e.contMDiffOn_glueOfEqOn e₂ hU₁ hU₂ sdiff_subset hU₂e₂ heq he he₂,
@@ -443,13 +464,21 @@ private theorem exists_trivialization_union_descendingArc [T2Space B]
       right_inv := fun q ↦ by
         ext <;> simp [mul_div_cancel_left₀ _ ha.ne', mul_div_cancel_left₀ _ hδ.ne'] }
   let L := Lₗ.toContinuousLinearEquiv
-  have hL (y : EuclideanSpace ℝ (Fin 2)) : L y = (y 0 / a, y 1 / δ) := rfl
-  have hLs (q : ℝ × ℝ) : L.symm q = !₂[a * q.1, δ * q.2] := rfl
+  have hL (y : EuclideanSpace ℝ (Fin 2)) : L y = (y 0 / a, y 1 / δ) := by
+    rw [LinearEquiv.coe_toContinuousLinearEquiv']
+    rfl
+  have hLs (q : ℝ × ℝ) : L.symm q = !₂[a * q.1, δ * q.2] := by
+    rw [LinearEquiv.coe_toContinuousLinearEquiv_symm']
+    rfl
   let φ := ψ.transHomeomorph L.toHomeomorph
-  have hφ_apply (x : B) : φ x = L (ψ x) := rfl
-  have hφ_symm_apply (q : ℝ × ℝ) : φ.symm q = ψ.symm (L.symm q) := rfl
-  have hφ_source : φ.source = ψ.source := rfl
-  have hφ_target : φ.target = L.symm ⁻¹' ψ.target := rfl
+  have hφ_apply (x : B) : φ x = L (ψ x) := by
+    simp [φ]
+  have hφ_symm_apply (q : ℝ × ℝ) : φ.symm q = ψ.symm (L.symm q) := by
+    simp [φ]
+  have hφ_source : φ.source = ψ.source := by
+    simp [φ]
+  have hφ_target : φ.target = L.symm ⁻¹' ψ.target := by
+    simp [φ]
   have hLsq {q : ℝ × ℝ} (hq : q ∈ Icc (-1 : ℝ) 1 ×ˢ Icc (-1 : ℝ) 1) :
       L.symm q ∈ ψ.target := by
     refine hball ?_
@@ -474,26 +503,17 @@ private theorem exists_trivialization_union_descendingArc [T2Space B]
   -- The image of an end lies in a ball of radius `r₁` or `r₂` around an end of the arc.
   have hends' : ∀ q ∈ ({-1, 1} : Set ℝ) ×ˢ Icc (-1 : ℝ) 1, φ.symm q ∈ e.baseSet := by
     intro q hq
-    obtain ⟨s, hs⟩ : ∃ s : ℝ, s ^ 2 = 1 ∧ q.1 = s ∧ ((s = -1 → dist (L.symm q) !₂[s * a, 0] < r₁)
-        ∧ (s = 1 → dist (L.symm q) !₂[s * a, 0] < r₂)) := by
-      have hd : dist (L.symm q) !₂[q.1 * a, 0] ≤ δ := by
-        rw [dist_eq_norm, ← abs_norm, ← Real.sqrt_sq_eq_abs, hnorm]
-        refine Real.sqrt_le_iff.2 ⟨hδ.le, ?_⟩
-        have h2 : q.2 ^ 2 ≤ 1 := sq_le_one_iff_abs_le_one _ |>.2 (abs_le.2 hq.2)
-        simp only [hLs, PiLp.sub_apply, Matrix.cons_val_zero,
-          Matrix.cons_val_one, Matrix.cons_val_fin_one]
-        nlinarith [sq_nonneg δ]
-      refine ⟨q.1, by rcases hq.1 with h | h <;> rw [h] <;> norm_num, rfl,
-        fun _ ↦ hd.trans_lt hδr₁, fun _ ↦ hd.trans_lt hδr₂⟩
-    obtain ⟨hs1, hqs, hsr₁, hsr₂⟩ := hs
+    have hd : dist (L.symm q) !₂[q.1 * a, 0] ≤ δ := by
+      rw [dist_eq_norm, ← abs_norm, ← Real.sqrt_sq_eq_abs, hnorm]
+      refine Real.sqrt_le_iff.2 ⟨hδ.le, ?_⟩
+      have h2 : q.2 ^ 2 ≤ 1 := sq_le_one_iff_abs_le_one _ |>.2 (abs_le.2 hq.2)
+      simp only [hLs, PiLp.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one]
+      nlinarith [sq_nonneg δ]
     rw [hφ_symm_apply]
-    have hO' : L.symm q ∈ O := by
-      rcases hq.1 with h | h
-      · rw [hqs] at h
-        exact hr₁O (Metric.mem_ball.2 (by rw [← h]; exact hsr₁ h))
-      · rw [hqs] at h
-        exact hr₂O (Metric.mem_ball.2 (by rw [← h]; exact hsr₂ h))
-    exact hO'.2
+    rcases (hq.1 : q.1 = -1 ∨ q.1 = 1) with h | h <;> rw [h] at hd
+    exacts [(hr₁O (Metric.mem_ball.2 (hd.trans_lt hδr₁))).2,
+      (hr₂O (Metric.mem_ball.2 (hd.trans_lt hδr₂))).2]
   obtain ⟨e', he'S, he', he'_symm, he'K⟩ := exists_trivialization_union_square hA hAK hKc hKp φ
     (((L : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ × ℝ).contMDiff.comp_contMDiffOn hψ).congr
       fun x _ ↦ hφ_apply x)
@@ -508,6 +528,70 @@ private theorem exists_trivialization_union_descendingArc [T2Space B]
       rw [mem_Icc, ← abs_le, abs_div, abs_of_pos ha, div_le_one ha]
       exact Real.abs_le_sqrt (by rw [hnorm] at hx0; nlinarith)
     · simp [hφ_apply, hL, hx1]
+
+/-- **The index-`1` step.** Let `p` have a smooth atlas `A` with compact fibre `Z` and structure
+group `K`, a path-connected clopen set of diffeomorphisms of `Z` for the weak Whitney topology,
+such as `SymplecticGeometry.diffPlus` for an oriented $S^2$-bundle. Let `f : B → ℝ` be a
+function, `D k` sets, and `ψ i`, for finitely many `i`, charts of `B` onto open sets of
+the plane, smooth with smooth inverses, with disjoint sources each disjoint from every `D k`
+and inside the base set of a chart of `A`. Suppose that `f = c - y₀² + y₁²` in each chart
+`ψ i`, whose target contains the closed ball of radius `ρ`, with `0 < ρ` and `0 < ε < ρ²`.
+Then a trivialization of `p` over a set containing `{f ≤ c - ε} \ ⋃ k, D k`, smooth with a
+smooth inverse and with coordinate changes with the charts of `A` in `K`, gives one with the same
+properties over a set that also contains each descending arc `{‖y‖² ≤ ε, y₁ = 0}` of the
+charts `ψ i`, the cell of `TauCeti.exists_inter_sublevel_union_cells_deformation` of index
+`1` in dimension `2`. -/
+theorem exists_trivialization_union_descendingArcs [T2Space B] (hA : A.IsContMDiff ∞ J IZ I)
+    (hAK : A.HasStructureGroup K) (hKc : IsClopen (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z)))
+    (hKp : IsPathConnected (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z))) {f : B → ℝ} {ι' : Type*}
+    {D : ι' → Set B} {ι : Type*} [Finite ι]
+    (ψ : ι → OpenPartialHomeomorph B (EuclideanSpace ℝ (Fin 2)))
+    (hψ : ∀ i, ContMDiffOn J 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) ∞ (ψ i) (ψ i).source)
+    (hψ_symm : ∀ i, ContMDiffOn 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) J ∞ (ψ i).symm (ψ i).target)
+    (hψd : Pairwise (Disjoint on fun i ↦ (ψ i).source))
+    (hDψ : ∀ k i, Disjoint (D k) (ψ i).source) {c ε ρ : ℝ} (hε : 0 < ε) (hρ : 0 < ρ)
+    (hερ : ε < ρ ^ 2) (hρt : ∀ i, Metric.closedBall 0 ρ ⊆ (ψ i).target)
+    (hfψ : ∀ i, ∀ x ∈ (ψ i).source, f x = c - ψ i x 0 ^ 2 + ψ i x 1 ^ 2) {b : ι → B}
+    (hψA : ∀ i, (ψ i).source ⊆ (A.trivAt (b i)).baseSet) (e : Trivialization Z p)
+    (hSe : f ⁻¹' Iic (c - ε) \ ⋃ k, D k ⊆ e.baseSet)
+    (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
+    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (heK : e.CoordChangeMem A K) :
+    ∃ e' : Trivialization Z p, (f ⁻¹' Iic (c - ε) \ ⋃ k, D k) ∪
+        ⋃ i, (ψ i).source ∩ ψ i ⁻¹' {y | ‖y‖ ^ 2 ≤ ε ∧ y 1 = 0} ⊆ e'.baseSet ∧
+      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
+      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
+      e'.CoordChangeMem A K := by
+  classical
+  have := Fintype.ofFinite ι
+  set S := f ⁻¹' Iic (c - ε) \ ⋃ k, D k
+  set arc : ι → Set B := fun i ↦ (ψ i).source ∩ ψ i ⁻¹' {y | ‖y‖ ^ 2 ≤ ε ∧ y 1 = 0}
+  -- Add the arcs one at a time.
+  suffices h : ∀ s : Finset ι, ∃ e' : Trivialization Z p, S ∪ ⋃ i ∈ s, arc i ⊆ e'.baseSet ∧
+      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
+      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
+      e'.CoordChangeMem A K by
+    obtain ⟨e', h₁, h₂⟩ := h Finset.univ
+    exact ⟨e', fun x hx ↦ h₁ (by simpa using hx), h₂⟩
+  intro s
+  induction s using Finset.induction_on with
+  | empty => exact ⟨e, by simpa using hSe, he, he_symm, heK⟩
+  | @insert j s hj ih =>
+    obtain ⟨e₁, h₁, he₁, he₁_symm, he₁K⟩ := ih
+    -- A point of `S` or of an earlier arc in the source of `ψ j` lies in `S`.
+    have hSf : ∀ x ∈ S ∪ ⋃ i ∈ s, arc i, x ∈ (ψ j).source → f x ≤ c - ε := by
+      rintro x (hx | hx) hxj
+      · exact hx.1
+      · obtain ⟨i, hi, hxi⟩ := mem_iUnion₂.1 hx
+        exact ((hψd fun h : i = j ↦ hj (h ▸ hi)).ne_of_mem hxi.1 hxj rfl).elim
+    have hends : ∀ x ∈ (ψ j).source, ‖ψ j x‖ ^ 2 ≤ ε → ψ j x 1 = 0 → f x ≤ c - ε →
+        x ∈ e₁.baseSet := fun x hxj _ _ hfx ↦
+      h₁ (Or.inl ⟨hfx, by simpa using fun k hk ↦ (hDψ k j).ne_of_mem hk hxj rfl⟩)
+    obtain ⟨e₂, h₂, he₂⟩ := exists_trivialization_union_descendingArc hA hAK hKc hKp (ψ j)
+      (hψ j) (hψ_symm j) hε hρ hερ (hρt j) (hfψ j) hSf (hψA j) e₁ h₁ hends he₁ he₁_symm he₁K
+    refine ⟨e₂, fun x hx ↦ h₂ ?_, he₂⟩
+    simp only [Finset.mem_insert, iUnion_iUnion_eq_or_left, mem_union] at hx ⊢
+    tauto
 
 end Arc
 
