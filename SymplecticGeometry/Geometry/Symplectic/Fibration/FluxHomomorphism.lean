@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.Hamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
 public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.HomologyLift
 public import TauCeti.Geometry.Symplectic.Flux.Endpoint
+import SymplecticGeometry.AlgebraicTopology.Singular.LoopClass
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Symplectic.Fibration.BoundsSmoothDisc
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
@@ -16,6 +17,8 @@ import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianHolonomy
 import SymplecticGeometry.Geometry.Symplectic.Flux.FluxGroup
 import SymplecticGeometry.Geometry.Symplectic.Flux.Kernel
 import SymplecticGeometry.Topology.Homotopy.Path
+import TauCeti.Geometry.Manifold.SmoothApprox.Basic
+import TauCeti.Topology.Homotopy.AddCircle
 
 /-!
 # The flux of the holonomy of a symplectic connection
@@ -67,6 +70,15 @@ fundamental group at `b₀` has such a representative
 the fundamental group at `b₀`. `TauCeti.HurewiczOne.homologyLift` makes it the homomorphism
 `H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` of [McDuffSalamon2017], §6.5. It vanishes exactly when the
 connection of `τ` is Hamiltonian.
+
+For a smooth loop `γ` based anywhere, transport along a smooth path `p` from `b₀` to `γ 0`
+conjugates the holonomy of `γ` to that of a loop `δ` at `b₀` homotopic to `p · γ · p⁻¹`
+(`TauCeti.IsEhresmannConnection.exists_periodic_parallelTransportIn_eq`), by a diffeomorphism
+preserving `σ`; conjugation by it keeps the Hamiltonian group
+(`TauCeti.SmoothForm.mul_mul_inv_mem_hamiltonianGroup`), as in the proof of
+`TauCeti.IsEhresmannConnection.IsHamiltonian.of_forall_loop_at`. Since `δ` and `γ` have the same
+class in `H₁(B; ℤ)` (`TauCeti.HurewiczOne.loopClass_trans_trans_symm`), the holonomy flux of `γ`
+vanishes exactly when the flux homomorphism at `b₀` vanishes on its class.
 
 ## Main definitions
 
@@ -125,6 +137,8 @@ For a closed connection two-form, in the namespace `TauCeti.IsEhresmannConnectio
   holonomy flux.
 * `holonomyFluxLoopHom_apply`, `holonomyFluxHom_loopClass`: the value of the homomorphisms on
   the class of a smooth loop is its holonomy flux.
+* `holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero`: a smooth loop based anywhere has
+  zero holonomy flux exactly when `holonomyFluxHom` at `b₀` vanishes on its class.
 * `isHamiltonian_iff_holonomyFluxHom_eq_zero`: the connection is Hamiltonian exactly when
   `holonomyFluxHom` vanishes.
 
@@ -657,6 +671,64 @@ theorem holonomyFluxHom_loopClass (hA : A.IsContMDiff ∞ IB IF IM)
       hD.holonomyFlux σ (A.trivAt b₀) γ := by
   rw [holonomyFluxHom_def, HurewiczOne.homologyLift_H₁AddEquivHomology_loopClass,
     holonomyFluxLoopHom_apply hA hG hσ hL hτ hr hγ hγp hq, toAdd_ofAdd]
+
+/-- **Zero holonomy flux of a loop anywhere, through the flux homomorphism.** Under the
+hypotheses of `holonomyFluxHom`, over a path-connected base, let `γ` be a smooth `1`-periodic
+loop based anywhere, `q` a loop at `γ 0` that agrees with `γ` on `[0, 1]`, and `A.trivAt b` a
+chart at `γ 0`. The holonomy flux of `γ`, read in this chart, vanishes exactly when the flux
+homomorphism at any base point `b₀` vanishes on the class of `q` in `H₁(B; ℤ)`. -/
+theorem holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero
+    (hA : A.IsContMDiff ∞ IB IF IM)
+    (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ.val))
+    (hσ : SmoothTwoForm.IsSymplectic σ.val)
+    (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ.val) (hτ : τ.IsClosed)
+    (hr : A.RestrictsTo σ.val τ) (b₀ : B) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
+    (hγp : Periodic γ 1) {q : Path (γ 0) (γ 0)} (hq : ∀ t : unitInterval, q t = γ t) {b : B}
+    (hb : γ 0 ∈ (A.trivAt b).baseSet) :
+    hD.holonomyFlux σ (A.trivAt b) γ = 0 ↔ hD.holonomyFluxHom hA hG hσ hL hτ hr b₀
+      (HurewiczOne.H₁AddEquivHomology ℤ (TopCat.of B) (HurewiczOne.loopClass ℤ q)) = 0 := by
+  have hfp : IsProperMap proj := A.isProperMap_proj
+  have hS := hτ.isVerticallyClosed.isSymplectic hfp hA hD hr
+  -- A smooth path `p` from `b₀` to `γ 0`.
+  obtain ⟨p, -, hp⟩ := (PathConnectedSpace.somePath b₀ (γ 0)).exists_homotopic_contMDiff_extend
+    (J := IB) ⊤
+  have hb₀ : p.extend 0 ∈ (A.trivAt b₀).baseSet := by
+    rw [p.extend_zero]; exact A.mem_baseSet_trivAt b₀
+  have hb₁ : p.extend 1 ∈ (A.trivAt b).baseSet := by rwa [p.extend_one]
+  -- The loop `δ` at `b₀` whose holonomy is conjugate to that of `γ`, and whose restriction `r`
+  -- to `[0, 1]` is homotopic to `p · q · p⁻¹`.
+  obtain ⟨δ, hδ, hδp, hδ0, hδT, hδH⟩ := hD.exists_periodic_parallelTransportIn_eq le_top
+    (hA.contMDiff_proj.of_le (by simp)) hfp le_top hp hγ hγp.eq p.extend_one hb₀ hb
+  have hδb₀ : δ 0 = b₀ := hδ0.trans p.extend_zero
+  let r : Path b₀ b₀ := (hδp.loop hδ.continuous 0).cast hδb₀.symm hδb₀.symm
+  have hr' : ∀ t : unitInterval, r t = δ t := fun _ ↦ by simp [r]
+  have hrq : HurewiczOne.loopClass ℤ (X := TopCat.of B) r =
+      HurewiczOne.loopClass ℤ (X := TopCat.of B) q := by
+    rw [HurewiczOne.loopClass_eq_of_homotopic (hδH (fun t ↦ (p.extend_extends' t).symm) hq hr'),
+      HurewiczOne.loopClass_trans_trans_symm]
+  rw [← hrq, holonomyFluxHom_loopClass hA hG hσ hL hτ hr hδ hδp hr',
+    hS.holonomyFlux_eq_zero_iff_exists_mem_hamiltonianGroup hfp hA hL hσ.isNondegenerate hγ hγp hb,
+    hS.holonomyFlux_eq_zero_iff_exists_mem_hamiltonianGroup hfp hA hL hσ.isNondegenerate hδ hδp
+      (hδb₀ ▸ A.mem_baseSet_trivAt b₀)]
+  -- Transport `P` along `p`, read in `A.trivAt b₀` and `A.trivAt b`, preserves `σ` and
+  -- conjugates the two holonomies.
+  set P := hD.parallelTransportInDiffeomorph (A.trivAt b₀) (A.trivAt b) p.extend 0 1 le_top
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hp.of_le (by simp)) (hA.isContMDiff_trivAt b₀)
+    (hA.isContMDiff_trivAt b) hb₀ hb₁ with hP_def
+  have hPS : P ∈ SmoothForm.diffeomorphStabilizer σ.val :=
+    hS.parallelTransportInDiffeomorph_mem_diffeomorphStabilizer hfp hA hp hb₀ hb₁
+  have hP : ∀ w, P w = hD.parallelTransportIn (A.trivAt b₀) (A.trivAt b) p.extend 0 1 w :=
+    fun w ↦ by rw [hP_def, coe_parallelTransportInDiffeomorph]
+  constructor
+  · rintro ⟨ψ, hψ, hψe⟩
+    refine ⟨P⁻¹ * ψ * P⁻¹⁻¹,
+      SmoothForm.mul_mul_inv_mem_hamiltonianGroup (inv_mem hPS) hψ, funext fun u ↦ ?_⟩
+    rw [inv_inv, Diffeomorph.coe_mul, Diffeomorph.coe_mul, comp_apply, comp_apply, hψe, hP,
+      ← hδT, ← hP, Diffeomorph.coe_inv, P.symm_apply_apply]
+  · rintro ⟨φ, hφ, hφe⟩
+    refine ⟨P * φ * P⁻¹, SmoothForm.mul_mul_inv_mem_hamiltonianGroup hPS hφ, funext fun u ↦ ?_⟩
+    rw [Diffeomorph.coe_mul, Diffeomorph.coe_mul, comp_apply, comp_apply, hφe, hP, hδT, ← hP,
+      Diffeomorph.coe_inv, P.apply_symm_apply]
 
 /-- **The Hamiltonian criterion for a closed form.** Let `τ` be a closed two-form on `M` that
 restricts to `σ` on the fibres of `A`, under the hypotheses of `holonomyFluxHom`, over a

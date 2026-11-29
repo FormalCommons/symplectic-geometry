@@ -6,10 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Basic
+import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
+import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Naturality
 import TauCeti.Topology.Connected.PathConnected
 
 /-!
-# Loops generate the first homology group
+# Homology classes of loops
 
 For any topological space `X`, path-connected or not, the first singular homology group
 `H₁(X; R)`, for a coefficient ring `R ≅ ℤ`, is generated as an additive group by the homology
@@ -27,11 +29,19 @@ Each point `y` is joined to the base point of its path component by a chosen pat
 and back from `z`. On a `1`-cycle, the chains of the chosen paths cancel, so the cycle is
 homologous to the sum of the chains of these loops.
 
+The class of a loop depends only on its homotopy class relative to its endpoints
+(`TauCeti.HurewiczOne.loopClass_eq_of_homotopic`), and does not change when the loop is
+conjugated by a path (`TauCeti.HurewiczOne.loopClass_trans_trans_symm`), by Tau Ceti's
+`TauCeti.HurewiczOne.hurewicz₁_fundamentalGroupMulEquivOfPath`.
+
 ## Main results
 
 * `TauCeti.HurewiczOne.H₁.closure_loopClass`: the classes of loops generate `H₁ R X`.
 * `TauCeti.HurewiczOne.closure_H₁AddEquivHomology_loopClass`: the same for the first homology
   group of the singular chain complex.
+* `TauCeti.HurewiczOne.loopClass_eq_of_homotopic`: homotopic loops have the same class.
+* `TauCeti.HurewiczOne.loopClass_trans_trans_symm`: the loop `p · q · p⁻¹` has the class of
+  `q`.
 
 ## References
 
@@ -49,6 +59,22 @@ universe u
 namespace TauCeti.HurewiczOne
 
 variable {R : Type u} [Ring R] {X : TopCat.{u}}
+
+/-- Loops that are homotopic relative to their endpoints have the same homology class. -/
+theorem loopClass_eq_of_homotopic {x : X} {γ γ' : Path x x} (h : γ.Homotopic γ') :
+    loopClass R γ = loopClass R γ' := by
+  apply Multiplicative.ofAdd.injective
+  rw [← hurewicz₁_mk, ← hurewicz₁_mk, Path.Homotopic.Quotient.eq.2 h]
+
+/-- Conjugating a loop `q` at `y` by a path `p` from `x` to `y` does not change its homology
+class: the loop `p · q · p⁻¹` at `x` has the class of `q`. -/
+theorem loopClass_trans_trans_symm {x y : X} (p : Path x y) (q : Path y y) :
+    loopClass R (p.trans (q.trans p.symm)) = loopClass R q := by
+  apply Multiplicative.ofAdd.injective
+  rw [← hurewicz₁_mk, ← hurewicz₁_mk, ← hurewicz₁_fundamentalGroupMulEquivOfPath p.symm,
+    FundamentalGroup.fundamentalGroupMulEquivOfPath_apply]
+  congr 1
+  simp [← Path.Homotopic.Quotient.mk_symm, ← Path.Homotopic.Quotient.mk_trans]
 
 /-- The chosen point of the path component of `y`. -/
 private def basePoint (y : X) : X := (exists_pathComponent_representative (X := X)).choose y
