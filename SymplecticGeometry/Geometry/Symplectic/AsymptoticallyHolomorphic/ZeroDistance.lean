@@ -13,18 +13,22 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartCha
 # Points where an asymptotically holomorphic section is large are far from its zeros
 
 Let `s` be an asymptotically holomorphic sequence of sections for rescaled unitary charts `D`
-(`SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`). Its `1`-jet bounds,
-uniform in `k` and in the centre, give a radius `R > 0` such that, for `k` large, the reading of
-`s k` in the chart centred at a point `a` with `η ≤ ‖s k a‖` has norm at least `η / 2` on the
-ball of radius `R`
-(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`).
-A point `b` at small rescaled distance from `a` reads in that chart as a vector of small norm
-(`SymplecticGeometry.RescaledUnitaryCharts.mem_source_and_norm_le_of_rescaledEDist_le`), so it
-cannot be a zero of `s k`. Hence a lower bound `η` on `‖s k a‖` keeps `a` at rescaled distance at
-least a constant `c > 0` from every zero of `s k`, for `k` large.
+(`SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`). On the unit ball of
+the chart centred at any point, the reading `f` of `s k` satisfies `‖f z - f 0‖ ≤ B * ‖z‖`, for a
+constant `B` that does not depend on `k` or on the centre
+(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_norm_reading_sub_le`).
+A point `b` at small rescaled distance from
+`a` reads in the chart centred at `a` as a vector of small norm
+(`SymplecticGeometry.RescaledUnitaryCharts.mem_source_and_norm_le_of_rescaledEDist_le`). So
+`‖s k a‖ - ‖s k b‖` is at most a constant times `d_k(a, b)` once `d_k(a, b)` is small, for `k`
+large. Hence a lower bound `η` on `‖s k a‖` keeps `a` at rescaled distance at least a constant
+`c > 0` from every zero of `s k`, for `k` large.
 
 ## Main results
 
+* In the namespace `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`,
+  `exists_eventually_norm_sub_norm_le_mul_rescaledDist`: there are `L ≥ 0` and `δ > 0`
+  such that, for `k` large, `‖s k a‖ - ‖s k b‖ ≤ L * d_k(a, b)` whenever `d_k(a, b) < δ`.
 * `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_le_rescaledDist_of_le_norm`:
   for every `η > 0` there is `c > 0` such that, for `k` large, `c ≤ d_k(a, b)` whenever
   `η ≤ ‖s k a‖` and `s k b = 0`.
@@ -61,6 +65,47 @@ variable [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 
+/-- **The norm of an asymptotically holomorphic section is uniformly Lipschitz for `d_k`.** Let
+`M` be a preconnected Hausdorff boundaryless manifold with the metric `g_J(u, w) = σ(u, J w)` of a
+compatible pair, `α` a connection form, `ρ₀ > 0`, and `s` an asymptotically holomorphic sequence
+of sections. There are `L ≥ 0` and `δ > 0` such that, for `k` large, any two points `a`, `b` at
+rescaled distance `d_k(a, b) = √(2π k) · d_{g_J}(a, b)` less than `δ` satisfy
+`‖s k a‖ - ‖s k b‖ ≤ L * d_k(a, b)`. -/
+theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_sub_norm_le_mul_rescaledDist
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
+    ∃ L ≥ 0, ∃ δ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a b : M, rescaledDist I k a b < δ →
+      ‖s k a‖ - ‖s k b‖ ≤ L * rescaledDist I k a b := by
+  obtain ⟨B, hB0, hB⟩ := hs.exists_eventually_norm_reading_sub_le D hg hJ hα hρ₀
+  obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
+  have h2 : √2 < 2 := by
+    rw [Real.sqrt_lt' two_pos]
+    norm_num
+  refine ⟨B * √2, mul_nonneg hB0 (Real.sqrt_nonneg 2), 1 / 2, one_half_pos, ?_⟩
+  filter_upwards [hB, Real.eventually_lt_mul_sqrt (√2 * (1 / 2)) hρ₁,
+    Filter.eventually_ge_atTop k₀] with k hBk hkρ hk a b hab
+  set f := D.reading k a (s k)
+  have hd := rescaledDist_nonneg I k a b
+  -- `b` reads as a point `z` of the unit ball in the chart centred at `a`.
+  have hrρ : rescaledDist I k a b < (√2)⁻¹ * (ρ₁ * √k) := by
+    rw [lt_inv_mul_iff₀ (by positivity)]
+    calc √2 * rescaledDist I k a b < √2 * (1 / 2) := by gcongr
+      _ < ρ₁ * √k := hkρ
+  obtain ⟨hbs, hzn⟩ := D.mem_source_and_norm_le_of_rescaledEDist_le hg hρ₁₀ hk a (hcmp hk a)
+    hd hrρ (by rw [ofReal_rescaledDist, rescaledEDist_comm])
+  set z := D.chart k a b
+  have hz1 : z ∈ ball (0 : StdSpace ι) 1 :=
+    mem_ball_zero_iff.2 (hzn.trans_lt (by nlinarith [Real.sqrt_nonneg 2]))
+  have hf0 : ‖f 0‖ = ‖s k a‖ := by rw [D.norm_reading, D.chart_symm_zero hk]
+  have hfz : ‖f z‖ = ‖s k b‖ := by
+    rw [D.norm_reading, PartialDiffeomorph.symm_toPartialEquiv, (D.chart k a).left_inv hbs]
+  calc ‖s k a‖ - ‖s k b‖ = ‖f 0‖ - ‖f z‖ := by rw [hf0, hfz]
+    _ ≤ ‖f z - f 0‖ := by rw [norm_sub_rev]; exact norm_sub_norm_le _ _
+    _ ≤ B * ‖z‖ := hBk a z hz1
+    _ ≤ B * (√2 * rescaledDist I k a b) := by gcongr
+    _ = B * √2 * rescaledDist I k a b := by ring
+
 /-- **Points where an asymptotically holomorphic section is large are far from its zeros.** Let
 `M` be a preconnected Hausdorff boundaryless manifold with the metric `g_J(u, w) = σ(u, J w)` of a
 compatible pair, `α` a connection form, `ρ₀ > 0`, and `s` an asymptotically holomorphic sequence
@@ -74,33 +119,17 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_le_rescaledDist_of_le_norm
     {η : ℝ} (hη : 0 < η) :
     ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a b : M, η ≤ ‖s k a‖ → s k b = 0 →
       c ≤ rescaledDist I k a b := by
-  obtain ⟨R, hR, hR'⟩ :=
-    hs.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη
-  obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
-  have h2 : √2 < 2 := by
-    rw [Real.sqrt_lt' two_pos]
-    norm_num
-  refine ⟨R / 2, half_pos hR, ?_⟩
-  filter_upwards [hR', Real.eventually_lt_mul_sqrt (√2 * (R / 2)) hρ₁,
-    Filter.eventually_ge_atTop k₀] with k hRk hkρ hk a b ha hb
+  obtain ⟨L, hL, δ, hδ, h⟩ :=
+    hs.exists_eventually_norm_sub_norm_le_mul_rescaledDist D hg hJ hα hρ₀
+  have hL1 : 0 < L + 1 := by linarith
+  refine ⟨min δ (η / (L + 1)), lt_min hδ (div_pos hη hL1), ?_⟩
+  filter_upwards [h] with k hk a b ha hb
   by_contra! hab
-  -- `b` reads as a point of the ball of radius `R` in the chart centred at `a`.
-  have hrρ : rescaledDist I k a b < (√2)⁻¹ * (ρ₁ * √k) := by
-    rw [lt_inv_mul_iff₀ (by positivity)]
-    calc √2 * rescaledDist I k a b < √2 * (R / 2) := by gcongr
-      _ < ρ₁ * √k := hkρ
-  obtain ⟨hbs, hzn⟩ := D.mem_source_and_norm_le_of_rescaledEDist_le hg hρ₁₀ hk a (hcmp hk a)
-    (rescaledDist_nonneg I k a b) hrρ (by rw [ofReal_rescaledDist, rescaledEDist_comm])
-  have hzR : D.chart k a b ∈ ball (0 : StdSpace ι) R := by
-    rw [mem_ball_zero_iff]
-    calc ‖D.chart k a b‖ ≤ √2 * rescaledDist I k a b := hzn
-      _ < 2 * (R / 2) := by nlinarith [rescaledDist_nonneg I k a b, Real.sqrt_nonneg 2]
-      _ = R := by ring
-  -- There the reading has norm at least `η / 2`, but it is `‖s k b‖ = 0`.
-  have := hRk a ha _ hzR
-  rw [D.norm_reading, PartialDiffeomorph.symm_toPartialEquiv, (D.chart k a).left_inv hbs, hb,
-    norm_zero] at this
-  linarith
+  have hle := hk a b (hab.trans_le (min_le_left _ _))
+  rw [hb, norm_zero, sub_zero] at hle
+  have hlt := hab.trans_le (min_le_right _ _)
+  rw [lt_div_iff₀ hL1] at hlt
+  nlinarith [rescaledDist_nonneg I k a b]
 
 /-- **Points where a pair of asymptotically holomorphic sections is large are far from its common
 zeros.** Under the hypotheses of
