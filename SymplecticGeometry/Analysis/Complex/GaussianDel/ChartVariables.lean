@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.Sym.Sym2
-public import TauCeti.Analysis.Complex.Euclidean.Space
+public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Data.Sym.Card
 
 /-!
@@ -31,27 +31,30 @@ Since `j ↦ s(k, j)` is a bijection from `σ` onto the `e : Sym2 σ` with `k �
 real dimension of `EuclideanSpace ℂ (σ ⊕ Sym2 σ)` (`card_badParameterChartVar`).
 
 A point `x : BadParameterChartVar k → R`, for a commutative `ℂ`-algebra `R`, is read as complex
-data by the linear forms `chartZ`, `chartZbar`, `chartU`, `chartUbar` and `chartW`
-(`zⱼ = x(Re zⱼ) + i x(Im zⱼ)`, `z̄ⱼ = x(Re zⱼ) - i x(Im zⱼ)`, and so on), and `chartT` reads off
-`t`. They commute with `ℂ`-algebra maps (`map_chartZ`, …), so that over
-`R = MvPolynomial (BadParameterChartVar k) ℂ` at `x = X` they give polynomials whose values are
-the readings of the point. At the complexification of a real point `x`, the readings of `z` and
-`u` are the coordinates of `chartPointZ x` and `chartPointU x`, and those of `z̄` and `ū` are
-their conjugates.
+data by the affine forms `readZ`, `readZbar`, `readU`, `readUbar` and `readW`
+(`zⱼ = x(Re zⱼ) + i x(Im zⱼ)`, `z̄ⱼ = x(Re zⱼ) - i x(Im zⱼ)`, and so on; `readU` and
+`readUbar` are `1` at `k`), and `readT` reads off `t`. They commute with `ℂ`-algebra maps
+(`map_readZ`, …), so that over `R = MvPolynomial (BadParameterChartVar k) ℂ` at `x = X` they
+give polynomials of degree at most one whose values are the readings of the point. At the
+complexification of a real point `x`, the readings of `z` and `u` are the coordinates of
+`pointZ x` and `pointU x`, and those of `z̄` and `ū` are their conjugates. The vector `pointZ x`
+is the inverse of the real/complex splitting `TauCeti.complexToRealEuclideanIsometry σ` at the
+`z` block of `x`.
 
 ## Main definitions
 
 * `SymplecticGeometry.BadParameterChartVar`: the real coordinates of a chart.
-* `SymplecticGeometry.chartZ`, `chartZbar`, `chartU`, `chartUbar`, `chartT`, `chartW`: the
-  readings of a point over a `ℂ`-algebra.
-* `SymplecticGeometry.chartPointZ`, `SymplecticGeometry.chartPointU`: the vectors `z` and `u`
-  of a real point.
+* `SymplecticGeometry.BadParameterChartVar.readZ`, `readZbar`, `readU`, `readUbar`, `readT`,
+  `readW`: the readings of a point over a `ℂ`-algebra.
+* `SymplecticGeometry.BadParameterChartVar.pointZ`, `pointU`: the vectors `z` and `u` of a real
+  point.
 
 ## Main results
 
 * `SymplecticGeometry.card_badParameterChartVar`: the chart has `n ^ 2 + 3 n - 1` coordinates.
-* `SymplecticGeometry.chartZbar_ofReal`, `SymplecticGeometry.chartUbar_ofReal`: at a real point,
-  the readings of `z̄` and `ū` are the conjugates of those of `z` and `u`.
+* `SymplecticGeometry.BadParameterChartVar.readZbar_ofReal`,
+  `SymplecticGeometry.BadParameterChartVar.readUbar_ofReal`: at a real point, the readings of
+  `z̄` and `ū` are the conjugates of those of `z` and `u`.
 
 ## References
 
@@ -132,101 +135,101 @@ theorem card_badParameterChartVar [Fintype σ] [DecidableEq σ] (k : σ) :
 
 /-! ### The readings of a point -/
 
-section Readings
+namespace BadParameterChartVar
 
-open BadParameterChartVar
+section Readings
 
 variable {R S : Type*} [CommRing R] [Algebra ℂ R] [CommRing S] [Algebra ℂ S] {k : σ}
 
 /-- The reading `zⱼ = x(Re zⱼ) + i x(Im zⱼ)` of a point `x` of the chart. -/
-def chartZ (x : BadParameterChartVar k → R) (j : σ) : R :=
+def readZ (x : BadParameterChartVar k → R) (j : σ) : R :=
   x (zRe j) + Complex.I • x (zIm j)
 
 /-- The reading `z̄ⱼ = x(Re zⱼ) - i x(Im zⱼ)` of a point `x` of the chart. -/
-def chartZbar (x : BadParameterChartVar k → R) (j : σ) : R :=
+def readZbar (x : BadParameterChartVar k → R) (j : σ) : R :=
   x (zRe j) - Complex.I • x (zIm j)
 
 /-- The circle parameter `t` of a point `x` of the chart. -/
-def chartT {α : Type*} (x : BadParameterChartVar k → α) : α :=
+def readT {α : Type*} (x : BadParameterChartVar k → α) : α :=
   x t
 
-theorem chartZ_apply (x : BadParameterChartVar k → R) (j : σ) :
-    chartZ x j = x (zRe j) + Complex.I • x (zIm j) := (rfl)
+theorem readZ_apply (x : BadParameterChartVar k → R) (j : σ) :
+    readZ x j = x (zRe j) + Complex.I • x (zIm j) := (rfl)
 
-theorem chartZbar_apply (x : BadParameterChartVar k → R) (j : σ) :
-    chartZbar x j = x (zRe j) - Complex.I • x (zIm j) := (rfl)
+theorem readZbar_apply (x : BadParameterChartVar k → R) (j : σ) :
+    readZbar x j = x (zRe j) - Complex.I • x (zIm j) := (rfl)
 
-theorem chartT_def {α : Type*} (x : BadParameterChartVar k → α) : chartT x = x t := (rfl)
+theorem readT_def {α : Type*} (x : BadParameterChartVar k → α) : readT x = x t := (rfl)
 
-/-- A `ℂ`-algebra map commutes with `chartZ`. -/
-theorem map_chartZ (f : R →ₐ[ℂ] S) (x : BadParameterChartVar k → R) (j : σ) :
-    f (chartZ x j) = chartZ (f ∘ x) j := by
-  simp [chartZ_apply]
+/-- A `ℂ`-algebra map commutes with `readZ`. -/
+theorem map_readZ (f : R →ₐ[ℂ] S) (x : BadParameterChartVar k → R) (j : σ) :
+    f (readZ x j) = readZ (f ∘ x) j := by
+  simp [readZ_apply]
 
-/-- A `ℂ`-algebra map commutes with `chartZbar`. -/
-theorem map_chartZbar (f : R →ₐ[ℂ] S) (x : BadParameterChartVar k → R) (j : σ) :
-    f (chartZbar x j) = chartZbar (f ∘ x) j := by
-  simp [chartZbar_apply]
+/-- A `ℂ`-algebra map commutes with `readZbar`. -/
+theorem map_readZbar (f : R →ₐ[ℂ] S) (x : BadParameterChartVar k → R) (j : σ) :
+    f (readZbar x j) = readZbar (f ∘ x) j := by
+  simp [readZbar_apply]
 
-/-- A map commutes with `chartT`. -/
-theorem chartT_comp {α β : Type*} (f : α → β) (x : BadParameterChartVar k → α) :
-    chartT (f ∘ x) = f (chartT x) := (rfl)
+/-- A map commutes with `readT`. -/
+theorem readT_comp {α β : Type*} (f : α → β) (x : BadParameterChartVar k → α) :
+    readT (f ∘ x) = f (readT x) := (rfl)
 
 variable [DecidableEq σ]
 
 /-- The reading of `uⱼ` of a point `x` of the chart: `1` for `j = k`, and
 `x(Re uⱼ) + i x(Im uⱼ)` otherwise. -/
-def chartU (x : BadParameterChartVar k → R) (j : σ) : R :=
+def readU (x : BadParameterChartVar k → R) (j : σ) : R :=
   if h : j = k then 1 else x (uRe ⟨j, h⟩) + Complex.I • x (uIm ⟨j, h⟩)
 
 /-- The reading of `ūⱼ` of a point `x` of the chart: `1` for `j = k`, and
 `x(Re uⱼ) - i x(Im uⱼ)` otherwise. -/
-def chartUbar (x : BadParameterChartVar k → R) (j : σ) : R :=
+def readUbar (x : BadParameterChartVar k → R) (j : σ) : R :=
   if h : j = k then 1 else x (uRe ⟨j, h⟩) - Complex.I • x (uIm ⟨j, h⟩)
 
 /-- The reading of the kept Hessian coordinates of a point `x` of the chart:
 `x(Re wₑ) + i x(Im wₑ)` for `k ∉ e`, and `0` for `k ∈ e`. -/
-def chartW (x : BadParameterChartVar k → R) (e : Sym2 σ) : R :=
+def readW (x : BadParameterChartVar k → R) (e : Sym2 σ) : R :=
   if h : k ∈ e then 0 else x (wRe ⟨e, h⟩) + Complex.I • x (wIm ⟨e, h⟩)
 
 @[simp]
-theorem chartU_self (x : BadParameterChartVar k → R) : chartU x k = 1 := by simp [chartU]
+theorem readU_self (x : BadParameterChartVar k → R) : readU x k = 1 := by simp [readU]
 
-theorem chartU_of_ne (x : BadParameterChartVar k → R) {j : σ} (h : j ≠ k) :
-    chartU x j = x (uRe ⟨j, h⟩) + Complex.I • x (uIm ⟨j, h⟩) := by simp [chartU, h]
+theorem readU_of_ne (x : BadParameterChartVar k → R) {j : σ} (h : j ≠ k) :
+    readU x j = x (uRe ⟨j, h⟩) + Complex.I • x (uIm ⟨j, h⟩) := by simp [readU, h]
 
 @[simp]
-theorem chartUbar_self (x : BadParameterChartVar k → R) : chartUbar x k = 1 := by simp [chartUbar]
+theorem readUbar_self (x : BadParameterChartVar k → R) : readUbar x k = 1 := by simp [readUbar]
 
-theorem chartUbar_of_ne (x : BadParameterChartVar k → R) {j : σ} (h : j ≠ k) :
-    chartUbar x j = x (uRe ⟨j, h⟩) - Complex.I • x (uIm ⟨j, h⟩) := by simp [chartUbar, h]
+theorem readUbar_of_ne (x : BadParameterChartVar k → R) {j : σ} (h : j ≠ k) :
+    readUbar x j = x (uRe ⟨j, h⟩) - Complex.I • x (uIm ⟨j, h⟩) := by simp [readUbar, h]
 
-theorem chartW_of_mem (x : BadParameterChartVar k → R) {e : Sym2 σ} (h : k ∈ e) :
-    chartW x e = 0 := by simp [chartW, h]
+theorem readW_of_mem (x : BadParameterChartVar k → R) {e : Sym2 σ} (h : k ∈ e) :
+    readW x e = 0 := by simp [readW, h]
 
-theorem chartW_of_notMem (x : BadParameterChartVar k → R) {e : Sym2 σ} (h : k ∉ e) :
-    chartW x e = x (wRe ⟨e, h⟩) + Complex.I • x (wIm ⟨e, h⟩) := by simp [chartW, h]
+theorem readW_of_notMem (x : BadParameterChartVar k → R) {e : Sym2 σ} (h : k ∉ e) :
+    readW x e = x (wRe ⟨e, h⟩) + Complex.I • x (wIm ⟨e, h⟩) := by simp [readW, h]
 
-/-- A `ℂ`-algebra map commutes with `chartU`. -/
-theorem map_chartU (f : R →ₐ[ℂ] S) (x : BadParameterChartVar k → R) (j : σ) :
-    f (chartU x j) = chartU (f ∘ x) j := by
+/-- A `ℂ`-algebra map commutes with `readU`. -/
+theorem map_readU (f : R →ₐ[ℂ] S) (x : BadParameterChartVar k → R) (j : σ) :
+    f (readU x j) = readU (f ∘ x) j := by
   by_cases h : j = k
   · subst h; simp
-  · simp [chartU_of_ne _ h]
+  · simp [readU_of_ne _ h]
 
-/-- A `ℂ`-algebra map commutes with `chartUbar`. -/
-theorem map_chartUbar (f : R →ₐ[ℂ] S) (x : BadParameterChartVar k → R) (j : σ) :
-    f (chartUbar x j) = chartUbar (f ∘ x) j := by
+/-- A `ℂ`-algebra map commutes with `readUbar`. -/
+theorem map_readUbar (f : R →ₐ[ℂ] S) (x : BadParameterChartVar k → R) (j : σ) :
+    f (readUbar x j) = readUbar (f ∘ x) j := by
   by_cases h : j = k
   · subst h; simp
-  · simp [chartUbar_of_ne _ h]
+  · simp [readUbar_of_ne _ h]
 
-/-- A `ℂ`-algebra map commutes with `chartW`. -/
-theorem map_chartW (f : R →ₐ[ℂ] S) (x : BadParameterChartVar k → R) (e : Sym2 σ) :
-    f (chartW x e) = chartW (f ∘ x) e := by
+/-- A `ℂ`-algebra map commutes with `readW`. -/
+theorem map_readW (f : R →ₐ[ℂ] S) (x : BadParameterChartVar k → R) (e : Sym2 σ) :
+    f (readW x e) = readW (f ∘ x) e := by
   by_cases h : k ∈ e
-  · simp [chartW_of_mem _ h]
-  · simp [chartW_of_notMem _ h]
+  · simp [readW_of_mem _ h]
+  · simp [readW_of_notMem _ h]
 
 end Readings
 
@@ -234,67 +237,79 @@ end Readings
 
 section RealPoint
 
-open BadParameterChartVar
-
 variable {k : σ}
 
-/-- The point `z` of a real point `x` of the chart, with `zⱼ = x(Re zⱼ) + i x(Im zⱼ)`. -/
-noncomputable def chartPointZ (x : BadParameterChartVar k → ℝ) : EuclideanSpace ℂ σ :=
-  WithLp.toLp 2 (chartZ fun i ↦ (x i : ℂ))
+/-- The point `z` of a real point `x` of the chart: the complex vector whose real and imaginary
+parts are the coordinates `x (zRe j)` and `x (zIm j)`, that is, the inverse of
+`TauCeti.complexToRealEuclideanIsometry σ` at the `z` block of `x`. -/
+noncomputable def pointZ [Fintype σ] (x : BadParameterChartVar k → ℝ) : EuclideanSpace ℂ σ :=
+  (TauCeti.complexToRealEuclideanIsometry σ).symm
+    (WithLp.toLp 2 fun s ↦ x (Sum.elim zRe zIm s))
 
-theorem chartPointZ_apply (x : BadParameterChartVar k → ℝ) (j : σ) :
-    chartPointZ x j = chartZ (fun i ↦ (x i : ℂ)) j := (rfl)
+theorem pointZ_def [Fintype σ] (x : BadParameterChartVar k → ℝ) :
+    pointZ x = (TauCeti.complexToRealEuclideanIsometry σ).symm
+      (WithLp.toLp 2 fun s ↦ x (Sum.elim zRe zIm s)) := (rfl)
 
 @[simp]
-theorem re_chartPointZ (x : BadParameterChartVar k → ℝ) (j : σ) :
-    (chartPointZ x j).re = x (zRe j) := by
-  simp [chartPointZ_apply, chartZ_apply]
+theorem re_pointZ [Fintype σ] (x : BadParameterChartVar k → ℝ) (j : σ) :
+    (pointZ x j).re = x (zRe j) := by
+  simp [pointZ_def]
 
 @[simp]
-theorem im_chartPointZ (x : BadParameterChartVar k → ℝ) (j : σ) :
-    (chartPointZ x j).im = x (zIm j) := by
-  simp [chartPointZ_apply, chartZ_apply]
+theorem im_pointZ [Fintype σ] (x : BadParameterChartVar k → ℝ) (j : σ) :
+    (pointZ x j).im = x (zIm j) := by
+  simp [pointZ_def]
 
-/-- The real coordinates of the point `z` of a real point `x` of the chart, split as by
-`TauCeti.complexToRealEuclidean`, are the coordinates `x (zRe i)` and `x (zIm i)`. -/
-theorem complexToRealEuclidean_chartPointZ [Fintype σ] (x : BadParameterChartVar k → ℝ) :
-    TauCeti.complexToRealEuclidean σ (chartPointZ x) =
-      WithLp.toLp 2 (Sum.elim (fun i ↦ x (zRe i)) (fun i ↦ x (zIm i))) := by
-  ext (i | i) <;> simp [TauCeti.complexToRealEuclidean_apply]
+/-- The coordinates of `pointZ x` are the readings of `z` at the complexification of `x`. -/
+theorem pointZ_apply [Fintype σ] (x : BadParameterChartVar k → ℝ) (j : σ) :
+    pointZ x j = readZ (fun i ↦ (x i : ℂ)) j := by
+  apply Complex.ext <;> simp [readZ_apply]
 
 /-- At the complexification of a real point `x`, the reading of `z̄ⱼ` is the conjugate of
-`(chartPointZ x)ⱼ`. -/
-theorem chartZbar_ofReal (x : BadParameterChartVar k → ℝ) (j : σ) :
-    chartZbar (fun i ↦ (x i : ℂ)) j = conj (chartPointZ x j) := by
-  simp [chartZbar_apply, chartPointZ_apply, chartZ_apply, sub_eq_add_neg]
+`(pointZ x)ⱼ`. -/
+theorem readZbar_ofReal [Fintype σ] (x : BadParameterChartVar k → ℝ) (j : σ) :
+    readZbar (fun i ↦ (x i : ℂ)) j = conj (pointZ x j) := by
+  apply Complex.ext <;> simp [readZbar_apply]
 
 variable [DecidableEq σ]
 
 /-- The direction `u` of a real point `x` of the chart, with `u k = 1` and
 `uⱼ = x(Re uⱼ) + i x(Im uⱼ)` for `j ≠ k`. -/
-noncomputable def chartPointU (x : BadParameterChartVar k → ℝ) : EuclideanSpace ℂ σ :=
-  WithLp.toLp 2 (chartU fun i ↦ (x i : ℂ))
+noncomputable def pointU (x : BadParameterChartVar k → ℝ) : EuclideanSpace ℂ σ :=
+  WithLp.toLp 2 (readU fun i ↦ (x i : ℂ))
 
-theorem chartPointU_apply (x : BadParameterChartVar k → ℝ) (j : σ) :
-    chartPointU x j = chartU (fun i ↦ (x i : ℂ)) j := (rfl)
+theorem pointU_apply (x : BadParameterChartVar k → ℝ) (j : σ) :
+    pointU x j = readU (fun i ↦ (x i : ℂ)) j := (rfl)
 
 @[simp]
-theorem chartPointU_self (x : BadParameterChartVar k → ℝ) : chartPointU x k = 1 := by
-  rw [chartPointU_apply, chartU_self]
+theorem pointU_self (x : BadParameterChartVar k → ℝ) : pointU x k = 1 := by
+  rw [pointU_apply, readU_self]
 
-theorem chartPointU_of_ne (x : BadParameterChartVar k → ℝ) {j : σ} (h : j ≠ k) :
-    chartPointU x j = x (uRe ⟨j, h⟩) + x (uIm ⟨j, h⟩) * Complex.I := by
-  rw [chartPointU_apply, chartU_of_ne _ h, smul_eq_mul, mul_comm]
+theorem pointU_of_ne (x : BadParameterChartVar k → ℝ) {j : σ} (h : j ≠ k) :
+    pointU x j = x (uRe ⟨j, h⟩) + x (uIm ⟨j, h⟩) * Complex.I := by
+  rw [pointU_apply, readU_of_ne _ h, smul_eq_mul, mul_comm]
+
+@[simp]
+theorem re_pointU_of_ne (x : BadParameterChartVar k → ℝ) {j : σ} (h : j ≠ k) :
+    (pointU x j).re = x (uRe ⟨j, h⟩) := by
+  simp [pointU_of_ne _ h]
+
+@[simp]
+theorem im_pointU_of_ne (x : BadParameterChartVar k → ℝ) {j : σ} (h : j ≠ k) :
+    (pointU x j).im = x (uIm ⟨j, h⟩) := by
+  simp [pointU_of_ne _ h]
 
 /-- At the complexification of a real point `x`, the reading of `ūⱼ` is the conjugate of
-`(chartPointU x)ⱼ`. -/
-theorem chartUbar_ofReal (x : BadParameterChartVar k → ℝ) (j : σ) :
-    chartUbar (fun i ↦ (x i : ℂ)) j = conj (chartPointU x j) := by
+`(pointU x)ⱼ`. -/
+theorem readUbar_ofReal (x : BadParameterChartVar k → ℝ) (j : σ) :
+    readUbar (fun i ↦ (x i : ℂ)) j = conj (pointU x j) := by
   by_cases h : j = k
   · subst h; simp
-  · simp [chartUbar_of_ne _ h, chartPointU_of_ne _ h, sub_eq_add_neg, mul_comm]
+  · simp [readUbar_of_ne _ h, pointU_of_ne _ h, sub_eq_add_neg, mul_comm]
 
 end RealPoint
+
+end BadParameterChartVar
 
 end SymplecticGeometry
 
