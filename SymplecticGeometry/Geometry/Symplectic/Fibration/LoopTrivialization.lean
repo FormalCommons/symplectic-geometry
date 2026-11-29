@@ -46,6 +46,8 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
 
 ## Main results
 
+* `IsSymplecticTrivializationAlong.mpullback_slice_eq`: for a form `τ` on `M` that restricts to
+  `σ` along a smooth atlas, the pull-back of `τ` along each slice `v ↦ Φ (t, v)` is `σ`.
 * `IsSymplecticTrivializationAlong.normalize`, `IsSymplecticTrivializationAlong.comp_add_const`,
   `IsSymplecticTrivializationAlong.of_eqOn_Ico`: a trivialization can be made to start at a given
   chart, shifted in time, and only depends on a periodic loop through its values on `[0, 1)`.
@@ -179,6 +181,23 @@ theorem injective_slice (t : ℝ) : Injective fun v ↦ Φ (t, v) := fun v w h �
     rw [hΦ.coe_diffeomorph]
     exact congrArg (fun y ↦ ((A.trivAt (γ t)) y).2) h
   exact (hΦ.diffeomorph t (γ t) hb).injective h'
+
+/-- **The slices pull back a restricting form to `σ`.** If a two-form `τ` on `M` restricts to
+`σ` along a smooth atlas `A`, then its pull-back along each slice `v ↦ Φ (t, v)` of a symplectic
+trivialization is `σ`: the slice is the fibre inclusion of the chart at `γ t` composed with a
+diffeomorphism preserving `σ`. -/
+theorem mpullback_slice_eq [IsManifold IM ∞ M] (hA : A.IsContMDiff ∞ IB IF IM)
+    {τ : SmoothTwoForm IM M} (hτ : A.RestrictsTo σ τ) (t : ℝ) :
+    TauCeti.mpullback IF IM (fun v ↦ Φ (t, v)) τ.val = σ.val := by
+  have hb := A.mem_baseSet_trivAt (γ t)
+  have hc : (fun v ↦ Φ (t, v)) =
+      (A.trivAt (γ t)).fiberInclusionMap hb ∘ hΦ.diffeomorph t (γ t) hb := funext fun v ↦ by
+    rw [comp_apply, Bundle.Trivialization.fiberInclusionMap_apply, hΦ.symm_apply_diffeomorph]
+  rw [hc, TauCeti.mpullback_comp ((hΦ.diffeomorph t (γ t) hb).mdifferentiable (by simp))
+    ((A.trivAt (γ t)).mdifferentiable_fiberInclusionMap (hA.mdifferentiable_trivAt (by simp) _)
+      hb), restrictsTo_iff.1 hτ _ _ hb]
+  exact funext
+    (SmoothForm.mem_diffeomorphStabilizer_iff_forall.1 (hΦ.diffeomorph_mem t (γ t) hb))
 
 /-- Composing a symplectic trivialization in the fibre with a diffeomorphism preserving `σ`
 gives a symplectic trivialization. -/

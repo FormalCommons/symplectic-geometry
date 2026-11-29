@@ -23,7 +23,9 @@ included (`mdifferentiable_subtypeVal_Icc`, `mdifferentiableAt_subtypeVal_Icc`),
 (`mfderiv_subtypeVal_Icc_smul_one`). For a normed space `V`, the map `V × [x, y] → V × ℝ` that
 includes the second factor is smooth (`contMDiff_prodMap_id_subtypeVal_Icc`). For a manifold `M`,
 the derivative of the map `M × [x, y] → M × ℝ` that includes the second factor sends `(w, r • 1)`
-to `(w, r)` (`mfderiv_prodMap_id_subtypeVal_Icc`).
+to `(w, r)` (`mfderiv_prodMap_id_subtypeVal_Icc`). So for a map `f : ℝ × M → N`, the derivative
+of `(p, s) ↦ f (s, p)` on `M × [x, y]` sends `(w, r • 1)` to the derivative of `f` on `(r, w)`
+(`MDifferentiableAt.mfderiv_comp_swap_subtypeVal_Icc`).
 
 A closed interval `[x, y]`, `x < y`, with its manifold-with-boundary structure, carries the unit
 tangent vector `1` of Mathlib's `oneTangentSpaceIcc` at every point. The vector field `z ↦ 1` is
@@ -131,6 +133,36 @@ theorem mfderiv_prodMap_id_subtypeVal_Icc (z : M × Icc x y) (w : TangentSpace I
   -- `TangentSpace (I.prod (𝓡∂ 1)) z` is the product of the factors' tangent spaces only by
   -- unfolding, so `rw` cannot see the components; they are closed by `Prod.ext`.
   exact Prod.ext rfl (mfderiv_subtypeVal_Icc_smul_one z.2 r)
+
+/-- Let `f : ℝ × M → N` be differentiable at `(s, p)`. The derivative at `(p, s)` of the map
+`(q, u) ↦ f (u, q)` on `M × [x, y]` sends `(w, r • 1)` to the derivative of `f` at `(s, p)` on
+`(r, w)`, ends of the interval included. -/
+theorem MDifferentiableAt.mfderiv_comp_swap_subtypeVal_Icc {E' H' : Type*}
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
+    {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] {f : ℝ × M → N} {z : M × Icc x y}
+    (hf : MDifferentiableAt (𝓘(ℝ, ℝ).prod I) I' f ((z.2 : ℝ), z.1)) (w : TangentSpace I z.1)
+    (r : ℝ) :
+    mfderiv (I.prod (𝓡∂ 1)) I' (fun q : M × Icc x y ↦ f (q.2, q.1)) z
+        (w, r • (1 : TangentSpace (𝓡∂ 1) z.2)) =
+      mfderiv (𝓘(ℝ, ℝ).prod I) I' f ((z.2 : ℝ), z.1) (r, w) := by
+  have hpm : MDifferentiableAt (I.prod (𝓡∂ 1)) (I.prod 𝓘(ℝ, ℝ))
+      (Prod.map (id : M → M) (Subtype.val : Icc x y → ℝ)) z :=
+    mdifferentiableAt_id.prodMap (mdifferentiableAt_subtypeVal_Icc z.2)
+  have hsw : MDifferentiableAt (I.prod 𝓘(ℝ, ℝ)) (𝓘(ℝ, ℝ).prod I) Prod.swap (z.1, (z.2 : ℝ)) :=
+    mdifferentiableAt_snd.prodMk mdifferentiableAt_fst
+  -- The map is `f ∘ Prod.swap ∘ Prod.map id Subtype.val`. The chain rule is applied through
+  -- `trans`: the tangent vectors live in type synonyms of the model spaces, and rewriting with it
+  -- gives a motive that does not type-check.
+  have h₁ := mfderiv_comp_apply z hf (hsw.comp z hpm) (w, r • (1 : TangentSpace (𝓡∂ 1) z.2))
+  have h₂ := mfderiv_comp_apply z hsw hpm (w, r • (1 : TangentSpace (𝓡∂ 1) z.2))
+  have h₃ : mfderiv (I.prod 𝓘(ℝ, ℝ)) (𝓘(ℝ, ℝ).prod I) Prod.swap (z.1, (z.2 : ℝ)) (w, r) =
+      (r, w) := by
+    rw [TauCeti.mfderiv_swap]
+    -- The projections act on the tangent space of the product, a type synonym of `E × ℝ`, so
+    -- `ContinuousLinearMap.prod_apply` does not rewrite; the evaluation holds by definition.
+    rfl
+  exact h₁.trans (congrArg _ (h₂.trans ((congrArg _
+    (mfderiv_prodMap_id_subtypeVal_Icc z w r)).trans h₃)))
 
 end ProdMapManifold
 

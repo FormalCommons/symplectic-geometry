@@ -10,6 +10,8 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.HomotopyOper
 public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DeRham.HomologyPeriod
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
+import SymplecticGeometry.Geometry.Manifold.Instances.Icc
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The loop transgression of a symplectic trivialization along a loop
@@ -57,8 +59,14 @@ forms `dβ` to exact forms, `T (dβ) = -d (h (Ψ^* β))`. So `T` induces a linea
 * `IsSymplecticTrivializationAlong.homologyPeriod_loopTransgression`: let `c` be a `C¹` curve of
   `F` that is a loop `δ` on `[0, 1]`. The period of the loop transgression of `[τ]` on the class
   of `δ` is minus the integral of `τ` over the torus `(s, t) ↦ Φ (t, c s)`, `(s, t) ∈ [0, 1]²`.
+* `IsSymplecticTrivializationAlong.interior_velocity_transportDiffeotopy_apply`: let `τ` restrict
+  to `σ` along a smooth atlas, with horizontal spaces `horizontalDistribution IB proj τ` forming
+  a smooth Ehresmann connection, and let `X_t` be the velocity of the transport diffeotopy read
+  in `Φ`. Then `ι(X_t) σ` at `v` is minus the integrand of the homotopy operator of the pull-back
+  of `τ` to the cylinder at `(v, t)`: `σ_v (X_t v, w) = -τ (∂ₜ Φ (t, v), ∂_v Φ (t, v) w)`.
 
-These two results follow the proofs of `TauCeti.Diffeotopy.pathIntegral_fluxForm` and
+The results on line integrals and periods follow the proofs of
+`TauCeti.Diffeotopy.pathIntegral_fluxForm` and
 `TauCeti.Diffeotopy.homologyPeriodHom_fluxForm_loopClass`: the first integrates the homotopy
 operator along the curve with `TauCeti.pathIntegral_homotopyOperator`.
 
@@ -220,6 +228,101 @@ theorem pathIntegral_transgressionForm (τ : SmoothForm IM M ℝ 2) {c : ℝ →
   rw [coe_transgressionForm, pathIntegral_homotopyOperator (hβ.of_le (by simp)) hc,
     rectangleIntegral_mpullback τ.val
       (fun _ _ ↦ hΦ.contMDiff_cylinder.mdifferentiableAt (by simp)) hu, Function.comp_def]
+
+end IsSymplecticTrivializationAlong
+
+/-! ### The velocity of the transport diffeotopy -/
+
+namespace IsSymplecticTrivializationAlong
+
+section Transport
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [IB.Boundaryless]
+  [T2Space B]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M] [IM.Boundaryless]
+  [T2Space M]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [CompleteSpace EF]
+  {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF}
+  {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F]
+  [BoundarylessManifold IF F]
+  {proj : M → B} {A : Atlas F proj} {σ : SmoothTwoForm IF F} {γ : ℝ → B} {Φ : ℝ × F → M}
+  (hΦ : A.IsSymplecticTrivializationAlong IM σ γ Φ) {τ : SmoothTwoForm IM M}
+  (hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ))
+  (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
+
+/-- **The contraction of `σ` with the transport velocity.** Let `τ` restrict to `σ` along a
+smooth atlas `A`, with horizontal spaces `horizontalDistribution IB proj τ` forming a smooth
+Ehresmann connection, and let `X_t` be the velocity of the transport diffeotopy read in a
+symplectic trivialization `Φ`. Then, at `t ∈ [0, 1]` and `v`, the contraction `ι(X_t) σ` is minus
+the pull-back of `τ` along `(v, t) ↦ Φ (t, v)` evaluated on the unit time vector followed by
+`(w 0, 0)`: `σ_v (X_t v, w 0) = -τ (∂ₜ Φ (t, v), ∂_v Φ (t, v) (w 0))`. The right side is, up to its
+sign, the integrand that `TauCeti.homotopyOperator_apply_apply` gives for the transgression form
+of `τ` at `v`. -/
+theorem interior_velocity_transportDiffeotopy_apply (hτ : A.RestrictsTo σ τ) (t : unitInterval)
+    (v : F) (w : Fin 1 → TangentSpace IF v) :
+    RoughForm.interior ((hΦ.transportDiffeotopy hD hfp hA hγ).velocity t) σ.val v w =
+      -mpullback (IF.prod (𝓡∂ 1)) IM (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1)) τ.val (v, t)
+        (Matrix.vecCons ((0 : EF), (1 : TangentSpace (𝓡∂ 1) t))
+          fun i ↦ ((w i : EF), (0 : EuclideanSpace ℝ (Fin 1)))) := by
+  set X := (hΦ.transportDiffeotopy hD hfp hA hγ).velocity t v
+  set x := Φ ((t : ℝ), v)
+  set P := mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v)
+  set S := mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v
+  have hΦd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v) :=
+    hΦ.contMDiff.mdifferentiableAt (by simp)
+  -- `Φ` is `Function.uncurry (Function.curry Φ)` by definition.
+  have hS (u : EF) : P (0, u) = S u := hΦd.mfderiv_uncurry_apply_zero_mk (f := Function.curry Φ) u
+  -- A slice lies in the fibre over `γ t`, so its derivative is vertical.
+  have hSd : MDifferentiableAt IF IM (fun u ↦ Φ ((t : ℝ), u)) v :=
+    hΦd.comp v (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
+  have hvert (u : EF) : S u ∈ (mfderiv IM IB proj x).ker := by
+    have h := mfderiv_comp_apply v (hA.contMDiff_proj.mdifferentiableAt (by simp)) hSd u
+    rw [show proj ∘ (fun u ↦ Φ ((t : ℝ), u)) = fun _ ↦ γ t from
+      funext fun u ↦ hΦ.proj_apply t u, mfderiv_const] at h
+    exact h.symm
+  -- `∂ₜ Φ + dΦ_t X` is horizontal, so `τ` pairs it to zero with the vertical `dΦ_t (w 0)`.
+  have h0 : τ.val x ![P (1, X), S (w 0)] = 0 :=
+    SmoothTwoForm.val_eq_zero_of_mem_horizontalDistribution_of_mem_ker
+      (hΦ.mfderiv_one_velocity_transportDiffeotopy_mem hD hfp hA hγ t v) (hvert (w 0))
+  have hP : P (1, 0) = P (1, X) - S X :=
+    (congrArg P (Prod.ext (sub_zero 1).symm (sub_self X).symm :
+      ((1, 0) : ℝ × EF) = (1, X) - (0, X))).trans
+      ((map_sub P _ _).trans (congrArg (P (1, X) - ·) (hS X)))
+  have hsub : τ.val x ![P (1, X) - S X, S (w 0)] =
+      τ.val x ![P (1, X), S (w 0)] - τ.val x ![S X, S (w 0)] := by
+    simp only [← SmoothBundleForm.eval₂_apply, ← SmoothForm.bilinFormAt_apply, LinearMap.map_sub₂]
+  have hσ : τ.val x ![S X, S (w 0)] = σ.val v ![X, w 0] :=
+    (mpullback_apply_pair _ _ _ X (w 0)).symm.trans
+      (DFunLike.congr_fun (congrFun (hΦ.mpullback_slice_eq hA hτ t) v) ![X, w 0])
+  -- The derivatives of the cylinder map on the unit time vector and on `(w 0, 0)`.
+  have hargs : (fun i ↦ mfderiv (IF.prod (𝓡∂ 1)) IM (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1))
+      (v, t) (Matrix.vecCons ((0 : EF), (1 : TangentSpace (𝓡∂ 1) t))
+        (fun i ↦ ((w i : EF), (0 : EuclideanSpace ℝ (Fin 1)))) i)) = ![P (1, 0), S (w 0)] := by
+    funext i
+    -- The entries of the two `Matrix.vecCons` vectors reduce by definition; their evaluation
+    -- lemmas do not rewrite, since the vectors live in tangent-space type synonyms.
+    refine Fin.cases ?_ (fun j ↦ ?_) i
+    · have h := hΦd.mfderiv_comp_swap_subtypeVal_Icc (z := (v, t)) 0 1
+      rw [one_smul] at h
+      exact h
+    · rw [Fin.fin_one_eq_zero j]
+      have h := hΦd.mfderiv_comp_swap_subtypeVal_Icc (z := (v, t)) (w 0) 0
+      rw [zero_smul] at h
+      exact h.trans (hS (w 0))
+  have hX : (Matrix.vecCons X w : Fin 2 → EF) = ![X, w 0] := by
+    funext i
+    -- As in `hargs`, the entries reduce by definition.
+    refine Fin.cases rfl (fun j ↦ ?_) i
+    rw [Fin.fin_one_eq_zero j]
+    rfl
+  rw [RoughForm.interior_apply, mpullback_apply, hargs, hP, hsub, h0, hσ, zero_sub, neg_neg]
+  exact congrArg (σ.val v) hX
+
+end Transport
 
 end IsSymplecticTrivializationAlong
 
