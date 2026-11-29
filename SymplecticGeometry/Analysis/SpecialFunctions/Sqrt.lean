@@ -32,6 +32,9 @@ import TauCeti.Analysis.Real.Sqrt
   that is `C²` at `√t`, by the chain rule `iteratedDeriv_comp_two`.
 * `Real.tendsto_deriv_sqrt_sub`: for `0 < a` and `0 < δ`, the slope of `r ↦ √(a r² - a δ²)`
   tends to `+∞` at `δ`, by `Real.deriv_sqrt_sub`.
+* `Real.abs_sqrt_sub_sqrt_div_mul_le`: for `a` and `b` at least `c > 0`,
+  `|√a - √b| / (√a √b) ≤ |a - b| / (2 c √c)`, from Tau Ceti's
+  `Real.abs_sqrt_sub_sqrt_mul_sqrt_add_sqrt`.
 -/
 
 public section
@@ -127,6 +130,23 @@ theorem tendsto_deriv_sqrt_sub {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) :
   refine (h₁.pos_mul_atTop (mul_pos ha hδ) (tendsto_inv_nhdsGT_zero.comp h₀)).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with r hr
   rw [deriv_sqrt_sub (hpos r hr).ne', Function.comp_apply, div_eq_mul_inv]
+
+/-- If `a` and `b` are at least `c > 0`, then `|√a - √b| / (√a √b) ≤ |a - b| / (2 c √c)`. -/
+theorem abs_sqrt_sub_sqrt_div_mul_le {a b c : ℝ} (hc : 0 < c) (ha : c ≤ a) (hb : c ≤ b) :
+    |√a - √b| / (√a * √b) ≤ |a - b| / (2 * c * √c) := by
+  have hca : √c ≤ √a := sqrt_le_sqrt ha
+  have hcb : √c ≤ √b := sqrt_le_sqrt hb
+  have hc0 : 0 < √c := sqrt_pos.2 hc
+  have hab : c ≤ √a * √b := by
+    rw [← mul_self_sqrt hc.le]
+    exact mul_le_mul hca hcb hc0.le (hc0.le.trans hca)
+  rw [← abs_sqrt_sub_sqrt_mul_sqrt_add_sqrt a b (hc.le.trans ha) (hc.le.trans hb),
+    div_le_div_iff₀ (mul_pos (hc0.trans_le hca) (hc0.trans_le hcb)) (by positivity)]
+  have : 2 * c * √c ≤ (√a + √b) * (√a * √b) := by
+    rw [show 2 * c * √c = 2 * √c * c by ring]
+    exact mul_le_mul (by linarith) hab (by positivity) (by positivity)
+  calc |√a - √b| * (2 * c * √c) ≤ |√a - √b| * ((√a + √b) * (√a * √b)) := by gcongr
+    _ = |√a - √b| * (√a + √b) * (√a * √b) := by ring
 
 end Real
 

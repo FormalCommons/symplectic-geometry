@@ -50,10 +50,11 @@ with the roles of vectors and covectors exchanged, is
 `ContinuousLinearMap.mul_le_apply_one_sub_smul_add_smul_add`. This is the field version
 of the cut-off in Lemma 12.9 of [CieliebakEliashberg2012].
 
-Both pointwise estimates are cases of one statement about a linear functional `φ` on a
-seminormed space, `SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_add_of_le`, taking
-`φ` to be evaluation at `v` in the first and the covector `a` in the second; each then only
-bounds its own error term. Both cut-offs, with the constant `m` that bounds their error, come from
+Both pointwise estimates rest on one statement about a perturbed vector and a linear
+functional `φ` on a seminormed space, `SymplecticGeometry.mul_le_apply_add_of_le`: the first
+through `ContinuousLinearMap.mul_le_add_apply`, with `φ` evaluation at `v`, and the second
+through `ContinuousLinearMap.mul_le_apply_add`, with `φ` the covector `a`.
+Both cut-offs, with the constant `m` that bounds their error, come from
 `SymplecticGeometry.exists_contDiff_tsupport_subset_ball_mul_norm_mul_norm_fderiv_le`.
 
 ## Main results

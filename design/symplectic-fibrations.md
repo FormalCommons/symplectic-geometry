@@ -149,7 +149,9 @@ of a map, read pointwise. About 300 lines.
 
 Structure groups of atlases and their reductions. About 250 lines.
 
-- `TauCeti.MapFiber.Atlas.CoordChangeMem A A' H`: for all `b b' x` with
+- `TauCeti.MapFiber.Atlas.CoordChangeMem A A' H :=
+  ∀ b, (A.trivAt b).CoordChangeMem A' H`, through
+  `Bundle.Trivialization.CoordChangeMem`; unfolded: for all `b b' x` with
   `x` in the base sets of `A.trivAt b` and `A'.trivAt b'`, some `φ ∈ H` has
   `⇑φ = (A.trivAt b).coordChange (A'.trivAt b') x`; with
   `coordChangeMem_iff`.
