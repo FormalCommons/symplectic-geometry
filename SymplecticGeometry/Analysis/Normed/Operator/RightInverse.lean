@@ -489,7 +489,7 @@ theorem exists_div_le_maxNormInvRightInverseNorm_smul_add_smulRight [ProperSpace
     (e.le_opNorm v).trans (mul_le_mul_of_nonneg_right (he.trans (le_max_left _ _)) hv)
   have hlow : ‖γ‖ * ‖f v‖ - ‖e v‖ * ‖a‖ ≤ ‖(γ • f + e.smulRight a) v‖ := by
     rw [add_apply, smul_apply, smulRight_apply, ← norm_smul, ← norm_smul]
-    simpa using norm_sub_norm_le (γ • f v) (-(e v • a))
+    exact norm_sub_le_norm_add (γ • f v) (e v • a)
   have h1 : r * θ * ‖v‖ ≤ ‖γ‖ * ‖f v‖ := by
     rw [mul_assoc]
     exact mul_le_mul hγ hfv (by positivity) (hr.le.trans hγ)
