@@ -570,7 +570,7 @@ example : BoundarylessManifold 𝓘(ℝ, V) (ProdTorusOnModel (𝓡 2) (ClosedSu
 -- The model `Fin 2 → ℂ` of the rational elliptic surface (`rationalEllipticSurface.OnModel`) is
 -- one such `V`.
 example : Nonempty ((EuclideanSpace ℝ (Fin 2) × (Unit ⊕ Unit → ℝ)) ≃L[ℝ] (Fin 2 → ℂ)) :=
-  ⟨ContinuousLinearEquiv.ofFinrankEq (by simp [Module.finrank_pi_fintype])⟩
+  ⟨ContinuousLinearEquiv.ofFinrankEq (by simp [Complex.finrank_real_pi])⟩
 
 -- With an area form of the surface, each graph torus is symplectic and framed.
 example [FiniteDimensional ℝ V] {i : ι ⊕ ι} {h : AddCircle (p i) → ClosedSurface g}
@@ -641,7 +641,7 @@ theorem exists_fundamentalGroup_mulEquiv (G : Type*) [Group G] [Group.IsFinitely
   let L : (EuclideanSpace ℝ (Fin 2) × (Unit ⊕ Unit → ℝ)) ≃L[ℝ] EuclideanSpace ℝ (Fin 4) :=
     ContinuousLinearEquiv.ofFinrankEq (by simp [Module.finrank_prod])
   let e : (Fin 2 → ℂ) ≃L[ℝ] EuclideanSpace ℝ (Fin 4) :=
-    ContinuousLinearEquiv.ofFinrankEq (by simp [Module.finrank_pi_fintype])
+    ContinuousLinearEquiv.ofFinrankEq (by simp [Complex.finrank_real_pi])
   let ι := fun o ↦ ProdTorusOnModel.graphTorus (𝓡 2) L (hhO o)
   have hι : ∀ o, (ProdTorusOnModel.isSymplectic_prodForm (p := p) (𝓡 2) L
       hσ).isNondegenerate.HasSymplecticTangentImages

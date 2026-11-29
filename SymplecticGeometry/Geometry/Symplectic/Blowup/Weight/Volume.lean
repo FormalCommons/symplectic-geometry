@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Weight.Basic
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Volume
 import SymplecticGeometry.Analysis.Real.Sqrt
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # The volume of the blowup of weight `λ`
@@ -166,8 +167,7 @@ theorem liouvilleMeasure_form_add :
       σ.liouvilleMeasure m univ := by
   obtain rfl : m = n + 1 := by
     have h := (Fact.out : finrank ℝ (Fin (n + 1) → ℂ) = 2 * m)
-    rw [Module.finrank_pi_fintype] at h
-    simp at h
+    rw [Complex.finrank_real_pi, Fintype.card_fin] at h
     omega
   have hc : ((outerPiece hψ : Set M))ᶜ = ψ '' closedBall 0 l := by
     ext
