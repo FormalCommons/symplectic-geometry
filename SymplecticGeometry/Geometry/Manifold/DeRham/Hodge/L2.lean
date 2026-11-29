@@ -1099,7 +1099,7 @@ theorem eq_ofSmooth_of_localize {ι : Type*} [Fintype ι]
     _ ≤ ε / A + ∑ i, C i * (CL i * (ε / A)) := by
         refine (norm_add_le _ _).trans (add_le_add hβ.le ?_)
         rw [hdiff]
-        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+        refine norm_sum_le_of_le _ fun i _ ↦ ?_
         exact (hC i _ _ _ _ (hsub i)).trans (by gcongr; exacts [hC0 i, hloc i])
     _ = 0 + ε := by
         have h : ε / A + ∑ i, C i * (CL i * (ε / A)) = A * (ε / A) := by
@@ -1125,7 +1125,7 @@ theorem exists_norm_le_sum_norm_localize {ι : Type*} [Fintype ι]
   | h β =>
     -- A smooth form is the sum of the extensions by zero of its localizations.
     conv_lhs => rw [← β.sum_extendByZeroAlong_localize ψ ρ hρ hKρ, map_sum]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+    refine norm_sum_le_of_le _ fun i _ ↦ ?_
     refine (hC i _ _ _ _ (β.tsupport_localize_subset (ψ i) (hKρ i) (hρ i))).trans_eq ?_
     rw [Lp.norm_def, eLpNorm_congr_ae (localize_ofSmooth _ _ _ β)]
 
