@@ -280,8 +280,7 @@ private theorem exists_partialDiffeomorph_of_uniformInverse (he : ContMDiff I �
       ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply]
   have hTn : ∀ u : V, ‖T u‖ ≤ (‖S‖ + 1) * ‖u‖ := fun u ↦ by
     rw [hT]
-    calc ‖S u‖ ≤ ‖S‖ * ‖u‖ := S.le_opNorm _
-      _ ≤ (‖S‖ + 1) * ‖u‖ := by gcongr; linarith
+    exact S.le_of_opNorm_le (by linarith) u
   -- The chart `φ`, read through `T`, is the map `Ψ w'` of the coordinate data.
   set φ : M → V := fun z ↦ V.orthogonalProjectionOnto (e z - e x)
   have hkey : ∀ z ∈ c.source, T (φ z) = S (Q' ((e ∘ c.symm) (c z) - (e ∘ c.symm) w')) :=

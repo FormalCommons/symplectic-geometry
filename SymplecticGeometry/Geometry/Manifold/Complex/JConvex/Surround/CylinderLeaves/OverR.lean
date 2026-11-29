@@ -673,8 +673,8 @@ theorem contDiffAt_isConvexShapeAt_deriv_pos_of_eq_gluedLeafFamily {χ : ℝ →
         (eventually_lt_nhds (hu.trans_lt hu₃'))] with p hp
       simp only [Function.uncurry_def, hkeep p.1 hp.le]
     refine ⟨(hUs.contDiffAt (hUo.mem_nhds hU)).congr_of_eventuallyEq hev, ?_, ?_⟩
-    · rw [hkeep u (hu.trans hu₃'.le), gluedLeafFamily_of_le_one hu1]
-      exact hconvχ _ (signedSqrt_mem_Icc_neg_eight_mul hδ.le ⟨hu₀.le, hu1⟩) r hr
+    · rw [hkeep u (hu.trans hu₃'.le)]
+      exact isConvexShapeAt_gluedLeafFamily hδ.le hconvχ ⟨hu₀.le, hu1⟩ hr
     · have hevu : (fun u' ↦ ψ u' r) =ᶠ[𝓝 u] fun u' ↦ gluedLeafFamily χ u' r := by
         filter_upwards [eventually_lt_nhds (hu.trans_lt hu₃')] with u' hu'
         rw [hkeep u' hu'.le]
