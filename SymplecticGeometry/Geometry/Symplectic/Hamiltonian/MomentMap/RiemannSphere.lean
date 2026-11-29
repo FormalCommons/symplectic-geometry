@@ -6,15 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
-public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.RiemannSphere
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.RiemannSphere
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.FubiniStudy
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Circle
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
-import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Rotation
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 import TauCeti.MeasureTheory.Integral.PolarCoord
@@ -48,9 +46,9 @@ The moment map vanishes at the fixed point `0` and is `-ξ₁*` at the fixed poi
 
 The height has mean `1 / 2` for `ω_FS`: `∫ h ω_FS = 1 / 2`, half of the total area. In the affine
 coordinate this is the planar integral of `h ρ`, where `ρ = 1 / (π (1 + |z|²)²)` is the
-Fubini–Study density, and in polar coordinates it is `2π ∫₀^∞ r³ / (π (1 + r²)³) dr = 1 / 2`.
-The computation follows the proofs of Tau Ceti's `OnePoint.integralTopForm_fubiniStudyForm` and
-`OnePoint.integral_fubiniStudyDensity`, with the height as an extra factor.
+Fubini–Study density (`OnePoint.integralTopForm_smul_fubiniStudyForm`), and in polar coordinates
+it is `2π ∫₀^∞ r³ / (π (1 + r²)³) dr = 1 / 2`. The planar computation follows the proof of Tau
+Ceti's `OnePoint.integral_fubiniStudyDensity`, with the height as an extra factor.
 
 The computation of the fundamental vector field follows that of the library's
 `SymplecticGeometry.PowerModel.fundamentalVectorField_circlePeriodOneGenerator`, for the action of
@@ -305,19 +303,9 @@ the height `h = |z|² / (1 + |z|²)` integrates to `1 / 2` against the Fubini–
 which has total integral one (`OnePoint.integralTopForm_fubiniStudyForm`). -/
 theorem integralTopForm_fubiniStudyHeight_smul_fubiniStudyForm :
     integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
-      (fun x ↦ fubiniStudyHeight x • fubiniStudyForm.val x) = 1 / 2 := by
-  have hc : IsCompact (_root_.tsupport (α := ℂ [⋀^Fin 2]→L[ℝ] ℝ) fubiniStudyForm.val) :=
-    isCompact_univ.of_isClosed_subset (isClosed_tsupport _) (Set.subset_univ _)
-  have hφ := (fubiniStudyForm.isSmoothForm.integrableTopForm hc Complex.basisOneI).fun_smul
-    (contMDiff_fubiniStudyHeight (n := 0)).continuous
-  rw [complexCurveOrientation_def, integralTopForm_eq_integral_apply_coe hφ]
-  refine (MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)).trans
+      (fun x ↦ fubiniStudyHeight x • fubiniStudyForm.val x) = 1 / 2 :=
+  (integralTopForm_smul_fubiniStudyForm (contMDiff_fubiniStudyHeight (n := 0)).continuous).trans
     integral_fubiniStudyHeight_mul_fubiniStudyDensity
-  -- On the tangent vectors `(1, i)` the form is the Fubini–Study density.
-  have h := (SmoothBundleForm.eval₂_apply fubiniStudyForm (z : OnePoint ℂ) (1 : ℂ)
-    Complex.I).symm.trans (eval₂_fubiniStudyForm_coe z 1 Complex.I)
-  simp only [map_one, one_mul, Complex.I_im, mul_one] at h
-  rw [ContinuousAlternatingMap.smul_apply, smul_eq_mul, h]
 
 end OnePoint
 
