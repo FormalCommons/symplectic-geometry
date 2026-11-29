@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivializatio
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
-import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
+import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 
 /-!
