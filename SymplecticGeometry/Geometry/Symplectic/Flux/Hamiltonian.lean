@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Truncate
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Path
@@ -65,6 +66,10 @@ also shows that a diffeotopy has a Hamiltonian as soon as every `ι_{X_t} σ` is
 * `TauCeti.Diffeotopy.IsHamiltonian.interiorₗ_velocity_mem_exactForms`,
   `TauCeti.Diffeotopy.IsHamiltonian.pathIntegral_interiorₗ_velocity_eq_zero`: for a Hamiltonian
   diffeotopy every `ι_{X_t} σ` is exact, so its line integral along a closed `C¹` curve vanishes.
+* `TauCeti.Diffeotopy.IsHamiltonian.truncate`,
+  `TauCeti.Diffeotopy.IsHamiltonian.timeSlice_mem_hamiltonianGroup`: the truncations
+  `t ↦ φ_{T t}` of a Hamiltonian diffeotopy are Hamiltonian, so each of its maps `φ_T` is a
+  Hamiltonian diffeomorphism.
 * `TauCeti.Diffeotopy.flux_congr`: equal diffeotopies have equal fluxes, whatever proofs that
   their final maps preserve the closed form are given.
 
@@ -307,6 +312,23 @@ theorem IsHamiltonian.interiorₗ_velocity_mem_exactForms (hΦ : Φ.IsHamiltonia
     (t : unitInterval) : σ.interiorₗ (Φ.smoothVelocity t) ∈ exactForms J M 1 :=
   (isHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms
     hΦ.timeSlice_mem_diffeomorphStabilizer).1 hΦ t
+
+/-- **Truncations of a Hamiltonian diffeotopy are Hamiltonian.** If `φ_t` is a Hamiltonian
+diffeotopy of `σ` and `T ∈ [0, 1]`, so is its truncation `t ↦ φ_{T t}`. -/
+theorem IsHamiltonian.truncate (hΦ : Φ.IsHamiltonian σ) (T : unitInterval) :
+    (Φ.truncate T).IsHamiltonian σ := by
+  refine (isHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms
+    (SmoothForm.timeSlice_truncate_mem_diffeomorphStabilizer
+      hΦ.timeSlice_mem_diffeomorphStabilizer T)).2 fun t ↦ ?_
+  rw [smoothVelocity_truncate, map_smul]
+  exact Submodule.smul_mem _ _ (hΦ.interiorₗ_velocity_mem_exactForms _)
+
+/-- Every map `φ_t` of a Hamiltonian diffeotopy of `σ` lies in the Hamiltonian group of `σ`: it is
+the final map of the truncation `s ↦ φ_{t s}`. -/
+theorem IsHamiltonian.timeSlice_mem_hamiltonianGroup (hΦ : Φ.IsHamiltonian σ)
+    (t : unitInterval) : Φ.timeSlice t ∈ SmoothForm.hamiltonianGroup σ := by
+  rw [← final_truncate]
+  exact SmoothForm.final_mem_hamiltonianGroup (hΦ.truncate t)
 
 /-- For a Hamiltonian diffeotopy `φ_t` of `σ` and every time `t`, the line integral from `0` to
 `1` of `ι_{X_t} σ` along a `C¹` curve `c` with `c 0 = c 1` vanishes. -/

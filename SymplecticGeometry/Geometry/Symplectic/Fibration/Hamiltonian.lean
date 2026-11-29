@@ -73,6 +73,20 @@ fibration* when it admits a smooth Hamiltonian connection.
   each `ι(Y_i) σ` is exact
   (`TauCeti.SmoothTwoForm.exists_interiorₗ_eulerianField_mem_exactForms`, McDuff–Salamon,
   Proposition 10.2.12), and so is `ι(X_t) σ`.
+* `HasStructureGroup.parallelTransportInDiffeomorph_glueForm_mem_hamiltonianGroup`:
+  for the same atlas and connection, transport along a smooth curve between two times of an
+  interval that the curve maps into one base set, read in that chart, is a Hamiltonian
+  diffeomorphism. The segment between the two times, run forth and back along
+  `u ↦ (1 - cos (2πu)) / 2`, is a loop inside the base set
+  (`ContMDiff.contMDiff_periodic_range_subset_comp_add_mul`); transport along the segment is
+  transport along that loop from `0` to `1 / 2`
+  (`TauCeti.IsEhresmannConnection.parallelTransportIn_comp_add_mul_half`), a slice of its
+  Hamiltonian transport diffeotopy
+  (`IsSymplecticTrivializationAlong.timeSlice_transportDiffeotopy_of_eq_trivAt_symm`), and the
+  slices of a Hamiltonian diffeotopy are Hamiltonian
+  (`TauCeti.Diffeotopy.IsHamiltonian.timeSlice_mem_hamiltonianGroup`). This is the local
+  hypothesis of
+  `TauCeti.IsEhresmannConnection.parallelTransportInDiffeomorph_mem_of_forall_mapsTo`.
 
 ## References
 
@@ -494,6 +508,56 @@ theorem isHamiltonian_transportDiffeotopy_glueForm
   have := closedForms.mpullback_mem_exactForms (ψ i t) (ψ i t).contMDiff 1
     ⟨_, exactForms_le_closedForms IF 1 hex⟩ hex
   rwa [closedForms.coe_mpullback] at this
+
+open Set Real in
+/-- **Transport inside one chart of a Hamiltonian atlas is Hamiltonian.** Let `A` be a smooth
+atlas of a proper map `proj`, with compact model fibre `F`, whose coordinate changes are
+Hamiltonian diffeomorphisms of a closed two-form `σ`, and let `τ` be the glued form of `σ` along
+a partition of unity `ρ` of the base subordinate to the base sets of `A`, whose horizontal spaces
+form a smooth Ehresmann connection. If a smooth curve `γ` maps `[a, c]` into the base set of a
+chart `A.trivAt b`, transport along `γ` between two times of `[a, c]`, read in that chart at both
+ends, is a Hamiltonian diffeomorphism of `σ`. -/
+theorem parallelTransportInDiffeomorph_glueForm_mem_hamiltonianGroup
+    (hH : A.HasStructureGroup (SmoothForm.hamiltonianGroup σ)) (hσ : σ.IsClosed)
+    {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
+    {τ : SmoothTwoForm IM M} (hτ : τ.val = glueForm A ρ fun _ ↦ σ.val)
+    (hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ))
+    (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) {γ : ℝ → B}
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) {b : B} {a c : ℝ}
+    (hmaps : MapsTo γ (Icc a c) (A.trivAt b).baseSet) {s t : ℝ} (hs : s ∈ Icc a c)
+    (ht : t ∈ Icc a c) :
+    hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ s t le_top
+      (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b)
+      (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
+      (hmaps hs) (hmaps ht) ∈ SmoothForm.hamiltonianGroup σ := by
+  have hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ) := hH.mono
+    (SmoothForm.hamiltonianGroup_le_isotopyStabilizer.trans
+      SmoothForm.isotopyStabilizer_le_diffeomorphStabilizer)
+  -- The segment of `γ` from `s` to `t`, run forth and back, is a loop inside the base set.
+  set h : ℝ → ℝ := fun u ↦ (1 - cos (2 * π * u)) / 2
+  have hh : ContDiff ℝ ∞ h := by fun_prop
+  have hhp : Periodic h 1 := fun u ↦ by simp only [h, mul_add, mul_one, cos_add_two_pi]
+  have hh01 (u : ℝ) : h u ∈ Icc (0 : ℝ) 1 :=
+    ⟨by simp only [h]; linarith [cos_le_one (2 * π * u)],
+      by simp only [h]; linarith [neg_one_le_cos (2 * π * u)]⟩
+  have h₁ : h (1 / 2) = 1 := by
+    simp only [h]
+    rw [show 2 * π * (1 / 2) = π by ring, cos_pi]
+    norm_num
+  obtain ⟨hδ, hδp, hδb⟩ := hγ.contMDiff_periodic_range_subset_comp_add_mul hh hhp hh01
+    (a := s) (c := t) ((image_mono (uIcc_subset_Icc hs ht)).trans (mapsTo_iff_image_subset.1 hmaps))
+  have hΦ := isSymplecticTrivializationAlong_trivAt A hS hA hδ hδp hδb
+  -- Its transport diffeotopy is Hamiltonian, and its slice at `1 / 2` is transport along `γ`
+  -- from `s` to `t`.
+  have hmem := (hH.isHamiltonian_transportDiffeotopy_glueForm hσ hρ hτ hD hfp hA hδ hδb
+    hΦ).timeSlice_mem_hamiltonianGroup ⟨1 / 2, by norm_num, by norm_num⟩
+  rw [hΦ.timeSlice_transportDiffeotopy_of_eq_trivAt_symm hD hfp hA hδ (fun _ ↦ rfl) _
+    (hδb (mem_range_self _)) (hδb (mem_range_self _))] at hmem
+  convert hmem using 1
+  refine DFunLike.coe_injective ?_
+  simp only [IsEhresmannConnection.coe_parallelTransportInDiffeomorph]
+  exact (hD.parallelTransportIn_comp_add_mul_half le_top (hA.contMDiff_proj.of_le (by simp)) hfp
+    (hγ.of_le (by simp)) (hh.of_le (by simp)) (by simp [h]) h₁ s t _ _).symm
 
 end Hamiltonian
 
