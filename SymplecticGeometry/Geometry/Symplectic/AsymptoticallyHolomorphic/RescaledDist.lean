@@ -49,6 +49,8 @@ version on any manifold, but for the real version only on a preconnected one
   far from `y`. It applies `Metric.sum_one_add_dist_pow_mul_exp_le` and
   `Metric.sum_one_add_dist_pow_mul_exp_le_of_le_dist` to the pseudometric on `M` induced by
   `x ↦ rescaledDist I k x y`, so `M` need not be connected.
+* `SymplecticGeometry.card_filter_rescaledDist_le_of_subset`: such a counting bound about `y` for
+  a finite set passes to its subsets.
 
 ## References
 
@@ -168,6 +170,17 @@ theorem rescaledDist_triangle [PreconnectedSpace M] [IsManifold I 1 M]
   simp only [rescaledDist_def]
   exact ENNReal.toReal_le_add (rescaledEDist_triangle k x y z) (rescaledEDist_ne_top k x y)
     (rescaledEDist_ne_top k y z)
+
+/-- **A subset keeps a counting bound.** If, for every `ρ ≥ 0`, at most `C * (1 + ρ) ^ m` points
+of the finite set `S` lie at rescaled distance at most `ρ` from `y`, then the same holds for every
+`T ⊆ S`. -/
+theorem card_filter_rescaledDist_le_of_subset {k : ℕ} {S T : Finset M} (hT : T ⊆ S) {y : M}
+    {C : ℝ} {m : ℕ}
+    (hS : ∀ ρ : ℝ, 0 ≤ ρ →
+      ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C * (1 + ρ) ^ m)
+    (ρ : ℝ) (hρ : 0 ≤ ρ) :
+    ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C * (1 + ρ) ^ m :=
+  le_trans (by exact_mod_cast Finset.card_le_card (Finset.filter_subset_filter _ hT)) (hS ρ hρ)
 
 open Finset in
 variable (I) in
