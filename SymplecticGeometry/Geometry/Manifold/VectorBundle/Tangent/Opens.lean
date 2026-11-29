@@ -53,7 +53,8 @@ trivializations of `U` and of `M` agree near each point of `U` (Tau Ceti's
 `TauCeti.Manifold.eventually_trivializationAt_tangentSpace_opens_eq`).
 
 A `C^n` vector field on `U` restricts to a `C^n` vector field on every smaller open set
-(`TauCeti.Manifold.contMDiff_tangentBundle_comp_inclusion`).
+(`TauCeti.Manifold.contMDiff_tangentBundle_comp_inclusion`), and a field on `M` that agrees with
+it on `U` is `C^n` at each point of `U` (`TauCeti.Manifold.contMDiffAt_tangentBundle_of_forall_eq`).
 
 The proof of `TauCeti.Manifold.contMDiffOn_tangentSpaceOpenEquiv_dite` adapts that of
 `TauCeti.IsContactDistributionFamily.contMDiff_distributionGrayVectorField`, in Tau Ceti's file
@@ -203,6 +204,17 @@ theorem contMDiff_tangentBundle_comp_inclusion {n : ℕ∞ω} {U U₀ : Opens M}
   contMDiffAt_tangentBundle_opens_iff.2 <| (contMDiffAt_tangentBundle_opens_iff
     (g := Opens.inclusion h) (V := fun x : U₀ ↦ X (Opens.inclusion h x))).1
       ((hX _).comp x (contMDiff_inclusion h x))
+
+/-- A vector field `Y` on `M` that agrees on an open `U` with a vector field `X` on `U` is
+`C^n` at a point `x` of `U` if `X` is. -/
+theorem contMDiffAt_tangentBundle_of_forall_eq {n : ℕ∞ω} {U : Opens M}
+    {X : (x : U) → TangentSpace I x} {Y : (x : M) → TangentSpace I x}
+    (hYX : ∀ x (hx : x ∈ U), Y x = X ⟨x, hx⟩) {x : M} (hx : x ∈ U)
+    (hX : ContMDiffAt I I.tangent n (T% X) ⟨x, hx⟩) :
+    ContMDiffAt I I.tangent n (T% Y) x := by
+  refine (contMDiffAt_subtype_iff (U := U) (x := ⟨x, hx⟩)).1 ?_
+  convert (contMDiffAt_tangentBundle_opens_iff (g := id) (V := X)).1 hX using 2 with y
+  exact congrArg _ (hYX y y.property)
 
 end Inclusion
 

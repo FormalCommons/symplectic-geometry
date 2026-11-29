@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
+public import SymplecticGeometry.Analysis.Calculus.FDeriv.RealTransverse
+public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
@@ -60,6 +62,23 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   `SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq`, since
   `J_0 = J₀` and the norm of a functional complex linear for `J₀` is that of its values on the
   `e_i` (`SymplecticGeometry.norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single`).
+* `SymplecticGeometry.RescaledUnitaryCharts.delTransversalityQuantity`: for
+  `u = D.delReading k x s`, the larger of `‖u 0‖` and the reciprocal of the least norm of a right
+  inverse of `fderiv ℝ u 0` (`ContinuousLinearMap.rightInverseNorm`), and
+  `SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseDel η s`: for `k` large, `η` is at
+  most this quantity at every point.
+* `SymplecticGeometry.RescaledUnitaryCharts.le_delTransversalityQuantity_iff`: for `ι` nonempty,
+  `η` is at most the quantity exactly when `‖u 0‖ < η` forces
+  `η * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖` for every `v`, since source and target have the same real
+  dimension (`ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le`). So real
+  transversality of `u` at `0` (`SymplecticGeometry.IsRealTransverseOn`) bounds the quantity
+  below:
+  `SymplecticGeometry.RescaledUnitaryCharts.le_delTransversalityQuantity_of_isRealTransverseOn`.
+  In dimension zero the quantity is `0`
+  (`SymplecticGeometry.RescaledUnitaryCharts.delTransversalityQuantity_of_isEmpty`).
+* `SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseDel.of_isRealTransverseOn`: for
+  `ι` nonempty, if for `k` large the reading of `∂ (s k)` is real transverse to `0` with constant
+  `η` at the centre of every chart, then `s` is uniformly transverse in the sense of `∂`.
 
 ## References
 
@@ -383,6 +402,110 @@ theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at hJ₀
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs,
     norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single hJ₀, hdel]
+
+/-! ### The transversality quantity of `∂ s` -/
+
+/-- The **transversality quantity of `∂ s`** at `x`, read in the chart and the frame centred at
+`x`: `max ‖u 0‖ (rightInverseNorm (fderiv ℝ u 0))⁻¹` for `u = D.delReading k x s`, where
+`ContinuousLinearMap.rightInverseNorm` is the least norm of a right inverse, and its reciprocal
+is `0` when the derivative is not onto.
+
+The reciprocal is also `0` when `ι` is empty, since then `0` is a right inverse of the zero map
+between zero spaces: the quantity is then `0` (`delTransversalityQuantity_of_isEmpty`), and
+`le_delTransversalityQuantity_iff` takes `[Nonempty ι]`. -/
+noncomputable def delTransversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) : ℝ :=
+  max ‖D.delReading k x s 0‖
+    (ContinuousLinearMap.rightInverseNorm (fderiv ℝ (D.delReading k x s) 0))⁻¹
+
+theorem delTransversalityQuantity_def (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
+    D.delTransversalityQuantity k s x =
+      max ‖D.delReading k x s 0‖
+        (ContinuousLinearMap.rightInverseNorm (fderiv ℝ (D.delReading k x s) 0))⁻¹ :=
+  (rfl)
+
+/-- The norm of the reading of `∂ s` at the centre is at most the transversality quantity. -/
+theorem norm_le_delTransversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
+    ‖D.delReading k x s 0‖ ≤ D.delTransversalityQuantity k s x := by
+  rw [delTransversalityQuantity_def]
+  exact le_max_left _ _
+
+/-- The reciprocal of the least norm of a right inverse of the derivative at the centre of the
+reading of `∂ s` is at most the transversality quantity. -/
+theorem inv_rightInverseNorm_le_delTransversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y)
+    (x : M) :
+    (ContinuousLinearMap.rightInverseNorm (fderiv ℝ (D.delReading k x s) 0))⁻¹ ≤
+      D.delTransversalityQuantity k s x := by
+  rw [delTransversalityQuantity_def]
+  exact le_max_right _ _
+
+theorem delTransversalityQuantity_nonneg (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
+    0 ≤ D.delTransversalityQuantity k s x :=
+  (norm_nonneg _).trans (D.norm_le_delTransversalityQuantity k s x)
+
+/-- In dimension zero the transversality quantity of `∂ s` is `0`. -/
+theorem delTransversalityQuantity_of_isEmpty [IsEmpty ι] (k : ℕ) (s : Π y, PowerBundle P k y)
+    (x : M) : D.delTransversalityQuantity k s x = 0 := by
+  rw [delTransversalityQuantity_def, Subsingleton.elim (D.delReading k x s 0) 0, norm_zero,
+    ContinuousLinearMap.rightInverseNorm_eq_zero_of_subsingleton, inv_zero, max_self]
+
+/-- **The transversality quantity of `∂ s` and lower bounds.** For `ι` nonempty, `η` is at
+most the transversality quantity of `∂ s` at `x` exactly when, if the reading
+`u = D.delReading k x s` has `‖u 0‖ < η`, its derivative at `0` is bounded below by `η`:
+`η * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖` for every `v`. -/
+theorem le_delTransversalityQuantity_iff [Nonempty ι] {η : ℝ} (k : ℕ)
+    (s : Π y, PowerBundle P k y) (x : M) :
+    η ≤ D.delTransversalityQuantity k s x ↔
+      (‖D.delReading k x s 0‖ < η →
+        ∀ v, η * ‖v‖ ≤ ‖fderiv ℝ (D.delReading k x s) 0 v‖) := by
+  rw [delTransversalityQuantity_def, le_max_iff,
+    ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le
+      (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm,
+    ← not_le, or_iff_not_imp_left, not_le]
+
+/-- **Real transversality bounds the transversality quantity of `∂ s`.** For `ι` nonempty, if
+the reading of `∂ s` in the chart centred at `x` is real transverse to `0` with
+constant `η` at the centre, then `η` is at most the transversality quantity of `∂ s` at `x`. -/
+theorem le_delTransversalityQuantity_of_isRealTransverseOn [Nonempty ι] {η : ℝ} {k : ℕ}
+    {s : Π y, PowerBundle P k y} {x : M}
+    (h : IsRealTransverseOn η (D.delReading k x s) {0}) :
+    η ≤ D.delTransversalityQuantity k s x :=
+  (D.le_delTransversalityQuantity_iff k s x).2 fun hu ↦
+    isRealTransverseOn_singleton_iff.1 h hu.le
+
+/-- A sequence `s` of sections, `s k` of `PowerBundle P k`, is **uniformly transverse in the
+sense of `∂`** with constant `η` when, for `k` large, `η` is at most the transversality quantity
+of `∂ (s k)` at every point. -/
+def IsUniformlyTransverseDel (η : ℝ) (s : ∀ k : ℕ, Π y, PowerBundle P k y) : Prop :=
+  ∀ᶠ k in Filter.atTop, ∀ x : M, η ≤ D.delTransversalityQuantity k (s k) x
+
+theorem isUniformlyTransverseDel_def {η : ℝ} {s : ∀ k : ℕ, Π y, PowerBundle P k y} :
+    D.IsUniformlyTransverseDel η s ↔
+      ∀ᶠ k in Filter.atTop, ∀ x : M, η ≤ D.delTransversalityQuantity k (s k) x :=
+  Iff.rfl
+
+variable {D} in
+/-- Uniform transversality in the sense of `∂` with a constant `η` gives it with every smaller
+constant. -/
+theorem IsUniformlyTransverseDel.mono {η η' : ℝ} {s : ∀ k : ℕ, Π y, PowerBundle P k y}
+    (hs : D.IsUniformlyTransverseDel η s) (hη : η' ≤ η) : D.IsUniformlyTransverseDel η' s :=
+  Filter.Eventually.mono hs fun _ hk x ↦ hη.trans (hk x)
+
+variable {D} in
+/-- Uniform transversality in the sense of `∂` depends only on the sections for `k` large. -/
+theorem IsUniformlyTransverseDel.congr {η : ℝ} {s t : ∀ k : ℕ, Π y, PowerBundle P k y}
+    (hs : D.IsUniformlyTransverseDel η s) (hst : ∀ᶠ k in Filter.atTop, s k = t k) :
+    D.IsUniformlyTransverseDel η t :=
+  Filter.Eventually.mono (hs.and hst) fun _ ⟨hk, he⟩ ↦ he ▸ hk
+
+/-- **Real transversality gives uniform transversality in the sense of `∂`.** For `ι` nonempty,
+if for `k` large the reading of `∂ (s k)` in the chart centred at every `x` is real transverse to
+`0` with constant `η` at the centre, then `s` is uniformly transverse in the sense of `∂` with
+constant `η`. -/
+theorem IsUniformlyTransverseDel.of_isRealTransverseOn [Nonempty ι] {η : ℝ}
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y}
+    (h : ∀ᶠ k in Filter.atTop, ∀ x : M, IsRealTransverseOn η (D.delReading k x (s k)) {0}) :
+    D.IsUniformlyTransverseDel η s :=
+  h.mono fun _ hk x ↦ D.le_delTransversalityQuantity_of_isRealTransverseOn (hk x)
 
 end RescaledUnitaryCharts
 
