@@ -24,7 +24,12 @@ At a critical point `x` of a function `f` that is `C²` at `x`, Tau Ceti's criti
 the chart derivative (`TauCeti.criticalHessian_apply_eq_of_mem_maximalAtlas`). Since the chart
 derivative is invertible (`TauCeti.isInvertible_mvfderiv_extend`), the critical Hessian is positive
 on some tangent vector exactly when the coordinate Hessian is positive on some vector, in any chart
-of the `C²` maximal atlas (`TauCeti.exists_criticalHessian_pos_iff_of_mem_maximalAtlas`).
+of the `C²` maximal atlas (`TauCeti.exists_criticalHessian_pos_iff_of_mem_maximalAtlas`). For a
+manifold modelled on a normed space `E` with the model `𝓘(ℝ, E)`, nondegeneracy of a critical
+point is read in such a chart `e` itself, on `f ∘ e.symm`
+(`TauCeti.isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas`), by
+Tau Ceti's `TauCeti.isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas` and
+`OpenPartialHomeomorph.extend_modelWithCornersSelf`.
 
 The same holds along a map `π` which is `C²` at `z` with onto differential, between
 boundaryless manifolds: at a critical point `π z` of `f`, the critical Hessian of `f` is positive
@@ -255,6 +260,26 @@ theorem exists_criticalHessian_pos_iff_of_mem_maximalAtlas {f : M → ℝ} {x : 
   simp only [criticalHessian_apply_eq_of_mem_maximalAtlas he hx hf (mem_criticalPoints.mp hcrit)]
   refine ⟨fun ⟨v, hv⟩ ↦ ⟨_, hv⟩, fun ⟨w, hw⟩ ↦ ⟨D.symm w, ?_⟩⟩
   rwa [← hD, ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.apply_symm_apply]
+
+section ModelSelf
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace M]
+  [ChartedSpace E M]
+
+/-- On a manifold modelled on a real normed space `E` itself, `x` is a nondegenerate critical
+point of `f` exactly when `f ∘ e.symm` has a nondegenerate critical point at `e x`, for any chart
+`e` of the `C²` maximal atlas whose source contains `x`. This is
+`TauCeti.isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas` for the model `𝓘(ℝ, E)`,
+read in `e` itself rather than in its extension. -/
+theorem isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas
+    {f : M → ℝ} {x : M} {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M) (hx : x ∈ e.source) :
+    IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f x ↔
+      IsNondegenerateCriticalPoint (f ∘ e.symm) (e x) := by
+  rw [isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas he hx,
+    e.extend_modelWithCornersSelf, e.coe_toPartialEquiv, e.coe_toPartialEquiv_symm]
+
+end ModelSelf
 
 section ModelProd
 

@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Analysis.InnerProductSpace.LinearMap
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
@@ -85,8 +86,7 @@ theorem norm_toEuclideanCLM_vecMulVec (u v : n → 𝕜) :
   rw [InnerProductSpace.symm_toEuclideanLin_rankOne, ofLp_toLp, ofLp_toLp, star_star,
     StarAlgEquiv.symm_apply_eq, ← LinearMap.coe_toContinuousLinearMap_symm,
     LinearEquiv.apply_symm_apply] at h
-  rw [← h, InnerProductSpace.norm_rankOne]
-  simp [EuclideanSpace.norm_eq]
+  rw [← h, InnerProductSpace.norm_rankOne, PiLp.norm_toLp_star]
 
 /-- The matrix `1 - u vᵀ` has operator norm at most `1 + ‖u‖ ‖v‖` on `EuclideanSpace 𝕜 n`. -/
 theorem norm_toEuclideanCLM_one_sub_vecMulVec_le (u v : n → 𝕜) :
