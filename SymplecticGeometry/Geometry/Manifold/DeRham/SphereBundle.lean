@@ -244,12 +244,12 @@ sphere, and `Θ` a closed `2`-form on `M` of fibre integral `1` for `A`. Then in
 theorem bijective_lerayHirsch_deRhamHom_sphereBundleClasses
     (hΘ : hA.HasFiberIntegralOne (complexCurveOrientation ℂ (OnePoint ℂ)) Θ.val) :
     ∀ m ≤ 2, Function.Bijective (TopCat.lerayHirsch
-      (TopCat.ofHom ⟨proj, hA.contMDiff_proj.continuous⟩) m
+      (TopCat.ofHom ⟨proj, A.continuous_proj⟩) m
       fun d i ↦ deRhamHom IM M d (sphereBundleClasses Θ d i)) := by
   -- Finitely many charts of `A` cover the compact base.
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover _ (fun x ↦ (A.trivAt x).open_baseSet)
     A.iUnion_baseSet_trivAt.ge
-  exact TopCat.lerayHirsch_deRhamHom_bijective hA.contMDiff_proj.continuous s A.trivAt
+  exact TopCat.lerayHirsch_deRhamHom_bijective A.continuous_proj s A.trivAt
     (Set.univ_subset_iff.1 hs) (fun x _ ↦ hA.contMDiffOn_trivAt_symm x) 2
     (fun d _ ↦ finite_singularHomology_of_finiteCWType _ _ d) (sphereBundleClasses Θ)
     (fun x _ b hb _ hd ↦ linearIndependent_map_sphereBundleClasses_and_top_le_span _ Θ
@@ -317,7 +317,7 @@ theorem bijective_toSpanSingleton_coprod_map [ConnectedSpace B]
     rw [h, Prod.mk_zero_zero]
   have hbij := bijective_lerayHirsch_deRhamHom_sphereBundleClasses hA hΘ 2 le_rfl
   -- Each summand of the Leray–Hirsch map lands in the image of `Φ`, read in singular cohomology.
-  have hmem : ∀ v, TopCat.lerayHirsch (TopCat.ofHom ⟨proj, hA.contMDiff_proj.continuous⟩) 2
+  have hmem : ∀ v, TopCat.lerayHirsch (TopCat.ofHom ⟨proj, A.continuous_proj⟩) 2
       (fun d i ↦ deRhamHom IM M d (sphereBundleClasses Θ d i)) v ∈
         LinearMap.range (deRhamHom IM M 2 ∘ₗ Φ) := by
     intro v
@@ -498,7 +498,7 @@ theorem integralTopForm_wedge_mpullback_of_tsupport_subset
         proj ⁻¹' Set.range (Subtype.val : U → B) := by
     rw [SmoothForm.coe_wedge, RoughForm.wedge_def, hrange, SmoothForm.coe_mpullback]
     exact (RoughForm.tsupport_wedgeWith_subset_right _ _ _).trans
-      ((RoughForm.tsupport_mpullback_subset_preimage hA.contMDiff_proj.continuous β.val).trans
+      ((RoughForm.tsupport_mpullback_subset_preimage A.continuous_proj β.val).trans
         (Set.preimage_mono hβU))
   rw [← e.integralTopForm_mpullback_symm_comp_prodMap (φ := (Subtype.val : U → B))
     (oU := oB.restrict U) (he'.mdifferentiableOn (by simp))

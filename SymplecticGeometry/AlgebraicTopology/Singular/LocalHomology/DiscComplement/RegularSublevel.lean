@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiscComplement.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Chart
 import SymplecticGeometry.Geometry.Manifold.RegularValue.ChartBall
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Ball
 

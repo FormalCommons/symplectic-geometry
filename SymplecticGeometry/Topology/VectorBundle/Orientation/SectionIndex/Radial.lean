@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Normed.Module.Ball.Radial.Cone
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Constructions
 public import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.Frame
 public import SymplecticGeometry.Topology.VectorBundle.Section
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Winding
