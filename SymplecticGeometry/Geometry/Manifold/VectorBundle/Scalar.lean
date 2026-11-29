@@ -6,8 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.MDifferentiable
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Differentiable scalar rescaling of maps into a vector bundle
@@ -21,7 +20,7 @@ that it is differentiable within a set at a point, at a point, on a set, or ever
 
 The proof adapts Tau Ceti's `ContMDiffWithinAt.smul_totalSpace`
 (`TauCeti.Geometry.Manifold.VectorBundle.Scalar`), with the differentiability of scalar
-multiplication, `contDiff_smul` at order one, in place of its smoothness.
+multiplication, `MDifferentiableWithinAt.smul_algebra`, in place of its smoothness.
 -/
 
 public section
@@ -56,8 +55,7 @@ theorem MDifferentiableWithinAt.smul_totalSpace (ha : MDifferentiableWithinAt J 
   have he : ∀ᶠ y in 𝓝[s] x, (g y).proj ∈ e.baseSet :=
     hb.continuousWithinAt.preimage_mem_nhdsWithin
       (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F V (g x).proj))
-  refine ((contDiff_smul.contMDiff.mdifferentiable one_ne_zero _).comp_mdifferentiableWithinAt
-    x (ha.prodMk_space hv)).congr_of_eventuallyEq ?_ ?_
+  refine (ha.fun_smul_algebra hv).congr_of_eventuallyEq ?_ ?_
   · filter_upwards [he] with y hy
     exact (e.linear 𝕜' hy).map_smul (a y) (g y).snd
   · exact (e.linear 𝕜' (mem_baseSet_trivializationAt F V (g x).proj)).map_smul
