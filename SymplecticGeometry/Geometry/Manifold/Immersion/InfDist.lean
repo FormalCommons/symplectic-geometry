@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
 import SymplecticGeometry.Analysis.Calculus.SliceLowerBound
 import SymplecticGeometry.Geometry.Manifold.Immersion.Chart
 import SymplecticGeometry.Geometry.Manifold.Immersion.Complement
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.Immersion.Basic
@@ -317,8 +318,6 @@ theorem exists_eventually_abs_comp_symm_le_mul_infDist_sq [FiniteDimensional ℝ
       ‖fderiv ℝ (D ∘ e.symm) z‖ ≤ A * Metric.infDist z (e '' (e.source ∩ range ι)) := by
   have he1 : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
     IsManifold.maximalAtlas_subset_of_le (by norm_num) he
-  have hsymm : D ∘ (e.extend 𝓘(ℝ, E)).symm = D ∘ e.symm := by simp
-  have hext : ∀ x, e.extend 𝓘(ℝ, E) x = e x := fun x ↦ by simp
   set Z := e '' (e.source ∩ range ι)
   -- An open set `U ∋ e (ι y)` on which `D ∘ e.symm` is `C²`, and whose points in `Z` are images
   -- of points where `D` vanishes to first order: here `ι` being an embedding matters.
@@ -347,8 +346,8 @@ theorem exists_eventually_abs_comp_symm_le_mul_infDist_sq [FiniteDimensional ℝ
         simp [hzy, hD0])
       (fun z hz ↦ by
         obtain ⟨y', -, hys, rfl, -, hD1⟩ := hZU z hz
-        have := (mvfderiv_eq_zero_iff_fderiv_comp_extend_symm_eq_zero he1 hys).1 hD1
-        rwa [hsymm, hext] at this)
+        exact (SymplecticGeometry.mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero
+          he1 hys).1 hD1)
   rw [nhdsSet_singleton] at hA
   exact ⟨A, hA.mono fun z hz ↦ ⟨by simpa using hz.1, hz.2⟩⟩
 
