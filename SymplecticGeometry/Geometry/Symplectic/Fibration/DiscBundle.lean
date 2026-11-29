@@ -19,12 +19,14 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Z
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
+import SymplecticGeometry.Topology.VectorBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.FunSMul
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
+import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Symplectic.Manifold.TwoForm
@@ -59,6 +61,9 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.discBundleZeroSectionNormalEquiv IB Q k b`: the isomorphism from
   the normal space at `b` of `discBundleZeroSection IB Q k` onto the fibre of `PowerBundle Q k`
   over `b`; `discBundleZeroSectionNormalEquiv_symm_mk` gives its inverse on a class `[p, z]`.
+* `SymplecticGeometry.PowerBundle.discBundlePolar Q k`: the polar map from `S × ℝ` to the disc
+  bundle, `(φ, r) ↦ r • φ 1` where `π k r² < 1` and the point `0` of the fibre of `φ` elsewhere,
+  for the bundle `S` of unitary frames of `L`.
 
 ## Main results
 
@@ -71,6 +76,9 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.hasBasis_nhdsSet_range_discBundleZeroSection`: over a compact
   base, the parts of the disc bundle where `‖v‖ < r`, for `r > 0`, form a basis of the
   neighbourhoods of the zero section.
+* `SymplecticGeometry.PowerBundle.contMDiffOn_discBundlePolar`: the polar map is smooth on
+  `{π k r² < 1}`; `discBundlePolar_zero`: it sends `(φ, 0)` to the zero section, and
+  `proj_discBundlePolar`: it lies over the base point of `φ`.
 * `SymplecticGeometry.PowerBundle.mpullback_fiber_modelForm`: its pull-back along each fibre
   inclusion `z ↦ [q, z]` is the area form of `ℂ`; along the zero section, the model form is thus
   the area form on the normal directions.
@@ -484,6 +492,66 @@ theorem val_comp_discBundleZeroSection :
     Subtype.val ∘ discBundleZeroSection IB Q k =
       ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) :=
   funext val_discBundleZeroSection_apply
+
+variable (Q k) in
+/-- The **polar map** into the disc bundle of area `1/k`: a unitary frame `φ` of a fibre of
+`PowerBundle Q k` and `r : ℝ` go to the point `r • φ 1` of the disc bundle where `π k r² < 1`,
+and to the point `0` of the fibre of `φ` elsewhere. -/
+def discBundlePolar
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+    discBundleOpens Q k :=
+  if h : π * k * p.2 ^ 2 < 1 then
+    ⟨ManifoldTotalSpace.homeomorph _ _ (Bundle.sphereScale p), by simpa using h⟩
+  else
+    ⟨ManifoldTotalSpace.homeomorph _ _ (Bundle.sphereScale (p.1, 0)), by simp⟩
+
+theorem discBundlePolar_def
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+    discBundlePolar Q k p =
+      if h : π * k * p.2 ^ 2 < 1 then
+        ⟨ManifoldTotalSpace.homeomorph _ _ (Bundle.sphereScale p), by simpa using h⟩
+      else
+        ⟨ManifoldTotalSpace.homeomorph _ _ (Bundle.sphereScale (p.1, 0)), by simp⟩ :=
+  (rfl)
+
+/-- Where `π k r² < 1`, the polar map is `(φ, r) ↦ r • φ 1`. -/
+theorem val_discBundlePolar
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    (hp : π * k * p.2 ^ 2 < 1) :
+    (discBundlePolar Q k p : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)) =
+      ManifoldTotalSpace.homeomorph _ _ (Bundle.sphereScale p) := by
+  simp only [discBundlePolar_def, hp, ↓reduceDIte]
+
+/-- The polar map lies over the base point of the frame. -/
+@[simp]
+theorem proj_discBundlePolar
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+    ((ManifoldTotalSpace.homeomorph _ _).symm
+        (discBundlePolar Q k p : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k))).proj =
+      ((ManifoldTotalSpace.homeomorph _ _).symm p.1).proj := by
+  rw [discBundlePolar_def]
+  split_ifs <;> rw [Homeomorph.symm_apply_apply, Bundle.proj_sphereScale]
+
+variable (IB) in
+/-- The polar map sends `(φ, 0)` to the point of the zero section over the base point of `φ`. -/
+theorem discBundlePolar_zero
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) :
+    discBundlePolar Q k (φ, 0) =
+      discBundleZeroSection IB Q k ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj := by
+  refine Subtype.ext ?_
+  rw [val_discBundlePolar (by simp), val_discBundleZeroSection_apply,
+    ManifoldTotalSpace.zeroSection_def, Bundle.zeroSection_def, Bundle.sphereScale_def, zero_smul]
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+variable (IB Q k) in
+/-- **The polar map is smooth** on the open set `{π k r² < 1}`. -/
+theorem contMDiffOn_discBundlePolar :
+    ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      (discBundlePolar Q k) {p | π * k * p.2 ^ 2 < 1} := by
+  refine (TauCeti.ContMDiffOn.subtypeVal_comp_iff _ _ _).1 ?_
+  refine (((ManifoldTotalSpace.contMDiff_homeomorph ∞ _ _ IB).comp
+    (Bundle.contMDiff_sphereScale IB ∞)).contMDiffOn).congr fun p hp ↦ ?_
+  exact val_discBundlePolar hp
 
 variable (Q k) in
 /-- The norm `‖v‖` of the vector that a point of the disc bundle represents is continuous on the
