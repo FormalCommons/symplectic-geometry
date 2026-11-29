@@ -9,11 +9,11 @@ public import SymplecticGeometry.Geometry.Manifold.Orientation.NormalOrientation
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.Embedding
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Basic
 public import TauCeti.Topology.VectorBundle.Orientation.Comap
-public import Mathlib.Geometry.Manifold.VectorBundle.Pullback
 public import Mathlib.Topology.VectorBundle.Riemannian
 
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
-import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Equiv
+import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Quotient
+import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Topology.VectorBundle.Riemannian.FiniteDimensional
 
@@ -41,10 +41,10 @@ quotient map of the normal bundle.
 With Tau Ceti's vector bundle structure on the normal bundle (`normalSpaceFiberBundle`,
 `normalSpaceVectorBundle`, model fibre `F'`), the same isomorphisms, now with values in the
 pull-back `ι *ᵖ E'` of `E'` along the inclusion `ι` of the zero set, are `C^k` for `k + 1 ≤ m`
-in both directions. Tau Ceti's `TauCeti.SmoothEmbedding.contMDiff_normalSpaceEquivOfKer`, applied
-to the linearizations themselves, reduces the first direction to
-`SymplecticGeometry.contMDiff_sectionLinearization_pullback`, since its fibre maps agree with
-ours on normal classes; the inverse direction is Tau Ceti's `TauCeti.contMDiff_bundle_symm`.
+in both directions. Tau Ceti's `TauCeti.SmoothEmbedding.contMDiff_normalBundle_iff` lets one check
+the first direction on ambient tangent representatives, where the map is
+`SymplecticGeometry.contMDiff_sectionLinearization_pullback`; the inverse direction is Tau Ceti's
+`TauCeti.contMDiff_bundle_symm`.
 
 The orientation `SymplecticGeometry.normalOrientationOfSection` and its two lemmas,
 `SymplecticGeometry.map_normalOrientationOfSection_apply` and
@@ -276,20 +276,12 @@ theorem contMDiff_normalSpaceEquivOfTransverseSection {k : ℕ∞ω} (hk : k + 1
   have : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
   have : IsManifold 𝓘(𝕜, E) (k + 1) ↥{x : X | s x = 0} := .of_le hk
   have : IsManifold J (k + 1) X := .of_le hk
-  have (x : X) : FiniteDimensional 𝕜 (E' x) := VectorBundle.finiteDimensional 𝕜 F' E' x
-  have : ∀ x, IsTopologicalAddGroup (E' x) := VectorBundle.isTopologicalAddGroup 𝕜 F' E'
-  have : ∀ x, ContinuousSMul 𝕜 (E' x) := VectorBundle.continuousSMul 𝕜 F' E'
-  have (x : X) : T2Space (E' x) := FiberBundle.t2Space F' E' x
   let := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
     (Nat.eq_sub_of_add_eq' hE)
   let f := ofTransverseSection hm hsm hs hE
   have hf : ContMDiff 𝓘(𝕜, E) J k f := f.contMDiff.of_le (le_self_add.trans hk)
-  have (z : ↥{x : X | s x = 0}) : FiniteDimensional 𝕜 (((f : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
-    inferInstanceAs (FiniteDimensional 𝕜 (E' (f z)))
-  have (z : ↥{x : X | s x = 0}) : T2Space (((f : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
-    inferInstanceAs (T2Space (E' (f z)))
-  -- Tau Ceti's criterion applies to the linearizations `L_z`, with values in the fibres of the
-  -- pull-back; their map of total spaces is `C^k` by `contMDiff_sectionLinearization_pullback`.
+  -- On ambient tangent representatives the map is `(z, v) ↦ (z, L_z v)`, which is `C^k` by
+  -- `contMDiff_sectionLinearization_pullback`.
   have hgs : ContMDiff (𝓘(𝕜, E).prod 𝓘(𝕜, V)) (𝓘(𝕜, E).prod 𝓘(𝕜, F')) k
       fun p : TotalSpace V ((f : ↥{x : X | s x = 0} → X) *ᵖ (TangentSpace J)) ↦
         TotalSpace.mk' F' (E := (f : ↥{x : X | s x = 0} → X) *ᵖ E') p.proj
@@ -297,26 +289,11 @@ theorem contMDiff_normalSpaceEquivOfTransverseSection {k : ℕ∞ω} (hk : k + 1
     (Pullback.contMDiff_iff f hf).2 ⟨contMDiff_proj _,
       contMDiff_sectionLinearization_pullback hk hsm f hf
         (ofTransverseSection_apply_eq_zero hm hsm hs hE)⟩
-  refine (f.contMDiff_normalSpaceEquivOfKer hm hk (Nat.eq_sub_of_add_eq' hE)
-    (E₂ := (f : ↥{x : X | s x = 0} → X) *ᵖ E')
-    (fun z ↦ sectionLinearization (F := F') J _root_.id s (f z))
-    (fun z v ↦ by
-      -- `f` is a local name for `ofTransverseSection hm hsm hs hE`.
-      rw [tangentRange_ofTransverseSection hm hsm hs hE z, LinearMap.mem_ker,
-        ContinuousLinearMap.coe_coe]
-      exact Iff.rfl)
-    (fun z ↦ by
-      have h := f.isImmersion.finrank_normalSpace z hm
-      have hV : finrank 𝕜 (TangentSpace J (f z)) = finrank 𝕜 V := rfl
-      have hE' : finrank 𝕜 (TangentSpace 𝓘(𝕜, E) z) = finrank 𝕜 E := rfl
-      have hF : finrank 𝕜 (((f : ↥{x : X | s x = 0} → X) *ᵖ E') z) = finrank 𝕜 F' :=
-        VectorBundle.finrank_eq 𝕜 F' E' (f z)
-      omega) hgs).congr fun ⟨z, ν⟩ ↦ ?_
-  -- On a normal class `[v]` both fibre maps give `L_z v`.
-  obtain ⟨v, rfl⟩ := f.isImmersion.normalClass_surjective z hm ν
+  rw [f.contMDiff_normalBundle_iff hm hk (Nat.eq_sub_of_add_eq' hE)]
+  refine hgs.congr fun ⟨z, v⟩ ↦ ?_
+  rw [Function.comp_apply, normalQuotientMap_apply]
   exact congrArg (TotalSpace.mk' F' z)
-    ((normalSpaceEquivOfTransverseSection_normalClass hm hsm hs hE z v).trans
-      (Manifold.IsImmersion.normalSpaceEquivOfKer_normalClass _ _ _ _ _ _ v).symm)
+    (normalSpaceEquivOfTransverseSection_normalClass hm hsm hs hE z v)
 
 /-- **The inverse normal isomorphism of the zero set is smooth.** For `k + 1 ≤ m`, with the vector
 bundle structure of Tau Ceti's `TauCeti.SmoothEmbedding.normalSpaceFiberBundle` and
