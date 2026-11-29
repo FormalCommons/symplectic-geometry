@@ -12,7 +12,6 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LocalTra
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.SeparatedNet
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Recurrence
-import SymplecticGeometry.Analysis.SpecialFunctions.Gaussian.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 
@@ -51,8 +50,9 @@ Gaussian (`RescaledUnitaryCharts.reading_affinePeakSection`).
   a centre `x` of such a set `T`, the peak sections at the other centres of `T` have jet norm
   `O(δ * exp (-c * R ^ 2))`.
   It is the case `F = affinePeakSection` of
-  `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`,
-  for any family `F k x w` of sections with Gaussian bounds at each centre, linear in `‖w‖`.
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`
+  in `PeakSection.lean`, for any family `F k x w` of sections with Gaussian bounds at each
+  centre, linear in `‖w‖`.
 * `SymplecticGeometry.exists_forall_le_sum_of_coloring`: the iteration over colours, for any
   pointwise quantity `Q` of a sum of corrections at the centres of a coloured finite set. If
   every colour class can be corrected, after any earlier partial sum, so that `Q` is at least
@@ -83,9 +83,8 @@ For one colour, the changes of chart of `ChartChange.lean` turn the global bound
 hypotheses of the local correction at each centre
 (`exists_forall_jetNormAt_le_of_forall_jetNorm_le`). Near a centre `x ∈ T`, the corrections at the
 other centres are at rescaled distance at least `R - 2` and form a Gaussian tail
-(`exists_jetNorm_sum_le_of_forall_jetNorm_le`, then `Real.exp_neg_mul_max_sub_sq_le`, in
-`exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`), and at every point the whole sum has
-`1`-jet norm `O(δ)`.
+(`exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`, in `PeakSection.lean`), and at every point
+the whole sum has `1`-jet norm `O(δ)`.
 Both effects on the transversality quantity are bounded by
 `abs_transversalityQuantity_add_sub_le_jetNorm`.
 
@@ -534,62 +533,6 @@ theorem exists_forall_jetNormAt_le_of_forall_jetNorm_le [T2Space M] [I.Boundaryl
       _ ≤ max (C₃ * B) (C₄ * B) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
         gcongr; exact le_max_right _ _
 
-/-- **A family with Gaussian bounds at the other centres of a separated set.** Let `M` be
-preconnected, and let `F k x w` be sections whose readings and `∂̄` readings are smooth at `0` in
-every chart for large `k`, and whose `r`-jet norm and `∂̄` `r`-jet norm at `y` are at most
-`C * ‖w‖ * (1 + d) ^ N * exp (-c * d ^ 2)` and
-`C * ‖w‖ * k ^ (-1 / 2) * (1 + d) ^ N * exp (-c * d ^ 2)` for large `k`, with
-`d = rescaledDist I k x y`. For every counting constant `C₀`, exponent `m` and radius `a` there
-are `C'` and `c' > 0` such that for all large `k`: let `T` be a finite set of centres with at most
-`C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from any point, for every `ρ ≥ 0`,
-whose distinct points are at rescaled distance at least `R ≥ 0`. Then for `x ∈ T`, every point
-`y` at rescaled distance at most `a` from `x` and coefficients `w` of norm at most `δ ≥ 0` on
-`T`, the `r`-jet norm at `y` of the sum of `F k x' (w x')` over `x' ∈ T.erase x` is at most
-`C' * δ * exp (-c' * R ^ 2)`. -/
-theorem exists_jetNorm_sum_erase_le_of_forall_jetNorm_le [PreconnectedSpace M] [DecidableEq M]
-    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {V : Type*}
-    [SeminormedAddCommGroup V] {F : ∀ k : ℕ, M → V → Π y, PowerBundle P k y} {r : ℕ}
-    (hF : ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
-      D.jetNorm k r (F k x w) y ≤
-        C * ‖w‖ * (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2))
-    (hFd : ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
-      D.dbarJetNorm k r (F k x w) y ≤
-        C * ‖w‖ * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + rescaledDist I k x y) ^ N *
-          Real.exp (-c * rescaledDist I k x y ^ 2))
-    (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
-      ContDiffAt ℝ ∞ (D.reading k y (F k x w)) 0 ∧
-        ContDiffAt ℝ ∞ (D.dbarReading k y (F k x w)) 0) (C₀ : ℝ) (m : ℕ) (a : ℝ) :
-    ∃ C c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (T : Finset M) (R : ℝ), 0 ≤ R →
-      (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
-        ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
-      (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
-      ∀ x ∈ T, ∀ y : M, rescaledDist I k x y ≤ a →
-      ∀ (δ : ℝ) (w : M → V), 0 ≤ δ → (∀ x ∈ T, ‖w x‖ ≤ δ) →
-        D.jetNorm k r (∑ x' ∈ T.erase x, F k x' (w x')) y ≤ C * δ * Real.exp (-c * R ^ 2) := by
-  obtain ⟨C, c, hc, Hsum⟩ := D.exists_jetNorm_sum_le_of_forall_jetNorm_le hF hFd hs C₀ m
-  refine ⟨max C 0 * Real.exp (c * a ^ 2), c / 2, half_pos hc, ?_⟩
-  filter_upwards [Hsum] with k hsum T R hR hT hsep x hx y hy δ w hδ hw
-  -- The other centres of `T` lie at rescaled distance at least `R - a` from `y`.
-  set R' := max (R - a) 0
-  have hfar : (T.erase x).filter (fun x' ↦ R' ≤ rescaledDist I k x' y) = T.erase x := by
-    refine Finset.filter_true_of_mem fun x' hx' ↦ max_le ?_ (rescaledDist_nonneg I k x' y)
-    obtain ⟨hne, hx'T⟩ := Finset.mem_erase.1 hx'
-    have h1 := hsep x hx x' hx'T (Ne.symm hne)
-    have h2 := rescaledDist_triangle (I := I) k x y x'
-    rw [rescaledDist_comm (I := I) k y x'] at h2
-    linarith
-  have htail := (hsum y (T.erase x)
-    (card_filter_rescaledDist_le_of_subset (Finset.erase_subset x T) (hT y)) δ w hδ fun x' hx' ↦
-    hw x' (Finset.mem_of_mem_erase hx')).2.2 R' (le_max_right _ _)
-  rw [hfar] at htail
-  refine htail.trans ?_
-  calc C * δ * Real.exp (-c * R' ^ 2) ≤ max C 0 * δ * Real.exp (-c * R' ^ 2) := by
-        gcongr; exact le_max_left _ _
-    _ ≤ max C 0 * δ * (Real.exp (c * a ^ 2) * Real.exp (-(c / 2) * R ^ 2)) := by
-        gcongr; exact Real.exp_neg_mul_max_sub_sq_le hc.le hR
-    _ = _ := by ring
-
 /-- **Peak sections at the other centres of a separated set.** Let `M` be preconnected, Hausdorff
 and boundaryless, with the metric `σ(·, J ·)`. For every counting constant `C₀`, exponent `m`,
 order `r` and radius `a` there are `C` and `c > 0` such that for all large `k`: let `T` be a finite
@@ -614,8 +557,8 @@ theorem exists_jetNorm_sum_erase_affinePeakSection_le [T2Space M] [I.Boundaryles
           C * δ * Real.exp (-c * R ^ 2) :=
   D.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le
     (D.exists_jetNorm_affinePeakSection_le hg hJ hα hρ₀ r)
-    (D.exists_dbarJetNorm_affinePeakSection_le hg hJ hα hρ₀ r)
-    (D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀) C₀ m a
+    ((D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀).mono
+      fun _ h x y w ↦ (h x y w).1) C₀ m a
 
 /-- **Correcting one colour of a separated set of centres.** Let `M` be preconnected, Hausdorff and
 boundaryless, with the metric `σ(·, J ·)`, let `α` be a connection form and `ρ₀ > 0`. For every

@@ -75,10 +75,19 @@ latter, and that peak sections at any sequence of centres are asymptotically hol
   each centre
   (`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_le_mul_sum_of_forall_jetNorm_le`
   and its `∂̄` version), and bounds these Gaussian sums with
-  `SymplecticGeometry.exists_sum_one_add_rescaledDist_pow_mul_exp_le`.
+  `SymplecticGeometry.exists_sum_one_add_rescaledDist_pow_mul_exp_le`. The two bounds on jet
+  norms need neither the `∂̄` bound nor smooth `∂̄` readings, and
+  `RescaledUnitaryCharts.exists_jetNorm_sum_le_and_sum_filter_le_of_forall_jetNorm_le`
+  states them under the jet bound alone.
   `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_le_of_subset_of_forall_jetNorm_le`
   gives, with coefficients of norm at most `1`, one bound for the sums over all subsets of a set
   with that counting bound around every point.
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`: on
+  a preconnected `M`, for such a family with the jet bound alone and a set `T` with that counting
+  bound whose distinct points are at rescaled distance at least `R`, near a centre `x ∈ T` the
+  sum over the other centres of `T` has jet norm `O(δ * exp (-c * R ^ 2))`. The other centres
+  are at rescaled distance at least `R - a` from a point within `a` of `x`, so this is the tail
+  bound above together with `Real.exp_neg_mul_max_sub_sq_le`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_affinePeakSection_le`: for a sum
   `∑ x ∈ S, affinePeakSection k x (w x)` over a finite set `S` of centres that has at most
   `C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from `y`, with `‖w x‖ ≤ δ`, the jet
@@ -522,8 +531,7 @@ theorem exists_jetNorm_sum_le_mul_sum_of_forall_jetNorm_le {r : ℕ}
       D.jetNorm k r (F k x w) y ≤
         C * ‖w‖ * (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2))
     (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
-      ContDiffAt ℝ ∞ (D.reading k y (F k x w)) 0 ∧
-        ContDiffAt ℝ ∞ (D.dbarReading k y (F k x w)) 0) :
+      ContDiffAt ℝ ∞ (D.reading k y (F k x w)) 0) :
     ∃ C ≥ (0 : ℝ), ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (y : M) (S : Finset M) (δ : ℝ)
       (w : M → V), (∀ x ∈ S, ‖w x‖ ≤ δ) →
         D.jetNorm k r (∑ x ∈ S, F k x (w x)) y ≤
@@ -532,7 +540,7 @@ theorem exists_jetNorm_sum_le_mul_sum_of_forall_jetNorm_le {r : ℕ}
   obtain ⟨C, N, c, hc, h⟩ := hF
   refine ⟨max C 0, le_max_right _ _, N, c, hc, ?_⟩
   filter_upwards [h, hs] with k h hs y S δ w hw
-  refine (D.jetNorm_sum_le fun x _ ↦ (hs x y (w x)).1.of_le (by exact_mod_cast le_top)).trans ?_
+  refine (D.jetNorm_sum_le fun x _ ↦ (hs x y (w x)).of_le (by exact_mod_cast le_top)).trans ?_
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun x hx ↦ (h x y (w x)).trans ?_
   have := rescaledDist_nonneg I k x y
@@ -577,6 +585,42 @@ theorem exists_dbarJetNorm_sum_le_mul_sum_of_forall_dbarJetNorm_le {r : ℕ}
   exact (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)).trans
     (mul_le_mul_of_nonneg_left (hw x hx) (le_max_right _ _))
 
+/-- **Jet norms of sums of a family with Gaussian bounds over a set of polynomial counting.** Let
+`F k x w` be sections whose readings are smooth at `0` in every chart for large `k`, and whose
+`r`-jet norm at `y` is at most `C * ‖w‖ * (1 + d) ^ N * exp (-c * d ^ 2)` for large `k`, with
+`d = rescaledDist I k x y`. Then for every counting constant `C₀` and exponent `m` there are `C'`
+and `c' > 0` such that for large `k` the following holds. Let `y` be a point and `S` a finite set
+of centres such that for every `ρ ≥ 0` at most `C₀ * (1 + ρ) ^ m` of them lie at rescaled
+distance at most `ρ` from `y`, and let `w x` be coefficients of norm at most `δ` on `S`. Then the
+`r`-jet norm at `y` of `∑ x ∈ S, F k x (w x)` is at most `C' * δ`, and for every `R ≥ 0` that of
+the part of the sum over the centres at rescaled distance at least `R` from `y` is at most
+`C' * δ * exp (-c' * R ^ 2)`. -/
+theorem exists_jetNorm_sum_le_and_sum_filter_le_of_forall_jetNorm_le {r : ℕ}
+    (hF : ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
+      D.jetNorm k r (F k x w) y ≤
+        C * ‖w‖ * (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2))
+    (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
+      ContDiffAt ℝ ∞ (D.reading k y (F k x w)) 0) (C₀ : ℝ) (m : ℕ) :
+    ∃ C : ℝ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (y : M) (S : Finset M),
+      (∀ ρ : ℝ, 0 ≤ ρ → ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤
+        C₀ * (1 + ρ) ^ m) →
+      ∀ (δ : ℝ) (w : M → V), 0 ≤ δ → (∀ x ∈ S, ‖w x‖ ≤ δ) →
+        D.jetNorm k r (∑ x ∈ S, F k x (w x)) y ≤ C * δ ∧
+        ∀ R : ℝ, 0 ≤ R →
+          D.jetNorm k r (∑ x ∈ S with R ≤ rescaledDist I k x y, F k x (w x)) y ≤
+            C * δ * Real.exp (-c * R ^ 2) := by
+  obtain ⟨C₁, hC₁, N₁, c₁, hc₁, h₁⟩ := D.exists_jetNorm_sum_le_mul_sum_of_forall_jetNorm_le hF hs
+  obtain ⟨K₁, hK₁⟩ := exists_sum_one_add_rescaledDist_pow_mul_exp_le (M := M) I C₀ m N₁ hc₁
+  refine ⟨C₁ * K₁, c₁ / 2, half_pos hc₁, ?_⟩
+  filter_upwards [h₁] with k h₁ y S hS δ w hδ hw
+  obtain ⟨e₁, e₃⟩ := hK₁ k y S hS
+  refine ⟨?_, fun R hR ↦ ?_⟩
+  · calc _ ≤ C₁ * δ * K₁ := (h₁ y S δ w hw).trans (by gcongr)
+      _ = C₁ * K₁ * δ := by ring
+  · calc _ ≤ C₁ * δ * (K₁ * Real.exp (-(c₁ / 2) * R ^ 2)) :=
+          (h₁ y _ δ w fun x hx ↦ hw x (Finset.mem_filter.1 hx).1).trans (by gcongr; exact e₃ R hR)
+      _ = C₁ * K₁ * δ * Real.exp (-(c₁ / 2) * R ^ 2) := by ring
+
 /-- **Sums of a family with Gaussian bounds over a set of polynomial counting.** Let `F k x w` be
 sections whose readings and `∂̄` readings are smooth at `0` in every chart for large `k`, and
 whose `r`-jet norm and `∂̄` `r`-jet norm at `y` are at most
@@ -611,26 +655,20 @@ theorem exists_jetNorm_sum_le_of_forall_jetNorm_le {r : ℕ}
         ∀ R : ℝ, 0 ≤ R →
           D.jetNorm k r (∑ x ∈ S with R ≤ rescaledDist I k x y, F k x (w x)) y ≤
             C * δ * Real.exp (-c * R ^ 2) := by
-  obtain ⟨C₁, hC₁, N₁, c₁, hc₁, h₁⟩ := D.exists_jetNorm_sum_le_mul_sum_of_forall_jetNorm_le hF hs
+  obtain ⟨C₁, c, hc, h₁⟩ := D.exists_jetNorm_sum_le_and_sum_filter_le_of_forall_jetNorm_le hF
+    (hs.mono fun _ h x y w ↦ (h x y w).1) C₀ m
   obtain ⟨C₂, hC₂, N₂, c₂, hc₂, h₂⟩ :=
     D.exists_dbarJetNorm_sum_le_mul_sum_of_forall_dbarJetNorm_le hFd hs
-  obtain ⟨K₁, hK₁⟩ := exists_sum_one_add_rescaledDist_pow_mul_exp_le (M := M) I C₀ m N₁ hc₁
   obtain ⟨K₂, hK₂⟩ := exists_sum_one_add_rescaledDist_pow_mul_exp_le (M := M) I C₀ m N₂ hc₂
-  refine ⟨max (C₁ * K₁) (C₂ * K₂), c₁ / 2, half_pos hc₁, ?_⟩
+  refine ⟨max C₁ (C₂ * K₂), c, hc, ?_⟩
   filter_upwards [h₁, h₂] with k h₁ h₂ y S hS δ w hδ hw
-  obtain ⟨e₁, e₃⟩ := hK₁ k y S hS
-  refine ⟨?_, ?_, fun R hR ↦ ?_⟩
-  · calc _ ≤ C₁ * δ * K₁ := (h₁ y S δ w hw).trans (by gcongr)
-      _ = C₁ * K₁ * δ := by ring
-      _ ≤ _ := by gcongr; exact le_max_left _ _
-  · calc _ ≤ C₂ * δ * (k : ℝ) ^ (-1 / 2 : ℝ) * K₂ :=
-          (h₂ y S δ w hw).trans (by gcongr; exact (hK₂ k y S hS).1)
-      _ = C₂ * K₂ * δ * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
-      _ ≤ _ := by gcongr; exact le_max_right _ _
-  · calc _ ≤ C₁ * δ * (K₁ * Real.exp (-(c₁ / 2) * R ^ 2)) :=
-          (h₁ y _ δ w fun x hx ↦ hw x (Finset.mem_filter.1 hx).1).trans (by gcongr; exact e₃ R hR)
-      _ = C₁ * K₁ * δ * Real.exp (-(c₁ / 2) * R ^ 2) := by ring
-      _ ≤ _ := by gcongr; exact le_max_left _ _
+  obtain ⟨e₁, e₃⟩ := h₁ y S hS δ w hδ hw
+  refine ⟨e₁.trans (by gcongr; exact le_max_left _ _), ?_,
+    fun R hR ↦ (e₃ R hR).trans (by gcongr; exact le_max_left _ _)⟩
+  calc _ ≤ C₂ * δ * (k : ℝ) ^ (-1 / 2 : ℝ) * K₂ :=
+        (h₂ y S δ w hw).trans (by gcongr; exact (hK₂ k y S hS).1)
+    _ = C₂ * K₂ * δ * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
+    _ ≤ _ := by gcongr; exact le_max_right _ _
 
 /-- **Uniform jet bounds for sums of a family with Gaussian bounds over subsets.** Under the
 hypotheses of
@@ -666,6 +704,54 @@ theorem exists_jetNorm_sum_le_of_subset_of_forall_jetNorm_le {r : ℕ}
   rw [mul_one] at e₁ e₂
   exact ⟨e₁, e₂⟩
 
+/-- **A family with Gaussian bounds at the other centres of a separated set.** Let `M` be
+preconnected, and let `F k x w` be sections whose readings are smooth at `0` in every chart for
+large `k`, and whose `r`-jet norm at `y` is at most `C * ‖w‖ * (1 + d) ^ N * exp (-c * d ^ 2)` for
+large `k`, with `d = rescaledDist I k x y`. For every counting constant `C₀`, exponent `m` and
+radius `a` there are `C'` and `c' > 0` such that for all large `k`: let `T` be a finite set of
+centres with at most `C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from any point,
+for every `ρ ≥ 0`, whose distinct points are at rescaled distance at least `R ≥ 0`. Then for
+`x ∈ T`, every point `y` at rescaled distance at most `a` from `x` and coefficients `w` of norm
+at most `δ ≥ 0` on `T`, the `r`-jet norm at `y` of the sum of `F k x' (w x')` over
+`x' ∈ T.erase x` is at most `C' * δ * exp (-c' * R ^ 2)`. -/
+theorem exists_jetNorm_sum_erase_le_of_forall_jetNorm_le [PreconnectedSpace M] [DecidableEq M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {r : ℕ}
+    (hF : ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
+      D.jetNorm k r (F k x w) y ≤
+        C * ‖w‖ * (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2))
+    (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
+      ContDiffAt ℝ ∞ (D.reading k y (F k x w)) 0) (C₀ : ℝ) (m : ℕ) (a : ℝ) :
+    ∃ C c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (T : Finset M) (R : ℝ), 0 ≤ R →
+      (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+        ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
+      (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
+      ∀ x ∈ T, ∀ y : M, rescaledDist I k x y ≤ a →
+      ∀ (δ : ℝ) (w : M → V), 0 ≤ δ → (∀ x ∈ T, ‖w x‖ ≤ δ) →
+        D.jetNorm k r (∑ x' ∈ T.erase x, F k x' (w x')) y ≤ C * δ * Real.exp (-c * R ^ 2) := by
+  obtain ⟨C, c, hc, Hsum⟩ :=
+    D.exists_jetNorm_sum_le_and_sum_filter_le_of_forall_jetNorm_le hF hs C₀ m
+  refine ⟨max C 0 * Real.exp (c * a ^ 2), c / 2, half_pos hc, ?_⟩
+  filter_upwards [Hsum] with k hsum T R hR hT hsep x hx y hy δ w hδ hw
+  -- The other centres of `T` lie at rescaled distance at least `R - a` from `y`.
+  set R' := max (R - a) 0
+  have hfar : (T.erase x).filter (fun x' ↦ R' ≤ rescaledDist I k x' y) = T.erase x := by
+    refine Finset.filter_true_of_mem fun x' hx' ↦ max_le ?_ (rescaledDist_nonneg I k x' y)
+    obtain ⟨hne, hx'T⟩ := Finset.mem_erase.1 hx'
+    have h1 := hsep x hx x' hx'T (Ne.symm hne)
+    have h2 := rescaledDist_triangle (I := I) k x y x'
+    rw [rescaledDist_comm (I := I) k y x'] at h2
+    linarith
+  have htail := (hsum y (T.erase x)
+    (card_filter_rescaledDist_le_of_subset (Finset.erase_subset x T) (hT y)) δ w hδ fun x' hx' ↦
+    hw x' (Finset.mem_of_mem_erase hx')).2 R' (le_max_right _ _)
+  rw [hfar] at htail
+  refine htail.trans ?_
+  calc C * δ * Real.exp (-c * R' ^ 2) ≤ max C 0 * δ * Real.exp (-c * R' ^ 2) := by
+        gcongr; exact le_max_left _ _
+    _ ≤ max C 0 * δ * (Real.exp (c * a ^ 2) * Real.exp (-(c / 2) * R ^ 2)) := by
+        gcongr; exact Real.exp_neg_mul_max_sub_sq_le hc.le hR
+    _ = _ := by ring
+
 end Family
 
 /-! ### Sums of affine combinations of peak sections -/
@@ -686,7 +772,8 @@ theorem exists_jetNorm_sum_affinePeakSection_le_mul_sum [T2Space M] [I.Boundaryl
             Real.exp (-c * rescaledDist I k x y ^ 2) :=
   D.exists_jetNorm_sum_le_mul_sum_of_forall_jetNorm_le
     (D.exists_jetNorm_affinePeakSection_le hg hJ hα hρ₀ r)
-    (D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀)
+    ((D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀).mono
+      fun _ h x y w ↦ (h x y w).1)
 
 /-- **`∂̄` jet norms of sums of affine combinations of peak sections.** Under the hypotheses of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_peakSection_le`, for every order `r`
