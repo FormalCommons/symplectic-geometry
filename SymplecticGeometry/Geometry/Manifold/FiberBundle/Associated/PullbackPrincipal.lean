@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Manifold.FiberBundle.Principal.FundamentalVectorF
 public import TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic
 public import TauCeti.Geometry.Manifold.FiberBundle.Submersion
 public import TauCeti.Geometry.Manifold.Submersion.Split
+public import TauCeti.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Topology.FiberBundle.Basic
@@ -41,6 +42,8 @@ form on `M`.
   with `TauCeti.AssociatedBundle.chartedMk_apply`, `TauCeti.AssociatedBundle.chartedMk_homeomorph`
   and `TauCeti.AssociatedBundle.contMDiff_chartedMk`: it is `C^n`, as Tau Ceti's
   `TauCeti.AssociatedBundle.contMDiff_totalSpaceMk_mk` says of the map written out.
+* `TauCeti.AssociatedBundle.zeroSection_comp_projContMDiffMap`: for an associated vector bundle,
+  the zero section composed with the projection of `P` is `x ↦ [x, 0]`.
 * `TauCeti.AssociatedBundle.pullbackProjDiffeomorph`: the `C^n` diffeomorphism `Φ` from
   `ManifoldTotalSpace G P × F` onto the charted total space of `Q`.
 * `TauCeti.AssociatedBundle.pullbackProjDiffeomorph_apply` and
@@ -483,6 +486,30 @@ theorem mfderiv_pullbackProjDiffeomorph_fundamental (hn : 1 ≤ n) (ξ : GroupLi
           (by simp) ξ).symm
 
 end
+
+/-! ### The zero section of an associated vector bundle -/
+
+section ZeroSection
+
+variable {n : ℕ∞ω} {𝕜 B G F : Type*} [NontriviallyNormedField 𝕜]
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*} [TopologicalSpace HB]
+  {IB : ModelWithCorners 𝕜 EB HB} [TopologicalSpace B] [ChartedSpace HB B]
+  {EG : Type*} [NormedAddCommGroup EG] [NormedSpace 𝕜 EG] {HG : Type*} [TopologicalSpace HG]
+  {IG : ModelWithCorners 𝕜 EG HG} [Group G] [TopologicalSpace G] [ChartedSpace HG G]
+  [NormedAddCommGroup F] [DistribMulAction G F] [ContinuousSMul G F]
+  {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
+  [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P]
+
+/-- The zero section of an associated vector bundle `P ×_G F`, composed with the projection of
+`P`, is the quotient map `(x, v) ↦ [x, v]` on `P × {0}`: `0_{π x} = [x, 0]`. -/
+theorem zeroSection_comp_projContMDiffMap :
+    ManifoldTotalSpace.zeroSection F (AssociatedBundle G P F) ∘
+        ManifoldTotalSpace.projContMDiffMap n G P IB IG =
+      chartedMk G F P ∘ fun x ↦ (x, 0) := by
+  funext x
+  simp [ManifoldTotalSpace.zeroSection_def, Bundle.zeroSection, chartedMk_apply, mk_zero]
+
+end ZeroSection
 
 section Submersion
 

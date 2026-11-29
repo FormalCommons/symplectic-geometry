@@ -63,8 +63,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E F : Type*} [NormedAddC
 
 /-- A locally constant map between manifolds has zero differential at every point. -/
 theorem mfderiv_eq_zero (hf : IsLocallyConstant f) (x : M) : mfderiv I J f x = 0 := by
-  rw [Filter.EventuallyEq.mfderiv_eq ((IsLocallyConstant.iff_eventually_eq f).mp hf x)]
-  exact mfderiv_const
+  rw [((hasMFDerivAt_const (f x) x).congr_of_eventuallyEq (hf.eventually_eq x)).mfderiv,
+    ContinuousLinearMap.comp_zero]
 
 end IsLocallyConstant
 
