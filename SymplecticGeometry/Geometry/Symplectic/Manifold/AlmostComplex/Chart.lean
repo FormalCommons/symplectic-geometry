@@ -34,9 +34,15 @@ it.
 * `TauCeti.SmoothAlmostComplexStructure.chartPushforward_apply`: the value of the pushforward.
 * `TauCeti.SmoothAlmostComplexStructure.chartPushforward_toOpenPartialHomeomorph`: along a smooth
   chart, the pushforward is `PartialDiffeomorph.pushforwardEndomorphism`.
-* `TauCeti.SmoothAlmostComplexStructure.chartPushforward_apply_chartPushforward_apply` and
-  `TauCeti.SmoothAlmostComplexStructure.chartPushforward_mul_self`: along a smooth chart, the
-  pushforward squares to `-1` on its target.
+* `TauCeti.SmoothAlmostComplexStructure.chartPushforward_apply_chartPushforward_apply`: along a
+  smooth chart, the pushforward squares to `-1` on its target, evaluated at a vector; the
+  smooth-chart counterpart of Tau Ceti's
+  `ContMDiffAlmostComplexStructure.chartPushforward_apply_chartPushforward_apply`, proved from
+  Tau Ceti's `PartialDiffeomorph.pushforwardEndomorphism_apply_pushforwardEndomorphism`.
+* `TauCeti.SmoothAlmostComplexStructure.chartPushforward_mul_self`: the same as an equation of
+  continuous linear maps; Tau Ceti's
+  `ContMDiffAlmostComplexStructure.chartPushforward_mul_self_of_contMDiffOn` applied to the
+  smoothness of the chart and of its inverse.
 * `TauCeti.SmoothAlmostComplexStructure.mfderiv_symm_apply_chartPushforward_apply`: the
   derivative of the inverse of a smooth chart intertwines the pushforward with `J`.
 * `TauCeti.SmoothAlmostComplexStructure.chartPushforward_symm_trans_comp_fderiv`: the derivative
@@ -106,9 +112,9 @@ theorem chartPushforward_mul_self (ψ : PartialDiffeomorph I 𝓘(ℝ, G) M G �
     (hp : p ∈ ψ.target) :
     J.chartPushforward ψ.toOpenPartialHomeomorph p *
         J.chartPushforward ψ.toOpenPartialHomeomorph p = -1 := by
-  ext w
-  rw [mul_apply_eq_comp, J.chartPushforward_apply_chartPushforward_apply ψ hp w]
-  simp
+  rw [← toContMDiff_chartPushforward J 1]
+  exact (J.toContMDiff 1).chartPushforward_mul_self_of_contMDiffOn _ ψ.contMDiffOn
+    ψ.symm.contMDiffOn (by simp) hp
 
 /-- The derivative of the inverse of a smooth chart `ψ` into a normed space intertwines the
 pushforward of `J` along `ψ` with `J`: `dψ⁻¹_p ((ψ_* J)_p w) = J (dψ⁻¹_p w)` at every point `p`
