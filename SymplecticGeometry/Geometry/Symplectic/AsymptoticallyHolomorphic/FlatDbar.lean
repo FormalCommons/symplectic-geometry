@@ -262,11 +262,9 @@ theorem flatDbar_complexToRealEuclideanCoord (j : ι) :
     flatDbar (complexToRealEuclideanCoord ι j) = 0 := by
   ext z : 1
   have h := isComplexLinear_complexToRealEuclideanCoord (ι := ι) j
-  rw [← LinearMap.coe_toContinuousLinearMap (stdComplexStructure ι).toLinearMap,
-    ← Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at h
+  rw [← LinearMap.coe_toContinuousLinearMap (stdComplexStructure ι).toLinearMap] at h
   rw [flatDbar_eq, (complexToRealEuclideanCoord ι j).fderiv,
-    h.complexAntilinearPartContinuousLinearMap_eq_zero (Complex.smulIEquiv_comp_smulIEquiv ℂ),
-    Pi.zero_apply]
+    h.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero, Pi.zero_apply]
 
 /-! ### The flat `∂` -/
 
@@ -299,8 +297,8 @@ theorem toLinearMap_flatDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
       complexLinearPart (stdComplexStructure ι).toLinearMap
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (fderiv ℝ f z : StdSpace ι →ₗ[ℝ] ℂ) := by
-  rw [flatDel_eq, toLinearMap_complexLinearPartContinuousLinearMap_apply,
-    LinearMap.coe_toContinuousLinearMap, Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+  rw [flatDel_eq, toLinearMap_complexLinearPartContinuousLinearMap_smulIEquiv_apply,
+    LinearMap.coe_toContinuousLinearMap]
 
 theorem flatDel_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
     flatDel f z v =
@@ -655,8 +653,9 @@ theorem toLinearMap_modelDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
       complexLinearPart (stdComplexStructure ι).toLinearMap
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
-  rw [modelDel_def, modelDelWith_def, toLinearMap_complexLinearPartContinuousLinearMap_apply,
-    LinearMap.coe_toContinuousLinearMap, Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+  rw [modelDel_def, modelDelWith_def,
+    toLinearMap_complexLinearPartContinuousLinearMap_smulIEquiv_apply,
+    LinearMap.coe_toContinuousLinearMap]
 
 /-- The model `∂` of `f` at `z`, evaluated on `v`, is the complex-linear part
 `TauCeti.complexLinearPart` of the model connection of `f` at `z`, for `J₀` and multiplication
