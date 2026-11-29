@@ -809,17 +809,16 @@ theorem finite_criticalPoints_inter [IsManifold 𝓘(ℝ, E) 1 M] (hf : IsGenera
   finite_criticalPoints_inter_of_forall_eventually_notMem (hf.contMDiff.of_le (by simp)) hK
     fun x _ ↦ hf.eventually_notMem_criticalPoints x
 
-/-- On a locally compact manifold, the singletons of the critical points of a generalized Morse
-function form a locally finite family. -/
-theorem locallyFinite_singleton_criticalPoints [IsManifold 𝓘(ℝ, E) 1 M] [LocallyCompactSpace M]
+/-- The singletons of the critical points of a generalized Morse function form a locally finite
+family. -/
+theorem locallyFinite_singleton_criticalPoints [IsManifold 𝓘(ℝ, E) 1 M]
     (hf : IsGeneralizedMorse E f) :
     LocallyFinite fun i : criticalPoints 𝓘(ℝ, E) f ↦ ({(i : M)} : Set M) := by
   intro x
-  obtain ⟨K, hKc, hK⟩ := exists_compact_mem_nhds x
-  refine ⟨K, hK, ((hf.finite_criticalPoints_inter hKc).preimage
-    Subtype.val_injective.injOn).subset ?_⟩
+  refine ⟨_, hf.eventually_eq_of_mem_criticalPoints x, ((Set.finite_singleton x).preimage
+    (f := fun i : criticalPoints 𝓘(ℝ, E) f ↦ (i : M)) Subtype.val_injective.injOn).subset ?_⟩
   rintro i ⟨_, rfl, hy⟩
-  exact ⟨i.property, hy⟩
+  exact hy i.property
 
 /-- A proper generalized Morse function bounded below has finitely many critical points in each
 sublevel set. -/

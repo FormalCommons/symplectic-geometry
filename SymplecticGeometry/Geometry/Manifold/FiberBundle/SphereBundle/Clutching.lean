@@ -928,20 +928,8 @@ theorem rotationClutching_iso_associated {EB B : Type} [NormedAddCommGroup EB]
   -- The collar `max a (1 / 2) < ‖z‖ < 1` lies in all charts, and the angle is smooth there.
   set r := max a (1 / 2)
   set C : Set B := ⋃ i, φ i '' {z | ‖(z : ℂ)‖ ≤ 1 / 2}
-  have hCD (i : ι) : φ i '' {z | ‖(z : ℂ)‖ ≤ 1 / 2} ⊆ (φ i).openDisc := by
-    rintro _ ⟨z, hz, rfl⟩
-    exact (φ i).apply_mem_openDisc_iff.2 (by linarith [show ‖(z : ℂ)‖ ≤ 1 / 2 from hz])
   have hCc : IsClosed C := isClosed_iUnion_of_finite fun i ↦
     ((φ i).isCompact_image_closedBall (by norm_num)).isClosed
-  have hcollarC (i : ι) : φ i '' {z | r < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1} ⊆ Cᶜ := by
-    rintro _ ⟨z, hz, rfl⟩ hzC
-    obtain ⟨j, w, hw, hwz⟩ := mem_iUnion.1 hzC
-    obtain rfl : j = i := by
-      by_contra hji
-      exact (hdisj hji).ne_of_mem ((φ j).openDisc_subset_disc (hCD j ⟨w, hw, rfl⟩))
-        ((φ i).openDisc_subset_disc ((φ i).apply_mem_openDisc_iff.2 hz.2)) hwz
-    rw [(φ _).injective hwz] at hw
-    linarith [show ‖(z : ℂ)‖ ≤ 1 / 2 from hw, le_max_right a (1 / 2), hz.1]
   have hθ (i : ι) : ContMDiffOn 𝓘(ℝ, EB) 𝓘(ℝ) ∞ (φ i).angle
       (φ i '' {z | r < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1}) :=
     ((φ i).contMDiffOn_angle (hcoord i)).mono
@@ -976,19 +964,13 @@ theorem rotationClutching_iso_associated {EB B : Type} [NormedAddCommGroup EB]
     · obtain ⟨i, hi⟩ := hx
       exact Or.inr ⟨i, (φ i).openDisc_def ▸ hi⟩
     · simp only [not_exists] at hx
-      refine Or.inl ⟨he₀b (by simpa using hx), fun hxC ↦ ?_⟩
-      obtain ⟨i, hi⟩ := mem_iUnion.1 hxC
-      exact hx i (hCD i hi)
+      exact Or.inl ⟨he₀b (by simpa using hx), fun hxC ↦
+        (mem_iUnion.1 (iUnion_image_norm_le_half_subset_iUnion_openDisc φ hxC)).elim hx⟩
   · obtain ⟨z, hz, rfl⟩ := hx.2
     exact ⟨z, ⟨lt_of_le_of_lt (le_max_left a (1 / 2)) hz.1, hz.2⟩, rfl⟩
   -- On the collar, the coordinate change of the sphere bundle is `rotationLoop (ε i)`.
-  · have hi : x ∈ (clutchingLineBundle φ ε hdisj).baseSet (some i) := by
-      rw [baseSet_clutchingLineBundle_some]
-      obtain ⟨z, hz, rfl⟩ := hx.2
-      exact (φ i).apply_mem_openDisc_iff.2 hz.2
-    have hn : x ∈ (clutchingLineBundle φ ε hdisj).baseSet none := by
-      rw [baseSet_clutchingLineBundle_none]
-      exact hcollarC i hx.2
+  · obtain ⟨hn, hi⟩ := image_annulus_subset_baseSet_clutchingLineBundle φ ε hdisj i
+      (le_max_right a (1 / 2)) hx.2
     rw [coordChange_clutchingSphereTrivialization φ ε hdisj hi hn]
     simp only [rotationLoop_apply, CoordinateDisc.toCircle_angle]
 

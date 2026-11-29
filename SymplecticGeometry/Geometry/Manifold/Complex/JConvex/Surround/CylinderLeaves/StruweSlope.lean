@@ -33,6 +33,9 @@ the continuation of the top leaf past `u = 1` and the smoothing of
 * `SymplecticGeometry.deriv_leafOverR_le_fifteen_div_fourteen`: read over `R` (`leafOverR`), the
   slope of these leaves is at most `15 / 14` at the heights where they take the values
   `r ∈ (r₁, 3 δ]`, or `r ∈ (δ, 3 δ]` for `u < u₃'`, by `deriv_leafOverR`.
+* `SymplecticGeometry.deriv_leafOverR_le_fifteen_div_fourteen_of_mem_Ioc`: the same bound at the
+  heights `R ∈ (ψ u r₁, ψ u (3 δ)]`, for `ψ` of class `C¹` on `[-64 δ², u₂] × [r₁, ∞)`, by the
+  intermediate value theorem.
 
 ## References
 
@@ -149,6 +152,35 @@ theorem deriv_leafOverR_le_fifteen_div_fourteen {n : WithTop ℕ∞} {u₂ u₃ 
   rw [deriv_leafOverR hn hr₁ hconv hx' hs]
   calc (deriv (ψ u) r)⁻¹ ≤ (14 / 15)⁻¹ := inv_anti₀ (by norm_num) h
     _ = 15 / 14 := by norm_num
+
+/-- **The smoothed leaves over `R` have slope at most `15 / 14` between two heights.** Under the
+hypotheses of `deriv_leafOverR_le_fifteen_div_fourteen`, with `r₁ ≤ 3 δ` and with `ψ` of class
+`C¹` in `(u, r)` on `[-64 δ², u₂] × [r₁, ∞)`, let `u ∈ (-64 δ², u₂)`. Then the leaf `u` over `R`,
+`leafOverR ψ δ r₁ u₃' u`, has slope at most `15 / 14` at each height `R ∈ (ψ u r₁, ψ u (3 δ)]`. -/
+theorem deriv_leafOverR_le_fifteen_div_fourteen_of_mem_Ioc {u₂ u₃ u₃' u₄ r₁ r₂ ε : ℝ}
+    (hδ : 0 < δ) (hd : DifferentiableOn ℝ (χ 1) (Ioi δ))
+    (hS : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r ∈ Ioc δ (3 * δ), 1 / √(log (r / δ)) ≤ deriv (χ ℓ) r)
+    (hu₃ : -64 * δ ^ 2 ≤ u₃) (hr₁ : δ ≤ r₁) (hr₁₃ : r₁ ≤ 3 * δ) (hr₂ : 3 * δ ≤ r₂)
+    (hu₃' : u₃' ≤ u₂) (hu₄ : u₄ ≤ u₂) (hu₂ : u₂ ≤ 1 + δ ^ 2 / 64) (hε : ε ≤ 1 / 100)
+    (hout : ∀ x ∉ Icc u₃ u₄ ×ˢ Icc r₁ r₂, ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2)
+    (hslope : ∀ u ∈ Icc u₃ u₄, ∀ r ∈ Ioc r₁ r₂, ∀ μ : ℝ,
+      (∀ u' ∈ Icc u₃ (min u₄ (u + ε)), μ ≤ deriv (gluedLeafFamily χ u') r) →
+        μ - ε ≤ deriv (ψ u) r)
+    (hkeep : ∀ u ≤ u₃', ψ u = gluedLeafFamily χ u)
+    (hconv : ∀ x ∈ Ioc (-64 * δ ^ 2) u₃' ×ˢ Ioi δ ∪ Ioo (-64 * δ ^ 2) u₂ ×ˢ Ioi r₁,
+      IsConvexShapeAt (ψ x.1) x.2)
+    (hψ : ContDiffOn ℝ 1 (Function.uncurry ψ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ici r₁))
+    {u : ℝ} (hu : u ∈ Ioo (-64 * δ ^ 2) u₂) {R : ℝ} (hR : R ∈ Ioc (ψ u r₁) (ψ u (3 * δ))) :
+    deriv (leafOverR ψ δ r₁ u₃' u) R ≤ 15 / 14 := by
+  -- The height `R` is reached at a radius `r ∈ (r₁, 3 δ]`.
+  have hc : ContinuousOn (ψ u) (Icc r₁ (3 * δ)) :=
+    hψ.continuousOn.comp (continuousOn_const.prodMk continuousOn_id)
+      fun r hr ↦ ⟨Ioo_subset_Icc_self hu, hr.1⟩
+  obtain ⟨r, hr, rfl⟩ := intermediate_value_Ioc hr₁₃ hc hR
+  have hs : ContDiffAt ℝ 1 (Function.uncurry ψ) (u, r) :=
+    hψ.contDiffAt (prod_mem_nhds (Icc_mem_nhds hu.1 hu.2) (Ici_mem_nhds hr.1))
+  exact deriv_leafOverR_le_fifteen_div_fourteen one_ne_zero hδ hd hS hu₃ hr₁ hr₂ hu₃' hu₄ hu₂ hε
+    hout hslope hkeep hconv (Or.inr ⟨hu, hr.1, hr.2⟩) hs
 
 end SymplecticGeometry
 
