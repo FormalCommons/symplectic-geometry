@@ -49,6 +49,8 @@ of a small error to such a vector or combination.
   is small.
 * `ContinuousLinearMap.mul_le_one_sub_smul_add_smul_apply`: a convex combination of two
   functionals that satisfy the inequality for the same `v` satisfies it with the same constant.
+* `ContinuousLinearMap.mul_le_add_apply`: a functional that satisfies the inequality for `v`,
+  plus an error `e` with `c ‖e‖` small relative to `‖v‖`, satisfies it with the constant `c / 2`.
 * `ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply`: a convex combination of two
   functionals that satisfy the inequality for the same `v`, plus an error small relative to the
   first, satisfies it with the constant `c / 2`.
@@ -217,6 +219,22 @@ theorem mul_le_one_sub_smul_add_smul_apply {a b : E →L[ℝ] ℝ} {s : ℝ}
     hc hs (by simpa [add_comm] using ha) (by simpa [add_comm] using hb)
   simpa [add_comm] using h
 
+/-- **The gradient-like inequality for a perturbed functional.** Let `ℓ` be a covector and `v` a
+vector with `c (‖v‖² + ‖ℓ‖²) ≤ ℓ v`, where `c > 0`, and let `e` be an error with
+`c ‖e‖ ≤ η ‖v‖`, where `2 (η + η²) ≤ c²`. Then `c / 2 * (‖v‖² + ‖ℓ + e‖²) ≤ (ℓ + e) v`. -/
+theorem mul_le_add_apply {e : E →L[ℝ] ℝ} {η : ℝ} (hc : 0 < c)
+    (h : c * (‖v‖ ^ 2 + ‖ℓ‖ ^ 2) ≤ ℓ v) (hη : 2 * (η + η ^ 2) ≤ c ^ 2)
+    (he : c * ‖e‖ ≤ η * ‖v‖) :
+    c / 2 * (‖v‖ ^ 2 + ‖ℓ + e‖ ^ 2) ≤ (ℓ + e) v := by
+  -- The error estimate.
+  have hkey : c * (c * ‖e‖ ^ 2 + ‖e‖ * ‖v‖) ≤ c * (c / 2 * ‖v‖ ^ 2) := by
+    nlinarith [mul_le_mul_of_nonneg_right he (norm_nonneg v), sq_nonneg ‖v‖,
+      pow_le_pow_left₀ (by positivity) he 2]
+  have h' := SymplecticGeometry.mul_le_apply_add_of_le (φ := apply ℝ ℝ v) (x := ℓ)
+    hc.le (by simpa [add_comm] using h) (abs_le.1 (e.le_opNorm v)).1
+    (le_of_mul_le_mul_left hkey hc)
+  simpa [add_comm] using h'
+
 /-- **The gradient-like inequality for a perturbed convex combination.** Let `a b : E →L[ℝ] ℝ`
 satisfy `c (‖v‖² + ‖a‖²) ≤ a v` and `c (‖v‖² + ‖b‖²) ≤ b v` with `c > 0`, let `s ∈ [0, 1]`,
 and let `e` be an error with `‖e‖ ≤ η ‖a‖`, where `2 (η + η²) ≤ c²`. Then
@@ -233,19 +251,10 @@ theorem mul_le_one_sub_smul_add_smul_add_apply {a b e : E →L[ℝ] ℝ} {s η :
       · rw [max_eq_right h]; nlinarith [sq_nonneg c]
       · rwa [max_eq_left h],
       he.trans (by gcongr; exact le_max_left _ _)⟩
-  -- The error estimate.
-  have hce : c * ‖e‖ ≤ η * ‖v‖ := by
-    calc c * ‖e‖ ≤ c * (η * ‖a‖) := by gcongr
-      _ = η * (c * ‖a‖) := by ring
-      _ ≤ η * ‖v‖ := by gcongr; exact mul_opNorm_le_norm_of_mul_le_apply ha
-  have hkey : c * (c * ‖e‖ ^ 2 + ‖e‖ * ‖v‖) ≤ c * (c / 2 * ‖v‖ ^ 2) := by
-    nlinarith [mul_le_mul_of_nonneg_right hce (norm_nonneg v), sq_nonneg ‖v‖,
-      pow_le_pow_left₀ (by positivity) hce 2]
-  have h := SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_add_of_le
-    (φ := apply ℝ ℝ v)
-    hc.le hs (by simpa [add_comm] using ha) (by simpa [add_comm] using hb)
-    (abs_le.1 (e.le_opNorm v)).1 (le_of_mul_le_mul_left hkey hc)
-  simpa [add_comm] using h
+  refine mul_le_add_apply hc (mul_le_one_sub_smul_add_smul_apply hc.le hs ha hb) hη ?_
+  calc c * ‖e‖ ≤ c * (η * ‖a‖) := by gcongr
+    _ = η * (c * ‖a‖) := by ring
+    _ ≤ η * ‖v‖ := by gcongr; exact mul_opNorm_le_norm_of_mul_le_apply ha
 
 /-- **The gradient-like inequality for a perturbed vector.** Let `a` be a covector and `v` a
 vector with `c (‖v‖² + ‖a‖²) ≤ a v`, where `c ≥ 0`, and let `e` be an error with

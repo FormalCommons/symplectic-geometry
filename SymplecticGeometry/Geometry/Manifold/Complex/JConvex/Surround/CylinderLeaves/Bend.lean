@@ -22,9 +22,10 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`): the profile `P` by which
 the curves that leave the cylinder turn from slope `0` to slope `s₀ = 7 / 4`.
 
-* `SymplecticGeometry.exists_bendProfile`: for `δ > 0`, a smooth `P : ℝ → ℝ` that vanishes on
-  `(-∞, 0]`, whose slope is monotone, `0` on `(-∞, 0]` and `7 / 4` on `[a, ∞)` for some
-  `a ∈ (0, δ]`, with `3 δ / 5 ≤ P a ≤ 7 δ / 8` and `P'' ≤ 1 / (2 (δ / 32 + P))`.
+* `SymplecticGeometry.exists_bendProfile`: for `δ > 0`, a smooth, nondecreasing and nonnegative
+  `P : ℝ → ℝ` that vanishes on `(-∞, 0]`, whose slope is monotone, `0` on `(-∞, 0]` and `7 / 4`
+  on `[a, ∞)` for some `a ∈ (0, δ]`, with `3 δ / 5 ≤ P a ≤ 7 δ / 8` and
+  `P'' ≤ 1 / (2 (δ / 32 + P))`.
 
 With `ε = δ / 32`, the profiles with equality in the last bound satisfy
 `P' ^ 2 = log (1 + P / ε)`. The time at which such a profile reaches the height `P` is, up to a
@@ -336,6 +337,10 @@ private theorem bendOne_nonneg (x : ℝ) : 0 ≤ bendOne x := by
   · exact (bendOne_eq_zero hx).ge
   · exact integral_nonneg hx fun t _ ↦ bendClamp_nonneg _
 
+private theorem monotone_bendOne : Monotone bendOne :=
+  monotone_of_deriv_nonneg (contDiff_bendOne.differentiable (by simp)) fun x ↦ by
+    rw [deriv_bendOne]; exact bendClamp_nonneg _
+
 private theorem bendSlope_mem_Icc {x : ℝ} (hx : x ∈ Icc 0 (bendTime (113 / 64))) :
     bendSlope x ∈ Icc 0 (113 / 64) :=
   ⟨bendSlope_nonneg hx.1, bendSlope_le_iff.2 hx.2⟩
@@ -483,11 +488,13 @@ private theorem bendOne_spec :
 /-! ### The bend profile -/
 
 /-- **The bend profile.** For `δ > 0` there are a smooth `P : ℝ → ℝ` and a time `a ∈ (0, δ]`
-such that `P` vanishes on `(-∞, 0]`, its slope is monotone, `0` on `(-∞, 0]` and `7 / 4` on
-`[a, ∞)`, `3 δ / 5 ≤ P a ≤ 7 δ / 8`, and `P'' ≤ 1 / (2 (δ / 32 + P))` everywhere. -/
+such that `P` is nondecreasing and nonnegative and vanishes on `(-∞, 0]`, its slope is monotone,
+`0` on `(-∞, 0]` and `7 / 4` on `[a, ∞)`, `3 δ / 5 ≤ P a ≤ 7 δ / 8`, and
+`P'' ≤ 1 / (2 (δ / 32 + P))` everywhere. -/
 theorem exists_bendProfile {δ : ℝ} (hδ : 0 < δ) :
-    ∃ (P : ℝ → ℝ) (a : ℝ), ContDiff ℝ ∞ P ∧ EqOn P 0 (Iic 0) ∧ Monotone (deriv P) ∧
-      EqOn (deriv P) 0 (Iic 0) ∧ EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a) ∧ 0 < a ∧ a ≤ δ ∧
+    ∃ (P : ℝ → ℝ) (a : ℝ), ContDiff ℝ ∞ P ∧ EqOn P 0 (Iic 0) ∧ Monotone P ∧
+      (∀ x, 0 ≤ P x) ∧ Monotone (deriv P) ∧ EqOn (deriv P) 0 (Iic 0) ∧
+      EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a) ∧ 0 < a ∧ a ≤ δ ∧
       3 * δ / 5 ≤ P a ∧ P a ≤ 7 * δ / 8 ∧
       ∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x)) := by
   obtain ⟨hc, h0, hm, hd0, hd1, ha0, ha1, hlo, hhi, hdd⟩ := bendOne_spec
@@ -508,7 +515,9 @@ theorem exists_bendProfile {δ : ℝ} (hδ : 0 < δ) :
     exact (((contDiff_bendProfileSlope.differentiable (by simp)) _).hasDerivAt.comp x (hs x)).deriv
   have ha : 32 * (δ / 32 * a₀) / δ = a₀ := by field_simp
   refine ⟨fun x ↦ δ / 32 * bendOne (32 * x / δ), δ / 32 * a₀,
-    contDiff_const.mul (hc.comp (by fun_prop)), fun x hx ↦ ?_, ?_, fun x hx ↦ ?_, fun x hx ↦ ?_,
+    contDiff_const.mul (hc.comp (by fun_prop)), fun x hx ↦ ?_,
+    (monotone_bendOne.comp hsm).const_mul (by positivity),
+    fun x ↦ mul_nonneg (by positivity) (bendOne_nonneg _), ?_, fun x hx ↦ ?_, fun x hx ↦ ?_,
     by positivity, by nlinarith, by beta_reduce; rw [ha]; nlinarith,
     by beta_reduce; rw [ha]; nlinarith, fun x ↦ ?_⟩
   · have : 32 * x / δ ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith [mem_Iic.1 hx]) hδ.le
