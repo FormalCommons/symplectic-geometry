@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
+public import TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic
 
 /-!
 # The real first Chern class of a principal circle bundle
@@ -53,6 +54,11 @@ of `-(2π)⁻¹ F_α` is the first Chern number of `V`
   along `f` of that of `P`.
 * `SymplecticGeometry.realFirstChernClass_eq_of_map`: the case `f = id`, so that `Q` and `P`
   have the same class; in particular the class is invariant under isomorphisms of circle bundles.
+* `SymplecticGeometry.IsCircleConnectionForm.mpullback_pullbackLift`,
+  `SymplecticGeometry.IsCircleConnectionForm.curvature_mpullback_pullbackLift`: the pull-back of a
+  connection form to the pull-back bundle `f *ᵖ P` along the canonical map, with curvature
+  `f^* F_α`, and `SymplecticGeometry.IsCircleConnectionForm.smul_curvature_mpullback_pullbackLift`:
+  its form `k F = -(2π k) f^* σ` when `F_α = -(2π) σ`.
 
 That `dΦ` carries fundamental vector fields to fundamental vector fields is Tau Ceti's
 `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul`.
@@ -248,5 +254,47 @@ theorem realFirstChernClass_eq_of_map {Q : B → Type*} [TopologicalSpace (Total
     LinearMap.id_apply]
 
 end Naturality
+
+/-! ### Pull-back bundles -/
+
+section Pullback
+
+variable [∀ b, Nonempty (P b)] {EB' HB' B' : Type*} [NormedAddCommGroup EB'] [NormedSpace ℝ EB']
+  [TopologicalSpace HB'] {IB' : ModelWithCorners ℝ EB' HB'} [TopologicalSpace B']
+  [ChartedSpace HB' B'] [IsManifold IB' ∞ B'] (f : C^∞⟮IB', B'; IB, B⟯)
+
+omit [IB.Boundaryless] [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
+/-- The pull-back of a connection form `α` on `P` along the canonical map
+`Bundle.Pullback.lift f` is a connection form on the pull-back bundle `f *ᵖ P`. -/
+theorem IsCircleConnectionForm.mpullback_pullbackLift (hα : IsCircleConnectionForm α) :
+    IsCircleConnectionForm (SmoothForm.mpullback _
+      (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) :=
+  hα.mpullback _ fun z ↦ ManifoldTotalSpace.pullbackLift_smul f (op z)
+
+variable [IB'.Boundaryless]
+
+omit [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
+/-- The curvature of the pulled-back connection form
+`IsCircleConnectionForm.mpullback_pullbackLift` on `f *ᵖ P` is the pull-back `f^* F_α` of the
+curvature of `α`. -/
+theorem IsCircleConnectionForm.curvature_mpullback_pullbackLift (hα : IsCircleConnectionForm α) :
+    (hα.mpullback_pullbackLift f).curvature = SmoothForm.mpullback f f.contMDiff hα.curvature :=
+  hα.curvature_mpullback f.contMDiff _ (fun z ↦ ManifoldTotalSpace.pullbackLift_smul f (op z))
+    (ManifoldTotalSpace.projContMDiffMap_comp_pullbackLift f)
+
+omit [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
+/-- If the curvature of a connection form `α` on `P` is `-(2π) σ`, then for every `k` the
+curvature of the pulled-back connection form `IsCircleConnectionForm.mpullback_pullbackLift` on
+`f *ᵖ P` satisfies `k F = -(2π k) f^* σ`. -/
+theorem IsCircleConnectionForm.smul_curvature_mpullback_pullbackLift
+    (hα : IsCircleConnectionForm α) {σ : SmoothForm IB B ℝ 2}
+    (hcurv : hα.curvature = -(2 * Real.pi) • σ) (k : ℤ) :
+    (k : ℝ) • (hα.mpullback_pullbackLift f).curvature =
+      -(2 * Real.pi * k) • SmoothForm.mpullback f f.contMDiff σ := by
+  rw [hα.curvature_mpullback_pullbackLift, hcurv, map_smul, smul_smul]
+  congr 1
+  ring
+
+end Pullback
 
 end SymplecticGeometry

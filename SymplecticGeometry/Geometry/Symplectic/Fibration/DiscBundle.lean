@@ -19,6 +19,7 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Z
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
+import SymplecticGeometry.Topology.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -67,6 +68,9 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.mpullback_discBundleZeroSection_modelForm`: likewise, the
   restriction of the model form to the disc bundle pulls back to `τ` along
   `discBundleZeroSection IB Q k`.
+* `SymplecticGeometry.PowerBundle.hasBasis_nhdsSet_range_discBundleZeroSection`: over a compact
+  base, the parts of the disc bundle where `‖v‖ < r`, for `r > 0`, form a basis of the
+  neighbourhoods of the zero section.
 * `SymplecticGeometry.PowerBundle.mpullback_fiber_modelForm`: its pull-back along each fibre
   inclusion `z ↦ [q, z]` is the area form of `ℂ`; along the zero section, the model form is thus
   the area form on the normal directions.
@@ -480,6 +484,33 @@ theorem val_comp_discBundleZeroSection :
     Subtype.val ∘ discBundleZeroSection IB Q k =
       ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) :=
   funext val_discBundleZeroSection_apply
+
+variable (Q k) in
+/-- The norm `‖v‖` of the vector that a point of the disc bundle represents is continuous on the
+disc bundle. -/
+theorem continuous_norm_snd_discBundleOpens :
+    Continuous fun x : discBundleOpens Q k ↦
+      ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ :=
+  (ContinuousFiberNorm.continuous_norm (F := PowerModel k) (E := PowerBundle Q k)).comp
+    ((ManifoldTotalSpace.homeomorph _ _).symm.continuous.comp continuous_subtypeVal)
+
+variable (IB Q k) in
+/-- Over a compact base, the parts `{v | ‖v‖ < r}` of the disc bundle of area `1/k`, for `r > 0`,
+form a basis of the neighbourhoods of its zero section. -/
+theorem hasBasis_nhdsSet_range_discBundleZeroSection [CompactSpace B] :
+    (nhdsSet (Set.range (discBundleZeroSection IB Q k))).HasBasis (fun r : ℝ ↦ 0 < r) fun r ↦
+      {x : discBundleOpens Q k |
+        ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ < r} := by
+  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := IB) (n := ∞)
+    (F := PowerModel k) (V := PowerBundle Q k)
+  -- The disc bundle sits in the total space of `PowerBundle Q k` as an open subset, and its zero
+  -- section is that of the bundle there.
+  have hg := (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm.isInducing.comp
+    (Topology.IsInducing.subtypeVal (t := (discBundleOpens Q k : Set _)))
+  rw [hg.nhdsSet_eq_comap, ← Set.range_comp]
+  convert (hasBasis_nhdsSet_range_zeroSection (PowerModel k) (PowerBundle Q k)).comap _ using 4
+  · exact funext fun b ↦ by simp [val_discBundleZeroSection_apply]
+  · rfl
 
 /-- The restriction of the model form `modelForm k τ hA` to the disc bundle pulls back to `τ`
 along the zero section `discBundleZeroSection IB Q k`. -/
@@ -915,6 +946,39 @@ theorem discBundleZeroSectionNormalEquiv_symm_mk {b : B} (p : Q b) (z : PowerMod
       z
   rw [← hfib] at h
   exact h.trans (AssociatedBundle.mkContinuousLinearEquiv_apply (𝕜 := ℝ) _ _)
+
+variable (IB Q k) in
+/-- The isomorphisms `discBundleZeroSectionNormalEquiv` form a smooth map from the total space of
+the normal bundle of `discBundleZeroSection IB Q k`, with Tau Ceti's bundle structure
+`TauCeti.SmoothEmbedding.normalSpaceFiberBundle` of model fibre `P₀`, to that of
+`PowerBundle Q k`. -/
+theorem contMDiff_discBundleZeroSectionNormalEquiv {P₀ : Type*} [NormedAddCommGroup P₀]
+    [NormedSpace ℝ P₀] [FiniteDimensional ℝ P₀]
+    (hP₀ : Module.finrank ℝ P₀ = Module.finrank ℝ (EB × PowerModel k) - Module.finrank ℝ EB) :
+    letI := (discBundleZeroSection IB Q k).normalSpaceFiberBundle ENat.coe_top_ne_zero hP₀
+    ContMDiff (IB.prod 𝓘(ℝ, P₀)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun p : TotalSpace P₀ (fun b ↦
+          (discBundleZeroSection IB Q k).isImmersion.NormalSpace b ENat.coe_top_ne_zero) ↦
+        TotalSpace.mk' (PowerModel k) (E := PowerBundle Q k) p.proj
+          (discBundleZeroSectionNormalEquiv IB Q k p.proj p.snd)) := by
+  have hdim : Module.finrank ℝ (PowerModel k) =
+      Module.finrank ℝ (EB × PowerModel k) - Module.finrank ℝ EB := by
+    rw [Module.finrank_prod, Nat.add_sub_cancel_left]
+  have h₁ := (discBundleZeroSection IB Q k).contMDiff_normalSpaceEquivOfComp
+    (Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (by simp))
+    ENat.coe_top_ne_zero ENat.coe_top_ne_zero (r := ∞) (by simp) (by simp) hP₀ hdim
+    (ContMDiff.comp (ManifoldTotalSpace.contMDiff_homeomorph_symm (∞ + 1) (PowerModel k)
+      (PowerBundle Q k) IB) contMDiff_subtypeVal)
+    (fun b ↦ ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)
+    homeomorph_symm_comp_discBundleZeroSection
+  let := (discBundleZeroSection IB Q k).normalSpaceFiberBundle ENat.coe_top_ne_zero hP₀
+  let := (Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (n := ∞)
+    (by simp)).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
+  have h₂ := Bundle.contMDiff_normalSpaceZeroSectionEquiv (IB := IB) (F := PowerModel k)
+    (V := PowerBundle Q k) (by simp) hdim
+  exact (h₂.comp h₁).congr fun p ↦ by
+    simp only [Function.comp_apply, discBundleZeroSectionNormalEquiv_def,
+      ContinuousLinearEquiv.trans_apply]
 
 
 /-- At a point `(q, 0)`, the model form pairs the image of a horizontal vector `(u, 0)` under the

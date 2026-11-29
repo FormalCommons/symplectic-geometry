@@ -6,9 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.ZeroSection
+public import Mathlib.Topology.VectorBundle.Riemannian
+import TauCeti.Topology.VectorBundle.Radius
+import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 
 /-!
-# The complement of a point of the zero section
+# The zero section of a bundle: complements of its points and its neighbourhoods
 
 Set identities relating Tau Ceti's set of nonzero vectors `TauCeti.zeroSectionCompl F E` of a
 bundle `E → B` to the complement of a single point `0_b` of the zero section. They use only that
@@ -20,11 +23,17 @@ the fibres have a zero: no topology or linear structure.
   the points off the fibre over `b` form the complement of `0_b`.
 * `TauCeti.zeroSectionCompl_subset_compl_singleton_zeroSection`: the nonzero vectors lie off
   `0_b`.
+
+Over a compact base, the neighbourhoods of the zero section of a continuous Riemannian bundle have
+a basis of the sets of vectors of norm less than `r`, for `r > 0`
+(`Bundle.hasBasis_nhdsSet_range_zeroSection`), by Tau Ceti's
+`IsCompact.exists_pos_forall_norm_le_subset_bundle`.
 -/
 
 public section
 
 open Bundle Set
+open scoped Topology
 
 namespace TauCeti
 
@@ -55,5 +64,31 @@ theorem zeroSectionCompl_subset_compl_singleton_zeroSection (b : B) :
   exact compl_subset_compl.2 (singleton_subset_iff.2 (mem_range_self b))
 
 end TauCeti
+
+namespace Bundle
+
+variable {B F : Type*} [TopologicalSpace B] [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {V : B → Type*} [∀ b, NormedAddCommGroup (V b)] [∀ b, InnerProductSpace ℝ (V b)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V]
+  [IsContinuousRiemannianBundle F V]
+
+variable (F V) in
+/-- Over a compact base, the sets `{v | ‖v‖ < r}`, for `r > 0`, form a basis of the
+neighbourhoods of the zero section of a continuous Riemannian bundle. -/
+theorem hasBasis_nhdsSet_range_zeroSection [CompactSpace B] :
+    (𝓝ˢ (range (zeroSection F V))).HasBasis (fun r : ℝ ↦ 0 < r)
+      fun r ↦ {v : TotalSpace F V | ‖v.snd‖ < r} := by
+  refine ⟨fun U ↦ ⟨fun hU ↦ ?_, fun ⟨r, hr, hrU⟩ ↦ Filter.mem_of_superset ?_ hrU⟩⟩
+  · obtain ⟨W, ⟨hWo, hKW⟩, hWU⟩ := (hasBasis_nhdsSet _).mem_iff.1 hU
+    obtain ⟨r, hr, hrW⟩ := isCompact_univ.exists_pos_forall_norm_le_subset_bundle hWo
+      fun b _ ↦ hKW ⟨b, rfl⟩
+    exact ⟨r, hr, fun v (hv : ‖v.snd‖ < r) ↦ hWU (hrW v.proj (mem_univ _) v.snd hv.le)⟩
+  · refine (isOpen_lt TauCeti.ContinuousFiberNorm.continuous_norm
+      continuous_const).mem_nhdsSet.2 ?_
+    rintro _ ⟨b, rfl⟩
+    rw [mem_ofPred_eq, zeroSection_snd, norm_zero]
+    exact hr
+
+end Bundle
 
 end
