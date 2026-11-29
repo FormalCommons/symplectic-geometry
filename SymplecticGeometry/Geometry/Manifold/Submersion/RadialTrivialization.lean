@@ -608,24 +608,17 @@ theorem exists_trivialization_fiberInclusionMap_eq_parallelTransport [Preconnect
   have hγ0 : γ 0 = b := by
     rw [hγeq (Set.left_mem_Icc.2 zero_le_one)]
     simp only [zero_smul, add_zero, extChartAt_to_inv]
-  -- The curve `q`: along `p`, then along the ray `γ`, flattened at its start.
-  set γ' := γ ∘ Real.smoothTransition with hγ'_def
-  have hγ' : ContMDiff 𝓘(ℝ, ℝ) J ∞ γ' := hγ.comp Real.smoothTransition.contDiff.contMDiff
-  have hy₁ : ∀ t, 1 ≤ t → p.extend t = b := fun t ht ↦ p.extend_of_one_le ht
-  have hy₂ : ∀ t ≤ 0, γ' t = b := fun t ht ↦ by
-    rw [hγ'_def, comp_apply, Real.smoothTransition.zero_of_nonpos ht, hγ0]
-  have hq := hp.curveConcat hγ' hy₁ hy₂
-  have hq0 : curveConcat p.extend γ' 0 = b₀ := by
-    rw [curveConcat_of_le (by norm_num), mul_zero, p.extend_zero]
-  have hx : ∀ v, f ((A.trivAt b₀).fiberInclusionMap (A.mem_baseSet_trivAt b₀) v) =
-      p.extend 0 := fun v ↦ by
-    rw [(A.trivAt b₀).proj_fiberInclusionMap, p.extend_zero]
+  -- The curve `q`: along `p`, then along the ray `γ`.
+  obtain ⟨q, hq, hq0, -, hqT⟩ :=
+    hD.exists_parallelTransport_eq_parallelTransport_parallelTransport le_top hf hfp le_top hp hγ
+      (by rw [p.extend_one, hγ0])
+  rw [p.extend_zero] at hq0
+  have hx : ∀ v, f ((A.trivAt b₀).fiberInclusionMap (A.mem_baseSet_trivAt b₀) v) = b₀ :=
+    (A.trivAt b₀).proj_fiberInclusionMap _
   have key : ∀ v, (e.transFiberHomeomorph ψ.symm.toHomeomorph).fiberInclusionMap hc v =
-      hD.parallelTransport (curveConcat p.extend γ') 0 1
+      hD.parallelTransport q 0 1
         ((A.trivAt b₀).fiberInclusionMap (A.mem_baseSet_trivAt b₀) v) := fun v ↦ by
-    rw [hD.parallelTransport_curveConcat le_top hf hfp (hp.of_le (by simp)) (hγ'.of_le (by simp))
-        hy₁ hy₂ (hx v), hγ'_def,
-      hD.parallelTransport_comp_smoothTransition le_top hf hfp (hγ.of_le (by simp)),
+    rw [hqT _ ((hx v).trans p.extend_zero.symm),
       e.coe_fiberInclusionMap_transFiberHomeomorph _ hc, comp_apply,
       Diffeomorph.coe_toHomeomorph_symm, Diffeomorph.symm_symm, e.fiberInclusionMap_apply hc,
       hsymm]
@@ -634,11 +627,11 @@ theorem exists_trivialization_fiberInclusionMap_eq_parallelTransport [Preconnect
     rw [(A.trivAt b).fiberInclusionMap_apply, (A.trivAt b₀).fiberInclusionMap_apply,
       p.extend_one, p.extend_zero] at h
     rw [hψ_def, coe_parallelTransportInDiffeomorph, h, (A.trivAt b₀).fiberInclusionMap_apply]
-  refine ⟨curveConcat p.extend γ', hq, hq0, ?_, key⟩
+  refine ⟨q, hq, hq0, ?_, key⟩
   -- `q` ends at `c`, since transport along it carries the fibre over `b₀` to that over `c`.
   obtain ⟨v₀⟩ := ‹Nonempty Z›
   have h1 := hD.apply_parallelTransport le_top hf hfp (hq.of_le (by simp))
-    ((hx v₀).trans (p.extend_zero.trans hq0.symm)) 1
+    ((hx v₀).trans hq0.symm) 1
   rwa [← key v₀, Bundle.Trivialization.proj_fiberInclusionMap (proj := f), eq_comm] at h1
 
 end Radial

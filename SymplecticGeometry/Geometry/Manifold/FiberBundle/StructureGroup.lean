@@ -49,6 +49,8 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
   compatible with `A` through `H`, so are the coordinate changes from the charts of `A` to `e`.
 * `Bundle.Trivialization.CoordChangeMem.disjointUnion`: the gluing of two trivializations with
   disjoint base sets that are compatible with `A` through `H` is compatible with `A` through `H`.
+* `Bundle.Trivialization.CoordChangeMem.restrOpen`: so is the restriction of a compatible
+  trivialization to an open set of the base.
 * `TauCeti.MapFiber.Atlas.hasStructureGroup_productAtlas`: the product atlas of `Prod.fst` has
   structure group `H` for every subgroup `H`, since its coordinate changes are the identity.
 * `TauCeti.AssociatedBundle.hasStructureGroup_mapFiberAtlas`: the atlas of an associated bundle
@@ -128,6 +130,14 @@ theorem _root_.Bundle.Trivialization.CoordChangeMem.disjointUnion {e' : Triviali
     exact he b x hx hb
   · rw [e.coordChange_disjointUnion_right e' hdisj _ hx]
     exact he' b x hx hb
+
+/-- If a trivialization is compatible with `A` through `H`, so is its restriction to an open set
+of the base. -/
+theorem _root_.Bundle.Trivialization.CoordChangeMem.restrOpen (h : e.CoordChangeMem A H)
+    {s : Set B} (hs : IsOpen s) : (e.restrOpen s hs).CoordChangeMem A H := by
+  intro b x hx hb
+  rw [e.coordChange_restrOpen_left hs]
+  exact h b x hx.1 hb
 
 end Trivialization
 

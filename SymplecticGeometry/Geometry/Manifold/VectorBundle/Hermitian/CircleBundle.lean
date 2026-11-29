@@ -20,6 +20,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermi
 public import TauCeti.Topology.FiberBundle.ModelFiber
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Topology.FiberBundle.Principal.ChangeGroup
 import SymplecticGeometry.Topology.VectorBundle.LineBundle
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
@@ -315,6 +316,16 @@ theorem frame_op_circle_smul_apply {x : B} (z : Circle) (φ : Fiber ℂ F E ℂ 
     (op z • φ).frame v = φ.frame ((z : ℂ) * v) := by
   rw [op_circle_smul_eq, Fiber.frame_smul_apply, unop_op,
     Unitary.continuousLinearMapCircleEquiv_symm_apply]
+
+/-- On fibres that also carry a real inner product for the same norm, the action of `z : Circle`
+rotates by `z` the real coordinates of the unit vector of a frame: for every vector `u` of the
+fibre, `⟪u, (op z • φ) 1⟫ = re z * ⟪u, φ 1⟫ - im z * ⟪i • u, φ 1⟫`. -/
+theorem real_inner_frame_one_op_circle_smul [∀ x, InnerProductSpace ℝ (E x)]
+    [∀ x, IsScalarTower ℝ ℂ (E x)] {x : B} (z : Circle) (φ : Fiber ℂ F E ℂ x) (u : E x) :
+    ⟪u, (op z • φ).frame 1⟫_ℝ =
+      (z : ℂ).re * ⟪u, φ.frame 1⟫_ℝ - (z : ℂ).im * ⟪Complex.I • u, φ.frame 1⟫_ℝ := by
+  rw [frame_op_circle_smul_apply, mul_one, SymplecticGeometry.map_eq_smul_map_one,
+    SymplecticGeometry.real_inner_complex_smul_right]
 
 end TauCeti.OrthonormalFrameBundle.Fiber
 
