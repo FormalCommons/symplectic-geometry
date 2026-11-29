@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Morse.Bott.Chart.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
+import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.RadialEstimate
@@ -152,11 +153,9 @@ theorem exists_abs_sub_comp_symm_le {f f' : M → ℝ} {X : (x : M) → TangentS
   rw [φ.apply_self] at hsub h
   -- On the target, `f̃` is the quadratic normal form.
   have hQ {z : E} (hz : z ∈ ball (0 : E) r₀) :
-      fderiv ℝ (f ∘ e.symm) z = fderiv ℝ φ.quadratic z := by
-    refine Filter.EventuallyEq.fderiv_eq ?_
-    filter_upwards [e.open_target.mem_nhds (hsub hz)] with w hw
-    rw [Function.comp_apply, φ.eqOn_quadratic (e.map_target hw), Function.comp_apply,
-      e.right_inv hw]
+      fderiv ℝ (f ∘ e.symm) z = fderiv ℝ φ.quadratic z :=
+    (φ.eqOn_comp_symm_quadratic.eventuallyEq_of_mem
+      (e.open_target.mem_nhds (hsub hz))).fderiv_eq
   have hH : DifferentiableOn ℝ (f' ∘ e.symm - f ∘ e.symm) (ball 0 r₀) := fun z hz ↦
     ((h z hz).2.1.sub (h z hz).1).differentiableWithinAt
   have hH0 : (f' ∘ e.symm - f ∘ e.symm) 0 = 0 := by
@@ -211,12 +210,10 @@ theorem exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv [T2Space M] {f : M → 
           σ.inverseFlatInChart φ.toChart z (fderiv ℝ (H ∘ φ.toChart.symm) z) ∧
         ‖σ.inverseFlatInChart φ.toChart z‖ ≤ B ∧
         |H (φ.toChart.symm z)| ≤ A * ‖z‖ * ‖fderiv ℝ (f ∘ φ.toChart.symm) z‖ := by
-  set e := φ.toChart
   refine hXσ.exists_abs_comp_symm_le_mul_norm_mul_norm_fderiv hσ hσn hX hXf hp hX' hX'σ hYX' hYf
-    φ.mem_maximalAtlas φ.mem_source φ.apply_self (F := φ.quadratic) (K := 1) (fun z hz ↦ ?_)
+    φ.mem_maximalAtlas φ.mem_source φ.apply_self (F := φ.quadratic) (K := 1)
+    (fun z hz ↦ φ.eqOn_comp_symm_quadratic hz)
     fun z s hs ↦ by simpa using φ.norm_fderiv_quadratic_smul_le hs z
-  have := φ.eqOn_quadratic (e.map_target hz)
-  rwa [Function.comp_apply, e.right_inv hz] at this
 
 end MorseBottChart
 

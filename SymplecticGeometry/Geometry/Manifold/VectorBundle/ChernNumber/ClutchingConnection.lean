@@ -172,8 +172,8 @@ private theorem mpullback_apply_eq_add_of_collar
   have hrange : IsOpen (range φ) := φ.isOpenEmbedding.isOpen_range
   -- near `φ z`, the transition from `σ` to `σout` is the `k`-th power of the phase
   set W := φ '' ((↑) ⁻¹' (annulus ℂ 0 1 : Set ℂ) : Set CoordinateDisc.ball)
-  have hWo : IsOpen W := φ.isOpenEmbedding.isOpenMap _ <|
-    (annulus ℂ 0 1).isOpen.preimage continuous_subtypeVal
+  have hWo : IsOpen W := by
+    simpa only [W, coe_annulus, preimage_ofPred_eq] using φ.isOpen_image_annulus 0 1
   have hDk : (fun y ↦ PrincipalBundle.division Circle (σ y) (σout y)) =ᶠ[𝓝 (φ z)]
       fun y ↦ φ.phase y ^ k := by
     filter_upwards [hWo.mem_nhds ⟨z, mem_annulus.2 ⟨norm_pos_iff.2 hz0, hz1⟩, rfl⟩] with y hy

@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Profile
 
@@ -218,9 +217,8 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_add {w_Q w δ a : �
     have h0 : (fun R' ↦ P (R' - R_p u) + S (R' - R_s u)) =ᶠ[𝓝 R] fun _ ↦ 0 := by
       filter_upwards [Iio_mem_nhds (hR₄₀.trans_le hR_p), Iio_mem_nhds hRs'] with R' h₁ h₂
       exact cylinderProfile_eq_zero_of_le hP0 hS (mem_Iio.1 h₁).le (mem_Iio.1 h₂).le
-    refine isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_nonpos_right hw_Q c hV hPQ
-      hR.1 ?_ ?_ ?_ ?_ <;>
-      simp [h0.eq_of_nhds, h0.deriv_eq, h0.iteratedDeriv_eq, hc, hR.1]
+    exact (isConvexShapeOverRAt_cylinderCurve_iff_add_right hw_Q c hV hPQ).2
+      ((isConvexShapeOverRAt_const hR.1 hc).congr_of_eventuallyEq (h0.mono fun _ h ↦ by simp [h]))
   · -- The profile is nonnegative, as `P` vanishes on `(-∞, 0]` and is nondecreasing.
     have hP₀ (x : ℝ) : 0 ≤ P x := by
       rcases le_total x 0 with hx | hx

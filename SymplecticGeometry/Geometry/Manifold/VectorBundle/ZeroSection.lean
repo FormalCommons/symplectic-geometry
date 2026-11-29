@@ -52,6 +52,7 @@ namespace `TauCeti.Bundle`, `bundleDiffeomorph_zeroSection` and
 `extChartAt_symm_apply_zero_of_mem_baseSet`, about the charts of the total space,
 `contMDiff_totalSpaceMk_comp`, about linear maps into one fibre,
 `hasMFDerivAt_totalSpaceMk_trivializationAt_symm`, about the inclusion of one fibre,
+`hasMFDerivAt_totalSpaceMk_comp`, about its derivative along linear maps into one fibre,
 `contMDiff_subtypeMk_zeroSection` and `subtypeVal_comp_subtypeMk_zeroSection`, about the zero
 section as a map into a set that contains it, `contMDiff_of_apply_zeroSection`, about maps
 that factor through it, and
@@ -80,6 +81,9 @@ that factor through it, and
   the identity of a normed fibre.
 * `Bundle.hasMFDerivAt_totalSpaceMk_trivializationAt_symm`: the inclusion of a fibre into the
   total space, read through the preferred trivialization, has derivative `w ↦ (0, w)`.
+* `Bundle.hasMFDerivAt_totalSpaceMk_comp`: a continuous linear map `L` into one fibre, followed
+  by the inclusion of that fibre into the total space, has derivative `w ↦ (0, e (L w))`, for
+  the preferred trivialization `e`.
 * `Bundle.contMDiff_subtypeMk_zeroSection`: the zero section, as a map into an open set of the
   total space that contains it, is `C^n` for every `n`.
 * `Bundle.contMDiff_of_apply_zeroSection`: a map on the base that agrees on the zero section
@@ -238,6 +242,25 @@ theorem hasMFDerivAt_totalSpaceMk_trivializationAt_symm (b : B) (w₀ : F) :
     ext w
     rfl
 
+/-- A continuous linear map `L` from a normed space into the fibre over `b`, followed by the
+inclusion of that fibre into the total space, has at every `w₀` the derivative
+`w ↦ (0, e (L w))`, where `e` is the preferred trivialization at `b`. -/
+theorem hasMFDerivAt_totalSpaceMk_comp {P : Type*} [NormedAddCommGroup P] [NormedSpace 𝕜 P]
+    (b : B) (L : P →L[𝕜] V b) (w₀ : P) :
+    HasMFDerivAt 𝓘(𝕜, P) (IB.prod 𝓘(𝕜, F)) (fun w ↦ TotalSpace.mk' F b (L w)) w₀
+      (ContinuousLinearMap.inr 𝕜 EB F ∘L
+        ((trivializationAt F V b).continuousLinearMapAt 𝕜 b ∘L L)) := by
+  have hb := FiberBundle.mem_baseSet_trivializationAt F V b
+  set e := trivializationAt F V b
+  -- Through the trivialization at `b`, the map is `w ↦ (b, e⁻¹ (e (L w)))`.
+  have hfun : (fun w ↦ TotalSpace.mk' F b (L w)) =
+      (fun w ↦ TotalSpace.mk' F b (e.symm b w)) ∘ (e.continuousLinearMapAt 𝕜 b ∘L L) := by
+    funext w
+    simp [e.symm_linearMapAt (R := 𝕜) hb]
+  rw [hfun]
+  exact (hasMFDerivAt_totalSpaceMk_trivializationAt_symm b _).comp w₀
+    (e.continuousLinearMapAt 𝕜 b ∘L L).hasMFDerivAt
+
 /-- The zero section, as a map into an open set `U` of the total space that contains it, is
 `C^n`. -/
 theorem contMDiff_subtypeMk_zeroSection {n : WithTop ℕ∞}
@@ -373,20 +396,10 @@ theorem zeroSectionVerticalPart_mfderiv_totalSpaceMk_comp {P : Type*} [NormedAdd
     zeroSectionVerticalPart IB F V b
       (mfderiv 𝓘(𝕜, P) (IB.prod 𝓘(𝕜, F)) (fun w ↦ TotalSpace.mk' F b (L w)) 0 z) = L z := by
   have hb := FiberBundle.mem_baseSet_trivializationAt F V b
-  set e := trivializationAt F V b
-  -- Through the trivialization at `b`, the map is `w ↦ (b, e⁻¹ (e (L w)))`.
-  have hfun : (fun w ↦ TotalSpace.mk' F b (L w)) =
-      (fun w ↦ TotalSpace.mk' F b (e.symm b w)) ∘ (e.continuousLinearMapAt 𝕜 b ∘L L) := by
-    funext w
-    simp [e.symm_linearMapAt (R := 𝕜) hb]
-  have hd := (Bundle.hasMFDerivAt_totalSpaceMk_trivializationAt_symm (IB := IB) (V := V) b
-    ((e.continuousLinearMapAt 𝕜 b ∘L L) 0)).comp (0 : P)
-      (e.continuousLinearMapAt 𝕜 b ∘L L).hasMFDerivAt
-  rw [← hfun] at hd
-  rw [hd.mfderiv]
+  rw [(Bundle.hasMFDerivAt_totalSpaceMk_comp (IB := IB) b L 0).mfderiv]
   refine (zeroSectionVerticalPart_apply (IB := IB) b _).trans ?_
   exact (congrArg Prod.snd (zeroSectionTangentEquiv_apply (I := IB) b _)).trans
-    (e.symmL_continuousLinearMapAt hb (L z))
+    ((trivializationAt F V b).symmL_continuousLinearMapAt hb (L z))
 
 end TauCeti.Bundle
 
