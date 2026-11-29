@@ -8,11 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.HorizontalDistribution
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
-import Mathlib.Topology.Connected.Clopen
 import Mathlib.Topology.Maps.Proper.Basic
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
 import SymplecticGeometry.Geometry.Manifold.Submersion.RadialTrivialization
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
@@ -28,16 +26,14 @@ makes `proj` a symplectic fibration compatible with `ω`.
 
 The proof is by parallel transport for the connection `τ.horizontalDistribution proj` of `τ`
 (McDuff–Salamon, Lemma 6.1.3; Seidel, Lemma 7.2). Since `M` is compact, `proj` is proper and
-transport exists. Around each point `b` of `B`, transport along the rays of a chart of `B` from
-`b` gives a smooth trivialization
-(`TauCeti.IsEhresmannConnection.exists_trivialization_parallelTransport`); since `τ` is
-vertically closed, transport preserves the forms on the fibres
+transport exists, and the base, the image of the connected `M`, is connected. Fix a point `b₀`
+and let `σ` be the form on `F` that `τ` induces through the chart of `A` at `b₀`. Every point
+of `B` lies in the base set of a smooth trivialization whose fibre inclusions are transport,
+along smooth curves from `b₀`, of the fibre inclusion of that chart over `b₀`
+(`TauCeti.IsEhresmannConnection.exists_trivialization_fiberInclusionMap_eq_parallelTransport`).
+Since `τ` is vertically closed, transport preserves the forms on the fibres
 (`TauCeti.SmoothTwoForm.IsVerticallyClosed.mpullback_parallelTransportIn`), so every fibre
-inclusion of this trivialization pulls `τ` back to the form on the fibre over `b`. So the
-relation "the fibre forms over two points differ by a diffeomorphism of `F`" has open classes,
-and the base, the image of the connected `M`, is connected: all fibre forms are carried by
-diffeomorphisms of `F` to the one `σ` over a chosen point. Composing each radial
-trivialization in the fibre with such a diffeomorphism gives the charts of the new atlas.
+inclusion of these trivializations pulls `τ` back to `σ`: they are the charts of the new atlas.
 
 ## Main results
 
@@ -83,80 +79,6 @@ variable {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimens
   {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F]
   {proj : M → B} {A : MapFiber.Atlas F proj} {τ : SmoothTwoForm IM M}
 
-/-- The local step: around each point `b`, transport along the rays of a chart of `B` from `b`
-gives a smooth trivialization whose fibre inclusions all pull a vertically closed `τ` back to its
-pull-back to the fibre over `b` through the chart `A.trivAt b`. -/
-private theorem exists_trivialization_mpullback_fiberInclusionMap (hfp : IsProperMap proj)
-    (hA : A.IsContMDiff ∞ IB IF IM) (h : IsVerticallyClosed IB proj τ)
-    (hD : IsEhresmannConnection IM IB ∞ proj (horizontalDistribution IB proj τ)) (b : B) :
-    ∃ e : Trivialization F proj, ContMDiffOn IM (IB.prod IF) ∞ e e.source ∧
-      ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target ∧ b ∈ e.baseSet ∧
-      ∀ b' (hb' : b' ∈ e.baseSet), mpullback IF IM (e.fiberInclusionMap hb') τ.val =
-        mpullback IF IM ((A.trivAt b).fiberInclusionMap (A.mem_baseSet_trivAt b)) τ.val := by
-  have hf : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj :=
-    hA.contMDiff_proj.of_le ENat.coe_top_add_one.le
-  obtain ⟨e, he, he', hb, hray⟩ := hD.exists_trivialization_parallelTransport le_top hf hfp
-    (A.trivAt b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (A.mem_baseSet_trivAt b)
-  refine ⟨e, he, he', hb, fun b' hb' ↦ ?_⟩
-  obtain ⟨γ, hγ, hγeq, hsymm⟩ := hray b' hb'
-  rcases isEmpty_or_nonempty F with hF | ⟨⟨v₀⟩⟩
-  · exact funext fun v ↦ isEmptyElim v
-  have hγ' : ContMDiff 𝓘(ℝ, ℝ) IB ((⊤ : ℕ∞) + 1) γ := hγ.of_le ENat.coe_top_add_one.le
-  have hγ0 : γ 0 = b := by
-    rw [hγeq (left_mem_Icc.2 zero_le_one)]
-    simp only [zero_smul, add_zero, extChartAt_to_inv]
-  -- The curve ends at `b'`, as transport along it carries the fibre over `b` to that over `b'`.
-  have hγ1 : γ 1 = b' := by
-    have h1 := hD.apply_parallelTransport le_top hf hfp hγ'
-      (x := (A.trivAt b).toOpenPartialHomeomorph.symm (b, v₀))
-      (((A.trivAt b).proj_symm_apply' (A.mem_baseSet_trivAt b)).trans hγ0.symm) 1
-    rw [← hsymm v₀, e.proj_symm_apply' hb'] at h1
-    exact h1.symm
-  have hs₁ : γ 0 ∈ (A.trivAt b).baseSet := hγ0 ▸ A.mem_baseSet_trivAt b
-  have ht₂ : γ 1 ∈ (A.trivAt b').baseSet := hγ1 ▸ A.mem_baseSet_trivAt b'
-  -- The fibre inclusion of `e` over `b'` is transport after the fibre inclusion over `b`.
-  have hι : ⇑(e.fiberInclusionMap hb') =
-      hD.parallelTransport γ 0 1 ∘ (A.trivAt b).fiberInclusionMap hs₁ := funext fun v ↦ by
-    rw [comp_apply, e.fiberInclusionMap_apply hb', hsymm v,
-      (A.trivAt b).fiberInclusionMap_apply hs₁, hγ0]
-  rw [hι, IsEhresmannConnection.mpullback_comp_fiberInclusionMap_of_eqOn_parallelTransport hfp hA
-    hγ' hs₁ ht₂ (fun _ _ ↦ rfl), h.mpullback_parallelTransportIn hfp hA hD hγ hs₁ ht₂,
-    (A.trivAt b).fiberInclusionMap_congr hs₁ (A.mem_baseSet_trivAt b) hγ0]
-
-/-- Over a preconnected base, the pull-backs of a vertically closed `τ` to any two fibres, each
-through the chart of `A` at its point, are related by a diffeomorphism of the model fibre. -/
-private theorem exists_diffeomorph_mpullback_eq [PreconnectedSpace B] (hfp : IsProperMap proj)
-    (hA : A.IsContMDiff ∞ IB IF IM) (h : IsVerticallyClosed IB proj τ)
-    (hD : IsEhresmannConnection IM IB ∞ proj (horizontalDistribution IB proj τ)) (b c : B) :
-    ∃ φ : F ≃ₘ⟮IF, IF⟯ F, mpullback IF IF φ
-        (mpullback IF IM ((A.trivAt c).fiberInclusionMap (A.mem_baseSet_trivAt c)) τ.val) =
-      mpullback IF IM ((A.trivAt b).fiberInclusionMap (A.mem_baseSet_trivAt b)) τ.val := by
-  have hdiff (φ : F ≃ₘ⟮IF, IF⟯ F) : MDifferentiable IF IF φ := φ.mdifferentiable (by simp)
-  let R : B → B → Prop := fun b c ↦ ∃ φ : F ≃ₘ⟮IF, IF⟯ F, mpullback IF IF φ
-      (mpullback IF IM ((A.trivAt c).fiberInclusionMap (A.mem_baseSet_trivAt c)) τ.val) =
-    mpullback IF IM ((A.trivAt b).fiberInclusionMap (A.mem_baseSet_trivAt b)) τ.val
-  have hsymm : ∀ b c, R b c → R c b := by
-    rintro b c ⟨φ, hφ⟩
-    refine ⟨φ.symm, ?_⟩
-    rw [← hφ, mpullback_symm_mpullback (by simp)]
-  have htrans : IsTrans B R := ⟨fun a b c ⟨ψ, hψ⟩ ⟨φ, hφ⟩ ↦ ⟨ψ.trans φ, by
-    rw [Diffeomorph.coe_trans, mpullback_comp (hdiff ψ) (hdiff φ), hφ, hψ]⟩⟩
-  -- Near each point, the coordinate changes to the radial trivialization relate the fibre forms.
-  have hloc : ∀ b, ∀ᶠ c in 𝓝 b, R b c ∧ R c b := by
-    intro b
-    obtain ⟨e, he, he', hb, hω⟩ := exists_trivialization_mpullback_fiberInclusionMap hfp hA h hD b
-    filter_upwards [e.open_baseSet.mem_nhds hb] with c hc
-    have hc' := A.mem_baseSet_trivAt c
-    have hRc : R b c := ⟨e.coordChangeDiffeomorph (A.trivAt c) he he' (hA.contMDiffOn_trivAt c)
-        (hA.contMDiffOn_trivAt_symm c) hc hc', by
-      rw [Trivialization.coe_coordChangeDiffeomorph, ← hω c hc]
-      exact (e.mpullback_fiberInclusionMap_eq_mpullback_coordChange
-        (hA.mdifferentiable_trivAt (by simp) c) hc hc'
-        (e.contMDiff_coordChange (A.trivAt c) he' (hA.contMDiffOn_trivAt c) hc hc'
-          |>.mdifferentiable (by simp)) τ.val).symm⟩
-    exact ⟨hRc, hsymm _ _ hRc⟩
-  exact PreconnectedSpace.induction₂' R hloc htrans b c
-
 /-- **Vertically closed forms that are nondegenerate on the fibres give symplectic atlases.** Let
 `A` be a smooth atlas of `proj : M → B` with model fibre `F`, where `M` is compact and connected,
 and let `τ` be a two-form on `M` that is vertically closed and vertically nondegenerate for
@@ -188,25 +110,27 @@ theorem exists_hasStructureGroup_restrictsTo_of_isVerticallyClosed [CompactSpace
         (hA.contMDiffOn_trivAt_symm b₀) _,
       hnd.isNondegenerate_mpullback_fiberInclusionMap (hA.contMDiffOn_trivAt b₀)
         (hA.contMDiffOn_trivAt_symm b₀) _⟩
-  choose e he he' hb hω using
-    exists_trivialization_mpullback_fiberInclusionMap (A := A) hfp hA h hD
-  choose φ hφ using exists_diffeomorph_mpullback_eq hfp hA h hD b₀
-  -- The chart at `b` is the radial trivialization at `b`, read in `F` through `φ b`.
-  let A' : MapFiber.Atlas F proj :=
-    ⟨fun b ↦ (e b).transFiberHomeomorph (φ b).symm.toHomeomorph, hb⟩
-  have hA' : A'.IsContMDiff ∞ IB IF IM :=
-    ⟨fun b ↦ (e b).contMDiffOn_transFiberHomeomorph_toHomeomorph (he b) _,
-      fun b ↦ (e b).contMDiffOn_transFiberHomeomorph_toHomeomorph_symm (he' b) _⟩
+  have hb₀ := A.mem_baseSet_trivAt b₀
+  choose e he he' hb q hq hq0 hq1 hqe using fun b ↦
+    IsEhresmannConnection.exists_trivialization_fiberInclusionMap_eq_parallelTransport
+      (hD := hD) hfp hA b₀ b
+  -- The chart at `b` is a trivialization whose fibre inclusions are transport from `b₀`.
+  let A' : MapFiber.Atlas F proj := ⟨e, hb⟩
+  have hA' : A'.IsContMDiff ∞ IB IF IM := ⟨he, he'⟩
   have hτ : A'.RestrictsTo σ τ := MapFiber.Atlas.restrictsTo_iff.2 fun b b' hb' ↦ by
-    have hι : MDifferentiable IF IM ((e b).fiberInclusionMap hb') :=
-      ((e b).contMDiff_fiberInclusionMap (he' b) hb').mdifferentiable (by simp)
-    -- `A'.trivAt b` is the radial chart changed in the fibre, by the definition of `A'`.
-    change mpullback IF IM
-      ((e b).transFiberHomeomorph (φ b).symm.toHomeomorph |>.fiberInclusionMap hb') τ.val = _
-    rw [(e b).coe_fiberInclusionMap_transFiberHomeomorph (φ b).symm.toHomeomorph hb',
-      Diffeomorph.coe_toHomeomorph_symm, Diffeomorph.symm_symm,
-      mpullback_comp ((φ b).mdifferentiable (by simp)) hι, hω b b' hb',
-      hφ b, SmoothForm.coe_mpullback]
+    dsimp only [A'] at hb' ⊢
+    have hs : q b b' hb' 0 ∈ (A.trivAt b₀).baseSet := (hq0 b b' hb').symm ▸ hb₀
+    have ht : q b b' hb' 1 ∈ (A.trivAt b').baseSet :=
+      (hq1 b b' hb').symm ▸ A.mem_baseSet_trivAt b'
+    -- The fibre inclusion of `e b` over `b'` is transport after the fibre inclusion over `b₀`.
+    have hι : ⇑((e b).fiberInclusionMap hb') =
+        hD.parallelTransport (q b b' hb') 0 1 ∘ (A.trivAt b₀).fiberInclusionMap hs :=
+      funext fun v ↦ by
+        rw [comp_apply, hqe, (A.trivAt b₀).fiberInclusionMap_congr hs hb₀ (hq0 b b' hb')]
+    rw [hι, IsEhresmannConnection.mpullback_comp_fiberInclusionMap_of_eqOn_parallelTransport hfp
+      hA ((hq b b' hb').of_le (by simp)) hs ht (fun _ _ ↦ rfl),
+      h.mpullback_parallelTransportIn hfp hA hD (hq b b' hb') hs ht,
+      (A.trivAt b₀).fiberInclusionMap_congr hs hb₀ (hq0 b b' hb'), SmoothForm.coe_mpullback]
   exact ⟨σ, hσ, A', hA', hτ.hasStructureGroup hA', hτ⟩
 
 /-- **Fibrations with symplectic fibres are symplectic fibrations.** Let `A` be a smooth atlas of
