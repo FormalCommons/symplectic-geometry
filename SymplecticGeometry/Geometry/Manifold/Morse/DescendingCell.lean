@@ -180,11 +180,9 @@ theorem exists_saddleChart_image_closedBall_negativeExtend (hdim : Module.finran
     simp only [ψ, e, OpenPartialHomeomorph.transHomeomorph_apply,
       PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, ContinuousLinearEquiv.coe_toHomeomorph,
       LinearIsometryEquiv.coe_toContinuousLinearEquiv, Function.comp_apply]
-  -- The source of a partial diffeomorphism and that of its open partial homeomorphism are the
-  -- same field; Mathlib states no lemma for it.
   have hsource : ψ.source = φ.toChart.source := by
-    rw [OpenPartialHomeomorph.transHomeomorph_source]
-    exact φ.normalizedChart_source
+    rw [OpenPartialHomeomorph.transHomeomorph_source,
+      PartialDiffeomorph.toOpenPartialHomeomorph_source, φ.normalizedChart_source]
   have hψ (y : M) (k : Fin 2) : ψ y k = φ.normalizedChart y ((finCongr hdim).symm k) := by
     simp [hψe]
   have hnorm (y : M) : ‖ψ y‖ = ‖φ.normalizedChart y‖ := by
