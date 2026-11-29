@@ -13,6 +13,7 @@ import TauCeti.Topology.Maps.Proper.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Cutoff
 
 /-!
@@ -259,8 +260,8 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
       ‖(t * (f' x - f x)) • mvfderiv 𝓘(ℝ, E) β x‖ ≤ δ := by
     refine ContinuousLinearMap.opNorm_le_bound _ hδ.le fun v ↦ ?_
     have h := hβh x v
-    rw [norm_tangentSpace_vectorSpace, Pi.sub_apply] at h
-    rw [smul_apply, smul_eq_mul, norm_mul, mvfderiv_apply_eq_mfderiv_apply,
+    rw [Pi.sub_apply] at h
+    rw [smul_apply, smul_eq_mul, norm_mul, ← norm_mfderiv_apply_eq_norm_mvfderiv_apply,
       Real.norm_eq_abs, abs_mul, abs_of_nonneg (unitInterval.nonneg t), mul_assoc]
     exact (mul_le_of_le_one_left (mul_nonneg (abs_nonneg _) (norm_nonneg _))
       (unitInterval.le_one t)).trans h
