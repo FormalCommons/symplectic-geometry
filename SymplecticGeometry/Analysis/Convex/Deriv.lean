@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Comp
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.Calculus.SecondDerivative
 
 /-!
@@ -127,7 +128,7 @@ theorem ContDiffOn.strictConvexOn_norm_sub_sq {T F : Type*} [NormedAddCommGroup 
       _ = ‖ψ p - c‖ * ‖fderiv ℝ (fderiv ℝ ψ) p‖ * (‖v‖ * ‖v‖) := by ring
       _ < 1 * (‖v‖ * ‖v‖) := by
           gcongr
-          rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]
+          rw [TauCeti.norm_fderiv_fderiv]
           exact h₂ p hp
       _ = ‖v‖ * ‖v‖ := one_mul _
   have hvel : ‖v‖ * ‖v‖ ≤ ⟪fderiv ℝ ψ p v, fderiv ℝ ψ p v⟫ := by

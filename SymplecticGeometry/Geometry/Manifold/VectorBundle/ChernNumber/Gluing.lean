@@ -21,6 +21,7 @@ import SymplecticGeometry.Analysis.Matrix.SymplecticGroup.Maslov
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.ExtendOverDisc
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.DiscFrame
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Core.DisjointCharts
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Core.Metric
 import SymplecticGeometry.Geometry.Manifold.Instances.SymplecticGroup.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Constructions
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Existence
@@ -118,10 +119,10 @@ disc clutching formula turns equal Chern numbers into equal Maslov indices.
 
 ## Implementation notes
 
-The smoothness of `clutchingMetric` follows from Tau Ceti's
-`TauCeti.contMDiff_hom_bundle_of_inCoordinates_eq_const`: read in the preferred chart at each
-point, the metric is the constant inner product of `ℂ`. The complex vector bundle structure comes
-from the complex linearity of the charts, by Tau Ceti's `VectorBundle.ofLinear`.
+The smoothness of `clutchingMetric` is `VectorBundleCore.contMDiff_innerSL_fiberEquiv`, since
+the coordinate changes are multiplications by complex numbers of modulus one. The complex vector
+bundle structure comes from the complex linearity of the charts, by Tau Ceti's
+`VectorBundle.ofLinear`.
 
 ## References
 
@@ -308,18 +309,10 @@ def clutchingMetric (n : WithTop ℕ∞) :
     simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.precomp_apply,
       innerSL_apply_apply, ContinuousLinearEquiv.coe_coe] at h ⊢
     exact h
-  contMDiff := contMDiff_hom_bundle_of_inCoordinates_eq_const (c := fun _ ↦ innerSL ℝ)
-    fun a x hx _ ↦ by
-      ext v w
-      rw [inCoordinates_apply_eq₂ (E₃ := Trivial M ℝ) hx hx
-        (by simp [Trivial.eq_trivialization M ℝ])]
-      simp only [Trivial.eq_trivialization M ℝ, Trivial.linearMapAt_trivialization,
-        LinearMap.id_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.precomp_apply,
-        ContinuousLinearEquiv.coe_coe, VectorBundleCore.fiberEquiv_trivializationAt_symm _ hx,
-        coordChange_disjointChartsCore, Circle.lsmul_apply,
-        innerSL_apply_apply]
-      rw [← rotation_apply, ← rotation_apply, LinearIsometryEquiv.inner_map_map]
-      exact (innerSL_apply_apply ℝ v w).symm
+  contMDiff := by
+    -- As a term, the application times out while unifying with the field's expected type.
+    refine (clutchingLineBundle φ k hdisj).contMDiff_innerSL_fiberEquiv fun _ _ _ _ _ _ ↦ ?_
+    rw [coordChange_disjointChartsCore, Circle.lsmul_apply, norm_mul, Circle.norm_coe, one_mul]
 
 /-- The metric `clutchingMetric` is the real inner product of `ℂ` on every fibre. -/
 @[simp]

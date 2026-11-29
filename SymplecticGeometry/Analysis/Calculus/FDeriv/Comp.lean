@@ -24,6 +24,13 @@ norm:
 
 (`SymplecticGeometry.norm_fderiv_fderiv_comp_le`).
 
+For `ℓ : F → (F →L G)` and `τ : E → F`, Mathlib's `HasFDerivAt.clm_comp` and
+`HasFDerivAt.comp` give the derivative of `w ↦ ℓ (τ w) ∘L Dτ(w)`
+(`SymplecticGeometry.hasFDerivAt_comp_clm_comp_fderiv`), which in the direction `v` is
+`ℓ (τ x) ∘L D²τ(x) v + Dℓ(τ x) (Dτ(x) v) ∘L Dτ(x)`
+(`SymplecticGeometry.fderiv_comp_clm_comp_fderiv_apply`); this is how a form read through a
+change of coordinates `τ` is differentiated.
+
 When `f : E → 𝕜` is scalar and `φ : 𝕜 → F` is a function of one variable, the derivative of
 `φ ∘ f` is `(Df x).smulRight (φ'(f x))` (`SymplecticGeometry.fderiv_scalar_comp`), so its norm
 is `‖φ'(f x)‖ ‖Df(x)‖` (`SymplecticGeometry.norm_fderiv_scalar_comp`); and the bound above, read
@@ -79,6 +86,33 @@ theorem norm_fderiv_fderiv_comp_le {g : F → G} {f : E → F} (hg : ContDiffAt 
     _ ≤ ‖fderiv 𝕜 (fderiv 𝕜 g) (f x)‖ * (‖fderiv 𝕜 f x‖ * ‖v‖) * (‖fderiv 𝕜 f x‖ * ‖w‖) +
         ‖fderiv 𝕜 g (f x)‖ * (‖fderiv 𝕜 (fderiv 𝕜 f) x‖ * ‖v‖ * ‖w‖) := by gcongr
     _ = _ := by ring
+
+/-- **The derivative of `w ↦ ℓ (τ w) ∘L Dτ(w)`.** For `ℓ : F → (F →L G)` differentiable at
+`τ x`, and `τ` and its derivative differentiable at `x`, the map `w ↦ ℓ (τ w) ∘L Dτ(w)` has at `x`
+the derivative `v ↦ ℓ (τ x) ∘L D²τ(x) v + Dℓ(τ x) (Dτ(x) v) ∘L Dτ(x)`, written with
+`ContinuousLinearMap.compL` as in Mathlib's `HasFDerivAt.clm_comp`. -/
+theorem hasFDerivAt_comp_clm_comp_fderiv {ℓ : F → F →L[𝕜] G} {τ : E → F}
+    (hℓ : DifferentiableAt 𝕜 ℓ (τ x))
+    (hτ : DifferentiableAt 𝕜 τ x) (hτ' : DifferentiableAt 𝕜 (fderiv 𝕜 τ) x) :
+    HasFDerivAt (fun w ↦ ℓ (τ w) ∘L fderiv 𝕜 τ w)
+      ((ContinuousLinearMap.compL 𝕜 E F G (ℓ (τ x))).comp (fderiv 𝕜 (fderiv 𝕜 τ) x) +
+        ((ContinuousLinearMap.compL 𝕜 E F G).flip (fderiv 𝕜 τ x)).comp
+          ((fderiv 𝕜 ℓ (τ x)).comp (fderiv 𝕜 τ x))) x :=
+  (hℓ.hasFDerivAt.comp x hτ.hasFDerivAt).clm_comp (c := fun w ↦ ℓ (τ w)) hτ'.hasFDerivAt
+
+/-- **The derivative of `w ↦ ℓ (τ w) ∘L Dτ(w)`, applied.** For `ℓ : F → (F →L G)`
+differentiable at `τ x`, and `τ` and its derivative differentiable at `x`, the derivative at `x`
+of `w ↦ ℓ (τ w) ∘L Dτ(w)` in the direction `v` is
+`ℓ (τ x) ∘L D²τ(x) v + Dℓ(τ x) (Dτ(x) v) ∘L Dτ(x)`. -/
+theorem fderiv_comp_clm_comp_fderiv_apply {ℓ : F → F →L[𝕜] G} {τ : E → F}
+    (hℓ : DifferentiableAt 𝕜 ℓ (τ x))
+    (hτ : DifferentiableAt 𝕜 τ x) (hτ' : DifferentiableAt 𝕜 (fderiv 𝕜 τ) x) (v : E) :
+    fderiv 𝕜 (fun w ↦ ℓ (τ w) ∘L fderiv 𝕜 τ w) x v =
+      ℓ (τ x) ∘L fderiv 𝕜 (fderiv 𝕜 τ) x v +
+        fderiv 𝕜 ℓ (τ x) (fderiv 𝕜 τ x v) ∘L fderiv 𝕜 τ x := by
+  rw [(hasFDerivAt_comp_clm_comp_fderiv hℓ hτ hτ').fderiv]
+  simp only [add_apply, ContinuousLinearMap.coe_comp, Function.comp_apply,
+    ContinuousLinearMap.compL_apply, ContinuousLinearMap.flip_apply]
 
 variable {f : E → 𝕜} {φ : 𝕜 → F}
 

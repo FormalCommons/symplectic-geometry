@@ -72,6 +72,7 @@ point, gives `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`
 
 * `SymplecticGeometry.contMDiff_inv_norm_smul_and_norm_eq_one`: a smooth section `s` with no
   zero gives the smooth section `‖s‖⁻¹ • s` of norm one.
+* `SymplecticGeometry.connectionCovector_neg`: `u` and `-u` have the same connection covector.
 * `SymplecticGeometry.powerConnection_eq_I_mul_connectionCovector_smul`: on a section `u` of
   norm one near `y`, `D_k u y v = (i β_y v) • u y` for `β_y = connectionCovector α k u y`.
 * `SymplecticGeometry.connectionCovector_apply_eq_frame`: the form `⟪i s, D_k s⟫` in a
@@ -160,6 +161,13 @@ theorem connectionCovector_of_eq_zero {u : Π y, PowerBundle P k y} {y : B} (hy 
     connectionCovector α k u y = 0 := by
   ext v
   simp [connectionCovector_apply, hy]
+
+/-- The connection covector is even in the section: `u` and `-u` have the same covector. -/
+@[simp]
+theorem connectionCovector_neg (u : Π y, PowerBundle P k y) (y : B) :
+    connectionCovector α k (-u) y = connectionCovector α k u y := by
+  ext v
+  simp [connectionCovector_apply]
 
 /-- On a section `u` of `PowerBundle P k` that is differentiable at `y` and has norm one near
 `y`, the connection `D_k` acts at `y` by an imaginary multiple of `u y`:
