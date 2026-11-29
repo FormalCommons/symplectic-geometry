@@ -3823,7 +3823,7 @@ derivative more, which peak sections and the sections of part 64 have.
    Mathlib has the first at the end `1` of `[-1, 1]`:
    `Polynomial.Chebyshev.eval_iterate_derivative_le_of_forall_abs_le_one`
    with `k = 1` bounds `p'(1)` by `T_n'(1)`, which is `n ^ 2` by
-   `Polynomial.Chebyshev.iterate_derivative_T_eval_one`. The first lemma
+   `Polynomial.Chebyshev.derivative_T_eval_one`. The first lemma
    composes `p` with the affine map sending `1` to `a` and `[-1, 1]` onto
    `[a, b]`, and applies this to the result divided by `M` and to its
    negative (if `M = 0`, then `p = 0`). The second applies the first, or
@@ -3876,8 +3876,11 @@ derivative more, which peak sections and the sections of part 64 have.
    $q_0, q_i, q_{ij}$ within `ε` of it. Their real and imaginary parts
    are real polynomials of the same degree in the real coordinates.
    This gives polynomial maps `U` and `L` (no relation $L=DU$ is
-   needed) with `‖gaussianDel c f z - U z‖ ≤ ε` and
-   `‖fderiv ℝ (gaussianDel c f) z - L z‖ ≤ ε` there.
+   needed) with `‖gaussianDel c f z - U z‖` and
+   `‖fderiv ℝ (gaussianDel c f) z - L z‖` at most `C * (ε + ε')` there,
+   `ε'` the bound on the conjugate derivatives of the jet and `C`
+   depending on `c`, `n` and `r₀`, since `L` drops the conjugate terms
+   (`exists_finset_mvPolynomial_model_gaussianDel`).
 5. *The bad parameters are near a rational image.* Call `w` bad at `z`
    for `(U, L)` if `U z = W_w z` and `(L z - DW_w z) v = 0` for a unit
    `v`, where `W_w = gaussianDel c (quadraticPerturbation w)`; both are
@@ -3894,12 +3897,14 @@ derivative more, which peak sections and the sections of part 64 have.
    from the real variables `z`, `u₂, …, uₙ`, the circle chart and the
    entries $A_{ij}$, $2 \le i \le j$, which are $n^2+3n-1$ real variables,
    one fewer than `w` has. If `w` is only nearly bad,
-   `‖U z - W_w z‖ ≤ 3η` and `‖(L z - DW_w z) v‖ ≤ 3η`, the same right
-   inverse moves it by at most `C * η` to a bad `w`.
+   `‖U z - W_w z‖ ≤ K * η` and `‖(L z - DW_w z) v‖ ≤ K * η` with
+   `K = K(c, n)`, the same right inverse moves it by at most `C * η` to a
+   bad `w`.
 6. *The estimate.* Step 3 for the finitely many rational maps of step 5,
    over the polydiscs and charts, gives `w` with `‖w‖ ≤ δ` at distance at
    least `δ / (C * d ^ a)` from all of them. With
-   `η = δ / log (1 / δ) ^ p` for `p` large and `ε ≤ η`, a point `z` with
+   `η = δ / log (1 / δ) ^ p` for `p` large and `ε`, `ε'` small enough that
+   the bound `C * (ε + ε')` of step 4 is at most `η`, a point `z` with
    `‖gaussianDel c (f - quadraticPerturbation w) z‖ ≤ η` and a unit `v`
    with `‖fderiv ℝ _ z v‖ < η` would make `w` nearly bad for `(U, L)`.
    The constants are compared as in `exists_norm_le_max_ge_of_dbar_le`,

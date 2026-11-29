@@ -22,7 +22,9 @@ by step.
 If a one-form `α` vanishes on a subspace `K` and a two-form `ψ` vanishes on pairs of vectors of
 `K`, then `α ∧ ψ` vanishes on every triple whose first two vectors lie in `K`. This refines Tau
 Ceti's `ContinuousAlternatingMap.pairedWedge_apply_eq_zero_of_forall`, which asks `α` to vanish
-on every vector of the tuple, and its proof extends that one.
+on every vector of the tuple, and its proof extends that one. In the other order, a two-form
+vanishing as soon as one argument lies in `K`, wedged with any one-form, vanishes on the same
+triples, since each term hands the two-form one of the two vectors of `K`.
 
 If a `k`-form `φ` vanishes on every tuple having one of the vectors `b₁, …, b_m` as an entry,
 then `φ ∧ ψ` on `(a₁, …, a_{k+l}, b₁, …, b_m)` is the shuffle sum over the `a` alone, with the
@@ -40,6 +42,8 @@ base of a product with any form, on a tuple of lifted base vectors followed by v
   right factor of a paired wedge.
 * `ContinuousAlternatingMap.pairedWedge_apply_eq_zero_of_mem`: the wedge of a one-form vanishing
   on `K` with a two-form vanishing on `K × K` vanishes on `(η₁, η₂, v)` for `η₁ η₂ ∈ K`.
+* `ContinuousAlternatingMap.pairedWedge_apply_eq_zero_of_mem_of_degree_two`: the wedge of a
+  two-form vanishing on pairs with an entry in `K` with any one-form vanishes on the same triples.
 * `ContinuousAlternatingMap.pairedWedge_apply_snoc_of_forall`: one last vector `u` that `φ`
   kills, `(φ ∧ ψ)(a, u) = (-1) ^ l • (φ ∧ ι_u ψ)(a)`.
 * `ContinuousAlternatingMap.pairedWedge_apply_append_eq_sum_of_forall`: last vectors `b` that `φ`
@@ -96,6 +100,28 @@ theorem pairedWedge_apply_eq_zero_of_mem (μ : F₁ →L[ℝ] F₂ →L[ℝ] F�
     simp [hψσ, hψ _ (hw _ (hne 1 (by decide))) _ (hw _ (hne 2 (by decide)))]
   · -- `α` receives a vector of `K`.
     simp [hα', hα _ (hw _ h0)]
+
+/-- Let `φ` be a two-form vanishing on every pair having an entry in a submodule `K`, and `ψ` any
+one-form. Then the paired wedge `φ ∧ ψ` vanishes on `(η₁, η₂, v)` for all `η₁ η₂ ∈ K` and every
+`v`, since in each term `φ` receives at least one of `η₁` and `η₂`. -/
+theorem pairedWedge_apply_eq_zero_of_mem_of_degree_two (μ : F₁ →L[ℝ] F₂ →L[ℝ] F₃)
+    (hμ : Continuous (Function.uncurry fun x y ↦ μ x y)) {K : Submodule ℝ E}
+    {φ : E [⋀^Fin 2]→L[ℝ] F₁} (ψ : E [⋀^Fin 1]→L[ℝ] F₂)
+    (hφ : ∀ (z : Fin 2 → E) (i : Fin 2), z i ∈ K → φ z = 0) {η₁ η₂ : E} (h₁ : η₁ ∈ K)
+    (h₂ : η₂ ∈ K) (v : E) : pairedWedge μ hμ φ ψ ![η₁, η₂, v] = 0 := by
+  set w : Fin 3 → E := ![η₁, η₂, v]
+  -- Every vector of the triple but the last lies in `K`.
+  have hw (i : Fin 3) (hi : i ≠ 2) : w i ∈ K := by
+    fin_cases i
+    exacts [h₁, h₂, absurd rfl hi]
+  rw [pairedWedge_apply]
+  refine smul_eq_zero_of_right _ (Finset.sum_eq_zero fun σ _ ↦ ?_)
+  -- The permutation sends at most one of the two slots of `φ` to the last vector.
+  obtain h | h : σ 0 ≠ 2 ∨ σ 1 ≠ 2 := by
+    by_contra! h
+    exact absurd (σ.injective (h.1.trans h.2.symm)) (by decide)
+  · rw [hφ _ 0 (hw _ h), ContinuousLinearMap.map_zero₂, smul_zero]
+  · rw [hφ _ 1 (hw _ h), ContinuousLinearMap.map_zero₂, smul_zero]
 
 /-- **A paired wedge on a tuple ending in a vector that the first factor kills.** Let `φ` be a
 `k`-form vanishing on every tuple that has `u` as an entry, and `ψ` an `(l + 1)`-form. Then

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.Analysis.InnerProductSpace.LinearMap
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import TauCeti.Analysis.InnerProductSpace.Complex
@@ -54,7 +55,8 @@ Facts about inner product spaces that complement Mathlib's
   `ℝ` or `ℂ`, the scalar `⟪v, w⟫ / ‖v‖ ^ 2` is the quotient of `w` by `v`. For `v ≠ 0` it is the
   scalar `c` with `c • v = w` (Mathlib's `Submodule.starProjection_singleton`, for a line that
   is the whole space), exchanging `v` and `w` inverts it, and its norm is `‖w‖ / ‖v‖`.
-  They lie in the root namespace too.
+  They lie in the root namespace too. On the scalar field itself, `RCLike.inner_div_norm_sq`
+  says that this quotient is `w / v`.
 
 ## References
 
@@ -116,6 +118,14 @@ theorem norm_inner_div_norm_sq_of_finrank_eq_one (h : Module.finrank 𝕜 E = 1)
   · simp
   conv_rhs => rw [← inner_div_norm_sq_smul_of_finrank_eq_one h hv w]
   rw [norm_smul, mul_div_cancel_right₀ _ (norm_ne_zero_iff.2 hv)]
+
+/-- On the scalar field `𝕜` itself, the quotient `⟪a, b⟫ / ‖a‖ ^ 2` of `b` by `a` is `b / a`.
+Both are `0` when `a = 0`. -/
+theorem RCLike.inner_div_norm_sq (a b : 𝕜) : inner 𝕜 a b / (‖a‖ : 𝕜) ^ 2 = b / a := by
+  rcases eq_or_ne a 0 with rfl | ha
+  · simp
+  rw [eq_div_iff ha, ← smul_eq_mul]
+  exact inner_div_norm_sq_smul_of_finrank_eq_one (Module.finrank_self 𝕜) ha b
 
 end FinrankEqOne
 

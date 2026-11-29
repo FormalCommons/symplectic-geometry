@@ -181,10 +181,9 @@ theorem IsSymplectic.deRhamCohomology_map_parallelTransportInDiffeomorph_eq
     funext v
     have hx : proj (e₀.toOpenPartialHomeomorph.symm (γ₁ 0, v)) = γ₁ 0 := e₀.proj_symm_apply' hs₁
     rw [comp_apply, symm_parallelTransportInDiffeomorph, coe_parallelTransportInDiffeomorph,
-      coe_parallelTransportInDiffeomorph, parallelTransportIn_def _ e, ← h₁,
-      ← e.fiberInclusionMap_apply ht₁,
-      hD.fiberInclusionMap_parallelTransportIn le_top hf hfp (hγ₁.of_le (by simp)) hs₁ ht₁,
-      e₀.fiberInclusionMap_apply hs₁, ← hδT _ hx, parallelTransportIn_def, hδ0]
+      coe_parallelTransportInDiffeomorph,
+      hD.parallelTransportIn_parallelTransportIn_of_eq le_top hf hfp (hγ₁.of_le (by simp)) e₀ h₁
+        hs₁ ht₂, ← hδT _ hx, parallelTransportIn_def, hδ0]
   have hid : deRhamCohomology.map (T₂.symm ∘ T₁) (T₂.symm.contMDiff.comp T₁.contMDiff) k =
       LinearMap.id := by
     rw [deRhamCohomology.map_congr _ (Diffeomorph.contMDiff _)
