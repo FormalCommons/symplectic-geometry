@@ -15,7 +15,7 @@ public import TauCeti.Geometry.Manifold.RegularValue
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Manifold.Submersion.Split
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Constancy
 import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
@@ -248,9 +248,8 @@ variable {e}
 of `proj` is the first coordinate of the derivative of `e`. -/
 theorem mfderiv_proj_apply {x : M} (hx : x ∈ e.source) (he : MDifferentiableAt IM (IB.prod IF) e x)
     (u : TangentSpace IM x) : mfderiv IM IB proj x u = (mfderiv IM (IB.prod IF) e x u).1 := by
-  rw [(e.coe_fst_eventuallyEq_proj hx).symm.mfderiv_eq,
-    mfderiv_comp (f := (e : M → B × F)) x mdifferentiableAt_fst he, mfderiv_fst,
-    ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe, tangentSpaceCast_apply]
+  rw [(e.coe_fst_eventuallyEq_proj hx).symm.mfderiv_apply_eq,
+    mfderiv_comp (f := (e : M → B × F)) x mdifferentiableAt_fst he, mfderiv_fst]
   -- `ContinuousLinearMap.fst` acts on the tangent spaces of `B` and `F`, which make up the tangent
   -- space of `B × F` only by definition, so `ContinuousLinearMap.comp_apply` does not match.
   rfl

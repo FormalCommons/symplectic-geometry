@@ -12,7 +12,7 @@ import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 import TauCeti.Topology.VectorBundle.Trivialization
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
@@ -278,8 +278,7 @@ theorem mfderiv_horizontalLiftField_eq_of_related {x : P} {v : Π b : B, Tangent
   rw [horizontalLiftField_apply, horizontalLiftField_apply]
   refine congrArg Subtype.val ((hD'.eq_horizontalLift_iff
     (w := ⟨_, hΦD _ (hD.horizontalLift x (v (f x))).property⟩)).2 ?_)
-  rw [← mfderiv_comp_apply x (hD'.mdifferentiable (Φ x)) hΦ, hfΦ.mfderiv_eq,
-    ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe, tangentSpaceCast_apply,
+  rw [← mfderiv_comp_apply x (hD'.mdifferentiable (Φ x)) hΦ, hfΦ.mfderiv_apply_eq,
     mfderiv_comp_apply x hψ (hD.mdifferentiable x), mfderiv_horizontalLift, hv]
 
 /-- **Naturality of horizontal lifts.** Let `Φ : P → P'` cover `ψ : B → B'` near `x`

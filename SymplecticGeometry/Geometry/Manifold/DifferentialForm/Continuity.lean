@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Continuity of slice pullbacks in the parameter
