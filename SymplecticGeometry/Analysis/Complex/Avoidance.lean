@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
-import TauCeti.Analysis.Normed.Lp.PiLp.Basic
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.Analysis.Complex.Polydisc.HolomorphicApproximation
 import SymplecticGeometry.Analysis.Complex.Polydisc.TaylorTruncation
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -153,12 +153,9 @@ theorem exists_mvPolynomial_norm_sub_eval_le {G : (σ → ℂ) → EuclideanSpac
           (taylorPolynomial (fun z ↦ h z i) c d)‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
       _ ≤ A + (1 + d) * (M + A) / 2 ^ d := add_le_add h1 h2'
       _ ≤ B := by simp only [B]; nlinarith
-  -- The Euclidean norm is at most the sum of the norms of the components.
-  set x := G z - WithLp.toLp 2 (fun i ↦ MvPolynomial.eval (z - c)
-    (taylorPolynomial (fun z ↦ h z i) c d))
-  calc ‖x‖ ≤ ∑ i, ‖x i‖ := PiLp.norm_le_sum_norm x
-    _ ≤ ∑ _i : ι, B := Finset.sum_le_sum fun i _ ↦ by simpa [x] using hcomp i
-    _ = _ := by simp [B, mul_assoc]
+  -- The Euclidean norm is at most `card ι` times the bound on the components.
+  refine (PiLp.norm_le_card_mul_of_norm_apply_le (B := B) fun i ↦ ?_).trans_eq (by ring)
+  simpa using hcomp i
 
 /-- `exists_mvPolynomial_norm_sub_eval_le` for a map `G : EuclideanSpace ℂ σ → EuclideanSpace ℂ ι`,
 with the polydiscs read in the coordinates `z.ofLp`: if `G` is `C¹`, `‖G‖ ≤ M` and its conjugate
@@ -201,10 +198,8 @@ theorem exists_finset_polydisc_cover {S : Set (EuclideanSpace ℂ σ)} (hS : IsC
   · rw [Set.Finite.mem_toFinset] at hc
     obtain ⟨c', hc', rfl⟩ := hts hc
     rw [mem_closedBall, dist_eq_norm] at hz
-    have hsum : ‖WithLp.toLp 2 (z - c'.ofLp)‖ ≤ Fintype.card σ * ρ := by
-      calc _ ≤ ∑ i, ‖WithLp.toLp 2 (z - c'.ofLp) i‖ := PiLp.norm_le_sum_norm _
-        _ ≤ ∑ _i : σ, ρ := Finset.sum_le_sum fun i _ ↦ (norm_le_pi_norm (z - c'.ofLp) i).trans hz
-        _ = _ := by simp
+    have hsum : ‖WithLp.toLp 2 (z - c'.ofLp)‖ ≤ Fintype.card σ * ρ :=
+      PiLp.norm_le_card_mul_of_norm_apply_le fun i ↦ (norm_le_pi_norm (z - c'.ofLp) i).trans hz
     refine mem_thickening_iff.2 ⟨c', hc', ?_⟩
     rw [dist_eq_norm, show WithLp.toLp 2 z - c' = WithLp.toLp 2 (z - c'.ofLp) by ext; simp]
     linarith

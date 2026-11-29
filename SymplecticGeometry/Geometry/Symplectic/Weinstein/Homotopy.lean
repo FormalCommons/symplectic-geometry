@@ -8,11 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
-import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 
@@ -64,7 +63,9 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   identity near each point (`TauCeti.Diffeotopy.timeSlice_eventuallyEq_id`), so there the
   pulled-back form and field agree with the original ones by
   `SmoothForm.mpullback_apply_eq_self_of_eventuallyEq_id` and
-  `VectorField.mpullback_apply_eq_self_of_eventuallyEq_id`.
+  `VectorField.mpullback_apply_eq_self_of_eventuallyEq_id`, as
+  `TauCeti.Diffeotopy.mpullback_timeSlice_apply_of_mem` and
+  `TauCeti.Diffeotopy.vectorField_mpullback_timeSlice_apply_of_mem` state.
 * `SymplecticGeometry.IsWeinsteinHomotopy.trans_pullback_diffeotopy`: the concatenation of a
   Weinstein homotopy with the pull-back of its end along the time slices of the inverse of a
   diffeotopy, as in the last step of Cieliebak–Eliashberg's proof of Proposition 12.14, is a
@@ -427,24 +428,19 @@ theorem IsWeinsteinHomotopy.trans_pullback_diffeotopy (h : IsWeinsteinHomotopy �
         ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (collaredConcat f (fun t ↦ f 1 ∘ χ.symm.timeSlice t) t)
           c := by
   obtain ⟨c, hc⟩ := h.exists_isRegularBarrier
-  have hid0 : (χ.symm.timeSlice 0 : M → M) = id := by simp
-  -- The inverse diffeotopy also fixes `W`, so its time slices are the identity near `W`.
-  have hidW (t : unitInterval) {x : M} (hx : x ∈ W) :
-      (χ.symm.timeSlice t : M → M) =ᶠ[nhds x] id :=
-    Diffeotopy.timeSlice_eventuallyEq_id hW
-      (fun t y hy ↦ (χ.symm_apply_eq_self_iff).2 (hχW t y hy)) t hx
+  -- The inverse diffeotopy also fixes `W`.
+  have hχW' : ∀ t, ∀ y ∈ W, χ.symm (t, y) = y :=
+    fun t y hy ↦ (χ.symm_apply_eq_self_iff).2 (hχW t y hy)
   refine ⟨h.trans ((h.isWeinsteinStructure 1).isWeinsteinHomotopy_diffeotopy χ.symm)
-    (SmoothForm.mpullback_eq_self_of_eq_id _ hid0 _).symm
-    (funext fun x ↦ (VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (.of_eq hid0) _).symm)
-    (by rw [hid0, Function.comp_id]) hc
+    (by simp) (by simp) (by simp) hc
     ((hc.comp (fun _ ↦ 1) contMDiff_const).comp_diffeomorph χ.symm.timeSlice (by simp))
     fun _ ↦ rfl, fun x hx hfix t ↦ ?_, fun a ha t ↦ ?_⟩
   · simp only [collaredConcat_def]
     split_ifs
     · exact hfix _
-    · rw [SmoothForm.mpullback_apply_eq_self_of_eventuallyEq_id _ (hidW _ hx),
-        VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (hidW _ hx), Function.comp_apply,
-        (hidW _ hx).eq_of_nhds]
+    · rw [Diffeotopy.mpullback_timeSlice_apply_of_mem hW hχW' _ _ hx,
+        Diffeotopy.vectorField_mpullback_timeSlice_apply_of_mem hW hχW' _ _ hx,
+        Function.comp_apply, (Diffeotopy.timeSlice_eventuallyEq_id hW hχW' _ hx).eq_of_nhds]
       exact hfix 1
   · obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq f _ t <;> rw [hs]
     exacts [ha s, ((χ.symm.timeSlice s).isRegularValue_comp_iff (by simp)).2 (ha 1)]
