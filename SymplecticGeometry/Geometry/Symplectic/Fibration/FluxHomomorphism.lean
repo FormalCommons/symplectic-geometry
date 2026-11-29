@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianHolonomy
 import SymplecticGeometry.Geometry.Symplectic.Flux.FluxGroup
 import SymplecticGeometry.Geometry.Symplectic.Flux.Kernel
 import SymplecticGeometry.Topology.Homotopy.Path
+import TauCeti.Topology.Homotopy.AddCircle
 
 /-!
 # The flux of the holonomy of a symplectic connection
@@ -676,13 +677,9 @@ theorem isHamiltonian_iff_holonomyFluxHom_eq_zero (hA : A.IsContMDiff ∞ IB IF 
   · obtain ⟨γ, hγ, hγp, q, hq, rfl⟩ := exists_contMDiff_periodic_rep (J := IB) ⊤ g
     rw [holonomyFluxLoopHom_apply hA hG hσ hL hτ hr hγ hγp hq, toAdd_ofAdd,
       hz γ hγ hγp (by simpa using (hq 0).symm), AddMonoidHom.zero_apply]
-  · -- The restriction of `γ` to `[0, 1]`, a loop at `b₀`.
-    let q : Path b₀ b₀ :=
-      { toFun := fun t ↦ γ t
-        continuous_toFun := hγ.continuous.comp continuous_subtypeVal
-        source' := by simpa using hγ0
-        target' := by simpa [hγp.eq] using hγ0 }
-    rw [← holonomyFluxHom_loopClass hA hG hσ hL hτ hr hγ hγp (q := q) fun _ ↦ rfl, hz,
+  · -- The loop at `b₀` traced by `γ` over the period `[0, 1]`.
+    rw [← holonomyFluxHom_loopClass hA hG hσ hL hτ hr hγ hγp
+      (q := (hγp.loop hγ.continuous 0).cast hγ0.symm hγ0.symm) fun _ ↦ by simp, hz,
       AddMonoidHom.zero_apply]
 
 end IsEhresmannConnection
