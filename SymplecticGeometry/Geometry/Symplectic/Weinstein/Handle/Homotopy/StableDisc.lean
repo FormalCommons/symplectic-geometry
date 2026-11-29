@@ -731,7 +731,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
       refine hHC 1 _ ?_
       by_cases hx₀ : x ∈ C₀
       · rw [← Diffeotopy.symm_timeSlice_apply]
-        exact .inl (Diffeotopy.mapsTo_symm_timeSlice_of_forall_notMem hχC₀ s hx₀)
+        exact .inl (Diffeotopy.mapsTo_symm_timeSlice_of_forall_notMem (hχC₀ s) hx₀)
       · rw [χ.symm_apply_eq_self_iff.2 (hχC₀ s x hx₀)]
         exact hx
 

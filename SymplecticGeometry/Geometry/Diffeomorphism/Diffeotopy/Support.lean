@@ -22,14 +22,14 @@ by a diffeomorphism `f`, whose value at `(t, y)` is `f (Ψ (t, f⁻¹ y))`:
   fixed at every time by `Φ` and by `Ψ` is fixed by `Ψ * Φ`, and the image `f '' W` of a set `W`
   fixed by `Ψ` is fixed by `Ψ.transDiffeomorph f`; on an open set fixed at every time, each time
   slice of `Φ` agrees with the identity near each point of the set; if `Φ` fixes every point
-  outside `C` at every time, each time slice and its inverse map `C` into itself, by Tau Ceti's
-  `Function.Injective.mapsTo_of_eq_self`;
+  outside `C` at time `t`, the time slice at `t` and its inverse map `C` into itself, by Tau
+  Ceti's `Function.Injective.mapsTo_of_eq_self`;
 * finite products: at a time `t` at which each `Φ i` fixes every point outside `W i`, the sets
   `W i` being pairwise disjoint, the product of the `Φ i` over a list acts on each `W i` as
   `Φ i` and fixes every point outside the union of the `W i`. Tau Ceti's
   `TauCeti.exists_diffeotopy_final_comp_eqOn_of_pairwise_disjoint` shows this for the final
   maps, by the same induction over the factors; the step that each `Φ i` keeps `W i` in place
-  at time `t` is Tau Ceti's `Function.Injective.mapsTo_of_eq_self`;
+  at time `t` is `TauCeti.Diffeotopy.mapsTo_timeSlice_of_forall_notMem`;
 * on a pseudo-metric space, the displacement `dist (Φ (t, x)) x`: displacements add under the
   product, by the triangle inequality, and are multiplied by at most `L` under conjugation by an
   `L`-Lipschitz diffeomorphism.
@@ -51,7 +51,7 @@ every time.
   slice is the identity near each point of the set.
 * `TauCeti.Diffeotopy.mapsTo_timeSlice_of_forall_notMem`,
   `TauCeti.Diffeotopy.mapsTo_symm_timeSlice_of_forall_notMem`: a diffeotopy that fixes every
-  point outside `C` at every time keeps `C` in place under each time slice and its inverse.
+  point outside `C` at time `t` keeps `C` in place under its time slice at `t` and its inverse.
 * `TauCeti.Diffeotopy.list_prod_map_apply_of_mem`,
   `TauCeti.Diffeotopy.list_prod_map_apply_eq_self_of_notMem_biUnion`: a product of diffeotopies
   with pairwise disjoint supports, at a time at which each factor fixes the complement of its
@@ -127,21 +127,21 @@ theorem timeSlice_eventuallyEq_id {Φ : Diffeotopy J n M} {U : Set M} (hU : IsOp
   Set.EqOn.eventuallyEq_of_mem (fun y hy ↦ (Φ.timeSlice_apply t y).trans (hΦ t y hy))
     (hU.mem_nhds hx)
 
-/-- If `Φ` fixes every point outside `C` at every time, then each time slice of `Φ` maps `C` into
-itself. Tau Ceti's `TauCeti.Diffeotopy.mapsTo_final_of_eqOn_compl` is a form of this for the
+/-- If `Φ` fixes every point outside `C` at time `t`, then the time slice of `Φ` at `t` maps `C`
+into itself. Tau Ceti's `TauCeti.Diffeotopy.mapsTo_final_of_eqOn_compl` is a form of this for the
 final map. -/
-theorem mapsTo_timeSlice_of_forall_notMem {Φ : Diffeotopy J n M} {C : Set M}
-    (hΦ : ∀ t, ∀ x ∉ C, Φ (t, x) = x) (t : I) : MapsTo (Φ.timeSlice t) C C :=
+theorem mapsTo_timeSlice_of_forall_notMem {Φ : Diffeotopy J n M} {C : Set M} {t : I}
+    (hΦ : ∀ x ∉ C, Φ (t, x) = x) : MapsTo (Φ.timeSlice t) C C :=
   Function.Injective.mapsTo_of_eq_self (f := Φ.timeSlice t) (Φ.timeSlice t).injective fun x hx ↦ by
-    rw [timeSlice_apply, hΦ t x hx]
+    rw [timeSlice_apply, hΦ x hx]
 
-/-- If `Φ` fixes every point outside `C` at every time, then the inverse of each time slice of
-`Φ` maps `C` into itself. -/
-theorem mapsTo_symm_timeSlice_of_forall_notMem {Φ : Diffeotopy J n M} {C : Set M}
-    (hΦ : ∀ t, ∀ x ∉ C, Φ (t, x) = x) (t : I) : MapsTo (Φ.timeSlice t).symm C C :=
+/-- If `Φ` fixes every point outside `C` at time `t`, then the inverse of the time slice of `Φ`
+at `t` maps `C` into itself. -/
+theorem mapsTo_symm_timeSlice_of_forall_notMem {Φ : Diffeotopy J n M} {C : Set M} {t : I}
+    (hΦ : ∀ x ∉ C, Φ (t, x) = x) : MapsTo (Φ.timeSlice t).symm C C :=
   Function.Injective.mapsTo_of_eq_self (f := (Φ.timeSlice t).symm) (Φ.timeSlice t).symm.injective
     fun x hx ↦ by
-    rw [symm_timeSlice_apply, symm_apply_eq_self_iff, hΦ t x hx]
+    rw [symm_timeSlice_apply, symm_apply_eq_self_iff, hΦ x hx]
 
 /-- If `Φ` fixes every point outside `C₁` and `Ψ` every point outside `C₂`, at every time, then
 the product `Ψ.transDiffeomorph f * Φ` of `Φ` with the conjugate of `Ψ` by a diffeomorphism `f`
@@ -216,9 +216,7 @@ theorem list_prod_map_apply_of_mem {ι : Type*} {Φ : ι → Diffeotopy J n M} {
     · rw [list_prod_map_apply_eq_self fun k hk ↦
         hΦl k hk x fun hxk ↦ (hW.1 k hk).ne_of_mem hx hxk rfl]
     · have hy : Φ i (t, x) ∈ W i := by
-        have h := ((Φ i).timeSlice t).injective.mapsTo_of_eq_self
-          (f := (Φ i).timeSlice t) (K := W i)
-          (fun p hp ↦ by rw [timeSlice_apply, hΦl i hi p hp]) hx
+        have h := mapsTo_timeSlice_of_forall_notMem (hΦl i hi) hx
         rwa [timeSlice_apply] at h
       rw [ih hW.2 hΦl hi]
       exact hΦ j List.mem_cons_self _ fun hyj ↦ (hW.1 i hi).ne_of_mem hyj hy rfl
