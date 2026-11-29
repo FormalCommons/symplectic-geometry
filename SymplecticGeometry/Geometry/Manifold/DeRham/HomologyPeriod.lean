@@ -212,7 +212,7 @@ theorem pathIntegral_eq_intervalIntegral {F : Type*} [NormedAddCommGroup F] [Nor
   simp_rw [pathIntegral_eq_integral_mpullback, hβG]
   exact intervalIntegral_intervalIntegral_swap hint
 
-variable [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M]
+variable [FiniteDimensional ℝ E] [BoundarylessManifold I M] [T2Space M]
 
 /-- **Integrals of a smooth family of closed one-forms over a path class depend smoothly on the
 parameter**, on a Hausdorff boundaryless manifold. -/
@@ -257,7 +257,8 @@ theorem pathClassIntegral_eq_intervalIntegral (hα : IsSmoothFamily K α)
 /-- **The periods of a smooth family of closed one-forms on a class of `H₁(M; ℤ)` depend smoothly
 on the parameter**, on a Hausdorff boundaryless manifold. -/
 theorem contMDiff_homologyPeriodHom {M : Type} [TopologicalSpace M] [ChartedSpace H M]
-    [IsManifold I ∞ M] [T2Space M] {α : N → SmoothForm I M ℝ 1} (hα : IsSmoothFamily K α)
+    [IsManifold I ∞ M] [BoundarylessManifold I M] [T2Space M] {α : N → SmoothForm I M ℝ 1}
+    (hα : IsSmoothFamily K α)
     (hcl : ∀ t, α t ∈ closedForms I M 1) (c : ((singularChains ℤ).obj (.of M)).homology 1) :
     ContMDiff K 𝓘(ℝ) ∞ fun t ↦ homologyPeriodHom (α t : RoughForm I M ℝ 1) c := by
   obtain ⟨z, rfl⟩ := (H₁AddEquivHomology ℤ (.of M)).surjective c
@@ -270,7 +271,8 @@ the integral `∫ₐᵇ α_{u t} dt` of a smooth family of closed one-forms alon
 of parameters, then the periods of `β` on `H₁(M; ℤ)` are the integrals over `t ∈ [a, b]` of the
 periods of the `α_{u t}`, on a Hausdorff boundaryless manifold. -/
 theorem homologyPeriodHom_eq_intervalIntegral {M : Type} [TopologicalSpace M] [ChartedSpace H M]
-    [IsManifold I ∞ M] [T2Space M] {α : N → SmoothForm I M ℝ 1} (hα : IsSmoothFamily K α)
+    [IsManifold I ∞ M] [BoundarylessManifold I M] [T2Space M] {α : N → SmoothForm I M ℝ 1}
+    (hα : IsSmoothFamily K α)
     (hcl : ∀ t, α t ∈ closedForms I M 1) {u : ℝ → N} (hu : Continuous u) {a b : ℝ}
     {β : RoughForm I M ℝ 1} (hβ : IsSmoothForm I 1 β) (hβc : mextDeriv β = 0)
     (h : ∀ x, β x = intervalIntegral (E := E [⋀^Fin 1]→L[ℝ] ℝ)

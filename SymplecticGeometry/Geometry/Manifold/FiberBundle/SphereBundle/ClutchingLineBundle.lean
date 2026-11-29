@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.TrivializationOfSection
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Gluing
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Gluing
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.FiberBundle.Trivialization
 import TauCeti.Topology.VectorBundle.Trivialization
@@ -54,6 +55,14 @@ trivializations and the clutching map that `exists_diffeomorph_of_homotopic_clut
 * `SymplecticGeometry.Bundle.coordChange_clutchingSphereTrivialization`: over the overlap of the
   charts, the coordinate change from the chart `false` to the chart `true` is
   `v ↦ (φ.phase x ^ k) • v`.
+* `SymplecticGeometry.Bundle.exists_diffeomorph_clutchingSphere_add_two`: the sphere bundles of
+  the clutching line bundles of `φ` and `n` and of `φ` and `n + 2` are diffeomorphic over `M`.
+  Their clutching maps are the rotations by `e^{inθ}` and `e^{i(n+2)θ}`, which are joined by a
+  smooth homotopy of Möbius maps (`SymplecticGeometry.exists_homotopy_circleMobiusHom_zpow_add_two`
+  of `Sphere/Rotation.lean`), so `exists_diffeomorph_of_homotopic_clutching` applies, with the
+  disc `‖z‖ < 1` and the collar `1 / 2 < ‖z‖ < 1`.
+* `SymplecticGeometry.Bundle.exists_diffeomorph_clutchingSphere_of_modEq`: the same when the two
+  numbers are only congruent modulo `2`, by steps of two.
 
 ## References
 
@@ -78,6 +87,8 @@ attribute [local instance] finrank_real_complex_fact'
 variable {M : Type} [TopologicalSpace M] [T2Space M] {EM : Type} [NormedAddCommGroup EM]
   [NormedSpace ℝ EM] [FiniteDimensional ℝ EM] [ChartedSpace EM M]
   {o : HomologicalOrientation M EM 2} (φ : CoordinateDisc o) (k : ℤ)
+
+section ClutchingSphere
 
 variable [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ k).Fiber]
 
@@ -209,6 +220,148 @@ theorem coordChange_clutchingSphereTrivialization {x : M}
     Trivialization.coordChange_compHomeomorph,
     AssociatedBundle.coordChange_trivializationOfSection_of_eq_smul (hg :=
       clutchingUnitFrame_true_eq_smul φ k ht hf), inv_inv]
+
+end ClutchingSphere
+
+/-! ### Clutching numbers that differ by two -/
+
+section AddTwo
+
+variable [IsManifold 𝓘(ℝ, EM) ∞ M]
+
+/-- **The sphere bundles of clutching line bundles whose numbers differ by two are isomorphic.**
+Let the coordinate of the coordinate disc `φ` be smooth on its range, and give the clutching line
+bundles of `φ` and `n` and of `φ` and `n + 2` smooth Hermitian metrics. Then there is a
+diffeomorphism over `M` between the charted total spaces of their sphere bundles
+`P ×_{S¹} OnePoint ℂ`. -/
+theorem exists_diffeomorph_clutchingSphere_add_two (n : ℤ)
+    (hφ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) ∞ φ.coord (range φ))
+    [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ n).Fiber]
+    [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ (n + 2)).Fiber] :
+    ∃ Φ : ManifoldTotalSpace (OnePoint ℂ)
+        (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ n).Fiber ℂ) (OnePoint ℂ))
+        ≃ₘ⟮𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ), 𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)⟯
+      ManifoldTotalSpace (OnePoint ℂ)
+        (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ (n + 2)).Fiber ℂ)
+          (OnePoint ℂ)),
+      ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
+        ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+  have := isContMDiff_clutchingLineBundle (n := ∞) n hφ
+  have := isContMDiff_clutchingLineBundle (n := ∞) (n + 2) hφ
+  obtain ⟨H, hH₀, hH₁, -, hH, hH'⟩ := exists_homotopy_circleMobiusHom_zpow_add_two n
+  -- The collar `1 / 2 < ‖z‖ < 1` lies in both charts, and the phase of `φ` is smooth there.
+  set A := φ '' {z | 1 / 2 < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1}
+  have hAt (k : ℤ) : A ⊆ (clutchingLineBundle φ k).baseSet true := by
+    rintro _ ⟨z, hz, rfl⟩
+    rw [baseSet_twoChartCore_true]
+    exact φ.apply_mem_openDisc_iff.2 hz.2
+  have hAf (k : ℤ) : A ⊆ (clutchingLineBundle φ k).baseSet false := by
+    rintro _ ⟨z, hz, rfl⟩
+    rw [baseSet_twoChartCore_false]
+    rintro ⟨w, hw, hwz⟩
+    rw [φ.injective hwz] at hw
+    exact absurd hz.1 (not_lt.2 hw)
+  have hA : A ⊆ {x ∈ range φ | φ.coord x ≠ 0} := by
+    rintro _ ⟨z, hz, rfl⟩
+    refine ⟨mem_range_self z, ?_⟩
+    rw [CoordinateDisc.coord_apply]
+    exact norm_pos_iff.1 (by linarith [hz.1])
+  have hphase : ContMDiffOn 𝓘(ℝ, EM) (𝓡 1) ∞ φ.phase A := (φ.contMDiffOn_phase hφ).mono hA
+  have hg : ContMDiffOn ((𝓘(ℝ, ℝ).prod 𝓘(ℝ, EM)).prod 𝓘(ℝ, ℂ))
+      ((𝓘(ℝ, ℝ).prod (𝓡 1)).prod 𝓘(ℝ, ℂ)) ∞
+      (fun p : (ℝ × M) × OnePoint ℂ ↦ ((p.1.1, φ.phase p.1.2), p.2))
+      ((Icc 0 1 ×ˢ A) ×ˢ univ) :=
+    ((contMDiff_fst.comp contMDiff_fst).contMDiffOn.prodMk
+      (hphase.comp (contMDiff_snd.comp contMDiff_fst).contMDiffOn
+        fun p (hp : p ∈ (Icc 0 1 ×ˢ A) ×ˢ univ) ↦ hp.1.2)).prodMk contMDiffOn_snd
+  have hD (k : ℤ) [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ k).Fiber]
+      [(clutchingLineBundle φ k).IsContMDiff 𝓘(ℝ, EM) ∞] :
+      φ '' {z | ‖(z : ℂ)‖ < 1} ⊆ (clutchingSphereTrivialization φ k true).baseSet := by
+    rw [baseSet_clutchingSphereTrivialization, baseSet_twoChartCore_true, φ.openDisc_def]
+  have hU (k : ℤ) [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ k).Fiber]
+      [(clutchingLineBundle φ k).IsContMDiff 𝓘(ℝ, EM) ∞] :
+      (φ '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ ⊆ (clutchingSphereTrivialization φ k false).baseSet := by
+    rw [baseSet_clutchingSphereTrivialization, baseSet_twoChartCore_false]
+  -- On the collar, the coordinate changes are the rotations by `e^{ikθ}`.
+  have hcoord (k : ℤ) [ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ k).Fiber]
+      [(clutchingLineBundle φ k).IsContMDiff 𝓘(ℝ, EM) ∞] {x : M} (hx : x ∈ A)
+      (v : OnePoint ℂ) :
+      (clutchingSphereTrivialization φ k false).coordChange
+        (clutchingSphereTrivialization φ k true) x v =
+        (Subgroup.inclusion mobiusSubgroup_le_diffPlus (circleMobiusHom (φ.phase x ^ k)) :
+          TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) v := by
+    rw [coordChange_clutchingSphereTrivialization φ k (hAt k hx) (hAf k hx),
+      Subgroup.coe_inclusion, coe_circleMobiusHom_apply]
+  refine exists_diffeomorph_of_homotopic_clutching (ι := Unit) (I := 𝓘(ℝ, EM))
+    (U := (φ '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ)
+    (φ.isCompact_image_closedBall (by norm_num)).isClosed.isOpen_compl (fun _ ↦ φ) (fun _ ↦ hφ)
+    (a := 1 / 2) (b := 1) (by norm_num) (by norm_num) (by norm_num) (fun x ↦ ?_)
+    (fun i j hij ↦ (hij (Subsingleton.elim i j)).elim)
+    (e₀ := clutchingSphereTrivialization φ n false)
+    (e := fun _ ↦ clutchingSphereTrivialization φ n true)
+    (e₀' := clutchingSphereTrivialization φ (n + 2) false)
+    (e' := fun _ ↦ clutchingSphereTrivialization φ (n + 2) true)
+    (hU n) (fun _ ↦ hD n) (hU (n + 2)) (fun _ ↦ hD (n + 2))
+    (contMDiffOn_clutchingSphereTrivialization φ n false)
+    (contMDiffOn_clutchingSphereTrivialization_symm φ n false)
+    (fun _ ↦ contMDiffOn_clutchingSphereTrivialization φ n true)
+    (fun _ ↦ contMDiffOn_clutchingSphereTrivialization_symm φ n true)
+    (contMDiffOn_clutchingSphereTrivialization φ (n + 2) false)
+    (contMDiffOn_clutchingSphereTrivialization_symm φ (n + 2) false)
+    (fun _ ↦ contMDiffOn_clutchingSphereTrivialization φ (n + 2) true)
+    (fun _ ↦ contMDiffOn_clutchingSphereTrivialization_symm φ (n + 2) true)
+    (h := fun _ t x ↦ H t (φ.phase x)) (fun _ ↦ hH.comp_contMDiffOn hg)
+    (fun _ ↦ hH'.comp_contMDiffOn hg) (fun _ x hx v ↦ ?_) (fun _ x hx v ↦ ?_)
+  · by_cases hx : x ∈ φ.openDisc
+    · exact Or.inr ⟨(), φ.openDisc_def ▸ hx⟩
+    · refine Or.inl fun ⟨z, hz, hzx⟩ ↦ hx (hzx ▸ φ.apply_mem_openDisc_iff.2 ?_)
+      linarith [show ‖(z : ℂ)‖ ≤ 1 / 2 from hz]
+  · rw [hcoord n hx.2, hH₀]
+  · rw [hcoord (n + 2) hx.2, hH₁]
+
+/-- **The sphere bundles of clutching line bundles whose numbers have the same parity are
+isomorphic.** Let the coordinate of the coordinate disc `φ` be smooth on its range, and give every
+clutching line bundle of `φ` a smooth Hermitian metric. If `k ≡ k' [ZMOD 2]`, there is a
+diffeomorphism over `M` between the charted total spaces of the sphere bundles
+`P ×_{S¹} OnePoint ℂ` of the clutching line bundles of `φ` and `k` and of `φ` and `k'`. -/
+theorem exists_diffeomorph_clutchingSphere_of_modEq
+    (hφ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) ∞ φ.coord (range φ))
+    [∀ k, ContMDiffHermitianMetric 𝓘(ℝ, EM) ∞ ℂ (clutchingLineBundle φ k).Fiber]
+    {k k' : ℤ} (h : k ≡ k' [ZMOD 2]) :
+    ∃ Φ : ManifoldTotalSpace (OnePoint ℂ)
+        (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k).Fiber ℂ) (OnePoint ℂ))
+        ≃ₘ⟮𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ), 𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)⟯
+      ManifoldTotalSpace (OnePoint ℂ)
+        (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k').Fiber ℂ) (OnePoint ℂ)),
+      ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
+        ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+  -- Upwards, by steps of two.
+  have hup (m : ℕ) : ∀ k k' : ℤ, k' = k + 2 * m →
+      ∃ Φ : ManifoldTotalSpace (OnePoint ℂ)
+          (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k).Fiber ℂ) (OnePoint ℂ))
+          ≃ₘ⟮𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ), 𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)⟯
+        ManifoldTotalSpace (OnePoint ℂ)
+          (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k').Fiber ℂ) (OnePoint ℂ)),
+        ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
+          ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+    induction m with
+    | zero =>
+      intro k k' hk
+      obtain rfl : k' = k := by simpa using hk
+      exact ⟨Diffeomorph.refl _ _ _, fun _ ↦ rfl⟩
+    | succ m ih =>
+      intro k k' hk
+      obtain ⟨Φ₁, hΦ₁⟩ := ih k (k + 2 * m) rfl
+      obtain ⟨Φ₂, hΦ₂⟩ := exists_diffeomorph_clutchingSphere_add_two φ (k + 2 * m) hφ
+      obtain rfl : k' = k + 2 * m + 2 := by rw [hk]; push_cast; ring
+      exact ⟨Φ₁.trans Φ₂, fun y ↦ by rw [Diffeomorph.coe_trans, Function.comp_apply, hΦ₂, hΦ₁]⟩
+  obtain ⟨m, hm⟩ := Int.modEq_iff_dvd.1 h
+  rcases Int.eq_nat_or_neg m with ⟨j, rfl | rfl⟩
+  · exact hup j k k' (by linarith)
+  · obtain ⟨Φ, hΦ⟩ := hup j k' k (by linarith)
+    exact ⟨Φ.symm, fun y ↦ by rw [← hΦ, Diffeomorph.apply_symm_apply]⟩
+
+end AddTwo
 
 end SymplecticGeometry.Bundle
 
