@@ -20,6 +20,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axio
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Circle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.FixedPoint
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.ClutchingLineBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Vertical
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.AreaForm
@@ -155,6 +156,12 @@ of McDuff–Salamon, Exercise 6.2.4.
   (`SymplecticGeometry.Bundle.symplecticFrameMap` of `Hermitian/FrameMap.lean`) is smooth and
   `Circle`-equivariant, so Tau Ceti's `TauCeti.AssociatedBundle.diffeomorphOfEquivariant`
   applies.
+* `SymplecticGeometry.associatedSphereBundle_iso_of_chernNumber_modEq`: the same conclusion when
+  the first Chern numbers are only congruent modulo `2`. Each bundle is first replaced by the
+  clutching line bundle of `ruledSurfaceDisc S` with its number, and clutching line bundles whose
+  numbers differ by `2` have diffeomorphic sphere bundles
+  (`SymplecticGeometry.Bundle.exists_diffeomorph_clutchingSphere_add_two` of
+  `SphereBundle/ClutchingLineBundle.lean`).
 
 ## Implementation notes
 
@@ -1085,6 +1092,102 @@ theorem verticalChernNumber_poleSection_ruledSurface :
   -- definition; `ruledSurfaceAtlas_def` and `poleSection_def` cannot rewrite them here, inside the
   -- arguments of `verticalChernNumber` on which its smoothness proofs depend.
   exact h
+
+/-! ### Line bundles with Chern numbers of equal parity -/
+
+/-- The sphere bundles of the clutching line bundles of `ruledSurfaceDisc S` and `k`, `k'` are
+diffeomorphic over `S` when `k' - k` is even: by
+`Bundle.exists_diffeomorph_clutchingSphere_add_two`, step by step. -/
+private theorem exists_diffeomorph_clutchingSphere_of_modEq {k k' : ℤ} (h : k ≡ k' [ZMOD 2]) :
+    ∃ Φ : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
+        (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) k).Fiber ℂ)
+        (OnePoint ℂ)) ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯
+      ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
+        (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) k').Fiber ℂ)
+        (OnePoint ℂ)),
+      ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
+        ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+  -- Upwards, by steps of two.
+  have hup (m : ℕ) : ∀ k k' : ℤ, k' = k + 2 * m →
+      ∃ Φ : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
+          (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) k).Fiber ℂ)
+          (OnePoint ℂ)) ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯
+        ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
+          (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (ruledSurfaceDisc S) k').Fiber ℂ)
+          (OnePoint ℂ)),
+        ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
+          ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+    induction m with
+    | zero =>
+      intro k k' hk
+      obtain rfl : k' = k := by simpa using hk
+      exact ⟨Diffeomorph.refl _ _ _, fun _ ↦ rfl⟩
+    | succ m ih =>
+      intro k k' hk
+      obtain ⟨Φ₁, hΦ₁⟩ := ih k (k + 2 * m) rfl
+      obtain ⟨Φ₂, hΦ₂⟩ := exists_diffeomorph_clutchingSphere_add_two (ruledSurfaceDisc S)
+        (k + 2 * m) (contMDiffOn_coord_ruledSurfaceDisc S)
+      obtain rfl : k' = k + 2 * m + 2 := by rw [hk]; push_cast; ring
+      exact ⟨Φ₁.trans Φ₂, fun y ↦ by rw [Diffeomorph.coe_trans, Function.comp_apply, hΦ₂, hΦ₁]⟩
+  obtain ⟨m, hm⟩ := (Int.modEq_iff_dvd.1 h)
+  rcases Int.eq_nat_or_neg m with ⟨j, rfl | rfl⟩
+  · exact hup j k k' (by linarith)
+  · obtain ⟨Φ, hΦ⟩ := hup j k' k (by linarith)
+    exact ⟨Φ.symm, fun y ↦ by rw [← hΦ, Diffeomorph.apply_symm_apply]⟩
+
+section ModEqChernNumber
+
+open OrthonormalFrameBundle
+open scoped VectorBundle.ComplexToReal
+
+variable {S}
+  {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
+  [IsScalarTower ℝ ℂ F] [Fact (finrank ℂ F = 1)]
+  {V : S → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
+  [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
+  [ContMDiffVectorBundle ∞ F V (𝓡 2)] [ContMDiffHermitianMetric (𝓡 2) ∞ F V]
+  {F' : Type} [NormedAddCommGroup F'] [NormedSpace ℝ F'] [NormedSpace ℂ F']
+  [IsScalarTower ℝ ℂ F'] [Fact (finrank ℂ F' = 1)]
+  {V' : S → Type} [∀ x, AddCommGroup (V' x)] [∀ x, Module ℝ (V' x)] [∀ x, Module ℂ (V' x)]
+  [∀ x, IsScalarTower ℝ ℂ (V' x)] [∀ x, TopologicalSpace (V' x)]
+  [∀ x, IsTopologicalAddGroup (V' x)] [∀ x, ContinuousSMul ℝ (V' x)]
+  [TopologicalSpace (TotalSpace F' V')] [FiberBundle F' V'] [VectorBundle ℂ F' V']
+  [ContMDiffVectorBundle ∞ F' V' (𝓡 2)] [ContMDiffHermitianMetric (𝓡 2) ∞ F' V']
+
+/-- **Hermitian line bundles with Chern numbers of equal parity have diffeomorphic associated
+sphere bundles.** Let `V` and `V'` be complex line bundles with smooth Hermitian metrics over `S`
+whose first Chern numbers are congruent modulo `2`, and `P`, `P'` their principal
+`Circle`-bundles of unitary frames. Then there is a diffeomorphism over `S` from
+`P ×_{S¹} OnePoint ℂ` to `P' ×_{S¹} OnePoint ℂ`. -/
+theorem associatedSphereBundle_iso_of_chernNumber_modEq
+    (h : chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+        (finrank_euclideanSpace_fin (n := 2)) F V ≡
+      chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+        (finrank_euclideanSpace_fin (n := 2)) F' V' [ZMOD 2]) :
+    ∃ Φ : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
+        ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯
+      ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F' V' ℂ) (OnePoint ℂ)),
+      ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj =
+        ((ManifoldTotalSpace.homeomorph _ _).symm y).proj := by
+  -- Pass to the clutching line bundles of `ruledSurfaceDisc S` with the same numbers.
+  obtain ⟨Φ₁, hΦ₁⟩ := exists_diffeomorph_associatedBundle_of_chernNumber_eq (F := F) (V := V)
+    (F' := ℂ) (V' := (clutchingLineBundle (ruledSurfaceDisc S) (chernNumber
+      (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+      (finrank_euclideanSpace_fin (n := 2)) F V)).Fiber)
+    (chernNumber_clutchingLineBundle _ _).symm
+  obtain ⟨Φ₃, hΦ₃⟩ := exists_diffeomorph_associatedBundle_of_chernNumber_eq (F' := F') (V' := V')
+    (F := ℂ) (V := (clutchingLineBundle (ruledSurfaceDisc S) (chernNumber
+      (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+      (finrank_euclideanSpace_fin (n := 2)) F' V')).Fiber)
+    (chernNumber_clutchingLineBundle _ _)
+  obtain ⟨Φ₂, hΦ₂⟩ := exists_diffeomorph_clutchingSphere_of_modEq S h
+  exact ⟨(Φ₁.trans Φ₂).trans Φ₃, fun y ↦ by
+    rw [Diffeomorph.coe_trans, Function.comp_apply, Diffeomorph.coe_trans, Function.comp_apply,
+      hΦ₃, hΦ₂, hΦ₁]⟩
+
+end ModEqChernNumber
 
 end SymplecticGeometry
 
