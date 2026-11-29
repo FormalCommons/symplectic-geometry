@@ -45,8 +45,9 @@ all smooth `1`-periodic loops; over a connected base the loops at one point suff
 
 * `TauCeti.IsEhresmannConnection.holonomyFlux_of_mem`: when the holonomy is an element `φ` of the
   isotopy stabilizer, `holonomyFlux` is the endpoint flux of `φ`.
-* `TauCeti.IsEhresmannConnection.holonomyFlux_eq`: through a symplectic trivialization along `γ`
-  that starts at the chart, it is the class of the flux of the transport diffeotopy.
+* `TauCeti.IsEhresmannConnection.IsSymplectic.holonomyFlux_eq`: through a symplectic
+  trivialization along `γ` that starts at the chart, it is the class of the flux of the transport
+  diffeotopy.
 * `TauCeti.IsEhresmannConnection.holonomyFlux_eq_zero_iff`: on a closed fibre with `σ`
   nondegenerate, it vanishes exactly when the holonomy is a Hamiltonian diffeomorphism;
   `IsSymplectic.holonomyFlux_eq_zero_iff_exists_mem_hamiltonianGroup` is the form for a smooth
@@ -97,19 +98,15 @@ element `φ` of the isotopy stabilizer of `σ`, it is the endpoint flux of `φ` 
 `H¹_dR(F) ⧸ Γ_σ` (`holonomyFlux_of_mem`), and it is `0` otherwise. -/
 def holonomyFlux (hD : IsEhresmannConnection IM IB n proj D) (σ : closedForms IF F 2)
     (e₀ : Bundle.Trivialization F proj) (γ : ℝ → B) : deRhamCohomology IF F 1 ⧸ fluxGroup σ :=
-  if h : ∃ φ : SmoothForm.isotopyStabilizer σ.val,
-      ⇑(φ : F ≃ₘ⟮IF, IF⟯ F) = hD.parallelTransportIn e₀ e₀ γ 0 1 then
-    Multiplicative.toAdd (endpointFlux σ h.choose)
-  else 0
+  extend (fun φ : SmoothForm.isotopyStabilizer σ.val ↦ ⇑(φ : F ≃ₘ⟮IF, IF⟯ F))
+    (fun φ ↦ Multiplicative.toAdd (endpointFlux σ φ)) 0 (hD.parallelTransportIn e₀ e₀ γ 0 1)
 
-open Classical in
 theorem holonomyFlux_def (hD : IsEhresmannConnection IM IB n proj D) (σ : closedForms IF F 2)
     (e₀ : Bundle.Trivialization F proj) (γ : ℝ → B) :
     hD.holonomyFlux σ e₀ γ =
-      if h : ∃ φ : SmoothForm.isotopyStabilizer σ.val,
-          ⇑(φ : F ≃ₘ⟮IF, IF⟯ F) = hD.parallelTransportIn e₀ e₀ γ 0 1 then
-        Multiplicative.toAdd (endpointFlux σ h.choose)
-      else 0 :=
+      extend (fun φ : SmoothForm.isotopyStabilizer σ.val ↦ ⇑(φ : F ≃ₘ⟮IF, IF⟯ F))
+        (fun φ ↦ Multiplicative.toAdd (endpointFlux σ φ)) 0
+        (hD.parallelTransportIn e₀ e₀ γ 0 1) :=
   (rfl)
 
 /-- **The holonomy flux is the endpoint flux of the holonomy.** If the holonomy of `γ` read in
@@ -122,11 +119,9 @@ theorem holonomyFlux_of_mem (hD : IsEhresmannConnection IM IB n proj D) {σ : cl
     (hφ : φ ∈ SmoothForm.isotopyStabilizer σ.val)
     (h : ⇑φ = hD.parallelTransportIn e₀ e₀ γ 0 1) :
     hD.holonomyFlux σ e₀ γ = Multiplicative.toAdd (endpointFlux σ ⟨φ, hφ⟩) := by
-  have hex : ∃ ψ : SmoothForm.isotopyStabilizer σ.val,
-      ⇑(ψ : F ≃ₘ⟮IF, IF⟯ F) = hD.parallelTransportIn e₀ e₀ γ 0 1 := ⟨⟨φ, hφ⟩, h⟩
-  have hψ : hex.choose = ⟨φ, hφ⟩ :=
-    Subtype.ext (DFunLike.coe_injective (hex.choose_spec.trans h.symm))
-  rw [holonomyFlux_def, dite_eq_left_of_eq_true (eq_true hex), hψ]
+  rw [holonomyFlux_def, ← h]
+  exact (DFunLike.coe_injective.comp Subtype.val_injective).extend_apply
+    (fun ψ : SmoothForm.isotopyStabilizer σ.val ↦ Multiplicative.toAdd (endpointFlux σ ψ)) 0 ⟨φ, hφ⟩
 
 end Definition
 
@@ -152,12 +147,13 @@ theorem holonomyFlux_eq_zero_iff (hD : IsEhresmannConnection IM IB n proj D)
 end Kernel
 
 variable [FiniteDimensional ℝ EM] [IM.Boundaryless] [T2Space M] [FiniteDimensional ℝ EB]
-  [IsManifold IB ∞ B] [IB.Boundaryless] [T2Space B] [CompleteSpace EF]
+  [IsManifold IB ∞ B] [IB.Boundaryless] [T2Space B]
 
 section Smooth
 
-variable {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F]
-  [BoundarylessManifold IF F] {proj : M → B} {D : Π x : M, Submodule ℝ (TangentSpace IM x)}
+variable [CompleteSpace EF] {F : Type*} [TopologicalSpace F] [ChartedSpace HF F]
+  [IsManifold IF ∞ F] [BoundarylessManifold IF F] {proj : M → B}
+  {D : Π x : M, Submodule ℝ (TangentSpace IM x)}
   {A : MapFiber.Atlas F proj}
 
 /-- **The holonomy flux through a symplectic trivialization.** Let `D` be a smooth symplectic
@@ -166,7 +162,8 @@ and `Φ` a symplectic trivialization along `γ` that starts at the chart `A.triv
 (`MapFiber.Atlas.IsSymplecticTrivializationAlong.normalize` turns any symplectic trivialization
 into one that does). Then the holonomy flux of `γ` read in `A.trivAt b₀` is the class of the flux
 of the transport diffeotopy read in `Φ`. -/
-theorem holonomyFlux_eq {hD : IsEhresmannConnection IM IB ∞ proj D} {σ : closedForms IF F 2}
+theorem IsSymplectic.holonomyFlux_eq {hD : IsEhresmannConnection IM IB ∞ proj D}
+    {σ : closedForms IF F 2}
     (h : hD.IsSymplectic A σ.val) (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM)
     {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) {Φ : ℝ × F → M}
     (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ) {b₀ : B}
@@ -188,8 +185,8 @@ end Smooth
 section Criterion
 
 variable [IF.Boundaryless] [FiniteDimensional ℝ EF] {F : Type} [TopologicalSpace F]
-  [ChartedSpace HF F] [IsManifold IF ∞ F] [BoundarylessManifold IF F] [T2Space F]
-  [CompactSpace F] {proj : M → B} {D : Π x : M, Submodule ℝ (TangentSpace IM x)}
+  [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F] [CompactSpace F]
+  {proj : M → B} {D : Π x : M, Submodule ℝ (TangentSpace IM x)}
   {A : MapFiber.Atlas F proj} {hD : IsEhresmannConnection IM IB ∞ proj D}
   {σ : closedForms IF F 2}
 
