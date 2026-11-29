@@ -658,7 +658,7 @@ theorem exists_le_delTransversalityQuantity_of_isRealTransverseOn [Nonempty ι] 
   -- `v = dτ'_z a` and `‖dτ'_z‖ ≤ √2 ≤ 2`, so `‖v‖ ≤ 2 ‖a‖`.
   have hva : ‖v‖ ≤ 2 * ‖a‖ := by
     conv_lhs => rw [← D.fderiv_chartTransition_apply_fderiv_chartTransition_zero_apply hk hzt v]
-    refine ((fderiv ℝ _ z).le_opNorm a).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg a))
+    refine (fderiv ℝ _ z).le_of_opNorm_le ?_ a
     refine (D.norm_fderiv_chartTransition_chart_symm_le hk (hcmp hk x) hzt hz₁).trans ?_
     rw [Real.sqrt_le_left (by norm_num)]
     norm_num
