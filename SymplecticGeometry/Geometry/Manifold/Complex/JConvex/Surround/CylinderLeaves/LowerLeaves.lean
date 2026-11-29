@@ -54,7 +54,7 @@ smoothed minimum of the standard leaf and `c u + Q R`; this file shows that the 
   `δ < γ / 20`, which the data does not state but which holds for every small `δ`.
 * `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_pos`: `0 < ρ u R` for
   `u ≤ -32 δ²`, which `η ≤ 32 δ²` gives for `u ≤ u₀ + η`: the standard leaf is at least
-  `5 δ / 8`, and the smoothed minimum is the minimum when its arguments are `w` apart.
+  `5 δ / 8 > 3 w / 2`, as `w ≤ δ / 16`, and `c u + Q R > 0` (`smoothedMin_pos`).
 
 The hypotheses are the conjuncts of `eventually_exists_cylinderLeafData` that the proofs use,
 with `C_L = 6 R_q` substituted, and the values of the radii
