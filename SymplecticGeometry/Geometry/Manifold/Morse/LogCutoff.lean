@@ -49,7 +49,7 @@ Hamiltonian field of `G`). Then the same logarithmic cut-off `β` makes every fi
 `ContinuousLinearMap.mul_le_apply_one_sub_smul_add_smul_add`. It is the counterpart of
 `ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply` for a perturbed convex combination
 of vectors instead of covectors, not an exact exchange of the two: both bound the error by the
-norm of the covector, and the vector version asks only `0 ≤ c` where the other asks `0 < c`.
+norm of the covector, and both ask only `0 ≤ c`.
 This is the field version of the cut-off in Lemma 12.9 of [CieliebakEliashberg2012].
 
 Both pointwise estimates rest on one statement about a perturbed vector and a linear
@@ -151,7 +151,7 @@ theorem exists_contDiff_tsupport_subset_ball_mul_le_fderiv_add_smul_mul_apply {f
       fderiv_mul hβz hHz, fderiv_add hfz hHz]
     module
   rw [hDF]
-  refine ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply hc
+  refine ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply hc.le
     (unitInterval.mul_mem ht (hβI z)) (h₁ z hz₀) (h₂ z hz₀) hm ?_
   -- The error term `t H Dβ`.
   rw [norm_smul, Real.norm_eq_abs, abs_mul, abs_of_nonneg ht.1]
