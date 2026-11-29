@@ -142,7 +142,8 @@ A common factor of the two readings, such as a Gaussian, does not change `u` nea
 (`SymplecticGeometry.quotientDel_div_eventuallyEq`). If `θ ≤ ‖u (e⁻¹ z)‖`, the first bound gives
 `θ / C ≤ ‖u_y(0)‖ + k ^ (-1/2)`, and `‖u_y(0)‖` is at most the quantity. If instead
 `θ ‖v‖ ≤ ‖du(e⁻¹ z) v‖` for all `v`, take `v = e⁻¹ (dτ_0 w)` for a vector `w`, so that
-`dτ'_z (e v) = w` (`RescaledUnitaryCharts.fderiv_chartTransition_comp_fderiv_chartTransition_zero`)
+`dτ'_z (e v) = w`
+(`RescaledUnitaryCharts.fderiv_chartTransition_apply_fderiv_chartTransition_zero_apply`)
 and `‖w‖ ≤ √2 ‖v‖`. The second bound then bounds the complex-linear part at `0` of the derivative
 of the reading at `y` below by `θ / C - C * k ^ (-1/2)` wherever `‖u_y(0)‖` is smaller than that,
 which is the lower bound on the quantity by
@@ -1132,13 +1133,12 @@ theorem exists_le_quotientDelTransversalityQuantity_of_flat [I.Boundaryless] [De
   have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz₀
   set T := fderiv ℝ (D.chartTransition k x y) 0
   set S := fderiv ℝ (D.chartTransition k y x) z
-  have hST : S ∘L T = ContinuousLinearMap.id ℝ (StdSpace ι) :=
-    D.fderiv_chartTransition_comp_fderiv_chartTransition_zero hk hzt
   have hS : ‖S‖ ≤ √2 := D.norm_fderiv_chartTransition_chart_symm_le hk (hcmp hk x) hzt hz₁
   -- The direction `v = e⁻¹ (T w)`, sent by `S ∘ e` to `w`.
   set v := e.symm (T w)
   have hSv : S (e v) = w := by
-    rw [LinearIsometryEquiv.apply_symm_apply, ← comp_apply S T, hST, id_apply]
+    rw [LinearIsometryEquiv.apply_symm_apply]
+    exact D.fderiv_chartTransition_apply_fderiv_chartTransition_zero_apply hk hzt w
   have hw : ‖w‖ ≤ √2 * ‖v‖ := by
     rw [← hSv, ← e.norm_map v]
     exact S.le_of_opNorm_le hS (e v)
