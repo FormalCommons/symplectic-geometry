@@ -135,12 +135,6 @@ private theorem mfderiv_comp_prodMap_id_apply {Ψ : ℝ × F → M} {φ : ℝ �
   exact congrArg (mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (φ s, v))
     (Prod.ext (mul_comm a φ') (by rw [mfderiv_id]; rfl))
 
-/-- A two-form takes the same value at equal points on the same vectors. -/
-private theorem apply_eq_of_eq (τ : SmoothForm IM M ℝ 2) {x y : M} (h : x = y) (c : Fin 2 → EM) :
-    τ.val x c = τ.val y c := by
-  subst h
-  rfl
-
 /-- For a smooth map `Ψ : ℝ × F → M` and a smooth two-form `τ` on `M`, the value of `τ` on the
 derivatives of `Ψ` at `(s, v)` along `(1, 0)` and `(0, w)` is continuous in `s`. -/
 private theorem continuous_apply_mfderiv_prod {Ψ : ℝ × F → M}
@@ -165,12 +159,12 @@ private theorem continuous_apply_mfderiv_prod {Ψ : ℝ × F → M}
   refine (mpullback_apply_pair _ _ ((0 : ℝ), v) ((1, 0) : ℝ × EF) ((0, w) : ℝ × EF)).trans ?_
   rw [mfderiv_comp_prodMap_id_apply hd hs hΨs, mfderiv_comp_prodMap_id_apply hd hs hΨs, mul_one,
     mul_zero]
-  exact apply_eq_of_eq τ (by simp) _
+  rw [show (Ψ ∘ Prod.map (fun x : ℝ ↦ x + s) id) ((0 : ℝ), v) = Ψ (s, v) by simp]
 
-/-- **One half of a loop concatenation.** Let `Ψ` and `Ψ'` be smooth maps `ℝ × F → M` such that
-near every `(t, v)` with `t ∈ (a, b)`, `Ψ'` is the time reparametrization `Ψ ∘ Prod.map φ id` by a
-`C¹` function `φ`. Then the time integral of `τ` on the derivatives of `Ψ'` along `(1, 0)` and
-`(0, w)` over `[a, b]` is that of `Ψ` over `[φ a, φ b]`. -/
+/-- **One half of a loop concatenation.** Let `Ψ : ℝ × F → M` be smooth and let `Ψ' : ℝ × F → M`
+agree, near every `(t, v)` with `t ∈ (a, b)`, with the time reparametrization `Ψ ∘ Prod.map φ id`
+by a `C¹` function `φ` with derivative `φ'`. Then the time integral of `τ` on the derivatives
+of `Ψ'` along `(1, 0)` and `(0, w)` over `[a, b]` is that of `Ψ` over `[φ a, φ b]`. -/
 private theorem integral_apply_mfderiv_prod_eq {Ψ Ψ' : ℝ × F → M}
     (hΨ : ContMDiff (𝓘(ℝ, ℝ).prod IF) IM ∞ Ψ) {φ φ' : ℝ → ℝ}
     (hφ : ∀ t, HasDerivAt φ (φ' t) t) (hφ' : Continuous φ') (τ : SmoothForm IM M ℝ 2) (v : F)
@@ -197,7 +191,7 @@ private theorem integral_apply_mfderiv_prod_eq {Ψ Ψ' : ℝ × F → M}
     rfl
   rw [hd, hd, mfderiv_comp_prodMap_id_apply (hφ t) rfl hΨt,
     mfderiv_comp_prodMap_id_apply (hφ t) rfl hΨt, mul_zero, mul_one, Function.comp_apply]
-  refine (apply_eq_of_eq τ hev.eq_of_nhds _).trans ?_
+  rw [hev.eq_of_nhds]
   generalize mfderiv (𝓘(ℝ, ℝ).prod IF) IM Ψ (φ t, v) = L
   have hL : L (φ' t, 0) = φ' t • L (1, 0) := by
     refine (congrArg L ?_).trans (L.map_smul _ _)
