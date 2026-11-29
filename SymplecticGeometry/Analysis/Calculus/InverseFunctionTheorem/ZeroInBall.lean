@@ -51,8 +51,8 @@ The inverse of `Df(a)` has norm at most `δ⁻¹` (Tau Ceti's
 that the Newton map `G x = x - Df(a)⁻¹ (f x)` satisfies
 `2 ρ ‖G x - G y‖ ≤ (‖x - a‖ + ‖y - a‖) ‖x - y‖` on the ball, and `2 ‖G a - a‖ ≤ 2 δ⁻¹ ‖f a‖ ≤ ρ`.
 The zeros of `f` are the fixed points of `G`, so
-`exists_isFixedPt_mem_closedBall_of_two_mul_mul_dist_le` and
-`eq_of_isFixedPt_of_two_mul_mul_dist_le` give existence and uniqueness. Those follow the
+`SymplecticGeometry.exists_isFixedPt_mem_closedBall_of_two_mul_mul_dist_le` and
+`Function.IsFixedPt.eq_of_two_mul_mul_dist_le` give existence and uniqueness. Those follow the
 classical majorant and uniqueness arguments for Kantorovich's theorem [Ortega–Rheinboldt,
 Chapter 12; Gragg–Tapia 1974].
 
@@ -74,9 +74,10 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddComm
   [NormedSpace ℝ F]
 
 /-- The setup of the theorems below: the Newton map `G x = x - Df(a)⁻¹ (f x)` satisfies the
-hypotheses of `eq_of_isFixedPt_of_two_mul_mul_dist_le` and
-`exists_isFixedPt_mem_closedBall_of_two_mul_mul_dist_le` on `closedBall a ρ`, with
-`2 d(G a, a) ≤ 2 δ⁻¹ ‖f a‖ ≤ ρ`, and its fixed points are the zeros of `f`. -/
+hypotheses of `Function.IsFixedPt.eq_of_two_mul_mul_dist_le` and
+`SymplecticGeometry.exists_isFixedPt_mem_closedBall_of_two_mul_mul_dist_le` on
+`closedBall a ρ`, with `2 d(G a, a) ≤ 2 δ⁻¹ ‖f a‖ ≤ ρ`, and its fixed points are the zeros of
+`f`. -/
 private lemma exists_newton_map {f : E → F} {a : E} {ρ c δ : ℝ} (hc : 0 ≤ c) (hδ : 0 < δ)
     (hsurj : Surjective (fderiv ℝ f a)) (hbelow : ∀ v, δ * ‖v‖ ≤ ‖fderiv ℝ f a v‖)
     (hf : ∀ x ∈ closedBall a ρ, DifferentiableAt ℝ f x)
@@ -146,8 +147,7 @@ theorem eq_of_apply_eq_zero_of_norm_fderiv_sub_le {f : E → F} {a : E} {ρ c δ
     (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) {x y : E} (hx : x ∈ closedBall a ρ)
     (hy : y ∈ closedBall a ρ) (hfx : f x = 0) (hfy : f y = 0) : x = y := by
   obtain ⟨G, hG, hGa, h2, hfix⟩ := exists_newton_map hc hδ hsurj hbelow hf hf' hfa hcρ
-  exact eq_of_isFixedPt_of_two_mul_mul_dist_le hG (hGa.trans h2) hx hy ((hfix x).2 hfx)
-    ((hfix y).2 hfy)
+  exact ((hfix x).2 hfx).eq_of_two_mul_mul_dist_le ((hfix y).2 hfy) hG (hGa.trans h2) hx hy
 
 /-- Let `E` be complete and `f : E → F` differentiable at every point of `closedBall a ρ`, with
 `‖Df(x) - Df(a)‖ ≤ c ‖x - a‖` there. If `Df(a)` is onto with `δ ‖v‖ ≤ ‖Df(a) v‖` for all `v`,
@@ -161,10 +161,11 @@ theorem exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le [CompleteSpace E] {f
     (hfa : ‖f a‖ ≤ δ * ρ / 2) (hcρ : c * ρ ≤ δ) :
     ∃ x ∈ closedBall a (2 * δ⁻¹ * ‖f a‖), f x = 0 ∧ ∀ y ∈ closedBall a ρ, f y = 0 → y = x := by
   obtain ⟨G, hG, hGa, h2, hfix⟩ := exists_newton_map hc hδ hsurj hbelow hf hf' hfa hcρ
-  obtain ⟨x, hx, hGx⟩ := exists_isFixedPt_mem_closedBall_of_two_mul_mul_dist_le hG (hGa.trans h2)
+  obtain ⟨x, hx, hGx⟩ :=
+    SymplecticGeometry.exists_isFixedPt_mem_closedBall_of_two_mul_mul_dist_le hG (hGa.trans h2)
   refine ⟨x, closedBall_subset_closedBall hGa hx, (hfix x).1 hGx, fun y hy hfy ↦ ?_⟩
-  exact eq_of_isFixedPt_of_two_mul_mul_dist_le hG (hGa.trans h2) hy
-    (closedBall_subset_closedBall (hGa.trans h2) hx) ((hfix y).2 hfy) hGx
+  exact ((hfix y).2 hfy).eq_of_two_mul_mul_dist_le hGx hG (hGa.trans h2) hy
+    (closedBall_subset_closedBall (hGa.trans h2) hx)
 
 /-- Let `E` be complete and `f : E → F` differentiable at every point of `closedBall a ρ`, with
 `‖Df(x) - Df(a)‖ ≤ c ‖x - a‖` there. If `Df(a)` is onto with `δ ‖v‖ ≤ ‖Df(a) v‖` for all `v`,
