@@ -332,14 +332,9 @@ private theorem chartError_le (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀
   have hdF := (norm_fderiv_le_jetNormAt le_rfl _ _).trans hjet
   have hball : (0 : StdSpace ι) ∈ Metric.ball 0 (ρ₀ * √k) :=
     Metric.mem_ball_self (by positivity)
-  have hJ1 := D.iteratedFDeriv_jStruct_le hk one_ne_zero x 0 hball
-  rw [Real.inv_sqrt_eq_rpow] at hJ1
-  -- Read off the sign from the iterated form: the norm on the space of bilinear maps that the
-  -- form with `fderiv` has takes instance search past its default limit.
-  have hbt : 0 ≤ D.bound 1 * t := hJ1.trans' (norm_nonneg _)
-  have hdJ : ‖fderiv ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0‖ ≤
-      D.bound 1 * t := by
-    rwa [norm_iteratedFDeriv_one] at hJ1
+  have hdJ := D.norm_fderiv_chartPushforward_le hk x hball
+  rw [Real.inv_sqrt_eq_rpow] at hdJ
+  have hbt : 0 ≤ D.bound 1 * t := hdJ.trans' (ContinuousLinearMap.opNorm_nonneg _)
   have hCt : 0 ≤ C * t := hG0.trans' (norm_nonneg _)
   have hC0 : 0 ≤ C := hdF.trans' (norm_nonneg _)
   have h₁ := div_le_div₀ hCt hdG hη hFη

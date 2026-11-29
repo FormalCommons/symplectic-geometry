@@ -17,6 +17,7 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LocalTransversality
 import TauCeti.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import SymplecticGeometry.Topology.MetricSpace.Thickening
 
 /-!
 # Local quantitative transversality for maps to `ℂ²`
@@ -252,15 +253,14 @@ omit [DecidableEq σ] in
 private theorem bounds_of_mem_thickening {x : EuclideanSpace ℂ (σ ⊕ Option σ)}
     (hx : x ∈ thickening (1 / 20) paramSet) :
     zPart x ∈ ball 0 (11 / 10) ∧ ∀ d, ‖x d‖ ≤ 3 := by
-  refine ⟨?_, fun d ↦ (PiLp.norm_apply_lt_of_mem_thickening
-    (fun _ hy ↦ norm_apply_le_of_mem_paramSet hy d) hx).le.trans (by norm_num)⟩
-  obtain ⟨s, hs, hxs⟩ := mem_thickening_iff.1 hx
-  rw [dist_eq_norm] at hxs
-  rw [mem_ball_zero_iff]
-  have h1 : zPart x = zPart s + zPart (x - s) := by rw [← map_add, add_sub_cancel]
-  calc ‖zPart x‖ ≤ ‖zPart s‖ + ‖zPart (x - s)‖ := h1 ▸ norm_add_le _ _
-    _ ≤ 1 + ‖x - s‖ := add_le_add hs.1 (norm_zPart_le _)
-    _ < 11 / 10 := by linarith
+  have hz : LipschitzWith 1 (zPart (σ := σ)) :=
+    AddMonoidHomClass.lipschitz_of_bound_nnNorm zPart 1 fun x ↦ by
+      simpa [← NNReal.coe_le_coe] using norm_zPart_le x
+  exact ⟨mem_ball_zero_iff.2 ((hz.norm_lt_of_mem_thickening (s := paramSet) (B := 1)
+      (fun _ hy ↦ hy.1) hx).trans_le (by norm_num)),
+    fun d ↦ ((PiLp.lipschitzWith_apply d).norm_lt_of_mem_thickening
+      (fun _ hy ↦ norm_apply_le_of_mem_paramSet hy d) hx).le.trans (by norm_num)⟩
+
 /-! ### The estimate -/
 
 omit [DecidableEq σ] in
@@ -398,7 +398,7 @@ private theorem exists_mem_paramSet_norm_sub_lt
       simp [Aa, hA a]
     rw [h']
     have hwj : ‖w (a, some j)‖ ≤ 1 := (PiLp.norm_apply_le _ _).trans hw
-    have := norm_wirtingerDeriv_single_le (hfd a) j
+    have := (norm_wirtingerDeriv_apply_single_le _ z j).trans (hfd a)
     calc _ ≤ _ := norm_sub_le _ _
       _ ≤ 2 := by linarith
   obtain ⟨x, hxS, hxz, hxl, hv⟩ :=

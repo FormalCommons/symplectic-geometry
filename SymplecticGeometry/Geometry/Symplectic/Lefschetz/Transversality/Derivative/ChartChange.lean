@@ -596,9 +596,8 @@ theorem exists_norm_fderiv_flatDelWith_quotientReading_zero_sub_le [I.Boundaryle
   have hJxd : DifferentiableAt ℝ Jx z :=
     (J.contDiffAt_chartPushforward (D.chart k x) hzt).differentiableAt (by simp)
   have hdJ : ‖fderiv ℝ Jx z‖ ≤ C₀ * K := by
-    have h := D.iteratedFDeriv_jStruct_le hk one_ne_zero x z hz₀
-    rw [norm_iteratedFDeriv_one, hKs] at h
-    exact h.trans (by gcongr; exact le_max_left _ _)
+    rw [← hKs]
+    exact (D.norm_fderiv_chartPushforward_le hk x hz₀).trans (by gcongr; exact le_max_left _ _)
   have hJz : ‖Jx z - stdComplexStructureCLM ι‖ ≤ C₀ * K := by
     refine (D.norm_chartPushforward_sub_le hk x hz₀).trans ?_
     rw [← hKs, ← div_eq_mul_inv]
