@@ -1039,11 +1039,8 @@ theorem exists_periodic_parallelTransport_parallelTransport_eq (hn : 1 ≤ n)
   refine ⟨δ, hδ, hδp, hδ0.trans hq0, fun x hx ↦ ?_, fun {b₀ b₁} p g r hp hg hr ↦ ?_⟩
   swap
   · -- The restriction of `q` to `[0, 1]`, a path from `b₀` to `b₁`.
-    let Q : Path b₀ b₁ :=
-      { toFun := fun t ↦ q t
-        continuous_toFun := hq.continuous.comp continuous_subtypeVal
-        source' := by simpa [hq0] using (hp 0).symm
-        target' := by simpa [hq1, hγ₁, ← hcγ] using (hp 1).symm }
+    let Q : Path b₀ b₁ := Path.ofLine hq.continuous.continuousOn
+      (by simpa [hq0] using (hp 0).symm) (by simpa [hq1, hγ₁, ← hcγ] using (hp 1).symm)
     exact (hδH (p₁ := Q) (fun _ ↦ rfl) hp hr).trans
       (((hqH hp hg fun _ ↦ rfl).hcomp (Path.Homotopic.refl _)).trans
         (Path.Homotopic.trans_assoc p g p.symm))

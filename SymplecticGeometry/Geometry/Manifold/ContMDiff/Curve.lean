@@ -41,7 +41,7 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
   ends and concatenated, give a smooth curve.
 * `TauCeti.exists_contMDiff_curve_trans`, `TauCeti.exists_contMDiff_curve_symm`: transitivity and
   symmetry of being joined by a `C^n` curve.
-* `TauCeti.curveConcat_comp_smoothTransition_apply_eq_reparam_trans`,
+* `TauCeti.curveConcat_comp_smoothTransition_apply_eq_trans_reparam`,
   `TauCeti.homotopic_trans_of_apply_eq_curveConcat_comp_smoothTransition`: on `[0, 1]`, two curves
   flattened and concatenated as above are the concatenation of paths that agree with them,
   reparametrized by Tau Ceti's `Path.transReparam id id`, so as a path it is homotopic to that
@@ -90,7 +90,7 @@ theorem curveConcat_one (γ₁ γ₂ : ℝ → X) : curveConcat γ₁ γ₂ 1 = 
 /-- On `[0, 1]`, the concatenation of two curves `γ₁` and `γ₂` flattened at their ends by
 `Real.smoothTransition` is the concatenation `p₁.trans p₂` of paths that agree with them on
 `[0, 1]`, reparametrized by Tau Ceti's `Path.transReparam id id`. -/
-theorem curveConcat_comp_smoothTransition_apply_eq_reparam_trans [TopologicalSpace X]
+theorem curveConcat_comp_smoothTransition_apply_eq_trans_reparam [TopologicalSpace X]
     {x y z : X} {γ₁ γ₂ : ℝ → X} {p₁ : Path x y} {p₂ : Path y z}
     (hp₁ : ∀ t : unitInterval, p₁ t = γ₁ t) (hp₂ : ∀ t : unitInterval, p₂ t = γ₂ t)
     (t : unitInterval) :
@@ -140,7 +140,7 @@ theorem homotopic_trans_of_apply_eq_curveConcat_comp_smoothTransition [Topologic
       r t = curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition) t) :
     r.Homotopic (p₁.trans p₂) := by
   obtain rfl : r = _ := Path.ext <| funext fun t ↦
-    (hr t).trans (curveConcat_comp_smoothTransition_apply_eq_reparam_trans hp₁ hp₂ t)
+    (hr t).trans (curveConcat_comp_smoothTransition_apply_eq_trans_reparam hp₁ hp₂ t)
   exact ⟨(Path.Homotopy.reparam _ _ _ _ _).symm⟩
 
 end Concat
