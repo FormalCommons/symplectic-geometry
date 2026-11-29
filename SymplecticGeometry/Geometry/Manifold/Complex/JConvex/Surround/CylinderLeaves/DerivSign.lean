@@ -133,7 +133,6 @@ theorem deriv_smoothedMin_max_leafOverR_left_neg (hδ : δ ≤ rₐ) (hη : 0 �
     hcd hVd hQd (contDiff_cylinderProfile hPd hSd hRpd hRsd)
   obtain ⟨U₁, U₂, hU₁, -, hU₁q, hU₂, hcover⟩ := exists_isOpen_smoothedMin_max_leafOverR_cover
     one_ne_zero hδ hη hw_Q hw_Qw hwδ hP hS hPa hc hV hRs hq.continuous hconv htop hs hRa
-  have hcu := (hcd.differentiable one_ne_zero).differentiableAt (x := u)
   have hVu := (hVd.differentiable one_ne_zero).differentiableAt (x := u)
   -- The profile at the height `R` is differentiable and nonincreasing in `u`.
   have hPu : DifferentiableAt ℝ (fun u ↦ P (R - R_p u) + S (R - R_s u)) u :=
@@ -146,7 +145,7 @@ theorem deriv_smoothedMin_max_leafOverR_left_neg (hδ : δ ≤ rₐ) (hη : 0 �
   rcases @hcover (u, R) ⟨hu, mem_univ R⟩ with h | h
   · -- Near `(u, R)` the leaf is the curve.
     rw [EventuallyEq.deriv_eq ((hemb.eventually (hU₁.mem_nhds h)).mono fun u' hu' ↦ hU₁q _ hu')]
-    exact deriv_cylinderCurve_neg w_Q hcu hVu hPu hP' (hc' u hu) (hV' u hu)
+    exact deriv_cylinderCurve_neg w_Q hVu hPu hP' (hc' u hu) (hV' u hu)
   · obtain ⟨hu', hR, -⟩ := hU₂ _ h
     dsimp only at hu' hR
     obtain ⟨r, hr, rfl, -, hr', he⟩ :=
@@ -158,7 +157,7 @@ theorem deriv_smoothedMin_max_leafOverR_left_neg (hδ : δ ≤ rₐ) (hη : 0 �
       (by rw [he]; exact Or.inr ⟨hu', hr⟩) (by rw [he]; exact hsr)
       (by rw [he]; exact hpos (u, r) ⟨hu', hr⟩)
     exact deriv_smoothedMin_cylinderCurve_neg (P := fun u R ↦ P (R - R_p u) + S (R - R_s u))
-      (g := fun u' R' ↦ max δ (leafOverR ψ δ rₐ u₃' u' R')) hcu hVu (hc' u hu) (hV' u hu) hPu hP'
+      (g := fun u' R' ↦ max δ (leafOverR ψ δ rₐ u₃' u' R')) hVu (hc' u hu) (hV' u hu) hPu hP'
       hg
 
 end SymplecticGeometry
