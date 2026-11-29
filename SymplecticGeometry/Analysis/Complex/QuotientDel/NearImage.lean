@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Complex.QuotientDel.ApproxHolomorphic
 import SymplecticGeometry.Analysis.Complex.QuotientDel.Bounds
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 
 /-!
 # Bad parameters lie near the images of approximately holomorphic maps
@@ -51,9 +52,10 @@ finitely many maps on a domain of one complex dimension fewer than the parameter
 sets whose images hold all bad parameters, in the form that the avoidance estimate
 `exists_infDist_iUnion_image_ge` takes.
 
-This is the pointwise part of the estimate on the bad parameters in the quantitative
-transversality argument for the derivative of a quotient in Donaldson's construction of
-Lefschetz pencils [Donaldson1999], [Auroux2000, Proposition 2].
+The pointwise estimate and the covering by the images of these maps together make up the
+estimate on the bad parameters in the quantitative transversality argument for the derivative
+of a quotient in Donaldson's construction of Lefschetz pencils
+[Donaldson1999], [Auroux2000, Proposition 2].
 
 ## Main results
 
@@ -377,15 +379,13 @@ theorem exists_norm_sub_badParameterMap_le_and_norm_conjWirtingerDeriv_le {A : �
   intro Φ S
   -- both parts of `Φ a v` have norm at most `‖v‖`
   have hΦ (a : σ) (v : EuclideanSpace ℂ ρ) : ‖(Φ a v).1‖ ≤ ‖v‖ ∧ ‖(Φ a v).2‖ ≤ ‖v‖ := by
-    have h := EuclideanSpace.norm_sq_sumEquivProd
+    have h₁ := EuclideanSpace.norm_sumEquivProd_fst_le
       (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (e a) v)
-    rw [LinearIsometryEquiv.norm_map] at h
-    set q := EuclideanSpace.sumEquivProd (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (e a) v)
-    -- `Φ a v` is `q`, by definition of `Φ`
-    change ‖q.1‖ ≤ ‖v‖ ∧ ‖q.2‖ ≤ ‖v‖
-    constructor <;>
-    · refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-      nlinarith [sq_nonneg ‖q.1‖, sq_nonneg ‖q.2‖]
+    have h₂ := EuclideanSpace.norm_sumEquivProd_snd_le
+      (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (e a) v)
+    rw [LinearIsometryEquiv.norm_map] at h₁ h₂
+    -- `Φ a v` is `sumEquivProd (piLpCongrLeft (e a) v)`, by the `let` that defines `Φ`
+    exact ⟨h₁, h₂⟩
   refine ⟨fun a ↦ ?_, fun g h hgh ↦ ⟨fun z hz w hw θ hu v hv hv' ↦ ?_, fun ε hε hb a x hx ↦ ?_⟩⟩
   · -- `S a` is the preimage under `Φ a` of a product of compact sets
     have hY : IsCompact {y : EuclideanSpace ℂ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a}) |
@@ -395,7 +395,7 @@ theorem exists_norm_sub_badParameterMap_le_and_norm_conjWirtingerDeriv_le {A : �
           rw [Set.ofPred_forall]
           exact isClosed_iInter fun i ↦ isClosed_le (by fun_prop) continuous_const)
         (isBounded_iff_forall_norm_le.2 ⟨_, fun y hy ↦
-          EuclideanSpace.norm_le_sqrt_card_mul_of_norm_apply_le hy⟩)
+          PiLp.norm_le_sqrt_card_mul_of_norm_apply_le hy⟩)
     have hS : S a = Φ a ⁻¹' (closedBall 0 r₀ ×ˢ
         {y : EuclideanSpace ℂ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a}) | ∀ i, ‖y i‖ ≤ B}) := by
       ext x
