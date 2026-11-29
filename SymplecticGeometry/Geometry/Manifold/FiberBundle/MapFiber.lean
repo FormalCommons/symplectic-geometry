@@ -105,6 +105,9 @@ which is smooth with onto derivative.
   `Bundle.Trivialization.contMDiffOn_disjointUnion_symm`: Mathlib's gluing
   `Bundle.Trivialization.disjointUnion` of two trivializations with disjoint base sets is `C^n`
   on its source, with `C^n` inverse on its target, when both pieces are.
+* `Bundle.Trivialization.contMDiffOn_restrOpen` and
+  `Bundle.Trivialization.contMDiffOn_restrOpen_symm`: so is the restriction
+  `Bundle.Trivialization.restrOpen` of a trivialization to an open set of the base.
 * `TauCeti.MapFiber.Atlas.apply_eq_of_mfderiv_eq_zero_of_proj_eq`: over a preconnected model
   fibre, a real function whose derivative vanishes on vertical vectors at every point of a fibre
   takes the same value at any two points of that fibre.
@@ -779,6 +782,25 @@ theorem contMDiffOn_disjointUnion_symm (hdisj : Disjoint e.baseSet e'.baseSet)
   rw [disjointUnion_target, contMDiffOn_union_iff_of_isOpen e.open_target e'.open_target]
   exact ⟨he.congr fun _ ↦ disjointUnion_symm_apply_of_mem_left e e' hdisj,
     he'.congr fun _ ↦ disjointUnion_symm_apply_of_mem_right e e' hdisj⟩
+
+/-! ### Restriction to an open set of the base -/
+
+/-- The restriction of a trivialization that is `C^n` on its source to an open set of the base
+is `C^n` on its source. -/
+theorem contMDiffOn_restrOpen {s : Set B} (hs : IsOpen s)
+    (he : ContMDiffOn IM (IB.prod IF) n e e.source) :
+    ContMDiffOn IM (IB.prod IF) n (e.restrOpen s hs) (e.restrOpen s hs).source := by
+  rw [coe_restrOpen, restrOpen_source]
+  exact he.mono inter_subset_left
+
+/-- The restriction of a trivialization with a `C^n` inverse on its target to an open set of the
+base has a `C^n` inverse on its target. -/
+theorem contMDiffOn_restrOpen_symm {s : Set B} (hs : IsOpen s)
+    (he : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target) :
+    ContMDiffOn (IB.prod IF) IM n (e.restrOpen s hs).toOpenPartialHomeomorph.symm
+      (e.restrOpen s hs).target := by
+  rw [coe_restrOpen_symm, restrOpen_target]
+  exact he.mono inter_subset_left
 
 end Bundle.Trivialization
 
