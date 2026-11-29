@@ -56,6 +56,12 @@ and its time-dependent flows use, and a `TauCeti.Diffeotopy`, a level-preserving
   of `N`, a smooth family of time slices of `Φ` over `N` that is the identity on `s` and `Φ.final`
   on `t`; it is `x ↦ φ_{s(θ x)}` for a smooth `θ` equal to `0` on `s` and `1` on `t`, given by
   `exists_contMDiffMap_zero_one_of_isClosed`.
+* `TauCeti.Diffeotopy.exists_contMDiff_family_eqOn_final_of_pairwise_disjoint`: for finitely many
+  diffeotopies `Θ i` with time slices in a subgroup `K` and pairwise disjoint closed sets `c i`
+  of `N`, a smooth family `ψ : N → K` equal to `(Θ i).final` on each `c i`; it is the pointwise
+  product, through Tau Ceti's `Diffeomorph.contMDiff_list_prod_apply`, of the families of
+  `exists_contMDiff_family_eqOn_final` that are the identity on the other sets and
+  `(Θ i).final` on `c i`.
 
 Time derivatives of a diffeotopy are taken, as in Tau Ceti's `TauCeti.Diffeotopy.HasHamiltonian`,
 through `Φ.cylinderMap` on the vector `∂ₜ = (0, 1)` at `(x, t)`, where `1` is the unit tangent
@@ -323,6 +329,43 @@ theorem exists_contMDiff_family_eqOn_final [FiniteDimensional ℝ EN] [IsManifol
     fun x ↦ ⟨_, Φ.smoothTransitionFamily_def _⟩⟩
   rw [Pi.one_apply, Diffeomorph.one_def]
   exact Φ.smoothTransitionFamily_of_nonpos (hθs hx).le
+
+/-- For finitely many diffeotopies `Θ i` whose time slices lie in a subgroup `K`, and pairwise
+disjoint closed sets `c i` of a Hausdorff σ-compact finite-dimensional manifold `N`, there is a
+family `ψ : N → K`, jointly smooth with its inverses, equal to the final map `(Θ i).final` on each
+`c i`. -/
+theorem exists_contMDiff_family_eqOn_final_of_pairwise_disjoint [FiniteDimensional ℝ EN]
+    [IsManifold IN ∞ N] [T2Space N] [SigmaCompactSpace N] {ι : Type*} [Finite ι]
+    (K : Subgroup (M ≃ₘ⟮I, I⟯ M)) (Θ : ι → Diffeotopy I ∞ M) (hΘ : ∀ i t, (Θ i).timeSlice t ∈ K)
+    {c : ι → Set N} (hc : ∀ i, IsClosed (c i)) (hd : Pairwise fun i j ↦ Disjoint (c i) (c j)) :
+    ∃ ψ : N → K,
+      ContMDiff (IN.prod I) I ∞ (fun p : N × M ↦ (ψ p.1 : M ≃ₘ⟮I, I⟯ M) p.2) ∧
+      ContMDiff (IN.prod I) I ∞ (fun p : N × M ↦ (ψ p.1 : M ≃ₘ⟮I, I⟯ M)⁻¹ p.2) ∧
+      ∀ i, EqOn (fun x ↦ (ψ x : M ≃ₘ⟮I, I⟯ M)) (fun _ ↦ (Θ i).final) (c i) := by
+  classical
+  cases nonempty_fintype ι
+  -- For each `i`, a family that is `1` on the other sets and `(Θ i).final` on `c i`.
+  have key (i : ι) := (Θ i).exists_contMDiff_family_eqOn_final (IN := IN)
+    ((Set.toFinite {j | j ≠ i}).isClosed_biUnion fun j _ ↦ hc j) (hc i)
+    (Set.disjoint_iUnion₂_left.2 fun _ hj ↦ hd hj)
+  choose φ hφ hφ' h1 hfin hτ using key
+  let l := (Finset.univ : Finset ι).toList
+  have hmem (x : N) : (l.map (φ · x)).prod ∈ K := K.list_prod_mem fun g hg ↦ by
+    obtain ⟨i, -, rfl⟩ := List.mem_map.1 hg
+    obtain ⟨τ, hτ⟩ := hτ i x
+    exact hτ ▸ hΘ i τ
+  refine ⟨fun x ↦ ⟨_, hmem x⟩,
+    (Diffeomorph.contMDiff_list_prod_apply (l.map φ) ?_).congr fun p ↦ ?_,
+    (Diffeomorph.contMDiff_list_prod_apply ((l.map fun i x ↦ (φ i x)⁻¹).reverse) ?_).congr
+      fun p ↦ ?_, fun i x hx ↦ ?_⟩
+  · simpa [l] using hφ
+  · simp [List.map_map, Function.comp_def]
+  · simpa [l] using hφ'
+  · simp [List.prod_inv_reverse, List.map_reverse, List.map_map, Function.comp_def]
+  · have h : (l.map (φ · x)).prod = φ i x ^ 1 := by
+      rw [List.prod_map_eq_pow_single i _ fun j hj _ ↦ h1 j (Set.mem_biUnion hj.symm hx),
+        List.count_eq_one_of_mem (Finset.nodup_toList _) (Finset.mem_toList.2 (Finset.mem_univ i))]
+    simpa [hfin i hx] using h
 
 end Family
 end SmoothTransition
