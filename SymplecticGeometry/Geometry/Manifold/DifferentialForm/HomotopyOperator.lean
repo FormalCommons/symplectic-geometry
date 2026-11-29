@@ -46,6 +46,9 @@ on a smooth manifold `M` possibly with boundary or corners. Smoothness of `h φ`
   smooth forms.
 * `TauCeti.SmoothForm.mextDerivₗ_homotopyOperator_mpullback`: its case of a closed form `z`,
   `d (h (Φ^* z)) = g₁^* z - g₀^* z`.
+* `mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ_eq_zero`
+  (in `TauCeti.SmoothForm`): its case of a homotopy whose two ends agree,
+  `d (h (Φ^* z)) + h (Φ^* (d z)) = 0`.
 * `TauCeti.SmoothForm.mextDerivₗ_homotopyOperator_mpullback_of_contraction`: for a smooth
   `Φ : M × [0, 1] → M` from a constant map to the identity and a closed form `z` of positive
   degree with values in a Banach space, `h (Φ^* z)` is a primitive of `z`.
@@ -177,6 +180,19 @@ theorem mextDerivₗ_homotopyOperator_mpullback [CompleteSpace F] {g₀ g₁ : M
       mpullback g₁ hg₁ z - mpullback g₀ hg₀ z := by
   rw [← mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ
     hg₀ hg₁ hΦ h₀ h₁, hz, map_zero, map_zero, add_zero]
+
+/-- **The homotopy formula along a homotopy with equal ends.** Let `Φ : M × [0, 1] → N` be
+smooth with `Φ (x, 0) = Φ (x, 1)` for every `x`. For a smooth `(k + 1)`-form `z` on `N` with
+values in a Banach space, `d (h (Φ^* z)) + h (Φ^* (d z)) = 0`: the boundary term of the homotopy
+formula vanishes. -/
+theorem mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ_eq_zero
+    [CompleteSpace F] {Φ : M × unitInterval → N} (hΦ : ContMDiff (I.prod (𝓡∂ 1)) I' ∞ Φ)
+    (h : ∀ x, Φ (x, 0) = Φ (x, 1)) (z : SmoothForm I' N F (k + 1)) :
+    mextDerivₗ I k (homotopyOperator (mpullback Φ hΦ z)) +
+        homotopyOperator (mpullback Φ hΦ (mextDerivₗ I' (k + 1) z)) = 0 := by
+  have hg : ContMDiff I I' ∞ fun x ↦ Φ (x, 0) := hΦ.comp (contMDiff_id.prodMk contMDiff_const)
+  rw [mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ hg hg hΦ
+    (fun _ ↦ rfl) (fun x ↦ (h x).symm), sub_self]
 
 /-- Let `Φ : M × [0, 1] → M` be a smooth contraction of `M` to `c`, with `Φ (x, 0) = c` and
 `Φ (x, 1) = x`. For a closed `(k + 1)`-form `z` with values in a Banach space, the form
