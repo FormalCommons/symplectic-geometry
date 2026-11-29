@@ -29,7 +29,7 @@ The height `R_a u` is at most `R_p u + a` by `le_smoothedMax_right`.
 
 * `SymplecticGeometry.cylinderCurve_lt_sub_of_le_add`: up to `R_p u + a`, and below `R_s u`,
   `q u R < δ - w`, by `cylinderProfile_le_of_le_add` and `cylinderCurve_lt_sub`.
-  `SymplecticGeometry.smoothedMin_cylinderCurve_lt_sub_of_le_add`: so the leaf
+* `SymplecticGeometry.smoothedMin_cylinderCurve_lt_sub_of_le_add`: so the leaf
   `ρ u = smoothedMin w g (q u)` is below `δ - w` there too, for every `g`; at `u = 1`, as
   `R_a 1 > χ 1 δ + δ`, the leaf `1` passes inside the corner of the leaf of `χ 1`.
 * `SymplecticGeometry.cylinderCurve_lt_leafOverR_sub`: hence `q u R < ψ̂ u R - w` at the
