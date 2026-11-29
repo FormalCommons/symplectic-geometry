@@ -86,9 +86,8 @@ theorem isConvexShapeAt_of_cylinderLeafData (hδ : 0 ≤ δ)
     ∀ x ∈ Ioc (-64 * δ ^ 2) u₃' ×ˢ Ioi δ ∪ Ioo (-64 * δ ^ 2) u₂ ×ˢ Ioi rₐ,
       IsConvexShapeAt (ψ x.1) x.2 := by
   rintro ⟨u, r⟩ (⟨⟨hu₀, hu⟩, hr⟩ | ⟨hu, hr⟩)
-  · have hu1 : u ≤ 1 := hu.trans hu₃'
-    rw [hkeep u hu, gluedLeafFamily_of_le_one hu1]
-    exact hχ _ (signedSqrt_mem_Icc_neg_eight_mul hδ ⟨hu₀.le, hu1⟩) r hr
+  · rw [hkeep u hu]
+    exact isConvexShapeAt_gluedLeafFamily hδ hχ ⟨hu₀.le, hu.trans hu₃'⟩ hr
   · exact hψ _ ⟨Ioo_subset_Icc_self hu, hr⟩
 
 /-- **The leaves over `R` lie below `R / 8 + r₀ + δ`, from the data.** Let `u₀ = -64 δ²` and
@@ -187,7 +186,7 @@ theorem contDiff_ite_bendRadius
         ((if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) + a + 6 * δ / 5)) := by
   have hp : ContDiff ℝ ∞
       (fun u ↦ if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) :=
-    contDiff_ite_le_of_eqOn hR₀
+    contDiff_ite_le_of_eqOn (fun _ _ ↦ hR₀.contDiffAt)
       (fun u hu ↦ ContDiffAt.smoothedMax (δ := w_R) hR₀.contDiffAt
         ((contDiffAt_apply_of_cylinderLeafData hψ₁ hψ₂ hu₄ hu₄₂ hu).sub contDiffAt_const))
       (fun u hu ↦ hR₀eq (Ioo_subset_Icc_self hu)) hm

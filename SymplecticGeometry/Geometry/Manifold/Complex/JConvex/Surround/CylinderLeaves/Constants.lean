@@ -203,9 +203,9 @@ theorem eventually_exists_smoothed_convexShapeFamily_surround {γ : ℝ} (hγ : 
   have hconvψ : ∀ x ∈ Icc (-64 * δ ^ 2) u₃' ×ˢ Ioi δ ∪ Icc (-64 * δ ^ 2) u₂ ×ˢ Ioi (5 * δ / 4),
       IsConvexShapeAt (ψ x.1) x.2 := by
     rintro x (⟨hu, hr⟩ | hx)
-    · rw [hkeep x.1 hu.2, gluedLeafFamily_of_le_one (by linarith [hu.2, hu₃'.2, hv.2])]
-      exact hconv _ (signedSqrt_mem_Icc_neg_eight_mul hδ.le
-        ⟨hu.1, by linarith [hu.2, hu₃'.2, hv.2]⟩) _ hr
+    · rw [hkeep x.1 hu.2]
+      exact isConvexShapeAt_gluedLeafFamily hδ.le hconv
+        ⟨hu.1, by linarith [hu.2, hu₃'.2, hv.2]⟩ hr
     · exact hψconv x hx
   have hconvψ' : ∀ x ∈ Ioc (-64 * δ ^ 2) u₃' ×ˢ Ioi δ ∪ Ioo (-64 * δ ^ 2) u₂ ×ˢ Ioi (5 * δ / 4),
       IsConvexShapeAt (ψ x.1) x.2 := fun x hx ↦ hconvψ x (union_subset_union

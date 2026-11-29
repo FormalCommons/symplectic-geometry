@@ -577,10 +577,11 @@ the transition, plus terms bounded by a constant times `‖u z‖` (the second
 derivative of the transition, `exists_forall_norm_iteratedFDeriv_chartTransition_le`)
 and `C * k ^ (-1/2)` (the pushed-forward structure,
 `norm_chartPushforward_sub_le`). `exists_le_quotientDelTransversalityQuantity_of_flat`
-gives `C ≥ 1` such that, for `k` large, `‖z‖ ≤ 1`, readings with `3`-jet
-at most `B` and denominator at least `c` near `z`, and `0 < θ ≤ 1`, the
-alternative of the local estimate at `z` for `u` built from the readings
-divided by the Gaussian gives
+gives, for `ι` nonempty, `C ≥ 1` such that, for `k` large, `‖z‖ ≤ 1`, readings
+with `2`-jet at most `B` and denominator at least `c` at `z`, and every `θ`,
+the alternative of the local estimate at `z` for `u` built from the readings
+divided by a common factor that does not vanish near the point, such as the
+Gaussian, gives
 `θ / C - C * (k : ℝ) ^ (-1 / 2 : ℝ) ≤ D.quotientDelTransversalityQuantity k s y`.
 The additive term stays: `u` is flat, for `J₀`, while the quantity at `y`
 uses `J` read in the chart, which differs from `J₀` at `z` by up to

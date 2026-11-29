@@ -443,11 +443,9 @@ theorem norm_fderiv_complexAntilinearPartL_fderiv_taylorExtension_le {N : ℕ}
     N * (max M₁ 0 * ‖im z‖ ^ (N - 1) * ‖im‖)) ?_ (by ring)
   gcongr ?_ * ?_ + _ * (?_ * _ * _)
   · refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun h ↦ ?_
-    refine (hΦ _).trans (((fderiv ℝ D (re z)).le_opNorm _).trans ?_)
     rw [mul_assoc]
-    gcongr
-    · exact (hM₂ _ hz).trans (le_max_left _ _)
-    · exact re.le_opNorm h
+    exact (hΦ _).trans <| (fderiv ℝ D (re z)).le_of_opNorm_le_of_le
+      ((hM₂ _ hz).trans (le_max_left _ _)) (re.le_opNorm h)
 
 /-- A map `D` that is `C^(N + 1)` over `ℝ` on an open set `U`, and whose derivatives of order at
 most `N` vanish at the real points of `U`, vanishes to order `N + 1` near a compact set `K ⊆ U` of

@@ -4232,7 +4232,7 @@ theorem exists_local_correction_del [Nonempty ι] (hg) (hα) (hρ₀ : 0 < ρ₀
 ```
 
 `r₁` depends on `n` only: it is `r₀` of 25g. Proof: divide the reading
-by the cut-off Gaussian (`exists_forall_norm_reading_div_peakFunction_le`)
+by the cut-off Gaussian (`exists_forall_jetNormAt_reading_div_peakFunction_comp_le`)
 and by `B`, so that the hypotheses of 25g hold for `k` large: the
 conjugate Wirtinger derivatives of the quotient are `O(k^(-1/2))` in
 `C²`, below `δ / log (1 / δ) ^ p` for `k` large

@@ -490,9 +490,11 @@ theorem exists_isConvexShapeAt_eqOn_Iic_Ici {χ₁ χ₂ : ℝ → ℝ} {n : ℕ
         ((hχ₂.mono Ioo_subset_Icc_self).eventuallyEq_ite_le_left (by linarith) hr.2)
     · exact Or.inr (Or.inr
         ⟨(e₂.mono Ioi_subset_Ici_self).eventuallyEq_of_mem (isOpen_Ioi.mem_nhds h'), h'⟩)
-  have hφs : ContDiff ℝ n φ := contDiff_ite_le_of_eqOn hχs (fun _ _ ↦ h₂.contDiffAt)
+  have hφs : ContDiff ℝ n φ :=
+    contDiff_ite_le_of_eqOn (fun _ _ ↦ hχs.contDiffAt) (fun _ _ ↦ h₂.contDiffAt)
     (hχ₂.symm.mono Ioo_subset_Icc_self) ⟨by linarith, by linarith⟩
-  have hψs : ContDiff ℝ n ψ := contDiff_ite_le_of_eqOn h₁ (fun _ _ ↦ hφs.contDiffAt)
+  have hψs : ContDiff ℝ n ψ :=
+    contDiff_ite_le_of_eqOn (fun _ _ ↦ h₁.contDiffAt) (fun _ _ ↦ hφs.contDiffAt)
     (h₁φ.symm.mono Ioo_subset_Icc_self) ⟨by linarith, by linarith⟩
   refine ⟨ψ, hψs, fun r hr ↦ ?_, e₁, e₂,
     fun r hr h ↦ h.congr_of_eventuallyEq
