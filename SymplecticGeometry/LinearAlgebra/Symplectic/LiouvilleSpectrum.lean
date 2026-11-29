@@ -26,6 +26,8 @@ pairs the generalized eigenvectors of `A` for eigenvalues `λ` and `μ` to zero 
 
 ## Main results
 
+* `TauCeti.SymplecticForm.sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff`: `A - ½ • 1`
+  lies in the symplectic Lie algebra of `ω` if and only if `ω (A u) v + ω u (A v) = ω u v`.
 * `TauCeti.SymplecticForm.isAdjointPair_one_sub`: `A` and `1 - A` are adjoint for `ω`; so, by
   `TauCeti.SymplecticForm.toMatrix_restrict_eq_one_sub_transpose`, if bases of two `A`-invariant
   subspaces are dual for `ω`, the matrices of `A` on them are `C` and `1 - Cᵀ`.
@@ -53,7 +55,9 @@ pairs the generalized eigenvectors of `A` for eigenvalues `λ` and `μ` to zero 
   endomorphisms `A` with `A - ½ • 1` in the symplectic Lie algebra of `ω`, no eigenvalue on the
   imaginary axis, and a spectral subspace of dimension `k` for real part `< 0`;
   `TauCeti.SymplecticForm.IsSymplectomorphism.conj_mem_hyperbolicLiouvilleEnds_iff`: conjugation
-  by a linear symplectomorphism maps this set for one form onto the set for the other.
+  by a linear symplectomorphism maps this set for one form onto the set for the other, and
+  `TauCeti.SymplecticForm.two_mul_le_finrank_of_mem_hyperbolicLiouvilleEnds`: the set is empty
+  unless `2 * k ≤ dim V`.
 
 For a normed space structure on `V` and hyperbolic `A`, the first of the three is the stable
 subspace of the continuous map of `A`
@@ -94,6 +98,21 @@ theorem isAdjointPair_one_sub (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSu
   linarith
 
 variable {ω}
+
+/-- `A - ½ • 1` lies in the symplectic Lie algebra of `ω` if and only if
+`ω (A u) v + ω u (A v) = ω u v` for all `u`, `v`. -/
+theorem sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff :
+    A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm ↔
+      ∀ u v, ω (A u) v + ω u (A v) = ω u v := by
+  refine ⟨fun hA u v => ?_, fun hA => (LinearMap.mem_skewAdjointSubmodule _).2 fun u v => ?_⟩
+  · have h := (LinearMap.mem_skewAdjointSubmodule _).1 hA u v
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, map_sub, map_smul,
+      map_neg, Pi.neg_apply, smul_eq_mul] at h
+    linarith
+  · have h := hA u v
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, map_sub, map_smul,
+      map_neg, Pi.neg_apply, smul_eq_mul]
+    linarith
 
 /-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, `N` and `P` are `A`-invariant
 subspaces, and bases `e` of `N` and `f` of `P` satisfy `ω (eᵢ) (fⱼ) = δᵢⱼ`, then the matrix of `A`
@@ -302,6 +321,13 @@ theorem mem_hyperbolicLiouvilleEnds_iff {k : ℕ} :
       (∀ (b : ℝ) (v w : V), A v = -b • w → A w = b • v → v = 0 ∧ w = 0) ∧
       Module.finrank ℝ (A.spectralSubspace {z | z.re < 0}) = k :=
   Iff.rfl
+
+/-- A hyperbolic linear Liouville field of index `k` of `ω` has `2 * k ≤ dim V`: its spectral
+subspace for real part `< 0` is isotropic. -/
+theorem two_mul_le_finrank_of_mem_hyperbolicLiouvilleEnds {k : ℕ}
+    (hA : A ∈ ω.hyperbolicLiouvilleEnds k) : 2 * k ≤ Module.finrank ℝ V := by
+  obtain ⟨hskew, -, hk⟩ := mem_hyperbolicLiouvilleEnds_iff.1 hA
+  exact hk ▸ (isIsotropic_spectralSubspace_re_neg hskew).two_mul_finrank_le
 
 /-- Conjugation by a linear symplectomorphism `Φ` from `ω` to `ω'` carries a hyperbolic linear
 Liouville field of index `k` of `ω` to one of `ω'`. -/
