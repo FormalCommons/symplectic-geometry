@@ -33,7 +33,6 @@ For the other leaves, `u > u_B - ε`, it bounds the height `ψ u rₐ` from belo
   have slope below `1.55` above the height `ψ u rₐ`.
 * `SymplecticGeometry.exists_pos_forall_le_apply_of_sub_lt`: for `ε` small, given before the
   smoothing, and `ε ≤ δ`, the leaves `u > u_B - ε` of `ψ` have `N * (r₀ + δ) - 2 * δ ≤ ψ u rₐ`.
-* `SymplecticGeometry.apply_one_lt_apply_of_lt`: the leaves `u > u₄` of `ψ` lie above `χ 1`.
 
 ## References
 
@@ -277,15 +276,6 @@ theorem exists_pos_forall_le_apply_of_sub_lt {uB : ℝ} (hδ : 0 < δ)
       ⟨hu₃.trans hu₃B.le, hB1.trans_lt (hu₄.trans_lt hu₄')⟩ hrₐ
     rw [hB] at h
     linarith
-
-/-- **The smoothed leaves past `u₄` lie above the top leaf.** Let `ψ` be the glued family
-outside a rectangle `[u₃, u₄] × [r₁, r₂]` with `1 ≤ u₄`, as `exists_smoothed_gluedLeafFamily`
-gives. Then every leaf `u > u₄` of `ψ` lies strictly above the top leaf `χ 1`. -/
-theorem apply_one_lt_apply_of_lt {r₁ : ℝ}
-    (hglued : ∀ x ∉ Icc u₃ u₄ ×ˢ Icc r₁ r₂, ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2)
-    (hu₄ : 1 ≤ u₄) {u : ℝ} (hu : u₄ < u) (r : ℝ) : χ 1 r < ψ u r := by
-  rw [hglued (u, r) fun h ↦ hu.not_ge h.1.2, gluedLeafFamily_of_one_le (hu₄.trans hu.le)]
-  exact lt_leafContinuation (hu₄.trans_lt hu)
 
 end SymplecticGeometry
 

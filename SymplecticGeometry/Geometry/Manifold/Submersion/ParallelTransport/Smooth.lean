@@ -779,6 +779,23 @@ theorem fiberInclusionMap_parallelTransportIn (hn : 1 ≤ n) (hf : ContMDiff I J
       (hD.parallelTransport_mem_source hn hf hfp hγ (e.proj_symm_apply' hs) ht)]
 
 /-- Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B`, and
+`γ₁` a `C^(n+1)` curve in `B`. Let `γ₂` be a curve in `B` with `γ₁ t = γ₂ t'`, and suppose
+`γ₁ s ∈ e.baseSet` and `γ₂ t' ∈ e'.baseSet`. Transport along `γ₁` from `s` to `t` read in `e` and
+`e'`, followed by transport along `γ₂` from `t'` to `u` read in `e'` and `e''`, sends `v` to the
+second coordinate in `e''` of the point obtained from the point with coordinates `(γ₁ s, v)` in
+`e` by transport along `γ₁` from `s` to `t` and then along `γ₂` from `t'` to `u`. -/
+theorem parallelTransportIn_parallelTransportIn_of_eq (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f) {γ₁ γ₂ : ℝ → B} (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ₁)
+    {e e' : Trivialization Z f} (e'' : Trivialization Z f) {s t t' u : ℝ}
+    (h : γ₁ t = γ₂ t') (hs : γ₁ s ∈ e.baseSet) (ht : γ₂ t' ∈ e'.baseSet) (v : Z) :
+    hD.parallelTransportIn e' e'' γ₂ t' u (hD.parallelTransportIn e e' γ₁ s t v) =
+      (e'' (hD.parallelTransport γ₂ t' u
+        (hD.parallelTransport γ₁ s t (e.toOpenPartialHomeomorph.symm (γ₁ s, v))))).2 := by
+  have ht₁ : γ₁ t ∈ e'.baseSet := h ▸ ht
+  rw [hD.parallelTransportIn_def e' e'' γ₂, ← h, ← e'.fiberInclusionMap_apply ht₁,
+    hD.fiberInclusionMap_parallelTransportIn hn hf hfp hγ₁ hs ht₁, e.fiberInclusionMap_apply hs]
+
+/-- Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B`, and
 `γ` a `C^(n+1)` curve in `B`. If `γ s ∈ e.baseSet` and `γ t ∈ e'.baseSet`, transport from `s` to
 `t` read in `e` and `e'`, followed by transport from `t` to `u` read in `e'` and `e''`, is
 transport from `s` to `u` read in `e` and `e''`. -/
@@ -788,8 +805,7 @@ theorem parallelTransportIn_parallelTransportIn (hn : 1 ≤ n) (hf : ContMDiff I
     (ht : γ t ∈ e'.baseSet) (u : ℝ) (v : Z) :
     hD.parallelTransportIn e' e'' γ t u (hD.parallelTransportIn e e' γ s t v) =
       hD.parallelTransportIn e e'' γ s u v := by
-  rw [hD.parallelTransportIn_def e', ← e'.fiberInclusionMap_apply ht,
-    hD.fiberInclusionMap_parallelTransportIn hn hf hfp hγ hs ht, e.fiberInclusionMap_apply hs,
+  rw [hD.parallelTransportIn_parallelTransportIn_of_eq hn hf hfp hγ e'' rfl hs ht,
     hD.parallelTransport_parallelTransport hn hf hfp hγ (e.proj_symm_apply' hs),
     parallelTransportIn_def]
 
@@ -807,11 +823,10 @@ theorem parallelTransportIn_curveConcat (hn : 1 ≤ n) (hf : ContMDiff I J (n + 
     (hs : γ₁ 0 ∈ e.baseSet) (hy : y ∈ e'.baseSet) :
     hD.parallelTransportIn e e'' (curveConcat γ₁ γ₂) 0 1 =
       hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
-  have ht : γ₁ 1 ∈ e'.baseSet := (h₁ 1 le_rfl).symm ▸ hy
   funext v
-  rw [comp_apply, hD.parallelTransportIn_def e' e'' γ₂, h₂ 0 le_rfl, ← h₁ 1 le_rfl,
-    ← e'.fiberInclusionMap_apply ht, hD.fiberInclusionMap_parallelTransportIn hn hf hfp hγ₁ hs ht,
-    e.fiberInclusionMap_apply hs, parallelTransportIn_def, curveConcat_zero,
+  rw [comp_apply, hD.parallelTransportIn_parallelTransportIn_of_eq hn hf hfp hγ₁ e''
+      ((h₁ 1 le_rfl).trans (h₂ 0 le_rfl).symm) hs ((h₂ 0 le_rfl).symm ▸ hy),
+    parallelTransportIn_def, curveConcat_zero,
     hD.parallelTransport_curveConcat hn hf hfp hγ₁ hγ₂ h₁ h₂ (e.proj_symm_apply' hs)]
 
 /-- **Transport along two joined curves, flattened at their ends, read in trivializations.** Let
@@ -829,10 +844,8 @@ theorem parallelTransportIn_curveConcat_comp_smoothTransition (hn : 1 ≤ n)
     hD.parallelTransportIn e e''
         (curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition)) 0 1 =
       hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
-  have ht : γ₁ 1 ∈ e'.baseSet := h ▸ hy
   funext v
-  rw [comp_apply, hD.parallelTransportIn_def e' e'' γ₂, ← h, ← e'.fiberInclusionMap_apply ht,
-    hD.fiberInclusionMap_parallelTransportIn hn hf hfp hγ₁ hs ht, e.fiberInclusionMap_apply hs,
+  rw [comp_apply, hD.parallelTransportIn_parallelTransportIn_of_eq hn hf hfp hγ₁ e'' h hs hy,
     parallelTransportIn_def, curveConcat_zero, comp_apply, Real.smoothTransition.zero,
     hD.parallelTransport_curveConcat_comp_smoothTransition hn hf hfp hγ₁ hγ₂ h
       (e.proj_symm_apply' hs)]
@@ -851,18 +864,12 @@ theorem parallelTransportIn_loopConcat (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1
     (hy : γ₂ 0 ∈ e'.baseSet) :
     hD.parallelTransportIn e e'' (SymplecticGeometry.loopConcat γ₁ γ₂) 0 1 =
       hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
-  have hφ₁ {k : ℕ∞} : ContDiff ℝ k fun r : ℝ ↦ Real.smoothTransition (2 * r - 1) :=
-    Real.smoothTransition.contDiff.comp (by fun_prop)
-  have hφ₂ {k : ℕ∞} : ContDiff ℝ k fun r : ℝ ↦ Real.smoothTransition (2 * r) :=
-    Real.smoothTransition.contDiff.comp (by fun_prop)
-  rw [hD.parallelTransportIn_congr
-      ((SymplecticGeometry.eqOn_loopConcat h₂).mono (uIcc_of_le zero_le_one).subset),
-    hD.parallelTransportIn_curveConcat hn hf hfp (hγ₁.comp hφ₁.contMDiff) (hγ₂.comp hφ₂.contMDiff)
-      (y := γ₁ 1) (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.one_of_one_le (by linarith)])
-      (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.zero_of_nonpos (by linarith), h₁]) e''
-      (by rwa [comp_apply, Real.smoothTransition.zero_of_nonpos (by norm_num)]) (h₁ ▸ hy),
-    hD.parallelTransportIn_comp hn hf hfp hγ₁ hφ₁, hD.parallelTransportIn_comp hn hf hfp hγ₂ hφ₂]
-  norm_num [Real.smoothTransition.zero_of_nonpos, Real.smoothTransition.one_of_one_le]
+  have ht : γ₁ 1 ∈ e'.baseSet := h₁ ▸ hy
+  funext v
+  rw [comp_apply, hD.parallelTransportIn_def e' e'' γ₂, ← h₁, ← e'.fiberInclusionMap_apply ht,
+    hD.fiberInclusionMap_parallelTransportIn hn hf hfp hγ₁ hs ht, e.fiberInclusionMap_apply hs,
+    parallelTransportIn_def, SymplecticGeometry.loopConcat_zero,
+    hD.parallelTransport_loopConcat hn hf hfp hγ₁ hγ₂ h₁ h₂ (e.proj_symm_apply' hs)]
 
 /-- **Smoothness of transport in trivializations, in a family of curves and in its two times.**
 Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of
