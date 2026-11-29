@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Local.Restrict
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
@@ -155,37 +156,34 @@ theorem singularCohomologyMap_normalSlice_thomPairMapOfNeZero
   set g' : F' → X := fun w ↦ (Φ (TotalSpace.mk' F' x (m w)) : X)
   set g : F' → TotalSpace F' E' := fun w ↦ TotalSpace.mk' F' (g' w) (s (g' w))
   have hgS : ContinuousOn g univ := (hsm.continuous.comp hgc').continuousOn
-  have hzero : ∀ y, y = ofTransverseSection hm hsm hs hE x →
-      TotalSpace.mk' F' y (s y) = zeroSection F' E' (ofTransverseSection hm hsm hs hE x) := by
-    rintro _ rfl
-    simp [zeroSection, ofTransverseSection_apply_eq_zero hm hsm hs hE x]
-  have hg0 : g 0 = zeroSection F' E' (ofTransverseSection hm hsm hs hE x) := hzero _ hg0'
+  have hg0 : g 0 = zeroSection F' E' (ofTransverseSection hm hsm hs hE x) :=
+    (congrArg (fun y ↦ TotalSpace.mk' F' y (s y)) hg0').trans
+      (by simp [zeroSection, ofTransverseSection_apply_eq_zero hm hsm hs hE x])
   have hgS0 : ∀ w ∈ univ, w ≠ 0 → (g w).snd ≠ 0 := fun w _ hw h ↦
     hw (hgf' w (by rw [range_ofTransverseSection]; exact h))
   -- The coordinate of `s` in `e'` has derivative `ℓ ∘ Ds` at `f x`.
   set c : X → F' := fun y ↦ (e' (TotalSpace.mk' F' y (s y))).2
-  have hc : ∀ y, y = ofTransverseSection hm hsm hs hE x →
-      HasMFDerivAt J 𝓘(ℝ, F') c y (mfderiv J 𝓘(ℝ, F') c y) := by
-    rintro _ rfl
+  have hc : MDifferentiableAt J 𝓘(ℝ, F') c (ofTransverseSection hm hsm hs hE x) := by
     have he := e'.contMDiffAt_iff (n := ∞) (IM := J) (IB := J)
       (f := fun x ↦ TotalSpace.mk' F' x (s x)) (x₀ := ofTransverseSection hm hsm hs hE x)
       (e'.mem_source.2 hx')
-    exact ((he.1 (hsm _)).2.mdifferentiableAt hm).hasMFDerivAt
-  have hcD : ∀ (y : X) (_ : y = ofTransverseSection hm hsm hs hE x) (D : TangentSpace J y),
-      mfderiv J 𝓘(ℝ, F') c y D =
+    exact (he.1 (hsm _)).2.mdifferentiableAt hm
+  have hcD (D : TangentSpace J (ofTransverseSection hm hsm hs hE x)) :
+      mfderiv J 𝓘(ℝ, F') c (ofTransverseSection hm hsm hs hE x) D =
         ℓ (ψ ((ofTransverseSection hm hsm hs hE).isImmersion.normalClass x hm D)) := by
-    rintro _ rfl D
     have h := congrArg (· D) (continuousLinearMapAt_comp_sectionLinearization continuousAt_id hx'
-      (hc _ rfl).mdifferentiableAt (ofTransverseSection_apply_eq_zero hm hsm hs hE x))
+      hc (ofTransverseSection_apply_eq_zero hm hsm hs hE x))
     simp only [ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_mfderiv_apply] at h
     rw [normalSpaceEquivOfTransverseSection_normalClass, ← ContinuousLinearEquiv.coe_coe,
       e'.coe_continuousLinearEquivAt_eq' hx']
     exact h.symm
   have hA : HasFDerivAt (fun w ↦ (e' (g w)).2) (L : F' →L[ℝ] F') 0 := by
-    have h := (hc _ hg0').comp 0 hg'
+    have h := (hg0'.symm ▸ hc).hasMFDerivAt.comp 0 hg'
     rw [hasMFDerivAt_iff_hasFDerivAt] at h
     refine h.congr_fderiv (ContinuousLinearMap.ext fun w ↦ ?_)
-    refine (hcD _ hg0' (A' w)).trans ?_
+    -- `A' w` is a tangent vector at `g' 0`, which is `f x` only propositionally.
+    refine (apply_eq_of_tangentSpaceCast (fun y D ↦ mfderiv J 𝓘(ℝ, F') c y D) hg0'
+      (tangentSpaceCast_apply _ _ _)).trans ((hcD _).trans ?_)
     exact congrArg (fun v ↦ ℓ (ψ v))
       ((Manifold.IsImmersion.normalClassL_apply _ _ _ _).symm.trans (hA' w))
   have h1 := singularCohomologyMap_ofSubsetMap_eq_complZeroPairIso_inv_of_hasFDerivAt e' hx'

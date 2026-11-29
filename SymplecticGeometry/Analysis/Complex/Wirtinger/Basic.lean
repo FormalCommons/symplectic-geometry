@@ -168,9 +168,7 @@ Wirtinger derivative vanishes at every point. -/
 theorem conjWirtingerDeriv_const_add_sum_mul {σ : Type*} [Fintype σ] (c : ℂ) (a : σ → ℂ)
     (z : EuclideanSpace ℂ σ) :
     conjWirtingerDeriv (fun y : EuclideanSpace ℂ σ ↦ c + ∑ j, a j * y j) z = 0 :=
-  ((differentiableAt_const _).add (DifferentiableAt.fun_sum fun j _ ↦
-    (differentiableAt_const _).mul
-      (EuclideanSpace.proj (𝕜 := ℂ) j).differentiableAt)).conjWirtingerDeriv_eq_zero
+  DifferentiableAt.conjWirtingerDeriv_eq_zero (by fun_prop)
 
 /-- The Wirtinger derivative of `f - c - Σ_j a_j z_j` on `EuclideanSpace ℂ σ` is
 `∂f - Σ_j a_j dz_j`. -/
@@ -194,9 +192,7 @@ theorem proj_comp_wirtingerDeriv_sub_const_sub_sum_mul {σ ι : Type*} [Fintype 
       wirtingerDeriv (fun y ↦ f y i) z - ∑ j, a i j • EuclideanSpace.proj j := by
   have hc : DifferentiableAt ℂ (fun u : EuclideanSpace ℂ σ ↦
       WithLp.toLp 2 (fun i ↦ c i + ∑ j, a i j * u j)) z :=
-    differentiableAt_euclidean.2 fun i ↦ (differentiableAt_const _).add
-      (DifferentiableAt.fun_sum fun j _ ↦
-        (differentiableAt_const _).mul (EuclideanSpace.proj (𝕜 := ℂ) j).differentiableAt)
+    differentiableAt_euclidean.2 fun i ↦ by fun_prop
   have hfi : DifferentiableAt ℝ (fun y ↦ f y i) z :=
     ((EuclideanSpace.proj (𝕜 := ℂ) i).restrictScalars ℝ).differentiableAt.comp z hf
   have hfw : DifferentiableAt ℝ (fun u ↦ f u -

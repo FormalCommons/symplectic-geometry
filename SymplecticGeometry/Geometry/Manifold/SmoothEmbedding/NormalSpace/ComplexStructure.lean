@@ -163,15 +163,13 @@ theorem normalSpaceEquivOfComp_normalComplexStructureAt (f' : SmoothEmbedding I'
     (hvJ : IsPseudoholomorphicAt J' J v (f' x)) (w : f'.isImmersion.NormalSpace x hn) :
     f'.normalSpaceEquivOfComp f hn hm hv h x (f'.normalComplexStructureAt hn J' x hJ' w) =
       f.normalComplexStructureAt hm J x hJ (f'.normalSpaceEquivOfComp f hn hm hv h x w) := by
-  -- Transport of `J` between the equal points `v (f' x)` and `f x`.
-  have hcast : ∀ y : X, y = f x → ∀ u : TangentSpace I y,
-      tangentSpaceCast I y (f x) (J y u) = J (f x) (tangentSpaceCast I y (f x) u) := by
-    rintro _ rfl u
-    simp only [tangentSpaceCast_self]
   obtain ⟨u, rfl⟩ := f'.isImmersion.normalClass_surjective x hn w
   rw [normalComplexStructureAt_normalClass, normalSpaceEquivOfComp_normalClass,
     normalSpaceEquivOfComp_normalClass, normalComplexStructureAt_normalClass,
-    hvJ.mfderiv_apply_commute, hcast (v (f' x)) (congrFun h x)]
+    hvJ.mfderiv_apply_commute]
+  -- Transport of `J` between the equal points `v (f' x)` and `f x`.
+  exact congrArg _ ((apply_eq_of_tangentSpaceCast (fun y u ↦ tangentSpaceCast I y (f x) (J y u))
+    (congrFun h x) rfl).trans (tangentSpaceCast_self _))
 
 end Comp
 
