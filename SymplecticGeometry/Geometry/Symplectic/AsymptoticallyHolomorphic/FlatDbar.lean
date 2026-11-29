@@ -27,8 +27,8 @@ structure `J₀ = stdComplexStructure ι` and multiplication by `i` on `ℂ`, th
 `SymplecticGeometry.flatDbarWith` for the constant field `J₀`. This file gives its API and
 compares it with Tau Ceti's `∂̄` on functions and with Tau Ceti's Wirtinger derivatives. Its
 `(1,0)` counterpart, the flat `∂` `SymplecticGeometry.flatDel`, is the complex-linear part of
-`df_z` for the same structures; it gets the same API and is compared with Tau Ceti's `∂` on
-functions.
+`df_z` for the same structures, that is `SymplecticGeometry.flatDelWith` for the constant field
+`J₀`; it gets the same API and is compared with Tau Ceti's `∂` on functions.
 
 The last sections add the model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
 `SymplecticGeometry.modelDel`: the complex-antilinear and complex-linear parts for `J₀` of the
@@ -119,8 +119,7 @@ Leibniz rule and the dependence on germs are the constant-`J₀` cases of the le
 `flatDbarWith_add`, `flatDbarWith_neg`, `flatDbarWith_smul`, `flatDbarWith_mul`,
 `flatDbarWith_congr_of_eventuallyEq` and `flatDbarWith_eventuallyEq` for a field of structures.
 In the same way the flat `∂` agrees with Tau Ceti's `delFunction` by
-`delFunction_eq_flatDel_comp`, and its additivity and Leibniz rule come from `delFunction_add`
-and `delFunction_smul`.
+`delFunction_eq_flatDel_comp`, and its API is the constant-`J₀` case of that of `flatDelWith`.
 
 The model `∂̄` is `modelDbarWith` for the constant field `J₀`, and its API is the constant-`J₀`
 case of that of `modelDbarWith`. The model `∂` is
@@ -266,20 +265,27 @@ theorem flatDbar_complexToRealEuclideanCoord (j : ι) :
 
 /-! ### The flat `∂` -/
 
-/-- The **flat `∂`** of a complex function `f` on `StdSpace ι` at `z`: the operator
-`TauCeti.complexLinearPartContinuousLinearMap` for `J₀ = stdComplexStructure ι` and
-multiplication by `i` on `ℂ`, applied to `df_z`, that is `v ↦ ½ (df_z v - i df_z (J₀ v))`. It
-is the `(1,0)` counterpart of the flat `∂̄` `SymplecticGeometry.flatDbar`. -/
+/-- The **flat `∂`** of a complex function `f` on `StdSpace ι` at `z`: the flat `∂`
+`SymplecticGeometry.flatDelWith` for the constant structure `J₀ = stdComplexStructure ι`, that
+is the complex-linear part of `df_z` for `J₀` and multiplication by `i` on `ℂ`,
+`v ↦ ½ (df_z v - i df_z (J₀ v))`. It is the `(1,0)` counterpart of the flat `∂̄`
+`SymplecticGeometry.flatDbar`. -/
 noncomputable def flatDel (f : StdSpace ι → ℂ) (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ :=
-  complexLinearPartContinuousLinearMap
-    (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
-    (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (fderiv ℝ f z)
+  flatDelWith (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap) f z
 
 theorem flatDel_def (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    flatDel f z =
+      flatDelWith (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+        f z :=
+  (rfl)
+
+/-- The flat `∂` of `f` at `z` is the operator `TauCeti.complexLinearPartContinuousLinearMap`
+for `J₀` and multiplication by `i`, applied to `df_z`. -/
+theorem flatDel_eq (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     flatDel f z = complexLinearPartContinuousLinearMap
       (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
-      (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (fderiv ℝ f z) :=
-  (rfl)
+      (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (fderiv ℝ f z) := by
+  rw [flatDel_def, flatDelWith_def]
 
 /-- As a real-linear map, the flat `∂` of `f` at `z` is Tau Ceti's complex-linear part
 `TauCeti.complexLinearPart` of `df_z`, for `J₀` and multiplication by `i`. -/
@@ -288,29 +294,24 @@ theorem toLinearMap_flatDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
       complexLinearPart (stdComplexStructure ι).toLinearMap
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (fderiv ℝ f z : StdSpace ι →ₗ[ℝ] ℂ) := by
-  rw [flatDel_def, toLinearMap_complexLinearPartContinuousLinearMap_apply,
+  rw [flatDel_eq, toLinearMap_complexLinearPartContinuousLinearMap_apply,
     LinearMap.coe_toContinuousLinearMap, Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
 
 theorem flatDel_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
     flatDel f z v =
       (2⁻¹ : ℝ) • (fderiv ℝ f z v - Complex.I * fderiv ℝ f z (stdComplexStructure ι v)) := by
-  rw [flatDel_def, complexLinearPartContinuousLinearMap_apply_apply, complexLinearPart_apply]
-  simp
+  rw [flatDel_def, flatDelWith_apply, LinearMap.coe_toContinuousLinearMap']
 
 /-- The differential of `f` at `z` is the sum of its flat `∂` and its flat `∂̄`. -/
 theorem flatDel_add_flatDbar (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     flatDel f z + flatDbar f z = fderiv ℝ f z := by
-  rw [flatDel_def, flatDbar_eq,
-    complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply]
+  rw [flatDel_def, flatDbar_def, flatDelWith_add_flatDbarWith]
 
 /-- The flat `∂` commutes with complex scalars. -/
 @[simp]
 theorem flatDel_smul (c : ℂ) (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     flatDel (c • f) z = c • flatDel f z := by
-  apply ContinuousLinearMap.coe_injective
-  rw [toLinearMap_flatDel, ContinuousLinearMap.toLinearMap_smul, toLinearMap_flatDel,
-    fderiv_const_smul_field, Pi.smul_apply, ContinuousLinearMap.toLinearMap_smul,
-    complexLinearPart_complex_smul]
+  simp only [flatDel_def, flatDelWith_smul]
 
 /-- The **flat `∂` is Tau Ceti's `∂` on functions**: for the constant smooth almost complex
 structure `J₀` on `StdSpace ι`, `TauCeti.SmoothAlmostComplexStructure.delFunction f z` is the flat
@@ -332,44 +333,37 @@ theorem flatDel_apply_eq_delFunction (f : StdSpace ι → ℂ) (z v : StdSpace �
 /-- The flat `∂` is additive on functions differentiable at `z`. -/
 theorem flatDel_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
     (hg : DifferentiableAt ℝ g z) : flatDel (f + g) z = flatDel f z + flatDel g z := by
-  ext v
-  simp [flatDel_apply_eq_delFunction, SmoothAlmostComplexStructure.delFunction_add _
-    (mdifferentiableAt_iff_differentiableAt.2 hf) (mdifferentiableAt_iff_differentiableAt.2 hg)]
+  simp only [flatDel_def, flatDelWith_add hf hg]
 
 @[simp]
 theorem flatDel_neg (f : StdSpace ι → ℂ) (z : StdSpace ι) : flatDel (-f) z = -flatDel f z := by
-  rw [flatDel_def, flatDel_def, fderiv_neg, map_neg]
+  simp only [flatDel_def, flatDelWith_neg]
 
 @[simp]
 theorem flatDel_zero (z : StdSpace ι) : flatDel (0 : StdSpace ι → ℂ) z = 0 := by
-  ext v
-  simp [flatDel_apply_eq_delFunction]
+  simp only [flatDel_def, flatDelWith_zero]
 
 /-- The flat `∂` of a constant function vanishes. -/
 @[simp]
 theorem flatDel_const (c : ℂ) (z : StdSpace ι) : flatDel (fun _ ↦ c) z = 0 := by
-  simp [flatDel_def]
+  simp only [flatDel_def, flatDelWith_const]
 
 /-- The **Leibniz rule** for the flat `∂`: for `f` and `g` differentiable at `z`, the flat `∂`
 of `f * g` at `z` is `f z` times the flat `∂` of `g` plus `g z` times the flat `∂` of `f`. -/
 theorem flatDel_mul {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
     (hg : DifferentiableAt ℝ g z) :
     flatDel (fun y ↦ f y * g y) z = f z • flatDel g z + g z • flatDel f z := by
-  have h := (stdComplexStructure ι).constSmooth.delFunction_smul
-    (mdifferentiableAt_iff_differentiableAt.2 hf) (mdifferentiableAt_iff_differentiableAt.2 hg)
-  simp only [smul_eq_mul] at h
-  ext v
-  simp [flatDel_apply_eq_delFunction, ← Pi.mul_def, h, mul_comm]
+  simp only [flatDel_def, flatDelWith_mul hf hg]
 
 /-- The flat `∂` at `z` depends only on the germ of `f` at `z`. -/
 theorem flatDel_congr_of_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
     (h : f =ᶠ[𝓝 z] g) : flatDel f z = flatDel g z := by
-  rw [flatDel_def, flatDel_def, h.fderiv_eq]
+  simp only [flatDel_def, flatDelWith_congr_of_eventuallyEq h]
 
 /-- If `f` and `g` agree near `z`, then so do their flat `∂`. -/
 theorem flatDel_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι} (h : f =ᶠ[𝓝 z] g) :
     flatDel f =ᶠ[𝓝 z] flatDel g :=
-  h.eventually_nhds.mono fun _ hw ↦ flatDel_congr_of_eventuallyEq hw
+  (flatDelWith_eventuallyEq h).mono fun w hw ↦ by rw [flatDel_def, flatDel_def]; exact hw
 
 /-! ### The flat operators against the Wirtinger derivatives
 
