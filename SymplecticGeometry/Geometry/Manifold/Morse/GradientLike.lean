@@ -124,7 +124,8 @@ All names below are in the namespace `SymplecticGeometry`.
   is gradient-like for `f` near such a point.
 * `IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`: `X` is gradient-like for `f`
   near `Φ y` when, near `y`, a local diffeomorphism `Φ` carries a gradient-like field for `f'` to
-  `X` and `f ∘ Φ = f'`.
+  `X` and `f ∘ Φ = f'`. `IsGradientLike.isGradientLikeAt_subtypeVal` is the case of the
+  inclusion of an open subset.
 * `IsGradientLike.mem_criticalPoints_of_mapClusterPt_atTop` and
   `IsGradientLike.mem_criticalPoints_of_mapClusterPt_atBot`: for a flow `Φ` whose orbits
   are integral curves of `X`, the cluster points of an orbit at `+∞` and at `-∞` are critical
@@ -758,6 +759,16 @@ theorem IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt [T2Space M]
           hloc.mfderiv_comp (by simp), ContinuousLinearMap.comp_apply, hinv, hΦΨ]
   exact (isGradientLikeAt_def f X (Φ y)).2 ⟨K, hK, G, c, hc, fun x hx ↦
     (inner_mem_gradientLikeCondition_iff G hc.le x).1 (hG x hx)⟩
+
+/-- **The local criterion on an open subset.** Let `X'` be gradient-like for `f'` on an open
+subset `U` of `M`, seen as a manifold. If `f = f'` and `X = X'` at the points of `U`, then `X`
+is gradient-like for `f` near each point of `U`. -/
+theorem IsGradientLike.isGradientLikeAt_subtypeVal [T2Space M] [SigmaCompactSpace M]
+    {U : TopologicalSpace.Opens M} {f' : U → ℝ} {X' : (y : U) → TangentSpace 𝓘(ℝ, E) y}
+    (hX' : IsGradientLike f' X') (hf : ∀ y : U, f y = f' y) (hX : ∀ y : U, X y = X' y)
+    (x : U) : IsGradientLikeAt f X x :=
+  hX'.isGradientLikeAt_of_isLocalDiffeomorphAt (isLocalDiffeomorph_subtype_val x)
+    (.of_forall hf) (.of_forall fun y ↦ by rw [mfderiv_subtype_val_apply, hX])
 
 /-- Near a point `x` with `df_x (X x) > 0`, the inequality of `IsGradientLike` holds for
 every smooth metric `g` with some constant `c > 0`, when `f` is `C¹` at `x` and `X` is continuous

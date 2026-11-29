@@ -21,7 +21,9 @@ by a diffeomorphism `f`, whose value at `(t, y)` is `f (Ψ (t, f⁻¹ y))`:
   `Ψ.transDiffeomorph f` fixes `y` at time `t` exactly when `Ψ` fixes `f⁻¹ y`; hence a set
   fixed at every time by `Φ` and by `Ψ` is fixed by `Ψ * Φ`, and the image `f '' W` of a set `W`
   fixed by `Ψ` is fixed by `Ψ.transDiffeomorph f`; on an open set fixed at every time, each time
-  slice of `Φ` agrees with the identity near each point of the set;
+  slice of `Φ` agrees with the identity near each point of the set; if `Φ` fixes every point
+  outside `C` at every time, each time slice and its inverse map `C` into itself, by Tau Ceti's
+  `Function.Injective.mapsTo_of_eq_self`;
 * finite products: at a time `t` at which each `Φ i` fixes every point outside `W i`, the sets
   `W i` being pairwise disjoint, the product of the `Φ i` over a list acts on each `W i` as
   `Φ i` and fixes every point outside the union of the `W i`. Tau Ceti's
@@ -47,6 +49,9 @@ every time.
   `TauCeti.Diffeotopy.transDiffeomorph_apply_eq_self_of_mem_image`: fixed sets.
 * `TauCeti.Diffeotopy.timeSlice_eventuallyEq_id`: on an open set fixed at every time, each time
   slice is the identity near each point of the set.
+* `TauCeti.Diffeotopy.mapsTo_timeSlice_of_forall_notMem`,
+  `TauCeti.Diffeotopy.mapsTo_symm_timeSlice_of_forall_notMem`: a diffeotopy that fixes every
+  point outside `C` at every time keeps `C` in place under each time slice and its inverse.
 * `TauCeti.Diffeotopy.list_prod_map_apply_of_mem`,
   `TauCeti.Diffeotopy.list_prod_map_apply_eq_self_of_notMem_biUnion`: a product of diffeotopies
   with pairwise disjoint supports, at a time at which each factor fixes the complement of its
@@ -121,6 +126,22 @@ theorem timeSlice_eventuallyEq_id {Φ : Diffeotopy J n M} {U : Set M} (hU : IsOp
     (Φ.timeSlice t : M → M) =ᶠ[nhds x] id :=
   Set.EqOn.eventuallyEq_of_mem (fun y hy ↦ (Φ.timeSlice_apply t y).trans (hΦ t y hy))
     (hU.mem_nhds hx)
+
+/-- If `Φ` fixes every point outside `C` at every time, then each time slice of `Φ` maps `C` into
+itself. Tau Ceti's `TauCeti.Diffeotopy.mapsTo_final_of_eqOn_compl` is a form of this for the
+final map. -/
+theorem mapsTo_timeSlice_of_forall_notMem {Φ : Diffeotopy J n M} {C : Set M}
+    (hΦ : ∀ t, ∀ x ∉ C, Φ (t, x) = x) (t : I) : MapsTo (Φ.timeSlice t) C C :=
+  Function.Injective.mapsTo_of_eq_self (f := Φ.timeSlice t) (Φ.timeSlice t).injective fun x hx ↦ by
+    rw [timeSlice_apply, hΦ t x hx]
+
+/-- If `Φ` fixes every point outside `C` at every time, then the inverse of each time slice of
+`Φ` maps `C` into itself. -/
+theorem mapsTo_symm_timeSlice_of_forall_notMem {Φ : Diffeotopy J n M} {C : Set M}
+    (hΦ : ∀ t, ∀ x ∉ C, Φ (t, x) = x) (t : I) : MapsTo (Φ.timeSlice t).symm C C :=
+  Function.Injective.mapsTo_of_eq_self (f := (Φ.timeSlice t).symm) (Φ.timeSlice t).symm.injective
+    fun x hx ↦ by
+    rw [symm_timeSlice_apply, symm_apply_eq_self_iff, hΦ t x hx]
 
 /-- If `Φ` fixes every point outside `C₁` and `Ψ` every point outside `C₂`, at every time, then
 the product `Ψ.transDiffeomorph f * Φ` of `Φ` with the conjugate of `Ψ` by a diffeomorphism `f`

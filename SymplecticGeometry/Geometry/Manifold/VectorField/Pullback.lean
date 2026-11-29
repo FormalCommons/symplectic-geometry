@@ -12,6 +12,7 @@ import TauCeti.Geometry.Manifold.Flow.Covering
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 
 /-!
@@ -35,6 +36,8 @@ pullback is the restriction of a vector field to `U`.
   along the pulled-back field is the derivative of `g` along `V`.
 * `VectorField.mpullback_apply_eq_self_of_eventuallyEq_id`: a map that is the identity near `x`
   does not change the value of a field at `x`.
+* `VectorField.mpullback_symm_mpullback` and `VectorField.mpullback_symm_mpullback_apply`:
+  pulling back along a diffeomorphism and then along its inverse gives the field back.
 * `IsLocalDiffeomorph.contMDiffOn_mpullback`: if `f` is a `C^n` local diffeomorphism and `V` is
   `C^m` on a set `t`, with `m + 1 ≤ n`, then the pullback is `C^m` on `f ⁻¹' t`.
 * `IsLocalDiffeomorphAt.contMDiffAt_of_eventually_mfderiv_apply_eq`: conversely, a vector field
@@ -124,6 +127,23 @@ theorem mpullback_apply_eq_self_of_eventuallyEq_id {f : M → M} {x : M} (h : f 
   -- The inverse of `tangentSpaceCast I x (f x)` is `tangentSpaceCast I (f x) x`; both are the
   -- identity of the model space, and `f x = x`.
   exact congrArg (fun y ↦ tangentSpaceCast I y x (V y)) h.eq_of_nhds
+
+/-- Pulling a vector field `V` back along a `C^n` diffeomorphism `φ`, `n ≠ 0`, and then along
+its inverse gives the value of `V` back at each point. -/
+theorem mpullback_symm_mpullback_apply (φ : M ≃ₘ^n⟮I, J⟯ N) (hn : n ≠ 0)
+    (V : Π y : N, TangentSpace J y) (y : N) :
+    VectorField.mpullback J I φ.symm (VectorField.mpullback I J φ V) y = V y := by
+  obtain ⟨x, rfl⟩ : ∃ x, y = φ x := ⟨φ.symm y, (φ.apply_symm_apply y).symm⟩
+  rw [mpullback_apply_eq_iff (φ.symm.isInvertible_mfderiv hn), eq_comm,
+    mpullback_apply_eq_iff (φ.isInvertible_mfderiv hn), φ.symm_apply_apply]
+  exact φ.mfderiv_apply_mfderiv_symm_apply hn x _
+
+/-- Pulling a vector field `V` back along a `C^n` diffeomorphism `φ`, `n ≠ 0`, and then along
+its inverse gives `V` back. -/
+theorem mpullback_symm_mpullback (φ : M ≃ₘ^n⟮I, J⟯ N) (hn : n ≠ 0)
+    (V : Π y : N, TangentSpace J y) :
+    VectorField.mpullback J I φ.symm (VectorField.mpullback I J φ V) = V :=
+  funext (mpullback_symm_mpullback_apply φ hn V)
 
 end VectorField
 

@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.Liouville.VectorField
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
@@ -100,7 +101,7 @@ For the pullback of a local structure, `ι` on a ball of radius `r' > 1` is bund
 embedding into `U` (`TauCeti.SmoothEmbedding.codRestrict`). The pulled-back field is compared on
 `U` and on `M` through `TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq`, and the
 gradient-like property of `X'` for `f'` on `U` is pulled back along the time-one map and carried
-to `M` by `SymplecticGeometry.IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`.
+to `M` by `SymplecticGeometry.IsGradientLike.isGradientLikeAt_subtypeVal`.
 
 The assembly splits on whether `ω' = ω|U`. If so, the first result applies directly, with the
 field and the function of the local structure extended to `M` by `X` and `f`. If not, the
@@ -509,11 +510,8 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
   · -- Pull back the gradient-like property of `X'` for `f'` on `U`, through `Subtype.val`.
     have hG₂ : IsGradientLike ((fun x : U ↦ f' x) ∘ Ψ₁) X₂ :=
       hX'f'.mpullback Ψ₁.contMDiff fun x ↦ Ψ₁.isInvertible_mfderiv (by simp)
-    refine hG₂.isGradientLikeAt_of_isLocalDiffeomorphAt (Φ := Subtype.val) (y := ⟨x, hx⟩)
-      (isLocalDiffeomorph_subtype_val _) (.of_forall fun y ↦ congrArg f' (hχ₁U y))
-      (.of_forall fun y ↦ ?_)
-    rw [mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe, tangentSpaceOpenEquiv_apply]
-    exact (hY₁ y).symm
+    refine hG₂.isGradientLikeAt_subtypeVal (fun y ↦ ?_) hY₁ ⟨x, hx⟩
+    exact congrArg f' (hχ₁U y)
   · refine ⟨hχX 1 Y' hY'Δ x hx, ?_⟩
     rw [Diffeotopy.timeSlice_apply, hχΔ 1 x hx, hf'Δ x hx]
   · have hid : χ₁ =ᶠ[𝓝 x] id := Diffeotopy.timeSlice_eventuallyEq_id hN₁ hχN₁ 1 hx
@@ -544,7 +542,8 @@ Then for every `ε > 0` there are a Weinstein homotopy `t ↦ (ωt t, Xt t, ft t
   outside that thickening is a regular value of every `ft t`.
 
 This is Proposition 12.14 of [CieliebakEliashberg2012], in the form in which the proof of its
-Proposition 13.12 uses it. -/
+Proposition 13.12 uses it: the book does not ask that the structures agree near `p`, but that
+proof only applies it to local structures that do. -/
 theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
     (hW : IsWeinsteinStructure ω X f) {p : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
@@ -606,8 +605,8 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
   have hY'X' (x : M) (hx : x ∈ U) : Y' x = X' ⟨x, hx⟩ := by simp only [Y', hx, ↓reduceDIte]; rfl
   have hg'U (x : M) (hx : x ∈ U) : g' x = f' ⟨x, hx⟩ := by simp only [g', hx, ↓reduceDIte]
   have hg'f' : (fun x : U ↦ g' x) = f' := funext fun x ↦ hg'U x x.property
-  have hg' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) g' U := fun x hx ↦
-    (contMDiffAt_subtype_iff (x := ⟨x, hx⟩).1 (hg'f' ▸ hf' ⟨x, hx⟩)).contMDiffWithinAt
+  have hg' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) g' U :=
+    contMDiff_subtype_iff.1 (by rw [hg'f']; exact hf')
   have hY'Δ (x : M) (hx : x ∈ Δ) : Y' x = X x := (hY'X' x (hΔU hx)).trans (hX'Δ _ hx)
   have hg'Δ (x : M) (hx : x ∈ Δ) : g' x = f x := (hg'U x (hΔU hx)).trans (hf'Δ _ hx)
   have hY'N (x : M) (hx : x ∈ N) : Y' x = X x := (hY'X' x (hNU hx)).trans (hX'N _ hx)
@@ -616,12 +615,8 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
   by_cases hωω : ω' = SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω
   · -- The form is already `ω` on `U`: the field and the function steps suffice.
     subst hωω
-    have hY'f' (x : M) (hx : x ∈ Δ) : IsGradientLikeAt g' Y' x := by
-      refine hX'g'.isGradientLikeAt_of_isLocalDiffeomorphAt (Φ := Subtype.val)
-        (y := ⟨x, hΔU hx⟩) (isLocalDiffeomorph_subtype_val _) (.of_forall fun _ ↦ rfl)
-        (.of_forall fun y ↦ ?_)
-      rw [mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe, tangentSpaceOpenEquiv_apply]
-      exact (hY'X' y y.property).symm
+    have hY'f' (x : M) (hx : x ∈ Δ) : IsGradientLikeAt g' Y' x :=
+      hX'g'.isGradientLikeAt_subtypeVal (fun _ ↦ rfl) (fun y ↦ hY'X' y y.property) ⟨x, hΔU hx⟩
     obtain ⟨Xt, ft, hH, hX0, hf0, C, hC, hCU, hCfix, N', hN', hLN', hN'N, hN'fix, hend, himg,
         hreg⟩ :=
       hW.exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet hX' hX'ω'
@@ -723,13 +718,8 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
           contMDiff_subtypeVal (χ.symm.timeSlice 1).contMDiff hcomp]
       exact (SmoothForm.coe_mpullback_subtype_val_apply (U := U)
         (SmoothForm.mpullback (χ.symm.timeSlice 1) (χ.symm.timeSlice 1).contMDiff ω) ⟨x, hxU⟩).symm
-    · obtain ⟨z, rfl⟩ : ∃ z, x = χ₁ z := ⟨χ₁.symm x, (χ₁.apply_symm_apply x).symm⟩
-      rw [← hY'X' _ hxU, Diffeotopy.timeSlice_symm,
-        VectorField.mpullback_apply_eq_iff (χ₁.symm.isInvertible_mfderiv (by simp)), hXz]
-      refine ((VectorField.mpullback_apply_eq_iff (χ₁.isInvertible_mfderiv (by simp)) _ _).2
-        ?_).symm
-      rw [χ₁.symm_apply_apply]
-      exact χ₁.mfderiv_apply_mfderiv_symm_apply (by simp) z _
+    · rw [← hY'X' _ hxU, Diffeotopy.timeSlice_symm, VectorField.mpullback_apply, hXz,
+        ← VectorField.mpullback_apply, VectorField.mpullback_symm_mpullback_apply χ₁ (by simp)]
     · rw [Function.comp_apply, hχ₁symm, hfz, Function.comp_apply, χ₁.apply_symm_apply,
         hg'U x hxU]
   · -- The barrier on `C₀ ∪ C₁`.
@@ -740,12 +730,8 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
     · rw [hs, Function.comp_apply, Diffeotopy.timeSlice_apply]
       refine hHC 1 _ ?_
       by_cases hx₀ : x ∈ C₀
-      · -- `χ_s` maps the complement of `C₀` to itself, so its inverse maps `C₀` into `C₀`.
-        by_contra h
-        have h₀ : χ.symm (s, x) ∉ C₀ := fun h₀ ↦ h (.inl h₀)
-        have := hχC₀ s _ h₀
-        rw [Diffeotopy.apply_symm_apply_mk] at this
-        exact h₀ (this ▸ hx₀)
+      · rw [← Diffeotopy.symm_timeSlice_apply]
+        exact .inl (Diffeotopy.mapsTo_symm_timeSlice_of_forall_notMem hχC₀ s hx₀)
       · rw [χ.symm_apply_eq_self_iff.2 (hχC₀ s x hx₀)]
         exact hx
 
