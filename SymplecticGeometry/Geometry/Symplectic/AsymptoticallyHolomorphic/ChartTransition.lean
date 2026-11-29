@@ -334,8 +334,7 @@ has norm at most `‖J₀‖ + |D.bound 1| * ρ₀` at `w`. -/
 theorem norm_chartPushforward_le_of_mem_ball {k : ℕ} (hk : k₀ ≤ k) (x : M)
     {w : StdSpace ι} (hw : w ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) :
     ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph w‖ ≤
-      ‖stdComplexStructureCLM ι‖ +
-        |D.bound 1| * ρ₀ := by
+      ‖stdComplexStructureCLM ι‖ + |D.bound 1| * ρ₀ := by
   have hk0 : 0 < √k := (Real.sqrt_nonneg _).lt_of_ne fun h ↦ by
     simpa [← h] using pos_of_mem_ball hw
   have ht : (√k)⁻¹ * ‖w‖ ≤ ρ₀ :=
@@ -352,8 +351,7 @@ that depends neither on `k`, nor on `x`, nor on `w`. -/
 theorem norm_associatedBilinFormInChart_le_of_mem_ball {k : ℕ} (hk : k₀ ≤ k) (x : M)
     {w : StdSpace ι} (hw : w ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) :
     ‖D.associatedBilinFormInChart k x w‖ ≤
-      ‖stdComplexStructureCLM ι‖ +
-        |D.bound 1| * ρ₀ :=
+      ‖stdComplexStructureCLM ι‖ + |D.bound 1| * ρ₀ :=
   (D.norm_associatedBilinFormInChart_le k x w).trans
     (D.norm_chartPushforward_le_of_mem_ball hk x hw)
 
@@ -419,8 +417,7 @@ theorem exists_jetNormAt_chartPushforward_le [I.Boundaryless] (r : ℕ) :
     ∃ C : ℝ, ∀ {k : ℕ}, k₀ ≤ k → ∀ (x : M) {z : StdSpace ι}, z ∈ ball 0 (ρ₀ * √k) →
       jetNormAt ℝ r (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) z ≤ C := by
   obtain ⟨C₁, hC₁0, hC₁⟩ := D.exists_jetNormAt_chartPushforward_sub_le r
-  set J₀ : StdSpace ι →L[ℝ] StdSpace ι :=
-    stdComplexStructureCLM ι
+  set J₀ : StdSpace ι →L[ℝ] StdSpace ι := stdComplexStructureCLM ι
   refine ⟨C₁ * (1 + ρ₀) + ‖J₀‖, fun {k} hk x z hz ↦ ?_⟩
   set Jp := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
   have hJc : ContDiffAt ℝ r Jp z :=
@@ -542,8 +539,7 @@ the ball of radius `ρ₀ * √k`, the inverse of `g_{k,x}(w)` has norm at most
 theorem norm_inverse_associatedBilinFormInChart_le_of_mem_ball {k : ℕ} (hk : k₀ ≤ k) (x : M)
     {w : StdSpace ι} (hw : w ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) :
     ‖(D.associatedBilinFormInChart k x w).inverse‖ ≤
-      ‖stdComplexStructureCLM ι‖ +
-        |D.bound 1| * ρ₀ :=
+      ‖stdComplexStructureCLM ι‖ + |D.bound 1| * ρ₀ :=
   (D.norm_inverse_associatedBilinFormInChart_le (D.ball_subset_target hk x hw)).trans
     (D.norm_chartPushforward_le_of_mem_ball hk x hw)
 
