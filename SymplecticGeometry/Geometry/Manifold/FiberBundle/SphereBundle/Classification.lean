@@ -97,6 +97,12 @@ of McDuff–Salamon, Exercise 6.2.4.
 * `SymplecticGeometry.symplecticChernNumber_modEq_verticalChernNumber`: every smooth
   nondegenerate form on the pull-back of the vertical bundle has a first Chern number congruent
   to `verticalChernNumber` modulo `2`, by `symplecticChernNumber_modEq_two`.
+* `SymplecticGeometry.verticalChernNumber_eq_symplecticChernNumber_pushforward_symm`: a smooth
+  family of fibrewise isomorphisms `Ψ` from a bundle `E` onto the pull-back of the vertical bundle
+  computes `verticalChernNumber` on `E`, with the pull-back along `Ψ` of a form positive on the
+  fibres (`symplecticChernNumber_congr`). The proofs of `even_verticalChernNumber_prod`,
+  `verticalChernNumber_modEq_of_diffeomorph` and `verticalChernNumber_fixedPointSection` go
+  through it.
 * `SymplecticGeometry.even_verticalChernNumber_prod`: on the product `S × OnePoint ℂ`, the
   section `x ↦ (x, g x)` of every smooth `g` has even vertical Chern number, since the
   derivatives of `v ↦ (x, v)` identify the pull-back of the vertical bundle with the pull-back
@@ -356,6 +362,53 @@ theorem symplecticChernNumber_modEq_verticalChernNumber (s : S → M)
   exact symplecticChernNumber_modEq_two _ _ G hF
     (((SmoothTwoForm.isNondegenerate_restrictTwoForm_ker_iff hD).2 hτv).pullback _ hs) hβ
 
+/-- **The vertical Chern number read on an isomorphic bundle.** Let `Ψ` be a smooth family of
+fibrewise isomorphisms from a vector bundle `E` over `S` onto the pull-back along `s` of the
+vertical bundle of `proj`, with the bundle structure of any proof `hD` that the vertical spaces form
+a smooth distribution. For every two-form `τ` on `M` whose pull-back along the fibre inclusion of
+each chart `A.trivAt b` over `b` is positive for the complex orientation of `OnePoint ℂ`, the
+vertical Chern number along `s` is the first Chern number of `E`, with any complex model `G`, for
+the pull-back along `Ψ` of the restriction of `τ`. -/
+theorem verticalChernNumber_eq_symplecticChernNumber_pushforward_symm {τ : SmoothTwoForm IM M}
+    (hτ : ∀ b, (complexCurveOrientation ℂ (OnePoint ℂ)).IsPositive
+      (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
+        (hA.contMDiffOn_trivAt_symm b) (A.mem_baseSet_trivAt b)) τ).val)
+    (s : S → M) (hs : ContMDiff (𝓡 2) IM ∞ s)
+    (hD : IsContMDiffDistribution IM ∞ (finrank ℝ EM - finrank ℝ (EuclideanSpace ℝ (Fin 2)))
+      fun x ↦ (mfderiv IM (𝓡 2) proj x).ker)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    {E : S → Type} [∀ x, AddCommGroup (E x)] [∀ x, Module ℝ (E x)]
+    [∀ x, TopologicalSpace (E x)] [∀ x, IsTopologicalAddGroup (E x)]
+    [∀ x, ContinuousSMul ℝ (E x)] [TopologicalSpace (TotalSpace F E)]
+    [FiberBundle F E] [VectorBundle ℝ F E] [ContMDiffVectorBundle ∞ F E (𝓡 2)]
+    (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+    [Fact (finrank ℝ F = 2 * finrank ℂ G)] :
+    letI := hD.fiberBundle; letI := hD.vectorBundle
+    ∀ (Ψ : ∀ x, E x ≃L[ℝ] (((⟨s, hs.continuous⟩ : C(S, M)) : S → M) *ᵖ
+        fun x ↦ (mfderiv IM (𝓡 2) proj x).ker) x)
+      (hΨ : ContMDiff ((𝓡 2).prod 𝓘(ℝ, F))
+        ((𝓡 2).prod 𝓘(ℝ, Fin (finrank ℝ EM - finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ)) ∞
+        (fun v : TotalSpace F E ↦ TotalSpace.mk' _ v.proj (Ψ v.proj v.snd))),
+      verticalChernNumber hA hH s hs =
+        Bundle.symplecticChernNumber
+          (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+          (finrank_euclideanSpace_fin (n := 2)) G
+          ((ContMDiffTwoForm.pushforward Ψ hΨ).symm
+            ((hD.restrictTwoForm τ).pullback (⟨s, hs.continuous⟩ : C(S, M)) hs)) := by
+  let := hD.fiberBundle; let := hD.vectorBundle
+  intro Ψ hΨ
+  have := hD.contMDiffVectorBundle_pullback (f := (⟨s, hs.continuous⟩ : C(S, M))) hs
+  have : Nonempty M := ⟨s (Classical.arbitrary S)⟩
+  have := fact_finrank_vertical_eq hA
+  have hτv := MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive hA hτ
+  have hβ := ((SmoothTwoForm.isNondegenerate_restrictTwoForm_ker_iff hD).2 hτv).pullback
+    (⟨s, hs.continuous⟩ : C(S, M)) hs
+  rw [verticalChernNumber_eq_symplecticChernNumber hA hH hτ,
+    symplecticChernNumber_verticalSymplecticSurfaceBundle hA τ hτv s hs hD (Fin 1 → ℂ)]
+  refine symplecticChernNumber_congr _ _ G (Fin 1 → ℂ) ?_ Ψ hΨ
+    ((ContMDiffTwoForm.pushforward_eq_iff Ψ hΨ).1 (LinearEquiv.apply_symm_apply _ _))
+  rwa [← ContMDiffTwoForm.isNondegenerate_pushforward_iff Ψ hΨ, LinearEquiv.apply_symm_apply]
+
 /-! ### Sections of the product -/
 
 /-- **Sections of the product bundle have even vertical Chern number.** For the product
@@ -379,30 +432,19 @@ theorem even_verticalChernNumber_prod (g : S → OnePoint ℂ) (hg : ContMDiff (
     fun x ↦ mfderivProdMkKerEquiv (𝓡 2) 𝓘(ℝ, ℂ) x (g' x)
   have hΨ : ContMDiff _ _ ∞ _ := contMDiff_mfderivProdMkKerEquiv hD g' hg
   have : Fact (finrank ℝ ℂ = 2 * finrank ℂ ℂ) := ⟨by simp⟩
-  have : Fact (finrank ℝ (Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × ℂ) -
-      finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ) = 2 * finrank ℂ ℂ) := ⟨by simp⟩
-  -- Pull a form on the vertical bundle back to the tangent bundle of `OnePoint ℂ` along `Ψ`.
+  -- Read the number on the tangent bundle of `OnePoint ℂ` along `g`, through `Ψ`.
   obtain ⟨τ, hτ⟩ := exists_isPositive_complexCurveOrientation_mpullback hA
     (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus)
   have hτv := MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive hA hτ
-  let β := (hD.restrictTwoForm τ).pullback σ (contMDiff_id.prodMk hg)
-  have hβ : β.IsNondegenerate :=
-    ((SmoothTwoForm.isNondegenerate_restrictTwoForm_ker_iff hD).2 hτv).pullback _ _
-  let η := (ContMDiffTwoForm.pushforward Ψ hΨ).symm β
-  have hη : η.IsNondegenerate := by
+  have hη : ((ContMDiffTwoForm.pushforward Ψ hΨ).symm
+      ((hD.restrictTwoForm τ).pullback σ (contMDiff_id.prodMk hg))).IsNondegenerate := by
     rw [← ContMDiffTwoForm.isNondegenerate_pushforward_iff Ψ hΨ, LinearEquiv.apply_symm_apply]
-    exact hβ
-  have h := symplecticChernNumber_congr
-    (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
-    (finrank_euclideanSpace_fin (n := 2)) ℂ ℂ hη Ψ hΨ
-    ((ContMDiffTwoForm.pushforward_eq_iff Ψ hΨ).1 (LinearEquiv.apply_symm_apply _ _))
-  rw [verticalChernNumber_eq_symplecticChernNumber hA _ hτ,
-    symplecticChernNumber_verticalSymplecticSurfaceBundle hA τ hτv _ _ hD ℂ]
-  obtain ⟨k, hk⟩ := even_symplecticChernNumber_pullback_tangent Complex.finrank_real_complex ℂ
+    exact ((SmoothTwoForm.isNondegenerate_restrictTwoForm_ker_iff hD).2 hτv).pullback _ _
+  rw [verticalChernNumber_eq_symplecticChernNumber_pushforward_symm hA _ hτ _ _ hD ℂ Ψ hΨ]
+  exact even_symplecticChernNumber_pullback_tangent Complex.finrank_real_complex ℂ
     OnePoint.isSymplectic_fubiniStudyForm.isNondegenerate
     (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
     (finrank_euclideanSpace_fin (n := 2)) g' hg hη
-  exact ⟨k, h.trans hk⟩
 
 section Diffeomorph
 
@@ -436,17 +478,19 @@ theorem verticalChernNumber_modEq_of_diffeomorph (hA' : A'.IsContMDiff ∞ (𝓡
         fun z ↦ (mfderiv IM' (𝓡 2) proj' z).ker) p :=
     Φ.mfderivKerEquiv (𝓡 2) (by simp) h (s p)
   have hΨ := Φ.contMDiff_mfderivKerEquiv (m := ∞) (by simp) h (by simp) hD hD' σ hs
-  have : Nonempty M := ⟨s (Classical.arbitrary S)⟩
+  have := hD'.contMDiffVectorBundle_pullback
+    (f := (⟨Φ ∘ σ, Φ.continuous.comp σ.continuous⟩ : C(S, M'))) (Φ.contMDiff.comp hs)
+  have hΨ' := (TauCeti.contMDiff_hom_bundle_iff fun p ↦ (Ψ p).symm.toContinuousLinearMap).1
+    (contMDiff_hom_bundle_symm Ψ hΨ)
   have : Nonempty M' := ⟨Φ (s (Classical.arbitrary S))⟩
-  have := fact_finrank_vertical_eq hA
   have := fact_finrank_vertical_eq hA'
-  rw [verticalChernNumber_eq_symplecticChernNumber hA hH hτ,
-    symplecticChernNumber_verticalSymplecticSurfaceBundle hA τ hτv s hs hD (Fin 1 → ℂ),
-    ← symplecticChernNumber_congr _ _ _ (Fin 1 → ℂ)
-    (ω₂ := ContMDiffTwoForm.pushforward Ψ hΨ ((hD.restrictTwoForm τ).pullback σ hs)) hω Ψ hΨ
-    ((ContMDiffTwoForm.pushforward_eq_iff Ψ hΨ).1 rfl)]
-  exact (symplecticChernNumber_modEq_verticalChernNumber hA' hH' (Φ ∘ s) (Φ.contMDiff.comp hs)
-    hD' (Fin 1 → ℂ) _ (hω.pushforward Ψ hΨ)).symm
+  rw [verticalChernNumber_eq_symplecticChernNumber_pushforward_symm hA hH hτ s hs hD (Fin 1 → ℂ)
+    (fun p ↦ (Ψ p).symm) hΨ']
+  refine (symplecticChernNumber_modEq_verticalChernNumber hA' hH' (Φ ∘ s) (Φ.contMDiff.comp hs)
+    hD' (Fin 1 → ℂ) _ ?_).symm
+  rw [← ContMDiffTwoForm.isNondegenerate_pushforward_iff (fun p ↦ (Ψ p).symm) hΨ',
+    LinearEquiv.apply_symm_apply]
+  exact hω
 
 end Diffeomorph
 
@@ -773,19 +817,10 @@ theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
   let := hD.fiberBundle; let := hD.vectorBundle
   let σ : C(S, ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))) :=
     ⟨_, hs.continuous⟩
-  have := hD.contMDiffVectorBundle_pullback (f := σ) hs
-  have : Nonempty (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))) :=
-    ⟨σ (Classical.arbitrary S)⟩
-  have := fact_finrank_vertical_eq hA
   have : Fact (finrank ℝ (PowerModel k) = 2 * finrank ℂ (PowerModel k)) :=
     ⟨finrank_real_of_complex _⟩
-  -- A form positive on the fibres, restricted to the vertical bundle along the section.
   obtain ⟨τ, hτ⟩ := exists_isPositive_complexCurveOrientation_mpullback hA hH
-  have hτv := MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive hA hτ
-  let β := (hD.restrictTwoForm τ).pullback σ hs
-  have hβ : β.IsNondegenerate :=
-    ((SmoothTwoForm.isNondegenerate_restrictTwoForm_ker_iff hD).2 hτv).pullback _ hs
-  -- Its pull-back `η` to `PowerBundle P k` along the vertical isomorphisms `Ψ`.
+  -- The vertical isomorphisms `Ψ` from `PowerBundle P k` along the section.
   let Ψ (b : S) : PowerBundle P k b ≃L[ℝ] ((σ : S → _) *ᵖ fun y ↦ (mfderiv ((𝓡 2).prod 𝓘(ℝ, ℂ))
       (𝓡 2) (fun y ↦ ((ManifoldTotalSpace.homeomorph (OnePoint ℂ)
         (AssociatedBundle Circle P (OnePoint ℂ))).symm y).proj) y).ker) b :=
@@ -793,22 +828,18 @@ theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
       (PowerModel.toTangentSpace k z) b
   have hΨ : ContMDiff _ _ ∞ _ := AssociatedBundle.contMDiff_fixedPointVerticalEquiv (n := ∞)
     (m := ∞) (IG := 𝓡 1) (by simp) le_rfl hz _ hL hD
-  let η := (ContMDiffTwoForm.pushforward Ψ hΨ).symm β
-  have hηβ := (ContMDiffTwoForm.pushforward_eq_iff Ψ hΨ).1 (LinearEquiv.apply_symm_apply _ β)
-  have hη : η.IsNondegenerate := by
-    rw [← ContMDiffTwoForm.isNondegenerate_pushforward_iff Ψ hΨ, LinearEquiv.apply_symm_apply]
-    exact hβ
-  -- `η` tames multiplication by `i`.
-  have hJ : η.Tames
+  -- The pull-back of `τ` along `Ψ` tames multiplication by `i`.
+  have hJ : ((ContMDiffTwoForm.pushforward Ψ hΨ).symm
+      ((hD.restrictTwoForm τ).pullback σ hs)).Tames
       (ContMDiffComplexStructure.ofComplexModule (𝓡 2) ⊤ (PowerModel k) (PowerBundle P k)) := by
     rw [ContMDiffTwoForm.tames_def]
     intro b e he
-    rw [ContMDiffComplexStructure.ofComplexModule_apply, ← hηβ,
+    rw [ContMDiffComplexStructure.ofComplexModule_apply,
+      ← (ContMDiffTwoForm.pushforward_eq_iff Ψ hΨ).1 (LinearEquiv.apply_symm_apply _ _),
       ContMDiffTwoForm.bilinFormAt_pullback, IsContMDiffDistribution.bilinFormAt_restrictTwoForm]
     exact PowerBundle.bilinFormAt_fixedPointVerticalEquiv_I_smul_pos hz hL (hτ b) he
-  rw [verticalChernNumber_eq_symplecticChernNumber hA hH hτ,
-    symplecticChernNumber_verticalSymplecticSurfaceBundle hA τ hτv _ hs hD (Fin 1 → ℂ),
-    symplecticChernNumber_congr _ _ (PowerModel k) (Fin 1 → ℂ) hη Ψ hΨ hηβ,
+  rw [verticalChernNumber_eq_symplecticChernNumber_pushforward_symm hA hH hτ _ hs hD
+      (PowerModel k) Ψ hΨ,
     symplecticChernNumber_eq_chernNumber _ _ _ hJ, chernNumber_ofComplexModule,
     PowerBundle.chernNumber_power]
 
