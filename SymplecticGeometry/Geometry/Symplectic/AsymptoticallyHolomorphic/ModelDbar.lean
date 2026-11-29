@@ -49,7 +49,8 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `_const`).
 * `SymplecticGeometry.modelConnection_mul`, `SymplecticGeometry.flatDbarWith_mul`,
   `SymplecticGeometry.flatDelWith_mul`, `SymplecticGeometry.modelDbarWith_mul`: the Leibniz
-  rules, `∂̄ (f g) = f ∂̄ g + g ∂̄_flat f` for the model `∂̄`.
+  rules, `∂̄ (f g) = f ∂̄ g + g ∂̄_flat f` for the model `∂̄`; and
+  `SymplecticGeometry.flatDelWith_inv`, `∂ (1 / f) = -∂f / f ^ 2` where `f` does not vanish.
 * `SymplecticGeometry.contDiffAt_modelConnection`, `SymplecticGeometry.contDiffAt_flatDbarWith`,
   `SymplecticGeometry.contDiffAt_modelDbarWith`: where `f` is `C^(n + 1)` and `J` is `C^n`, all
   three are `C^n`, and so are the flat and the model `∂`
@@ -223,14 +224,12 @@ theorem exists_jetNormAt_modelConnection_le (r : ℕ) :
   have hRjet := jetNormAt_bilinear_le R Ω.contDiff.contDiffAt hIc
   have hd : jetNormAt ℝ r (fderiv ℝ g) z ≤ J1 :=
     (le_add_of_nonneg_left (norm_nonneg (g z))).trans_eq (jetNormAt_succ r g z).symm
-  have hadd := jetNormAt_add_le (hs'.fderiv_right le_rfl)
-    ((R.contDiff.contDiffAt.comp z Ω.contDiff.contDiffAt).clm_apply hIc).neg
-  have hL : modelConnection g = fderiv ℝ g + -fun w ↦ R (Ω w) (Complex.I * g w) := by
+  have hL : modelConnection g = fderiv ℝ g - fun w ↦ R (Ω w) (Complex.I * g w) := by
     funext w
-    simp only [modelConnection_eq, Pi.add_apply, Pi.neg_apply, sub_eq_add_neg, Ω, R, smul_apply]
+    simp only [modelConnection_eq, Pi.sub_apply, Ω, R, smul_apply]
   rw [hL]
-  refine (hadd.trans_eq (congrArg _
-    (jetNormAt_neg r (fun w ↦ R (Ω w) (Complex.I * g w)) z))).trans ?_
+  refine (jetNormAt_sub_le (hs'.fderiv_right le_rfl)
+    ((R.contDiff.contDiffAt.comp z Ω.contDiff.contDiffAt).clm_apply hIc)).trans ?_
   have : 0 ≤ ‖R‖ := ContinuousLinearMap.opNorm_nonneg R
   have : 0 ≤ ‖Ω‖ := Ω.opNorm_nonneg
   have : 0 ≤ jetNormAt ℝ r Ω z := jetNormAt_nonneg _ _ _
@@ -403,6 +402,23 @@ theorem flatDelWith_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
     (h : f =ᶠ[𝓝 z] g) : flatDelWith J f =ᶠ[𝓝 z] flatDelWith J g :=
   h.eventually_nhds.mono fun _ hw ↦ flatDelWith_congr_of_eventuallyEq hw
 
+/-- The flat `∂` of the inverse: at a point `z` where `f` is differentiable and nonzero, the flat
+`∂` of `y ↦ (f y)⁻¹` at `z` is `-(f z)⁻¹ ^ 2` times the flat `∂` of `f`. -/
+theorem flatDelWith_inv {f : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
+    (h0 : f z ≠ 0) :
+    flatDelWith J (fun y ↦ (f y)⁻¹) z = -((f z)⁻¹ ^ 2) • flatDelWith J f z := by
+  -- Differentiate `f * f⁻¹`, which is `1` near `z`.
+  have hev : (fun y ↦ f y * (f y)⁻¹) =ᶠ[𝓝 z] fun _ ↦ 1 :=
+    (hf.continuousAt.eventually_ne h0).mono fun y hy ↦ mul_inv_cancel₀ hy
+  have h := flatDelWith_mul (J := J) hf (hf.fun_inv h0)
+  rw [flatDelWith_congr_of_eventuallyEq hev, flatDelWith_const] at h
+  ext v
+  have hv := congrArg (fun L : StdSpace ι →L[ℝ] ℂ ↦ L v) h
+  simp only [zero_apply, add_apply, smul_apply, smul_eq_mul] at hv
+  simp only [smul_apply, smul_eq_mul]
+  have ha : (f z)⁻¹ * f z = 1 := inv_mul_cancel₀ h0
+  linear_combination (-(f z)⁻¹) * hv - flatDelWith J (fun y ↦ (f y)⁻¹) z v * ha
+
 /-- The flat `∂` of `f` is `C^n` at a point where `f` is `C^(n + 1)` and `J` is `C^n`. -/
 theorem contDiffAt_flatDelWith {n : ℕ∞} {f : StdSpace ι → ℂ} {z : StdSpace ι}
     (hJ : ContDiffAt ℝ n J z) (hf : ContDiffAt ℝ (n + 1) f z) :
@@ -474,6 +490,17 @@ theorem modelDbarWith_apply (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace 
   simp only [modelDbarWith_def, complexAntilinearPartContinuousLinearMap_apply_apply,
     TauCeti.complexAntilinearPart_apply, coe_coe, ContinuousLinearEquiv.coe_coe,
     Complex.smulIEquiv_apply, smul_eq_mul]
+
+/-- As a real-linear map, the model `∂̄` of `f` at `z` for `J` is Tau Ceti's complex-antilinear
+part `TauCeti.complexAntilinearPart` of the model connection of `f` at `z`, for `J z` and
+multiplication by `i`. -/
+theorem toLinearMap_modelDbarWith (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    (modelDbarWith J f z : StdSpace ι →ₗ[ℝ] ℂ) =
+      complexAntilinearPart (J z : StdSpace ι →ₗ[ℝ] StdSpace ι)
+        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+        (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
+  rw [modelDbarWith_def, toLinearMap_complexAntilinearPartContinuousLinearMap_smulIEquiv_apply]
 
 /-- **Change of structure in the model `∂̄`.** For two fields `J` and `J'` of real-linear
 endomorphisms of `StdSpace ι`, the model `∂̄` of `f` for `J` at `z` is that for `J'` plus
@@ -608,8 +635,7 @@ theorem toLinearMap_modelDelWith (J : StdSpace ι → StdSpace ι →L[ℝ] StdS
       complexLinearPart (J z : StdSpace ι →ₗ[ℝ] StdSpace ι)
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
-  rw [modelDelWith_def, toLinearMap_complexLinearPartContinuousLinearMap_apply,
-    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+  rw [modelDelWith_def, toLinearMap_complexLinearPartContinuousLinearMap_smulIEquiv_apply]
 
 theorem modelDelWith_apply (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ)
     (z v : StdSpace ι) :
