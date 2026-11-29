@@ -11,7 +11,6 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FrameChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
-import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -207,11 +206,9 @@ theorem delReading_eq_frameChange_smul_comp (hα : IsCircleConnectionForm α) {k
     (D.connectionReading k x s (D.chartTransition k x y w) : StdSpace ι →ₗ[ℝ] ℂ))
     (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
   rw [delReading_apply, D.connectionReading_eq_frameChange_smul_comp hα hk hw hs,
-    PiLp.toLp_apply, modelDelWith_def, ← connectionReading_def,
-    complexLinearPartContinuousLinearMap_apply_apply,
-    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule, ContinuousLinearMap.toLinearMap_smul,
-    complexLinearPart_complex_smul, LinearMap.smul_apply, ContinuousLinearMap.toLinearMap_comp, h,
-    smul_eq_mul, LinearMap.comp_apply, ContinuousLinearMap.coe_coe]
+    PiLp.toLp_apply, ← ContinuousLinearMap.coe_coe (modelDelWith _ _ _), toLinearMap_modelDelWith,
+    ← connectionReading_def]
+  simp_all
 
 /-- Let `α` be a connection form, `k ≥ k₀`, `τ` the transition from the chart centred at `y` to
 the chart centred at `x`, and `w` a point of `D.chartTransitionDomain k x y`. For a section `s` of
