@@ -167,10 +167,7 @@ theorem IsLiouvilleVectorField.mpullback_inclusion {U U₀ : TopologicalSpace.Op
   have h' := hXσ.mpullback (contMDiff_inclusion h) hX (Y := Y)
     ((Manifold.contMDiff_tangentBundle_comp_inclusion h hX).mdifferentiable one_ne_zero)
     fun x ↦ Manifold.mfderiv_inclusion_apply h x _
-  have hval : (Subtype.val : U → M) ∘ TopologicalSpace.Opens.inclusion h = Subtype.val :=
-    Set.val_comp_inclusion h
-  rwa [SmoothForm.mpullback_mpullback,
-    SmoothForm.mpullback_congr _ contMDiff_subtypeVal hval] at h'
+  rwa [SmoothForm.mpullback_inclusion_mpullback_subtypeVal] at h'
 
 section Linearization
 
