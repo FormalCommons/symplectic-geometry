@@ -167,7 +167,10 @@ from `PartialDiffeomorph.ofReal_le_mul_riemannianEDist_of_notMem`). So every `y`
   `ρ₁ ≤ ρ₀` is a comparison radius for every `k ≥ k₀` and every point.
 * `SymplecticGeometry.RescaledUnitaryCharts.sqrt_eval₂_apply_le`: hence
   `√(σ(v, J v)) ≤ (2π k)^(-1/2) (1 + max (bound 1) 0 * ‖z‖ / √k) ‖u‖` on the ball of radius
-  `ρ₀ * √k`.
+  `ρ₀ * √k`; `SymplecticGeometry.RescaledUnitaryCharts.sqrt_eval₂_mfderiv_chart_symm_apply_le`
+  is the same bound for the image of `u` under the derivative of the inverse chart, and
+  `SymplecticGeometry.RescaledUnitaryCharts.norm_chartPushforward_sub_le` bounds `J_z - J₀` by
+  `max (bound 1) 0 * ‖z‖ / √k`.
 * `SymplecticGeometry.RescaledUnitaryCharts.mul_norm_mfderiv_symm_le` and
   `SymplecticGeometry.RescaledUnitaryCharts.norm_mvfderiv_le_mul`: for the metric `g_J` and a
   comparison radius `ρ₁` for `D.chart k x` (with `ρ₁ ≤ ρ₀` for the first), on the
@@ -943,6 +946,38 @@ theorem sqrt_eval₂_apply_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {y : M}
         rw [← mul_assoc, hsq, one_mul]
     _ ≤ p ^ 2 * ((1 + t) ^ 2 * ‖u‖ ^ 2) := by gcongr
     _ = (p * ((1 + t) * ‖u‖)) ^ 2 := by ring
+
+/-- On the ball of radius `ρ₀ * √k`, the structure `J_z` pushed forward by the chart centred at
+`x` differs from the standard structure `J₀` by at most `C ‖z‖ / √k` in operator norm, for
+`C = max (D.bound 1) 0`. -/
+theorem norm_chartPushforward_sub_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {z : StdSpace ι}
+    (hz : z ∈ ball 0 (ρ₀ * √k)) :
+    ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
+        LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ ≤
+      max (D.bound 1) 0 * ‖z‖ / √k := by
+  refine (D.jStruct_sub_le hk x z hz).trans ?_
+  simp only [div_eq_mul_inv, mul_right_comm _ (√(k : ℝ))⁻¹]
+  gcongr
+  exact le_max_left _ _
+
+/-- **The derivative of the inverse chart.** For `z` in the ball of radius `ρ₀ * √k` and `Φ` the
+derivative at `z` of the inverse of the chart centred at `x`, the square root of `σ(Φ u, J Φ u)`
+at `(D.chart k x).symm z` is at most `(2π k)^(-1/2) (1 + C ‖z‖ / √k) ‖u‖`, for
+`C = max (D.bound 1) 0`. -/
+theorem sqrt_eval₂_mfderiv_chart_symm_apply_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {z : StdSpace ι}
+    (hz : z ∈ ball 0 (ρ₀ * √k)) (u : StdSpace ι) :
+    √(σ.eval₂ ((D.chart k x).symm z) (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u)
+        (J ((D.chart k x).symm z) (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u))) ≤
+      (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ((1 + max (D.bound 1) 0 * ‖z‖ / √k) * ‖u‖) := by
+  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz
+  have hy : D.chart k x ((D.chart k x).symm z) = z := (D.chart k x).right_inv hzt
+  have hu : mvfderiv I (D.chart k x) ((D.chart k x).symm z)
+      (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u) = u := by
+    rw [mvfderiv_apply_eq_mfderiv_apply]
+    exact (D.chart k x).mfderiv_apply_mfderiv_symm_apply (by simp) hzt u
+  have h := D.sqrt_eval₂_apply_le hk x ((D.chart k x).map_target hzt) (by rw [hy]; exact hz)
+    (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u)
+  rwa [hu, hy] at h
 
 /-- `D.IsComparisonRadius k x ρ₁` says that on the ball of radius `ρ₁ * √k` the quadratic form
 `2π k σ(v, J v)` is comparable with the square of the norm in the chart `D.chart k x`: for every
