@@ -211,11 +211,9 @@ from `PartialDiffeomorph.ofReal_le_mul_riemannianEDist_of_notMem`). So every `y`
 * `SymplecticGeometry.RescaledUnitaryCharts.mem_source_and_norm_le_of_rescaledEDist_le`: a point
   at rescaled distance at most `r` from `y`, with `0 ≤ r < ρ₁ * √k / √2`, lies in the source of
   `D.chart k y`, and its image has norm at most `√2 * r`.
-* `RescaledUnitaryCharts.eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt`: for every `c`
-  and all large `k`, a point `b` at extended rescaled distance less than `c` from `a` is the
-  image of some `z` with `‖z‖ ≤ √2 * d_k(a, b)` under the inverse of the chart centred at `a`;
-  `RescaledUnitaryCharts.eventually_exists_norm_le_symm_eq_of_rescaledDist_lt` is its form for
-  the real distance on a preconnected manifold.
+* `RescaledUnitaryCharts.eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt`, and its form
+  `…_rescaledDist_lt` for the real distance on a preconnected `M`: for every `c` and large `k`,
+  if `d_k(a, b) < c` then `b = (D.chart k a).symm z` for some `z` with `‖z‖ ≤ √2 * d_k(a, b)`.
 
 ## References
 
@@ -1454,11 +1452,9 @@ theorem mem_source_and_norm_le_of_rescaledEDist_le [T2Space M]
     _ ≤ √2 * r := by gcongr
 
 /-- **Points at bounded extended rescaled distance, read in the chart centred at one of them.**
-Let `M` be Hausdorff, with a Riemannian metric whose inner product is `⟪u, w⟫ = σ(u, J w)`, and
-let `ρ₀ > 0`. For every `c` and all large `k`, any two points `a`, `b` whose extended rescaled
-distance `d_k(a, b) = √(2π k) · d_{g_J}(a, b)` is less than `c` satisfy
-`b = (D.chart k a).symm z` for some `z` with `‖z‖ ≤ √2 * d_k(a, b)`, so in particular
-`‖z‖ < √2 * c`. -/
+Let `M` be Hausdorff, with metric `⟪u, w⟫ = σ(u, J w)`, and `ρ₀ > 0`. For every `c` and all large
+`k`, if the extended rescaled distance `d_k(a, b) = √(2π k) · d_{g_J}(a, b)` is less than `c`,
+then `b = (D.chart k a).symm z` for some `z` with `‖z‖ ≤ √2 * d_k(a, b)`, so `‖z‖ < √2 * c`. -/
 theorem eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt [T2Space M]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hρ₀ : 0 < ρ₀) (c : ℝ) :
@@ -1467,7 +1463,6 @@ theorem eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt [T2Space M]
   obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
   filter_upwards [Real.eventually_lt_mul_sqrt (√2 * c) hρ₁, Filter.eventually_ge_atTop k₀]
     with k hkc hk a b hab
-  -- The strict bound makes the extended distance finite, so it is the real one.
   have hofReal : ENNReal.ofReal (rescaledDist I k a b) = rescaledEDist I k a b := by
     rw [rescaledDist_def, ENNReal.ofReal_toReal (ne_top_of_lt hab)]
   have hrρ : rescaledDist I k a b < (√2)⁻¹ * (ρ₁ * √k) := by
@@ -1479,22 +1474,18 @@ theorem eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt [T2Space M]
     (rescaledDist_nonneg I k a b) hrρ (by rw [hofReal, rescaledEDist_comm])
   exact ⟨D.chart k a b, hb, (D.chart k a).left_inv hbs⟩
 
-/-- **Points at bounded rescaled distance, read in the chart centred at one of them.** Let `M` be
-Hausdorff and preconnected, with a Riemannian metric whose inner product is
-`⟪u, w⟫ = σ(u, J w)`, and let `ρ₀ > 0`. For every `c` and all large `k`, any two points `a`, `b`
-with `d_k(a, b) < c`, for `d_k = √(2π k) · d_{g_J}`, satisfy `b = (D.chart k a).symm z` for some
-`z` with `‖z‖ ≤ √2 * d_k(a, b)`, so in particular `‖z‖ < √2 * c`. -/
+/-- **Points at bounded rescaled distance, read in the chart centred at one of them.** The form
+of `eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt` for the real rescaled distance
+`d_k = √(2π k) · d_{g_J}`, on a Hausdorff and preconnected `M`. -/
 theorem eventually_exists_norm_le_symm_eq_of_rescaledDist_lt [T2Space M] [PreconnectedSpace M]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hρ₀ : 0 < ρ₀) (c : ℝ) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ a b : M, rescaledDist I k a b < c →
       ∃ z, ‖z‖ ≤ √2 * rescaledDist I k a b ∧ (D.chart k a).symm z = b := by
-  filter_upwards [D.eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt hg hρ₀ c]
-    with k h a b hab
-  exact h a b (by
-    rwa [← ofReal_rescaledDist,
-      ENNReal.ofReal_lt_ofReal_iff_of_nonneg (rescaledDist_nonneg I k a b)])
+  filter_upwards [D.eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt hg hρ₀ c] with k h a b hab
+  exact h a b (by rwa [← ofReal_rescaledDist,
+    ENNReal.ofReal_lt_ofReal_iff_of_nonneg (rescaledDist_nonneg I k a b)])
 
 end RiemannianEDist
 
