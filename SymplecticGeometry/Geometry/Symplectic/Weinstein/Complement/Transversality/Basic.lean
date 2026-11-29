@@ -13,7 +13,6 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
-import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
 
@@ -407,9 +406,7 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
   set f := D.reading k x s
   set ℓ := modelDelWith Jy f
   set J₀ := stdComplexStructureCLM ι
-  have h0t : (0 : StdSpace ι) ∈ (D.chart k x).target := by
-    rw [← D.apply_self hk x]
-    exact (D.chart k x).map_source (D.mem_source hk x)
+  have h0t := D.zero_mem_chart_target hk x
   have h0b : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := by
     have : (0 : ℝ) < k := by positivity
     exact mem_ball_self (by positivity)
@@ -421,17 +418,10 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
   -- On the target of the chart, `ℓ p` is complex linear for `Jy p`, which squares to `-1`.
   have hlin : (fun p ↦ (ℓ p).comp (Jy p)) =ᶠ[𝓝 0] Complex.I • ℓ := by
     filter_upwards [(D.chart k x).open_target.mem_nhds h0t] with p hp
-    ext v
-    have hJJ : Jy p ∘L Jy p = -1 := by
-      rw [← ContinuousLinearMap.mul_def]
-      exact J.chartPushforward_mul_self (D.chart k x) hp
-    have h := LinearMap.congr_fun (isComplexLinear_iff.1 <|
-      isComplexLinear_complexLinearPartContinuousLinearMap hJJ
-        (Complex.smulIEquiv_comp_smulIEquiv ℂ) (modelConnection f p)) v
-    simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
-      ContinuousLinearEquiv.coe_coe, Complex.smulIEquiv_apply, ← modelDelWith_def] at h
-    rw [ContinuousLinearMap.comp_apply, Pi.smul_apply, smul_apply]
-    exact h
+    rw [Pi.smul_apply]
+    refine modelDelWith_comp_eq_I_smul ?_ f
+    rw [← ContinuousLinearMap.mul_def]
+    exact J.chartPushforward_mul_self (D.chart k x) hp
   -- Differentiating at `0` in the direction `b`, where `Jy 0 = J₀`.
   have hder : fderiv ℝ (fun p ↦ (ℓ p).comp (Jy p)) 0 b = fderiv ℝ (Complex.I • ℓ) 0 b := by
     rw [hlin.fderiv_eq]
@@ -443,10 +433,8 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
   have hdiff : L ∘L J₀ - Complex.I • L = -((ℓ 0).comp (fderiv ℝ Jy 0 b)) := by
     rw [← hder]
     abel
-  have hJ₀ : J₀ ∘L J₀ = -1 := by
-    rw [← ContinuousLinearMap.mul_def]
-    exact stdComplexStructureCLM_mul_self
-  have hmain := mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add hJ₀ L
+  have hmain := mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add
+    stdComplexStructureCLM_comp_self L
   rw [sub_self, norm_zero, sub_zero, one_mul] at hmain
   -- The vector `(L e_i)ᵢ` is the derivative of the reading of `∂ s` in the direction `b`.
   have hvec : (WithLp.toLp 2 fun i ↦ L (complexToRealEuclideanIsometry ι
@@ -454,8 +442,7 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
     rw [delReading_def, ((stdFrameCoords ι).hasFDerivAt.comp 0 hℓd.hasFDerivAt).fderiv,
       ContinuousLinearMap.comp_apply, stdFrameCoords_apply]
   have hJ' : ‖fderiv ℝ Jy 0‖ ≤ B := by
-    rw [← norm_iteratedFDeriv_one]
-    refine (D.iteratedFDeriv_jStruct_le hk one_ne_zero x 0 h0b).trans ?_
+    refine (D.norm_fderiv_chartPushforward_le hk x h0b).trans ?_
     calc D.bound 1 * (√k)⁻¹ ≤ |D.bound 1| * (√k)⁻¹ := by gcongr; exact le_abs_self _
       _ ≤ |D.bound 1| * 1 := by gcongr; exact Real.inv_sqrt_natCast_le_one k
       _ = B := mul_one _
