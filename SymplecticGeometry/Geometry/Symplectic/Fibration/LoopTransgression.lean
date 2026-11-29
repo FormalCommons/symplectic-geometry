@@ -394,30 +394,21 @@ theorem transgressionForm_wedge_mpullback_apply [IsManifold IB 1 B]
     (hΦ.transgressionForm (SmoothForm.wedge (SmoothForm.mpullback proj hproj b) α)).val v w =
       ∫ t in (0 : ℝ)..1, b.val (γ t) (fun _ ↦ Manifold.curveVelocity IB γ t) *
         mpullback IF IM (fun u ↦ Φ (t, u)) α.val v w := by
-  set η : SmoothForm IM M ℝ 2 := SmoothForm.wedge (SmoothForm.mpullback proj hproj b) α
-  have hβ := (SmoothForm.mpullback _ hΦ.contMDiff_cylinder η).isSmoothForm
-  rw [SmoothForm.coe_mpullback] at hβ
-  rw [coe_transgressionForm]
-  refine (homotopyOperator_apply_apply (hβ.of_le (by simp)) v w).trans
-    (intervalIntegral.integral_congr fun s hs ↦ ?_)
-  set t := projIcc 0 1 zero_le_one s
-  have ht : (t : ℝ) = s := by
-    rw [uIcc_of_le zero_le_one] at hs
-    simp only [t, projIcc_of_mem _ hs]
-  rw [← ht]
-  have hΦd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v) :=
+  rw [hΦ.transgressionForm_apply]
+  refine intervalIntegral.integral_congr fun t _ ↦ ?_
+  have hΦd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IM Φ (t, v) :=
     hΦ.contMDiff.mdifferentiableAt (by simp)
-  -- The derivatives of the cylinder map on the unit time vector and on `(w 0, 0)`.
-  have hargs := hΦd.mfderiv_comp_swap_subtypeVal_Icc_vecCons w
-  set P := mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ ((t : ℝ), v)
-  set S := mfderiv IF IM (fun u ↦ Φ ((t : ℝ), u)) v
+  set P := mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ (t, v)
+  set S := mfderiv IF IM (fun u ↦ Φ (t, u)) v
+  -- `Φ` is `Function.uncurry (Function.curry Φ)` by definition.
+  have hS : P (0, w 0) = S (w 0) :=
+    hΦd.mfderiv_uncurry_apply_zero_mk (f := Function.curry Φ) (w 0)
   -- The velocity of `γ` is the derivative of `proj` on the time derivative of `Φ`.
-  have hγ' : Manifold.curveVelocity IB γ t =
-      mfderiv IM IB proj (Φ ((t : ℝ), v)) (P (1, 0)) := by
+  have hγ' : Manifold.curveVelocity IB γ t = mfderiv IM IB proj (Φ (t, v)) (P (1, 0)) := by
     rw [hΦ.eq_proj_comp v, Manifold.curveVelocity_map (hproj.mdifferentiableAt (by simp)) ?_]
     · exact congrArg _ (MDifferentiableAt.curveVelocity_eq_mfderiv_uncurry_apply_mk_zero
         (f := Function.curry Φ) (g := id) hΦd (hasDerivAt_id _))
-    · exact hΦd.comp (t : ℝ) (mdifferentiableAt_id.prodMk mdifferentiableAt_const)
+    · exact hΦd.comp t (mdifferentiableAt_id.prodMk mdifferentiableAt_const)
   have hw : (fun i ↦ S (w i)) = ![S (w 0)] := by
     funext i
     rw [Fin.fin_one_eq_zero i]
@@ -426,14 +417,12 @@ theorem transgressionForm_wedge_mpullback_apply [IsManifold IB 1 B]
     rfl
   -- `proj^* b` vanishes on the vertical vector `S (w 0)`, and pairs with `P (1, 0)` to give
   -- `b` on the velocity of `γ`.
-  rw [mpullback_apply, hargs, hw, SmoothForm.coe_wedge, RoughForm.wedge_apply_one_one,
+  rw [hS, SmoothForm.coe_wedge, RoughForm.wedge_apply_one_one,
     (SmoothForm.isSemibasic_mpullback hproj b).apply_eq_zero _ ![S (w 0)] 0
       (hΦ.mfderiv_proj_mfderiv_slice t v (w 0)), zero_mul, sub_zero,
     SmoothForm.coe_mpullback, mpullback_apply, mpullback_apply, hγ']
-  -- Reduce the projections `(v, t).1` and `(v, t).2` of the base point.
-  dsimp only
-  have e1 : (fun i : Fin 1 ↦ mfderiv IM IB proj (Φ ((t : ℝ), v)) (![P (1, 0)] i)) =
-      fun _ ↦ mfderiv IM IB proj (Φ ((t : ℝ), v)) (P (1, 0)) :=
+  have e1 : (fun i : Fin 1 ↦ mfderiv IM IB proj (Φ (t, v)) (![P (1, 0)] i)) =
+      fun _ ↦ mfderiv IM IB proj (Φ (t, v)) (P (1, 0)) :=
     -- The entries of the vectors reduce by definition; their evaluation lemmas do not rewrite,
     -- since the vectors live in tangent-space type synonyms.
     funext fun i ↦ by rw [Fin.fin_one_eq_zero i]; rfl

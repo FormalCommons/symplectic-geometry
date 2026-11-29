@@ -646,10 +646,10 @@ theorem add_le_cylinderCurve_of_monotoneOn {w_Q w R₀ R : ℝ} (hw_Q : 0 < w_Q)
     (hQ : g R + w ≤ c u + Q R + w_Q / 2) (hR : R₀ ≤ R) :
     g R + w ≤ cylinderCurve w_Q c V Q P u R := by
   rw [cylinderCurve_eq_of_step_eq_zero hw_Q c hV]
-  have h₁ := min_sub_le_smoothedMin hw_Q (Q R + w_Q) (P u R)
   have h₂ : c u + P u R₀ - g R₀ ≤ c u + P u R - g R :=
     hmono (mem_Ici.2 le_rfl) (mem_Ici.2 hR) hR
-  rcases min_cases (Q R + w_Q) (P u R) with h | h <;> linarith [hQ, h.1]
+  linarith [le_smoothedMin_of_add_le (c := g R + w - c u) hw_Q (a := Q R + w_Q) (b := P u R)
+    (by linarith) (by linarith)]
 
 /-- **The gap to a gentler curve grows past the bend.** Let `P` be differentiable with slope
 `7 / 4` on `[a, ∞)`, and `S` differentiable with nonnegative slope, at least `M₀ - 7 / 4` on

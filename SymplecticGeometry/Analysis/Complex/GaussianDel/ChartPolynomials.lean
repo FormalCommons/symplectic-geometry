@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.BadParameters
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.ChartVariables
 public import Mathlib.Algebra.MvPolynomial.CommRing
+import SymplecticGeometry.Algebra.MvPolynomial.Degrees
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import TauCeti.Algebra.MvPolynomial.Degrees
 
 /-!
@@ -74,15 +76,13 @@ theorem totalDegree_readZ_X_le (j : σ) :
     (readZ (X : BadParameterChartVar k → MvPolynomial (BadParameterChartVar k) ℂ) j).totalDegree
       ≤ 1 := by
   rw [readZ_apply]
-  exact (totalDegree_add _ _).trans <| max_le (TauCeti.totalDegree_X_le _)
-      ((totalDegree_smul_le _ _).trans (TauCeti.totalDegree_X_le _))
+  exact totalDegree_X_add_smul_X_le _ _ _
 
 theorem totalDegree_readZbar_X_le (j : σ) :
     (readZbar (X : BadParameterChartVar k → MvPolynomial (BadParameterChartVar k) ℂ)
       j).totalDegree ≤ 1 := by
-  rw [readZbar_apply, sub_eq_add_neg, ← neg_smul]
-  exact (totalDegree_add _ _).trans <| max_le (TauCeti.totalDegree_X_le _)
-      ((totalDegree_smul_le _ _).trans (TauCeti.totalDegree_X_le _))
+  rw [readZbar_apply]
+  exact totalDegree_X_sub_smul_X_le _ _ _
 
 @[simp]
 theorem aeval_readZ_X (y : BadParameterChartVar k → R) (j : σ) :
@@ -106,17 +106,15 @@ theorem totalDegree_readU_X_le (j : σ) :
   by_cases h : j = k
   · subst h; simp
   · rw [readU_of_ne _ h]
-    exact (totalDegree_add _ _).trans <| max_le (TauCeti.totalDegree_X_le _)
-      ((totalDegree_smul_le _ _).trans (TauCeti.totalDegree_X_le _))
+    exact totalDegree_X_add_smul_X_le _ _ _
 
 theorem totalDegree_readUbar_X_le (j : σ) :
     (readUbar (X : BadParameterChartVar k → MvPolynomial (BadParameterChartVar k) ℂ)
       j).totalDegree ≤ 1 := by
   by_cases h : j = k
   · subst h; simp
-  · rw [readUbar_of_ne _ h, sub_eq_add_neg, ← neg_smul]
-    exact (totalDegree_add _ _).trans <| max_le (TauCeti.totalDegree_X_le _)
-      ((totalDegree_smul_le _ _).trans (TauCeti.totalDegree_X_le _))
+  · rw [readUbar_of_ne _ h]
+    exact totalDegree_X_sub_smul_X_le _ _ _
 
 theorem totalDegree_readW_X_le (e : Sym2 σ) :
     (readW (X : BadParameterChartVar k → MvPolynomial (BadParameterChartVar k) ℂ) e).totalDegree
@@ -124,8 +122,7 @@ theorem totalDegree_readW_X_le (e : Sym2 σ) :
   by_cases h : k ∈ e
   · simp [readW_of_mem _ h]
   · rw [readW_of_notMem _ h]
-    exact (totalDegree_add _ _).trans <| max_le (TauCeti.totalDegree_X_le _)
-      ((totalDegree_smul_le _ _).trans (TauCeti.totalDegree_X_le _))
+    exact totalDegree_X_add_smul_X_le _ _ _
 
 @[simp]
 theorem aeval_readU_X (y : BadParameterChartVar k → R) (j : σ) :
@@ -219,17 +216,9 @@ theorem aeval_polyCircleNum (y : BadParameterChartVar k → ℂ) (s : ℂ) :
 
 theorem aeval_polyOneSubMulNormSq [Fintype σ] (x : BadParameterChartVar k → ℝ) (c : ℝ) :
     aeval (fun i ↦ (x i : ℂ)) (polyOneSubMulNormSq c) = 1 - c * ‖pointZ x‖ ^ 2 := by
-  have h : ∑ j, pointZ x j * conj (pointZ x j) = (‖pointZ x‖ : ℂ) ^ 2 := by
-    rw [← Complex.ofReal_pow, EuclideanSpace.norm_sq_eq]
-    push_cast
-    refine Fintype.sum_congr _ _ fun j ↦ ?_
-    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
-    push_cast
-    -- The two norms differ only in the type of the coordinate, `ℂ` or `(fun _ ↦ ℂ) j`.
-    rfl
   simp only [polyOneSubMulNormSq_def, map_sub, map_one, map_mul, map_sum, aeval_C,
     Algebra.algebraMap_self, RingHom.id_apply, aeval_readZ_X, aeval_readZbar_X, ← pointZ_apply,
-    readZbar_ofReal, h]
+    readZbar_ofReal, EuclideanSpace.sum_mul_conj_self_eq_norm_sq]
 
 /-- At a real point, `T = 1 + t²` does not vanish. -/
 theorem aeval_polyOneAddSqT_ne_zero (x : BadParameterChartVar k → ℝ) :
