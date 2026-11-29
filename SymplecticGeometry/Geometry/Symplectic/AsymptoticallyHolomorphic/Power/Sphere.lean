@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.P
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.GroupTheory.GroupAction.Hom
 
 /-!
 # The connection form on the unit circle bundle of a power of a principal circle bundle
@@ -40,6 +41,13 @@ form, the last term is smooth by `contMDiffAt_connectionCovector`, so the form i
 smooth (`PowerBundle.isSmoothForm_sphereConnectionFormAt`): this is
 `PowerBundle.sphereConnectionForm hα k`.
 
+The right action of `z : Circle` on frames fixes the base point and multiplies the unit vector of
+a frame by `z` (`TauCeti.OrthonormalFrameBundle.Fiber.frame_op_circle_smul_apply`). In the local
+formula above, it rotates `(a, b)` by the angle of `z` and leaves the last term unchanged, so the
+form is invariant under the action, for every real one-form `α`
+(`PowerBundle.sphereConnectionFormAt_op_smul_apply_mfderiv`,
+`PowerBundle.mpullback_op_smul_sphereConnectionForm`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PowerBundle.sphereConnectionFormAt`: the one-form `ξ ↦ ⟪i φ 1, D_k V ξ⟫`
@@ -63,7 +71,7 @@ public section
 
 noncomputable section
 
-open Bundle Set Manifold TauCeti TauCeti.Manifold OrthonormalFrameBundle
+open Bundle Set Manifold MulOpposite TauCeti TauCeti.Manifold OrthonormalFrameBundle
 open scoped Manifold ContDiff InnerProductSpace Topology
 
 namespace SymplecticGeometry
@@ -367,6 +375,116 @@ theorem mpullback_sphereConnectionForm_apply (hα : IsCircleConnectionForm α)
   congr 1
   funext i
   rw [Subsingleton.elim i 0, Matrix.cons_val_zero, Matrix.cons_val_zero]
+
+variable (α) in
+/-- **The form `sphereConnectionFormAt α k` is invariant under the circle action**, for every
+real one-form `α`: for `z : Circle`, its value at the frame `op z • φ` on the image of `ξ` under
+the differential of `ψ ↦ op z • ψ` is its value at `φ` on `ξ`. -/
+theorem sphereConnectionFormAt_op_smul_apply_mfderiv (z : Circle)
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ))
+    (ξ : TangentSpace (IB.prod (𝓡 1)) φ) :
+    sphereConnectionFormAt α k (op z • φ)
+        ![mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (fun ψ ↦ op z • ψ) φ ξ] =
+      sphereConnectionFormAt α k φ ![ξ] := by
+  set p := fun ψ ↦ ((ManifoldTotalSpace.homeomorph Circle
+    (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)).symm ψ).proj
+  set g := fun ψ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+    op z • ψ with hg_def
+  obtain ⟨U, hU, hx₀, τ, hτ⟩ := Bundle.exists_contMDiffOn_circleFiber (I := IB) (n := ∞)
+    (F := PowerModel k) (V := PowerBundle Q k) (p φ)
+  have hpg : p ∘ g = p := funext fun ψ ↦ by
+    simp [p, g, ManifoldTotalSpace.homeomorph_symm_smul]
+  have hφ' : p (g φ) ∈ U := by rwa [← Function.comp_apply (f := p), hpg]
+  rw [sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hφ',
+    sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hx₀]
+  set a := fun ψ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+    ⟪(τ ((ManifoldTotalSpace.homeomorph _ _).symm ψ).proj).frame 1,
+    ((ManifoldTotalSpace.homeomorph _ _).symm ψ).snd.frame 1⟫_ℝ with ha_def
+  set b := fun ψ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+    ⟪Complex.I • (τ ((ManifoldTotalSpace.homeomorph _ _).symm ψ).proj).frame 1,
+    ((ManifoldTotalSpace.homeomorph _ _).symm ψ).snd.frame 1⟫_ℝ with hb_def
+  -- The action multiplies the unit vector of a frame by `z`, so it rotates `(a, b)` by `z`.
+  have hrot (ψ) : a (g ψ) = (z : ℂ).re * a ψ - (z : ℂ).im * b ψ ∧
+      b (g ψ) = (z : ℂ).re * b ψ + (z : ℂ).im * a ψ := by
+    simp only [ha_def, hb_def, hg_def]
+    rw [ManifoldTotalSpace.homeomorph_symm_smul]
+    have hfr {x : B} (w : Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ x) :
+        w.frame (z : ℂ) = (z : ℂ) • w.frame 1 :=
+      map_eq_smul_map_one w.frame _
+    rw [Fiber.frame_op_circle_smul_apply, mul_one, hfr]
+    refine ⟨real_inner_complex_smul_right _ _ _, ?_⟩
+    rw [real_inner_complex_smul_right, smul_smul, Complex.I_mul_I, neg_one_smul, inner_neg_left]
+    ring
+  have hp : ContMDiff (IB.prod (𝓡 1)) IB ∞ p := ManifoldTotalSpace.contMDiff_proj _ _ _ IB (𝓡 1)
+  have hgd : MDifferentiableAt (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) g φ :=
+    (contMDiff_const_smul (op z)).mdifferentiableAt (n := ∞) (by simp)
+  have ha := Bundle.contMDiffOn_real_inner_smul_frame_one hU hτ 1
+  have hb := Bundle.contMDiffOn_real_inner_smul_frame_one hU hτ Complex.I
+  simp only [one_smul] at ha
+  have hdiff {ψ} (hψ : p ψ ∈ U)
+      {c : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) → ℝ}
+      (hc : ContMDiffOn (IB.prod (𝓡 1)) 𝓘(ℝ) ∞ c (p ⁻¹' U)) :
+      MDifferentiableAt (IB.prod (𝓡 1)) 𝓘(ℝ) c ψ :=
+    (hc.contMDiffAt ((hU.preimage hp.continuous).mem_nhds hψ)).mdifferentiableAt (by simp)
+  have haφ : MDifferentiableAt (IB.prod (𝓡 1)) 𝓘(ℝ) a φ := hdiff hx₀ ha
+  have hbφ : MDifferentiableAt (IB.prod (𝓡 1)) 𝓘(ℝ) b φ := hdiff hx₀ hb
+  have hag : MDifferentiableAt (IB.prod (𝓡 1)) 𝓘(ℝ) a (g φ) := hdiff hφ' ha
+  have hbg : MDifferentiableAt (IB.prod (𝓡 1)) 𝓘(ℝ) b (g φ) := hdiff hφ' hb
+  -- The chain rule along `g`, with `a ∘ g` and `b ∘ g` given by the rotation.
+  have hda : mvfderiv (IB.prod (𝓡 1)) a (g φ) (mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) g φ ξ) =
+      (z : ℂ).re * mvfderiv (IB.prod (𝓡 1)) a φ ξ -
+        (z : ℂ).im * mvfderiv (IB.prod (𝓡 1)) b φ ξ := by
+    rw [← ContinuousLinearMap.comp_apply, ← mvfderiv_comp φ hag hgd,
+      show a ∘ g = (fun _ ↦ (z : ℂ).re) * a - (fun _ ↦ (z : ℂ).im) * b from
+        funext fun ψ ↦ (hrot ψ).1,
+      mvfderiv_sub (mdifferentiableAt_const.mul haφ) (mdifferentiableAt_const.mul hbφ),
+      mvfderiv_mul mdifferentiableAt_const haφ,
+      mvfderiv_mul mdifferentiableAt_const hbφ, mvfderiv_const, mvfderiv_const, smul_zero,
+      smul_zero, add_zero, add_zero]
+    simp only [sub_apply, smul_apply, smul_eq_mul]
+  have hdb : mvfderiv (IB.prod (𝓡 1)) b (g φ) (mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) g φ ξ) =
+      (z : ℂ).re * mvfderiv (IB.prod (𝓡 1)) b φ ξ +
+        (z : ℂ).im * mvfderiv (IB.prod (𝓡 1)) a φ ξ := by
+    rw [← ContinuousLinearMap.comp_apply, ← mvfderiv_comp φ hbg hgd,
+      show b ∘ g = (fun _ ↦ (z : ℂ).re) * b + (fun _ ↦ (z : ℂ).im) * a from
+        funext fun ψ ↦ (hrot ψ).2,
+      mvfderiv_add (mdifferentiableAt_const.mul hbφ) (mdifferentiableAt_const.mul haφ),
+      mvfderiv_mul mdifferentiableAt_const haφ,
+      mvfderiv_mul mdifferentiableAt_const hbφ, mvfderiv_const, mvfderiv_const, smul_zero,
+      smul_zero, add_zero, add_zero]
+    simp only [add_apply, smul_apply, smul_eq_mul]
+  -- The action preserves the projection.
+  have hdp : mfderiv (IB.prod (𝓡 1)) IB p (g φ)
+      (mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) g φ ξ) = mfderiv (IB.prod (𝓡 1)) IB p φ ξ := by
+    rw [← mfderiv_comp_apply (f := g) (x := φ) (hp.mdifferentiableAt (by simp)) hgd, hpg]
+  have hz : (z : ℂ).re ^ 2 + (z : ℂ).im ^ 2 = 1 := by
+    have := Circle.normSq_coe z
+    rw [Complex.normSq_apply] at this
+    linear_combination this
+  have hβ : ∀ x y : B, x = y → ∀ w : EB,
+      connectionCovector α k (fun x ↦ (τ x).frame 1) x w =
+        connectionCovector α k (fun x ↦ (τ x).frame 1) y w := by
+    rintro x _ rfl w
+    rfl
+  -- `a` and `b` are the coefficients that `sphereConnectionFormAt_apply_eq_of_contMDiffOn` writes
+  -- out, at `g φ` on the left and at `φ` on the right.
+  change a (g φ) * _ - b (g φ) * _ + _ = a φ * _ - b φ * _ + _
+  rw [hda, hdb, hdp, (hrot φ).1, (hrot φ).2]
+  linear_combination hβ (p (g φ)) _ (congrFun hpg φ) (mfderiv (IB.prod (𝓡 1)) IB p φ ξ) +
+    (a φ * mvfderiv (IB.prod (𝓡 1)) b φ ξ - b φ * mvfderiv (IB.prod (𝓡 1)) a φ ξ) * hz
+
+/-- **The connection form of the frame bundle is invariant under the circle action**: its
+pull-back by `ψ ↦ op z • ψ` is itself, for every `z : Circle`. -/
+theorem mpullback_op_smul_sphereConnectionForm (hα : IsCircleConnectionForm α) (z : Circle) :
+    SmoothForm.mpullback
+        (fun ψ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+          op z • ψ)
+        (contMDiff_const_smul (op z)) (sphereConnectionForm hα k) =
+      sphereConnectionForm hα k := by
+  refine Subtype.ext (funext fun φ ↦ ContinuousAlternatingMap.ext fun w ↦ ?_)
+  have hw : w = ![w 0] := funext fun i ↦ by rw [Matrix.cons_val_fin_one, Subsingleton.elim i 0]
+  rw [hw, SmoothForm.mpullback_apply_one, sphereConnectionForm_val,
+    sphereConnectionFormAt_op_smul_apply_mfderiv]
 
 end PowerBundle
 
