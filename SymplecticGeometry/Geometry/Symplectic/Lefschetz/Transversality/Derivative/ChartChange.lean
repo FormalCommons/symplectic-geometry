@@ -19,7 +19,9 @@ the swapped pair is that of `s` times `-g ^ 2`, where `g` is the reading of the 
 swapped pair, at every point where the readings of both components are differentiable and
 nonzero (`SymplecticGeometry.RescaledUnitaryCharts.quotientDelReading_swap`). Its derivative
 follows by the product rule
-(`SymplecticGeometry.RescaledUnitaryCharts.hasFDerivAt_quotientDelReading_swap`).
+(`SymplecticGeometry.RescaledUnitaryCharts.hasFDerivAt_quotientDelReading_swap`), and so does
+its complex-linear part
+(`RescaledUnitaryCharts.complexLinearPartContinuousLinearMap_fderiv_quotientDelReading_swap`).
 
 ## Main result
 
@@ -29,11 +31,11 @@ follows by the product rule
   at most `B`, a lower bound `θ` on the transversality quantity of `∂` of the quotient of `s` at
   `y` gives the lower bound `θ / C` on that of the swapped pair.
 
-The derivative at `0` of the reading `-g ^ 2 • u` of `∂` of the swapped quotient is
-`-g(0) ^ 2 • du_0` plus a term bounded by a constant times `‖u 0‖`. So either `‖u 0‖` is not
-small compared with `θ`, and then neither is the value of the swapped reading, since `|g(0)|` is
-bounded below; or it is, and the complex-linear part of `du_0`, bounded below by `θ`, passes its
-bound to the swapped reading up to that error. This is the comparison of `s¹ / s⁰` with
+The value at `0` of the reading `-g ^ 2 • u` of `∂` of the swapped quotient is
+`-g(0) ^ 2 • u 0`, and the complex-linear part of its derivative there is `-g(0) ^ 2` times that
+of `du_0` plus a rank-one map `e ⊗ u 0` with `‖e‖` bounded. Since `|g(0)|` is bounded below, the
+general estimate `ContinuousLinearMap.exists_div_le_maxNormInvRightInverseNorm_smul_add_smulRight`
+gives the constant. This is the comparison of `s¹ / s⁰` with
 `s⁰ / s¹` behind the symmetry of Donaldson's transversality condition for the derivative of the
 pencil map in the two affine charts of `ℂP¹` [Donaldson1999] (see also [Auroux1997]).
 
@@ -128,6 +130,41 @@ theorem hasFDerivAt_quotientDelReading_swap [I.Boundaryless] [DecidableEq ι] {k
   refine (((hg.hasFDerivAt.pow 2).neg).fun_smul hu.hasFDerivAt).congr_fderiv ?_
   simp only [nsmul_eq_mul, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, Pi.neg_apply, neg_smul]
 
+/-- **The complex-linear part of the derivative of the reading of `∂` of the swapped quotient.**
+Under the hypotheses of `hasFDerivAt_quotientDelReading_swap`, the complex-linear part (for `J₀`
+and multiplication by `i`) of the derivative at `z` of the reading of `∂` of the quotient of the
+swapped pair is `-g ^ 2` times that of `du`, plus the rank-one map `A(-2 g dg) ⊗ u`, where `u` is
+the reading of `∂` of the quotient of the pair, `g` the reading of the quotient of the swapped
+pair, and `A(-2 g dg)` the complex-linear part of `-2 g dg`, all at `z`. -/
+theorem complexLinearPartContinuousLinearMap_fderiv_quotientDelReading_swap [I.Boundaryless]
+    [DecidableEq ι] {k : ℕ} {x : M} {s : Π y, PowerBundle P k y × PowerBundle P k y}
+    {z : StdSpace ι} (hz : z ∈ (D.chart k x).target)
+    (h₁ : ContDiffAt ℝ 2 (D.reading k x (fun y ↦ (s y).1)) z)
+    (h₂ : ContDiffAt ℝ 2 (D.reading k x (fun y ↦ (s y).2)) z)
+    (hne₁ : D.reading k x (fun y ↦ (s y).1) z ≠ 0)
+    (hne₂ : D.reading k x (fun y ↦ (s y).2) z ≠ 0) :
+    complexLinearPartContinuousLinearMap
+        (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+        (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+        (fderiv ℝ (D.quotientDelReading k x (fun y ↦ (s y).swap)) z) =
+      -(D.quotientReading k x (fun y ↦ (s y).swap) z ^ 2) • complexLinearPartContinuousLinearMap
+          (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+          (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+            EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+          (fderiv ℝ (D.quotientDelReading k x s) z) +
+        (complexLinearPartContinuousLinearMap
+          (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+          (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+          (-((2 * D.quotientReading k x (fun y ↦ (s y).swap) z) •
+            fderiv ℝ (D.quotientReading k x (fun y ↦ (s y).swap)) z))).smulRight
+          (D.quotientDelReading k x s z) := by
+  refine ContinuousLinearMap.ext fun v ↦ ?_
+  rw [(D.hasFDerivAt_quotientDelReading_swap hz h₁ h₂ hne₁ hne₂).fderiv]
+  simp only [complexLinearPartContinuousLinearMap_apply_apply, TauCeti.complexLinearPart_apply,
+    coe_coe, ContinuousLinearEquiv.coe_coe, Complex.smulIEquiv_apply, add_apply, neg_apply,
+    smul_apply, smulRight_apply, map_add, smul_eq_mul, Complex.real_smul]
+  module
+
 /-- **Swapping the pair in the transversality quantity of `∂` of the quotient.** On a boundaryless
 manifold, for `c > 0` and `B` there is a constant `C ≥ 1`, independent of `k ≥ k₀`, of the point
 `y` and of the pair `s`, with the following property. Let both components of `s` have norm at
@@ -148,28 +185,14 @@ theorem le_quotientDelTransversalityQuantity_swap [I.Boundaryless] [DecidableEq 
   obtain ⟨Q, hQ⟩ := exists_jetNormAt_div_le (E := StdSpace ι) (𝕜' := ℂ) 1 hc (max B c)
   set b := max B c
   have hb : 0 < b := lt_max_of_lt_right hc
-  have hcb : c ≤ b := le_max_right _ _
   set K := 2 * (b / c) * max Q 0
   set a := (c / b) ^ 2
-  set m := a / (2 * (K + 1))
-  have hK : 0 ≤ K := by positivity
-  have ha0 : 0 < a := by positivity
-  have ha1 : a ≤ 1 := pow_le_one₀ (by positivity) ((div_le_one hb).2 hcb)
-  have hm0 : 0 < m := by positivity
-  have hma : m ≤ a / 2 := div_le_div_of_nonneg_left ha0.le (by norm_num) (by linarith)
-  have hKm : K * m ≤ a / 2 := by
-    rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
-    nlinarith
-  refine ⟨(a * m)⁻¹, (one_le_inv₀ (by positivity)).2 (by nlinarith),
-    fun {k} hk y s hs₁ hs₂ hB₁ hB₂ hc₁ hc₂ θ hθ ↦ ?_⟩
-  rw [div_inv_eq_mul]
-  rcases le_or_gt θ 0 with hθ0 | hθ0
-  · exact (mul_nonpos_of_nonpos_of_nonneg hθ0 (by positivity)).trans
-      (D.quotientDelTransversalityQuantity_nonneg k _ y)
-  rcases isEmpty_or_nonempty ι with hι | hι
-  · rw [D.quotientDelTransversalityQuantity_of_isEmpty] at hθ
-    linarith
-  rw [le_quotientDelTransversalityQuantity_iff] at hθ ⊢
+  obtain ⟨C, hC, hCθ⟩ :=
+    exists_div_le_maxNormInvRightInverseNorm_smul_add_smulRight (𝕜' := ℂ) (E := StdSpace ι)
+      (F := EuclideanSpace ℂ ι) (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm
+      (by positivity : 0 < a) K
+  refine ⟨C, hC, fun {k} hk y s hs₁ hs₂ hB₁ hB₂ hc₁ hc₂ θ hθ ↦ ?_⟩
+  rw [quotientDelTransversalityQuantity_def] at hθ ⊢
   -- Bounds at `0` on the reading `g = r₁ / r₂` of the quotient of the swapped pair.
   simp only [jetNorm_def] at hB₁ hB₂
   set r₁ := D.reading k y fun y ↦ (s y).1
@@ -199,8 +222,8 @@ theorem le_quotientDelTransversalityQuantity_swap [I.Boundaryless] [DecidableEq 
     rw [hgq]
     exact hQ (hs₁.of_le (by norm_num)) (hs₂.of_le (by norm_num)) (hB₁.trans (le_max_left _ _))
       (hB₂.trans (le_max_left _ _)) (by linarith)
-  -- The derivative at `0` of the reading for the swapped pair, and the size of its error term.
-  have hw' := (D.hasFDerivAt_quotientDelReading_swap hz hs₁ hs₂ hne₁ hne₂).fderiv
+  -- The value at `0` of the reading for the swapped pair, and the size of the rank-one term of
+  -- its derivative.
   have hw0 : w 0 = -(g 0 ^ 2) • u 0 :=
     D.quotientDelReading_swap (hs₁.differentiableAt (by simp)) (hs₂.differentiableAt (by simp))
       hne₁ hne₂
@@ -209,47 +232,16 @@ theorem le_quotientDelTransversalityQuantity_swap [I.Boundaryless] [DecidableEq 
     rw [norm_neg, norm_smul, norm_mul, Complex.norm_two, show K = 2 * (b / c * max Q 0) by ring,
       mul_assoc]
     gcongr
-  -- Either `‖u 0‖` is small, and the bound passes to the complex-linear part, or it is not.
-  intro hsmall v
-  set J₀ := LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
-  have hA : complexLinearPartContinuousLinearMap J₀
-      (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
-      (fderiv ℝ w 0) v =
-      -(g 0 ^ 2 • complexLinearPartContinuousLinearMap J₀
-        (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
-        (fderiv ℝ u 0) v) +
-      complexLinearPartContinuousLinearMap J₀ (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) h' v • u 0 := by
-    rw [hw']
-    simp only [complexLinearPartContinuousLinearMap_apply_apply, TauCeti.complexLinearPart_apply,
-      coe_coe, ContinuousLinearEquiv.coe_coe, Complex.smulIEquiv_apply, add_apply, neg_apply,
-      smul_apply, smulRight_apply, map_add, smul_eq_mul, Complex.real_smul]
-    module
-  have hgg : ‖-(g 0 ^ 2)‖ = ‖g 0‖ ^ 2 := by rw [norm_neg, norm_pow]
-  have hu0 : ‖u 0‖ < θ * m := by
-    rw [hw0, norm_smul, hgg] at hsmall
-    have := norm_nonneg (u 0)
-    nlinarith
-  have hAu := hθ (hu0.trans_le (by nlinarith)) v
-  have hE : ‖complexLinearPartContinuousLinearMap J₀ (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) h' v‖ ≤
-      K * ‖v‖ :=
-    (le_opNorm _ _).trans (mul_le_mul_of_nonneg_right ((norm_complexLinearPartContinuousLinearMap_le
-      (fun v ↦ (norm_stdComplexStructure v).le) (fun w ↦ by simp) _).trans hh')
-      (norm_nonneg v))
-  rw [hA]
-  refine le_trans ?_ (norm_sub_norm_le _ (-(_ • u 0)) |>.trans_eq (by rw [sub_neg_eq_add]))
-  rw [norm_neg, norm_neg, norm_smul, norm_smul, norm_pow]
-  have hu := norm_nonneg (u 0)
-  have h1 : a * (θ * ‖v‖) ≤ ‖g 0‖ ^ 2 * ‖complexLinearPartContinuousLinearMap J₀
-      (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
-      (fderiv ℝ u 0) v‖ := mul_le_mul hga hAu (by positivity) (by positivity)
-  have h2 : ‖complexLinearPartContinuousLinearMap J₀ (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) h' v‖ *
-      ‖u 0‖ ≤ K * ‖v‖ * (θ * m) := mul_le_mul hE hu0.le hu (by positivity)
-  have h3 : θ * (a * m) * ‖v‖ + K * ‖v‖ * (θ * m) ≤ a * (θ * ‖v‖) := by
-    have : (a * m + K * m) * (θ * ‖v‖) ≤ a * (θ * ‖v‖) := by
-      gcongr
-      nlinarith
-    linarith
-  linarith
+  have hE : ‖complexLinearPartContinuousLinearMap
+      (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+      (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) h'‖ ≤ K :=
+    (norm_complexLinearPartContinuousLinearMap_le (fun v ↦ (norm_stdComplexStructure v).le)
+      (fun w ↦ by simp) _).trans hh'
+  -- The value is `-g(0) ^ 2 • u 0`, and the complex-linear part of the derivative is `-g(0) ^ 2`
+  -- times that of `du_0` plus that rank-one term: the general estimate applies.
+  rw [hw0, D.complexLinearPartContinuousLinearMap_fderiv_quotientDelReading_swap hz hs₁ hs₂ hne₁
+    hne₂]
+  exact hCθ (by rwa [norm_neg, norm_pow]) hE hθ
 
 end RescaledUnitaryCharts
 
