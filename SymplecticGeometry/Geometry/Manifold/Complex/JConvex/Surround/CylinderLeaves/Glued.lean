@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Continuation
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Relabel
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 import SymplecticGeometry.Topology.Constructions.SumProd
 import SymplecticGeometry.Topology.ContinuousOn
 
@@ -36,6 +37,8 @@ This file proves that, on a rectangle `[u₃, u₄] × [r₁, r₂]` with `-64 �
   continuous on `[-64 δ², u₄] × [r₁, r₂]`, across `u = 1`.
 * `SymplecticGeometry.gluedLeafFamily_lt`: below `u₄ > 1`, every leaf lies below the leaf `u₄`.
 * `SymplecticGeometry.gluedLeafFamily_eq_sqrt`: the leaves are standard wherever those of `χ` are.
+* `SymplecticGeometry.eventually_isConvexShapeAt_gluedLeafFamily`: for `u₂ > 1` close enough to
+  `1`, the leaves `u ∈ [-64 δ², u₂]` are convex shapes on `[r₁, ∞)` for any `r₁ > δ`.
 * `SymplecticGeometry.exists_isOpen_gluedLeafFamily`: an open set on which the glued family is
   smooth in `(u, r)` and increasing in `u`. It contains the low leaves `u < -ℓ₃²`, by the clause
   on `ℓ₃`, the leaves past `u = 1`, which are the continuation, and the part where the leaves
@@ -163,6 +166,37 @@ theorem gluedLeafFamily_lt {u₄ : ℝ} (hδ : 0 ≤ δ)
     exact strictMonoOn_leafContinuation_param (χ 1) r
       (show -(64 * r ^ 2) ≤ u by nlinarith [sq_nonneg r])
       (show -(64 * r ^ 2) ≤ u₄ by nlinarith [sq_nonneg r]) hu.2
+
+/-- If the top leaf `χ 1` is `C²` on `(δ, ∞)`, the leaves `ℓ ∈ [-8 δ, 1]` of `χ` are convex
+shapes on `(δ, ∞)` and standard from `γ` on, and `δ < r₁`, then for every `u₂ > 1` close enough
+to `1` the leaves `u ∈ [-64 δ², u₂]` of the glued family are convex shapes on `[r₁, ∞)`: below
+`u = 1` they are leaves of `χ`, and above it they are close to `χ 1` on the compact
+`[r₁, max γ r₁]` and standard beyond. -/
+theorem eventually_isConvexShapeAt_gluedLeafFamily {γ r₁ : ℝ} (hδ : 0 ≤ δ)
+    (h1 : ContDiffOn ℝ 2 (χ 1) (Ioi δ))
+    (hconv : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r)
+    (hstd : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, γ ≤ r → χ ℓ r = √(64 * r ^ 2 + ℓ * |ℓ|))
+    (hr₁ : δ < r₁) :
+    ∀ᶠ u₂ in 𝓝[>] 1, ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ r, r₁ ≤ r →
+      IsConvexShapeAt (gluedLeafFamily χ u) r := by
+  have h1' : (1 : ℝ) ∈ Icc (-8 * δ) 1 := ⟨by linarith, le_rfl⟩
+  have hsub : Icc r₁ (max γ r₁) ⊆ Ioi δ := fun r hr ↦ hr₁.trans_le hr.1
+  obtain ⟨η, hη, hη'⟩ := exists_forall_isConvexShapeAt_leafContinuation (χ₁ := χ 1)
+    (fun r hr ↦ h1.contDiffAt (Ioi_mem_nhds (hsub hr))) fun r hr ↦ hconv 1 h1' r (hsub hr)
+  filter_upwards [Ioo_mem_nhdsGT (show (1 : ℝ) < 1 + η by linarith)] with u₂ hu₂ u hu r hr
+  have hδr : δ < r := hr₁.trans_le hr
+  rcases le_or_gt u 1 with h | h
+  · rw [gluedLeafFamily_of_le_one h]
+    exact hconv _ (signedSqrt_mem_Icc_neg_eight_mul hδ ⟨hu.1, h⟩) _ hδr
+  rcases le_or_gt r (max γ r₁) with h' | h'
+  · rw [gluedLeafFamily_of_one_le h.le]
+    exact hη' _ (by rw [abs_of_pos (by linarith)]; linarith [hu.2, hu₂.2]) _ ⟨hr, h'⟩
+  · refine IsConvexShapeAt.congr_of_eventuallyEq
+      (isConvexShapeAt_sqrt_sub (a := 64) (c := -u) (by norm_num) (hδ.trans_lt hδr)
+        (by nlinarith [hu.1])) ?_
+    filter_upwards [Ioi_mem_nhds ((le_max_left γ r₁).trans_lt h')] with r' hr'
+    rw [sub_neg_eq_add]
+    exact gluedLeafFamily_eq_sqrt hδ hstd hu.1 hr'.out.le
 
 /-- **Where the glued family is smooth in `(u, r)`.** Let `χ` be a family whose top leaf `χ 1`
 is smooth on `(δ, ∞)`, whose leaves `ℓ ∈ [-8 δ, 1]` are standard from `γ` on, and which is

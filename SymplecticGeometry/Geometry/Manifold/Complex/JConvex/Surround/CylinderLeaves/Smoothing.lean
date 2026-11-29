@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Glued
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ShapeFoliation.Smoothing
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 import SymplecticGeometry.Topology.Constructions.SumProd
 
 /-!
@@ -87,38 +86,14 @@ theorem exists_smoothed_gluedLeafFamily {γ ℓ₃ u₃ r₁ r₂ : ℝ}
   have hδ : 0 < δ := by linarith [hℓ₃.1, hℓ₃.2]
   have h1 : (1 : ℝ) ∈ Icc (-8 * δ) 1 := ⟨by linarith, le_rfl⟩
   have hu₃0 : u₃ < 0 := hu₃.2.trans_le (by nlinarith [sq_nonneg ℓ₃])
-  have hsub : Icc r₁ r₂ ⊆ Ioi δ := fun r hr ↦ hr₁.trans_le hr.1
   -- The open set on which the glued family is smooth and increasing in `u`.
   obtain ⟨G, hGo, hGsub, hGs, hGm⟩ := exists_isOpen_gluedLeafFamily (hχ 1 h1) hstd hℓ₃ hV hVχ hpos
-  -- The leaves of the continuation near `u = 1` are convex shapes on `[r₁, r₂]`.
-  obtain ⟨η, hη, hη'⟩ := exists_forall_isConvexShapeAt_leafContinuation (χ₁ := χ 1)
-    (fun r hr ↦ ((hχ 1 h1).of_le (by simp)).contDiffAt (Ioi_mem_nhds (hsub hr)))
-    fun r hr ↦ hconv 1 h1 r (hsub hr)
   obtain ⟨b, hb1, hb⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1
     (eventually_gluedLeafFamily_hypotheses hcont hχ hconv hstd hℓ₃ hV hVχ hpos htop hu₃ hr₁ hr₂
       hr.le)
-  filter_upwards [Ioo_mem_nhdsGT (show (1 : ℝ) < min b (1 + η) from lt_min hb1 (by linarith))]
-    with u₂ hu₂ u₄ hu₄ ε hε
-  have hu₂b : u₂ < b := hu₂.2.trans_le (min_le_left _ _)
-  have hu₂η : u₂ < 1 + η := hu₂.2.trans_le (min_le_right _ _)
-  -- The leaves of the glued family are convex shapes on `[-64 δ², u₂] × (r₁, ∞)`.
-  have hglconv : ∀ x ∈ Icc (-64 * δ ^ 2) u₂ ×ˢ Ioi r₁,
-      IsConvexShapeAt (gluedLeafFamily χ x.1) x.2 := by
-    rintro ⟨u, r⟩ ⟨hu, hr'⟩
-    simp only [mem_Ioi] at hr' ⊢
-    rcases le_or_gt u 1 with h | h
-    · rw [gluedLeafFamily_of_le_one h]
-      exact hconv _ (signedSqrt_mem_Icc_neg_eight_mul hδ.le ⟨hu.1, h⟩) _ (hr₁.trans hr')
-    rcases le_or_gt r r₂ with h' | h'
-    · rw [gluedLeafFamily_of_one_le h.le]
-      exact hη' _ (by rw [abs_of_pos (by linarith)]; linarith [hu.2]) _ ⟨hr'.le, h'⟩
-    · refine IsConvexShapeAt.congr_of_eventuallyEq ?_ (show gluedLeafFamily χ u =ᶠ[𝓝 r]
-          fun r ↦ √(64 * r ^ 2 - -u) from ?_)
-      · exact isConvexShapeAt_sqrt_sub (by norm_num) (hδ.trans (hr₁.trans hr')) (by
-          nlinarith [hu.1, hr₁.trans hr'])
-      · filter_upwards [Ioi_mem_nhds (hr₂.trans h')] with r' hr''
-        rw [sub_neg_eq_add]
-        exact gluedLeafFamily_eq_sqrt hδ.le hstd hu.1 hr''.out.le
+  filter_upwards [Ioo_mem_nhdsGT hb1, eventually_isConvexShapeAt_gluedLeafFamily hδ.le
+      ((hχ 1 h1).of_le (by simp)) hconv hstd hr₁] with u₂ hu₂b hglconv u₄ hu₄ ε hε
+  replace hu₂b := hu₂b.2
   -- The hypotheses of the smoothing on `Q`, and the smoothing `ψ₀`.
   obtain ⟨hC2, hc, hcont', htop', U, hU, hUs, hUm⟩ := hb ⟨hu₄.1, hu₄.2.trans hu₂b⟩
   set Q := Icc u₃ u₄ ×ˢ Icc r₁ r₂ with hQ
@@ -210,13 +185,13 @@ theorem exists_smoothed_gluedLeafFamily {γ ℓ₃ u₃ r₁ r₂ : ℝ}
   · -- The leaves are convex shapes on `[-64 δ², u₂] × (r₁, ∞)`.
     intro x hx
     by_cases hxW : x ∈ W
-    · exact (hglconv x hx).congr_of_eventuallyEq (hevW x hxW).uncurry_left
+    · exact (hglconv x.1 hx.1 x.2 hx.2.out.le).congr_of_eventuallyEq (hevW x hxW).uncurry_left
     by_cases hxQ : x ∈ Q
     · have hxO := hQW x hxQ hxW
       refine (hc₀ x hxQ).congr_of_eventuallyEq ?_
       filter_upwards [isOpen_Ioo.mem_nhds ⟨hx.2.out, hxO.2.out⟩] with r' hr'
       exact hψQ (x.1, r') ⟨hxQ.1, Ioo_subset_Icc_self hr'⟩
-    · exact (hglconv x hx).congr_of_eventuallyEq (hevQc x hxQ).uncurry_left
+    · exact (hglconv x.1 hx.1 x.2 hx.2.out.le).congr_of_eventuallyEq (hevQc x hxQ).uncurry_left
   · -- The leaves are standard from `r₂` on.
     intro u hu r hr'
     obtain ⟨r₃', hr₃'⟩ := (htopband.and self_mem_nhdsWithin).exists
