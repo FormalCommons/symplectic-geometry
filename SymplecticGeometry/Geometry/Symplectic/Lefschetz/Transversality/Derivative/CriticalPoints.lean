@@ -49,16 +49,13 @@ point `y` where `∂̄` dominates, the counterparts for the pencil quotient of t
   `η` and `η' > 0`, then for `k` large, at such points with `η ≤ ‖s k y‖`, the complex-linear
   part `A` of `fderiv ℝ u 0` has `η' * ‖v‖ ≤ ‖A v‖`, since `‖u 0‖ < η'` there
   (`le_quotientDelTransversalityQuantity_iff`). In dimension zero this holds since `v = 0`.
-* `IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`: for one asymptotically
-  holomorphic sequence `s` and `η > 0` there is `R > 0` such that for `k` large, at every `y` with
-  `η ≤ ‖s k y‖`, the reading of `s k` in the chart centred at `y` has norm at least `η / 2` on the
-  ball of radius `R`, by the uniform `3`-jet bounds
-  (`IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`) and the mean value inequality.
 * `IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le`:
   there are `R > 0` and `c > 0` such that for `k` large, at every `y` with `η ≤ ‖(s k y).1‖`,
   and every `z` with `‖z‖ ≤ R`, `u` is differentiable at `z` and
-  `‖fderiv ℝ u z - fderiv ℝ u 0‖ ≤ c * ‖z‖`. The previous result keeps the reading of the first
-  component above `η / 2` on the ball of radius `2 * R`, so
+  `‖fderiv ℝ u z - fderiv ℝ u 0‖ ≤ c * ‖z‖`.
+  `IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading` (in
+  `AsymptoticallyHolomorphic/ChartChange.lean`) keeps the reading of the
+  first component above `η / 2` on the ball of radius `2 * R`, so
   `exists_forall_jetNormAt_quotientDelReading_le` bounds the `2`-jet of `u` there, and Tau Ceti's
   `Convex.holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le` concludes. This follows the
   proof of `IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le`, as the first two
@@ -462,43 +459,6 @@ theorem IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_complexLine
       Real.eventually_mul_rpow_neg_half_lt (κ⁻¹ * C) hη'] with k hCk htk hsmall y hy hy₁ hd
     exact (D.le_quotientDelTransversalityQuantity_iff k (s k) y).1 ((htk y hy).1 hy₁)
       ((hCk y (by linarith) hy₁ hκ hd).trans_lt hsmall)
-
-omit [DecidableEq ι] in
-/-- **The reading of a section stays away from zero on a ball of fixed radius.** Let `M` be a
-Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
-connection form and `ρ₀ > 0`. For an asymptotically holomorphic sequence `s` and `η > 0` there is
-`R > 0` such that, for `k` large, at every centre `y` with `η ≤ ‖s k y‖` and every `z` in the
-open ball of radius `R`, the reading of `s k` in the chart centred at `y` has norm at least
-`η / 2` at `z`. -/
-theorem IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading [T2Space M]
-    [I.Boundaryless]
-    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
-    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
-    ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖s k y‖ →
-      ∀ z ∈ Metric.ball (0 : StdSpace ι) R, η / 2 ≤ ‖D.reading k y (s k) z‖ := by
-  obtain ⟨B, hB0, hB⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs 1 3
-  refine ⟨min 1 (η / (2 * (B + 1))), lt_min one_pos (div_pos hη (by linarith)), ?_⟩
-  filter_upwards [hB, Filter.eventually_ge_atTop k₀] with k hkB hk y hy z hz
-  set r := D.reading k y (s k)
-  have hz1 : z ∈ Metric.ball (0 : StdSpace ι) 1 :=
-    Metric.ball_subset_ball (min_le_left _ _) hz
-  have hzR : ‖z‖ ≤ η / (2 * (B + 1)) := (mem_ball_zero_iff.1 hz).le.trans (min_le_right _ _)
-  have hr : η ≤ ‖r 0‖ := by rw [norm_reading, D.chart_symm_zero hk y]; exact hy
-  -- By the mean value inequality, `‖r z - r 0‖ ≤ B * ‖z‖ ≤ η / 2`.
-  have hmv := (convex_ball (0 : StdSpace ι) 1).norm_image_sub_le_of_norm_fderiv_le
-    (f := r) (C := B) (fun w hw ↦ (hkB y w hw).1.differentiableAt (by simp))
-    (fun w hw ↦ (norm_fderiv_le_jetNormAt (by norm_num) r w).trans (hkB y w hw).2.2.1)
-    (Metric.mem_ball_self one_pos) hz1
-  rw [sub_zero] at hmv
-  have hBz : B * ‖z‖ ≤ η / 2 :=
-    calc B * ‖z‖ ≤ (B + 1) * ‖z‖ := by nlinarith [norm_nonneg z]
-      _ ≤ (B + 1) * (η / (2 * (B + 1))) := by gcongr
-      _ = η / 2 := by field_simp
-  have := norm_sub_norm_le (r 0) (r z)
-  rw [norm_sub_rev] at this
-  linarith
 
 /-- **The derivative of the reading of `∂` of the pencil quotient is uniformly Lipschitz near the
 centre.** Let `M` be a Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a
