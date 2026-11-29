@@ -61,7 +61,9 @@ Tau Ceti's stationary-time gluing `ContMDiff.glue_collaredHalves`, of maps on `M
 holds for maps on `[0, 1] × M` (`ContMDiff.glue_collaredHalves_left`). The concatenation of two
 families `a b : [0, 1] → α` with these time maps is `SymplecticGeometry.collaredConcat a b`; it
 starts where `a` starts and ends where `b` ends (`collaredConcat_zero`, `collaredConcat_one`), and
-it is `C^n` when `a` and `b` are and meet at the seam (`ContMDiff.collaredConcat`). Two such
+it is `C^n` when `a` and `b` are and meet at the seam (`ContMDiff.collaredConcat`). Its values
+are values of `a` or of `b` (`exists_collaredConcat_eq`), and it is constant when both families
+are the same constant (`collaredConcat_const`). Two such
 concatenations give a smooth path in the square `[0, 1] × [0, 1]` from `(0, 0)` to `(1, 0)` that
 stays on the three other sides (`unitInterval.exists_contMDiff_path_sq_boundary`).
 
@@ -367,6 +369,19 @@ two families. -/
 theorem apply_collaredConcat (g : α → β) (a b : unitInterval → α) (t : unitInterval) :
     g (collaredConcat a b t) = collaredConcat (fun s ↦ g (a s)) (fun s ↦ g (b s)) t := by
   simp only [collaredConcat_def, apply_ite g]
+
+/-- The concatenation of a constant family with itself is that constant family. -/
+@[simp]
+theorem collaredConcat_const (x : α) :
+    collaredConcat (fun _ : unitInterval ↦ x) (fun _ ↦ x) = fun _ ↦ x :=
+  funext fun _ ↦ by rw [collaredConcat_def, ite_self]
+
+/-- Each value of the concatenation is a value of the first family or of the second. -/
+theorem exists_collaredConcat_eq (a b : unitInterval → α) (t : unitInterval) :
+    (∃ s, collaredConcat a b t = a s) ∨ ∃ s, collaredConcat a b t = b s := by
+  rw [collaredConcat_def]
+  split_ifs
+  exacts [.inl ⟨_, rfl⟩, .inr ⟨_, rfl⟩]
 
 end SymplecticGeometry
 
