@@ -134,6 +134,11 @@ theorem coe_diffeomorph (t : ℝ) (b : B) (hb : γ t ∈ (A.trivAt b).baseSet) :
     ⇑(hΦ.diffeomorph t b hb) = fun v ↦ ((A.trivAt b) (Φ (t, v))).2 :=
   funext fun v ↦ ((hΦ.mem_diffeomorphStabilizer t b hb).choose_spec.2 v).symm
 
+/-- The slice `hΦ.diffeomorph t b hb` sends `v` to the coordinate of `Φ (t, v)` in `A.trivAt b`. -/
+theorem diffeomorph_apply (t : ℝ) (b : B) (hb : γ t ∈ (A.trivAt b).baseSet) (v : F) :
+    hΦ.diffeomorph t b hb v = ((A.trivAt b) (Φ (t, v))).2 := by
+  rw [hΦ.coe_diffeomorph]
+
 /-- The slices of a symplectic trivialization preserve `σ`. -/
 theorem diffeomorph_mem (t : ℝ) (b : B) (hb : γ t ∈ (A.trivAt b).baseSet) :
     hΦ.diffeomorph t b hb ∈ SmoothForm.diffeomorphStabilizer σ :=
@@ -208,7 +213,185 @@ theorem of_eqOn_Icc {γ' : ℝ → B} (hγ : Periodic γ 1) (hγ' : Periodic γ'
 
 end IsSymplecticTrivializationAlong
 
+section Transport
+
+variable [FiniteDimensional ℝ EB] [IsManifold IB ∞ B] [IB.Boundaryless] [T2Space B]
+  [FiniteDimensional ℝ EM] [IsManifold IM ∞ M] [IM.Boundaryless] [T2Space M]
+  {D : Π x : M, Submodule ℝ (TangentSpace IM x)}
+
+namespace IsSymplecticTrivializationAlong
+
+variable {A} {σ : SmoothTwoForm IF F} {γ : ℝ → B} {Φ : ℝ × F → M}
+  (hΦ : A.IsSymplecticTrivializationAlong IM σ γ Φ)
+  (hD : IsEhresmannConnection IM IB ∞ proj D) (hfp : IsProperMap proj)
+  (hA : A.IsContMDiff ∞ IB IF IM) (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
+include hΦ hD hfp hA hγ
+
+/-- The map `w ↦ Φ_0⁻¹ (P_{t → 0} (Φ (t, w)))`, transport back to time `0` read in `Φ`, as the
+product of the slice at `t`, transport read in charts at `γ t` and `γ 0`, and the inverse of the
+slice at `0`. -/
+private def backSlice (t : ℝ) : F ≃ₘ⟮IF, IF⟯ F :=
+  (hΦ.diffeomorph 0 (γ 0) (A.mem_baseSet_trivAt _))⁻¹ *
+    hD.parallelTransportInDiffeomorph (A.trivAt (γ t)) (A.trivAt (γ 0)) γ t 0 le_top
+      (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt _)
+      (hA.contMDiffOn_trivAt_symm _) (hA.contMDiffOn_trivAt _) (hA.contMDiffOn_trivAt_symm _)
+      (A.mem_baseSet_trivAt _) (A.mem_baseSet_trivAt _) *
+    hΦ.diffeomorph t (γ t) (A.mem_baseSet_trivAt _)
+
+private theorem backSlice_apply (t : ℝ) (w : F) :
+    hΦ.backSlice hD hfp hA hγ t w = (hΦ.diffeomorph 0 (γ 0) (A.mem_baseSet_trivAt _)).symm
+      ((A.trivAt (γ 0)) (hD.parallelTransport γ t 0 (Φ (t, w)))).2 := by
+  rw [backSlice, Diffeomorph.coe_mul, Diffeomorph.coe_mul, comp_apply, comp_apply,
+    IsEhresmannConnection.coe_parallelTransportInDiffeomorph,
+    IsEhresmannConnection.parallelTransportIn_def, hΦ.symm_apply_diffeomorph,
+    Diffeomorph.inv_def]
+
+/-- Transport from time `t` back to time `0` keeps `Φ (t, w)` in the source of the chart at
+`γ 0`. -/
+private theorem parallelTransport_mem_source (t : ℝ) (w : F) :
+    hD.parallelTransport γ t 0 (Φ (t, w)) ∈ (A.trivAt (γ 0)).source := by
+  refine (A.trivAt (γ 0)).mem_source.2 ?_
+  rw [hD.apply_parallelTransport le_top (hA.contMDiff_proj.of_le (by simp)) hfp
+    (hγ.of_le (by simp)) (hΦ.proj_apply t w)]
+  exact A.mem_baseSet_trivAt _
+
+private theorem contMDiff_backSlice :
+    ContMDiff (𝓘(ℝ, ℝ).prod IF) IF ∞ fun p : ℝ × F ↦ hΦ.backSlice hD hfp hA hγ p.1 p.2 := by
+  have hQ := (hD.contMDiffOn_parallelTransport_startTime le_top
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) 0).comp_contMDiff
+    (contMDiff_fst.prodMk hΦ.contMDiff) fun p ↦ hΦ.proj_apply p.1 p.2
+  have he := (hA.contMDiffOn_trivAt (γ 0)).comp_contMDiff hQ fun p ↦
+    hΦ.parallelTransport_mem_source hD hfp hA hγ p.1 p.2
+  exact ((hΦ.diffeomorph 0 (γ 0) (A.mem_baseSet_trivAt _)).symm.contMDiff.comp
+    (contMDiff_snd.comp he)).congr fun p ↦ hΦ.backSlice_apply hD hfp hA hγ p.1 p.2
+
+private theorem backSlice_zero (w : F) : hΦ.backSlice hD hfp hA hγ 0 w = w := by
+  rw [backSlice_apply, IsEhresmannConnection.parallelTransport_self,
+    ← hΦ.diffeomorph_apply 0 (γ 0) (A.mem_baseSet_trivAt _), Diffeomorph.symm_apply_apply]
+
+variable [CompleteSpace EF] [BoundarylessManifold IF F]
+
+/-- **Transport read in a symplectic trivialization.** For a smooth Ehresmann connection `D` on a
+proper map with a smooth atlas `A`, a smooth curve `γ`, and a symplectic trivialization `Φ` along
+`γ`, the diffeotopy of the model fibre whose slice at time `t` is transport along `γ` from `0` to
+`t` read in `Φ`, `v ↦ Φ_t⁻¹ (P_{0 → t} (Φ (0, v)))` (`apply_transportDiffeotopy`). -/
+def transportDiffeotopy : Diffeotopy IF ∞ F :=
+  Diffeotopy.ofReal (fun t ↦ (hΦ.backSlice hD hfp hA hγ t).symm)
+    (Diffeomorph.contMDiff_symm_family (hΦ.contMDiff_backSlice hD hfp hA hγ) (by simp))
+    fun v ↦ calc (hΦ.backSlice hD hfp hA hγ 0).symm v
+        _ = (hΦ.backSlice hD hfp hA hγ 0).symm (hΦ.backSlice hD hfp hA hγ 0 v) := by
+          rw [hΦ.backSlice_zero]
+        _ = v := Diffeomorph.symm_apply_apply _ _
+
+/-- **The transport diffeotopy follows horizontal lifts.** The point of `Φ` at time `t` with
+fibre coordinate `hΦ.transportDiffeotopy … (t, v)` is the transport along `γ` from `0` to `t` of
+`Φ (0, v)`. -/
+theorem apply_transportDiffeotopy (p : unitInterval × F) :
+    Φ (p.1, hΦ.transportDiffeotopy hD hfp hA hγ p) =
+      hD.parallelTransport γ 0 p.1 (Φ (0, p.2)) := by
+  set t : ℝ := (p.1 : ℝ)
+  set w := (hΦ.backSlice hD hfp hA hγ t).symm p.2
+  rw [transportDiffeotopy, Diffeotopy.ofReal_apply]
+  have hk : hΦ.backSlice hD hfp hA hγ t w = p.2 := Diffeomorph.apply_symm_apply _ _
+  rw [backSlice_apply] at hk
+  have hk' : ((A.trivAt (γ 0)) (hD.parallelTransport γ t 0 (Φ (t, w)))).2 =
+      ((A.trivAt (γ 0)) (Φ (0, p.2))).2 := by
+    rw [← hΦ.diffeomorph_apply 0 (γ 0) (A.mem_baseSet_trivAt _), ← hk,
+      Diffeomorph.apply_symm_apply]
+  have h₁ := hΦ.parallelTransport_mem_source hD hfp hA hγ t w
+  have h₂ := hΦ.mem_source (A.mem_baseSet_trivAt (γ 0)) p.2
+  have hy : hD.parallelTransport γ t 0 (Φ (t, w)) = Φ (0, p.2) := by
+    refine (A.trivAt (γ 0)).toOpenPartialHomeomorph.injOn h₁ h₂ (Prod.ext ?_ hk')
+    rw [Bundle.Trivialization.coe_coe, (A.trivAt (γ 0)).coe_fst h₁,
+      (A.trivAt (γ 0)).coe_fst h₂, hD.apply_parallelTransport le_top
+      (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hΦ.proj_apply t w),
+      hΦ.proj_apply]
+  rw [← hy, hD.parallelTransport_parallelTransport le_top (hA.contMDiff_proj.of_le (by simp))
+    hfp (hγ.of_le (by simp)) (hΦ.proj_apply t w), IsEhresmannConnection.parallelTransport_self]
+
+/-- The transport diffeotopy read in a chart `A.trivAt b` at `γ t`: its value at `(t, v)` is the
+inverse of the slice of `Φ` at `t`, read in that chart, applied to the coordinate of the
+transport of `Φ (0, v)` from `0` to `t`. -/
+theorem transportDiffeotopy_apply (p : unitInterval × F) {b : B}
+    (hb : γ p.1 ∈ (A.trivAt b).baseSet) :
+    hΦ.transportDiffeotopy hD hfp hA hγ p = (hΦ.diffeomorph p.1 b hb).symm
+      ((A.trivAt b) (hD.parallelTransport γ 0 p.1 (Φ (0, p.2)))).2 := by
+  rw [← hΦ.apply_transportDiffeotopy, ← hΦ.diffeomorph_apply p.1 b hb, Diffeomorph.symm_apply_apply]
+
+/-- **The transport diffeotopy of a symplectic connection is symplectic.** For a symplectic
+connection, every slice of the transport diffeotopy read in a symplectic trivialization preserves
+`σ`. -/
+theorem timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer (h : hD.IsSymplectic A σ)
+    (t : unitInterval) :
+    (hΦ.transportDiffeotopy hD hfp hA hγ).timeSlice t ∈ SmoothForm.diffeomorphStabilizer σ := by
+  rw [transportDiffeotopy, Diffeotopy.timeSlice_ofReal, ← Diffeomorph.inv_def]
+  refine inv_mem (mul_mem (mul_mem (inv_mem (hΦ.diffeomorph_mem _ _ _)) ?_)
+    (hΦ.diffeomorph_mem _ _ _))
+  exact h.parallelTransportInDiffeomorph_mem_diffeomorphStabilizer hfp hA hγ _ _
+
+/-- **The transport diffeotopy ends at the holonomy.** For a symplectic trivialization `Φ` along
+`γ` that starts at the chart `A.trivAt b₀`, the final map of the transport diffeotopy is the
+holonomy of `γ` read in that chart: transport along `γ` from `0` to `1`, as a diffeomorphism. -/
+theorem final_transportDiffeotopy {b₀ : B} (hb₀ : γ 0 ∈ (A.trivAt b₀).baseSet)
+    (hb₁ : γ 1 ∈ (A.trivAt b₀).baseSet)
+    (h₀ : ∀ v, Φ (0, v) = (A.trivAt b₀).toOpenPartialHomeomorph.symm (γ 0, v)) :
+    (hΦ.transportDiffeotopy hD hfp hA hγ).final =
+      hD.parallelTransportInDiffeomorph (A.trivAt b₀) (A.trivAt b₀) γ 0 1 le_top
+        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b₀)
+        (hA.contMDiffOn_trivAt_symm b₀) (hA.contMDiffOn_trivAt b₀)
+        (hA.contMDiffOn_trivAt_symm b₀) hb₀ hb₁ := by
+  refine DFunLike.ext _ _ fun v ↦ ?_
+  have h := hΦ.apply_transportDiffeotopy hD hfp hA hγ (1, v)
+  have hper (x : F) : Φ (1, x) = Φ (0, x) := by simpa using hΦ.periodic 0 x
+  rw [Set.Icc.coe_one, hper, h₀, h₀] at h
+  rw [Diffeotopy.final_def, Diffeotopy.timeSlice_apply,
+    IsEhresmannConnection.coe_parallelTransportInDiffeomorph,
+    IsEhresmannConnection.parallelTransportIn_def, ← h, (A.trivAt b₀).apply_symm_apply' hb₀]
+
+end IsSymplecticTrivializationAlong
+
+end Transport
+
 end MapFiber.Atlas
+
+namespace IsEhresmannConnection
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [IB.Boundaryless]
+  [T2Space B]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M] [IM.Boundaryless]
+  [T2Space M]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [CompleteSpace EF]
+  {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF}
+  {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F]
+  [BoundarylessManifold IF F]
+  {proj : M → B} {D : Π x : M, Submodule ℝ (TangentSpace IM x)} {A : MapFiber.Atlas F proj}
+  {σ : SmoothTwoForm IF F}
+
+/-- **Holonomy along loops with symplectic trivializations is symplectically isotopic to the
+identity.** Let `D` be a symplectic smooth Ehresmann connection on a proper map with a smooth atlas
+`A`, such that every smooth `1`-periodic loop has a symplectic trivialization along it. Then the
+holonomy of every smooth `1`-periodic loop `γ`, read in a chart of `A` at `γ 0`, lies in the
+isotopy stabilizer of `σ`. -/
+theorem IsSymplectic.parallelTransportInDiffeomorph_mem_isotopyStabilizer
+    {hD : IsEhresmannConnection IM IB ∞ proj D} (h : hD.IsSymplectic A σ) (hfp : IsProperMap proj)
+    (hA : A.IsContMDiff ∞ IB IF IM) (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ)
+    {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) {b : B}
+    (hb : γ 0 ∈ (A.trivAt b).baseSet) :
+    hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ 0 1 le_top
+        (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b)
+        (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
+        hb (hγp.eq ▸ hb) ∈ SmoothForm.isotopyStabilizer σ := by
+  obtain ⟨Φ, hΦ⟩ := hL γ hγ hγp
+  obtain ⟨Ψ, hΨ, h₀⟩ := hΦ.exists_apply_zero_eq b hb
+  rw [← hΨ.final_transportDiffeotopy hD hfp hA hγ hb _ h₀]
+  exact SmoothForm.final_mem_isotopyStabilizer
+    (hΨ.timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer hD hfp hA hγ h)
+
+end IsEhresmannConnection
 
 end TauCeti
 
