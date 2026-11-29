@@ -56,12 +56,8 @@ theorem Diffeotopy.pathIntegral_apply_eq (Φ : Diffeotopy I ∞ M) {α : RoughFo
     (hc : ContMDiff 𝓘(ℝ) I 1 c) (hc₁ : c 1 = c 0) (s : unitInterval) :
     pathIntegral α (fun θ ↦ Φ (s, c θ)) 0 1 = pathIntegral α c 0 1 := by
   -- The loop traced by `c` on `[0, 1]`.
-  let γ : Path (c 0) (c 0) :=
-    { toFun := fun t ↦ c t
-      continuous_toFun := hc.continuous.comp continuous_subtypeVal
-      source' := rfl
-      target' := hc₁ }
-  have hγ (t : unitInterval) : γ t = c t := by simp only [γ, Path.coe_mk_mk]
+  let γ : Path (c 0) (c 0) := Path.ofLine hc.continuous.continuousOn rfl hc₁
+  have hγ (t : unitInterval) : γ t = c t := rfl
   -- The restriction of `Φ` to the identity embedding is a smooth isotopy with the same slices.
   let G := Φ.smoothIsotopy ContMDiffMap.id Manifold.IsSmoothEmbedding.id
   have hGs : (fun x ↦ G (s, x)) = fun x ↦ Φ (s, x) :=
