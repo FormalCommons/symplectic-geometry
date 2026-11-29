@@ -88,7 +88,7 @@ gradient-like condition and Weinstein homotopies both mention it. The function i
 
 For the pull-back, the form stays symplectic by Tau Ceti's
 `IsLocalDiffeomorph.isSymplectic_mpullback_iff`, and the field stays Liouville by the pointwise
-naturality of the Lie derivative of a closed two-form,
+naturality of the Lie derivative of a form,
 `IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`. The field stays complete because `Φ⁻¹` carries
 `X` to it (`Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`,
 `MDifferentiable.isCompleteVectorField_of_surjective`); the function and the field remain
@@ -264,8 +264,7 @@ theorem pullback (hW : IsWeinsteinStructure ω X f) {M' : Type*} [TopologicalSpa
     have h := ((Φ.isLocalDiffeomorph x).mlieDerivForm_apply_eq_iff
       (η := SmoothForm.mpullback Φ Φ.contMDiff ω)
       (.of_forall fun _ ↦ by rw [SmoothForm.coe_mpullback]) ((hX x).of_le (by simp))
-      ((hW.contMDiff_field (Φ x)).of_le (by simp)) (.of_forall hΦX)
-      (congrFun ((SmoothForm.isClosed_def _).1 hW.isSymplectic.isClosed) (Φ x))).1
+      ((hW.contMDiff_field (Φ x)).of_le (by simp)) (.of_forall hΦX)).1
       (congrFun (isLiouvilleVectorField_iff.1 hW.isLiouvilleVectorField) (Φ x))
     simpa only [SmoothForm.coe_mpullback] using h
   · -- `Φ⁻¹` carries `X` to the pulled-back field, so it carries integral curves to integral curves.
