@@ -100,8 +100,7 @@ theorem exists_norm_le_of_forall_component_le (hp : p ≠ ⊤)
   set w := ofContMDiffSection A μ p k s
   calc ‖w‖ = ‖∑ i, contMDiffSMulL A μ p k (χ i).contMDiff w‖ := by
         rw [sum_contMDiffSMulL_eq_self_of_sum_eq_one _ hχ1]
-    _ ≤ ∑ i, ‖contMDiffSMulL A μ p k (χ i).contMDiff w‖ := norm_sum_le _ _
-    _ ≤ ∑ i, max (Cψ i) 0 * Cc i * f w := Finset.sum_le_sum fun i _ ↦ ?_
+    _ ≤ ∑ i, max (Cψ i) 0 * Cc i * f w := norm_sum_le_of_le _ fun i _ ↦ ?_
     _ = C * f w := by rw [Finset.sum_mul]
   set v := contMDiffSMulL A μ p k (χ i).contMDiff w
   calc ‖v‖ = ‖contMDiffSMulL A μ p k (hψ i) v‖ := by
