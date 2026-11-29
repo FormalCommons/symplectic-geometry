@@ -100,11 +100,10 @@ Some facts need only the chart, not the field.
 * `TauCeti.MorseChart.exists_pos_forall_norm_le_negativeExtend_mem_target`: some `ρ > 0` makes
   the ball above lie in the target, by
   `TauCeti.MorseBottChart.exists_pos_forall_norm_lt_mem_target`;
-* `TauCeti.MorseChart.sum_coord_negativeExtend_sq`: the squares of the coordinates of the point
-  with coordinates `c` add up to `‖c‖²`;
 * `TauCeti.MorseChart.apply_toChart_symm_negativeExtend`: `g = g p - ‖c‖² / 2` at the point with
-  coordinates `c`, by the normal form `TauCeti.MorseBottChart.eq_quadratic` and the previous
-  sum, the negative weights being `-1` (`TauCeti.MorseChart.weight_eq_neg_one_of_weight_neg`);
+  coordinates `c`, by the normal form `TauCeti.MorseBottChart.eq_quadratic` and
+  `TauCeti.MorseChart.sum_coord_negativeExtend_sq` (`Morse/DescendingCell.lean`), the negative
+  weights being `-1` (`TauCeti.MorseChart.weight_eq_neg_one_of_weight_neg`);
 * `TauCeti.MorseChart.finrank_euclideanSpace_negativeWeight`: the Euclidean space of the
   coordinates of negative weight has the dimension of the Morse index.
 
