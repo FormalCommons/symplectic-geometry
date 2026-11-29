@@ -19,7 +19,6 @@ import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Wedge.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
-import TauCeti.Geometry.Manifold.MFDeriv.Slice
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
@@ -226,8 +225,7 @@ theorem transgressionForm_mem_closedForms_of_mextDeriv_apply_eq_zero {τ : Smoot
 theorem transgressionForm_mem_closedForms {τ : SmoothForm IM M ℝ 2}
     (hτ : τ ∈ closedForms IM M 2) : hΦ.transgressionForm τ ∈ closedForms IF F 1 :=
   hΦ.transgressionForm_mem_closedForms_of_mextDeriv_apply_eq_zero fun _ _ _ _ _ ↦ by
-    rw [(mem_closedForms IM τ).1 hτ, Pi.zero_apply, ContinuousAlternatingMap.coe_zero,
-      Pi.zero_apply]
+    simp [(mem_closedForms IM τ).1 hτ]
 
 /-- **The transgression form of a vertically closed form is closed.** Let `τ` be a vertically
 closed two-form on `M`. Then the transgression form of `τ` along `Φ`
