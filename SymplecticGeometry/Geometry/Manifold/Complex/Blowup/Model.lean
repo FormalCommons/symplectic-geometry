@@ -63,9 +63,10 @@ blowdown is a biholomorphism onto the nonzero vectors of `E`.
   `ℙ ℂ E × E`), the second open, and both contain the exceptional divisor for `0 < ε`. The divisor
   is their intersection (`biInter_gt_closedNbhd`), and since `L(1)` is compact every
   neighbourhood of it contains some `L(ε)` (`exists_closedNbhd_subset`, `exists_openNbhd_subset`,
-  by `TauCeti.exists_pos_sublevel_subset_of_isCompact_of_mem_nhdsSet`). In the Hermitian space
-  `EuclideanSpace ℂ (Fin (n + 1))`, `openNbhd n ε` is the preimage of the open ball of radius `ε`
-  (`mem_openNbhd_iff_mem_ball`).
+  by `TauCeti.exists_pos_sublevel_subset_of_isCompact_of_mem_nhdsSet`): the open sets `L(ε)` form
+  a basis of neighbourhoods of the divisor (`hasBasis_nhdsSet_exceptionalDivisor`). In the
+  Hermitian space `EuclideanSpace ℂ (Fin (n + 1))`, `openNbhd n ε` is the preimage of the open
+  ball of radius `ε` (`mem_openNbhd_iff_mem_ball`).
 * `SymplecticGeometry.BlowupModel.openNbhdOpens n ε`: `openNbhd n ε`, as an open subset of the
   model, and `SymplecticGeometry.BlowupModel.openNbhdComplDivisor n ε`: `openNbhd n ε ∖ Z`, as an
   open subset of the model, the meet of the former and `offDivisorOpens n`.
@@ -449,6 +450,13 @@ theorem exists_closedNbhd_subset {U : Set (BlowupModel n)}
 theorem exists_openNbhd_subset {U : Set (BlowupModel n)}
     (hU : U ∈ 𝓝ˢ (exceptionalDivisor n)) : ∃ ε, 0 < ε ∧ openNbhd n ε ⊆ U :=
   (exists_closedNbhd_subset hU).imp fun _ h ↦ ⟨h.1, (openNbhd_subset_closedNbhd _).trans h.2⟩
+
+/-- The sets `openNbhd n ε`, for `0 < ε`, form a basis of neighbourhoods of the exceptional
+divisor. -/
+theorem hasBasis_nhdsSet_exceptionalDivisor :
+    (𝓝ˢ (exceptionalDivisor n)).HasBasis (0 < ·) (openNbhd n) :=
+  ⟨fun _ ↦ ⟨exists_openNbhd_subset, fun ⟨ε, hε, hU⟩ ↦ Filter.mem_of_superset
+    ((isOpen_openNbhd ε).mem_nhdsSet.2 (exceptionalDivisor_subset_openNbhd hε)) hU⟩⟩
 
 variable (n) in
 /-- `openNbhd n ε`: the points of the model blowup whose blowdown has Euclidean norm less than
