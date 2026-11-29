@@ -11,6 +11,7 @@ public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearMap
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.LinearAlgebra.Matrix.Cramer
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
@@ -384,9 +385,8 @@ theorem quadraticPerturbation_mul_one_sub_eq_of_gaussianDel_eq
       ring
     · refine Fintype.sum_congr _ _ fun j ↦ ?_
       ring
-  have hn : ∑ j, conj (z j) * z j = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
-    simp [Complex.conj_mul', EuclideanSpace.norm_sq_eq]
-  rw [hp, hn, quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix]
+  rw [hp, EuclideanSpace.sum_conj_mul_self_eq_norm_sq,
+    quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix]
   push_cast
   ring
 

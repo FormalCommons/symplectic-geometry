@@ -10,6 +10,7 @@ public import TauCeti.Analysis.Complex.Euclidean.Space
 import Mathlib.Algebra.MvPolynomial.CommRing
 import TauCeti.Algebra.MvPolynomial.Degrees
 import SymplecticGeometry.Algebra.MvPolynomial.Complex
+import SymplecticGeometry.Algebra.MvPolynomial.Degrees
 
 /-!
 # Complex polynomials in real coordinates
@@ -72,12 +73,10 @@ theorem exists_re_im_eval_sumElim_conj [Fintype σ] (q : MvPolynomial (σ ⊕ σ
   let L : σ ⊕ σ → MvPolynomial (σ ⊕ σ) ℂ :=
     Sum.elim (fun i ↦ X (.inl i) + Complex.I • X (.inr i))
       (fun i ↦ X (.inl i) - Complex.I • X (.inr i))
-  have hI (i : σ) : (Complex.I • X (.inr i) : MvPolynomial (σ ⊕ σ) ℂ).totalDegree ≤ 1 :=
-    (totalDegree_smul_le _ _).trans (TauCeti.totalDegree_X_le _)
   have hL (t : σ ⊕ σ) : (L t).totalDegree ≤ 1 := by
     cases t with
-    | inl i => exact (totalDegree_add _ _).trans (max_le (TauCeti.totalDegree_X_le _) (hI i))
-    | inr i => exact (totalDegree_sub _ _).trans (max_le (TauCeti.totalDegree_X_le _) (hI i))
+    | inl i => exact totalDegree_X_add_smul_X_le _ _ _
+    | inr i => exact totalDegree_X_sub_smul_X_le _ _ _
   obtain ⟨Q, hQ_def⟩ : ∃ Q, aeval L q = Q := ⟨_, rfl⟩
   have hQ : Q.totalDegree ≤ q.totalDegree :=
     hQ_def ▸ (totalDegree_aeval_le q fun t _ ↦ hL t).trans_eq (mul_one _)
