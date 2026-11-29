@@ -164,8 +164,7 @@ theorem IsSymplectic.holonomyFlux_add_sum_wedge (h : hD.IsSymplectic A σ.val)
       (SmoothForm.final_mem_diffeomorphStabilizer
         (hΨ.timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer hD hfp hA hγ h))
       hA.contMDiff_proj hb (fun k t ↦ hΨ.mk_mpullback_eq h hfp hA hL hγ hγ₀ h₀ (hα k) t)
-      (fun k x _ hη₁ _ hη₂ ↦ A.mextDeriv_apply_eq_zero_of_mem_closedForms hA (hcl k x)
-        (Fin.forall_fin_two.2 ⟨hη₁, hη₂⟩)) hD',
+      (fun k x ↦ A.mextDeriv_apply_pair_eq_zero_of_mem_closedForms hA (hcl k x)) hD',
     QuotientAddGroup.mk_sub]
 
 /-- **A lift of the flux homomorphism gives a Hamiltonian connection.** Let `A` be a smooth atlas
