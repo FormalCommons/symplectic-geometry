@@ -82,9 +82,8 @@ theorem isConvexShapeAt_of_cylinderLeafData (hδ : 0 ≤ δ)
     ∀ x ∈ Ioc (-64 * δ ^ 2) u₃' ×ˢ Ioi δ ∪ Ioo (-64 * δ ^ 2) u₂ ×ˢ Ioi rₐ,
       IsConvexShapeAt (ψ x.1) x.2 := by
   rintro ⟨u, r⟩ (⟨⟨hu₀, hu⟩, hr⟩ | ⟨hu, hr⟩)
-  · have hu1 : u ≤ 1 := hu.trans hu₃'
-    rw [hkeep u hu, gluedLeafFamily_of_le_one hu1]
-    exact hχ _ (signedSqrt_mem_Icc_neg_eight_mul hδ ⟨hu₀.le, hu1⟩) r hr
+  · rw [hkeep u hu]
+    exact isConvexShapeAt_gluedLeafFamily hδ hχ ⟨hu₀.le, hu.trans hu₃'⟩ hr
   · exact hψ _ ⟨Ioo_subset_Icc_self hu, hr⟩
 
 /-- **The height of the leaves at `rₐ` is smooth past `u₀`.** If `ψ` is smooth on
