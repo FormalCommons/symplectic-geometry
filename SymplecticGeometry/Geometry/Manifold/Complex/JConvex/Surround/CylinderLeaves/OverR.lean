@@ -67,16 +67,16 @@ inverse.
 * `SymplecticGeometry.isConvexShapeOverRAt_leafOverR`: each leaf over `R` satisfies the
   convexity criterion over `R` (`IsConvexShapeOverRAt`) at the heights above its corner where
   `ψ u` is `C²`, by `isConvexShapeAt_iff_isConvexShapeOverRAt`.
-* `SymplecticGeometry.mem_image_Ioi_of_apply_lt`: a leaf that is continuous from the right at
-  its corner and tends to `∞` takes every height above that of its corner, above the corner.
-  At every height `R` that `ψ u` takes above its corner, for `u₀ < u < u₃'` or
-  `u₀, u₃' < u < u₂`, the leaf over `R` clamped at `δ`, `max δ (leafOverR ψ δ rₐ u₃' u)`, is
-  the leaf over `R` near `(u, R)`
-  (`SymplecticGeometry.max_leafOverR_eventuallyEq`), so it is smooth in `(u, R)`
-  (`SymplecticGeometry.contDiffAt_max_leafOverR`), a convex shape over `R`
-  (`SymplecticGeometry.isConvexShapeOverRAt_max_leafOverR`), increasing in `R`
-  (`SymplecticGeometry.deriv_max_leafOverR_pos`) and, where `∂ψ/∂u > 0`, decreasing in `u`
-  (`SymplecticGeometry.deriv_max_leafOverR_left_neg`).
+* The leaf over `R` clamped at `δ`, `max δ (leafOverR ψ δ rₐ u₃' u)`. At every height that
+  `ψ u` takes above its corner, it is the leaf over `R` near that height
+  (`SymplecticGeometry.max_leafOverR_eventuallyEq_right`, leaf by leaf), so it is a convex shape
+  over `R` (`SymplecticGeometry.isConvexShapeOverRAt_max_leafOverR`) and increases in `R`
+  (`SymplecticGeometry.deriv_max_leafOverR_pos`). Where moreover `(u, leafOverR ψ δ rₐ u₃' u R)`
+  lies in the open set, as `SymplecticGeometry.mk_leafOverR_mem_union` gives for `u ≠ u₃'`, it
+  is the leaf over `R` near `(u, R)` (`SymplecticGeometry.max_leafOverR_eventuallyEq`), so it is
+  smooth in `(u, R)` (`SymplecticGeometry.contDiffAt_max_leafOverR`) and, where `∂ψ/∂u > 0`,
+  decreases in `u` (`SymplecticGeometry.deriv_max_leafOverR_left_neg`). The heights that
+  `ψ u` takes above its corner are given by `IsConvexShapeAt.Ioi_subset_image_Ioi`.
 * `SymplecticGeometry.contDiffAt_isConvexShapeAt_deriv_pos_of_eq_gluedLeafFamily`: a family
   with the conclusions of `exists_smoothed_gluedLeafFamily` that keeps the glued family on the
   leaves `u ≤ u₃''`, for `u₃' < u₃'' < -ℓ₃²`, satisfies these hypotheses with `u₀ = -64 δ²` and
@@ -367,22 +367,6 @@ theorem apply_leafOverR {u R : ℝ} (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then
   obtain ⟨r, hr, rfl⟩ := hR
   exact Function.invFunOn_eq ⟨r, hr, rfl⟩
 
-/-- **The heights past the corner.** Let the leaf `ψ u` be an `i`-convex shape at every radius
-above its corner, `δ` for `u ≤ u₃'` and `rₐ` for `u > u₃'`, continuous from the right at the
-corner, and unbounded: `ψ u r → ∞` as `r → ∞`. Then every height above the height of the
-corner is taken by `ψ u` above the corner. -/
-theorem mem_image_Ioi_of_apply_lt {u R : ℝ}
-    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
-    (hc : ContinuousWithinAt (ψ u) (Ici (if u ≤ u₃' then δ else rₐ))
-      (if u ≤ u₃' then δ else rₐ))
-    (htop : Tendsto (ψ u) atTop atTop) (hR : ψ u (if u ≤ u₃' then δ else rₐ) < R) :
-    R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ) := by
-  refine intermediate_value_Ioi (fun r hr ↦ ?_) htop hR
-  rcases (mem_Ici.1 hr).eq_or_lt with rfl | hr
-  · exact hc
-  · exact (differentiableAt_of_deriv_ne_zero
-      (hconv r hr).deriv_pos.ne').continuousAt.continuousWithinAt
-
 /-- For a leaf `u` with `u₀ < u < u₃'` or `u₀, u₃' < u < u₂`, and a height `R` that `ψ u` takes
 above its corner, the point `(u, leafOverR ψ δ rₐ u₃' u R)` lies in the open set
 `(u₀, u₃') × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)` of `contDiffAt_uncurry_leafOverR`. -/
@@ -397,20 +381,55 @@ theorem mk_leafOverR_mem_union {u R : ℝ}
   · rw [ite_eq_right (not_le.2 hu₃)] at h
     exact Or.inr ⟨hu, h⟩
 
+/-- **One clamped leaf over `R` near a height past the corner.** Let `δ ≤ rₐ`, let the leaf
+`ψ u` be an `i`-convex shape at every radius above its corner, `δ` for `u ≤ u₃'` and `rₐ` for
+`u > u₃'`, and let `ψ u` be `C¹` at a radius `r` above the corner. Then
+`max δ (leafOverR ψ δ rₐ u₃' u)` agrees with `leafOverR ψ δ rₐ u₃' u` near the height `ψ u r`.
+This holds for each leaf on its own, the end leaves of a family included. -/
+theorem max_leafOverR_eventuallyEq_right (hδ : δ ≤ rₐ) {u r : ℝ}
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hr : (if u ≤ u₃' then δ else rₐ) < r) (hs : ContDiffAt ℝ 1 (ψ u) r) :
+    (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) =ᶠ[𝓝 (ψ u r)] leafOverR ψ δ rₐ u₃' u := by
+  have hc := (hs.hasStrictDerivAt_to_local_left_inverse one_ne_zero (hconv r hr).deriv_pos.ne'
+    (eventually_leafOverR_apply_apply_right hconv hr)).hasDerivAt.continuousAt
+  filter_upwards [hc.eventually (lt_mem_nhds (lt_leafOverR_of_le hδ (mem_image_of_mem _ hr)))]
+    with R' hR' using max_eq_right hR'.le
+
+/-- **One clamped leaf over `R` is a convex shape over `R`.** Under the hypotheses of
+`max_leafOverR_eventuallyEq_right` with `ψ u` of class `C²` at `r`, the clamped leaf
+`max δ (leafOverR ψ δ rₐ u₃' u)` satisfies the criterion over `R` at the height `ψ u r`. -/
+theorem isConvexShapeOverRAt_max_leafOverR (hδ : δ ≤ rₐ) {u r : ℝ}
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hr : (if u ≤ u₃' then δ else rₐ) < r) (hs : ContDiffAt ℝ 2 (ψ u) r) :
+    IsConvexShapeOverRAt (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) (ψ u r) :=
+  (isConvexShapeOverRAt_leafOverR hconv hr hs).congr_of_eventuallyEq
+    (max_leafOverR_eventuallyEq_right hδ hconv hr (hs.of_le one_le_two))
+
+/-- **One clamped leaf over `R` increases in `R`.** Under the hypotheses of
+`max_leafOverR_eventuallyEq_right`, `∂/∂R max δ (leafOverR ψ δ rₐ u₃' u R) > 0` at the height
+`ψ u r`. -/
+theorem deriv_max_leafOverR_pos (hδ : δ ≤ rₐ) {u r : ℝ}
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hr : (if u ≤ u₃' then δ else rₐ) < r) (hs : ContDiffAt ℝ 1 (ψ u) r) :
+    0 < deriv (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) (ψ u r) := by
+  rw [(max_leafOverR_eventuallyEq_right hδ hconv hr hs).deriv_eq,
+    deriv_leafOverR_of_contDiffAt hconv hr hs]
+  exact inv_pos.2 (hconv r hr).deriv_pos
+
 /-- **The clamped leaves over `R` near a height past the corner.** Let `δ ≤ rₐ`, let the leaves
-`ψ u` be `i`-convex shapes at the points of `(u₀, u₃'] × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)`, let `u` be
-a leaf with `u₀ < u < u₃'` or `u₀, u₃' < u < u₂`, and let `R` be a height that `ψ u` takes above
-its corner, with `ψ` of class `C^n`, `n ≠ 0`, in `(u, r)` at the radius `r` of the leaf over
-`R`. Then `(u', R') ↦ max δ (leafOverR ψ δ rₐ u₃' u' R')` agrees with
+`ψ u` be `i`-convex shapes at the points of `(u₀, u₃'] × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)`, and let
+`R` be a height that `ψ u` takes above its corner, with `(u, leafOverR ψ δ rₐ u₃' u R)` in the
+open set `(u₀, u₃') × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)` (`mk_leafOverR_mem_union` gives this for
+`u ≠ u₃'`) and `ψ` of class `C^n`, `n ≠ 0`, in `(u, r)` there. Then
+`(u', R') ↦ max δ (leafOverR ψ δ rₐ u₃' u' R')` agrees with
 `(u', R') ↦ leafOverR ψ δ rₐ u₃' u' R'` near `(u, R)`. -/
 theorem max_leafOverR_eventuallyEq {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ ≤ rₐ)
     (hconv : ∀ x ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
-    {u R : ℝ} (hu : u ∈ Ioo u₀ u₃' ∪ Ioo u₀ u₂ ∩ Ioi u₃')
-    (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ))
+    {u R : ℝ} (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ))
+    (hx : (u, leafOverR ψ δ rₐ u₃' u R) ∈ Ioo u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ)
     (hs : ContDiffAt ℝ n (Function.uncurry ψ) (u, leafOverR ψ δ rₐ u₃' u R)) :
     (fun p : ℝ × ℝ ↦ max δ (leafOverR ψ δ rₐ u₃' p.1 p.2)) =ᶠ[𝓝 (u, R)]
       Function.uncurry (leafOverR ψ δ rₐ u₃') := by
-  have hx := mk_leafOverR_mem_union hu hR
   have hc := (contDiffAt_uncurry_leafOverR hn hδ hconv hx hs).continuousAt
   rw [apply_leafOverR hR] at hc
   filter_upwards [hc.eventually (lt_mem_nhds (lt_leafOverR_of_le hδ hR))] with p hp
@@ -421,79 +440,39 @@ theorem max_leafOverR_eventuallyEq {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ
 `(u, R)`. -/
 theorem contDiffAt_max_leafOverR {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ ≤ rₐ)
     (hconv : ∀ x ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
-    {u R : ℝ} (hu : u ∈ Ioo u₀ u₃' ∪ Ioo u₀ u₂ ∩ Ioi u₃')
-    (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ))
+    {u R : ℝ} (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ))
+    (hx : (u, leafOverR ψ δ rₐ u₃' u R) ∈ Ioo u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ)
     (hs : ContDiffAt ℝ n (Function.uncurry ψ) (u, leafOverR ψ δ rₐ u₃' u R)) :
     ContDiffAt ℝ n (fun p : ℝ × ℝ ↦ max δ (leafOverR ψ δ rₐ u₃' p.1 p.2)) (u, R) := by
-  have h := contDiffAt_uncurry_leafOverR hn hδ hconv (mk_leafOverR_mem_union hu hR) hs
+  have h := contDiffAt_uncurry_leafOverR hn hδ hconv hx hs
   rw [apply_leafOverR hR] at h
-  exact h.congr_of_eventuallyEq (max_leafOverR_eventuallyEq hn hδ hconv hu hR hs)
-
-/-- Under the hypotheses of `max_leafOverR_eventuallyEq`, the clamped leaf `u` over `R` agrees
-with the leaf `u` over `R` near `R`. -/
-theorem max_leafOverR_eventuallyEq_right {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ ≤ rₐ)
-    (hconv : ∀ x ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
-    {u R : ℝ} (hu : u ∈ Ioo u₀ u₃' ∪ Ioo u₀ u₂ ∩ Ioi u₃')
-    (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ))
-    (hs : ContDiffAt ℝ n (Function.uncurry ψ) (u, leafOverR ψ δ rₐ u₃' u R)) :
-    (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) =ᶠ[𝓝 R] leafOverR ψ δ rₐ u₃' u :=
-  (max_leafOverR_eventuallyEq hn hδ hconv hu hR hs).comp_tendsto
-    ((continuous_const.prodMk continuous_id).tendsto' R (u, R) rfl)
+  exact h.congr_of_eventuallyEq (max_leafOverR_eventuallyEq hn hδ hconv hR hx hs)
 
 /-- Under the hypotheses of `max_leafOverR_eventuallyEq`, the clamped leaves over `R` at the
 height `R` agree with the leaves over `R` there for `u'` near `u`. -/
 theorem max_leafOverR_eventuallyEq_left {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ ≤ rₐ)
     (hconv : ∀ x ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
-    {u R : ℝ} (hu : u ∈ Ioo u₀ u₃' ∪ Ioo u₀ u₂ ∩ Ioi u₃')
-    (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ))
+    {u R : ℝ} (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ))
+    (hx : (u, leafOverR ψ δ rₐ u₃' u R) ∈ Ioo u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ)
     (hs : ContDiffAt ℝ n (Function.uncurry ψ) (u, leafOverR ψ δ rₐ u₃' u R)) :
     (fun u' ↦ max δ (leafOverR ψ δ rₐ u₃' u' R)) =ᶠ[𝓝 u]
       fun u' ↦ leafOverR ψ δ rₐ u₃' u' R :=
-  (max_leafOverR_eventuallyEq hn hδ hconv hu hR hs).comp_tendsto
+  (max_leafOverR_eventuallyEq hn hδ hconv hR hx hs).comp_tendsto
     ((continuous_id.prodMk continuous_const).tendsto' u (u, R) rfl)
-
-/-- **The clamped leaves over `R` are convex shapes over `R`.** Under the hypotheses of
-`max_leafOverR_eventuallyEq` with `ψ` of class `C²`, the clamped leaf
-`max δ (leafOverR ψ δ rₐ u₃' u)` satisfies the criterion over `R` at the height `R`. -/
-theorem isConvexShapeOverRAt_max_leafOverR (hδ : δ ≤ rₐ)
-    (hconv : ∀ x ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
-    {u R : ℝ} (hu : u ∈ Ioo u₀ u₃' ∪ Ioo u₀ u₂ ∩ Ioi u₃')
-    (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ))
-    (hs : ContDiffAt ℝ 2 (Function.uncurry ψ) (u, leafOverR ψ δ rₐ u₃' u R)) :
-    IsConvexShapeOverRAt (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) R := by
-  have hx := mk_leafOverR_mem_union hu hR
-  obtain ⟨hc, hr⟩ := forall_isConvexShapeAt_and_lt_of_mem_union hδ hconv
-    (union_subset_union_left _ (prod_mono Ioo_subset_Ioc_self subset_rfl) hx) (fun _ h ↦ h.2)
-    fun _ h ↦ ⟨h.1.1, h.2⟩
-  have h := isConvexShapeOverRAt_leafOverR hc hr hs.uncurry_left
-  rw [apply_leafOverR hR] at h
-  exact h.congr_of_eventuallyEq (max_leafOverR_eventuallyEq_right two_ne_zero hδ hconv hu hR hs)
-
-/-- **The clamped leaves over `R` increase in `R`.** Under the hypotheses of
-`max_leafOverR_eventuallyEq`, `∂/∂R max δ (leafOverR ψ δ rₐ u₃' u R) > 0`. -/
-theorem deriv_max_leafOverR_pos {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ ≤ rₐ)
-    (hconv : ∀ x ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
-    {u R : ℝ} (hu : u ∈ Ioo u₀ u₃' ∪ Ioo u₀ u₂ ∩ Ioi u₃')
-    (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ))
-    (hs : ContDiffAt ℝ n (Function.uncurry ψ) (u, leafOverR ψ δ rₐ u₃' u R)) :
-    0 < deriv (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) R := by
-  have h := deriv_leafOverR_pos hn hδ hconv (mk_leafOverR_mem_union hu hR) hs
-  rw [apply_leafOverR hR] at h
-  rwa [(max_leafOverR_eventuallyEq_right hn hδ hconv hu hR hs).deriv_eq]
 
 /-- **The clamped leaves over `R` decrease in `u`.** Under the hypotheses of
 `max_leafOverR_eventuallyEq`, if moreover `∂ψ/∂u > 0` at `(u, r)`, `r` the radius of the leaf
 over `R`, then `∂/∂u max δ (leafOverR ψ δ rₐ u₃' u R) < 0`, the height `R` being fixed. -/
 theorem deriv_max_leafOverR_left_neg {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ ≤ rₐ)
     (hconv : ∀ x ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
-    {u R : ℝ} (hu : u ∈ Ioo u₀ u₃' ∪ Ioo u₀ u₂ ∩ Ioi u₃')
-    (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ))
+    {u R : ℝ} (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ))
+    (hx : (u, leafOverR ψ δ rₐ u₃' u R) ∈ Ioo u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ)
     (hs : ContDiffAt ℝ n (Function.uncurry ψ) (u, leafOverR ψ δ rₐ u₃' u R))
     (hpos : 0 < deriv (fun u' ↦ ψ u' (leafOverR ψ δ rₐ u₃' u R)) u) :
     deriv (fun u' ↦ max δ (leafOverR ψ δ rₐ u₃' u' R)) u < 0 := by
-  have h := deriv_leafOverR_left_neg hn hδ hconv (mk_leafOverR_mem_union hu hR) hs hpos
+  have h := deriv_leafOverR_left_neg hn hδ hconv hx hs hpos
   rw [apply_leafOverR hR] at h
-  rwa [(max_leafOverR_eventuallyEq_left hn hδ hconv hu hR hs).deriv_eq]
+  rwa [(max_leafOverR_eventuallyEq_left hn hδ hconv hR hx hs).deriv_eq]
 
 /-! ### The smoothed family near the cylinder -/
 
