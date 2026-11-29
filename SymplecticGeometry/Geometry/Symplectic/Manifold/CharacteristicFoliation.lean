@@ -25,6 +25,7 @@ import TauCeti.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Topology.LocallyConstant.ConnectedComponents
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 
 /-!
 # Characteristic foliations and local symplectic quotients
@@ -227,10 +228,10 @@ private theorem eventually_fibreForm_eq (hp : IsCharacteristicSubmersion IB σ p
     have hk : mfderiv 𝓘(ℝ, E) I κ.symm z w ∈ LinearMap.ker (σ.bilinFormAt (κ.symm z)) := by
       rw [← hp.ker_mfderiv]
       exact LinearMap.mem_ker.2 h0
-    refine ContinuousAlternatingMap.ext fun u ↦ ?_
+    refine ContinuousAlternatingMap.ext_fin_one fun u ↦ ?_
     rw [ContinuousAlternatingMap.curryLeft_apply_apply, hα, ContinuousAlternatingMap.coe_zero,
       Pi.zero_apply]
-    have h1 := LinearMap.congr_fun (LinearMap.mem_ker.1 hk) (mfderiv 𝓘(ℝ, E) I κ.symm z (u 0))
+    have h1 := LinearMap.congr_fun (LinearMap.mem_ker.1 hk) (mfderiv 𝓘(ℝ, E) I κ.symm z u)
     rw [bilinFormAt_apply, SmoothBundleForm.eval₂_apply] at h1
     convert h1 using 2
     exact (FinVec.etaExpand_eq _).symm
