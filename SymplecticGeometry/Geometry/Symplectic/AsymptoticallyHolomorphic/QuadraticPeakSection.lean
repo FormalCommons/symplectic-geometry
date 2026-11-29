@@ -317,10 +317,9 @@ theorem eventually_contDiffAt_reading_and_dbarReading_sum_quadraticPeakSection [
     ∀ᶠ k : ℕ in Filter.atTop,
       ∀ (S : Finset M) (w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)) (y : M),
         ContDiffAt ℝ ∞ (D.reading k y (∑ x ∈ S, D.quadraticPeakSection k x (w x))) 0 ∧
-          ContDiffAt ℝ ∞ (D.dbarReading k y (∑ x ∈ S, D.quadraticPeakSection k x (w x))) 0 := by
-  filter_upwards [D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀]
-    with k h S w y
-  exact D.contDiffAt_reading_and_dbarReading_sum fun x _ ↦ h x y (w x)
+          ContDiffAt ℝ ∞ (D.dbarReading k y (∑ x ∈ S, D.quadraticPeakSection k x (w x))) 0 :=
+  D.eventually_contDiffAt_reading_and_dbarReading_sum
+    (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀)
 
 /-! ### The estimates -/
 

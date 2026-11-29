@@ -4017,12 +4017,12 @@ The quantity depends on the charts of `D`, as `jetNorm` does; at a zero
 of $\nabla's$, `fderiv ℝ (D.delReading k x s) 0` is the intrinsic
 derivative read in the chart, up to the isometries of the chart and the
 frame at `x`. The predicate is open under perturbations small in `C²`:
-`abs_delTransversalityQuantity_add_sub_le_jetNorm` gives a `C` with
+`exists_abs_delTransversalityQuantity_add_sub_le_jetNorm` gives a `C` with
 `|Q (s + t) x - Q s x| ≤ C * D.jetNorm k 2 t x` for `k` large, since the
 `1`-jet at `0` of `D.delReading k x t` is at most a constant times the
 `2`-jet of the reading of `t` there, and the inverse of the right
 inverse norm moves by at most the norm of the change of the derivative.
-With it, `IsUniformlyTransverseDel.add_of_jetNorm_le`, the counterpart
+With it, `exists_isUniformlyTransverseDel_add_of_jetNorm_le`, the counterpart
 of `IsUniformlyTransverse.add_of_jetNorm_le`.
 
 **Changes of chart.** The local estimate of 25g holds at the points `z`
@@ -4122,7 +4122,7 @@ stated for any pointwise quantity `Q`, here
   `exists_correction_of_separated`: all centres of one colour at once,
   with `Q` at least `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)`
   near the centres and dropping by at most `C₁ * δ` everywhere, by
-  `abs_delTransversalityQuantity_add_sub_le_jetNorm` and the bounds of
+  `exists_abs_delTransversalityQuantity_add_sub_le_jetNorm` and the bounds of
   `quadraticPeakSection`. Its hypotheses are global bounds on the
   `3`-jet of `s` and the `2`-jet of `∂̄ s`, which every partial sum of
   the iteration keeps (the counterpart of

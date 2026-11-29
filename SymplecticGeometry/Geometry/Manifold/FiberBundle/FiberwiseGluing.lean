@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.ContMDiff.Constructions
 public import Mathlib.Geometry.Manifold.Diffeomorph
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Topology.FiberBundle.FiberwiseGluing
 
 /-!
@@ -113,12 +114,7 @@ coordinate changes of `e` and `e'` on the overlaps, with `(b, v) ↦ k i b v` an
 `M ≃ M'` over `B` (`Bundle.Trivialization.proj_glueFiberwise`,
 `Bundle.Trivialization.glueFiberwise_of_mem`). -/
 noncomputable def glueFiberwiseDiffeomorph
-    (he : ∀ i, ContMDiffOn IM (IB.prod IF) n (e i) (e i).source)
-    (he_symm : ∀ i, ContMDiffOn (IB.prod IF) IM n (e i).toOpenPartialHomeomorph.symm
-      (e i).target)
-    (he' : ∀ i, ContMDiffOn IM' (IB.prod IF') n (e' i) (e' i).source)
-    (he'_symm : ∀ i, ContMDiffOn (IB.prod IF') IM' n (e' i).toOpenPartialHomeomorph.symm
-      (e' i).target)
+    (he : ∀ i, (e i).IsContMDiff n IB IF IM) (he' : ∀ i, (e' i).IsContMDiff n IB IF' IM')
     (hks : ∀ i, ContMDiffOn (IB.prod IF) IF' n (fun q : B × F ↦ k i q.1 q.2) (V i ×ˢ univ))
     (hks_symm : ∀ i,
       ContMDiffOn (IB.prod IF') IF n (fun q : B × F' ↦ (k i q.1).symm q.2) (V i ×ˢ univ)) :
@@ -128,16 +124,14 @@ noncomputable def glueFiberwiseDiffeomorph
   left_inv := glueFiberwise_glueFiberwise_symm hV hVe hVe' hk
   right_inv := glueFiberwise_glueFiberwise_symm (k := fun i b ↦ (k i b).symm) hV hVe' hVe
     (coordChange_symm_apply_eq_symm_apply_coordChange hk)
-  contMDiff_toFun := contMDiff_glueFiberwise hV hVo hVe hVe' hk he he'_symm hks
+  contMDiff_toFun := contMDiff_glueFiberwise hV hVo hVe hVe' hk (fun i ↦ (he i).contMDiffOn)
+    (fun i ↦ (he' i).contMDiffOn_symm) hks
   contMDiff_invFun := contMDiff_glueFiberwise hV hVo hVe' hVe
-    (coordChange_symm_apply_eq_symm_apply_coordChange hk) he' he_symm hks_symm
+    (coordChange_symm_apply_eq_symm_apply_coordChange hk) (fun i ↦ (he' i).contMDiffOn)
+    (fun i ↦ (he i).contMDiffOn_symm) hks_symm
 
 variable {hV hVo hVe hVe' hk}
-variable {he : ∀ i, ContMDiffOn IM (IB.prod IF) n (e i) (e i).source}
-  {he_symm : ∀ i, ContMDiffOn (IB.prod IF) IM n (e i).toOpenPartialHomeomorph.symm (e i).target}
-  {he' : ∀ i, ContMDiffOn IM' (IB.prod IF') n (e' i) (e' i).source}
-  {he'_symm : ∀ i, ContMDiffOn (IB.prod IF') IM' n (e' i).toOpenPartialHomeomorph.symm
-    (e' i).target}
+variable {he : ∀ i, (e i).IsContMDiff n IB IF IM} {he' : ∀ i, (e' i).IsContMDiff n IB IF' IM'}
   {hks : ∀ i, ContMDiffOn (IB.prod IF) IF' n (fun q : B × F ↦ k i q.1 q.2) (V i ×ˢ univ)}
   {hks_symm : ∀ i,
     ContMDiffOn (IB.prod IF') IF n (fun q : B × F' ↦ (k i q.1).symm q.2) (V i ×ˢ univ)}
@@ -145,14 +139,14 @@ variable {he : ∀ i, ContMDiffOn IM (IB.prod IF) n (e i) (e i).source}
 /-- The glued diffeomorphism is the glued map. -/
 @[simp]
 theorem coe_glueFiberwiseDiffeomorph :
-    ⇑(glueFiberwiseDiffeomorph hV hVo hVe hVe' hk he he_symm he' he'_symm hks hks_symm) =
+    ⇑(glueFiberwiseDiffeomorph hV hVo hVe hVe' hk he he' hks hks_symm) =
       glueFiberwise e e' k hV :=
   (rfl)
 
 /-- The inverse of the glued diffeomorphism is the map glued from the inverses `(k i b)⁻¹`. -/
 @[simp]
 theorem coe_glueFiberwiseDiffeomorph_symm :
-    ⇑(glueFiberwiseDiffeomorph hV hVo hVe hVe' hk he he_symm he' he'_symm hks hks_symm).symm =
+    ⇑(glueFiberwiseDiffeomorph hV hVo hVe hVe' hk he he' hks hks_symm).symm =
       glueFiberwise e' e (fun i b ↦ (k i b).symm) hV :=
   (rfl)
 
@@ -185,15 +179,8 @@ theorem exists_diffeomorph_of_disjoint_cover {ι : Type*} {W : Set B} {D : ι �
     {e₀' : Trivialization F proj'} {e' : ι → Trivialization F proj'} (he₀W : W ⊆ e₀.baseSet)
     (heD : ∀ i, D i ⊆ (e i).baseSet) (he₀'W : W ⊆ e₀'.baseSet)
     (he'D : ∀ i, D i ⊆ (e' i).baseSet)
-    (he₀ : ContMDiffOn IM (IB.prod IF) n e₀ e₀.source)
-    (he₀_symm : ContMDiffOn (IB.prod IF) IM n e₀.toOpenPartialHomeomorph.symm e₀.target)
-    (he : ∀ i, ContMDiffOn IM (IB.prod IF) n (e i) (e i).source)
-    (he_symm : ∀ i, ContMDiffOn (IB.prod IF) IM n (e i).toOpenPartialHomeomorph.symm (e i).target)
-    (he₀' : ContMDiffOn IM' (IB.prod IF) n e₀' e₀'.source)
-    (he₀'_symm : ContMDiffOn (IB.prod IF) IM' n e₀'.toOpenPartialHomeomorph.symm e₀'.target)
-    (he' : ∀ i, ContMDiffOn IM' (IB.prod IF) n (e' i) (e' i).source)
-    (he'_symm : ∀ i,
-      ContMDiffOn (IB.prod IF) IM' n (e' i).toOpenPartialHomeomorph.symm (e' i).target)
+    (he₀ : e₀.IsContMDiff n IB IF IM) (he : ∀ i, (e i).IsContMDiff n IB IF IM)
+    (he₀' : e₀'.IsContMDiff n IB IF IM') (he' : ∀ i, (e' i).IsContMDiff n IB IF IM')
     {k : ι → B → F ≃ F}
     (hks : ∀ i, ContMDiffOn (IB.prod IF) IF n (fun q : B × F ↦ k i q.1 q.2) (D i ×ˢ univ))
     (hks_symm : ∀ i,
@@ -229,10 +216,9 @@ theorem exists_diffeomorph_of_disjoint_cover {ι : Type*} {W : Set B} {D : ι �
         rw [(e' i).coordChange_same_apply (he'D i hb.1), (e i).coordChange_same_apply (heD i hb.1)]
       · exact absurd hb.2 (Set.disjoint_left.1 (hdisj hii') hb.1)
   refine ⟨glueFiberwiseDiffeomorph hV (fun j ↦ by cases j; exacts [hW, hD _]) hVe hVe' hκ
-    (fun j ↦ by cases j; exacts [he₀, he _]) (fun j ↦ by cases j; exacts [he₀_symm, he_symm _])
-    (fun j ↦ by cases j; exacts [he₀', he' _]) (fun j ↦ by cases j; exacts [he₀'_symm, he'_symm _])
-    (fun j ↦ by cases j; exacts [contMDiffOn_snd, hks _])
-    (fun j ↦ by cases j; exacts [contMDiffOn_snd, hks_symm _]), fun p ↦ ?_, fun p hp ↦ ?_,
+    (fun j ↦ by cases j; exacts [he₀, he _]) (fun j ↦ by cases j; exacts [he₀', he' _])
+    (fun j ↦ by cases j; exacts [_root_.contMDiffOn_snd, hks _])
+    (fun j ↦ by cases j; exacts [_root_.contMDiffOn_snd, hks_symm _]), fun p ↦ ?_, fun p hp ↦ ?_,
     fun i p hp ↦ ?_⟩ <;> rw [coe_glueFiberwiseDiffeomorph]
   · exact proj_glueFiberwise hV hVe' p
   · simpa only [E, E', κ, Option.elim_none, Equiv.refl_apply] using
