@@ -32,6 +32,16 @@ contains the set `{‖v‖ < r₀}` of the disc bundle, as the tube's does, this
 `(φ, r)` with `π k r² < 1` and `|r| < r₀`. This is the step of Giroux's Section A that writes the
 section, pulled back to the tube in polar coordinates, as the radius times a smooth section.
 
+At `r = 0` the Hadamard quotient is the linearization of `s` applied to the image under the
+differential of `Φ` of the radial derivative of the polar map, by the chain rule
+`TauCeti.sectionLinearization_comp`. When `s` is transverse and `Φ` extends the inclusion `ι` of
+its zero set `Z` along the zero section, this depends only on the normal class of the radial
+derivative, which `SymplecticGeometry.PowerBundle.normalClass_mfderiv_discBundlePolar_zero`
+computes. For `Φ` with the normal derivative of the tube of
+`SymplecticGeometry.PowerBundle.exists_partialDiffeomorph_discBundle_zeroSet`, with its function
+`c`, the value at `(φ, 0)` is then `φ 1` scaled by `√(c z)` and carried to the fibre of
+`PowerBundle P k` at `ι z`.
+
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.apply_discBundlePolar_zero`: a section that vanishes on the
@@ -42,6 +52,11 @@ section, pulled back to the tube in polar coordinates, as the radius times a smo
   `SymplecticGeometry.PowerBundle.contMDiffOn_hadamardQuotient_discBundlePolar_of_subset_source`:
   the Hadamard quotient is smooth where `Φ` is, and for a partial diffeomorphism whose source
   contains `{‖v‖ < r₀}` on the set of the `(φ, r)` with `π k r² < 1` and `|r| < r₀`.
+* `SymplecticGeometry.PowerBundle.hadamardQuotient_discBundlePolar_zero_eq_sectionLinearization`:
+  its value at `r = 0` through the differentials of `Φ` and of the polar map.
+* `SymplecticGeometry.PowerBundle.totalSpaceMk_hadamardQuotient_discBundlePolar_zero`: along a
+  tube around the zero set of a transverse section, with the normal derivative of the tube, the
+  value at `(φ, 0)` is the pull-back identification applied to `√(c z) • φ 1`.
 
 ## References
 
@@ -200,16 +215,18 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
 
 /-- **The Hadamard quotient along a tube around a zero set at `r = 0`.** Let `s` be a smooth
-transverse section of `PowerBundle P k`, with zero set `Z` and inclusion `ι`, `L` the
-isomorphism `normalSpaceEquivOfTransverseSection` of its normal spaces with the fibres of
-`PowerBundle P k`, and `Φ` a map from the disc bundle of `PowerBundle (ι *ᵖ P) k` to `M`, with
-`Φ (0_z) = ι z` near `z` and differentiable at `0_z`, whose differential at `0_z` sends, for
-every `ℓ`, the symplectic representative (for a form `τ` on the disc bundle) of the normal
-vector of the zero section corresponding to `(√(c z))⁻¹ • ℓ`, carried to `ι *ᵖ P`, to the
-symplectic representative (for a form `σ` on `M`) of `L⁻¹ ℓ`, as the tube of
-`exists_partialDiffeomorph_discBundle_zeroSet` does. Then for a unitary frame `φ` of the fibre
-over `z`, the Hadamard quotient of `p ↦ s (Φ (discBundlePolar _ k p))` at `(φ, 0)` is, as a point
-of the total space, `√(c z)` times `φ 1` carried to the fibre of `PowerBundle P k` at `ι z`. -/
+transverse section of `PowerBundle P k`, with zero set `Z`, inclusion `ι`, and `L` the
+isomorphism `normalSpaceEquivOfTransverseSection` of the normal spaces of `Z` with the fibres of
+`PowerBundle P k`. Let `Φ` be a map from the disc bundle of `PowerBundle (ι *ᵖ P) k` to `M` that
+agrees with `ι` on the zero section near `z` and is differentiable at `0_z`, and let `c z > 0`.
+Suppose that for every `ℓ` in the fibre of `PowerBundle P k` at `ι z`, the differential of `Φ`
+at `0_z` sends the symplectic representative, for a form `τ` on the disc bundle, of the normal
+vector of the zero section given by `(√(c z))⁻¹ • ℓ` read in `PowerBundle (ι *ᵖ P) k`, to the
+symplectic representative, for a form `σ` on `M`, of `L⁻¹ ℓ`, as the tube of
+`exists_partialDiffeomorph_discBundle_zeroSet` does. Then for a unitary frame `φ` of the fibre of
+`PowerBundle (ι *ᵖ P) k` over `z`, the Hadamard quotient of `p ↦ s (Φ (discBundlePolar _ k p))`
+at `(φ, 0)`, as a point of the total space of `PowerBundle P k`, is the image of `√(c z) • φ 1`
+in the fibre at `ι z` under `AssociatedBundle.pullbackContinuousLinearEquiv`. -/
 theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
     (hT : ∀ x, s x = 0 →
@@ -267,14 +284,8 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero
   rw [hadamardQuotient_discBundlePolar_zero_eq_sectionLinearization x₀ (hp ▸ hΦd)
     ((hs _).mdifferentiableAt (by simp))]
   -- Move the base point from `Φ (discBundlePolar _ k (x₀, 0))` to `ι z`.
-  have hcast : ∀ x y : M, x = y → ∀ v : TangentSpace I x,
-      TotalSpace.mk' (PowerModel k) x (sectionLinearization (F := PowerModel k) I _root_.id s x v) =
-        TotalSpace.mk' (PowerModel k) y
-          (sectionLinearization (F := PowerModel k) I _root_.id s y
-            (tangentSpaceCast I x y v)) := by
-    rintro x _ rfl v
-    rw [tangentSpaceCast_self]
-  rw [hcast _ _ hx]
+  rw [apply_eq_of_tangentSpaceCast (I := I) (fun y v ↦ TotalSpace.mk' (PowerModel k) y
+    (sectionLinearization (F := PowerModel k) I _root_.id s y v)) hx rfl]
   refine congrArg (TotalSpace.mk' (PowerModel k) (ι z)) ?_
   -- The linearization of `s` along `Φ` only sees the normal class at the zero section.
   have key : ∀ q, q = j z → ∀ w : TangentSpace (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) q,
