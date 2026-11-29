@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.FluxHomomorphism
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCoupling
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.Coupling
+import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCoupling
 
 /-!
 # The characterization of Hamiltonian fibrations over loops
