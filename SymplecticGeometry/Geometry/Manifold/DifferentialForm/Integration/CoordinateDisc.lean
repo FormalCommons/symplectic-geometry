@@ -39,11 +39,6 @@ The change of variables is Tau Ceti's
 to any orientation-preserving open embedding, so no comparison with the charts of the atlas of
 `M` is needed.
 
-For a chart in the maximal `C^n` atlas, the formula of `φ` is `C^n` on the ball of radius `2`
-of `ℂ` (`SymplecticGeometry.CoordinateDisc.contMDiffOn_symm_add_smul_orthonormalBasisOneI_repr`).
-That `φ` itself is `C^n` is `SymplecticGeometry.CoordinateDisc.contMDiff_ofChart`, in the file
-of `ofChart`.
-
 ## Main results
 
 * `SymplecticGeometry.CoordinateDisc.isOrientationPreservingAt_ofChart`: the coordinate disc of an
@@ -55,8 +50,6 @@ of `ofChart`.
 * `SymplecticGeometry.CoordinateDisc.integralTopForm_eq_sum_of_mpullback_ofChart_eq`: a form that
   reads `k i • d(β(‖z‖) dθ)` in the `i`-th of finitely many disjoint discs and vanishes outside
   them integrates to `2π ∑ i, k i`.
-* `SymplecticGeometry.CoordinateDisc.contMDiffOn_symm_add_smul_orthonormalBasisOneI_repr`: the
-  coordinate disc of a smooth chart extends smoothly to the ball of radius `2`.
 
 ## References
 
@@ -146,24 +139,6 @@ theorem integralTopForm_eq_of_mpullback_ofChart_eq
   rw [← integralTopForm_mpullback_ofChart e hr hc he he' hf, hfk, integralTopForm_smul,
     integralTopForm_mpullback_subtypeVal _ ball hsupp,
     integralTopForm_mextDeriv_radialAngularForm hβ ha hβa hβb, mul_comm]
-
-/-! ### Smoothness of the coordinate disc of a chart -/
-
-omit [T2Space M] [IsManifold (𝓡 2) 1 M] in
-include hr hc in
-/-- For a chart `e` of the maximal `C^n` atlas of `M` and a ball `B(c, r)` in its target, the map
-`z ↦ e.symm (c + (r / 2) (re z, im z))` is `C^n` on the ball of radius `2` of `ℂ`. On that ball
-it is the coordinate disc `ofChart e hr hc he` (`ofChart_apply`). -/
-theorem contMDiffOn_symm_add_smul_orthonormalBasisOneI_repr {n : ℕ∞ω} [IsManifold (𝓡 2) n M]
-    (he' : e ∈ IsManifold.maximalAtlas (𝓡 2) n M) :
-    ContMDiffOn 𝓘(ℝ, ℂ) (𝓡 2) n
-      (fun z : ℂ ↦ e.symm (c + (r / 2) • Complex.orthonormalBasisOneI.repr z)) (ball : Set ℂ) :=
-  (contMDiffOn_symm_of_mem_maximalAtlas he').comp
-    (contDiff_const.add (Complex.orthonormalBasisOneI.repr.contDiff.const_smul
-      (r / 2))).contMDiff.contMDiffOn
-    fun z hz ↦
-      hc (Metric.ball_subset_ball (mul_div_cancel₀ r two_ne_zero).le
-        (add_smul_mem_ball_two_mul _ c (half_pos hr) ⟨z, hz⟩))
 
 /-! ### Forms supported in finitely many coordinate discs -/
 
