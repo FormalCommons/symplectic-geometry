@@ -8,6 +8,7 @@ module
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
 public import TauCeti.Geometry.Manifold.Morse.Basic
+public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow
@@ -63,6 +64,15 @@ arcs of saddle charts chosen inside the charts of `A` and away from the closure 
 step adds the minima, whose cells are points, and the flow pulls the result back
 (`SymplecticGeometry.exists_trivialization_sublevel_diff_of_critical`).
 
+For a Morse function on a compact surface whose critical points off `⋃ i, D i` avoid the closure
+of `⋃ i, D i` and have index `0` or `1`, as when the `D i` are discs around the local maxima,
+these steps give a trivialization over a neighbourhood of the complement of `⋃ i, D i`
+(`SymplecticGeometry.exists_trivialization_compl_discs`). Its proof runs
+`TauCeti.IsMorse.band_induction` from a level below the minimum of `f`, where the sublevel set is
+empty, to a level above its maximum: the band step crosses the bands without critical points, and
+the step across one critical level crosses a thin band around each critical value, isolated by
+`TauCeti.IsMorse.exists_criticalPoints_inter_preimage_Icc_subset`.
+
 ## Main results
 
 * `SymplecticGeometry.exists_trivialization_sublevel_diff`: the band step.
@@ -70,6 +80,8 @@ step adds the minima, whose cells are points, and the flow pulls the result back
   surface, adding the descending arcs of finitely many Morse charts.
 * `SymplecticGeometry.exists_trivialization_sublevel_diff_of_critical`: the step across one
   critical level whose critical points off the sets `D i` have index `0` or `1`.
+* `SymplecticGeometry.exists_trivialization_compl_discs`: triviality over a neighbourhood of the
+  complement of the sets `D i`, for a Morse function on a compact surface.
 
 ## References
 
@@ -438,6 +450,68 @@ theorem exists_trivialization_sublevel_diff_of_critical [CompactSpace B] [IsMani
           he₃b (Or.inl (Or.inr (mem_iUnion.2 ⟨⟨q, h1⟩, hy⟩)))
   obtain ⟨e', he'b, he'⟩ := exists_trivialization_flow_preimage hA hAK hK Φ hΦ T₀ e₃ he₃
   exact ⟨e', fun x hx ↦ he'b ▸ hT₀ hx, he'⟩
+
+/-- **Triviality away from the maxima.** Let `p : M → B` have a smooth atlas `A` with compact
+fibre `Z` and structure group `K`, a path-connected clopen set of diffeomorphisms of `Z` for the
+weak Whitney topology, such as `SymplecticGeometry.diffPlus` for an oriented $S^2$-bundle, over a
+nonempty compact surface `B`. Let `f : B → ℝ` be a Morse function and `D i` open sets with
+`c i < f` on `D i` and `f ≤ c i` on the frontier of `D i`, such that every critical point of `f`
+outside `⋃ i, D i` lies outside its closure and does not have Morse index `2`; for instance the
+discs of `TauCeti.IsMorse.exists_superlevel_discs` around the local maxima. Then `p` has a
+trivialization over a set containing the complement of `⋃ i, D i`, smooth with a smooth inverse
+for the smooth structure of `B`, and with coordinate changes with the charts of `A` in `K`. -/
+theorem exists_trivialization_compl_discs [CompactSpace B] [IsManifold 𝓘(ℝ, EB) ∞ B]
+    [T2Space B] [Nonempty B] (hdim : Module.finrank ℝ EB = 2)
+    (hA : A.IsContMDiff ∞ 𝓘(ℝ, EB) IZ I) (hAK : A.HasStructureGroup K)
+    (hKc : IsClopen (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z))) (hKp : IsPathConnected (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z)))
+    (hf : IsMorse 𝓘(ℝ, EB) f) {ι : Type*} {D : ι → Set B} {c : ι → ℝ}
+    (hD : ∀ i, IsOpen (D i)) (hDc : ∀ i, ∀ y ∈ D i, c i < f y)
+    (hDfr : ∀ i, ∀ z ∈ frontier (D i), f z ≤ c i)
+    (hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, EB) f, x ∉ ⋃ i, D i →
+      x ∉ closure (⋃ i, D i) ∧ manifoldMorseIndex 𝓘(ℝ, EB) f x ≠ 2) :
+    ∃ e : Trivialization Z p, (⋃ i, D i)ᶜ ⊆ e.baseSet ∧
+      e.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A K := by
+  have : FiniteDimensional ℝ EB := Module.finite_of_finrank_pos (by rw [hdim]; norm_num)
+  have hK : IsOpen (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z)) := hKc.isOpen
+  have hfs : ContMDiff 𝓘(ℝ, EB) 𝓘(ℝ) ∞ f := hf.contMDiff
+  -- `Q s`: some trivialization covers the part of `{f ≤ s}` off the sets `D i`.
+  let Q (s : ℝ) : Prop := ∃ e : Trivialization Z p,
+    f ⁻¹' Iic s \ ⋃ i, D i ⊆ e.baseSet ∧ e.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A K
+  obtain ⟨m, hm⟩ := (isCompact_range hfs.continuous).bddBelow
+  obtain ⟨b, hb⟩ := (isCompact_range hfs.continuous).bddAbove
+  have hmb : m - 1 ≤ b + 1 := by
+    linarith [hm (mem_range_self (Classical.arbitrary B)),
+      hb (mem_range_self (Classical.arbitrary B))]
+  -- Induction over the critical levels of `f` in `[m - 1, b + 1]`.
+  have hQ : Q (m - 1) → Q (b + 1) := by
+    refine hf.band_induction (P := fun s t _ ↦ Q s → Q t) hmb
+      (isClosed_Icc.preimage hfs.continuous).isCompact
+      (isRegularValue_of_notMem_range fun ⟨x, hx⟩ ↦ by linarith [hm (mem_range_self x)])
+      (isRegularValue_of_notMem_range fun ⟨x, hx⟩ ↦ by linarith [hb (mem_range_self x)]) ?_ ?_
+      (fun _ _ _ _ _ _ h₁ h₂ h ↦ h₂ (h₁ h))
+    · -- A band without critical points: the band step.
+      rintro s t hst - hnc ⟨e, heb, he⟩
+      exact exists_trivialization_sublevel_diff hA hAK hK hfs hD hDc hDfr hst
+        (fun x _ h₁ h₂ hd ↦ hnc x (mem_criticalPoints_iff_mfderiv_eq_zero.2 hd) ⟨h₁, h₂⟩)
+        e heb he
+    · -- A thin band around one critical level: the step across it.
+      rintro q - - - δ hδ hcpt
+      obtain ⟨ε, hε, hεδ, hsub⟩ := hf.exists_criticalPoints_inter_preimage_Icc_subset hδ hcpt
+      refine ⟨ε, hε, hεδ, fun ⟨e, heb, he⟩ ↦ ?_⟩
+      exact exists_trivialization_sublevel_diff_of_critical hdim hA hAK hKc hKp hfs hD hDc hDfr
+        hε (fun x hx h₁ h₂ hd ↦ by
+          have hc := mem_criticalPoints_iff_mfderiv_eq_zero.2 hd
+          have hidx := manifoldMorseIndex_le_finrank (I := 𝓘(ℝ, EB)) (f := f) (x := x)
+          refine ⟨hsub ⟨hc, h₁, h₂⟩, (hcrit x hc hx).1,
+            hf.isManifoldNondegenerateCriticalPoint_of_mfderiv_eq_zero hd, ?_⟩
+          have := (hcrit x hc hx).2
+          omega)
+        e heb he
+  -- Below `m - 1` the sublevel set is empty, so any chart of `A` starts the induction.
+  obtain ⟨e, heb, he⟩ := hQ ⟨A.trivAt (Classical.arbitrary B),
+    fun x hx ↦ absurd (mem_Iic.1 hx.1) (by linarith [hm (mem_range_self x)]),
+    hA.isContMDiffCoordChangeMem_trivAt hAK _⟩
+  exact ⟨e, fun x hx ↦ heb ⟨mem_Iic.2 ((hb (mem_range_self x)).trans (by linarith)), hx⟩, he⟩
 
 end CriticalLevel
 
