@@ -389,10 +389,8 @@ theorem exists_mem_hamiltonianGroup_parallelTransportIn_of_coordChange (hn : 1 �
     (hφe : ⇑φ = hD.parallelTransportIn e e γ 0 1) :
     ∃ φ' ∈ SmoothForm.hamiltonianGroup σ, ⇑φ' = hD.parallelTransportIn e₂ e₂ γ 0 1 := by
   -- The inverse of `ψ` is the coordinate change back.
-  have hψi : ⇑ψ⁻¹ = e.coordChange e₂ (γ 0) := by
-    rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
-    exact Trivialization.symm_eq_coordChange_of_eq_coordChange he₂ he
-      (by rw [Diffeomorph.coe_toEquiv, hψe])
+  have hψi : ⇑ψ⁻¹ = e.coordChange e₂ (γ 0) :=
+    Trivialization.inv_eq_coordChange_of_eq_coordChange he₂ he hψe
   -- Transport read in `e₂` is transport read in `e`, conjugated by `ψ`.
   refine (SmoothForm.exists_mem_hamiltonianGroup_coe_eq_iff_of_comp_eq (inv_mem hψ)
     (funext fun v ↦ ?_)).1 ⟨φ, hφ, hφe⟩

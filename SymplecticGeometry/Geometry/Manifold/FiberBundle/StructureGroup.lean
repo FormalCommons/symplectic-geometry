@@ -51,6 +51,8 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
   of all `C^n` diffeomorphisms.
 * `TauCeti.MapFiber.Atlas.CoordChangeMem.symm` and `TauCeti.MapFiber.Atlas.CoordChangeMem.trans`:
   compatibility through `H` is symmetric and transitive.
+* `Bundle.Trivialization.inv_eq_coordChange_of_eq_coordChange`: the inverse of a diffeomorphism
+  of the fibre that is a coordinate change is the coordinate change back.
 * `Bundle.Trivialization.CoordChangeMem.exists_mem_coe_eq_coordChange_trivAt`: if `e` is
   compatible with `A` through `H`, so are the coordinate changes from the charts of `A` to `e`.
 * `Bundle.Trivialization.CoordChangeMem.exists_mem_coe_eq_coordChange`: the coordinate changes
@@ -124,6 +126,18 @@ theorem _root_.Bundle.Trivialization.CoordChangeMem.mono (h : e.CoordChangeMem A
     (hHK : H ≤ K) : e.CoordChangeMem A K :=
   fun b x hx hb ↦ (h b x hx hb).imp fun _ hφ ↦ ⟨hHK hφ.1, hφ.2⟩
 
+/-- Over a point `b` of the base sets of `e₁` and `e₂`, a diffeomorphism `φ` of the model fibre
+that is the coordinate change from `e₁` to `e₂` has as its inverse the coordinate change from `e₂`
+to `e₁`. This is `Bundle.Trivialization.symm_eq_coordChange_of_eq_coordChange` for an element of
+the group of diffeomorphisms of `F`. -/
+theorem _root_.Bundle.Trivialization.inv_eq_coordChange_of_eq_coordChange
+    {e₁ e₂ : Trivialization F proj} {b : B} (h₁ : b ∈ e₁.baseSet) (h₂ : b ∈ e₂.baseSet)
+    {φ : F ≃ₘ^n⟮IF, IF⟯ F} (h : ⇑φ = e₁.coordChange e₂ b) :
+    ⇑φ⁻¹ = e₂.coordChange e₁ b := by
+  rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
+  exact Trivialization.symm_eq_coordChange_of_eq_coordChange h₁ h₂
+    (by rw [Diffeomorph.coe_toEquiv, h])
+
 /-- If a trivialization `e` is compatible with an atlas `A` through `H`, then so are the
 coordinate changes in the other direction: over every point `x` of both base sets, the coordinate
 change from the chart `A.trivAt b` to `e` is an element of `H`, the inverse of the one from `e` to
@@ -132,10 +146,7 @@ theorem _root_.Bundle.Trivialization.CoordChangeMem.exists_mem_coe_eq_coordChang
     (h : e.CoordChangeMem A H) (b : B) {x : B} (hb : x ∈ (A.trivAt b).baseSet)
     (he : x ∈ e.baseSet) : ∃ φ ∈ H, ⇑φ = (A.trivAt b).coordChange e x := by
   obtain ⟨φ, hφH, hφ⟩ := h b x he hb
-  refine ⟨φ⁻¹, inv_mem hφH, ?_⟩
-  rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
-  exact Trivialization.symm_eq_coordChange_of_eq_coordChange he hb
-    (by rw [Diffeomorph.coe_toEquiv, hφ])
+  exact ⟨φ⁻¹, inv_mem hφH, Trivialization.inv_eq_coordChange_of_eq_coordChange he hb hφ⟩
 
 /-- If two trivializations `e` and `e'` are compatible with an atlas `A` through `H`, then over
 every point `x` of both base sets the coordinate change from `e` to `e'` is an element of `H`:
@@ -371,10 +382,8 @@ theorem Bundle.Trivialization.IsContMDiffCoordChangeMem.exists_coe_eq_coordChang
     · exact ⟨1, fun h ↦ absurd h hx⟩
   choose g hg using hg
   have hg' (x : B) (hx : x ∈ e.baseSet ∩ e'.baseSet) :
-      ⇑((g x)⁻¹ : Z ≃ₘ⟮IZ, IZ⟯ Z) = e'.coordChange e x := by
-    rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
-    exact Trivialization.symm_eq_coordChange_of_eq_coordChange hx.1 hx.2
-      (by rw [Diffeomorph.coe_toEquiv, hg x hx])
+      ⇑((g x)⁻¹ : Z ≃ₘ⟮IZ, IZ⟯ Z) = e'.coordChange e x :=
+    Trivialization.inv_eq_coordChange_of_eq_coordChange hx.1 hx.2 (hg x hx)
   refine ⟨g, fun x hx ↦ ⟨hg x hx, hg' x hx⟩, ?_, ?_⟩
   · exact (e.contMDiffOn_coordChange_uncurry e' he.isContMDiff.contMDiffOn_symm
       he'.isContMDiff.contMDiffOn).congr fun q hq ↦ by rw [hg q.1 hq.1]
