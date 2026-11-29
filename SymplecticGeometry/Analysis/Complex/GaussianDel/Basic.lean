@@ -33,6 +33,8 @@ Lemma 14 controls [Giroux2017, Section B].
   are real differentiable.
 * `SymplecticGeometry.contDiffAt_gaussianDel`: `gaussianDel c f` is `C^n` where `f` is
   `C^(n+1)`.
+* `Filter.EventuallyEq.gaussianDel`: `gaussianDel c` is a local operator; functions with the
+  same germ at `z` have the same `gaussianDel c` near `z`.
 * `SymplecticGeometry.fderiv_gaussianDel_apply`: for `f` of class `C²` at `z`, the `i`-th
   component of the real derivative of `gaussianDel c f` at `z`, in the direction `v`, is
   `D(∂f/∂z_i)(z) v - c (v̄_i f(z) + z̄_i Df(z) v)`.
@@ -115,6 +117,14 @@ theorem gaussianDel_smul (c : ℝ) (a : ℂ) (f : EuclideanSpace ℂ σ → ℂ)
 theorem gaussianDel_zero (c : ℝ) : gaussianDel c (0 : EuclideanSpace ℂ σ → ℂ) = 0 := by
   funext z
   simpa using gaussianDel_smul c 0 0 z
+
+/-- `gaussianDel c` is a local operator: functions that agree near `z` have `gaussianDel c`
+agreeing near `z`. -/
+theorem _root_.Filter.EventuallyEq.gaussianDel (c : ℝ)
+    {f g : EuclideanSpace ℂ σ → ℂ} {z : EuclideanSpace ℂ σ} (h : f =ᶠ[nhds z] g) :
+    gaussianDel c f =ᶠ[nhds z] gaussianDel c g := by
+  filter_upwards [h.eventuallyEq_nhds] with y hy
+  rw [gaussianDel_def, gaussianDel_def, hy.wirtingerDeriv_eq, hy.eq_of_nhds]
 
 /-- `gaussianDel c f` is `C^n` at `z` where `f` is `C^(n+1)`. -/
 theorem contDiffAt_gaussianDel (c : ℝ) {f : EuclideanSpace ℂ σ → ℂ} {z : EuclideanSpace ℂ σ}
