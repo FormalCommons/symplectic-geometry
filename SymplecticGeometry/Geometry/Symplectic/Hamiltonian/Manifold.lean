@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.LieDeriv
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 import TauCeti.Geometry.Manifold.DifferentialForm.Squared
 import TauCeti.Geometry.Manifold.MFDeriv.Constancy
+import TauCeti.Geometry.Manifold.MFDeriv.Localized
 
 /-!
 # Regularity of Hamiltonian vector fields, and Hamiltonians with zero vector field
@@ -47,6 +48,14 @@ smooth field and a smooth function this also follows from Tau Ceti's
 `TauCeti.SmoothTwoForm.mem_symplecticVectorFields_of_isHamiltonianVectorField` and
 `TauCeti.SmoothTwoForm.mem_symplecticVectorFields_iff_mlieDerivForm_eq_zero`.
 
+On a finite-dimensional Hausdorff manifold, the Hamiltonian vector field can be prescribed at a
+point `x` where the flat map of `σ` is invertible, by a smooth Hamiltonian that vanishes at `x` and
+is compactly supported in any given neighbourhood of `x`
+(`TauCeti.SmoothTwoForm.exists_hasCompactSupport_hamiltonianVectorField_eq`). The Hamiltonian is
+the one of Tau Ceti's `TauCeti.exists_contMDiff_hasCompactSupport_mvfderiv_eq` with differential
+`σ_x(v, ·)` at `x`; this adapts the proof of Tau Ceti's parametric
+`TauCeti.SmoothTwoForm.exists_contMDiff_hamiltonianVectorField_eq`, without the parameter.
+
 The results extend Tau Ceti's file of the same path, in its namespace.
 
 ## References
@@ -57,7 +66,7 @@ The results extend Tau Ceti's file of the same path, in its namespace.
 
 public section
 
-open scoped ContDiff Manifold
+open scoped ContDiff Manifold Topology
 
 namespace TauCeti.SmoothTwoForm
 
@@ -108,6 +117,18 @@ theorem IsHamiltonianVectorField.mlieDerivForm_eq_zero {X : (x : M) → TangentS
     mlieDerivForm X σ.val = 0 := by
   rw [SmoothForm.mlieDerivForm_eq_mextDeriv_interior hXd hσ,
     isHamiltonianVectorField_iff_interior_eq.1 hX, mextDeriv_mextDeriv_ofFunction hf]
+
+/-- **A compactly supported Hamiltonian with prescribed field at a point.** On a
+finite-dimensional Hausdorff manifold, if the flat map of `σ` at `x` is invertible, then for every
+tangent vector `v` at `x` and every neighbourhood `U` of `x` there is a smooth function `G`, zero at
+`x` and compactly supported in `U`, whose Hamiltonian vector field at `x` is `v`. -/
+theorem exists_hasCompactSupport_hamiltonianVectorField_eq [FiniteDimensional ℝ E] [T2Space M]
+    {x : M} (hσ : (σ.flat x).IsInvertible) (v : TangentSpace I x) {U : Set M} (hU : U ∈ 𝓝 x) :
+    ∃ G : M → ℝ, ContMDiff I 𝓘(ℝ) ∞ G ∧ HasCompactSupport G ∧ tsupport G ⊆ U ∧ G x = 0 ∧
+      σ.hamiltonianVectorField G x = v := by
+  obtain ⟨G, hG, hGc, hGU, hG0, hGd⟩ :=
+    exists_contMDiff_hasCompactSupport_mvfderiv_eq (I := I) x (0 : ℝ) (σ.flat x v) hU
+  exact ⟨G, hG, hGc, hGU, hG0, by rw [hamiltonianVectorField_def, hGd, hσ.inverse_apply_self]⟩
 
 end TauCeti.SmoothTwoForm
 
