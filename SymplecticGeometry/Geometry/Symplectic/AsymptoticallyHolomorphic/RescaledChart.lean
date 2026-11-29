@@ -195,6 +195,10 @@ from `PartialDiffeomorph.ofReal_le_mul_riemannianEDist_of_notMem`). So every `y`
   radius `R` and all large `k`, `d_k` from any `x` to the point with image `z` is at most
   `√(3 / 2) * ‖z‖` for every `z` in the ball of radius `R`; on the ball of radius `11 / 10` it
   is at most `2` (`RescaledUnitaryCharts.eventually_forall_rescaledDist_symm_le_two`).
+* `RescaledUnitaryCharts.eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem`:
+  if, for every `ε > 0` and all large `k`, every point of `S k` has a point of `Z k` reading as
+  a vector of norm less than `ε` in the chart centred at it, then for every `ρ > 0` and all large
+  `k`, every point of `S k` is at `d_k` less than `ρ` from a point of `Z k`.
 * `SymplecticGeometry.RescaledUnitaryCharts.ofReal_le_rescaledEDist_of_notMem` and
   `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_lt_symm_eq_of_rescaledEDist_lt`:
   the points outside the image of the ball of radius `ρ₁ * √k` are at rescaled distance at least
@@ -1291,6 +1295,28 @@ theorem eventually_forall_rescaledDist_symm_le_two
   refine (hd x z hz).trans ?_
   have h32 : √(3 / 2 : ℝ) ≤ 5 / 4 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
   nlinarith [norm_nonneg z, mem_ball_zero_iff.1 hz]
+
+/-- **Points near a set in the charts are near it for `d_k`.** Let `M` carry a Riemannian metric
+whose inner product is `g_J(u, w) = σ(u, J w)`, let `ρ₀ > 0`, and let `S k` and `Z k` be sets of
+points for each `k`. Suppose that for every `ε > 0` and all large `k`, every `y ∈ S k` is the
+centre of a chart in which some point of `Z k` reads as a `z` with `‖z‖ < ε`. Then for every
+`ρ > 0` and all large `k`, every `y ∈ S k` is at rescaled distance less than `ρ` from a point of
+`Z k`. -/
+theorem eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hρ₀ : 0 < ρ₀) {S Z : ℕ → Set M}
+    (hSZ : ∀ ε > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y ∈ S k,
+      ∃ z : StdSpace ι, ‖z‖ < ε ∧ (D.chart k y).symm z ∈ Z k)
+    {ρ : ℝ} (hρ : 0 < ρ) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ y ∈ S k, ∃ a ∈ Z k, rescaledDist I k a y < ρ := by
+  filter_upwards [hSZ (2 * ρ / 3) (by positivity),
+    D.eventually_forall_rescaledDist_symm_le hg hρ₀ ρ] with k hk hd y hy
+  obtain ⟨z, hz, hzZ⟩ := hk y hy
+  refine ⟨_, hzZ, ?_⟩
+  rw [rescaledDist_comm]
+  refine (hd y z (mem_ball_zero_iff.2 (by linarith))).trans_lt ?_
+  have h32 : √(3 / 2 : ℝ) ≤ 5 / 4 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
+  nlinarith [norm_nonneg z, Real.sqrt_nonneg (3 / 2 : ℝ)]
 
 /-- **Points far from the centre in the chart are far for `d_k`.** Let `M` be Hausdorff, with a
 Riemannian metric whose inner product is `⟪u, w⟫ = σ(u, J w)`, let `k ≥ k₀`, let `x` be a point,

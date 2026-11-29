@@ -12,7 +12,7 @@ public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Local.Restrict
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 
 /-!
 # The dual class of the zero set of a transverse section
@@ -37,7 +37,7 @@ The proof is the slice criterion `TauCeti.SmoothEmbedding.eq_relDualClassOf_iff_
 At a point `x` of `Z`, read the normal slice of a normalized tube `Φ` through the preferred
 trivialization of the normal bundle, `w ↦ Φ(x, m w)`. Since `Φ` is normalized
 (`TauCeti.SmoothEmbedding.IsNormalizedTube.exists_hasMFDerivAt_apply_mk`), the chain rule, with
-`TauCeti.continuousLinearMapAt_comp_sectionLinearization` and
+`TauCeti.snd_trivialization_sectionLinearization_apply` and
 `SymplecticGeometry.normalSpaceEquivOfTransverseSection_normalClass`, gives the derivative at `0`
 of the coordinate of `s` along the slice, in the preferred trivialization of `E'` at `x`: the
 isomorphism `m`, followed by the normal-space equivalence and the trivialization. The local-degree
@@ -171,12 +171,9 @@ theorem singularCohomologyMap_normalSlice_thomPairMapOfNeZero
   have hcD (D : TangentSpace J (ofTransverseSection hm hsm hs hE x)) :
       mfderiv J 𝓘(ℝ, F') c (ofTransverseSection hm hsm hs hE x) D =
         ℓ (ψ ((ofTransverseSection hm hsm hs hE).isImmersion.normalClass x hm D)) := by
-    have h := congrArg (· D) (continuousLinearMapAt_comp_sectionLinearization continuousAt_id hx'
-      hc (ofTransverseSection_apply_eq_zero hm hsm hs hE x))
-    simp only [ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_mfderiv_apply] at h
-    rw [normalSpaceEquivOfTransverseSection_normalClass, ← ContinuousLinearEquiv.coe_coe,
-      e'.coe_continuousLinearEquivAt_eq' hx']
-    exact h.symm
+    rw [normalSpaceEquivOfTransverseSection_normalClass, e'.continuousLinearEquivAt_apply (R := ℝ)]
+    exact (snd_trivialization_sectionLinearization_apply (b := _root_.id) continuousAt_id hx' hc
+      (ofTransverseSection_apply_eq_zero hm hsm hs hE x) D).symm
   have hA : HasFDerivAt (fun w ↦ (e' (g w)).2) (L : F' →L[ℝ] F') 0 := by
     have h := (hg0'.symm ▸ hc).hasMFDerivAt.comp 0 hg'
     rw [hasMFDerivAt_iff_hasFDerivAt] at h

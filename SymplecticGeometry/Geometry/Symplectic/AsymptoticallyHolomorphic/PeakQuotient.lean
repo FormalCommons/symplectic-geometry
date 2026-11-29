@@ -242,16 +242,15 @@ theorem exists_jetNormAt_flatDbar_div_peakFunction_le (r : ℕ) (R : ℝ) :
   have hdiff : ∀ᶠ w in 𝓝 z, DifferentiableAt ℝ f w :=
     hf.eventually_differentiableAt (by simp)
   have hq : flatDbar (fun y ↦ f y / peakFunction k y) =ᶠ[𝓝 z]
-      fun w ↦ E w • (modelDbarWith J f w + -T w) := by
+      fun w ↦ E w • (modelDbarWith J f w - T w) := by
     have h1 := (div_peakFunction_eventuallyEq k f (hz.trans_lt hk)).eventually_nhds
     filter_upwards [h1, hdiff] with w hw hfw
     rw [flatDbar_congr_of_eventuallyEq hw, flatDbar_mul_exp_eq_smul_modelDbar hfw, modelDbar_def]
-    simp only [T, E, J₀, neg_sub, add_sub_cancel]
+    simp only [T, E, J₀, sub_sub_cancel]
   rw [jetNormAt_congr_of_eventuallyEq r hq]
   have hD : ContDiffAt ℝ r (modelDbarWith J f) z := contDiffAt_modelDbarWith hJ hf1
   have hT : ContDiffAt ℝ r T z := hD.sub (contDiffAt_modelDbarWith contDiffAt_const hf1)
-  have hsum := jetNormAt_add_le hD hT.neg
-  rw [show jetNormAt ℝ r (fun w ↦ -T w) z = jetNormAt ℝ r T z from jetNormAt_neg r _ z] at hsum
+  have hsum := jetNormAt_sub_le hD hT
   have hTle : jetNormAt ℝ r T z ≤
       K * (jetNormAt ℝ r (fun w ↦ J w - J₀) z * jetNormAt ℝ (r + 1) f z) := by
     have h := hC₁ J (fun _ ↦ J₀) f hf hJ contDiffAt_const
@@ -262,14 +261,14 @@ theorem exists_jetNormAt_flatDbar_div_peakFunction_le (r : ℕ) (R : ℝ) :
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_right h1
       (mul_nonneg (jetNormAt_nonneg _ _ _) (jetNormAt_nonneg _ _ _))
-  have hP := jetNormAt_fun_smul_le hE (hD.add hT.neg)
+  have hP := jetNormAt_fun_smul_le hE (hD.sub hT)
   have hAz : jetNormAt ℝ r E z ≤ A := hA z (mem_closedBall_zero_iff.2 hz)
   set a := jetNormAt ℝ r (modelDbarWith J f) z
   set b := jetNormAt ℝ r (fun w ↦ J w - J₀) z * jetNormAt ℝ (r + 1) f z
   have ha : 0 ≤ a := jetNormAt_nonneg _ _ _
   have hb : 0 ≤ b := mul_nonneg (jetNormAt_nonneg _ _ _) (jetNormAt_nonneg _ _ _)
   calc _ ≤ 2 ^ r * jetNormAt ℝ r E z *
-        jetNormAt ℝ r (fun w ↦ modelDbarWith J f w + -T w) z := hP
+        jetNormAt ℝ r (fun w ↦ modelDbarWith J f w - T w) z := hP
     _ ≤ 2 ^ r * A * (a + K * b) := by
         gcongr
         · exact jetNormAt_nonneg _ _ _

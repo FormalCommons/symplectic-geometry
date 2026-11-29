@@ -162,10 +162,9 @@ theorem delReading_mul_gaussian [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
   have hg : ContDiffAt ℝ (1 + 1 : ℕ) g z := hq.mul hG
   -- The `2`-jet of `g` is at most `4 B` times that of `q`.
   have hgq : jetNormAt ℝ (1 + 1) g z ≤ 4 * B * jetNormAt ℝ 2 q z := by
-    have h := jetNormAt_fun_smul_le (𝕜 := ℝ) hq hG
+    have h := jetNormAt_fun_mul_le hq hG
     have := jetNormAt_nonneg (𝕜 := ℝ) 2 q z
     have := hB z (mem_closedBall_zero_iff.2 hz2.le)
-    simp only [smul_eq_mul] at h
     exact h.trans (by nlinarith)
   -- The `1`-jet of `Jx - J₀` is at most `3 C₀ k ^ (-1/2)`.
   have hj : jetNormAt ℝ 1 (fun w ↦ Jx w - J₀ w) z ≤ C₀ * (k : ℝ) ^ (-1 / 2 : ℝ) * 3 := by
