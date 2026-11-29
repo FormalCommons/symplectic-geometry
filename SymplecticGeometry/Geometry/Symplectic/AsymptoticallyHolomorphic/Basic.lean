@@ -580,12 +580,7 @@ theorem opNorm_eq_sqrt_mul_opNorm_of_norm_apply_eq {F G : Type*} [NormedAddCommG
     (hk : k₀ ≤ k) {x : M} {A : TangentSpace I x →L[ℝ] F} {L : StdSpace ι →L[ℝ] G}
     (h : ∀ v, ‖A v‖ = ‖L (mvfderiv I (D.chart k x) x v)‖) :
     ‖A‖ = √(2 * Real.pi * k) * ‖L‖ := by
-  -- The derivative of the chart at its centre is onto: the inverse chart gives a preimage.
-  have hsurj (u : StdSpace ι) : ∃ v : TangentSpace I x, mvfderiv I (D.chart k x) x v = u := by
-    have h' := (D.chart k x).mfderiv_apply_mfderiv_symm_apply (by simp)
-      (D.zero_mem_chart_target hk x) u
-    rw [D.chart_symm_zero hk x] at h'
-    exact ⟨_, (mvfderiv_apply_eq_mfderiv_apply _ _ _).trans h'⟩
+  have hsurj := ((D.chart k x).bijective_mvfderiv (by simp) (D.mem_source hk x)).surjective
   refine le_antisymm ?_ ?_
   · refine A.opNorm_le_bound (by positivity) fun v ↦ ?_
     calc ‖A v‖ = ‖L (mvfderiv I (D.chart k x) x v)‖ := h v
