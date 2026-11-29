@@ -135,9 +135,10 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
       (SmoothForm.mpullback (Subtype.val : U₀ → M) contMDiff_subtypeVal ω).val X'₀ := by
     have h := hX'ω.mpullback (contMDiff_inclusion hU₀) (hX'.of_le (by simp))
       (hX'₀.mdifferentiable (by simp)) fun x ↦ mfderiv_inclusion_apply hU₀ x _
-    rw [SmoothForm.mpullback_mpullback] at h
-    convert h using 4
-    exact (Set.val_comp_inclusion hU₀).symm
+    have hval : (Subtype.val : U → M) ∘ Opens.inclusion hU₀ = Subtype.val :=
+      Set.val_comp_inclusion hU₀
+    rwa [SmoothForm.mpullback_mpullback,
+      SmoothForm.mpullback_congr _ contMDiff_subtypeVal hval] at h
   -- `Y'` is smooth at the points of `U`.
   have hY's (x : M) (hx : x ∈ U) :
       ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞)
