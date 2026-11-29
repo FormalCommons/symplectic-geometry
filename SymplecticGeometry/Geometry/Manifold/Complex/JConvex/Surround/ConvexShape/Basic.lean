@@ -38,7 +38,8 @@ Eliashberg describe the hypersurfaces of their model handle by curves `R = χ(r)
   `1 / χ r < χ'' r + χ' r ³ / r`. Since its slope is positive
   (`SymplecticGeometry.IsConvexShapeAt.deriv_pos`), a function that is an `i`-convex shape at
   every `r > δ` and continuous on `[δ, ∞)` is strictly increasing there
-  (`SymplecticGeometry.strictMonoOn_Ici_of_isConvexShapeAt`).
+  (`SymplecticGeometry.strictMonoOn_Ici_of_isConvexShapeAt`); on `(δ, ∞)` it suffices that it
+  be continuous there (`SymplecticGeometry.strictMonoOn_Ioi_of_isConvexShapeAt`).
 * `SymplecticGeometry.isConvexShapeAt_of_iteratedDeriv_two_nonpos`: a sufficient condition for
   a shape with `χ'' ≤ 0`. `SymplecticGeometry.IsConvexShapeAt.add_const` and
   `SymplecticGeometry.IsConvexShapeAt.rescale`: `χ + c` for `c ≥ 0`, and `ℓ χ (· / ℓ)` at `ℓ r`
@@ -220,6 +221,14 @@ theorem strictMonoOn_Ici_of_isConvexShapeAt {δ : ℝ} (hc : ContinuousOn χ (Ic
     (hχ : ∀ r, δ < r → IsConvexShapeAt χ r) : StrictMonoOn χ (Ici δ) :=
   strictMonoOn_of_deriv_pos (convex_Ici δ) hc fun r hr ↦
     (hχ r (by rwa [interior_Ici] at hr)).deriv_pos
+
+open Set in
+/-- A function, continuous on `(δ, ∞)`, that is an `i`-convex shape at every `r > δ` is strictly
+increasing on `(δ, ∞)`. -/
+theorem strictMonoOn_Ioi_of_isConvexShapeAt {δ : ℝ} (hc : ContinuousOn χ (Ioi δ))
+    (hχ : ∀ r, δ < r → IsConvexShapeAt χ r) : StrictMonoOn χ (Ioi δ) :=
+  strictMonoOn_of_deriv_pos (convex_Ioi δ) hc fun r hr ↦
+    (hχ r (by rwa [interior_Ioi] at hr)).deriv_pos
 
 /-- `χ` is an `i`-convex shape at `r` if and only if `0 < r`, `0 < χ r`, `1 / χ r < χ' r / r`
 and `1 / χ r < χ'' r + χ' r ³ / r`: the inequality (4.4) for all `σ, u` with `σ² + u² = r²`

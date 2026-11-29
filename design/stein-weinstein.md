@@ -1621,11 +1621,11 @@ containing `ι '' closedBall 0 1`:
     `u₃` is taken below `-ℓ₃ ^ 2`. In `u = -ℓ ^ 2` the family is
     then smooth with `∂/∂u > 0` there, as `ℓ < 0`.
 
-    Over `R`, write `ψ̂ u` for the leaf `ψ u` as a curve over `R`, the
-    inverse of `ψ u` on `R ≥ ψ u r_a` (for `u < u₃`, on `R ≥ χ̃ u δ`, and
-    `δ` below). It is smooth in `(u, R)` by
-    `ContDiffAt.of_local_left_inverse` (`Analysis/Calculus/InverseFunctionTheorem/ContDiff.lean`),
-    applied to `(u, r) ↦ (u, ψ u r)`, it is a convex shape over `R` by
+    Over `R`, write `ψ̂ u` (`leafOverR`, `CylinderLeaves/OverR.lean`) for
+    the leaf `ψ u` as a curve over `R`, the inverse of `ψ u` on `r > r_a`
+    (for `u ≤ u₃'`, on `r > δ`, and `δ` below). It is smooth in `(u, R)` by
+    `ContDiffAt.uncurry_of_local_left_inverse`
+    (`Analysis/Calculus/InverseFunctionTheorem/Family.lean`), it is a convex shape over `R` by
     `isConvexShapeAt_iff_isConvexShapeOverRAt` below, and it has
     `∂ψ̂/∂u < 0` and `∂ψ̂/∂R > 0`.
 
