@@ -65,7 +65,9 @@ to `s + t`. The second half of the predicate is the first one for the swapped pa
 
 The unitary frames cancel in the quotient, so the readings of the pencil quotient in the charts
 centred at `x` and `y` differ by the transition `τ` between them
-(`SymplecticGeometry.RescaledUnitaryCharts.quotientReading_eventuallyEq_comp_chartTransition`).
+(`SymplecticGeometry.RescaledUnitaryCharts.quotientReading_eventuallyEq_comp_chartTransition`),
+so differentiability of the reading moves along `τ`
+(`RescaledUnitaryCharts.differentiableAt_quotientReading_of_mem_chartTransition_source`).
 Let `q` be the reading in the chart at `x`, `z` a point with `‖z‖ ≤ 1` and
 `y = (D.chart k x)⁻¹ z`. Through the transition `τ'` from the chart at `x` to that at `y`,
 which sends `z` to `0`, the derivative `dq_z` is `dq^y_0 ∘ dτ'_z`, and `dτ'_z` is complex
@@ -325,6 +327,18 @@ theorem quotientReading_eventuallyEq_comp_chartTransition {k : ℕ} {x y : M}
   exact congrArg (pencilQuotient k s) ((D.chart k x).left_inv
     (D.mem_chartTransition_source_iff.1 hw').2).symm
 
+/-- **Differentiability of the quotient reading moves along the transition.** At a point `w` of
+the source of the transition `τ` from the chart centred at `y` to the chart centred at `x`, if
+the reading of the pencil quotient in the chart at `x` is differentiable at `τ w`, then its
+reading in the chart at `y` is differentiable at `w`. -/
+theorem differentiableAt_quotientReading_of_mem_chartTransition_source {k : ℕ} {x y : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {w : StdSpace ι}
+    (hw : w ∈ (D.chartTransition k x y).source)
+    (hq : DifferentiableAt ℝ (D.quotientReading k x s) (D.chartTransition k x y w)) :
+    DifferentiableAt ℝ (D.quotientReading k y s) w :=
+  (hq.comp w (D.differentiableAt_chartTransition hw)).congr_of_eventuallyEq
+    (D.quotientReading_eventuallyEq_comp_chartTransition s hw)
+
 /-- **The flat `∂` of the quotient reading under a change of chart.** At a point `w` of the source
 of the transition `τ` from the chart centred at `y` to the chart centred at `x`, where the reading
 `q` of the pencil quotient in the chart at `x` is differentiable at `τ w`, the flat `∂` of the
@@ -413,9 +427,8 @@ theorem norm_flatDelWith_quotientReading_le {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ
   have hτ'z : τ' z = 0 := D.chartTransition_chart_symm_apply_self hk x z
   have hqy : DifferentiableAt ℝ (D.quotientReading k y s) (τ' z) := by
     rw [hτ'z]
-    refine DifferentiableAt.congr_of_eventuallyEq ?_
-      (D.quotientReading_eventuallyEq_comp_chartTransition s h0)
-    exact (D.chartTransition_symm_zero hk hzt ▸ hq).comp 0 (D.differentiableAt_chartTransition h0)
+    exact D.differentiableAt_quotientReading_of_mem_chartTransition_source h0
+      (D.chartTransition_symm_zero hk hzt ▸ hq)
   rw [D.flatDelWith_quotientReading_eq_comp s hzs hqy, hτ'z, flatDelWith_def,
     D.chartPushforward_zero_eq hk y, ← flatDel_eq, mul_comm]
   exact (opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_left

@@ -276,16 +276,9 @@ theorem norm_delReading_le_mul_norm_delReading_chart_symm_zero (hα : IsCircleCo
   set y := (D.chart k x).symm z
   have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz
   have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz₀
-  have h0 : 0 ∈ (D.chartTransition k x y).source :=
-    D.zero_mem_chartTransition_source hk ((D.chart k x).map_target hzt)
-  -- The reading in the chart at `y` is differentiable at `0`, since it is `e * (f ∘ τ)` there.
   have hsy : DifferentiableAt ℝ (D.reading k y s) (D.chartTransition k y x z) := by
-    have hs' : DifferentiableAt ℝ (D.reading k x s) (D.chartTransition k x y 0) := by
-      rwa [D.chartTransition_symm_zero hk hzt]
     rw [D.chartTransition_chart_symm_apply_self hk]
-    exact ((D.differentiableAt_frameChange hk (D.zero_mem_chartTransitionDomain hk x hz₀)).mul
-      (hs'.comp 0 (D.differentiableAt_chartTransition h0))).congr_of_eventuallyEq
-      (D.reading_eventuallyEq_frameChange_mul h0 s)
+    exact D.differentiableAt_reading_chart_symm_zero hk x hz₀ hs
   -- Read `∂ s` at `z` through the chart at `y`, by the covariance at the point `τ' z = 0`.
   have h := D.delReading_eq_frameChange_smul_comp hα hk
     (D.mem_chartTransitionDomain_chart_symm hk x hz₀) hsy
