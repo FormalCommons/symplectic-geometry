@@ -466,9 +466,11 @@ private theorem exists_trivialization_union_descendingArc [T2Space B]
   let L := Lₗ.toContinuousLinearEquiv
   have hL (y : EuclideanSpace ℝ (Fin 2)) : L y = (y 0 / a, y 1 / δ) := by
     rw [LinearEquiv.coe_toContinuousLinearEquiv']
+    -- the forward map of the local structure `Lₗ`
     rfl
   have hLs (q : ℝ × ℝ) : L.symm q = !₂[a * q.1, δ * q.2] := by
     rw [LinearEquiv.coe_toContinuousLinearEquiv_symm']
+    -- the inverse map of the local structure `Lₗ`
     rfl
   let φ := ψ.transHomeomorph L.toHomeomorph
   have hφ_apply (x : B) : φ x = L (ψ x) := by
