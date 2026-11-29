@@ -119,11 +119,8 @@ theorem IsSmoothForm.intervalIntegral_apply_mfderiv_prod_comp_prodMap (hφ : IsS
   have hg' (t : ℝ) : HasDerivAt g (deriv g t) t := (hg.differentiable one_ne_zero t).hasDerivAt
   rw [← intervalIntegral.integral_comp_mul_deriv (fun t _ ↦ hg' t)
     (hg.continuous_deriv le_rfl).continuousOn (hφ.continuous_apply_mfderiv_prod hΨ x v)]
-  refine intervalIntegral.integral_congr_ae ?_
-  filter_upwards [MeasureTheory.measure_eq_zero_iff_ae_notMem.1 (MeasureTheory.measure_singleton b)]
-    with t (htb : t ≠ b) ht
-  rw [uIoc_of_le hab] at ht
-  have hev := h t ⟨ht.1, lt_of_le_of_ne ht.2 htb⟩
+  refine intervalIntegral.integral_congr_Ioo_of_le hab fun t ht ↦ ?_
+  have hev := h t ht
   have hΨt : MDifferentiableAt (𝓘(ℝ, ℝ).prod I) I' Ψ (g t, x) :=
     (hΨ _).mdifferentiableAt one_ne_zero
   have hd (c : ℝ × E) : mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ' (t, x) c =
@@ -139,13 +136,8 @@ theorem IsSmoothForm.intervalIntegral_apply_mfderiv_prod_comp_prodMap (hφ : IsS
   have hL : L (deriv g t, 0) = deriv g t • L (1, 0) := by
     refine (congrArg L ?_).trans (L.map_smul _ _)
     exact Prod.ext (mul_one _).symm (smul_zero _).symm
-  have hsm := (φ (Ψ (g t, x))).map_update_smul ![L (1, 0), L (0, v)] 0 (deriv g t) (L (1, 0))
-  rw [show Function.update ![L (1, 0), L (0, v)] 0 (deriv g t • L (1, 0)) =
-      ![deriv g t • L (1, 0), L (0, v)] from Fin.update_cons_zero ..,
-    show Function.update ![L (1, 0), L (0, v)] 0 (L (1, 0)) = ![L (1, 0), L (0, v)] from
-      Fin.update_cons_zero ..] at hsm
-  rw [hL]
-  exact hsm.trans (mul_comm _ _)
+  rw [hL, ContinuousAlternatingMap.vecCons_smul, smul_eq_mul, mul_comm, Function.comp_apply,
+    Prod.map_apply, id_eq]
 
 end Time
 
