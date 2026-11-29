@@ -49,9 +49,9 @@ on the open submanifold `U` to the restriction `f⁻¹(U) → U` of `f`, and pul
 back from the tube in `U` to its image `W` in `M` along the diffeomorphism
 `TopologicalSpace.Opens.diffeomorphImageVal`;
 `TauCeti.SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq` gives its exterior
-derivative, and `TauCeti.SmoothForm.hasFDerivAt_inChartAt_mpullback_diffeomorphImageVal_symm`,
-from Tau Ceti's `TauCeti.hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero`, shows that this
-pullback keeps the zero first jet at the points `f q`.
+derivative, and `TauCeti.hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero`, the boundaryless
+form of Tau Ceti's `TauCeti.hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero`, shows
+that this pullback keeps the zero first jet at the points `f q`.
 
 **Vanishing near a set where the forms agree.** Let `f`, `η₀` and `η₁` be as in the first
 theorem, of degree `k + 2`, let `O₁` be an open set on which `η₁ = η₀`, and `L ⊆ O₁` closed.
@@ -233,8 +233,9 @@ theorem exists_smoothForm_relative_primitive_of_isOpen (f : SmoothEmbedding J I 
       SmoothForm.mpullback_inclusion_mpullback_subtypeVal]
   · rw [SmoothForm.coe_mpullback]
     exact mpullback_apply_eq_zero (by rw [he]; exact hβ0 ⟨q, hq⟩)
-  · refine SmoothForm.hasFDerivAt_inChartAt_mpullback_diffeomorphImageVal_symm
-      (by rw [he]; exact hβ0 ⟨q, hq⟩) ?_
+  · rw [SmoothForm.coe_mpullback]
+    refine hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero
+      (e.symm.contMDiff.contMDiffAt.of_le (by simp)) (by rw [he]; exact hβ0 ⟨q, hq⟩) ?_
     rw [he]
     exact hβ1 ⟨q, hq⟩ (by rw [hηx, hg]; exact hθf q hq)
 
@@ -351,9 +352,11 @@ theorem exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn
       have hφ₁f : φ₁.val ⟨f q, hfW₁ q hqO⟩ = 0 := by
         rw [SmoothForm.coe_mpullback]
         exact mpullback_apply_eq_zero (by rw [he q hqO]; exact hφf q hqU)
-      have hφ₁f' := (SmoothForm.hasFDerivAt_inChartAt_mpullback_diffeomorphImageVal_symm
-        (φ := φ) (x := ⟨f q, hfW₁ q hqO⟩) (by rw [he q hqO]; exact hφf q hqU)
+      have hφ₁f' := (hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero
+        (e.symm.contMDiff.contMDiffAt.of_le (by simp)) (φ := φ.val)
+        (x := ⟨f q, hfW₁ q hqO⟩) (by rw [he q hqO]; exact hφf q hqU)
         (by rw [he q hqO]; exact hφf' q hqU)).hasFDerivWithinAt (s := range I)
+      rw [← SmoothForm.coe_mpullback _ e.symm.contMDiff] at hφ₁f'
       have hc' : c = RoughForm.extendByZeroOfOpens (fun y : W₁ ↦ χ y • φ₁.val y) :=
         (RoughForm.extendByZeroOfOpens_fun_smul _ _).symm
       rw [hc']

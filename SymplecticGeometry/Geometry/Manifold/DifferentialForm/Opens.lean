@@ -103,9 +103,7 @@ and the pull-back of restricted forms along a partial diffeomorphism of open sub
   of `V` in `M` by pullback along the inverse of `TopologicalSpace.Opens.diffeomorphImageVal V`.
   If its exterior derivative is the restriction of a form `η` on `W`, that of the moved form is
   the restriction of `η` to the image
-  (`TauCeti.SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq`); for a boundaryless
-  model, the moved form keeps a zero first jet in the chart
-  (`TauCeti.SmoothForm.hasFDerivAt_inChartAt_mpullback_diffeomorphImageVal_symm`).
+  (`TauCeti.SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq`).
 * Restriction commutes with the exterior derivative, with no regularity assumption
   (`TauCeti.mpullback_subtypeVal_mextDeriv`), since near every point of `U` the coordinate
   expressions of a form and of its restriction agree
@@ -550,29 +548,6 @@ theorem SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq
   rw [← mextDerivₗ_apply, SmoothForm.mextDerivₗ_mpullback, hφ', SmoothForm.mpullback_mpullback]
   exact congrArg Subtype.val (SmoothForm.mpullback_congr _ _
     (Opens.subtypeVal_comp_diffeomorphImageVal_symm V) η)
-
-/-- Let `V` be an open subset of an open subset `W` of `M`, for a boundaryless model, and `φ` a
-form on `V` that vanishes at the point `(Opens.diffeomorphImageVal V).symm x` and whose chart
-expression there has zero derivative. Then the pullback of `φ` along the inverse of
-`Opens.diffeomorphImageVal V`, a form on the image of `V` in `M`, has a chart expression at `x`
-with zero derivative. -/
-theorem SmoothForm.hasFDerivAt_inChartAt_mpullback_diffeomorphImageVal_symm [I.Boundaryless]
-    {φ : SmoothForm I V F k} {x : Opens.imageVal V}
-    (hφx : φ.val ((Opens.diffeomorphImageVal (I := I) (n := ∞) V).symm x) = 0)
-    (hφ : HasFDerivAt (RoughForm.inChartAt φ.val
-      ((Opens.diffeomorphImageVal (I := I) (n := ∞) V).symm x))
-      (0 : E →L[ℝ] E [⋀^Fin k]→L[ℝ] F)
-      (extChartAt I ((Opens.diffeomorphImageVal (I := I) (n := ∞) V).symm x)
-        ((Opens.diffeomorphImageVal (I := I) (n := ∞) V).symm x))) :
-    HasFDerivAt (RoughForm.inChartAt (SmoothForm.mpullback
-        (Opens.diffeomorphImageVal (I := I) (n := ∞) V).symm
-        (Opens.diffeomorphImageVal V).symm.contMDiff φ).val x)
-      (0 : E →L[ℝ] E [⋀^Fin k]→L[ℝ] F) (extChartAt I x x) := by
-  rw [SmoothForm.coe_mpullback]
-  have h := hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero
-    ((Opens.diffeomorphImageVal V).symm.contMDiff.contMDiffAt.of_le (by simp)) hφx
-    (by rw [I.range_eq_univ, hasFDerivWithinAt_univ]; exact hφ)
-  rwa [I.range_eq_univ, hasFDerivWithinAt_univ] at h
 
 end ImageVal
 
