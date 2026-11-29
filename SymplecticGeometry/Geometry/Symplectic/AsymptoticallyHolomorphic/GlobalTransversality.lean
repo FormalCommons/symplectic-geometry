@@ -73,7 +73,8 @@ section is then the corrected quotient times the Gaussian near the closed unit b
 the section.
 
 For one colour, the changes of chart of `ChartChange.lean` turn the global bounds on `s` into the
-hypotheses of the local correction at each centre. Near a centre `x ∈ T`, the corrections at the
+hypotheses of the local correction at each centre
+(`exists_forall_jetNormAt_le_of_forall_jetNorm_le`). Near a centre `x ∈ T`, the corrections at the
 other centres are at rescaled distance at least `R - 2` and form a Gaussian tail
 (`exists_jetNorm_sum_affinePeakSection_le`, then `Real.exp_neg_mul_max_sub_sq_le`, in
 `exists_jetNorm_sum_erase_affinePeakSection_le`), and at every point the whole sum has `1`-jet norm
@@ -487,6 +488,45 @@ theorem exists_local_correction [I.Boundaryless] [RiemannianBundle (fun x : M �
     (D.reading_sub_affinePeakSection_eventuallyEq hk x s w (hz1.trans_lt hkρ) (hz1.trans_lt hk6))
     hqwd hB (hwz z hz)
 
+/-- **Global bounds give the hypotheses of the local correction.** Let `M` be Hausdorff and
+boundaryless, with the metric `σ(·, J ·)`, let `α` be a connection form and `ρ₀ > 0`. For every
+bound `B` there is `B'` such that, for all large `k`, every section `s` of `PowerBundle P k` whose
+readings are `C²` and whose `∂̄` readings are `C¹` at the centre of every chart, with
+`D.jetNorm k 2 s ≤ B` and `D.dbarJetNorm k 1 s ≤ B * k ^ (-1 / 2)` everywhere, has, in the chart
+at every point `x` and at every `z` of the ball of radius `11 / 10`, a `C²` reading of `2`-jet
+norm at most `B'` and a `∂̄` reading of `1`-jet norm at most `B' * k ^ (-1 / 2)`: these are the
+hypotheses of `exists_local_correction` with the bound `B'`. -/
+theorem exists_forall_jetNormAt_le_of_forall_jetNorm_le [T2Space M] [I.Boundaryless]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (B : ℝ) :
+    ∃ B' : ℝ, ∀ᶠ k : ℕ in Filter.atTop, ∀ s : Π y, PowerBundle P k y,
+      (∀ y, ContDiffAt ℝ 2 (D.reading k y s) 0 ∧ ContDiffAt ℝ 1 (D.dbarReading k y s) 0) →
+      (∀ y, D.jetNorm k 2 s y ≤ B ∧ D.dbarJetNorm k 1 s y ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
+      ∀ (x : M), ∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ 2 (D.reading k x s) z ∧
+        jetNormAt ℝ 2 (D.reading k x s) z ≤ B' ∧
+        jetNormAt ℝ 1 (D.dbarReading k x s) z ≤ B' * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+  obtain ⟨C₃, hC₃, h₃⟩ :=
+    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) 2
+  obtain ⟨C₄, hC₄, h₄⟩ :=
+    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) 1
+  refine ⟨max (C₃ * B) (C₄ * B), ?_⟩
+  filter_upwards [h₃, h₄] with k h₃ h₄ s hs hsB x z hz
+  set y := (D.chart k x).symm z
+  have hdiff : ∀ᶠ v in 𝓝 0, DifferentiableAt ℝ (D.reading k y s) v :=
+    ((hs y).1.eventually (by simp)).mono fun _ hv ↦ hv.differentiableAt (by simp)
+  obtain ⟨hc, -, hb, -⟩ := h₃ x z hz s
+  obtain ⟨-, -, -, hdb⟩ := h₄ x z hz s
+  refine ⟨hc (hs y).1, ?_, ?_⟩
+  · calc _ ≤ C₃ * D.jetNorm k 2 s y := hb (hs y).1
+      _ ≤ C₃ * B := by gcongr; exact (hsB y).1
+      _ ≤ _ := le_max_left _ _
+  · calc _ ≤ C₄ * D.dbarJetNorm k 1 s y := hdb hdiff (hs y).2
+      _ ≤ C₄ * (B * (k : ℝ) ^ (-1 / 2 : ℝ)) := by gcongr; exact (hsB y).2
+      _ = C₄ * B * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
+      _ ≤ max (C₃ * B) (C₄ * B) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+        gcongr; exact le_max_right _ _
+
 /-- **Peak sections at the other centres of a separated set.** Let `M` be preconnected, Hausdorff
 and boundaryless, with the metric `σ(·, J ·)`. For every counting constant `C₀`, exponent `m`,
 order `r` and radius `a` there are `C` and `c > 0` such that for all large `k`: let `T` be a finite
@@ -570,49 +610,21 @@ theorem exists_correction_of_separated [T2Space M] [I.Boundaryless] [Preconnecte
           ∀ y : M, transversalityQuantity J α k s y - C₁ * δ ≤
             transversalityQuantity J α k (s - ∑ x' ∈ T, D.affinePeakSection k x' (w x')) y := by
   classical
-  obtain ⟨C₃, hC₃, h₃⟩ :=
-    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) 2
-  obtain ⟨C₄, hC₄, h₄⟩ :=
-    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) 1
-  set B' := max (C₃ * B) (C₄ * B)
+  obtain ⟨B', HB'⟩ := D.exists_forall_jetNormAt_le_of_forall_jetNorm_le hg hJ hα hρ₀ B
   obtain ⟨p, hp, δ₀, hδ₀, H⟩ := D.exists_local_correction hg hα hρ₀ B'
   obtain ⟨C, c, -, Hsum⟩ := D.exists_jetNorm_sum_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1
   obtain ⟨C₂, c₂, hc₂, Htail⟩ :=
     D.exists_jetNorm_sum_erase_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1 2
   refine ⟨p, hp, δ₀, hδ₀, max C 0, C₂, c₂, hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
   filter_upwards [H δ hδ hδδ₀, Hsum, Htail, Filter.eventually_ge_atTop k₀,
-    Filter.eventually_ne_atTop 0, D.eventually_forall_rescaledDist_symm_le hg hρ₀ (11 / 10),
-    h₃, h₄,
+    Filter.eventually_ne_atTop 0, D.eventually_forall_rescaledDist_symm_le_two hg hρ₀, HB',
     D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀,
     D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection hρ₀]
-    with k hloc hsum htail hk hk0 hd h₃ h₄ hsm₁ hsm T R hR hT hsep s hs hsB
-  -- Points of the ball of radius `11 / 10` lie at rescaled distance at most `2` from the centre.
-  have hdist (x : M) {z : StdSpace ι} (hz : ‖z‖ < 11 / 10) :
-      rescaledDist I k x ((D.chart k x).symm z) ≤ 2 := by
-    refine (hd x z (mem_ball_zero_iff.2 hz)).trans ?_
-    have h32 : √(3 / 2 : ℝ) ≤ 5 / 4 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
-    nlinarith [norm_nonneg z]
-  have hdiff (y : M) : ∀ᶠ v in 𝓝 0, DifferentiableAt ℝ (D.reading k y s) v :=
-    ((hs y).1.eventually (by simp)).mono fun _ hv ↦ hv.differentiableAt (by simp)
-  -- The hypotheses of the local correction hold at every centre.
-  have hhyp (x : M) : ∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ 2 (D.reading k x s) z ∧
-      jetNormAt ℝ 2 (D.reading k x s) z ≤ B' ∧
-      jetNormAt ℝ 1 (D.dbarReading k x s) z ≤ B' * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-    intro z hz
-    set y := (D.chart k x).symm z
-    obtain ⟨hc, -, hb, -⟩ := h₃ x z hz s
-    obtain ⟨-, -, -, hdb⟩ := h₄ x z hz s
-    refine ⟨hc (hs y).1, ?_, ?_⟩
-    · calc _ ≤ C₃ * D.jetNorm k 2 s y := hb (hs y).1
-        _ ≤ C₃ * B := by gcongr; exact (hsB y).1
-        _ ≤ B' := le_max_left _ _
-    · calc _ ≤ C₄ * D.dbarJetNorm k 1 s y := hdb (hdiff y) (hs y).2
-        _ ≤ C₄ * (B * (k : ℝ) ^ (-1 / 2 : ℝ)) := by gcongr; exact (hsB y).2
-        _ = C₄ * B * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
-        _ ≤ B' * (k : ℝ) ^ (-1 / 2 : ℝ) := by gcongr; exact le_max_right _ _
-  choose w hw hwQ using fun x ↦ hloc x s (hhyp x)
+    with k hloc hsum htail hk hk0 hdist hhyp hsm₁ hsm T R hR hT hsep s hs hsB
+  choose w hw hwQ using fun x ↦ hloc x s (hhyp s hs hsB x)
   refine ⟨w, fun x _ ↦ hw x, fun x hx z hz ↦ ?_, fun y ↦ ?_⟩
-  · have hz1 : ‖z‖ < 11 / 10 := (mem_closedBall_zero_iff.1 hz).trans_lt (by norm_num)
+  · have hz1 : z ∈ ball (0 : StdSpace ι) (11 / 10) :=
+      mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt (by norm_num))
     set y := (D.chart k x).symm z
     have heq : s - ∑ x' ∈ T, D.affinePeakSection k x' (w x') =
         (s - D.affinePeakSection k x (w x)) +
@@ -622,16 +634,16 @@ theorem exists_correction_of_separated [T2Space M] [I.Boundaryless] [Preconnecte
     have hstab := D.abs_transversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk hk0
       (s := s - D.affinePeakSection k x (w x))
       (t := -∑ x' ∈ T.erase x, D.affinePeakSection k x' (w x')) (y := y)
-      (by rw [reading_sub]; exact (hdiff y).self_of_nhds.sub
+      (by rw [reading_sub]; exact ((hs y).1.differentiableAt (by simp)).sub
             ((hsm₁ x y (w x)).1.differentiableAt (by simp)))
       (by rw [reading_neg]; exact ((hsm _ w y).1.differentiableAt (by simp)).neg)
     rw [jetNorm_neg, ← heq] at hstab
-    have htail' := htail T R hR hT hsep x hx y (hdist x hz1) δ w hδ.le fun x' _ ↦ hw x'
+    have htail' := htail T R hR hT hsep x hx y (hdist x z hz1) δ w hδ.le fun x' _ ↦ hw x'
     have := hwQ x z hz
     linarith [(abs_le.1 hstab).1]
   · have hstab := D.abs_transversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk hk0
       (s := s) (t := -∑ x' ∈ T, D.affinePeakSection k x' (w x')) (y := y)
-      (hdiff y).self_of_nhds
+      ((hs y).1.differentiableAt (by simp))
       (by rw [reading_neg]; exact ((hsm _ w y).1.differentiableAt (by simp)).neg)
     rw [jetNorm_neg, ← sub_eq_add_neg] at hstab
     have h1 := (hsum y T (hT y) δ w hδ.le fun x _ ↦ hw x).1
