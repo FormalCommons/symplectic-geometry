@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Primitive
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
-import TauCeti.Geometry.Symplectic.Manifold.Flat
+public import TauCeti.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
@@ -77,6 +77,8 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
   `‖dφ_x + β_x ∘ J x‖ ≤ κ ‖dφ_x - β_x ∘ J x‖`, and
   `one_sub_sq_mul_le_real_inner_neg_of_norm_add_le_mul_norm_sub`, applied to the dual vectors
   (`InnerProductSpace.toDual` is an isometry), gives the estimate.
+* `SymplecticGeometry.eq_zeroSetLiouvilleField_iff`: `zeroSetLiouvilleField` is the only smooth
+  field `Y` on that open set with `ι_Y σ = λ_s`.
 * `SymplecticGeometry.interior_zeroSetLiouvilleField` and
   `SymplecticGeometry.eval₂_zeroSetLiouvilleField`: `ι_Z σ = λ_s`, and its value
   `σ_x(Z x, v) = -(2πk)⁻¹ β_x v`.
@@ -289,6 +291,34 @@ noncomputable def zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ :
       (zeroSetPrimitive α k hα hs)
 
 variable (α k) in
+/-- The field `zeroSetLiouvilleField` unfolds as the inverse of the contraction equivalence
+`TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` of the restriction of `σ`, applied to
+`λ_s`. -/
+theorem zeroSetLiouvilleField_def (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) :
+    zeroSetLiouvilleField α k hα hσ hs =
+      (hσ.isNondegenerate_mpullback_of_isLocalDiffeomorph
+        (isLocalDiffeomorph_subtype_val (I := I) (n := ∞))).interiorEquiv.symm
+          (zeroSetPrimitive α k hα hs) :=
+  (rfl)
+
+variable (α k) in
+/-- A smooth vector field `Y` on the open set where `s` does not vanish is the field
+`zeroSetLiouvilleField` if and only if it contracts with the restriction of `σ` to the
+primitive `λ_s`: `ι_Y σ = λ_s`. -/
+theorem eq_zeroSetLiouvilleField_iff (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    {Y : Cₛ^∞⟮I; E, TangentSpace I (M := nonzeroOpens hs)⟯} :
+    Y = zeroSetLiouvilleField α k hα hσ hs ↔
+      RoughForm.interior Y (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ).val =
+        (zeroSetPrimitive α k hα hs).val := by
+  rw [zeroSetLiouvilleField_def, LinearEquiv.eq_symm_apply,
+    SmoothTwoForm.IsNondegenerate.interiorEquiv_apply, Subtype.ext_iff,
+    SmoothTwoForm.coe_interiorₗ]
+
+variable (α k) in
 /-- The field `zeroSetLiouvilleField` contracts with the restriction of `σ` to the primitive
 `λ_s`: `ι_Z σ = λ_s`. -/
 theorem interior_zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
@@ -349,6 +379,9 @@ variable [FiniteDimensional ℝ E] {σ : SmoothTwoForm I M}
 does not vanish, and `x` a point of that set at which the Riemannian metric is `2πk σ(·, J ·)`.
 Then, for `φ = -log ‖s‖`,
 `(1 - κ²) / (2 (1 + κ²)) * (‖Z x‖² + ‖dφ_x‖²) ≤ dφ_x (Z x)`.
+The open set carries no Riemannian metric of its own, so `Z x` is read as a vector of `T_x M`,
+which is the tangent space of the open set at `x` by definition, and `‖Z x‖` is its norm for the
+Riemannian metric of `M`, the metric of `hg`.
 
 The metric `2πk σ(·, J ·)` makes `Z x` the vector of
 `IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply`, the metric dual of
@@ -363,6 +396,7 @@ theorem IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField
     {x : nonzeroOpens hs}
     (hg : ∀ u v : TangentSpace I (x : M), ⟪u, v⟫_ℝ = 2 * Real.pi * k * σ.eval₂ x u (J x v)) :
     (1 - κ ^ 2) / (2 * (1 + κ ^ 2)) *
+        -- The `show` reads `Z x` in `T_x M`, whose Riemannian metric gives `‖Z x‖`.
         (‖(show TangentSpace I (x : M) from zeroSetLiouvilleField α k hα hσ hs x)‖ ^ 2 +
           ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
       mvfderiv I (fun y ↦ -Real.log ‖s y‖) x (zeroSetLiouvilleField α k hα hσ hs x) := by
@@ -373,6 +407,7 @@ theorem IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField
         ← SmoothBundleForm.eval₂_swap]
     rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner, h]
   -- `Z x` is the metric dual of `-β_x ∘ J x`.
+  -- As in the statement, the `show` reads `Z x` in `T_x M`, which has an inner product.
   have hX (v : TangentSpace I (x : M)) :
       ⟪(show TangentSpace I (x : M) from zeroSetLiouvilleField α k hα hσ hs x), v⟫_ℝ =
         -connectionCovector α k (fun y ↦ ‖s y‖⁻¹ • s y) x (J x v) := by
