@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.TimeDependent
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Topology.Connected.Clopen
-import TauCeti.Topology.FiberBundle.Proper
+import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # Symplectic connections
@@ -90,7 +90,7 @@ symplectomorphism between these fibre forms.
   Lemma 6.3.5). One direction is `IsVerticallyClosed.mpullback_parallelTransportIn`; the other
   is `IsSymplectic.mextDeriv_apply_eq_zero` with
   `TauCeti.SmoothTwoForm.isVerticallyClosed_iff_forall_mem_horizontalDistribution`. Compactness
-  of `F` makes `proj` proper (`TauCeti.isProperMap_of_forall_exists_trivialization`).
+  of `F` makes `proj` proper (`TauCeti.MapFiber.Atlas.isProperMap_proj`).
 * `TauCeti.IsEhresmannConnection.IsSymplectic.exists_restrictsTo_isVerticallyClosed`: if
   moreover the coordinate changes of `A` preserve `σ`, every symplectic connection is the
   connection of a vertically closed two-form that restricts to `σ`. The form that
@@ -520,8 +520,7 @@ theorem _root_.TauCeti.IsEhresmannConnection.isSymplectic_iff_isVerticallyClosed
     ((hτ.isVerticallyNondegenerate hA hσ.isNondegenerate).isEhresmannConnection
         (hA.isSubmersion ENat.LEInfty.out)).IsSymplectic A σ ↔
       IsVerticallyClosed IB proj τ := by
-  have hfp : IsProperMap proj :=
-    isProperMap_of_forall_exists_trivialization fun x ↦ ⟨A.trivAt x, A.mem_baseSet_trivAt x⟩
+  have hfp : IsProperMap proj := A.isProperMap_proj
   set hnd := hτ.isVerticallyNondegenerate hA hσ.isNondegenerate
   refine ⟨fun hS ↦ ?_, fun h γ hγ s t b b' hs ht ↦ ?_⟩
   · -- `dτ` vanishes on two vertical vectors and a horizontal one, which suffices.
