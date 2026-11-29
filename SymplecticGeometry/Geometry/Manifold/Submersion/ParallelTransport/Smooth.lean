@@ -88,8 +88,8 @@ is the inverse of the lift at `T`. Both are smooth because transport along curve
 For trivializations `e e' : Bundle.Trivialization Z f` with fibre `Z`, transport is read in the
 model fibre as `TauCeti.IsEhresmannConnection.parallelTransportIn`: a point `v` goes to the
 second coordinate in `e'` of the transport of the point with coordinates `(γ s, v)` in `e`. When
-`e` and `e'` are `C^n` with `C^n` inverses, in the form of the fields of Tau Ceti's
-`TauCeti.MapFiber.Atlas.IsContMDiff`, this reading is a `C^n` diffeomorphism of `Z`; for a loop
+`e` and `e'` are `C^n` with `C^n` inverses (`Bundle.Trivialization.IsContMDiff`), this
+reading is a `C^n` diffeomorphism of `Z`; for a loop
 and `e = e'` it is the holonomy of the loop read in `e`. Its smoothness is the case of a constant
 family of curves of the smoothness of the reading in a family and in its two times
 (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param_times`), which composes

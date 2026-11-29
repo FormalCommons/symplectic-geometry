@@ -54,8 +54,8 @@ inclusion, is `C^n` on its source
 the restriction of a map `B × P → P` that is `C^n` on `U ×ˢ (f ⁻¹' {b₀})`
 (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportTrivialization_symm`). For a
 manifold structure on the fibre that makes the inclusion a `C^n` embedding, such as the
-regular-fibre atlas of a submersion, these two statements give the fields of Tau Ceti's
-`TauCeti.MapFiber.Atlas.IsContMDiff` for the trivialization
+regular-fibre atlas of a submersion, these two statements together give
+`Bundle.Trivialization.IsContMDiff` for the trivialization
 (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportTrivialization_of_isSmoothEmbedding`,
 `TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportTrivialization_symm_of_contMDiff_val`;
 the second needs only that the inclusion is `C^n`).
@@ -545,7 +545,7 @@ theorem exists_trivialization_parallelTransport (hn : 1 ≤ n) (hf : ContMDiff I
   rcases isEmpty_or_nonempty Z with hZ | hZ
   · -- If `Z` is empty, so is `P`, and the restriction of `e` to `U` will do.
     have : IsEmpty P := ⟨fun x ↦ hZ.false (e x).2⟩
-    refine ⟨e.restrOpen U hU, ⟨fun x ↦ isEmptyElim x, fun p ↦ isEmptyElim p.2⟩, ⟨hb₀, hb₀U⟩,
+    refine ⟨e.restrOpen U hU, he.restrOpen hU, ⟨hb₀, hb₀U⟩,
       fun b hb ↦ ⟨_, (hγ b hb.2).1, (hγ b hb.2).2, fun v ↦ isEmptyElim v⟩⟩
   have : Nonempty (MapFiber f b₀) :=
     ⟨⟨e.toOpenPartialHomeomorph.symm (b₀, Classical.arbitrary Z), e.proj_symm_apply' hb₀⟩⟩
@@ -559,12 +559,10 @@ theorem exists_trivialization_parallelTransport (hn : 1 ≤ n) (hf : ContMDiff I
   set T := hD.parallelTransportTrivialization hn hf hfp hU hΓn hΓ₀ hΓ₁
   -- The fibre over `b₀` is read in `Z` through `e`.
   refine ⟨T.transFiberHomeomorph (e.mapFiberHomeomorph hb₀),
-    ⟨T.contMDiffOn_transFiberHomeomorph_mapFiberHomeomorph hb₀
-      (hD.contMDiffOn_parallelTransportTrivialization hn hf hfp hU hΓn hΓ₀ hΓ₁) he.contMDiffOn,
-    T.contMDiffOn_transFiberHomeomorph_mapFiberHomeomorph_symm hb₀
+    T.isContMDiff_transFiberHomeomorph_mapFiberHomeomorph hb₀
+      (hD.contMDiffOn_parallelTransportTrivialization hn hf hfp hU hΓn hΓ₀ hΓ₁)
       (hD.contMDiffOn_parallelTransportTrivialization_symm hn hf hfp hU hΓn hΓ₀ hΓ₁)
-      (fun _ _ _ ↦ hD.parallelTransportTrivialization_symm_apply hn hf hfp hU hΓn hΓ₀ hΓ₁ _)
-      he.contMDiffOn_symm⟩,
+      (fun _ _ _ ↦ hD.parallelTransportTrivialization_symm_apply hn hf hfp hU hΓn hΓ₀ hΓ₁ _) he,
     hb₀U, fun b hb ↦ ⟨_, (hγ b hb).1, (hγ b hb).2, fun v ↦ by
       simp [T, parallelTransportTrivialization_symm_apply]⟩⟩
 
@@ -598,8 +596,7 @@ theorem exists_trivialization_fiberInclusionMap_eq_parallelTransport [Preconnect
   obtain ⟨e, he, hb, hray⟩ := hD.exists_trivialization_parallelTransport le_top hf hfp
     (A.trivAt b) (hA.isContMDiff_trivAt b) (A.mem_baseSet_trivAt b)
   refine ⟨e.transFiberHomeomorph ψ.symm.toHomeomorph,
-    ⟨e.contMDiffOn_transFiberHomeomorph_toHomeomorph he.contMDiffOn _,
-      e.contMDiffOn_transFiberHomeomorph_toHomeomorph_symm he.contMDiffOn_symm _⟩, hb,
+    he.transFiberHomeomorph_toHomeomorph ψ.symm, hb,
     fun c hc ↦ ?_⟩
   obtain ⟨γ, hγ, hγeq, hsymm⟩ := hray c hc
   have hγ0 : γ 0 = b := by
