@@ -759,10 +759,11 @@ theorem isConvexShapeOverRAt_smoothedMin_of_le_add {ρ₁ ρ₂ σ : ℝ → ℝ
       δ ≤ ρ₁ R ∧ δ ≤ ρ₂ R ∧ δ * (|deriv ρ₁ R| + |deriv ρ₂ R|) ≤ 2 * R)
     (hq : smoothedMin δ (ρ₁ R) (ρ₂ R) ≤ σ R + w) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R := by
-  have hm := min_sub_le_smoothedMin hδ (ρ₁ R) (ρ₂ R)
   refine isConvexShapeOverRAt_smoothedMin_of_imp h₁ h₂ hδ (fun h ↦ hc₁ ?_) (fun h ↦ hc₂ ?_) hδR
-  · linarith [le_min (show ρ₁ R - δ ≤ ρ₁ R by linarith) (show ρ₁ R - δ ≤ ρ₂ R by linarith)]
-  · linarith [le_min (show ρ₂ R - δ ≤ ρ₁ R by linarith) (show ρ₂ R - δ ≤ ρ₂ R by linarith)]
+  · linarith [le_smoothedMin_of_add_le (c := ρ₁ R - 3 * δ / 2) hδ (a := ρ₁ R) (b := ρ₂ R)
+      (by linarith) (by linarith)]
+  · linarith [le_smoothedMin_of_add_le (c := ρ₂ R - 3 * δ / 2) hδ (a := ρ₁ R) (b := ρ₂ R)
+      (by linarith) (by linarith)]
 
 /-- The pointwise step of `exists_pos_forall_isConvexShapeOverRAt_smoothedMin`: at `R`, the
 smoothed minimum `smoothedMin δ (ρ₁ R) (ρ₂ R)` of two shapes over `R` is one, given a common

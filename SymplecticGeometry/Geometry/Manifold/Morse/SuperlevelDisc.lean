@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Existence
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Ball
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # Superlevel discs around the local maxima of a Morse function
@@ -164,7 +165,7 @@ each `x`. Index by the critical points `p` of Morse index `2`. Then there are co
 `φ p` for `o` and radii `r p > 0` such that:
 
 * the closed discs `(φ p).disc` are pairwise disjoint;
-* `φ p` is centred at `p`, and its coordinate is smooth on its image;
+* `φ p` is centred at `p`, it is smooth, and its coordinate is smooth on its image;
 * `f (φ p z) = f p - r p ^ 2 * ‖z‖ ^ 2` on the ball of radius `2`;
 * the closure of the open disc `(φ p).openDisc` is the closed disc, which lies in `U p`;
 * `f p - r p ^ 2 < f` on the open disc, and `f = f p - r p ^ 2` on its frontier;
@@ -180,7 +181,7 @@ theorem IsMorse.exists_superlevel_coordinateDiscs [CompactSpace M] (hE : Module.
         {p | manifoldMorseIndex 𝓘(ℝ, E) f p = Module.finrank ℝ E}) → ℝ),
       Pairwise (Disjoint on fun p ↦ (φ p).disc) ∧ ∀ p,
         0 < r p ∧ φ p 0 = p ∧ ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ (φ p).coord (range (φ p)) ∧
-        (∀ z, f (φ p z) = f p - r p ^ 2 * ‖(z : ℂ)‖ ^ 2) ∧
+        ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, E) ∞ (φ p) ∧ (∀ z, f (φ p z) = f p - r p ^ 2 * ‖(z : ℂ)‖ ^ 2) ∧
         closure (φ p).openDisc = (φ p).disc ∧ (φ p).disc ⊆ U p ∧
         (∀ y ∈ (φ p).openDisc, f p - r p ^ 2 < f y) ∧
         (∀ y ∈ frontier (φ p).openDisc, f y = f p - r p ^ 2) ∧
@@ -200,7 +201,7 @@ theorem IsMorse.exists_superlevel_coordinateDiscs [CompactSpace M] (hE : Module.
       one_lt_two, one_mul, hcl]
   refine ⟨φ, r, fun p q hpq ↦ by simpa [hdisc] using hdisj hpq, fun p ↦ ?_⟩
   refine ⟨hr p, ?_, CoordinateDisc.contMDiffOn_coord_of_apply_eq (hφ p) (hr p) (hc p)
-    (by rw [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]; exact (ψ p).contMDiffOn),
+    (by rw [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]; exact (ψ p).contMDiffOn), ?_,
     fun z ↦ ?_, by rw [hopen, hdisc], by rw [hdisc]; exact hDU p,
     by rw [hopen]; exact hgt p, by rw [hopen]; exact hfr p, by rw [hdisc]; exact hcrit p⟩
   · -- `p` is `ψ⁻¹ v` for a `v` of the ball, and `v = ψ p = 0`.
@@ -211,6 +212,14 @@ theorem IsMorse.exists_superlevel_coordinateDiscs [CompactSpace M] (hE : Module.
       rwa [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, hpv, hψ0 p, eq_comm] at hv
     rw [hφ, ← hpv, hv0]
     simp
+  · -- `φ p` is the inverse of `ψ p` after the affine map `w ↦ r p • L p w`.
+    have hL : ContDiff ℝ ∞ fun w : ℂ ↦ (0 : EuclideanSpace ℝ (Fin (Module.finrank ℝ E))) +
+        r p • L p w :=
+      contDiff_const.add ((L p).toContinuousLinearEquiv.contDiff.const_smul _)
+    refine ((ψ p).symm.contMDiffOn.comp_contMDiff (hL.contMDiff.comp contMDiff_subtypeVal)
+      fun z ↦ hc p (CoordinateDisc.add_smul_mem_ball_two_mul (L p) 0 (hr p) z)).congr fun z ↦ ?_
+    rw [hφ, PartialDiffeomorph.coe_toOpenPartialHomeomorph_symm, Function.comp_apply,
+      Function.comp_apply]
   · have hz : r p • L p z ∈ (ψ p).toOpenPartialHomeomorph.target := hc p <| by
       simpa using CoordinateDisc.add_smul_mem_ball_two_mul (L p) 0 (hr p) z
     have hψz := (ψ p).toOpenPartialHomeomorph.right_inv hz
