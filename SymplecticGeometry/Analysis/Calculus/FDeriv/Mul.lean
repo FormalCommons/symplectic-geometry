@@ -11,7 +11,7 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear
 
 /-!
-# Norms of the derivatives of a product
+# Norms of the derivatives of a product and of an inverse
 
 For functions `f g : E → 𝔸` from a normed space to a normed commutative algebra, this file bounds
 the operator norms of the first two derivatives of `f * g` at a point:
@@ -23,6 +23,10 @@ the operator norms of the first two derivatives of `f * g` at a point:
   at a point, `ContinuousLinearMap.norm_iteratedFDeriv_le_of_bilinear_of_contDiffAt`, for the
   multiplication `ContinuousLinearMap.mul 𝕜 𝔸`, written for curried second derivatives with
   `TauCeti.norm_fderiv_fderiv`.
+
+It also bounds the derivative of the inverse of a function into a normed division algebra:
+`‖D(f⁻¹)(x)‖ ≤ ‖(f x)⁻¹‖² ‖Df(x)‖` where `f x ≠ 0` (`SymplecticGeometry.norm_fderiv_inv_le`),
+from Mathlib's `fderiv_inv'`.
 -/
 
 public section
@@ -59,6 +63,19 @@ theorem norm_fderiv_fderiv_mul_le (hf : ContDiffAt 𝕜 2 f x) (hg : ContDiffAt 
   have hB := ContinuousLinearMap.opNorm_mul_le 𝕜 𝔸
   refine (h.trans (mul_le_of_le_one_left (by positivity) hB)).trans_eq ?_
   ring
+
+/-- **The derivative of an inverse.** For `f` into a normed division algebra, differentiable at
+`x` with `f x ≠ 0`, the derivative of `y ↦ (f y)⁻¹` at `x` has norm at most
+`‖(f x)⁻¹‖² ‖Df(x)‖`. -/
+theorem norm_fderiv_inv_le {R : Type*} [NormedDivisionRing R] [NormedAlgebra 𝕜 R] {f : E → R}
+    (hf : DifferentiableAt 𝕜 f x) (hx : f x ≠ 0) :
+    ‖fderiv 𝕜 (fun y ↦ (f y)⁻¹) x‖ ≤ ‖(f x)⁻¹‖ ^ 2 * ‖fderiv 𝕜 f x‖ := by
+  rw [← Function.comp_def (Inv.inv : R → R), fderiv_comp x (differentiableAt_inv hx) hf,
+    fderiv_inv' hx]
+  refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+  rw [norm_neg, sq]
+  gcongr
+  exact ContinuousLinearMap.opNorm_mulLeftRight_apply_apply_le 𝕜 R _ _
 
 end SymplecticGeometry
 

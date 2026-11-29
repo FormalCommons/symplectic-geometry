@@ -89,7 +89,8 @@ The uniform local data come from shrinking a ball about `e (ι y)`: the coordina
 `IsCompact.exists_pos_mul_sq_norm_le_re_leviForm_of_isStrictlyPlurisubharmonicAt` (in
 `SymplecticGeometry.Analysis.Complex.Pseudoconvex`), and the bound on the differential of
 `φ ∘ e.symm` is the continuity of that differential at `e (ι y)`
-(`TauCeti.mvfderiv_eq_zero_iff_fderiv_comp_extend_symm_eq_zero`).
+(`SymplecticGeometry.mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero`, Tau
+Ceti's `TauCeti.mvfderiv_eq_zero_iff_fderiv_comp_extend_symm_eq_zero` read in the chart `e`).
 
 The interpolation is `θ = φ + β (ψ - φ)` with `β = χ (1 - logCutoffProfile ε δ ∘ ρ)`, where `ρ`
 is the function of

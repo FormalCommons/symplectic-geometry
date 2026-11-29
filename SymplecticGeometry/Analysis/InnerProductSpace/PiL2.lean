@@ -74,6 +74,11 @@ is nonzero exactly when one of its coordinates in an orthonormal basis is nonzer
   `card ι * card σ * c`, by Tau Ceti's
   `ContinuousLinearMap.opNorm_le_sum_norm_apply_orthonormalBasis` and
   `PiLp.norm_le_card_mul_of_norm_apply_le`.
+* `ContinuousLinearMap.opNorm_le_sum_norm_apply_single`: a semilinear map on `EuclideanSpace 𝕜 ι`,
+  for an isometric ring homomorphism such as the conjugation of `ℂ`, has operator norm at most
+  the sum of the norms of its values on the coordinate vectors. The proof is that of Tau Ceti's
+  `ContinuousLinearMap.opNorm_le_sum_norm_apply_orthonormalBasis`, for semilinear maps and the
+  standard basis.
 -/
 
 public section
@@ -302,6 +307,23 @@ theorem opNorm_le_of_norm_apply_single_apply_le {𝕜 ι σ : Type*} [RCLike �
     _ = Fintype.card ι * Fintype.card σ * c := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
         ring
+
+/-- A semilinear map on `EuclideanSpace 𝕜 ι`, for an isometric ring homomorphism `σ₁₂` (such as
+the conjugation of `ℂ`), has operator norm at most the sum of the norms of its values on the
+coordinate vectors. -/
+theorem opNorm_le_sum_norm_apply_single {𝕜 ι G : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι]
+    [NormedAddCommGroup G] [NormedSpace 𝕜 G] {σ₁₂ : 𝕜 →+* 𝕜} [RingHomIsometric σ₁₂]
+    (L : EuclideanSpace 𝕜 ι →SL[σ₁₂] G) :
+    ‖L‖ ≤ ∑ i, ‖L (EuclideanSpace.single i 1)‖ := by
+  refine L.opNorm_le_bound (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) fun v ↦ ?_
+  have hv : v = ∑ i, v i • EuclideanSpace.single i (1 : 𝕜) := by
+    simpa using ((EuclideanSpace.basisFun ι 𝕜).toBasis.sum_repr v).symm
+  conv_lhs => rw [hv]
+  rw [map_sum, Finset.sum_mul]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+  rw [map_smulₛₗ, norm_smul, RingHomIsometric.norm_map, mul_comm]
+  gcongr
+  exact PiLp.norm_apply_le v i
 
 end ContinuousLinearMap
 
