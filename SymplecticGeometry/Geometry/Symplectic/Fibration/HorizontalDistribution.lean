@@ -87,6 +87,9 @@ of its three arguments are vertical.
 * `TauCeti.SmoothTwoForm.exists_restrictsTo_horizontalDistribution_eq`: for a smooth atlas whose
   coordinate changes preserve a nondegenerate form `σ` on the fibre, every smooth Ehresmann
   connection is the connection of a two-form that restricts to `σ`.
+* `TauCeti.SmoothTwoForm.isVerticallyClosed_glueForm`: for a smooth atlas whose coordinate
+  changes preserve a closed form `σ` on the fibre, the glued form of `σ` along a partition of
+  unity of the base is vertically closed.
 * `TauCeti.SmoothTwoForm.exists_restrictsTo_isVerticallyClosed`: for a smooth atlas over a
   Hausdorff, σ-compact base whose coordinate changes preserve a closed form `σ` on the fibre, some
   vertically closed two-form restricts to `σ`.
@@ -762,7 +765,11 @@ variable {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] {HF : Type*}
   [ChartedSpace HF F] [IsManifold IF ∞ F]
   {A : MapFiber.Atlas F proj} {σ : SmoothTwoForm IF F}
 
-private theorem isVerticallyClosed_glueForm [IsManifold IB ∞ B]
+/-- **The glued form is vertically closed.** Along a smooth atlas whose coordinate changes
+preserve a closed two-form `σ` on the model fibre, for a partition of unity `ρ` of the base
+subordinate to the base sets of the charts, a two-form whose values are those of the glued form of
+the constant family `σ` is vertically closed. -/
+theorem isVerticallyClosed_glueForm [IsManifold IB ∞ B]
     (hA : A.IsContMDiff ∞ IB IF IM)
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsClosed)
     {ρ : SmoothPartitionOfUnity B IB B univ}
