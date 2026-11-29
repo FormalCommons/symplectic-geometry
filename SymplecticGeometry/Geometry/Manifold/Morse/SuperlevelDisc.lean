@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
+import TauCeti.Analysis.Normed.Module.Ball.Rescale
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Ball
 
 /-!
@@ -151,7 +152,6 @@ theorem IsMorse.exists_superlevel_discs [T2Space M] [CompactSpace M] (hf : IsMor
     rintro _ ⟨v, hv, rfl⟩
     rw [hformv p (sphere_subset_closedBall hv), mem_sphere_zero_iff_norm.1 hv]
 
-
 section CoordinateDisc
 
 variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -187,37 +187,39 @@ theorem IsMorse.exists_superlevel_coordinateDiscs [CompactSpace M] (hE : Module.
         (∀ y ∈ frontier (φ p).openDisc, f y = f p - r p ^ 2) ∧
         ∀ y ∈ (φ p).disc, y ∈ criticalPoints 𝓘(ℝ, E) f → y = p := by
   obtain ⟨ψ, r, D, hD, hdisj, h⟩ := hf.exists_superlevel_discs hU
+  choose hr hψ0 htgt hform hcl hDU _ hpD hgt hfr hcrit using h
   have hF : Module.finrank ℝ (EuclideanSpace ℝ (Fin (Module.finrank ℝ E))) = 2 := by simp [hE]
-  have hc (p) : ball 0 (2 * r p) ⊆ (ψ p).target := ball_subset_closedBall.trans (h p).2.2.1
+  have hc (p) : ball 0 (2 * r p) ⊆ (ψ p).target := ball_subset_closedBall.trans (htgt p)
   -- Rescale the Morse chart `ψ p` by `r p`, through a linear isometry `ℂ ≃ₗᵢ[ℝ] ℝ²`.
   choose φ L hφ using fun p ↦ CoordinateDisc.exists_apply_eq_symm_add_smul hE o hF
-    (ψ p).toOpenPartialHomeomorph (h p).1 (hc p)
+    (ψ p).toOpenPartialHomeomorph (hr p) (hc p)
   have hopen (p) : (φ p).openDisc = D p := by
-    rw [CoordinateDisc.openDisc_def, CoordinateDisc.image_norm_lt_of_apply_eq (hφ p) (h p).1
+    rw [CoordinateDisc.openDisc_def, CoordinateDisc.image_norm_lt_of_apply_eq (hφ p) (hr p)
       one_le_two, one_mul, hD]
   have hdisc (p) : (φ p).disc = closure (D p) := by
-    rw [CoordinateDisc.disc_def, CoordinateDisc.image_norm_le_of_apply_eq (hφ p) (h p).1
-      one_lt_two, one_mul, (h p).2.2.2.2.1]
+    rw [CoordinateDisc.disc_def, CoordinateDisc.image_norm_le_of_apply_eq (hφ p) (hr p)
+      one_lt_two, one_mul, hcl]
   refine ⟨φ, r, fun p q hpq ↦ by simpa [hdisc] using hdisj hpq, fun p ↦ ?_⟩
-  obtain ⟨hr, hψ0, -, hform, -, hDU, -, hpD, hgt, hfr, hcrit⟩ := h p
-  refine ⟨hr, ?_, CoordinateDisc.contMDiffOn_coord_of_apply_eq (hφ p) hr (hc p)
+  refine ⟨hr p, ?_, CoordinateDisc.contMDiffOn_coord_of_apply_eq (hφ p) (hr p) (hc p)
     (by rw [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]; exact (ψ p).contMDiffOn),
-    fun z ↦ ?_, by rw [hopen, hdisc], by rwa [hdisc],
-    by rwa [hopen], by rwa [hopen], by rwa [hdisc]⟩
+    fun z ↦ ?_, by rw [hopen, hdisc], by rw [hdisc]; exact hDU p,
+    by rw [hopen]; exact hgt p, by rw [hopen]; exact hfr p, by rw [hdisc]; exact hcrit p⟩
   · -- `p` is `ψ⁻¹ v` for a `v` of the ball, and `v = ψ p = 0`.
-    obtain ⟨v, hv, hpv⟩ : ↑p ∈ (ψ p).toOpenPartialHomeomorph.symm '' ball 0 (r p) := hD p ▸ hpD
+    obtain ⟨v, hv, hpv⟩ : ↑p ∈ (ψ p).toOpenPartialHomeomorph.symm '' ball 0 (r p) := hD p ▸ hpD p
     have hv0 : v = 0 := by
-      have hv := (ψ p).toOpenPartialHomeomorph.right_inv (hc p (ball_subset_ball (by linarith) hv))
-      rwa [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, hpv, hψ0, eq_comm] at hv
+      have hv :=
+        (ψ p).toOpenPartialHomeomorph.right_inv (hc p (ball_subset_ball (by linarith [hr p]) hv))
+      rwa [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, hpv, hψ0 p, eq_comm] at hv
     rw [hφ, ← hpv, hv0]
     simp
   · have hz : r p • L p z ∈ (ψ p).toOpenPartialHomeomorph.target := hc p <| by
-      simpa using CoordinateDisc.add_smul_mem_ball (c := 0) hr (L p)
-        (CoordinateDisc.mem_ball_iff.1 z.property)
+      rw [mul_comm]
+      simpa using TauCeti.add_smul_mem_ball (c := 0) (w := L p z) (hr p)
+        (by simpa using CoordinateDisc.mem_ball_iff.1 z.property)
     have hψz := (ψ p).toOpenPartialHomeomorph.right_inv hz
     rw [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph] at hψz
-    rw [hφ, zero_add, hform _ ((ψ p).toOpenPartialHomeomorph.map_target hz), hψz, norm_smul,
-      (L p).norm_map, Real.norm_of_nonneg hr.le, mul_pow]
+    rw [hφ, zero_add, hform p _ ((ψ p).toOpenPartialHomeomorph.map_target hz), hψz, norm_smul,
+      (L p).norm_map, Real.norm_of_nonneg (hr p).le, mul_pow]
 
 end CoordinateDisc
 
