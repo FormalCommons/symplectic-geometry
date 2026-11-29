@@ -87,8 +87,9 @@ times these defects.
 * `SymplecticGeometry.one_le_norm_det_badParameterMatrix`,
   `SymplecticGeometry.exists_pos_one_le_norm_det_badParameterMatrix`: the lower bound `1` on
   `‖det M‖` near `z = 0`, uniformly in `u` and `μ`.
-* `SymplecticGeometry.badParameterMatrix_mulVec_inv_det_smul_cramer`: the solution
-  `(det M)⁻¹ • cramer M y` of `M x = y`, and its bound.
+* `SymplecticGeometry.det_badParameterMatrix_ne_zero`: so `M` is invertible there.
+* `SymplecticGeometry.norm_inv_det_smul_cramer_badParameterMatrix_le`: the bound
+  `n! 3 ^ n ‖y‖` on the solution `(det M)⁻¹ • cramer M y` of `M x = y`.
 * `SymplecticGeometry.badParameterSolution`, with `badParameterSolution_apply_inl`,
   `badParameterSolution_apply_inr_mk_left`, `badParameterSolution_apply_inr_of_notMem`: the
   explicit parameter that solves both equations by changing the linear coefficients and the
@@ -631,6 +632,13 @@ theorem one_le_norm_det_badParameterMatrix
   norm_num at this
   linarith
 
+/-- If `4 (card σ + 1) (|c| + 1) ‖z‖ ≤ 1`, `u k = 1`, `‖uⱼ‖ ≤ 1` for all `j` and `‖μ‖ ≤ 1`, then
+`badParameterMatrix c z u μ k` has nonzero determinant. -/
+theorem det_badParameterMatrix_ne_zero
+    (hz : 4 * (Fintype.card σ + 1) * (|c| + 1) * ‖z‖ ≤ 1) (hk : u k = 1) (hu : ∀ j, ‖u j‖ ≤ 1)
+    (hμ : ‖μ‖ ≤ 1) : (badParameterMatrix c z u μ k).det ≠ 0 :=
+  norm_pos_iff.1 (zero_lt_one.trans_le (one_le_norm_det_badParameterMatrix hz hk hu hμ))
+
 /-- There is `r₀ > 0` with `|c| r₀ ^ 2 ≤ 1 / 2` such that `1 ≤ ‖det (badParameterMatrix c z u μ k)‖`
 for all `z` in `closedBall 0 r₀`, all `k`, all `u` with `u k = 1` and `‖uⱼ‖ ≤ 1` for all `j`, and
 all `μ` with `‖μ‖ ≤ 1`. -/
@@ -680,23 +688,17 @@ theorem norm_badParameterMatrix_apply_le
   linarith [norm_add₃_le (a := (if i = j then 1 else 0 : ℂ)) (b := if i = k then u j else 0)
     (c := badParameterVector c z u μ i * z k * z j / (1 - c * ‖z‖ ^ 2))]
 
-/-- **Cramer's rule for the second equation of bad parameters.** If
+/-- **Cramer's bound for the second equation of bad parameters.** If
 `4 (card σ + 1) (|c| + 1) ‖z‖ ≤ 1`, `u k = 1`, `‖uⱼ‖ ≤ 1` for all `j` and `‖μ‖ ≤ 1`, then for
-every right side `y`, the vector `x = (det M)⁻¹ • cramer M y` with
-`M = badParameterMatrix c z u μ k` solves `M x = y`, and `‖x‖ ≤ n! 3 ^ n ‖y‖` in the sup norm, where
-`n = card σ`. -/
-theorem badParameterMatrix_mulVec_inv_det_smul_cramer
+every `y`, the vector `(det M)⁻¹ • cramer M y` with `M = badParameterMatrix c z u μ k` has sup norm
+at most `n! 3 ^ n ‖y‖`, where `n = card σ`. -/
+theorem norm_inv_det_smul_cramer_badParameterMatrix_le
     (hz : 4 * (Fintype.card σ + 1) * (|c| + 1) * ‖z‖ ≤ 1) (hk : u k = 1) (hu : ∀ j, ‖u j‖ ≤ 1)
     (hμ : ‖μ‖ ≤ 1) (y : σ → ℂ) :
-    badParameterMatrix c z u μ k *ᵥ
-        ((badParameterMatrix c z u μ k).det⁻¹ • cramer (badParameterMatrix c z u μ k) y) = y ∧
-      ‖(badParameterMatrix c z u μ k).det⁻¹ • cramer (badParameterMatrix c z u μ k) y‖ ≤
-        (Fintype.card σ).factorial * 3 ^ Fintype.card σ * ‖y‖ := by
-  set M := badParameterMatrix c z u μ k
-  have hdet := one_le_norm_det_badParameterMatrix hz hk hu hμ
-  have hdet₀ : M.det ≠ 0 := norm_pos_iff.1 (zero_lt_one.trans_le hdet)
-  refine ⟨mulVec_inv_det_smul_cramer M y hdet₀, ?_⟩
+    ‖(badParameterMatrix c z u μ k).det⁻¹ • cramer (badParameterMatrix c z u μ k) y‖ ≤
+      (Fintype.card σ).factorial * 3 ^ Fintype.card σ * ‖y‖ := by
   rw [norm_smul, norm_inv]
+  have hdet := one_le_norm_det_badParameterMatrix hz hk hu hμ
   refine (mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀ hdet)).trans ?_
   refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ ?_
   refine (norm_cramer_apply_le (norm_badParameterMatrix_apply_le hz hu hμ)
@@ -912,13 +914,6 @@ theorem mul_norm_sq_ne_one_of_four_mul_le
   intro h'
   linarith
 
-/-- If `4 (card σ + 1) (|c| + 1) ‖z‖ ≤ 1`, `u k = 1`, `‖uⱼ‖ ≤ 1` for all `j` and `‖μ‖ ≤ 1`, then
-`badParameterMatrix c z u μ k` has nonzero determinant. -/
-theorem det_badParameterMatrix_ne_zero
-    (hz : 4 * (Fintype.card σ + 1) * (|c| + 1) * ‖z‖ ≤ 1) (hk : u k = 1) (hu : ∀ j, ‖u j‖ ≤ 1)
-    (hμ : ‖μ‖ ≤ 1) : (badParameterMatrix c z u μ k).det ≠ 0 :=
-  norm_pos_iff.1 (zero_lt_one.trans_le (one_le_norm_det_badParameterMatrix hz hk hu hμ))
-
 /-- **The second equation of bad parameters holds at `badParameterSolution`.** If
 `c ‖z‖ ^ 2 ≠ 1`, `det (badParameterMatrix c z u μ k) ≠ 0` and `u k = 1`, then
 `badParameterDeriv c μ w' z u = q` for `w' = badParameterSolution c z u μ k p q w`. -/
@@ -1053,7 +1048,7 @@ theorem norm_badParameterColumn_zero_le
     exact (norm_sub_le _ _).trans
       (add_le_add (norm_le_pi_norm q i) (norm_badParameterConst_zero_apply_le hz hu hμ p i))
   rw [badParameterColumn_def, hB]
-  exact (badParameterMatrix_mulVec_inv_det_smul_cramer hz hk hu hμ _).2.trans
+  exact (norm_inv_det_smul_cramer_badParameterMatrix_le hz hk hu hμ _).trans
     (mul_le_mul_of_nonneg_left hy (by positivity))
 
 /-- Each entry of the holomorphic Hessian of `badParameterSolution c z u μ k p q 0` has norm at

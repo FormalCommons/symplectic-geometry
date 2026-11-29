@@ -345,16 +345,18 @@ The disc clutching formula, for the coordinate discs of prerequisite 5.
 
 Bundles from clutching data, and isomorphisms from homotopies.
 
-- `clutchingLineBundle φ k`: over a closed surface with a coordinate disc
-  `φ`, the smooth Hermitian line bundle glued from the trivial bundles over
-  `φ '' ball 0 1` and over the complement of `φ '' closedBall 0 (1/2)`, with
-  transition $e^{ik\theta}$ on the annulus between them. It is a
-  `VectorBundleCore` with two charts and smooth unitary coordinate changes,
+- `clutchingLineBundle φ k hdisj`: over a closed surface with finitely many
+  coordinate discs `φ i` whose closed discs are pairwise disjoint (`hdisj`),
+  the smooth Hermitian line bundle glued from the trivial bundles over each
+  `φ i '' ball 0 1` and over the complement of the `φ i '' closedBall 0 (1/2)`,
+  with transition $e^{ik_i\theta}$ on the annulus of the disc `i`. It is a
+  `VectorBundleCore` with an outer chart and one chart for each disc
+  (`disjointChartsCore`) and smooth unitary coordinate changes,
   so Mathlib's `VectorBundleCore` API gives its instances. With its standard
   symplectic form it is a symplectic line bundle, in the representation of
   Hermitian line bundles that #57 adds to *Symplectic vector bundles*.
-  `symplecticChernNumber_clutchingLineBundle`: its number is `k`, by the
-  clutching formula.
+  `symplecticChernNumber_clutchingLineBundle`: its number is $\sum_i k_i$, by
+  the clutching formula.
 - `exists_pushforward_eq_of_maslovIndex_eq`: two symplectic bundles over a
   surface whose clutching loops, for frames over the disc of an oriented chart and
   over its complement, have the same Maslov index are isomorphic. Proof:
@@ -424,7 +426,7 @@ Bundles from clutching data, and isomorphisms from homotopies.
   isomorphism classes. A trivial bundle is the pull-back of itself along a
   constant map, of degree $0$ (`TauCeti.degree_const`), so `apply_pullback`
   gives it `c = 0`. A bundle of rank `n ≥ 1` and number `k` is isomorphic to
-  `clutchingLineBundle φ k` plus a trivial bundle, by
+  `clutchingLineBundle` of one disc `φ` and `k` plus a trivial bundle, by
   `symplecticChernNumber_nonempty_iso_iff`. So `c` is `h k` for one function
   `h : ℤ → ℤ`. Since `L_a ⊕ L_b` and `L_(a+b) ⊕ trivial` are isomorphic,
   `apply_whitneySum` makes `h` additive, so `h k = k * h 1`. Last, pull back
