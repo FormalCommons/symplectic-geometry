@@ -65,7 +65,9 @@ for it, for `k ≥ k₀`:
   `J₀ = stdComplexStructure ι`, is at most a constant independent of `k` and `x` times
   `(√k)⁻¹ * (1 + ‖w‖)`
   (`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_chartPushforward_sub_le`, from
-  `SymplecticGeometry.jetNormAt_le_of_norm_iteratedFDeriv_succ_le`);
+  `SymplecticGeometry.jetNormAt_le_of_norm_iteratedFDeriv_succ_le`), so the `r`-jet norm of `J_x`
+  itself is bounded on that ball by a constant independent of `k` and `x`
+  (`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_chartPushforward_le`);
 * if `σ` is compatible with `J`, then so is `ω₀` with `J` read in the chart at each point of its
   target, since the chart pulls `ω₀` back to `2π k σ`
   (`SymplecticGeometry.RescaledUnitaryCharts.stdForm_compatible_pushforwardAt`, from
@@ -407,6 +409,44 @@ theorem exists_jetNormAt_chartPushforward_sub_le [I.Boundaryless] (r : ℕ) :
   have : 0 ≤ (√k)⁻¹ := by positivity
   have : 0 ≤ |D.bound 1| * (√k)⁻¹ := by positivity
   have : 0 ≤ (r : ℝ) * S * (√k)⁻¹ * ‖z‖ := by positivity
+  nlinarith
+
+/-- **Uniform jets of `J` read in the charts.** On a boundaryless manifold, for every order `r`
+there is a constant `C`, independent of `k ≥ k₀` and of the centre `x`, such that at every point
+`z` of the ball of radius `ρ₀ * √k`, the `r`-jet norm at `z` of the structure `J` read in the chart
+centred at `x` is at most `C`: on that ball, `(√k)⁻¹ * (1 + ‖z‖) ≤ 1 + ρ₀` in the bound of
+`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_chartPushforward_sub_le`. -/
+theorem exists_jetNormAt_chartPushforward_le [I.Boundaryless] (r : ℕ) :
+    ∃ C : ℝ, ∀ {k : ℕ}, k₀ ≤ k → ∀ (x : M) {z : StdSpace ι}, z ∈ ball 0 (ρ₀ * √k) →
+      jetNormAt ℝ r (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) z ≤ C := by
+  obtain ⟨C₁, hC₁0, hC₁⟩ := D.exists_jetNormAt_chartPushforward_sub_le r
+  set J₀ : StdSpace ι →L[ℝ] StdSpace ι :=
+    LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
+  refine ⟨C₁ * (1 + ρ₀) + ‖J₀‖, fun {k} hk x z hz ↦ ?_⟩
+  set Jp := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
+  have hJc : ContDiffAt ℝ r Jp z :=
+    (J.contDiffAt_chartPushforward (D.chart k x) (D.ball_subset_target hk x hz)).of_le
+      (by exact_mod_cast le_top)
+  have hsplit : Jp = (fun w ↦ Jp w - J₀) + fun _ ↦ J₀ := by
+    funext w
+    simp
+  rw [hsplit]
+  refine (jetNormAt_add_le (hJc.sub contDiffAt_const) contDiffAt_const).trans ?_
+  rw [jetNormAt_const]
+  gcongr ?_ + _
+  refine (hC₁ hk x hz).trans ?_
+  rw [mul_assoc]
+  gcongr
+  have hzk : ‖z‖ < ρ₀ * √k := mem_ball_zero_iff.1 hz
+  have hsk : 0 < √k := by
+    rcases (Real.sqrt_nonneg k).eq_or_lt with h | h
+    · rw [← h, mul_zero] at hzk
+      exact absurd hzk (not_lt.2 (norm_nonneg z))
+    · exact h
+  have hk1 : (√k)⁻¹ ≤ 1 := Real.inv_sqrt_natCast_le_one k
+  have hρ : (√k)⁻¹ * ‖z‖ ≤ ρ₀ := by
+    rw [inv_mul_le_iff₀ hsk]
+    linarith
   nlinarith
 
 /-- **Uniform bounds on the derivatives of the forms read in the charts.** On a boundaryless
