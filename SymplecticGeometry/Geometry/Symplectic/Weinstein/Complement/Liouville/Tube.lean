@@ -29,10 +29,11 @@ of the normal spaces of `f` with the fibres of `L`. Suppose that `τ = f^* σ` a
 `Geometry/Symplectic/Fibration/DiscBundle.lean` is symplectic on the disc bundle of area `1/k`,
 and that `N` is oriented: the normal symplectic form of `f` is positive on `(N⁻¹ ℓ, N⁻¹ (i • ℓ))`
 for every nonzero `ℓ`. This file builds the **tube**: a partial diffeomorphism `Φ` from the disc
-bundle to `M` whose source, for compact `B`, is the part `{‖v‖ < r₀}` of the disc bundle for some
-`r₀ > 0`, sending the zero section to `f`, symplectic from the model form to `σ` on its source,
-and whose differential along the zero section sends the symplectic representative of the normal
-vector given by `(√(c b))⁻¹ • ℓ` to that of `N⁻¹ ℓ`, for a smooth positive function `c`.
+bundle to `M` whose source, for nonempty compact `B`, is the part `{‖v‖ < r₀}` of the disc
+bundle for some `r₀ > 0`, sending the zero section to `f`, symplectic from the model form to `σ`
+on its source, and whose differential along the zero section sends the symplectic representative
+of the normal vector given by `(√(c b))⁻¹ • ℓ` to that of `N⁻¹ ℓ`, for a smooth positive
+function `c`.
 
 In Giroux's Section A, `f` is the inclusion of a zero set `Z` of a section with dominant
 holomorphic derivative, `Q` the pull-back of the prequantum bundle to `Z` and `N` the
@@ -120,7 +121,7 @@ corresponding to `(√(c b))⁻¹ • ℓ` (by `discBundleZeroSectionNormalEquiv
 representative of `N⁻¹ ℓ`. -/
 theorem exists_partialDiffeomorph_discBundle [Nonempty B] [CompactSpace B] (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α)
-    (hσ : σ.IsSymplectic) (hτ : SmoothTwoForm.IsSymplectic τ)
+    (hσ : σ.IsSymplectic)
     (hcurv : (k : ℝ) • hα.curvature = -(2 * Real.pi * k) • τ)
     {f : SmoothEmbedding IB I ∞ B M} (hf : hσ.isNondegenerate.HasSymplecticTangentImages IB f)
     (hfτ : SmoothForm.mpullback f f.contMDiff σ = τ)
@@ -142,7 +143,9 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] [CompactSpace B] (hk :
           ∀ ℓ : PowerBundle Q k b,
             mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) I Φ (discBundleZeroSection IB Q k b)
               ((discBundleZeroSection IB Q k).symplecticNormalRepresentative
-                (hasSymplecticTangentImages_discBundleZeroSection hk hα hτ hcurv) b
+                (hasSymplecticTangentImages_discBundleZeroSection hk hα
+                  (hfτ ▸ hf.isSymplectic_mpullback hσ f.contMDiff
+                    (f.isImmersion.mfderiv_injective (by simp))) hcurv) b
                 ENat.coe_top_ne_zero
                 ((√(c b))⁻¹ • (discBundleZeroSectionNormalEquiv IB Q k b).symm ℓ)) =
               f.symplecticNormalRepresentative hf b ENat.coe_top_ne_zero ((N b).symm ℓ)) ∧
@@ -150,6 +153,8 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] [CompactSpace B] (hk :
           (SmoothForm.mpullback (Subtype.val : discBundleOpens Q k → _) contMDiff_subtypeVal
             (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hα))) σ Φ Φ.source := by
   have hn : (∞ : ℕ∞ω) ≠ 0 := ENat.coe_top_ne_zero
+  have hτ : SmoothTwoForm.IsSymplectic τ :=
+    hfτ ▸ hf.isSymplectic_mpullback hσ f.contMDiff (f.isImmersion.mfderiv_injective (by simp))
   have h₁ := hasSymplecticTangentImages_discBundleZeroSection (IB := IB) (Q := Q) hk hα hτ hcurv
   have hσ₁ := isSymplectic_mpullback_subtypeVal_modelForm (Q := Q) hk hα hτ hcurv
   have hP₁ : finrank ℝ (PowerModel k) =
@@ -235,19 +240,6 @@ variable {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, Topo
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
   {β : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
 
-omit [FiniteDimensional ℝ EB] [T2Space B] [∀ b, Nonempty (Q b)] [FiniteDimensional ℝ E]
-  [T2Space M] [SecondCountableTopology M] in
-/-- If the curvature of a circle connection form `β` on `P → M` is `-(2π) σ`, then the
-pulled-back connection form on `f *ᵖ P`, for a smooth embedding `f : B → M`, satisfies
-`k F = -(2π k) f^* σ`. -/
-theorem smul_curvature_mpullback_pullbackLift (hβ : IsCircleConnectionForm β)
-    (hcurv : hβ.curvature = -(2 * Real.pi) • σ) (f : SmoothEmbedding IB I ∞ B M) :
-    (k : ℝ) • (hβ.mpullback_pullbackLift f.toContMDiffMap).curvature =
-      -(2 * Real.pi * k) • SmoothForm.mpullback f f.contMDiff σ := by
-  rw [hβ.curvature_mpullback_pullbackLift, hcurv, map_smul, smul_smul]
-  congr 1
-  ring
-
 omit [∀ b, Nonempty (Q b)] in
 /-- **The symplectic tube around a symplectic submanifold with a prequantum normal bundle.** Let
 `f : B → M` be a smooth embedding with symplectic tangent images for a symplectic form `σ`, let
@@ -294,7 +286,8 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] [CompactSpace
                   (hβ.mpullback_pullbackLift f.toContMDiffMap)
                   (hf.isSymplectic_mpullback hσ f.contMDiff
                     (f.isImmersion.mfderiv_injective (by simp)))
-                  (smul_curvature_mpullback_pullbackLift hβ hcurv f)) b ENat.coe_top_ne_zero
+                  (hβ.smul_curvature_mpullback_pullbackLift f.toContMDiffMap hcurv k)) b
+                ENat.coe_top_ne_zero
                 ((√(c b))⁻¹ • (discBundleZeroSectionNormalEquiv IB _ k b).symm
                   ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
                     (F := PowerModel k) ℂ f.toContMDiffMap b).symm ℓ))) =
@@ -329,8 +322,7 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] [CompactSpace
     exact hLpos b (e b ℓ) ((e b).map_ne_zero_iff.2 hℓ)
   obtain ⟨c, hcs, hc0, Φ, hr₀, hΦ, hΦσ⟩ := exists_partialDiffeomorph_discBundle hk
     (hβ.mpullback_pullbackLift fc) hσ
-    (hf.isSymplectic_mpullback hσ f.contMDiff (f.isImmersion.mfderiv_injective (by simp)))
-    (smul_curvature_mpullback_pullbackLift hβ hcurv f) hf rfl hN₀ N hN hNpos
+    (hβ.smul_curvature_mpullback_pullbackLift f.toContMDiffMap hcurv k) hf rfl hN₀ N hN hNpos
   refine ⟨c, hcs, hc0, Φ, hr₀, fun b ↦ ?_, hΦσ⟩
   obtain ⟨hb, hΦb, hdΦ⟩ := hΦ b
   refine ⟨hb, hΦb, fun ℓ ↦ ?_⟩
@@ -423,7 +415,8 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
                   (hβ.mpullback_pullbackLift ι.toContMDiffMap)
                   (hι.isSymplectic_mpullback hσ ι.contMDiff
                     (ι.isImmersion.mfderiv_injective (by simp)))
-                  (smul_curvature_mpullback_pullbackLift hβ hcurv ι)) z ENat.coe_top_ne_zero
+                  (hβ.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hcurv k)) z
+                ENat.coe_top_ne_zero
                 ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k
                     z).symm
                   ((√(c z))⁻¹ • (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle)

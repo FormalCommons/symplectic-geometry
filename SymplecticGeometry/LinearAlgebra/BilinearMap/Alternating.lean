@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Algebra.BigOperators.Fin
 import TauCeti.LinearAlgebra.BilinearForm.Basic
+import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 
 /-!
 # Alternating bilinear maps on a plane
@@ -111,13 +112,9 @@ theorem pos_of_pos_of_finrank_eq_two [LinearOrder K] [IsStrictOrderedRing K] {M 
     (hB : B.IsAlt) (hω : ω.IsAlt) {x y : M} (hωxy : 0 < ω x y) (hBxy : 0 < B x y) {u v : M}
     (huv : 0 < ω u v) : 0 < B u v := by
   -- `ω x y ≠ 0` makes `x` and `y` a basis.
-  have hli : LinearIndependent K ![x, y] := by
-    refine LinearIndependent.pair_iff.2 fun s t hst ↦ ?_
-    have h1 := congrArg (ω x) hst
-    have h2 := congrArg (fun z ↦ ω z y) hst
-    simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
-      hω.self_eq_zero, mul_zero, zero_add, add_zero, map_zero, LinearMap.zero_apply] at h1 h2
-    exact ⟨(mul_eq_zero.1 h2).resolve_right hωxy.ne', (mul_eq_zero.1 h1).resolve_right hωxy.ne'⟩
+  have hli : LinearIndependent K ![x, y] :=
+    LinearMap.BilinForm.IsAlt.linearIndependent_pair_of_mem_nonZeroDivisors hω
+      (mem_nonZeroDivisors_of_ne_zero hωxy.ne')
   have : Module.Finite K M := Module.finite_of_finrank_eq_succ hM
   let b := basisOfLinearIndependentOfCardEqFinrank hli (by simp [hM])
   have h := hB.apply_mul_eq_mul_apply_of_basis hω b u v

@@ -57,7 +57,8 @@ of `-(2π)⁻¹ F_α` is the first Chern number of `V`
 * `SymplecticGeometry.IsCircleConnectionForm.mpullback_pullbackLift`,
   `SymplecticGeometry.IsCircleConnectionForm.curvature_mpullback_pullbackLift`: the pull-back of a
   connection form to the pull-back bundle `f *ᵖ P` along the canonical map, with curvature
-  `f^* F_α`.
+  `f^* F_α`, and `SymplecticGeometry.IsCircleConnectionForm.smul_curvature_mpullback_pullbackLift`:
+  its form `k F = -(2π k) f^* σ` when `F_α = -(2π) σ`.
 
 That `dΦ` carries fundamental vector fields to fundamental vector fields is Tau Ceti's
 `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul`.
@@ -262,45 +263,13 @@ variable [∀ b, Nonempty (P b)] {EB' HB' B' : Type*} [NormedAddCommGroup EB'] [
   [TopologicalSpace HB'] {IB' : ModelWithCorners ℝ EB' HB'} [TopologicalSpace B']
   [ChartedSpace HB' B'] [IsManifold IB' ∞ B'] (f : C^∞⟮IB', B'; IB, B⟯)
 
-omit [IsManifold IB ∞ B] [IB.Boundaryless] [∀ b, TopologicalSpace (P b)] [FiberBundle Circle P]
-  [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] [FiniteDimensional ℝ EB]
-  [T2Space B] [SigmaCompactSpace B] [∀ b, Nonempty (P b)] [IsManifold IB' ∞ B'] in
-/-- The canonical map `Bundle.Pullback.lift f` from the charted total space of the pull-back
-`f *ᵖ P` of a principal `Circle`-bundle to that of `P` commutes with the action of `Circle`. -/
-theorem _root_.TauCeti.ManifoldTotalSpace.pullbackLift_op_smul (z : Circle)
-    (q : ManifoldTotalSpace Circle ((f : B' → B) *ᵖ P)) :
-    ManifoldTotalSpace.homeomorph Circle P
-        (Pullback.lift f ((ManifoldTotalSpace.homeomorph Circle ((f : B' → B) *ᵖ P)).symm
-          (op z • q))) =
-      op z • ManifoldTotalSpace.homeomorph Circle P
-        (Pullback.lift f ((ManifoldTotalSpace.homeomorph Circle ((f : B' → B) *ᵖ P)).symm q)) := by
-  obtain ⟨⟨b', p⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph Circle ((f : B' → B) *ᵖ P)).surjective q
-  simp only [ManifoldTotalSpace.smul_homeomorph, Homeomorph.symm_apply_apply]
-  -- The fibre of `f *ᵖ P` over `b'` is the fibre of `P` over `f b'`, with the same action.
-  rfl
-
-omit [IsManifold IB ∞ B] [IB.Boundaryless] [∀ b, MulAction Circleᵐᵒᵖ (P b)]
-  [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] [FiniteDimensional ℝ EB]
-  [T2Space B] [SigmaCompactSpace B] [IsManifold IB' ∞ B'] in
-/-- The canonical map `Bundle.Pullback.lift f` from the charted total space of `f *ᵖ P` to that of
-`P` covers `f`. -/
-theorem _root_.TauCeti.ManifoldTotalSpace.projContMDiffMap_comp_pullbackLift :
-    ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1) ∘
-        (fun q : ManifoldTotalSpace Circle ((f : B' → B) *ᵖ P) ↦
-          ManifoldTotalSpace.homeomorph Circle P
-            (Pullback.lift f ((ManifoldTotalSpace.homeomorph Circle ((f : B' → B) *ᵖ P)).symm q))) =
-      f ∘ ManifoldTotalSpace.projContMDiffMap ∞ Circle ((f : B' → B) *ᵖ P) IB' (𝓡 1) := by
-  funext q
-  obtain ⟨⟨b', p⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph Circle ((f : B' → B) *ᵖ P)).surjective q
-  simp
-
 omit [IB.Boundaryless] [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
 /-- The pull-back of a connection form `α` on `P` along the canonical map
 `Bundle.Pullback.lift f` is a connection form on the pull-back bundle `f *ᵖ P`. -/
 theorem IsCircleConnectionForm.mpullback_pullbackLift (hα : IsCircleConnectionForm α) :
     IsCircleConnectionForm (SmoothForm.mpullback _
       (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) :=
-  hα.mpullback _ (ManifoldTotalSpace.pullbackLift_op_smul f)
+  hα.mpullback _ fun z ↦ ManifoldTotalSpace.pullbackLift_smul f (op z)
 
 variable [IB'.Boundaryless]
 
@@ -310,8 +279,21 @@ omit [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
 curvature of `α`. -/
 theorem IsCircleConnectionForm.curvature_mpullback_pullbackLift (hα : IsCircleConnectionForm α) :
     (hα.mpullback_pullbackLift f).curvature = SmoothForm.mpullback f f.contMDiff hα.curvature :=
-  hα.curvature_mpullback f.contMDiff _ (ManifoldTotalSpace.pullbackLift_op_smul f)
+  hα.curvature_mpullback f.contMDiff _ (fun z ↦ ManifoldTotalSpace.pullbackLift_smul f (op z))
     (ManifoldTotalSpace.projContMDiffMap_comp_pullbackLift f)
+
+omit [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
+/-- If the curvature of a connection form `α` on `P` is `-(2π) σ`, then for every `k` the
+curvature of the pulled-back connection form `IsCircleConnectionForm.mpullback_pullbackLift` on
+`f *ᵖ P` satisfies `k F = -(2π k) f^* σ`. -/
+theorem IsCircleConnectionForm.smul_curvature_mpullback_pullbackLift
+    (hα : IsCircleConnectionForm α) {σ : SmoothForm IB B ℝ 2}
+    (hcurv : hα.curvature = -(2 * Real.pi) • σ) (k : ℤ) :
+    (k : ℝ) • (hα.mpullback_pullbackLift f).curvature =
+      -(2 * Real.pi * k) • SmoothForm.mpullback f f.contMDiff σ := by
+  rw [hα.curvature_mpullback_pullbackLift, hcurv, map_smul, smul_smul]
+  congr 1
+  ring
 
 end Pullback
 

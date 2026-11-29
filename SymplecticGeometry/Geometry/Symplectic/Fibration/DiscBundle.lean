@@ -19,7 +19,7 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Z
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
-import TauCeti.Topology.VectorBundle.Radius
+import SymplecticGeometry.Topology.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -501,25 +501,16 @@ theorem hasBasis_nhdsSet_range_discBundleZeroSection [CompactSpace B] :
     (nhdsSet (Set.range (discBundleZeroSection IB Q k))).HasBasis (fun r : ℝ ↦ 0 < r) fun r ↦
       {x : discBundleOpens Q k |
         ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ < r} := by
-  set T := ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
-  refine ⟨fun U ↦ ⟨fun hU ↦ ?_, fun ⟨r, hr, hrU⟩ ↦ Filter.mem_of_superset ?_ hrU⟩⟩
-  · obtain ⟨V, ⟨hVo, hKV⟩, hVU⟩ := (hasBasis_nhdsSet _).mem_iff.1 hU
-    have hW : IsOpen (T ⁻¹' (Subtype.val '' V)) :=
-      ((discBundleOpens Q k).isOpen.isOpenMap_subtypeVal V hVo).preimage T.continuous
-    have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := IB) (n := ∞)
-      (F := PowerModel k) (V := PowerBundle Q k)
-    obtain ⟨r, hr, hrW⟩ := (isCompact_univ (X := B)).exists_pos_forall_norm_le_subset_bundle hW
-      fun b _ ↦ ⟨discBundleZeroSection IB Q k b, hKV ⟨b, rfl⟩, by
-        rw [val_discBundleZeroSection_apply, ManifoldTotalSpace.zeroSection_def]⟩
-    refine ⟨r, hr, fun x (hx : ‖(T.symm x).snd‖ < r) ↦ hVU ?_⟩
-    obtain ⟨y, hyV, hyx⟩ := hrW (T.symm x).proj (Set.mem_univ _) (T.symm x).snd hx.le
-    rwa [show y = x from Subtype.ext (hyx.trans (T.apply_symm_apply x))] at hyV
-  · refine (isOpen_lt (continuous_norm_snd_discBundleOpens Q k)
-      continuous_const).mem_nhdsSet.2 ?_
-    rintro _ ⟨b, rfl⟩
-    rw [Set.mem_ofPred_eq, val_discBundleZeroSection_apply, ManifoldTotalSpace.zeroSection_def,
-      Homeomorph.symm_apply_apply, Bundle.zeroSection_snd, norm_zero]
-    exact hr
+  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := IB) (n := ∞)
+    (F := PowerModel k) (V := PowerBundle Q k)
+  -- The disc bundle sits in the total space of `PowerBundle Q k` as an open subset, and its zero
+  -- section is that of the bundle there.
+  have hg := (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm.isInducing.comp
+    (Topology.IsInducing.subtypeVal (t := (discBundleOpens Q k : Set _)))
+  rw [hg.nhdsSet_eq_comap, ← Set.range_comp]
+  convert (hasBasis_nhdsSet_range_zeroSection (PowerModel k) (PowerBundle Q k)).comap _ using 4
+  · exact funext fun b ↦ by simp [val_discBundleZeroSection_apply]
+  · rfl
 
 /-- The restriction of the model form `modelForm k τ hA` to the disc bundle pulls back to `τ`
 along the zero section `discBundleZeroSection IB Q k`. -/
