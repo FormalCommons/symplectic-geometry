@@ -226,19 +226,11 @@ theorem eventually_exists_smoothed_convexShapeFamily_surround {γ : ℝ} (hγ : 
     hψstd, hkeep, htopband, hval, hψslope,
     hε₂b ε hεε₂ hεδ ψ u₄ γ hu₄1.le (by linarith) hglued hval,
     hε₁b ε hεε₁ ψ u₄ γ hu₄1.le (by linarith) hglued hval, M₀, hM₀, hM₀b, ?_, ?_⟩
-  · -- The bound `15 / 14`: the height `R` is reached at a radius `r ∈ (rₐ, 3 δ]`.
+  · -- The bound `15 / 14`.
     intro u hu R hR hR'
-    have hc : ContinuousOn (ψ u) (Icc (5 * δ / 4) (3 * δ)) :=
-      hψ1.continuousOn.comp (continuousOn_const.prodMk continuousOn_id)
-        fun r hr ↦ ⟨Ioo_subset_Icc_self hu, hr.1⟩
-    obtain ⟨r, hr, rfl⟩ := intermediate_value_Icc (by linarith) hc ⟨hR.le, hR'⟩
-    have hr' : 5 * δ / 4 < r := lt_of_le_of_ne hr.1 fun h ↦ hR.ne (h ▸ rfl)
-    have hs : ContDiffAt ℝ 1 (Function.uncurry ψ) (u, r) :=
-      hψ1.contDiffAt (mem_of_superset (prod_mem_nhds (Icc_mem_nhds hu.1 hu.2) (Ioi_mem_nhds hr'))
-        (prod_mono subset_rfl Ioi_subset_Ici_self))
-    exact deriv_leafOverR_le_fifteen_div_fourteen one_ne_zero hδ
-      ((hsm 1 h1mem).differentiableOn (by simp)) hstruwe hu₃₀.le hrₐ.le (by linarith) hu₃'2
-      hu₄2.le hu₂δ hε100 hglued hψslope hkeep hconvψ' (Or.inr ⟨hu, hr', hr.2⟩) hs
+    exact deriv_leafOverR_le_fifteen_div_fourteen_of_mem_Ioc hδ
+      ((hsm 1 h1mem).differentiableOn (by simp)) hstruwe hu₃₀.le hrₐ.le (by linarith)
+      (by linarith) hu₃'2 hu₄2.le hu₂δ hε100 hglued hψslope hkeep hconvψ' hψ1 hu ⟨hR, hR'⟩
   · -- The bound `1.55` for the leaves `u ≤ u_B - ε`.
     intro u hu R hR
     exact deriv_leafOverR_lt_of_le_sub hδ.le hmono' hslope hrₐ.le hglued hkeep hu₃'.1.le
