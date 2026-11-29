@@ -12,8 +12,8 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Tactic.LinearCombination
+import SymplecticGeometry.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
@@ -214,7 +214,7 @@ theorem wirtingerDeriv_const_add_sum_mul {σ : Type*} [Fintype σ] (c : ℂ) (a 
   have hfun : (fun y : EuclideanSpace ℂ σ ↦ c + ∑ j, a j * y j) = fun y ↦ c + L y := by
     funext y; simp [L]
   have hh : DifferentiableAt ℂ (fun y ↦ c + L y) z :=
-    (differentiableAt_const _).add L.differentiableAt
+    by fun_prop
   rw [hfun, hh.wirtingerDeriv_eq_fderiv, fderiv_const_add, L.fderiv]
 
 /-- The affine function `c + Σ_j a_j z_j` on `EuclideanSpace ℂ σ` is holomorphic: its conjugate
@@ -246,7 +246,7 @@ theorem proj_comp_wirtingerDeriv_sub_const_sub_sum_mul {σ ι : Type*} [Fintype 
       wirtingerDeriv (fun y ↦ f y i) z - ∑ j, a i j • EuclideanSpace.proj j := by
   have hc : DifferentiableAt ℂ (fun u : EuclideanSpace ℂ σ ↦
       WithLp.toLp 2 (fun i ↦ c i + ∑ j, a i j * u j)) z :=
-    differentiableAt_euclidean.2 fun i ↦ by fun_prop
+    by fun_prop
   have hfi : DifferentiableAt ℝ (fun y ↦ f y i) z :=
     ((EuclideanSpace.proj (𝕜 := ℂ) i).restrictScalars ℝ).differentiableAt.comp z hf
   have hfw : DifferentiableAt ℝ (fun u ↦ f u -
