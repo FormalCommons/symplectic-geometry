@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.StructureGroup
 import SymplecticGeometry.Topology.FiberBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber

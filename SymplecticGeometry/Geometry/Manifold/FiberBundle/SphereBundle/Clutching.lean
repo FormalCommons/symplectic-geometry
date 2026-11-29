@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow

@@ -18,9 +18,9 @@ Let `p : M → B` be a map with a smooth atlas `A` (`TauCeti.MapFiber.Atlas`) wh
 manifold `Z`, and `K` a subgroup of the diffeomorphisms of `Z` that is a structure group of `A`.
 This file is about trivializations `e` of `p` over open subsets of `B` that are smooth on their
 source, have a smooth inverse on their target, and whose coordinate changes with the charts of
-`A` lie in `K` (`Bundle.Trivialization.CoordChangeMem`); the predicate
-`Bundle.Trivialization.IsContMDiffCoordChangeMem` collects the three properties. It changes such a
-trivialization over its base set, and enlarges its base set, keeping the three properties.
+`A` lie in `K` (`Bundle.Trivialization.CoordChangeMem`), which together are
+`Bundle.Trivialization.IsContMDiffCoordChangeMem`. It changes such a trivialization over its base
+set, and enlarges its base set, keeping the three properties.
 
 * A family `g : B → K` that depends smoothly on the base point twists `e`: the fibre coordinate
   `v` of `e` over `x` becomes `g x v`. The twisted trivialization is
@@ -45,9 +45,6 @@ index `1`, as in `SymplecticGeometry.exists_trivialization_union_descendingArcs`
 
 ## Main results
 
-* `Bundle.Trivialization.IsContMDiffCoordChangeMem.transFiberwiseHomeomorph`: following such a
-  trivialization by a smooth homeomorphism `(x, v) ↦ (x, χ x v)` with `χ x ∈ K` keeps the three
-  properties.
 * `SymplecticGeometry.exists_trivialization_twist`: twisting a trivialization by a smooth family
   of elements of the structure group.
 * `SymplecticGeometry.exists_trivialization_insert`,
@@ -82,90 +79,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {Z : Type*} [TopologicalSpace Z] [ChartedSpace HZ Z]
   {p : M → B} {A : TauCeti.MapFiber.Atlas Z p} {K : Subgroup (Z ≃ₘ⟮IZ, IZ⟯ Z)}
 
-/-! ### Smooth trivializations compatible with an atlas through a subgroup -/
-
-/-- A trivialization `e` of `p` is *smooth and compatible with `A` through `K`* when it is smooth
-on its source, its inverse is smooth on its target, and its coordinate changes with the charts of
-`A` lie in `K` (`Bundle.Trivialization.CoordChangeMem`). The models with corners `I` of the total
-space and `J` of the base are explicit; that of the fibre is the one of `K`. -/
-structure _root_.Bundle.Trivialization.IsContMDiffCoordChangeMem (I : ModelWithCorners ℝ E H)
-    (J : ModelWithCorners ℝ F G) (e : Trivialization Z p) (A : TauCeti.MapFiber.Atlas Z p)
-    (K : Subgroup (Z ≃ₘ⟮IZ, IZ⟯ Z)) : Prop where
-  /-- The trivialization is smooth on its source. -/
-  contMDiffOn : ContMDiffOn I (J.prod IZ) ∞ e e.source
-  /-- The inverse of the trivialization is smooth on its target. -/
-  contMDiffOn_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target
-  /-- The coordinate changes with the charts of `A` lie in `K`. -/
-  coordChangeMem : e.CoordChangeMem A K
-
-section IsContMDiffCoordChangeMem
-
-variable {e : Trivialization Z p}
-
-/-- A trivialization is smooth and compatible with `A` through `K` exactly when it is smooth on
-its source, its inverse is smooth on its target, and its coordinate changes with `A` lie in `K`. -/
-theorem _root_.Bundle.Trivialization.isContMDiffCoordChangeMem_iff :
-    e.IsContMDiffCoordChangeMem I J A K ↔ ContMDiffOn I (J.prod IZ) ∞ e e.source ∧
-      ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target ∧
-      e.CoordChangeMem A K :=
-  ⟨fun h ↦ ⟨h.contMDiffOn, h.contMDiffOn_symm, h.coordChangeMem⟩,
-    fun h ↦ ⟨h.1, h.2.1, h.2.2⟩⟩
-
-/-- The restriction of a smooth trivialization compatible with `A` through `K` to an open set of
-the base is again smooth and compatible with `A` through `K`. -/
-theorem _root_.Bundle.Trivialization.IsContMDiffCoordChangeMem.restrOpen
-    (he : e.IsContMDiffCoordChangeMem I J A K) {s : Set B} (hs : IsOpen s) :
-    (e.restrOpen s hs).IsContMDiffCoordChangeMem I J A K :=
-  ⟨e.contMDiffOn_restrOpen hs he.contMDiffOn, e.contMDiffOn_restrOpen_symm hs he.contMDiffOn_symm,
-    he.coordChangeMem.restrOpen hs⟩
-
-/-- The gluing `Bundle.Trivialization.glueOfEqOn` of two smooth trivializations compatible with
-`A` through `K`, over open sets of their base sets on whose overlap they agree, is again smooth
-and compatible with `A` through `K`. -/
-theorem _root_.Bundle.Trivialization.IsContMDiffCoordChangeMem.glueOfEqOn
-    {e' : Trivialization Z p} {U U' : Set B} (hU : IsOpen U) (hU' : IsOpen U')
-    (hUe : U ⊆ e.baseSet) (hUe' : U' ⊆ e'.baseSet)
-    (heq : EqOn e e' (p ⁻¹' (U ∩ U'))) (he : e.IsContMDiffCoordChangeMem I J A K)
-    (he' : e'.IsContMDiffCoordChangeMem I J A K) :
-    (e.glueOfEqOn e' hU hU' hUe hUe' heq).IsContMDiffCoordChangeMem I J A K :=
-  ⟨e.contMDiffOn_glueOfEqOn e' hU hU' hUe hUe' heq he.contMDiffOn he'.contMDiffOn,
-    e.contMDiffOn_glueOfEqOn_symm e' hU hU' hUe hUe' heq he.contMDiffOn_symm
-      he'.contMDiffOn_symm,
-    he.coordChangeMem.glueOfEqOn hU hU' hUe hUe' heq he'.coordChangeMem⟩
-
-/-- Let `e` be a smooth trivialization compatible with `A` through `K`, `U` an open subset of its
-base set, and `Φ` a homeomorphism of `U × Z` of the form `Φ (x, v) = (x, χ x v)` for a family
-`χ : U → K`. If `Φ` and its inverse are smooth, then `e` followed by `Φ`
-(`Bundle.Trivialization.transFiberwiseHomeomorph`) is smooth and compatible with `A` through
-`K`: its coordinate change with a chart of `A` over `x` is that of `e` composed with
-`(χ x)⁻¹`. -/
-theorem _root_.Bundle.Trivialization.IsContMDiffCoordChangeMem.transFiberwiseHomeomorph
-    (he : e.IsContMDiffCoordChangeMem I J A K)
-    {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ e.baseSet) {Φ : U × Z ≃ₜ U × Z}
-    {χ : U → K} (hχ : ∀ q, Φ q = (q.1, (χ q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) q.2))
-    (hΦ : ContMDiff (J.prod IZ) (J.prod IZ) ∞ Φ)
-    (hΦ_symm : ContMDiff (J.prod IZ) (J.prod IZ) ∞ Φ.symm) :
-    (e.transFiberwiseHomeomorph hU Φ fun q ↦ by rw [hχ]).IsContMDiffCoordChangeMem I J A K := by
-  refine ⟨e.contMDiffOn_transFiberwiseHomeomorph hU Φ _ he.contMDiffOn hΦ,
-    e.contMDiffOn_transFiberwiseHomeomorph_symm hU Φ _ he.contMDiffOn_symm hΦ_symm,
-    Trivialization.coordChangeMem_iff.2 fun y x hx hy ↦ ?_⟩
-  rw [Trivialization.transFiberwiseHomeomorph_baseSet] at hx
-  obtain ⟨k, hk, hk'⟩ := Trivialization.coordChangeMem_iff.1 he.coordChangeMem y x (hU hx) hy
-  refine ⟨k * (χ ⟨x, hx⟩)⁻¹, K.mul_mem hk (K.inv_mem (χ _).property), funext fun v ↦ ?_⟩
-  have hΦv : Φ.symm (⟨x, hx⟩, v) = (⟨x, hx⟩, (χ ⟨x, hx⟩ : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ v) :=
-    Φ.symm_apply_eq.2 (by rw [hχ, Diffeomorph.inv_apply, Diffeomorph.apply_symm_apply])
-  rw [Trivialization.coordChange_transFiberwiseHomeomorph_left e hU Φ _ _ hx, hΦv, ← hk',
-    Diffeomorph.mul_apply, Subgroup.coe_inv]
-
-end IsContMDiffCoordChangeMem
-
-/-- Every chart of a smooth atlas with structure group `K` is a smooth trivialization compatible
-with the atlas through `K`. -/
-theorem _root_.TauCeti.MapFiber.Atlas.IsContMDiff.isContMDiffCoordChangeMem_trivAt
-    (hA : A.IsContMDiff ∞ J IZ I) (hAK : A.HasStructureGroup K) (b : B) :
-    (A.trivAt b).IsContMDiffCoordChangeMem I J A K :=
-  ⟨hA.contMDiffOn_trivAt b, hA.contMDiffOn_trivAt_symm b, hAK.coordChangeMem_trivAt b⟩
-
 /-- **Twisting a trivialization by a family in the structure group.** Let `e` be a trivialization
 of `p` that is smooth on its source, with a smooth inverse on its target, and whose coordinate
 changes with the charts of `A` lie in a subgroup `K` of the diffeomorphisms of `Z`. Let
@@ -187,21 +100,20 @@ theorem exists_trivialization_twist (e : Trivialization Z p)
     contMDiff_subtypeVal.prodMap contMDiff_id
   have hgU := hg.comp_contMDiff hincl fun q ↦ ⟨hU q.1.property, mem_univ _⟩
   have hgU' := hg_inv.comp_contMDiff hincl fun q ↦ ⟨hU q.1.property, mem_univ _⟩
-  -- `Φ (x, v) = (x, g x v)` on `U × Z`.
-  let Φ : U × Z ≃ₜ U × Z :=
-    { toEquiv := (Equiv.refl U).prodShear fun x ↦ (g x : Z ≃ₘ⟮IZ, IZ⟯ Z).toEquiv
-      continuous_toFun := continuous_fst.prodMk hgU.continuous
-      continuous_invFun := continuous_fst.prodMk hgU'.continuous }
-  have hΦ (q : U × Z) : Φ q = (q.1, (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) q.2) := rfl
-  have hΦ_symm (q : U × Z) : Φ.symm q = (q.1, (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ q.2) := rfl
-  have hΦ1 (q : U × Z) : (Φ q).1 = q.1 := by rw [hΦ]
-  refine ⟨e.transFiberwiseHomeomorph hU Φ hΦ1,
-    (e.transFiberwiseHomeomorph_baseSet hU Φ hΦ1).trans e.coe_baseSetOpens, fun y hy ↦ ?_,
-    he.transFiberwiseHomeomorph hU (χ := fun x ↦ g x) hΦ
-      (contMDiff_fst.prodMk hgU |>.congr fun q ↦ hΦ q)
-      (contMDiff_fst.prodMk hgU' |>.congr fun q ↦ hΦ_symm q)⟩
+  -- `Ψ (x, v) = (x, (g x)⁻¹ v)` on `U × Z`; the twisted trivialization is `e` followed by `Ψ⁻¹`.
+  let Ψ : U × Z ≃ₜ U × Z :=
+    { toEquiv := (Equiv.refl U).prodShear fun x ↦ ((g x : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹).toEquiv
+      continuous_toFun := continuous_fst.prodMk hgU'.continuous
+      continuous_invFun := continuous_fst.prodMk hgU.continuous }
+  have hΨ (q : U × Z) : Ψ q = (q.1, (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ q.2) := rfl
+  have hΨ_symm (q : U × Z) : Ψ.symm q = (q.1, (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) q.2) := rfl
+  refine ⟨e.transFiberwiseHomeomorph hU Ψ.symm (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hΨ),
+    (e.transFiberwiseHomeomorph_baseSet hU _ _).trans e.coe_baseSetOpens, fun y hy ↦ ?_,
+    he.transFiberwiseHomeomorph hU (χ := fun x ↦ (g x)⁻¹) hΨ
+      (contMDiff_fst.prodMk hgU' |>.congr fun q ↦ hΨ q)
+      (contMDiff_fst.prodMk hgU |>.congr fun q ↦ hΨ_symm q)⟩
   rw [Trivialization.transFiberwiseHomeomorph_source] at hy
-  rw [Trivialization.transFiberwiseHomeomorph_apply e hU Φ hΦ1 hy, hΦ]
+  rw [Trivialization.transFiberwiseHomeomorph_apply e hU _ _ hy, hΨ_symm]
 
 section Points
 

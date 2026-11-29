@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
 public import TauCeti.Geometry.Manifold.Orientation.Preserving
@@ -238,16 +237,11 @@ theorem exists_trivialization_mpullback_fiberInclusionMap_eq [T2Space B]
         rw [hσ, ← hA.fiberInclusionIntegral_def]; exact (hτ p (hU p.property)).2
   simp only [hσ] at hχ
   have hΦ' (q : U × F) : Φ.toHomeomorph q = (q.1, (χ q.1).toHomeomorph q.2) := hΦ q
-  -- The new chart is `e` followed by `Φ⁻¹ (p, v) = (p, (χ p)⁻¹ v)`, a twist by a family of
-  -- diffeomorphisms preserving `o`.
-  have hΦ_symm (q : U × F) : Φ.toHomeomorph.symm q = (q.1, (χ q.1)⁻¹ q.2) :=
-    Φ.toHomeomorph.symm_apply_eq.2 <| by
-      rw [hΦ', Diffeomorph.coe_toHomeomorph, Diffeomorph.inv_apply, Diffeomorph.apply_symm_apply]
   refine ⟨e.transFiberwiseHomeomorph hU Φ.toHomeomorph.symm
       (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hΦ'),
     (Trivialization.transFiberwiseHomeomorph_baseSet ..).trans e.coe_baseSetOpens,
-    fun b' hb' ↦ ?_, he.transFiberwiseHomeomorph hU (χ := fun p ↦ ⟨(χ p)⁻¹, inv_mem (hχo p)⟩)
-      hΦ_symm Φ.symm.contMDiff Φ.contMDiff⟩
+    fun b' hb' ↦ ?_, he.transFiberwiseHomeomorph hU (χ := fun p ↦ ⟨χ p, hχo p⟩) hΦ'
+      Φ.contMDiff Φ.symm.contMDiff⟩
   have hb : b' ∈ U := by rwa [Trivialization.transFiberwiseHomeomorph_baseSet] at hb'
   refine (SmoothForm.mpullback_eq_iff (Trivialization.contMDiff_fiberInclusionMap _
     (e.contMDiffOn_transFiberwiseHomeomorph_symm hU Φ.toHomeomorph.symm
