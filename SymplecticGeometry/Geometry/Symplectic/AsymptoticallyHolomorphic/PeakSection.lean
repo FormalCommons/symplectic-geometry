@@ -52,6 +52,9 @@ latter, and that peak sections at any sequence of centres are asymptotically hol
   `SymplecticGeometry.RescaledUnitaryCharts.reading_sub_affinePeakSection_eventuallyEq`: near
   the points where the cut-off is `1`, the reading of `s - affinePeakSection k x w` is the quotient
   of the reading of `s` by the cut-off Gaussian, minus `w₀ + Σ_j w_j z_j`, times the Gaussian.
+  It is the case `Q = affinePeakSection k x w` of
+  `SymplecticGeometry.RescaledUnitaryCharts.reading_sub_eventuallyEq_of_eqOn`, for any section `Q`
+  whose reading near the centre is a function `g` times the cut-off Gaussian.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_le_norm_peakSection`: the lower bound near
   the centre.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_peakSection_le`,
@@ -210,6 +213,28 @@ theorem reading_affinePeakSection {k : ℕ} (hk : k₀ ≤ k) (x : M)
   congr 1
   exact Finset.sum_congr rfl fun j _ ↦ by ring
 
+/-- **The reading of a section corrected by a multiple of the cut-off Gaussian.** If on the ball
+of radius `ρ₀ * √k` the reading of `Q` in the chart at `x` is `g` times the cut-off Gaussian
+`peakFunction k`, then for `z` in the balls of radii `ρ₀ * √k` and `k ^ (1 / 6)`, near `z` the
+reading of `s - Q` is `q - g` times the Gaussian `exp (-‖·‖ ^ 2 / 4)`, for `q` the quotient of the
+reading of `s` by `peakFunction k`. -/
+theorem reading_sub_eventuallyEq_of_eqOn {k : ℕ} (x : M) (s Q : Π y, PowerBundle P k y)
+    {g : StdSpace ι → ℂ}
+    (hQ : Set.EqOn (D.reading k x Q) (fun z ↦ g z * peakFunction k z) (ball 0 (ρ₀ * √k)))
+    {z : StdSpace ι} (hzρ : ‖z‖ < ρ₀ * √k) (hz6 : ‖z‖ < (k : ℝ) ^ (1 / 6 : ℝ)) :
+    D.reading k x (s - Q) =ᶠ[𝓝 z]
+      fun y ↦ (D.reading k x s y / peakFunction k y - g y) * Real.exp (-‖y‖ ^ 2 / 4) := by
+  have hzU : z ∈ ball (0 : StdSpace ι) (min (ρ₀ * √k) ((k : ℝ) ^ (1 / 6 : ℝ))) :=
+    mem_ball_zero_iff.2 (lt_min hzρ hz6)
+  filter_upwards [isOpen_ball.mem_nhds hzU] with y hy
+  have hy₁ : y ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (min_le_left _ _) hy
+  have hy₂ : y ∈ ball (0 : StdSpace ι) ((k : ℝ) ^ (1 / 6 : ℝ)) :=
+    ball_subset_ball (min_le_right _ _) hy
+  have hp : peakFunction k y = (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := peakFunction_eqOn_ball k hy₂
+  rw [reading_sub, Pi.sub_apply, hQ hy₁]
+  simp only [hp]
+  field_simp
+
 /-- **The reading of a section corrected by peak sections.** For `k₀ ≤ k` and `z` in the balls of
 radii `ρ₀ * √k` and `k ^ (1 / 6)`, near `z` the reading of `s - D.affinePeakSection k x w` in the
 chart at `x` is `q - w₀ - Σ_j w_j z_j` times the Gaussian `exp (-‖·‖ ^ 2 / 4)`, for `q` the
@@ -220,16 +245,9 @@ theorem reading_sub_affinePeakSection_eventuallyEq {k : ℕ} (hk : k₀ ≤ k) (
     D.reading k x (s - D.affinePeakSection k x w) =ᶠ[𝓝 z]
       fun y ↦ (D.reading k x s y / peakFunction k y - w none -
         ∑ j, w (some j) * (complexToRealEuclidean ι).symm y j) * Real.exp (-‖y‖ ^ 2 / 4) := by
-  have hzU : z ∈ ball (0 : StdSpace ι) (min (ρ₀ * √k) ((k : ℝ) ^ (1 / 6 : ℝ))) :=
-    mem_ball_zero_iff.2 (lt_min hzρ hz6)
-  filter_upwards [isOpen_ball.mem_nhds hzU] with y hy
-  have hy₁ : y ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (min_le_left _ _) hy
-  have hy₂ : y ∈ ball (0 : StdSpace ι) ((k : ℝ) ^ (1 / 6 : ℝ)) :=
-    ball_subset_ball (min_le_right _ _) hy
-  have hp : peakFunction k y = (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := peakFunction_eqOn_ball k hy₂
-  rw [reading_sub, Pi.sub_apply, D.reading_affinePeakSection hk x w hy₁]
-  simp only [hp]
-  field_simp
+  filter_upwards [D.reading_sub_eventuallyEq_of_eqOn x s _
+    (D.reading_affinePeakSection hk x w) hzρ hz6] with y hy
+  rw [hy]
   ring
 
 /-! ### Smoothness of the readings -/
