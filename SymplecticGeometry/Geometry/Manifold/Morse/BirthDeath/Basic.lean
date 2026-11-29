@@ -68,6 +68,7 @@ In this list, names without the prefix `TauCeti.` are in the namespace `Symplect
   `IsGeneralizedMorse.isDiscrete_criticalPoints`,
   `IsGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic`,
   `IsGeneralizedMorse.exists_isRegularValue_mem_Ioo`,
+  `IsGeneralizedMorse.exists_strictMono_isRegularValue_gt`,
   `IsGeneralizedMorse.comp`, `IsGeneralizedMorse.comp_isLocalDiffeomorph` and its
   special case `IsGeneralizedMorse.comp_diffeomorph`.
 * `IsGeneralizedMorse.of_forall_eventuallyEq` and its special case
@@ -815,6 +816,22 @@ theorem exists_isRegularValue_mem_Ioo [IsManifold 𝓘(ℝ, E) 1 M] (hf : IsGene
   refine ⟨c, hc, isRegularValue_iff_notMem_image_criticalPoints.2 ?_⟩
   rintro ⟨x, hx, rfl⟩
   exact hnot ⟨x, ⟨hx, hc.1.le, hc.2.le⟩, rfl⟩
+
+/-- A proper generalized Morse function has, above any bound `B`, a strictly increasing sequence of
+regular values tending to infinity. -/
+theorem exists_strictMono_isRegularValue_gt [IsManifold 𝓘(ℝ, E) 1 M]
+    (hf : IsGeneralizedMorse E f) (hp : IsProperMap f) (B : ℝ) :
+    ∃ b : ℕ → ℝ, StrictMono b ∧ Tendsto b atTop atTop ∧ (∀ k, B < b k) ∧
+      ∀ k, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f (b k) := by
+  -- A regular value of `f` in each interval `(B + k, B + k + 1)`.
+  have hex (k : ℕ) : ∃ c ∈ Ioo (B + k) (B + k + 1), IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c :=
+    hf.exists_isRegularValue_mem_Ioo (by linarith) (hp.isCompact_preimage isCompact_Icc)
+  choose b hb hreg using hex
+  refine ⟨b, strictMono_nat_of_lt_succ fun k ↦ (hb k).2.trans ?_,
+    tendsto_atTop_mono (fun k ↦ (hb k).1.le) ?_, fun k ↦ ?_, hreg⟩
+  · simpa [add_assoc] using (hb (k + 1)).1
+  · exact tendsto_atTop_add_const_left _ B tendsto_natCast_atTop_atTop
+  · linarith [(hb k).1, (Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
 
 /-- Composing a generalized Morse function with a smooth `h : ℝ → ℝ` with `h' > 0` on the values
 of `f` gives a generalized Morse function. -/
