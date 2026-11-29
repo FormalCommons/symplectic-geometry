@@ -253,7 +253,7 @@ may adjust implicit arguments and instance arguments to what elaborates.
   that uses `hJi`, `Stabilizer.lean`, `HolomorphicChart.lean`,
   `Projective.lean` and `HolomorphicSlice.lean`; and
   `NumericalCriterion.lean` (the sufficiency halves of the polystable and
-  stable criteria, the three criteria and the Hilbert–Mumford milestone).
+  stable criteria, those two criteria and the Hilbert–Mumford milestone).
 - `Geometry/Symplectic/Hamiltonian/MomentMap/HilbertMumford.lean`:
   weights, limit points, the slope identity, the moment-weight inequality,
   the semistable criterion and the necessity halves of the others.

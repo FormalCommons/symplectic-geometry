@@ -83,6 +83,8 @@ of [GeorgoulasRobbinSalamon2021], Theorem 7.3 (with Theorem 4.3 there for the cr
   minimum on the compact closure of the orbit, and that minimum is `0`.
 * `SymplecticGeometry.isSemistable_iff_iInf_momentNormSq_smul_eq_zero`: the two directions
   together.
+* `SymplecticGeometry.IsSemistable.moment_eq_zero_of_tendsto`: at a semistable point, the limit
+  of the negative gradient flow of `‖μ‖²` is a zero of `μ`.
 * `SymplecticGeometry.moment_eq_zero_of_bddBelow_kempfNessFunction_image_Ici`: if `Φ_p` is
   bounded below along the flow curve `g`, then the limit of the flow is a zero of `μ`.
 * `SymplecticGeometry.mem_lowerBounds_range_kempfNessFunction`: if the flow converges to a zero
@@ -103,8 +105,8 @@ of [GeorgoulasRobbinSalamon2021], Theorem 7.3 (with Theorem 4.3 there for the cr
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §5.7.
 * [V. Georgoulas, J. W. Robbin and D. A. Salamon, *The Moment-Weight Inequality and the
-  Hilbert–Mumford Criterion*][GeorgoulasRobbinSalamon2021], Lemma 2.1 and Theorems 4.1, 4.3
-  and 7.3.
+  Hilbert–Mumford Criterion*][GeorgoulasRobbinSalamon2021], Lemma 2.1 and Theorems 4.1, 4.3,
+  7.2 and 7.3.
 -/
 
 public section
@@ -183,6 +185,30 @@ theorem isSemistable_iff_iInf_momentNormSq_smul_eq_zero (hBp : B.toQuadraticMap.
     IsSemistable C μ p ↔ ⨅ g : Gc, momentNormSq μ (B.toDual hB).symm (g • p) = 0 :=
   ⟨fun hp ↦ hp.iInf_momentNormSq_smul_eq_zero (LinearMap.BilinForm.isNonneg_of_posDef hBp) hf,
     isSemistable_of_iInf_momentNormSq_smul_eq_zero hBp hf⟩
+
+/-- At a semistable point `p`, the limit of the negative gradient flow of `‖μ‖²` from `p` is a
+zero of `μ`: if the flow tends to `x`, then `μ x = 0`. This holds in the Kähler setting of
+`momentNormSq_limit_eq_iInf`, with `σ` closed, nondegenerate and `G`-invariant, `-μ` an
+equivariant moment map for a complexified action, the metric `σ(·, J ·)`, and `B` symmetric,
+positive definite and `Ad`-invariant.
+
+This is the first claim of [GeorgoulasRobbinSalamon2021], Theorem 7.2. -/
+theorem IsSemistable.moment_eq_zero_of_tendsto (h : IsComplexifiedAction C J) (hσc : σ.IsClosed)
+    (hσ : σ.IsNondegenerate)
+    (hσG : ∀ g : G, SmoothForm.mpullback (fun y : M ↦ g • y)
+      (ContMDiffSMul.contMDiff_const_smul (I := I) (I' := I') g) σ = σ)
+    (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
+    (hgm : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) (hBs : B.IsSymm)
+    (hBp : B.toQuadraticMap.PosDef)
+    (hBG : Representation.IsInvariantForm (Lie.adjointRepresentation ℝ I G) B) {p x : M}
+    (hp : IsSemistable C μ p)
+    (hx : Tendsto (maximalIntegralCurve (-mgradient I' (momentNormSq μ (B.toDual hB).symm)) p)
+        atTop (𝓝 x)) :
+    μ x = 0 := by
+  rw [← momentNormSq_eq_zero_iff (hB := hB) hBp.anisotropic,
+    momentNormSq_limit_eq_iInf h hσc hσ hσG hμ hgm hBs hBp hBG hx]
+  exact hp.iInf_momentNormSq_smul_eq_zero (LinearMap.BilinForm.isNonneg_of_posDef hBp)
+    hμ.toIsMomentMap.contMDiff_momentNormSq_of_neg.continuous
 
 omit [ConnectedSpace G] [ContMDiffSMul IC I' ∞ Gc M] in
 /-- Let `g : ℝ → Gc` be a curve such that `(g t)⁻¹ • p` is the negative gradient
@@ -318,11 +344,7 @@ theorem isSemistable_iff_bddBelow_kempfNessFunction (h : IsComplexifiedAction C 
   obtain ⟨g, -, hg, hgx, hgd⟩ := exists_mem_orbit_maximalIntegralCurve (hB := hB) h hμ hgm hBs p
   constructor
   · intro hss
-    have hx0 : μ x = 0 := by
-      rw [← momentNormSq_eq_zero_iff (hB := hB) hBp.anisotropic,
-        momentNormSq_limit_eq_iInf h hσc hσ hσG hμ hgm hBs hBp hBG hx]
-      exact hss.iInf_momentNormSq_smul_eq_zero hpos
-        hμ.toIsMomentMap.contMDiff_momentNormSq_of_neg.continuous
+    have hx0 := hss.moment_eq_zero_of_tendsto h hσc hσ hσG hμ hgm hBs hBp hBG hx
     obtain ⟨L, hL⟩ := bddBelow_kempfNessFunction_image_Ici hσc hσ hσG hμ hBG hx hx0 hgx hgd
     exact ⟨L, mem_lowerBounds_range_kempfNessFunction h hσc hσ hσG hμ hgm hBs hpos hBG hx hx0 hg
       hgx hL⟩
