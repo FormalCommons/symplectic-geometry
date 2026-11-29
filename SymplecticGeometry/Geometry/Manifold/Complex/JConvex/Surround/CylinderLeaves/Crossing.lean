@@ -485,15 +485,12 @@ theorem smoothedMin_cylinderCurve_le_of_le_div {w_Q w : ℝ} (hw_Q : 0 < w_Q)
         7 * r₀ + 13 * δ := by
   have hw : 0 < w := by linarith
   have hx := div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p
-  have hm := smoothedMin_le_min hw (g R)
-    (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)
   rcases le_total R (R_p u + a) with h | h
-  · have := cylinderCurve_lt_sub_of_le_add (Q := Q) (R_s := R_s) hw_Q hw_Qw hwδ hP hS hPa hc hV h
-      (by linarith [hx.2])
-    linarith [min_le_right (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)]
-  · linarith [min_le_left (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R), hg h, hx.2]
+  · linarith [smoothedMin_cylinderCurve_lt_sub_of_le_add (g := g) (Q := Q) (R_s := R_s) hw_Q
+      hw_Qw hwδ hP hS hPa hc hV h (by linarith [hx.2])]
+  · linarith [(smoothedMin_le_min hw (g R)
+      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)).trans
+        (min_le_left _ _), hg h, hx.2]
 
 /-- **The leaf is below `γ` up to `R_x`.** Under the hypotheses of
 `smoothedMin_cylinderCurve_le_of_le_div`, if `8 r₀ < γ` and `104 δ < γ`, the leaf
