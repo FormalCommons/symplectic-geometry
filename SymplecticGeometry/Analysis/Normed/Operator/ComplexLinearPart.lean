@@ -76,8 +76,8 @@ and each vanishes on the maps of the other kind
 with composition, on either side, with a map that is complex linear for the structures there
 (`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_comp`,
 `TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_comp` and their `_comp_right`
-companions, from Tau Ceti's `TauCeti.IsComplexLinear.complexLinearPart_comp` and its
-companions). When `J'` is
+companions, from `TauCeti.IsComplexLinear.complexLinearPart_comp` and its companions in
+`SymplecticGeometry.LinearAlgebra.Complex.LinearPart`). When `J'` is
 multiplication by `i` on a complex normed space `W`, the same holds with the almost complex
 structure `TauCeti.AlmostComplexStructure.ofComplexModule W` in place of `J'`
 (`TauCeti.isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap`,
