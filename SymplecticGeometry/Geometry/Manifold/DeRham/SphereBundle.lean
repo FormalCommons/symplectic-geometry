@@ -10,12 +10,8 @@ public import TauCeti.Geometry.Manifold.DeRham.DegreeZero
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import TauCeti.AlgebraicTopology.Cohomology.LerayHirsch.Defs
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
-public import TauCeti.Geometry.Manifold.Orientation.Preserving
-public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegral.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.LerayHirsch
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.DeRham
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegral.Calculus
 import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.DegreeZero
