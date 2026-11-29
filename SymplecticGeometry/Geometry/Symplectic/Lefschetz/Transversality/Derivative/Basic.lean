@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
+import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 
@@ -71,6 +72,21 @@ nonzero, it is `C^n`
 (`SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_quotientDelReading`), since the pushed-forward
 structure is smooth on the target of the chart and the complex-linear part of a smooth field of
 operators is smooth (`ContDiffAt.complexLinearPartContinuousLinearMap`).
+
+## Zeros
+
+Since the inverse chart carries the pushed-forward structure to `J`
+(`TauCeti.SmoothAlmostComplexStructure.mfderiv_symm_apply_chartPushforward_apply`), the chain rule
+in the chart identifies the complex-linear part above with `∂` of the pencil quotient,
+`TauCeti.SmoothAlmostComplexStructure.delFunction`, read through the derivative of the inverse
+chart. Where the pushed-forward structure is within distance `1` of `J₀`, which holds for `k` large
+and `‖z‖ ≤ 2`, the vectors `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` span for
+it (`SymplecticGeometry.eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero`), so
+the reading of `∂` vanishes at `z` exactly when `∂` of the pencil quotient vanishes at
+`(D.chart k x).symm z`
+(`SymplecticGeometry.RescaledUnitaryCharts.quotientDelReading_eq_zero_iff`). The argument follows
+the proof of `SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff` for the reading of a
+section.
 
 ## At the centre of the chart
 
@@ -291,6 +307,73 @@ theorem fderiv_quotientReading {k : ℕ} {x : M} {s : Π y, PowerBundle P k y ×
   have h := mfderiv_comp z hp ((D.chart k x).symm.mdifferentiableAt (by simp) hz)
   rw [← hfeq, mfderiv_eq_fderiv] at h
   exact h
+
+/-- **The reading of `∂` of the pencil quotient vanishes exactly where `∂` of the quotient
+does.** At a point `z` of the target of the chart `D.chart k x` where the readings of both
+components of the pair are differentiable, that of the first is nonzero, and the structure `J_z`
+pushed forward by the chart is within distance `1` of `J₀` in operator norm, the reading of `∂` of
+the pencil quotient at `z` is zero if and only if `∂` of the pencil quotient,
+`J.delFunction (pencilQuotient k s)`, vanishes at `(D.chart k x).symm z`. For `k` large and
+`‖z‖ ≤ 2`, `z` lies in the target and `J_z` is that close to `J₀`, by
+`SymplecticGeometry.RescaledUnitaryCharts.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one`
+and `SymplecticGeometry.RescaledUnitaryCharts.ball_subset_target`. -/
+theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {z : StdSpace ι}
+    (hz : z ∈ (D.chart k x).target)
+    (h₀ : DifferentiableAt ℝ (D.reading k x (fun y ↦ (s y).1)) z)
+    (h₁ : DifferentiableAt ℝ (D.reading k x (fun y ↦ (s y).2)) z)
+    (hne : D.reading k x (fun y ↦ (s y).1) z ≠ 0)
+    (hJ : ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
+        LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1) :
+    D.quotientDelReading k x s z = 0 ↔
+      J.delFunction (pencilQuotient k s) ((D.chart k x).symm z) = 0 := by
+  set f := D.quotientReading k x s
+  set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
+  set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+    (fderiv ℝ f z)
+  have hf : DifferentiableAt ℝ f z := D.differentiableAt_quotientReading h₀ h₁ hne
+  -- `J_z` squares to `-1`, so the complex-linear part `ℓ` is complex linear for `J_z`.
+  have hJJ (v : StdSpace ι) : Jz (Jz v) = -v := by
+    have h := (D.chart k x).pushforwardEndomorphism_apply_pushforwardEndomorphism J hz v
+    rw [← J.chartPushforward_toOpenPartialHomeomorph] at h
+    -- `h` negates in `TangentSpace 𝓘(ℝ, StdSpace ι) z`, which is `StdSpace ι` by definition.
+    exact h
+  have hℓJ := isComplexLinear_complexLinearPartContinuousLinearMap
+    (ContinuousLinearMap.ext hJJ) (Complex.smulIEquiv_comp_smulIEquiv ℂ) (fderiv ℝ f z)
+  rw [Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at hℓJ
+  have hdi (i : ι) : D.quotientDelReading k x s z i =
+      ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
+    rw [quotientDelReading_def, PiLp.toLp_apply]
+  have hdel : D.quotientDelReading k x s z = 0 ↔ ℓ = 0 := by
+    refine ⟨fun h0 ↦ eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero hJ hℓJ
+      fun i ↦ ?_, fun h0 ↦ ?_⟩
+    · rw [← hdi, h0, PiLp.zero_apply]
+    · ext i
+      rw [hdi, h0, zero_apply, PiLp.zero_apply]
+  -- `ℓ` is `∂` of the pencil quotient read through the derivative of the inverse chart.
+  have hpart (u : StdSpace ι) :
+      J.delFunction (pencilQuotient k s) ((D.chart k x).symm z)
+        (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u) = ℓ u := by
+    have hd (w : StdSpace ι) : mvfderiv I (pencilQuotient k s) ((D.chart k x).symm z)
+        (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z w) = fderiv ℝ f z w := by
+      rw [mvfderiv_apply_eq_mfderiv_apply, D.fderiv_quotientReading hz hf]
+      -- `ContinuousLinearMap.comp_apply`; it does not rewrite here, since the two derivatives
+      -- differ in the base point of their tangent spaces.
+      rfl
+    rw [J.delFunction_apply, ← J.mfderiv_symm_apply_chartPushforward_apply (D.chart k x) hz, hd,
+      hd, complexLinearPartContinuousLinearMap_apply_apply,
+      Complex.toLinearMap_smulIEquiv_eq_ofComplexModule, complexLinearPart_apply]
+    simp [Jz]
+  rw [hdel]
+  constructor
+  · intro h0
+    ext v
+    rw [← (D.chart k x).mfderiv_symm_apply_mfderiv_apply_of_mem_target (by simp) hz v]
+    exact (hpart _).trans (((ContinuousLinearMap.ext_iff.1 h0 _).trans (zero_apply _)).trans
+      (zero_apply _).symm)
+  · intro h0
+    ext u
+    rw [← hpart, h0, zero_apply, zero_apply]
 
 /-- At the centre of the chart, where the pushed-forward structure is `J₀`, the coordinates of
 the reading of `∂` of the pencil quotient are the values of the flat `∂`
