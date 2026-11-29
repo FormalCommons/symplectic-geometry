@@ -23,8 +23,9 @@ are `ρ u R = smoothedMin w ρ̂ (q u R)`, where `ρ̂ = √(R ^ 2 - u) / 8` for
 `ρ̂ = max δ (leafOverR ψ δ rₐ u₃' u R)` beyond, and `q = cylinderCurve w_Q c V Q P_u` with
 `P_u R = P (R - R_p u) + S (R - R_s u)`. The bend radius `R_p u` is `R₀ u` up to `m` and
 `smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond, and
-`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`: the radii of `contDiff_ite_bendRadius` and
-`monotone_ite_bendRadius` (`CylinderLeaves/DataSigns.lean`).
+`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`: `cylinderBendRadius` and
+`cylinderSlopeStepRadius` (`CylinderLeaves/Radii.lean`). Up to `u₀ + η` they are `R_q` and
+`C_L` (`cylinderBendRadius_eq_of_mem_Icc`, `cylinderSlopeStepRadius_eq_of_mem_Icc`).
 
 This file proves that every leaf `u ∈ [u₀, u₂)` satisfies the criterion over `R` at every
 height `R > 0`, by cases on `u`:

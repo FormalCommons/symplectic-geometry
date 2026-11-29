@@ -26,9 +26,9 @@ A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write 
 with the curve `q = cylinderCurve w_Q c V Q P_u` of the profile
 `P_u R = P (R - R_p u) + S (R - R_s u)`, for the radii `R_p u = R₀ u` up to `m` and
 `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond, and
-`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`: those of `contDiff_ite_bendRadius` and
-`monotone_ite_bendRadius` (`CylinderLeaves/DataSigns.lean`), which are smooth and monotone on the
-whole line.
+`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`: `cylinderBendRadius` and
+`cylinderSlopeStepRadius` (`CylinderLeaves/Radii.lean`), which are smooth and monotone on the
+whole line (`contDiff_cylinderBendRadius`, `monotone_cylinderBendRadius`).
 
 This file proves the two clauses of the standard leaf for `ρ`:
 
@@ -39,7 +39,7 @@ This file proves the two clauses of the standard leaf for `ρ`:
   `64 γ ^ 2 + u ≤ R ^ 2`, provided `104 δ < γ`, which holds for every small `δ`.
 
 Up to `u₀ + η`, both radii are those of the bottom leaf, `R_p u = R_q` and `R_s u = C_L`
-(`ite_bendRadius_eq_of_mem_Icc`, with `smoothedMax_slopeStepRadius_eq`), and the clauses are
+(`cylinderBendRadius_eq_of_mem_Icc`, `cylinderSlopeStepRadius_eq_of_mem_Icc`), and the clauses are
 those of `CylinderLeaves/LowerLeaves.lean`. Past `u₀ + η > m`, the radii are those of the data,
 so the curve is the one of `CylinderLeaves/DataStandard.lean` (`cylinderCurve_congr`), and the
 second clause is `smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo`.

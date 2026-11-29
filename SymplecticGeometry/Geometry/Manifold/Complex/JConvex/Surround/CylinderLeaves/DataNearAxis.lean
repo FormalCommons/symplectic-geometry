@@ -19,9 +19,9 @@ A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write 
 `rₐ = 5 δ / 4` and `m = u₀ + η / 2`, and let `ψ`, `u₃'`, `η`, `w`, `w_Q`, `w_R`, `Q`, `P`, `S`,
 `R₀`, `c`, `V` and `a` be data with the clauses of `eventually_exists_cylinderLeafData`
 (`CylinderLeaves/Data.lean`). The bend radii of the assembled leaf are
-`R_p u = R₀ u` for `u ≤ m` and `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond, as in
-`contDiff_ite_bendRadius` (`CylinderLeaves/DataSigns.lean`), and
-`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`; with the profile
+`R_p u = R₀ u` for `u ≤ m` and `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond,
+`cylinderBendRadius` (`CylinderLeaves/Radii.lean`), and
+`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`, `cylinderSlopeStepRadius`; with the profile
 `P_u R = P (R - R_p u) + S (R - R_s u)` and the curve `q = cylinderCurve w_Q c V Q P_u`, the
 assembled leaf is
 
