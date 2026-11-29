@@ -47,10 +47,9 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
   compatibility through `H` is symmetric and transitive.
 * `Bundle.Trivialization.CoordChangeMem.exists_mem_coe_eq_coordChange_trivAt`: if `e` is
   compatible with `A` through `H`, so are the coordinate changes from the charts of `A` to `e`.
-* `Bundle.Trivialization.CoordChangeMem.disjointUnion`: the gluing of two trivializations with
-  disjoint base sets that are compatible with `A` through `H` is compatible with `A` through `H`.
-* `Bundle.Trivialization.CoordChangeMem.glueOfEqOn`: so is the gluing of two compatible
-  trivializations over open sets on whose overlap they agree.
+* `Bundle.Trivialization.CoordChangeMem.glueOfEqOn`: the gluing of two trivializations that are
+  compatible with `A` through `H`, over open sets on whose overlap they agree, is compatible with
+  `A` through `H`.
 * `Bundle.Trivialization.CoordChangeMem.restrOpen`: so is the restriction of a compatible
   trivialization to an open set of the base.
 * `TauCeti.MapFiber.Atlas.hasStructureGroup_productAtlas`: the product atlas of `Prod.fst` has
@@ -121,17 +120,6 @@ theorem _root_.Bundle.Trivialization.CoordChangeMem.exists_mem_coe_eq_coordChang
   rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
   exact Trivialization.symm_eq_coordChange_of_eq_coordChange he hb
     (by rw [Diffeomorph.coe_toEquiv, hφ])
-
-/-- If two trivializations of `proj` with disjoint base sets are compatible with `A` through `H`,
-so is their gluing `Bundle.Trivialization.disjointUnion` over the union of the base sets. -/
-theorem _root_.Bundle.Trivialization.CoordChangeMem.disjointUnion {e' : Trivialization F proj}
-    (hdisj : Disjoint e.baseSet e'.baseSet) (he : e.CoordChangeMem A H)
-    (he' : e'.CoordChangeMem A H) : (e.disjointUnion e' hdisj).CoordChangeMem A H := by
-  rintro b x (hx | hx) hb
-  · rw [e.coordChange_disjointUnion_left e' hdisj _ hx]
-    exact he b x hx hb
-  · rw [e.coordChange_disjointUnion_right e' hdisj _ hx]
-    exact he' b x hx hb
 
 /-- If two trivializations of `proj` are compatible with `A` through `H`, so is their gluing
 `Bundle.Trivialization.glueOfEqOn` over open sets of their base sets on whose overlap they
