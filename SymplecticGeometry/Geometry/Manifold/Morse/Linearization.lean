@@ -13,6 +13,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
@@ -107,10 +108,12 @@ The gradient-like inequality in a chart of the maximal atlas, such as the chart 
 (`ContinuousLinearMap.mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one`). Nondegeneracy is not
 needed for this; at a nondegenerate critical point, the invertibility of the Hessian then bounds
 `‖v‖` by `‖B v‖`. In a chart `e` other than the chart at `p`, the nondegeneracy of `p` and its
-Morse index are read off `f ∘ e.symm` by Tau Ceti's
-`isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas` and
-`manifoldMorseIndex_eq_morseIndex_of_mem_maximalAtlas`, so that the argument runs in `e` itself,
-with no change of chart for `A` or `B`. There `B` is symmetric, as `f ∘ e.symm` is `C²` at `e p`
+Morse index are read off `f ∘ e.symm` by
+`TauCeti.isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas`, the
+case `𝓘(ℝ, E)` of Tau Ceti's `isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas`,
+and by Tau Ceti's `manifoldMorseIndex_eq_morseIndex_of_mem_maximalAtlas`, so that the argument
+runs in `e` itself, with no change of chart for `A` or `B`. There `B` is symmetric, as
+`f ∘ e.symm` is `C²` at `e p`
 (`IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas`).
 
 With `B` a symmetric bilinear Lyapunov form for `A`, the dichotomy and the index come from
@@ -163,9 +166,8 @@ theorem isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas {p : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {e : OpenPartialHomeomorph M E}
     (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) (hpe : p ∈ e.source) :
     IsSymmSndFDerivAt ℝ (f ∘ e.symm) (e p) := by
-  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
+  have hp' := (isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas
     (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hp
-  rw [e.extend_modelWithCornersSelf] at hp'
   exact hp'.contDiffAt.isSymmSndFDerivAt (by simp)
 
 end TauCeti.IsManifoldNondegenerateCriticalPoint
@@ -326,9 +328,8 @@ theorem IsGradientLikeAt.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalA
     (hA : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X) A (e p)) :
     ∃ c > 0, ∀ v : E, c * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p) v (A v) := by
   -- In `e`, `p` is a nondegenerate critical point of `f ∘ e.symm`.
-  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
+  have hp' := (isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas
     (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hp
-  rw [e.extend_modelWithCornersSelf] at hp'
   set B := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)
   obtain ⟨κ, hκ, hκB⟩ := exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas
     hX hp.mem_criticalPoints he hpe hp'.contDiffAt hA

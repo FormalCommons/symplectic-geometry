@@ -160,10 +160,8 @@ private theorem norm_holoPart_le {k : Fin 2} {x : EuclideanSpace ℂ (σ ⊕ Opt
     split_ifs
     · norm_num
     · exact hx _
-  have hm (i : Fin 2) (j : σ) : ‖rowCoeff k i x * x (Sum.inr (some j))‖ ≤ 9 := by
-    rw [norm_mul]
-    nlinarith [hr i, hx (Sum.inr (some j)), norm_nonneg (rowCoeff k i x),
-      norm_nonneg (x (Sum.inr (some j)))]
+  have hm (i : Fin 2) (j : σ) : ‖rowCoeff k i x * x (Sum.inr (some j))‖ ≤ 9 :=
+    (norm_mul_le_of_le (hr i) (hx _)).trans_eq (by norm_num)
   obtain ⟨i, _ | j⟩ := p
   · rw [holoPart_none, norm_neg]
     have := norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hx (Sum.inl j)) (hm i j)

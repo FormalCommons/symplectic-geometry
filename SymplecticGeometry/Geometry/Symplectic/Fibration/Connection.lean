@@ -77,6 +77,10 @@ symplectomorphism between these fibre forms.
   `TauCeti.IsEhresmannConnection.exists_diffeomorph_eqOn_parallelTransport`.
 * `TauCeti.SmoothTwoForm.IsVerticallyClosed.isSymplectic`: if moreover `τ` restricts to `σ` on
   the fibres of `A`, its connection is symplectic for `A` and `σ`.
+* `TauCeti.IsEhresmannConnection.isSymplectic_add_sum_wedge`: the same holds for
+  `τ + ∑ k, proj^* (b k) ∧ α k`, where the one-forms `α k` on `M` are closed on each fibre, since
+  adding these wedges keeps `τ` vertically closed and does not change its restriction to the
+  fibres.
 * `TauCeti.IsEhresmannConnection.IsSymplectic.mextDeriv_apply_eq_zero`: for a proper map with a
   smooth atlas `A`, and a two-form `τ` that restricts to `σ` on the fibres of `A` and whose
   horizontal spaces form a symplectic connection, `dτ(η₁, η₂, v) = 0` at each `x` for vertical
@@ -468,6 +472,28 @@ theorem IsVerticallyClosed.isSymplectic {σ : SmoothTwoForm IF F} (hfp : IsPrope
     -- Transport carries the fibre forms of `τ`, which are `σ`, to one another.
     have hT := h.mpullback_parallelTransportIn hfp hA hD hγ hs ht
     rwa [MapFiber.Atlas.restrictsTo_iff.1 hτ, MapFiber.Atlas.restrictsTo_iff.1 hτ] at hT
+
+/-- **Wedges with fibrewise closed one-forms keep a connection symplectic.** Let `A` be a smooth
+atlas of a proper map `proj`, and `τ` a vertically closed two-form on `M` that restricts to `ρ`
+on the fibres of `A`. Let `α k` be one-forms on `M` that pull back to closed forms along the fibre
+inclusion of `A.trivAt (proj x)` through each point `x`, and `b k` one-forms on `B`. If the
+horizontal spaces of `τ + ∑ k, proj^* (b k) ∧ α k` form a smooth Ehresmann connection `hD'`, then
+`hD'` is symplectic for `A` and `ρ`. -/
+theorem _root_.TauCeti.IsEhresmannConnection.isSymplectic_add_sum_wedge {ρ : SmoothTwoForm IF F}
+    {ι : Type*} [Fintype ι] {b : ι → SmoothForm IB B ℝ 1} {α : ι → SmoothForm IM M ℝ 1}
+    (hA : A.IsContMDiff ∞ IB IF IM)
+    (hD' : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj
+      (τ + ∑ k, SmoothForm.wedge (SmoothForm.mpullback proj hA.contMDiff_proj (b k)) (α k))))
+    (hfp : IsProperMap proj) (hr : A.RestrictsTo ρ τ)
+    (hvc : SmoothTwoForm.IsVerticallyClosed IB proj τ)
+    (hα : ∀ k (x : M), (SmoothForm.mpullback _
+      ((A.trivAt (proj x)).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm _)
+        (A.mem_baseSet_trivAt (proj x))) (α k)).IsClosed) :
+    hD'.IsSymplectic A ρ := by
+  have hvc' := hvc.add_sum_wedge_mpullback hA.contMDiff_proj Finset.univ b fun k _ x _ hη₁ _ hη₂ ↦
+    A.mextDeriv_apply_eq_zero_of_isClosed hA (hα k x) (Fin.forall_fin_two.2 ⟨hη₁, hη₂⟩)
+  exact hvc'.isSymplectic hfp hA hD'
+    (hr.add_sum_wedge_mpullback one_ne_zero hA.contMDiff_proj Finset.univ _ α)
 
 /-- **A symplectic connection makes `dτ` vanish on two vertical vectors and a horizontal one.**
 Let `A` be a smooth atlas of a proper map `proj`, and `τ` a two-form on `M` that restricts to `σ`

@@ -10,6 +10,7 @@ public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 public import SymplecticGeometry.Analysis.Calculus.FDeriv.RealTransverse
 public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
+import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
@@ -53,8 +54,8 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_dbarReading_le`.
 * `SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff`: where `J_z` is within
   distance `1` of `J₀`, the reading of `∂ s` vanishes at `z` exactly when the `(1,0)`-part of
-  `D_k s` vanishes at `(D.chart k x).symm z`; the vectors `e_i` span for `J_z` there
-  (`SymplecticGeometry.toLp_complexLinearPartContinuousLinearMap_apply_single_eq_zero_iff`).
+  `D_k s` vanishes at `(D.chart k x).symm z`; the vectors `e_i` span for `J_z` there, by
+`toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff`.
   Once `k` is large, this holds at every `z` with `‖z‖ ≤ 2`
   (`RescaledUnitaryCharts.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one`).
 * `SymplecticGeometry.RescaledUnitaryCharts.norm_delReading_zero`: for the metric of `(σ, J)`,
@@ -301,7 +302,8 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
   -- reading does, since `J_z` squares to `-1` and is close to `J₀`.
   rw [delReading_def]
   simp only [modelDelWith_def, ← connectionReading_def]
-  rw [toLp_complexLinearPartContinuousLinearMap_apply_single_eq_zero_iff
+  rw [
+  toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
     ((D.chart k x).toContinuousLinearMap_pushforwardAt J hzt ▸
       ((D.chart k x).pushforwardAt J hzt).toContinuousLinearMap_mul_self) hJ]
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
@@ -343,13 +345,10 @@ theorem eventually_mem_ball_and_norm_chartPushforward_sub_lt_one (hρ₀ : 0 < �
         LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1 := by
   set C := max (D.bound 1) 0
   have hC : 0 ≤ C := le_max_right _ _
-  have hsqrt : Filter.Tendsto (fun k : ℕ ↦ √(k : ℝ)) Filter.atTop Filter.atTop :=
-    Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [Filter.eventually_ge_atTop k₀,
-    hsqrt.eventually_gt_atTop (max (2 / ρ₀) (2 * C))] with k hk hk'
+  filter_upwards [Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 2 hρ₀,
+    Real.eventually_lt_mul_sqrt (2 * C) one_pos] with k hk h1 h2
+  rw [one_mul] at h2
   refine ⟨hk, fun x z hz ↦ ?_⟩
-  have h1 : 2 < √(k : ℝ) * ρ₀ := (div_lt_iff₀ hρ₀).1 ((le_max_left _ _).trans_lt hk')
-  have h2 : 2 * C < √(k : ℝ) := (le_max_right _ _).trans_lt hk'
   have hzb : z ∈ ball 0 (ρ₀ * √k) := by
     rw [mem_ball_zero_iff]
     linarith

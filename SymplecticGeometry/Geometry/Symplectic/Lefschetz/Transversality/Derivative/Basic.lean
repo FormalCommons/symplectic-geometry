@@ -83,8 +83,9 @@ in the chart identifies the complex-linear part above with `∂` of the pencil q
 `TauCeti.SmoothAlmostComplexStructure.delFunction`, read through the derivative of the inverse
 chart. Where the pushed-forward structure is within distance `1` of `J₀`, which holds for `k` large
 and `‖z‖ ≤ 2`, the vectors `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` span for
-it (`SymplecticGeometry.toLp_complexLinearPartContinuousLinearMap_apply_single_eq_zero_iff`), so
-the reading of `∂` vanishes at `z` exactly when `∂` of the pencil quotient vanishes at
+it, by
+`toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff`,
+so the reading of `∂` vanishes at `z` exactly when `∂` of the pencil quotient vanishes at
 `(D.chart k x).symm z`
 (`SymplecticGeometry.RescaledUnitaryCharts.quotientDelReading_eq_zero_iff`). The argument follows
 the proof of `SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff` for the reading of a
@@ -365,7 +366,8 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
   -- does, since `J_z` squares to `-1` and is close to `J₀`.
   rw [quotientDelReading_def]
   simp only [flatDelWith_def]
-  rw [toLp_complexLinearPartContinuousLinearMap_apply_single_eq_zero_iff
+  rw [
+  toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
     ((D.chart k x).toContinuousLinearMap_pushforwardAt J hz ▸
       ((D.chart k x).pushforwardAt J hz).toContinuousLinearMap_mul_self) hJ]
   set f := D.quotientReading k x s
