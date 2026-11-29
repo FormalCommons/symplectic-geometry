@@ -1,0 +1,60 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Order.AbsoluteValue.Basic
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
+import TauCeti.LinearAlgebra.Matrix.AbsoluteValue
+
+/-!
+# Entrywise bounds for Cramer's rule
+
+If the entries of a square matrix `A` of size `n` have absolute value at most `x` and those of a
+vector `b` at most `y`, then each entry of `cramer A b` has absolute value at most
+`n! * (y * x ^ (n - 1))`. The entry `cramer A b i` is the determinant of `A` with its `i`-th
+column replaced by `b`, so this is the column form of the factorial determinant bound
+`Matrix.abv_det_le_factorial_prod'` of Tau Ceti, with the bound `y` on one column and `x` on the
+others.
+
+For a field, `Matrix.mulVec_cramer` then shows that `(det A)⁻¹ • cramer A b` solves `A x = b`
+when `det A ≠ 0`.
+
+## Main results
+
+* `Matrix.abv_cramer_apply_le`: the bound above.
+* `Matrix.mulVec_inv_det_smul_cramer`: Cramer's rule in the form `A ((det A)⁻¹ • cramer A b) = b`.
+-/
+
+public section
+
+namespace Matrix
+
+variable {R S : Type*} [CommRing R] [CommRing S] [LinearOrder S] [IsStrictOrderedRing S]
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- If the entries of `A` have absolute value at most `x` and those of `b` at most `y`, then
+each entry of `cramer A b` has absolute value at most `n! * (y * x ^ (n - 1))`, where `n` is the
+size of `A`. -/
+theorem abv_cramer_apply_le {A : Matrix n n R} {b : n → R} {abv : AbsoluteValue R S} {x y : S}
+    (hA : ∀ i j, abv (A i j) ≤ x) (hb : ∀ j, abv (b j) ≤ y) (i : n) :
+    abv (cramer A b i) ≤ (Fintype.card n).factorial * (y * x ^ (Fintype.card n - 1)) := by
+  rw [cramer_apply]
+  refine (abv_det_le_factorial_prod' _ abv (b := Function.update (fun _ ↦ x) i y)
+    fun l j ↦ ?_).trans_eq ?_
+  · rcases eq_or_ne j i with rfl | hj
+    · simpa using hb l
+    · simpa [updateCol_ne hj, hj] using hA l j
+  · rw [Finset.prod_update_of_mem (Finset.mem_univ i), Finset.prod_const,
+      Finset.card_sdiff_of_subset (by simp), Finset.card_singleton, Finset.card_univ]
+
+/-- **Cramer's rule.** If `det A ≠ 0`, then `x = (det A)⁻¹ • cramer A b` solves `A x = b`. -/
+theorem mulVec_inv_det_smul_cramer {K : Type*} [Field K] (A : Matrix n n K) (b : n → K)
+    (h : A.det ≠ 0) : A *ᵥ (A.det⁻¹ • cramer A b) = b := by
+  rw [mulVec_smul, mulVec_cramer, smul_smul, inv_mul_cancel₀ h, one_smul]
+
+end Matrix
+
+end

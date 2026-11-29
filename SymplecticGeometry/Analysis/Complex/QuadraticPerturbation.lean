@@ -184,6 +184,22 @@ theorem quadraticPerturbationMatrix_sub (w w' : EuclideanSpace ℂ (σ ⊕ Sym2 
   rw [sub_eq_add_neg, quadraticPerturbationMatrix_add, quadraticPerturbationMatrix_neg,
     sub_eq_add_neg]
 
+/-- The entries of the holomorphic Hessian `A` of `quadraticPerturbation w` are those of the
+matrix `B` that agrees with `A` outside its `k`-th row and column and vanishes on them, plus
+`xᵢ` in the `k`-th column and `xⱼ` in the `k`-th row, where `xⱼ = w (.inr s(k, j))`. -/
+theorem quadraticPerturbationMatrix_apply_eq_ite_add (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
+    (k i j : σ) :
+    quadraticPerturbationMatrix w i j =
+      (if i = k ∨ j = k then 0 else quadraticPerturbationMatrix w i j) +
+        ((if j = k then w (.inr s(k, i)) else 0) + (if i = k then w (.inr s(k, j)) else 0)) := by
+  rcases eq_or_ne i k with rfl | hi <;> rcases eq_or_ne j i with rfl | hj
+  · simp; ring
+  · simp [hj, quadraticPerturbationMatrix_apply_of_ne w (Ne.symm hj)]
+  · simp [hi]
+  · rcases eq_or_ne j k with rfl | hjk
+    · simp [hi, quadraticPerturbationMatrix_apply_of_ne w hi, Sym2.eq_swap]
+    · simp [hi, hjk]
+
 variable [Fintype σ]
 
 /-- `quadraticPerturbation w` in terms of its holomorphic Hessian `A`: its value at `z` is
