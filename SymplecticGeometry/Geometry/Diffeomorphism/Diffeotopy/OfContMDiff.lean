@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
+public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
 import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.UnitInterval
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -30,6 +31,9 @@ does not apply.
   diffeomorphisms over `[0, 1]` are jointly smooth.
 * `TauCeti.Diffeotopy.ofContMDiff_eq_ofReal`: on the restriction of a family over `ℝ`, the
   constructor agrees with `TauCeti.Diffeotopy.ofReal`.
+* `TauCeti.SmoothForm.mul_inv_mem_isotopyStabilizer_of_contMDiffOn`: for a family over `ℝ`,
+  jointly smooth and preserving a form `σ` at the times between `s` and `t`, the map
+  `φ t * (φ s)⁻¹` lies in the isotopy stabilizer of `σ`.
 
 ## Implementation notes
 
@@ -140,5 +144,47 @@ theorem ofContMDiff_eq_ofReal (φ : ℝ → M ≃ₘ⟮I, I⟯ M)
   ext fun p ↦ by rw [ofContMDiff_apply, ofReal_apply]
 
 end TauCeti.Diffeotopy
+
+namespace TauCeti.SmoothForm
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] [BoundarylessManifold I M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
+
+/-- **A smooth path of form-preserving diffeomorphisms gives an isotopy.** Let `φ` be a family of
+diffeomorphisms of `M`, indexed by `ℝ`, that is jointly smooth in `(r, x)` for `r` between `s` and
+`t` and preserves a form `σ` there. Then `φ t * (φ s)⁻¹` lies in the isotopy stabilizer of `σ`:
+it is the final map of the diffeotopy `u ↦ φ (s + u (t - s)) * (φ s)⁻¹`. -/
+theorem mul_inv_mem_isotopyStabilizer_of_contMDiffOn {σ : SmoothForm I M F k}
+    {φ : ℝ → M ≃ₘ⟮I, I⟯ M} {s t : ℝ}
+    (hφ : ContMDiffOn (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ φ p.1 p.2) (uIcc s t ×ˢ univ))
+    (hσ : ∀ r ∈ uIcc s t, φ r ∈ diffeomorphStabilizer σ) :
+    φ t * (φ s)⁻¹ ∈ isotopyStabilizer σ := by
+  obtain ⟨τ, hτ_def⟩ : ∃ τ : ℝ → ℝ, τ = fun r ↦ s + r * (t - s) := ⟨_, rfl⟩
+  have hτ (u : unitInterval) : τ u ∈ uIcc s t := by
+    rw [hτ_def]
+    obtain ⟨h0, h1⟩ := u.property
+    rcases le_total s t with h | h
+    · exact mem_uIcc_of_le (by nlinarith) (by nlinarith)
+    · exact mem_uIcc_of_ge (by nlinarith) (by nlinarith)
+  let ψ : unitInterval → M ≃ₘ⟮I, I⟯ M := fun u ↦ φ (τ u) * (φ s)⁻¹
+  have hψ : ContMDiff ((𝓡∂ 1).prod I) I ∞ fun p : unitInterval × M ↦ ψ p.1 p.2 := by
+    have hτc : ContMDiff (𝓡∂ 1) 𝓘(ℝ, ℝ) ∞ fun u : unitInterval ↦ τ u :=
+      (contMDiff_iff_contDiff.2 (by rw [hτ_def]; fun_prop)).comp contMDiff_subtypeVal_Icc
+    exact hφ.comp_contMDiff ((hτc.comp contMDiff_fst).prodMk
+      ((φ s)⁻¹.contMDiff.comp contMDiff_snd)) fun p ↦ ⟨hτ p.1, mem_univ _⟩
+  have h₀ (x : M) : ψ 0 x = x := by
+    simp only [ψ, hτ_def, Set.Icc.coe_zero, zero_mul, add_zero, mul_inv_cancel,
+      Diffeomorph.one_apply]
+  have hfin : (Diffeotopy.ofContMDiff ψ hψ h₀).final = φ t * (φ s)⁻¹ := by
+    rw [Diffeotopy.final_ofContMDiff]
+    simp only [ψ, hτ_def, Set.Icc.coe_one, one_mul, add_sub_cancel]
+  rw [← hfin]
+  exact final_mem_isotopyStabilizer fun u ↦ by
+    rw [Diffeotopy.timeSlice_ofContMDiff]
+    exact mul_mem (hσ _ (hτ u)) (inv_mem (hσ _ left_mem_uIcc))
+
+end TauCeti.SmoothForm
 
 end
