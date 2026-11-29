@@ -36,6 +36,10 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
 
 * `SymplecticGeometry.IsRegularBarrier E f c`: `c` is a regular barrier of the family `f`, with
   `SymplecticGeometry.IsRegularBarrier.comp`, `.symm`, `.trans` and `.comp_diffeomorph`.
+* `SymplecticGeometry.isRegularBarrier_const`: a strictly increasing sequence of values, tending
+  to infinity and regular for every function of the family, is a time-independent regular barrier.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_strictMono_isRegularValue_gt`: a Weinstein
+  structure has such a sequence of regular values above any given bound.
 * `SymplecticGeometry.IsWeinsteinHomotopy`: the predicate on a family `(ω, X, f)`, with
   `SymplecticGeometry.isWeinsteinHomotopy_iff`.
 * `SymplecticGeometry.IsWeinsteinHomotopy.exists_isRegularBarrier`: the functions of a Weinstein
@@ -62,8 +66,8 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   family of Weinstein structures is a Weinstein homotopy.
 * `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl`: a smooth family of
   Weinstein structures with the form and the field fixed, whose functions change only on a closed
-  set where their values stay bounded above, is a Weinstein homotopy; a regular barrier of the
-  constant family, with its terms below that bound dropped, is one for the family.
+  set where their values stay bounded above, is a Weinstein homotopy; a time-independent barrier
+  of regular values of the fixed function above that bound is one for the family.
 * `SymplecticGeometry.AreWeinsteinHomotopic`: two Weinstein structures joined by a Weinstein
   homotopy, with `SymplecticGeometry.AreWeinsteinHomotopic.refl` and `.symm`, and
   `SymplecticGeometry.IsWeinsteinHomotopy.areWeinsteinHomotopic_trans`: the start of one Weinstein
@@ -82,8 +86,9 @@ ask, so that a statement that a Weinstein homotopy exists says as much as theirs
 `c k t → ∞` at each `t`; since the `c k` are continuous and increasing in `k`, the convergence
 is then uniform, as `[0, 1]` is compact, and the predicate asks for the uniform form.
 
-For a single Weinstein structure, the regular values `c k ∈ (k, k + 1)` exist because a proper
-generalized Morse function has finitely many critical values in each compact interval
+For a single Weinstein structure, there are regular values in each interval `(B + k, B + k + 1)`,
+because a proper generalized Morse function has finitely many critical values in each compact
+interval
 (`SymplecticGeometry.IsGeneralizedMorse.exists_isRegularValue_mem_Ioo`). On a compact manifold the
 functions `f t` are bounded above, uniformly in `t`, by some `B`, and the constants `B + k + 1` are
 values outside their ranges, so they are regular values (`TauCeti.isRegularValue_of_notMem_range`).
@@ -133,6 +138,17 @@ structure IsRegularBarrier (f : unitInterval → M → ℝ) (c : ℕ → unitInt
   isRegularValue (k : ℕ) (t : unitInterval) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f t) (c k t)
 
 variable {f : unitInterval → M → ℝ}
+
+/-- **A time-independent regular barrier.** A strictly increasing sequence `b` tending to
+infinity, each of whose terms is a regular value of every `f t`, is a regular barrier
+`fun k _ ↦ b k` of `f`. -/
+theorem isRegularBarrier_const {b : ℕ → ℝ} (hb : StrictMono b)
+    (hb' : Tendsto b atTop atTop) (hf : ∀ k t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f t) (b k)) :
+    IsRegularBarrier E f fun k _ ↦ b k where
+  contMDiff _ := contMDiff_const
+  strictMono _ := hb
+  eventually_le C := (hb'.eventually_ge_atTop C).mono fun _ hk _ ↦ hk
+  isRegularValue := hf
 
 namespace IsRegularBarrier
 
@@ -228,6 +244,25 @@ theorem isWeinsteinHomotopy_iff :
       h.exists_isRegularBarrier⟩,
     fun ⟨h₁, h₂, h₃, h₄, h₅⟩ ↦ ⟨h₁, h₂, h₃, h₄, h₅⟩⟩
 
+/-- **Regular values of a Weinstein structure above a bound.** For a Weinstein structure
+`(ω, X, f)` and any `B : ℝ`, there is a strictly increasing sequence `b`, tending to infinity, of
+regular values of `f` that all exceed `B`. With `SymplecticGeometry.isRegularBarrier_const`, it
+gives a time-independent regular barrier of every family of functions for which these values
+stay regular. -/
+theorem IsWeinsteinStructure.exists_strictMono_isRegularValue_gt {ω : SmoothTwoForm 𝓘(ℝ, E) M}
+    {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ} (hW : IsWeinsteinStructure ω X f)
+    (B : ℝ) : ∃ b : ℕ → ℝ, StrictMono b ∧ Tendsto b atTop atTop ∧ (∀ k, B < b k) ∧
+      ∀ k, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f (b k) := by
+  -- A regular value of `f` in each interval `(B + k, B + k + 1)`.
+  have hex (k : ℕ) : ∃ c ∈ Ioo (B + k) (B + k + 1), IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c :=
+    hW.isGeneralizedMorse.exists_isRegularValue_mem_Ioo (by linarith)
+      (hW.isProperMap.isCompact_preimage isCompact_Icc)
+  choose b hb hreg using hex
+  refine ⟨b, strictMono_nat_of_lt_succ fun k ↦ (hb k).2.trans ?_,
+    tendsto_atTop_mono (fun k ↦ (hb k).1.le) ?_, fun k ↦ ?_, hreg⟩
+  · simpa [add_assoc] using (hb (k + 1)).1
+  · exact tendsto_atTop_add_const_left _ B tendsto_natCast_atTop_atTop
+  · linarith [(hb k).1, (Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
 
 namespace IsWeinsteinHomotopy
 
@@ -236,17 +271,10 @@ Weinstein homotopy. -/
 protected theorem refl {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
     {f : M → ℝ} (hW : IsWeinsteinStructure ω X f) :
     IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ X) (fun _ ↦ f) := by
-  -- A regular value of `f` in each interval `(k, k + 1)`.
-  have hex (k : ℕ) : ∃ c ∈ Ioo (k : ℝ) (k + 1), IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c :=
-    hW.isGeneralizedMorse.exists_isRegularValue_mem_Ioo (by linarith)
-      (hW.isProperMap.isCompact_preimage isCompact_Icc)
-  choose c hc hreg using hex
-  refine ⟨isSmoothFamily_const ω, hW.contMDiff_field.comp contMDiff_snd,
+  obtain ⟨b, hb, hb', -, hreg⟩ := hW.exists_strictMono_isRegularValue_gt 0
+  exact ⟨isSmoothFamily_const ω, hW.contMDiff_field.comp contMDiff_snd,
     hW.isGeneralizedMorse.contMDiff.comp contMDiff_snd, fun _ ↦ hW,
-    ⟨fun k _ ↦ c k, fun _ ↦ contMDiff_const, fun _ ↦ ?_, fun C ↦ ?_, fun k _ ↦ hreg k⟩⟩
-  · exact strictMono_nat_of_lt_succ fun k ↦ (hc k).2.trans (by simpa using (hc (k + 1)).1)
-  · filter_upwards [eventually_ge_atTop ⌈C⌉₊] with k hk _
-    exact (Nat.ceil_le.1 hk).trans (hc k).1.le
+    ⟨_, isRegularBarrier_const hb hb' fun k _ ↦ hreg k⟩⟩
 
 /-- **Reparametrizing a Weinstein homotopy.** Composing the parameter of a Weinstein homotopy with
 a smooth map `φ : [0, 1] → [0, 1]` gives a Weinstein homotopy. -/
@@ -417,16 +445,12 @@ theorem IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl {ω : SmoothTwoFo
   have hreg (c : ℝ) (hc : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c) (hcS : c ∉ S) (t : unitInterval) :
       IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (G t) c :=
     hc.of_eqOn_compl hC (hGC t) fun h ↦ hcS (hGS t h)
-  -- The regular barrier of the constant family, from the first term above `S` on.
+  -- A time-independent barrier of regular values of `f` above `S`.
   obtain ⟨B, hB⟩ := hS
-  obtain ⟨c, hc⟩ := (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier
-  obtain ⟨N, hN⟩ := (hc.eventually_le (B + 1)).exists_forall_of_atTop
-  refine ⟨⟨isSmoothFamily_const ω, hW.contMDiff_field.comp contMDiff_snd, hG, hWG,
-    ⟨fun k ↦ c (k + N), fun k ↦ hc.contMDiff _, fun t ↦ ?_, fun D ↦ ?_, fun k t ↦ ?_⟩⟩, hreg⟩
-  · exact (hc.strictMono t).comp (strictMono_id.add_const N)
-  · exact (tendsto_add_atTop_nat N).eventually (hc.eventually_le D)
-  · exact hreg _ (hc.isRegularValue _ t)
-      (fun h ↦ by linarith [hB h, hN (k + N) (by omega) t]) t
+  obtain ⟨b, hb, hb', hbB, hbreg⟩ := hW.exists_strictMono_isRegularValue_gt B
+  exact ⟨⟨isSmoothFamily_const ω, hW.contMDiff_field.comp contMDiff_snd, hG, hWG,
+    ⟨_, isRegularBarrier_const hb hb' fun k ↦
+      hreg _ (hbreg k) fun h ↦ (hbB k).not_ge (hB h)⟩⟩, hreg⟩
 
 /-- Two Weinstein structures `(ω₀, X₀, f₀)` and `(ω₁, X₁, f₁)` on `M` are **Weinstein homotopic**
 when one Weinstein homotopy `t ↦ (ω t, X t, f t)` joins them: it is `(ω₀, X₀, f₀)` at `t = 0` and
