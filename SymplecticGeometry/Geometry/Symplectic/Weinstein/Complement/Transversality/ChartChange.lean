@@ -65,7 +65,7 @@ coordinates of `TauCeti.complexToRealEuclideanIsometry ι`
   `(e ℓ (dτ_0 e_i))ᵢ`, for `ℓ` the model `∂` at `z` for `J_x`, and `‖dτ_0‖ ≤ √2`. The map `ℓ` is
   complex linear for `J_x z`, which is within `1/2` of `J₀` for `k` large, so `‖ℓ‖` is at most
   twice the norm of `(ℓ e_i)ᵢ`, the reading at `z`
-  (`SymplecticGeometry.mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single`).
+  (`SymplecticGeometry.mul_norm_le_norm_stdFrameCoords`).
 
 ## References
 
@@ -331,14 +331,14 @@ theorem norm_delReading_chart_symm_zero_le_mul_norm_delReading (hα : IsCircleCo
     exact isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
       (J.chartPushforward_mul_self _ hzt) _
   have hℓz : (1 - ‖Jx z - stdComplexStructureCLM ι‖) * ‖ℓ‖ ≤ ‖D.delReading k x s z‖ := by
-    rw [delReading_def, Function.comp_apply, stdFrameCoords_apply]
-    exact mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single hℓ
+    rw [delReading_def, Function.comp_apply]
+    exact mul_norm_le_norm_stdFrameCoords hℓ
   have hℓ2 : ‖ℓ‖ ≤ 2 * ‖D.delReading k x s z‖ := by nlinarith [norm_nonneg ℓ]
   have hT : ‖T‖ ≤ √2 := D.norm_fderiv_chartTransition_zero_le hk hcmp
     ((D.chart k x).map_target hzt) ((D.chart k x).right_inv hzt ▸ hz)
   rw [h, norm_smul, D.norm_frameChange, one_mul]
-  calc ‖stdFrameCoords ι (ℓ ∘L T)‖ ≤ √(Fintype.card ι) * ‖ℓ ∘L T‖ :=
-        (stdFrameCoords ι).le_of_opNorm_le (norm_stdFrameCoords_le ι) _
+  calc ‖stdFrameCoords ι ℂ (ℓ ∘L T)‖ ≤ √(Fintype.card ι) * ‖ℓ ∘L T‖ :=
+        (stdFrameCoords ι ℂ).le_of_opNorm_le (norm_stdFrameCoords_le ι ℂ) _
     _ ≤ √(Fintype.card ι) * (2 * ‖D.delReading k x s z‖ * √2) := by
         gcongr
         exact (ℓ.opNorm_comp_le T).trans (mul_le_mul hℓ2 hT (norm_nonneg T) (by positivity))
