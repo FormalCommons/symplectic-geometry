@@ -88,7 +88,9 @@ lifts to `H¹_dR(F)` (`AddMonoidHom.exists_lift_of_torsion_le_ker`).
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
-  §6.5, Theorem 6.5.3.
+  §6.5, Theorem 6.5.3 and Remark 6.5.4.
+* [F. Lalonde, D. McDuff, *Symplectic structures on fiber bundles*][LalondeMcDuff2003],
+  with the erratum [LalondeMcDuff2005].
 -/
 
 public section
