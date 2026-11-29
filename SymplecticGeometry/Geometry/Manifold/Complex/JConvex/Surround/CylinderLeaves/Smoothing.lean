@@ -30,7 +30,9 @@ which the leaves are standard and `u₄ > 1` close to `1`, and keeps the glued f
   `[r₃, ∞)` for every `r₃` a little below `r₂`. On `Q` it has the two bounds from below of
   `exists_shapeFoliation_bounded_below`, in value and in slope, for a given `ε > 0`.
 * `SymplecticGeometry.apply_one_lt_apply_of_lt`: a family that is the glued family outside `Q`,
-  with `1 ≤ u₄`, has its leaves `u > u₄` strictly above the top leaf `χ 1`.
+  with `1 ≤ u₄`, has its leaves `u > u₄` strictly above the top leaf `χ 1`, and
+  `SymplecticGeometry.eq_leafContinuation_of_lt`: these leaves are those of the continuation
+  `leafContinuation (χ 1)` of the top leaf.
 
 ## References
 
@@ -183,6 +185,15 @@ theorem apply_one_lt_apply_of_lt {ψ : ℝ → ℝ → ℝ} {u₃ u₄ r₁ r₂
     (hu₄ : 1 ≤ u₄) {u : ℝ} (hu : u₄ < u) (r : ℝ) : χ 1 r < ψ u r := by
   rw [hglued (u, r) fun h ↦ hu.not_ge h.1.2, gluedLeafFamily_of_one_le (hu₄.trans hu.le)]
   exact lt_leafContinuation (hu₄.trans_lt hu)
+
+/-- **The smoothed leaves past `u₄` are the continuation of the top leaf.** Let `ψ` be the glued
+family outside a rectangle `[u₃, u₄] × [r₁, r₂]` with `1 ≤ u₄`. Then every leaf `u > u₄` of `ψ`
+is the leaf `u` of the continuation `leafContinuation (χ 1)` of the top leaf. -/
+theorem eq_leafContinuation_of_lt {ψ : ℝ → ℝ → ℝ} {u₃ u₄ r₁ r₂ : ℝ}
+    (hglued : ∀ x ∉ Icc u₃ u₄ ×ˢ Icc r₁ r₂, ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2)
+    (hu₄ : 1 ≤ u₄) {u : ℝ} (hu : u₄ < u) : ψ u = leafContinuation (χ 1) u := by
+  ext r
+  rw [hglued (u, r) fun h ↦ hu.not_ge h.1.2, gluedLeafFamily_of_one_le (hu₄.trans hu.le)]
 
 end SymplecticGeometry
 
