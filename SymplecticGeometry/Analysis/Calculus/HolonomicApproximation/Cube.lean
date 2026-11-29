@@ -263,7 +263,7 @@ theorem exists_holonomic_approximation_cube_empty {f : (Fin m → ℝ) × (Fin k
         (hG.differentiable (by simp)) (hc.differentiable (by simp)) x w hw₁]
     have hGw : ‖G (x.1, 0) w - G x w‖ ≤ ε * ‖w‖ := by
       rw [← sub_apply]
-      exact ((G (x.1, 0) - G x).le_opNorm w).trans (by gcongr; linarith)
+      exact (G (x.1, 0) - G x).le_of_opNorm_le (by linarith) w
     rcases hxU with hxU | hxO₁
     · rw [hUf x hxU, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg (hcI _).1]
       exact (mul_le_of_le_one_left (norm_nonneg _) (hcI _).2).trans hGw
