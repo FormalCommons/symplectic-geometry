@@ -173,14 +173,17 @@ theorem comp_diffeomorph {g : F ≃ₘ⟮IF, IF⟯ F} (hg : g ∈ SmoothForm.dif
 slice at time `0` read in `A.trivAt b₀` gives a symplectic trivialization that starts at that
 chart (`normalize_apply_zero`). -/
 theorem normalize (b₀ : B) (hb₀ : γ 0 ∈ (A.trivAt b₀).baseSet) :
-    A.IsSymplecticTrivializationAlong IM σ γ fun p ↦ Φ (p.1, (hΦ.diffeomorph 0 b₀ hb₀).symm p.2) :=
-  hΦ.comp_diffeomorph (g := (hΦ.diffeomorph 0 b₀ hb₀)⁻¹) (inv_mem (hΦ.diffeomorph_mem 0 b₀ hb₀))
+    A.IsSymplecticTrivializationAlong IM σ γ
+      fun p ↦ Φ (p.1, (hΦ.diffeomorph 0 b₀ hb₀).symm p.2) := by
+  have h := hΦ.comp_diffeomorph (inv_mem (hΦ.diffeomorph_mem 0 b₀ hb₀))
+  rwa [Diffeomorph.inv_def] at h
 
 /-- The normalized trivialization starts at the chart `A.trivAt b₀`: at time `0` it sends `v` to
 the point with coordinates `(γ 0, v)`. -/
 theorem normalize_apply_zero (b₀ : B) (hb₀ : γ 0 ∈ (A.trivAt b₀).baseSet) (v : F) :
-    Φ (0, (hΦ.diffeomorph 0 b₀ hb₀).symm v) = (A.trivAt b₀).toOpenPartialHomeomorph.symm (γ 0, v) :=
-  by rw [← hΦ.symm_apply_diffeomorph 0 b₀ hb₀, Diffeomorph.apply_symm_apply]
+    Φ (0, (hΦ.diffeomorph 0 b₀ hb₀).symm v) =
+      (A.trivAt b₀).toOpenPartialHomeomorph.symm (γ 0, v) := by
+  rw [← hΦ.symm_apply_diffeomorph 0 b₀ hb₀, Diffeomorph.apply_symm_apply]
 
 /-- Every symplectic trivialization along `γ` can be normalized to start at a chart `A.trivAt b₀`
 whose base set contains `γ 0`. -/

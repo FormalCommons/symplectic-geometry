@@ -132,7 +132,7 @@ These settle the points that `DESIGN.md` leaves to this file.
    *Symplectic fibrations*. Its holonomy along a loop $\beta$ at `b₀`, read
    in a normalized trivialization, has the flux of that of $\Gamma_\tau$
    minus $\sum_k(\int_\beta b_k)\,c_k=\widetilde f([\beta])$ (the sign
-   is that of `flux_holonomyDiffeotopy` below, where the flux is
+   is that of `flux_transportDiffeotopy` below, where the flux is
    $-[\int_0^1\theta_t\,dt]$, and the added term adds to $\theta_t$, as
    in Decision 5). So its flux lies
    in $\Gamma_\sigma$, and $\Gamma_{\tau'}$ is Hamiltonian by Decision 3.
@@ -205,34 +205,35 @@ These settle the points that `DESIGN.md` leaves to this file.
 Symplectic trivializations along loops, and holonomy read in them. About
 350 lines.
 
-- `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong A σ γ Φ`, for
+- `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong A IM σ γ Φ`, for
   `γ : ℝ → B` and `Φ : ℝ × F → M`: a structure with the fields
   `contMDiff` (`Φ` is smooth on `𝓘(ℝ).prod IF`), `periodic`
   (`Φ (t + 1, v) = Φ (t, v)`), `proj_apply` (`π (Φ (t, v)) = γ t`) and
   `mem_diffeomorphStabilizer`: for every `t` and `b` with `γ t` in the base
   set of `A.trivAt b`, some `φ ∈ diffeomorphStabilizer σ` has
   `((A.trivAt b) (Φ (t, v))).2 = φ v` for all `v`. With
-  `IsSymplecticTrivializationAlong.diffeomorph t b`, that `φ`, chosen, and
+  `IsSymplecticTrivializationAlong.diffeomorph t b hb`, that `φ`, chosen, and
   `coe_diffeomorph`.
-- `TauCeti.MapFiber.Atlas.HasSymplecticTrivializationsAlongLoops A σ`: every
+- `TauCeti.MapFiber.Atlas.HasSymplecticTrivializationsAlongLoops A IB IM σ`: every
   smooth 1-periodic `γ` has a symplectic trivialization along it. This is
   the milestone's hypothesis. It is used by every result below.
 - `IsSymplecticTrivializationAlong.normalize`: composing `Φ` in the fibre
-  with the inverse of `hΦ.diffeomorph 0 b₀` gives a trivialization with
+  with the inverse of `hΦ.diffeomorph 0 b₀ hb₀` gives a trivialization with
   `Φ (0, v) = e₀.symm (γ 0, v)`. Also `comp_add_const` (time shift) and
-  `restrict`. If `γ` is constant near both ends of `[0, 1]`, a
-  trivialization along the 1-periodic extension of `γ` on `[0, 1]` is one
-  along any loop that agrees with it there.
-- `IsSymplecticTrivializationAlong.holonomyDiffeotopy hΦ hD hsymp :
-  TauCeti.Diffeotopy IF ∞ F`, for a symplectic connection `hD`
-  (`IsEhresmannConnection.IsSymplectic`, *Symplectic fibrations*): at
+  `of_eqOn_Icc`: a trivialization along a 1-periodic loop is one along any
+  1-periodic loop that agrees with it on `[0, 1]`, such as the periodic
+  extension of its restriction there.
+- `IsSymplecticTrivializationAlong.transportDiffeotopy hΦ hD hfp hA hγ :
+  TauCeti.Diffeotopy IF ∞ F`, for a smooth connection `hD`: at
   `(t, v)`, `Φ_t⁻¹ (hD.parallelTransport γ 0 t (Φ (0, v)))`. It is built
-  with the library's `TauCeti.Diffeotopy.ofContMDiff`
-  (`Diffeotopy/OfContMDiff.lean`). Smoothness comes from
-  `parallelTransport_eq_timeDependentFlowOf` and Tau Ceti's smooth
-  dependence of time-dependent flows. With `holonomyDiffeotopy_apply`,
-  `timeSlice_holonomyDiffeotopy_mem_diffeomorphStabilizer`, and
-  `final_holonomyDiffeotopy`: for a normalized `Φ`, the final map is
+  with the library's `TauCeti.Diffeotopy.ofReal`
+  (`Diffeotopy/Real.lean`). Smoothness comes from
+  `contMDiffOn_parallelTransport_startTime` and Tau Ceti's
+  `Diffeomorph.contMDiff_symm_family`. With `transportDiffeotopy_apply`,
+  `timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer` (for a
+  symplectic connection, `IsEhresmannConnection.IsSymplectic`, *Symplectic
+  fibrations*), and
+  `final_transportDiffeotopy`: for a normalized `Φ`, the final map is
   `hD.parallelTransportInDiffeomorph e₀ e₀ γ 0 1`, the holonomy in `e₀`.
 - `IsSymplectic.parallelTransportInDiffeomorph_mem_isotopyStabilizer`:
   under `HasSymplecticTrivializationsAlongLoops`, the holonomy of a loop at
@@ -258,15 +259,15 @@ The flux of a holonomy as a transgression. About 350 lines.
   $(t,s)\mapsto\Phi(t,\gamma(s))$, as on the page:
   `homologyPeriod_loopTransgression`, with Tau Ceti's `rectangleIntegral`
   (`Geometry/Manifold/DifferentialForm/Integration/Homotopy.lean`).
-- `flux_holonomyDiffeotopy` (Decision 5): for `τ` that restricts to `σ`
+- `flux_transportDiffeotopy` (Decision 5): for `τ` that restricts to `σ`
   along `A` (`A.RestrictsTo σ τ`) and is vertically closed, and the
   connection `τ.horizontalDistribution π` of *Symplectic fibrations*, the
-  flux of `hΦ.holonomyDiffeotopy` is
+  flux of `hΦ.transportDiffeotopy` is
   `-TauCeti.deRhamCohomology.mk (hΦ.transgressionForm τ)`. That is the sign
   of the page's note, with the orientation of the torus as `rectangleIntegral` takes it.
   The proof finds the Eulerian field of the holonomy diffeotopy from the
   horizontal lift in `Φ` and applies `flux_eq_mk_eulerianFluxForm`.
-- `flux_holonomyDiffeotopy_add_wedge` (the shift of Decision 4): for
+- `flux_transportDiffeotopy_add_wedge` (the shift of Decision 4): for
   closed one-forms `b k` on `B` and one-forms `α k` on `M` whose pull-backs
   along every `Φ_t` are closed in a class `c k`, the holonomy flux of
   `τ + ∑ k, π^* (b k) ∧ α k` along `Φ` is that of `τ` minus
@@ -332,7 +333,7 @@ The homomorphism $f_\tau$ (Decision 2), and the Hamiltonian criterion. About
   TauCeti.deRhamCohomology IF F 1 ⧸ fluxGroup σ`: the endpoint flux of the
   holonomy of `γ` read in `e₀`. It is defined by cases on membership in
   `isotopyStabilizer`, so that it needs no proof as an argument, with
-  `holonomyFlux_eq` (the class of the flux of `holonomyDiffeotopy` for a
+  `holonomyFlux_eq` (the class of the flux of `transportDiffeotopy` for a
   normalized trivialization) and `holonomyFlux_eq_zero_iff` (the holonomy
   is in `hamiltonianGroup`, from `TauCeti.ker_endpointFlux'`).
 - `holonomyFlux_concat` and `holonomyFlux_reparam`: concatenation adds,
@@ -374,7 +375,7 @@ lines.
   `loopTransgression_mem_fluxGroup_of_lift` (4 ⇒ 3 and 3 ⇒ 4, Decision 8).
 - The milestone, `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae`:
   under the hypotheses of *Setting*, with `hA`, `hS`, `σ.IsSymplectic`,
-  `hL : A.HasSymplecticTrivializationsAlongLoops σ` and `b₀ : B`,
+  `hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ` and `b₀ : B`,
   `List.TFAE` of
   1. `A.IsHamiltonianFibration σ`;
   2. `∃ A', A'.IsContMDiff ∞ IB IF IM ∧ A'.HasStructureGroup (hamiltonianGroup σ)
