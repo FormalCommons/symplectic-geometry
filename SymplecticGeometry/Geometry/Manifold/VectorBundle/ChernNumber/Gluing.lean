@@ -163,12 +163,13 @@ private theorem inter_subset_coord_ne_zero (i : ι) :
       {x ∈ range (φ i) | (φ i).coord x ≠ 0} := by
   rintro x ⟨h₂, h₁⟩
   obtain ⟨z, hz, rfl⟩ := (φ i).mem_openDisc_iff.1 h₁
-  have hz' : 1 / 2 < ‖(z : ℂ)‖ :=
-    lt_of_not_ge fun h ↦ h₂ (mem_iUnion.2 ⟨i, z, h, rfl⟩)
-  exact ⟨mem_range_self z, by rw [CoordinateDisc.coord_apply]; exact norm_pos_iff.1 (by linarith)⟩
+  exact (φ i).image_annulus_subset_coord_ne_zero (a := 1 / 2) (by norm_num)
+    ⟨z, ⟨lt_of_not_ge fun h ↦ h₂ (mem_iUnion.2 ⟨i, z, h, rfl⟩), hz⟩, rfl⟩
 
-/-- The outer chart and the charts of the discs of the clutching line bundle cover `M`. -/
-private theorem compl_iUnion_image_union_iUnion_openDisc :
+/-- The complement of the closed discs `φ i '' {‖z‖ ≤ 1 / 2}` and the open discs of the `φ i`
+cover `M`. These are the base sets of the charts of the clutching line bundle
+(`baseSet_clutchingLineBundle_none`, `baseSet_clutchingLineBundle_some`). -/
+theorem compl_iUnion_image_union_iUnion_openDisc :
     (⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ ∪ ⋃ i, (φ i).openDisc = univ := by
   refine eq_univ_of_forall fun x ↦ or_iff_not_imp_right.2 fun hx ↦ ?_
   rintro hx'
@@ -223,6 +224,24 @@ theorem baseSet_clutchingLineBundle_none :
 theorem baseSet_clutchingLineBundle_some (i : ι) :
     (clutchingLineBundle φ k hdisj).baseSet (some i) = (φ i).openDisc :=
   baseSet_disjointChartsCore_some _ _ _ _ _ _ _ _ _ i
+
+/-- For `1 / 2 ≤ r`, the image of the collar `r < ‖z‖ < 1` of the disc `i` lies in the base sets
+of both the outer chart `none` and the chart `some i` of the clutching line bundle. -/
+theorem image_annulus_subset_baseSet_clutchingLineBundle (i : ι) {r : ℝ} (hr : 1 / 2 ≤ r) :
+    φ i '' {z | r < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1} ⊆
+      (clutchingLineBundle φ k hdisj).baseSet none ∩
+        (clutchingLineBundle φ k hdisj).baseSet (some i) := by
+  rw [baseSet_clutchingLineBundle_none, baseSet_clutchingLineBundle_some]
+  rintro _ ⟨z, hz, rfl⟩
+  refine ⟨fun hzC ↦ ?_, (φ i).apply_mem_openDisc_iff.2 hz.2⟩
+  obtain ⟨j, w, hw, hwz⟩ := mem_iUnion.1 hzC
+  have hw : ‖(w : ℂ)‖ ≤ 1 / 2 := hw
+  obtain rfl : j = i := by
+    by_contra hji
+    exact (hdisj hji).ne_of_mem ((φ j).apply_mem_disc_iff.2 (by linarith))
+      ((φ i).openDisc_subset_disc ((φ i).apply_mem_openDisc_iff.2 hz.2)) hwz
+  rw [(φ _).injective hwz] at hw
+  linarith [hz.1]
 
 /-- The fibres of the clutching line bundle are complex vector spaces: they are `ℂ`. -/
 instance (x : M) : Module ℂ ((clutchingLineBundle φ k hdisj).Fiber x) :=
