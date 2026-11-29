@@ -685,12 +685,7 @@ standard structure `J₀`: it sends `J v` to `J₀` applied to the image of `v`.
 theorem mvfderiv_chart_apply_almostComplex {k : ℕ} (hk : k₀ ≤ k) (x : M)
     (v : TangentSpace I x) :
     mvfderiv I (D.chart k x) x (J x v) = stdComplexStructure ι (mvfderiv I (D.chart k x) x v) := by
-  have h : mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x (J x v) =
-      J.chartPushforward (D.chart k x).toOpenPartialHomeomorph (D.chart k x x)
-        (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x v) := by
-    rw [J.chartPushforward_toOpenPartialHomeomorph]
-    exact ((D.chart k x).pushforwardEndomorphism_mfderiv_apply J (D.mem_source hk x) v).symm
-  rw [mvfderiv_apply_eq_mfderiv_apply, h, ← mvfderiv_apply_eq_mfderiv_apply, D.apply_self hk,
+  rw [← J.chartPushforward_apply_mvfderiv (D.chart k x) (D.mem_source hk x) v, D.apply_self hk,
     D.chartPushforward_zero hk]
 
 /-- At the centre `x` of the chart `D.chart k x`, for `k ≥ k₀`, the quadratic form
