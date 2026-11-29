@@ -55,6 +55,9 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
   coordinate changes preserve `σ`, a loop inside one base set is trivialized by that chart;
   `IsSymplecticTrivializationAlong.coe_diffeomorph_eq_coordChange`: read in another chart, the
   slices of such a trivialization are coordinate changes.
+* `HasStructureGroup.exists_family_coordChange`: along a smooth curve inside one base set of a
+  smooth atlas with structure group `G`, the coordinate changes into another chart are a family
+  in `G`, jointly smooth on the open set of times where they are defined.
 * `ContMDiff.contMDiff_periodic_range_subset_comp_add_mul`: a segment of a curve inside a set,
   run forth and back by `t ↦ γ (a + (c - a) * h t)`, is a loop inside that set; by
   `TauCeti.IsEhresmannConnection.parallelTransportIn_comp_add_mul_half`, transport along it up
@@ -333,6 +336,46 @@ theorem HasStructureGroup.isSymplecticTrivializationAlong_trivAt {σ : SmoothTwo
   mem_diffeomorphStabilizer t b' hb' := by
     obtain ⟨φ, hφ, hφe⟩ := hasStructureGroup_iff.1 hS b b' (γ t) (hγb (mem_range_self t)) hb'
     exact ⟨φ, hφ, fun v ↦ by rw [hφe, Bundle.Trivialization.coordChange]⟩
+
+variable {A} in
+omit [IsManifold IF ∞ F] in
+/-- **Coordinate changes along a curve as a family in the structure group.** Let `A` be a smooth
+atlas with structure group `G`, and `γ` a smooth curve inside the base set of a chart
+`A.trivAt b`. For another chart `A.trivAt b'`, there is a family `ψ s` of diffeomorphisms of
+`F`, which at each time `s` with `γ s` in the base set of `A.trivAt b'` lies in `G` and is the
+coordinate change from `A.trivAt b` to `A.trivAt b'` over `γ s`, and which is jointly smooth on
+the open set of such times. -/
+theorem HasStructureGroup.exists_family_coordChange {G : Subgroup (F ≃ₘ⟮IF, IF⟯ F)}
+    (hG : A.HasStructureGroup G) (hA : A.IsContMDiff ∞ IB IF IM) {γ : ℝ → B}
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) {b : B} (hγb : range γ ⊆ (A.trivAt b).baseSet) (b' : B) :
+    ∃ ψ : ℝ → F ≃ₘ⟮IF, IF⟯ F,
+      (∀ s, γ s ∈ (A.trivAt b').baseSet →
+        ψ s ∈ G ∧ ⇑(ψ s) = (A.trivAt b).coordChange (A.trivAt b') (γ s)) ∧
+      ContMDiffOn (𝓘(ℝ, ℝ).prod IF) IF ∞ (fun p : ℝ × F ↦ ψ p.1 p.2)
+        ((γ ⁻¹' (A.trivAt b').baseSet) ×ˢ univ) := by
+  classical
+  have hmem (s : ℝ) (hs : γ s ∈ (A.trivAt b').baseSet) :=
+    hasStructureGroup_iff.1 hG b b' (γ s) (hγb (mem_range_self s)) hs
+  let ψ : ℝ → F ≃ₘ⟮IF, IF⟯ F := fun s ↦ if hs : γ s ∈ (A.trivAt b').baseSet then
+    (hmem s hs).choose else 1
+  have hψ (s : ℝ) (hs : γ s ∈ (A.trivAt b').baseSet) :
+      ψ s ∈ G ∧ ⇑(ψ s) = (A.trivAt b).coordChange (A.trivAt b') (γ s) := by
+    simp only [ψ, hs, ↓reduceDIte]
+    exact (hmem s hs).choose_spec
+  refine ⟨ψ, hψ, fun p hp ↦ ?_⟩
+  -- Near `p`, the family is the fibre coordinate in `A.trivAt b'` of the chart trivialization.
+  set Φ : ℝ × F → M := fun q ↦ (A.trivAt b).toOpenPartialHomeomorph.symm (γ q.1, q.2)
+  have hΦ : ContMDiff (𝓘(ℝ, ℝ).prod IF) IM ∞ Φ :=
+    (A.trivAt b).contMDiff_symm_comp_prodMap (hA.contMDiffOn_trivAt_symm b) hγ hγb
+  have hprojΦ (q : ℝ × F) : proj (Φ q) = γ q.1 :=
+    (A.trivAt b).proj_symm_apply' (hγb (mem_range_self q.1))
+  have hev : (fun q : ℝ × F ↦ (A.trivAt b' (Φ q)).2) =ᶠ[nhds p] fun q ↦ ψ q.1 q.2 :=
+    Filter.eventually_of_mem (continuous_fst.continuousAt.preimage_mem_nhds
+      (((A.trivAt b').open_baseSet.preimage hγ.continuous).mem_nhds hp.1)) fun q hq ↦ by
+      beta_reduce
+      rw [(hψ q.1 hq).2, Bundle.Trivialization.coordChange]
+  exact (((hA.contMDiffAt_snd_trivAt ((hprojΦ p).symm ▸ hp.1)).comp p (hΦ p)).congr_of_eventuallyEq
+    hev.symm).contMDiffWithinAt
 
 section Transport
 

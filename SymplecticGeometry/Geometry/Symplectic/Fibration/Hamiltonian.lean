@@ -6,9 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivialization
 import SymplecticGeometry.Geometry.Manifold.Submersion.RadialTrivialization
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 import TauCeti.Geometry.Manifold.Topology
+import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
+import SymplecticGeometry.Geometry.Symplectic.Flux.Family
+import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
+import SymplecticGeometry.Geometry.Manifold.Instances.Icc
+import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
+import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
 
 /-!
 # Hamiltonian connections and Hamiltonian fibrations
@@ -52,11 +59,25 @@ fibration* when it admits a smooth Hamiltonian connection.
   with a chart of `A` is transport read in two charts of `A`, which preserves `σ`.
 * `TauCeti.IsEhresmannConnection.IsHamiltonian.isHamiltonianFibration`: an atlas with a smooth
   Hamiltonian connection is a Hamiltonian fibration.
+* `TauCeti.MapFiber.Atlas.HasStructureGroup.isHamiltonian_transportDiffeotopy_glueForm`: for an
+  atlas whose coordinate changes are Hamiltonian, and the connection of the form glued from `σ`
+  by a partition of unity, the transport diffeotopy along a loop inside one base set, read in
+  that chart, is a Hamiltonian isotopy. Write `X_t` for its velocity and
+  `g_i (s) = (A.trivAt b).coordChange (A.trivAt i) (γ s)`. For coordinate changes that only
+  preserve `σ`, `ι(X_t) σ` is `-∑ᵢ ρ i (γ t) • g_i(t)^* ι(Y_i) σ` with `Y_i` the Eulerian field of
+  `s ↦ g_i (s)` at `t`
+  (`TauCeti.MapFiber.Atlas.HasStructureGroup.interiorₗ_smoothVelocity_transportDiffeotopy_glueForm`,
+  from `IsSymplecticTrivializationAlong.interior_velocity_transportDiffeotopy_apply`). For
+  Hamiltonian ones, `g_i` is a smooth family in the Hamiltonian group on the open set of times
+  where it is defined (`TauCeti.MapFiber.Atlas.HasStructureGroup.exists_family_coordChange`), so
+  each `ι(Y_i) σ` is exact
+  (`TauCeti.SmoothTwoForm.exists_interiorₗ_eulerianField_mem_exactForms`, McDuff–Salamon,
+  Proposition 10.2.12), and so is `ι(X_t) σ`.
 
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
-  §6.5.
+  §6.3 (Exercise 6.3.6), §6.5 and §10.2.
 -/
 
 public section
@@ -323,6 +344,160 @@ theorem isHamiltonianFibration (h : hD.IsHamiltonian A σ) : A.IsHamiltonianFibr
   ⟨D, hD, h⟩
 
 end IsEhresmannConnection.IsHamiltonian
+
+
+/-! ### Chart trivializations of a Hamiltonian atlas -/
+
+namespace MapFiber.Atlas.HasStructureGroup
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [IB.Boundaryless]
+  [T2Space B]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M] [IM.Boundaryless]
+  [T2Space M]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
+  {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless]
+  {proj : M → B}
+
+section Stabilizer
+
+variable {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F]
+  {A : MapFiber.Atlas F proj} {σ : SmoothTwoForm IF F}
+
+open Set in
+/-- **The velocity of transport in a chart, for the glued connection.** Let `A` be a smooth atlas
+of a proper map `proj` whose coordinate changes preserve a two-form `σ`, and let `τ` be the
+glued form of `σ` along a partition of unity `ρ` subordinate to the base sets of `A`, whose
+horizontal spaces form a smooth Ehresmann connection. Let `Φ` be the chart trivialization
+`(t, v) ↦ (A.trivAt b)⁻¹ (γ t, v)` along a smooth curve `γ`, and `ψ i` a family of
+diffeomorphisms of `F` that is the coordinate change from `A.trivAt b` to `A.trivAt i` over `γ s`
+at each time `s` with `γ s` in the base set of `A.trivAt i`. If the field `X i` is the
+Eulerian field of `ψ i` at time `t` whenever `γ t` lies in that base set, then the contraction of
+`σ` with the velocity of the transport diffeotopy at `t` is
+`-∑ᵢ ρ i (γ t) • (ψ i t)^* ι(X i) σ`. -/
+theorem interiorₗ_smoothVelocity_transportDiffeotopy_glueForm
+    (hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
+    {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
+    {τ : SmoothTwoForm IM M} (hτ : τ.val = glueForm A ρ fun _ ↦ σ.val)
+    (hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ))
+    (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) {γ : ℝ → B}
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) {b : B}
+    (hΦ : A.IsSymplecticTrivializationAlong IM σ γ
+      fun p ↦ (A.trivAt b).toOpenPartialHomeomorph.symm (γ p.1, p.2))
+    {ψ : B → ℝ → F ≃ₘ⟮IF, IF⟯ F}
+    (hψ : ∀ i s, γ s ∈ (A.trivAt i).baseSet →
+      ⇑(ψ i s) = (A.trivAt b).coordChange (A.trivAt i) (γ s))
+    (t : unitInterval) {X : B → Cₛ^∞⟮IF; EF, TangentSpace IF (M := F)⟯}
+    (hX : ∀ i, γ t ∈ (A.trivAt i).baseSet →
+      ⇑(X i) = eulerianField IF (fun s ↦ (ψ i s).toEquiv) t) :
+    σ.interiorₗ ((hΦ.transportDiffeotopy hD hfp hA hγ).smoothVelocity t) =
+      -∑ i ∈ ρ.finsupport (γ t), ρ i (γ t) •
+        SmoothForm.mpullback (ψ i t) (ψ i t).contMDiff (σ.interiorₗ (X i)) := by
+  have hR : A.RestrictsTo σ τ := restrictsTo_glueForm hA hS hρ hτ
+  set Φ : ℝ × F → M := fun p ↦ (A.trivAt b).toOpenPartialHomeomorph.symm (γ p.1, p.2)
+  -- The fibre coordinate `G i` of `Φ` in the chart `A.trivAt i` is `ψ i` where it is defined.
+  set G : B → ℝ × F → F := fun i p ↦ (A.trivAt i (Φ p)).2
+  have hψG (i : B) {s : ℝ} (hs : γ s ∈ (A.trivAt i).baseSet) (v : F) : ψ i s v = G i (s, v) := by
+    rw [hψ i s hs, Bundle.Trivialization.coordChange]
+  have hGd (i : B) {p : ℝ × F} (hp : γ p.1 ∈ (A.trivAt i).baseSet) :
+      ContMDiffAt (𝓘(ℝ, ℝ).prod IF) IF ∞ (G i) p :=
+    (hA.contMDiffAt_snd_trivAt (x := Φ p) ((hΦ.proj_apply p.1 p.2).symm ▸ hp)).comp p
+      (hΦ.contMDiff p)
+  have hev (i : B) {p : ℝ × F} (hp : γ p.1 ∈ (A.trivAt i).baseSet) :
+      (fun q : ℝ × F ↦ ψ i q.1 q.2) =ᶠ[nhds p] G i :=
+    Filter.eventually_of_mem (continuous_fst.continuousAt.preimage_mem_nhds
+      (((A.trivAt i).open_baseSet.preimage hγ.continuous).mem_nhds hp)) fun q hq ↦ hψG i hq q.2
+  refine Subtype.ext (funext fun v ↦ ContinuousAlternatingMap.ext fun w ↦ ?_)
+  have hcyl : MDifferentiableAt (IF.prod (𝓡∂ 1)) IM
+      (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1)) (v, t) :=
+    hΦ.contMDiff_cylinder.mdifferentiableAt (by simp)
+  have hp : proj (Φ ((t : ℝ), v)) = γ t := hΦ.proj_apply _ _
+  rw [SmoothTwoForm.coe_interiorₗ, Diffeotopy.coe_smoothVelocity,
+    hΦ.interior_velocity_transportDiffeotopy_apply hD hfp hA hγ hR, hτ,
+    mpullback_glueForm_apply hA (by simp) hρ _ hcyl]
+  simp only [hp, Submodule.coe_neg, Submodule.coe_sum, Submodule.coe_smul, Pi.neg_apply,
+    Finset.sum_apply, Pi.smul_apply, ContinuousAlternatingMap.neg_apply,
+    ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply]
+  refine congrArg Neg.neg (Finset.sum_congr rfl fun i hi ↦ congrArg (ρ i (γ t) • ·) ?_)
+  have hi' : γ t ∈ (A.trivAt i).baseSet := hρ.mem_of_mem_finsupport hi
+  have hGt : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IF (G i) ((t : ℝ), v) :=
+    (hGd i hi').mdifferentiableAt (by simp)
+  -- The Eulerian field of `ψ i` at `ψ i t v` is the time derivative of `G i` at `(t, v)`.
+  have hEu : X i (ψ i t v) = mfderiv (𝓘(ℝ, ℝ).prod IF) IF (G i) ((t : ℝ), v) (1, 0) := by
+    have hd : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IF
+        (fun z : ℝ × F ↦ (ψ i z.1).toEquiv z.2) ((t : ℝ), v) :=
+      ((hGd i hi').congr_of_eventuallyEq (hev i hi')).mdifferentiableAt (by simp)
+    rw [hX i hi']
+    exact (eulerianField_apply_eq_mfderiv_apply_mk_zero (I := IF)
+      (Φ := fun s ↦ (ψ i s).toEquiv) (g := id) hd (hasDerivAt_id (t : ℝ))).trans
+      (congrArg (· ((1 : ℝ), (0 : EF)))
+        (hGt.hasMFDerivAt.congr_of_eventuallyEq (hev i hi')).mfderiv)
+  have hψt : ⇑(ψ i t) = fun u ↦ G i ((t : ℝ), u) := funext (hψG i hi')
+  rw [SmoothForm.mpullback_apply, SmoothTwoForm.coe_interiorₗ, RoughForm.interior_apply,
+    TauCeti.mpullback_apply, hEu, hψG i hi' v,
+    hGt.mfderiv_comp_swap_subtypeVal_Icc_vecCons w, hψt]
+
+end Stabilizer
+
+section Hamiltonian
+
+variable {F : Type} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
+  [CompactSpace F] {A : MapFiber.Atlas F proj} {σ : SmoothTwoForm IF F}
+
+open Set in
+/-- **Transport in a chart of a Hamiltonian atlas is a Hamiltonian isotopy.** Let `A` be a smooth
+atlas of a proper map `proj`, with compact model fibre `F`, whose coordinate changes are
+Hamiltonian diffeomorphisms of a closed two-form `σ`. Let `τ` be the glued form of `σ` along a
+partition of unity `ρ` of the base subordinate to the base sets of `A`, whose horizontal spaces
+form a smooth Ehresmann connection. For a smooth `1`-periodic loop `γ` inside the base set of a
+chart `A.trivAt b`, the transport diffeotopy read in the chart trivialization
+`(t, v) ↦ (A.trivAt b)⁻¹ (γ t, v)` is a Hamiltonian diffeotopy of `σ`. -/
+theorem isHamiltonian_transportDiffeotopy_glueForm
+    (hH : A.HasStructureGroup (SmoothForm.hamiltonianGroup σ)) (hσ : σ.IsClosed)
+    {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
+    {τ : SmoothTwoForm IM M} (hτ : τ.val = glueForm A ρ fun _ ↦ σ.val)
+    (hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ))
+    (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) {γ : ℝ → B}
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) {b : B} (hγb : range γ ⊆ (A.trivAt b).baseSet)
+    (hΦ : A.IsSymplecticTrivializationAlong IM σ γ
+      fun p ↦ (A.trivAt b).toOpenPartialHomeomorph.symm (γ p.1, p.2)) :
+    (hΦ.transportDiffeotopy hD hfp hA hγ).IsHamiltonian σ := by
+  have hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ) := hH.mono
+    (SmoothForm.hamiltonianGroup_le_isotopyStabilizer.trans
+      SmoothForm.isotopyStabilizer_le_diffeomorphStabilizer)
+  refine (Diffeotopy.isHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms
+    (hΦ.timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer hD hfp hA hγ
+      ((SmoothTwoForm.isVerticallyClosed_glueForm hA hS hσ hρ hτ).isSymplectic hfp hA hD
+        (restrictsTo_glueForm hA hS hρ hτ)))).2 fun t ↦ ?_
+  -- The coordinate changes along `γ` form, for each chart, a family in the Hamiltonian group,
+  -- smooth on the open set of times where it is defined; its Eulerian field at `t` contracts
+  -- `σ` to an exact form.
+  choose ψ hψ hψs using fun i ↦ hH.exists_family_coordChange hA hγ hγb i
+  have hX (i : B) : ∃ X : Cₛ^∞⟮IF; EF, TangentSpace IF (M := F)⟯,
+      γ t ∈ (A.trivAt i).baseSet →
+        ⇑X = eulerianField IF (fun s ↦ (ψ i s).toEquiv) t ∧
+          σ.interiorₗ X ∈ exactForms IF F 1 := by
+    by_cases ht : γ t ∈ (A.trivAt i).baseSet
+    · obtain ⟨X, hX, hXe⟩ := SmoothTwoForm.exists_interiorₗ_eulerianField_mem_exactForms
+        (σ := ⟨σ, hσ.mem_closedForms⟩) ((A.trivAt i).open_baseSet.preimage hγ.continuous)
+        (hψs i) (fun s hs ↦ (hψ i s hs).1) ht
+      exact ⟨X, fun _ ↦ ⟨hX, hXe⟩⟩
+    · exact ⟨0, fun h ↦ absurd h ht⟩
+  choose X hX using hX
+  rw [hS.interiorₗ_smoothVelocity_transportDiffeotopy_glueForm hρ hτ hD hfp hA hγ hΦ
+    (fun i s hs ↦ (hψ i s hs).2) t fun i hi ↦ (hX i hi).1]
+  refine neg_mem (Submodule.sum_mem _ fun i hi ↦ Submodule.smul_mem _ _ ?_)
+  have hex := (hX i (hρ.mem_of_mem_finsupport hi)).2
+  have := closedForms.mpullback_mem_exactForms (ψ i t) (ψ i t).contMDiff 1
+    ⟨_, exactForms_le_closedForms IF 1 hex⟩ hex
+  rwa [closedForms.coe_mpullback] at this
+
+end Hamiltonian
+
+end MapFiber.Atlas.HasStructureGroup
 
 end TauCeti
 
