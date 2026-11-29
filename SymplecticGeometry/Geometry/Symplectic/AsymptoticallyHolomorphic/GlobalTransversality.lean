@@ -409,13 +409,9 @@ theorem differentiableAt_and_norm_connectionReading_sub_affinePeakSection_le {k 
     simp only [qw, hL, Pi.sub_apply, sub_sub]
   -- Bounds on the corrected quotient and on its differential.
   have hLn : ‖L‖ ≤ Fintype.card ι := by
-    refine (norm_sum_le _ _).trans ?_
-    calc ∑ j, ‖w (some j) • complexToRealEuclideanCoord ι j‖ ≤ ∑ _j : ι, (1 : ℝ) :=
-          Finset.sum_le_sum fun j _ ↦ by
-            rw [norm_smul]
-            exact (mul_le_mul (hw' _) (norm_complexToRealEuclideanCoord_le j) (norm_nonneg _)
-              zero_le_one).trans_eq (one_mul 1)
-      _ = Fintype.card ι := by simp
+    simpa using norm_sum_le_of_le Finset.univ fun j _ ↦
+      (norm_smul (w (some j)) (complexToRealEuclideanCoord ι j)).trans_le <|
+        mul_le_mul (hw' _) (norm_complexToRealEuclideanCoord_le j) (norm_nonneg _) zero_le_one
   have hLz : ‖L z‖ ≤ Fintype.card ι :=
     (L.le_of_opNorm_le hLn z).trans (mul_le_of_le_one_right (Nat.cast_nonneg _) hz)
   have hqwz : ‖qw z‖ ≤ A + 1 + Fintype.card ι := by

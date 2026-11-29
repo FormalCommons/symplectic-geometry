@@ -130,14 +130,9 @@ theorem norm_transversalityMap_le {f : EuclideanSpace ℂ σ → ℂ}
     ‖transversalityMap f z‖ ≤ 3 * Fintype.card σ + 1 := by
   have hnone : ‖transversalityMap f z none‖ ≤ 1 + 2 * Fintype.card σ := by
     rw [transversalityMap_none]
-    calc _ ≤ ‖f z‖ + ∑ j, ‖z j * wirtingerDeriv f z (EuclideanSpace.single j 1)‖ :=
-          (norm_sub_le _ _).trans (add_le_add le_rfl (norm_sum_le _ _))
-      _ ≤ 1 + ∑ _j : σ, (2 : ℝ) := by
-          refine add_le_add hf0 (Finset.sum_le_sum fun j _ ↦ ?_)
-          rw [norm_mul]
-          simpa using mul_le_mul ((PiLp.norm_apply_le z j).trans hz)
-            (norm_wirtingerDeriv_single_le hf1 j) (norm_nonneg _) zero_le_two
-      _ = 1 + 2 * Fintype.card σ := by simp [mul_comm]
+    refine (norm_sub_le _ _).trans (add_le_add hf0 ?_)
+    simpa [mul_comm] using norm_sum_le_of_le Finset.univ fun j _ ↦
+      norm_mul_le_of_le ((PiLp.norm_apply_le z j).trans hz) (norm_wirtingerDeriv_single_le hf1 j)
   calc _ ≤ ∑ o, ‖transversalityMap f z o‖ := PiLp.norm_le_sum_norm _
     _ = ‖transversalityMap f z none‖ + ∑ j, ‖transversalityMap f z (some j)‖ :=
         Fintype.sum_option _

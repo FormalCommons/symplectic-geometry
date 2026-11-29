@@ -369,11 +369,9 @@ private theorem mdifferentiableAt_insertNth_affineChart (z : X) :
 differentiable at the image of `z`. -/
 private theorem differentiableAt_chartLift (z : X) : DifferentiableAt ℂ (chartLift X z)
     (chartAt (Fin n → ℂ) z z) := by
-  have := (mdifferentiableWithinAt_univ.2
-    (X.mdifferentiableAt_insertNth_affineChart z)).differentiableWithinAt_comp_extChartAt_symm
+  have := (X.mdifferentiableAt_insertNth_affineChart z).differentiableAt_comp_extChartAt_symm
   simp only [extChartAt_coe, extChartAt_coe_symm, modelWithCornersSelf_coe,
-    modelWithCornersSelf_coe_symm, range_id, preimage_univ, inter_univ, Function.comp_def, id,
-    differentiableWithinAt_univ] at this
+    modelWithCornersSelf_coe_symm, Function.comp_def, id] at this
   exact this
 
 /-- Near the image of `z`, the section given by `ℓ`, read in the chart of `X` and the
