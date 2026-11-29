@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import SymplecticGeometry.Topology.VectorBundle.Core.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
+import TauCeti.Topology.Algebra.Module.BilinearForm
 
 /-!
 # The fibre metric of a vector bundle core with isometric coordinate changes
@@ -26,7 +27,9 @@ fibre, the vectors of metric norm below one are the preimage of the unit ball of
 The proof follows Tau Ceti's `TauCeti.AssociatedBundle.instIsContMDiffRiemannianBundle`
 (`Geometry/Manifold/VectorBundle/Associated/Metric.lean`), which reads the metric of a bundle
 associated with a principal bundle in a chart, where it is constant, and goes through
-`TauCeti.contMDiff_hom_bundle_of_inCoordinates_eq_const`.
+`TauCeti.contMDiff_hom_bundle_of_inCoordinates_eq_const`. The fibrewise conditions on
+`VectorBundleCore.innerMetric`, symmetry, positivity and the bounded unit set, come from Tau
+Ceti's `ContinuousLinearEquiv.mem_setOfPred_symm_pos_isVonNBounded_of_inner`.
 
 ## References
 
@@ -75,16 +78,10 @@ noncomputable def innerMetric
     ContMDiffRiemannianMetric IB n F Z.Fiber where
   inner x := (ContinuousLinearMap.precomp ℝ (Z.fiberEquiv x : Z.Fiber x →L[ℝ] F)).comp
     ((innerSL ℝ).comp (Z.fiberEquiv x : Z.Fiber x →L[ℝ] F))
-  symm _ _ _ := by simp [real_inner_comm]
-  pos _ _ hv := by simp [hv]
-  isVonNBounded x := by
-    -- The set is the preimage of the unit ball of `F` under `Z.fiberEquiv x`.
-    have hball := (NormedSpace.isVonNBounded_ball ℝ F 1).image
-      ((Z.fiberEquiv x).symm : F →L[ℝ] Z.Fiber x)
-    rw [ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.image_symm_eq_preimage] at hball
-    convert hball using 1
-    ext v
-    simp
+  symm x := ((Z.fiberEquiv x).mem_setOfPred_symm_pos_isVonNBounded_of_inner fun _ _ ↦ rfl).1
+  pos x := ((Z.fiberEquiv x).mem_setOfPred_symm_pos_isVonNBounded_of_inner fun _ _ ↦ rfl).2.1
+  isVonNBounded x :=
+    ((Z.fiberEquiv x).mem_setOfPred_symm_pos_isVonNBounded_of_inner fun _ _ ↦ rfl).2.2
   contMDiff := Z.contMDiff_innerSL_fiberEquiv h
 
 /-- The metric `innerMetric` is the inner product of the model fibre, read through
