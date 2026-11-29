@@ -13,6 +13,7 @@ import TauCeti.Geometry.Manifold.Diffeomorph.Family
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Euclidean
 import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
 import TauCeti.Topology.Compactness.Compact
+import TauCeti.Topology.Homotopy.Homotopic.PathComponent
 import TauCeti.Topology.PathComponent
 import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
 import SymplecticGeometry.Geometry.Diffeomorphism.Topology
@@ -211,7 +212,6 @@ theorem exists_contMDiff_uncurry_homotopyRel_diff (γ : C(K, TauCeti.Diff IF F �
 
 end ContinuousMap
 
-
 namespace Diffeomorph
 
 variable {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
@@ -250,7 +250,7 @@ theorem exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends {S : Set (TauCeti.Dif
     (hUo.mem_nhdsSet.2 hOU) hsm
   refine ⟨γ', hγ', contMDiff_symm_family hγ' (by simp), fun x ↦ ?_, ?_⟩
   · -- `γ' x` is joined to `γ x ∈ S` by a path, and `S` is clopen.
-    simpa using hS.pathComponent_subset _ (hγS x) ((H.toHomotopy.evalAt x).mem_pathComponent 1)
+    simpa using H.toHomotopy.apply_mem hS.pathComponent_subset (hγS x) 1
   · filter_upwards [hOo.mem_nhdsSet.2 hQO] with x hx
     rw [← H.fst_eq_snd (subset_closure hx), (hUγ (hOU (subset_closure hx))).1]
 

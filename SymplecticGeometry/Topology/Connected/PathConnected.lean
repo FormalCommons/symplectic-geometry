@@ -6,7 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Connected.PathConnected
+import Mathlib.Order.Interval.Set.ProjIcc
 import Mathlib.Topology.MetricSpace.Thickening
+import TauCeti.Topology.Path.Extend.Basic
+import TauCeti.Topology.UnitInterval
 
 /-!
 # Extending maps into a path-connected set across a band
@@ -52,6 +55,48 @@ private theorem mem_thickening_ends {ε δ : ℝ} (hδ : 0 < δ) (hδε : δ ≤
   · rw [abs_of_neg (not_le.1 h)] at h1 h2
     exact ⟨⟨by linarith, by linarith⟩, ht⟩
 
+/-- For `0 ≤ b` and `b + δ ≤ r`, there is a continuous map `ψ` of the plane that sends the strips
+`b ≤ |s|` into the strips `b ≤ |s| ≤ r`, `|t| ≤ r`, sends each point `(±b, t)` to `(±b, 0)`, and
+fixes each point with `b + δ ≤ |s| ≤ r` and `|t| ≤ r`. It clamps both coordinates to `[-r, r]` and
+then scales the second by a cut-off in the first. -/
+private theorem exists_retraction_strips {b δ r : ℝ} (hb : 0 ≤ b) (hδ : 0 < δ)
+    (hbr : b + δ ≤ r) :
+    ∃ ψ : ℝ × ℝ → ℝ × ℝ, Continuous ψ ∧
+      (∀ p, b ≤ |p.1| → b ≤ |(ψ p).1| ∧ |(ψ p).1| ≤ r ∧ |(ψ p).2| ≤ r) ∧
+      (∀ p, |p.1| = b → ψ p = (p.1, 0)) ∧
+      (∀ p, b + δ ≤ |p.1| → |p.1| ≤ r → |p.2| ≤ r → ψ p = p) := by
+  have h : -r ≤ r := by linarith
+  let c : ℝ → ℝ := fun x ↦ projIcc (-r) r h x
+  let μ : ℝ → ℝ := fun s ↦ projIcc 0 1 zero_le_one ((|s| - b) / δ)
+  have hc : Continuous c := continuous_subtypeVal.comp continuous_projIcc
+  have hμ : Continuous μ :=
+    continuous_subtypeVal.comp (continuous_projIcc.comp (by fun_prop))
+  have hc_abs (x : ℝ) : |c x| ≤ r := abs_projIcc_le h x
+  have hc_eq {x : ℝ} (hx : |x| ≤ r) : c x = x := by
+    simp only [c, projIcc_of_mem h (abs_le.1 hx)]
+  -- Clamping keeps points with `b ≤ |x|` there, since `b ≤ r`.
+  have hc_ge {x : ℝ} (hx : b ≤ |x|) : b ≤ |c x| := by
+    rcases le_or_gt x (-r) with h1 | h1
+    · simp only [c, projIcc_of_le_left h h1, abs_neg]
+      exact (show b ≤ r by linarith).trans (le_abs_self r)
+    rcases le_or_gt r x with h2 | h2
+    · simp only [c, projIcc_of_right_le h h2]
+      exact (show b ≤ r by linarith).trans (le_abs_self r)
+    · rwa [hc_eq (abs_le.2 ⟨h1.le, h2.le⟩)]
+  have hμ_mem (s : ℝ) : μ s ∈ Icc (0 : ℝ) 1 := (projIcc 0 1 zero_le_one _).property
+  refine ⟨fun p ↦ (c p.1, μ (c p.1) * c p.2), by fun_prop, fun p hp ↦ ?_, fun p hp ↦ ?_,
+    fun p h1 h2 h3 ↦ ?_⟩
+  · refine ⟨hc_ge hp, hc_abs _, ?_⟩
+    rw [abs_mul, abs_of_nonneg (hμ_mem _).1]
+    exact (mul_le_of_le_one_left (abs_nonneg _) (hμ_mem _).2).trans (hc_abs _)
+  · have h0 : μ p.1 = 0 := by
+      simp only [μ, hp, sub_self, zero_div, projIcc_left]
+    simp [hc_eq (hp.trans_le (by linarith)), h0]
+  · have h1' : μ p.1 = 1 := by
+      have : 1 ≤ (|p.1| - b) / δ := by rw [le_div_iff₀ hδ]; linarith
+      simp only [μ, projIcc_of_right_le zero_le_one this]
+    simp [hc_eq h2, hc_eq h3, h1']
+
 /-- **Extending a map into a path-connected set across a band.** Let `S` be a path-connected set
 in a topological space `X`, and `g : ℝ × ℝ → X` a map that is continuous on an open set `V`
 containing the two ends `{±1} × [-1, 1]` of the square `[-1, 1]²` and sends `V` into `S`. Then
@@ -74,42 +119,16 @@ theorem IsPathConnected.exists_continuous_eventuallyEq_nhdsSet_ends {X : Type*}
   have hb : 0 < b := by linarith
   have hW (p : ℝ × ℝ) (h1 : b ≤ |p.1|) (h2 : |p.1| ≤ r) (h3 : |p.2| ≤ r) : p ∈ V :=
     hεV (mem_thickening_ends hδ0 (min_le_left _ _) (hb_def ▸ h1) (hr_def ▸ h2) (hr_def ▸ h3))
-  -- Clamping to `[-r, r]`, and a cut-off `μ` that is `0` for `|s| ≤ b` and `1` for `|s| ≥ b + δ`.
-  let c : ℝ → ℝ := fun x ↦ max (-r) (min r x)
-  have hc : Continuous c := by fun_prop
-  have hc_abs (x : ℝ) : |c x| ≤ r :=
-    abs_le.2 ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
-  have hc_eq {x : ℝ} (hx : |x| ≤ r) : c x = x := by
-    rw [abs_le] at hx; simp [c, hx.1, hx.2]
-  have hc_ge {x : ℝ} (hx : b ≤ |x|) : b ≤ |c x| := by
-    rcases le_total |x| r with h | h
-    · rwa [hc_eq h]
-    · rcases le_total 0 x with h0 | h0
-      · rw [abs_of_nonneg h0] at h
-        simp only [c, min_eq_left h, max_eq_right (by linarith : -r ≤ r)]
-        rw [abs_of_pos (by linarith)]; linarith
-      · rw [abs_of_nonpos h0] at h
-        simp only [c, min_eq_right (by linarith : x ≤ r), max_eq_left (by linarith : x ≤ -r)]
-        rw [abs_neg, abs_of_pos (by linarith)]; linarith
-  let μ : ℝ → ℝ := fun s ↦ max 0 (min 1 ((|s| - b) / δ))
-  have hμ : Continuous μ := by fun_prop
-  have hμ_abs (s : ℝ) : |μ s| ≤ 1 :=
-    abs_le.2 ⟨by linarith [le_max_left 0 (min 1 ((|s| - b) / δ))],
-      max_le (by norm_num) (min_le_left _ _)⟩
-  let ψ : ℝ × ℝ → ℝ × ℝ := fun p ↦ (c p.1, μ (c p.1) * c p.2)
-  have hψ : Continuous ψ := by fun_prop
-  have hψV {p : ℝ × ℝ} (hp : b ≤ |p.1|) : ψ p ∈ V := by
-    refine hW _ (hc_ge hp) (hc_abs _) ?_
-    rw [abs_mul]
-    nlinarith [hμ_abs (c p.1), hc_abs p.2, abs_nonneg (μ (c p.1)), abs_nonneg (c p.2)]
+  obtain ⟨ψ, hψ, hψW, hψb, hψid⟩ := exists_retraction_strips hb.le hδ0 (by linarith : b + δ ≤ r)
+  have hψV {p : ℝ × ℝ} (hp : b ≤ |p.1|) : ψ p ∈ V :=
+    have h := hψW p hp
+    hW _ h.1 h.2.1 h.2.2
   -- A path in `S` joining the values at `(-b, 0)` and `(b, 0)`.
   have hm (s : ℝ) (hs : |s| = b) : g (s, 0) ∈ S :=
     hgS (hW _ hs.ge (by rw [hs]; linarith) (by simp; linarith))
   have hbb : |b| = b := abs_of_pos hb
   let p := (hS.joinedIn _ (hm (-b) (by rw [abs_neg, hbb])) _ (hm b hbb)).somePath
-  have hp_mem (t : ℝ) : p.extend t ∈ S := by
-    obtain ⟨u, hu⟩ : p.extend t ∈ range p := p.extend_range ▸ mem_range_self t
-    exact hu ▸ JoinedIn.somePath_mem _ u
+  have hp_mem : ∀ t, p.extend t ∈ S := p.forall_extend_iff.2 (JoinedIn.somePath_mem _)
   -- The continuous family: the path in the middle, `g ∘ ψ` on the two sides.
   let γf : ℝ × ℝ → X := fun x ↦
     if |x.1| ≤ b then p.extend ((x.1 / b + 1) / 2) else g (ψ x)
@@ -117,19 +136,14 @@ theorem IsPathConnected.exists_continuous_eventuallyEq_nhdsSet_ends {X : Type*}
     refine continuous_if_le (continuous_abs.comp continuous_fst) continuous_const
       (p.extend.continuous.comp (by fun_prop)).continuousOn
       (hg.comp hψ.continuousOn fun x hx ↦ hψV hx) fun x hx ↦ ?_
-    have hψx : ψ x = (x.1, 0) := by
-      have h1 : c x.1 = x.1 := hc_eq (by rw [hx]; linarith)
-      have h2 : μ x.1 = 0 := by simp [μ, hx]
-      simp [ψ, h1, h2]
-    rw [hψx]
+    rw [hψb x hx]
     rcases (abs_eq hb.le).1 hx with h | h
     · rw [h, div_self hb.ne']
       norm_num
     · rw [h, neg_div, div_self hb.ne']
       norm_num
   refine ⟨⟨γf, hγf⟩, fun x ↦ ?_, ?_⟩
-  · change γf x ∈ S
-    simp only [γf]
+  · simp only [ContinuousMap.coe_mk, γf]
     split_ifs with h
     · exact hp_mem _
     · exact hgS (hψV (not_le.1 h).le)
@@ -148,17 +162,8 @@ theorem IsPathConnected.exists_continuous_eventuallyEq_nhdsSet_ends {X : Type*}
       show |x.2| < r by linarith⟩
   filter_upwards [hUo.mem_nhdsSet.2 hQU] with x hx
   have h1 : 1 - δ < |x.1| := hx.1.1
-  have h2 : |x.1| < r := hx.1.2
-  have h3 : |x.2| < r := hx.2
-  change γf x = g x
-  have hψx : ψ x = x := by
-    have e1 : c x.1 = x.1 := hc_eq h2.le
-    have e2 : c x.2 = x.2 := hc_eq h3.le
-    have e3 : μ x.1 = 1 := by
-      have : 1 ≤ (|x.1| - b) / δ := by rw [le_div_iff₀ hδ0]; linarith
-      simp [μ, this]
-    simp [ψ, e1, e2, e3]
   have hn : ¬ |x.1| ≤ b := by intro h; linarith
-  simp only [γf, hn, ↓reduceIte, hψx]
+  simp only [ContinuousMap.coe_mk, γf, hn, ↓reduceIte,
+    hψid x (by linarith) hx.1.2.le hx.2.le]
 
 end
