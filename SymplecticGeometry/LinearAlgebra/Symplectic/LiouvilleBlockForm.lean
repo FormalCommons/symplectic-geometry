@@ -51,8 +51,8 @@ Darboux basis on `(x₂, y₂)`, the form `ω` becomes `stdForm` and `A` becomes
   eigenvalues of `C` have negative real part and `B ∈ sp` has all eigenvalues of real part in
   `(-½, ½)`.
 * `SymplecticGeometry.hyperbolicLiouvilleMatrices k m`: the set of real matrices `M` whose map on
-  `StdSpace (Fin k ⊕ Fin m)` is such a field of `stdForm`, with spectral subspace of dimension `k`
-  for real part `< 0`.
+  `StdSpace (Fin k ⊕ Fin m)` lies in `TauCeti.SymplecticForm.hyperbolicLiouvilleEnds k` of
+  `stdForm`: such a field, with spectral subspace of dimension `k` for real part `< 0`.
 * `SymplecticGeometry.exists_mem_symplecticGroup_inv_mul_mul_eq_symplecticSum`: the block form for
   a matrix `M` of that set, with the conjugating matrix in `Matrix.symplecticGroup`
   (`mem_symplecticGroup_iff_isSymplectomorphism`). The middle part has dimension `2 m` because the
@@ -64,7 +64,8 @@ Darboux basis on `(x₂, y₂)`, the form `ω` becomes `stdForm` and `A` becomes
   and `(1 / 2) • 1 + B` have all eigenvalues of positive real part, and none of the three blocks
   has an eigenvalue on the imaginary axis.
 * `SymplecticGeometry.mul_mul_inv_mem_hyperbolicLiouvilleMatrices`: the set is invariant under
-  conjugation by `Matrix.symplecticGroup`.
+  conjugation by `Matrix.symplecticGroup`, by
+  `TauCeti.SymplecticForm.IsSymplectomorphism.conj_mem_hyperbolicLiouvilleEnds`.
 * `SymplecticGeometry.isPathConnected_hyperbolicLiouvilleMatrices`: the set is path-connected.
   A path in `Matrix.symplecticGroup` from `1` to the conjugating matrix (Tau Ceti's
   `Matrix.isPathConnected_symplecticGroup`) joins a matrix to its block form
@@ -299,27 +300,21 @@ theorem exists_isSymplectomorphism_conj_eq_symplecticSum
   simp [h₁, h₃, A₁, A₂, A₃, LinearEquiv.conj_apply_apply]
 
 /-- The hyperbolic linear Liouville matrices of index `k` on `StdSpace (Fin k ⊕ Fin m)`: the real
-matrices `M` whose map `A` on `StdSpace (Fin k ⊕ Fin m)` has `A - ½ • 1` in the symplectic Lie
-algebra of `stdForm`, has no eigenvalue on the imaginary axis (no `v, w`, not both zero, with
+matrices whose map on `StdSpace (Fin k ⊕ Fin m)` lies in
+`(stdForm (Fin k ⊕ Fin m)).hyperbolicLiouvilleEnds k`, that is, has `A - ½ • 1` in the symplectic
+Lie algebra of `stdForm`, has no eigenvalue on the imaginary axis (no `v, w`, not both zero, with
 `A v = -b • w` and `A w = b • v`), and has a spectral subspace of dimension `k` for real
 part `< 0`. -/
 def hyperbolicLiouvilleMatrices (k m : ℕ) :
     Set (Matrix ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ℝ) :=
-  {M | toEuclideanLin M - (1 / 2 : ℝ) • 1 ∈
-      skewAdjointLieSubalgebra (stdForm (Fin k ⊕ Fin m)).toBilinForm ∧
-    (∀ (b : ℝ) (v w : StdSpace (Fin k ⊕ Fin m)),
-      toEuclideanLin M v = -b • w → toEuclideanLin M w = b • v → v = 0 ∧ w = 0) ∧
-    finrank ℝ (Module.End.spectralSubspace (toEuclideanLin M) {z | z.re < 0}) = k}
+  {M | toEuclideanLin M ∈ (stdForm (Fin k ⊕ Fin m)).hyperbolicLiouvilleEnds k}
 
-/-- Membership in `hyperbolicLiouvilleMatrices k m`, unfolded. -/
+/-- A matrix lies in `hyperbolicLiouvilleMatrices k m` if and only if its map on
+`StdSpace (Fin k ⊕ Fin m)` lies in `(stdForm (Fin k ⊕ Fin m)).hyperbolicLiouvilleEnds k`. -/
 theorem mem_hyperbolicLiouvilleMatrices_iff {k m : ℕ}
     {M : Matrix ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ℝ} :
     M ∈ hyperbolicLiouvilleMatrices k m ↔
-      toEuclideanLin M - (1 / 2 : ℝ) • 1 ∈
-        skewAdjointLieSubalgebra (stdForm (Fin k ⊕ Fin m)).toBilinForm ∧
-      (∀ (b : ℝ) (v w : StdSpace (Fin k ⊕ Fin m)),
-        toEuclideanLin M v = -b • w → toEuclideanLin M w = b • v → v = 0 ∧ w = 0) ∧
-      finrank ℝ (Module.End.spectralSubspace (toEuclideanLin M) {z | z.re < 0}) = k :=
+      toEuclideanLin M ∈ (stdForm (Fin k ⊕ Fin m)).hyperbolicLiouvilleEnds k :=
   Iff.rfl
 
 /-- **Block form of a hyperbolic linear Liouville matrix.** Let `M` lie in
@@ -338,7 +333,8 @@ theorem exists_mem_symplecticGroup_inv_mul_mul_eq_symplecticSum {k m : ℕ}
       B ∈ LieAlgebra.Symplectic.sp (Fin m) ℝ ∧
       Module.End.spectralSubspace (toLin' B) {z | z.re ∈ Set.Ioo (-1 / 2) (1 / 2)} = ⊤ ∧
       S⁻¹ * M * S = symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2 : ℝ) • 1 + B) := by
-  obtain ⟨hskew, hhyp, hk⟩ := mem_hyperbolicLiouvilleMatrices_iff.1 hM
+  obtain ⟨hskew, hhyp, hk⟩ :=
+    SymplecticForm.mem_hyperbolicLiouvilleEnds_iff.1 (mem_hyperbolicLiouvilleMatrices_iff.1 hM)
   obtain ⟨m', hm'⟩ := (SymplecticForm.isSymplectic_spectralSubspace_re_mem_Ioo hskew).even_finrank
   obtain ⟨Φ, C, B, hΦ, hC, hB, hBspec, hconj⟩ :=
     exists_isSymplectomorphism_conj_eq_symplecticSum hskew hhyp hk (m := m') (by omega)
@@ -439,7 +435,8 @@ theorem symplecticSum_mem_hyperbolicLiouvilleMatrices {k m : ℕ} {C : Matrix (F
     rw [spectralSubspace_toEuclideanLin_symplecticSum,
       spectralSubspace_toEuclideanLin_fromBlocks_zero_zero, End.spectralSubspace_toEuclideanLin,
       h₁ T hT, h₂ T hT, Submodule.map_bot]
-  refine ⟨?_, ?_, ?_⟩
+  refine mem_hyperbolicLiouvilleMatrices_iff.2 (SymplecticForm.mem_hyperbolicLiouvilleEnds_iff.2
+    ⟨?_, ?_, ?_⟩)
   · /- `M - ½ • 1` is the symplectic direct sum of `fromBlocks D 0 0 (-Dᵀ)`, `D = C - ½ • 1`,
     and `B`. -/
     have hM : symplecticSum (fromBlocks C 0 0 (1 - Cᵀ)) ((1 / 2 : ℝ) • 1 + B) - (1 / 2 : ℝ) • 1 =
@@ -476,7 +473,6 @@ theorem mul_mul_inv_mem_hyperbolicLiouvilleMatrices {k m : ℕ}
     {M S : Matrix ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ((Fin k ⊕ Fin m) ⊕ (Fin k ⊕ Fin m)) ℝ}
     (hM : M ∈ hyperbolicLiouvilleMatrices k m) (hS : S ∈ symplecticGroup (Fin k ⊕ Fin m) ℝ) :
     S * M * S⁻¹ ∈ hyperbolicLiouvilleMatrices k m := by
-  obtain ⟨hskew, hhyp, hk⟩ := hM
   let Φ := (S.toEuclideanCLE (SymplecticGroup.symplectic_det hS).ne_zero).toLinearEquiv
   have hΦ : (stdForm (Fin k ⊕ Fin m)).IsSymplectomorphism (stdForm (Fin k ⊕ Fin m)) Φ :=
     (mem_symplecticGroup_iff_isSymplectomorphism Φ).1
@@ -485,9 +481,7 @@ theorem mul_mul_inv_mem_hyperbolicLiouvilleMatrices {k m : ℕ}
     refine LinearMap.ext fun v => ?_
     simp [Φ, LinearEquiv.conj_apply_apply]
   rw [mem_hyperbolicLiouvilleMatrices_iff, hconj]
-  exact ⟨hΦ.conj_sub_smul_one_mem_skewAdjointLieSubalgebra hskew,
-    Φ.eq_zero_of_conj_apply_eq_neg_smul_of_conj_apply_eq_smul hhyp,
-    by rw [Module.End.spectralSubspace_conj, LinearEquiv.finrank_map_eq, hk]⟩
+  exact hΦ.conj_mem_hyperbolicLiouvilleEnds (mem_hyperbolicLiouvilleMatrices_iff.1 hM)
 
 /-- The straight segment from a block-form matrix to the one with `C = -1` and `B = 0` stays in
 `hyperbolicLiouvilleMatrices k m`: if all eigenvalues of `C` have negative real part and
