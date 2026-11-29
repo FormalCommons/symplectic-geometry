@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Profile
 
 /-!
 # The cylinder leaves at their crossing
@@ -34,6 +36,20 @@ leaves with `R_a u - a ≤ R_T + w_R`. They are stated for real numbers, the val
 * `SymplecticGeometry.mul_sub_le_div_two_of_le`: the margin
   `s₀ (R_x - R_p u) ≤ (R_x - 3 R_q) / 2`, which compares the profile `P_u` with `Q` before `R_x`.
 
+Before `R_x`, the curve `q u` of a leaf `u ≥ u_V`, where the step `V u` vanishes, is
+`c u + P_u`. Here `P` is the bend profile, which vanishes on `(-∞, 0]` and has slope at most `s₀`,
+and `S` vanishes on `(-∞, 0]`. The general bounds on `P_u` that this uses, among them the
+comparison `cylinderProfile_le_of_le` with `Q`, are in `CylinderLeaves/Profile.lean`.
+
+* `SymplecticGeometry.cylinderProfile_le_of_le_div`: `P_u ≤ Q` up to `R_x`, as `R_x ≤ C_L` and
+  `C_L ≤ R_s u` (which `le_smoothedMax_left` gives for `R_s u = smoothedMax w C_L (R_p u + d)`).
+  `SymplecticGeometry.eventually_cylinderProfile_le_of_lt_div`: the same near each `R < R_x`, as
+  the criterion over `R` needs (`isConvexShapeOverRAt_cylinderCurve_iff_add_right`).
+* `SymplecticGeometry.cylinderProfile_nonneg_of_le_div`: `0 ≤ P_u R` for `R ≤ R_x`, when `P` is
+  nonnegative.
+* `SymplecticGeometry.cylinderCurve_eq_add_of_le_div`: `q u R = c u + P_u R` for `R ≤ R_x`, by
+  `cylinderCurve_eq_add_right`.
+
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
 
@@ -45,7 +61,7 @@ the book has no counterpart of this step.
 
 public section
 
-open Set
+open Set Filter Topology
 
 namespace SymplecticGeometry
 
@@ -96,6 +112,73 @@ theorem mul_sub_le_div_two_of_le (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a) (ha : a 
   rw [div_eq_mul_inv]
   norm_num
   linarith
+
+/-! ### The curve before `R_x` -/
+
+/-- **The profile below `Q` before `R_x`.** For `0 ≤ r₀`, `0 ≤ a ≤ δ`, `w_R ≤ δ / 100` and
+`R_p ∈ [40 (r₀ + 2 δ), 40 (r₀ + 2 δ) + 2 w_R]`, let `P` be differentiable, vanish on `(-∞, 0]`,
+and have monotone slope equal to `7 / 4` on `[a, ∞)`, let `S` vanish on `(-∞, 0]`, and let `Q` be
+nonnegative with `(x - 3 (8 (r₀ + 2 δ))) / 2 ≤ Q x`. If `48 (r₀ + 2 δ) ≤ R_s`, then
+`P (R - R_p) + S (R - R_s) ≤ Q R` for every `R ≤ R_x`, where
+`R_x = (7 / 4 (R_p + a) + r₀ + 2 δ) / (7 / 4 - 1 / 8)`. -/
+theorem cylinderProfile_le_of_le_div {P S Q : ℝ → ℝ} {R_s R : ℝ} (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a)
+    (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
+    (hR_p : R_p ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
+    (hP : Differentiable ℝ P) (hP0 : EqOn P 0 (Iic 0)) (hdP : Monotone (deriv P))
+    (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (hS : EqOn S 0 (Iic 0))
+    (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
+    (hRs : 48 * (r₀ + 2 * δ) ≤ R_s)
+    (hR : R ≤ (7 / 4 * (R_p + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) :
+    P (R - R_p) + S (R - R_s) ≤ Q R :=
+  cylinderProfile_le_of_le hP hP0
+    (fun x ↦ (hdP (le_max_left x a)).trans_eq (hdPa (mem_Ici.2 (le_max_right x a))))
+    (by norm_num) hS hQ hQ0 (by linarith [mul_sub_le_div_two_of_le hr₀ ha₀ ha hR_p.1]) hR
+    (hR.trans ((div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p).2.trans hRs))
+
+/-- **The profile below `Q` near each radius before `R_x`.** Under the hypotheses of
+`cylinderProfile_le_of_le_div`, for `R < R_x` the bound `P (R' - R_p) + S (R' - R_s) ≤ Q R'`
+holds for every `R'` near `R`. -/
+theorem eventually_cylinderProfile_le_of_lt_div {P S Q : ℝ → ℝ} {R_s R : ℝ} (hr₀ : 0 ≤ r₀)
+    (ha₀ : 0 ≤ a) (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
+    (hR_p : R_p ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
+    (hP : Differentiable ℝ P) (hP0 : EqOn P 0 (Iic 0)) (hdP : Monotone (deriv P))
+    (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (hS : EqOn S 0 (Iic 0))
+    (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
+    (hRs : 48 * (r₀ + 2 * δ) ≤ R_s)
+    (hR : R < (7 / 4 * (R_p + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) :
+    ∀ᶠ R' in 𝓝 R, P (R' - R_p) + S (R' - R_s) ≤ Q R' := by
+  filter_upwards [Iio_mem_nhds hR] with R' hR'
+  exact cylinderProfile_le_of_le_div hr₀ ha₀ ha hw_R hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs hR'.le
+
+/-- **The profile is nonnegative before `R_x`.** For `0 ≤ r₀`, `0 ≤ a ≤ δ`, `w_R ≤ δ / 100` and
+`R_p ∈ [40 (r₀ + 2 δ), 40 (r₀ + 2 δ) + 2 w_R]`, let `P` be nonnegative and let `S` vanish on
+`(-∞, 0]`. If `48 (r₀ + 2 δ) ≤ R_s`, then `0 ≤ P (R - R_p) + S (R - R_s)` for every `R ≤ R_x`,
+where `R_x = (7 / 4 (R_p + a) + r₀ + 2 δ) / (7 / 4 - 1 / 8)`. -/
+theorem cylinderProfile_nonneg_of_le_div {P S : ℝ → ℝ} {R_s R : ℝ} (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a)
+    (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
+    (hR_p : R_p ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
+    (hP : ∀ x, 0 ≤ P x) (hS : EqOn S 0 (Iic 0)) (hRs : 48 * (r₀ + 2 * δ) ≤ R_s)
+    (hR : R ≤ (7 / 4 * (R_p + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) :
+    0 ≤ P (R - R_p) + S (R - R_s) :=
+  cylinderProfile_nonneg_of_le hP hS
+    (hR.trans ((div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p).2.trans hRs))
+
+/-- **The curve before `R_x`.** Where the step `V u` vanishes, under the hypotheses of
+`cylinderProfile_le_of_le_div` for `R_p u` and `R_s u`, the curve with the profile
+`P_u R = P (R - R_p u) + S (R - R_s u)` is `c u + P_u R` at every `R ≤ R_x`, where
+`R_x = (7 / 4 (R_p u + a) + r₀ + 2 δ) / (7 / 4 - 1 / 8)`. -/
+theorem cylinderCurve_eq_add_of_le_div {w_Q : ℝ} (hw_Q : 0 < w_Q) {c V Q P S R_p R_s : ℝ → ℝ}
+    {u R : ℝ} (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a) (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
+    (hR_p : R_p u ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
+    (hP : Differentiable ℝ P) (hP0 : EqOn P 0 (Iic 0)) (hdP : Monotone (deriv P))
+    (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (hS : EqOn S 0 (Iic 0))
+    (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
+    (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u) (hV : V u = 0)
+    (hR : R ≤ (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) :
+    cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R =
+      c u + (P (R - R_p u) + S (R - R_s u)) :=
+  cylinderCurve_eq_add_right hw_Q c hV
+    (cylinderProfile_le_of_le_div hr₀ ha₀ ha hw_R hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs hR)
 
 end SymplecticGeometry
 
