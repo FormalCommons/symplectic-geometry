@@ -146,9 +146,9 @@ vanishes on loops that bound a smooth disc in `U`
 the same way.
 
 `transgressionHom_mem_fluxGroup_iff` writes a class of `H₁(U; ℤ)` as the Hurewicz class of a
-smooth loop in `U` (`FundamentalGroup.exists_contMDiff_periodic_rep` on the manifold `U`), and
-then combines `TauCeti.IsEhresmannConnection.loopTransgression_mk_mem_fluxGroup_iff` with
-`TauCeti.IsEhresmannConnection.holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero`.
+smooth loop in `U` (`TauCeti.HurewiczOne.exists_contMDiff_periodic_loopClass_eq` on the manifold
+`U`), and then applies
+`TauCeti.IsEhresmannConnection.loopTransgression_mk_mem_fluxGroup_iff_mem_ker` to that loop.
 `forall_loopTransgression_mem_fluxGroup_iff_transgressionHom_skeleton` takes a closed `τ` in the
 class `a` (`TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_map_eq`); both sides then say
 that the flux homomorphism of its connection vanishes on torsion, the left side by

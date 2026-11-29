@@ -80,13 +80,12 @@ concludes. The symplectic step is `TauCeti.IsEhresmannConnection.isSymplectic_ad
 of `Fibration/Connection.lean`, which the shift uses too. This route needs no triangulation of
 the base, unlike the proof of [McDuffSalamon2017]; `τ'` need not be closed.
 
-For the equivalence with vanishing on torsion, whether the loop transgression of `[τ]` along `γ`
-lies in `Γ_σ` does not depend on the trivialization, and it does exactly when the holonomy flux
-of `γ` vanishes (`TauCeti.IsEhresmannConnection.loopTransgression_mk_mem_fluxGroup_iff`). That
-happens exactly when the flux homomorphism at `b₀` vanishes on the class of `γ`
-(`TauCeti.IsEhresmannConnection.holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero`),
-and every class of `H₁(B; ℤ)` is the Hurewicz class of a smooth loop at `b₀`
-(`FundamentalGroup.exists_contMDiff_periodic_rep`). It needs no compact base.
+For the equivalence with vanishing on torsion, the loop transgression of `[τ]` along a smooth
+loop `γ` lies in `Γ_σ`, for any symplectic trivialization along `γ`, exactly when the flux
+homomorphism at `b₀` vanishes on the class of `γ`
+(`TauCeti.IsEhresmannConnection.loopTransgression_mk_mem_fluxGroup_iff_mem_ker`), and every class
+of `H₁(B; ℤ)` is the Hurewicz class of a smooth loop at `b₀`
+(`TauCeti.HurewiczOne.exists_contMDiff_periodic_loopClass_eq`). It needs no compact base.
 
 Then a homomorphism that lifts to the torsion-free group `H¹_dR(F)` vanishes on torsion classes
 (`AddMonoidHom.torsion_le_ker_of_lift`), which gives the result after it. Its converse starts
