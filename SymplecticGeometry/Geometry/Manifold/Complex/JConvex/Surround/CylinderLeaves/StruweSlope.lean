@@ -19,9 +19,9 @@ A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). The le
 the continuation of the top leaf past `u = 1` and the smoothing of
 `exists_smoothed_gluedLeafFamily`:
 
-* `SymplecticGeometry.one_div_sqrt_log_sub_le_deriv_gluedLeafFamily`: each leaf `u ≥ -64 δ²` of
-  the glued family has slope at least `1 / √(log (r / δ)) - max (u - 1) 0 / (16 δ²)` on
-  `(δ, 3 δ]`, by `abs_deriv_leafContinuation_sub_le` for `u > 1`.
+* `SymplecticGeometry.sub_le_deriv_gluedLeafFamily`: if the leaves `ℓ ∈ [-8 δ, 1]` of `χ` have
+  slope at least `m` at `r > δ`, then each leaf `u ≥ -64 δ²` of the glued family has slope at
+  least `m - max (u - 1) 0 / (16 δ²)` at `r`, by `abs_deriv_leafContinuation_sub_le` for `u > 1`.
 * `SymplecticGeometry.fourteen_div_fifteen_le_deriv_of_eq_gluedLeafFamily`: a family `ψ` with
   the clauses of `exists_smoothed_gluedLeafFamily` on a rectangle `[u₃, u₄] × [r₁, r₂]`, for a
   smoothing loss `ε ≤ 1 / 100`, `u₄ ≤ u₂ ≤ 1 + δ² / 64` and `3 δ ≤ r₂`, has slope at least
@@ -49,28 +49,26 @@ namespace SymplecticGeometry
 
 variable {χ ψ : ℝ → ℝ → ℝ} {δ : ℝ}
 
-/-- **The Struwe slope of the glued family.** Let `δ > 0`, let the top leaf `χ 1` be
-differentiable on `(δ, ∞)`, and let every leaf `ℓ ∈ [-8 δ, 1]` of `χ` have slope at least
-`1 / √(log (r / δ))` at every `r ∈ (δ, 3 δ]`. Then for `u ≥ -64 δ²` and `r ∈ (δ, 3 δ]`, the leaf
-`u` of the glued family has slope at least `1 / √(log (r / δ)) - max (u - 1) 0 / (16 δ²)` at `r`. -/
-theorem one_div_sqrt_log_sub_le_deriv_gluedLeafFamily (hδ : 0 < δ)
-    (hd : DifferentiableOn ℝ (χ 1) (Ioi δ))
-    (hS : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r ∈ Ioc δ (3 * δ), 1 / √(log (r / δ)) ≤ deriv (χ ℓ) r)
-    {u r : ℝ} (hu : -64 * δ ^ 2 ≤ u) (hr : r ∈ Ioc δ (3 * δ)) :
-    1 / √(log (r / δ)) - max (u - 1) 0 / (16 * δ ^ 2) ≤ deriv (gluedLeafFamily χ u) r := by
+/-- **A slope bound passes to the glued family.** Let `0 < δ < r`, let the top leaf `χ 1` be
+differentiable at `r`, and let every leaf `ℓ ∈ [-8 δ, 1]` of `χ` have slope at least `m` at `r`.
+Then for `u ≥ -64 δ²`, the leaf `u` of the glued family has slope at least
+`m - max (u - 1) 0 / (16 δ²)` at `r`. -/
+theorem sub_le_deriv_gluedLeafFamily {m u r : ℝ} (hδ : 0 < δ) (hr : δ < r)
+    (hd : DifferentiableAt ℝ (χ 1) r) (hS : ∀ ℓ ∈ Icc (-8 * δ) 1, m ≤ deriv (χ ℓ) r)
+    (hu : -64 * δ ^ 2 ≤ u) :
+    m - max (u - 1) 0 / (16 * δ ^ 2) ≤ deriv (gluedLeafFamily χ u) r := by
   have hloss : 0 ≤ max (u - 1) 0 / (16 * δ ^ 2) := by positivity
   rcases le_or_gt u 1 with h | h
   · rw [gluedLeafFamily_of_le_one h]
-    linarith [hS _ (signedSqrt_mem_Icc_neg_eight_mul hδ.le ⟨hu, h⟩) r hr]
+    linarith [hS _ (signedSqrt_mem_Icc_neg_eight_mul hδ.le ⟨hu, h⟩)]
   · rw [gluedLeafFamily_of_one_le h.le, max_eq_left (sub_nonneg.2 h.le)]
-    have hr₀ : 0 < r := hδ.trans hr.1
-    have hc := abs_le.1 (abs_deriv_leafContinuation_sub_le
-      (hd.differentiableAt (Ioi_mem_nhds hr.1)) hr₀ (zero_le_one.trans h.le))
+    have hc := abs_le.1 (abs_deriv_leafContinuation_sub_le hd (hδ.trans hr)
+      (zero_le_one.trans h.le))
     rw [abs_of_pos (sub_pos.2 h)] at hc
     -- The loss `(u - 1) / (16 r²)` is at most `(u - 1) / (16 δ²)`, as `δ < r`.
     have hle : (u - 1) / (16 * r ^ 2) ≤ (u - 1) / (16 * δ ^ 2) :=
-      div_le_div_of_nonneg_left (sub_nonneg.2 h.le) (by positivity) (by nlinarith [hr.1])
-    linarith [hc.1, hS 1 ⟨by linarith, le_rfl⟩ r hr]
+      div_le_div_of_nonneg_left (sub_nonneg.2 h.le) (by positivity) (by nlinarith [hr])
+    linarith [hc.1, hS 1 ⟨by linarith, le_rfl⟩]
 
 /-- **The smoothed leaves have slope at least `14 / 15` up to `3 δ`.** Let `δ > 0`, let `χ 1` be
 differentiable on `(δ, ∞)`, and let every leaf `ℓ ∈ [-8 δ, 1]` of `χ` have slope at least
@@ -103,7 +101,8 @@ theorem fourteen_div_fifteen_le_deriv_of_eq_gluedLeafFamily {u₂ u₃ u₃' u�
       rw [div_le_iff₀ (by positivity)]
       have : max (u' - 1) 0 ≤ δ ^ 2 / 64 := max_le (by linarith [hu'.2]) (by positivity)
       linarith
-    linarith [one_div_sqrt_log_sub_le_deriv_gluedLeafFamily hδ hd hS hu'.1 hr',
+    linarith [sub_le_deriv_gluedLeafFamily hδ hr'.1 (hd.differentiableAt (Ioi_mem_nhds hr'.1))
+      (fun ℓ hℓ ↦ hS ℓ hℓ r' hr') hu'.1,
       twenty_div_twenty_one_le_one_div_sqrt_log_div hδ hr'.1 hr'.2]
   rcases hx with ⟨hu, hr⟩ | ⟨hu, hr⟩
   · rw [hkeep u hu.2]
