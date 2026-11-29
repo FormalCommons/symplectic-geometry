@@ -278,22 +278,17 @@ theorem IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPar
     IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zero D hg hJ hα hρ₀ hη
       one_pos hs ht
   obtain ⟨ρc, hρc, hρc₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
-  have hsqrt : Filter.Tendsto (fun k : ℕ ↦ √(k : ℝ)) Filter.atTop Filter.atTop :=
-    Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
   have h2 : √2 ≤ 2 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
   refine ⟨r / 4, by positivity, ?_⟩
-  filter_upwards [hU, hsqrt.eventually_ge_atTop (r / ρc), Filter.eventually_ge_atTop k₀,
+  filter_upwards [hU, Real.eventually_lt_mul_sqrt r hρc, Filter.eventually_ge_atTop k₀,
     ((D.isAsymptoticallyHolomorphic_def s).1 hs).1, Filter.eventually_ne_atTop 0]
     with k hUk hsqk hk₀ hsk hk0 a b ha hb hab
   by_contra hlt
   rw [not_le] at hlt
   -- `b` lies in the image of the ball of radius `r` of the chart centred at `a`.
   have hR : 2 * (r / 4) ≤ (√2)⁻¹ * (ρc * √k) := by
-    have h1 : r ≤ ρc * √k := by
-      rw [mul_comm]
-      exact (div_le_iff₀ hρc).1 hsqk
     have h3 : (2 : ℝ)⁻¹ ≤ (√2)⁻¹ := inv_anti₀ (by positivity) h2
-    nlinarith
+    nlinarith [hsqk.le]
   obtain ⟨z, hz, rfl⟩ := D.exists_norm_lt_symm_eq_of_rescaledEDist_lt hg hρc₀ hk₀ a
     (hcmp hk₀ a) hR
     (by rwa [← ofReal_rescaledDist, ENNReal.ofReal_lt_ofReal_iff (by positivity)])
@@ -368,9 +363,9 @@ theorem IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart :
   refine ⟨ρ₁, hρ₁, fun ρ hρ ↦ ?_⟩
   filter_upwards [hsep,
     IsUniformlyTransverseDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart D hg hJ hα
-      hρ₀ hη hκ hs ht hρ, Filter.eventually_ge_atTop (max k₀ 1)]
-    with k hsepk hnear hk
-  exact ⟨D.finite_of_le_rescaledDist hg hρ₀ (by positivity) hk fun a ha b hb hab ↦
+      hρ₀ hη hκ hs ht hρ]
+    with k hsepk hnear
+  exact ⟨D.finite_of_le_rescaledDist hg hρ₀ (by positivity) fun a ha b hb hab ↦
     hsepk a b ha hb hab, hsepk, hnear⟩
 
 end Lemma15
