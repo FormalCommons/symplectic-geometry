@@ -100,6 +100,20 @@ loop read on one circle of the collar, Smale's theorem in the form
 loop, and Tau Ceti's `TauCeti.curveConcat` joins the two homotopies. Both rest at their common
 end near the junction, so the concatenation stays smooth (`ContMDiffOn.curveConcat`).
 
+With these, an oriented $S^2$-bundle over a compact oriented surface is clutched by rotation
+loops (`SymplecticGeometry.exists_rotationClutching`). Take the discs and the trivialization `e₀`
+over their complement above. Each boundary circle misses the open discs, so a collar
+`1 - δ < ‖z‖ < 1` of each disc lies in the base set of `e₀`, as well as in that of the chart `e₁`
+of `A` around the closed disc. There the coordinate change `g` from `e₀` to `e₁` is homotopic to
+`g₀ * rotationLoop ε`. The cut-off `k` of that homotopy
+(`SymplecticGeometry.CoordinateDisc.exists_contMDiffOn_cutoff_homotopy`) equals
+`g₀ * rotationLoop ε * g⁻¹` near the outer edge of the collar, so twisting `e₁` by `g₀⁻¹ * k`
+(`SymplecticGeometry.exists_trivialization_twist`) makes the coordinate change from `e₀` the
+rotation loop there
+(`SymplecticGeometry.CoordinateDisc.exists_trivialization_coordChange_eq_rotationLoop`).
+No disc needs to be rescaled: the collars where the coordinate changes are rotations lie inside
+the open discs.
+
 ## Main results
 
 * `SymplecticGeometry.exists_trivialization_sublevel_diff`: the band step.
@@ -114,6 +128,11 @@ end near the junction, so the concatenation stays smooth (`ContMDiffOn.curveConc
   their open discs.
 * `SymplecticGeometry.CoordinateDisc.exists_contMDiffOn_homotopy_mul_rotationLoop`: a clutching
   map on a collar is smoothly homotopic to a translated rotation loop.
+* `SymplecticGeometry.CoordinateDisc.exists_trivialization_coordChange_eq_rotationLoop`: a
+  trivialization over a disc whose coordinate change with a given one is a rotation loop near
+  the edge of the disc.
+* `SymplecticGeometry.exists_rotationClutching`: an oriented $S^2$-bundle over a compact oriented
+  surface is glued from products by rotation loops along the edges of finitely many discs.
 
 ## References
 
@@ -726,9 +745,9 @@ smooth coordinate disc of `B` with a smooth coordinate on its range, and let `0 
 Let `e₀` and `e₁` be trivializations of `p`, smooth with smooth inverses and with coordinate
 changes with the charts of `A` in `diffPlus`, such that the base set of `e₀` contains the image
 of the annulus `a < ‖z‖ < 1` and that of `e₁` contains the open disc of `φ`. Then for `ε = 0` or
-`ε = 1` there is a trivialization `e` over the open disc of `φ`, with the same properties, whose
-coordinate change with `e₀` over each point `x` of the image of `a' < ‖z‖ < 1` in the base set of
-`e₀` is the rotation `rotationLoop ε (φ.angle x)`. -/
+`ε = 1` there is a trivialization `e` over the open disc of `φ`, with the same properties, such
+that over each point `x` of the image of `a' < ‖z‖ < 1` in the base set of `e₀`, the coordinate
+change from `e₀` to `e` is the rotation `rotationLoop ε (φ.angle x)`. -/
 theorem CoordinateDisc.exists_trivialization_coordChange_eq_rotationLoop {EB B : Type}
     [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB] [TopologicalSpace B]
     [T2Space B] [ChartedSpace EB B] {o : HomologicalOrientation B EB 2} {p : M → B}
