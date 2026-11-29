@@ -489,8 +489,7 @@ theorem isHamiltonian_transportDiffeotopy_glueForm
       fun p ↦ (A.trivAt b).toOpenPartialHomeomorph.symm (γ p.1, p.2)) :
     (hΦ.transportDiffeotopy hD hfp hA hγ).IsHamiltonian σ := by
   have hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ) := hH.mono
-    (SmoothForm.hamiltonianGroup_le_isotopyStabilizer.trans
-      SmoothForm.isotopyStabilizer_le_diffeomorphStabilizer)
+    SmoothForm.hamiltonianGroup_le_diffeomorphStabilizer
   refine (Diffeotopy.isHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms
     (hΦ.timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer hD hfp hA hγ
       ((SmoothTwoForm.isVerticallyClosed_glueForm hA hS hσ hρ hτ).isSymplectic hfp hA hD
@@ -540,8 +539,7 @@ theorem parallelTransportInDiffeomorph_glueForm_mem_hamiltonianGroup
       (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
       (hmaps hs) (hmaps ht) ∈ SmoothForm.hamiltonianGroup σ := by
   have hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ) := hH.mono
-    (SmoothForm.hamiltonianGroup_le_isotopyStabilizer.trans
-      SmoothForm.isotopyStabilizer_le_diffeomorphStabilizer)
+    SmoothForm.hamiltonianGroup_le_diffeomorphStabilizer
   -- The segment of `γ` from `s` to `t`, run forth and back, is a loop inside the base set.
   set h : ℝ → ℝ := fun u ↦ (1 - cos (2 * π * u)) / 2
   have hh : ContDiff ℝ ∞ h := by fun_prop

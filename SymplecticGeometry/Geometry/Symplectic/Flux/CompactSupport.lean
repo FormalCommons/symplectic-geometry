@@ -399,7 +399,7 @@ theorem mul_mul_inv_mem_compactlySupportedHamiltonianGroup {f φ : M ≃ₘ⟮J,
 instance normal_compactlySupportedHamiltonianGroup_subgroupOf_diffeomorphStabilizer :
     ((compactlySupportedHamiltonianGroup σ).subgroupOf (diffeomorphStabilizer σ)).Normal :=
   (Subgroup.normal_subgroupOf_iff (compactlySupportedHamiltonianGroup_le_hamiltonianGroup.trans
-    (hamiltonianGroup_le_isotopyStabilizer.trans isotopyStabilizer_le_diffeomorphStabilizer))).2
+    hamiltonianGroup_le_diffeomorphStabilizer)).2
     fun _ _ hφ hf ↦ mul_mul_inv_mem_compactlySupportedHamiltonianGroup hf hφ
 
 /-- On a compact manifold, every Hamiltonian diffeomorphism is compactly supported:
@@ -482,8 +482,7 @@ theorem isHamiltonian_iff_and_normal_hamiltonianGroup (hσ : σ.IsSymplectic) :
     fun _ _ _ _ hF hG hΦ ↦ hF.trans hG hΦ,
     fun _ _ hF hΦ ↦ hF.symm hΦ,
     fun _ _ _ hχ hF ↦ hF.transDiffeomorph hχ,
-    SmoothForm.hamiltonianGroup_le_isotopyStabilizer.trans
-      SmoothForm.isotopyStabilizer_le_diffeomorphStabilizer,
+    SmoothForm.hamiltonianGroup_le_diffeomorphStabilizer,
     inferInstance,
     fun _ ↦ Diffeotopy.isCompactlySupportedHamiltonian_iff_isGeneratedBy,
     fun _ _ hG hK hGK ↦ Diffeotopy.exists_isCompactlySupportedHamiltonian hσ hG hK hGK,
