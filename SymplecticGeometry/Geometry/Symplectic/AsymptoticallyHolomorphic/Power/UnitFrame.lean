@@ -37,10 +37,11 @@ this makes it the multiple `(i β(v)) • u`
 For smoothness, write `u = [σ, f]` in a local section `σ` of `P`. The local formula
 `powerConnection_apply_frame` gives `β = ⟪i f, df⟫ + k σ^* α` there
 (`SymplecticGeometry.real_inner_I_smul_powerConnection_eq_frame`); with `σ` the preferred local
-section at a point, both terms are smooth near it. Only the values of `u` near the point enter,
-so the form is smooth at every point near which `u` is smooth and has norm one
+section at a point, the second term is smooth near it, and the first is of class `C^n` where `f`
+is of class `C^(n+1)`. Only the values of `u` near the point enter, so the form is of class
+`C^n` at every point where `u` is of class `C^(n+1)` and near which `u` has norm one
 (`SymplecticGeometry.contMDiffAt_real_inner_I_smul_powerConnection`), as on the complement of
-the zeros of a section; for a unit section on the whole base it is a smooth form
+the zeros of a section; for a smooth unit section on the whole base it is a smooth form
 (`SymplecticGeometry.isSmoothForm_real_inner_I_smul_powerConnection`).
 
 The curvature of `D_k` then gives `dβ = k F_α`, for `F_α` the curvature of `α`, at each point
@@ -64,8 +65,11 @@ point. Hence a smooth section of `PowerBundle P k` with no zero makes `k F_α` e
   near `y`, `D_k u y v = (i ⟪i u y, D_k u y v⟫) • u y`.
 * `SymplecticGeometry.real_inner_I_smul_powerConnection_eq_frame`: the form `⟪i s, D_k s⟫` in a
   local frame of `P`.
+* `SymplecticGeometry.powerConnection_eq_I_mul_ofSubsingleton_smul`: the same identity, written
+  with the real one-form `⟪i u y, D_k u y ·⟫` at `y`.
 * `SymplecticGeometry.contMDiffAt_real_inner_I_smul_powerConnection`: for a connection form `α`
-  and a section `u` smooth at `x` and of norm one near `x`, `⟪i u, D_k u⟫` is smooth at `x`.
+  and a section `u` of class `C^(n+1)` at `x` and of norm one near `x`, `⟪i u, D_k u⟫` is of
+  class `C^n` at `x`.
 * `SymplecticGeometry.isSmoothForm_real_inner_I_smul_powerConnection`: for a connection form `α`
   and a smooth section `u` of norm one, `⟪i u, D_k u⟫` is a smooth one-form.
 * `SymplecticGeometry.exists_powerConnection_eq_smul_of_norm_eq_one`: for a connection form `α`
@@ -76,8 +80,8 @@ point. Hence a smooth section of `PowerBundle P k` with no zero makes `k F_α` e
 * `SymplecticGeometry.mextDeriv_apply_eq_smul_curvature_of_powerConnection_eq_smul`: for a
   connection form `α`, `u` of class `C²` at `x` with `u x ≠ 0` and `β` differentiable at `x`, with
   `D_k u = (i β) • u` near `x`: `(dβ)_x = k (F_α)_x`.
-* `SymplecticGeometry.mextDeriv_real_inner_I_smul_powerConnection_apply`: for `u` smooth at `x`
-  and of norm one near `x`, the form `β = ⟪i u, D_k u⟫` has `(dβ)_x = k (F_α)_x`.
+* `SymplecticGeometry.mextDeriv_real_inner_I_smul_powerConnection_apply`: for `u` of class `C²`
+  at `x` and of norm one near `x`, the form `β = ⟪i u, D_k u⟫` has `(dβ)_x = k (F_α)_x`.
 * `SymplecticGeometry.mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul`: for a connection
   form `α` and a `C²` section `u` with no zero and `D_k u = (i β) • u`, `dβ = k F_α`.
 * `SymplecticGeometry.smul_curvature_mem_exactForms_of_ne_zero`: if `PowerBundle P k` has a
@@ -139,6 +143,20 @@ theorem powerConnection_eq_I_mul_real_inner_smul {u : Π y, PowerBundle P k y} {
   filter_upwards [hnorm] with z hz
   rw [real_inner_self_eq_norm_sq, hz, one_pow]
 
+/-- On a section `u` of `PowerBundle P k` that is differentiable at `y` and has norm one near
+`y`, `D_k u y v = (i β_y(v)) • u y` for the real one-form `β_y = ⟪i u y, D_k u y ·⟫` at `y`,
+seen as an alternating map on one vector. -/
+theorem powerConnection_eq_I_mul_ofSubsingleton_smul {u : Π y, PowerBundle P k y} {y : B}
+    (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) y)
+    (hnorm : ∀ᶠ z in 𝓝 y, ‖u z‖ = 1) (v : TangentSpace IB y) :
+    powerConnection α k u y v =
+      (Complex.I * (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ (0 : Fin 1)
+        ((innerSL ℝ (Complex.I • u y)).comp (powerConnection α k u y)) ![v] : ℂ)) • u y := by
+  rw [powerConnection_eq_I_mul_real_inner_smul α k hu hnorm v,
+    ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero,
+    ContinuousLinearMap.comp_apply, innerSL_apply_apply]
+
 /-- Let `σ` be a smooth section of `P` over an open set `U`, and `s = [σ, f]` on `U`, with `f`
 differentiable at `x ∈ U` and `‖f x‖ = 1`. For a connection form `α`, the real one-form
 `v ↦ ⟪i s x, D_k s x v⟫` at `x` is `⟪i f x, df_x v⟫ + k (σ^* α)_x v`. -/
@@ -159,14 +177,15 @@ theorem real_inner_I_smul_powerConnection_eq_frame (hα : IsCircleConnectionForm
     inner_self_eq_norm_sq_to_K, hfn]
   simp
 
-/-- For a connection form `α` and a section `u` of `PowerBundle P k` that is smooth at `x` and has
-norm one near `x`, the real one-form `y ↦ ⟪i u y, D_k u y ·⟫` on the base is smooth at `x`. -/
+/-- For a connection form `α`, `n ≤ ∞`, and a section `u` of `PowerBundle P k` that is of class
+`C^(n+1)` at `x` and has norm one near `x`, the real one-form `y ↦ ⟪i u y, D_k u y ·⟫` on the
+base is of class `C^n` at `x`. -/
 theorem contMDiffAt_real_inner_I_smul_powerConnection (hα : IsCircleConnectionForm α)
-    {u : Π y, PowerBundle P k y} {x : B}
-    (hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+    {n : WithTop ℕ∞} (hn : n ≤ ∞) {u : Π y, PowerBundle P k y} {x : B}
+    (hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, PowerModel k)) (n + 1)
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x)
     (hnorm : ∀ᶠ y in 𝓝 x, ‖u y‖ = 1) :
-    ContMDiffAt IB (IB.prod 𝓘(ℝ, EB [⋀^Fin 1]→L[ℝ] ℝ)) ∞
+    ContMDiffAt IB (IB.prod 𝓘(ℝ, EB [⋀^Fin 1]→L[ℝ] ℝ)) n
       (fun y ↦ TotalSpace.mk' (EB [⋀^Fin 1]→L[ℝ] ℝ)
         (E := fun y : B ↦ TangentSpace IB y [⋀^Fin 1]→L[ℝ] Trivial B ℝ y) y
         (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ (0 : Fin 1)
@@ -188,20 +207,21 @@ theorem contMDiffAt_real_inner_I_smul_powerConnection (hα : IsCircleConnectionF
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩) U := by
     rw [← funext (PrincipalBundle.manifoldLocalSection_def Circle P x)]
     exact PrincipalBundle.contMDiffOn_manifoldLocalSection (IB := IB) (IG := 𝓡 1) (n := ∞) x
-  have hf : ContMDiffAt IB 𝓘(ℝ, PowerModel k) ∞ f x := (contMDiffAt_section_iff x).1 hu
-  -- The two terms `⟪i f, df⟫` and `k τ^* α` of the local formula are smooth.
-  have hA : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB [⋀^Fin 1]→L[ℝ] ℝ)) ∞
+  have hf : ContMDiffAt IB 𝓘(ℝ, PowerModel k) (n + 1) f x := (contMDiffAt_section_iff x).1 hu
+  -- The two terms `⟪i f, df⟫` and `k τ^* α` of the local formula are of class `C^n`.
+  have hA : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB [⋀^Fin 1]→L[ℝ] ℝ)) n
       (fun y ↦ TotalSpace.mk' (EB [⋀^Fin 1]→L[ℝ] ℝ) y (A y)) x :=
-    ContMDiffAt.mpullback_form (α.contMDiff _) (hτ.contMDiffAt (hU.mem_nhds hxU)) (by simp)
-  have hdf : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB →L[ℝ] PowerModel k)) ∞
+    (ContMDiffAt.mpullback_form (α.contMDiff _) (hτ.contMDiffAt (hU.mem_nhds hxU))
+      (by simp)).of_le hn
+  have hdf : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB →L[ℝ] PowerModel k)) n
       (fun y ↦ TotalSpace.mk' (EB →L[ℝ] PowerModel k)
         (E := fun y : B ↦ TangentSpace IB y →L[ℝ] PowerModel k) y (mvfderiv IB f y)) x :=
     hf.contMDiffAt_totalSpaceMk_mvfderiv
-  have hL : ContMDiffAt IB 𝓘(ℝ, PowerModel k →L[ℝ] ℝ) ∞
+  have hL : ContMDiffAt IB 𝓘(ℝ, PowerModel k →L[ℝ] ℝ) n
       (fun y ↦ innerSL ℝ (Complex.I • f y)) x :=
-    ((innerSL ℝ).contMDiff.comp
-      ((Complex.I • ContinuousLinearMap.id ℝ (PowerModel k)).contMDiff)).contMDiffAt.comp x hf
-  have hLdf : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB →L[ℝ] ℝ)) ∞
+    ((innerSL ℝ).contMDiff.comp ((Complex.I • ContinuousLinearMap.id ℝ (PowerModel k)).contMDiff)
+      ).contMDiffAt.comp x (hf.of_le le_self_add)
+  have hLdf : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB →L[ℝ] ℝ)) n
       (fun y ↦ TotalSpace.mk' (EB →L[ℝ] ℝ) (E := fun y : B ↦ TangentSpace IB y →L[ℝ] ℝ) y
         ((innerSL ℝ (Complex.I • f y)).comp (mvfderiv IB f y))) x := by
     rw [contMDiffAt_hom_bundle] at hdf ⊢
@@ -214,13 +234,13 @@ theorem contMDiffAt_real_inner_I_smul_powerConnection (hα : IsCircleConnectionF
     (hA.const_smul_section (a := (k : ℝ)))).congr_of_eventuallyEq ?_
   -- Near `x`, the local formula in the frame `τ` computes the form.
   filter_upwards [hU.mem_nhds hxU, hnorm,
-    ((contMDiffAt_iff_contMDiffAt_nhds (n := 1) (by simp)).1 (hf.of_le (by simp)))]
+    ((contMDiffAt_iff_contMDiffAt_nhds (n := 1) (by simp)).1 (hf.of_le le_add_self))]
     with y hy hny hfy
   have hfn : ‖f y‖ = 1 := by rw [← hny, hsf y hy, AssociatedBundle.norm_mk]
   have hw (w : Fin 1 → TangentSpace IB y) : w = ![w 0] :=
     funext fun i ↦ by rw [Matrix.cons_val_fin_one, Subsingleton.elim i 0]
   simp only [TotalSpace.mk_inj]
-  ext w
+  refine ContinuousAlternatingMap.ext fun w ↦ ?_
   rw [hw w]
   simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply, ContinuousLinearMap.comp_apply,
     innerSL_apply_apply, Pi.add_apply, Pi.smul_apply, ContinuousAlternatingMap.add_apply,
@@ -238,7 +258,7 @@ theorem isSmoothForm_real_inner_I_smul_powerConnection (hα : IsCircleConnection
     IsSmoothForm IB ∞ (fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ
       (0 : Fin 1) ((innerSL ℝ (Complex.I • u y)).comp (powerConnection α k u y))) :=
   (isSmoothForm_def _ _).2 fun x ↦
-    contMDiffAt_real_inner_I_smul_powerConnection α k hα (hu x) (.of_forall hnorm)
+    contMDiffAt_real_inner_I_smul_powerConnection α k hα le_rfl (hu x) (.of_forall hnorm)
 
 /-- **The connection one-form of a unit section.** Let `α` be a connection form and `u` a smooth
 section of `PowerBundle P k` of norm one. Then there is a smooth real one-form `β` on the base
@@ -252,10 +272,8 @@ theorem exists_powerConnection_eq_smul_of_norm_eq_one (hα : IsCircleConnectionF
       powerConnection α k u y v = (Complex.I * (β.val y ![v] : ℝ)) • u y := by
   refine ⟨⟨_, (isSmoothForm_real_inner_I_smul_powerConnection α k hα hu hnorm
     ).mem_smoothBundleForms⟩, fun y v ↦ ?_⟩
-  rw [powerConnection_eq_I_mul_real_inner_smul α k ((hu y).mdifferentiableAt (by simp))
-      (.of_forall hnorm) v,
-    ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero,
-    ContinuousLinearMap.comp_apply, innerSL_apply_apply]
+  exact powerConnection_eq_I_mul_ofSubsingleton_smul α k ((hu y).mdifferentiableAt (by simp))
+    (.of_forall hnorm) v
 
 /-! ### The curvature in a unit frame -/
 
@@ -357,28 +375,26 @@ theorem mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul [CompleteSpace EB
     (β.mdifferentiableAt x) (.of_forall hβ)
 
 /-- For a connection form `α` with curvature `F_α` and a section `u` of `PowerBundle P k` that is
-smooth at `x` and has norm one near `x`, the real one-form `β = ⟪i u, D_k u⟫` has
+of class `C²` at `x` and has norm one near `x`, the real one-form `β = ⟪i u, D_k u⟫` has
 `(dβ)_x = k (F_α)_x`. -/
 theorem mextDeriv_real_inner_I_smul_powerConnection_apply [CompleteSpace EB] [IB.Boundaryless]
     (hα : IsCircleConnectionForm α) {u : Π y, PowerBundle P k y} {x : B}
-    (hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+    (hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, PowerModel k)) 2
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x)
     (hnorm : ∀ᶠ y in 𝓝 x, ‖u y‖ = 1) :
     TauCeti.mextDeriv (fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ
       (0 : Fin 1) ((innerSL ℝ (Complex.I • u y)).comp (powerConnection α k u y)) :
         RoughForm IB B ℝ 1) x =
       (k : ℝ) • hα.curvature.val x := by
-  refine mextDeriv_apply_eq_smul_curvature_of_powerConnection_eq_smul α k hα
-    (hu.of_le (by simp)) (fun h ↦ by simpa [h] using hnorm.self_of_nhds)
-    ((contMDiffAt_real_inner_I_smul_powerConnection α k hα hu hnorm).mdifferentiableAt
-      (by simp)) ?_
+  refine mextDeriv_apply_eq_smul_curvature_of_powerConnection_eq_smul α k hα hu
+    (fun h ↦ by simpa [h] using hnorm.self_of_nhds)
+    ((contMDiffAt_real_inner_I_smul_powerConnection α k hα (n := 1) (by simp)
+      (by rwa [one_add_one_eq_two]) hnorm).mdifferentiableAt one_ne_zero) ?_
   -- Near `x`, `u` is differentiable and has norm one near each point.
   filter_upwards [hnorm.eventually_nhds,
     (contMDiffAt_iff_contMDiffAt_nhds (n := 1) (by simp)).1 (hu.of_le (by simp))]
     with y hny huy v
-  rw [powerConnection_eq_I_mul_real_inner_smul α k (huy.mdifferentiableAt one_ne_zero) hny v,
-    ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero,
-    ContinuousLinearMap.comp_apply, innerSL_apply_apply]
+  exact powerConnection_eq_I_mul_ofSubsingleton_smul α k (huy.mdifferentiableAt one_ne_zero) hny v
 
 /-- If `PowerBundle P k` has a smooth section with no zero, then `k F_α` is exact, for a
 connection form `α` with curvature `F_α`. -/
