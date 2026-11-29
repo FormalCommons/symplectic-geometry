@@ -53,12 +53,10 @@ of `f ∘ ψ.symm` at `w` in the direction `z`. -/
 theorem dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv
     (J : SmoothAlmostComplexStructure I M) {ψ : PartialDiffeomorph I 𝓘(ℝ, ℂ) M ℂ ∞}
     (hψ : ∀ y ∈ ψ.source, IsPseudoholomorphicAt J (ofComplexManifold ℂ ℂ) ψ y)
-    {w : ℂ} (hw : w ∈ ψ.target) {f : M → F} (hf : MDifferentiableAt I 𝓘(ℝ, F) f (ψ.symm w))
-    (z : ℂ) :
+    {w : ℂ} (hw : w ∈ ψ.target) (f : M → F) (z : ℂ) :
     J.dbarFunction f (ψ.symm w) (mfderiv 𝓘(ℝ, ℂ) I ψ.symm w z) =
       conjWirtingerDeriv (f ∘ ψ.symm) w z := by
   have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
-  have hs : MDifferentiableAt 𝓘(ℝ, ℂ) I ψ.symm w := ψ.symm.mdifferentiableAt hn hw
   set u := mfderiv 𝓘(ℝ, ℂ) I ψ.symm w z
   -- `ψ⁻¹` is pseudoholomorphic from `i` to `J` at `w`.
   have hJ : mfderiv 𝓘(ℝ, ℂ) I ψ.symm w (Complex.I • z) = J (ψ.symm w) u :=
@@ -67,10 +65,10 @@ theorem dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv
         (hψ _ (ψ.map_target hw))).mfderiv_apply_commute z
   have hd (v : ℂ) : fderiv ℝ (f ∘ ψ.symm) w v =
       mvfderiv I f (ψ.symm w) (mfderiv 𝓘(ℝ, ℂ) I ψ.symm w v) := by
-    rw [← mvfderiv_eq_fderiv_apply (𝕜 := ℝ) (f ∘ ψ.symm) w v, mvfderiv_comp w hf hs]
     -- `ContinuousLinearMap.comp_apply` cannot rewrite here: `v` lives in `ℂ` and not in its type
     -- synonym `TangentSpace 𝓘(ℝ, ℂ) w`.
-    rfl
+    rw [mvfderiv_apply_eq_mfderiv_apply]
+    exact congrArg (· v) (ψ.fderiv_comp_symm hn f hw)
   rw [conjWirtingerDeriv_apply, hd, hd, hJ, dbarFunction_apply, ← Complex.coe_smul]
   norm_num
   rfl
