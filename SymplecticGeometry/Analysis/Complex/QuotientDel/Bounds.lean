@@ -8,7 +8,10 @@ module
 public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import Mathlib.Analysis.Normed.Operator.Prod
+import SymplecticGeometry.Analysis.Complex.QuotientDel.ApproxHolomorphic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
+import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates
+import SymplecticGeometry.Analysis.Complex.Wirtinger.JetNorm
 
 /-!
 # Bounds on the jet of the derivative of a quotient
@@ -45,6 +48,23 @@ in Donaldson's construction of Lefschetz pencils uses [Donaldson1999],
   for all `g`, `h` and `z` with `g` and `h` of class `C³` at `z` with `3`-jet norms at most `A`
   and `A⁻¹ ≤ ‖h z‖`, `quotientDelJet g h` is real differentiable at `z`, and its value and its
   real derivative there have norm at most `C`.
+* `SymplecticGeometry.norm_conjWirtingerDeriv_quotientDelJet_le`: where `f` and `h` are `C³` and
+  `h z ≠ 0`, the conjugate Wirtinger derivative of `quotientDelJet f h` at `z` is at most
+  `n² (n + 1) δ`, for `n = card σ` and `δ` a bound on the `2`-jet norms at `z` of the functions
+  `y ↦ \bar∂(f / h)(y) eₖ`.
+* `SymplecticGeometry.exists_forall_norm_conjWirtingerDeriv_quotientDelJet_le`: for `0 < A`
+  there is `C` such that, under the hypotheses on `g` and `h` above, if the `2`-jet norms at `z`
+  of the functions `y ↦ \bar∂g(y) eⱼ` and `y ↦ \bar∂h(y) eⱼ` are at most `ε`, then the conjugate
+  Wirtinger derivative of `quotientDelJet g h` at `z` has norm at most `C * ε`.
+
+For the conjugate Wirtinger derivative, `quotientDelJet f h` is split into its two components
+(`TauCeti.norm_conjWirtingerDeriv_prodMk_le`), the first into its coordinates and the second
+into the coordinates of its columns, by the bounds of `Wirtinger/Coordinates.lean`. The
+coordinates are the first and second Wirtinger derivatives of `q = f / h`, whose conjugate
+derivatives `norm_conjWirtingerDeriv_wirtingerDeriv_apply_le` and
+`norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le` bound by the jets of the
+functions `y ↦ \bar∂q(y) eₖ`, using Tau Ceti's `TauCeti.wirtingerDeriv_conjWirtingerDeriv_comm`.
+Those jets are bounded in turn by `exists_jetNormAt_conjWirtingerDeriv_div_le`.
 
 ## References
 
@@ -192,6 +212,83 @@ theorem exists_forall_norm_quotientDelJet_le {A : ℝ} (hA : 1 ≤ A) :
     one_ne_zero, (hv (hg.of_le h32) (hh.of_le h32) hz₀).trans ?_, (hd hg hh hz₀).trans ?_⟩
   · nlinarith
   · nlinarith
+
+open EuclideanSpace in
+/-- **The conjugate Wirtinger derivative of `quotientDelJet`.** Where `f` and `h` are `C³` and
+`h z ≠ 0`, if the `2`-jet norms at `z` of the functions `y ↦ \bar∂(f / h)(y) eₖ` are at most `δ`,
+then the conjugate Wirtinger derivative of `quotientDelJet f h` at `z` has norm at most
+`n² (n + 1) δ`, for `n = card σ`. -/
+theorem norm_conjWirtingerDeriv_quotientDelJet_le (hf : ContDiffAt ℝ 3 f z)
+    (hh : ContDiffAt ℝ 3 h z) (hz : h z ≠ 0) {δ : ℝ}
+    (hb : ∀ k, jetNormAt ℝ 2
+      (fun y ↦ conjWirtingerDeriv (fun y ↦ f y / h y) y (EuclideanSpace.single k 1)) z ≤ δ) :
+    ‖conjWirtingerDeriv (quotientDelJet f h) z‖ ≤
+      Fintype.card σ ^ 2 * (Fintype.card σ + 1) * δ := by
+  set n : ℝ := (Fintype.card σ : ℝ)
+  have hq : ContDiffAt ℝ 3 (fun y ↦ f y / h y) z := by
+    simpa only [div_eq_mul_inv] using hf.mul (hh.fun_inv hz)
+  have hq₂ : ContDiffAt ℝ 2 (fun y ↦ f y / h y) z := hq.of_le (by norm_num)
+  -- The first component: its coordinates are the Wirtinger derivatives `∂ᵢ (f / h)`.
+  have h₁ : ‖conjWirtingerDeriv (quotientDel f h) z‖ ≤ n * (n * δ) := by
+    refine norm_conjWirtingerDeriv_le_sum_norm_conjWirtingerDeriv_apply.trans ?_
+    refine (Finset.sum_le_card_nsmul _ _ (n * δ) fun i _ ↦ ?_).trans_eq (by simp [n])
+    simp only [quotientDel_apply]
+    refine (norm_conjWirtingerDeriv_wirtingerDeriv_apply_le hq₂ _ fun k ↦
+      (norm_fderiv_le_jetNormAt (by norm_num) _ z).trans (hb k)).trans_eq ?_
+    rw [PiLp.norm_single, norm_one, mul_one]
+  -- The second component: the coordinates of its columns are, near `z`, the second Wirtinger
+  -- derivatives `∂ₖ ∂ᵢ (f / h)`.
+  have h₂ : ‖conjWirtingerDeriv (wirtingerDeriv (quotientDel f h)) z‖ ≤ n * (n * (n * δ)) := by
+    refine norm_conjWirtingerDeriv_clm_le_sum_norm_conjWirtingerDeriv_apply_single.trans ?_
+    refine (Finset.sum_le_card_nsmul _ _ (n * (n * δ)) fun k _ ↦ ?_).trans_eq (by simp [n])
+    refine norm_conjWirtingerDeriv_le_sum_norm_conjWirtingerDeriv_apply.trans ?_
+    refine (Finset.sum_le_card_nsmul _ _ (n * δ) fun i _ ↦ ?_).trans_eq (by simp [n])
+    have hev : (fun y ↦ wirtingerDeriv (quotientDel f h) y (EuclideanSpace.single k 1) i) =ᶠ[𝓝 z]
+        fun y ↦ wirtingerDeriv (fun y ↦ wirtingerDeriv (fun y ↦ f y / h y) y
+          (EuclideanSpace.single i 1)) y (EuclideanSpace.single k 1) := by
+      filter_upwards [hf.eventually (by simp), hh.eventually (by simp),
+        hh.continuousAt.eventually_ne hz] with y hfy hhy hy
+      rw [← quotientDelJet_snd, quotientDelJet_snd_apply_single_apply_eq
+        (hfy.of_le (by norm_num)) (hhy.of_le (by norm_num)) hy]
+    rw [hev.conjWirtingerDeriv_eq]
+    refine (norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le hq _ _ fun k ↦
+      (norm_iteratedFDeriv_le_jetNormAt le_rfl _ z).trans (hb k)).trans_eq ?_
+    rw [PiLp.norm_single, PiLp.norm_single, norm_one, mul_one, mul_one]
+  have hn : 0 ≤ n := Nat.cast_nonneg _
+  rw [funext (quotientDelJet_def f h)]
+  refine norm_conjWirtingerDeriv_prodMk_le.trans (max_le (h₁.trans ?_) (h₂.trans ?_))
+  · rcases isEmpty_or_nonempty σ with hσ | ⟨⟨k⟩⟩
+    · simp [n]
+    · have hδ : 0 ≤ δ := (jetNormAt_nonneg 2 _ z).trans (hb k)
+      nlinarith [mul_nonneg (mul_nonneg hn hn) hδ, mul_nonneg (mul_nonneg (mul_nonneg hn hn) hn) hδ]
+  · rcases isEmpty_or_nonempty σ with hσ | ⟨⟨k⟩⟩
+    · simp [n]
+    · have hδ : 0 ≤ δ := (jetNormAt_nonneg 2 _ z).trans (hb k)
+      nlinarith [mul_nonneg (mul_nonneg hn hn) hδ, mul_nonneg (mul_nonneg (mul_nonneg hn hn) hn) hδ]
+
+/-- **Approximate holomorphy of `quotientDelJet`.** For `0 < A` there is `C`, depending only on
+`A` and `σ`, such that for all `g`, `h`, `z` and `ε` the following holds. If `g` and `h` are of
+class `C³` at `z` with `3`-jet norms at most `A`, `A⁻¹ ≤ ‖h z‖`, and the `2`-jet norms at `z` of
+the functions `y ↦ \bar∂g(y) eⱼ` and `y ↦ \bar∂h(y) eⱼ` are at most `ε` for every `j`, then the
+conjugate Wirtinger derivative of `quotientDelJet g h` at `z` has norm at most `C * ε`. -/
+theorem exists_forall_norm_conjWirtingerDeriv_quotientDelJet_le {A : ℝ} (hA : 0 < A) :
+    ∃ C : ℝ, ∀ {g h : EuclideanSpace ℂ σ → ℂ} {z : EuclideanSpace ℂ σ} {ε : ℝ},
+      ContDiffAt ℝ 3 g z → ContDiffAt ℝ 3 h z → jetNormAt ℝ 3 g z ≤ A →
+        jetNormAt ℝ 3 h z ≤ A → A⁻¹ ≤ ‖h z‖ →
+        (∀ j, jetNormAt ℝ 2
+          (fun y ↦ conjWirtingerDeriv g y (EuclideanSpace.single j 1)) z ≤ ε) →
+        (∀ j, jetNormAt ℝ 2
+          (fun y ↦ conjWirtingerDeriv h y (EuclideanSpace.single j 1)) z ≤ ε) →
+          ‖conjWirtingerDeriv (quotientDelJet g h) z‖ ≤ C * ε := by
+  obtain ⟨Cq, hCq⟩ := exists_jetNormAt_conjWirtingerDeriv_div_le (V := EuclideanSpace ℂ σ) 2 hA
+  refine ⟨Fintype.card σ ^ 2 * (Fintype.card σ + 1) * Cq,
+    fun {g h z ε} hg hh hgA hhA hz hDg hDh ↦ ?_⟩
+  have hz₀ : h z ≠ 0 := norm_pos_iff.1 ((inv_pos.2 hA).trans_le hz)
+  have h23 : jetNormAt ℝ 2 g z ≤ jetNormAt ℝ 3 g z := jetNormAt_mono _ z (by norm_num)
+  have h23' : jetNormAt ℝ 2 h z ≤ jetNormAt ℝ 3 h z := jetNormAt_mono _ z (by norm_num)
+  refine (norm_conjWirtingerDeriv_quotientDelJet_le hg hh hz₀ fun k ↦
+    (hCq _ hg hh (h23.trans hgA) (h23'.trans hhA) hz (hDg k) (hDh k)).2).trans_eq ?_
+  ring
 
 end SymplecticGeometry
 
