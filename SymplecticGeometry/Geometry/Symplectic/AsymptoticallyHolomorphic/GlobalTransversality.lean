@@ -46,6 +46,13 @@ Gaussian (`RescaledUnitaryCharts.reading_affinePeakSection`).
   most `δ`. Near each centre of `T` the corrected section has transversality quantity at least
   `ε / 4 - C₂ * δ * exp (-c₂ * R ^ 2)`, and at every point the quantity drops by at most `C₁ * δ`.
   Its hypotheses are global bounds on the `2`-jet of `s` and the `1`-jet of `∂̄ s`.
+* `SymplecticGeometry.exists_forall_le_sub_sum_of_forall_le_sub`: the argument of one colour for
+  any pointwise quantity `Q` that is stable under small corrections. If each centre of `T` can be
+  corrected on its own so that `Q` is at least `ε` near it, the other centres of `T` contribute
+  at most `τ` near each centre and all of `T` at most `e` everywhere, then correcting at all of
+  `T` at once leaves `Q ≥ ε - C * τ` near each centre and lowers `Q` by at most `C * e`.
+  `exists_correction_of_separated` and its counterparts for pairs of sections and for `∂ s` are
+  proved from it.
 * `SymplecticGeometry.exists_forall_le_sum_of_coloring`: the iteration over colours, for any
   pointwise quantity `Q` of a sum of corrections at the centres of a coloured finite set. If
   every colour class can be corrected, after any earlier partial sum, so that `Q` is at least
@@ -79,7 +86,8 @@ other centres are at rescaled distance at least `R - 2` and form a Gaussian tail
 (`exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`, in `CentreSum.lean`), and at every point
 the whole sum has `1`-jet norm `O(δ)`.
 Both effects on the transversality quantity are bounded by
-`abs_transversalityQuantity_add_sub_le_jetNorm`.
+`abs_transversalityQuantity_add_sub_le_jetNorm`, and `exists_forall_le_sub_sum_of_forall_le_sub`
+combines the three bounds.
 
 For the milestone, `exists_separated_chart_cover_coloring` gives, for each large `k`, a finite
 set `S` of centres whose closed unit chart balls cover `M`, with polynomial counting, and for
@@ -282,6 +290,43 @@ theorem exists_coloring_iteration_constants (p m : ℕ) (C₁ C₂ : ℝ) {δ₀
     refine div_pow_div_eight_le p (hδ j).1.le (hL j) (hRL _ (by linarith [hL j]) ?_)
     rw [hLu]
     exact add_le_mul_pow_of_lt_mul_pow hK hlogA hR hj
+
+/-- **Correcting one colour of centres at once.** Let `T` be a finite set of centres, let
+`f x w` be the correction at the centre `x` with coefficient `w`, let `Q v y` be a real quantity
+of `v` at the point `y`, to be bounded below on a region `K x` around each centre, and let
+`N v y` measure the size of `v` at `y`. Let `G y` be the regularity at `y` under which `Q` is
+stable: `Q (a - t) y ≥ Q a y - C * N t y` for `a` and `t` regular at `y`, with `C ≥ 0`, and
+suppose that `s`, every `s - f x w` and every finite sum of corrections are regular everywhere.
+Suppose that for every `x` some `w` of norm at most `δ` makes `Q (s - f x w)` at least `ε`
+on `K x`, and that for coefficients of norm at most `δ` the corrections at the other centres of
+`T` have size at most `τ` on the region of each centre of `T`, and the corrections at all of
+`T` have size at most `e` everywhere. Then some coefficients `w` of norm at most `δ` make
+`Q (s - Σ_{x ∈ T} f x (w x))` at least `ε - C * τ` on the region of every centre of `T`, and at
+least `Q s y - C * e` at every point `y`. -/
+theorem exists_forall_le_sub_sum_of_forall_le_sub {X Y V W : Type*} [DecidableEq X]
+    [AddCommGroup V] [Norm W] (f : X → W → V) (Q N : V → Y → ℝ) (G : Y → V → Prop)
+    (K : X → Set Y) {T : Finset X} {s : V} {C δ ε τ e : ℝ} (hC : 0 ≤ C)
+    (hstab : ∀ y a t, G y a → G y t → Q a y - C * N t y ≤ Q (a - t) y)
+    (hs : ∀ y, G y s) (hsf : ∀ x w y, G y (s - f x w))
+    (hsum : ∀ (U : Finset X) (w : X → W) (y : Y), G y (∑ x ∈ U, f x (w x)))
+    (hloc : ∀ x, ∃ w, ‖w‖ ≤ δ ∧ ∀ y ∈ K x, ε ≤ Q (s - f x w) y)
+    (htail : ∀ w : X → W, (∀ x, ‖w x‖ ≤ δ) → ∀ x ∈ T, ∀ y ∈ K x,
+      N (∑ x' ∈ T.erase x, f x' (w x')) y ≤ τ)
+    (hall : ∀ w : X → W, (∀ x, ‖w x‖ ≤ δ) → ∀ y, N (∑ x ∈ T, f x (w x)) y ≤ e) :
+    ∃ w : X → W, (∀ x, ‖w x‖ ≤ δ) ∧
+      (∀ x ∈ T, ∀ y ∈ K x, ε - C * τ ≤ Q (s - ∑ x' ∈ T, f x' (w x')) y) ∧
+      ∀ y, Q s y - C * e ≤ Q (s - ∑ x ∈ T, f x (w x)) y := by
+  choose w hw hwQ using hloc
+  refine ⟨w, hw, fun x hx y hy ↦ ?_, fun y ↦ ?_⟩
+  · have heq : s - ∑ x' ∈ T, f x' (w x') =
+        (s - f x (w x)) - ∑ x' ∈ T.erase x, f x' (w x') := by
+      rw [← Finset.add_sum_erase T _ hx]
+      abel
+    rw [heq]
+    have := mul_le_mul_of_nonneg_left (htail w hw x hx y hy) hC
+    linarith [hwQ x y hy, hstab y _ _ (hsf x (w x) y) (hsum (T.erase x) w y)]
+  · have := mul_le_mul_of_nonneg_left (hall w hw y) hC
+    linarith [hstab y _ _ (hs y) (hsum T w y)]
 
 /-- **The iteration over colours.** Let `S` be a finite set of centres coloured by
 `c : X → Fin N`, let `f x w` be the correction at the centre `x` with coefficient `w`, and let
@@ -603,40 +648,37 @@ theorem exists_correction_of_separated [T2Space M] [I.Boundaryless] [Preconnecte
   obtain ⟨C, c, -, Hsum⟩ := D.exists_jetNorm_sum_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1
   obtain ⟨C₂, c₂, hc₂, Htail⟩ :=
     D.exists_jetNorm_sum_erase_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1 2
-  refine ⟨p, hp, δ₀, hδ₀, max C 0, C₂, c₂, hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
+  refine ⟨p, hp, δ₀, hδ₀, C, C₂, c₂, hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
   filter_upwards [H δ hδ hδδ₀, Hsum, Htail, Filter.eventually_ge_atTop k₀,
     Filter.eventually_ne_atTop 0, D.eventually_forall_rescaledDist_symm_le_two hg hρ₀, HB',
     D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀,
     D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection hρ₀]
     with k hloc hsum htail hk hk0 hdist hhyp hsm₁ hsm T R hR hT hsep s hs hsB
-  choose w hw hwQ using fun x ↦ hloc x s (hhyp s hs hsB x)
-  refine ⟨w, fun x _ ↦ hw x, fun x hx z hz ↦ ?_, fun y ↦ ?_⟩
-  · have hz1 : z ∈ ball (0 : StdSpace ι) (11 / 10) :=
-      mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt (by norm_num))
-    set y := (D.chart k x).symm z
-    have heq : s - ∑ x' ∈ T, D.affinePeakSection k x' (w x') =
-        (s - D.affinePeakSection k x (w x)) +
-          -∑ x' ∈ T.erase x, D.affinePeakSection k x' (w x') := by
-      rw [← Finset.add_sum_erase T _ hx]
-      abel
-    have hstab := D.abs_transversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk hk0
-      (s := s - D.affinePeakSection k x (w x))
-      (t := -∑ x' ∈ T.erase x, D.affinePeakSection k x' (w x')) (y := y)
-      (by rw [reading_sub]; exact ((hs y).1.differentiableAt (by simp)).sub
-            ((hsm₁ x y (w x)).1.differentiableAt (by simp)))
-      (by rw [reading_neg]; exact ((hsm _ w y).1.differentiableAt (by simp)).neg)
-    rw [jetNorm_neg, ← heq] at hstab
-    have htail' := htail T R hR hT hsep x hx y (hdist x z hz1) δ w hδ.le fun x' _ ↦ hw x'
-    have := hwQ x z hz
-    linarith [(abs_le.1 hstab).1]
-  · have hstab := D.abs_transversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk hk0
-      (s := s) (t := -∑ x' ∈ T, D.affinePeakSection k x' (w x')) (y := y)
-      ((hs y).1.differentiableAt (by simp))
-      (by rw [reading_neg]; exact ((hsm _ w y).1.differentiableAt (by simp)).neg)
-    rw [jetNorm_neg, ← sub_eq_add_neg] at hstab
-    have h1 := (hsum y T (hT y) δ w hδ.le fun x _ ↦ hw x).1
-    have h2 : C * δ ≤ max C 0 * δ := by gcongr; exact le_max_left _ _
-    linarith [(abs_le.1 hstab).1]
+  have hs₁ (y : M) : DifferentiableAt ℝ (D.reading k y s) 0 :=
+    (hs y).1.differentiableAt (by simp)
+  obtain ⟨w, hw, hnear, hall⟩ := exists_forall_le_sub_sum_of_forall_le_sub
+    (D.affinePeakSection k) (transversalityQuantity J α k) (D.jetNorm k 1)
+    (fun y u ↦ DifferentiableAt ℝ (D.reading k y u) 0)
+    (fun x ↦ (D.chart k x).symm '' closedBall 0 1) zero_le_one
+    (fun y a t ha ht ↦ by
+      have h := D.abs_transversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk hk0 (t := -t) ha
+        (by rw [reading_neg]; exact ht.neg)
+      rw [jetNorm_neg, ← sub_eq_add_neg] at h
+      linarith [(abs_le.1 h).1])
+    hs₁ (fun x w y ↦ by
+      rw [reading_sub]; exact (hs₁ y).sub ((hsm₁ x y w).1.differentiableAt (by simp)))
+    (fun U w y ↦ (hsm U w y).1.differentiableAt (by simp))
+    (fun x ↦
+      have ⟨w, hw, hwQ⟩ := hloc x s (hhyp s hs hsB x)
+      ⟨w, hw, by rintro _ ⟨z, hz, rfl⟩; exact hwQ z hz⟩)
+    (fun w hw x hx y hy ↦ by
+      obtain ⟨z, hz, rfl⟩ := hy
+      exact htail T R hR hT hsep x hx _ (hdist x z
+        (mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt (by norm_num))))
+        δ w hδ.le fun x' _ ↦ hw x')
+    (fun w hw y ↦ (hsum y T (hT y) δ w hδ.le fun x _ ↦ hw x).1)
+  exact ⟨w, fun x _ ↦ hw x, fun x hx z hz ↦ by
+    simpa using hnear x hx _ (Set.mem_image_of_mem _ hz), fun y ↦ by simpa using hall y⟩
 
 section Iteration
 

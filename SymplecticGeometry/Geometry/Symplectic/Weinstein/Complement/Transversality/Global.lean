@@ -29,8 +29,8 @@ a multiple of the size of the coefficients everywhere.
   `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)` on the images of the balls of a radius
   `r₁ ∈ (0, 1]` in the charts at the centres.
 
-The proof has the steps of that of
-`SymplecticGeometry.RescaledUnitaryCharts.exists_correction_of_separated`. The global bounds give
+Like `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_of_separated`, the proof is an
+instance of `SymplecticGeometry.exists_forall_le_sub_sum_of_forall_le_sub`. The global bounds give
 the hypotheses of the local correction
 `SymplecticGeometry.RescaledUnitaryCharts.exists_local_correction_del` at every centre. Near a
 centre `x ∈ T`, the corrections at the other centres form a Gaussian tail in `C²`
@@ -110,47 +110,42 @@ theorem exists_correction_del_of_separated [DecidableEq ι] [Nonempty ι] [T2Spa
   obtain ⟨C₂, c₂, hc₂, Htail⟩ :=
     D.exists_jetNorm_sum_erase_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m 2 2
   obtain ⟨Cs, hCs, Hstab⟩ := D.exists_abs_delTransversalityQuantity_add_sub_le_jetNorm hρ₀
-  refine ⟨min r₁ 1, lt_min hr₁ one_pos, min_le_right _ _, p, hp, δ₀, hδ₀, Cs * max C 0,
-    Cs * C₂, c₂, hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
+  refine ⟨min r₁ 1, lt_min hr₁ one_pos, min_le_right _ _, p, hp, δ₀, hδ₀, Cs * C, Cs * C₂, c₂,
+    hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
   filter_upwards [H δ hδ hδδ₀, Hsum, Htail, Filter.eventually_ge_atTop k₀,
     Filter.eventually_ne_atTop 0, D.eventually_forall_rescaledDist_symm_le_two hg hρ₀, HB',
     D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀,
     D.eventually_contDiffAt_reading_and_dbarReading_sum_quadraticPeakSection hρ₀]
     with k hloc hsum htail hk hk0 hdist hhyp hsm₁ hsm T R hR hT hsep s hs hsB
-  choose w hw hwQ using fun x ↦ hloc x s (hhyp s hs hsB x)
   -- The readings of `s` are `C²` at the centre of every chart.
   have hs2 (y : M) : ContDiffAt ℝ 2 (D.reading k y s) 0 := (hs y).1.of_le (by norm_num)
-  -- So are those of the negative of a sum of quadratic peak sections.
-  have hsum2 (S : Finset M) (y : M) :
-      ContDiffAt ℝ 2 (D.reading k y (-∑ x' ∈ S, D.quadraticPeakSection k x' (w x'))) 0 := by
-    rw [reading_neg]
-    exact ((hsm S w y).1.of_le (by simp)).neg
+  obtain ⟨w, hw, hnear, hall⟩ := exists_forall_le_sub_sum_of_forall_le_sub
+    (D.quadraticPeakSection k) (D.delTransversalityQuantity k) (D.jetNorm k 2)
+    (fun y u ↦ ContDiffAt ℝ 2 (D.reading k y u) 0)
+    (fun x ↦ (D.chart k x).symm '' closedBall 0 (min r₁ 1)) hCs
+    (fun y a t ha ht ↦ by
+      have h := Hstab hk hk0 (t := -t) ha (by rw [reading_neg]; exact ht.neg)
+      rw [jetNorm_neg, ← sub_eq_add_neg] at h
+      linarith [(abs_le.1 h).1])
+    hs2 (fun x w y ↦ by rw [reading_sub]; exact (hs2 y).sub ((hsm₁ x y w).1.of_le (by simp)))
+    (fun U w y ↦ (hsm U w y).1.of_le (by simp))
+    (fun x ↦
+      have ⟨w, hw, hwQ⟩ := hloc x s (hhyp s hs hsB x)
+      ⟨w, hw, by
+        rintro _ ⟨z, hz, rfl⟩
+        exact hwQ z (closedBall_subset_closedBall (min_le_left _ _) hz)⟩)
+    (fun w hw x hx y hy ↦ by
+      obtain ⟨z, hz, rfl⟩ := hy
+      have hz1 : ‖z‖ ≤ 1 := (mem_closedBall_zero_iff.1 hz).trans (min_le_right _ _)
+      exact htail T R hR hT hsep x hx _
+        (hdist x z (mem_ball_zero_iff.2 (hz1.trans_lt (by norm_num)))) δ w hδ.le
+        fun x' _ ↦ hw x')
+    (fun w hw y ↦ (hsum y T (hT y) δ w hδ.le fun x _ ↦ hw x).1)
   refine ⟨w, fun x _ ↦ hw x, fun x hx z hz ↦ ?_, fun y ↦ ?_⟩
-  · have hz1 : ‖z‖ ≤ 1 := (mem_closedBall_zero_iff.1 hz).trans (min_le_right _ _)
-    set y := (D.chart k x).symm z
-    have heq : s - ∑ x' ∈ T, D.quadraticPeakSection k x' (w x') =
-        (s - D.quadraticPeakSection k x (w x)) +
-          -∑ x' ∈ T.erase x, D.quadraticPeakSection k x' (w x') := by
-      rw [← Finset.add_sum_erase T _ hx]
-      abel
-    have hstab := Hstab hk hk0 (x := y) (s := s - D.quadraticPeakSection k x (w x))
-      (t := -∑ x' ∈ T.erase x, D.quadraticPeakSection k x' (w x'))
-      (by rw [reading_sub]; exact (hs2 y).sub ((hsm₁ x y (w x)).1.of_le (by simp)))
-      (hsum2 _ y)
-    rw [jetNorm_neg, ← heq] at hstab
-    have htail' := htail T R hR hT hsep x hx y
-      (hdist x z (mem_ball_zero_iff.2 (hz1.trans_lt (by norm_num)))) δ w hδ.le
-      fun x' _ ↦ hw x'
-    have hQ := hwQ x z (closedBall_subset_closedBall (min_le_left _ _) hz)
-    have := mul_le_mul_of_nonneg_left htail' hCs
-    linarith [(abs_le.1 hstab).1]
-  · have hstab := Hstab hk hk0 (x := y) (s := s)
-      (t := -∑ x' ∈ T, D.quadraticPeakSection k x' (w x')) (hs2 y) (hsum2 T y)
-    rw [jetNorm_neg, ← sub_eq_add_neg] at hstab
-    have h1 := (hsum y T (hT y) δ w hδ.le fun x _ ↦ hw x).1
-    have h2 : C * δ ≤ max C 0 * δ := by gcongr; exact le_max_left _ _
-    have := mul_le_mul_of_nonneg_left (h1.trans h2) hCs
-    linarith [(abs_le.1 hstab).1]
+  · have := hnear x hx _ (Set.mem_image_of_mem _ hz)
+    linarith
+  · have := hall y
+    linarith
 
 end RescaledUnitaryCharts
 
