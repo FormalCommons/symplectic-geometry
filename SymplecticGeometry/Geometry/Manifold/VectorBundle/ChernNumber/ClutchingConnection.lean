@@ -285,14 +285,12 @@ theorem exists_isCircleConnectionForm_of_collar_eq_zpow_smul {ι : Type*} [Finit
     exact mpullback_apply_eq_add_of_collar hα₀ (φ i) (hcoord i) (hσ i) (hrel i) hβb hz0 hbz.le hz1
       (hsout hxC)
   -- the glued `1`-form `a` on `M`, read on the open disc that contains the point, if any
-  have hDdisj : Pairwise fun i j ↦ Disjoint (φ i).openDisc (φ j).openDisc :=
-    fun i j h ↦ (hdisj h).mono (hDr i) (hDr j)
   let a : RoughForm (𝓡 2) M ℝ 1 := fun x ↦
     (Set.indexOf (fun i ↦ (φ i).openDisc) x).elim (-A σout x)
       fun i ↦ -A (σ i) x - (k i : ℝ) • η i x
   have ha_disc {i : ι} {x : M} (hx : x ∈ (φ i).openDisc) :
       a x = -A (σ i) x - (k i : ℝ) • η i x := by
-    simp only [a, Set.indexOf_of_mem hDdisj hx, Option.elim_some]
+    simp only [a, Set.indexOf_of_mem (pairwise_disjoint_mono hdisj hDr) hx, Option.elim_some]
   have ha_out {x : M} (hx : x ∈ U) : a x = -A σout x := by
     by_cases h : ∃ i, x ∈ (φ i).openDisc
     · obtain ⟨i, hi⟩ := h
