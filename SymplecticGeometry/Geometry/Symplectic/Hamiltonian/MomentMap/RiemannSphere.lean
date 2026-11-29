@@ -6,14 +6,18 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
+public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
+public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.RiemannSphere
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.FubiniStudy
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Circle
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
+import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Rotation
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
+import TauCeti.MeasureTheory.Integral.PolarCoord
 
 /-!
 # The moment map of the rotations of the Riemann sphere
@@ -42,6 +46,12 @@ that Weinstein's construction `SymplecticGeometry.associatedForm`
 
 The moment map vanishes at the fixed point `0` and is `-ξ₁*` at the fixed point `∞`.
 
+The height has mean `1 / 2` for `ω_FS`: `∫ h ω_FS = 1 / 2`, half of the total area. In the affine
+coordinate this is the planar integral of `h ρ`, where `ρ = 1 / (π (1 + |z|²)²)` is the
+Fubini–Study density, and in polar coordinates it is `2π ∫₀^∞ r³ / (π (1 + r²)³) dr = 1 / 2`.
+The computation follows the proofs of Tau Ceti's `OnePoint.integralTopForm_fubiniStudyForm` and
+`OnePoint.integral_fubiniStudyDensity`, with the height as an extra factor.
+
 The computation of the fundamental vector field follows that of the library's
 `SymplecticGeometry.PowerModel.fundamentalVectorField_circlePeriodOneGenerator`, for the action of
 weight `k` on `ℂ`, read in the affine chart of the sphere.
@@ -64,6 +74,10 @@ weight `k` on `ℂ`, read in the affine chart of the sphere.
 * `OnePoint.isMomentMap_neg_circleMomentMap`,
   `OnePoint.isEquivariantMomentMap_neg_circleMomentMap`: `-μ` is a moment map of the rotations for
   `ω_FS`, and is coadjoint-equivariant.
+* `OnePoint.integral_fubiniStudyHeight_mul_fubiniStudyDensity`,
+  `OnePoint.integralTopForm_fubiniStudyHeight_smul_fubiniStudyForm`: the height integrates to
+  `1 / 2` against the Fubini–Study density over `ℂ`, and against `ω_FS` over the sphere with its
+  complex orientation.
 
 ## References
 
@@ -240,6 +254,70 @@ map of the rotations of the Riemann sphere for the Fubini–Study form. With
 theorem isEquivariantMomentMap_neg_circleMomentMap :
     fubiniStudyForm.IsEquivariantMomentMap fun x ↦ -circleMomentMap x :=
   isMomentMap_neg_circleMomentMap.isEquivariantMomentMap_circle
+
+/-! ### The mean of the height -/
+
+/-- The radial integral behind the mean of the height: against `r dr`, the profile
+`r² / (1 + r²) · 1 / (π (1 + r²)²)` integrates to `1 / (4π)`, through the primitive
+`r ↦ (1 / (2 (1 + r²)²) - 1 / (1 + r²)) / (2π)`. -/
+private theorem integral_Ioi_mul_height_mul_density :
+    ∫ r in Set.Ioi (0 : ℝ), r * (r ^ 2 / (1 + r ^ 2) * (π * (1 + r ^ 2) ^ 2)⁻¹) =
+      (4 * π)⁻¹ := by
+  have hderiv (r : ℝ) : HasDerivAt
+      (fun r : ℝ ↦ (((1 + r ^ 2) ^ 2)⁻¹ / 2 - (1 + r ^ 2)⁻¹) / (2 * π))
+      (r * (r ^ 2 / (1 + r ^ 2) * (π * (1 + r ^ 2) ^ 2)⁻¹)) r := by
+    have hg : HasDerivAt (fun r : ℝ ↦ 1 + r ^ 2) (2 * r) r := by
+      simpa using (hasDerivAt_pow 2 r).const_add 1
+    have hpos : (0 : ℝ) < 1 + r ^ 2 := by positivity
+    have h := ((((hg.pow 2).inv (pow_pos hpos 2).ne').div_const 2).sub
+      (hg.inv hpos.ne')).div_const (2 * π)
+    convert h using 1
+    simp only [Pi.pow_apply]
+    norm_num
+    field_simp
+    ring
+  have hlim : Filter.Tendsto
+      (fun r : ℝ ↦ (((1 + r ^ 2) ^ 2)⁻¹ / 2 - (1 + r ^ 2)⁻¹) / (2 * π)) Filter.atTop
+      (nhds 0) := by
+    have h : Filter.Tendsto (fun r : ℝ ↦ 1 + r ^ 2) Filter.atTop Filter.atTop :=
+      Filter.tendsto_atTop_add_const_left _ 1 (Filter.tendsto_pow_atTop two_ne_zero)
+    have h4 := (Filter.tendsto_pow_atTop two_ne_zero).comp h
+    have h2 := ((h4.inv_tendsto_atTop.div_const 2).sub h.inv_tendsto_atTop).div_const (2 * π)
+    simpa using h2
+  rw [MeasureTheory.integral_Ioi_of_hasDerivAt_of_nonneg' (fun r _ ↦ hderiv r)
+    (fun r hr ↦ by have : 0 < r := hr; positivity) hlim]
+  field_simp
+  norm_num
+
+/-- **The mean of the height in the affine coordinate**: the height `|z|² / (1 + |z|²)` integrates
+to `1 / 2` against the Fubini–Study density `1 / (π (1 + |z|²)²)` over `ℂ`. -/
+theorem integral_fubiniStudyHeight_mul_fubiniStudyDensity :
+    ∫ z : ℂ, fubiniStudyHeight z * fubiniStudyDensity z = 1 / 2 := by
+  simp only [fubiniStudyHeight_coe, fubiniStudyDensity_def]
+  rw [TauCeti.integral_fun_norm_complex
+    fun r ↦ r ^ 2 / (1 + r ^ 2) * (π * (1 + r ^ 2) ^ 2)⁻¹]
+  simp only [smul_eq_mul, integral_Ioi_mul_height_mul_density]
+  field_simp
+  norm_num
+
+/-- **The mean of the height is one half**: over the Riemann sphere with its complex orientation,
+the height `h = |z|² / (1 + |z|²)` integrates to `1 / 2` against the Fubini–Study form `ω_FS`,
+which has total integral one (`OnePoint.integralTopForm_fubiniStudyForm`). -/
+theorem integralTopForm_fubiniStudyHeight_smul_fubiniStudyForm :
+    integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
+      (fun x ↦ fubiniStudyHeight x • fubiniStudyForm.val x) = 1 / 2 := by
+  have hc : IsCompact (_root_.tsupport (α := ℂ [⋀^Fin 2]→L[ℝ] ℝ) fubiniStudyForm.val) :=
+    isCompact_univ.of_isClosed_subset (isClosed_tsupport _) (Set.subset_univ _)
+  have hφ := (fubiniStudyForm.isSmoothForm.integrableTopForm hc Complex.basisOneI).fun_smul
+    (contMDiff_fubiniStudyHeight (n := 0)).continuous
+  rw [complexCurveOrientation_def, integralTopForm_eq_integral_apply_coe hφ]
+  refine (MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)).trans
+    integral_fubiniStudyHeight_mul_fubiniStudyDensity
+  -- On the tangent vectors `(1, i)` the form is the Fubini–Study density.
+  have h := (SmoothBundleForm.eval₂_apply fubiniStudyForm (z : OnePoint ℂ) (1 : ℂ)
+    Complex.I).symm.trans (eval₂_fubiniStudyForm_coe z 1 Complex.I)
+  simp only [map_one, one_mul, Complex.I_im, mul_one] at h
+  rw [ContinuousAlternatingMap.smul_apply, smul_eq_mul, h]
 
 end OnePoint
 
