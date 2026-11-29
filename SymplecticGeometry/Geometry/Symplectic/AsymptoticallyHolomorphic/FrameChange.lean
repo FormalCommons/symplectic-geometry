@@ -69,9 +69,10 @@ derivatives of the transition at a point `w` of its domain are bounded, the equa
 * `SymplecticGeometry.RescaledUnitaryCharts.reading_eq_frameChange_mul`: the readings of a section
   in the two charts differ by the change of frame, and so agree near each point of the source of
   the transition (`SymplecticGeometry.RescaledUnitaryCharts.reading_eventuallyEq_frameChange_mul`).
-  So the reading in the chart at `y` is `C^n` at each point `w` of the domain at which the reading
-  in the chart at `x` is `C^n` at `τ w`
-  (`SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_of_mem_chartTransitionDomain`).
+  So the reading in the chart at `y` is `C^n` (or differentiable) at each point `w` of the domain
+  at which the reading in the chart at `x` is `C^n` (or differentiable) at `τ w`
+  (`SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_of_mem_chartTransitionDomain`,
+  `RescaledUnitaryCharts.differentiableAt_reading_of_mem_chartTransitionDomain`).
 * `SymplecticGeometry.RescaledUnitaryCharts.fderiv_frameChange_apply`: the logarithmic derivative
   of the change of frame.
 * `SymplecticGeometry.RescaledUnitaryCharts.connectionReading_eq_frameChange_smul_comp`: the
@@ -347,6 +348,21 @@ theorem contDiffAt_reading_of_mem_chartTransitionDomain {n : ℕ∞} {k : ℕ} (
   have hws := D.chartTransitionDomain_subset_source k x y hw
   exact ((D.contDiffAt_frameChange hk hw).mul
     (hs.comp w (D.contDiffAt_chartTransition hws))).congr_of_eventuallyEq
+    (D.reading_eventuallyEq_frameChange_mul hws s)
+
+/-- **Differentiability of readings moves along the transition.** For `k ≥ k₀` and `w` in
+`D.chartTransitionDomain k x y`, if the reading of a section `s` of `PowerBundle P k` in the chart
+centred at `x` is differentiable at `τ w`, where `τ` is the transition from the chart centred at
+`y` to the chart centred at `x`, then the reading of `s` in the chart centred at `y` is
+differentiable at `w`. -/
+theorem differentiableAt_reading_of_mem_chartTransitionDomain {k : ℕ} (hk : k₀ ≤ k)
+    {x y : M} {w : StdSpace ι} (hw : w ∈ D.chartTransitionDomain k x y)
+    {s : Π y, PowerBundle P k y}
+    (hs : DifferentiableAt ℝ (D.reading k x s) (D.chartTransition k x y w)) :
+    DifferentiableAt ℝ (D.reading k y s) w := by
+  have hws := D.chartTransitionDomain_subset_source k x y hw
+  exact ((D.differentiableAt_frameChange hk hw).mul
+    (hs.comp w (D.differentiableAt_chartTransition hws))).congr_of_eventuallyEq
     (D.reading_eventuallyEq_frameChange_mul hws s)
 
 attribute [local instance] finrank_real_complex_fact' in
