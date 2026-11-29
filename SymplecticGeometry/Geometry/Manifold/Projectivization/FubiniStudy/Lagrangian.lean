@@ -97,7 +97,7 @@ theorem isLagrangianEmbedding_mapProjective_ofReal :
       (Complex.ofRealHom.mapProjective : ℙ ℝ (Fin (n + 1) → ℝ) → ℙ ℂ (Fin (n + 1) → ℂ)) := by
   have he := isSmoothEmbedding_mapProjective_ofReal n
   refine SmoothTwoForm.IsNondegenerate.IsIsotropicMap.isLagrangianEmbedding_of_finrank ?_ he
-    (by simp [Complex.finrank_real_pi, mul_comm])
+    (by simp [mul_comm])
   refine SmoothTwoForm.IsNondegenerate.isIsotropicMap_of_comp (surjective_mkNonzero ℝ n)
     ((isSubmersion_mkNonzero ℝ n).surjective_mfderiv (by simp)) ?_
   rw [mapProjective_ofReal_comp_mkNonzero, isIsotropicMap_mkNonzero_comp_iff
@@ -302,7 +302,7 @@ theorem isLagrangianEmbedding_cliffordTorus :
       (ModelWithCorners.pi fun _ : Fin n ↦ 𝓘(ℝ)) (cliffordTorus n) := by
   have he := isSmoothEmbedding_cliffordTorus n
   refine SmoothTwoForm.IsNondegenerate.IsIsotropicMap.isLagrangianEmbedding_of_finrank ?_ he
-    (by simp [Complex.finrank_real_pi, mul_comm])
+    (by simp [mul_comm])
   refine SmoothTwoForm.IsNondegenerate.isIsotropicMap_of_comp
     (q := fun t : Fin n → ℝ ↦ fun k ↦ (t k : AddCircle (2 * π)))
     AddCircle.exists_pi_coe_eq

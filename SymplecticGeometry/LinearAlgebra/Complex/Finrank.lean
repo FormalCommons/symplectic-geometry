@@ -54,6 +54,7 @@ theorem fact_finrank_real_eq_two_mul_finrank (E : Type*) [AddCommGroup E] [Modul
   ⟨finrank_real_of_complex E⟩
 
 /-- The real dimension of `ι → ℂ`, for a finite type `ι`, is `2 * Fintype.card ι`. -/
+@[simp]
 theorem finrank_real_pi (ι : Type*) [Fintype ι] : finrank ℝ (ι → ℂ) = 2 * Fintype.card ι := by
   rw [finrank_real_of_complex, finrank_fintype_fun_eq_card]
 

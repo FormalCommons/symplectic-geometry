@@ -87,7 +87,7 @@ theorem selfIntersectionNumber_zeroSection
     (Φ : (Fin 1 → ℂ) ≃ₘ^∞⟮𝓘(ℝ, Fin 1 → ℂ), 𝓡 2⟯ EuclideanSpace ℝ (Fin 2)) :
     ((zeroSectionRealEmbedding 1).compDiffeomorphOfBoundaryless
         (remodelDiffeomorph Φ (ℙ ℂ (Fin 2 → ℂ))).symm (by simp)).selfIntersectionNumber
-        (by simp [Complex.finrank_real_pi])
+        (by simp)
         (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (BlowupModel 1))
         ((zeroSectionRealEmbedding 1).mapsTo_tangentRange_compDiffeomorphOfBoundaryless _
           (by simp) (A := (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ)
@@ -98,7 +98,7 @@ theorem selfIntersectionNumber_zeroSection
           (by rw [Fintype.card_fin, finrank_euclideanSpace_fin])) = -1 := by
   have hn : (∞ : ℕ∞ω) ≠ 0 := by simp
   have hdim := Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two
-    (by simp [Complex.finrank_real_pi] : finrank ℝ (Fin 2 → ℂ) = 4)
+    (by simp : finrank ℝ (Fin 2 → ℂ) = 4)
     (finrank_real_of_finrank_complex_eq_add_one (finrank_fin_fun ℂ (n := 1)))
   let := (zeroSectionRealEmbedding 1).normalSpaceFiberBundle hn hdim
   let := (zeroSectionRealEmbedding 1).normalSpaceVectorBundle hn hdim
@@ -145,7 +145,7 @@ theorem selfIntersectionNumber_exceptionalDivisor_almostComplexStructure
     (Φ : (Fin 1 → ℂ) ≃ₘ^∞⟮𝓘(ℝ, Fin 1 → ℂ), 𝓡 2⟯ EuclideanSpace ℝ (Fin 2)) :
     ((divisorRealEmbedding c).compDiffeomorphOfBoundaryless
         (remodelDiffeomorph Φ (ℙ ℂ (Fin 2 → ℂ))).symm (by simp)).selfIntersectionNumber
-        (by simp [Complex.finrank_real_pi]) (almostComplexStructure c J hJ)
+        (by simp) (almostComplexStructure c J hJ)
         ((divisorRealEmbedding c).mapsTo_tangentRange_compDiffeomorphOfBoundaryless _
           (by simp) (A := (almostComplexStructure c J hJ ·))
           (mapsTo_almostComplexStructure_tangentRange_divisorRealEmbedding c J hJ))
@@ -187,7 +187,7 @@ theorem selfIntersectionNumber_exceptionalDivisor
     (Φ : (Fin 1 → ℂ) ≃ₘ^∞⟮𝓘(ℝ, Fin 1 → ℂ), 𝓡 2⟯ EuclideanSpace ℝ (Fin 2)) :
     ((divisorRealEmbedding c).compDiffeomorphOfBoundaryless
         (remodelDiffeomorph Φ (ℙ ℂ (Fin 2 → ℂ))).symm (by simp)).selfIntersectionNumber
-        (by simp [Complex.finrank_real_pi])
+        (by simp)
         (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Blowup c))
         ((divisorRealEmbedding c).mapsTo_tangentRange_compDiffeomorphOfBoundaryless _
           (by simp) (A := (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ)

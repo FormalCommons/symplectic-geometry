@@ -81,8 +81,7 @@ theorem IsNormalizedAt.exists_isNormalizedBallEmbedding [SigmaCompactSpace M]
     [PreconnectedSpace M] (hN : IsNormalizedAt σ J p₀ δ ψ₀) (hσ : σ.IsSymplectic) {l : ℝ}
     (hl : 0 < l) {ψ : StdSpace (Fin (n + 1)) → M} (hψ : IsSymplecticBallEmbedding σ l ψ) :
     ∃ (ψ' : StdSpace (Fin (n + 1)) → M) (r ε : ℝ), IsNormalizedBallEmbedding hN ψ' r l ε := by
-  have hdim : finrank ℝ (Fin (n + 1) → ℂ) = 2 * (n + 1) := by
-    rw [Complex.finrank_real_pi, Fintype.card_fin]
+  have hdim : finrank ℝ (Fin (n + 1) → ℂ) = 2 * (n + 1) := by simp
   obtain ⟨r, hlr, ψ₁, hψ₁, -⟩ := hψ.exists_lt_isSymplecticBallEmbedding_eqOn hσ.isClosed hl
   obtain ⟨Φ, ρ, hρ, hΦ, hΦψ, -⟩ := exists_hamiltonian_comp_eqOn hσ hdim
     (lt_min (hl.trans hlr) hN.pos) (hψ₁.mono (min_le_left r δ))
