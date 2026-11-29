@@ -9,6 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Geometry.Manifold.ContMDiffMap
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
+import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
 import TauCeti.Geometry.Manifold.ContMDiff.Log
 import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
@@ -32,8 +33,10 @@ Dividing such a map by its norm, where it does not vanish, gives a `C^n` map
 `ContMDiffWithinAt.smul_totalSpace`.
 
 Near a point where a section `t` is `C^n` and does not vanish, `‖t‖⁻¹ • t` has norm one
-(`Bundle.eventually_norm_inv_norm_smul_eq_one`). For a `C^n` section `t` of such a bundle, the
-points where `t` does not vanish form an open set `Bundle.nonzeroOpens ht`, and
+(`Bundle.eventually_norm_inv_norm_smul_eq_one`), a case of
+`ContinuousAt.eventually_norm_inv_norm_smul_eq_one` from
+`SymplecticGeometry.Analysis.Normed.Module.InvNormSMul`. For a `C^n` section `t` of such a bundle,
+the points where `t` does not vanish form an open set `Bundle.nonzeroOpens ht`, and
 `y ↦ log ‖t y‖²` is a `C^n` function on it, `Bundle.logNormSq ht`, since the square norm is
 `C^n` (Tau Ceti's `TauCeti.contMDiff_norm_sq_bundle`).
 -/
@@ -191,8 +194,7 @@ the section `‖t‖⁻¹ • t` has norm one. -/
 theorem eventually_norm_inv_norm_smul_eq_one {y : B}
     (ht : ContMDiffAt IB (IB.prod 𝓘(ℝ, F)) n (fun y ↦ TotalSpace.mk' F y (t y)) y)
     (hy : t y ≠ 0) : ∀ᶠ z in nhds y, ‖‖t z‖⁻¹ • t z‖ = 1 :=
-  ((ht.norm_bundle hy).continuousAt.eventually_ne (norm_ne_zero_iff.2 hy)).mono
-    fun _ hz ↦ norm_smul_inv_norm (norm_ne_zero_iff.1 hz)
+  (ht.norm_bundle hy).continuousAt.eventually_norm_inv_norm_smul_eq_one hy
 
 /-- For a `C^n` section `t` of a Riemannian bundle, the function `y ↦ log ‖t y‖²` as a `C^n`
 function on the open set `nonzeroOpens ht` where `t` does not vanish. -/
