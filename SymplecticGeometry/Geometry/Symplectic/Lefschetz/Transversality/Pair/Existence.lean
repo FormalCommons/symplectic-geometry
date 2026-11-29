@@ -152,17 +152,10 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
       exact ⟨(hsm U u y).1.neg, (hsm U u y).2.neg⟩
     have hadd := D.contDiffAt_reading_and_dbarReading_add (hs y) hneg
     rw [← sub_eq_add_neg] at hadd
-    refine ⟨⟨hadd.1.of_le (by simp), hadd.2.of_le (by simp)⟩, ?_, ?_⟩
-    · rw [sub_eq_add_neg]
-      refine (D.jetNorm_add_le ((hs y).1.of_le (by simp)) (hneg.1.of_le (by simp))).trans ?_
-      rw [jetNorm_neg]
-      linarith [(hsB y).1, (hB U hU u hu y).1]
-    · rw [sub_eq_add_neg]
-      refine (D.dbarJetNorm_add_le (ContDiffAt.eventually_differentiableAt (hs y).1 (by simp))
-        (ContDiffAt.eventually_differentiableAt hneg.1 (by simp)) ((hs y).2.of_le (by simp))
-        (hneg.2.of_le (by simp))).trans ?_
-      rw [dbarJetNorm_neg]
-      linarith [(hsB y).2, (hB U hU u hu y).2]
+    refine ⟨⟨hadd.1.of_le (by simp), hadd.2.of_le (by simp)⟩, ?_⟩
+    rw [sub_eq_add_neg]
+    exact D.jetNorm_and_dbarJetNorm_add_le_add (hs y) hneg (hsB y)
+      (by rw [jetNorm_neg, dbarJetNorm_neg]; exact hB U hU u hu y)
   have hnorm (w : EuclideanSpace ℂ (Fin 2 × Option ι)) (hw : ‖w‖ ≤ 1) (i : Fin 2) :
       ‖(WithLp.toLp 2 fun j ↦ (lam • w) (i, j) : EuclideanSpace ℂ (Option ι))‖ ≤ lam := by
     refine (EuclideanSpace.norm_toLp_apply_mk_le (lam • w) i).trans ?_

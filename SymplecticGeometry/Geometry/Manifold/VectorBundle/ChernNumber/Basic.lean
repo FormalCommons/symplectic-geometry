@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Classificati
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.FirstChernClass
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.FirstChernClass
+import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 
 /-!
 # First Chern numbers of symplectic bundles on surfaces
@@ -25,6 +26,8 @@ data:
   of the pull-back is the mapping degree `TauCeti.degree` times the number;
 * `chernNumber_pullback_complexStructure`: along a smooth map `φ` from a surface, the number of
   the pull-back of a complex structure is the evaluation of its first Chern class on `φ_*[M]`;
+* `chernNumber_ofComplexModule`: a complex vector bundle, seen as a real bundle with multiplication
+  by `i` as complex structure, gives back its own first Chern number;
 * `symplecticChernNumber o hn G ω`: the first Chern number of a symplectic vector bundle `(V, ω)`,
   the number of the complex bundle `(V, J)` for a complex structure `J` tamed by `ω`;
 * `symplecticChernNumber_eq_chernNumber`: every complex structure tamed by `ω`, in particular
@@ -139,6 +142,42 @@ theorem chernNumber_pullback_complexStructure (K : ContMDiffComplexStructure I n
     HomologicalOrientation.evalFundamentalClass_id_singularCohomologyMap]
 
 end PullbackComplexStructure
+
+/-! ### Multiplication by `i` -/
+
+section OfComplexModule
+
+variable {M : Type} [TopologicalSpace M] [T2Space M] [CompactSpace M]
+  {EM : Type} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
+  [ChartedSpace EM M] (o : HomologicalOrientation M EM 2) (hn : finrank ℝ EM = 2)
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
+  [FiniteDimensional ℝ F] [FiniteDimensional ℂ F]
+  {V : M → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
+  [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [∀ x, ContinuousConstSMul ℂ (V x)] [TopologicalSpace (TotalSpace F V)]
+  [FiberBundle F V] [VectorBundle ℝ F V] [VectorBundle ℂ F V]
+  (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+  [Fact (finrank ℝ F = 2 * finrank ℂ G)] (n : ℕ∞)
+
+/-- **Multiplication by `i` gives back the complex bundle.** For a complex vector bundle `V`
+over a compact surface, with the complex structure `ContMDiffComplexStructure.ofComplexModule`
+of multiplication by `i` on the underlying real bundle, the complex bundle of that structure, with
+any complex model `G`, has the first Chern number of `V`. -/
+theorem chernNumber_ofComplexModule :
+    chernNumber o hn G (ContMDiffComplexStructure.ofComplexModule 𝓘(ℝ, EM) n F V
+      ).toContinuousComplexStructure.Fiber = chernNumber o hn F V :=
+  -- The identity of each fibre carries the structure to multiplication by `i`.
+  chernNumber_congr o hn
+    (TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommuteI _
+      (fun x ↦ ContinuousLinearEquiv.refl ℝ _) fun x v ↦ by
+        rw [ContinuousLinearEquiv.refl_apply, ContinuousLinearEquiv.refl_apply,
+          ContMDiffComplexStructure.toContinuousComplexStructure_apply,
+          ContMDiffComplexStructure.ofComplexModule_apply])
+    (TauCeti.Bundle.ContinuousComplexStructure.continuous_fiberEquivOfCommuteI _ _ _ G
+      continuous_id)
+
+end OfComplexModule
 
 /-! ### The first Chern number of a symplectic vector bundle -/
 

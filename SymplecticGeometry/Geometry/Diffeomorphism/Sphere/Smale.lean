@@ -85,6 +85,8 @@ homotopy that keeps every rotation fixed.
   `ContinuousMap.HomotopyEquiv.pathConnectedSpace`,
   `ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv` and
   `TauCeti.specialOrthogonalGroupFundamentalGroupMulEquiv`.
+* `SymplecticGeometry.pathConnectedSpace_diffPlus`: so `diffPlus` itself is path connected, by
+  Mathlib's `Homeomorph.pathConnectedSpace` along `diffPlusEquivRoundDiffPlus`.
 
 ## References
 
@@ -498,6 +500,12 @@ theorem specialOrthogonalHomotopyEquivRoundDiffPlus_toFun :
 connected group `SO(3)`. -/
 instance pathConnectedSpace_roundDiffPlus : PathConnectedSpace roundDiffPlus :=
   specialOrthogonalHomotopyEquivRoundDiffPlus.pathConnectedSpace
+
+/-- The orientation-preserving diffeomorphisms `diffPlus` of the Riemann sphere form a path
+connected space: conjugation by `roundSphereDiffeomorph` is a homeomorphism from `diffPlus` onto
+the path connected `roundDiffPlus`. -/
+instance pathConnectedSpace_diffPlus : PathConnectedSpace diffPlus :=
+  diffPlusEquivRoundDiffPlus.symm.toHomeomorph.pathConnectedSpace
 
 /-- **The fundamental group of `Diff⁺(S²)`.** At the identity, the fundamental group of
 `roundDiffPlus`, the smooth diffeomorphisms of the unit sphere of `ℝ³` that preserve its
