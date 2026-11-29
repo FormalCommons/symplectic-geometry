@@ -914,20 +914,19 @@ section Associated
 open TauCeti TauCeti.OrthonormalFrameBundle SymplecticGeometry.Bundle
 open scoped ContMDiffHermitianMetric
 
-attribute [local instance] finrank_real_complex_fact'
-
 /-- **A bundle clutched by rotation loops is an associated sphere bundle.** Let `p : M → B` be a
 map to a surface `B` with a homological orientation `o`, let `φ i` be finitely many coordinate
 discs for `o` with pairwise disjoint closed discs and smooth coordinates on their ranges, and let
-`ε i` be integers and `0 ≤ a < 1`. Let `e₀` be a trivialization of `p` over a set containing the
+`ε i` be integers and `a < 1`. Let `e₀` be a trivialization of `p` over a set containing the
 complement of the open discs and `e i` trivializations over sets containing the open discs, all
 smooth with smooth inverses, such that over each point `x` of the image of the annulus
 `a < ‖z‖ < 1` of `φ i` in the base set of `e₀`, the coordinate change from `e₀` to `e i` is the
 rotation `rotationLoop (ε i) ((φ i).angle x)`, as `exists_rotationClutching` gives. Then for any
 smooth Hermitian metric on the clutching line bundle `clutchingLineBundle φ ε hdisj`, the bundle
 `p` is diffeomorphic over `B` to the charted total space of `P ×_{S¹} OnePoint ℂ`, for `P` the
-principal `Circle`-bundle of unitary frames of that line bundle. The first Chern number of the
-line bundle is `∑ i, ε i` (`symplecticChernNumber_clutchingLineBundle`). -/
+principal `Circle`-bundle of unitary frames of that line bundle. When `B` is compact and `EB`
+has dimension `2`, the line bundle has first Chern number `∑ i, ε i`
+(`chernNumber_clutchingLineBundle`). -/
 theorem rotationClutching_iso_associated {EB B : Type} [NormedAddCommGroup EB]
     [NormedSpace ℝ EB] [FiniteDimensional ℝ EB] [TopologicalSpace B] [T2Space B]
     [ChartedSpace EB B] [IsManifold 𝓘(ℝ, EB) ∞ B] {o : HomologicalOrientation B EB 2}
@@ -935,7 +934,7 @@ theorem rotationClutching_iso_associated {EB B : Type} [NormedAddCommGroup EB]
     (hcoord : ∀ i, ContMDiffOn 𝓘(ℝ, EB) 𝓘(ℝ, ℂ) ∞ (φ i).coord (range (φ i)))
     (hdisj : Pairwise (Disjoint on fun i ↦ (φ i).disc))
     [ContMDiffHermitianMetric 𝓘(ℝ, EB) ∞ ℂ (clutchingLineBundle φ ε hdisj).Fiber]
-    {a : ℝ} (ha : 0 ≤ a) (ha1 : a < 1) {e₀ : Trivialization (OnePoint ℂ) p}
+    {a : ℝ} (ha1 : a < 1) {e₀ : Trivialization (OnePoint ℂ) p}
     {e : ι → Trivialization (OnePoint ℂ) p} (he₀b : (⋃ i, (φ i).openDisc)ᶜ ⊆ e₀.baseSet)
     (heb : ∀ i, (φ i).openDisc ⊆ (e i).baseSet) (he₀ : e₀.IsContMDiff ∞ 𝓘(ℝ, EB) 𝓘(ℝ, ℂ) I)
     (he : ∀ i, (e i).IsContMDiff ∞ 𝓘(ℝ, EB) 𝓘(ℝ, ℂ) I)
@@ -965,12 +964,9 @@ theorem rotationClutching_iso_associated {EB B : Type} [NormedAddCommGroup EB]
     rw [(φ _).injective hwz] at hw
     linarith [show ‖(z : ℂ)‖ ≤ 1 / 2 from hw, le_max_right a (1 / 2), hz.1]
   have hθ (i : ι) : ContMDiffOn 𝓘(ℝ, EB) 𝓘(ℝ) ∞ (φ i).angle
-      (φ i '' {z | r < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1}) := by
-    refine ((φ i).contMDiffOn_angle (hcoord i)).mono ?_
-    rintro _ ⟨z, hz, rfl⟩
-    refine ⟨mem_range_self z, ?_⟩
-    rw [CoordinateDisc.coord_apply]
-    exact norm_pos_iff.1 (by linarith [le_max_left a (1 / 2), hz.1])
+      (φ i '' {z | r < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1}) :=
+    ((φ i).contMDiffOn_angle (hcoord i)).mono
+      ((φ i).image_annulus_subset_coord_ne_zero (le_max_of_le_right (by norm_num)))
   have hh (i : ι) (m : ℤ) : ContMDiffOn ((𝓘(ℝ, ℝ).prod 𝓘(ℝ, EB)).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
       (fun q : (ℝ × B) × OnePoint ℂ ↦
         (rotationLoop m ((φ i).angle q.1.2) : Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) q.2)
@@ -984,7 +980,7 @@ theorem rotationClutching_iso_associated {EB B : Type} [NormedAddCommGroup EB]
     exact inter_subset_right
   refine exists_diffeomorph_of_homotopic_clutching (I := 𝓘(ℝ, EB))
     (U := e₀.baseSet ∩ Cᶜ) (e₀.open_baseSet.inter hCc.isOpen_compl) φ hcoord
-    (a := r) (b := 1) (le_max_of_le_left ha) (max_lt ha1 (by norm_num)) (by norm_num)
+    (a := r) (b := 1) (le_max_of_le_right (by norm_num)) (max_lt ha1 (by norm_num)) (by norm_num)
     (fun x ↦ ?_) (fun i j hij ↦ by
       simpa only [CoordinateDisc.openDisc_def] using pairwise_disjoint_openDisc φ hdisj hij)
     (e₀' := clutchingSphereTrivialization φ ε hdisj none)
