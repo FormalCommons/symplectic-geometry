@@ -290,19 +290,22 @@ theorem of_eqOn_compl [CompleteSpace E] {v w : (x : M) → TangentSpace I x}
     IsCompleteVectorField w :=
   hv.of_forall_exists_isCompact hvd hwd fun _ _ ↦ ⟨K, hK, fun _ _ ht ↦ hvw ht⟩
 
-/-- Let `v` be a complete `C¹` vector field, `U i` pairwise disjoint open sets and `K i ⊆ U i`
-compact sets such that every global integral curve of `v` that starts in `K i` stays in `U i` for
-times in `[0, 1]`. Then a `C¹` vector field `w` that agrees with `v` off `⋃ i, K i` is complete.
-The sets need not be finitely many, nor locally finite. -/
+/-- Let `v` be a complete `C¹` vector field, `U i` pairwise disjoint open sets and `K i` compact
+sets such that every global integral curve of `v` that starts in `K i` stays in `U i` for times in
+`[0, 1]`; in particular `K i ⊆ U i`. Then a `C¹` vector field `w` that agrees with `v` off
+`⋃ i, K i` is complete. The sets need not be finitely many, nor locally finite. -/
 theorem of_eqOn_compl_iUnion [CompleteSpace E] {v w : (x : M) → TangentSpace I x}
     (hv : IsCompleteVectorField v)
     (hvd : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
     (hwd : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, w x⟩ : TangentBundle I M)))
     {ι : Type*} {U K : ι → Set M} (hU : ∀ i, IsOpen (U i)) (hUd : Pairwise (Disjoint on U))
-    (hK : ∀ i, IsCompact (K i)) (hKU : ∀ i, K i ⊆ U i)
+    (hK : ∀ i, IsCompact (K i))
     (hvU : ∀ i, ∀ δ : ℝ → M, IsMIntegralCurve δ v → δ 0 ∈ K i → ∀ t ∈ Icc (0 : ℝ) 1, δ t ∈ U i)
     (hvw : EqOn w v (⋃ i, K i)ᶜ) :
     IsCompleteVectorField w := by
+  have hKU : ∀ i, K i ⊆ U i := fun i y hy ↦ by
+    obtain ⟨δ, hδ0, hδ⟩ := hv.exists_isMIntegralCurve hvd y
+    exact hδ0 ▸ hvU i δ hδ (hδ0 ▸ hy) 0 ⟨le_rfl, zero_le_one⟩
   refine hv.of_forall_exists_isCompact hvd hwd fun x T ↦ ?_
   set J := maximalIntegralCurveInterval w x ∩ Icc (-T) T
   set γ := maximalIntegralCurve w x
