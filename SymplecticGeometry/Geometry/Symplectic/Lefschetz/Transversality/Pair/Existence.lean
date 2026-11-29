@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pa
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakSection
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.SeparatedNet
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.GlobalCorrection
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
@@ -37,6 +36,8 @@ from the pair `(s₀ k, s₀ k)`. For each large `k`, the centres of a separated
 `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_pair_of_separated`, with the sizes
 and lower bounds of `exists_coloring_iteration_constants`. The jets of the partial sums are
 bounded uniformly by those of `s₀` and by `exists_jetNorm_sum_affinePeakSection_le_of_subset`.
+The choice of the net and its colourings for all large `k`, and the passage from the chart balls
+of the centres to all of `M`, are `exists_eventually_forall_le_of_coloring`, as in the scalar case.
 This is the proof of `exists_isUniformlyTransverse`, with the same steps, for pairs and starting
 from `(s₀, s₀)` instead of zero.
 
@@ -152,17 +153,10 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
       exact ⟨(hsm U u y).1.neg, (hsm U u y).2.neg⟩
     have hadd := D.contDiffAt_reading_and_dbarReading_add (hs y) hneg
     rw [← sub_eq_add_neg] at hadd
-    refine ⟨⟨hadd.1.of_le (by simp), hadd.2.of_le (by simp)⟩, ?_, ?_⟩
-    · rw [sub_eq_add_neg]
-      refine (D.jetNorm_add_le ((hs y).1.of_le (by simp)) (hneg.1.of_le (by simp))).trans ?_
-      rw [jetNorm_neg]
-      linarith [(hsB y).1, (hB U hU u hu y).1]
-    · rw [sub_eq_add_neg]
-      refine (D.dbarJetNorm_add_le (ContDiffAt.eventually_differentiableAt (hs y).1 (by simp))
-        (ContDiffAt.eventually_differentiableAt hneg.1 (by simp)) ((hs y).2.of_le (by simp))
-        (hneg.2.of_le (by simp))).trans ?_
-      rw [dbarJetNorm_neg]
-      linarith [(hsB y).2, (hB U hU u hu y).2]
+    refine ⟨⟨hadd.1.of_le (by simp), hadd.2.of_le (by simp)⟩, ?_⟩
+    rw [sub_eq_add_neg]
+    exact D.jetNorm_and_dbarJetNorm_add_le_add (hs y) hneg (hsB y)
+      (by rw [jetNorm_neg, dbarJetNorm_neg]; exact hB U hU u hu y)
   have hnorm (w : EuclideanSpace ℂ (Fin 2 × Option ι)) (hw : ‖w‖ ≤ 1) (i : Fin 2) :
       ‖(WithLp.toLp 2 fun j ↦ (lam • w) (i, j) : EuclideanSpace ℂ (Option ι))‖ ≤ lam := by
     refine (EuclideanSpace.norm_toLp_apply_mk_le (lam • w) i).trans ?_
@@ -231,7 +225,7 @@ theorem exists_isUniformlyTransversePair [FiniteDimensional ℝ E] [CompactSpace
   obtain ⟨s₀, hs₀, η₀, hη₀, hs₀T⟩ := D.exists_isUniformlyTransverse hg hJ hα hρ₀
   obtain ⟨hs₀sm, hs₀B⟩ := (D.isAsymptoticallyHolomorphic_def s₀).1 hs₀
   obtain ⟨B₀, hB₀⟩ := hs₀B 2
-  obtain ⟨r₀, -, C₀, hnet⟩ := D.exists_separated_chart_cover_coloring hg hρ₀
+  obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring hg hρ₀
   obtain ⟨B, hBk⟩ := D.exists_jetNorm_sum_affinePeakSection_le_of_subset hg hJ hα hρ₀ C₀ m 2
   obtain ⟨C, c, -, hC⟩ := D.exists_jetNorm_sum_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1
   obtain ⟨p, -, δ₀, hδ₀, C₁, C₂, c₂, hc₂, Hcorr⟩ :=
@@ -251,46 +245,30 @@ theorem exists_isUniformlyTransversePair [FiniteDimensional ℝ E] [CompactSpace
     linarith
   obtain ⟨R, hR, b, δ, hb, hbanti, hδ, hold, hnew⟩ :=
     exists_coloring_iteration_constants p m (2 * C₁) (2 * C₂) (lt_min hδ₀ hlam) hc₂ C₀
+  have hgood := hcol (W := EuclideanSpace ℂ (Fin 2 × Option ι)) (lam := lam)
+    (b := fun j ↦ b j / 2) _ (fun k S w y ↦
+      pairTransversalityQuantity J α k (fun y ↦
+        ((s₀ k - ∑ x ∈ S, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (0, j))) y,
+          (s₀ k - ∑ x ∈ S, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (1, j))) y)) y)
+    hR (fun _ _ h ↦ div_le_div_of_nonneg_right (hbanti h) zero_le_two)
+    (fun j _ ↦ (Hcorr (δ j) (hδ j).1 ((hδ j).2.1.trans_le (min_le_left _ _))).mono
+      fun k h T hT ↦ h T R (by linarith) hT)
+    (by
+      filter_upwards [hBk, D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection
+        hρ₀, hs₀sm, hB₀] with k hBk hsm hs0 hB0 S hS N hN c hc hcorr
+      exact exists_forall_le_pairTransversalityQuantity_of_coloring D c (s₀ k)
+        (b := fun j ↦ b j / 2) hlam hlam1
+        (fun j ↦ ((hδ j).2.1.trans_le (min_le_right _ _)).le)
+        (fun j ↦ by have := hold j; linarith)
+        (fun j hj ↦ by
+          have := hnew j (Nat.lt_ceil.1 (hj.trans_le hN))
+          linarith)
+        hc hs0
+        (fun y ↦ ⟨(hB0 y).1, (D.dbarJetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans (hB0 y).2⟩)
+        hsm
+        (fun U hU w hw y ↦ have h := hBk S hS U hU w hw y
+          ⟨h.1, (D.dbarJetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans h.2⟩) hcorr)
   set N₀ := ⌈C₀ * R ^ m⌉₊
-  have hgood : ∀ᶠ k : ℕ in Filter.atTop, ∃ S : Finset M,
-      (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
-        ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) ∧
-      ∃ w : M → EuclideanSpace ℂ (Fin 2 × Option ι), (∀ x ∈ S, ‖w x‖ ≤ lam) ∧
-        ∀ y, b N₀ / 2 ≤ pairTransversalityQuantity J α k (fun y ↦
-          ((s₀ k - ∑ x ∈ S, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (0, j))) y,
-            (s₀ k - ∑ x ∈ S, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (1, j))) y))
-          y := by
-    filter_upwards [Filter.eventually_all.2 fun j : Fin N₀ ↦
-        Hcorr (δ j) (hδ j).1 ((hδ j).2.1.trans_le (min_le_left _ _)),
-      hBk, D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection hρ₀, hs₀sm, hB₀,
-      Filter.eventually_ge_atTop (max k₀ 1)] with k hck hBk hsm hs0 hB0 hk
-    obtain ⟨S, -, hcover, hcount, hcol⟩ := hnet hk
-    obtain ⟨N, hN, c, hc⟩ := hcol hR
-    have hNN₀ : N ≤ N₀ := by exact_mod_cast hN.trans (Nat.le_ceil _)
-    have hcount' (y : M) (ρ : ℝ) (hρ : 0 ≤ ρ) :
-        ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m :=
-      hcount y hρ
-    obtain ⟨w, hw, hlow⟩ := exists_forall_le_pairTransversalityQuantity_of_coloring D c (s₀ k)
-      (b := fun j ↦ b j / 2) hlam hlam1
-      (fun j ↦ ((hδ j).2.1.trans_le (min_le_right _ _)).le)
-      (fun j ↦ by have := hold j; linarith)
-      (fun j hj ↦ by
-        have := hnew j (lt_of_lt_of_le (by exact_mod_cast hj) hN)
-        linarith)
-      hc hs0
-      (fun y ↦ ⟨(hB0 y).1, (D.dbarJetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans (hB0 y).2⟩)
-      hsm
-      (fun U hU w hw y ↦ have h := hBk S hcount' U hU w hw y
-        ⟨h.1, (D.dbarJetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans h.2⟩)
-      (fun j hj T hT hsep ↦ hck ⟨j, hj.trans_le hNN₀⟩ T R (by linarith)
-        (fun y ρ hρ ↦ le_trans (by exact_mod_cast (Finset.card_le_card
-          (Finset.filter_subset_filter _ hT))) (hcount y hρ)) hsep)
-    refine ⟨S, hcount', w, hw, fun y ↦ ?_⟩
-    obtain ⟨x, hx, z, hz, rfl⟩ := hcover y
-    have := hbanti hNN₀
-    have := hlow x hx z hz
-    simp only at this
-    linarith
   -- Choose the centres and the coefficients for each `k`.
   obtain ⟨S, hSw⟩ := hgood.choice
   obtain ⟨w, hw⟩ := (hSw.mono fun _ h ↦ h.2).choice

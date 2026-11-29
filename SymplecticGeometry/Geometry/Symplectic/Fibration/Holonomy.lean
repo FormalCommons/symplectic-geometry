@@ -22,8 +22,8 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.OfContMDiff
 import SymplecticGeometry.Geometry.Manifold.Distribution.Horizontal
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Arg
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
-import TauCeti.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -37,9 +37,8 @@ disc. Such a loop is smooth and `1`-periodic, and it is the boundary of a smooth
 of Tau Ceti (`TauCeti.IsSmoothDisc`): `D (s, t) = w ((1 - φ s) + φ s · exp (2πit))`, for a smooth
 profile `φ` from `0` to `1`. Conversely, each loop `t ↦ D (s, t)` of a smooth disc `D` bounds a
 smooth disc, namely `z ↦ D (s · ψ ‖z‖, arg z / 2π)`, where `ψ` vanishes near `0` and is `1` at
-`1`: the map is constant near the origin, where the polar angle is not smooth. Away from the
-origin, the proof of its smoothness follows Tau Ceti's `ContDiff.contDiffAt_comp_arg`, for a map
-into a manifold rather than a normed space.
+`1`: the map is constant near the origin, where the polar angle is not smooth, and away from
+it smooth by `ContMDiff.contMDiffAt_comp_prodMk_arg`.
 
 For an Ehresmann connection `D` on `proj : M → B` with an atlas `A` whose model fibre carries a
 two-form `σ`, the holonomy around a loop `γ` at `b`, read in a chart `e` of `A` at `b`, is the
@@ -272,10 +271,6 @@ loop `t ↦ D (s, t)` bounds a smooth disc: `z ↦ D (s · ψ ‖z‖, arg z / 2
 near `0` and equal to `1` at `1`. -/
 theorem of_isSmoothDisc_slice {x : B} {γ' : Path x x} {D : ℝ × ℝ → B}
     (hD : TauCeti.IsSmoothDisc IB γ' D) (s : ℝ) : BoundsSmoothDisc IB fun t ↦ D (s, t) := by
-  have hπ : (2 * π) ≠ 0 := by positivity
-  -- The disc, as a function of the angle `2πt`, is `2π`-periodic.
-  have hper (r : ℝ) : Periodic (fun a ↦ D (r, a / (2 * π))) (2 * π) := fun a ↦ by
-    simpa only [add_div, div_self hπ] using hD.apply_add_one (r, a / (2 * π))
   set ψ : ℝ → ℝ := fun r ↦ Real.smoothTransition (2 * r - 1)
   have hψ : ContDiff ℝ ∞ ψ := Real.smoothTransition.contDiff.comp (by fun_prop)
   refine ⟨fun z ↦ D (s * ψ ‖z‖, arg z / (2 * π)),
@@ -290,20 +285,18 @@ theorem of_isSmoothDisc_slice {x : B} {γ' : Path x x} {D : ℝ × ℝ → B}
     · have hz0 : z ≠ 0 := by rintro rfl; norm_num at hz
       have hr : ContDiffAt ℝ ∞ (fun y : ℂ ↦ s * ψ ‖y‖) z :=
         contDiffAt_const.mul (hψ.contDiffAt.comp z (contDiffAt_norm ℝ hz0))
-      rcases mem_slitPlane_or_neg_mem_slitPlane hz0 with h | h
-      · exact hD.contMDiff.contMDiffAt.comp z
-          (hr.prodMk ((contDiffAt_arg h).div_const _)).contMDiffAt
-      · -- Off the slit plane, the angle is read from `arg (-y) + π`.
-        have h' : ContDiffAt ℝ ∞ (fun y : ℂ ↦ (arg (-y) + π) / (2 * π)) z :=
-          (((contDiffAt_arg h).comp z contDiff_neg.contDiffAt).add contDiffAt_const).div_const _
-        refine (hD.contMDiff.contMDiffAt.comp z (hr.prodMk h').contMDiffAt).congr_of_eventuallyEq
-          ?_
-        filter_upwards [isOpen_ne.mem_nhds hz0] with y hy
-        exact (hper _).apply_arg_eq_apply_arg_neg_add_pi hy
+      -- The disc, as a function of the radius and the angle `2πt`, is `2π`-periodic in the angle.
+      exact ContMDiff.contMDiffAt_comp_prodMk_arg (G := fun q : ℝ × ℝ ↦ D (q.1, q.2 / (2 * π)))
+        (hD.contMDiff.comp (contDiff_fst.prodMk (contDiff_snd.div_const _)).contMDiff)
+        (fun r a ↦ by
+          simpa only [one_mul] using
+            Function.Periodic.div_const (f := fun t ↦ D (r, t))
+              (fun t ↦ hD.apply_add_one (r, t)) (2 * π) a)
+        hr hz0
   · have : ψ 1 = 1 := Real.smoothTransition.one_of_one_le (by norm_num)
     simp only [Circle.norm_coe, this, mul_one]
-    rw [Circle.coe_exp, arg_exp_mul_I, toIocMod]
-    rw [(hper s).sub_zsmul_eq, mul_div_cancel_left₀ _ hπ]
+    exact Periodic.apply_arg_circleExp_div (g := fun t ↦ D (s, t))
+      (fun t ↦ hD.apply_add_one (s, t)) t
 
 end BoundsSmoothDisc
 
