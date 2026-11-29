@@ -162,13 +162,8 @@ theorem smoothedMin_cylinderCurve_eq_of_sqrt_of_le {w_Q w r₀ a : ℝ} (hw_Q : 
   have h₂ := sqrt_sq_sub_div_eight_add_le_const_add_right (x := c u + k₂) (R := R)
     (R_s := R_s u) (R_T := 40 * (r₀ + 2 * δ)) hP hP' hP₀ hS₀ hR_p (by linarith [hk₂.1]) hδ hwδ
     hu (by linarith) ha (by linarith)
-  have hm := min_sub_le_smoothedMin hw_Q (c u + Q R + k₁)
-    (c u + (P (R - R_p u) + S (R - R_s u)) + k₂)
-  refine smoothedMin_eq_left hw ?_
   rw [hq, hg]
-  have := le_min (show √(R ^ 2 - u) / 8 + 2 * w ≤ c u + Q R + k₁ by linarith)
-    (show √(R ^ 2 - u) / 8 + 2 * w ≤ c u + (P (R - R_p u) + S (R - R_s u)) + k₂ by linarith)
-  linarith
+  exact smoothedMin_smoothedMin_eq_left hw hw_Q (by linarith) (by linarith)
 
 /-- **The standard clause for the hand-over leaves.** Let the leaf `ψ u`, the profile and the
 curve be as in `smoothedMin_max_leafOverR_eq_sqrt_of_or` and
