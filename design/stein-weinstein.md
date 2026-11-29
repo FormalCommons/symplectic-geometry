@@ -3613,7 +3613,8 @@ sign of *Liouville structures*.
   `S × Ioi 0` onto the complement of the zero section, stated for any
   smooth Hermitian line bundle in
   `Geometry/Manifold/VectorBundle/Hermitian/Polar.lean`; and
-  `PowerBundle.sphereConnectionForm α k`, the real one-form
+  `PowerBundle.sphereConnectionForm hα k` (`hα : IsCircleConnectionForm α`), the real
+  one-form
   $A_\varphi(\xi)=\langle i\,\varphi(1), D_k\text{-vertical part of }\xi\rangle$,
   with `PowerBundle.isCircleConnectionForm_sphereConnectionForm`
   (`IsCircleConnectionForm`) and its curvature `k • F_α`, so that
