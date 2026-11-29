@@ -313,9 +313,7 @@ theorem mpullback_prodMk_weinsteinForm_eq_zero {σ : SmoothTwoForm IF F}
   -- The map to `F` is constant, so `σ` pulls back to zero; the pairing pulls back to `μ v₀ ∘ A`.
   have h0 : SmoothForm.mpullback (fun x : ManifoldTotalSpace G P ↦ (x, v₀))
       (contMDiff_id.prodMk contMDiff_const) (momentPairing μ hμs A) = 0 := by
-    apply Subtype.ext
-    ext x w
-    rw [show w = ![w 0] from funext fun i ↦ by fin_cases i; rfl]
+    refine SmoothBundleForm.ext_eval₁ fun x w ↦ ?_
     rw [SmoothForm.coe_mpullback, TauCeti.mpullback_apply_one, momentPairing_apply, hμ₀]
     -- The values of `A` lie in the model space `EG`, which is the Lie algebra by definition.
     exact LinearMap.zero_apply (_ : GroupLieAlgebra IG G)

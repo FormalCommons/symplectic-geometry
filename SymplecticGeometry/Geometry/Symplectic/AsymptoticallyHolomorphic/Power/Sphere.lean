@@ -60,6 +60,14 @@ connection (`CovariantDerivative.alongMap_frame_one_rightFundamentalVectorField`
 value `‖φ 1‖ ^ 2 = 1` there
 (`PowerBundle.sphereConnectionFormAt_apply_rightFundamentalVectorField`).
 
+When `α` is a connection form with curvature `F_α`, the curvature of `sphereConnectionForm hα k`
+is `k F_α` (`PowerBundle.curvature_sphereConnectionForm`), so that its exterior derivative is the
+pull-back of `k F_α` to `S` (`PowerBundle.mextDerivₗ_sphereConnectionForm`). Near a point of
+`B`, both curvatures are computed along a smooth local section `τ` of `S`
+(`IsCircleConnectionForm.curvature_apply_eq_mextDeriv_mpullback`): there the pull-back of the
+form is the connection covector of `u = τ 1`, whose exterior derivative is `k F_α` by
+`mextDeriv_connectionCovector_apply`.
+
 ## Main definitions
 
 * `SymplecticGeometry.PowerBundle.sphereConnectionFormAt`: the one-form `ξ ↦ ⟪i φ 1, D_k V ξ⟫`
@@ -81,6 +89,9 @@ value `‖φ 1‖ ^ 2 = 1` there
   `α`.
 * `SymplecticGeometry.PowerBundle.isCircleConnectionForm_sphereConnectionForm`: for a connection
   form `α`, `sphereConnectionForm hα k` is a connection form on `S`.
+* `SymplecticGeometry.PowerBundle.curvature_sphereConnectionForm`: its curvature is `k F_α`.
+* `SymplecticGeometry.PowerBundle.mextDerivₗ_sphereConnectionForm`: its exterior derivative is
+  the pull-back of `k F_α` along the projection.
 
 ## References
 
@@ -352,9 +363,8 @@ theorem isSmoothForm_sphereConnectionFormAt (hα : IsCircleConnectionForm α) :
     (hβ.mpullback_form (hp φ₀) (by rw [htop]))).congr_of_eventuallyEq ?_
   filter_upwards [hx₀'] with φ hφ
   simp only [TotalSpace.mk_inj]
-  refine ContinuousAlternatingMap.ext fun w ↦ ?_
-  have hw : w = ![w 0] := funext fun i ↦ by rw [Matrix.cons_val_fin_one, Subsingleton.elim i 0]
-  rw [hw, sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hφ]
+  refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
+  rw [sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hφ]
   simp only [Pi.add_apply, ContinuousAlternatingMap.add_apply,
     ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero,
     TauCeti.mpullback_apply, Pi.sub_apply,
@@ -490,6 +500,46 @@ theorem isCircleConnectionForm_sphereConnectionForm (hα : IsCircleConnectionFor
   apply_rightFundamentalVectorField φ := by
     rw [sphereConnectionForm_val]
     exact sphereConnectionFormAt_apply_rightFundamentalVectorField α k φ
+
+/-- **The curvature of the connection form of the frame bundle of a power.** For a connection
+form `α` on `Q` with curvature `F_α` and `k : ℤ`, the curvature of `sphereConnectionForm hα k`,
+a two-form on the base `B`, is `k F_α`. -/
+@[simp]
+theorem curvature_sphereConnectionForm [CompleteSpace EB] [IB.Boundaryless]
+    (hα : IsCircleConnectionForm α) :
+    (isCircleConnectionForm_sphereConnectionForm k hα).curvature = (k : ℝ) • hα.curvature := by
+  refine Subtype.ext (funext fun x ↦ ?_)
+  -- Near `x`, compare both curvatures through a smooth local section `τ` of the frame bundle,
+  -- along which the connection form pulls back to the connection covector of `u = τ 1`.
+  obtain ⟨U, hU, hx, τ, hτ⟩ := Bundle.exists_contMDiffOn_circleFiber (I := IB) (n := ∞)
+    (F := PowerModel k) (V := PowerBundle Q k) x
+  have hu := ((Bundle.contMDiffOn_circleFiber_iff (b := id) hU τ).1 hτ).contMDiffAt
+    (hU.mem_nhds hx)
+  rw [(isCircleConnectionForm_sphereConnectionForm k hα).curvature_apply_eq_mextDeriv_mpullback
+      (hτ.contMDiffAt (hU.mem_nhds hx)), Submodule.coe_smul, Pi.smul_apply,
+    ← mextDeriv_connectionCovector_apply α k hα (hu.of_le (by simp))
+      (.of_forall fun y ↦ by simp)]
+  refine mextDeriv_congr_of_eventuallyEq ?_
+  filter_upwards [hU.mem_nhds hx] with y hy
+  refine ContinuousAlternatingMap.ext_fin_one fun v ↦ ?_
+  rw [mpullback_sphereConnectionForm_apply k hα
+      ((hτ.contMDiffAt (hU.mem_nhds hy)).mdifferentiableAt (by simp)),
+    ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero]
+
+/-- The exterior derivative of the connection form `sphereConnectionForm hα k` of the frame
+bundle of `PowerBundle Q k` is the pull-back of `k F_α` along the projection to `B`, for the
+curvature `F_α` of the connection form `α`. -/
+theorem mextDerivₗ_sphereConnectionForm [CompleteSpace EB] [IB.Boundaryless]
+    (hα : IsCircleConnectionForm α) :
+    mextDerivₗ (IB.prod (𝓡 1)) 1 (sphereConnectionForm hα k) =
+      SmoothForm.mpullback
+        (ManifoldTotalSpace.projContMDiffMap ∞ Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1))
+        (ManifoldTotalSpace.projContMDiffMap ∞ Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1)).contMDiff
+        ((k : ℝ) • hα.curvature) := by
+  rw [← curvature_sphereConnectionForm k hα,
+    (isCircleConnectionForm_sphereConnectionForm k hα).mpullback_curvature]
 
 end PowerBundle
 
