@@ -88,7 +88,7 @@ theorem quotientDelReading_swap [DecidableEq ι] {k : ℕ} {x : M}
     funext (D.quotientReading_swap k x s)
   have hne : D.quotientReading k x s z ≠ 0 := by
     rw [quotientReading_def]; exact div_ne_zero hne₂ hne₁
-  rw [quotientDelReading_def, quotientDelReading_def, hq,
+  rw [quotientDelReading_def, quotientDelReading_def, Function.comp_apply, Function.comp_apply, hq,
     flatDelWith_inv (D.differentiableAt_quotientReading h₁ h₂ hne₁) hne]
   ext i
   simp
