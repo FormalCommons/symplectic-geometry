@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearMap
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.LinearAlgebra.Matrix.Cramer
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
@@ -185,7 +186,7 @@ theorem norm_one_add_smul_rankOne_conj_div_apply_le (c : ℝ) (z y : EuclideanSp
           (WithLp.toLp 2 fun j ↦ conj (z j))) y‖ ≤
       (1 + |c| * ‖z‖ ^ 2 / |1 - c * ‖z‖ ^ 2|) * ‖y‖ := by
   refine (norm_one_add_smul_rankOne_apply_le _ _ _ y).trans_eq ?_
-  rw [EuclideanSpace.norm_toLp_conj, Complex.norm_real, Real.norm_eq_abs, abs_div, sq]
+  rw [PiLp.norm_toLp_conj, Complex.norm_real, Real.norm_eq_abs, abs_div, sq]
   ring
 
 /-- For real `c` with `|c| ‖z‖ ^ 2 ≤ 1 / 2`, the inverse
@@ -198,7 +199,7 @@ theorem norm_one_add_smul_rankOne_conj_div_apply_le_two_mul (h : |c| * ‖z‖ ^
           (WithLp.toLp 2 fun j ↦ conj (z j))) y‖ ≤ 2 * ‖y‖ := by
   rw [ofReal_div_one_sub_mul_norm_sq]
   refine norm_one_add_smul_rankOne_div_apply_le_two_mul ?_ y
-  rwa [EuclideanSpace.norm_toLp_conj, Complex.norm_real, Real.norm_eq_abs, ← sq]
+  rwa [PiLp.norm_toLp_conj, Complex.norm_real, Real.norm_eq_abs, ← sq]
 
 end Inverse
 
