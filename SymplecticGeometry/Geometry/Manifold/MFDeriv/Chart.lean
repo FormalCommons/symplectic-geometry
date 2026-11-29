@@ -283,9 +283,9 @@ theorem MDifferentiableAt.injective_mfderiv_of_det_fderiv_ne_zero {g : X → Y} 
     (hg : MDifferentiableAt 𝓘(𝕜, E) 𝓘(𝕜, E) g x)
     (hdet : (fderiv 𝕜 (chartAt E (g x) ∘ g ∘ (chartAt E x).symm) (chartAt E x x)).det ≠ 0) :
     Function.Injective (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) g x) := by
-  rw [hg.mfderiv_abuse]
-  simp only [writtenInExtChartAt, extChartAt, OpenPartialHomeomorph.extend,
-    modelWithCornersSelf_coe, Set.range_id, fderivWithin_univ]
+  rw [hg.mfderiv_eq_fderiv_extChartAt_conj rfl]
+  simp only [extChartAt_coe, extChartAt_coe_symm, modelWithCornersSelf_coe,
+    modelWithCornersSelf_coe_symm, Function.id_comp, Function.comp_id] at hdet ⊢
   exact ((Module.End.isUnit_iff _).1
     ((LinearMap.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdet))).1
 

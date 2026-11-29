@@ -23,6 +23,9 @@ operators built from it and from `df`, for a field `J` of real-linear endomorphi
 * `SymplecticGeometry.flatDbarWith J f z`: Tau Ceti's complex-antilinear part
   `TauCeti.complexAntilinearPart` of `df_z`, for `J z` on `StdSpace ι` and multiplication by `i`
   on `ℂ`, that is `v ↦ ½ (df_z v + i df_z (J z v))`;
+* `SymplecticGeometry.flatDelWith J f z`: the complex-linear part of `df_z` for the same
+  structures, the flat `∂`, so that `flatDelWith J f z + flatDbarWith J f z = df_z`
+  (`SymplecticGeometry.flatDelWith_add_flatDbarWith`);
 * `SymplecticGeometry.modelDbarWith J f z`: the complex-antilinear part of `modelConnection f z`
   for the same structures;
 * `SymplecticGeometry.modelDelWith J f z`: its complex-linear part, the model `∂`, so that
@@ -40,13 +43,16 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   negation, complex scalars and zero: the three operators are additive on functions
   differentiable at `z`, and commute with complex scalars; `SymplecticGeometry.flatDbarWith_const`:
   the flat `∂̄` of a constant function vanishes. The model `∂` has the same four lemmas
-  (`SymplecticGeometry.modelDelWith_add`, `_neg`, `_smul` and `_zero`).
+  (`SymplecticGeometry.modelDelWith_add`, `_neg`, `_smul` and `_zero`), and the flat `∂` has
+  those of the flat `∂̄` (`SymplecticGeometry.flatDelWith_add`, `_neg`, `_smul`, `_zero` and
+  `_const`).
 * `SymplecticGeometry.modelConnection_mul`, `SymplecticGeometry.flatDbarWith_mul`,
-  `SymplecticGeometry.modelDbarWith_mul`: the Leibniz rules,
-  `∂̄ (f g) = f ∂̄ g + g ∂̄_flat f` for the model `∂̄`.
+  `SymplecticGeometry.flatDelWith_mul`, `SymplecticGeometry.modelDbarWith_mul`: the Leibniz
+  rules, `∂̄ (f g) = f ∂̄ g + g ∂̄_flat f` for the model `∂̄`.
 * `SymplecticGeometry.contDiffAt_modelConnection`, `SymplecticGeometry.contDiffAt_flatDbarWith`,
   `SymplecticGeometry.contDiffAt_modelDbarWith`: where `f` is `C^(n + 1)` and `J` is `C^n`, all
-  three are `C^n`, and so is the model `∂` (`SymplecticGeometry.contDiffAt_modelDelWith`).
+  three are `C^n`, and so are the flat and the model `∂`
+  (`SymplecticGeometry.contDiffAt_flatDelWith`, `SymplecticGeometry.contDiffAt_modelDelWith`).
 * `SymplecticGeometry.exists_jetNormAt_modelConnection_le`: since `ω₀(z, ·)` is linear in `z`,
   the `r`-jet norm of `modelConnection f` at `z` is at most a constant, depending only on `r`,
   times `1 + ‖z‖` and the `(r + 1)`-jet norm of `f` at `z`
@@ -62,7 +68,9 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `SymplecticGeometry.modelDbarWith_congr_of_eventuallyEq`: their values at `z` depend only on the
   germ of `f` at `z`; `SymplecticGeometry.modelConnection_eventuallyEq`,
   `SymplecticGeometry.flatDbarWith_eventuallyEq` and `SymplecticGeometry.modelDbarWith_eventuallyEq`
-  say the same of their germs. So do `SymplecticGeometry.modelDelWith_congr_of_eventuallyEq` and
+  say the same of their germs. So do `SymplecticGeometry.flatDelWith_congr_of_eventuallyEq` and
+  `SymplecticGeometry.flatDelWith_eventuallyEq` for the flat `∂`, and
+  `SymplecticGeometry.modelDelWith_congr_of_eventuallyEq` and
   `SymplecticGeometry.modelDelWith_eventuallyEq` for the model `∂`.
 
 ## References
@@ -308,6 +316,93 @@ theorem contDiffAt_flatDbarWith {n : ℕ∞} {f : StdSpace ι → ℂ} {z : StdS
     (hJ : ContDiffAt ℝ n J z) (hf : ContDiffAt ℝ (n + 1) f z) :
     ContDiffAt ℝ n (flatDbarWith J f) z :=
   hJ.complexAntilinearPartContinuousLinearMap _ (hf.fderiv_right le_rfl)
+
+/-! ### The flat `∂` for a field of structures -/
+
+/-- The **flat `∂`** of a complex function `f` on `StdSpace ι` at `z`, for a field `J` of
+real-linear endomorphisms of `StdSpace ι`: Tau Ceti's complex-linear part of `df_z`, for `J z`
+and multiplication by `i` on `ℂ`, that is `v ↦ ½ (df_z v - i df_z (J z v))`. It is the `(1,0)`
+counterpart of `SymplecticGeometry.flatDbarWith`. -/
+noncomputable def flatDelWith (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (f : StdSpace ι → ℂ) (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ :=
+  complexLinearPartContinuousLinearMap (J z)
+    (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (fderiv ℝ f z)
+
+theorem flatDelWith_def (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ)
+    (z : StdSpace ι) :
+    flatDelWith J f z = complexLinearPartContinuousLinearMap (J z)
+      (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (fderiv ℝ f z) :=
+  (rfl)
+
+theorem flatDelWith_apply (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ)
+    (z v : StdSpace ι) :
+    flatDelWith J f z v = (2⁻¹ : ℝ) • (fderiv ℝ f z v - Complex.I * fderiv ℝ f z (J z v)) := by
+  simp only [flatDelWith_def, complexLinearPartContinuousLinearMap_apply_apply,
+    TauCeti.complexLinearPart_apply, coe_coe, ContinuousLinearEquiv.coe_coe,
+    Complex.smulIEquiv_apply, smul_eq_mul]
+
+/-- The differential of `f` at `z` is the sum of its flat `∂` and its flat `∂̄`, for the same
+field of structures. -/
+theorem flatDelWith_add_flatDbarWith (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    flatDelWith J f z + flatDbarWith J f z = fderiv ℝ f z :=
+  complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply _ _ _
+
+/-- The flat `∂` is additive on functions differentiable at `z`. -/
+theorem flatDelWith_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
+    (hg : DifferentiableAt ℝ g z) :
+    flatDelWith J (f + g) z = flatDelWith J f z + flatDelWith J g z := by
+  rw [flatDelWith_def, fderiv_add hf hg, map_add, flatDelWith_def, flatDelWith_def]
+
+@[simp]
+theorem flatDelWith_neg (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    flatDelWith J (-f) z = -flatDelWith J f z := by
+  rw [flatDelWith_def, flatDelWith_def, fderiv_neg, map_neg]
+
+/-- The flat `∂` commutes with complex scalars. -/
+@[simp]
+theorem flatDelWith_smul (c : ℂ) (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    flatDelWith J (c • f) z = c • flatDelWith J f z := by
+  ext v
+  simp only [flatDelWith_apply, fderiv_const_smul_field, Pi.smul_apply, smul_apply,
+    smul_eq_mul, Complex.real_smul]
+  ring
+
+@[simp]
+theorem flatDelWith_zero (z : StdSpace ι) : flatDelWith J (0 : StdSpace ι → ℂ) z = 0 := by
+  simp [flatDelWith_def]
+
+/-- The flat `∂` of a constant function vanishes. -/
+@[simp]
+theorem flatDelWith_const (c : ℂ) (z : StdSpace ι) : flatDelWith J (fun _ ↦ c) z = 0 := by
+  simp [flatDelWith_def]
+
+/-- The **Leibniz rule for the flat `∂`**: for `f` and `g` differentiable at `z`, the flat `∂`
+of `f * g` at `z` is `f z` times the flat `∂` of `g` plus `g z` times the flat `∂` of `f`. -/
+theorem flatDelWith_mul {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
+    (hg : DifferentiableAt ℝ g z) :
+    flatDelWith J (fun y ↦ f y * g y) z = f z • flatDelWith J g z + g z • flatDelWith J f z := by
+  ext v
+  simp only [add_apply, smul_apply, flatDelWith_apply, fderiv_fun_mul hf hg, smul_eq_mul,
+    Complex.real_smul]
+  push_cast
+  ring
+
+/-- The flat `∂` at `z` depends only on the germ of `f` at `z`. -/
+theorem flatDelWith_congr_of_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
+    (h : f =ᶠ[𝓝 z] g) : flatDelWith J f z = flatDelWith J g z := by
+  rw [flatDelWith_def, flatDelWith_def, h.fderiv_eq]
+
+/-- Functions with the same germ at `z` have flat `∂` with the same germ at `z`. -/
+theorem flatDelWith_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
+    (h : f =ᶠ[𝓝 z] g) : flatDelWith J f =ᶠ[𝓝 z] flatDelWith J g :=
+  h.eventually_nhds.mono fun _ hw ↦ flatDelWith_congr_of_eventuallyEq hw
+
+/-- The flat `∂` of `f` is `C^n` at a point where `f` is `C^(n + 1)` and `J` is `C^n`. -/
+theorem contDiffAt_flatDelWith {n : ℕ∞} {f : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hJ : ContDiffAt ℝ n J z) (hf : ContDiffAt ℝ (n + 1) f z) :
+    ContDiffAt ℝ n (flatDelWith J f) z :=
+  hJ.complexLinearPartContinuousLinearMap _ (hf.fderiv_right le_rfl)
 
 /-! ### The model `∂̄` for a field of structures -/
 

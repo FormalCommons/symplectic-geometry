@@ -48,6 +48,9 @@ bend profile `SymplecticGeometry.exists_bendProfile`.
 * `SymplecticGeometry.contDiff_cylinderProfile`: `P_u` is smooth in `(u, R)`.
 * `SymplecticGeometry.antitone_cylinderProfile`, `SymplecticGeometry.monotone_cylinderProfile`:
   `P_u` is nonincreasing in `u` and nondecreasing in `R`, so `∂P_u/∂u ≤ 0` and `∂P_u/∂R ≥ 0`.
+* `SymplecticGeometry.cylinderProfile_eq_of_le`: below `R_s u`, `P_u R = P (R - R_p u)`, as `S`
+  vanishes on `(-∞, 0]`; `SymplecticGeometry.cylinderProfile_eventuallyEq_of_lt`: the same near
+  each `R < R_s u`, as derivatives of `P_u` need.
 * `SymplecticGeometry.cylinderProfile_le_of_le_add`: up to `R_p u + a`, and below `R_s u`, `P_u`
   is at most `P a`.
 * `SymplecticGeometry.cylinderProfile_nonneg_of_le`: below `R_s u`, `P_u` is nonnegative when `P`
@@ -79,7 +82,7 @@ public section
 
 namespace SymplecticGeometry
 
-open Set Filter
+open Set Filter Topology
 open scoped ContDiff
 
 /-- For `0 < R_q`, `3 R_q ≤ C_L + δ`, `0 < δ` and `1 / 2 ≤ M₀` there is a smooth function `Q`
@@ -194,19 +197,33 @@ theorem monotone_cylinderProfile {P S : ℝ → ℝ} (hP : Monotone P) (hS : Mon
     (R_p R_s : ℝ) : Monotone fun R ↦ P (R - R_p) + S (R - R_s) :=
   (hP.comp fun _ _ h ↦ sub_le_sub_right h R_p).add (hS.comp fun _ _ h ↦ sub_le_sub_right h R_s)
 
+/-- Where `S` vanishes on `(-∞, 0]`, the profile `P (R - R_p) + S (R - R_s)` is `P (R - R_p)` for
+`R ≤ R_s`. -/
+theorem cylinderProfile_eq_of_le {P S : ℝ → ℝ} {R_p R_s R : ℝ} (hS : EqOn S 0 (Iic 0))
+    (hRs : R ≤ R_s) : P (R - R_p) + S (R - R_s) = P (R - R_p) := by
+  rw [hS (mem_Iic.2 (by linarith)), Pi.zero_apply, add_zero]
+
+/-- Where `S` vanishes on `(-∞, 0]`, the profile `R' ↦ P (R' - R_p) + S (R' - R_s)` agrees with
+`R' ↦ P (R' - R_p)` near each `R < R_s`. -/
+theorem cylinderProfile_eventuallyEq_of_lt {P S : ℝ → ℝ} {R_p R_s R : ℝ}
+    (hS : EqOn S 0 (Iic 0)) (hRs : R < R_s) :
+    (fun R' ↦ P (R' - R_p) + S (R' - R_s)) =ᶠ[𝓝 R] fun R' ↦ P (R' - R_p) := by
+  filter_upwards [Iio_mem_nhds hRs] with R' hR'
+  exact cylinderProfile_eq_of_le hS (mem_Iio.1 hR').le
+
 /-- For `P` nondecreasing and `S` vanishing on `(-∞, 0]`, the profile
 `P (R - R_p) + S (R - R_s)` is at most `P a` when `R ≤ R_p + a` and `R ≤ R_s`. -/
 theorem cylinderProfile_le_of_le_add {P S : ℝ → ℝ} {a R_p R_s R : ℝ} (hP : Monotone P)
     (hS : EqOn S 0 (Iic 0)) (hR : R ≤ R_p + a) (hRs : R ≤ R_s) :
     P (R - R_p) + S (R - R_s) ≤ P a := by
-  rw [hS (mem_Iic.2 (by linarith)), Pi.zero_apply, add_zero]
+  rw [cylinderProfile_eq_of_le hS hRs]
   exact hP (by linarith)
 
 /-- For `P` nonnegative and `S` vanishing on `(-∞, 0]`, the profile `P (R - R_p) + S (R - R_s)` is
 nonnegative when `R ≤ R_s`. -/
 theorem cylinderProfile_nonneg_of_le {P S : ℝ → ℝ} {R_p R_s R : ℝ} (hP : ∀ x, 0 ≤ P x)
     (hS : EqOn S 0 (Iic 0)) (hRs : R ≤ R_s) : 0 ≤ P (R - R_p) + S (R - R_s) := by
-  rw [hS (mem_Iic.2 (by linarith)), Pi.zero_apply, add_zero]
+  rw [cylinderProfile_eq_of_le hS hRs]
   exact hP _
 
 /-- Where `P` and `S` vanish on `(-∞, 0]`, the profile `P (R - R_p) + S (R - R_s)` vanishes for
@@ -223,7 +240,7 @@ theorem cylinderProfile_le_mul_sub {P S : ℝ → ℝ} {s R_p R_s R : ℝ} (hP :
     (hRs : R ≤ R_s) : P (R - R_p) + S (R - R_s) ≤ s * (R - R_p) := by
   have h := image_sub_le_mul_sub_of_deriv_le hP hP' (show (0 : ℝ) ≤ R - R_p by linarith)
   rw [hP0 (mem_Iic.2 le_rfl), Pi.zero_apply, sub_zero, sub_zero] at h
-  rw [hS (mem_Iic.2 (by linarith)), Pi.zero_apply, add_zero]
+  rw [cylinderProfile_eq_of_le hS hRs]
   exact h
 
 /-- **The profile below `Q`.** Let `P` be differentiable, vanish on `(-∞, 0]` and have slope at
