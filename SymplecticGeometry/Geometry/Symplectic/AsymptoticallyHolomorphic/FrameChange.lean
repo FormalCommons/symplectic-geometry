@@ -475,9 +475,7 @@ theorem dbarReading_eq_frameChange_smul_comp (hα : IsCircleConnectionForm α) {
   rw [dbarReading_def, modelDbarWith_def, ← connectionReading_def,
     D.connectionReading_eq_frameChange_smul_comp hα hk hw hs, dbarReading_def, modelDbarWith_def,
     ← connectionReading_def, ← hT.complexAntilinearPartContinuousLinearMap_comp_right,
-    complexAntilinearPartContinuousLinearMap_smulIEquiv_eq,
-    complexAntilinearPartContinuousLinearMap_smulIEquiv_eq, ContinuousLinearMap.smul_comp,
-    smul_comm Complex.I, ← smul_add, smul_comm]
+    complexAntilinearPartContinuousLinearMap_smulIEquiv_complex_smul]
 
 /-- Let `α` be a connection form, `k ≥ k₀`, `τ` the transition from the chart centred at `y` to
 the chart centred at `x`, and `w` a point of `D.chartTransitionDomain k x y`. For a section `s` of

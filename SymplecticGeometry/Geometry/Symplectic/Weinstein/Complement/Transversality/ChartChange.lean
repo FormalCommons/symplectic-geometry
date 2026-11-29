@@ -249,9 +249,7 @@ theorem delReading_eq_frameChange_smul_comp (hα : IsCircleConnectionForm α) {k
   rw [delReading_def, Function.comp_apply, modelDelWith_def, ← connectionReading_def,
     D.connectionReading_eq_frameChange_smul_comp hα hk hw hs, modelDelWith_def,
     ← connectionReading_def, ← hT.complexLinearPartContinuousLinearMap_comp_right,
-    complexLinearPartContinuousLinearMap_smulIEquiv_eq,
-    complexLinearPartContinuousLinearMap_smulIEquiv_eq, ContinuousLinearMap.smul_comp,
-    smul_comm Complex.I, ← smul_sub, smul_comm, stdFrameCoords_smul]
+    complexLinearPartContinuousLinearMap_smulIEquiv_complex_smul, stdFrameCoords_smul]
 
 /-- Let `α` be a connection form, `k ≥ k₀`, `τ` the transition from the chart centred at `y` to
 the chart centred at `x`, and `w` a point of `D.chartTransitionDomain k x y`. For a section `s` of
