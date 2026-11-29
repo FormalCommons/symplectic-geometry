@@ -38,7 +38,10 @@ for `W = V`. Its form near a point,
 
 `Bundle.Trivialization.linearMapAt_pullback` says that a pulled-back linear trivialization reads
 a vector over `x` as the original one reads it over `f x`: the `linearMapAt` form of Tau Ceti's
-`Bundle.Trivialization.linearEquivAt_pullback`. `VectorBundle.continuousLinearEquivAt_pullback`
+`Bundle.Trivialization.linearEquivAt_pullback`. `Bundle.Trivialization.coordChangeL_pullback` says
+that the linear coordinate change of two pulled-back linear trivializations over `x` is that of
+the original ones over `f x`: the linear form of Tau Ceti's
+`Bundle.Trivialization.coordChange_pullback`. `VectorBundle.continuousLinearEquivAt_pullback`
 says that the preferred chart of `f *ᵖ E` at `x` is that of `E` at `f x`: the form for preferred
 charts of Tau Ceti's `Bundle.Trivialization.continuousLinearEquivAt_pullback`.
 
@@ -184,6 +187,27 @@ theorem linearMapAt_pullback (e : Trivialization F (π F E)) [e.IsLinear 𝕜] (
   -- `x ∈ f ⁻¹' e.baseSet` is `f x ∈ e.baseSet` and `Pullback.lift f ⟨x, v⟩` is `⟨f x, v⟩`, by
   -- definition; the fibre types differ by the synonym `*ᵖ`, so `simp` does not rewrite them.
   rfl
+
+end Bundle.Trivialization
+
+namespace Bundle.Trivialization
+
+variable {𝕜 B B' F : Type*} [NontriviallyNormedField 𝕜] [TopologicalSpace B] [TopologicalSpace B']
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F] {E : B → Type*} [∀ b, AddCommMonoid (E b)]
+  [∀ b, Module 𝕜 (E b)] [TopologicalSpace (TotalSpace F E)]
+  {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B]
+
+/-- Over a point `x` such that `f x` lies in the base sets of two linear trivializations `e` and
+`e'`, the linear coordinate change of their pull-backs along `f` is that of `e` and `e'` over
+`f x`. -/
+theorem coordChangeL_pullback (e e' : Trivialization F (π F E)) [e.IsLinear 𝕜] [e'.IsLinear 𝕜]
+    (f : K) {x : B'} (hx : f x ∈ e.baseSet ∩ e'.baseSet) :
+    (e.pullback f).coordChangeL 𝕜 (e'.pullback f) x = e.coordChangeL 𝕜 e' (f x) := by
+  refine ContinuousLinearEquiv.ext (funext fun v ↦ ?_)
+  -- The base sets of the pull-backs are the preimages `f ⁻¹' e.baseSet` and `f ⁻¹' e'.baseSet`,
+  -- so `hx` is also the membership of `x` in both of them.
+  rw [coordChangeL_apply (e.pullback f) (e'.pullback f) hx, coordChangeL_apply e e' hx,
+    symm_pullback e f hx.1, pullback_apply, Pullback.lift_mk]
 
 end Bundle.Trivialization
 
