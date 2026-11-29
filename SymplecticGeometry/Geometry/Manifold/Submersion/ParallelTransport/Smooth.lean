@@ -6,9 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Basic
+public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 public import SymplecticGeometry.Topology.FiberBundle.Basic
 public import Mathlib.Dynamics.Flow
 public import TauCeti.Geometry.Diffeomorphism.Group
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Topology.Connected.Clopen
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
@@ -143,7 +145,9 @@ single curve is `TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_e
   concatenation of two curves, read in trivializations, is the composite of the transports; so is
   transport along two curves that meet, flattened at their ends by `Real.smoothTransition` before
   they are concatenated
-  (`TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat_comp_smoothTransition`).
+  (`TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat_comp_smoothTransition`), and
+  transport around their loop concatenation `TauCeti.loopConcat`
+  (`TauCeti.IsEhresmannConnection.parallelTransportIn_loopConcat`).
 * `TauCeti.IsEhresmannConnection.exists_periodic_parallelTransportIn_eq`: transport along a path
   `c`, read in trivializations, conjugates the holonomy of a loop `γ` at `c 1` to the holonomy of
   a periodic loop at `c 0`, which runs along `c`, around `γ` and back
@@ -836,6 +840,26 @@ theorem parallelTransportIn_curveConcat_comp_smoothTransition (hn : 1 ≤ n)
     hD.parallelTransportIn_comp hn hf hfp hγ₁ Real.smoothTransition.contDiff,
     hD.parallelTransportIn_comp hn hf hfp hγ₂ Real.smoothTransition.contDiff,
     Real.smoothTransition.zero, Real.smoothTransition.one]
+
+/-- **Transport around a loop concatenation, read in trivializations.** Let `D` be a `C^n`
+Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B`, and `γ₁ γ₂` two `C^(n+1)`
+curves in `B` with `γ₁ 1 = γ₂ 0` and `γ₂ 1 = γ₁ 0`. Let `e` and `e'` be trivializations of `f`
+whose base sets contain `γ₁ 0` and `γ₂ 0`. For every trivialization `e''`, transport from `0` to
+`1` along the loop concatenation `TauCeti.loopConcat γ₁ γ₂`, read in `e` and `e''`, is transport
+along `γ₁` from `0` to `1` read in `e` and `e'`, followed by transport along `γ₂` from `0` to `1`
+read in `e'` and `e''`. -/
+theorem parallelTransportIn_loopConcat (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f) {γ₁ γ₂ : ℝ → B} (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ₁)
+    (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ₂) (h₁ : γ₁ 1 = γ₂ 0) (h₂ : γ₂ 1 = γ₁ 0)
+    {e e' : Trivialization Z f} (e'' : Trivialization Z f) (hs : γ₁ 0 ∈ e.baseSet)
+    (hy : γ₂ 0 ∈ e'.baseSet) :
+    hD.parallelTransportIn e e'' (loopConcat γ₁ γ₂) 0 1 =
+      hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
+  rw [hD.parallelTransportIn_congr ((eqOn_loopConcat h₂).mono (uIcc_of_le zero_le_one).subset),
+    hD.parallelTransportIn_comp hn hf hfp (hγ₁.curveConcat_comp_smoothTransition hγ₂ h₁)
+      (contDiff_collaredSmoothTransition (by norm_cast)),
+    collaredSmoothTransition_zero, collaredSmoothTransition_one,
+    hD.parallelTransportIn_curveConcat_comp_smoothTransition hn hf hfp hγ₁ hγ₂ h₁ e'' hs hy]
 
 /-- **Smoothness of transport in trivializations, in a family of curves and in its two times.**
 Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B` of

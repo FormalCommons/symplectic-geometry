@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import TauCeti.Geometry.Manifold.ContMDiff.Curve
+public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
 
 /-!
 # Joining smooth curves end to end
@@ -22,6 +25,11 @@ Hence being joined by a smooth curve is transitive (`TauCeti.exists_contMDiff_cu
 symmetric (`TauCeti.exists_contMDiff_curve_symm`). The concatenation step is the one in the proof
 of Tau Ceti's `TauCeti.exists_contMDiff_curve`, preceded by the flattening.
 
+Two curves `γ₁` and `γ₂` with `γ₁ 1 = γ₂ 0` and `γ₂ 1 = γ₁ 0` form a loop. Their concatenation,
+periodized by the collared smooth transition `ρ = TauCeti.collaredSmoothTransition` and
+`Int.fract`, is the `1`-periodic curve `TauCeti.loopConcat γ₁ γ₂`; it is as smooth as `γ₁` and
+`γ₂` (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_comp_collaredSmoothTransition_fract`).
+
 ## Main results
 
 * `TauCeti.curveConcat_zero`, `TauCeti.curveConcat_one`: a concatenation of two curves starts
@@ -30,11 +38,14 @@ of Tau Ceti's `TauCeti.exists_contMDiff_curve`, preceded by the flattening.
   ends and concatenated, give a smooth curve.
 * `TauCeti.exists_contMDiff_curve_trans`, `TauCeti.exists_contMDiff_curve_symm`: transitivity and
   symmetry of being joined by a `C^n` curve.
+* `TauCeti.loopConcat`: the `1`-periodic concatenation of two curves that form a loop, with
+  `TauCeti.loopConcat_periodic`, `TauCeti.loopConcat_zero`, `TauCeti.eqOn_loopConcat` (on
+  `[0, 1]` it is the concatenation reparametrized by `ρ`) and `ContMDiff.loopConcat`.
 -/
 
 public section
 
-open Function
+open Function Set
 open scoped Manifold ContDiff
 
 namespace TauCeti
@@ -88,5 +99,56 @@ theorem exists_contMDiff_curve_symm {n : WithTop ℕ∞} {x y : M}
   obtain ⟨γ, hγ, h₀, h₁⟩ := h
   refine ⟨γ ∘ fun s ↦ 1 - s, hγ.comp (by fun_prop : ContDiff ℝ n fun s : ℝ ↦ 1 - s).contMDiff,
     ?_, ?_⟩ <;> simp [h₀, h₁]
+
+section Loop
+
+variable {X : Type*}
+
+/-- The loop concatenation of two curves `γ₁ γ₂ : ℝ → X`: both are flattened at their ends by
+`Real.smoothTransition` and concatenated by `TauCeti.curveConcat`, and the result is made
+`1`-periodic by the collared smooth transition `ρ = TauCeti.collaredSmoothTransition`, as
+`t ↦ curveConcat (γ₁ ∘ smoothTransition) (γ₂ ∘ smoothTransition) (ρ (fract t))`. When
+`γ₁ 1 = γ₂ 0` and `γ₂ 1 = γ₁ 0`, it runs on `[0, 1]` through `γ₁` and then through `γ₂`. -/
+noncomputable def loopConcat (γ₁ γ₂ : ℝ → X) (t : ℝ) : X :=
+  curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition)
+    (collaredSmoothTransition (Int.fract t))
+
+theorem loopConcat_def (γ₁ γ₂ : ℝ → X) (t : ℝ) :
+    loopConcat γ₁ γ₂ t = curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition)
+      (collaredSmoothTransition (Int.fract t)) := (rfl)
+
+/-- The loop concatenation of two curves is `1`-periodic. -/
+theorem loopConcat_periodic (γ₁ γ₂ : ℝ → X) : Periodic (loopConcat γ₁ γ₂) 1 := fun t ↦ by
+  rw [loopConcat_def, loopConcat_def, Int.fract_add_one]
+
+/-- The loop concatenation of two curves starts where the first one starts. -/
+@[simp]
+theorem loopConcat_zero (γ₁ γ₂ : ℝ → X) : loopConcat γ₁ γ₂ 0 = γ₁ 0 := by
+  rw [loopConcat_def, Int.fract_zero, collaredSmoothTransition_zero, curveConcat_zero,
+    comp_apply, Real.smoothTransition.zero]
+
+/-- For two curves with `γ₂ 1 = γ₁ 0`, on `[0, 1]` their loop concatenation is the concatenation
+of `γ₁ ∘ smoothTransition` and `γ₂ ∘ smoothTransition` reparametrized by the collared smooth
+transition. -/
+theorem eqOn_loopConcat {γ₁ γ₂ : ℝ → X} (h : γ₂ 1 = γ₁ 0) :
+    EqOn (loopConcat γ₁ γ₂)
+      (curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition) ∘
+        collaredSmoothTransition) (Icc 0 1) :=
+  eqOn_comp_collaredSmoothTransition_fract (by
+    rw [curveConcat_zero, curveConcat_one, comp_apply, comp_apply, Real.smoothTransition.zero,
+      Real.smoothTransition.one, h])
+
+end Loop
+
+/-- The loop concatenation of two `C^n` curves `γ₁` and `γ₂` with `γ₁ 1 = γ₂ 0` and
+`γ₂ 1 = γ₁ 0` is `C^n`. -/
+theorem _root_.ContMDiff.loopConcat {γ₁ γ₂ : ℝ → M} (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) I n γ₁)
+    (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) I n γ₂) (h₁ : γ₁ 1 = γ₂ 0) (h₂ : γ₂ 1 = γ₁ 0) :
+    ContMDiff 𝓘(ℝ, ℝ) I n (TauCeti.loopConcat γ₁ γ₂) := by
+  rw [show TauCeti.loopConcat γ₁ γ₂ = _ from funext (loopConcat_def γ₁ γ₂)]
+  exact contMDiff_comp_collaredSmoothTransition_fract (mod_cast le_top)
+    (hγ₁.curveConcat_comp_smoothTransition hγ₂ h₁) (by
+      rw [curveConcat_zero, curveConcat_one, comp_apply, comp_apply, Real.smoothTransition.zero,
+        Real.smoothTransition.one, h₂])
 
 end TauCeti
