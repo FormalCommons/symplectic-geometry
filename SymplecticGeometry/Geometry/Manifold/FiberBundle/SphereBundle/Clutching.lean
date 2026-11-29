@@ -6,6 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
+public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
+public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
+import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.SmoothLoop
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Gluing
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
 public import TauCeti.Geometry.Manifold.Morse.Basic
@@ -18,6 +22,8 @@ import SymplecticGeometry.Geometry.Manifold.Morse.SuperlevelDisc
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
 import TauCeti.Topology.Maps.Proper.Basic
+import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 
 /-!
 # Trivializations of bundles across bands of a function
@@ -82,6 +88,16 @@ bundles: those of `TauCeti.IsMorse.exists_superlevel_coordinateDiscs`, one aroun
 maximum of a Morse function given by `TauCeti.exists_isMorse`, with each closed disc inside the
 base set of a chart of `A` (`SymplecticGeometry.exists_coordinateDiscs_trivialization_compl`).
 
+Over the collar of such a disc, a `diffPlus`-valued coordinate change is smoothly homotopic to a
+constant times the rotation loop `SymplecticGeometry.rotationLoop ε`, `ε = 0` or `1`, read
+through the angle of the disc
+(`SymplecticGeometry.CoordinateDisc.exists_contMDiffOn_homotopy_mul_rotationLoop`). The radial
+homotopy `SymplecticGeometry.CoordinateDisc.exists_contMDiffOn_radial_homotopy` brings it to a
+loop read on one circle of the collar, Smale's theorem in the form
+`SymplecticGeometry.exists_contMDiff_homotopy_mul_rotationLoop` brings that loop to a rotation
+loop, and Tau Ceti's `TauCeti.curveConcat` joins the two homotopies. Both rest at their common
+end near the junction, so the concatenation stays smooth (`ContMDiffOn.curveConcat`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_trivialization_sublevel_diff`: the band step.
@@ -94,6 +110,8 @@ base set of a chart of `A` (`SymplecticGeometry.exists_coordinateDiscs_trivializ
 * `SymplecticGeometry.exists_coordinateDiscs_trivialization_compl`: finitely many disjoint
   coordinate discs, each inside a chart of `A`, with a trivialization over the complement of
   their open discs.
+* `SymplecticGeometry.CoordinateDisc.exists_contMDiffOn_homotopy_mul_rotationLoop`: a clutching
+  map on a collar is smoothly homotopic to a translated rotation loop.
 
 ## References
 
@@ -101,6 +119,7 @@ base set of a chart of `A` (`SymplecticGeometry.exists_coordinateDiscs_trivializ
   §3 (Theorems 3.1 and 3.2).
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   §6.2, where sphere bundles over surfaces are classified.
+* [S. Smale, *Diffeomorphisms of the 2-sphere*][Smale1959].
 -/
 
 public section
@@ -581,6 +600,117 @@ theorem exists_coordinateDiscs_trivialization_compl {EB B : Type} [NormedAddComm
   exact ⟨_, inferInstance, φ, fun i ↦ i, hcoord, hdisj, hU, e₀, he₀b, he₀⟩
 
 end CoordinateDiscs
+
+section RotationLoop
+
+/-- **A clutching map on a collar is homotopic to a translated rotation loop.** Let `φ` be a
+smooth coordinate disc of a surface `S`, with a smooth coordinate on its range, let
+`0 ≤ a < b ≤ 2`, and let `g : S → diffPlus` have smooth uncurried maps `(x, v) ↦ g x v` and
+`(x, v) ↦ (g x)⁻¹ v` on `A × OnePoint ℂ`, for the image `A` of the annulus `a < ‖z‖ < b`. Then
+for `ε = 0` or `ε = 1` and some `g₀ : diffPlus` there is a family `h : ℝ → S → diffPlus`
+whose uncurried maps `(t, x, v) ↦ h t x v` and `(t, x, v) ↦ (h t x)⁻¹ v` are smooth on
+`ℝ × A × OnePoint ℂ`, with `h 0 x = g x` for `x ∈ A` and
+`h 1 x = g₀ * rotationLoop ε (φ.angle x)` for every `x`. -/
+theorem CoordinateDisc.exists_contMDiffOn_homotopy_mul_rotationLoop {S : Type}
+    [TopologicalSpace S] [T2Space S] {ES : Type} [NormedAddCommGroup ES] [NormedSpace ℝ ES]
+    [FiniteDimensional ℝ ES] [ChartedSpace ES S] {o : TauCeti.HomologicalOrientation S ES 2}
+    {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] {HM : Type*} [TopologicalSpace HM]
+    {IM : ModelWithCorners ℝ EM HM} [ChartedSpace HM S] (φ : CoordinateDisc o)
+    (hφ : ContMDiffOn IM 𝓘(ℝ, ℂ) ∞ φ.coord (range φ)) (hφ' : ContMDiff 𝓘(ℝ, ℂ) IM ∞ φ)
+    {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ 2) {g : S → diffPlus}
+    (hg : ContMDiffOn (IM.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+      (fun p : S × OnePoint ℂ ↦ (g p.1 : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) p.2)
+      ((φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}) ×ˢ univ))
+    (hg' : ContMDiffOn (IM.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+      (fun p : S × OnePoint ℂ ↦ ((g p.1)⁻¹ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) p.2)
+      ((φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}) ×ˢ univ)) :
+    ∃ (ε : ℤ) (g₀ : diffPlus) (h : ℝ → S → diffPlus), (ε = 0 ∨ ε = 1) ∧
+      ContMDiffOn ((𝓘(ℝ, ℝ).prod IM).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+        (fun p : (ℝ × S) × OnePoint ℂ ↦
+          (h p.1.1 p.1.2 : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) p.2)
+        ((univ ×ˢ (φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b})) ×ˢ univ) ∧
+      ContMDiffOn ((𝓘(ℝ, ℝ).prod IM).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+        (fun p : (ℝ × S) × OnePoint ℂ ↦
+          ((h p.1.1 p.1.2)⁻¹ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) p.2)
+        ((univ ×ˢ (φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b})) ×ˢ univ) ∧
+      (∀ x ∈ φ '' {z | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}, h 0 x = g x) ∧
+      ∀ x, h 1 x = g₀ * rotationLoop ε (φ.angle x) := by
+  set A := φ '' {z : ball | a < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < b}
+  obtain ⟨r₀, har, hrb⟩ : ∃ r : ℝ, a < r ∧ r < b := ⟨(a + b) / 2, by linarith, by linarith⟩
+  have hr₀ : 0 ≤ r₀ := by linarith
+  -- The radial homotopy from `g` to `g` read on the circle of radius `r₀`.
+  obtain ⟨h₁, h₁s, h₁s', -, h₁hi, h₁0, h₁1⟩ := φ.exists_contMDiffOn_radial_homotopy (n := ⊤) hφ
+    hφ' ha (show a < r₀ by linarith) (show r₀ < b by linarith) (show r₀ < 2 by linarith) hg hg'
+  -- That circle, as a loop in `diffPlus`, is smooth.
+  have hnorm (θ : AddCircle (1 : ℝ)) : ‖r₀ • (AddCircle.toCircle θ : ℂ)‖ = r₀ := by
+    rw [norm_smul, Circle.norm_coe, mul_one, Real.norm_of_nonneg hr₀]
+  set c : AddCircle (1 : ℝ) → ball := fun θ ↦
+    ⟨r₀ • (AddCircle.toCircle θ : ℂ), mem_ball_iff.2 ((hnorm θ).trans_lt (by linarith))⟩
+  set γ : AddCircle (1 : ℝ) → diffPlus := fun θ ↦ g (φ (c θ))
+  have hCA : (φ '' {z : ball | ‖(z : ℂ)‖ = r₀}) ×ˢ (univ : Set (OnePoint ℂ)) ⊆ A ×ˢ univ :=
+    prod_mono (image_mono fun z (hz : ‖(z : ℂ)‖ = r₀) ↦
+      ⟨by rw [hz]; linarith, by rw [hz]; linarith⟩) subset_rfl
+  obtain ⟨hγ, -⟩ := φ.contMDiff_loop_of_eq_smul_toCircle hφ' hr₀ (by linarith) (hg.mono hCA)
+    (hg'.mono hCA) (γ := γ) fun θ w hw ↦
+      congrArg (fun z ↦ g (φ z)) (Subtype.ext hw.symm)
+  -- Smale's theorem: a smooth homotopy from `γ` to a translated rotation loop.
+  obtain ⟨ε, h₂, hε, h₂0, h₂1, h₂s, h₂s'⟩ := exists_contMDiff_homotopy_mul_rotationLoop hγ
+  have hγA (x : S) (hx : x ∈ A) : h₁ 1 x = γ (φ.angle x) :=
+    h₁1 x hx (c (φ.angle x)) (by simp only [c, toCircle_angle])
+  -- The concatenation, with the second homotopy slowed down near its ends.
+  set s : ℝ → ℝ := TauCeti.collaredSmoothTransition
+  have hs : ContDiff ℝ ∞ s := TauCeti.contDiff_collaredSmoothTransition le_rfl
+  have hs0 {t : ℝ} (ht : t ≤ 1 / 4) : s t = 0 := TauCeti.collaredSmoothTransition_eq_zero_of_le ht
+  have hs1 : s 1 = 1 := TauCeti.collaredSmoothTransition_eq_one_of_ge (by norm_num)
+  obtain ⟨h, hh⟩ : ∃ h : ℝ → S → diffPlus, ∀ t x,
+      h t x = TauCeti.curveConcat (fun t ↦ h₁ t x) (fun t ↦ h₂ (s t) (φ.angle x)) t :=
+    ⟨_, fun _ _ ↦ rfl⟩
+  -- On `A`, both homotopies rest at their common end, `h₁ 1 x`, beyond `[0, 1]`.
+  have hend₁ (x : S) (t : ℝ) (ht : 1 ≤ t) : h₁ t x = h₁ 1 x := congrFun (h₁hi t (by linarith)) x
+  have hend₂ {x : S} (hx : x ∈ A) (t : ℝ) (ht : t ≤ 0) : h₂ (s t) (φ.angle x) = h₁ 1 x := by
+    rw [hs0 (by linarith), h₂0, hγA x hx]
+  have hAθ : A ⊆ {x ∈ range φ | φ.coord x ≠ 0} := by
+    rintro _ ⟨z, hz, rfl⟩
+    exact ⟨mem_range_self z, by
+      rw [CoordinateDisc.coord_apply]; exact norm_pos_iff.1 (ha.trans_lt hz.1)⟩
+  have hθ := (φ.contMDiffOn_angle hφ).mono hAθ
+  -- Smoothness of the concatenation, for `h` and for its inverse alike.
+  have key (j : diffPlus → TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞)
+      (hj₁ : ContMDiffOn ((𝓘(ℝ, ℝ).prod IM).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+        (fun p : (ℝ × S) × OnePoint ℂ ↦ j (h₁ p.1.1 p.1.2) p.2) ((univ ×ˢ A) ×ˢ univ))
+      (hj₂ : ContMDiff ((𝓘(ℝ).prod 𝓘(ℝ)).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+        (fun p : (ℝ × AddCircle (1 : ℝ)) × OnePoint ℂ ↦ j (h₂ p.1.1 p.1.2) p.2)) :
+      ContMDiffOn ((𝓘(ℝ, ℝ).prod IM).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+        (fun p : (ℝ × S) × OnePoint ℂ ↦ j (h p.1.1 p.1.2) p.2) ((univ ×ˢ A) ×ˢ univ) := by
+    -- Read both homotopies as families of curves with parameter `(x, v) ∈ A × OnePoint ℂ`.
+    have hF₁ : ContMDiffOn (𝓘(ℝ, ℝ).prod (IM.prod 𝓘(ℝ, ℂ))) 𝓘(ℝ, ℂ) ∞
+        (fun p : ℝ × S × OnePoint ℂ ↦ j (h₁ p.1 p.2.1) p.2.2) (univ ×ˢ (A ×ˢ univ)) :=
+      hj₁.comp ((contMDiff_fst.prodMk (contMDiff_fst.comp contMDiff_snd)).prodMk
+        (contMDiff_snd.comp contMDiff_snd)).contMDiffOn fun p hp ↦ ⟨⟨trivial, hp.2.1⟩, trivial⟩
+    have hF₂ : ContMDiffOn (𝓘(ℝ, ℝ).prod (IM.prod 𝓘(ℝ, ℂ))) 𝓘(ℝ, ℂ) ∞
+        (fun p : ℝ × S × OnePoint ℂ ↦ j (h₂ (s p.1) (φ.angle p.2.1)) p.2.2)
+        (univ ×ˢ (A ×ˢ univ)) :=
+      hj₂.comp_contMDiffOn (((hs.contMDiff.comp contMDiff_fst).contMDiffOn.prodMk
+        (hθ.comp (contMDiff_fst.comp contMDiff_snd).contMDiffOn
+          fun p (hp : p ∈ univ ×ˢ (A ×ˢ univ)) ↦ hp.2.1)).prodMk
+        (contMDiff_snd.comp contMDiff_snd).contMDiffOn)
+    have hc := ContMDiffOn.curveConcat (H₁ := fun t (q : S × OnePoint ℂ) ↦ j (h₁ t q.1) q.2)
+      (H₂ := fun t q ↦ j (h₂ (s t) (φ.angle q.1)) q.2) hF₁ hF₂
+      (fun q _ t ht ↦ by rw [hend₁ q.1 t ht]) fun q hq t ht ↦ by rw [hend₂ hq.1 t ht]
+    refine (hc.comp ((contMDiff_fst.comp contMDiff_fst).prodMk
+      ((contMDiff_snd.comp contMDiff_fst).prodMk contMDiff_snd)).contMDiffOn
+        fun p (hp : p ∈ (univ ×ˢ A) ×ˢ univ) ↦ ⟨trivial, hp.1.2, trivial⟩).congr fun p _ ↦ ?_
+    rw [hh, TauCeti.apply_curveConcat (fun k ↦ j k p.2)]
+    simp only [Function.comp_apply]
+  refine ⟨ε, γ 0, h, hε, key (fun k ↦ k) h₁s h₂s, key (fun k ↦ (k⁻¹ : diffPlus)) ?_ ?_,
+    fun x hx ↦ ?_, fun x ↦ ?_⟩
+  · simpa only [Subgroup.coe_inv] using h₁s'
+  · simpa only [Subgroup.coe_inv] using h₂s'
+  · rw [hh, TauCeti.curveConcat_of_le (by norm_num), mul_zero, h₁0 x hx]
+  · rw [hh, TauCeti.curveConcat_of_lt (by norm_num), show (3 : ℝ) * 1 - 2 = 1 by norm_num, hs1,
+      h₂1]
+
+end RotationLoop
 
 end SymplecticGeometry
 

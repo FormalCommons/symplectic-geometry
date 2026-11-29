@@ -97,8 +97,7 @@ theorem exists_hasStructureGroup_restrictsTo_of_isVerticallyClosed [CompactSpace
   obtain ⟨x₀⟩ := (inferInstance : Nonempty M)
   -- `proj` is onto, since the model fibre is nonempty, so `B` is connected.
   have : Nonempty F := ⟨(A.trivAt (proj x₀) x₀).2⟩
-  have hsurj := A.surjective_proj
-  have : ConnectedSpace B := hsurj.connectedSpace hproj
+  have : ConnectedSpace B := A.connectedSpace_base
   -- The model form is the fibre form over a chosen point `b₀`.
   set b₀ := proj x₀
   have hι₀ := (A.trivAt b₀).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b₀)
