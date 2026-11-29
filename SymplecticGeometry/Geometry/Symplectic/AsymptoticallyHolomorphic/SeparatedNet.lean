@@ -50,7 +50,8 @@ colouring is the greedy one of `Finset.exists_coloring_le_of_card_le_mul_pow`, f
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_card_le_of_le_rescaledEDist`: on a
   compact manifold, a `d_k`-separated set with separation `r₀` has at most `C * (1 + √k) ^ dim`
   points, with `C` independent of `k`; `exists_forall_card_le_of_le_rescaledDist` is the same
-  for the real rescaled distance, on a compact preconnected manifold.
+  for the real rescaled distance, on a compact preconnected manifold, and
+  `finite_of_le_rescaledDist` deduces that such a set, not assumed finite, is finite.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_card_filter_rescaledEDist_le`: on a
   compact manifold, at most `C * (1 + r) ^ dim` of its points lie in a `d_k`-ball of radius `r`,
   with `C` independent of `k`, of the ball and of `r`; `exists_forall_card_filter_rescaledDist_le`
@@ -252,6 +253,25 @@ theorem exists_forall_card_le_of_le_rescaledDist [CompactSpace M] [T2Space M]
   obtain ⟨C, hC⟩ := D.exists_forall_card_le_of_le_rescaledEDist hg hρ₀ hr₀
   exact ⟨C, fun hk S hS ↦ hC hk S fun x hx x' hx' hne ↦
     ofReal_le_rescaledEDist_iff.2 (hS x hx x' hx' hne)⟩
+
+include D in
+/-- **A separated set is finite.** On a compact, Hausdorff, preconnected manifold, with a
+Riemannian metric whose inner product is `⟪u, w⟫ = σ(u, J w)` and rescaled unitary charts of
+radius `ρ₀ > 0`, for every `k ≥ max k₀ 1` a set whose distinct points are at `rescaledDist I k`
+at least `r₀ > 0` is finite. -/
+theorem finite_of_le_rescaledDist [CompactSpace M] [T2Space M] [PreconnectedSpace M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hρ₀ : 0 < ρ₀) {r₀ : ℝ} (hr₀ : 0 < r₀) {k : ℕ} (hk : max k₀ 1 ≤ k) {S : Set M}
+    (hS : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → r₀ ≤ rescaledDist I k x x') : S.Finite := by
+  obtain ⟨C, hC⟩ := D.exists_forall_card_le_of_le_rescaledDist hg hρ₀ hr₀
+  by_contra hinf
+  set A := C * (1 + √k) ^ finrank ℝ (StdSpace ι)
+  obtain ⟨t, hts, htc⟩ := Set.Infinite.exists_subset_card_eq hinf (⌊A⌋₊ + 1)
+  have h := hC hk t fun x hx x' hx' hne ↦ hS x (hts hx) x' (hts hx') hne
+  rw [htc, Nat.cast_add, Nat.cast_one] at h
+  have hA : 0 ≤ A := (Nat.cast_nonneg _).trans ((le_add_of_nonneg_right zero_le_one).trans h)
+  linarith [Nat.lt_floor_add_one A, Nat.floor_le hA]
 
 include D in
 /-- **Points of a separated set in a `d_k`-ball, uniformly in `k`.** Let `M` be compact and
