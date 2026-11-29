@@ -140,21 +140,26 @@ private theorem fderiv_apply_apply_eq (u w : StdSpace ι) :
   have hF2 : DifferentiableAt ℝ (fderiv ℝ F) 0 :=
     (hF.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
   set B := (stdForm ι).toBilinForm.toContinuousBilinearMap
-  rw [← fderiv_clm_apply_const_apply hGd w u,
-    Filter.EventuallyEq.fderiv_eq (f₁ := fun z ↦ G z w)
-      ((eventually_apply_eq hG).mono fun z hz ↦ hz w)]
+  -- `G z w` is the flat `∂̄` of `F` at `z` on `w`, minus the connection terms in `ω₀(z, ·)`.
+  have hGw : ∀ᶠ z in 𝓝 0, G z w = flatDbarWith Jf F z w - (2⁻¹ : ℝ) • ((2⁻¹ * B z w) •
+      (Complex.I * F z) + Complex.I * ((2⁻¹ * B z (Jf z w)) • (Complex.I * F z))) := by
+    filter_upwards [eventually_apply_eq hG] with z hz
+    rw [hz w, flatDbarWith_apply]
+    simp only [Complex.real_smul]
+    ring
+  rw [← fderiv_clm_apply_const_apply hGd w u, Filter.EventuallyEq.fderiv_eq hGw]
   have hJw := hJ.hasFDerivAt.clm_apply (hasFDerivAt_const w 0)
   have hB₁ := B.hasFDerivAt_of_bilinear (hasFDerivAt_id (0 : StdSpace ι))
     (hasFDerivAt_const w 0)
   have hB₂ := B.hasFDerivAt_of_bilinear (hasFDerivAt_id (0 : StdSpace ι)) hJw
   have hIF := (hF.differentiableAt (by norm_num)).hasFDerivAt.const_mul Complex.I
-  have hΦ : HasFDerivAt (fun z ↦ (2⁻¹ : ℝ) • (fderiv ℝ F z w - (2⁻¹ * B z w) • (Complex.I * F z) +
-      Complex.I * (fderiv ℝ F z (Jf z w) - (2⁻¹ * B z (Jf z w)) • (Complex.I * F z)))) _ 0 :=
-    (((hF2.hasFDerivAt.clm_apply (hasFDerivAt_const w 0)).sub
-      ((hB₁.const_mul 2⁻¹).smul hIF)).add (((hF2.hasFDerivAt.clm_apply hJw).sub
-        ((hB₂.const_mul 2⁻¹).smul hIF)).const_mul Complex.I)).const_smul (2⁻¹ : ℝ)
+  have hΦ : HasFDerivAt (fun z ↦ flatDbarWith Jf F z w - (2⁻¹ : ℝ) • ((2⁻¹ * B z w) •
+      (Complex.I * F z) + Complex.I * ((2⁻¹ * B z (Jf z w)) • (Complex.I * F z)))) _ 0 :=
+    ((hasFDerivAt_flatDbarWith hJ hF2).clm_apply (hasFDerivAt_const w 0)).sub
+      ((((hB₁.const_mul 2⁻¹).smul hIF).add
+        (((hB₂.const_mul 2⁻¹).smul hIF).const_mul Complex.I)).const_smul (2⁻¹ : ℝ))
   rw [hΦ.fderiv]
-  simp [B, hJ0, -stdForm_apply]
+  simp [B, hJ0, TauCeti.complexLinearPart_apply, -stdForm_apply]
   ring
 
 /-- The `J₀`-symmetrized second derivative of `F` at `0`, read off the derivative of `G`: it is

@@ -7,8 +7,8 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import SymplecticGeometry.Topology.VectorBundle.Core.Basic
-import TauCeti.Geometry.Manifold.Riemannian.Section
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
+import TauCeti.Topology.Algebra.Module.BilinearForm
 
 /-!
 # The fibre metric of a vector bundle core with isometric coordinate changes
@@ -17,18 +17,19 @@ Let `Z` be a vector-bundle core whose model fibre `F` is a real inner product sp
 coordinate change of `Z` preserves the norm of `F`, then the inner product of `F`, read on each
 fibre through `VectorBundleCore.fiberEquiv`, is constant in every chart, hence a `C^n` section
 of the bundle of bilinear forms for every model of the base and every `n`
-(`VectorBundleCore.contMDiff_innerSL_fiberEquiv`). No smoothness of `Z` is needed. When `F` is
-finite-dimensional, this section is a `C^n` Riemannian metric on the bundle,
-`VectorBundleCore.innerMetric`.
+(`VectorBundleCore.contMDiff_innerSL_fiberEquiv`). No smoothness of `Z` is needed. This section is
+a `C^n` Riemannian metric on the bundle, `VectorBundleCore.innerMetric`, in any dimension: on each
+fibre, the vectors of metric norm below one are the preimage of the unit ball of `F` under
+`VectorBundleCore.fiberEquiv`, so they form a von Neumann bounded set.
 
 ## Implementation notes
 
 The proof follows Tau Ceti's `TauCeti.AssociatedBundle.instIsContMDiffRiemannianBundle`
 (`Geometry/Manifold/VectorBundle/Associated/Metric.lean`), which reads the metric of a bundle
 associated with a principal bundle in a chart, where it is constant, and goes through
-`TauCeti.contMDiff_hom_bundle_of_inCoordinates_eq_const`. The metric `innerMetric` is built from
-that section by Tau Ceti's `Bundle.ContMDiffRiemannianMetric.ofPositiveDefiniteSection`, which
-gives the boundedness of its unit balls from the finite dimension of `F`.
+`TauCeti.contMDiff_hom_bundle_of_inCoordinates_eq_const`. The fibrewise conditions on
+`VectorBundleCore.innerMetric`, symmetry, positivity and the bounded unit set, come from Tau
+Ceti's `ContinuousLinearEquiv.mem_setOfPred_symm_pos_isVonNBounded_of_inner`.
 
 ## References
 
@@ -69,18 +70,19 @@ theorem contMDiff_innerSL_fiberEquiv
       h _ _ x hi (Z.mem_baseSet_at x)⟩
   exact L.inner_map_map v w
 
-variable [FiniteDimensional ℝ F]
-
-/-- If the coordinate changes of a core preserve the norm of its finite-dimensional model fibre
-`F`, then the inner product of `F`, read on every fibre through `VectorBundleCore.fiberEquiv`, is
-a `C^n` Riemannian metric on the bundle, for every model of the base and every `n`. -/
+/-- If the coordinate changes of a core preserve the norm of its model fibre `F`, then the inner
+product of `F`, read on every fibre through `VectorBundleCore.fiberEquiv`, is a `C^n` Riemannian
+metric on the bundle, for every model of the base and every `n`. -/
 noncomputable def innerMetric
     (h : ∀ i j x, x ∈ Z.baseSet i → x ∈ Z.baseSet j → ∀ v, ‖Z.coordChange i j x v‖ = ‖v‖) :
-    ContMDiffRiemannianMetric IB n F Z.Fiber :=
-  .ofPositiveDefiniteSection ⟨_, Z.contMDiff_innerSL_fiberEquiv h⟩ <|
-    (TauCeti.Manifold.mem_positiveDefiniteBilinearSections _).2
-      ⟨(TauCeti.Manifold.mem_symmetricBilinearSections _).2 fun _ _ _ ↦ by simp [real_inner_comm],
-        fun _ _ hv ↦ by simp [hv]⟩
+    ContMDiffRiemannianMetric IB n F Z.Fiber where
+  inner x := (ContinuousLinearMap.precomp ℝ (Z.fiberEquiv x : Z.Fiber x →L[ℝ] F)).comp
+    ((innerSL ℝ).comp (Z.fiberEquiv x : Z.Fiber x →L[ℝ] F))
+  symm x := ((Z.fiberEquiv x).mem_setOfPred_symm_pos_isVonNBounded_of_inner fun _ _ ↦ rfl).1
+  pos x := ((Z.fiberEquiv x).mem_setOfPred_symm_pos_isVonNBounded_of_inner fun _ _ ↦ rfl).2.1
+  isVonNBounded x :=
+    ((Z.fiberEquiv x).mem_setOfPred_symm_pos_isVonNBounded_of_inner fun _ _ ↦ rfl).2.2
+  contMDiff := Z.contMDiff_innerSL_fiberEquiv h
 
 /-- The metric `innerMetric` is the inner product of the model fibre, read through
 `VectorBundleCore.fiberEquiv`. -/
