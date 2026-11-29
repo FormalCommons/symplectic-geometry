@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Algebra.Order.BigOperators.Group.Finset
+import SymplecticGeometry.Topology.MetricSpace.Thickening
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Analysis.Calculus.FDeriv.Const
 import TauCeti.Topology.MetricSpace.Thickening
@@ -91,7 +92,7 @@ theorem exists_contDiff_cutoff_cthickening (K : Set E) {δ : ℝ} (hδ : 0 < δ)
   refine ⟨β, ρ.contDiff_normed_convolution hgi, ρ.normed_convolution_mem_Icc hgi hg01,
     fun x hx ↦ ?_, ?_, fun x ↦ ?_⟩
   · -- Near a point of `cthickening δ K`, `g` is `1` on the ball of radius `δ / 2`.
-    have hxK : infDist x K ≤ δ := (TauCeti.mem_cthickening_iff_infDist_le hK hδ.le).1 hx
+    have hxK : infDist x K ≤ δ := infDist_le_of_mem_cthickening hδ.le hx
     have h1 (y : E) (hy : infDist y K < 3 / 2 * δ) : g y = 1 := by
       have : 1 ≤ 5 / 2 - infDist y K / δ := by
         have : infDist y K / δ ≤ 3 / 2 := (div_le_iff₀ hδ).2 (by linarith)
@@ -132,9 +133,7 @@ theorem fderiv_eq_zero_of_tsupport_subset_cthickening {K : Set E} {R : ℝ} (hR 
     {f : E → F} (hf : tsupport f ⊆ cthickening R K) {x : E} (hx : R < infDist x K) :
     fderiv 𝕜 f x = 0 := by
   refine fderiv_of_notMem_tsupport (𝕜 := 𝕜) fun hx' ↦ ?_
-  rcases K.eq_empty_or_nonempty with rfl | hK
-  · simpa using hf hx'
-  exact hx.not_ge ((TauCeti.mem_cthickening_iff_infDist_le hK hR).1 (hf hx'))
+  exact hx.not_ge (infDist_le_of_mem_cthickening hR (hf hx'))
 
 /-- If the topological support of `f` lies in the closed `R`-thickening of `K`, with `R ≥ 0`,
 and `‖fderiv 𝕜 f x‖ ≤ C`, then the distance from `x` to `K` times `‖fderiv 𝕜 f x‖` is at most
@@ -157,10 +156,7 @@ theorem abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening {f : E → ℝ} {b
     |f y| * ‖fderiv 𝕜 b y‖ ≤ 9 * A * δ := by
   by_cases hy : y ∈ cthickening (3 * δ) K
   · -- `|f| ≤ A d * d` and `d * ‖db‖ ≤ 3 δ * (1 / δ)`.
-    have hd : infDist y K ≤ 3 * δ := by
-      rcases K.eq_empty_or_nonempty with rfl | hK
-      · simpa using hδ.le
-      exact (TauCeti.mem_cthickening_iff_infDist_le hK (by positivity)).1 hy
+    have hd : infDist y K ≤ 3 * δ := infDist_le_of_mem_cthickening (by positivity) hy
     have hdb := infDist_mul_norm_fderiv_le_of_tsupport_subset_cthickening (by positivity) hb
       (hbd y)
     calc |f y| * ‖fderiv 𝕜 b y‖ ≤ A * infDist y K * (infDist y K * ‖fderiv 𝕜 b y‖) := by

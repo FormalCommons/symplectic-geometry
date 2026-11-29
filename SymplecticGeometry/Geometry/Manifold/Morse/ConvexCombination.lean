@@ -26,13 +26,13 @@ equal to one of them near `p`, by Tau Ceti's
 
 The same holds for birth–death critical points. If `X` is `C³` at `p` and gradient-like near `p`
 for `f` and for a function `g` that is smooth near `p`, and `f` has a birth–death chart at `p`
-(`TauCeti.BirthDeathChart`), then so does `g`
-(`TauCeti.BirthDeathChart.nonempty_of_isGradientLikeAt`). Since `X` is gradient-like for every
-`(1 - s) • f + s • g` with `s ∈ [0, 1]`
+(`SymplecticGeometry.BirthDeathChart`), then so does `g`
+(`SymplecticGeometry.BirthDeathChart.nonempty_of_isGradientLikeAt`). Since `X` is gradient-like for
+every `(1 - s) • f + s • g` with `s ∈ [0, 1]`
 (`SymplecticGeometry.IsGradientLikeAt.one_sub_smul_add_smul`), each
-of them has a birth–death chart at `p` (`TauCeti.BirthDeathChart.nonempty_one_sub_smul_add_smul`),
-and so does every function equal to one of them near `p`, by
-`TauCeti.BirthDeathChart.nonempty_of_eventuallyEq`.
+of them has a birth–death chart at `p`
+(`SymplecticGeometry.BirthDeathChart.nonempty_one_sub_smul_add_smul`), and so does every function
+equal to one of them near `p`, by `SymplecticGeometry.BirthDeathChart.nonempty_of_eventuallyEq`.
 
 These are the two cases of the statement that the type of a critical point is kept along such a
 segment, used for the homotopies of functions with a fixed Weinstein field.
@@ -55,8 +55,8 @@ dimension (`ContinuousLinearMap.isInvertible_of_injective`).
 In the birth–death case, read `f` and `g` in the chart at `p` as `F` and `G`, with Hessians `B` and
 `B'`, and `X` as `Y`, with linearization `A`. The second-order inequality gives
 `ker B = ker A = ker B'` (`ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le`), and
-`ker B` is a line `ℝ ∙ e` with `D³F e e e ≠ 0` (`TauCeti.nonempty_birthDeathChart_iff`). Along the
-parabolas `t ↦ t • e + t ^ 2 • w` the inequality holds at order `t ^ 4`
+`ker B` is a line `ℝ ∙ e` with `D³F e e e ≠ 0` (`SymplecticGeometry.nonempty_birthDeathChart_iff`).
+Along the parabolas `t ↦ t • e + t ^ 2 • w` the inequality holds at order `t ^ 4`
 (`SymplecticGeometry.exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero`), as
 `κ * (‖β‖ ^ 2 + ‖α‖ ^ 2) ≤ α β` with `α = B w + D³F e e / 2` and `β = A w + D²Y e e / 2`, and in
 the same way between `α' = B' w + D³G e e / 2` and the same `β`. The rest is linear algebra
@@ -64,8 +64,8 @@ the same way between `α' = B' w + D³G e e / 2` and the same `β`. The rest is 
 `D³G e e e` vanished, the form `D³G e e` would vanish on `ker B'`, so `α' = 0` for some `w`;
 then `β = 0` by the inequality for `g`, so `α = 0` by the inequality for `f`, and
 `α e = D³F e e e / 2` since `B` is symmetric and `B e = 0`. The converse of the criterion,
-`TauCeti.nonempty_birthDeathChart_of_ker_eq_span_singleton`, then gives the chart of `g`. The
-terms of `dG` and of `Y` across `e` enter only through `w`, so no chart adapted to `f` is used.
+`SymplecticGeometry.nonempty_birthDeathChart_of_ker_eq_span_singleton`, then gives the chart of `g`.
+The terms of `dG` and of `Y` across `e` enter only through `w`, so no chart adapted to `f` is used.
 
 ## References
 
@@ -75,14 +75,14 @@ terms of `dG` and of `Y` across `e` enter only through `w`, so no chart adapted 
 
 public section
 
-open Bundle Filter Set TauCeti.Manifold SymplecticGeometry
+open Bundle Filter Set TauCeti TauCeti.Manifold SymplecticGeometry
 open scoped ContDiff Manifold Topology
-
-namespace TauCeti
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   {f g : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+
+namespace TauCeti
 
 /-- **Nondegeneracy along a segment of functions.** Let `X` be differentiable at `p` and
 gradient-like near `p` (`SymplecticGeometry.IsGradientLikeAt`) for `f` and for `g`. Let `p` be a
@@ -150,6 +150,9 @@ theorem IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul {p : M}
   rw [ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le hm hcBs]
   exact hA
 
+end TauCeti
+
+namespace SymplecticGeometry
 
 /-- **The birth–death type is fixed by a gradient-like field.** Let `X` be `C³` at `p` and
 gradient-like near `p` (`SymplecticGeometry.IsGradientLikeAt`) for `f` and for `g`. If `f` has a
@@ -212,6 +215,6 @@ theorem BirthDeathChart.nonempty_one_sub_smul_add_smul {p : M} (φ : BirthDeathC
   filter_upwards [hf, hg] with y hfy hgy
   exact (contMDiffAt_const.mul hfy).add (contMDiffAt_const.mul hgy)
 
-end TauCeti
+end SymplecticGeometry
 
 end

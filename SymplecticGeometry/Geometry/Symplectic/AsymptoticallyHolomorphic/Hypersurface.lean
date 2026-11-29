@@ -366,7 +366,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding_of_isConnectionCurvatur
   let : IsContinuousRiemannianBundle F V :=
     instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
   have : ContMDiffFiberBundle ∞ Circle (Fiber ℂ F V ℂ) I (𝓡 1) :=
-    Bundle.contMDiffFiberBundle_circleFiber g hI
+    Bundle.contMDiffFiberBundle_circleFiber
   have (x : M) : Nonempty (Fiber ℂ F V ℂ x) := ⟨(FiberBundle.homeomorphAt Circle _ x).symm 1⟩
   obtain ⟨α, hα, hασ⟩ :=
     (isCircleConnectionCurvature_def _ _).1 ((g.isConnectionCurvature_def hI _).1 hcurv)
