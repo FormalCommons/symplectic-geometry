@@ -473,7 +473,7 @@ monotone. In dimension zero the quantity is `0`, as in 25j, so the
 existence takes `[Nonempty ι]`.
 
 API: `quotientDelTransversalityQuantity_def`, `_nonneg`,
-`le_quotientDelTransversalityQuantity_iff` (for `0 < η`),
+`le_quotientDelTransversalityQuantity_iff` (for `[Nonempty ι]`),
 `isUniformlyTransverseQuotientDel_def`, `.mono` (larger `ε`, smaller `η`),
 `.congr`, `isUniformlyTransverseQuotientDel_swap`.
 

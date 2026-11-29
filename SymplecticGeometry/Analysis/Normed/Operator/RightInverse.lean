@@ -42,7 +42,9 @@ right inverse of norm at most `c⁻¹`.
 * `ContinuousLinearMap.le_inv_rightInverseNorm_iff`: in finite dimension,
   `c ≤ (rightInverseNorm f)⁻¹` exactly when `f` has a right inverse of norm at most `c⁻¹`, and
   `ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le`: when `E` and `F` also
-  have the same dimension, exactly when `c * ‖v‖ ≤ ‖f v‖` for every `v`.
+  have the same dimension, exactly when `c * ‖v‖ ≤ ‖f v‖` for every `v`; and
+  `ContinuousLinearMap.le_max_inv_rightInverseNorm_iff`: then `c ≤ max r (rightInverseNorm f)⁻¹`
+  exactly when `r < c` implies that bound.
 * `ContinuousLinearMap.inv_norm_sub_norm_le_inv_rightInverseNorm_add`: for a complete target and a
   right inverse `g` of `f`, `‖g‖⁻¹ - ‖h‖ ≤ (rightInverseNorm (f + h))⁻¹`.
 * `ContinuousLinearMap.inv_rightInverseNorm_sub_norm_le`: for a complete target,
@@ -375,6 +377,16 @@ theorem le_inv_rightInverseNorm_iff_forall_mul_norm_le [Nontrivial F]
     refine ⟨f.inverse, ext fun w ↦ ?_, opNorm_le_bound _ (inv_nonneg.2 hc.le)
       (norm_inverse_apply_le_of_forall_norm_le hsurj hle)⟩
     rw [comp_apply, hf.self_apply_inverse, id_apply]
+
+/-- **A value or a lower bound.** For finite-dimensional spaces of the same dimension over a
+proper field and a nontrivial target, `c` is at most the larger of `r` and the reciprocal of
+`rightInverseNorm f` exactly when, if `r < c`, `f` is bounded below by `c`:
+`c * ‖v‖ ≤ ‖f v‖` for every `v`. -/
+theorem le_max_inv_rightInverseNorm_iff [Nontrivial F]
+    (hEF : Module.finrank 𝕜 E = Module.finrank 𝕜 F) {f : E →L[𝕜] F} {r c : ℝ} :
+    c ≤ max r (rightInverseNorm f)⁻¹ ↔ (r < c → ∀ v, c * ‖v‖ ≤ ‖f v‖) := by
+  rw [le_max_iff, le_inv_rightInverseNorm_iff_forall_mul_norm_le hEF, ← not_lt,
+    or_iff_not_imp_left, not_not]
 
 end FiniteDimensional
 

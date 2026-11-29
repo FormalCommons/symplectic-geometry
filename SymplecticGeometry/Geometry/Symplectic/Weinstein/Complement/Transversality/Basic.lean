@@ -71,7 +71,7 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
 * `SymplecticGeometry.RescaledUnitaryCharts.le_delTransversalityQuantity_iff`: for `ι` nonempty,
   `η` is at most the quantity exactly when `‖u 0‖ < η` forces
   `η * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖` for every `v`, since source and target have the same real
-  dimension (`ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le`). So real
+  dimension (`ContinuousLinearMap.le_max_inv_rightInverseNorm_iff`). So real
   transversality of `u` at `0` (`SymplecticGeometry.IsRealTransverseOn`) bounds the quantity
   below:
   `SymplecticGeometry.RescaledUnitaryCharts.le_delTransversalityQuantity_of_isRealTransverseOn`.
@@ -448,10 +448,8 @@ theorem le_delTransversalityQuantity_iff [Nonempty ι] {η : ℝ} (k : ℕ)
     η ≤ D.delTransversalityQuantity k s x ↔
       (‖D.delReading k x s 0‖ < η →
         ∀ v, η * ‖v‖ ≤ ‖fderiv ℝ (D.delReading k x s) 0 v‖) := by
-  rw [delTransversalityQuantity_def, le_max_iff,
-    ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le
-      (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm,
-    ← not_le, or_iff_not_imp_left, not_le]
+  rw [delTransversalityQuantity_def, ContinuousLinearMap.le_max_inv_rightInverseNorm_iff
+    (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm]
 
 /-- **Real transversality bounds the transversality quantity of `∂ s`.** For `ι` nonempty, if
 the reading of `∂ s` in the chart centred at `x` is real transverse to `0` with
