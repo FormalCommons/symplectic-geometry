@@ -83,8 +83,9 @@ in the chart identifies the complex-linear part above with `∂` of the pencil q
 `TauCeti.SmoothAlmostComplexStructure.delFunction`, read through the derivative of the inverse
 chart. Where the pushed-forward structure is within distance `1` of `J₀`, which holds for `k` large
 and `‖z‖ ≤ 2`, the vectors `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` span for
-it (`SymplecticGeometry.eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero`), so
-the reading of `∂` vanishes at `z` exactly when `∂` of the pencil quotient vanishes at
+it, by
+`toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff`,
+so the reading of `∂` vanishes at `z` exactly when `∂` of the pencil quotient vanishes at
 `(D.chart k x).symm z`
 (`SymplecticGeometry.RescaledUnitaryCharts.quotientDelReading_eq_zero_iff`). The argument follows
 the proof of `SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff` for the reading of a
@@ -140,6 +141,31 @@ second is bounded on the ball of radius `ρ₀ * √k`, uniformly in `k ≥ k₀
 argument is modelled on the proof of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_delReading_le` for the reading of `∂`
 of a section.
+## Stability under `C²` perturbations
+
+The transversality quantity of `∂` of the quotient involves the derivative of the reading of `∂`,
+so second derivatives of the readings of the pair. Adding a pair `t` to `s` changes the reading of
+the quotient by `(r₂ + t₂) / (r₁ + t₁) - r₂ / r₁`, whose `2`-jet at `0` is linear in the `2`-jets
+of the readings `tᵢ` of `t` where the reading `r₁` of the first component of `s` is bounded below
+(`SymplecticGeometry.exists_jetNormAt_add_div_add_sub_div_le`). Since the flat `∂` loses one order
+(`SymplecticGeometry.jetNormAt_flatDelWith_le`), the complex-linear part does not increase norms
+(`TauCeti.norm_complexLinearPartContinuousLinearMap_le`), and
+`ContinuousLinearMap.maxNormInvRightInverseNorm` moves by at most the size of the change of its
+arguments (`ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le`), the quantity changes
+by at most a constant times the `2`-jet norms of the components of `t`
+(`RescaledUnitaryCharts.abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm`).
+The argument follows the proof of
+`RescaledUnitaryCharts.abs_pairTransversalityQuantity_add_sub_le_jetNorm`.
+
+Where `(s y).1` is small this bound fails, so the cut-off quantity
+`D.quotientDelCutQuantity ε k s y` is the smaller of `ε / 16` and the largest of the
+transversality quantity, `ε - ‖s y‖` and `‖s y‖ - 3 * ‖(s y).1‖`. It is `ε / 16` where
+`4 * ‖(s y).1‖ ≤ ε` (`RescaledUnitaryCharts.quotientDelCutQuantity_eq_of_four_mul_norm_fst_le`),
+so it moves by at most a constant times the `2`-jet norms of `t` at every point, once these are
+at most `ε / 64` (`RescaledUnitaryCharts.abs_quotientDelCutQuantity_add_sub_le_jetNorm`). Where
+`ε ≤ ‖s y‖ ≤ 3 * ‖(s y).1‖`, a lower bound of the cut-off quantity is one of the transversality
+quantity
+(`RescaledUnitaryCharts.le_quotientDelTransversalityQuantity_of_le_quotientDelCutQuantity`).
 
 ## References
 
@@ -372,24 +398,19 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
         LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1) :
     D.quotientDelReading k x s z = 0 ↔
       J.delFunction (pencilQuotient k s) ((D.chart k x).symm z) = 0 := by
+  -- The reading of `∂` vanishes exactly when the complex-linear part `ℓ` of the derivative
+  -- does, since `J_z` squares to `-1` and is close to `J₀`.
+  rw [quotientDelReading_def]
+  simp only [flatDelWith_def]
+  rw [
+  toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
+    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hz ▸
+      ((D.chart k x).pushforwardAt J hz).toContinuousLinearMap_mul_self) hJ]
   set f := D.quotientReading k x s
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
   set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
     (fderiv ℝ f z)
   have hf : DifferentiableAt ℝ f z := D.differentiableAt_quotientReading h₀ h₁ hne
-  -- `J_z` squares to `-1`, so the complex-linear part `ℓ` is complex linear for `J_z`.
-  have hℓJ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
-    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hz ▸
-      ((D.chart k x).pushforwardAt J hz).toContinuousLinearMap_mul_self) (fderiv ℝ f z)
-  have hdi (i : ι) : D.quotientDelReading k x s z i =
-      ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
-    rw [quotientDelReading_def, PiLp.toLp_apply, flatDelWith_def]
-  have hdel : D.quotientDelReading k x s z = 0 ↔ ℓ = 0 := by
-    refine ⟨fun h0 ↦ eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero hJ hℓJ
-      fun i ↦ ?_, fun h0 ↦ ?_⟩
-    · rw [← hdi, h0, PiLp.zero_apply]
-    · ext i
-      rw [hdi, h0, zero_apply, PiLp.zero_apply]
   -- `ℓ` is `∂` of the pencil quotient read through the derivative of the inverse chart.
   have hpart (u : StdSpace ι) :
       J.delFunction (pencilQuotient k s) ((D.chart k x).symm z)
@@ -404,7 +425,6 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
       hd, complexLinearPartContinuousLinearMap_apply_apply,
       Complex.toLinearMap_smulIEquiv_eq_ofComplexModule, complexLinearPart_apply]
     simp [Jz]
-  rw [hdel]
   constructor
   · intro h0
     ext v
@@ -654,6 +674,226 @@ theorem exists_forall_jetNormAt_quotientDelReading_le [I.Boundaryless] [Decidabl
   have := (jetNormAt_nonneg (𝕜 := ℝ) _ _ _).trans hjq
   gcongr
   exact hJb hk x hz
+
+/-! ### Stability under `C²` perturbations -/
+
+/-- **Stability of the transversality quantity of `∂` of the quotient.** On a boundaryless
+manifold, for `ρ₀ > 0`, `c > 0` and `B` there is a constant `C`, independent of `k ≥ k₀` with
+`k ≠ 0`, of the point `y` and of the pairs `s` and `t`, with the following property. Let the
+readings in the chart centred at `y` of the components of `s` and `t` be `C²` at `0`, those of `s`
+with `2`-jet norms at most `B` there, let `c ≤ ‖(s y).1‖`, and let the `2`-jet norms of the
+components of `t` at `y` be at most `c / 2`. Then the transversality quantity of `∂` of the
+quotient at `y` changes by at most `C` times the larger of those `2`-jet norms of `t` when `t` is
+added to `s`. -/
+theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless]
+    [DecidableEq ι] (hρ₀ : 0 < ρ₀) {c : ℝ} (hc : 0 < c) (B : ℝ) :
+    ∃ C : ℝ, ∀ {k : ℕ}, k₀ ≤ k → k ≠ 0 →
+      ∀ (y : M) (s t : Π y, PowerBundle P k y × PowerBundle P k y),
+      ContDiffAt ℝ 2 (D.reading k y fun y ↦ (s y).1) 0 →
+      ContDiffAt ℝ 2 (D.reading k y fun y ↦ (s y).2) 0 →
+      ContDiffAt ℝ 2 (D.reading k y fun y ↦ (t y).1) 0 →
+      ContDiffAt ℝ 2 (D.reading k y fun y ↦ (t y).2) 0 →
+      D.jetNorm k 2 (fun y ↦ (s y).1) y ≤ B → D.jetNorm k 2 (fun y ↦ (s y).2) y ≤ B →
+      c ≤ ‖(s y).1‖ →
+      D.jetNorm k 2 (fun y ↦ (t y).1) y ≤ c / 2 → D.jetNorm k 2 (fun y ↦ (t y).2) y ≤ c / 2 →
+      |D.quotientDelTransversalityQuantity k (s + t) y -
+          D.quotientDelTransversalityQuantity k s y| ≤
+        C * max (D.jetNorm k 2 (fun y ↦ (t y).1) y) (D.jetNorm k 2 (fun y ↦ (t y).2) y) := by
+  obtain ⟨Jb, hJb⟩ := D.exists_jetNormAt_chartPushforward_le 1
+  obtain ⟨K, hK⟩ := exists_jetNormAt_add_div_add_sub_div_le (E := StdSpace ι) (𝕜' := ℂ) 2 hc B
+  set T := stdFrameCoords ι
+  refine ⟨‖T‖ * (2 * K * max 1 Jb),
+    fun {k} hk hk0 y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ hcs ht₁c ht₂c ↦ ?_⟩
+  simp only [jetNorm_def] at hB₁ hB₂ ht₁c ht₂c ⊢
+  have hcz : c ≤ ‖D.reading k y (fun y ↦ (s y).1) 0‖ := by
+    rw [norm_reading, D.chart_symm_zero hk y]
+    exact hcs
+  have hr₁ : D.reading k y (fun y ↦ ((s + t) y).1) =
+      D.reading k y (fun y ↦ (s y).1) + D.reading k y (fun y ↦ (t y).1) := by
+    rw [← reading_add]
+    exact congrArg (D.reading k y) (funext fun w ↦ by simp)
+  have hr₂ : D.reading k y (fun y ↦ ((s + t) y).2) =
+      D.reading k y (fun y ↦ (s y).2) + D.reading k y (fun y ↦ (t y).2) := by
+    rw [← reading_add]
+    exact congrArg (D.reading k y) (funext fun w ↦ by simp)
+  set m := max (jetNormAt ℝ 2 (D.reading k y fun y ↦ (t y).1) 0)
+    (jetNormAt ℝ 2 (D.reading k y fun y ↦ (t y).2) 0)
+  set r₁ := D.reading k y fun y ↦ (s y).1
+  set r₂ := D.reading k y fun y ↦ (s y).2
+  set t₁ := D.reading k y fun y ↦ (t y).1
+  set t₂ := D.reading k y fun y ↦ (t y).2
+  set Jp := J.chartPushforward (D.chart k y).toOpenPartialHomeomorph
+  have h0 : (0 : StdSpace ι) ∈ Metric.ball 0 (ρ₀ * √k) := by
+    have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
+    exact Metric.mem_ball_self (by positivity)
+  have hz := D.zero_mem_chart_target hk y
+  have hJc : ContDiffAt ℝ 1 Jp 0 :=
+    (J.contDiffAt_chartPushforward (D.chart k y) hz).of_le (by simp)
+  -- The change of the reading of the quotient, and its `2`-jet.
+  set Δ := fun w ↦ (r₂ w + t₂ w) / (r₁ w + t₁ w) - r₂ w / r₁ w
+  have hΔ : jetNormAt ℝ 2 Δ 0 ≤ K * m := by
+    have h := hK hs₂ hs₁ ht₂ ht₁ hB₂ hB₁ hcz ht₁c
+    rwa [max_comm] at h
+  have hne₁ : r₁ 0 ≠ 0 := norm_pos_iff.1 (hc.trans_le hcz)
+  have hne₁' : (r₁ + t₁) 0 ≠ 0 := by
+    have ht : ‖t₁ 0‖ ≤ c / 2 := (norm_le_jetNormAt 2 t₁ 0).trans ht₁c
+    have := norm_sub_norm_le (r₁ 0) (-t₁ 0)
+    rw [norm_neg, sub_neg_eq_add] at this
+    exact norm_pos_iff.1 (by rw [Pi.add_apply]; linarith)
+  have hq : ContDiffAt ℝ 2 (D.quotientReading k y s) 0 := D.contDiffAt_quotientReading hs₁ hs₂ hne₁
+  have hq' : ContDiffAt ℝ 2 (D.quotientReading k y (s + t)) 0 :=
+    D.contDiffAt_quotientReading (by rw [hr₁]; exact hs₁.add ht₁) (by rw [hr₂]; exact hs₂.add ht₂)
+      (by rw [hr₁]; exact hne₁')
+  have hqq : D.quotientReading k y (s + t) - D.quotientReading k y s = Δ := by
+    funext w
+    rw [Pi.sub_apply, quotientReading_def, quotientReading_def, hr₁, hr₂, Pi.add_apply,
+      Pi.add_apply]
+  have hΔc : ContDiffAt ℝ 2 Δ 0 := hqq ▸ hq'.sub hq
+  -- The readings of `∂` of the quotients, and their difference near `0`.
+  have hu (p : Π y, PowerBundle P k y × PowerBundle P k y) :
+      D.quotientDelReading k y p = T ∘ flatDelWith Jp (D.quotientReading k y p) :=
+    D.quotientDelReading_eq_comp k y p
+  have hdiff : D.quotientDelReading k y (s + t) - D.quotientDelReading k y s =ᶠ[nhds 0]
+      T ∘ flatDelWith Jp Δ := by
+    filter_upwards [hq.eventually (by simp), hq'.eventually (by simp)] with w hw hw'
+    have hd : DifferentiableAt ℝ (-D.quotientReading k y s) w :=
+      (hw.differentiableAt (by simp)).neg
+    rw [Pi.sub_apply, hu, hu, Function.comp_apply, Function.comp_apply, Function.comp_apply,
+      ← map_sub, ← hqq, sub_eq_add_neg (D.quotientReading k y (s + t)),
+      flatDelWith_add (hw'.differentiableAt (by simp)) hd, flatDelWith_neg, ← sub_eq_add_neg]
+  have hj : jetNormAt ℝ 1 (D.quotientDelReading k y (s + t) - D.quotientDelReading k y s) 0 ≤
+      ‖T‖ * (2 * K * max 1 Jb) * m := by
+    rw [jetNormAt_congr_of_eventuallyEq 1 hdiff]
+    refine (jetNormAt_comp_left_le T (contDiffAt_flatDelWith (n := 1) hJc
+      (by exact_mod_cast hΔc))).trans ?_
+    have h1 := jetNormAt_flatDelWith_le (r := 1) hJc (by exact_mod_cast hΔc)
+    norm_num at h1
+    have := (jetNormAt_nonneg _ _ _).trans hΔ
+    calc ‖T‖ * jetNormAt ℝ 1 (flatDelWith Jp Δ) 0 ≤ ‖T‖ * (2 * (K * m) * max 1 Jb) := by
+          gcongr
+          refine h1.trans ?_
+          gcongr
+          exact hJb hk y h0
+      _ = _ := by ring
+  have hd₀ : DifferentiableAt ℝ (D.quotientDelReading k y s) 0 :=
+    (D.contDiffAt_quotientDelReading (n := 1) hz (by exact_mod_cast hs₁)
+      (by exact_mod_cast hs₂) hne₁).differentiableAt (by simp)
+  have hd₁ : DifferentiableAt ℝ (D.quotientDelReading k y (s + t)) 0 :=
+    (D.contDiffAt_quotientDelReading (n := 1) hz (by rw [hr₁]; exact_mod_cast hs₁.add ht₁)
+      (by rw [hr₂]; exact_mod_cast hs₂.add ht₂) (by rw [hr₁]; exact hne₁')).differentiableAt
+      (by simp)
+  -- The reading for `s + t` is that for `s` plus the difference, at `0` and in `fderiv`.
+  have e0 : D.quotientDelReading k y (s + t) 0 = D.quotientDelReading k y s 0 +
+      (D.quotientDelReading k y (s + t) - D.quotientDelReading k y s) 0 := by
+    rw [Pi.sub_apply, add_sub_cancel]
+  have e1 : fderiv ℝ (D.quotientDelReading k y (s + t)) 0 =
+      fderiv ℝ (D.quotientDelReading k y s) 0 +
+        fderiv ℝ (D.quotientDelReading k y (s + t) - D.quotientDelReading k y s) 0 := by
+    rw [fderiv_sub hd₁ hd₀, add_sub_cancel]
+  rw [quotientDelTransversalityQuantity_def, quotientDelTransversalityQuantity_def, e0, e1,
+    map_add]
+  refine (ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le _ _ _ _).trans
+    (max_le ((norm_le_jetNormAt 1 _ 0).trans hj) ?_)
+  refine (norm_complexLinearPartContinuousLinearMap_le
+    (fun v ↦ (norm_stdComplexStructure v).le) (fun w ↦ by simp [norm_smul]) _).trans ?_
+  exact (norm_fderiv_le_jetNormAt le_rfl _ 0).trans hj
+
+/-- The **cut-off transversality quantity of `∂` of the quotient** of a pair `s` at `y`, for a
+constant `ε`: the smaller of `ε / 16` and the largest of `ε - ‖s y‖`, `‖s y‖ - 3 * ‖(s y).1‖` and
+the transversality quantity `D.quotientDelTransversalityQuantity k s y`. Where the first component
+`(s y).1` is small, the transversality quantity is not stable under small perturbations, but the
+first two terms make the cut-off quantity equal to `ε / 16`. -/
+noncomputable def quotientDelCutQuantity [DecidableEq ι] (ε : ℝ) (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (y : M) : ℝ :=
+  min (ε / 16) (max (max (ε - ‖s y‖) (‖s y‖ - 3 * ‖(s y).1‖))
+    (D.quotientDelTransversalityQuantity k s y))
+
+theorem quotientDelCutQuantity_def [DecidableEq ι] (ε : ℝ) (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (y : M) :
+    D.quotientDelCutQuantity ε k s y =
+      min (ε / 16) (max (max (ε - ‖s y‖) (‖s y‖ - 3 * ‖(s y).1‖))
+        (D.quotientDelTransversalityQuantity k s y)) :=
+  (rfl)
+
+/-- Where the first component of the pair is small, `4 * ‖(s y).1‖ ≤ ε`, the cut-off quantity is
+`ε / 16`, for `ε ≥ 0`. -/
+theorem quotientDelCutQuantity_eq_of_four_mul_norm_fst_le [DecidableEq ι] {ε : ℝ} (hε : 0 ≤ ε)
+    {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M}
+    (h : 4 * ‖(s y).1‖ ≤ ε) : D.quotientDelCutQuantity ε k s y = ε / 16 := by
+  rw [quotientDelCutQuantity_def]
+  refine min_eq_left (le_max_of_le_left ?_)
+  rcases le_total (ε - ‖s y‖) (‖s y‖ - 3 * ‖(s y).1‖) with h' | h'
+  · exact le_max_of_le_right (by linarith)
+  · exact le_max_of_le_left (by linarith)
+
+/-- A lower bound `b` of the cut-off quantity at `y` is one of the transversality quantity of `∂`
+of the quotient at `y`, where `ε ≤ ‖s y‖ ≤ 3 * ‖(s y).1‖`. -/
+theorem le_quotientDelTransversalityQuantity_of_le_quotientDelCutQuantity [DecidableEq ι]
+    {ε b : ℝ} {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M}
+    (hs : ε ≤ ‖s y‖) (hs₁ : ‖s y‖ ≤ 3 * ‖(s y).1‖) (hb : b ≤ D.quotientDelCutQuantity ε k s y) :
+    b ≤ D.quotientDelTransversalityQuantity k s y := by
+  rw [quotientDelCutQuantity_def] at hb
+  have := D.quotientDelTransversalityQuantity_nonneg k s y
+  exact (hb.trans (min_le_right _ _)).trans
+    (max_le (max_le (by linarith) (by linarith)) le_rfl)
+
+/-- **Stability of the cut-off quantity.** On a boundaryless manifold, for `ρ₀ > 0`, `ε > 0` and
+`B` there is a constant `C`, independent of `k ≥ k₀` with `k ≠ 0`, of the point `y` and of the
+pairs `s` and `t`, with the following property. Let the readings in the chart centred at `y` of
+the components of `s` and `t` be `C²` at `0`, those of `s` with `2`-jet norms at most `B` there,
+and let the `2`-jet norms of the components of `t` at `y` be at most `ε / 64`. Then the cut-off
+quantity at `y` changes by at most `C` times the larger of those `2`-jet norms of `t` when `t` is
+added to `s`. -/
+theorem abs_quotientDelCutQuantity_add_sub_le_jetNorm [I.Boundaryless] [DecidableEq ι]
+    (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 < ε) (B : ℝ) :
+    ∃ C : ℝ, ∀ {k : ℕ}, k₀ ≤ k → k ≠ 0 →
+      ∀ (y : M) (s t : Π y, PowerBundle P k y × PowerBundle P k y),
+      ContDiffAt ℝ 2 (D.reading k y fun y ↦ (s y).1) 0 →
+      ContDiffAt ℝ 2 (D.reading k y fun y ↦ (s y).2) 0 →
+      ContDiffAt ℝ 2 (D.reading k y fun y ↦ (t y).1) 0 →
+      ContDiffAt ℝ 2 (D.reading k y fun y ↦ (t y).2) 0 →
+      D.jetNorm k 2 (fun y ↦ (s y).1) y ≤ B → D.jetNorm k 2 (fun y ↦ (s y).2) y ≤ B →
+      D.jetNorm k 2 (fun y ↦ (t y).1) y ≤ ε / 64 → D.jetNorm k 2 (fun y ↦ (t y).2) y ≤ ε / 64 →
+      |D.quotientDelCutQuantity ε k (s + t) y - D.quotientDelCutQuantity ε k s y| ≤
+        C * max (D.jetNorm k 2 (fun y ↦ (t y).1) y) (D.jetNorm k 2 (fun y ↦ (t y).2) y) := by
+  obtain ⟨C₁, hC₁⟩ :=
+    D.abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm hρ₀ (c := ε / 8) (by positivity) B
+  refine ⟨max 4 C₁, fun {k} hk hk0 y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ ht₁ε ht₂ε ↦ ?_⟩
+  set m := max (D.jetNorm k 2 (fun y ↦ (t y).1) y) (D.jetNorm k 2 (fun y ↦ (t y).2) y)
+  have hm : 0 ≤ m := (D.jetNorm_nonneg k 2 _ y).trans (le_max_left _ _)
+  have hCm : 0 ≤ max 4 C₁ * m := mul_nonneg (le_max_of_le_left (by norm_num)) hm
+  have hmε : m ≤ ε / 64 := max_le ht₁ε ht₂ε
+  have h0 (r : Π y, PowerBundle P k y) : ‖r y‖ ≤ D.jetNorm k 2 r y :=
+    (D.jetNorm_zero hk r y).ge.trans (D.jetNorm_mono k r y (by norm_num))
+  have hty : ‖t y‖ ≤ m := by
+    rw [Prod.norm_def]
+    exact max_le_max (h0 fun y ↦ (t y).1) (h0 fun y ↦ (t y).2)
+  have hn : |‖(s + t) y‖ - ‖s y‖| ≤ m := by
+    rw [Pi.add_apply]
+    refine (abs_norm_sub_norm_le _ _).trans ?_
+    rw [add_sub_cancel_left]
+    exact hty
+  have hn₁ : |‖((s + t) y).1‖ - ‖(s y).1‖| ≤ m := by
+    rw [Pi.add_apply, Prod.fst_add]
+    refine (abs_norm_sub_norm_le _ _).trans ?_
+    rw [add_sub_cancel_left]
+    exact (norm_fst_le _).trans hty
+  obtain ⟨hnl, hnr⟩ := abs_le.1 hn
+  obtain ⟨hn₁l, hn₁r⟩ := abs_le.1 hn₁
+  rcases lt_or_ge ‖(s y).1‖ (ε / 8) with h | h
+  · rw [D.quotientDelCutQuantity_eq_of_four_mul_norm_fst_le hε.le (by linarith),
+      D.quotientDelCutQuantity_eq_of_four_mul_norm_fst_le hε.le (by linarith), sub_self,
+      abs_zero]
+    exact hCm
+  · have hQ := hC₁ hk hk0 y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ h (by linarith) (by linarith)
+    rw [quotientDelCutQuantity_def, quotientDelCutQuantity_def]
+    refine (abs_min_sub_min_le_max _ _ _ _).trans (max_le (by rw [sub_self, abs_zero]; exact hCm)
+      ((abs_max_sub_max_le_max _ _ _ _).trans (max_le ((abs_max_sub_max_le_max _ _ _ _).trans
+        (max_le ?_ ?_)) (hQ.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hm)))))
+    · rw [sub_sub_sub_cancel_left, abs_le]
+      constructor <;> nlinarith [le_max_left 4 C₁]
+    · rw [abs_le]
+      constructor <;> nlinarith [le_max_left 4 C₁]
 
 end RescaledUnitaryCharts
 
