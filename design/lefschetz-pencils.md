@@ -626,19 +626,25 @@ theorem exists_local_correction_quotientDel [Nonempty ι] (hJ : σ.Compatible J)
 Only the numerator is corrected, by 25i's `quadraticPeakSection`; the
 correction of the denominator is the same statement for the swap. `r₁`
 depends on `ε`, `B` and `n`. Proof: if `‖s x‖ < 3 * ε / 4` or
-`‖(s x).1‖ < ‖s x‖ / 5`, the first two terms of the cut-off quantity are
-at least a constant times `ε` on the ball of radius `r₁` (the `1`-jet bound),
-and `w = 0`. Otherwise the denominator divided by the Gaussian is at least a
-constant times `ε` on that ball; divide both readings by the cut-off
-Gaussian (`exists_forall_norm_reading_div_peakFunction_le`; the cut-off
-Gaussian of `quadraticPeakSection` divides out in the same way), rescale a
-ball of radius `r`, depending on `ε` and `B`, on which the denominator stays
-bounded below, to the unit ball, and apply the local estimate with `A` from
-`B` and `ε`, so `r₁ = r * r₀`. The rescaling multiplies the coefficients of
-`w` by at most `r ^ (-2)` and the lower bound by `r`, constants absorbed in
-`δ₀` and `p`; the `∂̄`-hypothesis holds for `k` large by
-`eventually_mul_rpow_neg_half_le_div_log_pow`. The chart change of 6d turns
-its alternative into the lower bound, and the constant is absorbed by
+`‖(s x).1‖ < ‖s x‖ / 5`, then `w = 0`, since the cut-off quantity is
+`ε / 16` on a ball of radius `rs` about the centre
+(`exists_forall_quotientDelCutQuantity_eq_of_norm_lt`), and `δ₀ ≤ ε / 16`.
+Otherwise, by the mean value inequality and the `1`-jet bound, the reading
+of the denominator is at least `ε / 10` on the ball of radius
+`R = min (1 / 2) (ε / (20 * max B 1))`. Both readings, divided by the
+cut-off Gaussian and read in complex coordinates, have `3`-jets bounded by a
+constant and `∂̄`-readings of size `O(k ^ (-1/2))` in `C²`
+(`exists_forall_jetNormAt_reading_div_peakFunction_comp_le`), so the local
+estimate on the ball of radius `R`
+(`exists_forall_le_norm_or_le_norm_wirtingerDeriv_quotientDel_ball`) applies,
+with `A = max (max C₁ 1) (10 / ε)`, and gives `w`; its `∂̄`-hypothesis holds
+for `k` large by `eventually_mul_rpow_neg_half_le_div_log_pow`. Hence
+`r₁ = min rs (R * min r₀ (1 / 2))`. Near the points of that ball, the
+corrected numerator divided by the cut-off Gaussian is the divided numerator
+minus `quadraticPerturbation w`, by 25i's
+`reading_sub_quadraticPeakSection_eventuallyEq`, and the `2`-jet of its
+reading is bounded by the Leibniz rule. The chart change of 6d
+turns the alternative into the lower bound, and the constant is absorbed by
 taking `p + 1`, as `exists_pos_forall_mul_div_log_pow_le` does; its
 additive `C * k ^ (-1/2)` is at most half the lower bound for `k` large,
 since `δ` is fixed before `k`.
