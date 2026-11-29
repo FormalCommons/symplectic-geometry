@@ -94,7 +94,8 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
 * `SymplecticGeometry.smoothedMin δ a b = -smoothedMax δ (-a) (-b)`: the smoothed minimum, with
   `smoothedMin_def`, its smoothness (`contDiff_smoothedMin`, `ContDiff.smoothedMin`,
   `ContDiffAt.smoothedMin`), monotonicity (`monotone_smoothedMin_left`,
-  `monotone_smoothedMin_right`, `smoothedMin_le_smoothedMin`) and `smoothedMin_eq_min`. It
+  `monotone_smoothedMin_right`, `smoothedMin_le_smoothedMin`), `smoothedMin_eq_min`,
+  `smoothedMin_eq_left`, `smoothedMin_eq_right` and `smoothedMin_add_add_right`. It
   lies in `[min a b - δ / 2, min a b]` (`min_sub_le_smoothedMin`, `smoothedMin_le_min`). So it
   is at least `c / 2` for a common lower bound `c ≥ δ` of `a` and `b`
   (`div_two_le_smoothedMin`), and for `δ ≤ a, b` its reciprocal is at least `1 / a` and `1 / b`
@@ -938,6 +939,20 @@ theorem smoothedMin_eq_min (hδ : 0 < δ) {a b : ℝ} (h : δ ≤ |a - b|) :
     smoothedMin δ a b = min a b := by
   rw [smoothedMin_def, smoothedMax_eq_max hδ (by rwa [neg_sub_neg, abs_sub_comm]), max_neg_neg,
     neg_neg]
+
+/-- For `δ > 0`, the smoothed minimum of `a` and `b` is `a` when `a + δ ≤ b`. -/
+theorem smoothedMin_eq_left (hδ : 0 < δ) {a b : ℝ} (h : a + δ ≤ b) : smoothedMin δ a b = a := by
+  rw [smoothedMin_def, smoothedMax_eq_left hδ (by linarith), neg_neg]
+
+/-- For `δ > 0`, the smoothed minimum of `a` and `b` is `b` when `b + δ ≤ a`. -/
+theorem smoothedMin_eq_right (hδ : 0 < δ) {a b : ℝ} (h : b + δ ≤ a) : smoothedMin δ a b = b := by
+  rw [smoothedMin_def, smoothedMax_eq_right hδ (by linarith), neg_neg]
+
+/-- A common shift of the two arguments shifts the smoothed minimum. -/
+theorem smoothedMin_add_add_right (δ a b c : ℝ) :
+    smoothedMin δ (a + c) (b + c) = smoothedMin δ a b + c := by
+  rw [smoothedMin_def, smoothedMin_def, neg_add, neg_add, smoothedMax_add_add_right]
+  ring
 
 /-- For `δ > 0`, the smoothed minimum is at most `min a b`. -/
 theorem smoothedMin_le_min (hδ : 0 < δ) (a b : ℝ) : smoothedMin δ a b ≤ min a b := by
