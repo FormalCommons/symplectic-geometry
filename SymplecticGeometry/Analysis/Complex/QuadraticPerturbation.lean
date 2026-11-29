@@ -103,6 +103,16 @@ theorem quadraticPerturbation_zero :
   funext z
   simp [quadraticPerturbation_apply]
 
+/-- `quadraticPerturbation w` has no constant term. -/
+@[simp]
+theorem quadraticPerturbation_apply_zero (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    quadraticPerturbation w 0 = 0 := by
+  simp only [quadraticPerturbation_def, PiLp.zero_apply, mul_zero, Finset.sum_const_zero,
+    zero_add]
+  refine Finset.sum_eq_zero fun e _ ↦ ?_
+  induction e using Sym2.ind with
+  | h i j => simp
+
 theorem quadraticPerturbation_add (w w' : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
     quadraticPerturbation (w + w') = quadraticPerturbation w + quadraticPerturbation w' := by
   funext z
