@@ -147,10 +147,11 @@ so second derivatives of the readings of the pair. Adding a pair `t` to `s` chan
 the quotient by `(r₂ + t₂) / (r₁ + t₁) - r₂ / r₁`, whose `2`-jet at `0` is linear in the `2`-jets
 of the readings `tᵢ` of `t` where the reading `r₁` of the first component of `s` is bounded below
 (`SymplecticGeometry.exists_jetNormAt_add_div_add_sub_div_le`). Since the flat `∂` loses one order
-(`SymplecticGeometry.jetNormAt_flatDelWith_le`) and `F ↦ (rightInverseNorm F)⁻¹` is `1`-Lipschitz
-(`ContinuousLinearMap.lipschitzWith_inv_rightInverseNorm`), and the complex-linear part does not
-increase norms (`TauCeti.norm_complexLinearPartContinuousLinearMap_le`), the quantity changes by
-at most a constant times the `2`-jet norms of the components of `t`
+(`SymplecticGeometry.jetNormAt_flatDelWith_le`), the complex-linear part does not increase norms
+(`TauCeti.norm_complexLinearPartContinuousLinearMap_le`), and
+`ContinuousLinearMap.maxNormInvRightInverseNorm` moves by at most the size of the change of its
+arguments (`ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le`), the quantity changes
+by at most a constant times the `2`-jet norms of the components of `t`
 (`RescaledUnitaryCharts.abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm`).
 The argument follows the proof of
 `RescaledUnitaryCharts.abs_pairTransversalityQuantity_add_sub_le_jetNorm`.
@@ -705,11 +706,7 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
         C * max (D.jetNorm k 2 (fun y ↦ (t y).1) y) (D.jetNorm k 2 (fun y ↦ (t y).2) y) := by
   obtain ⟨Jb, hJb⟩ := D.exists_jetNormAt_chartPushforward_le 1
   obtain ⟨K, hK⟩ := exists_jetNormAt_add_div_add_sub_div_le (E := StdSpace ι) (𝕜' := ℂ) 2 hc B
-  -- The coordinates on the vectors `e_i`, as a continuous linear map.
-  set T : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] EuclideanSpace ℂ ι :=
-    ((PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℂ).symm : (ι → ℂ) →L[ℝ] EuclideanSpace ℂ ι).comp
-      (ContinuousLinearMap.pi fun i ↦ ContinuousLinearMap.apply ℝ ℂ
-        (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))
+  set T := stdFrameCoords ι
   refine ⟨‖T‖ * (2 * K * max 1 Jb),
     fun {k} hk hk0 y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ hcs ht₁c ht₂c ↦ ?_⟩
   simp only [jetNorm_def] at hB₁ hB₂ ht₁c ht₂c ⊢
@@ -759,10 +756,8 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
   have hΔc : ContDiffAt ℝ 2 Δ 0 := hqq ▸ hq'.sub hq
   -- The readings of `∂` of the quotients, and their difference near `0`.
   have hu (p : Π y, PowerBundle P k y × PowerBundle P k y) :
-      D.quotientDelReading k y p = T ∘ flatDelWith Jp (D.quotientReading k y p) := by
-    funext w
-    ext i
-    simp [T, D.quotientDelReading_def, Jp]
+      D.quotientDelReading k y p = T ∘ flatDelWith Jp (D.quotientReading k y p) :=
+    D.quotientDelReading_eq_comp k y p
   have hdiff : D.quotientDelReading k y (s + t) - D.quotientDelReading k y s =ᶠ[nhds 0]
       T ∘ flatDelWith Jp Δ := by
     filter_upwards [hq.eventually (by simp), hq'.eventually (by simp)] with w hw hw'
@@ -792,18 +787,21 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
     (D.contDiffAt_quotientDelReading (n := 1) hz (by rw [hr₁]; exact_mod_cast hs₁.add ht₁)
       (by rw [hr₂]; exact_mod_cast hs₂.add ht₂) (by rw [hr₁]; exact hne₁')).differentiableAt
       (by simp)
-  rw [quotientDelTransversalityQuantity_def, quotientDelTransversalityQuantity_def]
-  refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le ?_ ?_)
-  · refine (abs_norm_sub_norm_le _ _).trans ?_
-    rw [← Pi.sub_apply]
-    exact (norm_le_jetNormAt 1 _ 0).trans hj
-  · rw [← Real.dist_eq]
-    refine ((ContinuousLinearMap.lipschitzWith_inv_rightInverseNorm (𝕜 := ℝ)).dist_le_mul _
-      _).trans ?_
-    rw [NNReal.coe_one, one_mul, dist_eq_norm, ← map_sub, ← fderiv_sub hd₁ hd₀]
-    refine (norm_complexLinearPartContinuousLinearMap_le
-      (fun v ↦ (norm_stdComplexStructure v).le) (fun w ↦ by simp [norm_smul]) _).trans ?_
-    exact (norm_fderiv_le_jetNormAt le_rfl _ 0).trans hj
+  -- The reading for `s + t` is that for `s` plus the difference, at `0` and in `fderiv`.
+  have e0 : D.quotientDelReading k y (s + t) 0 = D.quotientDelReading k y s 0 +
+      (D.quotientDelReading k y (s + t) - D.quotientDelReading k y s) 0 := by
+    rw [Pi.sub_apply, add_sub_cancel]
+  have e1 : fderiv ℝ (D.quotientDelReading k y (s + t)) 0 =
+      fderiv ℝ (D.quotientDelReading k y s) 0 +
+        fderiv ℝ (D.quotientDelReading k y (s + t) - D.quotientDelReading k y s) 0 := by
+    rw [fderiv_sub hd₁ hd₀, add_sub_cancel]
+  rw [quotientDelTransversalityQuantity_def, quotientDelTransversalityQuantity_def, e0, e1,
+    map_add]
+  refine (ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le _ _ _ _).trans
+    (max_le ((norm_le_jetNormAt 1 _ 0).trans hj) ?_)
+  refine (norm_complexLinearPartContinuousLinearMap_le
+    (fun v ↦ (norm_stdComplexStructure v).le) (fun w ↦ by simp [norm_smul]) _).trans ?_
+  exact (norm_fderiv_le_jetNormAt le_rfl _ 0).trans hj
 
 /-- The **cut-off transversality quantity of `∂` of the quotient** of a pair `s` at `y`, for a
 constant `ε`: the smaller of `ε / 16` and the largest of `ε - ‖s y‖`, `‖s y‖ - 3 * ‖(s y).1‖` and
