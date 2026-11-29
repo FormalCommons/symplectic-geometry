@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.ProjectiveLineActio
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberDiffeomorph
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.MorseBott
 import TauCeti.Geometry.Manifold.Morse.CWModel
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # The Euler characteristic of a Lefschetz fibration
@@ -190,7 +191,7 @@ theorem eulerChar_eq_four_sub_four_mul_surfaceGenus (h : IsLefschetzFibration ω
     (isClosed_singleton.preimage h.contMDiff.continuous).isCompact
   have : ConnectedSpace {x // π x = y} := isConnected_iff_connectedSpace.1 hconn
   rw [h.eulerChar_eq hy hconn, o.eulerChar_eq_two_sub_two_mul_surfaceGenus
-    (by simp [hE, Module.finrank_pi_fintype, Complex.finrank_real_complex])]
+    (by simp [hE, Complex.finrank_real_pi])]
   ring
 
 end EulerCharacteristic

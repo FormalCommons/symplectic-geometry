@@ -23,6 +23,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Symplectic.Manifold.Invariants
 import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
 import TauCeti.LinearAlgebra.Complex.Determinant
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # Weights of a circle action at a fixed point
@@ -398,8 +399,7 @@ theorem prod_apply_circlePeriodOneGenerator_eq [ContMDiffSMul (𝓡 1) I ∞ Cir
   -- `L` identifies the model space with `ℂⁿ`, so the chart is defined on `StdSpace (Fin n)`.
   obtain rfl : m = n := h.eq_of_finrank_eq (by
     rw [← finrank_tangentSpace (I := I) p, L.toLinearEquiv.finrank_eq,
-      Module.finrank_pi_fintype, Complex.finrank_real_complex]
-    simp [mul_comm])
+      Complex.finrank_real_pi, Fintype.card_fin, mul_comm])
   obtain ⟨k', L', hk', -, hT⟩ := h.exists_isTangentWeights
   simp_rw [← hk']
   exact_mod_cast prod_weights_eq hT hk

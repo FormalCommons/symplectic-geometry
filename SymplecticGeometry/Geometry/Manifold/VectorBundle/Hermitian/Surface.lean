@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Nonvanishing
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.OrthogonalComplement
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # Unitary frames over manifolds with boundary
@@ -105,7 +106,7 @@ theorem exists_orthonormal_contMDiffSection_of_boundary_nonempty_of_le
     let := hW.contMDiffVectorBundle
     -- A nowhere-zero smooth section of the complement of the sections chosen so far.
     have hr : n + 2 ≤ finrank ℝ (Fin (r + 1) → ℂ) := by
-      simp [Module.finrank_pi_fintype, Complex.finrank_real_complex]
+      rw [Complex.finrank_real_pi, Fintype.card_fin]
       omega
     obtain ⟨t, ht⟩ := SymplecticGeometry.exists_contMDiffSection_forall_ne_zero_of_boundary_nonempty
       (V := fun x ↦ W x) (F := Fin (r + 1) → ℂ) hM hr

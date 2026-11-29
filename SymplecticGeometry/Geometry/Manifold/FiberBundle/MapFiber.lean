@@ -101,6 +101,10 @@ which is smooth with onto derivative.
   `Bundle.Trivialization.contMDiffOn_compHomeomorphOver_symm`: the pull-back of a smooth
   trivialization along a diffeomorphism of total spaces over a diffeomorphism of bases
   (`Bundle.Trivialization.compHomeomorphOver`) is smooth, with smooth inverse.
+* `Bundle.Trivialization.contMDiffOn_disjointUnion` and
+  `Bundle.Trivialization.contMDiffOn_disjointUnion_symm`: Mathlib's gluing
+  `Bundle.Trivialization.disjointUnion` of two trivializations with disjoint base sets is `C^n`
+  on its source, with `C^n` inverse on its target, when both pieces are.
 * `TauCeti.MapFiber.Atlas.apply_eq_of_mfderiv_eq_zero_of_proj_eq`: over a preconnected model
   fibre, a real function whose derivative vanishes on vertical vectors at every point of a fibre
   takes the same value at any two points of that fibre.
@@ -752,6 +756,29 @@ theorem contMDiffOn_compHomeomorphOver_symm
   · rw [compHomeomorphOver_symm_apply, comp_apply, comp_apply, Prod.map_apply, id]
 
 end compHomeomorphOver
+
+/-! ### Gluing over disjoint base sets -/
+
+/-- The gluing of two trivializations with disjoint base sets, each `C^n` on its source, is `C^n`
+on its source. -/
+theorem contMDiffOn_disjointUnion (hdisj : Disjoint e.baseSet e'.baseSet)
+    (he : ContMDiffOn IM (IB.prod IF) n e e.source)
+    (he' : ContMDiffOn IM (IB.prod IF) n e' e'.source) :
+    ContMDiffOn IM (IB.prod IF) n (e.disjointUnion e' hdisj) (e.disjointUnion e' hdisj).source := by
+  rw [disjointUnion_source, contMDiffOn_union_iff_of_isOpen e.open_source e'.open_source]
+  exact ⟨he.congr fun _ ↦ disjointUnion_apply_of_mem_left e e' hdisj,
+    he'.congr fun _ ↦ disjointUnion_apply_of_mem_right e e' hdisj⟩
+
+/-- The gluing of two trivializations with disjoint base sets, each with a `C^n` inverse on its
+target, has a `C^n` inverse on its target. -/
+theorem contMDiffOn_disjointUnion_symm (hdisj : Disjoint e.baseSet e'.baseSet)
+    (he : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
+    (he' : ContMDiffOn (IB.prod IF) IM n e'.toOpenPartialHomeomorph.symm e'.target) :
+    ContMDiffOn (IB.prod IF) IM n (e.disjointUnion e' hdisj).toOpenPartialHomeomorph.symm
+      (e.disjointUnion e' hdisj).target := by
+  rw [disjointUnion_target, contMDiffOn_union_iff_of_isOpen e.open_target e'.open_target]
+  exact ⟨he.congr fun _ ↦ disjointUnion_symm_apply_of_mem_left e e' hdisj,
+    he'.congr fun _ ↦ disjointUnion_symm_apply_of_mem_right e e' hdisj⟩
 
 end Bundle.Trivialization
 

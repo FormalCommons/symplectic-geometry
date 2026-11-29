@@ -440,8 +440,8 @@ theorem exists_convexShapeFamily_struweShape_sqrt {γ : ℝ} (hγ : 0 < γ) :
   · -- All Struwe shapes at `δ` differ by constants.
     refine ⟨ℓ + struweShape δ K (d * K * δ) (4 * δ), fun r hr ↦ ?_⟩
     rw [hFS ℓ r (by nlinarith [hr.2]), struweShape_eq_struweShape_apply_mul hδ (by linarith)
-      (by norm_num : (1 : ℝ) ≤ 4) _ hr.1, ← add_zero (struweShape δ K (d * K * δ) (4 * δ)),
-      struweShape_add, add_zero, add_assoc]
+      (by norm_num : (1 : ℝ) ≤ 4) _ hr.1,
+      struweShape_eq_add_struweShape_zero _ _ (struweShape δ K (d * K * δ) (4 * δ)), add_assoc]
   · have h := hFδ ℓ
     rcases hr.eq_or_lt with rfl | hr
     · nlinarith
