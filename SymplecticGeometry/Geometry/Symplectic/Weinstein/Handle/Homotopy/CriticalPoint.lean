@@ -54,6 +54,29 @@ The orientation hypothesis cannot be dropped: the final map of a diffeotopy pres
 `ω = dx ∧ dy`, `X = ½ (x ∂ₓ + y ∂_y)`, `f = x² + y²`, `p = 0` and `ψ (x, y) = (y, x)`, the
 structure `ψ^*(ω, X, f) = (-ω, X, f)` is not the end of any Weinstein homotopy from `(ω, X, f)`.
 
+## Field then function on a chosen open set
+
+Let `e` be a chart of the maximal atlas, and `V ∋ p` an open subset of `e.source` on which `ω`
+reads in `e` as the constant form of a linear symplectic form `σ` and `f` stays within `ε` of
+`f p`. Let `A` be a linear Liouville field of `σ` such that every field reading in `e` as
+`z ↦ A (z - e p)` near `e p` is gradient-like for `f` at `p`, and `Q` a Lyapunov form of `A`.
+Then a Weinstein homotopy with the form fixed, supported in a compact subset of `V`, ends with the
+field `z ↦ A (z - e p)` and the function `f p + Q (z - e p) (z - e p) / 2` near `p`, read in `e`
+(`IsWeinsteinStructure.exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_subset`).
+The next two sections differ only in how they check the hypothesis on `A` and which `Q` they take.
+
+On `V`, the field that reads as `z ↦ A (z - e p)` is a smooth Liouville field of `ω`
+(`TauCeti.SymplecticForm.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub`); extended by
+`0`, it is gradient-like for `f` at `p` by hypothesis, so `p` is a critical point of `f`. Then
+`SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds` moves the
+field to it with `f` fixed, and
+`SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhds` moves the
+function to the model of `Q` with that field fixed
+(`SymplecticGeometry.isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq`).
+The two are glued at the barriers of `f`
+(`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`). Every field along
+the way is gradient-like for `f`, so its zeros are the critical points of `f`.
+
 ## The linear model at a nondegenerate critical point
 
 Let `p` be a nondegenerate critical point of `f`, and `e` a chart of the maximal atlas at `p` in
@@ -67,22 +90,13 @@ This is the first step of the proof of Proposition 12.12 of [CieliebakEliashberg
 hyperbolic case.
 
 The operator `A` is a linear Liouville field of `σ`
-(`TauCeti.IsLiouvilleVectorField.apply_fderiv_mpullback_symm_add`), so on a small open `V ∋ p`
-the field that reads as `z ↦ A (z - e p)` is a smooth Liouville field of `ω`
-(`TauCeti.SymplecticForm.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub`). The Hessian
-`B` is a Lyapunov form of `A`
+(`TauCeti.IsLiouvilleVectorField.apply_fderiv_mpullback_symm_add`), and the Hessian `B` is a
+Lyapunov form of `A`
 (`SymplecticGeometry.IsGradientLikeAt.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas`),
-so that field is gradient-like near `p` both for `f`
-(`SymplecticGeometry.isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub`) and for its quadratic
-model
-(`SymplecticGeometry.isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq`).
-Then `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds` moves the
-field to it with `f` fixed, and
-`SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhds` moves the
-function to the quadratic model with that field fixed; the two are glued at the barriers of `f`
-(`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`). Every field along
-the way is gradient-like for `f`, so its zeros are the critical points of `f`, which are the zeros
-of `X`.
+so a field reading as `z ↦ A (z - e p)` near `e p` is gradient-like for `f` at `p`
+(`SymplecticGeometry.isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub`). The section on a
+chosen open set, with `Q = B`, gives the homotopy; the critical points of `f` are the zeros of
+`X`.
 
 ## One piece of a path of linear fields
 
@@ -96,17 +110,11 @@ subset of `U`, ends with the field `z ↦ A (z - e p)` and the function
 It is one piece of the path of linear fields in the proof of Proposition 12.12 of
 [CieliebakEliashberg2012]; the field the structure has near `p` at the start plays no role.
 
-On a small open `V ∋ p`, the field that reads as `z ↦ A (z - e p)` is a smooth Liouville field of
-`ω` (`TauCeti.SymplecticForm.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub`),
-gradient-like for `f` near `p` since `R` is a Lyapunov form of `A`
-(`SymplecticGeometry.isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq`).
-So `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds` moves the
-field to it with `f` fixed, and then
-`SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhds` moves the
-function to the model of `Q` with that field fixed. The two are glued at the barriers of `f`
-(`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`). Every field along
-the way is gradient-like for `f`, so its zeros in `U` are the critical points of `f` there, that
-is `p`.
+Since `R` is a Lyapunov form of `A`, a field reading as `z ↦ A (z - e p)` near `e p` is
+gradient-like for the model of `R`, hence for `f`
+(`SymplecticGeometry.isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq`),
+and the section on a chosen open set gives the homotopy. The zeros in `U` of its fields, and the
+critical points of its final function there, are critical points of `f` in `U`, that is `p`.
 
 ## Along a path of linear fields
 
@@ -156,6 +164,9 @@ homotopy it is `p`, and outside it a critical point of `f`, so a zero of `X`.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_mpullback`: a
   Weinstein homotopy, supported near `p`, from a Weinstein structure to its pull-back along an
   orientation-preserving local diffeomorphism fixing `p`, near `p`.
+* `IsWeinsteinStructure.exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_subset`:
+  the field and then the function moved to a linear model near `p`, on a chosen open set in a
+  chart where the form is constant.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub`:
   a Weinstein homotopy, supported near a nondegenerate critical point `p`, to the linear field and
   the quadratic function of the structure at `p`, read in a chart where the form is constant.
@@ -274,6 +285,108 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback [T2Space M]
     exact (Φ.timeSlice t).injective
       ((h0 _ hx' h1).trans ((Φ.timeSlice_apply t p).trans (hΦp t)).symm)
 
+/-- **Field then function near a critical point, on a chosen open set.** Let `(ω, X, f)` be a
+Weinstein structure on a Hausdorff manifold, `e` a chart of the maximal atlas, and `V ∋ p` an open
+subset of `e.source` on which `ω` reads in `e` as the constant form of a linear symplectic form `σ`
+and `f` takes values in `(f p - ε, f p + ε)`. Let `A` be a linear Liouville field of `σ`, such
+that every vector field reading in `e` as `z ↦ A (z - e p)` near `e p` is gradient-like for `f` at
+`p`, and let `Q` be a symmetric bilinear form with `c * ‖v‖ ^ 2 ≤ Q v (A v)` for some `c > 0`.
+Then there are a compact `K ⊆ V` and a Weinstein homotopy `(ω, X t, f t)` with the form fixed
+such that
+
+* it starts at `(X, f)` and equals it at every time outside `K`;
+* the zeros of every `X t` are the critical points of `f`;
+* near `p`, `X 1` reads in `e` as `z ↦ A (z - e p)`, and `f 1` as
+  `f p + Q (z - e p) (z - e p) / 2`;
+* every `f t` maps `K` into `(f p - ε, f p + ε)`, and every regular value of `f` outside that
+  interval is a regular value of every `f t`. -/
+theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_subset [T2Space M]
+    (hW : IsWeinsteinStructure ω X f) {p : M} {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) (⊤ : ℕ∞) M) {V : TopologicalSpace.Opens M}
+    (hpV : p ∈ V) (hVe : (V : Set M) ⊆ e.source) {ε : ℝ}
+    (hVf : (V : Set M) ⊆ f ⁻¹' Ioo (f p - ε) (f p + ε)) {σ : SymplecticForm E}
+    (hVσ : ∀ x ∈ V,
+      mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm ω.val (e x) = σ.constSmooth.val (e x))
+    {A : E →L[ℝ] E} (hA : ∀ u v, σ (A u) v + σ u (A v) = σ u v)
+    (hAf : ∀ Y : (x : M) → TangentSpace 𝓘(ℝ, E) x,
+      VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y =ᶠ[𝓝 (e p)] (fun z ↦ A (z - e p)) →
+        IsGradientLikeAt f Y p)
+    {Q : E →L[ℝ] E →L[ℝ] ℝ} (hQ : ∀ u v, Q u v = Q v u) {c : ℝ} (hc : 0 < c)
+    (hcQ : ∀ v, c * ‖v‖ ^ 2 ≤ Q v (A v)) :
+    ∃ K : Set M, IsCompact K ∧ K ⊆ V ∧
+      ∃ (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ),
+        IsWeinsteinHomotopy (fun _ ↦ ω) Xt ft ∧ Xt 0 = X ∧ ft 0 = f ∧
+        (∀ t, ∀ x ∉ K, Xt t x = X x ∧ ft t x = f x) ∧
+        (∀ t x, Xt t x = 0 ↔ x ∈ criticalPoints 𝓘(ℝ, E) f) ∧
+        VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Xt 1) =ᶠ[𝓝 (e p)]
+          (fun z ↦ A (z - e p)) ∧
+        (∀ᶠ x in 𝓝 p, ft 1 x = f p + Q (e x - e p) (e x - e p) / 2) ∧
+        (∀ t, ft t '' K ⊆ Ioo (f p - ε) (f p + ε)) ∧
+        ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo (f p - ε) (f p + ε) →
+          ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c := by
+  classical
+  have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
+  have hpe : p ∈ e.source := hVe hpV
+  have hε : 0 < ε := by have := hVf hpV; simp only [mem_preimage, mem_Ioo] at this; linarith
+  -- The linear field `z ↦ A (z - e p)`, read on `V` through `e`, and extended by `0`.
+  set Z : (z : E) → TangentSpace 𝓘(ℝ, E) z := fun z ↦ A (z - e p)
+  set X' := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : V ↦ e x) Z
+  obtain ⟨hX's, hX'ω⟩ := σ.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub he hVe hVσ hA
+    (e p)
+  set Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ if hx : x ∈ V then X' ⟨x, hx⟩ else 0
+  have hY'X' (x : M) (hx : x ∈ V) : Y' x = X' ⟨x, hx⟩ := by
+    simp only [Y', hx, ↓reduceDIte]
+    -- The two proofs of `x ∈ V` agree by proof irrelevance.
+    rfl
+  have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
+  -- `Y'` reads in `e` as `Z` near `e p`, so it is gradient-like for `f` at `p`.
+  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z :=
+    VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback he₁ hVe Z hY'X' hpV
+  have hY'f : IsGradientLikeAt f Y' p := hAf Y' hY'e
+  -- `p` is a critical point of `f`, a zero of `Y'`.
+  have hpc : p ∈ criticalPoints 𝓘(ℝ, E) f := by
+    refine hY'f.eq_zero_iff.1 ?_
+    rw [hY'X' p hpV]
+    simp only [X']
+    rw [VectorField.mpullback_apply]
+    simp only [Z, sub_self, map_zero]
+    exact map_zero _
+  -- Step 1: the field, with `f` fixed.
+  obtain ⟨Y, hYW, hY0, ⟨C, hC, hCV, hCX⟩, hY1⟩ :=
+    hW.exists_isWeinsteinHomotopy_field_eq_nhds
+      (hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty hpc) hpV hX's hX'ω
+      hY'X' hY'f
+  have hW1 : IsWeinsteinStructure ω (Y 1) f := hYW.isWeinsteinStructure 1
+  have hY1e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Y 1) =ᶠ[𝓝 (e p)] Z :=
+    (VectorField.mpullback_eventuallyEq_of_tendsto (e.tendsto_symm hpe) hY1).trans hY'e
+  -- Step 2: the function, with the field `Y 1` fixed.
+  set f' : M → ℝ := fun x ↦ f p + Q (e x - e p) (e x - e p) / 2
+  have hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f' V := by
+    have hq : ContDiff ℝ (⊤ : ℕ∞) fun z : E ↦ f p + Q (z - e p) (z - e p) / 2 := by fun_prop
+    exact (hq.contMDiff.comp_contMDiffOn
+      ((contMDiffOn_of_mem_maximalAtlas he).of_le (by simp))).mono hVe
+  obtain ⟨K, hK, hKV, -, F, hFW, hF0, hFK, hF1, hFim, -, hFreg⟩ :=
+    hW1.exists_isWeinsteinHomotopy_function_eq_nhds hpc V.isOpen hpV hf'
+      (isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq he hpe hQ hY1e
+        hc hcQ (f p)) (by simp [f']) hε
+  -- Glue the two at the barriers of `f`.
+  have hfV : f '' C ⊆ Ioo (f p - ε) (f p + ε) := image_subset_iff.2 fun x hx ↦ hVf (hCV hx)
+  obtain ⟨hH, hsl, hHC, hHim, hHreg⟩ := hYW.trans_of_isRegularValue_of_notMem hFW rfl
+    hF0.symm bddAbove_Ioo (fun t x hx ↦ ⟨(hCX t hx).trans (hCX 0 hx).symm, rfl⟩)
+    (fun t x hx ↦ ⟨rfl, by rw [hFK t x hx, hF0]⟩) (fun _ ↦ hfV) hFim (fun c hc _ _ ↦ hc) hFreg
+  refine ⟨C ∪ K, hC.union hK, union_subset hCV hKV,
+    collaredConcat Y (fun _ ↦ Y 1), collaredConcat (fun _ ↦ f) F, hH,
+    (collaredConcat_zero _ _).trans hY0, collaredConcat_zero _ _,
+    fun t x hx ↦ hY0 ▸ hHC t x hx, fun t x ↦ ?_, ?_, ?_, hHim, hHreg⟩
+  · -- Every field of the family is one of `Y`, gradient-like for `f`.
+    obtain ⟨s, h, -⟩ | ⟨-, h, -⟩ := hsl t <;> rw [h]
+    exacts [(hYW.isWeinsteinStructure s).isGradientLike.eq_zero_iff,
+      (hYW.isWeinsteinStructure 1).isGradientLike.eq_zero_iff]
+  · rw [collaredConcat_one]
+    exact hY1e
+  · rw [collaredConcat_one]
+    exact hF1
+
 /-- **Replacing a Weinstein structure near a nondegenerate critical point by its linear model.**
 Let `(ω, X, f)` be a Weinstein structure on a Hausdorff manifold, `p` a nondegenerate critical
 point of `f`, `U` an open set containing `p`, and `e` a chart of the maximal atlas at `p` in which,
@@ -315,13 +428,11 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
         (∀ u v, σ (A u) v + σ u (A v) = σ u v) ∧
         finrank ℝ A.stableSubspace = manifoldMorseIndex 𝓘(ℝ, E) f p ∧
         ∃ c > 0, ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v) := by
-  classical
   have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
   have hfc := hW.isGeneralizedMorse.contMDiff
   have hXs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X) := hW.contMDiff_field
   have hXf := hW.isGradientLike.isGradientLikeAt p
-  have hpc := hpf.mem_criticalPoints
-  have hXp : X p = 0 := hXf.eq_zero_iff.2 hpc
+  have hXp : X p = 0 := hXf.eq_zero_iff.2 hpf.mem_criticalPoints
   -- The field read in `e` has derivative `A` at `e p`.
   have hAd : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X) A (e p) := by
     have h :=
@@ -349,61 +460,17 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
         (isOpen_Ioo.preimage hfc.continuous)⟩
   have hpV : p ∈ V := ⟨⟨hp, hpe, hpS⟩, by simp [hε]⟩
   have hVU : (V : Set M) ⊆ U := fun x hx ↦ hx.1.1
-  have hVe : (V : Set M) ⊆ e.source := fun x hx ↦ hx.1.2.1
-  have hVf : (V : Set M) ⊆ f ⁻¹' Ioo (f p - ε) (f p + ε) := fun x hx ↦ hx.2
-  -- The linear field `z ↦ A (z - e p)`, read on `V` through `e`, and extended by `0`.
-  set Z : (z : E) → TangentSpace 𝓘(ℝ, E) z := fun z ↦ A (z - e p)
-  set X' := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : V ↦ e x) Z
-  obtain ⟨hX's, hX'ω⟩ := σ.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub he hVe
-    (fun x hx ↦ hSσ hx.1.2.2) hσA (e p)
-  set Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ if hx : x ∈ V then X' ⟨x, hx⟩ else 0
-  have hY'X' (x : M) (hx : x ∈ V) : Y' x = X' ⟨x, hx⟩ := by
-    simp only [Y', hx, ↓reduceDIte]
-    -- The two proofs of `x ∈ V` agree by proof irrelevance.
-    rfl
-  have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
-  -- `Y'` reads in `e` as `Z` near `e p`.
-  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z :=
-    VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback he₁ hVe Z hY'X' hpV
-  have hY'f : IsGradientLikeAt f Y' p :=
-    isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub he hpe hBd hp'.fderiv_eq_zero hY'e hc hcB
-  -- Step 1: the field, with `f` fixed.
-  obtain ⟨Y, hYW, hY0, ⟨C, hC, hCV, hCX⟩, hY1⟩ :=
-    hW.exists_isWeinsteinHomotopy_field_eq_nhds (.inl hpf) hpV hX's hX'ω hY'X' hY'f
-  have hW1 : IsWeinsteinStructure ω (Y 1) f := hYW.isWeinsteinStructure 1
-  have hY1e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Y 1) =ᶠ[𝓝 (e p)] Z :=
-    (VectorField.mpullback_eventuallyEq_of_tendsto (e.tendsto_symm hpe) hY1).trans hY'e
-  -- Step 2: the function, with the field `Y 1` fixed.
-  set f' : M → ℝ := fun x ↦ f p + B (e x - e p) (e x - e p) / 2
-  have hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f' V := by
-    have hq : ContDiff ℝ (⊤ : ℕ∞) fun z : E ↦ f p + B (z - e p) (z - e p) / 2 := by fun_prop
-    exact (hq.contMDiff.comp_contMDiffOn
-      ((contMDiffOn_of_mem_maximalAtlas he).of_le (by simp))).mono hVe
-  obtain ⟨K, hK, hKV, -, F, hFW, hF0, hFK, hF1, hFim, -, hFreg⟩ :=
-    hW1.exists_isWeinsteinHomotopy_function_eq_nhds hpc V.isOpen hpV hf'
-      (isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq he hpe hBs hY1e
-        hc hcB (f p)) (by simp [f']) hε
-  -- Glue the two at the barriers of `f`.
-  have hfV : f '' C ⊆ Ioo (f p - ε) (f p + ε) := image_subset_iff.2 fun x hx ↦ hVf (hCV hx)
-  obtain ⟨hH, hsl, hHC, hHim, hHreg⟩ := hYW.trans_of_isRegularValue_of_notMem hFW rfl
-    hF0.symm bddAbove_Ioo (fun t x hx ↦ ⟨(hCX t hx).trans (hCX 0 hx).symm, rfl⟩)
-    (fun t x hx ↦ ⟨rfl, by rw [hFK t x hx, hF0]⟩) (fun _ ↦ hfV) hFim (fun c hc _ _ ↦ hc) hFreg
-  refine ⟨C ∪ K, hC.union hK, union_subset (hCV.trans hVU) (hKV.trans hVU),
-    collaredConcat Y (fun _ ↦ Y 1), collaredConcat (fun _ ↦ f) F, hH,
-    (collaredConcat_zero _ _).trans hY0, collaredConcat_zero _ _, fun t x hx ↦ hY0 ▸ hHC t x hx,
-    ?_, ?_, hHim, hHreg, fun h0 t x hx hx0 ↦ ?_, hσA,
+  obtain ⟨K, hK, hKV, Xt, ft, hH, hX0, hf0, hK', hzero, hX1, hf1, hKim, hreg⟩ :=
+    hW.exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_subset he hpV
+      (fun x hx ↦ hx.1.2.1) (fun x hx ↦ hx.2) (fun x hx ↦ hSσ hx.1.2.2) hσA
+      (fun _ hY ↦ isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub he hpe hBd
+        hp'.fderiv_eq_zero hY hc hcB) hBs hc hcB
+  refine ⟨K, hK, hKV.trans hVU, Xt, ft, hH, hX0, hf0, hK', hX1, hf1, hKim, hreg,
+    fun h0 t x hx hx0 ↦ ?_, hσA,
     hXf.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas hpf he hpe hAd,
     c, hc, hcB⟩
-  · rw [collaredConcat_one]
-    exact hY1e
-  · rw [collaredConcat_one]
-    exact hF1
-  · -- Every field of the family is gradient-like for `f`, so its zeros are those of `X`.
-    have hzero (s : unitInterval) (h : Y s x = 0) : x = p :=
-      h0 x hx ((hW.isGradientLike.isGradientLikeAt x).eq_zero_iff.2
-        ((hYW.isWeinsteinStructure s).isGradientLike.eq_zero_iff.1 h))
-    obtain ⟨s, h1, -⟩ | ⟨-, h1, -⟩ := hsl t
-    exacts [hzero s (h1 ▸ hx0), hzero 1 (h1 ▸ hx0)]
+  -- The zeros of every field are the critical points of `f`, which are the zeros of `X`.
+  exact h0 x hx ((hW.isGradientLike.isGradientLikeAt x).eq_zero_iff.2 ((hzero t x).1 hx0))
 
 /-- **Moving the linear model near a critical point by one piece, field then function.** Let
 `(ω, X, f)` be a Weinstein structure on a Hausdorff manifold, `U` an open set in which `p` is the
@@ -444,7 +511,6 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub [T2Space M]
         (∀ t, ft t '' K ⊆ Ioo (f p - ε) (f p + ε)) ∧
         ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo (f p - ε) (f p + ε) →
           ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c := by
-  classical
   have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
   have hfc := hW.isGeneralizedMorse.contMDiff
   -- An open `V ∋ p` in `U ∩ e.source`, where `f` takes values near `f p` and has its model form.
@@ -454,78 +520,17 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub [T2Space M]
       ((U.isOpen.inter e.open_source).inter (isOpen_Ioo.preimage hfc.continuous)).inter hWo⟩
   have hpV : p ∈ V := ⟨⟨⟨hp, hpe⟩, by simp [hε]⟩, hpW⟩
   have hVU : (V : Set M) ⊆ U := fun x hx ↦ hx.1.1.1
-  have hVe : (V : Set M) ⊆ e.source := fun x hx ↦ hx.1.1.2
-  have hVf : (V : Set M) ⊆ f ⁻¹' Ioo (f p - ε) (f p + ε) := fun x hx ↦ hx.1.2
-  have hVW : (V : Set M) ⊆ W := fun x hx ↦ hx.2
-  -- The linear field `z ↦ A (z - e p)`, read on `V` through `e`, and extended by `0`.
-  set Z : (z : E) → TangentSpace 𝓘(ℝ, E) z := fun z ↦ A (z - e p)
-  set X' := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : V ↦ e x) Z
-  obtain ⟨hX's, hX'ω⟩ := ω₀.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub he hVe
-    (fun x hx ↦ (hWs (hVW hx)).1) hA (e p)
-  set Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ if hx : x ∈ V then X' ⟨x, hx⟩ else 0
-  have hY'X' (x : M) (hx : x ∈ V) : Y' x = X' ⟨x, hx⟩ := by
-    simp only [Y', hx, ↓reduceDIte]
-    -- The two proofs of `x ∈ V` agree by proof irrelevance.
-    rfl
-  have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
-  -- `Y'` reads in `e` as `Z` near `e p`.
-  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z :=
-    VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback he₁ hVe Z hY'X' hpV
-  -- A field that reads as `Z` near `e p` is gradient-like near `p` for every quadratic model
-  -- whose form is a Lyapunov form of `A`.
-  have hgl (B : E →L[ℝ] E →L[ℝ] ℝ) (hB : ∀ u v, B u v = B v u) {b : ℝ} (hb : 0 < b)
-      (hbB : ∀ v, b * ‖v‖ ^ 2 ≤ B v (A v)) {Y : (x : M) → TangentSpace 𝓘(ℝ, E) x}
-      (hY : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y =ᶠ[𝓝 (e p)] Z) :
-      IsGradientLikeAt (fun x ↦ f p + B (e x - e p) (e x - e p) / 2) Y p :=
-    isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq he hpe hB hY hb
-      hbB (f p)
-  have hY'f : IsGradientLikeAt f Y' p :=
-    (hgl R hR hc hcR hY'e).congr_of_eventuallyEq hf
-  -- `p` is a critical point of `f`, a zero of `Y'`.
-  have hpc : p ∈ criticalPoints 𝓘(ℝ, E) f := by
-    refine hY'f.eq_zero_iff.1 ?_
-    rw [hY'X' p hpV]
-    simp only [X']
-    rw [VectorField.mpullback_apply]
-    simp only [Z, sub_self, map_zero]
-    exact map_zero _
-  -- Step 1: the field, with `f` fixed.
-  obtain ⟨Y, hYW, hY0, ⟨C, hC, hCV, hCX⟩, hY1⟩ :=
-    hW.exists_isWeinsteinHomotopy_field_eq_nhds
-      (hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty hpc) hpV hX's hX'ω
-      hY'X' hY'f
-  have hW1 : IsWeinsteinStructure ω (Y 1) f := hYW.isWeinsteinStructure 1
-  have hY1e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Y 1) =ᶠ[𝓝 (e p)] Z :=
-    (VectorField.mpullback_eventuallyEq_of_tendsto (e.tendsto_symm hpe) hY1).trans hY'e
-  -- Step 2: the function, with the field `Y 1` fixed.
-  set f' : M → ℝ := fun x ↦ f p + Q (e x - e p) (e x - e p) / 2
-  have hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f' V := by
-    have hq : ContDiff ℝ (⊤ : ℕ∞) fun z : E ↦ f p + Q (z - e p) (z - e p) / 2 := by fun_prop
-    exact (hq.contMDiff.comp_contMDiffOn
-      ((contMDiffOn_of_mem_maximalAtlas he).of_le (by simp))).mono hVe
-  obtain ⟨K, hK, hKV, -, F, hFW, hF0, hFK, hF1, hFim, -, hFreg⟩ :=
-    hW1.exists_isWeinsteinHomotopy_function_eq_nhds hpc V.isOpen hpV hf'
-      (hgl Q hQ hc' hcQ hY1e) (by simp [f']) hε
-  -- Glue the two at the barriers of `f`.
-  have hfV : f '' C ⊆ Ioo (f p - ε) (f p + ε) := image_subset_iff.2 fun x hx ↦ hVf (hCV hx)
-  obtain ⟨hH, hsl, hHC, hHim, hHreg⟩ := hYW.trans_of_isRegularValue_of_notMem hFW rfl
-    hF0.symm bddAbove_Ioo (fun t x hx ↦ ⟨(hCX t hx).trans (hCX 0 hx).symm, rfl⟩)
-    (fun t x hx ↦ ⟨rfl, by rw [hFK t x hx, hF0]⟩) (fun _ ↦ hfV) hFim (fun c hc _ _ ↦ hc) hFreg
-  -- Every field of the family is gradient-like for `f`, so its zeros in `U` are `p`.
-  have hzero (s : unitInterval) (x : M) (hx : x ∈ U) (h0 : Y s x = 0) : x = p :=
-    hcrit x hx ((hYW.isWeinsteinStructure s).isGradientLike.eq_zero_iff.1 h0)
-  refine ⟨C ∪ K, hC.union hK, union_subset (hCV.trans hVU) (hKV.trans hVU),
-    collaredConcat Y (fun _ ↦ Y 1), collaredConcat (fun _ ↦ f) F, hH,
-    (collaredConcat_zero _ _).trans hY0, collaredConcat_zero _ _,
-    fun t x hx ↦ hY0 ▸ hHC t x hx, fun t x hx h0 ↦ ?_, fun x hx hx' ↦ ?_, ?_, ?_, hHim, hHreg⟩
-  · obtain ⟨s, h, -⟩ | ⟨-, h, -⟩ := hsl t
-    exacts [hzero s x hx (h ▸ h0), hzero 1 x hx (h ▸ h0)]
-  · rw [collaredConcat_one] at hx'
-    exact hzero 1 x hx ((hFW.isWeinsteinStructure 1).isGradientLike.eq_zero_iff.2 hx')
-  · rw [collaredConcat_one]
-    exact hY1e
-  · rw [collaredConcat_one]
-    exact hF1
+  -- A field that reads as `z ↦ A (z - e p)` near `e p` is gradient-like for the model of `R`,
+  -- hence for `f`.
+  obtain ⟨K, hK, hKV, Xt, ft, hH, hX0, hf0, hK', hzero, hX1, hf1, hKim, hreg⟩ :=
+    hW.exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_subset he hpV
+      (fun x hx ↦ hx.1.1.2) (fun x hx ↦ hx.1.2) (fun x hx ↦ (hWs hx.2).1) hA
+      (fun _ hY ↦ (isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq he
+        hpe hR hY hc hcR (f p)).congr_of_eventuallyEq hf) hQ hc' hcQ
+  refine ⟨K, hK, hKV.trans hVU, Xt, ft, hH, hX0, hf0, hK',
+    fun t x hx h0 ↦ hcrit x hx ((hzero t x).1 h0), fun x hx hx' ↦ ?_, hX1, hf1, hKim, hreg⟩
+  -- A critical point of `ft 1` is a zero of `Xt 1`, so a critical point of `f`.
+  exact hcrit x hx ((hzero 1 x).1 ((hH.isWeinsteinStructure 1).isGradientLike.eq_zero_iff.2 hx'))
 
 /-- One more piece of a path of linear fields, appended to a Weinstein homotopy that ends with a
 quadratic model near `p`: a step of the proof of
