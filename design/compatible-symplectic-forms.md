@@ -196,8 +196,9 @@ is a complex bundle), the determinant line `TauCeti.DetBundle ℂ G _`:
   determinant lines, and the pull-back isomorphism
   `TauCeti.DetBundle.pullbackHomeomorph` is smooth;
 - `exists_hermitianMetric_detBundle`: the determinant line has a smooth
-  Hermitian metric in the form taken by `Hermitian/CircleBundle.lean`
-  (`circleBundleDiffeomorph`, `contMDiffFiberBundle_circleFiber`): a smooth
+  Hermitian metric, to which `Hermitian/CircleBundle.lean` applies through
+  the instances of `ContMDiffHermitianMetric` (`circleBundleDiffeomorph`,
+  `contMDiffFiberBundle_circleFiber`): a smooth
   real metric that multiplication by `Complex.I` preserves, from Tau Ceti's
   `TauCeti.exists_contMDiffRiemannianMetric_inner_smul_I`;
 - `TauCeti.DetBundle.lineHomeomorph` is smooth for a line bundle.
