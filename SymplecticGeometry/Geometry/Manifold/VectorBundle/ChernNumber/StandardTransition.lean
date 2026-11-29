@@ -187,7 +187,8 @@ theorem exists_coordinateDisc_unitSection_eq_phase_zpow_smul
   let ι : Type := {x | s x = 0}
   let : Fintype ι := hfin.fintype
   -- smooth unit sections `τ x` near each point, and oriented charts `e i` about the zeros
-  choose U hUo hxU τ hτ using fun x : M ↦ exists_contMDiffOn_circleFiber (n := ∞) g hI x
+  choose U hUo hxU τ hτ using fun x : M ↦
+    exists_contMDiffOn_circleFiber (I := 𝓡 2) (n := ∞) (F := F) (V := V) x
   obtain ⟨e, r, hr, hc, he, hatlas, -, -, -, hφ0, -, -, hrU, hrdisj⟩ :=
     CoordinateDisc.exists_ofChart_pairwise_disjoint o (x := fun i : ι ↦ (i : M))
       Subtype.val_injective (U := fun i ↦ U i) fun i ↦ (hUo i).mem_nhds (hxU i)
@@ -203,7 +204,7 @@ theorem exists_coordinateDisc_unitSection_eq_phase_zpow_smul
   set ν : ∀ x, Fiber ℂ F V ℂ x := fun x ↦ normalizedFrame (F := F) (s x)
   have hν : ContMDiffOn (𝓡 2) ((𝓡 2).prod (𝓡 1)) ∞
       (fun x ↦ ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F V ℂ) ⟨x, ν x⟩) {x | s x ≠ 0} :=
-    contMDiffOn_normalizedFrame g hI (b := id) hsc.isOpen_compl s.contMDiff.contMDiffOn
+    contMDiffOn_normalizedFrame (b := id) hsc.isOpen_compl s.contMDiff.contMDiffOn
       fun x hx ↦ hx
   -- every zero of `s` is the centre of its disc, and `s` has no other zero on the discs
   have hzero {x : M} (hx : s x = 0) : x = φ ⟨x, hx⟩ 0 := (hφ0 ⟨x, hx⟩).symm
