@@ -284,7 +284,7 @@ runs over, 2 ⇒ 1 moves to `Geometry/Symplectic/Fibration/HamiltonianAtlas.lean
   `hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ 0 1` lies
   in `TauCeti.SmoothForm.hamiltonianGroup σ`. The page's Hamiltonian
   connection, with `isHamiltonian_iff`.
-- `TauCeti.MapFiber.Atlas.IsHamiltonianFibration A σ`:
+- `TauCeti.MapFiber.Atlas.IsHamiltonianFibration A IM IB σ`:
   `∃ D, ∃ hD : TauCeti.IsEhresmannConnection IM IB ∞ π D, hD.IsHamiltonian A σ`.
 - `IsHamiltonian.of_forall_loop_at` (Decision 3): for connected `B`, a
   symplectic connection whose holonomy in `e₀` around every loop at `b₀` is
@@ -298,7 +298,7 @@ runs over, 2 ⇒ 1 moves to `Geometry/Symplectic/Fibration/HamiltonianAtlas.lean
 - `isHamiltonianFibration_of_hasStructureGroup_hamiltonianGroup` (2 ⇒ 1,
   Decision 7): for `A'` as above with `σ` symplectic and `F` compact, the
   connection of the partition-of-unity form of *Symplectic fibrations* for
-  `A'` is Hamiltonian, so `A.IsHamiltonianFibration σ`. That form is the sum
+  `A'` is Hamiltonian, so `A.IsHamiltonianFibration IM IB σ`. That form is the sum
   in the proof of `exists_restrictsTo_isVerticallyClosed`. This issue
   needs the sum as a public definition with its formula in each chart. If
   *Symplectic fibrations* keeps it inside that proof, this issue makes it
@@ -377,7 +377,7 @@ lines.
   under the hypotheses of *Setting*, with `hA`, `hS`, `σ.IsSymplectic`,
   `hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ` and `b₀ : B`,
   `List.TFAE` of
-  1. `A.IsHamiltonianFibration σ`;
+  1. `A.IsHamiltonianFibration IM IB σ`;
   2. `∃ A', A'.IsContMDiff ∞ IB IF IM ∧ A'.HasStructureGroup (hamiltonianGroup σ)
      ∧ A.CoordChangeMem A' (diffeomorphStabilizer σ)`;
   3. there are a closed `τ` with `hr : A.RestrictsTo σ τ` and
