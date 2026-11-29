@@ -8,10 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
 public import TauCeti.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ScalarOneForm
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
-import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric.Basic
 
 /-!
@@ -45,14 +44,11 @@ the zeros of a section; for a smooth unit section on the whole base it is a smoo
 (`SymplecticGeometry.isSmoothForm_real_inner_I_smul_powerConnection`).
 
 The curvature of `D_k` then gives `dβ = k F_α`, for `F_α` the curvature of `α`, at each point
-near which `D_k u = (i β) • u`. There `D_k u` along a vector field `Z` is the section
-`β(Z) • (i u)`. The Leibniz rule of `D_k`, together with `powerConnection_const_smul` for the
-factor `i`, computes `D_X (β(Y) • (i u)) = (X β(Y)) • (i u) - β(X) β(Y) • u` at the point, so
-`R(X, Y) u = (i (X β(Y) - Y β(X) - β([X, Y]))) • u = (i dβ(X, Y)) • u` by Tau Ceti's
-`TauCeti.mextDeriv_apply_one`. This is the computation of Tau Ceti's
-`CovariantDerivative.curvatureOperator_addOneForm_smulRightOneForm`, done here for a one-form
-`β` that need only be differentiable at the point, since that lemma asks for a smooth form on
-the whole base. Comparing with `curvatureOperator_powerConnection`, where `u`
+near which `D_k u = (i β) • u`. There `D_k u = β ⊗ J u` for the multiplication `J` by `i`,
+which commutes with `D_k` (`powerConnection_const_smul`), so the library's
+`CovariantDerivative.curvatureOperator_eq_mextDeriv_smul_of_eventually_eq_smul` gives
+`R(X, Y) u = (i dβ(X, Y)) • u` at the point, for a one-form `β` that need only be differentiable
+there. Comparing with `curvatureOperator_powerConnection`, where `u`
 has no zero, gives `dβ = k F_α` on vector fields, and so at the point, since Mathlib's
 `FiberBundle.extend` extends every tangent vector to a vector field differentiable at its base
 point. Hence a smooth section of `PowerBundle P k` with no zero makes `k F_α` exact.
@@ -290,43 +286,20 @@ theorem curvatureOperator_powerConnection_of_eq_smul {u : Π y, PowerBundle P k 
     {X Y : Π y : B, TangentSpace IB y} (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) :
     (powerConnection α k).curvatureOperator X Y u x =
       (Complex.I * (TauCeti.mextDeriv β x ![X x, Y x] : ℂ)) • u x := by
-  have hcov := (powerConnection α k).isCovariantDerivativeOnUniv
-  have hiu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y ((Complex.I • u) y)) x := by
-    simpa only [Pi.smul_apply] using hu.const_smul_section Complex.I
-  -- The coefficients `β(Z)` are differentiable at `x`.
-  have hf {Z : Π y : B, TangentSpace IB y} (hZ : MDiffAt (T% Z) x) :
-      MDifferentiableAt IB 𝓘(ℝ) (fun y ↦ β y ![Z y]) x :=
-    RoughForm.mdifferentiableAt_apply_one hβd hZ
-  -- Near `x`, `D_k u` along `Z` is the section `β(Z) • (i u)`.
-  have hloc (Z : Π y : B, TangentSpace IB y) :
-      ∀ᶠ y in 𝓝 x,
-        powerConnection α k u y (Z y) = ((fun y ↦ β y ![Z y]) • (Complex.I • u)) y := by
-    filter_upwards [hβ] with y hy
-    rw [hy, Pi.smul_apply', Pi.smul_apply, mul_comm, mul_smul, Complex.coe_smul]
-    -- The values of `β` lie in `Trivial B ℝ y`, whose scalar action is that of `ℝ`.
-    rfl
-  -- The real scalars of `PowerBundle P k` act as their complex images.
-  have hr (r : ℝ) (w : PowerBundle P k x) : r • w = (r : ℂ) • w := (Complex.coe_smul r w).symm
-  -- Differentiate `β(Z) • (i u)` with the Leibniz rule and the complex linearity of `D_k`.
-  have hcomp {Z : Π y : B, TangentSpace IB y} (hZ : MDiffAt (T% Z) x) (v : TangentSpace IB x) :
-      powerConnection α k (fun y ↦ powerConnection α k u y (Z y)) x v =
-        (-(β x ![Z x] * β x ![v] : ℂ) +
-          Complex.I * (mvfderiv IB (fun y ↦ β y ![Z y]) x v : ℂ)) • u x := by
-    have hd := (hf hZ).smul_section hiu
-    have hd' : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (powerConnection α k u y (Z y))) x :=
-      hd.congr_of_eventuallyEq ((hloc Z).mono fun y hy ↦ by simp only [hy])
-    rw [hcov.congr_of_eventuallyEq hd' hd Filter.univ_mem (hloc Z), hcov.leibniz_apply hiu (hf hZ),
-      powerConnection_const_smul α k Complex.I hu, Pi.smul_apply, smul_apply, hβ.self_of_nhds,
-      hr, hr, smul_smul, smul_smul, smul_smul, ← add_smul]
-    congr 1
-    linear_combination ((β x ![Z x] : ℂ) * (β x ![v] : ℂ)) * Complex.I_mul_I
-  rw [CovariantDerivative.curvatureOperator_apply, hcomp hY, hcomp hX, hβ.self_of_nhds,
-    TauCeti.mextDeriv_apply_one hβd hX hY, ← sub_smul, ← sub_smul]
-  congr 1
-  push_cast
-  ring
+  -- The multiplication by `i` commutes with `D_k`, and `D_k u = β ⊗ (i u)` near `x`.
+  have h := (powerConnection α k).curvatureOperator_eq_mextDeriv_smul_of_eventually_eq_smul
+    (fun y ↦ Complex.I • ContinuousLinearMap.id ℝ (PowerBundle P k y)) hβd
+    (by simpa using hu.const_smul_section Complex.I)
+    (fun v ↦ by
+      simp only [smul_apply, ContinuousLinearMap.id_apply]
+      exact congrArg (· v) (powerConnection_const_smul α k Complex.I hu))
+    (hβ.mono fun y hy v ↦ by
+      rw [hy, smul_apply, ContinuousLinearMap.id_apply, mul_comm, mul_smul, Complex.coe_smul]
+      -- The values of `β` lie in `Trivial B ℝ y`, whose scalar action is that of `ℝ`.
+      rfl) hX hY
+  rw [h, smul_apply, ContinuousLinearMap.id_apply, mul_comm, mul_smul]
+  -- The values of `mextDeriv β` lie in `Trivial B ℝ x`, whose scalar action is that of `ℝ`.
+  exact (Complex.coe_smul _ _).symm
 
 /-- **The curvature in a unit frame, at a point.** Let `α` be a connection form with curvature
 `F_α`, `u` a section of `PowerBundle P k` of class `C²` at `x` with `u x ≠ 0`, and `β` a real
