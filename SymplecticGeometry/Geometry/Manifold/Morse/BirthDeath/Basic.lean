@@ -67,6 +67,7 @@ In this list, names without the prefix `TauCeti.` are in the namespace `Symplect
 * `IsGeneralizedMorse`: smooth, with nondegenerate or birth–death critical points;
   `TauCeti.IsMorse.isGeneralizedMorse`, `IsGeneralizedMorse.isClosed_criticalPoints`,
   `IsGeneralizedMorse.isDiscrete_criticalPoints`,
+  `IsGeneralizedMorse.locallyFinite_singleton_criticalPoints`,
   `IsGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic`,
   `IsGeneralizedMorse.exists_isRegularValue_mem_Ioo`,
   `IsGeneralizedMorse.exists_strictMono_isRegularValue_gt`,
@@ -807,6 +808,18 @@ theorem finite_criticalPoints_inter [IsManifold 𝓘(ℝ, E) 1 M] (hf : IsGenera
     {K : Set M} (hK : IsCompact K) : (criticalPoints 𝓘(ℝ, E) f ∩ K).Finite :=
   finite_criticalPoints_inter_of_forall_eventually_notMem (hf.contMDiff.of_le (by simp)) hK
     fun x _ ↦ hf.eventually_notMem_criticalPoints x
+
+/-- On a locally compact manifold, the singletons of the critical points of a generalized Morse
+function form a locally finite family. -/
+theorem locallyFinite_singleton_criticalPoints [IsManifold 𝓘(ℝ, E) 1 M] [LocallyCompactSpace M]
+    (hf : IsGeneralizedMorse E f) :
+    LocallyFinite fun i : criticalPoints 𝓘(ℝ, E) f ↦ ({(i : M)} : Set M) := by
+  intro x
+  obtain ⟨K, hKc, hK⟩ := exists_compact_mem_nhds x
+  refine ⟨K, hK, ((hf.finite_criticalPoints_inter hKc).preimage
+    Subtype.val_injective.injOn).subset ?_⟩
+  rintro i ⟨_, rfl, hy⟩
+  exact ⟨i.property, hy⟩
 
 /-- A proper generalized Morse function bounded below has finitely many critical points in each
 sublevel set. -/

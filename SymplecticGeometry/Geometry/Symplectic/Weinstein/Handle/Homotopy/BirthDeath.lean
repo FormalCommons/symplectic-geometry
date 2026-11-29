@@ -448,17 +448,12 @@ theorem exists_isWeinsteinHomotopy_isMorse (hW : IsWeinsteinStructure ω X f) {b
       (∀ k t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (Ft t) (b k)) ∧
       (∀ t, criticalPoints 𝓘(ℝ, E) (Ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
       IsMorse 𝓘(ℝ, E) (Ft 1) := by
-  classical
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have := hW.isProperMap.sigmaCompactSpace
   have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional 𝓘(ℝ, E)
   have hfc := hW.isGeneralizedMorse.contMDiff.continuous
-  -- The birth–death points, finitely many in each sublevel set.
+  -- The birth–death points, which are critical points.
   set P : Set M := {p | Nonempty (BirthDeathChart E f p)}
   have hPc : P ⊆ criticalPoints 𝓘(ℝ, E) f := fun p ⟨φ⟩ ↦ φ.mem_criticalPoints
-  have hPfin (c : ℝ) : (P ∩ f ⁻¹' Iic c).Finite :=
-    (hW.isGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic hW.isProperMap hW.bddBelow
-      c).subset (inter_subset_inter_left _ hPc)
   -- The barrier has finitely many terms below each level, and none at a critical value, so a
   -- window around the value at each point misses it.
   have hbfin (c : ℝ) : (range b ∩ Iic c).Finite := by
@@ -481,14 +476,9 @@ theorem exists_isWeinsteinHomotopy_isMorse (hW : IsWeinsteinStructure ω X f) {b
     constructor <;> linarith [hk.1, hk.2]
   choose! w hw hwε hbw using hwin
   -- Pairwise disjoint, locally finite open sets around the points, inside `U` and the windows.
-  have hlf : LocallyFinite fun i : P ↦ ({(i : M)} : Set M) := by
-    intro x
-    refine ⟨f ⁻¹' Iio (f x + 1), (isOpen_Iio.preimage hfc).mem_nhds (by simp),
-      ((hPfin (f x + 1)).preimage Subtype.val_injective.injOn).subset ?_⟩
-    rintro i ⟨y, hy, hyx⟩
-    rw [mem_singleton_iff] at hy
-    subst hy
-    exact ⟨i.property, (mem_Iio.1 hyx).le⟩
+  have hlf : LocallyFinite fun i : P ↦ ({(i : M)} : Set M) :=
+    hW.isGeneralizedMorse.locallyFinite_singleton_criticalPoints.comp_injective
+      (inclusion_injective hPc)
   obtain ⟨O, hOo, hOp, hOd, -, hOlf⟩ := hlf.exists_isOpen_superset_pairwise_disjoint
     (fun _ ↦ isClosed_singleton)
     (fun i j hij ↦ disjoint_singleton.2 (Subtype.coe_injective.ne hij)) isClosed_empty
