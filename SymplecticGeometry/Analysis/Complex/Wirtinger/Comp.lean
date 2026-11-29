@@ -133,7 +133,7 @@ theorem norm_fderiv_complexAntilinearPartL_fderiv_comp_le
         (norm_add_le _ _).trans (add_le_add
           ((opNorm_comp_le _ _).trans (by gcongr; exact le_opNorm _ _))
           ((opNorm_comp_le _ _).trans (by
-            gcongr; exact (d2g.le_opNorm _).trans (by gcongr; exact dD.le_opNorm a))))
+            gcongr; exact d2g.le_opNorm_of_le (dD.le_opNorm a))))
     _ = (‖d2g‖ * ‖dD‖ * ‖A‖ + ‖dg‖ * ‖dA‖) * ‖a‖ := by ring
 
 /-- **The derivative of `∂̄ (g ∘ D)` near a compact set.** Let `D` be real `C²` on an open set
