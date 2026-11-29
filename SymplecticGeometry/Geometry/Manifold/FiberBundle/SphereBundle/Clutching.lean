@@ -272,6 +272,37 @@ theorem exists_trivialization_union_of_finite [RegularSpace B]
 
 end Points
 
+/-- The coordinate changes from a chart `A.trivAt b₀` to `e` at the points `σ z`, for `z` in a
+set `V` of the plane that `σ` maps into both base sets, as a family of elements of `K` that is
+smooth jointly in `z` and the fibre point when `σ` is smooth on `V`. -/
+private theorem exists_coordChange_family (hA : A.IsContMDiff ∞ J IZ I) {V : Set (ℝ × ℝ)}
+    {σ : ℝ × ℝ → B} (hσ : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) J ∞ σ V) {b₀ : B} {e : Trivialization Z p}
+    (hσV : MapsTo σ V ((A.trivAt b₀).baseSet ∩ e.baseSet))
+    (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
+    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (heK : e.CoordChangeMem A K) :
+    ∃ g : ℝ × ℝ → Z ≃ₘ⟮IZ, IZ⟯ Z, (∀ z ∈ V, ⇑(g z) = (A.trivAt b₀).coordChange e (σ z)) ∧
+      MapsTo g V K ∧
+      ContMDiffOn (𝓘(ℝ, ℝ × ℝ).prod IZ) IZ ∞ (fun q : (ℝ × ℝ) × Z ↦ g q.1 q.2) (V ×ˢ univ) := by
+  classical
+  set e₀ := A.trivAt b₀
+  have he₀ := hA.contMDiffOn_trivAt b₀
+  have he₀_symm := hA.contMDiffOn_trivAt_symm b₀
+  let g : ℝ × ℝ → Z ≃ₘ⟮IZ, IZ⟯ Z := fun z ↦ if hz : z ∈ V then
+    e₀.coordChangeDiffeomorph e he₀ he₀_symm he he_symm (hσV hz).1 (hσV hz).2 else 1
+  have hg (z : ℝ × ℝ) (hz : z ∈ V) : ⇑(g z) = e₀.coordChange e (σ z) := by
+    simp only [g, hz, ↓reduceDIte, Trivialization.coe_coordChangeDiffeomorph]
+  refine ⟨g, hg, fun z hz ↦ ?_, ?_⟩
+  · obtain ⟨k, hk, hk'⟩ := heK.exists_mem_coe_eq_coordChange_trivAt b₀ (hσV hz).1 (hσV hz).2
+    rw [show g z = k from DFunLike.coe_injective ((hg z hz).trans hk'.symm)]
+    exact hk
+  · have h₁ : ContMDiffOn (𝓘(ℝ, ℝ × ℝ).prod IZ) (J.prod IZ) ∞
+        (fun q : (ℝ × ℝ) × Z ↦ (σ q.1, q.2)) (V ×ˢ univ) :=
+      (hσ.comp contMDiffOn_fst fun q (hq : q ∈ V ×ˢ univ) ↦ hq.1).prodMk contMDiffOn_snd
+    refine ((e₀.contMDiffOn_coordChange_uncurry e he₀_symm he).comp h₁
+      fun q hq ↦ ⟨hσV hq.1, mem_univ _⟩).congr fun q hq ↦ ?_
+    simp only [comp_apply, hg q.1 hq.1]
+
 section Arc
 
 variable [FiniteDimensional ℝ EZ] [IZ.Boundaryless] [T2Space Z] [CompactSpace Z]
@@ -280,7 +311,7 @@ variable [FiniteDimensional ℝ EZ] [IZ.Boundaryless] [T2Space Z] [CompactSpace 
 /-- **Extending a trivialization across a square.** Let `p` have a smooth atlas `A` with compact
 fibre `Z` and structure group `K`, a path-connected clopen set of diffeomorphisms of `Z` for the
 weak Whitney topology, such as `SymplecticGeometry.diffPlus`. Let `e` be a trivialization of `p`
-over a set containing a closed set `S`, smooth with a smooth inverse and with coordinate changes
+over a set containing a set `S`, smooth with a smooth inverse and with coordinate changes
 with the charts of `A` in `K`. Let `φ` be a chart of `B` onto an open set of `ℝ × ℝ`, smooth with
 a smooth inverse, whose target contains the square `Q = [-1, 1]²` and whose source lies in the
 base set of a chart of `A`. Suppose that `φ⁻¹` maps the two ends `{±1} × [-1, 1]` of `Q` into
@@ -315,27 +346,8 @@ theorem exists_trivialization_union_square [T2Space B] (hA : A.IsContMDiff ∞ J
   set V : Set (ℝ × ℝ) := φ.target ∩ φ.symm ⁻¹' e.baseSet
   have hVo : IsOpen V := φ.isOpen_inter_preimage_symm e.open_baseSet
   have hEV : E ⊆ V := fun z hz ↦ ⟨hQ (hEQ hz), hends z hz⟩
-  have hV₀ {z : ℝ × ℝ} (hz : z ∈ V) : φ.symm z ∈ e₀.baseSet := hφA (φ.map_target hz.1)
-  let g : ℝ × ℝ → Z ≃ₘ⟮IZ, IZ⟯ Z := fun z ↦ if hz : z ∈ V then
-    e₀.coordChangeDiffeomorph e he₀ he₀_symm he he_symm (hV₀ hz) hz.2 else 1
-  have hg {z : ℝ × ℝ} (hz : z ∈ V) : ⇑(g z) = e₀.coordChange e (φ.symm z) := by
-    simp only [g, hz, ↓reduceDIte, Trivialization.coe_coordChangeDiffeomorph]
-  have hgK : MapsTo g V K := fun z hz ↦ by
-    obtain ⟨k, hk, hk'⟩ :=
-      heK.exists_mem_coe_eq_coordChange_trivAt b₀ (hV₀ hz) hz.2
-    rw [show g z = k from DFunLike.coe_injective ((hg hz).trans hk'.symm)]
-    exact hk
-  have hgs : ContMDiffOn (𝓘(ℝ, ℝ × ℝ).prod IZ) IZ ∞ (fun q : (ℝ × ℝ) × Z ↦ g q.1 q.2)
-      (V ×ˢ univ) := by
-    have h₁ : ContMDiffOn (𝓘(ℝ, ℝ × ℝ).prod IZ) (J.prod IZ) ∞
-        (fun q : (ℝ × ℝ) × Z ↦ (φ.symm q.1, q.2)) (V ×ˢ univ) :=
-      (hφ_symm.comp contMDiffOn_fst fun q (hq : q ∈ V ×ˢ univ) ↦ hq.1.1).prodMk contMDiffOn_snd
-    refine ((contMDiff_snd.comp_contMDiffOn he).comp (he₀_symm.comp h₁ fun q hq ↦
-      e₀.mem_target.2 (hV₀ hq.1)) fun q hq ↦ ?_).congr fun q hq ↦ ?_
-    · rw [mem_preimage, comp_apply, e.mem_source,
-        e₀.proj_symm_apply (e₀.mem_target.2 (hV₀ hq.1))]
-      exact hq.1.2
-    · simp only [hg hq.1, Trivialization.coordChange, comp_apply, e₀]
+  obtain ⟨g, hg, hgK, hgs⟩ := exists_coordChange_family hA (hφ_symm.mono inter_subset_left)
+    (fun z (hz : z ∈ V) ↦ ⟨hφA (φ.map_target hz.1), hz.2⟩) he he_symm heK
   -- The band extension `g'`, equal to `g` on an open set `W ⊆ V` around the ends.
   obtain ⟨g', hg', hg'_symm, hg'K, hg'g⟩ :=
     Diffeomorph.exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends hKc hKp hVo hEV hgs hgK
@@ -384,7 +396,7 @@ theorem exists_trivialization_union_square [T2Space B] (hA : A.IsContMDiff ∞ J
     rw [he₂apply y hy₂]
     refine Prod.ext (e.coe_fst' hye) ?_
     simp only [G]
-    rw [hφy, (hWg hzW).1, hg (hWV hzW), hzy,
+    rw [hφy, (hWg hzW).1, hg _ (hWV hzW), hzy,
       ← Trivialization.coordChange_restrOpen_left e₀ φ.open_source e,
       Trivialization.coordChange_apply_snd _ _ hy₀]
   refine ⟨e.glueOfEqOn e₂ hU₁ hU₂ sdiff_subset hU₂e₂ heq, ?_,
@@ -401,6 +413,38 @@ theorem exists_trivialization_union_square [T2Space B] (hA : A.IsContMDiff ∞ J
     · exact Or.inr (hEW ⟨by rcases h with h | h <;> simp [h], Ioo_subset_Icc_self hz₂⟩)
     · push Not at h
       exact Or.inl ⟨⟨lt_of_le_of_ne hz₁.1 h.1.symm, lt_of_le_of_ne hz₁.2 h.2⟩, hz₂⟩
+
+/-- A chart `ψ` of `B` to the plane, followed by the rescaling `y ↦ (y 0 / a, y 1 / δ)` onto
+`ℝ × ℝ`, is a chart with the same source, smooth with a smooth inverse when `ψ` is. -/
+private theorem exists_rescaled_chart (ψ : OpenPartialHomeomorph B (EuclideanSpace ℝ (Fin 2)))
+    (hψ : ContMDiffOn J 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) ∞ ψ ψ.source)
+    (hψ_symm : ContMDiffOn 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) J ∞ ψ.symm ψ.target) {a δ : ℝ}
+    (ha : a ≠ 0) (hδ : δ ≠ 0) :
+    ∃ φ : OpenPartialHomeomorph B (ℝ × ℝ), φ.source = ψ.source ∧
+      (∀ q, q ∈ φ.target ↔ !₂[a * q.1, δ * q.2] ∈ ψ.target) ∧
+      (∀ x, φ x = (ψ x 0 / a, ψ x 1 / δ)) ∧ (∀ q, φ.symm q = ψ.symm !₂[a * q.1, δ * q.2]) ∧
+      ContMDiffOn J 𝓘(ℝ, ℝ × ℝ) ∞ φ φ.source ∧
+      ContMDiffOn 𝓘(ℝ, ℝ × ℝ) J ∞ φ.symm φ.target := by
+  let L : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] ℝ × ℝ :=
+    ((EuclideanSpace.equiv (Fin 2) ℝ).trans (ContinuousLinearEquiv.finTwoArrow ℝ ℝ)).trans
+      ((ContinuousLinearEquiv.unitsEquivAut ℝ (Units.mk0 a⁻¹ (inv_ne_zero ha))).prodCongr
+        (ContinuousLinearEquiv.unitsEquivAut ℝ (Units.mk0 δ⁻¹ (inv_ne_zero hδ))))
+  have hL (y : EuclideanSpace ℝ (Fin 2)) : L y = (y 0 / a, y 1 / δ) := by
+    simp [L, div_eq_mul_inv]
+  have hLs (q : ℝ × ℝ) : L.symm q = !₂[a * q.1, δ * q.2] := by
+    ext i
+    fin_cases i <;> simp [L, mul_comm]
+  let φ := ψ.transHomeomorph L.toHomeomorph
+  have hφ_apply (x : B) : φ x = L (ψ x) := by simp [φ]
+  have hφ_symm_apply (q : ℝ × ℝ) : φ.symm q = ψ.symm (L.symm q) := by simp [φ]
+  have hφ_source : φ.source = ψ.source := by simp [φ]
+  have hφ_target : φ.target = L.symm ⁻¹' ψ.target := by simp [φ]
+  refine ⟨φ, hφ_source, fun q ↦ by rw [hφ_target, mem_preimage, hLs], fun x ↦ by rw [hφ_apply, hL],
+    fun q ↦ by rw [hφ_symm_apply, hLs], ?_, ?_⟩
+  · exact (((L : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ × ℝ).contMDiff.comp_contMDiffOn hψ).congr
+      fun x _ ↦ hφ_apply x).mono hφ_source.le
+  · exact (hψ_symm.comp (L.symm : ℝ × ℝ →L[ℝ] EuclideanSpace ℝ (Fin 2)).contMDiff.contMDiffOn
+      fun q hq ↦ by rwa [hφ_target] at hq).congr fun q _ ↦ hφ_symm_apply q
 
 /-- One descending arc: the step `exists_trivialization_union_descendingArcs` for a single chart,
 with a set `S` that need not be closed. The square of `exists_trivialization_union_square` is the
@@ -452,41 +496,15 @@ private theorem exists_trivialization_union_descendingArc [T2Space B]
   have hδ2 : δ ^ 2 ≤ ρ ^ 2 - ε := by
     calc δ ^ 2 ≤ √(ρ ^ 2 - ε) ^ 2 := pow_le_pow_left₀ hδ.le (min_le_right _ _) 2
       _ = ρ ^ 2 - ε := Real.sq_sqrt (sub_pos.2 hερ).le
-  -- The linear change of coordinates `y ↦ (y 0 / a, y 1 / δ)` onto `ℝ × ℝ`.
-  let Lₗ : EuclideanSpace ℝ (Fin 2) ≃ₗ[ℝ] ℝ × ℝ :=
-    { toFun := fun y ↦ (y 0 / a, y 1 / δ)
-      invFun := fun q ↦ !₂[a * q.1, δ * q.2]
-      map_add' := fun y y' ↦ by simp [add_div]
-      map_smul' := fun t y ↦ by simp [mul_div_assoc]
-      left_inv := fun y ↦ by
-        ext i
-        fin_cases i <;> simp [mul_div_cancel₀ _ ha.ne', mul_div_cancel₀ _ hδ.ne']
-      right_inv := fun q ↦ by
-        ext <;> simp [mul_div_cancel_left₀ _ ha.ne', mul_div_cancel_left₀ _ hδ.ne'] }
-  let L := Lₗ.toContinuousLinearEquiv
-  have hL (y : EuclideanSpace ℝ (Fin 2)) : L y = (y 0 / a, y 1 / δ) := by
-    rw [LinearEquiv.coe_toContinuousLinearEquiv']
-    -- the forward map of the local structure `Lₗ`
-    rfl
-  have hLs (q : ℝ × ℝ) : L.symm q = !₂[a * q.1, δ * q.2] := by
-    rw [LinearEquiv.coe_toContinuousLinearEquiv_symm']
-    -- the inverse map of the local structure `Lₗ`
-    rfl
-  let φ := ψ.transHomeomorph L.toHomeomorph
-  have hφ_apply (x : B) : φ x = L (ψ x) := by
-    simp [φ]
-  have hφ_symm_apply (q : ℝ × ℝ) : φ.symm q = ψ.symm (L.symm q) := by
-    simp [φ]
-  have hφ_source : φ.source = ψ.source := by
-    simp [φ]
-  have hφ_target : φ.target = L.symm ⁻¹' ψ.target := by
-    simp [φ]
+  -- The chart `ψ` followed by the rescaling `y ↦ (y 0 / a, y 1 / δ)` onto `ℝ × ℝ`.
+  obtain ⟨φ, hφ_source, hφ_target, hφ_apply, hφ_symm_apply, hφ, hφ_symm⟩ :=
+    exists_rescaled_chart ψ hψ hψ_symm ha.ne' hδ.ne'
   have hLsq {q : ℝ × ℝ} (hq : q ∈ Icc (-1 : ℝ) 1 ×ˢ Icc (-1 : ℝ) 1) :
-      L.symm q ∈ ψ.target := by
+      !₂[a * q.1, δ * q.2] ∈ ψ.target := by
     refine hball ?_
     have h1 : q.1 ^ 2 ≤ 1 := sq_le_one_iff_abs_le_one _ |>.2 (abs_le.2 hq.1)
     have h2 : q.2 ^ 2 ≤ 1 := sq_le_one_iff_abs_le_one _ |>.2 (abs_le.2 hq.2)
-    simp only [hLs, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_fin_one, mul_pow, ha2]
     nlinarith
   -- A point of the rectangle in `S` has `f ≤ c - ε`, so it lies on one of the ends.
@@ -495,7 +513,7 @@ private theorem exists_trivialization_union_descendingArc [T2Space B]
     rw [hφ_symm_apply] at hqS
     have hqt := hLsq hq
     have hf := hSf _ hqS (ψ.map_target hqt)
-    rw [hfψ _ (ψ.map_target hqt), ψ.right_inv hqt, hLs] at hf
+    rw [hfψ _ (ψ.map_target hqt), ψ.right_inv hqt] at hf
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_fin_one, mul_pow, ha2] at hf
     have h1 : q.1 ^ 2 ≤ 1 := sq_le_one_iff_abs_le_one _ |>.2 (abs_le.2 hq.1)
@@ -505,31 +523,27 @@ private theorem exists_trivialization_union_descendingArc [T2Space B]
   -- The image of an end lies in a ball of radius `r₁` or `r₂` around an end of the arc.
   have hends' : ∀ q ∈ ({-1, 1} : Set ℝ) ×ˢ Icc (-1 : ℝ) 1, φ.symm q ∈ e.baseSet := by
     intro q hq
-    have hd : dist (L.symm q) !₂[q.1 * a, 0] ≤ δ := by
+    have hd : dist !₂[a * q.1, δ * q.2] !₂[q.1 * a, 0] ≤ δ := by
       rw [dist_eq_norm, ← abs_norm, ← Real.sqrt_sq_eq_abs, hnorm]
       refine Real.sqrt_le_iff.2 ⟨hδ.le, ?_⟩
       have h2 : q.2 ^ 2 ≤ 1 := sq_le_one_iff_abs_le_one _ |>.2 (abs_le.2 hq.2)
-      simp only [hLs, PiLp.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      simp only [PiLp.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.cons_val_fin_one]
       nlinarith [sq_nonneg δ]
     rw [hφ_symm_apply]
-    rcases (hq.1 : q.1 = -1 ∨ q.1 = 1) with h | h <;> rw [h] at hd
+    rcases (hq.1 : q.1 = -1 ∨ q.1 = 1) with h | h <;> rw [h] at hd ⊢
     exacts [(hr₁O (Metric.mem_ball.2 (hd.trans_lt hδr₁))).2,
       (hr₂O (Metric.mem_ball.2 (hd.trans_lt hδr₂))).2]
   obtain ⟨e', he'S, he', he'_symm, he'K⟩ := exists_trivialization_union_square hA hAK hKc hKp φ
-    (((L : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ × ℝ).contMDiff.comp_contMDiffOn hψ).congr
-      fun x _ ↦ hφ_apply x)
-    ((hψ_symm.comp (L.symm : ℝ × ℝ →L[ℝ] EuclideanSpace ℝ (Fin 2)).contMDiff.contMDiffOn
-      fun q hq ↦ by rwa [hφ_target] at hq).congr fun q _ ↦ hφ_symm_apply q)
-    (fun q hq ↦ by rw [hφ_target]; exact hLsq hq) (hφ_source ▸ hψA) hSQ e hSe hends' he he_symm heK
+    hφ hφ_symm (fun q hq ↦ (hφ_target q).2 (hLsq hq)) (hφ_source ▸ hψA) hSQ e hSe hends' he
+    he_symm heK
   refine ⟨e', fun x hx ↦ he'S ?_, he', he'_symm, he'K⟩
   rcases hx with hx | ⟨hxs, hx0, hx1⟩
   · exact Or.inl hx
   · refine Or.inr ⟨φ x, ⟨?_, ?_⟩, φ.left_inv (hφ_source ▸ hxs)⟩
-    · simp only [hφ_apply, hL]
-      rw [mem_Icc, ← abs_le, abs_div, abs_of_pos ha, div_le_one ha]
+    · rw [hφ_apply, mem_Icc, ← abs_le, abs_div, abs_of_pos ha, div_le_one ha]
       exact Real.abs_le_sqrt (by rw [hnorm] at hx0; nlinarith)
-    · simp [hφ_apply, hL, hx1]
+    · simp [hφ_apply, hx1]
 
 /-- **The index-`1` step.** Let `p` have a smooth atlas `A` with compact fibre `Z` and structure
 group `K`, a path-connected clopen set of diffeomorphisms of `Z` for the weak Whitney topology,

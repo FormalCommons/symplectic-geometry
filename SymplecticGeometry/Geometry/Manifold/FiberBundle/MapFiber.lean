@@ -449,6 +449,20 @@ theorem contMDiff_coordChange
   exact h.congr fun v ↦ by
     rw [comp_apply, fiberInclusionMap_apply, comp_apply, ← e.mk_coordChange e' hb hb' v]
 
+/-- The coordinate change `(b, v) ↦ e.coordChange e' b v` from `e` to `e'` is `C^n` jointly in
+the base point and the fibre point over `(e.baseSet ∩ e'.baseSet) × F`, when the inverse of `e` is
+`C^n` on its target and `e'` is `C^n` on its source. -/
+theorem contMDiffOn_coordChange_uncurry
+    (he : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
+    (he' : ContMDiffOn IM (IB.prod IF) n e' e'.source) :
+    ContMDiffOn (IB.prod IF) IF n (fun q : B × F ↦ e.coordChange e' q.1 q.2)
+      ((e.baseSet ∩ e'.baseSet) ×ˢ univ) := by
+  have hs : (e.baseSet ∩ e'.baseSet) ×ˢ univ ⊆ e.target := fun q hq ↦ e.mem_target.2 hq.1.1
+  refine ((e'.contMDiffOn_snd he').comp (he.mono hs) fun q hq ↦ ?_).congr fun q hq ↦ ?_
+  · rw [mem_preimage, e'.mem_source, e.proj_symm_apply (e.mem_target.2 hq.1.1)]
+    exact hq.1.2
+  · rw [comp_apply, ← e.mk_coordChange e' hq.1.1 hq.1.2]
+
 /-- The coordinate change from `e` to `e'` over a point `b` of both base sets, as a `C^n`
 diffeomorphism of the model fibre, when both trivializations are `C^n` with `C^n` inverses.
 Its underlying homeomorphism is `Bundle.Trivialization.coordChangeHomeomorph`. -/
