@@ -416,7 +416,8 @@ The page's form of statement 4. About 400 lines. Waits for the other files.
   `Φ.IsContMDiffCoordChangeMem IM IB A (diffeomorphStabilizer σ)`
   (`StructureGroup.lean`), with `U = Φ.baseSet`.
   Each smooth loop in `U` inherits a symplectic trivialization along it
-  (`isSymplecticTrivializationAlong_of_trivialization`).
+  (`isSymplecticTrivializationAlong_of_trivialization`, in
+  `LoopTrivialization.lean`).
 - `Bundle.Trivialization.transgressionHom`: for `U` path connected, the
   homomorphism $\mu_{\Phi^*a}\colon H_1(U;\mathbb Z)\to H^1(F)$, the
   `homologyLift` of the loop transgressions. It is additive and invariant
