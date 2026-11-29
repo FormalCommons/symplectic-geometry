@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.UpperLeaves
 
 /-!
-# The standard clause of the cylinder leaves `u ≥ u_T`, from the data
+# The standard clause of the cylinder leaves past `u₀ + η`, from the data
 
 A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write `u₀ = -64 δ²`,
 `rₐ = 5 δ / 4`, `ψ̂ u = leafOverR ψ δ rₐ u₃' u` for the leaf over `R`
@@ -29,7 +29,9 @@ the data of `eventually_exists_cylinderLeafData` (`CylinderLeaves/Data.lean`). F
 `u ∈ [u_T, u₂)`, this file proves the standard clause of
 `ρ u R = smoothedMin w (max δ (ψ̂ u R)) (q u R)`: if `γ ≤ ρ u R` or `64 γ ^ 2 + u ≤ R ^ 2`, at a
 height `R ≥ 0`, then `ρ u R = √(R ^ 2 - u) / 8`. It asks `104 δ < γ`, which is not a clause of
-the data but holds for all small `δ`.
+the data but holds for all small `δ`. Joined with
+`smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc`, which covers the hand-over
+leaves `u ∈ (u₀ + η, u_T]`, this gives the standard clause for every leaf `u ∈ (u₀ + η, u₂)`.
 
 The route is `smoothedMin_max_leafOverR_eq_sqrt_of_or` (`CylinderLeaves/UpperLeaves.lean`),
 whose remaining hypothesis is that the leaf `smoothedMin w (ψ̂ u R) (q u R)` is `ψ̂ u R` at the
