@@ -461,8 +461,7 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
     contMDiff_tangentBundle_comp_inclusion hU₁U hX₂
   have hL₂ : IsLiouvilleVectorField (SmoothForm.mpullback Ψ₁ Ψ₁.contMDiff ω').val X₂ :=
     hX'ω'.mpullback Ψ₁.contMDiff (hX'.of_le (by simp)) (hX₂.mdifferentiable (by simp)) hX₂ψ
-  have hL₁ := hL₂.mpullback (contMDiff_inclusion hU₁U) (hX₂.of_le (by simp)) (Y := X₁)
-    (hX₁.mdifferentiable (by simp)) fun x ↦ mfderiv_inclusion_apply hU₁U x _
+  have hL₁ := hL₂.mpullback_inclusion hU₁U (hX₂.of_le (by simp))
   rw [SmoothForm.mpullback_eq_of_forall_apply_eq _ fun x ↦ hU₁ω _ x.property,
     SmoothForm.mpullback_inclusion_mpullback_subtypeVal] at hL₁
   refine ⟨Ψ, χ, hχΨ, hC, hχΔ, N₁, hN₁, hSN₁, hpN₁, hN₁N, hχN₁, U₁,

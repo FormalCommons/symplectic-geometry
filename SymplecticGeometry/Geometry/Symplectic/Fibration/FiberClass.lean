@@ -168,7 +168,7 @@ theorem IsSymplectic.deRhamCohomology_map_parallelTransportInDiffeomorph_eq
     (hA.contMDiff_proj.of_le (by simp)) hfp (hγ₂.of_le (by simp)) (hA.isContMDiff_trivAt b₀)
     (hA.isContMDiff_trivAt b) hs₂ ht₂
   -- The loop of the two paths, and its holonomy read in `e₀`.
-  obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ := hD.exists_periodic_parallelTransport_eq le_top hf hfp le_rfl
+  obtain ⟨δ, hδ, hδp, hδ0, hδT, -⟩ := hD.exists_periodic_parallelTransport_eq le_top hf hfp le_rfl
     hγ₁ hγ₂ h₀ h₁
   have hδs : δ 0 ∈ e₀.baseSet := hδ0 ▸ hs₁
   have hH := h.parallelTransportInDiffeomorph_mem_isotopyStabilizer hfp hA hL hδ hδp hδs

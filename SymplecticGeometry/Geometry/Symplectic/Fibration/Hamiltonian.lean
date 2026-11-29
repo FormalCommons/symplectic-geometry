@@ -215,7 +215,7 @@ theorem of_forall_loop_at [PreconnectedSpace B] {hD : IsEhresmannConnection IM I
     rw [p.extend_zero]; exact A.mem_baseSet_trivAt b₀
   have hb₁ : p.extend 1 ∈ (A.trivAt b).baseSet := by rwa [p.extend_one]
   -- The loop `δ` at `b₀` whose holonomy is conjugate to that of `γ`.
-  obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ := hD.exists_periodic_parallelTransportIn_eq le_top
+  obtain ⟨δ, hδ, hδp, hδ0, hδT, -⟩ := hD.exists_periodic_parallelTransportIn_eq le_top
     (hA.contMDiff_proj.of_le (by simp)) hfp le_top hp hγ hγp.eq p.extend_one hb₀ hb
   obtain ⟨φ, hφ, hφe⟩ := h δ hδ hδp (hδ0.trans p.extend_zero)
   -- Transport along `p`, read in `A.trivAt b₀` and `A.trivAt b`, preserves `σ`.
@@ -290,7 +290,7 @@ theorem exists_reduction [PreconnectedSpace B] {hD : IsEhresmannConnection IM IB
       fun b b' c hc hc' ↦ ?_⟩
   · -- A coordinate change of the new atlas is the holonomy of a loop at `b₀`.
     dsimp only at hc hc' ⊢
-    obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ := hD.exists_periodic_parallelTransport_eq le_top hf hfp
+    obtain ⟨δ, hδ, hδp, hδ0, hδT, -⟩ := hD.exists_periodic_parallelTransport_eq le_top hf hfp
       le_rfl (hq b c hc) (hq b' c hc') ((hq0 b c hc).trans (hq0 b' c hc').symm)
       ((hq1 b c hc).trans (hq1 b' c hc').symm)
     have hδ0' : δ 0 = b₀ := hδ0.trans (hq0 b c hc)

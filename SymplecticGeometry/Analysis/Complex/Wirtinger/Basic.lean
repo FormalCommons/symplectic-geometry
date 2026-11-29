@@ -74,6 +74,15 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `ContDiffAt.norm_fderiv_fderiv_apply_add_apply_I_smul_le`: for such `g`, the vector
   `D²g(x)(v, v) + D²g(x)(I • v, I • v)` has norm at most `4 ‖D\bar∂g(x)‖ ‖v‖²`, since by the
   symmetry of `D²g` it is `2 D\bar∂g(x)(v)(v) - 2 I • D\bar∂g(x)(I • v)(v)`.
+* `ContDiffAt.fderiv_wirtingerDeriv_apply_eq_complexLinearPart`: for `g` real `C²`, Tau Ceti's
+  formula `ContDiffAt.hasFDerivAt_wirtingerDeriv_apply` makes the derivative of `y ↦ ∂g(y) u`
+  the value at `u` of the complex-linear part of `(D²g).flip`.
+* `ContDiffAt.norm_fderiv_wirtingerDeriv_apply_le`,
+  `TauCeti.norm_fderiv_wirtingerDeriv_apply_sub_le`: so that derivative is bounded by
+  `‖D²g‖ ‖u‖`, and its values at two points differ by at most `‖u‖` times the difference of `D²g`
+  there, by `ContinuousLinearMap.norm_complexLinearPart_apply_le`. They are the analogues, one
+  order up, of Tau Ceti's `TauCeti.norm_wirtingerDeriv_apply_le` and
+  `TauCeti.norm_wirtingerDeriv_apply_sub_le`.
 * `TauCeti.fderiv_complexAntilinearPartL_fderiv`,
   `TauCeti.norm_fderiv_complexAntilinearPartL_fderiv`: at every point, the derivative of
   `y ↦ complexAntilinearPartL (Dg(y))`, a map into the real-linear operators, is that of `\bar∂g`
@@ -385,6 +394,46 @@ theorem _root_.ContDiffAt.norm_fderiv_fderiv_apply_add_apply_I_smul_le (hg : Con
     _ ≤ 4 * ‖DB‖ * ‖v‖ ^ 2 := by linarith
 
 end DerivConj
+
+section DerivWirtingerApply
+
+/-- For `g` real `C²` at `x`, the derivative at `x` of `y ↦ ∂g(y) u` is the value at `u` of the
+complex-linear part of `D²g(x)` as a real-linear map of its second argument. -/
+theorem _root_.ContDiffAt.fderiv_wirtingerDeriv_apply_eq_complexLinearPart {x : V}
+    (hg : ContDiffAt ℝ 2 g x) (u : V) :
+    fderiv ℝ (fun y ↦ wirtingerDeriv g y u) x =
+      (fderiv ℝ (fderiv ℝ g) x).flip.complexLinearPart u := by
+  rw [(hg.hasFDerivAt_wirtingerDeriv_apply u).fderiv]
+  ext a
+  simp only [ContinuousLinearMap.complexLinearPart_apply, smul_apply, sub_apply]
+  module
+
+/-- For `g` real `C²` at `x`, the derivative at `x` of `y ↦ ∂g(y) u` has norm at most
+`‖D²g(x)‖ ‖u‖`. -/
+theorem _root_.ContDiffAt.norm_fderiv_wirtingerDeriv_apply_le {x : V} (hg : ContDiffAt ℝ 2 g x)
+    (u : V) :
+    ‖fderiv ℝ (fun y ↦ wirtingerDeriv g y u) x‖ ≤ ‖fderiv ℝ (fderiv ℝ g) x‖ * ‖u‖ := by
+  rw [hg.fderiv_wirtingerDeriv_apply_eq_complexLinearPart,
+    ← ContinuousLinearMap.opNorm_flip (fderiv ℝ (fderiv ℝ g) x)]
+  exact ContinuousLinearMap.norm_complexLinearPart_apply_le _ u
+
+/-- For `g` real `C²` at `x` and at `y`, the derivatives of `z ↦ ∂g(z) u` at `x` and `y` differ
+by at most `‖D²g(x) - D²g(y)‖ ‖u‖`. -/
+theorem norm_fderiv_wirtingerDeriv_apply_sub_le {x y : V} (hx : ContDiffAt ℝ 2 g x)
+    (hy : ContDiffAt ℝ 2 g y) (u : V) :
+    ‖fderiv ℝ (fun z ↦ wirtingerDeriv g z u) x - fderiv ℝ (fun z ↦ wirtingerDeriv g z u) y‖ ≤
+      ‖fderiv ℝ (fderiv ℝ g) x - fderiv ℝ (fderiv ℝ g) y‖ * ‖u‖ := by
+  set A := fderiv ℝ (fderiv ℝ g) x
+  set B := fderiv ℝ (fderiv ℝ g) y
+  rw [hx.fderiv_wirtingerDeriv_apply_eq_complexLinearPart,
+    hy.fderiv_wirtingerDeriv_apply_eq_complexLinearPart, ← sub_apply,
+    ← ContinuousLinearMap.complexLinearPart_sub]
+  refine (ContinuousLinearMap.norm_complexLinearPart_apply_le _ u).trans_eq ?_
+  rw [← (ContinuousLinearMap.flipₗᵢ ℝ V V W).norm_map (A - B),
+    LinearIsometryEquiv.map_sub,
+    ContinuousLinearMap.coe_flipₗᵢ]
+
+end DerivWirtingerApply
 
 section DerivAntilinearPart
 
