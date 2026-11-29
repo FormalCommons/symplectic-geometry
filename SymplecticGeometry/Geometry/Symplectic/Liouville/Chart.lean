@@ -295,8 +295,7 @@ theorem IsLiouvilleVectorField.mpullback_of_mem_maximalAtlas
       (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : U ↦ e x) Z) := by
   have hΦ : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (fun x : U ↦ e x) :=
     e.isLocalDiffeomorph_restrict_of_mem_maximalAtlas he hU
-  have hY := hZ.mpullback_vectorField hΦ.contMDiff
-    (fun x ↦ (hΦ x).isInvertible_mfderiv (by simp)) (by simp)
+  have hY := hΦ.contMDiff_mpullback hZ (by simp)
   have h := hZη.mpullback hΦ.contMDiff hZ (hY.mdifferentiable one_ne_zero)
     fun x ↦ (hΦ x).mfderiv_apply_mpullback (by simp) Z
   convert h using 1
@@ -338,8 +337,7 @@ theorem SymplecticForm.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub
   set Z : (z : E) → TangentSpace 𝓘(ℝ, E) z := fun z ↦ A (z - c)
   have hZ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (T% Z) :=
     contMDiff_vectorSpace_iff_contDiff.2 (A.contDiff.comp (contDiff_id.sub contDiff_const))
-  refine ⟨hZ.mpullback_vectorField hΦ.contMDiff
-    (fun x ↦ (hΦ x).isInvertible_mfderiv (by simp)) (by simp),
+  refine ⟨hΦ.contMDiff_mpullback hZ (by simp),
     IsLiouvilleVectorField.mpullback_of_mem_maximalAtlas he hU hσω₀ (hZ.of_le (by simp)) ?_⟩
   exact ω₀.isLiouvilleVectorField_constSmooth_of_fderiv fun x u v ↦ by
     rw [fderiv_comp_sub, A.fderiv]

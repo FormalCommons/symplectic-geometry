@@ -10,6 +10,7 @@ public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 
 /-!
 # The model connection and the `∂̄` and `∂` operators on `StdSpace ι`
@@ -597,6 +598,18 @@ theorem modelDelWith_def (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
     modelDelWith J f z = complexLinearPartContinuousLinearMap (J z)
       (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (modelConnection f z) :=
   (rfl)
+
+/-- As a real-linear map, the model `∂` of `f` at `z` for `J` is Tau Ceti's complex-linear part
+`TauCeti.complexLinearPart` of the model connection of `f` at `z`, for `J z` and multiplication
+by `i`. -/
+theorem toLinearMap_modelDelWith (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    (modelDelWith J f z : StdSpace ι →ₗ[ℝ] ℂ) =
+      complexLinearPart (J z : StdSpace ι →ₗ[ℝ] StdSpace ι)
+        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+        (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
+  rw [modelDelWith_def, toLinearMap_complexLinearPartContinuousLinearMap_apply,
+    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
 
 theorem modelDelWith_apply (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ)
     (z v : StdSpace ι) :

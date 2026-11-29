@@ -176,17 +176,13 @@ theorem norm_conjWirtingerDeriv_transversalityMap_le {f : EuclideanSpace ℂ σ 
         fun j _ ↦ ((hcj j).restrictScalars ℝ).mul (hdj j)]
     simp only [conjWirtingerDeriv_fun_mul ((hcj _).restrictScalars ℝ) (hdj _),
       (hcj _).conjWirtingerDeriv_eq_zero, smul_zero, add_zero]
-    calc _ ≤ ‖conjWirtingerDeriv f z v‖ + ∑ j, ‖z j • conjWirtingerDeriv
-          (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single j 1)) z v‖ := by
+    calc _ ≤ ε * ‖v‖ + ∑ _j : σ, 2 * (ε * ‖v‖) := by
           simp only [sub_apply, sum_apply, smul_apply]
-          exact (norm_sub_le _ _).trans (add_le_add le_rfl (norm_sum_le _ _))
-      _ ≤ ε * ‖v‖ + ∑ _j : σ, 2 * (ε * ‖v‖) := by
-          refine add_le_add ((ContinuousLinearMap.le_opNorm _ v).trans
-            (mul_le_mul_of_nonneg_right hε0 (norm_nonneg _)))
-            (Finset.sum_le_sum fun j _ ↦ ?_)
-          rw [norm_smul]
-          exact mul_le_mul ((PiLp.norm_apply_le z j).trans hz) (hsome j) (norm_nonneg _)
-            zero_le_two
+          refine (norm_sub_le _ _).trans (add_le_add ((ContinuousLinearMap.le_opNorm _ v).trans
+            (mul_le_mul_of_nonneg_right hε0 (norm_nonneg _))) ?_)
+          exact norm_sum_le_of_le Finset.univ fun j _ ↦ (norm_smul _ _).trans_le
+            (mul_le_mul ((PiLp.norm_apply_le z j).trans hz) (hsome j) (norm_nonneg _)
+              zero_le_two)
       _ = (1 + 2 * Fintype.card σ) * ε * ‖v‖ := by simp; ring
   calc _ ≤ ∑ o, ‖conjWirtingerDeriv (transversalityMap f) z v o‖ := PiLp.norm_le_sum_norm _
     _ = ‖conjWirtingerDeriv (fun y ↦ transversalityMap f y none) z v‖ +
