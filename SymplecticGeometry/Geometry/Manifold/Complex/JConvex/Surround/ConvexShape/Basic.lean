@@ -38,10 +38,7 @@ Eliashberg describe the hypersurfaces of their model handle by curves `R = χ(r)
   `1 / χ r < χ'' r + χ' r ³ / r`. Since its slope is positive
   (`SymplecticGeometry.IsConvexShapeAt.deriv_pos`), a function that is an `i`-convex shape at
   every `r > δ` and continuous on `[δ, ∞)` is strictly increasing there
-  (`SymplecticGeometry.strictMonoOn_Ici_of_isConvexShapeAt`). On `(δ, ∞)` no continuity is
-  needed, since a shape is differentiable where its slope is nonzero
-  (`SymplecticGeometry.IsConvexShapeAt.differentiableAt`,
-  `SymplecticGeometry.strictMonoOn_Ioi_of_isConvexShapeAt`).
+  (`SymplecticGeometry.strictMonoOn_Ici_of_isConvexShapeAt`).
 * `SymplecticGeometry.isConvexShapeAt_of_iteratedDeriv_two_nonpos`: a sufficient condition for
   a shape with `χ'' ≤ 0`. `SymplecticGeometry.IsConvexShapeAt.add_const` and
   `SymplecticGeometry.IsConvexShapeAt.rescale`: `χ + c` for `c ≥ 0`, and `ℓ χ (· / ℓ)` at `ℓ r`
@@ -202,10 +199,6 @@ theorem deriv_pos (h : IsConvexShapeAt χ r) : 0 < deriv χ r :=
   (div_pos_iff_of_pos_right h.pos).1
     ((one_div_pos.2 h.pos_value).trans h.one_div_lt_deriv_div)
 
-/-- An `i`-convex shape at `r` is differentiable at `r`, since its slope there is nonzero. -/
-theorem differentiableAt (h : IsConvexShapeAt χ r) : DifferentiableAt ℝ χ r :=
-  differentiableAt_of_deriv_ne_zero h.deriv_pos.ne'
-
 /-- The case `σ = r`, `u = 0` of (4.4): `1 / χ r < χ'' r + χ' r ³ / r`. -/
 theorem one_div_lt_iteratedDeriv_add (h : IsConvexShapeAt χ r) :
     1 / χ r < iteratedDeriv 2 χ r + deriv χ r ^ 3 / r := by
@@ -227,14 +220,6 @@ theorem strictMonoOn_Ici_of_isConvexShapeAt {δ : ℝ} (hc : ContinuousOn χ (Ic
     (hχ : ∀ r, δ < r → IsConvexShapeAt χ r) : StrictMonoOn χ (Ici δ) :=
   strictMonoOn_of_deriv_pos (convex_Ici δ) hc fun r hr ↦
     (hχ r (by rwa [interior_Ici] at hr)).deriv_pos
-
-open Set in
-/-- A function that is an `i`-convex shape at every `r > δ` is strictly increasing on `(δ, ∞)`. -/
-theorem strictMonoOn_Ioi_of_isConvexShapeAt {δ : ℝ} (hχ : ∀ r, δ < r → IsConvexShapeAt χ r) :
-    StrictMonoOn χ (Ioi δ) :=
-  strictMonoOn_of_deriv_pos (convex_Ioi δ)
-    (fun r hr ↦ (hχ r hr).differentiableAt.continuousAt.continuousWithinAt) fun r hr ↦
-    (hχ r (by rwa [interior_Ioi] at hr)).deriv_pos
 
 /-- `χ` is an `i`-convex shape at `r` if and only if `0 < r`, `0 < χ r`, `1 / χ r < χ' r / r`
 and `1 / χ r < χ'' r + χ' r ³ / r`: the inequality (4.4) for all `σ, u` with `σ² + u² = r²`

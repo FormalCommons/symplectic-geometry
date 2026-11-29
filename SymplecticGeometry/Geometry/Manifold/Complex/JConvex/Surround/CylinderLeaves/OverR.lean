@@ -10,6 +10,7 @@ public import Mathlib.Order.Monotone.Defs
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Glued
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.Family
 
 /-!
@@ -110,8 +111,8 @@ theorem leafOverR_apply_apply (hδ : δ ≤ rₐ)
     leafOverR ψ δ rₐ u₃' u (ψ u r) = r := by
   have key : ∀ c, (∀ r', c < r' → (u, r') ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ) →
       c < r → Function.invFunOn (ψ u) (Ioi c) (ψ u r) = r := fun c hcS hr ↦
-    (strictMonoOn_Ioi_of_isConvexShapeAt fun r' hr' ↦ hconv _ (hcS r' hr')).injOn.leftInvOn_invFunOn
-      hr
+    (StrictMonoOn.of_forall_deriv_pos (convex_Ioi c) fun r' hr' ↦
+      (hconv _ (hcS r' hr')).deriv_pos).injOn.leftInvOn_invFunOn hr
   by_cases hu : u ≤ u₃'
   · rw [leafOverR_of_le hu]
     have hu₀ : u₀ < u := by rcases hx with h | h <;> exact h.1.1
