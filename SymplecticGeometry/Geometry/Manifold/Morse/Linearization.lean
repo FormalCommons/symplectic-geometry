@@ -102,14 +102,11 @@ at `p` are their case `e = chartAt E p`.
 
 The gradient-like inequality in a chart of the maximal atlas, such as the chart at `p`,
 `IsGradientLikeAt.exists_mul_le_fderiv_comp_symm`, gives near `p` an inequality
-`κ * (‖X u‖ ^ 2 + (df_u e) ^ 2) ≤ df_u (X u)` in the chart, with `κ > 0` independent of `e` for
-`‖e‖ ≤ 1`. It passes to second order by
-`HasFDerivAt.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually`, and the supremum over such
-`e` gives the bound with the norm of `B v`
-(`ContinuousLinearMap.mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one`). Nondegeneracy is not
-needed for this; at a nondegenerate critical point, the invertibility of the Hessian then bounds
-`‖v‖` by `‖B v‖`. In a chart `e` other than the chart at `p`, the nondegeneracy of `p` and its
-Morse index are read off `f ∘ e.symm` by
+`κ * (‖X u‖ ^ 2 + ‖df_u‖ ^ 2) ≤ df_u (X u)` in the chart, with `κ > 0`. It passes to second order,
+with the norm of `B v`, by `HasFDerivAt.mul_norm_sq_add_opNorm_sq_le_apply_apply_of_eventually`.
+Nondegeneracy is not needed for this; at a nondegenerate critical point, the invertibility of the
+Hessian then bounds `‖v‖` by `‖B v‖`. In a chart `e` other than the chart at `p`, the
+nondegeneracy of `p` and its Morse index are read off `f ∘ e.symm` by
 `TauCeti.isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas`, the
 case `𝓘(ℝ, E)` of Tau Ceti's `isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas`,
 and by `TauCeti.manifoldMorseIndex_modelWithCornersSelf_eq_morseIndex_of_mem_maximalAtlas`, the
@@ -180,31 +177,25 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   {f : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
 
-/-- The gradient-like inequality near `p` in a chart `e` of the maximal atlas, read against a
-vector `w` with `‖w‖ ≤ 1`: with `Y` the field read in `e` and a constant `κ > 0` that does not
-depend on `w`, `κ * (‖Y u‖ ^ 2 + (df_u w) ^ 2) ≤ df_u (Y u)` near `e p`, where `f` is read in
-`e`. -/
-private theorem IsGradientLikeAt.exists_pos_eventually_mul_norm_sq_add_sq_le {p : M}
+/-- The gradient-like inequality near `p` in a chart `e` of the maximal atlas: with `Y` the field
+read in `e` and `f` read in `e`, there is `κ > 0` with
+`κ * (‖Y u‖ ^ 2 + ‖df_u‖ ^ 2) ≤ df_u (Y u)` near `e p`. -/
+private theorem IsGradientLikeAt.exists_pos_eventually_mul_norm_sq_add_norm_sq_le {p : M}
     (hX : IsGradientLikeAt f X p) {e : OpenPartialHomeomorph M E}
     (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) (hp : p ∈ e.source) {Y : E → E}
     (hY : Y = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X) :
-    ∃ κ > 0, ∀ w : E, ‖w‖ ≤ 1 → ∀ᶠ u in 𝓝 (e p),
-      κ * (‖Y u‖ ^ 2 + fderiv ℝ (f ∘ e.symm) u w ^ 2) ≤ fderiv ℝ (f ∘ e.symm) u (Y u) := by
+    ∃ κ > 0, ∀ᶠ u in 𝓝 (e p),
+      κ * (‖Y u‖ ^ 2 + ‖fderiv ℝ (f ∘ e.symm) u‖ ^ 2) ≤ fderiv ℝ (f ∘ e.symm) u (Y u) := by
   obtain ⟨r₀, hr₀, c, hc, hball, h⟩ := hX.exists_mul_le_fderiv_comp_symm he hp
-  refine ⟨c, hc, fun w hw ↦ ?_⟩
+  refine ⟨c, hc, ?_⟩
   filter_upwards [Metric.ball_mem_nhds _ hr₀] with u hu
   -- The field in the chart is the image of `X (e.symm u)` by the differential of the chart.
   have hXY : Y u = mvfderiv 𝓘(ℝ, E) e (e.symm u) (X (e.symm u)) := by
     rw [hY]
     exact VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas X
       (IsManifold.maximalAtlas_subset_of_le (by simp) he) (hball hu)
-  have hu := h u hu
-  rw [← hXY] at hu
-  have hDw : fderiv ℝ (f ∘ e.symm) u w ^ 2 ≤ ‖fderiv ℝ (f ∘ e.symm) u‖ ^ 2 := by
-    rw [← sq_abs, ← Real.norm_eq_abs]
-    gcongr
-    exact (ContinuousLinearMap.le_opNorm _ w).trans (mul_le_of_le_one_right (norm_nonneg _) hw)
-  exact le_trans (by gcongr) hu
+  rw [hXY]
+  exact h u hu
 
 /-- **The gradient-like inequality at second order, in a chart.** Let `X` be gradient-like for
 `f` near a critical point `p` of `f` (`IsGradientLikeAt`), and let `e` be a chart of the maximal
@@ -228,15 +219,12 @@ theorem exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas 
     rfl
   set Y : E → E := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X
   set B := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)
-  obtain ⟨κ, hκ, hev⟩ := hX.exists_pos_eventually_mul_norm_sq_add_sq_le he hpe (Y := Y) rfl
+  obtain ⟨κ, hκ, hev⟩ := hX.exists_pos_eventually_mul_norm_sq_add_norm_sq_le he hpe (Y := Y) rfl
   have hB : HasFDerivAt (fderiv ℝ (f ∘ e.symm)) B (e p) := hf.hasFDerivAt_fderiv le_rfl
   have hD₀ : fderiv ℝ (f ∘ e.symm) (e p) = 0 :=
     (mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero he₁ hpe).1
       (mem_criticalPoints.1 hp)
-  -- The inequality at second order, for each `w` with `‖w‖ ≤ 1`.
-  have hBw (v w : E) (hw : ‖w‖ ≤ 1) : κ * (‖A v‖ ^ 2 + B v w ^ 2) ≤ B v (A v) :=
-    hB.mul_norm_sq_add_sq_apply_le_apply_apply_of_eventually hD₀ hA hY₀ (hev w hw) v
-  exact ⟨κ, hκ, fun v ↦ (B v).mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one (hBw v)⟩
+  exact ⟨κ, hκ, hB.mul_norm_sq_add_opNorm_sq_le_apply_apply_of_eventually hD₀ hA hY₀ hev⟩
 
 /-- **The gradient-like inequality at second order.** Let `X` be gradient-like for `f` near a
 critical point `p` of `f` (`IsGradientLikeAt`). Let `f` be `C²` in the chart
@@ -290,7 +278,7 @@ theorem exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero {p : M}
   have hX₀ : X p = 0 := hX.eq_zero_iff.2 hp
   set φ := extChartAt 𝓘(ℝ, E) p
   set Y : E → E := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm X
-  obtain ⟨κ, hκ, hev⟩ := hX.exists_pos_eventually_mul_norm_sq_add_sq_le
+  obtain ⟨κ, hκ, hev⟩ := hX.exists_pos_eventually_mul_norm_sq_add_norm_sq_le
     (IsManifold.chart_mem_maximalAtlas p) (mem_chart_source E p) (Y := Y)
     (by
       simp only [Y, φ, extChartAt_coe_symm, modelWithCornersSelf_coe_symm, Function.comp_id]
@@ -315,7 +303,9 @@ theorem exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero {p : M}
     ContinuousLinearMap.mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one fun e' he' ↦
       (hf.fderiv_right (m := 3) (by norm_num))
         |>.mul_norm_sq_add_sq_le_of_eventually_of_fderiv_apply_eq_zero
-        hD₀ he hY hY₀ hYe (hev e' he') w⟩
+        hD₀ he hY hY₀ hYe (hev.mono fun _ hu ↦
+          ContinuousLinearMap.mul_norm_sq_add_sq_apply_le_of_mul_norm_sq_add_opNorm_sq_le
+            hκ.le hu he') w⟩
 
 /-- **The gradient-like inequality at second order, in a chart.** Let `X` be gradient-like for
 `f` near a nondegenerate critical point `p` of `f` (`IsGradientLikeAt`), and let `e` be a chart
