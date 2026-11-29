@@ -128,35 +128,29 @@ theorem isConvexShapeOverRAt_smoothedMin_ite_cylinderCurve_of_cylinderLeafData
         else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
       (cylinderCurve w_Q c V Q (fun u R ↦
         P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u)) u R)) R := by
+        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u))
+          u R)) R := by
   obtain ⟨hu₀, hu₂⟩ := hu
   rcases le_or_gt u (-64 * δ ^ 2 + η) with hη₁ | hη₁
   · -- The leaves up to `u₀ + η`: both radii are those of the bottom leaf.
     simp only [ite_eq_left hη₁]
-    have hRp : (if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-        else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) = R_q := by
-      split_ifs
-      · exact hR₀V (mem_Iic.2 (by linarith))
-      · exact smoothedMax_bendRadius_eq hR₀eq hR₀V hu_V hu_VT ⟨hu₀, hη₁⟩
-    have hRs : cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u = 6 * R_q := by
-      rw [hRp, hC_L]
-      exact smoothedMax_slopeStepRadius_eq hw_R₀ hw_R ha (by linarith) hR_q
+    have hRp := cylinderBendRadius_eq_of_mem_Icc (ψ := ψ) (a := a) (w_R := w_R) hR₀eq hR₀V hu_V
+      hu_VT (-64 * δ ^ 2 + η / 2) ⟨hu₀, hη₁⟩
+    have hRs := cylinderSlopeStepRadius_eq_of_mem_Icc hR₀eq hR₀V hu_V hu_VT hw_R₀ hw_R ha
+      (by linarith) hR_q hC_L (-64 * δ ^ 2 + η / 2) ⟨hu₀, hη₁⟩
     subst hC_L
     exact isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_cylinderProfile
-      (R_p := fun u ↦ if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-        else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
-      (R_s := fun u ↦ cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) (6 * R_q) δ u)
       hw_Q hδ ha₀.le ha (by rw [hR_q]; linarith) (hP.differentiable (by simp)) hdPa hP₀
       (hS.differentiable (by simp)) hdSI hdS hS₀ hQ0 hdQ hdQ₁ hdQ₂ hQq hRp hRs.le (hVη u hη₁)
       hw hwδ (by linarith) (by linarith : u ≤ u₃') hwu₃'
       (hw_Q.trans_le (hcw u hu₂.le)) (hQ.of_le (by simp)) hddQ hQ₃ hQ₀ hR
   · -- The leaves past `u₀ + η`: past `m` the radii are those of the data.
     simp only [ite_eq_right hη₁.not_ge]
-    have hm : ¬ u ≤ -64 * δ ^ 2 + η / 2 := fun h ↦ by linarith
+    have hm : -64 * δ ^ 2 + η / 2 < u := by linarith
     rw [cylinderCurve_congr (P' := fun u R ↦
       P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
       S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
-        6 * δ / 5))) (by simp only [ite_eq_right hm])]
+        6 * δ / 5))) (by simp only [cylinderSlopeStepRadius_def, cylinderBendRadius_of_lt hm])]
     rcases le_or_gt u_T u with hT | hT
     · exact isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_mem_Ico hδ
         hχ₂ hχ₅ hχ₆ hχ₉ hr₀ hr₀δ hu₃₀ hu₃₃' hu₃'v hv hvstd hε hu₄ hu₄₂ hu₂δ hψ₁ hψ₂ hψ₃ hψ₅
