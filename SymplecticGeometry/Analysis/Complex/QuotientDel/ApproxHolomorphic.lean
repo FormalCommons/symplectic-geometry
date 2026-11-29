@@ -10,10 +10,12 @@ public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
+import SymplecticGeometry.Analysis.Calculus.FDeriv.LeftInverseAlong
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Mul
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
+import SymplecticGeometry.Analysis.Complex.Wirtinger.LeftInverseAlong
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
@@ -29,7 +31,10 @@ differentiable on the ball, its value and its derivative are bounded by a consta
 depends only on `A` and `card σ`, and its conjugate Wirtinger derivative is bounded by `C * ε`.
 From these it follows that `z ↦ quotientDelJetMap h z` itself is approximately holomorphic on
 the ball, with a derivative bounded by `C` and a conjugate Wirtinger derivative bounded by
-`C * ε`. This is a step of the quantitative transversality argument of Donaldson [Donaldson1999]
+`C * ε`. On the closed ball `closedBall 0 r₀` on which the composition
+`symmetrizedJetProj ∘L quotientDelJetMap h z` is invertible, the left inverse
+`(quotientDelJetMap h z).leftInverseAlong symmetrizedJetProj` is then approximately holomorphic
+too. This is a step of the quantitative transversality argument of Donaldson [Donaldson1999]
 and Auroux [Auroux2000, Proposition 2].
 
 The conjugate derivatives are computed through Tau Ceti's
@@ -62,6 +67,14 @@ inverse, `TauCeti.norm_conjWirtingerDeriv_inv_le` bounds `\bar∂(h⁻¹)` by `�
   The derivative is bounded on each vector, `‖Df(z) v‖ ≤ C ‖v‖`: instance search finds no norm
   on the real-linear maps into the complex-linear maps into
   `EuclideanSpace ℂ σ × (EuclideanSpace ℂ σ →L[ℂ] EuclideanSpace ℂ σ)`.
+* `SymplecticGeometry.exists_norm_conjWirtingerDeriv_leftInverseAlong_quotientDelJetMap_le`:
+  the left inverse of the jet map along `symmetrizedJetProj` on `closedBall 0 r₀`, with the
+  radius `r₀` of `exists_isInvertible_symmetrizedJetProj_comp_quotientDelJetMap` and a constant
+  `C` depending only on `A` and `σ`. Its derivative and its conjugate Wirtinger derivative are
+  at most `‖L z‖ ^ 2` times those of the jet map, by
+  `DifferentiableAt.norm_fderiv_leftInverseAlong_of_complex_apply_le` and
+  `TauCeti.norm_conjWirtingerDeriv_leftInverseAlong_le`.
+  As for the jet map, its derivative is bounded on each vector.
 
 ## References
 
@@ -438,6 +451,66 @@ theorem exists_norm_conjWirtingerDeriv_quotientDelJetMap_le (hA : 1 ≤ A) :
       (x := z) (mul_nonneg hC hε) (fun k i ↦ (e₁ k i).2.2.2) fun k i j ↦ (e₂ k i j).2.2.2
 
 end JetMap
+
+/-! ### The left inverse of the jet map -/
+
+section LeftInverse
+
+variable {A : ℝ}
+
+/-- **Approximate holomorphy of the left inverse of the jet map.** For `1 ≤ A` there are
+`0 < r₀ < 1` and a constant `C`, depending only on `A` and `σ`, such that the following holds
+for every `h` and every `0 ≤ ε`. If on the unit ball of `EuclideanSpace ℂ σ` the function `h` is
+`C³` with `3`-jet norm at most `A` and `‖h‖ ≥ A⁻¹`, and the `2`-jet norms of the functions
+`y ↦ \bar∂h(y) eⱼ` are at most `ε`, then at every point `z` of `closedBall 0 r₀` the map
+`L z = leftInverseAlong (quotientDelJetMap h z) symmetrizedJetProj` is a left inverse of
+`quotientDelJetMap h z` with norm at most `C`, the map `y ↦ L y` is real differentiable at `z`,
+its derivative at `z` has operator norm at most `C` (stated as `‖D(z) v‖ ≤ C ‖v‖` for every `v`),
+and its conjugate Wirtinger derivative at `z` has norm at most `C * ε`. -/
+theorem exists_norm_conjWirtingerDeriv_leftInverseAlong_quotientDelJetMap_le (hA : 1 ≤ A) :
+    ∃ r₀, 0 < r₀ ∧ r₀ < 1 ∧ ∃ C, ∀ (h : EuclideanSpace ℂ σ → ℂ) (ε : ℝ), 0 ≤ ε →
+      (∀ z ∈ ball 0 1, ContDiffAt ℝ 3 h z ∧ jetNormAt ℝ 3 h z ≤ A ∧ A⁻¹ ≤ ‖h z‖) →
+      (∀ z ∈ ball 0 1, ∀ j,
+        jetNormAt ℝ 2 (fun y ↦ conjWirtingerDeriv h y (EuclideanSpace.single j 1)) z ≤ ε) →
+      ∀ z ∈ closedBall 0 r₀,
+        (quotientDelJetMap h z).leftInverseAlong symmetrizedJetProj ∘L quotientDelJetMap h z =
+            .id ℂ _ ∧
+          ‖(quotientDelJetMap h z).leftInverseAlong symmetrizedJetProj‖ ≤ C ∧
+          DifferentiableAt ℝ
+            (fun y ↦ (quotientDelJetMap h y).leftInverseAlong symmetrizedJetProj) z ∧
+          (∀ v, ‖fderiv ℝ (fun y ↦ (quotientDelJetMap h y).leftInverseAlong symmetrizedJetProj)
+            z v‖ ≤ C * ‖v‖) ∧
+          ‖conjWirtingerDeriv
+            (fun y ↦ (quotientDelJetMap h y).leftInverseAlong symmetrizedJetProj) z‖ ≤
+            C * ε := by
+  obtain ⟨r₀, hr₀, hr₁, C₀, hC₀⟩ :=
+    exists_isInvertible_symmetrizedJetProj_comp_quotientDelJetMap (σ := σ) hA
+  obtain ⟨C₂, hC₂⟩ := exists_norm_conjWirtingerDeriv_quotientDelJetMap_le (σ := σ) hA
+  set K := max C₀ 0 * Fintype.card (σ ⊕ Sym2 σ)
+  have hK : 0 ≤ K := by positivity
+  refine ⟨r₀, hr₀, hr₁, K + K ^ 2 * max C₂ 0, fun h ε hε hh hb z hz ↦ ?_⟩
+  obtain ⟨hinv, hn⟩ := hC₀ h hh z hz
+  obtain ⟨hd, hD, hc⟩ := hC₂ h ε hε hh hb z (closedBall_subset_ball hr₁ hz)
+  have hL : ‖(quotientDelJetMap h z).leftInverseAlong symmetrizedJetProj‖ ≤ K :=
+    (norm_leftInverseAlong_quotientDelJetMap_le h z).trans <|
+      mul_le_mul_of_nonneg_right (hn.trans (le_max_left _ _)) (Nat.cast_nonneg _)
+  have hL₂ : ‖(quotientDelJetMap h z).leftInverseAlong symmetrizedJetProj‖ ^ 2 ≤ K ^ 2 :=
+    by gcongr
+  refine ⟨ContinuousLinearMap.leftInverseAlong_comp_self hinv,
+    hL.trans (le_add_of_nonneg_right (by positivity)), hd.leftInverseAlong_of_complex hinv,
+    fun v ↦ ?_, ?_⟩
+  · refine (hd.norm_fderiv_leftInverseAlong_of_complex_apply_le hinv v).trans ?_
+    calc _ ≤ K ^ 2 * (max C₂ 0 * ‖v‖) :=
+          mul_le_mul hL₂ ((hD v).trans (by gcongr; exact le_max_left _ _)) (by positivity)
+            (by positivity)
+      _ ≤ (K + K ^ 2 * max C₂ 0) * ‖v‖ := by nlinarith [norm_nonneg v]
+  · refine (norm_conjWirtingerDeriv_leftInverseAlong_le hd hinv).trans ?_
+    calc _ ≤ K ^ 2 * (max C₂ 0 * ε) :=
+          mul_le_mul hL₂ (hc.trans (by gcongr; exact le_max_left _ _)) (by positivity)
+            (by positivity)
+      _ ≤ (K + K ^ 2 * max C₂ 0) * ε := by nlinarith
+
+end LeftInverse
 
 end SymplecticGeometry
 
