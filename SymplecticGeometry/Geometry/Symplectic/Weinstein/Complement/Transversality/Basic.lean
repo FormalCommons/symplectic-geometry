@@ -15,7 +15,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
-import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
+public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 
 /-!
@@ -135,6 +135,14 @@ theorem delReading_def (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdS
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) :=
   (rfl)
 
+/-- The reading of `∂ s` is the model `∂` `SymplecticGeometry.modelDelWith` of the reading of `s`,
+for the structure `J` pushed forward by the chart, followed by the coordinates
+`SymplecticGeometry.stdFrameCoords` on the vectors `e_i`. -/
+theorem delReading_eq_comp (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) :
+    D.delReading k x s = stdFrameCoords ι ∘
+      modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.reading k x s) :=
+  funext fun z ↦ (D.delReading_def k x s z).trans (stdFrameCoords_apply _).symm
+
 /-- The `i`-th coordinate of the reading of `∂ s` at `z` is the value at
 `e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` of Tau Ceti's complex-linear
 part `TauCeti.complexLinearPart`, for `J_z` and multiplication by `i`, of the connection read in
@@ -236,11 +244,7 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
   set K' := complexAntilinearPartContinuousLinearMap
     (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
     (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
-  -- The coordinates on the vectors `e_i`, as a continuous linear map.
-  set T : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] EuclideanSpace ℂ ι :=
-    ((PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℂ).symm : (ι → ℂ) →L[ℝ] EuclideanSpace ℂ ι).comp
-      (ContinuousLinearMap.pi fun i ↦ ContinuousLinearMap.apply ℝ ℂ
-        (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))
+  set T := stdFrameCoords ι
   refine ⟨‖T‖ * (A + ‖K'‖ * A + B), by positivity, fun {k} hk x s z hz hs ↦ ?_⟩
   set f := D.reading k x s
   set J1 := jetNormAt ℝ (r + 1) f z

@@ -219,16 +219,17 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
       hf'Δ (fun x hx ↦ hf'N x ⟨hU₀ hx.1.1, hx.2.2⟩) hε
   -- Glue the two steps at the barriers of `f` above the thickening, which is bounded above.
   have hCU₀ : C₁ ∪ C₂ ⊆ U₀ := union_subset hC₁U fun x hx ↦ (hC₂U hx).1
-  obtain ⟨hH, hsl, hHC, himgH, hHreg⟩ := hY.trans_of_isRegularValue_of_notMem hG rfl hG0.symm
-    ((hΔc.image hf.continuous).isBounded.thickening (δ := ε)).bddAbove
-    (fun t x hx ↦ ⟨(hC₁X t hx).trans (hC₁X 0 hx).symm, rfl⟩)
-    (fun t x hx ↦ ⟨rfl, (hGC t hx).trans (congrFun hG0 x).symm⟩)
+  obtain ⟨hH, hsl, hHC, himgH, hHreg⟩ := hY.trans_of_isRegularValue_of_notMem hG rfl rfl
+    hG0.symm ((hΔc.image hf.continuous).isBounded.thickening (δ := ε)).bddAbove
+    (fun t x hx ↦ ⟨rfl, (hC₁X t hx).trans (hC₁X 0 hx).symm, rfl⟩)
+    (fun t x hx ↦ ⟨rfl, rfl, (hGC t hx).trans (congrFun hG0 x).symm⟩)
     (fun _ ↦ image_subset_iff.2 fun x hx ↦ hU₀S (hC₁U hx)) himg (fun c hc _ _ ↦ hc) hreg
+  rw [collaredConcat_const] at hH
   refine ⟨_, _, hH, by simp [hY0], collaredConcat_zero _ _, C₁ ∪ C₂, hC₁.union hC₂,
-    hCU₀.trans hU₀, fun t ↦ ⟨fun x hx ↦ (hHC t x hx).1.trans (hC₁X 0 (not_or.1 hx).1),
-    fun x hx ↦ (hHC t x hx).2⟩, O' ∩ N, hO'.inter hN,
+    hCU₀.trans hU₀, fun t ↦ ⟨fun x hx ↦ (hHC t x hx).2.1.trans (hC₁X 0 (not_or.1 hx).1),
+    fun x hx ↦ (hHC t x hx).2.2⟩, O' ∩ N, hO'.inter hN,
     fun x hx ↦ ⟨hLO' (.inl hx), hLN hx⟩, inter_subset_right, fun t ↦ ?_, ?_, himgH, hHreg⟩
-  · obtain ⟨s, hX, hf⟩ | ⟨s, hX, hf⟩ := hsl t <;> rw [hX, hf]
+  · obtain ⟨s, -, hX, hf⟩ | ⟨s, -, hX, hf⟩ := hsl t <;> rw [hX, hf]
     exacts [⟨(hO'X s).mono inter_subset_left, eqOn_refl _ _⟩,
       ⟨(hO'X 1).mono inter_subset_left, hGO s⟩]
   · filter_upwards [hY1, hG1] with x hx hx'

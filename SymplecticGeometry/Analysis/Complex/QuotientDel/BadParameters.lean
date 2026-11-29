@@ -464,9 +464,9 @@ private theorem mul (hf : IsPinned a f₁) (hg : IsPinned b f₂) :
 private theorem sum {ι : Type*} (s : Finset ι) {a : ι → ℝ} {f : ι → EuclideanSpace ℂ σ → ℂ}
     (h : ∀ i ∈ s, IsPinned (a i) (f i)) : IsPinned (∑ i ∈ s, a i) fun z ↦ ∑ i ∈ s, f i z :=
   fun z hz ↦
-    ⟨(norm_sum_le _ _).trans (Finset.sum_le_sum fun i hi ↦ (h i hi z hz).1), by
+    ⟨norm_sum_le_of_le _ fun i hi ↦ (h i hi z hz).1, by
       rw [← Finset.sum_sub_distrib, Finset.sum_mul]
-      exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i hi ↦ (h i hi z hz).2)⟩
+      exact norm_sum_le_of_le _ fun i hi ↦ (h i hi z hz).2⟩
 
 end IsPinned
 
