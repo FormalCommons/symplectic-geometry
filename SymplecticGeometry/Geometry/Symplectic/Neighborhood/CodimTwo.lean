@@ -6,12 +6,15 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
+public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Symplectic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Basic
 import Mathlib.Geometry.Manifold.VectorBundle.LocalFrame
 import SymplecticGeometry.LinearAlgebra.BilinearMap.Alternating
 import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
+import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # Symplectic neighbourhoods in codimension two from oriented normal isomorphisms
@@ -41,6 +44,15 @@ base map `φ`. The linear algebra is in `SymplecticGeometry.LinearAlgebra.Biline
 `LinearMap.apply_inv_sqrt_smul_inv_sqrt_smul` the rescaling. The rescaled map of total spaces is
 smooth by Tau Ceti's `ContMDiff.smul_totalSpace`.
 
+For the version onto a member `s i` of a basis of open neighbourhoods of the image of `f₁`: the
+open set `U₁` of the theorem contains that image, so it contains some `s i`. The diffeomorphism
+`ψ : U₀ ≃ U₁` is read as a partial diffeomorphism of the ambient manifolds by Tau Ceti's
+`PartialDiffeomorph.liftOpens`, with the same differential
+(`PartialDiffeomorph.mfderiv_liftOpens_apply_coe`), and restricted to the preimage of `s i` by
+`PartialDiffeomorph.restrOpen`; Tau Ceti's
+`Diffeomorph.isSymplecticMapOn_toPartialDiffeomorph_liftOpens` and
+`PartialDiffeomorph.isSymplecticMapOn_restrOpen` keep it symplectic.
+
 ## Main results
 
 In the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`:
@@ -50,6 +62,9 @@ In the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`:
   function.
 * `HasSymplecticTangentImages.exists_symplectomorphism_opens_of_finrank_eq_two`: the symplectic
   neighbourhood theorem in codimension two for orientation-preserving normal isomorphisms.
+* `HasSymplecticTangentImages.exists_partialDiffeomorph_of_finrank_eq_two`: the same, as a
+  partial diffeomorphism of the ambient manifolds whose target is a member of a given basis of
+  open neighbourhoods of the image of `f₁`.
 
 ## References
 
@@ -207,6 +222,79 @@ theorem HasSymplecticTangentImages.exists_symplectomorphism_opens_of_finrank_eq_
   refine ⟨c, hcs, hc0, hc, U₀, U₁, ψ, fun q ↦ ?_, hψσ⟩
   obtain ⟨h, hψq, hdψ, hψΦ⟩ := hψ q
   exact ⟨h, hψq, hdψ, fun v ↦ (hψΦ v).trans (by rw [hΦ'])⟩
+
+/-- **The symplectic neighbourhood theorem in codimension two, onto a model neighbourhood.** In the
+setting of `exists_symplectomorphism_opens_of_finrank_eq_two`, with `Q₀` nonempty, let `s` be a
+basis of open neighbourhoods of the image of `f₁`, indexed by `p`. Then, with `c` as there, some
+`s i` is the target of a partial diffeomorphism `Ψ` from `M₀` to `M₁` that is a symplectic map
+from `σ₀` to `σ₁` on its source, such that for every `q`, `f₀ q` lies in the source,
+`Ψ (f₀ q) = f₁ (φ q)`, `dΨ ∘ df₀ = df₁ ∘ dφ` at `q`, and `dΨ` maps the symplectic representative
+of each normal vector `v` of `f₀` at `q` to the symplectic representative of
+`(√(c q))⁻¹ • Φ q v`. -/
+theorem HasSymplecticTangentImages.exists_partialDiffeomorph_of_finrank_eq_two [Nonempty Q₀]
+    (hσ₀ : σ₀.IsSymplectic) (hσ₁ : σ₁.IsSymplectic)
+    (h₀ : hσ₀.isNondegenerate.HasSymplecticTangentImages J₀ f₀)
+    (h₁ : hσ₁.isNondegenerate.HasSymplecticTangentImages J₁ f₁) (φ : Q₀ ≃ₘ⟮J₀, J₁⟯ Q₁)
+    (hφ : SmoothForm.mpullback φ φ.contMDiff (SmoothForm.mpullback f₁ f₁.contMDiff σ₁) =
+      SmoothForm.mpullback f₀ f₀.contMDiff σ₀)
+    (hn : (∞ : ℕ∞ω) ≠ 0) (hP₀ : finrank ℝ P₀ = finrank ℝ E₀ - finrank ℝ EQ₀)
+    (hP₁ : finrank ℝ P₁ = finrank ℝ E₁ - finrank ℝ EQ₁) (h2 : finrank ℝ P₀ = 2)
+    (Φ : ∀ q, f₀.isImmersion.NormalSpace q hn ≃L[ℝ] f₁.isImmersion.NormalSpace (φ q) hn)
+    (hΦ : letI := f₀.normalSpaceFiberBundle hn hP₀
+      letI := f₁.normalSpaceFiberBundle hn hP₁
+      ContMDiff (J₀.prod 𝓘(ℝ, P₀)) (J₁.prod 𝓘(ℝ, P₁)) ∞
+        (fun p : TotalSpace P₀ (fun q ↦ f₀.isImmersion.NormalSpace q hn) ↦
+          (⟨φ p.proj, Φ p.proj p.snd⟩ : TotalSpace P₁ (fun q ↦ f₁.isImmersion.NormalSpace q hn))))
+    (hΦσ : ∀ q v w, 0 < f₀.symplecticNormalForm h₀ q hn v w →
+      0 < f₁.symplecticNormalForm h₁ (φ q) hn (Φ q v) (Φ q w))
+    {ι : Sort*} {p : ι → Prop} {s : ι → Set M₁} (hs : (𝓝ˢ (Set.range f₁)).HasBasis p s)
+    (hso : ∀ i, p i → IsOpen (s i)) :
+    ∃ c : Q₀ → ℝ, ContMDiff J₀ 𝓘(ℝ) ∞ c ∧ (∀ q, 0 < c q) ∧
+      (∀ q v w, f₁.symplecticNormalForm h₁ (φ q) hn (Φ q v) (Φ q w) =
+        c q * f₀.symplecticNormalForm h₀ q hn v w) ∧
+      ∃ i, p i ∧ ∃ Ψ : PartialDiffeomorph I₀ I₁ M₀ M₁ ∞, Ψ.target = s i ∧
+        (∀ q, f₀ q ∈ Ψ.source ∧ Ψ (f₀ q) = f₁ (φ q) ∧
+          (∀ v, mfderiv I₀ I₁ Ψ (f₀ q) (mfderiv J₀ I₀ f₀ q v) =
+            mfderiv J₁ I₁ f₁ (φ q) (mfderiv J₀ J₁ φ q v)) ∧
+          ∀ v, mfderiv I₀ I₁ Ψ (f₀ q) (f₀.symplecticNormalRepresentative h₀ q hn v) =
+            f₁.symplecticNormalRepresentative h₁ (φ q) hn ((√(c q))⁻¹ • Φ q v)) ∧
+        SmoothTwoForm.IsSymplecticMapOn σ₀ σ₁ Ψ Ψ.source := by
+  obtain ⟨c, hcs, hc0, hc, U₀, U₁, ψ, hψ, hψσ⟩ :=
+    exists_symplectomorphism_opens_of_finrank_eq_two hσ₀ hσ₁ h₀ h₁ φ hφ hn hP₀ hP₁ h2 Φ hΦ hΦσ
+  obtain ⟨q₀⟩ := ‹Nonempty Q₀›
+  have hU₀ : Nonempty U₀ := ⟨⟨f₀ q₀, (hψ q₀).1⟩⟩
+  have hU₁ : Nonempty U₁ := ⟨ψ ⟨f₀ q₀, (hψ q₀).1⟩⟩
+  -- `U₁` is an open set containing the image of `f₁`, so it contains some `s i`.
+  obtain ⟨i, hi, hiU⟩ := hs.mem_iff.1 <| U₁.isOpen.mem_nhdsSet.2 <| by
+    rintro _ ⟨q, rfl⟩
+    obtain ⟨h, hq, -⟩ := hψ (φ.symm q)
+    rw [← φ.apply_symm_apply q, ← hq]
+    exact (ψ ⟨_, h⟩).property
+  -- Read `ψ` as a partial diffeomorphism from `M₀` to `M₁`, and restrict it to the preimage of
+  -- `s i`.
+  let Ψ₀ := ψ.toPartialDiffeomorph.liftOpens hU₀ hU₁
+  have hs' : IsOpen (Ψ₀.source ∩ Ψ₀ ⁻¹' s i) :=
+    Ψ₀.toOpenPartialHomeomorph.isOpen_inter_preimage (hso i hi)
+  refine ⟨c, hcs, hc0, hc, i, hi, Ψ₀.restrOpen _ hs', ?_, fun q ↦ ?_,
+    Ψ₀.isSymplecticMapOn_restrOpen
+      (ψ.isSymplecticMapOn_toPartialDiffeomorph_liftOpens hU₀ hU₁ hψσ) hs'⟩
+  · refine Ψ₀.restrOpen_target_eq_of_subset (fun y hy ↦ ?_) hs'
+    rw [ψ.toPartialDiffeomorph_liftOpens_target]
+    exact hiU hy
+  obtain ⟨h, hq, hdψ, hψΦ⟩ := hψ q
+  have hΨ₀ : Ψ₀ (f₀ q) = f₁ (φ q) :=
+    (ψ.toPartialDiffeomorph_liftOpens_apply_coe hU₀ hU₁ ⟨f₀ q, h⟩).trans hq
+  have hd (v : TangentSpace I₀ (f₀ q)) :
+      mfderiv I₀ I₁ Ψ₀ (f₀ q) v = mfderiv I₀ I₁ ψ ⟨f₀ q, h⟩ v := by
+    rw [← Diffeomorph.coe_toPartialDiffeomorph]
+    exact ψ.toPartialDiffeomorph.mfderiv_liftOpens_apply_coe hU₀ hU₁ ⟨f₀ q, h⟩ v
+  have hsrc : f₀ q ∈ Ψ₀.source := by
+    rw [ψ.toPartialDiffeomorph_liftOpens_source]
+    exact h
+  rw [PartialDiffeomorph.restrOpen_source, PartialDiffeomorph.coe_restrOpen]
+  refine ⟨⟨hsrc, hsrc, ?_⟩, hΨ₀, fun v ↦ (hd _).trans (hdψ v), fun v ↦ (hd _).trans (hψΦ v)⟩
+  rw [Set.mem_preimage, hΨ₀]
+  exact subset_of_mem_nhdsSet (hs.mem_of_mem hi) ⟨φ q, rfl⟩
 
 end TauCeti.SmoothTwoForm.IsNondegenerate
 

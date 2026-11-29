@@ -43,12 +43,18 @@ inverse.
   strictly increasing on `[u₀, u₂]`.
 * `SymplecticGeometry.leafOverR`: the leaf `ψ u` as a curve over `R`, and
   `SymplecticGeometry.leafOverR_apply_apply`: it inverts `ψ u` above its corner, as soon as
-  that one leaf is an `i`-convex shape there; `SymplecticGeometry.lt_leafOverR`,
+  that one leaf is an `i`-convex shape there, with its case `u > u₃'`
+  `SymplecticGeometry.leafOverR_apply_apply_of_lt`; `SymplecticGeometry.lt_leafOverR`,
   `SymplecticGeometry.lt_leafOverR_of_le`, `SymplecticGeometry.le_leafOverR_of_apply_le`: at a
   height that `ψ u` takes above its corner, the leaf over `R` lies above that corner, so above
   `δ`, and is at least `rₐ` from `ψ u rₐ` on; `SymplecticGeometry.leafOverR_mem_Ioc_and_le_add_div`:
   just past `ψ u rₐ`, for `u > u₃'`, a slope at least `m` of `ψ u` bounds the leaf over `R` by
-  `rₐ + (R - ψ u rₐ) / m`; `SymplecticGeometry.deriv_leafOverR_of_contDiffAt`:
+  `rₐ + (R - ψ u rₐ) / m`;
+  `SymplecticGeometry.add_mul_sub_le_apply_of_le`: from a slope at least `m` on `(rₐ, r₂)`,
+  every radius `r ≥ r₂` is reached at a height at least `ψ u rₐ + m (r₂ - rₐ)`, so
+  (`SymplecticGeometry.apply_apply_eq_of_eq_leafOverR`) a curve `ρ` that is the leaf over `R`
+  from such a height on has `ρ (ψ u r) = r`, as for the leaf `1` past the crossing;
+  `SymplecticGeometry.deriv_leafOverR_of_contDiffAt`:
   its slope `(∂ψ/∂r)⁻¹`, with `ψ u` only `C¹` in `r`. These are stated leaf by leaf, so that
   they hold for the end leaves `u₀` and `u₂` too;
   `SymplecticGeometry.forall_isConvexShapeAt_and_lt_of_mem_union` gives their hypotheses at the
@@ -124,6 +130,15 @@ theorem leafOverR_apply_apply {u r : ℝ}
   exact (StrictMonoOn.of_forall_deriv_pos (convex_Ioi _) fun r' hr' ↦
     (hconv r' hr').deriv_pos).injOn.leftInvOn_invFunOn hr
 
+/-- **`leafOverR` inverts a leaf past `u₃'` above `rₐ`.** For `u > u₃'`, let the leaf `ψ u` be
+an `i`-convex shape at every radius above `rₐ`. Then `leafOverR ψ δ rₐ u₃' u (ψ u r) = r` for
+every `r > rₐ`. -/
+theorem leafOverR_apply_apply_of_lt {u r : ℝ} (hu : u₃' < u)
+    (hconv : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r') (hr : rₐ < r) :
+    leafOverR ψ δ rₐ u₃' u (ψ u r) = r :=
+  leafOverR_apply_apply (fun r' h ↦ hconv r' (by rwa [ite_eq_right hu.not_ge] at h))
+    (by rwa [ite_eq_right hu.not_ge])
+
 /-- At a height `R` that the leaf `ψ u` takes above its corner (`δ` for `u ≤ u₃'`, `rₐ`
 beyond), the leaf over `R` lies above that corner. -/
 theorem lt_leafOverR {u R : ℝ} (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ)) :
@@ -166,9 +181,34 @@ theorem leafOverR_mem_Ioc_and_le_add_div {u m r₂ R : ℝ} (hu : u₃' < u) (hm
     leafOverR ψ δ rₐ u₃' u R ∈ Ioc rₐ r₂ ∧ ψ u (leafOverR ψ δ rₐ u₃' u R) = R ∧
       leafOverR ψ δ rₐ u₃' u R ≤ rₐ + (R - ψ u rₐ) / m := by
   obtain ⟨r, hr, rfl, hle⟩ := exists_mem_Ioc_eq_and_le_add_div hm hc hd hR
-  rw [leafOverR_apply_apply (fun r' h ↦ hconv r' (by rwa [ite_eq_right hu.not_ge] at h))
-    (by rw [ite_eq_right hu.not_ge]; exact hr.1)]
+  rw [leafOverR_apply_apply_of_lt hu hconv hr.1]
   exact ⟨hr, rfl, hle⟩
+
+/-- **The heights of a leaf past a radius `r₂`.** Let the leaf `ψ u` be an `i`-convex shape at
+every radius above `rₐ < r₂`, continuous on `[rₐ, r₂]`, with slope at least `m` on `(rₐ, r₂)`.
+Then `ψ u rₐ + m (r₂ - rₐ) ≤ ψ u r` at every radius `r ≥ r₂`. -/
+theorem add_mul_sub_le_apply_of_le {u m r₂ r : ℝ} (hr₂ : rₐ < r₂)
+    (hconv : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r') (hc : ContinuousOn (ψ u) (Icc rₐ r₂))
+    (hd : ∀ r ∈ Ioo rₐ r₂, m ≤ deriv (ψ u) r) (hr : r₂ ≤ r) :
+    ψ u rₐ + m * (r₂ - rₐ) ≤ ψ u r :=
+  add_mul_sub_le_of_le_deriv_of_monotoneOn hr₂.le hc
+    (fun r' h ↦ (differentiableAt_of_deriv_ne_zero
+      (hconv r' h.1).deriv_pos.ne').differentiableWithinAt) hd
+    ((StrictMonoOn.of_forall_deriv_pos (convex_Ioi rₐ) fun r' h ↦
+      (hconv r' h).deriv_pos).monotoneOn.mono fun _ h ↦ hr₂.trans_le h) hr
+
+/-- **A curve that is the leaf over `R` from a height on, past a radius `r₂`.** For `u > u₃'`,
+let the leaf `ψ u` be an `i`-convex shape at every radius above `rₐ < r₂`, continuous on
+`[rₐ, r₂]`, with slope at least `m` on `(rₐ, r₂)`, and let `ρ` be the leaf over `R` from a
+height `R₀ ≤ ψ u rₐ + m (r₂ - rₐ)` on. Then `ρ (ψ u r) = r` at every radius `r ≥ r₂`. -/
+theorem apply_apply_eq_of_eq_leafOverR {u m r₂ r R₀ : ℝ} {ρ : ℝ → ℝ} (hu : u₃' < u)
+    (hr₂ : rₐ < r₂) (hconv : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r')
+    (hc : ContinuousOn (ψ u) (Icc rₐ r₂)) (hd : ∀ r ∈ Ioo rₐ r₂, m ≤ deriv (ψ u) r)
+    (hR₀ : R₀ ≤ ψ u rₐ + m * (r₂ - rₐ))
+    (hρ : ∀ R, R₀ ≤ R → ρ R = leafOverR ψ δ rₐ u₃' u R) (hr : r₂ ≤ r) :
+    ρ (ψ u r) = r := by
+  rw [hρ _ (hR₀.trans (add_mul_sub_le_apply_of_le hr₂ hconv hc hd hr)),
+    leafOverR_apply_apply_of_lt hu hconv (hr₂.trans_le hr)]
 
 /-- Under the hypotheses of `leafOverR_apply_apply`, `leafOverR ψ δ rₐ u₃' u` inverts `ψ u` on
 a neighbourhood of `r`. -/

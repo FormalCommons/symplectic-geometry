@@ -10,9 +10,6 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Kahler
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.CodimTwo
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
-import TauCeti.Geometry.Symplectic.Manifold.Rescale
 
 /-!
 # A neighbourhood of a divisor modelled on `L(ε)`
@@ -38,15 +35,15 @@ for a ball around that point, with `l` free.
 
 ## Proof
 
-The codimension-two symplectic neighbourhood theorem
-`HasSymplecticTangentImages.exists_symplectomorphism_opens_of_finrank_eq_two`
+The codimension-two symplectic neighbourhood theorem onto a model neighbourhood,
+`HasSymplecticTangentImages.exists_partialDiffeomorph_of_finrank_eq_two`
 (`Geometry/Symplectic/Neighborhood/CodimTwo.lean`), which rescales `Φ` to preserve the normal
 forms, applies to `f` and the real zero section `zeroSectionRealEmbedding n`, with the identity
 of `ℙ ℂ (Fin (n + 1) → ℂ)`: both pull their forms back to `l² ω_FS` (for the zero section by
-`mpullback_zeroSectionRealEmbedding_blowupForm`, `Blowup/ZeroSection.lean`). It gives a
-symplectomorphism between open sets `U₀ ⊆ M` and `U₁ ⊆ BlowupModel n` with `U₁` containing the
-exceptional divisor. By compactness of the divisor, `U₁` contains some `openNbhd n ε`
-(`exists_openNbhd_subset`), and the symplectomorphism is restricted to its preimage.
+`mpullback_zeroSectionRealEmbedding_blowupForm`, `Blowup/ZeroSection.lean`). The neighbourhood
+basis it takes is that of the sets `openNbhd n ε` around the exceptional divisor, the image of
+the zero section (`hasBasis_nhdsSet_exceptionalDivisor`, which holds by compactness of the
+divisor).
 
 ## References
 
@@ -113,42 +110,20 @@ theorem exists_symplectomorphism_blowupModel [FiniteDimensional ℝ E] {σ : Smo
     rw [← finrank_normalSpace_zeroSectionRealEmbedding n hn q, ← (Φ q).toLinearEquiv.finrank_eq,
       Manifold.IsImmersion.finrank_normalSpace, hP₀]
     rfl
-  obtain ⟨c, -, -, -, U₀, U₁, ψ, hψ, hψσ⟩ :=
-    h₀.exists_symplectomorphism_opens_of_finrank_eq_two hσ (isSymplectic_blowupForm hl) h₁
+  -- The sets `L(ε)` form a basis of open neighbourhoods of the exceptional divisor, the image of
+  -- the zero section.
+  have hs : (𝓝ˢ (range (zeroSectionRealEmbedding n))).HasBasis (0 < ·) (openNbhd n) := by
+    rw [coe_zeroSectionRealEmbedding, ← exceptionalDivisor_eq_range]
+    exact hasBasis_nhdsSet_exceptionalDivisor
+  obtain ⟨_, -, -, -, ε, hε, Ψ, hΨ, hfΨ, hΨσ⟩ :=
+    h₀.exists_partialDiffeomorph_of_finrank_eq_two hσ (isSymplectic_blowupForm hl) h₁
       (Diffeomorph.refl _ _ _) (by
         rw [mpullback_zeroSectionRealEmbedding_blowupForm, hf]
         exact SmoothForm.mpullback_eq_self_of_eq_id _ rfl _)
-      hn hP₀ hP₁ h2 Φ hΦ hΦσ
-  obtain ⟨q₀⟩ := (inferInstance : Nonempty (ℙ ℂ (Fin (n + 1) → ℂ)))
-  have hU₀ : Nonempty U₀ := ⟨⟨f q₀, (hψ q₀).1⟩⟩
-  have hU₁ : Nonempty U₁ := ⟨ψ ⟨f q₀, (hψ q₀).1⟩⟩
-  -- `U₁` is an open set containing the exceptional divisor, so it contains some `L(ε)`.
-  obtain ⟨ε, hε, hεU⟩ := exists_openNbhd_subset (n := n) (U := U₁) <|
-    U₁.isOpen.mem_nhdsSet.2 fun p hp ↦ by
-      rw [exceptionalDivisor_eq_range] at hp
-      obtain ⟨q, rfl⟩ := hp
-      obtain ⟨h, hq, -⟩ := hψ q
-      simpa [hq] using (ψ ⟨f q, h⟩).property
-  let Φ₀ := ψ.toPartialDiffeomorph.liftOpens hU₀ hU₁
-  have hs : IsOpen (Φ₀.source ∩ Φ₀ ⁻¹' openNbhd n ε) :=
-    Φ₀.toOpenPartialHomeomorph.isOpen_inter_preimage (isOpen_openNbhd ε)
-  refine ⟨ε, hε, Φ₀.restrOpen _ hs, ?_, fun q ↦ ?_, ?_⟩
-  · refine Φ₀.restrOpen_target_eq_of_subset (fun y hy ↦ ?_) hs
-    rw [ψ.toPartialDiffeomorph_liftOpens_target]
-    exact hεU hy
-  · obtain ⟨h, hq, -⟩ := hψ q
-    have hΦ₀ : Φ₀ (f q) = zeroSection q := by
-      have := PartialDiffeomorph.liftOpens_apply_coe ψ.toPartialDiffeomorph hU₀ hU₁ ⟨f q, h⟩
-      simpa [hq] using this
-    have hsrc : f q ∈ Φ₀.source := by
-      rw [ψ.toPartialDiffeomorph_liftOpens_source]
-      exact h
-    rw [PartialDiffeomorph.restrOpen_source, PartialDiffeomorph.coe_restrOpen]
-    refine ⟨⟨hsrc, hsrc, ?_⟩, hΦ₀⟩
-    rw [mem_preimage, hΦ₀]
-    exact zeroSection_mem_openNbhd hε q
-  · exact Φ₀.isSymplecticMapOn_restrOpen
-      (ψ.isSymplecticMapOn_toPartialDiffeomorph_liftOpens hU₀ hU₁ hψσ) hs
+      hn hP₀ hP₁ h2 Φ hΦ hΦσ hs fun ε _ ↦ isOpen_openNbhd ε
+  refine ⟨ε, hε, Ψ, hΨ, fun q ↦ ?_, hΨσ⟩
+  obtain ⟨hq, hΨq, -⟩ := hfΨ q
+  exact ⟨hq, by simpa using hΨq⟩
 
 end BlowupModel
 

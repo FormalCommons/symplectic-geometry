@@ -42,7 +42,9 @@ pullback is the restriction of a vector field to `U`.
   near `y` have pullbacks that agree near `x`.
 * `IsLocalDiffeomorph.contMDiffOn_mpullback`: if `f` is a `C^n` local diffeomorphism and `V` is
   `C^m` on a set `t`, with `m + 1 ≤ n`, then the pullback is `C^m` on `f ⁻¹' t`;
-  `IsLocalDiffeomorph.contMDiff_mpullback` is the case of the whole of `N`.
+  `IsLocalDiffeomorph.contMDiff_mpullback` is the case of the whole of `N`. At a single point,
+  `IsLocalDiffeomorphAt.contMDiffAt_mpullback`: if `f` is a local diffeomorphism at `x` and `V`
+  is `C^m` at `f x`, then the pullback is `C^m` at `x`.
 * `IsLocalDiffeomorphAt.contMDiffAt_of_eventually_mfderiv_apply_eq`: conversely, a vector field
   that is, near `x`, the image under the differential of a local diffeomorphism `f` of a field
   that is `C^m` at `x`, is `C^m` at `f x`; near `f x` it is the pullback of that field along a
@@ -68,10 +70,12 @@ The first item has the proof of Tau Ceti's `Diffeomorph.mfderiv_apply_mpullback`
 `TauCeti.IsLocalRiemannianIsometry.mfderiv_apply_mpullback`, which state it for a global
 diffeomorphism and for a local Riemannian isometry, and `VectorField.mpullback_apply_eq_iff`
 has the proof of Tau Ceti's `TauCeti.IsLocalRiemannianIsometry.mpullback_apply_eq_iff`.
-`IsLocalDiffeomorph.contMDiffOn_mpullback` and `IsLocalDiffeomorph.contMDiff_mpullback`
-follow Mathlib's `ContMDiffOn.mpullback_vectorField_preimage` and
-`ContMDiff.mpullback_vectorField`, with the invertibility of the
-differential given by `IsLocalDiffeomorph.isInvertible_mfderiv`. The last is Mathlib's
+`IsLocalDiffeomorph.contMDiffOn_mpullback`, `IsLocalDiffeomorph.contMDiff_mpullback` and
+`IsLocalDiffeomorphAt.contMDiffAt_mpullback` follow Mathlib's
+`ContMDiffOn.mpullback_vectorField_preimage`, `ContMDiff.mpullback_vectorField` and
+`ContMDiffAt.mpullback_vectorField_preimage`, with the invertibility of the differential
+given by `IsLocalDiffeomorph.isInvertible_mfderiv` and
+`IsLocalDiffeomorphAt.isInvertible_mfderiv`. The last is Mathlib's
 `IsMIntegralCurveOn.map_of_mfderiv_eq` in one direction and Tau Ceti's
 `IsLocalDiffeomorph.isMIntegralCurveOn_of_comp` in the other.
 
@@ -189,6 +193,16 @@ theorem IsLocalDiffeomorph.contMDiff_mpullback [CompleteSpace E] [IsManifold I 1
     (hV : ContMDiff J J.tangent m (T% V)) (hmn : m + 1 ≤ n) :
     ContMDiff I I.tangent m (T% (VectorField.mpullback I J f V)) :=
   hV.mpullback_vectorField hf.contMDiff
+    (hf.isInvertible_mfderiv (ne_bot_of_le_ne_bot (by simp) hmn)) hmn
+
+/-- The pullback of a vector field `V` that is `C^m` at `f x`, along a map `f` that is a `C^n`
+local diffeomorphism at `x`, with `m + 1 ≤ n`, is `C^m` at `x`. -/
+theorem IsLocalDiffeomorphAt.contMDiffAt_mpullback [CompleteSpace E] [IsManifold I 1 M]
+    [IsManifold J 1 N] {x : M} (hf : IsLocalDiffeomorphAt I J n f x)
+    {V : Π y : N, TangentSpace J y} (hV : ContMDiffAt J J.tangent m (T% V) (f x))
+    (hmn : m + 1 ≤ n) :
+    ContMDiffAt I I.tangent m (T% (VectorField.mpullback I J f V)) x :=
+  hV.mpullback_vectorField_preimage hf.contMDiffAt
     (hf.isInvertible_mfderiv (ne_bot_of_le_ne_bot (by simp) hmn)) hmn
 
 /-- **Smoothness of a vector field through a local diffeomorphism.** Let `f` be a `C^n` local

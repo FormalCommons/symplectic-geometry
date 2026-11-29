@@ -67,6 +67,7 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   Tau Ceti's `ContDiffAt.conjWirtingerDeriv_apply` and `ContDiffAt.wirtingerDeriv_apply`.
 * `ContDiffAt.conjWirtingerDeriv`: for `g` of class `C^(m+1)` at `x`, the map `y ↦ \bar∂g(y)`
   into the complex-antilinear operators is `C^m` at `x`, not only its values on a fixed vector.
+  `ContDiffAt.wirtingerDeriv` is the same for `y ↦ ∂g(y)`.
 * `ContDiffAt.differentiableAt_conjWirtingerDeriv`,
   `ContDiffAt.fderiv_conjWirtingerDeriv_apply_apply`: for `g` real `C²` at `x`, the map
   `y ↦ \bar∂g(y)` is differentiable at `x`, with derivative
@@ -340,6 +341,17 @@ theorem _root_.ContDiffAt.conjWirtingerDeriv {m n : WithTop ℕ∞} (hg : ContDi
     funext fun y ↦ by simp [conjWirtingerDeriv_eq_complexAntilinearPart]
   rw [h]
   exact ContinuousLinearMap.complexAntilinearPartCLM.contDiff.contDiffAt.comp x
+    (hg.fderiv_right hmn)
+
+/-- The Wirtinger derivative of a map `C^(m+1)` at `x`, as a map into the complex-linear
+operators, is `C^m` at `x`. -/
+theorem _root_.ContDiffAt.wirtingerDeriv {m n : WithTop ℕ∞} (hg : ContDiffAt ℝ n g x)
+    (hmn : m + 1 ≤ n) : ContDiffAt ℝ m (TauCeti.wirtingerDeriv g) x := by
+  have h : TauCeti.wirtingerDeriv g =
+      fun y ↦ ContinuousLinearMap.complexLinearPartCLM (fderiv ℝ g y) :=
+    funext fun y ↦ by simp [wirtingerDeriv_eq_complexLinearPart]
+  rw [h]
+  exact ContinuousLinearMap.complexLinearPartCLM.contDiff.contDiffAt.comp x
     (hg.fderiv_right hmn)
 
 /-- For `g` real `C²` at `x`, the conjugate Wirtinger derivative `y ↦ \bar∂g(y)` is
