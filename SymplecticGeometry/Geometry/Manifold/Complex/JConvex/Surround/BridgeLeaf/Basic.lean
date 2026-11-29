@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.BridgeLeaf.StruweLineShape
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CutoffLeaf
 
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
@@ -480,13 +481,10 @@ theorem bridgeLeaf_sqrt_eq (hδ : 0 < δ) {ℓ η t r : ℝ} {G : ℝ → ℝ} (
   have hℓ : 0 ≤ ℓ := by linarith
   have h5 : √(64 * (ℓ / 4) ^ 2 + ℓ ^ 2) ≤ 3 * ℓ :=
     (sqrt_le_left (by positivity)).2 (by nlinarith)
-  -- `G` is differentiable, hence continuous, on `(δ, ∞)`, since its slope there is positive.
-  have hG : ContinuousOn G (Ici r) := fun x hx ↦
-    (differentiableAt_of_deriv_ne_zero (hGc x (hr.trans_le hx)).deriv_pos.ne').continuousAt
-      |>.continuousWithinAt
+  -- `G` is increasing on `[r, ∞)`, since its slope there is positive.
   have hGr : G r ≤ 3 * ℓ := by
-    have := (strictMonoOn_Ici_of_isConvexShapeAt hG fun x hx ↦ hGc x (hr.trans hx)).monotoneOn
-      self_mem_Ici (mem_Ici.2 h4.le) h4.le
+    have := (StrictMonoOn.of_forall_deriv_pos (convex_Ici r) fun x hx ↦
+      (hGc x (hr.trans_le hx)).deriv_pos).monotoneOn self_mem_Ici (mem_Ici.2 h4.le) h4.le
     rw [hGs _ le_rfl] at this
     linarith
   have hQr : √(64 * r ^ 2 + ℓ ^ 2) ≤ 3 * ℓ :=
