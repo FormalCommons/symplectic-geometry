@@ -164,8 +164,7 @@ theorem IsSymplectic.holonomyFlux_add_sum_wedge (h : hD.IsSymplectic A σ.val)
       (SmoothForm.final_mem_diffeomorphStabilizer
         (hΨ.timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer hD hfp hA hγ h))
       hA.contMDiff_proj hb (fun k t ↦ hΨ.mk_mpullback_eq h hfp hA hL hγ hγ₀ h₀ (hα k) t)
-      (fun k x _ hη₁ _ hη₂ ↦ A.mextDeriv_apply_eq_zero_of_isClosed hA
-        ((SmoothForm.isClosed_iff_mem_closedForms _).2 (hcl k x))
+      (fun k x _ hη₁ _ hη₂ ↦ A.mextDeriv_apply_eq_zero_of_mem_closedForms hA (hcl k x)
         (Fin.forall_fin_two.2 ⟨hη₁, hη₂⟩)) hD',
     QuotientAddGroup.mk_sub]
 
