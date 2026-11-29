@@ -52,6 +52,9 @@ Likewise, a family of linear maps into the tangent spaces along a map `g` into `
 trivializations of `U` and of `M` agree near each point of `U` (Tau Ceti's
 `TauCeti.Manifold.eventually_trivializationAt_tangentSpace_opens_eq`).
 
+A `C^n` vector field on `U` restricts to a `C^n` vector field on every smaller open set
+(`TauCeti.Manifold.contMDiff_tangentBundle_comp_inclusion`).
+
 The proof of `TauCeti.Manifold.contMDiffOn_tangentSpaceOpenEquiv_dite` adapts that of
 `TauCeti.IsContactDistributionFamily.contMDiff_distributionGrayVectorField`, in Tau Ceti's file
 `TauCeti/Geometry/Contact/Gray/Distribution.lean`. Both proofs read the open subset of the
@@ -184,6 +187,24 @@ theorem inTangentCoordinates_subtypeVal_comp_eventuallyEq {U : Opens M} {f : X �
   exact hx _
 
 end InTangentCoordinates
+
+section Inclusion
+
+variable {𝕜 E H M : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I 1 M]
+
+/-- A `C^n` vector field `X` on an open subset `U` restricts to a `C^n` vector field
+`x ↦ X x` on every open `U₀ ≤ U`. -/
+theorem contMDiff_tangentBundle_comp_inclusion {n : ℕ∞ω} {U U₀ : Opens M} (h : U₀ ≤ U)
+    {X : (x : U) → TangentSpace I x} (hX : ContMDiff I I.tangent n (T% X)) :
+    ContMDiff I I.tangent n
+      (fun x : U₀ ↦ (⟨x, X (Opens.inclusion h x)⟩ : TangentBundle I U₀)) := fun x ↦
+  contMDiffAt_tangentBundle_opens_iff.2 <| (contMDiffAt_tangentBundle_opens_iff
+    (g := Opens.inclusion h) (V := fun x : U₀ ↦ X (Opens.inclusion h x))).1
+      ((hX _).comp x (contMDiff_inclusion h x))
+
+end Inclusion
 
 end TauCeti.Manifold
 
