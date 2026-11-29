@@ -131,6 +131,10 @@ the transport in the family and `e'`.
   (`parallelTransportInDiffeomorph_mul_parallelTransportInDiffeomorph`).
 * `TauCeti.IsEhresmannConnection.parallelTransportIn_coordChange`: a change of trivializations
   conjugates the reading by the coordinate changes.
+* `TauCeti.IsEhresmannConnection.exists_periodic_parallelTransportIn_eq`: transport along a path
+  `c`, read in trivializations, conjugates the holonomy of a loop `γ` at `c 1` to the holonomy of
+  a periodic loop at `c 0`, which runs along `c`, around `γ` and back
+  (`TauCeti.IsEhresmannConnection.exists_periodic_parallelTransport_eq`).
 
 ## References
 
@@ -903,6 +907,64 @@ theorem parallelTransportIn_coordChange (hn : 1 ≤ n) (hf : ContMDiff I J (n + 
     e₂.fiberInclusionMap_coordChange e hs₂ hs, e₂.fiberInclusionMap_apply hs₂]
   have hy := hD.apply_parallelTransport hn hf hfp hγ (e₂.proj_symm_apply' (x := v) hs₂) t
   rw [← hy, e'.coordChange_apply_snd e₂' (hy ▸ ht), parallelTransportIn_def]
+
+/-- **Holonomy conjugated by a path.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a
+proper `C^(n+1)` map `f : P → B`, `γ` a `C^m` curve in `B`, `n + 1 ≤ m`, with `γ 1 = γ 0`, and
+`c` a `C^m` curve with `c 1 = γ 0`. For trivializations `e` and `e'` whose base sets contain
+`c 0` and `γ 0`, there is a `C^m` curve `δ`, `1`-periodic with `δ 0 = c 0`, such that transport
+along `c` from `0` to `1`, read in `e` and `e'`, takes the holonomy of `δ` read in `e` to the
+holonomy of `γ` read in `e'`: `δ` runs along `c`, around `γ` and back along `c`. -/
+theorem exists_periodic_parallelTransportIn_eq (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+    (hfp : IsProperMap f) {m : ℕ∞} (hnm : n + 1 ≤ m) {c γ : ℝ → B}
+    (hc : ContMDiff 𝓘(ℝ, ℝ) J m c) (hγ : ContMDiff 𝓘(ℝ, ℝ) J m γ) (hγ₁ : γ 1 = γ 0)
+    (hcγ : c 1 = γ 0) {e e' : Trivialization Z f} (he : c 0 ∈ e.baseSet)
+    (he' : γ 0 ∈ e'.baseSet) :
+    ∃ δ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) J m δ ∧ Periodic δ 1 ∧ δ 0 = c 0 ∧
+      ∀ v, hD.parallelTransportIn e e' c 0 1 (hD.parallelTransportIn e e δ 0 1 v) =
+        hD.parallelTransportIn e' e' γ 0 1 (hD.parallelTransportIn e e' c 0 1 v) := by
+  have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
+  have hc' := hc.of_le hnm'
+  have hγ' := hγ.of_le hnm'
+  -- The curve `c` followed by `γ`, both flattened at their ends.
+  set c₁ := c ∘ Real.smoothTransition with hc₁_def
+  set c₂ := γ ∘ Real.smoothTransition with hc₂_def
+  have hc₁ : ContMDiff 𝓘(ℝ, ℝ) J m c₁ := hc.comp Real.smoothTransition.contDiff.contMDiff
+  have hc₂ : ContMDiff 𝓘(ℝ, ℝ) J m c₂ := hγ.comp Real.smoothTransition.contDiff.contMDiff
+  have hy₁ : ∀ t, 1 ≤ t → c₁ t = γ 0 := fun t ht ↦ by
+    rw [hc₁_def, comp_apply, Real.smoothTransition.one_of_one_le ht, hcγ]
+  have hy₂ : ∀ t ≤ 0, c₂ t = γ 0 := fun t ht ↦ by
+    rw [hc₂_def, comp_apply, Real.smoothTransition.zero_of_nonpos ht]
+  have hc₁0 : c₁ 0 = c 0 := by rw [hc₁_def, comp_apply, Real.smoothTransition.zero]
+  have hcc0 : curveConcat c₁ c₂ 0 = c 0 := by
+    rw [curveConcat_of_le (by norm_num), mul_zero, hc₁0]
+  have hcc1 : curveConcat c₁ c₂ 1 = c 1 := by
+    rw [curveConcat_of_lt (by norm_num), hc₂_def, comp_apply,
+      show (3 * 1 - 2 : ℝ) = 1 by norm_num, Real.smoothTransition.one, hγ₁, hcγ]
+  -- The loop `δ`: along `c`, around `γ`, and back along `c`.
+  obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ := hD.exists_periodic_parallelTransport_eq hn hf hfp hnm
+    (hc₁.curveConcat hc₂ hy₁ hy₂) hc hcc0 hcc1
+  refine ⟨δ, hδ, hδp, hδ0.trans hcc0, fun v ↦ ?_⟩
+  set x := e.toOpenPartialHomeomorph.symm (c 0, v) with hx_def
+  have hx : f x = c 0 := e.proj_symm_apply' he
+  set y := hD.parallelTransport c 0 1 x
+  have hy : f y = γ 0 := (hD.apply_parallelTransport hn hf hfp hc' hx 1).trans hcγ
+  have hz : f (hD.parallelTransport γ 0 1 y) = c 1 :=
+    (hD.apply_parallelTransport hn hf hfp hγ' hy 1).trans (hγ₁.trans hcγ.symm)
+  set z := hD.parallelTransport c 1 0 (hD.parallelTransport γ 0 1 y)
+  have hz0 : f z = c 0 := hD.apply_parallelTransport hn hf hfp hc' hz 0
+  -- Transport along `δ` is transport along `c`, then along `γ`, then back along `c`.
+  have hδx : hD.parallelTransport δ 0 1 x = z := by
+    rw [hδT x (hx.trans hcc0.symm), hD.parallelTransport_curveConcat hn hf hfp
+      (hc₁.of_le hnm') (hc₂.of_le hnm') hy₁ hy₂ (hx.trans hc₁0.symm),
+      hD.parallelTransport_comp_smoothTransition hn hf hfp hc',
+      hD.parallelTransport_comp_smoothTransition hn hf hfp hγ']
+  have h₁ : e.toOpenPartialHomeomorph.symm (c 0, (e z).2) = z := by
+    rw [← hz0]; exact e.symm_apply_mk_proj (e.mem_source.2 (hz0 ▸ he))
+  have h₂ : e'.toOpenPartialHomeomorph.symm (γ 0, (e' y).2) = y := by
+    rw [← hy]; exact e'.symm_apply_mk_proj (e'.mem_source.2 (hy ▸ he'))
+  rw [parallelTransportIn_def, parallelTransportIn_def, hδ0, hcc0, ← hx_def, hδx, h₁,
+    hD.parallelTransport_parallelTransport hn hf hfp hc' hz, parallelTransport_self,
+    parallelTransportIn_def, parallelTransportIn_def, ← hx_def, h₂]
 
 end Trivialization
 

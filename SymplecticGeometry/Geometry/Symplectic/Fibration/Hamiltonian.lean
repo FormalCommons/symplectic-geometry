@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
+import TauCeti.Geometry.Manifold.SmoothApprox.Basic
+import TauCeti.Geometry.Manifold.Topology
 
 /-!
 # Hamiltonian connections and Hamiltonian fibrations
@@ -34,6 +36,11 @@ fibration* when it admits a smooth Hamiltonian connection.
   Hamiltonian group.
 * `TauCeti.IsEhresmannConnection.IsHamiltonian.hasHamiltonianDiscHolonomy`: a Hamiltonian
   connection has Hamiltonian holonomy around discs.
+* `TauCeti.IsEhresmannConnection.IsHamiltonian.of_forall_loop_at`: over a connected base, a
+  symplectic connection is Hamiltonian as soon as its holonomy around the smooth loops at one
+  point, read in one chart there, is Hamiltonian: transport along a path to that point
+  conjugates the holonomy of any other loop to the holonomy of a loop at it, by a diffeomorphism
+  that preserves `σ`.
 * `TauCeti.IsEhresmannConnection.IsHamiltonian.isHamiltonianFibration`: an atlas with a smooth
   Hamiltonian connection is a Hamiltonian fibration.
 
@@ -131,6 +138,42 @@ theorem hasHamiltonianDiscHolonomy (h : hD.IsHamiltonian A σ) :
     hD.HasHamiltonianDiscHolonomy A σ :=
   (hasHamiltonianDiscHolonomy_def hD A σ).2 fun _ hγ _ hb ↦
     h.exists_mem_hamiltonianGroup hγ.contMDiff hγ.periodic hb
+
+/-- **Loops at one point suffice.** Let `D` be a smooth symplectic Ehresmann connection on a
+proper map `proj` with a smooth atlas `A`, over a connected base `B`, and `b₀ : B`. If the
+holonomy of every smooth `1`-periodic loop `γ` with `γ 0 = b₀`, read in the chart `A.trivAt b₀`,
+is a Hamiltonian diffeomorphism of `σ`, then `D` is Hamiltonian. -/
+theorem of_forall_loop_at [PreconnectedSpace B] {hD : IsEhresmannConnection IM IB ∞ proj D}
+    (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) (hS : hD.IsSymplectic A σ) (b₀ : B)
+    (h : ∀ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ → Periodic γ 1 → γ 0 = b₀ →
+      ∃ φ ∈ SmoothForm.hamiltonianGroup σ,
+        ⇑φ = hD.parallelTransportIn (A.trivAt b₀) (A.trivAt b₀) γ 0 1) :
+    hD.IsHamiltonian A σ := by
+  refine ⟨hS, fun γ hγ hγp b hb ↦ ?_⟩
+  -- A smooth path `p` from `b₀` to `γ 0`.
+  have : Nonempty B := ⟨b₀⟩
+  have : PathConnectedSpace B := IB.pathConnectedSpace B
+  obtain ⟨p, -, hp⟩ := (PathConnectedSpace.somePath b₀ (γ 0)).exists_homotopic_contMDiff_extend
+    (J := IB) ⊤
+  have hb₀ : p.extend 0 ∈ (A.trivAt b₀).baseSet := by
+    rw [p.extend_zero]; exact A.mem_baseSet_trivAt b₀
+  have hb₁ : p.extend 1 ∈ (A.trivAt b).baseSet := by rwa [p.extend_one]
+  -- The loop `δ` at `b₀` whose holonomy is conjugate to that of `γ`.
+  obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ := hD.exists_periodic_parallelTransportIn_eq le_top
+    (hA.contMDiff_proj.of_le (by simp)) hfp le_top hp hγ hγp.eq p.extend_one hb₀ hb
+  obtain ⟨φ, hφ, hφe⟩ := h δ hδ hδp (hδ0.trans p.extend_zero)
+  -- Transport along `p`, read in `A.trivAt b₀` and `A.trivAt b`, preserves `σ`.
+  set P := hD.parallelTransportInDiffeomorph (A.trivAt b₀) (A.trivAt b) p.extend 0 1 le_top
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hp.of_le (by simp)) (hA.contMDiffOn_trivAt b₀)
+    (hA.contMDiffOn_trivAt_symm b₀) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
+    hb₀ hb₁ with hP_def
+  have hPS : P ∈ SmoothForm.diffeomorphStabilizer σ :=
+    hS.parallelTransportInDiffeomorph_mem_diffeomorphStabilizer hfp hA hp hb₀ hb₁
+  refine ⟨P * φ * P⁻¹, SmoothForm.mul_mul_inv_mem_hamiltonianGroup hPS hφ, funext fun u ↦ ?_⟩
+  have hP : ∀ w, P w = hD.parallelTransportIn (A.trivAt b₀) (A.trivAt b) p.extend 0 1 w :=
+    fun w ↦ by rw [hP_def, coe_parallelTransportInDiffeomorph]
+  rw [Diffeomorph.coe_mul, Diffeomorph.coe_mul, comp_apply, comp_apply, hφe, hP, hδT, ← hP,
+    Diffeomorph.coe_inv, P.apply_symm_apply]
 
 end IsHamiltonian
 
