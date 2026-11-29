@@ -11,7 +11,6 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
-import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
 
 /-!
 # The Gaussian `(1,0)`-derivative
@@ -37,11 +36,9 @@ Lemma 14 controls [Giroux2017, Section B].
 * `SymplecticGeometry.fderiv_gaussianDel_apply`: for `f` of class `C²` at `z`, the `i`-th
   component of the real derivative of `gaussianDel c f` at `z`, in the direction `v`, is
   `D(∂f/∂z_i)(z) v - c (v̄_i f(z) + z̄_i Df(z) v)`.
-* `SymplecticGeometry.gaussianConnectionForm_complexToRealEuclideanIsometry`: read through the
-  isometry `e = TauCeti.complexToRealEuclideanIsometry ι`, the connection form of the Gaussian is
-  `v ↦ -⟪u, v⟫ / 2`, with the Hermitian product of `ℂⁿ`.
 * `SymplecticGeometry.modelDel_mul_gaussian_complexToRealEuclideanIsometry_single`: for the
-  Gaussian `G`, the model `∂` of `q G` at `e u` on the vector `e (EuclideanSpace.single i 1)` is
+  Gaussian `G` and `e = TauCeti.complexToRealEuclideanIsometry ι`, the model `∂` of `q G` at
+  `e u` on the vector `e (EuclideanSpace.single i 1)` is
   `G (e u)` times the `i`-th component of `gaussianDel (1 / 2) (q ∘ e) u`. It combines
   `SymplecticGeometry.modelDel_mul_gaussian` with
   `SymplecticGeometry.wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`.
@@ -162,22 +159,6 @@ theorem fderiv_gaussianDel_apply (c : ℝ) {f : EuclideanSpace ℂ σ → ℂ} {
 /-! ### The Gaussian of the frame -/
 
 variable {ι : Type*} [Fintype ι]
-
-/-- Read through the isometry `e = complexToRealEuclideanIsometry ι`, the connection form of the
-Gaussian is minus half the Hermitian product: `μ (e u) (e v) = -⟪u, v⟫ / 2`, for
-`μ = gaussianConnectionForm`. -/
-theorem gaussianConnectionForm_complexToRealEuclideanIsometry (u v : EuclideanSpace ℂ ι) :
-    gaussianConnectionForm (complexToRealEuclideanIsometry ι u)
-        (complexToRealEuclideanIsometry ι v) = -2⁻¹ * inner ℂ u v := by
-  rw [gaussianConnectionForm_apply, stdForm_apply_eq_inner,
-    stdComplexStructure_complexToRealEuclideanIsometry, LinearIsometryEquiv.inner_map_map,
-    LinearIsometryEquiv.inner_map_map, EuclideanSpace.real_inner_eq_re_inner,
-    EuclideanSpace.real_inner_eq_re_inner,
-    inner_smul_left]
-  conv_rhs => rw [← Complex.re_add_im (inner ℂ u v)]
-  simp only [Complex.conj_I, neg_mul, Complex.neg_re, Complex.mul_re, Complex.I_re,
-    Complex.I_im, zero_mul, one_mul, zero_sub, neg_neg]
-  ring
 
 /-- **The model `∂` of a product with the Gaussian, in complex coordinates.** For
 `e = complexToRealEuclideanIsometry ι`, `G = exp (-‖·‖ ^ 2 / 4)` and `q` differentiable at
