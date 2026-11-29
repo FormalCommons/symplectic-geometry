@@ -145,13 +145,11 @@ theorem IsSymplecticTrivializationAlong.transgressionForm_loopConcat {Θ : B × 
   · filter_upwards [(isOpen_Ioo.prod isOpen_univ).mem_nhds (mk_mem_prod ht (mem_univ v))]
       with p hp
     simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, id_eq]
-    rw [loopConcat_def, loopwiseTrans_of_lt _ _ hp.1.1 hp.1.2]
-    rfl
+    rw [loopConcat_of_lt _ _ hp.1.1 hp.1.2]
   · filter_upwards [(isOpen_Ioo.prod isOpen_univ).mem_nhds (mk_mem_prod ht (mem_univ v))]
       with p hp
     simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, id_eq]
-    rw [loopConcat_def, loopwiseTrans_of_le _ _ hp.1.1.le hp.1.2.le]
-    rfl
+    rw [loopConcat_of_le _ _ hp.1.1.le hp.1.2.le]
 
 /-- **The loop transgression is additive under loop concatenation.** With the trivializations of
 `IsSymplecticTrivializationAlong.transgressionForm_loopConcat`, the loop transgression
