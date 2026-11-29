@@ -69,6 +69,8 @@ whose added wedge pulls back to zero on every fibre too.
 * `TauCeti.MapFiber.Atlas.RestrictsTo.apply_eq_mpullback_snd_trivAt`: on vertical vectors, a form
   that restricts to `σ` along a smooth atlas is the pull-back of `σ` by the fibre coordinate of
   any chart over the point.
+* `TauCeti.MapFiber.Atlas.mextDeriv_apply_eq_zero_of_isClosed`: a form whose pull-back to the
+  fibre through a point is closed has exterior derivative zero there on tuples of vertical vectors.
 * `TauCeti.MapFiber.Atlas.RestrictsTo.mextDeriv_apply_eq_zero`: a form that restricts to a closed
   form along a smooth atlas has exterior derivative zero on tuples of vertical vectors.
 * `TauCeti.MapFiber.Atlas.RestrictsTo.isClosed`: a form on `F` to which a closed form restricts
@@ -375,6 +377,25 @@ theorem RestrictsTo.apply_eq_mpullback_snd_trivAt (hA : A.IsContMDiff ∞ IB IF 
     ((restrictsTo_iff.1 hτ b _ hx).trans
       ((A.trivAt b).mpullback_fiberInclusionMap_mpullback_snd he hx σ.val).symm) hu
 
+/-- **Forms closed on a fibre are closed on vertical vectors.** Let `A` be a smooth atlas and `x`
+a point of `M`. If the smooth pull-back of a form `α` along the fibre inclusion of the chart
+`A.trivAt (proj x)` over `proj x` is closed, then the exterior derivative of `α` at `x` vanishes
+on every tuple of vertical vectors. -/
+theorem mextDeriv_apply_eq_zero_of_isClosed [IsManifold IF 2 F] [IsManifold IM 2 M]
+    (hA : A.IsContMDiff ∞ IB IF IM) {α : SmoothForm IM M ℝ k} {x : M}
+    (hα : (SmoothForm.mpullback _ ((A.trivAt (proj x)).contMDiff_fiberInclusionMap
+      (hA.contMDiffOn_trivAt_symm _) (A.mem_baseSet_trivAt (proj x))) α).IsClosed)
+    {u : Fin (k + 1) → TangentSpace IM x} (hu : ∀ i, u i ∈ (mfderiv IM IB proj x).ker) :
+    TauCeti.mextDeriv α.val x u = 0 :=
+  (A.trivAt (proj x)).mextDeriv_apply_eq_zero_of_mextDeriv_mpullback
+    (hA.mdifferentiable_trivAt (by simp) _) ((hA.contMDiffOn_trivAt_symm _).of_le (by simp))
+    ((isSmoothBundleForm_def 1 _).2 (α.isSmoothForm.of_le (by simp)).contMDiff)
+    (A.mem_baseSet_trivAt (proj x))
+    (by
+      rw [← SmoothForm.coe_mpullback _ ((A.trivAt (proj x)).contMDiff_fiberInclusionMap
+        (hA.contMDiffOn_trivAt_symm _) _)]
+      exact (SmoothForm.isClosed_def _).1 hα) hu
+
 /-- **Forms restricting to a closed form are closed on vertical vectors.** If `τ` restricts to a
 closed form `σ` along a smooth atlas, then at every point the exterior derivative of `τ` vanishes
 on every tuple of vertical vectors: its pull-back to each fibre is the derivative of `σ`. -/
@@ -382,11 +403,7 @@ theorem RestrictsTo.mextDeriv_apply_eq_zero [IsManifold IF 2 F] [IsManifold IM 2
     (hA : A.IsContMDiff ∞ IB IF IM) (hτ : A.RestrictsTo σ τ) (hσ : σ.IsClosed) {x : M}
     {u : Fin (k + 1) → TangentSpace IM x} (hu : ∀ i, u i ∈ (mfderiv IM IB proj x).ker) :
     TauCeti.mextDeriv τ.val x u = 0 :=
-  (A.trivAt (proj x)).mextDeriv_apply_eq_zero_of_mextDeriv_mpullback
-    (hA.mdifferentiable_trivAt (by simp) _) ((hA.contMDiffOn_trivAt_symm _).of_le (by simp))
-    ((isSmoothBundleForm_def 1 _).2 (τ.isSmoothForm.of_le (by simp)).contMDiff)
-    (A.mem_baseSet_trivAt (proj x))
-    (by rw [hτ _ _ (A.mem_baseSet_trivAt (proj x)), (SmoothForm.isClosed_def σ).1 hσ]) hu
+  mextDeriv_apply_eq_zero_of_isClosed hA ((hτ.mpullback_fiberInclusionMap_eq hA _).symm ▸ hσ) hu
 
 /-- **The fibre form of a closed form is closed.** If a closed form `τ` restricts to `σ` along a
 smooth atlas over a nonempty base, then `σ` is closed: it is the pull-back of `τ` along a smooth

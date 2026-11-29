@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.FamilyPrimitive
 import SymplecticGeometry.AlgebraicTopology.Singular.ChainsDesc
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Naturality
+import TauCeti.Geometry.Manifold.DeRham.PrescribedPeriods
 
 /-!
 # Periods of smooth families of closed one-forms
@@ -61,6 +62,9 @@ classes then follow as before, the periods along the simplices being continuous 
   homotopic to its start, so they pull a closed one-form back to forms with the same periods.
 * `TauCeti.homologyPeriodHom_mpullback_loopClass`: the period of a pullback `f^* θ` on the class
   of a `C¹` loop `c` is the line integral of `θ` along `f ∘ c`.
+* `TauCeti.exists_closedForms_sum_homologyPeriodHom_smul`: on a path-connected σ-compact manifold,
+  a homomorphism from `H₁(M; ℤ)` to a real vector space with a finite basis `c` is
+  `z ↦ ∑ k, (∫_z b k) • c k` for some closed one-forms `b k`.
 
 ## References
 
@@ -146,6 +150,31 @@ theorem homologyPeriodHom_mpullback_loopClass {E' H' : Type*} [NormedAddCommGrou
   refine pathClassIntegral_mk_eq_pathIntegral hθ hcl
     ((hf.of_le (by norm_num)).comp hc) fun t ↦ ?_
   simp [hγ]
+
+section Prescribed
+
+variable [SigmaCompactSpace M] [PathConnectedSpace M]
+
+/-- **Closed one-forms with prescribed vector-valued periods.** On a path-connected σ-compact
+manifold `M`, let `c` be a finite basis of a real vector space `V`. Every homomorphism
+`g : H₁(M; ℤ) → V` is `z ↦ ∑ k, (∫_z b k) • c k` for some closed one-forms `b k` on `M`. -/
+theorem exists_closedForms_sum_homologyPeriodHom_smul {V : Type*} [AddCommGroup V] [Module ℝ V]
+    {ι : Type*} [Fintype ι] (c : Module.Basis ι ℝ V)
+    (g : ((singularChains ℤ).obj (.of M)).homology 1 →+ V) :
+    ∃ b : ι → closedForms I M 1, ∀ z,
+      g z = ∑ k, homologyPeriodHom ((b k).val : RoughForm I M ℝ 1) z • c k := by
+  have hb (k : ι) : ∃ b : closedForms I M 1,
+      homologyPeriodHom (b.val : RoughForm I M ℝ 1) = (c.coord k).toAddMonoidHom.comp g := by
+    obtain ⟨a, ha⟩ := deRhamCohomology.homologyPeriod_surjective (I := I)
+      ((c.coord k).toAddMonoidHom.comp g)
+    obtain ⟨b, rfl⟩ := deRhamCohomology.mk_surjective I 1 a
+    exact ⟨b, by rwa [deRhamCohomology.homologyPeriod_mk] at ha⟩
+  choose b hb using hb
+  refine ⟨b, fun z ↦ ?_⟩
+  simp only [hb, AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe, Module.Basis.coord_apply]
+  exact (c.sum_repr (g z)).symm
+
+end Prescribed
 
 end TauCeti
 
