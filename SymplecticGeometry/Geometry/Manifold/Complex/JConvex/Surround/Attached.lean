@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Topology.MetricSpace.Tube
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
@@ -195,10 +196,7 @@ theorem exists_lt_forall_neg [FiniteDimensional ℝ F] (h : IsJOrthogonallyAttac
   have hderiv (t : ℝ) : HasDerivAt (g ∘ fun s : ℝ ↦ s • x) (fderiv ℝ g (t • x) x) t := by
     simpa using (hgd (t • x)).hasFDerivAt.comp_hasDerivAt t ((hasDerivAt_id t).smul_const x)
   have hanti : StrictAntiOn (g ∘ fun s : ℝ ↦ s • x) (Icc 1 ‖y‖) := by
-    refine strictAntiOn_of_deriv_neg (convex_Icc _ _)
-      (fun t _ ↦ (hderiv t).continuousAt.continuousWithinAt) fun t ht ↦ ?_
-    rw [interior_Icc] at ht
-    rw [(hderiv t).deriv]
+    refine .of_forall_hasDerivAt_neg (convex_Icc _ _) fun t ht ↦ ⟨_, ?_, hderiv t⟩
     have hmem : (x, t) ∈ sphere (0 : F) 1 ×ˢ ball 1 δ := by
       refine ⟨by simpa using hx, ?_⟩
       rw [Real.ball_eq_Ioo]

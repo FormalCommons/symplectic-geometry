@@ -14,6 +14,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Geometry.Manifold.LocalDiffeomorph
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Defs
 import SymplecticGeometry.Analysis.Complex.QuadraticLeviForm
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
@@ -540,9 +541,7 @@ private theorem isLocalDiffeomorph_radialMapShell :
 
 private theorem bijective_radialMapShell :
     Function.Bijective (radialMapShell (ι := ι) hs hh hd) := by
-  have hmono : StrictMonoOn h (Ioi 0) :=
-    strictMonoOn_of_deriv_pos (convex_Ioi 0) hs.continuousOn
-      fun t ht ↦ hd t (interior_subset ht)
+  have hmono : StrictMonoOn h (Ioi 0) := .of_forall_deriv_pos (convex_Ioi 0) hd
   refine ⟨fun z z' hzz' ↦ ?_, fun w ↦ ?_⟩
   · have hzz : radialScale h (z : ι → ℂ) = radialScale h z' := congrArg Subtype.val hzz'
     have hz := norm_sq_complexToRealEuclidean_pos z

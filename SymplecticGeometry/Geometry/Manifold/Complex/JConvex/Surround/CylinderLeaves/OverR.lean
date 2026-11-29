@@ -78,8 +78,7 @@ theorem contDiffOn_and_strictMonoOn_apply_right
     (hpos : ∀ x ∈ Icc u₀ u₂ ×ˢ Ici r₁, 0 < deriv (fun u' ↦ ψ u' x.2) x.1) (hrₐ : r₁ ≤ rₐ) :
     ContDiffOn ℝ ∞ (fun u ↦ ψ u rₐ) (Icc u₀ u₂) ∧ StrictMonoOn (fun u ↦ ψ u rₐ) (Icc u₀ u₂) :=
   have hs := hψ.uncurry_right rₐ (mem_Ici.2 hrₐ)
-  ⟨hs, strictMonoOn_of_deriv_pos (convex_Icc u₀ u₂) hs.continuousOn
-    fun u hu ↦ hpos (u, rₐ) ⟨interior_subset hu, mem_Ici.2 hrₐ⟩⟩
+  ⟨hs, .of_forall_deriv_pos (convex_Icc u₀ u₂) fun u hu ↦ hpos (u, rₐ) ⟨hu, mem_Ici.2 hrₐ⟩⟩
 
 /-! ### The leaves as curves over `R` -/
 
