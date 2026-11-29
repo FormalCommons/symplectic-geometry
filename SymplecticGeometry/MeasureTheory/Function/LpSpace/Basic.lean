@@ -39,8 +39,7 @@ theorem norm_le_sum_norm_compLp (P : ι → F →L[𝕜] G) (Q : ι → G →L[�
     rw [hs]
     simp only [hQx, hPx, hPQ]
   calc ‖f‖ = ‖∑ i, (Q i).compLp ((P i).compLp f)‖ := congrArg _ hf
-    _ ≤ ∑ i, ‖(Q i).compLp ((P i).compLp f)‖ := norm_sum_le _ _
-    _ ≤ ∑ i, ‖(P i).compLp f‖ := Finset.sum_le_sum fun i _ =>
+    _ ≤ ∑ i, ‖(P i).compLp f‖ := norm_sum_le_of_le _ fun i _ =>
         ((Q i).norm_compLp_le _).trans (mul_le_of_le_one_left (norm_nonneg _) (hQ i))
 
 end MeasureTheory.Lp
