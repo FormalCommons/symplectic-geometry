@@ -34,13 +34,15 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `ContinuousLinearMap.wirtingerDeriv_comp_left`: `∂(L ∘ g) = L ∘ ∂g` for a continuous
   complex-linear `L`, the analogue of Tau Ceti's `ContinuousLinearMap.conjWirtingerDeriv_comp_left`
   and derived from `TauCeti.wirtingerDeriv_comp` as that one is from Tau Ceti's chain rule.
+* `TauCeti.proj_comp_conjWirtingerDeriv`, `TauCeti.proj_comp_wirtingerDeriv`: for a map `F` into
+  `EuclideanSpace ℂ ι`, coordinate `i` of `\bar∂F` (of `∂F`) is `\bar∂` (`∂`) of the coordinate
+  function `fun y ↦ F y i`.
+  `TauCeti.conjWirtingerDeriv_euclidean_apply` and `TauCeti.wirtingerDeriv_euclidean_apply` are
+  the same identities applied to a vector.
 * `TauCeti.wirtingerDeriv_sub_const_sub_sum_mul`: on `EuclideanSpace ℂ σ`, subtracting an affine
   function `c + Σ_j a_j z_j` subtracts `Σ_j a_j dz_j` from `∂f`.
 * `TauCeti.proj_comp_wirtingerDeriv_sub_const_sub_sum_mul`: the same for a map into
   `EuclideanSpace ℂ ι`, row by row.
-* `TauCeti.conjWirtingerDeriv_euclidean_apply`: for a map into `EuclideanSpace ℂ ι`, the
-  coordinates of `\bar∂F` are the `\bar∂` of the coordinates of `F`;
-  `TauCeti.wirtingerDeriv_euclidean_apply` is the same for `∂`.
 * `TauCeti.fderiv_conjWirtingerDeriv_euclidean_apply`: for a `C²` map into
   `EuclideanSpace ℂ ι`, the coordinates of the derivative of `\bar∂F` in a fixed direction are
   the derivatives of the `\bar∂` of the coordinates of `F` in that direction.
@@ -99,6 +101,35 @@ theorem _root_.ContinuousLinearMap.wirtingerDeriv_comp_left {X : Type*} [NormedA
     wirtingerDeriv (fun y ↦ L (g y)) x = L.comp (wirtingerDeriv g x) := by
   rw [← Function.comp_def, wirtingerDeriv_comp L.differentiableAt hg, L.fderiv]
 
+/-- For a map `F` into `EuclideanSpace ℂ ι` that is differentiable at `x`, coordinate `i` of
+`\bar∂F(x)` is `\bar∂F_i(x)`, for the coordinate function `F_i = fun y ↦ F y i`. -/
+theorem proj_comp_conjWirtingerDeriv {ι : Type*} [Fintype ι]
+    {F : V → EuclideanSpace ℂ ι} {x : V} (hF : DifferentiableAt ℝ F x) (i : ι) :
+    (EuclideanSpace.proj i).comp (conjWirtingerDeriv F x) =
+      conjWirtingerDeriv (fun y ↦ F y i) x := by
+  simpa using ((EuclideanSpace.proj (𝕜 := ℂ) i).conjWirtingerDeriv_comp_left hF).symm
+
+/-- For a map `F` into `EuclideanSpace ℂ ι` that is differentiable at `x`, coordinate `i` of
+`∂F(x)` is `∂F_i(x)`, for the coordinate function `F_i = fun y ↦ F y i`. -/
+theorem proj_comp_wirtingerDeriv {ι : Type*} [Fintype ι]
+    {F : V → EuclideanSpace ℂ ι} {x : V} (hF : DifferentiableAt ℝ F x) (i : ι) :
+    (EuclideanSpace.proj i).comp (wirtingerDeriv F x) = wirtingerDeriv (fun y ↦ F y i) x := by
+  simpa using ((EuclideanSpace.proj (𝕜 := ℂ) i).wirtingerDeriv_comp_left hF).symm
+
+/-- For a map `F` into `EuclideanSpace ℂ ι` that is differentiable at `x`, coordinate `i` of
+`\bar∂F(x) v` is `\bar∂F_i(x) v`, for the coordinate function `F_i = fun y ↦ F y i`. -/
+theorem conjWirtingerDeriv_euclidean_apply {ι : Type*} [Fintype ι]
+    {F : V → EuclideanSpace ℂ ι} {x : V} (hF : DifferentiableAt ℝ F x) (v : V) (i : ι) :
+    conjWirtingerDeriv F x v i = conjWirtingerDeriv (fun y ↦ F y i) x v := by
+  rw [← proj_comp_conjWirtingerDeriv hF, ContinuousLinearMap.comp_apply, PiLp.proj_apply]
+
+/-- For a map `F` into `EuclideanSpace ℂ ι` that is differentiable at `x`, coordinate `i` of
+`∂F(x) v` is `∂F_i(x) v`, for the coordinate function `F_i = fun y ↦ F y i`. -/
+theorem wirtingerDeriv_euclidean_apply {ι : Type*} [Fintype ι]
+    {F : V → EuclideanSpace ℂ ι} {x : V} (hF : DifferentiableAt ℝ F x) (v : V) (i : ι) :
+    wirtingerDeriv F x v i = wirtingerDeriv (fun y ↦ F y i) x v := by
+  rw [← proj_comp_wirtingerDeriv hF, ContinuousLinearMap.comp_apply, PiLp.proj_apply]
+
 /-- The Wirtinger derivative of `f - c - Σ_j a_j z_j` on `EuclideanSpace ℂ σ` is
 `∂f - Σ_j a_j dz_j`. -/
 theorem wirtingerDeriv_sub_const_sub_sum_mul {σ : Type*} [Fintype σ]
@@ -133,30 +164,13 @@ theorem proj_comp_wirtingerDeriv_sub_const_sub_sum_mul {σ ι : Type*} [Fintype 
   have hfw : DifferentiableAt ℝ (fun u ↦ f u -
       WithLp.toLp 2 (fun i ↦ c i + ∑ j, a i j * u j)) z :=
     hf.sub (hc.restrictScalars ℝ)
-  rw [← (EuclideanSpace.proj (𝕜 := ℂ) i).wirtingerDeriv_comp_left hfw]
-  have : (fun y ↦ EuclideanSpace.proj (𝕜 := ℂ) i (f y -
-      WithLp.toLp 2 (fun i ↦ c i + ∑ j, a i j * y j))) =
+  rw [proj_comp_wirtingerDeriv hfw]
+  have : (fun y ↦ (f y - WithLp.toLp 2 (fun i ↦ c i + ∑ j, a i j * y j)) i) =
       fun y ↦ f y i - c i - ∑ j, a i j * y j := by
     funext y
     simp [sub_sub]
   rw [this]
   exact wirtingerDeriv_sub_const_sub_sum_mul hfi _ _
-
-/-- For a map `F` into `EuclideanSpace ℂ ι` that is differentiable at `x`, coordinate `i` of
-`\bar∂F(x) v` is `\bar∂F_i(x) v`, for the coordinate function `F_i = fun y ↦ F y i`. -/
-theorem conjWirtingerDeriv_euclidean_apply {ι : Type*} [Fintype ι]
-    {F : V → EuclideanSpace ℂ ι} {x : V} (hF : DifferentiableAt ℝ F x) (v : V) (i : ι) :
-    conjWirtingerDeriv F x v i = conjWirtingerDeriv (fun y ↦ F y i) x v := by
-  simpa using
-    (congrArg (· v) ((EuclideanSpace.proj (𝕜 := ℂ) i).conjWirtingerDeriv_comp_left hF)).symm
-
-/-- For a map `F` into `EuclideanSpace ℂ ι` that is differentiable at `x`, coordinate `i` of
-`∂F(x) v` is `∂F_i(x) v`, for the coordinate function `F_i = fun y ↦ F y i`. -/
-theorem wirtingerDeriv_euclidean_apply {ι : Type*} [Fintype ι]
-    {F : V → EuclideanSpace ℂ ι} {x : V} (hF : DifferentiableAt ℝ F x) (v : V) (i : ι) :
-    wirtingerDeriv F x v i = wirtingerDeriv (fun y ↦ F y i) x v := by
-  simpa using
-    (congrArg (· v) ((EuclideanSpace.proj (𝕜 := ℂ) i).wirtingerDeriv_comp_left hF)).symm
 
 /-- For a map `F` into `EuclideanSpace ℂ ι` of class `C²` at `x` and a direction `b`, coordinate
 `i` of the derivative at `x` of `y ↦ \bar∂F(y) b`, applied to `v`, is the derivative at `x` of
@@ -186,18 +200,14 @@ variable {ι : Type*} [Fintype ι] {f : V → EuclideanSpace ℂ ι} {x : V}
 Wirtinger derivative of each of its coordinates has norm at most that of the map. -/
 theorem _root_.EuclideanSpace.norm_conjWirtingerDeriv_apply_le (hf : DifferentiableAt ℝ f x)
     (i : ι) : ‖conjWirtingerDeriv (fun y ↦ f y i) x‖ ≤ ‖conjWirtingerDeriv f x‖ := by
-  have h := (EuclideanSpace.proj (𝕜 := ℂ) i).conjWirtingerDeriv_comp_left hf
-  simp only [PiLp.proj_apply] at h
-  rw [h]
+  rw [← proj_comp_conjWirtingerDeriv hf]
   exact PiLp.norm_proj_comp_le _ i
 
 /-- At a point where a map into `EuclideanSpace ℂ ι` is real differentiable, the Wirtinger
 derivative of each of its coordinates has norm at most that of the map. -/
 theorem _root_.EuclideanSpace.norm_wirtingerDeriv_apply_le (hf : DifferentiableAt ℝ f x)
     (i : ι) : ‖wirtingerDeriv (fun y ↦ f y i) x‖ ≤ ‖wirtingerDeriv f x‖ := by
-  have h := (EuclideanSpace.proj (𝕜 := ℂ) i).wirtingerDeriv_comp_left hf
-  simp only [PiLp.proj_apply] at h
-  rw [h]
+  rw [← proj_comp_wirtingerDeriv hf]
   exact PiLp.norm_proj_comp_le _ i
 
 end Euclidean
