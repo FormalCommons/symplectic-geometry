@@ -504,28 +504,15 @@ private theorem comp_jetMapZeroInv {h : EuclideanSpace ℂ σ → ℂ} (hz : h 0
         symmetrizedJetProj_quotientDelJetMap_zero_apply_inr_mk]
       split_ifs <;> field_simp <;> ring
 
-private theorem jetMapZeroInv_comp {h : EuclideanSpace ℂ σ → ℂ} (hz : h 0 ≠ 0) :
-    jetMapZeroInv (h 0) (fun j ↦ wirtingerDeriv h 0 (EuclideanSpace.single j 1)) ∘L
-        (symmetrizedJetProj ∘L quotientDelJetMap h 0) = .id ℂ _ := by
-  ext1 w
-  ext (i | e)
-  · simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
-      jetMapZeroInv_apply_inl, symmetrizedJetProj_quotientDelJetMap_zero_apply_inl]
-    field_simp
-  · induction e using Sym2.ind with
-    | h i j =>
-      simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
-        jetMapZeroInv_apply_inr_mk, symmetrizedJetProj_quotientDelJetMap_zero_apply_inl,
-        symmetrizedJetProj_quotientDelJetMap_zero_apply_inr_mk]
-      split_ifs <;> field_simp <;> ring
-
 /-- Where `h 0 ≠ 0`, `symmetrizedJetProj ∘L quotientDelJetMap h 0` as a continuous linear
 automorphism of `EuclideanSpace ℂ (σ ⊕ Sym2 σ)`. -/
 noncomputable def quotientDelJetMapZeroEquiv (h : EuclideanSpace ℂ σ → ℂ) (hz : h 0 ≠ 0) :
     EuclideanSpace ℂ (σ ⊕ Sym2 σ) ≃L[ℂ] EuclideanSpace ℂ (σ ⊕ Sym2 σ) :=
   .ofContinuousLinearMap (symmetrizedJetProj ∘L quotientDelJetMap h 0)
     (jetMapZeroInv (h 0) fun j ↦ wirtingerDeriv h 0 (EuclideanSpace.single j 1))
-    (comp_jetMapZeroInv hz) (jetMapZeroInv_comp hz)
+    (comp_jetMapZeroInv hz) <| ContinuousLinearMap.coe_injective <|
+      (LinearMap.comp_eq_id_comm _ _).1
+        (congrArg ContinuousLinearMap.toLinearMap (comp_jetMapZeroInv hz))
 
 @[simp]
 theorem coe_quotientDelJetMapZeroEquiv (h : EuclideanSpace ℂ σ → ℂ) (hz : h 0 ≠ 0) :
