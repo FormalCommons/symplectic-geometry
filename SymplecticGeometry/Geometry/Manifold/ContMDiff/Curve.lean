@@ -264,7 +264,7 @@ theorem homotopic_trans_of_apply_eq_loopConcat [TopologicalSpace X] {x y : X} {�
     (hr : ∀ t : unitInterval, r t = loopConcat γ₁ γ₂ t) : r.Homotopic (p₁.trans p₂) := by
   obtain rfl : r = p₁.collaredTrans p₂ := Path.ext <| funext fun t ↦
     (hr t).trans (loopConcat_apply_eq_collaredTrans hp₁ hp₂ t)
-  exact Path.Homotopic.Quotient.eq.1 (Path.Homotopic.Quotient.mk_collaredTrans p₁ p₂)
+  exact Path.Homotopic.collaredTrans p₁ p₂
 
 end Loop
 
@@ -302,7 +302,7 @@ theorem exists_homotopic_contMDiff_periodic (n : ℕ∞) (p : Path x x) :
     loopConcat_periodic _ _, p'.collaredTrans (refl x),
     fun t ↦ (loopConcat_apply_eq_collaredTrans hext (fun _ ↦ rfl) t).symm, ?_⟩
   exact hp.trans ((Homotopic.symm ⟨Homotopy.transRefl p'⟩).trans
-    (Homotopic.Quotient.eq.1 (Homotopic.Quotient.mk_collaredTrans p' (refl x))).symm)
+    (Homotopic.collaredTrans p' (refl x)).symm)
 
 end Path
 

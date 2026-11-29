@@ -516,7 +516,7 @@ theorem holonomyFlux_eq_of_homotopic (hA : A.IsContMDiff ∞ IB IF IM)
     have hq (t : unitInterval) : p.collaredTrans p₂.symm t = loopConcat γ γ₃ t :=
       (loopConcat_apply_eq_collaredTrans hp hp₃ t).symm
     have hh' : (p.collaredTrans p₂.symm).Homotopic (Path.refl b₀) :=
-      (Path.Homotopic.Quotient.eq.1 (Path.Homotopic.Quotient.mk_collaredTrans _ _)).trans
+      (Path.Homotopic.collaredTrans _ _).trans
           ((hh.hcomp (Path.Homotopic.refl _)).trans
             (Path.Homotopic.symm ⟨Path.Homotopy.reflTransSymm p₂⟩))
     have hc₀ : loopConcat γ γ₃ 0 = b₀ := by rw [loopConcat_zero, h₀]
@@ -677,11 +677,7 @@ theorem isHamiltonian_iff_holonomyFluxHom_eq_zero (hA : A.IsContMDiff ∞ IB IF 
     rw [holonomyFluxLoopHom_apply hA hG hσ hL hτ hr hγ hγp hq, toAdd_ofAdd,
       hz γ hγ hγp (by simpa using (hq 0).symm), AddMonoidHom.zero_apply]
   · -- The restriction of `γ` to `[0, 1]`, a loop at `b₀`.
-    let q : Path b₀ b₀ :=
-      { toFun := fun t ↦ γ t
-        continuous_toFun := hγ.continuous.comp continuous_subtypeVal
-        source' := by simpa using hγ0
-        target' := by simpa [hγp.eq] using hγ0 }
+    let q : Path b₀ b₀ := Path.ofLine hγ.continuous.continuousOn hγ0 (hγp.eq.trans hγ0)
     rw [← holonomyFluxHom_loopClass hA hG hσ hL hτ hr hγ hγp (q := q) fun _ ↦ rfl, hz,
       AddMonoidHom.zero_apply]
 
