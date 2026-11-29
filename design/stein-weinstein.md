@@ -1917,8 +1917,11 @@ containing `ι '' closedBall 0 1`:
 
     *Near the axis* (`s = R ^ 2 < σ` with `σ < R_q ^ 2`), with
     `F u s = √(s - u) / 8`, the leaves are
-    `T u s = (smoothedMin w (F u s) (c u)) ^ 2` for `u ≤ u₀ + η / 2`
-    and `c u ^ 2` beyond, where the two agree; `T` is smooth on
+    `T u s = (smoothedMin w (F u s) (c u)) ^ 2` for `u ≤ u₀ + 9 * η / 8`
+    and `c u ^ 2` beyond.
+    The two agree for `s ≥ 0` from `u₀ + η / 2` on, but also for
+    `-η / 8 ≤ s` from `u₀ + η` to `u₀ + 5 * η / 4`, as `c u ≤ δ / 32` there,
+    so with `σ ≤ η / 8` they agree near the switch; `T` is smooth on
     `ℝ × Ioo (-σ) σ` as `s - u > 0` there, and is `(s - u) / 64` for
     `u ≤ u₀ + η / 3`. Write `m` for the smoothed minimum as a function of
     `s`. By `min_iteratedDeriv_two_le_iteratedDeriv_two_smoothedMax`
