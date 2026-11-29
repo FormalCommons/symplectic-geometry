@@ -8,6 +8,8 @@ module
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import TauCeti.Geometry.Manifold.ContMDiff.Curve
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
+public import TauCeti.Topology.PathSpace.CollaredTrans
+import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 
 /-!
 # Joining smooth curves end to end
@@ -41,6 +43,13 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
   with `loopConcat_periodic`, `loopConcat_zero`, `loopConcat_one`, `eqOn_loopConcat` (on
   `[0, 1]` it is a concatenation of reparametrizations of `γ₁` and `γ₂`) and
   `ContMDiff.loopConcat`.
+* `SymplecticGeometry.loopConcat_apply_eq_collaredTrans`: on `[0, 1]`, the loop concatenation of
+  two curves is the collared concatenation `Path.collaredTrans` of paths that agree with them, so
+  as a based loop it is homotopic to their concatenation.
+* `Path.exists_homotopic_contMDiff_periodic`: every loop in a Hausdorff boundaryless manifold is
+  homotopic to the restriction to `[0, 1]` of a `C^n` `1`-periodic curve: the loop concatenation
+  of a smooth representative from Tau Ceti's `Path.exists_homotopic_contMDiff_extend` with a
+  constant curve.
 -/
 
 public section
@@ -155,6 +164,27 @@ theorem eqOn_loopConcat {γ₁ γ₂ : ℝ → X} (h : γ₂ 1 = γ₁ 0) :
   · rw [loopConcat_one, curveConcat_one, comp_apply,
       Real.smoothTransition.one_of_one_le (by norm_num), h]
 
+/-- On `[0, 1]`, the loop concatenation of two curves `γ₁` and `γ₂` is the collared
+concatenation of paths `p₁` and `p₂` that agree with `γ₁` and `γ₂` on `[0, 1]`. -/
+theorem loopConcat_apply_eq_collaredTrans [TopologicalSpace X] {x y : X} {γ₁ γ₂ : ℝ → X}
+    {p₁ : Path x y} {p₂ : Path y x} (hp₁ : ∀ t : unitInterval, p₁ t = γ₁ t)
+    (hp₂ : ∀ t : unitInterval, p₂ t = γ₂ t) (t : unitInterval) :
+    loopConcat γ₁ γ₂ t = p₁.collaredTrans p₂ t := by
+  have hext₁ (r : ℝ) (hr : r ∈ Icc (0 : ℝ) 1) : γ₁ r = p₁.extend r := by
+    rw [Path.extend_apply _ hr, hp₁]
+  have hext₂ (r : ℝ) (hr : r ∈ Icc (0 : ℝ) 1) : γ₂ r = p₂.extend r := by
+    rw [Path.extend_apply _ hr, hp₂]
+  have hβ (r : ℝ) : Real.smoothTransition r ∈ Icc (0 : ℝ) 1 :=
+    ⟨Real.smoothTransition.nonneg r, Real.smoothTransition.le_one r⟩
+  rcases le_or_gt (t : ℝ) (1 / 2) with ht | ht
+  · rw [Path.collaredTrans_apply_of_le _ _ ht, loopConcat_def,
+      loopwiseTrans_of_le _ _ t.property.1 ht, comp_apply, hext₁ _ (hβ _)]
+  rcases t.property.2.lt_or_eq with ht₁ | ht₁
+  · rw [Path.collaredTrans_apply_of_lt _ _ ht, loopConcat_def, loopwiseTrans_of_lt _ _ ht ht₁,
+      comp_apply, hext₂ _ (hβ _)]
+  · rw [show t = 1 from Subtype.ext ht₁, Path.target, Set.Icc.coe_one, loopConcat_one,
+      hext₁ 0 ⟨le_rfl, zero_le_one⟩, Path.extend_zero]
+
 end Loop
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
@@ -169,3 +199,30 @@ theorem _root_.ContMDiff.loopConcat {γ₁ γ₂ : ℝ → M} (hγ₁ : ContMDif
     (fun _ ↦ h₁) fun _ ↦ h₂).comp (contDiff_const.prodMk contDiff_id).contMDiff
 
 end SymplecticGeometry
+
+namespace Path
+
+open SymplecticGeometry
+
+variable {F G M : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  [TopologicalSpace G] {J : ModelWithCorners ℝ F G}
+  [TopologicalSpace M] [ChartedSpace G M] [IsManifold J ∞ M] [BoundarylessManifold J M]
+  [T2Space M] {x : M}
+
+/-- **Smooth periodic representatives of loops.** Every loop `p` at `x` in a Hausdorff manifold
+without boundary points is homotopic, relative to its endpoints, to a loop `q` that agrees on
+`[0, 1]` with a `C^n` `1`-periodic curve `γ : ℝ → M`. -/
+theorem exists_homotopic_contMDiff_periodic (n : ℕ∞) (p : Path x x) :
+    ∃ γ : ℝ → M, ContMDiff 𝓘(ℝ, ℝ) J n γ ∧ Periodic γ 1 ∧
+      ∃ q : Path x x, (∀ t : unitInterval, q t = γ t) ∧ p.Homotopic q := by
+  obtain ⟨p', hp, hs⟩ := p.exists_homotopic_contMDiff_extend (J := J) n
+  have hext (t : unitInterval) : p' t = p'.extend t := (p'.extend_extends' t).symm
+  refine ⟨loopConcat p'.extend fun _ ↦ x, hs.loopConcat contMDiff_const (by simp) (by simp),
+    loopConcat_periodic _ _, p'.collaredTrans (refl x),
+    fun t ↦ (loopConcat_apply_eq_collaredTrans hext (fun _ ↦ rfl) t).symm, ?_⟩
+  -- The collared concatenation is a reparametrization of `p'.trans (refl x)`.
+  exact hp.trans ((Homotopic.symm ⟨Homotopy.transRefl p'⟩).trans
+    ⟨Homotopy.reparam _ _ continuous_collaredTransReparam collaredTransReparam_zero
+      collaredTransReparam_one⟩)
+
+end Path
