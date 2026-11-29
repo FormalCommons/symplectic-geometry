@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SurroundFamily
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Constants
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Relabel
@@ -168,7 +167,6 @@ theorem eventually_exists_cylinderLeafData {γ : ℝ} (hγ : 0 < γ) :
     have hlt : ψ u (5 * δ / 4) < ψ u r₀ := by
       rw [hkeep u hu.2, gluedLeafFamily_of_le_one hv1]
       exact hmono _ hℓ (mem_Ici.2 (by linarith)) (mem_Ici.2 (by linarith)) (by linarith)
-    have hr₀0 : 0 ≤ r₀ := by linarith [hr₀.1]
     rw [hkeep u hu.2, hvstd u ⟨hu.1, by linarith [hu.2]⟩ r₀ le_rfl] at hlt
     have : √(64 * r₀ ^ 2 + u) < 8 * r₀ := by
       rw [Real.sqrt_lt' (by nlinarith [hr₀.1])]
