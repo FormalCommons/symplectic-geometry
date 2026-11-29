@@ -8,13 +8,15 @@ module
 public import Mathlib.Algebra.MvPolynomial.Degrees
 
 /-!
-# Total degree of a multivariate polynomial with a zero
+# Total degree of multivariate polynomials
 
-A polynomial of total degree zero is a constant `C r`, by Mathlib's
-`MvPolynomial.totalDegree_eq_zero_iff_eq_C`. So a nonzero polynomial that vanishes at some point
-has positive total degree.
+Two facts about the total degree of a multivariate polynomial.
 
-* `MvPolynomial.totalDegree_ne_zero_of_eval_eq_zero`: the statement above.
+* `MvPolynomial.totalDegree_ne_zero_of_eval_eq_zero`: a nonzero polynomial that vanishes at some
+  point has positive total degree. A polynomial of total degree zero is a constant `C r`, by
+  Mathlib's `MvPolynomial.totalDegree_eq_zero_iff_eq_C`.
+* `MvPolynomial.totalDegree_sum_monomial_le`: replacing the coefficients of `P` on its support by
+  arbitrary ones, possibly in another semiring, does not raise the total degree.
 -/
 
 public section
@@ -28,6 +30,13 @@ theorem totalDegree_ne_zero_of_eval_eq_zero {σ R : Type*} [CommSemiring R]
   rw [totalDegree_eq_zero_iff_eq_C] at h
   rw [h, eval_C] at hx
   exact hP (by rw [h, hx, map_zero])
+
+/-- Replacing the coefficients of `P` on its support by arbitrary ones, possibly in another
+semiring, gives a polynomial of total degree at most that of `P`. -/
+theorem totalDegree_sum_monomial_le {σ R S : Type*} [CommSemiring R] [CommSemiring S]
+    (P : MvPolynomial σ R) (c : (σ →₀ ℕ) → S) :
+    (∑ d ∈ P.support, monomial d (c d)).totalDegree ≤ P.totalDegree :=
+  totalDegree_finsetSum_le fun d hd ↦ (totalDegree_monomial_le d _).trans (le_totalDegree hd)
 
 end MvPolynomial
 

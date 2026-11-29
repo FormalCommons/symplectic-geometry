@@ -10,6 +10,7 @@ public import TauCeti.Analysis.Complex.Euclidean.Space
 import Mathlib.Algebra.MvPolynomial.CommRing
 import TauCeti.Algebra.MvPolynomial.Complex
 import TauCeti.Algebra.MvPolynomial.Degrees
+import SymplecticGeometry.Algebra.MvPolynomial.Degrees
 
 /-!
 # Complex polynomials in real coordinates
@@ -22,8 +23,6 @@ imaginary part of `z i`. Products such as `conj (z i) * P(z)` are themselves pol
 
 ## Main results
 
-* `MvPolynomial.totalDegree_sum_monomial_le`: replacing the coefficients of `P` by arbitrary ones
-  on its support does not raise the total degree.
 * `MvPolynomial.exists_re_im_eval_sumElim_conj`: the real and imaginary parts of `q(z, conj z)`,
   for `q : MvPolynomial (σ ⊕ σ) ℂ`, are evaluations at the real coordinates of `z` of real
   polynomials of total degree at most that of `q`.
@@ -46,13 +45,6 @@ open ComplexConjugate
 namespace MvPolynomial
 
 variable {σ : Type*}
-
-/-- Replacing the coefficients of `P` on its support by arbitrary ones, possibly in another
-semiring, gives a polynomial of total degree at most that of `P`. -/
-theorem totalDegree_sum_monomial_le {R S : Type*} [CommSemiring R] [CommSemiring S]
-    (P : MvPolynomial σ R) (c : (σ →₀ ℕ) → S) :
-    (∑ d ∈ P.support, monomial d (c d)).totalDegree ≤ P.totalDegree :=
-  totalDegree_finsetSum_le fun d hd ↦ (totalDegree_monomial_le d _).trans (le_totalDegree hd)
 
 /-- The real and imaginary parts of `q(z, conj z)`, for a complex polynomial `q` in the
 coordinates `z : σ → ℂ` and their conjugates, are real polynomials of total degree at most that
