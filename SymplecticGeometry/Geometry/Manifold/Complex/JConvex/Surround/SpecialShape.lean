@@ -146,11 +146,16 @@ theorem struweShape_add (δ K a c r : ℝ) :
     struweShape δ K (a + c) r = a + struweShape δ K c r := by
   rw [struweShape_def, struweShape_def, add_assoc]
 
+/-- Struwe's shape with value `c` at `K δ` is `c` plus the shape with value `0` there. -/
+theorem struweShape_eq_add_struweShape_zero (δ K c r : ℝ) :
+    struweShape δ K c r = c + struweShape δ K 0 r := by
+  rw [← struweShape_add, add_zero]
+
 /-- A function that is `c` plus the Struwe shape with value `0` at `K δ` on a set `s` is equal
 on `s` to the Struwe shape with value `c` at `K δ`. -/
 theorem eqOn_struweShape_of_eq_add {δ K c : ℝ} {f : ℝ → ℝ} {s : Set ℝ}
     (h : ∀ r ∈ s, f r = c + struweShape δ K 0 r) : EqOn f (struweShape δ K c) s :=
-  fun r hr ↦ by rw [h r hr, ← struweShape_add, add_zero]
+  fun r hr ↦ by rw [h r hr, ← struweShape_eq_add_struweShape_zero]
 
 @[simp]
 theorem struweShape_apply_mul (δ K c : ℝ) : struweShape δ K c (K * δ) = c := by
@@ -295,7 +300,7 @@ theorem contDiffOn_uncurry_struweShape (hδ : 0 < δ) (hK : 1 ≤ K) :
     ContDiffOn ℝ ∞ (Function.uncurry (struweShape δ K)) (univ ×ˢ Ioi δ) := by
   have e : Function.uncurry (struweShape δ K) = fun p ↦ p.1 + struweShape δ K 0 p.2 := by
     ext p
-    rw [Function.uncurry_apply_pair, ← struweShape_add, add_zero]
+    rw [Function.uncurry_apply_pair, struweShape_eq_add_struweShape_zero]
   rw [e]
   exact contDiffOn_fst.add ((contDiffOn_struweShape hδ hK 0).comp contDiffOn_snd
     fun p hp ↦ hp.2)
