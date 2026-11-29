@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.Family
+import TauCeti.Analysis.Calculus.ContDiff.Prod
 
 /-!
 # The leaves near the cylinder over the radius `R`
@@ -27,8 +28,9 @@ which the smoothed family keeps the glued one (`ψ u = gluedLeafFamily χ u` for
 `leafOverR ψ δ rₐ u₃' u` is the inverse of `ψ u` on `(δ, ∞)` for `u ≤ u₃'`, and on `(rₐ, ∞)`
 beyond: the range of radii is stated once, by the test `u ≤ u₃'`. The one hypothesis on the whole
 of `S = (u₀, u₃'] × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)` is that the leaves are `i`-convex shapes there,
-hence strictly increasing in `r`, so that `leafOverR` inverts them; smoothness of `ψ` is asked
-only at the point considered. The smoothness, the partial derivatives `∂/∂R = (∂ψ/∂r)⁻¹` and
+hence strictly increasing in `r`, so that `leafOverR` inverts them; the facts about one leaf ask
+this of that leaf only, above its corner. Smoothness of `ψ` is asked only at the point
+considered. The smoothness, the partial derivatives `∂/∂R = (∂ψ/∂r)⁻¹` and
 `∂/∂u = -(∂ψ/∂u) / (∂ψ/∂r)`, and their signs hold at the heights of the points of the open set
 `(u₀, u₃') × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)`, since they need the inverse on a neighbourhood; they
 follow from `ContDiffAt.uncurry_to_local_left_inverse` and its companions
@@ -40,19 +42,20 @@ inverse.
 * `SymplecticGeometry.contDiffOn_and_strictMonoOn_apply_right`: `u ↦ ψ u rₐ` is smooth and
   strictly increasing on `[u₀, u₂]`.
 * `SymplecticGeometry.leafOverR`: the leaf `ψ u` as a curve over `R`, and
-  `SymplecticGeometry.leafOverR_apply_apply`: it inverts `ψ u` above its corner;
-  `SymplecticGeometry.leafOverR_apply_apply_of_mem_Icc` and
-  `SymplecticGeometry.deriv_leafOverR_of_contDiffAt`: the inverse and its slope `(∂ψ/∂r)⁻¹`
-  leaf by leaf, for `u` in closed intervals and with `ψ u` only `C¹` in `r`.
+  `SymplecticGeometry.leafOverR_apply_apply`: it inverts `ψ u` above its corner, as soon as
+  that one leaf is an `i`-convex shape there; `SymplecticGeometry.deriv_leafOverR_of_contDiffAt`:
+  its slope `(∂ψ/∂r)⁻¹`, with `ψ u` only `C¹` in `r`. These are stated leaf by leaf, so that
+  they hold for the end leaves `u₀` and `u₂` too;
+  `SymplecticGeometry.forall_isConvexShapeAt_and_lt_of_mem_union` gives their hypotheses at the
+  points of `S`.
 * `SymplecticGeometry.contDiffAt_uncurry_leafOverR`: `(u, R) ↦ leafOverR ψ δ rₐ u₃' u R` is
   smooth; `SymplecticGeometry.deriv_leafOverR` and `SymplecticGeometry.deriv_leafOverR_left`:
   its partial derivatives, so that (`SymplecticGeometry.deriv_leafOverR_pos`,
   `SymplecticGeometry.deriv_leafOverR_left_neg`) it increases in `R` and, where `∂ψ/∂u > 0`,
   decreases in `u`.
 * `SymplecticGeometry.isConvexShapeOverRAt_leafOverR`: each leaf over `R` satisfies the
-  convexity criterion over `R` (`IsConvexShapeOverRAt`) at the heights of the points of `S` where
-  `ψ u` is `C²`, by
-  `isConvexShapeAt_iff_isConvexShapeOverRAt`.
+  convexity criterion over `R` (`IsConvexShapeOverRAt`) at the heights above its corner where
+  `ψ u` is `C²`, by `isConvexShapeAt_iff_isConvexShapeOverRAt`.
 * `SymplecticGeometry.contDiffAt_isConvexShapeAt_deriv_pos_of_eq_gluedLeafFamily`: a family
   with the conclusions of `exists_smoothed_gluedLeafFamily` that keeps the glued family on the
   leaves `u ≤ u₃''`, for `u₃' < u₃'' < -ℓ₃²`, satisfies these hypotheses with `u₀ = -64 δ²` and
@@ -104,66 +107,71 @@ theorem leafOverR_of_lt {u : ℝ} (hu : u₃' < u) :
     leafOverR ψ δ rₐ u₃' u = Function.invFunOn (ψ u) (Ioi rₐ) := by
   rw [leafOverR_def, ite_eq_right hu.not_ge]
 
-/-- **`leafOverR` inverts the leaves above their corners.** Let `δ ≤ rₐ`, and let the leaves
-`ψ u` be `i`-convex shapes at the points of `S = (u₀, u₃'] × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)`. Then
-`leafOverR ψ δ rₐ u₃' u (ψ u r) = r` for `(u, r) ∈ S`. -/
-theorem leafOverR_apply_apply (hδ : δ ≤ rₐ)
-    (hconv : ∀ x ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
-    {u r : ℝ} (hx : (u, r) ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ) :
+/-- **`leafOverR` inverts each leaf above its corner.** Let the leaf `ψ u` be an `i`-convex shape
+at every radius above its corner, `δ` for `u ≤ u₃'` and `rₐ` for `u > u₃'`. Then
+`leafOverR ψ δ rₐ u₃' u (ψ u r) = r` for every radius `r` above the corner. This holds for each
+leaf on its own, the end leaves of a family included. -/
+theorem leafOverR_apply_apply {u r : ℝ}
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hr : (if u ≤ u₃' then δ else rₐ) < r) :
     leafOverR ψ δ rₐ u₃' u (ψ u r) = r := by
-  have key : ∀ c, (∀ r', c < r' → (u, r') ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ) →
-      c < r → Function.invFunOn (ψ u) (Ioi c) (ψ u r) = r := fun c hcS hr ↦
-    (StrictMonoOn.of_forall_deriv_pos (convex_Ioi c) fun r' hr' ↦
-      (hconv _ (hcS r' hr')).deriv_pos).injOn.leftInvOn_invFunOn hr
+  rw [leafOverR_def]
+  exact (StrictMonoOn.of_forall_deriv_pos (convex_Ioi _) fun r' hr' ↦
+    (hconv r' hr').deriv_pos).injOn.leftInvOn_invFunOn hr
+
+/-- Under the hypotheses of `leafOverR_apply_apply`, `leafOverR ψ δ rₐ u₃' u` inverts `ψ u` on
+a neighbourhood of `r`. -/
+theorem eventually_leafOverR_apply_apply_right {u r : ℝ}
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hr : (if u ≤ u₃' then δ else rₐ) < r) :
+    ∀ᶠ y in 𝓝 r, leafOverR ψ δ rₐ u₃' u (ψ u y) = y := by
+  filter_upwards [Ioi_mem_nhds hr] with y hy using leafOverR_apply_apply hconv hy
+
+/-- **The leaf through a point of `S`.** Let `δ ≤ rₐ`, let `I₁` be a set of leaves `u ≤ u₃'` and
+`I₂` one whose leaves `u ≤ u₃'` lie in `I₁`, and let the leaves `ψ u` be `i`-convex shapes at the
+points of `S = I₁ × (δ, ∞) ∪ I₂ × (rₐ, ∞)`. For `(u, r) ∈ S`, the leaf `ψ u` is then an
+`i`-convex shape at every radius above its corner, `δ` for `u ≤ u₃'` and `rₐ` beyond, and `r`
+lies above that corner: these are the hypotheses of `leafOverR_apply_apply`. Examples are
+`I₁ = [u₀, u₃']`, `I₂ = [u₀, u₂]` and `I₁ = (u₀, u₃']`, `I₂ = (u₀, u₂)`. -/
+theorem forall_isConvexShapeAt_and_lt_of_mem_union {I₁ I₂ : Set ℝ} (hδ : δ ≤ rₐ)
+    (hconv : ∀ x ∈ I₁ ×ˢ Ioi δ ∪ I₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
+    {u r : ℝ} (hx : (u, r) ∈ I₁ ×ˢ Ioi δ ∪ I₂ ×ˢ Ioi rₐ) (hI₁ : I₁ ⊆ Iic u₃')
+    (hI₂ : I₂ ∩ Iic u₃' ⊆ I₁) :
+    (∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r') ∧
+      (if u ≤ u₃' then δ else rₐ) < r := by
   by_cases hu : u ≤ u₃'
-  · rw [leafOverR_of_le hu]
-    have hu₀ : u₀ < u := by rcases hx with h | h <;> exact h.1.1
-    refine key δ (fun r' hr' ↦ Or.inl ⟨⟨hu₀, hu⟩, hr'⟩) ?_
+  · have hu₁ : u ∈ I₁ := by
+      rcases hx with h | h
+      exacts [h.1, hI₂ ⟨h.1, hu⟩]
+    simp only [hu, ↓reduceIte]
+    refine ⟨fun r' hr' ↦ hconv (u, r') (Or.inl ⟨hu₁, hr'⟩), ?_⟩
     rcases hx with h | h
     exacts [h.2, hδ.trans_lt h.2]
-  · rw [leafOverR_of_lt (not_le.1 hu)]
-    rcases hx with h | h
-    · exact absurd h.1.2 hu
-    · exact key rₐ (fun r' hr' ↦ Or.inr ⟨h.1, hr'⟩) h.2
+  · obtain ⟨hu₂, hr⟩ : u ∈ I₂ ∧ rₐ < r := by
+      rcases hx with h | h
+      exacts [absurd (hI₁ h.1) hu, h]
+    simp only [hu, ↓reduceIte]
+    exact ⟨fun r' hr' ↦ hconv (u, r') (Or.inr ⟨hu₂, hr'⟩), hr⟩
 
-/-- **`leafOverR` inverts the end leaves too.** Let `δ ≤ rₐ`, and let the leaves `ψ u` be
-`i`-convex shapes at the points of `S = [u₀, u₃'] × (δ, ∞) ∪ [u₀, u₂] × (rₐ, ∞)`. Then
-`leafOverR ψ δ rₐ u₃' u (ψ u r) = r` for `(u, r) ∈ S`, the leaves `u₀` and `u₂` included. -/
-theorem leafOverR_apply_apply_of_mem_Icc (hδ : δ ≤ rₐ)
-    (hconv : ∀ x ∈ Icc u₀ u₃' ×ˢ Ioi δ ∪ Icc u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
-    {u r : ℝ} (hx : (u, r) ∈ Icc u₀ u₃' ×ˢ Ioi δ ∪ Icc u₀ u₂ ×ˢ Ioi rₐ) :
-    leafOverR ψ δ rₐ u₃' u (ψ u r) = r := by
-  have key : ∀ c, (∀ r', c < r' → (u, r') ∈ Icc u₀ u₃' ×ˢ Ioi δ ∪ Icc u₀ u₂ ×ˢ Ioi rₐ) →
-      c < r → Function.invFunOn (ψ u) (Ioi c) (ψ u r) = r := fun c hcS hr ↦
-    (StrictMonoOn.of_forall_deriv_pos (convex_Ioi c) fun r' hr' ↦
-      (hconv _ (hcS r' hr')).deriv_pos).injOn.leftInvOn_invFunOn hr
-  by_cases hu : u ≤ u₃'
-  · rw [leafOverR_of_le hu]
-    have hu₀ : u₀ ≤ u := by rcases hx with h | h <;> exact h.1.1
-    refine key δ (fun r' hr' ↦ Or.inl ⟨⟨hu₀, hu⟩, hr'⟩) ?_
-    rcases hx with h | h
-    exacts [h.2, hδ.trans_lt h.2]
-  · rw [leafOverR_of_lt (not_le.1 hu)]
-    rcases hx with h | h
-    · exact absurd h.1.2 hu
-    · exact key rₐ (fun r' hr' ↦ Or.inr ⟨h.1, hr'⟩) h.2
-
-/-- **The slope of one leaf over `R`.** Let `δ ≤ rₐ`, and let the leaves `ψ u` be `i`-convex
-shapes at the points of `S = [u₀, u₃'] × (δ, ∞) ∪ [u₀, u₂] × (rₐ, ∞)`. If `(u, r) ∈ S` and `ψ u`
+/-- **The slope of one leaf over `R`.** Under the hypotheses of `leafOverR_apply_apply`, if `ψ u`
 is `C¹` at `r`, then the slope of `leafOverR ψ δ rₐ u₃' u` at `ψ u r` is `(∂ψ/∂r (u, r))⁻¹`.
-Unlike `deriv_leafOverR`, this asks for no smoothness in `u`, and holds at the end leaves `u₀`
-and `u₂` too. -/
-theorem deriv_leafOverR_of_contDiffAt (hδ : δ ≤ rₐ)
-    (hconv : ∀ x ∈ Icc u₀ u₃' ×ˢ Ioi δ ∪ Icc u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
-    {u r : ℝ} (hx : (u, r) ∈ Icc u₀ u₃' ×ˢ Ioi δ ∪ Icc u₀ u₂ ×ˢ Ioi rₐ)
-    (hs : ContDiffAt ℝ 1 (ψ u) r) :
-    deriv (leafOverR ψ δ rₐ u₃' u) (ψ u r) = (deriv (ψ u) r)⁻¹ := by
-  refine hs.deriv_to_local_left_inverse one_ne_zero (hconv _ hx).deriv_pos.ne' ?_
-  rcases hx with h | h
-  · filter_upwards [Ioi_mem_nhds h.2] with y hy
-    exact leafOverR_apply_apply_of_mem_Icc hδ hconv (Or.inl ⟨h.1, hy⟩)
-  · filter_upwards [Ioi_mem_nhds h.2] with y hy
-    exact leafOverR_apply_apply_of_mem_Icc hδ hconv (Or.inr ⟨h.1, hy⟩)
+Unlike `deriv_leafOverR`, this asks for no smoothness in `u`. -/
+theorem deriv_leafOverR_of_contDiffAt {u r : ℝ}
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hr : (if u ≤ u₃' then δ else rₐ) < r) (hs : ContDiffAt ℝ 1 (ψ u) r) :
+    deriv (leafOverR ψ δ rₐ u₃' u) (ψ u r) = (deriv (ψ u) r)⁻¹ :=
+  hs.deriv_to_local_left_inverse one_ne_zero (hconv r hr).deriv_pos.ne'
+    (eventually_leafOverR_apply_apply_right hconv hr)
+
+/-- **The leaves over `R` are convex shapes over `R`.** Under the hypotheses of
+`leafOverR_apply_apply`, if `ψ u` is `C²` at `r`, then `leafOverR ψ δ rₐ u₃' u` satisfies the
+criterion over `R` at the height `ψ u r`. -/
+theorem isConvexShapeOverRAt_leafOverR {u r : ℝ}
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hr : (if u ≤ u₃' then δ else rₐ) < r) (hs : ContDiffAt ℝ 2 (ψ u) r) :
+    IsConvexShapeOverRAt (leafOverR ψ δ rₐ u₃' u) (ψ u r) :=
+  (isConvexShapeAt_iff_isConvexShapeOverRAt hs (hconv r hr).deriv_pos
+    (eventually_leafOverR_apply_apply_right hconv hr)).1 (hconv r hr)
 
 /-- Let `δ ≤ rₐ`, and let the leaves `ψ u` be `i`-convex shapes at the points of
 `(u₀, u₃'] × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)`. Then `leafOverR ψ δ rₐ u₃'` inverts the family near
@@ -174,8 +182,10 @@ theorem eventually_leafOverR_apply_apply (hδ : δ ≤ rₐ)
     ∀ᶠ p in 𝓝 (u, r), leafOverR ψ δ rₐ u₃' p.1 (ψ p.1 p.2) = p.2 := by
   filter_upwards [((isOpen_Ioo.prod isOpen_Ioi).union (isOpen_Ioo.prod isOpen_Ioi)).mem_nhds hx]
     with p hp
-  exact leafOverR_apply_apply hδ hconv
-    (union_subset_union_left _ (prod_mono Ioo_subset_Ioc_self subset_rfl) hp)
+  obtain ⟨hc, hr⟩ := forall_isConvexShapeAt_and_lt_of_mem_union hδ hconv
+    (union_subset_union_left _ (prod_mono Ioo_subset_Ioc_self subset_rfl) hp) (fun _ h ↦ h.2)
+    fun _ h ↦ ⟨h.1.1, h.2⟩
+  exact leafOverR_apply_apply hc hr
 
 /-- **The leaves over `R` are smooth in `(u, R)`.** Let `δ ≤ rₐ`, let the leaves `ψ u` be
 `i`-convex shapes at the points of `(u₀, u₃'] × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)`, and let `(u, r)` be
@@ -197,11 +207,12 @@ theorem deriv_leafOverR {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ ≤ rₐ)
     (hconv : ∀ x ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
     {u r : ℝ} (hx : (u, r) ∈ Ioo u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ)
     (hs : ContDiffAt ℝ n (Function.uncurry ψ) (u, r)) :
-    deriv (leafOverR ψ δ rₐ u₃' u) (ψ u r) = (deriv (ψ u) r)⁻¹ :=
-  hs.deriv_right_to_local_left_inverse hn
-    (hconv _ (union_subset_union_left _ (prod_mono Ioo_subset_Ioc_self subset_rfl)
-      hx)).deriv_pos.ne'
-    (eventually_leafOverR_apply_apply hδ hconv hx)
+    deriv (leafOverR ψ δ rₐ u₃' u) (ψ u r) = (deriv (ψ u) r)⁻¹ := by
+  obtain ⟨hc, hr⟩ := forall_isConvexShapeAt_and_lt_of_mem_union hδ hconv
+    (union_subset_union_left _ (prod_mono Ioo_subset_Ioc_self subset_rfl) hx) (fun _ h ↦ h.2)
+    fun _ h ↦ ⟨h.1.1, h.2⟩
+  exact deriv_leafOverR_of_contDiffAt hc hr
+    (hs.uncurry_left.of_le (ENat.one_le_iff_ne_zero_withTop.2 hn))
 
 /-- **The leaves over `R` increase in `R`.** Under the hypotheses of
 `contDiffAt_uncurry_leafOverR`, `∂/∂R leafOverR ψ δ rₐ u₃' u > 0` at `ψ u r`. -/
@@ -239,22 +250,6 @@ theorem deriv_leafOverR_left_neg {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ �
   rw [deriv_leafOverR_left hn hδ hconv hx hs]
   exact div_neg_of_neg_of_pos (neg_neg_of_pos hpos)
     (hconv _ (union_subset_union_left _ (prod_mono Ioo_subset_Ioc_self subset_rfl) hx)).deriv_pos
-
-/-- **The leaves over `R` are convex shapes over `R`.** Let `δ ≤ rₐ`, and let the leaves `ψ u`
-be `i`-convex shapes at the points of `S = (u₀, u₃'] × (δ, ∞) ∪ (u₀, u₂) × (rₐ, ∞)`. If
-`(u, r) ∈ S` and `ψ u` is `C²` at `r`, then `leafOverR ψ δ rₐ u₃' u` satisfies the criterion
-over `R` at the height `ψ u r`. -/
-theorem isConvexShapeOverRAt_leafOverR (hδ : δ ≤ rₐ)
-    (hconv : ∀ x ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
-    {u r : ℝ} (hx : (u, r) ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ)
-    (hs : ContDiffAt ℝ 2 (ψ u) r) :
-    IsConvexShapeOverRAt (leafOverR ψ δ rₐ u₃' u) (ψ u r) := by
-  refine (isConvexShapeAt_iff_isConvexShapeOverRAt hs (hconv _ hx).deriv_pos ?_).1 (hconv _ hx)
-  rcases hx with h | h
-  · filter_upwards [Ioi_mem_nhds h.2] with y hy
-    exact leafOverR_apply_apply hδ hconv (Or.inl ⟨h.1, hy⟩)
-  · filter_upwards [Ioi_mem_nhds h.2] with y hy
-    exact leafOverR_apply_apply hδ hconv (Or.inr ⟨h.1, hy⟩)
 
 /-! ### The smoothed family near the cylinder -/
 
