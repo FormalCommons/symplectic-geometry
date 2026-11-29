@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
+public import Mathlib.Topology.Covering.Quotient
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axioms
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 public import TauCeti.Geometry.Manifold.DeRham.Circle
@@ -19,6 +20,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.FundamentalCl
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.Instances.EuclideanProd
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
+import SymplecticGeometry.Topology.Circle.PowerCover
 import TauCeti.Geometry.Manifold.Degree.Homological
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
@@ -49,7 +51,10 @@ maps `f g : M → Circle`, as a map into the torus
 power map `w ↦ w ^ n` of the torus is a local diffeomorphism
 (`SymplecticGeometry.ClosedConnectedOrientedSurface.isLocalDiffeomorph_npow_torus`): in the product
 charts it is the product of the power maps of the circles, `Circle.isLocalDiffeomorph_npow`
-(`Instances/Sphere.lean`), by Tau Ceti's `IsLocalDiffeomorph.prodMap`. The last section
+(`Instances/Sphere.lean`), by Tau Ceti's `IsLocalDiffeomorph.prodMap`. For `n ≠ 0` it is also a
+quotient covering map onto `torus` for its kernel
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.isQuotientCoveringMap_npow_torus`, which is
+`Circle.isQuotientCoveringMap_prod_npow` of `Topology/Circle/PowerCover.lean`). The last section
 maps every closed connected oriented surface of positive genus onto the torus with degree `±1`.
 
 ## Other models of the torus
@@ -226,6 +231,17 @@ theorem isLocalDiffeomorph_npow_torus {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :
   rw [heq]
   exact fun x ↦ ((D.isLocalDiffeomorph x).comp (hg := hprod _)).comp
     (hg := D.symm.isLocalDiffeomorph _)
+
+/-- The power map `w ↦ w ^ n` of `Circle × Circle` onto the surface `torus`, for `n ≠ 0`, is a
+quotient covering map for its kernel.
+
+The power is written with codomain `torus`, so that the map has type `Circle × Circle → torus`:
+with codomain `Circle × Circle`, instance search on the fibres of a bundle associated with a
+specialization, such as `isQuotientCoveringMap_npow_torus 2`, fails to unify the map. -/
+theorem isQuotientCoveringMap_npow_torus (n : ℕ) [NeZero n] :
+    IsQuotientCoveringMap (X := torus) (fun w : Circle × Circle ↦ HPow.hPow (γ := torus) w n)
+      (powMonoidHom (α := Circle × Circle) n).ker :=
+  Circle.isQuotientCoveringMap_prod_npow n
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] {n : WithTop ℕ∞}

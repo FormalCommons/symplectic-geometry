@@ -15,11 +15,11 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Wedge.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The loop transgression of a symplectic trivialization along a loop
@@ -493,12 +493,11 @@ theorem interior_velocity_transportDiffeotopy_apply (hτ : A.RestrictsTo σ τ) 
     SmoothTwoForm.val_eq_zero_of_mem_horizontalDistribution_of_mem_ker
       (hΦ.mfderiv_one_velocity_transportDiffeotopy_mem hD hfp hA hγ t v)
       (hΦ.mfderiv_proj_mfderiv_slice t v (w 0))
-  -- `Φ` is `Function.uncurry (Function.curry Φ)` by definition.
   have hP : P (1, 0) = P (1, X) - S X :=
     (congrArg P (Prod.ext (sub_zero 1).symm (sub_self X).symm :
       ((1, 0) : ℝ × EF) = (1, X) - (0, X))).trans
       ((map_sub P _ _).trans (congrArg (P (1, X) - ·)
-        (hΦd.mfderiv_uncurry_apply_zero_mk (f := Function.curry Φ) X)))
+        (hΦd.mfderiv_apply_zero_mk X)))
   have hσ : τ.val x ![S X, S (w 0)] = σ.val v ![X, w 0] :=
     (mpullback_apply_pair _ _ _ X (w 0)).symm.trans
       (DFunLike.congr_fun (congrFun (hΦ.mpullback_slice_eq hA hτ t) v) ![X, w 0])

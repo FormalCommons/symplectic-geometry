@@ -80,6 +80,9 @@ clutching formula, this is the case when their first Chern numbers agree
 * `SymplecticGeometry.Bundle.chernNumber_clutchingLineBundle`: so the first Chern number of the
   bundle as a complex line bundle is `∑ i, k i`
   (`SymplecticGeometry.Bundle.chernNumber_ofComplexModule`).
+* `SymplecticGeometry.Bundle.symplecticChernNumber_clutchingLineBundle_unique`,
+  `SymplecticGeometry.Bundle.chernNumber_clutchingLineBundle_unique`: the case of one disc, whose
+  bundle with exponent `k` has first Chern number `k`.
 * `SymplecticGeometry.Bundle.exists_pushforward_eq_of_maslovIndex_eq`: two symplectic bundles
   with frames over a coordinate disc and over its complement whose transition loops have the same
   Maslov index are isomorphic.
@@ -476,6 +479,37 @@ theorem chernNumber_clutchingLineBundle (hn : finrank ℝ EM = 2) :
     (ContMDiffComplexStructure.compatible_compatibleForm (clutchingMetric φ k hdisj 0) _).tames]
   exact symplecticChernNumber_clutchingLineBundle k hdisj hn
     (fun i ↦ contMDiffOn_zero_iff.2 (φ i).continuousOn_coord) ℂ
+
+open TauCeti.GLSymplectic in
+/-- **The first Chern number of the clutching line bundle of one disc.** For a single coordinate
+disc `ψ` of a compact surface with a homological orientation `o`, indexed by a type `κ` with one
+element, whose coordinate is `Cⁿ` on its range, and an integer `k`, the clutching line bundle
+with the symplectic form of its Hermitian metric has first Chern number `k`. -/
+@[simp]
+theorem symplecticChernNumber_clutchingLineBundle_unique {κ : Type} [Unique κ]
+    {ψ : CoordinateDisc o} (k : ℤ) (hn : finrank ℝ EM = 2) {n : ℕ∞}
+    (hψ : ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) n ψ.coord (range ψ))
+    (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+    [Fact (finrank ℝ ℂ = 2 * finrank ℂ G)] :
+    symplecticChernNumber o hn G
+      ((ContMDiffComplexStructure.ofComplexModule 𝓘(ℝ, EM) n ℂ
+        (clutchingLineBundle (fun _ : κ ↦ ψ) (fun _ ↦ k)
+          Subsingleton.pairwise).Fiber).compatibleForm
+          (clutchingMetric (fun _ : κ ↦ ψ) (fun _ ↦ k) Subsingleton.pairwise n)) = k :=
+  (symplecticChernNumber_clutchingLineBundle (fun _ : κ ↦ k) Subsingleton.pairwise hn
+    (fun _ ↦ hψ) G).trans (Fintype.sum_unique _)
+
+/-- **The first Chern number of the clutching line bundle of one disc**, as a complex line
+bundle: for a single coordinate disc `ψ` of a compact surface with a homological orientation `o`,
+indexed by a type `κ` with one element, and an integer `k`, the clutching line bundle has first
+Chern number `k`. -/
+@[simp]
+theorem chernNumber_clutchingLineBundle_unique {κ : Type} [Unique κ] (ψ : CoordinateDisc o)
+    (k : ℤ) (hn : finrank ℝ EM = 2) :
+    chernNumber o hn ℂ
+      (clutchingLineBundle (fun _ : κ ↦ ψ) (fun _ ↦ k) Subsingleton.pairwise).Fiber = k :=
+  (chernNumber_clutchingLineBundle (fun _ : κ ↦ k) Subsingleton.pairwise hn).trans
+    (Fintype.sum_unique _)
 
 end ClutchingChernNumber
 
