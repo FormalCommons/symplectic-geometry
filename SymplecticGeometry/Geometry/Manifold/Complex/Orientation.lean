@@ -233,12 +233,8 @@ theorem apply_pos_of_isPositiveAt_complexCurveOrientation (h : finrank ℂ E = 1
     (hφ : (complexCurveOrientation E M h).IsPositiveAt φ x) {v : E} (hv : v ≠ 0) :
     0 < φ x ![(v : TangentSpace 𝓘(ℝ, E) x), (Complex.I • v : E)] := by
   have hli : LinearIndependent ℝ ![v, Complex.I • v] := by
-    refine LinearIndependent.pair_iff.2 fun a b hab ↦ ?_
-    have h0 : ((a : ℂ) + b * Complex.I) • v = 0 := by
-      rw [add_smul, mul_smul, Complex.coe_smul, Complex.coe_smul]
-      exact hab
-    have h0 := (smul_eq_zero.1 h0).resolve_right hv
-    exact ⟨by simpa using congrArg Complex.re h0, by simpa using congrArg Complex.im h0⟩
+    simpa only [AlmostComplexStructure.ofComplexModule_apply] using
+      (AlmostComplexStructure.ofComplexModule E).linearIndependent_pair hv
   let c : Basis (Fin 2) ℝ E := basisOfLinearIndependentOfCardEqFinrank hli
     (by rw [Fintype.card_fin, finrank_real_of_complex, h])
   have hc : ⇑c = ![v, Complex.I • v] := coe_basisOfLinearIndependentOfCardEqFinrank _ _
