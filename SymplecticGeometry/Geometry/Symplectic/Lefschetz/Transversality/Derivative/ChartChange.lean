@@ -689,7 +689,7 @@ derivative at `0` of the pushed-forward structure, and `‖b‖`.
 The flat `∂` at `p` is complex linear for `J_y(p)`, and `J_y(0) = J₀`, so `H b` fails to be complex
 linear for `J₀` by at most a multiple of the value at `0`, and its norm is controlled by its values
 on the vectors `e_i`
-(`SymplecticGeometry.mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add`). -/
+(`SymplecticGeometry.mul_norm_le_norm_stdFrameCoords_add`). -/
 theorem norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le [I.Boundaryless] [DecidableEq ι]
     {k : ℕ} (hk : k₀ ≤ k) (y : M) (s : Π y, PowerBundle P k y × PowerBundle P k y)
     (hq : ContDiffAt ℝ 2 (D.quotientReading k y s) 0) (b : StdSpace ι) :
@@ -739,21 +739,20 @@ theorem norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le [I.Boundaryle
     rw [← hℓ0, mul_assoc]
     exact (opNorm_comp_le _ _).trans (by gcongr; exact le_opNorm _ _)
   set X := fderiv ℝ ℓ 0 b - Complex.I • fderiv ℝ ℓ 0 (J₀ b)
-  have hmain := mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add
+  have hmain := mul_norm_le_norm_stdFrameCoords_add
     stdComplexStructureCLM_comp_self X
   rw [sub_self, norm_zero, sub_zero, one_mul] at hmain
   -- The coordinates of `X` are twice the complex-linear part of the derivative of the reading.
   have hF (b' : StdSpace ι) :
-      fderiv ℝ (D.quotientDelReading k y s) 0 b' = stdFrameCoords ι (fderiv ℝ ℓ 0 b') := by
-    rw [quotientDelReading_def, ((stdFrameCoords ι).hasFDerivAt.comp 0 hℓd.hasFDerivAt).fderiv,
+      fderiv ℝ (D.quotientDelReading k y s) 0 b' = stdFrameCoords ι ℂ (fderiv ℝ ℓ 0 b') := by
+    rw [quotientDelReading_def, ((stdFrameCoords ι ℂ).hasFDerivAt.comp 0 hℓd.hasFDerivAt).fderiv,
       ContinuousLinearMap.comp_apply]
-  have hvec : (WithLp.toLp 2 fun i ↦ X (complexToRealEuclideanIsometry ι
-      (EuclideanSpace.single i 1)) : EuclideanSpace ℂ ι) =
+  have hvec : stdFrameCoords ι ℂ X =
       (2 : ℝ) • complexLinearPartContinuousLinearMap J₀
         (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
         (fderiv ℝ (D.quotientDelReading k y s) 0) b := by
     rw [complexLinearPartContinuousLinearMap_apply_apply, TauCeti.complexLinearPart_apply, coe_coe,
-      coe_coe, hF, hF, smul_smul, mul_inv_cancel₀ two_ne_zero, one_smul, ← stdFrameCoords_apply]
+      coe_coe, hF, hF, smul_smul, mul_inv_cancel₀ two_ne_zero, one_smul]
     simp [X, J₀]
   have hcomp : ‖X ∘L J₀ - Complex.I • X‖ ≤ 2 * (N * ‖fderiv ℝ Jy 0‖ * ‖b‖) := by
     have hX : X ∘L J₀ - Complex.I • X =
@@ -798,7 +797,7 @@ private theorem norm_wirtingerDeriv_quotientDel_comp_le [DecidableEq ι] {f h : 
   set A := complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
     (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
   set M2 := fderiv ℝ (fderiv ℝ q) z
-  have hu : quotientDel (f ∘ e) (h ∘ e) = stdFrameCoords ι ∘ flatDel q ∘ e := by
+  have hu : quotientDel (f ∘ e) (h ∘ e) = stdFrameCoords ι ℂ ∘ flatDel q ∘ e := by
     funext p
     ext i
     rw [quotientDel_apply, Function.comp_apply, Function.comp_apply, stdFrameCoords_apply_apply,
@@ -808,10 +807,10 @@ private theorem norm_wirtingerDeriv_quotientDel_comp_le [DecidableEq ι] {f h : 
     rw [show flatDel q = fun p ↦ A (fderiv ℝ q p) from funext (flatDel_eq q)]
     exact A.hasFDerivAt.comp z hd.hasFDerivAt
   have hder : HasFDerivAt (quotientDel (f ∘ e) (h ∘ e))
-      ((stdFrameCoords ι ∘L (A ∘L M2)) ∘L (e.toContinuousLinearEquiv : _ →L[ℝ] StdSpace ι))
+      ((stdFrameCoords ι ℂ ∘L (A ∘L M2)) ∘L (e.toContinuousLinearEquiv : _ →L[ℝ] StdSpace ι))
       (e.symm z) := by
     rw [hu]
-    refine ((stdFrameCoords ι).hasFDerivAt.comp _ ?_).comp _
+    refine ((stdFrameCoords ι ℂ).hasFDerivAt.comp _ ?_).comp _
       e.toContinuousLinearEquiv.hasFDerivAt
     simpa using hflat
   have hI : e (Complex.I • v) = stdComplexStructureCLM ι (e v) := by
@@ -821,7 +820,7 @@ private theorem norm_wirtingerDeriv_quotientDel_comp_le [DecidableEq ι] {f h : 
     LinearIsometryEquiv.coe_toContinuousLinearEquiv, hI]
   rw [← stdFrameCoords_smul, ← map_sub, norm_smul, norm_inv, Complex.norm_two]
   gcongr
-  exact (le_opNorm _ _).trans (by gcongr; exact norm_stdFrameCoords_le ι)
+  exact (le_opNorm _ _).trans (by gcongr; exact norm_stdFrameCoords_le ι ℂ)
 
 /-- The linear step of `exists_norm_wirtingerDeriv_quotientDel_le`: if `H v'` is
 `A (M2 (T v')) ∘L T` up to `a * ‖v'‖`, and `T` sends `S w` to `w` and `J₀ (S w)` to `Jz w`, then
