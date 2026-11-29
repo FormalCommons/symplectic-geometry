@@ -49,8 +49,9 @@ This is how a trivialization is corrected over a handle so that it matches anoth
 Finally, the base set of such a trivialization over a neighbourhood of a closed set `S` can be
 enlarged to contain any finitely many more points. Near a point `x` outside `S`, take a closed
 neighbourhood `C` of `x` that misses `S` and lies in the base set of the chart `A.trivAt x`; the
-old trivialization restricted to the complement of `C` and the chart restricted to the interior
-of `C` have disjoint base sets, and `Bundle.Trivialization.disjointUnion` glues them. This is the
+old trivialization over the complement of `C` and the chart over the interior of `C` live over
+disjoint sets, so `Bundle.Trivialization.glueOfEqOn` glues them with nothing to check on the
+overlap. This is the
 step of the handle induction at the local minima (Milnor's cell of index `0`): the sublevel set
 `{f ≤ c - ε} \ ⋃ i, D i` is closed and does not contain the minima of `f` at level `c`.
 
@@ -220,20 +221,19 @@ theorem exists_trivialization_insert [RegularSpace B] (hA : A.IsContMDiff ∞ J 
   obtain ⟨C, hCx, hC, hCsub⟩ := exists_mem_nhds_isClosed_subset <|
     Filter.inter_mem ((A.trivAt x).open_baseSet.mem_nhds (A.mem_baseSet_trivAt x))
       (hS.isOpen_compl.mem_nhds hx)
-  let e₁ := e.restrOpen Cᶜ hC.isOpen_compl
-  let e₂ := (A.trivAt x).restrOpen (interior C) isOpen_interior
-  have hdisj : Disjoint e₁.baseSet e₂.baseSet := by
-    rw [Trivialization.restrOpen_baseSet, Trivialization.restrOpen_baseSet]
-    exact (disjoint_compl_left.mono_right interior_subset).mono inter_subset_right
-      inter_subset_right
-  refine ⟨e₁.disjointUnion e₂ hdisj, ?_,
-    e₁.contMDiffOn_disjointUnion e₂ hdisj (e.contMDiffOn_restrOpen _ he)
-      ((A.trivAt x).contMDiffOn_restrOpen _ (hA.contMDiffOn_trivAt x)),
-    e₁.contMDiffOn_disjointUnion_symm e₂ hdisj (e.contMDiffOn_restrOpen_symm _ he_symm)
-      ((A.trivAt x).contMDiffOn_restrOpen_symm _ (hA.contMDiffOn_trivAt_symm x)),
-    (heK.restrOpen _).disjointUnion hdisj ((hAK.coordChangeMem_trivAt x).restrOpen _)⟩
-  rw [Trivialization.disjointUnion_baseSet, Trivialization.restrOpen_baseSet,
-    Trivialization.restrOpen_baseSet]
+  -- Over `Cᶜ` and `interior C`, which are disjoint, the agreement of `e` and the chart is vacuous.
+  have heq : EqOn e (A.trivAt x) (p ⁻¹' ((e.baseSet ∩ Cᶜ) ∩ ((A.trivAt x).baseSet ∩ interior C))) :=
+    fun _ hy ↦ (hy.1.2 (interior_subset hy.2.2)).elim
+  have hU : IsOpen (e.baseSet ∩ Cᶜ) := e.open_baseSet.inter hC.isOpen_compl
+  have hU' : IsOpen ((A.trivAt x).baseSet ∩ interior C) :=
+    (A.trivAt x).open_baseSet.inter isOpen_interior
+  refine ⟨e.glueOfEqOn (A.trivAt x) hU hU' inter_subset_left inter_subset_left heq, ?_,
+    e.contMDiffOn_glueOfEqOn (A.trivAt x) hU hU' inter_subset_left inter_subset_left heq he
+      (hA.contMDiffOn_trivAt x),
+    e.contMDiffOn_glueOfEqOn_symm (A.trivAt x) hU hU' inter_subset_left inter_subset_left heq
+      he_symm (hA.contMDiffOn_trivAt_symm x),
+    heK.glueOfEqOn hU hU' inter_subset_left inter_subset_left heq (hAK.coordChangeMem_trivAt x)⟩
+  rw [Trivialization.glueOfEqOn_baseSet]
   rintro y (rfl | hy)
   · exact Or.inr ⟨A.mem_baseSet_trivAt y, mem_interior_iff_mem_nhds.2 hCx⟩
   · exact Or.inl ⟨hSe hy, fun hyC ↦ (hCsub hyC).2 hy⟩
