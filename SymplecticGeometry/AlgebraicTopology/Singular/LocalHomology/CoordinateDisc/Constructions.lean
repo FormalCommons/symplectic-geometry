@@ -235,8 +235,8 @@ theorem openDisc_scale (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) :
 /-- For `r < 1`, the closed disc of `φ.scale r` lies in the open disc of `φ`. -/
 theorem disc_scale_subset_openDisc (r : ℝ) (hr : 0 < r) (hr1 : r < 1) :
     (φ.scale r hr hr1.le).disc ⊆ φ.openDisc := by
-  rw [disc_scale, openDisc_def]
-  exact Set.image_mono fun _ hz ↦ lt_of_le_of_lt hz hr1
+  rw [disc_scale]
+  exact φ.image_norm_le_subset_openDisc hr1
 
 /-- The angular coordinate of `φ` at the point `ζ` of the boundary circle of `φ.scale r` is
 `ζ`. -/
