@@ -752,7 +752,7 @@ theorem hasHamiltonianDiscHolonomy_tfae [CompactSpace M] [PreconnectedSpace F]
     List.TFAE [hD.HasHamiltonianDiscHolonomy A σ, hD.HasHamiltonianCurvature A σ,
       ∀ τ : SmoothTwoForm IM M, A.RestrictsTo σ τ → SmoothTwoForm.IsVerticallyClosed IB proj τ →
         SmoothTwoForm.horizontalDistribution IB proj τ = D → A.HasExactMixedCurl IB IF τ bs] := by
-  have hfp : IsProperMap proj := hA.contMDiff_proj.continuous.isProperMap
+  have hfp : IsProperMap proj := A.continuous_proj.isProperMap
   tfae_have 1 → 2 := hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy hσ hfp hA hG hS
   tfae_have 2 → 1 := hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature hσ hfp hA hG hS
   tfae_have 2 → 3 := by
