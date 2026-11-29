@@ -10,11 +10,11 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.P
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Local
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.PeakQuotient
-import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 
 /-!
 # The local correction for pairs of sections
@@ -131,13 +131,12 @@ theorem exists_local_correction_pair [I.Boundaryless]
     intro z hz
     obtain ⟨-, hA₁, hd₁, -⟩ := hq₁ z hz
     obtain ⟨-, hA₂, hd₂, -⟩ := hq₂ z hz
-    refine ⟨(PiLp.norm_le_sum_norm _).trans ?_,
-      EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply.trans ?_⟩
-    · simp only [Fin.sum_univ_two, hf, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_fin_one]
-      linarith
-    · rw [Fin.sum_univ_two, hf₀, hf₁]
-      linarith
+    refine ⟨(PiLp.norm_le_card_mul_of_norm_apply_le (B := A)
+        (Fin.forall_fin_two.2 ⟨by simpa [hf, q₁] using hA₁,
+          by simpa [hf, q₂] using hA₂⟩)).trans_eq (by simp),
+        EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply.trans ?_⟩
+    rw [Fin.sum_univ_two, hf₀, hf₁]
+    linarith
   have hfD : ∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ∀ i : Fin 2,
       ‖flatDbar (fun u ↦ f u i) z‖ ≤ ε ∧
         ∀ b, ‖fderiv ℝ (fun y ↦ flatDbar (fun u ↦ f u i) y b) z‖ ≤ ε * ‖b‖ := by

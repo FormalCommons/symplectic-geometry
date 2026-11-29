@@ -1623,17 +1623,25 @@ containing `ι '' closedBall 0 1`:
 
     Over `R`, write `ψ̂ u` (`leafOverR`, `CylinderLeaves/OverR.lean`) for
     the leaf `ψ u` as a curve over `R`, the inverse of `ψ u` on `r > r_a`
-    (for `u ≤ u₃'`, on `r > δ`, and `δ` below). It is smooth in `(u, R)` by
+    (for `u ≤ u₃'`, on `r > δ`). It is smooth in `(u, R)` by
     `ContDiffAt.uncurry_to_local_left_inverse`
     (`Analysis/Calculus/InverseFunctionTheorem/Family.lean`), it is a convex shape over `R` by
     `isConvexShapeAt_iff_isConvexShapeOverRAt` below, and it has
-    `∂ψ̂/∂u < 0` and `∂ψ̂/∂R > 0`.
+    `∂ψ̂/∂u < 0` and `∂ψ̂/∂R > 0`, all at the heights of radii above the
+    corner. `leafOverR` is an `invFunOn`, so below the height of the
+    corner its value is arbitrary. The assembly therefore uses
+    `max δ (ψ̂ u)`, which is at least `δ` at every height and is `ψ̂ u`
+    at the heights of radii above the corner, where `ψ̂ u > δ`; in
+    particular at every height past `R_a u`, where `ψ̂ u > r_a > δ`. Its
+    values at the heights up to `R_a u` lie where
+    `q u ≤ max δ (ψ̂ u) - w`, so they do not show in `ρ u`.
 
     *The leaves near the cylinder.* The leaf `u` is
     `ρ u = smoothedMin w (ρ̂ u) (q u)`, the smoothed minimum of
     `isConvexShapeOverRAt_smoothedMin` (`Surround/ConvexShape/SmoothedMax.lean`),
     for a small width `w > 0`, where
-    `ρ̂ u = st u` for `u ≤ u₀ + η` and `ρ̂ u = ψ̂ u` beyond, and `q u R = c u + Q u R`
+    `ρ̂ u = st u` for `u ≤ u₀ + η` and `ρ̂ u = max δ (ψ̂ u)` beyond, and
+    `q u R = c u + Q u R`
     with `c` smooth, `c' < 0`, and `Q u = 0` on `Icc 0 (R_q u)`,
     `Q` smooth in `(u, R)` and nondecreasing in `R`, with `c' + ∂Q/∂u < 0`.
     What the construction must give:
@@ -1646,10 +1654,12 @@ containing `ι '' closedBall 0 1`:
       smaller `u`, `q u` lies above `st u` or crosses it there), and on a
       neighbourhood of every height where `ρ̂ u` is not smooth in
       `(u, R)`: the corner of the leaf of issue 14d5, the radius `r_a` of
-      `ψ u`, and the switch from `st u` to `ψ̂ u` at `u₀ + η`. So the leaf
+      `ψ u`, the corner of `max δ (ψ̂ u)` and the heights below it, and
+      the switch from `st u` to `max δ (ψ̂ u)` at `u₀ + η`. So the leaf
       is `q u` there, and the cylinder `c u` on `Icc 0 (R_q u)`;
-    - `q u ≥ ρ̂ u + w` from some `R` on, for good. Beyond that `ρ u = ψ̂ u`,
-      standard for `γ ≤ r`, and `q u` need not be a convex shape there: a
+    - `q u ≥ ρ̂ u + w` from some `R` on, for good. Beyond that `ρ u = ψ̂ u`
+      (the crossing is past `R_a u`, where `ρ̂ u = ψ̂ u`), standard for
+      `γ ≤ r`, and `q u` need not be a convex shape there: a
       curve that comes back towards `ψ̂ u` after the crossing (a finding of
       the split of #9003) can be bent upwards once it is `w` above it;
     - `∂ρ/∂u < 0` and `∂ρ/∂R ≥ 0`, as the partial derivatives of the
@@ -1689,7 +1699,7 @@ containing `ι '' closedBall 0 1`:
       crossing and no width tending to `0`.
     - For `u ∈ Icc (u₀ + η / 2) u₃'`, take `c u ≤ st u 0 - w` for
       `u ≤ u₀ + η`; then `c u < δ - w` beyond, as `c` decreases. On
-      `Icc 0 R_q`, `st u ≥ st u 0` and the leaf of 14d5 over `R` is at
+      `Icc 0 R_q`, `st u ≥ st u 0` and `max δ (ψ̂ u)` is at
       least `δ ≥ st u 0`, so `q u ≤ ρ̂ u - w` there whichever `ρ̂ u` is, and
       the leaf is the cylinder `c u`. So the switch at `u₀ + η` does not
       show, and `ρ` is smooth in `(u, R)` across it.
@@ -1763,10 +1773,12 @@ containing `ι '' closedBall 0 1`:
       `P_u ≤ Q`.
     - *Below the crossing.* On `Icc 0 (R_p u + a)`,
       `q u ≤ δ / 32 + 7 * δ / 8 + δ / 160 + 3 * w_Q / 2 < δ - w`, and
-      `R_p u + a ≥ R_a u`. Every `ψ̂ u` is at least `δ`, and at least
-      `r_a = 5 * δ / 4` from `R_a u` on, so `q u ≤ ψ̂ u - w` up to a little
-      past `R_a u`: the corner, the radius `r_a` and the switch at
-      `u₀ + η` do not show. On the bend `q u = c u + P_u` for `u ≥ u_T`
+      `R_p u + a ≥ R_a u`. Every `ρ̂ u = max δ (ψ̂ u)` is at least `δ` at
+      every height, whatever `ψ̂ u` is below the corner, and `ψ̂ u` is
+      above `r_a = 5 * δ / 4` past `R_a u`, so `q u ≤ ρ̂ u - w` up to a
+      little past `R_a u`: the corner, the heights below it, the radius
+      `r_a` and the switch at `u₀ + η` do not show, and past `R_a u`,
+      `ρ̂ u = ψ̂ u`. On the bend `q u = c u + P_u` for `u ≥ u_T`
       (`Q ≥ R_q` there), and `q ≤ δ`, `q' ≤ s₀`, `R ≥ R_q ≥ 40 * δ`
       give `q'' ≤ 1 / (2 * q) < 1 / q - q' ^ 3 / R` and `q' * q < R`.
     - *Two bounds on `ψ̂ u`.* For `u ≥ u₃` and `R ≥ R_a u`, `ψ u` increases
@@ -1837,13 +1849,13 @@ containing `ι '' closedBall 0 1`:
       the smoothed minimum inside `q`, both arguments are at least `w_Q`,
       and their slopes are at most `s₀` where it is used.
     - *Standard where `γ ≤ ρ u R`.* `ρ u` differs from `ψ̂ u` only before
-      the crossing, where `ρ u ≤ ψ̂ u`: below `3 * δ` in the second case,
+      the crossing, where `ρ u ≤ ρ̂ u`: below `3 * δ` in the second case,
       and below `C_L / 8 + r₀ + δ = 7 * r₀ + 13 * δ` in the first and in
       the hand-over, which is below `γ` as `r₀ < γ / 8` and
       `δ < γ / 104`. Beyond, `ρ u = ψ̂ u`, standard for `γ ≤ r`.
 
     No corner height needs a new clause of issue 14d5 (the question of the
-    review of #8934): `q u ≤ ψ̂ u - w` up to `R_a u` whatever the corner
+    review of #8934): `q u ≤ ρ̂ u - w` up to `R_a u` whatever the corner
     is. `isConvexShapeAt_sqrtSubLeaf` and
     `Real.smoothTransition.eventually_abs_deriv_sub_div_le` replace no
     step here: the route uses only the slope clause near the cutoff
@@ -1871,7 +1883,7 @@ containing `ι '' closedBall 0 1`:
       it beyond `u₄`.
     - *The cylinders on `s ≤ 1`.* For `u ∈ Icc u₁ u₂`, `a ≤ δ` gives
       `R_q u = R_p u ≥ R_a u - a > 1`. On `Icc 0 (R_p u)`, `q u = c u`,
-      and `q u ≤ ψ̂ u - w`, so `ρ u = c u` there: this is the `u₁`
+      and `q u ≤ ρ̂ u - w`, so `ρ u = c u` there: this is the `u₁`
       clause. The radius of `Σ'` is `δ' = ρ 1 0 = c 1`, in
       `Ioc 0 (δ / 32)`, so `ρ 1 0 < δ`; the leaves `u ∈ Icc u₁ u₂` are
       the cylinders of radii `c u`, between `c u₂` and `c u₁ > δ'`.
@@ -1885,9 +1897,10 @@ containing `ι '' closedBall 0 1`:
       leaf `1`. Moving the label `1` to another leaf is not possible:
       the standard part of a leaf fixes its label, as `Ψ = Ψst` there.
     - *The clause on standard leaves.* Before its crossing every leaf
-      has `ψ̂ u < γ` (the bounds `3 * δ`, `C_L / 8 + r₀ + δ` and
-      `st u R_e` above), and `ψ̂ u` reaches `γ` at `R = √(64 * γ ^ 2 + u)`,
-      as `ψ u` is standard from `γ` on. So for
+      has `ρ̂ u < γ` at the heights past `R_a u` (the bounds `3 * δ`,
+      `C_L / 8 + r₀ + δ` and `st u R_e` above), and `ρ̂ u` reaches `γ` at
+      `R = √(64 * γ ^ 2 + u)`, past `R_a u` as `r_a < γ`, since `ψ u` is
+      standard from `γ` on. So for
       `64 * γ ^ 2 + u ≤ R ^ 2` the leaf is past its crossing, and
       `ρ u R = ψ̂ u R ≥ γ` is standard.
 
