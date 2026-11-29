@@ -28,8 +28,8 @@ For a complex line bundle with `J` the multiplication by `i`, this computes the 
 local frame of norm one, where `∇ u = i θ ⊗ u`.
 
 The computation is that of Tau Ceti's
-`CovariantDerivative.curvatureOperator_addOneForm_smulRightOneForm` (applied to a connection that
-kills `σ` near `x`), and the proof follows that proof. Tau Ceti's lemma asks for a smooth form on
+`CovariantDerivative.curvatureOperator_addOneForm_smulRightOneForm`, and the proof follows that
+proof. Tau Ceti's lemma asks for a smooth form on
 the whole base; here `θ` is a `TauCeti.RoughForm`, only differentiable at `x`, and only the values
 of `∇ σ` near `x` enter. The congruence step follows that of Tau Ceti's
 `CovariantDerivative.curvatureOperator_eq_zero_of_eventually_cov_eq_zero`, the case `θ = 0`.
