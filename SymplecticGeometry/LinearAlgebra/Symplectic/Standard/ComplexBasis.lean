@@ -113,7 +113,6 @@ theorem norm_stdFrameCoords_le : ‖stdFrameCoords ι F‖ ≤ √(Fintype.card 
   rw [stdFrameCoords_apply_apply]
   exact ℓ.unit_le_opNorm _ (by rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one])
 
-variable (ι F) in
 /-- The `L²` norm of the vector `stdFrameCoords ι F ℓ = (ℓ e_i)ᵢ` is at most `√(card ι) * ‖ℓ‖`. -/
 theorem norm_stdFrameCoords_apply_le (ℓ : StdSpace ι →L[ℝ] F) :
     ‖stdFrameCoords ι F ℓ‖ ≤ √(Fintype.card ι) * ‖ℓ‖ :=
@@ -194,7 +193,7 @@ theorem mul_norm_le_norm_stdFrameCoords_add {F : Type*}
         rw [smul_sub, smul_smul, Complex.I_mul_I, neg_one_smul, sub_neg_eq_add, add_comm]
     rw [hAi, norm_smul, norm_smul, Complex.norm_I, one_mul, Real.norm_of_nonneg (by norm_num)]
   have hA' : ‖stdFrameCoords ι F A‖ ≤ √(Fintype.card ι) * ‖A‖ :=
-    norm_stdFrameCoords_apply_le ι F A
+    norm_stdFrameCoords_apply_le A
   have hL' : (1 - δ) * ‖L'‖ ≤ ‖stdFrameCoords ι F L'‖ :=
     mul_norm_le_norm_stdFrameCoords
       (isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap hJJ L)
