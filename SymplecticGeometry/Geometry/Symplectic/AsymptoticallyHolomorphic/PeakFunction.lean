@@ -95,8 +95,8 @@ The radial cut-off `u ↦ χ ‖u‖` is smooth by `ContDiff.comp_norm_of_eventu
 the scaling `z ↦ s⁻¹ • z`. For `s = 0` or `s ≥ 1` the scalar has norm at most `1`, so
 `jetNormAt_comp_const_smul_le` bounds its jet norms by those of `u ↦ χ ‖u‖`, uniformly in `s`.
 The jet norms of the Gaussian are bounded by `exists_jetNormAt_exp_neg_mul_norm_sq_le`, and
-products by `jetNormAt_fun_smul_le`. The complex coordinates are Tau Ceti's
-`complexToRealEuclidean` followed by a projection, `TauCeti.complexToRealEuclideanCoord`.
+products by `jetNormAt_fun_mul_le` and `jetNormAt_fun_smul_le`. The complex coordinates are
+Tau Ceti's `complexToRealEuclidean` followed by a projection, `TauCeti.complexToRealEuclideanCoord`.
 
 That the Gaussian has model `∂̄` zero rests on the sign convention `ω₀(z, v) = ⟪J₀ z, v⟫`
 (`stdForm_apply_eq_inner`): the derivative `-½ ⟪z, ·⟫ g` of the Gaussian `g`, from Tau Ceti's
@@ -218,9 +218,9 @@ theorem peakFunction_def (k : ℕ) (z : E) :
 `z ↦ χ (‖z‖ / k ^ (1 / 6))` and `z ↦ exp (-‖z‖ ^ 2 / 4)`. -/
 theorem peakFunction_eq_ofRealCLM_comp (k : ℕ) :
     peakFunction (E := E) k = Complex.ofRealCLM ∘
-      fun z : E ↦ peakCutoff (‖z‖ / (k : ℝ) ^ (1 / 6 : ℝ)) • Real.exp (-‖z‖ ^ 2 / 4) := by
+      fun z : E ↦ peakCutoff (‖z‖ / (k : ℝ) ^ (1 / 6 : ℝ)) * Real.exp (-‖z‖ ^ 2 / 4) := by
   ext z
-  rw [peakFunction_def, Function.comp_apply, Complex.ofRealCLM_apply, smul_eq_mul]
+  rw [peakFunction_def, Function.comp_apply, Complex.ofRealCLM_apply]
 
 /-- The Gaussian `exp (-‖z‖ ^ 2 / 4)` of the cut-off Gaussians is smooth: Tau Ceti's
 `TauCeti.contDiff_exp_mul_norm_sq` for `α = -1 / 4`. -/
@@ -268,7 +268,7 @@ private theorem exists_jetNormAt_gaussian_le [InnerProductSpace ℝ E] (r : ℕ)
 theorem contDiff_peakFunction [InnerProductSpace ℝ E] {n : ℕ∞} (k : ℕ) :
     ContDiff ℝ n (peakFunction (E := E) k) := by
   rw [peakFunction_eq_ofRealCLM_comp]
-  exact Complex.ofRealCLM.contDiff.comp ((contDiff_peakCutoff_norm_div (by positivity)).smul
+  exact Complex.ofRealCLM.contDiff.comp ((contDiff_peakCutoff_norm_div (by positivity)).mul
     contDiff_gaussian)
 
 /-- The cut-off Gaussian is the Gaussian `exp (-‖z‖ ^ 2 / 4)` on the ball of radius
@@ -339,9 +339,9 @@ theorem exists_jetNormAt_peakFunction_le [InnerProductSpace ℝ E] [FiniteDimens
     contDiff_peakCutoff_norm_div (by positivity)
   have hg : ContDiff ℝ r fun z : E ↦ Real.exp (-‖z‖ ^ 2 / 4) := contDiff_gaussian
   rw [peakFunction_eq_ofRealCLM_comp]
-  refine (jetNormAt_comp_left_le _ (hχ.smul hg).contDiffAt).trans ?_
+  refine (jetNormAt_comp_left_le _ (hχ.mul hg).contDiffAt).trans ?_
   rw [Complex.ofRealCLM_norm, one_mul]
-  refine (jetNormAt_fun_smul_le hχ.contDiffAt hg.contDiffAt).trans ?_
+  refine (jetNormAt_fun_mul_le hχ.contDiffAt hg.contDiffAt).trans ?_
   calc (2 : ℝ) ^ r * jetNormAt ℝ r (fun z : E ↦ peakCutoff (‖z‖ / s)) z *
         jetNormAt ℝ r (fun z : E ↦ Real.exp (-‖z‖ ^ 2 / 4)) z
       ≤ 2 ^ r * A * (B * Real.exp (-‖z‖ ^ 2 / 8)) :=
