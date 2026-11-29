@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 
 /-!
 # Critical points of the pencil quotient
@@ -17,14 +16,8 @@ This file is about the critical points of the pencil quotient
 holomorphic sequences of sections. It bounds `∂̄` of the quotient where the pair
 is not small and its first component carries a fixed share of its norm.
 
-## Main results
+## Main result
 
-* `SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFun_quotientReading_zero`: at the centre of
-  the chart centred at `x`, the `∂̄` on the chart `SymplecticGeometry.RescaledUnitaryCharts.dbarFun`
-  of the reading of the pencil quotient has norm `(2π k)^(-1/2)` times the operator norm of `∂̄`
-  of the pencil quotient at `x`, `J.dbarFunction (pencilQuotient k s) x`. This is the
-  counterpart for `∂̄` of
-  `SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero`, with the same proof.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_zeroOnePart_pencilQuotient_le`: for a
   pair of asymptotically holomorphic sequences and `η > 0`, there is `C` such that for `k` large,
   at every point `y` with `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, the rescaled `∂̄` of the pencil
@@ -39,8 +32,10 @@ The Leibniz rule `SymplecticGeometry.RescaledUnitaryCharts.dbarReading_fun_smul`
 `∂̄` readings (the connection terms of the two components cancel in the quotient) gives, at the
 centre, `f⁰(0) • ∂̄q(0) = ∂̄f¹(0) - q(0) • ∂̄f⁰(0)`. The `∂̄` readings at the centre are
 `O(k^(-1/2))` by asymptotic holomorphy, `|q(0)| = ‖s¹ y‖ / ‖s⁰ y‖ ≤ 2` and
-`|f⁰(0)| = ‖s⁰ y‖ ≥ η / 4`, so `∂̄q(0)` is `O(k^(-1/2))`, and
-`norm_dbarFun_quotientReading_zero` carries this to `∂̄` of the pencil quotient.
+`|f⁰(0)| = ‖s⁰ y‖ ≥ η / 4`, so `∂̄q(0)` is `O(k^(-1/2))`. The norm of `∂̄q(0)` is
+`(2π k)^(-1/2)` times the operator norm of `∂̄` of the pencil quotient at `y`
+(`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFun_comp_chart_symm_zero`), which gives
+the bound.
 
 ## References
 
@@ -68,50 +63,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-
-/-- **`∂̄` of the pencil quotient at the centre of a chart.** Let the metric of `M` be
-`g(u, w) = σ(u, J w)`. For `k₀ ≤ k` with `k ≠ 0`, if the reading of the pencil quotient in the
-chart centred at `x` is differentiable at `0`, then the `∂̄` on the chart of that reading at `0`
-has norm `(2π k)^(-1/2)` times the operator norm of `∂̄` of the pencil quotient at `x`,
-`J.dbarFunction (pencilQuotient k s) x`. -/
-theorem norm_dbarFun_quotientReading_zero
-    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {s : Π y, PowerBundle P k y × PowerBundle P k y}
-    (hf : DifferentiableAt ℝ (D.quotientReading k x s) 0) :
-    ‖D.dbarFun k x (D.quotientReading k x s) 0‖ =
-      (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.dbarFunction (pencilQuotient k s) x‖ := by
-  set f := D.quotientReading k x s
-  have hz := D.zero_mem_chart_target hk x
-  have hx := D.chart_symm_zero hk x
-  -- `Φ` is the derivative of the inverse chart at the centre, a map into `T_x M`.
-  obtain ⟨Φ, hΦ⟩ : ∃ Φ : StdSpace ι →L[ℝ] TangentSpace I x,
-      Φ = mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm 0 := ⟨_, rfl⟩
-  -- The derivative of the pencil quotient at `x`, after `Φ`, is `df_0`.
-  have hd (u : StdSpace ι) : mvfderiv I (pencilQuotient k s) x (Φ u) = fderiv ℝ f 0 u := by
-    have h := D.fderiv_quotientReading hz hf
-    rw [hx] at h
-    rw [mvfderiv_apply_eq_mfderiv_apply, hΦ, h]
-    -- `ContinuousLinearMap.comp_apply`; it does not rewrite here, since `Φ` and the derivative of
-    -- the inverse chart differ in the base point of their tangent spaces.
-    rfl
-  -- At the centre, `Φ` carries `J₀` to `J`.
-  have hJ (u : StdSpace ι) : J x (Φ u) = Φ (stdComplexStructure ι u) := by
-    have h := J.mfderiv_symm_apply_chartPushforward_apply (D.chart k x) hz u
-    rw [D.chartPushforward_zero hk x, hx] at h
-    rw [hΦ]
-    exact h.symm
-  -- The derivative of the chart at its centre inverts `Φ`.
-  have hinv (v : TangentSpace I x) : Φ (mvfderiv I (D.chart k x) x v) = v := by
-    rw [hΦ]
-    exact D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x v
-  have hη (u : StdSpace ι) :
-      J.dbarFunction (pencilQuotient k s) x (Φ u) = D.dbarFun k x f 0 u := by
-    rw [J.dbarFunction_apply, hJ, hd, hd, dbarFun_apply, D.chartPushforward_zero hk x]
-    simp [smul_eq_mul]
-  have h (v : TangentSpace I x) : ‖J.dbarFunction (pencilQuotient k s) x v‖ =
-      ‖D.dbarFun k x f 0 (mvfderiv I (D.chart k x) x v)‖ := by
-    rw [← hη, hinv]
-  rw [D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0 h]
 
 /-- **The `∂̄` of the pencil quotient is `O(k^(-1/2))` where the first component dominates.**
 Let the metric of `M` be `g(u, w) = σ(u, J w)`, and let `s = (s⁰, s¹)` be a pair of
@@ -144,10 +95,25 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
   have hη₀ : η / 4 ≤ ‖f₀ 0‖ := by rw [hf₀]; linarith
   have hne : f₀ 0 ≠ 0 := norm_pos_iff.1 (by linarith)
   have hq : DifferentiableAt ℝ q 0 := D.differentiableAt_quotientReading hd₀ hd₁ hne
-  -- Near the centre, the reading of `q • s⁰` is that of `s¹`.
   have hgw (w : StdSpace ι) : pencilQuotient k (s k) ((D.chart k y).symm w) = q w :=
     (D.quotientReading_eq_pencilQuotient k y (s k) w).symm
-  have hgq : (fun w ↦ pencilQuotient k (s k) ((D.chart k y).symm w)) = q := funext hgw
+  have hqd : DifferentiableAt ℝ (fun w ↦ pencilQuotient k (s k) ((D.chart k y).symm w)) 0 := by
+    simpa only [hgw] using hq
+  -- The pencil quotient is differentiable at `y`, as its reading is at the centre.
+  have hp : MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k (s k)) y := by
+    have hz := D.zero_mem_chart_target hk y
+    have hy : (D.chart k y).symm 0 ∈ (D.chart k y).source := (D.chart k y).map_target hz
+    have hev : q ∘ D.chart k y =ᶠ[𝓝 ((D.chart k y).symm 0)] pencilQuotient k (s k) := by
+      filter_upwards [(D.chart k y).open_source.mem_nhds hy] with y' hy'
+      rw [Function.comp_apply, ← hgw]
+      exact congrArg (pencilQuotient k (s k)) ((D.chart k y).left_inv hy')
+    have hq' : DifferentiableAt ℝ q (D.chart k y ((D.chart k y).symm 0)) := by
+      convert hq using 1
+      exact (D.chart k y).right_inv hz
+    rw [← hx]
+    exact (hq'.mdifferentiableAt.comp _
+      ((D.chart k y).mdifferentiableAt (by simp) hy)).congr_of_eventuallyEq hev.symm
+  -- Near the centre, the reading of `q • s⁰` is that of `s¹`.
   have hqw (w : StdSpace ι) : q w = f₁ w / f₀ w := D.quotientReading_def k y (s k) w
   have hev : D.reading k y (fun y' ↦ pencilQuotient k (s k) y' • (s k y').1) =ᶠ[𝓝 0] f₁ := by
     filter_upwards [hd₀.continuousAt.eventually_ne hne] with w hw
@@ -156,9 +122,10 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
     rw [hgw, hqw, smul_eq_mul, div_mul_cancel₀ _ hw]
   -- The Leibniz rule at the centre.
   have hL := D.dbarReading_fun_smul (g := pencilQuotient k (s k)) (s := fun y ↦ (s k y).1)
-    (z := 0) (hgq ▸ hq) hd₀
-  rw [D.dbarReading_congr_of_eventuallyEq hev, hgq] at hL
-  have hL' : f₀ 0 • D.dbarFun k y q 0 =
+    (z := 0) hqd hd₀
+  rw [D.dbarReading_congr_of_eventuallyEq hev] at hL
+  set dq := D.dbarFun k y (fun w ↦ pencilQuotient k (s k) ((D.chart k y).symm w)) 0
+  have hL' : f₀ 0 • dq =
       D.dbarReading k y (fun y ↦ (s k y).2) 0 -
         q 0 • D.dbarReading k y (fun y ↦ (s k y).1) 0 := by
     rw [hL, hgw]
@@ -175,7 +142,7 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
       div_le_iff₀ (by rw [← hf₀]; linarith)]
     exact (norm_snd_le (s k y)).trans hy₁
   set B := (C₁ + 2 * C₀) * (k : ℝ) ^ (-1 / 2 : ℝ)
-  have hB : ‖f₀ 0‖ * ‖D.dbarFun k y q 0‖ ≤ B := by
+  have hB : ‖f₀ 0‖ * ‖dq‖ ≤ B := by
     rw [← norm_smul, hL']
     refine (norm_sub_le _ _).trans ?_
     rw [norm_smul]
@@ -184,10 +151,10 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
       mul_le_mul hq0 hb₀ (norm_nonneg _) zero_le_two
     simp only [B]
     linarith
-  rw [← D.norm_dbarFun_quotientReading_zero hg hk hk0 hq]
-  calc ‖D.dbarFun k y q 0‖ ≤ B / (η / 4) := by
+  rw [← D.norm_dbarFun_comp_chart_symm_zero hg hk hk0 hp]
+  calc ‖dq‖ ≤ B / (η / 4) := by
         rw [le_div_iff₀ (by positivity)]
-        calc ‖D.dbarFun k y q 0‖ * (η / 4) ≤ ‖D.dbarFun k y q 0‖ * ‖f₀ 0‖ := by gcongr
+        calc ‖dq‖ * (η / 4) ≤ ‖dq‖ * ‖f₀ 0‖ := by gcongr
           _ ≤ B := by rw [mul_comm]; exact hB
     _ = 4 * (C₁ + 2 * C₀) / η * (k : ℝ) ^ (-1 / 2 : ℝ) := by
         simp only [B]
