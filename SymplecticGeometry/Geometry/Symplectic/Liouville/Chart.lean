@@ -10,11 +10,11 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Chart
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
+import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 
 /-!
 # Liouville fields read in a chart of the maximal atlas
@@ -54,8 +54,8 @@ field of `σ` that is `C¹` at a zero `p`, its derivative `A` at `e p`, read in 
 (`TauCeti.IsLiouvilleVectorField.apply_fderiv_mpullback_symm_add`). The form reads as `ω₀`, which
 is closed, so `σ` is closed at `p`, and the pointwise transfer of `L_X σ = σ` along a local
 diffeomorphism (`IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`) gives `L_Y ω₀ = ω₀` at `e p`
-for the field `Y` read in the chart; at a zero, this Lie derivative is read off `A`
-(`TauCeti.mlieDerivForm_apply_of_eq_zero`). No closedness of `σ` is assumed.
+for the field `Y` read in the chart; at a zero, this identity is read off `A`
+(`TauCeti.apply_sectionLinearization_add_of_mlieDerivForm_eq`). No closedness of `σ` is assumed.
 
 Conversely, a `C¹` Liouville field of a form `η` on the model space, pulled back along `e` to an
 open subset `U` of its source on which `σ` reads as `η`, is a Liouville field of the restriction
@@ -223,18 +223,14 @@ theorem IsLiouvilleVectorField.apply_fderiv_mpullback_symm_add
   have hY0 : Y (e p) = 0 :=
     (VectorField.mpullback_apply_eq_zero_iff (hf.isInvertible_mfderiv (by simp)) X).2
       (by rw [hp]; exact hXp)
-  have h : mlieDerivForm Y ω₀.constSmooth.val (e p) ![u, v] =
-      ω₀.constSmooth.val (e p) ![u, v] := by
-    rw [hL]
-  rw [mlieDerivForm_apply_of_eq_zero hY0, Fin.sum_univ_two,
-    vectorFieldChartDerivative_modelSpace] at h
-  -- On pairs of vectors the constant form is `ω₀`. The pairs updated at one entry are the pairs
-  -- of the goal; they are tangent vectors at `e p`, which `simp` does not match against vectors
-  -- of `E`.
+  have h := apply_sectionLinearization_add_of_mlieDerivForm_eq hL hY0 u v
+  rw [sectionLinearization_apply_eq_vectorFieldChartDerivative Y (e p) u,
+    sectionLinearization_apply_eq_vectorFieldChartDerivative Y (e p) v,
+    vectorFieldChartDerivative_modelSpace, ContinuousLinearMap.coe_coe] at h
+  -- On pairs of vectors the constant form is `ω₀`.
   have hc (a b : E) : ω₀.constSmooth.val (e p) ![a, b] = ω₀ a b :=
     (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans (ω₀.constSmooth_apply _ a b)
-  rw [← hc (fderiv ℝ Y (e p) u) v, ← hc u (fderiv ℝ Y (e p) v), ← hc u v]
-  convert h using 2 <;> congr 1 <;> funext i <;> fin_cases i <;> rfl
+  rwa [hc, hc, hc] at h
 
 /-- **Liouville fields of a form read in a chart.** Let `e` be a chart of the maximal atlas, `U`
 an open subset of its source, and `η` a two-form on the model space that is, at the points of
@@ -250,8 +246,7 @@ theorem IsLiouvilleVectorField.mpullback_of_mem_maximalAtlas
       (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ).val
       (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : U ↦ e x) Z) := by
   have hΦ : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (fun x : U ↦ e x) :=
-    IsLocalDiffeomorphOn.comp_subtypeVal fun x ↦
-      e.isLocalDiffeomorphAt_of_mem_maximalAtlas he (hU x.property)
+    e.isLocalDiffeomorph_restrict_of_mem_maximalAtlas he hU
   have hY := hZ.mpullback_vectorField hΦ.contMDiff
     (fun x ↦ (hΦ x).isInvertible_mfderiv (by simp)) (by simp)
   have h := hZη.mpullback hΦ.contMDiff hZ (hY.mdifferentiable one_ne_zero)
@@ -291,8 +286,7 @@ theorem SymplecticForm.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub
         (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ).val
         (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : U ↦ e x) fun z ↦ A (z - c)) := by
   have hΦ : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (fun x : U ↦ e x) :=
-    IsLocalDiffeomorphOn.comp_subtypeVal fun x ↦
-      e.isLocalDiffeomorphAt_of_mem_maximalAtlas he (hU x.property)
+    e.isLocalDiffeomorph_restrict_of_mem_maximalAtlas he hU
   set Z : (z : E) → TangentSpace 𝓘(ℝ, E) z := fun z ↦ A (z - c)
   have hZ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (T% Z) :=
     contMDiff_vectorSpace_iff_contDiff.2 (A.contDiff.comp (contDiff_id.sub contDiff_const))

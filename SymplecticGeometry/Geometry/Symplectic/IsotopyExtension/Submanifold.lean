@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Family
 import SymplecticGeometry.Geometry.Symplectic.Moser.Family
 import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
@@ -179,8 +179,8 @@ private theorem exists_diffeotopy_mpullback_eq [FiniteDimensional ℝ E']
         (f q)).Nondegenerate := by
     rw [hslice t ht]
     exact (hσ.isNondegenerate.isNondegenerate_mpullback_of_isLocalDiffeomorph
-      (fun w ↦ (isLocalDiffeomorph_subtype_val w).comp I M
-        ((ψ t).isLocalDiffeomorph (w : M)))).nondegenerate_bilinFormAt (f q)
+      ((ψ t).isLocalDiffeomorph.isLocalDiffeomorphOn _).comp_subtypeVal).nondegenerate_bilinFormAt
+        (f q)
   obtain ⟨Ψ, -, hΨf, hΨ⟩ := f.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv S
     (fun t _ ↦ hS.mpullback _ _) S.timeInterior (Eventually.of_forall hγ) (fun t _ ↦ hγf t) hnd
   refine ⟨Ψ, hΨf, hΨ.mono fun w hw t ↦ ?_⟩

@@ -1119,10 +1119,9 @@ theorem isSymplectic_normalizedBlowupForm {h : ℝ → ℝ} (hh : IsBlowupProfil
           (SmoothForm.coe_mpullback_subtype_val_apply (SmoothForm.mpullback
             (Blowup.blowdown hN.blowupChart) (Blowup.contMDiff_blowdown_real _) σ) x).symm)
     have hloc : IsLocalDiffeomorph 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞
-        (Blowup.blowdown hN.blowupChart ∘ (Subtype.val : W → Blowup hN.blowupChart)) := fun x ↦
-      IsLocalDiffeomorphAt.comp (hf := isLocalDiffeomorph_subtype_val x)
-        (hg := Blowup.isLocalDiffeomorphAt_blowdown_real _
-          ((Blowup.mem_offDivisorOpens _).1 x.property.2))
+        (Blowup.blowdown hN.blowupChart ∘ (Subtype.val : W → Blowup hN.blowupChart)) :=
+      IsLocalDiffeomorphOn.comp_subtypeVal fun x ↦ Blowup.isLocalDiffeomorphAt_blowdown_real _
+        ((Blowup.mem_offDivisorOpens _).1 x.property.2)
     rw [hW]
     exact ⟨hσ.isClosed.mpullback _ _,
       hσ.isNondegenerate.isNondegenerate_mpullback_of_isLocalDiffeomorph hloc⟩

@@ -29,7 +29,9 @@ homotopy `(x, s) ↦ F (s t, x)`; in particular for the slices of a smooth isoto
 form of an identity of pull-backs, `TauCeti.deRhamCohomology.map_mk_eq_mk_of_mpullback_eq`: a
 smooth map that pulls a closed form `α` back to a closed form `β` sends the class of `α` to that
 of `β`; in particular, a diffeomorphism in the stabilizer of a closed form fixes its class,
-`TauCeti.deRhamCohomology.map_mk_of_mem_diffeomorphStabilizer`.
+`TauCeti.deRhamCohomology.map_mk_of_mem_diffeomorphStabilizer`. Two maps that differ by a
+self-map inducing the identity on cohomology induce the same map,
+`TauCeti.deRhamCohomology.map_eq_of_eq_comp_of_map_eq_id`.
 
 Finally, products `U × N` whose first factor `U` contracts smoothly to a point `c`: the map
 `(u, y) ↦ (c, y)` induces the identity on de Rham cohomology,
@@ -169,6 +171,17 @@ theorem map_mk_of_mem_diffeomorphStabilizer {k : ℕ} {σ : closedForms I M k}
     {φ : M ≃ₘ⟮I, I⟯ M} (hφ : φ ∈ SmoothForm.diffeomorphStabilizer σ.val) :
     map φ φ.contMDiff k (mk I k σ) = mk I k σ :=
   map_mk_eq_mk_of_mpullback_eq _ (SmoothForm.mem_diffeomorphStabilizer.1 hφ)
+
+/-- **Maps that differ by a map that is the identity on cohomology.** Let `f : M → M` be a smooth
+map that induces the identity on `H^k_dR(M)`. If smooth maps `g₁ g₂ : M → M'` satisfy
+`g₁ = g₂ ∘ f`, then `g₁` and `g₂` induce the same map on `H^k_dR`. -/
+theorem map_eq_of_eq_comp_of_map_eq_id {E' H' : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} {M' : Type*}
+    [TopologicalSpace M'] [ChartedSpace H' M'] [IsManifold I' 2 M'] {f : M → M}
+    {g₁ g₂ : M → M'} (hf : ContMDiff I I ∞ f) (hg₁ : ContMDiff I I' ∞ g₁)
+    (hg₂ : ContMDiff I I' ∞ g₂) (hg : g₁ = g₂ ∘ f) {k : ℕ} (h : map f hf k = LinearMap.id) :
+    map g₁ hg₁ k = map g₂ hg₂ k := by
+  rw [map_congr hg₁ (hg₂.comp hf) hg, map_comp f g₂ hf hg₂ k, h, LinearMap.id_comp]
 
 section ProdContraction
 
