@@ -680,18 +680,25 @@ theorem exists_norm_iteratedFDeriv_christoffelSecondKind_associatedBilinFormInCh
 
 /-! ### The derivatives of the transitions at the centre -/
 
-/-- At the centre `x` of the chart `D.chart k x`, for `k ≥ k₀`, the quadratic form
-`2π k σ(v, J v)` of a tangent vector `v` at `x` is `‖u‖ ^ 2`, for `u` the image of `v` under the
-derivative of the chart. -/
-theorem eval₂_apply_self_eq_norm_sq {k : ℕ} (hk : k₀ ≤ k) (x : M) (v : TangentSpace I x) :
-    2 * Real.pi * k * σ.eval₂ x v (J x v) = ‖mvfderiv I (D.chart k x) x v‖ ^ 2 := by
+/-- At its centre `x`, for `k ≥ k₀`, the derivative of the chart `D.chart k x` carries `J` to the
+standard structure `J₀`: it sends `J v` to `J₀` applied to the image of `v`. -/
+theorem mvfderiv_chart_apply_almostComplex {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    (v : TangentSpace I x) :
+    mvfderiv I (D.chart k x) x (J x v) = stdComplexStructure ι (mvfderiv I (D.chart k x) x v) := by
   have h : mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x (J x v) =
       J.chartPushforward (D.chart k x).toOpenPartialHomeomorph (D.chart k x x)
         (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x v) := by
     rw [J.chartPushforward_toOpenPartialHomeomorph]
     exact ((D.chart k x).pushforwardEndomorphism_mfderiv_apply J (D.mem_source hk x) v).symm
-  rw [D.eval₂_eq hk x x (D.mem_source hk x), mvfderiv_apply_eq_mfderiv_apply (v := J x v), h,
-    ← mvfderiv_apply_eq_mfderiv_apply, D.apply_self hk, D.chartPushforward_zero hk,
+  rw [mvfderiv_apply_eq_mfderiv_apply, h, ← mvfderiv_apply_eq_mfderiv_apply, D.apply_self hk,
+    D.chartPushforward_zero hk]
+
+/-- At the centre `x` of the chart `D.chart k x`, for `k ≥ k₀`, the quadratic form
+`2π k σ(v, J v)` of a tangent vector `v` at `x` is `‖u‖ ^ 2`, for `u` the image of `v` under the
+derivative of the chart. -/
+theorem eval₂_apply_self_eq_norm_sq {k : ℕ} (hk : k₀ ≤ k) (x : M) (v : TangentSpace I x) :
+    2 * Real.pi * k * σ.eval₂ x v (J x v) = ‖mvfderiv I (D.chart k x) x v‖ ^ 2 := by
+  rw [D.eval₂_eq hk x x (D.mem_source hk x), D.mvfderiv_chart_apply_almostComplex hk,
     stdForm_apply_stdComplexStructure, real_inner_self_eq_norm_sq]
 
 /-- **The derivative of a transition, from a comparison of the two charts.** Let `w` be a point
