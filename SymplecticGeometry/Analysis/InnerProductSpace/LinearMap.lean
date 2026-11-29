@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
+public import Mathlib.LinearAlgebra.Transvection.Basic
 
 /-!
 # Complements on the inner product as a linear map, and on rank-one operators
@@ -24,6 +25,8 @@ the identity, where `rankOne 𝕜 x y = ⟪y, ·⟫ • x` is Mathlib's `InnerPr
 
 * `innerSL_real_apply_apply`: `innerSL ℝ`, coerced to a function at the type
   `E →L[ℝ] E →L[ℝ] ℝ`, evaluates at `u` and `v` to `⟪u, v⟫`.
+* `InnerProductSpace.coe_one_add_smul_rankOne`: as a linear map, `1 + a • rankOne 𝕜 x y` is
+  Mathlib's transvection `LinearMap.transvection (innerₛₗ 𝕜 y) (a • x)`.
 * `InnerProductSpace.one_add_smul_rankOne_mul_one_add_smul_rankOne`: the composition law
   `(1 + a R) (1 + a' R) = 1 + (a + a' + a a' ⟪y, x⟫) R`, with `R = rankOne 𝕜 x y`.
 * `InnerProductSpace.one_sub_smul_rankOne_mul_one_add_smul_rankOne_div` and
@@ -36,11 +39,15 @@ the identity, where `rankOne 𝕜 x y = ⟪y, ·⟫ • x` is Mathlib's `InnerPr
 
 ## Implementation notes
 
-The composition law follows from Mathlib's `InnerProductSpace.rankOne_comp_rankOne`, and the
-norm bounds from `InnerProductSpace.norm_rankOne`. Tau Ceti's `Matrix.inv_add_vecMulVec` is the
-Sherman–Morrison formula for matrices over a commutative ring, stated with the matrix inverse;
-here the inverse is checked directly on operators of an inner product space, from the
-composition law, with no hypothesis beyond `a ⟪y, x⟫ ≠ 1`.
+The operator `1 + a • rankOne 𝕜 x y` is the continuous form of Mathlib's
+`LinearMap.transvection (innerₛₗ 𝕜 y) (a • x)`, and `coe_one_add_smul_rankOne` says so. The
+composition law is Mathlib's `LinearMap.transvection.comp_smul_smul` read through that
+identity, and the inverse is the continuous form of the inverse of Mathlib's
+`LinearEquiv.dilatransvection`, which exists when `1 + ⟪y, a • x⟫` is a unit. The norm bounds
+follow from `InnerProductSpace.norm_rankOne`; over `ℝ`, the first one is Tau Ceti's
+`TauCeti.norm_transvectionL_le` applied to a vector. Tau Ceti's `Matrix.inv_add_vecMulVec` is
+the Sherman–Morrison formula for matrices over a commutative ring, stated with the matrix
+inverse.
 -/
 
 public section
@@ -66,16 +73,24 @@ open ContinuousLinearMap
 
 variable {𝕜 F : Type*} [RCLike 𝕜] [SeminormedAddCommGroup F] [InnerProductSpace 𝕜 F]
 
+/-- As a linear map, the rank-one update `1 + a • rankOne 𝕜 x y` of the identity is the
+transvection `v ↦ v + ⟪y, v⟫ • (a • x)`. -/
+theorem coe_one_add_smul_rankOne (a : 𝕜) (x y : F) :
+    ((1 + a • rankOne 𝕜 x y : F →L[𝕜] F) : F →ₗ[𝕜] F) =
+      LinearMap.transvection (innerₛₗ 𝕜 y) (a • x) := by
+  ext v
+  simp [LinearMap.transvection.apply, smul_smul, mul_comm]
+
 /-- The composition law of the rank-one updates of the identity along one rank-one operator
 `R = rankOne 𝕜 x y`: `(1 + a R) (1 + a' R) = 1 + (a + a' + a a' ⟪y, x⟫) R`. -/
 theorem one_add_smul_rankOne_mul_one_add_smul_rankOne (a a' : 𝕜) (x y : F) :
     (1 + a • rankOne 𝕜 x y) * (1 + a' • rankOne 𝕜 x y) =
       1 + (a + a' + a * a' * inner 𝕜 y x) • rankOne 𝕜 x y := by
-  have h : rankOne 𝕜 x y * rankOne 𝕜 x y = inner 𝕜 y x • rankOne 𝕜 x y :=
-    rankOne_comp_rankOne ..
-  rw [mul_add, add_mul, add_mul, one_mul, mul_one, one_mul, smul_mul_smul_comm, h, smul_smul,
-    add_smul, add_smul]
-  abel
+  refine ContinuousLinearMap.coe_injective ?_
+  rw [mul_def, toLinearMap_comp, coe_one_add_smul_rankOne, coe_one_add_smul_rankOne,
+    coe_one_add_smul_rankOne, LinearMap.transvection.comp_smul_smul, innerₛₗ_apply_apply]
+  congr 2
+  ring
 
 /-- **Sherman–Morrison formula.** For `a ⟪y, x⟫ ≠ 1`, `1 + (a / (1 - a ⟪y, x⟫)) • rankOne 𝕜 x y`
 is a right inverse of `1 - a • rankOne 𝕜 x y`. -/

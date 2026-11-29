@@ -9,6 +9,8 @@ public import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
+import SymplecticGeometry.Analysis.InnerProductSpace.LinearMap
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The equations of bad parameters
@@ -21,12 +23,11 @@ Giroux's Lemma 14 [Giroux2017, Section B]. Both are complex linear in `w`. In `b
 `W_w z` is the rank-one update `1 - c • rankOne ℂ z̄ z̄` of the identity applied to `b`, plus
 terms in `A`, where `z̄` is the vector of the conjugates of the coordinates of `z`.
 
-Since `⟪z̄, z̄⟫ = ‖z‖ ^ 2` (`inner_self_eq_norm_sq_to_K`), the Sherman–Morrison lemmas
-`InnerProductSpace.one_sub_smul_rankOne_mul_one_add_smul_rankOne_div` and
-`InnerProductSpace.one_add_smul_rankOne_div_mul_one_sub_smul_rankOne`, and the norm bounds that
-follow them in `SymplecticGeometry/Analysis/InnerProductSpace/LinearMap.lean`, then show that
-this update is invertible when `c ‖z‖ ^ 2 ≠ 1`, with the inverse
-`1 + (c / (1 - c ‖z‖ ^ 2)) • rankOne ℂ z̄ z̄`, so that the first equation determines `b` from `A`.
+Since `⟪z̄, z̄⟫ = ‖z‖ ^ 2`, the Sherman–Morrison lemmas of
+`SymplecticGeometry/Analysis/InnerProductSpace/LinearMap.lean` show that this update is
+invertible when `c ‖z‖ ^ 2 ≠ 1`, with the inverse `1 + (c / (1 - c ‖z‖ ^ 2)) • rankOne ℂ z̄ z̄`,
+which stretches vectors by at most `1 + |c| ‖z‖ ^ 2 / |1 - c ‖z‖ ^ 2|`, and by at most `2` when
+`|c| ‖z‖ ^ 2 ≤ 1 / 2`. So the first equation determines `b` from `A`.
 
 ## Main results
 
@@ -34,6 +35,13 @@ this update is invertible when `c ‖z‖ ^ 2 ≠ 1`, with the inverse
   `W_w z i = bᵢ + ∑ⱼ Aᵢⱼ zⱼ - c z̄ᵢ Q_w(z)`, with `Q_w = quadraticPerturbation w`.
 * `SymplecticGeometry.gaussianDel_quadraticPerturbation_apply_eq_rankOne`: the same with the
   terms in `b` collected as `(1 - c • rankOne ℂ z̄ z̄) b`.
+* `SymplecticGeometry.one_sub_smul_rankOne_conj_mul_one_add_smul_rankOne_conj_div` and
+  `SymplecticGeometry.one_add_smul_rankOne_conj_div_mul_one_sub_smul_rankOne_conj`: for
+  `c ‖z‖ ^ 2 ≠ 1`, the inverse of `1 - c • rankOne ℂ z̄ z̄` is
+  `1 + (c / (1 - c ‖z‖ ^ 2)) • rankOne ℂ z̄ z̄`.
+* `SymplecticGeometry.norm_one_add_smul_rankOne_conj_div_apply_le` and
+  `SymplecticGeometry.norm_one_add_smul_rankOne_conj_div_apply_le_two_mul`: the bounds on this
+  inverse.
 * `SymplecticGeometry.fderiv_gaussianDel_quadraticPerturbation_apply` and
   `SymplecticGeometry.fderiv_gaussianDel_quadraticPerturbation_apply_eq_add`: the real
   derivative `DW_w(z) v`, and its splitting into a part that is complex linear in `v` and the
@@ -80,8 +88,92 @@ theorem gaussianDel_quadraticPerturbation_apply_eq_rankOne (c : ℝ)
           (2⁻¹ * ∑ j, ∑ k, quadraticPerturbationMatrix w j k * z j * z k)) := by
   rw [gaussianDel_quadraticPerturbation_apply,
     quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix]
-  simp [PiLp.inner_apply, mul_comm]
+  simp only [sub_apply, one_apply_eq_self,
+    smul_apply, InnerProductSpace.rankOne_apply, PiLp.inner_apply,
+    RCLike.inner_apply, Complex.conj_conj, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
   ring
+
+/-! ### The inverse for the linear coefficients -/
+
+section Inverse
+
+open InnerProductSpace
+
+omit [DecidableEq σ]
+
+variable {c : ℝ} {z : EuclideanSpace ℂ σ}
+
+/-- The inner product of `z̄ = (conj (z j))ⱼ` with itself, as a complex number, is `‖z‖ ^ 2`. -/
+private theorem inner_toLp_conj_self (z : EuclideanSpace ℂ σ) :
+    inner ℂ (WithLp.toLp 2 fun j ↦ conj (z j) : EuclideanSpace ℂ σ)
+      (WithLp.toLp 2 fun j ↦ conj (z j)) = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
+  rw [inner_self_eq_norm_sq_to_K, EuclideanSpace.norm_toLp_conj]
+  norm_cast
+
+/-- The coefficient `c / (1 - c ‖z‖ ^ 2)` of the inverse, written as in the general
+Sherman–Morrison lemmas. -/
+private theorem ofReal_div_one_sub_mul_norm_sq (c : ℝ) (z : EuclideanSpace ℂ σ) :
+    ((c / (1 - c * ‖z‖ ^ 2) : ℝ) : ℂ) = (c : ℂ) / (1 - (c : ℂ) *
+      inner ℂ (WithLp.toLp 2 fun j ↦ conj (z j) : EuclideanSpace ℂ σ)
+        (WithLp.toLp 2 fun j ↦ conj (z j))) := by
+  rw [inner_toLp_conj_self]
+  norm_cast
+
+/-- The hypothesis `c ‖z‖ ^ 2 ≠ 1`, written as in the general Sherman–Morrison lemmas. -/
+private theorem ofReal_mul_inner_toLp_conj_self_ne_one (h : c * ‖z‖ ^ 2 ≠ 1) :
+    (c : ℂ) * inner ℂ (WithLp.toLp 2 fun j ↦ conj (z j) : EuclideanSpace ℂ σ)
+      (WithLp.toLp 2 fun j ↦ conj (z j)) ≠ 1 := by
+  rw [inner_toLp_conj_self]
+  exact_mod_cast h
+
+/-- For real `c` with `c ‖z‖ ^ 2 ≠ 1`, `1 + (c / (1 - c ‖z‖ ^ 2)) • rankOne ℂ z̄ z̄` is a right
+inverse of `1 - c • rankOne ℂ z̄ z̄`, where `z̄` has the coordinates `conj (z j)`. -/
+theorem one_sub_smul_rankOne_conj_mul_one_add_smul_rankOne_conj_div (h : c * ‖z‖ ^ 2 ≠ 1) :
+    (1 - (c : ℂ) • rankOne ℂ (WithLp.toLp 2 fun j ↦ conj (z j) : EuclideanSpace ℂ σ)
+        (WithLp.toLp 2 fun j ↦ conj (z j))) *
+      (1 + ((c / (1 - c * ‖z‖ ^ 2) : ℝ) : ℂ) •
+        rankOne ℂ (WithLp.toLp 2 fun j ↦ conj (z j) : EuclideanSpace ℂ σ)
+          (WithLp.toLp 2 fun j ↦ conj (z j))) = 1 := by
+  rw [ofReal_div_one_sub_mul_norm_sq]
+  exact one_sub_smul_rankOne_mul_one_add_smul_rankOne_div
+    (ofReal_mul_inner_toLp_conj_self_ne_one h)
+
+/-- For real `c` with `c ‖z‖ ^ 2 ≠ 1`, `1 + (c / (1 - c ‖z‖ ^ 2)) • rankOne ℂ z̄ z̄` is a left
+inverse of `1 - c • rankOne ℂ z̄ z̄`, where `z̄` has the coordinates `conj (z j)`. -/
+theorem one_add_smul_rankOne_conj_div_mul_one_sub_smul_rankOne_conj (h : c * ‖z‖ ^ 2 ≠ 1) :
+    (1 + ((c / (1 - c * ‖z‖ ^ 2) : ℝ) : ℂ) •
+        rankOne ℂ (WithLp.toLp 2 fun j ↦ conj (z j) : EuclideanSpace ℂ σ)
+          (WithLp.toLp 2 fun j ↦ conj (z j))) *
+      (1 - (c : ℂ) • rankOne ℂ (WithLp.toLp 2 fun j ↦ conj (z j) : EuclideanSpace ℂ σ)
+        (WithLp.toLp 2 fun j ↦ conj (z j))) = 1 := by
+  rw [ofReal_div_one_sub_mul_norm_sq]
+  exact one_add_smul_rankOne_div_mul_one_sub_smul_rankOne
+    (ofReal_mul_inner_toLp_conj_self_ne_one h)
+
+/-- For real `c`, the map `1 + (c / (1 - c ‖z‖ ^ 2)) • rankOne ℂ z̄ z̄`, where `z̄` has the
+coordinates `conj (z j)`, multiplies norms by at most `1 + |c| ‖z‖ ^ 2 / |1 - c ‖z‖ ^ 2|`. -/
+theorem norm_one_add_smul_rankOne_conj_div_apply_le (c : ℝ) (z y : EuclideanSpace ℂ σ) :
+    ‖(1 + ((c / (1 - c * ‖z‖ ^ 2) : ℝ) : ℂ) •
+        rankOne ℂ (WithLp.toLp 2 fun j ↦ conj (z j) : EuclideanSpace ℂ σ)
+          (WithLp.toLp 2 fun j ↦ conj (z j))) y‖ ≤
+      (1 + |c| * ‖z‖ ^ 2 / |1 - c * ‖z‖ ^ 2|) * ‖y‖ := by
+  refine (norm_one_add_smul_rankOne_apply_le _ _ _ y).trans_eq ?_
+  rw [EuclideanSpace.norm_toLp_conj, Complex.norm_real, Real.norm_eq_abs, abs_div, sq]
+  ring
+
+/-- For real `c` with `|c| ‖z‖ ^ 2 ≤ 1 / 2`, the inverse
+`1 + (c / (1 - c ‖z‖ ^ 2)) • rankOne ℂ z̄ z̄` of `1 - c • rankOne ℂ z̄ z̄`, where `z̄` has the
+coordinates `conj (z j)`, multiplies norms by at most `2`. -/
+theorem norm_one_add_smul_rankOne_conj_div_apply_le_two_mul (h : |c| * ‖z‖ ^ 2 ≤ 1 / 2)
+    (y : EuclideanSpace ℂ σ) :
+    ‖(1 + ((c / (1 - c * ‖z‖ ^ 2) : ℝ) : ℂ) •
+        rankOne ℂ (WithLp.toLp 2 fun j ↦ conj (z j) : EuclideanSpace ℂ σ)
+          (WithLp.toLp 2 fun j ↦ conj (z j))) y‖ ≤ 2 * ‖y‖ := by
+  rw [ofReal_div_one_sub_mul_norm_sq]
+  refine norm_one_add_smul_rankOne_div_apply_le_two_mul ?_ y
+  rwa [EuclideanSpace.norm_toLp_conj, Complex.norm_real, Real.norm_eq_abs, ← sq]
+
+end Inverse
 
 /-! ### The real derivative of `gaussianDel` of a quadratic perturbation -/
 
