@@ -7,6 +7,10 @@ module
 
 public import Mathlib.Topology.Homotopy.Path
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Skeleton
+public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.LoopClass
+import TauCeti.AlgebraicTopology.FundamentalGroup.Basic
+import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Naturality
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Map
 import TauCeti.Topology.CWComplex.Classical.Skeleton.Compression
 
@@ -23,7 +27,12 @@ Let `K` be a simplicial complex, `f : Realization K ≃ₜ B` a homeomorphism, a
 * two points of `Bₙ` are joined in `Bₙ` exactly when they are joined in `B`
   (`AbstractSimplicialComplex.joined_image_range_realizationMap_skeleton_iff`), so `Bₙ` is path
   connected when `B` is
-  (`AbstractSimplicialComplex.isPathConnected_image_range_realizationMap_skeleton`).
+  (`AbstractSimplicialComplex.isPathConnected_image_range_realizationMap_skeleton`);
+* when `B` is path connected, the inclusion of `Bₙ` into `B` is surjective on first singular
+  homology with integer coefficients
+  (`surjective_singularHomologyMap_one_image_range_realizationMap_skeleton`): by the Hurewicz
+  theorem in degree one every class of `H₁(B; ℤ)` is the class of a loop at a point of `Bₙ`, and
+  that loop is homotopic to one in `Bₙ`.
 
 These are read off the general statements for CW complexes in Tau Ceti
 (`TauCeti.exists_path_homotopic_skeletonLT`, `TauCeti.exists_joined_skeletonLT`), applied to the
@@ -35,7 +44,7 @@ order on the vertices; the statements here do not, so the proofs choose one.
 ## References
 
 * A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Proposition 1.26 and Corollary 4.12.
+  Proposition 1.26, Corollary 4.12 and Theorem 2A.1.
 -/
 
 public section
@@ -102,5 +111,29 @@ theorem isPathConnected_image_range_realizationMap_skeleton [PathConnectedSpace 
     (subset_univ _) ⟨f.symm y, mem_univ _⟩
   refine isPathConnected_iff_pathConnectedSpace.2 ⟨⟨⟨f x, mem_image_of_mem f hx'⟩⟩, fun a b ↦ ?_⟩
   exact (joined_image_range_realizationMap_skeleton_iff hn f).1 (PathConnectedSpace.joined _ _)
+
+open TauCeti.HurewiczOne in
+/-- **The `n`-skeleton of a triangulation carries all of first homology**, for `n ≥ 1`: if
+`f : Realization K ≃ₜ B` and `B` is path connected, the map `H₁(Bₙ; ℤ) → H₁(B; ℤ)` induced by
+the inclusion into `B` of the image `Bₙ` under `f` of the realization of the `n`-skeleton of `K`
+is surjective. -/
+theorem surjective_singularHomologyMap_one_image_range_realizationMap_skeleton
+    {B : Type} [TopologicalSpace B] [PathConnectedSpace B] {n : ℕ} (hn : 0 < n)
+    (f : Realization K ≃ₜ B) :
+    Function.Surjective (ContinuousMap.singularHomologyMap ℤ 1
+      ⟨((↑) : f '' range (realizationMap (K.skeleton_le n)) → B), continuous_subtypeVal⟩) := by
+  intro y
+  obtain ⟨b, hb⟩ := (isPathConnected_image_range_realizationMap_skeleton hn f).nonempty
+  -- Every class of `H₁(B; ℤ)` is the class of a loop at `b`.
+  obtain ⟨a, rfl⟩ :=
+    (hurewiczHomologyAddEquiv (X := TopCat.of B) b (RingEquiv.refl ℤ)).surjective y
+  obtain ⟨g, rfl⟩ := Group.Abelianization.exists_eq_ofMul_of a
+  rw [← FundamentalGroup.fromPath_mk_out g]
+  -- Compress the loop into the skeleton.
+  obtain ⟨γ', hγ'⟩ := exists_path_homotopic_image_range_realizationMap_skeleton hn f
+    (a := ⟨b, hb⟩) (b := ⟨b, hb⟩) (Quotient.out (FundamentalGroup.toPath g))
+  refine ⟨H₁AddEquivHomology ℤ _ (loopClass ℤ γ'), ?_⟩
+  rw [ContinuousMap.singularHomologyMap_loopClass, hurewiczHomologyAddEquiv_ofMul_of_mk]
+  exact congrArg _ (loopClass_eq_of_homotopic hγ')
 
 end AbstractSimplicialComplex
