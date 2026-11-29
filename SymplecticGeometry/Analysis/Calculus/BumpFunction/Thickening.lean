@@ -44,6 +44,11 @@ for any function that is constant on a thickening of `K` (Tau Ceti's
 `TauCeti.fderiv_eq_zero_of_eqOn_const`) or supported in a closed thickening of `K`
 (`SymplecticGeometry.fderiv_eq_zero_of_tsupport_subset_cthickening` and
 `SymplecticGeometry.infDist_mul_norm_fderiv_le_of_tsupport_subset_cthickening`).
+
+The second of these gives an estimate for a cut-off `b` like the first one above, at scale `δ`:
+if `|f| ≤ A d²` on the closed `3 δ`-thickening of `K`, `d` the distance to `K` and `A ≥ 0`, then
+`|f| * ‖db‖ ≤ A d * (d * ‖db‖) ≤ 9 A δ` everywhere
+(`SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`).
 -/
 
 public section
@@ -141,6 +146,32 @@ theorem infDist_mul_norm_fderiv_le_of_tsupport_subset_cthickening {K : Set E} {R
   · rw [fderiv_eq_zero_of_tsupport_subset_cthickening hR hf hx, norm_zero, mul_zero]
     exact mul_nonneg hR ((norm_nonneg _).trans hC)
   · exact mul_le_mul (not_lt.1 hx) hC (norm_nonneg _) hR
+
+/-- Let `b` be supported in the closed `3 δ`-thickening of `K`, with derivative of norm at most
+`1 / δ`, and let `|f| ≤ A d²` on that thickening, `d` the distance to `K` and `A ≥ 0`. Then
+`|f| * ‖db‖ ≤ 9 A δ` everywhere. -/
+theorem abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening {f : E → ℝ} {b : E → F}
+    {K : Set E} {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) (hb : tsupport b ⊆ cthickening (3 * δ) K)
+    (hbd : ∀ y, ‖fderiv 𝕜 b y‖ ≤ 1 / δ)
+    (hf : ∀ y ∈ cthickening (3 * δ) K, |f y| ≤ A * infDist y K ^ 2) (y : E) :
+    |f y| * ‖fderiv 𝕜 b y‖ ≤ 9 * A * δ := by
+  by_cases hy : y ∈ cthickening (3 * δ) K
+  · -- `|f| ≤ A d * d` and `d * ‖db‖ ≤ 3 δ * (1 / δ)`.
+    have hd : infDist y K ≤ 3 * δ := by
+      rcases K.eq_empty_or_nonempty with rfl | hK
+      · simpa using hδ.le
+      exact (TauCeti.mem_cthickening_iff_infDist_le hK (by positivity)).1 hy
+    have hdb := infDist_mul_norm_fderiv_le_of_tsupport_subset_cthickening (by positivity) hb
+      (hbd y)
+    calc |f y| * ‖fderiv 𝕜 b y‖ ≤ A * infDist y K * (infDist y K * ‖fderiv 𝕜 b y‖) := by
+          rw [← mul_assoc, mul_assoc A, ← sq]
+          gcongr
+          exact hf y hy
+      _ ≤ A * (3 * δ) * (3 * δ * (1 / δ)) := by
+          gcongr; exact mul_nonneg infDist_nonneg (norm_nonneg _)
+      _ = 9 * A * δ := by field_simp; ring
+  · rw [fderiv_of_notMem_tsupport 𝕜 fun h ↦ hy (hb h), norm_zero, mul_zero]
+    positivity
 
 end Band
 
