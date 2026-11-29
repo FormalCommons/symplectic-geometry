@@ -343,10 +343,11 @@ theorem exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq
     (fun x hx ↦ hf x (hrR hx)) (fun x hx ↦ hf' x (hrR hx)) hfa hcr
 
 /-- `exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq`, read through a predicate
-`p` that agrees with `f x = 0` on `closedBall a r`, such as the vanishing of a section at the
-point that `x` stands for in a chart. With `R`, `c`, `δ` and `r` as there, every `f` with the
-same bounds and `‖f a‖ ≤ δ r / 2` has a point `x` with `‖x - a‖ ≤ 2 δ⁻¹ ‖f a‖` where `p`
-holds, and every point of `closedBall a r` where `p` holds is `x`. -/
+`p`, such as the vanishing of a section at the point that `x` stands for in a chart. With `R`,
+`c` and `δ` as there, there is `0 < r ≤ R` such that every `f` with the same bounds and
+`‖f a‖ ≤ δ r / 2`, and every `p` that agrees with `f x = 0` on `closedBall a r`, give a point
+`x` with `‖x - a‖ ≤ 2 δ⁻¹ ‖f a‖` where `p` holds, and every point of `closedBall a r` where `p`
+holds is `x`. -/
 theorem exists_pos_forall_exists_mem_closedBall_of_eq_zero_iff_of_finrank_eq
     [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] (hEF : finrank ℝ E = finrank ℝ F)
     {R c δ : ℝ} (hR : 0 < R) (hc : 0 ≤ c) (hδ : 0 < δ) :

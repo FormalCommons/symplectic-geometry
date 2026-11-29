@@ -20,7 +20,7 @@ Tau Ceti's `TauCeti.inner_complexToRealEuclidean` and `Matrix.re_star_dotProduct
 * `TauCeti.complexToRealEuclideanIsometry ι`: so `complexToRealEuclidean ι`, read on
   `EuclideanSpace ℂ ι`, is a real linear isometry onto `EuclideanSpace ℝ (ι ⊕ ι)`, and the two
   have the same real dimension
-  (`TauCeti.finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex`);
+  (`SymplecticGeometry.finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex`);
 * `TauCeti.norm_complexToRealEuclidean`: so the norm of `complexToRealEuclidean ι u` is the
   Hermitian norm of `u`, read in `EuclideanSpace ℂ ι`;
 * `TauCeti.complexToRealEuclideanCoord ι j`: the `j`-th complex coordinate of
@@ -59,14 +59,25 @@ noncomputable def complexToRealEuclideanIsometry :
     rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.norm_sq_eq v]
     exact norm_sq_complexToRealEuclidean (WithLp.ofLp v)
 
-omit [Fintype ι] in
-variable (ι) in
+end TauCeti
+
+namespace SymplecticGeometry
+
+open TauCeti
+
 /-- `EuclideanSpace ℝ (ι ⊕ ι)` and `EuclideanSpace ℂ ι` have the same real dimension, as
 `complexToRealEuclideanIsometry ι` shows. -/
-theorem finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex [Finite ι] :
+theorem finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex (ι : Type*)
+    [Finite ι] :
     Module.finrank ℝ (EuclideanSpace ℝ (ι ⊕ ι)) = Module.finrank ℝ (EuclideanSpace ℂ ι) :=
   have := Fintype.ofFinite ι
   (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm
+
+end SymplecticGeometry
+
+namespace TauCeti
+
+variable {ι : Type*} [Fintype ι]
 
 /-- `complexToRealEuclideanIsometry ι` is `complexToRealEuclidean ι` on the coordinates. -/
 @[simp]
