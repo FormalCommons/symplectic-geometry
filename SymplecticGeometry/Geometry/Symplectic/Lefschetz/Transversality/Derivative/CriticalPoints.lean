@@ -44,9 +44,10 @@ dominates `∂̄` where the pair is small and uniformly transverse.
 
 Write `f⁰`, `f¹` for the readings of the components in the chart centred at `y` and `q` for the
 reading of the pencil quotient, so that `q * f⁰ = f¹` near the centre, where `f⁰` does not vanish.
-The Leibniz rule `SymplecticGeometry.RescaledUnitaryCharts.dbarReading_fun_smul` for the
-`∂̄` readings (the connection terms of the two components cancel in the quotient) gives, at the
-centre, `f⁰(0) • ∂̄q(0) = ∂̄f¹(0) - q(0) • ∂̄f⁰(0)`. The `∂̄` readings at the centre are
+The germ identity
+`SymplecticGeometry.RescaledUnitaryCharts.dbarFun_quotientReading_eventuallyEq` (the
+connection terms of the two components cancel in the quotient) gives, at the centre,
+`f⁰(0) • ∂̄q(0) = ∂̄f¹(0) - q(0) • ∂̄f⁰(0)`. The `∂̄` readings at the centre are
 `O(k^(-1/2))` by asymptotic holomorphy, `|q(0)| = ‖s¹ y‖ / ‖s⁰ y‖ ≤ 2` and
 `|f⁰(0)| = ‖s⁰ y‖ ≥ η / 4`, so `∂̄q(0)` is `O(k^(-1/2))`. The norm of `∂̄q(0)` is
 `(2π k)^(-1/2)` times the operator norm of `∂̄` of the pencil quotient at `y`
@@ -224,38 +225,24 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
   filter_upwards [hs₀.1, hs₁.1, hC₀, hC₁, Filter.eventually_ge_atTop k₀,
     Filter.eventually_ne_atTop 0] with k h₀ h₁ hk₀ hk₁ hk hk0 y hy hy₁
   set f₀ := D.reading k y (fun y ↦ (s k y).1)
-  set f₁ := D.reading k y (fun y ↦ (s k y).2)
   set q := D.quotientReading k y (s k)
   have hx := D.chart_symm_zero hk y
-  have hd₀ : DifferentiableAt ℝ f₀ 0 := ((h₀ y).1.differentiableAt (by simp))
-  have hd₁ : DifferentiableAt ℝ f₁ 0 := ((h₁ y).1.differentiableAt (by simp))
   -- The first component is at least `η / 4` at `y`.
   have hf₀ : ‖f₀ 0‖ = ‖(s k y).1‖ := by rw [norm_reading, hx]
   have hη₀ : η / 4 ≤ ‖f₀ 0‖ := by rw [hf₀]; linarith
   have hne : f₀ 0 ≠ 0 := norm_pos_iff.1 (by linarith)
-  have hq : DifferentiableAt ℝ q 0 := D.differentiableAt_quotientReading hd₀ hd₁ hne
   have hgw (w : StdSpace ι) : pencilQuotient k (s k) ((D.chart k y).symm w) = q w :=
     (D.quotientReading_eq_pencilQuotient k y (s k) w).symm
-  have hqd : DifferentiableAt ℝ (fun w ↦ pencilQuotient k (s k) ((D.chart k y).symm w)) 0 := by
-    simpa only [hgw] using hq
   have hne₀ : (s k y).1 ≠ 0 := norm_pos_iff.1 (by rw [← hf₀]; linarith)
-  -- Near the centre, the reading of `q • s⁰` is that of `s¹`.
-  have hqw (w : StdSpace ι) : q w = f₁ w / f₀ w := D.quotientReading_def k y (s k) w
-  have hev : D.reading k y (fun y' ↦ pencilQuotient k (s k) y' • (s k y').1) =ᶠ[𝓝 0] f₁ := by
-    filter_upwards [hd₀.continuousAt.eventually_ne hne] with w hw
-    rw [reading_fun_smul]
-    dsimp only
-    rw [hgw, hqw, smul_eq_mul, div_mul_cancel₀ _ hw]
   -- The Leibniz rule at the centre.
-  have hL := D.dbarReading_fun_smul (g := pencilQuotient k (s k)) (s := fun y ↦ (s k y).1)
-    (z := 0) hqd hd₀
-  rw [D.dbarReading_congr_of_eventuallyEq hev] at hL
-  set dq := D.dbarFun k y (fun w ↦ pencilQuotient k (s k) ((D.chart k y).symm w)) 0
+  set dq := D.dbarFun k y q 0
   have hL' : f₀ 0 • dq =
       D.dbarReading k y (fun y ↦ (s k y).2) 0 -
         q 0 • D.dbarReading k y (fun y ↦ (s k y).1) 0 := by
-    rw [hL, hgw]
-    abel
+    have h : dq = _ := (D.dbarFun_quotientReading_eventuallyEq
+      (ContDiffAt.eventually_differentiableAt (h₀ y).1 (by simp))
+      (ContDiffAt.eventually_differentiableAt (h₁ y).1 (by simp)) hne).self_of_nhds
+    rw [h, smul_inv_smul₀ hne]
   -- The bounds on the `∂̄` readings and on the quotient at the centre.
   have hb₀ : ‖D.dbarReading k y (fun y ↦ (s k y).1) 0‖ ≤ C₀ * (k : ℝ) ^ (-1 / 2 : ℝ) := by
     have := (hk₀ y).2
@@ -276,7 +263,7 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
       mul_le_mul hq0 hb₀ (norm_nonneg _) zero_le_two
     simp only [B]
     linarith
-  rw [← D.norm_dbarFun_comp_chart_symm_zero hg hk hk0]
+  rw [← D.norm_dbarFun_comp_chart_symm_zero hg hk hk0, funext hgw]
   calc ‖dq‖ ≤ B / (η / 4) := by
         rw [le_div_iff₀ (by positivity)]
         calc ‖dq‖ * (η / 4) ≤ ‖dq‖ * ‖f₀ 0‖ := by gcongr
