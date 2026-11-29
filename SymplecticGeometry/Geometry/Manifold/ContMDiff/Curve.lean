@@ -48,6 +48,8 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
   ends and concatenated, give a smooth curve.
 * `TauCeti.exists_contMDiff_curve_trans`, `TauCeti.exists_contMDiff_curve_symm`: transitivity and
   symmetry of being joined by a `C^n` curve.
+* `TauCeti.exists_contMDiff_curve_of_isOpen`: two points of a preconnected open set are joined
+  by a `C^n` curve inside it, constant near its ends.
 * `TauCeti.curveConcat_comp_smoothTransition_apply_eq_trans_reparam`,
   `TauCeti.homotopic_trans_of_apply_eq_curveConcat_comp_smoothTransition`: on `[0, 1]`, two curves
   flattened and concatenated as above are the concatenation of paths that agree with them,
@@ -199,6 +201,19 @@ theorem exists_contMDiff_curve_symm {n : WithTop ℕ∞} {x y : M}
   obtain ⟨γ, hγ, h₀, h₁⟩ := h
   refine ⟨γ ∘ fun s ↦ 1 - s, hγ.comp (by fun_prop : ContDiff ℝ n fun s : ℝ ↦ 1 - s).contMDiff,
     ?_, ?_⟩ <;> simp [h₀, h₁]
+
+/-- **Smooth curves inside a connected open set.** Two points of a preconnected open set `U` of
+a `C^n` manifold are joined by a `C^n` curve `γ : ℝ → M` with values in `U`, which is constant on
+`(-∞, 0]` and on `[1, ∞)`: Tau Ceti's `TauCeti.exists_contMDiff_curve` on `U` as a manifold. -/
+theorem exists_contMDiff_curve_of_isOpen [IsManifold I n M] {U : Set M} (hU : IsOpen U)
+    (hU' : IsPreconnected U) {x y : M} (hx : x ∈ U) (hy : y ∈ U) :
+    ∃ γ : ℝ → M, ContMDiff 𝓘(ℝ, ℝ) I n γ ∧ (∀ t ≤ 0, γ t = x) ∧ (∀ t, 1 ≤ t → γ t = y) ∧
+      ∀ t, γ t ∈ U := by
+  let V : TopologicalSpace.Opens M := ⟨U, hU⟩
+  have : PreconnectedSpace V := Subtype.preconnectedSpace hU'
+  obtain ⟨γ, hγ, h₀, h₁⟩ := exists_contMDiff_curve (I := I) (n := n) (⟨x, hx⟩ : V) ⟨y, hy⟩
+  exact ⟨Subtype.val ∘ γ, contMDiff_subtypeVal.comp hγ, fun t ht ↦ by simp [h₀ t ht],
+    fun t ht ↦ by simp [h₁ t ht], fun t ↦ (γ t).property⟩
 
 section Family
 
