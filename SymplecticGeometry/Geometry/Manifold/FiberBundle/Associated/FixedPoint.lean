@@ -14,6 +14,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import Mathlib.Geometry.Manifold.Algebra.SMul
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.FiberBundle.Associated.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Associated.Basic
@@ -391,10 +392,7 @@ theorem coe_fixedPointVerticalEquiv_apply_of_mem (hn : n ≠ 0) (hv : ∀ g : G,
   set e := trivializationAt F (AssociatedBundle G P F) b₀
   set f : B × F → ManifoldTotalSpace F (AssociatedBundle G P F) := fun q ↦
     ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) (e.toOpenPartialHomeomorph.symm q)
-  obtain ⟨p, c, rfl⟩ : ∃ (p : P b) (c : E), x = mk G p c :=
-    ⟨_, _, by rw [← mkContinuousLinearEquiv_apply (𝕜 := 𝕜),
-      ContinuousLinearEquiv.apply_symm_apply (mkContinuousLinearEquiv 𝕜 G
-        ((FiberBundle.homeomorphAt G P b).symm 1))]⟩
+  obtain ⟨p, c, rfl⟩ := exists_mk x
   set g := (trivializationAt G P b₀ ⟨b, p⟩).2
   have hbe : b ∈ e.baseSet := by rwa [baseSet_trivializationAt]
   -- Over `b`, the map `w ↦ [p, w]` is the inverse of `e` after `w ↦ (b, g • w)`.
@@ -501,13 +499,9 @@ theorem contMDiff_fixedPointVerticalEquiv [IsManifold IB 1 B] [IsManifold IF 1 F
       (le_self_add.trans hmn)
   -- The tangent vector `L c` of `F` at `v`.
   have hT : ContMDiffAt (IB.prod 𝓘(𝕜, E)) (IF.prod 𝓘(𝕜, EF)) m
-      (fun x ↦ (⟨v, L (eE x).2⟩ : TangentBundle IF F)) x₀ := by
-    rw [contMDiffAt_totalSpace_iff]
-    refine ⟨contMDiffAt_const, ?_⟩
-    simp only [← (trivializationAt EF (TangentSpace IF) v).continuousLinearMapAt_apply_of_mem
-      (R := 𝕜) (FiberBundle.mem_baseSet_trivializationAt' v)]
-    exact (((trivializationAt EF (TangentSpace IF) v).continuousLinearMapAt 𝕜 v).comp
-      L.toContinuousLinearMap).contMDiff.contMDiffAt.comp x₀ hc
+      (fun x ↦ (⟨v, L (eE x).2⟩ : TangentBundle IF F)) x₀ :=
+    ((Bundle.contMDiff_totalSpaceMk_comp (IB := IF) v L.toContinuousLinearMap).contMDiffAt).comp
+      x₀ hc
   set Ψ : TotalSpace E (AssociatedBundle G P E) → TangentBundle (IB.prod IF) (B × F) := fun x ↦
     (equivTangentBundleProd IB B IF F).symm (⟨x.proj, 0⟩, ⟨v, L (eE x).2⟩)
   have hΨ : ContMDiffAt (IB.prod 𝓘(𝕜, E)) ((IB.prod IF).prod 𝓘(𝕜, EB × EF)) m Ψ x₀ :=
