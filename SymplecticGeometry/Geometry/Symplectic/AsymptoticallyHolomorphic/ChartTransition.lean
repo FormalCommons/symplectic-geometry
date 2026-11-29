@@ -134,11 +134,13 @@ for it, for `k ≥ k₀`:
   bounds by `√2` come from one comparison of the charts
   (`norm_fderiv_chartTransition_le_of_norm_mvfderiv_le`).
 * the transition from the chart at `x` to the chart at `y` is the inverse of the transition
-  back (`SymplecticGeometry.RescaledUnitaryCharts.chartTransition_symm`), so, for
-  `y = (D.chart k x)⁻¹ z`, the derivative at `z` of the first is a left inverse of the
-  derivative at `0` of the second (in the same namespace,
-  `fderiv_chartTransition_comp_fderiv_chartTransition_zero`, from Tau Ceti's
-  `OpenPartialHomeomorph.fderiv_symm_comp_fderiv_of_mem_source`).
+  back (`SymplecticGeometry.RescaledUnitaryCharts.chartTransition_symm`), so at each point of
+  the source of a transition, the derivative of the transition back at its image is a left
+  inverse of its derivative (in the same namespace,
+  `fderiv_chartTransition_comp_fderiv_chartTransition`, from Tau Ceti's
+  `OpenPartialHomeomorph.fderiv_symm_comp_fderiv_of_mem_source`); for `y = (D.chart k x)⁻¹ z`
+  this applies at `0`, which goes to `z`
+  (`fderiv_chartTransition_comp_fderiv_chartTransition_zero`).
 
 ## References
 
@@ -197,6 +199,36 @@ theorem differentiableAt_chartTransition {k : ℕ} {x y : M} {w : StdSpace ι}
     DifferentiableAt ℝ (D.chartTransition k x y) w := by
   rw [chartTransition_def] at hw ⊢
   exact (D.chart k y).differentiableAt_symm_trans (D.chart k x) (by simp) hw
+
+/-- The transition from the chart centred at `x` to the chart centred at `y` is the inverse of
+the transition from the chart at `y` to the chart at `x`. -/
+@[simp]
+theorem chartTransition_symm (k : ℕ) (x y : M) :
+    (D.chartTransition k x y).symm = D.chartTransition k y x := by
+  simp [chartTransition_def, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm]
+
+/-- **The chain rule for a transition and the transition back.** At a point `w` of the source of
+the transition `τ` from the chart centred at `y` to the chart centred at `x`, the derivative at
+`τ w` of the transition back, composed with the derivative of `τ` at `w`, is the identity. -/
+theorem fderiv_chartTransition_comp_fderiv_chartTransition {k : ℕ} {x y : M} {w : StdSpace ι}
+    (hw : w ∈ (D.chartTransition k x y).source) :
+    fderiv ℝ (D.chartTransition k y x) (D.chartTransition k x y w) ∘L
+        fderiv ℝ (D.chartTransition k x y) w = ContinuousLinearMap.id ℝ (StdSpace ι) := by
+  have hs : D.chartTransition k x y w ∈ (D.chartTransition k y x).source := by
+    rw [← chartTransition_symm, OpenPartialHomeomorph.symm_source]
+    exact (D.chartTransition k x y).map_source hw
+  simpa using (D.chartTransition k x y).fderiv_symm_comp_fderiv_of_mem_source hw
+    (D.differentiableAt_chartTransition hw)
+    (by simpa using D.differentiableAt_chartTransition hs)
+
+/-- Pointwise form of `fderiv_chartTransition_comp_fderiv_chartTransition`: at a point `w` of the
+source of the transition `τ` from the chart centred at `y` to the chart centred at `x`, writing
+`τ'` for the transition back, `dτ'_{τ w} (dτ_w v) = v`. -/
+theorem fderiv_chartTransition_apply_fderiv_chartTransition_apply {k : ℕ} {x y : M}
+    {w : StdSpace ι} (hw : w ∈ (D.chartTransition k x y).source) (v : StdSpace ι) :
+    fderiv ℝ (D.chartTransition k y x) (D.chartTransition k x y w)
+        (fderiv ℝ (D.chartTransition k x y) w v) = v := by
+  simpa using DFunLike.congr_fun (D.fderiv_chartTransition_comp_fderiv_chartTransition hw) v
 
 /-- The transition from the chart centred at `y` to the chart centred at `x` is smooth on its
 source: it is `C^n` there for every `n : ℕ∞`. -/
@@ -932,15 +964,8 @@ theorem chartTransition_chart_symm_apply_self {k : ℕ} (hk : k₀ ≤ k) (x : M
   rw [chartTransition_apply]
   exact D.apply_self hk _
 
-/-- The transition from the chart centred at `x` to the chart centred at `y` is the inverse of
-the transition from the chart at `y` to the chart at `x`. -/
-@[simp]
-theorem chartTransition_symm (k : ℕ) (x y : M) :
-    (D.chartTransition k x y).symm = D.chartTransition k y x := by
-  simp [chartTransition_def, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm]
-
-/-- **The chain rule for a transition and the transition back.** For `k ≥ k₀`, `z` in the
-target of the chart centred at `x` and `y = (D.chart k x)⁻¹ z`, the derivative at `z` of the
+/-- **The chain rule for a transition and the transition back, at the centre.** For `k ≥ k₀`, `z`
+in the target of the chart centred at `x` and `y = (D.chart k x)⁻¹ z`, the derivative at `z` of the
 transition from the chart at `x` to the chart at `y`, composed with the derivative at `0` of the
 transition from the chart at `y` to the chart at `x`, is the identity. -/
 theorem fderiv_chartTransition_comp_fderiv_chartTransition_zero {k : ℕ} (hk : k₀ ≤ k) {x : M}
@@ -948,14 +973,10 @@ theorem fderiv_chartTransition_comp_fderiv_chartTransition_zero {k : ℕ} (hk : 
     fderiv ℝ (D.chartTransition k ((D.chart k x).symm z) x) z ∘L
         fderiv ℝ (D.chartTransition k x ((D.chart k x).symm z)) 0 =
       ContinuousLinearMap.id ℝ (StdSpace ι) := by
-  have hd := D.differentiableAt_chartTransition (D.mem_chartTransition_source_iff.2
-    ⟨hz, D.mem_source hk ((D.chart k x).symm z)⟩)
   have h0 : 0 ∈ (D.chartTransition k x ((D.chart k x).symm z)).source :=
     D.zero_mem_chartTransition_source hk ((D.chart k x).map_target hz)
-  have h := (D.chartTransition k x _).fderiv_symm_comp_fderiv_of_mem_source h0
-    (D.differentiableAt_chartTransition h0)
-    (by rwa [chartTransition_symm, D.chartTransition_symm_zero hk hz])
-  rwa [chartTransition_symm, D.chartTransition_symm_zero hk hz] at h
+  have h := D.fderiv_chartTransition_comp_fderiv_chartTransition h0
+  rwa [D.chartTransition_symm_zero hk hz] at h
 
 /-- Pointwise form of `fderiv_chartTransition_comp_fderiv_chartTransition_zero`: for `k ≥ k₀`,
 `z` in the target of the chart centred at `x` and `y = (D.chart k x)⁻¹ z`, writing `τ` for the
