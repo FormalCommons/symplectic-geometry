@@ -11,7 +11,6 @@ import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # The coordinate field of a vector field in a chart of the maximal atlas
