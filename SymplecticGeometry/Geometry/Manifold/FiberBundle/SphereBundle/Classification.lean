@@ -943,8 +943,10 @@ theorem exists_diffeomorph_associatedBundle_of_chernNumber_eq
     ⟨AssociatedBundle.diffeomorphOfEquivariant (IF := 𝓘(ℝ, ℂ)) (MonoidHom.id Circle)
     (symplecticFrameMap F' fun x ↦ (Φ.toFun x : V x →ₗ[ℝ] V' x))
     (fun b p g ↦ symplecticFrameMap_op_circle_smul hΨ b g p)
-    (contMDiff_symplecticFrameMap hΨ Φ.contMDiff) fun _ _ ↦ rfl,
-    ManifoldTotalSpace.isOverBase_iff.2 fun y ↦ ?_⟩
+    (by
+      rw [← ManifoldTotalSpace.fiberwiseMap_eq]
+      exact contMDiff_symplecticFrameMap hΨ Φ.contMDiff)
+    fun _ _ ↦ rfl, ManifoldTotalSpace.isOverBase_iff.2 fun y ↦ ?_⟩
   obtain ⟨z, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective y
   rw [AssociatedBundle.diffeomorphOfEquivariant_apply, Homeomorph.symm_apply_apply,
     Homeomorph.symm_apply_apply]

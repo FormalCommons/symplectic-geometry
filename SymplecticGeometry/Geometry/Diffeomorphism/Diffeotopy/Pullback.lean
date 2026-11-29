@@ -47,7 +47,8 @@ theorem mpullback_timeSlice_apply_of_mem [IsManifold I 1 M] {Φ : Diffeotopy I �
     (hΦW : ∀ t, ∀ x ∈ W, Φ (t, x) = x) (θ : SmoothForm I M F k) (t : unitInterval) {x : M}
     (hx : x ∈ W) :
     (SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff θ).val x = θ.val x :=
-  SmoothForm.mpullback_apply_eq_self_of_eventuallyEq_id _ (timeSlice_eventuallyEq_id hW hΦW t hx) θ
+  SmoothForm.mpullback_apply_eq_self_of_eventuallyEq_id _
+    (timeSlice_eventuallyEq_id hW (hΦW t) hx) θ
 
 /-- If a diffeotopy `Φ` fixes every point of an open set `W` at every time, then at each
 point `x ∈ W` the pull-back of a vector field `X` along the time slice `Φ_t` has the value of `X`
@@ -56,7 +57,7 @@ theorem vectorField_mpullback_timeSlice_apply_of_mem {n : ℕ∞ω} {Φ : Diffeo
     (hW : IsOpen W) (hΦW : ∀ t, ∀ x ∈ W, Φ (t, x) = x) (X : Π x : M, TangentSpace I x)
     (t : unitInterval) {x : M} (hx : x ∈ W) :
     VectorField.mpullback I I (Φ.timeSlice t) X x = X x :=
-  VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (timeSlice_eventuallyEq_id hW hΦW t hx) X
+  VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (timeSlice_eventuallyEq_id hW (hΦW t) hx) X
 
 end TauCeti.Diffeotopy
 

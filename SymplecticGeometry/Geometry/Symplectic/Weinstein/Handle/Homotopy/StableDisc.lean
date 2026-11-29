@@ -491,7 +491,7 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
     exact congrArg f' (hχ₁U y)
   · refine ⟨hχX 1 Y' hY'Δ x hx, ?_⟩
     rw [Diffeotopy.timeSlice_apply, hχΔ 1 x hx, hf'Δ x hx]
-  · have hid : χ₁ =ᶠ[𝓝 x] id := Diffeotopy.timeSlice_eventuallyEq_id hN₁ hχN₁ 1 hx
+  · have hid : χ₁ =ᶠ[𝓝 x] id := Diffeotopy.timeSlice_eventuallyEq_id hN₁ (hχN₁ 1) hx
     refine ⟨?_, ?_⟩
     · rw [VectorField.mpullback_apply_eq_self_of_eventuallyEq_id hid, hY'N x (hN₁N hx)]
     · rw [Diffeotopy.timeSlice_apply, hχN₁ 1 x hx, hf'N x (hN₁N hx)]
