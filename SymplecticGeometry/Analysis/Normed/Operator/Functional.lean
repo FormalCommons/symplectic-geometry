@@ -33,6 +33,8 @@ of a small error to such a vector or combination.
   when `v = 0`.
 * `ContinuousLinearMap.mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one`: a bound
   `κ * (‖a‖² + (ℓ e)²) ≤ r` for every `e` with `‖e‖ ≤ 1` gives `κ * (‖a‖² + ‖ℓ‖²) ≤ r`.
+* `ContinuousLinearMap.mul_norm_sq_add_sq_apply_le_of_mul_norm_sq_add_opNorm_sq_le`: the
+  converse, for `0 ≤ κ`.
 * `ContinuousLinearMap.norm_sub_le_of_mul_le_apply`: if `ℓ` and `ℓ'` both satisfy the inequality
   for the same `v` and `c > 0`, then `‖ℓ' - ℓ‖ ≤ (1 + 1 / c²) ‖ℓ‖`.
 * `ContinuousLinearMap.norm_sub_le_div_mul_opNorm_of_mul_le_apply`: if `v` and `v'` both
@@ -165,6 +167,19 @@ theorem mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one {V F : Type*} [Normed
   have := pow_le_pow_left₀ (norm_nonneg ℓ) hℓ 2
   rw [Real.sq_sqrt (sub_nonneg.2 hr), le_sub_iff_add_le, le_div_iff₀ hκ] at this
   linarith
+
+/-- If `0 ≤ κ` and `κ * (‖a‖² + ‖ℓ‖²) ≤ r`, then `κ * (‖a‖² + (ℓ e)²) ≤ r` for every `e` with
+`‖e‖ ≤ 1`. This is a converse of `mul_norm_sq_add_opNorm_sq_le_of_forall_norm_le_one`. -/
+theorem mul_norm_sq_add_sq_apply_le_of_mul_norm_sq_add_opNorm_sq_le {V F : Type*}
+    [SeminormedAddCommGroup V] [NormedSpace ℝ V] [SeminormedAddCommGroup F] {ℓ : V →L[ℝ] ℝ}
+    {a : F} {κ r : ℝ} (hκ : 0 ≤ κ) (h : κ * (‖a‖ ^ 2 + ‖ℓ‖ ^ 2) ≤ r) {e : V} (he : ‖e‖ ≤ 1) :
+    κ * (‖a‖ ^ 2 + ℓ e ^ 2) ≤ r := by
+  refine le_trans ?_ h
+  have : ℓ e ^ 2 ≤ ‖ℓ‖ ^ 2 := by
+    rw [← sq_abs, ← Real.norm_eq_abs]
+    gcongr
+    exact ℓ.unit_le_opNorm e he
+  gcongr
 
 /-- If `ℓ` and `ℓ'` both satisfy `c (‖v‖² + ‖·‖²) ≤ · v` for the same vector `v`, with `c > 0`,
 then `‖ℓ' - ℓ‖ ≤ (1 + 1 / c²) ‖ℓ‖`. -/
