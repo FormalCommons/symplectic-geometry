@@ -47,7 +47,7 @@ taken for `g_J` and the norm of `L_x`, then
 * its normal symplectic form `TauCeti.SmoothEmbedding.symplecticNormalForm` is positive on each
   pair `(N⁻¹ ℓ, N⁻¹ (i • ℓ))` with `ℓ ≠ 0` in `L_z`, for `N` the isomorphism
   `SymplecticGeometry.normalSpaceEquivOfTransverseSection` of the normal space at `z` with `L_z`
-  (`symplecticNormalForm_symm_pos_of_norm_dbar_lt`);
+  (`symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt`);
 * if `L` is moreover a complex line bundle, the normal orientation of the zero set `Z` induced
   by the symplectic orientations of `M` and of `Z` (`TauCeti.SmoothEmbedding.normalOrientation`)
   is the one carried from the canonical orientation of `L` by the linearization of `s`
@@ -97,7 +97,7 @@ cap identities of the last section do too; the dual class identity does not need
   zeros.
 * `SymplecticGeometry.isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`: the zero set is a
   symplectic submanifold.
-* `SymplecticGeometry.symplecticNormalForm_symm_pos_of_norm_dbar_lt`: its normal symplectic form
+* `SymplecticGeometry.symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt`: its normal symplectic form
   is positive on `(N⁻¹ ℓ, N⁻¹ (i • ℓ))`.
 * `SymplecticGeometry.normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt`:
   for a complex line bundle, the normal orientation of the zero set induced by the symplectic
@@ -213,7 +213,7 @@ open scoped InnerProductSpace in
 `z` onto the fibre of `L` at `z`. For every nonzero `ℓ` in that fibre, the normal symplectic
 form of the zero set at `z` (`TauCeti.SmoothEmbedding.symplecticNormalForm`) is positive on the
 pair `(N⁻¹ ℓ, N⁻¹ (i • ℓ))`. -/
-theorem symplecticNormalForm_symm_pos_of_norm_dbar_lt [I.Boundaryless]
+theorem symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt [I.Boundaryless]
     {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
     (hc : σ.Compatible J) (hL : ∀ x, finrank ℂ (L x) = 1) (D : CovariantDerivative I F L)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))

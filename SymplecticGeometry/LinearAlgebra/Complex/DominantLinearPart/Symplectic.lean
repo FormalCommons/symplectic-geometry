@@ -59,6 +59,9 @@ section whose antiholomorphic derivative is dominated by its holomorphic derivat
 * `TauCeti.SymplecticForm.orientation_ker_eq_of_norm_lt`: the kernel orientation
   (`Orientation.kerOfExact`) of the symplectic orientation of `V` and the orientation of `ℂ` is
   the symplectic orientation of the kernel.
+* `TauCeti.SymplecticForm.exists_linearIsometryEquiv_apply_eq_of_norm_complexAntilinearPart_lt`:
+  for a map `F` as below, a complex-linear isometry `φ : W ≃ ℂ` and vectors `x`, `y` with
+  `ω x y > 0` and `φ (F v) = ω x v + i ω y v`.
 * `TauCeti.SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt`: for a map `F` as
   in `TauCeti.AlmostComplexStructure.surjective_of_norm_complexAntilinearPart_lt`, the kernel of
   `F` is symplectic.
@@ -384,6 +387,31 @@ private theorem exists_norm_complexAntilinearPart_comp_lt (hW : finrank ℂ W = 
     LinearMap.norm_toContinuousLinearMap_linearIsometry_comp]
   exact h
 
+/-- **A real-linear map to a complex line with dominant complex-linear part, read in `ℂ`.** Let
+the inner product of `V` be the metric `ω(·, J ·)`, let `W` be a complex normed space of dimension
+one, and let `F : V →L[ℝ] W` be a real-linear map whose complex-antilinear part, for `J` and
+multiplication by `i` on `W`, has smaller operator norm than its complex-linear part. Then there
+are a complex-linear isometric equivalence `φ : W ≃ ℂ` and vectors `x`, `y` with `0 < ω x y` and
+`φ (F v) = ω x v + i ω y v` for every `v`. -/
+theorem SymplecticForm.exists_linearIsometryEquiv_apply_eq_of_norm_complexAntilinearPart_lt
+    (hg : ∀ v w, ω v (J w) = ⟪v, w⟫_ℝ) (hW : finrank ℂ W = 1) {F : V →L[ℝ] W}
+    (h : ‖complexAntilinearPartContinuousLinearMap (LinearMap.toContinuousLinearMap J.toLinearMap)
+        (smulIEquiv W : W →L[ℝ] W) F‖ <
+      ‖complexLinearPartContinuousLinearMap (LinearMap.toContinuousLinearMap J.toLinearMap)
+        (smulIEquiv W : W →L[ℝ] W) F‖) :
+    ∃ (φ : W ≃ₗᵢ[ℂ] ℂ) (x y : V), 0 < ω x y ∧ ∀ v, φ (F v) = ⟨ω x v, ω y v⟩ := by
+  obtain ⟨φ, hφ⟩ := exists_norm_complexAntilinearPart_comp_lt hW h
+  obtain ⟨x, y, hxy, hxyG⟩ := exists_apply_eq_of_norm_lt hg
+    (isComplexLinear_complexLinearPart J.square_neg
+      (AlmostComplexStructure.ofComplexModule ℂ).square_neg _)
+    (isComplexAntilinear_complexAntilinearPart J.square_neg
+      (AlmostComplexStructure.ofComplexModule ℂ).square_neg _) hφ
+  refine ⟨φ, x, y, hxy, fun v ↦ ?_⟩
+  rw [← hxyG v, add_apply, LinearMap.coe_toContinuousLinearMap',
+    LinearMap.coe_toContinuousLinearMap', ← LinearMap.add_apply,
+    complexLinearPart_add_complexAntilinearPart]
+  simp
+
 /-- **The kernel of a real-linear map to a complex line with dominant complex-linear part is
 symplectic.** Let the inner product of `V` be the metric `ω(·, J ·)`, let `W` be a complex normed
 space of dimension one, and let `F : V →L[ℝ] W` be a real-linear map whose complex-antilinear part,
@@ -433,17 +461,11 @@ theorem SymplecticForm.orientation_ker_eq_of_norm_complexAntilinearPart_lt
         h).nondegenerate_restrict).orientation hm := by
   have : FiniteDimensional ℂ W := Module.finite_of_finrank_eq_succ hW
   have : FiniteDimensional ℝ W := Module.Finite.trans ℂ W
-  obtain ⟨φ, hφ⟩ := exists_norm_complexAntilinearPart_comp_lt hW h
+  obtain ⟨φ, x, y, hxy, hφF⟩ :=
+    exists_linearIsometryEquiv_apply_eq_of_norm_complexAntilinearPart_lt hg hW h
   set G := (φ.toLinearEquiv.restrictScalars ℝ : W →ₗ[ℝ] ℂ) ∘ₗ (F : V →ₗ[ℝ] W)
-  obtain ⟨x, y, hxy, hxyG⟩ := exists_apply_eq_of_norm_lt hg
-    (isComplexLinear_complexLinearPart J.square_neg
-      (AlmostComplexStructure.ofComplexModule ℂ).square_neg _)
-    (isComplexAntilinear_complexAntilinearPart J.square_neg
-      (AlmostComplexStructure.ofComplexModule ℂ).square_neg _) hφ
-  have hG (v : V) : G v = ⟨ω x v, ω y v⟩ := by
-    rw [← hxyG v, add_apply, LinearMap.coe_toContinuousLinearMap',
-      LinearMap.coe_toContinuousLinearMap', ← LinearMap.add_apply,
-      complexLinearPart_add_complexAntilinearPart]
+  have hGv (v : V) : G v = φ (F v) := by simp [G]
+  have hG (v : V) : G v = ⟨ω x v, ω y v⟩ := (hGv v).trans (hφF v)
   have hker : LinearMap.ker G = LinearMap.ker (F : V →ₗ[ℝ] W) :=
     (φ.toLinearEquiv.restrictScalars ℝ).ker_comp _
   -- `φ` carries the complex orientation of `W` to the orientation of `ℂ`.
@@ -510,20 +532,13 @@ theorem SymplecticForm.exists_pos_apply_of_norm_complexAntilinearPart_lt
     {ℓ : W} (hℓ : ℓ ≠ 0) :
     ∃ u w, F u = ℓ ∧ F w = I • ℓ ∧ w ∈ ω.orthogonal (LinearMap.ker (F : V →ₗ[ℝ] W)) ∧
       0 < ω u w := by
-  obtain ⟨φ, hφ⟩ := exists_norm_complexAntilinearPart_comp_lt hW h
+  obtain ⟨φ, x, y, hxy, hφF⟩ :=
+    exists_linearIsometryEquiv_apply_eq_of_norm_complexAntilinearPart_lt hg hW h
   set G := (φ.toLinearEquiv.restrictScalars ℝ : W →ₗ[ℝ] ℂ) ∘ₗ (F : V →ₗ[ℝ] W)
-  obtain ⟨x, y, hxy, hxyG⟩ := exists_apply_eq_of_norm_lt hg
-    (isComplexLinear_complexLinearPart J.square_neg
-      (AlmostComplexStructure.ofComplexModule ℂ).square_neg _)
-    (isComplexAntilinear_complexAntilinearPart J.square_neg
-      (AlmostComplexStructure.ofComplexModule ℂ).square_neg _) hφ
-  have hG (v : V) : G v = ⟨ω x v, ω y v⟩ := by
-    rw [← hxyG v, add_apply, LinearMap.coe_toContinuousLinearMap',
-      LinearMap.coe_toContinuousLinearMap', ← LinearMap.add_apply,
-      complexLinearPart_add_complexAntilinearPart]
+  have hGv (v : V) : G v = φ (F v) := by simp [G]
+  have hG (v : V) : G v = ⟨ω x v, ω y v⟩ := (hGv v).trans (hφF v)
   have hker : LinearMap.ker G = LinearMap.ker (F : V →ₗ[ℝ] W) :=
     (φ.toLinearEquiv.restrictScalars ℝ).ker_comp _
-  have hGv (v : V) : G v = φ (F v) := by simp [G]
   obtain ⟨u, w, hu, hw, hwK, hpos⟩ :=
     exists_pos_apply_of_apply_eq (z := φ ℓ) hG hxy (by simpa using hℓ)
   refine ⟨u, w, φ.injective ?_, φ.injective ?_, hker ▸ hwK, hpos⟩
