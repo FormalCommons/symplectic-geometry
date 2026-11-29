@@ -666,6 +666,56 @@ theorem existsUnique_mpullback_chartedMk_eq [FiniteDimensional ℝ EB] [IB.Bound
   exact ⟨_, SmoothForm.mpullback_descendedForm (hf := hq) (hsurj := surjective_chartedMk)
     (hα := isBasic_chartedMk hβ hfund), fun _ ↦ SmoothForm.eq_descendedForm_iff.2⟩
 
+/-! ### Descent of invariant maps along the quotient map -/
+
+/-- A map `f` on `F` invariant under `G`, read on a representative `y` of `[x, v]`, gives `f v`:
+the representatives are the orbit of `(x, v)` under the diagonal action. -/
+theorem apply_snd_eq_of_chartedMk_eq {X : Type*} {f : F → X}
+    (hf : ∀ (g : G) (v : F), f (g • v) = f v)
+    {x y : ManifoldTotalSpace G P × F} (h : chartedMk G F P x = chartedMk G F P y) :
+    f y.2 = f x.2 := by
+  obtain ⟨g, rfl⟩ := chartedMk_eq_chartedMk_iff.1 h
+  exact hf _ _
+
+variable [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ EG] [IG.Boundaryless]
+  [FiniteDimensional ℝ EF] [IF.Boundaryless]
+  {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
+  {J : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N]
+
+variable (G P) in
+/-- The smooth map on `P ×_G F` induced by a smooth map `f` on `F` that is invariant under `G`:
+its value at `[x, v]` is `f v` (`descendMap_chartedMk`). It is smooth since the quotient map is a
+surjective submersion. -/
+def descendMap (f : C^∞⟮IF, F; J, N⟯) (hf : ∀ (g : G) (v : F), f (g • v) = f v) :
+    C^∞⟮IB.prod IF, ManifoldTotalSpace F (AssociatedBundle G P F); J, N⟯ where
+  val := f ∘ Prod.snd ∘ Function.surjInv (surjective_chartedMk (G := G) (F := F) (P := P))
+  property := by
+    have hfac : (f ∘ Prod.snd ∘ Function.surjInv surjective_chartedMk) ∘ chartedMk G F P =
+        f ∘ Prod.snd (α := ManifoldTotalSpace G P) :=
+      funext fun x ↦ apply_snd_eq_of_chartedMk_eq hf
+        (Function.surjInv_eq (surjective_chartedMk (G := G) (F := F) (P := P))
+          (chartedMk G F P x)).symm
+    refine ((isSubmersion_chartedMk (n := ∞) (IB := IB) (IG := IG) (IF := IF)
+      ENat.LEInfty.out).contMDiff_comp_iff surjective_chartedMk le_rfl).1 ?_
+    rw [hfac]
+    exact f.contMDiff.comp contMDiff_snd
+
+/-- The map induced by an invariant map `f` sends `[x, v]` to `f v`. -/
+@[simp]
+theorem descendMap_chartedMk (f : C^∞⟮IF, F; J, N⟯) (hf : ∀ (g : G) (v : F), f (g • v) = f v)
+    (x : ManifoldTotalSpace G P × F) :
+    descendMap G P (IB := IB) (IG := IG) f hf (chartedMk G F P x) = f x.2 :=
+  apply_snd_eq_of_chartedMk_eq hf
+    (Function.surjInv_eq (surjective_chartedMk (G := G) (F := F) (P := P))
+      (chartedMk G F P x)).symm
+
+/-- The map induced by an invariant map `f`, composed with the quotient map, is `f` composed with
+the projection of `P × F` to `F`. -/
+theorem descendMap_comp_chartedMk (f : C^∞⟮IF, F; J, N⟯)
+    (hf : ∀ (g : G) (v : F), f (g • v) = f v) :
+    ⇑(descendMap G P (IB := IB) (IG := IG) f hf) ∘ chartedMk G F P = f ∘ Prod.snd :=
+  funext (descendMap_chartedMk f hf)
+
 end Descent
 
 end TauCeti.AssociatedBundle
