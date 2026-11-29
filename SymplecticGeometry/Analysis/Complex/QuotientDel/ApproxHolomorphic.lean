@@ -259,10 +259,8 @@ theorem exists_norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le (A
   -- The `k`-th derivative of `y ↦ ∂h(y) eᵢ` is bounded by the `(k + 1)`-th of `h`.
   have hD (k : ℕ) (hk : k ≤ 2) :
       ‖iteratedFDeriv ℝ k (fun y ↦ wirtingerDeriv h y (EuclideanSpace.single i 1)) z‖ ≤ A := by
-    refine ((h3.of_le (by norm_cast; omega)).norm_iteratedFDeriv_wirtingerDeriv_apply_le
-      _).trans ?_
-    rw [PiLp.norm_single, norm_one, mul_one]
-    exact (norm_iteratedFDeriv_le_jetNormAt (by omega) h z).trans hJ
+    exact ((h3.of_le (by norm_cast; omega)).norm_iteratedFDeriv_wirtingerDeriv_apply_single_le
+      i).trans ((norm_iteratedFDeriv_le_jetNormAt (by omega) h z).trans hJ)
   refine ⟨(hu.wirtingerDeriv_apply (m := 1) (by norm_num) _).differentiableAt one_ne_zero,
     ?_, ?_, ?_⟩
   · refine ((norm_wirtingerDeriv_apply_single_le _ z j).trans ?_).trans hAC
