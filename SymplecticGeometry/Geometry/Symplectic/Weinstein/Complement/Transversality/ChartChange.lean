@@ -51,6 +51,10 @@ coordinates of `TauCeti.complexToRealEuclideanIsometry ι`
   (`SymplecticGeometry.RescaledUnitaryCharts.connectionReading_eq_frameChange_smul_comp`), as the
   `∂̄` counterpart `SymplecticGeometry.RescaledUnitaryCharts.dbarReading_eq_frameChange_smul_comp`
   does.
+* `RescaledUnitaryCharts.norm_delReading_le_mul_norm_modelDelWith_mul_norm_fderiv`: the norm
+  bound that the covariance gives, with `‖e‖ = 1` and `‖stdFrameCoords ι ℂ‖ ≤ √(card ι)`: the
+  reading of `∂ s` in the chart at `y` at `w` is at most `√(card ι) * ‖ℓ‖ * ‖dτ_w‖`. The two value
+  bounds below go through it.
 * `RescaledUnitaryCharts.exists_mul_norm_delReading_le_norm_delReading_chart_symm_zero`:
   there is `c > 0` such that, for all large `k`, `c` times the norm of the reading of `∂ s` in
   the chart at `x` at a point `z` with `‖z‖ ≤ 1` is at most the norm of its reading at `0` in the
@@ -261,6 +265,24 @@ theorem delReading_eventuallyEq_frameChange_smul_comp (hα : IsCircleConnectionF
       ).continuousAt.tendsto.eventually hs)).mono fun _ ⟨hw', hs'⟩ ↦
     D.delReading_eq_frameChange_smul_comp hα hk hw' hs'
 
+/-- **The reading of `∂ s` through a change of chart is bounded.** Let `α` be a connection form,
+`k ≥ k₀`, `τ` the transition from the chart centred at `y` to the chart centred at `x`, and `w` a
+point of `D.chartTransitionDomain k x y`. For a section `s` of `PowerBundle P k` whose reading in
+the chart at `x` is differentiable at `τ w`, the norm of the reading of `∂ s` in the chart at `y`
+at `w` is at most `√(card ι)` times the norm of the model `∂`, for `J` pushed forward by the
+chart at `x`, of the reading of `s` in the chart at `x` at `τ w`, times `‖dτ_w‖`. -/
+theorem norm_delReading_le_mul_norm_modelDelWith_mul_norm_fderiv
+    (hα : IsCircleConnectionForm α) {k : ℕ} (hk : k₀ ≤ k) {x y : M} {w : StdSpace ι}
+    (hw : w ∈ D.chartTransitionDomain k x y) {s : Π y, PowerBundle P k y}
+    (hs : DifferentiableAt ℝ (D.reading k x s) (D.chartTransition k x y w)) :
+    ‖D.delReading k y s w‖ ≤ √(Fintype.card ι) *
+      (‖modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+          (D.reading k x s) (D.chartTransition k x y w)‖ *
+        ‖fderiv ℝ (D.chartTransition k x y) w‖) := by
+  rw [D.delReading_eq_frameChange_smul_comp hα hk hw hs, norm_smul, D.norm_frameChange, one_mul]
+  exact ((stdFrameCoords ι ℂ).le_of_opNorm_le (norm_stdFrameCoords_le ι ℂ) _).trans
+    (by gcongr; exact ContinuousLinearMap.opNorm_comp_le _ _)
+
 /-- **The reading of `∂ s` at `z` is bounded by its reading at the centre `y`.** Let `α` be a
 connection form, `k ≥ k₀`, `ρ₁ ≤ ρ₀` a comparison radius for the chart centred at `x`
 (`IsComparisonRadius`), `z` a point of the ball of radius `ρ₁ * √k` and
@@ -279,22 +301,16 @@ theorem norm_delReading_le_mul_norm_delReading_chart_symm_zero (hα : IsCircleCo
   have hsy : DifferentiableAt ℝ (D.reading k y s) (D.chartTransition k y x z) := by
     rw [D.chartTransition_chart_symm_apply_self hk]
     exact D.differentiableAt_reading_chart_symm_zero hk x hz₀ hs
-  -- Read `∂ s` at `z` through the chart at `y`, by the covariance at the point `τ' z = 0`.
-  have h := D.delReading_eq_frameChange_smul_comp hα hk
+  -- Read `∂ s` at `z` through the chart at `y`, by the covariance at the point `τ' z = 0`; at
+  -- the centre of the chart at `y` the pushed-forward structure is `J₀`.
+  have h := D.norm_delReading_le_mul_norm_modelDelWith_mul_norm_fderiv hα hk
     (D.mem_chartTransitionDomain_chart_symm hk x hz₀) hsy
-  rw [D.chartTransition_chart_symm_apply_self hk] at h
-  -- At the centre of the chart at `y` the pushed-forward structure is `J₀`.
-  rw [D.modelDelWith_chartPushforward_zero hk y] at h
-  set ℓ := modelDel (D.reading k y s) 0
-  set T := fderiv ℝ (D.chartTransition k y x) z
-  rw [h, norm_smul, D.norm_frameChange, one_mul,
-    D.norm_delReading_zero_eq_norm_modelDel hk]
-  calc ‖stdFrameCoords ι ℂ (ℓ ∘L T)‖ ≤ √(Fintype.card ι) * ‖ℓ ∘L T‖ :=
-        (stdFrameCoords ι ℂ).le_of_opNorm_le (norm_stdFrameCoords_le ι ℂ) _
-    _ ≤ √(Fintype.card ι) * (‖ℓ‖ * √2) := by
+  rw [D.chartTransition_chart_symm_apply_self hk, D.modelDelWith_chartPushforward_zero hk y,
+    ← D.norm_delReading_zero_eq_norm_modelDel hk] at h
+  calc _ ≤ √(Fintype.card ι) * (‖D.delReading k y s 0‖ * √2) := by
+        refine h.trans ?_
         gcongr
-        exact (ℓ.opNorm_comp_le T).trans (mul_le_mul_of_nonneg_left
-          (D.norm_fderiv_chartTransition_chart_symm_le hk hcmp hzt hz) (norm_nonneg ℓ))
+        exact D.norm_fderiv_chartTransition_chart_symm_le hk hcmp hzt hz
     _ = _ := by ring
 
 /-- **The reading of `∂ s` at the centre bounds its reading at `z`.** Let `α` be a connection
@@ -336,12 +352,11 @@ theorem norm_delReading_chart_symm_zero_le_mul_norm_delReading (hα : IsCircleCo
   have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz₀
   have hτ0 : D.chartTransition k x y 0 = z := D.chartTransition_symm_zero hk hzt
   -- Read `∂ s` at the centre of the chart at `y` through the chart at `x`, at `τ 0 = z`.
-  have h := D.delReading_eq_frameChange_smul_comp hα hk (D.zero_mem_chartTransitionDomain hk x hz₀)
-    (hτ0 ▸ hs)
+  have h := D.norm_delReading_le_mul_norm_modelDelWith_mul_norm_fderiv hα hk
+    (D.zero_mem_chartTransitionDomain hk x hz₀) (hτ0 ▸ hs)
   rw [hτ0] at h
   set Jx := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
   set ℓ := modelDelWith Jx (D.reading k x s) z
-  set T := fderiv ℝ (D.chartTransition k x y) 0
   -- `ℓ` is complex linear for `J_x z`, which is within `1/2` of `J₀`, so `‖ℓ‖ ≤ 2 ‖(ℓ e_i)ᵢ‖`.
   have hℓ : IsComplexLinear (Jx z : StdSpace ι →ₗ[ℝ] StdSpace ι)
       (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ) := by
@@ -352,14 +367,12 @@ theorem norm_delReading_chart_symm_zero_le_mul_norm_delReading (hα : IsCircleCo
     rw [delReading_def, Function.comp_apply]
     exact mul_norm_le_norm_stdFrameCoords hℓ
   have hℓ2 : ‖ℓ‖ ≤ 2 * ‖D.delReading k x s z‖ := by nlinarith [norm_nonneg ℓ]
-  have hT : ‖T‖ ≤ √2 := D.norm_fderiv_chartTransition_zero_le hk hcmp
-    ((D.chart k x).map_target hzt) ((D.chart k x).right_inv hzt ▸ hz)
-  rw [h, norm_smul, D.norm_frameChange, one_mul]
-  calc ‖stdFrameCoords ι ℂ (ℓ ∘L T)‖ ≤ √(Fintype.card ι) * ‖ℓ ∘L T‖ :=
-        (stdFrameCoords ι ℂ).le_of_opNorm_le (norm_stdFrameCoords_le ι ℂ) _
-    _ ≤ √(Fintype.card ι) * (2 * ‖D.delReading k x s z‖ * √2) := by
+  have hT : ‖fderiv ℝ (D.chartTransition k x y) 0‖ ≤ √2 :=
+    D.norm_fderiv_chartTransition_zero_le hk hcmp ((D.chart k x).map_target hzt)
+      ((D.chart k x).right_inv hzt ▸ hz)
+  calc _ ≤ √(Fintype.card ι) * (2 * ‖D.delReading k x s z‖ * √2) := by
+        refine h.trans ?_
         gcongr
-        exact (ℓ.opNorm_comp_le T).trans (mul_le_mul hℓ2 hT (norm_nonneg T) (by positivity))
     _ = _ := by ring
 
 /-- **The reading of `∂ s` at `z` bounds its reading at the centre.** Let `α` be a connection
