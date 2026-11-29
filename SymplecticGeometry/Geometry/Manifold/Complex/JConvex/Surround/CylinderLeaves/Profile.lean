@@ -60,6 +60,7 @@ bend profile `SymplecticGeometry.exists_bendProfile`.
 * `SymplecticGeometry.contDiff_cylinderProfile`: `P_u` is smooth in `(u, R)`.
 * `SymplecticGeometry.antitone_cylinderProfile`, `SymplecticGeometry.monotone_cylinderProfile`:
   `P_u` is nonincreasing in `u` and nondecreasing in `R`, so `∂P_u/∂u ≤ 0` and `∂P_u/∂R ≥ 0`.
+* `SymplecticGeometry.differentiableAt_cylinderProfile`: `P_u R` is differentiable in `u`.
 * `SymplecticGeometry.cylinderProfile_eq_of_le`: below `R_s u`, `P_u R = P (R - R_p u)`, as `S`
   vanishes on `(-∞, 0]`; `SymplecticGeometry.cylinderProfile_eventuallyEq_of_lt`: the same near
   each `R < R_s u`, as derivatives of `P_u` need.
@@ -247,6 +248,15 @@ theorem antitone_cylinderProfile {P S R_p R_s : ℝ → ℝ} (hP : Monotone P) (
     Antitone fun u ↦ P (R - R_p u) + S (R - R_s u) :=
   (hP.comp_antitone fun _ _ h ↦ sub_le_sub_left (hRp h) R).add
     (hS.comp_antitone fun _ _ h ↦ sub_le_sub_left (hRs h) R)
+
+/-- If `R_p` and `R_s` are differentiable at `u`, and `P` and `S` at `R - R_p u` and
+`R - R_s u`, then the profile `u ↦ P (R - R_p u) + S (R - R_s u)` is differentiable at `u`. -/
+theorem differentiableAt_cylinderProfile {P S R_p R_s : ℝ → ℝ} {R u : ℝ}
+    (hP : DifferentiableAt ℝ P (R - R_p u)) (hS : DifferentiableAt ℝ S (R - R_s u))
+    (hRp : DifferentiableAt ℝ R_p u) (hRs : DifferentiableAt ℝ R_s u) :
+    DifferentiableAt ℝ (fun u ↦ P (R - R_p u) + S (R - R_s u)) u :=
+  (hP.comp u ((differentiableAt_const R).sub hRp)).add
+    (hS.comp u ((differentiableAt_const R).sub hRs))
 
 /-- For nondecreasing `P` and `S`, the profile `P (R - R_p) + S (R - R_s)` is nondecreasing in
 `R`; so its `R`-derivative is nonnegative (`Monotone.deriv_nonneg`). -/
