@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import TauCeti.Geometry.Diffeomorphism.Group
 public import Mathlib.Topology.FiberBundle.Trivialization
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Radial
@@ -222,15 +223,8 @@ theorem exists_diffeomorph_of_homotopic_clutching {ι : Type*} [Finite ι] {U : 
     {e₀' : Bundle.Trivialization F π'} {e' : ι → Bundle.Trivialization F π'} (he₀U : U ⊆ e₀.baseSet)
     (heD : ∀ i, φ i '' {z | ‖(z : ℂ)‖ < b} ⊆ (e i).baseSet) (he₀'U : U ⊆ e₀'.baseSet)
     (he'D : ∀ i, φ i '' {z | ‖(z : ℂ)‖ < b} ⊆ (e' i).baseSet)
-    (he₀ : ContMDiffOn IP (I.prod IF) n e₀ e₀.source)
-    (he₀_symm : ContMDiffOn (I.prod IF) IP n e₀.toOpenPartialHomeomorph.symm e₀.target)
-    (he : ∀ i, ContMDiffOn IP (I.prod IF) n (e i) (e i).source)
-    (he_symm : ∀ i, ContMDiffOn (I.prod IF) IP n (e i).toOpenPartialHomeomorph.symm (e i).target)
-    (he₀' : ContMDiffOn IP' (I.prod IF) n e₀' e₀'.source)
-    (he₀'_symm : ContMDiffOn (I.prod IF) IP' n e₀'.toOpenPartialHomeomorph.symm e₀'.target)
-    (he' : ∀ i, ContMDiffOn IP' (I.prod IF) n (e' i) (e' i).source)
-    (he'_symm : ∀ i,
-      ContMDiffOn (I.prod IF) IP' n (e' i).toOpenPartialHomeomorph.symm (e' i).target)
+    (he₀ : e₀.IsContMDiff n I IF IP) (he : ∀ i, (e i).IsContMDiff n I IF IP)
+    (he₀' : e₀'.IsContMDiff n I IF IP') (he' : ∀ i, (e' i).IsContMDiff n I IF IP')
     {h : ι → ℝ → M → K}
     (hh : ∀ i, ContMDiffOn ((𝓘(ℝ, ℝ).prod I).prod IF) IF n
       (fun p : (ℝ × M) × F ↦ (h i p.1.1 p.1.2 : TauCeti.Diff IF F N) p.2)
@@ -277,8 +271,8 @@ theorem exists_diffeomorph_of_homotopic_clutching {ι : Type*} [Finite ι] {U : 
       Diffeomorph.symm_apply_apply]
   obtain ⟨Φ, hΦ, -⟩ := Bundle.Trivialization.exists_diffeomorph_of_disjoint_cover (hU.sdiff hCc)
     (fun i ↦ (φ i).isOpen_image_ball b)
-    hV hdisj (sdiff_subset.trans he₀U) heD (sdiff_subset.trans he₀'U) he'D he₀ he₀_symm he
-    he_symm he₀' he₀'_symm he' he'_symm (k := fun i x ↦ (k i x : TauCeti.Diff IF F N).toEquiv)
+    hV hdisj (sdiff_subset.trans he₀U) heD (sdiff_subset.trans he₀'U) he'D he₀ he he₀' he'
+    (k := fun i x ↦ (k i x : TauCeti.Diff IF F N).toEquiv)
     hks (fun i ↦ (hks' i).congr fun q _ ↦ by
       simp only [Diffeomorph.toEquiv_coe_symm, Diffeomorph.inv_apply]) hkU
   exact ⟨Φ, hΦ⟩
