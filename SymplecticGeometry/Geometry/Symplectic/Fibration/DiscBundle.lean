@@ -12,7 +12,6 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
@@ -207,18 +206,10 @@ private theorem mpullback_prodMap_realLine_momentPairing :
             (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α)) =
       SmoothForm.funSMulₗ ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2)
         (SmoothForm.mpullback Prod.fst contMDiff_fst ((k : ℝ) • α)) := by
-  refine Subtype.ext (funext fun p ↦ ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_)
-  -- Both maps act on the first component of `w` as the identity.
-  have h1 : (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k))
-      (Prod.map id (realLine k)) p w).1 = w.1 := by
-    rw [mfderiv_prodMap_apply_fst ((realLine k).contMDiff.mdifferentiableAt (n := ∞) (by simp))]
-    -- `ContinuousLinearMap.id_apply` cannot be rewritten here: its domain is the model space,
-    -- which is the tangent space only by definition, but the identity map applies as the identity.
-    exact DFunLike.congr_fun mfderiv_id w.1
-  have h2 : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod (𝓡 1)) Prod.fst p w = w.1 :=
-    mfderiv_fst_apply p w
-  rw [SmoothForm.mpullback_apply_one, momentPairing_apply, h1, SmoothForm.coe_funSMulₗ,
-    ContinuousAlternatingMap.smul_apply, SmoothForm.mpullback_apply_one, h2]
+  rw [mpullback_prodMap_id_momentPairing (realLine k).contMDiff]
+  refine SmoothBundleForm.ext_eval₁ fun p w ↦ ?_
+  rw [momentPairing_apply, SmoothForm.coe_funSMulₗ, ContinuousAlternatingMap.smul_apply,
+    SmoothForm.mpullback_apply_one, mfderiv_fst_apply]
   simp [toSpanSingleton_circleLieGenerator_apply, realLine_apply]
   field_simp
 
