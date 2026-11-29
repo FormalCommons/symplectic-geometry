@@ -19,7 +19,8 @@ of the moment map with compact stabilizer in `G`, let `H₀` and `Gc₀` be the 
 the stabilizers of `x` in `G` and in `Gc`, and let `S` be the complex orbit normal space at `x`.
 This file proves the linear form of the Hilbert–Mumford criterion for the representation of `Gc₀`
 on `S`: if `v ∈ S` is nonzero and `0` lies in the closure of its `Gc₀`-orbit, then along some
-nonzero period `λ` of `H₀` the vectors `expI (t • λ) • v` decrease in norm and tend to `0`. Here
+nonzero period `λ` of `H₀` the vectors `ρ (expI (t • λ)) v` decrease in norm and tend to `0`,
+for `ρ` the representation of `Gc₀` on `S`. Here
 `expI` is that of the complexification `Gc₀` of `H₀`
 (`SymplecticGeometry.IsComplexifiedAction.stabilizerComplexification`). This is the form of the
 linear case that Step 5 of the proof of Theorem 12.5 of [GeorgoulasRobbinSalamon2021] applies to
@@ -96,8 +97,8 @@ variable {h : IsComplexifiedAction C J} {hμ : σ.IsEquivariantMomentMap fun x �
 stabilizers of `x` in `G` and in `Gc`, so that `Gc₀` is a complexification of `H₀`
 (`IsComplexifiedAction.stabilizerComplexification`), and let `v` be a nonzero vector of the complex
 orbit normal space `S` at `x`. If `0` lies in the closure of the orbit of `v` under the
-representation of `Gc₀` on `S`, then some nonzero period `λ` of `H₀` makes the norm of
-`expI (t • λ) • v` antitone in `t`, and `expI (t • λ) • v` tend to `0` as `t → ∞`. -/
+representation `ρ` of `Gc₀` on `S`, then some nonzero period `λ` of `H₀` makes the norm of
+`ρ (expI (t • λ)) v` antitone in `t`, and `ρ (expI (t • λ)) v` tend to `0` as `t → ∞`. -/
 theorem IsComplexifiedAction.exists_mem_nonzeroPeriods_tendsto_sliceRepresentation_zero
     {v : complexOrbitNormal I G J x} (hv : v ≠ 0)
     (h0 : (0 : complexOrbitNormal I G J x) ∈
