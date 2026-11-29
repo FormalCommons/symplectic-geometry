@@ -8,8 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 
@@ -62,6 +65,10 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   pulled-back form and field agree with the original ones by
   `SmoothForm.mpullback_apply_eq_self_of_eventuallyEq_id` and
   `VectorField.mpullback_apply_eq_self_of_eventuallyEq_id`.
+* `SymplecticGeometry.IsWeinsteinHomotopy.exists_trans_pullback_diffeotopy`: a Weinstein
+  homotopy followed by the pull-back of its end along the inverse of a diffeotopy, as in the last
+  step of Cieliebak–Eliashberg's proof of Proposition 12.14; it stays fixed where the homotopy and
+  the diffeotopy are, and keeps the regular values that every function of the homotopy has.
 * `SymplecticGeometry.IsWeinsteinHomotopy.of_isCompact`: on a compact manifold, every smooth
   family of Weinstein structures is a Weinstein homotopy.
 * `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl`: a smooth family of
@@ -117,7 +124,8 @@ can be glued again at the next seam.
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  §11.6, Definition 11.19 and the definition of Morse homotopies after it, and Theorem 1.1
+  §11.6, Definition 11.19 and the definition of Morse homotopies after it, Theorem 1.1, and the
+  proof of Proposition 12.14
 -/
 
 public section
@@ -388,6 +396,63 @@ theorem IsWeinsteinStructure.isWeinsteinHomotopy_diffeotopy {ω : SmoothTwoForm 
       (fun t ↦ VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice t) X)
       (fun t ↦ f ∘ Φ.timeSlice t) :=
   (IsWeinsteinHomotopy.refl hW).pullback_diffeotopy Φ
+
+/-- **Continuing a Weinstein homotopy by a diffeotopy.** Let `t ↦ (ω t, X t, f t)` be a Weinstein
+homotopy and `χ` a smooth diffeotopy of `M` that fixes every point of an open set `W` at every
+time. The concatenation (`SymplecticGeometry.collaredConcat`) of `(ω, X, f)` with the pull-back
+`t ↦ (χ_t⁻¹^* ω 1, χ_t⁻¹^* X 1, f 1 ∘ χ_t⁻¹)` of its end along the time slices of the inverse
+diffeotopy is a Weinstein homotopy `(ω', X', f')` such that
+* it starts at `(ω 0, X 0, f 0)` and ends at the pull-back of `(ω 1, X 1, f 1)` along `χ_1⁻¹`;
+* at each point of `W` at which `(ω, X, f)` keeps its value at every time, `(ω', X', f')` keeps
+  that value at every time;
+* each function `f' t` is some `f s`, or some `f 1 ∘ χ_s⁻¹`;
+* a value that is regular for every `f s` is regular for every `f' t`. -/
+theorem IsWeinsteinHomotopy.exists_trans_pullback_diffeotopy (h : IsWeinsteinHomotopy ω X f)
+    (χ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M) {W : Set M} (hW : IsOpen W)
+    (hχW : ∀ t, ∀ x ∈ W, χ (t, x) = x) :
+    ∃ (ω' : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
+      (X' : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (f' : unitInterval → M → ℝ),
+      IsWeinsteinHomotopy ω' X' f' ∧ ω' 0 = ω 0 ∧ X' 0 = X 0 ∧ f' 0 = f 0 ∧
+      ω' 1 = SmoothForm.mpullback (χ.symm.timeSlice 1) (χ.symm.timeSlice 1).contMDiff (ω 1) ∧
+      X' 1 = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (χ.symm.timeSlice 1) (X 1) ∧
+      f' 1 = f 1 ∘ χ.symm.timeSlice 1 ∧
+      (∀ x ∈ W, (∀ s, (ω s).val x = (ω 0).val x ∧ X s x = X 0 x ∧ f s x = f 0 x) →
+        ∀ t, (ω' t).val x = (ω 0).val x ∧ X' t x = X 0 x ∧ f' t x = f 0 x) ∧
+      (∀ t, (∃ s, f' t = f s) ∨ ∃ s, f' t = f 1 ∘ χ.symm.timeSlice s) ∧
+      (∀ c, (∀ s, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f s) c) →
+        ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f' t) c) := by
+  obtain ⟨c, hc⟩ := h.exists_isRegularBarrier
+  have hid0 : (χ.symm.timeSlice 0 : M → M) = id := by simp
+  -- The inverse diffeotopy also fixes `W`, so its time slices are the identity near `W`.
+  have hidW (t : unitInterval) {x : M} (hx : x ∈ W) :
+      (χ.symm.timeSlice t : M → M) =ᶠ[nhds x] id :=
+    Diffeotopy.timeSlice_eventuallyEq_id hW
+      (fun t y hy ↦ (χ.symm_apply_eq_self_iff).2 (hχW t y hy)) t hx
+  -- The values `c k 1` form a time-independent barrier of the second piece.
+  have hc' : IsRegularBarrier E (fun t ↦ f 1 ∘ χ.symm.timeSlice t) fun k _ ↦ c k 1 :=
+    isRegularBarrier_const (hc.strictMono 1)
+      (tendsto_atTop.2 fun B ↦ (hc.eventually_le B).mono fun _ hk ↦ hk 1)
+      fun k t ↦ ((χ.symm.timeSlice t).isRegularValue_comp_iff (by simp)).2 (hc.isRegularValue k 1)
+  have hslice (t : unitInterval) :
+      (∃ s, collaredConcat f (fun s ↦ f 1 ∘ χ.symm.timeSlice s) t = f s) ∨
+        ∃ s, collaredConcat f (fun s ↦ f 1 ∘ χ.symm.timeSlice s) t = f 1 ∘ χ.symm.timeSlice s :=
+    exists_collaredConcat_eq _ _ t
+  refine ⟨_, _, _, h.trans ((h.isWeinsteinStructure 1).isWeinsteinHomotopy_diffeotopy χ.symm)
+    (SmoothForm.mpullback_eq_self_of_eq_id _ hid0 _).symm
+    (funext fun x ↦ (VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (.of_eq hid0) _).symm)
+    (by rw [hid0, Function.comp_id]) hc hc' fun _ ↦ rfl, collaredConcat_zero _ _,
+    collaredConcat_zero _ _, collaredConcat_zero _ _, collaredConcat_one _ _,
+    collaredConcat_one _ _, collaredConcat_one _ _, fun x hx hfix t ↦ ?_, hslice,
+    fun a ha t ↦ ?_⟩
+  · simp only [collaredConcat_def]
+    split_ifs
+    · exact hfix _
+    · rw [SmoothForm.mpullback_apply_eq_self_of_eventuallyEq_id _ (hidW _ hx),
+        VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (hidW _ hx), Function.comp_apply,
+        (hidW _ hx).eq_of_nhds]
+      exact hfix 1
+  · obtain ⟨s, hs⟩ | ⟨s, hs⟩ := hslice t <;> rw [hs]
+    exacts [ha s, ((χ.symm.timeSlice s).isRegularValue_comp_iff (by simp)).2 (ha 1)]
 
 namespace IsWeinsteinHomotopy
 
