@@ -292,27 +292,14 @@ theorem exists_isUniformlyTransversePair [FiniteDimensional ℝ E] [CompactSpace
     simp only at this
     linarith
   -- Choose the centres and the coefficients for each `k`.
-  obtain ⟨k₁, hk₁⟩ := Filter.eventually_atTop.1 hgood
-  have hch (k : ℕ) : ∃ (S : Finset M) (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)), k₁ ≤ k →
-      (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
-        ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) ∧
-      (∀ x ∈ S, ‖w x‖ ≤ lam) ∧
-        ∀ y, b N₀ / 2 ≤ pairTransversalityQuantity J α k (fun y ↦
-          ((s₀ k - ∑ x ∈ S, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (0, j))) y,
-            (s₀ k - ∑ x ∈ S, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (1, j))) y))
-          y := by
-    by_cases hk : k₁ ≤ k
-    · obtain ⟨S, hS, w, hw, h⟩ := hk₁ k hk
-      exact ⟨S, w, fun _ ↦ ⟨hS, hw, h⟩⟩
-    · exact ⟨∅, 0, fun h ↦ absurd h hk⟩
-  choose S w hSw using hch
+  obtain ⟨S, hSw⟩ := hgood.choice
+  obtain ⟨w, hw⟩ := (hSw.mono fun _ h ↦ h.2).choice
   have hS : ∀ᶠ k in Filter.atTop, ∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
       (((S k).filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m :=
-    Filter.eventually_atTop.2 ⟨k₁, fun k hk ↦ (hSw k hk).1⟩
+    hSw.mono fun _ h ↦ h.1
   have hu (i : Fin 2) : ∀ᶠ k in Filter.atTop, ∀ x ∈ S k,
       ‖(WithLp.toLp 2 fun j ↦ w k x (i, j) : EuclideanSpace ℂ (Option ι))‖ ≤ lam :=
-    Filter.eventually_atTop.2 ⟨k₁, fun k hk x hx ↦
-      (EuclideanSpace.norm_toLp_apply_mk_le (w k x) i).trans ((hSw k hk).2.1 x hx)⟩
+    hw.mono fun k h x hx ↦ (EuclideanSpace.norm_toLp_apply_mk_le (w k x) i).trans (h.1 x hx)
   -- Each component is asymptotically holomorphic and uniformly transverse.
   have hAH (i : Fin 2) : D.IsAsymptoticallyHolomorphic fun k ↦
       s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (i, j)) := by
@@ -337,8 +324,7 @@ theorem exists_isUniformlyTransversePair [FiniteDimensional ℝ E] [CompactSpace
       ((s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (0, j))) y,
         (s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (1, j))) y),
     hAH 0, hAH 1, min (η₀ / 2) (b N₀ / 2), lt_min (by positivity) (by linarith [hb N₀]),
-    isUniformlyTransversePair_def.2 (Filter.eventually_atTop.2 ⟨k₁, fun k hk y ↦
-      (min_le_right _ _).trans ((hSw k hk).2.2 y)⟩),
+    isUniformlyTransversePair_def.2 (hw.mono fun _ h y ↦ (min_le_right _ _).trans (h.2 y)),
     (hUT 0).mono (min_le_left _ _), (hUT 1).mono (min_le_left _ _)⟩
 
 end RescaledUnitaryCharts
