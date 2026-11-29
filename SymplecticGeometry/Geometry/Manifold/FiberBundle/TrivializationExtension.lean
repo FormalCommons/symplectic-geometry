@@ -18,8 +18,9 @@ Let `p : M → B` be a map with a smooth atlas `A` (`TauCeti.MapFiber.Atlas`) wh
 manifold `Z`, and `K` a subgroup of the diffeomorphisms of `Z` that is a structure group of `A`.
 This file is about trivializations `e` of `p` over open subsets of `B` that are smooth on their
 source, have a smooth inverse on their target, and whose coordinate changes with the charts of
-`A` lie in `K` (`Bundle.Trivialization.CoordChangeMem`). It changes such a trivialization over
-its base set, and enlarges its base set, keeping the three properties.
+`A` lie in `K` (`Bundle.Trivialization.CoordChangeMem`); the predicate
+`Bundle.Trivialization.IsContMDiffCoordChangeMem` collects the three properties. It changes such a
+trivialization over its base set, and enlarges its base set, keeping the three properties.
 
 * A family `g : B → K` that depends smoothly on the base point twists `e`: the fibre coordinate
   `v` of `e` over `x` becomes `g x v`. The twisted trivialization is
@@ -44,6 +45,9 @@ index `1`, as in `SymplecticGeometry.exists_trivialization_union_descendingArcs`
 
 ## Main results
 
+* `Bundle.Trivialization.IsContMDiffCoordChangeMem.transFiberwiseHomeomorph`: following such a
+  trivialization by a smooth homeomorphism `(x, v) ↦ (x, χ x v)` with `χ x ∈ K` keeps the three
+  properties.
 * `SymplecticGeometry.exists_trivialization_twist`: twisting a trivialization by a smooth family
   of elements of the structure group.
 * `SymplecticGeometry.exists_trivialization_insert`,
@@ -78,6 +82,90 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {Z : Type*} [TopologicalSpace Z] [ChartedSpace HZ Z]
   {p : M → B} {A : TauCeti.MapFiber.Atlas Z p} {K : Subgroup (Z ≃ₘ⟮IZ, IZ⟯ Z)}
 
+/-! ### Smooth trivializations compatible with an atlas through a subgroup -/
+
+/-- A trivialization `e` of `p` is *smooth and compatible with `A` through `K`* when it is smooth
+on its source, its inverse is smooth on its target, and its coordinate changes with the charts of
+`A` lie in `K` (`Bundle.Trivialization.CoordChangeMem`). The models with corners `I` of the total
+space and `J` of the base are explicit; that of the fibre is the one of `K`. -/
+structure _root_.Bundle.Trivialization.IsContMDiffCoordChangeMem (I : ModelWithCorners ℝ E H)
+    (J : ModelWithCorners ℝ F G) (e : Trivialization Z p) (A : TauCeti.MapFiber.Atlas Z p)
+    (K : Subgroup (Z ≃ₘ⟮IZ, IZ⟯ Z)) : Prop where
+  /-- The trivialization is smooth on its source. -/
+  contMDiffOn : ContMDiffOn I (J.prod IZ) ∞ e e.source
+  /-- The inverse of the trivialization is smooth on its target. -/
+  contMDiffOn_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target
+  /-- The coordinate changes with the charts of `A` lie in `K`. -/
+  coordChangeMem : e.CoordChangeMem A K
+
+section IsContMDiffCoordChangeMem
+
+variable {e : Trivialization Z p}
+
+/-- A trivialization is smooth and compatible with `A` through `K` exactly when it is smooth on
+its source, its inverse is smooth on its target, and its coordinate changes with `A` lie in `K`. -/
+theorem _root_.Bundle.Trivialization.isContMDiffCoordChangeMem_iff :
+    e.IsContMDiffCoordChangeMem I J A K ↔ ContMDiffOn I (J.prod IZ) ∞ e e.source ∧
+      ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target ∧
+      e.CoordChangeMem A K :=
+  ⟨fun h ↦ ⟨h.contMDiffOn, h.contMDiffOn_symm, h.coordChangeMem⟩,
+    fun h ↦ ⟨h.1, h.2.1, h.2.2⟩⟩
+
+/-- The restriction of a smooth trivialization compatible with `A` through `K` to an open set of
+the base is again smooth and compatible with `A` through `K`. -/
+theorem _root_.Bundle.Trivialization.IsContMDiffCoordChangeMem.restrOpen
+    (he : e.IsContMDiffCoordChangeMem I J A K) {s : Set B} (hs : IsOpen s) :
+    (e.restrOpen s hs).IsContMDiffCoordChangeMem I J A K :=
+  ⟨e.contMDiffOn_restrOpen hs he.contMDiffOn, e.contMDiffOn_restrOpen_symm hs he.contMDiffOn_symm,
+    he.coordChangeMem.restrOpen hs⟩
+
+/-- The gluing `Bundle.Trivialization.glueOfEqOn` of two smooth trivializations compatible with
+`A` through `K`, over open sets of their base sets on whose overlap they agree, is again smooth
+and compatible with `A` through `K`. -/
+theorem _root_.Bundle.Trivialization.IsContMDiffCoordChangeMem.glueOfEqOn
+    {e' : Trivialization Z p} {U U' : Set B} (hU : IsOpen U) (hU' : IsOpen U')
+    (hUe : U ⊆ e.baseSet) (hUe' : U' ⊆ e'.baseSet)
+    (heq : EqOn e e' (p ⁻¹' (U ∩ U'))) (he : e.IsContMDiffCoordChangeMem I J A K)
+    (he' : e'.IsContMDiffCoordChangeMem I J A K) :
+    (e.glueOfEqOn e' hU hU' hUe hUe' heq).IsContMDiffCoordChangeMem I J A K :=
+  ⟨e.contMDiffOn_glueOfEqOn e' hU hU' hUe hUe' heq he.contMDiffOn he'.contMDiffOn,
+    e.contMDiffOn_glueOfEqOn_symm e' hU hU' hUe hUe' heq he.contMDiffOn_symm
+      he'.contMDiffOn_symm,
+    he.coordChangeMem.glueOfEqOn hU hU' hUe hUe' heq he'.coordChangeMem⟩
+
+/-- Let `e` be a smooth trivialization compatible with `A` through `K`, `U` an open subset of its
+base set, and `Φ` a homeomorphism of `U × Z` of the form `Φ (x, v) = (x, χ x v)` for a family
+`χ : U → K`. If `Φ` and its inverse are smooth, then `e` followed by `Φ`
+(`Bundle.Trivialization.transFiberwiseHomeomorph`) is smooth and compatible with `A` through
+`K`: its coordinate change with a chart of `A` over `x` is that of `e` composed with
+`(χ x)⁻¹`. -/
+theorem _root_.Bundle.Trivialization.IsContMDiffCoordChangeMem.transFiberwiseHomeomorph
+    (he : e.IsContMDiffCoordChangeMem I J A K)
+    {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ e.baseSet) {Φ : U × Z ≃ₜ U × Z}
+    {χ : U → K} (hχ : ∀ q, Φ q = (q.1, (χ q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) q.2))
+    (hΦ : ContMDiff (J.prod IZ) (J.prod IZ) ∞ Φ)
+    (hΦ_symm : ContMDiff (J.prod IZ) (J.prod IZ) ∞ Φ.symm) :
+    (e.transFiberwiseHomeomorph hU Φ fun q ↦ by rw [hχ]).IsContMDiffCoordChangeMem I J A K := by
+  refine ⟨e.contMDiffOn_transFiberwiseHomeomorph hU Φ _ he.contMDiffOn hΦ,
+    e.contMDiffOn_transFiberwiseHomeomorph_symm hU Φ _ he.contMDiffOn_symm hΦ_symm,
+    Trivialization.coordChangeMem_iff.2 fun y x hx hy ↦ ?_⟩
+  rw [Trivialization.transFiberwiseHomeomorph_baseSet] at hx
+  obtain ⟨k, hk, hk'⟩ := Trivialization.coordChangeMem_iff.1 he.coordChangeMem y x (hU hx) hy
+  refine ⟨k * (χ ⟨x, hx⟩)⁻¹, K.mul_mem hk (K.inv_mem (χ _).property), funext fun v ↦ ?_⟩
+  have hΦv : Φ.symm (⟨x, hx⟩, v) = (⟨x, hx⟩, (χ ⟨x, hx⟩ : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ v) :=
+    Φ.symm_apply_eq.2 (by rw [hχ, Diffeomorph.inv_apply, Diffeomorph.apply_symm_apply])
+  rw [Trivialization.coordChange_transFiberwiseHomeomorph_left e hU Φ _ _ hx, hΦv, ← hk',
+    Diffeomorph.mul_apply, Subgroup.coe_inv]
+
+end IsContMDiffCoordChangeMem
+
+/-- Every chart of a smooth atlas with structure group `K` is a smooth trivialization compatible
+with the atlas through `K`. -/
+theorem _root_.TauCeti.MapFiber.Atlas.IsContMDiff.isContMDiffCoordChangeMem_trivAt
+    (hA : A.IsContMDiff ∞ J IZ I) (hAK : A.HasStructureGroup K) (b : B) :
+    (A.trivAt b).IsContMDiffCoordChangeMem I J A K :=
+  ⟨hA.contMDiffOn_trivAt b, hA.contMDiffOn_trivAt_symm b, hAK.coordChangeMem_trivAt b⟩
+
 /-- **Twisting a trivialization by a family in the structure group.** Let `e` be a trivialization
 of `p` that is smooth on its source, with a smooth inverse on its target, and whose coordinate
 changes with the charts of `A` lie in a subgroup `K` of the diffeomorphisms of `Z`. Let
@@ -85,18 +173,14 @@ changes with the charts of `A` lie in a subgroup `K` of the diffeomorphisms of `
 `e.baseSet ×ˢ univ`. Then the trivialization `y ↦ (p y, g (p y) (e y).2)`, over the base set of
 `e`, has the same three properties. -/
 theorem exists_trivialization_twist (e : Trivialization Z p)
-    (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
-    (heK : e.CoordChangeMem A K) (g : B → K)
+    (he : e.IsContMDiffCoordChangeMem I J A K) (g : B → K)
     (hg : ContMDiffOn (J.prod IZ) IZ ∞ (fun q : B × Z ↦ (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) q.2)
       (e.baseSet ×ˢ univ))
     (hg_inv : ContMDiffOn (J.prod IZ) IZ ∞ (fun q : B × Z ↦ (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ q.2)
       (e.baseSet ×ˢ univ)) :
     ∃ e' : Trivialization Z p, e'.baseSet = e.baseSet ∧
       (∀ y ∈ e'.source, e' y = (p y, (g (p y) : Z ≃ₘ⟮IZ, IZ⟯ Z) (e y).2)) ∧
-      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
-      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
-      e'.CoordChangeMem A K := by
+      e'.IsContMDiffCoordChangeMem I J A K := by
   let U : TopologicalSpace.Opens B := e.baseSetOpens
   have hU : (U : Set B) ⊆ e.baseSet := e.coe_baseSetOpens.subset
   have hincl : ContMDiff (J.prod IZ) (J.prod IZ) ∞ fun q : U × Z ↦ ((q.1 : B), q.2) :=
@@ -112,20 +196,12 @@ theorem exists_trivialization_twist (e : Trivialization Z p)
   have hΦ_symm (q : U × Z) : Φ.symm q = (q.1, (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ q.2) := rfl
   have hΦ1 (q : U × Z) : (Φ q).1 = q.1 := by rw [hΦ]
   refine ⟨e.transFiberwiseHomeomorph hU Φ hΦ1,
-    (e.transFiberwiseHomeomorph_baseSet hU Φ hΦ1).trans e.coe_baseSetOpens,
-    fun y hy ↦ ?_,
-    e.contMDiffOn_transFiberwiseHomeomorph hU Φ hΦ1 he
-      (contMDiff_fst.prodMk hgU |>.congr fun q ↦ hΦ q),
-    e.contMDiffOn_transFiberwiseHomeomorph_symm hU Φ hΦ1 he_symm
-      (contMDiff_fst.prodMk hgU' |>.congr fun q ↦ hΦ_symm q),
-    Trivialization.coordChangeMem_iff.2 fun y x hx hy ↦ ?_⟩
-  · rw [Trivialization.transFiberwiseHomeomorph_source] at hy
-    rw [Trivialization.transFiberwiseHomeomorph_apply e hU Φ hΦ1 hy, hΦ]
-  · rw [Trivialization.transFiberwiseHomeomorph_baseSet] at hx
-    obtain ⟨k, hk, hk'⟩ := Trivialization.coordChangeMem_iff.1 heK y x (hU hx) hy
-    refine ⟨k * (g x)⁻¹, K.mul_mem hk (K.inv_mem (g x).property), funext fun v ↦ ?_⟩
-    rw [Trivialization.coordChange_transFiberwiseHomeomorph_left e hU Φ hΦ1 _ hx, hΦ_symm, ← hk',
-      Diffeomorph.mul_apply, Subgroup.coe_inv]
+    (e.transFiberwiseHomeomorph_baseSet hU Φ hΦ1).trans e.coe_baseSetOpens, fun y hy ↦ ?_,
+    he.transFiberwiseHomeomorph hU (χ := fun x ↦ g x) hΦ
+      (contMDiff_fst.prodMk hgU |>.congr fun q ↦ hΦ q)
+      (contMDiff_fst.prodMk hgU' |>.congr fun q ↦ hΦ_symm q)⟩
+  rw [Trivialization.transFiberwiseHomeomorph_source] at hy
+  rw [Trivialization.transFiberwiseHomeomorph_apply e hU Φ hΦ1 hy, hΦ]
 
 section Points
 
@@ -136,15 +212,11 @@ charts of `A` in `K`. Then for every point `x` there is a trivialization with th
 over a set containing `S` and `x`. -/
 theorem exists_trivialization_insert [RegularSpace B] (hA : A.IsContMDiff ∞ J IZ I)
     (hAK : A.HasStructureGroup K) {S : Set B} (hS : IsClosed S) (x : B) (e : Trivialization Z p)
-    (hSe : S ⊆ e.baseSet) (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
-    (heK : e.CoordChangeMem A K) :
+    (hSe : S ⊆ e.baseSet) (he : e.IsContMDiffCoordChangeMem I J A K) :
     ∃ e' : Trivialization Z p, insert x S ⊆ e'.baseSet ∧
-      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
-      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
-      e'.CoordChangeMem A K := by
+      e'.IsContMDiffCoordChangeMem I J A K := by
   by_cases hx : x ∈ S
-  · exact ⟨e, by rwa [insert_eq_of_mem hx], he, he_symm, heK⟩
+  · exact ⟨e, by rwa [insert_eq_of_mem hx], he⟩
   -- A closed neighbourhood `C` of `x` in the base set of `A.trivAt x` that misses `S`.
   obtain ⟨C, hCx, hC, hCsub⟩ := exists_mem_nhds_isClosed_subset <|
     Filter.inter_mem ((A.trivAt x).open_baseSet.mem_nhds (A.mem_baseSet_trivAt x))
@@ -156,11 +228,8 @@ theorem exists_trivialization_insert [RegularSpace B] (hA : A.IsContMDiff ∞ J 
   have hU' : IsOpen ((A.trivAt x).baseSet ∩ interior C) :=
     (A.trivAt x).open_baseSet.inter isOpen_interior
   refine ⟨e.glueOfEqOn (A.trivAt x) hU hU' inter_subset_left inter_subset_left heq, ?_,
-    e.contMDiffOn_glueOfEqOn (A.trivAt x) hU hU' inter_subset_left inter_subset_left heq he
-      (hA.contMDiffOn_trivAt x),
-    e.contMDiffOn_glueOfEqOn_symm (A.trivAt x) hU hU' inter_subset_left inter_subset_left heq
-      he_symm (hA.contMDiffOn_trivAt_symm x),
-    heK.glueOfEqOn hU hU' inter_subset_left inter_subset_left heq (hAK.coordChangeMem_trivAt x)⟩
+    he.glueOfEqOn hU hU' inter_subset_left inter_subset_left heq
+      (hA.isContMDiffCoordChangeMem_trivAt hAK x)⟩
   rw [Trivialization.glueOfEqOn_baseSet]
   rintro y (rfl | hy)
   · exact Or.inr ⟨A.mem_baseSet_trivAt y, mem_interior_iff_mem_nhds.2 hCx⟩
@@ -178,56 +247,53 @@ an open neighbourhood of each of these minima. -/
 theorem exists_trivialization_union_of_finite [RegularSpace B]
     (hA : A.IsContMDiff ∞ J IZ I) (hAK : A.HasStructureGroup K) {S : Set B} (hS : IsClosed S)
     {T : Set B} (hT : T.Finite) (e : Trivialization Z p) (hSe : S ⊆ e.baseSet)
-    (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
-    (heK : e.CoordChangeMem A K) :
+    (he : e.IsContMDiffCoordChangeMem I J A K) :
     ∃ e' : Trivialization Z p, S ∪ T ⊆ e'.baseSet ∧
-      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
-      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
-      e'.CoordChangeMem A K := by
+      e'.IsContMDiffCoordChangeMem I J A K := by
   induction T, hT using Set.Finite.induction_on with
-  | empty => exact ⟨e, by rwa [union_empty], he, he_symm, heK⟩
+  | empty => exact ⟨e, by rwa [union_empty], he⟩
   | @insert x T _ hT ih =>
-    obtain ⟨e₁, h₁, he₁, he₁_symm, he₁K⟩ := ih
+    obtain ⟨e₁, h₁, he₁⟩ := ih
     -- In a regular space the closure of the finite set `T` stays in the open set `e₁.baseSet`.
     have h₁' : S ∪ closure T ⊆ e₁.baseSet := union_subset (subset_union_left.trans h₁)
       (hT.isCompact.closure_subset_of_isOpen e₁.open_baseSet (subset_union_right.trans h₁))
-    obtain ⟨e₂, h₂, he₂, he₂_symm, he₂K⟩ :=
-      exists_trivialization_insert hA hAK (hS.union isClosed_closure) x e₁ h₁' he₁ he₁_symm he₁K
-    refine ⟨e₂, ?_, he₂, he₂_symm, he₂K⟩
+    obtain ⟨e₂, h₂, he₂⟩ :=
+      exists_trivialization_insert hA hAK (hS.union isClosed_closure) x e₁ h₁' he₁
+    refine ⟨e₂, ?_, he₂⟩
     rw [union_insert]
     exact (insert_subset_insert (union_subset_union_right S subset_closure)).trans h₂
 
 end Points
 
 /-- The coordinate changes from a chart `A.trivAt b₀` to `e` at the points `σ z`, for `z` in a
-set `V` of the plane that `σ` maps into both base sets, as a family of elements of `K` that is
-smooth jointly in `z` and the fibre point when `σ` is smooth on `V`. -/
-private theorem exists_coordChange_family (hA : A.IsContMDiff ∞ J IZ I) {V : Set (ℝ × ℝ)}
-    {σ : ℝ × ℝ → B} (hσ : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) J ∞ σ V) {b₀ : B} {e : Trivialization Z p}
+set `V` of a manifold `N` that `σ` maps into both base sets, as a family of elements of `K`
+that is smooth jointly in `z` and the fibre point when `σ` is smooth on `V`. -/
+private theorem exists_coordChange_family {EN : Type*} [NormedAddCommGroup EN]
+    [NormedSpace ℝ EN] {HN : Type*} [TopologicalSpace HN] {IN : ModelWithCorners ℝ EN HN}
+    {N : Type*} [TopologicalSpace N] [ChartedSpace HN N] (hA : A.IsContMDiff ∞ J IZ I)
+    {V : Set N} {σ : N → B} (hσ : ContMDiffOn IN J ∞ σ V) {b₀ : B} {e : Trivialization Z p}
     (hσV : MapsTo σ V ((A.trivAt b₀).baseSet ∩ e.baseSet))
-    (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
-    (heK : e.CoordChangeMem A K) :
-    ∃ g : ℝ × ℝ → Z ≃ₘ⟮IZ, IZ⟯ Z, (∀ z ∈ V, ⇑(g z) = (A.trivAt b₀).coordChange e (σ z)) ∧
+    (he : e.IsContMDiffCoordChangeMem I J A K) :
+    ∃ g : N → Z ≃ₘ⟮IZ, IZ⟯ Z, (∀ z ∈ V, ⇑(g z) = (A.trivAt b₀).coordChange e (σ z)) ∧
       MapsTo g V K ∧
-      ContMDiffOn (𝓘(ℝ, ℝ × ℝ).prod IZ) IZ ∞ (fun q : (ℝ × ℝ) × Z ↦ g q.1 q.2) (V ×ˢ univ) := by
+      ContMDiffOn (IN.prod IZ) IZ ∞ (fun q : N × Z ↦ g q.1 q.2) (V ×ˢ univ) := by
   classical
   set e₀ := A.trivAt b₀
   have he₀ := hA.contMDiffOn_trivAt b₀
   have he₀_symm := hA.contMDiffOn_trivAt_symm b₀
-  let g : ℝ × ℝ → Z ≃ₘ⟮IZ, IZ⟯ Z := fun z ↦ if hz : z ∈ V then
-    e₀.coordChangeDiffeomorph e he₀ he₀_symm he he_symm (hσV hz).1 (hσV hz).2 else 1
-  have hg (z : ℝ × ℝ) (hz : z ∈ V) : ⇑(g z) = e₀.coordChange e (σ z) := by
+  let g : N → Z ≃ₘ⟮IZ, IZ⟯ Z := fun z ↦ if hz : z ∈ V then
+    e₀.coordChangeDiffeomorph e he₀ he₀_symm he.contMDiffOn he.contMDiffOn_symm (hσV hz).1
+      (hσV hz).2 else 1
+  have hg (z : N) (hz : z ∈ V) : ⇑(g z) = e₀.coordChange e (σ z) := by
     simp only [g, hz, ↓reduceDIte, Trivialization.coe_coordChangeDiffeomorph]
   refine ⟨g, hg, fun z hz ↦ ?_, ?_⟩
-  · obtain ⟨k, hk, hk'⟩ := heK.exists_mem_coe_eq_coordChange_trivAt b₀ (hσV hz).1 (hσV hz).2
+  · obtain ⟨k, hk, hk'⟩ :=
+      he.coordChangeMem.exists_mem_coe_eq_coordChange_trivAt b₀ (hσV hz).1 (hσV hz).2
     rw [show g z = k from DFunLike.coe_injective ((hg z hz).trans hk'.symm)]
     exact hk
-  · have h₁ : ContMDiffOn (𝓘(ℝ, ℝ × ℝ).prod IZ) (J.prod IZ) ∞
-        (fun q : (ℝ × ℝ) × Z ↦ (σ q.1, q.2)) (V ×ˢ univ) :=
+  · have h₁ : ContMDiffOn (IN.prod IZ) (J.prod IZ) ∞ (fun q : N × Z ↦ (σ q.1, q.2)) (V ×ˢ univ) :=
       (hσ.comp contMDiffOn_fst fun q (hq : q ∈ V ×ˢ univ) ↦ hq.1).prodMk contMDiffOn_snd
-    refine ((e₀.contMDiffOn_coordChange_uncurry e he₀_symm he).comp h₁
+    refine ((e₀.contMDiffOn_coordChange_uncurry e he₀_symm he.contMDiffOn).comp h₁
       fun q hq ↦ ⟨hσV hq.1, mem_univ _⟩).congr fun q hq ↦ ?_
     simp only [comp_apply, hg q.1 hq.1]
 
@@ -256,26 +322,20 @@ theorem exists_trivialization_union_square [T2Space B] (hA : A.IsContMDiff ∞ J
     (hSQ : ∀ z ∈ Icc (-1 : ℝ) 1 ×ˢ Icc (-1 : ℝ) 1, φ.symm z ∈ S → z.1 = -1 ∨ z.1 = 1)
     (e : Trivialization Z p) (hSe : S ⊆ e.baseSet)
     (hends : ∀ z ∈ ({-1, 1} : Set ℝ) ×ˢ Icc (-1 : ℝ) 1, φ.symm z ∈ e.baseSet)
-    (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
-    (heK : e.CoordChangeMem A K) :
+    (he : e.IsContMDiffCoordChangeMem I J A K) :
     ∃ e' : Trivialization Z p, S ∪ φ.symm '' (Icc (-1 : ℝ) 1 ×ˢ Ioo (-1 : ℝ) 1) ⊆ e'.baseSet ∧
-      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
-      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
-      e'.CoordChangeMem A K := by
+      e'.IsContMDiffCoordChangeMem I J A K := by
   classical
   set Q := Icc (-1 : ℝ) 1 ×ˢ Icc (-1 : ℝ) 1
   set E := ({-1, 1} : Set ℝ) ×ˢ Icc (-1 : ℝ) 1
   set e₀ := A.trivAt b₀
-  have he₀ := hA.contMDiffOn_trivAt b₀
-  have he₀_symm := hA.contMDiffOn_trivAt_symm b₀
   have hEQ : E ⊆ Q := fun z hz ↦ ⟨by rcases hz.1 with h | h <;> rw [h] <;> norm_num, hz.2⟩
   -- The chart points over `e.baseSet`, where the coordinate change from `e₀` to `e` is defined.
   set V : Set (ℝ × ℝ) := φ.target ∩ φ.symm ⁻¹' e.baseSet
   have hVo : IsOpen V := φ.isOpen_inter_preimage_symm e.open_baseSet
   have hEV : E ⊆ V := fun z hz ↦ ⟨hQ (hEQ hz), hends z hz⟩
   obtain ⟨g, hg, hgK, hgs⟩ := exists_coordChange_family hA (hφ_symm.mono inter_subset_left)
-    (fun z (hz : z ∈ V) ↦ ⟨hφA (φ.map_target hz.1), hz.2⟩) he he_symm heK
+    (fun z (hz : z ∈ V) ↦ ⟨hφA (φ.map_target hz.1), hz.2⟩) he
   -- The band extension `g'`, equal to `g` on an open set `W ⊆ V` around the ends.
   obtain ⟨g', hg', hg'_symm, hg'K, hg'g⟩ :=
     Diffeomorph.exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends hKc hKp hVo hEV hgs hgK
@@ -288,9 +348,8 @@ theorem exists_trivialization_union_square [T2Space B] (hA : A.IsContMDiff ∞ J
   have hφ₁ : ContMDiffOn (J.prod IZ) (𝓘(ℝ, ℝ × ℝ).prod IZ) ∞ (fun q : B × Z ↦ (φ q.1, q.2))
       (e₁.baseSet ×ˢ univ) :=
     (hφ.comp contMDiffOn_fst fun q hq ↦ he₁base ▸ hq.1).prodMk contMDiffOn_snd
-  obtain ⟨e₂, he₂base, he₂apply, he₂, he₂_symm, he₂K⟩ := exists_trivialization_twist e₁
-    (e₀.contMDiffOn_restrOpen _ he₀) (e₀.contMDiffOn_restrOpen_symm _ he₀_symm)
-    ((hAK.coordChangeMem_trivAt b₀).restrOpen _) G (hg'.comp_contMDiffOn hφ₁)
+  obtain ⟨e₂, he₂base, he₂apply, he₂⟩ := exists_trivialization_twist e₁
+    ((hA.isContMDiffCoordChangeMem_trivAt hAK b₀).restrOpen _) G (hg'.comp_contMDiffOn hφ₁)
     ((hg'_symm.comp_contMDiffOn hφ₁).congr fun q _ ↦ by
       simp only [G, Diffeomorph.inv_apply, comp_apply])
   rw [he₁base] at he₂base
@@ -328,9 +387,7 @@ theorem exists_trivialization_union_square [T2Space B] (hA : A.IsContMDiff ∞ J
       ← Trivialization.coordChange_restrOpen_left e₀ φ.open_source e,
       Trivialization.coordChange_apply_snd _ _ hy₀]
   refine ⟨e.glueOfEqOn e₂ hU₁ hU₂ sdiff_subset hU₂e₂ heq, ?_,
-    e.contMDiffOn_glueOfEqOn e₂ hU₁ hU₂ sdiff_subset hU₂e₂ heq he he₂,
-    e.contMDiffOn_glueOfEqOn_symm e₂ hU₁ hU₂ sdiff_subset hU₂e₂ heq he_symm he₂_symm,
-    heK.glueOfEqOn hU₁ hU₂ sdiff_subset hU₂e₂ heq he₂K⟩
+    he.glueOfEqOn hU₁ hU₂ sdiff_subset hU₂e₂ heq he₂⟩
   rw [Trivialization.glueOfEqOn_baseSet]
   rintro x (hx | ⟨z, ⟨hz₁, hz₂⟩, rfl⟩)
   · refine Or.inl ⟨hSe hx, ?_⟩
