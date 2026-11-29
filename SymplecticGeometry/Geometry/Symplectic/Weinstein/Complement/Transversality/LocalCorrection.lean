@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.QuadraticPeakSection
-public import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
+import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
@@ -56,45 +56,6 @@ open scoped Manifold ContDiff Topology
 open TauCeti Bundle Metric
 
 namespace SymplecticGeometry
-
-/-- `gaussianDel c` is a local operator: functions that agree near `z` have `gaussianDel c`
-agreeing near `z`. -/
-theorem _root_.Filter.EventuallyEq.gaussianDel {σ : Type*} [Fintype σ] [DecidableEq σ] (c : ℝ)
-    {f g : EuclideanSpace ℂ σ → ℂ} {z : EuclideanSpace ℂ σ} (h : f =ᶠ[𝓝 z] g) :
-    gaussianDel c f =ᶠ[𝓝 z] gaussianDel c g := by
-  filter_upwards [h.eventuallyEq_nhds] with y hy
-  rw [gaussianDel_def, gaussianDel_def, hy.wirtingerDeriv_eq, hy.eq_of_nhds]
-
-/-- The `2`-jet of `quadraticPerturbation w` on the closed unit ball is at most a constant times
-`‖w‖`. -/
-theorem exists_jetNormAt_quadraticPerturbation_le (σ : Type*) [Fintype σ] :
-    ∃ K, 0 ≤ K ∧ ∀ (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (y : EuclideanSpace ℂ σ), ‖y‖ ≤ 1 →
-      jetNormAt ℝ 2 (quadraticPerturbation w) y ≤ K * ‖w‖ := by
-  classical
-  choose K hK0 hK using fun a : σ ⊕ Sym2 σ ↦ exists_jetNormAt_le_of_isCompact (𝕜 := ℝ) (r := 2)
-    ((contDiff_quadraticPerturbation (EuclideanSpace.single a (1 : ℂ))).restrict_scalars ℝ)
-    (isCompact_closedBall (0 : EuclideanSpace ℂ σ) 1)
-  refine ⟨∑ a, K a, Finset.sum_nonneg fun a _ ↦ hK0 a, fun w y hy ↦ ?_⟩
-  have hw : quadraticPerturbation w =
-      ∑ a, w a • quadraticPerturbation (EuclideanSpace.single a (1 : ℂ)) := by
-    let φ : EuclideanSpace ℂ (σ ⊕ Sym2 σ) →+ (EuclideanSpace ℂ σ → ℂ) :=
-      AddMonoidHom.mk' quadraticPerturbation quadraticPerturbation_add
-    have h := map_sum φ (fun a ↦ w a • EuclideanSpace.single a (1 : ℂ)) Finset.univ
-    simp only [φ, AddMonoidHom.mk'_apply, quadraticPerturbation_smul] at h
-    rw [← h]
-    congr 1
-    simpa only [EuclideanSpace.basisFun_apply, EuclideanSpace.basisFun_repr] using
-      ((EuclideanSpace.basisFun (σ ⊕ Sym2 σ) ℂ).sum_repr w).symm
-  rw [hw]
-  refine (jetNormAt_sum_le (𝕜 := ℝ) (t := Finset.univ) fun a _ ↦
-    (((contDiff_quadraticPerturbation _).restrict_scalars ℝ).const_smul (w a)).contDiffAt).trans ?_
-  rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun a _ ↦ ?_
-  have h := jetNormAt_smul (𝕜 := ℝ) 2 (quadraticPerturbation (EuclideanSpace.single a 1)) y (w a)
-  rw [Pi.smul_def] at h
-  rw [h, mul_comm (K a)]
-  exact mul_le_mul (PiLp.norm_apply_le w a) (hK a y (mem_closedBall_zero_iff.2 hy))
-    (jetNormAt_nonneg _ _ _) (norm_nonneg _)
 
 namespace RescaledUnitaryCharts
 
@@ -177,9 +138,11 @@ private theorem isRealTransverseOn_singleton_add {F : Type*} [NormedAddCommGroup
 the cut-off Gaussian on the open unit ball, and be `C³` at `e⁻¹ z`. If the Gaussian times
 `gaussianDel (1 / 2)` of `q₀ - quadraticPerturbation w`, read through `e`, is real transverse to
 `0` at `z` with constant `η`, and `Cm * k ^ (-1/2)` times a bound `KQ` on the `2`-jets is at most
-`η / 4`, then the reading of `s - D.quadraticPeakSection k x w` is `C²` at `z` and the reading of
-its `∂` is real transverse to `0` at `z` with constant `η / 2`. -/
-private theorem isRealTransverseOn_delReading_sub_quadraticPeakSection
+`η / 4`, then the reading of `s - D.quadraticPeakSection k x w` is `C²` at `z`, and the reading of
+its `∂` is the sum of a map `u`, real transverse to `0` at `z` with constant `η` and
+differentiable there, and a map `t`, differentiable at `z` with `1`-jet norm at most `η / 4`
+there. -/
+private theorem exists_delReading_sub_quadraticPeakSection_eq_add
     {Cm KQ η : ℝ} (hCm0 : 0 ≤ Cm) {k : ℕ} (hk : k₀ ≤ k) (hk6 : 1 < (k : ℝ) ^ (1 / 6 : ℝ))
     (hkρ : 1 < ρ₀ * √k)
     (hCm : ∀ (x : M) (s : Π y, PowerBundle P k y) (q : StdSpace ι → ℂ),
@@ -410,7 +373,7 @@ theorem exists_local_correction_del [Nonempty ι] (hα : IsCircleConnectionForm 
       _ ≤ cA / 4 * η' := by gcongr
       _ = cA * η' / 4 := by ring
   obtain ⟨hsQ2, u, t, hut, hTu, hud, htd, htJ⟩ :=
-    D.isRealTransverseOn_delReading_sub_quadraticPeakSection hCm0 hk hk6 hkρ hkm hz1
+    D.exists_delReading_sub_quadraticPeakSection_eq_add hCm0 hk hk6 hkρ hkm hz1
       (x := x) (s := s) (q₀ := q₀)
       (fun y _ ↦ by simp only [q₀, e, Function.comp_apply, LinearIsometryEquiv.apply_symm_apply])
       hq₀C hKQ' hS hev
