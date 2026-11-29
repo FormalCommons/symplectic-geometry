@@ -98,12 +98,17 @@ Eliashberg describe the hypersurfaces of their model handle by curves `R = χ(r)
   `shapeGraphOverR ρ ∘ shape`, as `re_leviForm_comp_shape_apply_self` writes it on a complex
   tangency, be positive under the two Cauchy–Schwarz bounds on `|σ|²`. `isConvexShapeOverRAt_iff`
   reduces it to `ρ' / R < 1 / ρ`, `ρ'' < 1 / ρ - ρ'³ / R` and `ρ'' < (1 + ρ'²) / ρ` at `R`, the
-  last of which follows from the second when `ρ' ≥ -R / ρ`. For the inverse of a shape the first two
-  are (4.3) and the case `σ = r` of (4.4). Unlike the slope of a shape, `ρ'` may vanish, as on
-  the cylinder itself. `SymplecticGeometry.IsConvexShapeOverRAt.re_leviForm_pos` is its Levi
-  theorem, at `R > 0`. As for `shapeGraph χ`, at a point `(R ², ρ R ²)` of the curve
-  `shapeGraphOverR ρ` vanishes (`SymplecticGeometry.shapeGraphOverR_sq_sq`) and the differential
-  of `shapeGraphOverR ρ ∘ shape` does not
+  last of which follows from the second when `ρ' ≥ -R / ρ`
+  (`SymplecticGeometry.isConvexShapeOverRAt_of_neg_div_le_deriv`, and
+  `SymplecticGeometry.isConvexShapeOverRAt_of_deriv_nonneg` for `ρ' ≥ 0`); where moreover
+  `ρ'' ≤ 0`, `ρ' ρ < R` and `ρ'³ ρ < R` suffice
+  (`SymplecticGeometry.isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos`). For the inverse of a
+  shape the first two are (4.3) and the case `σ = r` of (4.4). Unlike the slope of a shape, `ρ'`
+  may vanish, as on the cylinder itself.
+  `SymplecticGeometry.IsConvexShapeOverRAt.re_leviForm_pos` is its Levi theorem, at `R > 0`.
+  As for `shapeGraph χ`, at a point `(R ², ρ R ²)` of the curve `shapeGraphOverR ρ` vanishes
+  (`SymplecticGeometry.shapeGraphOverR_sq_sq`) and the differential of
+  `shapeGraphOverR ρ ∘ shape` does not
   (`SymplecticGeometry.fderiv_shapeGraphOverR_comp_shape_ne_zero`), even where `ρ' = 0`, and
   `SymplecticGeometry.eventually_eq_of_shapeGraphOverR_eq_zero` is the form over `R` of the
   statement on levels.
@@ -994,6 +999,32 @@ theorem isConvexShapeOverRAt_of_neg_div_le_deriv (hR : 0 < R) (hr : 0 < ρ R)
     field_simp
     ring
   nlinarith [mul_nonneg (sq_nonneg (deriv ρ R)) hd']
+
+/-- The criterion over `R` for a nondecreasing `ρ`, or wherever `ρ' R ≥ 0`: it holds if `0 < R`,
+`0 < ρ R`, `ρ' R / R < 1 / ρ R` and `ρ'' R < 1 / ρ R - ρ' R ³ / R`. -/
+theorem isConvexShapeOverRAt_of_deriv_nonneg (hR : 0 < R) (hr : 0 < ρ R)
+    (hd : 0 ≤ deriv ρ R) (h₁ : deriv ρ R / R < 1 / ρ R)
+    (h₂ : iteratedDeriv 2 ρ R < 1 / ρ R - deriv ρ R ^ 3 / R) : IsConvexShapeOverRAt ρ R :=
+  isConvexShapeOverRAt_of_neg_div_le_deriv hR hr
+    ((div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 hR.le) hr.le).trans hd) h₁ h₂
+
+/-- The criterion over `R` where `ρ'' R ≤ 0`: it holds if `0 < ρ R`, `ρ' R ≥ -R / ρ R`,
+`ρ' R ρ R < R` and `ρ' R ³ ρ R < R`. -/
+theorem isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos (hr : 0 < ρ R)
+    (hd : -R / ρ R ≤ deriv ρ R) (he : iteratedDeriv 2 ρ R ≤ 0)
+    (hdρ : deriv ρ R * ρ R < R) (hd₃ : deriv ρ R ^ 3 * ρ R < R) : IsConvexShapeOverRAt ρ R := by
+  -- If `R ≤ 0`, then `ρ' R ³ ρ R < 0` forces `ρ' R < 0 ≤ -R / ρ R`.
+  have hR : 0 < R := by
+    by_contra! hR
+    have : deriv ρ R < 0 := by
+      by_contra! h
+      nlinarith [mul_nonneg (pow_nonneg h 3) hr.le]
+    linarith [div_nonneg (neg_nonneg.2 hR) hr.le]
+  refine isConvexShapeOverRAt_of_neg_div_le_deriv hR hr hd ?_ ?_
+  · rwa [div_lt_div_iff₀ hR hr, one_mul]
+  · have : 0 < 1 / ρ R - deriv ρ R ^ 3 / R := by
+      rwa [sub_pos, div_lt_div_iff₀ hR hr, one_mul]
+    linarith
 
 /-- The criterion over `R` for a leaf `t = T s` in the shape coordinates, that is for
 `ρ R = √(T (R²))`, at `R > 0` with `T (R²) > 0` and `T` `C²` at `R²`: with `s = R²` it holds if
