@@ -200,7 +200,7 @@ noncomputable section
 open Bundle Manifold TauCeti TauCeti.Lie OrthonormalFrameBundle
 open TauCeti.PrincipalBundle (IsConnectionForm)
 open TauCeti.ManifoldTotalSpace (projContMDiffMap surjective_projContMDiffMap
-  isSubmersion_projContMDiffMap)
+  isSubmersion_projContMDiffMap mpullback_projContMDiffMap_injective)
 open scoped Manifold ContDiff
 
 attribute [local instance] finrank_real_complex_fact' LieGroup.minSmoothness_of_isRCLikeNormedField
@@ -266,11 +266,7 @@ theorem mpullback_zeroSection_modelForm (τ : SmoothForm IB B ℝ 2)
       (ManifoldTotalSpace.contMDiff_zeroSection _ _ ℝ IB)
       (associatedForm (PowerModel.areaForm k) (PowerModel.isEquivariantMomentMap_neg_momentMap k)
         (PowerModel.mpullback_smul_areaForm k) hA) = 0 := by
-    refine SmoothForm.mpullback_injective_of_surjective
-      (projContMDiffMap ∞ Circle Q IB (𝓡 1)).contMDiff
-      (surjective_projContMDiffMap ∞ Circle Q IB (𝓡 1))
-      ((isSubmersion_projContMDiffMap ∞ Circle Q IB (𝓡 1)).surjective_mfderiv (by simp))
-      ?_
+    refine mpullback_projContMDiffMap_injective Circle Q IB (𝓡 1) ?_
     rw [map_zero, SmoothForm.mpullback_mpullback_of_comp_eq _ _
       (contMDiff_id.prodMk contMDiff_const) (AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _)
       AssociatedBundle.zeroSection_comp_projContMDiffMap, mpullback_chartedMk_associatedForm]
