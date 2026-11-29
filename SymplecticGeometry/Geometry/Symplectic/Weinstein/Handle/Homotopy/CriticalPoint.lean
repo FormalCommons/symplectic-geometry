@@ -11,6 +11,7 @@ public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.Morse.Index
 public import SymplecticGeometry.LinearAlgebra.Symplectic.LiouvilleSpectrum
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
+public import TauCeti.Geometry.Symplectic.Orientation
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
@@ -30,6 +31,10 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import TauCeti.Geometry.Manifold.Morse.Hessian
 import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
+import SymplecticGeometry.Geometry.Symplectic.Liouville.GradientLike
+import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticOrientation
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # Weinstein structures near a critical point
@@ -223,6 +228,27 @@ the nondegenerate critical point `0` of
 (`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp`,
 `TauCeti.IsRegularPoint.manifoldMorseIndex_comp`).
 
+## The normal form at a nondegenerate critical point
+
+Let `p` be a nondegenerate critical point of `f`, the only zero of `X` in `U`, and `(ω', X', f')`
+a symplectic form, a smooth Liouville field of it and a smooth function on `U`, with `p` a
+nondegenerate critical point of `f'` of value `f p` and of the same Morse index, `X'`
+gradient-like for `f'` near `p`, and the symplectic orientation of `ω'` at `p` that of `ω`. Then a
+Weinstein homotopy, supported in a compact subset of `U`, ends equal to `(ω', X', f')` near `p`
+(`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoint`).
+This is the hyperbolic case of Proposition 12.12 of [CieliebakEliashberg2012]; the orientation
+hypothesis is needed, by the example of the section on transport along a change of chart.
+
+Darboux charts of `ω` and `ω'` at `p` give a change of chart `ψ` fixing `p`, of positive
+determinant, with `ψ^* ω = ω'` near `p`
+(`TauCeti.SmoothTwoForm.IsSymplectic.exists_mpullback_eq_of_orientation_eq`); it is a local
+diffeomorphism at `p` by the inverse function theorem
+(`TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv`). Pushing `(X', f')` forward along `ψ`
+(`SymplecticGeometry.IsGradientLikeAt.exists_isLiouvilleVectorField_of_isLocalDiffeomorphAt`)
+gives a local structure for `ω` itself, which the fixed-form normal form reaches; transport along
+`ψ` then ends at `(ω', X', f')`, and the two homotopies are glued at the barriers of `f`
+(`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`).
+
 ## Main results
 
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_mpullback`: a
@@ -252,6 +278,10 @@ the nondegenerate critical point `0` of
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`: a Weinstein homotopy
   with the form fixed, supported near a nondegenerate critical point `p`, to the standard handle
   read in a chart where the form is constant.
+* `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoint`:
+  a Weinstein homotopy, supported near a nondegenerate critical point `p`, to a local structure
+  with a form of the same orientation at `p` and a nondegenerate critical point of the same value
+  and index there.
 
 ## References
 
@@ -1233,6 +1263,134 @@ theorem exists_isWeinsteinHomotopy_eq_modelHandle_nhds [T2Space M]
   · refine ((VectorField.mpullback_eventuallyEq_of_tendsto (e.tendsto_symm hpe)
       (hX1.mono fun x hx ↦ hx.1)).trans hY'e).trans (Eventually.of_forall fun z ↦ ?_)
     simp [Z, A]
+
+
+/-- **The normal form of a Weinstein structure at a nondegenerate critical point.** Let
+`(ω, X, f)` be a Weinstein structure on a Hausdorff manifold, `p` a nondegenerate critical point
+of `f`, and `U ∋ p` an open set in which `p` is the only zero of `X`. Let `ω'` be a symplectic form
+on `U` whose symplectic orientation at `p` is that of `ω`, `X'` a smooth Liouville field of `ω'`,
+and `f'` a smooth function on `U` with a nondegenerate critical point at `p` of value `f p` and of
+the same Morse index as for `f`, with `X'` gradient-like for `f'` near `p`. Then for every `ε > 0`
+there are a compact `K ⊆ U` and a Weinstein homotopy `(ω t, X t, f t)` such that
+
+* it starts at `(ω, X, f)` and equals it at every time outside `K`;
+* `p` is the only zero of each `X t` in `U`;
+* `(ω 1, X 1, f 1)` equals `(ω', X', f')` near `p`;
+* every `f t` maps `K` into `(f p - ε, f p + ε)`, and every regular value of `f` outside that
+  interval is a regular value of every `f t`.
+
+The orientation hypothesis is needed: on `ℝ²`, `(-ω, X, f)` with `ω = dx ∧ dy`,
+`X = ½ (x ∂ₓ + y ∂_y)` and `f = x² + y²` satisfies all the others at `p = 0`, but the sign of
+`(ω t)ⁿ` relative to `ωⁿ` at `p` cannot change along a Weinstein homotopy. When `ω' = ω` on `U`,
+`exists_isWeinsteinHomotopy_field_function_eq_nhds` keeps the form fixed. -/
+theorem exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoint [T2Space M]
+    (hW : IsWeinsteinStructure ω X f) {p : M}
+    (hpf : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {U : TopologicalSpace.Opens M}
+    (hp : p ∈ U) (h0 : ∀ x ∈ U, X x = 0 → x = p) {ω' : SmoothTwoForm 𝓘(ℝ, E) U}
+    (hω' : ω'.IsSymplectic)
+    (hor : (hω'.isNondegenerate.symplecticFormAt ⟨p, hp⟩).orientation (k := finrank ℝ E) rfl =
+      (hW.isSymplectic.isNondegenerate.symplecticFormAt p).orientation rfl)
+    {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
+    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
+    (hX'ω' : IsLiouvilleVectorField ω'.val X') {f' : U → ℝ}
+    (hf' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f')
+    (hpf' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f' ⟨p, hp⟩) (hff' : f' ⟨p, hp⟩ = f p)
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f' ⟨p, hp⟩ = manifoldMorseIndex 𝓘(ℝ, E) f p)
+    (hX'f' : IsGradientLikeAt f' X' ⟨p, hp⟩) {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : Set M, IsCompact K ∧ K ⊆ U ∧
+      ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
+        (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ),
+        IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧
+        (∀ t, ∀ x ∉ K, (ωt t).val x = ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
+        (∀ t, ∀ x ∈ U, Xt t x = 0 → x = p) ∧
+        (∀ᶠ y : U in 𝓝 ⟨p, hp⟩, (ωt 1).val y = ω'.val y ∧ Xt 1 y = X' y ∧ ft 1 y = f' y) ∧
+        (∀ t, ft t '' K ⊆ Ioo (f p - ε) (f p + ε)) ∧
+        ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo (f p - ε) (f p + ε) →
+          ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c := by
+  have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
+  -- A change of chart `ψ` at `p`, of positive determinant, with `ψ^* ω = ω'` on `O`.
+  obtain ⟨O, hO, hpO, -, ψ, hψ, hψp, hdet, hpull⟩ :=
+    hW.isSymplectic.exists_mpullback_eq_of_orientation_eq (hp := hp) hω' hor
+  have hψd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) ψ p :=
+    (hψ.contMDiffAt (hO.mem_nhds hpO)).mdifferentiableAt (by simp)
+  have hψl : IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) ψ p :=
+    isLocalDiffeomorphAt_of_injective_mfderiv hψ hO hpO BoundarylessManifold.isInteriorPoint
+      (by simp) (hψd.injective_mfderiv_of_det_fderiv_ne_zero (by rw [hψp]; exact hdet.ne')) rfl
+  have hω'O : ∀ᶠ y : U in 𝓝 ⟨p, hp⟩, mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) ψ ω.val y = ω'.val y := by
+    filter_upwards [(hO.preimage continuous_subtypeVal).mem_nhds hpO] with y hy using hpull y hy
+  -- Push `(X', f')` forward along `ψ` to a local structure `(Y₁, f₁)` for `ω` itself.
+  obtain ⟨U₁, hpU₁, X₁, hX₁, hX₁ω, Y₁, hY₁, f₁, hf₁, hpf₁, hf₁p, hk₁, hY₁f₁, hψX, hψf⟩ :=
+    hX'f'.exists_isLiouvilleVectorField_of_isLocalDiffeomorphAt hψl hp hω'O hX' hX'ω' hf' hpf'
+  rw [hψp] at hpU₁ hpf₁ hf₁p hk₁ hY₁f₁
+  set U₂ : TopologicalSpace.Opens M := U ⊓ U₁
+  have hpU₂ : p ∈ U₂ := ⟨hp, hpU₁⟩
+  obtain ⟨hX₂, hX₂ω⟩ :=
+    hX₁ω.contMDiff_and_mpullback_inclusion (by simp) (inf_le_right : U₂ ≤ U₁) hX₁
+  -- First, with the form fixed, from `(X, f)` to `(Y₁, f₁)` near `p`.
+  obtain ⟨K₁, hK₁, hK₁U₂, Xt, ft, hH, hX0, hf0, hK₁eq, hzero, hend, him, hreg, -⟩ :=
+    hW.exists_isWeinsteinHomotopy_field_function_eq_nhds hpf hpU₂ (fun x hx ↦ h0 x hx.1) hX₂
+      hX₂ω (fun x hx ↦ hY₁ x hx.2) (hf₁.mono fun _ hx ↦ hx.2) hpf₁ (hf₁p.trans hff')
+      (hk₁.trans hk) hY₁f₁ hε
+  have hp1 : ft 1 p = f p := hend.self_of_nhds.2.trans (hf₁p.trans hff')
+  have hzero1 : ∀ x ∈ U, Xt 1 x = 0 → x = p := fun x hx hx0 ↦ by
+    by_cases hxK : x ∈ K₁
+    · exact hzero 1 x (hK₁U₂ hxK) hx0
+    · rw [(hK₁eq 1 x hxK).1] at hx0
+      exact h0 x hx hx0
+  -- Then along `ψ`, from `(ω, Xt 1, ft 1)` to `(ω', X', f')` near `p`.
+  have hψt : Tendsto (fun y : U ↦ ψ y) (𝓝 ⟨p, hp⟩) (𝓝 p) := by
+    have h := (hψ.continuousOn.continuousAt (hO.mem_nhds hpO)).tendsto
+    rw [hψp] at h
+    exact h.comp continuous_subtypeVal.continuousAt
+  have hend' := hψt.eventually hend
+  obtain ⟨K₂, hK₂, hK₂U, ωt, Yt, Ft, hH₂, hω₂0, hY0, hF0, hK₂eq, hend₂, hreg₂, him₂, hzero₂⟩ :=
+    (hH.isWeinsteinStructure 1).exists_isWeinsteinHomotopy_eq_nhds_of_mpullback hp hO hpO hψ hψp
+      hdet hω'O (by filter_upwards [hψX, hend'] with y h1 h2 using h1.trans h2.1.symm)
+      (by filter_upwards [hψf, hend'] with y h1 h2 using h2.2.trans h1) hε
+  rw [hp1] at him₂
+  -- Glue the two at the barriers of `f`.
+  obtain ⟨hG, hGreg⟩ := hH.trans_of_isRegularValue hH₂ hω₂0.symm hY0.symm hF0.symm
+    hW.isGeneralizedMorse hW.isProperMap bddAbove_Ioo hreg
+    fun c hc hcI ↦ hreg₂ c (hreg c hc hcI 1)
+  refine ⟨K₁ ∪ K₂, hK₁.union hK₂, union_subset (hK₁U₂.trans fun _ hx ↦ hx.1) hK₂U,
+    collaredConcat (fun _ ↦ ω) ωt, collaredConcat Xt Yt, collaredConcat ft Ft, hG,
+    collaredConcat_zero _ _, (collaredConcat_zero _ _).trans hX0,
+    (collaredConcat_zero _ _).trans hf0, fun t x hx ↦ ?_, fun t x hx hx0 ↦ ?_, ?_, fun t ↦ ?_,
+    hGreg⟩
+  · have hxK₁ : x ∉ K₁ := fun h ↦ hx (.inl h)
+    have hxK₂ : x ∉ K₂ := fun h ↦ hx (.inr h)
+    refine ⟨?_, ?_, ?_⟩
+    · obtain ⟨_, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq (fun _ ↦ ω) ωt t <;> rw [h]
+      exact (hK₂eq s x hxK₂).1
+    · obtain ⟨s, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq Xt Yt t <;> rw [h]
+      · exact (hK₁eq s x hxK₁).1
+      · rw [(hK₂eq s x hxK₂).2.1]
+        exact (hK₁eq 1 x hxK₁).1
+    · obtain ⟨s, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq ft Ft t <;> rw [h]
+      · exact (hK₁eq s x hxK₁).2
+      · rw [(hK₂eq s x hxK₂).2.2]
+        exact (hK₁eq 1 x hxK₁).2
+  · obtain ⟨s, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq Xt Yt t <;> rw [h] at hx0
+    · by_cases hxK : x ∈ K₁
+      · exact hzero s x (hK₁U₂ hxK) hx0
+      · rw [(hK₁eq s x hxK).1] at hx0
+        exact h0 x hx hx0
+    · exact hzero₂ hzero1 s x hx hx0
+  · simp only [collaredConcat_one]
+    exact hend₂
+  · rintro _ ⟨x, hx, rfl⟩
+    obtain ⟨s, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq ft Ft t <;> rw [h]
+    · by_cases hxK : x ∈ K₁
+      · exact him s ⟨x, hxK, rfl⟩
+      · -- Off `K₁`, the first homotopy is `f`, and `f = ft 1 = Ft 0` maps `K₂` near `f p`.
+        have h0 := him₂ 0 ⟨x, hx.resolve_left hxK, rfl⟩
+        rw [hF0, (hK₁eq 1 x hxK).2] at h0
+        rw [(hK₁eq s x hxK).2]
+        exact h0
+    · by_cases hxK₂ : x ∈ K₂
+      · exact him₂ s ⟨x, hxK₂, rfl⟩
+      · rw [(hK₂eq s x hxK₂).2.2]
+        exact him 1 ⟨x, hx.resolve_right hxK₂, rfl⟩
 
 end IsWeinsteinStructure
 
