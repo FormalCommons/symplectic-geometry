@@ -220,16 +220,16 @@ Symplectic trivializations along loops, and holonomy read in them. About
 - `IsSymplecticTrivializationAlong.normalize`: composing `Φ` in the fibre
   with the inverse of `hΦ.diffeomorph 0 b₀ hb₀` gives a trivialization with
   `Φ (0, v) = e₀.symm (γ 0, v)`. Also `comp_add_const` (time shift) and
-  `of_eqOn_Icc`: a trivialization along a 1-periodic loop is one along any
-  1-periodic loop that agrees with it on `[0, 1]`, such as the periodic
+  `of_eqOn_Ico`: a trivialization along a 1-periodic loop is one along any
+  1-periodic loop that agrees with it on `[0, 1)`, such as the periodic
   extension of its restriction there.
 - `IsSymplecticTrivializationAlong.transportDiffeotopy hΦ hD hfp hA hγ :
   TauCeti.Diffeotopy IF ∞ F`, for a smooth connection `hD`: at
-  `(t, v)`, `Φ_t⁻¹ (hD.parallelTransport γ 0 t (Φ (0, v)))`. It is built
-  with the library's `TauCeti.Diffeotopy.ofReal`
-  (`Diffeotopy/Real.lean`). Smoothness comes from
-  `contMDiffOn_parallelTransport_startTime` and Tau Ceti's
-  `Diffeomorph.contMDiff_symm_family`. With `transportDiffeotopy_apply`,
+  `(t, v)`, `Φ_t⁻¹ (hD.parallelTransport γ 0 t (Φ (0, v)))`. It is the
+  inverse (`TauCeti.Diffeotopy.symm`) of the library's
+  `TauCeti.Diffeotopy.ofReal` (`Diffeotopy/Real.lean`) of the transports
+  back to time `0`. Smoothness comes from
+  `contMDiffOn_parallelTransport_startTime`. With `transportDiffeotopy_apply`,
   `timeSlice_transportDiffeotopy_mem_diffeomorphStabilizer` (for a
   symplectic connection, `IsEhresmannConnection.IsSymplectic`, *Symplectic
   fibrations*), and
