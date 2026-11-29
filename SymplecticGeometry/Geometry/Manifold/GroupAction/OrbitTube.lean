@@ -321,15 +321,11 @@ theorem fundamentalVectorField_symm
     rw [h0]
     exact e.mdifferentiableAt_chart_symm hv
   have h₁ := Manifold.curveVelocityWithin_eq_of_hasMFDerivWithinAt
-    (isMIntegralCurve_mulInvariantExp_smul_smul (I' := I') (ξ : GroupLieAlgebra I G)
-      (e.chart.symm v) 0).hasMFDerivWithinAt uniqueDiffWithinAt_univ
+    (hasMFDerivAt_mulInvariantExp_smul_smul_zero (I' := I') (ξ : GroupLieAlgebra I G)
+      (e.chart.symm v)).hasMFDerivWithinAt uniqueDiffWithinAt_univ
   have h₂ := hsd.curveVelocity_comp_mfderiv
     (hasDerivAt_mfderiv_mulInvariantExp_smul_smul_apply (I' := I') ξ v)
-  have h00 : mulInvariantExp ((0 : ℝ) • (ξ : GroupLieAlgebra I G)) • e.chart.symm v =
-      e.chart.symm v := by
-    rw [zero_smul, mulInvariantExp_zero, one_smul]
-  beta_reduce at h₁
-  rw [h00, Manifold.curveVelocityWithin_univ, hcurve] at h₁
+  rw [Manifold.curveVelocityWithin_univ, hcurve] at h₁
   exact h₁.symm.trans (h₂.trans (by rw [h0]))
 
 end FundamentalVectorField

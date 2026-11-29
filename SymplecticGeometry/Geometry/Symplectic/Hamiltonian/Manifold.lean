@@ -32,6 +32,11 @@ Hamiltonian vector field `X_f` vanishes off the topological support of `f`
 (`TauCeti.SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport`), as Tau Ceti's
 `TauCeti.SymplecticForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport` says on a vector space.
 
+A scalar moves from the form to the vector field: `X` is a Hamiltonian vector field of `f` for
+`c • σ` exactly when `c • X` is one for `σ`
+(`TauCeti.SmoothTwoForm.isHamiltonianVectorField_smul_iff`), for every real `c`, since both
+conditions say `c σ(X, v) = df(v)`.
+
 Adding to `σ` a two-form that pairs a Hamiltonian vector field with every tangent vector to zero
 keeps it a Hamiltonian vector field of the same function
 (`TauCeti.SmoothTwoForm.IsHamiltonianVectorField.add_of_eval₂_eq_zero`).
@@ -83,6 +88,13 @@ theorem isHamiltonianVectorField_zero_of_isLocallyConstant (hf : IsLocallyConsta
 theorem hamiltonianVectorField_eq_zero_of_notMem_tsupport {x : M} (hx : x ∉ tsupport f) :
     σ.hamiltonianVectorField f x = 0 :=
   hamiltonianVectorField_eq_zero_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.1 hx)
+
+/-- **Moving a scalar from the form to the vector field.** `X` is a Hamiltonian vector field of
+`f` for `c • σ` exactly when `c • X` is one for `σ`. -/
+theorem isHamiltonianVectorField_smul_iff {c : ℝ} {X : (x : M) → TangentSpace I x} :
+    (c • σ).IsHamiltonianVectorField f X ↔ σ.IsHamiltonianVectorField f (c • X) := by
+  simp only [isHamiltonianVectorField_iff, SmoothForm.eval₂_smul, Pi.smul_apply,
+    SmoothBundleForm.eval₂_smul_left]
 
 /-- If `X` is a Hamiltonian vector field of `f` for `σ` and the two-form `τ` pairs `X` with every
 tangent vector to zero, then `X` is a Hamiltonian vector field of `f` for `σ + τ`. -/

@@ -62,15 +62,13 @@ theorem exists_gluedLeafFamily_apply_eq_forall_lt {u₃ : ℝ} (hδ : 0 < δ)
     ∃ uB ∈ Ioo u₃ 1, gluedLeafFamily χ uB rₐ = N * (r₀ + δ) ∧
       ∀ u ∈ Ico u₃ uB, gluedLeafFamily χ u rₐ < N * (r₀ + δ) := by
   have h1mem : (1 : ℝ) ∈ Icc (-8 * δ) 1 := ⟨by linarith, le_rfl⟩
-  have hℓ₃ := signedSqrt_mem_Icc_neg_eight_mul hδ.le ⟨hu₃.1, hu₃.2.trans zero_le_one⟩
   have hc : ContinuousOn (fun u ↦ gluedLeafFamily χ u rₐ) (Icc u₃ 1) :=
     (continuousOn_gluedLeafFamily_apply hδ.le hcont hrₐ).mono (Icc_subset_Icc_left hu₃.1)
   have hlow : gluedLeafFamily χ u₃ rₐ < N * (r₀ + δ) := by
     have hr₀ : 0 < r₀ := hδ.trans (hrₐ.trans_le hrₐr₀)
-    calc gluedLeafFamily χ u₃ rₐ ≤ gluedLeafFamily χ u₃ r₀ := by
-          rw [gluedLeafFamily_of_le_one (hu₃.2.trans zero_le_one)]
-          exact hmono _ hℓ₃ (mem_Ici.2 hrₐ.le) (mem_Ici.2 (hrₐ.le.trans hrₐr₀))
-            hrₐr₀
+    calc gluedLeafFamily χ u₃ rₐ ≤ gluedLeafFamily χ u₃ r₀ :=
+          monotoneOn_gluedLeafFamily hδ.le hmono ⟨hu₃.1, hu₃.2.trans zero_le_one⟩
+            (mem_Ici.2 hrₐ.le) (mem_Ici.2 (hrₐ.le.trans hrₐr₀)) hrₐr₀
       _ = √(64 * r₀ ^ 2 + u₃) := hstd
       _ ≤ √((8 * r₀) ^ 2) := Real.sqrt_le_sqrt (by nlinarith [hu₃.2])
       _ = 8 * r₀ := Real.sqrt_sq (by positivity)
@@ -102,10 +100,10 @@ theorem two_div_three_le_deriv_gluedLeafFamily {u : ℝ} (hδ : 0 ≤ δ)
     (hslope : ∀ ℓ ∈ Icc (-8 * δ) 1, χ ℓ δ ≤ N * (r₀ + δ) → ∀ r, δ < r → 2 / 3 ≤ deriv (χ ℓ) r)
     (hu : u ∈ Icc (-64 * δ ^ 2) 1) (hrₐ : δ ≤ rₐ) (hle : gluedLeafFamily χ u rₐ ≤ N * (r₀ + δ))
     {r : ℝ} (hr : δ < r) : 2 / 3 ≤ deriv (gluedLeafFamily χ u) r := by
-  rw [gluedLeafFamily_of_le_one hu.2] at hle ⊢
-  have hℓ := signedSqrt_mem_Icc_neg_eight_mul hδ hu
-  exact hslope _ hℓ (((hmono _ hℓ) (mem_Ici.2 le_rfl) (mem_Ici.2 hrₐ) hrₐ).trans hle)
-    r hr
+  have hδu := (monotoneOn_gluedLeafFamily hδ hmono hu (mem_Ici.2 le_rfl) (mem_Ici.2 hrₐ) hrₐ).trans
+    hle
+  rw [gluedLeafFamily_of_le_one hu.2] at hδu ⊢
+  exact hslope _ (signedSqrt_mem_Icc_neg_eight_mul hδ hu) hδu r hr
 
 variable {ψ : ℝ → ℝ → ℝ} {u₃ u₃' u₄ r₂ uB ε : ℝ}
 
