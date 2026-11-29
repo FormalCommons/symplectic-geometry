@@ -397,9 +397,7 @@ Decision 2's lemma turns into the Liouville integral.
   (`Geometry/Lie/Exponential/Circle.lean`, merged) and
   `GroupAction/Circle.lean` of *Lie group actions* (#2256: the generator
   $\xi_1$ and the fixed points as the zeros of $X$); the weight chart of
-  `WeightModel/NormalForm.lean` of *Equivariant normal forms* (#2261). The
-  invariant primitives of `GroupAction/InvariantPrimitive.lean` are not
-  needed.
+  `WeightModel/NormalForm.lean` of *Equivariant normal forms* (#2261).
 - From Tau Ceti: the declarations of *What there is*, and
   `DifferentiableOn.eqOn_of_frequently_ofReal_eq`.
 - From Mathlib: `DirectSum.GRing`, `DirectSum.GAlgebra`, `iteratedDeriv`,
