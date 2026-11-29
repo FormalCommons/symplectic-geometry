@@ -14,11 +14,11 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartCha
 
 Let `s` be an asymptotically holomorphic sequence of sections for rescaled unitary charts `D`
 (`SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`). On the unit ball of
-the chart centred at any point, the reading `f` of `s k` satisfies `‖f z - f 0‖ ≤ B * ‖z‖`, for a
-constant `B` that does not depend on `k` or on the centre
-(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_norm_reading_sub_le`).
-A point `b` at small rescaled distance from
-`a` reads in the chart centred at `a` as a vector of small norm
+the chart centred at any point, the reading `f` of `s k` satisfies `‖f z - f 0‖ ≤ B * ‖z‖` for
+`k` large, with a constant `B` that does not depend on `k` or on the centre
+(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_norm_reading_sub_reading_le`).
+A point `b` at small rescaled distance from `a` reads in the chart centred at `a` as a vector of
+small norm
 (`SymplecticGeometry.RescaledUnitaryCharts.mem_source_and_norm_le_of_rescaledEDist_le`). So
 `‖s k a‖ - ‖s k b‖` is at most a constant times `d_k(a, b)` once `d_k(a, b)` is small, for `k`
 large. Hence a lower bound `η` on `‖s k a‖` keeps `a` at rescaled distance at least a constant
@@ -77,7 +77,7 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_sub_norm_le_mul_resca
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
     ∃ L ≥ 0, ∃ δ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a b : M, rescaledDist I k a b < δ →
       ‖s k a‖ - ‖s k b‖ ≤ L * rescaledDist I k a b := by
-  obtain ⟨B, hB0, hB⟩ := hs.exists_eventually_norm_reading_sub_le D hg hJ hα hρ₀
+  obtain ⟨B, hB0, hB⟩ := hs.exists_eventually_norm_reading_sub_reading_le D hg hJ hα hρ₀ 1
   obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
   have h2 : √2 < 2 := by
     rw [Real.sqrt_lt' two_pos]
@@ -102,7 +102,9 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_sub_norm_le_mul_resca
     rw [D.norm_reading, PartialDiffeomorph.symm_toPartialEquiv, (D.chart k a).left_inv hbs]
   calc ‖s k a‖ - ‖s k b‖ = ‖f 0‖ - ‖f z‖ := by rw [hf0, hfz]
     _ ≤ ‖f z - f 0‖ := by rw [norm_sub_rev]; exact norm_sub_norm_le _ _
-    _ ≤ B * ‖z‖ := hBk a z hz1
+    _ ≤ B * ‖z‖ := by
+      have h := hBk a z hz1 0 (mem_ball_self one_pos)
+      rwa [sub_zero] at h
     _ ≤ B * (√2 * rescaledDist I k a b) := by gcongr
     _ = B * √2 * rescaledDist I k a b := by ring
 
