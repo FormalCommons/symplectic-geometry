@@ -19,7 +19,7 @@ import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
-# The flat `∂̄` and `∂` on `StdSpace ι`
+# The flat and model `∂̄` and `∂` on `StdSpace ι`
 
 For a complex function `f` on the standard space `StdSpace ι = ℂⁿ`, the flat `∂̄`
 `SymplecticGeometry.flatDbar f z` is the complex-antilinear part of `df_z` for the constant
@@ -30,11 +30,24 @@ compares it with Tau Ceti's `∂̄` on functions and with Tau Ceti's Wirtinger d
 `df_z` for the same structures; it gets the same API and is compared with Tau Ceti's `∂` on
 functions.
 
+The last sections add the model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
+`SymplecticGeometry.modelDel`: the complex-antilinear and complex-linear parts for `J₀` of the
+model connection `SymplecticGeometry.modelConnection`, which differ from the flat `∂̄` and `∂` by
+the connection term.
+
 ## Main definitions
 
 * `SymplecticGeometry.flatDbar`: the flat `∂̄`, `v ↦ ½ (df_z v + i df_z (J₀ v))`.
 * `SymplecticGeometry.flatDel`: the flat `∂`, `v ↦ ½ (df_z v - i df_z (J₀ v))`; with the flat `∂̄`
   it adds up to `df_z` (`SymplecticGeometry.flatDel_add_flatDbar`).
+* `SymplecticGeometry.modelDbar`: the model `∂̄` of a complex function on `StdSpace ι`, the
+  complex-antilinear part for `J₀` of `v ↦ df_z v - (ω₀(z, v) / 2) • (i f(z))`:
+  `SymplecticGeometry.modelDbarWith` for the constant structure `J₀`. Its smoothness,
+  linearity and Leibniz rule come from those of `modelDbarWith`; it differs from the flat `∂̄`
+  `SymplecticGeometry.flatDbar` by the connection term (`SymplecticGeometry.modelDbar_apply`).
+* `SymplecticGeometry.modelDel`: the model `∂`, the complex-linear part for `J₀` of the model
+  connection. With the model `∂̄` it adds up to the model connection
+  (`SymplecticGeometry.modelDel_add_modelDbar`).
 
 ## Main results
 
@@ -80,6 +93,20 @@ functions.
   real-linear map `v ↦ (∂g_i(z) v)_i`
   (`SymplecticGeometry.exists_comp_pi_flatDel_eq_id_and_norm_le`), by the adjoint
   criterion `ContinuousLinearMap.exists_comp_eq_id_and_norm_le_of_forall_mul_norm_le_norm_adjoint`.
+* `SymplecticGeometry.contDiffAt_modelDbar`: the model `∂̄` of a `C^(n + 1)` function is `C^n`;
+  `SymplecticGeometry.modelDbar_add`, `SymplecticGeometry.modelDbar_neg`,
+  `SymplecticGeometry.modelDbar_smul`: it is additive and commutes with negation and complex
+  scalars; `SymplecticGeometry.modelDbar_congr_of_eventuallyEq`: its value at `z` depends only on
+  the germ of `f` at `z`.
+* `SymplecticGeometry.modelDbar_mul`, `SymplecticGeometry.modelDbar_coord_mul`: the Leibniz rule
+  for the model `∂̄`, and its form for a product with a complex coordinate;
+  `SymplecticGeometry.modelDel_mul`: the Leibniz rule for the model `∂`;
+  `SymplecticGeometry.modelDel_add`, `SymplecticGeometry.modelDel_neg`,
+  `SymplecticGeometry.modelDel_smul`: it is additive and commutes with negation and complex
+  scalars; `SymplecticGeometry.norm_modelDel_le`: its norm is at most that of the model
+  connection; `SymplecticGeometry.modelDel_congr_of_eventuallyEq`: its value at `z` depends only
+  on the germ of `f` at `z`, and `SymplecticGeometry.modelDel_eventuallyEq` says the same of its
+  germ.
 
 ## Implementation notes
 
@@ -94,6 +121,11 @@ Leibniz rule and the dependence on germs are the constant-`J₀` cases of the le
 In the same way the flat `∂` agrees with Tau Ceti's `delFunction` by
 `delFunction_eq_flatDel_comp`, and its additivity and Leibniz rule come from `delFunction_add`
 and `delFunction_smul`.
+
+The model `∂̄` is `modelDbarWith` for the constant field `J₀`, and its API is the constant-`J₀`
+case of that of `modelDbarWith`. The model `∂` is
+`TauCeti.complexLinearPartContinuousLinearMap` applied to the model connection, and its
+linearity and Leibniz rule come from those of `modelConnection` and of `TauCeti.complexLinearPart`.
 
 ## References
 
@@ -497,6 +529,204 @@ theorem exists_comp_pi_flatDel_eq_id_and_norm_le {κ : Type*} [Fintype κ]
       _ = ε⁻¹ := one_mul _
 
 end Wirtinger
+
+/-! ### The model `∂̄` -/
+
+/-- The **model `∂̄`** of a complex function `f` on `StdSpace ι` at `z`: the model `∂̄`
+`SymplecticGeometry.modelDbarWith` for the constant structure `J₀ = stdComplexStructure ι`, that
+is Tau Ceti's complex-antilinear part `TauCeti.complexAntilinearPart`, for `J₀` and
+multiplication by `i` on `ℂ`, of the model connection `SymplecticGeometry.modelConnection f z`,
+`v ↦ df_z v - (ω₀(z, v) / 2) • (i f(z))`, with `ω₀ = stdForm ι`. The `∂̄` reading
+`RescaledUnitaryCharts.dbarReading` is `SymplecticGeometry.modelDbarWith` for the structure of
+the chart instead. -/
+noncomputable def modelDbar (f : StdSpace ι → ℂ) (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ :=
+  modelDbarWith (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap) f z
+
+theorem modelDbar_def (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    modelDbar f z =
+      modelDbarWith (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+        f z :=
+  (rfl)
+
+/-- The model `∂̄` of `f` at `z`, applied to `v`, is the flat `∂̄` of `f` at `z`, applied to `v`,
+plus `¼ (⟪z, v⟫ - i ω₀(z, v)) f(z)`. -/
+theorem modelDbar_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
+    modelDbar f z v =
+      flatDbar f z v +
+        (4⁻¹ : ℝ) • ((inner ℝ z v : ℝ) - Complex.I * (stdForm ι z v : ℝ)) * f z := by
+  rw [modelDbar_def, modelDbarWith_apply, flatDbar_apply, modelConnection_apply,
+    modelConnection_apply, LinearMap.coe_toContinuousLinearMap']
+  simp only [stdForm_apply_stdComplexStructure,
+    Complex.real_smul]
+  push_cast
+  linear_combination (-(4⁻¹ : ℂ) * f z * (inner ℝ z v : ℂ)) * Complex.I_sq
+
+/-- The model `∂̄` is additive on functions differentiable at `z`. -/
+theorem modelDbar_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
+    (hg : DifferentiableAt ℝ g z) : modelDbar (f + g) z = modelDbar f z + modelDbar g z := by
+  simp only [modelDbar_def, modelDbarWith_add hf hg]
+
+@[simp]
+theorem modelDbar_neg (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    modelDbar (-f) z = -modelDbar f z := by
+  simp only [modelDbar_def, modelDbarWith_neg]
+
+/-- The model `∂̄` commutes with complex scalars. -/
+@[simp]
+theorem modelDbar_smul (c : ℂ) (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    modelDbar (c • f) z = c • modelDbar f z := by
+  simp only [modelDbar_def, modelDbarWith_smul]
+
+@[simp]
+theorem modelDbar_zero (z : StdSpace ι) : modelDbar (0 : StdSpace ι → ℂ) z = 0 := by
+  simp only [modelDbar_def, modelDbarWith_zero]
+
+/-- The model `∂̄` at `z` depends only on the germ of `f` at `z`. -/
+theorem modelDbar_congr_of_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
+    (h : f =ᶠ[nhds z] g) : modelDbar f z = modelDbar g z := by
+  simp only [modelDbar_def, modelDbarWith_congr_of_eventuallyEq h]
+
+/-- Near `z`, the model `∂̄` of `f` depends only on the germ of `f` at `z`. -/
+theorem modelDbar_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
+    (h : f =ᶠ[nhds z] g) : modelDbar f =ᶠ[nhds z] modelDbar g :=
+  (modelDbarWith_eventuallyEq h).mono fun w hw ↦ by rw [modelDbar_def, modelDbar_def, hw]
+
+/-- The model `∂̄` of `f` is `C^n` at a point where `f` is `C^(n + 1)`. -/
+theorem contDiffAt_modelDbar {n : ℕ∞} {f : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hf : ContDiffAt ℝ (n + 1) f z) : ContDiffAt ℝ n (modelDbar f) z := by
+  rw [show modelDbar f = _ from funext (modelDbar_def f)]
+  exact contDiffAt_modelDbarWith contDiffAt_const hf
+
+/-- The model `∂̄` of a `C^(n + 1)` function is `C^n`. -/
+theorem contDiff_modelDbar {n : ℕ∞} {f : StdSpace ι → ℂ} (hf : ContDiff ℝ (n + 1) f) :
+    ContDiff ℝ n (modelDbar f) :=
+  contDiff_iff_contDiffAt.2 fun _ ↦ contDiffAt_modelDbar hf.contDiffAt
+
+/-- The **Leibniz rule** for the model `∂̄`: for `f` and `g` differentiable at `z`, the model
+`∂̄` of `f * g` at `z` is `f z` times the model `∂̄` of `g` plus `g z` times the flat `∂̄` of
+`f`. -/
+theorem modelDbar_mul {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
+    (hg : DifferentiableAt ℝ g z) :
+    modelDbar (fun y ↦ f y * g y) z = f z • modelDbar g z + g z • flatDbar f z := by
+  simp only [modelDbar_def, flatDbar_def, modelDbarWith_mul hf hg]
+
+/-! ### The model `∂` -/
+
+/-- The **model `∂`** of a complex function `f` on `StdSpace ι` at `z`: the operator
+`TauCeti.complexLinearPartContinuousLinearMap` for `J₀ = stdComplexStructure ι` and
+multiplication by `i` on `ℂ`, applied to the model connection
+`SymplecticGeometry.modelConnection f z`. It is the `(1,0)` counterpart of the model `∂̄`
+`SymplecticGeometry.modelDbar`. -/
+noncomputable def modelDel (f : StdSpace ι → ℂ) (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ :=
+  complexLinearPartContinuousLinearMap
+    (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+    (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (modelConnection f z)
+
+theorem modelDel_def (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    modelDel f z = complexLinearPartContinuousLinearMap
+      (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+      (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (modelConnection f z) :=
+  (rfl)
+
+/-- As a real-linear map, the model `∂` of `f` at `z` is Tau Ceti's complex-linear part
+`TauCeti.complexLinearPart` of the model connection of `f` at `z`, for `J₀` and multiplication
+by `i`. -/
+theorem toLinearMap_modelDel (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    (modelDel f z : StdSpace ι →ₗ[ℝ] ℂ) =
+      complexLinearPart (stdComplexStructure ι).toLinearMap
+        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+        (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
+  rw [modelDel_def, toLinearMap_complexLinearPartContinuousLinearMap_apply,
+    LinearMap.coe_toContinuousLinearMap, Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+
+/-- The model `∂` of `f` at `z`, evaluated on `v`, is the complex-linear part
+`TauCeti.complexLinearPart` of the model connection of `f` at `z`, for `J₀` and multiplication
+by `i`, evaluated on `v`. -/
+theorem modelDel_apply_eq_complexLinearPart (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
+    modelDel f z v =
+      complexLinearPart (stdComplexStructure ι).toLinearMap
+        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+        (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) v := by
+  rw [← toLinearMap_modelDel, ContinuousLinearMap.coe_coe]
+
+theorem modelDel_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
+    modelDel f z v = (2⁻¹ : ℝ) •
+      (modelConnection f z v - Complex.I * modelConnection f z (stdComplexStructure ι v)) := by
+  rw [modelDel_def, complexLinearPartContinuousLinearMap_apply_apply, complexLinearPart_apply]
+  simp
+
+/-- The model connection of `f` at `z` is the sum of its model `∂` and its model `∂̄`. -/
+theorem modelDel_add_modelDbar (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    modelDel f z + modelDbar f z = modelConnection f z := by
+  rw [modelDel_def, modelDbar_def, modelDbarWith_def,
+    complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply]
+
+/-- The model `∂` commutes with complex scalars. -/
+@[simp]
+theorem modelDel_smul (c : ℂ) (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    modelDel (c • f) z = c • modelDel f z := by
+  apply ContinuousLinearMap.coe_injective
+  rw [toLinearMap_modelDel, ContinuousLinearMap.toLinearMap_smul, toLinearMap_modelDel,
+    modelConnection_smul, ContinuousLinearMap.toLinearMap_smul, complexLinearPart_complex_smul]
+
+/-- The model `∂` is additive on functions differentiable at `z`. -/
+theorem modelDel_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
+    (hg : DifferentiableAt ℝ g z) : modelDel (f + g) z = modelDel f z + modelDel g z := by
+  apply ContinuousLinearMap.coe_injective
+  rw [toLinearMap_modelDel, modelConnection_add hf hg, ContinuousLinearMap.toLinearMap_add,
+    complexLinearPart_add, ContinuousLinearMap.toLinearMap_add, toLinearMap_modelDel,
+    toLinearMap_modelDel]
+
+@[simp]
+theorem modelDel_neg (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    modelDel (-f) z = -modelDel f z := by
+  rw [modelDel_def, modelDel_def, modelConnection_neg, map_neg]
+
+/-- The model `∂` at `z` depends only on the germ of `f` at `z`. -/
+theorem modelDel_congr_of_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
+    (h : f =ᶠ[nhds z] g) : modelDel f z = modelDel g z := by
+  rw [modelDel_def, modelDel_def, modelConnection_congr_of_eventuallyEq h]
+
+/-- Near `z`, the model `∂` of `f` depends only on the germ of `f` at `z`. -/
+theorem modelDel_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι}
+    (h : f =ᶠ[nhds z] g) : modelDel f =ᶠ[nhds z] modelDel g :=
+  h.eventually_nhds.mono fun _ hw ↦ modelDel_congr_of_eventuallyEq hw
+
+@[simp]
+theorem modelDel_zero (z : StdSpace ι) : modelDel (0 : StdSpace ι → ℂ) z = 0 := by
+  apply ContinuousLinearMap.coe_injective
+  rw [toLinearMap_modelDel, modelConnection_zero, ContinuousLinearMap.toLinearMap_zero,
+    complexLinearPart_zero]
+
+/-- The model `∂` of `f` at `z` has operator norm at most that of the model connection of `f` at
+`z`, since `J₀` and multiplication by `i` preserve norms. -/
+theorem norm_modelDel_le (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    ‖modelDel f z‖ ≤ ‖modelConnection f z‖ := by
+  rw [modelDel_def]
+  exact norm_complexLinearPartContinuousLinearMap_le
+    (fun v ↦ (norm_stdComplexStructure v).le) (fun w ↦ by simp) _
+
+/-- The **Leibniz rule** for the model `∂`: for `f` and `g` differentiable at `z`, the model
+`∂` of `f * g` at `z` is `f z` times the model `∂` of `g` plus `g z` times the flat `∂` of
+`f`. -/
+theorem modelDel_mul {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
+    (hg : DifferentiableAt ℝ g z) :
+    modelDel (fun y ↦ f y * g y) z = f z • modelDel g z + g z • flatDel f z := by
+  apply ContinuousLinearMap.coe_injective
+  simp only [toLinearMap_modelDel, modelConnection_mul hf hg, ContinuousLinearMap.toLinearMap_add,
+    ContinuousLinearMap.toLinearMap_smul, complexLinearPart_add, complexLinearPart_complex_smul,
+    toLinearMap_flatDel]
+
+/-- The model `∂̄` of `z_j` times `f` is `z_j` times the model `∂̄` of `f`. -/
+theorem modelDbar_coord_mul {f : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
+    (j : ι) :
+    modelDbar (fun y ↦ (complexToRealEuclidean ι).symm y j * f y) z =
+      (complexToRealEuclidean ι).symm z j • modelDbar f z := by
+  simp only [← complexToRealEuclideanCoord_apply]
+  rw [modelDbar_mul (complexToRealEuclideanCoord ι j).differentiableAt hf,
+    flatDbar_complexToRealEuclideanCoord]
+  ext v
+  simp
 
 end SymplecticGeometry
 
