@@ -171,7 +171,9 @@ from `PartialDiffeomorph.ofReal_le_mul_riemannianEDist_of_notMem`). So every `y`
   `ρ₀ * √k`; `SymplecticGeometry.RescaledUnitaryCharts.sqrt_eval₂_mfderiv_chart_symm_apply_le`
   is the same bound for the image of `u` under the derivative of the inverse chart, and
   `SymplecticGeometry.RescaledUnitaryCharts.norm_chartPushforward_sub_le` bounds `J_z - J₀` by
-  `max (bound 1) 0 * ‖z‖ / √k`.
+  `max (bound 1) 0 * ‖z‖ / √k`, and
+  `SymplecticGeometry.RescaledUnitaryCharts.norm_fderiv_chartPushforward_le` bounds the derivative
+  of `J_z` by `bound 1 / √k`.
 * `SymplecticGeometry.RescaledUnitaryCharts.mul_norm_mfderiv_symm_le` and
   `SymplecticGeometry.RescaledUnitaryCharts.norm_mvfderiv_le_mul`: for the metric `g_J` and a
   comparison radius `ρ₁` for `D.chart k x` (with `ρ₁ ≤ ρ₀` for the first), on the
@@ -922,7 +924,7 @@ theorem abs_eval₂_apply_sub_norm_sq_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {y 
   calc |stdForm ι u (A u)| ≤ ‖u‖ * ‖A u‖ := abs_stdForm_apply_le u (A u)
     _ ≤ ‖u‖ * ((D.bound 1 * (√k)⁻¹ * ‖D.chart k x y‖) * ‖u‖) := by
         gcongr
-        exact (A.le_opNorm u).trans (by gcongr; exact D.jStruct_sub_le hk x _ hyB)
+        exact A.le_of_opNorm_le (D.jStruct_sub_le hk x _ hyB) u
     _ = D.bound 1 * (√k)⁻¹ * ‖D.chart k x y‖ * ‖u‖ ^ 2 := by ring
 
 /-- At a point `y` whose image `z` under the chart `D.chart k x` lies in the ball of radius
@@ -975,6 +977,15 @@ theorem norm_chartPushforward_sub_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {z : St
   simp only [div_eq_mul_inv, mul_right_comm _ (√(k : ℝ))⁻¹]
   gcongr
   exact le_max_left _ _
+
+/-- On the ball of radius `ρ₀ * √k`, the derivative of the structure `J_z` pushed forward by the
+chart centred at `x` has operator norm at most `D.bound 1 / √k`. -/
+theorem norm_fderiv_chartPushforward_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {z : StdSpace ι}
+    (hz : z ∈ ball 0 (ρ₀ * √k)) :
+    ‖fderiv ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) z‖ ≤
+      D.bound 1 * (√k)⁻¹ := by
+  rw [← norm_iteratedFDeriv_one]
+  exact D.iteratedFDeriv_jStruct_le hk one_ne_zero x z hz
 
 /-- **The derivative of the inverse chart.** For `z` in the ball of radius `ρ₀ * √k` and `Φ` the
 derivative at `z` of the inverse of the chart centred at `x`, the square root of `σ(Φ u, J Φ u)`

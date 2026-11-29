@@ -78,6 +78,8 @@ times these defects.
   side of the second equation is complex linear in `w`.
 * `SymplecticGeometry.fderiv_gaussianDel_quadraticPerturbation_apply_smul`: `DW_w(z) (λ • u)` is
   `λ` times `badParameterDeriv c (conj λ / λ) w z u`.
+* `SymplecticGeometry.norm_mul_norm_sub_badParameterDeriv_le`: so `‖λ‖` times the defect of the
+  second equation in the direction `u` is at most the defect in the direction `λ • u`.
 * `SymplecticGeometry.quadraticPerturbation_mul_one_sub_eq_of_gaussianDel_eq`: the first
   equation determines `Q_w(z) (1 - c ‖z‖ ^ 2)` from its target and `A`.
 * `SymplecticGeometry.badParameterDeriv_eq_badParameterMatrix_mulVec_add`: once the first
@@ -426,6 +428,24 @@ theorem fderiv_gaussianDel_quadraticPerturbation_apply_smul {l : ℂ} (hl : l �
     exact Fintype.sum_congr _ _ fun j ↦ by ring
   rw [h₁, h₂]
   field_simp
+
+/-- The defect of the second equation of bad parameters in a direction `l • u` bounds `‖l‖` times
+the defect in the direction `u`: for every target `q`, with `μ = conj l / l`, `‖l‖` times the sup
+norm of `q - badParameterDeriv c μ w z u` is at most `‖l • q - DW_w(z) (l • u)‖`, where
+`W_w = gaussianDel c (quadraticPerturbation w)`. -/
+theorem norm_mul_norm_sub_badParameterDeriv_le (l : ℂ) (q : σ → ℂ)
+    (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (z u : EuclideanSpace ℂ σ) :
+    ‖l‖ * ‖q - badParameterDeriv c (conj l / l) w z u‖ ≤
+      ‖(WithLp.toLp 2 (l • q) : EuclideanSpace ℂ σ) -
+        fderiv ℝ (gaussianDel c (quadraticPerturbation w)) z (l • u)‖ := by
+  rcases eq_or_ne l 0 with rfl | hl
+  · simp
+  rw [← le_div_iff₀' (norm_pos_iff.2 hl)]
+  refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ ?_
+  rw [le_div_iff₀' (norm_pos_iff.2 hl)]
+  refine le_trans (le_of_eq ?_) (PiLp.norm_apply_le _ i)
+  rw [PiLp.sub_apply, fderiv_gaussianDel_quadraticPerturbation_apply_smul hl, PiLp.toLp_apply,
+    Pi.sub_apply, ← norm_mul, mul_sub, Pi.smul_apply, smul_eq_mul]
 
 /-- Once the first equation `W_w z = p` holds, the left side of the second equation of bad
 parameters is `∑ⱼ Aᵢⱼ uⱼ - c z̄ᵢ ∑ⱼ pⱼ uⱼ - γᵢ Q_w(z)`, with `A = quadraticPerturbationMatrix w`,
