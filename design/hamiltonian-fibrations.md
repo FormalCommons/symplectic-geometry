@@ -526,14 +526,16 @@ The existence of `Φ` over an open set around $B_1$
   `(g q')⁻¹ * g q`. Conclusion: a trivialization `e'` with
   `S ∪ C ⊆ e'.baseSet` and `e'.IsContMDiffCoordChangeMem I J A K`.
 - In `Fibration/LoopTrivialization.lean`, readings in a trivialization:
-  `IsSymplecticTrivializationAlong.diffeomorphIn hΨ hΦ t ht`, for a
-  symplectic trivialization `Φ` over an open set and `γ t ∈ Φ.baseSet`,
-  the diffeomorphism `v ↦ (Φ (Ψ (t, v))).2` of `F`. With
+  `IsSymplecticTrivializationAlong.diffeomorphIn hΦ he t ht`, for a
+  trivialization `e` whose coordinate changes with `A` preserve `σ`
+  (`he : e.CoordChangeMem A (diffeomorphStabilizer σ)`) and
+  `γ t ∈ e.baseSet`, the diffeomorphism `v ↦ (e (Φ (t, v))).2` of `F`. With
   `diffeomorphIn_mem` (it lies in `diffeomorphStabilizer σ`),
   `contMDiffOn_diffeomorphIn` (jointly smooth on the open set of such
-  times), and `diffeomorphIn_mul_inv_mem_isotopyStabilizer`: if
-  `γ '' Icc s t ⊆ Φ.baseSet` then
-  `hΨ.diffeomorphIn hΦ t _ * (hΨ.diffeomorphIn hΦ s _)⁻¹` lies in
+  times, for `e` symplectic over an open set), and
+  `diffeomorphIn_mul_inv_mem_isotopyStabilizer`: for such `e`, if
+  `γ '' uIcc s t ⊆ e.baseSet` then
+  `hΦ.diffeomorphIn _ t _ * (hΦ.diffeomorphIn _ s _)⁻¹` lies in
   `isotopyStabilizer σ`.
 - `TauCeti.MapFiber.Atlas.coordChange_inv_mul_mem_isotopyStabilizer`:
   under `hA`, `hS` and `hL`, for symplectic trivializations `e` and `e'`,
