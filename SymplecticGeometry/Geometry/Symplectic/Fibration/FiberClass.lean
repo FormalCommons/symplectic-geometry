@@ -147,9 +147,8 @@ theorem IsSymplectic.deRhamCohomology_map_parallelTransportInDiffeomorph_eq
 
 open Classical in
 /-- **The flat family of fibre classes.** Let `D` be a symplectic smooth Ehresmann connection on
-a proper map with a smooth atlas `A`, such that every smooth `1`-periodic loop has a symplectic
-trivialization along it, and let `c` be a class in `H^k_dR(F)`, read in the chart `A.trivAt b₀`
-over `b₀`. For a chart `A.trivAt p` and a point `b` of its base set,
+a proper map with a smooth atlas `A`, and let `c` be a class in `H^k_dR(F)`, read in the chart
+`A.trivAt b₀` over `b₀`. For a chart `A.trivAt p` and a point `b` of its base set,
 `h.fiberClass hfp hA b₀ c p b hb` is the class that transport along a smooth curve from `b₀`
 to `b` carries `c` to, read in `A.trivAt p`. It is defined as the pull-back of `c` along
 transport from `b` to `b₀`, read in `A.trivAt p` at the start and in `A.trivAt b₀` at the end,
@@ -171,9 +170,27 @@ def IsSymplectic.fiberClass {hD : IsEhresmannConnection IM IB ∞ proj D}
       (Diffeomorph.contMDiff _) k c
   else 0
 
+omit [CompleteSpace EF] [BoundarylessManifold IF F] in
+open Classical in
+theorem IsSymplectic.fiberClass_def {hD : IsEhresmannConnection IM IB ∞ proj D}
+    (h : hD.IsSymplectic A σ) (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) (b₀ : B)
+    {k : ℕ} (c : deRhamCohomology IF F k) (p b : B) (hb : b ∈ (A.trivAt p).baseSet) :
+    h.fiberClass hfp hA b₀ c p b hb =
+      if hγ : ∃ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ γ 0 = b ∧ γ 1 = b₀ then
+        deRhamCohomology.map
+          (hD.parallelTransportInDiffeomorph (A.trivAt p) (A.trivAt b₀) hγ.choose 0 1 le_top
+            (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.choose_spec.1.of_le (by simp))
+            (hA.contMDiffOn_trivAt p) (hA.contMDiffOn_trivAt_symm p) (hA.contMDiffOn_trivAt b₀)
+            (hA.contMDiffOn_trivAt_symm b₀) (by rw [hγ.choose_spec.2.1]; exact hb)
+            (by rw [hγ.choose_spec.2.2]; exact A.mem_baseSet_trivAt b₀))
+          (Diffeomorph.contMDiff _) k c
+      else 0 :=
+  (rfl)
+
 variable {hD : IsEhresmannConnection IM IB ∞ proj D}
 
-/-- **The fibre class along a given curve.** For every smooth curve `γ` with `γ 0 = b` and
+/-- **The fibre class along a given curve.** If every smooth `1`-periodic loop has a symplectic
+trivialization along it, then for every smooth curve `γ` with `γ 0 = b` and
 `γ 1 = b₀`, the fibre class at `b`, read in `A.trivAt p`, is the pull-back of `c` along
 transport along `γ` from `0` to `1`, read in `A.trivAt p` at the start and in `A.trivAt b₀` at
 the end. -/
@@ -189,7 +206,7 @@ theorem IsSymplectic.fiberClass_eq (h : hD.IsSymplectic A σ) (hfp : IsProperMap
           (hA.contMDiffOn_trivAt_symm b₀) (h₀ ▸ hb) (h₁ ▸ A.mem_baseSet_trivAt b₀))
         (Diffeomorph.contMDiff _) k c := by
   have hex : ∃ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ γ 0 = b ∧ γ 1 = b₀ := ⟨γ, hγ, h₀, h₁⟩
-  simp only [fiberClass, hex, ↓reduceDIte]
+  simp only [fiberClass_def, hex, ↓reduceDIte]
   exact LinearMap.congr_fun (h.deRhamCohomology_map_parallelTransportInDiffeomorph_eq hfp hA hL
     hex.choose_spec.1 hγ (hex.choose_spec.2.1.trans h₀.symm)
     (hex.choose_spec.2.2.trans h₁.symm) _ _ _ _ k) c
@@ -201,10 +218,11 @@ theorem IsSymplectic.fiberClass_of_not_exists (h : hD.IsSymplectic A σ) (hfp : 
     {b₀ : B} {k : ℕ} (c : deRhamCohomology IF F k) {p b : B} (hb : b ∈ (A.trivAt p).baseSet)
     (hγ : ¬∃ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ γ 0 = b ∧ γ 1 = b₀) :
     h.fiberClass hfp hA b₀ c p b hb = 0 := by
-  simp only [fiberClass, hγ, ↓reduceDIte]
+  simp only [fiberClass_def, hγ, ↓reduceDIte]
 
-/-- **The fibre class at the base point.** Read in the chart `A.trivAt b₀`, the fibre class at
-`b₀` is `c`: transport along the constant curve is the identity. -/
+/-- **The fibre class at the base point.** If every smooth `1`-periodic loop has a symplectic
+trivialization along it, then, read in the chart `A.trivAt b₀`, the fibre class at `b₀` is `c`:
+transport along the constant curve is the identity. -/
 theorem IsSymplectic.fiberClass_self (h : hD.IsSymplectic A σ) (hfp : IsProperMap proj)
     (hA : A.IsContMDiff ∞ IB IF IM) (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ)
     (b₀ : B) {k : ℕ} (c : deRhamCohomology IF F k) :
@@ -217,14 +235,14 @@ theorem IsSymplectic.fiberClass_self (h : hD.IsSymplectic A σ) (hfp : IsProperM
       (A.trivAt b₀).apply_symm_apply' (A.mem_baseSet_trivAt b₀), id]
   · rw [deRhamCohomology.map_id, LinearMap.id_apply]
 
+omit [CompleteSpace EF] [BoundarylessManifold IF F] in
 /-- **The fibre class in two charts.** If `b` lies in the base sets of `A.trivAt p` and
 `A.trivAt p'`, the fibre class at `b` read in `A.trivAt p` is the pull-back of the fibre class at
 `b` read in `A.trivAt p'` along the coordinate change from `A.trivAt p` to `A.trivAt p'` over
 `b`. -/
 theorem IsSymplectic.fiberClass_coordChange (h : hD.IsSymplectic A σ) (hfp : IsProperMap proj)
-    (hA : A.IsContMDiff ∞ IB IF IM) (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ)
-    (b₀ : B) {k : ℕ} (c : deRhamCohomology IF F k) {p p' b : B} (hb : b ∈ (A.trivAt p).baseSet)
-    (hb' : b ∈ (A.trivAt p').baseSet) :
+    (hA : A.IsContMDiff ∞ IB IF IM) (b₀ : B) {k : ℕ} (c : deRhamCohomology IF F k) {p p' b : B}
+    (hb : b ∈ (A.trivAt p).baseSet) (hb' : b ∈ (A.trivAt p').baseSet) :
     h.fiberClass hfp hA b₀ c p b hb =
       deRhamCohomology.map
         ((A.trivAt p).coordChangeDiffeomorph (A.trivAt p') (hA.contMDiffOn_trivAt p)
@@ -232,10 +250,11 @@ theorem IsSymplectic.fiberClass_coordChange (h : hD.IsSymplectic A σ) (hfp : Is
           (hA.contMDiffOn_trivAt_symm p') hb hb')
         (Diffeomorph.contMDiff _) k (h.fiberClass hfp hA b₀ c p' b hb') := by
   by_cases hex : ∃ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ γ 0 = b ∧ γ 1 = b₀
-  · obtain ⟨γ, hγ, h₀, h₁⟩ := hex
+  · set γ := hex.choose
+    obtain ⟨hγ, h₀, h₁⟩ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ γ 0 = b ∧ γ 1 = b₀ := hex.choose_spec
     have hf : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj := hA.contMDiff_proj.of_le (by simp)
-    rw [h.fiberClass_eq hfp hA hL c hb hγ h₀ h₁, h.fiberClass_eq hfp hA hL c hb' hγ h₀ h₁,
-      ← LinearMap.comp_apply, ← deRhamCohomology.map_comp]
+    simp only [h.fiberClass_def, hex, ↓reduceDIte]
+    rw [← LinearMap.comp_apply, ← deRhamCohomology.map_comp]
     refine LinearMap.congr_fun (deRhamCohomology.map_congr _ _ (funext fun v ↦ ?_) k) c
     have hb₀ : γ 1 ∈ (A.trivAt b₀).baseSet := h₁ ▸ A.mem_baseSet_trivAt b₀
     rw [comp_apply, coe_parallelTransportInDiffeomorph, coe_parallelTransportInDiffeomorph,
