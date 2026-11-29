@@ -22,6 +22,11 @@ import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Symplectic.Moser.Isotopy
 import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Extend
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 
 /-!
 # The normal form of a Weinstein structure near a disc in a stable set
@@ -39,7 +44,9 @@ near `Δ`, and whose functions keep their values on that compact set in the `ε`
 This is the case of Proposition 12.14 of [CieliebakEliashberg2012] in which the local structure
 already has the form `ω`, so that no Moser step is needed. For a local form `ω'` on `U`, the file
 also gives that step: a diffeotopy `χ`, fixing `Δ` and a neighbourhood of `ι '' sphere 0 1` and
-`p`, that pulls `ω'` back to `ω` near `Δ` and keeps the field equal to `X` along `Δ`.
+`p`, that pulls `ω'` back to `ω` near `Δ` and keeps the field equal to `X` along `Δ`. Finally,
+it pulls a whole local structure `(ω', X', f')` back along that diffeotopy, to one with the form
+`ω` near `Δ` that meets the hypotheses of the first result.
 
 ## Main results
 
@@ -49,6 +56,8 @@ In the namespace `SymplecticGeometry.IsWeinsteinStructure`:
   homotopy with fixed form near a disc in a stable set.
 * `exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet`: the Moser step, a diffeotopy
   that changes the local form to `ω` near the disc.
+* `exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_stableSet`: the local
+  structure pulled back along that diffeotopy, in the form that the first result takes.
 
 ## Implementation notes
 
@@ -77,6 +86,12 @@ around which the forms agree, and extends the diffeotopy of `U` to `M` by the id
 disc, so they fix `X` along it
 (`SymplecticGeometry.IsWeinsteinStructure.mpullback_apply_eq_of_forall_image_closedBall_eq`,
 in `SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc`).
+
+For the pullback of a local structure, `ι` on a ball of radius `r' > 1` is bundled as a smooth
+embedding into `U` (`TauCeti.SmoothEmbedding.codRestrict`). The pulled-back field is compared on
+`U` and on `M` through `TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq`, and the
+gradient-like property of `X'` for `f'` on `U` is pulled back along the time-one map and carried
+to `M` by `SymplecticGeometry.IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`.
 
 ## References
 
@@ -331,6 +346,161 @@ theorem exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet
     rwa [Set.Icc.coe_one, one_smul, add_sub_cancel] at h1
   · exact hW.mpullback_apply_eq_of_forall_image_closedBall_eq hp hk hι hr hιp (χ.timeSlice t)
       (fun x hx ↦ by rw [Diffeotopy.timeSlice_apply, hχΔ t x hx]) hY'
+
+/-- **The local structure pulled back along the Moser diffeotopy.** Let `(ω, X, f)`, `p`, `ι`,
+`r` and `Δ = ι '' closedBall 0 1` be as in
+`exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet`, and let `U` be an open set. Let
+`(ω', X', f')` be a local structure on `U`: `ω'` a closed two-form on `U`, `X'` a smooth
+Liouville field of `ω'` on `U`, gradient-like for `f'` on the manifold `U`, `f'` smooth on `U`
+and `Y'` a field on `M` equal to `X'` on `U`. Suppose that `Y' = X` and `f' = f` at the points
+of `Δ`, that `ω' = ω|U`, `Y' = X`
+and `f' = f` on an open `N ⊆ U` containing `ι '' sphere 0 1` and `p`, that for some `1 < r'` with
+`ι '' ball 0 r' ⊆ U` the pullbacks of `ω'` and `ω|U` along `ι` agree on `ball 0 r'`, and that
+every form `ω|U + s • (ω' - ω|U)`, `s ∈ [0, 1]`, is nondegenerate at the points of `Δ`. Let
+`V ⊇ Δ` be open.
+
+Then there are a diffeotopy `Ψ` of `U` and its extension `χ` to `M`, fixing every point outside a
+compact subset of `U ∩ V`, every point of `Δ` and every point of an open `N₁ ⊆ N` containing
+`ι '' sphere 0 1` and `p`, and an open `U₁` with `Δ ⊆ U₁ ⊆ U`, such that `Ψ_1^* ω' = ω|U` on
+`U₁`, and the pullbacks `Y₁ = χ_1^* Y'` and `f₁ = f' ∘ χ_1` satisfy: `Y₁` restricts on `U₁` to a
+smooth Liouville field of `ω|U₁`; `f₁` is smooth on `U`; `Y₁` is gradient-like for `f₁` near each
+point of `U`; and `Y₁ = X`, `f₁ = f` at the points of `Δ` and of `N₁`. -/
+theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_stableSet
+    (hW : IsWeinsteinStructure ω X f) {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    (hk : Module.finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p) {ι : F → M}
+    (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) ι) {r : ℝ} (hr : 1 < r)
+    (hιp : ι '' ball 0 r ⊆ hW.flow.stableSet p) {U : Opens M}
+    {ω' : SmoothTwoForm 𝓘(ℝ, E) U} (hω' : ω'.IsClosed)
+    {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
+    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
+    (hX'ω' : IsLiouvilleVectorField ω'.val X')
+    {Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hY'X' : ∀ x (hx : x ∈ U), Y' x = X' ⟨x, hx⟩)
+    {f' : M → ℝ} (hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f' U)
+    (hX'f' : IsGradientLike (fun x : U ↦ f' x) X')
+    (hY'Δ : ∀ x ∈ ι '' closedBall 0 1, Y' x = X x) (hf'Δ : ∀ x ∈ ι '' closedBall 0 1, f' x = f x)
+    {N : Set M} (hN : IsOpen N) (hNU : N ⊆ U) (hSN : ι '' sphere 0 1 ⊆ N) (hpN : p ∈ N)
+    (hωN : ∀ x : U, (x : M) ∈ N →
+      ω'.val x = (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val x)
+    (hY'N : ∀ x ∈ N, Y' x = X x) (hf'N : ∀ x ∈ N, f' x = f x)
+    {r' : ℝ} (hr' : 1 < r') (hιU : ι '' ball 0 r' ⊆ U)
+    (hωι : TauCeti.mpullback 𝓘(ℝ, F) 𝓘(ℝ, E)
+        (fun z : (⟨ball (0 : F) r', isOpen_ball⟩ : Opens F) ↦
+          (⟨ι z, hιU (mem_image_of_mem ι z.property)⟩ : U)) ω'.val =
+      TauCeti.mpullback 𝓘(ℝ, F) 𝓘(ℝ, E)
+        (fun z : (⟨ball (0 : F) r', isOpen_ball⟩ : Opens F) ↦
+          (⟨ι z, hιU (mem_image_of_mem ι z.property)⟩ : U))
+        (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val)
+    (hnd : ∀ x : U, (x : M) ∈ ι '' closedBall 0 1 → ∀ s ∈ Icc (0 : ℝ) 1,
+      ((SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω +
+        s • (ω' - SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω)).bilinFormAt
+          x).Nondegenerate)
+    {V : Set M} (hV : IsOpen V) (hΔV : ι '' closedBall 0 1 ⊆ V) :
+    ∃ (Ψ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) U) (χ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M),
+      (∀ t (x : U), χ (t, x) = Ψ (t, x)) ∧
+      (∃ C ⊆ (U : Set M) ∩ V, IsCompact C ∧ ∀ t, ∀ x ∉ C, χ (t, x) = x) ∧
+      (∀ t, ∀ x ∈ ι '' closedBall 0 1, χ (t, x) = x) ∧
+      ∃ N₁ : Set M, IsOpen N₁ ∧ ι '' sphere 0 1 ⊆ N₁ ∧ p ∈ N₁ ∧ N₁ ⊆ N ∧
+        (∀ t, ∀ x ∈ N₁, χ (t, x) = x) ∧
+      ∃ U₁ : Opens M, ι '' closedBall 0 1 ⊆ U₁ ∧ U₁ ≤ U ∧
+        (∀ x : U, (x : M) ∈ U₁ →
+          (SmoothForm.mpullback (Ψ.timeSlice 1) (Ψ.timeSlice 1).contMDiff ω').val x =
+            (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val x) ∧
+      ∃ X₁ : (x : U₁) → TangentSpace 𝓘(ℝ, E) x,
+        ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X₁) ∧
+        IsLiouvilleVectorField
+          (SmoothForm.mpullback (Subtype.val : U₁ → M) contMDiff_subtypeVal ω).val X₁ ∧
+        (∀ x (hx : x ∈ U₁),
+          VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (χ.timeSlice 1) Y' x = X₁ ⟨x, hx⟩) ∧
+        ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (f' ∘ χ.timeSlice 1) U ∧
+        (∀ x ∈ U, IsGradientLikeAt (f' ∘ χ.timeSlice 1)
+          (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (χ.timeSlice 1) Y') x) ∧
+        (∀ x ∈ ι '' closedBall 0 1,
+          VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (χ.timeSlice 1) Y' x = X x ∧
+            f' (χ.timeSlice 1 x) = f x) ∧
+        ∀ x ∈ N₁, VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (χ.timeSlice 1) Y' x = X x ∧
+          f' (χ.timeSlice 1 x) = f x := by
+  have := hW.isProperMap.sigmaCompactSpace
+  have hΔU : ι '' closedBall 0 1 ⊆ U := (image_mono (closedBall_subset_ball hr')).trans hιU
+  set B : Opens F := ⟨ball (0 : F) r', isOpen_ball⟩
+  -- `ι` on the ball of radius `r'`, as a smooth embedding into `U`.
+  have hιB (z : B) : ι z ∈ U := hιU (mem_image_of_mem ι z.property)
+  let g : SmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) B U :=
+    ((SmoothEmbedding.ofIsSmoothEmbedding ι hι).compLocalDiffeomorph Subtype.val
+      isLocalDiffeomorph_subtype_val Topology.IsEmbedding.subtypeVal).codRestrict U fun z ↦ by
+        rw [SmoothEmbedding.compLocalDiffeomorph_apply, SmoothEmbedding.ofIsSmoothEmbedding_apply]
+        exact hιB z
+  have hg : ⇑g = fun z : B ↦ (⟨ι z, hιB z⟩ : U) := funext fun z ↦ Subtype.ext <| by
+    rw [SmoothEmbedding.val_codRestrict_apply, SmoothEmbedding.compLocalDiffeomorph_apply,
+      SmoothEmbedding.ofIsSmoothEmbedding_apply]
+  have hgω : SmoothForm.mpullback g g.contMDiff ω' = SmoothForm.mpullback g g.contMDiff
+      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω) := by
+    apply Subtype.ext
+    rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback, hg]
+    exact hωι
+  have hΔg : ι '' closedBall 0 1 ⊆ Subtype.val '' range g := by
+    rintro _ ⟨z, hz, rfl⟩
+    refine ⟨g ⟨z, mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt hr')⟩,
+      mem_range_self _, ?_⟩
+    rw [hg]
+  -- The Moser diffeotopy.
+  obtain ⟨Ψ, χ, hχΨ, hC, hχΔ, ⟨N₁, hN₁, hSN₁, hpN₁, hN₁N, hχN₁⟩, hΨω, hχX⟩ :=
+    hW.exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet hp hk hι hr hιp hΔU hω' g
+      hgω hΔg hnd hN hNU hωN hSN hpN hV hΔV
+  set Ψ₁ := Ψ.timeSlice 1
+  set χ₁ := χ.timeSlice 1
+  have hχΨ₁ : Subtype.val ∘ Ψ₁ = χ₁ ∘ (Subtype.val : U → M) := funext fun x ↦ by
+    simp only [Function.comp_apply, Ψ₁, χ₁, Diffeotopy.timeSlice_apply, hχΨ]
+  have hχ₁U (x : U) : χ₁ x = Ψ₁ x := (congr_fun hχΨ₁ x).symm
+  -- The field `X'` pulled back along `Ψ₁`, on `U`, and its relation to `χ₁^* Y'`.
+  set X₂ := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ₁ X'
+  have hX₂ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X₂) :=
+    hX'.mpullback_vectorField Ψ₁.contMDiff (fun _ ↦ Ψ₁.isInvertible_mfderiv (by simp)) le_rfl
+  have hX₂ψ (y : U) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ₁ y (X₂ y) = X' (Ψ₁ y) :=
+    VectorField.mfderiv_apply_mpullback (Ψ₁.isInvertible_mfderiv (by simp)) X'
+  have hY₁ (y : U) : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) χ₁ Y' y =
+      (X₂ y : TangentSpace 𝓘(ℝ, E) (y : M)) :=
+    VectorField.mpullback_apply_eq_mpullback_of_subtypeVal_comp_eq hχΨ₁
+      (hY'X' _ (Ψ₁ y).property)
+  -- The open set `U₁` on which `Ψ₁^* ω' = ω|U`.
+  obtain ⟨W, hWo, hKW, hWω⟩ := mem_nhdsSet_iff_exists.1 hΨω
+  let U₁ : Opens M := Opens.imageVal ⟨W, hWo⟩
+  have hU₁U : U₁ ≤ U := Opens.imageVal_le _
+  have hU₁ω (x : U) (hx : (x : M) ∈ U₁) :
+      (SmoothForm.mpullback Ψ₁ Ψ₁.contMDiff ω').val x =
+        (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val x :=
+    hWω (Opens.mem_imageVal.1 hx).2
+  -- `X₂` restricted to `U₁` is a smooth Liouville field of `ω|U₁`.
+  set X₁ : (x : U₁) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ X₂ (Opens.inclusion hU₁U x)
+  have hX₁ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X₁) :=
+    contMDiff_tangentBundle_comp_inclusion hU₁U hX₂
+  have hL₂ : IsLiouvilleVectorField (SmoothForm.mpullback Ψ₁ Ψ₁.contMDiff ω').val X₂ :=
+    hX'ω'.mpullback Ψ₁.contMDiff (hX'.of_le (by simp)) (hX₂.mdifferentiable (by simp)) hX₂ψ
+  have hL₁ := hL₂.mpullback (contMDiff_inclusion hU₁U) (hX₂.of_le (by simp)) (Y := X₁)
+    (hX₁.mdifferentiable (by simp)) fun x ↦ mfderiv_inclusion_apply hU₁U x _
+  rw [SmoothForm.mpullback_eq_of_forall_apply_eq _ fun x ↦ hU₁ω _ x.property,
+    SmoothForm.mpullback_inclusion_mpullback_subtypeVal] at hL₁
+  refine ⟨Ψ, χ, hχΨ, hC, hχΔ, N₁, hN₁, hSN₁, hpN₁, hN₁N, hχN₁, U₁,
+    fun x hx ↦ Opens.mem_imageVal.2 ⟨hΔU hx, hKW hx⟩, hU₁U, hU₁ω, X₁, hX₁, hL₁,
+    fun x hx ↦ hY₁ ⟨x, hU₁U hx⟩, ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
+  · exact hf'.comp χ₁.contMDiff.contMDiffOn fun x hx ↦ by
+      rw [mem_preimage, hχ₁U ⟨x, hx⟩]
+      exact (Ψ₁ _).property
+  · -- Pull back the gradient-like property of `X'` for `f'` on `U`, through `Subtype.val`.
+    have hG₂ : IsGradientLike ((fun x : U ↦ f' x) ∘ Ψ₁) X₂ :=
+      hX'f'.mpullback Ψ₁.contMDiff fun x ↦ Ψ₁.isInvertible_mfderiv (by simp)
+    refine hG₂.isGradientLikeAt_of_isLocalDiffeomorphAt (Φ := Subtype.val) (y := ⟨x, hx⟩)
+      (isLocalDiffeomorph_subtype_val _) (.of_forall fun y ↦ congrArg f' (hχ₁U y))
+      (.of_forall fun y ↦ ?_)
+    rw [mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe, tangentSpaceOpenEquiv_apply]
+    exact (hY₁ y).symm
+  · refine ⟨hχX 1 Y' hY'Δ x hx, ?_⟩
+    rw [Diffeotopy.timeSlice_apply, hχΔ 1 x hx, hf'Δ x hx]
+  · have hid : χ₁ =ᶠ[𝓝 x] id := Diffeotopy.timeSlice_eventuallyEq_id hN₁ hχN₁ 1 hx
+    refine ⟨?_, ?_⟩
+    · rw [VectorField.mpullback_apply_eq_self_of_eventuallyEq_id hid, hY'N x (hN₁N hx)]
+    · rw [Diffeotopy.timeSlice_apply, hχN₁ 1 x hx, hf'N x (hN₁N hx)]
 
 end IsWeinsteinStructure
 

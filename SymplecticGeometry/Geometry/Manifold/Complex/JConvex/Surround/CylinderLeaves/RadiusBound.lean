@@ -125,7 +125,9 @@ theorem leafOverR_le (hδ : 0 ≤ δ) (hδrₐ : δ < rₐ)
     · refine Or.inr ⟨hu, hr.1.lt_of_ne ?_⟩
       rintro rfl
       exact (hR' h).ne hrR
-  rw [← hrR, leafOverR_apply_apply hδrₐ.le hconv hS]
+  obtain ⟨hc, hrS⟩ := forall_isConvexShapeAt_and_lt_of_mem_union hδrₐ.le hconv hS
+    (fun _ h ↦ h.2) fun _ h ↦ ⟨h.1.1, h.2⟩
+  rw [← hrR, leafOverR_apply_apply hc hrS]
   linarith [eight_mul_sub_sub_le_of_eq_sqrt hδ hmono hstd h₀ hu₀ hu₃ hrₐ hδr₀ huc hr.1]
 
 end SymplecticGeometry

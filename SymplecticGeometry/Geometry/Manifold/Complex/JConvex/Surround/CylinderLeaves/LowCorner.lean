@@ -19,6 +19,7 @@ past a leaf `u₃` at which `χ̃ · rₐ` reaches `N * (r₀ + δ)`, so that ev
 has this slope bound, and carries the bound to the smoothed family `ψ` of
 `exists_smoothed_gluedLeafFamily` (`CylinderLeaves/Smoothing.lean`) for `u ≤ u_B - ε`, and to
 its leaves over `R` (`leafOverR`, `CylinderLeaves/OverR.lean`): their slope is below `1.55`.
+For the other leaves, `u > u_B - ε`, it bounds the height `ψ u rₐ` from below instead.
 
 ## Main results
 
@@ -30,6 +31,9 @@ its leaves over `R` (`leafOverR`, `CylinderLeaves/OverR.lean`): their slope is b
   smoothed family have slope at least `2 / 3 - ε` on `(rₐ, ∞)`.
 * `SymplecticGeometry.deriv_leafOverR_lt_of_le_sub`: for `ε ≤ 1 / 50`, their leaves over `R`
   have slope below `1.55` above the height `ψ u rₐ`.
+* `SymplecticGeometry.exists_pos_forall_le_apply_of_sub_lt`: for `ε` small, given before the
+  smoothing, and `ε ≤ δ`, the leaves `u > u_B - ε` of `ψ` have `N * (r₀ + δ) - 2 * δ ≤ ψ u rₐ`.
+* `SymplecticGeometry.apply_one_lt_apply_of_lt`: the leaves `u > u₄` of `ψ` lie above `χ 1`.
 
 ## References
 
@@ -60,13 +64,8 @@ theorem exists_gluedLeafFamily_apply_eq_forall_lt {u₃ : ℝ} (hδ : 0 < δ)
       ∀ u ∈ Ico u₃ uB, gluedLeafFamily χ u rₐ < N * (r₀ + δ) := by
   have h1mem : (1 : ℝ) ∈ Icc (-8 * δ) 1 := ⟨by linarith, le_rfl⟩
   have hℓ₃ := signedSqrt_mem_Icc_neg_eight_mul hδ.le ⟨hu₃.1, hu₃.2.trans zero_le_one⟩
-  -- `u ↦ χ̃ u rₐ` is continuous on `[-64 δ², 1]`.
-  have hc : ContinuousOn (fun u ↦ gluedLeafFamily χ u rₐ) (Icc u₃ 1) := by
-    refine (hcont.comp ((continuous_signedSqrt.prodMk continuous_const).continuousOn)
-      fun u (hu : u ∈ Icc u₃ 1) ↦
-        ⟨signedSqrt_mem_Icc_neg_eight_mul hδ.le ⟨hu₃.1.trans hu.1, hu.2⟩, hrₐ⟩).congr
-      fun u hu ↦ ?_
-    simp [gluedLeafFamily_of_le_one hu.2]
+  have hc : ContinuousOn (fun u ↦ gluedLeafFamily χ u rₐ) (Icc u₃ 1) :=
+    (continuousOn_gluedLeafFamily_apply hδ.le hcont hrₐ).mono (Icc_subset_Icc_left hu₃.1)
   have hlow : gluedLeafFamily χ u₃ rₐ < N * (r₀ + δ) := by
     have hr₀ : 0 < r₀ := hδ.trans (hrₐ.trans_le hrₐr₀)
     calc gluedLeafFamily χ u₃ rₐ ≤ gluedLeafFamily χ u₃ r₀ := by
@@ -233,6 +232,60 @@ theorem deriv_leafOverR_lt_of_le_sub {u₂ : ℝ} (hδ : 0 ≤ δ)
     hcont ⟨hR.le, hρR⟩
   exact deriv_leafOverR_apply_lt_of_le_sub hδ hmono hslope hrₐ hglued hkeep hu₃' hmonoψ hψslope
     hε hε' hu₃ hu₃B hB₄ hB1 hB hu₄ hψ hconv hu (lt_of_le_of_ne hr.1 fun h ↦ hR.ne (h ▸ rfl))
+
+/-- **The smoothed leaves past `u_B - ε` are high at `rₐ`.** Let `χ` be continuous on
+`[-8 δ, 1] × (δ, ∞)`, with its leaves `ℓ ∈ [-8 δ, 1]` below the top leaf `χ 1` on `(δ, ∞)`, let
+`0 < δ < rₐ`, and let `-64 δ² ≤ u₃ < u_B ≤ 1` with `gluedLeafFamily χ u_B rₐ = N * (r₀ + δ)`, as
+`exists_gluedLeafFamily_apply_eq_forall_lt` gives. Then there is `ε₀ > 0` with the following
+property, for every `ε ≤ min ε₀ δ`. Let `ψ` be a family with the clauses of
+`exists_smoothed_gluedLeafFamily` used here, on the rectangle `[u₃, u₄] × [rₐ, r₂]` with
+`1 ≤ u₄` and `rₐ ≤ r₂`, for this `ε`: it is the glued family outside the rectangle, and on the
+rectangle `gluedLeafFamily χ u' r - ε ≤ ψ u r` for `u' ∈ [u₃, u - ε]`. Then
+`N * (r₀ + δ) - 2 * δ ≤ ψ u rₐ` for every `u > u_B - ε`. -/
+theorem exists_pos_forall_le_apply_of_sub_lt {uB : ℝ} (hδ : 0 < δ)
+    (hcont : ContinuousOn (Function.uncurry χ) (Icc (-8 * δ) 1 ×ˢ Ioi δ))
+    (htop : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → χ ℓ r ≤ χ 1 r) (hrₐ : δ < rₐ)
+    (hu₃ : -64 * δ ^ 2 ≤ u₃) (hu₃B : u₃ < uB) (hB1 : uB ≤ 1)
+    (hB : gluedLeafFamily χ uB rₐ = N * (r₀ + δ)) :
+    ∃ ε₀ > 0, ∀ ε ≤ ε₀, ε ≤ δ → ∀ (ψ : ℝ → ℝ → ℝ) (u₄ r₂ : ℝ), 1 ≤ u₄ → rₐ ≤ r₂ →
+      (∀ x ∉ Icc u₃ u₄ ×ˢ Icc rₐ r₂, ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2) →
+      (∀ u ∈ Icc u₃ u₄, ∀ u' ∈ Icc u₃ (u - ε), ∀ r ∈ Icc rₐ r₂,
+        gluedLeafFamily χ u' r - ε ≤ ψ u r) →
+      ∀ u, uB - ε < u → N * (r₀ + δ) - 2 * δ ≤ ψ u rₐ := by
+  -- `u' ↦ χ̃ u' rₐ` stays above `N * (r₀ + δ) - δ` within `η` of `u_B`, on `[-64 δ², 1]`.
+  obtain ⟨η, hη, hηB⟩ := Metric.continuousWithinAt_iff.1
+    (continuousOn_gluedLeafFamily_apply hδ.le hcont hrₐ uB ⟨hu₃.trans hu₃B.le, hB1⟩) δ hδ
+  refine ⟨min (η / 3) ((uB - u₃) / 2), lt_min (by positivity) (by linarith), ?_⟩
+  intro ε hε hεδ ψ u₄ r₂ hu₄ hr₂ hglued hval u hu
+  have hεη : ε ≤ η / 3 := hε.trans (min_le_left _ _)
+  have hεB : ε ≤ (uB - u₃) / 2 := hε.trans (min_le_right _ _)
+  rcases le_or_gt u u₄ with hu₄' | hu₄'
+  · -- On the rectangle, the value bound with `u' = min u_B (u - ε)`.
+    have hu' : min uB (u - ε) ∈ Icc u₃ (u - ε) :=
+      ⟨le_min hu₃B.le (by linarith), min_le_right _ _⟩
+    have hd : dist (min uB (u - ε)) uB < η := by
+      rw [Real.dist_eq, abs_lt]
+      constructor
+      · rcases min_cases uB (u - ε) with h | h <;> linarith [h.1]
+      · linarith [min_le_left uB (u - ε)]
+    have h := hηB ⟨hu₃.trans hu'.1, (min_le_left _ _).trans hB1⟩ hd
+    rw [Real.dist_eq, abs_lt, hB] at h
+    linarith [hval u ⟨by linarith, hu₄'⟩ _ hu' rₐ ⟨le_rfl, hr₂⟩, h.1]
+  · -- Past `u₄ ≥ 1`, `ψ u` is the leaf `u > 1` of the glued family, above the leaf `u_B`.
+    rw [hglued (u, rₐ) fun h ↦ hu₄'.not_ge h.1.2]
+    have h := gluedLeafFamily_lt hδ.le htop (hu₄.trans_lt hu₄')
+      ⟨hu₃.trans hu₃B.le, hB1.trans_lt (hu₄.trans_lt hu₄')⟩ hrₐ
+    rw [hB] at h
+    linarith
+
+/-- **The smoothed leaves past `u₄` lie above the top leaf.** Let `ψ` be the glued family
+outside a rectangle `[u₃, u₄] × [r₁, r₂]` with `1 ≤ u₄`, as `exists_smoothed_gluedLeafFamily`
+gives. Then every leaf `u > u₄` of `ψ` lies strictly above the top leaf `χ 1`. -/
+theorem apply_one_lt_apply_of_lt {r₁ : ℝ}
+    (hglued : ∀ x ∉ Icc u₃ u₄ ×ˢ Icc r₁ r₂, ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2)
+    (hu₄ : 1 ≤ u₄) {u : ℝ} (hu : u₄ < u) (r : ℝ) : χ 1 r < ψ u r := by
+  rw [hglued (u, r) fun h ↦ hu.not_ge h.1.2, gluedLeafFamily_of_one_le (hu₄.trans hu.le)]
+  exact lt_leafContinuation (hu₄.trans_lt hu)
 
 end SymplecticGeometry
 
