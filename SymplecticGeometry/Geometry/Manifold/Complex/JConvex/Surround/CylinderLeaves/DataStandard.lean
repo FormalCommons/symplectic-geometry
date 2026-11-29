@@ -397,8 +397,8 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ)
 
 /-- **The standard clause of the cylinder leaves past `u₀ + η`, from the data.** Let
 `u₀ = -64 δ²` and `rₐ = 5 δ / 4`, let the data satisfy the clauses of
-`eventually_exists_cylinderLeafData` that are hypotheses here, with `u_T ≤ u₃' ≤ v`, `u₃' ≤ 1`
-and `1 < u₂`, and let `104 δ < γ`. For `u₀ + η < u < u₂` and every height `R ≥ 0`, write `ρ u R`
+`eventually_exists_cylinderLeafData` that are hypotheses here, with `u_T ≤ u₃' ≤ v` and
+`u₃' ≤ 1`, and let `104 δ < γ`. For `u₀ + η < u < u₂` and every height `R ≥ 0`, write `ρ u R`
 for `smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R)) (q u R)`, with
 `q = cylinderCurve w_Q c V Q P_u`, `P_u R = P (R - R_p u) + S (R - R_s u)`,
 `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` and
@@ -413,7 +413,7 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo (hδ : 
     (hχ₃ : ∀ ℓ ∈ Icc (-8 * δ) 1, ContinuousOn (χ ℓ) (Ici δ))
     (hχ : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r)
     (hχ₀ : ∀ r, χ (-8 * δ) r = √(64 * r ^ 2 - 64 * δ ^ 2)) (hr₀ : r₀ ∈ Ioo δ (γ / 8))
-    (hr₀δ : 3 * δ ≤ r₀) (hu₃' : u₃' ≤ 1) (hu₃'v : u₃' ≤ v) (hu₂ : 1 < u₂)
+    (hr₀δ : 3 * δ ≤ r₀) (hu₃' : u₃' ≤ 1) (hu₃'v : u₃' ≤ v)
     (hvstd : ∀ u ∈ Icc (-64 * δ ^ 2) v, ∀ r, r₀ ≤ r → gluedLeafFamily χ u r = √(64 * r ^ 2 + u))
     (hψ₂ : ContDiffOn ℝ ∞ (Function.uncurry ψ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ici (5 * δ / 4)))
     (hψ₃ : ∀ x ∈ Icc (-64 * δ ^ 2) u₂ ×ˢ Ici (5 * δ / 4), 0 < deriv (fun u' ↦ ψ u' x.2) x.1)
@@ -457,10 +457,10 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo (hδ : 
           6 * δ / 5))) u R) =
       √(R ^ 2 - u) / 8 := by
   rcases le_or_gt u u_T with hT | hT
-  · exact smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc (u₄ := (1 + u₂) / 2)
-      hδ hχ₃ hχ hr₀ hu₃' (by linarith) (by linarith) hψ₆ hkeep hR_q hR_T hη hwδ hw_Q hw_Qw
+  · exact smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc
+      hδ hχ₃ hχ hr₀ hu₃' hψ₆ hkeep hR_q hR_T hη hwδ hw_Q hw_Qw
       hw_Qδ hw_R hu_T hQ hP hPm hP₀ hdPa ha haδ hPa hS0 hS₀ hR₀I hR₀eq hcδ hcw hVI hγδ
-      ⟨hu.1, hT⟩ hR h
+      ⟨hu.1, hT⟩ hu.2.le hR h
   · exact smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData hδ hγδ hχ hχ₀ hr₀.2 hr₀δ
       (by linarith) hu₃' hu₃'v hvstd hψ₂ hψ₃ hψ₅ hψ₆ hkeep hht hM₁ hM₂ hM₃ hR_q hC_L hR_T hη hwδ
       hw_Q hw_Qw hw_R hw_Rδ hu_V hu_VT hQ hQ0 hP hP0 hPm hdP hdPa ha haδ hPa' hPa hS hS0 hdS hdSI
