@@ -85,9 +85,6 @@ representatives along coordinate changes (`TauCeti.mpullback_sum_smul`,
 * `IsSymplectic.exists_oneForm_fiberClass`, in the same namespace: for a class of degree one, a
   smooth one-form on `M` whose pull-back along every fibre inclusion of the atlas is closed and
   represents the fibre class.
-* `TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat_comp_smoothTransition`:
-  transport along two smooth curves that meet, flattened at their ends before they are
-  concatenated, read in trivializations, is the composite of the transports.
 
 ## References
 
@@ -120,33 +117,6 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   [BoundarylessManifold IF F]
   {proj : M → B} {D : Π x : M, Submodule ℝ (TangentSpace IM x)} {A : MapFiber.Atlas F proj}
   {σ : SmoothTwoForm IF F}
-
-omit [CompleteSpace EF] [BoundarylessManifold IF F] in
-/-- **Transport along two joined curves, read in trivializations.** Let `γ₁` and `γ₂` be smooth
-curves in `B` with `γ₁ 1 = γ₂ 0`, and let `e` and `e'` be trivializations of `proj` whose base
-sets contain `γ₁ 0` and `γ₂ 0`. For every trivialization `e''`, transport from `0` to `1` along
-the concatenation of `γ₁ ∘ Real.smoothTransition` and `γ₂ ∘ Real.smoothTransition`, read in `e`
-and `e''`, is transport along `γ₁` from `0` to `1` read in `e` and `e'`, followed by transport
-along `γ₂` from `0` to `1` read in `e'` and `e''`. -/
-theorem parallelTransportIn_curveConcat_comp_smoothTransition
-    (hD : IsEhresmannConnection IM IB ∞ proj D) (hf : ContMDiff IM IB ∞ proj)
-    (hfp : IsProperMap proj) {γ₁ γ₂ : ℝ → B} (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₁)
-    (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₂) (h : γ₁ 1 = γ₂ 0) {e e' : Bundle.Trivialization F proj}
-    (e'' : Bundle.Trivialization F proj) (hs : γ₁ 0 ∈ e.baseSet) (hy : γ₂ 0 ∈ e'.baseSet) :
-    hD.parallelTransportIn e e''
-        (curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition)) 0 1 =
-      hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
-  have hf' : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj := hf.of_le (by simp)
-  rw [hD.parallelTransportIn_curveConcat le_top hf' hfp
-      ((hγ₁.comp Real.smoothTransition.contDiff.contMDiff).of_le (by simp))
-      ((hγ₂.comp Real.smoothTransition.contDiff.contMDiff).of_le (by simp))
-      (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.one_of_one_le ht, h])
-      (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.zero_of_nonpos ht]) e''
-      (by rwa [comp_apply, Real.smoothTransition.zero]) hy,
-    hD.parallelTransportIn_comp le_top hf' hfp (hγ₁.of_le (by simp))
-      Real.smoothTransition.contDiff,
-    hD.parallelTransportIn_comp le_top hf' hfp (hγ₂.of_le (by simp))
-      Real.smoothTransition.contDiff, Real.smoothTransition.zero, Real.smoothTransition.one]
 
 /-- **Transport on the cohomology of the fibre does not depend on the path.** Let `D` be a
 symplectic smooth Ehresmann connection on a proper map with a smooth atlas `A`, such that every
@@ -371,7 +341,8 @@ theorem IsSymplectic.eventually_fiberClass_eq (h : hD.IsSymplectic A σ) (hfp : 
     (funext fun v ↦ ?_) hid) c
   rw [comp_apply, hTη, coe_parallelTransportInDiffeomorph, coe_parallelTransportInDiffeomorph,
     coe_parallelTransportInDiffeomorph,
-    parallelTransportIn_curveConcat_comp_smoothTransition hD hA.contMDiff_proj hfp hη hδ
+    hD.parallelTransportIn_curveConcat_comp_smoothTransition le_top
+      (hA.contMDiff_proj.of_le (by simp)) hfp (hη.of_le (by simp)) (hδ.of_le (by simp))
       (hη₁.trans hδ0.symm) _ (hηe left_mem_uIcc) (hδ0 ▸ hb), comp_apply]
 
 /-- **The fibre class is locally constant.** If every smooth `1`-periodic loop has a symplectic
