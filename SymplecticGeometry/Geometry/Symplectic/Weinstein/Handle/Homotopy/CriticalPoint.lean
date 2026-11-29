@@ -186,7 +186,6 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback [T2Space M]
     exact (Φ.timeSlice t).injective
       ((h0 _ hx' h1).trans ((Φ.timeSlice_apply t p).trans (hΦp t)).symm)
 
-
 /-- **From the linear model at a critical point back to a local structure.** Let `(ω, X, f)` be a
 Weinstein structure on a Hausdorff manifold, `U ⊆ M` open with `p ∈ U`, and `e` a chart of the
 maximal atlas with `p ∈ e.source`. Let `X'` be a smooth Liouville field, on `U`, of the
@@ -263,13 +262,6 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback_eventuallyEq_apply_sub [
   -- Glue the two at the barriers of `f`.
   obtain ⟨hH, hHreg⟩ := hFW.trans_of_isRegularValue hYW rfl hY0.symm rfl hW.isGeneralizedMorse
     hW.isProperMap bddAbove_Ioo hFreg fun c hc hcS _ ↦ hFreg c hc hcS 1
-  -- Each time slice of the glued family is one of the first half or one of the second.
-  have hsl (t : unitInterval) : ∃ s,
-      (collaredConcat (fun _ ↦ X) Y t = X ∧ collaredConcat F (fun _ ↦ F 1) t = F s) ∨
-        (collaredConcat (fun _ ↦ X) Y t = Y s ∧ collaredConcat F (fun _ ↦ F 1) t = F 1) := by
-    simp only [collaredConcat_def]
-    split_ifs
-    exacts [⟨_, .inl ⟨rfl, rfl⟩⟩, ⟨_, .inr ⟨rfl, rfl⟩⟩]
   -- Every `F s` takes values within `ε` of `f p` on `V`.
   have hFV (s : unitInterval) {x : M} (hx : x ∈ V) : F s x ∈ Ioo (f p - ε) (f p + ε) := by
     by_cases hxK : x ∈ K
@@ -281,17 +273,19 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback_eventuallyEq_apply_sub [
     collaredConcat_zero _ _, (collaredConcat_zero _ _).trans hF0, fun t x hx ↦ ?_, ?_,
     fun t ↦ ?_, hHreg, fun h0 t x hx hx0 ↦ ?_⟩
   · simpa only [collaredConcat_const] using hH
-  · obtain ⟨s, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := hsl t <;> rw [h1, h2]
-    · exact ⟨rfl, hFK s x fun h ↦ hx (.inl h)⟩
-    · exact ⟨hCX s fun h ↦ hx (.inr h), hFK 1 x fun h ↦ hx (.inl h)⟩
+  · refine ⟨?_, ?_⟩
+    · obtain ⟨-, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq (fun _ ↦ X) Y t <;> rw [h]
+      exact hCX s fun h ↦ hx (.inr h)
+    · obtain ⟨s, h⟩ | ⟨-, h⟩ := exists_collaredConcat_eq F (fun _ ↦ F 1) t <;> rw [h]
+      exacts [hFK s x fun h ↦ hx (.inl h), hFK 1 x fun h ↦ hx (.inl h)]
   · rw [collaredConcat_one, collaredConcat_one]
     filter_upwards [hY1, hF1] with x hxY hxF
     exact ⟨hxY, hxF⟩
   · rintro _ ⟨x, hx, rfl⟩
     have hxV : x ∈ V := hx.elim (fun h ↦ hKV h) fun h ↦ hCV h
-    obtain ⟨s, ⟨-, h2⟩ | ⟨-, h2⟩⟩ := hsl t <;> rw [h2]
+    obtain ⟨s, h⟩ | ⟨-, h⟩ := exists_collaredConcat_eq F (fun _ ↦ F 1) t <;> rw [h]
     exacts [hFV s hxV, hFV 1 hxV]
-  · obtain ⟨s, ⟨h1, -⟩ | ⟨h1, -⟩⟩ := hsl t <;> rw [h1] at hx0
+  · obtain ⟨-, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq (fun _ ↦ X) Y t <;> rw [h] at hx0
     · exact h0 x hx hx0
     -- A zero of `Y s` is a critical point of `F 1`: in `K` it is `p`, and off `K`, where
     -- `F 1 = f` near it, it is a zero of `X`.
