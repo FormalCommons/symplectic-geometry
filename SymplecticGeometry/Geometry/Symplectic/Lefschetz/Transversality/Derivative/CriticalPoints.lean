@@ -49,14 +49,18 @@ point `y` where `∂̄` dominates, the counterparts for the pencil quotient of t
   `η` and `η' > 0`, then for `k` large, at such points with `η ≤ ‖s k y‖`, the complex-linear
   part `A` of `fderiv ℝ u 0` has `η' * ‖v‖ ≤ ‖A v‖`, since `‖u 0‖ < η'` there
   (`le_quotientDelTransversalityQuantity_iff`). In dimension zero this holds since `v = 0`.
+* `IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`: for one asymptotically
+  holomorphic sequence `s` and `η > 0` there is `R > 0` such that for `k` large, at every `y` with
+  `η ≤ ‖s k y‖`, the reading of `s k` in the chart centred at `y` has norm at least `η / 2` on the
+  ball of radius `R`, by the uniform `3`-jet bounds
+  (`IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`) and the mean value inequality.
 * `IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le`:
-  there are `R > 0` and `c > 0` such that for `k` large, at every `y` with `η ≤ ‖s k y‖` and
-  `‖(s k y).2‖ ≤ ‖(s k y).1‖`, and every `z` with `‖z‖ ≤ R`, `u` is differentiable at `z` and
-  `‖fderiv ℝ u z - fderiv ℝ u 0‖ ≤ c * ‖z‖`. The uniform `3`-jet bounds on the readings of the
-  components (`IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`) and the mean value
-  inequality keep the reading of the first component above `η / 2` on the ball of radius `2 * R`,
-  so `exists_forall_jetNormAt_quotientDelReading_le` bounds the `2`-jet of `u` there, and Tau
-  Ceti's `Convex.holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le` concludes. This follows the
+  there are `R > 0` and `c > 0` such that for `k` large, at every `y` with `η ≤ ‖(s k y).1‖`,
+  and every `z` with `‖z‖ ≤ R`, `u` is differentiable at `z` and
+  `‖fderiv ℝ u z - fderiv ℝ u 0‖ ≤ c * ‖z‖`. The previous result keeps the reading of the first
+  component above `η / 2` on the ball of radius `2 * R`, so
+  `exists_forall_jetNormAt_quotientDelReading_le` bounds the `2`-jet of `u` there, and Tau Ceti's
+  `Convex.holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le` concludes. This follows the
   proof of `IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le`, as the first two
   follow `IsAsymptoticallyHolomorphic.exists_norm_delReading_zero_le` and
   `IsUniformlyTransverseDel.eventually_mul_norm_le_norm_fderiv_delReading`.
@@ -459,13 +463,50 @@ theorem IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_complexLine
     exact (D.le_quotientDelTransversalityQuantity_iff k (s k) y).1 ((htk y hy).1 hy₁)
       ((hCk y (by linarith) hy₁ hκ hd).trans_lt hsmall)
 
+omit [DecidableEq ι] in
+/-- **The reading of a section stays away from zero on a ball of fixed radius.** Let `M` be a
+Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
+connection form and `ρ₀ > 0`. For an asymptotically holomorphic sequence `s` and `η > 0` there is
+`R > 0` such that, for `k` large, at every centre `y` with `η ≤ ‖s k y‖` and every `z` in the
+open ball of radius `R`, the reading of `s k` in the chart centred at `y` has norm at least
+`η / 2` at `z`. -/
+theorem IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading [T2Space M]
+    [I.Boundaryless]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
+    ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖s k y‖ →
+      ∀ z ∈ Metric.ball (0 : StdSpace ι) R, η / 2 ≤ ‖D.reading k y (s k) z‖ := by
+  obtain ⟨B, hB0, hB⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs 1 3
+  refine ⟨min 1 (η / (2 * (B + 1))), lt_min one_pos (div_pos hη (by linarith)), ?_⟩
+  filter_upwards [hB, Filter.eventually_ge_atTop k₀] with k hkB hk y hy z hz
+  set r := D.reading k y (s k)
+  have hz1 : z ∈ Metric.ball (0 : StdSpace ι) 1 :=
+    Metric.ball_subset_ball (min_le_left _ _) hz
+  have hzR : ‖z‖ ≤ η / (2 * (B + 1)) := (mem_ball_zero_iff.1 hz).le.trans (min_le_right _ _)
+  have hr : η ≤ ‖r 0‖ := by rw [norm_reading, D.chart_symm_zero hk y]; exact hy
+  -- By the mean value inequality, `‖r z - r 0‖ ≤ B * ‖z‖ ≤ η / 2`.
+  have hmv := (convex_ball (0 : StdSpace ι) 1).norm_image_sub_le_of_norm_fderiv_le
+    (f := r) (C := B) (fun w hw ↦ (hkB y w hw).1.differentiableAt (by simp))
+    (fun w hw ↦ (norm_fderiv_le_jetNormAt (by norm_num) r w).trans (hkB y w hw).2.2.1)
+    (Metric.mem_ball_self one_pos) hz1
+  rw [sub_zero] at hmv
+  have hBz : B * ‖z‖ ≤ η / 2 :=
+    calc B * ‖z‖ ≤ (B + 1) * ‖z‖ := by nlinarith [norm_nonneg z]
+      _ ≤ (B + 1) * (η / (2 * (B + 1))) := by gcongr
+      _ = η / 2 := by field_simp
+  have := norm_sub_norm_le (r 0) (r z)
+  rw [norm_sub_rev] at this
+  linarith
+
 /-- **The derivative of the reading of `∂` of the pencil quotient is uniformly Lipschitz near the
 centre.** Let `M` be a Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a
 compatible pair, `α` a connection form and `ρ₀ > 0`. For a pair `s` of asymptotically
 holomorphic sequences and `η > 0` there are `R > 0` and `c > 0` such that, for `k` large, at
-every centre `y` with `η ≤ ‖s k y‖` and `‖(s k y).2‖ ≤ ‖(s k y).1‖`, and every `z` in the closed
-ball of radius `R`, the reading `u` of `∂` of the pencil quotient in the chart centred at `y` is
-differentiable at `z` and `‖fderiv ℝ u z - fderiv ℝ u 0‖ ≤ c * ‖z‖`. -/
+every centre `y` with `η ≤ ‖(s k y).1‖` and every `z` in the closed ball of radius `R`, the
+reading `u` of `∂` of the pencil quotient in the chart centred at `y` is differentiable at `z`
+and `‖fderiv ℝ u z - fderiv ℝ u 0‖ ≤ c * ‖z‖`. -/
 theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le [T2Space M]
     [I.Boundaryless]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
@@ -473,76 +514,45 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le
     {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
     (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
     (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
-    ∃ R > 0, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖s k y‖ →
-      ‖(s k y).2‖ ≤ ‖(s k y).1‖ → ∀ z ∈ Metric.closedBall (0 : StdSpace ι) R,
+    ∃ R > 0, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖(s k y).1‖ →
+      ∀ z ∈ Metric.closedBall (0 : StdSpace ι) R,
         DifferentiableAt ℝ (D.quotientDelReading k y (s k)) z ∧
           ‖fderiv ℝ (D.quotientDelReading k y (s k)) z -
               fderiv ℝ (D.quotientDelReading k y (s k)) 0‖ ≤ c * ‖z‖ := by
-  obtain ⟨B₀, hB₀0, hB₀⟩ :=
+  obtain ⟨B₀, -, hB₀⟩ :=
     IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 3
   obtain ⟨B₁, -, hB₁⟩ :=
     IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 3
-  set B := max B₀ B₁
-  have hB1 : 0 < B + 1 := by linarith [hB₀0.trans (le_max_left B₀ B₁)]
-  obtain ⟨C, hC⟩ := D.exists_forall_jetNormAt_quotientDelReading_le (half_pos hη) B
-  -- The radius: the reading of the first component stays above `η / 2` on the ball of
-  -- radius `2 * R`.
-  set R := min (1 / 4) (η / (4 * (B + 1)))
-  have hR : 0 < R := lt_min (by norm_num) (div_pos hη (by linarith))
+  obtain ⟨R₀, hR₀, hlow⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη hs₀
+  obtain ⟨C, hC⟩ := D.exists_forall_jetNormAt_quotientDelReading_le (half_pos hη) (max B₀ B₁)
+  -- The radius: on the ball of radius `2 * R` the jet bounds hold and the reading of the first
+  -- component stays above `η / 2`.
+  set R := min (1 / 4) (R₀ / 2)
+  have hR : 0 < R := lt_min (by norm_num) (half_pos hR₀)
   have hR4 : R ≤ 1 / 4 := min_le_left _ _
-  have hRη : 2 * R ≤ η / (2 * (B + 1)) := by
-    have : R ≤ η / (4 * (B + 1)) := min_le_right _ _
-    calc 2 * R ≤ 2 * (η / (4 * (B + 1))) := by gcongr
-      _ = η / (2 * (B + 1)) := by field_simp; ring
+  have hR₀' : 2 * R ≤ R₀ := by linarith [min_le_right (1 / 4 : ℝ) (R₀ / 2)]
   refine ⟨R, hR, max C 0 + 1, by positivity, ?_⟩
-  filter_upwards [hB₀, hB₁, Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₀]
-    with k hk₀ hk₁ hk hkρ y hy hy₂
+  filter_upwards [hB₀, hB₁, hlow, Filter.eventually_ge_atTop k₀,
+    Real.eventually_lt_mul_sqrt 1 hρ₀] with k hk₀ hk₁ hkl hk hkρ y hy
   set u := D.quotientDelReading k y (s k)
-  set r₀ := D.reading k y fun y ↦ (s k y).1
-  have hball : Metric.ball (0 : StdSpace ι) (2 * R) ⊆ Metric.ball 0 1 :=
-    Metric.ball_subset_ball (by linarith)
-  have hball' : Metric.ball (0 : StdSpace ι) 1 ⊆ Metric.ball 0 (ρ₀ * √k) :=
-    Metric.ball_subset_ball hkρ.le
-  -- The reading of the first component has norm at least `η` at the centre.
-  have hr₀ : η ≤ ‖r₀ 0‖ := by
-    rw [norm_reading, D.chart_symm_zero hk y]
-    exact hy.trans (by rw [Prod.norm_def]; exact max_le le_rfl hy₂)
-  have hfd : ∀ w ∈ Metric.ball (0 : StdSpace ι) 1,
-      DifferentiableAt ℝ r₀ w ∧ ‖fderiv ℝ r₀ w‖ ≤ B := by
-    intro w hw
-    obtain ⟨hc, -, hj, -⟩ := hk₀ y w hw
-    refine ⟨hc.differentiableAt (by simp), ?_⟩
-    calc ‖fderiv ℝ r₀ w‖ ≤ jetNormAt ℝ 3 r₀ w := norm_fderiv_le_jetNormAt (by norm_num) r₀ w
-      _ ≤ B := hj.trans (le_max_left _ _)
   -- On the ball of radius `2 * R`, `u` is `C²` with second derivative at most `C`.
   have hf : ∀ z ∈ Metric.ball (0 : StdSpace ι) (2 * R),
       ContDiffAt ℝ 2 u z ∧ ‖iteratedFDeriv ℝ 2 u z‖ ≤ (max C 0).toNNReal := by
     intro z hz
-    have hz1 := hball hz
-    have hzk := hball' hz1
+    have hz1 : z ∈ Metric.ball (0 : StdSpace ι) 1 := Metric.ball_subset_ball (by linarith) hz
+    have hzk : z ∈ Metric.ball (0 : StdSpace ι) (ρ₀ * √k) := Metric.ball_subset_ball hkρ.le hz1
     obtain ⟨hc₀, -, hj₀, -⟩ := hk₀ y z hz1
     obtain ⟨hc₁, -, hj₁, -⟩ := hk₁ y z hz1
-    -- By the mean value inequality, `‖r₀ z - r₀ 0‖ ≤ B * ‖z‖ ≤ η / 2`.
-    have hlow : η / 2 ≤ ‖r₀ z‖ := by
-      have hmv := (convex_ball (0 : StdSpace ι) 1).norm_image_sub_le_of_norm_fderiv_le
-        (fun w hw ↦ (hfd w hw).1) (fun w hw ↦ (hfd w hw).2) (Metric.mem_ball_self one_pos) hz1
-      rw [sub_zero] at hmv
-      have hzR : ‖z‖ ≤ η / (2 * (B + 1)) := (mem_ball_zero_iff.1 hz).le.trans hRη
-      have hBz : B * ‖z‖ ≤ η / 2 :=
-        calc B * ‖z‖ ≤ (B + 1) * ‖z‖ := by nlinarith [norm_nonneg z]
-          _ ≤ (B + 1) * (η / (2 * (B + 1))) := by gcongr
-          _ = η / 2 := by field_simp
-      have := norm_sub_norm_le (r₀ 0) (r₀ z)
-      rw [norm_sub_rev] at this
-      linarith
-    have hne : r₀ z ≠ 0 := norm_pos_iff.1 ((half_pos hη).trans_le hlow)
+    have hz2 := hkl y hy z (Metric.ball_subset_ball hR₀' hz)
     refine ⟨D.contDiffAt_quotientDelReading (n := 2) (D.ball_subset_target hk y hzk)
-      (hc₀.of_le (by simp)) (hc₁.of_le (by simp)) hne, ?_⟩
+      (hc₀.of_le (by simp)) (hc₁.of_le (by simp))
+      (norm_pos_iff.1 ((half_pos hη).trans_le hz2)), ?_⟩
     refine le_trans ?_ (Real.le_coe_toNNReal _)
     calc ‖iteratedFDeriv ℝ 2 u z‖ ≤ jetNormAt ℝ 2 u z :=
           norm_iteratedFDeriv_le_jetNormAt le_rfl u z
       _ ≤ C := hC hk y (s k) hzk (hc₀.of_le (by simp)) (hc₁.of_le (by simp))
-          (hj₀.trans (le_max_left _ _)) (hj₁.trans (le_max_right _ _)) hlow
+          (hj₀.trans (le_max_left _ _)) (hj₁.trans (le_max_right _ _)) hz2
       _ ≤ max C 0 := le_max_left _ _
   intro z hz
   have hz2 : z ∈ Metric.ball (0 : StdSpace ι) (2 * R) :=
