@@ -18,7 +18,6 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LiouvilleField
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
 import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Symplectic.Moser.Isotopy
 import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Extend
