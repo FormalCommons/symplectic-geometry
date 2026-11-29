@@ -100,8 +100,8 @@ base does. This gives Thurston's forms `τ + K proj^* β`.
   form pulls back to the fibre over `b'` of a chart as the combination, with the weights at `b'`,
   of the pull-backs of the `σ i` along the coordinate changes over `b'`.
 * `TauCeti.MapFiber.Atlas.mpullback_glueForm_apply`: the pull-back of the glued form along a map
-  `Φ` is, at each point, the combination with the weights at its image of the pull-backs of `σ`
-  along the fibre coordinates composed with `Φ`; in
+  `Φ` is, at each point, the combination with the weights at its image of the pull-backs of the
+  `σ i` along the fibre coordinates composed with `Φ`; in
   `TauCeti.MapFiber.Atlas.mpullback_glueForm_apply_eq_sum_coordChange`, each term is read in a
   chart `A.trivAt b` around the image, as a pull-back along a coordinate change.
 * `TauCeti.MapFiber.Atlas.restrictsTo_of_apply_eq_sum`: when the coordinate changes preserve `σ`,
