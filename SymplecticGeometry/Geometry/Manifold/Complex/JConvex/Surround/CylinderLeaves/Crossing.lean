@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Profile
 
 /-!
@@ -257,7 +258,7 @@ theorem div_add_add_two_mul_le_cylinderCurve {w_Q : ℝ} (hw_Q : 0 < w_Q)
     rw [hR_x]
     field_simp
     ring
-  linarith [nonneg_of_eqOn_zero_Iic_of_monotone_deriv hP hP0 hdP a]
+  linarith [le_of_eqOn_Iic_of_monotone_deriv (c := 0) hP hP0 hdP a]
 
 /-- **The criterion over `R` on the straight part.** Under the hypotheses of
 `cylinderCurve_eq_add_of_le_div`, with `0 < c u`, let
@@ -289,7 +290,7 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_lt_add {w_Q : ℝ} (hw_Q : 0 < w_Q
     filter_upwards [he.eventuallyEq_nhds, Ioi_mem_nhds hRa] with R' h₁ h₂
     rw [h₁.deriv_eq, deriv_comp_sub_const, hdPa (mem_Ici.2 (by linarith [mem_Ioi.1 h₂]))]
   have hq₀ : 0 ≤ P (R - R_p u) + S (R - R_s u) :=
-    cylinderProfile_nonneg_of_le (nonneg_of_eqOn_zero_Iic_of_monotone_deriv hP hP0 hdP) hS
+    cylinderProfile_nonneg_of_le (le_of_eqOn_Iic_of_monotone_deriv hP hP0 hdP) hS
       hRs'.le
   have hR₀ : 40 * (r₀ + 2 * δ) < R := by linarith [hR_p.1]
   refine isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_nonpos_right hw_Q c hV
