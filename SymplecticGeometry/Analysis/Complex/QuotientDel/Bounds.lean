@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import Mathlib.Analysis.Normed.Operator.Prod
+import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 
 /-!
 # Bounds on the jet of the derivative of a quotient
@@ -67,17 +68,12 @@ theorem exists_quotientDel_eq_apply_fderiv :
     ∃ Φ : (EuclideanSpace ℂ σ →L[ℝ] ℂ) →L[ℝ] EuclideanSpace ℂ σ,
       ∀ f h : EuclideanSpace ℂ σ → ℂ,
         quotientDel f h = fun y ↦ Φ (fderiv ℝ (fun y ↦ f y / h y) y) := by
-  let Φ₀ : (EuclideanSpace ℂ σ →L[ℝ] ℂ) →ₗ[ℝ] EuclideanSpace ℂ σ :=
-    { toFun := fun T ↦ WithLp.toLp 2 fun i ↦ T.complexLinearPart (EuclideanSpace.single i 1)
-      map_add' := fun S T ↦ by
-        ext i
-        simp [ContinuousLinearMap.complexLinearPart_add]
-      map_smul' := fun c T ↦ by
-        ext i
-        simp [ContinuousLinearMap.complexLinearPart_smul] }
-  refine ⟨LinearMap.toContinuousLinearMap Φ₀, fun f h ↦ funext fun y ↦ ?_⟩
+  refine ⟨((EuclideanSpace.equiv σ ℂ).symm.toContinuousLinearMap.restrictScalars ℝ) ∘L
+      ContinuousLinearMap.pi (fun i ↦
+        ((ContinuousLinearMap.apply ℂ ℂ (EuclideanSpace.single i (1 : ℂ))).restrictScalars ℝ) ∘L
+          ContinuousLinearMap.complexLinearPartCLM), fun f h ↦ funext fun y ↦ ?_⟩
   ext i
-  simp [Φ₀, quotientDel_apply, wirtingerDeriv_eq_complexLinearPart]
+  simp [quotientDel_apply, wirtingerDeriv_eq_complexLinearPart]
 
 variable {f h : EuclideanSpace ℂ σ → ℂ} {z : EuclideanSpace ℂ σ}
 
@@ -94,11 +90,11 @@ theorem quotientDelJet_eq_prodMk (f h : EuclideanSpace ℂ σ → ℂ) :
 theorem contDiffAt_quotientDelJet {m n : WithTop ℕ∞} (hf : ContDiffAt ℝ n f z)
     (hh : ContDiffAt ℝ n h z) (hz : h z ≠ 0) (hmn : m + 2 ≤ n) :
     ContDiffAt ℝ m (quotientDelJet f h) z := by
-  rw [quotientDelJet_eq_prodMk]
+  rw [show quotientDelJet f h = fun y ↦ (quotientDel f h y, wirtingerDeriv (quotientDel f h) y)
+    from funext (quotientDelJet_def f h)]
   have h₁ : m + 1 + 1 ≤ n := by rwa [add_assoc, one_add_one_eq_two]
-  refine (contDiffAt_quotientDel hf hh hz (le_trans (by gcongr; simp) hmn)).prodMk ?_
-  exact ContinuousLinearMap.complexLinearPartCLM.contDiff.contDiffAt.comp z
-    ((contDiffAt_quotientDel hf hh hz h₁).fderiv_right le_rfl)
+  exact (contDiffAt_quotientDel hf hh hz (le_trans (by gcongr; simp) hmn)).prodMk
+    (ContDiffAt.wirtingerDeriv (contDiffAt_quotientDel hf hh hz h₁) le_rfl)
 
 /-- **The jets of `quotientDel` are bounded by those of the quotient.** There is `C ≥ 0`, depending
 only on `σ`, such that where `f` and `h` are `C^(r+1)` and `h z ≠ 0`, the `r`-jet norm of
