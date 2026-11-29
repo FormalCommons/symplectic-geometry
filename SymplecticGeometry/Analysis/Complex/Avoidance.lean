@@ -11,7 +11,7 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.Analysis.Complex.Polydisc.HolomorphicApproximation
 import SymplecticGeometry.Analysis.Complex.Polydisc.TaylorTruncation
-import Mathlib.Analysis.Complex.ExponentialBounds
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.PolylogDegree
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.MeasureTheory.Measure.AlgebraicTube
 import SymplecticGeometry.RingTheory.MvPolynomial.ImageHypersurface
@@ -253,17 +253,14 @@ private theorem exists_zeroLocus_near_image (hι : Fintype.card ι = Fintype.car
     exact hPG c hc _ hzc
 
 /-- The choice of the degree in the avoidance estimate: for `1 < L`, the degree `d = ⌈3 L⌉₊` is
-positive, at most `4 L`, and `2 ^ d` is at least `exp (2 L)`. -/
+positive and at most `4 L`. -/
 private theorem natCeil_three_mul_bounds {L : ℝ} (hL : 1 < L) :
-    1 ≤ ⌈3 * L⌉₊ ∧ (⌈3 * L⌉₊ : ℝ) ≤ 4 * L ∧ Real.exp (2 * L) ≤ 2 ^ ⌈3 * L⌉₊ := by
+    1 ≤ ⌈3 * L⌉₊ ∧ (⌈3 * L⌉₊ : ℝ) ≤ 4 * L := by
   have hd3 : 3 * L ≤ ⌈3 * L⌉₊ := Nat.le_ceil _
   have hd4 : (⌈3 * L⌉₊ : ℝ) ≤ 4 * L := by
     have := Nat.ceil_lt_add_one (by positivity : 0 ≤ 3 * L)
     linarith
-  refine ⟨by exact_mod_cast (show (1 : ℝ) ≤ ⌈3 * L⌉₊ by linarith), hd4, ?_⟩
-  calc Real.exp (2 * L) ≤ Real.exp (⌈3 * L⌉₊ * Real.log 2) :=
-        Real.exp_le_exp.2 (by nlinarith [Real.log_two_gt_d9])
-    _ = 2 ^ ⌈3 * L⌉₊ := by rw [Real.exp_natCast_mul, Real.exp_log two_pos]
+  exact ⟨by exact_mod_cast (show (1 : ℝ) ≤ ⌈3 * L⌉₊ by linarith), hd4⟩
 
 /-- The final comparison in the avoidance estimate: with `η = c δ / L ^ p`, the width
 `η + K (ρ η + (1 + d) (1 + ρ η) / 2 ^ d)` of the neighbourhood of the zero set, times
@@ -338,9 +335,7 @@ private theorem small_delta_bounds {X θ δ c : ℝ} {p : ℕ}
   · have hcδ : c * δ ≤ 1 := by nlinarith
     have : 1 ≤ L ^ p := one_le_pow₀ hL.le
     exact (div_le_one (by positivity)).2 (hcδ.trans this)
-  · calc 1 / δ ^ 2 = Real.exp L ^ 2 := by rw [Real.exp_log (by positivity)]; ring
-      _ = Real.exp (2 * L) := by rw [← Real.exp_natCast_mul]; norm_num
-      _ ≤ 2 ^ ⌈3 * L⌉₊ := (natCeil_three_mul_bounds hL).2.2
+  · exact Real.one_div_sq_le_two_pow_natCeil_three_mul_log hδ
 
 /-- **Auroux's avoidance estimate for finitely many maps.** Let `card ι = card σ + 1`, let
 `S k`, for `k` in a finite type `κ`, be compact sets of `ℂ^σ`, not all empty, and let `r > 0`.
@@ -397,7 +392,7 @@ theorem exists_infDist_iUnion_image_ge (hι : Fintype.card ι = Fintype.card σ 
   have hη0 : 0 ≤ η := by positivity
   -- The degree of the polynomial approximations.
   set d := ⌈3 * L⌉₊
-  obtain ⟨hd1, hd4, -⟩ := natCeil_three_mul_bounds hL
+  obtain ⟨hd1, hd4⟩ := natCeil_three_mul_bounds hL
   choose Q hQ0 hQd hQG using fun k ↦
     exists_zeroLocus_near_image hι (hT k) (hcov k) hη0 (hG k) (hM k) (hdG k) hd1
   set D := (N + 1) * ((s + 1).factorial * d ^ s)

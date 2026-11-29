@@ -398,7 +398,7 @@ private theorem exists_mem_paramSet_norm_sub_lt
       simp [Aa, hA a]
     rw [h']
     have hwj : ‖w (a, some j)‖ ≤ 1 := (PiLp.norm_apply_le _ _).trans hw
-    have := norm_wirtingerDeriv_single_le (hfd a) j
+    have := (norm_wirtingerDeriv_apply_single_le _ z j).trans (hfd a)
     calc _ ≤ _ := norm_sub_le _ _
       _ ≤ 2 := by linarith
   obtain ⟨x, hxS, hxz, hxl, hv⟩ :=

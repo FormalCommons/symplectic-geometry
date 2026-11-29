@@ -92,8 +92,7 @@ theorem isOrientationPreservingAt_ofChart (he' : e ∈ IsManifold.maximalAtlas (
       e.symm ∘ fun w : ball ↦ c + (r / 2) • Complex.orthonormalBasisOneI.repr (w : ℂ) :=
     funext fun w ↦ ofChart_apply e hr hc he w
   have hy : c + (r / 2) • Complex.orthonormalBasisOneI.repr (z : ℂ) ∈ e.target :=
-    hc (Metric.ball_subset_ball (mul_div_cancel₀ r two_ne_zero).le
-        (add_smul_mem_ball_two_mul _ c (half_pos hr) z))
+    hc (add_half_smul_mem_ball _ c hr z)
   rw [hφ]
   exact IsOrientationPreservingAt.comp (g := e.symm)
     (f := fun w : ball ↦ c + (r / 2) • Complex.orthonormalBasisOneI.repr (w : ℂ))
