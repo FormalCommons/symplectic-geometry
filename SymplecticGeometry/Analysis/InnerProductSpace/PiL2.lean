@@ -54,6 +54,9 @@ basis is nonzero.
 * `Matrix.star_dotProduct_self`: `star z ⬝ᵥ z = ∑ᵢ ‖zᵢ‖²` for `z : ι → 𝕜`, Tau Ceti's
   `EuclideanSpace.star_dotProduct_self_eq_norm_sq` written for plain coordinate vectors.
 * `Matrix.re_star_dotProduct_self`: `Re (star z ⬝ᵥ z) = ∑ᵢ ‖zᵢ‖²` for `z : ι → ℂ`.
+* `EuclideanSpace.sum_conj_mul_self_eq_norm_sq`, `EuclideanSpace.sum_mul_conj_self_eq_norm_sq`:
+  `∑ᵢ conj zᵢ * zᵢ = ‖z‖²` in `ℂ`, and the same with the factors swapped, Tau Ceti's
+  `EuclideanSpace.star_dotProduct_self_eq_norm_sq` written as sums.
 * `EuclideanSpace.single_one_mem_sphere`: each standard basis vector has norm one.
 * `EuclideanSpace.norm_sq_sumEquivProd`: the squared norms of the two blocks of
   `sumEquivProd x` add up to `‖x‖²`.
@@ -160,6 +163,20 @@ theorem norm_sum_smul_le {𝕜 ι F : Type*} [RCLike 𝕜] [Fintype ι] [Seminor
   refine (norm_sum_le _ _).trans ?_
   simpa only [norm_smul] using
     Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (fun i ↦ ‖w i‖) fun i ↦ ‖a i‖
+
+open ComplexConjugate in
+/-- The sum of `conj (z i) * z i` over the coordinates of `z : EuclideanSpace ℂ ι` is `‖z‖²`,
+as a complex number. -/
+theorem sum_conj_mul_self_eq_norm_sq {ι : Type*} [Fintype ι] (z : EuclideanSpace ℂ ι) :
+    ∑ i, conj (z i) * z i = (‖z‖ : ℂ) ^ 2 := by
+  simpa [dotProduct] using star_dotProduct_self_eq_norm_sq z
+
+open ComplexConjugate in
+/-- The sum of `z i * conj (z i)` over the coordinates of `z : EuclideanSpace ℂ ι` is `‖z‖²`,
+as a complex number. -/
+theorem sum_mul_conj_self_eq_norm_sq {ι : Type*} [Fintype ι] (z : EuclideanSpace ℂ ι) :
+    ∑ i, z i * conj (z i) = (‖z‖ : ℂ) ^ 2 := by
+  simpa only [mul_comm] using sum_conj_mul_self_eq_norm_sq z
 
 /-- A standard basis vector of `EuclideanSpace 𝕜 ι` lies on the unit sphere. -/
 theorem single_one_mem_sphere {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι] (i : ι) :

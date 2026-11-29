@@ -6,11 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.MvPolynomial.Degrees
+import Mathlib.Algebra.MvPolynomial.CommRing
+import TauCeti.Algebra.MvPolynomial.Degrees
 
 /-!
 # Total degree of multivariate polynomials
 
-Two facts about the total degree of a multivariate polynomial.
+Some facts about the total degree of a multivariate polynomial.
 
 * `MvPolynomial.totalDegree_ne_zero_of_eval_eq_zero`: a nonzero polynomial that vanishes at some
   point has positive total degree. A polynomial of total degree zero is a constant `C r`, by
@@ -19,6 +21,9 @@ Two facts about the total degree of a multivariate polynomial.
   arbitrary ones, possibly in another semiring, does not raise the total degree.
 * `MvPolynomial.totalDegree_addMonoidAlgebra_map_le`: neither does mapping the coefficients along
   an additive monoid homomorphism.
+* `MvPolynomial.totalDegree_X_add_smul_X_le`, `MvPolynomial.totalDegree_X_sub_smul_X_le`: the
+  linear polynomials `X i + c • X j` and `X i - c • X j` have total degree at most one, by Tau
+  Ceti's `TauCeti.totalDegree_X_le`.
 -/
 
 public section
@@ -48,6 +53,18 @@ theorem totalDegree_addMonoidAlgebra_map_le {σ R S : Type*} [CommSemiring R] [C
   refine Finset.sup_mono fun d hd ↦ ?_
   simp only [mem_support_iff] at hd ⊢
   exact fun h ↦ hd (by simp [AddMonoidAlgebra.coeff_map, h])
+
+/-- The polynomial `X i + c • X j` has total degree at most one. -/
+theorem totalDegree_X_add_smul_X_le {σ R : Type*} [CommSemiring R] (i j : σ) (c : R) :
+    (X i + c • X j : MvPolynomial σ R).totalDegree ≤ 1 :=
+  (totalDegree_add _ _).trans <| max_le (TauCeti.totalDegree_X_le _)
+    ((totalDegree_smul_le _ _).trans (TauCeti.totalDegree_X_le _))
+
+/-- The polynomial `X i - c • X j` has total degree at most one. -/
+theorem totalDegree_X_sub_smul_X_le {σ R : Type*} [CommRing R] (i j : σ) (c : R) :
+    (X i - c • X j : MvPolynomial σ R).totalDegree ≤ 1 :=
+  (totalDegree_sub _ _).trans <| max_le (TauCeti.totalDegree_X_le _)
+    ((totalDegree_smul_le _ _).trans (TauCeti.totalDegree_X_le _))
 
 end MvPolynomial
 
