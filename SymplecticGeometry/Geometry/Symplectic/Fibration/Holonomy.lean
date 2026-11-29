@@ -15,6 +15,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import SymplecticGeometry.Analysis.Complex.Circle
+import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Period
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.CylinderVariation
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.SymplecticIsotopy
@@ -392,11 +393,11 @@ theorem exists_mem_hamiltonianGroup_parallelTransportIn_of_coordChange (hn : 1 �
     rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
     exact Trivialization.symm_eq_coordChange_of_eq_coordChange he₂ he
       (by rw [Diffeomorph.coe_toEquiv, hψe])
-  have hmem : ψ⁻¹ * φ * ψ ∈ SmoothForm.hamiltonianGroup σ := by
-    simpa using SmoothForm.mul_mul_inv_mem_hamiltonianGroup (inv_mem hψ) hφ
-  refine ⟨ψ⁻¹ * φ * ψ, hmem, funext fun v ↦ ?_⟩
-  rw [hD.parallelTransportIn_coordChange hn hf hfp hγ he he₂ (hγ₁ ▸ he) v, Diffeomorph.coe_mul,
-    Diffeomorph.coe_mul, comp_apply, comp_apply, hψi, hφe, hψe, hγ₁]
+  -- Transport read in `e₂` is transport read in `e`, conjugated by `ψ`.
+  refine (SmoothForm.exists_mem_hamiltonianGroup_coe_eq_iff_of_comp_eq (inv_mem hψ)
+    (funext fun v ↦ ?_)).1 ⟨φ, hφ, hφe⟩
+  rw [comp_apply, comp_apply, hD.parallelTransportIn_coordChange hn hf hfp hγ he he₂ (hγ₁ ▸ he),
+    hγ₁, ← hψi, ← hψe, Diffeomorph.coe_inv, ψ.apply_symm_apply]
 
 /-- **One chart per loop suffices.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a
 proper map `proj` with a smooth atlas `A` whose coordinate changes preserve `σ`. Then `D` has

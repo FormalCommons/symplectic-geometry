@@ -74,6 +74,9 @@ also shows that a diffeotopy has a Hamiltonian as soon as every `ι_{X_t} σ` is
   preserve the two-form. It composes Tau Ceti's
   `TauCeti.SmoothForm.hamiltonianGroup_le_isotopyStabilizer` and
   `TauCeti.SmoothForm.isotopyStabilizer_le_diffeomorphStabilizer`.
+* `TauCeti.SmoothForm.exists_mem_hamiltonianGroup_coe_eq_iff_of_comp_eq`: if `T' ∘ P = P ∘ T` for
+  a diffeomorphism `P` preserving `σ`, then `T` is a Hamiltonian diffeomorphism exactly when `T'`
+  is.
 * `TauCeti.Diffeotopy.flux_congr`: equal diffeotopies have equal fluxes, whatever proofs that
   their final maps preserve the closed form are given.
 
@@ -361,6 +364,27 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 theorem hamiltonianGroup_le_diffeomorphStabilizer :
     hamiltonianGroup σ ≤ diffeomorphStabilizer σ := fun _ hφ ↦
   isotopyStabilizer_le_diffeomorphStabilizer (hamiltonianGroup_le_isotopyStabilizer hφ)
+
+open Function in
+/-- **Hamiltonian maps under conjugation.** Let `P` be a diffeomorphism of `M` that preserves a
+two-form `σ`, and `T T' : M → M` maps with `T' ∘ P = P ∘ T`. Then `T` is a Hamiltonian
+diffeomorphism of `σ` exactly when `T'` is: if `T = φ`, then `T' = P * φ * P⁻¹`, and if
+`T' = φ'`, then `T = P⁻¹ * φ' * P`. -/
+theorem exists_mem_hamiltonianGroup_coe_eq_iff_of_comp_eq {P : M ≃ₘ⟮J, J⟯ M}
+    (hP : P ∈ diffeomorphStabilizer σ) {T T' : M → M} (h : T' ∘ P = P ∘ T) :
+    (∃ φ ∈ hamiltonianGroup σ, ⇑φ = T) ↔ ∃ φ ∈ hamiltonianGroup σ, ⇑φ = T' := by
+  -- One direction, for any `P` preserving `σ`; the other is the case of `P⁻¹`.
+  have key : ∀ {P : M ≃ₘ⟮J, J⟯ M}, P ∈ diffeomorphStabilizer σ → ∀ {T T' : M → M},
+      T' ∘ P = P ∘ T → (∃ φ ∈ hamiltonianGroup σ, ⇑φ = T) →
+        ∃ φ ∈ hamiltonianGroup σ, ⇑φ = T' := by
+    rintro P hP T T' h ⟨φ, hφ, rfl⟩
+    refine ⟨P * φ * P⁻¹, mul_mul_inv_mem_hamiltonianGroup hP hφ, funext fun u ↦ ?_⟩
+    rw [Diffeomorph.coe_mul, Diffeomorph.coe_mul, comp_apply, comp_apply,
+      ← comp_apply (f := P) (g := φ), ← h, comp_apply, Diffeomorph.coe_inv, P.apply_symm_apply]
+  refine ⟨key hP h, key (inv_mem hP) (funext fun u ↦ ?_)⟩
+  have hu := congrFun h (P.symm u)
+  rw [comp_apply, comp_apply, P.apply_symm_apply] at hu
+  rw [comp_apply, comp_apply, Diffeomorph.coe_inv, hu, P.symm_apply_apply]
 
 end TauCeti.SmoothForm
 
