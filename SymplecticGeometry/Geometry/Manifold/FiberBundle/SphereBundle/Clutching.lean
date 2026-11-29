@@ -669,9 +669,6 @@ theorem CoordinateDisc.exists_contMDiffOn_homotopy_mul_rotationLoop {S : Type}
   have hend₁ (x : S) (t : ℝ) (ht : 1 ≤ t) : h₁ t x = h₁ 1 x := congrFun (h₁hi t (by linarith)) x
   have hend₂ {x : S} (hx : x ∈ A) (t : ℝ) (ht : t ≤ 0) : h₂ (s t) (φ.angle x) = h₁ 1 x := by
     rw [hs0 (by linarith), h₂0, hγA x hx]
-  have hAo : IsOpen A := φ.isOpenEmbedding.isOpenMap _
-    ((isOpen_lt continuous_const continuous_subtypeVal.norm).inter
-      (isOpen_lt continuous_subtypeVal.norm continuous_const))
   have hAθ : A ⊆ {x ∈ range φ | φ.coord x ≠ 0} := by
     rintro _ ⟨z, hz, rfl⟩
     exact ⟨mem_range_self z, by
@@ -698,7 +695,7 @@ theorem CoordinateDisc.exists_contMDiffOn_homotopy_mul_rotationLoop {S : Type}
           fun p (hp : p ∈ univ ×ˢ (A ×ˢ univ)) ↦ hp.2.1)).prodMk
         (contMDiff_snd.comp contMDiff_snd).contMDiffOn)
     have hc := ContMDiffOn.curveConcat (H₁ := fun t (q : S × OnePoint ℂ) ↦ j (h₁ t q.1) q.2)
-      (H₂ := fun t q ↦ j (h₂ (s t) (φ.angle q.1)) q.2) (hAo.prod isOpen_univ) hF₁ hF₂
+      (H₂ := fun t q ↦ j (h₂ (s t) (φ.angle q.1)) q.2) hF₁ hF₂
       (fun q _ t ht ↦ by rw [hend₁ q.1 t ht]) fun q hq t ht ↦ by rw [hend₂ hq.1 t ht]
     refine (hc.comp ((contMDiff_fst.comp contMDiff_fst).prodMk
       ((contMDiff_snd.comp contMDiff_fst).prodMk contMDiff_snd)).contMDiffOn
