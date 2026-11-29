@@ -30,17 +30,16 @@ The conjugate derivatives are computed through Tau Ceti's
 `TauCeti.wirtingerDeriv_conjWirtingerDeriv_comm`: `\bar∂` commutes with `∂` on `C²` maps, so on
 the coordinate vectors the conjugate derivatives of `∂ᵢh` and `∂ⱼ∂ᵢh` are first and second
 Wirtinger derivatives of the functions `y ↦ \bar∂h(y) eₖ`, which their `2`-jets bound. For the
-inverse, `TauCeti.conjWirtingerDeriv_inv_apply` gives `\bar∂(h⁻¹) = -\bar∂h / h²`.
+inverse, `TauCeti.norm_conjWirtingerDeriv_inv_le` bounds `\bar∂(h⁻¹)` by `‖h⁻¹‖² ‖\bar∂h‖`.
 
 ## Main results
 
-* `SymplecticGeometry.norm_conjWirtingerDeriv_inv_le`,
-  `SymplecticGeometry.norm_conjWirtingerDeriv_wirtingerDeriv_apply_le`,
+* `SymplecticGeometry.norm_conjWirtingerDeriv_wirtingerDeriv_apply_le`,
   `SymplecticGeometry.norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le`: at a point,
-  the conjugate Wirtinger derivatives of `h⁻¹`, of `y ↦ ∂g(y) u` and of `y ↦ ∂(∂g(·) u)(y) v`
-  are bounded by the values, the first and the second derivatives there of the functions
-  `y ↦ \bar∂h(y) eₖ` or `y ↦ \bar∂g(y) eₖ`. The operator norm is bounded through the values on
-  the coordinate vectors by `ContinuousLinearMap.opNorm_le_sum_norm_apply_single`.
+  the conjugate Wirtinger derivatives of `y ↦ ∂g(y) u` and of `y ↦ ∂(∂g(·) u)(y) v` are bounded
+  by the first and the second derivatives there of the functions `y ↦ \bar∂g(y) eₖ`. The
+  operator norm is bounded through the values on the coordinate vectors by
+  `ContinuousLinearMap.opNorm_le_sum_norm_apply_single`.
 * `SymplecticGeometry.exists_norm_conjWirtingerDeriv_inv_le`,
   `SymplecticGeometry.exists_norm_conjWirtingerDeriv_wirtingerDeriv_apply_le`,
   `SymplecticGeometry.exists_norm_conjWirtingerDeriv_wirtingerDeriv_wirtingerDeriv_apply_le`: the
@@ -63,27 +62,6 @@ variable {σ : Type*} [Fintype σ] [DecidableEq σ]
 section Pointwise
 
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W] {z : EuclideanSpace ℂ σ} {ε : ℝ}
-
-/-- **The conjugate Wirtinger derivative of an inverse.** If `h` is real differentiable at `z`
-with `A⁻¹ ≤ ‖h z‖` for some `0 < A`, and `‖\bar∂h(z) eₖ‖ ≤ ε` on each coordinate vector `eₖ`,
-then `\bar∂(h⁻¹)(z)` has norm at most `card σ * A² * ε`. -/
-theorem norm_conjWirtingerDeriv_inv_le {h : EuclideanSpace ℂ σ → ℂ} {A : ℝ}
-    (hh : DifferentiableAt ℝ h z) (hA : 0 < A) (hz : A⁻¹ ≤ ‖h z‖)
-    (hb : ∀ k, ‖conjWirtingerDeriv h z (EuclideanSpace.single k 1)‖ ≤ ε) :
-    ‖conjWirtingerDeriv (fun y ↦ (h y)⁻¹) z‖ ≤ Fintype.card σ * A ^ 2 * ε := by
-  have hne : h z ≠ 0 := norm_pos_iff.1 ((inv_pos.2 hA).trans_le hz)
-  have hinv : ‖(h z)⁻¹‖ ≤ A := by
-    rw [norm_inv]
-    exact inv_le_of_inv_le₀ hA hz
-  refine (ContinuousLinearMap.opNorm_le_sum_norm_apply_single _).trans ?_
-  calc ∑ k, ‖conjWirtingerDeriv (fun y ↦ (h y)⁻¹) z (EuclideanSpace.single k 1)‖
-      ≤ ∑ _k : σ, A ^ 2 * ε := Finset.sum_le_sum fun k _ ↦ by
-        rw [conjWirtingerDeriv_inv_apply hh hne, norm_div, norm_neg, norm_pow, div_eq_mul_inv,
-          ← inv_pow, ← norm_inv, mul_comm]
-        exact mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hinv 2) (hb k) (norm_nonneg _)
-          (by positivity)
-    _ = Fintype.card σ * A ^ 2 * ε := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_assoc]
 
 /-- **The conjugate Wirtinger derivative of a Wirtinger derivative.** For `g` real `C²` at `z`,
 if the derivatives at `z` of the functions `y ↦ \bar∂g(y) eₖ` have norm at most `ε`, then the
@@ -175,10 +153,15 @@ theorem exists_norm_conjWirtingerDeriv_inv_le (hA : 1 ≤ A) :
             ((norm_fderiv_le_jetNormAt (by norm_num) h z).trans hJ) (norm_nonneg _)
             (by positivity)
       _ = A ^ 3 := by ring
-  · refine (norm_conjWirtingerDeriv_inv_le hd hA₀ hL fun k ↦
-      (norm_le_jetNormAt 2 _ z).trans (hb z hz k)).trans ?_
-    gcongr
-    nlinarith
+  · have hc : ‖conjWirtingerDeriv h z‖ ≤ Fintype.card σ * ε := by
+      refine (ContinuousLinearMap.opNorm_le_sum_norm_apply_single _).trans ?_
+      simpa using Finset.sum_le_card_nsmul Finset.univ _ ε fun k _ ↦
+        (norm_le_jetNormAt 2 _ z).trans (hb z hz k)
+    calc ‖conjWirtingerDeriv (fun y ↦ (h y)⁻¹) z‖
+        ≤ ‖(h z)⁻¹‖ ^ 2 * ‖conjWirtingerDeriv h z‖ := norm_conjWirtingerDeriv_inv_le hd hne
+      _ ≤ A ^ 2 * (Fintype.card σ * ε) := by gcongr
+      _ ≤ A ^ 3 * ((Fintype.card σ + 1) * ε) := by gcongr; linarith
+      _ = (Fintype.card σ + 1) * A ^ 3 * ε := by ring
 
 /-- **Approximate holomorphy of `∂ᵢh`.** For every `A` there is a constant `C`, depending only on
 `A` and `σ`, such that the following holds for every `h` and every `0 ≤ ε`. If on the unit ball

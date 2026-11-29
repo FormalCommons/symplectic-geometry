@@ -9,11 +9,11 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Tactic.LinearCombination
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
@@ -43,6 +43,7 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   Ceti's product rule `TauCeti.wirtingerDeriv_smul_apply`.
 * `TauCeti.conjWirtingerDeriv_inv_apply`, `TauCeti.conjWirtingerDeriv_div_apply`: the same rules
   for `\bar∂`, from `TauCeti.conjWirtingerDeriv_comp` and `TauCeti.conjWirtingerDeriv_smul_apply`.
+* `TauCeti.norm_conjWirtingerDeriv_inv_le`: so `‖\bar∂(h⁻¹)(x)‖ ≤ ‖(h x)⁻¹‖² ‖\bar∂h(x)‖`.
 * `TauCeti.proj_comp_conjWirtingerDeriv`, `TauCeti.proj_comp_wirtingerDeriv`: for a map `F` into
   `EuclideanSpace ℂ ι`, coordinate `i` of `\bar∂F` (of `∂F`) is `\bar∂` (`∂`) of the coordinate
   function `fun y ↦ F y i`.
@@ -86,8 +87,8 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   `TauCeti.norm_wirtingerDeriv_apply_sub_le`.
 * `ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le`: for `g` real `C^(k+1)` at `x`, the
   `k`-th derivative of `y ↦ ∂g(y) u` at `x` is bounded by `‖D^(k+1)g(x)‖ ‖u‖`, since that map is
-  `Dg` followed by `Ψ ↦ Ψ.complexLinearPart u`, through Mathlib's
-  `ContinuousLinearMap.norm_iteratedFDeriv_comp_left`.
+  `Dg` followed by `Ψ ↦ Ψ.complexLinearPart u`, through
+  `ContinuousLinearMap.norm_iteratedFDeriv_comp_left_le_of_forall_norm_le`.
 * `TauCeti.fderiv_complexAntilinearPartL_fderiv`,
   `TauCeti.norm_fderiv_complexAntilinearPartL_fderiv`: at every point, the derivative of
   `y ↦ complexAntilinearPartL (Dg(y))`, a map into the real-linear operators, is that of `\bar∂g`
@@ -161,6 +162,17 @@ theorem conjWirtingerDeriv_inv_apply {h : V → ℂ} {x : V} (hh : Differentiabl
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.toSpanSingleton_apply,
     smul_eq_mul]
   ring
+
+/-- For a complex-valued `h` that is real differentiable at `x` with `h x ≠ 0`, the conjugate
+Wirtinger derivative of `h⁻¹` at `x` has norm at most `‖(h x)⁻¹‖ ^ 2 * ‖\bar∂h(x)‖`. -/
+theorem norm_conjWirtingerDeriv_inv_le {h : V → ℂ} {x : V} (hh : DifferentiableAt ℝ h x)
+    (hx : h x ≠ 0) :
+    ‖conjWirtingerDeriv (fun y ↦ (h y)⁻¹) x‖ ≤ ‖(h x)⁻¹‖ ^ 2 * ‖conjWirtingerDeriv h x‖ := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+  rw [conjWirtingerDeriv_inv_apply hh hx, norm_div, norm_neg, norm_pow, div_eq_mul_inv,
+    ← inv_pow, ← norm_inv, mul_comm, mul_assoc]
+  gcongr
+  exact ContinuousLinearMap.le_opNorm _ _
 
 /-- **The quotient rule for the conjugate Wirtinger derivative**:
 `\bar∂(f / h) = (\bar∂f h - f \bar∂h) / h²` at a point where the complex-valued `f` and `h` are
@@ -438,13 +450,13 @@ theorem _root_.ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le {x : V} {k
     ‖u‖ fun Ψ ↦ by
       simpa only [LinearMap.coe_mk, AddHom.coe_mk, mul_comm ‖u‖] using
         Ψ.norm_complexLinearPart_apply_le u
-  have hL : ‖L‖ ≤ ‖u‖ := LinearMap.mkContinuous_norm_le _ (norm_nonneg u) _
   have h : (fun y ↦ wirtingerDeriv g y u) = L ∘ fderiv ℝ g := by
     funext y
     simp [L, wirtingerDeriv_eq_complexLinearPart]
   rw [h, ← norm_iteratedFDeriv_fderiv, mul_comm]
-  exact (L.norm_iteratedFDeriv_comp_left (hg.fderiv_right (by norm_cast)) le_rfl).trans
-    (by gcongr)
+  exact L.norm_iteratedFDeriv_comp_left_le_of_forall_norm_le (norm_nonneg u)
+    (fun Ψ ↦ by simpa [L, mul_comm] using Ψ.norm_complexLinearPart_apply_le u)
+    (hg.fderiv_right (by norm_cast)) le_rfl
 
 /-- For `g` real `C²` at `x` and at `y`, the derivatives of `z ↦ ∂g(z) u` at `x` and `y` differ
 by at most `‖D²g(x) - D²g(y)‖ ‖u‖`. -/
