@@ -73,6 +73,7 @@ construction follows that of Tau Ceti's `TauCeti.kerDelBarZeroEquiv`, which iden
 * `TauCeti.SmoothForm.bilinFormAt_mpullback`: the bilinear form of `f^* β` at `x` is that of `β`
   at `f x` composed with `d_x f` on both sides.
 * `TauCeti.SmoothForm.funSMulₗ_add`, `TauCeti.SmoothForm.funSMulₗ_smul`,
+  `TauCeti.SmoothForm.funSMulₗ_neg`, `TauCeti.SmoothForm.funSMulₗ_sub`,
   `TauCeti.SmoothForm.funSMulₗ_const`, `TauCeti.SmoothForm.funSMulₗ_one`,
   `TauCeti.SmoothForm.mpullback_funSMulₗ`.
 * `TauCeti.SmoothForm.mextDerivₗ_ofFunction_comp_of_hasDerivAt`: `d (g ∘ f) = (g' ∘ f) df`.
@@ -224,6 +225,22 @@ theorem funSMulₗ_smul (c : ℝ) (f : C^∞⟮I, M; ℝ⟯) (φ : SmoothForm I 
     funSMulₗ (c • f) φ = c • funSMulₗ f φ := by
   ext1
   simp [mul_smul]
+
+/-- Multiplication of smooth forms by smooth functions takes the negative of a function to the
+negative of the form. -/
+@[simp]
+theorem funSMulₗ_neg (f : C^∞⟮I, M; ℝ⟯) (φ : SmoothForm I M F k) :
+    funSMulₗ (-f) φ = -funSMulₗ f φ := by
+  ext1
+  simp [neg_smul]
+
+/-- Multiplication of smooth forms by smooth functions takes a difference of functions to the
+difference of the forms. -/
+@[simp]
+theorem funSMulₗ_sub (f g : C^∞⟮I, M; ℝ⟯) (φ : SmoothForm I M F k) :
+    funSMulₗ (f - g) φ = funSMulₗ f φ - funSMulₗ g φ := by
+  ext1
+  simp [sub_smul]
 
 /-- Multiplying a smooth form by the zero function gives the zero form. -/
 @[simp]
