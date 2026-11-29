@@ -4022,7 +4022,7 @@ frame at `x`. The predicate is open under perturbations small in `C²`:
 `1`-jet at `0` of `D.delReading k x t` is at most a constant times the
 `2`-jet of the reading of `t` there, and the inverse of the right
 inverse norm moves by at most the norm of the change of the derivative.
-With it, `IsUniformlyTransverseDel.add_of_jetNorm_le`, the counterpart
+With it, `exists_isUniformlyTransverseDel_add_of_jetNorm_le`, the counterpart
 of `IsUniformlyTransverse.add_of_jetNorm_le`.
 
 **Changes of chart.** The local estimate of 25g holds at the points `z`

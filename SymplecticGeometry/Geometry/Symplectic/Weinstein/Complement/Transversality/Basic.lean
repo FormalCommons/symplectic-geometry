@@ -87,7 +87,7 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   is `1`-Lipschitz (`ContinuousLinearMap.abs_inv_rightInverseNorm_add_sub_le`). The proof follows
   `SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`.
   So the predicate survives perturbations small in `C²`:
-  `SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseDel.add_of_jetNorm_le`.
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverseDel_add_of_jetNorm_le`.
 
 ## References
 
@@ -558,7 +558,7 @@ uniformly transverse in the sense of `∂` with constant `η` and, for `k` large
 readings of `s k` and `t k` in the chart centred at `x` are `C²` at `0` and the `2`-jet norm
 `D.jetNorm k 2 (t k) x` is at most `ε`, the sum `s + t` is uniformly transverse in the sense of
 `∂` with constant `η - C * ε`. -/
-theorem IsUniformlyTransverseDel.add_of_jetNorm_le [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
+theorem exists_isUniformlyTransverseDel_add_of_jetNorm_le [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {η ε : ℝ} {s t : ∀ k : ℕ, Π y, PowerBundle P k y},
       D.IsUniformlyTransverseDel η s →
       (∀ᶠ k in Filter.atTop, ∀ x : M, ContDiffAt ℝ 2 (D.reading k x (s k)) 0) →
