@@ -29,8 +29,7 @@ This is the metric core of Kantorovich's theorem on Newton's method in the criti
 * `SymplecticGeometry.exists_isFixedPt_mem_closedBall_of_two_mul_mul_dist_le`: existence, in a
   complete space.
 * `Function.IsFixedPt.eq_of_two_mul_mul_dist_le`: uniqueness in `closedBall a ρ`.
-* `SymplecticGeometry.lipschitzOnWith_one_of_two_mul_mul_dist_le`: such a map is `1`-Lipschitz
-  on `closedBall a ρ`.
+* `LipschitzOnWith.of_two_mul_mul_dist_le`: such a map is `1`-Lipschitz on `closedBall a ρ`.
 
 ## Implementation notes
 
@@ -58,6 +57,23 @@ open Metric Set Function Filter
 open scoped Topology
 
 variable {X : Type*} [MetricSpace X]
+
+/-- A self-map `g` of a metric space with `2 ρ d(g x, g y) ≤ (d(x, a) + d(y, a)) d(x, y)` for
+`x`, `y` in `closedBall a ρ` is `1`-Lipschitz on `closedBall a ρ`. -/
+protected theorem LipschitzOnWith.of_two_mul_mul_dist_le {g : X → X} {a : X} {ρ : ℝ}
+    (hg : ∀ x ∈ closedBall a ρ, ∀ y ∈ closedBall a ρ,
+      2 * ρ * dist (g x) (g y) ≤ (dist x a + dist y a) * dist x y) :
+    LipschitzOnWith 1 g (closedBall a ρ) := by
+  refine LipschitzOnWith.mk_one fun x hx y hy ↦ ?_
+  have hxa := mem_closedBall.1 hx
+  have hya := mem_closedBall.1 hy
+  rcases (dist_nonneg.trans hxa).eq_or_lt with rfl | hρ
+  · rw [dist_le_zero.1 hxa, dist_le_zero.1 hya]
+    simp
+  have h := hg x hx y hy
+  have : 2 * ρ * dist (g x) (g y) ≤ 2 * ρ * dist x y := by
+    nlinarith [dist_nonneg (x := x) (y := y)]
+  exact le_of_mul_le_mul_left this (by positivity)
 
 namespace SymplecticGeometry
 
@@ -187,23 +203,6 @@ private lemma dist_iterate_le_majorant {g : X → X} {a : X} {ρ : ℝ}
     rw [hdiff, le_div_iff₀ (by positivity), mul_comm]
     exact hd
 
-/-- A self-map `g` of a metric space with `2 ρ d(g x, g y) ≤ (d(x, a) + d(y, a)) d(x, y)` for
-`x`, `y` in `closedBall a ρ` is `1`-Lipschitz on `closedBall a ρ`. -/
-theorem lipschitzOnWith_one_of_two_mul_mul_dist_le {g : X → X} {a : X} {ρ : ℝ}
-    (hg : ∀ x ∈ closedBall a ρ, ∀ y ∈ closedBall a ρ,
-      2 * ρ * dist (g x) (g y) ≤ (dist x a + dist y a) * dist x y) :
-    LipschitzOnWith 1 g (closedBall a ρ) := by
-  refine LipschitzOnWith.mk_one fun x hx y hy ↦ ?_
-  have hxa := mem_closedBall.1 hx
-  have hya := mem_closedBall.1 hy
-  rcases (dist_nonneg.trans hxa).eq_or_lt with rfl | hρ
-  · rw [dist_le_zero.1 hxa, dist_le_zero.1 hya]
-    simp
-  have h := hg x hx y hy
-  have : 2 * ρ * dist (g x) (g y) ≤ 2 * ρ * dist x y := by
-    nlinarith [dist_nonneg (x := x) (y := y)]
-  exact le_of_mul_le_mul_left this (by positivity)
-
 /-- Let `g` be a self-map of a complete metric space such that
 `2 ρ d(g x, g y) ≤ (d(x, a) + d(y, a)) d(x, y)` for `x`, `y` in `closedBall a ρ`, and
 `2 d(g a, a) ≤ ρ`. Then `g` has a fixed point in `closedBall a (2 d(g a, a))`. -/
@@ -234,7 +233,7 @@ theorem exists_isFixedPt_mem_closedBall_of_two_mul_mul_dist_le [CompleteSpace X]
   have hsub : closedBall a (2 * η) ⊆ closedBall a ρ := closedBall_subset_closedBall hga
   refine ⟨z, hzK, tendsto_nhds_unique ?_ (hz.comp (tendsto_add_atTop_nat 1))⟩
   -- `g` is continuous on `closedBall a ρ`, so `g (g^[k] a)` tends to `g z`.
-  have hcont := ((lipschitzOnWith_one_of_two_mul_mul_dist_le hg).continuousOn z (hsub hzK)).tendsto
+  have hcont := ((LipschitzOnWith.of_two_mul_mul_dist_le hg).continuousOn z (hsub hzK)).tendsto
   have hmem : Tendsto (fun k ↦ g^[k] a) atTop (𝓝[closedBall a ρ] z) :=
     tendsto_nhdsWithin_iff.2
       ⟨hz, Eventually.of_forall fun k ↦ hsub (mem_closedBall.2 ((hx k).1.trans (ht k).2))⟩
