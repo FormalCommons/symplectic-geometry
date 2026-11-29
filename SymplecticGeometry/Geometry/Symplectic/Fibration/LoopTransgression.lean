@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivialization
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.HomotopyOperator
 public import TauCeti.Geometry.Manifold.DeRham.Basic
+public import TauCeti.Geometry.Manifold.DeRham.HomologyPeriod
+public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 
 /-!
 # The loop transgression of a symplectic trivialization along a loop
@@ -48,6 +50,14 @@ forms `dβ` to exact forms, `T (dβ) = -d (h (Ψ^* β))`. So `T` induces a linea
   (`IsSymplecticTrivializationAlong.transgressionForm_mextDeriv_mem_exactForms`).
 * `IsSymplecticTrivializationAlong.loopTransgression_mk`: the loop transgression sends the class
   of a closed form to the class of its transgression form.
+* `IsSymplecticTrivializationAlong.homologyPeriod_loopTransgression`: the period of the loop
+  transgression of `[τ]` on the class of a `C¹` loop `δ` of `F` is minus the integral of `τ` over
+  the torus `(s, t) ↦ Φ (t, δ s)`, with the coordinates in the order `(s, t)` of
+  `TauCeti.rectangleIntegral`.
+
+The last result follows the proofs of `TauCeti.Diffeotopy.pathIntegral_fluxForm` and
+`TauCeti.Diffeotopy.homologyPeriodHom_fluxForm_loopClass`: it integrates the homotopy operator
+along the loop with `TauCeti.pathIntegral_homotopyOperator`.
 
 ## References
 
@@ -59,7 +69,7 @@ forms `dβ` to exact forms, `T (dβ) = -d (h (Ψ^* β))`. So `T` induces a linea
 
 public noncomputable section
 
-open Set
+open Set TauCeti.HurewiczOne TauCeti.TopCat
 open scoped Manifold ContDiff
 
 namespace TauCeti
@@ -187,6 +197,55 @@ theorem loopTransgression_mk (τ : closedForms IM M 2) :
   rw [loopTransgression, LinearMap.equivOfSurjective_apply, transgressionClass,
     LinearMap.comp_apply]
   exact congrArg _ (Subtype.ext (LinearMap.coe_restrict_apply _ τ))
+
+end IsSymplecticTrivializationAlong
+
+/-! ### Periods of the loop transgression -/
+
+namespace IsSymplecticTrivializationAlong
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
+  {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF}
+  {F : Type} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
+  {proj : M → B} {A : Atlas F proj} {σ : SmoothTwoForm IF F} {γ : ℝ → B} {Φ : ℝ × F → M}
+  (hΦ : A.IsSymplecticTrivializationAlong IM σ γ Φ)
+
+/-- **The periods of the loop transgression are integrals over tori.** Let `τ` be a closed
+two-form on `M`, and let `c` be a `C¹` curve of `F` which, on `[0, 1]`, is the loop `δ` at `x`.
+The period (`TauCeti.deRhamCohomology.homologyPeriod`) of the loop transgression of the class of
+`τ` on the class of `δ` in `H₁(F; ℤ)` is minus the integral of `τ` over the torus
+`(s, t) ↦ Φ (t, c s)`, `(s, t) ∈ [0, 1] × [0, 1]`. The coordinates are in the order `(s, t)` of
+`TauCeti.rectangleIntegral`, the loop parameter first; this order gives the sign. -/
+theorem homologyPeriod_loopTransgression (τ : closedForms IM M 2) {c : ℝ → F}
+    (hc : ContMDiff 𝓘(ℝ) IF 1 c) {x : F} {δ : Path x x} (hδ : ∀ t : unitInterval, δ t = c t) :
+    deRhamCohomology.homologyPeriod (hΦ.loopTransgression (deRhamCohomology.mk IM 2 τ))
+        (H₁AddEquivHomology ℤ (.of F) (loopClass ℤ (X := .of F) δ)) =
+      -rectangleIntegral τ.val.val (fun p ↦ Φ (p.2, c p.1)) (0, 0) (1, 1) := by
+  have hT := hΦ.transgressionForm_mem_closedForms τ.property
+  have hβ := (SmoothForm.mpullback _ hΦ.contMDiff_cylinder τ.val).isSmoothForm
+  rw [SmoothForm.coe_mpullback] at hβ
+  -- On the open square, the curve and the interval coordinate are both differentiable.
+  have hu : ∀ z ∈ uIoo (0 : ℝ) 1 ×ˢ uIoo (0 : ℝ) 1, MDifferentiableAt 𝓘(ℝ, ℝ × ℝ)
+      (IF.prod (𝓡∂ 1)) (fun p ↦ (c p.1, projIcc 0 1 zero_le_one p.2)) z := fun z hz ↦
+    (hasMFDerivAt_prodMk_projIcc (hc.mdifferentiableAt one_ne_zero (x := z.1))
+      (uIoo_of_le (zero_le_one (α := ℝ)) ▸ hz.2)).mdifferentiableAt
+  rw [loopTransgression_mk, deRhamCohomology.homologyPeriod_mk, homologyPeriodHom_loopClass,
+    pathClassIntegral_mk_eq_pathIntegral ((hΦ.transgressionForm τ).isSmoothForm.of_le (by simp))
+      ((mem_closedForms IF _).mp hT) hc hδ,
+    coe_transgressionForm, pathIntegral_homotopyOperator (hβ.of_le (by simp))
+      fun s _ ↦ hc.mdifferentiableAt one_ne_zero,
+    rectangleIntegral_mpullback τ.val.val
+      (fun _ _ ↦ hΦ.contMDiff_cylinder.mdifferentiableAt (by simp)) hu]
+  -- On the closed square the clamped time is the time itself.
+  refine congrArg Neg.neg (rectangleIntegral_congr fun p hp ↦ ?_)
+  rw [uIcc_of_le zero_le_one] at hp
+  simp only [Function.comp_apply, projIcc_of_mem _ hp.2]
 
 end IsSymplecticTrivializationAlong
 
