@@ -38,6 +38,11 @@ hypothesis on the function. It is the form for subtraction of Tau Ceti's
 `z` in the direction `w`, for a map `f` on a normed space and a map `g` differentiable at `f z`,
 then `df_z w` lies in the kernel of `dg_(f z)`. It combines Tau Ceti's
 `TauCeti.mfderiv_apply_eq_zero_of_const_line`, applied to `g ∘ f`, with the chain rule.
+
+`mul_mvfderiv_sub_mul_mvfderiv_comp_of_rotation` says that if a map `g` rotates two scalar
+functions `a`, `b` by constant coefficients `c`, `s` with `c ^ 2 + s ^ 2 = 1`, then the one-form
+`a db - b da` is invariant under `g`. It follows from the chain rule `mvfderiv_comp_apply` and
+Tau Ceti's `TauCeti.mvfderiv_const_smul_field` for constant multiples.
 -/
 
 public section
@@ -137,6 +142,54 @@ theorem mfderiv_apply_mem_ker_of_const_line {f : V → M} {g : M → M'} {z w : 
     (TauCeti.mfderiv_apply_eq_zero_of_const_line (f := g ∘ f) hconst)
 
 end ConstLine
+
+section Rotation
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- Let `g : M → M` be differentiable at `x`, and let `a`, `b` be scalar functions such that
+`a ∘ g = c a - s b` and `b ∘ g = c b + s a` for constants with `c ^ 2 + s ^ 2 = 1`, so that `g`
+rotates `(a, b)`. If `a` and `b` are differentiable at `g x`, then the one-form
+`a db - b da` at `g x`, applied to the image of `v` under the differential of `g`, equals its
+value at `x` on `v`. -/
+theorem mul_mvfderiv_sub_mul_mvfderiv_comp_of_rotation {g : M → M} {a b : M → 𝕜} {x : M}
+    {c s : 𝕜} (hcs : c ^ 2 + s ^ 2 = 1) (hg : MDifferentiableAt I I g x)
+    (ha' : MDifferentiableAt I 𝓘(𝕜) a (g x)) (hb' : MDifferentiableAt I 𝓘(𝕜) b (g x))
+    (hag : ∀ y, a (g y) = c * a y - s * b y) (hbg : ∀ y, b (g y) = c * b y + s * a y)
+    (v : TangentSpace I x) :
+    a (g x) * mvfderiv I b (g x) (mfderiv I I g x v) -
+        b (g x) * mvfderiv I a (g x) (mfderiv I I g x v) =
+      a x * mvfderiv I b x v - b x * mvfderiv I a x v := by
+  -- Inverting the rotation writes `a` and `b` through `a ∘ g` and `b ∘ g`, which are
+  -- differentiable at `x`.
+  have ha : MDifferentiableAt I 𝓘(𝕜) a x := by
+    have : a = fun y ↦ c * a (g y) + s * b (g y) := funext fun y ↦ by
+      rw [hag, hbg]; linear_combination (-a y) * hcs
+    rw [this]
+    exact (mdifferentiableAt_const.mul (ha'.comp x hg)).add
+      (mdifferentiableAt_const.mul (hb'.comp x hg))
+  have hb : MDifferentiableAt I 𝓘(𝕜) b x := by
+    have : b = fun y ↦ c * b (g y) - s * a (g y) := funext fun y ↦ by
+      rw [hag, hbg]; linear_combination (-b y) * hcs
+    rw [this]
+    exact (mdifferentiableAt_const.mul (hb'.comp x hg)).sub
+      (mdifferentiableAt_const.mul (ha'.comp x hg))
+  -- The chain rule along `g`, for a function whose composite with `g` is `r d + t e`.
+  have hchain {f d e : M → 𝕜} {r t : 𝕜} (hf : MDifferentiableAt I 𝓘(𝕜) f (g x))
+      (hd : MDifferentiableAt I 𝓘(𝕜) d x) (he : MDifferentiableAt I 𝓘(𝕜) e x)
+      (hfg : ∀ y, f (g y) = r * d y + t * e y) :
+      mvfderiv I f (g x) (mfderiv I I g x v) = r * mvfderiv I d x v + t * mvfderiv I e x v := by
+    have hfg' : f ∘ g = r • d + t • e := funext hfg
+    rw [← mvfderiv_comp_apply x hf hg, hfg', mvfderiv_add (hd.const_smul r) (he.const_smul t)]
+    simp only [TauCeti.mvfderiv_const_smul_field, add_apply, smul_apply, smul_eq_mul]
+  rw [hchain ha' ha hb (r := c) (t := -s) fun y ↦ by rw [hag]; ring, hchain hb' hb ha hbg,
+    hag, hbg]
+  linear_combination (a x * mvfderiv I b x v - b x * mvfderiv I a x v) * hcs
+
+end Rotation
 
 namespace SymplecticGeometry
 

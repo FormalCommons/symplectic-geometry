@@ -1040,28 +1040,23 @@ theorem exists_periodic_parallelTransportIn_eq (hn : 1 ≤ n) (hf : ContMDiff I 
   have hδe1 : δ 1 ∈ e.baseSet := hδ1 ▸ he
   have hc1 : c 1 ∈ e'.baseSet := hcγ ▸ he'
   have hγ1 : γ 1 ∈ e'.baseSet := hγ₁ ▸ he'
-  -- The fibre inclusion of a trivialization depends only on the point of the base.
-  have hfim : ∀ (e₀ : Trivialization Z f) {b b' : B} (hb : b ∈ e₀.baseSet)
-      (hb' : b' ∈ e₀.baseSet), b = b' → e₀.fiberInclusionMap hb = e₀.fiberInclusionMap hb' := by
-    rintro e₀ b _ hb hb' rfl
-    rfl
   refine ⟨δ, hδ, hδp, hδ0, fun v ↦ (e'.leftInverse_snd_fiberInclusionMap hγ1).injective ?_⟩
   calc e'.fiberInclusionMap hγ1
         (hD.parallelTransportIn e e' c 0 1 (hD.parallelTransportIn e e δ 0 1 v))
       = hD.parallelTransport c 0 1
           (hD.parallelTransport δ 0 1 (e.fiberInclusionMap hδe0 v)) := by
-        rw [hfim e' hγ1 hc1 (hγ₁.trans hcγ.symm),
+        rw [e'.fiberInclusionMap_congr hγ1 hc1 (hγ₁.trans hcγ.symm),
           hD.fiberInclusionMap_parallelTransportIn hn hf hfp hc' he hc1,
-          hfim e he hδe1 hδ1.symm,
+          e.fiberInclusionMap_congr he hδe1 hδ1.symm,
           hD.fiberInclusionMap_parallelTransportIn hn hf hfp (hδ.of_le hnm') hδe0 hδe1]
     _ = hD.parallelTransport γ 0 1
           (hD.parallelTransport c 0 1 (e.fiberInclusionMap he v)) := by
-        rw [hfim e hδe0 he hδ0]
+        rw [e.fiberInclusionMap_congr hδe0 he hδ0]
         exact hδT _ (e.proj_fiberInclusionMap he v)
     _ = e'.fiberInclusionMap hγ1
           (hD.parallelTransportIn e' e' γ 0 1 (hD.parallelTransportIn e e' c 0 1 v)) := by
         rw [hD.fiberInclusionMap_parallelTransportIn hn hf hfp hγ' he' hγ1,
-          hfim e' he' hc1 hcγ.symm,
+          e'.fiberInclusionMap_congr he' hc1 hcγ.symm,
           hD.fiberInclusionMap_parallelTransportIn hn hf hfp hc' he hc1]
 
 end Trivialization
