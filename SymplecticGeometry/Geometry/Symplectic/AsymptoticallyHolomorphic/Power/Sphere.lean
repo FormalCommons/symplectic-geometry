@@ -774,8 +774,7 @@ theorem mpullback_prodMap_unitFrame_id_injective (hk : k ≠ 0) :
     ((surjective_unitFrame hk).prodMap Function.surjective_id) fun x ↦ ?_
   rw [mfderiv_prodMap ((contMDiff_unitFrame k).mdifferentiableAt (by simp)) mdifferentiableAt_id,
     mfderiv_id]
-  exact fun w ↦ ⟨(Function.surjInv (surjective_mfderiv_unitFrame hk x.1) w.1, w.2),
-    Prod.ext (Function.surjInv_eq _ _) rfl⟩
+  exact (surjective_mfderiv_unitFrame hk x.1).prodMap Function.surjective_id
 
 end UnitFrame
 

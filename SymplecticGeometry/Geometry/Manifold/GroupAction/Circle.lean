@@ -11,12 +11,16 @@ public import TauCeti.Geometry.Lie.FundamentalVectorField.Right
 public import TauCeti.Geometry.Manifold.GroupAction.InvariantForm
 
 /-!
-# Circle actions with period one
+# Circle actions
 
-A circle action is an action of Mathlib's `Circle`. Its parameters are taken with period one: the
-parameter `t : ℝ` acts as `Circle.exp (2 * π * t)`. This file supplies the generator of the Lie
-algebra of `Circle` for this normalization, `ξ₁ = 2π • circleLieGenerator`, and the two facts about
-its fundamental vector field `X_{ξ₁}` that later work on circle actions uses.
+A circle action is an action of Mathlib's `Circle`. This file treats three subjects about such
+actions: the generator of the Lie algebra of `Circle` for parameters of period one, the flow and
+the fixed points of its fundamental vector field, and maps of weight `k` between right circle
+actions.
+
+Parameters are taken with period one: the parameter `t : ℝ` acts as `Circle.exp (2 * π * t)`. The
+file supplies the generator of the Lie algebra of `Circle` for this normalization,
+`ξ₁ = 2π • circleLieGenerator`, and two facts about its fundamental vector field `X_{ξ₁}`.
 
 * The flow of `X_{ξ₁}` is `(t, x) ↦ Circle.exp (2 * π * t) • x`, so it has period one. This is Tau
   Ceti's `TauCeti.globalFlow_fundamentalVectorField` for this generator.
