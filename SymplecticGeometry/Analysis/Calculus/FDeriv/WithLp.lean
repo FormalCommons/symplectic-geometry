@@ -30,8 +30,7 @@ that `fun x ↦ (f x).fst` and `fun x ↦ (f x).snd` are differentiable for a di
 `f : H → WithLp p (E × F)`.
 
 The rules for `toLp` and `ofLp` are the `Differentiable` counterparts of Mathlib's
-`PiLp.contDiff_toLp`,
-`PiLp.contDiff_ofLp`, `WithLp.contDiff_toLp` and `WithLp.contDiff_ofLp`
+`PiLp.contDiff_toLp`, `PiLp.contDiff_ofLp`, `WithLp.contDiff_toLp` and `WithLp.contDiff_ofLp`
 (`Mathlib/Analysis/Calculus/ContDiff/WithLp.lean`).
 -/
 
