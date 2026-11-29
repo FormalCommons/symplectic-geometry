@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -50,7 +51,12 @@ target, with `mvfderiv`. On a manifold modelled on `E` itself,
 own extended chart, and `VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas` gives
 the value of the coordinate field for any chart of the `C¹` maximal atlas, such as a Darboux
 chart, which need not be the chart at a point; it is the case of the model `E` of
-`VectorField.mpullback_extend_symm_apply_eq_mfderiv` below. For such a chart `e`,
+`VectorField.mpullback_extend_symm_apply_eq_mfderiv` below. By
+`ContMDiffAt.contDiffAt_mpullback_symm_of_mem_maximalAtlas`, the coordinate field in a chart of
+the `C^n` maximal atlas is `C^m` at each point of its target where `V` is `C^m`, for
+`m + 1 ≤ n`: `e.symm` is a local diffeomorphism there;
+`ContMDiffAt.contDiffAt_mvfderiv_symm_of_mem_maximalAtlas` says the same of the reading
+`w ↦ de_{e.symm w} (V (e.symm w))`. For such a chart `e`,
 `VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback` says that
 a field which agrees on an open `U ⊆ e.source` with the pullback of a field `Z` on `E` along
 `e|U` has coordinate field equal to `Z` near the image of each point of `U`; extending that
@@ -293,6 +299,33 @@ theorem VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas
   rw [mvfderiv_apply_eq_mfderiv_apply]
   -- The two sides differ only in typing `de` with tangent spaces or with `E`, which agree.
   exact h
+
+/-- On a manifold modelled on `E`, let `e` be a chart of the `C^n` maximal atlas and `z` a point of
+its target. If the vector field `V` is `C^m` at `e.symm z` as a section of the tangent bundle, with
+`m + 1 ≤ n`, then its coordinate field `VectorField.mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm V` in `e` is
+`C^m` at `z`. -/
+theorem ContMDiffAt.contDiffAt_mpullback_symm_of_mem_maximalAtlas [CompleteSpace E]
+    {m n : WithTop ℕ∞} [IsManifold 𝓘(𝕜, E) 1 M'] [IsManifold 𝓘(𝕜, E) n M']
+    {V : (x : M') → TangentSpace 𝓘(𝕜, E) x} {e : OpenPartialHomeomorph M' E} {z : E}
+    (hV : ContMDiffAt 𝓘(𝕜, E) 𝓘(𝕜, E).tangent m (T% V) (e.symm z)) (hmn : m + 1 ≤ n)
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) n M') (hz : z ∈ e.target) :
+    ContDiffAt 𝕜 m (mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm V) z :=
+  contMDiffAt_vectorSpace_iff_contDiffAt.1
+    ((e.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas he hz).contMDiffAt_mpullback hV hmn)
+
+/-- On a manifold modelled on `E`, let `e` be a chart of the `C^n` maximal atlas and `z` a point of
+its target. If the vector field `V` is `C^m` at `e.symm z` as a section of the tangent bundle, with
+`m + 1 ≤ n`, then its reading `w ↦ de_{e.symm w} (V (e.symm w))` in `e` is `C^m` at `z`. -/
+theorem ContMDiffAt.contDiffAt_mvfderiv_symm_of_mem_maximalAtlas [CompleteSpace E]
+    {m n : WithTop ℕ∞} [IsManifold 𝓘(𝕜, E) 1 M'] [IsManifold 𝓘(𝕜, E) n M']
+    {V : (x : M') → TangentSpace 𝓘(𝕜, E) x} {e : OpenPartialHomeomorph M' E} {z : E}
+    (hV : ContMDiffAt 𝓘(𝕜, E) 𝓘(𝕜, E).tangent m (T% V) (e.symm z)) (hmn : m + 1 ≤ n)
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) n M') (hz : z ∈ e.target) :
+    ContDiffAt 𝕜 m (fun w ↦ mvfderiv 𝓘(𝕜, E) e (e.symm w) (V (e.symm w))) z :=
+  (hV.contDiffAt_mpullback_symm_of_mem_maximalAtlas hmn he hz).congr_of_eventuallyEq <|
+    Filter.eventuallyEq_of_mem (e.open_target.mem_nhds hz) fun _ hw ↦
+      (VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas V
+        (IsManifold.maximalAtlas_subset_of_le (le_trans le_add_self hmn) he) hw).symm
 
 /-- On a manifold modelled on `E`, if the vector field `V` is differentiable at `x` as a section of
 the tangent bundle, its coordinate field in the chart at `x` has, at the image of `x`, the
