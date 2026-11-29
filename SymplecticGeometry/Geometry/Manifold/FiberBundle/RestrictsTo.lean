@@ -73,6 +73,8 @@ whose added wedge pulls back to zero on every fibre too.
 * `TauCeti.MapFiber.Atlas.mextDeriv_apply_eq_zero_of_mem_closedForms`: a form whose pull-back to
   the fibre through a point is closed has exterior derivative zero there on tuples of vertical
   vectors.
+* `TauCeti.MapFiber.Atlas.mextDeriv_apply_pair_eq_zero_of_mem_closedForms`: the same for a
+  one-form, on pairs of vertical vectors.
 * `TauCeti.MapFiber.Atlas.RestrictsTo.mextDeriv_apply_eq_zero`: a form that restricts to a closed
   form along a smooth atlas has exterior derivative zero on tuples of vertical vectors.
 * `TauCeti.MapFiber.Atlas.RestrictsTo.isClosed`: a form on `F` to which a closed form restricts
@@ -397,6 +399,20 @@ theorem mextDeriv_apply_eq_zero_of_mem_closedForms [IsManifold IF 2 F] [IsManifo
       rw [← SmoothForm.coe_mpullback _ ((A.trivAt (proj x)).contMDiff_fiberInclusionMap
         (hA.contMDiffOn_trivAt_symm _) _)]
       exact (mem_closedForms _ _).1 hα) hu
+
+/-- **One-forms closed on a fibre are closed on pairs of vertical vectors.** Let `A` be a smooth
+atlas and `x` a point of `M`. If the smooth pull-back of a one-form `α` along the fibre inclusion
+of the chart `A.trivAt (proj x)` over `proj x` is closed, then the exterior derivative of `α` at
+`x` vanishes on every pair `η₁, η₂` of vertical vectors. This is the case `k = 1` of
+`mextDeriv_apply_eq_zero_of_mem_closedForms`, stated for pairs. -/
+theorem mextDeriv_apply_pair_eq_zero_of_mem_closedForms [IsManifold IF 2 F] [IsManifold IM 2 M]
+    (hA : A.IsContMDiff ∞ IB IF IM) {α : SmoothForm IM M ℝ 1} {x : M}
+    (hα : SmoothForm.mpullback _ ((A.trivAt (proj x)).contMDiff_fiberInclusionMap
+      (hA.contMDiffOn_trivAt_symm _) (A.mem_baseSet_trivAt (proj x))) α ∈ closedForms IF F 1) :
+    ∀ η₁ ∈ (mfderiv IM IB proj x).ker, ∀ η₂ ∈ (mfderiv IM IB proj x).ker,
+      TauCeti.mextDeriv α.val x ![η₁, η₂] = 0 :=
+  fun _ hη₁ _ hη₂ ↦
+    mextDeriv_apply_eq_zero_of_mem_closedForms hA hα (Fin.forall_fin_two.2 ⟨hη₁, hη₂⟩)
 
 /-- **Forms restricting to a closed form are closed on vertical vectors.** If `τ` restricts to a
 closed form `σ` along a smooth atlas, then at every point the exterior derivative of `τ` vanishes

@@ -32,7 +32,8 @@ This file bundles it as
 `SymplecticGeometry.Bundle.zeroSectionEmbedding`, so that results about submanifolds, such as the
 neighbourhood theorems, apply to it, and shows that its image is closed. It also reads the zero
 section in the preferred charts of the total space, and computes the differential of a map along
-the zero section on horizontal and on vertical vectors, and notes that Tau Ceti's fibrewise
+the zero section on horizontal and on vertical vectors, defines the vertical part of a tangent
+vector at a zero vector, and notes that Tau Ceti's fibrewise
 linear diffeomorphisms `TauCeti.bundleDiffeomorph` of total spaces, and their inverses, fix the
 zero section. Finally, for a map on the total space that is smooth along the zero section, the
 velocities at `0` of the images of the rays `t ↦ t • v` in the fibres form a smooth map on the
@@ -42,8 +43,9 @@ The file has the path of Tau Ceti's `Geometry/Manifold/VectorBundle/ZeroSection.
 splits the tangent spaces along the zero section. The zero section as an embedding is the
 library's own definition, in `SymplecticGeometry.Bundle`. Of the other lemmas,
 `isClosed_range_zeroSection`, about Mathlib's notions alone, and
-`zeroSectionTangentEquiv_symm_inl`, `mfderiv_zeroSectionTangentEquiv_symm_inl` and
-`mfderiv_zeroSectionTangentEquiv_symm_inr`, about Tau Ceti's splitting, are in Tau Ceti's
+`zeroSectionTangentEquiv_symm_inl`, `mfderiv_zeroSectionTangentEquiv_symm_inl`,
+`mfderiv_zeroSectionTangentEquiv_symm_inr`, and `zeroSectionVerticalPart` with its lemmas, about
+Tau Ceti's splitting, are in Tau Ceti's
 namespace `TauCeti.Bundle`, `bundleDiffeomorph_zeroSection` and
 `bundleDiffeomorph_symm_zeroSection`, about Tau Ceti's `bundleDiffeomorph`, are in its namespace
 `TauCeti`, and
@@ -59,6 +61,8 @@ that factor through it, and
 
 * `SymplecticGeometry.Bundle.zeroSectionEmbedding`: the zero section, as a `C^n` embedding for
   every `n` with `1 ≤ n`, `n = ω` included.
+* `TauCeti.Bundle.zeroSectionVerticalPart b`: the fibre component `T_(0_b) V →L V b` of Tau
+  Ceti's splitting of the tangent space at the zero vector over `b`.
 
 ## Main results
 
@@ -86,6 +90,8 @@ that factor through it, and
 * `TauCeti.Bundle.mfderiv_zeroSectionTangentEquiv_symm_inl`: a map on the total space that agrees
   with a map `g` on the zero section near `b` has, at `0_b`, a differential that sends the
   horizontal vector `(u, 0)` of Tau Ceti's splitting to `dg u`.
+* `TauCeti.Bundle.zeroSectionVerticalPart_eq_zero_iff`: the vertical part vanishes exactly on
+  the image of the differential of the zero section.
 * `TauCeti.Bundle.mfderiv_zeroSectionTangentEquiv_symm_inr`: at `0_b`, the differential of a map
   `f` on the total space sends the vertical vector `(0, v)` of Tau Ceti's splitting to the
   velocity at `0` of `t ↦ f (t • v)`.
@@ -307,6 +313,57 @@ theorem mfderiv_zeroSectionTangentEquiv_symm_inr {f : TotalSpace F V → M} {b :
     (hasDerivAt_id' (0 : 𝕜))).mdifferentiableAt
   rw [zeroSectionTangentEquiv_symm_inr]
   exact (mfderiv_comp_apply_of_eq (0 : 𝕜) hf hl (by simp [zeroSection_def]) (1 : 𝕜)).symm
+
+end TauCeti.Bundle
+
+namespace TauCeti.Bundle
+
+variable {𝕜 EB HB : Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] [TopologicalSpace HB]
+  {IB : ModelWithCorners 𝕜 EB HB} [ChartedSpace HB B]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {V : B → Type*} [∀ b, AddCommMonoid (V b)] [∀ b, Module 𝕜 (V b)]
+  [∀ b, TopologicalSpace (V b)] [TopologicalSpace (TotalSpace F V)]
+  [FiberBundle F V] [VectorBundle 𝕜 F V]
+
+variable (IB F V) in
+/-- The vertical part of the splitting `zeroSectionTangentEquiv b` of the tangent space of the
+total space at the zero vector over `b`: a continuous linear map onto the fibre `V b`, whose
+kernel is the image of the differential of the zero section
+(`zeroSectionVerticalPart_eq_zero_iff`). -/
+def zeroSectionVerticalPart (b : B) :
+    TangentSpace (IB.prod 𝓘(𝕜, F)) (zeroSection F V b) →L[𝕜] V b :=
+  ContinuousLinearMap.snd 𝕜 (TangentSpace IB b) (V b) ∘L
+    (zeroSectionTangentEquiv (F := F) (V := V) (I := IB) b).toContinuousLinearMap
+
+/-- The vertical part of `w` is the fibre component of `w` in the splitting
+`zeroSectionTangentEquiv b`. -/
+theorem zeroSectionVerticalPart_apply (b : B)
+    (w : TangentSpace (IB.prod 𝓘(𝕜, F)) (zeroSection F V b)) :
+    zeroSectionVerticalPart IB F V b w = (zeroSectionTangentEquiv (I := IB) b w).2 :=
+  (rfl)
+
+/-- The vertical part sends the vector of the splitting `zeroSectionTangentEquiv b` with
+components `(u, v)` to `v`. -/
+@[simp]
+theorem zeroSectionVerticalPart_zeroSectionTangentEquiv_symm (b : B)
+    (u : TangentSpace IB b) (v : V b) :
+    zeroSectionVerticalPart IB F V b ((zeroSectionTangentEquiv (I := IB) b).symm (u, v)) = v := by
+  rw [zeroSectionVerticalPart_apply, ContinuousLinearEquiv.apply_symm_apply]
+
+/-- The vertical part vanishes exactly on the image of the differential of the zero section. -/
+theorem zeroSectionVerticalPart_eq_zero_iff (b : B)
+    (w : TangentSpace (IB.prod 𝓘(𝕜, F)) (zeroSection F V b)) :
+    zeroSectionVerticalPart IB F V b w = 0 ↔
+      w ∈ LinearMap.range (mfderiv IB (IB.prod 𝓘(𝕜, F)) (zeroSection F V) b).toLinearMap := by
+  rw [zeroSectionVerticalPart_apply]
+  constructor
+  · intro h
+    refine ⟨(zeroSectionTangentEquiv (I := IB) b w).1, ?_⟩
+    rw [ContinuousLinearMap.coe_coe, ← zeroSectionTangentEquiv_symm_inl, ← h,
+      ContinuousLinearEquiv.symm_apply_apply]
+  · rintro ⟨u, rfl⟩
+    rw [ContinuousLinearMap.coe_coe, zeroSectionTangentEquiv_mfderiv_zeroSection]
 
 end TauCeti.Bundle
 
