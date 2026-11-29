@@ -251,16 +251,13 @@ theorem IsSymplectic.fiberClass_coordChange (h : hD.IsSymplectic A σ) (hfp : Is
         (Diffeomorph.contMDiff _) k (h.fiberClass hfp hA b₀ c p' b hb') := by
   by_cases hex : ∃ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ γ 0 = b ∧ γ 1 = b₀
   · set γ := hex.choose
-    obtain ⟨hγ, h₀, h₁⟩ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ γ 0 = b ∧ γ 1 = b₀ := hex.choose_spec
-    have hf : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj := hA.contMDiff_proj.of_le (by simp)
+    have h₀ : γ 0 = b := hex.choose_spec.2.1
     simp only [h.fiberClass_def, hex, ↓reduceDIte]
     rw [← LinearMap.comp_apply, ← deRhamCohomology.map_comp]
     refine LinearMap.congr_fun (deRhamCohomology.map_congr _ _ (funext fun v ↦ ?_) k) c
-    have hb₀ : γ 1 ∈ (A.trivAt b₀).baseSet := h₁ ▸ A.mem_baseSet_trivAt b₀
     rw [comp_apply, coe_parallelTransportInDiffeomorph, coe_parallelTransportInDiffeomorph,
       Bundle.Trivialization.coe_coordChangeDiffeomorph,
-      hD.parallelTransportIn_coordChange_left le_top hf hfp (hγ.of_le (by simp)) (h₀ ▸ hb')
-        (h₀ ▸ hb) hb₀, h₀]
+      hD.parallelTransportIn_coordChange_left (γ := γ) (h₀ ▸ hb') (h₀ ▸ hb), h₀]
   · rw [h.fiberClass_of_not_exists hfp hA c hb hex,
       h.fiberClass_of_not_exists hfp hA c hb' hex, map_zero]
 

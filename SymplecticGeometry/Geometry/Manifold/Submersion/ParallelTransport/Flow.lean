@@ -109,7 +109,7 @@ theorem exists_trivialization_flow_preimage [SigmaCompactSpace M] (hA : A.IsCont
       (hA.contMDiffOn_trivAt_symm y) h0 hxy' * g₀,
     mul_mem (hD.parallelTransportInDiffeomorph_mem hA hn hp hfp hγ hAK hK h0 hxy') hg₀K, ?_⟩
   ext v
-  have h := hD.parallelTransportIn_coordChange_left hn hp hfp hγ h0 hx' hxy' v
+  have h := hD.parallelTransportIn_coordChange_left (e' := A.trivAt y) (t := -T) h0 hx' v
   rw [show e'.coordChange (A.trivAt y) x v = _ from
       e.coordChange_compHomeomorphOver_left Φ.toHomeomorph _ hΦ _ _ _,
     Diffeomorph.mul_apply, hg₀, TauCeti.IsEhresmannConnection.coe_parallelTransportInDiffeomorph,

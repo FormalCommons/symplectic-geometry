@@ -1005,17 +1005,16 @@ theorem parallelTransportIn_coordChange (hn : 1 ≤ n) (hf : ContMDiff I J (n + 
   have hy := hD.apply_parallelTransport hn hf hfp hγ (e₂.proj_symm_apply' (x := v) hs₂) t
   rw [← hy, e'.coordChange_apply_snd e₂' (hy ▸ ht), parallelTransportIn_def]
 
-/-- **Change of the start trivialization.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on
-a proper `C^(n+1)` map `f : P → B`, and `γ` a `C^(n+1)` curve in `B`. If `γ s` lies in the base
-sets of `e` and `e₂`, and `γ t` in that of `e'`, transport from `s` to `t` read in `e₂` and `e'`
-is the coordinate change from `e₂` to `e` at `γ s` followed by transport read in `e` and `e'`. -/
-theorem parallelTransportIn_coordChange_left (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
-    (hfp : IsProperMap f) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ)
-    {e e' e₂ : Trivialization Z f} {s t : ℝ} (hs : γ s ∈ e.baseSet) (hs₂ : γ s ∈ e₂.baseSet)
-    (ht : γ t ∈ e'.baseSet) (v : Z) :
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space P] [FiniteDimensional ℝ F]
+  [IsManifold J ∞ B] [J.Boundaryless] [T2Space B] in
+/-- **Change of the start trivialization.** For any curve `γ` with `γ s` in the base sets of `e`
+and `e₂`, transport along `γ` from `s` to `t` read in `e₂` and `e'` is the coordinate change from
+`e₂` to `e` at `γ s` followed by transport read in `e` and `e'`. -/
+theorem parallelTransportIn_coordChange_left {γ : ℝ → B} {e e' e₂ : Trivialization Z f}
+    {s t : ℝ} (hs : γ s ∈ e.baseSet) (hs₂ : γ s ∈ e₂.baseSet) (v : Z) :
     hD.parallelTransportIn e₂ e' γ s t v =
       hD.parallelTransportIn e e' γ s t (e₂.coordChange e (γ s) v) := by
-  rw [hD.parallelTransportIn_coordChange hn hf hfp hγ hs hs₂ ht, e'.coordChange_same_apply ht]
+  rw [parallelTransportIn_def, parallelTransportIn_def, e₂.symm_apply_mk_coordChange e hs₂ hs]
 
 /-- **Holonomy conjugated by a path.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a
 proper `C^(n+1)` map `f : P → B`, `γ` a `C^m` curve in `B`, `n + 1 ≤ m`, with `γ 1 = γ 0`, and
