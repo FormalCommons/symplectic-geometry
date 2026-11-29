@@ -518,22 +518,25 @@ The existence of `Φ` over an open set around $B_1$
   `SymplecticGeometry.exists_trivialization_union_of_inter_finite`, the
   gluing step of Decision 9 for any structure group `K`. Hypotheses: those
   of `exists_trivialization_union_square` without `hKc`, `hKp` and the
-  chart `φ`; a closed `S ⊆ e.baseSet`; a compact `C` in
-  `(A.trivAt b).baseSet` with `(S ∩ C).Finite`; and, for the family `g` of
-  coordinate changes from `A.trivAt b` to `e`
-  (`exists_coe_eq_coordChange_contMDiffOn`) and all `q, q' ∈ S ∩ C`, a
+  chart `φ`, with `B` also finite dimensional, σ-compact, smooth and
+  without boundary; a closed `S ⊆ e.baseSet`; a compact `C` in
+  `(A.trivAt b).baseSet` with `(S ∩ C).Finite`; and, for a family
+  `g : B → K` equal on `S ∩ C` to the coordinate changes from
+  `A.trivAt b` to `e`, and all `q, q' ∈ S ∩ C`, a
   diffeotopy whose time slices lie in `K` and whose final map is
   `(g q')⁻¹ * g q`. Conclusion: a trivialization `e'` with
   `S ∪ C ⊆ e'.baseSet` and `e'.IsContMDiffCoordChangeMem I J A K`.
 - In `Fibration/LoopTrivialization.lean`, readings in a trivialization:
-  `IsSymplecticTrivializationAlong.diffeomorphIn hΨ hΦ t ht`, for a
-  symplectic trivialization `Φ` over an open set and `γ t ∈ Φ.baseSet`,
-  the diffeomorphism `v ↦ (Φ (Ψ (t, v))).2` of `F`. With
+  `IsSymplecticTrivializationAlong.diffeomorphIn hΦ he t ht`, for a
+  trivialization `e` whose coordinate changes with `A` preserve `σ`
+  (`he : e.CoordChangeMem A (diffeomorphStabilizer σ)`) and
+  `γ t ∈ e.baseSet`, the diffeomorphism `v ↦ (e (Φ (t, v))).2` of `F`. With
   `diffeomorphIn_mem` (it lies in `diffeomorphStabilizer σ`),
   `contMDiffOn_diffeomorphIn` (jointly smooth on the open set of such
-  times), and `diffeomorphIn_mul_inv_mem_isotopyStabilizer`: if
-  `γ '' Icc s t ⊆ Φ.baseSet` then
-  `hΨ.diffeomorphIn hΦ t _ * (hΨ.diffeomorphIn hΦ s _)⁻¹` lies in
+  times, for `e` symplectic over an open set), and
+  `diffeomorphIn_mul_inv_mem_isotopyStabilizer`: for such `e`, if
+  `γ '' uIcc s t ⊆ e.baseSet` then
+  `hΦ.diffeomorphIn _ t _ * (hΦ.diffeomorphIn _ s _)⁻¹` lies in
   `isotopyStabilizer σ`.
 - `TauCeti.MapFiber.Atlas.coordChange_inv_mul_mem_isotopyStabilizer`:
   under `hA`, `hS` and `hL`, for symplectic trivializations `e` and `e'`,

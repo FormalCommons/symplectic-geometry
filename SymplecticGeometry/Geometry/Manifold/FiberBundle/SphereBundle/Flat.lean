@@ -9,19 +9,23 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Topology.Algebra.Module.Determinant
+public import SymplecticGeometry.Geometry.Manifold.Degree.Torus
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.UnitVectors
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.AssociatedBundle
+public import TauCeti.Geometry.Manifold.Quotient.AssociatedBundle
 import TauCeti.Analysis.Complex.Circle.Basic
 import TauCeti.Analysis.Matrix.EuclideanLin
+import TauCeti.Topology.VectorBundle.Coordinates
 
 /-!
 # The flat sphere bundle over the torus
 
 This file builds the flat `S²`-bundle over the torus `Circle × Circle` of McDuff–Salamon,
-Exercises 6.2.8 and 6.2.9, as a bundle associated with a finite covering. So far it has the
-representation of the deck group. The covering is the square map of the torus, a quotient
-covering map for its kernel, the Klein four-group `{±1} × {±1}`
-(`Circle.isQuotientCoveringMap_prod_npow`, `Topology/Circle/PowerCover.lean`), and a local
-diffeomorphism (`SymplecticGeometry.ClosedConnectedOrientedSurface.isLocalDiffeomorph_npow_torus`,
-`Degree/Torus.lean`).
+Exercises 6.2.8 and 6.2.9, as a bundle associated with a finite covering. The covering is the
+square map of the torus, a quotient covering map for its kernel, the Klein four-group
+`{±1} × {±1}`, read as a map onto the surface `ClosedConnectedOrientedSurface.torus`
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.isQuotientCoveringMap_npow_torus`,
+`Degree/Torus.lean`, from `Circle.isQuotientCoveringMap_prod_npow`).
 
 ## The representation of the deck group
 
@@ -30,6 +34,23 @@ The Klein four-group `K` of the square map acts on `ℝ³` by
 (`SymplecticGeometry.kleinFourRep`, `SymplecticGeometry.coe_kleinFourRep`). Its values preserve the
 inner product (`SymplecticGeometry.inner_kleinFourRep_apply`), since a diagonal matrix with
 entries `±1` is orthogonal, and have determinant one (`SymplecticGeometry.det_kleinFourRep`).
+
+## The sphere bundle and its atlas
+
+The bundle associated with `kleinFourRep` is the flat rank-three bundle
+`SymplecticGeometry.flatVectorBundleCore` over the torus. Its transitions are locally constant,
+so it is smooth (Tau Ceti's `IsQuotientCoveringMap.isContMDiff_associatedCore`), and since they
+are isometries, the inner product of `ℝ³` on its fibres makes it a smooth Riemannian bundle
+(`IsQuotientCoveringMap.isContMDiffRiemannianBundle_associatedCore`,
+`Riemannian/AssociatedBundle.lean`). Its unit vectors form the flat sphere bundle
+`SymplecticGeometry.flatSphereBundle`, a smooth manifold as a regular level set
+(`TauCeti.sphereBundleChartedSpace`, `TauCeti.isManifold_sphereBundle`). Its atlas
+`SymplecticGeometry.flatSphereBundle.atlas` with fibre `OnePoint ℂ` is
+`SymplecticGeometry.Bundle.unitVectorsAtlas` (`SphereBundle/UnitVectors.lean`); since the charts
+of the flat bundle preserve the norms of the fibres and its transitions have determinant one, the
+atlas is smooth (`SymplecticGeometry.flatSphereBundle.isContMDiff_atlas`) with structure group
+`diffPlus` (`SymplecticGeometry.flatSphereBundle.hasStructureGroup_atlas`). So the
+classification `SymplecticGeometry.exists_diffeomorph_prod_xor_ruledSurface` applies to it.
 
 ## References
 
@@ -117,6 +138,108 @@ theorem det_kleinFourRep (k : K) :
   rcases (Circle.sq_eq_one_iff _).1 (congrArg Prod.fst k.property) with h₁ | h₁ <;>
   rcases (Circle.sq_eq_one_iff _).1 (congrArg Prod.snd k.property) with h₂ | h₂ <;>
   simp [h₁, h₂]
+
+/-! ### The flat sphere bundle over the torus -/
+
+open _root_.Bundle Module TauCeti ClosedConnectedOrientedSurface
+open scoped Manifold ContDiff
+
+/-- The flat rank-three bundle over the torus: the bundle `(Circle × Circle) ×_K ℝ³` associated
+with `kleinFourRep` and the square map `w ↦ w²` of `Circle × Circle` onto `torus`, a quotient
+covering map for `K`
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.isQuotientCoveringMap_npow_torus`). -/
+noncomputable abbrev flatVectorBundleCore :
+    VectorBundleCore ℝ torus (EuclideanSpace ℝ (Fin 3)) (Circle × Circle) :=
+  (isQuotientCoveringMap_npow_torus 2).associatedCore kleinFourRep
+
+/-- With the inner product of `ℝ³` on its fibres, the flat rank-three bundle over the torus is a
+smooth Riemannian bundle, since `kleinFourRep` acts by isometries. -/
+instance {n : ℕ∞ω} :
+    IsContMDiffRiemannianBundle (𝓡 2) n (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber :=
+  (isQuotientCoveringMap_npow_torus 2).isContMDiffRiemannianBundle_associatedCore _
+    norm_kleinFourRep_apply
+
+/-- The fibre metric of the flat rank-three bundle over the torus is continuous. -/
+instance : IsContinuousRiemannianBundle (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber :=
+  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓡 2) (n := ∞)
+
+/-- The **flat sphere bundle** over the torus: the unit vectors of the flat rank-three bundle
+`flatVectorBundleCore`, for the inner product of `ℝ³` on its fibres. -/
+@[expose] def flatSphereBundle : Type :=
+  {p : TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber // ‖p.snd‖ = 1}
+
+namespace flatSphereBundle
+
+/-- The flat sphere bundle carries the topology of a subspace of the total space. -/
+noncomputable instance : TopologicalSpace flatSphereBundle :=
+  inferInstanceAs (TopologicalSpace
+    {p : TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber // ‖p.snd‖ = 1})
+
+/-- The charts of the flat sphere bundle as a regular level set of the squared fibre norm in the
+total space of `flatVectorBundleCore` (`TauCeti.sphereBundleChartedSpace`). -/
+noncomputable instance : ChartedSpace
+    (Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+    flatSphereBundle :=
+  sphereBundleChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := flatVectorBundleCore.Fiber)
+    (contMDiff_const (I := 𝓡 2) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+
+/-- The flat sphere bundle is a smooth manifold (`TauCeti.isManifold_sphereBundle`). -/
+instance : IsManifold
+    𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) ∞
+    flatSphereBundle :=
+  isManifold_sphereBundle (F := EuclideanSpace ℝ (Fin 3)) (V := flatVectorBundleCore.Fiber)
+    (contMDiff_const (I := 𝓡 2) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+
+/-- The projection of the flat sphere bundle onto the torus. -/
+@[expose] def proj (p : flatSphereBundle) : torus :=
+  p.val.proj
+
+/-- The projection of a unit vector is the base point of the underlying vector. -/
+theorem proj_def (p : flatSphereBundle) : proj p = p.val.proj :=
+  (rfl)
+
+/-- The atlas of the flat sphere bundle with fibre the Riemann sphere `OnePoint ℂ`: the atlas
+`SymplecticGeometry.Bundle.unitVectorsAtlas` of the unit vectors of `flatVectorBundleCore`, whose
+chart at `b` is `trivializationAt ℝ³ _ b` on unit vectors followed on the fibre by the inverse of
+`roundSphereDiffeomorph`. -/
+noncomputable def atlas : MapFiber.Atlas (OnePoint ℂ) proj :=
+  SymplecticGeometry.Bundle.unitVectorsAtlas flatVectorBundleCore.Fiber
+
+/-- The atlas of the flat sphere bundle is `unitVectorsAtlas` of `flatVectorBundleCore`. -/
+theorem atlas_def :
+    atlas = SymplecticGeometry.Bundle.unitVectorsAtlas flatVectorBundleCore.Fiber :=
+  (rfl)
+
+/-- The charts `trivializationAt ℝ³ _ b` of the flat rank-three bundle preserve the norms of the
+fibres. -/
+private theorem norm_trivializationAt_snd (b : torus)
+    (q : TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber) :
+    ‖(trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b q).2‖ =
+      ‖q.snd‖ :=
+  (isQuotientCoveringMap_npow_torus 2).norm_trivializationAt_associatedCore_snd _
+    norm_kleinFourRep_apply b q
+
+/-- The atlas of the flat sphere bundle is smooth. -/
+theorem isContMDiff_atlas :
+    atlas.IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, ℂ)
+      𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) :=
+  SymplecticGeometry.Bundle.isContMDiff_unitVectorsAtlas (I := 𝓡 2) flatVectorBundleCore.Fiber
+    fun b q _ ↦ norm_trivializationAt_snd b q
+
+/-- The coordinate changes of the atlas of the flat sphere bundle are orientation-preserving
+diffeomorphisms of `OnePoint ℂ`: they are the half-turns `kleinFourRep k`, which have determinant
+one, read on the Riemann sphere. -/
+theorem hasStructureGroup_atlas : atlas.HasStructureGroup diffPlus := by
+  refine SymplecticGeometry.Bundle.hasStructureGroup_unitVectorsAtlas flatVectorBundleCore.Fiber
+    (fun b q _ ↦ norm_trivializationAt_snd b q) fun b b' x hx hx' ↦ ?_
+  -- Over `x`, the linear coordinate change is a value of `kleinFourRep`.
+  have h := flatVectorBundleCore.trivializationAt_coordChangeL ⟨hx, hx'⟩
+  rw [IsQuotientCoveringMap.associatedCore_coordChange] at h
+  -- `ContinuousLinearMap.det` is the abbreviation `LinearMap.det` of the underlying linear map.
+  have h' := congrArg ContinuousLinearMap.det h
+  rwa [det_kleinFourRep] at h'
+
+end flatSphereBundle
 
 end SymplecticGeometry
 
