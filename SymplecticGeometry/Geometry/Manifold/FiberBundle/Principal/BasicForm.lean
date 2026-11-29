@@ -40,7 +40,9 @@ applies: the points of a fibre are related by the action, through the division m
 
 ## Main results
 
-* `TauCeti.PrincipalBundle.proj_comp_op_smul`: the projection is invariant under the action.
+* `TauCeti.PrincipalBundle.proj_comp_op_smul`,
+  `TauCeti.PrincipalBundle.mfderiv_projContMDiffMap_op_smul`: the projection and its differential
+  are invariant under the action.
 * `TauCeti.PrincipalBundle.exists_op_smul_eq_of_proj_eq`: two points of one fibre differ by the
   action.
 * `TauCeti.PrincipalBundle.mpullback_op_smul_mpullback_proj`: forms pulled back from the base are
@@ -142,6 +144,20 @@ theorem exists_op_smul_eq_of_proj_eq {x y : ManifoldTotalSpace G P}
   simp only [Homeomorph.symm_apply_apply] at hxy
   subst hxy
   exact ⟨division G q p, by rw [ManifoldTotalSpace.smul_homeomorph, smul_division]⟩
+
+omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ G P IB IG] in
+/-- The differential of the projection of the charted total space of a principal bundle is
+invariant under the right action: at `op g • x`, its value on the image of `v` under the
+differential of `y ↦ op g • y` is its value at `x` on `v`. -/
+theorem mfderiv_projContMDiffMap_op_smul {n : ℕ∞ω} (g : G) (x : ManifoldTotalSpace G P)
+    (v : TangentSpace (IB.prod IG) x) :
+    mfderiv (IB.prod IG) IB (ManifoldTotalSpace.projContMDiffMap n G P IB IG) (op g • x)
+        (mfderiv (IB.prod IG) (IB.prod IG) (fun y ↦ op g • y) x v) =
+      mfderiv (IB.prod IG) IB (ManifoldTotalSpace.projContMDiffMap n G P IB IG) x v := by
+  rw [← mfderiv_comp_apply (f := fun y ↦ op g • y) (x := x)
+    (ManifoldTotalSpace.mdifferentiable_projContMDiffMap _)
+    ((contMDiff_const_smul (I := IB.prod IG) (n := 1) (op g) x).mdifferentiableAt one_ne_zero),
+    proj_comp_op_smul]
 
 /-- A form pulled back from the base of a smooth principal bundle is invariant under the right
 action. -/
