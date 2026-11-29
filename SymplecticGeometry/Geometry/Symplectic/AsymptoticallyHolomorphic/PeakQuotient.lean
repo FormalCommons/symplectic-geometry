@@ -76,7 +76,9 @@ difference.
   If `‖q z‖ ≥ ε / 2` the section is large; otherwise the lower bound
   `mul_sub_le_norm_modelDel_mul_gaussian` meets the upper bound
   `RescaledUnitaryCharts.norm_modelDel_reading_le_of_inner_eq`, whose error
-  terms are `O(k ^ (-1/2))`.
+  terms are `O(k ^ (-1/2))`. The thresholds in `k` that make those errors small on the closed unit
+  ball, uniformly in the centre, are those of
+  `RescaledUnitaryCharts.eventually_mem_ball_and_mul_le`.
 
 ## References
 
@@ -440,6 +442,45 @@ theorem IsAsymptoticallyHolomorphic.exists_forall_norm_reading_div_peakFunction_
   obtain ⟨hf, -, hfB, hdB⟩ := hBk x z hz
   exact ⟨hf.of_le (by simp), hfB,
     (jetNormAt_mono _ z (by norm_num)).trans hdB⟩
+
+omit [I.Boundaryless] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- **The chart errors on the closed unit ball are eventually small.** Let `ρ₀ > 0` and `ε > 0`,
+and let `B` and `c` be real numbers. For all large `k`, `k₀ ≤ k`, and every `z` with `‖z‖ ≤ 1` and
+every `N` with `0 ≤ N ≤ B` satisfy, for `t = max (D.bound 1) 0 * ‖z‖ / √k`:
+`z` lies in the ball of radius `ρ₀ * √k`, `4 * t ≤ 1`, and `c * (t * N) ≤ ε`. -/
+theorem eventually_mem_ball_and_mul_le (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 < ε) (B c : ℝ) :
+    ∀ᶠ k : ℕ in Filter.atTop, k₀ ≤ k ∧ ∀ z : StdSpace ι, ‖z‖ ≤ 1 → ∀ N : ℝ, 0 ≤ N → N ≤ B →
+      z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) ∧ 4 * (max (D.bound 1) 0 * ‖z‖ / √k) ≤ 1 ∧
+        c * (max (D.bound 1) 0 * ‖z‖ / √k * N) ≤ ε := by
+  set C := max (D.bound 1) 0
+  set B' := max B 0
+  set c' := max c 0
+  have hC : 0 ≤ C := le_max_right _ _
+  have hsqrt := Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  filter_upwards [Filter.eventually_ge_atTop k₀,
+    (hsqrt.const_mul_atTop hρ₀).eventually_gt_atTop 1, hsqrt.eventually_gt_atTop (4 * C),
+    hsqrt.eventually_gt_atTop (c' * C * B' / ε)] with k hk hkρ hk4 hkc
+  simp only [Function.comp_apply] at hkρ hk4 hkc
+  refine ⟨hk, fun z hz N hN0 hN ↦ ?_⟩
+  have hk0 : 0 < √(k : ℝ) := hC.trans_lt (by linarith)
+  have hz0 : 0 ≤ ‖z‖ := norm_nonneg _
+  set t := C * ‖z‖ / √k
+  have htk : t * √k = C * ‖z‖ := div_mul_cancel₀ _ hk0.ne'
+  have ht0 : 0 ≤ t := by positivity
+  refine ⟨mem_ball_zero_iff.2 (hz.trans_lt hkρ), ?_, ?_⟩
+  · refine le_of_mul_le_mul_right ?_ hk0
+    nlinarith
+  · refine (mul_le_mul_of_nonneg_right (le_max_left c 0) (by positivity)).trans ?_
+    rw [div_lt_iff₀ hε] at hkc
+    refine le_of_mul_le_mul_right ?_ hk0
+    have : c' * (C * ‖z‖ * N) ≤ c' * C * B' := by
+      calc c' * (C * ‖z‖ * N) ≤ c' * (C * 1 * B') := by
+            gcongr
+            exact hN.trans (le_max_left _ _)
+        _ = c' * C * B' := by ring
+    calc c' * (t * N) * √k = c' * (t * √k * N) := by ring
+      _ ≤ ε * √k := by rw [htk]; linarith
+
 omit [I.Boundaryless] in
 /-- **A lower bound on the quotient by the Gaussian gives the transversality quantity.** Let the
 metric of `M` be `g(u, w) = σ(u, J w)`, and `ρ₀ > 0`. For every `ε` and `B`, for all large `k`,
@@ -464,17 +505,9 @@ theorem eventually_div_four_le_transversalityQuantity_of_mul_gaussian
   rcases le_or_gt ε 0 with hε | hε
   · exact Filter.Eventually.of_forall fun k x s _ _ _ _ _ _ _ ↦
       (by linarith : ε / 4 ≤ 0).trans (transversalityQuantity_nonneg _ _ _)
-  set C := max (D.bound 1) 0
-  set B' := max B 0
-  have hC : 0 ≤ C := le_max_right _ _
-  have hB' : 0 ≤ B' := le_max_right _ _
-  have hsqrt := Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
-  filter_upwards [Filter.eventually_ge_atTop k₀,
-    (hsqrt.const_mul_atTop hρ₀).eventually_gt_atTop 1, hsqrt.eventually_gt_atTop (4 * C),
-    hsqrt.eventually_gt_atTop (8 * C * B' / ε)] with k hk hkρ hk4 hk8 x s q z hz hfeq hq hB hmax
-  simp only [Function.comp_apply] at hkρ hk4 hk8
-  have hk0 : 0 < √(k : ℝ) := hC.trans_lt (by linarith)
-  have hzb : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hkρ)
+  filter_upwards [D.eventually_mem_ball_and_mul_le hρ₀ hε B 8] with
+    k ⟨hk, hkz⟩ x s q z hz hfeq hq hB hmax
+  obtain ⟨hzb, ht1, ht2⟩ := hkz z hz _ (norm_nonneg _) hB
   have hGd : DifferentiableAt ℝ (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z :=
     (contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero z
   have hs : DifferentiableAt ℝ (D.reading k x s) z := (hq.mul hGd).congr_of_eventuallyEq hfeq
@@ -482,11 +515,7 @@ theorem eventually_div_four_le_transversalityQuantity_of_mul_gaussian
   set a := ‖q z‖
   set b := ‖flatDel q z‖
   have ha : 0 ≤ a := norm_nonneg _
-  have hz0 : 0 ≤ ‖z‖ := norm_nonneg _
-  -- On the closed unit ball the Gaussian is at least `3 / 4`.
-  have hG : 3 / 4 ≤ G := by
-    have := Real.add_one_le_exp (-‖z‖ ^ 2 / 4)
-    nlinarith
+  have hG : 3 / 4 ≤ G := three_div_four_le_exp_neg_norm_sq_div_four hz
   rcases le_or_gt (ε / 2) a with hqz | hqz
   · -- The section itself is large.
     refine le_trans ?_ (norm_le_transversalityQuantity _ _ _)
@@ -502,24 +531,11 @@ theorem eventually_div_four_le_transversalityQuantity_of_mul_gaussian
     have hlow := mul_sub_le_norm_modelDel_mul_gaussian hq
     rw [← modelDel_congr_of_eventuallyEq hfeq] at hlow
     have hup := D.norm_modelDel_reading_le_of_inner_eq hg hα hk hzb hs
-    set t := C * ‖z‖ / √k
+    set t := max (D.bound 1) 0 * ‖z‖ / √k
     set X := (2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
       ‖J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z))‖
     set N := ‖D.connectionReading k x s z‖
     have hX : 0 ≤ X := by positivity
-    have hN : N ≤ B' := hB.trans (le_max_left _ _)
-    have htk : t * √k = C * ‖z‖ := div_mul_cancel₀ _ hk0.ne'
-    have ht0 : 0 ≤ t := by positivity
-    have ht1 : 4 * t ≤ 1 := by
-      refine le_of_mul_le_mul_right ?_ hk0
-      nlinarith
-    have ht2 : 8 * (t * N) ≤ ε := by
-      rw [div_lt_iff₀ hε] at hk8
-      refine le_of_mul_le_mul_right ?_ hk0
-      have : C * ‖z‖ * N ≤ C * B' := by
-        calc C * ‖z‖ * N ≤ C * 1 * B' := by gcongr
-          _ = C * B' := by ring
-      nlinarith
     have hlow' : 9 / 16 * ε ≤ G * (b - ‖z‖ * a / 2) := by
       have : ‖z‖ * a ≤ a := by nlinarith
       nlinarith
