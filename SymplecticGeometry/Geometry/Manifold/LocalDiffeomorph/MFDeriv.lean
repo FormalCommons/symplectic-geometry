@@ -29,13 +29,13 @@ determinant on their sources. Smoothness is Tau Ceti's
 Ceti's `TauCeti.det_fderiv_symm_trans_ne_zero`, since `Φ` lies in the maximal atlas of the
 manifold.
 
-For a chart `e` of the maximal atlas of a manifold modelled on `E`, the derivative of
-`f ∘ e.symm` is the differential of `f` composed with that of `e.symm`, for any `f` into a normed
-space, differentiable or not: `e.symm` is a local diffeomorphism at each point of the target
-(Tau Ceti's `OpenPartialHomeomorph.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas`), so this is
-Tau Ceti's chain rule `IsLocalDiffeomorphAt.mfderiv_comp`.
-The same holds for the inverse of a partial diffeomorphism `Φ` from any manifold into a normed
-space, since `Φ.symm` is a local diffeomorphism at each point of the target of `Φ`.
+For a partial diffeomorphism `Φ` from a manifold into a normed space, the derivative of
+`g ∘ Φ.symm` is the differential of `g` composed with that of `Φ.symm`, for any `g` into a normed
+space, differentiable or not: `Φ.symm` is a local diffeomorphism at each point of the target of
+`Φ` (Mathlib's `PartialDiffeomorph.isLocalDiffeomorphAt`), so this is Tau Ceti's chain rule
+`IsLocalDiffeomorphAt.mfderiv_comp`. A chart `e` of the maximal atlas of a manifold modelled on
+`E` is such a partial diffeomorphism (Tau Ceti's `OpenPartialHomeomorph.toPartialDiffeomorph`),
+so the same rule for `f ∘ e.symm` is a corollary.
 
 For two `C^n` partial diffeomorphisms `Φ` and `Ψ` from a manifold into normed spaces, the
 transition `Ψ ∘ Φ⁻¹` is `C^n` on its source and, for `n ≠ 0`, differentiable there, with the
@@ -61,12 +61,12 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
   inverse.
 * `OpenPartialHomeomorph.eventuallyEq_of_eventually_mfderiv_apply_eq`: two vector fields whose
   readings in such a chart agree near `e p` agree near `p`.
-* `OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas`: for a chart `e` of the
-  `C^n` maximal atlas, `n ≠ 0`, and any `f` into a normed space, the derivative of `f ∘ e.symm` is
-  the differential of `f` composed with that of `e.symm`.
 * `PartialDiffeomorph.fderiv_comp_symm`: for a partial diffeomorphism `Φ` from `M` into a normed
   space, `n ≠ 0`, and any `g` from `M` into a normed space, the derivative of `g ∘ Φ.symm` is the
   differential of `g` composed with that of `Φ.symm`.
+* `OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas`: its corollary for a chart
+  `e` of the `C^n` maximal atlas, `n ≠ 0`, and any `f` into a normed space: the derivative of
+  `f ∘ e.symm` is the differential of `f` composed with that of `e.symm`.
 * `PartialDiffeomorph.contDiffOn_symm_trans_chartAt`,
   `PartialDiffeomorph.contDiffOn_chartAt_symm_trans`,
   `PartialDiffeomorph.det_fderiv_symm_trans_chartAt_ne_zero` and
@@ -219,10 +219,10 @@ theorem _root_.OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas
     (f : M' → F) (u : E) :
     fderiv 𝕜 (f ∘ e.symm) z u =
       mvfderiv 𝓘(𝕜, E) f (e.symm z) (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm z u) := by
-  have h := (e.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas he hz).mfderiv_comp
-    (I' := 𝓘(𝕜, F)) hn f
-  rw [← TauCeti.mvfderiv_eq_fderiv_apply (f ∘ e.symm) z u,
-    mvfderiv_apply_eq_mfderiv_apply (f ∘ e.symm) z u, h]
+  have h := congrArg (fun L : E →L[𝕜] F ↦ L u)
+    ((e.toPartialDiffeomorph he).fderiv_comp_symm hn f (by simpa using hz))
+  rw [e.coe_toPartialDiffeomorph_symm] at h
+  rw [h]
   -- The composite applied to `u`: `ContinuousLinearMap.comp_apply` does not rewrite here, since
   -- the two maps are typed with tangent spaces that are `E` only by definition.
   exact (mvfderiv_apply_eq_mfderiv_apply f (e.symm z) _).symm
