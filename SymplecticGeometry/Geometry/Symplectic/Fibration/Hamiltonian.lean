@@ -613,16 +613,15 @@ theorem isHamiltonian_glueForm
     (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) : hD.IsHamiltonian A σ := by
   have hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ) := hH.mono
     SmoothForm.hamiltonianGroup_le_diffeomorphStabilizer
-  refine ⟨(SmoothTwoForm.isVerticallyClosed_glueForm hA hS hσ hρ hτ).isSymplectic hfp hA hD
-    (restrictsTo_glueForm hA hS hρ hτ), fun γ hγ hγp b hb ↦ ?_⟩
+  refine (IsEhresmannConnection.isHamiltonian_iff hfp hA).2
+    ⟨(SmoothTwoForm.isVerticallyClosed_glueForm hA hS hσ hρ hτ).isSymplectic hfp hA hD
+      (restrictsTo_glueForm hA hS hρ hτ), fun γ hγ hγp b hb ↦ ?_⟩
   -- Transport inside one chart is Hamiltonian, so the holonomy is.
-  have hP := hD.parallelTransportInDiffeomorph_mem_of_forall_mapsTo hA le_top
+  exact hD.parallelTransportInDiffeomorph_mem_of_forall_mapsTo hA le_top
     (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) hH
     (fun _ _ _ hmaps _ _ hs ht ↦
       hH.parallelTransportInDiffeomorph_glueForm_mem_hamiltonianGroup hσ hρ hτ hD hfp hA hγ hmaps
         hs ht) hb (hγp.eq ▸ hb)
-  simpa only [SetLike.mem_coe] using
-    (hD.exists_mem_coe_eq_parallelTransportIn_iff _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).2 hP
 
 end Hamiltonian
 
