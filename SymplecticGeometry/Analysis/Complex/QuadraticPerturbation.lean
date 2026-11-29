@@ -12,6 +12,7 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
+import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 
 /-!
@@ -35,10 +36,16 @@ isometry, and the file compares the two sizes in both directions.
 
 ## Main results
 
-* `SymplecticGeometry.quadraticPerturbation_add`, `quadraticPerturbation_smul`: it is ℂ-linear in
+* `SymplecticGeometry.quadraticPerturbation_add`, `quadraticPerturbation_smul`,
+  `quadraticPerturbationMatrix_add`, `quadraticPerturbationMatrix_smul`: both are ℂ-linear in
   `w`.
+* `SymplecticGeometry.quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix`:
+  `quadraticPerturbation w z = ∑ᵢ w (.inl i) zᵢ + ½ ∑ᵢⱼ Aᵢⱼ zᵢ zⱼ`.
 * `SymplecticGeometry.contDiff_quadraticPerturbation`: it is complex smooth in `z`.
 * `SymplecticGeometry.conjWirtingerDeriv_quadraticPerturbation`: `∂̄` of it vanishes.
+* `SymplecticGeometry.hasFDerivAt_quadraticPerturbation`,
+  `SymplecticGeometry.wirtingerDeriv_quadraticPerturbation_apply`: its complex derivative, which
+  is its `∂`, at `z` is `v ↦ ∑ᵢ (w (.inl i) + ∑ⱼ Aᵢⱼ zⱼ) vᵢ`.
 * `SymplecticGeometry.wirtingerDeriv_quadraticPerturbation_apply_single`:
   `∂ᵢ (quadraticPerturbation w) z = w (.inl i) + ∑ⱼ Aᵢⱼ zⱼ`.
 * `SymplecticGeometry.wirtingerDeriv_wirtingerDeriv_quadraticPerturbation_apply_single`:
@@ -135,6 +142,15 @@ noncomputable def quadraticPerturbationMatrix (w : EuclideanSpace ℂ (σ ⊕ Sy
 theorem quadraticPerturbationMatrix_apply (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (i j : σ) :
     quadraticPerturbationMatrix w i j = (if i = j then 2 else 1) * w (.inr s(i, j)) := (rfl)
 
+@[simp]
+theorem quadraticPerturbationMatrix_apply_self (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (i : σ) :
+    quadraticPerturbationMatrix w i i = 2 * w (.inr s(i, i)) := by
+  simp [quadraticPerturbationMatrix_apply]
+
+theorem quadraticPerturbationMatrix_apply_of_ne (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) {i j : σ}
+    (h : i ≠ j) : quadraticPerturbationMatrix w i j = w (.inr s(i, j)) := by
+  simp [quadraticPerturbationMatrix_apply, h]
+
 theorem isSymm_quadraticPerturbationMatrix (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
     (quadraticPerturbationMatrix w).IsSymm := by
   refine Matrix.IsSymm.ext fun i j ↦ ?_
@@ -158,7 +174,51 @@ theorem quadraticPerturbationMatrix_smul (c : ℂ) (w : EuclideanSpace ℂ (σ �
   simp only [quadraticPerturbationMatrix_apply, PiLp.smul_apply, smul_eq_mul, Matrix.smul_apply]
   ring
 
+theorem quadraticPerturbationMatrix_neg (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    quadraticPerturbationMatrix (-w) = -quadraticPerturbationMatrix w := by
+  simpa using quadraticPerturbationMatrix_smul (-1) w
+
+theorem quadraticPerturbationMatrix_sub (w w' : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    quadraticPerturbationMatrix (w - w') =
+      quadraticPerturbationMatrix w - quadraticPerturbationMatrix w' := by
+  rw [sub_eq_add_neg, quadraticPerturbationMatrix_add, quadraticPerturbationMatrix_neg,
+    sub_eq_add_neg]
+
 variable [Fintype σ]
+
+/-- `quadraticPerturbation w` in terms of its holomorphic Hessian `A`: its value at `z` is
+`∑ᵢ w (.inl i) zᵢ + ½ ∑ᵢⱼ Aᵢⱼ zᵢ zⱼ`. -/
+theorem quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix
+    (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (z : EuclideanSpace ℂ σ) :
+    quadraticPerturbation w z = ∑ i, w (.inl i) * z i +
+      2⁻¹ * ∑ i, ∑ j, quadraticPerturbationMatrix w i j * z i * z j := by
+  rw [quadraticPerturbation_def, add_right_inj]
+  set g : Sym2 σ → ℂ :=
+    fun e ↦ w (.inr e) * Sym2.lift ⟨fun i j ↦ z i * z j, fun _ _ ↦ mul_comm _ _⟩ e
+  have h (i j : σ) : quadraticPerturbationMatrix w i j * z i * z j =
+      (if i = j then 2 else 1) * g s(i, j) := by
+    simp only [g, quadraticPerturbationMatrix_apply, Sym2.lift_mk]; ring
+  simp_rw [h]
+  -- sum over the ordered pairs `(k, l)` fibre by fibre of `(k, l) ↦ s(k, l)`
+  rw [← Fintype.sum_prod_type' (f := fun i j ↦ (if i = j then (2 : ℂ) else 1) * g s(i, j)),
+    ← Finset.sum_fiberwise Finset.univ (fun p : σ × σ ↦ s(p.1, p.2))
+      (fun p ↦ (if p.1 = p.2 then (2 : ℂ) else 1) * g s(p.1, p.2)), Finset.mul_sum]
+  refine Fintype.sum_congr _ _ fun e ↦ ?_
+  rw [Finset.sum_congr rfl fun p hp ↦ by rw [(Finset.mem_filter.1 hp).2], ← Finset.sum_mul]
+  induction e using Sym2.ind with
+  | h k l =>
+    by_cases hkl : k = l
+    · subst hkl
+      have : ({p ∈ Finset.univ | s(p.1, p.2) = s(k, k)} : Finset (σ × σ)) = {(k, k)} := by
+        ext ⟨a, b⟩; simp
+      rw [this]
+      simp [g]
+    · have : ({p ∈ Finset.univ | s(p.1, p.2) = s(k, l)} : Finset (σ × σ)) =
+          {(k, l), (l, k)} := by
+        ext ⟨a, b⟩; simp
+      rw [this, Finset.sum_pair (by simp [hkl])]
+      simp [g, hkl, Ne.symm hkl]
+      ring
 
 /-- Each entry of the holomorphic Hessian of `quadraticPerturbation w` has norm at most
 `2 * ‖w‖`. -/
@@ -217,15 +277,16 @@ end Fintype
 
 variable [Fintype σ] [DecidableEq σ]
 
-/-- The Wirtinger derivative `∂ᵢ` of `quadraticPerturbation w` at `z` is
-`w (.inl i) + ∑ⱼ Aᵢⱼ zⱼ`, with `A` its holomorphic Hessian. -/
-theorem wirtingerDeriv_quadraticPerturbation_apply_single (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
-    (z : EuclideanSpace ℂ σ) (i : σ) :
-    wirtingerDeriv (quadraticPerturbation w) z (EuclideanSpace.single i 1) =
-      w (.inl i) + ∑ j, quadraticPerturbationMatrix w i j * z j := by
+/-- The complex derivative of `quadraticPerturbation w` at `z` is the linear form
+`v ↦ ∑ᵢ (w (.inl i) + ∑ⱼ Aᵢⱼ zⱼ) vᵢ`, with `A` its holomorphic Hessian. -/
+theorem hasFDerivAt_quadraticPerturbation (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
+    (z : EuclideanSpace ℂ σ) :
+    HasFDerivAt (quadraticPerturbation w)
+      (∑ i, (w (.inl i) + ∑ j, quadraticPerturbationMatrix w i j * z j) •
+        EuclideanSpace.proj i : EuclideanSpace ℂ σ →L[ℂ] ℂ) z := by
   -- the complex derivative of one quadratic monomial `zₖ zₗ`, `e = s(k, l)`
   have hq (e : Sym2 σ) : HasFDerivAt (fun y : EuclideanSpace ℂ σ ↦
-        Sym2.lift ⟨fun k l ↦ y k * y l, fun _ _ ↦ mul_comm _ _⟩ e)
+      Sym2.lift ⟨fun k l ↦ y k * y l, fun _ _ ↦ mul_comm _ _⟩ e)
       (Sym2.lift ⟨fun k l ↦ z k • EuclideanSpace.proj l + z l • EuclideanSpace.proj k,
         fun _ _ ↦ add_comm _ _⟩ e : EuclideanSpace ℂ σ →L[ℂ] ℂ) z := by
     induction e using Sym2.ind with
@@ -237,10 +298,14 @@ theorem wirtingerDeriv_quadraticPerturbation_apply_single (w : EuclideanSpace �
     rw [quadraticPerturbation_def]
     exact (HasFDerivAt.fun_sum fun k _ ↦ (PiLp.hasFDerivAt_apply 2 z k).const_mul _).add
       (HasFDerivAt.fun_sum fun e _ ↦ (hq e).const_mul _)
-  rw [(differentiable_quadraticPerturbation w z).wirtingerDeriv_eq_fderiv, hD.fderiv]
-  simp only [add_apply, sum_apply, smul_apply, PiLp.proj_apply, PiLp.single_apply, smul_eq_mul,
-    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, add_right_inj]
-  symm
+  convert hD using 1
+  -- the two linear forms agree on the standard basis
+  refine ContinuousLinearMap.coe_injective
+    ((EuclideanSpace.basisFun σ ℂ).toBasis.ext fun i ↦ ?_)
+  simp only [OrthonormalBasis.coe_toBasis, EuclideanSpace.basisFun_apply,
+    ContinuousLinearMap.coe_coe, add_apply, sum_apply, smul_apply, PiLp.proj_apply,
+    PiLp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
+    ↓reduceIte, add_right_inj]
   refine Finset.sum_of_injOn (fun j ↦ s(i, j)) (fun j _ j' _ h ↦ Sym2.congr_right.1 h)
     (fun _ _ ↦ Finset.mem_coe.2 (Finset.mem_univ _)) ?_ ?_
   · intro e _ he
@@ -252,9 +317,42 @@ theorem wirtingerDeriv_quadraticPerturbation_apply_single (w : EuclideanSpace �
   · intro j _
     by_cases hij : i = j
     · subst hij
-      simp [quadraticPerturbationMatrix_apply]
+      simp
       ring
-    · simp [quadraticPerturbationMatrix_apply, hij, Ne.symm hij]
+    · simp [quadraticPerturbationMatrix_apply_of_ne w hij, Ne.symm hij]
+
+theorem fderiv_quadraticPerturbation (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
+    (z : EuclideanSpace ℂ σ) :
+    fderiv ℂ (quadraticPerturbation w) z =
+      ∑ i, (w (.inl i) + ∑ j, quadraticPerturbationMatrix w i j * z j) •
+        EuclideanSpace.proj i :=
+  (hasFDerivAt_quadraticPerturbation w z).fderiv
+
+/-- The Wirtinger derivative `∂` of `quadraticPerturbation w` at `z` is its complex derivative,
+the linear form `v ↦ ∑ᵢ (w (.inl i) + ∑ⱼ Aᵢⱼ zⱼ) vᵢ`, with `A` its holomorphic Hessian. -/
+theorem wirtingerDeriv_quadraticPerturbation (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
+    (z : EuclideanSpace ℂ σ) :
+    wirtingerDeriv (quadraticPerturbation w) z =
+      ∑ i, (w (.inl i) + ∑ j, quadraticPerturbationMatrix w i j * z j) •
+        EuclideanSpace.proj i := by
+  rw [(differentiable_quadraticPerturbation w z).wirtingerDeriv_eq_fderiv,
+    fderiv_quadraticPerturbation]
+
+/-- The Wirtinger derivative of `quadraticPerturbation w` at `z` in the direction `v` is
+`∑ᵢ (w (.inl i) + ∑ⱼ Aᵢⱼ zⱼ) vᵢ`, with `A` its holomorphic Hessian. -/
+theorem wirtingerDeriv_quadraticPerturbation_apply (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
+    (z v : EuclideanSpace ℂ σ) :
+    wirtingerDeriv (quadraticPerturbation w) z v =
+      ∑ i, (w (.inl i) + ∑ j, quadraticPerturbationMatrix w i j * z j) * v i := by
+  simp [wirtingerDeriv_quadraticPerturbation]
+
+/-- The Wirtinger derivative `∂ᵢ` of `quadraticPerturbation w` at `z` is
+`w (.inl i) + ∑ⱼ Aᵢⱼ zⱼ`, with `A` its holomorphic Hessian. -/
+theorem wirtingerDeriv_quadraticPerturbation_apply_single (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
+    (z : EuclideanSpace ℂ σ) (i : σ) :
+    wirtingerDeriv (quadraticPerturbation w) z (EuclideanSpace.single i 1) =
+      w (.inl i) + ∑ j, quadraticPerturbationMatrix w i j * z j := by
+  simp [wirtingerDeriv_quadraticPerturbation_apply, PiLp.single_apply]
 
 /-- The function `∂ᵢ (quadraticPerturbation w)` is the affine function
 `z ↦ w (.inl i) + ∑ⱼ Aᵢⱼ zⱼ`. -/
@@ -269,30 +367,19 @@ its holomorphic Hessian, at every point. -/
 theorem wirtingerDeriv_wirtingerDeriv_quadraticPerturbation_apply_single
     (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (z : EuclideanSpace ℂ σ) (i j : σ) :
     wirtingerDeriv (fun y ↦ wirtingerDeriv (quadraticPerturbation w) y
-        (EuclideanSpace.single i 1)) z (EuclideanSpace.single j 1) =
+      (EuclideanSpace.single i 1)) z (EuclideanSpace.single j 1) =
       quadraticPerturbationMatrix w i j := by
-  set L : EuclideanSpace ℂ σ →L[ℂ] ℂ :=
-    ∑ k, quadraticPerturbationMatrix w i k • EuclideanSpace.proj k
-  have hL : (fun y ↦ wirtingerDeriv (quadraticPerturbation w) y (EuclideanSpace.single i 1)) =
-      fun y ↦ w (.inl i) + L y := by
-    rw [wirtingerDeriv_quadraticPerturbation_apply_single_eq]
-    simp [L]
-  have hh : DifferentiableAt ℂ (fun y ↦ w (.inl i) + L y) z :=
-    (differentiableAt_const _).add L.differentiableAt
-  rw [hL, hh.wirtingerDeriv_eq_fderiv, fderiv_const_add, L.fderiv]
-  simp [L, PiLp.single_apply]
+  rw [wirtingerDeriv_quadraticPerturbation_apply_single_eq, wirtingerDeriv_const_add_sum_mul]
+  simp [PiLp.single_apply]
 
 /-- The function `∂ᵢ (quadraticPerturbation w)` is holomorphic: its `∂̄` vanishes. -/
 @[simp]
 theorem conjWirtingerDeriv_wirtingerDeriv_quadraticPerturbation_apply_single
     (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (z : EuclideanSpace ℂ σ) (i : σ) :
     conjWirtingerDeriv (fun y ↦ wirtingerDeriv (quadraticPerturbation w) y
-        (EuclideanSpace.single i 1)) z = 0 := by
+      (EuclideanSpace.single i 1)) z = 0 := by
   rw [wirtingerDeriv_quadraticPerturbation_apply_single_eq]
-  refine DifferentiableAt.conjWirtingerDeriv_eq_zero ?_
-  exact (differentiableAt_const _).add
-    (DifferentiableAt.fun_sum fun j _ ↦ (differentiableAt_const _).mul
-      (PiLp.hasFDerivAt_apply 2 z j).differentiableAt)
+  exact conjWirtingerDeriv_const_add_sum_mul _ _ z
 
 end SymplecticGeometry
 
