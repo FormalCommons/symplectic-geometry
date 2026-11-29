@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Geometry.Manifold.VectorField.Regularity
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
 # The coordinate field of a vector field at the centre of its chart
@@ -36,7 +37,9 @@ where the pullback within the model range is the pullback, together with
 source, Tau Ceti's `VectorField.mpullback_extChartAt_symm_apply_eq_mfderiv` gives the value of
 the coordinate field through the derivative of `e`;
 `VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv` is its form at a point of the chart's
-target, with `mvfderiv`.
+target, with `mvfderiv`. On a manifold modelled on `E` itself,
+`VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas` gives the same value for any
+chart of the `C¹` maximal atlas, such as a Darboux chart, which need not be the chart at a point.
 
 Away from the centre, and over any model with corners,
 `HasMFDerivWithinAt.hasDerivWithinAt_extChartAt_comp_mpullbackWithin` says that a curve moving
@@ -131,5 +134,26 @@ theorem HasMFDerivWithinAt.hasDerivWithinAt_extChartAt_comp_mpullbackWithin {γ 
   -- `tangentCoordChange` is by definition this fibre coordinate of the trivialization
   -- (`TangentBundle.trivializationAt_apply`, `tangentCoordChange_def`).
   rfl
+
+section MaximalAtlas
+
+variable {M' : Type*} [TopologicalSpace M'] [ChartedSpace E M']
+
+/-- For a chart `e` of the `C¹` maximal atlas of a manifold modelled on `E`, and a point `z` of
+its target, the coordinate field of `V` in `e` takes at `z` the value
+`de_{e.symm z} (V (e.symm z))`. -/
+theorem VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas
+    (V : (x : M') → TangentSpace 𝓘(𝕜, E) x) {e : OpenPartialHomeomorph M' E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M') {z : E} (hz : z ∈ e.target) :
+    mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm V z = mvfderiv 𝓘(𝕜, E) e (e.symm z) (V (e.symm z)) := by
+  -- The derivatives of `e.symm` at `z` and of `e` at `e.symm z` are mutually inverse.
+  rw [mpullback_apply, ContinuousLinearMap.inverse_eq
+    (ContinuousLinearMap.ext (e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he hz))
+    (ContinuousLinearMap.ext (e.mfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he hz)),
+    mvfderiv_apply_eq_mfderiv_apply]
+  -- The two sides differ only in typing `de` with tangent spaces or with `E`, which agree.
+  rfl
+
+end MaximalAtlas
 
 end

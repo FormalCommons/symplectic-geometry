@@ -421,19 +421,13 @@ private theorem IsCircleConnectionForm.sub_apply_eq_of_mfderiv_proj_eq
   set ℓ := TauCeti.mpullback (IB.prod (𝓡 1)) (𝓡 1) e.manifoldSnd circleAngularForm
   -- `x = y • g` for some `g`.
   obtain ⟨g, rfl⟩ := PrincipalBundle.exists_op_smul_eq_of_proj_eq hxy
-  have hgd : MDifferentiableAt (IB.prod (𝓡 1)) (IB.prod (𝓡 1))
-      (fun z : ManifoldTotalSpace Circle P ↦ op g • z) y :=
-    (contMDiff_const_smul (I := IB.prod (𝓡 1)) (n := 1) (op g) y).mdifferentiableAt one_ne_zero
   set u := mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (fun z : ManifoldTotalSpace Circle P ↦
     op g • z) y w
   -- `v - u` is vertical, so it is a multiple of the fundamental vector field.
   have hvert : mfderiv (IB.prod (𝓡 1)) IB (ManifoldTotalSpace.projContMDiffMap n Circle P IB (𝓡 1))
       (op g • y) (v - u) = 0 := by
-    have h := mfderiv_comp y
-      (ManifoldTotalSpace.mdifferentiable_projContMDiffMap (n := n) (op g • y)) hgd
-    rw [PrincipalBundle.proj_comp_op_smul] at h
-    rw [map_sub, hvw, h]
-    exact sub_eq_zero.mpr rfl
+    rw [map_sub, hvw]
+    exact sub_eq_zero.mpr (PrincipalBundle.mfderiv_projContMDiffMap_op_smul g y w).symm
   obtain ⟨c, hc⟩ := exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero
     circleLieGenerator_ne_zero hvert
   have hvu : v = u + c • rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator

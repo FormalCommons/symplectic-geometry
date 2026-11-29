@@ -37,8 +37,9 @@ subspace has dimension the Morse index of `f` at `p`.
 
 Conversely, a field `X` that vanishes at a critical point `p` is gradient-like near `p` as soon as
 `c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0`, with `B` and `A` as above. In particular a field that
-reads in the chart as a linear field `z ↦ A (z - φ p)` is gradient-like near `p`, both for `f` and
-for its quadratic model `a + B (z - φ p) (z - φ p) / 2`.
+reads as a linear field `z ↦ A (z - e p)` in a chart `e` of the maximal atlas, such as a Darboux
+chart, is gradient-like near `p`, both for `f` and for its quadratic model
+`a + B (z - e p) (z - e p) / 2`, with `B` the second derivative in `e`.
 
 Nothing here uses a symplectic or Weinstein structure; the index bound for a Weinstein structure
 and the analysis of its stable discs build on these results.
@@ -68,12 +69,12 @@ and the analysis of its stable discs build on these results.
   index `m`, a continuous linear equivalence `L` from `EuclideanSpace ℝ (Fin m)` onto the stable
   subspace of `A` with `-B (L u) (L u) = ‖u‖ ^ 2`.
 * `isGradientLikeAt_of_hasFDerivAt_of_le_apply`, on a normed space, and
-  `isGradientLikeAt_of_hasFDerivAt_mpullback_of_le_apply`, in the chart at `p` of a
+  `isGradientLikeAt_of_hasFDerivAt_mpullback_of_le_apply`, in a chart of the maximal atlas of a
   manifold: if the field vanishes at the critical point `p` and `c * ‖v‖ ^ 2 ≤ B v (A v)` for some
   `c > 0`, the field is gradient-like near `p`.
 * `isGradientLikeAt_apply_sub_of_le_apply` and
   `isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub`: the case of a linear field
-  `z ↦ A (z - p)`, on a normed space and read in the chart.
+  `z ↦ A (z - p)`, on a normed space and read in a chart.
 * `isGradientLikeAt_add_apply_sub_apply_sub_div_two` and
   `isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq`: the same
   linear field is gradient-like for the quadratic model `a + B (z - p) (z - p) / 2` of a symmetric
@@ -106,8 +107,10 @@ The converse is a first-order Taylor estimate of the derivative of `f` and of th
 `HasFDerivAt.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply`, after which
 `isGradientLikeAt_of_eventually_mul_le` and
 `isGradientLikeAt_of_mul_le_fderiv_comp_symm` turn the inequality of the normed space or
-of the chart into the gradient-like condition. The derivative of the quadratic model is
-`ContinuousLinearMap.fderiv_apply_sub_apply_sub_div_two`.
+of the chart into the gradient-like condition; in a chart `e` of the maximal atlas, the field read
+in `e` is the image of `X` under `de` by
+`VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas`. The derivative of the
+quadratic model is `ContinuousLinearMap.fderiv_apply_sub_apply_sub_div_two`.
 
 ## References
 
@@ -422,83 +425,83 @@ theorem isGradientLikeAt_add_apply_sub_apply_sub_div_two {A : E →L[ℝ] E}
 variable [T2Space M] [SigmaCompactSpace M]
 
 /-- **A Lyapunov form at second order makes a field gradient-like.** On a σ-compact Hausdorff
-manifold, read `f` and `X` in the chart `φ` at `p`, as `f ∘ φ.symm` and the field `Y` that `X`
-pulls back to. Let the derivative of `f ∘ φ.symm` vanish at `φ p` and have derivative `B` there,
-let `X p = 0`, and let `Y` have derivative `A` at `φ p`. If `c * ‖v‖ ^ 2 ≤ B v (A v)` for some
-`c > 0` and every `v`, then `X` is gradient-like for `f` near `p`. -/
-theorem isGradientLikeAt_of_hasFDerivAt_mpullback_of_le_apply {p : M} {A : E →L[ℝ] E}
-    {B : E →L[ℝ] E →L[ℝ] ℝ}
-    (hf : HasFDerivAt (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) B (extChartAt 𝓘(ℝ, E) p p))
-    (hfp : fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p) = 0)
-    (hX : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm X) A
-      (extChartAt 𝓘(ℝ, E) p p))
+manifold, let `e` be a chart of the maximal atlas whose source contains `p`, and read `f` and `X`
+in `e`, as `f ∘ e.symm` and the field `Y` that `X` pulls back to. Let the derivative of
+`f ∘ e.symm` vanish at `e p` and have derivative `B` there, let `X p = 0`, and let `Y` have
+derivative `A` at `e p`. If `c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and every `v`, then `X` is
+gradient-like for `f` near `p`. -/
+theorem isGradientLikeAt_of_hasFDerivAt_mpullback_of_le_apply {p : M}
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M)
+    (hp : p ∈ e.source) {A : E →L[ℝ] E} {B : E →L[ℝ] E →L[ℝ] ℝ}
+    (hf : HasFDerivAt (fderiv ℝ (f ∘ e.symm)) B (e p)) (hfp : fderiv ℝ (f ∘ e.symm) (e p) = 0)
+    (hX : HasFDerivAt (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X) A (e p))
     (hXp : X p = 0) {c : ℝ} (hc : 0 < c) (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) :
     IsGradientLikeAt f X p := by
-  set φ := extChartAt 𝓘(ℝ, E) p
-  set Y := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm X
-  have hY₀ : Y (φ p) = 0 := (VectorField.mpullback_extChartAt_symm_self X p).trans hXp
+  set Y := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X
+  -- The field in the chart is the image of `X (e.symm z)` by the differential of the chart.
+  have hY (z : E) (hz : z ∈ e.target) : Y z = mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z)) :=
+    VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas X
+      (IsManifold.maximalAtlas_subset_of_le (by simp) he) hz
+  have hY₀ : Y (e p) = 0 := by
+    rw [hY _ (e.map_source hp), e.left_inv hp, hXp, map_zero]
+    -- The two zeros lie in `E` and in the tangent space at `e p`, which is `E`.
+    rfl
   obtain ⟨K, hK, h⟩ := hf.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply hfp hX hY₀ hc hcB
-  have hφ : (φ : M → E) = chartAt E p := by simp [φ]
-  have hφs : (φ.symm : E → M) = (chartAt E p).symm := by simp [φ]
   obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.1
-    (h.and (extChartAt_target_mem_nhds (I := 𝓘(ℝ, E)) p))
-  refine isGradientLikeAt_of_mul_le_fderiv_comp_symm
-    (IsManifold.chart_mem_maximalAtlas (I := 𝓘(ℝ, E)) p) (mem_chart_source E p) hr hK
-    fun u hu ↦ ?_
-  rw [← hφ] at hu
+    (h.and (e.open_target.mem_nhds (e.map_source hp)))
+  refine isGradientLikeAt_of_mul_le_fderiv_comp_symm he hp hr hK fun u hu ↦ ?_
   obtain ⟨hu, hu'⟩ := hball u hu
-  -- The field in the chart is the image of `X (φ.symm u)` by the differential of the chart.
-  have hXY : Y u = mvfderiv 𝓘(ℝ, E) φ (φ.symm u) (X (φ.symm u)) :=
-    VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv X hu'
-  rw [← hφ, ← hφs, ← hXY]
+  rw [← hY u hu']
   exact hu
 
 /-- **A linear field read in a chart is gradient-like near a critical point whose Hessian is a
-Lyapunov form of it.** On a σ-compact Hausdorff manifold, let the derivative of `f ∘ φ.symm`
-vanish at `φ p`, for the chart `φ` at `p`, and have derivative `B` there. Let `X` read in `φ` as
-the linear field `z ↦ A (z - φ p)` near `φ p`. If `c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and
-every `v`, then `X` is gradient-like for `f` near `p`. -/
-theorem isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub {p : M} {A : E →L[ℝ] E}
-    {B : E →L[ℝ] E →L[ℝ] ℝ}
-    (hf : HasFDerivAt (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) B (extChartAt 𝓘(ℝ, E) p p))
-    (hfp : fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p) = 0)
-    (hX : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm X
-      =ᶠ[𝓝 (extChartAt 𝓘(ℝ, E) p p)] fun z ↦ A (z - extChartAt 𝓘(ℝ, E) p p))
+Lyapunov form of it.** On a σ-compact Hausdorff manifold, let `e` be a chart of the maximal atlas
+whose source contains `p`. Let the derivative of `f ∘ e.symm` vanish at `e p` and have derivative
+`B` there, and let `X` read in `e` as the linear field `z ↦ A (z - e p)` near `e p`. If
+`c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and every `v`, then `X` is gradient-like for `f` near
+`p`. -/
+theorem isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub {p : M}
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M)
+    (hp : p ∈ e.source) {A : E →L[ℝ] E} {B : E →L[ℝ] E →L[ℝ] ℝ}
+    (hf : HasFDerivAt (fderiv ℝ (f ∘ e.symm)) B (e p)) (hfp : fderiv ℝ (f ∘ e.symm) (e p) = 0)
+    (hX : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X =ᶠ[𝓝 (e p)] fun z ↦ A (z - e p))
     {c : ℝ} (hc : 0 < c) (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) :
     IsGradientLikeAt f X p := by
-  have hA : HasFDerivAt (fun z ↦ A (z - extChartAt 𝓘(ℝ, E) p p)) A (extChartAt 𝓘(ℝ, E) p p) := by
-    simpa only [map_sub] using A.hasFDerivAt.sub_const (A (extChartAt 𝓘(ℝ, E) p p))
-  refine isGradientLikeAt_of_hasFDerivAt_mpullback_of_le_apply hf hfp
+  have hA : HasFDerivAt (fun z ↦ A (z - e p)) A (e p) := by
+    simpa only [map_sub] using A.hasFDerivAt.sub_const (A (e p))
+  refine isGradientLikeAt_of_hasFDerivAt_mpullback_of_le_apply he hp hf hfp
     (hA.congr_of_eventuallyEq hX) ?_ hc hcB
-  have h := VectorField.mpullback_extChartAt_symm_self X p
-  rw [hX.eq_of_nhds] at h
-  -- `h` is stated in the tangent space at `φ p`, the goal at `p`; both are `E`.
-  simp only [sub_self, map_zero] at h
+  -- `X p` is sent to `A (e p - e p) = 0` by the differential of `e` at `p`, which is injective.
+  have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
+  have h := VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas X he₁ (e.map_source hp)
+  rw [hX.eq_of_nhds, sub_self, map_zero, e.left_inv hp] at h
+  refine (TauCeti.mdifferentiable_of_mem_maximalAtlas he₁).mfderiv_injective hp ?_
+  rw [map_zero, ← mvfderiv_apply_eq_mfderiv_apply]
+  -- `h` has its zero in `E`, the goal in the tangent space at `p`, which is `E`.
   exact h.symm
 
 /-- **A linear field read in a chart is gradient-like for the quadratic model of a Lyapunov
-form.** On a σ-compact Hausdorff manifold, let `φ` be the chart at `p`, let `B` be a symmetric
-continuous bilinear form with `c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and every `v`, and let
-`X` read in `φ` as the linear field `z ↦ A (z - φ p)` near `φ p`. Then `X` is gradient-like near
-`p` for `x ↦ a + B (φ x - φ p) (φ x - φ p) / 2`, for every `a`. -/
+form.** On a σ-compact Hausdorff manifold, let `e` be a chart of the maximal atlas whose source
+contains `p`, let `B` be a symmetric continuous bilinear form with `c * ‖v‖ ^ 2 ≤ B v (A v)` for
+some `c > 0` and every `v`, and let `X` read in `e` as the linear field `z ↦ A (z - e p)` near
+`e p`. Then `X` is gradient-like near `p` for `x ↦ a + B (e x - e p) (e x - e p) / 2`, for every
+`a`. -/
 theorem isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq {p : M}
-    {A : E →L[ℝ] E} {B : E →L[ℝ] E →L[ℝ] ℝ} (hB : ∀ u v, B u v = B v u)
-    (hX : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm X
-      =ᶠ[𝓝 (extChartAt 𝓘(ℝ, E) p p)] fun z ↦ A (z - extChartAt 𝓘(ℝ, E) p p))
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M)
+    (hp : p ∈ e.source) {A : E →L[ℝ] E} {B : E →L[ℝ] E →L[ℝ] ℝ} (hB : ∀ u v, B u v = B v u)
+    (hX : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X =ᶠ[𝓝 (e p)] fun z ↦ A (z - e p))
     {c : ℝ} (hc : 0 < c) (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) (a : ℝ) :
-    IsGradientLikeAt (fun x ↦ a + B (extChartAt 𝓘(ℝ, E) p x - extChartAt 𝓘(ℝ, E) p p)
-      (extChartAt 𝓘(ℝ, E) p x - extChartAt 𝓘(ℝ, E) p p) / 2) X p := by
-  set φ := extChartAt 𝓘(ℝ, E) p
-  set q : E → ℝ := fun z ↦ a + B (z - φ p) (z - φ p) / 2
-  -- In the chart, the function is the quadratic model `q` near `φ p`.
-  have hq : (fun x ↦ a + B (φ x - φ p) (φ x - φ p) / 2) ∘ φ.symm =ᶠ[𝓝 (φ p)] q := by
-    filter_upwards [extChartAt_target_mem_nhds (I := 𝓘(ℝ, E)) p] with z hz
-    simp only [Function.comp_apply, q, φ.right_inv hz]
-  have hD : fderiv ℝ q = fun y ↦ B (y - φ p) :=
+    IsGradientLikeAt (fun x ↦ a + B (e x - e p) (e x - e p) / 2) X p := by
+  set q : E → ℝ := fun z ↦ a + B (z - e p) (z - e p) / 2
+  -- In the chart, the function is the quadratic model `q` near `e p`.
+  have hq : (fun x ↦ a + B (e x - e p) (e x - e p) / 2) ∘ e.symm =ᶠ[𝓝 (e p)] q := by
+    filter_upwards [e.open_target.mem_nhds (e.map_source hp)] with z hz
+    simp only [Function.comp_apply, q, e.right_inv hz]
+  have hD : fderiv ℝ q = fun y ↦ B (y - e p) :=
     funext fun y ↦ by rw [fderiv_const_add, B.fderiv_apply_sub_apply_sub_div_two hB]
-  have hB' : HasFDerivAt (fun y ↦ B (y - φ p)) B (φ p) := by
-    simpa only [map_sub] using B.hasFDerivAt.sub_const (B (φ p))
-  refine isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub
+  have hB' : HasFDerivAt (fun y ↦ B (y - e p)) B (e p) := by
+    simpa only [map_sub] using B.hasFDerivAt.sub_const (B (e p))
+  refine isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub he hp
     ((hD ▸ hB').congr_of_eventuallyEq hq.fderiv) ?_ hX hc hcB
   rw [hq.fderiv_eq, hD]
   simp
