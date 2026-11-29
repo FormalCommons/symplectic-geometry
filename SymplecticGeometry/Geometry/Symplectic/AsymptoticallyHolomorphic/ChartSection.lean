@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.F
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakFunction
 import SymplecticGeometry.Analysis.SpecialFunctions.Gaussian.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
+import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.SpecialFunctions.Gaussian.Basic
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 
@@ -655,16 +656,14 @@ theorem exists_le_norm_sectionOfReading [T2Space M]
         b ≤ ‖D.sectionOfReading k x (f k) y‖ := by
   obtain ⟨ρ₁, hρ₁, hρ₁ρ₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
   refine ⟨(√2)⁻¹, by positivity, ?_⟩
-  have hlarge : ∀ᶠ k : ℕ in Filter.atTop, 1 ≤ ρ₁ * √k :=
-    ((Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop
-      hρ₁).eventually_ge_atTop 1
-  filter_upwards [hf, Filter.eventually_ge_atTop k₀, hlarge] with k hf hk hk1 x y hxy
+  filter_upwards [hf, Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₁]
+    with k hf hk hk1 x y hxy
   have h2 : (0 : ℝ) < √2 := by positivity
   obtain ⟨z, hz, rfl⟩ := D.exists_norm_lt_symm_eq_of_rescaledEDist_lt hg hρ₁ρ₀ hk x (hcmp hk x)
-    (R := (√2)⁻¹) (le_mul_of_one_le_right (by positivity) hk1) hxy
+    (R := (√2)⁻¹) (le_mul_of_one_le_right (by positivity) hk1.le) hxy
   rw [mul_inv_cancel₀ h2.ne'] at hz
   have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) :=
-    mem_ball_zero_iff.2 (hz.trans_le (hk1.trans (by gcongr)))
+    mem_ball_zero_iff.2 (hz.trans_le (hk1.le.trans (by gcongr)))
   rw [← D.norm_reading, D.reading_sectionOfReading hk x (f k) hz₀]
   exact hf z hz
 

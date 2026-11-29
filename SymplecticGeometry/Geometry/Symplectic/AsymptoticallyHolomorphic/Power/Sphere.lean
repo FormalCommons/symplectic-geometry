@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.P
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.FundamentalVectorField
 
 /-!
 # The connection form on the unit circle bundle of a power of a principal circle bundle
@@ -52,6 +53,12 @@ form is invariant under the action, for every real one-form `α`
 (`PowerBundle.sphereConnectionFormAt_op_smul_apply_mfderiv`,
 `PowerBundle.mpullback_op_smul_sphereConnectionForm`).
 
+On the fundamental vector field of `circleLieGenerator`, the derivative `D_k V` is `i φ 1` for any
+connection (`CovariantDerivative.alongMap_frame_one_rightFundamentalVectorField`, in
+`Geometry/Manifold/VectorBundle/Hermitian/FundamentalVectorField.lean`), so the form takes the
+value `‖φ 1‖ ^ 2 = 1` there
+(`PowerBundle.sphereConnectionFormAt_apply_rightFundamentalVectorField`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PowerBundle.sphereConnectionFormAt`: the one-form `ξ ↦ ⟪i φ 1, D_k V ξ⟫`
@@ -68,6 +75,9 @@ form is invariant under the action, for every real one-form `α`
 * `SymplecticGeometry.PowerBundle.sphereConnectionFormAt_op_smul_apply_mfderiv`,
   `SymplecticGeometry.PowerBundle.mpullback_op_smul_sphereConnectionForm`: the form is invariant
   under the right action of `Circle` on frames.
+* `SymplecticGeometry.PowerBundle.sphereConnectionFormAt_apply_rightFundamentalVectorField`: the
+  form takes the value `1` on the fundamental vector field of `circleLieGenerator`, for every
+  `α`.
 
 ## References
 
@@ -167,6 +177,19 @@ theorem sphereConnectionFormAt_apply_mfderiv
     Homeomorph.symm_apply_apply]
   rw [connectionCovector_apply]
   exact congrArg (fun L : TangentSpace IB y →L[ℝ] PowerBundle Q k y ↦ ⟪_, L v⟫_ℝ) (hid _ hg)
+
+/-- **The connection form of the frame bundle on the fundamental vector field.** At every frame
+`φ`, `sphereConnectionFormAt α k` takes the value `1` on the fundamental vector field of the
+generator `circleLieGenerator` of the Lie algebra of `Circle`, for every real one-form `α` on the
+total space of `Q`. -/
+theorem sphereConnectionFormAt_apply_rightFundamentalVectorField
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) :
+    sphereConnectionFormAt α k φ
+      ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator φ] = 1 := by
+  rw [sphereConnectionFormAt_apply,
+    CovariantDerivative.alongMap_frame_one_rightFundamentalVectorField,
+    real_inner_self_eq_norm_sq]
+  simp [norm_smul]
 
 /-- **The connection form of the frame bundle in a local frame.** Let `τ` be a smooth section of
 the frame bundle `S` over an open set `U`, `u = (x ↦ (τ x) 1)` the unit section it gives, and
