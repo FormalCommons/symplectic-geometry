@@ -23,7 +23,8 @@ This file shows that moving the coordinates along `e : m ≃ n`, by Mathlib's
 It proves Cauchy–Schwarz for the Hermitian product `star z ⬝ᵥ v` and for the bilinear form
 `u ⬝ᵥ v` on `ι → 𝕜`, and computes the Hermitian square `star z ⬝ᵥ z` as the squared Euclidean
 norm. It also places
-the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, and shows
+the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, notes that conjugating
+every coordinate preserves the norm, and shows
 that splitting `EuclideanSpace 𝕜 (ι ⊕ κ)` into two blocks by `EuclideanSpace.sumEquivProd`
 preserves the squared norm, and gives the coordinates of the inverse map. Tau Ceti's
 `EuclideanSpace.sumEquivProd_apply_fst` and `EuclideanSpace.sumEquivProd_apply_snd` give those
@@ -46,6 +47,7 @@ is nonzero exactly when one of its coordinates in an orthonormal basis is nonzer
   `EuclideanSpace.star_dotProduct_self_eq_norm_sq` written for plain coordinate vectors.
 * `Matrix.re_star_dotProduct_self`: `Re (star z ⬝ᵥ z) = ∑ᵢ ‖zᵢ‖²` for `z : ι → ℂ`.
 * `EuclideanSpace.single_one_mem_sphere`: each standard basis vector has norm one.
+* `EuclideanSpace.norm_toLp_conj`: conjugating every coordinate preserves the norm.
 * `EuclideanSpace.norm_sq_sumEquivProd`: the squared norms of the two blocks of
   `sumEquivProd x` add up to `‖x‖²`.
 * `EuclideanSpace.sumEquivProd_symm_apply_inl`, `EuclideanSpace.sumEquivProd_symm_apply_inr`:
@@ -124,6 +126,12 @@ namespace EuclideanSpace
 theorem single_one_mem_sphere {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι] (i : ι) :
     EuclideanSpace.single i (1 : 𝕜) ∈ Metric.sphere (0 : EuclideanSpace 𝕜 ι) 1 := by
   simp
+
+/-- The vector whose coordinates are the conjugates of those of `z` has the norm of `z`. -/
+@[simp]
+theorem norm_toLp_conj {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι] (z : EuclideanSpace 𝕜 ι) :
+    ‖(WithLp.toLp 2 fun j ↦ starRingEnd 𝕜 (z j) : EuclideanSpace 𝕜 ι)‖ = ‖z‖ := by
+  simp [EuclideanSpace.norm_eq]
 
 /-- The squared norms of the two blocks of `EuclideanSpace.sumEquivProd x` add up to `‖x‖²`. -/
 theorem norm_sq_sumEquivProd {𝕜 : Type*} [RCLike 𝕜] {ι κ : Type*} [Fintype ι] [Fintype κ]

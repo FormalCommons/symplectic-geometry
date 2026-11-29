@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.R
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Christoffel.Basic
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
+import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Koszul
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.FirstOrderSystem
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Christoffel
@@ -573,11 +574,7 @@ theorem exists_norm_iteratedFDeriv_christoffelSecondKind_associatedBilinFormInCh
     mul_nonneg (mul_nonneg (mul_nonneg (christoffelSecondKindOfJetBilinNorm_nonneg _)
       (by positivity)) hM₁) hM₂, fun j hj k hk x w hw ↦ ?_⟩
   have hwt := D.ball_subset_target hk x hw
-  have hk0 : 0 < √k := (Real.sqrt_nonneg _).lt_of_ne fun h ↦ by
-    simpa [← h] using pos_of_mem_ball hw
-  have hk1 : (√k)⁻¹ ≤ 1 := by
-    refine inv_le_one_of_one_le₀ (Real.one_le_sqrt.2 ?_)
-    exact_mod_cast Nat.one_le_iff_ne_zero.2 fun h ↦ by simp [h] at hk0
+  have hk1 : (√k)⁻¹ ≤ 1 := Real.inv_sqrt_natCast_le_one k
   have hinv {i : ℕ} (hi : i ≤ j) :
       ‖iteratedFDeriv ℝ i (fun w ↦ (D.associatedBilinFormInChart k x w).inverse) w‖ ≤ M₁ := by
     refine le_trans ?_ (Finset.single_le_sum (fun i _ ↦ hA0 i)
@@ -606,7 +603,7 @@ theorem exists_norm_iteratedFDeriv_christoffelSecondKind_associatedBilinFormInCh
     _ ≤ christoffelSecondKindOfJetBilinNorm (StdSpace ι) * 2 ^ r * M₁ * (M₂ * (√k)⁻¹) := by
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
           (pow_le_pow_right₀ one_le_two hj) (christoffelSecondKindOfJetBilinNorm_nonneg _)) hM₁)
-          (mul_nonneg hM₂ (inv_nonneg.2 hk0.le))
+          (mul_nonneg hM₂ (inv_nonneg.2 (Real.sqrt_nonneg _)))
     _ = _ := by ring
 
 /-! ### The derivatives of the transitions at the centre -/
@@ -861,11 +858,7 @@ theorem exists_forall_norm_iteratedFDeriv_chartTransition_le [I.Boundaryless]
   have hτt : D.chartTransition k x y w ∈ (D.chart k x).target := by
     rw [chartTransition_apply]
     exact (D.chart k x).map_source (D.mem_chartTransition_source_iff.1 hws).2
-  have hk0 : 0 < √k := (Real.sqrt_nonneg _).lt_of_ne fun h ↦ by
-    simpa [← h] using pos_of_mem_ball hwB
-  have hk1 : (√k)⁻¹ ≤ 1 := by
-    refine inv_le_one_of_one_le₀ (Real.one_le_sqrt.2 ?_)
-    exact_mod_cast Nat.one_le_iff_ne_zero.2 fun h ↦ by simp [h] at hk0
+  have hk1 : (√k)⁻¹ ≤ 1 := Real.inv_sqrt_natCast_le_one k
   have hΓ (x' : M) {w : StdSpace ι} (hw : w ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) (i : ℕ)
       (hi : i ≤ r) :
       ‖iteratedFDeriv ℝ i (Manifold.christoffelSecondKind (D.associatedBilinFormInChart k x'))

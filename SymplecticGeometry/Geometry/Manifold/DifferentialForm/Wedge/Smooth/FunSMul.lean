@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
+public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
 /-!
 # The wedge of smooth forms is linear over smooth functions
@@ -13,7 +15,10 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 The wedge of real smooth forms is bilinear over the smooth functions: a smooth function `g` comes
 out of either factor, `(g φ) ∧ ψ = g (φ ∧ ψ)` (`TauCeti.SmoothForm.wedge_funSMulₗ_left`) and
 `φ ∧ (g ψ) = g (φ ∧ ψ)` (`TauCeti.SmoothForm.wedge_funSMulₗ_right`), where `g φ` is Tau Ceti's
-`TauCeti.SmoothForm.funSMulₗ g φ`.
+`TauCeti.SmoothForm.funSMulₗ g φ`. So for `h = g ∘ f`, exterior multiplication by `dh` is
+`g' ∘ f` times exterior multiplication by `df`
+(`TauCeti.SmoothForm.extDerivWedgeₗ_eq_funSMulₗ_of_hasDerivAt`), by the chain rule
+`TauCeti.SmoothForm.mextDerivₗ_ofFunction_comp_of_hasDerivAt`.
 
 The proofs are those of Tau Ceti's `TauCeti.SmoothForm.extDerivWedgeₗ_funSMulₗ`, the case of the
 right factor when the left one is `df`: pointwise, they are Tau Ceti's
@@ -51,6 +56,18 @@ theorem wedge_funSMulₗ_right (g : C^∞⟮I, M; ℝ⟯) (φ : SmoothForm I M �
   ext x v
   simp [coe_wedge, coe_funSMulₗ, RoughForm.wedge_def, RoughForm.wedgeWith_apply',
     ContinuousAlternatingMap.pairedWedge_smul_right]
+
+/-- **Exterior multiplication by the differential of a composite.** If `h = g ∘ f` for a smooth
+function `f` and a function `g : ℝ → ℝ` with derivative `g' x` at `f x` for every `x`, then
+`dh ∧ φ = g' (df ∧ φ)`. -/
+theorem extDerivWedgeₗ_eq_funSMulₗ_of_hasDerivAt [IsManifold I 2 M] {g : ℝ → ℝ}
+    {f h g' : C^∞⟮I, M; ℝ⟯} (hh : ∀ x, h x = g (f x)) (hg : ∀ x, HasDerivAt g (g' x) (f x))
+    (φ : SmoothForm I M ℝ k) :
+    extDerivWedgeₗ h k φ = funSMulₗ g' (extDerivWedgeₗ f k φ) := by
+  rw [extDerivWedgeₗ_def, extDerivWedgeₗ_def, mextDerivₗ_ofFunction_comp_of_hasDerivAt hh hg,
+    wedge_funSMulₗ_left]
+  ext x v
+  simp only [cast_apply, coe_funSMulₗ, ContinuousAlternatingMap.smul_apply]
 
 end TauCeti.SmoothForm
 
