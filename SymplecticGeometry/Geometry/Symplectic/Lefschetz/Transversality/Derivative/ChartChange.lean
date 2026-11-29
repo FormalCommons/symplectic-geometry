@@ -321,13 +321,13 @@ theorem norm_flatDel_quotientReading_le {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ₀)
       √2 * ‖flatDel (D.quotientReading k ((D.chart k x).symm z) s) 0‖ +
         2⁻¹ * (‖fderiv ℝ (D.quotientReading k x s) z‖ *
           ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
-            LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖) := by
+            stdComplexStructureCLM ι‖) := by
   set y := (D.chart k x).symm z
   set q := D.quotientReading k x s
   set qy := D.quotientReading k y s
   set τ' := D.chartTransition k y x
   set Jx := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
-  set J₀ := LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
+  set J₀ := stdComplexStructureCLM ι
   set J' := (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
   have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz
   have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz₀
@@ -350,9 +350,7 @@ theorem norm_flatDel_quotientReading_le {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ₀)
   -- `y`, so the complex-linear part of `dq_z` for `J_x(z)` is the flat `∂` of `qy` at `0`
   -- composed with `dτ'_z`.
   have hT := D.isComplexLinear_fderiv_chartTransition hzs
-  rw [hτ'z, show J.chartPushforward (D.chart k y).toOpenPartialHomeomorph 0 = J₀ from
-    ContinuousLinearMap.ext (D.chartPushforward_zero hk y), LinearMap.coe_toContinuousLinearMap]
-    at hT
+  rw [hτ'z, D.chartPushforward_zero_eq hk y, coe_stdComplexStructureCLM] at hT
   have hcov : complexLinearPart (Jx : StdSpace ι →ₗ[ℝ] StdSpace ι) J'
       (fderiv ℝ q z : StdSpace ι →ₗ[ℝ] ℂ) =
         (flatDel qy 0 : StdSpace ι →ₗ[ℝ] ℂ) ∘ₗ (T : StdSpace ι →ₗ[ℝ] StdSpace ι) := by
@@ -366,7 +364,7 @@ theorem norm_flatDel_quotientReading_le {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ₀)
   -- the change of structure.
   have hchange := norm_complexLinearPart_apply_sub_complexLinearPart_apply_le J₀ Jx hJ'
     (fderiv ℝ q z) v
-  rw [LinearMap.coe_toContinuousLinearMap, ← toLinearMap_flatDel, hcov, norm_sub_rev J₀] at hchange
+  rw [coe_stdComplexStructureCLM, ← toLinearMap_flatDel, hcov, norm_sub_rev J₀] at hchange
   have h₁ : ‖flatDel qy 0 (T v)‖ ≤ ‖flatDel qy 0‖ * √2 * ‖v‖ :=
     mul_assoc ‖flatDel qy 0‖ √2 ‖v‖ ▸
       (flatDel qy 0).le_opNorm_of_le ((T.le_opNorm v).trans (by gcongr))
@@ -418,8 +416,8 @@ theorem exists_norm_quotientDel_le_norm_quotientDelReading_chart_symm_zero [Deci
   have hL : ‖fderiv ℝ q z‖ ≤ max Q 0 :=
     (norm_fderiv_le_jetNormAt le_rfl q z).trans
       (by rw [hqfun]; exact (hQ h₁ h₀ hB₁ hB₀ hc₀).trans (le_max_left _ _))
-  have hJ : ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
-      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ ≤
+  have hJ :
+      ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z - stdComplexStructureCLM ι‖ ≤
         C₀ * (k : ℝ) ^ (-1 / 2 : ℝ) := by
     refine (D.norm_chartPushforward_sub_le hk x hz₀).trans ?_
     rw [← Real.inv_sqrt_eq_rpow, ← div_eq_mul_inv]
@@ -439,7 +437,7 @@ theorem exists_norm_quotientDel_le_norm_quotientDelReading_chart_symm_zero [Deci
   have hC₁ : √2 ≤ C := le_max_left _ _
   have hC₂ : max Q 0 * C₀ ≤ C := le_max_right _ _
   have hprod : 2⁻¹ * (‖fderiv ℝ q z‖ * ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
-      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖) ≤
+      stdComplexStructureCLM ι‖) ≤
         C * (k : ℝ) ^ (-1 / 2 : ℝ) := by
     calc _ ≤ 1 * (max Q 0 * (C₀ * (k : ℝ) ^ (-1 / 2 : ℝ))) := by
           gcongr
