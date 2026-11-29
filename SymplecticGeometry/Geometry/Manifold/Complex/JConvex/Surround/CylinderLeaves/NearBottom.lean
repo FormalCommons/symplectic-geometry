@@ -18,6 +18,7 @@ import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Defs
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.NearAxis
 
 /-!
 # The cylinder leaves near the bottom leaf
@@ -426,7 +427,7 @@ derivative at `u`. -/
 theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_add_neg {w u R : ℝ} {c Q : ℝ → ℝ} (hu : u < 0)
     (hc : DifferentiableAt ℝ c u) (hc' : deriv c u < 0) :
     deriv (fun u ↦ smoothedMin w (√(R ^ 2 - u) / 8) (c u + Q R)) u < 0 :=
-  deriv_smoothedMin_sqrt_sq_sub_div_eight_neg (g := fun u R ↦ c u + Q R) hu
+  deriv_smoothedMin_sqrt_sub_div_eight_neg (g := fun u ↦ c u + Q R) (by nlinarith)
     (hc.add_const (Q R)) (by rw [deriv_add_const]; exact hc')
 
 /-- **The leaves near the bottom are the curve near the cylinder.** Let `0 < δ`, `0 < w`,
