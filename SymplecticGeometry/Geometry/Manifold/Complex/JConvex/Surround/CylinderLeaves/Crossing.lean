@@ -26,7 +26,7 @@ This file collects the numerical facts about the radii in the first case of the 
 leaves with `R_a u - a ≤ R_T + w_R`. They are stated for real numbers, the values at a leaf `u`.
 
 * `SymplecticGeometry.smoothedMax_mem_Icc_of_sub_le_add`: then `R_T ≤ R_p u ≤ R_T + 2 w_R`, by
-  `le_smoothedMax_left` and `smoothedMax_le_max_add`.
+  `le_smoothedMax_left` and `smoothedMax_le_of_le_sub`.
 * `SymplecticGeometry.lt_mul_add_sub_of_sub_le_add`: then `R_a u < N (r₀ + δ) - 2 δ`, for every
   `N ≥ 100`.
 * `SymplecticGeometry.le_sub_of_sub_le_add`: hence `u ≤ u_B - ε`, given that the leaves past
@@ -158,8 +158,7 @@ variable {r₀ δ a w_R R_p : ℝ}
 smoothed maximum `smoothedMax w_R R_T (R_a - a)` lies in `[R_T, R_T + 2 w_R]`. -/
 theorem smoothedMax_mem_Icc_of_sub_le_add {R_T R_a : ℝ} (hw_R : 0 < w_R)
     (h : R_a - a ≤ R_T + w_R) : smoothedMax w_R R_T (R_a - a) ∈ Icc R_T (R_T + 2 * w_R) :=
-  ⟨le_smoothedMax_left hw_R _ _, (smoothedMax_le_max_add hw_R _ _).trans
-    (by linarith [max_le (show R_T ≤ R_T + w_R by linarith) h])⟩
+  ⟨le_smoothedMax_left hw_R _ _, smoothedMax_le_of_le_sub hw_R (by linarith) (by linarith)⟩
 
 /-- **The height `R_a u` at the crossing.** For `0 ≤ r₀`, `0 < δ`, `a ≤ δ`, `w_R ≤ δ / 100` and
 `100 ≤ N`, if `R_a - a ≤ 40 (r₀ + 2 δ) + w_R`, then `R_a < N (r₀ + δ) - 2 δ`. -/
