@@ -395,20 +395,20 @@ theorem cutoffLeaf_of_ge {L b c r : ℝ} (hL : 0 < L) (hδ : 0 < δ) (hr : (2 + 
     smoothTransition.one_of_one_le ((one_le_div (by positivity)).2 (by linarith))]
   ring_nf
 
-/-- Between `δ` and `2 δ`, the slope of the cutoff leaf is that of the bottom leaf,
+/-- Below `2 δ`, the slope of the cutoff leaf is that of the bottom leaf,
 `64 r / √(64 r² - 64 δ²)`. -/
-theorem deriv_cutoffLeaf_of_lt {L b c r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ) (hr : δ < r)
+theorem deriv_cutoffLeaf_of_lt {L b c r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ)
     (hr₂ : r < 2 * δ) :
     deriv (cutoffLeaf L δ b c) r = 64 * r / √(64 * r ^ 2 - 64 * δ ^ 2) := by
   have he : cutoffLeaf L δ b c =ᶠ[𝓝 r] fun x ↦ √(64 * x ^ 2 - 64 * δ ^ 2) + b := by
     filter_upwards [gt_mem_nhds hr₂] with x hx using cutoffLeaf_of_le hL hδ hx.le
-  rw [he.deriv_eq, deriv_add_const, deriv_sqrt_sub (by nlinarith)]
+  rw [he.deriv_eq, deriv_add_const, deriv_sqrt_sub]
 
-/-- Between `δ` and `2 δ`, the slope of the cutoff leaf is `8 r / √(r² - δ²)`. -/
+/-- Below `2 δ`, the slope of the cutoff leaf is `8 r / √(r² - δ²)`. -/
 theorem deriv_cutoffLeaf_eq_eight_mul_div_of_lt {L b c r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ)
-    (hr : δ < r) (hr₂ : r < 2 * δ) :
+    (hr₂ : r < 2 * δ) :
     deriv (cutoffLeaf L δ b c) r = 8 * r / √(r ^ 2 - δ ^ 2) := by
-  rw [deriv_cutoffLeaf_of_lt hL hδ hr hr₂, sqrt_sixtyFour_mul_sub_sixtyFour_mul]
+  rw [deriv_cutoffLeaf_of_lt hL hδ hr₂, sqrt_sixtyFour_mul_sub_sixtyFour_mul]
   field_simp
   ring
 
@@ -417,7 +417,7 @@ theorem tendsto_deriv_cutoffLeaf {L : ℝ} (hL : 0 ≤ L) (hδ : 0 < δ) (b c : 
     Tendsto (deriv (cutoffLeaf L δ b c)) (𝓝[>] δ) atTop := by
   refine (tendsto_deriv_sqrt_sub (a := 64) (by norm_num) hδ).congr' ?_
   filter_upwards [Ioo_mem_nhdsGT (by linarith : δ < 2 * δ)] with r hr
-  rw [deriv_cutoffLeaf_of_lt hL hδ.le hr.1 hr.2, deriv_sqrt_sub (by nlinarith [hr.1])]
+  rw [deriv_cutoffLeaf_of_lt hL hδ.le hr.2, deriv_sqrt_sub]
 
 /-- The cutoff leaf is continuous in `r`, for all `L`, `δ`, `b` and `c`. -/
 theorem continuous_cutoffLeaf (L δ b c : ℝ) : Continuous (cutoffLeaf L δ b c) := by
@@ -554,7 +554,7 @@ theorem seven_le_deriv_cutoffLeaf {L b c r : ℝ}
     (hb : b ≤ 8 * δ) (hc₀ : 0 ≤ c) (hc : c ≤ 128 * δ ^ 2) (hr : δ < r) :
     7 ≤ deriv (cutoffLeaf L δ b c) r := by
   rcases lt_or_ge r (2 * δ) with hr₂ | hr₂
-  · rw [deriv_cutoffLeaf_of_lt (by linarith [hL.one_le]) hδ.le hr hr₂]
+  · rw [deriv_cutoffLeaf_of_lt (by linarith [hL.one_le]) hδ.le hr₂]
     have hs : √(64 * r ^ 2 - 64 * δ ^ 2) ≤ 8 * r :=
       sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
     have hs₀ : 0 < √(64 * r ^ 2 - 64 * δ ^ 2) := sqrt_pos.2 (by nlinarith)
@@ -572,7 +572,7 @@ theorem one_div_sqrt_log_le_deriv_cutoffLeaf {L b c r : ℝ}
     (hb : b ≤ 8 * δ) (hc₀ : 0 ≤ c) (hc : c ≤ 128 * δ ^ 2) (hr : δ < r) :
     1 / √(log (r / δ)) ≤ deriv (cutoffLeaf L δ b c) r := by
   rcases lt_or_ge r (2 * δ) with hr₂ | hr₂
-  · rw [deriv_cutoffLeaf_eq_eight_mul_div_of_lt (by linarith [hL.one_le]) hδ.le hr hr₂]
+  · rw [deriv_cutoffLeaf_eq_eight_mul_div_of_lt (by linarith [hL.one_le]) hδ.le hr₂]
     have hr₀ : 0 ≤ r := by linarith
     refine (one_div_sqrt_log_div_le hδ hr).trans ?_
     gcongr
@@ -733,13 +733,13 @@ theorem continuous_sqrtAddLeaf (L δ ℓ : ℝ) : Continuous (sqrtAddLeaf L δ �
   rw [sqrtAddLeaf_eq_cutoffLeaf]
   exact continuous_cutoffLeaf _ _ _ _
 
-/-- Between `δ` and `2 δ`, the slope of each leaf is that of the bottom leaf,
+/-- Below `2 δ`, the slope of each leaf is that of the bottom leaf,
 `8 r / √(r² - δ²)`. -/
-theorem deriv_sqrtAddLeaf_of_lt {L ℓ r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ) (hr : δ < r)
+theorem deriv_sqrtAddLeaf_of_lt {L ℓ r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ)
     (hr₂ : r < 2 * δ) :
     deriv (sqrtAddLeaf L δ ℓ) r = 8 * r / √(r ^ 2 - δ ^ 2) := by
   rw [sqrtAddLeaf_eq_cutoffLeaf]
-  exact deriv_cutoffLeaf_eq_eight_mul_div_of_lt hL hδ hr hr₂
+  exact deriv_cutoffLeaf_eq_eight_mul_div_of_lt hL hδ hr₂
 
 /-- For `0 ≤ δ`, at each `r > δ`, the leaves `ℓ ≥ 0` are strictly increasing in `ℓ`: both
 terms of `sqrtAddLeaf` are nondecreasing in `ℓ ≥ 0`, the first strictly where the cutoff is
@@ -1001,7 +1001,7 @@ private theorem isConvexShapeAt_struweSwitchLeaf_one {L ℓ r : ℝ} (hL : 0 ≤
   set w := √(r ^ 2 - 1)
   have hw₀ : 0 < w := sqrt_pos.2 (by nlinarith)
   have hdA : deriv A r = 8 * r / w := by
-    rw [deriv_sqrtAddLeaf_of_lt hL zero_le_one hr (by linarith), one_pow]
+    rw [deriv_sqrtAddLeaf_of_lt hL zero_le_one (by linarith), one_pow]
   have hdT : deriv T r ≤ √2 * r / w := by
     simpa only [one_pow] using deriv_struweShape_le_sqrt_two_mul_div one_pos le_rfl _ hr
   -- The upper bound of `A r - T r` gives `8 w ≥ 199 η`.
