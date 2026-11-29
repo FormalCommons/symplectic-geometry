@@ -11,14 +11,18 @@ import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 
 /-!
-# Compactly supported flow diffeotopies on a normed space
+# Flow diffeotopies
 
-Facts about Tau Ceti's `TauCeti.compactlySupportedFlowDiffeotopy` of a compactly supported vector
-field `v : E → E` on a finite-dimensional real normed space `E`: a bound on how far it moves a
-point, and the quantities it keeps.
+Facts about the diffeotopies that Tau Ceti builds from flows of vector fields: the final map of
+`TauCeti.globalFlowDiffeotopy` on a manifold, and, for Tau Ceti's
+`TauCeti.compactlySupportedFlowDiffeotopy` of a compactly supported vector field `v : E → E` on a
+finite-dimensional real normed space `E`, a bound on how far it moves a point and the quantities
+it keeps.
 
 ## Main results
 
+* `TauCeti.Diffeotopy.final_globalFlowDiffeotopy`: the final map of the diffeotopy running a
+  complete vector field for duration `T` is the time-`T` map of its flow.
 * `SymplecticGeometry.norm_compactlySupportedFlowDiffeotopy_sub_le`: the compactly supported flow
   diffeotopy of a field of norm at most `M`, run for a duration `a ≥ 0`, moves each point by at
   most `a * t * M` at time `t`.
@@ -76,5 +80,22 @@ theorem map_compactlySupportedFlowDiffeotopy {F : Type*}
   exact this
 
 end SymplecticGeometry
+
+namespace TauCeti.Diffeotopy
+
+variable [FiniteDimensional ℝ E] {H M : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [BoundarylessManifold I M] {n : ℕ∞}
+  [IsManifold I n M] [IsManifold I 1 M] {Y : (x : M) → TangentSpace I x}
+
+/-- The final map of the diffeotopy running a complete `C^n` vector field `Y`, `1 ≤ n`, for
+duration `T` is the time-`T` map of the flow of `Y`. -/
+@[simp]
+theorem final_globalFlowDiffeotopy (hn : 1 ≤ n)
+    (hY : ContMDiff I I.tangent n (fun x ↦ (⟨x, Y x⟩ : TangentBundle I M)))
+    (hc : IsCompleteVectorField Y) (T : ℝ) :
+    ⇑(globalFlowDiffeotopy hn hY hc T).final = globalFlow Y (hY.of_le (mod_cast hn)) hc T := by
+  rw [final_def, timeSlice_globalFlowDiffeotopy, Set.Icc.coe_one, mul_one, flowOf_eq_globalFlow]
+
+end TauCeti.Diffeotopy
 
 end
