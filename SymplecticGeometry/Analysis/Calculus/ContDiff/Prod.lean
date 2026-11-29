@@ -8,9 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.Deriv.Shift
 import TauCeti.Analysis.Calculus.ContDiff.Prod
-import TauCeti.Analysis.Calculus.ParametricFDeriv
 
 /-!
 # Smoothness of the partial derivatives of a map on a product
@@ -27,9 +25,8 @@ import TauCeti.Analysis.Calculus.ParametricFDeriv
   `ContinuousOn.uncurry_right`, and take their arguments in the same way.
 * `ContDiffOn.continuousOn_deriv_uncurry_of_isOpen`: if `uncurry f` is `Cⁿ`, `n ≥ 1`, on
   `s ×ˢ t` with `t ⊆ 𝕜` open, then the partial derivative `(a, b) ↦ deriv (f a) b` is
-  continuous on `s ×ˢ t`, whatever the set `s` of parameters. It follows from Tau Ceti's
-  `TauCeti.contDiffWithinAt_deriv_slice_left`, applied to the shifted map
-  `(c, (a, b)) ↦ f a (b + c)`.
+  continuous on `s ×ˢ t`, whatever the set `s` of parameters. It follows from Mathlib's
+  `ContDiffWithinAt.fderivWithin_apply`.
 -/
 
 public section
@@ -102,21 +99,19 @@ theorem continuousOn_deriv_uncurry_of_isOpen {n : WithTop ℕ∞} {f : P → �
     {t : Set 𝕜} (hf : ContDiffOn 𝕜 n (Function.uncurry f) (s ×ˢ t)) (ht : IsOpen t)
     (hn : 1 ≤ n) : ContinuousOn (fun x : P × 𝕜 ↦ deriv (f x.1) x.2) (s ×ˢ t) := by
   intro x hx
-  -- The shifted map `(c, (a, b)) ↦ f a (b + c)`, whose derivative in `c` at `0` is
-  -- `deriv (f a) b`, is `Cⁿ` within `univ ×ˢ (s ×ˢ t)` at `(0, x)`.
-  set h : 𝕜 × (P × 𝕜) → P × 𝕜 := fun p ↦ (p.2.1, p.2.2 + p.1) with hh
-  have hc : Continuous fun p : 𝕜 × (P × 𝕜) ↦ p.2.2 + p.1 := by fun_prop
-  have hmem : (Set.univ ×ˢ (s ×ˢ t)) ∩ {p | p.2.2 + p.1 ∈ t} ∈
-      nhdsWithin ((0 : 𝕜), x) (Set.univ ×ˢ (s ×ˢ t)) :=
-    Filter.inter_mem self_mem_nhdsWithin (mem_nhdsWithin_of_mem_nhds
-      (hc.continuousAt.preimage_mem_nhds (ht.mem_nhds (by simpa using hx.2))))
-  have hG : ContDiffWithinAt 𝕜 n (Function.uncurry f ∘ h) (Set.univ ×ˢ (s ×ˢ t)) (0, x) := by
-    refine (contDiffWithinAt_inter' hmem).1 ?_
-    refine (hf.contDiffWithinAt (by simpa [hh] using hx)).comp _ (by fun_prop) ?_
-    rintro p ⟨-, ⟨-, hp, -⟩, hp'⟩
-    exact ⟨hp, hp'⟩
-  have := TauCeti.contDiffWithinAt_deriv_slice_left hG hx (m := 0) (by simpa using hn)
-  simpa [hh, Function.comp_def, deriv_comp_const_add] using this.continuousWithinAt
+  have hc : ContDiffOn 𝕜 n (Function.uncurry f ∘ fun p : (P × 𝕜) × 𝕜 ↦ (p.1.1, p.2))
+      ((s ×ˢ t) ×ˢ t) :=
+    hf.comp (by fun_prop) fun p hp ↦ ⟨hp.1.1, hp.2⟩
+  -- `hc` in the curried form that `fderivWithin_apply` takes; the two maps agree by `rfl`.
+  have hF : ContDiffWithinAt 𝕜 n (Function.uncurry fun (y : P × 𝕜) b ↦ f y.1 b)
+      ((s ×ˢ t) ×ˢ t) (x, x.2) :=
+    hc.contDiffWithinAt ⟨hx, hx.2⟩
+  have := hF.fderivWithin_apply (g := Prod.snd) (k := fun _ ↦ (1 : 𝕜)) (m := 0)
+    contDiffWithinAt_snd contDiffWithinAt_const ht.uniqueDiffOn (by simpa using hn) hx
+    fun p hp ↦ hp.2
+  refine this.continuousWithinAt.congr (fun y hy ↦ ?_) ?_
+  · rw [fderivWithin_of_isOpen ht hy.2, fderiv_apply_one_eq_deriv]
+  · rw [fderivWithin_of_isOpen ht hx.2, fderiv_apply_one_eq_deriv]
 
 end ContDiffOn
 

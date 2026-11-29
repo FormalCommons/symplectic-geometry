@@ -19,7 +19,8 @@ import TauCeti.Analysis.Real.Sqrt
 * `Real.hasDerivAt_sqrt_sub` and `Real.deriv_sqrt_sub`: the map `r ↦ √(a r² - c)` has
   derivative `a r / √(a r² - c)` at each `r` with `a r² - c ≠ 0`.
 * `Real.deriv_sqrt_mul_sq_add_le`: for `0 ≤ a` and `0 ≤ c`, the slope of `r ↦ √(a r² + c)` is at
-  most `√a` at every `r`.
+  most `√a` at every `r`, and `Real.sqrt_div_two_le_deriv_sqrt_mul_sq_add`: for `0 ≤ a` it is
+  at least `√a / 2` at each `r ≥ 0` with `0 < a r² + c` and `c ≤ 3 a r²`.
 * `Real.iteratedDeriv_two_sqrt_sub`: its second derivative is `-a c / √(a r² - c)³` at each
   `r` with `a r² - c > 0`. `Real.iteratedDeriv_two_sqrt_quadratic` is the case `c = -ℓ²`:
   the second derivative of `r ↦ √(ℓ² + a r²)` is `a ℓ² / √(ℓ² + a r²)³` where
@@ -75,6 +76,18 @@ theorem deriv_sqrt_mul_sq_add_le {a c r : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) :
     have hmin : IsLocalMin (fun r ↦ √(a * r ^ 2 + c)) r :=
       Filter.Eventually.of_forall fun x ↦ by simp only [← h, sqrt_zero, sqrt_nonneg]
     exact hmin.deriv_eq_zero ▸ sqrt_nonneg a
+
+/-- For `0 ≤ a`, the slope of `r ↦ √(a r² + c)` is at least `√a / 2` at each `r ≥ 0` with
+`0 < a r² + c` and `c ≤ 3 a r²`. -/
+theorem sqrt_div_two_le_deriv_sqrt_mul_sq_add {a c r : ℝ} (ha : 0 ≤ a) (hr : 0 ≤ r)
+    (hpos : 0 < a * r ^ 2 + c) (hc : c ≤ 3 * a * r ^ 2) :
+    √a / 2 ≤ deriv (fun r ↦ √(a * r ^ 2 + c)) r := by
+  have e : (fun r ↦ √(a * r ^ 2 + c)) = fun r ↦ √(a * r ^ 2 - -c) := by
+    simp only [sub_neg_eq_add]
+  rw [e, deriv_sqrt_sub (by rw [sub_neg_eq_add]; exact hpos.ne'), sub_neg_eq_add,
+    le_div_iff₀ (sqrt_pos.2 hpos), div_mul_eq_mul_div, div_le_iff₀ two_pos, ← sqrt_mul ha]
+  refine sqrt_le_iff.2 ⟨by positivity, ?_⟩
+  nlinarith [mul_nonneg ha (sub_nonneg.2 hc)]
 
 /-- The second derivative of `r ↦ √(a r² - c)` at each `r` with `a r² - c > 0` is
 `-a c / √(a r² - c)³`. -/
