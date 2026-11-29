@@ -110,6 +110,20 @@ theorem eq_of_mem_openDisc_of_mem_disc (hφ : Pairwise (Disjoint on fun i ↦ (�
   by_contra h
   exact (hφ h).notMem_of_mem_left ((φ i).openDisc_subset_disc hi) hj
 
+/-- If the closed discs are pairwise disjoint and `ρ ≤ r`, the image under `φ i` of the
+half-open annulus `r < ‖z‖ ≤ 1` misses the images `φ j '' {‖z‖ ≤ ρ}` of the closed discs of
+radius `ρ`. -/
+theorem image_annulus_subset_compl_iUnion_image (hφ : Pairwise (Disjoint on fun i ↦ (φ i).disc))
+    (i : ι) {ρ r : ℝ} (hρr : ρ ≤ r) :
+    φ i '' {z | r < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ ≤ 1} ⊆ (⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ ρ})ᶜ := by
+  rintro _ ⟨z, hz, rfl⟩ hzC
+  obtain ⟨j, w, hw : ‖(w : ℂ)‖ ≤ ρ, hwz⟩ := mem_iUnion.1 hzC
+  obtain rfl := eq_of_mem_openDisc_of_mem_disc φ hφ
+    ((φ j).apply_mem_openDisc_iff.2 (by linarith [hz.1, hz.2]))
+    (hwz ▸ (φ i).apply_mem_disc_iff.2 hz.2)
+  rw [(φ _).injective hwz] at hw
+  linarith [hz.1]
+
 /-- The closed discs `φ j '' {‖z‖ ≤ 1 / 2}` of radius `1 / 2` lie in the union of the open
 discs. -/
 theorem iUnion_image_norm_le_half_subset_iUnion_openDisc :
