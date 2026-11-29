@@ -144,8 +144,12 @@ namespace Bundle
 
 variable {M : Type} [TopologicalSpace M] [T2Space M] {EM : Type} [NormedAddCommGroup EM]
   [NormedSpace ℝ EM] [FiniteDimensional ℝ EM] [ChartedSpace EM M]
-  {o : HomologicalOrientation M EM 2} {ι : Type} (φ : ι → CoordinateDisc o)
-  (k : ι → ℤ) (hdisj : Pairwise (Disjoint on fun i ↦ (φ i).disc))
+  {o : HomologicalOrientation M EM 2}
+
+section ClutchingLineBundle
+
+variable {ι : Type*} (φ : ι → CoordinateDisc o) (k : ι → ℤ)
+  (hdisj : Pairwise (Disjoint on fun i ↦ (φ i).disc))
 
 /-! ### The line bundle -/
 
@@ -168,12 +172,6 @@ private theorem compl_iUnion_image_union_iUnion_openDisc :
   obtain ⟨i, z, hz, rfl⟩ := mem_iUnion.1 hx'
   exact hx (mem_iUnion.2 ⟨i, (φ i).apply_mem_openDisc_iff.2
     (by linarith [show ‖(z : ℂ)‖ ≤ 1 / 2 from hz])⟩)
-
-variable {φ} in
-/-- If the closed discs are pairwise disjoint, so are the open discs. -/
-private theorem pairwise_disjoint_openDisc (hdisj : Pairwise (Disjoint on fun i ↦ (φ i).disc)) :
-    Pairwise (Disjoint on fun i ↦ (φ i).openDisc) :=
-  hdisj.mono fun _ _ h ↦ h.mono (φ _).openDisc_subset_disc (φ _).openDisc_subset_disc
 
 variable {φ} in
 /-- On the overlap of the outer chart with the chart of the disc `i`, the multiplication by
@@ -209,7 +207,7 @@ coordinate changes are complex linear. It is the core `disjointChartsCore` for t
 abbrev clutchingLineBundle : VectorBundleCore ℝ M ℂ (Option ι) :=
   disjointChartsCore (⋃ j, φ j '' {z | ‖(z : ℂ)‖ ≤ 1 / 2})ᶜ (fun i ↦ (φ i).openDisc)
     Circle.lsmul (fun i x ↦ (φ i).phase x ^ k i) (by exact isOpen_compl_iUnion_image φ)
-    (fun i ↦ (φ i).isOpen_openDisc) (by exact pairwise_disjoint_openDisc hdisj)
+    (fun i ↦ (φ i).isOpen_openDisc) (pairwise_disjoint_openDisc φ hdisj)
     (by exact compl_iUnion_image_union_iUnion_openDisc φ)
     (fun i ↦ by exact contMDiffOn_zero_iff.1 (contMDiffOn_lsmul_phase_zpow k i
       (contMDiffOn_zero_iff.2 (φ i).continuousOn_coord)))
@@ -484,19 +482,28 @@ theorem continuous_clutchingFrame (a : Option ι) {S : Set M}
     fun q ↦ ⟨hS q.1.property, trivial⟩).congr fun q ↦ ?_
   simp only [Function.comp_apply, clutchingFrame_apply]
 
+end ClutchingLineBundle
+
 /-! ### The first Chern number -/
 
-variable [CompactSpace M] [IsManifold 𝓘(ℝ, EM) ((⊤ : ℕ∞) : WithTop ℕ∞) M]
+section ClutchingChernNumber
+
+/- The clutching formula `symplecticChernNumber_eq_sum_maslovIndex_clutching` takes its index
+type in `Type`. -/
+variable {ι : Type} [Fintype ι] {φ : ι → CoordinateDisc o} (k : ι → ℤ)
+  (hdisj : Pairwise (Disjoint on fun i ↦ (φ i).disc))
+  [CompactSpace M] [IsManifold 𝓘(ℝ, EM) ((⊤ : ℕ∞) : WithTop ℕ∞) M]
+
+open StdSpace
 
 open TauCeti.GLSymplectic in
-variable {φ} in
 /-- **The first Chern number of the clutching line bundle.** Let `φ i`, for `i` in a finite type,
 be coordinate discs with pairwise disjoint closed discs of a compact surface `M` with a
 homological orientation `o`, whose coordinates are `Cⁿ` on their ranges, and `k i` integers.
 With the symplectic form `ω = (ofComplexModule …).compatibleForm g` of its Hermitian metric
 `g = clutchingMetric φ k hdisj n`, the clutching line bundle has first Chern number
 `∑ i, k i`. -/
-theorem symplecticChernNumber_clutchingLineBundle [Fintype ι] (hn : finrank ℝ EM = 2)
+theorem symplecticChernNumber_clutchingLineBundle (hn : finrank ℝ EM = 2)
     {n : ℕ∞} (hφ : ∀ i, ContMDiffOn 𝓘(ℝ, EM) 𝓘(ℝ, ℂ) n (φ i).coord (range (φ i)))
     (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
     [Fact (finrank ℝ ℂ = 2 * finrank ℂ G)] :
@@ -525,12 +532,11 @@ theorem symplecticChernNumber_clutchingLineBundle [Fintype ι] (hn : finrank ℝ
     phase_boundaryCircle_clutchingDisc, Circle.coe_mul, Circle.coe_zpow]
   ring
 
-variable {φ} in
 /-- **The first Chern number of the clutching line bundle**, as a complex line bundle: for a
 finite family `φ` of coordinate discs with pairwise disjoint closed discs of a compact surface
 with a homological orientation `o`, and integers `k i`, the clutching line bundle has first Chern
 number `∑ i, k i`. -/
-theorem chernNumber_clutchingLineBundle [Fintype ι] (hn : finrank ℝ EM = 2) :
+theorem chernNumber_clutchingLineBundle (hn : finrank ℝ EM = 2) :
     chernNumber o hn ℂ (clutchingLineBundle φ k hdisj).Fiber = ∑ i, k i := by
   have : Fact (finrank ℝ ℂ = 2 * finrank ℂ ℂ) := ⟨by simp⟩
   -- The form of the metric is compatible with multiplication by `i`. The number does not depend
@@ -540,6 +546,8 @@ theorem chernNumber_clutchingLineBundle [Fintype ι] (hn : finrank ℝ EM = 2) :
     (ContMDiffComplexStructure.compatible_compatibleForm (clutchingMetric φ k hdisj 0) _).tames]
   exact symplecticChernNumber_clutchingLineBundle k hdisj hn
     (fun i ↦ contMDiffOn_zero_iff.2 (φ i).continuousOn_coord) ℂ
+
+end ClutchingChernNumber
 
 /-! ### Isomorphisms from equal Maslov indices -/
 
