@@ -172,7 +172,7 @@ theorem contDiffOn_struweLineShape {n : ℕ∞} (hδ : 0 < δ) :
 theorem struweShape_le_struweLineShape (hδ : 0 < δ) (r : ℝ) :
     struweShape δ 4 0 r ≤ struweLineShape δ r := by
   rw [struweLineShape_def]
-  exact (le_max_left _ _).trans (max_le_smoothedMax (by positivity) _ _)
+  exact le_smoothedMax_left (by positivity) _ _
 
 /-- For `δ > 0`, the Struwe/line shape exceeds the larger of its two pieces by at most `δ / 8`. -/
 theorem struweLineShape_le (hδ : 0 < δ) (r : ℝ) :
@@ -223,7 +223,7 @@ theorem deriv_struweLineShape_of_lt (hδ : 0 < δ) {r : ℝ} (hr : δ < r) (hr�
 theorem two_mul_sub_le_struweLineShape (hδ : 0 < δ) (r : ℝ) :
     2 * r - 8 * δ ≤ struweLineShape δ r := by
   rw [struweLineShape_def]
-  exact (le_max_right _ _).trans (max_le_smoothedMax (by positivity) _ _)
+  exact le_smoothedMax_right (by positivity) _ _
 
 /-- For `δ > 0`, the slope of the Struwe/line shape is at least `2 / 3` at every `r > δ`: up to
 `9 δ / 2` its two pieces have slopes at least `2 / 3`, and beyond it is the line. -/
