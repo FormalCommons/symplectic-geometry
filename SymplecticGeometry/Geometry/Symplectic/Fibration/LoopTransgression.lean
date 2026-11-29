@@ -692,8 +692,8 @@ theorem flux_transportDiffeotopy_add_wedge (hτ : A.RestrictsTo σ τ)
     (hproj : ContMDiff IM IB ∞ proj) {ι : Type*} [Fintype ι] {b : ι → SmoothForm IB B ℝ 1}
     (hb : ∀ k, b k ∈ closedForms IB B 1) {α : ι → SmoothForm IM M ℝ 1}
     {c : ι → deRhamCohomology IF F 1}
-    (hα : ∀ k t, ∃ hαt : SmoothForm.mpullback (fun v ↦ Φ (t, v))
-        (hΦ.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)) (α k) ∈ closedForms IF F 1,
+    (hα : ∀ k t, ∃ hαt : SmoothForm.mpullback (fun v ↦ Φ (t, v)) (hΦ.contMDiff_slice t) (α k) ∈
+        closedForms IF F 1,
       deRhamCohomology.mk IF 1 ⟨_, hαt⟩ = c k)
     (hdα : ∀ k x, ∀ η₁ ∈ (mfderiv IM IB proj x).ker, ∀ η₂ ∈ (mfderiv IM IB proj x).ker,
       mextDeriv (α k).val x ![η₁, η₂] = 0)
