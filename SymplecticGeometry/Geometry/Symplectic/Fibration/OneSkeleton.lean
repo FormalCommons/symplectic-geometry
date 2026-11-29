@@ -13,7 +13,6 @@ public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.HomologyLift
 import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
 import SymplecticGeometry.Geometry.Symplectic.Fibration.BoundsSmoothDisc
-import SymplecticGeometry.Topology.Homotopy.Path
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Continuity
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
@@ -110,12 +109,13 @@ at `1/2`, identify each half with a reparametrization of one of the two loops, c
 in each half, and evaluate the smooth transition function at the endpoints. The change of
 variables is `TauCeti.IsSmoothForm.intervalIntegral_apply_mfderiv_prod_comp_prodMap`.
 
-The proofs of `loopTransgression_trivialization_eq_of_homotopic` and of
-`Bundle.Trivialization.transgressionHom` follow those of
-`TauCeti.IsEhresmannConnection.holonomyFlux_eq_of_homotopic`,
-`TauCeti.IsEhresmannConnection.holonomyFluxLoopHom` and
-`TauCeti.IsEhresmannConnection.holonomyFluxHom` (`Fibration/FluxHomomorphism.lean`), with the
-loop transgression in place of the holonomy flux and loops in `U` in place of loops in `B`.
+`loopTransgression_trivialization_eq_of_homotopic` and `Bundle.Trivialization.transgressionLoopHom`
+apply `SymplecticGeometry.smoothLoop_eq_of_homotopic` and `SymplecticGeometry.smoothLoopHom`
+(`Fibration/BoundsSmoothDisc.lean`) on the manifold `U`, to the loop transgression along `Φ`,
+which is additive (`loopTransgression_loopConcat_subtypeVal`) and vanishes on loops that bound a
+smooth disc in `U` (`loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc`). The
+holonomy flux homomorphism `TauCeti.IsEhresmannConnection.holonomyFluxLoopHom`
+(`Fibration/FluxHomomorphism.lean`) is built the same way.
 
 ## References
 
@@ -322,46 +322,18 @@ theorem loopTransgression_trivialization_eq_of_homotopic
       fun p ↦ Φ.toOpenPartialHomeomorph.symm ((Subtype.val ∘ γ₁) p.1, p.2))
     (h₂ : A.IsSymplecticTrivializationAlong IM σ (Subtype.val ∘ γ₂)
       fun p ↦ Φ.toOpenPartialHomeomorph.symm ((Subtype.val ∘ γ₂) p.1, p.2)) :
-    h₁.loopTransgression = h₂.loopTransgression := by
-  have hT {γ : ℝ → U} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) :=
-    isSymplecticTrivializationAlong_of_trivialization_subtypeVal (A := A) hΦ hU hγ hγp
-  have hstart {γ : ℝ → U} {p : Path b₀ b₀} (hp : ∀ t : unitInterval, p t = γ t) : γ 0 = b₀ := by
-    simpa using (hp 0).symm
-  -- `γ₂` run backwards, whose restriction to `[0, 1]` is `p₂.symm`.
-  set γ₃ : ℝ → U := fun t ↦ γ₂ (-t)
-  have hγ₃ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₃ := hγ₂.comp contDiff_neg.contMDiff
-  have hγ₃p : Periodic γ₃ 1 := fun t ↦ by
-    simp only [γ₃, neg_add, ← sub_eq_add_neg, hγ₂p.sub_eq]
-  have hp₃ (t : unitInterval) : p₂.symm t = γ₃ t := by
-    rw [Path.symm_apply, Function.comp_apply, hp₂, unitInterval.coe_symm_eq]
-    simp only [γ₃]
-    rw [← hγ₂p (-(t : ℝ)), neg_add_eq_sub]
-  have h₃ : γ₃ 0 = b₀ := hstart hp₃
-  -- A loop homotopic to `p₂`, followed by `γ₃`, bounds a disc in `U`, so its transgression
-  -- vanishes.
-  have key {γ : ℝ → U} {p : Path b₀ b₀} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1)
-      (hp : ∀ t : unitInterval, p t = γ t) (hh : p.Homotopic p₂) :
-      (hT hγ hγp).loopTransgression + (hT hγ₃ hγ₃p).loopTransgression = 0 := by
-    have h₀ := hstart hp
-    have hc := hγ.loopConcat hγ₃ (by rw [hγp.eq, h₀, h₃]) (by rw [hγ₃p.eq, h₀, h₃])
-    rw [← IsSymplecticTrivializationAlong.loopTransgression_loopConcat_subtypeVal
-      (hT hc (loopConcat_periodic _ _))]
-    refine LinearMap.ext fun a ↦ ?_
-    have hq (t : unitInterval) : p.collaredTrans p₂.symm t = loopConcat γ γ₃ t :=
-      (loopConcat_apply_eq_collaredTrans hp hp₃ t).symm
-    have hh' : (p.collaredTrans p₂.symm).Homotopic (Path.refl b₀) :=
-      (Path.Homotopic.collaredTrans _ _).trans
-          ((hh.hcomp (Path.Homotopic.refl _)).trans
-            (Path.Homotopic.trans_symm p₂))
-    have hc₀ : loopConcat γ γ₃ 0 = b₀ := by rw [loopConcat_zero, h₀]
-    -- `boundsSmoothDisc_of_homotopic_refl` takes loops at `γ 0`, so replace `b₀` by
-    -- `loopConcat γ γ₃ 0`; this needs `γ₃` to be a variable rather than a local definition.
-    clear_value γ₃
-    subst hc₀
-    exact loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc hΦ hU
-      (boundsSmoothDisc_of_homotopic_refl hc (loopConcat_periodic _ _) _ hq hh') a
-  exact add_right_cancel ((key hγ₁ hγ₁p hp₁ h).trans
-    (key hγ₂ hγ₂p hp₂ (Path.Homotopic.refl _)).symm)
+    h₁.loopTransgression = h₂.loopTransgression :=
+  smoothLoop_eq_of_homotopic
+    (fun _ hγ hγp ↦
+      (isSymplecticTrivializationAlong_of_trivialization_subtypeVal (A := A) hΦ hU hγ
+        hγp).loopTransgression)
+    (fun _ _ _ _ _ _ hc _ _ ↦
+      IsSymplecticTrivializationAlong.loopTransgression_loopConcat_subtypeVal
+        (isSymplecticTrivializationAlong_of_trivialization_subtypeVal hΦ hU hc
+          (loopConcat_periodic _ _)) _ _)
+    (fun _ _ _ _ hΔ ↦ LinearMap.ext
+      (loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc hΦ hU hΔ))
+    hγ₁ hγ₂ hγ₁p hγ₂p hp₁ hp₂ h
 
 end Base
 
@@ -372,7 +344,6 @@ end TauCeti.MapFiber.Atlas
 namespace Bundle.Trivialization
 
 open TauCeti TauCeti.MapFiber TauCeti.MapFiber.Atlas
-open FundamentalGroup (exists_contMDiff_periodic_rep)
 
 variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
   {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} [IB.Boundaryless]
@@ -387,24 +358,6 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   {proj : M → B} {A : Atlas F proj} {σ : SmoothTwoForm IF F} {Φ : Trivialization F proj}
   {U : TopologicalSpace.Opens B}
 
-/-- The loop transgression along the smooth representative chosen by
-`FundamentalGroup.exists_contMDiff_periodic_rep` for the class of a loop `q` in `U` is that along
-any smooth `1`-periodic curve in `U` that agrees with `q` on `[0, 1]`. -/
-private theorem loopTransgression_choose_eq
-    (hΦ : Φ.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ))
-    (hU : (U : Set B) ⊆ Φ.baseSet) {b₀ : U} {g : FundamentalGroup U b₀} {γ : ℝ → U}
-    (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) {q : Path b₀ b₀}
-    (hq : ∀ t : unitInterval, q t = γ t)
-    (hg : FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q) = g) :
-    (isSymplecticTrivializationAlong_of_trivialization_subtypeVal hΦ hU
-        (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec.1
-        (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec.2.1).loopTransgression =
-      (isSymplecticTrivializationAlong_of_trivialization_subtypeVal hΦ hU hγ
-        hγp).loopTransgression := by
-  obtain ⟨hγ', hγp', q', hq', hg'⟩ := (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec
-  exact loopTransgression_trivialization_eq_of_homotopic hΦ hU hγ' hγ hγp' hγp hq' hq
-    (Path.Homotopic.Quotient.eq.1 (congrArg FundamentalGroup.toPath (hg'.trans hg.symm))) _ _
-
 variable (Φ) in
 /-- For a symplectic trivialization `Φ` over its base set, an open set `U` contained in the base
 set and a class `a ∈ H²_dR(M)`, the homomorphism on the fundamental group of `U` at `b₀` that sends
@@ -415,27 +368,15 @@ noncomputable def transgressionLoopHom
     (hΦ : Φ.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ))
     (hU : (U : Set B) ⊆ Φ.baseSet) (a : deRhamCohomology IM M 2) (b₀ : U) :
     FundamentalGroup U b₀ →* Multiplicative (deRhamCohomology IF F 1) :=
-  MonoidHom.mk' (fun g ↦ Multiplicative.ofAdd
-    ((isSymplecticTrivializationAlong_of_trivialization_subtypeVal hΦ hU
-        (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec.1
-        (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec.2.1).loopTransgression a))
-    fun g h ↦ by
-    obtain ⟨γ₁, hγ₁, hγ₁p, q₁, hq₁, rfl⟩ := exists_contMDiff_periodic_rep (J := IB) ⊤ g
-    obtain ⟨γ₂, hγ₂, hγ₂p, q₂, hq₂, rfl⟩ := exists_contMDiff_periodic_rep (J := IB) ⊤ h
-    have h₁ : γ₁ 0 = b₀ := by simpa using (hq₁ 0).symm
-    have h₂ : γ₂ 0 = b₀ := by simpa using (hq₂ 0).symm
-    have hc := hγ₂.loopConcat hγ₁ (by rw [hγ₂p.eq, h₁, h₂]) (by rw [hγ₁p.eq, h₁, h₂])
-    -- The product is the class of `q₂.trans q₁`, hence of `q₂.collaredTrans q₁`.
-    have hmul : FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q₁) *
-        FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q₂) =
-          FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (q₂.collaredTrans q₁)) := by
-      simp [FundamentalGroup.mul_def]
-    rw [hmul, loopTransgression_choose_eq hΦ hU hc (loopConcat_periodic _ _)
-        (fun t ↦ (loopConcat_apply_eq_collaredTrans hq₂ hq₁ t).symm) rfl,
-      loopTransgression_choose_eq hΦ hU hγ₁ hγ₁p hq₁ rfl,
-      loopTransgression_choose_eq hΦ hU hγ₂ hγ₂p hq₂ rfl,
-      IsSymplecticTrivializationAlong.loopTransgression_loopConcat_subtypeVal, LinearMap.add_apply,
-      ofAdd_add, mul_comm]
+  smoothLoopHom
+    (fun _ hγ hγp ↦
+      (isSymplecticTrivializationAlong_of_trivialization_subtypeVal hΦ hU hγ hγp).loopTransgression
+        a)
+    (fun _ _ _ _ _ _ hc _ _ ↦ by
+      rw [IsSymplecticTrivializationAlong.loopTransgression_loopConcat_subtypeVal
+        (isSymplecticTrivializationAlong_of_trivialization_subtypeVal hΦ hU hc
+          (loopConcat_periodic _ _)), LinearMap.add_apply])
+    (fun _ _ _ _ hΔ ↦ loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc hΦ hU hΔ a)
 
 /-- On the class of a loop `q` at `b₀` in `U` that agrees on `[0, 1]` with a smooth `1`-periodic
 curve `γ` in `U`, the homomorphism `transgressionLoopHom` is the loop transgression of `a` along
@@ -448,8 +389,8 @@ theorem transgressionLoopHom_apply
     Φ.transgressionLoopHom hΦ hU a b₀ (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q)) =
       Multiplicative.ofAdd
         ((isSymplecticTrivializationAlong_of_trivialization_subtypeVal hΦ hU hγ
-          hγp).loopTransgression a) := by
-  rw [transgressionLoopHom, MonoidHom.mk'_apply, loopTransgression_choose_eq hΦ hU hγ hγp hq rfl]
+          hγp).loopTransgression a) :=
+  smoothLoopHom_apply _ _ _ hγ hγp hq
 
 variable [PathConnectedSpace U]
 

@@ -40,8 +40,9 @@ to any orientation-preserving open embedding, so no comparison with the charts o
 `M` is needed.
 
 For a chart in the maximal `C^n` atlas, the formula of `φ` is `C^n` on the ball of radius `2`
-(`SymplecticGeometry.CoordinateDisc.contMDiffOn_symm_add_smul_orthonormalBasisOneI_repr`), so `φ`
-is `C^n` (`SymplecticGeometry.CoordinateDisc.contMDiff_ofChart`).
+of `ℂ` (`SymplecticGeometry.CoordinateDisc.contMDiffOn_symm_add_smul_orthonormalBasisOneI_repr`).
+That `φ` itself is `C^n` is `SymplecticGeometry.CoordinateDisc.contMDiff_ofChart`, in the file
+of `ofChart`.
 
 ## Main results
 
@@ -56,8 +57,6 @@ is `C^n` (`SymplecticGeometry.CoordinateDisc.contMDiff_ofChart`).
   them integrates to `2π ∑ i, k i`.
 * `SymplecticGeometry.CoordinateDisc.contMDiffOn_symm_add_smul_orthonormalBasisOneI_repr`: the
   coordinate disc of a smooth chart extends smoothly to the ball of radius `2`.
-* `SymplecticGeometry.CoordinateDisc.contMDiff_ofChart`: the coordinate disc of a smooth chart is
-  smooth.
 
 ## References
 
@@ -165,17 +164,6 @@ theorem contMDiffOn_symm_add_smul_orthonormalBasisOneI_repr {n : ℕ∞ω} [IsMa
     fun z hz ↦
       hc (Metric.ball_subset_ball (mul_div_cancel₀ r two_ne_zero).le
         (add_smul_mem_ball_two_mul _ c (half_pos hr) ⟨z, hz⟩))
-
-/-- The coordinate disc of a chart `e` of the maximal `C^n` atlas of `M` is `C^n`. -/
-theorem contMDiff_ofChart {n : ℕ∞ω} [IsManifold (𝓡 2) n M]
-    (he' : e ∈ IsManifold.maximalAtlas (𝓡 2) n M) :
-    ContMDiff 𝓘(ℝ, ℂ) (𝓡 2) n (ofChart e hr hc he) := by
-  have h : ⇑(ofChart e hr hc he) =
-      (fun z : ℂ ↦ e.symm (c + (r / 2) • Complex.orthonormalBasisOneI.repr z)) ∘ Subtype.val :=
-    funext fun z ↦ ofChart_apply e hr hc he z
-  rw [h]
-  exact (contMDiffOn_symm_add_smul_orthonormalBasisOneI_repr e hr hc he').comp_contMDiff
-    contMDiff_subtypeVal fun z ↦ z.property
 
 /-! ### Forms supported in finitely many coordinate discs -/
 
