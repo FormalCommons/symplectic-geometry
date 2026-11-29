@@ -15,6 +15,7 @@ import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import SymplecticGeometry.Analysis.Calculus.FiberRescale
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Topology.FiberBundle.Separation
@@ -323,15 +324,12 @@ theorem vectorBundleRescaledFamily_zero_eq_mfderiv [IB.Boundaryless] [T2Space B]
   set c := extChartAt IB x x
   have hc : extChartAt (IB.prod 𝓘(ℝ, F)) (zeroSection F V x) (zeroSection F V x) = (c, 0) :=
     Bundle.extChartAt_zeroSection_self x
-  have hW : DifferentiableAt ℝ W (c, 0) := by
-    have := hψ'.differentiableWithinAt_writtenInExtChartAt
-    rwa [hc, (IB.prod 𝓘(ℝ, F)).range_eq_univ, differentiableWithinAt_univ] at this
+  have hW : DifferentiableAt ℝ W (c, 0) := hc ▸ hψ'.differentiableAt_writtenInExtChartAt
   have hD : ∀ v, mfderiv (IB.prod 𝓘(ℝ, F)) (IB.prod 𝓘(ℝ, F)) ψ ⟨_, h0⟩ v =
       fderiv ℝ W (c, 0) v := by
     intro v
-    rw [hψψ', Manifold.mfderiv_comp_subtype_val_apply, hψ'.mfderiv, hc,
-      (IB.prod 𝓘(ℝ, F)).range_eq_univ, fderivWithin_univ]
-    -- `mfderiv` wraps the derivative in the chart into the identity `tangentSpaceCastModel`
+    rw [hψψ', Manifold.mfderiv_comp_subtype_val_apply, ← hψ'.fderiv_writtenInExtChartAt, hc]
+    -- `W` is a local abbreviation of the chart reading that the rewrite produced
     rfl
   -- the fibre coordinate of `ψ'` along the fibre over `x`, and its derivative at `0`
   have hg : HasFDerivAt (fun w ↦ (W (c, w)).2)
