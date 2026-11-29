@@ -87,8 +87,8 @@ The restriction of `Φ` to a loop is
 proves.
 For a loop `γ : ℝ → U` in an open set `U` contained in the base set, the restriction of `Φ`
 along `Subtype.val ∘ γ` is
-`TauCeti.MapFiber.Atlas.isSymplecticTrivializationAlong_of_trivialization_subtypeVal`, which the
-statements about `U` use.
+`TauCeti.MapFiber.Atlas.isSymplecticTrivializationAlong_of_trivialization_subtypeVal`, in the same
+file, which the statements about `U` use.
 
 For `loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc`, a class of degree one on `F`
 is zero once its periods on smooth loops vanish
@@ -221,21 +221,6 @@ theorem IsSymplecticTrivializationAlong.loopTransgression_loopConcat_subtypeVal
   rw [heq]
   exact fun hc ↦ hc.loopTransgression_loopConcat (Θ := Φ.toOpenPartialHomeomorph.symm) h₁ h₂
 
-omit [IsManifold IM ∞ M] in
-/-- **Loops in an open set inside the base set of a symplectic trivialization.** Let `Φ` be a
-symplectic trivialization over its base set and `U` an open set contained in the base set. Then
-every smooth `1`-periodic loop `γ` in `U` has the symplectic trivialization
-`(t, v) ↦ Φ⁻¹ (γ t, v)` along it, as a loop of the base. -/
-theorem isSymplecticTrivializationAlong_of_trivialization_subtypeVal
-    {Φ : Bundle.Trivialization F proj}
-    (hΦ : Φ.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ))
-    {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ Φ.baseSet) {γ : ℝ → U}
-    (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1) :
-    A.IsSymplecticTrivializationAlong IM σ (Subtype.val ∘ γ)
-      fun p ↦ Φ.toOpenPartialHomeomorph.symm ((Subtype.val ∘ γ) p.1, p.2) :=
-  isSymplecticTrivializationAlong_of_trivialization hΦ (contMDiff_subtypeVal.comp hγ)
-    (hγp.comp _) (range_subset_iff.2 fun t ↦ hU (γ t).property)
-
 end Concat
 
 section Disc
@@ -248,14 +233,13 @@ variable [IsManifold IM ∞ M] [FiniteDimensional ℝ EF] {F : Type} [Topologica
 trivialization over its base set, and `γ` a loop in an open set `U` contained in the base set that
 bounds a smooth disc in `U`. Then the loop transgression `H²_dR(M) → H¹_dR(F)` of the symplectic
 trivialization `(t, v) ↦ Φ⁻¹ (γ t, v)` along `γ`
-(`isSymplecticTrivializationAlong_of_trivialization`) vanishes. -/
+(`isSymplecticTrivializationAlong_of_trivialization_subtypeVal`) vanishes. -/
 theorem loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc
     (hΦ : Φ.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ))
     {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ Φ.baseSet) {γ : ℝ → U}
     (hγ : SymplecticGeometry.BoundsSmoothDisc IB γ) (a : deRhamCohomology IM M 2) :
-    (isSymplecticTrivializationAlong_of_trivialization hΦ
-        (contMDiff_subtypeVal.comp hγ.contMDiff) (hγ.periodic.comp _)
-        (range_subset_iff.2 fun t ↦ hU (γ t).property)).loopTransgression a = 0 := by
+    (isSymplecticTrivializationAlong_of_trivialization_subtypeVal hΦ hU hγ.contMDiff
+      hγ.periodic).loopTransgression a = 0 := by
   obtain ⟨τ, rfl⟩ := deRhamCohomology.mk_surjective IM 2 a
   refine deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero
     fun c hc _ x q hq ↦ ?_
