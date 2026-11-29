@@ -283,7 +283,8 @@ theorem reading_sub_quadraticPeakSection_eventuallyEq {k : ℕ} (hk : k₀ ≤ k
       fun y ↦ (D.reading k x s y / peakFunction k y -
         quadraticPerturbation w ((complexToRealEuclideanIsometry ι).symm y)) *
           Real.exp (-‖y‖ ^ 2 / 4) :=
-  D.reading_sub_eventuallyEq_of_eqOn x s _ (D.reading_quadraticPeakSection hk x w) hzρ hz6
+  D.reading_sub_eventuallyEq x s ((D.reading_quadraticPeakSection hk x w).eventuallyEq_of_mem
+    (isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hzρ))) hz6
 
 /-! ### Smoothness of the readings -/
 
