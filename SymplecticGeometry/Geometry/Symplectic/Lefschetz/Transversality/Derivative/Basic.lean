@@ -106,8 +106,10 @@ this norm is `(2π k)^(-1/2)` times the operator norm of `∂` of the pencil quo
 `TauCeti.SmoothAlmostComplexStructure.delFunction`
 (`SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero`, from
 `SymplecticGeometry.RescaledUnitaryCharts.norm_flatDel_comp_chart_symm_zero`, the same statement
-for the reading of any function differentiable at `x`, which the pencil quotient is there by
-`SymplecticGeometry.RescaledUnitaryCharts.mdifferentiableAt_pencilQuotient_chart_symm`).
+for the reading of any function). The chain rule in the chart
+(`SymplecticGeometry.RescaledUnitaryCharts.fderiv_quotientReading`) takes the differentiability
+of the pencil quotient at `(D.chart k x).symm z` from that of its reading at `z`, by Tau Ceti's
+`IsLocalDiffeomorphAt.mdifferentiableAt_comp_iff` for the inverse chart.
 
 ## Uniform transversality of `∂` of the quotient
 
@@ -340,24 +342,6 @@ theorem contDiffAt_quotientDelReading [I.Boundaryless] [DecidableEq ι] {n : ℕ
   rw [quotientDelReading_def]
   exact (stdFrameCoords ι).contDiff.contDiffAt.comp z hℓ
 
-/-- At a point `z` of the target of the chart `D.chart k x` where the reading of the pencil
-quotient is differentiable, the pencil quotient is differentiable at `(D.chart k x).symm z`. -/
-theorem mdifferentiableAt_pencilQuotient_chart_symm {k : ℕ} {x : M}
-    {s : Π y, PowerBundle P k y × PowerBundle P k y} {z : StdSpace ι}
-    (hz : z ∈ (D.chart k x).target) (hf : DifferentiableAt ℝ (D.quotientReading k x s) z) :
-    MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) ((D.chart k x).symm z) := by
-  have hy : (D.chart k x).symm z ∈ (D.chart k x).source := (D.chart k x).map_target hz
-  -- Near `(D.chart k x).symm z`, the pencil quotient is the reading composed with the chart.
-  have hev : D.quotientReading k x s ∘ D.chart k x =ᶠ[nhds ((D.chart k x).symm z)]
-      pencilQuotient k s := by
-    filter_upwards [(D.chart k x).open_source.mem_nhds hy] with y hy'
-    rw [Function.comp_apply, D.quotientReading_eq_pencilQuotient]
-    exact congrArg (pencilQuotient k s) ((D.chart k x).left_inv hy')
-  have hf' : DifferentiableAt ℝ (D.quotientReading k x s) (D.chart k x ((D.chart k x).symm z)) :=
-    by convert hf using 1; exact (D.chart k x).right_inv hz
-  exact (hf'.mdifferentiableAt.comp _
-    ((D.chart k x).mdifferentiableAt (by simp) hy)).congr_of_eventuallyEq hev.symm
-
 /-- **The chain rule in the chart.** At a point `z` of the target of the chart `D.chart k x`
 where the reading of the pencil quotient is differentiable, its derivative is the derivative of
 the pencil quotient at `(D.chart k x).symm z` composed with that of the inverse chart at `z`. -/
@@ -369,8 +353,11 @@ theorem fderiv_quotientReading {k : ℕ} {x : M} {s : Π y, PowerBundle P k y ×
         (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z) := by
   have hfeq : D.quotientReading k x s = pencilQuotient k s ∘ (D.chart k x).symm :=
     funext (D.quotientReading_eq_pencilQuotient k x s)
-  have h := mfderiv_comp z (D.mdifferentiableAt_pencilQuotient_chart_symm hz hf)
-    ((D.chart k x).symm.mdifferentiableAt (by simp) hz)
+  have hφ := (D.chart k x).symm.isLocalDiffeomorphAt _ _ _ (x := z) (by simpa using hz)
+  rw [hfeq] at hf
+  have hp : MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) ((D.chart k x).symm z) :=
+    (hφ.mdifferentiableAt_comp_iff (by simp)).1 hf.mdifferentiableAt
+  have h := mfderiv_comp z hp (hφ.mdifferentiableAt (by simp))
   rw [← hfeq, mfderiv_eq_fderiv] at h
   exact h
 
@@ -457,21 +444,17 @@ theorem norm_quotientDelReading_zero_eq_norm_flatDel [DecidableEq ι] {k : ℕ} 
     norm_wirtingerDeriv_comp_complexToRealEuclideanIsometry, map_zero]
 
 /-- **The reading of `∂` of the pencil quotient at the centre of a chart.** Let the metric of `M`
-be `g(u, w) = σ(u, J w)`. For `k₀ ≤ k` with `k ≠ 0`, if the reading of the pencil quotient in the
-chart centred at `x` is differentiable at `0`, then the reading of `∂` of the pencil quotient at
-`0` has norm `(2π k)^(-1/2)` times the operator norm of `∂` of the pencil quotient at `x`,
-`J.delFunction (pencilQuotient k s) x`. -/
+be `g(u, w) = σ(u, J w)`. For `k₀ ≤ k` with `k ≠ 0`, the reading of `∂` of the pencil quotient
+at `0` in the chart centred at `x` has norm `(2π k)^(-1/2)` times the operator norm of `∂` of
+the pencil quotient at `x`, `J.delFunction (pencilQuotient k s) x`. -/
 theorem norm_quotientDelReading_zero [DecidableEq ι]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {s : Π y, PowerBundle P k y × PowerBundle P k y}
-    (hf : DifferentiableAt ℝ (D.quotientReading k x s) 0) :
+    {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) (x : M) (s : Π y, PowerBundle P k y × PowerBundle P k y) :
     ‖D.quotientDelReading k x s 0‖ =
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.delFunction (pencilQuotient k s) x‖ := by
-  have hp := D.mdifferentiableAt_pencilQuotient_chart_symm (D.zero_mem_chart_target hk x) hf
-  rw [D.chart_symm_zero hk x] at hp
   rw [D.norm_quotientDelReading_zero_eq_norm_flatDel hk,
-    ← D.norm_flatDel_comp_chart_symm_zero hg hk hk0 hp]
+    ← D.norm_flatDel_comp_chart_symm_zero hg hk hk0]
   simp_rw [← D.quotientReading_eq_pencilQuotient]
 
 /-- The **transversality quantity of `∂` of the pencil quotient** of a pair `s` at `x`: the

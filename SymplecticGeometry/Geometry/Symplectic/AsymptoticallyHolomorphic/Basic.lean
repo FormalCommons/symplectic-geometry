@@ -81,14 +81,14 @@ images of the tangent vectors has `(2π k)^(-1/2)` times its operator norm equal
 `SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_opNorm_eq_of_norm_apply_eq`), so
 `(2π k)^(-1/2) ‖∂ s(x)‖` is the operator norm of that model `∂`
 (`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq`). In the
-same way, for a function
-`f : M → ℂ` differentiable at `x`, the norm at `0` of the `∂̄` on the chart of its reading is
+same way, for any function
+`f : M → ℂ`, the norm at `0` of the `∂̄` on the chart of its reading is
 `(2π k)^(-1/2)` times the operator norm of Tau Ceti's `∂̄` of `f` at `x`
 (`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFun_comp_chart_symm_zero`), and that of the
 flat `∂` `SymplecticGeometry.flatDel` of its reading is `(2π k)^(-1/2)` times that of Tau Ceti's
 `∂` of `f` at `x` (`SymplecticGeometry.RescaledUnitaryCharts.norm_flatDel_comp_chart_symm_zero`).
-Both follow from the chain rule at the centre
-(`SymplecticGeometry.RescaledUnitaryCharts.mvfderiv_apply_eq_fderiv_comp_chart_symm_zero`) and
+Both follow from the chain rule through the chart, which needs no differentiability of `f`
+(`PartialDiffeomorph.mvfderiv_apply_eq_fderiv_comp_symm`), and
 from the derivative of the chart carrying `J` to `J₀` there
 (`SymplecticGeometry.RescaledUnitaryCharts.mvfderiv_chart_apply_almostComplex`). The
 model `∂` is additive, and its norm is at most that of the model connection, which at `0` is the
@@ -629,37 +629,41 @@ theorem rpow_mul_opNorm_eq_of_norm_apply_eq {F G : Type*} [NormedAddCommGroup F]
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **`∂̄` of a function at the centre of a chart.** Let the metric of `M` be
-`g(u, w) = σ(u, J w)` and `k₀ ≤ k` with `k ≠ 0`. If a function `f : M → ℂ` is differentiable at
-`x`, then the `∂̄` on the chart `D.dbarFun` of its reading `w ↦ f ((D.chart k x).symm w)` in the
+`g(u, w) = σ(u, J w)` and `k₀ ≤ k` with `k ≠ 0`. For any function `f : M → ℂ`, the `∂̄` on the
+chart `D.dbarFun` of its reading `w ↦ f ((D.chart k x).symm w)` in the
 chart centred at `x` has norm at `0` equal to `(2π k)^(-1/2)` times the operator norm of Tau
 Ceti's `∂̄` of `f` at `x`, `J.dbarFunction f x`. -/
 theorem norm_dbarFun_comp_chart_symm_zero
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
-    (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {f : M → ℂ} (hf : MDifferentiableAt I 𝓘(ℝ, ℂ) f x) :
+    (hk : k₀ ≤ k) (hk0 : k ≠ 0) (x : M) (f : M → ℂ) :
     ‖D.dbarFun k x (fun w ↦ f ((D.chart k x).symm w)) 0‖ =
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.dbarFunction f x‖ := by
   refine (D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0
     (L := D.dbarFun k x (fun w ↦ f ((D.chart k x).symm w)) 0) fun v ↦ ?_).symm
-  rw [J.dbarFunction_apply, D.mvfderiv_apply_eq_fderiv_comp_chart_symm_zero hk hf v,
-    D.mvfderiv_apply_eq_fderiv_comp_chart_symm_zero hk hf (J x v),
+  rw [J.dbarFunction_apply,
+    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) (D.mem_source hk x) f v,
+    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) (D.mem_source hk x) f (J x v),
+    D.apply_self hk x, Function.comp_def,
     D.mvfderiv_chart_apply_almostComplex hk, dbarFun_apply, D.chartPushforward_zero hk x,
     smul_eq_mul]
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **`∂` of a function at the centre of a chart.** Let the metric of `M` be
-`g(u, w) = σ(u, J w)` and `k₀ ≤ k` with `k ≠ 0`. If a function `f : M → ℂ` is differentiable at
-`x`, then the flat `∂` `SymplecticGeometry.flatDel` of its reading
+`g(u, w) = σ(u, J w)` and `k₀ ≤ k` with `k ≠ 0`. For any function `f : M → ℂ`, the flat `∂`
+`SymplecticGeometry.flatDel` of its reading
 `w ↦ f ((D.chart k x).symm w)` in the chart centred at `x` has norm at `0` equal to
 `(2π k)^(-1/2)` times the operator norm of Tau Ceti's `∂` of `f` at `x`, `J.delFunction f x`. -/
 theorem norm_flatDel_comp_chart_symm_zero
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
-    (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {f : M → ℂ} (hf : MDifferentiableAt I 𝓘(ℝ, ℂ) f x) :
+    (hk : k₀ ≤ k) (hk0 : k ≠ 0) (x : M) (f : M → ℂ) :
     ‖flatDel (fun w ↦ f ((D.chart k x).symm w)) 0‖ =
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.delFunction f x‖ := by
   refine (D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0
     (L := flatDel (fun w ↦ f ((D.chart k x).symm w)) 0) fun v ↦ ?_).symm
-  rw [J.delFunction_apply, D.mvfderiv_apply_eq_fderiv_comp_chart_symm_zero hk hf v,
-    D.mvfderiv_apply_eq_fderiv_comp_chart_symm_zero hk hf (J x v),
+  rw [J.delFunction_apply,
+    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) (D.mem_source hk x) f v,
+    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) (D.mem_source hk x) f (J x v),
+    D.apply_self hk x, Function.comp_def,
     D.mvfderiv_chart_apply_almostComplex hk, flatDel_apply, smul_eq_mul]
 
 variable [∀ y, Nonempty (P y)]

@@ -99,10 +99,6 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
     (D.quotientReading_eq_pencilQuotient k y (s k) w).symm
   have hqd : DifferentiableAt ℝ (fun w ↦ pencilQuotient k (s k) ((D.chart k y).symm w)) 0 := by
     simpa only [hgw] using hq
-  -- The pencil quotient is differentiable at `y`, as its reading is at the centre.
-  have hp : MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k (s k)) y := by
-    rw [← hx]
-    exact D.mdifferentiableAt_pencilQuotient_chart_symm (D.zero_mem_chart_target hk y) hq
   -- Near the centre, the reading of `q • s⁰` is that of `s¹`.
   have hqw (w : StdSpace ι) : q w = f₁ w / f₀ w := D.quotientReading_def k y (s k) w
   have hev : D.reading k y (fun y' ↦ pencilQuotient k (s k) y' • (s k y').1) =ᶠ[𝓝 0] f₁ := by
@@ -141,7 +137,7 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
       mul_le_mul hq0 hb₀ (norm_nonneg _) zero_le_two
     simp only [B]
     linarith
-  rw [← D.norm_dbarFun_comp_chart_symm_zero hg hk hk0 hp]
+  rw [← D.norm_dbarFun_comp_chart_symm_zero hg hk hk0]
   calc ‖dq‖ ≤ B / (η / 4) := by
         rw [le_div_iff₀ (by positivity)]
         calc ‖dq‖ * (η / 4) ≤ ‖dq‖ * ‖f₀ 0‖ := by gcongr

@@ -33,7 +33,10 @@ For a chart `e` of the maximal atlas of a manifold modelled on `E`, the derivati
 `f ∘ e.symm` is the differential of `f` composed with that of `e.symm`, for any `f` into a normed
 space, differentiable or not: `e.symm` is a local diffeomorphism at each point of the target
 (Tau Ceti's `OpenPartialHomeomorph.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas`), so this is
-Tau Ceti's chain rule `IsLocalDiffeomorphAt.mfderiv_comp`.
+Tau Ceti's chain rule `IsLocalDiffeomorphAt.mfderiv_comp`. In the same way, for a partial
+diffeomorphism `Φ` into a normed space, the differential of any `f` at a point `x` of the source is
+the derivative of `f ∘ Φ.symm` at `Φ x` after the differential of `Φ` at `x`, since `Φ.symm` is a
+local diffeomorphism at `Φ x`.
 
 For two `C^n` partial diffeomorphisms `Φ` and `Ψ` from a manifold into normed spaces, the
 transition `Ψ ∘ Φ⁻¹` is `C^n` on its source and, for `n ≠ 0`, differentiable there, with the
@@ -62,6 +65,9 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
 * `OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas`: for a chart `e` of the
   `C^n` maximal atlas, `n ≠ 0`, and any `f` into a normed space, the derivative of `f ∘ e.symm` is
   the differential of `f` composed with that of `e.symm`.
+* `PartialDiffeomorph.mvfderiv_apply_eq_fderiv_comp_symm`: for a partial diffeomorphism `Φ` into a
+  normed space and any `f` into a normed space, `df_x v` is the derivative of `f ∘ Φ.symm` at
+  `Φ x` on `dΦ_x v`.
 * `PartialDiffeomorph.contDiffOn_symm_trans_chartAt`,
   `PartialDiffeomorph.contDiffOn_chartAt_symm_trans`,
   `PartialDiffeomorph.det_fderiv_symm_trans_chartAt_ne_zero` and
@@ -204,6 +210,36 @@ theorem _root_.OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas
   exact (mvfderiv_apply_eq_mfderiv_apply f (e.symm z) _).symm
 
 end ChartComp
+
+section CompSymm
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+
+/-- **The chain rule through a partial diffeomorphism into a normed space.** For a partial
+diffeomorphism `Φ` of nonzero regularity from `M` into a normed space `E'`, a point `x` of its
+source and any function `f` from `M` into a normed space, differentiable or not, the differential
+of `f` at `x` on a tangent vector `v` is the derivative of `f ∘ Φ.symm` at `Φ x` on the image of
+`v` under the differential of `Φ`. -/
+theorem mvfderiv_apply_eq_fderiv_comp_symm {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    (Φ : PartialDiffeomorph I 𝓘(𝕜, E') M E' n) (hn : n ≠ 0) {x : M} (hx : x ∈ Φ.source)
+    (f : M → F) (v : TangentSpace I x) :
+    mvfderiv I f x v = fderiv 𝕜 (f ∘ Φ.symm) (Φ x) (mvfderiv I Φ x v) := by
+  have h := (Φ.symm.isLocalDiffeomorphAt _ _ _ (x := Φ x) (by simpa using Φ.map_source hx))
+    |>.mfderiv_comp (I' := 𝓘(𝕜, F)) hn f
+  have key : mfderiv I 𝓘(𝕜, F) f x v =
+      mfderiv 𝓘(𝕜, E') 𝓘(𝕜, F) (f ∘ Φ.symm) (Φ x) (mfderiv I 𝓘(𝕜, E') Φ x v) := by
+    rw [h, ContinuousLinearMap.comp_apply, Φ.mfderiv_symm_apply_mfderiv_apply hn hx]
+    -- `Φ.left_inv hx` does not rewrite here, since `v` lives in the tangent space at `x`.
+    generalize hy : Φ.symm (Φ x) = y
+    obtain rfl : y = x := hy ▸ Φ.left_inv hx
+    rfl
+  rw [mvfderiv_apply_eq_mfderiv_apply, key]
+  -- The differential of `Φ` on `v`, read in `E'`: `mvfderiv_apply_eq_mfderiv_apply Φ` does not
+  -- rewrite here, since the two sides are typed with tangent spaces that are `E'` only by
+  -- definition.
+  exact (mvfderiv_apply_eq_mfderiv_apply _ _ _).symm.trans (TauCeti.mvfderiv_eq_fderiv_apply _ _ _)
+
+end CompSymm
 
 section ChartTransition
 

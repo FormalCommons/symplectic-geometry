@@ -887,35 +887,6 @@ theorem mfderiv_chart_symm_zero_apply_mvfderiv_apply {k : ℕ} (hk : k₀ ≤ k)
     exact (D.chart k x).mfderiv_symm_apply_mfderiv_apply (by simp) (D.mem_source hk x) v
   rwa [D.apply_self hk x] at h
 
-/-- **The derivative of a function through a chart at its centre.** For `k₀ ≤ k`, if a function
-`f : M → F` into a real normed space is differentiable at `x`, then its derivative at `x` on a
-tangent vector `v` is the derivative at `0` of its reading `w ↦ f ((D.chart k x).symm w)` in the
-chart centred at `x`, on the image of `v` under the derivative of the chart (the chain rule). -/
-theorem mvfderiv_apply_eq_fderiv_comp_chart_symm_zero {k : ℕ} (hk : k₀ ≤ k) {x : M}
-    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : M → F}
-    (hf : MDifferentiableAt I 𝓘(ℝ, F) f x) (v : TangentSpace I x) :
-    mvfderiv I f x v =
-      fderiv ℝ (fun w ↦ f ((D.chart k x).symm w)) 0 (mvfderiv I (D.chart k x) x v) := by
-  have hz := D.zero_mem_chart_target hk x
-  have hx := D.chart_symm_zero hk x
-  have h : fderiv ℝ (fun w ↦ f ((D.chart k x).symm w)) 0 =
-      (mfderiv I 𝓘(ℝ, F) f x).comp (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm 0) := by
-    have h := mfderiv_comp (0 : StdSpace ι) (hx.symm ▸ hf)
-      ((D.chart k x).symm.mdifferentiableAt (by simp) hz)
-    rw [mfderiv_eq_fderiv, hx] at h
-    exact h
-  -- `Φ` is the derivative of the inverse chart at the centre, a map into `T_x M`.
-  obtain ⟨Φ, hΦ⟩ : ∃ Φ : StdSpace ι →L[ℝ] TangentSpace I x,
-      Φ = mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm 0 := ⟨_, rfl⟩
-  have hinv : Φ (mvfderiv I (D.chart k x) x v) = v := by
-    rw [hΦ]
-    exact D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x v
-  conv_lhs => rw [← hinv, mvfderiv_apply_eq_mfderiv_apply, hΦ]
-  rw [h]
-  -- `ContinuousLinearMap.comp_apply`; it does not rewrite here, since `Φ` and the derivative of
-  -- the inverse chart differ in the base point of their tangent spaces.
-  rfl
-
 /-- The inverse of the chart centred at `x` sends a compact subset of the ball of radius
 `ρ₀ * √k` to a compact subset of `M`. -/
 theorem isCompact_chart_symm_image {k : ℕ} (hk : k₀ ≤ k) (x : M) {K : Set (StdSpace ι)}
