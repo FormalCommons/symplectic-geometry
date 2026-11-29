@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.P
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
-import TauCeti.Geometry.Manifold.Instances.Sphere
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.FundamentalVectorField
 
 /-!
 # The connection form on the unit circle bundle of a power of a principal circle bundle
@@ -41,12 +41,11 @@ form, the last term is smooth by `contMDiffAt_connectionCovector`, so the form i
 smooth (`PowerBundle.isSmoothForm_sphereConnectionFormAt`): this is
 `PowerBundle.sphereConnectionForm hα k`.
 
-On the fundamental vector field of `circleLieGenerator`, which is vertical, only the derivative of
-the fibre coordinate counts: along the orbit `z ↦ φ • z` the vector `V` is `z • φ 1`, whose
-derivative is `i φ 1`, so the form takes the value `‖φ 1‖ ^ 2 = 1`
-(`PowerBundle.sphereConnectionFormAt_apply_rightFundamentalVectorField`), by Tau Ceti's
-`PrincipalBundle.mfderiv_proj_rightFundamentalVectorField` and
-`mvfderiv_coe_mfderiv_circleExp`.
+On the fundamental vector field of `circleLieGenerator`, the derivative `D_k V` is `i φ 1` for any
+connection (`CovariantDerivative.alongMap_frame_one_rightFundamentalVectorField`, in
+`Geometry/Manifold/VectorBundle/Hermitian/FundamentalVectorField.lean`), so the form takes the
+value `‖φ 1‖ ^ 2 = 1` there
+(`PowerBundle.sphereConnectionFormAt_apply_rightFundamentalVectorField`).
 
 ## Main definitions
 
@@ -74,7 +73,7 @@ public section
 
 noncomputable section
 
-open Bundle Set Manifold MulOpposite TauCeti TauCeti.Manifold OrthonormalFrameBundle
+open Bundle Set Manifold TauCeti TauCeti.Manifold OrthonormalFrameBundle
 open scoped Manifold ContDiff InnerProductSpace Topology
 
 namespace SymplecticGeometry
@@ -167,55 +166,13 @@ theorem sphereConnectionFormAt_apply_mfderiv
 /-- **The connection form of the frame bundle on the fundamental vector field.** At every frame
 `φ`, `sphereConnectionFormAt α k` takes the value `1` on the fundamental vector field of the
 generator `circleLieGenerator` of the Lie algebra of `Circle`, for every real one-form `α` on the
-total space of `Q`.
-The field is vertical, so only the derivative of `V = (φ ↦ φ 1)` along the orbit
-`t ↦ φ • exp (t i)` counts, and that is `i φ 1`. -/
+total space of `Q`. -/
 theorem sphereConnectionFormAt_apply_rightFundamentalVectorField
     (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) :
     sphereConnectionFormAt α k φ
       ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator φ] = 1 := by
-  -- The field is vertical, so the Christoffel term vanishes.
-  rw [sphereConnectionFormAt_apply, CovariantDerivative.alongMap_apply,
-    PrincipalBundle.mfderiv_proj_rightFundamentalVectorField, map_zero, add_zero]
-  set h := ManifoldTotalSpace.homeomorph Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)
-  set p := fun φ ↦ (h.symm φ).proj
-  set V : ∀ φ, PowerBundle Q k (p φ) := fun φ ↦ (h.symm φ).snd.frame 1
-  set e := trivializationAt (PowerModel k) (PowerBundle Q k) (p φ)
-  have hc : MDifferentiableAt (IB.prod (𝓡 1)) 𝓘(ℝ, PowerModel k)
-      (sectionCoord ℝ (F := PowerModel k) p V (p φ)) φ :=
-    mdifferentiableAt_sectionCoord _ _
-      (Bundle.contMDiff_circleFiber_frame_one (n := 1) _ |>.mdifferentiableAt one_ne_zero)
-      (mem_baseSet_trivializationAt _ _ _)
-  -- Along the orbit `z ↦ φ • z`, the coordinate reading of `V` is `z ↦ e (φ 1 z)`.
-  have horbit : sectionCoord ℝ (F := PowerModel k) p V (p φ) ∘ (fun z : Circle ↦ op z • φ) =
-      ((e.continuousLinearMapAt ℝ (p φ)).comp
-        (((h.symm φ).snd.frame : ℂ →L[ℂ] PowerBundle Q k (p φ)).restrictScalars ℝ)) ∘
-        (fun z : Circle ↦ (z : ℂ)) := by
-    funext z
-    -- The base point of `φ • z` is that of `φ` only propositionally, so generalize it.
-    have key : ∀ ψ : TotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ),
-        ψ = ⟨(h.symm φ).proj, op z • (h.symm φ).snd⟩ →
-        e.continuousLinearMapAt ℝ ψ.proj (ψ.snd.frame 1) =
-          e.continuousLinearMapAt ℝ (p φ) ((h.symm φ).snd.frame z) := by
-      rintro _ rfl
-      rw [Fiber.frame_op_circle_smul_apply, mul_one]
-    rw [Function.comp_apply, Function.comp_apply, sectionCoord_apply]
-    exact key _ (ManifoldTotalSpace.homeomorph_symm_smul _ _)
-  have hcoe : MDifferentiableAt (𝓡 1) 𝓘(ℝ, ℂ) (fun z : Circle ↦ (z : ℂ)) 1 :=
-    (contMDiff_coe_sphere (m := 1)).mdifferentiableAt one_ne_zero
-  have hI : mvfderiv (𝓡 1) (fun z : Circle ↦ (z : ℂ)) 1 circleLieGenerator = Complex.I := by
-    rw [circleLieGenerator_def]
-    exact mvfderiv_coe_mfderiv_circleExp
-  -- By the chain rule along the orbit, the derivative of the reading is `e (φ 1 i)`.
-  have hd := mvfderiv_comp_apply_of_eq (1 : Circle) hc
-    (PrincipalBundle.mdifferentiableAt_orbit (n := ∞) (by simp) φ 1) (by simp)
-    circleLieGenerator
-  rw [horbit, ContinuousLinearMap.mvfderiv_comp_apply _ hcoe, hI,
-    ← rightFundamentalVectorField_apply] at hd
-  rw [← hd, ContinuousLinearMap.comp_apply,
-    e.symmL_continuousLinearMapAt (mem_baseSet_trivializationAt _ _ _),
-    show ((h.symm φ).snd.frame : ℂ →L[ℂ] PowerBundle Q k (p φ)).restrictScalars ℝ Complex.I =
-      Complex.I • (h.symm φ).snd.frame 1 by simp [← _root_.map_smul],
+  rw [sphereConnectionFormAt_apply,
+    CovariantDerivative.alongMap_frame_one_rightFundamentalVectorField,
     real_inner_self_eq_norm_sq]
   simp [norm_smul]
 
