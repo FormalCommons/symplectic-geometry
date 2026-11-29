@@ -71,9 +71,10 @@ and the analysis of its stable discs build on these results.
   is the range of the projection of any such dichotomy, has dimension the Morse index of `f` at
   `p`; `IsGradientLikeAt.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas` gives
   the same for the linearization read in any chart of the maximal atlas.
-* `IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas`: at a
-  nondegenerate critical point, the second derivative in a chart of the maximal atlas is
-  symmetric.
+* `IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_extChartAt_symm` and
+  `IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas`: at a
+  nondegenerate critical point, the second derivative in the extended chart at the point, or in a
+  chart of the maximal atlas, is symmetric.
 * `IsGradientLike.exists_continuousLinearEquiv_stableSubspace`: at a critical point of
   index `m`, a continuous linear equivalence `L` from `EuclideanSpace ℝ (Fin m)` onto the stable
   subspace of `A` with `-B (L u) (L u) = ‖u‖ ^ 2`.
@@ -143,6 +144,15 @@ open Bundle Filter Module NormedSpace Set TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold NNReal Topology
 
 namespace TauCeti.IsManifoldNondegenerateCriticalPoint
+
+/-- At a nondegenerate critical point `p` of `f`, the second derivative of `f` read in the
+extended chart at `p` is symmetric at the image of `p`. -/
+theorem isSymmSndFDerivAt_comp_extChartAt_symm {E H M : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H M]
+    {I : ModelWithCorners ℝ E H} {f : M → ℝ} {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint I f p) :
+    IsSymmSndFDerivAt ℝ (f ∘ (extChartAt I p).symm) (extChartAt I p p) :=
+  ((isManifoldNondegenerateCriticalPoint_iff I).1 hp).contDiffAt.isSymmSndFDerivAt (by simp)
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M]
   [ChartedSpace E M] {f : M → ℝ}
@@ -386,8 +396,7 @@ theorem IsGradientLike.exists_projection_exponential_bounds (hX : IsGradientLike
       (∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) ∧
       (∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) := by
   obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv hp hXp hA
-  have hB := ((isManifoldNondegenerateCriticalPoint_iff _).1 hp).contDiffAt.isSymmSndFDerivAt
-    (by simp)
+  have hB := hp.isSymmSndFDerivAt_comp_extChartAt_symm
   exact ContinuousLinearMap.exists_projection_exponential_bounds_of_le_apply hB hc hcB
 
 /-- **The stable dimension of the linearization is the Morse index, in a chart.** Let `X` be
@@ -459,8 +468,7 @@ theorem IsGradientLike.exists_continuousLinearEquiv_stableSubspace
       -fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p)
         (L u) (L u) = ‖u‖ ^ 2 := by
   obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv hp hXp hA
-  have hB := ((isManifoldNondegenerateCriticalPoint_iff _).1 hp).contDiffAt.isSymmSndFDerivAt
-    (by simp)
+  have hB := hp.isSymmSndFDerivAt_comp_extChartAt_symm
   set H := fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p)
   set Q : QuadraticForm ℝ A.stableSubspace :=
     -(H.toBilinForm.toQuadraticMap.comp A.stableSubspace.subtype)
