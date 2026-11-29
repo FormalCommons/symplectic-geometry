@@ -75,10 +75,11 @@ These settle the points that `DESIGN.md` leaves to this file.
    the 1-skeleton $B_1$ of a triangulation. Following the page's notes, it
    is read as a trivialization over some open set $U\supseteq B_1$. The
    design proves statement 4 in a form over loops. Then
-   `OneSkeleton.lean` proves the page's form for a given smooth
-   triangulation, with $\Phi$ defined on an open set containing $B_1$,
-   and so the milestone in the page's form. Only that last file uses a
-   triangulation.
+   `OneSkeleton.lean` proves the page's form for a given triangulation,
+   smooth or not, with $\Phi$ defined on an open set containing $B_1$,
+   and so the milestone in the page's form. `SkeletonTrivialization.lean`
+   shows that such a $\Phi$ exists (Decision 9). Only these two files and
+   the lemma that cuts the 1-skeleton into pieces use a triangulation.
 2. **The homomorphism $f_\tau$ is read through holonomy in one chart.** Fix
    `b₀ : B` and the chart `e₀ := A.trivAt b₀`. For a symplectic connection
    with symplectic trivializations along every loop, the holonomy of a loop
@@ -197,6 +198,94 @@ These settle the points that `DESIGN.md` leaves to this file.
    and a homomorphism from a finitely generated abelian group to
    $H^1(F)/\Gamma_\sigma$ that vanishes on torsion lifts to $H^1(F)$
    (`AddMonoidHom.exists_lift_of_torsion_le_ker`).
+9. **A symplectic trivialization near the 1-skeleton exists.** This is
+   McDuff–Salamon's Exercise 6.5.1, and it needs no hypothesis beyond
+   `HasSymplecticTrivializationsAlongLoops`, a compact connected base and a
+   triangulation `f`. The triangulation need not be smooth, and the
+   proof needs no tubular neighbourhood and no deformation of a
+   neighbourhood onto $B_1$. It uses no connection either. The open set is
+   a union of open sets of the charts of `A`, added one at a time:
+   - *Pieces.* Since `B` is compact, `K` is finite (Tau Ceti's
+     `AbstractSimplicialComplex.compactSpace_realization_iff_finite`).
+     Each edge of `K` is a path in the realization
+     (`faceInclusion` with `StandardSimplex.lineMap`). Mathlib's
+     `exists_monotone_Icc_subset_open_cover_unitInterval`, applied to the
+     cover by the base sets of the charts of `A`, cuts each edge into
+     finitely many arcs, each inside one base set. With the vertices
+     added as one-point pieces, $B_1$ becomes a finite union of compact
+     connected pieces. Two distinct pieces meet in at most one point. Two
+     arcs of one edge meet at most in a common end, since the edge path
+     is injective. Arcs of distinct edges meet only in a common
+     vertex: a point of both has its support in the intersection of the
+     two faces. Only continuity and injectivity of `f` enter, so the
+     triangulation may be topological.
+   - *One gluing step.* Let `e` be a trivialization, smooth and with
+     coordinate changes in `K = diffeomorphStabilizer σ`, whose base set
+     contains a closed set `S`. Let `C` be a compact set in the base set
+     of a chart `A.trivAt b` with `S ∩ C` finite, and let `g x` be the
+     coordinate change from `A.trivAt b` to `e`. Suppose that for any
+     two points `q, q'` of `S ∩ C`, `(g q')⁻¹ * g q` is the final map of
+     a diffeotopy in `K`. Then a trivialization of the same kind covers
+     `S ∪ C`. Around each `q ∈ S ∩ C` take a chart ball `O_q` of `B`
+     (`chartBall`) whose closure lies in both base sets, the closures
+     pairwise disjoint, and the ball `N_q` of half the radius. A smooth
+     map `ρ_q : B → O_q`, the identity on `N_q` and the constant `q`
+     outside `O_q`, built from `chartRay`, makes
+     `x ↦ g (ρ_q x) * (g q)⁻¹` a smooth family in `K` on all of `B`.
+     It equals `g x * (g q)⁻¹` on `N_q` and is the identity away from
+     `O_q`. A smooth family `ψ` in `K` with `ψ = g q` on each `O_q`, for
+     a fixed `q₀ ∈ S ∩ C`, is `g q₀` composed with the families
+     `x ↦ Θ_q (θ_q x)`. Here `Θ_q` is the `smoothTransitionFamily` of a
+     diffeotopy in `K` from the identity to `(g q₀)⁻¹ * g q`, and `θ_q`
+     is a smooth function, `1` on the closure of `O_q` and `0` on the
+     other closures (Mathlib's
+     `exists_contMDiff_zero_iff_one_iff_of_isClosed`). The product of
+     these families twists `A.trivAt b` (`exists_trivialization_twist`)
+     into a trivialization that agrees with `e` on the union `N` of the
+     `N_q`, which contains `S ∩ C`. Shrink the two base sets so that they
+     meet only in `N`. Open sets `P ⊇ S \ N` and `Q ⊇ C` that are
+     disjoint exist, since `S \ N` is closed, `C` is compact and the two
+     are disjoint. The base sets cut down to `P ∪ N` and `Q ∪ N` then
+     meet only in `N`. Then
+     `Bundle.Trivialization.IsContMDiffCoordChangeMem.glueOfEqOn` glues
+     them. This is the index-one step of `TrivializationExtension.lean`,
+     but with the interpolation written out. Its square step
+     (`exists_trivialization_union_square`) asks `K` to be clopen and
+     path connected for the weak Whitney topology. The symplectomorphisms
+     are neither, and smoothing a continuous family inside them would need
+     an open set of diffeomorphisms.
+   - *The loop hypothesis gives the condition.* Let `V ⊆ e.baseSet`
+     and `W ⊆ (A.trivAt b).baseSet` be connected open sets with
+     `q, q' ∈ V ∩ W`. Join `q` to `q'` by a smooth curve in `V` and `q'`
+     to `q` by one in `W` (Tau Ceti's `exists_contMDiff_curve` on these
+     open manifolds). Flatten both curves at their ends and take their
+     `loopConcat`. That is a smooth 1-periodic loop `γ`, and `hL` gives a
+     symplectic trivialization `Ψ` along it. Read in `e` on the first
+     half and in `A.trivAt b` on the second, `Ψ` gives two smooth families
+     of elements of `K`. Over each half, the value at the end is an
+     element of `isotopyStabilizer σ` times the value at the start
+     (`Diffeotopy.ofReal` of the family reparametrized by
+     `Real.smoothTransition`, with `Diffeomorph.contMDiff_symm_family`
+     for the inverses). The two readings differ by `g q'` at the middle
+     junction, and by `g q` at times `0` and `1`, where `Ψ` agrees by
+     periodicity. So `g q'` is `g q` multiplied on the left and on the
+     right by elements of `isotopyStabilizer σ`. Then `(g q')⁻¹ * g q`
+     lies in it too, because `K` normalizes it (Tau Ceti's
+     `SmoothForm.mul_mul_inv_mem_isotopyStabilizer`).
+   - *Induction.* Add the pieces one at a time, each time one that meets
+     the union `S` of those already added. One exists while pieces remain,
+     since $B_1$ is connected
+     (`isPathConnected_image_range_realizationMap_skeleton`). Then `S`
+     is compact and connected, and `S ∩ C` is finite. Take for `V` the
+     connected component of `e.baseSet` that contains `S`, and for `W`
+     the one of `(A.trivAt b).baseSet` that contains `C`. Both are open,
+     since manifolds are locally connected. The first piece is covered
+     by a chart of `A`. At the end, `U` is the connected component of the
+     base set that contains $B_1$. It is open and path connected.
+
+   No step uses that `σ` is symplectic: only that the coordinate changes
+   of `A` and the slices of the trivializations along loops preserve it.
+   So the existence theorem does not assume it.
 
 ## Files
 
@@ -405,6 +494,76 @@ lines.
   every such `τ`. That is not part of the milestone, and the part does not
   prove it.
 
+### `Geometry/Symplectic/Fibration/SkeletonTrivialization.lean`
+
+The existence of `Φ` over an open set around $B_1$
+(Decision 9), with the steps it needs in the files of their topics. About
+300 lines here, and 550 in the other files.
+
+- In `Geometry/Manifold/IsManifold/ChartBall.lean`,
+  `SymplecticGeometry.exists_contMDiff_eqOn_id_chartBall`: for
+  `x : M` and `r > 0` such that the closed ball of radius `2 * r` lies in
+  the target of `extChartAt I x`, a smooth `ρ : M → M` that is the
+  identity on `chartBall x r`, equals `x` outside `chartBall x (2 * r)`,
+  and maps `M` into `chartBall x (2 * r)`. It moves each point along its
+  `chartRay` by a smooth bump of the chart coordinates.
+- In `Geometry/Diffeomorphism/Diffeotopy/Real.lean`,
+  `TauCeti.Diffeotopy.exists_contMDiff_family_eqOn_final`: for a
+  diffeotopy `Θ` of `Z` and disjoint closed sets `s` and `t` of a manifold
+  `N`, a family `ψ : N → Z ≃ₘ Z`, smooth jointly with its inverses, with
+  `ψ = 1` on `s`, `ψ = Θ.final` on `t`, and each `ψ x` a time slice of
+  `Θ`. It is `x ↦ Θ.smoothTransitionFamily (θ x)` for a smooth `θ` that is
+  `0` on `s` and `1` on `t`.
+- In `Geometry/Manifold/FiberBundle/TrivializationExtension.lean`,
+  `SymplecticGeometry.exists_trivialization_union_of_inter_finite`, the
+  gluing step of Decision 9 for any structure group `K`. Hypotheses: those
+  of `exists_trivialization_union_square` without `hKc`, `hKp` and the
+  chart `φ`; a closed `S ⊆ e.baseSet`; a compact `C` in
+  `(A.trivAt b).baseSet` with `(S ∩ C).Finite`; and, for the family `g` of
+  coordinate changes from `A.trivAt b` to `e`
+  (`exists_coe_eq_coordChange_contMDiffOn`) and all `q, q' ∈ S ∩ C`, a
+  diffeotopy whose time slices lie in `K` and whose final map is
+  `(g q')⁻¹ * g q`. Conclusion: a trivialization `e'` with
+  `S ∪ C ⊆ e'.baseSet` and `e'.IsContMDiffCoordChangeMem I J A K`.
+- In `Fibration/LoopTrivialization.lean`, readings in a trivialization:
+  `IsSymplecticTrivializationAlong.diffeomorphIn hΨ hΦ t ht`, for a
+  symplectic trivialization `Φ` over an open set and `γ t ∈ Φ.baseSet`,
+  the diffeomorphism `v ↦ (Φ (Ψ (t, v))).2` of `F`. With
+  `diffeomorphIn_mem` (it lies in `diffeomorphStabilizer σ`),
+  `contMDiffOn_diffeomorphIn` (jointly smooth on the open set of such
+  times), and `diffeomorphIn_mul_inv_mem_isotopyStabilizer`: if
+  `γ '' Icc s t ⊆ Φ.baseSet` then
+  `hΨ.diffeomorphIn hΦ t _ * (hΨ.diffeomorphIn hΦ s _)⁻¹` lies in
+  `isotopyStabilizer σ`.
+- `TauCeti.MapFiber.Atlas.coordChange_inv_mul_mem_isotopyStabilizer`:
+  under `hA`, `hS` and `hL`, for symplectic trivializations `e` and `e'`,
+  connected open sets `V ⊆ e.baseSet` and `W ⊆ e'.baseSet`, the family `g`
+  of coordinate changes from `e'` to `e`, and `q, q' ∈ V ∩ W`,
+  `(g q')⁻¹ * g q ∈ isotopyStabilizer σ`. The loop of Decision 9 is a
+  `loopConcat` of two flattened curves from `exists_contMDiff_curve`.
+- In the library's `AlgebraicTopology/SimplicialComplex/Realization/Skeleton.lean`,
+  `AbstractSimplicialComplex.exists_finite_cover_image_skeleton_one`: for a
+  finite `K`, a continuous injective `f : Realization K → X` into a
+  Hausdorff space, and open sets `O x ∋ x` for each `x : X`, a finite set
+  `P` of compact connected subsets of `X`, each inside some `O x`,
+  pairwise meeting in finite sets, whose union is
+  `f '' range (realizationMap (K.skeleton_le 1))`.
+- `TauCeti.MapFiber.Atlas.exists_trivialization_sUnion`: under `hA`, `hS`
+  and `hL`, for a finite set `P` of compact connected subsets of `B`, each
+  in the base set of a chart of `A`, pairwise meeting in finite sets, with
+  connected union, a symplectic trivialization whose base set contains
+  `⋃₀ P`. The proof is the induction of Decision 9, by strong induction on
+  the number of pieces not yet added.
+- `TauCeti.MapFiber.Atlas.exists_trivialization_skeleton_one`, the
+  existence theorem: under `[CompactSpace B]`, `[ConnectedSpace B]`, `hA`,
+  `hS` and `hL`, for a triangulation `f : Realization K ≃ₜ B`, there are
+  `Φ : Bundle.Trivialization F proj` and `U : TopologicalSpace.Opens B`
+  with `PathConnectedSpace U`, `(U : Set B) ⊆ Φ.baseSet`,
+  `f '' range (realizationMap (K.skeleton_le 1)) ⊆ U` and
+  `Φ.IsContMDiffCoordChangeMem IM IB A (diffeomorphStabilizer σ)`. That is
+  what `isHamiltonianFibration_tfae_oneSkeleton` takes as hypotheses. `σ`
+  need not be symplectic, and `f` need not be smooth.
+
 ### `Geometry/Symplectic/Fibration/OneSkeleton.lean`
 
 The page's form of statement 4. About 400 lines. Waits for the other files.
@@ -434,10 +593,27 @@ The page's form of statement 4. About 400 lines. Waits for the other files.
   (`surjective_singularHomologyMap_image_range_realizationMap_skeleton`, in
   the library's `Realization/Skeleton.lean`). Every class of $H_1(U)$ is a loop
   class, by the Hurewicz isomorphism `hurewiczHomologyAddEquiv`. With the
-  list of `Characterization.lean`, this gives the milestone in the page's
-  form, for some and for every such `Φ`:
-  `isHamiltonianFibration_tfae_oneSkeleton`. Its docstring ends with
-  "Milestone: *Characterization of Hamiltonian fibrations*."
+  list of `Characterization.lean`, this gives the characterization for a
+  given `Φ` and for every such `Φ`:
+  `isHamiltonianFibration_tfae_oneSkeleton`.
+- `isHamiltonianFibration_tfae_triangulation`: the milestone in the
+  page's form, with no trivialization among its hypotheses. It has the
+  hypotheses of `isHamiltonianFibration_tfae_oneSkeleton` without `Φ`,
+  `hΦ`, `U`, `hU` and `hK`, and `b₀ : B` for statement 3. Its list has
+  statements 1, 2 and 3, and two forms of statement 4. In the first, some
+  `a` with the fibre condition has, for some `Φ`, `U` and base point
+  `b₀' : U` as above, the property that the transgression homomorphism
+  sends into $\Gamma_\sigma$ the image of every class of
+  $H_1(B_1;\mathbb Z)$ that is torsion in $H_1(B;\mathbb Z)$. In the
+  second, some `a` has this property for every `Φ`, `U` and `b₀'`. The
+  proof takes `Φ` and `U` from `exists_trivialization_skeleton_one`
+  (`SkeletonTrivialization.lean`) and uses
+  `isHamiltonianFibration_tfae_oneSkeleton` at that `Φ`, with
+  `isHamiltonianFibration_tfae` at `b₀` for statement 3. The line
+  "Milestone: *Characterization of Hamiltonian fibrations*." moves from
+  the docstring of `isHamiltonianFibration_tfae_oneSkeleton` to this
+  theorem's, since only this one quantifies over trivializations as the
+  page does.
 
 ## What it uses
 
@@ -472,6 +648,18 @@ The page's form of statement 4. About 400 lines. Waits for the other files.
   approximation.
 - Mathlib: `AddCommGroup.torsion`, `QuotientAddGroup`, free modules,
   smooth partitions of unity.
+- For `SkeletonTrivialization.lean`: Tau Ceti's
+  `compactSpace_realization_iff_finite`, `faceInclusion`,
+  `StandardSimplex.lineMap`, `exists_contMDiff_curve`,
+  `Diffeomorph.contMDiff_symm_family` and
+  `SmoothForm.mul_mul_inv_mem_isotopyStabilizer`; Mathlib's
+  `exists_monotone_Icc_subset_open_cover_unitInterval` and
+  `exists_contMDiff_zero_iff_one_iff_of_isClosed`; and the library's
+  `chartBall`, `chartRay`, `loopConcat`, `Diffeotopy.ofReal`,
+  `smoothTransitionFamily`, `exists_trivialization_twist`,
+  `IsContMDiffCoordChangeMem.glueOfEqOn`,
+  `exists_coe_eq_coordChange_contMDiffOn` and
+  `isPathConnected_image_range_realizationMap_skeleton`.
 
 ## Building issues
 
@@ -500,10 +688,33 @@ lines.
 8. **The 1-skeleton form, and the milestone.** `OneSkeleton.lean`. Waits
    for 7.
 
+Items 9 to 14 build the trivialization of Decision 9
+(`SkeletonTrivialization.lean`). Items 9, 11 and 12 can be done at once.
+
+9. **Smooth families near a point and between two sets.**
+   `exists_contMDiff_eqOn_id_chartBall` in `IsManifold/ChartBall.lean` and
+   `Diffeotopy.exists_contMDiff_family_eqOn_final` in
+   `Diffeotopy/Real.lean`. Waits for nothing.
+10. **Gluing a chart along finitely many points.**
+    `exists_trivialization_union_of_inter_finite` in
+    `FiberBundle/TrivializationExtension.lean`. Waits for 9.
+11. **Readings of trivializations along loops, and the isotopy condition.**
+    `diffeomorphIn` and its lemmas in `LoopTrivialization.lean`, and
+    `coordChange_inv_mul_mem_isotopyStabilizer`, which starts
+    `SkeletonTrivialization.lean`. Waits for nothing.
+12. **Pieces of the 1-skeleton.** `exists_finite_cover_image_skeleton_one`
+    in the library's `Realization/Skeleton.lean`. Waits for nothing.
+13. **The trivialization near the 1-skeleton.** `exists_trivialization_sUnion`
+    and `exists_trivialization_skeleton_one` in
+    `SkeletonTrivialization.lean`. Waits for 10, 11 and 12.
+14. **The milestone without a given trivialization.**
+    `isHamiltonianFibration_tfae_triangulation` in `OneSkeleton.lean`.
+    Waits for 13 and 8.
+
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
-  §6.5 (Theorem 6.5.3, Remark 6.5.4, Example 6.5.5), Exercise 6.3.6, and
+  §6.5 (Theorem 6.5.3, Remark 6.5.4, Example 6.5.5, Exercise 6.5.1), Exercise 6.3.6, and
   §10.2 (Theorem 10.2.5, Definition 10.2.9, Proposition 10.2.12).
 * [F. Lalonde, D. McDuff, *Symplectic structures on fiber bundles*][LalondeMcDuff2003],
   with the erratum [LalondeMcDuff2005].
