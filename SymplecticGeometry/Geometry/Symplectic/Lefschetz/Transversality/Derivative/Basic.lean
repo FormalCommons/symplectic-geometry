@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 
 /-!
@@ -34,6 +34,18 @@ They follow from the facts on inner product spaces of dimension one
 `norm_inner_div_norm_sq_of_finrank_eq_one` (`Analysis/InnerProductSpace/Basic.lean`), applied
 to the fibres, which are complex lines (`SymplecticGeometry.PowerBundle.finrank_eq_one`).
 
+## The reading in a chart
+
+For rescaled unitary charts `D` (`SymplecticGeometry.RescaledUnitaryCharts`), the reading
+`D.quotientReading k x s : StdSpace ι → ℂ` of the pair in the chart `D.chart k x` is the quotient
+of the readings `D.reading k x` of its components. Both components are read in the same unitary
+frame, which therefore cancels:
+`SymplecticGeometry.RescaledUnitaryCharts.quotientReading_eq_pencilQuotient` identifies the
+reading at `z` with the pencil quotient at `(D.chart k x).symm z`, for every `z`. Since the
+reading is complex linear,
+`SymplecticGeometry.RescaledUnitaryCharts.quotientReading_sub_snd` computes the effect of
+subtracting a section `t` from the second component.
+
 ## References
 
 * [D. Auroux, *Asymptotically holomorphic families of symplectic submanifolds*][Auroux1997]
@@ -43,6 +55,7 @@ to the fibres, which are complex lines (`SymplecticGeometry.PowerBundle.finrank_
 public section
 
 open Bundle TauCeti
+open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
 
@@ -84,6 +97,52 @@ components (both are `0` where `s⁰ y = 0`). -/
 @[simp]
 theorem norm_pencilQuotient (y : M) : ‖pencilQuotient k s y‖ = ‖(s y).2‖ / ‖(s y).1‖ :=
   norm_inner_div_norm_sq_of_finrank_eq_one (PowerBundle.finrank_eq_one P k y) _ _
+
+namespace RescaledUnitaryCharts
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
+  (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+
+/-- The **reading of the pencil quotient** of a pair `s = (s⁰, s¹)` of sections of
+`PowerBundle P k` in the chart `D.chart k x`: the function `z ↦ f₁ z / f₀ z` on `StdSpace ι`,
+where `fᵢ` is the reading `D.reading k x` of `sⁱ`. It is `0` where `f₀ z = 0`. -/
+noncomputable def quotientReading (k : ℕ) (x : M)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) : StdSpace ι → ℂ :=
+  fun z ↦ D.reading k x (fun y ↦ (s y).2) z / D.reading k x (fun y ↦ (s y).1) z
+
+theorem quotientReading_def (k : ℕ) (x : M) (s : Π y, PowerBundle P k y × PowerBundle P k y)
+    (z : StdSpace ι) :
+    D.quotientReading k x s z =
+      D.reading k x (fun y ↦ (s y).2) z / D.reading k x (fun y ↦ (s y).1) z :=
+  (rfl)
+
+/-- The reading of the pencil quotient is the pencil quotient read in the chart: at `z`, it is
+`pencilQuotient k s` at the point `(D.chart k x).symm z`, since both components are read in the
+same unitary frame. -/
+theorem quotientReading_eq_pencilQuotient (k : ℕ) (x : M)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (z : StdSpace ι) :
+    D.quotientReading k x s z = pencilQuotient k s ((D.chart k x).symm z) := by
+  rw [quotientReading_def, pencilQuotient_def, ← RCLike.inner_div_norm_sq, inner_reading,
+    norm_reading, RCLike.ofReal_eq_complex_ofReal]
+
+/-- Subtracting a section `t` from the second component of the pair subtracts the reading of `t`
+divided by that of the first component from the reading of the pencil quotient. -/
+theorem quotientReading_sub_snd (k : ℕ) (x : M)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (t : Π y, PowerBundle P k y)
+    (z : StdSpace ι) :
+    D.quotientReading k x (fun y ↦ ((s y).1, (s y).2 - t y)) z =
+      D.quotientReading k x s z - D.reading k x t z / D.reading k x (fun y ↦ (s y).1) z := by
+  simp only [quotientReading_def]
+  rw [← Pi.sub_def, reading_sub, Pi.sub_apply, sub_div]
+
+end RescaledUnitaryCharts
 
 end SymplecticGeometry
 
