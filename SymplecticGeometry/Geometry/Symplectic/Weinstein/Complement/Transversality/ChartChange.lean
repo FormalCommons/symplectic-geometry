@@ -430,7 +430,7 @@ theorem fderiv_delReading_apply_eq_frameChange_smul [I.Boundaryless]
     ((D.contDiffAt_chartTransition (n := 2) hws).fderiv_right (m := 1) (by norm_num)
       ).differentiableAt one_ne_zero
   have hτ : DifferentiableAt ℝ τ w := D.differentiableAt_chartTransition hws
-  have hL := (differentiableAt_comp_clm_comp_fderiv hℓ hτ hdτ).hasFDerivAt
+  have hL := ((hℓ.comp w hτ).clm_comp (c := fun w' ↦ ℓ (τ w')) hdτ).hasFDerivAt
   have hg := (D.differentiableAt_frameChange hk hw).hasFDerivAt.smul (T.hasFDerivAt.comp w hL)
   -- `hg` is about `e • (T ∘ fun w' ↦ ℓ (τ w') ∘L dτ_w')`; restate it for the pointwise form of
   -- `hu`.

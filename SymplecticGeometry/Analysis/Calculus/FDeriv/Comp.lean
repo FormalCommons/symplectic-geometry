@@ -86,22 +86,12 @@ theorem norm_fderiv_fderiv_comp_le {g : F → G} {f : E → F} (hg : ContDiffAt 
         ‖fderiv 𝕜 g (f x)‖ * (‖fderiv 𝕜 (fderiv 𝕜 f) x‖ * ‖v‖ * ‖w‖) := by gcongr
     _ = _ := by ring
 
-section ClmCompFDeriv
-
-variable {ℓ : F → F →L[𝕜] G} {τ : E → F}
-
-/-- For `ℓ : F → (F →L G)` differentiable at `τ x`, and `τ` and its derivative differentiable
-at `x`, the map `w ↦ ℓ (τ w) ∘L Dτ(w)` is differentiable at `x`. -/
-theorem differentiableAt_comp_clm_comp_fderiv (hℓ : DifferentiableAt 𝕜 ℓ (τ x))
-    (hτ : DifferentiableAt 𝕜 τ x) (hτ' : DifferentiableAt 𝕜 (fderiv 𝕜 τ) x) :
-    DifferentiableAt 𝕜 (fun w ↦ ℓ (τ w) ∘L fderiv 𝕜 τ w) x :=
-  (hℓ.comp x hτ).clm_comp hτ'
-
 /-- **The derivative of `w ↦ ℓ (τ w) ∘L Dτ(w)`.** For `ℓ : F → (F →L G)` differentiable at
 `τ x`, and `τ` and its derivative differentiable at `x`, the derivative at `x` of
 `w ↦ ℓ (τ w) ∘L Dτ(w)` in the direction `v` is `ℓ (τ x) ∘L D²τ(x) v + Dℓ(τ x) (Dτ(x) v) ∘L Dτ(x)`.
 -/
-theorem fderiv_comp_clm_comp_fderiv_apply (hℓ : DifferentiableAt 𝕜 ℓ (τ x))
+theorem fderiv_comp_clm_comp_fderiv_apply {ℓ : F → F →L[𝕜] G} {τ : E → F}
+    (hℓ : DifferentiableAt 𝕜 ℓ (τ x))
     (hτ : DifferentiableAt 𝕜 τ x) (hτ' : DifferentiableAt 𝕜 (fderiv 𝕜 τ) x) (v : E) :
     fderiv 𝕜 (fun w ↦ ℓ (τ w) ∘L fderiv 𝕜 τ w) x v =
       ℓ (τ x) ∘L fderiv 𝕜 (fderiv 𝕜 τ) x v +
@@ -109,8 +99,6 @@ theorem fderiv_comp_clm_comp_fderiv_apply (hℓ : DifferentiableAt 𝕜 ℓ (τ 
   rw [fderiv_clm_comp (c := fun w ↦ ℓ (τ w)) (hℓ.comp x hτ) hτ', fderiv_fun_comp x hℓ hτ]
   simp only [add_apply, ContinuousLinearMap.coe_comp, Function.comp_apply,
     ContinuousLinearMap.compL_apply, ContinuousLinearMap.flip_apply]
-
-end ClmCompFDeriv
 
 variable {f : E → 𝕜} {φ : 𝕜 → F}
 
