@@ -381,6 +381,134 @@ theorem exists_trivialization_union_square [T2Space B] (hA : A.IsContMDiff ∞ J
     · push Not at h
       exact Or.inl ⟨⟨lt_of_le_of_ne hz₁.1 h.1.symm, lt_of_le_of_ne hz₁.2 h.2⟩, hz₂⟩
 
+/-- One descending arc: the step `exists_trivialization_union_descendingArcs` for a single chart,
+with a set `S` that need not be closed. The square of `exists_trivialization_union_square` is the
+rectangle `[-√ε, √ε] × [-δ, δ]` in the coordinates of `ψ`, for a small `δ`. -/
+private theorem exists_trivialization_union_descendingArc [T2Space B]
+    (hA : A.IsContMDiff ∞ J IZ I) (hAK : A.HasStructureGroup K)
+    (hKc : IsClopen (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z))) (hKp : IsPathConnected (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z)))
+    {S : Set B} (ψ : OpenPartialHomeomorph B (EuclideanSpace ℝ (Fin 2)))
+    (hψ : ContMDiffOn J 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) ∞ ψ ψ.source)
+    (hψ_symm : ContMDiffOn 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) J ∞ ψ.symm ψ.target)
+    {f : B → ℝ} {c ε ρ : ℝ} (hε : 0 < ε) (hρ : 0 < ρ) (hερ : ε < ρ ^ 2)
+    (hρt : Metric.closedBall 0 ρ ⊆ ψ.target)
+    (hfψ : ∀ x ∈ ψ.source, f x = c - ψ x 0 ^ 2 + ψ x 1 ^ 2)
+    (hSf : ∀ x ∈ S, x ∈ ψ.source → f x ≤ c - ε) {b₀ : B}
+    (hψA : ψ.source ⊆ (A.trivAt b₀).baseSet) (e : Trivialization Z p) (hSe : S ⊆ e.baseSet)
+    (hends : ∀ x ∈ ψ.source, ‖ψ x‖ ^ 2 ≤ ε → ψ x 1 = 0 → f x ≤ c - ε → x ∈ e.baseSet)
+    (he : ContMDiffOn I (J.prod IZ) ∞ e e.source)
+    (he_symm : ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target)
+    (heK : e.CoordChangeMem A K) :
+    ∃ e' : Trivialization Z p,
+      S ∪ (ψ.source ∩ ψ ⁻¹' {y | ‖y‖ ^ 2 ≤ ε ∧ y 1 = 0}) ⊆ e'.baseSet ∧
+      ContMDiffOn I (J.prod IZ) ∞ e' e'.source ∧
+      ContMDiffOn (J.prod IZ) I ∞ e'.toOpenPartialHomeomorph.symm e'.target ∧
+      e'.CoordChangeMem A K := by
+  have hnorm (y : EuclideanSpace ℝ (Fin 2)) : ‖y‖ ^ 2 = y 0 ^ 2 + y 1 ^ 2 := by
+    rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+  have hball {y : EuclideanSpace ℝ (Fin 2)} (hy : y 0 ^ 2 + y 1 ^ 2 ≤ ρ ^ 2) : y ∈ ψ.target :=
+    hρt <| mem_closedBall_zero_iff.2 <|
+      (pow_le_pow_iff_left₀ (norm_nonneg y) hρ.le two_ne_zero).1 (by rw [hnorm]; exact hy)
+  set a := √ε
+  have ha : 0 < a := Real.sqrt_pos.2 hε
+  have ha2 : a ^ 2 = ε := Real.sq_sqrt hε.le
+  -- The chart points over `e.baseSet` form an open set `O` containing the ends `(±a, 0)` of the
+  -- arc, so a ball of radius `r` around each end lies in `O`.
+  set O := ψ.target ∩ ψ.symm ⁻¹' e.baseSet
+  have hO : IsOpen O := ψ.isOpen_inter_preimage_symm e.open_baseSet
+  have hwO (s : ℝ) (hs : s ^ 2 = 1) : !₂[s * a, 0] ∈ O := by
+    have hw : !₂[s * a, 0] ∈ ψ.target := hball (by simp [mul_pow, hs, ha2, hερ.le])
+    refine ⟨hw, hends _ (ψ.map_target hw) ?_ ?_ ?_⟩ <;>
+      simp only [ψ.right_inv hw, hnorm, hfψ _ (ψ.map_target hw)] <;>
+      simp [mul_pow, hs, ha2]
+  obtain ⟨r₁, hr₁, hr₁O⟩ := Metric.isOpen_iff.1 hO _ (hwO (-1) (by norm_num))
+  obtain ⟨r₂, hr₂, hr₂O⟩ := Metric.isOpen_iff.1 hO _ (hwO 1 (by norm_num))
+  -- The half-height `δ` of the rectangle.
+  set δ := min (min r₁ r₂ / 2) √(ρ ^ 2 - ε)
+  have hδ : 0 < δ := lt_min (by positivity) (Real.sqrt_pos.2 (sub_pos.2 hερ))
+  have hδr₁ : δ < r₁ := (min_le_left _ _).trans_lt (by linarith [min_le_left r₁ r₂])
+  have hδr₂ : δ < r₂ := (min_le_left _ _).trans_lt (by linarith [min_le_right r₁ r₂])
+  have hδ2 : δ ^ 2 ≤ ρ ^ 2 - ε := by
+    calc δ ^ 2 ≤ √(ρ ^ 2 - ε) ^ 2 := pow_le_pow_left₀ hδ.le (min_le_right _ _) 2
+      _ = ρ ^ 2 - ε := Real.sq_sqrt (sub_pos.2 hερ).le
+  -- The linear change of coordinates `y ↦ (y 0 / a, y 1 / δ)` onto `ℝ × ℝ`.
+  let Lₗ : EuclideanSpace ℝ (Fin 2) ≃ₗ[ℝ] ℝ × ℝ :=
+    { toFun := fun y ↦ (y 0 / a, y 1 / δ)
+      invFun := fun q ↦ !₂[a * q.1, δ * q.2]
+      map_add' := fun y y' ↦ by simp [add_div]
+      map_smul' := fun t y ↦ by simp [mul_div_assoc]
+      left_inv := fun y ↦ by
+        ext i
+        fin_cases i <;> simp [mul_div_cancel₀ _ ha.ne', mul_div_cancel₀ _ hδ.ne']
+      right_inv := fun q ↦ by
+        ext <;> simp [mul_div_cancel_left₀ _ ha.ne', mul_div_cancel_left₀ _ hδ.ne'] }
+  let L := Lₗ.toContinuousLinearEquiv
+  have hL (y : EuclideanSpace ℝ (Fin 2)) : L y = (y 0 / a, y 1 / δ) := rfl
+  have hLs (q : ℝ × ℝ) : L.symm q = !₂[a * q.1, δ * q.2] := rfl
+  let φ := ψ.transHomeomorph L.toHomeomorph
+  have hφ_apply (x : B) : φ x = L (ψ x) := rfl
+  have hφ_symm_apply (q : ℝ × ℝ) : φ.symm q = ψ.symm (L.symm q) := rfl
+  have hφ_source : φ.source = ψ.source := rfl
+  have hφ_target : φ.target = L.symm ⁻¹' ψ.target := rfl
+  have hLsq {q : ℝ × ℝ} (hq : q ∈ Icc (-1 : ℝ) 1 ×ˢ Icc (-1 : ℝ) 1) :
+      L.symm q ∈ ψ.target := by
+    refine hball ?_
+    have h1 : q.1 ^ 2 ≤ 1 := sq_le_one_iff_abs_le_one _ |>.2 (abs_le.2 hq.1)
+    have h2 : q.2 ^ 2 ≤ 1 := sq_le_one_iff_abs_le_one _ |>.2 (abs_le.2 hq.2)
+    simp only [hLs, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, mul_pow, ha2]
+    nlinarith
+  -- A point of the rectangle in `S` has `f ≤ c - ε`, so it lies on one of the ends.
+  have hSQ : ∀ q ∈ Icc (-1 : ℝ) 1 ×ˢ Icc (-1 : ℝ) 1, φ.symm q ∈ S → q.1 = -1 ∨ q.1 = 1 := by
+    intro q hq hqS
+    rw [hφ_symm_apply] at hqS
+    have hqt := hLsq hq
+    have hf := hSf _ hqS (ψ.map_target hqt)
+    rw [hfψ _ (ψ.map_target hqt), ψ.right_inv hqt, hLs] at hf
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, mul_pow, ha2] at hf
+    have h1 : q.1 ^ 2 ≤ 1 := sq_le_one_iff_abs_le_one _ |>.2 (abs_le.2 hq.1)
+    have h : (q.1 + 1) * (q.1 - 1) = 0 := by nlinarith [sq_nonneg (δ * q.2)]
+    rcases mul_eq_zero.1 h with h | h
+    exacts [Or.inl (by linarith), Or.inr (by linarith)]
+  -- The image of an end lies in a ball of radius `r₁` or `r₂` around an end of the arc.
+  have hends' : ∀ q ∈ ({-1, 1} : Set ℝ) ×ˢ Icc (-1 : ℝ) 1, φ.symm q ∈ e.baseSet := by
+    intro q hq
+    obtain ⟨s, hs⟩ : ∃ s : ℝ, s ^ 2 = 1 ∧ q.1 = s ∧ ((s = -1 → dist (L.symm q) !₂[s * a, 0] < r₁)
+        ∧ (s = 1 → dist (L.symm q) !₂[s * a, 0] < r₂)) := by
+      have hd : dist (L.symm q) !₂[q.1 * a, 0] ≤ δ := by
+        rw [dist_eq_norm, ← abs_norm, ← Real.sqrt_sq_eq_abs, hnorm]
+        refine Real.sqrt_le_iff.2 ⟨hδ.le, ?_⟩
+        have h2 : q.2 ^ 2 ≤ 1 := sq_le_one_iff_abs_le_one _ |>.2 (abs_le.2 hq.2)
+        simp only [hLs, PiLp.sub_apply, Matrix.cons_val_zero,
+          Matrix.cons_val_one, Matrix.cons_val_fin_one]
+        nlinarith [sq_nonneg δ]
+      refine ⟨q.1, by rcases hq.1 with h | h <;> rw [h] <;> norm_num, rfl,
+        fun _ ↦ hd.trans_lt hδr₁, fun _ ↦ hd.trans_lt hδr₂⟩
+    obtain ⟨hs1, hqs, hsr₁, hsr₂⟩ := hs
+    rw [hφ_symm_apply]
+    have hO' : L.symm q ∈ O := by
+      rcases hq.1 with h | h
+      · rw [hqs] at h
+        exact hr₁O (Metric.mem_ball.2 (by rw [← h]; exact hsr₁ h))
+      · rw [hqs] at h
+        exact hr₂O (Metric.mem_ball.2 (by rw [← h]; exact hsr₂ h))
+    exact hO'.2
+  obtain ⟨e', he'S, he', he'_symm, he'K⟩ := exists_trivialization_union_square hA hAK hKc hKp φ
+    (((L : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ × ℝ).contMDiff.comp_contMDiffOn hψ).congr
+      fun x _ ↦ hφ_apply x)
+    ((hψ_symm.comp (L.symm : ℝ × ℝ →L[ℝ] EuclideanSpace ℝ (Fin 2)).contMDiff.contMDiffOn
+      fun q hq ↦ by rwa [hφ_target] at hq).congr fun q _ ↦ hφ_symm_apply q)
+    (fun q hq ↦ by rw [hφ_target]; exact hLsq hq) (hφ_source ▸ hψA) hSQ e hSe hends' he he_symm heK
+  refine ⟨e', fun x hx ↦ he'S ?_, he', he'_symm, he'K⟩
+  rcases hx with hx | ⟨hxs, hx0, hx1⟩
+  · exact Or.inl hx
+  · refine Or.inr ⟨φ x, ⟨?_, ?_⟩, φ.left_inv (hφ_source ▸ hxs)⟩
+    · simp only [hφ_apply, hL]
+      rw [mem_Icc, ← abs_le, abs_div, abs_of_pos ha, div_le_one ha]
+      exact Real.abs_le_sqrt (by rw [hnorm] at hx0; nlinarith)
+    · simp [hφ_apply, hL, hx1]
+
 end Arc
 
 end SymplecticGeometry
