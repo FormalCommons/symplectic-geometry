@@ -741,7 +741,7 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
   -- The change of the reading of the quotient, and its `2`-jet.
   set Δ := fun w ↦ (r₂ w + t₂ w) / (r₁ w + t₁ w) - r₂ w / r₁ w
   have hΔ : jetNormAt ℝ 2 Δ 0 ≤ K * m := by
-    have h := hK hs₂ hs₁ ht₂ ht₁ hB₂ hB₁ hcz ht₂c ht₁c
+    have h := hK hs₂ hs₁ ht₂ ht₁ hB₂ hB₁ hcz ht₁c
     rwa [max_comm] at h
   have hne₁ : r₁ 0 ≠ 0 := norm_pos_iff.1 (hc.trans_le hcz)
   have hne₁' : (r₁ + t₁) 0 ≠ 0 := by

@@ -452,15 +452,15 @@ theorem exists_jetNormAt_div_le (r : ℕ) {c : ℝ} (hc : 0 < c) (A : ℝ) :
 
 /-- The **jet norm of a perturbed quotient**: for `0 < c` and `B`, there is a constant `C` such
 that, for all `g, h, g', h' : E → 𝕜'`, with `𝕜' = ℝ` or `ℂ`, and every point `z` where all four
-are `C^r`, the `r`-jet norms of `g` and `h` are at most `B`, `c ≤ ‖h z‖` and the `r`-jet norms of
-`g'` and `h'` are at most `c / 2`, the `r`-jet norm at `z` of
+are `C^r`, the `r`-jet norms of `g` and `h` are at most `B`, `c ≤ ‖h z‖` and the `r`-jet norm of
+`h'` is at most `c / 2`, the `r`-jet norm at `z` of
 `w ↦ (g w + g' w) / (h w + h' w) - g w / h w` is at most `C` times the larger of the `r`-jet
 norms of `g'` and `h'`. -/
 theorem exists_jetNormAt_add_div_add_sub_div_le (r : ℕ) {c : ℝ} (hc : 0 < c) (B : ℝ) :
     ∃ C : ℝ, ∀ {g h g' h' : E → 𝕜'} {z : E}, ContDiffAt ℝ r g z → ContDiffAt ℝ r h z →
       ContDiffAt ℝ r g' z → ContDiffAt ℝ r h' z →
       jetNormAt ℝ r g z ≤ B → jetNormAt ℝ r h z ≤ B → c ≤ ‖h z‖ →
-      jetNormAt ℝ r g' z ≤ c / 2 → jetNormAt ℝ r h' z ≤ c / 2 →
+      jetNormAt ℝ r h' z ≤ c / 2 →
       jetNormAt ℝ r (fun w ↦ (g w + g' w) / (h w + h' w) - g w / h w) z ≤
         C * max (jetNormAt ℝ r g' z) (jetNormAt ℝ r h' z) := by
   set c' := c / 2 * c
@@ -468,7 +468,7 @@ theorem exists_jetNormAt_add_div_add_sub_div_le (r : ℕ) {c : ℝ} (hc : 0 < c)
   set A := 2 ^ r * (B + c / 2) * B with hA
   refine ⟨2 ^ r * ((r + 1)! * (∑ j ∈ Finset.range (r + 1), (j ! : ℝ) / c' ^ (j + 1)) *
       max 1 A ^ r) * (2 ^ (r + 1) * B),
-    fun {g h g' h'} {z} hg hh hg' hh' hgB hhB hcz hg'c hh'c ↦ ?_⟩
+    fun {g h g' h'} {z} hg hh hg' hh' hgB hhB hcz hh'c ↦ ?_⟩
   set m := max (jetNormAt ℝ r g' z) (jetNormAt ℝ r h' z)
   have hB : 0 ≤ B := (jetNormAt_nonneg _ _ _).trans hgB
   have hhz : h z ≠ 0 := norm_pos_iff.1 (hc.trans_le hcz)
