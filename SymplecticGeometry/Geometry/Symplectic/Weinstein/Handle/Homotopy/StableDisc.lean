@@ -440,7 +440,7 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
   -- The field `X'` pulled back along `Ψ₁`, on `U`, and its relation to `χ₁^* Y'`.
   set X₂ := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ₁ X'
   have hX₂ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X₂) :=
-    hX'.mpullback_vectorField Ψ₁.contMDiff (fun _ ↦ Ψ₁.isInvertible_mfderiv (by simp)) le_rfl
+    Ψ₁.isLocalDiffeomorph.contMDiff_mpullback hX' le_rfl
   have hX₂ψ (y : U) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ₁ y (X₂ y) = X' (Ψ₁ y) :=
     VectorField.mfderiv_apply_mpullback (Ψ₁.isInvertible_mfderiv (by simp)) X'
   have hY₁ (y : U) : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) χ₁ Y' y =
