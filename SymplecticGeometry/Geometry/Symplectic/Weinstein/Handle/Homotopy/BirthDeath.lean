@@ -86,7 +86,73 @@ namespace SymplecticGeometry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
   [T2Space M]
-  {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+
+omit [FiniteDimensional ℝ E] [T2Space M] in
+/-- **Positivity of `dF (Y)` survives a small perturbation on a compact set.** Let `f`, `h` be
+`C¹` functions and `X`, `Z` continuous vector fields on `M`, and `A` a compact set on which
+`df (X) > 0`. Then for every `l ∈ ℝ` there is `s₁ > 0` such that `d(f + s h) (X + (s l) Z) > 0` on
+`A` for every `s ∈ [0, s₁]`. -/
+theorem IsCompact.exists_pos_forall_mvfderiv_add_mul_apply_add_smul_pos {f h : M → ℝ}
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 f) (hh : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 h)
+    {X Z : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+    (hX : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 0 (T% X))
+    (hZ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 0 (T% Z)) (l : ℝ) {A : Set M} (hA : IsCompact A)
+    (hpos : ∀ y ∈ A, 0 < mvfderiv 𝓘(ℝ, E) f y (X y)) :
+    ∃ s₁ > 0, ∀ s ∈ Icc (0 : ℝ) s₁, ∀ y ∈ A,
+      0 < mvfderiv 𝓘(ℝ, E) (fun x ↦ f x + s * h x) y (X y + (s * l) • Z y) := by
+  have hc {g : M → ℝ} (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 g)
+      {V : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+      (hV : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 0 (T% V)) :
+      Continuous fun y ↦ mvfderiv 𝓘(ℝ, E) g y (V y) :=
+    continuous_iff_continuousAt.2 fun y ↦
+      (ContMDiffAt.comp
+        (g := fun q : TangentBundle 𝓘(ℝ, E) M ↦ mvfderiv 𝓘(ℝ, E) g q.proj q.snd) y
+        (ContMDiffAt.contMDiffAt_mvfderiv_apply (p := (⟨y, V y⟩ : TangentBundle 𝓘(ℝ, E) M))
+          (m := 0) (hg y) le_rfl) (hV y)).continuousAt
+  rcases A.eq_empty_or_nonempty with rfl | hA₀
+  · exact ⟨1, one_pos, by simp⟩
+  obtain ⟨y₀, hy₀, hmin⟩ := hA.exists_isMinOn hA₀ (hc hf hX).continuousOn
+  have hm : 0 < mvfderiv 𝓘(ℝ, E) f y₀ (X y₀) := hpos y₀ hy₀
+  obtain ⟨B, hB⟩ := hA.exists_bound_of_continuousOn
+    (((hc hf hZ).abs.add ((hc hh hX).abs.add (hc hh hZ).abs))).continuousOn
+  set m := mvfderiv 𝓘(ℝ, E) f y₀ (X y₀)
+  refine ⟨min 1 (m / (2 * ((|l| + 1) * (|B| + 1)))), by positivity, fun s hs y hy ↦ ?_⟩
+  have hs₂ : s * ((|l| + 1) * (|B| + 1)) ≤ m / 2 := by
+    have := hs.2.trans (min_le_right _ _)
+    rw [le_div_iff₀ (by positivity)] at this
+    linarith
+  have hs₁ : s ≤ 1 := hs.2.trans (min_le_left _ _)
+  have hfd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f y := (hf y).mdifferentiableAt one_ne_zero
+  have hhd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) h y := (hh y).mdifferentiableAt one_ne_zero
+  have hF : (fun x ↦ f x + s * h x) = f + (fun _ ↦ s) * h := rfl
+  rw [hF, mvfderiv_add hfd (mdifferentiableAt_const.mul hhd),
+    mvfderiv_mul mdifferentiableAt_const hhd, mvfderiv_const]
+  simp only [add_apply, FunLike.coe_smul, Pi.smul_apply, smul_zero, add_zero,
+    map_add, map_smul, smul_eq_mul]
+  set P := mvfderiv 𝓘(ℝ, E) f y (X y)
+  set Q₁ := mvfderiv 𝓘(ℝ, E) f y (Z y)
+  set Q₂ := mvfderiv 𝓘(ℝ, E) h y (X y)
+  set Q₃ := mvfderiv 𝓘(ℝ, E) h y (Z y)
+  have hP : m ≤ P := hmin hy
+  have hQ : |Q₁| + (|Q₂| + |Q₃|) ≤ |B| := by
+    exact (Real.le_norm_self _).trans ((hB y hy).trans (le_abs_self B))
+  have h₀ : 0 ≤ s := hs.1
+  have h₁ : -(s * l * Q₁) ≤ s * (|l| * |Q₁|) := by
+    have : |s * l * Q₁| ≤ s * (|l| * |Q₁|) := by
+      rw [abs_mul, abs_mul, abs_of_nonneg h₀, mul_assoc]
+    linarith [neg_abs_le (s * l * Q₁)]
+  have h₂ : -(s * Q₂) ≤ s * |Q₂| := by nlinarith [neg_abs_le Q₂]
+  have h₃ : -(s * (s * l * Q₃)) ≤ s * (|l| * |Q₃|) := by
+    have : |s * l * Q₃| ≤ |l| * |Q₃| := by
+      rw [abs_mul, abs_mul, abs_of_nonneg h₀]
+      nlinarith [abs_nonneg l, abs_nonneg Q₃, mul_nonneg (abs_nonneg l) (abs_nonneg Q₃)]
+    nlinarith [neg_abs_le (s * l * Q₃)]
+  have h₄ : s * (|l| * |Q₁| + |Q₂| + |l| * |Q₃|) ≤ s * ((|l| + 1) * (|B| + 1)) := by
+    refine mul_le_mul_of_nonneg_left ?_ h₀
+    nlinarith [abs_nonneg l, abs_nonneg Q₁, abs_nonneg Q₂, abs_nonneg Q₃, abs_nonneg B]
+  nlinarith
+
+variable {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
 
 namespace IsWeinsteinStructure
 
