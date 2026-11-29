@@ -62,6 +62,13 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   `SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq`, since
   `J_0 = J₀` and the norm of a functional complex linear for `J₀` is that of its values on the
   `e_i` (`SymplecticGeometry.norm_stdFrameCoords_of_isComplexLinear`).
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_modelDelWith_zero_apply_le`: at
+  the centre, the derivative in a direction `b` of the model `∂` of the reading of `s`, for the
+  pushed-forward structure, is bounded by a constant independent of `k`, `x` and `s` times the
+  norm of the derivative of the reading of `∂ s` in the direction `b` plus `‖b‖` times the norm
+  of its value. Differentiating the complex linearity of the model `∂` at `0`, where the
+  structure is `J₀`, bounds its failure to be complex linear for `J₀`
+  (`SymplecticGeometry.mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add`).
 * `SymplecticGeometry.RescaledUnitaryCharts.delTransversalityQuantity`: for
   `u = D.delReading k x s`, the larger of `‖u 0‖` and the reciprocal of the least norm of a right
   inverse of `fderiv ℝ u 0` (`ContinuousLinearMap.maxNormInvRightInverseNorm`), and
@@ -98,7 +105,7 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
 
 public section
 
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 open TauCeti Bundle Metric
 
 namespace SymplecticGeometry
@@ -149,7 +156,7 @@ theorem delReading_apply (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : St
         (D.connectionReading k x s z : StdSpace ι →ₗ[ℝ] ℂ)
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
   rw [delReading_def, Function.comp_apply, stdFrameCoords_apply_apply,
-    ← ContinuousLinearMap.coe_coe, toLinearMap_modelDelWith, ← connectionReading_def]
+    modelDelWith_apply_eq_complexLinearPart, ← connectionReading_def]
 
 /-- The `i`-th coordinate of the reading of `∂ s` at `z`, written out: `½ (∇e_i - i ∇(J_z e_i))`,
 for `∇` the connection read in the chart at `z` and `J_z` the structure `J` pushed forward by the
@@ -374,6 +381,87 @@ theorem norm_delReading_zero_eq_norm_modelDel {k : ℕ} (hk : k₀ ≤ k) (x : M
   rw [← modelDelWith_def (fun _ ↦ stdComplexStructureCLM ι),
     ← modelDel_def, coe_stdComplexStructureCLM] at hJ₀
   rw [hdel, norm_stdFrameCoords_of_isComplexLinear hJ₀]
+
+/-- **The derivative of the model `∂` at the centre.** On a boundaryless manifold with `ρ₀ > 0`
+there is a constant `K ≥ 0`, independent of `k`, of the centre `x` and of the section `s`, with
+the following property. For `k₀ ≤ k` with `k ≠ 0`, if the reading `f` of `s` in the chart centred
+at `x` is `C²` at `0`, then for every direction `b` the derivative at `0` in the direction `b` of
+the model `∂` of `f`, for the structure `J_x` pushed forward by the chart, has operator norm at
+most `K` times `‖d(D.delReading k x s)_0 b‖ + ‖D.delReading k x s 0‖ * ‖b‖`.
+
+The model `∂` is complex linear for `J_x` near `0`, and `J_x 0 = J₀`; differentiating this at `0`
+shows that its derivative fails to be complex linear for `J₀` by at most a multiple of its value
+at `0`, so its norm is controlled by its values on the vectors `e_i`
+(`SymplecticGeometry.mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add`). -/
+theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {k : ℕ}, k₀ ≤ k → k ≠ 0 → ∀ (x : M) (s : Π y, PowerBundle P k y),
+      ContDiffAt ℝ 2 (D.reading k x s) 0 → ∀ b : StdSpace ι,
+      ‖fderiv ℝ (modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+          (D.reading k x s)) 0 b‖ ≤
+        K * (‖fderiv ℝ (D.delReading k x s) 0 b‖ + ‖D.delReading k x s 0‖ * ‖b‖) := by
+  set c : ℝ := (1 + √(Fintype.card ι)) / 2
+  set B : ℝ := |D.bound 1|
+  refine ⟨1 + c * B, by positivity, fun {k} hk hk0 x s hs b ↦ ?_⟩
+  set Jy := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
+  set f := D.reading k x s
+  set ℓ := modelDelWith Jy f
+  set J₀ := stdComplexStructureCLM ι
+  have h0t := D.zero_mem_chart_target hk x
+  have h0b : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := by
+    have : (0 : ℝ) < k := by positivity
+    exact mem_ball_self (by positivity)
+  have hJc : ContDiffAt ℝ 1 Jy 0 :=
+    (J.contDiffAt_chartPushforward (D.chart k x) h0t).of_le (by exact_mod_cast le_top)
+  have hJd : DifferentiableAt ℝ Jy 0 := hJc.differentiableAt one_ne_zero
+  have hℓd : DifferentiableAt ℝ ℓ 0 :=
+    (contDiffAt_modelDelWith hJc (by exact_mod_cast hs)).differentiableAt one_ne_zero
+  -- On the target of the chart, `ℓ p` is complex linear for `Jy p`, which squares to `-1`.
+  have hlin : (fun p ↦ (ℓ p).comp (Jy p)) =ᶠ[𝓝 0] Complex.I • ℓ := by
+    filter_upwards [(D.chart k x).open_target.mem_nhds h0t] with p hp
+    rw [Pi.smul_apply]
+    refine modelDelWith_comp_eq_I_smul ?_ f
+    rw [← ContinuousLinearMap.mul_def]
+    exact J.chartPushforward_mul_self (D.chart k x) hp
+  -- Differentiating at `0` in the direction `b`, where `Jy 0 = J₀`.
+  have hder : fderiv ℝ (fun p ↦ (ℓ p).comp (Jy p)) 0 b = fderiv ℝ (Complex.I • ℓ) 0 b := by
+    rw [hlin.fderiv_eq]
+  rw [fderiv_clm_comp hℓd hJd, (hℓd.hasFDerivAt.const_smul Complex.I).fderiv,
+    show Jy 0 = J₀ from D.chartPushforward_zero_eq hk x] at hder
+  simp only [add_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.compL_apply,
+    ContinuousLinearMap.flip_apply, smul_apply] at hder
+  set L := fderiv ℝ ℓ 0 b
+  have hdiff : L ∘L J₀ - Complex.I • L = -((ℓ 0).comp (fderiv ℝ Jy 0 b)) := by
+    rw [← hder]
+    abel
+  have hmain := mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single_add
+    stdComplexStructureCLM_comp_self L
+  rw [sub_self, norm_zero, sub_zero, one_mul] at hmain
+  -- The vector `(L e_i)ᵢ` is the derivative of the reading of `∂ s` in the direction `b`.
+  have hvec : (WithLp.toLp 2 fun i ↦ L (complexToRealEuclideanIsometry ι
+      (EuclideanSpace.single i 1)) : EuclideanSpace ℂ ι) = fderiv ℝ (D.delReading k x s) 0 b := by
+    rw [delReading_def, ((stdFrameCoords ι).hasFDerivAt.comp 0 hℓd.hasFDerivAt).fderiv,
+      ContinuousLinearMap.comp_apply, stdFrameCoords_apply]
+  have hJ' : ‖fderiv ℝ Jy 0‖ ≤ B := by
+    refine (D.norm_fderiv_chartPushforward_le hk x h0b).trans ?_
+    calc D.bound 1 * (√k)⁻¹ ≤ |D.bound 1| * (√k)⁻¹ := by gcongr; exact le_abs_self _
+      _ ≤ |D.bound 1| * 1 := by gcongr; exact Real.inv_sqrt_natCast_le_one k
+      _ = B := mul_one _
+  have hℓ0 : ‖ℓ 0‖ = ‖D.delReading k x s 0‖ := by
+    rw [D.norm_delReading_zero_eq_norm_modelDel hk, ← D.modelDelWith_chartPushforward_zero hk x]
+  have hcomp : ‖L ∘L J₀ - Complex.I • L‖ ≤ ‖D.delReading k x s 0‖ * (B * ‖b‖) := by
+    rw [hdiff, norm_neg, ← hℓ0]
+    refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+    gcongr
+    exact (ContinuousLinearMap.le_opNorm _ _).trans (by gcongr)
+  rw [hvec] at hmain
+  have hc : 0 ≤ c := by positivity
+  have hB : 0 ≤ B := abs_nonneg _
+  have hV := norm_nonneg (fderiv ℝ (D.delReading k x s) 0 b)
+  have hN := norm_nonneg (D.delReading k x s 0)
+  have hb := norm_nonneg b
+  calc ‖L‖ ≤ ‖fderiv ℝ (D.delReading k x s) 0 b‖ + c * (‖D.delReading k x s 0‖ * (B * ‖b‖)) :=
+        hmain.trans (by gcongr)
+    _ ≤ _ := by nlinarith [mul_nonneg (mul_nonneg hc hB) hV]
 
 /-- **The reading of `∂ s` at the centre.** Let the metric of `M` be `g(u, w) = σ(u, J w)`,
 `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. If the reading of `s` in the chart centred at `x` is

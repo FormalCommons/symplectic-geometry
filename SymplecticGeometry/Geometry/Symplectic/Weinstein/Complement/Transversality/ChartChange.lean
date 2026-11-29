@@ -59,6 +59,13 @@ coordinates of `TauCeti.complexToRealEuclideanIsometry ι`
   is complex linear for `J₀`, so that `‖ℓ‖` is the norm of the reading at `0`
   (`SymplecticGeometry.RescaledUnitaryCharts.norm_delReading_zero_eq_norm_modelDel`); and
   `‖dτ'_z‖ ≤ √2` on a comparison radius.
+* `RescaledUnitaryCharts.exists_norm_delReading_chart_symm_zero_le_mul_norm_delReading`: the
+  reverse bound, with a constant `C ≥ 0`. The covariance at `0` for the transition `τ` from the
+  chart at `y` to the chart at `x`, with `τ 0 = z`, writes the reading at the centre as
+  `(e ℓ (dτ_0 e_i))ᵢ`, for `ℓ` the model `∂` at `z` for `J_x`, and `‖dτ_0‖ ≤ √2`. The map `ℓ` is
+  complex linear for `J_x z`, which is within `1/2` of `J₀` for `k` large, so `‖ℓ‖` is at most
+  twice the norm of `(ℓ e_i)ᵢ`, the reading at `z`
+  (`SymplecticGeometry.mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single`).
 
 ## References
 
@@ -207,8 +214,7 @@ theorem delReading_eq_frameChange_smul_comp (hα : IsCircleConnectionForm α) {k
     (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
   rw [delReading_apply, D.connectionReading_eq_frameChange_smul_comp hα hk hw hs,
     PiLp.smul_apply, stdFrameCoords_apply_apply, ContinuousLinearMap.comp_apply,
-    ← ContinuousLinearMap.coe_coe (modelDelWith _ _ _), toLinearMap_modelDelWith,
-    ← connectionReading_def]
+    modelDelWith_apply_eq_complexLinearPart, ← connectionReading_def]
   simp_all
 
 /-- Let `α` be a connection form, `k ≥ k₀`, `τ` the transition from the chart centred at `y` to
@@ -290,6 +296,77 @@ theorem exists_mul_norm_delReading_le_norm_delReading_chart_symm_zero
     (mem_ball_zero_iff.2 (hz.trans_lt hk1)) hs
   rw [inv_mul_le_iff₀ (by positivity)]
   nlinarith [norm_nonneg (D.delReading k ((D.chart k x).symm z) s 0)]
+
+/-- **The reading of `∂ s` at the centre `y` is bounded by its reading at `z`.** Let `α` be a
+connection form, `k ≥ k₀`, `ρ₁ ≤ ρ₀` a comparison radius for the chart centred at `x`
+(`IsComparisonRadius`), `z` a point of the ball of radius `ρ₁ * √k` at which the structure `J_x`
+pushed forward by the chart at `x` is within `1/2` of `J₀` in operator norm, and
+`y = (D.chart k x)⁻¹ z`. For a section `s` of `PowerBundle P k` whose reading in the chart at `x`
+is differentiable at `z`, the norm of the reading of `∂ s` in the chart at `y` at `0` is at most
+`2 * √2 * √(card ι)` times the norm of its reading in the chart at `x` at `z`. -/
+theorem norm_delReading_chart_symm_zero_le_mul_norm_delReading (hα : IsCircleConnectionForm α)
+    {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ₀) {k : ℕ} (hk : k₀ ≤ k) {x : M} (hcmp : D.IsComparisonRadius k x ρ₁)
+    {z : StdSpace ι} (hz : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k))
+    (hJ : ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
+        stdComplexStructureCLM ι‖ ≤ 1 / 2)
+    {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) z) :
+    ‖D.delReading k ((D.chart k x).symm z) s 0‖ ≤
+      2 * √2 * √(Fintype.card ι) * ‖D.delReading k x s z‖ := by
+  set y := (D.chart k x).symm z
+  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz
+  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz₀
+  have hτ0 : D.chartTransition k x y 0 = z := D.chartTransition_symm_zero hk hzt
+  -- Read `∂ s` at the centre of the chart at `y` through the chart at `x`, at `τ 0 = z`.
+  have h := D.delReading_eq_frameChange_smul_comp hα hk (D.zero_mem_chartTransitionDomain hk x hz₀)
+    (hτ0 ▸ hs)
+  rw [hτ0] at h
+  set Jx := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
+  set ℓ := modelDelWith Jx (D.reading k x s) z
+  set T := fderiv ℝ (D.chartTransition k x y) 0
+  -- `ℓ` is complex linear for `J_x z`, which is within `1/2` of `J₀`, so `‖ℓ‖ ≤ 2 ‖(ℓ e_i)ᵢ‖`.
+  have hℓ : IsComplexLinear (Jx z : StdSpace ι →ₗ[ℝ] StdSpace ι)
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ) := by
+    rw [show ℓ = _ from modelDelWith_def Jx (D.reading k x s) z]
+    exact isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
+      (J.chartPushforward_mul_self _ hzt) _
+  have hℓz : (1 - ‖Jx z - stdComplexStructureCLM ι‖) * ‖ℓ‖ ≤ ‖D.delReading k x s z‖ := by
+    rw [delReading_def, Function.comp_apply, stdFrameCoords_apply]
+    exact mul_norm_le_norm_toLp_apply_complexToRealEuclideanIsometry_single hℓ
+  have hℓ2 : ‖ℓ‖ ≤ 2 * ‖D.delReading k x s z‖ := by nlinarith [norm_nonneg ℓ]
+  have hT : ‖T‖ ≤ √2 := D.norm_fderiv_chartTransition_zero_le hk hcmp
+    ((D.chart k x).map_target hzt) ((D.chart k x).right_inv hzt ▸ hz)
+  rw [h, norm_smul, D.norm_frameChange, one_mul]
+  calc ‖stdFrameCoords ι (ℓ ∘L T)‖ ≤ √(Fintype.card ι) * ‖ℓ ∘L T‖ :=
+        (stdFrameCoords ι).le_of_opNorm_le (norm_stdFrameCoords_le ι) _
+    _ ≤ √(Fintype.card ι) * (2 * ‖D.delReading k x s z‖ * √2) := by
+        gcongr
+        exact (ℓ.opNorm_comp_le T).trans (mul_le_mul hℓ2 hT (norm_nonneg T) (by positivity))
+    _ = _ := by ring
+
+/-- **The reading of `∂ s` at `z` bounds its reading at the centre.** Let `α` be a connection
+form and `ρ₀ > 0`. There is `C ≥ 0` such that, for all large `k`, every centre `x`, every `z` with
+`‖z‖ ≤ 1` and every section `s` of `PowerBundle P k` whose reading in the chart at `x` is
+differentiable at `z`, the norm of the reading of `∂ s` in the chart centred at
+`(D.chart k x)⁻¹ z` at `0` is at most `C` times the norm of its reading in the chart at `x` at
+`z`. -/
+theorem exists_norm_delReading_chart_symm_zero_le_mul_norm_delReading
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (z : StdSpace ι), ‖z‖ ≤ 1 →
+      ∀ s : Π y, PowerBundle P k y, DifferentiableAt ℝ (D.reading k x s) z →
+        ‖D.delReading k ((D.chart k x).symm z) s 0‖ ≤ C * ‖D.delReading k x s z‖ := by
+  obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
+  set B := max (D.bound 1) 0
+  have hB : 0 ≤ B := le_max_right _ _
+  refine ⟨2 * √2 * √(Fintype.card ι), by positivity, ?_⟩
+  filter_upwards [Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₁,
+    Real.eventually_lt_sqrt (2 * B)] with k hk hk1 hkB x z hz s hs
+  have hzb : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hk1)
+  refine D.norm_delReading_chart_symm_zero_le_mul_norm_delReading hα hρ₁₀ hk (hcmp hk x) hzb ?_
+    hs
+  -- `‖J_x z - J₀‖ ≤ B ‖z‖ / √k ≤ 1/2`, since `‖z‖ ≤ 1` and `2 B < √k`.
+  refine (D.norm_chartPushforward_sub_le hk x (ball_subset_ball (by gcongr) hzb)).trans ?_
+  rw [div_le_iff₀ (by linarith)]
+  nlinarith [norm_nonneg z]
 
 end RescaledUnitaryCharts
 

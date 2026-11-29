@@ -185,18 +185,17 @@ theorem totalDegree_polyOneAddSqT_le :
 theorem totalDegree_polyCircleNum_le (s : ℂ) :
     (polyCircleNum s : MvPolynomial (BadParameterChartVar k) ℂ).totalDegree ≤ 2 := by
   rw [polyCircleNum_def]
-  refine (totalDegree_mul_le_of_le (totalDegree_C s).le ?_).trans_eq (zero_add 2)
+  refine (totalDegree_C_mul_le s _).trans ?_
   refine (totalDegree_add _ _).trans (max_le ((totalDegree_sub _ _).trans
     (max_le (by simp) ?_)) ?_)
   · exact (totalDegree_pow _ _).trans (by simp)
-  · exact (totalDegree_mul_le_of_le (totalDegree_C _).le
-      ((TauCeti.totalDegree_X_le _).trans one_le_two)).trans_eq (zero_add 2)
+  · exact (totalDegree_C_mul_le _ _).trans ((TauCeti.totalDegree_X_le _).trans one_le_two)
 
 theorem totalDegree_polyOneSubMulNormSq_le [Fintype σ] (c : ℝ) :
     (polyOneSubMulNormSq c : MvPolynomial (BadParameterChartVar k) ℂ).totalDegree ≤ 2 := by
   rw [polyOneSubMulNormSq_def]
   refine (totalDegree_sub _ _).trans (max_le (by simp)
-    ((totalDegree_mul_le_of_le (totalDegree_C _).le ?_).trans_eq (zero_add 2)))
+    ((totalDegree_C_mul_le _ _).trans ?_))
   exact totalDegree_finsetSum_le fun j _ ↦
     totalDegree_mul_le_of_le (totalDegree_readZ_X_le j) (totalDegree_readZbar_X_le j)
 
@@ -273,9 +272,9 @@ theorem totalDegree_polyModelValue_le {d : ℕ} (c : ℝ) (a : σ → ℂ) {P₀
   rw [polyModelValue_def]
   refine (totalDegree_sub _ _).trans (max_le
     ((totalDegree_polyEvalSub_le a _).trans ((h₁ i).trans (Nat.le_succ d))) ?_)
-  refine (totalDegree_mul_le_of_le ((totalDegree_mul_le_of_le (totalDegree_C _).le
-    (totalDegree_readZbar_X_le i)).trans_eq (zero_add 1))
-      ((totalDegree_polyEvalSub_le a _).trans h₀)).trans_eq (add_comm 1 d)
+  refine (totalDegree_mul_le_of_le ((totalDegree_C_mul_le _ _).trans
+    (totalDegree_readZbar_X_le i)) ((totalDegree_polyEvalSub_le a _).trans h₀)).trans_eq
+      (add_comm 1 d)
 
 @[simp]
 theorem aeval_polyEvalSub [Fintype σ] (x : BadParameterChartVar k → ℝ) (a : σ → ℂ)
@@ -313,8 +312,7 @@ theorem totalDegree_polyHessianErase_le (k i j : σ) :
   by_cases h : i = k ∨ j = k
   · simp [h]
   · rw [ite_eq_right h]
-    exact (totalDegree_mul_le_of_le (totalDegree_C _).le (totalDegree_readW_X_le _)).trans_eq
-      (zero_add 1)
+    exact (totalDegree_C_mul_le _ _).trans (totalDegree_readW_X_le _)
 
 /-- The values of `polyHessianErase` at a real point `x` are the entries of
 `quadraticPerturbationMatrixErase w k`, for every `w` whose coordinates `w (.inr e)`, `k ∉ e`,
@@ -401,10 +399,9 @@ theorem totalDegree_polyBadParameterVector_le (c : ℝ) (s : ℂ) (i : σ) :
       totalDegree_mul_le_of_le (totalDegree_readZbar_X_le l) (totalDegree_readU_X_le l)
   rw [polyBadParameterVector_def]
   refine (totalDegree_add _ _).trans (max_le ?_ ?_)
-  · exact (totalDegree_mul_le_of_le (totalDegree_mul_le_of_le (totalDegree_mul_le_of_le
-      (totalDegree_C _).le totalDegree_polyOneAddSqT_le) (totalDegree_readZbar_X_le i))
-        hsum).trans (by norm_num)
-  · exact (totalDegree_mul_le_of_le (totalDegree_mul_le_of_le (totalDegree_C _).le
+  · exact (totalDegree_mul_le_of_le (totalDegree_mul_le_of_le ((totalDegree_C_mul_le _ _).trans
+      totalDegree_polyOneAddSqT_le) (totalDegree_readZbar_X_le i)) hsum).trans (by norm_num)
+  · exact (totalDegree_mul_le_of_le ((totalDegree_C_mul_le _ _).trans
       (totalDegree_polyCircleNum_le s)) (totalDegree_readUbar_X_le i)).trans (by norm_num)
 
 theorem totalDegree_polyBadParameterMatrix_le (c : ℝ) (s : ℂ) (i j : σ) :
@@ -446,8 +443,7 @@ theorem totalDegree_polyBadParameterRhs_le {d : ℕ} (c : ℝ) (s : ℂ) (a : σ
       (max_le ?_ ?_))).trans_eq (by ring : 2 + (d + 6) = d + 8)
     · exact (totalDegree_mul_le_of_le hT
         (hsum (fun j ↦ polyEvalSub a (P₂ i j)) fun j ↦ hE _ (h₂ i j))).trans (by omega)
-    · refine (totalDegree_mul_le_of_le (totalDegree_C _).le
-        ((totalDegree_add _ _).trans (max_le ?_ ?_))).trans_eq (zero_add _)
+    · refine (totalDegree_C_mul_le _ _).trans ((totalDegree_add _ _).trans (max_le ?_ ?_))
       · exact (totalDegree_mul_le_of_le (totalDegree_mul_le_of_le
           (totalDegree_polyCircleNum_le s) (totalDegree_readUbar_X_le i)) (hE _ h₀)).trans
             (by omega)
@@ -460,7 +456,7 @@ theorem totalDegree_polyBadParameterRhs_le {d : ℕ} (c : ℝ) (s : ℂ) (a : σ
     · exact totalDegree_finsetSum_le fun j _ ↦
         (totalDegree_mul_le_of_le (totalDegree_polyHessianErase_le k i j)
           (totalDegree_readU_X_le j)).trans (by omega)
-    · exact (totalDegree_mul_le_of_le (totalDegree_mul_le_of_le (totalDegree_C _).le
+    · exact (totalDegree_mul_le_of_le ((totalDegree_C_mul_le _ _).trans
         (totalDegree_readZbar_X_le i)) (totalDegree_finsetSum_le fun j _ ↦
           totalDegree_mul_le_of_le (hU j) (totalDegree_readU_X_le j))).trans (by omega)
   · -- `T γᵢ (∑ⱼ Uⱼ zⱼ - ½ ∑ⱼₗ Bⱼₗ zⱼ zₗ)`
@@ -468,9 +464,8 @@ theorem totalDegree_polyBadParameterRhs_le {d : ℕ} (c : ℝ) (s : ℂ) (a : σ
       ((totalDegree_sub _ _).trans (max_le ?_ ?_))).trans (by omega : 5 + (d + 3) ≤ d + 8)
     · exact totalDegree_finsetSum_le fun j _ ↦
         (totalDegree_mul_le_of_le (hU j) (totalDegree_readZ_X_le j)).trans (by omega)
-    · refine (totalDegree_mul_le_of_le (totalDegree_C _).le
-        (totalDegree_finsetSum_le (d := d + 3) fun j _ ↦
-          totalDegree_finsetSum_le fun l _ ↦ ?_)).trans_eq (zero_add _)
+    · refine (totalDegree_C_mul_le _ _).trans (totalDegree_finsetSum_le (d := d + 3) fun j _ ↦
+        totalDegree_finsetSum_le fun l _ ↦ ?_)
       exact (totalDegree_mul_le_of_le (totalDegree_mul_le_of_le
         (totalDegree_polyHessianErase_le k j l) (totalDegree_readZ_X_le j))
           (totalDegree_readZ_X_le l)).trans (by omega : 1 + 1 + 1 ≤ d + 3)
