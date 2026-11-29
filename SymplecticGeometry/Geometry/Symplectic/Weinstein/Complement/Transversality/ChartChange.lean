@@ -8,8 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.Basic
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FrameChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
+import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -38,6 +39,17 @@ coordinates of `TauCeti.complexToRealEuclideanIsometry ι`
   of structure in the model `∂` (`SymplecticGeometry.exists_jetNormAt_modelDelWith_sub_le`),
   and `J_{k,x} - J₀` is bounded by
   `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_chartPushforward_sub_le`.
+* `SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_frameChange_smul_comp` and
+  `SymplecticGeometry.RescaledUnitaryCharts.delReading_eventuallyEq_frameChange_smul_comp`: for
+  the transition `τ` from the chart centred at `y` to the chart centred at `x` and the change of
+  frame `e`, the `i`-th coordinate of the reading of `∂ s` in the chart at `y` is `e` times the
+  model `∂`, for `J_{k,x}`, of the reading in the chart at `x`, taken at `τ` and applied to
+  `dτ e_i`. Since `dτ` is complex linear for the two pushed-forward structures
+  (`SymplecticGeometry.RescaledUnitaryCharts.isComplexLinear_fderiv_chartTransition`), this follows
+  from the covariance of the connection
+  (`SymplecticGeometry.RescaledUnitaryCharts.connectionReading_eq_frameChange_smul_comp`), as the
+  `∂̄` counterpart `SymplecticGeometry.RescaledUnitaryCharts.dbarReading_eq_frameChange_smul_comp`
+  does.
 
 ## References
 
@@ -167,6 +179,57 @@ theorem delReading_mul_gaussian [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
         gcongr
         linarith
     _ = _ := by ring
+
+/-! ### Changes of chart -/
+
+/-- **Covariance of the reading of `∂ s`.** Let `α` be a connection form, `k ≥ k₀`, and `τ` the
+transition from the chart centred at `y` to the chart centred at `x`. At a point `w` of
+`D.chartTransitionDomain k x y`, for a section `s` of `PowerBundle P k` whose reading in the chart
+at `x` is differentiable at `τ w`, the `i`-th coordinate of the reading of `∂ s` in the chart at
+`y` at `w` is the change of frame `e(w)` times the model `∂`, for `J_x`, of the reading of `s` in
+the chart at `x`, taken at `τ w` and applied to `dτ_w e_i`. Here `J_x` is `J` pushed forward by
+the chart at `x` and `e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
+theorem delReading_eq_frameChange_smul_comp (hα : IsCircleConnectionForm α) {k : ℕ}
+    (hk : k₀ ≤ k) {x y : M} {w : StdSpace ι} (hw : w ∈ D.chartTransitionDomain k x y)
+    {s : Π y, PowerBundle P k y}
+    (hs : DifferentiableAt ℝ (D.reading k x s) (D.chartTransition k x y w)) :
+    D.delReading k y s w = WithLp.toLp 2 fun i ↦ D.frameChange k x y w *
+      modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.reading k x s)
+        (D.chartTransition k x y w)
+        (fderiv ℝ (D.chartTransition k x y) w
+          (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))) := by
+  have hT :=
+    D.isComplexLinear_fderiv_chartTransition (D.chartTransitionDomain_subset_source k x y hw)
+  ext i
+  have h := LinearMap.congr_fun (hT.complexLinearPart_comp_right
+    (J' := (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap)
+    (D.connectionReading k x s (D.chartTransition k x y w) : StdSpace ι →ₗ[ℝ] ℂ))
+    (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
+  rw [delReading_apply, D.connectionReading_eq_frameChange_smul_comp hα hk hw hs,
+    PiLp.toLp_apply, ← ContinuousLinearMap.coe_coe (modelDelWith _ _ _), toLinearMap_modelDelWith,
+    ← connectionReading_def]
+  simp_all
+
+/-- Let `α` be a connection form, `k ≥ k₀`, `τ` the transition from the chart centred at `y` to
+the chart centred at `x`, and `w` a point of `D.chartTransitionDomain k x y`. For a section `s` of
+`PowerBundle P k` whose reading in the chart at `x` is differentiable near `τ w`, the reading of
+`∂ s` in the chart at `y` agrees near `w` with the vector whose `i`-th coordinate is the change of
+frame times the model `∂`, for `J` pushed forward by the chart at `x`, of the reading of `s` in
+the chart at `x`, taken at `τ` and applied to `dτ e_i`, for
+`e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
+theorem delReading_eventuallyEq_frameChange_smul_comp (hα : IsCircleConnectionForm α) {k : ℕ}
+    (hk : k₀ ≤ k) {x y : M} {w : StdSpace ι} (hw : w ∈ D.chartTransitionDomain k x y)
+    {s : Π y, PowerBundle P k y}
+    (hs : ∀ᶠ u in 𝓝 (D.chartTransition k x y w), DifferentiableAt ℝ (D.reading k x s) u) :
+    D.delReading k y s =ᶠ[𝓝 w] fun w' ↦ WithLp.toLp 2 fun i ↦ D.frameChange k x y w' *
+      modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.reading k x s)
+        (D.chartTransition k x y w')
+        (fderiv ℝ (D.chartTransition k x y) w'
+          (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))) :=
+  ((Filter.eventually_mem_set.2 ((D.isOpen_chartTransitionDomain k x y).mem_nhds hw)).and
+    ((D.differentiableAt_chartTransition (D.chartTransitionDomain_subset_source k x y hw)
+      ).continuousAt.tendsto.eventually hs)).mono fun _ ⟨hw', hs'⟩ ↦
+    D.delReading_eq_frameChange_smul_comp hα hk hw' hs'
 
 end RescaledUnitaryCharts
 
