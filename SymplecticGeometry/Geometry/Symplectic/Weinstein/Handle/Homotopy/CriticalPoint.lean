@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.NearFixedPoint
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
@@ -79,7 +80,8 @@ The next two sections differ only in how they check the hypothesis on `A` and wh
 
 On `V`, the field that reads as `z ↦ A (z - e p)` is a smooth Liouville field of `ω`
 (`TauCeti.SymplecticForm.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub`); extended by
-`0`, it is gradient-like for `f` at `p` by hypothesis, so `p` is a critical point of `f`. Then
+`0` (`VectorField.exists_forall_eq_mpullback_and_mpullback_symm_eventuallyEq`), it is
+gradient-like for `f` at `p` by hypothesis, so `p` is a critical point of `f`. Then
 `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds` moves the
 field to it with `f` fixed, and
 `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhds` moves the
@@ -223,7 +225,8 @@ gradient-like for it near `p`
 The map `x ↦ L (e x - e p)` is a local diffeomorphism, since `z ↦ L (z - e p)` is the
 diffeomorphism `Diffeomorph.smulAdd` followed by `ContinuousLinearEquiv.toDiffeomorph`. Along it,
 the nondegenerate critical point `0` of
-`modelHandle k m a b`, of index `k` (`SymplecticGeometry.isMorse_modelHandle`,
+`modelHandle k m a b`, of index `k`
+(`SymplecticGeometry.isNondegenerateCriticalPoint_modelHandle_zero`,
 `SymplecticGeometry.manifoldMorseIndex_modelHandle`), pulls back to one at `p` of the same index
 (`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp`,
 `TauCeti.IsRegularPoint.manifoldMorseIndex_comp`).
@@ -448,7 +451,6 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_subset [T
         (∀ t, ft t '' K ⊆ Ioo (f p - ε) (f p + ε)) ∧
         ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo (f p - ε) (f p + ε) →
           ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c := by
-  classical
   have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
   have hpe : p ∈ e.source := hVe hpV
   have hε : 0 < ε := by have := hVf hpV; simp only [mem_preimage, mem_Ioo] at this; linarith
@@ -457,21 +459,16 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_subset [T
   set X' := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : V ↦ e x) Z
   obtain ⟨hX's, hX'ω⟩ := σ.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub he hVe hVσ hA
     (e p)
-  set Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ if hx : x ∈ V then X' ⟨x, hx⟩ else 0
-  have hY'X' (x : M) (hx : x ∈ V) : Y' x = X' ⟨x, hx⟩ := by
-    simp only [Y', hx, ↓reduceDIte]
-    -- The two proofs of `x ∈ V` agree by proof irrelevance.
-    rfl
-  have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
   -- `Y'` reads in `e` as `Z` near `e p`, so it is gradient-like for `f` at `p`.
-  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z :=
-    VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback he₁ hVe Z hY'X' hpV
+  obtain ⟨Y', hY'X', hY'Z⟩ :=
+    VectorField.exists_forall_eq_mpullback_and_mpullback_symm_eventuallyEq
+      (IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he) hVe Z
+  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z := hY'Z p hpV
   have hY'f : IsGradientLikeAt f Y' p := hAf Y' hY'e
   -- `p` is a critical point of `f`, a zero of `Y'`.
   have hpc : p ∈ criticalPoints 𝓘(ℝ, E) f := by
     refine hY'f.eq_zero_iff.1 ?_
     rw [hY'X' p hpV]
-    simp only [X']
     rw [VectorField.mpullback_apply]
     simp only [Z, sub_self, map_zero]
     exact map_zero _
@@ -562,9 +559,8 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
     hA ▸ ((hXs p).mdifferentiableAt (by simp)).hasFDerivAt_mpullback_symm_of_mem_maximalAtlas
       (by simp) he hpe
   -- In `e`, `p` is a nondegenerate critical point of `f ∘ e.symm`, with second derivative `B`.
-  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
+  have hp' := (isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas
     (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hpf
-  rw [e.extend_modelWithCornersSelf] at hp'
   have hBd : HasFDerivAt (fderiv ℝ (f ∘ e.symm)) B (e p) :=
     hB ▸ hp'.contDiffAt.hasFDerivAt_fderiv le_rfl
   have hBs : ∀ u v, B u v = B v u :=
@@ -889,9 +885,8 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback_eventuallyEq_apply_sub [
   -- In `e`, the second derivative of `f'` at `e p` is a Lyapunov form of `A'`.
   obtain ⟨c, hc, hcB⟩ :=
     hY'f'.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hpf' he hpe hA'
-  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
+  have hp' := (isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas
     (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hpf'
-  rw [e.extend_modelWithCornersSelf] at hp'
   -- So `X`, linear in `e` near `p`, is gradient-like for `f'` near `p`.
   have hXf' : IsGradientLikeAt f' X p :=
     isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub he hpe
@@ -1199,15 +1194,10 @@ theorem exists_isWeinsteinHomotopy_eq_modelHandle_nhds [T2Space M]
   set X' := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : V ↦ e x) Z
   obtain ⟨hX's, hX'ω⟩ := σ.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub he hVe
     (fun x hx ↦ hT _ hx.2.2) hA (e p)
-  classical
-  set Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ if hx : x ∈ V then X' ⟨x, hx⟩ else 0
-  have hY'X' (x : M) (hx : x ∈ V) : Y' x = X' ⟨x, hx⟩ := by
-    simp only [Y', hx, ↓reduceDIte]
-    -- The two proofs of `x ∈ V` agree by proof irrelevance.
-    rfl
-  have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
-  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z :=
-    VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback he₁ hVe Z hY'X' hpV
+  obtain ⟨Y', hY'X', hY'Z⟩ :=
+    VectorField.exists_forall_eq_mpullback_and_mpullback_symm_eventuallyEq
+      (IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he) hVe Z
+  have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z := hY'Z p hpV
   -- The model function `f p + modelHandle k m a b (L (e x - e p))`, as `g ∘ ψ`.
   set ψ : M → EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) := fun x ↦ L (e x - e p)
   set g : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ :=
@@ -1235,15 +1225,12 @@ theorem exists_isWeinsteinHomotopy_eq_modelHandle_nhds [T2Space M]
   have hψ : IsLocalDiffeomorphAt 𝓘(ℝ, E)
       𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (⊤ : ℕ∞) ψ p :=
     (e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hpe).comp (hg := hτ (e p))
-  have hmh0 : IsNondegenerateCriticalPoint (modelHandle k m a b) 0 :=
-    isManifoldNondegenerateCriticalPoint_modelSpace_iff.1
-      ((isMorse_modelHandle ha hb).isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
-        (by rw [criticalPoints_modelHandle ha hb]; rfl))
   have hg : IsManifoldNondegenerateCriticalPoint
       𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) g (ψ p) := by
     rw [hψp, isManifoldNondegenerateCriticalPoint_modelSpace_iff,
       show g = fun z ↦ modelHandle k m a b z + f p from funext fun z ↦ add_comm _ _]
-    exact (isNondegenerateCriticalPoint_add_const_iff _).2 hmh0
+    exact (isNondegenerateCriticalPoint_add_const_iff _).2
+      (isNondegenerateCriticalPoint_modelHandle_zero ha hb)
   have hpf' := hψ.isManifoldNondegenerateCriticalPoint_comp (by simp) hg
   have hk' : manifoldMorseIndex 𝓘(ℝ, E) (g ∘ ψ) p = manifoldMorseIndex 𝓘(ℝ, E) f p := by
     rw [(hψ.isRegularPoint (by simp)).manifoldMorseIndex_comp

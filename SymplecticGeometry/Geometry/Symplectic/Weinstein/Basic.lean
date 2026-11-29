@@ -253,8 +253,7 @@ theorem pullback (hW : IsWeinsteinStructure ω X f) {M' : Type*} [TopologicalSpa
     (Φ.isLocalDiffeomorph.isSymplectic_mpullback_iff Φ.surjective).2 hW.isSymplectic
   have hX : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞)
       (T% (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Φ X)) :=
-    hW.contMDiff_field.mpullback_vectorField Φ.contMDiff
-      (fun _ ↦ Φ.isInvertible_mfderiv (by simp)) le_rfl
+    Φ.isLocalDiffeomorph.contMDiff_mpullback hW.contMDiff_field le_rfl
   have hΦX := Φ.mfderiv_apply_mpullback (by simp) X
   refine ⟨hsymp, hX, ?_, ?_, hW.isProperMap.comp Φ.toHomeomorph.isProperMap, ?_,
     hW.isGeneralizedMorse.comp_diffeomorph Φ,
