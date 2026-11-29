@@ -11,7 +11,7 @@ public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Mul
-import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
@@ -56,7 +56,8 @@ inverse, `TauCeti.norm_conjWirtingerDeriv_inv_le` bounds `\bar∂(h⁻¹)` by `�
   sums of products of the three families, of constants and of coordinates, and a private
   predicate closed under sums and products bounds them, as `exists_norm_quotientDelJetMap_le`
   bounds their values; Tau Ceti's `TauCeti.conjWirtingerDeriv_fun_mul` is the Leibniz rule for
-  `\bar∂`. The bounds of `Wirtinger/Coordinates.lean` then pass from the entries to the map.
+  `\bar∂`. `EuclideanSpace.norm_fderiv_clm_prod_apply_le` and
+  `EuclideanSpace.norm_conjWirtingerDeriv_clm_prod_le` then pass from the entries to the map.
   The derivative is bounded on each vector, `‖Df(z) v‖ ≤ C ‖v‖`: instance search finds no norm
   on the real-linear maps into the complex-linear maps into
   `EuclideanSpace ℂ σ × (EuclideanSpace ℂ σ →L[ℂ] EuclideanSpace ℂ σ)`.
@@ -312,10 +313,8 @@ private theorem coord (hε : 0 ≤ ε) (j : σ) :
   have hL := hF.differentiableAt
   refine ⟨hL.restrictScalars ℝ, (PiLp.norm_apply_le z j).trans (mem_ball_zero_iff.1 hz).le,
     ?_, by rw [hL.conjWirtingerDeriv_eq_zero, norm_zero]; positivity⟩
-  rw [hL.fderiv_restrictScalars ℝ, ContinuousLinearMap.norm_restrictScalars]
-  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ ?_
-  rw [hF.fderiv, one_mul]
-  simpa using PiLp.norm_apply_le v j
+  rw [hL.fderiv_restrictScalars ℝ, ContinuousLinearMap.norm_restrictScalars, hF.fderiv]
+  exact PiLp.norm_proj_le j
 
 private theorem add (hf : IsApproxHol ε a f₁) (hg : IsApproxHol ε b f₂) :
     IsApproxHol ε (a + b) fun z ↦ f₁ z + f₂ z := fun z hz ↦ by
@@ -435,69 +434,6 @@ private theorem exists_isApproxHol_quotientDelJetMap_snd (hA : 1 ≤ A) :
       | exact (norm_quadraticPerturbationMatrix_apply_le w _ _).trans (by linarith)
       | norm_num
 
-section Assembly
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-  {T : EuclideanSpace ℂ σ → EuclideanSpace ℂ ι →L[ℂ]
-    EuclideanSpace ℂ σ × (EuclideanSpace ℂ σ →L[ℂ] EuclideanSpace ℂ σ)} {x : EuclideanSpace ℂ σ}
-
-/-- A map into the operators from `EuclideanSpace ℂ ι` to pairs of a vector and an endomorphism
-of `EuclideanSpace ℂ σ`: its derivative is bounded through the derivatives of the coordinates of
-the vectors and of the matrix entries of the endomorphisms on the basis vectors. -/
-private theorem norm_fderiv_apply_le_of_entries {c : ℝ} (hc : 0 ≤ c)
-    (h₁ : ∀ k i, ‖fderiv ℝ (fun y ↦ (T y (EuclideanSpace.single k 1)).1 i) x‖ ≤ c)
-    (h₂ : ∀ k i j, ‖fderiv ℝ
-      (fun y ↦ (T y (EuclideanSpace.single k 1)).2 (EuclideanSpace.single j 1) i) x‖ ≤ c)
-    (v : EuclideanSpace ℂ σ) :
-    ‖fderiv ℝ T x v‖ ≤
-      Fintype.card ι * ((Fintype.card σ + Fintype.card σ * Fintype.card σ) * c) * ‖v‖ := by
-  have hn : (0 : ℝ) ≤ Fintype.card σ := Nat.cast_nonneg _
-  have hT := EuclideanSpace.norm_fderiv_clm_le_sum_norm_fderiv_apply_single (𝕜' := ℝ) (T := T)
-    (x := x)
-  refine ContinuousLinearMap.le_of_opNorm_le _ (hT.trans ?_) v
-  refine (Finset.sum_le_card_nsmul _ _ ((Fintype.card σ + Fintype.card σ * Fintype.card σ) * c)
-    fun k _ ↦ ?_).trans (by simp)
-  refine norm_fderiv_prodMk_le.trans (max_le ?_ ?_)
-  · refine EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply.trans ?_
-    refine (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ h₁ k i).trans ?_
-    simp only [nsmul_eq_mul, Finset.card_univ]
-    nlinarith [mul_nonneg (mul_nonneg hn hn) hc]
-  · refine EuclideanSpace.norm_fderiv_clm_le_sum_norm_fderiv_apply_single.trans ?_
-    refine (Finset.sum_le_card_nsmul _ _ (Fintype.card σ * c) fun j _ ↦ ?_).trans ?_
-    · refine EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply.trans ?_
-      refine (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ h₂ k i j).trans (le_of_eq ?_)
-      simp only [nsmul_eq_mul, Finset.card_univ]
-    simp only [nsmul_eq_mul, Finset.card_univ]
-    nlinarith [mul_nonneg hn hc]
-
-/-- The conjugate Wirtinger derivative of such a map is bounded through those of its entries. -/
-private theorem norm_conjWirtingerDeriv_le_of_entries {c : ℝ} (hc : 0 ≤ c)
-    (h₁ : ∀ k i, ‖conjWirtingerDeriv (fun y ↦ (T y (EuclideanSpace.single k 1)).1 i) x‖ ≤ c)
-    (h₂ : ∀ k i j, ‖conjWirtingerDeriv
-      (fun y ↦ (T y (EuclideanSpace.single k 1)).2 (EuclideanSpace.single j 1) i) x‖ ≤ c) :
-    ‖conjWirtingerDeriv T x‖ ≤
-      Fintype.card ι * ((Fintype.card σ + Fintype.card σ * Fintype.card σ) * c) := by
-  have hn : (0 : ℝ) ≤ Fintype.card σ := Nat.cast_nonneg _
-  refine (EuclideanSpace.norm_conjWirtingerDeriv_clm_le_sum_norm_conjWirtingerDeriv_apply_single
-    (T := T)).trans ?_
-  refine (Finset.sum_le_card_nsmul _ _ ((Fintype.card σ + Fintype.card σ * Fintype.card σ) * c)
-    fun k _ ↦ ?_).trans (by simp)
-  refine norm_conjWirtingerDeriv_prodMk_le.trans (max_le ?_ ?_)
-  · refine EuclideanSpace.norm_conjWirtingerDeriv_le_sum_norm_conjWirtingerDeriv_apply.trans ?_
-    refine (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ h₁ k i).trans ?_
-    simp only [nsmul_eq_mul, Finset.card_univ]
-    nlinarith [mul_nonneg (mul_nonneg hn hn) hc]
-  · refine EuclideanSpace.norm_conjWirtingerDeriv_clm_le_sum_norm_conjWirtingerDeriv_apply_single
-      |>.trans ?_
-    refine (Finset.sum_le_card_nsmul _ _ (Fintype.card σ * c) fun j _ ↦ ?_).trans ?_
-    · refine EuclideanSpace.norm_conjWirtingerDeriv_le_sum_norm_conjWirtingerDeriv_apply.trans ?_
-      refine (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ h₂ k i j).trans (le_of_eq ?_)
-      simp only [nsmul_eq_mul, Finset.card_univ]
-    simp only [nsmul_eq_mul, Finset.card_univ]
-    nlinarith [mul_nonneg hn hc]
-
-end Assembly
-
 /-- **Approximate holomorphy of the jet map.** For `1 ≤ A` there is a constant `C`, depending
 only on `A` and `σ`, such that the following holds for every `h` and every `0 ≤ ε`. If on the
 unit ball of `EuclideanSpace ℂ σ` the function `h` is `C³` with `3`-jet norm at most `A` and
@@ -531,10 +467,12 @@ theorem exists_norm_conjWirtingerDeriv_quotientDelJetMap_le (hA : 1 ≤ A) :
       ((differentiableAt_piLp 2).2 fun i ↦ (e₁ k i).1).prodMk
         (EuclideanSpace.differentiableAt_clm_iff.2 fun j ↦
           (differentiableAt_piLp 2).2 fun i ↦ (e₂ k i j).1),
-    norm_fderiv_apply_le_of_entries hC (fun k i ↦ (e₁ k i).2.2.1) fun k i j ↦ (e₂ k i j).2.2.1,
+    EuclideanSpace.norm_fderiv_clm_prod_apply_le hC (fun k i ↦ (e₁ k i).2.2.1)
+      fun k i j ↦ (e₂ k i j).2.2.1,
     ?_⟩
-  simpa only [mul_assoc] using norm_conjWirtingerDeriv_le_of_entries (T := quotientDelJetMap h)
-    (x := z) (mul_nonneg hC hε) (fun k i ↦ (e₁ k i).2.2.2) fun k i j ↦ (e₂ k i j).2.2.2
+  simpa only [mul_assoc] using
+    EuclideanSpace.norm_conjWirtingerDeriv_clm_prod_le (T := quotientDelJetMap h)
+      (x := z) (mul_nonneg hC hε) (fun k i ↦ (e₁ k i).2.2.2) fun k i j ↦ (e₂ k i j).2.2.2
 
 end JetMap
 
