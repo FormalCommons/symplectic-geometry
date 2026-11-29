@@ -3681,6 +3681,182 @@ sign of *Liouville structures*.
 22a, 22b and 22g build on merged files only (22a on those of part 64); 22c builds on 22a and 22b,
 22d on 22c, 22e on 22d, 22f on 22e, and 22h on 22f and 22g.
 
+#### The local step of Giroux's Lemma 14
+
+Issue 25 needs, for Lemma 14 [Giroux2017, Section B], a local estimate
+that makes the map representing $\nabla's$ in a rescaled chart
+transverse to `0` in the real sense, with a constant of the form
+$\delta/\log(1/\delta)^p$ that `exists_coloring_iteration_constants`
+accepts. This subsection fixes that estimate and its proof; the
+predicate on sections, Lemma 14 itself and its globalization stay with
+the section of issue 25 (#10134), which uses the estimate below.
+
+**The model map.** For `c : ℝ` and
+`f : EuclideanSpace ℂ σ → ℂ`, `gaussianDel c f : EuclideanSpace ℂ σ →
+EuclideanSpace ℂ σ` has components
+$z\mapsto \partial_{z_i}f(z)-c\,\bar z_i\,f(z)$
+(`wirtingerDeriv f z (EuclideanSpace.single i 1)`). If `g` is the
+Gaussian of the frame, $\nabla'(fg)/g$ is this map up to a matrix close
+to the identity near `0`; `c` is the constant of the library's
+normalization (`peakFunction`, `modelConnection`), which issue 25 reads
+off `connectionReading`, so the estimate is stated for every `c > 0`.
+Real transversality is `IsRealTransverseOn η u K`: for every `z ∈ K`
+with `‖u z‖ ≤ η` and every `v`, `η * ‖v‖ ≤ ‖fderiv ℝ u z v‖`. The
+condition is on the whole real derivative, as Lemmas 15–16 use it.
+
+**Why the complex estimates do not apply.** The real derivative of
+`gaussianDel c f` at `z` is, up to the size of `∂̄f`, the map
+$v\mapsto Q v - c\,\bar z\,(\partial f\cdot v) - c f(z)\,\bar v$ with
+`Q` the complex Hessian of `f`. Its antilinear part
+$-c f(z)\bar v$ is not small where $\nabla's$ is small, so
+`gaussianDel c f` is not approximately holomorphic. Writing $Q$ with
+its Takagi values $\sigma_i$, the real singular values near $z=0$ are
+$|\sigma_i - c|f(z)||$ and $\sigma_i + c|f(z)|$, so the degenerate
+jets form a real hypersurface. Two consequences:
+
+- Auroux's estimate (`exists_infDist_image_ge`) and the local estimates
+  of part 64 and of `Lefschetz/Transversality/Pair/Local.lean` need a
+  gap of one complex dimension. Here the parameters `w` with a
+  degenerate zero form a set of real codimension one, which no
+  approximately holomorphic function of `w` cuts out, since the zero
+  set of a nonconstant one has real codimension two. Complexifying,
+  with $\bar z$ replaced by an independent variable, removes the
+  constraint that the bad set is on the real slice and makes it all of
+  the parameter space. So the reduction that Giroux's remark suggests
+  fails at this point, and the route below does not use it.
+- A covering argument with `C²` bounds only, with no polynomial
+  structure, gives an `η` that is a power of `δ`. The recursion of
+  `exists_coloring_iteration_constants`, with `C * R ^ m` colours and
+  `R` growing like $\sqrt{\log(1/\eta)}$, does not close with such an
+  `η`.
+- A proof of Proposition 13 without quantitative transversality of
+  $\nabla's$ was not found: Lemma 15 needs that $\nabla's$ is small only
+  in balls of a fixed `g_k`-radius around its zeros, and this is the
+  content of Lemma 14.
+
+So the library follows Giroux's route, the real quantitative Sard
+theorem of Donaldson [Donaldson1996] in the real form of Mohsen
+(arXiv:1307.0837, §6), but proves it as `Avoidance.lean` proves the
+complex estimate: the bad parameters lie near the image of a rational
+map from a space of one real dimension less, that image lies in the zero
+set of a nonzero real polynomial of degree polylogarithmic in
+$1/\delta$, and a ball does not fit in a thin tube around such a zero
+set.
+
+**The perturbations.** For `w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)`, of real
+dimension $n^2+3n$ with $n$ = `card σ`, `quadraticPerturbation w z` is
+`∑ i, w (.inl i) * z i + ∑ e, w (.inr e) * Sym2.lift ⟨fun i j ↦ z i * z j, _⟩ e`:
+the linear part `b` and a symmetric matrix `A` of the quadratic part.
+On sections this is a combination
+of the peak sections at the centre times polynomials of degree at most
+two, with coefficients of norm at most `‖w‖`, as
+`affinePeakSection` is for degree one; issue 25 adds the degree-two
+terms.
+
+**The estimate.** In `Analysis/Complex/GaussianDel/Transverse.lean`:
+
+```lean
+theorem exists_isRealTransverseOn_gaussianDel_sub {c : ℝ} (hc : 0 < c) :
+    ∃ r₀ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
+      ∀ f : EuclideanSpace ℂ σ → ℂ,
+        (∀ z ∈ ball 0 1, ContDiffAt ℝ 3 f z ∧ jetNormAt ℝ 2 f z ≤ 1) →
+        (∀ z ∈ ball 0 1, ∀ j,
+          jetNormAt ℝ 2 (fun y ↦ conjWirtingerDeriv f y (EuclideanSpace.single j 1)) z ≤
+            δ / Real.log (1 / δ) ^ p) →
+        ∃ w : EuclideanSpace ℂ (σ ⊕ Sym2 σ), ‖w‖ ≤ δ ∧
+          IsRealTransverseOn (δ / Real.log (1 / δ) ^ p)
+          (gaussianDel c (fun y ↦ f y - quadraticPerturbation w y)) (closedBall 0 r₀)
+```
+
+`r₀` depends on `c` and `n` only; issue 25 covers the unit ball by balls
+of radius `r₀` and colours their centres, with a net of `SeparatedNet.lean`
+of smaller separation.
+The hypotheses are those of `exists_local_correction` with one
+derivative more, which peak sections and the sections of part 64 have.
+
+**Steps.**
+
+1. *Rational images lie on hypersurfaces.* For `N : ι → MvPolynomial σ K`
+   and `q : MvPolynomial σ K` over an infinite field, with
+   `card ι = card σ + 1` and degrees at most `d`, there is a nonzero `Q`
+   of degree at most `(card σ + 2)! * (d + 1) ^ (card σ + 1)` with
+   `Q (N x / q x) = 0` wherever `q x ≠ 0`. Proof: apply
+   `exists_mvPolynomial_ne_zero_eval_eq_zero` to the `card ι + 1`
+   polynomials `λ • N i`, `λ • q` in the variables `Option σ`, take a
+   nonzero homogeneous component (`MvPolynomial.homogeneousComponent`),
+   and set its last variable to `1`.
+2. *Tubes around real algebraic hypersurfaces.* There are `C` and `a`,
+   depending on `card ι` only, such that if the ball of radius `r` about
+   `0` in `EuclideanSpace ℝ ι` lies in the `t`-thickening of the zero set
+   of a nonzero real polynomial of degree at most `D`, then
+   `r ≤ C * D ^ a * t`: the real counterpart of
+   `MvPolynomial.measureReal_ball_mul_le_of_ball_subset_thickening`, a
+   form of Wongkew's bound [Y. Wongkew, *Volumes of tubular
+   neighbourhoods of real algebraic varieties*, Pacific J. Math. 159
+   (1993)]; see also M. Lotz, *On the volume of tubular neighborhoods of
+   real algebraic varieties*, Proc. Amer. Math. Soc. 143 (2015). Any
+   polynomial power of `D` will do. The complex proof uses the
+   subharmonicity of $\log|P|$ and does not carry over. Two routes are open: count, at real centres,
+   the complex lines of `MvPolynomial.volume_ball_le_mul_volume_setOfPred_exists_root`
+   and bound for each complex direction the real centres whose line
+   meets the complexified zero set near the real space, by the area of a
+   complex curve near a totally real plane; or a real Crofton count of
+   intersections with lines. This step gets a design issue of its own
+   (25b below), which settles the route.
+3. *Real avoidance for rational images.* From 1 and 2: there are `C` and
+   `a` such that for every `δ > 0`, all `N`, `q` as in 1 over `ℝ` with
+   degrees at most `d ≥ 1`, some `w` with `‖w‖ ≤ δ` has
+   `δ / (C * d ^ a) ≤ dist w (N x / q x)` at every `x` with `q x ≠ 0`.
+   The same holds for finitely many rational maps at once, with the
+   product of their polynomials, as `exists_infDist_iUnion_image_ge` does.
+4. *The jet and its polynomial model.* `gaussianDel c f` and its real
+   derivative are written with the jet $(f,\partial_i f,\partial_i\partial_j f)$
+   and $f$'s conjugate derivatives up to order two
+   (`Analysis/Complex/Wirtinger/`). The jet is approximately
+   holomorphic, with conjugate derivatives bounded by the second
+   hypothesis, so `exists_mvPolynomial_norm_sub_eval_le`, applied to it
+   on finitely many small polydiscs covering `closedBall 0 r₀` with
+   `d = ⌈3 log (1 / δ)⌉₊`, gives holomorphic polynomials
+   $q_0, q_i, q_{ij}$ within `ε` of it. Their real and imaginary parts
+   are real polynomials of the same degree in the real coordinates.
+   This gives polynomial maps `U` and `L` (no relation $L=DU$ is
+   needed) with `‖gaussianDel c f z - U z‖ ≤ ε` and
+   `‖fderiv ℝ (gaussianDel c f) z - L z‖ ≤ ε` there.
+5. *The bad parameters are near a rational image.* Call `w` bad at `z`
+   for `(U, L)` if `U z = W_w z` and `(L z - DW_w z) v = 0` for a unit
+   `v`, where `W_w = gaussianDel c (quadraticPerturbation w)`; both are
+   ℂ-linear in `w`. In the chart where `v₁` is a coordinate of largest
+   modulus, write `v = λ • u` with `u₁ = 1` and $\mu=\bar\lambda/\lambda$
+   on the circle, with two rational charts for `μ`. The first equation
+   gives `b` from `A` through
+   $(I - c\,\bar z z^{T})^{-1}$, which is rational with denominator
+   $1-c|z|^2$. The second is then ℂ-linear in `A` and, by Cramer's rule,
+   gives the first column of `A` from its other entries, with the
+   determinant of a matrix that is unipotent at `z = 0` as denominator;
+   `r₀` is chosen so that this determinant is at least `1 / 2` on
+   `closedBall 0 r₀`. The bad `w` are so the image of a rational map
+   from the real variables `z`, `u₂, …, uₙ`, the circle chart and the
+   entries $A_{ij}$, $2 \le i \le j$, which are $n^2+3n-1$ real variables,
+   one fewer than `w` has. If `w` is only nearly bad,
+   `‖U z - W_w z‖ ≤ 3η` and `‖(L z - DW_w z) v‖ ≤ 3η`, the same right
+   inverse moves it by at most `C * η` to a bad `w`.
+6. *The estimate.* Step 3 for the finitely many rational maps of step 5,
+   over the polydiscs and charts, gives `w` with `‖w‖ ≤ δ` at distance at
+   least `δ / (C * d ^ a)` from all of them. With
+   `η = δ / log (1 / δ) ^ p` for `p` large and `ε ≤ η`, a point `z` with
+   `‖gaussianDel c (f - quadraticPerturbation w) z‖ ≤ η` and a unit `v`
+   with `‖fderiv ℝ _ z v‖ < η` would make `w` nearly bad for `(U, L)`.
+   The constants are compared as in `exists_norm_le_max_ge_of_dbar_le`,
+   with `exists_pos_forall_mul_div_log_pow_le`.
+
+Search at the pinned versions: Mathlib and Tau Ceti have Sard's theorem
+in the qualitative form only and no volumes of tubes, quantitative
+Sard theorems or elimination bounds for real polynomials; the library
+has the complex versions used above and nothing for real polynomials.
+
+Building issues 25a–25g below. Issue 25 is blocked by 25g, besides
+issue 24.
+
 ## What the part uses
 
 - *Liouville structures* (merged): `IsStrongFilling`, `fillingContactForm`,
@@ -3820,7 +3996,14 @@ In this order; each is blocked by the ones listed. All are parts of
 | 22 | Giroux's Lemma 7 and Proposition 5 | `Complement/Liouville/` | 22h | — |
 | 23 | Giroux's Corollary 8: the disc bundle decomposition | `Complement/DiscBundle.lean` | 22 | 450 |
 | 24 | Quasiholomorphic sections | `Complement/Quasiholomorphic.lean` | AHS | 450 |
-| 25 | Derivative transversality and local estimates | `Complement/Transversality.lean` | 24 | 500 |
+| 25a | Rational images lie on hypersurfaces | `RingTheory/MvPolynomial/ImageHypersurface.lean` | — | 200 |
+| 25b | Design: tubes around real algebraic hypersurfaces | this file | — | — |
+| 25c | Tubes around real algebraic hypersurfaces | `MeasureTheory/Measure/RealAlgebraicTube.lean` | 25b | 500 |
+| 25d | Real avoidance for rational images | `Analysis/InnerProductSpace/Avoidance.lean` | 25a, 25c | 250 |
+| 25e | The Gaussian $(1,0)$-derivative, real transversality and the polynomial model | `Analysis/Complex/GaussianDel/Basic.lean` | — | 450 |
+| 25f | Nearly bad parameters lie near a rational image | `Analysis/Complex/GaussianDel/BadParameters.lean` | 25e | 450 |
+| 25g | The local step of Giroux's Lemma 14 | `Analysis/Complex/GaussianDel/Transverse.lean` | 25d, 25f | 300 |
+| 25 | Derivative transversality and local estimates | `Complement/Transversality.lean` | 24, 25g | 500 |
 | 26 | The Weinstein domain of the complement | `Complement/Weinstein.lean` | 6, 22, 25 | 500 |
 | 27 | The Stein structure of the complement | `Complement/Stein.lean` | 21, 26 | 450 |
 | 28 | Giroux's theorem; second milestone | `Complement/Basic.lean` | 27 | 300 |
