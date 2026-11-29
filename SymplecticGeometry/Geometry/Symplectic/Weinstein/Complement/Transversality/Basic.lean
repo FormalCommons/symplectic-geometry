@@ -14,7 +14,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 
@@ -367,17 +367,13 @@ theorem eventually_mem_ball_and_norm_chartPushforward_sub_lt_one (hρ₀ : 0 < �
   rw [div_lt_one (by linarith)]
   nlinarith [norm_nonneg z]
 
-/-- **The reading of `∂ s` at the centre.** Let the metric of `M` be `g(u, w) = σ(u, J w)`,
-`k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. If the reading of `s` in the chart centred at `x` is
-differentiable at `0`, the norm of the reading of `∂ s` at `0` is `(2π k)^(-1/2)` times the
-operator norm of the `(1,0)`-part `J.oneZeroPart` of `D_k s` at `x`. -/
-theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    [∀ y, Nonempty (P y)]
-    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
-    {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
-    ‖D.delReading k x s 0‖ =
-      (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.oneZeroPart (powerConnection α k s x)‖ := by
+/-- **The reading of `∂ s` at the centre as an operator norm.** For `k₀ ≤ k`, the norm of the
+reading of `∂ s` in the chart centred at `x`, at `0`, is the operator norm of the model `∂` for
+`J₀` (`SymplecticGeometry.modelDel`) of the reading of `s` at `0`: at `0` the structure pushed
+forward by the chart is `J₀`, for which the model `∂` is complex linear. -/
+theorem norm_delReading_zero_eq_norm_modelDel {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    (s : Π y, PowerBundle P k y) :
+    ‖D.delReading k x s 0‖ = ‖modelDel (D.reading k x s) 0‖ := by
   have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 =
       LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
     ContinuousLinearMap.ext (D.chartPushforward_zero hk x)
@@ -391,8 +387,22 @@ theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   rw [← modelDelWith_def
       (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap),
     ← modelDel_def, LinearMap.coe_toContinuousLinearMap] at hJ₀
+  rw [hdel]
+  exact (norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single hJ₀).symm
+
+/-- **The reading of `∂ s` at the centre.** Let the metric of `M` be `g(u, w) = σ(u, J w)`,
+`k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. If the reading of `s` in the chart centred at `x` is
+differentiable at `0`, the norm of the reading of `∂ s` at `0` is `(2π k)^(-1/2)` times the
+operator norm of the `(1,0)`-part `J.oneZeroPart` of `D_k s` at `x`. -/
+theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [∀ y, Nonempty (P y)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
+    {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
+    ‖D.delReading k x s 0‖ =
+      (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.oneZeroPart (powerConnection α k s x)‖ := by
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs,
-    norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single hJ₀, hdel]
+    D.norm_delReading_zero_eq_norm_modelDel hk]
 
 /-! ### The transversality quantity of `∂ s` -/
 

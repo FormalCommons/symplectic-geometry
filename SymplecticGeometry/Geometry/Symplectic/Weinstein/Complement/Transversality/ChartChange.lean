@@ -57,7 +57,7 @@ coordinates of `TauCeti.complexToRealEuclideanIsometry ι`
   covariance above for the transition `τ'` back to the chart at `y`, which sends `z` to `0`, gives
   `(e ℓ (dτ'_z e_i))ᵢ` with `‖e‖ = 1` and `ℓ` the model `∂` at the centre, which is complex
   linear for `J₀`, so that `‖ℓ‖` is the norm of the reading at `0`
-  (`SymplecticGeometry.RescaledUnitaryCharts.norm_delReading_zero_eq_norm_modelDelWith`); and
+  (`SymplecticGeometry.RescaledUnitaryCharts.norm_delReading_zero_eq_norm_modelDel`); and
   `‖dτ'_z‖ ≤ √2` on a comparison radius.
 
 ## References
@@ -233,24 +233,6 @@ theorem delReading_eventuallyEq_frameChange_smul_comp (hα : IsCircleConnectionF
       ).continuousAt.tendsto.eventually hs)).mono fun _ ⟨hw', hs'⟩ ↦
     D.delReading_eq_frameChange_smul_comp hα hk hw' hs'
 
-/-- **The reading of `∂ s` at the centre as an operator norm.** For `k ≥ k₀`, the norm of the
-reading of `∂ s` in the chart centred at `x`, at `0`, is the operator norm of the model `∂`, for
-`J` pushed forward by that chart, of the reading of `s` at `0`. At `0` the pushed-forward
-structure is `J₀`, for which the model `∂` is complex linear. -/
-theorem norm_delReading_zero_eq_norm_modelDelWith {k : ℕ} (hk : k₀ ≤ k) (x : M)
-    (s : Π y, PowerBundle P k y) :
-    ‖D.delReading k x s 0‖ =
-      ‖modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
-        (D.reading k x s) 0‖ := by
-  have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 =
-      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
-    ContinuousLinearMap.ext (D.chartPushforward_zero hk x)
-  have h := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
-    (stdComplexStructure ι).toContinuousLinearMap_mul_self (modelConnection (D.reading k x s) 0)
-  rw [LinearMap.coe_toContinuousLinearMap] at h
-  rw [delReading_def, modelDelWith_def, hJ]
-  exact (norm_eq_norm_toLp_apply_complexToRealEuclideanIsometry_single h).symm
-
 /-- **The reading of `∂ s` at `z` is bounded by its reading at the centre `y`.** Let `α` be a
 connection form, `k ≥ k₀`, `ρ₁ ≤ ρ₀` a comparison radius for the chart centred at `x`
 (`IsComparisonRadius`), `z` a point of the ball of radius `ρ₁ * √k` and
@@ -280,8 +262,15 @@ theorem norm_delReading_le_mul_norm_delReading_chart_symm_zero (hα : IsCircleCo
   have h := D.delReading_eq_frameChange_smul_comp hα hk
     (D.mem_chartTransitionDomain_chart_symm hk x hz₀) hsy
   rw [D.chartTransition_chart_symm_apply_self hk] at h
-  set ℓ := modelDelWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
-    (D.reading k y s) 0
+  -- At the centre of the chart at `y` the pushed-forward structure is `J₀`.
+  have hJ : J.chartPushforward (D.chart k y).toOpenPartialHomeomorph 0 =
+      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
+    ContinuousLinearMap.ext (D.chartPushforward_zero hk y)
+  rw [modelDelWith_def, hJ,
+    ← modelDelWith_def
+      (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap),
+    ← modelDel_def] at h
+  set ℓ := modelDel (D.reading k y s) 0
   set T := fderiv ℝ (D.chartTransition k y x) z
   have hdel : D.delReading k x s z = D.frameChange k y x z • stdFrameCoords ι (ℓ ∘L T) := by
     rw [h]
@@ -289,7 +278,7 @@ theorem norm_delReading_le_mul_norm_delReading_chart_symm_zero (hα : IsCircleCo
     rw [PiLp.toLp_apply, PiLp.smul_apply, stdFrameCoords_apply_apply, smul_eq_mul,
       ContinuousLinearMap.comp_apply]
   rw [hdel, norm_smul, D.norm_frameChange, one_mul,
-    D.norm_delReading_zero_eq_norm_modelDelWith hk]
+    D.norm_delReading_zero_eq_norm_modelDel hk]
   calc ‖stdFrameCoords ι (ℓ ∘L T)‖ ≤ √(Fintype.card ι) * ‖ℓ ∘L T‖ :=
         (stdFrameCoords ι).le_of_opNorm_le (norm_stdFrameCoords_le ι) _
     _ ≤ √(Fintype.card ι) * (‖ℓ‖ * √2) := by
