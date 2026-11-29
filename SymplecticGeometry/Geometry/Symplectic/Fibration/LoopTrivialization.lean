@@ -55,9 +55,9 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
   coordinate changes preserve `σ`, a loop inside one base set is trivialized by that chart;
   `IsSymplecticTrivializationAlong.coe_diffeomorph_eq_coordChange`: read in another chart, the
   slices of such a trivialization are coordinate changes.
-* `contMDiff_periodic_range_subset_baseSet_comp_add_mul`: a segment of a curve inside one base set,
-  run forth and back by `t ↦ γ (a + (c - a) * h t)`, is a smooth loop inside that base set;
-  `TauCeti.IsEhresmannConnection.parallelTransportIn_comp_add_mul_half`: transport along it up
+* `ContMDiff.contMDiff_periodic_range_subset_comp_add_mul`: a segment of a curve inside a set,
+  run forth and back by `t ↦ γ (a + (c - a) * h t)`, is a smooth loop inside that set; by
+  `TauCeti.IsEhresmannConnection.parallelTransportIn_comp_add_mul_half`, transport along it up
   to time `1 / 2` is transport along the segment.
 * `IsSymplecticTrivializationAlong.apply_transportBack_symm`,
   `IsSymplecticTrivializationAlong.apply_transportDiffeotopy`: the inverses of the transports
@@ -98,6 +98,28 @@ public noncomputable section
 
 open Set Function
 open scoped Manifold ContDiff
+
+/-- **Segments as loops.** Let `γ` be a `C^n` curve that maps `[[a, c]]` into a set `s`, and `h`
+a `C^n` `1`-periodic function with values in `[0, 1]`. Then the loop `t ↦ γ (a + (c - a) * h t)`
+is `C^n` and `1`-periodic, and its range lies in `s`. Transport along it from `0` to `1 / 2` is
+transport along `γ` from `a` to `c` when `h 0 = 0` and `h (1 / 2) = 1`
+(`TauCeti.IsEhresmannConnection.parallelTransportIn_comp_add_mul_half`). -/
+theorem ContMDiff.contMDiff_periodic_range_subset_comp_add_mul {EB : Type*}
+    [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*} [TopologicalSpace HB]
+    {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+    {n : ℕ∞ω} {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB n γ) {h : ℝ → ℝ} (hh : ContDiff ℝ n h)
+    (hhp : Periodic h 1) (hh01 : ∀ t, h t ∈ Icc (0 : ℝ) 1) {a c : ℝ} {s : Set B}
+    (hγs : γ '' uIcc a c ⊆ s) :
+    ContMDiff 𝓘(ℝ, ℝ) IB n (fun t ↦ γ (a + (c - a) * h t)) ∧
+      Periodic (fun t ↦ γ (a + (c - a) * h t)) 1 ∧ range (fun t ↦ γ (a + (c - a) * h t)) ⊆ s := by
+  refine ⟨hγ.comp (contMDiff_iff_contDiff.2 (contDiff_const.add (contDiff_const.mul hh))),
+    fun t ↦ by simp only [hhp t], ?_⟩
+  rintro _ ⟨t, rfl⟩
+  refine hγs (mem_image_of_mem γ ?_)
+  obtain ⟨h0, h1⟩ := hh01 t
+  rcases le_total a c with hac | hac
+  · exact mem_uIcc_of_le (by nlinarith) (by nlinarith)
+  · exact mem_uIcc_of_ge (by nlinarith) (by nlinarith)
 
 namespace TauCeti
 
@@ -292,35 +314,12 @@ theorem HasStructureGroup.isSymplecticTrivializationAlong_trivAt {σ : SmoothTwo
     (hγp : Periodic γ 1) {b : B} (hγb : range γ ⊆ (A.trivAt b).baseSet) :
     A.IsSymplecticTrivializationAlong IM σ γ
       fun p ↦ (A.trivAt b).toOpenPartialHomeomorph.symm (γ p.1, p.2) where
-  contMDiff := (hA.contMDiffOn_trivAt_symm b).comp_contMDiff
-    ((hγ.comp contMDiff_fst).prodMk contMDiff_snd) fun p ↦
-      (A.trivAt b).mem_target.2 (hγb (mem_range_self p.1))
+  contMDiff := (A.trivAt b).contMDiff_symm_comp_prodMap (hA.contMDiffOn_trivAt_symm b) hγ hγb
   periodic t v := by rw [hγp t]
   proj_apply t v := (A.trivAt b).proj_symm_apply' (hγb (mem_range_self t))
   mem_diffeomorphStabilizer t b' hb' := by
     obtain ⟨φ, hφ, hφe⟩ := hasStructureGroup_iff.1 hS b b' (γ t) (hγb (mem_range_self t)) hb'
     exact ⟨φ, hφ, fun v ↦ by rw [hφe, Bundle.Trivialization.coordChange]⟩
-
-/-- **Segments as loops.** Let `γ` be a smooth curve that maps `[[a, c]]` into the base set of a
-chart `A.trivAt b`, and `h` a smooth `1`-periodic function with values in `[0, 1]`. Then the loop
-`t ↦ γ (a + (c - a) * h t)` is smooth and `1`-periodic, and its range lies in that base set. So
-the chart gives a symplectic trivialization along it when `A` is smooth with coordinate changes
-preserving `σ` (`HasStructureGroup.isSymplecticTrivializationAlong_trivAt`). -/
-theorem contMDiff_periodic_range_subset_baseSet_comp_add_mul {γ : ℝ → B}
-    (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) {h : ℝ → ℝ} (hh : ContDiff ℝ ∞ h) (hhp : Periodic h 1)
-    (hh01 : ∀ t, h t ∈ Icc (0 : ℝ) 1) {a c : ℝ} {b : B}
-    (hγb : γ '' uIcc a c ⊆ (A.trivAt b).baseSet) :
-    ContMDiff 𝓘(ℝ, ℝ) IB ∞ (fun t ↦ γ (a + (c - a) * h t)) ∧
-      Periodic (fun t ↦ γ (a + (c - a) * h t)) 1 ∧
-      range (fun t ↦ γ (a + (c - a) * h t)) ⊆ (A.trivAt b).baseSet := by
-  refine ⟨hγ.comp (contMDiff_iff_contDiff.2 (contDiff_const.add (contDiff_const.mul hh))),
-    fun t ↦ by simp only [hhp t], ?_⟩
-  rintro _ ⟨t, rfl⟩
-  refine hγb (mem_image_of_mem γ ?_)
-  obtain ⟨h0, h1⟩ := hh01 t
-  rcases le_total a c with hac | hac
-  · exact mem_uIcc_of_le (by nlinarith) (by nlinarith)
-  · exact mem_uIcc_of_ge (by nlinarith) (by nlinarith)
 
 section Transport
 
@@ -602,21 +601,6 @@ theorem IsSymplectic.parallelTransportInDiffeomorph_mem_isotopyStabilizer
         hb (hγp.eq ▸ hb) ∈ SmoothForm.isotopyStabilizer σ :=
   (hL γ hγ hγp).choose_spec.parallelTransportInDiffeomorph_mem_isotopyStabilizer hD hfp hA hγ h
     hγp hb
-
-/-- **Transport along a segment, as transport along a loop.** Let `h` be a `C²` function with
-`h 0 = 0` and `h (1 / 2) = 1`. Transport from `0` to `1 / 2` along `t ↦ γ (a + (c - a) * h t)`,
-read in two trivializations, is transport along `γ` from `a` to `c`, read in the same
-trivializations. For a `1`-periodic `h` with values in `[0, 1]` that curve is a loop
-(`TauCeti.MapFiber.Atlas.contMDiff_periodic_range_subset_baseSet_comp_add_mul`). -/
-theorem parallelTransportIn_comp_add_mul_half (hD : IsEhresmannConnection IM IB ∞ proj D)
-    (hf : ContMDiff IM IB ∞ proj) (hfp : IsProperMap proj) {γ : ℝ → B}
-    (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) {h : ℝ → ℝ} (hh : ContDiff ℝ 2 h) (h₀ : h 0 = 0)
-    (h₁ : h (1 / 2) = 1) (a c : ℝ) (e e' : Bundle.Trivialization F proj) :
-    hD.parallelTransportIn e e' (fun t ↦ γ (a + (c - a) * h t)) 0 (1 / 2) =
-      hD.parallelTransportIn e e' γ a c := by
-  have := hD.parallelTransportIn_comp le_top (hf.of_le (by simp)) hfp (hγ.of_le (by simp))
-    (φ := fun t ↦ a + (c - a) * h t) (contDiff_const.add (contDiff_const.mul hh)) e e' 0 (1 / 2)
-  rwa [comp_def, h₀, h₁, mul_zero, add_zero, mul_one, add_sub_cancel] at this
 
 end IsEhresmannConnection
 
