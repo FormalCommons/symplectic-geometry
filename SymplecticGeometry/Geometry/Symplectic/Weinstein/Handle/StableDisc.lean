@@ -27,6 +27,7 @@ import SymplecticGeometry.Analysis.ODE.LyapunovPerron.ParameterDerivative
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Graph
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Analysis.ODE.ExponentialDichotomy
 import Mathlib.Analysis.ODE.Transform
 import TauCeti.Geometry.Symplectic.Liouville.Scaling
@@ -964,13 +965,7 @@ theorem exists_forall_flow_strictAntiOn
     rw [hwζ, hPw]
     have := mul_pos (half_pos hc) (pow_pos (norm_pos_iff.2 hζ0) 2)
     linarith
-  refine ⟨hderiv, strictAntiOn_of_deriv_neg (convex_Ici 0) (fun t ht ↦ ?_) fun t ht ↦ ?_⟩
-  · obtain ⟨d, -, hd⟩ := hderiv t ht
-    exact hd.continuousAt.continuousWithinAt
-  · rw [interior_Ici] at ht
-    obtain ⟨d, hd0, hd⟩ := hderiv t (le_of_lt ht)
-    rw [hd.deriv]
-    exact hd0
+  exact ⟨hderiv, .of_forall_hasDerivAt_neg (convex_Ici 0) hderiv⟩
 
 end LocalStableDisc
 
