@@ -182,16 +182,14 @@ theorem delReading_add {k : ℕ} {x : M} {s t : Π y, PowerBundle P k y} {z : St
     D.delReading k x (s + t) z = D.delReading k x s z + D.delReading k x t z := by
   ext i
   simp only [delReading_def, Function.comp_apply, stdFrameCoords_apply_apply, reading_add,
-    modelDelWith_add hs ht, add_apply,
-    PiLp.add_apply]
+    modelDelWith_add hs ht, add_apply, PiLp.add_apply]
 
 @[simp]
 theorem delReading_smul (k : ℕ) (x : M) (c : ℂ) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
     D.delReading k x (c • s) z = c • D.delReading k x s z := by
   ext i
   simp only [delReading_def, Function.comp_apply, stdFrameCoords_apply_apply, reading_smul,
-    modelDelWith_smul, smul_apply,
-    PiLp.smul_apply]
+    modelDelWith_smul, smul_apply, PiLp.smul_apply]
 
 @[simp]
 theorem delReading_neg (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
