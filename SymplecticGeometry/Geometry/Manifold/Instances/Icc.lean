@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.VectorField.Prod
 public import TauCeti.Geometry.Manifold.Instances.Icc
 import Mathlib.Analysis.Calculus.Deriv.AffineMap
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.Riemannian.Interval.Basic
 
@@ -191,8 +192,7 @@ theorem MDifferentiableAt.mfderiv_comp_swap_subtypeVal_Icc_vecCons {E' H' : Type
     exact h
   · have h := hf.mfderiv_comp_swap_subtypeVal_Icc (z := (p, s)) (w j) 0
     rw [zero_smul] at h
-    -- `f` is `Function.uncurry (Function.curry f)` by definition.
-    exact h.trans (hf.mfderiv_uncurry_apply_zero_mk (f := Function.curry f) (w j))
+    exact h.trans (hf.mfderiv_apply_zero_mk (w j))
 
 end ProdMapManifold
 
@@ -300,10 +300,10 @@ theorem mfderiv_apply_zero_one_of_eq_add_smul_Icc {E H M F : Type*} [NormedAddCo
   -- composed with the inclusion of the interval.
   have hd : HasFDerivAt (fun r : ℝ ↦ a + r • v) ((1 : ℝ →L[ℝ] ℝ).smulRight v) (t : ℝ) :=
     ((hasFDerivAt_id (t : ℝ)).smul_const v).const_add a
-  have hslice : Function.curry Φ p = (fun r : ℝ ↦ a + r • v) ∘ Subtype.val := funext h
+  have hslice : (fun s ↦ Φ (p, s)) = (fun r : ℝ ↦ a + r • v) ∘ Subtype.val := funext h
   have H := hd.hasMFDerivAt.comp t (mdifferentiableAt_subtypeVal_Icc t).hasMFDerivAt
   rw [← hslice] at H
-  refine (hΦ.mfderiv_uncurry_apply_zero_mk (f := Function.curry Φ) 1).trans ?_
+  refine (hΦ.mfderiv_apply_zero_mk 1).trans ?_
   rw [H.mfderiv]
   -- The tangent spaces of `ℝ` are `ℝ` only up to unfolding `TangentSpace`, so `comp_apply` and
   -- `smulRight_apply` do not rewrite here; both hold by definition.

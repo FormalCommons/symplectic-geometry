@@ -19,7 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Liouville
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.ZeroSection
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 
 /-!
 # Cotangent lifts of local flows
@@ -361,9 +361,8 @@ theorem flowOf_eq_liftFlow_of_isHamiltonianVectorField {t : ℝ} {z : CotangentB
     obtain ⟨v, rfl⟩ := Bundle.mfderiv_proj_surjective z u
     have h := congrArg (fun α ↦ α ![v]) hpres
     simp only [mpullback_apply_one, liouvilleForm_apply, Matrix.cons_val_zero] at h
-    rw [← mfderiv_comp_apply z (hπ _) hΦ, hev.mfderiv_eq, ContinuousLinearMap.comp_apply,
+    rwa [← mfderiv_comp_apply z (hπ _) hΦ, hev.mfderiv_apply_eq,
       mfderiv_comp_apply z hφ (hπ z)] at h
-    rwa [ContinuousLinearEquiv.coe_coe, tangentSpaceCast_apply] at h
   refine CotangentBundle.ext (hev.self_of_nhds) fun w ↦ ?_
   exact (congrArg (flowOf X t z).snd (mfderiv_flowOf_apply_mfderiv_flowOf_neg hY1 htY w)).symm.trans
     (hkey _)

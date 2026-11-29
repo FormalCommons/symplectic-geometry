@@ -13,13 +13,13 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Geometry.Manifold.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
-import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LeftInverse
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 import TauCeti.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Basic
 
@@ -323,9 +323,7 @@ theorem mfderiv_zeroSectionTangentEquiv_symm_inl {f : TotalSpace F V → M} {g :
     mfderiv (IB.prod 𝓘(𝕜, F)) IM f (zeroSection F V b)
         ((zeroSectionTangentEquiv (I := IB) b).symm (u, 0)) = mfderiv IB IM g b u := by
   rw [zeroSectionTangentEquiv_symm_inl,
-    ← mfderiv_comp_apply b hf (mdifferentiableAt_zeroSection 𝕜 V), hfg.mfderiv_eq,
-    ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe]
-  exact eq_of_heq (heq_tangentSpaceCast hfg.eq_of_nhds.symm _)
+    ← mfderiv_comp_apply b hf (mdifferentiableAt_zeroSection 𝕜 V), hfg.mfderiv_apply_eq]
 
 /-- Let `f` be a map on the total space, differentiable at the zero vector `0_b`. Then the
 differential of `f` at `0_b` sends the vertical vector `(0, v)` of the splitting
