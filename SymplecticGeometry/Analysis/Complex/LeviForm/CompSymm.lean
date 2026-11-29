@@ -142,7 +142,6 @@ theorem le_re_leviForm_comp_symm (K : ℝ) :
       _ = K * (2 * ‖B v‖) := by simp [norm_smul]
       _ ≤ K * (2 * (‖B‖ * n)) := by gcongr; exact B.le_opNorm v
   have hH : 0 ≤ ‖U₂‖ := U₂.opNorm_nonneg
-  have hG : 0 ≤ ‖U₁‖ := U₁.opNorm_nonneg
   have hn : 0 ≤ n := norm_nonneg _
   have hKn : 0 ≤ K * K * n + n := add_nonneg (mul_nonneg (mul_nonneg hK hK) hn) hn
   -- The term with the second derivative of `u`.
@@ -161,8 +160,8 @@ theorem le_re_leviForm_comp_symm (K : ℝ) :
   have hT₂ : |U₁ (D (E₂ v v + E₂ w w))| ≤
       ‖U₁‖ * (K * (4 * d * n ^ 2 + K * (K * K * n + n) * (K * (2 * (‖B‖ * n))))) := by
     rw [← Real.norm_eq_abs]
-    refine (U₁.le_opNorm _).trans (mul_le_mul_of_nonneg_left ?_ hG)
-    refine (D.le_of_opNorm_le hK₂ _).trans (mul_le_mul_of_nonneg_left ?_ hK)
+    refine U₁.le_opNorm_of_le ?_
+    refine D.le_of_opNorm_le_of_le hK₂ ?_
     have h : E₂ v v + E₂ w w = (E₂ v v + E₂ (I • v) (I • v)) + (E₂ w w - E₂ (I • v) (I • v)) := by
       abel
     rw [h]

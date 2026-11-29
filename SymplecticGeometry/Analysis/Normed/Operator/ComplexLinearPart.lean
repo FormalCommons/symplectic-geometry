@@ -78,6 +78,10 @@ as real-linear maps, the two parts for `Complex.smulIEquiv W` are Tau Ceti's alg
 vanishes on the maps of the other kind for that structure
 (`TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero`,
 `TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_smulIEquiv_eq_zero`).
+With this `J'`, both parts have closed formulas: `½ (F - i • F ∘L J)` for the linear one and
+`½ (F + i • F ∘L J)` for the antilinear one
+(`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_eq`,
+`TauCeti.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq`).
 For multiplication by `i` on complex normed spaces,
 `TauCeti.complexAntilinearPartContinuousLinearMap` is Tau Ceti's
 `ContinuousLinearMap.complexAntilinearPartL`
@@ -417,7 +421,7 @@ theorem norm_complexLinearPartContinuousLinearMap_le {J : V →L[ℝ] V} {J' : W
   rw [complexLinearPartContinuousLinearMap_apply_apply, complexLinearPart_apply, sub_eq_add_neg]
   refine norm_two_inv_smul_add_le (F.le_opNorm v) ?_
   rw [norm_neg]
-  exact (hJ' _).trans ((F.le_opNorm _).trans (by gcongr; exact hJ v))
+  exact (hJ' _).trans (F.le_opNorm_of_le (hJ v))
 
 /-- The value at `F` of `TauCeti.complexLinearPartContinuousLinearMap J J'` is complex linear for
 `J` and `J'`, when both square to `-1`. -/
@@ -591,6 +595,24 @@ theorem isComplexAntilinear_ofComplexModule_complexAntilinearPartContinuousLinea
   rw [← Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
   exact isComplexAntilinear_complexAntilinearPartContinuousLinearMap hJ
     (Complex.smulIEquiv_comp_smulIEquiv W) F
+
+/-- For multiplication by `i` on a complex normed space `W`, the continuous complex-linear
+part of `F` for `J` is `½ (F - i • F ∘L J)`. -/
+theorem complexLinearPartContinuousLinearMap_smulIEquiv_eq (J : V →L[ℝ] V)
+    (F : V →L[ℝ] W) :
+    complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F =
+      (2⁻¹ : ℝ) • (F - Complex.I • F ∘L J) := by
+  ext v
+  simp [complexLinearPart_apply, Complex.smulIEquiv_apply]
+
+/-- For multiplication by `i` on a complex normed space `W`, the continuous complex-antilinear
+part of `F` for `J` is `½ (F + i • F ∘L J)`. -/
+theorem complexAntilinearPartContinuousLinearMap_smulIEquiv_eq (J : V →L[ℝ] V)
+    (F : V →L[ℝ] W) :
+    complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F =
+      (2⁻¹ : ℝ) • (F + Complex.I • F ∘L J) := by
+  ext v
+  simp [complexAntilinearPart_apply, Complex.smulIEquiv_apply]
 
 end SmulI
 

@@ -18,7 +18,6 @@ import SymplecticGeometry.Analysis.Calculus.BumpFunction.Radial
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.FiberwiseGluing
 import SymplecticGeometry.Geometry.Diffeomorphism.SmoothFamily
 import SymplecticGeometry.Geometry.Manifold.Instances.AddCircle
-import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 
 /-!
 # Bundles with homotopic clutching maps are isomorphic
@@ -387,10 +386,9 @@ range of `φ`, then its angle `φ.angle` in `AddCircle 1`, which `AddCircle.toCi
 theorem contMDiffOn_angle (φ : CoordinateDisc o)
     (hφ : ContMDiffOn I 𝓘(ℝ, ℂ) n φ.coord (range φ)) :
     ContMDiffOn I 𝓘(ℝ) n φ.angle {x ∈ range φ | φ.coord x ≠ 0} := by
-  have h := (AddCircle.diffeomorphCircle (1 : ℝ) n).symm.contMDiff.comp_contMDiffOn
-    ((Circle.contMDiffOn_exp_arg (n := n)).comp (hφ.mono (sep_subset _ _)) fun _ hx ↦ hx.2)
-  exact h.congr fun x _ ↦ by
-    simp only [Function.comp_apply, AddCircle.coe_diffeomorphCircle_symm, angle_def, phase_def]
+  refine ((AddCircle.diffeomorphCircle (1 : ℝ) n).symm.contMDiff.comp_contMDiffOn
+    (φ.contMDiffOn_phase hφ)).congr fun x _ ↦ ?_
+  rw [Function.comp_apply, AddCircle.coe_diffeomorphCircle_symm, angle_def]
 
 end CoordinateDisc
 
