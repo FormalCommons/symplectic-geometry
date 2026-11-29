@@ -36,7 +36,9 @@ which it is used.
   the predicate passes to smaller sets and to smaller constants.
 * `SymplecticGeometry.IsRealTransverseOn.of_forall_lt_norm`: it holds when `u` has no
   `η`-small value on `K`; `SymplecticGeometry.IsRealTransverseOn.of_forall_le_norm_fderiv`:
-  it holds when the derivative is bounded below by `η` on all of `K`.
+  it holds when the derivative is bounded below by `η` on all of `K`;
+  `SymplecticGeometry.IsRealTransverseOn.of_forall_norm_eq_one`: it suffices to bound it on unit
+  vectors.
 * `ContinuousLinearMap.isRealTransverseOn`: a continuous linear map that is bounded below by
   `η` satisfies it on every set.
 
@@ -87,6 +89,18 @@ theorem IsRealTransverseOn.of_le (h : IsRealTransverseOn η u K) (hη : η' ≤ 
 theorem IsRealTransverseOn.of_forall_le_norm_fderiv
     (h : ∀ z ∈ K, ∀ v, η * ‖v‖ ≤ ‖fderiv ℝ u z v‖) : IsRealTransverseOn η u K :=
   fun z hz _ ↦ h z hz
+
+/-- The predicate holds when, at the `η`-small points of `K`, the derivative is at least `η` on
+unit vectors. -/
+theorem IsRealTransverseOn.of_forall_norm_eq_one
+    (h : ∀ z ∈ K, ‖u z‖ ≤ η → ∀ v, ‖v‖ = 1 → η ≤ ‖fderiv ℝ u z v‖) :
+    IsRealTransverseOn η u K := fun z hz hu v ↦ by
+  rcases eq_or_ne v 0 with rfl | hv
+  · simp
+  have hv0 : 0 < ‖v‖ := norm_pos_iff.2 hv
+  have := h z hz hu (‖v‖⁻¹ • v) (by rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hv0.ne'])
+  rwa [map_smul, norm_smul, norm_inv, norm_norm, le_inv_mul_iff₀ hv0,
+    mul_comm] at this
 
 /-- The predicate holds when `u` has no `η`-small value on `K`. -/
 theorem IsRealTransverseOn.of_forall_lt_norm (h : ∀ z ∈ K, η < ‖u z‖) :

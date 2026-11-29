@@ -202,25 +202,13 @@ theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
   · filter_upwards [isOpen_ball.mem_nhds (hball hz)] with y hy
     exact gaussianDel_sub c ((hf y hy).1.differentiableAt (by norm_num))
       ((differentiable_quadraticPerturbation w).restrictScalars ℝ y)
-  rw [isRealTransverseOn_iff]
-  intro z hz hzη v
-  have hz1 : z ∈ ball 0 1 := hball hz
+  refine IsRealTransverseOn.of_forall_norm_eq_one fun z hz hzη v' hv' ↦ ?_
   have hD : fderiv ℝ (gaussianDel c f - W) z = fderiv ℝ (gaussianDel c f) z - fderiv ℝ W z :=
-    fderiv_sub (hGf hz1) (hW z)
-  -- By contradiction, along a unit vector.
-  by_contra hlt'
-  replace hlt' := not_le.1 hlt'
-  have hv : v ≠ 0 := by
-    rintro rfl
-    simp at hlt'
-  set v' : EuclideanSpace ℂ σ := (‖v‖⁻¹ : ℝ) • v
-  have hv' : ‖v'‖ = 1 := norm_smul_inv_norm hv
+    fderiv_sub (hGf (hball hz)) (hW z)
+  -- By contradiction.
+  by_contra hlt
   have hDv' : ‖fderiv ℝ (gaussianDel c f) z v' - fderiv ℝ W z v'‖ < η := by
-    have hvpos : 0 < ‖v‖ := norm_pos_iff.2 hv
-    rw [hD] at hlt'
-    rw [map_smul, map_smul, ← smul_sub, norm_smul, Real.norm_eq_abs, abs_inv, abs_norm,
-      inv_mul_lt_iff₀ hvpos, mul_comm]
-    simpa using hlt'
+    simpa [hD] using not_le.1 hlt
   -- The polydisc of `z` and the model there.
   obtain ⟨a', ha', hza⟩ := hcov z hz
   set A : T := ⟨a', ha'⟩
