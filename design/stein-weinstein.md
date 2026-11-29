@@ -3849,7 +3849,7 @@ $z\mapsto \partial_{z_i}f(z)-c\,\bar z_i\,f(z)$
 Gaussian of the frame, $\nabla'(fg)/g$ is this map up to a matrix close
 to the identity near `0`; `c` is the constant of the library's
 normalization (`peakFunction`, `modelConnection`), which issue 25 reads
-off `connectionReading`, so the estimate is stated for every `c > 0`.
+off `connectionReading`, so the estimate is stated for every `c`.
 Real transversality is `IsRealTransverseOn η u K`: for every `z ∈ K`
 with `‖u z‖ ≤ η` and every `v`, `η * ‖v‖ ≤ ‖fderiv ℝ u z v‖`. The
 condition is on the whole real derivative, as Lemmas 15–16 use it.
@@ -3906,7 +3906,7 @@ terms.
 **The estimate.** In `Analysis/Complex/GaussianDel/Transverse.lean`:
 
 ```lean
-theorem exists_isRealTransverseOn_gaussianDel_sub {c : ℝ} (hc : 0 < c) :
+theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
     ∃ r₀ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
       ∀ f : EuclideanSpace ℂ σ → ℂ,
         (∀ z ∈ ball 0 1, ContDiffAt ℝ 3 f z ∧ jetNormAt ℝ 2 f z ≤ 1) →
@@ -4055,8 +4055,8 @@ derivative more, which peak sections and the sections of part 64 have.
    the bound `C * (ε + ε')` of step 4 is at most `η`, a point `z` with
    `‖gaussianDel c (f - quadraticPerturbation w) z‖ ≤ η` and a unit `v`
    with `‖fderiv ℝ _ z v‖ < η` would make `w` nearly bad for `(U, L)`.
-   The constants are compared as in `exists_norm_le_max_ge_of_dbar_le`,
-   with `exists_pos_forall_mul_div_log_pow_le`.
+   The constants are compared with
+   `Real.eventually_mul_pow_mul_add_div_two_pow_lt`.
 
 Search at the pinned versions: Mathlib and Tau Ceti have Sard's theorem
 in the qualitative form only and no volumes of tubes, quantitative
