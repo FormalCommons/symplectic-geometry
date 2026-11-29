@@ -411,13 +411,9 @@ theorem transgressionForm_wedge_mpullback_mem_closedForms [IsManifold IB 2 B]
   have hbS : ∀ u ∈ LinearMap.range S.toLinearMap,
       (SmoothForm.mpullback proj hproj b).val x ![u] = 0 := by
     rintro _ ⟨w, rfl⟩
-    rw [ContinuousLinearMap.coe_coe]
-    have hvert : mfderiv IM IB proj x (S w) = 0 :=
-      mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
-        (.of_forall fun u ↦ hΦ.proj_apply t u) w
-    have e : (fun i : Fin 1 ↦ mfderiv IM IB proj x (![S w] i)) = 0 :=
-      funext fun i ↦ by rw [Fin.fin_one_eq_zero i]; exact hvert
-    rw [SmoothForm.coe_mpullback, mpullback_apply, e, ContinuousAlternatingMap.map_zero]
+    exact (SmoothForm.isSemibasic_mpullback hproj b).apply_eq_zero x ![S w] 0
+      (mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
+        (.of_forall fun u ↦ hΦ.proj_apply t u) w)
   -- `dα` vanishes on pairs of derivatives of a slice, since the pull-back of `α` is closed.
   have hdα : ∀ u ∈ LinearMap.range S.toLinearMap, ∀ u' ∈ LinearMap.range S.toLinearMap,
       mextDeriv α.val x ![u, u'] = 0 := by
@@ -634,12 +630,8 @@ theorem mk_transgressionForm_wedge_mpullback [IsManifold IB 2 B] [IF.Boundaryles
     have h : γ = proj ∘ fun s ↦ Φ (s, v₀) := funext fun s ↦ (hΦ.proj_apply s v₀).symm
     rw [h]
     exact hproj.comp (hΦ.contMDiff.comp (contMDiff_id.prodMk contMDiff_const))
-  have hf : Continuous f := by
-    refine ((SymplecticGeometry.isSmoothFamily_const (J := 𝓘(ℝ, ℝ)) (N := ℝ)
-      (SmoothForm.mpullback γ hγ b)).continuous_apply_one.comp
-        ((continuous_const (y := (0 : ℝ))).prodMk continuous_id)).congr fun t ↦ ?_
-    simp only [Function.comp_apply, SmoothForm.coe_mpullback, f, Manifold.curveVelocity_apply]
-    exact mpullback_apply γ b.val t _
+  have hf : Continuous f :=
+    (b.isSmoothForm.of_le (by simp)).continuous_apply_curveVelocity (hγ.of_le (by simp))
   set u : ℝ → ℝ × ℝ := fun t ↦ (f t, t)
   have hu : Continuous u := hf.prodMk continuous_id
   -- Pointwise, the transgression form is the time integral of the family along `u`.
