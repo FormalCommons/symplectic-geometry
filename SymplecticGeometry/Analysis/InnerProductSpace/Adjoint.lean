@@ -9,7 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
-import TauCeti.Analysis.Normed.Lp.PiLp.Basic
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 
 /-!
 # Coordinates of adjoints on Euclidean spaces
@@ -58,9 +58,8 @@ theorem norm_proj_comp_sub_smul_proj_comp_mul_le {E : Type*}
   have hrest (c : Fin 2) (hc : c ≠ a ∧ c ≠ b) : False := by
     fin_cases a <;> fin_cases b <;> fin_cases c <;> simp_all
   have hy2 : ‖y‖ ≤ 2 * ‖y b‖ := by
-    have := PiLp.norm_le_sum_norm y
-    rw [Fintype.sum_eq_add a b hab fun c hc ↦ (hrest c hc).elim] at this
-    linarith
+    refine (PiLp.norm_le_card_mul_of_norm_apply_le (B := ‖y b‖) fun c ↦ ?_).trans_eq (by simp)
+    fin_cases a <;> fin_cases b <;> fin_cases c <;> simp_all
   have hyb' : 0 < ‖y b‖ := by
     have := norm_pos_iff.2 hy0
     linarith
