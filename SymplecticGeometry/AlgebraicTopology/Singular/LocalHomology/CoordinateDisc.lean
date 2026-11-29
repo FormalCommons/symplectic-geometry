@@ -179,6 +179,8 @@ smoothness of its coordinate are special cases.
   or to `-o` at every point.
 * `SymplecticGeometry.CoordinateDisc.exists_coe_eq_or_exists_coe_eq`: an open embedding of the
   ball is a coordinate disc for `o` or for `-o`.
+* `SymplecticGeometry.CoordinateDisc.exists_coe_eq_or_coe_eq_comp_conjBall`: an open embedding
+  `f` of the ball gives a coordinate disc for `o` equal to `f` or to `f ∘ conj`.
 * `SymplecticGeometry.exists_coordinateDisc`: a coordinate disc centred at any point, inside any
   neighbourhood of it.
 * `SymplecticGeometry.exists_coordinateDisc_pairwise_disjoint`: coordinate discs centred at
@@ -1235,6 +1237,18 @@ theorem exists_coe_eq_or_exists_coe_eq (hE : finrank ℝ E = 2) {f : ball → M}
   (o.forall_localOrientationEquiv_eq_or_forall_eq_neg hE hf).imp (fun h ↦ ⟨⟨f, hf, h⟩, rfl⟩)
     fun h ↦ ⟨⟨f, hf, h⟩, rfl⟩
 
+/-- **Open embeddings of the ball give coordinate discs.** On a surface `M` with a homological
+orientation `o`, an open embedding `f` of the ball of radius `2` of `ℂ` gives a coordinate disc
+`φ` for `o` that is either `f` itself or `f ∘ conj`: when `f` is a coordinate disc for `-o`, its
+reverse is one for `-(-o) = o`. -/
+theorem exists_coe_eq_or_coe_eq_comp_conjBall (hE : finrank ℝ E = 2)
+    (o : HomologicalOrientation M E 2) {f : ball → M} (hf : IsOpenEmbedding f) :
+    ∃ φ : CoordinateDisc o, ⇑φ = f ∨ ⇑φ = f ∘ conjBall := by
+  rcases exists_coe_eq_or_exists_coe_eq (o := o) hE hf with ⟨φ, hφ⟩ | ⟨φ, hφ⟩
+  · exact ⟨φ, Or.inl hφ⟩
+  · rw [← neg_neg o]
+    exact ⟨φ.reverse, Or.inr (by rw [coe_reverse, hφ])⟩
+
 omit [T2Space M] in
 /-- An open embedding of the ball sending `0` to `x`, inside a neighbourhood `U` of `x`: Tau
 Ceti's coordinate ball `E → interior U` about `x`, after a linear equivalence `ℂ ≃L[ℝ] E`. -/
@@ -1262,13 +1276,11 @@ theorem exists_coordinateDisc (hE : finrank ℝ E = 2) (o : HomologicalOrientati
     {U : Set M} (hU : U ∈ 𝓝 x) :
     ∃ φ : CoordinateDisc o, φ 0 = x ∧ Set.range φ ⊆ U := by
   obtain ⟨f, hf, hfx, hfU⟩ := exists_isOpenEmbedding_ball hE hU
-  rcases exists_coe_eq_or_exists_coe_eq (o := o) hE hf with ⟨φ, rfl⟩ | ⟨φ, rfl⟩
+  obtain ⟨φ, rfl | hφ⟩ := exists_coe_eq_or_coe_eq_comp_conjBall hE o hf
   · exact ⟨φ, hfx, hfU⟩
-  · -- Reversing a coordinate disc for `-o` gives one for `-(-o) = o`, with the same centre and
-    -- image.
-    rw [← neg_neg o]
-    refine ⟨φ.reverse, by simpa using hfx, ?_⟩
-    rw [coe_reverse, Set.range_comp, conjBall.surjective.range_eq, Set.image_univ]
+  · -- `f ∘ conj` has the same centre and the same image as `f`.
+    refine ⟨φ, by simpa [hφ] using hfx, ?_⟩
+    rw [hφ, Set.range_comp, conjBall.surjective.range_eq, Set.image_univ]
     exact hfU
 
 /-- **Existence of disjoint coordinate discs.** On a surface `M` with a homological orientation
@@ -1319,13 +1331,11 @@ theorem exists_apply_eq_symm_add_smul (hE : finrank ℝ E = 2) (o : HomologicalO
       ball.isOpen.isOpenEmbedding_subtypeVal) ?_
     rintro _ ⟨z, rfl⟩
     exact hc (add_smul_mem_ball_two_mul L c hr z)
-  rcases exists_coe_eq_or_exists_coe_eq (o := o) hE hf with ⟨φ, hφ⟩ | ⟨φ, hφ⟩
+  obtain ⟨φ, hφ | hφ⟩ := exists_coe_eq_or_coe_eq_comp_conjBall hE o hf
   · exact ⟨φ, L, fun z ↦ congrFun hφ z⟩
-  · -- Reversing a coordinate disc for `-o` gives one for `-(-o) = o`, through `L ∘ conj`.
-    rw [← neg_neg o]
-    refine ⟨φ.reverse, Complex.conjLIE.trans L, fun z ↦ ?_⟩
-    rw [reverse_apply, hφ]
-    simp [hg]
+  · -- `f ∘ conj` is `z ↦ e.symm (c + r • L (conj z))`.
+    refine ⟨φ, Complex.conjLIE.trans L, fun z ↦ ?_⟩
+    simp [hφ, hg]
 
 end CoordinateDisc
 
