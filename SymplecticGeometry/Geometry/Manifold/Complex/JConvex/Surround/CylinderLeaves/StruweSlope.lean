@@ -62,8 +62,9 @@ theorem sub_le_deriv_gluedLeafFamily {m u r : ℝ} (hδ : 0 < δ) (hr : δ < r)
     m - max (u - 1) 0 / (16 * δ ^ 2) ≤ deriv (gluedLeafFamily χ u) r := by
   have hloss : 0 ≤ max (u - 1) 0 / (16 * δ ^ 2) := by positivity
   rcases le_or_gt u 1 with h | h
-  · rw [gluedLeafFamily_of_le_one h]
-    linarith [hS _ (signedSqrt_mem_Icc_neg_eight_mul hδ.le ⟨hu, h⟩)]
+  · obtain ⟨ℓ, hℓ, hℓu⟩ := gluedLeafFamily_mem_image (χ := χ) hδ.le ⟨hu, h⟩
+    rw [← hℓu]
+    linarith [hS ℓ hℓ]
   · rw [gluedLeafFamily_of_one_le h.le, max_eq_left (sub_nonneg.2 h.le)]
     have hc := abs_le.1 (abs_deriv_leafContinuation_sub_le hd (hδ.trans hr)
       (zero_le_one.trans h.le))
