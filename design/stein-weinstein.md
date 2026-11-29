@@ -3192,7 +3192,8 @@ agree (forms pulled back by `Subtype.val`).
   in 18b.
 
   *The disc.* As in 14b, a smooth embedding `ι : F → M`
-  (`IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι`) with `ι 0 = p` and
+  (`IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι`) with `ι 0 = p` (unused by
+  18f) and
   `Δ = ι '' closedBall 0 1`, together with some `1 < r` and
   `ι '' ball 0 r ⊆ hW.flow.stableSet p`. A closed disc in the stable
   set extends to a larger open one, since the stable set continues
@@ -3203,7 +3204,8 @@ agree (forms pulled back by `Subtype.val`).
   homotopy.
 
   *The local structure and its agreement.* As in *Local structures*,
-  `(ω', X', f')` on `U : Opens M` with `Δ ⊆ U`: `ω'` symplectic on `U`,
+  `(ω', X', f')` on `U : Opens M` with `Δ ⊆ U`: `ω'` closed on `U` (18f
+  asks no more),
   `X'` smooth and Liouville for `ω'`, `f'` smooth, and `X'`
   gradient-like for `f'` (`IsGradientLike` on the manifold `U`).
   Proposition 12.14 asks that the two structures coincide on `Δ` and
@@ -3212,8 +3214,8 @@ agree (forms pulled back by `Subtype.val`).
     restrictions of `ω'`, `X'`, `f'` to `N` equal those of `ω`, `X`, `f`;
   - at every point `x` of `Δ`, `X' x = X x` and `f' x = f x`;
   - the forms: for some `1 < r'` with `ι '' ball 0 r' ⊆ U`, the
-    pullbacks of `ω'` and `ω|U` along `ι` agree on `ball 0 r'` (both
-    vanish there), and every form `ω|U + s • (ω' - ω|U)`,
+    pullbacks of `ω'` and `ω|U` along `ι` agree on `ball 0 r'`
+    and every form `ω|U + s • (ω' - ω|U)`,
     `s ∈ Icc 0 1`, is nondegenerate at the points of `Δ`.
   The last item is what the relative Moser theorem needs (point 4 of
   #9427). It holds when the forms agree at the points of `Δ`, the
@@ -3227,7 +3229,7 @@ agree (forms pulled back by `Subtype.val`).
   hypothesis on `f'` at `p` is needed: near `p` it is `f`.
 
   *The statement.* With these hypotheses and `0 < ε`, the theorem
-  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_subset_stableSet`
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet`
   gives families `ωt`, `Xt`, `ft`, a compact `C ⊆ U` and opens `N'`,
   `U'` with `ι '' sphere 0 1 ⊆ N'`, `p ∈ N'`, `N' ⊆ N`, `Δ ⊆ U'` and
   `U' ⊆ U`, such that

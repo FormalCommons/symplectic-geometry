@@ -48,6 +48,13 @@ also gives that step: a diffeotopy `χ`, fixing `Δ` and a neighbourhood of `ι 
 it pulls a whole local structure `(ω', X', f')` back along that diffeotopy, to one with the form
 `ω` near `Δ` that meets the hypotheses of the first result.
 
+The last theorem puts these together into Proposition 12.14 itself, for a local structure
+`(ω', X', f')` whose form is any closed two-form on `U` that agrees with `ω` near
+`ι '' sphere 0 1 ∪ {p}`, has the same pullback along `ι` and stays nondegenerate along `Δ` on the
+segment from `ω|U`: a Weinstein homotopy from `(ω, X, f)`, fixed off a compact subset of `U` and
+near `ι '' sphere 0 1 ∪ {p}`, that ends equal to `(ω', X', f')` near `Δ`, with the same control
+of the functions, and with fixed form when `ω' = ω|U`.
+
 ## Main results
 
 In the namespace `SymplecticGeometry.IsWeinsteinStructure`:
@@ -58,6 +65,8 @@ In the namespace `SymplecticGeometry.IsWeinsteinStructure`:
   that changes the local form to `ω` near the disc.
 * `exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_stableSet`: the local
   structure pulled back along that diffeotopy, in the form that the first result takes.
+* `exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet`: the normal form near a disc in a
+  stable set, Proposition 12.14 of the book.
 
 ## Implementation notes
 
@@ -92,6 +101,16 @@ embedding into `U` (`TauCeti.SmoothEmbedding.codRestrict`). The pulled-back fiel
 `U` and on `M` through `TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq`, and the
 gradient-like property of `X'` for `f'` on `U` is pulled back along the time-one map and carried
 to `M` by `SymplecticGeometry.IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`.
+
+The assembly splits on whether `ω' = ω|U`. If so, the first result applies directly, with the
+field and the function of the local structure extended to `M` by `X` and `f`. If not, the
+local structure is first pulled back along the Moser diffeotopy `χ`, the first result moves
+`(ω, X, f)` to that pullback near `Δ`, and
+`SymplecticGeometry.IsWeinsteinHomotopy.trans_pullback_diffeotopy` continues the homotopy by the
+pullback of its end along `t ↦ χ_t⁻¹`. At time one this undoes the pullback along `χ_1` near
+`Δ`, since `χ_1` fixes `Δ`. The functions continued this way take on the support of `χ` the
+values that the earlier functions take there, so they stay in the thickening when `χ` moves only
+points where `f` already takes values in it.
 
 ## References
 
@@ -501,6 +520,234 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
     refine ⟨?_, ?_⟩
     · rw [VectorField.mpullback_apply_eq_self_of_eventuallyEq_id hid, hY'N x (hN₁N hx)]
     · rw [Diffeotopy.timeSlice_apply, hχN₁ 1 x hx, hf'N x (hN₁N hx)]
+
+
+/-- **The normal form of a Weinstein structure near a disc in a stable set.** Let `(ω, X, f)` be a
+Weinstein structure on `M`, `p` a nondegenerate critical point of `f`, and `ι : F → M` a smooth
+embedding with `finrank ℝ F` the Morse index of `p` and `ι '' ball 0 r ⊆ hW.flow.stableSet p` for
+some `1 < r`; let `Δ = ι '' closedBall 0 1`. Let `(ω', X', f')` be a local structure on an open set
+`U`: `ω'` a closed two-form on `U`, `X'` a smooth Liouville field of `ω'`, gradient-like for the
+smooth function `f'` on the manifold `U`. Suppose that
+* `X' = X` and `f' = f` at the points of `Δ`;
+* `ω' = ω|U`, `X' = X` and `f' = f` on an open `N ⊆ U` containing `ι '' sphere 0 1` and `p`;
+* for some `1 < r'` with `ι '' ball 0 r' ⊆ U`, the pullbacks of `ω'` and `ω|U` along `ι` agree on
+  `ball 0 r'`, and every form `ω|U + s • (ω' - ω|U)`, `s ∈ [0, 1]`, is nondegenerate at the
+  points of `Δ`.
+
+Then for every `ε > 0` there are a Weinstein homotopy `t ↦ (ωt t, Xt t, ft t)` starting at
+`(ω, X, f)`, a compact `C ⊆ U` and opens `N'` and `U'`, with `ι '' sphere 0 1 ⊆ N'`, `p ∈ N'`,
+`N' ⊆ N` and `Δ ⊆ U' ⊆ U`, such that
+* every `(ωt t, Xt t, ft t)` equals `(ω, X, f)` at the points off `C` and on `N'`;
+* `(ωt 1, Xt 1, ft 1)` equals `(ω', X', f')` on `U'`;
+* if `ω' = ω|U`, the form `ωt t` is `ω` at all times;
+* every `ft t` maps `C` into the `ε`-thickening of `f '' Δ`, and every regular value of `f`
+  outside that thickening is a regular value of every `ft t`.
+
+This is Proposition 12.14 of [CieliebakEliashberg2012], in the form in which the proof of its
+Proposition 13.12 uses it. -/
+theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
+    (hW : IsWeinsteinStructure ω X f) {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    (hk : Module.finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p) {ι : F → M}
+    (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) ι) {r : ℝ} (hr : 1 < r)
+    (hιp : ι '' ball 0 r ⊆ hW.flow.stableSet p) {U : Opens M}
+    {ω' : SmoothTwoForm 𝓘(ℝ, E) U} (hω' : ω'.IsClosed)
+    {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
+    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
+    (hX'ω' : IsLiouvilleVectorField ω'.val X')
+    {f' : U → ℝ} (hf' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f') (hX'f' : IsGradientLike f' X')
+    (hX'Δ : ∀ x : U, (x : M) ∈ ι '' closedBall 0 1 → X' x = X x)
+    (hf'Δ : ∀ x : U, (x : M) ∈ ι '' closedBall 0 1 → f' x = f x)
+    {N : Set M} (hN : IsOpen N) (hNU : N ⊆ U) (hSN : ι '' sphere 0 1 ⊆ N) (hpN : p ∈ N)
+    (hωN : ∀ x : U, (x : M) ∈ N →
+      ω'.val x = (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val x)
+    (hX'N : ∀ x : U, (x : M) ∈ N → X' x = X x) (hf'N : ∀ x : U, (x : M) ∈ N → f' x = f x)
+    {r' : ℝ} (hr' : 1 < r') (hιU : ι '' ball 0 r' ⊆ U)
+    (hωι : TauCeti.mpullback 𝓘(ℝ, F) 𝓘(ℝ, E)
+        (fun z : (⟨ball (0 : F) r', isOpen_ball⟩ : Opens F) ↦
+          (⟨ι z, hιU (mem_image_of_mem ι z.property)⟩ : U)) ω'.val =
+      TauCeti.mpullback 𝓘(ℝ, F) 𝓘(ℝ, E)
+        (fun z : (⟨ball (0 : F) r', isOpen_ball⟩ : Opens F) ↦
+          (⟨ι z, hιU (mem_image_of_mem ι z.property)⟩ : U))
+        (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val)
+    (hnd : ∀ x : U, (x : M) ∈ ι '' closedBall 0 1 → ∀ s ∈ Icc (0 : ℝ) 1,
+      ((SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω +
+        s • (ω' - SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω)).bilinFormAt
+          x).Nondegenerate)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
+      (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ),
+      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧
+      ∃ C : Set M, IsCompact C ∧ C ⊆ U ∧
+      ∃ N' : Set M, IsOpen N' ∧ ι '' sphere 0 1 ⊆ N' ∧ p ∈ N' ∧ N' ⊆ N ∧
+      (∀ t, ∀ x ∈ Cᶜ ∪ N', (ωt t).val x = ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
+      ∃ U' : Set M, IsOpen U' ∧ ι '' closedBall 0 1 ⊆ U' ∧ U' ⊆ U ∧
+      (∀ x : U, (x : M) ∈ U' → (ωt 1).val x = ω'.val x ∧ Xt 1 x = X' x ∧ ft 1 x = f' x) ∧
+      (ω' = SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω → ∀ t, ωt t = ω) ∧
+      (∀ t, ft t '' C ⊆ thickening ε (f '' (ι '' closedBall 0 1))) ∧
+      ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ thickening ε (f '' (ι '' closedBall 0 1)) →
+        ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c := by
+  classical
+  have := hW.isProperMap.sigmaCompactSpace
+  have hf := hW.isGeneralizedMorse.contMDiff
+  set Δ := ι '' closedBall (0 : F) 1
+  set S := f '' Δ
+  have hΔU : Δ ⊆ U := (image_mono (closedBall_subset_ball hr')).trans hιU
+  have hΔp : Δ ⊆ hW.flow.stableSet p := (image_mono (closedBall_subset_ball hr)).trans hιp
+  -- The compact set around which everything stays fixed.
+  set L := ι '' sphere (0 : F) 1 ∪ {p}
+  have hL : IsCompact L :=
+    ((isCompact_sphere (0 : F) 1).image hι.isEmbedding.continuous).union isCompact_singleton
+  -- The field and the function of the local structure, extended to `M` by `X` and `f`.
+  let Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x := fun x ↦ if hx : x ∈ U then X' ⟨x, hx⟩ else X x
+  let g' : M → ℝ := fun x ↦ if hx : x ∈ U then f' ⟨x, hx⟩ else f x
+  -- `simp` leaves the membership proof that `dite` passes to `X'`; `rfl` identifies it with `hx`.
+  have hY'X' (x : M) (hx : x ∈ U) : Y' x = X' ⟨x, hx⟩ := by simp only [Y', hx, ↓reduceDIte]; rfl
+  have hg'U (x : M) (hx : x ∈ U) : g' x = f' ⟨x, hx⟩ := by simp only [g', hx, ↓reduceDIte]
+  have hg'f' : (fun x : U ↦ g' x) = f' := funext fun x ↦ hg'U x x.property
+  have hg' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) g' U := fun x hx ↦
+    (contMDiffAt_subtype_iff (x := ⟨x, hx⟩).1 (hg'f' ▸ hf' ⟨x, hx⟩)).contMDiffWithinAt
+  have hY'Δ (x : M) (hx : x ∈ Δ) : Y' x = X x := (hY'X' x (hΔU hx)).trans (hX'Δ _ hx)
+  have hg'Δ (x : M) (hx : x ∈ Δ) : g' x = f x := (hg'U x (hΔU hx)).trans (hf'Δ _ hx)
+  have hY'N (x : M) (hx : x ∈ N) : Y' x = X x := (hY'X' x (hNU hx)).trans (hX'N _ hx)
+  have hg'N (x : M) (hx : x ∈ N) : g' x = f x := (hg'U x (hNU hx)).trans (hf'N _ hx)
+  have hX'g' : IsGradientLike (fun x : U ↦ g' x) X' := hg'f' ▸ hX'f'
+  by_cases hωω : ω' = SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω
+  · -- The form is already `ω` on `U`: the field and the function steps suffice.
+    subst hωω
+    have hY'f' (x : M) (hx : x ∈ Δ) : IsGradientLikeAt g' Y' x := by
+      refine hX'g'.isGradientLikeAt_of_isLocalDiffeomorphAt (Φ := Subtype.val)
+        (y := ⟨x, hΔU hx⟩) (isLocalDiffeomorph_subtype_val _) (.of_forall fun _ ↦ rfl)
+        (.of_forall fun y ↦ ?_)
+      rw [mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe, tangentSpaceOpenEquiv_apply]
+      exact (hY'X' y y.property).symm
+    obtain ⟨Xt, ft, hH, hX0, hf0, C, hC, hCU, hCfix, N', hN', hLN', hN'N, hN'fix, hend, himg,
+        hreg⟩ :=
+      hW.exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet hX' hX'ω'
+        hY'X' hg' hι hΔU hΔp hY'f' hY'Δ hg'Δ hN hpN (fun x hx ↦ hY'N x hx.2)
+        (fun x hx ↦ hg'N x hx.2) hL (union_subset hSN (singleton_subset_iff.2 hpN)) hε
+    obtain ⟨V, hV, hΔV, hVend⟩ := mem_nhdsSet_iff_exists.1 hend
+    refine ⟨fun _ ↦ ω, Xt, ft, hH, rfl, hX0, hf0, C, hC, hCU, N', hN',
+      fun x hx ↦ hLN' (.inl hx), hLN' (.inr rfl), hN'N, fun t x hx ↦ ?_, V ∩ U,
+      hV.inter U.isOpen, fun x hx ↦ ⟨hΔV hx, hΔU hx⟩, inter_subset_right, fun x hx ↦ ?_,
+      fun _ _ ↦ rfl, himg, hreg⟩
+    · rcases hx with hx | hx
+      · exact ⟨rfl, (hCfix t).1 hx, (hCfix t).2 hx⟩
+      · exact ⟨rfl, (hN'fix t).1 hx, (hN'fix t).2 hx⟩
+    · obtain ⟨hXx, hfx⟩ := hVend hx.1
+      refine ⟨(SmoothForm.coe_mpullback_subtype_val_apply ω x).symm, ?_, ?_⟩
+      · rw [hXx, hY'X' x x.property]
+      · rw [hfx, ← hg'f']
+  -- The general case. Step 1: pull the local structure back along the Moser diffeotopy `χ`,
+  -- which moves only points where `f` takes values in the thickening.
+  have hfS : IsOpen (f ⁻¹' thickening ε S) := isOpen_thickening.preimage hf.continuous
+  obtain ⟨Ψ, χ, hχΨ, ⟨C₀, hC₀UV, hC₀, hχC₀⟩, hχΔ, N₁, hN₁, hSN₁, hpN₁, hN₁N, hχN₁, U₁, hΔU₁,
+      hU₁U, hU₁ω, X₁, hX₁, hX₁ω, hY₁X₁, hf₁, hY₁f₁, hΔ₁, hN₁₁⟩ :=
+    hW.exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_stableSet hp hk
+      hι hr hιp hω' hX' hX'ω' hY'X' hg' hX'g' hY'Δ hg'Δ hN hNU hSN hpN hωN hY'N hg'N hr' hιU hωι
+      hnd hfS fun x hx ↦ self_subset_thickening hε S ⟨x, hx, rfl⟩
+  set χ₁ := χ.timeSlice 1
+  set Ψ₁ := Ψ.timeSlice 1
+  -- Steps 2 and 3: the field and the function, with the form `ω` fixed.
+  obtain ⟨Xt, ft, hH, hX0, hf0, C₁, hC₁, hC₁U₁, hC₁fix, N', hN', hLN', hN'N₁, hN'fix, hend,
+      himg, hreg⟩ :=
+    hW.exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet hX₁ hX₁ω
+      hY₁X₁ (hf₁.mono hU₁U) hι hΔU₁ hΔp (fun x hx ↦ hY₁f₁ x (hU₁U (hΔU₁ hx)))
+      (fun x hx ↦ (hΔ₁ x hx).1) (fun x hx ↦ (hΔ₁ x hx).2) hN₁ hpN₁
+      (fun x hx ↦ (hN₁₁ x hx.2).1) (fun x hx ↦ (hN₁₁ x hx.2).2) hL
+      (union_subset hSN₁ (singleton_subset_iff.2 hpN₁)) hε
+  -- Step 4: back along `χ`, which fixes every point of `W = N' ∪ C₀ᶜ` at all times.
+  have hW' : IsOpen (N' ∪ C₀ᶜ) := hN'.union hC₀.isClosed.isOpen_compl
+  obtain ⟨hK, hKfix, hKreg⟩ := hH.trans_pullback_diffeotopy χ hW'
+    fun t x hx ↦ hx.elim (fun h ↦ hχN₁ t x (hN'N₁ h)) (hχC₀ t x)
+  obtain ⟨V, hV, hΔV, hVend⟩ := mem_nhdsSet_iff_exists.1 hend
+  have hχ₁symm (y : M) : χ.symm.timeSlice 1 y = χ₁.symm y := by rw [Diffeotopy.timeSlice_symm]
+  -- The values of the functions of step 3 on `C₀ ∪ C₁` stay in the thickening.
+  have hHC (s : unitInterval) (w : M) (hw : w ∈ C₀ ∪ C₁) : ft s w ∈ thickening ε S := by
+    by_cases hw₁ : w ∈ C₁
+    · exact himg s ⟨w, hw₁, rfl⟩
+    · rw [(hC₁fix s).2 hw₁]
+      exact (hC₀UV (hw.resolve_right hw₁)).2
+  refine ⟨_, _, _, hK, by simp, by simp [hX0], by simp [hf0], C₀ ∪ C₁, hC₀.union hC₁,
+    union_subset (fun x hx ↦ (hC₀UV hx).1) (hC₁U₁.trans hU₁U), N', hN',
+    fun x hx ↦ hLN' (.inl hx), hLN' (.inr rfl), hN'N₁.trans hN₁N, fun t x hx ↦ ?_,
+    (χ.symm.timeSlice 1) ⁻¹' (V ∩ U₁),
+    (hV.inter U₁.isOpen).preimage (χ.symm.timeSlice 1).continuous,
+    fun x hx ↦ ?_, fun y hy ↦ ?_, fun x hx ↦ ?_, fun h ↦ absurd h hωω, fun t ↦ ?_,
+    fun c hc hcε t ↦ hKreg c (fun s ↦ hreg c hc hcε s) t⟩
+  · -- Fixed off `C₀ ∪ C₁` and on `N'`.
+    have hxW : x ∈ N' ∪ C₀ᶜ := hx.elim (fun h ↦ .inr fun h₀ ↦ h (.inl h₀)) .inl
+    have hfix (s : unitInterval) : ω.val x = ω.val x ∧ Xt s x = Xt 0 x ∧ ft s x = ft 0 x := by
+      rw [hX0, hf0]
+      rcases hx with hx | hx
+      · have hx₁ : x ∉ C₁ := fun h ↦ hx (.inr h)
+        exact ⟨rfl, (hC₁fix s).1 hx₁, (hC₁fix s).2 hx₁⟩
+      · exact ⟨rfl, (hN'fix s).1 hx, (hN'fix s).2 hx⟩
+    obtain ⟨h₁, h₂, h₃⟩ := hKfix x hxW hfix t
+    rw [hX0] at h₂
+    rw [hf0] at h₃
+    exact ⟨h₁, h₂, h₃⟩
+  · -- `χ` fixes `Δ`, and so does its inverse.
+    rw [mem_preimage, Diffeotopy.timeSlice_apply, χ.symm_apply_eq_self_iff.2 (hχΔ 1 x hx)]
+    exact ⟨hΔV hx, hΔU₁ hx⟩
+  · -- A point of `U'` is the image under `χ₁ = Ψ₁` of a point of `U₁ ⊆ U`.
+    have hz : χ₁.symm y ∈ U := hU₁U (by rw [← hχ₁symm]; exact hy.2)
+    rw [← χ₁.apply_symm_apply y, Diffeotopy.timeSlice_apply, hχΨ 1 ⟨_, hz⟩]
+    exact (Ψ (1, ⟨_, hz⟩)).property
+  · -- The end on `U'`: at `z = χ₁⁻¹ x ∈ V ∩ U₁`, the structure of step 3 is `χ₁^*(ω', Y', g')`.
+    obtain ⟨x, hxU⟩ := x
+    rw [mem_preimage, hχ₁symm] at hx
+    obtain ⟨hXz, hfz⟩ := hVend hx.1
+    have hcomp : Subtype.val ∘ Ψ₁.symm = χ.symm.timeSlice 1 ∘ (Subtype.val : U → M) :=
+      funext fun y ↦ by
+        rw [Function.comp_apply, Function.comp_apply, hχ₁symm]
+        refine (χ₁.symm_apply_apply _).symm.trans (congrArg χ₁.symm ?_)
+        rw [Diffeotopy.timeSlice_apply, hχΨ, ← Diffeotopy.timeSlice_apply, Ψ₁.apply_symm_apply]
+    have hz : ((Ψ₁.symm ⟨x, hxU⟩ : U) : M) ∈ U₁ := by
+      have := congr_fun hcomp ⟨x, hxU⟩
+      rw [Function.comp_apply, Function.comp_apply, hχ₁symm] at this
+      exact this ▸ hx.2
+    simp only [collaredConcat_one]
+    refine ⟨?_, ?_, ?_⟩
+    · have hω'z : (SmoothForm.mpullback Ψ₁.symm Ψ₁.symm.contMDiff
+            (SmoothForm.mpullback Ψ₁ Ψ₁.contMDiff ω')).val ⟨x, hxU⟩ =
+          (SmoothForm.mpullback Ψ₁.symm Ψ₁.symm.contMDiff
+            (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω)).val ⟨x, hxU⟩ := by
+        ext v
+        rw [SmoothForm.mpullback_apply Ψ₁.symm _ _ ⟨x, hxU⟩,
+          SmoothForm.mpullback_apply Ψ₁.symm _ _ ⟨x, hxU⟩,
+          hU₁ω _ hz]
+      rw [← SmoothForm.mpullback_symm_mpullback Ψ₁ ω', hω'z,
+        SmoothForm.mpullback_mpullback_of_comp_eq Ψ₁.symm.contMDiff contMDiff_subtypeVal
+          contMDiff_subtypeVal (χ.symm.timeSlice 1).contMDiff hcomp]
+      exact (SmoothForm.coe_mpullback_subtype_val_apply (U := U)
+        (SmoothForm.mpullback (χ.symm.timeSlice 1) (χ.symm.timeSlice 1).contMDiff ω) ⟨x, hxU⟩).symm
+    · obtain ⟨z, rfl⟩ : ∃ z, x = χ₁ z := ⟨χ₁.symm x, (χ₁.apply_symm_apply x).symm⟩
+      rw [← hY'X' _ hxU, Diffeotopy.timeSlice_symm,
+        VectorField.mpullback_apply_eq_iff (χ₁.symm.isInvertible_mfderiv (by simp)), hXz]
+      refine ((VectorField.mpullback_apply_eq_iff (χ₁.isInvertible_mfderiv (by simp)) _ _).2
+        ?_).symm
+      rw [χ₁.symm_apply_apply]
+      exact χ₁.mfderiv_apply_mfderiv_symm_apply (by simp) z _
+    · rw [Function.comp_apply, hχ₁symm, hfz, Function.comp_apply, χ₁.apply_symm_apply,
+        hg'U x hxU]
+  · -- The barrier on `C₀ ∪ C₁`.
+    rintro _ ⟨x, hx, rfl⟩
+    obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq ft (fun t ↦ ft 1 ∘ χ.symm.timeSlice t) t
+    · rw [hs]
+      exact hHC s x hx
+    · rw [hs, Function.comp_apply, Diffeotopy.timeSlice_apply]
+      refine hHC 1 _ ?_
+      by_cases hx₀ : x ∈ C₀
+      · -- `χ_s` maps the complement of `C₀` to itself, so its inverse maps `C₀` into `C₀`.
+        by_contra h
+        have h₀ : χ.symm (s, x) ∉ C₀ := fun h₀ ↦ h (.inl h₀)
+        have := hχC₀ s _ h₀
+        rw [Diffeotopy.apply_symm_apply_mk] at this
+        exact h₀ (this ▸ hx₀)
+      · rw [χ.symm_apply_eq_self_iff.2 (hχC₀ s x hx₀)]
+        exact hx
 
 end IsWeinsteinStructure
 
