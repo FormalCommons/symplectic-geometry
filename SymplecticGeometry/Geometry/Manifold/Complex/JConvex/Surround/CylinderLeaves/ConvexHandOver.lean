@@ -9,8 +9,7 @@ public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Defs
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.HandOver
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.NearBottom
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Profile
@@ -63,8 +62,8 @@ namespace SymplecticGeometry
 
 variable {w w_Q δ a R_q R_T C_L : ℝ} {c V Q P S R_p R_s : ℝ → ℝ} {u R : ℝ}
 
-/-- **The leaf of the hand-over from `R_q` on.** Let `0 < δ`, `0 < w ≤ δ / 16`,
-`0 < w_Q ≤ w / 1000`, `-64 δ² ≤ u < 0` and `16 w ≤ √(-u)`. Let `Q` be `C²`
+/-- **The leaf of the hand-over from `R_q` on.** Let `w ≤ δ / 16`, `0 < w_Q ≤ w / 1000`,
+`-64 δ² ≤ u` and `16 w ≤ √(-u)`, so that `0 < w`, `0 < δ` and `u < 0`. Let `Q` be `C²`
 and nonnegative, with `(x - 3 R_q) / 2 ≤ Q x`, and with monotone slope that is `0` up to `R_q`
 and `1 / 2` on `[3 R_q, C_L + δ]`, and `Q'' ≤ 1 / (2 R_q)` up to `C_L + δ`. Let `P` be `C²`,
 nondecreasing and nonnegative, with monotone slope equal to `7 / 4` on `[a, ∞)`, `P a ≤ 7 δ / 8`
@@ -73,9 +72,9 @@ Let `w_Q ≤ c u ≤ δ / 32`, `0 ≤ V u ≤ 2 w_Q + δ / 160`, `0 ≤ a`, `0 �
 `C_L ≤ R_s u`, `40 δ ≤ R_q`, `6 R_q ≤ C_L` and `7 (R_T + a) / 4 + 3 δ ≤ 13 C_L / 8`. Then at
 every `R ≥ R_q` the leaf `smoothedMin w (√(R² - u) / 8) (q u R)`, for the curve `q` of width
 `w_Q` with the profile `P (R - R_p u) + S (R - R_s u)`, satisfies the criterion over `R`. -/
-theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve (hδ : 0 < δ)
-    (hw : 0 < w) (hwδ : w ≤ δ / 16) (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000)
-    (hu : u < 0) (hu₀ : -(64 * δ ^ 2) ≤ u) (hwu : 16 * w ≤ √(-u))
+theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve
+    (hwδ : w ≤ δ / 16) (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000) (hu₀ : -(64 * δ ^ 2) ≤ u)
+    (hwu : 16 * w ≤ √(-u))
     (hQ : ContDiff ℝ 2 Q) (hdQ : Monotone (deriv Q)) (hdQ₀ : EqOn (deriv Q) 0 (Iic R_q))
     (hdQ₁ : EqOn (deriv Q) (fun _ ↦ 1 / 2) (Icc (3 * R_q) (C_L + δ)))
     (hddQ : ∀ x ≤ C_L + δ, deriv (deriv Q) x ≤ 1 / (2 * R_q))
@@ -90,6 +89,9 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve (h�
     (hC_L' : 7 * (R_T + a) / 4 + 3 * δ ≤ 13 * C_L / 8) (hR : R_q ≤ R) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8)
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
+  have hw : 0 < w := by linarith
+  have hδ : 0 < δ := by linarith
+  have hu : u < 0 := by linarith [Real.sqrt_pos.1 (by linarith : 0 < √(-u))]
   obtain ⟨k₁, hk₁, k₂, hk₂, hq⟩ := cylinderCurve_eq_smoothedMin_add hw_Q (by linarith) c V Q
     (fun u R ↦ P (R - R_p u) + S (R - R_s u)) hV₀ hV
   simp only [hq]
@@ -120,14 +122,9 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve (h�
     · exact absurd (abs_le.1 h).2 (by linarith)
   -- Below `C_L`, the slopes of `Q` and `P` give the criterion and the width hypotheses.
   have hRs : R < R_s u := by linarith
-  have he := cylinderProfile_eventuallyEq_of_lt (P := P) (R_p := R_p u) hS0 hRs
   have hSR := cylinderProfile_eq_of_le (P := P) (R_p := R_p u) hS0 hRs.le
-  have hd₁ : deriv (fun R' ↦ P (R' - R_p u) + S (R' - R_s u)) R = deriv P (R - R_p u) := by
-    rw [he.deriv_eq, deriv_comp_sub_const]
-  have hd₂ : iteratedDeriv 2 (fun R' ↦ P (R' - R_p u) + S (R' - R_s u)) R =
-      deriv (deriv P) (R - R_p u) := by
-    rw [he.iteratedDeriv_eq, iteratedDeriv_comp_sub_const, iteratedDeriv_succ,
-      iteratedDeriv_one]
+  have hd₁ := deriv_cylinderProfile_of_lt (P := P) (R_p := R_p u) hS0 hRs
+  have hd₂ := iteratedDeriv_two_cylinderProfile_of_lt (P := P) (R_p := R_p u) hS0 hRs
   have hdP₀ : 0 ≤ deriv P (R - R_p u) := hPm.deriv_nonneg
   have hdP₁ : deriv P (R - R_p u) ≤ 7 / 4 :=
     (hdP (le_max_left _ a)).trans_eq (hdPa (mem_Ici.2 (le_max_right _ a)))
@@ -137,7 +134,7 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve (h�
   have hdQR₁ : deriv Q R ≤ 1 / 2 :=
     (hdQ (show R ≤ C_L + δ by linarith)).trans_eq (hdQ₁ ⟨by linarith, le_rfl⟩)
   have hddQR : iteratedDeriv 2 Q R = deriv (deriv Q) R := by
-    rw [iteratedDeriv_succ, iteratedDeriv_one]
+    rw [iteratedDeriv_two]
   have hdbR : deriv (fun R ↦ c u + (P (R - R_p u) + S (R - R_s u)) + k₂) R =
       deriv P (R - R_p u) := by
     rw [deriv_add_const, deriv_const_add, hd₁]
@@ -190,8 +187,8 @@ above a height `R₁ < R_q`. Then at every `R > 0` the leaf
 `smoothedMin w (g R) (q u R)`, for the curve `q` of width `w_Q` with the profile
 `P (R - R_p u) + S (R - R_s u)`, satisfies the criterion over `R`. -/
 theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_eqOn_sqrt {g : ℝ → ℝ} {R₁ : ℝ}
-    (hδ : 0 < δ) (hw : 0 < w) (hwδ : w ≤ δ / 16) (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000)
-    (hu : u < 0) (hu₀ : -(64 * δ ^ 2) ≤ u) (hwu : 16 * w ≤ √(-u))
+    (hwδ : w ≤ δ / 16) (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000) (hu₀ : -(64 * δ ^ 2) ≤ u)
+    (hwu : 16 * w ≤ √(-u))
     (hQ : ContDiff ℝ 2 Q) (hQ0 : EqOn Q 0 (Iic R_q)) (hdQ : Monotone (deriv Q))
     (hdQ₀ : EqOn (deriv Q) 0 (Iic R_q))
     (hdQ₁ : EqOn (deriv Q) (fun _ ↦ 1 / 2) (Icc (3 * R_q) (C_L + δ)))
@@ -211,6 +208,7 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_eqOn_sqrt {g : ℝ →
   rcases lt_or_ge R R_q with hRq | hRq
   · -- Below `R_q`, the leaf is the cylinder `c u` near `R`.
     have hc₀ : 0 < c u := hw_Q.trans_le hc
+    have hw : 0 < w := by linarith
     have he : (fun R ↦ smoothedMin w (g R)
         (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) =ᶠ[𝓝 R]
           fun _ ↦ c u := by
@@ -225,8 +223,8 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_eqOn_sqrt {g : ℝ →
     · simpa using hR
     · simpa using hR
   · -- From `R_q` on, the leaf is the smoothed minimum with the standard leaf near `R`.
-    refine (isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve hδ hw hwδ hw_Q
-      hw_Qw hu hu₀ hwu hQ hdQ hdQ₀ hdQ₁ hddQ hQ₃ hQ₀ hP hPm hP₀ hdP hdPa hPa hddP hS hS0
+    refine (isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve hwδ hw_Q hw_Qw
+      hu₀ hwu hQ hdQ hdQ₀ hdQ₁ hddQ hQ₃ hQ₀ hP hPm hP₀ hdP hdPa hPa hddP hS hS0
       hS₀ hc hcδ hV₀ hV ha (by linarith) hR_p hR_s hR_q hC_L hC_L' hRq).congr_of_eventuallyEq ?_
     filter_upwards [Ioi_mem_nhds (hR₁.trans_le hRq)] with R' hR'
     rw [hgs hR']
@@ -239,9 +237,9 @@ and let `R₁ < R_q` be a height with `0 ≤ R₁` and `64 γ² + u ≤ R₁²`.
 leaf `smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R)) (q u R)` satisfies the criterion
 over `R`. -/
 theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve {ψ : ℝ → ℝ → ℝ}
-    {rₐ u₃' γ R₁ : ℝ} (hδ : 0 < δ) (hw : 0 < w) (hwδ : w ≤ δ / 16) (hw_Q : 0 < w_Q)
-    (hw_Qw : w_Q ≤ w / 1000) (hu : u < 0) (hu₀ : -(64 * δ ^ 2) ≤ u)
-    (hwu : 16 * w ≤ √(-u)) (hQ : ContDiff ℝ 2 Q) (hQ0 : EqOn Q 0 (Iic R_q))
+    {rₐ u₃' γ R₁ : ℝ} (hwδ : w ≤ δ / 16) (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000)
+    (hu₀ : -(64 * δ ^ 2) ≤ u) (hwu : 16 * w ≤ √(-u)) (hQ : ContDiff ℝ 2 Q)
+    (hQ0 : EqOn Q 0 (Iic R_q))
     (hdQ : Monotone (deriv Q)) (hdQ₀ : EqOn (deriv Q) 0 (Iic R_q))
     (hdQ₁ : EqOn (deriv Q) (fun _ ↦ 1 / 2) (Icc (3 * R_q) (C_L + δ)))
     (hddQ : ∀ x ≤ C_L + δ, deriv (deriv Q) x ≤ 1 / (2 * R_q))
@@ -260,9 +258,9 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve {ψ : ℝ �
     (hR : 0 < R) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R :=
-  isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_eqOn_sqrt hδ hw hwδ hw_Q hw_Qw hu hu₀
-    hwu hQ hQ0 hdQ hdQ₀ hdQ₁ hddQ hQ₃ hQ₀ hP hP0 hPm hP₀ hdP hdPa hPa hddP hS hS0 hS₀ hc hcδ hV₀
-    hV ha hR_qp hR_p hR_s hR_q hC_L hC_L' (fun _ ↦ le_max_left _ _)
+  isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_eqOn_sqrt hwδ hw_Q hw_Qw hu₀ hwu hQ hQ0 hdQ
+    hdQ₀ hdQ₁ hddQ hQ₃ hQ₀ hP hP0 hPm hP₀ hdP hdPa hPa hddP hS hS0 hS₀ hc hcδ hV₀ hV ha hR_qp hR_p
+    hR_s hR_q hC_L hC_L' (fun _ ↦ le_max_left _ _)
     (fun _ hR' ↦ max_leafOverR_eq_sqrt_of_sq_le hconv hγ hstd hδγ (hR₁.trans (le_of_lt hR'))
       (hR₁γ.trans (pow_le_pow_left₀ hR₁ (le_of_lt hR') 2))) hR₁q hR
 

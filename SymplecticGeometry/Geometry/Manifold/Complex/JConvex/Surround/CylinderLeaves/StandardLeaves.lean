@@ -24,7 +24,7 @@ height `√(64 γ ^ 2 + u)` at `γ`:
 * `SymplecticGeometry.leafOverR_eq_sqrt_of_sq_le` and `SymplecticGeometry.le_leafOverR_of_sq_le`:
   at such a height the leaf over `R` is `√(R ^ 2 - u) / 8`, which is at least `γ`
   (`SymplecticGeometry.le_sqrt_sub_div_of_sq_le`).
-  `SymplecticGeometry.max_leafOverR_eq_sqrt_of_sq_le`: for `δ ≤ γ`, the clamped leaf
+* `SymplecticGeometry.max_leafOverR_eq_sqrt_of_sq_le`: for `δ ≤ γ`, the clamped leaf
   `max δ (leafOverR ψ δ rₐ u₃' u)` is `√(R ^ 2 - u) / 8` there too.
 * `SymplecticGeometry.apply_lt_of_sq_le`: such a height lies above `R_a u = ψ u rₐ`, for
   `rₐ < γ`, as `ψ u` increases. So the bounds on the leaf over `R` that hold past `R_a u`
