@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.NearFixedPoint
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
@@ -562,9 +563,8 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
     hA ▸ ((hXs p).mdifferentiableAt (by simp)).hasFDerivAt_mpullback_symm_of_mem_maximalAtlas
       (by simp) he hpe
   -- In `e`, `p` is a nondegenerate critical point of `f ∘ e.symm`, with second derivative `B`.
-  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
+  have hp' := (isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas
     (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hpf
-  rw [e.extend_modelWithCornersSelf] at hp'
   have hBd : HasFDerivAt (fderiv ℝ (f ∘ e.symm)) B (e p) :=
     hB ▸ hp'.contDiffAt.hasFDerivAt_fderiv le_rfl
   have hBs : ∀ u v, B u v = B v u :=
@@ -889,9 +889,8 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback_eventuallyEq_apply_sub [
   -- In `e`, the second derivative of `f'` at `e p` is a Lyapunov form of `A'`.
   obtain ⟨c, hc, hcB⟩ :=
     hY'f'.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hpf' he hpe hA'
-  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
+  have hp' := (isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas
     (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hpf'
-  rw [e.extend_modelWithCornersSelf] at hp'
   -- So `X`, linear in `e` near `p`, is gradient-like for `f'` near `p`.
   have hXf' : IsGradientLikeAt f' X p :=
     isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub he hpe
