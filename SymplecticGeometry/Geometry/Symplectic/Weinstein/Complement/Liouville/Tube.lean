@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Basic
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.CodimTwo
 import SymplecticGeometry.LinearAlgebra.BilinearMap.Alternating
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -56,6 +58,11 @@ partial diffeomorphism that theorem gives, as in
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.exists_partialDiffeomorph_discBundle`: the tube.
+* `SymplecticGeometry.PowerBundle.exists_partialDiffeomorph_discBundle_pullback`: the tube when
+  `Q = f *ᵖ P` is the pull-back of a circle bundle `P → M` whose connection form has curvature
+  `-(2π) σ`, with the pulled-back connection form
+  (`SymplecticGeometry.IsCircleConnectionForm.mpullback_pullbackLift`), and `N` is an
+  isomorphism of the normal bundle of `f` with the pull-back of `PowerBundle P k`.
 
 ## References
 
@@ -206,6 +213,120 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] (hk : k ≠ 0)
     subst hΨb
     exact id
   · exact Ψ'.isSymplecticMapOn_symm hΨ'σ hn
+
+
+/-! ### The tube for the pull-back of a circle bundle -/
+
+section Pullback
+
+variable {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  {β : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+
+omit [FiniteDimensional ℝ EB] [T2Space B] [∀ b, Nonempty (Q b)] [FiniteDimensional ℝ E]
+  [T2Space M] [SecondCountableTopology M] in
+/-- If the curvature of a circle connection form `β` on `P → M` is `-(2π) σ`, then the
+pulled-back connection form on `f *ᵖ P`, for a smooth embedding `f : B → M`, satisfies
+`k F = -(2π k) f^* σ`. -/
+theorem smul_curvature_mpullback_pullbackLift (hβ : IsCircleConnectionForm β)
+    (hcurv : hβ.curvature = -(2 * Real.pi) • σ) (f : SmoothEmbedding IB I ∞ B M) :
+    (k : ℝ) • (hβ.mpullback_pullbackLift f.toContMDiffMap).curvature =
+      -(2 * Real.pi * k) • SmoothForm.mpullback f f.contMDiff σ := by
+  rw [hβ.curvature_mpullback_pullbackLift, hcurv, map_smul, smul_smul]
+  congr 1
+  ring
+
+omit [∀ b, Nonempty (Q b)] in
+/-- **The symplectic tube around a symplectic submanifold with a prequantum normal bundle.** Let
+`f : B → M` be a smooth embedding with symplectic tangent images for a symplectic form `σ`, let
+`β` be a circle connection form on `P → M` with curvature `-(2π) σ`, and `k ≠ 0`. Let `L b` be
+isomorphisms from the normal spaces of `f` (with model fibre `N₀`) onto the fibres of
+`PowerBundle P k` at `f b`, smooth on total spaces into the pull-back `f *ᵖ PowerBundle P k`,
+such that the normal symplectic form of `f` is positive on `(L⁻¹ ℓ, L⁻¹ (i • ℓ))` for every
+nonzero `ℓ`. On `Q = f *ᵖ P`, with the pulled-back connection form, the model form
+`π^* (f^* σ) + ω_A` is symplectic on the disc bundle of area `1/k`, and
+`exists_partialDiffeomorph_discBundle` applies to the isomorphisms `L` followed by the comparison
+`TauCeti.AssociatedBundle.pullbackContinuousLinearEquiv` of `PowerBundle Q k` with the
+pull-back of `PowerBundle P k`. So there are a smooth positive function `c` on `B` and a partial
+diffeomorphism `Φ` from that disc bundle to `M`, symplectic from the model form to `σ` on its
+source, whose source contains the zero section, with `Φ (0_b) = f b`, and whose differential at
+`0_b` sends the symplectic representative of the normal vector corresponding to
+`(√(c b))⁻¹ • ℓ` to the symplectic representative of `L⁻¹ ℓ`, for every `ℓ` in the fibre of
+`PowerBundle P k` at `f b`. -/
+theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] (hk : k ≠ 0)
+    (hβ : IsCircleConnectionForm β) (hσ : σ.IsSymplectic)
+    (hcurv : hβ.curvature = -(2 * Real.pi) • σ)
+    {f : SmoothEmbedding IB I ∞ B M} (hf : hσ.isNondegenerate.HasSymplecticTangentImages IB f)
+    (hN₀ : finrank ℝ N₀ = finrank ℝ E - finrank ℝ EB)
+    (L : ∀ b, f.isImmersion.NormalSpace b ENat.coe_top_ne_zero ≃L[ℝ] PowerBundle P k (f b))
+    (hL : letI := f.normalSpaceFiberBundle ENat.coe_top_ne_zero hN₀
+      ContMDiff (IB.prod 𝓘(ℝ, N₀)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+        (fun p : TotalSpace N₀ (fun b ↦ f.isImmersion.NormalSpace b ENat.coe_top_ne_zero) ↦
+          TotalSpace.mk' (PowerModel k)
+            (E := (f.toContMDiffMap : B → M) *ᵖ (PowerBundle P k)) p.proj (L p.proj p.snd)))
+    (hLpos : ∀ b (ℓ : PowerBundle P k (f b)), ℓ ≠ 0 →
+      0 < f.symplecticNormalForm hf b ENat.coe_top_ne_zero ((L b).symm ℓ)
+        ((L b).symm (Complex.I • ℓ))) :
+    ∃ c : B → ℝ, ContMDiff IB 𝓘(ℝ) ∞ c ∧ (∀ b, 0 < c b) ∧
+      ∃ Φ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+          (discBundleOpens ((f.toContMDiffMap : B → M) *ᵖ P) k) M ∞,
+        (∀ b, discBundleZeroSection IB _ k b ∈ Φ.source ∧
+          Φ (discBundleZeroSection IB _ k b) = f b ∧
+          ∀ ℓ : PowerBundle P k (f b),
+            mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) I Φ (discBundleZeroSection IB _ k b)
+              ((discBundleZeroSection IB _ k).symplecticNormalRepresentative
+                (hasSymplecticTangentImages_discBundleZeroSection hk
+                  (hβ.mpullback_pullbackLift f.toContMDiffMap)
+                  (hf.isSymplectic_mpullback hσ f.contMDiff
+                    (f.isImmersion.mfderiv_injective (by simp)))
+                  (smul_curvature_mpullback_pullbackLift hβ hcurv f)) b ENat.coe_top_ne_zero
+                ((√(c b))⁻¹ • (discBundleZeroSectionNormalEquiv IB _ k b).symm
+                  ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+                    (F := PowerModel k) ℂ f.toContMDiffMap b).symm ℓ))) =
+              f.symplecticNormalRepresentative hf b ENat.coe_top_ne_zero ((L b).symm ℓ)) ∧
+        SmoothTwoForm.IsSymplecticMapOn
+          (SmoothForm.mpullback (Subtype.val : discBundleOpens _ k → _) contMDiff_subtypeVal
+            (modelForm k (SmoothForm.mpullback f f.contMDiff σ)
+              (isConnectionForm_mapCoeff_iff.2 (hβ.mpullback_pullbackLift f.toContMDiffMap))))
+          σ Φ Φ.source := by
+  let fc := f.toContMDiffMap
+  -- The comparison of `PowerBundle Q k` with the pull-back of `PowerBundle P k`.
+  let e (b : B) := AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+    (F := PowerModel k) ℂ fc b
+  let N (b : B) : f.isImmersion.NormalSpace b ENat.coe_top_ne_zero ≃L[ℝ]
+      PowerBundle ((fc : B → M) *ᵖ P) k b :=
+    (L b).trans ((e b).symm.restrictScalars ℝ)
+  -- `(N b).symm` is `(L b).symm` after the comparison.
+  have hNs (b : B) (x) : (N b).symm x = (L b).symm (e b x) := rfl
+  have hN : letI := f.normalSpaceFiberBundle ENat.coe_top_ne_zero hN₀
+      ContMDiff (IB.prod 𝓘(ℝ, N₀)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+        (fun p : TotalSpace N₀ (fun b ↦ f.isImmersion.NormalSpace b ENat.coe_top_ne_zero) ↦
+          TotalSpace.mk' (PowerModel k) (E := PowerBundle ((fc : B → M) *ᵖ P) k) p.proj
+            (N p.proj p.snd)) := by
+    let := f.normalSpaceFiberBundle ENat.coe_top_ne_zero hN₀
+    exact (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm (n := ∞)
+      (IB' := IB) (𝕜' := ℂ) (f := fc) (G := Circle) (P := P) (F := PowerModel k)).comp hL
+  have hNpos : ∀ b (ℓ : PowerBundle ((fc : B → M) *ᵖ P) k b), ℓ ≠ 0 →
+      0 < f.symplecticNormalForm hf b ENat.coe_top_ne_zero ((N b).symm ℓ)
+        ((N b).symm (Complex.I • ℓ)) := by
+    intro b ℓ hℓ
+    rw [hNs, hNs, map_smul]
+    exact hLpos b (e b ℓ) ((e b).map_ne_zero_iff.2 hℓ)
+  obtain ⟨c, hcs, hc0, Φ, hΦ, hΦσ⟩ := exists_partialDiffeomorph_discBundle hk
+    (hβ.mpullback_pullbackLift fc) hσ
+    (hf.isSymplectic_mpullback hσ f.contMDiff (f.isImmersion.mfderiv_injective (by simp)))
+    (smul_curvature_mpullback_pullbackLift hβ hcurv f) hf rfl hN₀ N hN hNpos
+  refine ⟨c, hcs, hc0, Φ, fun b ↦ ?_, hΦσ⟩
+  obtain ⟨hb, hΦb, hdΦ⟩ := hΦ b
+  refine ⟨hb, hΦb, fun ℓ ↦ ?_⟩
+  have h := hdΦ ((e b).symm ℓ)
+  rw [hNs] at h
+  -- The codomain of `e b` is the fibre of `PowerBundle P k` at `f b`, written as a pull-back.
+  erw [ContinuousLinearEquiv.apply_symm_apply] at h
+  exact h
+
+end Pullback
 
 end PowerBundle
 
