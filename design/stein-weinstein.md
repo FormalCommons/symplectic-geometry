@@ -220,7 +220,7 @@ Expected size: 300 lines.
 
 ### `Geometry/Manifold/Morse/BirthDeath/Basic.lean`
 
-In `TauCeti`, beside Tau Ceti's `Morse/Lemma.lean`:
+In `SymplecticGeometry`, beside Tau Ceti's `Morse/Lemma.lean`:
 
 - `BirthDeathChart E f p`: a chart of the smooth maximal atlas centred at
   `p`, coordinates `coord` and weights $w_i=\pm1$ as in `TauCeti.MorseChart`
@@ -231,7 +231,8 @@ In `TauCeti`, beside Tau Ceti's `Morse/Lemma.lean`:
   negative weights; `restr` and its lemmas, as for `MorseChart`.
 - `IsGeneralizedMorse E (f : M → ℝ) : Prop`: smooth, and every critical
   point nondegenerate or the centre of a birth–death chart.
-  `IsMorse.isGeneralizedMorse`, `IsGeneralizedMorse.isClosed_criticalPoints`
+  `TauCeti.IsMorse.isGeneralizedMorse`,
+  `IsGeneralizedMorse.isClosed_criticalPoints`
   and `IsGeneralizedMorse.isDiscrete_criticalPoints` (so the critical
   points of a proper one in a sublevel are finite), and
   `IsGeneralizedMorse.comp` (`h ∘ f`, `h' > 0`).
