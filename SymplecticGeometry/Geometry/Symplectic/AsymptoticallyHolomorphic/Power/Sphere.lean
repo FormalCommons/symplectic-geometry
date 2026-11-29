@@ -15,6 +15,8 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.FundamentalVectorField
+import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 
 /-!
 # The connection form on the unit circle bundle of a power of a principal circle bundle
@@ -83,6 +85,20 @@ Tau Ceti's `ManifoldTotalSpace.fiberwiseMap`, so that it lies over `B`
 scaling map, it gives the classes: `sphereScale (unitFrame k q, r) = [q, r]`
 (`PowerBundle.sphereScale_unitFrame`, `PowerBundle.homeomorph_sphereScale_unitFrame`).
 
+Along the unit frame map, `sphereConnectionForm hα k` pulls back to `k α`
+(`PowerBundle.mpullback_unitFrame_sphereConnectionForm`). Near a point of `Q`, take a smooth local
+section `σ` of `Q` and the local section `τ = unitFrameAt k ∘ σ` of `S`, whose unit vector is
+`u = [σ, 1]`. Write `θ = σ⁻¹ q` for the fibre coordinate of the trivialization that `σ` gives.
+Since `[q, 1] = θ(q) ^ k • [σ, 1]` (`PowerBundle.mk_eq_smul_mk`), the
+coefficients `a`, `b` of the local formula above, composed with the unit frame map, are the real
+and imaginary parts of `θ ^ k` (`PowerBundle.real_inner_smul_frame_unitFrameAt`). So `a db - b da`
+pulls back to `(θ ^ k)^* dθ = k θ^* dθ`
+(`TauCeti.mpullback_circleAngularForm_apply_eq_re_mul_sub` and Tau Ceti's
+`TauCeti.mpullback_fun_zpow_circleAngularForm_apply`), and the last term to `k π^* σ^* α`, since
+`⟪i u, D_k u⟫ = k σ^* α` (`connectionCovector_apply_eq_frame`). Their sum is `k α`, by the local
+form `α = θ^* dθ + π^* σ^* α` of a connection form
+(`IsCircleConnectionForm.apply_eq_mpullback_add_mpullback`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PowerBundle.sphereConnectionFormAt`: the one-form `ξ ↦ ⟪i φ 1, D_k V ξ⟫`
@@ -113,6 +129,9 @@ scaling map, it gives the classes: `sphereScale (unitFrame k q, r) = [q, r]`
   `SymplecticGeometry.PowerBundle.unitFrame_op_smul`,
   `SymplecticGeometry.PowerBundle.sphereScale_unitFrame`: the unit frame map is smooth,
   equivariant with weight `k`, and followed by `sphereScale` gives the classes `[q, r]`.
+* `SymplecticGeometry.PowerBundle.sphereConnectionFormAt_unitFrame_apply_mfderiv`,
+  `SymplecticGeometry.PowerBundle.mpullback_unitFrame_sphereConnectionForm`: along the unit frame
+  map, the connection form of the frame bundle pulls back to `k α`.
 
 ## References
 
@@ -598,6 +617,19 @@ theorem unitFrameAt_op_smul (p : Q b) (g : Circle) :
     unitFrameAt_def]
   exact mk_one_ne_zero p
 
+omit [∀ b, Nonempty (Q b)] in
+/-- The real inner product of `c • [p₀, 1]` and `[p, 1]`, the unit vectors of the frames given by
+two points `p₀`, `p` of one fibre of `Q`, is `Re (c̄ g ^ k)` for the division `g` of `p` by `p₀`,
+so that `p = p₀ · g`. -/
+theorem real_inner_smul_frame_unitFrameAt (c : ℂ) (p₀ p : Q b) :
+    ⟪c • (unitFrameAt k p₀).frame 1, (unitFrameAt k p).frame 1⟫_ℝ =
+      ((starRingEnd ℂ) c * (PrincipalBundle.division Circle p₀ p : ℂ) ^ k).re := by
+  rw [frame_unitFrameAt, frame_unitFrameAt, mk_eq_smul_mk p₀ p,
+    ← AssociatedBundle.mk_smul_scalar, ← AssociatedBundle.mk_smul_scalar,
+    AssociatedBundle.inner_mk, PowerModel.real_inner_eq_re_inner, inner_smul_left,
+    inner_smul_right, inner_self_eq_norm_sq_to_K]
+  simp
+
 /-- The **unit frame map** from the total space of `Q` to the bundle `S` of unitary frames of
 `PowerBundle Q k`: a point `q` over `b` goes to the frame `z ↦ [q, z]` of the fibre over `b`
 (`unitFrameAt`), whose unit vector is `[q, 1]`. -/
@@ -678,6 +710,124 @@ theorem contMDiff_unitFrame :
     (AssociatedBundle.contMDiff_chartedMk_left ∞ IB 𝓘(ℝ, PowerModel k) (IG := 𝓡 1) (P := Q)
       (PowerModel.toComplex.symm 1))).contMDiffOn.congr fun q _ ↦
         (AssociatedBundle.homeomorph_symm_chartedMk (q, _)).symm
+
+omit [∀ b, Nonempty (Q b)] in
+/-- Along the unit frame map, the real inner product of `c • [σ, 1]` with the unit vector of the
+frame, for a section `σ` of `Q` continuous on an open set `U`, is `Re (c̄ θ ^ k)`, where `θ` is the
+fibre coordinate of the trivialization of `Q` over `U` that `σ` determines. -/
+theorem real_inner_smul_frame_unitFrameAt_comp_unitFrame (c : ℂ) {σ : ∀ b, Q b} {U : Set B}
+    (hU : IsOpen U) (hσ : ContinuousOn (fun b ↦ TotalSpace.mk' Circle b (σ b)) U) :
+    (fun φ ↦ ⟪c • (unitFrameAt k (σ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)).frame 1,
+        ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ) ∘ unitFrame k =
+      fun q ↦ ((starRingEnd ℂ) c *
+        ((PrincipalBundle.trivializationOfSection σ hU hσ).manifoldSnd q : ℂ) ^ k).re :=
+  funext fun q ↦ by
+    rw [Function.comp_apply, homeomorph_symm_unitFrame, real_inner_smul_frame_unitFrameAt,
+      Trivialization.manifoldSnd_apply, PrincipalBundle.trivializationOfSection_apply]
+
+/-- The value of `sphereConnectionFormAt α k` along the unit frame map, computed in the local
+section `unitFrameAt k ∘ σ` of the frame bundle for a section `σ` of `Q` smooth on an open set
+`U` containing the base point of `q`. -/
+private theorem sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn
+    (hα : IsCircleConnectionForm α) {σ : ∀ b, Q b} {U : Set B} (hU : IsOpen U)
+    (hσ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
+      (fun b ↦ ManifoldTotalSpace.homeomorph Circle Q ⟨b, σ b⟩) U)
+    {q : ManifoldTotalSpace Circle Q}
+    (hqU : ((ManifoldTotalSpace.homeomorph Circle Q).symm q).proj ∈ U)
+    (ξ : TangentSpace (IB.prod (𝓡 1)) q) :
+    sphereConnectionFormAt α k (unitFrame k q)
+        ![mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q ξ] =
+      k * α.val q ![ξ] := by
+  set p := ⇑(ManifoldTotalSpace.projContMDiffMap ∞ Circle Q IB (𝓡 1))
+  set pS := fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+    ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+  have hσc : ContinuousOn (fun b ↦ TotalSpace.mk' Circle b (σ b)) U :=
+    ManifoldTotalSpace.continuousOn_of_contMDiffOn_homeomorph hσ
+  -- The local section `τ = unitFrameAt k ∘ σ` of the frame bundle, with unit vector `[σ, 1]`.
+  have hτ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
+      (fun b ↦ ManifoldTotalSpace.homeomorph _ _ ⟨b, unitFrameAt k (σ b)⟩) U :=
+    ((contMDiff_unitFrame (Q := Q) k).comp_contMDiffOn hσ).congr fun b _ ↦
+      (unitFrame_homeomorph k ⟨b, σ b⟩).symm
+  -- The fibre coordinate `θ = σ⁻¹ q` of the trivialization that `σ` determines, and `W = θ ^ k`.
+  set θ := (PrincipalBundle.trivializationOfSection σ hU hσc).manifoldSnd
+  have hθd : MDifferentiableAt (IB.prod (𝓡 1)) (𝓡 1) θ q :=
+    (PrincipalBundle.contMDiffAt_snd_trivializationOfSection hσ hqU).mdifferentiableAt (by simp)
+  set W := fun y ↦ θ y ^ k with hW_def
+  have hWd : MDifferentiableAt (IB.prod (𝓡 1)) (𝓡 1) W q :=
+    ((TauCeti.contMDiff_zpow (I := 𝓡 1) (n := 1) k).mdifferentiableAt one_ne_zero).comp q hθd
+  have hφ : ((ManifoldTotalSpace.homeomorph _ _).symm (unitFrame k q)).proj ∈ U := by
+    rwa [homeomorph_symm_unitFrame]
+  have hf : MDifferentiableAt (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q :=
+    (contMDiff_unitFrame k q).mdifferentiableAt (by simp)
+  have hpSU : pS ⁻¹' U ∈ 𝓝 (unitFrame k q) :=
+    (hU.preimage (ManifoldTotalSpace.contMDiff_proj ∞ _ _ IB (𝓡 1)).continuous).mem_nhds hφ
+  have hcd (c : ℂ) := ((Bundle.contMDiffOn_real_inner_smul_frame_one hU hτ c).contMDiffAt
+    hpSU).mdifferentiableAt (n := ∞) (by simp)
+  have hcd1 := hcd 1
+  simp only [one_smul] at hcd1
+  -- Along the unit frame map, the coefficients of the local formula in `τ` are the real and
+  -- imaginary parts of `W`, since `[q, 1] = W(q) • [σ, 1]`.
+  have hre : (fun φ ↦ ⟪(unitFrameAt k
+      (σ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)).frame 1,
+        ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ) ∘ unitFrame k =
+      fun y ↦ (W y : ℂ).re := by
+    simpa [hW_def] using real_inner_smul_frame_unitFrameAt_comp_unitFrame k 1 hU hσc
+  have him : (fun φ ↦ ⟪Complex.I • (unitFrameAt k
+      (σ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)).frame 1,
+        ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ) ∘ unitFrame k =
+      fun y ↦ (W y : ℂ).im := by
+    simpa [hW_def] using real_inner_smul_frame_unitFrameAt_comp_unitFrame k Complex.I hU hσc
+  have ha := congrFun hre q
+  have hb := congrFun him q
+  simp only [Function.comp_apply] at ha hb
+  -- The unit vector of `τ` is `[σ, 1]`, so its connection covector is `k σ^* α`.
+  have hconn := connectionCovector_apply_eq_frame α k hα hU hσ hφ
+    (f := fun _ ↦ PowerModel.toComplex.symm 1) mdifferentiableAt_const
+    (s := fun x ↦ (unitFrameAt k (σ x)).frame 1) (fun y _ ↦ frame_unitFrameAt k (σ y) 1) (by simp)
+    (mfderiv (IB.prod (𝓡 1)) IB pS (unitFrame k q)
+      (mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q ξ))
+  rw [mvfderiv_const, zero_apply, inner_zero_right, zero_add] at hconn
+  rw [sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hφ,
+    ← mvfderiv_comp_apply q (hcd Complex.I) hf, ← mvfderiv_comp_apply q hcd1 hf, hre, him, ha, hb,
+    ← TauCeti.mpullback_circleAngularForm_apply_eq_re_mul_sub hWd ξ, hconn]
+  -- The base point of `unitFrame k y` is that of `y`, so `τ^* (k σ^* α)` is `π^* σ^* α`.
+  have hpSd : MDifferentiableAt (IB.prod (𝓡 1)) IB pS (unitFrame k q) :=
+    ((ManifoldTotalSpace.contMDiff_proj ∞ _ _ IB (𝓡 1)) _).mdifferentiableAt (by simp)
+  rw [← mpullback_apply_one pS, ← mpullback_apply_one (unitFrame k), ← mpullback_comp_at hf hpSd,
+    show pS ∘ unitFrame k = p from projContMDiffMap_comp_unitFrame k ∞]
+  -- The local form of `α` in `σ` is `θ^* dθ + π^* σ^* α`, and `(θ ^ k)^* dθ = k θ^* dθ`.
+  rw [hW_def, mpullback_fun_zpow_circleAngularForm_apply hθd k,
+    hα.apply_eq_mpullback_add_mpullback hU hσc hσ hqU, ContinuousAlternatingMap.add_apply,
+    ContinuousAlternatingMap.smul_apply, smul_eq_mul]
+  ring
+
+/-- **The connection form of the frame bundle along the unit frame map**, at a point. For a
+connection form `α`, a point `q` of the total space of `Q` and a tangent vector `ξ` at `q`, the
+value of `sphereConnectionFormAt α k` at the frame `unitFrame k q` on the image of `ξ` under the
+differential of the unit frame map is `k α_q(ξ)`. -/
+theorem sphereConnectionFormAt_unitFrame_apply_mfderiv (hα : IsCircleConnectionForm α)
+    (q : ManifoldTotalSpace Circle Q) (ξ : TangentSpace (IB.prod (𝓡 1)) q) :
+    sphereConnectionFormAt α k (unitFrame k q)
+        ![mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q ξ] =
+      k * α.val q ![ξ] := by
+  -- The preferred local section of `Q` at the base point `b` of `q`.
+  set b := ((ManifoldTotalSpace.homeomorph Circle Q).symm q).proj
+  refine sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn k hα
+    (σ := PrincipalBundle.localSection Circle Q b)
+    (trivializationAt Circle Q b).open_baseSet ?_ (mem_baseSet_trivializationAt Circle Q b) ξ
+  rw [← funext (PrincipalBundle.manifoldLocalSection_def Circle Q b)]
+  exact PrincipalBundle.contMDiffOn_manifoldLocalSection (IB := IB) (IG := 𝓡 1) (n := ∞) b
+
+/-- **The connection form of the frame bundle pulls back to `k α` along the unit frame map.** For
+a connection form `α` on `Q` and `k : ℤ`, the pull-back of `sphereConnectionForm hα k` along
+`unitFrame k : Q → S` is `k α`. -/
+theorem mpullback_unitFrame_sphereConnectionForm (hα : IsCircleConnectionForm α) :
+    SmoothForm.mpullback (unitFrame k) (contMDiff_unitFrame k) (sphereConnectionForm hα k) =
+      (k : ℝ) • α :=
+  Subtype.ext (funext fun q ↦ ContinuousAlternatingMap.ext_fin_one fun ξ ↦ by
+    rw [SmoothForm.mpullback_apply_one, sphereConnectionForm_val,
+      sphereConnectionFormAt_unitFrame_apply_mfderiv k hα, Submodule.coe_smul, Pi.smul_apply,
+      ContinuousAlternatingMap.smul_apply, smul_eq_mul])
 
 end UnitFrame
 

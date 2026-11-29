@@ -80,7 +80,8 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   continuous there within it (`smoothedMax_eventuallyEq_left_of_continuousWithinAt`,
   `smoothedMax_eventuallyEq_right_of_continuousWithinAt`), on an interval `[a, u)` for arguments
   continuous at `a` within `[a, ∞)` (`exists_eqOn_smoothedMax_right`), `max_le_smoothedMax`,
-  `smoothedMax_le_max_add` and `one_div_smoothedMax_le`.
+  `le_smoothedMax_left`, `le_smoothedMax_right`, `smoothedMax_le_max_add` and
+  `one_div_smoothedMax_le`.
 * `SymplecticGeometry.smoothedSign_eq_smoothedSign_one`,
   `SymplecticGeometry.smoothedAbs_eq_mul_smoothedAbs_one` and
   `SymplecticGeometry.smoothedMax_eq_mul_smoothedMax_one`: for `δ ≠ 0`, each is its width-`1`
@@ -97,6 +98,9 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   `ContinuousOn.smoothedMin`), monotonicity (`monotone_smoothedMin_left`,
   `monotone_smoothedMin_right`, `smoothedMin_le_smoothedMin`, `Monotone.smoothedMin`),
   `smoothedMin_comm`, `smoothedMin_eq_min`, `smoothedMin_eq_left`, `smoothedMin_eq_right`,
+  their versions near a point for arguments continuous there
+  (`smoothedMin_eventuallyEq_left_of_continuousAt`,
+  `smoothedMin_eventuallyEq_right_of_continuousAt`),
   `smoothedMin_add_add_right`, and `smoothedMax_add_smoothedMin`, its sum with the smoothed
   maximum. It
   lies in `[min a b - δ / 2, min a b]` (`min_sub_le_smoothedMin`, `smoothedMin_le_min`). So it
@@ -821,6 +825,14 @@ theorem max_le_smoothedMax (hδ : 0 < δ) (a b : ℝ) : max a b ≤ smoothedMax 
   rw [smoothedMax_def]
   linarith [abs_le_smoothedAbs hδ (a - b), max_sub_min_eq_abs' a b, min_add_max a b]
 
+/-- For `δ > 0`, the smoothed maximum of `a` and `b` lies above `a`. -/
+theorem le_smoothedMax_left (hδ : 0 < δ) (a b : ℝ) : a ≤ smoothedMax δ a b :=
+  (le_max_left a b).trans (max_le_smoothedMax hδ a b)
+
+/-- For `δ > 0`, the smoothed maximum of `a` and `b` lies above `b`. -/
+theorem le_smoothedMax_right (hδ : 0 < δ) (a b : ℝ) : b ≤ smoothedMax δ a b :=
+  (le_max_right a b).trans (max_le_smoothedMax hδ a b)
+
 /-- For `δ > 0`, the smoothed maximum lies below `max a b + δ / 2`. -/
 theorem smoothedMax_le_max_add (hδ : 0 < δ) (a b : ℝ) :
     smoothedMax δ a b ≤ max a b + δ / 2 := by
@@ -969,6 +981,22 @@ theorem smoothedMin_eq_left (hδ : 0 < δ) {a b : ℝ} (h : a + δ ≤ b) : smoo
 /-- For `δ > 0`, the smoothed minimum of `a` and `b` is `b` when `b + δ ≤ a`. -/
 theorem smoothedMin_eq_right (hδ : 0 < δ) {a b : ℝ} (h : b + δ ≤ a) : smoothedMin δ a b = b := by
   rw [smoothedMin_def, smoothedMax_eq_right hδ (by linarith), neg_neg]
+
+/-- For `δ > 0` and `f` and `g` continuous at `x` with `f x + δ < g x`, the smoothed minimum
+of `f` and `g` equals `f` near `x`. -/
+theorem smoothedMin_eventuallyEq_left_of_continuousAt {X : Type*} [TopologicalSpace X]
+    {f g : X → ℝ} {x : X} (hδ : 0 < δ) (hf : ContinuousAt f x) (hg : ContinuousAt g x)
+    (h : f x + δ < g x) : (fun y ↦ smoothedMin δ (f y) (g y)) =ᶠ[𝓝 x] f := by
+  filter_upwards [(hf.add continuousAt_const).eventually_lt hg h] with y hy
+  exact smoothedMin_eq_left hδ hy.le
+
+/-- For `δ > 0` and `f` and `g` continuous at `x` with `g x + δ < f x`, the smoothed minimum
+of `f` and `g` equals `g` near `x`. -/
+theorem smoothedMin_eventuallyEq_right_of_continuousAt {X : Type*} [TopologicalSpace X]
+    {f g : X → ℝ} {x : X} (hδ : 0 < δ) (hf : ContinuousAt f x) (hg : ContinuousAt g x)
+    (h : g x + δ < f x) : (fun y ↦ smoothedMin δ (f y) (g y)) =ᶠ[𝓝 x] g := by
+  filter_upwards [(hg.add continuousAt_const).eventually_lt hf h] with y hy
+  exact smoothedMin_eq_right hδ hy.le
 
 /-- For `δ > 0`, the smoothed minimum is symmetric in its two arguments. -/
 theorem smoothedMin_comm (hδ : 0 < δ) (a b : ℝ) : smoothedMin δ a b = smoothedMin δ b a := by

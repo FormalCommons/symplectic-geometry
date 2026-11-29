@@ -56,8 +56,8 @@ Its upper bounds, from `smoothedMin_le_min` and `min_sub_le_smoothedMin`:
 The criterion over `R` (`isConvexShapeOverRAt_iff`) from bounds on `ρ R`, `ρ' R` and `ρ'' R`,
 for a nondecreasing `ρ` (`isConvexShapeOverRAt_of_deriv_nonneg`):
 
-* `SymplecticGeometry.isConvexShapeOverRAt_of_le_div_two`: on a gentle bend, `0 < ρ ≤ R_q / 2`,
-  `0 ≤ ρ' ≤ 1 / 2`, `ρ'' ≤ 1 / (2 R_q)` and `R_q ≤ R`.
+* `SymplecticGeometry.isConvexShapeOverRAt_of_le_of_iteratedDeriv_two_le_one_div_two_mul`: on a
+  gentle bend, `0 < ρ ≤ R_q`, `0 ≤ ρ' ≤ 1 / 2`, `ρ'' ≤ 1 / (2 R_q)` and `R_q ≤ R`.
 * `SymplecticGeometry.isConvexShapeOverRAt_of_iteratedDeriv_two_le_two_div_three_mul`: on a
   sharp bend, `0 < ρ ≤ δ`, `0 ≤ ρ' ≤ 7 / 4`, `ρ'' ≤ 2 / (3 ρ)` and `40 δ ≤ R`.
 
@@ -230,25 +230,25 @@ theorem cylinderCurve_lt_sub {w_Q w δ : ℝ} (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ 
 
 /-! ### The criterion over `R` on the bends and the straight parts -/
 
-/-- The criterion over `R` on a gentle bend: `ρ` satisfies it at `R` if `0 < ρ R ≤ R_q / 2`,
-`0 ≤ ρ' R ≤ 1 / 2`, `ρ'' R ≤ 1 / (2 R_q)` and `R_q ≤ R`. Then `ρ' ρ ≤ R_q / 4 < R` and
-`1 / ρ - ρ' ³ / R ≥ 2 / R_q - 1 / (8 R_q) > ρ''`. -/
-theorem isConvexShapeOverRAt_of_le_div_two {ρ : ℝ → ℝ} {R R_q : ℝ} (hρ : 0 < ρ R)
-    (hρR_q : ρ R ≤ R_q / 2) (hd : 0 ≤ deriv ρ R) (hd' : deriv ρ R ≤ 1 / 2)
+/-- The criterion over `R` on a gentle bend: `ρ` satisfies it at `R` if `0 < ρ R ≤ R_q`,
+`0 ≤ ρ' R ≤ 1 / 2`, `ρ'' R ≤ 1 / (2 R_q)` and `R_q ≤ R`. Then `ρ' ρ ≤ R_q / 2 < R` and
+`1 / ρ - ρ' ³ / R ≥ 1 / R_q - 1 / (8 R_q) > ρ''`. -/
+theorem isConvexShapeOverRAt_of_le_of_iteratedDeriv_two_le_one_div_two_mul {ρ : ℝ → ℝ}
+    {R R_q : ℝ} (hρ : 0 < ρ R) (hρR_q : ρ R ≤ R_q) (hd : 0 ≤ deriv ρ R) (hd' : deriv ρ R ≤ 1 / 2)
     (he : iteratedDeriv 2 ρ R ≤ 1 / (2 * R_q)) (hR : R_q ≤ R) : IsConvexShapeOverRAt ρ R := by
   have hR_q : 0 < R_q := by linarith
   have hR₀ : 0 < R := hR_q.trans_le hR
   refine isConvexShapeOverRAt_of_deriv_nonneg hR₀ hρ hd ?_ ?_
   · rw [div_lt_div_iff₀ hR₀ hρ]
     nlinarith
-  · have h₁ : 2 / R_q ≤ 1 / ρ R := by
+  · have h₁ : 1 / R_q ≤ 1 / ρ R := by
       rw [div_le_div_iff₀ hR_q hρ]
       linarith
     have h₂ : deriv ρ R ^ 3 / R ≤ 1 / (8 * R_q) := by
       rw [div_le_div_iff₀ hR₀ (by positivity)]
       have : deriv ρ R ^ 3 ≤ (1 / 2) ^ 3 := pow_le_pow_left₀ hd hd' 3
       nlinarith
-    have h₃ : 1 / (2 * R_q) < 2 / R_q - 1 / (8 * R_q) := by
+    have h₃ : 1 / (2 * R_q) < 1 / R_q - 1 / (8 * R_q) := by
       field_simp
       norm_num
     linarith
@@ -310,7 +310,8 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_le_div_two {w : ℝ} (hw : 0 < w) 
     (he : iteratedDeriv 2 Q R ≤ 1 / (2 * R_q)) (hR : R_q ≤ R) :
     IsConvexShapeOverRAt (cylinderCurve w c V Q P u) R := by
   refine (isConvexShapeOverRAt_cylinderCurve_iff_add_left hw c hV h).2 ?_
-  refine isConvexShapeOverRAt_of_le_div_two (R_q := R_q) hq hqR_q ?_ ?_ ?_ hR <;>
+  refine isConvexShapeOverRAt_of_le_of_iteratedDeriv_two_le_one_div_two_mul (R_q := R_q) hq
+    (hqR_q.trans (by linarith)) ?_ ?_ ?_ hR <;>
     simpa only [deriv_const_add, iteratedDeriv_const_add two_pos]
 
 /-- On a straight part of `c u + Q`, where the curve is `c u + Q` near `R` and `Q'' R ≤ 0`: it
