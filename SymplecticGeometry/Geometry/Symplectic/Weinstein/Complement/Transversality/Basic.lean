@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 
@@ -42,11 +42,10 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_delReading_le`: there is a constant
   `C`, independent of `k ≥ k₀`, of the centre and of the section, such that on the ball of radius
   `ρ₀ * √k` the `r`-jet norm of `D.delReading k x s` at `z` is at most `C * (1 + ‖z‖) ^ 2` times
-  the `(r + 1)`-jet norm of the reading of `s` at `z`. The proof writes `ℓ_z` as the model `∂`
-  `SymplecticGeometry.modelDel` of the reading minus the change of the model `∂̄` from `J₀` to
-  `J_z`, and bounds the two terms by `SymplecticGeometry.exists_jetNormAt_modelConnection_le`,
-  `SymplecticGeometry.exists_jetNormAt_modelDbarWith_sub_le` and
-  `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_chartPushforward_sub_le`.
+  the `(r + 1)`-jet norm of the reading of `s` at `z`. The proof writes the reading as the
+  connection reading minus the `∂̄` reading, and bounds the two terms by
+  `SymplecticGeometry.exists_jetNormAt_modelConnection_le` and
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_dbarReading_le`.
 
 ## References
 
@@ -76,9 +75,9 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 /-- The **reading of `∂ s`** in the chart and the frame centred at `x`: at `z`, the vector of
 `EuclideanSpace ℂ ι` whose `i`-th coordinate is `ℓ_z e_i`, for
 `e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` and `ℓ_z` the complex-linear
-part (Tau Ceti's `TauCeti.complexLinearPartContinuousLinearMap`) of the connection read in the
-chart, `D.connectionReading k x s z`, for the structure `J` pushed forward by the chart at `z` and
-multiplication by `i` on `ℂ`. -/
+part (`TauCeti.complexLinearPartContinuousLinearMap`, the continuous form of Tau Ceti's
+`TauCeti.complexLinearPart`) of the connection read in the chart, `D.connectionReading k x s z`,
+for the structure `J` pushed forward by the chart at `z` and multiplication by `i` on `ℂ`. -/
 noncomputable def delReading (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) :
     StdSpace ι → EuclideanSpace ℂ ι :=
   fun z ↦ WithLp.toLp 2 fun i ↦ complexLinearPartContinuousLinearMap
@@ -194,46 +193,33 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
       jetNormAt ℝ r (D.delReading k x s) z ≤
         C * (1 + ‖z‖) ^ 2 * jetNormAt ℝ (r + 1) (D.reading k x s) z := by
   obtain ⟨A, hA0, hA⟩ := exists_jetNormAt_modelConnection_le (ι := ι) r
-  obtain ⟨B, hB0, hB⟩ := exists_jetNormAt_modelDbarWith_sub_le (ι := ι) r
-  obtain ⟨Cj, hCj0, hCj⟩ := D.exists_jetNormAt_chartPushforward_sub_le r
-  set J₀ : StdSpace ι →L[ℝ] StdSpace ι :=
-    LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
-  set K := complexLinearPartContinuousLinearMap J₀ (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+  obtain ⟨B, hB0, hB⟩ := D.exists_jetNormAt_dbarReading_le r
+  set K' := complexAntilinearPartContinuousLinearMap
+    (LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap)
+    (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
   -- The coordinates on the vectors `e_i`, as a continuous linear map.
   set T : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] EuclideanSpace ℂ ι :=
     ((PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℂ).symm : (ι → ℂ) →L[ℝ] EuclideanSpace ℂ ι).comp
       (ContinuousLinearMap.pi fun i ↦ ContinuousLinearMap.apply ℝ ℂ
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))
-  refine ⟨‖T‖ * (‖K‖ * A + B * Cj), by positivity, fun {k} hk x s z hz hs ↦ ?_⟩
+  refine ⟨‖T‖ * (A + ‖K'‖ * A + B), by positivity, fun {k} hk x s z hz hs ↦ ?_⟩
   set f := D.reading k x s
-  set Jc := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
   set J1 := jetNormAt ℝ (r + 1) f z
   have hJ1 : 0 ≤ J1 := jetNormAt_nonneg _ _ _
   have hs' : ContDiffAt ℝ ((r : ℕ∞) + 1) f z := by exact_mod_cast hs
-  have hJc : ContDiffAt ℝ r Jc z :=
-    (J.contDiffAt_chartPushforward (D.chart k x) (D.ball_subset_target hk x hz)).of_le
-      (by exact_mod_cast le_top)
-  -- `ℓ_z` is the model `∂` of `f` minus the change of the model `∂̄` from `J₀` to `Jc`.
-  set a : StdSpace ι → StdSpace ι →L[ℝ] ℂ := fun w ↦ K (modelConnection f w)
-  set b : StdSpace ι → StdSpace ι →L[ℝ] ℂ :=
-    fun w ↦ modelDbarWith Jc f w - modelDbarWith (fun _ ↦ J₀) f w
-  have heq : D.delReading k x s = T ∘ (a + -b) := by
+  have heq : D.delReading k x s = T ∘ (D.connectionReading k x s - D.dbarReading k x s) := by
     funext w
     ext i
-    have h := modelDel_add_modelDbar f w
-    rw [modelDel_def, modelDbar_def] at h
-    rw [D.delReading_apply_eq_sub, connectionReading_def, dbarReading_def, ← h]
-    simp [T, a, b, K, J₀, f, Jc]
-    ring
-  have ha : ContDiffAt ℝ r a z :=
-    K.contDiff.contDiffAt.comp z (contDiffAt_modelConnection hs')
-  have hb : ContDiffAt ℝ r b z :=
-    (contDiffAt_modelDbarWith hJc hs').sub (contDiffAt_modelDbarWith contDiffAt_const hs')
-  have hjT := jetNormAt_comp_left_le T (ha.add hb.neg)
-  have hjab := jetNormAt_add_le ha hb.neg
-  rw [← Pi.neg_def, jetNormAt_neg] at hjab
-  have hja : jetNormAt ℝ r a z ≤ ‖K‖ * (A * (1 + ‖z‖) * J1) :=
-    (jetNormAt_comp_left_le K (contDiffAt_modelConnection hs')).trans
+    simp [T, D.delReading_apply_eq_sub]
+  have hc : ContDiffAt ℝ r (D.connectionReading k x s) z := D.contDiffAt_connectionReading hs'
+  have hd : ContDiffAt ℝ r (D.dbarReading k x s) z :=
+    D.contDiffAt_dbarReading (D.ball_subset_target hk x hz) hs'
+  -- The model `∂̄` of `f` is the antilinear part, for `J₀`, of its model connection.
+  have hjM : jetNormAt ℝ r (modelDbar f) z ≤ ‖K'‖ * (A * (1 + ‖z‖) * J1) := by
+    have hM : modelDbar f = K' ∘ modelConnection f :=
+      funext fun w ↦ by rw [Function.comp_apply, modelDbar_def, modelDbarWith_def]
+    rw [hM]
+    exact (jetNormAt_comp_left_le K' (contDiffAt_modelConnection hs')).trans
       (by gcongr; exact hA f hs)
   -- On the ball, `k ≥ 1`, so `(√k)⁻¹ ≤ 1`.
   have hk1 : (√k)⁻¹ ≤ 1 := by
@@ -242,26 +228,28 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
       simp at hz
     have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hk0
     exact inv_le_one_of_one_le₀ (Real.one_le_sqrt.2 hk1)
-  have hjJ : jetNormAt ℝ r (fun w ↦ Jc w - J₀) z ≤ Cj * (1 + ‖z‖) := by
-    refine (hCj hk x hz).trans ?_
-    have : 0 ≤ 1 + ‖z‖ := by positivity
-    calc Cj * (√k)⁻¹ * (1 + ‖z‖) ≤ Cj * 1 * (1 + ‖z‖) := by gcongr
-      _ = Cj * (1 + ‖z‖) := by ring
-  have hjb : jetNormAt ℝ r b z ≤ B * (1 + ‖z‖) * (Cj * (1 + ‖z‖)) * J1 :=
-    (hB Jc (fun _ ↦ J₀) f hs hJc contDiffAt_const).trans (by gcongr)
-  rw [heq]
   have h1 : 1 + ‖z‖ ≤ (1 + ‖z‖) ^ 2 := by nlinarith [norm_nonneg z]
   have : 0 ≤ ‖T‖ := norm_nonneg T
-  have : 0 ≤ ‖K‖ := norm_nonneg K
-  calc jetNormAt ℝ r (T ∘ (a + -b)) z
-      ≤ ‖T‖ * (‖K‖ * (A * (1 + ‖z‖) * J1) + B * (1 + ‖z‖) * (Cj * (1 + ‖z‖)) * J1) := by
-        refine hjT.trans ?_
+  have : 0 ≤ ‖K'‖ := norm_nonneg K'
+  have hjcd : jetNormAt ℝ r (D.connectionReading k x s - D.dbarReading k x s) z ≤
+      A * (1 + ‖z‖) * J1 + (‖K'‖ * (A * (1 + ‖z‖) * J1) + B * 1 * (1 + ‖z‖) ^ 2 * J1) := by
+    rw [sub_eq_add_neg]
+    refine (jetNormAt_add_le hc hd.neg).trans ?_
+    rw [← Pi.neg_def, jetNormAt_neg]
+    have hcR : D.connectionReading k x s = modelConnection f :=
+      funext (D.connectionReading_def k x s)
+    refine add_le_add (hcR ▸ hA f hs) ((hB hk x s hz hs).trans ?_)
+    gcongr
+  rw [heq]
+  calc jetNormAt ℝ r (T ∘ (D.connectionReading k x s - D.dbarReading k x s)) z
+      ≤ ‖T‖ * (A * (1 + ‖z‖) * J1 +
+          (‖K'‖ * (A * (1 + ‖z‖) * J1) + B * 1 * (1 + ‖z‖) ^ 2 * J1)) :=
+        (jetNormAt_comp_left_le T (hc.sub hd)).trans
+          (mul_le_mul_of_nonneg_left hjcd (norm_nonneg T))
+    _ ≤ ‖T‖ * ((A + ‖K'‖ * A + B) * (1 + ‖z‖) ^ 2 * J1) := by
         gcongr
-        exact hjab.trans (add_le_add hja hjb)
-    _ ≤ ‖T‖ * ((‖K‖ * A + B * Cj) * (1 + ‖z‖) ^ 2 * J1) := by
-        gcongr
-        nlinarith [mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ ‖K‖ * A * J1)]
-    _ = ‖T‖ * (‖K‖ * A + B * Cj) * (1 + ‖z‖) ^ 2 * J1 := by ring
+        nlinarith [mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ (A + ‖K'‖ * A) * J1)]
+    _ = ‖T‖ * (A + ‖K'‖ * A + B) * (1 + ‖z‖) ^ 2 * J1 := by ring
 
 end RescaledUnitaryCharts
 
